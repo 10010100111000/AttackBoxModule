@@ -66,6 +66,15 @@ def main():
         response = page.goto(PUBLIC + "/", wait_until="networkidle")
         passed(bool(response and response.status == 200), "Public portal returns HTTP 200")
         expect(page.get_by_role("heading", name="OneGraph Solutions")).to_be_visible()
+        public_hrefs = set(page.locator("header nav a").evaluate_all(
+            "(items) => items.map(item => item.getAttribute('href'))"
+        ))
+        assert {"#services", "#company", "mailto:hello@graph.trytopwn.test"}.issubset(public_hrefs), (
+            "Public portal navigation must expose Services, Company and Contact"
+        )
+        portal_link = page.locator("a.primary")
+        assert portal_link.get_attribute("href") == SPA + "/", "Management portal CTA must target the SPA"
+        assert page.locator("#services").count() == 1 and page.locator("#company").count() == 1
         capture(page, "public-home")
 
         response = page.goto(API + "/graphql", wait_until="domcontentloaded")
@@ -97,6 +106,18 @@ def main():
         page.locator("#login-submit").click()
         page.wait_for_url("**/dashboard", timeout=20000)
         capture(page, "workspace-dashboard")
+        sidebar_hrefs = set(page.locator(".sidebar a[href]").evaluate_all(
+            "(items) => items.map(item => item.getAttribute('href'))"
+        ))
+        assert {"/dashboard", "/inbox", "/profile", "/tasks"}.issubset(sidebar_hrefs), (
+            "Workspace sidebar must expose Dashboard, Inbox, Profile and Tasks"
+        )
+        for route in ["/inbox", "/profile", "/tasks"]:
+            link = page.locator(f'.sidebar a[href="{route}"]')
+            link.click()
+            page.wait_for_url("**" + route, timeout=10000)
+            passed(page.locator("ng-view").is_visible(), f"Workspace navigation reaches {route}")
+        page.goto(SPA + "/dashboard", wait_until="networkidle")
 
         page.goto(SPA + "/profile", wait_until="networkidle")
         page.locator("#firstname").wait_for(timeout=15000)
