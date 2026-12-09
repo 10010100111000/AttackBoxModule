@@ -43,8 +43,8 @@ RUN set -eux; \
       sed -i "s|http://security.debian.org/debian-security|https://snapshot.debian.org/archive/debian-security/$DEBIAN_SECURITY_SNAPSHOT|g; s|https://security.debian.org/debian-security|https://snapshot.debian.org/archive/debian-security/$DEBIAN_SECURITY_SNAPSHOT|g" "$source"; \
     done; \
     printf 'Acquire::Check-Valid-Until "false";\n' > /etc/apt/apt.conf.d/99snapshot; \
-    apt-get update; \
-    apt-get install -y --no-install-recommends ca-certificates curl libgl1 nginx mariadb-server openssh-server supervisor tini procps iproute2 netcat-openbsd $PHPIZE_DEPS; \
+    apt-get -o Acquire::Retries=5 update; \
+    apt-get -o Acquire::Retries=5 install -y --no-install-recommends ca-certificates curl libgl1 nginx mariadb-server openssh-server supervisor tini procps iproute2 netcat-openbsd $PHPIZE_DEPS; \
     docker-php-ext-install -j"$(nproc)" pdo_mysql; \
     apt-get purge -y --auto-remove $PHPIZE_DEPS; \
     rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*; \
