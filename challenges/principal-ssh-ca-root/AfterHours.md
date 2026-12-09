@@ -15,7 +15,7 @@ You have an established shell on the Principal deployment host. The quarterly re
 title: Principal Root Flag
 kind: flag
 prompt: |
-  完成系统最高权限阶段的验证，提交完整 Root Flag。
+  Submit the complete Flag associated with the system administrator stage.
 answer: "TTP{r6n3q7v2m5c4p7x2}"
 match: trim
 ~~~
