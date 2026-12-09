@@ -24,7 +24,28 @@ RUN printf '%s\n' 'APP_NAME=Horizontall' 'APP_ENV=local' 'APP_KEY=' 'APP_DEBUG=t
 
 FROM php:7.4.22-cli-bullseye AS runtime
 ENV DEBIAN_FRONTEND=noninteractive NODE_ENV=development
-RUN set -eux; apt-get update; apt-get install -y --no-install-recommends ca-certificates curl nginx mariadb-server openssh-server supervisor tini procps iproute2 netcat-openbsd $PHPIZE_DEPS; docker-php-ext-install -j"$(nproc)" pdo_mysql; apt-get purge -y --auto-remove $PHPIZE_DEPS; rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*; groupadd --system strapi; useradd --system --create-home --home-dir /home/strapi --shell /bin/bash --gid strapi strapi; useradd --create-home --home-dir /home/developer --shell /bin/bash developer; passwd -l developer; mkdir -p /run/sshd /run/mysqld /var/log/supervisor /opt/strapi /var/www/horizontall /home/strapi/.ssh; chmod 0700 /home/strapi/.ssh; chown strapi:strapi /home/strapi/.ssh; chown mysql:mysql /run/mysqld; ln -sf /usr/local/bin/node /usr/local/bin/nodejs
+RUN set -eux; \
+    installed=0; \
+    for attempt in 1 2 3 4; do \
+      rm -rf /var/lib/apt/lists/*; \
+      if ! apt-get update; then sleep 5; continue; fi; \
+      if apt-get install -y --no-install-recommends ca-certificates curl nginx mariadb-server openssh-server supervisor tini procps iproute2 netcat-openbsd $PHPIZE_DEPS; then installed=1; break; fi; \
+      if [ "$attempt" -eq 4 ]; then exit 1; fi; \
+      sleep 5; \
+    done; \
+    test "$installed" -eq 1; \
+    docker-php-ext-install -j"$(nproc)" pdo_mysql; \
+    apt-get purge -y --auto-remove $PHPIZE_DEPS; \
+    rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*; \
+    groupadd --system strapi; \
+    useradd --system --create-home --home-dir /home/strapi --shell /bin/bash --gid strapi strapi; \
+    useradd --create-home --home-dir /home/developer --shell /bin/bash developer; \
+    passwd -l developer; \
+    mkdir -p /run/sshd /run/mysqld /var/log/supervisor /opt/strapi /var/www/horizontall /home/strapi/.ssh; \
+    chmod 0700 /home/strapi/.ssh; \
+    chown strapi:strapi /home/strapi/.ssh; \
+    chown mysql:mysql /run/mysqld; \
+    ln -sf /usr/local/bin/node /usr/local/bin/nodejs
 
 COPY --from=strapi-build /usr/local/bin/node /usr/local/bin/node
 COPY --from=strapi-build /usr/local/bin/npm /usr/local/bin/npm
