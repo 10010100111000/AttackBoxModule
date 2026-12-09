@@ -7,7 +7,7 @@ if [ ! -s /etc/varnish/secret ]; then
   head -c 48 /dev/urandom | base64 > /etc/varnish/secret
 fi
 chmod 0600 /etc/varnish/secret
-grep -q 'forgot.htb' /etc/hosts || echo '127.0.0.1 forgot.htb' >> /etc/hosts
+grep -q 'forgot.trytopwn.test' /etc/hosts || echo '127.0.0.1 forgot.trytopwn.test' >> /etc/hosts
 
 if [ ! -f /var/lib/mysql/.forgot-initialized ]; then
   if [ ! -d /var/lib/mysql/mysql ]; then
