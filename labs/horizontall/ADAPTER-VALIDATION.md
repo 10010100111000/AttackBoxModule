@@ -15,7 +15,7 @@ The common public demonstration uses a MongoDB-style comparison object. This rec
 - mysqljs 2.18.1
 - MariaDB 10.5
 
-In this stack, Knex 0.19.5 applies its own binding escaper before mysqljs receives the query. Knex serializes a plain JavaScript object with JSON.stringify and quotes it as a string value. The object is not interpreted as a MongoDB comparison operator. The earlier diagnostic incorrectly called mysqljs.escape directly; that is not the binding path used by Knex.
+In this stack, Knex's MySQL dialect passes raw bindings to mysqljs through connection.query(). mysqljs then formats placeholders using SqlString.format; for a plain object, it emits a SQL assignment fragment such as a quoted identifier followed by an equality expression. This is not MongoDB operator evaluation and does not become a literal JSON token string. The diagnostic uses mysql.format to reproduce that exact formatting step.
 
 ## What is proven
 
@@ -24,7 +24,7 @@ In this stack, Knex 0.19.5 applies its own binding escaper before mysqljs receiv
 - The app is configured for Bookshelf/MySQL, not Mongoose/MongoDB.
 - The bootstrap no longer pre-seeds a known reset token.
 - An ordinary invalid string token is rejected.
-- A benign diagnostic now calls Knex 0.19.5 makeEscape directly and verifies the actual object-binding representation.
+- A benign diagnostic calls mysql.format, which reproduces the mysqljs placeholder-formatting step used by Knex's MySQL dialect.
 
 ## What is not proven
 
