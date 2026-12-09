@@ -68,6 +68,17 @@ def main():
         for route, expected_heading in routes:
             response = page.goto(BASE + route, wait_until="networkidle")
             passed(bool(response and response.status == 200), route + " returns HTTP 200")
+            body_text = page.locator("body").inner_text()
+            placeholders = [
+                "Lorem ipsum", "Some quick example", "DinePro", "PrettyCodes",
+                "The Spice Circuit", "Gastronome Reviews", "The Flavor Map",
+                "John Doe", "Andrew Russel", "Assistant Chef", "Dec 22, 2030",
+                "123 Gourmet Avenue",
+            ]
+            passed(
+                not any(marker.lower() in body_text.lower() for marker in placeholders),
+                route + " contains no inherited template/demo copy",
+            )
             headings = page.locator("h1, h2, h3").all_inner_texts()
             passed(
                 any(expected_heading.lower() in heading.lower() for heading in headings),
