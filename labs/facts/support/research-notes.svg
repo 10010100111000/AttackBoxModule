@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+  <title id="title">Facts research notes</title>
+  <desc id="desc">An editorial notebook illustration for the Facts research journal.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f2f6f2"/>
+      <stop offset="1" stop-color="#dce9df"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#background)"/>
+  <circle cx="600" cy="370" r="250" fill="#c8ded0" opacity=".8"/>
+  <rect x="385" y="150" width="430" height="480" rx="28" fill="#ffffff" stroke="#21463b" stroke-width="12"/>
+  <rect x="440" y="220" width="320" height="18" rx="9" fill="#2b6b57"/>
+  <rect x="440" y="280" width="250" height="12" rx="6" fill="#9ab8a6"/>
+  <rect x="440" y="322" width="300" height="12" rx="6" fill="#9ab8a6"/>
+  <rect x="440" y="364" width="220" height="12" rx="6" fill="#9ab8a6"/>
+  <rect x="440" y="430" width="290" height="12" rx="6" fill="#d0ded4"/>
+  <rect x="440" y="472" width="250" height="12" rx="6" fill="#d0ded4"/>
+  <path d="M700 520l38 38 72-92" fill="none" stroke="#2b6b57" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="600" y="710" text-anchor="middle" font-family="Arial, sans-serif" font-size="34" font-weight="700" letter-spacing="8" fill="#21463b">FIELD NOTES</text>
+</svg>
