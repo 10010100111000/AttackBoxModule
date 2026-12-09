@@ -65,6 +65,11 @@ Map `<target-ip> forgot.trytopwn.test` in the player's hosts file and browse to 
 
 ## Validation status
 
-The current `.github/workflows/forgot-build.yml` builds the single-container target, waits for service health, checks the normal routes and database seed, verifies the TensorFlow parser and the six-model classification gate, and records image/runtime metrics.
+The current `.github/workflows/forgot-build.yml` builds the single-container target and now includes automated checks for:
+- public routes, database seed and authenticated ticket/escalation workflows;
+- Host-header reset poisoning, private callback delivery and use of the captured reset token;
+- the original `/admin_tickets/static/<path>` wildcard route, Varnish cache response, leaked administrator session cookie and access to the administrator ticket page;
+- SSH authentication using the credential recovered from that cached ticket, followed by reading the User Flag;
+- the vulnerable TensorFlow parser import and the six-model XSS classification gate.
 
-The implementation is not release-ready until a separate player-side run proves all six stages in order: reset-token callback, account reset, administrator cache fill, unauthenticated cache retrieval, SSH/User Flag, and TensorFlow/Root Flag. Do not treat a successful image build as proof of the complete exploit chain.
+The full privileged expression-to-Root Flag path is not yet covered by the automated acceptance run. Release remains blocked until that final stage is validated in an isolated player-side run. A successful image build or parser import alone is not proof of Root exploitation.
