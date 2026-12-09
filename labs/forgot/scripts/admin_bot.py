@@ -12,6 +12,10 @@ DB = {
     "password": "dCb#1!x0%gjq",
 }
 BASE_URL = "http://forgot.trytopwn.test"
+PRIVATE_CALLBACK_NETWORKS = tuple(
+    ipaddress.ip_network(network)
+    for network in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
+)
 ADMIN_USERNAME = "admin"
 ADMIN_PASSWORD = "dCvbgFh345_368352c@!"
 
@@ -28,7 +32,9 @@ def is_private_callback(url):
         address = ipaddress.ip_address(parsed.hostname)
     except ValueError:
         return False
-    return address.is_private or address.is_loopback
+    return address.is_loopback or any(
+        address in network for network in PRIVATE_CALLBACK_NETWORKS
+    )
 
 
 def is_helpdesk_link(url):
