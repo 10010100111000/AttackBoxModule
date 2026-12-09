@@ -3,6 +3,7 @@
 FROM node:12.22.5-bullseye AS strapi-build
 ENV CI=true npm_config_audit=false npm_config_fund=false
 WORKDIR /build/strapi
+RUN apt-get update && apt-get install -y --no-install-recommends libgl1 && rm -rf /var/lib/apt/lists/*
 COPY strapi/package.json ./package.json
 RUN npm install --production --no-audit --no-fund
 COPY strapi/ ./
@@ -44,7 +45,7 @@ RUN set -eux; \
     done; \
     printf 'Acquire::Check-Valid-Until "false";\n' > /etc/apt/apt.conf.d/99snapshot; \
     apt-get update; \
-    apt-get install -y --no-install-recommends ca-certificates curl nginx mariadb-server openssh-server supervisor tini procps iproute2 netcat-openbsd $PHPIZE_DEPS; \
+    apt-get install -y --no-install-recommends ca-certificates curl libgl1 nginx mariadb-server openssh-server supervisor tini procps iproute2 netcat-openbsd $PHPIZE_DEPS; \
     docker-php-ext-install -j"$(nproc)" pdo_mysql; \
     apt-get purge -y --auto-remove $PHPIZE_DEPS; \
     rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*; \
