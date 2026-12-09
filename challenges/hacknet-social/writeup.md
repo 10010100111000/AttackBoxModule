@@ -60,3 +60,24 @@ TTP{y7rlhudjleadxyfk}
 这是 TryToPwn 教学扩展，不属于原始 HTB 的 User / Root 两枚目标。
 
 **根因：** 应用将用户可控的 username 拼接进模板源码。修复应将用户输入作为模板上下文数据传入，并对输出进行正确转义；不要动态编译包含用户输入的模板字符串。
+
+## 第二阶段：Mikey SSH 与 User Flag
+
+上一阶段从真实用户记录中取得 Mikey 的账户凭据。使用 OpenSSH 登录：
+
+```bash
+ssh mikey@TARGET_IP
+id
+```
+
+确认当前 UID 为 1000。读取用户主目录中的 Flag：
+
+```bash
+cat /home/mikey/user.txt
+```
+
+```text
+TTP{m7x4q2k6v5n3p7ra}
+```
+
+Mikey 不能读取 Root Flag、root-only seed 文件或 Sandy 的私有 home。该阶段验证的是从 Web 应用用户数据到独立 Linux 账户的凭据复用边界，不是 SSH 协议漏洞。

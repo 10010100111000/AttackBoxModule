@@ -60,8 +60,8 @@ One image is shared by three progressive Challenges and five immutable Flags:
 
 | Stage | Flag location | Challenge use |
 |---|---|---|
-| Web assessment | `SocialUser.moderation_note` on Mikey's account, exposed by the likes template | HackNet Social (Web Security), Initial Access (Linux Fundamentals) and From Mikey to Root (cumulative) |
-| User | `/home/mikey/user.txt` | Initial Access (Linux Fundamentals) and From Mikey to Root (cumulative) |
+| Web assessment | `SocialUser.moderation_note` on Mikey's account, exposed by the likes template | Community Portal (Web Security), HackNet Social (Linux Fundamentals) and From Mikey to Root (cumulative) |
+| User | `/home/mikey/user.txt` | HackNet Social (Linux Fundamentals) and From Mikey to Root (cumulative) |
 | Sandy | `/home/sandy/.local/share/.cache/assessment.marker` | From Mikey to Root (cumulative) |
 | Backup analysis | Message 53 in encrypted `backup02.sql.gpg` | From Mikey to Root (cumulative) |
 | Root | `/root/root.txt` | From Mikey to Root (cumulative) |
