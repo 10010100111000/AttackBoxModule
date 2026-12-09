@@ -1,6 +1,6 @@
 # Main Frontend Review Tracker
 
- > Catalog baseline refreshed against `main` at `67bb225bc0ee3b595f2c9adaa80d39d9887542a8` (2026-12-09, including the merged Principal full-chain release and the current Forgot research selection). The audit branch merged this main head as its second parent in merge commit `c2bed21aff3caf5931555ac9f0a0cbbf0d01a929`; six Labs remain partial pending the latest desktop browser evidence and screenshot inspection.
+ > Catalog baseline refreshed against `main` at `7bf3f76bd2cd76d98ab4a38f533e086d5086a27b` (2026-12-10, including the merged Guardian seven-Flag Lab). The audit branch merged this main head as its second parent in merge commit `0cd8632d467b033e93d131de6ba31dd04e2f6768`; seven Labs remain partial pending the latest desktop browser evidence and screenshot inspection.
 > This is a review ledger, not a claim that every listed page has pixel-perfect or mobile acceptance.
 > All remaining review work is performed on the single long-lived branch \`audit/main-frontend-review\`. Do not open per-Lab PRs.
 
@@ -21,11 +21,11 @@ For each Lab, inspect the real player-facing web surface rather than relying on 
 | Status | Labs | Meaning |
 |---|---:|---|
 | Reviewed | 61 | 37 reviews already in main plus Bike, Codify, Down, Outbound, Pollution, Precious, Previous, Shared, Shocker, Soulmate, Strutted, BoardLight, Cat, CodePartTwo, Delivery, HackNet, Health, Imagery, Nocturnal, Perfection, Artificial, Sau, Caption and Oouch completed on this working branch. Do not repeat this work without a concrete regression. |
-| Partial | 6 | Yummy, Principal, Titanic, Facts, Crossfit and OverGraph remain in the audit scope. The first four run in the consolidated Principal workflow; Crossfit and OverGraph now have dedicated screenshot-producing desktop jobs. All six remain partial until the latest CI results and screenshots are inspected. |
-| Not reviewed | 0 | Every other applicable Lab has a completed review; the six additions are tracked as partial until their remaining desktop evidence and screenshot inspection finish. |
+| Partial | 7 | Yummy, Principal, Titanic, Facts, Crossfit, OverGraph and Guardian remain in the audit scope. The first four run in the consolidated Principal workflow; Crossfit and OverGraph have dedicated screenshot-producing desktop jobs; Guardian now has a dedicated desktop Chromium review and screenshot artifact. All seven remain partial until the latest CI results and screenshots are inspected. |
+| Not reviewed | 0 | Every other applicable Lab has a completed review; the seven additions are tracked as partial until their remaining desktop evidence and screenshot inspection finish. |
 | Not applicable | 2 | Expressway and Funnel are intentionally network-services Labs with no HTTP/Web application; no frontend review or mock site applies. |
-| **Not fully complete** | **6** | Partial + Not reviewed; excludes the two not-applicable service Labs. |
-| **Total in main** | **69** | Includes Yummy, Principal, Titanic, Facts, Crossfit and OverGraph added after the 63-Lab baseline. |
+| **Not fully complete** | **7** | Partial + Not reviewed; excludes the two not-applicable service Labs. |
+| **Total in main** | **70** | Includes Yummy, Principal, Titanic, Facts, Crossfit, OverGraph and Guardian added after the 63-Lab baseline. |
 
 This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review. Pollution, Expressway, Caption and Oouch were added to `main` after the original 59-Lab baseline. Bike, Codify, Down, Outbound, Pollution, Precious, Previous, Shared, Shocker, Soulmate, Strutted, Artificial, Sau, Caption and Oouch have completed independent desktop browser reviews.
 
@@ -95,7 +95,7 @@ This tracker separates completed work from partial evidence rather than counting
 | Zipping | PR #148, #206 — cart, checkout and order receipts |
 | Union | PR #241 — eligibility AJAX, qualifier and firewall flow |
 
-## Partial — 6
+## Partial — 7
 
 - **Yummy** — public restaurant pages, customer registration/login, reservations, ICS reminders, journal comments, contact form and staff access boundary. A first browser run exposed a real static-asset path rewrite defect; the source-first template generator has been corrected and the full desktop review is pending rerun.
 - **Principal** — public employee portal, announcements, analyst/manager authentication, profile persistence, department-scoped directory and role denials. The review now waits for asynchronous announcement rendering before asserting the three public announcements.
@@ -120,7 +120,9 @@ These checks are part of the desktop acceptance scripts; the six Labs remain par
 
 ## Not reviewed — 0
 
-None. The six new Labs are explicitly tracked as partial until their dedicated desktop browser workflows pass and their screenshots/reports are inspected.
+None. The seven new Labs are explicitly tracked as partial until their dedicated desktop browser workflows pass and their screenshots/reports are inspected.
+
+- **Guardian** — public university landing page, student login/help, dashboard, assignments, submission form, messages and profile. The dedicated 1440×1000 Chromium review uses the real target's pinned Playwright browser. It deliberately excludes the lecturer workspace and administrator system report because those pages contain stage Flags; it submits no vulnerability payloads. Keep Guardian partial until the new browser CI passes and its screenshots/report are inspected.
 
 ## Not applicable — 2
 
@@ -132,14 +134,14 @@ None. The six new Labs are explicitly tracked as partial until their dedicated d
 
 - Branch: `audit/main-frontend-review`
 - PR: [#250](https://github.com/10010100111000/AttackBoxModule/pull/250). Keep this as the only consolidated review PR; do not create per-Lab PRs.
-- The audit branch is synchronized with the latest `main` head `67bb225bc0ee3b595f2c9adaa80d39d9887542a8`; merge commit `c2bed21aff3caf5931555ac9f0a0cbbf0d01a929` retains the audit history as first parent and `main` as second parent.
+- The audit branch is synchronized with the latest `main` head `7bf3f76bd2cd76d98ab4a38f533e086d5086a27b`; merge commit `0cd8632d467b033e93d131de6ba31dd04e2f6768` retains the audit history as first parent and `main` as second parent.
 - Completed baseline: 61 applicable Labs have independent desktop evidence. Expressway and Funnel remain not applicable because they have no player-facing HTTP application.
-- Six new Labs remain partial: Yummy, Principal, Titanic, Facts, Crossfit and OverGraph. The first four have desktop Chromium suites in `.github/workflows/principal-e2e.yml`; Crossfit now has a screenshot-producing job in `.github/workflows/crossfit-e2e.yml`, and OverGraph has a screenshot-producing job in `.github/workflows/overgraph.yml`. Do not mark any of the six complete until the latest CI runs pass and their screenshots/reports are inspected.
-- Player-facing Challenge content received a targeted spoiler and Web-vs-Linux scope pass across CodePartTwo, Facts, Principal, Titanic, Yummy, Crossfit, OverGraph, Artificial, Environment, Race, HackNet, Outbound and Delivery. See [`CHALLENGE_CONTENT_REVIEW.md`](CHALLENGE_CONTENT_REVIEW.md). Quiz hints are retained as short directional nudges; overly specific hints are rewritten rather than deleted.
+- Seven new Labs remain partial: Yummy, Principal, Titanic, Facts, Crossfit, OverGraph and Guardian. The first four have desktop Chromium suites in `.github/workflows/principal-e2e.yml`; Crossfit now has a screenshot-producing job in `.github/workflows/crossfit-e2e.yml`, and OverGraph has a screenshot-producing job in `.github/workflows/overgraph.yml`. Do not mark any of the six complete until the latest CI runs pass and their screenshots/reports are inspected.
+- Player-facing Challenge content received a targeted spoiler and Web-vs-Linux scope pass across CodePartTwo, Facts, Principal, Titanic, Yummy, Crossfit, OverGraph, Artificial, Environment, Race, HackNet, Outbound, Delivery and Guardian. See [`CHALLENGE_CONTENT_REVIEW.md`](CHALLENGE_CONTENT_REVIEW.md). Quiz hints are retained as short directional nudges; overly specific hints are rewritten rather than deleted.
 - Lab-facing content now uses TryToPwn branding and `.trytopwn.test` hostnames; third-party machine-platform branding and walkthrough links have been removed from the reviewed Lab materials.
 - Yummy checks the real Caddy/Flask/MySQL target, public pages, first-party CSS/images/JS, customer registration/login, reservation persistence, ICS download, journal comments, contact submission and the customer-to-staff access boundary. The template generator now replaces inherited placeholder paragraphs, demo chef names, generic blog cards and unrelated article copy while preserving the lowercase `dinepro` asset directory; the comment form's Bootstrap row gutter is constrained to its column.
 - Principal checks the real Java/OpenSSH target, public pages, asynchronously loaded announcements, analyst login, profile persistence, analyst role denials and the manager's department-scoped directory. The test restores the original seeded profile display name.
 - Titanic checks the real Apache/Flask/Gitea target, booking validation and JSON ticket download, public Gitea repository browsing, and that the private operations runbook is not listed anonymously. The healthcheck and consolidated browser workflow now use the same `.trytopwn.test` virtual hosts as Apache; the private runbook page is never opened or screenshotted.
 - Facts checks the real Camaleon CMS target, public home and MinIO-backed media, normal registration/login, the ordinary user's dashboard/profile and the protected filesystem-settings access boundary. It never opens or screenshots the Flag-bearing settings page and never performs the vulnerability's mass-assignment role change.
 - Review viewport: 1440×1000. **No mobile viewport/device testing.** No vulnerability payloads are run as part of these normal-business browser checks.
-- Keep all six Labs marked partial until their dedicated desktop evidence and screenshots/reports are inspected. Then update the count to 67/67 applicable Labs and perform the final PR checks.
+- Keep all six Labs marked partial until their dedicated desktop evidence and screenshots/reports are inspected. Then update the count to 68/68 applicable Labs and perform the final PR checks.
