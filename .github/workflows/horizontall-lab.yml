@@ -73,6 +73,8 @@ jobs:
           curl -fsS http://127.0.0.1:18000/ >/dev/null
           test "$(curl -sS -o "$RUNNER_TEMP/profiles-debug.html" -w '%{http_code}' http://127.0.0.1:18000/profiles)" = "500"
           grep -F '/home/developer/myproject/resources/views/profile/index.blade.php' "$RUNNER_TEMP/profiles-debug.html"
+          curl -fsS http://127.0.0.1:18000/_ignition/health-check | grep -q '"can_execute_commands":true'
+          docker exec horizontall-ci php /home/developer/myproject/artisan route:list | grep -F '_ignition/execute-solution'
 
           docker exec horizontall-ci test -r /root/root.txt
           test "$(docker exec horizontall-ci stat -c '%a %U:%G' /home/developer/user.txt)" = "444 developer:developer"
