@@ -38,9 +38,11 @@ FROM php:7.4.22-cli-bullseye AS runtime
 ENV DEBIAN_FRONTEND=noninteractive NODE_ENV=development
 ARG DEBIAN_SECURITY_SNAPSHOT=20260903T220410Z
 RUN set -eux; \
-    find /etc/apt -type f \\( -name '*.list' -o -name '*.sources' \\) \\
-      -exec sed -i "s|https\\?://security.debian.org/debian-security|https://snapshot.debian.org/archive/debian-security/$DEBIAN_SECURITY_SNAPSHOT|g" {} +; \
-    printf 'Acquire::Check-Valid-Until "false";\\n' > /etc/apt/apt.conf.d/99snapshot; \
+    for source in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do \
+      [ -f "$source" ] || continue; \
+      sed -i "s|http://security.debian.org/debian-security|https://snapshot.debian.org/archive/debian-security/$DEBIAN_SECURITY_SNAPSHOT|g; s|https://security.debian.org/debian-security|https://snapshot.debian.org/archive/debian-security/$DEBIAN_SECURITY_SNAPSHOT|g" "$source"; \
+    done; \
+    printf 'Acquire::Check-Valid-Until "false";\n' > /etc/apt/apt.conf.d/99snapshot; \
     apt-get update; \
     apt-get install -y --no-install-recommends ca-certificates curl nginx mariadb-server openssh-server supervisor tini procps iproute2 netcat-openbsd $PHPIZE_DEPS; \
     docker-php-ext-install -j"$(nproc)" pdo_mysql; \
