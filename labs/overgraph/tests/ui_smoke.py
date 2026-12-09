@@ -1,125 +1,191 @@
 #!/usr/bin/env python3
-"""Normal browser workflow regression for the OverGraph employee and admin UIs."""
+"""Normal desktop-browser UI review for the OneGraph workspace and admin console."""
 import os
-import secrets
 import uuid
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
 
-import requests
-from playwright.sync_api import sync_playwright
+API = os.environ.get("OVERGRAPH_API_URL", "http://internal-api.graph.trytopwn.test").rstrip("/")
+SPA = os.environ.get("OVERGRAPH_SPA_URL", "http://internal.graph.trytopwn.test").rstrip("/")
+PUBLIC = os.environ.get("OVERGRAPH_PUBLIC_URL", "http://graph.trytopwn.test").rstrip("/")
+ADMIN_TOKEN = os.environ["OVERGRAPH_TEST_ADMIN_TOKEN"]
+ADMIN_EMAIL = os.environ.get("OVERGRAPH_TEST_ADMIN_EMAIL", "larry@graph.trytopwn.test")
+ADMIN_PASSWORD = os.environ["OVERGRAPH_TEST_ADMIN_PASSWORD"]
+OUT = Path(os.environ.get("ARTIFACT_DIR", "artifacts"))
+OUT.mkdir(parents=True, exist_ok=True)
 
-API = "http://internal-api.graph.trytopwn.test"
-SPA = "http://internal.graph.trytopwn.test"
-PUBLIC = "http://graph.trytopwn.test"
-ADMIN_TOKEN = os.environ.get("OVERGRAPH_TEST_ADMIN_TOKEN", "")
+checks = []
+errors = []
 
 
-def require(condition, message):
+def passed(condition, description):
     if not condition:
-        raise AssertionError(message)
+        raise AssertionError(description)
+    checks.append(description)
+
+
+def capture(page, name):
+    layout = page.evaluate("""() => ({
+        viewport: window.innerWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        bodyWidth: document.body.scrollWidth
+    })""")
+    passed(
+        layout["documentWidth"] <= layout["viewport"] + 2
+        and layout["bodyWidth"] <= layout["viewport"] + 2,
+        name + " has no desktop horizontal overflow: " + str(layout),
+    )
+    page.screenshot(path=str(OUT / (name + ".png")), full_page=True)
 
 
 def main():
-    if len(ADMIN_TOKEN) != 48:
-        raise AssertionError("UI regression requires the per-instance administrator token")
-
-    email = "ui-" + uuid.uuid4().hex[:12] + "@graph.trytopwn.test"
-    username = "ui" + uuid.uuid4().hex[:10]
-    password = secrets.token_urlsafe(18)
+    if len(ADMIN_TOKEN) != 48 or len(ADMIN_PASSWORD) < 24:
+        raise SystemExit("The seeded OverGraph administrator credentials are missing or malformed")
 
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(
             headless=True,
             executable_path=os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE", "/usr/bin/chromium"),
-            args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"]
+            args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"],
         )
-        page = browser.new_page()
-        try:
-            page.goto(SPA + "/register", wait_until="domcontentloaded")
-            page.locator("#reg-email").fill(email)
-            page.get_by_role("button", name="Send verification code").click()
-            page.get_by_text("Code sent", exact=True).wait_for(timeout=10000)
-            page.locator("#otp-code").fill("wrong-code")
-            page.get_by_role("button", name="Verify email").click()
-            page.get_by_text("Invalid Code", exact=True).wait_for(timeout=10000)
+        page = browser.new_page(viewport={"width": 1440, "height": 1000})
+        page.on("pageerror", lambda error: errors.append("pageerror: " + str(error)))
+        page.on(
+            "requestfailed",
+            lambda request: errors.append("requestfailed: " + request.url)
+            if "graph.trytopwn.test" in request.url
+            else None,
+        )
+        page.on(
+            "response",
+            lambda response: errors.append("HTTP " + str(response.status) + " " + response.url)
+            if response.status >= 500 and "graph.trytopwn.test" in response.url
+            else None,
+        )
 
-            bypass = requests.post(API + "/api/verify", json={
-                "email": email,
-                "code": {"$ne": "not-the-issued-code"}
-            }, timeout=10).json()
-            require(bypass.get("result") == "Email verified", "Registration UI smoke could not complete the isolated test account")
-            registered = requests.post(API + "/api/register", json={
-                "email": email,
-                "username": username,
-                "password": password,
-                "confirmPassword": password
-            }, timeout=10).json()
-            require(registered.get("result") == "Registration complete", "Could not create the isolated UI test account")
+        response = page.goto(PUBLIC + "/", wait_until="networkidle")
+        passed(bool(response and response.status == 200), "Public portal returns HTTP 200")
+        expect(page.get_by_role("heading", name="OneGraph Solutions")).to_be_visible()
+        capture(page, "public-home")
 
-            page.goto(API + "/graphql", wait_until="domcontentloaded")
-            require(page.title() == "OneGraph API Explorer", "API Explorer did not load")
-            page.locator("#run").click()
-            page.wait_for_function(
-                "() => document.querySelector('#response') && document.querySelector('#response').textContent.includes('queryType')",
-                timeout=15000
-            )
+        response = page.goto(API + "/graphql", wait_until="domcontentloaded")
+        passed(bool(response and response.status == 200), "GraphQL explorer returns HTTP 200")
+        page.locator("#run").click()
+        page.wait_for_function("document.body.innerText.includes('queryType')", timeout=15000)
+        capture(page, "api-explorer")
 
-            page.goto(PUBLIC + "/", wait_until="domcontentloaded")
-            require(page.title() == "Graph | OneGraph Solutions", "Public portal did not load")
-            page.locator("a.primary").click()
-            page.wait_for_url("**/login", timeout=15000)
-            page.locator("#email").fill(email)
-            page.locator("#password").fill(password)
-            page.locator("#login-submit").click()
-            page.wait_for_url("**/dashboard", timeout=20000)
+        # Exercise the registration UI's normal request and invalid-code states.
+        # Account creation and the verified-email state are not bypassed in this UI review.
+        page.goto(SPA + "/register", wait_until="networkidle")
+        email = "desktop-review-" + uuid.uuid4().hex[:10] + "@graph.trytopwn.test"
+        page.locator("#reg-email").fill(email)
+        page.get_by_role("button", name="Send verification code").click()
+        expect(page.get_by_text("Code sent", exact=True)).to_be_visible()
+        capture(page, "registration-code-requested")
+        page.locator("#otp-code").fill("wrong-code")
+        page.get_by_role("button", name="Verify email").click()
+        expect(page.get_by_text("Invalid Code", exact=True)).to_be_visible()
+        capture(page, "registration-invalid-code")
 
-            page.goto(SPA + "/profile", wait_until="domcontentloaded")
-            page.locator("#firstname").wait_for(timeout=15000)
-            page.locator("#firstname").fill("Ada")
-            page.locator("#lastname").fill("Lovelace")
-            page.get_by_role("button", name="Save changes").click()
-            page.get_by_text("Profile updated", exact=True).wait_for(timeout=15000)
-            page.reload(wait_until="domcontentloaded")
-            page.wait_for_function(
-                "() => document.querySelector('#firstname') && document.querySelector('#firstname').value === 'Ada' && document.querySelector('#lastname').value === 'Lovelace'",
-                timeout=15000
-            )
+        # Authenticate through the ordinary workspace login form using the seeded
+        # administrator account; no API-level verification or registration shortcut.
+        page.goto(PUBLIC + "/", wait_until="networkidle")
+        page.locator("a.primary").click()
+        page.wait_for_url("**/login", timeout=15000)
+        page.locator("#email").fill(ADMIN_EMAIL)
+        page.locator("#password").fill(ADMIN_PASSWORD)
+        page.locator("#login-submit").click()
+        page.wait_for_url("**/dashboard", timeout=20000)
+        capture(page, "workspace-dashboard")
 
-            page.goto(SPA + "/tasks", wait_until="domcontentloaded")
-            page.get_by_text("No tasks are assigned to this account.", exact=True).wait_for(timeout=15000)
-            page.goto(SPA + "/inbox", wait_until="domcontentloaded")
-            page.get_by_text("Welcome Desk", exact=False).wait_for(timeout=15000)
-            print("[PASS] registration request, API Explorer, public portal, employee login, Profile, Tasks and Inbox")
+        page.goto(SPA + "/profile", wait_until="networkidle")
+        page.locator("#firstname").wait_for(timeout=15000)
+        original_first = page.locator("#firstname").input_value()
+        original_last = page.locator("#lastname").input_value()
+        page.locator("#firstname").fill("Ada")
+        page.locator("#lastname").fill("Lovelace")
+        page.get_by_role("button", name="Save changes").click()
+        expect(page.get_by_text("Profile updated", exact=True)).to_be_visible()
+        page.reload(wait_until="networkidle")
+        expect(page.locator("#firstname")).to_have_value("Ada")
+        expect(page.locator("#lastname")).to_have_value("Lovelace")
+        capture(page, "workspace-profile-updated")
 
-            page.goto(SPA + "/admin-signin", wait_until="domcontentloaded")
-            page.locator("#admin-token").fill(ADMIN_TOKEN)
-            page.locator("#admin-signin-submit").click()
-            page.wait_for_url("**/admin", timeout=15000)
+        # Restore the seeded profile after testing persistence.
+        page.locator("#firstname").fill(original_first)
+        page.locator("#lastname").fill(original_last)
+        page.get_by_role("button", name="Save changes").click()
+        expect(page.get_by_text("Profile updated", exact=True)).to_be_visible()
+        page.reload(wait_until="networkidle")
+        expect(page.locator("#firstname")).to_have_value(original_first)
+        expect(page.locator("#lastname")).to_have_value(original_last)
+        capture(page, "workspace-profile-restored")
 
-            page.get_by_role("link", name="Internal Notices").click()
-            page.get_by_role("link", name="Create notice").click()
-            page.locator("#notice-title").fill("E2E Normal Workflow")
-            page.locator("#notice-body").fill("Temporary notice used to verify the management UI.")
-            page.locator("#notice-visibility").select_option("private")
-            page.locator("#notice-save").click()
-            page.wait_for_url("**/admin/notices", timeout=15000)
-            test_notice = page.locator('[data-notice-title="E2E Normal Workflow"]')
-            test_notice.wait_for(timeout=10000)
-            page.once("dialog", lambda dialog: dialog.accept())
-            test_notice.get_by_role("button", name="Delete notice").click()
-            test_notice.wait_for(state="detached", timeout=10000)
+        page.goto(SPA + "/tasks", wait_until="networkidle")
+        expect(page.get_by_text("Review the quarterly graph-service roadmap", exact=True)).to_be_visible()
+        expect(page.get_by_text("Approve the media processing backlog", exact=True)).to_be_visible()
+        capture(page, "workspace-tasks")
 
-            page.goto(SPA + "/admin", wait_until="domcontentloaded")
-            page.get_by_role("link", name="System Reports").click()
-            page.get_by_text("Operational", exact=True).wait_for(timeout=10000)
-            page.get_by_role("link", name="Uploads").click()
-            page.locator("#video-file").wait_for(timeout=10000)
-            page.get_by_role("button", name="Submit video").wait_for(timeout=10000)
-            page.goto(SPA + "/admin/media", wait_until="domcontentloaded")
-            page.locator("#media-file").wait_for(timeout=10000)
-            page.locator("table.table").wait_for(timeout=10000)
-            print("[PASS] Admin overview, notice create/delete, reports, uploads and media-management UI")
-        finally:
-            browser.close()
+        page.goto(SPA + "/inbox", wait_until="networkidle")
+        expect(page.get_by_text("Your inbox is clear.", exact=True)).to_be_visible()
+        capture(page, "workspace-inbox")
+        passed(True, "Normal login, profile persistence, assigned tasks and empty inbox render")
+
+        # The separate Admin Console uses its documented admin-token sign-in flow.
+        page.goto(SPA + "/admin-signin", wait_until="networkidle")
+        page.locator("#admin-token").fill(ADMIN_TOKEN)
+        page.locator("#admin-signin-submit").click()
+        page.wait_for_url("**/admin", timeout=15000)
+        capture(page, "admin-overview")
+
+        page.get_by_role("link", name="Internal Notices").click()
+        page.wait_for_url("**/admin/notices", timeout=15000)
+        capture(page, "admin-notices")
+        page.get_by_role("link", name="Create notice").click()
+        notice_title = "Desktop Review " + uuid.uuid4().hex[:8]
+        page.locator("#notice-title").fill(notice_title)
+        page.locator("#notice-body").fill("A routine desktop review notice created through the normal admin form.")
+        page.locator("#notice-visibility").select_option("private")
+        page.locator("#notice-save").click()
+        page.wait_for_url("**/admin/notices", timeout=15000)
+        test_notice = page.locator('[data-notice-title="' + notice_title + '"]')
+        test_notice.wait_for(timeout=10000)
+        capture(page, "admin-notice-created")
+        page.once("dialog", lambda dialog: dialog.accept())
+        test_notice.get_by_role("button", name="Delete notice").click()
+        test_notice.wait_for(state="detached", timeout=10000)
+        capture(page, "admin-notice-deleted")
+
+        page.goto(SPA + "/admin", wait_until="networkidle")
+        page.get_by_role("link", name="System Reports").click()
+        expect(page.get_by_text("Operational", exact=True)).to_be_visible()
+        capture(page, "admin-reports")
+
+        page.goto(SPA + "/uploads", wait_until="networkidle")
+        expect(page.locator("#video-file")).to_be_visible()
+        expect(page.get_by_role("button", name="Submit video")).to_be_visible()
+        capture(page, "workspace-uploads")
+
+        page.goto(SPA + "/admin/media", wait_until="networkidle")
+        expect(page.locator("#media-file")).to_be_visible()
+        expect(page.locator("table.table")).to_be_visible()
+        capture(page, "admin-media")
+
+        passed(not errors, "No unexpected first-party browser/network errors: " + " | ".join(errors))
+        report = [
+            "OverGraph desktop Chromium review",
+            "Viewport: 1440x1000",
+            "Registration: normal request-code and invalid-code states; no verification bypass",
+            "Workspace authentication: seeded administrator through the normal login form",
+            "Profile: original seeded values restored after persistence test",
+            *["PASS: " + item for item in checks],
+            "Result: PASS",
+        ]
+        (OUT / "overgraph-desktop-review-report.txt").write_text(
+            "\n".join(report) + "\n", encoding="utf-8"
+        )
+        print("OVERGRAPH DESKTOP REVIEW PASS", len(checks), "checks")
+        browser.close()
 
 
 if __name__ == "__main__":
