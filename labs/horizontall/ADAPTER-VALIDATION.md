@@ -18,4 +18,4 @@ https://github.com/bookshelf/bookshelf/blob/0.15.2/lib/sync.js
 - The source fingerprint checks the installed package version and exact object-filter implementation.
 - The bootstrap does not seed a predictable reset token.
 - An ordinary invalid string recovery code remains rejected.
-- The exact HTTP reset-and-login path has not yet been verified end-to-end in CI. Do not mark the password-reset stage accepted until that test passes.
+- CI run 48403829313 invokes the real installed Bookshelf 0.15.2 Sync.first() implementation with both object and string criteria. It confirms the ORM behavior, but it does not invoke the Strapi HTTP reset controller. The exact HTTP reset-and-login path remains unverified; do not mark the password-reset stage accepted until that test passes.

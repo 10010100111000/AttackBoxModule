@@ -36,6 +36,7 @@
 - Advisory: https://github.com/advisories/GHSA-6xc2-mj39-q599
 - The Lab must retain the real Strapi admin controller, Bookshelf Sync.first() behavior and SQL-backed database path. No imitation API or custom query behavior is allowed.
 - CI runs the real installed Bookshelf 0.15.2 Sync.first() method with a plain-object resetPasswordToken and an ordinary string token. The test confirms that the object criterion is omitted while the string criterion becomes a WHERE condition. This verifies the ORM behavior directly, but it is not a substitute for a full HTTP reset-and-login E2E test.
+- CI run 48403829313 passed the real Bookshelf 0.15.2 Sync.first() behavior test. It confirms that a plain-object resetPasswordToken criterion is removed while an ordinary string criterion becomes the expected WHERE condition. This validates the ORM root cause but does not yet exercise the Strapi HTTP reset controller.
 - A full HTTP reset-and-login E2E test is still required before marking this stage accepted.
 ### CVE-2019-19609 — plugin-install command injection
 
@@ -106,4 +107,5 @@ The MariaDB substitute must pass the real Strapi Bookshelf integration tests. Th
 - The admin SPA is compiled with Node 14.21.3 in a build-only stage; the target runtime still uses Node 12.22.5. The generated build/index.html is copied into the final image.
 - Composer now locks Laravel 8.43.0, Ignition 2.5.1 and Monolog 2.7.0. The Monolog pin is required for compatibility with the selected PHPGGC Monolog/RCE1 chain; both build-stage and runtime-stage lock assertions pass.
 - Latest image size: 525,156,645 bytes. Steady-state sample: 229.8 MiB and 51 PIDs in the GitHub Actions runner.
+- CI run 48403829313 passed after adding a test that invokes the real installed Bookshelf 0.15.2 Sync.first() method. It confirms the ORM-level object-filter behavior. It is not an HTTP reset E2E test.
 - This is runtime acceptance only. The complete Strapi-to-User and Ignition-to-Root exploitation chains have not yet passed end-to-end acceptance; do not treat the Lab as release-ready until they do.
