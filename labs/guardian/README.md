@@ -5,7 +5,7 @@
 - Source provenance: maintainer-only references in `source-lock.json` (Linux / Hard reconstruction)
 - Plan: [Guardian Implementation Plan](../../docs/GUARDIAN_IMPLEMENTATION_PLAN.md)
 - Source lock: [source-lock.json](source-lock.json)
-- Active work branch: `lab/guardian-release-prep`
+- Merged into `main` through [PR #261](https://github.com/10010100111000/AttackBoxModule/pull/261) as `f0f0a05527bb8912e0d44674e7f2f4d999e0a984`.
 - Latest full-chain CI: [#229](https://github.com/10010100111000/AttackBoxModule/actions/runs/48360842517) — passed.
 
 ## Runtime design
@@ -65,11 +65,11 @@ Each value is stored in `flags/releases/0.1.0.json` and mirrored to its declared
 - [CI #48360842517](https://github.com/10010100111000/AttackBoxModule/actions/runs/48360842517) passed the uninterrupted seven-Flag independent player path and the complete engineering workflow.
 - The same run passed normal business, real Chromium review and notice approval, lecturer course data isolation, target restart persistence, exact package revision checks, privilege-boundary smoke and vulnerable/patched PhpSpreadsheet controls.
 - Runtime image: 970,726,267 bytes uncompressed (about 918.3 MiB); steady-state target memory 576.6 MiB and 127 PIDs under the 2 GiB CI limit.
-- Guardian target acceptance is complete. PR #261 remains a draft delivery artifact; no GHCR image has been published.
+- Guardian target acceptance is complete. PR #261 is merged into `main` as `f0f0a05527bb8912e0d44674e7f2f4d999e0a984`; the main-branch image build/publication workflow has been triggered and is awaiting completion.
 
 
-## Documentation and main synchronization
+## Main integration
 
-- [Web Curriculum #48244796652](https://github.com/10010100111000/AttackBoxModule/actions/runs/48244796652) passed catalog, inventory and generated skill coverage validation.
-- [Writeup consistency #48245098309](https://github.com/10010100111000/AttackBoxModule/actions/runs/48245098309) passed the seven-stage writeup mapping and generated Challenge output.
-- The branch sync preserves main's Forgot research plan, candidate shortlist, and Host-header / Web Cache Deception skill backlog. Final CI will run again on the synchronized merge commit.
+- Consolidated PR [#261](https://github.com/10010100111000/AttackBoxModule/pull/261) was merged into `main` as `f0f0a05527bb8912e0d44674e7f2f4d999e0a984`.
+- The merge retains the latest Principal 1.0.0 release record and Forgot research-ready state while adding Guardian's seven-Flag Lab, curriculum mapping and writeups.
+- Post-merge Web Curriculum, Writeup consistency and image build/publication workflows were triggered on the main merge commit; their results are tracked in GitHub Actions.

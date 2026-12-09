@@ -2,7 +2,7 @@
 
 > 本文仅作为阅读入口；机器状态、CI 工作流、运行证据、提交 SHA 和 backlog 的唯一事实来源是 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json)。
 
-> 当前快照：本清单与 catalog 同步至 2026-12-10；Titanic 0.2.0 四阶段独立玩家 E2E 已通过并合并。Facts 1.1.0 三 Flag / 七问答的 post-main-sync Web→Root E2E 已通过（run 47979338121），PR #255 已合并。Principal 完整 Web→SSH User→SSH CA Root 链已通过最终验收并合并发布 1.0.0；Guardian 0.1.0 七枚 Flag 完整攻击链与工程验收已通过。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
+> 当前快照：本清单与 catalog 同步至 2026-12-10；Titanic 0.2.0 四阶段独立玩家 E2E 已通过并合并。Facts 1.1.0 三 Flag / 七问答的 post-main-sync Web→Root E2E 已通过（run 47979338121），PR #255 已合并。Principal 完整 Web→SSH User→SSH CA Root 链已通过最终验收并合并发布 1.0.0；Guardian 0.1.0 七枚 Flag 完整攻击链与工程验收已通过，PR #261 已合并 main（`f0f0a055`）。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
 
 ## 当前总览
 

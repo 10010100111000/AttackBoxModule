@@ -1,13 +1,13 @@
 # Guardian — Lab Implementation Plan
 
-**Status:** Guardian target acceptance complete. Seven-Flag independent player E2E, normal business, role isolation, real Chromium review, vulnerable/patched dependency controls, privilege boundaries, restart persistence and resource checks all passed.  
+**Status:** Guardian target acceptance complete and merged into `main` through [PR #261](https://github.com/10010100111000/AttackBoxModule/pull/261), merge commit `f0f0a05527bb8912e0d44674e7f2f4d999e0a984`. Seven-Flag independent player E2E, normal business, role isolation, real Chromium review, vulnerable/patched dependency controls, privilege boundaries, restart persistence and resource checks all passed.  
 **Lab slug:** `guardian`  
 **Selection date:** 2026-12-08  
 **Last updated:** 2026-12-10
 
 ## Current verified status — 2026-12-10
 
-The target is implemented on `lab/guardian-release-prep`. This status tracks Guardian only; unrelated branches and projects are outside this task.
+The target was implemented on `lab/guardian-release-prep` and merged into `main` through PR #261 as `f0f0a05527bb8912e0d44674e7f2f4d999e0a984`. This status tracks Guardian only; unrelated branches and projects are outside this task.
 
 ### Final player and engineering acceptance
 
@@ -34,7 +34,7 @@ Ubuntu archive mirror synchronization caused one transient package-index size mi
 
 ### Target completion
 
-All seven Flag objectives, Challenge answers, Manifest entries and seven-stage writeup mapping are synchronized. There are no known target-side acceptance blockers. PR #261 remains a draft delivery artifact; merging, image publishing and unrelated branch synchronization are not part of this Guardian target task.
+All seven Flag objectives, Challenge answers, Manifest entries and seven-stage writeup mapping are synchronized. There are no known target-side acceptance blockers. PR #261 is merged into `main`. The main-branch image build/publication and post-merge curriculum/writeup checks have been triggered and are tracked separately.
 
 ## 1. Selection and documented attack path
 
