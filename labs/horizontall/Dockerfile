@@ -9,7 +9,6 @@ COPY strapi/ ./
 RUN node -e "const p=require('path');if(require('strapi/package.json').version!=='3.0.0-beta.17.4')process.exit(1);if(require('knex/package.json').version!=='0.19.5')process.exit(2);if(require('mysql/package.json').version!=='2.18.1')process.exit(3);const purest=p.dirname(require.resolve('purest/package.json'));const request=p.dirname(require.resolve('request/package.json',{paths:[purest]}));const tough=require.resolve('tough-cookie/package.json',{paths:[request]});if(require(tough).version!=='2.5.0')process.exit(4);require(request)" && npm cache clean --force
 
 FROM node:14.21.3-bullseye AS strapi-admin-build
-RUN apt-get update && apt-get install -y --no-install-recommends libgl1 && rm -rf /var/lib/apt/lists/*
 WORKDIR /build/strapi
 COPY --from=strapi-build /build/strapi /build/strapi
 RUN NODE_ENV=development npm run build && test -s build/index.html
