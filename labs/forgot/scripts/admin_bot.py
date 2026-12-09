@@ -112,8 +112,10 @@ def process_escalations(client):
             continue
         try:
             # Keep the administrator's authenticated cookie jar. The request
-            # goes through Varnish, not directly to Flask, so /static cache
-            # rules apply to the privileged wildcard route.
+            # goes through Varnish, not directly to Flask. The original
+            # wildcard route /admin_tickets/<path:path> ignores the suffix;
+            # the /static segment makes this authenticated admin response
+            # eligible for the original shared-cache behavior.
             client.get(link, timeout=(3, 8), allow_redirects=True)
         except requests.RequestException:
             continue
