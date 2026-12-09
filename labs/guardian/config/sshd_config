@@ -1,0 +1,14 @@
+Port 22
+AddressFamily any
+ListenAddress 0.0.0.0
+Protocol 2
+PermitRootLogin no
+PubkeyAuthentication yes
+PasswordAuthentication yes
+KbdInteractiveAuthentication no
+UsePAM yes
+X11Forwarding no
+PrintMotd no
+AcceptEnv LANG LC_*
+Subsystem sftp /usr/lib/openssh/sftp-server
+AllowUsers jamil mark

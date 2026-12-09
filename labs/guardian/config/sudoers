@@ -1,0 +1,2 @@
+jamil ALL=(mark) NOPASSWD: /opt/scripts/utilities/utilities.py
+mark ALL=(root) NOPASSWD: /usr/local/bin/safeapache2ctl
