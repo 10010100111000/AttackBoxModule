@@ -25,4 +25,5 @@ prompt: |
   提交 Race Web 阶段对应的完整 Flag。
 answer: "TTP{c7phakkr35x7pi3i}"
 match: trim
+hint: 除了主页，也可以留意站点公开的状态信息、内容管理功能和它们之间的数据流。
 ~~~
