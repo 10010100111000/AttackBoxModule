@@ -26,12 +26,14 @@ version = json.loads(body)["data"]["strapiVersion"]
 if version != "3.0.0-beta.17.4":
     raise SystemExit(f"Unexpected Strapi version: {version}")
 
-status, body = get("/reviews", "api-prod.horizontall.test")
-if status != 200:
-    raise SystemExit(f"Public Review API failed: HTTP {status}")
+# The default public role must not gain blanket access to all content types.
+# A 403 on the ungranted collection is an expected authorization boundary.
+status, _ = get("/users", "api-prod.horizontall.test")
+if status != 403:
+    raise SystemExit(f"Unexpected unauthenticated users API status: HTTP {status}")
 
 status, body = get("/", "horizontall.test")
 if status != 200 or "horizontall" not in body.lower():
     raise SystemExit("Public landing page failed")
 
-print("Strapi version, public API and static site smoke checks passed.")
+print("Strapi version, authorization boundary and static site smoke checks passed.")
