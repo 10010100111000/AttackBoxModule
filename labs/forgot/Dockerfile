@@ -14,7 +14,14 @@ RUN set -eux; \
  mkdir -p /tmp/mysql-bundle; \
  curl -fsSL https://downloads.mysql.com/archives/get/p/23/file/mysql-server_8.0.31-1ubuntu20.04_amd64.deb-bundle.tar -o /tmp/mysql-bundle.tar; \
  tar -xf /tmp/mysql-bundle.tar -C /tmp/mysql-bundle; \
- dpkg -i /tmp/mysql-bundle/*.deb || true; \
+ dpkg -i /tmp/mysql-bundle/mysql-common_*.deb \
+   /tmp/mysql-bundle/mysql-community-client-plugins_*.deb \
+   /tmp/mysql-bundle/mysql-community-client-core_*.deb \
+   /tmp/mysql-bundle/mysql-community-client_*.deb \
+   /tmp/mysql-bundle/mysql-client_*.deb \
+   /tmp/mysql-bundle/mysql-community-server-core_*.deb \
+   /tmp/mysql-bundle/mysql-community-server_*.deb \
+   /tmp/mysql-bundle/mysql-server_*.deb; \
  apt-get install -f -y; \
  rm -f /usr/sbin/policy-rc.d; \
  rm -rf /tmp/mysql-bundle /tmp/mysql-bundle.tar /var/lib/apt/lists/*
