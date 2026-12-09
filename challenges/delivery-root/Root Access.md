@@ -21,7 +21,7 @@ TARGET_IP delivery.trytopwn.test helpdesk.delivery.trytopwn.test
 SSH 服务位于 TCP 22。
 
 ~~~quiz
-title: 获取 Delivery Web 阶段的 Flag
+title: 获取系统管理员的 Flag
 kind: flag
 prompt: |
   提交 Delivery Web 业务阶段对应的完整 Flag。
