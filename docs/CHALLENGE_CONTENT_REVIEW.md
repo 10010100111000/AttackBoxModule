@@ -1,7 +1,7 @@
 # Player-facing Challenge content review
 
 **Date:** 2026-12-08  
-**Scope:** Targeted review of the player-facing Challenge bodies and Quiz prompts for CodePartTwo, Facts, Principal, Titanic, Yummy, Crossfit, OverGraph, Artificial, Environment, Race, HackNet, Outbound and Delivery. This checks disclosure level and stage clarity; it does not claim that every Lab's runtime pages or original-machine rabbit holes have been fully re-audited.
+**Scope:** Targeted review of the player-facing Challenge bodies and Quiz prompts for CodePartTwo, Facts, Principal, Titanic, Yummy, Crossfit, OverGraph, Artificial, Environment, Race, HackNet, Outbound, Delivery and Guardian. This checks disclosure level and stage clarity; it does not claim that every Lab's runtime pages or original-machine rabbit holes have been fully re-audited.
 
 ## Review rules
 
@@ -30,6 +30,7 @@
 | Race | Quiz prompts and hints exposed Grav, process-list discovery, account recovery, TOCTOU and named-pipe details. | Rewrote prompts around the application-to-host and host-maintenance objectives. Kept concise hints about related services/accounts and the check/use boundary rather than deleting hints. |
 | HackNet | The Web prompt named the Likes view and private member record; the integrated prompt disclosed encrypted backup and account-stage details. | Reframed the tasks around normal community workflows, member data and the broader host-service review. Existing Flag values and Quiz stage titles remain unchanged. |
 | Outbound | The player-facing copy disclosed the initial Webmail password and pointed directly to Jacob's mailbox and migration message. | Removed the embedded password and mailbox-specific route hints. Prompts now identify the mail, ordinary-user and administrator objectives without revealing credentials or the sequence. |
+| Guardian | The cumulative seven-Flag Challenge used generic “University Record” titles and provided no directional Quiz hints. Its broad Web/Linux/University Tags did not describe the assessed security areas. | Kept the cumulative full-chain Challenge and all seven Flag answers, renamed the Quiz stages to meaningful business/identity outcomes, added concise directional hints without routes, credentials, payloads or commands, and normalized Tags to broad IDOR, Stored XSS, CSRF, File Inclusion, Password Cracking, SSH and Sudo categories. |
 | Delivery | The cumulative Linux Challenge's first Quiz answer is the Web Flag, but its legacy title says “system administrator”. | Clarified the prompt as the Delivery Web business stage while preserving the published Quiz title as a stage-identity compatibility safeguard. This title remains a known metadata mismatch until learner-history compatibility can be checked. |
 
 ## Compatibility and evidence
