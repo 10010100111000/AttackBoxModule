@@ -19,6 +19,10 @@ FLAG_IDS = {
     "user-flag": MANIFEST["flags"]["user"],
     "root-flag": MANIFEST["flags"]["root"],
 }
+EXPECTED_HINTS = {
+    "horizontall-stage-one": "提示：先从公开站点及其加载的资源入手，留意页面与服务端之间的联系。",
+    "horizontall-stage-two": "提示：取得初始立足点后，继续检查主机内部可访问的服务，不要只关注当前账户。",
+}
 FORBIDDEN = (
     "strapi", "laravel", "ignition", "cve-", "ssh", "port forwarding",
     "command injection", "deserialization", "phar", "password reset",
@@ -51,8 +55,9 @@ def main() -> None:
             answer = re.search(r'(?m)^answer:\s*"([^"]+)"\s*$', block)
             if not prompt or not answer:
                 raise SystemExit(f"{path}: malformed flag quiz")
-            if prompt.group(1).strip() != "提交本阶段要求的 Flag。":
-                raise SystemExit(f"{path}: quiz prompt contains a hint or non-neutral wording")
+            expected_prompt = "提交本阶段要求的 Flag。\n" + EXPECTED_HINTS[challenge_id]
+            if prompt.group(1).strip() != expected_prompt:
+                raise SystemExit(f"{path}: quiz prompt is missing its approved subtle hint or contains extra solution detail")
             answers.append(answer.group(1))
 
         expected_answers = [FLAG_IDS[name] for name in expected_ids]
