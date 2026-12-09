@@ -20,6 +20,7 @@ title: 阶段验证 A
 kind: flag
 prompt: |
   提交本阶段要求的 Flag。
+  提示：取得初始立足点后，继续检查主机内部可访问的服务，不要只关注当前账户。
 answer: "TTP{o7hj2vairvcsl52q}"
 match: trim
 ~~~
@@ -29,6 +30,7 @@ title: 阶段验证 B
 kind: flag
 prompt: |
   提交本阶段要求的 Flag。
+  提示：取得初始立足点后，继续检查主机内部可访问的服务，不要只关注当前账户。
 answer: "TTP{ybgllcito7riarc5}"
 match: trim
 ~~~

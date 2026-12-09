@@ -20,6 +20,7 @@ title: 阶段验证
 kind: flag
 prompt: |
   提交本阶段要求的 Flag。
+  提示：先从公开站点及其加载的资源入手，留意页面与服务端之间的联系。
 answer: "TTP{o7hj2vairvcsl52q}"
 match: trim
 ~~~
