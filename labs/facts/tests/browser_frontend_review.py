@@ -2,6 +2,7 @@
 """Normal-business desktop Chromium review for the real Facts Camaleon CMS target."""
 import os
 from pathlib import Path
+from urllib.parse import urljoin, urlsplit
 from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("FACTS_BASE_URL", "http://facts.trytopwn.test").rstrip("/")
@@ -18,6 +19,38 @@ def assert_no_horizontal_overflow(page, label):
     assert layout["documentWidth"] <= layout["viewport"] + 2
     assert layout["bodyWidth"] <= layout["viewport"] + 2
     return label + " has no desktop horizontal overflow"
+
+
+def check_internal_links(page, errors, checks, label, skip_prefixes=()):
+    base_host = urlsplit(BASE).netloc
+    current_path = urlsplit(page.url).path
+    hrefs = page.locator("a[href]").evaluate_all(
+        "(items) => items.map(item => item.getAttribute('href')).filter(Boolean)"
+    )
+    checked = set()
+    for href in hrefs:
+        if href.startswith(("mailto:", "tel:", "javascript:")):
+            continue
+        target = urljoin(page.url, href)
+        parsed = urlsplit(target)
+        if parsed.netloc and parsed.netloc != base_host:
+            continue
+        path = parsed.path or "/"
+        if any(path.startswith(prefix) for prefix in skip_prefixes):
+            continue
+        if parsed.fragment and (not parsed.path or path == current_path):
+            exists = page.evaluate("(id) => Boolean(document.getElementById(id))", parsed.fragment)
+            if not exists:
+                errors.append(f"{label}: missing anchor #{parsed.fragment}")
+            continue
+        target = parsed._replace(fragment="").geturl()
+        if target in checked:
+            continue
+        checked.add(target)
+        response = page.request.get(target, timeout=10000)
+        if response.status >= 400:
+            errors.append(f"{label}: link {href} returned HTTP {response.status}")
+    checks.append(f"{label}: {len(checked)} internal links checked")
 
 
 def main():
@@ -67,6 +100,10 @@ def main():
         assert image_urls and not any("bootstrapwp.com" in url.lower() or "stanleywp" in url.lower() for url in image_urls)
         checks.append("Article thumbnails use local Facts editorial assets, not the upstream theme fallback")
         checks.append("Public Facts home uses the real Camaleon theme with Facts editorial footer and non-demo content")
+        check_internal_links(
+            page, errors, checks, "Public home links",
+            skip_prefixes=("/admin/settings/site", "/logout", "/delete"),
+        )
 
         styles = page.locator('link[rel="stylesheet"]').evaluate_all(
             "(items) => items.filter(item => item.href.includes(location.host)).map(item => !!item.sheet)"
