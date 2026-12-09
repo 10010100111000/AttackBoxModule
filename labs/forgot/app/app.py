@@ -56,7 +56,7 @@ def forgot():
    elif exists:
     nonce=uuid.uuid4().hex
     token=base64.b64encode(hashlib.sha512((u+"dcFd034sd@$(%*!Jcve85#2)4$@*^"+nonce).encode()).digest()).decode()
-    link="http://"+request.headers.get("Host","forgot.htb")+"/reset?token="+quote_plus(token)
+    link="http://"+request.headers.get("Host","forgot.trytopwn.test")+"/reset?token="+quote_plus(token)
     cur.execute("INSERT INTO forgot(token,link,nonce,username) VALUES(%s,%s,%s,%s)",(token,link,nonce,u)); c.commit()
     msg="Password reset link has been sent to user inbox. Please use the link to reset your password"
    else: msg="Invalid Username"
@@ -106,7 +106,7 @@ def escalate():
    try: cur=c.cursor(); cur.execute("INSERT INTO escalate(`user`,issue,link,reason) VALUES(%s,%s,%s,%s)",(submitter,issue,link,reason)); c.commit()
    finally: c.close()
    flash("Your request has been queued for administrator review.","success"); return redirect("/escalate")
- return page("Request a Review","<section class='panel'><div class='eyebrow'>SUPPORT WORKFLOW</div><h1>Request an administrator review</h1><form method='post'><label>Issue<select name='issue'><option>Unable to export monthly report</option><option>Account profile update</option><option>Dashboard access</option><option>Support portal question</option></select></label><label>Issue link<input name='link' type='url' placeholder='http://forgot.htb/tickets' required></label><label>Reason<textarea name='reason' rows='4' required></textarea></label><button class='btn'>Submit for review</button></form></section>")
+ return page("Request a Review","<section class='panel'><div class='eyebrow'>SUPPORT WORKFLOW</div><h1>Request an administrator review</h1><form method='post'><label>Issue<select name='issue'><option>Unable to export monthly report</option><option>Account profile update</option><option>Dashboard access</option><option>Support portal question</option></select></label><label>Issue link<input name='link' type='url' placeholder='http://forgot.trytopwn.test/tickets' required></label><label>Reason<textarea name='reason' rows='4' required></textarea></label><button class='btn'>Submit for review</button></form></section>")
 @app.route("/admin_tickets",defaults={"path":""})
 @app.route("/admin_tickets/<path:path>")
 @login_required
