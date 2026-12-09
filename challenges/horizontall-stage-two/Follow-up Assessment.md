@@ -20,7 +20,7 @@ title: 阶段验证 A
 kind: flag
 prompt: |
   提交本阶段要求的 Flag。
-  提示：取得初始立足点后，继续检查主机内部可访问的服务，不要只关注当前账户。
+  提示：已有账户权限并不意味着主机检查已经结束；留意只能从本机访问的服务。
 answer: "TTP{o7hj2vairvcsl52q}"
 match: trim
 ~~~
@@ -30,7 +30,7 @@ title: 阶段验证 B
 kind: flag
 prompt: |
   提交本阶段要求的 Flag。
-  提示：取得初始立足点后，继续检查主机内部可访问的服务，不要只关注当前账户。
+  提示：内部应用返回的调试信息，可能包含比页面本身更多的环境线索。
 answer: "TTP{ybgllcito7riarc5}"
 match: trim
 ~~~

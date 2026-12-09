@@ -20,8 +20,13 @@ FLAG_IDS = {
     "root-flag": MANIFEST["flags"]["root"],
 }
 EXPECTED_HINTS = {
-    "horizontall-stage-one": "提示：先从公开站点及其加载的资源入手，留意页面与服务端之间的联系。",
-    "horizontall-stage-two": "提示：取得初始立足点后，继续检查主机内部可访问的服务，不要只关注当前账户。",
+    "horizontall-stage-one": [
+        "提示：先从公开站点及其加载的资源入手，留意页面与服务端之间的联系。",
+    ],
+    "horizontall-stage-two": [
+        "提示：已有账户权限并不意味着主机检查已经结束；留意只能从本机访问的服务。",
+        "提示：内部应用返回的调试信息，可能包含比页面本身更多的环境线索。",
+    ],
 }
 FORBIDDEN = (
     "strapi", "laravel", "ignition", "cve-", "ssh", "port forwarding",
@@ -50,12 +55,22 @@ def main() -> None:
             )
 
         answers = []
-        for block in quiz_blocks:
+        for index, block in enumerate(quiz_blocks):
             prompt = re.search(r"(?ms)^prompt:\s*\|\s*\n(.*?)(?=^answer:)", block)
-            answer = re.search(r'(?m)^answer:\s*"([^"]+)"\s*$', block)
+            answer = re.search(r'(?m)^answer:\s*"([^"]+)"\s*
+        expected_answers = [FLAG_IDS[name] for name in expected_ids]
+        if answers != expected_answers:
+            raise SystemExit(f"{path}: quiz answers do not match the declared Flag mapping")
+
+    print("Challenge copy is neutral; all multi-Flag quiz answers match the release manifest.")
+
+
+if __name__ == "__main__":
+    main()
+, block)
             if not prompt or not answer:
                 raise SystemExit(f"{path}: malformed flag quiz")
-            expected_prompt = "提交本阶段要求的 Flag。\n  " + EXPECTED_HINTS[challenge_id]
+            expected_prompt = "提交本阶段要求的 Flag。\n  " + EXPECTED_HINTS[challenge_id][index]
             if prompt.group(1).strip() != expected_prompt:
                 raise SystemExit(f"{path}: quiz prompt is missing its approved subtle hint or contains extra solution detail")
             answers.append(answer.group(1))
