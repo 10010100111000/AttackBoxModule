@@ -183,11 +183,68 @@ def main() -> None:
                 route + " denies an unauthenticated student with HTTP 403",
             )
 
+        # Review safe administrator pages through the normal login form. The system
+        # report is intentionally not opened because it contains an administrator Flag.
+        page.goto(PORTAL + "/login.php", wait_until="networkidle")
+        page.get_by_label("University ID or username").fill(
+            os.environ.get("GUARDIAN_ADMIN_USERNAME", "admin")
+        )
+        page.get_by_label("Password").fill(
+            os.environ.get("GUARDIAN_ADMIN_PASSWORD", "Admin2026!")
+        )
+        page.get_by_role("button", name="Sign in").click()
+        page.wait_for_url("**/admin/index.php", timeout=15000)
+        expect(page.get_by_role("heading", name="Administration")).to_be_visible()
+        admin_nav = set(page.locator("header.topbar nav a").evaluate_all(
+            "(items) => items.map(item => item.getAttribute('href'))"
+        ))
+        required_admin_nav = {
+            "/admin/index.php",
+            "/admin/users.php",
+            "/admin/notices.php",
+            "/admin/reports.php",
+            "/logout.php",
+        }
+        passed(required_admin_nav.issubset(admin_nav), "Administrator navigation exposes Accounts, Notice Review and Reports")
+        capture(page, "administrator-dashboard")
+
+        with page.expect_navigation(wait_until="networkidle"):
+            page.locator('header.topbar nav a[href="/admin/users.php"]').click()
+        expect(page.get_by_role("heading", name="University Accounts")).to_be_visible()
+        passed(page.locator("table tbody tr").count() > 0, "Administrator user directory displays provisioned accounts")
+        capture(page, "administrator-users")
+
+        with page.expect_navigation(wait_until="networkidle"):
+            page.get_by_role("link", name="Create a user").click()
+        expect(page.get_by_role("heading", name="Create User")).to_be_visible()
+        for label in ("Username", "Password", "Full name", "Email", "Role"):
+            passed(page.get_by_label(label).count() == 1, "Create User form exposes " + label)
+        capture(page, "administrator-create-user")
+
+        with page.expect_navigation(wait_until="networkidle"):
+            page.locator('header.topbar nav a[href="/admin/notices.php"]').click()
+        expect(page.get_by_role("heading", name="Notice Review")).to_be_visible()
+        for status in ("pending", "approved", "rejected"):
+            passed(
+                page.locator(f'a[href="/admin/notices.php?status={status}"]').count() == 1,
+                "Notice Review exposes the " + status + " filter",
+            )
+        capture(page, "administrator-notice-review")
+
+        with page.expect_navigation(wait_until="networkidle"):
+            page.locator('a[href="/admin/notices.php?status=approved"]').click()
+        passed("status=approved" in page.url, "Notice Review status filter opens the approved queue")
+        capture(page, "administrator-approved-notices")
+
+        with page.expect_navigation(wait_until="networkidle"):
+            page.locator('header.topbar nav a[href="/logout.php"]').click()
+        passed(page.url.endswith("/login.php"), "Administrator sign out returns to portal login")
+
         passed(not errors, "No unexpected first-party browser, HTTP or JavaScript errors: " + " | ".join(errors))
         report = [
             "Guardian desktop Chromium frontend review",
             "Viewport: 1440x1000",
-            "Scope: public landing, portal login/help, student dashboard, assignments, submission form, messages and profile.",
+            "Scope: public landing, portal login/help, student dashboard, assignments, submission form, messages, profile and safe administrator pages.",
             "Excluded: lecturer workspace and administrator system report because they contain stage Flags; no vulnerability payloads were submitted.",
             *["PASS: " + item for item in checks],
             "Result: PASS",
