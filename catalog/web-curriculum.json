@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_on": "2026-12-09",
+  "updated_on": "2026-12-10",
   "main_snapshot_commit": "c6492af8901807155d5f7e606b0932a0a6b0f912",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
@@ -1909,6 +1909,116 @@
       "e2e_ci_workflow": ".github/workflows/goodgames-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46011059390",
       "e2e_ci_commit": "15f616bfbb1c1b0a4d76e99cb207c59797469095"
+    },
+    {
+      "id": "guardian",
+      "path": "labs/guardian",
+      "track": "web",
+      "provisional_difficulty": "hard",
+      "primary_category": "idor",
+      "secondary_categories": [
+        "information_disclosure",
+        "xss",
+        "csrf",
+        "file_read",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "idor.direct-object-access",
+        "information_disclosure.chain-credential",
+        "xss.stored",
+        "csrf.xss-combination",
+        "file_read.wrapper-abuse",
+        "service_pivot.ssh-credential"
+      ],
+      "implemented_skills": [
+        "idor.direct-object-access",
+        "information_disclosure.chain-credential",
+        "xss.stored",
+        "csrf.xss-combination",
+        "file_read.wrapper-abuse",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48360842517",
+      "note": "Seven-Flag independent non-root player full-chain E2E and the complete engineering workflow passed on the current target commit in CI #48360842517. All seven exact Flags were retrieved through their intended network-facing paths and matched the versioned Manifest. Normal business, lecturer course isolation, real Chromium review, restart persistence, exact Ubuntu package pins, privilege-boundary smoke, and vulnerable/patched PhpSpreadsheet controls also passed. Image 970726267 bytes; steady-state memory 576.6 MiB; 127 PIDs.",
+      "variant_profile": {
+        "technology": "Ubuntu 22.04, Apache 2.4.52, PHP 8.1, MySQL 8.0.43, Gitea 1.22.1, PhpSpreadsheet 3.7.0, Playwright/Chromium and OpenSSH",
+        "initial_discovery": "Public university landing page and student portal with courses, assignments, grades, messaging and staff services",
+        "key_constraint_or_mechanism": "Missing object-level authorization on chat conversation selection; private Gitea source credential disclosure; offline recovery of a weak salted password hash; stored XLSX title XSS; writable Python import executed through a constrained sudo command",
+        "attack_path": "Student chat IDOR -> private Gitea source and seed disclosure -> stored XLSX XSS in real Chromium -> Lecturer session -> Admin CSRF -> PHP Filter Chain / www-data -> Jamil SSH -> Mark Python import -> safeapache2ctl Apache module load -> target-container Root",
+        "incremental_learning_value": "A complete Web-to-Linux progression across business-object authorization, source and credential disclosure, offline password recovery, real browser session theft, same-site CSRF, PHP include abuse, SSH authentication and two distinct Linux privilege boundaries. All seven exact Flags are retrieved by one independent non-root player.",
+        "confidence": "Seven exact Flags passed in one uninterrupted independent non-root network-client full-chain E2E. The same CI run also passed normal business, lecturer course isolation, real browser review, restart persistence, service package pins, privilege-boundary smoke and vulnerable/patched PhpSpreadsheet controls."
+      },
+      "skill_mapping_stage": "full_chain_e2e",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/guardian-smoke.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48360842517",
+      "e2e_ci_commit": "093c3479a26c97ab8e0a3d302084c08de399ec30",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "ci_smoke_workflow": ".github/workflows/guardian-smoke.yml",
+      "staged_flag_e2e": {
+        "status": "passed",
+        "test_type": "independent_nonroot_network_client",
+        "evidence": [
+          "https://github.com/10010100111000/AttackBoxModule/actions/runs/48167363705",
+          "https://github.com/10010100111000/AttackBoxModule/actions/runs/48171757711"
+        ],
+        "chat_idor": "passed exact Chat IDOR Flag",
+        "lecturer_session": "passed exact Lecturer Flag through real Chromium session theft",
+        "admin_action": "passed exact Admin Flag through real same-site CSRF",
+        "web_identity": "passed exact Web Flag through PHP Filter Chain as www-data",
+        "jamil": "passed exact Jamil Flag through real OpenSSH",
+        "mark": "passed exact Mark Flag through writable Python import",
+        "root": "passed exact Root Flag through real Apache module load",
+        "pending_flags": [],
+        "scope": "Historical segmented evidence superseded by the uninterrupted seven-Flag full-chain E2E in CI #48360842517."
+      },
+      "challenge_slugs": [
+        "challenges/guardian/Guardian University.md"
+      ],
+      "challenge_categories": {
+        "challenges/guardian/Guardian University.md": "Linux Privilege Escalation"
+      },
+      "release_version": "0.1.0",
+      "release_manifest": "labs/guardian/flags/releases/0.1.0.json",
+      "full_chain_e2e": {
+        "status": "passed",
+        "test_type": "independent_nonroot_network_client",
+        "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48360842517",
+        "commit": "093c3479a26c97ab8e0a3d302084c08de399ec30",
+        "verified_flags": [
+          "chat_idor",
+          "lecturer_session",
+          "admin_action",
+          "web_identity",
+          "jamil",
+          "mark",
+          "root"
+        ],
+        "additional_gates": [
+          "normal_business",
+          "lecturer_course_data_isolation",
+          "chromium_notice_review",
+          "restart_persistence",
+          "exact_ubuntu_package_revisions",
+          "privilege_boundary_smoke",
+          "phpspreadsheet_3_7_0_vulnerable_control",
+          "phpspreadsheet_3_8_0_patched_control"
+        ],
+        "image_bytes": 970726267,
+        "steady_state_memory": "576.6 MiB",
+        "pids": 127
+      }
     },
     {
       "id": "hacknet",
@@ -4735,7 +4845,9 @@
         "cache_deception.multi-user"
       ],
       "research_plan": "docs/research/HTB_FORGOT_RESEARCH.md",
-      "note": "Distinct Web Cache Deception + Host-header password reset chain. The previous implementation gate is cleared now that Principal full-chain PR #258 is merged and its 1.0.0 GHCR image is published; the research and Docker-readiness notes are available in the linked plan."
+      "note": "Distinct Web Cache Deception + Host-header password reset chain. The previous implementation gate is cleared now that Principal full-chain PR #258 is merged and its 1.0.0 GHCR image is published; the research and Docker-readiness notes are available in the linked plan.",
+      "review_status": "source_verified",
+      "url": "https://0xdf.gitlab.io/2023/03/04/htb-forgot.html"
     },
     {
       "id": "headless",

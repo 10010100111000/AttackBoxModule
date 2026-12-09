@@ -201,8 +201,12 @@ def main() -> None:
         need(item["status"] in {"planned", "in_progress", "done", "blocked"},
              f"invalid backlog status: {name}")
         for option in item.get("candidate_options", []):
-            need(option in candidates_by_id or option in machine_ids,
-                 f"{name}: unknown candidate reference {option}")
+            # Older backlog entries use a string candidate ID. Newer research
+            # entries may carry a structured object with machine_id and notes.
+            option_id = option.get("machine_id") if isinstance(option, dict) else option
+            need(isinstance(option_id, str) and
+                 (option_id in candidates_by_id or option_id in machine_ids),
+                 f"{name}: unknown candidate reference {option_id!r}")
 
     for skill, associations in matrix.get("legacy_associations", {}).items():
         need(skill in skill_ids, f"unknown legacy skill: {skill}")
