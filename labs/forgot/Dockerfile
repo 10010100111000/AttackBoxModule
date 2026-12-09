@@ -10,7 +10,7 @@ ARG MYSQL_VERSION=8.0.31-1ubuntu20.04
 RUN set -eux; \
  apt-get update; \
  apt-get install -y --no-install-recommends ca-certificates curl openssh-server openssh-client sudo supervisor tini gcc libc6-dev python3.8 python3.8-dev python3.8-venv python3-pip libedit2 libjemalloc2 libncurses6 libpcre3 libunwind8 libssl1.1 zlib1g libffi7 libstdc++6 libgomp1 procps iproute2 netcat-openbsd libaio1 libmecab2; \
- printf '#!/bin/sh\\nexit 101\\n' > /usr/sbin/policy-rc.d; chmod +x /usr/sbin/policy-rc.d; \
+ printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d; chmod +x /usr/sbin/policy-rc.d; \
  mkdir -p /tmp/mysql-bundle; \
  curl -fsSL https://downloads.mysql.com/archives/get/p/23/file/mysql-server_8.0.31-1ubuntu20.04_amd64.deb-bundle.tar -o /tmp/mysql-bundle.tar; \
  tar -xf /tmp/mysql-bundle.tar -C /tmp/mysql-bundle; \
@@ -36,7 +36,7 @@ COPY config/supervisord.conf /etc/supervisor/supervisord.conf
 COPY scripts/ /opt/forgot/scripts/
 COPY flags/user.txt /opt/forgot/seed/user.txt
 COPY flags/root.txt /opt/forgot/seed/root.txt
-RUN /opt/forgot/venv/bin/python /opt/forgot/scripts/train_models.py && install -d -o root -g root -m 0755 /opt/security/lib && install -o root -g root -m 0755 /opt/forgot/scripts/ml_security.py /opt/security/ml_security.py && install -o diego -g diego -m 0400 /opt/forgot/seed/user.txt /home/diego/user.txt && install -o root -g root -m 0600 /opt/forgot/seed/root.txt /root/root.txt && rm -rf /opt/forgot/seed && printf '%s\\n' 'diego ALL=(root) NOPASSWD: /opt/security/ml_security.py' > /etc/sudoers.d/forgot-diego && chmod 0440 /etc/sudoers.d/forgot-diego && visudo -cf /etc/sudoers.d/forgot-diego && chown -R root:root /opt/forgot /opt/security && chmod 0755 /opt/security/ml_security.py && chmod +x /opt/forgot/scripts/*.sh && ssh-keygen -A
+RUN /opt/forgot/venv/bin/python /opt/forgot/scripts/train_models.py && install -d -o root -g root -m 0755 /opt/security/lib && install -o root -g root -m 0755 /opt/forgot/scripts/ml_security.py /opt/security/ml_security.py && install -o diego -g diego -m 0400 /opt/forgot/seed/user.txt /home/diego/user.txt && install -o root -g root -m 0600 /opt/forgot/seed/root.txt /root/root.txt && rm -rf /opt/forgot/seed && printf '%s\n' 'diego ALL=(root) NOPASSWD: /opt/security/ml_security.py' > /etc/sudoers.d/forgot-diego && chmod 0440 /etc/sudoers.d/forgot-diego && visudo -cf /etc/sudoers.d/forgot-diego && chown -R root:root /opt/forgot /opt/security && chmod 0755 /opt/security/ml_security.py && chmod +x /opt/forgot/scripts/*.sh && ssh-keygen -A
 EXPOSE 22 80
 HEALTHCHECK --interval=20s --timeout=8s --start-period=120s --retries=5 CMD ["/opt/forgot/scripts/healthcheck.sh"]
 ENTRYPOINT ["/usr/bin/tini","-g","--","/opt/forgot/scripts/entrypoint.sh"]
