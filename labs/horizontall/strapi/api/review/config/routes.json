@@ -5,6 +5,7 @@
       "path": "/",
       "handler": "Review.find",
       "config": {
+        "auth": false,
         "policies": []
       }
     },
@@ -13,6 +14,7 @@
       "path": "/:id",
       "handler": "Review.findOne",
       "config": {
+        "auth": false,
         "policies": []
       }
     }

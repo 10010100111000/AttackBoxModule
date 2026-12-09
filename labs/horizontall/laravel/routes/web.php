@@ -1,11 +1,13 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use Illuminate\\Support\\Facades\\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
 
 Route::get('/profiles', function () {
-    throw new RuntimeException('Profile data could not be loaded.');
+    // The missing variable intentionally reproduces the original debug-page
+    // disclosure of the profile view path and Laravel log location.
+    return view('profile.index');
 });

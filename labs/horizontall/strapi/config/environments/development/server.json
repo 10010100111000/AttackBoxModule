@@ -1,10 +1,13 @@
 {
   "host": "127.0.0.1",
   "port": 1337,
-  "proxy": true,
+  "proxy": {
+    "enabled": true
+  },
+  "cron": {
+    "enabled": false
+  },
   "admin": {
-    "auth": {
-      "secret": "horizontall-admin-jwt-secret"
-    }
+    "autoOpen": false
   }
 }
