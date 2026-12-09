@@ -85,6 +85,20 @@ def main():
             "/gallery.php", "/blog.php", "/contact.php",
         }
         passed(required_nav.issubset(set(nav_hrefs)), "Primary navigation exposes all public sections")
+        passed("/index.php" in nav_hrefs, "Primary navigation exposes the Home page")
+        for href in nav_hrefs:
+            link = page.locator(f'.main-nav a[href="{href}"]')
+            with page.expect_navigation(wait_until="networkidle") as navigation:
+                link.click()
+            response = navigation.value
+            passed(bool(response and response.status == 200), f"Primary navigation link {href} returns HTTP 200")
+            page.goto(BASE + "/", wait_until="networkidle")
+
+        join_link = page.locator(".nav-cta")
+        with page.expect_navigation(wait_until="networkidle") as join_navigation:
+            join_link.click()
+        join_response = join_navigation.value
+        passed(bool(join_response and join_response.status == 200), "Join the club CTA opens the membership enquiry page")
 
         page.goto(BASE + "/contact.php", wait_until="networkidle")
         contact = page.locator("form.form-card")
