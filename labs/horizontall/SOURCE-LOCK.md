@@ -87,4 +87,5 @@ The MariaDB substitute must pass the real Strapi Bookshelf integration tests. Th
 
 - CI run 48361696738 passed Docker build, health checks, Strapi startup, admin bootstrap/login, SSH public-key authentication, local forwarding, Laravel debug-page disclosure, listener binding checks, Flag file permissions and container restart recovery.
 - Observed image size: approximately 455 MB; steady-state sample: approximately 228 MiB and 49 PIDs in the GitHub Actions runner.
+- CI run 48366677540 failed after the Laravel debug-page disclosure check. The workflow incorrectly required `can_execute_commands=true` from Ignition's health endpoint. In Ignition 2.5.1 this field is a diagnostic produced by invoking Artisan's `help --version` command and checking its output; it is not a vulnerability or exploit-success indicator. The workflow now validates the response schema and separately checks the solution route. The corrected workflow has not yet been rerun.
 - This is runtime acceptance only. The complete Strapi-to-User and Ignition-to-Root exploitation chains have not yet passed end-to-end acceptance; do not treat the Lab as release-ready until they do.

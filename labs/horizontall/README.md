@@ -1,6 +1,6 @@
 # Horizontall — single-container Linux Lab
 
-**Status:** Docker build and runtime smoke acceptance pass. Full vulnerability-chain acceptance is still pending. No PR has been opened and no image has been published.
+**Status:** Docker build and runtime smoke acceptance passed in CI run `48361696738`. A later run (`48366677540`) reached the Laravel debug-page check but failed on an overly strict assertion against Ignition's `can_execute_commands` diagnostic. The assertion has been corrected to validate the diagnostic response shape and route registration; this correction has not yet been rerun. Full vulnerability-chain acceptance is still pending. No PR has been opened and no image has been published.
 
 ## Evidence-backed attack path
 
