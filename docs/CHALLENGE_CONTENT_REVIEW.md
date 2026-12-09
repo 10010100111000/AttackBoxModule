@@ -1,6 +1,6 @@
 # Player-facing Challenge content review
 
-**Date:** 2026-12-08  
+**Date:** 2026-12-10  
 **Scope:** Targeted review of the player-facing Challenge bodies and Quiz prompts for CodePartTwo, Facts, Principal, Titanic, Yummy, Crossfit, OverGraph, Artificial, Environment, Race, HackNet, Outbound, Delivery and Guardian. This checks disclosure level and stage clarity; it does not claim that every Lab's runtime pages or original-machine rabbit holes have been fully re-audited.
 
 ## Review rules
@@ -44,10 +44,8 @@
 
 ## Final classification
 
-- **Web Security:** CodePartTwo Web, Facts CMS-only, Principal JWT, Titanic Archive, Titanic Archive + Gitea, Yummy Web + MySQL, Crossfit Web, OverGraph Account Registration, OverGraph Operations Review, OverGraph Media Processing.
-- **Linux Fundamentals:** Facts Web-to-User, Principal User, Titanic Developer User.
-- **Web Security:** HackNet Community Portal (Web-only).
-- **Linux Fundamentals:** HackNet Social (Web Flag reused, then ordinary Linux User Flag).
+- **Web Security:** CodePartTwo Web, Facts CMS-only, Principal JWT, Titanic Archive, Titanic Archive + Gitea, Yummy Web + MySQL, Crossfit Web, OverGraph Account Registration, OverGraph Operations Review, OverGraph Media Processing, HackNet Community Portal.
+- **Linux Fundamentals:** Facts Web-to-User, Principal User, Titanic Developer User, HackNet Social (Web Flag reused, then ordinary Linux User Flag).
 - **Linux Privilege Escalation:** Facts full chain, Principal Root, Titanic full chain, Yummy full chain, Crossfit Root, OverGraph System Integrity, HackNet From Mikey to Root.
 
 This review separates Web skill assessment from later host access while preserving cumulative learning paths and Flag reuse.

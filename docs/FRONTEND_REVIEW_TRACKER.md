@@ -104,7 +104,7 @@ This tracker separates completed work from partial evidence rather than counting
 - **Crossfit** — public IronPulse gym routes, primary navigation, contact form, membership enquiry and journal comments. The desktop job also verifies that the internal FTP account portal and development-test vhost deny external access. No vulnerability payload is run in the normal UI review.
 - **OverGraph** — public portal, GraphQL explorer, registration-code request/invalid-code states, normal seeded-administrator login, profile persistence with original values restored, assigned tasks, inbox, admin notice create/delete, reports, uploads and media management. The UI review now uses the ordinary login flow rather than a NoSQL verification bypass and uploads desktop screenshots/report.
 
-- **Guardian** — public university landing page, student login/help, dashboard, assignments, submission form, messages and profile. The dedicated 1440×1000 Chromium review uses the real target's pinned Playwright browser. It deliberately excludes the lecturer workspace and administrator system report because those pages contain stage Flags; it submits no vulnerability payloads. Keep Guardian partial until the new browser CI passes and its screenshots/report are inspected.
+- **Guardian** — public university landing page, student login/help, dashboard, assignments, submission form, messages, profile, safe lecturer submissions/notices pages, public Gitea repository and safe administrator pages. The dedicated 1440×1000 Chromium review uses the real target's pinned Playwright browser. It excludes only the Flag-bearing lecturer dashboard and administrator system report; it submits no vulnerability payloads. Keep Guardian partial until the new browser CI passes and its screenshots/report are inspected.
 
 ### Navigation and link reachability additions
 
@@ -116,7 +116,7 @@ The seven partial desktop suites now explicitly exercise the visible navigation 
 - Facts: internal public-home links and in-page anchors, excluding the protected Flag-bearing filesystem settings route.
 - Crossfit: every primary navigation link and the Join the Club CTA.
 - OverGraph: public section anchors, management-portal CTA, workspace sidebar routes, Uploads when available and Admin Sign-in.
-- Guardian: university landing-page anchors and portal CTA; help/password-assistance links; student login feedback; dashboard, assignment, submission-form, messages, profile and sign-out navigation; unauthenticated lecturer/admin route denial.
+- Guardian: university landing-page anchors and portal CTA; help/password-assistance links; student login feedback; dashboard, assignment, submission-form, messages and profile; lecturer submissions/notices; public Gitea repository discovery and source navigation; safe administrator pages; sign-out and role-boundary checks. Flag-bearing lecturer/admin pages are excluded.
 
 These checks are part of the desktop acceptance scripts; the seven Labs remain partial until CI runs against the latest audit HEAD and screenshot/report artifacts are inspected.
 
