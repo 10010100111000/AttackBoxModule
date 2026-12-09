@@ -1,36 +1,40 @@
 # Guardian — Lab Implementation Plan
 
-**Status:** seven-Flag full-chain E2E, complete engineering CI, Web Curriculum validation and generated Challenge writeup consistency passed. Latest main has been integrated; final merge-commit CI and PR review remain.  
+**Status:** Guardian target acceptance complete. Seven-Flag independent player E2E, normal business, role isolation, real Chromium review, vulnerable/patched dependency controls, privilege boundaries, restart persistence and resource checks all passed.  
 **Lab slug:** `guardian`  
 **Selection date:** 2026-12-08  
-**Last updated:** 2026-12-09
+**Last updated:** 2026-12-10
 
-## Current progress — 2026-12-09
+## Current verified status — 2026-12-10
 
-The work is consolidated on `lab/guardian-release-prep`. The branch has been synchronized with the latest `main`, preserving the five newer commits for Forgot research, candidate selection and Web skill mapping. No PR has been created and no image has been published.
+The target is implemented on `lab/guardian-release-prep`. This status tracks Guardian only; unrelated branches and projects are outside this task.
 
-### Verified player-side objectives
+### Final player and engineering acceptance
 
-- [Final Guardian CI #48245098400](https://github.com/10010100111000/AttackBoxModule/actions/runs/48245098400): the independent non-root player completed the uninterrupted seven-Flag path and matched every value against the versioned Manifest: Chat IDOR, Lecturer session, Admin action, Web identity, Jamil, Mark and target-container Root.
-- The same workflow passed normal university business, real Chromium notice review, lecturer course ownership isolation, exact Ubuntu service package revisions, privilege-boundary smoke, restart persistence, and the genuine PhpSpreadsheet 3.7.0 vulnerable / 3.8.0 patched controls.
-- [Web Curriculum CI #48244796652](https://github.com/10010100111000/AttackBoxModule/actions/runs/48244796652) passed catalog, inventory and generated skill coverage validation.
-- [Writeup consistency CI #48245098309](https://github.com/10010100111000/AttackBoxModule/actions/runs/48245098309) passed the seven-stage mapping and generated Challenge writeup check.
-- Final measured runtime image: 962,992,442 bytes; steady-state memory 581.9 MiB and 123 PIDs under the 2 GiB CI limit.
+- [Guardian CI #48360842517](https://github.com/10010100111000/AttackBoxModule/actions/runs/48360842517) — **passed** on commit `093c3479a26c97ab8e0a3d302084c08de399ec30`.
+- One independent non-root network client completed the uninterrupted seven-Flag path. Every retrieved value matched the versioned Manifest.
+- Normal student/lecturer/admin workflows, lecturer course data isolation, real Chromium review, real same-site CSRF account creation, PHP Filter Chain, OpenSSH access, writable Python import boundary and real Apache module loading all passed.
+- Genuine PhpSpreadsheet 3.7.0 vulnerable behavior and 3.8.0 patched control both passed.
+- Exact Ubuntu package revisions and target restart/persistence checks passed.
+- [Web Curriculum #48360842365](https://github.com/10010100111000/AttackBoxModule/actions/runs/48360842365) — passed.
+- [Writeup consistency #48360412955](https://github.com/10010100111000/AttackBoxModule/actions/runs/48360412955) — passed.
 
-### Final merge and PR gates
+### Final measured target footprint
 
-- Re-run Guardian engineering smoke, Web Curriculum and Writeup consistency on the synchronized merge commit.
-- Review the complete diff against current `main`, including the preserved Forgot research and candidate mapping.
-- Create one consolidated PR containing the Lab, seven Quiz objectives, generated solution and documentation.
-- Do not merge the PR or publish the GHCR image without explicit release approval.
+| Metric | Result |
+|---|---:|
+| Runtime image | 970,726,267 bytes (about 926 MiB) |
+| Steady-state memory | 576.6 MiB |
+| Processes | 127 PIDs |
+| CI memory limit | 2 GiB |
 
-### Existing CI evidence
+### Build reliability
 
-- [Guardian full engineering and seven-Flag E2E #48245098400](https://github.com/10010100111000/AttackBoxModule/actions/runs/48245098400) — passed on the pre-sync branch head `e0daae7e5c5503f36db24ea9a071dbf15c18ce0c`.
-- [Web Curriculum #48244796652](https://github.com/10010100111000/AttackBoxModule/actions/runs/48244796652) — passed.
-- [Writeup consistency #48245098309](https://github.com/10010100111000/AttackBoxModule/actions/runs/48245098309) — passed.
+Ubuntu archive mirror synchronization caused one transient package-index size mismatch during an earlier build. The PHP, browser and runtime build stages now retry apt index refreshes with bounded retries. The current target build and complete acceptance passed.
 
-Only mark a candidate Flag passed when an independent, non-privileged player obtains the exact Manifest value through the intended network-facing route. Keep engineering health, seed, ACL and container-internal checks separate from player-side evidence.
+### Target completion
+
+All seven Flag objectives, Challenge answers, Manifest entries and seven-stage writeup mapping are synchronized. There are no known target-side acceptance blockers. PR #261 remains a draft delivery artifact; merging, image publishing and unrelated branch synchronization are not part of this Guardian target task.
 
 ## 1. Selection and documented attack path
 

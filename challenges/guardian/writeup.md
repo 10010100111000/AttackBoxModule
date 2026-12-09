@@ -6,7 +6,7 @@
 
 Guardian 是一套以大学门户为业务背景的 Linux Docker 靶机。目标容器承载公开站点、学生门户、Gitea 和 OpenSSH。三个虚拟主机分别为 `guardian.trytopwn.test`、`portal.guardian.trytopwn.test` 与 `gitea.guardian.trytopwn.test`，均解析到同一个靶机 IP。玩家侧开放 HTTP/80 和 SSH/22；MySQL 与 Gitea 后端只在目标容器内部监听。
 
-使用发放的学生账户进入门户。本文记录七个已经由独立非 root 玩家通过网络入口取得、并与版本 Manifest 逐一比对的阶段：私有会话记录、讲师会话、管理员操作、Web 服务身份、Jamil SSH、Mark 维护账户和目标容器 Root。完整七阶段连续攻击链、普通业务、讲师课程数据隔离与容器重启复验均在 CI #48241833850 通过。
+使用发放的学生账户进入门户。本文记录七个已经由独立非 root 玩家通过网络入口取得、并与版本 Manifest 逐一比对的阶段：私有会话记录、讲师会话、管理员操作、Web 服务身份、Jamil SSH、Mark 维护账户和目标容器 Root。完整七阶段连续攻击链、普通业务、讲师课程数据隔离与容器重启复验均在 CI #48360842517 通过。
 
 ## 阶段一：私有会话记录
 

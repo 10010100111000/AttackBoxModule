@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_on": "2026-12-09",
+  "updated_on": "2026-12-10",
   "main_snapshot_commit": "c6492af8901807155d5f7e606b0932a0a6b0f912",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
@@ -1940,8 +1940,8 @@
         "service_pivot.ssh-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48245098400",
-      "note": "Seven-Flag independent non-root player full-chain E2E and the complete engineering workflow passed on the final documentation commit in CI #48245098400. All seven exact Flags were retrieved through their intended network-facing paths and matched the versioned Manifest. Normal business, lecturer course isolation, real Chromium review, restart persistence, exact package pins, privilege-boundary smoke, and vulnerable/patched PhpSpreadsheet controls also passed. The Lab remains unmerged and unpublished.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48360842517",
+      "note": "Seven-Flag independent non-root player full-chain E2E and the complete engineering workflow passed on the current target commit in CI #48360842517. All seven exact Flags were retrieved through their intended network-facing paths and matched the versioned Manifest. Normal business, lecturer course isolation, real Chromium review, restart persistence, exact Ubuntu package pins, privilege-boundary smoke, and vulnerable/patched PhpSpreadsheet controls also passed. Image 970726267 bytes; steady-state memory 576.6 MiB; 127 PIDs.",
       "variant_profile": {
         "technology": "Ubuntu 22.04, Apache 2.4.52, PHP 8.1, MySQL 8.0.43, Gitea 1.22.1, PhpSpreadsheet 3.7.0, Playwright/Chromium and OpenSSH",
         "initial_discovery": "Public university landing page and student portal with courses, assignments, grades, messaging and staff services",
@@ -1962,8 +1962,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/guardian-smoke.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48245098400",
-      "e2e_ci_commit": "e0daae7e5c5503f36db24ea9a071dbf15c18ce0c",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48360842517",
+      "e2e_ci_commit": "093c3479a26c97ab8e0a3d302084c08de399ec30",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "ci_smoke_workflow": ".github/workflows/guardian-smoke.yml",
       "staged_flag_e2e": {
@@ -1981,7 +1981,7 @@
         "mark": "passed exact Mark Flag through writable Python import",
         "root": "passed exact Root Flag through real Apache module load",
         "pending_flags": [],
-        "scope": "Historical segmented evidence superseded by the uninterrupted full-chain E2E in CI #48241833850."
+        "scope": "Historical segmented evidence superseded by the uninterrupted seven-Flag full-chain E2E in CI #48360842517."
       },
       "challenge_slugs": [
         "challenges/guardian/Guardian University.md"
@@ -1994,8 +1994,8 @@
       "full_chain_e2e": {
         "status": "passed",
         "test_type": "independent_nonroot_network_client",
-        "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48245098400",
-        "commit": "e0daae7e5c5503f36db24ea9a071dbf15c18ce0c",
+        "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48360842517",
+        "commit": "093c3479a26c97ab8e0a3d302084c08de399ec30",
         "verified_flags": [
           "chat_idor",
           "lecturer_session",
@@ -2015,9 +2015,9 @@
           "phpspreadsheet_3_7_0_vulnerable_control",
           "phpspreadsheet_3_8_0_patched_control"
         ],
-        "image_bytes": 962992442,
-        "steady_state_memory": "581.9 MiB",
-        "pids": 123
+        "image_bytes": 970726267,
+        "steady_state_memory": "576.6 MiB",
+        "pids": 127
       }
     },
     {

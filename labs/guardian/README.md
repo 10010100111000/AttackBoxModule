@@ -1,12 +1,12 @@
 # Guardian — TryToPwn Lab
 
-**Status:** all seven Flags and the complete engineering workflow passed in [CI #48245098400](https://github.com/10010100111000/AttackBoxModule/actions/runs/48245098400). Web Curriculum and generated Challenge writeup consistency also passed. The branch is synced with latest main; final merge-commit checks and PR review remain.
+**Status:** all seven Flags and the complete Guardian engineering acceptance passed on the current target commit in [CI #48360842517](https://github.com/10010100111000/AttackBoxModule/actions/runs/48360842517). Web Curriculum and generated Challenge writeup consistency also passed. Guardian target-side acceptance is complete.
 
 - Source provenance: maintainer-only references in `source-lock.json` (Linux / Hard reconstruction)
 - Plan: [Guardian Implementation Plan](../../docs/GUARDIAN_IMPLEMENTATION_PLAN.md)
 - Source lock: [source-lock.json](source-lock.json)
 - Active work branch: `lab/guardian-release-prep`
-- Latest full-chain CI: [#221](https://github.com/10010100111000/AttackBoxModule/actions/runs/48245098400) — passed.
+- Latest full-chain CI: [#229](https://github.com/10010100111000/AttackBoxModule/actions/runs/48360842517) — passed.
 
 ## Runtime design
 
@@ -40,7 +40,7 @@ The engineering workflow verifies student/lecturer/admin route boundaries, priva
 
 ## Seven verified Flag objectives
 
-There is no two-Flag limit and no fixed upper bound. The 0.1.0 versioned Manifest contains seven distinct business or privilege boundaries, all retrieved by an independent non-root player in CI #48241833850:
+There is no two-Flag limit and no fixed upper bound. The 0.1.0 versioned Manifest contains seven distinct business or privilege boundaries, all retrieved by an independent non-root player in CI #48360842517:
 
 1. `chat_idor` — unauthorized private conversation data
 2. `lecturer_session` — lecturer-only workspace after real browser session theft
@@ -62,9 +62,9 @@ Each value is stored in `flags/releases/0.1.0.json` and mirrored to its declared
 
 ## Final full-chain acceptance
 
-- [CI #48241833850](https://github.com/10010100111000/AttackBoxModule/actions/runs/48241833850) passed the uninterrupted seven-Flag independent player path and the complete engineering workflow.
+- [CI #48360842517](https://github.com/10010100111000/AttackBoxModule/actions/runs/48360842517) passed the uninterrupted seven-Flag independent player path and the complete engineering workflow.
 - The same run passed normal business, real Chromium review and notice approval, lecturer course data isolation, target restart persistence, exact package revision checks, privilege-boundary smoke and vulnerable/patched PhpSpreadsheet controls.
-- Runtime image: 962,992,442 bytes uncompressed (about 918.3 MiB); steady-state target memory 581.9 MiB and 123 PIDs under the 2 GiB CI limit.
+- Runtime image: 970,726,267 bytes uncompressed (about 918.3 MiB); steady-state target memory 576.6 MiB and 127 PIDs under the 2 GiB CI limit.
 - The branch has been synchronized with current main, preserving the newer Forgot research and curriculum changes. No PR has been created and no GHCR image has been published. Final merge-commit CI and PR review remain.
 
 
