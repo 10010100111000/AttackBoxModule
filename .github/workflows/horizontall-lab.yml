@@ -28,6 +28,8 @@ jobs:
         run: |
           python3 labs/horizontall/scripts/generate_release.py --version 0.1.0
           git diff --exit-code
+      - name: Verify Challenge copy and multi-Flag mapping
+        run: python3 labs/horizontall/tests/challenge_copy_check.py
       - name: Build target image
         run: docker build --pull -t horizontall-lab:ci labs/horizontall
       - name: Start target and verify runtime boundaries
