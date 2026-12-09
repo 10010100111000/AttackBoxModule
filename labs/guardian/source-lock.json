@@ -212,7 +212,7 @@
     "flag_6": "passed_player_SSH_E2E_exact_Mark_Flag_retrieval_ci_48171757711",
     "flag_7": "not_verified_player_E2E; module-load attempt reached the player test but harness deletes the temporary Root Flag file before a redundant second read; CI 48171757711 assertion failed",
     "php_filter_chain_include_config": "allow_url_include_1 configured in Apache and CLI and asserted in CI 48136082942; actual HTTP player path pending",
-    "php_filter_chain_player_e2e": "attacker-side generator pinned; HTTP include execution and exact Web Flag retrieval pending",
+    "php_filter_chain_player_e2e": "independent player uses PHP base64 filter chain through the real admin report include; full-chain CI pending",
     "offline_ssh_hash_recovery": "passed_Gitea_source_salt_hash_and_dictionary_recovery_ci_48143063942",
     "gitea_public_reference": "Gitea organization and landing repository are public; repository.mimetype_mapping maps .html to text/html; healthcheck confirms raw HTML response and Chromium reviewer visits the reference; CI 48138458422. Script execution/CSRF account creation remains pending.",
     "ssh_login": "passed_recovered_Gitea_credential_authenticates_as_jamil_over_OpenSSH_ci_48143063942",
@@ -241,15 +241,5 @@
     "player_materials": "Player-facing files contain no upstream machine names or walkthrough links.",
     "original_application": "A custom PHP portal; ordinary business is reconstructed from observable behavior.",
     "version_policy": "Only actual runtime components and fixed versions are documented in this lock file."
-  },
-  "test_tools": [
-    {
-      "name": "php-closure",
-      "version": "1.0.0",
-      "source": "https://pypi.org/project/php-closure/1.0.0/",
-      "license": "MIT",
-      "sha256": "afd71ad6c7804761dfb13d50d86ea7cc979a5016c06ef5bf08c4d833f1702745",
-      "scope": "independent attacker-side PHP filter-chain acceptance only; not installed in the target image"
-    }
-  ]
+  }
 }
