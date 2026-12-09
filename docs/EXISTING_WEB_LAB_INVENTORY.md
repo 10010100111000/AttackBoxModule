@@ -2,29 +2,29 @@
 
 > 本文仅作为阅读入口；机器状态、CI 工作流、运行证据、提交 SHA 和 backlog 的唯一事实来源是 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json)。
 
-> 当前快照：本清单与 catalog 同步至 2026-12-08；Titanic 0.2.0 四阶段独立玩家 E2E 已通过并合并。Facts 1.1.0 三 Flag / 七问答的 post-main-sync Web→Root E2E 已通过（run 47979338121），PR #255 仍待最终审核与合并。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
+> 当前快照：本清单与 catalog 同步至 2026-12-09；Guardian 已同步当前 main（包含 Forgot 研究与技能映射更新），仍待创建总 PR 并合并。Titanic 0.2.0 四阶段独立玩家 E2E 已通过并合并。Facts 1.1.0 三 Flag / 七问答的 post-main-sync Web→Root E2E 已通过（run 47979338121），PR #255 仍待最终审核与合并。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
 
 ## 当前总览
 
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **67 台 Lab**
+- **68 台 Lab**
 - **30 台统一 E2E 通过**
-- **32 台专用完整攻击链 CI 通过**
+- **33 台专用完整攻击链 CI 通过**
 - **3 台专用分段利用 E2E 通过**
 - **2 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：62 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：63 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、222 个细分技能**，以 Lab 为单位统计。
-- **62 / 65 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
+- **63 / 66 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **86 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **185 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 25 / 31 个主题。
+- **190 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 25 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -57,6 +57,7 @@
 | Forge | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46298078823) | 单靶机五道复用 Challenge、四枚独立版本化 Flag：真实重定向 SSRF 读取内部公告 Flag；第二层 urllib FTP 读取 ftp.txt Flag；FTP chroot 内的 SSH 私钥登录后读取 user.txt Flag；sudo Python pdb 提取 Root Flag；另有综合题。镜像 92,356,422 bytes，运行内存 35.96 MiB，61 PIDs。只交付靶机镜像。 |
 | Funnel | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46305308041) | 单靶机 E2E 通过：匿名 vsftpd FTP 下载邮件和密码策略 PDF -> SSH 凭据恢复 -> OpenSSH 登录 -> SSH 本地端口转发 -> PostgreSQL 15 数据库 Flag。单枚版本化 Flag 烘焙进镜像并同步 Challenge。镜像 142418142 bytes，运行内存 47.71 MiB，10 PIDs。只交付靶机镜像；临时攻击端 UID 65534，不发布。 |
 | Gavel | [4-Flag independent E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46954403407) | 单目标、独立非 root 攻击端依次通过 PDO sort SQLi 读取数据库 Flag 01、Runkit `www-data` Web Flag、PTY 认证 `su` User Flag、原生 `gaveld` `RULE_PATH` Root Flag；四枚版本化 Flag 与镜像种子、累计 Challenge 答案一致。原始 ELF 未公开，原生工具仍属于协议/行为重建，不冒充原始二进制。 |
+| Guardian | [最终七枚 Flag 独立玩家完整攻击链与工程回归](https://github.com/10010100111000/AttackBoxModule/actions/runs/48245098400) | 单一 Ubuntu 22.04 Linux Docker 目标；学生门户 → Gitea 源码与凭据 → XLSX 存储型 XSS / Chromium → 讲师会话 → 管理员公告审阅 → PHP Filter Chain / www-data → Jamil SSH → Mark Python import → safeapache2ctl / Root。七枚 Flag 均由独立非 root 玩家在连续攻击链中取得并与 Manifest 精确比对；正常业务、课程隔离、公告审批、重启持久性、包版本和漏洞修复对照全部通过。镜像 962,992,442 bytes，稳态内存 581.9 MiB / 123 PIDs。Web Curriculum 与 Writeup consistency 均通过。已同步当前 main，尚未创建 PR、合并或发布。 |
 | Goodgames | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46011059390) |
 | HackNet | [五阶段玩家路径 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47416236959)、[业务 smoke](https://github.com/10010100111000/AttackBoxModule/actions/runs/47416214453) | 单目标 Django 模板注入、Mikey SSH、FileBasedCache pickle、Sandy、GPG 历史 SQL 快照与 Root 凭据复用；五枚 Flag 通过独立 Kali AttackBox 验证。母稿与两份累积 Challenge Writeup 已生成。 |
 | Headless | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46292674223) | 单靶机三道复用 Challenge、两枚版本化 Flag。真实 User-Agent blind XSS -> 持久 Chromium 管理员会话 -> Dashboard 命令注入 -> User Flag；sudo syscheck 相对路径执行 -> Root Flag。CI 客户端 UID 65534，不发布。镜像 325,828,215 bytes，运行内存 278.1 MiB，117 PIDs。只交付靶机镜像。 |
@@ -126,7 +127,7 @@
 
 ## 下一步
 
-**当前 catalog 共 67 台 Lab，65 台具备相应 E2E 通过证据（30 台统一、32 台专用完整链、3 台专用分阶段），其余 2 台待完成：Underpass（完整发现链）与 Strutted（连续攻击链）。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 已合并，main 合并后 E2E 复验通过。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
+**当前 catalog 共 68 台 Lab，66 台具备相应 E2E 通过证据（30 台统一、33 台专用完整链、3 台专用分阶段），其余 2 台待完成：Underpass（完整发现链）与 Strutted（连续攻击链）。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 已合并，main 合并后 E2E 复验通过。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
 
 ## Race 发布门槛
 

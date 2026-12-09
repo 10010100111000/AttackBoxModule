@@ -9,11 +9,11 @@
 
 ## Overall coverage
 
-- **67** Labs in the current catalog: **65 Web Labs** and **2 non-Web/service Labs**.
-- **62 / 65** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
+- **68** Labs in the current catalog: **66 Web Labs** and **2 non-Web/service Labs**.
+- **63 / 66** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **86 / 222** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
-- **185** passing Lab-to-skill mappings across those 86 skills.
+- **190** passing Lab-to-skill mappings across those 86 skills.
 - **25 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared scope, which may be a complete chain or independently verified stages. It does not prove every possible skill variant or Worker deployment.
@@ -24,11 +24,11 @@
 |---|---:|---|
 | SQL injection (`sqli`) | 12 / 15 | `cat`、`cronos`、`gavel`、`goodgames`、`health`、`intense`、`pebbles`、`shared`、`soccer`、`trick`、`union`、`usage`、`validation`、`yummy`、`zipping` |
 | Authentication vulnerabilities (`auth_session`) | 5 / 10 | `base`、`environment`、`facts`、`intense`、`nocturnal`、`previous`、`race`、`soulmate` |
-| Path traversal (`file_read`) | 7 / 9 | `alert`、`caption`、`code`、`forge`、`imagery`、`inject`、`intense`、`overgraph`、`pollution`、`previous`、`titanic`、`trick`、`yummy`、`zipping` |
+| Path traversal (`file_read`) | 7 / 9 | `alert`、`caption`、`code`、`forge`、`guardian`、`imagery`、`inject`、`intense`、`overgraph`、`pollution`、`previous`、`titanic`、`trick`、`yummy`、`zipping` |
 | OS command injection (`command_injection`) | 5 / 7 | `caption`、`cronos`、`down`、`environment`、`htb-headless`、`imagery`、`inject`、`nocturnal`、`oouch`、`openadmin`、`photobomb`、`precious`、`sau`、`shocker`、`union` |
 | Business logic vulnerabilities (`business_logic`) | 1 / 6 | `delivery` |
-| Information disclosure (`information_disclosure`) | 4 / 7 | `artificial`、`boardlight`、`caption`、`cat`、`code`、`codeparttwo`、`codify`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`facts`、`hacknet`、`health`、`nocturnal`、`oouch`、`outbound`、`perfection`、`principal`、`race`、`shared`、`soulmate`、`titanic` |
-| Access control (`idor`) | 4 / 7 | `cap`、`era`、`facts`、`ledger`、`nocturnal` |
+| Information disclosure (`information_disclosure`) | 4 / 7 | `artificial`、`boardlight`、`caption`、`cat`、`code`、`codeparttwo`、`codify`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`facts`、`guardian`、`hacknet`、`health`、`nocturnal`、`oouch`、`outbound`、`perfection`、`principal`、`race`、`shared`、`soulmate`、`titanic` |
+| Access control (`idor`) | 4 / 7 | `cap`、`era`、`facts`、`guardian`、`ledger`、`nocturnal` |
 | File upload vulnerabilities (`file_upload`) | 5 / 8 | `base`、`environment`、`nibbles`、`soccer`、`soulmate`、`usage`、`zipping` |
 | Race conditions (`race_conditions`) | 0 / 6 | — |
 | Server-side request forgery (SSRF) (`ssrf`) | 5 / 9 | `caption`、`down`、`editorial`、`forge`、`health`、`overgraph`、`sau` |
@@ -36,8 +36,8 @@
 | NoSQL injection (`nosql`) | 1 / 6 | `nodeblog`、`overgraph` |
 | API testing (`api_testing`) | 1 / 7 | `facts` |
 | Web cache deception (`cache_deception`) | 0 / 5 | — |
-| Cross-site scripting (XSS) (`xss`) | 7 / 12 | `alert`、`caption`、`cat`、`cursed-stale-policy`、`django-debug-xss`、`htb-headless`、`imagery`、`overgraph`、`wondercms-xss` |
-| Cross-site request forgery (CSRF) (`csrf`) | 2 / 8 | `oouch`、`overgraph` |
+| Cross-site scripting (XSS) (`xss`) | 7 / 12 | `alert`、`caption`、`cat`、`cursed-stale-policy`、`django-debug-xss`、`guardian`、`htb-headless`、`imagery`、`overgraph`、`wondercms-xss` |
+| Cross-site request forgery (CSRF) (`csrf`) | 2 / 8 | `guardian`、`oouch`、`overgraph` |
 | Cross-origin resource sharing (CORS) (`cors`) | 0 / 5 | — |
 | Clickjacking (`clickjacking`) | 0 / 4 | — |
 | DOM-based vulnerabilities (`dom_vulnerabilities`) | 2 / 8 | `overgraph` |
@@ -90,6 +90,7 @@
 | **funnel** | service_pivot | Network Services / Service Pivot only: anonymous FTP discovery, credential recovery, SSH access, local port forwarding and loopback-only PostgreSQL access. It is intentionally outside the 31-topic Web Academy taxonomy. | — | `service_pivot.ftp-discovery`<br>`service_pivot.ssh-tunneling`<br>`service_pivot.db-service` | E2E 通过 |
 | **gavel** | sqli, information_disclosure, exposed_interface, service_pivot | One coherent PHP-to-root chain combines a non-obvious PDO emulated-prepare SQLi, real dynamic PHP function creation, a local-user pivot, and native Unix-socket peer-credential/protocol analysis with a PHP CLI configuration trust-boundary flaw. Four cumulative Challenges share one target. | `sqli.where-hidden`<br>`sqli.db-enumeration` | `exposed_interface.admin-console`<br>`service_pivot.db-service` | E2E 通过 |
 | **goodgames** | sqli, ssti, auth_session | Combines authentication SQLi with a distinct stored server-side template sink and keeps the final scope at the unprivileged Web account | `sqli.auth-bypass`<br>`ssti.object-access` | — | E2E 通过 |
+| **guardian** | idor, information_disclosure, xss, csrf, file_read, service_pivot | A complete Web-to-Linux progression across business-object authorization, source and credential disclosure, offline password recovery, real browser session theft, same-site CSRF, PHP include abuse, SSH authentication and two distinct Linux privilege boundaries. All seven exact Flags are retrieved by one independent non-root player. | `idor.direct-object-access`<br>`information_disclosure.chain-credential`<br>`xss.stored`<br>`csrf.xss-combination`<br>`file_read.wrapper-abuse`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
 | **hacknet** | ssti, deserialization, cache_poisoning, information_disclosure, service_pivot | 同一社交网络应用串联模板注入、缓存反序列化、密钥口令恢复与历史数据库快照取证 | `ssti.code-execution`<br>`deserialization.unsafe-parse`<br>`information_disclosure.backup-files` | — | E2E 通过 |
 | **health** | ssrf, sqli, information_disclosure, service_pivot | 将 SSRF 与真实内部 Git 服务 SQLi、凭据恢复及 Root 计划任务数据边界组合 | `ssrf.redirect-bypass`<br>`sqli.union`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
 | **htb-headless** | xss, command_injection | Adds blind XSS with a real cross-user browser reviewer, browser-session trust boundary, command injection, and a distinct sudo relative-path privilege escalation. User and Root goals are separate Challenges over one target image. | `xss.blind`<br>`xss.cross-user-action`<br>`command_injection.basic-rce`<br>`command_injection.argument-injection` | — | E2E 通过 |

@@ -1,0 +1,35 @@
+{
+  "version": "0.1.0",
+  "lab": "guardian",
+  "policy": {
+    "fixed_count_limit": null,
+    "note": "Flag count is unbounded; each active flag must map to a real business object or privilege boundary."
+  },
+  "flags": {
+    "chat_idor": "TTP{guardian_chat_6f2a9c4e1b8d3075}",
+    "lecturer_session": "TTP{guardian_lecturer_91b7d3e5a2c6084f}",
+    "admin_action": "TTP{guardian_admin_4c8e2f6a9d1b7053}",
+    "web_identity": "TTP{guardian_web_2d7f5a9c3e1b6048}",
+    "jamil": "TTP{guardian_user_8f4c1d7a2b6e9c03}",
+    "mark": "TTP{guardian_mark_5a1e8d3c7f204b96}",
+    "root": "TTP{guardian_root_3b7e1a9d5c2f8046}"
+  },
+  "locations": {
+    "chat_idor": "guardiandb.messages.message_id=5",
+    "lecturer_session": "/var/lib/guardian/flags/lecturer.txt",
+    "admin_action": "/var/lib/guardian/flags/admin.txt",
+    "web_identity": "/var/lib/guardian/flags/web.txt",
+    "jamil": "/home/jamil/user.txt",
+    "mark": "/home/mark/mark.txt",
+    "root": "/root/root.txt"
+  },
+  "stages": [
+    {"id": "chat_idor", "boundary": "unauthorized private conversation read"},
+    {"id": "lecturer_session", "boundary": "lecturer-only workspace after real browser session theft"},
+    {"id": "admin_action", "boundary": "administrator-only report after real CSRF action"},
+    {"id": "web_identity", "boundary": "www-data execution after PHP Filter Chain Injection"},
+    {"id": "jamil", "boundary": "OpenSSH user identity"},
+    {"id": "mark", "boundary": "mark identity after Python utility privilege boundary"},
+    {"id": "root", "boundary": "target-container UID 0 after Apache module loading"}
+  ]
+}
