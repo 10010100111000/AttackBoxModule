@@ -1,0 +1,51 @@
+name: Horizontall Lab acceptance
+
+on:
+  push:
+    branches: [lab/htb-horizontall]
+    paths:
+      - "labs/horizontall/**"
+      - ".github/workflows/horizontall-lab.yml"
+  pull_request:
+    paths:
+      - "labs/horizontall/**"
+      - ".github/workflows/horizontall-lab.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build target image
+        run: docker build --pull -t horizontall-lab:ci labs/horizontall
+      - name: Start isolated target
+        run: docker run -d --name horizontall-ci --network none horizontall-lab:ci
+      - name: Wait for health and verify service boundaries
+        run: |
+          set -euo pipefail
+          trap 'docker logs horizontall-ci || true; docker rm -f horizontall-ci >/dev/null 2>&1 || true' EXIT
+          for attempt in $(seq 1 180); do
+            status="$(docker inspect --format '{{.State.Health.Status}}' horizontall-ci)"
+            if [ "$status" = healthy ]; then break; fi
+            if [ "$status" = unhealthy ] || [ "$(docker inspect --format '{{.State.Status}}' horizontall-ci)" != running ]; then
+              docker logs horizontall-ci
+              exit 1
+            fi
+            sleep 2
+          done
+          test "$(docker inspect --format '{{.State.Health.Status}}' horizontall-ci)" = healthy
+          docker exec horizontall-ci sh -lc "curl -fsS -H 'Host: api-prod.horizontall.test' http://127.0.0.1/admin/init | grep -q '3.0.0-beta.17.4'"
+          docker exec horizontall-ci sh -lc "curl -fsS -H 'Host: api-prod.horizontall.test' http://127.0.0.1/reviews >/dev/null"
+          docker exec horizontall-ci sh -lc "curl -fsS http://127.0.0.1:8000/ >/dev/null"
+          docker exec horizontall-ci sh -lc "curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/profiles | grep -Eq '500'"
+          docker exec horizontall-ci sh -lc "ss -lnt | grep -E '127.0.0.1:(1337|3306|8000)'"
+          docker exec horizontall-ci sh -lc "test -r /home/developer/user.txt && test ! -r /root/root.txt"
+          docker exec horizontall-ci sh -lc "stat -c '%a %U:%G' /home/developer/user.txt /root/root.txt"
+          docker image inspect horizontall-lab:ci --format 'Image size: {{.Size}} bytes'
+          docker stats --no-stream --format 'Memory: {{.MemUsage}} PIDs: {{.PIDs}}' horizontall-ci
