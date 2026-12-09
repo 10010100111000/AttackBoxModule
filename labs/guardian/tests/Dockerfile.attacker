@@ -1,7 +1,7 @@
 FROM ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
-ENV DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1 GUARDIAN_DOMAIN=trytopwn.test PYTHONPATH=/opt/php-closure
+ENV DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1 GUARDIAN_DOMAIN=trytopwn.test HOME=/tmp TMPDIR=/tmp PYTHONDONTWRITEBYTECODE=1
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    ca-certificates python3 python3-pip python3-requests python3-openpyxl php8.1-cli gcc apache2-dev openssh-client sshpass \
+    ca-certificates python3 python3-requests python3-openpyxl gcc apache2-dev openssh-client sshpass \
  && printf '%s\n' 'php-closure==1.0.0 --hash=sha256:afd71ad6c7804761dfb13d50d86ea7cc979a5016c06ef5bf08c4d833f1702745' > /tmp/requirements-player.txt \
  && python3 -m pip install --no-cache-dir --no-deps --only-binary=:all: --require-hashes --target=/opt/php-closure -r /tmp/requirements-player.txt \
  && rm -f /tmp/requirements-player.txt \
@@ -14,4 +14,6 @@ COPY tests/player-fullchain-e2e.py /tests/player-fullchain-e2e.py
 COPY tests/lecturer-scope-smoke.py /tests/lecturer-scope-smoke.py
 COPY tests/wordlist-mini.txt /tests/wordlist-mini.txt
 COPY flags/releases/0.1.0.json /tests/manifest.json
+RUN python3 -m py_compile /tests/smoke.py /tests/lecturer-scope-smoke.py /tests/player-xss-browser-e2e.py /tests/player-privilege-e2e.py /tests/player-fullchain-e2e.py
+USER 65534:65534
 CMD ["python3", "/tests/smoke.py"]
