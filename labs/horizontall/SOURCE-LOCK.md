@@ -26,17 +26,16 @@
 
 ### CVE-2019-18818 — unauthenticated administrator password reset
 
-**Backend compatibility is an open blocker.** The official Strapi fix confirms that the controller passed an untyped JSON value into findOne({ resetPasswordToken: code }). However, the widely circulated {$gt: 0} demonstration relies on MongoDB query-operator semantics. This Lab uses strapi-hook-bookshelf, Knex 0.19.5, mysqljs 2.18.1 and MariaDB 10.5. Knex's MySQL dialect passes raw bindings to mysqljs through connection.query(). mysqljs then formats placeholders with SqlString.format; a plain object is rendered as SQL identifier/value syntax, not interpreted as a MongoDB operator and not converted into a literal JSON reset-token string. The mysql_object_binding_smoke.js diagnostic calls mysql.format to reproduce this exact placeholder-formatting step without sending a password-reset request. Knex's makeEscape is used for query display/error formatting, not for the actual MySQL connection binding path.
-
-The original Strapi controller remains vulnerable at the source level, but the exact admin reset bypass has **not** been proven on this SQL adapter. Before describing CVE-2019-18818 as an exploitable stage in this reconstruction, validate the actual route-to-Bookshelf-to-Knex-to-MySQL behavior. Do not change the database to MongoDB merely to make a public PoC work: that would be a fidelity change from the recorded MySQL target and must be treated as a separate design decision.
-
-- Affected Strapi versions: before `3.0.0-beta.17.5`.
-- Root cause: the admin password-reset controller passes the caller-supplied `code` value directly into the Bookshelf query for `resetPasswordToken`.
-- The upstream fix stringifies the code before querying: https://github.com/strapi/strapi/pull/4443
-- The Lab bootstrap creates the administrator without assigning a recovery token. Do not seed a predictable token such as `1`; that would turn the intended vulnerability into a guessable reset code and bypass the actual bug.
+- Affected Strapi versions: before 3.0.0-beta.17.5.
+- Root cause in Strapi: the admin password-reset controller passes the caller-supplied code value directly into the Bookshelf query for resetPasswordToken.
+- The official fix stringifies the code before querying: https://github.com/strapi/strapi/pull/4443
+- The decisive backend behavior is in Bookshelf 0.15.x Sync.first(): it calls _.omitBy(attributes, _.isPlainObject) before constructing the SQL WHERE clause. If resetPasswordToken is supplied as a plain JSON object, Bookshelf removes that attribute from the search criteria; the query then applies LIMIT 1 without a reset-token filter and returns the first administrator record.
+- Upstream implementation: https://github.com/bookshelf/bookshelf/blob/0.15.2/lib/sync.js
+- The reconstruction pins Bookshelf 0.15.2 explicitly and fingerprints the exact object-filter line. This is not MongoDB operator injection; the Bookshelf behavior is the reason the flaw can reproduce on the SQL-backed target.
+- The Lab bootstrap creates the administrator without assigning a recovery token. Do not seed a predictable token such as 1; that would bypass the actual bug.
 - Advisory: https://github.com/advisories/GHSA-6xc2-mj39-q599
-- The target version predates the fix. The Lab must retain the real Strapi admin controller and query behavior.
-
+- The Lab must retain the real Strapi admin controller, Bookshelf Sync.first() behavior and SQL-backed database path. No imitation API or custom query behavior is allowed.
+- A full HTTP reset-and-login E2E test is still required before marking this stage accepted.
 ### CVE-2019-19609 — plugin-install command injection
 
 - Affected Strapi versions: before `3.0.0-beta.17.8`.

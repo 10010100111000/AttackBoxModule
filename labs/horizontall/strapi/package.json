@@ -24,7 +24,8 @@
     "mysql": "2.18.1",
     "purest": "2.0.1",
     "request": "2.88.2",
-    "tough-cookie": "2.5.0"
+    "tough-cookie": "2.5.0",
+    "bookshelf": "0.15.2"
   },
   "strapi": {
     "uuid": "a55da3bd-9693-4a08-9279-f9df57fd1817"

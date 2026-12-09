@@ -4,8 +4,11 @@ set -eu
 strapi="/opt/strapi/myapi/node_modules/strapi-admin"
 strapi_cli="/opt/strapi/myapi/node_modules/strapi/lib/commands/install.js"
 strapi_bootstrap="/opt/strapi/myapi/config/functions/bootstrap.js"
+bookshelf_sync="/opt/strapi/myapi/node_modules/bookshelf/lib/sync.js"
 
-# Keep the original reset flaw and avoid seeding a predictable recovery code.
+# Preserve the actual Bookshelf object-filter behavior and no seeded reset code.
+grep -F '"version": "0.15.2"' /opt/strapi/myapi/node_modules/bookshelf/package.json
+grep -F 'const whereAttributes = _.omitBy(attributes, _.isPlainObject);' "$bookshelf_sync"
 ! grep -E "resetPasswordToken|tokenField" "$strapi_bootstrap"
 grep -F "findOne({ resetPasswordToken: code })" "$strapi/controllers/Auth.js"
 grep -F "await execa('npm', ['run', 'strapi', '--', 'install', plugin]);" "$strapi/controllers/Admin.js"

@@ -1,45 +1,21 @@
-# Horizontall database-adapter compatibility investigation
+# Horizontall CVE-2019-18818 backend behavior
 
-## Why this is a blocker
+## Finding
 
-The Strapi 3.0.0-beta.17.4 admin reset controller passes the request's code value directly into the following ORM lookup:
+The commonly documented reset-code object behavior is not limited to MongoDB. The SQL-backed Bookshelf adapter has its own plain-object filter behavior that explains the Strapi reset flaw.
 
-    findOne({ resetPasswordToken: code })
+Strapi 3.0.0-beta.17.4 passes the caller-supplied code value into the administrator query. Bookshelf 0.15.2 Sync.first(attributes) filters plain-object attributes before constructing the WHERE clause:
 
-The upstream fix coerces code to a string. That establishes a type-validation defect, but it does not prove that every database adapter interprets a JSON object as a query operator.
+    const whereAttributes = _.omitBy(attributes, _.isPlainObject);
 
-The common public demonstration uses a MongoDB-style comparison object. This reconstruction instead uses:
+When the only search criterion is an object-valued resetPasswordToken, Bookshelf removes that criterion. It then applies LIMIT 1 and returns the first administrator record. This behavior is present in the upstream Bookshelf source:
 
-- strapi-hook-bookshelf 3.0.0-beta.17.4
-- Knex 0.19.5
-- mysqljs 2.18.1
-- MariaDB 10.5
+https://github.com/bookshelf/bookshelf/blob/0.15.2/lib/sync.js
 
-In this stack, Knex's MySQL dialect passes raw bindings to mysqljs through connection.query(). mysqljs then formats placeholders using SqlString.format; for a plain object, it emits a SQL assignment fragment such as a quoted identifier followed by an equality expression. This is not MongoDB operator evaluation and does not become a literal JSON token string. The diagnostic uses mysql.format to reproduce that exact formatting step.
+## Reconstruction controls
 
-## What is proven
-
-- The original vulnerable Strapi controller is present.
-- The official Strapi fix changes the value to a string before the ORM lookup.
-- The app is configured for Bookshelf/MySQL, not Mongoose/MongoDB.
-- The bootstrap no longer pre-seeds a known reset token.
-- An ordinary invalid string token is rejected.
-- A benign diagnostic calls mysql.format, which reproduces the mysqljs placeholder-formatting step used by Knex's MySQL dialect.
-
-## What is not proven
-
-- That the commonly documented MongoDB operator payload can bypass the actual MySQL-backed admin reset route.
-- That any alternate object shape produces a valid row match under the target MySQL schema.
-- That the password reset stage can be used to obtain an admin JWT on this exact reconstructed database backend.
-
-## Acceptance rule
-
-Do not mark CVE-2019-18818 as exploitable until a disposable end-to-end test proves all of the following against the running container:
-
-1. The initial admin has no known recovery token.
-2. The real /admin/auth/reset-password route is used.
-3. The actual Bookshelf/Knex/MySQL path returns an administrator record for an untrusted non-string code.
-4. The route updates the administrator password and returns a valid JWT.
-5. The new password can be used in a subsequent admin login.
-
-If this cannot be demonstrated while retaining the original database engine, revise the attack path or disclose the reconstruction mismatch. Do not add a custom reset route, mock ORM, pre-seeded token, or MongoDB-only behavior to conceal the gap.
+- Bookshelf 0.15.2 is pinned explicitly in the Strapi package dependencies.
+- The source fingerprint checks the installed package version and exact object-filter implementation.
+- The bootstrap does not seed a predictable reset token.
+- An ordinary invalid string recovery code remains rejected.
+- The exact HTTP reset-and-login path has not yet been verified end-to-end in CI. Do not mark the password-reset stage accepted until that test passes.
