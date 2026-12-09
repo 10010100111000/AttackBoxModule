@@ -72,7 +72,7 @@ def main() -> None:
     for path, names in CHALLENGES.items():
         text = path.read_text(encoding="utf-8")
         answers = list(re.finditer(
-            r'(?m)^answer: "TTP\{replace-with-generated-release-flag\}"$', text
+            r'(?m)^answer: "TTP\{(?:replace-with-generated-release-flag|[a-z2-7]{16})\}"$', text
         ))
         if len(answers) != len(names):
             raise SystemExit(f"{path}: expected {len(names)} placeholders, got {len(answers)}")
