@@ -1,4 +1,4 @@
-name: OverGraph Full Player Acceptance
+name: OverGraph Full Player and Desktop UI Acceptance
 
 on:
   push:
@@ -100,17 +100,34 @@ jobs:
             --memory 2g --cpus 2 --pids-limit 256 \
             ttp-overgraph-attacker:ci
 
-      - name: Run normal browser UI regression
+      - name: Run normal desktop browser UI regression
         run: |
-          # This token is supplied only to the separate UI smoke harness. The independent
-          # player-path test above must recover its credential through the browser chain.
           admin_token="$(docker exec overgraph-target cat /var/lib/overgraph/admin-token)"
-          test "${#admin_token}" -eq 48
+          admin_password="$(docker exec overgraph-target cat /var/lib/overgraph/admin-password)"
+          test "\${#admin_token}" -eq 48
+          test "\${#admin_password}" -ge 24
+          echo "::add-mask::$admin_token"
+          echo "::add-mask::$admin_password"
+          mkdir -p "$GITHUB_WORKSPACE/artifacts/overgraph"
+          chmod 0777 "$GITHUB_WORKSPACE/artifacts/overgraph"
           docker run --rm --name overgraph-ui-smoke \
             --network overgraph-ci \
             --memory 2g --cpus 2 --pids-limit 256 \
             --env OVERGRAPH_TEST_ADMIN_TOKEN="$admin_token" \
+            --env OVERGRAPH_TEST_ADMIN_PASSWORD="$admin_password" \
+            --env OVERGRAPH_TEST_ADMIN_EMAIL="larry@graph.trytopwn.test" \
+            --env ARTIFACT_DIR=/opt/test/artifacts \
+            --volume "$GITHUB_WORKSPACE/artifacts/overgraph:/opt/test/artifacts" \
             ttp-overgraph-attacker:ci python /opt/test/ui_smoke.py
+
+      - name: Upload OverGraph desktop screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: overgraph-desktop-review
+          path: artifacts/overgraph
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Verify instance credentials and restart persistence
         run: |
