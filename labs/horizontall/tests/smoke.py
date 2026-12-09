@@ -52,8 +52,8 @@ if status != 200:
 if not isinstance(json.loads(reviews), list):
     raise SystemExit(f"Public Strapi reviews API did not return a JSON list: {reviews[:300]}")
 
-status, admin_page = get("/admin/", "api-prod.horizontall.test")
+status, admin_page = get("/admin", "api-prod.horizontall.test")
 if status != 200 or "<html" not in admin_page.lower():
-    raise SystemExit(f"Strapi administration UI failed: HTTP {status}")
+    raise SystemExit(f"Strapi administration UI failed: HTTP {status}: {admin_page[:300]}")
 
 print("Strapi version, authorization boundary, public assets, API discovery, reviews API and admin UI checks passed.")
