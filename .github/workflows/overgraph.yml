@@ -104,8 +104,8 @@ jobs:
         run: |
           admin_token="$(docker exec overgraph-target cat /var/lib/overgraph/admin-token)"
           admin_password="$(docker exec overgraph-target cat /var/lib/overgraph/admin-password)"
-          test "\${#admin_token}" -eq 48
-          test "\${#admin_password}" -ge 24
+          test "${#admin_token}" -eq 48
+          test "${#admin_password}" -ge 24
           echo "::add-mask::$admin_token"
           echo "::add-mask::$admin_password"
           mkdir -p "$GITHUB_WORKSPACE/artifacts/overgraph"
