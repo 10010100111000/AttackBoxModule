@@ -8,6 +8,7 @@ BASE = os.environ.get("TITANIC_BASE_URL", "http://titanic.trytopwn.test").rstrip
 GITEA = os.environ.get("GITEA_BASE_URL", "http://dev.titanic.trytopwn.test").rstrip("/")
 OUT = Path(os.environ.get("ARTIFACT_DIR", "artifacts"))
 OUT.mkdir(parents=True, exist_ok=True)
+expected_download_paths = set()
 
 
 def main():
@@ -20,12 +21,15 @@ def main():
             accept_downloads=True,
         )
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.on(
-            "requestfailed",
-            lambda request: errors.append(request.url + " " + str(request.failure))
-            if request.url.startswith(BASE) or request.url.startswith(GITEA)
-            else None,
-        )
+        def record_request_failure(request):
+            if not (request.url.startswith(BASE) or request.url.startswith(GITEA)):
+                return
+            if request.url.startswith(BASE) and request.url.split("?", 1)[0].endswith("/download"):
+                if "/download" in expected_download_paths:
+                    return
+            errors.append(request.url + " " + str(request.failure))
+
+        page.on("requestfailed", record_request_failure)
 
         response = page.goto(BASE + "/", wait_until="networkidle")
         assert response and response.status == 200
@@ -55,9 +59,11 @@ def main():
         form.locator('[name="phone"]').fill("+1 555 010 2020")
         form.locator('[name="date"]').fill("2026-12-20")
         form.locator('[name="cabin"]').select_option(label="Ocean View")
+        expected_download_paths.add("/download")
         with page.expect_download() as download_info:
             form.locator('button[type="submit"]').click()
         download = download_info.value
+        expected_download_paths.discard("/download")
         ticket = Path(download.path()).read_text(encoding="utf-8")
         assert download.suggested_filename.endswith(".json")
         assert "Desktop QA Passenger" in ticket and "Ocean View" in ticket
