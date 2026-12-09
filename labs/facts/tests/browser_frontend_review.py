@@ -9,6 +9,17 @@ OUT = Path(os.environ.get("ARTIFACT_DIR", "artifacts"))
 OUT.mkdir(parents=True, exist_ok=True)
 
 
+def assert_no_horizontal_overflow(page, label):
+    layout = page.evaluate("""() => ({
+        viewport: window.innerWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        bodyWidth: document.body.scrollWidth
+    })""")
+    assert layout["documentWidth"] <= layout["viewport"] + 2
+    assert layout["bodyWidth"] <= layout["viewport"] + 2
+    return label + " has no desktop horizontal overflow"
+
+
 def main():
     checks = []
     errors = []
@@ -51,6 +62,10 @@ def main():
         assert "Dribbble" not in home_text and "About Theme" not in home_text
         assert "How We Verify a Claim" in home_text and "Sample Post" not in home_text
         page.screenshot(path=str(OUT / "facts-public-home.png"), full_page=True)
+        checks.append(assert_no_horizontal_overflow(page, "Public home"))
+        image_urls = page.locator("img").evaluate_all("(items) => items.map(item => item.src)")
+        assert image_urls and not any("bootstrapwp.com" in url.lower() or "stanleywp" in url.lower() for url in image_urls)
+        checks.append("Article thumbnails use local Facts editorial assets, not the upstream theme fallback")
         checks.append("Public Facts home uses the real Camaleon theme with Facts editorial footer and non-demo content")
 
         styles = page.locator('link[rel="stylesheet"]').evaluate_all(
@@ -62,6 +77,10 @@ def main():
         media = page.request.get(BASE + "/randomfacts/logo.svg")
         assert media.status == 200 and "<svg" in media.text()
         checks.append("Public media asset is served through the Nginx-to-MinIO route")
+        for asset in ("research-notes.svg", "claim-verification.svg"):
+            response = page.request.get(BASE + "/randomfacts/" + asset)
+            assert response.status == 200 and "<svg" in response.text()
+        checks.append("Both editorial thumbnails are served through the Nginx-to-MinIO route")
 
         username = "ttp" + str(os.getpid())
         email = username + "@facts.trytopwn.test"
@@ -81,6 +100,7 @@ def main():
         page.wait_for_url("**/admin/login")
         checks.append("Normal CMS account registration succeeds")
         page.screenshot(path=str(OUT / "facts-registration.png"), full_page=True)
+        checks.append(assert_no_horizontal_overflow(page, "Registration"))
 
         login = page.locator("form#login_user")
         login.locator('input[name="user[username]"]').fill(username)
@@ -89,6 +109,7 @@ def main():
         page.wait_for_url("**/admin/dashboard")
         assert page.locator("body").inner_text().strip()
         page.screenshot(path=str(OUT / "facts-user-dashboard.png"), full_page=True)
+        checks.append(assert_no_horizontal_overflow(page, "User dashboard"))
         checks.append("Newly registered user can authenticate and open the CMS dashboard")
 
         response = page.goto(BASE + "/admin/profile/edit", wait_until="networkidle")
@@ -99,6 +120,7 @@ def main():
         role = profile.locator('select[name="user[role]"]')
         assert role.count() == 1 and role.is_disabled()
         page.screenshot(path=str(OUT / "facts-user-profile.png"), full_page=True)
+        checks.append(assert_no_horizontal_overflow(page, "User profile"))
         checks.append("Ordinary user can view their profile while the role selector remains disabled")
 
         page.goto(BASE + "/admin/settings/site?tab=filesystem", wait_until="networkidle")
