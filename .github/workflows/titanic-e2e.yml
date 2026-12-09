@@ -1,4 +1,4 @@
-name: Titanic full player-path acceptance
+name: Titanic Full Player and Health Acceptance
 
 on:
   pull_request:
