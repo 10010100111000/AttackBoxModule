@@ -1,0 +1,203 @@
+#!/usr/bin/env python3
+"""Desktop Chromium review of Guardian's public landing and safe student workflows."""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+
+DOMAIN = os.environ.get("GUARDIAN_DOMAIN", "trytopwn.test")
+LANDING = "http://guardian." + DOMAIN
+PORTAL = "http://portal.guardian." + DOMAIN
+OUT = Path(os.environ.get("ARTIFACT_DIR", "/tmp/guardian-desktop-review"))
+OUT.mkdir(parents=True, exist_ok=True)
+
+checks: list[str] = []
+errors: list[str] = []
+
+
+def passed(condition: bool, label: str) -> None:
+    if not condition:
+        raise AssertionError(label)
+    checks.append(label)
+
+
+def capture(page, name: str) -> None:
+    layout = page.evaluate("""() => ({
+        viewport: window.innerWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        bodyWidth: document.body.scrollWidth
+    })""")
+    passed(
+        layout["documentWidth"] <= layout["viewport"] + 2
+        and layout["bodyWidth"] <= layout["viewport"] + 2,
+        name + " has no desktop horizontal overflow",
+    )
+    page.screenshot(path=str(OUT / (name + ".png")), full_page=True)
+
+
+def goto(page, url: str, label: str):
+    response = page.goto(url, wait_until="networkidle", timeout=20000)
+    passed(bool(response and response.status == 200), label + " returns HTTP 200")
+    return response
+
+
+def main() -> None:
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(
+            headless=True,
+            args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"],
+        )
+        page = browser.new_page(
+            viewport={"width": 1440, "height": 1000},
+            accept_downloads=True,
+        )
+        page.on("pageerror", lambda error: errors.append("pageerror: " + str(error)))
+        page.on(
+            "requestfailed",
+            lambda request: errors.append("requestfailed: " + request.url)
+            if "guardian.trytopwn.test" in request.url
+            else None,
+        )
+        page.on(
+            "response",
+            lambda response: errors.append("HTTP " + str(response.status) + " " + response.url)
+            if response.status >= 500 and "guardian.trytopwn.test" in response.url
+            else None,
+        )
+
+        # Public university landing page and every visible in-page navigation item.
+        goto(page, LANDING + "/", "Public university landing")
+        expect(page).to_have_title("Guardian University")
+        expect(page.get_by_role("heading", name="Build your future at Guardian University")).to_be_visible()
+        nav_hrefs = set(page.locator("header nav a").evaluate_all(
+            "(items) => items.map(item => item.getAttribute('href'))"
+        ))
+        required = {"#about", "#programs", "#testimonials", "#contact"}
+        passed(required.issubset(nav_hrefs), "Landing navigation exposes all four public sections")
+        for href in sorted(required):
+            page.locator(f'header nav a[href="{href}"]').click()
+            expect(page.locator(href)).to_be_visible()
+            passed(page.url.endswith(href), "Landing navigation reaches " + href)
+        styles = page.locator('link[rel="stylesheet"]').evaluate_all(
+            "(items) => items.map(item => !!item.sheet)"
+        )
+        passed(bool(styles) and all(styles), "Landing first-party stylesheet loads")
+        capture(page, "landing")
+
+        # Portal entry, help and password-assistance pages.
+        with page.expect_navigation(wait_until="networkidle"):
+            page.locator("header nav a.portal").click()
+        passed(page.url.endswith("/login.php"), "Student Portal CTA opens the portal login page")
+        expect(page).to_have_title("Student Portal Login - Guardian University")
+        expect(page.get_by_role("heading", name="Student Portal")).to_be_visible()
+        capture(page, "portal-login")
+
+        with page.expect_navigation(wait_until="networkidle"):
+            page.get_by_role("link", name="Student guide").click()
+        expect(page.get_by_role("heading", name="Guardian University Portal Guide")).to_be_visible()
+        passed(page.url.endswith("/help.php"), "Student guide link opens the help page")
+        capture(page, "portal-help")
+
+        with page.expect_navigation(wait_until="networkidle"):
+            page.get_by_role("link", name="Return to portal login").click()
+        with page.expect_navigation(wait_until="networkidle"):
+            page.get_by_role("link", name="Forgot password?").click()
+        expect(page.get_by_role("heading", name="Password Assistance")).to_be_visible()
+        expect(page.get_by_text("Automated password reset is not available in this training environment.")).to_be_visible()
+        passed(page.url.endswith("/forgot.php"), "Password assistance link opens its explanatory page")
+        capture(page, "password-assistance")
+
+        with page.expect_navigation(wait_until="networkidle"):
+            page.get_by_role("link", name="Return to sign in").click()
+
+        # Exercise a visible invalid-login state, then a normal seeded student login.
+        page.get_by_label("University ID or username").fill("guardian-browser-review-invalid")
+        page.get_by_label("Password").fill("InvalidPassword!2026")
+        page.get_by_role("button", name="Sign in").click()
+        expect(page.locator(".notice.error")).to_contain_text("could not be verified")
+        passed(True, "Invalid student login displays clear validation feedback")
+        capture(page, "portal-login-error")
+
+        page.get_by_label("University ID or username").fill("GU0142023")
+        page.get_by_label("Password").fill("GU1234")
+        page.get_by_role("button", name="Sign in").click()
+        page.wait_for_url("**/student/home.php", timeout=15000)
+        expect(page.get_by_role("heading", name="Welcome,")).to_be_visible()
+        expect(page.get_by_role("heading", name="My Courses")).to_be_visible()
+        expect(page.get_by_role("heading", name="Recent Grades")).to_be_visible()
+        capture(page, "student-dashboard")
+
+        # Header navigation must lead to the real assignments and messages routes.
+        student_nav = set(page.locator("header.topbar nav a").evaluate_all(
+            "(items) => items.map(item => item.getAttribute('href'))"
+        ))
+        required_student_nav = {
+            "/student/home.php",
+            "/student/assignments.php",
+            "/student/chat.php",
+            "/logout.php",
+        }
+        passed(required_student_nav.issubset(student_nav), "Student navigation exposes Dashboard, Assignments, Messages and Sign out")
+
+        with page.expect_navigation(wait_until="networkidle"):
+            page.locator('header.topbar nav a[href="/student/assignments.php"]').click()
+        expect(page.get_by_role("heading", name="Assignments")).to_be_visible()
+        rows = page.locator("table tbody tr")
+        passed(rows.count() > 0, "Student assignments page lists enrolled coursework")
+        capture(page, "student-assignments")
+
+        detail = page.locator('a[href^="/student/submission.php?id="]').first
+        passed(detail.count() == 1, "Assignment list exposes a View details link")
+        with page.expect_navigation(wait_until="networkidle"):
+            detail.click()
+        expect(page.locator("form input[type=file]")).to_be_visible()
+        expect(page.get_by_role("button", name="Submit assignment")).to_be_visible()
+        passed(page.locator("form[enctype='multipart/form-data']").count() == 1, "Assignment detail page exposes the real document-upload form")
+        capture(page, "student-submission-form")
+
+        with page.expect_navigation(wait_until="networkidle"):
+            page.locator('header.topbar nav a[href="/student/chat.php"]').click()
+        expect(page.get_by_role("heading", name="Messages")).to_be_visible()
+        expect(page.get_by_role("heading", name="Conversation")).to_be_visible()
+        expect(page.get_by_role("heading", name="Directory")).to_be_visible()
+        passed(page.locator(".directory li").count() > 0, "Messages page displays the student contact directory")
+        passed(page.locator(".message").count() == 0, "Default Messages view does not open a conversation")
+        capture(page, "student-messages")
+
+        page.goto(PORTAL + "/student/home.php", wait_until="networkidle")
+        with page.expect_navigation(wait_until="networkidle"):
+            page.locator('a[href="/student/profile.php"]').click()
+        expect(page.get_by_role("heading", name="My Profile")).to_be_visible()
+        passed(page.locator(".details dt").count() >= 4, "Student profile displays the account details")
+        capture(page, "student-profile")
+
+        # Leave the account clean and confirm role-protected pages redirect to login.
+        with page.expect_navigation(wait_until="networkidle"):
+            page.locator('header.topbar nav a[href="/logout.php"]').click()
+        passed(page.url.endswith("/login.php"), "Sign out returns the user to the portal login page")
+        for route in ("/lecturer/index.php", "/admin/index.php"):
+            response = page.goto(PORTAL + route, wait_until="networkidle")
+            passed(
+                page.url.endswith("/login.php") and bool(response and response.status == 200),
+                route + " redirects an unauthenticated student to login",
+            )
+
+        passed(not errors, "No unexpected first-party browser, HTTP or JavaScript errors: " + " | ".join(errors))
+        report = [
+            "Guardian desktop Chromium frontend review",
+            "Viewport: 1440x1000",
+            "Scope: public landing, portal login/help, student dashboard, assignments, submission form, messages and profile.",
+            "Excluded: lecturer workspace and administrator system report because they contain stage Flags; no vulnerability payloads were submitted.",
+            *["PASS: " + item for item in checks],
+            "Result: PASS",
+        ]
+        (OUT / "guardian-desktop-review-report.txt").write_text(
+            "\n".join(report) + "\n", encoding="utf-8"
+        )
+        print("GUARDIAN DESKTOP FRONTEND REVIEW PASS", len(checks), "checks", flush=True)
+        browser.close()
+
+
+if __name__ == "__main__":
+    main()

@@ -115,6 +115,7 @@ COPY app/landing/ /var/www/guardian/
 COPY app/portal/ /var/www/portal/
 RUN php -r 'require "/var/www/portal/vendor/autoload.php"; exit(interface_exists("Psr\\SimpleCache\\CacheInterface") && class_exists("PhpOffice\\PhpSpreadsheet\\Spreadsheet") && class_exists("PhpOffice\\PhpWord\\PhpWord") ? 0 : 1);'
 COPY bot/review.py /opt/guardian/bot/review.py
+COPY tests/browser_frontend_review.py /opt/guardian/tests/browser_frontend_review.py
 COPY config/apache/guardian.conf /etc/apache2/sites-available/guardian.conf
 COPY config/mysql/guardian.cnf /etc/mysql/guardian.cnf
 COPY config/gitea/app.ini /home/gitea/gitea/custom/conf/app.ini

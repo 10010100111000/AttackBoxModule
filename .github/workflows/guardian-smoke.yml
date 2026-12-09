@@ -89,6 +89,23 @@ jobs:
       - name: Run independent normal-business smoke
         run: docker run --rm --network guardian-ci --network-alias a -e GUARDIAN_DOMAIN ttp-guardian-attacker:ci
 
+      - name: Run desktop Chromium frontend review
+        run: docker exec guardian /opt/guardian-venv/bin/python /opt/guardian/tests/browser_frontend_review.py
+
+      - name: Collect Guardian desktop screenshots and report
+        if: always()
+        run: |
+          mkdir -p artifacts/guardian-desktop-review
+          docker cp guardian:/tmp/guardian-desktop-review/. artifacts/guardian-desktop-review/ || true
+
+      - name: Upload Guardian desktop review evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: guardian-desktop-review
+          path: artifacts/guardian-desktop-review/
+          if-no-files-found: warn
+
       - name: Run lecturer course data-isolation regression
         run: docker run --rm --network guardian-ci -e GUARDIAN_DOMAIN ttp-guardian-attacker:ci python3 /tests/lecturer-scope-smoke.py
 
