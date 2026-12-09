@@ -2,13 +2,13 @@
 
 ## Status
 
-- Active branch: `lab/htb-principal-full-chain`
-- Previous PR #252 remains a Web-only release on `main`; it is not considered the completed HTB machine.
-- Current scope: one Linux Docker target, real HTTP and OpenSSH services, three distinct Flag stages.
+- Implementation branch: `lab/htb-principal-full-chain`; consolidated PR [#258](https://github.com/10010100111000/AttackBoxModule/pull/258) is merged into `main` as `c6492af8901807155d5f7e606b0932a0a6b0f912`.
+- PR #252 remains the historical Web-only 0.1.0 release. The completed full-chain release is 1.0.0 and adds the real SSH User and SSH CA Root stages.
+- Current scope: one Linux Docker target, real HTTP and OpenSSH services, three distinct progressive Challenge/Flag stages.
 - Original HTB application source has not been located. The employee portal UI/business logic are reconstructed; the vulnerable pac4j-jwt dependency and OpenSSH/SSH CA mechanisms are real.
-- Latest full-chain acceptance: [CI #47930061737](https://github.com/10010100111000/AttackBoxModule/actions/runs/47930061737) passed on `726c966b2c63c63217fa115d5a21a01b42d18bea`, including desktop Chromium, all three player-side Flags, restart replay and the patched 6.3.3 control.
-- The full-chain extension is ready for one consolidated PR; the existing GHCR image remains the historical Web-only release. No new image has been published.
-
+- Final PR-head full-chain acceptance: [CI #47932664903](https://github.com/10010100111000/AttackBoxModule/actions/runs/47932664903) passed on `b4676113af94ca5e87661869ae760037f812d7d2`, including desktop Chromium, all three player-side Flags, restart replay and the patched 6.3.3 control.
+- Main-branch GHCR publication: [CI #47978302542](https://github.com/10010100111000/AttackBoxModule/actions/runs/47978302542) passed. Published `ghcr.io/10010100111000/attackbox-labs:principal-latest` and `ghcr.io/10010100111000/attackbox-labs:principal-sha-c6492af89018`; digest `sha256:9ad53f585b907cdfcef1b609f615553ec290926b9d098a9f68e4fb539e0d8476`.
+- Worker deployment and production networking remain outside this Lab's acceptance scope.
 ## Source fidelity
 
 - HTB machine: https://www.hackthebox.com/machines/principal
@@ -105,4 +105,4 @@ The dedicated workflow must verify:
 9. The three release Flags match all target seeds and Challenge answers.
 10. After target restart, the Web FlagVault rehydrates from H2 and the complete Web → SSH → Root path still passes.
 
-The patched 6.3.3 control checks normal business paths and rejects the exact raw-claims JWE; the vulnerable 6.0.3 target runs the complete three-Flag chain before and after container restart. Latest verified evidence is CI #47927972017 on dcd63b29eae80d96b58b1e0009bc3055cbd3386b. Worker deployment and production networking remain outside this Lab's acceptance scope.
+The patched 6.3.3 control checks normal business paths and rejects the exact raw-claims JWE; the vulnerable 6.0.3 target runs the complete three-Flag chain before and after container restart. Latest verified full-chain evidence is final PR-head CI #47932664903 on b4676113af94ca5e87661869ae760037f812d7d2; PR #258 merged as c6492af8901807155d5f7e606b0932a0a6b0f912, and main GHCR publication #47978302542 passed. Worker deployment and production networking remain outside this Lab's acceptance scope.
