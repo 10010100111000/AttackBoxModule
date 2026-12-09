@@ -75,6 +75,10 @@ def main():
         portal_link = page.locator("a.primary")
         assert portal_link.get_attribute("href") == SPA + "/", "Management portal CTA must target the SPA"
         assert page.locator("#services").count() == 1 and page.locator("#company").count() == 1
+        page.locator('header nav a[href="#services"]').click()
+        expect(page.locator("#services")).to_be_visible()
+        page.locator('header nav a[href="#company"]').click()
+        expect(page.locator("#company")).to_be_visible()
         capture(page, "public-home")
 
         response = page.goto(API + "/graphql", wait_until="domcontentloaded")
@@ -117,6 +121,10 @@ def main():
             link.click()
             page.wait_for_url("**" + route, timeout=10000)
             passed(page.locator("ng-view").is_visible(), f"Workspace navigation reaches {route}")
+        if "/uploads" in sidebar_hrefs:
+            page.locator('.sidebar a[href="/uploads"]').click()
+            page.wait_for_url("**/uploads", timeout=10000)
+            passed(page.locator("#video-file").is_visible(), "Workspace navigation reaches Uploads")
         page.goto(SPA + "/dashboard", wait_until="networkidle")
 
         page.goto(SPA + "/profile", wait_until="networkidle")
@@ -153,7 +161,10 @@ def main():
         passed(True, "Normal login, profile persistence, assigned tasks and empty inbox render")
 
         # The separate Admin Console uses its documented admin-token sign-in flow.
-        page.goto(SPA + "/admin-signin", wait_until="networkidle")
+        admin_signin = page.locator('.topbar a[href="/admin-signin"]')
+        passed(admin_signin.count() == 1 and admin_signin.is_visible(), "Workspace header exposes Admin Sign-in")
+        admin_signin.click()
+        page.wait_for_url("**/admin-signin", timeout=10000)
         page.locator("#admin-token").fill(ADMIN_TOKEN)
         page.locator("#admin-signin-submit").click()
         page.wait_for_url("**/admin", timeout=15000)
