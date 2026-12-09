@@ -1,4 +1,4 @@
-name: Principal Full-chain Acceptance
+name: Principal Full-chain and Desktop Review Acceptance
 
 on:
   push:
