@@ -201,8 +201,24 @@ def main() -> None:
         need(item["status"] in {"planned", "in_progress", "done", "blocked"},
              f"invalid backlog status: {name}")
         for option in item.get("candidate_options", []):
-            need(option in candidates_by_id or option in machine_ids,
-                 f"{name}: unknown candidate reference {option}")
+            if isinstance(option, str):
+                candidate_id = option
+            elif isinstance(option, dict):
+                candidate_id = option.get("machine_id") or option.get("id")
+                need(isinstance(candidate_id, str),
+                     f"{name}: structured candidate option needs machine_id")
+                option_status = option.get("status")
+                if option_status is not None:
+                    need(option_status in {
+                        "research_required", "research_ready", "source_verified",
+                        "feasible", "in_progress", "lab_ci_verified",
+                    }, f"{name}: invalid candidate option status for {candidate_id}")
+                need(all(skill in skill_ids for skill in option.get("skills", [])),
+                     f"{name}: unknown skill in candidate option {candidate_id}")
+            else:
+                raise ValueError(f"{name}: candidate option must be a string or object")
+            need(candidate_id in candidates_by_id or candidate_id in machine_ids,
+                 f"{name}: unknown candidate reference {candidate_id}")
 
     for skill, associations in matrix.get("legacy_associations", {}).items():
         need(skill in skill_ids, f"unknown legacy skill: {skill}")
