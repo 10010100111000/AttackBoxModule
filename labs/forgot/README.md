@@ -28,9 +28,9 @@ The original review design uses a Doc2Vec embedding plus eight XSS feature count
 1. **Host-header password-reset poisoning:** `/forgot` derives the reset URL host from the incoming `Host` header and stores the resulting tokenized URL.
 2. **Reset-link visitor:** the background process reads pending reset URLs and visits private lab callback addresses. The callback receives the real reset token; the token can then be submitted to the normal `/reset` route.
 3. **Authenticated administrator review:** a separate persistent administrator session visits links submitted through the escalation form.
-4. **Varnish Web Cache Deception:** wildcard `/admin_tickets/<path:path>` routes return the same administrator page. URLs containing `/static` are hashed and cached by Varnish 6.2 without varying on the session cookie.
-5. **SSH foothold:** the cached administrator response includes the infrastructure ticket and Diego's SSH credential.
-6. **Root path:** Diego can run `/opt/security/ml_security.py` through sudo. The script loads the six classifiers, reads escalation reasons, applies the weighted score and passes qualifying input to the vulnerable TensorFlow parser.
+4. **Varnish Web Cache Deception:** submit `http://forgot.htb/admin_tickets/static/<arbitrary>` through the escalation form. The wildcard `/admin_tickets/<path:path>` route ignores the suffix and returns the administrator page. Varnish 6.2 sees `/static`, hashes the URL and caches the response, including its `Set-Cookie: session=...` header, without varying on the session cookie.
+5. **SSH foothold:** request that exact URL only after the administrator visitor has filled the cache. The anonymous response discloses the cached administrator page, its session cookie and the infrastructure ticket containing Diego's SSH credential.
+6. **Root path:** Diego can run `/opt/security/ml_security.py` through sudo. The script loads the six classifiers, reads `escalate.reason`, applies the original weighted score and passes qualifying XSS-marked input to the vulnerable TensorFlow parser. The reason must contain both an expression and an XSS marker so the classifier passes it to TensorFlow.
 
 The reset callback and administrator review are distinct queues in the background process. The administrator review request goes through Varnish, not directly to Flask.
 
