@@ -25,7 +25,7 @@ jobs:
         run: docker buildx build --load --pull -f labs/forgot/Dockerfile -t ttp-forgot:ci labs/forgot
       - name: Start target
         run: |
-          docker run -d --name forgot-ci --add-host=forgot.htb:127.0.0.1 -p 127.0.0.1:18080:80 -p 127.0.0.1:12222:22 ttp-forgot:ci
+          docker run -d --name forgot-ci --add-host=forgot.trytopwn.test:127.0.0.1 -p 127.0.0.1:18080:80 -p 127.0.0.1:12222:22 ttp-forgot:ci
       - name: Wait for health
         run: |
           for attempt in $(seq 1 180); do
@@ -55,46 +55,46 @@ jobs:
         run: |
           set -euo pipefail
           jar=/tmp/forgot-cookies.txt
-          curl -fsS -c "$jar" -b "$jar" -H 'Host: forgot.htb' \
+          curl -fsS -c "$jar" -b "$jar" -H 'Host: forgot.trytopwn.test' \
             -d 'username=robert-dev-10090&password=not-known-to-player' \
             -L http://127.0.0.1:18080/login -o /tmp/forgot-login.html
           grep -q 'Logged In As robert-dev-10090' /tmp/forgot-login.html
-          curl -fsS -b "$jar" -H 'Host: forgot.htb' \
+          curl -fsS -b "$jar" -H 'Host: forgot.trytopwn.test' \
             http://127.0.0.1:18080/tickets -o /tmp/forgot-tickets.html
           grep -q 'My support tickets' /tmp/forgot-tickets.html
-          curl -fsS -b "$jar" -H 'Host: forgot.htb' \
+          curl -fsS -b "$jar" -H 'Host: forgot.trytopwn.test' \
             http://127.0.0.1:18080/escalate -o /tmp/forgot-escalate.html
           grep -q 'Request an administrator review' /tmp/forgot-escalate.html
-          curl -fsS -b "$jar" -H 'Host: forgot.htb' \
-            -d 'issue=Support+portal+question&link=http%3A%2F%2Fforgot.htb%2Fhelp&reason=Please+review+this+ordinary+support+request.' \
+          curl -fsS -b "$jar" -H 'Host: forgot.trytopwn.test' \
+            -d 'issue=Support+portal+question&link=http%3A%2F%2Fforgot.trytopwn.test%2Fhelp&reason=Please+review+this+ordinary+support+request.' \
             -L http://127.0.0.1:18080/escalate -o /tmp/forgot-escalate-submit.html
           grep -q 'queued for administrator review' /tmp/forgot-escalate-submit.html
-          docker exec forgot-ci mysql --protocol=socket -N -e "SELECT COUNT(*) FROM app.escalate WHERE issue='Support portal question' AND link='http://forgot.htb/help'" | grep -qx "1"
+          docker exec forgot-ci mysql --protocol=socket -N -e "SELECT COUNT(*) FROM app.escalate WHERE issue='Support portal question' AND link='http://forgot.trytopwn.test/help'" | grep -qx "1"
       - name: Verify administrator wildcard route and Varnish cache leak
         run: |
           set -euo pipefail
-          cache_url='http://forgot.htb/admin_tickets/static/ci-cache-proof'
-          curl -fsS -b /tmp/forgot-cookies.txt -H 'Host: forgot.htb' \
+          cache_url='http://forgot.trytopwn.test/admin_tickets/static/ci-cache-proof'
+          curl -fsS -b /tmp/forgot-cookies.txt -H 'Host: forgot.trytopwn.test' \
             --data-urlencode 'issue=Support portal question' \
             --data-urlencode "link=${cache_url}" \
             --data-urlencode 'reason=Please review this support request.' \
             -L http://127.0.0.1:18080/escalate -o /tmp/forgot-cache-submit.html
           grep -q 'queued for administrator review' /tmp/forgot-cache-submit.html
           for attempt in $(seq 1 45); do
-            visited="$(docker exec forgot-ci mysql --protocol=socket -N -e "SELECT visited FROM app.escalate WHERE link='http://forgot.htb/admin_tickets/static/ci-cache-proof' ORDER BY id DESC LIMIT 1")"
+            visited="$(docker exec forgot-ci mysql --protocol=socket -N -e "SELECT visited FROM app.escalate WHERE link='http://forgot.trytopwn.test/admin_tickets/static/ci-cache-proof' ORDER BY id DESC LIMIT 1")"
             if [ "$visited" = "1" ]; then break; fi
             sleep 1
           done
           test "$visited" = "1"
           curl -fsS -D /tmp/forgot-cache-headers -o /tmp/forgot-cache-body \
-            -H 'Host: forgot.htb' http://127.0.0.1:18080/admin_tickets/static/ci-cache-proof
+            -H 'Host: forgot.trytopwn.test' http://127.0.0.1:18080/admin_tickets/static/ci-cache-proof
           grep -q 'Logged In As admin' /tmp/forgot-cache-body
           grep -q 'Infrastructure access review' /tmp/forgot-cache-body
           grep -qi '^Via:.*varnish' /tmp/forgot-cache-headers
           grep -qi '^X-Varnish:' /tmp/forgot-cache-headers
           admin_cookie="$(grep -i '^Set-Cookie: session=' /tmp/forgot-cache-headers | head -n 1 | cut -d= -f2- | cut -d';' -f1 | tr -d '\r')"
           test -n "$admin_cookie"
-          curl -fsS -H 'Host: forgot.htb' -H "Cookie: session=$admin_cookie" \
+          curl -fsS -H 'Host: forgot.trytopwn.test' -H "Cookie: session=$admin_cookie" \
             http://127.0.0.1:18080/admin_tickets -o /tmp/forgot-admin-tickets.html
           grep -q 'Infrastructure access review' /tmp/forgot-admin-tickets.html
       - name: Verify Host-header reset visitor and token callback
@@ -110,7 +110,7 @@ jobs:
           done
           reset_path="$(docker exec forgot-ci sed -n 's/.*"GET \(\/reset?token=[^ ]*\) HTTP\/.*/\1/p' /tmp/forgot-reset-callback.log | tail -n 1)"
           test -n "$reset_path"
-          curl -fsS -H 'Host: forgot.htb' -X POST \
+          curl -fsS -H 'Host: forgot.trytopwn.test' -X POST \
             --data-urlencode 'password=not-known-to-player' \
             --data-urlencode 'confirm=not-known-to-player' \
             "http://127.0.0.1:18080${reset_path}" | grep -q 'Password updated'
