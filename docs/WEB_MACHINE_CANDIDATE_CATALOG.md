@@ -61,6 +61,13 @@
 
 > HTB 机器页面的难度和状态可能随平台更新。正式设计时重新核对机器页面、退役状态、原始 Writeup 和上游版本。
 
+
+### Forgot — research-ready, implementation gated
+
+| Machine | Public difficulty / OS | Attack path and core value | Research result | Status |
+|---|---|---|---|---|
+| [Forgot](https://www.hackthebox.com/machines/forgot) | Medium / Linux | Host-header password-reset poisoning → admin review bot → Varnish Web Cache Deception of authenticated wildcard route → SSH → TensorFlow 2.6.3 unsafe expression evaluation | Adds a distinct cache-deception scenario (not Caption's cache poisoning). One-container Linux Docker topology is feasible; TensorFlow/Python/ML dependency compatibility and image size are high-risk gates. Skill mappings and acceptance gates: [research plan](research/HTB_FORGOT_RESEARCH.md). | ready_for_design; wait for Principal full-chain PR merge before implementation |
+
 ## 4. OffSec Proving Grounds / PG Play 候选
 
 主要发现来源：[TheNorthernLights/ProvingGrounds-Walkthroughs](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs)。该仓库说明包含 115 台 PG Play / PG Practice 机器攻略，按枚举、Foothold、提权整理。它是社区攻略索引，不是 OffSec 官方机器清单。
