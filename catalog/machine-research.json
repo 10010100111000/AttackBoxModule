@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_on": "2026-12-08",
+  "updated_on": "2026-12-09",
   "purpose": "TryToPwn 完整单机靶机候选与制作队列索引。机器元数据和状态用 JSON 管理；不在本文件保存攻击步骤或 Writeup 摘要。",
   "policy": {
     "source_priority": [
@@ -103,9 +103,35 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": "overgraph",
-    "note": "OverGraph's post-main-sync full acceptance passed in CI #48174360253, including the four-Flag player path, normal browser UI regression, authorization controls and restart/instance isolation. The next delivery step is one consolidated PR; no main merge or GHCR publication has occurred.",
+    "recommended_next": "forgot",
+    "note": "Forgot is the next selected Web-coverage Lab after research. It adds Host-header password-reset poisoning and Varnish Web Cache Deception, distinct from Caption cache poisoning. Research/source evidence is recorded; one-container Docker topology is feasible. Implementation branch is intentionally gated until the Principal full-chain branch is consolidated into one PR and merged.",
     "items": [
+      {
+        "platform": "htb",
+        "id": "forgot",
+        "name": "Forgot",
+        "status": "ready_for_design",
+        "priority": "P1",
+        "scope": "faithful_single_machine_reconstruction",
+        "source_url": "https://www.hackthebox.com/machines/forgot",
+        "writeup_url": "https://0xdf.gitlab.io/2023/03/04/htb-forgot.html",
+        "research_plan": "docs/research/HTB_FORGOT_RESEARCH.md",
+        "intended_stages": [
+          "Flask password-reset flow trusts request Host header and creates poisoned reset link",
+          "Admin review bot visits user-submitted reset/ticket links",
+          "Varnish 6.2 shared cache stores authenticated wildcard-route response and leaks it cross-user",
+          "Recovered admin ticket yields SSH foothold",
+          "Real TensorFlow 2.6.3 saved_model_cli unsafe expression evaluation in sudo ML-XSS review script yields root"
+        ],
+        "skill_mapping": [
+          "http_host.password-reset-poisoning",
+          "http_host.cache-interaction",
+          "cache_deception.sensitive-response",
+          "cache_deception.multi-user",
+          "cache_deception.delimiter-confusion"
+        ],
+        "note": "Research complete enough for design. One-container Linux Docker topology feasible (Varnish :80 -> Flask 127.0.0.1:8080, local MySQL, admin bot, OpenSSH). High-risk gate: Python 3.8 / TensorFlow 2.6.3 / NumPy / gensim / sklearn compatibility, ML model asset licensing/provenance, image size and memory. CPU-only TensorFlow 2.6.3 wheel is a candidate to test; not yet validated. Implementation branch is gated until Principal full-chain PR is consolidated/merged."
+      },
       {
         "platform": "htb",
         "id": "yummy",
@@ -5168,13 +5194,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "12 Nov 2022",
-        "status": "not_reviewed",
+        "status": "ready_for_design",
         "existing_lab_id": null,
-        "priority": null,
+        "priority": "P1",
         "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "product_fit": "high",
+        "implementation_risk": "high",
+        "selection_note": "Selected 2026-12-09 as the next Web-coverage candidate after source/writeup and dependency research. Adds a distinct Host-header password-reset poisoning + real Varnish Web Cache Deception chain; not a duplicate of Caption's cache poisoning. Docker architecture is feasible as one Linux container, but TensorFlow 2.6.3 / Python 3.8 dependency compatibility and image/resource cost are high-risk gates. Do not create implementation branch until Principal full-chain PR is consolidated/merged.",
         "tags": [
           "flask",
           "burp",
@@ -5190,7 +5216,16 @@
           "cve-2022-29216",
           "command-injection"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2023/03/04/htb-forgot.html"
+        "writeup_url": "https://0xdf.gitlab.io/2023/03/04/htb-forgot.html",
+        "research_plan": "docs/research/HTB_FORGOT_RESEARCH.md",
+        "skill_mapping": [
+          "http_host.password-reset-poisoning",
+          "http_host.cache-interaction",
+          "cache_deception.sensitive-response",
+          "cache_deception.multi-user",
+          "cache_deception.delimiter-confusion"
+        ],
+        "implementation_gate": "Wait for lab/htb-principal-full-chain consolidated PR; then create lab/htb-forgot."
       },
       {
         "id": "awkward",
@@ -13614,7 +13649,7 @@
     "next_phase": "single_machine_reconstruction_then_evidence_based_consolidation",
     "user_approved_exception": "The frozen candidate set is not expanded proactively. A single additional source machine may be added only after explicit user approval; HTB CodePartTwo was explicitly approved on 2026-12-05."
   },
-  "selected_next_new_lab": "overgraph",
+  "selected_next_new_lab": "forgot",
   "active_lab": {
     "id": "principal",
     "branch": "lab/htb-principal-full-chain",
