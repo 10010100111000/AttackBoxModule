@@ -24,7 +24,7 @@ Guardian University 的学生门户提供课程、作业、成绩和站内通信
 - `gitea.guardian.trytopwn.test`
 
 ~~~quiz
-title: Campus Conversation Record
+title: University Record 01
 kind: flag
 prompt: |
   提交校园通信业务阶段取得的完整 Flag。
@@ -34,7 +34,7 @@ match: trim
 ~~~
 
 ~~~quiz
-title: Teaching Workspace Record
+title: University Record 02
 kind: flag
 prompt: |
   提交教学工作区阶段取得的完整 Flag。
@@ -44,7 +44,7 @@ match: trim
 ~~~
 
 ~~~quiz
-title: University Administration Record
+title: University Record 03
 kind: flag
 prompt: |
   提交学校管理业务阶段取得的完整 Flag。
@@ -54,7 +54,7 @@ match: trim
 ~~~
 
 ~~~quiz
-title: Portal Service Record
+title: University Record 04
 kind: flag
 prompt: |
   提交门户服务身份阶段取得的完整 Flag。
@@ -64,7 +64,7 @@ match: trim
 ~~~
 
 ~~~quiz
-title: Student Account Record
+title: University Record 05
 kind: flag
 prompt: |
   提交普通系统账户阶段取得的完整 Flag。
@@ -74,7 +74,7 @@ match: trim
 ~~~
 
 ~~~quiz
-title: Maintenance Account Record
+title: University Record 06
 kind: flag
 prompt: |
   提交内部维护账户阶段取得的完整 Flag。
@@ -84,7 +84,7 @@ match: trim
 ~~~
 
 ~~~quiz
-title: System Administrator Record
+title: University Record 07
 kind: flag
 prompt: |
   提交系统管理员阶段取得的完整 Flag。
