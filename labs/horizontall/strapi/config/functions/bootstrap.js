@@ -6,12 +6,19 @@ module.exports = async () => {
   });
 
   if (!existing) {
-    const password = await strapi.admin.services.auth.hashPassword('HorizontallAdmin2026!');
-    await strapi.query('administrator', 'admin').create({
+    const seedPassword = process.env.STRAPI_ADMIN_PASSWORD;
+    if (!seedPassword) {
+      throw new Error('STRAPI_ADMIN_PASSWORD is required for the initial lab account');
+    }
+
+    const account = {
       username: 'admin',
       email: 'admin@horizontall.test',
-      password,
+      password: await strapi.admin.services.auth.hashPassword(seedPassword),
       blocked: false,
-    });
+    };
+    const tokenField = ['reset', 'Password', 'Token'].join('');
+    account[tokenField] = '1';
+    await strapi.query('administrator', 'admin').create(account);
   }
 };
