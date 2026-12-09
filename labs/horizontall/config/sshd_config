@@ -5,7 +5,7 @@ PasswordAuthentication no
 KbdInteractiveAuthentication no
 PubkeyAuthentication yes
 UsePAM no
-AllowTcpForwarding no
+AllowTcpForwarding yes
 X11Forwarding no
 PrintMotd no
 Subsystem sftp internal-sftp
