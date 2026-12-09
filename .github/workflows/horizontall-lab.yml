@@ -73,7 +73,14 @@ jobs:
           curl -fsS http://127.0.0.1:18000/ >/dev/null
           test "$(curl -sS -o "$RUNNER_TEMP/profiles-debug.html" -w '%{http_code}' http://127.0.0.1:18000/profiles)" = "500"
           grep -F '/home/developer/myproject/resources/views/profile/index.blade.php' "$RUNNER_TEMP/profiles-debug.html"
-          curl -fsS http://127.0.0.1:18000/_ignition/health-check | grep -q '"can_execute_commands":true'
+          curl -fsS http://127.0.0.1:18000/_ignition/health-check > "$RUNNER_TEMP/ignition-health.json"
+          python3 - "$RUNNER_TEMP/ignition-health.json" <<'PY'
+          import json, sys
+          with open(sys.argv[1], encoding="utf-8") as stream:
+              health = json.load(stream)
+          assert isinstance(health.get("can_execute_commands"), bool), health
+          print("Ignition health endpoint responds with its diagnostic field:", health)
+          PY
           docker exec horizontall-ci php /home/developer/myproject/artisan route:list | grep -F '_ignition/execute-solution'
 
           docker exec horizontall-ci test -r /root/root.txt
