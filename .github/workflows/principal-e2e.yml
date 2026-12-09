@@ -295,13 +295,13 @@ jobs:
       - name: Start isolated Titanic target
         run: |
           docker run -d --name titanic-frontend --memory 1536m --cpus 2 --pids-limit 256 -p 127.0.0.1:80:80 ttp-titanic:frontend
-          echo "127.0.0.1 titanic.htb dev.titanic.htb" | sudo tee -a /etc/hosts
+          echo "127.0.0.1 titanic.trytopwn.test dev.titanic.trytopwn.test" | sudo tee -a /etc/hosts
           ready=0
           for attempt in $(seq 1 150); do
             state=$(docker inspect -f '{{.State.Status}}' titanic-frontend)
             health=$(docker inspect -f '{{.State.Health.Status}}' titanic-frontend)
             if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs titanic-frontend; exit 1; fi
-            if [ "$health" = healthy ] && curl -fsS http://titanic.htb/ >/dev/null && curl -fsS http://dev.titanic.htb/explore/repos >/dev/null; then
+            if [ "$health" = healthy ] && curl -fsS http://titanic.trytopwn.test/ >/dev/null && curl -fsS http://dev.titanic.trytopwn.test/explore/repos >/dev/null; then
               ready=1
               break
             fi
@@ -310,8 +310,8 @@ jobs:
           test "$ready" = 1
       - name: Run Titanic desktop Chromium review
         env:
-          TITANIC_BASE_URL: http://titanic.htb
-          GITEA_BASE_URL: http://dev.titanic.htb
+          TITANIC_BASE_URL: http://titanic.trytopwn.test
+          GITEA_BASE_URL: http://dev.titanic.trytopwn.test
           ARTIFACT_DIR: artifacts
         run: python labs/titanic/tests/browser_acceptance.py
       - name: Upload Titanic screenshots and report
@@ -347,13 +347,13 @@ jobs:
       - name: Start isolated Facts target
         run: |
           docker run -d --name facts-frontend --memory 1600m --cpus 2 --pids-limit 256 -p 127.0.0.1:80:80 ttp-facts:frontend
-          echo "127.0.0.1 facts.htb" | sudo tee -a /etc/hosts
+          echo "127.0.0.1 facts.trytopwn.test" | sudo tee -a /etc/hosts
           ready=0
           for attempt in $(seq 1 240); do
             state=$(docker inspect -f '{{.State.Status}}' facts-frontend)
             health=$(docker inspect -f '{{.State.Health.Status}}' facts-frontend)
             if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs facts-frontend; exit 1; fi
-            if [ "$health" = healthy ] && curl -fsS http://facts.htb/ >/dev/null; then
+            if [ "$health" = healthy ] && curl -fsS http://facts.trytopwn.test/ >/dev/null; then
               ready=1
               break
             fi
@@ -362,7 +362,7 @@ jobs:
           test "$ready" = 1
       - name: Run Facts normal-business desktop review
         env:
-          FACTS_BASE_URL: http://facts.htb
+          FACTS_BASE_URL: http://facts.trytopwn.test
           ARTIFACT_DIR: artifacts
         run: python labs/facts/tests/browser_frontend_review.py
       - name: Upload Facts screenshots and report
