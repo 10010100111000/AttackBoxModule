@@ -60,6 +60,13 @@ FROM php-build AS php-vulnerable-control
 COPY tests/phpspreadsheet-vulnerable-control.php /tmp/phpspreadsheet-vulnerable-control.php
 RUN php /tmp/phpspreadsheet-vulnerable-control.php
 
+# Release-control stage: prove the same XLSX navigation payload is escaped by 3.8.0.
+FROM php-build AS php-patched-control
+RUN composer require --no-interaction --no-progress --no-scripts --update-with-all-dependencies phpoffice/phpspreadsheet:3.8.0 \
+ && composer show phpoffice/phpspreadsheet --format=json | php -r '$j=json_decode(stream_get_contents(STDIN),true); exit(($j["versions"][0] ?? "") === "3.8.0" ? 0 : 1);'
+COPY tests/phpspreadsheet-control.php /tmp/phpspreadsheet-control.php
+RUN php /tmp/phpspreadsheet-control.php
+
 FROM ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb AS browser-build
 ENV DEBIAN_FRONTEND=noninteractive PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright
 RUN set -eux; \
@@ -179,10 +186,3 @@ EXPOSE 22 80
 HEALTHCHECK --interval=20s --timeout=8s --start-period=150s --retries=6 CMD ["/usr/local/sbin/guardian-healthcheck"]
 STOPSIGNAL SIGTERM
 ENTRYPOINT ["/usr/bin/tini","-g","--","/usr/local/sbin/guardian-entrypoint"]
-
-# Release-control stage: prove the same XLSX navigation payload is escaped by 3.8.0.
-FROM php-build AS php-patched-control
-RUN composer require --no-interaction --no-progress --no-scripts --update-with-all-dependencies phpoffice/phpspreadsheet:3.8.0 \
- && composer show phpoffice/phpspreadsheet --format=json | php -r '$j=json_decode(stream_get_contents(STDIN),true); exit(($j["versions"][0] ?? "") === "3.8.0" ? 0 : 1);'
-COPY tests/phpspreadsheet-control.php /tmp/phpspreadsheet-control.php
-RUN php /tmp/phpspreadsheet-control.php
