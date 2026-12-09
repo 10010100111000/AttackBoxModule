@@ -806,7 +806,7 @@
       "scenario_examples": {
         "beginner": "缓存静态资源与动态响应区分",
         "intermediate": "路径/分隔符与规范化不一致",
-        "advanced": "缓存策略跨用户泄露及变体"
+        "advanced": "跨用户共享缓存泄露身份响应；Forgot 候选可用于真实管理员机器人/共享缓存场景"
       },
       "skills": [
         {
@@ -1363,8 +1363,8 @@
       "acceptance_rule": "真实网关/后端对 Host 的消费影响安全状态或路由",
       "scenario_examples": {
         "beginner": "虚拟主机与 Host 处理",
-        "intermediate": "密码重置链接与路由信任",
-        "advanced": "重复 Host/缓存/代理组合"
+        "intermediate": "密码重置链接与路由信任；Forgot 候选包含 Host Header Password Reset Poisoning",
+        "advanced": "重复 Host/缓存/代理组合；Forgot 候选还可验证 Host 与缓存键联动"
       },
       "skills": [
         {
