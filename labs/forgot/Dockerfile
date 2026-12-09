@@ -3,7 +3,7 @@ FROM ubuntu:20.04 AS varnish-build
 ENV DEBIAN_FRONTEND=noninteractive
 ARG VARNISH_VERSION=6.2.0
 RUN apt-get update && apt-get install -y --no-install-recommends autoconf automake build-essential ca-certificates curl libedit-dev libjemalloc-dev libncurses-dev libpcre3-dev libtool libunwind-dev pkg-config python3-docutils python3-sphinx && rm -rf /var/lib/apt/lists/*
-RUN mkdir -p /tmp/build /opt/varnish-stage && curl -fsSL "https://varnish-cache.org/_downloads/varnish-$VARNISH_VERSION.tgz" -o /tmp/build/varnish.tgz && tar -xzf /tmp/build/varnish.tgz -C /tmp/build && cd "/tmp/build/varnish-$VARNISH_VERSION" && ./configure --prefix=/usr --localstatedir=/var --sysconfdir=/etc --with-unwind --with-jemalloc && make -j2 && make DESTDIR=/opt/varnish-stage install && rm -rf /tmp/build
+RUN mkdir -p /tmp/build /opt/varnish-stage && curl -fsSL --retry 5 --retry-delay 3 --retry-connrefused --connect-timeout 30 --max-time 300 "https://varnish-cache.org/_downloads/varnish-$VARNISH_VERSION.tgz" -o /tmp/build/varnish.tgz && tar -xzf /tmp/build/varnish.tgz -C /tmp/build && cd "/tmp/build/varnish-$VARNISH_VERSION" && ./configure --prefix=/usr --localstatedir=/var --sysconfdir=/etc --with-unwind --with-jemalloc && make -j2 && make DESTDIR=/opt/varnish-stage install && rm -rf /tmp/build
 FROM ubuntu:20.04
 ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 MYSQL_UNIX_PORT=/run/mysqld/mysqld.sock OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=1 TF_NUM_INTEROP_THREADS=1
 ARG MYSQL_VERSION=8.0.31-1ubuntu20.04
@@ -12,7 +12,7 @@ RUN set -eux; \
  apt-get install -y --no-install-recommends ca-certificates curl openssh-server openssh-client sudo supervisor tini gcc libc6-dev python3.8 python3.8-dev python3.8-venv python3-pip libedit2 libjemalloc2 libncurses6 libpcre3 libunwind8 libssl1.1 zlib1g libffi7 libstdc++6 libgomp1 procps iproute2 netcat-openbsd libaio1 libmecab2; \
  printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d; chmod +x /usr/sbin/policy-rc.d; \
  mkdir -p /tmp/mysql-bundle; \
- curl -fsSL https://downloads.mysql.com/archives/get/p/23/file/mysql-server_8.0.31-1ubuntu20.04_amd64.deb-bundle.tar -o /tmp/mysql-bundle.tar; \
+ curl -fsSL --retry 5 --retry-delay 3 --retry-connrefused --connect-timeout 30 --max-time 900 https://downloads.mysql.com/archives/get/p/23/file/mysql-server_8.0.31-1ubuntu20.04_amd64.deb-bundle.tar -o /tmp/mysql-bundle.tar; \
  tar -xf /tmp/mysql-bundle.tar -C /tmp/mysql-bundle; \
  dpkg -i /tmp/mysql-bundle/mysql-common_*.deb \
    /tmp/mysql-bundle/mysql-community-client-plugins_*.deb \
