@@ -116,14 +116,16 @@ def main():
         assert {"/dashboard", "/inbox", "/profile", "/tasks"}.issubset(sidebar_hrefs), (
             "Workspace sidebar must expose Dashboard, Inbox, Profile and Tasks"
         )
-        for route in ["/inbox", "/profile", "/tasks"]:
+        for route, heading in [("/inbox", "Inbox"), ("/profile", "Profile"), ("/tasks", "Tasks & Events")]:
             link = page.locator(f'.sidebar a[href="{route}"]')
             link.click()
             page.wait_for_url("**" + route, timeout=10000)
-            passed(page.locator("ng-view").is_visible(), f"Workspace navigation reaches {route}")
+            expect(page.get_by_role("heading", name=heading, exact=True)).to_be_visible()
+            passed(page.locator("[ng-view]").is_visible(), f"Workspace navigation reaches {route}")
         if "/uploads" in sidebar_hrefs:
             page.locator('.sidebar a[href="/uploads"]').click()
             page.wait_for_url("**/uploads", timeout=10000)
+            expect(page.locator("#video-file")).to_be_visible()
             passed(page.locator("#video-file").is_visible(), "Workspace navigation reaches Uploads")
         page.goto(SPA + "/dashboard", wait_until="networkidle")
 

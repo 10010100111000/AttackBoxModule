@@ -120,3 +120,8 @@ docker rm -f goodgames-lab
 ```
 
 Rebuild and run the container again using the commands above. The database lives in the container's `/data` tmpfs and is reset when the container is recreated.
+
+
+### Volt source availability
+
+The original `app-generator/jinja-volt-dashboard` repository became unavailable during audit CI. The source stage now fetches the preserved public fork `Oualidinx/jinja-volt-dashboard` at the same pinned commit `53c8718aeade16f0058c8bcaac2bc1bee1dbffbf` (tree `51f64451a919ae344e2f03c0ec75df16bb6af1f7`). Git verifies the fetched objects, and the build explicitly checks the checked-out commit against the pin. The Volt assets/templates and upstream attribution retain their original version.

@@ -138,3 +138,7 @@
 ## 平面目录与实际解析器复查
 
 全部185份题面已按 AttackBox 当前导入规则平面化，并用真实文件发现器和解析器确认185份全部成功解析。同时修复15份平台不支持的难度值，以及一个会被误识别为题目的根目录说明文档。107份迁移及新旧slug映射见[平面化报告](CHALLENGE_FLATTENING_REVIEW.md)。这属于导入兼容核查，逐台运行复查仍按原台账记录。
+
+## 合并前 CI 失败修复
+
+合并前诊断提交 5ddf9b3 的四个失败项。Principal 与 Strutted 是 Maven Central 返回 429，已重跑失败 job。GoodGames 的原 Volt 上游仓库不可访问，已找到保留相同 Git 提交及 tree 的公开 fork，并在本地 Docker source stage 验证固定提交和所需模板；构建保持证书验证，增加 checkout SHA 与固定提交的精确比较。OverGraph 的视图容器实际是 `<div ng-view>`，原测试使用 `ng-view` 标签选择器，已修正为属性选择器 `[ng-view]`，并在点击后等待对应业务标题出现。全套远程结果按最新提交继续跟踪，未跳过失败断言或放宽权限。

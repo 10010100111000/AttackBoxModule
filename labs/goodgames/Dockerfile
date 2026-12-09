@@ -3,9 +3,10 @@ FROM alpine:3.20 AS volt-source
 ARG VOLT_COMMIT=53c8718aeade16f0058c8bcaac2bc1bee1dbffbf
 RUN apk add --no-cache git ca-certificates \
  && git init /src \
- && git -C /src remote add origin https://github.com/app-generator/jinja-volt-dashboard.git \
+ && git -C /src remote add origin https://github.com/Oualidinx/jinja-volt-dashboard.git \
  && git -C /src fetch --depth=1 origin "$VOLT_COMMIT" \
- && git -C /src checkout --detach FETCH_HEAD
+ && git -C /src checkout --detach FETCH_HEAD \
+ && test "$(git -C /src rev-parse HEAD)" = "$VOLT_COMMIT"
 
 # Stage 2: minimal runtime. Git and source-control tooling stay out of this image.
 FROM python:3.11-slim AS runtime
