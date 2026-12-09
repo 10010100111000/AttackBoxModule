@@ -99,8 +99,13 @@ def main():
         row_text = rows.all_inner_texts()
         assert all("Operations" in row for row in row_text)
         assert not any("svc-deploy" in row.lower() for row in row_text)
-        page.get_by_label("Search by name, username or department").fill("Sarah")
+        search = page.get_by_label("Search by name, username or department")
+        search.fill("Sarah")
         page.get_by_text("No employees match this search.").wait_for()
+        search.fill("")
+        rows.nth(1).wait_for()
+        assert rows.count() == 2
+        assert all("Operations" in row for row in rows.all_inner_texts())
         checks.append("Manager directory is department-scoped and search feedback works")
         page.screenshot(path=str(OUT / "manager-directory.png"), full_page=True)
 
