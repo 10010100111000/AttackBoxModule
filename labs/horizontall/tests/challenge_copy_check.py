@@ -12,8 +12,8 @@ MANIFEST = json.loads((LAB_ROOT / "flags/releases/0.1.0.json").read_text(encodin
 MAPPING = json.loads((LAB_ROOT / "writeup-challenges.json").read_text(encoding="utf-8"))
 
 CHALLENGES = {
-    "horizontall-web": REPO_ROOT / "challenges/horizontall-web/Horizontall API and User.md",
-    "horizontall-root": REPO_ROOT / "challenges/horizontall-root/Local Laravel Service.md",
+    "horizontall-stage-one": REPO_ROOT / "challenges/horizontall-stage-one/Horizontall.md",
+    "horizontall-stage-two": REPO_ROOT / "challenges/horizontall-stage-two/Follow-up Assessment.md",
 }
 FLAG_IDS = {
     "user-flag": MANIFEST["flags"]["user"],
