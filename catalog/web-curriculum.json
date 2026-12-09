@@ -1927,6 +1927,8 @@
         "idor.direct-object-access",
         "information_disclosure.chain-credential",
         "xss.stored",
+        "csrf.xss-combination",
+        "file_read.wrapper-abuse",
         "service_pivot.ssh-credential"
       ],
       "implemented_skills": [
@@ -1937,18 +1939,18 @@
         "file_read.wrapper-abuse",
         "service_pivot.ssh-credential"
       ],
-      "lab_ci_status": "partial",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48167363705",
-      "note": "Guardian remains on lab/guardian-release-prep and is not merged to main. Segmented independent-player scope: Chat IDOR Flag and exact Jamil User Flag passed in CI #48167363705; exact Mark Flag through the writable Python import boundary and real stored-XLSX browser execution passed in CI #48171757711. The latter overall run failed at the Root assertion. Lecturer session theft/exact Flag, Admin CSRF/exact Flag, PHP Filter Chain/Web Flag and Root Flag remain pending. Challenge draft currently exposes only the three verified Quiz objectives. Do not describe this as a full-chain pass or a released Lab.",
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48241833850",
+      "note": "Seven-Flag independent non-root player full-chain E2E and the complete engineering workflow passed in CI #48241833850. All seven exact Flags were retrieved through their intended network-facing paths and matched the versioned Manifest. Normal business, lecturer course isolation, real Chromium review, restart persistence, exact package pins, privilege-boundary smoke, and vulnerable/patched PhpSpreadsheet controls also passed. The Lab remains unmerged and unpublished.",
       "variant_profile": {
         "technology": "Ubuntu 22.04, Apache 2.4.52, PHP 8.1, MySQL 8.0.43, Gitea 1.22.1, PhpSpreadsheet 3.7.0, Playwright/Chromium and OpenSSH",
         "initial_discovery": "Public university landing page and student portal with courses, assignments, grades, messaging and staff services",
         "key_constraint_or_mechanism": "Missing object-level authorization on chat conversation selection; private Gitea source credential disclosure; offline recovery of a weak salted password hash; stored XLSX title XSS; writable Python import executed through a constrained sudo command",
-        "attack_path": "Student chat IDOR -> private Gitea source and seed disclosure -> offline Jamil password recovery -> OpenSSH Jamil -> writable utils.status Python import -> Mark",
-        "incremental_learning_value": "A connected Web-to-Linux scenario covering IDOR, source/credential disclosure, offline password recovery, real SSH authentication and a Python module trust-boundary privilege pivot. Additional browser-CSRF, PHP Filter Chain and Apache Root stages remain under acceptance.",
-        "confidence": "Three exact Flag objectives have independent player-side evidence. Stored-XLSX JavaScript execution is confirmed in real Chromium, but Lecturer session theft and its Flag remain pending. Full-chain acceptance is not complete."
+        "attack_path": "Student chat IDOR -> private Gitea source and seed disclosure -> stored XLSX XSS in real Chromium -> Lecturer session -> Admin CSRF -> PHP Filter Chain / www-data -> Jamil SSH -> Mark Python import -> safeapache2ctl Apache module load -> target-container Root",
+        "incremental_learning_value": "A complete Web-to-Linux progression across business-object authorization, source and credential disclosure, offline password recovery, real browser session theft, same-site CSRF, PHP include abuse, SSH authentication and two distinct Linux privilege boundaries. All seven exact Flags are retrieved by one independent non-root player.",
+        "confidence": "Seven exact Flags passed in one uninterrupted independent non-root network-client full-chain E2E. The same CI run also passed normal business, lecturer course isolation, real browser review, restart persistence, service package pins, privilege-boundary smoke and vulnerable/patched PhpSpreadsheet controls."
       },
-      "skill_mapping_stage": "segmented_player_e2e",
+      "skill_mapping_stage": "full_chain_e2e",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -1960,9 +1962,9 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/guardian-smoke.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48171757711",
-      "e2e_ci_commit": "845a554f9cea44b78765ea9e6ea1dd096af360dc",
-      "e2e_ci_type": "dedicated_lab_segmented",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48241833850",
+      "e2e_ci_commit": "b1d76577f5f4e69a4e24500a873a6d23d5deae87",
+      "e2e_ci_type": "dedicated_lab_full_chain",
       "ci_smoke_workflow": ".github/workflows/guardian-smoke.yml",
       "staged_flag_e2e": {
         "status": "passed",
@@ -1971,17 +1973,15 @@
           "https://github.com/10010100111000/AttackBoxModule/actions/runs/48167363705",
           "https://github.com/10010100111000/AttackBoxModule/actions/runs/48171757711"
         ],
-        "chat_idor": "passed: student session retrieves the private conversation Flag and compares it with the Manifest in CI #48167363705",
-        "jamil": "passed: disclosed credential is recovered offline, real OpenSSH login succeeds, and /home/jamil/user.txt matches the Manifest in CI #48167363705",
-        "mark": "passed: Jamil's writable Python module is imported through the real sudo utility boundary as Mark and /home/mark/mark.txt matches the Manifest in CI #48171757711",
-        "xss_browser_execution": "passed: a real Chromium review session executes the stored XLSX title content and reaches the independent callback in CI #48171757711; lecturer session Flag is not yet retrieved",
-        "pending_flags": [
-          "lecturer_session",
-          "admin_action",
-          "web_identity",
-          "root"
-        ],
-        "scope": "Segmented acceptance of Chat IDOR, Jamil and Mark only; this is not an uninterrupted full-chain E2E."
+        "chat_idor": "passed exact Chat IDOR Flag",
+        "lecturer_session": "passed exact Lecturer Flag through real Chromium session theft",
+        "admin_action": "passed exact Admin Flag through real same-site CSRF",
+        "web_identity": "passed exact Web Flag through PHP Filter Chain as www-data",
+        "jamil": "passed exact Jamil Flag through real OpenSSH",
+        "mark": "passed exact Mark Flag through writable Python import",
+        "root": "passed exact Root Flag through real Apache module load",
+        "pending_flags": [],
+        "scope": "Historical segmented evidence superseded by the uninterrupted full-chain E2E in CI #48241833850."
       },
       "challenge_slugs": [
         "challenges/guardian/Guardian University.md"
@@ -1990,7 +1990,35 @@
         "challenges/guardian/Guardian University.md": "Linux Privilege Escalation"
       },
       "release_version": "0.1.0",
-      "release_manifest": "labs/guardian/flags/releases/0.1.0.json"
+      "release_manifest": "labs/guardian/flags/releases/0.1.0.json",
+      "full_chain_e2e": {
+        "status": "passed",
+        "test_type": "independent_nonroot_network_client",
+        "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48241833850",
+        "commit": "b1d76577f5f4e69a4e24500a873a6d23d5deae87",
+        "verified_flags": [
+          "chat_idor",
+          "lecturer_session",
+          "admin_action",
+          "web_identity",
+          "jamil",
+          "mark",
+          "root"
+        ],
+        "additional_gates": [
+          "normal_business",
+          "lecturer_course_data_isolation",
+          "chromium_notice_review",
+          "restart_persistence",
+          "exact_ubuntu_package_revisions",
+          "privilege_boundary_smoke",
+          "phpspreadsheet_3_7_0_vulnerable_control",
+          "phpspreadsheet_3_8_0_patched_control"
+        ],
+        "image_bytes": 970722035,
+        "steady_state_memory": "584.4 MiB",
+        "pids": 126
+      }
     },
     {
       "id": "hacknet",

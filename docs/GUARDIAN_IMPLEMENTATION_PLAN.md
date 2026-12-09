@@ -1,31 +1,32 @@
 # Guardian — Lab Implementation Plan
 
-**Status:** three segmented player-side Flag objectives verified; full-chain acceptance and four candidate paths remain pending  
+**Status:** seven-Flag independent full-chain E2E and the complete engineering workflow passed; Challenge/writeup and final release documentation synchronization remain  
 **Lab slug:** `guardian`  
 **Selection date:** 2026-12-08  
 **Last updated:** 2026-12-09
 
 ## Current progress — 2026-12-09
 
-The work is consolidated on `lab/guardian-release-prep`; the other Guardian branches have been removed. The branch is synced with the current `main` baseline. No PR has been created and no image has been published.
+The work is consolidated on `lab/guardian-release-prep` and remains synchronized with the current `main` baseline. No PR has been created and no image has been published.
 
 ### Verified player-side objectives
 
-- [CI #48167363705](https://github.com/10010100111000/AttackBoxModule/actions/runs/48167363705): a normal student session reads the unauthorized private conversation, accesses the private Gitea source with the disclosed credential, recovers the Jamil password offline, authenticates over real OpenSSH and retrieves the exact Jamil User Flag.
-- [CI #48171757711](https://github.com/10010100111000/AttackBoxModule/actions/runs/48171757711): a real Chromium reviewer executes the stored XLSX content and triggers an independent callback; the SSH player test retrieves the exact Mark Flag through the writable Python import boundary. The overall run fails at the Root Flag assertion, so Root remains unverified.
-- The current Challenge draft contains the three verified Quiz objectives (Chat IDOR, Jamil, Mark). Its answers are copied from `flags/releases/0.1.0.json`; the Lab writeup mother稿 and generated Challenge writeup contain only the verified stages.
+- [CI #48241833850](https://github.com/10010100111000/AttackBoxModule/actions/runs/48241833850): the independent non-root player completed the uninterrupted seven-Flag path and matched every value against the versioned Manifest: Chat IDOR, Lecturer session, Admin action, Web identity, Jamil, Mark and target-container Root.
+- The same workflow passed normal university business, real Chromium notice review, lecturer course ownership isolation, exact Ubuntu package revisions, privilege-boundary smoke, restart persistence, and the genuine PhpSpreadsheet 3.7.0 vulnerable / 3.8.0 patched controls.
+- Runtime image: 970,722,035 bytes uncompressed; steady-state memory 584.4 MiB and 126 PIDs under the 2 GiB CI limit.
+- Earlier segmented runs [#48167363705](https://github.com/10010100111000/AttackBoxModule/actions/runs/48167363705) and [#48171757711](https://github.com/10010100111000/AttackBoxModule/actions/runs/48171757711) are retained as historical stage-level evidence. They are superseded by the successful full-chain run.
 
-### Remaining acceptance
+### Remaining release preparation
 
-- Lecturer session theft and exact Lecturer Flag retrieval.
-- Real browser-driven CSRF account creation and exact Admin Flag retrieval.
-- PHP Filter Chain execution through the normal admin report route and exact Web identity Flag retrieval.
-- Root Flag retrieval through the real Apache module loader. Engineering-only module-load checks do not satisfy this objective.
-- Full seven-stage player E2E, final image footprint, restart replay, Challenge/Manifest consistency and final PR gates.
+- Expand the Challenge from three to seven Quiz objectives, using the exact values in `flags/releases/0.1.0.json`.
+- Expand the Lab writeup mother稿 to all seven verified stages, update `writeup-challenges.json`, and regenerate the Challenge writeup.
+- Synchronize the catalog, source lock, inventory and generated Web skill coverage; pass the Web curriculum and writeup consistency workflows on the final commit.
+- Perform the final diff / security / documentation review, then create one consolidated PR. Do not merge or publish the image without explicit release approval.
 
 ### Current CI
 
-- [CI #215](https://github.com/10010100111000/AttackBoxModule/actions/runs/48234387377) includes the corrected attacker fixture permissions and full-chain E2E. It was queued when this update was prepared; its result must be checked before any stage is marked complete.
+- [CI #220](https://github.com/10010100111000/AttackBoxModule/actions/runs/48241833850) — **passed** on commit `b1d76577f5f4e69a4e24500a873a6d23d5deae87`. This includes the complete seven-Flag player E2E, normal business, browser review, course isolation and restart replay.
+- [Web curriculum CI #48242288611](https://github.com/10010100111000/AttackBoxModule/actions/runs/48242288611) — failed because the catalog still referenced the earlier segmented run while the inventory evidence row was being synchronized. The catalog and inventory are being updated to reference the successful full-chain run.
 
 Only mark a candidate Flag passed when an independent, non-privileged player obtains the exact Manifest value through the intended network-facing route. Keep engineering health, seed, ACL and container-internal checks separate from player-side evidence.
 
@@ -126,7 +127,7 @@ The current design has seven candidate milestones, each tied to an actual object
 | mark | `/home/mark/mark.txt` | Cross the real sudo/Python import write boundary and become mark |
 | Root | `/root/root.txt` | Use the reconstructed safeapache2ctl behavior and actual Apache module loading to reach target-container UID 0 |
 
-These are planned milestones, not validation claims. During implementation, keep a stage only if the corresponding route, object or OS boundary exists and an independent player-side test can obtain the exact flag. If a candidate is artificial, redundant or collapses into another boundary, change or remove it rather than adding a fake endpoint. Additional stages may be added if real, distinct boundaries emerge.
+All seven milestones have now passed independent player-side retrieval in CI #48241833850. Keep a stage only while its corresponding route, object or OS boundary remains real and the exact Manifest value is obtainable through the player's network-facing interaction. If a candidate is artificial, redundant or collapses into another boundary, change or remove it rather than adding a fake endpoint. Additional stages may be added if real, distinct boundaries emerge.
 
 Use one versioned manifest for all active values. The target initialization must place each flag in its declared storage location; database-seeded flags must be written by the normal seed path. All Challenge Quiz answers that refer to a flag must use the exact same versioned value. Rebuilding and restarting a release must not rotate values. Never generate flags at runtime through Worker.
 

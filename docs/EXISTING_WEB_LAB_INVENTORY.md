@@ -34,7 +34,7 @@
 
 | Lab | 工作分支 | 当前状态 | 证据与边界 |
 |---|---|---|---|
-| Guardian | `lab/guardian-release-prep` | 七枚 Flag 的独立玩家完整攻击链步骤已通过；后续重启业务回归失败，正在修复，尚无 PR | [CI #48167363705](https://github.com/10010100111000/AttackBoxModule/actions/runs/48167363705) 验证 Chat IDOR 与 Jamil；[CI #48171757711](https://github.com/10010100111000/AttackBoxModule/actions/runs/48171757711) 验证 Mark 与真实 Chromium 存储型 XSS；[CI #48237159589](https://github.com/10010100111000/AttackBoxModule/actions/runs/48237159589) 的七 Flag 独立玩家 E2E 步骤通过，但同一工作流在重启后的公告审批回归失败。 |
+| Guardian | `lab/guardian-release-prep` | 七枚 Flag 独立玩家完整攻击链、正常业务、课程数据隔离和重启持久化均已通过；当前同步 Challenge 与发布文档，尚无 PR | [CI #48241833850](https://github.com/10010100111000/AttackBoxModule/actions/runs/48241833850) 完整工作流通过：七枚 Flag 与 Manifest 精确匹配，Chromium 会话窃取、Admin CSRF、PHP Filter Chain、SSH、Mark 与 Root 路径全部通过；普通业务、课程隔离、重启复验也通过。镜像 970,722,035 bytes，稳态内存 584.4 MiB / 126 PIDs。尚未合并或发布。 |
 
 
 ## 已通过 E2E（统一或 Lab 专用）
@@ -64,7 +64,7 @@
 | Forge | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46298078823) | 单靶机五道复用 Challenge、四枚独立版本化 Flag：真实重定向 SSRF 读取内部公告 Flag；第二层 urllib FTP 读取 ftp.txt Flag；FTP chroot 内的 SSH 私钥登录后读取 user.txt Flag；sudo Python pdb 提取 Root Flag；另有综合题。镜像 92,356,422 bytes，运行内存 35.96 MiB，61 PIDs。只交付靶机镜像。 |
 | Funnel | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46305308041) | 单靶机 E2E 通过：匿名 vsftpd FTP 下载邮件和密码策略 PDF -> SSH 凭据恢复 -> OpenSSH 登录 -> SSH 本地端口转发 -> PostgreSQL 15 数据库 Flag。单枚版本化 Flag 烘焙进镜像并同步 Challenge。镜像 142418142 bytes，运行内存 47.71 MiB，10 PIDs。只交付靶机镜像；临时攻击端 UID 65534，不发布。 |
 | Gavel | [4-Flag independent E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46954403407) | 单目标、独立非 root 攻击端依次通过 PDO sort SQLi 读取数据库 Flag 01、Runkit `www-data` Web Flag、PTY 认证 `su` User Flag、原生 `gaveld` `RULE_PATH` Root Flag；四枚版本化 Flag 与镜像种子、累计 Challenge 答案一致。原始 ELF 未公开，原生工具仍属于协议/行为重建，不冒充原始二进制。 |
-| Guardian | [七枚 Flag 独立玩家完整攻击链步骤](https://github.com/10010100111000/AttackBoxModule/actions/runs/48237159589) | 单一 Ubuntu 22.04 Linux Docker 目标；学生 Chat IDOR → Gitea 凭据与源码 → 存储 XLSX XSS / Chromium → Lecturer 会话 → Admin CSRF → PHP Filter Chain / www-data → Jamil SSH → Mark Python import → safeapache2ctl / Root。七枚 Flag 均在独立玩家 E2E 步骤中与 Manifest 精确比对通过；该工作流后续的重启公告审批回归失败，因此整体工程验收仍未通过。尚未合并或发布。 |
+| Guardian | [七枚 Flag 独立玩家完整攻击链与工程回归](https://github.com/10010100111000/AttackBoxModule/actions/runs/48241833850) | 单一 Ubuntu 22.04 Linux Docker 目标；学生 Chat IDOR → Gitea 凭据与源码 → 存储 XLSX XSS / Chromium → Lecturer 会话 → Admin CSRF → PHP Filter Chain / www-data → Jamil SSH → Mark Python import → safeapache2ctl / Root。七枚 Flag 均由独立非 root 玩家在连续攻击链中取得并与 Manifest 精确比对；正常业务、讲师课程隔离、公告审批、重启持久性、包版本和漏洞修复对照全部通过。镜像 970,722,035 bytes，稳态内存 584.4 MiB / 126 PIDs。尚未合并或发布。 |
 | Goodgames | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46011059390) |
 | HackNet | [五阶段玩家路径 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47416236959)、[业务 smoke](https://github.com/10010100111000/AttackBoxModule/actions/runs/47416214453) | 单目标 Django 模板注入、Mikey SSH、FileBasedCache pickle、Sandy、GPG 历史 SQL 快照与 Root 凭据复用；五枚 Flag 通过独立 Kali AttackBox 验证。母稿与两份累积 Challenge Writeup 已生成。 |
 | Headless | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46292674223) | 单靶机三道复用 Challenge、两枚版本化 Flag。真实 User-Agent blind XSS -> 持久 Chromium 管理员会话 -> Dashboard 命令注入 -> User Flag；sudo syscheck 相对路径执行 -> Root Flag。CI 客户端 UID 65534，不发布。镜像 325,828,215 bytes，运行内存 278.1 MiB，117 PIDs。只交付靶机镜像。 |
@@ -134,7 +134,7 @@
 
 ## 下一步
 
-**当前 catalog 共 68 台 Lab，66 台具备相应 E2E 通过证据（30 台统一、32 台专用完整链、4 台专用分阶段），其余 2 台待完成：Underpass（完整发现链）与 Strutted（连续攻击链）。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 已合并，main 合并后 E2E 复验通过。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
+**当前 catalog 共 68 台 Lab，66 台具备相应 E2E 通过证据（30 台统一、33 台专用完整链、3 台专用分阶段），其余 2 台待完成：Underpass（完整发现链）与 Strutted（连续攻击链）。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 已合并，main 合并后 E2E 复验通过。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
 
 ## Race 发布门槛
 

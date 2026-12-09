@@ -3,8 +3,12 @@
   "challenges": {
     "guardian": [
       "chat-id-or",
+      "lecturer-session",
+      "admin-csrf",
+      "php-filter-chain",
       "ssh-user",
-      "python-import"
+      "python-import",
+      "apache-root"
     ]
   }
 }
