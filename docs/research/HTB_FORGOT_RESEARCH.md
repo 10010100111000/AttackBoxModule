@@ -87,4 +87,4 @@ The ML stage is the primary build risk:
 
 ## Workflow gate
 
-Implementation is already active on `lab/htb-forgot`. Keep Forgot as the only active Lab in this workstream. Do not create a PR or publish an image until the privileged TensorFlow path has a safe, repeatable player-side acceptance result, the Challenge/Flag mapping checks pass, and the branch has been reconciled with the latest `main`. Worker deployment remains out of scope for this Lab build.
+Implementation is active on `lab/htb-forgot`. Main synchronization is complete: the branch merge commit includes `main` at `7bf3f76` as its first parent and the prior Forgot head as its second parent; the branch is now 0 commits behind main. Keep Forgot as the only active Lab in this workstream. Do not create a PR or publish an image until the exact Root Flag retrieval through the vulnerable path is verified and the synced branch passes its final acceptance. Worker deployment remains out of scope for this Lab build.

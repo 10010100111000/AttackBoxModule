@@ -1,6 +1,8 @@
 # Forgot — Helpdesk / Varnish Web Cache Deception Lab
 
-Status: implementation in progress on `lab/htb-forgot`. Successful Full CI #71–#74 and #77–#79 verify the normal attack chain through the sudo-authorized TensorFlow review process, including a classifier-approved expression executing with all four process UID fields set to zero. Full CI #74 verifies the reset-token callback from an independent CI-runner listener. Full CI #77–#79 verify the clean-cache control, administrator cache leak, Diego sudo boundary, and database/service persistence after container restart. Full CI #79 also asserts the pinned Varnish, MySQL, Python and TensorFlow versions and `PYTHONHASHSEED=42`. The actual Root Flag content read through the vulnerable expression remains unverified.
+Status: implementation in progress on `lab/htb-forgot`.
+
+Main synchronization: merged `main` at `7bf3f76`; this branch is now 0 commits behind main. Successful Full CI #71–#74 and #77–#79 verify the normal attack chain through the sudo-authorized TensorFlow review process, including a classifier-approved expression executing with all four process UID fields set to zero. Full CI #74 verifies the reset-token callback from an independent CI-runner listener. Full CI #77–#79 verify the clean-cache control, administrator cache leak, Diego sudo boundary, and database/service persistence after container restart. Full CI #79 also asserts the pinned Varnish, MySQL, Python and TensorFlow versions and `PYTHONHASHSEED=42`. The actual Root Flag content read through the vulnerable expression remains unverified.
 
 ## Source and fidelity
 
