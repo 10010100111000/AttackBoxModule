@@ -38,6 +38,20 @@ def main():
         assert "The journey" in hero and "destination." in hero
         checks.append("Public cruise home renders the expected title and hero")
 
+        nav_links = page.locator(".site-header nav a")
+        nav_hrefs = set(nav_links.evaluate_all("(items) => items.map(item => item.getAttribute('href'))"))
+        required_anchors = {"#journeys", "#experience", "#booking"}
+        assert required_anchors.issubset(nav_hrefs), "Header navigation must expose every landing-page section"
+        for href, target in [
+            ("#journeys", "#journeys"),
+            ("#experience", "#experience"),
+            ("#booking", "#booking"),
+        ]:
+            page.locator(f'.site-header nav a[href="{href}"]').click()
+            assert page.locator(target).is_visible(), f"Header link {href} did not reach its section"
+            assert page.url.endswith(href), f"Header link {href} did not update the page fragment"
+            checks.append(f"Header navigation reaches {href}")
+
         page.get_by_role("link", name="Explore available voyages").click()
         assert page.locator("#journeys").is_visible()
         checks.append("Primary call-to-action reaches the journeys section")
