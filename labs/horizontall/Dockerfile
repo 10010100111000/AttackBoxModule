@@ -6,7 +6,7 @@ WORKDIR /build/strapi
 COPY strapi/package.json ./package.json
 RUN npm install --production --no-audit --no-fund
 COPY strapi/ ./
-RUN node -e "if(require('strapi/package.json').version!=='3.0.0-beta.17.4')process.exit(1);if(require('knex/package.json').version!=='0.19.5')process.exit(2);if(require('mysql/package.json').version!=='2.18.1')process.exit(3)" && npm cache clean --force
+RUN node -e "const p=require('path');if(require('strapi/package.json').version!=='3.0.0-beta.17.4')process.exit(1);if(require('knex/package.json').version!=='0.19.5')process.exit(2);if(require('mysql/package.json').version!=='2.18.1')process.exit(3);const purest=p.dirname(require.resolve('purest/package.json'));const request=p.dirname(require.resolve('request/package.json',{paths:[purest]}));const tough=require.resolve('tough-cookie/package.json',{paths:[request]});if(require(tough).version!=='2.5.0')process.exit(4);require(request)" && npm cache clean --force
 
 FROM composer:2.8 AS laravel-build
 WORKDIR /build/laravel

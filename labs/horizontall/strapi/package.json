@@ -21,7 +21,10 @@
     "strapi-hook-bookshelf": "3.0.0-beta.17.4",
     "strapi-hook-knex": "3.0.0-beta.17.4",
     "knex": "0.19.5",
-    "mysql": "2.18.1"
+    "mysql": "2.18.1",
+    "purest": "2.0.1",
+    "request": "2.88.2",
+    "tough-cookie": "2.5.0"
   },
   "strapi": {
     "uuid": "a55da3bd-9693-4a08-9279-f9df57fd1817"
