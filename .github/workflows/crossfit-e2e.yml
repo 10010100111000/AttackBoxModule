@@ -21,7 +21,7 @@ permissions:
 
 concurrency:
   group: crossfit-independent-e2e-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   crossfit-full-chain:
