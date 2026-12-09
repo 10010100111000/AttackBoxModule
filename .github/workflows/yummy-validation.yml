@@ -1,4 +1,4 @@
-name: Yummy validation
+name: Yummy Build, Smoke and Desktop Template Validation
 
 on:
   push:
