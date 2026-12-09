@@ -55,7 +55,7 @@ def main() -> None:
             answer = re.search(r'(?m)^answer:\s*"([^"]+)"\s*$', block)
             if not prompt or not answer:
                 raise SystemExit(f"{path}: malformed flag quiz")
-            expected_prompt = "提交本阶段要求的 Flag。\n" + EXPECTED_HINTS[challenge_id]
+            expected_prompt = "提交本阶段要求的 Flag。\n  " + EXPECTED_HINTS[challenge_id]
             if prompt.group(1).strip() != expected_prompt:
                 raise SystemExit(f"{path}: quiz prompt is missing its approved subtle hint or contains extra solution detail")
             answers.append(answer.group(1))
