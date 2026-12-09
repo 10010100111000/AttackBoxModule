@@ -47,8 +47,8 @@ def main():
         nav_hrefs = set(page.locator(".topbar .nav a").evaluate_all(
             "(items) => items.map(item => item.getAttribute('href'))"
         ))
-        assert {"/", "/about", "/help", "/login"}.issubset(nav_hrefs), (
-            "Public navigation must expose Home, About, Help centre and Sign in"
+        assert {"/about", "/help", "/login"}.issubset(nav_hrefs), (
+            "Public navigation must expose About, Help centre and Sign in; the brand logo links Home"
         )
         for label, href in [("About", "/about"), ("Help centre", "/help"), ("Sign in", "/login")]:
             with page.expect_navigation(wait_until="networkidle") as navigation:
