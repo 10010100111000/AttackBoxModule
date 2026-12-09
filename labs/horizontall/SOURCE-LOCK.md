@@ -35,6 +35,7 @@
 - The Lab bootstrap creates the administrator without assigning a recovery token. Do not seed a predictable token such as 1; that would bypass the actual bug.
 - Advisory: https://github.com/advisories/GHSA-6xc2-mj39-q599
 - The Lab must retain the real Strapi admin controller, Bookshelf Sync.first() behavior and SQL-backed database path. No imitation API or custom query behavior is allowed.
+- CI runs the real installed Bookshelf 0.15.2 Sync.first() method with a plain-object resetPasswordToken and an ordinary string token. The test confirms that the object criterion is omitted while the string criterion becomes a WHERE condition. This verifies the ORM behavior directly, but it is not a substitute for a full HTTP reset-and-login E2E test.
 - A full HTTP reset-and-login E2E test is still required before marking this stage accepted.
 ### CVE-2019-19609 — plugin-install command injection
 
