@@ -284,10 +284,13 @@ def obtain_web_identity_flag(admin: requests.Session) -> None:
         data={"report": chain},
         timeout=120,
     )
-    check(
-        response.status_code == 200 and FLAGS["web_identity"] in response.text,
-        "PHP filter-chain include executes as www-data and returns the exact Web Flag",
-    )
+    if response.status_code != 200 or FLAGS["web_identity"] not in response.text:
+        print("DEBUG: report_status=" + str(response.status_code), flush=True)
+        print("DEBUG: report_url=" + response.url, flush=True)
+        print("DEBUG: report_body=" + response.text[-1800:], flush=True)
+        print("DEBUG: filter_chain_length=" + str(len(chain)), flush=True)
+        raise SystemExit("FAIL: PHP filter-chain include did not return the exact Web Flag")
+    check(True, "PHP filter-chain include executes as www-data and returns the exact Web Flag")
 
 
 def main() -> None:
