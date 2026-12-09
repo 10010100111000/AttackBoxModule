@@ -93,13 +93,6 @@ jobs:
           echo "OverGraph target did not become healthy"
           exit 1
 
-      - name: Run independent four-Flag player path
-        run: |
-          docker run --rm --name overgraph-attacker \
-            --network overgraph-ci --network-alias attacker \
-            --memory 2g --cpus 2 --pids-limit 256 \
-            ttp-overgraph-attacker:ci
-
       - name: Run normal desktop browser UI regression
         run: |
           admin_token="$(docker exec overgraph-target cat /var/lib/overgraph/admin-token)"
@@ -119,6 +112,14 @@ jobs:
             --env ARTIFACT_DIR=/opt/test/artifacts \
             --volume "$GITHUB_WORKSPACE/artifacts/overgraph:/opt/test/artifacts" \
             ttp-overgraph-attacker:ci python /opt/test/ui_smoke.py
+
+      # Review clean business state before the player path leaves messages and uploads.
+      - name: Run independent four-Flag player path
+        run: |
+          docker run --rm --name overgraph-attacker \
+            --network overgraph-ci --network-alias attacker \
+            --memory 2g --cpus 2 --pids-limit 256 \
+            ttp-overgraph-attacker:ci
 
       - name: Upload OverGraph desktop screenshots and report
         if: always()
