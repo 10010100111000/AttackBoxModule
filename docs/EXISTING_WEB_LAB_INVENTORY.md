@@ -11,12 +11,12 @@
 
 - **68 台 Lab**
 - **30 台统一 E2E 通过**
-- **32 台专用完整攻击链 CI 通过**
-- **4 台专用分段利用 E2E 通过**
+- **33 台专用完整攻击链 CI 通过**
+- **3 台专用分段利用 E2E 通过**
 - **2 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：62 台 `full_chain_ci`、6 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：63 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
@@ -24,18 +24,11 @@
 - **63 / 66 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **86 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **188 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 25 / 31 个主题。
+- **190 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 25 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
 <!-- END GENERATED WEB COVERAGE SUMMARY -->
-
-## 在制 Lab（尚未合并 main）
-
-| Lab | 工作分支 | 当前状态 | 证据与边界 |
-|---|---|---|---|
-| Guardian | `lab/guardian-release-prep` | 七枚 Flag 独立玩家完整攻击链、正常业务、课程数据隔离和重启持久化均已通过；当前同步 Challenge 与发布文档，尚无 PR | [CI #48241833850](https://github.com/10010100111000/AttackBoxModule/actions/runs/48241833850) 完整工作流通过：七枚 Flag 与 Manifest 精确匹配，Chromium 会话窃取、Admin CSRF、PHP Filter Chain、SSH、Mark 与 Root 路径全部通过；普通业务、课程隔离、重启复验也通过。镜像 970,722,035 bytes，稳态内存 584.4 MiB / 126 PIDs。尚未合并或发布。 |
-
 
 ## 已通过 E2E（统一或 Lab 专用）
 | Alert | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46174585608) |
