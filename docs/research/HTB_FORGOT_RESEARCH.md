@@ -79,7 +79,7 @@ The ML stage is the primary build risk:
 2. Two independent browser/client identities prove the private admin response is cached and readable cross-user; a clean-cache control must fail.
 3. Host poisoning proof demonstrates the bot requests the attacker-controlled reset origin without using a mock mail API.
 4. Bot callback can reach a player-controlled VPN address over the intended Lab network.
-5. TensorFlow 2.6.3 unsafe parser call is demonstrated with a non-destructive UID/effect proof and a patched-version negative control.
+5. TensorFlow 2.6.3 unsafe parser call is demonstrated with a non-destructive UID proof (CI #71 confirms all four process UID fields are zero); a patched-version negative control and exact Root Flag read through the same path remain pending.
 6. Full dependency lock resolves on the target base; model asset licensing/provenance is acceptable.
 7. Normal login, reset, tickets, escalation and admin review flows work without exploiting the bug.
 8. One-container Docker build passes healthcheck and restart persistence requirements.

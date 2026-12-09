@@ -74,6 +74,8 @@ The current `.github/workflows/forgot-build.yml` builds the single-container tar
 - deterministic Doc2Vec feature generation and a benign-input false-positive check;
 - Flag file, release manifest, Challenge answer and Challenge mapping consistency in Fast CI.
 
-The full privileged expression-to-Root Flag path is not yet covered by the automated acceptance run. Release remains blocked until that final stage is validated in an isolated player-side run. A successful image build, sudo allowlist check, parser import or standalone parser expression is not proof of Root exploitation.
+Full CI #71 additionally submits a classifier-approved expression through the normal Helpdesk escalation form, connects over SSH as Diego and invokes the real sudo-authorized ML review script. The expression reports the four UID values from /proc/self/status, and CI confirms that all four are zero. This is evidence that the TensorFlow expression is evaluated in the privileged process context.
+
+The test does not yet read and compare the actual Root Flag through that expression. Release remains blocked until that final retrieval is validated. A successful image build, sudo allowlist check, parser import or standalone parser expression is not proof of Root Flag completion.
 
 The last confirmed full-build baseline before limiting numerical-library thread pools was 614,390,481 bytes for the image and 446.3 MiB / 263 PIDs at runtime (CI #68). A newer full run is queued to measure the thread-limit change; these figures are a baseline, not the current post-change measurement.
