@@ -18,10 +18,10 @@ lab: forgot
 **目标主机：** 已分配的 Forgot Lab 实例
 
 ~~~quiz
-title: 提交 System Review 的 Flag
+title: 获取 Forgot 主机 Root 阶段的 Flag
 kind: flag
 prompt: |
-  提交目标主机 Root 阶段对应的完整 Flag。
+  提交 Forgot 主机 Root 阶段对应的完整 Flag。
 answer: "TTP{3k0pe5iqnm8mxv1a}"
 match: trim
 ~~~
