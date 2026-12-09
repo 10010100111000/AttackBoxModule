@@ -15,7 +15,7 @@ Forgot Helpdesk 为员工提供账户恢复、问题跟踪和内部支持服务�
 
 请从公开的支持中心开始，完成对该服务的安全评估，并提交目标主机 User 阶段的证明。
 
-**访问入口：** `http://forgot.htb/`
+**访问入口：** `http://forgot.trytopwn.test/`
 
 ~~~quiz
 title: 获取 Forgot 主机用户阶段的 Flag
