@@ -41,4 +41,10 @@ assert mapping["schema_version"] == 1
 assert mapping["challenges"]["forgot-web"] == ["user-flag"]
 assert mapping["challenges"]["forgot-root"] == ["user-flag", "root-flag"]
 
-print("Forgot Flag files, release manifest, Challenge quizzes and mappings are consistent.")
+REPO = LAB.parents[1]
+catalog = json.loads((REPO / "catalog/machine-research.json").read_text())
+forgot = next(item for item in catalog["production_queue"]["items"] if item["id"] == "forgot")
+assert forgot["status"] == "implementation_in_progress"
+assert (REPO / forgot["research_plan"]).is_file()
+
+print("Forgot Flag files, release manifest, Challenge quizzes, mappings and machine catalog are consistent.")

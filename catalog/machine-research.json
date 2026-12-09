@@ -130,7 +130,7 @@
           "cache_deception.multi-user",
           "cache_deception.delimiter-confusion"
         ],
-        "note": "Active implementation on lab/htb-forgot. Full CI #71–#77 confirms the core web path and privileged TensorFlow execution in UID 0 context. Full CI #74 verifies Host-header reset-token callback from an independent runner through the Docker bridge; Full CI #77 verifies the clean-cache control, cross-user Varnish disclosure, Diego sudo boundary, restart persistence, parser output 42 and six-model scores (malicious 1.0, benign 0.425). The image is 614,390,770 bytes with 430.1 MiB runtime memory and 262 PIDs. PYTHONHASHSEED=42 is being added to stabilize locally trained Doc2Vec artifacts. Exact Root Flag content read through the vulnerable expression remains outstanding; do not mark the Lab released or add validated_skills yet."
+        "note": "Active implementation on lab/htb-forgot. Successful Full CI #71–#74 and #77–#78 confirm the core web path and privileged TensorFlow execution in UID 0 context. Full CI #74 verifies Host-header reset-token callback from an independent runner through the Docker bridge; Full CI #77–#78 verify clean-cache control, cross-user Varnish disclosure, Diego sudo boundary and restart persistence. Full CI #78 verifies parser output 42 and six-model scores (malicious 1.0, benign 0.0) with PYTHONHASHSEED=42; a second post-pin rebuild is still needed to establish cross-build reproducibility. Image size is 614,391,736 bytes with 429.9 MiB runtime memory and 262 PIDs. Exact Root Flag content read through the vulnerable expression remains outstanding; do not mark the Lab released or add validated_skills yet."
       },
       {
         "platform": "htb",

@@ -1,6 +1,6 @@
 # Forgot — Helpdesk / Varnish Web Cache Deception Lab
 
-Status: implementation in progress on `lab/htb-forgot`. Full CI #71–#74 and #77 verified the normal attack chain through the sudo-authorized TensorFlow review process, including a classifier-approved expression executing with all four process UID fields set to zero. Full CI #74 verified the reset-token callback from an independent CI-runner listener. Full CI #77 passed the clean-cache control, administrator cache leak, Diego sudo boundary, external callback, and database/service persistence after container restart. The actual Root Flag content read through the vulnerable expression remains unverified.
+Status: implementation in progress on `lab/htb-forgot`. Successful Full CI #71–#74 and #77–#78 verify the normal attack chain through the sudo-authorized TensorFlow review process, including a classifier-approved expression executing with all four process UID fields set to zero. Full CI #74 verifies the reset-token callback from an independent CI-runner listener. Full CI #77 verifies the clean-cache control, administrator cache leak, Diego sudo boundary, and database/service persistence after container restart. Full CI #78 confirms the same acceptance after pinning `PYTHONHASHSEED=42`. The actual Root Flag content read through the vulnerable expression remains unverified.
 
 ## Source and fidelity
 
@@ -73,17 +73,17 @@ The current `.github/workflows/forgot-build.yml` builds the single-container tar
 - the leaked administrator session cookie and access to the administrator ticket page;
 - SSH authentication using the credential recovered from the cached ticket, followed by reading the User Flag;
 - the real sudoers permission boundary: Diego cannot read the protected Root Flag directly and can invoke only the designated ML review script without a password;
-- the vulnerable TensorFlow parser, six-model XSS gate, deterministic repeated feature inference, and a benign-input score below the 0.5 threshold;
+- the vulnerable TensorFlow parser, six-model XSS gate, repeated feature-inference consistency and a benign-input score below the 0.5 threshold;
 - service health and database record persistence after restarting the target container;
-- Flag file, release manifest, Challenge answer and Challenge mapping consistency in Fast CI.
+- Flag file, release manifest, Challenge answer, Challenge mapping and machine-catalog consistency in Fast CI.
 
-Full CI #77 recorded:
+Full CI #78 recorded:
 - TensorFlow parser output: `42`;
 - malicious test sample score: `1.0`;
-- benign test sample score: `0.425` (below the `0.5` threshold);
-- image size: `614,390,770` bytes;
-- runtime: `430.1 MiB`, `262` PIDs.
+- benign test sample score: `0.0`;
+- image size: `614,391,736` bytes;
+- runtime: `429.9 MiB`, `262` PIDs.
 
-The classifier scores varied between earlier builds, so the runtime now pins `PYTHONHASHSEED=42` as an additional reproducibility control. The next full build must confirm the resulting model behavior remains stable.
+The Docker runtime now pins `PYTHONHASHSEED=42` alongside the existing Python, NumPy, Doc2Vec and classifier seeds. The post-pin result is consistent with the expected malicious/benign separation; a repeated post-pin rebuild is still needed before claiming cross-build reproducibility.
 
 The privileged TensorFlow expression is confirmed to execute with UID 0, and the protected file's ownership/mode and Diego's access boundary are checked. The exact Root Flag content has not yet been read and compared through the vulnerable expression. Release remains blocked until that final retrieval is verified. A successful image build, sudo allowlist check or UID proof alone is not a substitute for it.
