@@ -18,10 +18,10 @@ Forgot Helpdesk 为员工提供账户恢复、问题跟踪和内部支持服务�
 **访问入口：** `http://forgot.htb/`
 
 ~~~quiz
-title: 提交 Helpdesk Review 的 Flag
+title: 获取 Forgot 主机用户阶段的 Flag
 kind: flag
 prompt: |
-  提交目标主机 User 阶段对应的完整 Flag。
+  提交 Forgot 主机 User 阶段对应的完整 Flag。
 answer: "TTP{d76xr4m2k3uzddvj}"
 match: trim
 ~~~
