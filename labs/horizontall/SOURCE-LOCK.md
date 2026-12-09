@@ -19,6 +19,7 @@
 - Original database: `strapi`, bound to loopback TCP 3306.
 - Original Strapi listener: loopback TCP 1337, reverse-proxied by Nginx for the API virtual host.
 - The public API exposes `/reviews`, while `/users` is forbidden.
+- The application bootstrap idempotently enables only `application.review.find` and `application.review.findone` for the `public` users-permissions role. It does not enable any user-controller actions or review writes.
 - The original API version is discoverable from `/admin/init`.
 
 ### CVE-2019-18818 — unauthenticated administrator password reset

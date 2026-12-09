@@ -23,6 +23,7 @@ The original Laravel source tree was not publicly available. This Lab uses the g
 - Public listeners: HTTP 80 and SSH 22.
 - Loopback-only listeners: Strapi 1337, MariaDB 3306, Laravel 8000.
 - Nginx routes `horizontall.test` to the static site and `api-prod.horizontall.test` to Strapi.
+- The Strapi public role is explicitly granted read-only `review.find` and `review.findOne`; user enumeration and all write actions remain denied.
 - Strapi runs as UID 1001 with home `/opt/strapi`; the application is `/opt/strapi/myapi`.
 - Laravel runs as root, matching the privilege boundary required by the original Root stage.
 - `developer` is UID 1000, has a locked SSH password, owns the User Flag, and owns the Laravel project directory.
