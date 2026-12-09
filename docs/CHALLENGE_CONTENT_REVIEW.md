@@ -1,7 +1,7 @@
 # Player-facing Challenge content review
 
 **Date:** 2026-12-08  
-**Scope:** The Challenge Markdown files associated with CodePartTwo, Facts, Principal, Titanic, Yummy, Crossfit and OverGraph, including the new Web-only Challenge scopes added during the consolidated review. This is not a blanket re-audit of every legacy Challenge in the repository.
+**Scope:** Targeted review of the player-facing Challenge bodies and Quiz prompts for CodePartTwo, Facts, Principal, Titanic, Yummy, Crossfit, OverGraph, Artificial, Environment, Race, HackNet, Outbound and Delivery. This checks disclosure level and stage clarity; it does not claim that every Lab's runtime pages or original-machine rabbit holes have been fully re-audited.
 
 ## Review rules
 
@@ -25,6 +25,12 @@
 | Yummy | One Web Security Challenge contained Web, MySQL, SSH User and Root objectives. Its Quiz prompts disclosed calendar export, SQL injection, database file writes, Mercurial, SSH and sudo rsync. | Added a Web-only Challenge for the Web and database stages. The existing cumulative four-Flag Challenge is now Linux Privilege Escalation. Rewrote player-facing copy and prompts without changing Flag answers. |
 | Crossfit | The three-stage chain was already separated into Web Security, Linux Fundamentals and Linux Privilege Escalation. The player-facing text describes the business context and outcomes without exposing the concrete exploit sequence. | Reviewed all three Challenge bodies and Quiz prompts. Kept only broad canonical tags such as XSS, CORS, CSRF, Command Injection, Cron, FTP and SSH; no payload, exact route, credential source or exploitation sequence is disclosed. |
 | OverGraph | The four progressive Challenges name broad topics such as NoSQLi, Authentication Bypass, IDOR, Open Redirect, XSS, CSRF, SSRF and Memory Corruption. | Reviewed all four Challenge bodies and cumulative Quiz prompts. The tags remain broad learning filters; the prompts describe business records and target outcomes without revealing the internal endpoint, payload or chain order. |
+| Artificial | The six-stage cumulative Quiz prompts named the session key, SQLite record, backup authentication material and snapshot configuration. | Generalized the player-facing prompts to stage objectives and added short directional hints about normal model workflows, application data, host identity and maintenance boundaries. Existing Quiz titles and Flag answers remain unchanged for stage-identity compatibility. |
+| Environment | Quiz prompts and hints named the exact Laravel behavior, upload component, GPG key material and BASH_ENV execution detail. | Generalized the prompts and rewrote the hints as progressive investigation nudges. Hints remain present; they point to account workflows, host identity and privileged maintenance without giving the exact mechanism. |
+| Race | Quiz prompts and hints exposed Grav, process-list discovery, account recovery, TOCTOU and named-pipe details. | Rewrote prompts around the application-to-host and host-maintenance objectives. Kept concise hints about related services/accounts and the check/use boundary rather than deleting hints. |
+| HackNet | The Web prompt named the Likes view and private member record; the integrated prompt disclosed encrypted backup and account-stage details. | Reframed the tasks around normal community workflows, member data and the broader host-service review. Existing Flag values and Quiz stage titles remain unchanged. |
+| Outbound | The player-facing copy disclosed the initial Webmail password and pointed directly to Jacob's mailbox and migration message. | Removed the embedded password and mailbox-specific route hints. Prompts now identify the mail, ordinary-user and administrator objectives without revealing credentials or the sequence. |
+| Delivery | The cumulative Linux Challenge's first Quiz answer is the Web Flag, but its legacy title says “system administrator”. | Clarified the prompt as the Delivery Web business stage while preserving the published Quiz title as a stage-identity compatibility safeguard. This title remains a known metadata mismatch until learner-history compatibility can be checked. |
 
 ## Compatibility and evidence
 
