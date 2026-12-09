@@ -1,6 +1,6 @@
 # Forgot — Helpdesk / Varnish Web Cache Deception Lab
 
-Status: original attack components are implemented on `lab/htb-forgot`; full player-side acceptance is still required.
+Status: implementation in progress on `lab/htb-forgot`. Full CI #68 passed the normal business, reset-token, Varnish cache and SSH User Flag paths. The privileged TensorFlow-to-Root path is still not verified end to end.
 
 ## Source and fidelity
 
@@ -70,6 +70,10 @@ The current `.github/workflows/forgot-build.yml` builds the single-container tar
 - Host-header reset poisoning, private callback delivery and use of the captured reset token;
 - the original `/admin_tickets/static/<path>` wildcard route, Varnish cache response, leaked administrator session cookie and access to the administrator ticket page;
 - SSH authentication using the credential recovered from that cached ticket, followed by reading the User Flag;
-- the vulnerable TensorFlow parser import and the six-model XSS classification gate.
+- the vulnerable TensorFlow parser and six-model XSS classification gate;
+- deterministic Doc2Vec feature generation and a benign-input false-positive check;
+- Flag file, release manifest, Challenge answer and Challenge mapping consistency in Fast CI.
 
-The full privileged expression-to-Root Flag path is not yet covered by the automated acceptance run. Release remains blocked until that final stage is validated in an isolated player-side run. A successful image build or parser import alone is not proof of Root exploitation.
+The full privileged expression-to-Root Flag path is not yet covered by the automated acceptance run. Release remains blocked until that final stage is validated in an isolated player-side run. A successful image build, sudo allowlist check, parser import or standalone parser expression is not proof of Root exploitation.
+
+The last confirmed full-build baseline before limiting numerical-library thread pools was 614,390,481 bytes for the image and 446.3 MiB / 263 PIDs at runtime (CI #68). A newer full run is queued to measure the thread-limit change; these figures are a baseline, not the current post-change measurement.

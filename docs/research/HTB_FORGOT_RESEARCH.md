@@ -1,6 +1,6 @@
 # HTB Forgot — Research and Design Readiness
 
-Status: research-ready; implementation intentionally gated until the Principal full-chain branch is consolidated into one PR and merged.
+Status: implementation in progress on `lab/htb-forgot`; full privileged-stage acceptance remains pending.
 
 ## Selection rationale
 
@@ -87,4 +87,4 @@ The ML stage is the primary build risk:
 
 ## Workflow gate
 
-Do not create `lab/htb-forgot` until `lab/htb-principal-full-chain` is consolidated into one PR and merged. Research metadata and this plan may be committed independently; no target implementation, Flag, Challenge or Worker configuration is authorized by this research step.
+Implementation is already active on `lab/htb-forgot`. Keep Forgot as the only active Lab in this workstream. Do not create a PR or publish an image until the privileged TensorFlow path has a safe, repeatable player-side acceptance result, the Challenge/Flag mapping checks pass, and the branch has been reconciled with the latest `main`. Worker deployment remains out of scope for this Lab build.
