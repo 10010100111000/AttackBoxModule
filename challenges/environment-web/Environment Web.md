@@ -25,4 +25,5 @@ prompt: |
   提交公开应用阶段对应的完整 Flag。
 answer: "TTP{r7m2k7q4v6x3p5az}"
 match: trim
+hint: 先熟悉公开页面与账户功能，再比较登录前后可见内容的变化。
 ~~~
