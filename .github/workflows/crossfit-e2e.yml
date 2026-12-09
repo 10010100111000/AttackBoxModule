@@ -1,4 +1,4 @@
-name: CrossFit independent player E2E
+name: CrossFit Player and Desktop Review Acceptance
 
 on:
   push:
