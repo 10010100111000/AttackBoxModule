@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-mkdir -p /run/sshd /run/mysqld /run/php
+mkdir -p /run/sshd /run/mysqld /var/log/supervisor
 chown mysql:mysql /run/mysqld
 ssh-keygen -A
 if [ ! -d /var/lib/mysql/mysql ]; then

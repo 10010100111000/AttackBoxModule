@@ -41,6 +41,7 @@ COPY config/sshd_config /etc/ssh/sshd_config
 COPY scripts/entrypoint.sh /usr/local/sbin/horizontall-entrypoint
 COPY scripts/start-strapi.sh /usr/local/sbin/horizontall-start-strapi
 COPY scripts/bootstrap-admin.sh /usr/local/sbin/horizontall-bootstrap-admin
+COPY scripts/bootstrap-admin.sh /usr/local/sbin/horizontall-bootstrap-admin
 COPY scripts/healthcheck.sh /usr/local/sbin/horizontall-healthcheck
 
 WORKDIR /home/developer/myproject

@@ -1,15 +1,18 @@
 {
-  "default": {
-    "connector": "bookshelf",
-    "settings": {
-      "client": "mysql",
-      "host": "127.0.0.1",
-      "port": 3306,
-      "database": "strapi",
-      "username": "developer",
-      "password": "#J!:F9Zt2u",
-      "ssl": false
-    },
-    "options": {}
+  "defaultConnection": "default",
+  "connections": {
+    "default": {
+      "connector": "bookshelf",
+      "settings": {
+        "client": "mysql",
+        "host": "127.0.0.1",
+        "port": 3306,
+        "database": "strapi",
+        "username": "developer",
+        "password": "#J!:F9Zt2u",
+        "ssl": false
+      },
+      "options": {}
+    }
   }
 }
