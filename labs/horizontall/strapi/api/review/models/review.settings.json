@@ -3,7 +3,7 @@
   "info": {
     "name": "review",
     "description": "Public customer reviews",
-    "mainField": "title",
+    "mainField": "name",
     "label": "Review"
   },
   "options": {
@@ -12,14 +12,14 @@
     "comment": "Customer reviews"
   },
   "attributes": {
-    "title": {
+    "name": {
       "type": "string",
       "required": true
     },
-    "body": {
+    "description": {
       "type": "text"
     },
-    "rating": {
+    "stars": {
       "type": "integer",
       "min": 1,
       "max": 5

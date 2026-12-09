@@ -4,7 +4,7 @@ ENV CI=true npm_config_audit=false npm_config_fund=false
 RUN npm install --global strapi@3.0.0-beta.17.4
 RUN strapi new /build/strapi --use-npm --no-run --dbclient mysql --dbhost 127.0.0.1 --dbport 3306 --dbname strapi --dbusername developer --dbpassword '#J!:F9Zt2u'
 WORKDIR /build/strapi
-RUN strapi generate:api review title:string body:text rating:integer --tpl bookshelf
+RUN strapi generate:api review name:string description:text stars:integer --tpl bookshelf
 COPY strapi/ /build/strapi/
 RUN node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json'));p.dependencies.knex='0.19.5';p.dependencies.mysql='2.18.1';fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n')"
 RUN npm install --production --no-audit --no-fund && npm cache clean --force && node -e "if(require('strapi/package.json').version!=='3.0.0-beta.17.4')process.exit(1);if(require('knex/package.json').version!=='0.19.5')process.exit(2)"
