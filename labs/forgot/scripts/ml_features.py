@@ -19,9 +19,20 @@ METHODS = (
 )
 
 
+def infer_embedding(tokens):
+    # Gensim Doc2Vec inference is stochastic. Reset and restore the model RNG
+    # so the six-model gate receives a stable vector for the same input.
+    random_state = MODEL.random.get_state()
+    try:
+        MODEL.random.seed(42)
+        return MODEL.infer_vector(tokens, epochs=120)
+    finally:
+        MODEL.random.set_state(random_state)
+
+
 def feature_vector(value):
     tokens = word_tokenize(value.lower())
-    embedding = MODEL.infer_vector(tokens)
+    embedding = infer_embedding(tokens)
     decoded = unquote(value)
     lowered = decoded.lower()
 

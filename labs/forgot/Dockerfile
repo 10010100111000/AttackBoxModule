@@ -5,7 +5,7 @@ ARG VARNISH_VERSION=6.2.0
 RUN apt-get update && apt-get install -y --no-install-recommends autoconf automake build-essential ca-certificates curl libedit-dev libjemalloc-dev libncurses-dev libpcre3-dev libtool libunwind-dev pkg-config python3-docutils python3-sphinx && rm -rf /var/lib/apt/lists/*
 RUN mkdir -p /tmp/build /opt/varnish-stage && curl -fsSL "https://varnish-cache.org/_downloads/varnish-$VARNISH_VERSION.tgz" -o /tmp/build/varnish.tgz && tar -xzf /tmp/build/varnish.tgz -C /tmp/build && cd "/tmp/build/varnish-$VARNISH_VERSION" && ./configure --prefix=/usr --localstatedir=/var --sysconfdir=/etc --with-unwind --with-jemalloc && make -j2 && make DESTDIR=/opt/varnish-stage install && rm -rf /tmp/build
 FROM ubuntu:20.04
-ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 MYSQL_UNIX_PORT=/run/mysqld/mysqld.sock
+ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 MYSQL_UNIX_PORT=/run/mysqld/mysqld.sock OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=1 TF_NUM_INTEROP_THREADS=1
 ARG MYSQL_VERSION=8.0.31-1ubuntu20.04
 RUN set -eux; \
  apt-get update; \
@@ -36,7 +36,7 @@ COPY config/supervisord.conf /etc/supervisor/supervisord.conf
 COPY scripts/ /opt/forgot/scripts/
 COPY flags/user.txt /opt/forgot/seed/user.txt
 COPY flags/root.txt /opt/forgot/seed/root.txt
-RUN /opt/forgot/venv/bin/python /opt/forgot/scripts/train_models.py && install -d -o root -g root -m 0755 /opt/security/lib && install -o root -g root -m 0755 /opt/forgot/scripts/ml_security.py /opt/security/ml_security.py && install -o diego -g diego -m 0400 /opt/forgot/seed/user.txt /home/diego/user.txt && install -o root -g root -m 0600 /opt/forgot/seed/root.txt /root/root.txt && rm -rf /opt/forgot/seed && printf '%s\n' 'diego ALL=(root) NOPASSWD: /opt/security/ml_security.py' > /etc/sudoers.d/forgot-diego && chmod 0440 /etc/sudoers.d/forgot-diego && visudo -cf /etc/sudoers.d/forgot-diego && chown -R root:root /opt/forgot /opt/security && chmod 0755 /opt/security/ml_security.py && chmod +x /opt/forgot/scripts/*.sh && ssh-keygen -A
+RUN /opt/forgot/venv/bin/python /opt/forgot/scripts/train_models.py && install -d -o root -g root -m 0755 /opt/security/lib && install -o root -g root -m 0755 /opt/forgot/scripts/ml_security.py /opt/security/ml_security.py && install -o diego -g diego -m 0400 /opt/forgot/seed/user.txt /home/diego/user.txt && install -o root -g root -m 0600 /opt/forgot/seed/root.txt /root/root.txt && rm -rf /opt/forgot/seed && printf '%s\\n' 'diego ALL=(root) NOPASSWD: /opt/security/ml_security.py' > /etc/sudoers.d/forgot-diego && chmod 0440 /etc/sudoers.d/forgot-diego && visudo -cf /etc/sudoers.d/forgot-diego && chown -R root:root /opt/forgot /opt/security && chmod 0755 /opt/security/ml_security.py && chmod +x /opt/forgot/scripts/*.sh && ssh-keygen -A
 EXPOSE 22 80
 HEALTHCHECK --interval=20s --timeout=8s --start-period=120s --retries=5 CMD ["/opt/forgot/scripts/healthcheck.sh"]
 ENTRYPOINT ["/usr/bin/tini","-g","--","/opt/forgot/scripts/entrypoint.sh"]

@@ -5,6 +5,8 @@ on:
     branches: [lab/htb-forgot]
     paths:
       - ".github/workflows/forgot-build.yml"
+      - "labs/forgot/Dockerfile"
+      - "labs/forgot/scripts/ml_features.py"
   pull_request:
     branches: [main]
     paths:
@@ -152,12 +154,19 @@ jobs:
           from ml_features import feature_vector
           names = ["DecisionTreeClassifier.sav","SVC.sav","GaussianNB.sav","KNeighborsClassifier.sav","RandomForestClassifier.sav","MLPClassifier.sav"]
           X = np.asarray([feature_vector(payload)], dtype=np.float64)
+          X_repeat = np.asarray([feature_vector(payload)], dtype=np.float64)
+          np.testing.assert_array_equal(X, X_repeat)
           assert X.shape == (1, 26), X.shape
           models = [pickle.load(open("/opt/security/lib/"+name,"rb")) for name in names]
           predictions = [int(model.predict(X)[0]) for model in models]
           score = sum(w*p for w,p in zip((.175,.15,.05,.075,.25,.30),predictions))
           assert score >= .5, (score,predictions)
-          print("TensorFlow parser and Doc2Vec six-model XSS gate passed:", score)
+          benign = "Please review the account report and help center page."
+          benign_X = np.asarray([feature_vector(benign)], dtype=np.float64)
+          benign_predictions = [int(model.predict(benign_X)[0]) for model in models]
+          benign_score = sum(w*p for w,p in zip((.175,.15,.05,.075,.25,.30),benign_predictions))
+          assert benign_score < .5, (benign_score,benign_predictions)
+          print("TensorFlow parser and deterministic six-model gate passed:", score, "benign:", benign_score)
           PY
       - name: Record image and runtime metrics
         run: |
