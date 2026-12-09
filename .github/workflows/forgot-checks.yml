@@ -13,6 +13,8 @@ on:
       - "labs/forgot/tests/**"
       - "labs/forgot/flags/**"
       - "labs/forgot/writeup-challenges.json"
+      - "challenges/forgot-web/**"
+      - "challenges/forgot-root/**"
       - ".github/workflows/forgot-checks.yml"
       - ".github/workflows/forgot-build.yml"
 
