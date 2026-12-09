@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-curl -fsS -H 'Host: titanic.htb' http://127.0.0.1/ | grep -qi 'Titanic Ocean Lines'
-curl -fsS -H 'Host: dev.titanic.htb' http://127.0.0.1/explore/repos >/dev/null
+curl -fsS -H 'Host: titanic.trytopwn.test' http://127.0.0.1/ | grep -qi 'Titanic Ocean Lines'
+curl -fsS -H 'Host: dev.titanic.trytopwn.test' http://127.0.0.1/explore/repos >/dev/null
 curl -fsS http://127.0.0.1:3000/ >/dev/null
 test -s /home/developer/gitea/data/gitea/gitea.db
 test -s /home/developer/user.txt
