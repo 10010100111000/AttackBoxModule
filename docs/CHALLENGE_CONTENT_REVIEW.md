@@ -1,7 +1,7 @@
 # Player-facing Challenge content review
 
 **Date:** 2026-12-08  
-**Scope:** The Challenge Markdown files associated with CodePartTwo, Facts, Principal, Titanic and Yummy, including the new Web-only Challenge scopes added during the consolidated review. This is not a blanket re-audit of every legacy Challenge in the repository.
+**Scope:** The Challenge Markdown files associated with CodePartTwo, Facts, Principal, Titanic, Yummy, Crossfit and OverGraph, including the new Web-only Challenge scopes added during the consolidated review. This is not a blanket re-audit of every legacy Challenge in the repository.
 
 ## Review rules
 
@@ -22,6 +22,8 @@
 | Principal | The Root prompt explicitly described SSH User CA certificate signing; Tags named JWE and Certificate Authority. The User prompt exposed the credential source and account name. | Kept the three progressive scopes as Web Security, Linux Fundamentals and Linux Privilege Escalation. Removed implementation-specific Tags and rewrote the prompts to describe the expected result rather than the exploitation method. |
 | Titanic | The Web Challenge included the SSH User Flag and exposed password-cracking, credential-reuse and SSH steps. The Root Challenge named the shared-library technique. | Added a Web-only Archive + Gitea Challenge. The existing Web-to-User Challenge is now Linux Fundamentals, while the full four-Flag path remains Linux Privilege Escalation. Removed the exact root technique from Tags and generalized the prompts. |
 | Yummy | One Web Security Challenge contained Web, MySQL, SSH User and Root objectives. Its Quiz prompts disclosed calendar export, SQL injection, database file writes, Mercurial, SSH and sudo rsync. | Added a Web-only Challenge for the Web and database stages. The existing cumulative four-Flag Challenge is now Linux Privilege Escalation. Rewrote player-facing copy and prompts without changing Flag answers. |
+| Crossfit | The three-stage chain was already separated into Web Security, Linux Fundamentals and Linux Privilege Escalation. The player-facing text describes the business context and outcomes without exposing the concrete exploit sequence. | Reviewed all three Challenge bodies and Quiz prompts. Kept only broad canonical tags such as XSS, CORS, CSRF, Command Injection, Cron, FTP and SSH; no payload, exact route, credential source or exploitation sequence is disclosed. |
+| OverGraph | The four progressive Challenges name broad topics such as NoSQLi, Authentication Bypass, IDOR, Open Redirect, XSS, CSRF, SSRF and Memory Corruption. | Reviewed all four Challenge bodies and cumulative Quiz prompts. The tags remain broad learning filters; the prompts describe business records and target outcomes without revealing the internal endpoint, payload or chain order. |
 
 ## Compatibility and evidence
 
@@ -34,8 +36,8 @@
 
 ## Final classification
 
-- **Web Security:** CodePartTwo Web, Facts CMS-only, Principal JWT, Titanic Archive, Titanic Archive + Gitea, Yummy Web + MySQL.
+- **Web Security:** CodePartTwo Web, Facts CMS-only, Principal JWT, Titanic Archive, Titanic Archive + Gitea, Yummy Web + MySQL, Crossfit Web, OverGraph Account Registration, OverGraph Operations Review, OverGraph Media Processing.
 - **Linux Fundamentals:** Facts Web-to-User, Principal User, Titanic Developer User.
-- **Linux Privilege Escalation:** Facts full chain, Principal Root, Titanic full chain, Yummy full chain.
+- **Linux Privilege Escalation:** Facts full chain, Principal Root, Titanic full chain, Yummy full chain, Crossfit Root, OverGraph System Integrity.
 
 This review separates Web skill assessment from later host access while preserving cumulative learning paths and Flag reuse.
