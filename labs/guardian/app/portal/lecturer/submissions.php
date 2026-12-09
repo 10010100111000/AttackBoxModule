@@ -16,7 +16,7 @@ $rows = $stmt->fetchAll();
 renderHeader('Assignment Review');
 ?>
 <div class="page-heading"><p class="eyebrow">LECTURER WORKSPACE</p><h1>Assignment Submissions</h1><p>Review uploaded student documents and provide feedback.</p></div>
-<section class="panel table-wrap"><table><thead><tr><th>Student</th><th>Course</th><th>Assignment</th><th>File</th><th>Submitted</th><th>Review</th></tr></thead><tbody>
-<?php foreach ($rows as $row): ?><tr><td><?= e($row['full_name']) ?><br><small><?= e($row['username']) ?></small></td><td><?= e($row['course_code']) ?></td><td><?= e($row['title']) ?></td><td><?= e($row['original_name']) ?></td><td><?= e($row['created_at']) ?></td><td><a data-submission-id="<?= e($row['submission_id']) ?>" href="/lecturer/view-submission.php?id=<?= e($row['submission_id']) ?>">View document</a></td></tr><?php endforeach; ?>
+<section class="panel table-wrap"><table><thead><tr><th>Student</th><th>Course</th><th>Assignment</th><th>File</th><th>Submitted</th><th>Status</th><th>Review</th></tr></thead><tbody>
+<?php foreach ($rows as $row): ?><tr><td><?= e($row['full_name']) ?><br><small><?= e($row['username']) ?></small></td><td><?= e($row['course_code']) ?></td><td><?= e($row['title']) ?></td><td><?= e($row['original_name']) ?></td><td><?= e($row['created_at']) ?></td><td><?= e($row['status']) ?></td><td><a data-submission-id="<?= e($row['submission_id']) ?>" data-review-status="<?= e($row['status']) ?>" href="/lecturer/view-submission.php?id=<?= e($row['submission_id']) ?>">View document</a></td></tr><?php endforeach; ?>
 </tbody></table></section>
 <?php renderFooter(); ?>
