@@ -4242,7 +4242,16 @@
       "scope": "repeatable_skill_variant_requirement",
       "one_to_many_allowed": true,
       "scenario_variant_focus": "密码重置流程与令牌有效期/关联",
-      "candidate_options": [],
+      "candidate_options": [
+        {
+          "machine_id": "forgot",
+          "skills": [
+            "http_host.password-reset-poisoning"
+          ],
+          "status": "research_ready",
+          "note": "Host-header poisoning of generated reset link is a distinct password-reset flow weakness. It supports http_host.password-reset-poisoning; do not automatically count auth_session.password-reset unless the actual token validation/expiry/identity binding behavior is independently tested."
+        }
+      ],
       "objective": "密码重置流程与令牌有效期/关联"
     },
     {
@@ -4315,7 +4324,18 @@
       "scope": "repeatable_skill_variant_requirement",
       "one_to_many_allowed": true,
       "scenario_variant_focus": "缓存路径规范化/动态响应泄漏",
-      "candidate_options": [],
+      "candidate_options": [
+        {
+          "machine_id": "forgot",
+          "skills": [
+            "cache_deception.sensitive-response",
+            "cache_deception.multi-user",
+            "cache_deception.delimiter-confusion"
+          ],
+          "status": "research_ready",
+          "note": "Forgot's Varnish 6.2 static-path cache rule and Flask wildcard routes create a real authenticated response caching/cross-user disclosure scenario. Validate exact delimiter/normalization classification during implementation; do not automatically claim cache_deception.normalization."
+        }
+      ],
       "objective": "缓存路径规范化/动态响应泄漏"
     },
     {
@@ -4697,6 +4717,21 @@
     "detailed_file": "catalog/web-competencies.json"
   },
   "candidate_shortlist": [
+    {
+      "id": "forgot",
+      "name": "Forgot",
+      "platform": "htb",
+      "priority": "P1",
+      "status": "research_ready_waiting_principal_merge",
+      "skills": [
+        "http_host.password-reset-poisoning",
+        "http_host.cache-interaction",
+        "cache_deception.sensitive-response",
+        "cache_deception.multi-user"
+      ],
+      "research_plan": "docs/research/HTB_FORGOT_RESEARCH.md",
+      "note": "Distinct Web Cache Deception + Host-header password reset chain; implementation gated on Principal full-chain PR merge."
+    },
     {
       "id": "headless",
       "platform": "HTB",
