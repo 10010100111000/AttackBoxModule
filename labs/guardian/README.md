@@ -1,11 +1,11 @@
 # Guardian — TryToPwn Lab
 
-**Status:** engineering smoke passed; independent multi-stage player-path acceptance is still pending. Do not merge or publish yet.
+**Status:** three independently retrieved Flag objectives are verified; the remaining candidate paths and final full-chain acceptance are pending. Do not merge or publish yet.
 
 - Source provenance: maintainer-only references in `source-lock.json` (Linux / Hard reconstruction)
 - Plan: [Guardian Implementation Plan](../../docs/GUARDIAN_IMPLEMENTATION_PLAN.md)
 - Source lock: [source-lock.json](source-lock.json)
-- Latest engineering smoke: https://github.com/10010100111000/AttackBoxModule/actions/runs/48171757711
+- Active work branch: `lab/guardian-release-prep`\n- Latest full-chain CI attempt: [#215](https://github.com/10010100111000/AttackBoxModule/actions/runs/48234387377) — queued when this record was updated.
 
 ## Runtime design
 
@@ -49,11 +49,11 @@ The engineering smoke also verifies student/lecturer/admin route boundaries, pri
 6. `mark` — mark identity after the Python utility boundary
 7. `root` — target-container UID 0
 
-These are candidate objectives, not seven completed player paths. The engineering CI confirms the versioned values, seeded data and file ownership/ACL boundaries. The independent player-facing smoke retrieves the chat IDOR Flag, accesses the private Gitea source, recovers the disclosed SSH account password offline, authenticates over real OpenSSH as Jamil, and retrieves the exact `/home/jamil/user.txt` value matching the versioned Manifest. A separate SSH player test now also retrieves the exact Mark Flag through the writable Python import boundary. The real Chromium reviewer now executes the stored XLSX content, confirmed by an independent callback in CI #48171757711. This verifies browser-side XSS execution, but not lecturer session theft or retrieval of the Lecturer Flag. Administrator and web-identity paths remain unverified. Mark Flag retrieval passes through the writable Python import boundary. Root module loading is exercised, but its player test currently fails because the test harness deletes its temporary Root Flag file and then attempts a second read; do not mark Root passed. Normal lecturer/admin logins are not accepted as substitutes for the XSS session-theft and CSRF paths. The jamil-to-mark sudo dispatcher and the mark-only safeapache2ctl sudo rule now pass boundary smoke, but the writable Python import pivot and Apache module load have not passed player-side E2E.
+These are candidate objectives, not seven completed player paths. Three exact Flag objectives have passed segmented independent-player acceptance: the Chat IDOR record and Jamil User Flag in CI #48167363705, and the Mark Flag through the writable Python import boundary in CI #48171757711. The latter run also confirms that a real Chromium reviewer executes the stored XLSX content and reaches an independent callback, but it does not prove lecturer session theft or retrieval of the Lecturer Flag. Admin CSRF, PHP Filter Chain/Web identity and Root Flag retrieval remain pending. The Root assertion in CI #48171757711 failed; engineering-only module-load checks are not player-side proof.
 
 Keep a Flag only when it represents a real business object or privilege boundary and can be obtained through the player's network-facing interaction. Do not add artificial flags merely to increase the count. Further stages may be added when additional distinct boundaries are implemented and verified.
 
-The versioned values are stored in `flags/releases/0.1.0.json` and mirrored to target initialization locations. Startup must not generate or rotate them. Challenge Quiz answers will be added and synchronized only after the active player paths are verified.
+The versioned values are stored in `flags/releases/0.1.0.json` and mirrored to target initialization locations. Startup must not generate or rotate them. The current Challenge draft references only the three verified objectives; the remaining candidate values are not exposed as Quiz answers until their player paths pass.
 
 ## Evidence and reconstruction boundaries
 
@@ -69,6 +69,6 @@ The versioned values are stored in `flags/releases/0.1.0.json` and mirrored to t
 - Composer explicitly declares `psr/simple-cache ^3.0`; the final runtime image autoloads `Psr\\SimpleCache\\CacheInterface`. The 3.7.0 vulnerable XLSX behavior control, 3.8.0 patched control, student/lecturer/admin business smoke, XLSX upload/HTML preview, private Gitea API access, role boundaries and real Chromium notice approval all pass in CI #48167363705.
 - Manifest/seed/ACL checks for all seven candidate Flags: passed. The utility dispatcher runs as mark when invoked through jamil's sudo rule, and mark has only the intended safeapache2ctl sudo rule. These checks do not prove that the player can retrieve all seven through the intended attack chain.
 - Runtime image: 962,990,166 bytes uncompressed; steady-state target memory 579.6 MiB and 121 PIDs under the 2 GiB CI limit in CI #48167363705. Further size reduction remains desirable before release.
-- Exact Jamil User Flag retrieval over real OpenSSH now passes. Stored-XSS browser execution/session theft, CSRF account creation, PHP Filter Chain execution and the web-identity Flag remain pending. A new independent SSH player test for the Python import pivot and Apache module path was attempted in [CI #48168379394](https://github.com/10010100111000/AttackBoxModule/actions/runs/48168379394), but its Mark Flag assertion failed; the Root-stage test was therefore not reached. Do not treat the separate Docker-based privilege-boundary smoke as player-side proof.
-- Committed Composer lock and patched PhpSpreadsheet 3.8.0 control: passed. Challenge/Quiz creation, master writeup and writeup mapping: pending.
+- Segmented player-side evidence: Chat IDOR and exact Jamil User Flag retrieval pass in [CI #48167363705](https://github.com/10010100111000/AttackBoxModule/actions/runs/48167363705); exact Mark Flag retrieval and stored-XLSX browser execution pass in [CI #48171757711](https://github.com/10010100111000/AttackBoxModule/actions/runs/48171757711). CI #48171757711 fails at the Root Flag assertion, so Root remains pending. Lecturer session theft, Admin CSRF and PHP Filter Chain/Web identity retrieval remain pending.
+- Committed Composer lock and patched PhpSpreadsheet 3.8.0 control: passed. Challenge draft, the Lab writeup mother稿, the three-stage mapping and generated Challenge writeup are now present; final full-chain Quiz expansion remains pending.
 - No PR has been created. Do not merge or publish until the remaining player paths, Flag/Challenge consistency, final-image acceptance and main synchronization pass on the final commit.

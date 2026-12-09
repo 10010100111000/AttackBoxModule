@@ -1,22 +1,33 @@
 # Guardian — Lab Implementation Plan
 
-**Status:** engineering smoke, vulnerable/patched XLSX controls and exact Jamil User Flag retrieval passed; independent multi-stage player-path validation pending  
+**Status:** three segmented player-side Flag objectives verified; full-chain acceptance and four candidate paths remain pending  
 **Lab slug:** `guardian`  
-**Selection date:** 2026-12-08
+**Selection date:** 2026-12-08  
+**Last updated:** 2026-12-09
 
-## Current progress — 2026-12-08
+## Current progress — 2026-12-09
 
-The engineering smoke passed on the current internal-domain configuration:
+The work is consolidated on `lab/guardian-release-prep`; the other Guardian branches have been removed. The branch is synced with the current `main` baseline. No PR has been created and no image has been published.
 
-- [CI #48167363705](https://github.com/10010100111000/AttackBoxModule/actions/runs/48167363705): image build, 3.7.0 vulnerable XLSX behavior control, 3.8.0 patched control, target startup/healthcheck, normal student/lecturer/admin business checks, private Gitea source authentication, real XLSX upload and HTML preview, real Chromium notice approval, manifest/ACL checks, restart and re-check.
-- The player-facing chat IDOR flow retrieves its seeded data, the disclosed credential authenticates to the private Gitea source repository, the source hash is recovered offline, and the recovered credential authenticates over real OpenSSH as `jamil`. The independent attacker now reads `/home/jamil/user.txt` over SSH and compares the exact value with the versioned Manifest (CI #48167363705).
-- The lecturer and administrator stages are not yet proven through the intended stored-XSS session theft and CSRF paths. The writable import pivot and Apache module load still need independent player-side acceptance.
-- The real XLSX package regression test confirms that PhpSpreadsheet 3.7.0 restores an attacker-controlled worksheet title and emits it unescaped in HTML navigation; the 3.8.0 paired control escapes it. The runtime explicitly autoloads `Psr\\SimpleCache\\CacheInterface`.
-- The target uses the reserved `trytopwn.test` namespace. No registered domain or public DNS is required.
-- Runtime image: 962,990,166 bytes; steady-state memory: 579.6 MiB and 121 PIDs under the 2 GiB CI limit (CI #48167363705). Further reduction remains desirable.
-- The Challenge file, Quiz answers, master writeup and writeup mapping are not yet finalized.
+### Verified player-side objectives
 
-The engineering smoke is not the release gate. Continue with real stored-XSS browser execution/session acceptance, CSRF account creation, PHP Filter Chain execution, the Python import pivot and real Apache module loading. The exact Jamil User Flag is verified. A real Chromium reviewer now executes the stored XLSX content, confirmed by an independent attacker callback in CI #48171757711; lecturer session theft and the exact Lecturer Flag remain pending. The independent Mark/Root SSH test retrieves the exact Mark Flag through the writable Python import boundary. The Root module-loading attempt reaches the player test but its final assertion fails because the test harness deletes the temporary Root Flag file after printing it, then tries to read the same path a second time. The engineering Apache module-load smoke passes, but Root remains unverified until the player test is corrected and rerun. Only mark a stage complete when an independent attacker obtains the exact Manifest value through the intended route.
+- [CI #48167363705](https://github.com/10010100111000/AttackBoxModule/actions/runs/48167363705): a normal student session reads the unauthorized private conversation, accesses the private Gitea source with the disclosed credential, recovers the Jamil password offline, authenticates over real OpenSSH and retrieves the exact Jamil User Flag.
+- [CI #48171757711](https://github.com/10010100111000/AttackBoxModule/actions/runs/48171757711): a real Chromium reviewer executes the stored XLSX content and triggers an independent callback; the SSH player test retrieves the exact Mark Flag through the writable Python import boundary. The overall run fails at the Root Flag assertion, so Root remains unverified.
+- The current Challenge draft contains the three verified Quiz objectives (Chat IDOR, Jamil, Mark). Its answers are copied from `flags/releases/0.1.0.json`; the Lab writeup mother稿 and generated Challenge writeup contain only the verified stages.
+
+### Remaining acceptance
+
+- Lecturer session theft and exact Lecturer Flag retrieval.
+- Real browser-driven CSRF account creation and exact Admin Flag retrieval.
+- PHP Filter Chain execution through the normal admin report route and exact Web identity Flag retrieval.
+- Root Flag retrieval through the real Apache module loader. Engineering-only module-load checks do not satisfy this objective.
+- Full seven-stage player E2E, final image footprint, restart replay, Challenge/Manifest consistency and final PR gates.
+
+### Current CI
+
+- [CI #215](https://github.com/10010100111000/AttackBoxModule/actions/runs/48234387377) includes the corrected attacker fixture permissions and full-chain E2E. It was queued when this update was prepared; its result must be checked before any stage is marked complete.
+
+Only mark a candidate Flag passed when an independent, non-privileged player obtains the exact Manifest value through the intended network-facing route. Keep engineering health, seed, ACL and container-internal checks separate from player-side evidence.
 
 ## 1. Selection and documented attack path
 

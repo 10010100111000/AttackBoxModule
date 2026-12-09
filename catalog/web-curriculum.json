@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-09",
-  "main_snapshot_commit": "c6492af8901807155d5f7e606b0932a0a6b0f912",
+  "main_snapshot_commit": "780d69ea7b9ae1455c463821262adec23a951e65",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -1909,6 +1909,88 @@
       "e2e_ci_workflow": ".github/workflows/goodgames-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46011059390",
       "e2e_ci_commit": "15f616bfbb1c1b0a4d76e99cb207c59797469095"
+    },
+    {
+      "id": "guardian",
+      "path": "labs/guardian",
+      "track": "web",
+      "provisional_difficulty": "hard",
+      "primary_category": "idor",
+      "secondary_categories": [
+        "information_disclosure",
+        "xss",
+        "csrf",
+        "file_read",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "idor.direct-object-access",
+        "information_disclosure.chain-credential",
+        "xss.stored",
+        "service_pivot.ssh-credential"
+      ],
+      "implemented_skills": [
+        "idor.direct-object-access",
+        "information_disclosure.chain-credential",
+        "xss.stored",
+        "csrf.xss-combination",
+        "file_read.wrapper-abuse",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "partial",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48167363705",
+      "note": "Guardian remains on lab/guardian-release-prep and is not merged to main. Segmented independent-player scope: Chat IDOR Flag and exact Jamil User Flag passed in CI #48167363705; exact Mark Flag through the writable Python import boundary and real stored-XLSX browser execution passed in CI #48171757711. The latter overall run failed at the Root assertion. Lecturer session theft/exact Flag, Admin CSRF/exact Flag, PHP Filter Chain/Web Flag and Root Flag remain pending. Challenge draft currently exposes only the three verified Quiz objectives. Do not describe this as a full-chain pass or a released Lab.",
+      "variant_profile": {
+        "technology": "Ubuntu 22.04, Apache 2.4.52, PHP 8.1, MySQL 8.0.43, Gitea 1.22.1, PhpSpreadsheet 3.7.0, Playwright/Chromium and OpenSSH",
+        "initial_discovery": "Public university landing page and student portal with courses, assignments, grades, messaging and staff services",
+        "key_constraint_or_mechanism": "Missing object-level authorization on chat conversation selection; private Gitea source credential disclosure; offline recovery of a weak salted password hash; stored XLSX title XSS; writable Python import executed through a constrained sudo command",
+        "attack_path": "Student chat IDOR -> private Gitea source and seed disclosure -> offline Jamil password recovery -> OpenSSH Jamil -> writable utils.status Python import -> Mark",
+        "incremental_learning_value": "A connected Web-to-Linux scenario covering IDOR, source/credential disclosure, offline password recovery, real SSH authentication and a Python module trust-boundary privilege pivot. Additional browser-CSRF, PHP Filter Chain and Apache Root stages remain under acceptance.",
+        "confidence": "Three exact Flag objectives have independent player-side evidence. Stored-XLSX JavaScript execution is confirmed in real Chromium, but Lecturer session theft and its Flag remain pending. Full-chain acceptance is not complete."
+      },
+      "skill_mapping_stage": "segmented_player_e2e",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/guardian-smoke.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48171757711",
+      "e2e_ci_commit": "845a554f9cea44b78765ea9e6ea1dd096af360dc",
+      "e2e_ci_type": "dedicated_lab_segmented",
+      "ci_smoke_workflow": ".github/workflows/guardian-smoke.yml",
+      "staged_flag_e2e": {
+        "status": "passed",
+        "test_type": "independent_nonroot_network_client",
+        "evidence": [
+          "https://github.com/10010100111000/AttackBoxModule/actions/runs/48167363705",
+          "https://github.com/10010100111000/AttackBoxModule/actions/runs/48171757711"
+        ],
+        "chat_idor": "passed: student session retrieves the private conversation Flag and compares it with the Manifest in CI #48167363705",
+        "jamil": "passed: disclosed credential is recovered offline, real OpenSSH login succeeds, and /home/jamil/user.txt matches the Manifest in CI #48167363705",
+        "mark": "passed: Jamil's writable Python module is imported through the real sudo utility boundary as Mark and /home/mark/mark.txt matches the Manifest in CI #48171757711",
+        "xss_browser_execution": "passed: a real Chromium review session executes the stored XLSX title content and reaches the independent callback in CI #48171757711; lecturer session Flag is not yet retrieved",
+        "pending_flags": [
+          "lecturer_session",
+          "admin_action",
+          "web_identity",
+          "root"
+        ],
+        "scope": "Segmented acceptance of Chat IDOR, Jamil and Mark only; this is not an uninterrupted full-chain E2E."
+      },
+      "challenge_slugs": [
+        "challenges/guardian/Guardian University.md"
+      ],
+      "challenge_categories": {
+        "challenges/guardian/Guardian University.md": "Linux Privilege Escalation"
+      },
+      "release_version": "0.1.0",
+      "release_manifest": "labs/guardian/flags/releases/0.1.0.json"
     },
     {
       "id": "hacknet",
