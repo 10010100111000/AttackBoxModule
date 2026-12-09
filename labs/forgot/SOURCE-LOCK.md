@@ -11,14 +11,14 @@
 
 ## Confirmed original behavior
 - Flask runs on loopback TCP/8080 behind Varnish TCP/80.
-- Varnish 6.2 VCL matches URLs containing `/static`, routes them through cache hashing, and marks matching backend responses public with a 240-second browser cache header and a one-day Varnish TTL.
+- Varnish 6.2 VCL matches URLs containing `/static`, routes them through cache hashing, and marks matching backend responses public with a 240-second browser cache header and a one-day Varnish TTL. The exploitable request is `/admin_tickets/static/<arbitrary>`: the Flask wildcard route ignores the suffix, and the cached authenticated response includes the administrator's `Set-Cookie` session header.
 - Flask wildcard routes exist for `/tickets` and `/admin_tickets`; the extra path argument is ignored.
 - The password-reset endpoint constructs a reset URL using `request.headers.get('host')`.
 - The reset URL is stored in the database and visited by automation, allowing a private player listener to receive the token.
-- The escalation review process visits player-submitted helpdesk URLs with an authenticated administrator session.
+- The escalation review process visits player-submitted helpdesk URLs with an authenticated administrator session. The player must not request the cache URL first; the administrator's response is the object that must populate Varnish.
 - The admin ticket table contains the SSH credential used for the `diego` foothold.
 - `diego` can run `/opt/security/ml_security.py` as root without a password.
-- The script imports TensorFlow's `preprocess_input_exprs_arg_string` and calls it with `safe=False`.
+- The script reads `escalate.reason`, scores each record with six classifiers and the original weighted threshold, then imports TensorFlow's `preprocess_input_exprs_arg_string` and calls it with `safe=False` for records classified as XSS.
 - TensorFlow 2.6.3's unsafe expression parser is affected by CVE-2022-29216 / GHSA-75c9-jrh4-79mc.
 
 ## Pinned runtime
