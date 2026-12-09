@@ -1,6 +1,6 @@
 # Forgot — Helpdesk / Varnish Web Cache Deception Lab
 
-Status: implementation in progress on `lab/htb-forgot`. Successful Full CI #71–#74 and #77–#78 verify the normal attack chain through the sudo-authorized TensorFlow review process, including a classifier-approved expression executing with all four process UID fields set to zero. Full CI #74 verifies the reset-token callback from an independent CI-runner listener. Full CI #77 verifies the clean-cache control, administrator cache leak, Diego sudo boundary, and database/service persistence after container restart. Full CI #78 confirms the same acceptance after pinning `PYTHONHASHSEED=42`. The actual Root Flag content read through the vulnerable expression remains unverified.
+Status: implementation in progress on `lab/htb-forgot`. Successful Full CI #71–#74 and #77–#79 verify the normal attack chain through the sudo-authorized TensorFlow review process, including a classifier-approved expression executing with all four process UID fields set to zero. Full CI #74 verifies the reset-token callback from an independent CI-runner listener. Full CI #77–#79 verify the clean-cache control, administrator cache leak, Diego sudo boundary, and database/service persistence after container restart. Full CI #79 also asserts the pinned Varnish, MySQL, Python and TensorFlow versions and `PYTHONHASHSEED=42`. The actual Root Flag content read through the vulnerable expression remains unverified.
 
 ## Source and fidelity
 
@@ -77,13 +77,18 @@ The current `.github/workflows/forgot-build.yml` builds the single-container tar
 - service health and database record persistence after restarting the target container;
 - Flag file, release manifest, Challenge answer, Challenge mapping and machine-catalog consistency in Fast CI.
 
-Full CI #78 recorded:
+Full CI #78 and #79 recorded the same model results after pinning the Python hash seed:
 - TensorFlow parser output: `42`;
 - malicious test sample score: `1.0`;
-- benign test sample score: `0.0`;
-- image size: `614,391,736` bytes;
-- runtime: `429.9 MiB`, `262` PIDs.
+- benign test sample score: `0.0`.
 
-The Docker runtime now pins `PYTHONHASHSEED=42` alongside the existing Python, NumPy, Doc2Vec and classifier seeds. The post-pin result is consistent with the expected malicious/benign separation; a repeated post-pin rebuild is still needed before claiming cross-build reproducibility.
+Full CI #79 also asserted the runtime versions directly:
+- Varnish `6.2.0`;
+- MySQL `8.0.31`;
+- Python `3.8.10`;
+- TensorFlow `2.6.3`;
+- `PYTHONHASHSEED=42`.
+
+Latest image size: `614,336,630` bytes; runtime: `430.3 MiB`, `262` PIDs. The identical classifier scores across the two post-pin full builds provide a repeatability check for this build configuration.
 
 The privileged TensorFlow expression is confirmed to execute with UID 0, and the protected file's ownership/mode and Diego's access boundary are checked. The exact Root Flag content has not yet been read and compared through the vulnerable expression. Release remains blocked until that final retrieval is verified. A successful image build, sudo allowlist check or UID proof alone is not a substitute for it.
