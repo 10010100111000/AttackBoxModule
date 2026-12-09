@@ -28,7 +28,7 @@ def review_submissions(browser, seen: set[str]) -> None:
     try:
         login(page, LECTURER_USER, LECTURER_PASS)
         page.goto(urljoin(BASE, "/lecturer/submissions.php"), wait_until="domcontentloaded", timeout=15000)
-        links = page.locator("a[data-submission-id]").all()
+        links = page.locator('a[data-submission-id][data-review-status="submitted"]').all()
         for link in links:
             submission_id = link.get_attribute("data-submission-id") or ""
             href = link.get_attribute("href") or ""
