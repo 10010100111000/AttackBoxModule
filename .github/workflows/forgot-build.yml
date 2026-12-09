@@ -65,7 +65,7 @@ jobs:
           docker exec forgot-ci test -x /opt/security/ml_security.py
           docker exec forgot-ci test -r /home/diego/user.txt
           docker exec forgot-ci test -r /root/root.txt
-          docker exec forgot-ci test "$(stat -c '%U:%G:%a' /root/root.txt)" = "root:root:600"
+          docker exec forgot-ci stat -c '%U:%G:%a' /root/root.txt | grep -qx 'root:root:600'
           docker exec forgot-ci visudo -cf /etc/sudoers.d/forgot-diego
           docker exec --user diego forgot-ci sh -c 'test "$(id -u)" != "0" && test ! -r /root/root.txt'
           docker exec --user diego forgot-ci sudo -n -l | grep -Fq "/opt/security/ml_security.py"
