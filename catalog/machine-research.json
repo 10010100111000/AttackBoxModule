@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_on": "2026-12-08",
+  "updated_on": "2026-12-09",
   "purpose": "TryToPwn 完整单机靶机候选与制作队列索引。机器元数据和状态用 JSON 管理；不在本文件保存攻击步骤或 Writeup 摘要。",
   "policy": {
     "source_priority": [
@@ -103,9 +103,35 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": "overgraph",
-    "note": "OverGraph's post-main-sync full acceptance passed in CI #48174360253, including the four-Flag player path, normal browser UI regression, authorization controls and restart/instance isolation. The next delivery step is one consolidated PR; no main merge or GHCR publication has occurred.",
+    "recommended_next": "forgot",
+    "note": "Forgot is the next selected Web-coverage Lab after research. It adds Host-header password-reset poisoning and Varnish Web Cache Deception, distinct from Caption cache poisoning. Research/source evidence is recorded; one-container Docker topology is feasible. Implementation branch is intentionally gated until the Principal full-chain branch is consolidated into one PR and merged.",
     "items": [
+      {
+        "platform": "htb",
+        "id": "forgot",
+        "name": "Forgot",
+        "status": "ready_for_design",
+        "priority": "P1",
+        "scope": "faithful_single_machine_reconstruction",
+        "source_url": "https://www.hackthebox.com/machines/forgot",
+        "writeup_url": "https://0xdf.gitlab.io/2023/03/04/htb-forgot.html",
+        "research_plan": "docs/research/HTB_FORGOT_RESEARCH.md",
+        "intended_stages": [
+          "Flask password-reset flow trusts request Host header and creates poisoned reset link",
+          "Admin review bot visits user-submitted reset/ticket links",
+          "Varnish 6.2 shared cache stores authenticated wildcard-route response and leaks it cross-user",
+          "Recovered admin ticket yields SSH foothold",
+          "Real TensorFlow 2.6.3 saved_model_cli unsafe expression evaluation in sudo ML-XSS review script yields root"
+        ],
+        "skill_mapping": [
+          "http_host.password-reset-poisoning",
+          "http_host.cache-interaction",
+          "cache_deception.sensitive-response",
+          "cache_deception.multi-user",
+          "cache_deception.delimiter-confusion"
+        ],
+        "note": "Research complete enough for design. One-container Linux Docker topology feasible (Varnish :80 -> Flask 127.0.0.1:8080, local MySQL, admin bot, OpenSSH). High-risk gate: Python 3.8 / TensorFlow 2.6.3 / NumPy / gensim / sklearn compatibility, ML model asset licensing/provenance, image size and memory. CPU-only TensorFlow 2.6.3 wheel is a candidate to test; not yet validated. Implementation branch is gated until Principal full-chain PR is consolidated/merged."
+      },
       {
         "platform": "htb",
         "id": "yummy",
@@ -573,7 +599,7 @@
         "queue_order": null,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "PR #252 merged into main as 015577c250e6fb9639e070320793c1dcb0844ae7 and published a historical Web-only image. The full-chain extension now passes CI #47927972017 on dcd63b29eae80d96b58b1e0009bc3055cbd3386b; it remains pending a consolidated PR and new image publication.",
+        "selection_note": "PR #252 remains the historical Web-only 0.1.0 release. The full-chain extension was merged via PR #258 (merge commit c6492af8901807155d5f7e606b0932a0a6b0f912); final PR-head player E2E #47932664903 passed on b4676113af94ca5e87661869ae760037f812d7d2, and main GHCR publication #47978302542 pushed the 1.0.0 latest and immutable tags.",
         "tags": [
           "ubuntu",
           "spring-boot",
@@ -597,11 +623,18 @@
           "auth-bypass"
         ],
         "writeup_url": "https://0xdf.gitlab.io/2026/03/30/htb-principal.html",
-        "note": "PR #252 remains the historical Web-only main release. The branch lab/htb-principal-full-chain now adds real OpenSSH and SSH CA privilege escalation, three distinct Flags/Challenges, desktop Chromium smoke, restart replay and a patched pac4j-jwt 6.3.3 control; all passed in CI #47927972017. The full-chain extension is not yet merged or published.",
+        "note": "Completed full-chain HTB Principal release. PR #252 remains the historical Web-only 0.1.0 image; PR #258 adds the real OpenSSH User and SSH CA Root stages and is merged to main. Final three-Flag player E2E, desktop Chromium, restart replay and pac4j-jwt 6.3.3 patched control passed. GHCR: principal-latest and principal-sha-c6492af89018; digest sha256:9ad53f585b907cdfcef1b609f615553ec290926b9d098a9f68e4fb539e0d8476.",
         "merge_status": "merged_main_ghcr_published",
-        "full_chain_extension_status": "e2e_passed_pending_merge",
-        "full_chain_extension_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47927972017",
-        "full_chain_extension_commit": "dcd63b29eae80d96b58b1e0009bc3055cbd3386b"
+        "full_chain_extension_status": "merged_main_ghcr_published",
+        "full_chain_extension_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47932664903",
+        "full_chain_extension_commit": "b4676113af94ca5e87661869ae760037f812d7d2",
+        "full_chain_extension_pr": "https://github.com/10010100111000/AttackBoxModule/pull/258",
+        "full_chain_extension_merge_commit": "c6492af8901807155d5f7e606b0932a0a6b0f912",
+        "full_chain_extension_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47978302542",
+        "full_chain_extension_release_version": "1.0.0",
+        "full_chain_extension_image_latest": "ghcr.io/10010100111000/attackbox-labs:principal-latest",
+        "full_chain_extension_image_immutable": "ghcr.io/10010100111000/attackbox-labs:principal-sha-c6492af89018",
+        "full_chain_extension_image_digest": "sha256:9ad53f585b907cdfcef1b609f615553ec290926b9d098a9f68e4fb539e0d8476"
       },
       {
         "id": "browsed",
@@ -5168,13 +5201,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "12 Nov 2022",
-        "status": "not_reviewed",
+        "status": "ready_for_design",
         "existing_lab_id": null,
-        "priority": null,
+        "priority": "P1",
         "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "product_fit": "high",
+        "implementation_risk": "high",
+        "selection_note": "Selected 2026-12-09 as the next Web-coverage candidate after source/writeup and dependency research. Adds a distinct Host-header password-reset poisoning + real Varnish Web Cache Deception chain; not a duplicate of Caption's cache poisoning. Docker architecture is feasible as one Linux container, but TensorFlow 2.6.3 / Python 3.8 dependency compatibility and image/resource cost are high-risk gates. Do not create implementation branch until Principal full-chain PR is consolidated/merged.",
         "tags": [
           "flask",
           "burp",
@@ -5190,7 +5223,16 @@
           "cve-2022-29216",
           "command-injection"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2023/03/04/htb-forgot.html"
+        "writeup_url": "https://0xdf.gitlab.io/2023/03/04/htb-forgot.html",
+        "research_plan": "docs/research/HTB_FORGOT_RESEARCH.md",
+        "skill_mapping": [
+          "http_host.password-reset-poisoning",
+          "http_host.cache-interaction",
+          "cache_deception.sensitive-response",
+          "cache_deception.multi-user",
+          "cache_deception.delimiter-confusion"
+        ],
+        "implementation_gate": "Wait for lab/htb-principal-full-chain consolidated PR; then create lab/htb-forgot."
       },
       {
         "id": "awkward",
@@ -13614,16 +13656,6 @@
     "next_phase": "single_machine_reconstruction_then_evidence_based_consolidation",
     "user_approved_exception": "The frozen candidate set is not expanded proactively. A single additional source machine may be added only after explicit user approval; HTB CodePartTwo was explicitly approved on 2026-12-05."
   },
-  "selected_next_new_lab": "overgraph",
-  "active_lab": {
-    "id": "principal",
-    "branch": "lab/htb-principal-full-chain",
-    "status": "e2e_passed_pending_merge",
-    "challenges": [
-      "principal-jwt-auth",
-      "principal-ssh-foothold",
-      "principal-ssh-ca-root"
-    ],
-    "note": "The previous PR #252 is a historical Web-only release. The full-chain extension is now verified: raw JSON claims JWE -> administrator Web Flag -> real svc-deploy SSH/User Flag -> deployers-group SSH CA private-key disclosure -> root certificate/Root Flag. Desktop Chromium, all three player-side Flags, restart replay and pac4j-jwt 6.3.3 patched control passed in CI #47927972017 on dcd63b29eae80d96b58b1e0009bc3055cbd3386b. Awaiting one consolidated PR; no new image has been published."
-  }
+  "selected_next_new_lab": "forgot",
+  "active_lab": null
 }
