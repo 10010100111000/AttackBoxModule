@@ -1,6 +1,6 @@
 # HTB Forgot — Research and Design Readiness
 
-Status: research-ready; implementation intentionally gated until the Principal full-chain branch is consolidated into one PR and merged.
+Status: implementation in progress on `lab/htb-forgot`; full privileged-stage acceptance remains pending.
 
 ## Selection rationale
 
@@ -73,18 +73,18 @@ The ML stage is the primary build risk:
 - Test the CPU-only TensorFlow 2.6.3 wheel as a size optimization, but do not assume binary compatibility or exploit behavior until verified.
 - Record image compressed/uncompressed size, cold start, steady RSS, PID count and healthcheck readiness.
 
-## Acceptance gates before design is promoted to implementation
+## Acceptance gates before release
 
-1. Source review confirms Flask wildcard routes, Host-derived reset link, admin bot workflow, and exact Varnish VCL.
-2. Two independent browser/client identities prove the private admin response is cached and readable cross-user; a clean-cache control must fail.
-3. Host poisoning proof demonstrates the bot requests the attacker-controlled reset origin without using a mock mail API.
-4. Bot callback can reach a player-controlled VPN address over the intended Lab network.
-5. TensorFlow 2.6.3 unsafe parser call is demonstrated with a non-destructive UID/effect proof and a patched-version negative control.
-6. Full dependency lock resolves on the target base; model asset licensing/provenance is acceptable.
-7. Normal login, reset, tickets, escalation and admin review flows work without exploiting the bug.
-8. One-container Docker build passes healthcheck and restart persistence requirements.
-9. Only after full player-side E2E should validated_skills be added to the curriculum machine record.
+1. Source review confirms the Flask wildcard routes, Host-derived reset link, administrator bot workflow, and Varnish VCL.
+2. **Verified in Full CI #77 and #78:** a clean-cache request made before the administrator visit does not disclose the administrator page; after the bot visits the wildcard `/admin_tickets/static/<path>` route, an independent unauthenticated request receives the cached administrator response and session cookie.
+3. **Verified in Full CI #74:** the password-reset URL is built from the incoming Host header and the bot sends the real tokenized callback to a listener outside the target container. The captured token is then used with the normal reset route.
+4. **Verified in Full CI #74:** the callback reaches the CI runner through the Docker bridge gateway. Production VPN routing and ACL behavior remain a deployment integration check, not a claim made by this CI.
+5. **Verified in successful Full CI #71–#74 and #77–#79:** a classifier-approved escalation expression reaches the real TensorFlow 2.6.3 unsafe parser in the sudo-authorized process, and all four process UID fields are zero. The parser stdin test returns 42. Full CI #79 directly asserts Varnish 6.2.0, MySQL 8.0.31, Python 3.8.10, TensorFlow 2.6.3 and `PYTHONHASHSEED=42`. Full CI #78 and #79 both score the malicious sample at 1.0 and the benign sample at 0.0 after the hash-seed pin. A patched-version negative control and exact Root Flag read through the same vulnerable path remain pending.
+6. The dependency set is pinned, and the six compatible model artifacts are trained locally from lab-authored examples rather than copied from an unlicensed public model repository.
+7. **Verified in Full CI #77 and #78:** normal login, reset, tickets, escalation and administrator review flows work.
+8. **Verified in Full CI #77 and #78:** the one-container image passes healthcheck and retains database records and service functionality after a container restart.
+9. Do not add `validated_skills` to the curriculum machine record until the remaining player-side Root Flag retrieval check is complete.
 
 ## Workflow gate
 
-Do not create `lab/htb-forgot` until `lab/htb-principal-full-chain` is consolidated into one PR and merged. Research metadata and this plan may be committed independently; no target implementation, Flag, Challenge or Worker configuration is authorized by this research step.
+Implementation is already active on `lab/htb-forgot`. Keep Forgot as the only active Lab in this workstream. Do not create a PR or publish an image until the privileged TensorFlow path has a safe, repeatable player-side acceptance result, the Challenge/Flag mapping checks pass, and the branch has been reconciled with the latest `main`. Worker deployment remains out of scope for this Lab build.

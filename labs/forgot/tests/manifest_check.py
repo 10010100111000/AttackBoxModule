@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+import json
+import re
+from pathlib import Path
+
+LAB = Path(__file__).resolve().parents[1]
+RELEASE = json.loads((LAB / "flags/releases/0.1.0.json").read_text())
+FLAG_VALUES = RELEASE["flags"]
+
+assert RELEASE["lab"] == "forgot"
+assert RELEASE["version"] == "0.1.0"
+
+for stage in ("user", "root"):
+    value = FLAG_VALUES[stage]
+    assert value.startswith("TTP{") and value.endswith("}")
+    assert (LAB / "flags" / f"{stage}.txt").read_text().strip() == value
+
+
+def quiz_answers(path):
+    content = path.read_text(encoding="utf-8")
+    blocks = re.findall(r"~~~quiz\n(.*?)\n~~~", content, flags=re.S)
+    answers = {}
+    for block in blocks:
+        title = re.search(r"^title:\s*(.+)$", block, flags=re.M)
+        answer = re.search(r'^answer:\s*"([^"]+)"$', block, flags=re.M)
+        assert title and answer, f"Malformed Flag quiz in {path}"
+        answers[title.group(1)] = answer.group(1)
+    return answers
+
+
+web_answers = quiz_answers(Path("challenges/forgot-web/Helpdesk Review.md"))
+root_answers = quiz_answers(Path("challenges/forgot-root/System Review.md"))
+
+assert len(web_answers) == 1
+assert list(web_answers.values()) == [FLAG_VALUES["user"]]
+assert len(root_answers) == 2
+assert set(root_answers.values()) == {FLAG_VALUES["user"], FLAG_VALUES["root"]}
+
+mapping = json.loads((LAB / "writeup-challenges.json").read_text())
+assert mapping["schema_version"] == 1
+assert mapping["challenges"]["forgot-web"] == ["user-flag"]
+assert mapping["challenges"]["forgot-root"] == ["user-flag", "root-flag"]
+
+REPO = LAB.parents[1]
+catalog = json.loads((REPO / "catalog/machine-research.json").read_text())
+forgot = next(item for item in catalog["production_queue"]["items"] if item["id"] == "forgot")
+assert forgot["status"] == "implementation_in_progress"
+assert (REPO / forgot["research_plan"]).is_file()
+
+print("Forgot Flag files, release manifest, Challenge quizzes, mappings and machine catalog are consistent.")
