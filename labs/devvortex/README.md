@@ -70,7 +70,9 @@ A successful image build, healthcheck or ordinary smoke test alone is not a full
 - `scripts/healthcheck.sh`: nginx, Joomla and MariaDB health
 - `tests/smoke.sh`: normal HTTP and Joomla disclosure regression checks
 - `exploit.py`: independent network-only player
-- `writeup.md`: reconnaissance-to-Flag walkthrough
+- `writeup.md`: Lab-level technical walkthrough and implementation notes
+- `challenges/devvortex/Devvortex.md`: player-facing Challenge with guided Questions and one Flag
+- `challenges/devvortex/writeup.md`: Chinese Challenge-specific walkthrough synchronized with the player Challenge
 - `flags/user.txt`: generated Web Flag seed
 
 ## Public business-surface restoration (2026-12-03)
