@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT_FLAG=$(jq -r '.flags.root' labs/paper/flags/releases/0.1.0.json)
-GROUPS=$(sshpass -p "$PASSWORD" ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "paperadmin@$TARGET_IP" 'id -nG')
-printf '%s\n' "$GROUPS" | tr ' ' '\n' | grep -qx wheel
+REMOTE_GROUPS=$(sshpass -p "$PASSWORD" ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "paperadmin@$TARGET_IP" 'id -nG')
+printf '%s\n' "$REMOTE_GROUPS" | tr ' ' '\n' | grep -qx wheel
 EXPECTED_HASH=$(printf '%s\n' "$ROOT_FLAG" | sha256sum | awk '{print $1}')
 REMOTE_HASH=$(sshpass -p "$PASSWORD" ssh -o StrictHostKeyChecking=no \
   -o UserKnownHostsFile=/dev/null "paperadmin@$TARGET_IP" \
