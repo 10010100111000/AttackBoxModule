@@ -41,7 +41,7 @@ RUN --mount=type=bind,source=flags/user.txt,target=/tmp/previse-user.txt,ro \
     install -o www-data -g www-data -m 0400 /tmp/previse-www-data.txt /var/www/.private/processing.flag; \
     install -o root -g root -m 0755 /opt/previse/scripts/access_backup.sh /opt/scripts/access_backup.sh; \
     install -o root -g root -m 0644 /opt/previse/scripts/log_process.py /opt/scripts/log_process.py; \
-    printf 'Defaults:m4lwhere !env_reset\\nDefaults:m4lwhere !secure_path\\nm4lwhere ALL=(root) /opt/scripts/access_backup.sh\\n' > /etc/sudoers.d/previse-m4lwhere; \
+    printf 'Defaults:m4lwhere !env_reset\nDefaults:m4lwhere !secure_path\nm4lwhere ALL=(root) /opt/scripts/access_backup.sh\n' > /etc/sudoers.d/previse-m4lwhere; \
     chmod 0440 /etc/sudoers.d/previse-m4lwhere; \
     visudo -cf /etc/sudoers.d/previse-m4lwhere; \
     chown -R root:root /var/www/html; \
