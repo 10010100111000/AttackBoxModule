@@ -58,6 +58,22 @@ jobs:
       - name: Verify normal variable-font generation
         run: sh labs/variatype/tests/normal_font_upload.sh
 
+      - name: Prepare attacker-side FontTools fixtures
+        run: |
+          python3 -m venv .venv-variatype-e2e
+          .venv-variatype-e2e/bin/pip install --disable-pip-version-check --no-cache-dir fonttools==4.50.0
+
+      - name: Verify complete player-side User-to-Root chain
+        env:
+          PYTHON: ${{ github.workspace }}/.venv-variatype-e2e/bin/python
+          VARIATYPE_HTTP_PORT: "18080"
+          VARIATYPE_SSH_PORT: "12222"
+          VARIATYPE_ATTACKER_HOST: host.docker.internal
+          VARIATYPE_ATTACKER_PORT: "18081"
+        run: |
+          echo "127.0.0.1 variatype.test portal.variatype.test" | sudo tee -a /etc/hosts >/dev/null
+          python3 labs/variatype/tests/player_e2e.py
+
       - name: Verify Lab writeup and generated Challenge writeup
         run: python3 scripts/sync_challenge_writeups.py --lab variatype --check
 
