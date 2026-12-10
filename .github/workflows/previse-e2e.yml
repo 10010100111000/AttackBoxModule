@@ -54,6 +54,13 @@ jobs:
       - name: Build the single-container target
         run: docker build --pull -t trytopwn/previse:e2e -f labs/previse/Dockerfile labs/previse
 
+      - name: Ensure image history does not disclose the SSH password
+        run: |
+          if docker history --no-trunc --format='{{.CreatedBy}}' trytopwn/previse:e2e | grep -F 'ilovecody112235!'; then
+            echo 'SSH password leaked into an image build layer' >&2
+            exit 1
+          fi
+
       - name: Start target
         run: docker run -d --name previse-e2e -p 18080:80 -p 12222:22 trytopwn/previse:e2e
 

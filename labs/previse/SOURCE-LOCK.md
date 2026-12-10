@@ -65,3 +65,17 @@ main 已同步；同步后的 CI #88 已通过。下一步创建单一正式 PR 
 - Merge commit: 27fc8cb660c2d55d847cb18d9bc5d8da6e563b76.
 - The Previse branch is now based on the current main history; `behind_by` is 0.
 - Post-sync Lab CI #88 passed on the synchronized branch; the final PR-wide regression checks remain pending.
+
+## Post-merge image-layer hardening
+
+A post-merge source review found that the original Dockerfile placed the SSH training password in a chpasswd build command and copied Flag seed files into an image layer before deleting them. Deleting files in a later Docker layer does not remove their bytes from earlier layers.
+
+The follow-up hardening changes both boundaries:
+
+- The image now uses a two-stage previse-base / final build.
+- Flag seed files are supplied to the final build step through read-only BuildKit bind mounts. They are installed only at their intended runtime locations and are never committed as seed-file layers.
+- The SSH account's /etc/shadow entry is populated with a SHA-512 crypt hash; the plaintext password is no longer part of the Dockerfile or image build history.
+- The Previse CI checks docker history --no-trunc and fails if the SSH training password appears in a build command.
+- The existing independent player E2E continues to verify SSH password authentication, User Flag access, and the sudo PATH Root boundary.
+
+The original password remains in the isolated E2E wordlist because the test must deterministically verify the intended offline recovery path; that test fixture is not copied into the target image.

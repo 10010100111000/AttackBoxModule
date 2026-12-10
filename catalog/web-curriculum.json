@@ -4125,6 +4125,17 @@
         "service_pivot.ssh-credential"
       ],
       "lab_ci_status": "full_chain_ci",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "configured",
+      "e2e_ci_workflow": ".github/workflows/previse-e2e.yml",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48508751403",
       "note": "同步 main 后的 CI #87 已通过独立非特权玩家侧完整攻击链，验证五枚 Flag、正常业务、负面上传控制和重启持久性。validated_skills 仅记录玩家 E2E 直接验证的认证边界、备份/配置/凭据泄露、命令执行和 SSH 凭据链；HTTP 侦察与 Burp Proxy/Repeater 仍作为教学目标，不因自动化客户端测试而宣称已独立验收。七个事实 Quiz 与三个累计 Challenge 已同步；main behind_by=0，等待 PR-wide 回归。",
       "variant_profile": {
