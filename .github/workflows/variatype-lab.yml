@@ -47,6 +47,11 @@ jobs:
           docker logs variatype-ci
           exit 1
 
+      - name: Record target image and idle runtime footprint
+        run: |
+          docker image inspect variatype-lab:ci --format='image_size_bytes={{.Size}}'
+          docker stats --no-stream --format='runtime_memory={{.MemUsage}} runtime_pids={{.PIDs}}' variatype-ci
+
       - name: Verify pinned vulnerable components and privilege boundaries
         run: docker exec variatype-ci sh /opt/variatype/tests/component_versions.sh
 
