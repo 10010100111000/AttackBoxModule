@@ -1345,8 +1345,8 @@
         "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48670560395",
-      "note": "官方 Joomla 4.2.6 / CVE-2023-23752 Web-only 复现。独立攻击端从公开联系邮箱推断基础域名，经 HTTP Host 枚举发现 Joomla 虚拟主机，再通过 robots.txt 与版本清单识别攻击面；Joomla API Router 的查询参数覆盖路由 public=false 默认值，导致匿名配置泄露；数据库凭据复用登录真实 Super User，使用 Cassiopeia 模板编辑器写入 PHP，以 www-data 身份读取唯一 Web Flag。8 道 Guided Questions 与 1 个 Flag；完整公开入口至 Flag E2E #48670560395 通过。无 SSH、Apport 或 Root 阶段。",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48671769979",
+      "note": "官方 Joomla 4.2.6 / CVE-2023-23752 Web-only 复现。独立攻击端从公开联系邮箱推断基础域名，经 HTTP Host 枚举发现 Joomla 虚拟主机，再通过 robots.txt 与版本清单识别攻击面；Joomla API Router 的查询参数覆盖路由 public=false 默认值，导致匿名配置泄露；数据库凭据复用登录真实 Super User，使用 Cassiopeia 模板编辑器写入 PHP，以 www-data 身份读取唯一 Web Flag。8 道 Guided Questions 与 1 个 Flag；完整公开入口至 Flag E2E #48671769979 通过。无 SSH、Apport 或 Root 阶段。",
       "variant_profile": {
         "technology": "Ubuntu 22.04, nginx, PHP 8.1-FPM, MariaDB, official Joomla 4.2.6",
         "initial_discovery": "Public contact email reveals the base domain; HTTP Host enumeration discovers the Joomla vhost; robots.txt exposes standard administrator and API paths",
@@ -1367,8 +1367,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/devvortex-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48670560395",
-      "e2e_ci_commit": "0cfb38173e5c9c4df14fe2702ed46ad5413aa693",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48671769979",
+      "e2e_ci_commit": "69797a7ca29c9e0d4ca48b01e122b707c47faa4f",
       "release_version": "0.1.0",
       "release_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46018450388",
       "release_manifest": "labs/devvortex/flags/releases/0.1.0.json",
