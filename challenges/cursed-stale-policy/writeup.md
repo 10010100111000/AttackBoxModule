@@ -2,11 +2,67 @@
 
 ## 目标
 
-本题的核心问题是 CSP nonce 被跨 HTTP 响应缓存并重复使用。利用者可以从公开页面获得仍然有效的 nonce，将带有该 nonce 的脚本提交给审阅功能。管理员浏览器随后在相同 CSP 策略下打开提交内容，使脚本得以执行。
+本题考察 CSP（Content Security Policy）Nonce 重用，以及它如何使管理员审阅流程中的 Stored XSS 得以执行。服务器将包含随机 nonce 的完整 CSP Header 缓存在 Redis 中，导致不同页面响应重复使用同一个 nonce。访客可以从公开响应中取得该值，并将它放入提交给管理员审阅的内联脚本中。
 
-脚本不需要通过 `document.cookie` 读取管理员 Cookie。它只需向同源回调路由发起请求，浏览器就会自动附带适用于该站点的 Cookie；应用又把完整请求头写入访客可读取的请求历史，因此可以从记录中取得 Flag。
+管理员浏览器访问审阅页面时，响应仍使用相同 CSP 策略，因此注入脚本通过 CSP 检查。Bot 设置的 Flag Cookie 没有启用 HttpOnly，脚本可以读取 `document.cookie`，再将 Cookie 内容发送到同源 Callback。Callback 将 JSON 请求 Body 保存到 Request History，访客最终从记录中取得 Flag。
 
-## 1. 检查 CSP 响应头
+这条链包含不同的安全问题：Nonce 重用使脚本通过 CSP；Stored XSS 与 Cookie 读取造成敏感信息泄露。
+
+## 1. CSP 与 Nonce 的工作原理
+
+Content Security Policy（CSP）是浏览器执行的内容安全策略。服务器通常通过 `Content-Security-Policy` HTTP 响应头下发策略，告诉浏览器哪些来源的脚本、样式、图片和其他资源可以加载或执行。
+
+例如：
+
+```http
+Content-Security-Policy: default-src 'self'; script-src 'self'
+```
+
+`default-src` 是未单独指定资源类型时使用的默认来源规则；`script-src` 则控制 JavaScript 的来源和执行权限。
+
+有些页面需要执行内联脚本（Inline Script）。如果为了兼容这些脚本而使用 `'unsafe-inline'`，就会削弱 CSP 对 XSS 的防护。因此 CSP 提供了基于 nonce 的授权方式。
+
+Nonce 是 *number used once* 的缩写。在 CSP 中，它是服务器生成的随机、不可预测的授权值，用来允许特定的内联脚本执行。例如响应头：
+
+```http
+Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-RANDOM_VALUE'
+```
+
+对应 HTML：
+
+```html
+<script nonce="RANDOM_VALUE">
+  initializeApplication();
+</script>
+```
+
+浏览器会检查内联脚本的 nonce 属性是否与 CSP 中允许的 nonce 匹配。匹配的脚本可以执行；没有匹配授权值的内联脚本会被阻止。
+
+Nonce 的安全性依赖两个条件：它必须不可预测，而且不同 HTML 响应必须独立生成。若多个响应重复使用同一个 nonce，攻击者就可能从自己能访问的页面取得该值，再用于管理员稍后访问的页面。
+
+### 正常的后端实现
+
+服务器应在生成每个 HTML 响应时创建 nonce，并将同一个值同时放入 CSP Header 和页面模板：
+
+```javascript
+const nonce = crypto.randomBytes(16).toString('base64');
+const policy = `default-src 'self'; script-src 'self' 'nonce-${nonce}'`;
+
+reply.header('Content-Security-Policy', policy);
+req.nonce = nonce;
+```
+
+模板使用当前请求的 nonce：
+
+```html
+<script nonce="<%= nonce %>">
+  initializeApplication();
+</script>
+```
+
+可以缓存不包含 nonce 的静态策略配置，但不能把已经包含动态 nonce 的完整 Header 当成跨请求共享的固定值。若使用页面缓存或 CDN，也必须避免不同响应复用旧 nonce。
+
+## 2. 检查 CSP 响应头
 
 访问首页并检查 HTTP 响应头：
 
@@ -32,7 +88,7 @@ $ curl -sS -D - -o /dev/null http://<靶机IP>:8000/guidelines
 
 正常情况下，nonce 应当为每个 HTML 响应独立生成，并且不可预测。跨响应复用会让先前公开的 nonce 在后续响应中继续有效，削弱 nonce 对内联脚本的授权边界。
 
-## 2. 确认页面使用的 CSP 策略
+## 3. 确认页面使用的 CSP 策略
 
 返回首页。页面建立 WebSocket 连接后，会自动请求默认 CSP 策略，并将返回值填入 CSP 编辑区域。
 
@@ -40,7 +96,7 @@ $ curl -sS -D - -o /dev/null http://<靶机IP>:8000/guidelines
 
 关键点不是 WebSocket 本身存在漏洞，而是公开页面能够取得当前缓存的 CSP 策略；更重要的证据仍然是首页和 Guidelines 页面重复使用了相同 nonce。
 
-## 3. 构造带有已知 nonce 的审阅内容
+## 4. 构造带有已知 nonce 的审阅内容
 
 首页提供了 **Content for administrator review** 输入区域和 **Trigger Bot** 按钮。审阅内容会被保存，并在管理员审阅页面中加载。
 
@@ -49,8 +105,9 @@ $ curl -sS -D - -o /dev/null http://<靶机IP>:8000/guidelines
 ```html
 <script nonce="NONCE_VALUE">
   var request = new XMLHttpRequest();
-  request.open('GET', '/callback?proof=review', false);
-  request.send();
+  request.open('POST', '/callback', false);
+  request.setRequestHeader('Content-Type', 'application/json');
+  request.send(JSON.stringify({ cookies: document.cookie }));
 </script>
 ```
 
@@ -58,7 +115,7 @@ $ curl -sS -D - -o /dev/null http://<靶机IP>:8000/guidelines
 
 将脚本放入 **Content for administrator review**，然后点击 **Trigger Bot**。
 
-## 4. 理解脚本为什么能够执行
+## 5. 理解脚本为什么能够执行
 
 点击按钮后，前端通过 WebSocket 提交审阅内容。服务端将内容保存到 Redis，并把审阅任务加入队列。
 
@@ -66,19 +123,17 @@ $ curl -sS -D - -o /dev/null http://<靶机IP>:8000/guidelines
 
 提交脚本携带了从公开页面取得的 nonce，而管理员审阅页面使用的 CSP 又复用了同一个 nonce，所以浏览器允许该内联脚本执行。
 
-脚本随后向同源的 `/callback` 发起请求。浏览器会自动为同源请求附带适用的 Cookie。这里不需要 JavaScript 读取 Cookie，也不依赖 `document.cookie`。
+脚本随后读取 `document.cookie`，并通过同源 POST 将 Cookie 字符串放入 JSON Body。这里能够读取 Cookie，是因为 Bot 创建 Flag Cookie 时设置了 `httpOnly: false`。如果设置 HttpOnly，JavaScript 就不能通过 `document.cookie` 读取它。
 
-## 5. 从请求历史中取得 Flag
+## 6. 从请求历史中取得 Flag
 
 `/callback` 会把收到的请求方法、请求头、查询参数和请求时间写入 Redis 的请求历史。前端在审阅任务完成后会刷新 Request History。
 
-在首页的 **Request History** 中打开刚才由脚本产生的请求记录，查看 **Headers**。其中的 `Cookie` 请求头包含管理员浏览器自动发送的 Flag Cookie。
+在首页的 **Request History** 中打开刚才产生的 POST 请求记录，查看 **JSON Body** 或 **Raw Data**。Callback 将请求 Body 保存为日志数据，其中 `cookies` 字段包含管理员浏览器的 Cookie 字符串。从中提取 `flag` 的完整值，并提交到本题的 Flag Quiz。
 
-从该请求头中提取 `flag` 的完整值，并将其提交到本题的 Flag Quiz。
+这里的关键是 HttpOnly 的安全边界：它阻止 JavaScript 通过 `document.cookie` 读取 Cookie，但不阻止浏览器自动发送 Cookie。本题使用的是 `document.cookie` 读取路径，因此 Bot 的 Flag Cookie 必须是非 HttpOnly。
 
-注意：浏览器自动发送 Cookie 与 JavaScript 是否能够通过 `document.cookie` 读取 Cookie 是两回事。即使 Cookie 设置了 `HttpOnly`，浏览器仍会在符合条件的同源请求中自动发送它。本题利用的是服务端记录并向访客公开完整请求头的行为，不是通过 `document.cookie` 读取 Cookie。
-
-## 漏洞根因
+## 7. 漏洞根因
 
 问题出在 CSP 策略的生成与缓存方式：
 
@@ -89,7 +144,16 @@ $ curl -sS -D - -o /dev/null http://<靶机IP>:8000/guidelines
 
 nonce 的设计目的，是让每个响应中的受信任内联脚本拥有独立授权值。把带 nonce 的策略长期缓存，会破坏这种一次性授权属性。
 
-## 修复建议
+
+## 缓存设计与现实场景
+
+Redis 在该应用中用于共享审阅任务、请求历史和其他跨进程状态。使用 Redis 本身是合理的；错误在于把带有每响应动态 nonce 的完整 CSP Header 当作长期共享配置。
+
+当前源码能够证明应用缓存了完整 Header，且没有设置过期时间，但没有提供这一缓存策略的业务需求说明，也没有证据证明它是为了多实例部署或性能优化。因此，不能把“为了多实例扩展”写成已证实的开发动机。更准确地说，这是一个刻意保留的错误缓存实现，用来模拟动态安全策略与共享缓存之间的生命周期冲突。
+
+管理员审核用户提交内容的业务模式则具有现实基础，例如工单、评论审核、内容管理和安全报告平台。真实系统应隔离审阅浏览器，并限制它访问的资源和权限。
+
+## 8. 修复建议
 
 - 为每个 HTML 响应生成新的、不可预测的 nonce。
 - 确保响应 HTML 中的 nonce 属性与同一响应的 CSP Header 一一对应。
@@ -99,7 +163,7 @@ nonce 的设计目的，是让每个响应中的受信任内联脚本拥有独�
 
 仅设置 Cookie 的 `HttpOnly` 不能修复本题的请求头日志泄露问题，因为浏览器仍会自动发送 Cookie。
 
-## 关键实现位置
+## 9. 关键实现位置
 
 - `labs/cursed-stale-policy/challenge/backend/utils/redis.js`：生成并缓存 CSP 策略、保存审阅内容、记录回调请求。
 - `labs/cursed-stale-policy/challenge/backend/middleware/cspMiddleware.js`：将缓存的 CSP 策略添加到页面响应。
