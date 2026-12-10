@@ -1,6 +1,6 @@
 # HTB Previse — 原题研究与制作计划
 
-> 状态：Source First 研究、单容器实现和五枚 Flag 的独立玩家侧 E2E 已完成；main 已同步，CI #87 的同步后验收通过。当前等待正式 PR 的全仓回归与合并。
+> 状态：Source First 研究、单容器实现和五枚 Flag 的独立玩家侧 E2E 已完成；main 已同步，CI #88 的同步后验收通过。当前等待正式 PR 的全仓回归与合并。
 
 ## 1. 机器身份与来源
 
@@ -128,9 +128,9 @@ Previse 是自定义 PHP 应用，不是可直接安装的知名 CMS。公开 Wr
 
 原题版本与当前构建版本的差异已记录在 labs/previse/SOURCE-LOCK.md。原题 MySQL 5.7.35、OpenSSH 4ubuntu0.3；当前 Bionic 构建实测 MySQL 5.7.42、OpenSSH 4ubuntu0.7。Apache 上游版本保持 2.4.29。PHP 的精确原题版本没有可靠证据，当前构建使用 PHP 7.2.24 Bionic 包。
 
-CI #87 已通过独立非特权玩家侧完整攻击链：五枚 Flag 全部经真实 HTTP / 权限边界取得；正常账户、文件上传下载、日志导出、站点备份、数据库私有绑定和容器重启持久性检查均通过。实测镜像 129,374,337 bytes，稳态内存 199.4 MiB，38 PIDs。
+CI #88 已通过独立非特权玩家侧完整攻击链：五枚 Flag 全部经真实 HTTP / 权限边界取得；正常账户、文件上传下载、日志导出、站点备份、数据库私有绑定和容器重启持久性检查均通过。实测镜像 129,374,337 bytes，稳态内存 199.4 MiB，38 PIDs。
 
-证据：https://github.com/10010100111000/AttackBoxModule/actions/runs/48508751403
+证据：https://github.com/10010100111000/AttackBoxModule/actions/runs/48509482639
 
 原始完整 VM、完整原始备份二进制和 PHP/Python 的精确原机 patch 版本仍不可获得；这些属于明确记录的重建边界，不得声称字节级复刻。
 
@@ -150,9 +150,9 @@ Challenge 按累计阶段复用同一 Lab：Previse Web 包含前三枚 Flag；P
 2. 正常业务：登录/登出、账户、Files 上传/下载、日志导出、状态页与备份下载已纳入验收。
 3. 真实漏洞链：Execute After Redirect、备份/配置泄露、PHP 外部命令执行、MySQL Unicode MD5Crypt、SSH 凭据复用和 sudo PATH 权限边界均由真实组件实现。
 4. Flag / Quiz：五枚 Flag、渐进 Challenge、知识问答、Manifest 和 writeup 映射由自动检查验证。
-5. 玩家侧 E2E：CI #87 已完整通过五枚 Flag 的独立非特权玩家路径。
-6. 持久性与负面控制：CI #87 已通过容器重启检查和上传文件不可执行检查。
-7. main 已通过合并提交 27fc8cb660c2d55d847cb18d9bc5d8da6e563b76 同步；同步后的 CI #87 已通过。下一步创建一个正式 PR，等待全仓回归检查通过后再合并；暂不发布 GHCR，不执行 Worker 部署。
+5. 玩家侧 E2E：CI #88 已完整通过五枚 Flag 的独立非特权玩家路径。
+6. 持久性与负面控制：CI #88 已通过容器重启检查和上传文件不可执行检查。
+7. main 已通过合并提交 27fc8cb660c2d55d847cb18d9bc5d8da6e563b76 同步；同步后的 CI #88 已通过。下一步创建一个正式 PR，等待全仓回归检查通过后再合并；暂不发布 GHCR，不执行 Worker 部署。
 
 ## 9. 与 Web 基础课程的关系
 
