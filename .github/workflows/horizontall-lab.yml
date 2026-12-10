@@ -61,7 +61,7 @@ jobs:
           test "$(docker inspect --format '{{.State.Health.Status}}' horizontall-ci)" = healthy
 
           python3 labs/horizontall/tests/smoke.py http://127.0.0.1:18080
-          node labs/horizontall/tests/browser_smoke.js http://horizontall.test
+          NODE_PATH="$RUNNER_TEMP/horizontall-browser/node_modules" node labs/horizontall/tests/browser_smoke.js http://horizontall.test
           python3 labs/horizontall/tests/admin_login_smoke.py http://127.0.0.1:18080
           test -z "$(docker exec horizontall-ci mariadb --protocol=socket -uroot strapi -Nse "SELECT IFNULL(resetPasswordToken, '') FROM strapi_administrator WHERE email='admin@horizontall.test'")"
           python3 labs/horizontall/tests/admin_reset_negative_smoke.py http://127.0.0.1:18080
