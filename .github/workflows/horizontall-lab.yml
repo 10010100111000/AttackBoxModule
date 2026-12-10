@@ -103,6 +103,8 @@ jobs:
           print("Ignition execute-solution route is registered and validates requests.")
           PY
           docker cp labs/horizontall/tests/fixtures/ignition-solution-smoke.blade.php horizontall-ci:/tmp/horizontall-ignition-solution-smoke.blade.php
+          docker exec horizontall-ci chmod 0666 /tmp/horizontall-ignition-solution-smoke.blade.php
+          docker exec horizontall-ci stat -c '%a %U:%G' /tmp/horizontall-ignition-solution-smoke.blade.php
           python3 labs/horizontall/tests/ignition_solution_smoke.py http://127.0.0.1:18000
           docker exec horizontall-ci grep -F 'horizontall_marker ??' /tmp/horizontall-ignition-solution-smoke.blade.php
 
