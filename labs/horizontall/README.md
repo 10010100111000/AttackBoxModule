@@ -1,14 +1,14 @@
 # Horizontall — single-container Linux Lab
 
-**Latest engineering/runtime CI:** run [#48477497721](https://github.com/10010100111000/AttackBoxModule/actions/runs/48477497721) passed on commit `5f8b5520fb64bebe910cfe7f1471f4c6e4b87113`.
+**Latest engineering/runtime CI:** run [#48479750219](https://github.com/10010100111000/AttackBoxModule/actions/runs/48479750219) passed on commit `c58d32402c66037cec2a2491fefad9cceab894f4`.
 
-**Verified scope:** versioned Flag/Challenge mapping, concise public copy and approved taxonomy tags, Docker build, runtime health, public site/API behavior, Strapi admin bootstrap/login and protected route, Bookshelf 0.15.2 object-filter behavior, Vue 2.6.14 frontend loading, three seeded review records, CORS response contract, SSH key access and local forwarding, Laravel debug disclosure, Ignition route/health checks, benign solution write, Flag permissions/content, listener boundaries and restart recovery. A pinned Chromium 133 / Playwright 1.50.1 browser test verifies the cross-origin fetch and exact rendered review content.
+**Verified scope:** versioned Flag/Challenge mapping, concise public copy and approved taxonomy tags, writeup COMMON/STAGE structure and mapping, Docker build, runtime health, public site/API behavior, Strapi admin bootstrap/login and protected route, Bookshelf 0.15.2 object-filter behavior, Vue 2.6.14 frontend loading, three seeded review records, CORS response contract, Chromium 133 / Playwright 1.50.1 DOM rendering, SSH key access and local forwarding, Laravel debug disclosure, Ignition route/health checks, benign solution write, Flag permissions/content, listener boundaries and restart recovery.
 
 **Acceptance boundary:** engineering/runtime acceptance only. The real Strapi HTTP password-reset exploit, authenticated plugin-install command injection to the `strapi` process, and Ignition PHAR deserialization to the Root Flag remain **unverified end-to-end**. The passing CI must not be represented as full-chain acceptance.
 
 **Writeup state:** the Lab master now has the required COMMON/STAGE extraction markers and explicitly separates confirmed component behavior from unverified exploit stages. It remains an internal draft; do not run the generator or publish Challenge writeups until both Flag stages have real player-side E2E evidence.
 
-**Latest resource sample:** image size `1,781,654,157` bytes (approximately `1.66 GiB`); steady-state memory `231.4 MiB`; `53` PIDs, measured by CI #48477497721 on the GitHub Actions runner. These are not production-host benchmarks. The image size is now a reduction target; the next CI run will record per-directory and per-layer size breakdowns before any pruning.
+**Latest resource sample:** image size `1,413,997,926` bytes (approximately `1.32 GiB`); steady-state memory `229.4 MiB`; `51` PIDs, measured by CI #48479750219 on the GitHub Actions runner. Moving ownership to `COPY --chown` removed the 368 MB recursive-`chown` layer and reduced the image by approximately 350.5 MiB without removing runtime components. These are not production-host benchmarks.
 
 **Release status:** no PR opened and no image published. Keep the branch isolated until the missing player-side stages are validated and the branch is reconciled with the current `main`.
 
