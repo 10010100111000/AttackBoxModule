@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-10",
-  "main_snapshot_commit": "de13337e4ad92251ec3de3094da5bc101102d2c9",
+  "main_snapshot_commit": "84b5e434ec124c6d9f5ce5aed9389be0e8bdf798",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -1814,8 +1814,8 @@
         "service_pivot.ssh-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48470651871",
-      "note": "Forgot 0.1.0 passed independent non-root player full-chain acceptance in Full CI #85. Host-header reset callback, authenticated Varnish Web Cache Deception, SSH User Flag, sudo-authorized TensorFlow 2.6.3 Root Flag read, exact Root Flag/Manifest comparison, TensorFlow 2.6.4 patched-source negative control, normal business and restart persistence all passed. Image 614,379,915 bytes; steady-state 430.2 MiB / 262 PIDs. Original custom Flask source was not publicly available; reconstruction boundaries are in README and SOURCE-LOCK. PR and GHCR publication remain pending.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48474124125",
+      "note": "Forgot 0.1.0 passed independent non-root player full-chain acceptance in Full CI #92. Host-header reset callback, authenticated Varnish Web Cache Deception, SSH User Flag, sudo-authorized TensorFlow 2.6.3 Root Flag read, exact Root Flag/Manifest comparison, TensorFlow 2.6.4 patched-source negative control, normal business and restart persistence all passed. Image 614,384,547 bytes; steady-state 430.0 MiB / 262 PIDs. Original custom Flask source was not publicly available; reconstruction boundaries are in README and SOURCE-LOCK. PR #263 is open; all 19 PR-triggered checks passed; GHCR is not published.",
       "variant_profile": {
         "technology": "Ubuntu 20.04, Python 3.8.10, Flask/Werkzeug 2.1.2, Varnish 6.2.0, MySQL 8.0.31, OpenSSH 8.2p1 package series, TensorFlow CPU 2.6.3, Gensim 4.3.2, NLTK 3.8.1, scikit-learn 0.24.2",
         "initial_discovery": "Public Helpdesk portal and account-recovery workflow; inspect page source for the migration account, then trace the Host-derived reset URL and support review workflow.",
@@ -1836,8 +1836,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/forgot-build.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48470651871",
-      "e2e_ci_commit": "e2f67d5e9429a6be6860ba7c11e8f2d12efbc965",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48474124125",
+      "e2e_ci_commit": "544cb20c30d50f7e08b15da06a1e840f9ed81328",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "ci_smoke_workflow": ".github/workflows/forgot-checks.yml",
       "challenge_slugs": [
@@ -1850,14 +1850,14 @@
       },
       "release_version": "0.1.0",
       "release_manifest": "labs/forgot/flags/releases/0.1.0.json",
-      "image_size_bytes": 614379915,
-      "runtime_memory_mib": 430.2,
+      "image_size_bytes": 614384547,
+      "runtime_memory_mib": 430,
       "runtime_pids": 262,
       "full_chain_e2e": {
         "status": "passed",
         "test_type": "independent_nonroot_network_client",
-        "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48470651871",
-        "commit": "e2f67d5e9429a6be6860ba7c11e8f2d12efbc965",
+        "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48474124125",
+        "commit": "544cb20c30d50f7e08b15da06a1e840f9ed81328",
         "verified_flags": [
           "user",
           "root"
@@ -1876,8 +1876,8 @@
           "tensorflow_2_6_4_patched_source_negative_control",
           "service_and_database_restart_persistence"
         ],
-        "image_bytes": 614379915,
-        "steady_state_memory": "430.2 MiB",
+        "image_bytes": 614384547,
+        "steady_state_memory": "430.0 MiB",
         "pids": 262
       }
     },
@@ -4484,7 +4484,7 @@
             "http_host.password-reset-poisoning"
           ],
           "status": "lab_ci_verified",
-          "note": "Full CI #85 verifies Host-header poisoning of the generated reset URL and use of the real token delivered to an independent private callback. This validates http_host.password-reset-poisoning; it does not establish auth_session.password-reset because expiry, one-time-use and identity-binding behavior are not independently claimed."
+          "note": "Full CI #92 verifies Host-header poisoning of the generated reset URL and use of the real token delivered to an independent private callback. This validates http_host.password-reset-poisoning; it does not establish auth_session.password-reset because expiry, one-time-use and identity-binding behavior are not independently claimed."
         }
       ],
       "objective": "密码重置流程与令牌有效期/关联"
@@ -4567,7 +4567,7 @@
             "cache_deception.multi-user"
           ],
           "status": "lab_ci_verified",
-          "note": "Full CI #85 proves that the administrator's authenticated wildcard-route response is stored by Varnish and disclosed to an independent unauthenticated requester. The path uses a /static segment; delimiter-confusion and cache normalization are not claimed. This Lab does not yet satisfy the backlog's separate cache_deception.normalization requirement."
+          "note": "Full CI #92 proves that the administrator's authenticated wildcard-route response is stored by Varnish and disclosed to an independent unauthenticated requester. The path uses a /static segment; delimiter-confusion and cache normalization are not claimed. This Lab does not yet satisfy the backlog's separate cache_deception.normalization requirement."
         }
       ],
       "objective": "缓存路径规范化/动态响应泄漏"
@@ -4965,7 +4965,7 @@
         "information_disclosure.chain-credential"
       ],
       "research_plan": "docs/research/HTB_FORGOT_RESEARCH.md",
-      "note": "Full independent non-root player full-chain E2E passed in Full CI #85. Verified Host-header password-reset poisoning, authenticated Varnish Web Cache Deception, credential disclosure and the SSH credential chain. Delimiter confusion, cache normalization and the separate auth_session.password-reset skill are not claimed.",
+      "note": "Full independent non-root player full-chain E2E passed in Full CI #92. Verified Host-header password-reset poisoning, authenticated Varnish Web Cache Deception, credential disclosure and the SSH credential chain. Delimiter confusion, cache normalization and the separate auth_session.password-reset skill are not claimed.",
       "review_status": "lab_ci_verified",
       "url": "https://0xdf.gitlab.io/2023/03/04/htb-forgot.html"
     },
