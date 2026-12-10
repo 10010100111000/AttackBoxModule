@@ -61,6 +61,7 @@ base_questions = [
     ("Redirect destination header", "Location"),
     ("Backup configuration file", "config.php"),
     ("Web service identity", "www-data"),
+    ("PHP command execution function", "exec()"),
 ]
 user_questions_expected = base_questions + [("Password hash format", "MD5Crypt")]
 root_questions_expected = user_questions_expected + [("Command search environment variable", "PATH")]
