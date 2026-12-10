@@ -24,8 +24,8 @@ HTB 官方简介明确描述了 Execute After Redirect、PHP `exec()` 命令注�
 |---|---|---|
 | OS | SSH 登录欢迎信息：Ubuntu 18.04.5 LTS | 已确认 |
 | Apache | HTTP Banner：2.4.29 (Ubuntu) | 已确认到上游版本；Ubuntu 包修订号待查 |
-| OpenSSH | 7.6p1 Ubuntu 4ubuntu0.3 | 已确认；实现已锁定该版本 |
-| MySQL | 独立 Writeup 输出：5.7.35-0ubuntu0.18.04.1 | 已确认；实现已锁定该版本 |
+| OpenSSH | 7.6p1 Ubuntu 4ubuntu0.3 | 原机版本已确认；构建使用 Bionic 7.6p1 包线，CI 记录精确 Ubuntu 修订号 |
+| MySQL | 独立 Writeup 输出：5.7.35-0ubuntu0.18.04.1 | 原机版本已确认；构建使用可获得的 Bionic 5.7.x 包，CI 记录精确版本并披露维护版本差异 |
 | PHP | 原题为 PHP + Apache；未找到可靠的原机 `php -v` 输出 | 版本未确认，不以 Bionic 默认 PHP 版本冒充原题证据 |
 | Python | Web 源码调用 `/usr/bin/python`；原题脚本文件大小记录为 320 bytes | Python 2 解释器路径已确认，精确版本及脚本内容待核 |
 
@@ -124,7 +124,7 @@ HTB 官方简介明确描述了 Execute After Redirect、PHP `exec()` 命令注�
 实施前仍须核实：
 
 - 原始 `siteBackup.zip` 的完整文件集合、静态资源版本与原始许可仍未完全确认；当前实现会生成包含 TryToPwn 自己源码的等价备份文件。
-- 原题 Ubuntu 18.04.5 LTS、MySQL 5.7.35 和 OpenSSH 7.6p1-4ubuntu0.3 已有公开证据；Apache 2.4.29 已确认到上游版本。PHP 与 Python 精确 patch 版本仍未找到原机证据。
+- 原题 Ubuntu 18.04.5 LTS、MySQL 5.7.35 和 OpenSSH 7.6p1-4ubuntu0.3 已有原机公开证据；构建使用可获得的 Bionic 维护包；Apache 2.4.29 已确认到上游版本。PHP 与 Python 精确 patch 版本仍未找到原机证据。
 - PHP 与 Python 精确 patch 版本，以及 Apache 的 Ubuntu 包修订号；不能把重建包版本冒充原机证据。
 - `accounts.php` 的实际角色创建逻辑与权限条件。
 - MySQL schema、账户哈希格式、Unicode salt 编码和凭据恢复路径。
