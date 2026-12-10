@@ -147,7 +147,6 @@ README 应记录一份简明的来源与复用清单，至少包括：组件/层
 | `labs/<slug>/writeup.md` | 第三方作者公开 Writeup 参考链接（作者/站点、标题、URL）；不得写本仓库自己的完整题解 |
 | `challenges/<challenge-slug>/<自定义显示名称>.md` | 唯一玩家可见的 Challenge 正文，包含必要入口、Question/Hint、Flag Quiz、完整 YAML 元数据和 Tag；同目录不保留 `writeup.md` 或内部报告 |
 | `reports/<slug>/research.md`、`implementation.md`、`validation.md` | 内部研究、实现和验收报告；全部留在 reports，不进入 Challenge |
-| `challenges/<challenge-slug>/<显示名称>.md` | 唯一玩家可见的 Challenge 正文；不创建同级 `writeup.md` 或内部报告 |
 | `catalog/web-curriculum.json` | 当前 Lab/Challenge 关系、技能覆盖、CI 实证与未完成范围 |
 | `.github/workflows/` | 当前 Lab 的 PR 工程检查、所有开放 Flag 的逐阶段真实利用 E2E、Flag/Quiz 一致性；`main` 镜像工作流只负责构建和发布 |
 | `docs/LAB_SKILL_COVERAGE.md`、`docs/EXISTING_WEB_LAB_INVENTORY.md` | 用 `python3 scripts/generate_lab_skill_coverage.py` 自动生成；不要手动改统计区 |
