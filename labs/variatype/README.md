@@ -39,8 +39,8 @@ The Web question is not backed by an artificial intermediate Flag. Both real acc
 
 Measured by the post-main-sync dedicated CI run on Ubuntu 24.04 after the target became healthy:
 
-- Compressed Docker image size reported by Docker: **402,426,918 bytes** (about 384 MiB).
-- Idle runtime memory: **76.38 MiB**.
+- Compressed Docker image size reported by Docker: **402,442,572 bytes** (about 384 MiB).
+- Idle runtime memory: **77.05 MiB**.
 - Idle process count: **14 PIDs**.
 
 These are CI-runner measurements, not resource guarantees for every host or runtime configuration.
