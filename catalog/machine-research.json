@@ -7642,8 +7642,7 @@
           "ssh",
           "md5crypt"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2022/01/08/htb-previse.html",
-        "notes": "HTB Previse 原题来源与 Docker 重建；逐阶段玩家侧 E2E 尚待完成。"
+        "writeup_url": "https://0xdf.gitlab.io/2022/01/08/htb-previse.html"
       },
       {
         "id": "logforge",
