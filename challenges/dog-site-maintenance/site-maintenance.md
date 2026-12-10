@@ -14,7 +14,7 @@ lab: dog
 title: Root Flag
 kind: flag
 prompt: |
-  获得目标容器的 Root Flag，读取 /root/root.txt。
+  提交系统最高权限阶段对应的完整 Flag。
 answer: "TTP{sfb7bixnizrr7xl2}"
 match: trim
 hint: 调查用户被允许以更高权限启动的已有程序。

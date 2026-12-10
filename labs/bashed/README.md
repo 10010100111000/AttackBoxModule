@@ -19,7 +19,7 @@ The root site now provides a complete small development-blog surface rather than
 | `/dev/phpbash.min.php` | Original Arrexel/phpbash minified version |
 | `/uploads/` | Upload directory surface |
 
-The homepage links to a PHPBash article; the article describes the project and points readers to the development directory. It does not place a direct link to the vulnerable shell on the homepage. The development and PHP directories use real Apache directory indexing rather than a fabricated listing.
+The homepage links to a PHPBash article describing the project and its public upstream repository. Public pages do not disclose or link to the hidden development directory. The development and PHP directories retain real Apache directory indexing. The distinction follows the [public original-machine writeup](https://0xdf.gitlab.io/2018/04/29/htb-bashed.html), which shows a project article followed by separate directory discovery; this is evidence for the discovery boundary, not a claim that these reconstructed pages are the original HTML.
 
 The contact form validates inputs and stores inquiries in `/var/lib/bashed/contact-messages.jsonl`. It explicitly tells the visitor that messages are stored locally and that external email is not configured; it never reports a sent email.
 

@@ -1,24 +1,19 @@
 ---
-summary: 审计 michael 用户的组权限、Fail2ban 动作目录和 sudo 规则，利用真实服务配置缺陷取得 Root Flag。
+summary: "普通用户能够参与系统维护，这些日常职责是否授予了超出预期的权限？"
 level: hard
 lab: trick
 ---
 
-# 场景
+本题接续 Trick 的普通系统用户阶段。运维团队允许该账户参与部分维护工作，请审查其授权范围和服务维护流程，完成系统管理员阶段的验证。
 
-你已经通过 SSH 取得 michael 用户权限。目标系统还运行着 Fail2ban 服务，接下来需要审计本地服务配置、文件权限和管理命令。
-
-# 任务
-
-枚举当前用户的组成员关系、Fail2ban 配置目录及 sudo 授权。分析动作文件与父目录的权限差异，利用真实 Fail2ban 服务的动作执行机制，以 root 身份完成最后一步并读取 Root Flag。
-
-本题是独立的 Linux 提权练习。即使暂时没有掌握提权方法，也可以先完成同一靶机的 Payroll Records、File Disclosure 和 Marketing Access。
+可以复用同一靶机前序练习已取得的普通用户访问。
 
 ```quiz
-title: Service Recovery
+title: 获取系统管理员的 Flag
 kind: flag
-prompt: 利用 Fail2ban 动作配置与服务管理权限完成提权，提交 Root Flag。
+prompt: |
+  提交系统最高权限阶段对应的完整 Flag。
 answer: "TTP{ofyezogqp77u3gng}"
 match: trim
-hint: 检查动作文件所在目录的写权限、服务重启权限，以及动作最终由哪个身份执行。
+hint: 比较维护资料的管理权限和维护操作的实际执行身份。
 ```

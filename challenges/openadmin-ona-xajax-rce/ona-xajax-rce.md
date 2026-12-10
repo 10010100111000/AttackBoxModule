@@ -1,25 +1,19 @@
 ---
-summary: 调查 OpenNetAdmin 的 AJAX 功能，确认旧版本如何处理网络诊断参数。
+summary: "网络资产平台帮助运维人员检查设备状态，请核对它与主机账户之间的访问边界。"
 level: medium
 lab: openadmin
 ---
 
-# 场景
+OpenNetAdmin 提供网络资产管理与设备诊断功能。请熟悉平台的正常操作，审查业务功能是否会影响主机账户的安全。
 
-你已经发现一套用于管理网络资产的 OpenNetAdmin 平台。平台提供网络诊断功能，允许管理员检查设备的连通性。
-
-请检查该功能如何处理请求参数，以及这些参数是否会影响服务器端命令的执行。
-
-# 任务
-
-通过真实的管理平台接口取得 Web 服务账户的命令执行权限，继续完成凭据调查并取得 User Flag。
+完成主机普通用户阶段的验证，提交对应的 Flag。
 
 ~~~quiz
-title: Network Diagnostics
+title: 获取主机普通用户的 Flag
 kind: flag
 prompt: |
-  调查 OpenNetAdmin 的 AJAX 网络诊断功能，验证参数处理是否会影响服务器端命令，并沿凭据复用路径取得 User Flag。
+  提交主机普通用户阶段对应的完整 Flag。
 answer: "TTP{m4wmvwiyzucaj6ip}"
 match: trim
-hint: 从版本信息与 xajax 请求流程开始检查，留意诊断功能调用的系统工具。
+hint: 先识别实际组件，再观察日常诊断功能的处理方式。
 ~~~

@@ -1,22 +1,19 @@
 ---
-summary: 利用文件查看接口中的 IDOR 与用户名响应差异，读取其他用户的 ODT 文档并发现泄露的管理员凭据。
+summary: "团队文档按账户归档，普通成员能否访问职责范围之外的资料？"
 level: easy
 lab: nocturnal
 ---
 
-# 场景
+Nocturnal 为团队提供文档上传和查阅服务。请从普通成员的正常操作开始，核对文档的可见范围，确认是否存在未向该成员授权的业务资料。
 
-Nocturnal 提供团队文档上传和分享功能。你已经注册了普通账户，但还需要确认文件查看接口是否正确校验了文档所有者。
-
-# 任务
-
-比较不同 username 与 file 参数组合的响应，识别用户名枚举 oracle。找到 Amanda 的文档并下载，分析 ODT 内容，提交文档中给出的 Web Flag。
+本题目标是文档审查阶段的 Flag。
 
 ```quiz
-title: Nocturnal File Access
+title: 获取团队文档中的 Flag
 kind: flag
-prompt: 利用 IDOR 读取 Amanda 的共享文档，提交文档中的 TryToPwn Web Flag。
+prompt: |
+  提交从越权可访问的团队文档中确认的完整 Flag。
 answer: "TTP{w5mphsxgy24woo6k}"
 match: trim
-hint: 对比一个不存在的用户名与一个存在但没有该文件的用户名，注意响应正文和状态码的差异。
+hint: 比较正常文档浏览时的身份与资料归属。
 ```

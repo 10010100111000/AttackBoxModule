@@ -1,29 +1,19 @@
 ---
-summary: 已取得 dvir 账户的命令执行能力。检查 sudo 授权的系统检查脚本及其外部脚本调用方式。
+summary: "系统维护工具为普通用户提供便利，其执行权限是否符合运维职责？"
 level: medium
 lab: htb-headless
 ---
 
-# Syscheck
+本题接续 Headless 的主机普通用户阶段。请检查当前账户承担的系统维护职责，核对相关程序和资料的权限，完成系统管理员阶段的验证。
 
-## 场景
-
-系统管理员为 dvir 账户配置了一个免密执行的系统检查工具。该工具会收集内核、磁盘和系统负载信息，并在需要时尝试启动数据库初始化脚本。
-
-## 前置条件
-
-先完成 Report Review，取得 dvir 用户的 shell。本题只考察该账户之后的本地权限边界，不需要重新完成 Web 初始访问。
-
-## 任务
-
-检查 sudo 授权的程序及其调用的辅助脚本。利用工作目录与相对路径之间的权限边界问题取得 root 权限，提交 Root Flag。
+可以复用 Report Review 中已经取得的普通用户访问。
 
 ~~~quiz
-title: Relative Path
+title: 获取系统管理员的 Flag
 kind: flag
 prompt: |
-  利用 sudo 授权的 /usr/bin/syscheck 对相对路径脚本的调用方式取得 root 权限，并提交 Root Flag。
+  提交系统最高权限阶段对应的完整 Flag。
 answer: "TTP{bbbbbbbbbbbbbbbb}"
 match: trim
-hint: 确认 syscheck 的当前工作目录，并检查该目录中是否存在可以由 dvir 控制的同名文件。
+hint: 比较维护程序的运行身份与它所使用资料的管理权限。
 ~~~

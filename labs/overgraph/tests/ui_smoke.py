@@ -35,7 +35,13 @@ def capture(page, name):
         and layout["bodyWidth"] <= layout["viewport"] + 2,
         name + " has no desktop horizontal overflow: " + str(layout),
     )
-    page.screenshot(path=str(OUT / (name + ".png")), full_page=True)
+    # Operational notices can contain a stage Flag. Keep the real page and
+    # normal CRUD assertions, but exclude notice bodies from review artifacts.
+    page.screenshot(
+        path=str(OUT / (name + ".png")),
+        full_page=True,
+        mask=[page.locator(".notice-body")],
+    )
 
 
 def main():
@@ -109,6 +115,7 @@ def main():
         page.locator("#password").fill(ADMIN_PASSWORD)
         page.locator("#login-submit").click()
         page.wait_for_url("**/dashboard", timeout=20000)
+        expect(page.get_by_role("heading", name="Dashboard", exact=True)).to_be_visible()
         capture(page, "workspace-dashboard")
         sidebar_hrefs = set(page.locator(".sidebar a[href]").evaluate_all(
             "(items) => items.map(item => item.getAttribute('href'))"
@@ -170,10 +177,15 @@ def main():
         page.locator("#admin-token").fill(ADMIN_TOKEN)
         page.locator("#admin-signin-submit").click()
         page.wait_for_url("**/admin", timeout=15000)
+        expect(page.get_by_role("heading", name="Admin Console", exact=True)).to_be_visible()
         capture(page, "admin-overview")
 
         page.get_by_role("link", name="Internal Notices").click()
         page.wait_for_url("**/admin/notices", timeout=15000)
+        expect(page.get_by_role("heading", name="Internal Notices", exact=True)).to_be_visible()
+        # The seeded operations record also proves the list request has finished.
+        expect(page.get_by_role("heading", name="Operations Review", exact=True)).to_be_visible()
+        initial_notice_count = page.locator(".notice-card").count()
         capture(page, "admin-notices")
         page.get_by_role("link", name="Create notice").click()
         notice_title = "Desktop Review " + uuid.uuid4().hex[:8]
@@ -184,10 +196,13 @@ def main():
         page.wait_for_url("**/admin/notices", timeout=15000)
         test_notice = page.locator('[data-notice-title="' + notice_title + '"]')
         test_notice.wait_for(timeout=10000)
+        expect(page.locator(".notice-card")).to_have_count(initial_notice_count + 1)
         capture(page, "admin-notice-created")
         page.once("dialog", lambda dialog: dialog.accept())
         test_notice.get_by_role("button", name="Delete notice").click()
         test_notice.wait_for(state="detached", timeout=10000)
+        expect(page.locator(".notice-card")).to_have_count(initial_notice_count)
+        expect(page.get_by_role("heading", name="Operations Review", exact=True)).to_be_visible()
         capture(page, "admin-notice-deleted")
 
         page.goto(SPA + "/admin", wait_until="networkidle")

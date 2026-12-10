@@ -24,7 +24,7 @@ hint: 不要仅凭最初的 TCP 扫描结果判断目标运行了哪些服务。
 title: Root Flag
 kind: flag
 prompt: |
-  在获得普通用户访问权限后，分析主机本地配置和授权，取得管理员权限，读取 `/root/root.txt`，提交其中的 Root Flag。
+  在普通用户访问建立后，审查主机配置与授权，提交系统最高权限阶段的完整 Flag。
 answer: "TTP{347kuig7xm626qdx}"
 match: trim
 hint: 检查普通用户能够以更高权限调用哪些程序，以及这些程序的实际用途。

@@ -11,7 +11,7 @@ Gavel 的访客可以注册账户、浏览库存并参与竞拍。运营团队�
 从公开站点开始调查。完成库存、网站运行身份、普通系统用户和系统管理员四个目标。各提交框对应不同业务区域或账户身份，请按其要求提交。
 
 ```quiz
-title: Inventory SQL Injection (Flag 01)
+title: 获取库存业务记录的 Flag
 kind: flag
 prompt: |
   提交竞拍库存审计记录中的完整 Flag。
@@ -22,7 +22,7 @@ hint: 比较正常库存浏览时各项功能的业务表现。
 
 
 ```quiz
-title: Runkit PHP Execution (Flag 02)
+title: 获取竞拍应用服务的 Flag
 kind: flag
 prompt: |
   提交竞拍网站运行账户持有的完整 Flag。
@@ -33,7 +33,7 @@ hint: 留意竞拍管理操作何时影响实际业务结果。
 
 
 ```quiz
-title: Local User Access (Flag 03)
+title: 获取主机普通用户的 Flag
 kind: flag
 prompt: |
   提交竞拍系统普通用户账户持有的完整 Flag。
@@ -44,7 +44,7 @@ hint: 区分应用中的身份和主机上的身份。
 
 
 ```quiz
-title: Root Privilege Escalation (Flag 04)
+title: 获取系统管理员的 Flag
 kind: flag
 prompt: |
   提交竞拍主机系统管理员持有的完整 Flag。

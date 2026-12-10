@@ -1,25 +1,19 @@
 ---
-summary: 评估实际网络诊断程序如何处理请求参数并验证 Web 服务账户的权限。
+summary: "运维人员使用网络诊断功能检查连通性，请核对该业务的实际运行权限。"
 level: medium
 lab: cronos
 ---
 
-# Net Tool
+Cronos 的运维页面提供网络连通性诊断。请通过正常操作了解其输入与结果，审查该功能是否超出了业务所需的权限范围。
 
-## 场景
-
-管理员使用一个网络诊断页面测试远端主机的可达性。请观察输入参数如何进入真实操作系统命令。
-
-## 任务
-
-验证网络诊断程序的参数处理边界，取得运行 Web 服务的用户可读的 User Flag。
+提交服务执行阶段对应的 User Flag。
 
 ~~~quiz
-title: Web Execution User Flag
+title: 获取服务执行阶段的 User Flag
 kind: flag
 prompt: |
-  以 Web 服务账户身份访问目标中的 User Flag。
+  提交服务执行阶段对应的完整 User Flag。
 answer: "TTP{qadsvj5r3akpj4yq}"
 match: trim
-hint: 检查诊断工具向服务器发送的实际 HTTP 请求。
+hint: 比较正常诊断操作与实际处理结果。
 ~~~

@@ -1,25 +1,17 @@
 ---
-summary: 已取得 Joanna 用户权限。检查 sudo 授权的编辑器及其交互式命令功能。
+summary: "普通用户能够维护部分受保护的系统资料，这项授权的实际范围有多大？"
 level: easy
 lab: openadmin
 ---
 
-# 场景
-
-你已经获得主机上的 Joanna 用户权限。系统管理员为该账户配置了一项免密管理操作，允许其使用指定编辑器维护一个受保护的文件。
-
-请审计该授权是否真正限制了编辑器的功能范围。
-
-# 任务
-
-利用被授权程序本身的功能取得 root 权限，并提交 Root Flag。
+本题接续 OpenAdmin 的主机普通用户阶段。该账户可以参与部分系统维护，请核对它获准执行的操作与实际能力，完成系统管理员阶段的验证。
 
 ~~~quiz
-title: Restricted Editor
+title: 获取系统管理员的 Flag
 kind: flag
 prompt: |
-  检查 sudo 授权的 nano 编辑器是否提供超出文件编辑范围的功能，取得 root 权限并提交 Flag。
+  提交系统最高权限阶段对应的完整 Flag。
 answer: "TTP{5yrchfoclauxso4m}"
 match: trim
-hint: 了解 nano 的交互式快捷键和命令执行能力。
+hint: 了解被授权程序的完整用途与交互方式。
 ~~~
