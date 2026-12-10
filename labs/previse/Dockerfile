@@ -15,7 +15,7 @@ RUN set -eux; \
     rm -rf /var/lib/apt/lists/*; \
     a2enmod rewrite; \
     ln -sf /usr/bin/python2.7 /usr/bin/python; \
-    mkdir -p /run/sshd /run/mysqld /var/log/supervisor /var/backups /opt/scripts /opt/previse /var/www/html
+    mkdir -p /run/sshd /run/mysqld /var/log/supervisor /var/backups /opt/scripts /opt/previse /opt/previse/backup-extra /var/www/html
 
 COPY app/ /var/www/html/
 COPY scripts/ /opt/previse/scripts/
@@ -24,12 +24,19 @@ COPY config/sshd_config /etc/ssh/sshd_config
 COPY config/mysql.cnf /etc/mysql/mysql.conf.d/zz-previse.cnf
 COPY flags/user.txt /opt/previse/seed/user.txt
 COPY flags/root.txt /opt/previse/seed/root.txt
+COPY flags/http_response.txt /opt/previse/seed/http_response.txt
+COPY flags/backup.txt /opt/previse/seed/backup.txt
+COPY flags/www_data.txt /opt/previse/seed/www_data.txt
 
 RUN set -eux; \
     useradd --create-home --home-dir /home/m4lwhere --shell /bin/bash m4lwhere; \
     echo 'm4lwhere:ilovecody112235!' | chpasswd; \
     install -o m4lwhere -g m4lwhere -m 0400 /opt/previse/seed/user.txt /home/m4lwhere/user.txt; \
     install -o root -g root -m 0600 /opt/previse/seed/root.txt /root/root.txt; \
+    install -o root -g root -m 0644 /opt/previse/seed/http_response.txt /opt/previse/http_response.flag; \
+    install -o root -g root -m 0644 /opt/previse/seed/backup.txt /opt/previse/backup-extra/deployment-notes.txt; \
+    install -d -o www-data -g www-data -m 0700 /var/www/.private; \
+    install -o www-data -g www-data -m 0400 /opt/previse/seed/www_data.txt /var/www/.private/processing.flag; \
     install -o root -g root -m 0755 /opt/previse/scripts/access_backup.sh /opt/scripts/access_backup.sh; \
     install -o root -g root -m 0644 /opt/previse/scripts/log_process.py /opt/scripts/log_process.py; \
     printf 'Defaults:m4lwhere !env_reset\nDefaults:m4lwhere !secure_path\nm4lwhere ALL=(root) /opt/scripts/access_backup.sh\n' > /etc/sudoers.d/previse-m4lwhere; \
