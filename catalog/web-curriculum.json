@@ -4226,7 +4226,7 @@
       ],
       "lab_ci_status": "partial",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48510404613",
-      "note": "Web 专项 Challenge「字体交付」与累计 Linux Privilege Escalation Challenge「VariaType」复用同一目标。Portal 历史凭据修正、测试文件排除、正常交付/Cron 隔离及浏览器验收均已完成；同步 main 后待在合并提交上重新运行完整 CI。原始 Flask 私有源码不可得，普通业务层重建边界见 README。",
+      "note": "Web 专项 Challenge「字体交付」与累计 Linux Privilege Escalation Challenge「VariaType」复用同一目标。Portal 历史凭据修正、测试文件排除、普通交付/Cron 隔离、浏览器验收和玩家侧完整链已通过本轮同步后的 CI；原始 Flask 私有源码不可得，普通业务层重建边界见 README。",
       "variant_profile": {
         "technology": "Debian 12, Python 3.11, Flask 3.0.3, FontTools 4.50.0, FontForge 20230101 at a pinned upstream commit, PHP-FPM 8.2, Nginx, setuptools 78.1.0 and OpenSSH",
         "initial_discovery": "A public variable-font generator and a separate client validation portal share a delivery workflow. Inspect the public services, virtual hosts and client-facing records.",
@@ -4282,7 +4282,7 @@
           "root_openssh_public_key_authentication",
           "exact_user_and_root_flag_manifest_comparison",
           "challenge_answer_and_release_manifest_consistency",
-          "generated_challenge_writeup_consistency"
+          "independent_challenge_writeups_scope_and_answer_consistency"
         ]
       }
     }
