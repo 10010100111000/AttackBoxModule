@@ -54,6 +54,9 @@ jobs:
           bash -n labs/paper/tests/polkit-poc.sh
           bash -n labs/paper/tests/web-smoke.sh
           bash -n labs/paper/tests/user-e2e.sh
+          bash -n labs/paper/tests/polkit-copy.sh
+          bash -n labs/paper/tests/polkit-run.sh
+          bash -n labs/paper/tests/polkit-root-check.sh
 
       - name: Check JavaScript syntax
         run: |

@@ -65,6 +65,29 @@ jobs:
           TARGET_IP="$TARGET_IP" bash labs/paper/tests/web-smoke.sh
           TARGET_IP="$TARGET_IP" bash labs/paper/tests/user-e2e.sh
 
+      - name: Copy the upstream Polkit proof-of-concept to the target
+        run: |
+          set -euo pipefail
+          TARGET_IP="$(docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' paper-smoke)"
+          PASSWORD="$(cat "$RUNNER_TEMP/paper-dwight-password")" TARGET_IP="$TARGET_IP" bash labs/paper/tests/polkit-copy.sh
+
+      - name: Exercise the target's local authorization race
+        run: |
+          set -euo pipefail
+          TARGET_IP="$(docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' paper-smoke)"
+          for attempt in $(seq 1 5); do
+            PASSWORD="$(cat "$RUNNER_TEMP/paper-dwight-password")" USER=dwight TARGET_IP="$TARGET_IP" bash labs/paper/tests/polkit-run.sh || true
+          done
+
+      - name: Verify administrator access and exact Root Flag
+        env:
+          PASSWORD: PaperAdmin!23
+          ADMIN_PASSWORD: PaperAdmin!23
+        run: |
+          set -euo pipefail
+          TARGET_IP="$(docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' paper-smoke)"
+          TARGET_IP="$TARGET_IP" bash labs/paper/tests/polkit-root-check.sh
+
       - name: Show logs on failure
         if: failure()
         run: docker logs paper-smoke || true
