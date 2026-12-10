@@ -44,10 +44,22 @@ Two independent targets are provided:
 
 The immutable release is recorded in `flags/releases/0.1.0.json`. The target image bakes in the same values as the Challenge answers. Container startup does not generate or rotate flags.
 
-## Current verification
+## Verification
 
-Engineering workflow: [VariaType build and runtime smoke #48497623461](https://github.com/10010100111000/AttackBoxModule/actions/runs/48497623461) passed on commit `e1979907d6f0cb4e5c15859161f9155cbe97168c`.
+<badge>Verified</badge>
 
-The passing checks cover the image build, service health, pinned component versions, privilege configuration, ordinary Web routes, portal sign-in, exposed Git metadata, the portal file-read behavior, a real variable-font generation and download, generated Writeup consistency, and release/Challenge Flag equality.
+The dedicated workflow [VariaType build and runtime smoke #48507682950](https://github.com/10010100111000/AttackBoxModule/actions/runs/48507682950) passed on commit `3718761e7a28b2bad0548744e967fc60b43b1925`.
 
-**The three vulnerability boundaries and complete player-side User-to-Root chain have not yet passed independent exploitation E2E.** This Lab is therefore still in progress and must not be marked fully accepted or merged until that evidence exists.
+The run verifies:
+
+- Single-container image build, health and service startup.
+- Exact FontTools, FontForge and setuptools vulnerable versions/source commit.
+- Public website routes, portal login, delivery listing, exposed Git history and authenticated file-read behavior.
+- Normal DesignSpace upload, real variable-font generation and download.
+- Independent player-side User-to-Root chain using only HTTP and SSH from the test client. The test recovers the portal account from the exposed Git repository, uses the real file-processing workflow and scheduled worker, retrieves the User Flag through the portal and verifies the Root Flag over SSH.
+- Exact User/Root Flag equality with the immutable release Manifest and Challenge answers.
+- Generated Challenge Writeup consistency.
+
+The player-side test does not use `docker exec`, container filesystem mounts, direct database access or a test-only Flag endpoint to retrieve either Flag. Docker is used only by the workflow to build, start, inspect health and clean up the target.
+
+The original private Flask application source was not publicly available; the ordinary application glue is an independent reconstruction. The vulnerable FontTools, FontForge and setuptools components are genuine upstream implementations at the pinned affected versions. The Lab is ready for PR review; no merge or GHCR publication has been performed.
