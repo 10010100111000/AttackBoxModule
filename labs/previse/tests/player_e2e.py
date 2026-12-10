@@ -137,12 +137,13 @@ def main():
     # Offline recovery uses the target's MD5Crypt implementation and a tiny test wordlist.
     with tempfile.TemporaryDirectory() as temp:
         hash_file = Path(temp) / "hashes.txt"
-        (Path.home() / ".john").mkdir(exist_ok=True)
+        pot_file = Path(temp) / "john.pot"
         hash_file.write_text("m4lwhere:" + password_hash + "\n")
         subprocess.run(
             [
                 "john",
                 "--format=md5crypt-long",
+                "--pot=" + str(pot_file),
                 "--wordlist=" + str(LAB / "tests/wordlist.txt"),
                 str(hash_file),
             ],
