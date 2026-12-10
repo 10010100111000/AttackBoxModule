@@ -58,7 +58,7 @@ Joomla 官方 4.2.6 包含 \`robots.txt.dist\`，其标准规则列出 \`/admini
 - Pinned commit: \`a836d9c332147480833623df45ee0a7470f7160f\`
 - Owl Carousel 2.3.4 pinned revision: \`af851f9b567630d115930abd5480ffebccc72372\`
 
-重建后的公开页面包括 index、about、do、portfolio 和 contact。导航、静态资源、newsletter 表单、contact 表单和无效输入拒绝由独立 smoke 测试验证。表单将记录写入文档根目录之外的 JSONL 文件；不声称实现邮件发送或真正的 newsletter 投递。
+重建后的公开页面包括 index、about、do、portfolio 和 contact。将模板中的通用 demo@gmail.com 替换为 hello@devvortex.test，使玩家可以从正常的业务联系信息推断基础域名；Challenge 本身不直接提供任何主机名。导航、静态资源、newsletter 表单、contact 表单和无效输入拒绝由独立 smoke 测试验证。表单将记录写入文档根目录之外的 JSONL 文件；不声称实现邮件发送或真正的 newsletter 投递。
 
 ## Flag 与攻击者边界
 
