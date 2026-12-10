@@ -158,10 +158,10 @@ Redis 在该应用中用于共享审阅任务、请求历史和其他跨进程�
 - 为每个 HTML 响应生成新的、不可预测的 nonce。
 - 确保响应 HTML 中的 nonce 属性与同一响应的 CSP Header 一一对应。
 - 不要跨响应缓存包含固定 nonce 的 CSP Header 或 HTML；如需缓存页面，应在响应生成阶段安全地替换每次请求的 nonce。
-- 不要向未授权访客开放包含敏感请求头的请求历史。记录请求时应删除或脱敏 `Cookie`、`Authorization` 等敏感 Header。
+- 不要向未授权访客开放管理员审阅产生的请求历史。记录请求时应删除或脱敏 `Cookie`、`Authorization` 等敏感 Header 和 Body 字段。
 - 对管理员审阅功能进行隔离，并限制访客提交内容可以访问的资源和应用路由。
 
-仅设置 Cookie 的 `HttpOnly` 不能修复本题的请求头日志泄露问题，因为浏览器仍会自动发送 Cookie。
+`HttpOnly` 可以阻止脚本通过 `document.cookie` 读取 Cookie，但不能修复 CSP nonce 重用或 Stored XSS 本身；它是纵深防御的一部分，不能替代对脚本执行和审阅隔离的修复。
 
 ## 9. 关键实现位置
 
