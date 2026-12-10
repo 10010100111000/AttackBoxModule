@@ -103,9 +103,44 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": "forgot",
-    "note": "Forgot is implementation-complete on its dedicated branch. Full CI #92 passed the independent two-Flag player chain, Host-header reset callback, Varnish authenticated cache disclosure, SSH access, exact TensorFlow Root Flag read/Manifest comparison, TensorFlow 2.6.4 patched-source negative control, normal business and restart persistence. Image 614,384,547 bytes; steady-state 430.0 MiB / 262 PIDs. Fast CI #33, Web Curriculum #2183, Writeup #468, image smoke #2086 and OverGraph regression #172 passed on the synchronized PR head. PR #263 is open; all 19 PR-triggered workflows passed and merge is awaiting explicit approval. Latest main 84b5e43 is the first parent of sync commit 544cb20; branch is 0 commits behind. No GHCR image has been published; Worker deployment and production VPN routing/ACL are not claimed.",
+    "recommended_next": "previse",
+    "note": "当前唯一制作目标为 HTB Previse（lab/htb-previse）。其余候选保持研究状态；完成正常业务、真实漏洞路径、独立玩家 E2E、Flag/Writeup/Curriculum 与镜像验收后再创建 PR。",
     "items": [
+      {
+        "platform": "htb",
+        "id": "previse",
+        "name": "Previse",
+        "status": "implementation_in_progress",
+        "priority": "P0",
+        "queue_order": 1,
+        "scope": "faithful_single_machine_reconstruction",
+        "source_url": "https://www.hackthebox.com/machines/previse",
+        "writeup_url": "https://0xdf.gitlab.io/2022/01/08/htb-previse.html",
+        "research_plan": "docs/research/HTB_PREVISE_RESEARCH.md",
+        "source_lock": "labs/previse/SOURCE-LOCK.md",
+        "branch": "lab/htb-previse",
+        "intended_stages": [
+          "HTTP Execute After Redirect exposes the account-creation workflow in the original 302 response body",
+          "Application account access downloads a database-backed website source backup and discloses local MySQL credentials",
+          "A real PHP exec() parameter injection yields the Apache service identity",
+          "The disclosed MySQL credential exposes a Unicode-salt MD5Crypt account hash; offline recovery and credential reuse yield SSH User",
+          "The sudo-authorized backup script resolves gzip/date through a PATH that the user can control, yielding target-container Root"
+        ],
+        "skill_mapping": [
+          "essential_skills.http-recon",
+          "essential_skills.proxy-repeater",
+          "auth_session.login-bypass",
+          "information_disclosure.backup-files",
+          "information_disclosure.config-leak",
+          "command_injection.basic-rce",
+          "service_pivot.ssh-credential"
+        ],
+        "note": "用户批准作为 Web 基础知识面补齐系列的首台。Source First 与单容器实现已启动；采用独立重建和训练专用凭据，不复用原题公开密码。Previse 不包含 SQLi、XSS 或上传 RCE。独立玩家 E2E 尚未通过，不能计入 validated curriculum。",
+        "merge_status": "implementation_in_progress",
+        "pr_number": null,
+        "merge_commit": null,
+        "verification": {}
+      },
       {
         "platform": "htb",
         "id": "forgot",
@@ -553,24 +588,18 @@
         }
       }
     ],
-    "selected_next_new_lab": "oouch",
+    "selected_next_new_lab": "previse",
     "active_lab": {
-      "id": "oouch",
-      "branch": "lab/htb-oouch",
-      "status": "pr_ready_for_review",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47752519387",
+      "id": "previse",
+      "branch": "lab/htb-previse",
+      "status": "implementation_in_progress",
+      "evidence": null,
       "challenges": [
-        "oouch-web",
-        "oouch-user",
-        "oouch-root"
+        "previse-web",
+        "previse-root"
       ],
-      "note": "PR #249 is ready for review. PR-head Run #111 passed full player-path, normal business, Flag, filesystem visibility, curriculum and generated writeup checks. The dedicated target image build #1936 passed. No merge or GHCR publication has occurred.",
-      "pull_request": {
-        "number": 249,
-        "url": "https://github.com/10010100111000/AttackBoxModule/pull/249",
-        "draft": true,
-        "merged": false
-      }
+      "note": "Source First 已完成初步证据核对；单容器目标和两个渐进 Challenge 已建立。构建与独立玩家 E2E 尚待执行。",
+      "pull_request": null
     }
   },
   "inventories": {
@@ -7586,13 +7615,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "07 Aug 2021",
-        "status": "not_reviewed",
+        "status": "implementation_in_progress",
         "existing_lab_id": null,
-        "priority": null,
-        "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "priority": "P0",
+        "queue_order": 1,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "用户已批准作为 Web 基础训练系列首台。已创建 lab/htb-previse；目标是 HTTP 302/响应体、认证边界、备份/配置泄露、Burp Repeater 与真实 PHP 命令注入。原题没有 SQLi；原始 sqli/sqli-insert 标签已移除。",
         "tags": [
           "execute-after-redirect",
           "burp",
@@ -7604,10 +7633,13 @@
           "path-hijack",
           "hashcat",
           "sudo",
-          "sqli",
-          "sqli-insert",
           "youtube",
-          "oscp-like-v2"
+          "oscp-like-v2",
+          "http-redirect",
+          "authentication-bypass",
+          "information-disclosure",
+          "ssh",
+          "md5crypt"
         ],
         "writeup_url": "https://0xdf.gitlab.io/2022/01/08/htb-previse.html"
       },
@@ -13685,6 +13717,10 @@
     "next_phase": "single_machine_reconstruction_then_evidence_based_consolidation",
     "user_approved_exception": "The frozen candidate set is not expanded proactively. A single additional source machine may be added only after explicit user approval; HTB CodePartTwo was explicitly approved on 2026-12-05."
   },
-  "selected_next_new_lab": "forgot",
-  "active_lab": null
+  "selected_next_new_lab": "previse",
+  "active_lab": {
+    "id": "previse",
+    "branch": "lab/htb-previse",
+    "status": "implementation_in_progress"
+  }
 }
