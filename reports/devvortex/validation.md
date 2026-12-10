@@ -4,50 +4,51 @@
 
 - Lab: `devvortex`
 - PR: [#273](https://github.com/10010100111000/AttackBoxModule/pull/273)
-- E2E-validated code commit: `0cfb38173e5c9c4df14fe2702ed46ad5413aa693`
-- Current PR head at this record: `1792f5676ba15f6ac4b61934226b8bff6c8ff9e7`
-- Current main snapshot: `94e0bcd7b6a312bc512871b404b85434a13910dd`
+- Final source and player-content E2E commit: `9eb7bdc165df9b48264b2d821e34712377ddb2e3`
+- Final dedicated E2E: [#48673589045](https://github.com/10010100111000/AttackBoxModule/actions/runs/48673589045)
+- Current main snapshot at review start: `94e0bcd7b6a312bc512871b404b85434a13910dd`
 
-The commits after the E2E-validated code commit only update the curriculum catalog and its generated coverage/inventory documents. They do not change the target image, Challenge, Writeup, exploit client, or Lab workflow.
+## Dedicated Devvortex E2E
 
-## PR checks
+**PASS** — Workflow run [#48673589045](https://github.com/10010100111000/AttackBoxModule/actions/runs/48673589045), on commit `9eb7bdc165df9b48264b2d821e34712377ddb2e3`.
 
-### Dedicated Devvortex E2E
+The run completed every step successfully:
 
-**PASS** [Workflow run #48670560395](https://github.com/10010100111000/AttackBoxModule/actions/runs/48670560395)
+1. Generate a fresh random TTP Flag and match the version Manifest, target seed and Challenge answer.
+2. Validate eight guided Questions, one Flag, exactly one Challenge bound to `lab: devvortex`, and the Chinese Challenge-specific Writeup.
+3. Confirm that player-visible Challenge text does not disclose either hostname, URL, hosts-file setup or the actual Flag.
+4. Syntax-check the independent players and release generator.
+5. Build the official Joomla 4.2.6 target image.
+6. Start the target on an isolated internal Docker network and pass its health check.
+7. Read the public Contact page and derive the base domain.
+8. Discover `dev.devvortex.test` by sending HTTP Host candidates from an independent unprivileged attacker container.
+9. Pass the five-page public business/navigation/form smoke test.
+10. From an independent HTTP attacker container, identify Joomla 4.2.6, read the real Joomla robots.txt, exploit the unauthenticated configuration disclosure, authenticate to the real administrator UI, save PHP through the genuine Cassiopeia template editor, verify `www-data`, and retrieve the exact random Web Flag.
 
-Verified on commit `0cfb38173e5c9c4df14fe2702ed46ad5413aa693`:
+Both attacker containers run as UID 65534 with all Linux capabilities dropped, `no-new-privileges`, memory/CPU/PID limits, and read-only mounted client scripts. The attacker does not mount the target filesystem, use the Docker socket, or use `docker exec` to retrieve the Flag.
 
-1. Generate a fresh random TTP Flag and match the version Manifest, seed and Challenge answer.
-2. Validate eight guided Questions, one Flag, exactly one Challenge bound to `lab: devvortex`, and the Challenge-specific Chinese Writeup.
-3. Confirm the player-visible Challenge does not disclose either hostname, URL, hosts-file setup or the actual Flag.
-4. Build the official Joomla 4.2.6 target.
-5. Start the target on an isolated internal Docker network and pass its health check.
-6. Read the public contact page, derive the base domain, and discover `dev.devvortex.test` by HTTP Host enumeration.
-7. Pass the five-page public business/navigation/form smoke test.
-8. From an independent HTTP attacker container, retrieve the real Joomla configuration, authenticate to the administrator UI, save PHP through the genuine Cassiopeia template editor, verify `www-data`, and retrieve the exact random Web Flag.
+The final E2E image size was **155,945,941 bytes** (approximately 148.7 MiB).
 
-The image size reported by this E2E was 155,945,731 bytes. The attacker did not mount the target filesystem, use the Docker socket, or use `docker exec` to retrieve the Flag.
+## Curriculum consistency
 
-### Lab image build and startup
+**PASS** — Workflow run [#48673588916](https://github.com/10010100111000/AttackBoxModule/actions/runs/48673588916).
 
-**PASS** [Workflow run #48670560320](https://github.com/10010100111000/AttackBoxModule/actions/runs/48670560320)
+The validator passed Academy taxonomy, Challenge binding, versioned Flag generator/answer consistency and the existing Lab inventory checks. The Devvortex catalog entry records one Web Challenge and the verified skills:
 
-The Devvortex image build and startup/health check passed. Image publication was skipped because this was a pull-request run; no claim is made that a new image was published.
+- `http_host.host-recon`
+- `information_disclosure.config-leak`
+- `information_disclosure.chain-credential`
 
-### Curriculum consistency
+## Image build and publication boundary
 
-**PASS** [Workflow run #48670560466](https://github.com/10010100111000/AttackBoxModule/actions/runs/48670560466)
+The dedicated E2E above rebuilt the real Joomla target and passed startup/health checks. The separate Lab image build/startup workflow also passed on the immediately preceding code commit: [#48672603237](https://github.com/10010100111000/AttackBoxModule/actions/runs/48672603237).
 
-The curriculum validation passed for the E2E-validated commit. The Devvortex catalog entry now records the vhost-recon and information-disclosure skills, the single Web Challenge, category mapping and E2E evidence. The inventory and skill-coverage documents were regenerated from the catalog.
+Image publication is skipped for pull-request events. This PR has not published a new GHCR image, changed Worker deployment, or performed a production rollout.
 
-## Current PR state
+## Scope and merge state
 
-A later automated curriculum commit `1792f5676ba15f6ac4b61934226b8bff6c8ff9e7` updated only:
-
-- `docs/EXISTING_WEB_LAB_INVENTORY.md`
-- `docs/LAB_SKILL_COVERAGE.md`
-
-The associated new workflow runs currently report `action_required` and expose no jobs. This is recorded as an unresolved GitHub Actions state, not as a test failure and not as a pass. The target implementation itself remains covered by the passing E2E and image-build runs above.
-
-The PR remains open and unmerged. No Worker deployment or production rollout was performed.
+- The Challenge is Web-only and has one Web Flag.
+- No SSH, Linux user pivot, Apport or Root Flag was added.
+- The player Challenge and Writeup do not describe relationships to other Challenges.
+- Lab implementation/research notes remain under `reports/devvortex/`.
+- The PR remains open and unmerged pending the repository owner's merge decision.
