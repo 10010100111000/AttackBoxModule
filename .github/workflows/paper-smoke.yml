@@ -52,12 +52,18 @@ jobs:
           docker logs paper-smoke
           exit 1
 
+      - name: Install SSH password test helper
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq sshpass
+
       - name: Run independent HTTP and Rocket.Chat smoke
         run: |
           set -euo pipefail
           TARGET_IP="$(docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' paper-smoke)"
           test -n "$TARGET_IP"
           TARGET_IP="$TARGET_IP" bash labs/paper/tests/web-smoke.sh
+          TARGET_IP="$TARGET_IP" bash labs/paper/tests/user-e2e.sh
 
       - name: Show logs on failure
         if: failure()

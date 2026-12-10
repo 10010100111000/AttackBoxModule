@@ -53,6 +53,7 @@ jobs:
           bash -n labs/paper/bootstrap-rocketchat.sh
           bash -n labs/paper/tests/polkit-poc.sh
           bash -n labs/paper/tests/web-smoke.sh
+          bash -n labs/paper/tests/user-e2e.sh
 
       - name: Check JavaScript syntax
         run: |
