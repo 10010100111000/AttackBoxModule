@@ -36,10 +36,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install hash recovery and SSH test tools
+      - name: Install Python E2E dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y john python3-venv
+          sudo apt-get install -y python3-venv
           python3 -m venv .venv
           . .venv/bin/activate
           pip install --disable-pip-version-check requests paramiko
@@ -90,7 +90,12 @@ jobs:
           docker exec previse-e2e sh -lc '/usr/sbin/sshd -V 2>&1 || true'
 
       - name: Independent non-root player path
-        run: python3 labs/previse/tests/player_e2e.py
+        run: |
+          docker run --rm --network host \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            -w /workspace \
+            kalilinux/kali-last-release \
+            bash -lc 'apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y python3 python3-requests python3-paramiko john && python3 labs/previse/tests/player_e2e.py'
 
       - name: Restart target and verify persistence
         run: |
