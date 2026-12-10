@@ -35,4 +35,9 @@ for path in (repo / "challenges/variatype/writeup.md", repo / "challenges/variat
 assert "http://variatype.test" not in full_text
 assert "http://portal.variatype.test" not in full_text
 
+web_writeup = (repo / "challenges/variatype-web/writeup.md").read_text()
+assert "www-data" in web_writeup
+assert "FontForge" not in web_writeup and "setuptools" not in web_writeup
+assert "Steve" not in web_writeup and "Root" not in web_writeup
+
 print("VariaType release Manifest, cumulative Flag answers and Web knowledge question: PASS")
