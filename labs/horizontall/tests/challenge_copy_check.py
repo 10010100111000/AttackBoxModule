@@ -19,13 +19,13 @@ FLAG_IDS = {
     "user-flag": MANIFEST["flags"]["user"],
     "root-flag": MANIFEST["flags"]["root"],
 }
-EXPECTED_HINTS = {
+EXPECTED_PROMPTS = {
     "horizontall-stage-one": [
-        "提示：先从公开站点及其加载的资源入手，留意页面与服务端之间的联系。",
+        "提交本阶段取得的完整用户级 Flag。",
     ],
     "horizontall-stage-two": [
-        "提示：已有账户权限并不意味着主机检查已经结束；留意只能从本机访问的服务。",
-        "提示：内部应用返回的调试信息，可能包含比页面本身更多的环境线索。",
+        "提交上一阶段取得的完整用户级 Flag。",
+        "提交本阶段取得的完整系统级 Flag。",
     ],
 }
 # These are approved taxonomy terms and may appear in the public Tag field.
@@ -103,7 +103,7 @@ def main() -> None:
 
         quiz_blocks = re.findall(r"~~~quiz\s*\n(.*?)\n~~~", text, flags=re.S)
         expected_ids = declared.get(challenge_id)
-        expected_hints = EXPECTED_HINTS[challenge_id]
+        expected_prompts = EXPECTED_PROMPTS[challenge_id]
 
         if expected_ids is None:
             raise SystemExit(f"Missing flag mapping for {challenge_id}")
@@ -111,9 +111,9 @@ def main() -> None:
             raise SystemExit(
                 f"{path}: expected {len(expected_ids)} quiz blocks, found {len(quiz_blocks)}"
             )
-        if len(quiz_blocks) != len(expected_hints):
+        if len(quiz_blocks) != len(expected_prompts):
             raise SystemExit(
-                f"{path}: expected {len(expected_hints)} approved hints, found {len(quiz_blocks)} quiz blocks"
+                f"{path}: expected {len(expected_prompts)} prompt definitions, found {len(quiz_blocks)} quiz blocks"
             )
 
         answers = []
@@ -135,11 +135,9 @@ def main() -> None:
             if prompt_match is None or answer_match is None:
                 raise SystemExit(f"{path}: malformed flag quiz")
 
-            expected_prompt = "提交本阶段要求的 Flag。\n  " + expected_hints[index]
-            if prompt_match.group(1).strip() != expected_prompt:
+            if prompt_match.group(1).strip() != expected_prompts[index]:
                 raise SystemExit(
-                    f"{path}: quiz {index + 1} is missing its approved subtle hint "
-                    "or contains extra solution detail"
+                    f"{path}: quiz {index + 1} prompt differs from its approved concise copy"
                 )
             if re.search(r"(?m)^hint\s*:", block):
                 raise SystemExit(f"{path}: new Challenges must not use a separate hint field")
@@ -153,7 +151,7 @@ def main() -> None:
             )
 
     print("Challenge copy is neutral; approved taxonomy tags and Flag mappings passed.")
-    
+
 
 if __name__ == "__main__":
     main()
