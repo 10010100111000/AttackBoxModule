@@ -16,4 +16,4 @@ sshpass -p "$DWIGHT_PASSWORD" ssh -o StrictHostKeyChecking=no \
 
 grep -qx 'dwight' "$RUNNER_TEMP/paper-user-flag.txt"
 grep -Fq "$USER_FLAG" "$RUNNER_TEMP/paper-user-flag.txt"
-echo '[e2e] SSH User Flag passed using the credential discovered by the bot check'
+echo '[e2e] SSH User Flag passed using the isolated Lab test credential'
