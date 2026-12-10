@@ -117,6 +117,14 @@ RUN dnf -y --setopt=timeout=30 --setopt=retries=3 module enable php:7.2 mariadb:
     && dnf clean all \
     && rm -rf /var/cache/dnf /var/tmp/*
 
+# Minimal containers do not run systemd-sysusers; provide the D-Bus account
+# referenced by the CentOS system bus configuration explicitly.
+RUN if ! getent group messagebus >/dev/null 2>&1; then groupadd -r messagebus; fi \
+    && if ! getent passwd messagebus >/dev/null 2>&1; then \
+         useradd -r -M -g messagebus -d /var/lib/dbus -s /sbin/nologin messagebus; \
+       fi \
+    && getent passwd messagebus >/dev/null
+
 RUN curl -fsSL --retry 5 --connect-timeout 30 --max-time 600 \
       https://vault.centos.org/8.4.2105/BaseOS/x86_64/os/Packages/polkit-0.115-11.el8.x86_64.rpm \
       -o /tmp/polkit-0.115-11.el8.x86_64.rpm \

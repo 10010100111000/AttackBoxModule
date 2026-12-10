@@ -5,6 +5,7 @@ mysqladmin --protocol=socket -uroot ping --silent >/dev/null
 /usr/local/bin/mongo --quiet --host 127.0.0.1:27017 \
   --eval 'db.adminCommand({ping:1}).ok' 2>/dev/null | grep -q '^1$'
 
+getent passwd messagebus >/dev/null
 test -S /run/dbus/system_bus_socket
 dbus-send --system --dest=org.freedesktop.DBus --type=method_call \
   --print-reply / org.freedesktop.DBus.ListNames >/dev/null 2>&1
