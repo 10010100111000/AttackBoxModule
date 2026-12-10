@@ -24,7 +24,7 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 mkdir -p /run/dbus /run/sshd /var/lib/mysql /var/lib/mongodb /var/log/mongodb /var/lib/paper
-chown messagebus:messagebus /run/dbus
+chown dbus:dbus /run/dbus
 chown mysql:mysql /var/lib/mysql
 chown mongod:mongod /var/lib/mongodb /var/log/mongodb
 
