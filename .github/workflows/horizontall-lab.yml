@@ -27,6 +27,13 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install pinned Chromium browser test runtime
+        run: |
+          npm install --prefix "$RUNNER_TEMP/horizontall-browser" --no-save --no-audit --no-fund playwright@1.50.1
+          "$RUNNER_TEMP/horizontall-browser/node_modules/.bin/playwright" install --with-deps chromium
       - uses: docker/setup-buildx-action@v3
       - name: Verify versioned Flags and Challenge answers
         run: |
@@ -41,7 +48,8 @@ jobs:
         run: |
           set -euo pipefail
           trap 'if [ -n "${SSH_PID:-}" ]; then kill "$SSH_PID" 2>/dev/null || true; fi; docker logs horizontall-ci || true; docker rm -f horizontall-ci >/dev/null 2>&1 || true' EXIT
-          docker run -d --name horizontall-ci -p 127.0.0.1:18080:80 -p 127.0.0.1:18022:22 horizontall-lab:ci
+          docker run -d --name horizontall-ci -p 127.0.0.1:18080:80 -p 127.0.0.1:80:80 -p 127.0.0.1:18022:22 horizontall-lab:ci
+          printf '127.0.0.1 horizontall.test api-prod.horizontall.test\n' | sudo tee -a /etc/hosts >/dev/null
 
           for attempt in $(seq 1 180); do
             state="$(docker inspect --format '{{.State.Status}}' horizontall-ci)"
@@ -53,6 +61,7 @@ jobs:
           test "$(docker inspect --format '{{.State.Health.Status}}' horizontall-ci)" = healthy
 
           python3 labs/horizontall/tests/smoke.py http://127.0.0.1:18080
+          node labs/horizontall/tests/browser_smoke.js http://horizontall.test
           python3 labs/horizontall/tests/admin_login_smoke.py http://127.0.0.1:18080
           test -z "$(docker exec horizontall-ci mariadb --protocol=socket -uroot strapi -Nse "SELECT IFNULL(resetPasswordToken, '') FROM strapi_administrator WHERE email='admin@horizontall.test'")"
           python3 labs/horizontall/tests/admin_reset_negative_smoke.py http://127.0.0.1:18080

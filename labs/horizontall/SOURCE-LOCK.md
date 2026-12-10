@@ -4,7 +4,8 @@
 
 - Reference machine: Horizontall, Linux / Easy, released 2021-08-28.
 - Original public ports: TCP 22 (OpenSSH 7.6p1 Ubuntu 4ubuntu0.5) and TCP 80 (Nginx 1.14.0 Ubuntu).
-- Original site is a static Vue.js application. The compiled JavaScript reveals the API virtual host.
+- Original site is a static Vue.js application. The compiled JavaScript reveals the API virtual host and requests public review records from Strapi.
+- The reconstruction now bundles the genuine Vue 2.6.14 runtime locally, calls the actual `/reviews` endpoint from the browser, and renders the three original public review records. The page layout remains a reconstruction, not a byte-for-byte copy.
 - Original internal listeners include Strapi 127.0.0.1:1337, MySQL 127.0.0.1:3306 and Laravel 127.0.0.1:8000.
 - Original Strapi process account is UID 1001 with home `/opt/strapi`; its application directory is `/opt/strapi/myapi`.
 - Original developer account is UID 1000. It is not the SSH foothold used by the intended path.
@@ -103,5 +104,5 @@ The MariaDB substitute must pass the real Strapi Bookshelf integration tests. Th
 - Runtime acceptance covers Strapi startup and admin login, no seeded reset token, rejection of an ordinary invalid recovery code, source fingerprints, SSH key access and forwarding, Laravel debug disclosure, Ignition HTTP route registration, a benign `MakeViewVariableOptionalSolution` write to a disposable `/tmp` fixture, Flag file contents and permissions, listener boundaries, image build and restart recovery.
 - Reference resource sample: CI run 48469501355 measured an image size of 525,515,460 bytes (approximately 501.1 MiB), 230.8 MiB steady-state memory and 50 PIDs on the GitHub Actions runner.
 - Not yet accepted: the real Strapi HTTP reset-and-login chain, Strapi plugin-install command injection to the `strapi` process, and Ignition PHAR deserialization to Root Flag. Do not treat source fingerprints, ORM unit tests, route validation, or a benign Ignition solution write as proof of these exploit chains.
-- Packaging deviations remain explicit: Debian 11 instead of Ubuntu 18.04, MariaDB 10.5 instead of MySQL 5.7.35, and a reconstructed static frontend / Laravel profile view where original source files were unavailable.
+- Packaging deviations remain explicit: Debian 11 instead of Ubuntu 18.04, MariaDB 10.5 instead of MySQL 5.7.35, and a reconstructed Vue 2.6.14 frontend layout / Laravel profile view where original source files were unavailable.
 - Do not mark the Lab release-ready, publish an image, or open the final PR until the exploit-chain acceptance requirements above are met.

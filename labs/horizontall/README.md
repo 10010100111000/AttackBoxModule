@@ -1,8 +1,8 @@
 # Horizontall — single-container Linux Lab
 
-**Latest full engineering CI:** run [#48469501355](https://github.com/10010100111000/AttackBoxModule/actions/runs/48469501355) passed on commit `ad3caef76d69d60025e81604cccf1b899ecb0627`.
+**Latest full engineering CI before browser acceptance:** run [#48472824165](https://github.com/10010100111000/AttackBoxModule/actions/runs/48472824165) passed on commit `95539615b336bb644cdb113773ddf9fe0cb79831`. A pinned Chromium-based UI acceptance step is being added.
 
-**Verified scope:** versioned Flag/Challenge mapping, concise public copy and approved taxonomy tags, Docker build, runtime health, public site/API behavior, Strapi admin bootstrap/login and protected route, Bookshelf 0.15.2 object-filter behavior, vulnerable-source fingerprints, SSH key access and local forwarding, Laravel debug disclosure, Ignition route/health checks, benign solution write, Flag permissions/content, listener boundaries and restart recovery.
+**Verified scope:** versioned Flag/Challenge mapping, concise public copy and approved taxonomy tags, Docker build, runtime health, public site/API behavior, Strapi admin bootstrap/login and protected route, Bookshelf 0.15.2 object-filter behavior, Vue 2.6.14 frontend loading, three seeded review records, CORS response contract, SSH key access and local forwarding, Laravel debug disclosure, Ignition route/health checks, benign solution write, Flag permissions/content, listener boundaries and restart recovery. A real Chromium DOM test is being added to verify cross-origin fetch and rendered reviews.
 
 **Acceptance boundary:** engineering/runtime acceptance only. The real Strapi HTTP password-reset exploit, authenticated plugin-install command injection to the `strapi` process, and Ignition PHAR deserialization to the Root Flag remain **unverified end-to-end**. The passing CI must not be represented as full-chain acceptance.
 
@@ -56,7 +56,7 @@ The original Laravel source tree was not publicly available. This Lab uses the g
 | Monolog | 2.7.0 | Explicit compatibility pin for the intended PHAR gadget chain; checked against the generated Composer lock |
 | Base OS | Debian 11 Bullseye | Packaging deviation from original Ubuntu 18.04 |
 | Nginx / OpenSSH | Debian Bullseye packages | Newer distro package versions; not the vulnerability source |
-| Public frontend | Original site: Vue.js | Lightweight HTML/CSS/JS reconstruction; preserves the API-host discovery clue but is not a byte-for-byte Vue build |
+| Public frontend | Original site: Vue.js | Reconstructed business UI using the genuine Vue 2.6.14 runtime; loads the real Strapi reviews API and renders its three seeded records. Layout/content are not claimed byte-for-byte identical |
 
 The final image must report the versions it actually contains. Do not describe MariaDB as MySQL 5.7 or Debian as Ubuntu 18.04.
 
