@@ -161,7 +161,7 @@ def main():
         subprocess.run(
             [
                 "john",
-                "--format=md5crypt-long",
+                "",
                 "--wordlist=" + str(LAB / "tests/wordlist.txt"),
                 str(hash_file),
             ],
@@ -175,7 +175,7 @@ def main():
             [
                 "john",
                 "--show",
-                "--format=md5crypt-long",
+                "",
                 str(hash_file),
             ],
             check=False,
