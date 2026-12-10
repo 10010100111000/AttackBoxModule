@@ -71,3 +71,12 @@ https://github.com/10010100111000/AttackBoxModule/actions/runs/48519024513
 - CI 检查 docker history --no-trunc 与运行时 /etc、/opt、/var/www、/home、/root，均不得包含 SSH 训练明文口令。
 - config.php 中的 MySQL 连接凭据仍然是刻意保留的原题配置泄露目标；它与 SSH 训练口令不同，并由玩家从实际可下载的站点备份中发现。
 - GHCR 未发布；自动 push 发布规则排除 Previse，只有显式 workflow dispatch 才能发布。没有 Worker 或生产 VPN 变更。
+
+## 合并与发布状态
+
+- PR #269 已通过 Squash Merge 合并到 main：`134f02c3a031530ce91c721de17454174f924ce6`。
+- PR-head 专用完整玩家 E2E #126 通过：https://github.com/10010100111000/AttackBoxModule/actions/runs/48520720822
+- PR-wide 全仓回归：23/23 检查全部通过。
+- 合并后主分支 Web Curriculum consistency 通过：https://github.com/10010100111000/AttackBoxModule/actions/runs/48522300203
+- 合并后镜像构建工作流通过：https://github.com/10010100111000/AttackBoxModule/actions/runs/48522300178；Build 成功，但 Publish built image 步骤按策略跳过。
+- GHCR 仍未发布；只有显式 workflow dispatch 才会发布。没有 Worker 或生产 VPN 变更。
