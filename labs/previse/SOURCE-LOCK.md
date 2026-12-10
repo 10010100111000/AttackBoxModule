@@ -59,3 +59,9 @@ https://github.com/10010100111000/AttackBoxModule/actions/runs/48506206461
 - CI 提交：657027034abf24af5ceb7b8c0d7abdb98ee16cff。
 
 后续仍需在同步最新 main 后执行全仓回归，再创建正式 PR；目前没有发布 GHCR 镜像。
+## Main branch synchronization
+
+- Latest main synchronized from b44f9aa5482fccbeb63090d41fc5cd8d6e409f58.
+- Merge commit: 27fc8cb660c2d55d847cb18d9bc5d8da6e563b76.
+- The Previse branch is now based on the current main history; `behind_by` is 0.
+- Post-sync Lab CI and repository regression are required before creating the final PR.
