@@ -108,6 +108,7 @@
 
 | Lab | PR / CI | 状态 | 说明 |
 |---|---|---|---|
+| Horizontall | [PR #270](https://github.com/10010100111000/AttackBoxModule/pull/270) / [post-foothold player CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/48520312075) | configured | Strapi 3 + Laravel/Ignition 单容器重建；工程构建、Chromium、独立攻击端 SSH User Flag 与 Laravel 本机转发已通过。Strapi 正向密码重置、插件安装 foothold、Ignition PHAR 到 Root Flag 仍待人工验证；课程状态保持 partial。 |
 | Underpass | [PR #135](https://github.com/10010100111000/AttackBoxModule/pull/135)、[分阶段 Flag E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988291072)、[subscriber CRUD 验收](https://github.com/10010100111000/AttackBoxModule/actions/runs/47574027186)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47575374564) | configured | 原生 daloRADIUS + SNMP/MariaDB/SSH/Mosh；User（SSH）和 Root（Mosh UDP/PTY）两枚 Flag 的分阶段验证通过。PR #236 补充 subscriber 创建、编辑、删除表单与服务 smoke。完整 SNMP 凭据发现链仍未重跑，因此全链状态保持 configured。GHCR 已更新 `underpass-latest` 和 `underpass-sha-f0cb0bc81c15`，digest `sha256:f21ff6c0c924909309521771193c3d647b561765930b9de120dfa00936eb0a97`。 |
 
 
