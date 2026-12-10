@@ -11,9 +11,9 @@
 
 - **70 台 Lab**
 - **30 台统一 E2E 通过**
-- **34 台专用完整攻击链 CI 通过**
+- **35 台专用完整攻击链 CI 通过**
 - **3 台专用分段利用 E2E 通过**
-- **3 台待完成**
+- **2 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
 - 旧字段 `lab_ci_status`：65 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
@@ -24,7 +24,7 @@
 - **65 / 68 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **90 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **195 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 26 / 31 个主题。
+- **200 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 26 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -78,6 +78,7 @@
 | Perfection | [完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47167560639) | 单容器 Ubuntu 22.04；真实 Ruby/Sinatra ERB SSTI 通过换行过滤绕过取得 User Flag，读取邮件密码策略与 SQLite SHA-256 后用 Hashcat 掩码恢复凭据，真实 SSH 登录并通过 sudo 取得 Root Flag。普通页面、计算器、完整 HTTP→Hashcat→SSH→sudo 攻击链、重启与健康检查均通过。镜像 68,073,528 bytes，运行内存 42.74 MiB，11 PIDs；GHCR `perfection-latest` 与 `perfection-sha-ecd70237353b` 已发布，digest `sha256:da58d2a274cf1bf32b05c0e9454a54e5cd9ce3340c500e7c6163d9066b28a0b3`。CI Susan 哈希使用合法短数字 fixture，差异记录在 source-lock.json。 |
 | Photobomb | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46189363495) |
 | Precious | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/45902207628) |
+| Previse | [独立玩家完整攻击链、桌面 Chromium 与镜像安全 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/48519024513) / [PR #267](https://github.com/10010100111000/AttackBoxModule/pull/267) / [PR #268](https://github.com/10010100111000/AttackBoxModule/pull/268) / [PR #269](https://github.com/10010100111000/AttackBoxModule/pull/269) | 五枚独立 Flag、七道 Quiz、三个累计 Challenge。HTTP 302 原始响应、备份/配置泄露、PHP exec 命令执行、Unicode MD5Crypt 登录/离线恢复、SSH User、sudo PATH Root 全链通过；正常账户、Files、三种日志导出、桌面 Chromium、重启权限、MySQL 回环隔离和镜像/运行时明文口令扫描全部通过。镜像 129,394,227 bytes，稳态 198.9 MiB / 37 PIDs。GHCR 未发布；Worker 不在本次验收范围。 |
 | Previous | [四阶段完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47154889678) | Next.js 15.2.2 Middleware 授权绕过 -> 下载路径遍历（相邻 `flag2.txt`）-> 编译后 NextAuth 凭据 -> SSH User -> sudo Terraform Provider symlink Root。单目标 Ubuntu 22.04，镜像 154,089,873 bytes，运行内存 50.59 MiB，18 PIDs；四枚版本化 Flag 与五道 Challenge 一致。PR #189 已合并 main。 |
 | Principal | [PR #258 merged](https://github.com/10010100111000/AttackBoxModule/pull/258) / [最终三阶段玩家路径、Chromium、重启复验与 6.3.3 修复对照](https://github.com/10010100111000/AttackBoxModule/actions/runs/47932664903) / [main GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47978302542) | **完整链已合并 main 并发布 1.0.0。** 单台 Linux Docker 目标、三道渐进 Challenge 与三枚 Flag：raw JSON claims JWE 管理员访问 → svc-deploy 凭据复用和真实 SSH User → deployers 组读取 SSH CA 私钥并签发 root 证书。桌面 Chromium、完整玩家攻击链、重启后复验及 pac4j-jwt 6.3.3 修复对照均通过。GHCR：`ghcr.io/10010100111000/attackbox-labs:principal-latest`、`ghcr.io/10010100111000/attackbox-labs:principal-sha-c6492af89018`；digest `sha256:9ad53f585b907cdfcef1b609f615553ec290926b9d098a9f68e4fb539e0d8476`。PR #252 的 Web-only 0.1.0 历史镜像保留不变。原 HTB 应用源码未公开，门户业务为独立重建；Worker 部署不在本次验收范围。 |
 | Race | [Race Web + Linux 历史 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699)、[PR #236 浏览器业务 + 全链 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/47574027090)、[主分支镜像发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47575374564) | PR #236 已合并。真实 Mailpit 密码重置邮件、Chromium/Grav Admin 页面创建、编辑、公开渲染、删除、FinderJS 移除及重启持久性均通过；Web/User/Root 1.1.0 完整攻击链同次 CI 通过。**发布门槛事故：合并时旧共享工作流意外自动发布了 `race-latest` 和 `race-sha-f0cb0bc81c15`，digest `sha256:ec3ebf11dbfc70162f8cd09171e8f7ece1c90faf2b0051b4d3e907375397e2b3`。这不是有意批准的发布。主分支已在提交 `7bdddb87f873` 增加保护：后续 push 不再自动发布 Race，只有显式手动 dispatch 才能发布。现有 GHCR 标签仍在，若要撤回需在 GHCR 手动删除对应 package version。 |
@@ -112,7 +113,7 @@
 
 
 | Strutted | [PR #213](https://github.com/10010100111000/AttackBoxModule/pull/213)、[分阶段 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/47365660283)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47366366140) | configured | Web、SSH 与 tcpdump Root 阶段分别通过独立 CI；尚无一次连续 Web RCE → SSH → Root 玩家 E2E，因此保留 configured / partial。 |
-| Previse | [PR #267 merged](https://github.com/10010100111000/AttackBoxModule/pull/267) / [image-layer hardening PR #268](https://github.com/10010100111000/AttackBoxModule/pull/268) | configured | 单容器 Ubuntu 18.04；三枚 Web 教学 Flag、原题 SSH User / sudo PATH Root 两枚 Flag，三个累计 Challenge、七道 Quiz。原始玩家全链 E2E 已通过；当前复核重点为 Docker image layer 中的 Flag seed 与 SSH 凭据泄露修复，等待修复后 CI 复验。 |
+
 
 (../catalog/web-curriculum.json)。
 

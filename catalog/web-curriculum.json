@@ -4134,18 +4134,21 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "configured",
+      "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/previse-e2e.yml",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48508751403",
-      "note": "同步 main 后的 CI #87 已通过独立非特权玩家侧完整攻击链，验证五枚 Flag、正常业务、负面上传控制和重启持久性。validated_skills 仅记录玩家 E2E 直接验证的认证边界、备份/配置/凭据泄露、命令执行和 SSH 凭据链；HTTP 侦察与 Burp Proxy/Repeater 仍作为教学目标，不因自动化客户端测试而宣称已独立验收。七个事实 Quiz 与三个累计 Challenge 已同步；main behind_by=0，等待 PR-wide 回归。",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48519024513",
+      "note": "最终专用 CI #122 通过五枚独立 Flag 的非特权玩家完整攻击链、原题 Unicode-salt MD5Crypt Web 登录/离线恢复/SSH 凭据复用、正常账户与 Files 业务、三种日志格式、桌面 Chromium smoke、重启权限持久性、MySQL 回环隔离，以及镜像历史和运行文件系统的 SSH 明文凭据扫描。validated_skills 仅包含 E2E 直接验证的认证边界、备份/配置/凭据泄露、命令执行和 SSH 凭据链；HTTP 侦察与 Burp Proxy/Repeater 仍作为教学目标。五枚 Flag、七个事实 Quiz、三个累计 Challenge 与 Writeup 映射一致。GHCR 未发布，Worker 部署不在范围。",
       "variant_profile": {
         "technology": "Ubuntu 18.04; Apache 2.4.29; PHP 7.2.24 Bionic; MySQL 5.7.42 (original 5.7.35); OpenSSH 7.6p1-4ubuntu0.7 (original 4ubuntu0.3); Python 2.7.17",
         "initial_discovery": "HTTP response inspection, route enumeration and Execute After Redirect",
         "key_constraint_or_mechanism": "A redirect response is emitted without terminating PHP execution; a log delimiter is concatenated into exec(); a backup exposes local database credentials.",
         "attack_path": "HTTP raw 302 response review -> downloadable backup/config disclosure -> real PHP command injection as www-data -> MySQL Unicode MD5Crypt recovery -> SSH User -> sudo PATH Root",
         "incremental_learning_value": "Beginner Web-to-Host progression with five independent Flags and seven short factual Quizzes. Teaches HTTP response handling, authentication boundary, backup/config disclosure, PHP command execution and credential chaining; Linux User/Root remain separate cumulative Challenges.",
-        "confidence": "Full independent non-root player E2E passed in CI #87 after main synchronization; PR-wide regression and merge are pending."
-      }
+        "confidence": "Dedicated independent non-root player E2E #122 passed all five Flags, original MD5Crypt login/recovery, normal business, desktop Chromium smoke, restart permissions, private MySQL binding and runtime credential scan. PR-wide regression is running; no GHCR publication."
+      },
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48519024513",
+      "e2e_ci_commit": "76c46cc35efe98490a0dcbfaa49512de0d7eb25c"
     }
   ],
   "backlog": [

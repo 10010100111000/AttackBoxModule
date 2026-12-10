@@ -18,15 +18,16 @@ The target is one container. MySQL listens only on loopback and is not exposed a
 
 | Route | Normal behavior | Current verification |
 |---|---|---|
-| `/login.php` | Login form, invalid-login feedback and session creation | E2E: invalid login and valid login |
-| `/accounts.php` | Account creation form and account list | E2E: 302 response-body behavior and account creation |
-| `/index.php` | File-hosting landing page | Implemented; not separately asserted by the player E2E |
-| `/files.php` | Upload, list and delete database-backed files | E2E: upload, list, protected backup and delete guard |
-| `/download.php?file=<id>` | Download a file BLOB and record access | E2E: uploaded file and site backup downloads |
-| `/status.php` | Display application/database status and record counts | E2E: status page loads and renders |
-| `/file_logs.php` | Select a log-export format | E2E: page and supported options render |
-| `/logs.php` | Export access logs in the selected format | E2E: normal export and real command-execution boundary |
-| `/logout.php` | Destroy the current session | E2E: logout and post-logout request rejection |
+| /nav.php | Shared application navigation | E2E: direct response and desktop navigation |
+| /login.php | Login form, invalid-login feedback and session creation | E2E: invalid login, original m4lwhere MD5Crypt login and newly created account login |
+| /accounts.php | Account creation form and validation feedback | E2E: unauthenticated 302 response body, input validation, account creation and duplicate rejection |
+| /index.php | File-hosting landing page | E2E: unauthenticated 302 body and authenticated page; desktop navigation |
+| /files.php | Upload, list and delete database-backed files | E2E: unauthenticated 302 body, upload, list, download, ordinary deletion and protected backup deletion guard |
+| /download.php?file=<id> | Download a file BLOB and record access | E2E: unauthenticated access denied; authenticated uploaded-file and site-backup downloads |
+| /status.php | Display application/database status and record counts | E2E: unauthenticated 302 body, authenticated counts and desktop navigation |
+| /file_logs.php | Select a log-export format | E2E: unauthenticated 302 body, supported options and desktop form |
+| /logs.php | Export access logs in the selected format | E2E: unauthenticated access denied, comma/space/tab exports and real command-execution boundary |
+| /logout.php | Destroy the current session | E2E: logout and post-logout request rejection |
 
 The application keeps ordinary account, file, download and log workflows functional. The vulnerable authorization and command-execution behaviors are retained deliberately for the Lab; the normal upload path does not write files into Apache DocumentRoot or create a Web Shell.
 
@@ -49,11 +50,16 @@ Browse to `http://127.0.0.1:8080/login.php`. The application follows the origina
 
 ## Validation evidence
 
-- Post-main-sync CI #88: https://github.com/10010100111000/AttackBoxModule/actions/runs/48509482639
-- Independent non-root player E2E acquired all five Flags through their actual HTTP / permission boundaries.
-- Normal business, negative upload control, private MySQL binding and container restart persistence passed.
-- Image size: 129,374,337 bytes; steady-state memory: 199.4 MiB; process count: 38.
-- Main synchronization commit: `27fc8cb660c2d55d847cb18d9bc5d8da6e563b76`; branch is up to date with main.
+- Dedicated full-chain CI #122: https://github.com/10010100111000/AttackBoxModule/actions/runs/48519024513
+- An independent non-root player acquired all five distinct Flags through the intended HTTP, backup, Web-service identity, SSH User and sudo PATH Root boundaries.
+- The player E2E verifies the original Unicode-salt MD5Crypt account can authenticate to the PHP application, recovers the database hash offline, and reuses the recovered credential over real OpenSSH.
+- Normal business checks cover account validation/creation, database-backed file upload/download/delete, protected backup retention, status counts, all three log delimiters and logout.
+- A desktop Chromium smoke verifies login, navigation, file download/upload/delete, status, tab-delimited log export and logout.
+- Restart checks verify account/file persistence, User and Root access, and the intended ownership/modes of User, Root and www-data Flags.
+- MySQL binds to 127.0.0.1 only and has no player-facing port.
+- CI checks Docker image history and the running target filesystem for the plaintext SSH training password. Flag seed files use read-only BuildKit mounts; test fixtures are excluded from the build context.
+- Image size: 129,394,227 bytes; steady-state memory: 198.9 MiB; process count: 37.
+- No GHCR image has been published. Previse publication requires an explicit workflow dispatch; Worker deployment and production VPN routing are out of scope.
 
 ## Evidence and limitations
 

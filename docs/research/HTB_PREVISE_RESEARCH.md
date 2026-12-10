@@ -1,6 +1,6 @@
 # HTB Previse — 原题研究与制作计划
 
-> 状态：Source First 研究、单容器实现和五枚 Flag 的独立玩家侧 E2E 已完成；main 已同步，CI #88 的同步后验收通过。当前等待正式 PR 的全仓回归与合并。
+> 状态：Source First 研究、单容器实现、五枚 Flag 的独立玩家侧完整攻击链、正常业务和桌面 Chromium smoke 已完成；最终专用 CI #122 通过。PR #269 已进入全仓回归，尚未合并，也未发布 GHCR。
 
 ## 1. 机器身份与来源
 
@@ -100,7 +100,7 @@ HTB 官方简介明确描述了 Execute After Redirect、PHP `exec()` 命令注�
 目标不是只做几个漏洞入口。需要恢复并验证原题网站的普通业务闭环：
 
 - 登录、登出与会话状态。
-- 账户创建与账户列表。
+- 账户创建与输入校验反馈。
 - Files 页面、普通文件上传/下载、文件访问记录。
 - 网站状态页面。
 - 日志查看/导出功能。
@@ -128,11 +128,17 @@ Previse 是自定义 PHP 应用，不是可直接安装的知名 CMS。公开 Wr
 
 原题版本与当前构建版本的差异已记录在 labs/previse/SOURCE-LOCK.md。原题 MySQL 5.7.35、OpenSSH 4ubuntu0.3；当前 Bionic 构建实测 MySQL 5.7.42、OpenSSH 4ubuntu0.7。Apache 上游版本保持 2.4.29。PHP 的精确原题版本没有可靠证据，当前构建使用 PHP 7.2.24 Bionic 包。
 
-CI #88 已通过独立非特权玩家侧完整攻击链：五枚 Flag 全部经真实 HTTP / 权限边界取得；正常账户、文件上传下载、日志导出、站点备份、数据库私有绑定和容器重启持久性检查均通过。实测镜像 129,374,337 bytes，稳态内存 199.4 MiB，38 PIDs。
+实现保留原题的 HTTP 302 / Location 与响应体并存行为、账户创建边界、数据库 BLOB 文件存储、站点备份配置泄露、PHP exec() 命令执行、Unicode-salt MD5Crypt、SSH 凭据复用和 sudo PATH 搜索边界。正常上传仍然只是数据库文件，不会被写入可执行 Webroot；没有额外添加 SQLi、XSS、SSRF、XXE 或上传 Web Shell。
 
-证据：https://github.com/10010100111000/AttackBoxModule/actions/runs/48509482639
+最终专用 CI #122（https://github.com/10010100111000/AttackBoxModule/actions/runs/48519024513）通过：
+- 五枚独立 Flag 的非特权玩家完整链；
+- 原题 m4lwhere 账户的 PHP MD5Crypt 登录、离线哈希恢复和 SSH 凭据复用；
+- 正常账户、文件、备份、状态和三种日志导出业务；
+- 桌面 Chromium 登录、导航、下载、上传、删除、状态、日志导出和登出；
+- 重启持久性、Flag 所有权/权限、MySQL 回环绑定；
+- Docker 镜像历史与运行文件系统的 SSH 明文凭据扫描。
 
-原始完整 VM、完整原始备份二进制和 PHP/Python 的精确原机 patch 版本仍不可获得；这些属于明确记录的重建边界，不得声称字节级复刻。
+镜像为 129,394,227 bytes，稳态内存 198.9 MiB / 37 PIDs。GHCR 尚未发布，Worker 部署不在本次验收范围。
 
 ## 7. Flag 与渐进式 Challenge
 
@@ -272,14 +278,16 @@ Challenge 的拆分要在完整应用与利用路径实现后决定。可以采�
 
 ## 8. 制作验收门
 
-1. Source First：源码、静态资源、版本、许可证和重建边界记录完成。
-2. 正常业务：登录/登出、账户、Files、上传/下载、日志和状态页完成桌面浏览器验收。
-3. 漏洞真实性：302 响应体、认证缺陷、备份源代码泄露、数据库凭据、真实 PHP `exec()` 命令注入、MySQL 凭据读取、哈希恢复、SSH 和 sudo PATH 行为均由真实组件实现。
-4. Flag：版本化 Manifest、镜像种子、权限和 Challenge 答案一致。
-5. 玩家侧 E2E：独立非 root 攻击端完成 Web → User → Root，并精确读取两枚 Flag。
-6. 负面控制：正常上传的文件不可被当作可执行 PHP；错误 delimiter 被接受/拒绝的行为必须与真实实现一致；MySQL 不可从目标外部直接访问。
-7. 工程 CI：构建、启动、健康检查、资源测量、重启持久化、写作生成、课程映射和全仓回归通过。
-8. PR：所有验收完成后再创建/更新正式 PR；不提前发布 GHCR，不做 Worker 部署。
+- [x] Source First：原题组件、版本证据、公开来源、许可证边界与重建差异记录完成。
+- [x] 正常业务：登录/登出、账户创建、Files、上传/下载/删除、备份、状态和日志功能通过独立 HTTP 与桌面 Chromium 验收。
+- [x] 漏洞真实性：302 响应体、账户创建认证边界、备份源代码/配置泄露、真实 PHP exec() 命令注入、MySQL 凭据读取、MD5Crypt 恢复、SSH 和 sudo PATH 均由真实组件实现。
+- [x] Flag：五枚版本化 Flag、Manifest、镜像种子、三个累计 Challenge 答案和 Writeup 映射一致。
+- [x] 玩家侧 E2E：独立非 root 攻击端完成 Web → User → Root，并逐枚比对五个 Flag。
+- [x] 负面控制：普通上传文件不可执行；下载/日志导出在未认证时拒绝；MySQL 不可从目标外部直接访问。
+- [x] 工程 CI：构建、启动、健康检查、组件版本、镜像历史与运行文件系统凭据扫描、资源测量、重启持久性和桌面浏览器 smoke 全部通过。
+- [ ] PR-wide 全仓回归：PR #269 的全部必需检查完成前，不合并 main。
+- [ ] 合并与发布：只有全部 PR 检查通过后才自动合并；GHCR 仍需显式发布流程，不提前发布。
+
 
 ## 9. 与 Web 基础课程的关系
 
