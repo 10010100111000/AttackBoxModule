@@ -27,7 +27,7 @@ def receive_json(ws, timeout=2):
 
 
 def main():
-    if not re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", EXPECTED):
+    if not re.fullmatch(r"TTP\{[a-z2-7]{16}\}", EXPECTED):
         raise SystemExit("Expected per-instance Flag has an invalid format")
 
     print("[1/6] Inspect the public CSP response")
