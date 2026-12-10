@@ -26,6 +26,16 @@ def main() -> None:
     if machine.get("validated_skills") != []:
         raise SystemExit("Unverified Horizontall skills must not count as validated coverage")
 
+    expected_implemented = {
+        "auth_session.password-reset",
+        "command_injection.basic-rce",
+        "deserialization.dependency-gadget",
+        "information_disclosure.verbose-errors",
+        "api_testing.api-recon",
+    }
+    if set(machine.get("implemented_skills", [])) != expected_implemented:
+        raise SystemExit("Horizontall implemented skill mapping differs from the reviewed component set")
+
     known_skills = {
         skill["id"]
         for topic in competencies["topics"]
