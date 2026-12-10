@@ -1,0 +1,38 @@
+{
+  "name": "horizontall-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Horizontall Strapi API using the original vulnerable release",
+  "scripts": {
+    "develop": "strapi develop",
+    "start": "strapi start",
+    "build": "strapi build",
+    "strapi": "strapi"
+  },
+  "dependencies": {
+    "strapi": "3.0.0-beta.17.4",
+    "strapi-admin": "3.0.0-beta.17.4",
+    "strapi-utils": "3.0.0-beta.17.4",
+    "strapi-plugin-content-type-builder": "3.0.0-beta.17.4",
+    "strapi-plugin-content-manager": "3.0.0-beta.17.4",
+    "strapi-plugin-users-permissions": "3.0.0-beta.17.4",
+    "strapi-plugin-email": "3.0.0-beta.17.4",
+    "strapi-plugin-upload": "3.0.0-beta.17.4",
+    "strapi-hook-bookshelf": "3.0.0-beta.17.4",
+    "strapi-hook-knex": "3.0.0-beta.17.4",
+    "knex": "0.19.5",
+    "mysql": "2.18.1",
+    "purest": "2.0.1",
+    "request": "2.88.2",
+    "tough-cookie": "2.5.0",
+    "bookshelf": "0.15.2"
+  },
+  "strapi": {
+    "uuid": "a55da3bd-9693-4a08-9279-f9df57fd1817"
+  },
+  "engines": {
+    "node": ">=10.0.0",
+    "npm": ">=6.0.0"
+  },
+  "license": "MIT"
+}

@@ -9,19 +9,19 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **70 台 Lab**
+- **71 台 Lab**
 - **30 台统一 E2E 通过**
 - **35 台专用完整攻击链 CI 通过**
 - **3 台专用分段利用 E2E 通过**
-- **2 台待完成**
+- **3 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：65 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：65 台 `full_chain_ci`、6 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、222 个细分技能**，以 Lab 为单位统计。
-- **65 / 68 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
+- **65 / 69 台 Web Lab** 已声明细分技能；4 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **90 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
 - **200 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 26 / 31 个主题。
@@ -108,6 +108,7 @@
 
 | Lab | PR / CI | 状态 | 说明 |
 |---|---|---|---|
+| Horizontall | [PR #270](https://github.com/10010100111000/AttackBoxModule/pull/270) / [post-foothold player CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/48520312075) | configured | Strapi 3 + Laravel/Ignition 单容器重建；工程构建、Chromium、独立攻击端 SSH User Flag 与 Laravel 本机转发已通过。Strapi 正向密码重置、插件安装 foothold、Ignition PHAR 到 Root Flag 仍待人工验证；课程状态保持 partial。 |
 | Underpass | [PR #135](https://github.com/10010100111000/AttackBoxModule/pull/135)、[分阶段 Flag E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988291072)、[subscriber CRUD 验收](https://github.com/10010100111000/AttackBoxModule/actions/runs/47574027186)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47575374564) | configured | 原生 daloRADIUS + SNMP/MariaDB/SSH/Mosh；User（SSH）和 Root（Mosh UDP/PTY）两枚 Flag 的分阶段验证通过。PR #236 补充 subscriber 创建、编辑、删除表单与服务 smoke。完整 SNMP 凭据发现链仍未重跑，因此全链状态保持 configured。GHCR 已更新 `underpass-latest` 和 `underpass-sha-f0cb0bc81c15`，digest `sha256:f21ff6c0c924909309521771193c3d647b561765930b9de120dfa00936eb0a97`。 |
 
 

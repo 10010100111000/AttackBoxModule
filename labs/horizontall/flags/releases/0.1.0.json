@@ -1,0 +1,18 @@
+{
+  "lab": "horizontall",
+  "version": "0.1.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "user": "TTP{o7hj2vairvcsl52q}",
+    "root": "TTP{ybgllcito7riarc5}"
+  },
+  "locations": {
+    "user": "/home/developer/user.txt",
+    "root": "/root/root.txt"
+  },
+  "permissions": {
+    "user": "developer:developer 0444",
+    "root": "root:root 0400"
+  },
+  "notes": "Static release values are baked into the image."
+}
