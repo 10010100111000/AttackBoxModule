@@ -189,7 +189,7 @@
 | Medium | **Flustered** | 31 Jan 2022 | 待逐台审查 | uni-ctf, feroxbuster, wfuzz, vhosts, squid | [0xdf](https://0xdf.gitlab.io/2022/02/09/htb-flustered.html) |
 | Medium | **FluxCapacitor** | 16 Dec 2017 | 待逐台审查 | waf, wfuzz, sudo | [0xdf](https://0xdf.gitlab.io/2018/05/12/htb-fluxcapacitor.html) |
 | Medium | **Forge** | 11 Sep 2021 | 已有Lab | wfuzz, ssrf, feroxbuster, vhosts, filter | [0xdf](https://0xdf.gitlab.io/2022/01/22/htb-forge.html) |
-| Medium | **Forgot** | 12 Nov 2022 | 待逐台审查 | flask, burp, burp-proxy, varnish, cache | [0xdf](https://0xdf.gitlab.io/2023/03/04/htb-forgot.html) |
+| Medium | **Forgot** | 12 Nov 2022 | 完整链 E2E 通过，待 PR 合并 | flask, burp, burp-proxy, varnish, cache, tensorflow | [0xdf](https://0xdf.gitlab.io/2023/03/04/htb-forgot.html) |
 | Medium | **Format** | 13 May 2023 | 待逐台审查 | ffuf, subdomain, debian, feroxbuster, gitea | [0xdf](https://0xdf.gitlab.io/2023/09/30/htb-format.html) |
 | Medium | **Gavel** | 29 Nov 2025 | 候选库已有记录 | ubuntu, php, git-dumper, source-code, idor | [0xdf](https://0xdf.gitlab.io/2026/03/14/htb-gavel.html) |
 | Medium | **Giveback** | 01 Nov 2025 | 候选库已有记录 | ubuntu, debian, container, kubernetes, wordpress | [0xdf](https://0xdf.gitlab.io/2026/02/21/htb-giveback.html) |

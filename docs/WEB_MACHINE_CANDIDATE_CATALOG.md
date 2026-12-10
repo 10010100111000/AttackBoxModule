@@ -62,11 +62,11 @@
 > HTB 机器页面的难度和状态可能随平台更新。正式设计时重新核对机器页面、退役状态、原始 Writeup 和上游版本。
 
 
-### Forgot — research-ready, implementation gated
+### Forgot — full-chain CI passed, pending consolidated PR
 
 | Machine | Public difficulty / OS | Attack path and core value | Research result | Status |
 |---|---|---|---|---|
-| [Forgot](https://www.hackthebox.com/machines/forgot) | Medium / Linux | Host-header password-reset poisoning → admin review bot → Varnish Web Cache Deception of authenticated wildcard route → SSH → TensorFlow 2.6.3 unsafe expression evaluation | Adds a distinct cache-deception scenario (not Caption's cache poisoning). One-container Linux Docker topology is feasible; TensorFlow/Python/ML dependency compatibility and image size are high-risk gates. Skill mappings and acceptance gates: [research plan](research/HTB_FORGOT_RESEARCH.md). | ready_for_design; wait for Principal full-chain PR merge before implementation |
+| [Forgot](https://www.hackthebox.com/machines/forgot) | Medium / Linux | Host-header password-reset poisoning → administrator review → Varnish Web Cache Deception → SSH → TensorFlow 2.6.3 ML-review expression execution | Full two-Flag independent player E2E, normal business, external reset callback, clean-cache control, exact Root Flag/Manifest comparison, TensorFlow 2.6.4 patched-source negative control and restart persistence passed in [Full CI #84](https://github.com/10010100111000/AttackBoxModule/actions/runs/48469410354). Image 614,385,840 bytes; 430.1 MiB / 262 PIDs. Reconstruction boundaries: [research plan](research/HTB_FORGOT_RESEARCH.md) and `labs/forgot/SOURCE-LOCK.md`. | e2e_passed_pending_merge; one consolidated PR pending; GHCR not published |
 
 ## 4. OffSec Proving Grounds / PG Play 候选
 

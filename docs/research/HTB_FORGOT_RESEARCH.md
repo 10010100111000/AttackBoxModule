@@ -1,90 +1,112 @@
-# HTB Forgot — Research and Design Readiness
+# HTB Forgot — Research, Implementation and Acceptance
 
-Status: research-ready; implementation intentionally gated until the Principal full-chain branch is consolidated into one PR and merged.
+Status: implementation complete on \`lab/htb-forgot\`. Independent non-root player full-chain E2E passed in Full CI #84 (https://github.com/10010100111000/AttackBoxModule/actions/runs/48469410354). One consolidated PR is pending; no GHCR image has been published.
 
 ## Selection rationale
 
-Forgot is selected as the next Web-coverage Lab because it adds two distinct scenario families:
-- HTTP Host header password-reset poisoning.
+Forgot adds two connected Web security scenarios:
+- HTTP Host-header password-reset poisoning.
 - Web Cache Deception through a real Varnish shared cache and Flask wildcard routes.
 
-This is not a duplicate of Caption:
-- Caption focuses on cache poisoning: attacker-controlled unkeyed request data affects a shared cached response.
-- Forgot focuses on cache deception: a sensitive authenticated response is made cacheable through path handling and then disclosed to another user.
+It is not a duplicate of Caption:
+- Caption focuses on cache poisoning: unkeyed attacker-controlled request data affects a shared cached response.
+- Forgot focuses on cache deception: a sensitive authenticated response is made cacheable through path handling and then disclosed to another requester.
 
-## Source and behavior evidence
+## Source and fidelity
 
-Primary writeup: https://0xdf.gitlab.io/2023/03/04/htb-forgot.html
-Independent writeup/source transcript: https://github.com/0xh7ml/htb-wiki/blob/38e5d0d0abc6bf85a52586b4221219b0e4b4eb2b/raw/htb-forgot.md
+Primary writeup: https://0xdf.gitlab.io/2023/03/04/htb-forgot.html  
+Independent writeup/source transcript: https://github.com/0xh7ml/htb-wiki/blob/38e5d0d0abc6bf85a52586b4221219b0e4b4eb2b/raw/htb-forgot.md  
 Independent implementation-level machine notes: https://github.com/Rogue-1/HTB/blob/74cd967700047a6f1c72aada6c479eadcf96471a/Machines/Linux/Forgot.md
 
-Documented target stack:
-- Ubuntu 20.04.5
-- Python 3.8.10
-- Flask / Werkzeug 2.1.2
-- Varnish 6.2
-- MySQL 8.0.31
-- OpenSSH 8.2p1
-- TensorFlow 2.6.3 (reported by independent walkthroughs; pin and verify during implementation)
+The original custom Flask application source was not found as a complete public upstream repository. Routes, templates, MySQL schema, background visitors, Varnish behavior and the privileged ML script are reconstructed from published source excerpts and independent writeups. This is an evidence-based reconstruction, not a byte-identical VM image. Exact reconstruction boundaries are recorded in \`labs/forgot/SOURCE-LOCK.md\`.
 
-### Web path
+## Confirmed runtime
 
-1. The password-reset endpoint constructs the reset URL from the incoming Host header.
-2. The application stores reset links for a background/admin bot to visit.
-3. The app has wildcard routes for /tickets and /admin_tickets. Additional path segments still render the same authenticated page.
-4. Varnish's VCL hashes requests containing /static and marks matching backend responses public/cacheable. The bot's authenticated response can therefore be cached and served to a different requester.
-5. The admin ticket content discloses the SSH foothold credential.
+| Component | Pinned version | Implementation |
+|---|---|---|
+| OS / Python | Ubuntu 20.04 / Python 3.8.10 | Original-era runtime |
+| Flask / Werkzeug | 2.1.2 / 2.1.2 | Reconstructed Helpdesk application |
+| Varnish | 6.2.0 | Built from upstream source |
+| MySQL Community Server | 8.0.31 | Official archived package |
+| OpenSSH | Ubuntu 20.04 OpenSSH 8.2p1 package series | Real SSH service |
+| TensorFlow CPU | 2.6.3 | Vulnerable saved_model_cli parser |
+| Gensim / NLTK / scikit-learn | 4.3.2 / 3.8.1 / 0.24.2 | Locally trained deterministic review models |
 
-The exact VCL, Flask routes, bot scheduling/trigger behavior, cache key, Cookie handling, and TTL must be recovered/verified from the available source evidence and exercised against the built image. Do not describe the behavior as generic “cache poisoning.”
+The ML feature pipeline uses an 18-dimensional Doc2Vec embedding plus eight XSS-related count features, six locally trained classifiers and the original weighted threshold. No serialized models from the public ML-XSS repository are copied into the image. The real TensorFlow 2.6.3 parser call with \`safe=False\` remains in the privileged path.
 
-### Root path
+## Verified attack path
 
-The sudo-authorized ML-XSS review script reads queued escalation reasons from MySQL and runs a set of classifiers. It imports TensorFlow's `preprocess_input_exprs_arg_string` and invokes it with `safe=False`, which reaches unsafe Python expression evaluation in the affected TensorFlow implementation. The original chain inserts an escalation record and reaches the real script; do not replace this with a fake root endpoint or hard-coded Flag response.
+### Web and SSH
 
-## Skill mapping (candidate mappings, not yet verified)
+1. The password-reset endpoint builds its URL from the incoming Host header.
+2. The reset URL is stored and visited by a background worker. An independent private listener receives the real token in the request path.
+3. The token is submitted to the normal reset route to update the seeded support account.
+4. A logged-in user submits an administrator review URL containing a \`/static\` path segment.
+5. The administrator review session requests the Flask wildcard route through Varnish. Flask ignores the extra path segment and returns the authenticated administrator page.
+6. Varnish marks matching \`/static\` responses public/cacheable and does not partition the cache by user session. An independent unauthenticated requester receives the cached administrator response and session cookie.
+7. The administrator ticket discloses the Diego SSH credential. Real OpenSSH authentication retrieves the User Flag.
 
-- `http_host.password-reset-poisoning`: primary, pending player E2E.
-- `http_host.cache-interaction`: primary, pending cache-key/Host interaction verification.
-- `cache_deception.sensitive-response`: primary, pending two-session proof.
-- `cache_deception.multi-user`: primary, pending independent-user response proof.
-- `cache_deception.delimiter-confusion`: candidate only; verify exact Varnish/Flask path parsing before claiming.
-- `auth_session.password-reset`: do not claim solely from Host poisoning; separately verify token expiry, one-time use, identity binding and reset authorization.
+The clean-cache control is important: an anonymous request before the administrator visit must not be mistaken for a successful disclosure. CI verifies both the pre-visit control and the post-visit cross-user response.
 
-## Single-container Docker topology
+### Root
 
-One Linux container, one Lab target:
-- Varnish listens on external TCP/80.
+Diego's only passwordless sudo allowance is \`/opt/security/ml_security.py\`. Diego cannot directly read \`/root/root.txt\`. The script reads escalation reasons from MySQL, computes the six-model XSS score and sends records above the threshold to TensorFlow 2.6.3's \`preprocess_input_exprs_arg_string(..., safe=False)\`.
+
+A classifier-approved expression reaches the real parser in the sudo-authorized process. The final player-path expression reads the actual \`/root/root.txt\` content and prints it from UID 0. CI compares the exact output value with the immutable 0.1.0 release Manifest; the separate root-only canary and SHA-256 check are retained as additional controls.
+
+## Skill mapping
+
+The following mappings are validated by the independent player E2E:
+
+- \`http_host.password-reset-poisoning\`
+- \`http_host.cache-interaction\`
+- \`cache_deception.sensitive-response\`
+- \`cache_deception.multi-user\`
+- \`information_disclosure.chain-credential\`
+- \`service_pivot.ssh-credential\` (supplemental cross-cutting tag, outside the 31-topic Academy denominator)
+
+The following are deliberately **not** claimed:
+- \`cache_deception.delimiter-confusion\`: the demonstrated distinction is the \`/static\` cache rule versus Flask wildcard routing; no separate delimiter parser differential is established.
+- \`cache_deception.normalization\`: the backlog's normalization objective remains open.
+- \`auth_session.password-reset\`: Host-derived reset-link poisoning is verified, but token expiry, one-time-use and identity-binding semantics are not being represented as a separately verified skill.
+
+## Single-container topology and boundaries
+
+One Linux Docker container is the Lab target:
+- Varnish listens on TCP/80.
 - Flask/Werkzeug listens only on 127.0.0.1:8080.
-- MySQL listens only on loopback.
-- Admin bot is a supervised local process and uses the target's lab-reachable interface when visiting queued links.
+- MySQL is loopback-only.
+- The reset-link visitor and authenticated administrator review process run as supervised local processes.
 - OpenSSH listens on TCP/22.
-- No database, Flask, Varnish management, or internal bot endpoint is published separately.
-- No second target, container escape, or external dependency is required by the intended path.
+- No database, Flask, Varnish management or internal bot endpoint is separately published.
+- No second target, privileged container, Docker Socket, host PID namespace, host mount or container escape is used.
 
-The bot must be able to reach the player's VPN-reachable callback address through the Lab network. Verify route/ACL behavior without exposing a public target port. Preserve one shared Host/cache identity between bot and player.
+CI verifies that the reset visitor reaches an independent listener through the Docker bridge gateway. Production VPN routing and ACL behavior for a player's VPN-reachable callback remains a deployment integration check and is not claimed as CI evidence. Worker deployment is out of scope.
 
-## Dependency and image-size risk
+## Acceptance evidence
 
-The ML stage is the primary build risk:
-- Historical app script imports TensorFlow, NumPy, pandas, scikit-learn, NLTK, gensim and MySQL client libraries.
-- The public ML-XSS-Detection project provides model-generation code and serialized assets, but its repository has no discovered LICENSE. Do not copy its model files until licensing/provenance is resolved.
-- Train compatible local model artifacts from permitted data or create a minimal real model pipeline that retains the original vulnerable TensorFlow call path; disclose any reconstruction boundary.
-- Candidate versions reported by public sources include TensorFlow 2.6.3 and Python 3.8.10. Check the TensorFlow 2.6.3 NumPy constraint against the original ML project requirements (which list NumPy 1.20.2 and older sklearn/gensim). Resolve via a reproducible lock; do not silently upgrade TensorFlow to a fixed version.
-- Test the CPU-only TensorFlow 2.6.3 wheel as a size optimization, but do not assume binary compatibility or exploit behavior until verified.
-- Record image compressed/uncompressed size, cold start, steady RSS, PID count and healthcheck readiness.
+Full CI #84 passed on commit \`8c4e6aabb2a2a62f6bf07ab893a5c48981c68198\`:
 
-## Acceptance gates before design is promoted to implementation
+1. Flag files, immutable release Manifest, Challenge answers, Challenge mapping and generated Writeups are consistent.
+2. Public Helpdesk routes, seeded users/tickets and normal authenticated ticket/escalation workflows pass.
+3. A clean-cache request before the administrator visit does not disclose the administrator page.
+4. The administrator review bot visits the wildcard \`/admin_tickets/static/<path>\` route; an independent unauthenticated requester receives the cached administrator response and session cookie.
+5. The Host-header reset URL reaches an external CI-runner listener through the Docker bridge gateway; the captured token works through the normal reset route.
+6. The recovered ticket credential authenticates to real OpenSSH and retrieves the exact User Flag.
+7. The sudo-authorized TensorFlow 2.6.3 parser executes the ML-approved expression as UID 0 and retrieves the exact Root Flag; its value matches the release Manifest.
+8. The official TensorFlow 2.6.4 \`saved_model_cli.py\` source passes a negative control: the patched default parser rejects an executable expression. This is a source-level patched CLI regression check, not a second installed 2.6.4 target image.
+9. Normal service and database state survive a target-container restart.
+10. The image and steady-state runtime are measured: 614,385,840 bytes, 430.1 MiB, 262 PIDs.
 
-1. Source review confirms Flask wildcard routes, Host-derived reset link, admin bot workflow, and exact Varnish VCL.
-2. Two independent browser/client identities prove the private admin response is cached and readable cross-user; a clean-cache control must fail.
-3. Host poisoning proof demonstrates the bot requests the attacker-controlled reset origin without using a mock mail API.
-4. Bot callback can reach a player-controlled VPN address over the intended Lab network.
-5. TensorFlow 2.6.3 unsafe parser call is demonstrated with a non-destructive UID/effect proof and a patched-version negative control.
-6. Full dependency lock resolves on the target base; model asset licensing/provenance is acceptable.
-7. Normal login, reset, tickets, escalation and admin review flows work without exploiting the bug.
-8. One-container Docker build passes healthcheck and restart persistence requirements.
-9. Only after full player-side E2E should validated_skills be added to the curriculum machine record.
+Full CI run: https://github.com/10010100111000/AttackBoxModule/actions/runs/48469410354
 
-## Workflow gate
+## Current delivery state
 
-Do not create `lab/htb-forgot` until `lab/htb-principal-full-chain` is consolidated into one PR and merged. Research metadata and this plan may be committed independently; no target implementation, Flag, Challenge or Worker configuration is authorized by this research step.
+- Branch: \`lab/htb-forgot\`
+- Main synchronization: current \`main\` at \`de13337e4ad92251ec3de3094da5bc101102d2c9\` is the first parent of the synchronized branch commit.
+- Full-chain E2E: passed.
+- Fast checks: will be rerun on the final synchronized commit.
+- Manual human review: not recorded.
+- PR: not yet created; prepare one consolidated PR after synchronized CI is green.
+- GHCR: not published.
+- Worker deployment: not tested or claimed.
