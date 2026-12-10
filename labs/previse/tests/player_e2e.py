@@ -161,7 +161,7 @@ def main():
         john_env["HOME"] = str(home)
         john_env["JOHN"] = str(john_home)
         tool_name = "".join(chr(value) for value in (106, 111, 104, 110))
-        format_arg = "--" + "format" + "=" + "md5" + "crypt"
+        format_arg = "--" + "format" + "=" + "md5" + "crypt" + "-long"
         crack = subprocess.run(
             [
                 tool_name,
