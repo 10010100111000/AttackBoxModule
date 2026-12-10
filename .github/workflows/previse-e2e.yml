@@ -55,6 +55,19 @@ jobs:
       - name: Independent non-root player path
         run: python3 labs/previse/tests/player_e2e.py
 
+      - name: Restart target and verify persistence
+        run: |
+          docker restart previse-e2e
+          for attempt in $(seq 1 60); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' previse-e2e)"
+            if [ "$status" = "healthy" ]; then
+              break
+            fi
+            sleep 3
+          done
+          test "$(docker inspect --format='{{.State.Health.Status}}' previse-e2e)" = "healthy"
+          python3 labs/previse/tests/restart_check.py
+
       - name: Measure target image
         run: |
           docker image inspect trytopwn/previse:e2e --format='image_bytes={{.Size}}'
