@@ -9,12 +9,12 @@
 
 ## Overall coverage
 
-- **68** Labs in the current catalog: **66 Web Labs** and **2 non-Web/service Labs**.
-- **63 / 66** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
+- **69** Labs in the current catalog: **67 Web Labs** and **2 non-Web/service Labs**.
+- **64 / 67** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
-- **86 / 222** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
-- **190** passing Lab-to-skill mappings across those 86 skills.
-- **25 / 31** Academy topics currently have at least one verified skill mapping.
+- **90 / 222** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
+- **195** passing Lab-to-skill mappings across those 90 skills.
+- **26 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared scope, which may be a complete chain or independently verified stages. It does not prove every possible skill variant or Worker deployment.
 
@@ -27,7 +27,7 @@
 | Path traversal (`file_read`) | 7 / 9 | `alert`、`caption`、`code`、`forge`、`guardian`、`imagery`、`inject`、`intense`、`overgraph`、`pollution`、`previous`、`titanic`、`trick`、`yummy`、`zipping` |
 | OS command injection (`command_injection`) | 5 / 7 | `caption`、`cronos`、`down`、`environment`、`htb-headless`、`imagery`、`inject`、`nocturnal`、`oouch`、`openadmin`、`photobomb`、`precious`、`sau`、`shocker`、`union` |
 | Business logic vulnerabilities (`business_logic`) | 1 / 6 | `delivery` |
-| Information disclosure (`information_disclosure`) | 4 / 7 | `artificial`、`boardlight`、`caption`、`cat`、`code`、`codeparttwo`、`codify`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`facts`、`guardian`、`hacknet`、`health`、`nocturnal`、`oouch`、`outbound`、`perfection`、`principal`、`race`、`shared`、`soulmate`、`titanic` |
+| Information disclosure (`information_disclosure`) | 4 / 7 | `artificial`、`boardlight`、`caption`、`cat`、`code`、`codeparttwo`、`codify`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`facts`、`forgot`、`guardian`、`hacknet`、`health`、`nocturnal`、`oouch`、`outbound`、`perfection`、`principal`、`race`、`shared`、`soulmate`、`titanic` |
 | Access control (`idor`) | 4 / 7 | `cap`、`era`、`facts`、`guardian`、`ledger`、`nocturnal` |
 | File upload vulnerabilities (`file_upload`) | 5 / 8 | `base`、`environment`、`nibbles`、`soccer`、`soulmate`、`usage`、`zipping` |
 | Race conditions (`race_conditions`) | 0 / 6 | — |
@@ -35,7 +35,7 @@
 | XML external entity injection (XXE) (`xxe`) | 3 / 7 | `bountyhunter`、`nodeblog`、`pollution` |
 | NoSQL injection (`nosql`) | 1 / 6 | `nodeblog`、`overgraph` |
 | API testing (`api_testing`) | 1 / 7 | `facts` |
-| Web cache deception (`cache_deception`) | 0 / 5 | — |
+| Web cache deception (`cache_deception`) | 2 / 5 | `forgot` |
 | Cross-site scripting (XSS) (`xss`) | 7 / 12 | `alert`、`caption`、`cat`、`cursed-stale-policy`、`django-debug-xss`、`guardian`、`htb-headless`、`imagery`、`overgraph`、`wondercms-xss` |
 | Cross-site request forgery (CSRF) (`csrf`) | 2 / 8 | `guardian`、`oouch`、`overgraph` |
 | Cross-origin resource sharing (CORS) (`cors`) | 0 / 5 | — |
@@ -47,7 +47,7 @@
 | GraphQL API vulnerabilities (`graphql`) | 2 / 6 | `overgraph` |
 | Server-side template injection (`ssti`) | 4 / 6 | `bike`、`goodgames`、`hacknet`、`perfection`、`race` |
 | Web cache poisoning (`cache_poisoning`) | 2 / 6 | `caption` |
-| HTTP Host header attacks (`http_host`) | 1 / 5 | `boardlight` |
+| HTTP Host header attacks (`http_host`) | 3 / 5 | `boardlight`、`forgot` |
 | HTTP request smuggling (`request_smuggling`) | 1 / 9 | `caption` |
 | OAuth authentication (`oauth`) | 4 / 6 | `oouch` |
 | JWT attacks (`jwt`) | 2 / 7 | `principal`、`yummy` |
@@ -87,6 +87,7 @@
 | **era** | idor, auth_session, information_disclosure, service_pivot | Real PHP/SQLite file IDOR and backup disclosure, account recovery authorization, genuine FTP and SSH2 services, and a group-writable signed ELF executed by root cron. Five distinct Flag targets have stage-specific CI proofs and explicit Challenge locations; avoid claiming one continuous full attack-chain E2E. | `idor.direct-object-access`<br>`information_disclosure.backup-files` | `idor.horizontal`<br>`idor.vertical`<br>`information_disclosure.chain-credential` | E2E 通过 |
 | **facts** | api_testing, auth_session, idor, information_disclosure, cms_vulnerability, service_pivot | 在真实 CMS Mass Assignment、受保护的配置凭据读取、S3 对象枚举、SSH 私钥离线口令恢复与 Facter 特权扩展机制之间建立可验证的阶段链；同一 Linux Docker 目标提供三个真实 Flag 和七道阶段问答，不涉及容器逃逸。 | `api_testing.mass-assignment`<br>`auth_session.password-change`<br>`idor.vertical`<br>`information_disclosure.config-leak`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
 | **forge** | ssrf, file_read, information_disclosure | Four independently completable learning stages: SSRF and internal vhost access; protocol pivot and FTP file read; SSH key-based foothold; Python debugger privilege escalation. Five Challenges share one target image, and the Web learner can stop after the SSRF Flag without completing FTP, SSH or Root. | `ssrf.redirect-bypass`<br>`ssrf.internal-service-chain`<br>`file_read.path-traversal` | — | E2E 通过 |
+| **forgot** | http_host, cache_deception, information_disclosure, service_pivot | A connected Host-header and password-reset flow leading to Web Cache Deception, cross-user authenticated response disclosure, credential reuse and a genuine Web-to-SSH-to-root chain. This is cache deception, not Caption's unkeyed-header cache poisoning. | `http_host.password-reset-poisoning`<br>`http_host.cache-interaction`<br>`cache_deception.sensitive-response`<br>`cache_deception.multi-user`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
 | **funnel** | service_pivot | Network Services / Service Pivot only: anonymous FTP discovery, credential recovery, SSH access, local port forwarding and loopback-only PostgreSQL access. It is intentionally outside the 31-topic Web Academy taxonomy. | — | `service_pivot.ftp-discovery`<br>`service_pivot.ssh-tunneling`<br>`service_pivot.db-service` | E2E 通过 |
 | **gavel** | sqli, information_disclosure, exposed_interface, service_pivot | One coherent PHP-to-root chain combines a non-obvious PDO emulated-prepare SQLi, real dynamic PHP function creation, a local-user pivot, and native Unix-socket peer-credential/protocol analysis with a PHP CLI configuration trust-boundary flaw. Four cumulative Challenges share one target. | `sqli.where-hidden`<br>`sqli.db-enumeration` | `exposed_interface.admin-console`<br>`service_pivot.db-service` | E2E 通过 |
 | **goodgames** | sqli, ssti, auth_session | Combines authentication SQLi with a distinct stored server-side template sink and keeps the final scope at the unprivileged Web account | `sqli.auth-bypass`<br>`ssti.object-access` | — | E2E 通过 |

