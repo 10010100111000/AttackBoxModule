@@ -153,7 +153,7 @@ dbus-send --system --dest=org.freedesktop.Accounts --type=method_call \
   >/var/log/accountsservice-start.log 2>&1 || true
 
 log 'starting MongoDB'
-/usr/bin/runuser -u mongod -- /usr/local/bin/mongod \
+runuser -u mongod -- /usr/local/bin/mongod \
   --dbpath /var/lib/mongodb --bind_ip 127.0.0.1 --port 27017 \
   --fork --logpath /var/log/mongodb/mongod.log --logappend
 
@@ -168,7 +168,7 @@ done
   --eval 'db.adminCommand({ping:1}).ok' | grep -q '^1$'
 
 log 'starting Rocket.Chat'
-/usr/bin/runuser -u rocketchat -- env \
+runuser -u rocketchat -- env \
   HOME=/home/rocketchat NODE_ENV=production \
   ROOT_URL=http://chat.office.paper PORT=48320 BIND_IP=127.0.0.1 \
   MONGO_URL='mongodb://127.0.0.1:27017/rocketchat' \
@@ -196,7 +196,7 @@ log 'configuring Rocket.Chat and creating Recyclops'
 /usr/local/bin/bootstrap-rocketchat.sh
 
 log 'starting Hubot Recyclops'
-/usr/bin/runuser -u rocketchat -- /bin/bash -lc \
+runuser -u rocketchat -- /bin/bash -lc \
   'cd /home/dwight/hubot && set -a && . ./.env && set +a && exec node_modules/.bin/hubot --adapter rocketchat' \
   >/var/log/hubot.log 2>&1 &
 HUBOT_PID=$!

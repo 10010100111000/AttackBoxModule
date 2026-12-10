@@ -117,6 +117,8 @@ RUN dnf -y --setopt=timeout=30 --setopt=retries=3 module enable php:7.2 mariadb:
     && dnf clean all \
     && rm -rf /var/cache/dnf /var/tmp/*
 
+RUN command -v runuser >/dev/null
+
 
 RUN curl -fsSL --retry 5 --connect-timeout 30 --max-time 600 \
       https://vault.centos.org/8.4.2105/BaseOS/x86_64/os/Packages/polkit-0.115-11.el8.x86_64.rpm \
