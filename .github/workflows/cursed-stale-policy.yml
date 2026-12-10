@@ -109,7 +109,7 @@ jobs:
                   assert fields.get("prompt") == "|", "Question is missing a block prompt"
 
           assert flag_answers == [flag], "Exactly one Flag Quiz must match the release Manifest"
-          assert question_count >= 1, "At least one Guided Mode Question is required"
+          assert question_count == 3, "Cursed Stale Policy must contain exactly three focused Guided Mode Questions"
           assert "lab: cursed-stale-policy" in challenge
           print("::add-mask::" + flag)
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
@@ -184,7 +184,7 @@ jobs:
             -c 'python /attack/business.py && exec python /attack/attack.py'
 
           docker stats --no-stream cursed-target --format "Cursed Stale Policy memory={{.MemUsage}} pids={{.PIDs}}"
-          echo "PASS: one baked Flag completed stale CSP nonce -> stored XSS -> Puppeteer Chromium -> callback cookie disclosure"
+          echo "PASS: one baked Flag completed stale CSP nonce -> stored XSS -> cookie access -> POST callback JSON -> Request History"
 
       - name: Commit verified release artifacts
         if: github.event_name != 'pull_request'
