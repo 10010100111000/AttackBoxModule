@@ -6,6 +6,20 @@ on:
       - lab/htb-previse
     paths:
       - "labs/previse/**"
+      - "challenges/previse-web/**"
+      - "challenges/previse-root/**"
+      - "catalog/web-curriculum.json"
+      - "catalog/machine-research.json"
+      - ".github/workflows/previse-e2e.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "labs/previse/**"
+      - "challenges/previse-web/**"
+      - "challenges/previse-root/**"
+      - "catalog/web-curriculum.json"
+      - "catalog/machine-research.json"
       - ".github/workflows/previse-e2e.yml"
   workflow_dispatch:
 
@@ -61,6 +75,14 @@ jobs:
           docker exec previse-e2e php -l /opt/previse/scripts/init_db.php
           docker exec previse-e2e python -m py_compile /opt/scripts/log_process.py
           for script in labs/previse/scripts/entrypoint.sh labs/previse/scripts/access_backup.sh labs/previse/scripts/healthcheck.sh; do bash -n "$script"; done
+
+      - name: Record installed target component versions
+        run: |
+          docker exec previse-e2e dpkg-query -W -f='${binary:Package}=${Version}\n' apache2 libapache2-mod-php7.2 php7.2-cli php7.2-mysql mysql-server-5.7 openssh-server python2.7-minimal supervisor
+          docker exec previse-e2e php -v | head -n 1
+          docker exec previse-e2e python --version
+          docker exec previse-e2e mysql --version
+          docker exec previse-e2e sh -lc '/usr/sbin/sshd -V 2>&1 || true'
 
       - name: Independent non-root player path
         run: python3 labs/previse/tests/player_e2e.py
