@@ -2,56 +2,111 @@
 
 ## 目标
 
-通过 CSP 分析平台的正常交互发现策略 nonce 被跨请求复用，再利用真实的管理员 Puppeteer/Chromium 审阅流程执行存储型脚本，读取管理员浏览器中的 Web Flag。
+本题的核心问题是 CSP nonce 被跨 HTTP 响应缓存并重复使用。利用者可以从公开页面获得仍然有效的 nonce，将带有该 nonce 的脚本提交给审阅功能。管理员浏览器随后在相同 CSP 策略下打开提交内容，使脚本得以执行。
 
-## 1. 观察 CSP 响应头
+脚本不需要通过 `document.cookie` 读取管理员 Cookie。它只需向同源回调路由发起请求，浏览器就会自动附带适用于该站点的 Cookie；应用又把完整请求头写入访客可读取的请求历史，因此可以从记录中取得 Flag。
 
-访问 CSP Analyser 首页，检查 HTTP 响应头中的 Content-Security-Policy。记录 script-src 中的 nonce。
+## 1. 检查 CSP 响应头
 
-随后访问 Guidelines 页面，再次检查响应头。两次请求使用了相同的 nonce。正常情况下，nonce 应当为每个 HTML 响应重新生成；长期复用会使原本一次性的授权值失去时效性。
+访问首页并检查 HTTP 响应头：
 
-## 2. 检查客户端与 WebSocket 交互
+```bash
+$ curl -sS -D - -o /dev/null http://<靶机IP>:8000/
+```
 
-首页使用 WebSocket 与后端通信。检查前端发送的消息类型，可以发现读取默认 CSP 和提交 XSS 审阅任务的操作。
+在响应头中找到 `Content-Security-Policy`，并查看其中的 `script-src` 指令。策略包含一个 nonce，格式类似：
 
-通过 fetch_default_csp 读取 Redis 中缓存的 CSP 策略，并确认其中的 nonce 与 HTTP 响应头一致。
+```http
+Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-<NONCE_VALUE>'; ...
+```
 
-## 3. 提交带 nonce 的审阅内容
+记录 `nonce-` 后面的值。后续构造脚本时，只使用 nonce 的实际值，不要把 `nonce-` 前缀一起放入 HTML 属性。
 
-平台提供 Trigger Bot 功能。将带有已观察 nonce 的脚本作为审阅内容提交。脚本在同源页面中访问应用的回调路由，并将执行结果记录到应用的请求历史。
+接着请求 Guidelines 页面：
 
-## 4. 理解管理员浏览器的执行上下文
+```bash
+$ curl -sS -D - -o /dev/null http://<靶机IP>:8000/guidelines
+```
 
-后端将审阅任务放入 Bull 队列。独立 Worker 进程启动真实 Puppeteer/Chromium，并访问内部的 XSS 审阅页面。
+比较两次响应中的 `script-src`。可以发现两个不同页面响应使用了相同的 nonce。
 
-Bot 在访问页面前设置管理员 Flag Cookie。该 Cookie 没有启用 HttpOnly，因此脚本可以通过浏览器脚本上下文读取。
+正常情况下，nonce 应当为每个 HTML 响应独立生成，并且不可预测。跨响应复用会让先前公开的 nonce 在后续响应中继续有效，削弱 nonce 对内联脚本的授权边界。
 
-浏览器收到的 CSP nonce 与攻击者此前观察到的 nonce 相同，带 nonce 的脚本因此能够执行。
+## 2. 确认页面使用的 CSP 策略
 
-## 5. 从回调记录中取得 Flag
+返回首页。页面建立 WebSocket 连接后，会自动请求默认 CSP 策略，并将返回值填入 CSP 编辑区域。
 
-脚本向同源回调路由提交浏览器执行结果。后端把请求参数写入 Redis 请求历史，并通过 WebSocket 广播更新。
+可以在浏览器开发者工具的 Network 面板中查看 WebSocket Frames，观察页面请求和接收默认策略的过程。服务端返回的策略应与前面 HTTP 响应头中的策略一致。
 
-使用 fetch_logs 读取请求记录，在回调参数中找到管理员 Flag，提交精确值。
+关键点不是 WebSocket 本身存在漏洞，而是公开页面能够取得当前缓存的 CSP 策略；更重要的证据仍然是首页和 Guidelines 页面重复使用了相同 nonce。
 
-## 漏洞链总结
+## 3. 构造带有已知 nonce 的审阅内容
 
-1. CSP nonce 被 Redis 长期缓存并跨响应复用。
-2. WebSocket 暴露缓存的默认 CSP 策略。
-3. 玩家可以提交存储型 XSS 审阅任务。
-4. 真正的管理员 Chromium 在带有可读 Flag Cookie 的上下文中打开任务。
-5. nonce 重用使脚本通过 CSP 检查。
-6. 同源回调记录泄露管理员 Cookie。
+首页提供了 **Content for administrator review** 输入区域和 **Trigger Bot** 按钮。审阅内容会被保存，并在管理员审阅页面中加载。
 
-## 关键源码
+将上一步从响应头取得的 nonce 填入下面脚本的 `NONCE_VALUE`：
 
-- challenge/backend/middleware/cspMiddleware.js：为响应设置 CSP。
-- challenge/backend/utils/redis.js：缓存策略、审阅队列和回调记录。
-- challenge/backend/routes/websocket.js：公开的 CSP 查询、XSS 触发和日志读取操作。
-- challenge/backend/workers/worker.js：Bull 审阅 Worker。
-- challenge/backend/bot/bot.js：真实 Puppeteer/Chromium 与管理员 Cookie。
-- challenge/backend/routes/xss.js：按审阅任务加载提交内容。
+```html
+<script nonce="NONCE_VALUE">
+  var request = new XMLHttpRequest();
+  request.open('GET', '/callback?proof=review', false);
+  request.send();
+</script>
+```
 
-## 复现边界
+这里的 nonce 必须与目标当前 CSP 策略中的值完全一致。
 
-这是基于真实 Fastify、Redis、Bull、Puppeteer 和 Chromium 行为构建的故意脆弱训练应用。漏洞来自应用对 CSP nonce 的错误缓存与复用，不声称复现某个第三方产品 CVE。
+将脚本放入 **Content for administrator review**，然后点击 **Trigger Bot**。
+
+## 4. 理解脚本为什么能够执行
+
+点击按钮后，前端通过 WebSocket 提交审阅内容。服务端将内容保存到 Redis，并把审阅任务加入队列。
+
+独立的审阅 Worker 会启动浏览器，访问内部的 `/xss` 页面。该页面从 Redis 取出对应任务的内容，并将其作为 HTML 内容渲染。由于该页面也经过 CSP 中间件处理，因此响应继续使用缓存中的 CSP 策略。
+
+提交脚本携带了从公开页面取得的 nonce，而管理员审阅页面使用的 CSP 又复用了同一个 nonce，所以浏览器允许该内联脚本执行。
+
+脚本随后向同源的 `/callback` 发起请求。浏览器会自动为同源请求附带适用的 Cookie。这里不需要 JavaScript 读取 Cookie，也不依赖 `document.cookie`。
+
+## 5. 从请求历史中取得 Flag
+
+`/callback` 会把收到的请求方法、请求头、查询参数和请求时间写入 Redis 的请求历史。前端在审阅任务完成后会刷新 Request History。
+
+在首页的 **Request History** 中打开刚才由脚本产生的请求记录，查看 **Headers**。其中的 `Cookie` 请求头包含管理员浏览器自动发送的 Flag Cookie。
+
+从该请求头中提取 `flag` 的完整值，并将其提交到本题的 Flag Quiz。
+
+注意：浏览器自动发送 Cookie 与 JavaScript 是否能够通过 `document.cookie` 读取 Cookie 是两回事。即使 Cookie 设置了 `HttpOnly`，浏览器仍会在符合条件的同源请求中自动发送它。本题利用的是服务端记录并向访客公开完整请求头的行为，不是通过 `document.cookie` 读取 Cookie。
+
+## 漏洞根因
+
+问题出在 CSP 策略的生成与缓存方式：
+
+1. 首次请求时，应用使用 `crypto.randomBytes(16)` 生成 nonce，并将完整 CSP 策略保存到 Redis。
+2. 后续请求只要 Redis 中存在 `cachedCSPHeader`，就直接返回已缓存的策略。
+3. 缓存没有按响应重新生成 nonce，也没有为每个 HTML 响应提供独立授权值。
+4. 因此，攻击者可以从普通页面响应中获得 nonce，并在管理员稍后访问的页面中继续使用它。
+
+nonce 的设计目的，是让每个响应中的受信任内联脚本拥有独立授权值。把带 nonce 的策略长期缓存，会破坏这种一次性授权属性。
+
+## 修复建议
+
+- 为每个 HTML 响应生成新的、不可预测的 nonce。
+- 确保响应 HTML 中的 nonce 属性与同一响应的 CSP Header 一一对应。
+- 不要跨响应缓存包含固定 nonce 的 CSP Header 或 HTML；如需缓存页面，应在响应生成阶段安全地替换每次请求的 nonce。
+- 不要向未授权访客开放包含敏感请求头的请求历史。记录请求时应删除或脱敏 `Cookie`、`Authorization` 等敏感 Header。
+- 对管理员审阅功能进行隔离，并限制访客提交内容可以访问的资源和应用路由。
+
+仅设置 Cookie 的 `HttpOnly` 不能修复本题的请求头日志泄露问题，因为浏览器仍会自动发送 Cookie。
+
+## 关键实现位置
+
+- `labs/cursed-stale-policy/challenge/backend/utils/redis.js`：生成并缓存 CSP 策略、保存审阅内容、记录回调请求。
+- `labs/cursed-stale-policy/challenge/backend/middleware/cspMiddleware.js`：将缓存的 CSP 策略添加到页面响应。
+- `labs/cursed-stale-policy/challenge/backend/views/xss.ejs`：将审阅内容作为 HTML 加载。
+- `labs/cursed-stale-policy/challenge/backend/routes/websocket.js`：处理提交审阅任务、读取默认 CSP 和读取请求历史的消息。
+- `labs/cursed-stale-policy/challenge/backend/workers/worker.js`：处理审阅队列并打开内部审阅页面。
+- `labs/cursed-stale-policy/challenge/backend/bot/bot.js`：创建管理员审阅浏览器并设置 Flag Cookie。
+- `labs/cursed-stale-policy/challenge/backend/routes/callback.js`：接收回调请求。
+- `labs/cursed-stale-policy/challenge/frontend/src/modules/logHandler.js`：展示请求历史和请求头详情。
+
