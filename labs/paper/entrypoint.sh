@@ -183,7 +183,7 @@ runuser -u rocketchat -- env \
 ROCKETCHAT_PID=$!
 
 for attempt in $(seq 1 300); do
-  if curl -fsS http://127.0.0.1:48320/api/info >/dev/null 2>&1; then
+  if curl --connect-timeout 5 --max-time 10 -fsS http://127.0.0.1:48320/api/info >/dev/null 2>&1; then
     break
   fi
   if ! kill -0 "$ROCKETCHAT_PID" 2>/dev/null; then
@@ -192,7 +192,7 @@ for attempt in $(seq 1 300); do
   fi
   sleep 1
 done
-curl -fsS http://127.0.0.1:48320/api/info >/dev/null
+curl --connect-timeout 5 --max-time 10 -fsS http://127.0.0.1:48320/api/info >/dev/null
 
 log 'configuring Rocket.Chat and creating Recyclops'
 if ! /usr/local/bin/bootstrap-rocketchat.sh; then
