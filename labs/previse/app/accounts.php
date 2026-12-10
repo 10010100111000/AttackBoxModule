@@ -5,6 +5,7 @@ if (!isset($_SESSION['user'])) {
 }
 require __DIR__ . '/header.php';
 require __DIR__ . '/nav.php';
+$responseReviewFlag = trim(file_get_contents('/opt/previse/http_response.flag'));
 $message = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim(isset($_POST['username']) ? $_POST['username'] : '');
@@ -42,6 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <h1>Add New Account</h1>
   <p>Create new user.</p>
   <p class="alert warning">ONLY ADMINS SHOULD BE ABLE TO ACCESS THIS PAGE!!</p>
+  <!-- Internal account-provisioning review reference: <?php echo htmlspecialchars($responseReviewFlag, ENT_QUOTES, 'UTF-8'); ?> -->
   <p>Usernames and passwords must be between 5 and 32 characters!</p>
   <?php if ($message !== ''): ?><div class="alert"><?php echo htmlspecialchars($message); ?></div><?php endif; ?>
   <form method="post" action="accounts.php" class="form">
