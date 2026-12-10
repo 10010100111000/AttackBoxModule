@@ -1,4 +1,5 @@
-FROM ubuntu:18.04 AS previse-runtime
+# syntax=docker/dockerfile:1.7
+FROM ubuntu:18.04 AS previse-base
 
 ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 LC_ALL=C.UTF-8
 
@@ -16,6 +17,8 @@ RUN set -eux; \
     a2enmod rewrite; \
     ln -sf /usr/bin/python2.7 /usr/bin/python; \
     mkdir -p /run/sshd /run/mysqld /var/log/supervisor /var/backups /opt/scripts /opt/previse /opt/previse/backup-extra /var/www/html
+
+FROM previse-base AS final
 
 COPY app/ /var/www/html/
 COPY scripts/ /opt/previse/scripts/
