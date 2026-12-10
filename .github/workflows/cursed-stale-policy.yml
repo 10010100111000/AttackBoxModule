@@ -76,126 +76,40 @@ jobs:
           assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
           assert (root / "labs/cursed-stale-policy/flag.txt").read_text().strip() == flag
           challenge = (root / "challenges/cursed-stale-policy/cursed-stale-policy.md").read_text()
-          quiz_blocks = re.findall(r"(?ms)^~~~quiz\\s*\\n(.*?)^~~~\\s*$", challenge)
+          quiz_blocks = []
+          for part in challenge.split("~~~quiz")[1:]:
+              block, separator, _ = part.partition("~~~")
+              assert separator, "Unclosed Quiz block"
+              quiz_blocks.append(block)
+
           flag_answers = []
-          question_blocks = []
+          question_count = 0
           for block in quiz_blocks:
-              kind = re.search(r"(?m)^kind:\\s*([a-z]+)\\s*$", block)
-              if not kind:
-                  raise AssertionError("Quiz block is missing kind")
-              answer = re.search(r'(?m)^answer:\\s*"([^"]+)"\\s*
-          print("::add-mask::" + flag)
-          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write(f"flag={flag}\n")
-          print("Manifest = baked browser-cookie Flag = Challenge answer: PASS")
-          PY
+              fields = {}
+              for line in block.splitlines():
+                  if ":" not in line:
+                      continue
+                  key, value = line.split(":", 1)
+                  key = key.strip()
+                  if key in {"kind", "title", "prompt", "answer"}:
+                      fields[key] = value.strip()
 
-      - name: Build target image and isolated HTTP/WebSocket player
-        if: github.event_name == 'pull_request'
-        run: |
-          docker build --pull --progress=plain -t ttp-cursed-stale-policy:ci -f labs/cursed-stale-policy/Dockerfile labs/cursed-stale-policy
-          docker build --pull --progress=plain -t ttp-cursed-stale-policy-attacker:ci -f labs/cursed-stale-policy/tests/Dockerfile.attacker labs/cursed-stale-policy/tests
-          docker image inspect ttp-cursed-stale-policy:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
+              kind = fields.get("kind")
+              assert kind in {"question", "flag"}, f"Unsupported Quiz kind: {kind}"
+              answer = fields.get("answer", "")
+              assert answer, f"{kind} Quiz is missing an answer"
+              if answer.startswith('"') and answer.endswith('"'):
+                  answer = answer[1:-1]
 
-      - name: Run one clean real-browser attack chain
-        if: github.event_name == 'pull_request'
-        env:
-          EXPECTED_FLAG: ${{ steps.flags.outputs.flag }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          cleanup() {
-            docker logs cursed-target 2>/dev/null || true
-            docker rm -f cursed-target 2>/dev/null || true
-            docker network rm cursed-stale-policy-e2e 2>/dev/null || true
-          }
-          trap cleanup EXIT
-          docker network create --internal cursed-stale-policy-e2e
-
-          docker run -d \
-            --name cursed-target \
-            --network cursed-stale-policy-e2e \
-            --network-alias cursed-target \
-            --memory 1536m --cpus 2 --pids-limit 384 --shm-size 256m \
-            --cap-drop ALL --security-opt no-new-privileges \
-            ttp-cursed-stale-policy:ci >/dev/null
-
-          ready=0
-          for attempt in $(seq 1 90); do
-            state=$(docker inspect -f '{{.State.Status}}' cursed-target)
-            health=$(docker inspect -f '{{.State.Health.Status}}' cursed-target)
-            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
-              docker logs cursed-target
-              echo "Cursed Stale Policy target failed before becoming healthy"
-              exit 1
-            fi
-            if [ "$health" = "healthy" ]; then ready=1; break; fi
-            sleep 2
-          done
-          test "$ready" = 1
-
-          browser_ready=0
-          for attempt in $(seq 1 60); do
-            if docker logs cursed-target 2>&1 | grep -q "Browser initialized in worker"; then
-              browser_ready=1
-              break
-            fi
-            sleep 1
-          done
-          if [ "$browser_ready" != 1 ]; then
-            docker logs cursed-target
-            echo "Review browser did not become ready"
-            exit 1
-          fi
-
-          docker run --rm \
-            --network cursed-stale-policy-e2e \
-            -e TARGET_URL=http://cursed-target:8000 \
-            -e EXPECTED_FLAG="$EXPECTED_FLAG" \
-            --entrypoint sh \
-            ttp-cursed-stale-policy-attacker:ci \
-            -c 'python /attack/business.py && exec python /attack/attack.py'
-
-          docker stats --no-stream cursed-target --format "Cursed Stale Policy memory={{.MemUsage}} pids={{.PIDs}}"
-          echo "PASS: one baked Flag completed stale CSP nonce -> stored XSS -> Puppeteer Chromium -> callback cookie disclosure"
-
-      - name: Commit verified release artifacts
-        if: github.event_name != 'pull_request'
-        env:
-          RELEASE_VERSION: ${{ steps.release.outputs.version }}
-          BRANCH_NAME: ${{ github.ref_name }}
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add \
-            "labs/cursed-stale-policy/flags/releases/$RELEASE_VERSION.json" \
-            labs/cursed-stale-policy/flag.txt \
-            challenges/cursed-stale-policy/cursed-stale-policy.md
-          if ! git diff --cached --quiet; then
-            git commit -m "chore(cursed-stale-policy): release version $RELEASE_VERSION Flag"
-            git push origin "HEAD:$BRANCH_NAME"
-          else
-            echo "Release artifacts already match this version."
-          fi
-
-      - name: Summarize
-        run: |
-          echo "Versioned administrator Flag seed and Challenge answer checked; runtime acceptance is PR-only." >> "$GITHUB_STEP_SUMMARY"
-          echo "Same-version runs reuse the Manifest; Worker and runtime startup do not inject or rotate Flags." >> "$GITHUB_STEP_SUMMARY"
-, block)
-              assert answer, f"{kind.group(1)} Quiz is missing a quoted answer"
-              if kind.group(1) == "flag":
-                  flag_answers.append(answer.group(1))
-              elif kind.group(1) == "question":
-                  question_blocks.append(block)
+              if kind == "flag":
+                  flag_answers.append(answer)
               else:
-                  raise AssertionError(f"Unsupported Quiz kind: {kind.group(1)}")
+                  question_count += 1
+                  assert fields.get("title"), "Question is missing title"
+                  assert fields.get("prompt") == "|", "Question is missing a block prompt"
+
           assert flag_answers == [flag], "Exactly one Flag Quiz must match the release Manifest"
-          assert question_blocks, "At least one Guided Mode Question is required"
-          for block in question_blocks:
-              assert re.search(r"(?m)^title:\\s*\\S", block), "Question is missing title"
-              assert re.search(r"(?m)^prompt:\\s*\\|", block), "Question is missing prompt"
+          assert question_count >= 1, "At least one Guided Mode Question is required"
           assert "lab: cursed-stale-policy" in challenge
           print("::add-mask::" + flag)
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
