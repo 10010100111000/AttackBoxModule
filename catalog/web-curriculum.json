@@ -2217,6 +2217,57 @@
       "e2e_ci_type": "dedicated_lab_full_chain"
     },
     {
+      "id": "horizontall",
+      "path": "labs/horizontall",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "auth_session",
+      "secondary_categories": [
+        "cms_vulnerability",
+        "command_injection",
+        "deserialization",
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "auth_session.password-reset",
+        "command_injection.basic-rce",
+        "deserialization.dependency-gadget",
+        "information_disclosure.verbose-errors",
+        "api_testing.api-recon"
+      ],
+      "lab_ci_status": "partial",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48520312075",
+      "note": "Single-container Horizontall reconstruction with genuine Strapi 3.0.0-beta.17.4, Bookshelf 0.15.2, Laravel 8.43.0 and Ignition 2.5.1. Engineering/runtime CI #114 passes and additionally validates the isolated post-foothold player path: Docker build, Chromium public-site flow, admin bootstrap/login, negative reset regression, ORM object-filter behavior, SSH as strapi, User Flag digest, Root Flag read denial, SSH forwarding to Laravel, Laravel debug disclosure and log creation, Ignition benign solution write, Flag boundaries and restart recovery. The CI harness directly provisions a one-use SSH key, so this is post-foothold validation only; the positive Strapi reset, plugin-install RCE and Ignition PHAR-to-Root chain remain unverified. Curriculum checks also validate the catalog mapping and keep validated_skills empty. Positive Strapi reset, plugin-install RCE to the strapi account, and Ignition PHAR-to-Root Flag remain unverified by independent player-side E2E. Do not count any skill as validated yet. Debian/MariaDB and frontend/profile source deviations are documented.",
+      "variant_profile": {
+        "technology": "Debian 11, Node.js 12.22.5, Strapi 3.0.0-beta.17.4, Bookshelf 0.15.2, MariaDB 10.5, PHP 7.4.22, Laravel 8.43.0, Ignition 2.5.1, OpenSSH",
+        "initial_discovery": "Static Vue site -> client-side API virtual-host discovery -> Strapi admin initialization metadata",
+        "key_constraint_or_mechanism": "Strapi reset-token object filtering in Bookshelf Sync.first; plugin-install argument handling; SSH-only access to loopback Laravel; Ignition 2.5.1 file-wrapper and PHAR gadget path",
+        "attack_path": "Frontend/API discovery -> Strapi reset flow -> plugin install -> strapi SSH foothold -> User Flag -> SSH local forwarding -> Laravel debug/log disclosure -> Ignition PHAR deserialization -> Root Flag",
+        "incremental_learning_value": "A classic multi-service chain combining API/virtual-host discovery, password-reset logic, framework-specific command injection, SSH tunneling and PHP dependency-gadget deserialization. Engineering behavior is verified, but player-side exploit stages are not yet accepted.",
+        "confidence": "engineering_runtime_ci_passed_player_side_full_chain_pending"
+      },
+      "skill_mapping_stage": "implemented_components_player_chain_e2e_pending",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "configured",
+      "e2e_ci_workflow": ".github/workflows/horizontall-lab.yml",
+      "e2e_ci_evidence": "",
+      "e2e_ci_commit": "",
+      "challenge_slugs": [
+        "challenges/horizontall-stage-one/Horizontall.md",
+        "challenges/horizontall-stage-two/Follow-up Assessment.md"
+      ]
+    },
+    {
       "id": "htb-headless",
       "path": "labs/htb-headless",
       "track": "web",
@@ -3157,6 +3208,62 @@
       ]
     },
     {
+      "id": "previse",
+      "path": "labs/previse",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "auth_session",
+      "secondary_categories": [
+        "information_disclosure",
+        "command_injection",
+        "essential_skills",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "auth_session.login-bypass",
+        "information_disclosure.backup-files",
+        "information_disclosure.config-leak",
+        "information_disclosure.chain-credential",
+        "command_injection.basic-rce",
+        "service_pivot.ssh-credential"
+      ],
+      "implemented_skills": [
+        "essential_skills.http-recon",
+        "essential_skills.proxy-repeater",
+        "auth_session.login-bypass",
+        "information_disclosure.backup-files",
+        "information_disclosure.config-leak",
+        "information_disclosure.chain-credential",
+        "command_injection.basic-rce",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/previse-e2e.yml",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48519024513",
+      "note": "最终专用 CI #122 通过五枚独立 Flag 的非特权玩家完整攻击链、原题 Unicode-salt MD5Crypt Web 登录/离线恢复/SSH 凭据复用、正常账户与 Files 业务、三种日志格式、桌面 Chromium smoke、重启权限持久性、MySQL 回环隔离，以及镜像历史和运行文件系统的 SSH 明文凭据扫描。validated_skills 仅包含 E2E 直接验证的认证边界、备份/配置/凭据泄露、命令执行和 SSH 凭据链；HTTP 侦察与 Burp Proxy/Repeater 仍作为教学目标。五枚 Flag、七个事实 Quiz、三个累计 Challenge 与 Writeup 映射一致。GHCR 未发布，Worker 部署不在范围。",
+      "variant_profile": {
+        "technology": "Ubuntu 18.04; Apache 2.4.29; PHP 7.2.24 Bionic; MySQL 5.7.42 (original 5.7.35); OpenSSH 7.6p1-4ubuntu0.7 (original 4ubuntu0.3); Python 2.7.17",
+        "initial_discovery": "HTTP response inspection, route enumeration and Execute After Redirect",
+        "key_constraint_or_mechanism": "A redirect response is emitted without terminating PHP execution; a log delimiter is concatenated into exec(); a backup exposes local database credentials.",
+        "attack_path": "HTTP raw 302 response review -> downloadable backup/config disclosure -> real PHP command injection as www-data -> MySQL Unicode MD5Crypt recovery -> SSH User -> sudo PATH Root",
+        "incremental_learning_value": "Beginner Web-to-Host progression with five independent Flags and seven short factual Quizzes. Teaches HTTP response handling, authentication boundary, backup/config disclosure, PHP command execution and credential chaining; Linux User/Root remain separate cumulative Challenges.",
+        "confidence": "Dedicated independent non-root player E2E #122 passed all five Flags, original MD5Crypt login/recovery, normal business, desktop Chromium smoke, restart permissions, private MySQL binding and runtime credential scan. PR-wide regression is running; no GHCR publication."
+      },
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48519024513",
+      "e2e_ci_commit": "76c46cc35efe98490a0dcbfaa49512de0d7eb25c"
+    },
+    {
       "id": "principal",
       "path": "labs/principal",
       "track": "web",
@@ -4093,62 +4200,6 @@
       "e2e_ci_workflow": ".github/workflows/zipping-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
       "e2e_ci_commit": "608bad731ce0a687885f170f1a9382687f185783"
-    },
-    {
-      "id": "previse",
-      "path": "labs/previse",
-      "track": "web",
-      "provisional_difficulty": "beginner",
-      "primary_category": "auth_session",
-      "secondary_categories": [
-        "information_disclosure",
-        "command_injection",
-        "essential_skills",
-        "service_pivot"
-      ],
-      "validated_skills": [
-        "auth_session.login-bypass",
-        "information_disclosure.backup-files",
-        "information_disclosure.config-leak",
-        "information_disclosure.chain-credential",
-        "command_injection.basic-rce",
-        "service_pivot.ssh-credential"
-      ],
-      "implemented_skills": [
-        "essential_skills.http-recon",
-        "essential_skills.proxy-repeater",
-        "auth_session.login-bypass",
-        "information_disclosure.backup-files",
-        "information_disclosure.config-leak",
-        "information_disclosure.chain-credential",
-        "command_injection.basic-rce",
-        "service_pivot.ssh-credential"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
-      "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/previse-e2e.yml",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48519024513",
-      "note": "最终专用 CI #122 通过五枚独立 Flag 的非特权玩家完整攻击链、原题 Unicode-salt MD5Crypt Web 登录/离线恢复/SSH 凭据复用、正常账户与 Files 业务、三种日志格式、桌面 Chromium smoke、重启权限持久性、MySQL 回环隔离，以及镜像历史和运行文件系统的 SSH 明文凭据扫描。validated_skills 仅包含 E2E 直接验证的认证边界、备份/配置/凭据泄露、命令执行和 SSH 凭据链；HTTP 侦察与 Burp Proxy/Repeater 仍作为教学目标。五枚 Flag、七个事实 Quiz、三个累计 Challenge 与 Writeup 映射一致。GHCR 未发布，Worker 部署不在范围。",
-      "variant_profile": {
-        "technology": "Ubuntu 18.04; Apache 2.4.29; PHP 7.2.24 Bionic; MySQL 5.7.42 (original 5.7.35); OpenSSH 7.6p1-4ubuntu0.7 (original 4ubuntu0.3); Python 2.7.17",
-        "initial_discovery": "HTTP response inspection, route enumeration and Execute After Redirect",
-        "key_constraint_or_mechanism": "A redirect response is emitted without terminating PHP execution; a log delimiter is concatenated into exec(); a backup exposes local database credentials.",
-        "attack_path": "HTTP raw 302 response review -> downloadable backup/config disclosure -> real PHP command injection as www-data -> MySQL Unicode MD5Crypt recovery -> SSH User -> sudo PATH Root",
-        "incremental_learning_value": "Beginner Web-to-Host progression with five independent Flags and seven short factual Quizzes. Teaches HTTP response handling, authentication boundary, backup/config disclosure, PHP command execution and credential chaining; Linux User/Root remain separate cumulative Challenges.",
-        "confidence": "Dedicated independent non-root player E2E #122 passed all five Flags, original MD5Crypt login/recovery, normal business, desktop Chromium smoke, restart permissions, private MySQL binding and runtime credential scan. PR-wide regression is running; no GHCR publication."
-      },
-      "e2e_ci_type": "dedicated_lab_full_chain",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48519024513",
-      "e2e_ci_commit": "76c46cc35efe98490a0dcbfaa49512de0d7eb25c"
     }
   ],
   "backlog": [

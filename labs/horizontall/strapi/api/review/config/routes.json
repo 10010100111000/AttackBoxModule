@@ -1,0 +1,22 @@
+{
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/reviews",
+      "handler": "Review.find",
+      "config": {
+        "auth": false,
+        "policies": []
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/reviews/:id",
+      "handler": "Review.findOne",
+      "config": {
+        "auth": false,
+        "policies": []
+      }
+    }
+  ]
+}
