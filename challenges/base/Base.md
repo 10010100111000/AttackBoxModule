@@ -76,7 +76,7 @@ title: 获取用户权限 Flag
 kind: flag
 prompt: |
   完成 Web 初始访问并取得普通用户阶段的 Flag，提交完整值。
-answer: "ATB{b4s3_u53r_fl4g_f0r_t35t1ng}"
+answer: "TTP{hnssssicuympcbde}"
 match: trim
 hint: |
   取得 Web 执行上下文后，继续检查当前主机上可访问的用户文件。
@@ -120,7 +120,7 @@ title: 获取系统最高权限 Flag
 kind: flag
 prompt: |
   完成主机本地权限提升，提交系统最高权限阶段的完整 Flag。
-answer: "ATB{b4s3_r00t_fl4g_f0r_t35t1ng}"
+answer: "TTP{zo3rnievhwviea3c}"
 match: trim
 hint: |
   检查 john 的 sudo 授权，并确认允许执行的程序及其功能。
