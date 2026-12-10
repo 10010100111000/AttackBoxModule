@@ -5,6 +5,7 @@ on:
     paths:
       - "labs/base/**"
       - "challenges/base/**"
+      - "challenges/base-web/**"
       - "scripts/generate_base_release.py"
       - ".github/workflows/base-e2e.yml"
       - ".github/workflows/base-release.yml"
