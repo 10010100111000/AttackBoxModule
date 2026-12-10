@@ -54,6 +54,7 @@ RUN set -eux; \
     ADAPTER_TARBALL="$(npm pack /opt/paper-deps/hubot-rocketchat)"; \
     test -s "$ADAPTER_TARBALL"; \
     ADAPTER_TARBALL="$ADAPTER_TARBALL" node -e 'const fs=require("fs"); const p="/opt/paper-bot/package.json"; const j=JSON.parse(fs.readFileSync(p)); j.dependencies["hubot-rocketchat"]="file:/tmp/paper-deps/"+process.env.ADAPTER_TARBALL; fs.writeFileSync(p,JSON.stringify(j,null,2)+"\n");'; \
+    cd /opt/paper-bot; \
     timeout 300s npm install --production --unsafe-perm --no-audit --no-fund --fetch-timeout=120000 --fetch-retries=2; \
     npm cache clean --force; \
     node -e 'require("hubot"); require("hubot-rocketchat"); console.log("Pinned Hubot, Rocket.Chat SDK and Asteroid dependencies loaded.")'; \
