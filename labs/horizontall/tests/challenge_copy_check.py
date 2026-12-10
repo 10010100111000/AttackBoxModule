@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guard public Challenge copy against revealing the intended solution path."""
+"""Guard public Challenge copy and validate its versioned Flag mapping."""
 from __future__ import annotations
 
 import json
@@ -28,6 +28,12 @@ EXPECTED_HINTS = {
         "提示：内部应用返回的调试信息，可能包含比页面本身更多的环境线索。",
     ],
 }
+# These are approved taxonomy terms and may appear in the public Tag field.
+APPROVED_TAGS = {
+    "authentication bypass",
+    "command injection",
+    "insecure deserialization",
+}
 FORBIDDEN = (
     "strapi", "laravel", "ignition", "cve-", "ssh", "port forwarding",
     "command injection", "deserialization", "phar", "password reset",
@@ -36,12 +42,59 @@ FORBIDDEN = (
 )
 
 
+def split_frontmatter(text: str, path: Path) -> tuple[str, str]:
+    match = re.match(r"\A---\s*\n(.*?)\n---\s*\n(.*)\Z", text, flags=re.S)
+    if match is None:
+        raise SystemExit(f"{path}: missing or malformed YAML frontmatter")
+    return match.group(1), match.group(2)
+
+
+def remove_tag_field(frontmatter: str, path: Path) -> tuple[str, list[str]]:
+    kept = []
+    tags = []
+    in_tags = False
+
+    for line in frontmatter.splitlines():
+        if not in_tags and line.strip() == "tags:":
+            in_tags = True
+            continue
+
+        if in_tags:
+            tag_match = re.fullmatch(r"\s+-\s+(.+?)\s*", line)
+            if tag_match:
+                tags.append(tag_match.group(1))
+                continue
+            if not line.strip():
+                continue
+            in_tags = False
+
+        kept.append(line)
+
+    normalized = [tag.casefold() for tag in tags]
+    if not 1 <= len(tags) <= 8:
+        raise SystemExit(f"{path}: expected 1-8 public taxonomy tags")
+    if len(set(normalized)) != len(normalized):
+        raise SystemExit(f"{path}: duplicate public taxonomy tags")
+    if any(not 1 <= len(tag) <= 32 for tag in tags):
+        raise SystemExit(f"{path}: Tag length must be 1-32 characters")
+    unsupported = [tag for tag in normalized if tag not in APPROVED_TAGS]
+    if unsupported:
+        raise SystemExit(
+            f"{path}: tags are not approved for this lab: {', '.join(unsupported)}"
+        )
+
+    return "\n".join(kept), tags
+
+
 def main() -> None:
     declared = MAPPING["challenges"]
 
     for challenge_id, path in CHALLENGES.items():
         text = path.read_text(encoding="utf-8")
-        lowered = text.casefold()
+        frontmatter, body = split_frontmatter(text, path)
+        searchable_frontmatter, _ = remove_tag_field(frontmatter, path)
+        public_copy = searchable_frontmatter + "\n" + body
+        lowered = public_copy.casefold()
         leaked = [term for term in FORBIDDEN if term.casefold() in lowered]
         if leaked:
             raise SystemExit(
@@ -88,6 +141,8 @@ def main() -> None:
                     f"{path}: quiz {index + 1} is missing its approved subtle hint "
                     "or contains extra solution detail"
                 )
+            if re.search(r"(?m)^hint\s*:", block):
+                raise SystemExit(f"{path}: new Challenges must not use a separate hint field")
 
             answers.append(answer_match.group(1))
 
@@ -97,8 +152,8 @@ def main() -> None:
                 f"{path}: quiz answers do not match the declared Flag mapping"
             )
 
-    print("Challenge copy is neutral; all multi-Flag quiz answers match the release manifest.")
-
+    print("Challenge copy is neutral; approved taxonomy tags and Flag mappings passed.")
+    
 
 if __name__ == "__main__":
     main()

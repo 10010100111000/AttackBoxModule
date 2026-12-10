@@ -18,7 +18,8 @@ Horizontall 的运维团队委托你检查其公开服务。评估范围仅限�
 title: 获取 Horizontall 用户账户的 Flag
 kind: flag
 prompt: |
-  提交本阶段取得的完整用户级 Flag。
+  提交本阶段要求的 Flag。
+  提示：先从公开站点及其加载的资源入手，留意页面与服务端之间的联系。
 answer: "TTP{o7hj2vairvcsl52q}"
 match: trim
 ~~~
