@@ -40,7 +40,6 @@ RUN set -eux; \
     install -o www-data -g www-data -m 0664 /dev/null /var/www/file_access.log; \
     install -d -o root -g root -m 0755 /var/backups; \
     chmod +x /opt/previse/scripts/entrypoint.sh /opt/previse/scripts/healthcheck.sh; \
-    ssh-keygen -A; \
     rm -rf /opt/previse/seed
 
 EXPOSE 22 80
