@@ -4,6 +4,8 @@ set -Eeuo pipefail
 MYSQL_PID=''
 PHPFPM_PID=''
 DBUS_PID=''
+POLKIT_PID=''
+ACCOUNTS_PID=''
 ROCKETCHAT_PID=''
 HUBOT_PID=''
 SSHD_PID=''
@@ -14,7 +16,7 @@ log() {
 }
 
 cleanup() {
-  for pid in "$HTTPD_PID" "$SSHD_PID" "$PHPFPM_PID" "$HUBOT_PID" "$ROCKETCHAT_PID" "$DBUS_PID" "$MYSQL_PID"; do
+  for pid in "$HTTPD_PID" "$SSHD_PID" "$PHPFPM_PID" "$HUBOT_PID" "$ROCKETCHAT_PID" "$ACCOUNTS_PID" "$POLKIT_PID" "$DBUS_PID" "$MYSQL_PID"; do
     if [ -n "$pid" ]; then
       kill "$pid" 2>/dev/null || true
     fi
@@ -148,15 +150,8 @@ for attempt in $(seq 1 30); do
 done
 test -S /run/dbus/system_bus_socket
 
-log 'activating AccountsService'
-if ! dbus-send --system --dest=org.freedesktop.Accounts --type=method_call \
-    --print-reply /org/freedesktop/Accounts org.freedesktop.Accounts.ListCachedUsers \
-    >/var/log/accountsservice-start.log 2>&1; then
-  log 'AccountsService D-Bus activation failed'
-  cat /var/log/accountsservice-start.log >&2 || true
-  exit 1
-fi
-pgrep -x accounts-daemon >/dev/null
+source /usr/local/bin/start-system-services.sh
+start_system_services
 
 log 'starting MongoDB replica set'
 runuser -u mongod -- /usr/local/bin/mongod \
@@ -267,9 +262,11 @@ done
 
 log 'Paper services are ready'
 while true; do
-  for pid in "$MYSQL_PID" "$DBUS_PID" "$PHPFPM_PID" "$ROCKETCHAT_PID" "$HUBOT_PID" "$SSHD_PID" "$HTTPD_PID"; do
+  for pid in "$MYSQL_PID" "$DBUS_PID" "$POLKIT_PID" "$ACCOUNTS_PID" "$PHPFPM_PID" "$ROCKETCHAT_PID" "$HUBOT_PID" "$SSHD_PID" "$HTTPD_PID"; do
     if ! kill -0 "$pid" 2>/dev/null; then
       log "service process $pid exited"
+      tail -n 100 /var/log/polkitd.log >&2 || true
+      tail -n 100 /var/log/accountsservice.log >&2 || true
       tail -n 80 /var/log/rocketchat.log >&2 || true
       tail -n 80 /var/log/hubot.log >&2 || true
       exit 1
