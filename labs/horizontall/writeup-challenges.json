@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "challenges": {
+    "horizontall-stage-one": [
+      "user-flag"
+    ],
+    "horizontall-stage-two": [
+      "user-flag",
+      "root-flag"
+    ]
+  }
+}
