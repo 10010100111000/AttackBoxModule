@@ -49,10 +49,12 @@ jobs:
           set -euo pipefail
           bash -n labs/paper/entrypoint.sh
           bash -n labs/paper/start-system-services.sh
+          bash -n labs/paper/tests/wait-for-health.sh
           bash -n labs/paper/healthcheck.sh
           bash -n labs/paper/bootstrap-rocketchat.sh
           bash -n labs/paper/tests/polkit-poc.sh
           bash -n labs/paper/tests/web-smoke.sh
+          bash -n labs/paper/tests/web-e2e.sh
           bash -n labs/paper/tests/user-e2e.sh
           bash -n labs/paper/tests/full-e2e.sh
           bash -n labs/paper/tests/polkit-copy.sh
