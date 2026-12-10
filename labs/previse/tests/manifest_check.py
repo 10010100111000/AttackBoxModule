@@ -6,6 +6,7 @@ from pathlib import Path
 lab = Path(__file__).resolve().parents[1]
 repo = lab.parents[1]
 manifest = json.loads((lab / "flags/releases/0.1.0.json").read_text())
+assert manifest["schema_version"] == 1
 assert manifest["lab"] == "previse"
 assert manifest["version"] == "0.1.0"
 
