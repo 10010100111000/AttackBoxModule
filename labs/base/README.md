@@ -40,9 +40,19 @@ scripts/generate_base_release.py --version 0.1.0 generates two independent rando
 - labs/base/user_flag.txt
 - labs/base/root_flag.txt
 - labs/base/flags/releases/0.1.0.json
-- the two quiz answers in challenges/base/Base.md
+- the User and Root Flag answers in challenges/base/Base.md
+- the shared User Flag answer in challenges/base-web/Base Web.md
 
 Re-running the same version reuses its manifest values. A new version generates a new pair. The Dockerfile copies the User Flag to /home/john/user.txt and the Root Flag to /root/root.txt with their intended ownership and permissions.
+
+## Challenge split
+
+The Lab is used by two independent Challenges:
+
+- `challenges/base-web/`: Web-only path from the initial target state through `www-data`, ending at the shared User Flag.
+- `challenges/base/`: complete Web, SSH and Linux privilege-escalation path from the same initial target state, ending at the same User Flag and the Root Flag.
+
+Both Challenges share this image and the same User Flag. They do not share runtime state or completion progress. The Challenge-specific Writeups live beside their respective Challenge Markdown files.
 
 ## Automated acceptance
 
