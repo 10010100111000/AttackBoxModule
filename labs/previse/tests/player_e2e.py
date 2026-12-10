@@ -125,6 +125,19 @@ def main():
     )
     assert duplicate.status_code == 302 and "Username is already taken" in duplicate.text
 
+    # The original Unicode-salt MD5Crypt account must also authenticate through the PHP login form.
+    original_session = requests.Session()
+    original_login = original_session.post(
+        BASE + "/login.php",
+        data={"username": "m4lwhere", "password": TRAINING_PASSWORD},
+        allow_redirects=False,
+        timeout=10,
+    )
+    assert original_login.status_code == 302
+    assert original_session.cookies.get("PHPSESSID")
+    assert original_session.get(BASE + "/index.php", timeout=10).status_code == 200
+    original_session.get(BASE + "/logout.php", allow_redirects=False, timeout=10)
+
     session = requests.Session()
     login = session.post(
         BASE + "/login.php",
