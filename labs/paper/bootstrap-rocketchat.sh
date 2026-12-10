@@ -90,6 +90,11 @@ if [ -z "$CHANNEL_ID" ]; then
 fi
 test -n "$CHANNEL_ID"
 
+# The initial admin is provisioned directly from Rocket.Chat's ADMIN_* environment
+# variables and is not guaranteed to have a subscription to the default channel.
+# Join it explicitly before inviting the bot or seeding channel messages.
+api -X POST "$BASE/api/v1/channels.join?roomName=general" --data '{}' >/dev/null
+
 api -X POST "$BASE/api/v1/channels.invite" \
   --data "{\"roomId\":\"$CHANNEL_ID\",\"userId\":\"$BOT_ID\"}" >/dev/null 2>&1 || true
 api -X POST "$BASE/api/v1/channels.setReadOnly" \
