@@ -1,4 +1,5 @@
 {
+  "schema_version": 1,
   "lab": "previse",
   "version": "0.1.0",
   "flags": {
