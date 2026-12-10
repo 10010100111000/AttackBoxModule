@@ -33,6 +33,7 @@ The default HTTP vhost returns 403 and discloses the employee-site hostname in X
 - Root Flag: /root/root.txt
 - Both values are stored in flags/releases/0.1.0.json and copied into the image at build time.
 - Root means UID 0 inside the target container. No privileged container, host mount, Docker socket or extra Linux capabilities are used.
+- The Recyclops process can read its own Hubot configuration through the path traversal, but Unix permissions prevent it from reading Dwight's User Flag.
 
 ## Build
 
@@ -45,11 +46,15 @@ docker run --rm -p 2222:22 -p 8080:80 -p 8443:443 ttp-paper:local
 
 For a local browser, map office.paper and chat.office.paper to the Docker host address. The target only exposes the mapped ports; Rocket.Chat and database ports remain private.
 
-## Current validation status
+## Validation
 
-- Flag files, release Manifest, Challenge Quiz answers and generated Writeups are included.
-- paper-checks.yml validates the Flag/Quiz mapping, generated Writeups, shell syntax and JavaScript syntax.
-- paper-smoke.yml builds the target and uses an independent HTTP client to test the default header, WordPress draft disclosure, Rocket.Chat registration and Recyclops directory listing.
-- The build pins the published Rocket.Chat adapter and SDK, and uses a pinned Asteroid source tarball instead of Git-over-SSH for the SDK dependency.
-- The repository's lab-images.yml workflow also builds changed Lab images and checks startup/health on pull requests.
-- The independent player-path E2E for Recyclops file traversal, credential reuse, SSH User Flag and Polkit Root Flag has not yet passed. The Lab must not be marked complete or published until that full-chain E2E is implemented and passes.
+- Static checks verify the versioned Flag files, Challenge Quiz answers and credential-reuse fixture.
+- The player-path E2E must exercise HTTP discovery, WordPress draft disclosure, Rocket.Chat registration, Recyclops file traversal, the bot's Unix permission boundary, SSH User Flag access, Polkit local authorization, administrator SSH authentication, sudo UID 0 and the exact Root Flag.
+- Challenge directories intentionally contain no writeup.md. Public walkthrough references are listed in labs/paper/writeup.md.
+- Internal source research and implementation records are kept under docs/research/, not in player-facing Challenge files.
+- The Lab is not considered release-ready until the latest full-chain CI run passes.
+
+## References
+
+- External walkthrough links: labs/paper/writeup.md
+- Source audit and implementation report: docs/research/

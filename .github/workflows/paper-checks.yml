@@ -1,4 +1,4 @@
-name: Paper static and integration checks
+name: Paper static checks
 
 on:
   push:
@@ -9,7 +9,7 @@ on:
       - "labs/paper/**"
       - "challenges/paper-web/**"
       - "challenges/paper-root/**"
-      - "scripts/sync_challenge_writeups.py"
+      - "docs/research/HTB_PAPER_*.md"
   pull_request:
     branches: [main]
     paths:
@@ -18,7 +18,7 @@ on:
       - "labs/paper/**"
       - "challenges/paper-web/**"
       - "challenges/paper-root/**"
-      - "scripts/sync_challenge_writeups.py"
+      - "docs/research/HTB_PAPER_*.md"
 
 concurrency:
   group: paper-checks-${{ github.ref }}
@@ -33,22 +33,15 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-
       - name: Check YAML and JSON
         run: |
           set -euo pipefail
           ruby -e 'require "yaml"; YAML.load_file(".github/workflows/paper-checks.yml"); YAML.load_file(".github/workflows/paper-smoke.yml")'
           python3 -m json.tool labs/paper/flags/releases/0.1.0.json >/dev/null
-          python3 -m json.tool labs/paper/writeup-challenges.json >/dev/null
           python3 -m json.tool labs/paper/bot/package.json >/dev/null
           python3 -m json.tool labs/paper/bot/external-scripts.json >/dev/null
-
-      - name: Check Flag and Challenge consistency
+      - name: Check Flag, Challenge and reference consistency
         run: python3 labs/paper/tests/manifest_check.py
-
-      - name: Check generated Challenge Writeups
-        run: python3 scripts/sync_challenge_writeups.py --lab paper --check
-
       - name: Check shell syntax
         run: |
           set -euo pipefail
@@ -61,7 +54,6 @@ jobs:
           bash -n labs/paper/tests/polkit-copy.sh
           bash -n labs/paper/tests/polkit-run.sh
           bash -n labs/paper/tests/polkit-root-check.sh
-
       - name: Check JavaScript syntax
         run: |
           set -euo pipefail
