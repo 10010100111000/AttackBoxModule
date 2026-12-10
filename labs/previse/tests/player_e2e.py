@@ -14,7 +14,7 @@ import requests
 LAB = Path(__file__).resolve().parents[1]
 BASE = "http://127.0.0.1:18080"
 SSH_PORT = 12222
-TRAINING_PASSWORD = "PreviseTrainingUser2026!"
+TRAINING_PASSWORD = "ilovecody112235!"
 DB_PASSWORD = "previse-training-db-2026"
 MANIFEST = json.loads((LAB / "flags/releases/0.1.0.json").read_text())
 USER_FLAG = MANIFEST["flags"]["user"]
@@ -132,7 +132,7 @@ def main():
     hash_response = session.post(BASE + "/logs.php", data={"delim": query}, timeout=15)
     assert hash_response.status_code == 200
     password_hash = hash_response.content.decode("utf-8").strip()
-    assert password_hash.startswith("$1$") and "🧂" in password_hash
+    assert password_hash == "$1$🧂llol$DQpmdvnb7EeuO6UaqRItf.", "m4lwhere hash differs from the original public MD5Crypt value"
 
     # Offline recovery uses the target's MD5Crypt implementation and a tiny test wordlist.
     with tempfile.TemporaryDirectory() as temp:
@@ -143,7 +143,6 @@ def main():
             [
                 "john",
                 "--format=md5crypt-long",
-                "--encoding=UTF-8",
                 "--wordlist=" + str(LAB / "tests/wordlist.txt"),
                 "--pot=" + str(pot_file),
                 str(hash_file),
@@ -158,7 +157,6 @@ def main():
                 "john",
                 "--show",
                 "--format=md5crypt-long",
-                "--encoding=UTF-8",
                 "--pot=" + str(pot_file),
                 str(hash_file),
             ],
