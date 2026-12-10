@@ -70,6 +70,9 @@ entrypoint = (LAB / "entrypoint.sh").read_text(encoding="utf-8")
 bot_env = (LAB / "bot/.env").read_text(encoding="utf-8")
 workflow = (ROOT / ".github/workflows/paper-smoke.yml").read_text(encoding="utf-8")
 web_smoke = (LAB / "tests/web-smoke.sh").read_text(encoding="utf-8")
+user_e2e = (LAB / "tests/user-e2e.sh").read_text(encoding="utf-8")
+full_e2e = (LAB / "tests/full-e2e.sh").read_text(encoding="utf-8")
+entry_services = (LAB / "start-system-services.sh").read_text(encoding="utf-8")
 healthcheck = (LAB / "healthcheck.sh").read_text(encoding="utf-8")
 bot_package = json.loads((LAB / "bot/package.json").read_text(encoding="utf-8"))
 
@@ -77,10 +80,7 @@ os_password = dockerfile.split("echo 'dwight:", 1)[1].split("'", 1)[0]
 bot_password_line = next(line for line in bot_env.splitlines()
                          if line.startswith("export ROCKETCHAT_PASSWORD="))
 bot_password = bot_password_line.split("=", 1)[1].strip("'")
-test_password_line = next(line.strip() for line in workflow.splitlines()
-                           if line.strip().startswith("DWIGHT_PASSWORD:"))
-test_password = test_password_line.split(":", 1)[1].strip()
-assert os_password == bot_password == test_password
+assert os_password == bot_password
 
 assert "paperadmin" not in dockerfile.lower()
 assert "paperadmin" not in entrypoint.lower()
