@@ -158,8 +158,14 @@ def predict(model_id):
     record = Model.query.filter_by(id=model_id, user_id=user.id).first_or_404()
     # The original application loads user-supplied legacy HDF5 models and evaluates
     # their Lambda layer. TensorFlow CPU 2.13.1 is intentionally retained here.
-    model = tf.keras.models.load_model(record.path, compile=False)
-    prediction = model.predict(np.zeros((1, 64), dtype=np.float32), verbose=0)
+    try:
+        model = tf.keras.models.load_model(record.path, compile=False)
+        prediction = model.predict(np.zeros((1, 64), dtype=np.float32), verbose=0)
+    except (OSError, ValueError, tf.errors.OpError):
+        return render_template(
+            "predictions.html", user=user, filename=record.filename,
+            result="This model cannot be evaluated. Check that it is a complete HDF5 Keras model accepting 64 input features.",
+        ), 422
     return render_template("predictions.html", user=user, filename=record.filename, result=str(prediction.tolist()))
 
 

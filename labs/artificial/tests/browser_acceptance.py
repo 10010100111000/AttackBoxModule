@@ -70,9 +70,9 @@ def register(page, username, email, password, label):
     ok(path_is(page, "/dashboard"), label + " registration opens the dashboard")
 
 
-def build_benign_model(destination):
+def build_benign_model(destination, features=64):
     model = tf.keras.Sequential([
-        tf.keras.layers.Input(shape=(64,)),
+        tf.keras.layers.Input(shape=(features,)),
         tf.keras.layers.Dense(1, activation="linear"),
     ])
     model.save(str(destination), include_optimizer=False)
@@ -283,6 +283,39 @@ with sync_playwright() as playwright:
     ok(protected is not None and path_is(page, "/login"),
        "Anonymous dashboard access redirects to sign-in")
     shot(page, "artificial-login-after-logout-desktop.png")
+
+    # A mislabeled ordinary file must produce useful feedback, not a server traceback.
+    go(page, "/login", "Sign in to check invalid-model feedback")
+    page.locator('input[name="username"]').fill(USERNAME)
+    page.locator('input[name="password"]').fill(PASSWORD)
+    with page.expect_navigation(wait_until="domcontentloaded", timeout=20000):
+        page.get_by_role("button", name="Login", exact=True).click()
+    malformed_name = "invalid-review-model.h5"
+    malformed = page.request.post(BASE + "/upload", multipart={
+        "model": {"name": malformed_name, "mimeType": "application/x-hdf5", "buffer": b"This is not a model file."}
+    })
+    ok(malformed.status == 200, "Invalid-content model remains visible in its owner's workspace")
+    go(page, "/dashboard", "Dashboard after invalid-content upload")
+    row = page.locator("article").filter(has_text=malformed_name)
+    with page.expect_navigation(wait_until="domcontentloaded", timeout=20000) as navigation:
+        row.get_by_role("link", name="Evaluate", exact=True).click()
+    ok(navigation.value.status == 422, "Invalid model receives a deliberate validation response")
+    ok("This model cannot be evaluated." in page.locator("main").inner_text(),
+       "Invalid model shows useful feedback without a server traceback")
+    page.get_by_role("link", name="Back", exact=True).click()
+    ok(path_is(page, "/dashboard"), "Invalid-model feedback returns to the dashboard")
+    shot(page, "artificial-dashboard-after-invalid-model.png")
+
+    wrong_shape = Path("wrong-shape-review.h5")
+    build_benign_model(wrong_shape, features=1)
+    page.request.post(BASE + "/upload", multipart={
+        "model": {"name": wrong_shape.name, "mimeType": "application/x-hdf5", "buffer": wrong_shape.read_bytes()}
+    })
+    go(page, "/dashboard", "Dashboard after incompatible-model upload")
+    with page.expect_navigation(wait_until="domcontentloaded", timeout=20000) as navigation:
+        page.locator("article").filter(has_text=wrong_shape.name).get_by_role("link", name="Evaluate", exact=True).click()
+    ok(navigation.value.status == 422, "Incompatible input dimensions receive readable validation feedback")
+    ok("64 input features" in page.locator("main").inner_text(), "Incompatible model feedback explains the required input")
 
     ok(not ERRORS, "No uncaught browser JavaScript errors" + "; ".join(ERRORS))
     report = [
