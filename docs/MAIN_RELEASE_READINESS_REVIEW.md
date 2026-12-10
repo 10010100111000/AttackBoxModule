@@ -6,7 +6,7 @@
 
 - 发现 70 个 Lab 目录；课程清单登记 68 台。Crossfit 和 Expressway 在目录中存在但未进入该清单，需补核对其登记策略。Expressway 和 Funnel 是网络服务项目，不添加装饰性网站。
 - 本轮按目录扫描玩家题面与手写 Web 源码，抽查明确问题；未逐台运行 68 套 Web 应用，也未对所有原题做截图和路由对照。原版存在而复刻缺失的页面，必须逐项以原版资料和运行行为核对，当前不能把静态无命中写成可上线。
-- PR #250 已合入 main（de13337），测试提交214d42b的125项检查全部通过。后续核对六台的正常流程报告和部分截图后，正常页面审查进度为67 reviewed、1 partial（OverGraph）、2不适用。该进度不表示70台原版页面已逐一对照。
+- PR #250 已合入 main（de13337），测试提交214d42b的125项检查全部通过。后续核对六台的正常流程报告和部分截图后，正常页面审查进度为66 reviewed、2 partial（Principal、OverGraph）、2不适用。该进度不表示70台原版页面已逐一对照。
 - 关注正常导航、表单处理、业务数据、非攻击入口与返回路径。移动端与多窗口尺寸不进入本次检查。
 
 ## 已修复的明确问题
@@ -170,3 +170,5 @@ OverGraph 的完整玩家 E2E 会向管理员收件箱留下消息，原工作�
 50份题面关联Lab：base、bountyhunter、cap、chemistry、conversor、cronos、django-debug-xss、dog、facts、forge、funnel、gavel、htb-headless、nocturnal、openadmin、pebbles、photobomb、precious、soulmate、trick、underpass、union、wondercms-xss。
 
 28套已配置题解同步检查通过，课程一致性检查通过。既有Flag种子和版本Manifest均未修改。上述结果不替代全量原版页面对照、后续完整目标复验或镜像发布验收。
+
+补核 main 独立任务发现 Principal 的角色断言存在时序问题：[run #48466892532](https://github.com/10010100111000/AttackBoxModule/actions/runs/48466892532) 刚跳转仪表板即读取异步加载的角色，未等角色资料返回。现分别等待USER和MANAGER精确文字，并等待完整三条公告。没有修改角色权限或放宽预期；新完整目标结果待核。因这项新失败，Principal保留partial，台账当前为66 reviewed、2 partial、2不适用。

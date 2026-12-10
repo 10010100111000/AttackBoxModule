@@ -59,8 +59,7 @@ def main():
         checks.append("Every public navigation link reaches its page")
 
         announcements = page.locator("#announcement-list article")
-        announcements.nth(0).wait_for(timeout=30000)
-        assert announcements.count() == 3, "Expected three public announcements"
+        expect(announcements).to_have_count(3, timeout=30000)
         checks.append("All three public announcements load")
 
         page.goto(BASE + "/login", wait_until="networkidle")
@@ -68,7 +67,7 @@ def main():
         page.get_by_label("Password").fill("Analyst!2026")
         page.get_by_role("button", name="Sign in").click()
         page.wait_for_url("**/dashboard")
-        assert page.locator("#welcome-role").inner_text().strip() == "USER"
+        expect(page.locator("#welcome-role")).to_have_text("USER", timeout=15000)
         checks.append("Analyst login and dashboard role render")
         page.screenshot(path=str(OUT / "analyst-dashboard.png"), full_page=True)
 
@@ -102,7 +101,7 @@ def main():
         page.get_by_label("Password").fill("Manager!2026")
         page.get_by_role("button", name="Sign in").click()
         page.wait_for_url("**/dashboard")
-        assert page.locator("#welcome-role").inner_text().strip() == "MANAGER"
+        expect(page.locator("#welcome-role")).to_have_text("MANAGER", timeout=15000)
         checks.append("Manager login renders the manager role")
         page.screenshot(path=str(OUT / "manager-dashboard.png"), full_page=True)
 

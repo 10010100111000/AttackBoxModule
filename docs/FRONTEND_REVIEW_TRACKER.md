@@ -1,7 +1,7 @@
 # Main Frontend Review Tracker
 
 > Updated 2026-12-10 after PR #250 merged into main at `de13337`. Its tested head `214d42b` passed all 125 GitHub checks. This follow-up uses `audit/main-release-followup` and keeps the review consolidated.
-> Normal browser-path evidence and selected screenshots have now been reviewed for six of the seven previously partial Labs. OverGraph remains partial because its artifact review found an incorrect-page screenshot and unmasked notice bodies. This ledger does not certify reproduction of every original-machine page; use MAIN_RELEASE_READINESS_REVIEW.md for that wider audit.
+> Normal browser-path evidence and selected screenshots have now been reviewed for six of the seven previously partial Labs. OverGraph remains partial because its artifact review found an incorrect-page screenshot and unmasked notice bodies. A subsequent main-only Principal run exposed a role-render timing assertion, so Principal is also pending corrected-run evidence. This ledger does not certify reproduction of every original-machine page; use MAIN_RELEASE_READINESS_REVIEW.md for that wider audit.
 
 ## Review standard
 
@@ -19,16 +19,16 @@ For each Lab, inspect the real player-facing web surface rather than relying on 
 
 | Status | Labs | Meaning |
 |---|---:|---|
-| Reviewed | 67 | The existing 61 reviews plus Yummy, Principal, Titanic, Facts, Crossfit and Guardian. The six additions have passing scoped browser reports and selected screenshots reviewed from the tested PR #250 head. |
-| Partial | 1 | OverGraph: normal-flow CI passed, but artifact review found a stale route screenshot and visible stage data. Corrected waits and notice-body masks need a fresh complete browser run. |
+| Reviewed | 66 | The existing 61 reviews plus Yummy, Titanic, Facts, Crossfit and Guardian. Principal also has prior passing evidence, but its latest main-only run exposed a timing assertion that needs corrected-run evidence. |
+| Partial | 2 | OverGraph needs corrected screenshot evidence; Principal needs a corrected role-render assertion verified after its main-only timing failure. |
 | Not reviewed | 0 | All applicable Labs have scoped normal-page review evidence; original-machine completeness remains a separate audit. |
 | Not applicable | 2 | Expressway and Funnel are intentionally network-services Labs with no HTTP/Web application; no frontend review or mock site applies. |
-| **Not fully complete** | **1** | Partial + Not reviewed; excludes the two not-applicable service Labs. |
+| **Not fully complete** | **2** | Partial + Not reviewed; excludes the two not-applicable service Labs. |
 | **Total in main** | **70** | Includes Yummy, Principal, Titanic, Facts, Crossfit, OverGraph and Guardian added after the 63-Lab baseline. |
 
 This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review. Pollution, Expressway, Caption and Oouch were added to `main` after the original 59-Lab baseline. Bike, Codify, Down, Outbound, Pollution, Precious, Previous, Shared, Shocker, Soulmate, Strutted, Artificial, Sau, Caption and Oouch have completed independent desktop browser reviews.
 
-## Reviewed — 67
+## Reviewed — 66
 
 | Lab | Existing main evidence |
 |---|---|
@@ -95,13 +95,14 @@ This tracker separates completed work from partial evidence rather than counting
 | Union | PR #241 — eligibility AJAX, qualifier and firewall flow |
 
 | Yummy | [CI #48462561402](https://github.com/10010100111000/AttackBoxModule/actions/runs/48462561402), `yummy-desktop-review`: 50 report checks passed. Reviewed customer dashboard and reservation screenshots; normal paths include navigation, account validation, persisted bookings, ICS, comments, contact and staff-role denial. |
-| Principal | [CI #48462561402](https://github.com/10010100111000/AttackBoxModule/actions/runs/48462561402), `principal-desktop-review`: 11 report checks passed. Reviewed home and department-scoped directory screenshots; profile persistence/restoration and role denials are included. |
 | Titanic | [CI #48462561402](https://github.com/10010100111000/AttackBoxModule/actions/runs/48462561402), `titanic-desktop-review`: 12 report checks passed. Reviewed home/booking screenshot; report covers persisted booking, ticket download, validation and anonymous public Gitea access. Private runbook excluded. |
 | Facts | [CI #48462561402](https://github.com/10010100111000/AttackBoxModule/actions/runs/48462561402), `facts-desktop-review`: 14 report checks passed. Reviewed public-home and ordinary-user-profile screenshots; media, registration/login and protected-settings denial are included. |
 | Crossfit | [CI #48462561425](https://github.com/10010100111000/AttackBoxModule/actions/runs/48462561425), `crossfit-desktop-review`: 57 report checks passed. Reviewed home and submitted-contact screenshots; normal gym navigation and forms are covered; internal vhosts deny external access. |
 | Guardian | [CI #48462562384](https://github.com/10010100111000/AttackBoxModule/actions/runs/48462562384), `guardian-desktop-review`: 71 report checks passed. Reviewed landing, student dashboard and assignment-form screenshots; report covers role denials, safe lecturer/admin pages, Gitea visibility and sign-out. Stage-bearing lecturer/admin pages remain excluded. |
 
-## Partial — 1
+## Partial — 2
+
+- **Principal** — PR #250 had 11 passing checks and selected home/directory screenshots reviewed ([CI #48462561402](https://github.com/10010100111000/AttackBoxModule/actions/runs/48462561402)). The independent [main-only run #48466892532](https://github.com/10010100111000/AttackBoxModule/actions/runs/48466892532) failed because the role was read immediately after navigation. Replace immediate reads with exact role-text waits for both accounts and wait for all three announcements. Corrected full-target evidence remains pending.
 
 - **OverGraph** — [CI #48462561414](https://github.com/10010100111000/AttackBoxModule/actions/runs/48462561414) reports 25 passing normal-flow checks, but `admin-notices.png` is a duplicate of the overview and created/deleted-notice screenshots expose stage data in operational notice bodies. Added semantic heading/list waits, explicit notice create/delete count assertions and screenshot-only masks for notice bodies. Application behavior and seeded records are unchanged. Full target rerun and replacement artifact inspection remain pending.
 
@@ -117,7 +118,7 @@ The seven expanded desktop suites exercise visible navigation as well as destina
 - OverGraph: public section anchors, management-portal CTA, workspace sidebar routes, Uploads when available and Admin Sign-in.
 - Guardian: university landing-page anchors and portal CTA; help/password-assistance links; student login feedback; dashboard, assignment, submission-form, messages and profile; lecturer submissions/notices; public Gitea repository discovery and source navigation; safe administrator pages; sign-out and role-boundary checks. Flag-bearing lecturer/admin pages are excluded.
 
-The six additions above now have passing scoped evidence and selected screenshots reviewed. OverGraph remains partial until its corrected artifact capture is verified on the full target.
+The six additions have prior passing scoped evidence and selected screenshots reviewed. Principal remains partial after the separate main-run timing failure; OverGraph remains partial until corrected artifact capture is verified on the full target.
 
 ## Not reviewed — 0
 
@@ -133,7 +134,7 @@ None within the scoped normal-page review. This does not close the original-page
 
 - Baseline: PR [#250](https://github.com/10010100111000/AttackBoxModule/pull/250) merged into main at `de13337`; review history is preserved.
 - Follow-up: `audit/main-release-followup`, consolidated across the existing-Lab audit. No per-Lab PRs.
-- Current scoped review count: 67 reviewed, one partial (OverGraph), two network-only Labs not applicable.
+- Current scoped review count: 66 reviewed, two partial (Principal and OverGraph), two network-only Labs not applicable.
 - User confirmed on 2026-12-10 that no Challenges have been published. No record migration is needed; over-specific Quiz titles can be corrected before first publication.
 - The follow-up removes leaked instructions from 50 Challenges across 23 Labs and preserves all answer values, matching rules, stage order and Lab bindings. See MAIN_RELEASE_READINESS_REVIEW.md.
 - Local `.htb` virtual-host names still exist in some Labs. They are not evidence of external traffic; changing them requires coordinated service, cookie, callback, discovery and normal-flow checks.
