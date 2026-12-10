@@ -96,8 +96,29 @@ class JConfig
 CONFIG
 
     rm -rf "$WEBROOT/installation"
-    chown -R www-data:www-data "$WEBROOT"
-    chmod 640 "$WEBROOT/configuration.php"
+
+    # Keep the Joomla application code read-only by default. Only the runtime
+    # data directories and the intentionally editable Cassiopeia error.php
+    # are writable by the PHP-FPM account.
+    chown -R root:www-data "$WEBROOT"
+    find "$WEBROOT" -type d -exec chmod 0755 {} +
+    find "$WEBROOT" -type f -exec chmod 0644 {} +
+    install -d -o www-data -g www-data -m 0750 \
+        "$WEBROOT/cache" \
+        "$WEBROOT/administrator/cache" \
+        "$WEBROOT/tmp" \
+        "$WEBROOT/administrator/logs"
+    chown root:www-data "$WEBROOT/configuration.php"
+    chmod 0640 "$WEBROOT/configuration.php"
+    chown www-data:www-data "$WEBROOT/templates/cassiopeia/error.php"
+    chmod 0640 "$WEBROOT/templates/cassiopeia/error.php"
+    chown root:www-data "$WEBROOT/templates/cassiopeia/index.php"
+    chmod 0644 "$WEBROOT/templates/cassiopeia/index.php"
+
+    test "$(stat -c '%U:%G:%a' "$WEBROOT/index.php")" = "root:www-data:644"
+    test "$(stat -c '%U:%G:%a' "$WEBROOT/templates/cassiopeia/index.php")" = "root:www-data:644"
+    test "$(stat -c '%U:%G:%a' "$WEBROOT/templates/cassiopeia/error.php")" = "www-data:www-data:640"
+    test "$(stat -c '%U:%G:%a' "$WEBROOT/configuration.php")" = "root:www-data:640"
 fi
 
 php-fpm8.1 -D
