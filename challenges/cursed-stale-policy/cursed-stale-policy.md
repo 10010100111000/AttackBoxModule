@@ -31,18 +31,18 @@ prompt: |
   CSP 中用于授权特定内联脚本的随机值叫什么？
 answer: "nonce"
 hint: |
-  查看 script-src 中以 nonce- 开头的 Source Expression。
+  关注策略如何授权特定内联脚本，而不是允许所有内联脚本。
 match: trim
 ~~~
 
 ~~~quiz
-title: 识别 Nonce 重用问题
+title: 分析跨响应策略
 kind: question
 prompt: |
   同一个 CSP nonce 被多个 HTTP 响应重复使用，形成了什么安全问题？
 answer: "Nonce Reuse"
 hint: |
-  思考随机授权值在不同响应之间重复出现，会破坏什么安全属性。
+  从随机授权值应具备的生命周期和唯一性要求入手。
 match: trim
 ~~~
 
