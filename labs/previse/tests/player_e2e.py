@@ -161,7 +161,6 @@ def main():
         subprocess.run(
             [
                 "john",
-                "",
                 "--wordlist=" + str(LAB / "tests/wordlist.txt"),
                 str(hash_file),
             ],
