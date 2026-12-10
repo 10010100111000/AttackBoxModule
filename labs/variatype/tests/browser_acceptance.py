@@ -124,7 +124,7 @@ def main():
             assert page.get_by_text("Pending validation").is_visible()
             capture(page, "06-portal-dashboard.png")
 
-            page.get_by_role("link", name="Files").click()
+            page.get_by_role("link", name="Files", exact=True).click()
             page.get_by_role("heading", name="Project deliveries").wait_for()
             rows = page.locator("tbody tr")
             assert rows.count() >= 2, "a generated font created before the scheduled worker did not remain in the Portal"
