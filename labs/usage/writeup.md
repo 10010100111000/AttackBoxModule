@@ -8,7 +8,7 @@
 
 ## 1. 侦察与账户注册
 
-将目标 IP 映射到 `usage.htb` 与 `admin.usage.htb`，检查 HTTP 服务和虚拟主机。浏览 Daily Blogs 首页，注册普通账户并熟悉正常页面。
+将目标 IP 映射到 `usage.trytopwn.test` 与 `admin.usage.trytopwn.test`，检查 HTTP 服务和虚拟主机。浏览 Daily Blogs 首页，注册普通账户并熟悉正常页面。
 
 继续检查密码恢复流程。表单提交邮箱地址，使用 Laravel 正常的 CSRF 与 Session 机制。
 
@@ -24,7 +24,7 @@
 
 
 
-使用恢复的管理员凭据访问 `admin.usage.htb/auth/login`。后台由真实 `encore/laravel-admin 1.8.19` 软件包提供，而不是自制的仿冒上传页面。
+使用恢复的管理员凭据访问 `admin.usage.trytopwn.test/auth/login`。后台由真实 `encore/laravel-admin 1.8.19` 软件包提供，而不是自制的仿冒上传页面。
 
 进入账户设置，检查头像 Image 字段。该版本的上传处理存在文件类型与内容校验缺陷，可接受特制的图片/PHP polyglot，并以原始文件名保存到公开上传目录。
 

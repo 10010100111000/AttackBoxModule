@@ -53,12 +53,12 @@ Detailed discovery-led solution: [writeup.md](writeup.md).
 
 ## Player discovery path
 
-1. Add the target IP to `/etc/hosts` as `usage.htb` and `admin.usage.htb`.
+1. Add the target IP to `/etc/hosts` as `usage.trytopwn.test` and `admin.usage.trytopwn.test`.
 2. Browse the normal Daily Blogs site; register a normal user.
 3. Discover the password recovery form and submit an email address.
 4. Compare true/false responses and use the real `POST /forget-password` `email` parameter for blind extraction. The form has Laravel's genuine CSRF token.
 5. Extract and crack the `admin_users.password` bcrypt hash.
-6. Visit `http://admin.usage.htb/auth/login` and authenticate to the actual Laravel-admin package.
+6. Visit `http://admin.usage.trytopwn.test/auth/login` and authenticate to the actual Laravel-admin package.
 7. Use the built-in `/auth/setting` avatar Image field. The vulnerable upstream package accepts the image/PHP polyglot under the original filename and stores it below the public uploads directory.
 8. Obtain a shell as the real `dash` PHP-FPM user, retrieve its SSH key and User Flag.
 9. Read `/home/dash/.monitrc`; the Monit password is reused by the real `xander` system account.
@@ -87,7 +87,7 @@ python3 scripts/generate_usage_release.py --version 0.1.0
 docker build -f labs/usage/Dockerfile -t ttp-usage:dev labs/usage
 docker network create --internal usage-lab
 docker run -d --name usage-target --network usage-lab \
-  --network-alias usage.htb --network-alias admin.usage.htb \
+  --network-alias usage.trytopwn.test --network-alias admin.usage.trytopwn.test \
   --memory 768m --cpus 1 --pids-limit 256 \
   ttp-usage:dev
 docker inspect -f '{{.State.Health.Status}}' usage-target
@@ -129,3 +129,7 @@ Acceptance requires real components, genuine vulnerability behavior and a verifi
 ## Fixed-version dependency advisory exceptions
 
 The training target pins Laravel Framework 10.18.0 and Laravel-admin 1.8.19. Composer advisory blocking stays enabled. The explicitly listed PKSA IDs in composer.json permit dependency resolution for those historical training components. The 22 additional Laravel advisory IDs reported by merge-gate CI and 3 Carbon 2.x advisory IDs exposed by local dependency resolution were matched against their respective Packagist feeds before inclusion. Laravel 10.18.0 requires the Carbon 2.x dependency line. Package/version pins, package integrity checks and TLS verification remain in effect. Unlisted advisories continue to block resolution. These exceptions preserve the intended historical target and do not establish that its normal application code exercises every advisory.
+
+## Project lab hostnames
+
+The reconstructed target uses `usage.trytopwn.test` and its separately discovered administration vhost. Nginx routing/default redirects, Laravel domain routes and APP_URL, seeded member addresses, health checks, network aliases and normal-business checks use the same reserved test namespace. Challenge setup supplies only the public entry point; the administration hostname remains an in-Lab discovery. Public navigation does not add an admin link.

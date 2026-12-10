@@ -1,8 +1,12 @@
 name: Oouch desktop frontend review
 
 on:
+  pull_request:
+    paths:
+      - "labs/oouch/**"
+      - ".github/workflows/oouch-frontend-review.yml"
   push:
-    branches: [audit/main-frontend-review]
+    branches: [main]
     paths:
       - "labs/oouch/**"
       - ".github/workflows/oouch-frontend-review.yml"
@@ -38,8 +42,8 @@ jobs:
         run: |
           docker run -d --name oouch-target \
             --network oouch-frontend-net \
-            --network-alias consumer.oouch.htb \
-            --network-alias authorization.oouch.htb \
+            --network-alias consumer.oouch.trytopwn.test \
+            --network-alias authorization.oouch.trytopwn.test \
             --memory 2g --cpus 2 --pids-limit 512 \
             ttp-oouch:frontend
 
@@ -75,8 +79,8 @@ jobs:
           docker run --rm --shm-size=1g \
             --network oouch-frontend-net \
             --memory 1g --cpus 2 --pids-limit 256 \
-            -e OOUCH_CONSUMER_URL=http://consumer.oouch.htb:5000 \
-            -e OOUCH_AUTH_URL=http://authorization.oouch.htb:8000 \
+            -e OOUCH_CONSUMER_URL=http://consumer.oouch.trytopwn.test:5000 \
+            -e OOUCH_AUTH_URL=http://authorization.oouch.trytopwn.test:8000 \
             -v "$PWD/artifacts:/home/pwuser/oouch/artifacts" \
             ttp-oouch-browser
 

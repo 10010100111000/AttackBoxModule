@@ -4,8 +4,8 @@ from html.parser import HTMLParser
 
 import requests
 
-CONSUMER = "http://consumer.oouch.htb:5000"
-AUTH = "http://authorization.oouch.htb:8000"
+CONSUMER = "http://consumer.oouch.trytopwn.test:5000"
+AUTH = "http://authorization.oouch.trytopwn.test:8000"
 
 
 class Inputs(HTMLParser):

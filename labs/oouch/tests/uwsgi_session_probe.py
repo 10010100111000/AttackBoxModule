@@ -40,9 +40,9 @@ def main():
         "PATH_INFO": "/contact",
         "REQUEST_METHOD": "GET",
         "REQUEST_URI": "/contact",
-        "HTTP_HOST": "consumer.oouch.htb:5000",
+        "HTTP_HOST": "consumer.oouch.trytopwn.test:5000",
         "HTTP_COOKIE": "session=" + cookie,
-        "SERVER_NAME": "consumer.oouch.htb",
+        "SERVER_NAME": "consumer.oouch.trytopwn.test",
         "SERVER_PORT": "5000",
         "REMOTE_ADDR": "198.51.100.77",
     }

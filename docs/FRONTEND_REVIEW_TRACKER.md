@@ -144,3 +144,14 @@ None within the scoped normal-page review. This does not close the original-page
 ### Union exploration follow-up
 
 Union now has working Rules, Schedule and Updates pages inferred from the existing tournament business. They share navigation with eligibility and challenge forms, have useful event content and return to the entry point. These are documented reconstruction additions. The expanded desktop Chromium suite passed locally against the real Docker target, including malformed-route feedback and the existing qualifier/session/firewall flow. The existing independent non-root three-stage E2E passed on the same final target, matching its three baked Flags. Rules and Updates screenshots were inspected. The source was built using a session-only CA secret for the Cloud proxy; TLS verification stayed enabled. The public information pages add no runtime service. See MAIN_RELEASE_READINESS_REVIEW.md for related CI diagnoses and pending work.
+
+### Project hostname and Soccer exploration follow-up
+
+Usage, Soccer, Pollution and Oouch now use reserved `.trytopwn.test` runtime hostnames consistently with their routes, cookies, OAuth callbacks, seed data, health checks, clients and CI aliases. Historical source observations retain original domains. Normal full-target evidence on application/test commit `a7835f7`:
+
+- Usage [#48475246698](https://github.com/10010100111000/AttackBoxModule/actions/runs/48475246698): real blog/member workflows plus canonical redirect/query and session destination checks passed.
+- Soccer [#48475246971](https://github.com/10010100111000/AttackBoxModule/actions/runs/48475246971): 117 normal checks passed. Six public information pages have working shared navigation and return links; no hidden management path or ticket host is disclosed. Own-ticket WebSocket, member sessions and persisted ticket are checked on the actual target. Public-home/ticket-office screenshots inspected.
+- Pollution [#48475246702](https://github.com/10010100111000/AttackBoxModule/actions/runs/48475246702): 60 normal desktop checks passed on all three vhosts. Redacted developer overview inspected.
+- Oouch [#48475246457](https://github.com/10010100111000/AttackBoxModule/actions/runs/48475246457): 143 normal checks passed, including real consent, own-account association and subsequent OAuth sign-in. Linked member profile screenshot inspected.
+
+Soccer's extra static information pages are documented reconstruction additions based on the current club business, not a claim to original private source. All six pages and public CSS total 10,807 bytes and introduce no new target service. Oouch and Pollution normal desktop workflows now run on scoped PR and main changes. The normal-page review count stays 68 applicable Labs; the wider original-page completeness audit is separate.

@@ -3,7 +3,7 @@
 use App\Http\Controllers\UsageController;
 use Illuminate\Support\Facades\Route;
 
-Route::domain('usage.htb')->group(function () {
+Route::domain('usage.trytopwn.test')->group(function () {
     Route::get('/', [UsageController::class, 'home'])->name('home');
     Route::get('/login', [UsageController::class, 'loginForm'])->name('login');
     Route::get('/articles/{slug}', [UsageController::class, 'article'])->where('slug', '[a-z0-9-]+')->name('articles.show');

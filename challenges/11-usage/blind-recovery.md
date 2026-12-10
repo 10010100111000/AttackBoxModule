@@ -16,7 +16,7 @@ Daily Blogs 允许访客提交账户邮箱以申请恢复服务。系统会根�
 公开 Web 服务开放在 TCP 80。将目标 IP 添加到本机 hosts 文件：
 
 ```text
-<TARGET_IP> usage.htb
+<TARGET_IP> usage.trytopwn.test
 ```
 
 **任务**

@@ -70,7 +70,7 @@ ssh_pid=$!
 apache_pid=$!
 
 for attempt in $(seq 1 60); do
-    if curl -fsS -H 'Host: collect.htb' http://127.0.0.1/health.php >/dev/null 2>&1; then break; fi
+    if curl -fsS -H 'Host: collect.trytopwn.test' http://127.0.0.1/health.php >/dev/null 2>&1; then break; fi
     sleep 1
 done
 

@@ -17,10 +17,10 @@ Oouch 的公开入口由匿名 FTP、SSH 和两个 Web 应用组成。FTP 的项
 先把两个主机名解析到靶机 IP。Linux 攻击机可执行：
 
 ~~~bash
-$ printf '%s consumer.oouch.htb authorization.oouch.htb\n' '<靶机IP>' | sudo tee -a /etc/hosts
+$ printf '%s consumer.oouch.trytopwn.test authorization.oouch.trytopwn.test\n' '<靶机IP>' | sudo tee -a /etc/hosts
 ~~~
 
-随后访问 `http://consumer.oouch.htb:5000/` 和 `http://authorization.oouch.htb:8000/`。不要只用 IP 访问：OAuth 的回调地址包含主机名和端口，主机名不匹配会导致回调与已注册的 redirect URI 不一致。
+随后访问 `http://consumer.oouch.trytopwn.test:5000/` 和 `http://authorization.oouch.trytopwn.test:8000/`。不要只用 IP 访问：OAuth 的回调地址包含主机名和端口，主机名不匹配会导致回调与已注册的 redirect URI 不一致。
 
 匿名 FTP 只提供架构线索，不直接给出凭据。用 curl 读取项目说明：
 
@@ -60,7 +60,7 @@ Django -> Authorization Server
 在 Consumer 的个人资料页启动外部账户连接。浏览器会跳转到 Authorization 的授权页面；完成授权后，Consumer 会收到类似下面的回调：
 
 ~~~text
-http://consumer.oouch.htb:5000/oauth/connect/token?code=<一次性授权码>&state=<随机状态>
+http://consumer.oouch.trytopwn.test:5000/oauth/connect/token?code=<一次性授权码>&state=<随机状态>
 ~~~
 
 不要让自己的浏览器先完成这个回调。授权码应当保持未使用，因为它稍后要由管理员访问器在 qtc 的 Consumer 会话中提交。

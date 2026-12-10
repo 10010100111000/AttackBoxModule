@@ -25,9 +25,9 @@ docker network create --internal "$NETWORK" >/dev/null
 
 docker run -d --name "$TARGET" --network "$NETWORK" \
     --network-alias pollution-target \
-    --network-alias collect.htb \
-    --network-alias forum.collect.htb \
-    --network-alias developers.collect.htb \
+    --network-alias collect.trytopwn.test \
+    --network-alias forum.collect.trytopwn.test \
+    --network-alias developers.collect.trytopwn.test \
     --memory 1536m --cpus 1.5 --pids-limit 256 \
     --security-opt no-new-privileges \
     "$TARGET_IMAGE" >/dev/null

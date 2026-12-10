@@ -8,8 +8,8 @@ chmod 0755 /run/sshd /run/dbus /run/oouch
 # The authorization uWSGI process runs as www-data and binds its Unix socket here.
 chown www-data:www-data /run/oouch
 
-if ! grep -q 'consumer.oouch.htb' /etc/hosts; then
-    echo '127.0.0.1 consumer.oouch.htb authorization.oouch.htb callback.oouch.test' >> /etc/hosts
+if ! grep -q 'consumer.oouch.trytopwn.test' /etc/hosts; then
+    echo '127.0.0.1 consumer.oouch.trytopwn.test authorization.oouch.trytopwn.test callback.oouch.test' >> /etc/hosts
 fi
 
 if [ ! -d /var/lib/mysql/mysql ]; then
@@ -57,8 +57,8 @@ export OOUCH_DEVELOPER_PASSWORD='OouchDeveloper!2026'
 export OOUCH_QTC_SSH_PRIVATE_KEY=/run/oouch/qtc-host-key
 export OOUCH_CONSUMER_CLIENT_ID=oouch-consumer-client
 export OOUCH_CONSUMER_CLIENT_SECRET='oouch-consumer-client-secret'
-export OOUCH_CONSUMER_BASE='http://consumer.oouch.htb:5000'
-export OOUCH_AUTH_BASE='http://authorization.oouch.htb:8000'
+export OOUCH_CONSUMER_BASE='http://consumer.oouch.trytopwn.test:5000'
+export OOUCH_AUTH_BASE='http://authorization.oouch.trytopwn.test:8000'
 export OOUCH_DOCUMENTS=/opt/oouch/documents
 
 # Public SSH key returned by /api/get_ssh authenticates to the public qtc

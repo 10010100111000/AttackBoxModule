@@ -18,7 +18,7 @@ Daily Blogs 为站点管理人员提供独立的账户管理界面。管理员�
 公开 Web 服务开放在 TCP 80。将目标 IP 添加到本机 hosts 文件：
 
 ```text
-<TARGET_IP> usage.htb
+<TARGET_IP> usage.trytopwn.test
 ```
 
 不要预先添加未发现的子域名。管理界面的实际入口需要通过对目标站点的正常枚举确定。

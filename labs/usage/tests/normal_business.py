@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Real HTTP-only normal business acceptance: not an exploit or Flag test."""
 import http.cookiejar
+import http.client
 import re
 import uuid
 import urllib.error
 import urllib.parse
 import urllib.request
 
-BASE = "http://usage.htb"
+BASE = "http://usage.trytopwn.test"
 
 
 def client():
@@ -35,10 +36,21 @@ def csrf(html):
 
 
 def main():
+    # Requests made by IP/unconfigured Host must return to the project's lab
+    # hostname while preserving the request path and query string.
+    connection = http.client.HTTPConnection(urllib.parse.urlsplit(BASE).hostname, timeout=20)
+    connection.request("GET", "/?q=backups", headers={"Host": "unconfigured.example.test"})
+    response = connection.getresponse()
+    assert response.status == 301
+    assert response.getheader("Location") == BASE + "/?q=backups"
+    response.read()
+    connection.close()
+    print("PASS: default-vhost redirect preserves the request on the configured lab domain", flush=True)
+
     guest = client()
     status, home, _ = request(guest, "/")
     assert status == 200 and "Latest articles" in home and "Backups that are actually useful" in home
-    assert "admin.usage.htb" not in home, "Public navigation must not directly disclose the admin vhost"
+    assert "admin.usage.trytopwn.test" not in home, "Public navigation must not directly disclose the admin vhost"
     status, filtered, _ = request(guest, "/?q=backups")
     assert status == 200 and "Backups that are actually useful" in filtered
     assert "Finding time for deep work" not in filtered
@@ -53,7 +65,7 @@ def main():
 
     status, register, _ = request(guest, "/registration")
     assert status == 200
-    email = "daily-" + uuid.uuid4().hex[:12] + "@usage.htb"
+    email = "daily-" + uuid.uuid4().hex[:12] + "@usage.trytopwn.test"
     password = "DailyBlogs2026!Good"
     status, created, dest = request(guest, "/registration", {
         "_token": csrf(register), "name": "Blog Tester",
@@ -65,6 +77,7 @@ def main():
         "_token": csrf(login), "email": email, "password": password
     })
     assert status == 200 and dest.endswith("/dashboard")
+    assert urllib.parse.urlsplit(dest).netloc == urllib.parse.urlsplit(BASE).netloc
     assert "Welcome, Blog Tester." in dashboard and email in dashboard
     assert "You have not commented yet" in dashboard
     print("PASS: genuine user registration, login and member session dashboard", flush=True)
@@ -92,7 +105,7 @@ def main():
     token = csrf(forgot)
     status, true_case, _ = request(visitor, "/forget-password", {"_token": token, "email": email})
     status2, false_case, _ = request(visitor, "/forget-password", {
-        "_token": token, "email": "missing-" + uuid.uuid4().hex + "@usage.htb"
+        "_token": token, "email": "missing-" + uuid.uuid4().hex + "@usage.trytopwn.test"
     })
     assert status == status2 == 200
     assert "If this address is registered" in true_case
@@ -104,6 +117,7 @@ def main():
     assert status == 200 and dest.endswith("/login")
     status, denied, dest = request(guest, "/dashboard")
     assert status == 200 and dest.endswith("/login") and "Welcome, Blog Tester." not in denied
+    assert urllib.parse.urlsplit(dest).netloc == urllib.parse.urlsplit(BASE).netloc
     print("PASS: Laravel logout revokes the actual member session", flush=True)
     print("Usage normal business acceptance: PASS", flush=True)
 

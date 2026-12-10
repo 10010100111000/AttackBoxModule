@@ -16,12 +16,12 @@ $db->set_charset('utf8mb4');
 $db->query("UPDATE mybb_settings SET value='instant' WHERE name='regtype'");
 $db->query("UPDATE mybb_settings SET value='0' WHERE name IN ('captchaimage','securityquestion','regtime','hiddencaptchaimage')");
 $db->query("UPDATE mybb_settings SET value='Collect Employee Forum' WHERE name='bbname'");
-$db->query("UPDATE mybb_settings SET value='http://forum.collect.htb' WHERE name='bburl'");
+$db->query("UPDATE mybb_settings SET value='http://forum.collect.trytopwn.test' WHERE name='bburl'");
 $db->query("UPDATE mybb_settings SET value='Collect' WHERE name='websitename'");
-$db->query("UPDATE mybb_settings SET value='http://collect.htb' WHERE name='websiteurl'");
-$db->query("UPDATE mybb_settings SET value='.collect.htb' WHERE name='cookiedomain'");
+$db->query("UPDATE mybb_settings SET value='http://collect.trytopwn.test' WHERE name='websiteurl'");
+$db->query("UPDATE mybb_settings SET value='.collect.trytopwn.test' WHERE name='cookiedomain'");
 $db->query("UPDATE mybb_settings SET value='/' WHERE name='cookiepath'");
-$db->query("UPDATE mybb_settings SET value='support@collect.htb' WHERE name='contactemail'");
+$db->query("UPDATE mybb_settings SET value='support@collect.trytopwn.test' WHERE name='contactemail'");
 $settings = '';
 $result = $db->query("SELECT name,value FROM mybb_settings ORDER BY title");
 while ($setting = $result->fetch_assoc()) {
@@ -112,7 +112,7 @@ $burp = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
 foreach ($entries as $index => $entry) {
     [$method, $path, $body] = $entry;
     $request = $method . ' ' . $path . " HTTP/1.1\r\n"
-        . "Host: collect.htb\r\n"
+        . "Host: collect.trytopwn.test\r\n"
         . "User-Agent: Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:105.0) Gecko/20100101 Firefox/105.0\r\n"
         . "Accept: */*\r\n"
         . ($method === 'POST' ? "Content-Type: application/x-www-form-urlencoded\r\n" : '')
@@ -125,8 +125,8 @@ foreach ($entries as $index => $entry) {
     $response = "HTTP/1.1 200 OK\r\nServer: Apache/2.4.54 (Debian)\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"Status\":\"Ok\"}";
     $burp .= "  <item>\n"
         . '    <time>' . date('D M d H:i:s Y', $now + $index) . "</time>\n"
-        . '    <url><![CDATA[http://collect.htb' . $path . "]]></url>\n"
-        . "    <host ip=\"10.10.11.192\">collect.htb</host>\n"
+        . '    <url><![CDATA[http://collect.trytopwn.test' . $path . "]]></url>\n"
+        . "    <host ip=\"10.10.11.192\">collect.trytopwn.test</host>\n"
         . "    <port>80</port><protocol>http</protocol><method>" . $method . "</method>\n"
         . '    <path><![CDATA[' . $path . "]]></path>\n"
         . '    <request base64="true">' . base64_encode($request) . "</request>\n"

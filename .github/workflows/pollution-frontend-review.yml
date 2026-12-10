@@ -1,8 +1,12 @@
 name: Pollution desktop frontend review
 
 on:
+  pull_request:
+    paths:
+      - "labs/pollution/**"
+      - ".github/workflows/pollution-frontend-review.yml"
   push:
-    branches: [audit/main-frontend-review]
+    branches: [main]
     paths:
       - "labs/pollution/**"
       - ".github/workflows/pollution-frontend-review.yml"
@@ -27,7 +31,7 @@ jobs:
         run: docker network create --internal pollution-frontend-net
       - name: Start target
         run: |
-          docker run -d --name pollution-target --network pollution-frontend-net --network-alias collect.htb --network-alias forum.collect.htb --network-alias developers.collect.htb --memory 1536m --cpus 1.5 --pids-limit 256 --security-opt no-new-privileges ttp-pollution:frontend
+          docker run -d --name pollution-target --network pollution-frontend-net --network-alias collect.trytopwn.test --network-alias forum.collect.trytopwn.test --network-alias developers.collect.trytopwn.test --memory 1536m --cpus 1.5 --pids-limit 256 --security-opt no-new-privileges ttp-pollution:frontend
       - name: Wait for health
         run: |
           set -euo pipefail

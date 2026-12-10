@@ -1,3 +1,5 @@
+> Historical research note: current reconstruction hostnames use `.trytopwn.test`; use `labs/oouch/README.md` and runtime configuration for current setup. Original-domain examples below remain historical evidence.
+
 # Oouch Lab Reconstruction Plan
 
 **Status:** full runtime and three-stage player path are implemented on `lab/htb-oouch`. Dedicated CI Run #85 passed the normal application workflows, OAuth/SSH/D-Bus chain, Flag boundaries, filesystem visibility checks and generated writeup consistency. A follow-up run is recording image size and runtime footprint.

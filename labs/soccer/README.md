@@ -6,7 +6,7 @@
 
 1. Discover the public City League sports homepage and enumerate the `/tiny/` manager.
 2. Reach upstream **Tiny File Manager 2.4.3**, pinned to commit `1dbe7c5339ad955fcb08d01d256f591a3c83d713`. Its genuine vendor-default account and native `move_uploaded_file` handling create a PHP foothold in the writable uploads directory.
-3. Read the actual Nginx virtual-host configuration as the PHP service account, revealing `soc-player.soccer.htb`. The PHP foothold cannot read the MariaDB initialization seed or Node service source.
+3. Read the actual Nginx virtual-host configuration as the PHP service account, revealing `soc-player.soccer.trytopwn.test`. The PHP foothold cannot read the MariaDB initialization seed or Node service source.
 4. Discover the ticket office and its JSON WebSocket protocol on TCP 9091.
 5. The Node `ws` service interpolates the supplied ticket ID into a genuine MariaDB query. Ticket-exists responses form a Boolean oracle.
 6. Blind-extract the versioned Flag from the reconstruction's real `accounts.goal` field for `player`. This field is an explicit Web-only adaptation; the original machine's SQLi path exposes the player's password for SSH. No simulated SQL interpreter or hardcoded answer endpoint is used.
@@ -58,7 +58,7 @@ docker run -d --name soccer-lab --security-opt no-new-privileges \
 docker inspect -f '{{.State.Health.Status}}' soccer-lab
 ```
 
-When using a browser, resolve both `soccer.htb` and `soc-player.soccer.htb` to the private target address. Keep port 9091 on the private lab network; the browser connects directly to its WebSocket.
+When using a browser, resolve both `soccer.trytopwn.test` and `soc-player.soccer.trytopwn.test` to the private target address. Keep port 9091 on the private lab network; the browser connects directly to its WebSocket.
 
 ## Acceptance and delivery
 
@@ -69,3 +69,9 @@ The test client is temporary CI infrastructure. It is not built as a project ima
 Historical evidence: [Actions run 45478649027](https://github.com/10010100111000/AttackBoxModule/actions/runs/45478649027) solved two fresh targets with distinct runtime-injected Flags. That run predates the versioned database-seed Flag lifecycle and the restored supporter business workflows.
 
 Sources: https://www.hackthebox.com/machines/Soccer ; https://0xdf.gitlab.io/2023/06/10/htb-soccer.html ; https://github.com/prasathmani/tinyfilemanager/releases/tag/2.4.3
+
+## Public exploration and project hostnames
+
+The reconstructed public site uses `soccer.trytopwn.test:8080`; the separate supporter vhost remains discoverable from the existing Lab path. The public homepage now links to a news index, two match reports, a season guide and stadium information. These static pages expand the existing City League business context and reuse its green/dark style. They are reconstruction additions, not recovered original HTB pages or a live booking service. No extra server or upstream asset dependency is introduced. Public pages disclose neither the hidden management path nor the ticket-host name.
+
+`.github/workflows/soccer-frontend-review.yml` runs a separate non-root normal-browser client against the actual target. It checks the six public pages and links, host separation, real match records, registration/session scope, the member's own assigned ticket through the real WebSocket, logout and ticket persistence after reauthentication. It submits no exploit and accesses no Flag.

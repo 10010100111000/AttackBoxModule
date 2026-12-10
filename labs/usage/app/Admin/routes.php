@@ -4,7 +4,7 @@ use Encore\Admin\Facades\Admin;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Route;
 
-Route::domain('admin.usage.htb')->group(function () {
+Route::domain('admin.usage.trytopwn.test')->group(function () {
     Admin::routes();
 
     Route::group([

@@ -18,7 +18,7 @@ lab: usage
 SSH 服务开放在 TCP 22。将目标 IP 添加到本机 hosts 文件：
 
 ```text
-<TARGET_IP> usage.htb
+<TARGET_IP> usage.trytopwn.test
 ```
 
 **任务**

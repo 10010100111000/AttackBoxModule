@@ -12,9 +12,9 @@ City League 正在为新赛季开放球迷服务。访客可以浏览赛事信�
 
 请从俱乐部公开网站开始，检查正常业务流程及其背后的服务交互，完成一次 Web 安全评估，并取得票务系统目标账户中保存的完整 Flag。
 
-将靶机 IP 映射到 `soccer.htb`，从以下地址开始：
+将靶机 IP 映射到 `soccer.trytopwn.test`，从以下地址开始：
 
-**访问入口：** http://soccer.htb:8080/
+**访问入口：** http://soccer.trytopwn.test:8080/
 
 本挑战只要求完成 Web 层目标，不需要 SSH 或 Linux Root 权限。
 

@@ -3,7 +3,7 @@ import os
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECRET_KEY = os.environ.get("OOUCH_AUTH_SECRET", "oouch-authorization-session-secret")
 DEBUG = False
-ALLOWED_HOSTS = ["*", "authorization.oouch.htb"]
+ALLOWED_HOSTS = ["*", "authorization.oouch.trytopwn.test"]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
