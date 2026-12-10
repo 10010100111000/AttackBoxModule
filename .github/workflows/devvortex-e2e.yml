@@ -47,7 +47,7 @@ jobs:
           assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
           assert manifest.get("version") == version and manifest.get("flag") == flag, "Flag seed and version Manifest differ"
           assert manifest.get("format") == "TTP{16-lowercase-base32}", "unexpected version Manifest format"
-          assert len(question_blocks) == 7, f"expected 7 guided Questions, got {len(question_blocks)}"
+          assert len(question_blocks) == 8, f"expected 8 guided Questions, got {len(question_blocks)}"
           assert len(flag_blocks) == 1 and flag_answers == [flag], "target Flag and Challenge Flag answer differ"
           assert bound == ["challenges/devvortex/Devvortex.md"], f"unexpected Challenges bound to Devvortex: {bound}"
           assert writeup.is_file() and writeup.stat().st_size > 3000, "Challenge-specific Chinese Writeup is missing or incomplete"
@@ -56,7 +56,7 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               output.write(f"expected={flag}\n")
           print(f"::add-mask::{flag}")
-          print("Devvortex random Flag, seven Questions, one Challenge and Chinese Writeup: PASS")
+          print("Devvortex random Flag, eight Questions, one Challenge and Chinese Writeup: PASS")
           PY
       - name: Syntax-check independent player and generator
         run: python3 -m py_compile labs/devvortex/exploit.py scripts/generate_devvortex_release.py
