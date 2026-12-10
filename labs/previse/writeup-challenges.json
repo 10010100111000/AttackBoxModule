@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "challenges": {
-    "previse-web": ["user-flag"],
-    "previse-root": ["root-flag"]
+    "previse-web": ["user"],
+    "previse-root": ["root"]
   }
 }
