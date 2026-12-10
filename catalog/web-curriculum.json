@@ -4224,18 +4224,18 @@
         "command_injection.basic-rce",
         "information_disclosure.chain-credential"
       ],
-      "lab_ci_status": "partial",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48510404613",
-      "note": "Web 专项 Challenge「字体交付」与累计 Linux Privilege Escalation Challenge「VariaType」复用同一目标。Portal 历史凭据修正、测试文件排除、普通交付/Cron 隔离、浏览器验收和玩家侧完整链已通过本轮同步后的 CI；原始 Flask 私有源码不可得，普通业务层重建边界见 README。",
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48536409886",
+      "note": "同步 main 后的独立玩家端完整 Web→Steve→Root E2E、正常字体生成、Portal 浏览器流程、交付/Cron 隔离、组件与镜像边界及两枚 Flag 一致性均在 CI #48536409886 通过。原始 Flask 私有源码不可得，普通业务层重建边界见 README。",
       "variant_profile": {
         "technology": "Debian 12, Python 3.11, Flask 3.0.3, FontTools 4.50.0, FontForge 20230101 at a pinned upstream commit, PHP-FPM 8.2, Nginx, setuptools 78.1.0 and OpenSSH",
         "initial_discovery": "A public variable-font generator and a separate client validation portal share a delivery workflow. Inspect the public services, virtual hosts and client-facing records.",
         "key_constraint_or_mechanism": "DesignSpace metadata controls the variable-font output path; the portal download handler applies a single-pass path filter; FontForge archive extraction passes a member name into a shell command; a privileged PackageIndex downloader derives its destination filename from a URL.",
         "attack_path": "Portal Git history -> client portal access -> authenticated file read -> FontTools file write and PHP execution -> scheduled FontForge archive processing as Steve -> sudo setuptools PackageIndex path traversal -> Root SSH.",
         "incremental_learning_value": "A connected font-processing workflow across XML metadata, generated font output, archive member parsing, scheduled validation and a privileged Python downloader. It adds a concrete file-processing chain rather than another standalone upload form.",
-        "confidence": "Hardening revision passed CI #48524358073 before main sync; post-sync regression run pending."
+        "confidence": "Post-main-sync dedicated full-chain player E2E, normal font generation, Portal browser acceptance and exact Flag consistency passed in CI #48536409886."
       },
-      "skill_mapping_stage": "font_designspace_output_path_portal_file_read_fontforge_archive_command_injection_setuptools_packageindex_path_traversal_previous_full_chain_e2e_passed_current_hardening_retest_pending",
+      "skill_mapping_stage": "post_main_sync_player_http_ssh_full_chain_e2e_and_browser_acceptance_passed",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -4245,10 +4245,10 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "pending",
+      "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/variatype-lab.yml",
-      "e2e_ci_evidence": null,
-      "e2e_ci_commit": null,
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48536409886",
+      "e2e_ci_commit": "8860d936a7d2b545f35d3ae2216bd868b0218314",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "ci_smoke_workflow": ".github/workflows/variatype-lab.yml",
       "challenge_slugs": [
@@ -4262,10 +4262,10 @@
       "release_version": "0.1.0",
       "release_manifest": "labs/variatype/flags/releases/0.1.0.json",
       "full_chain_e2e": {
-        "status": "pending",
+        "status": "passed",
         "test_type": "independent_nonroot_network_client",
-        "evidence": null,
-        "commit": null,
+        "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48536409886",
+        "commit": "8860d936a7d2b545f35d3ae2216bd868b0218314",
         "verified_flags": [
           "user",
           "root"
