@@ -23,7 +23,10 @@ RUN npm install --production --unsafe-perm --no-audit --no-fund \
 
 COPY bot/package.json /opt/paper-bot/package.json
 WORKDIR /opt/paper-bot
-RUN npm install --production --unsafe-perm --no-audit --no-fund \
+RUN npm config set github-protocol https \
+    && git config --global url.https://github.com/.insteadOf git+ssh://git@github.com/ \
+    && git config --global url.https://github.com/.insteadOf git@github.com: \
+    && npm install --production --unsafe-perm --no-audit --no-fund \
     && npm cache clean --force
 
 RUN curl -fsSL --retry 5 --retry-delay 3 https://wordpress.org/wordpress-5.2.3.tar.gz \
