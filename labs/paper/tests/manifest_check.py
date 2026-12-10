@@ -56,4 +56,14 @@ for challenge in (
     ):
         assert forbidden not in text, "Player-facing Challenge leaks solution detail: " + forbidden
 
-print("Paper Flag files, release Manifest, Challenge Quiz answers and Writeup mapping are consistent.")
+dockerfile = (LAB / "Dockerfile").read_text(encoding="utf-8")
+bot_env = (LAB / "bot/.env").read_text(encoding="utf-8")
+workflow = (ROOT / ".github/workflows/paper-smoke.yml").read_text(encoding="utf-8")
+
+os_password = re.search(r"echo 'dwight:([^']+)' \\| chpasswd", dockerfile)
+bot_password = re.search(r"^export ROCKETCHAT_PASSWORD=(.+)$", bot_env, flags=re.M)
+test_password = re.search(r"^\\s*DWIGHT_PASSWORD:\\s*(.+)$", workflow, flags=re.M)
+assert os_password and bot_password and test_password
+assert os_password.group(1) == bot_password.group(1) == test_password.group(1), "Dwight, Recyclops and CI test credentials must match"
+
+print("Paper Flag files, release Manifest, Challenge Quiz answers, Writeup mapping and credential-reuse fixture are consistent.")
