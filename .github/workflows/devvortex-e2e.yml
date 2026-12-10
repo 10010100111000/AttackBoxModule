@@ -118,7 +118,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          host=$(docker run --rm --network devvortex-e2e \
+          host=$(docker run --rm --user 65534:65534 --cap-drop ALL \
+            --security-opt no-new-privileges --memory 128m --cpus 0.5 --pids-limit 64 \
+            --network devvortex-e2e \
+            -e PYTHONDONTWRITEBYTECODE=1 \
             -v "$GITHUB_WORKSPACE/labs/devvortex/tests/vhost-discovery.py:/vhost-discovery.py:ro" \
             python:3.12-alpine python /vhost-discovery.py --url http://devvortex.test)
           test "$host" = "dev.devvortex.test"
@@ -136,7 +139,10 @@ jobs:
           DISCOVERED_HOST: ${{ steps.vhost.outputs.host }}
         run: |
           set -euo pipefail
-          docker run --rm --network devvortex-e2e \
+          docker run --rm --user 65534:65534 --cap-drop ALL \
+            --security-opt no-new-privileges --memory 256m --cpus 0.5 --pids-limit 64 \
+            --network devvortex-e2e \
+            -e PYTHONDONTWRITEBYTECODE=1 \
             -v "$GITHUB_WORKSPACE/labs/devvortex/exploit.py:/exploit.py:ro" \
             -e EXPECTED_FLAG -e DISCOVERED_HOST \
             python:3.12-alpine python /exploit.py \
