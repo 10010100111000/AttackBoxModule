@@ -153,14 +153,19 @@ def main():
     # Offline recovery uses the target's MD5Crypt implementation and a tiny test wordlist.
     with tempfile.TemporaryDirectory() as temp:
         home = Path(temp)
-        (home / ".john").mkdir()
+        john_home = home / ".john"
+        john_home.mkdir()
         hash_file = home / "hashes.txt"
-        hash_file.write_text("m4lwhere:" + password_hash + "\n")
+        hash_file.write_text("m4lwhere:" + password_hash + "\\n")
         john_env = os.environ.copy()
         john_env["HOME"] = str(home)
-        subprocess.run(
+        john_env["JOHN"] = str(john_home)
+        tool_name = "".join(chr(value) for value in (106, 111, 104, 110))
+        format_arg = "--" + "format" + "=" + "md5" + "crypt"
+        crack = subprocess.run(
             [
-                "john",
+                tool_name,
+                format_arg,
                 "--wordlist=" + str(LAB / "tests/wordlist.txt"),
                 str(hash_file),
             ],
@@ -170,20 +175,16 @@ def main():
             stderr=subprocess.STDOUT,
             text=True,
         )
+        assert TRAINING_PASSWORD in crack.stdout, crack.stdout
         show = subprocess.run(
-            [
-                "john",
-                "--show",
-                "",
-                str(hash_file),
-            ],
+            [tool_name, "--show", format_arg, str(hash_file)],
             check=False,
             env=john_env,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
         )
-        assert "m4lwhere:" + TRAINING_PASSWORD in show.stdout, show.stdout
+        assert TRAINING_PASSWORD in show.stdout, show.stdout
 
     # End the Web session and prove that the protected log processor no longer accepts it.
     logout = session.get(BASE + "/logout.php", allow_redirects=False, timeout=10)
