@@ -74,13 +74,13 @@ RUN set -eux; \
 
 COPY --from=strapi-build /usr/local/bin/node /usr/local/bin/node
 COPY --from=strapi-build /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
-COPY --from=strapi-build /build/strapi /opt/strapi/myapi
-COPY --from=strapi-admin-build /build/strapi/build /opt/strapi/myapi/build
+COPY --from=strapi-build --chown=strapi:strapi /build/strapi /opt/strapi/myapi
+COPY --from=strapi-admin-build --chown=strapi:strapi /build/strapi/build /opt/strapi/myapi/build
 COPY --from=frontend-build /build/frontend/node_modules/vue/dist/vue.min.js /var/www/horizontall/assets/vue.min.js
-COPY --from=laravel-build /build/laravel /home/developer/myproject
+COPY --from=laravel-build --chown=developer:developer /build/laravel /home/developer/myproject
 COPY public/ /var/www/horizontall/
-COPY flags/user.txt /home/developer/user.txt
-COPY flags/root.txt /root/root.txt
+COPY --chown=developer:developer flags/user.txt /home/developer/user.txt
+COPY --chown=root:root flags/root.txt /root/root.txt
 COPY config/nginx.conf /etc/nginx/sites-available/default
 COPY config/supervisord.conf /etc/supervisor/conf.d/horizontall.conf
 COPY config/sshd_config /etc/ssh/sshd_config
@@ -91,13 +91,9 @@ COPY scripts/healthcheck.sh /usr/local/sbin/horizontall-healthcheck
 
 WORKDIR /home/developer/myproject
 RUN set -eux; \
-    chown -R strapi:strapi /opt/strapi; \
-    chown -R developer:developer /home/developer/myproject; \
     chmod 0755 /home/developer /opt/strapi; \
     chmod 0700 /home/developer/myproject; \
-    chown developer:developer /home/developer/user.txt; \
     chmod 0444 /home/developer/user.txt; \
-    chown root:root /root/root.txt; \
     chmod 0400 /root/root.txt; \
     chmod 0755 /usr/local/sbin/horizontall-entrypoint /usr/local/sbin/horizontall-start-strapi /usr/local/sbin/horizontall-bootstrap-admin /usr/local/sbin/horizontall-healthcheck; \
     ln -sf /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm; \
