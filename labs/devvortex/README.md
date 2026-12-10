@@ -75,10 +75,6 @@ A successful image build, healthcheck or ordinary smoke test alone is not a full
 - `challenges/devvortex/writeup.md`: Chinese Challenge-specific walkthrough synchronized with the player Challenge
 - `flags/user.txt`: generated Web Flag seed
 
-## Public business-surface restoration (2026-12-03)
+## Reconstruction notes
 
-The previous public website was a 572-byte placeholder, unlike the reference's multi-page creative-agency site. The upstream **Esigned** HTML agency template by html.design matches the observed About, What we do, Portfolio and Contact structure. Its public mirror is [doniyor1819/esigned-html](https://github.com/doniyor1819/esigned-html), pinned at commit `a836d9c332147480833623df45ee0a7470f7160f`. This is a documented template reconstruction, **not** a claim to possess HTB's private modified site files. The original html.design footer credit is retained.
-
-The disposable build stage copies actual upstream pages, JS, CSS and images; bundles Owl Carousel 2.3.4 locally from a pinned upstream revision; replaces generic branding, placeholder copy, and nonfunctional header controls; and removes the source Git directory. Live public routes are `/index.html`, `/about.html`, `/do.html`, `/portfolio.html` and `/contact.html`. The ordinary contact and newsletter forms post to the dedicated PHP handler and store real entries as JSONL in `/var/lib/devvortex`, outside both document roots. No email sending, newsletter delivery, payment or long-term storage across new target instances is claimed. Unconfigured social/gallery links are disabled rather than navigating to false destinations.
-
-The independent, **official Joomla 4.2.6** developer virtual host and its vulnerability mechanics remain unchanged. The PR's targeted smoke coverage checks each normal page, local assets, form persistence and invalid requests in addition to the existing real Joomla chain tests.
+The public agency website is a documented reconstruction from a pinned public Esigned HTML template; implementation provenance and differences from the original private site are recorded in `reports/devvortex/implementation.md`.
