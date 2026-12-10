@@ -120,7 +120,9 @@ jobs:
           test "$(docker exec horizontall-ci cat /home/developer/user.txt)" = "$(cat labs/horizontall/flags/user.txt)"
           test "$(docker exec horizontall-ci cat /root/root.txt)" = "$(cat labs/horizontall/flags/root.txt)"
           test "$(docker exec -u strapi horizontall-ci cat /home/developer/user.txt)" = "$(cat labs/horizontall/flags/user.txt)"
-          docker image inspect horizontall-lab:ci --format 'Image size: {{.Size}} bytes'
+          image_size="$(docker image inspect horizontall-lab:ci --format '{{.Size}}')"
+          printf 'Image size: %s bytes\\n' "$image_size"
+          test "$image_size" -le 1400000000
           docker stats --no-stream --format 'Memory: {{.MemUsage}} PIDs: {{.PIDs}}' horizontall-ci
           docker history --human --no-trunc horizontall-lab:ci | sed -n '1,30p'
           docker exec horizontall-ci sh -lc 'du -xh --max-depth=2 /opt/strapi /home/developer/myproject /usr/local/lib/node_modules /var/lib/mysql /usr /var/www/horizontall 2>/dev/null | sort -h | tail -n 60'
