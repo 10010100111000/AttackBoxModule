@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Model evaluation guide</h1>
+<p>Artificial lets you keep trained models in your account and run a small demonstration prediction.</p>
+<h2>Prepare your model</h2>
+<p>Export a complete trained Keras model in legacy HDF5 format with a .h5 filename. A weights-only file or an image is not a complete model. The upload limit is 24 MB.</p>
+<h2>Upload and evaluate</h2>
+<ol><li>Create an account and open your dashboard.</li><li>Select your model file and choose Upload model.</li><li>Find the saved model under Your models and choose Evaluate.</li><li>Read the prediction result, then return to your dashboard.</li></ol>
+<h2>Understand the result</h2>
+<p>This demonstration supplies one sample of 64 floating-point values, all set to zero. Prepare a model that accepts 64 input features. The displayed result describes this demonstration input; the portal does not accept a separate dataset or image for prediction.</p>
+<h2>Your workspace</h2>
+<p>Your dashboard lists models saved to your account. Sign in again to return to that workspace. Other members have their own model lists.</p>
+<p><a href="/">Return to the portal</a> · {% if user %}<a href="/dashboard">Open your dashboard</a>{% else %}<a href="/register">Create an account</a> · <a href="/login">Sign in</a>{% endif %}</p>
+{% endblock %}

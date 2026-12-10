@@ -7,16 +7,16 @@ from urllib.parse import urlparse
 import tensorflow as tf
 from playwright.sync_api import sync_playwright
 
-BASE = os.environ.get("ARTIFICIAL_BASE_URL", "http://artificial.htb").rstrip("/")
+BASE = os.environ.get("ARTIFICIAL_BASE_URL", "http://artificial.trytopwn.test").rstrip("/")
 OUT = Path("artifacts")
 OUT.mkdir(exist_ok=True)
 CHECKS = []
 ERRORS = []
 USERNAME = "frontend_review"
-EMAIL = "frontend_review@artificial.htb"
+EMAIL = "frontend_review@artificial.trytopwn.test"
 PASSWORD = "frontend-review-temporary-password"
 OTHER_USERNAME = "frontend_review_other"
-OTHER_EMAIL = "frontend_review_other@artificial.htb"
+OTHER_EMAIL = "frontend_review_other@artificial.trytopwn.test"
 MODEL_NAME = "frontend-review-model.h5"
 
 
@@ -101,6 +101,19 @@ with sync_playwright() as playwright:
     layout(page, "Public home")
     no_placeholders(page, "Public home")
     shot(page, "artificial-home-desktop.png")
+
+    canonical = page.request.get(BASE + "/guide?from=portal", headers={"Host": "unconfigured.example.test"}, max_redirects=0)
+    ok(canonical.status == 302 and canonical.headers.get("location") == BASE + "/guide?from=portal",
+       "Unknown host redirects to the configured lab domain with path and query intact")
+    nav.get_by_role("link", name="User guide", exact=True).click()
+    ok(page.get_by_role("heading", name="Model evaluation guide", exact=True).is_visible(),
+       "Public navigation opens the model evaluation guide")
+    ok("64 input features" in page.locator("main").inner_text(), "Guide explains the actual demonstration input")
+    for href in set(page.locator('main a[href]').evaluate_all("nodes => nodes.map(a => a.getAttribute('href'))")):
+        ok(page.request.get(BASE + href).status == 200, "Guide return/account link resolves: " + href)
+    shot(page, "artificial-guide-desktop.png")
+    page.get_by_role("link", name="Return to the portal", exact=True).click()
+    ok(path_is(page, "/"), "Guide returns to the public portal")
 
     print("[2/6] Registration and duplicate-account feedback", flush=True)
     page.get_by_role("link", name="Register", exact=True).click()

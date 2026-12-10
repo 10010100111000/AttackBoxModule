@@ -64,6 +64,11 @@ def index():
     return render_template("index.html", user=current_user())
 
 
+@app.get("/guide")
+def guide():
+    return render_template("guide.html", user=current_user())
+
+
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "POST":
