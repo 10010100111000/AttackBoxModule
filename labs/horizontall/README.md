@@ -6,7 +6,7 @@
 
 **Acceptance boundary:** engineering/runtime acceptance only. The real Strapi HTTP password-reset exploit, authenticated plugin-install command injection to the `strapi` process, and Ignition PHAR deserialization to the Root Flag remain **unverified end-to-end**. The passing CI must not be represented as full-chain acceptance.
 
-**Writeup state:** the Lab master currently lacks the required COMMON/STAGE extraction markers, and the two Challenge-specific generated writeups are not ready. Do not generate or publish them until the relevant Flag stages have real player-side evidence.
+**Writeup state:** the Lab master now has the required COMMON/STAGE extraction markers and explicitly separates confirmed component behavior from unverified exploit stages. It remains an internal draft; do not run the generator or publish Challenge writeups until both Flag stages have real player-side E2E evidence.
 
 **Latest resource sample:** image size `1,781,654,157` bytes (approximately `1.66 GiB`); steady-state memory `231.4 MiB`; `53` PIDs, measured by CI #48477497721 on the GitHub Actions runner. These are not production-host benchmarks. The image size is now a reduction target; the next CI run will record per-directory and per-layer size breakdowns before any pruning.
 
