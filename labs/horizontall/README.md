@@ -83,6 +83,7 @@ These checks are intentionally specific to this Lab; there is no generic cross-L
 | `tests/vulnerable_source_fingerprint.sh` | Pinned vulnerable component versions and source fingerprints |
 | `tests/ignition_solution_smoke.py` | Ignition 2.5.1's normal Solution route performs a benign write to a disposable Blade fixture |
 | `tests/challenge_copy_check.py` | This Lab's question Quiz order, exact question answers, Flag order, taxonomy and public-copy restrictions |
+| `tests/catalog_mapping_check.py` | Curriculum record, known skill IDs, Challenge paths and the rule that unverified skills remain outside `validated_skills` |
 | `tests/writeup_structure_check.py` | This Lab's COMMON/STAGE structure and Challenge-to-Flag mapping without generating official writeups |
 
 The runtime workflow additionally checks SSH forwarding, listener boundaries, Flag permissions, MariaDB first-start initialization, image budget and container restart recovery. CI #100 passed the explicit Laravel log-file existence and ownership assertion, confirming a required precondition for the intended Ignition log-wrapper stage. These tests verify the engineering and observable component behavior. They do not replace the still-unverified positive Strapi exploit chain or Ignition PHAR-to-Root player E2E.
