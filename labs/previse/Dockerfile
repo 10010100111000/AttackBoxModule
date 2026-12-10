@@ -6,8 +6,8 @@ RUN set -eux; \
     sed -i -E 's|https?://(archive|security).ubuntu.com/ubuntu/?|http://old-releases.ubuntu.com/ubuntu/|g' /etc/apt/sources.list; \
     echo 'Acquire::Check-Valid-Until false;' > /etc/apt/apt.conf.d/99old-releases; \
     apt-get update -o Acquire::Check-Valid-Until=false; \
-    echo 'mysql-server-5.7 mysql-server/root_password password ' | debconf-set-selections; \
-    echo 'mysql-server-5.7 mysql-server/root_password_again password ' | debconf-set-selections; \
+    echo 'mysql-server-5.7 mysql-server/root_password password previse-training-db-2026' | debconf-set-selections; \
+    echo 'mysql-server-5.7 mysql-server/root_password_again password previse-training-db-2026' | debconf-set-selections; \
     printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d; chmod +x /usr/sbin/policy-rc.d; \
     apt-get install -y --no-install-recommends \
       apache2 libapache2-mod-php7.2 php7.2-cli php7.2-mysql \
