@@ -36,7 +36,7 @@ Rocket.Chat binds to 127.0.0.1:48320. MongoDB and MariaDB are loopback/socket-on
 
 ## Runtime adaptations
 
-- The target does not boot systemd. The image keeps the real AccountsService package but removes its systemd-only D-Bus activation hint so dbus-daemon can start the packaged accounts-daemon executable directly. PAM systemd session hooks and Apache's systemd module are disabled inside this container only.
+- The target does not boot systemd. The entrypoint starts the packaged PolicyKit daemon and AccountsService daemon directly after bringing up system D-Bus, then verifies that each owns its expected D-Bus name. Both services remain the real CentOS packages and implementations.
 - Hubot's CoffeeScript CLI dependency is pinned and its local bin directory is added to PATH when the bot starts.
 
 ## Runtime constraints

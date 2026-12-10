@@ -49,8 +49,8 @@ For a local browser, map office.paper and chat.office.paper to the Docker host a
 ## Validation
 
 - Static checks verify the versioned Flag files, Challenge Quiz answers, challenge secrecy and credential-reuse fixture.
-- The player-path E2E must exercise HTTP discovery, WordPress draft disclosure, Rocket.Chat registration, Recyclops file traversal, the bot's Unix permission boundary, SSH User Flag access, Polkit local authorization, administrator SSH authentication, sudo UID 0 and the exact Root Flag.
-- Hubot runs with its pinned CoffeeScript CLI dependency. AccountsService remains the real CentOS package; its D-Bus service activation is configured to run directly because this single-container target does not boot systemd.
+- The player-path E2E runs from a fresh target and exercises HTTP discovery, WordPress draft disclosure, Rocket.Chat registration, Recyclops file traversal, the bot's Unix permission boundary, SSH User Flag access, Polkit local authorization, administrator SSH authentication, sudo UID 0 and the exact Root Flag.
+- Hubot runs with its pinned CoffeeScript CLI dependency. PolicyKit and AccountsService remain the real CentOS packages; the entrypoint starts their packaged daemons directly because this single-container target does not boot systemd, then checks their D-Bus names.
 - Both Challenges start from the target's initial state. The Root Challenge includes the complete path from public services to Root; it does not rely on a previously completed Challenge.
 - Challenge directories intentionally contain no writeup.md, per the task-specific content requirement. Public walkthrough references are listed in labs/paper/writeup.md.
 - Internal source research, implementation decisions and validation records are kept under reports/paper/.
