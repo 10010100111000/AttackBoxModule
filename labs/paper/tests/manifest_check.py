@@ -86,6 +86,13 @@ assert "paperadmin" not in dockerfile.lower()
 assert "paperadmin" not in entrypoint.lower()
 assert "PaperAdmin!23" not in dockerfile and "PaperAdmin!23" not in entrypoint
 assert "ROCKETCHAT_PASSWORD=" in web_smoke
+assert "file ../hubot/.env" in web_smoke and "file ../user.txt" in web_smoke
+assert "RECOVERED_CREDENTIAL_FILE" in web_smoke and "RECOVERED_CREDENTIAL_FILE" in user_e2e
+assert "RECOVERED_CREDENTIAL_FILE" in full_e2e and "paperadmin$attempt" in full_e2e
+assert "DWIGHT_PASSWORD" not in workflow and "RECOVERED_CREDENTIAL_FILE" in workflow
+assert "ADMIN_USER" in (LAB / "tests/polkit-run.sh").read_text(encoding="utf-8")
+root_check = (LAB / "tests/polkit-root-check.sh").read_text(encoding="utf-8")
+assert "ADMIN_USER" in root_check and "sudo -S -p '' id -u" in root_check
 assert bot_package["dependencies"].get("coffee-script") == "1.12.7"
 assert "export PATH=\"$PWD/node_modules/.bin:$PATH\"" in entrypoint
 assert "INITIAL_USER=true" in entrypoint and "INITIAL_USER=yes" not in entrypoint
