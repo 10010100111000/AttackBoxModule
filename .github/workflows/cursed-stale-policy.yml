@@ -76,7 +76,40 @@ jobs:
           assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
           assert (root / "labs/cursed-stale-policy/flag.txt").read_text().strip() == flag
           challenge = (root / "challenges/cursed-stale-policy/cursed-stale-policy.md").read_text()
-          assert re.findall(r'(?m)^answer: "([^"]+)"$', challenge) == [flag]
+          quiz_blocks = []
+          for part in challenge.split("~~~quiz")[1:]:
+              block, separator, _ = part.partition("~~~")
+              assert separator, "Unclosed Quiz block"
+              quiz_blocks.append(block)
+
+          flag_answers = []
+          question_answers = []
+          for block in quiz_blocks:
+              fields = {}
+              for line in block.splitlines():
+                  if ":" not in line:
+                      continue
+                  key, value = line.split(":", 1)
+                  key = key.strip()
+                  if key in {"kind", "title", "prompt", "answer"}:
+                      fields[key] = value.strip()
+
+              kind = fields.get("kind")
+              assert kind in {"question", "flag"}, f"Unsupported Quiz kind: {kind}"
+              answer = fields.get("answer", "")
+              assert answer, f"{kind} Quiz is missing an answer"
+              if answer.startswith('"') and answer.endswith('"'):
+                  answer = answer[1:-1]
+
+              if kind == "flag":
+                  flag_answers.append(answer)
+              else:
+                  question_answers.append(answer)
+                  assert fields.get("title"), "Question is missing title"
+                  assert fields.get("prompt") == "|", "Question is missing a block prompt"
+
+          assert flag_answers == [flag], "Exactly one Flag Quiz must match the release Manifest"
+          assert question_answers == ["script-src", "nonce", "Nonce Reuse"], "Guided Mode answers must match the verified CSP learning objectives"
           assert "lab: cursed-stale-policy" in challenge
           print("::add-mask::" + flag)
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
@@ -151,7 +184,7 @@ jobs:
             -c 'python /attack/business.py && exec python /attack/attack.py'
 
           docker stats --no-stream cursed-target --format "Cursed Stale Policy memory={{.MemUsage}} pids={{.PIDs}}"
-          echo "PASS: one baked Flag completed stale CSP nonce -> stored XSS -> Puppeteer Chromium -> callback cookie disclosure"
+          echo "PASS: one baked Flag completed stale CSP nonce -> stored XSS -> cookie access -> POST callback JSON -> Request History"
 
       - name: Commit verified release artifacts
         if: github.event_name != 'pull_request'
