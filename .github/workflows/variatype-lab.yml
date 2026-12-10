@@ -28,7 +28,7 @@ jobs:
         run: docker build --pull -t variatype-lab:ci labs/variatype
 
       - name: Start target
-        run: docker run -d --name variatype-ci -p 18080:80 -p 12222:22 variatype-lab:ci
+        run: docker run -d --name variatype-ci --add-host=host.docker.internal:host-gateway -p 18080:80 -p 12222:22 variatype-lab:ci
 
       - name: Wait for healthy services
         shell: bash
