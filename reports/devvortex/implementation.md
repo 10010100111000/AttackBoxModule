@@ -60,6 +60,10 @@ Joomla 官方 4.2.6 包含 \`robots.txt.dist\`，其标准规则列出 \`/admini
 
 重建后的公开页面包括 index、about、do、portfolio 和 contact。将模板中的通用 demo@gmail.com 替换为 hello@devvortex.test，使玩家可以从正常的业务联系信息推断基础域名；Challenge 本身不直接提供任何主机名。导航、静态资源、newsletter 表单、contact 表单和无效输入拒绝由独立 smoke 测试验证。表单将记录写入文档根目录之外的 JSONL 文件；不声称实现邮件发送或真正的 newsletter 投递。
 
+## 玩家侧 E2E 的侦察起点
+
+E2E 从公开虚拟主机 `devvortex.test` 开始：独立攻击容器读取 Contact 页面中的 `hello@devvortex.test`，据此确认基础域名，再使用候选 Host 名称请求 Joomla 标准版本清单，发现 `dev.devvortex.test`。该发现步骤由 `labs/devvortex/tests/vhost-discovery.py` 执行，结果作为下一阶段 HTTP 攻击客户端的入口；不通过目标容器内部查询获取隐藏主机名。
+
 ## Flag 与攻击者边界
 
 - 单台 Ubuntu 目标容器。
