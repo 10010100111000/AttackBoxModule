@@ -26,6 +26,7 @@ contact_page="$(curl -fsS -H 'Host: devvortex.test' "$base/contact.html")"
 grep -Fq 'name="kind" value="contact"' <<< "$contact_page"
 grep -Fq 'name="name"' <<< "$contact_page"
 grep -Fq 'name="message"' <<< "$contact_page"
+grep -Fq 'hello@devvortex.test' <<< "$contact_page"
 for asset in css/bootstrap.css css/style.css css/responsive.css css/owl.carousel.min.css \
              js/jquery-3.4.1.min.js js/bootstrap.js js/owl.carousel.min.js \
              images/hero-bg.jpg images/who-img.jpg; do
