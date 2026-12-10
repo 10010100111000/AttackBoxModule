@@ -4,6 +4,11 @@ function connectDB() {
     $user = 'root';
     $passwd = 'previse-training-db-2026';
     $db = 'previse';
-    return new mysqli($host, $user, $passwd, $db);
+    $connection = new mysqli($host, $user, $passwd, $db);
+    if (!$connection->set_charset('utf8mb4')) {
+        $connection->close();
+        throw new RuntimeException('Unable to set MySQL connection charset to utf8mb4');
+    }
+    return $connection;
 }
 ?>
