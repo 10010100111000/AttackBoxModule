@@ -11,6 +11,13 @@
 | PHP | Application source and Apache PHP execution are confirmed; no reliable original `php -v` capture located | PHP 7.2 Bionic package line used for compatibility; exact original revision is not claimed |
 | Python | PHP invokes `/usr/bin/python`; original script is reported as 320 bytes | Python 2 interpreter path retained; script independently reconstructed |
 
+## Source references
+
+- [HTB machine page](https://www.hackthebox.com/machines/previse)
+- [0xdf walkthrough](https://0xdf.gitlab.io/2022/01/08/htb-previse.html)
+- [Public PHP source mirror](https://github.com/Aviksaikat/WalkThroughs/tree/main/HackTheBox/Previse/siteBackup) — behavioral cross-reference only; redistribution license not verified.
+- [Independent MySQL version transcript](https://blog.daehyung.dev/hackthebox-linux/hackthebox-previse)
+
 ## Application evidence
 
 The original backup file list is documented by multiple independent writeups. Publicly mirrored PHP source confirms the following behaviors:
