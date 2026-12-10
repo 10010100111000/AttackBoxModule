@@ -4093,6 +4093,39 @@
       "e2e_ci_workflow": ".github/workflows/zipping-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
       "e2e_ci_commit": "608bad731ce0a687885f170f1a9382687f185783"
+    },
+    {
+      "id": "previse",
+      "path": "labs/previse",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "auth_session",
+      "secondary_categories": [
+        "information_disclosure",
+        "command_injection",
+        "essential_skills"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "essential_skills.http-recon",
+        "essential_skills.proxy-repeater",
+        "auth_session.login-bypass",
+        "information_disclosure.backup-files",
+        "information_disclosure.config-leak",
+        "command_injection.basic-rce",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "partial",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/tree/lab/htb-previse/labs/previse",
+      "note": "Implementation in progress. Implemented skills are provisional only; validated_skills remains empty until the independent non-root Web-to-Root E2E passes. Previse has no SQLi/XSS/upload-RCE stage.",
+      "variant_profile": {
+        "technology": "Ubuntu 18.04, Apache 2.4.29, PHP 7.2 Bionic line, MySQL 5.7.35, OpenSSH 7.6p1",
+        "initial_discovery": "HTTP response inspection, route enumeration and Execute After Redirect",
+        "key_constraint_or_mechanism": "A redirect response is emitted without terminating PHP execution; a log delimiter is concatenated into exec(); a backup exposes local database credentials.",
+        "attack_path": "HTTP recon -> unauthenticated account creation -> source backup -> PHP command injection -> MySQL hash -> SSH -> sudo PATH Hijacking",
+        "incremental_learning_value": "Beginner Web workflow covering raw HTTP responses, authentication boundaries, source/config disclosure, Burp Repeater and command injection.",
+        "confidence": "Implementation started; full target acceptance pending."
+      }
     }
   ],
   "backlog": [
