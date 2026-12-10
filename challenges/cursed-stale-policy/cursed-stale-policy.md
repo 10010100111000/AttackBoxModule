@@ -36,7 +36,7 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 发现 Nonce 重用
+title: 检查脚本授权值
 kind: question
 prompt: |
   首页与 Guidelines 页面的 script-src 指令中，哪种授权值被重复使用？
