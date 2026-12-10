@@ -21,7 +21,30 @@ $db->query("CREATE TABLE IF NOT EXISTS files (
     upload_time TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     protected TINYINT(1) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB");
-$seedHash = '$1$🧂llol$ZxXWt6enPb0y7/iMXRsDX0';
+$seedHash = crypt('PreviseTrainingUser2026!', '$1$🧂llol
+$seed = $db->prepare('INSERT IGNORE INTO accounts (id, username, password) VALUES (1, ?, ?)');
+$username = 'm4lwhere';
+$seed->bind_param('ss', $username, $seedHash);
+$seed->execute();
+$seed->close();
+$archive = file_get_contents('/opt/previse/siteBackup.zip');
+$name = 'siteBackup.zip';
+$size = strlen($archive);
+$user = 'm4lwhere';
+$protected = 1;
+$check = $db->prepare('SELECT id FROM files WHERE name = ? AND protected = 1 LIMIT 1');
+$check->bind_param('s', $name);
+$check->execute();
+$exists = $check->get_result()->num_rows > 0;
+$check->close();
+if (!$exists) {
+    $insert = $db->prepare('INSERT INTO files (name, size, data, user, protected) VALUES (?, ?, ?, ?, ?)');
+    $insert->bind_param('sissi', $name, $size, $archive, $user, $protected);
+    $insert->execute();
+    $insert->close();
+}
+$db->close();
+);
 $seed = $db->prepare('INSERT IGNORE INTO accounts (id, username, password) VALUES (1, ?, ?)');
 $username = 'm4lwhere';
 $seed->bind_param('ss', $username, $seedHash);
