@@ -73,3 +73,15 @@ Root Flag 仍只属于综合 Base Challenge。
 - 没有修改任何 Lab 核心代码。
 - 没有重新生成正式版本 Flag；保留当前 User Flag 值，并确保两个 Challenge 引用同一个值。后续正式运行版本化 Release 时，生成器会同时更新两个 Challenge。
 - 没有运行 E2E；本次拆分不改变靶机实现。
+
+
+## Flag 前缀修正
+
+用户确认所有 Base 相关 Flag 必须使用 `TTP{` 前缀。已将原有两个测试占位值替换为版本化随机 Flag，并建立 `labs/base/flags/releases/0.1.0.json`：
+
+- Manifest 的 `user_flag` 与 `labs/base/user_flag.txt` 一致。
+- 同一 User Flag 同步到综合 Base 的 User Flag Quiz 和 Base Web 的唯一 Flag Quiz。
+- Manifest 的 `root_flag` 与 `labs/base/root_flag.txt` 一致，并只同步到综合 Base 的 Root Flag Quiz。
+- 两个值均符合 `TTP{16-lowercase-base32}` 格式且彼此不同。
+
+本次只修改 Flag 数据、Manifest 和 Challenge Quiz 答案，没有修改靶机运行时代码；按约定不重新运行 E2E。
