@@ -1,14 +1,14 @@
 # Horizontall — single-container Linux Lab
 
-**Latest full engineering CI before browser acceptance:** run [#48472824165](https://github.com/10010100111000/AttackBoxModule/actions/runs/48472824165) passed on commit `95539615b336bb644cdb113773ddf9fe0cb79831`. A pinned Chromium-based UI acceptance step is being added.
+**Latest engineering/runtime CI:** run [#48477497721](https://github.com/10010100111000/AttackBoxModule/actions/runs/48477497721) passed on commit `5f8b5520fb64bebe910cfe7f1471f4c6e4b87113`.
 
-**Verified scope:** versioned Flag/Challenge mapping, concise public copy and approved taxonomy tags, Docker build, runtime health, public site/API behavior, Strapi admin bootstrap/login and protected route, Bookshelf 0.15.2 object-filter behavior, Vue 2.6.14 frontend loading, three seeded review records, CORS response contract, SSH key access and local forwarding, Laravel debug disclosure, Ignition route/health checks, benign solution write, Flag permissions/content, listener boundaries and restart recovery. A real Chromium DOM test is being added to verify cross-origin fetch and rendered reviews.
+**Verified scope:** versioned Flag/Challenge mapping, concise public copy and approved taxonomy tags, Docker build, runtime health, public site/API behavior, Strapi admin bootstrap/login and protected route, Bookshelf 0.15.2 object-filter behavior, Vue 2.6.14 frontend loading, three seeded review records, CORS response contract, SSH key access and local forwarding, Laravel debug disclosure, Ignition route/health checks, benign solution write, Flag permissions/content, listener boundaries and restart recovery. A pinned Chromium 133 / Playwright 1.50.1 browser test verifies the cross-origin fetch and exact rendered review content.
 
 **Acceptance boundary:** engineering/runtime acceptance only. The real Strapi HTTP password-reset exploit, authenticated plugin-install command injection to the `strapi` process, and Ignition PHAR deserialization to the Root Flag remain **unverified end-to-end**. The passing CI must not be represented as full-chain acceptance.
 
 **Writeup state:** the Lab master currently lacks the required COMMON/STAGE extraction markers, and the two Challenge-specific generated writeups are not ready. Do not generate or publish them until the relevant Flag stages have real player-side evidence.
 
-**Reference resource sample:** image size `525515460` bytes; steady-state memory `230.8 MiB`; `50` PIDs, measured by CI #48469501355 on the GitHub Actions runner. These are not production-host benchmarks.
+**Latest resource sample:** image size `1,781,654,157` bytes (approximately `1.66 GiB`); steady-state memory `231.4 MiB`; `53` PIDs, measured by CI #48477497721 on the GitHub Actions runner. These are not production-host benchmarks. The image size is now a reduction target; the next CI run will record per-directory and per-layer size breakdowns before any pruning.
 
 **Release status:** no PR opened and no image published. Keep the branch isolated until the missing player-side stages are validated and the branch is reconciled with the current `main`.
 

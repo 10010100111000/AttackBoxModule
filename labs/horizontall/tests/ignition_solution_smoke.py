@@ -44,5 +44,5 @@ if status != 200:
 
 print(
     "Ignition 2.5.1 MakeViewVariableOptionalSolution completed against "
-    "a disposable /tmp Blade fixture."
+    "a disposable Blade fixture under Laravel's storage/framework/views directory."
 )
