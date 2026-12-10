@@ -1,12 +1,14 @@
 # Horizontall — single-container Linux Lab
 
-**Latest engineering CI:** run [#48462820569](https://github.com/10010100111000/AttackBoxModule/actions/runs/48462820569) passed on commit `546b7db270a7f52783e827bd780e74cb694ec6a3`.
+**Latest full engineering CI:** run [#48469501355](https://github.com/10010100111000/AttackBoxModule/actions/runs/48469501355) passed on commit `ad3caef76d69d60025e81604cccf1b899ecb0627`.
 
-**Verified scope:** versioned Flag/Challenge mapping, neutral Challenge copy and approved taxonomy tags, Docker build, runtime health, public site/API behavior, Strapi admin bootstrap/login and protected route, Bookshelf 0.15.2 object-filter behavior, vulnerable-source fingerprints, SSH key access and local forwarding, Laravel debug disclosure, Ignition route/health checks, benign solution write, Flag permissions/content, listener boundaries and restart recovery.
+**Verified scope:** versioned Flag/Challenge mapping, concise public copy and approved taxonomy tags, Docker build, runtime health, public site/API behavior, Strapi admin bootstrap/login and protected route, Bookshelf 0.15.2 object-filter behavior, vulnerable-source fingerprints, SSH key access and local forwarding, Laravel debug disclosure, Ignition route/health checks, benign solution write, Flag permissions/content, listener boundaries and restart recovery.
 
 **Acceptance boundary:** engineering/runtime acceptance only. The real Strapi HTTP password-reset exploit, authenticated plugin-install command injection to the `strapi` process, and Ignition PHAR deserialization to the Root Flag remain **unverified end-to-end**. The passing CI must not be represented as full-chain acceptance.
 
-**Latest resource sample:** image size `525515143` bytes; steady-state memory `230.7 MiB`; `51` PIDs. These are GitHub Actions runner measurements, not a production-host benchmark.
+**Writeup state:** the Lab master currently lacks the required COMMON/STAGE extraction markers, and the two Challenge-specific generated writeups are not ready. Do not generate or publish them until the relevant Flag stages have real player-side evidence.
+
+**Reference resource sample:** image size `525515460` bytes; steady-state memory `230.8 MiB`; `50` PIDs, measured by CI #48469501355 on the GitHub Actions runner. These are not production-host benchmarks.
 
 **Release status:** no PR opened and no image published. Keep the branch isolated until the missing player-side stages are validated and the branch is reconciled with the current `main`.
 

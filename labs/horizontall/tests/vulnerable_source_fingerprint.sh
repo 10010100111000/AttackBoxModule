@@ -22,4 +22,14 @@ grep -F "class MakeViewVariableOptionalSolution" "$ignition"
 grep -F "file_put_contents(\$parameters['viewFile'], \$output)" "$ignition"
 grep -A2 '"name": "facade/ignition"' /home/developer/myproject/composer.lock | grep -F '"version": "2.5.1"'
 
+# Confirm the actual Monolog gadget classes and PHP PHAR stream wrapper are present.
+monolog_handlers="/home/developer/myproject/vendor/monolog/monolog/src/Monolog/Handler"
+test -f "$monolog_handlers/SyslogUdpHandler.php"
+test -f "$monolog_handlers/BufferHandler.php"
+grep -F 'class SyslogUdpHandler' "$monolog_handlers/SyslogUdpHandler.php"
+grep -F 'class BufferHandler' "$monolog_handlers/BufferHandler.php"
+php -r 'if (!in_array("phar", stream_get_wrappers(), true)) { exit(1); }'
+
+echo "Original Strapi vulnerable handlers, Ignition 2.5.1, Monolog gadget prerequisites and PHP PHAR support fingerprints passed."
+
 echo "Original Strapi vulnerable handlers and Ignition 2.5.1 implementation fingerprints passed."
