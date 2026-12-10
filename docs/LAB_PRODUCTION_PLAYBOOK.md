@@ -4,7 +4,7 @@
 >
 > **执行入口**：[AGENTS.md](../AGENTS.md)。玩家题面的文字和字段规则：[CHALLENGE_AUTHORING.md](CHALLENGE_AUTHORING.md)。分类与 Tag：[CHALLENGE_TAXONOMY.md](CHALLENGE_TAXONOMY.md)。平台解析语法以 [AttackBox 内容编写指南](https://github.com/10010100111000/attackbox/blob/main/docs/content-authoring.md) 和实际代码为准。课程选题参考 [WEB_LAB_DESIGN.md](WEB_LAB_DESIGN.md)，不要把其中的历史状态当成当前事实。
 
-**路径及 Quiz 格式**另核对 [CHALLENGE_AUTHORING_STANDARD.md](CHALLENGE_AUTHORING_STANDARD.md) 中平台导入目录合约；新 Lab 的 `summary`、`quiz.title`/`prompt`、Tag 与 Writeup 规范以 [CHALLENGE_AUTHORING.md](CHALLENGE_AUTHORING.md) 为准。新题不填写 `hint` 字段。
+**路径及 Quiz 格式**另核对 [CHALLENGE_AUTHORING_STANDARD.md](CHALLENGE_AUTHORING_STANDARD.md) 中平台导入目录合约；Challenge 正文、独立起始、Guided Mode Question/Hint、入口披露、命名、元数据、Tag 与 Writeup 规范统一以 [CHALLENGE_AUTHORING.md](CHALLENGE_AUTHORING.md) 为准。Question 必须是当前靶机特定且有标准答案的任务问题；Hint 应有实际帮助，不得泄露答案或完整利用链。
 
 ## Challenge 编写规范与提示词
 
@@ -130,8 +130,8 @@ README 应记录一份简明的来源与复用清单，至少包括：组件/层
 ## 5. Web 正常功能就绪后，正式编写 Challenge（制作门 G5）
 
 - 在 G2 的正常业务检查完成、G3 的真实考核目标/Flag 关系明确、G4 的**PR 工程 CI、Flag/Challenge 一致性检查与所有开放 Flag 的逐阶段真实利用 E2E**通过后，才**定稿**玩家看到的 Challenge 内容。G3 为 Flag 同步预先创建的最小 Challenge 草稿不是已完成题面；G5 改动相关文件后须在 G6 确认最终提交对应的检查仍有效。
-- 依据 [Challenge 编写规范](CHALLENGE_AUTHORING.md)，逐个确定 `summary`、正文、`quiz.title`、`quiz.prompt`、`category`、`tags`；**新题不填写 hint**，不要把整个 Lab 的所有技能强加给每一道专项题。
-- 玩家应能知道**目标是什么**和**从哪里进入正常业务**，但不应直接得到漏洞类型、参数、隐藏后台、凭据或利用路径。必要的 hosts 修改必须说明，隐藏枚举成果不能剧透。正文不强制「场景／任务／考察方向／提示」等章节模板，不为重复 Tag 的技术知识点增设固定说明段落。
+- 依据 [Challenge 编写规范](CHALLENGE_AUTHORING.md)，逐个确定 `summary`、正文、`quiz.title`、`quiz.prompt`、`quiz.hint`、`category`、`tags`；Question 应覆盖当前靶机的具体操作结果、分析判断或漏洞/技术理解，并有经验证的标准答案。Hint 按问题提供有用的方向，不强制每题填写，也不得一律省略。不要把整个 Lab 的所有技能强加给每一道专项题。
+- 玩家应能知道**目标是什么**和**从哪里进入正常业务**，但不应直接得到漏洞类型、参数、隐藏后台、凭据或利用路径。纯 Web 专项必须明确提供 URL/端口；需要域名时明确说明沙箱 DNS/hosts 配置。若本题考察从网络侦察发现 Web 入口，则不得提前提供域名、URL、端口或 DNS 线索。正文不强制固定章节模板，不为重复 Tag 的技术知识点增设说明段落。每道 Challenge 必须从靶机初始状态独立开始，不依赖其他 Challenge 的运行时状态。
 - **先写 Lab 的唯一母稿，再派生 Challenge Writeup**：按 [Lab Writeup 母稿与提取规范](LAB_WRITEUP_STANDARD.md) 编写 `labs/<slug>/writeup.md`；每枚 Flag 为一个稳定标记的阶段，依次写目标与前置条件、侦察证据、实际利用过程和 Flag 验证记录、**紧随其后的原理/根因解释**、针对性修复，再进入下一阶段。采用专业技术书籍的自然叙述，不把未验证的推断写成实际结果。
 - 在 `labs/<slug>/writeup-challenges.json` 中用各自的 **Challenge slug** 配置要包含的阶段。运行 `python3 scripts/sync_challenge_writeups.py --lab <slug>`，从母稿按原文截取公共说明与所选阶段，生成各平铺 Challenge 目录的 `writeup.md`。**不要分别让 AI 重写多份题解**；修改母稿后重新生成并用 `--check` 校验。此步骤不代替 PR 阶段的 Flag/Manifest/Challenge 一致性检查。
 - 确认 Quiz 标题、阶段身份、答案、Flag 版本和绑定 Lab 一致；不要擅自重新生成 Flag 来修正文案。任何 Flag/答案修改都必须回到 PR 准备与测试阶段重新验证，并随同一 PR 合入。
