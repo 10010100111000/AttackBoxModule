@@ -60,6 +60,7 @@ RUN set -eux; \
     docker-php-ext-install -j"$(nproc)" pdo_mysql; \
     apt-get purge -y --auto-remove $PHPIZE_DEPS; \
     rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*; \
+    find /var/lib/mysql -mindepth 1 -delete; \
     groupadd --gid 1001 strapi; \
     useradd --uid 1001 --gid 1001 --create-home --home-dir /opt/strapi --shell /bin/bash strapi; \
     groupadd --gid 1000 developer; \
