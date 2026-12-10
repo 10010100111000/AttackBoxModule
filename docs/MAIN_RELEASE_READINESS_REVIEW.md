@@ -148,3 +148,7 @@ OverGraph 的完整玩家 E2E 会向管理员收件箱留下消息，原工作�
 
 
 合并前的通用镜像矩阵还发现 Guardian 的默认构建阶段错误：Dockerfile 最后一个阶段是 php-patched-control，通用发布工作流没有指定 target，会生成对照测试镜像并立即退出。现将该对照阶段移到 runtime 之前，使默认构建阶段为真实 runtime；两个显式对照阶段的名称和内容、runtime 的内容均保留。专用 Guardian 测试原本显式构建 runtime，因此未发现这个默认发布入口问题。
+
+## Usage 历史依赖公告核对
+
+最终矩阵仅 Usage 的依赖构建失败，Composer 报告固定 Laravel 10.18.0 新增 22 条公告；逐项与 Packagist laravel/framework 公告源核对后加入显式 ID 清单。继续本地解析发现该框架要求的 Carbon 2.x 另有 3 条阻断公告，亦与 nesbot/carbon 公告源逐项核对。保留全局 advisories.block=true、框架 10.18.0 和 Laravel-admin 1.8.19 固定值、依赖完整性及 TLS 检查。本地使用相同 app-build 阶段并以只读 CA secret 适配 Cloud 代理，Composer 解析、资源发布、autoload 及应用 PHP 语法检查通过。未声称这25条额外公告都属于本课程的独立考点。

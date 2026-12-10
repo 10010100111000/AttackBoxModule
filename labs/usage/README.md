@@ -124,3 +124,8 @@ The independent attacker container must prove:
 11. the exact User and Root Flags are retrieved from the same image release and match its version Manifest and Challenge answers.
 
 Acceptance requires real components, genuine vulnerability behavior and a verified end-to-end learning path, not identical private source code. A passing lab CI does not prove the real Worker deployment or platform answer configuration. Keep `.release-blocked` until those are separately checked.
+
+
+## Fixed-version dependency advisory exceptions
+
+The training target pins Laravel Framework 10.18.0 and Laravel-admin 1.8.19. Composer advisory blocking stays enabled. The explicitly listed PKSA IDs in composer.json permit dependency resolution for those historical training components. The 22 additional Laravel advisory IDs reported by merge-gate CI and 3 Carbon 2.x advisory IDs exposed by local dependency resolution were matched against their respective Packagist feeds before inclusion. Laravel 10.18.0 requires the Carbon 2.x dependency line. Package/version pins, package integrity checks and TLS verification remain in effect. Unlisted advisories continue to block resolution. These exceptions preserve the intended historical target and do not establish that its normal application code exercises every advisory.
