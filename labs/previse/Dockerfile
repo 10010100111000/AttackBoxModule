@@ -4,13 +4,14 @@ ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 LC_ALL=C.UTF-8
 
 RUN set -eux; \
     sed -i -E 's|https?://(archive|security).ubuntu.com/ubuntu/?|http://old-releases.ubuntu.com/ubuntu/|g' /etc/apt/sources.list; \
-    apt-get update; \
+    echo 'Acquire::Check-Valid-Until false;' > /etc/apt/apt.conf.d/99old-releases; \
+    apt-get update -o Acquire::Check-Valid-Until=false; \
     echo 'mysql-server-5.7 mysql-server/root_password password ' | debconf-set-selections; \
     echo 'mysql-server-5.7 mysql-server/root_password_again password ' | debconf-set-selections; \
     printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d; chmod +x /usr/sbin/policy-rc.d; \
     apt-get install -y --no-install-recommends \
       apache2 libapache2-mod-php7.2 php7.2-cli php7.2-mysql \
-      mysql-server-5.7=5.7.35-0ubuntu0.18.04.1 openssh-server sudo supervisor tini \
+      mysql-server-5.7=5.7.35-0ubuntu0.18.04.1 openssh-server=1:7.6p1-4ubuntu0.3 sudo supervisor tini \
       python2.7 python-minimal curl ca-certificates zip unzip procps iproute2 netcat-openbsd; \
     rm -f /usr/sbin/policy-rc.d; \
     rm -rf /var/lib/apt/lists/*; \
