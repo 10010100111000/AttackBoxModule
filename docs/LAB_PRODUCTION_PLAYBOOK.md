@@ -135,7 +135,6 @@ README 应记录一份简明的来源与复用清单，至少包括：组件/层
 - **Lab Writeup 只保留第三方参考链接**：按 [Lab 外部 Writeup 参考链接规范](LAB_WRITEUP_STANDARD.md) 在 `labs/<slug>/writeup.md` 记录至少一个已经核实、可访问的第三方作者 walkthrough，包含作者/站点、标题和 URL。不得在该文件中撰写本仓库自己的完整攻击链或技术教程。
 - **内部报告集中存放**：把原题研究、源码审计、实现决策、重建差异、正常业务检查、真实利用 E2E、CI 结果和未验证事项写入 `reports/<slug>/`。不要把报告放入 Challenge 目录，也不要把报告内容合并到玩家正文。
 - **不生成 Challenge Writeup**：不得创建 `challenges/<challenge-slug>/writeup.md`，不得从 Lab 文档派生 Challenge 题解，不再使用 `writeup-challenges.json` 或 `scripts/sync_challenge_writeups.py`。Challenge 目录只保留玩家可见的 Challenge Markdown 和必要资源。
-| `challenges/<challenge-slug>/<显示名称>.md` | 唯一玩家可见的 Challenge 正文；不创建同级 `writeup.md` 或内部报告 |
 - 确认 Quiz 标题、阶段身份、答案、Flag 版本和绑定 Lab 一致；不要擅自重新生成 Flag 来修正文案。任何 Flag/答案修改都必须回到 PR 准备与测试阶段重新验证，并随同一 PR 合入。
 
 ## 6. 文档、提交、发布（制作门 G6）
@@ -144,9 +143,9 @@ README 应记录一份简明的来源与复用清单，至少包括：组件/层
 
 | 位置 | 本次需写入的内容 |
 |---|---|
-| `labs/<slug>/README.md` | 来源/AI 自编范围、真实组件版本、Web 普通路由/交互验收表、已知偏差、Docker 资源及当前证据 |
+| `labs/<slug>/README.md` | 简明运行说明：真实组件版本、监听端口、启动/健康检查、Flag 初始化机制和运行限制；不写研究/实现报告 |
 | `labs/<slug>/writeup.md` | 第三方作者公开 Writeup 参考链接（作者/站点、标题、URL）；不得写本仓库自己的完整题解 |
-| `challenges/<challenge-slug>/<自定义显示名称>.md` | **平铺的独立 Challenge**：目录名为唯一 Challenge slug，文件名为自由命名的显示名称，通过 YAML `lab` 关联靶机；保存题面、分类、Tag、Quiz 与 CI 同步答案 |
+| `challenges/<challenge-slug>/<自定义显示名称>.md` | 唯一玩家可见的 Challenge 正文，包含必要入口、Question/Hint、Flag Quiz、完整 YAML 元数据和 Tag；同目录不保留 `writeup.md` 或内部报告 |
 | `reports/<slug>/research.md`、`implementation.md`、`validation.md` | 内部研究、实现和验收报告；全部留在 reports，不进入 Challenge |
 | `challenges/<challenge-slug>/<显示名称>.md` | 唯一玩家可见的 Challenge 正文；不创建同级 `writeup.md` 或内部报告 |
 | `catalog/web-curriculum.json` | 当前 Lab/Challenge 关系、技能覆盖、CI 实证与未完成范围 |
