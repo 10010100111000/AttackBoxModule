@@ -1,0 +1,9 @@
+{
+  "name": "horizontall-public-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Locally bundled Vue runtime for the Horizontall public site",
+  "dependencies": {
+    "vue": "2.6.14"
+  }
+}
