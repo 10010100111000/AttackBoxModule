@@ -35,8 +35,8 @@ login_manager = LoginManager(app)
 login_manager.login_view = "login"
 csrf = CSRFProtect(app)
 
-AUTH_BASE = os.environ.get("OOUCH_AUTH_BASE", "http://authorization.oouch.htb:8000")
-CONSUMER_BASE = os.environ.get("OOUCH_CONSUMER_BASE", "http://consumer.oouch.htb:5000")
+AUTH_BASE = os.environ.get("OOUCH_AUTH_BASE", "http://authorization.oouch.trytopwn.test:8000")
+CONSUMER_BASE = os.environ.get("OOUCH_CONSUMER_BASE", "http://consumer.oouch.trytopwn.test:5000")
 OAUTH_CLIENT_ID = os.environ.get("OOUCH_CONSUMER_CLIENT_ID", "oouch-consumer-client")
 OAUTH_CLIENT_SECRET = os.environ.get("OOUCH_CONSUMER_CLIENT_SECRET", "consumer-client-secret")
 SUSPICIOUS_TERMS = ("alert", "javascript", "script", "onerror", "onload")

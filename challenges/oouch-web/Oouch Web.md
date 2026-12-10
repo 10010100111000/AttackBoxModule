@@ -16,7 +16,7 @@ Oouch Community Services 为成员提供账户管理和外部身份连接功能�
 
 **访问入口：** `http://<靶机IP>:5000/`
 
-为使两个 Web 应用之间的跳转正常工作，请在攻击机的 hosts 文件中将靶机 IP 分别映射到 `consumer.oouch.htb` 和 `authorization.oouch.htb`。
+为使两个 Web 应用之间的跳转正常工作，请在攻击机的 hosts 文件中将靶机 IP 分别映射到 `consumer.oouch.trytopwn.test` 和 `authorization.oouch.trytopwn.test`。
 
 ~~~quiz
 title: 获取管理员资料区的 Flag

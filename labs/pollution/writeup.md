@@ -5,9 +5,9 @@
 
 Pollution 是一台 HTB Hard Linux 靶机。本 Lab 将公开可观察的业务、服务边界与攻击链重建为一个 Debian 11 Bullseye 目标容器。三个 HTTP 虚拟主机分别为：
 
-- Collect 主站：collect.htb
-- 员工论坛：forum.collect.htb
-- 开发者门户：developers.collect.htb
+- Collect 主站：collect.trytopwn.test
+- 员工论坛：forum.collect.trytopwn.test
+- 开发者门户：developers.collect.trytopwn.test
 
 将三个主机名都解析到当前靶机 IP。目标对外提供 HTTP/80、SSH/22 与需要认证的 Redis/TCP 6379。Redis 是本题的玩家可达服务；PHP-FPM 的 victor Pool（127.0.0.1:9000）和内部 Node API（127.0.0.1:3000）仅监听目标容器回环地址，不应从攻击端直接访问。
 
@@ -71,7 +71,7 @@ redis-cli -h <靶机IP> -p 6379 -a '<Redis密码>' \\
 
 然后把 PHPSESSID 带到开发者门户，并使用离线恢复出的 Basic Auth 账户访问。由于开发者门户没有为不同应用隔离 Session 命名空间或验证 Session 来源，它会把这条被改写的记录当成有效登录状态。
 
-注意，这里不是浏览器自动把 host-only Cookie 发送到另一个子域。攻击者需要把取得的 Session ID 主动带到 developers.collect.htb。真正的问题是两个应用在 Redis 中共享了可被外部访问的 Session 存储与可互相解释的 Session 数据格式。
+注意，这里不是浏览器自动把 host-only Cookie 发送到另一个子域。攻击者需要把取得的 Session ID 主动带到 developers.collect.trytopwn.test。真正的问题是两个应用在 Redis 中共享了可被外部访问的 Session 存储与可互相解释的 Session 数据格式。
 
 进入开发者门户后，集成状态页面会显示 Pollution API 的集成记录，其中包含第一阶段 Web Flag。该 Flag 属于开发者门户的业务数据，而不是从 Flag 文件路径直接读取。
 

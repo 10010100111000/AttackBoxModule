@@ -5,7 +5,7 @@ from urllib.parse import urlparse, urljoin
 from playwright.sync_api import sync_playwright
 
 OUT=Path("artifacts"); OUT.mkdir(exist_ok=True)
-COLLECT="http://collect.htb"; FORUM="http://forum.collect.htb"; DEV="http://developers.collect.htb"
+COLLECT="http://collect.trytopwn.test"; FORUM="http://forum.collect.trytopwn.test"; DEV="http://developers.collect.trytopwn.test"
 checks=[]; errors=[]
 def ok(value, label):
     assert value, label

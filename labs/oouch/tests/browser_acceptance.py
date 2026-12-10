@@ -2,12 +2,12 @@
 """Independent 1440x1000 desktop browser review for Oouch's two real web apps."""
 import os
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 from playwright.sync_api import sync_playwright
 
-CONSUMER = os.environ.get("OOUCH_CONSUMER_URL", "http://consumer.oouch.htb:5000").rstrip("/")
-AUTH = os.environ.get("OOUCH_AUTH_URL", "http://authorization.oouch.htb:8000").rstrip("/")
+CONSUMER = os.environ.get("OOUCH_CONSUMER_URL", "http://consumer.oouch.trytopwn.test:5000").rstrip("/")
+AUTH = os.environ.get("OOUCH_AUTH_URL", "http://authorization.oouch.trytopwn.test:8000").rstrip("/")
 OUT = Path("artifacts")
 OUT.mkdir(parents=True, exist_ok=True)
 CHECKS = []
@@ -80,7 +80,7 @@ with sync_playwright() as playwright:
     page = context.new_page()
     page.on("pageerror", lambda error: PAGE_ERRORS.append(str(error)))
 
-    print("[1/6] Consumer public home and navigation", flush=True)
+    print("[1/7] Consumer public home and navigation", flush=True)
     go(page, CONSUMER + "/", "Consumer public home")
     ok(page.title() == "Oouch Community", "Consumer home document title is correct")
     ok(page.get_by_role("heading", name="Oouch Community", exact=True).is_visible(),
@@ -99,7 +99,7 @@ with sync_playwright() as playwright:
     no_placeholders(page, "Consumer home")
     shot(page, "oouch-consumer-home-desktop.png")
 
-    print("[2/6] Consumer About, registration and duplicate-account feedback", flush=True)
+    print("[2/7] Consumer About, registration and duplicate-account feedback", flush=True)
     go(page, CONSUMER + "/about", "Consumer About page")
     ok(page.get_by_role("heading", name="About Oouch", exact=True).is_visible(),
        "Consumer About heading is visible")
@@ -143,7 +143,7 @@ with sync_playwright() as playwright:
     layout(page, "Consumer duplicate registration")
     shot(page, "oouch-consumer-register-duplicate-desktop.png")
 
-    print("[3/6] Consumer login, profile, OAuth and contact", flush=True)
+    print("[3/7] Consumer login, profile, OAuth and contact", flush=True)
     go(page, CONSUMER + "/login", "Consumer sign-in page")
     ok(page.get_by_role("heading", name="Sign in", exact=True).is_visible(),
        "Consumer sign-in heading is visible")
@@ -215,7 +215,7 @@ with sync_playwright() as playwright:
     ok(path_is(page, "/login"), "Anonymous Consumer profile access redirects to sign-in")
     ok(protected is not None, "Consumer protected-route redirect has an HTTP response")
 
-    print("[4/6] Authorization public home, registration and profile", flush=True)
+    print("[4/7] Authorization public home, registration and profile", flush=True)
     go(page, AUTH + "/", "Authorization public home")
     ok(page.title() == "Oouch Authorization", "Authorization home document title is correct")
     ok(page.get_by_role("heading", name="Oouch Authorization Server", exact=True).is_visible(),
@@ -271,7 +271,7 @@ with sync_playwright() as playwright:
     no_placeholders(page, "Authorization profile")
     shot(page, "oouch-authorization-profile-desktop.png")
 
-    print("[5/6] Authorization profile persistence and role boundaries", flush=True)
+    print("[5/7] Authorization profile persistence and role boundaries", flush=True)
     page.locator('input[name="first_name"]').fill("Frontend")
     page.locator('input[name="last_name"]').fill("Review")
     page.locator('input[name="email"]').fill(AUTH_EMAIL)
@@ -301,7 +301,7 @@ with sync_playwright() as playwright:
     ok(page.get_by_role("heading", name="Account profile", exact=True).is_visible(),
        "Authorization profile remains available after role denials")
 
-    print("[6/6] Authorization invalid login, valid login and logout", flush=True)
+    print("[6/7] Authorization invalid login, valid login and logout", flush=True)
     page.get_by_role("link", name="Sign out", exact=True).click()
     page.wait_for_url(lambda url: urlparse(page.url).path == "/", timeout=15000)
     auth_nav = page.locator("header nav")
@@ -332,11 +332,64 @@ with sync_playwright() as playwright:
     ok(path_is(page, "/login/"), "Anonymous Authorization profile access redirects to sign-in")
     ok(protected is not None, "Authorization protected-route redirect has an HTTP response")
 
+    print("[7/7] Normal cross-host account connection and OAuth sign-in", flush=True)
+    # Use only the two ordinary synthetic accounts created above. Exercise the
+    # real consent screen and callback, preserving both apps' authentication.
+    page.locator('input[name="username"]').fill(AUTH_USER)
+    page.locator('input[name="password"]').fill(PASSWORD)
+    with page.expect_navigation(wait_until="domcontentloaded", timeout=20000):
+        page.get_by_role("button", name="Sign in", exact=True).click()
+    ok(path_is(page, "/profile/"), "Authorization member signs in for account connection")
+
+    go(page, CONSUMER + "/login", "Consumer sign-in before account connection")
+    page.locator('input[name="username"]').fill(CONSUMER_USER)
+    page.locator('input[name="password"]').fill(PASSWORD)
+    submit_and_wait(page, 'input[type="submit"]', "Consumer member signs in for account connection")
+    go(page, CONSUMER + "/oauth", "Consumer account connection entry")
+    with page.expect_navigation(wait_until="domcontentloaded", timeout=20000):
+        page.get_by_role("link", name="Connect account", exact=True).click()
+    authorization_url = urlparse(page.url)
+    ok(authorization_url.netloc == urlparse(AUTH).netloc,
+       "Account connection reaches the configured Authorization host")
+    callback = parse_qs(authorization_url.query).get("redirect_uri", [])
+    ok(callback == [CONSUMER + "/oauth/connect/token"],
+       "Consent uses the configured Consumer callback URI")
+    consent = page.locator('input[name="allow"]')
+    ok(consent.is_visible(), "Real Authorization consent is required")
+    with page.expect_navigation(wait_until="domcontentloaded", timeout=20000):
+        consent.click()
+    ok(page.url == CONSUMER + "/profile", "Consent returns to the Consumer profile")
+    ok("The authorization account has been connected." in page.locator(".messages").inner_text(),
+       "Consumer confirms the completed account connection")
+    ok(page.get_by_text(AUTH_USER, exact=True).is_visible(),
+       "Consumer profile displays the linked synthetic Authorization identity")
+    shot(page, "oouch-linked-profile-desktop.png")
+
+    with page.expect_navigation(wait_until="domcontentloaded", timeout=20000):
+        page.get_by_role("link", name="Sign out", exact=True).click()
+    page.goto(CONSUMER + "/oauth/login", wait_until="domcontentloaded", timeout=30000)
+    # The provider can ask for consent again or reuse the existing grant.
+    if page.locator('input[name="allow"]').count():
+        ok(urlparse(page.url).netloc == urlparse(AUTH).netloc,
+           "OAuth sign-in consent stays on the Authorization host")
+        with page.expect_navigation(wait_until="domcontentloaded", timeout=20000):
+            page.locator('input[name="allow"]').click()
+    ok(page.url == CONSUMER + "/profile", "OAuth sign-in completes on the Consumer host")
+    ok(page.get_by_role("heading", name="Hello " + CONSUMER_USER + "!", exact=True).is_visible(),
+       "OAuth sign-in restores the connected Consumer member")
+    ok(all(not cookie["domain"].endswith(".htb") for cookie in context.cookies()),
+       "Normal sessions use only the configured test-domain cookie hosts")
+    with page.expect_navigation(wait_until="domcontentloaded", timeout=20000):
+        page.get_by_role("link", name="Sign out", exact=True).click()
+    go(page, AUTH + "/profile/", "Authorization session remains independent")
+    with page.expect_navigation(wait_until="domcontentloaded", timeout=20000):
+        page.get_by_role("link", name="Sign out", exact=True).click()
+
     ok(not PAGE_ERRORS, "No uncaught browser JavaScript errors: " + "; ".join(PAGE_ERRORS))
     report = [
         "Oouch independent desktop Chromium frontend review",
         "Viewport: 1440x1000",
-        "Scope: Consumer public pages, registration/duplicate feedback, login/logout, profile, OAuth landing, contact, member/admin navigation and access boundary; Authorization home, registration, login/logout, profile persistence and administrator/developer role boundaries.",
+        "Scope: Consumer public pages, registration/duplicate feedback, login/logout, profile, OAuth landing, contact, member/admin navigation and access boundary; Authorization home, registration, login/logout, profile persistence and administrator/developer role boundaries; real cross-host consent, account connection and subsequent OAuth sign-in.",
         "Only synthetic accounts and synthetic contact content were used.",
         "The administrator Documents page was never loaded, read, or screenshotted because it contains the Web checkpoint Flag.",
         "No vulnerability payloads, Flag values, mobile viewports, or production credentials were used.",

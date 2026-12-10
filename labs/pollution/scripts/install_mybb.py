@@ -13,7 +13,7 @@ def post(fields, step):
     request = urllib.request.Request(
         BASE,
         data=urllib.parse.urlencode(fields).encode(),
-        headers={"Host": "forum.collect.htb", "User-Agent": "TryToPwn-MyBB-Installer/1.0"},
+        headers={"Host": "forum.collect.trytopwn.test", "User-Agent": "TryToPwn-MyBB-Installer/1.0"},
     )
     with opener.open(request, timeout=45) as response:
         body = response.read().decode("utf-8", "replace")
@@ -23,7 +23,7 @@ def post(fields, step):
         return body
 
 def main():
-    request = urllib.request.Request(BASE, headers={"Host": "forum.collect.htb"})
+    request = urllib.request.Request(BASE, headers={"Host": "forum.collect.trytopwn.test"})
     with opener.open(request, timeout=20) as response:
         response.read()
     post({"action": "license"}, "license")
@@ -43,27 +43,27 @@ def main():
     post({"action": "templates"}, "theme installation")
     board_fields = {
         "bbname": "Collect Employee Forum",
-        "bburl": "http://forum.collect.htb",
+        "bburl": "http://forum.collect.trytopwn.test",
         "websitename": "Collect",
-        "websiteurl": "http://collect.htb",
-        "cookiedomain": ".collect.htb",
+        "websiteurl": "http://collect.trytopwn.test",
+        "cookiedomain": ".collect.trytopwn.test",
         "cookiepath": "/",
-        "contactemail": "support@collect.htb",
+        "contactemail": "support@collect.trytopwn.test",
     }
     post({"action": "configuration", **board_fields}, "board configuration form")
     admin_password = secrets.token_urlsafe(24)
     admin_fields = {
         "bbname": "Collect Employee Forum",
-        "bburl": "http://forum.collect.htb",
+        "bburl": "http://forum.collect.trytopwn.test",
         "websitename": "Collect",
-        "websiteurl": "http://collect.htb",
-        "cookiedomain": ".collect.htb",
+        "websiteurl": "http://collect.trytopwn.test",
+        "cookiedomain": ".collect.trytopwn.test",
         "cookiepath": "/",
-        "contactemail": "support@collect.htb",
+        "contactemail": "support@collect.trytopwn.test",
         "adminuser": "forumadmin",
         "adminpass": admin_password,
         "adminpass2": admin_password,
-        "adminemail": "forumadmin@collect.htb",
+        "adminemail": "forumadmin@collect.trytopwn.test",
     }
     admin_response = post({"action": "adminuser", **board_fields, **admin_fields}, "administrator form and settings creation")
     if "Inserted" not in admin_response or "settings" not in admin_response:

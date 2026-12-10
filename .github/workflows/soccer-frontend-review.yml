@@ -1,0 +1,73 @@
+name: Soccer normal business desktop review
+
+on:
+  pull_request:
+    paths:
+      - "labs/soccer/**"
+      - ".github/workflows/soccer-frontend-review.yml"
+  push:
+    branches: [main]
+    paths:
+      - "labs/soccer/**"
+      - ".github/workflows/soccer-frontend-review.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: soccer-desktop-review-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  normal-desktop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build actual Soccer target
+        run: docker build --pull -t soccer-frontend -f labs/soccer/Dockerfile labs/soccer
+      - name: Start isolated target on both configured hosts
+        run: |
+          docker network create --internal soccer-frontend-net
+          docker run -d --name soccer-frontend --network soccer-frontend-net \
+            --network-alias soccer.trytopwn.test --network-alias soc-player.soccer.trytopwn.test \
+            --memory 1g --cpus 1.5 --pids-limit 220 --security-opt no-new-privileges \
+            soccer-frontend
+          ready=0
+          for attempt in $(seq 1 120); do
+            state=$(docker inspect -f '{{.State.Status}}' soccer-frontend)
+            health=$(docker inspect -f '{{.State.Health.Status}}' soccer-frontend)
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+              docker logs soccer-frontend
+              exit 1
+            fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+      - name: Build independent normal-browser client
+        run: docker build --pull -t soccer-browser -f labs/soccer/tests/Dockerfile.browser labs/soccer/tests
+      - name: Check public pages, member sessions and own-ticket WebSocket
+        run: |
+          mkdir -p artifacts
+          chmod 0777 artifacts
+          docker run --rm --network soccer-frontend-net --shm-size=512m \
+            --memory 1g --cpus 2 --pids-limit 256 \
+            -v "$PWD/artifacts:/home/pwuser/soccer/artifacts" soccer-browser
+      - name: Upload normal-business evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: soccer-desktop-review
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Show target logs on failure
+        if: failure()
+        run: docker logs --tail 80 soccer-frontend || true
+      - name: Cleanup
+        if: always()
+        run: |
+          docker rm -f soccer-frontend || true
+          docker network rm soccer-frontend-net || true

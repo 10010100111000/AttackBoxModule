@@ -13,8 +13,8 @@ import sys
 sys.path.insert(0, "/opt/oouch/consumer")
 from app import User, app, db
 
-CONSUMER = "http://consumer.oouch.htb:5000"
-AUTH = "http://authorization.oouch.htb:8000"
+CONSUMER = "http://consumer.oouch.trytopwn.test:5000"
+AUTH = "http://authorization.oouch.trytopwn.test:8000"
 CALLBACK = "http://callback.oouch.test:9001/callback"
 CALLBACK_LOG = "/tmp/oouch-callback-code.json"
 
@@ -180,7 +180,7 @@ def main():
     first_callback = authorize_normally(authorization, authorization_url)
     parsed = urlparse(first_callback)
     first_code = parse_qs(parsed.query).get("code", [""])[0]
-    require(first_code and parsed.hostname == "consumer.oouch.htb",
+    require(first_code and parsed.hostname == "consumer.oouch.trytopwn.test",
             "OAuth connection did not produce the consumer callback")
     post_contact(consumer, first_callback)
     require(wait_for_qtc_link(auth_name), "administrator did not link qtc to the player's OAuth identity")

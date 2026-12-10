@@ -8,7 +8,7 @@
 - Primary technical walkthrough: https://0xdf.gitlab.io/2023/07/01/htb-pollution.html
 - Pollution is a retired HTB Linux machine. This Lab is an authorized educational reconstruction, not an official HTB image.
 - Public enumeration identifies Debian 11 Bullseye, OpenSSH 8.4p1 Debian 5+deb11u1, Apache 2.4.54, and externally reachable SSH/22, HTTP/80 and authenticated Redis/6379.
-- Original virtual hosts: `collect.htb`, `forum.collect.htb` and `developers.collect.htb`.
+- Original virtual hosts: `collect.trytopwn.test`, `forum.collect.trytopwn.test` and `developers.collect.trytopwn.test`.
 - Original observations include MyBB forum, Redis-backed PHP sessions, PHP 8.1 FPM pools (`www` and `victor`), a loopback-only victor FastCGI listener on TCP/9000, and a root-owned Node.js/Express API on 127.0.0.1:3000.
 - The public walkthrough documents the Redis credential `COLLECTR3D1SPASS`, developers Basic Auth `developers_group:r0cket`, role-management token in a Burp history attachment, and the API JWT signing key. These are source-backed training values, not platform secrets.
 - MyBB 1.8.32 is pinned to upstream commit `c3c474a5b70f9fb4bb368b5b58c623b1c9e2fc16`. The complete original Collect/developers application source and original Node package lock were not publicly recovered; those application surfaces are reconstructed from observed routes, source excerpts and behavior.
@@ -89,3 +89,7 @@ The `.github/workflows/pollution-player-path.yml` workflow runs when the target 
 6. Keep push/PR CI limited to smoke checks. The separate manual player-path workflow has passed the XXE, Redis, PHP filter chain, FastCGI-to-victor and Node prototype pollution path.
 7. Challenge documents, the single Writeup master, derived Challenge Writeups and competency mapping are now included.
 8. PR review and merge remain pending. The existing `lab-images.yml` workflow performs a smoke/build-only check on PRs; merging to `main` automatically publishes `ghcr.io/10010100111000/attackbox-labs:pollution-latest` and a commit-pinned `pollution-sha-*` image.
+
+## Project lab hostnames
+
+The reconstruction uses `collect.trytopwn.test`, `forum.collect.trytopwn.test` and `developers.collect.trytopwn.test`. Apache, MyBB installer/seed settings, its parent cookie domain, generated forum business attachments, internal links, clients and network aliases use this same namespace. The original-machine observations in `source-lock.json` keep the historical `.htb` domains as source evidence; they are not target configuration. The normal desktop workflow now runs on scoped PRs and main changes.

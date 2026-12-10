@@ -70,7 +70,7 @@ jobs:
           internal_details = (
               "admin_users", "remember_token", "/root/root.txt",
               "/home/dash/user.txt", "@listfile", "p7zip", "1.8.19",
-              "dash", "xander", "admin.usage.htb",
+              "dash", "xander", "admin.usage.trytopwn.test",
           )
 
           for relative, expected in cases.items():
@@ -98,8 +98,8 @@ jobs:
               assert answers == expected["answers"], (relative, answers)
               assert titles == expected["titles"], (relative, titles)
 
-              assert "<TARGET_IP> usage.htb" in body, f"{relative}: missing hosts setup"
-              assert "admin.usage.htb" not in body, f"{relative}: hidden vhost pre-disclosed"
+              assert "<TARGET_IP> usage.trytopwn.test" in body, f"{relative}: missing hosts setup"
+              assert "admin.usage.trytopwn.test" not in body, f"{relative}: hidden vhost pre-disclosed"
               for port in expected["ports"]:
                   assert port in body, f"{relative}: missing {port}"
               for detail in internal_details:

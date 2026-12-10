@@ -108,9 +108,9 @@ jobs:
           assert tags == ["SQLi", "File Upload"], tags
           assert re.findall(r"(?m)^title:\s*(.+)$", challenge) == ["获取票务账户的 Flag"]
           assert not re.search(r"(?m)^hint\s*:", challenge), "Soccer Challenge must not contain a hint"
-          assert "http://soccer.htb:8080/" in body
+          assert "http://soccer.trytopwn.test:8080/" in body
           player_copy = body.split("```quiz", 1)[0]
-          for detail in ("soc-player.soccer.htb", "9091", "/tiny/", "accounts.goal", "TTP{"):
+          for detail in ("soc-player.soccer.trytopwn.test", "9091", "/tiny/", "accounts.goal", "TTP{"):
               assert detail.lower() not in player_copy.lower(), f"Challenge leaks hidden detail: {detail}"
           assert not (root / "labs/soccer/flags/user.txt").exists()
           print("::add-mask::" + flag)
