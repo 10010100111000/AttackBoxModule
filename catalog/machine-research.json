@@ -134,9 +134,10 @@
           "information_disclosure.backup-files",
           "information_disclosure.config-leak",
           "command_injection.basic-rce",
-          "service_pivot.ssh-credential"
+          "service_pivot.ssh-credential",
+          "idor.vertical"
         ],
-        "note": "用户批准作为 Web 基础知识面补齐系列的首台。Source First 与单容器实现已启动；采用独立重建和训练专用凭据，不复用原题公开密码。Previse 不包含 SQLi、XSS 或上传 RCE。独立玩家 E2E 尚未通过，不能计入 validated curriculum。",
+        "note": "用户批准作为 Web 基础知识面补齐系列首台。已创建 lab/htb-previse；目标是 HTTP 302/响应体、未授权账户管理、备份/配置泄露、Burp Repeater 与真实 PHP 命令注入。原题没有 SQLi；原始 sqli/sqli-insert 标签已移除。",
         "merge_status": "implementation_in_progress",
         "pr_number": null,
         "merge_commit": null,
