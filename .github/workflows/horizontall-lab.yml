@@ -91,7 +91,7 @@ jobs:
           ssh-keygen -q -t ed25519 -N "" -f "$RUNNER_TEMP/horizontall-ci-key"
           docker cp "$RUNNER_TEMP/horizontall-ci-key.pub" horizontall-ci:/tmp/horizontall-ci-key.pub
           docker exec -u strapi horizontall-ci sh -lc 'cat /tmp/horizontall-ci-key.pub >> /opt/strapi/.ssh/authorized_keys && chmod 0600 /opt/strapi/.ssh/authorized_keys'
-          user_sha256="$(sha256sum labs/horizontall/flags/user.txt | awk '{print $1}')"
+          user_sha256="$(tr -d '\r\n' < labs/horizontall/flags/user.txt | sha256sum | awk '{print $1}')"
           docker run --rm --network horizontall-e2e \
             -e TARGET_HOST=target \
             -e EXPECTED_USER_SHA256="$user_sha256" \
