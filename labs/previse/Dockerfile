@@ -3,7 +3,7 @@ FROM ubuntu:18.04
 ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 LC_ALL=C.UTF-8
 
 RUN set -eux; \
-    sed -i -E 's|https?://(archive|security).ubuntu.com/ubuntu/?|http://old-releases.ubuntu.com/ubuntu/|g' /etc/apt/sources.list; \
+    sed -i -E 's#https?://(archive|security)\\.ubuntu\\.com/ubuntu/?#http://old-releases.ubuntu.com/ubuntu/#g' /etc/apt/sources.list; \
     echo 'Acquire::Check-Valid-Until false;' > /etc/apt/apt.conf.d/99old-releases; \
     apt-get update -o Acquire::Check-Valid-Until=false; \
     echo 'mysql-server-5.7 mysql-server/root_password password previse-training-db-2026' | debconf-set-selections; \
