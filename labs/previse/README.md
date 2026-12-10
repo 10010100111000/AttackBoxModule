@@ -22,9 +22,9 @@ docker run --rm -p 8080:80 -p 2222:22 trytopwn/previse:dev
 
 Browse to `http://127.0.0.1:8080/login.php`. The application uses the original Previse workflow and deliberately retains its documented vulnerable boundaries.
 
-## Training-only credentials
+## Credential fidelity
 
-The original machine's publicly documented credential values are not reused verbatim. This reconstruction uses isolated training credentials while preserving the original credential-disclosure, hash-recovery, and SSH-reuse mechanics. The application database password is exposed in the backup source; the Linux user's password is represented by the original MD5Crypt/Unicode-salt mechanism and is intended to be recovered through the challenge path.
+The original public `m4lwhere` MD5Crypt hash and its RockYou-recoverable password are preserved: `$1$🧂llol$DQpmdvnb7EeuO6UaqRItf.` / `ilovecody112235!`. This keeps the original Unicode-salt hash-recovery and SSH credential-reuse stages solvable with the standard RockYou wordlist. The database root password and both Flags are reconstruction-specific; the database credential is intentionally disclosed in the generated backup's `config.php`.
 
 ## Evidence and limitations
 
