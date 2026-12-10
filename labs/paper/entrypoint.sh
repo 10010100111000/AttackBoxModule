@@ -198,6 +198,7 @@ log 'configuring Rocket.Chat and creating Recyclops'
 if ! /usr/local/bin/bootstrap-rocketchat.sh; then
   log 'Rocket.Chat bootstrap failed; dumping API diagnostics'
   cat /var/log/rocketchat-bootstrap-api.log >&2 || true
+  cat /var/log/rocketchat-login-last.json >&2 || true
   cat /var/log/rocketchat-setup.log >&2 || true
   tail -n 120 /var/log/rocketchat.log >&2 || true
   exit 1
