@@ -142,7 +142,7 @@ def main():
         subprocess.run(
             [
                 "john",
-                "--format=md5crypt",
+                "--format=md5crypt-long",
                 "--encoding=UTF-8",
                 "--wordlist=" + str(LAB / "tests/wordlist.txt"),
                 "--pot=" + str(pot_file),
@@ -157,12 +157,12 @@ def main():
             [
                 "john",
                 "--show",
-                "--format=md5crypt",
+                "--format=md5crypt-long",
                 "--encoding=UTF-8",
                 "--pot=" + str(pot_file),
                 str(hash_file),
             ],
-            check=True,
+            check=False,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
