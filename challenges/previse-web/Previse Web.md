@@ -1,7 +1,7 @@
 ---
 category: Web Security
 tags:
-  - Authentication Bypass
+  - Auth Bypass
   - Command Injection
   - Info Disclosure
 summary: "Previse 是一个内部文件托管门户。请从公开入口开始，检查应用的账户边界、文件业务和日志处理流程。"
