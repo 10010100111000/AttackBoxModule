@@ -1,16 +1,16 @@
 # TryToPwn Challenge 文件与 Quiz 格式规范
 
-本文件记录平台导入路径和 Quiz 格式合约。Challenge 的玩家视角、Guided Mode Question/Hint、入口披露、命名、元数据和 Tag 规范以 [CHALLENGE_AUTHORING.md](CHALLENGE_AUTHORING.md) 为准；平台语法仍以 AttackBox 的实际解析器和内容指南为准。
+本文件记录平台导入路径与 Quiz 格式合约。Challenge 的玩家视角、Guided Mode Question/Hint、入口披露、命名、元数据、Tag 和 Writeup 内容规范以 [CHALLENGE_AUTHORING.md](CHALLENGE_AUTHORING.md) 为准；平台语法仍以 AttackBox 的实际解析器和内容指南为准。
 
 ## 路径与文件职责
 
-- `labs/<lab-slug>/README.md`：靶机运行与维护所需的简明事实，例如组件版本、端口、启动方式、环境变量、Flag 初始化方式和运行限制；不写长篇研究或实现报告。
-- `labs/<lab-slug>/writeup.md`：只放第三方作者已公开发布的 Writeup 参考链接，记录作者/站点、标题和 URL；不放本仓库自写的完整利用过程。
-- `reports/<lab-slug>/`：内部专用目录，保存该 Lab 的研究报告、实现报告、源码审计、测试/验收报告和内部技术记录。不得将这些报告复制或合并进 Challenge。
-- `challenges/<challenge-slug>/<自定义挑战名称>.md`：唯一的玩家可见 Challenge 正文，直接位于 `challenges/` 下；目录 slug 全仓唯一，显示名称来自 Markdown 文件名。
-- **禁止 `challenges/<challenge-slug>/writeup.md`**：不得手写、自动生成或保留 Challenge 官方题解。AttackBox 会导入 Challenge 目录中的 Markdown，Writeup 会直接暴露在玩家内容中。
+- `labs/<lab-slug>/README.md`：靶机运行与维护所需的简明事实，例如组件版本、端口、启动方式、环境变量、Flag 初始化方式和运行限制。
+- `labs/<lab-slug>/writeup.md`：可选的 Lab 级整机 Writeup/概览或第三方参考链接；优先提供中文内容。它不替代每道 Challenge 的独立 Writeup。
+- `reports/<lab-slug>/`：内部专用目录，保存研究报告、实现报告、源码审计、测试/验收报告和内部技术记录。
+- `challenges/<challenge-slug>/<自定义挑战名称>.md`：玩家可见的 Challenge 正文，直接位于 `challenges/` 下。
+- **`challenges/<challenge-slug>/writeup.md`：每道 Challenge 必须提供的独立玩家可见 Writeup。** 必须针对当前 Challenge，从靶机初始状态讲清到达本题目标的完整路径；不得由 Lab 级 Writeup 自动截取，也不得依赖其他 Challenge 的完成状态。
+- Challenge 目录不得放置研究报告、实现报告、源码审计或测试/验收报告。Challenge Writeup 是教学内容，不属于内部报告。
 - Challenge 目录不按类别或 Lab 增加中间层级。分类由 YAML `category` 表达，Lab 通过 YAML `lab` 绑定。
-- 一台 Lab 可以关联多道 Challenge；每道 Challenge 必须从靶机初始状态独立开始。
 
 ## YAML 头部
 
@@ -48,15 +48,16 @@ match: trim
 - `answer`：Question 为真实验证的标准答案；Flag 为当前版本精确 Flag。
 - `hint`：可选的靶机特定方向提示，不得直接给出标准答案、完整命令链、Payload、凭据或完整利用顺序。
 - `match`：通常使用 `trim`；仅使用解析器支持的匹配模式。
-- 一个 Challenge 可以包含任意数量的 Question 和 Flag，但不能为了凑数量增加无意义阶段。Question 与 Flag 的实际先后和作用按 [CHALLENGE_AUTHORING.md](CHALLENGE_AUTHORING.md) 执行。
 
-Quiz 必须处于 Challenge 正文顶层并正确闭合，不得嵌套在代码块或 HTML 容器中。不要把报告、Writeup 或技术审计内容放进 Quiz 字段。
+Quiz 必须处于 Challenge 正文顶层并正确闭合，不得嵌套在代码块或 HTML 容器中。不要把研究/实现报告放进 Quiz 字段。
 
 ## 发布前校验
 
-1. Challenge 路径为 `challenges/<唯一 slug>/<自定义显示名称>.md`，每个目录只保留一份玩家可见的 Challenge 正文。
-2. 目录中不得存在 `writeup.md`、研究报告、实现报告或测试报告。
-3. YAML 的 `category`、`level`、`lab`、`summary`、`tags` 完整且准确。
-4. Question 的答案必须经当前 Lab 的实际行为或源码/配置证据验证；Flag 答案必须与版本 Manifest 和靶机初始化数据一致。
-5. `labs/<lab-slug>/writeup.md` 必须保留至少一个经过核实的第三方公开 Writeup 参考链接。
-6. 该 Lab 的内部研究、实现和验收报告只允许放在 `reports/<lab-slug>/`。
+1. Challenge 路径为 `challenges/<唯一 slug>/<自定义显示名称>.md`，每个目录恰好有一份玩家可见的 Challenge 正文。
+2. 每个 Challenge 目录必须同时有 `writeup.md`；Writeup 必须与当前题目范围一致、中文优先、从靶机初始状态讲清完整路径。
+3. Challenge Writeup 不得假设其他 Challenge 已完成，也不得由 Lab 级 Writeup 机械截取；专项题只写当前专项的完整路径。
+4. Challenge 目录不得存在研究报告、实现报告、源码审计或测试/验收报告。
+5. YAML 的 `category`、`level`、`lab`、`summary`、`tags` 完整且准确。
+6. Question 的答案必须经当前 Lab 的实际行为或源码/配置证据验证；Flag 答案必须与版本 Manifest 和靶机初始化数据一致。
+7. Lab 级 `labs/<slug>/writeup.md` 可以保留一份整机中文 Walkthrough 或第三方 Writeup 参考，不得代替各 Challenge Writeup。
+8. 研究、实现和验收报告只放在 `reports/<slug>/`。

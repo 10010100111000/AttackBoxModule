@@ -9,7 +9,7 @@
 - **每道 Challenge 从靶机初始状态独立开始**：不得依赖其他 Challenge 的完成记录、Flag、账户、凭据、Shell、Session、Token、数据库状态或其他运行时成果。User/Root 专项题也必须从初始状态提供完整可行路径；单道 Challenge 内部可以有多步攻击链，并在本题内自然复用已经建立的立足点。
 - **Flag 标记真实、可独立验证的业务或权限边界**。若某个知识节点没有自然、可信的独立取旗位置，不要为了凑阶段植入假 Flag，改用 `kind: question` 的 Guided Mode 问题检查理解。Flag 和 Question 都应服务于学习过程，而不是单纯增加数量。
 - **Challenge 的目录与名称独立于 Lab**：新题采用 `challenges/<challenge-slug>/<有辨识度的自定义显示名称>.md` 平铺路径。Challenge slug 是唯一目录标识，显示名称来自文件名；不得使用 `01-`、`02-`、`Challenge 1`、`Stage 2` 等数字序号，也避免 `Web Challenge`、`User Flag`、`Root Access` 等无法区分内容的泛化名称。实际靶机关联以 YAML `lab` 为准。
-- Challenge 对玩家提供的是**业务场景和任务目标**。完整利用过程不写入 Challenge，也不以附件或链接形式混入玩家题面；需要保存的内部研究、实现和验证过程放在 `reports/<lab-slug>/`。每台 Lab 的 `labs/<lab-slug>/writeup.md` 只放第三方公开 Writeup 参考链接。不要通过措辞或 Tag 暴露隐藏页面、精确参数、漏洞 payload 或真实 Flag 文件。
+- Challenge 正文只提供**业务场景、任务目标和必要的初始入口信息**，不在正文泄露完整利用过程。每道 Challenge 必须在同目录提供独立的 `writeup.md`，作为玩家可见的完整教学解答；具体要求见本规范第 4 节。内部研究、实现和验收报告放在 `reports/<lab-slug>/`，不得混入 Challenge 正文或 Writeup。Lab 级 `labs/<lab-slug>/writeup.md` 是可选的整机总览/参考材料，不替代各 Challenge Writeup。
 - 可以有奇怪、鼓励、挑战、轻微嘲讽等不同文风，但应符合该业务背景；**不要所有题都照搬“这是一个网站，请你寻找漏洞”的模板**。
 
 ## 2. 各字段只负责一件事
@@ -70,7 +70,7 @@
 - `kind: question` 是 Guided Mode 过程检查点，答案来自当前靶机的具体细节。
 - `kind: flag` 是真实靶机最终目标或独立业务/权限目标，必须提交实际 Flag。
 - Question 不得伪装成 Flag；Flag 也不得用普通知识问答替代。
-- Question/Hint 只提供 Guided Mode 的过程检查与方向提示，不承载完整利用过程。Challenge 目录中不得包含 Writeup；完整研究和实现记录放在 `reports/<lab-slug>/`，外部第三方 Writeup 链接放在 `labs/<lab-slug>/writeup.md`。
+- Question/Hint 只提供 Guided Mode 的过程检查与方向提示；完整利用过程写入同目录的 Challenge `writeup.md`。研究、实现和验收记录放在 `reports/<lab-slug>/`，不进入玩家内容。
 
 ### 问题质量示例（仅示意，不代表具体靶机答案）
 
@@ -116,15 +116,46 @@ match: trim
 
 此例不代表必须为所有题添加相同内容或测试域名。**不得把示例答案作为真实 Challenge 交付**。格式与字段以平台解析器为准；特别注意 YAML、顶层 Quiz 围栏、多阶段顺序和文件 slug。
 
-## 4. 玩家内容与内部资料的边界
+## 4. Challenge Writeup：每道题必须独立编写
 
-- Challenge 目录只包含一份玩家可见的 Challenge 正文，以及该正文实际引用的玩家可见资源。
-- **禁止创建、复制或保留 `challenges/<challenge-slug>/writeup.md`**。平台会把 Challenge 目录中的 Markdown 内容作为学习内容导入；不能把完整利用说明、研究报告或实现报告放在这里。
-- 不在 Challenge 正文、Question、Hint、Quiz 或 Tag 中粘贴靶机研究报告、源码审计、实现记录、测试报告、CI 诊断或完整攻击链。
-- Lab 专属研究报告、实现报告和验收记录统一放在 `reports/<lab-slug>/`。
-- `labs/<lab-slug>/README.md` 只记录运行和维护所需的简明事实；`labs/<lab-slug>/writeup.md` 只记录第三方已经发布的公开 Writeup 链接，不撰写本仓库自己的完整题解。
-- 第三方参考 Writeup 必须记录作者/站点、标题和可访问 URL。优先使用原题作者或可信社区作者的 walkthrough；不要把官方机器介绍页、源码仓库或本仓库内部报告当成 Writeup。
-- 旧 Lab 中的内部完整 walkthrough 在逐台复审时迁入 `reports/<lab-slug>/`；不要批量改动其他 Lab，也不要将迁移后的文件继续放在 Challenge 目录。
+每道 Challenge 必须有同目录的 `writeup.md`。该文件会作为玩家可见的正式题解同步到 AttackBox 前端，**不是内部报告，也不是可省略的附件**。
+
+### 4.1 必须针对当前 Challenge
+
+- 只讲当前 Challenge 的考察范围和目标，不要把整台 Lab 的通用 Walkthrough 原样复制过来。
+- 必须从靶机初始状态讲起，并给出从初始状态到当前 Challenge 目标的完整可行路径。
+- 不得假设玩家完成过其他 Challenge，不得写“先完成 Web Challenge”“取得上一题 Flag 后继续”等跨题前提。
+- Web-only Challenge 只写本题 Web 路径，不额外加入 SSH、User 或 Root 阶段。
+- User/Root 专项 Challenge 若需要经过 Web、网络侦察、凭据发现等步骤才能从初始状态到达目标，Writeup 必须把这些步骤补全；不能只写最后的提权命令。
+- 一个 Challenge 内允许多阶段，但 Writeup 只覆盖本题实际考核的攻击链和 Flag。
+
+### 4.2 Writeup 应该包含什么
+
+根据实际靶机自然组织章节，不强制固定小节名称，但应完整说明：
+
+1. **目标与起点**：当前 Challenge 的目标、初始访问条件，以及必要的连接方式。
+2. **侦察与发现**：实际观察到的服务、页面、响应、文件或配置证据。
+3. **分析与判断**：解释为什么这些证据重要，如何推导出漏洞或权限边界。
+4. **利用过程**：给出可复现的命令、请求、Payload 和必要输出；命令与输出紧邻，使用准确的提示符和参数。
+5. **目标验证**：说明如何确认获得了本题目标权限或数据，并在哪里验证 Flag；不要把真实 Flag 值硬编码进 Writeup。
+6. **漏洞原理与修复**：解释漏洞成立的根因、必要条件、影响范围和合理修复方式。
+
+不需要为了套模板而重复内容；如果某个步骤不存在，就不要硬凑。
+
+### 4.3 语言与参考来源
+
+- Challenge Writeup 默认使用**中文**，专业术语可保留英文，必要时首次出现给出中英名称。
+- 以当前 Lab 实际运行版本为准；原题与重建版本有差异时明确说明，不能把原题行为冒充为本靶机行为。
+- 可以引用原题作者、社区研究者、官方文档、漏洞公告和源码；保留标题、作者/组织和可访问链接。
+- 可以参考英文 Writeup，但应由我们自己针对当前 Challenge 用中文讲清楚，不要直接复制一份英文全文并把它当成自己的题解。
+- 只写经源码、配置、实际操作或 E2E 证据确认的内容；推测要明确标注。
+
+### 4.4 Lab 级 Writeup 与内部报告的区别
+
+- `labs/<lab-slug>/writeup.md` 是**可选的整机级材料**：可以写一份中文的整机概览/完整攻击链，也可以保留第三方公开 Writeup 的参考链接；最好提供中文整理，方便统一理解整台机器。
+- Lab 级 Writeup 不替代 `challenges/<challenge-slug>/writeup.md`，也不能作为自动生成各 Challenge Writeup 的母稿。
+- 若基于英文第三方文章制作中文整理/翻译，应注明原作者、标题、原文链接；转载或逐字翻译需确认许可/授权。优先采用自己的中文讲解。
+- 内部研究报告、源码审计、实现决策、测试报告和 CI 验收记录统一放在 `reports/<lab-slug>/`，不放在 `labs/*/writeup.md` 或 Challenge Writeup 中。
 
 ## 5. 提交前检查（全部回答）
 
@@ -134,7 +165,7 @@ match: trim
 4. `quiz.title` 是否明确目标区域或身份、`prompt` 是否清楚要求提交完整 Flag？如果使用 `hint`，它是否只提供轻量方向，而没有给出精确入口、参数、Payload、命令、凭据、路径或完整利用顺序？
 5. 是否透露了隐藏后台、漏洞位置、payload、精确 Flag 路径或不必要的利用技术？
 6. **Tags 是否使用规范表的唯一漏洞名称（SQLi/XSS/SSRF 等）、合法（1–8 个）且与本题实际漏洞对应？** 是否删除了同一漏洞的细分别名、自造宽泛名称、纯技术栈标签和直接剧透？
-7. 当前 `quiz.answer`、阶段顺序和 `lab` 绑定是否与版本化 Manifest/镜像一致？第三方 Writeup 参考链接是否真实、可访问且与当前 Lab 对应？
+7. 当前 `quiz.answer`、阶段顺序和 `lab` 绑定是否与版本化 Manifest/镜像一致？每道 Challenge 是否存在独立的同目录 `writeup.md`，且完整覆盖当前题目从靶机初始状态到目标的路径？
 8. 这份 Challenge 是否建立在已实现并检查过普通业务的 Lab 上，而不是靠文案弥补 Web 空页面、死链接和未实现功能？
 9. **本题是否从靶机初始状态独立执行完整路径，并在真实利用 E2E 中取得对应 Flag？** 是否与 CI Manifest、`quiz.answer` 匹配？不得复用其他 Challenge 的运行时成果。
-10. **资料边界是否合规？** 内部研究、实现和验收记录是否只放在 `reports/<lab-slug>/`？`labs/<lab-slug>/writeup.md` 是否只含第三方公开参考链接？Challenge 目录是否完全没有 `writeup.md` 或内部报告？
+10. **资料边界是否合规？** 每道 Challenge 的 `writeup.md` 是否为玩家可见的本题教学解答，而非内部报告？研究、实现和验收记录是否只放在 `reports/<lab-slug>/`？Lab 级 Writeup 是否与 Challenge Writeup 职责分离？
