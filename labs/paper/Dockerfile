@@ -57,7 +57,9 @@ RUN set -eux; \
     cd /opt/paper-bot; \
     timeout 300s npm install --production --unsafe-perm --no-audit --no-fund --fetch-timeout=120000 --fetch-retries=2; \
     npm cache clean --force; \
-    node -e 'require("hubot"); require("hubot-rocketchat"); console.log("Pinned Hubot, Rocket.Chat SDK and Asteroid dependencies loaded.")'; \
+    printf '%s\n' 'require("hubot"); require("hubot-rocketchat"); console.log("Pinned Hubot, Rocket.Chat SDK and Asteroid dependencies loaded.");' > /opt/paper-bot/dependency-check.js; \
+    node /opt/paper-bot/dependency-check.js; \
+    rm -f /opt/paper-bot/dependency-check.js; \
     rm -rf /tmp/paper-deps /opt/paper-deps
 
 RUN curl -fsSL --retry 5 --retry-delay 3 --connect-timeout 30 --max-time 600 https://wordpress.org/wordpress-5.2.3.tar.gz \
