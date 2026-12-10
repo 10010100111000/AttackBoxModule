@@ -107,6 +107,6 @@ Full CI run: https://github.com/10010100111000/AttackBoxModule/actions/runs/4847
 - Full-chain E2E: passed.
 - Fast checks: Fast CI #26 passed on the synchronized merge commit; Web Curriculum #2172 passed on the final branch head.
 - Manual human review: not recorded.
-- PR/review/merge: one consolidated delivery step remains; GHCR is not published.
+- PR/review/merge: PR #263 is open and awaiting review/merge; GHCR is not published.
 - GHCR: not published.
 - Worker deployment: not tested or claimed.

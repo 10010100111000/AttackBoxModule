@@ -1,4 +1,4 @@
-Status: full-chain implementation and independent player E2E passed on `lab/htb-forgot`; One consolidated PR/review and merge remain.
+Status: full-chain implementation and independent player E2E passed on `lab/htb-forgot`; PR #263 is open; awaiting review/merge.
 
 Main synchronization: this branch has been synchronized with current `main` at `de13337` as its first parent and the prior Forgot branch head as its second parent. It is 0 commits behind main. Full CI #85 (https://github.com/10010100111000/AttackBoxModule/actions/runs/48470651871) verifies the complete two-Flag path, including the exact Root Flag read through the vulnerable TensorFlow parser and equality with the immutable release Manifest. The same run passes normal Helpdesk business, the external reset-token callback, clean-cache and authenticated Varnish cache-leak controls, real SSH User access, TensorFlow 2.6.4 patched-source negative control, and database/service persistence after restart. No GHCR image has been published; Worker deployment and production VPN routing/ACL remain outside this Lab acceptance.
 ## Source and fidelity
