@@ -74,7 +74,7 @@ title: 获取 Web 阶段 Flag
 kind: flag
 prompt: |
   通过 Web 应用的安全缺陷取得 Web 服务执行上下文，并读取本题对应的 User Flag。
-answer: "ATB{b4s3_u53r_fl4g_f0r_t35t1ng}"
+answer: "TTP{hnssssicuympcbde}"
 match: trim
 hint: |
   取得 Web 执行上下文后，继续检查当前主机上可访问的用户文件。
