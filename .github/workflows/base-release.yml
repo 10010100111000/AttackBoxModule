@@ -51,17 +51,31 @@ jobs:
           user = pathlib.Path("labs/base/user_flag.txt").read_text().strip()
           root = pathlib.Path("labs/base/root_flag.txt").read_text().strip()
           challenge = pathlib.Path("challenges/base/Base.md").read_text()
-          answers = re.findall(r'(?m)^answer:\s*"([^"]+)"$', challenge)
+          web_challenge = pathlib.Path("challenges/base-web/Base Web.md").read_text()
+          def flag_answers(markdown):
+              result = []
+              for part in markdown.split("~~~quiz")[1:]:
+                  block, separator, _ = part.partition("~~~")
+                  assert separator, "Unclosed Quiz block"
+                  kind = next((line.split(":", 1)[1].strip() for line in block.splitlines() if line.startswith("kind:")), "")
+                  if kind == "flag":
+                      answer_line = next((line for line in block.splitlines() if line.startswith("answer: ")), None)
+                      assert answer_line and answer_line.count(chr(34)) >= 2, "Flag Quiz answer missing"
+                      result.append(answer_line.split(chr(34))[1])
+              return result
+          answers = flag_answers(challenge)
+          web_answers = flag_answers(web_challenge)
           pattern = r"TTP\{[a-z2-7]{16}\}"
           assert manifest["version"] == version
           assert manifest["user_flag"] == user and manifest["root_flag"] == root
           assert re.fullmatch(pattern, user) and re.fullmatch(pattern, root) and user != root
-          assert answers == [user, root]
+          assert answers == [user, root], "Base Flag Quiz answers must match User and Root Manifest values"
+          assert web_answers == [user], "Base Web must reuse the exact Base User Flag"
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               output.write(f"user={user}\nroot={root}\n")
           print(f"::add-mask::{user}")
           print(f"::add-mask::{root}")
-          print("Base release Flag consistency: PASS")
+          print("Base User/Root Flag and shared Base Web User Flag consistency: PASS")
           PY
 
       - name: Commit verified release artifacts
@@ -72,7 +86,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "labs/base/flags/releases/$RELEASE_VERSION.json" labs/base/user_flag.txt labs/base/root_flag.txt challenges/base/Base.md
+          git add "labs/base/flags/releases/$RELEASE_VERSION.json" labs/base/user_flag.txt labs/base/root_flag.txt challenges/base/Base.md "challenges/base-web/Base Web.md"
           if ! git diff --cached --quiet; then
             git commit -m "chore(base): generate User and Root Flags for $RELEASE_VERSION"
             git push origin "HEAD:$BRANCH_NAME"

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate stable versioned random User/Root Flags for the Base Lab."""
+"""Generate versioned User/Root Flags and sync their typed Challenge Flag Quizzes."""
 from __future__ import annotations
 
 import argparse
@@ -13,16 +13,47 @@ ROOT = Path(__file__).resolve().parents[1]
 USER_FLAG = ROOT / "labs/base/user_flag.txt"
 ROOT_FLAG = ROOT / "labs/base/root_flag.txt"
 MANIFEST_DIR = ROOT / "labs/base/flags/releases"
-CHALLENGE = ROOT / "challenges/base/Base.md"
-VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
+BASE_CHALLENGE = ROOT / "challenges/base/Base.md"
+WEB_CHALLENGE = ROOT / "challenges/base-web/Base Web.md"
+FENCE = chr(126) * 3
+VERSION_RE = re.compile(
+    r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$"
+)
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
-USER_ANSWER = re.compile(r'(?m)^(answer:\s*)"[^"]+"(?=\nmatch: trim\nhint:.*蛛丝马迹)')
-ROOT_ANSWER = re.compile(r'(?m)^(answer:\s*)"[^"]+"(?=\nmatch: trim\nhint:.*特殊管理指令)')
 
 
 def new_flag() -> str:
     token = base64.b32encode(secrets.token_bytes(10)).decode("ascii").rstrip("=").lower()
     return f"TTP{{{token}}}"
+
+
+def sync_flag_quiz(content: str, expected_title: str, flag: str) -> str:
+    """Update exactly one Flag Quiz selected by its stable title."""
+    parts = content.split(f"{FENCE}quiz")
+    if len(parts) < 2:
+        raise SystemExit(f"{expected_title}: no Quiz blocks found")
+
+    updated_parts = [parts[0]]
+    matches = 0
+    for part in parts[1:]:
+        block, separator, remainder = part.partition(FENCE)
+        if not separator:
+            raise SystemExit(f"{expected_title}: unclosed Quiz block")
+
+        kind = re.search(r"(?m)^kind:\s*([a-z]+)\s*$", block)
+        title = re.search(r"(?m)^title:\s*(.*?)\s*$", block)
+        if kind and kind.group(1) == "flag" and title and title.group(1) == expected_title:
+            answer_re = re.compile(r'(?m)^answer:\s*"[^"]*"\s*$')
+            block, count = answer_re.subn(f'answer: "{flag}"', block)
+            if count != 1:
+                raise SystemExit(f"{expected_title}: expected one quoted answer, found {count}")
+            matches += 1
+
+        updated_parts.append(block + separator + remainder)
+
+    if matches != 1:
+        raise SystemExit(f"{expected_title}: expected exactly one matching Flag Quiz, found {matches}")
+    return f"{FENCE}quiz".join(updated_parts)
 
 
 def main() -> None:
@@ -53,18 +84,28 @@ def main() -> None:
             "user_flag": user_flag,
             "root_flag": root_flag,
         }
-        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        manifest_path.write_text(
+            json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+        )
         action = "generated"
+
+    base_content = BASE_CHALLENGE.read_text(encoding="utf-8")
+    base_content = sync_flag_quiz(base_content, "获取用户权限 Flag", user_flag)
+    base_content = sync_flag_quiz(base_content, "获取系统最高权限 Flag", root_flag)
+
+    web_content = WEB_CHALLENGE.read_text(encoding="utf-8")
+    web_content = sync_flag_quiz(web_content, "获取 Web 阶段 Flag", user_flag)
 
     USER_FLAG.write_text(user_flag + "\n", encoding="utf-8")
     ROOT_FLAG.write_text(root_flag + "\n", encoding="utf-8")
-    challenge = CHALLENGE.read_text(encoding="utf-8")
-    challenge, user_count = USER_ANSWER.subn(lambda match: f'{match.group(1)}"{user_flag}"', challenge, count=1)
-    challenge, root_count = ROOT_ANSWER.subn(lambda match: f'{match.group(1)}"{root_flag}"', challenge, count=1)
-    if user_count != 1 or root_count != 1:
-        raise SystemExit(f"expected one User and one Root Flag answer; got user={user_count}, root={root_count}")
-    CHALLENGE.write_text(challenge, encoding="utf-8")
-    print(f"Base release {version}: {action}; User/Root seeds, manifest and Challenge answers synchronized")
+    BASE_CHALLENGE.write_text(base_content, encoding="utf-8")
+    WEB_CHALLENGE.write_text(web_content, encoding="utf-8")
+
+    print(
+        f"Base release {version}: {action}; User Flag synchronized to Base and Base Web; "
+        "Root Flag synchronized to Base"
+    )
+    print("Flag values are intentionally not printed.")
 
 
 if __name__ == "__main__":
