@@ -9,7 +9,8 @@ A single-container Linux reconstruction of the HTB Previse machine.
 - Database-backed file storage and a downloadable website backup.
 - PHP `exec()` command injection through the log delimiter.
 - MySQL credential reuse, MD5Crypt with the original Unicode salt, SSH and sudo PATH hijacking.
-- Two versioned Flags: User and Root.
+- Five versioned Flags across the HTTP response, backup archive, Web service identity, SSH user and Root boundaries.
+- The first three Flags are explicit TryToPwn teaching extensions; the original User and Root privilege-boundary Flags remain intact.
 
 The target is one container. MySQL listens only on loopback and is not exposed as a player-facing port. Uploaded files are stored as database BLOBs; they are not written to the executable webroot.
 
@@ -24,7 +25,7 @@ Browse to `http://127.0.0.1:8080/login.php`. The application uses the original P
 
 ## Credential fidelity
 
-The original public `m4lwhere` MD5Crypt hash and its RockYou-recoverable password are preserved: `$1$🧂llol$DQpmdvnb7EeuO6UaqRItf.` / `ilovecody112235!`. This keeps the original Unicode-salt hash-recovery and SSH credential-reuse stages solvable with the standard RockYou wordlist. The database root password and both Flags are reconstruction-specific; the database credential is intentionally disclosed in the generated backup's `config.php`.
+The original public `m4lwhere` MD5Crypt hash and its RockYou-recoverable password are preserved: `$1$🧂llol$DQpmdvnb7EeuO6UaqRItf.` / `ilovecody112235!`. This keeps the original Unicode-salt hash-recovery and SSH credential-reuse stages solvable with the standard RockYou wordlist. The database root password and all Flag values are reconstruction-specific. Three additional teaching Flags mark the protected HTTP response, a deployment note inside the downloadable backup, and a private artifact readable by the Web service account. These are not claimed to be original HTB flags. The database credential is intentionally disclosed in the generated backup's `config.php`.
 
 ## Evidence and limitations
 
