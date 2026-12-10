@@ -122,7 +122,18 @@ RUN command -v runuser >/dev/null
 # This image is not booted by systemd. Keep the real AccountsService D-Bus
 # implementation, but let dbus-daemon launch its Exec command directly.
 RUN set -eux; \
-    service_file="$(rpm -ql accountsservice | grep '/org.freedesktop.Accounts.service
+    service_file=/usr/share/dbus-1/system-services/org.freedesktop.Accounts.service; \
+    test -f "$service_file"; \
+    grep -q "^Exec=" "$service_file"; \
+    sed -i "/^SystemdService=/d" "$service_file"; \
+    for pam_file in /etc/pam.d/runuser /etc/pam.d/runuser-l; do \
+      if [ -f "$pam_file" ]; then sed -i "/pam_systemd.so/d" "$pam_file"; fi; \
+    done; \
+    for module_file in /etc/httpd/conf.modules.d/*.conf; do \
+      if grep -q "LoadModule systemd_module" "$module_file"; then \
+        sed -i "/LoadModule systemd_module/s/^/#/" "$module_file"; \
+      fi; \
+    done
 
 RUN curl -fsSL --retry 5 --connect-timeout 30 --max-time 600 \
       https://vault.centos.org/8.4.2105/BaseOS/x86_64/os/Packages/polkit-0.115-11.el8.x86_64.rpm \
