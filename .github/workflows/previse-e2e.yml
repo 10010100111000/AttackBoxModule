@@ -18,6 +18,7 @@ on:
     paths:
       - "labs/previse/**"
       - "challenges/previse-web/**"
+      - "challenges/previse-user/**"
       - "challenges/previse-root/**"
       - "catalog/web-curriculum.json"
       - "catalog/machine-research.json"
