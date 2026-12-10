@@ -14,7 +14,7 @@ RUN chmod 0755 /usr/local/bin/build-portal-git && /usr/local/bin/build-portal-gi
 
 FROM debian:12-slim
 ENV DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates nginx php8.2-fpm php8.2-cli python3 python3-venv python3-pip libpython3.11 openssh-server sudo supervisor cron curl unzip zip tar gzip fontconfig libfreetype6 libglib2.0-0 libxml2 libjpeg62-turbo libpng16-16 libtiff6 libgif7 libspiro1 libuninameslist1 zlib1g libreadline8 && rm -rf /var/lib/apt/lists/* \
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates nginx php8.2-fpm python3 python3-venv libpython3.11 openssh-server sudo supervisor cron curl unzip zip tar gzip fontconfig libfreetype6 libglib2.0-0 libxml2 libjpeg62-turbo libpng16-16 libtiff6 libgif7 libspiro1 libuninameslist1 zlib1g libreadline8 && rm -rf /var/lib/apt/lists/* \
  && groupadd --gid 1000 steve \
  && useradd --uid 1000 --create-home --home-dir /home/steve --gid steve --groups www-data --shell /bin/bash steve \
  && useradd --system --create-home --home-dir /opt/variatype --gid www-data --shell /usr/sbin/nologin variatype \
@@ -22,9 +22,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
  && chmod 0700 /home/steve/.ssh /root/.ssh \
  && chmod 1777 /tmp/variabype_uploads
 COPY --from=fontforge-build /usr/local/ /usr/local/
-RUN ldconfig && python3 -m pip install --break-system-packages --no-cache-dir --no-deps setuptools==78.1.0
+RUN ldconfig
 COPY requirements.txt /opt/variatype/requirements.txt
-RUN python3 -m venv /opt/variatype/venv && /opt/variatype/venv/bin/pip install --no-cache-dir -r /opt/variatype/requirements.txt
+RUN python3 -m venv /opt/variatype/venv && /opt/variatype/venv/bin/pip install --no-cache-dir -r /opt/variatype/requirements.txt && /opt/variatype/venv/bin/pip install --no-cache-dir --no-deps --target /usr/local/lib/python3.11/dist-packages setuptools==78.1.0
 ENV PATH="/opt/variatype/venv/bin:${PATH}"
 COPY app.py /opt/variatype/app.py
 COPY templates/ /opt/variatype/templates/
