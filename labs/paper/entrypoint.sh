@@ -176,6 +176,8 @@ runuser -u rocketchat -- env \
   ADMIN_USERNAME=michael ADMIN_NAME='Michael Scott' \
   ADMIN_EMAIL=michael@office.paper ADMIN_PASS='MichaelScott!2022' \
   OVERWRITE_SETTING_Show_Setup_Wizard=completed \
+  OVERWRITE_SETTING_Accounts_RegistrationForm='Secret URL' \
+  OVERWRITE_SETTING_Accounts_RegistrationForm_SecretURL=8qozr226AhkCHZdyY \
   /usr/local/bin/node /opt/rocketchat/bundle/main.js \
   >/var/log/rocketchat.log 2>&1 &
 ROCKETCHAT_PID=$!
