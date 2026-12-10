@@ -65,13 +65,13 @@ def main() -> None:
         if not separator:
             raise SystemExit("Challenge contains an unclosed Quiz block")
 
-        kind_match = re.search(r"(?m)^kind:\\s*([a-z]+)\\s*$", block)
+        kind_match = re.search(r"(?m)^kind:\s*([a-z]+)\s*$", block)
         if not kind_match or kind_match.group(1) not in {"question", "flag"}:
             raise SystemExit("Quiz block has a missing or unsupported kind")
 
         if kind_match.group(1) == "flag":
             flag_quiz_count += 1
-            answer_re = re.compile(r'(?m)^answer:\\s*"[^"]*"\\s*
+            answer_re = re.compile(r'(?m)^answer:\s*"[^"]*"\s*$')
     print(f"Cursed Stale Policy release {version}: {action}; baked bot-cookie Flag and Challenge answer synchronized")
     print("Flag value is intentionally not printed.")
 
