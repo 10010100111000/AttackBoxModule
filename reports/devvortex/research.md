@@ -24,7 +24,7 @@ Joomla 官方公告将 Joomla 4.0.0 至 4.2.7 列为受影响版本，根因是 
 - NVD: [CVE-2023-23752](https://nvd.nist.gov/vuln/detail/CVE-2023-23752)
 - CVE Program: [CVE-2023-23752](https://www.cve.org/CVERecord?id=CVE-2023-23752)
 
-因此，4.2.6 确实落在官方受影响范围内。Writeup 将问题描述为 Web Services 端点访问控制不正确，没有把 \`public=true\` 或 Accept 请求头误写成漏洞本身。
+因此，4.2.6 确实落在官方受影响范围内。Writeup 将问题描述为 Web Services 端点访问控制不正确，没有把 `public=true` 或 Accept 请求头误写成漏洞本身。
 
 ### robots.txt
 
@@ -33,16 +33,16 @@ Joomla 官方文档说明标准 robots.txt 会列出管理目录、API 和其他
 - Joomla Documentation: [Robots.txt file](https://docs.joomla.org/Robots.txt)
 - Joomla 4.2.6 source: [robots.txt.dist](https://github.com/joomla/joomla-cms/blob/4.2.6/robots.txt.dist)
 
-官方 4.2.6 源码中提供的是 \`robots.txt.dist\`，其中包含 \`/administrator/\` 和 \`/api/\`。原题公开 Writeup 也普遍把 robots.txt 作为目录发现线索。本仓库采用手动初始化 Joomla 数据库的方式，没有运行标准安装器，因此需要在镜像构建时将该标准文件以 \`robots.txt\` 名称部署，才能保留正常安装后的公开行为。
+官方 4.2.6 源码中提供的是 `robots.txt.dist`，其中包含 `/administrator/` 和 `/api/`。原题公开 Writeup 也普遍把 robots.txt 作为目录发现线索。本仓库采用手动初始化 Joomla 数据库的方式，没有运行标准安装器，因此需要在镜像构建时将该标准文件以 `robots.txt` 名称部署，才能保留正常安装后的公开行为。
 
 ## CVE-2023-23752 的源码级根因
 
 对照 Joomla 4.2.7 与 4.2.8 的源码差异后，可以明确定位到 API 路由变量合并：
 
-1. \`plugins/webservices/config/config.php\` 为 GET \`v1/config/application\` 路由设置 \`public => false\`。
-2. Joomla 4.2.7 的 \`libraries/src/Router/ApiRouter.php::parseApiRoute()\` 先读取路由默认值，再执行 \`array_merge($vars, $query)\`。查询字符串中的同名 \`public\` 键会覆盖路由默认值。
-3. \`libraries/src/Application/ApiApplication.php::route()\` 在路由变量的 \`public\` 为 \`false\` 或未设置时要求 API 登录；若该值被客户端覆盖成 \`true\`，身份验证检查就会被跳过。
-4. Joomla 4.2.8 在合并前从客户端查询参数中移除 \`public\`，使该标志只能由服务器端路由定义控制。
+1. `plugins/webservices/config/config.php` 为 GET `v1/config/application` 路由设置 `public => false`。
+2. Joomla 4.2.7 的 `libraries/src/Router/ApiRouter.php::parseApiRoute()` 先读取路由默认值，再执行 `array_merge($vars, $query)`。查询字符串中的同名 `public` 键会覆盖路由默认值。
+3. `libraries/src/Application/ApiApplication.php::route()` 在路由变量的 `public` 为 `false` 或未设置时要求 API 登录；若该值被客户端覆盖成 `true`，身份验证检查就会被跳过。
+4. Joomla 4.2.8 在合并前从客户端查询参数中移除 `public`，使该标志只能由服务器端路由定义控制。
 
 因此，准确根因是**客户端查询参数覆盖了服务端 API 路由的访问控制默认值**，而不是 Accept 请求头本身，也不是 Joomla 所有 API 都天然公开。
 
