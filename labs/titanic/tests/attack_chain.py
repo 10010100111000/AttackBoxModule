@@ -49,8 +49,8 @@ def read_gitea_content(http, dev_headers, path, auth=None):
 
 def main():
     http = requests.Session()
-    public = {"Host": "titanic.htb"}
-    dev = {"Host": "dev.titanic.htb"}
+    public = {"Host": "titanic.trytopwn.test"}
+    dev = {"Host": "dev.titanic.trytopwn.test"}
 
     home = http.get(TARGET + "/", headers=public, timeout=10)
     assert home.status_code == 200 and "Titanic Ocean Lines" in home.text

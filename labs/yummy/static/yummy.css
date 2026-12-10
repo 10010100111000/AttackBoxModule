@@ -258,3 +258,10 @@
 .yummy-comment p {
   margin: 8px 0 0;
 }
+
+
+/* Keep Bootstrap's negative row gutters inside the full-width journal comment form. */
+.yummy-comment-form > .row {
+  margin-left: 0;
+  margin-right: 0;
+}

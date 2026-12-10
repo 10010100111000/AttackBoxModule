@@ -38,15 +38,15 @@ session_start();
             <div class="cat">
                 <img src="img/cat1.jpg" alt="Cat 1">
                 <br><br><br><br>
-                <button class="vote-button">Vote</button>
+                <button class="vote-button" type="button" disabled aria-disabled="true" title="Voting is currently closed">Vote</button>
             </div>
             <div class="cat">
                 <img src="img/cat2.png" alt="Cat 2">
-                <button class="vote-button">Vote</button>
+                <button class="vote-button" type="button" disabled aria-disabled="true" title="Voting is currently closed">Vote</button>
             </div>
             <div class="cat">
                 <img src="img/cat3.webp" alt="Cat 3">
-                <button class="vote-button">Vote</button>
+                <button class="vote-button" type="button" disabled aria-disabled="true" title="Voting is currently closed">Vote</button>
             </div>
         </div>
         <h1><center><span style="color: red; font-style: italic;">Voting is currently closed</span></center></h1>

@@ -37,7 +37,7 @@ if curl -fsS -H "$host_header" "$base/firewalls?site=London" -b /tmp/caption-mar
 fi
 
 # Confirm the normal support workflow persists data for the logged-in user.
-curl -fsS -D /tmp/caption-support-headers -H "$host_header" "$base/support" -b /tmp/caption-margo.cookies \
+curl -fsS -D /tmp/caption-support-headers -H "$host_header" "$base/support" -b /tmp/caption-margo.cookies -c /tmp/caption-margo.cookies \
   --data-urlencode 'subject=CI normal request' --data-urlencode 'message=Smoke test support request' -o /dev/null
 grep -Eqi '^Location: /support/tickets/[0-9]+' /tmp/caption-support-headers
 curl -fsS -H "$host_header" "$base/support" -b /tmp/caption-margo.cookies | grep -Fq 'CI normal request'

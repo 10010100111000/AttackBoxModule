@@ -4,7 +4,7 @@ on:
   pull_request:
     paths:
       - "labs/devvortex/**"
-      - "challenges/startpoint/devvortex/**"
+      - "challenges/devvortex/**"
       - "scripts/generate_devvortex_release.py"
       - ".github/workflows/devvortex-e2e.yml"
       - ".github/workflows/devvortex-release.yml"
@@ -33,7 +33,7 @@ jobs:
           python3 - <<'PY'
           import os, pathlib, re
           flag = pathlib.Path("labs/devvortex/flags/user.txt").read_text().strip()
-          challenge = pathlib.Path("challenges/startpoint/devvortex/Devvortex.md").read_text()
+          challenge = pathlib.Path("challenges/devvortex/Devvortex.md").read_text()
           answers = re.findall(r'(?m)^answer: "([^"]+)"$', challenge)
           assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
           assert answers == [flag], "target Flag and Challenge answer differ"

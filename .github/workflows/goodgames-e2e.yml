@@ -4,7 +4,7 @@ on:
   pull_request:
     paths:
       - "labs/goodgames/**"
-      - "challenges/startpoint/goodgames/**"
+      - "challenges/goodgames/**"
       - "scripts/generate_goodgames_release.py"
       - ".github/workflows/goodgames-e2e.yml"
       - ".github/workflows/goodgames-release.yml"
@@ -22,7 +22,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/generate_goodgames_release.py --version 0.1.0
-          git diff --exit-code -- labs/goodgames/flags/user.txt labs/goodgames/flags/releases/0.1.0.json challenges/startpoint/goodgames/GoodGames.md
+          git diff --exit-code -- labs/goodgames/flags/user.txt labs/goodgames/flags/releases/0.1.0.json challenges/goodgames/GoodGames.md
 
       - name: Generate a fresh random Flag for this CI instance
         env:
@@ -39,7 +39,7 @@ jobs:
           python3 - <<'PY'
           import os, pathlib, re
           flag = pathlib.Path("labs/goodgames/flags/user.txt").read_text().strip()
-          challenge = pathlib.Path("challenges/startpoint/goodgames/GoodGames.md").read_text()
+          challenge = pathlib.Path("challenges/goodgames/GoodGames.md").read_text()
           answers = re.findall(r'(?m)^answer: "([^"]+)"$', challenge)
           assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
           assert answers == [flag], "target Flag and Challenge answer differ"

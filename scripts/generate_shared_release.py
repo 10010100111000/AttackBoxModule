@@ -17,10 +17,10 @@ VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 NAMES = ("web", "user", "root")
 CHALLENGES = {
-    "shared": (ROOT / "challenges/integrated/shared/Shared.md", ("web", "user", "root")),
-    "shared-cookie": (ROOT / "challenges/sql-injection/shared-cookie/Checkout Cookie Injection.md", ("web",)),
-    "shared-ipython": (ROOT / "challenges/linux-privilege-escalation/shared-ipython/IPython Scheduled Startup.md", ("web", "user")),
-    "shared-redis": (ROOT / "challenges/linux-privilege-escalation/shared-redis/Redis Lua Sandbox Escape.md", ("web", "user", "root")),
+    "shared": (ROOT / "challenges/shared/Shared.md", ("web", "user", "root")),
+    "shared-cookie": (ROOT / "challenges/shared-cookie/Checkout Cookie Injection.md", ("web",)),
+    "shared-ipython": (ROOT / "challenges/shared-ipython/IPython Scheduled Startup.md", ("web", "user")),
+    "shared-redis": (ROOT / "challenges/shared-redis/Redis Lua Sandbox Escape.md", ("web", "user", "root")),
 }
 WRITEUP_MAPPING = {
     "shared": ["web-flag", "user-flag", "root-flag"],

@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FLAG_FILE = ROOT / "labs/pebbles/flags/root.txt"
 MANIFEST_DIR = ROOT / "labs/pebbles/flags/releases"
-CHALLENGE = ROOT / "challenges/sql-injection/08-camera-database/pebbles.md"
+CHALLENGE = ROOT / "challenges/08-camera-database/pebbles.md"
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 

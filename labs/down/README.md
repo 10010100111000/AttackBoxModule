@@ -33,11 +33,11 @@ One Lab image serves **five Challenge documents**: one comprehensive four-quiz p
 
 The five Challenge files are:
 
-- `challenges/integrated/down/Down.md` — cumulative four Flag quizzes.
-- `challenges/file-security/down/source-review.md` — File Read.
-- `challenges/command-injection/down/tcp-shell.md` — Web Execution.
-- `challenges/network-services/down/ssh-credential.md` — SSH User.
-- `challenges/linux-privilege-escalation/down/vault-recovery.md` — Root.
+- `challenges/down/Down.md` — cumulative four Flag quizzes.
+- `challenges/down-source-review/source-review.md` — File Read.
+- `challenges/down-tcp-shell/tcp-shell.md` — Web Execution.
+- `challenges/down-ssh-credential/ssh-credential.md` — SSH User.
+- `challenges/down-vault-recovery/vault-recovery.md` — Root.
 
 ## CI-baked Flags, no Worker injection
 

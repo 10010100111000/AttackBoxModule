@@ -27,52 +27,58 @@ lab: artificial
 title: 获取模型服务的会话密钥 Flag
 kind: flag
 prompt: |
-  通过模型平台取得服务端执行能力，提交应用会话签名密钥中对应的完整 Flag。
+  提交模型平台 Web 服务阶段对应的完整 Flag。
 answer: "TTP{6wpa7ep77c3236an}"
 match: trim
+hint: 先熟悉模型上传、推理和账户管理的正常流程，留意用户提交内容在服务端如何被处理。
 ```
 
 ```quiz
 title: 获取应用数据库记录中的 Flag
 kind: flag
 prompt: |
-  检查应用 SQLite 数据库中的模型审阅账户及其关联记录，提交其中对应的完整 Flag。
+  提交应用数据访问阶段对应的完整 Flag。
 answer: "TTP{e7mkutjzyfgj5ugv}"
 match: trim
+hint: 从正常业务中观察应用保存的账户和模型资料，留意不同数据之间的关联。
 ```
 
 ```quiz
 title: 获取系统用户的 Flag
 kind: flag
 prompt: |
-  恢复系统账户凭据并建立 gael 的 SSH 用户级访问，提交该阶段的完整 Flag。
+  提交目标主机普通用户阶段对应的完整 Flag。
 answer: "TTP{u3uetsczviatmbas}"
 match: trim
+hint: 从已取得的应用访问继续向主机侧调查，留意服务进程与本地账户之间的联系。
 ```
 
 ```quiz
 title: 获取备份服务认证密钥中的 Flag
 kind: flag
 prompt: |
-  检查备份服务的配置归档，提交其中真实认证密钥对应的完整 Flag。
+  提交目标主机内部维护服务阶段对应的完整 Flag。
 answer: "TTP{lamlmne6tfxromsz}"
 match: trim
+hint: 普通用户立足后，检查主机上的维护工具及其所依赖的身份配置。
 ```
 
 ```quiz
 title: 获取备份快照配置中的 Flag
 kind: flag
 prompt: |
-  使用备份服务的正常计划、快照和恢复功能，取得配置记录中的完整 Flag。
+  提交目标主机内部维护记录阶段对应的完整 Flag。
 answer: "TTP{xiu4uog7m2tgwsp4}"
 match: trim
+hint: 留意维护服务提供的常规计划、历史记录和恢复功能，以及不同身份可访问的内容。
 ```
 
 ```quiz
 title: 获取系统管理员的 Flag
 kind: flag
 prompt: |
-  利用备份服务的执行边界取得系统管理员权限，提交最终阶段的完整 Flag。
+  提交目标主机系统管理员阶段对应的完整 Flag。
 answer: "TTP{q2r5q7okmbukhbgi}"
 match: trim
+hint: 继续审计维护任务的执行权限与输入边界，判断普通用户是否能影响高权限操作。
 ```

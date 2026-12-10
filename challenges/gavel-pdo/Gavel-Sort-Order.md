@@ -1,0 +1,21 @@
+---
+summary: 竞拍平台正在开放库存浏览和在线出价，请审查业务操作与账户权限之间的边界。
+level: medium
+lab: gavel
+---
+
+# Gavel — Sort Order
+
+Gavel 的访客可以注册账户、浏览库存并参与竞拍。运营团队希望了解，普通业务操作能够接触到哪些记录和权限。
+
+从公开站点开始调查。取得库存业务中的审计记录。各提交框对应不同业务区域或账户身份，请按其要求提交。
+
+```quiz
+title: Inventory SQL Injection (Flag 01)
+kind: flag
+prompt: |
+  提交竞拍库存审计记录中的完整 Flag。
+answer: "TTP{gavelasqli2m4p7x}"
+match: trim
+hint: 比较正常库存浏览时各项功能的业务表现。
+```

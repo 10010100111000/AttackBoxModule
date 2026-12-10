@@ -50,7 +50,7 @@ CI 不执行命令注入、读取 Flag、反向连接或其他自动攻击流程
 
 - 首次发布某版本时生成随机 80-bit Flag；
 - 保存到 `labs/precious/flags/releases/<version>.json`；
-- 同步 `labs/precious/flags/user.txt` 与 `challenges/integrated/precious/Precious.md`；
+- 同步 `labs/precious/flags/user.txt` 与 `challenges/precious/Precious.md`；
 - 重复运行同一版本复用 Manifest 中的 Flag；
 - 使用新版本才会生成新 Flag。
 

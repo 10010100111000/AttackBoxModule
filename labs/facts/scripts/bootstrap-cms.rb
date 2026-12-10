@@ -25,6 +25,34 @@ site.set_option("filesystem_region", "us-east-1")
 site.set_option("filesystem_s3_endpoint", "http://127.0.0.1:54321")
 site.set_option("filesystem_s3_cloudfront", "")
 
+# Replace upstream demo theme content with Facts editorial copy. These are
+# real Camaleon theme custom fields, not a mocked frontend.
+theme = site.get_theme("camaleon_first")
+theme.set_field_value(
+  "footer_left",
+  "<h4>About Facts</h4><p>Facts is a public research notebook for curious minds.<br>Independent notes, clear sources and careful verification.</p>"
+)
+theme.set_field_value(
+  "footer_center",
+  "<h4>Explore</h4><p><a href=\"/\">Home</a><br><a href=\"/admin/login\">Contributor login</a><br><a href=\"/admin/register\">Create an account</a></p>"
+)
+theme.set_field_value(
+  "footer_right",
+  "<h4>Editorial Desk</h4><p>Research notes are maintained by the Facts editorial team.</p>"
+)
+
+sample_post = site.posts.where(slug: "sample-post").first
+if sample_post
+  sample_post.update!(
+    title: "How We Verify a Claim",
+    content: <<~HTML
+      <p>Good research begins with a clear question and a reliable source.</p>
+      <p>The Facts editorial team records the origin of each claim, checks it against independent material and keeps a note of what remains uncertain.</p>
+    HTML
+  )
+  sample_post.set_thumb("/randomfacts/claim-verification.svg")
+end
+
 admin = site.users.admin_scope.first
 if admin
   password = SecureRandom.hex(32)
@@ -41,6 +69,7 @@ if welcome
       <p><img src="/randomfacts/logo.svg" alt="Facts" width="96" height="96"></p>
     HTML
   )
+  welcome.set_thumb("/randomfacts/research-notes.svg")
 end
 
 puts "Facts CMS bootstrap complete"

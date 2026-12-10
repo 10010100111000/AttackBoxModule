@@ -50,7 +50,7 @@ jobs:
           manifest = json.loads(pathlib.Path(f"labs/base/flags/releases/{version}.json").read_text())
           user = pathlib.Path("labs/base/user_flag.txt").read_text().strip()
           root = pathlib.Path("labs/base/root_flag.txt").read_text().strip()
-          challenge = pathlib.Path("challenges/startpoint/base/Base.md").read_text()
+          challenge = pathlib.Path("challenges/base/Base.md").read_text()
           answers = re.findall(r'(?m)^answer:\s*"([^"]+)"$', challenge)
           pattern = r"TTP\{[a-z2-7]{16}\}"
           assert manifest["version"] == version
@@ -72,7 +72,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "labs/base/flags/releases/$RELEASE_VERSION.json" labs/base/user_flag.txt labs/base/root_flag.txt challenges/startpoint/base/Base.md
+          git add "labs/base/flags/releases/$RELEASE_VERSION.json" labs/base/user_flag.txt labs/base/root_flag.txt challenges/base/Base.md
           if ! git diff --cached --quiet; then
             git commit -m "chore(base): generate User and Root Flags for $RELEASE_VERSION"
             git push origin "HEAD:$BRANCH_NAME"

@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FLAG_FILE = ROOT / "labs/bike/flags/root.txt"
 MANIFEST_DIR = ROOT / "labs/bike/flags/releases"
-CHALLENGE = ROOT / "challenges/startpoint/bike/Bike.md"
+CHALLENGE = ROOT / "challenges/bike/Bike.md"
 VERSION_RE = re.compile(
     r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)"
     r"(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$"

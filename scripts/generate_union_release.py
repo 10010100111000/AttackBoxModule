@@ -12,9 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 FLAG_DIR = ROOT / "labs/union/flags"
 MANIFEST_DIR = FLAG_DIR / "releases"
 CHALLENGES = {
-    "qualifier": ROOT / "challenges/sql-injection/12-union-qualifier/uhc-qualifier.md",
-    "user": ROOT / "challenges/network-services/union/ssh-credential-reuse.md",
-    "root": ROOT / "challenges/command-injection/union/http-header-firewall.md",
+    "qualifier": ROOT / "challenges/12-union-qualifier/uhc-qualifier.md",
+    "user": ROOT / "challenges/union-ssh-credential-reuse/ssh-credential-reuse.md",
+    "root": ROOT / "challenges/union/http-header-firewall.md",
 }
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
 QUALIFIER_RE = re.compile(r"^UHC\{[a-f0-9]{32}\}$")

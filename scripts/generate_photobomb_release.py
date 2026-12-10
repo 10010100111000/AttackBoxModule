@@ -15,9 +15,9 @@ MANIFEST_DIR = FLAG_DIR / "releases"
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 CHALLENGES = {
-    "integrated": (ROOT / "challenges/startpoint/photobomb/Photobomb.md", 2),
-    "command_injection": (ROOT / "challenges/command-injection/photobomb/image-conversion.md", 1),
-    "privilege_escalation": (ROOT / "challenges/linux-privilege-escalation/photobomb/path-hijack.md", 1),
+    "integrated": (ROOT / "challenges/photobomb/Photobomb.md", 2),
+    "command_injection": (ROOT / "challenges/photobomb-image-conversion/image-conversion.md", 1),
+    "privilege_escalation": (ROOT / "challenges/photobomb-path-hijack/path-hijack.md", 1),
 }
 
 

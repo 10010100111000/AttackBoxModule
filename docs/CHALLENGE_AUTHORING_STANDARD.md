@@ -25,7 +25,7 @@
 
 YAML 配置头不接受随意添加的字段。**Challenge 显示名称来自文件名**，不要添加 YAML 顶层 `title`；`quiz.title` 仅表示取旗阶段的身份和标题，**不是 Challenge 的显示名称**。
 
-## 场景写作：可以放肆，但不要提示
+## 场景写作：可以放肆，提示方向但不泄露解法
 
 鼓励每道题选择不同的叙事口吻，例如招聘考试、机房值班记录、故障通报、荒诞广告、内部审计、冷幽默、鼓励或适度挖苦；不要每篇都用“你是一名安全研究人员，请分析目标系统”的固定模板。
 
@@ -53,7 +53,7 @@ match: trim
 - kind：flag。
 - answer：镜像实际写入的同版本 Flag；由版本化生成器与题目同步，不能手工随意更改，不能在运行时随机化。
 - match：一般填写 trim。
-- 不添加 hint 字段，不写“提示”“思路”“从哪儿入手”之类段落。平台解析器虽然支持可选 hint，但本题库不使用。
+- `hint` 是可选字段，可以提供简短、渐进的方向提示，例如提醒玩家观察某类业务功能、信息来源或权限边界。不要因为担心剧透而直接删除已有提示；应将过于具体的提示改写为方向性提示。提示不得包含精确路由、参数、Payload、命令、凭据、Flag 路径、绕过细节或完整利用顺序。
 - 一个 Challenge 可包含任意数量的 Quiz；平台按出现顺序解锁，不设固定 Quiz 数量上限。不同 Challenge 复用同一 Lab 时，可以重复同一枚 Flag 作为不同训练范围；重复引用不产生新的独立 Flag 获取目标。
 - 已发布题目的 quiz.title 是阶段身份（matchKey），一旦有学员记录，不能为文案润色而修改标题；创建新阶段需遵循平台的历史完成记录规则。
 
@@ -62,7 +62,7 @@ match: trim
 ## 发布前校验
 
 1. 验证新题路径采用 `challenges/<唯一 challenge-slug>/<任意挑战名>.md`，目录直接位于 `challenges/` 下；同目录不得含两篇挑战正文，不按类别或 Lab 再嵌套。
-2. 检查 YAML category、level、lab、summary，验证 quiz 的 title/prompt/answer/match 与目标一致，无 hint 或明示的解题路径。
+2. 检查 YAML category、level、lab、summary，验证 quiz 的 title/prompt/answer/match 与目标一致；如有 hint，确认它只提供方向性帮助，不泄露精确解法。
 3. 检查 `labs/<lab-slug>/writeup.md` 母稿及阶段映射是否齐全，并运行 `python3 scripts/sync_challenge_writeups.py --lab <lab-slug> --check` 核实同目录派生 `writeup.md` 与母稿一致；平台只导入 Challenge 题解，不会导入 Lab 母稿。
 4. 对齐全部 Flag 的版本 Manifest、镜像种子、quiz.answer 和 Challenge/Quiz 绑定；工程 CI 核对普通业务与初始化一致性，逐阶段真实利用 E2E 必须覆盖每个实际开放的独立 Flag 获取目标。未跑通的阶段不能标为验证通过。
 5. 新 Challenge 的路径、同级 writeup 和阶段标题在发布前固定；发布后的更名需评估进度兼容性。

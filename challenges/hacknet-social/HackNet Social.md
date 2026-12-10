@@ -1,13 +1,15 @@
 ---
-category: Web Security
+category: Linux Fundamentals
 tags:
   - SSTI
-summary: A community platform for security researchers invites you to review the activity behind its public posts.
+  - Credential Reuse
+  - SSH
+summary: A community platform for security researchers invites you to review its public and member-facing workflows.
 level: medium
 lab: hacknet
 ---
 
-HackNet Social is a small community for people who publish research notes, follow other practitioners and exchange messages. Assess whether member records remain private when the application renders the people who liked a post. Recover the hidden Web assessment marker, then use the exposed account data to reach the initial Linux account.
+HackNet Social is a small community for people who publish research notes, follow other practitioners and exchange messages. Review how the application handles user-generated content and member information, and determine whether the normal community workflows preserve the intended access boundaries.
 
 **Access:** `http://hacknet.trytopwn.test/`
 
@@ -21,16 +23,19 @@ Before browsing, add the target IP and hostname to the AttackBox `/etc/hosts` fi
 title: Recover the Web assessment marker
 kind: flag
 prompt: |
-  Submit the marker recovered from the private member record exposed by the likes view.
+  Submit the complete Flag associated with the Web application assessment.
 answer: "TTP{y7rlhudjleadxyfk}"
 match: trim
+hint: Start with the public community workflows and observe how member-provided content is handled.
 ~~~
-
 ~~~quiz
 title: Retrieve the initial Linux user's Flag
 kind: flag
 prompt: |
-  Use the discovered account details to access the initial Linux user and submit its User Flag.
+  Submit the complete Flag associated with the ordinary Linux user stage.
 answer: "TTP{m7x4q2k6v5n3p7ra}"
 match: trim
+hint: After understanding the application data, follow how that identity relates to the host's ordinary account access.
 ~~~
+
+

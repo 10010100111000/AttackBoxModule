@@ -281,7 +281,7 @@ default-src 'self' * 127.0.0.1 https://[2a00:79e0:1b:2:b466:5fd9:dc72:f00e]/foob
 img-src https: data:;
 child-src data:;
 foobar-src 'foobar';
-report-uri http://csp.hackthebox.com;`
+report-uri https://reports.example.test/csp;`
       : `script-src 'strict-dynamic' 'nonce-rAnd0m123' https:;
 object-src 'none';
 base-uri 'none';

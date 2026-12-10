@@ -45,6 +45,19 @@ The reconstruction deliberately uses its own accounts and passwords rather than 
 - The vulnerable language editor is enabled through admin_allow_langedit=yes.
 - One target container and one separate disposable non-root attacker for E2E.
 
+## Desktop frontend acceptance
+
+The consolidated frontend-review workflow runs a separate non-root Chromium container on the same internal-only Docker network as the target, using a fixed **1440×1000 desktop viewport**. It covers:
+
+- Public Home/About pages, guest navigation and guest access gates.
+- Registration, duplicate-account feedback, invalid login and successful login.
+- Member navigation and role-based denial of Administration.
+- Real PDF upload, document metadata (size/date), Open link, filename search, same-name replacement without duplicate rows and owner-scoped deletion with the session token.
+- Administrator login, backup form and the actual PHP source viewer.
+- Local stylesheet loading and browser JavaScript errors.
+
+Screenshots are retained as the `nocturnal-desktop-browser-evidence` CI artifact. This UI acceptance runs before the independent network-only four-Flag player path and does not change the vulnerable IDOR, backup command injection, SSH pivot or ISPConfig escalation.
+
 ## Validation
 
 **Validated: four of four exact versioned Flags recovered by an independent, non-root, network-only attacker.** The full GitHub Actions acceptance run succeeded on December 2, 2026:

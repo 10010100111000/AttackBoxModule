@@ -46,6 +46,30 @@ with sync_playwright() as playwright:
                 "Eligibility result region is not announced to assistive technology")
         page.screenshot(path=str(ARTIFACTS / "union-eligibility-desktop.png"), full_page=True)
 
+        # Public tournament information supplies normal exploration before a qualifier.
+        navigation = page.get_by_role("navigation", name="Tournament navigation")
+        for label, heading, route in [
+            ("Rules", "Tournament Rules", "rules"),
+            ("Schedule", "Event Schedule", "schedule"),
+            ("Updates", "Tournament Updates", "updates"),
+        ]:
+            navigation.get_by_role("link", name=label, exact=True).click()
+            require(page.url.endswith("/tournament.php?page=" + route),
+                    "Tournament navigation opened an unexpected page")
+            require(page.get_by_role("heading", name=heading, exact=True).is_visible(),
+                    "Tournament information content is missing")
+            require(page.locator("main section").count() >= 3,
+                    "Tournament information must have useful content")
+            page.screenshot(path=str(ARTIFACTS / ("union-" + route + "-desktop.png")), full_page=True)
+        page.get_by_role("link", name="Return to Eligibility", exact=True).click()
+        require(page.get_by_label("Player").is_visible(), "Information pages must return to eligibility")
+        for route in ["missing", "rules/../config.php"]:
+            invalid_page = page.request.get(BASE + "/tournament.php?page=" + route)
+            require(invalid_page.status == 404 and "Notice Not Found" in invalid_page.text(),
+                    "Unknown information pages must return an explicit 404")
+        require(page.request.get(BASE + "/tournament.php?page[]=rules").status == 404,
+                "Invalid information parameters must not crash the server")
+
         # Existing qualifier: exercise the ordinary duplicate-player response.
         page.get_by_label("Player").fill("ippsec")
         page.get_by_role("button", name="Check").click()

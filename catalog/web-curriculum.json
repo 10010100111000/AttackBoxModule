@@ -1071,7 +1071,12 @@
       "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:codeparttwo-sha-f766177e0259",
       "published_commit": "f766177e02599f5f78f9bed963cde9c089273a44",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47491546446",
-      "published_image_digest": "sha256:06dd46351aa332704cd46d7cd77d1d2c06e86a69162f20b12c2ee261278a42d6"
+      "published_image_digest": "sha256:06dd46351aa332704cd46d7cd77d1d2c06e86a69162f20b12c2ee261278a42d6",
+      "challenge_categories": {
+        "challenges/codeparttwo-web/Online Runtime.md": "Web Security",
+        "challenges/codeparttwo-user/Local Account.md": "Linux Fundamentals",
+        "challenges/codeparttwo-root/Backup Custodian.md": "Linux Privilege Escalation"
+      }
     },
     {
       "id": "codify",
@@ -1440,9 +1445,9 @@
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46993663461",
       "e2e_ci_commit": "159ff389321a9c1ca596d05e618c7d7b49ae2c53",
       "challenge_slugs": [
-        "challenges/integrated/dog/Dog.md",
-        "challenges/authentication/dog/blog-access.md",
-        "challenges/linux-privilege-escalation/dog/site-maintenance.md"
+        "challenges/dog/Dog.md",
+        "challenges/dog-blog-access/blog-access.md",
+        "challenges/dog-site-maintenance/site-maintenance.md"
       ],
       "ci_smoke_workflow": ".github/workflows/dog-business.yml",
       "e2e_ci_type": "dedicated_lab_segmented",
@@ -1725,6 +1730,7 @@
         "facts-linux"
       ],
       "challenge_categories": {
+        "facts-cms": "Web Security",
         "facts-web": "Web Security",
         "facts-linux": "Linux Privilege Escalation"
       },
@@ -2044,7 +2050,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47416236959",
-      "note": "独立 Kali AttackBox 经私有 Docker 网络完成五阶段玩家路径（CI #47416236959）：Django 模板注入、Mikey SSH、Django FileBasedCache pickle 反序列化至 Sandy、GPG 私钥口令恢复与历史 SQL 快照差异、复用凭据 SSH Root。五枚 Flag 均通过玩家侧 HTTP/SSH/SFTP 路径取得。母稿与两个累计 Challenge Writeup 已加入同步 CI。",
+      "note": "独立 Kali AttackBox 经私有 Docker 网络完成五阶段玩家路径（CI #47416236959）：Django 模板注入、Mikey SSH、Django FileBasedCache pickle 反序列化至 Sandy、GPG 私钥口令恢复与历史 SQL 快照差异、复用凭据 SSH Root。五枚 Flag 均通过玩家侧 HTTP/SSH/SFTP 路径取得。母稿与三个渐进式 Challenge Writeup（Web、Linux Fundamentals、完整链）已加入同步 CI。",
       "variant_profile": {
         "technology": "Debian 12, Django 4.2.16, Gunicorn, Nginx, MariaDB 10.11, OpenSSH, GPG",
         "initial_discovery": "Django 社交网络点赞视图和公开用户资料",
@@ -3118,7 +3124,12 @@
       "release_manifest": "labs/principal/flags/releases/1.0.0.json",
       "image_size_bytes": 362943467,
       "runtime_memory_mib": 139.7,
-      "runtime_pids": 31
+      "runtime_pids": 31,
+      "challenge_categories": {
+        "principal-jwt-auth": "Web Security",
+        "principal-ssh-foothold": "Linux Fundamentals",
+        "principal-ssh-ca-root": "Linux Privilege Escalation"
+      }
     },
     {
       "id": "race",
@@ -3291,16 +3302,16 @@
       "e2e_ci_commit": "e5017890dee85fd13b092b5299de33a9f9586184",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "challenge_slugs": [
-        "challenges/integrated/shared/Shared.md",
-        "challenges/sql-injection/shared-cookie/Checkout Cookie Injection.md",
-        "challenges/linux-privilege-escalation/shared-ipython/IPython Scheduled Startup.md",
-        "challenges/linux-privilege-escalation/shared-redis/Redis Lua Sandbox Escape.md"
+        "challenges/shared/Shared.md",
+        "challenges/shared-cookie/Checkout Cookie Injection.md",
+        "challenges/shared-ipython/IPython Scheduled Startup.md",
+        "challenges/shared-redis/Redis Lua Sandbox Escape.md"
       ],
       "challenge_categories": {
-        "challenges/integrated/shared/Shared.md": "Linux Privilege Escalation",
-        "challenges/sql-injection/shared-cookie/Checkout Cookie Injection.md": "Web Security",
-        "challenges/linux-privilege-escalation/shared-ipython/IPython Scheduled Startup.md": "Linux Privilege Escalation",
-        "challenges/linux-privilege-escalation/shared-redis/Redis Lua Sandbox Escape.md": "Linux Privilege Escalation"
+        "challenges/shared/Shared.md": "Linux Privilege Escalation",
+        "challenges/shared-cookie/Checkout Cookie Injection.md": "Web Security",
+        "challenges/shared-ipython/IPython Scheduled Startup.md": "Linux Privilege Escalation",
+        "challenges/shared-redis/Redis Lua Sandbox Escape.md": "Linux Privilege Escalation"
       },
       "release_version": "0.1.0",
       "release_manifest": "labs/shared/flags/releases/0.1.0.json",
@@ -3451,12 +3462,12 @@
       "e2e_ci_workflow": ".github/workflows/soulmate-core-e2e.yml",
       "ci_smoke_workflow": ".github/workflows/soulmate-core-e2e.yml",
       "challenge_slugs": [
-        "challenges/authentication/soulmate/CrushFTP Admin Access.md",
-        "challenges/file-security/soulmate/PHP Webshell Upload.md",
-        "challenges/network-services/soulmate/Erlang Credentials.md",
-        "challenges/network-services/soulmate/SSH Foothold.md",
-        "challenges/linux-privilege-escalation/soulmate/Erlang SSH.md",
-        "challenges/integrated/soulmate/Soulmate.md"
+        "challenges/soulmate-crushftp-admin-access/CrushFTP Admin Access.md",
+        "challenges/soulmate-php-webshell-upload/PHP Webshell Upload.md",
+        "challenges/soulmate-erlang-credentials/Erlang Credentials.md",
+        "challenges/soulmate-ssh-foothold/SSH Foothold.md",
+        "challenges/soulmate-erlang-ssh/Erlang SSH.md",
+        "challenges/soulmate/Soulmate.md"
       ],
       "published_image": "ghcr.io/10010100111000/attackbox-labs:soulmate-latest",
       "immutable_image_tag": "ghcr.io/10010100111000/attackbox-labs:soulmate-sha-be515a39d8f3",
@@ -3573,7 +3584,13 @@
       "gitea_stage_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47922586595",
       "gitea_stage_e2e_commit": "e2dae2acd8cb403e82ec5ba2a61376b6f97a4f93",
       "baseline_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668",
-      "baseline_e2e_commit": "8d4686136d11e4dc7160742e58401020ef329d6e"
+      "baseline_e2e_commit": "8d4686136d11e4dc7160742e58401020ef329d6e",
+      "challenge_categories": {
+        "challenges/titanic-booking/PassengerManifest.md": "Web Security",
+        "challenges/titanic-engineering/PrivateLedger.md": "Web Security",
+        "challenges/titanic-web/DeveloperAccount.md": "Linux Fundamentals",
+        "challenges/titanic-linux/LastDeparture.md": "Linux Privilege Escalation"
+      }
     },
     {
       "id": "trick",
@@ -3666,9 +3683,9 @@
       "e2e_ci_evidence": "",
       "e2e_ci_commit": "",
       "challenge_slugs": [
-        "challenges/integrated/underpass/Underpass.md",
-        "challenges/network-services/underpass/snmp.md",
-        "challenges/linux-privilege-escalation/underpass/mosh.md"
+        "challenges/underpass/Underpass.md",
+        "challenges/underpass-snmp/snmp.md",
+        "challenges/underpass-mosh/mosh.md"
       ],
       "staged_flag_e2e": {
         "status": "passed",
@@ -3732,9 +3749,9 @@
       "e2e_ci_commit": "2517372fc3bfdf4f8083ad81b40f11778653d78d",
       "challenge_count": 3,
       "challenge_paths": [
-        "challenges/sql-injection/12-union-qualifier/uhc-qualifier.md",
-        "challenges/network-services/union/ssh-credential-reuse.md",
-        "challenges/command-injection/union/http-header-firewall.md"
+        "challenges/12-union-qualifier/uhc-qualifier.md",
+        "challenges/union-ssh-credential-reuse/ssh-credential-reuse.md",
+        "challenges/union/http-header-firewall.md"
       ]
     },
     {
@@ -3919,7 +3936,15 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/yummy-validation.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47884892789",
-      "e2e_ci_commit": "97d7cf4179894976106d5c5643aecfc5e9dbb8e6"
+      "e2e_ci_commit": "97d7cf4179894976106d5c5643aecfc5e9dbb8e6",
+      "challenge_slugs": [
+        "challenges/yummy-web/ReservationDesk.md",
+        "challenges/yummy/ClosingTime.md"
+      ],
+      "challenge_categories": {
+        "challenges/yummy-web/ReservationDesk.md": "Web Security",
+        "challenges/yummy/ClosingTime.md": "Linux Privilege Escalation"
+      }
     },
     {
       "id": "zipping",

@@ -7,21 +7,23 @@ on:
     paths:
       - "labs/soulmate/**"
       - "scripts/generate_soulmate_release.py"
-      - "challenges/authentication/soulmate/**"
-      - "challenges/file-security/soulmate/**"
-      - "challenges/network-services/soulmate/**"
-      - "challenges/linux-privilege-escalation/soulmate/**"
-      - "challenges/integrated/soulmate/**"
+      - "challenges/soulmate-crushftp-admin-access/**"
+      - "challenges/soulmate-php-webshell-upload/**"
+      - "challenges/soulmate-erlang-credentials/**"
+      - "challenges/soulmate-ssh-foothold/**"
+      - "challenges/soulmate-erlang-ssh/**"
+      - "challenges/soulmate/**"
       - ".github/workflows/soulmate-core-e2e.yml"
   pull_request:
     paths:
       - "labs/soulmate/**"
       - "scripts/generate_soulmate_release.py"
-      - "challenges/authentication/soulmate/**"
-      - "challenges/file-security/soulmate/**"
-      - "challenges/network-services/soulmate/**"
-      - "challenges/linux-privilege-escalation/soulmate/**"
-      - "challenges/integrated/soulmate/**"
+      - "challenges/soulmate-crushftp-admin-access/**"
+      - "challenges/soulmate-php-webshell-upload/**"
+      - "challenges/soulmate-erlang-credentials/**"
+      - "challenges/soulmate-ssh-foothold/**"
+      - "challenges/soulmate-erlang-ssh/**"
+      - "challenges/soulmate/**"
       - ".github/workflows/soulmate-core-e2e.yml"
 
 permissions:
@@ -83,12 +85,12 @@ jobs:
           assert not (root / "labs/soulmate/flags/web.txt").exists()
           assert not (root / "labs/soulmate/flags/credential.txt").exists()
           expected = {
-              "challenges/authentication/soulmate/CrushFTP Admin Access.md": [flags["admin"]],
-              "challenges/file-security/soulmate/PHP Webshell Upload.md": [flags["web"]],
-              "challenges/network-services/soulmate/Erlang Credentials.md": [flags["credential"]],
-              "challenges/network-services/soulmate/SSH Foothold.md": [flags["user"]],
-              "challenges/linux-privilege-escalation/soulmate/Erlang SSH.md": [flags["root"]],
-              "challenges/integrated/soulmate/Soulmate.md": [flags[n] for n in ("admin", "web", "credential", "user", "root")],
+              "challenges/soulmate-crushftp-admin-access/CrushFTP Admin Access.md": [flags["admin"]],
+              "challenges/soulmate-php-webshell-upload/PHP Webshell Upload.md": [flags["web"]],
+              "challenges/soulmate-erlang-credentials/Erlang Credentials.md": [flags["credential"]],
+              "challenges/soulmate-ssh-foothold/SSH Foothold.md": [flags["user"]],
+              "challenges/soulmate-erlang-ssh/Erlang SSH.md": [flags["root"]],
+              "challenges/soulmate/Soulmate.md": [flags[n] for n in ("admin", "web", "credential", "user", "root")],
           }
           for filename, answers in expected.items():
               content = (root / filename).read_text()

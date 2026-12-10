@@ -1,7 +1,7 @@
 {
   "lab": "environment",
   "reference": "https://www.hackthebox.com/machines/environment",
-  "status": "implemented; versioned release, full single-target independent-attacker E2E and all relevant PR regression workflows passed; merged into main; main image publication pending",
+  "status": "implemented; versioned release, full single-target independent-attacker E2E and PR regression workflows passed; merged into main; GHCR image published",
   "components": [
     {
       "name": "OS",
@@ -199,9 +199,31 @@
       "PKSA-qzrn-rnz3-85w1",
       "PKSA-8qx3-n5y5-vvnd",
       "PKSA-w7xr-vk7n-rstm",
-      "PKSA-gwgj-6f7y-bmcx"
+      "PKSA-gwgj-6f7y-bmcx",
+      "PKSA-7567-ypy7-f3yn",
+      "PKSA-sr9t-nhyt-2gqs",
+      "PKSA-sgm8-1xcp-bj7c",
+      "PKSA-16fm-tg19-kz9f",
+      "PKSA-4zx3-v5y3-4kd2",
+      "PKSA-c3qv-pyjx-rn63",
+      "PKSA-zqv1-wb2k-m778",
+      "PKSA-6gnv-zb3x-x4nv",
+      "PKSA-nrwf-drgv-dtyn",
+      "PKSA-7fhc-d1t3-wccc",
+      "PKSA-4wqj-2k6d-zyg3",
+      "PKSA-3x2y-3rbt-8qtd",
+      "PKSA-xggw-63vc-6cjz",
+      "PKSA-zz6c-99qn-3hnd",
+      "PKSA-2jm5-zg8t-gmsk",
+      "PKSA-gzfy-jkc7-87gz",
+      "PKSA-z7tc-rpn4-1cc2",
+      "PKSA-ttj4-387d-f4dg",
+      "PKSA-ckqv-7yzv-gvdp",
+      "PKSA-qvhs-ry2j-51w5",
+      "PKSA-nbbk-znnv-3y2b",
+      "PKSA-273f-gxck-7gpy"
     ],
-    "reason": "Only the intentionally vulnerable pinned Laravel and UniSharp training packages are exempted from Composer's advisory blocking during lock generation."
+    "reason": "Only the enumerated Packagist advisory IDs associated with the intentionally vulnerable, exactly pinned Laravel 11.30.0 and UniSharp 2.8.1 training components are exempted during dependency resolution. Composer advisory blocking remains enabled for all other advisories."
   },
   "credentialDesign": {
     "hishPassword": "random 192-bit value generated per image build; no plaintext credential is stored in tracked source files",

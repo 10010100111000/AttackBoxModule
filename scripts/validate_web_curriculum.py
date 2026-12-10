@@ -22,6 +22,22 @@ def need(condition: bool, message: str) -> None:
 
 
 def main() -> None:
+    challenge_bodies = [
+        path for path in (ROOT / "challenges").rglob("*.md")
+        if path.name.lower() not in {"readme.md", "writeup.md"}
+    ]
+    challenge_slugs: set[str] = set()
+    for path in sorted(challenge_bodies):
+        relative = path.relative_to(ROOT / "challenges")
+        need(len(relative.parts) == 2,
+             f"Challenge must use challenges/<slug>/<title>.md: {relative}")
+        slug = relative.parts[0]
+        need(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug) is not None,
+             f"invalid Challenge directory slug: {slug}")
+        need(slug not in challenge_slugs,
+             f"multiple Challenge bodies share directory slug: {slug}")
+        challenge_slugs.add(slug)
+
     matrix = read_json("catalog/web-competencies.json")
     catalog = read_json("catalog/web-curriculum.json")
 
@@ -201,12 +217,24 @@ def main() -> None:
         need(item["status"] in {"planned", "in_progress", "done", "blocked"},
              f"invalid backlog status: {name}")
         for option in item.get("candidate_options", []):
-            # Older backlog entries use a string candidate ID. Newer research
-            # entries may carry a structured object with machine_id and notes.
-            option_id = option.get("machine_id") if isinstance(option, dict) else option
-            need(isinstance(option_id, str) and
-                 (option_id in candidates_by_id or option_id in machine_ids),
-                 f"{name}: unknown candidate reference {option_id!r}")
+            if isinstance(option, str):
+                candidate_id = option
+            elif isinstance(option, dict):
+                candidate_id = option.get("machine_id") or option.get("id")
+                need(isinstance(candidate_id, str),
+                     f"{name}: structured candidate option needs machine_id")
+                option_status = option.get("status")
+                if option_status is not None:
+                    need(option_status in {
+                        "research_required", "research_ready", "source_verified",
+                        "feasible", "in_progress", "lab_ci_verified",
+                    }, f"{name}: invalid candidate option status for {candidate_id}")
+                need(all(skill in skill_ids for skill in option.get("skills", [])),
+                     f"{name}: unknown skill in candidate option {candidate_id}")
+            else:
+                raise ValueError(f"{name}: candidate option must be a string or object")
+            need(candidate_id in candidates_by_id or candidate_id in machine_ids,
+                 f"{name}: unknown candidate reference {candidate_id}")
 
     for skill, associations in matrix.get("legacy_associations", {}).items():
         need(skill in skill_ids, f"unknown legacy skill: {skill}")

@@ -15,9 +15,9 @@ MANIFEST_DIR = FLAG_DIR / "releases"
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 CHALLENGES = {
-    "integrated": (ROOT / "challenges/startpoint/bashed/Bashed.md", ["user", "root"]),
-    "phpbash": (ROOT / "challenges/code-execution/bashed/phpbash-webshell.md", ["user"]),
-    "cron": (ROOT / "challenges/linux-privilege-escalation/bashed/root-cron.md", ["root"]),
+    "integrated": (ROOT / "challenges/bashed/Bashed.md", ["user", "root"]),
+    "phpbash": (ROOT / "challenges/bashed-phpbash-webshell/phpbash-webshell.md", ["user"]),
+    "cron": (ROOT / "challenges/bashed-root-cron/root-cron.md", ["root"]),
 }
 
 

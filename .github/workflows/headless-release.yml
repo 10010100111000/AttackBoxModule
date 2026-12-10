@@ -57,9 +57,9 @@ jobs:
           assert (root / "labs/htb-headless/flags/user.txt").read_text().strip() == flags["user"]
           assert (root / "labs/htb-headless/flags/root.txt").read_text().strip() == flags["root"]
           checks = {
-              "challenges/integrated/headless/Headless.md": [flags["user"], flags["root"]],
-              "challenges/xss/headless/Report Review.md": [flags["user"]],
-              "challenges/linux-privilege-escalation/headless/Syscheck.md": [flags["root"]],
+              "challenges/headless/Headless.md": [flags["user"], flags["root"]],
+              "challenges/htb-headless-report-review/Report Review.md": [flags["user"]],
+              "challenges/htb-headless-syscheck/Syscheck.md": [flags["root"]],
           }
           for filename, expected in checks.items():
               content = (root / filename).read_text()
@@ -97,9 +97,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "labs/htb-headless/flags/releases/$RELEASE_VERSION.json" \
             labs/htb-headless/flags/user.txt labs/htb-headless/flags/root.txt \
-            "challenges/integrated/headless/Headless.md" \
-            "challenges/xss/headless/Report Review.md" \
-            "challenges/linux-privilege-escalation/headless/Syscheck.md"
+            "challenges/headless/Headless.md" \
+            "challenges/htb-headless-report-review/Report Review.md" \
+            "challenges/htb-headless-syscheck/Syscheck.md"
           if ! git diff --cached --quiet; then
             git commit -m "chore(headless): generate baked Flags for $RELEASE_VERSION"
             git push origin "HEAD:$BRANCH_NAME"

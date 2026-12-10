@@ -4,7 +4,7 @@ on:
   pull_request:
     paths:
       - "labs/soccer/**"
-      - "challenges/integrated/soccer/**"
+      - "challenges/soccer/**"
       - "scripts/generate_soccer_release.py"
       - "scripts/sync_challenge_writeups.py"
       - ".github/workflows/soccer-e2e.yml"
@@ -14,7 +14,7 @@ on:
       - main
     paths:
       - "labs/soccer/**"
-      - "challenges/integrated/soccer/**"
+      - "challenges/soccer/**"
       - "scripts/generate_soccer_release.py"
       - "scripts/sync_challenge_writeups.py"
       - ".github/workflows/soccer-e2e.yml"
@@ -92,7 +92,7 @@ jobs:
           assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
           database = (root / "labs/soccer/db/init.sql").read_text()
           assert f"player@player.htb','{flag}')" in database
-          challenge = (root / "challenges/integrated/soccer/Soccer.md").read_text()
+          challenge = (root / "challenges/soccer/Soccer.md").read_text()
           assert re.search(r"(?m)^lab: soccer$", challenge)
           assert re.findall(r'(?m)^answer: "([^"]+)"$', challenge) == [flag]
           front = re.match(r"^---\s*\n(.*?)\n---\s*\n(.*)$", challenge, re.S)

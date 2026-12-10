@@ -4,9 +4,9 @@ on:
   pull_request:
     paths:
       - "labs/zipping/**"
-      - "challenges/file-security/zipping-archive-exposure/**"
-      - "challenges/sql-injection/zipping-broken-query/**"
-      - "challenges/integrated/zipping-file-to-execution/**"
+      - "challenges/zipping-archive-exposure/**"
+      - "challenges/zipping-broken-query/**"
+      - "challenges/zipping-file-to-execution/**"
       - "scripts/generate_zipping_release.py"
       - "scripts/sync_challenge_writeups.py"
       - ".github/workflows/zipping-e2e.yml"
@@ -16,9 +16,9 @@ on:
       - main
     paths:
       - "labs/zipping/**"
-      - "challenges/file-security/zipping-archive-exposure/**"
-      - "challenges/sql-injection/zipping-broken-query/**"
-      - "challenges/integrated/zipping-file-to-execution/**"
+      - "challenges/zipping-archive-exposure/**"
+      - "challenges/zipping-broken-query/**"
+      - "challenges/zipping-file-to-execution/**"
       - "scripts/generate_zipping_release.py"
       - ".github/workflows/zipping-e2e.yml"
       - ".github/workflows/zipping-release.yml"
@@ -107,22 +107,22 @@ jobs:
           assert f"VALUES (1, '{flags['flag02']}')" in database
           assert execution == flags["flag03"]
           challenge_paths = {
-              "flag01": "challenges/file-security/zipping-archive-exposure/Archive Exposure.md",
-              "flag02": "challenges/sql-injection/zipping-broken-query/Broken Query.md",
-              "flag03": "challenges/integrated/zipping-file-to-execution/File to Execution.md",
+              "flag01": "challenges/zipping-archive-exposure/Archive Exposure.md",
+              "flag02": "challenges/zipping-broken-query/Broken Query.md",
+              "flag03": "challenges/zipping-file-to-execution/File to Execution.md",
           }
           for name, path in challenge_paths.items():
               challenge = (root / path).read_text()
               assert re.search(r"(?m)^lab: zipping$", challenge)
               assert re.findall(r'(?m)^answer: "([^"]+)"$', challenge) == [flags[name]]
           metadata = {
-              "challenges/file-security/zipping-archive-exposure/Archive Exposure.md": {
+              "challenges/zipping-archive-exposure/Archive Exposure.md": {
                   "level": "medium", "tags": ["File Upload"], "title": "Archive Exposure",
               },
-              "challenges/sql-injection/zipping-broken-query/Broken Query.md": {
+              "challenges/zipping-broken-query/Broken Query.md": {
                   "level": "medium", "tags": ["SQLi"], "title": "Broken Query",
               },
-              "challenges/integrated/zipping-file-to-execution/File to Execution.md": {
+              "challenges/zipping-file-to-execution/File to Execution.md": {
                   "level": "hard", "tags": ["SQLi", "LFI"], "title": "File to Execution",
               },
           }

@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "labs/facts/**"
+      - "challenges/facts-cms/**"
       - "challenges/facts-web/**"
       - "challenges/facts-linux/**"
       - "scripts/sync_challenge_writeups.py"
@@ -11,7 +12,7 @@ on:
       - "docs/LAB_WRITEUP_STANDARD.md"
       - ".github/workflows/facts-e2e.yml"
   push:
-    branches: [main, lab/htb-facts]
+    branches: [main]
     paths:
       - "labs/facts/**"
       - "challenges/facts-web/**"
@@ -56,8 +57,10 @@ jobs:
                   assert kind and answer, path
                   result.append((kind.group(1), answer.group(1)))
               return result
-          web = quizzes(root / "challenges/facts-web/Camaleon CMS.md")
-          linux = quizzes(root / "challenges/facts-linux/Facter.md")
+          cms = quizzes(root / "challenges/facts-cms/ReadingRoom.md")
+          web = quizzes(root / "challenges/facts-web/AccountReview.md")
+          linux = quizzes(root / "challenges/facts-linux/QuietLedger.md")
+          assert [a for k, a in cms if k == "flag"] == [flags["cms_admin"]]
           assert [a for k, a in web if k == "flag"] == [flags["cms_admin"], flags["user"]]
           assert [a for k, a in web if k == "question"] == ["role", "S3", "internal", "trivia"]
           assert [a for k, a in linux if k == "flag"] == [flags["cms_admin"], flags["user"], flags["root"]]
@@ -94,7 +97,7 @@ jobs:
         run: |
           set -euo pipefail
           docker network create --internal facts-acceptance
-          docker run -d --name facts-target --network facts-acceptance --network-alias facts.htb \
+          docker run -d --name facts-target --network facts-acceptance --network-alias facts.trytopwn.test \
             --memory 1600m --cpus 2 --pids-limit 256 ttp-facts:ci
           ready=0
           for attempt in $(seq 1 180); do

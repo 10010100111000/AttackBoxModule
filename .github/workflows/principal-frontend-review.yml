@@ -1,0 +1,63 @@
+name: Principal desktop frontend review
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "labs/principal/**"
+      - ".github/workflows/principal-frontend-review.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: principal-desktop-review-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  desktop-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Chromium and browser dependencies
+        run: |
+          python -m pip install --disable-pip-version-check playwright==1.56.0 -r labs/principal/tests/requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Build real vulnerable Principal target
+        run: docker build --pull --build-arg PAC4J_VERSION=6.0.3 -t principal-frontend -f labs/principal/Dockerfile labs/principal
+      - name: Start isolated target
+        run: |
+          docker run -d --name principal-frontend --memory 768m --cpus 2 --pids-limit 160 --security-opt no-new-privileges --cap-drop ALL --cap-add SETUID --cap-add SETGID --cap-add SYS_CHROOT --cap-add NET_BIND_SERVICE -p 127.0.0.1:18080:8080 -p 127.0.0.1:18022:22 principal-frontend
+          ready=0
+          for attempt in $(seq 1 90); do
+            state=$(docker inspect -f '{{.State.Status}}' principal-frontend)
+            health=$(docker inspect -f '{{.State.Health.Status}}' principal-frontend)
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs principal-frontend; exit 1; fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+      - name: Run independent expanded desktop review
+        env:
+          TARGET: http://127.0.0.1:18080
+          ARTIFACT_DIR: artifacts
+        run: python labs/principal/tests/browser_frontend_review.py
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: principal-desktop-review
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Show target logs on failure
+        if: failure()
+        run: docker logs principal-frontend || true
+      - name: Cleanup
+        if: always()
+        run: docker rm -f principal-frontend || true

@@ -15,9 +15,9 @@ MANIFEST_DIR = LAB / "flags/releases"
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 CHALLENGES = {
-    "integrated": ROOT / "challenges/startpoint/bountyhunter/BountyHunter.md",
-    "xxe": ROOT / "challenges/file-security/bountyhunter/xml-external-entity.md",
-    "privesc": ROOT / "challenges/linux-privilege-escalation/bountyhunter/skytrain-eval.md",
+    "integrated": ROOT / "challenges/bountyhunter/BountyHunter.md",
+    "xxe": ROOT / "challenges/bountyhunter-xml-external-entity/xml-external-entity.md",
+    "privesc": ROOT / "challenges/bountyhunter-skytrain-eval/skytrain-eval.md",
 }
 
 

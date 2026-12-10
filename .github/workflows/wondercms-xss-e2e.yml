@@ -4,7 +4,7 @@ on:
   pull_request:
     paths:
       - "labs/wondercms-xss/**"
-      - "challenges/xss/wondercms-review/**"
+      - "challenges/wondercms-review/**"
       - "scripts/generate_wondercms_release.py"
       - ".github/workflows/wondercms-xss-e2e.yml"
       - ".github/workflows/wondercms-xss-release.yml"
@@ -79,7 +79,7 @@ jobs:
           assert manifest["version"] == version
           assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
           assert (root / "labs/wondercms-xss/flags/user.txt").read_text().strip() == flag
-          challenge = (root / "challenges/xss/wondercms-review/Sea-Glass.md").read_text()
+          challenge = (root / "challenges/wondercms-review/Sea-Glass.md").read_text()
           answers = re.findall(r'(?m)^answer: "([^"]+)"$', challenge)
           assert answers == [flag]
           assert re.search(r"(?m)^lab: wondercms-xss$", challenge)

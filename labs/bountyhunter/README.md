@@ -15,9 +15,9 @@ Independent reconstruction of the retired 2021 HTB BountyHunter. The original so
 
 These three Challenges share this one Lab image and runtime:
 
-- [BountyHunter](../../challenges/startpoint/bountyhunter/BountyHunter.md): integrated XML foothold and Skytrain root path.
-- [XML External Entity](../../challenges/file-security/bountyhunter/xml-external-entity.md): focused PHP XXE and development foothold.
-- [Skytrain Ticket Validation](../../challenges/linux-privilege-escalation/bountyhunter/skytrain-eval.md): focused sudo/Python eval privilege escalation.
+- [BountyHunter](../../challenges/bountyhunter/BountyHunter.md): integrated XML foothold and Skytrain root path.
+- [XML External Entity](../../challenges/bountyhunter-xml-external-entity/xml-external-entity.md): focused PHP XXE and development foothold.
+- [Skytrain Ticket Validation](../../challenges/bountyhunter-skytrain-eval/skytrain-eval.md): focused sudo/Python eval privilege escalation.
 
 The focused Challenges reuse the corresponding User or Root Flag from the integrated Challenge. They do not create separate Docker images or duplicate the PHP portal, SSH service or Skytrain validator.
 

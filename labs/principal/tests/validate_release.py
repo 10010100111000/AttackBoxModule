@@ -11,9 +11,9 @@ if manifest.get("lab") != "principal" or manifest.get("version") != "1.0.0":
     raise SystemExit("Unexpected Principal release identity")
 
 challenge_paths = {
-    "web": REPO / "challenges/principal-jwt-auth/Access Review.md",
-    "user": REPO / "challenges/principal-ssh-foothold/SSH Foothold.md",
-    "root": REPO / "challenges/principal-ssh-ca-root/SSH CA Root.md",
+    "web": REPO / "challenges/principal-jwt-auth/AccessReview.md",
+    "user": REPO / "challenges/principal-ssh-foothold/ServiceWindow.md",
+    "root": REPO / "challenges/principal-ssh-ca-root/AfterHours.md",
 }
 if set(manifest.get("flags", {})) != set(challenge_paths):
     raise SystemExit("Release must contain Web, User and Root Flag stages")

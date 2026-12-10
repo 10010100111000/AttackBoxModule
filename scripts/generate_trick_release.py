@@ -15,10 +15,10 @@ MANIFEST_DIR = LAB / "flags/releases"
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 CHALLENGES = {
-    "database": ROOT / "challenges/sql-injection/trick-payroll-records/Payroll Records.md",
-    "file": ROOT / "challenges/file-security/trick-file-disclosure/File Disclosure.md",
-    "user": ROOT / "challenges/startpoint/trick-marketing-access/Marketing Access.md",
-    "root": ROOT / "challenges/linux-privilege-escalation/trick-service-recovery/Service Recovery.md",
+    "database": ROOT / "challenges/trick-payroll-records/Payroll Records.md",
+    "file": ROOT / "challenges/trick-file-disclosure/File Disclosure.md",
+    "user": ROOT / "challenges/trick-marketing-access/Marketing Access.md",
+    "root": ROOT / "challenges/trick-service-recovery/Service Recovery.md",
 }
 
 

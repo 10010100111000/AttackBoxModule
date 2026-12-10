@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FLAG_FILE = ROOT / "labs/intense/flags/user.txt"
 MANIFEST_DIR = ROOT / "labs/intense/flags/releases"
-CHALLENGE = ROOT / "challenges/sql-injection/09-intense/Intense.md"
+CHALLENGE = ROOT / "challenges/09-intense/Intense.md"
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 ANSWER_RE = re.compile(r'(?m)^answer: "TTP\{[^"]+\}"$')

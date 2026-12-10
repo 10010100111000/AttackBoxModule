@@ -2,7 +2,7 @@
 category: Linux Privilege Escalation
 tags:
   - TOCTOU
-summary: 从系统信息页面和 Grav CMS 站点开始，调查备份流程、账户恢复机制与 Linux 主机上的权限边界。
+summary: 一个内容管理站点与其 Linux 主机共同承载着内部业务。请检查应用与主机之间的信任边界。
 level: hard
 lab: race
 ---
@@ -11,29 +11,28 @@ lab: race
 
 ## 场景
 
-一个内容管理站点提供公开页面、管理入口和系统信息页面。备份服务仍在运行，站点管理员也保留了账户恢复功能。请从公开服务开始，逐步调查这些功能之间的关系，并继续审计获得初始访问后的 Linux 环境。
+一个内容管理站点提供公开页面与内部内容维护功能，相关服务运行在 Linux 主机上。站点团队希望对应用访问、普通账户和系统管理权限进行一次完整审计。
 
 ## 任务
 
-1. 从 Web 服务和 Grav CMS 的正常功能中发现可利用的配置与授权问题，取得普通系统用户权限并提交 User Flag。
-2. 从普通用户继续检查系统任务、文件权限和脚本完整性验证机制，取得 root 权限并提交 Root Flag。
+在同一台靶机上完成两个递进目标：取得普通 Linux 用户阶段的访问证明，并进一步完成系统管理员权限阶段的验证。
 
 ~~~quiz
 title: User Flag
 kind: flag
 prompt: |
-  完成 Web 初始访问并通过凭据发现建立 SSH 用户立足点，提交 max 用户的 Flag。
+  提交 Race 主机普通 Linux 用户阶段对应的完整 Flag。
 answer: "TTP{rgusffnyyueeiuan}"
 match: trim
-hint: 先检查系统信息页面中的进程列表，再研究 Grav 管理后台的备份与账户恢复功能。
+hint: 获得应用侧访问后，继续观察主机上与站点相关的服务和账户信息。
 ~~~
 
 ~~~quiz
 title: Root Flag
 kind: flag
 prompt: |
-  从 max 用户继续审计系统定时任务与脚本校验流程，取得 root 权限并提交 Root Flag。
+  提交 Race 主机系统管理员阶段对应的完整 Flag。
 answer: "TTP{2fzmyk7kplrknl4l}"
 match: trim
-hint: 关注校验与执行之间的文件路径是否可能发生变化，以及命名管道对读取行为的影响。
+hint: 关注系统维护任务对文件的检查与后续使用是否始终针对同一个对象。
 ~~~

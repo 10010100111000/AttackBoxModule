@@ -19,12 +19,12 @@ FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
 CREDENTIAL_MARKER_RE = re.compile(r"(?m)^%% TTP_CREDENTIAL_FLAG: (TTP\{[a-z2-7]{16}\})$")
 CHALLENGES = (
-    (ROOT / "challenges/authentication/soulmate/CrushFTP Admin Access.md", ("admin",)),
-    (ROOT / "challenges/file-security/soulmate/PHP Webshell Upload.md", ("web",)),
-    (ROOT / "challenges/network-services/soulmate/Erlang Credentials.md", ("credential",)),
-    (ROOT / "challenges/network-services/soulmate/SSH Foothold.md", ("user",)),
-    (ROOT / "challenges/linux-privilege-escalation/soulmate/Erlang SSH.md", ("root",)),
-    (ROOT / "challenges/integrated/soulmate/Soulmate.md", NAMES),
+    (ROOT / "challenges/soulmate-crushftp-admin-access/CrushFTP Admin Access.md", ("admin",)),
+    (ROOT / "challenges/soulmate-php-webshell-upload/PHP Webshell Upload.md", ("web",)),
+    (ROOT / "challenges/soulmate-erlang-credentials/Erlang Credentials.md", ("credential",)),
+    (ROOT / "challenges/soulmate-ssh-foothold/SSH Foothold.md", ("user",)),
+    (ROOT / "challenges/soulmate-erlang-ssh/Erlang SSH.md", ("root",)),
+    (ROOT / "challenges/soulmate/Soulmate.md", NAMES),
 )
 
 

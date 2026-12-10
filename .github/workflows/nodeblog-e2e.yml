@@ -4,9 +4,9 @@ on:
   pull_request:
     paths:
       - "labs/nodeblog/**"
-      - "challenges/authentication/nodeblog-nosql/**"
-      - "challenges/file-security/nodeblog-xxe/**"
-      - "challenges/integrated/nodeblog-complete/**"
+      - "challenges/nodeblog-nosql/**"
+      - "challenges/nodeblog-xxe/**"
+      - "challenges/nodeblog-complete/**"
       - "scripts/generate_nodeblog_release.py"
       - "scripts/sync_challenge_writeups.py"
       - ".github/workflows/nodeblog-e2e.yml"
@@ -84,17 +84,17 @@ jobs:
           assert set(flags) == set(names)
           assert len(set(flags.values())) == 3
           metadata = {
-              "challenges/authentication/nodeblog-nosql/Backstage Pass.md": {
+              "challenges/nodeblog-nosql/Backstage Pass.md": {
                   "category": "Web Security", "level": "easy",
                   "tags": ["NoSQLi"],
                   "titles": ["Flag 01 — Staff Notes"],
               },
-              "challenges/file-security/nodeblog-xxe/Paper Trail.md": {
+              "challenges/nodeblog-xxe/Paper Trail.md": {
                   "category": "Web Security", "level": "medium",
                   "tags": ["XXE"],
                   "titles": ["Flag 01 — Staff Notes Review", "Flag 02 — Import Result"],
               },
-              "challenges/integrated/nodeblog-complete/Ghost Session.md": {
+              "challenges/nodeblog-complete/Ghost Session.md": {
                   "category": "Web Security", "level": "hard",
                   "tags": ["NoSQLi", "XXE", "Insecure Deserialization"],
                   "titles": ["Flag 01 — Authentication Review", "Flag 02 — Import Result Review", "Flag 03 — Application Access"],
@@ -129,9 +129,9 @@ jobs:
           for name, path in seeds.items():
               assert (root / path).read_text().strip() == flags[name], f"{name} image seed mismatch"
           docs = {
-              "challenges/authentication/nodeblog-nosql/Backstage Pass.md": [flags["flag01"]],
-              "challenges/file-security/nodeblog-xxe/Paper Trail.md": [flags["flag01"], flags["flag02"]],
-              "challenges/integrated/nodeblog-complete/Ghost Session.md": [flags["flag01"], flags["flag02"], flags["flag03"]],
+              "challenges/nodeblog-nosql/Backstage Pass.md": [flags["flag01"]],
+              "challenges/nodeblog-xxe/Paper Trail.md": [flags["flag01"], flags["flag02"]],
+              "challenges/nodeblog-complete/Ghost Session.md": [flags["flag01"], flags["flag02"], flags["flag03"]],
           }
           for path, expected in docs.items():
               content = (root / path).read_text()

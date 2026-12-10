@@ -1,0 +1,756 @@
+{
+  "schema_version": 1,
+  "source_commit": "d70cf24d3112ae397d869ae825186366dc1dde7e",
+  "reason": "AttackBox imports only challenges/<slug>/<title>.md; one body per slug",
+  "entries": [
+    {
+      "old_path": "challenges/authentication/dog/blog-access.md",
+      "new_path": "challenges/dog-blog-access/blog-access.md",
+      "old_slug": "dog",
+      "new_slug": "dog-blog-access",
+      "lab": "dog"
+    },
+    {
+      "old_path": "challenges/authentication/era-identity/Identity Recovery.md",
+      "new_path": "challenges/era-identity/Identity Recovery.md",
+      "old_slug": "era-identity",
+      "new_slug": "era-identity",
+      "lab": "era"
+    },
+    {
+      "old_path": "challenges/authentication/nodeblog-nosql/Backstage Pass.md",
+      "new_path": "challenges/nodeblog-nosql/Backstage Pass.md",
+      "old_slug": "nodeblog-nosql",
+      "new_slug": "nodeblog-nosql",
+      "lab": "nodeblog"
+    },
+    {
+      "old_path": "challenges/authentication/soulmate/CrushFTP Admin Access.md",
+      "new_path": "challenges/soulmate-crushftp-admin-access/CrushFTP Admin Access.md",
+      "old_slug": "soulmate",
+      "new_slug": "soulmate-crushftp-admin-access",
+      "lab": "soulmate"
+    },
+    {
+      "old_path": "challenges/code-execution/bashed/phpbash-webshell.md",
+      "new_path": "challenges/bashed-phpbash-webshell/phpbash-webshell.md",
+      "old_slug": "bashed",
+      "new_slug": "bashed-phpbash-webshell",
+      "lab": "bashed"
+    },
+    {
+      "old_path": "challenges/code-execution/gavel-runkit/Gavel-Rules.md",
+      "new_path": "challenges/gavel-runkit/Gavel-Rules.md",
+      "old_slug": "gavel-runkit",
+      "new_slug": "gavel-runkit",
+      "lab": "gavel"
+    },
+    {
+      "old_path": "challenges/command-injection/cronos/net-tool.md",
+      "new_path": "challenges/cronos-net-tool/net-tool.md",
+      "old_slug": "cronos",
+      "new_slug": "cronos-net-tool",
+      "lab": "cronos"
+    },
+    {
+      "old_path": "challenges/command-injection/down/tcp-shell.md",
+      "new_path": "challenges/down-tcp-shell/tcp-shell.md",
+      "old_slug": "down",
+      "new_slug": "down-tcp-shell",
+      "lab": "down"
+    },
+    {
+      "old_path": "challenges/command-injection/nocturnal-backup/Nocturnal Backup.md",
+      "new_path": "challenges/nocturnal-backup/Nocturnal Backup.md",
+      "old_slug": "nocturnal-backup",
+      "new_slug": "nocturnal-backup",
+      "lab": "nocturnal"
+    },
+    {
+      "old_path": "challenges/command-injection/openadmin/ona-xajax-rce.md",
+      "new_path": "challenges/openadmin-ona-xajax-rce/ona-xajax-rce.md",
+      "old_slug": "openadmin",
+      "new_slug": "openadmin-ona-xajax-rce",
+      "lab": "openadmin"
+    },
+    {
+      "old_path": "challenges/command-injection/photobomb/image-conversion.md",
+      "new_path": "challenges/photobomb-image-conversion/image-conversion.md",
+      "old_slug": "photobomb",
+      "new_slug": "photobomb-image-conversion",
+      "lab": "photobomb"
+    },
+    {
+      "old_path": "challenges/command-injection/shocker/cgi-shellshock.md",
+      "new_path": "challenges/shocker-cgi-shellshock/cgi-shellshock.md",
+      "old_slug": "shocker",
+      "new_slug": "shocker-cgi-shellshock",
+      "lab": "shocker"
+    },
+    {
+      "old_path": "challenges/command-injection/union/http-header-firewall.md",
+      "new_path": "challenges/union/http-header-firewall.md",
+      "old_slug": "union",
+      "new_slug": "union",
+      "lab": "union"
+    },
+    {
+      "old_path": "challenges/file-security/bountyhunter/xml-external-entity.md",
+      "new_path": "challenges/bountyhunter-xml-external-entity/xml-external-entity.md",
+      "old_slug": "bountyhunter",
+      "new_slug": "bountyhunter-xml-external-entity",
+      "lab": "bountyhunter"
+    },
+    {
+      "old_path": "challenges/file-security/conversor/Conversor Web.md",
+      "new_path": "challenges/conversor/Conversor Web.md",
+      "old_slug": "conversor",
+      "new_slug": "conversor",
+      "lab": "conversor"
+    },
+    {
+      "old_path": "challenges/file-security/down/source-review.md",
+      "new_path": "challenges/down-source-review/source-review.md",
+      "old_slug": "down",
+      "new_slug": "down-source-review",
+      "lab": "down"
+    },
+    {
+      "old_path": "challenges/file-security/forge/FTP File Read.md",
+      "new_path": "challenges/forge-ftp-file-read/FTP File Read.md",
+      "old_slug": "forge",
+      "new_slug": "forge-ftp-file-read",
+      "lab": "forge"
+    },
+    {
+      "old_path": "challenges/file-security/nibbles/my-image-upload.md",
+      "new_path": "challenges/nibbles-my-image-upload/my-image-upload.md",
+      "old_slug": "nibbles",
+      "new_slug": "nibbles-my-image-upload",
+      "lab": "nibbles"
+    },
+    {
+      "old_path": "challenges/file-security/nodeblog-xxe/Paper Trail.md",
+      "new_path": "challenges/nodeblog-xxe/Paper Trail.md",
+      "old_slug": "nodeblog-xxe",
+      "new_slug": "nodeblog-xxe",
+      "lab": "nodeblog"
+    },
+    {
+      "old_path": "challenges/file-security/soulmate/PHP Webshell Upload.md",
+      "new_path": "challenges/soulmate-php-webshell-upload/PHP Webshell Upload.md",
+      "old_slug": "soulmate",
+      "new_slug": "soulmate-php-webshell-upload",
+      "lab": "soulmate"
+    },
+    {
+      "old_path": "challenges/file-security/trick-file-disclosure/File Disclosure.md",
+      "new_path": "challenges/trick-file-disclosure/File Disclosure.md",
+      "old_slug": "trick-file-disclosure",
+      "new_slug": "trick-file-disclosure",
+      "lab": "trick"
+    },
+    {
+      "old_path": "challenges/file-security/usage/admin-avatar-upload.md",
+      "new_path": "challenges/usage-admin-avatar-upload/admin-avatar-upload.md",
+      "old_slug": "usage",
+      "new_slug": "usage-admin-avatar-upload",
+      "lab": "usage"
+    },
+    {
+      "old_path": "challenges/file-security/zipping-archive-exposure/Archive Exposure.md",
+      "new_path": "challenges/zipping-archive-exposure/Archive Exposure.md",
+      "old_slug": "zipping-archive-exposure",
+      "new_slug": "zipping-archive-exposure",
+      "lab": "zipping"
+    },
+    {
+      "old_path": "challenges/idor/cap-packet-drop/Packet-Drop.md",
+      "new_path": "challenges/cap-packet-drop/Packet-Drop.md",
+      "old_slug": "cap-packet-drop",
+      "new_slug": "cap-packet-drop",
+      "lab": "cap"
+    },
+    {
+      "old_path": "challenges/idor/era-archive/Archive Access.md",
+      "new_path": "challenges/era-archive/Archive Access.md",
+      "old_slug": "era-archive",
+      "new_slug": "era-archive",
+      "lab": "era"
+    },
+    {
+      "old_path": "challenges/idor/nocturnal-file-access/Nocturnal File Access.md",
+      "new_path": "challenges/nocturnal-file-access/Nocturnal File Access.md",
+      "old_slug": "nocturnal-file-access",
+      "new_slug": "nocturnal-file-access",
+      "lab": "nocturnal"
+    },
+    {
+      "old_path": "challenges/integrated/alert/Blind-Review.md",
+      "new_path": "challenges/alert/Blind-Review.md",
+      "old_slug": "alert",
+      "new_slug": "alert",
+      "lab": "alert"
+    },
+    {
+      "old_path": "challenges/integrated/cat-complete/Cat.md",
+      "new_path": "challenges/cat-complete/Cat.md",
+      "old_slug": "cat-complete",
+      "new_slug": "cat-complete",
+      "lab": "cat"
+    },
+    {
+      "old_path": "challenges/integrated/cronos/Cronos.md",
+      "new_path": "challenges/cronos/Cronos.md",
+      "old_slug": "cronos",
+      "new_slug": "cronos",
+      "lab": "cronos"
+    },
+    {
+      "old_path": "challenges/integrated/dog/Dog.md",
+      "new_path": "challenges/dog/Dog.md",
+      "old_slug": "dog",
+      "new_slug": "dog",
+      "lab": "dog"
+    },
+    {
+      "old_path": "challenges/integrated/down/Down.md",
+      "new_path": "challenges/down/Down.md",
+      "old_slug": "down",
+      "new_slug": "down",
+      "lab": "down"
+    },
+    {
+      "old_path": "challenges/integrated/era/Era.md",
+      "new_path": "challenges/era/Era.md",
+      "old_slug": "era",
+      "new_slug": "era",
+      "lab": "era"
+    },
+    {
+      "old_path": "challenges/integrated/forge/Forge.md",
+      "new_path": "challenges/forge/Forge.md",
+      "old_slug": "forge",
+      "new_slug": "forge",
+      "lab": "forge"
+    },
+    {
+      "old_path": "challenges/integrated/gavel-complete/Gavel-Complete.md",
+      "new_path": "challenges/gavel-complete/Gavel-Complete.md",
+      "old_slug": "gavel-complete",
+      "new_slug": "gavel-complete",
+      "lab": "gavel"
+    },
+    {
+      "old_path": "challenges/integrated/headless/Headless.md",
+      "new_path": "challenges/headless/Headless.md",
+      "old_slug": "headless",
+      "new_slug": "headless",
+      "lab": "htb-headless"
+    },
+    {
+      "old_path": "challenges/integrated/inject-spring-function/Cloud Storage RCE.md",
+      "new_path": "challenges/inject-spring-function/Cloud Storage RCE.md",
+      "old_slug": "inject-spring-function",
+      "new_slug": "inject-spring-function",
+      "lab": "inject"
+    },
+    {
+      "old_path": "challenges/integrated/nodeblog-complete/Ghost Session.md",
+      "new_path": "challenges/nodeblog-complete/Ghost Session.md",
+      "old_slug": "nodeblog-complete",
+      "new_slug": "nodeblog-complete",
+      "lab": "nodeblog"
+    },
+    {
+      "old_path": "challenges/integrated/precious/Precious.md",
+      "new_path": "challenges/precious/Precious.md",
+      "old_slug": "precious",
+      "new_slug": "precious",
+      "lab": "precious"
+    },
+    {
+      "old_path": "challenges/integrated/shared/Shared.md",
+      "new_path": "challenges/shared/Shared.md",
+      "old_slug": "shared",
+      "new_slug": "shared",
+      "lab": "shared"
+    },
+    {
+      "old_path": "challenges/integrated/soccer/Soccer.md",
+      "new_path": "challenges/soccer/Soccer.md",
+      "old_slug": "soccer",
+      "new_slug": "soccer",
+      "lab": "soccer"
+    },
+    {
+      "old_path": "challenges/integrated/soulmate/Soulmate.md",
+      "new_path": "challenges/soulmate/Soulmate.md",
+      "old_slug": "soulmate",
+      "new_slug": "soulmate",
+      "lab": "soulmate"
+    },
+    {
+      "old_path": "challenges/integrated/underpass/Underpass.md",
+      "new_path": "challenges/underpass/Underpass.md",
+      "old_slug": "underpass",
+      "new_slug": "underpass",
+      "lab": "underpass"
+    },
+    {
+      "old_path": "challenges/integrated/zipping-file-to-execution/File to Execution.md",
+      "new_path": "challenges/zipping-file-to-execution/File to Execution.md",
+      "old_slug": "zipping-file-to-execution",
+      "new_slug": "zipping-file-to-execution",
+      "lab": "zipping"
+    },
+    {
+      "old_path": "challenges/linux-privilege-escalation/bashed/root-cron.md",
+      "new_path": "challenges/bashed-root-cron/root-cron.md",
+      "old_slug": "bashed",
+      "new_slug": "bashed-root-cron",
+      "lab": "bashed"
+    },
+    {
+      "old_path": "challenges/linux-privilege-escalation/bountyhunter/skytrain-eval.md",
+      "new_path": "challenges/bountyhunter-skytrain-eval/skytrain-eval.md",
+      "old_slug": "bountyhunter",
+      "new_slug": "bountyhunter-skytrain-eval",
+      "lab": "bountyhunter"
+    },
+    {
+      "old_path": "challenges/linux-privilege-escalation/cap-setuid/Setuid-Surprise.md",
+      "new_path": "challenges/cap-setuid/Setuid-Surprise.md",
+      "old_slug": "cap-setuid",
+      "new_slug": "cap-setuid",
+      "lab": "cap"
+    },
+    {
+      "old_path": "challenges/linux-privilege-escalation/cat-linux/Cat Operations.md",
+      "new_path": "challenges/cat-linux/Cat Operations.md",
+      "old_slug": "cat-linux",
+      "new_slug": "cat-linux",
+      "lab": "cat"
+    },
+    {
+      "old_path": "challenges/linux-privilege-escalation/conversor/Root Access.md",
+      "new_path": "challenges/conversor-root-access/Root Access.md",
+      "old_slug": "conversor",
+      "new_slug": "conversor-root-access",
+      "lab": "conversor"
+    },
+    {
+      "old_path": "challenges/linux-privilege-escalation/cronos/cron-audit.md",
+      "new_path": "challenges/cronos-cron-audit/cron-audit.md",
+      "old_slug": "cronos",
+      "new_slug": "cronos-cron-audit",
+      "lab": "cronos"
+    },
+    {
+      "old_path": "challenges/linux-privilege-escalation/dog/site-maintenance.md",
+      "new_path": "challenges/dog-site-maintenance/site-maintenance.md",
+      "old_slug": "dog",
+      "new_slug": "dog-site-maintenance",
+      "lab": "dog"
+    },
+    {
+      "old_path": "challenges/linux-privilege-escalation/down/vault-recovery.md",
+      "new_path": "challenges/down-vault-recovery/vault-recovery.md",
+      "old_slug": "down",
+      "new_slug": "down-vault-recovery",
+      "lab": "down"
+    },
+    {
+      "old_path": "challenges/linux-privilege-escalation/era-signer/Signature Audit.md",
+      "new_path": "challenges/era-signer/Signature Audit.md",
+      "old_slug": "era-signer",
+      "new_slug": "era-signer",
+      "lab": "era"
+    },
+    {
+      "old_path": "challenges/linux-privilege-escalation/forge/Remote Manage.md",
+      "new_path": "challenges/forge-remote-manage/Remote Manage.md",
+      "old_slug": "forge",
+      "new_slug": "forge-remote-manage",
+      "lab": "forge"
+    },
+    {
+      "old_path": "challenges/linux-privilege-escalation/gavel-user/Gavel-User.md",
+      "new_path": "challenges/gavel-user/Gavel-User.md",
+      "old_slug": "gavel-user",
+      "new_slug": "gavel-user",
+      "lab": "gavel"
+    },
+    {
+      "old_path": "challenges/linux-privilege-escalation/headless/Syscheck.md",
+      "new_path": "challenges/htb-headless-syscheck/Syscheck.md",
+      "old_slug": "headless",
+      "new_slug": "htb-headless-syscheck",
+      "lab": "htb-headless"
+    },
+    {
+      "old_path": "challenges/linux-privilege-escalation/nibbles/sudo-monitor.md",
+      "new_path": "challenges/nibbles-sudo-monitor/sudo-monitor.md",
+      "old_slug": "nibbles",
+      "new_slug": "nibbles-sudo-monitor",
+      "lab": "nibbles"
+    },
+    {
+      "old_path": "challenges/linux-privilege-escalation/nocturnal-ispconfig/Nocturnal ISPConfig.md",
+      "new_path": "challenges/nocturnal-ispconfig/Nocturnal ISPConfig.md",
+      "old_slug": "nocturnal-ispconfig",
+      "new_slug": "nocturnal-ispconfig",
+      "lab": "nocturnal"
+    },
+    {
+      "old_path": "challenges/linux-privilege-escalation/openadmin/nano-sudo.md",
+      "new_path": "challenges/openadmin-nano-sudo/nano-sudo.md",
+      "old_slug": "openadmin",
+      "new_slug": "openadmin-nano-sudo",
+      "lab": "openadmin"
+    },
+    {
+      "old_path": "challenges/linux-privilege-escalation/photobomb/path-hijack.md",
+      "new_path": "challenges/photobomb-path-hijack/path-hijack.md",
+      "old_slug": "photobomb",
+      "new_slug": "photobomb-path-hijack",
+      "lab": "photobomb"
+    },
+    {
+      "old_path": "challenges/linux-privilege-escalation/shared-ipython/IPython Scheduled Startup.md",
+      "new_path": "challenges/shared-ipython/IPython Scheduled Startup.md",
+      "old_slug": "shared-ipython",
+      "new_slug": "shared-ipython",
+      "lab": "shared"
+    },
+    {
+      "old_path": "challenges/linux-privilege-escalation/shared-redis/Redis Lua Sandbox Escape.md",
+      "new_path": "challenges/shared-redis/Redis Lua Sandbox Escape.md",
+      "old_slug": "shared-redis",
+      "new_slug": "shared-redis",
+      "lab": "shared"
+    },
+    {
+      "old_path": "challenges/linux-privilege-escalation/shocker/sudo-perl.md",
+      "new_path": "challenges/shocker-sudo-perl/sudo-perl.md",
+      "old_slug": "shocker",
+      "new_slug": "shocker-sudo-perl",
+      "lab": "shocker"
+    },
+    {
+      "old_path": "challenges/linux-privilege-escalation/soulmate/Erlang SSH.md",
+      "new_path": "challenges/soulmate-erlang-ssh/Erlang SSH.md",
+      "old_slug": "soulmate",
+      "new_slug": "soulmate-erlang-ssh",
+      "lab": "soulmate"
+    },
+    {
+      "old_path": "challenges/linux-privilege-escalation/trick-service-recovery/Service Recovery.md",
+      "new_path": "challenges/trick-service-recovery/Service Recovery.md",
+      "old_slug": "trick-service-recovery",
+      "new_slug": "trick-service-recovery",
+      "lab": "trick"
+    },
+    {
+      "old_path": "challenges/linux-privilege-escalation/underpass/mosh.md",
+      "new_path": "challenges/underpass-mosh/mosh.md",
+      "old_slug": "underpass",
+      "new_slug": "underpass-mosh",
+      "lab": "underpass"
+    },
+    {
+      "old_path": "challenges/linux-privilege-escalation/usage/7za-listfile.md",
+      "new_path": "challenges/usage-7za-listfile/7za-listfile.md",
+      "old_slug": "usage",
+      "new_slug": "usage-7za-listfile",
+      "lab": "usage"
+    },
+    {
+      "old_path": "challenges/network-services/conversor/Conversor Access.md",
+      "new_path": "challenges/conversor-access/Conversor Access.md",
+      "old_slug": "conversor",
+      "new_slug": "conversor-access",
+      "lab": "conversor"
+    },
+    {
+      "old_path": "challenges/network-services/cronos/dns-discovery.md",
+      "new_path": "challenges/cronos-dns-discovery/dns-discovery.md",
+      "old_slug": "cronos",
+      "new_slug": "cronos-dns-discovery",
+      "lab": "cronos"
+    },
+    {
+      "old_path": "challenges/network-services/down/ssh-credential.md",
+      "new_path": "challenges/down-ssh-credential/ssh-credential.md",
+      "old_slug": "down",
+      "new_slug": "down-ssh-credential",
+      "lab": "down"
+    },
+    {
+      "old_path": "challenges/network-services/era-ftp/Credential Discovery.md",
+      "new_path": "challenges/era-ftp/Credential Discovery.md",
+      "old_slug": "era-ftp",
+      "new_slug": "era-ftp",
+      "lab": "era"
+    },
+    {
+      "old_path": "challenges/network-services/forge/SSH Foothold.md",
+      "new_path": "challenges/forge-ssh-foothold/SSH Foothold.md",
+      "old_slug": "forge",
+      "new_slug": "forge-ssh-foothold",
+      "lab": "forge"
+    },
+    {
+      "old_path": "challenges/network-services/soulmate/Erlang Credentials.md",
+      "new_path": "challenges/soulmate-erlang-credentials/Erlang Credentials.md",
+      "old_slug": "soulmate",
+      "new_slug": "soulmate-erlang-credentials",
+      "lab": "soulmate"
+    },
+    {
+      "old_path": "challenges/network-services/soulmate/SSH Foothold.md",
+      "new_path": "challenges/soulmate-ssh-foothold/SSH Foothold.md",
+      "old_slug": "soulmate",
+      "new_slug": "soulmate-ssh-foothold",
+      "lab": "soulmate"
+    },
+    {
+      "old_path": "challenges/network-services/underpass/snmp.md",
+      "new_path": "challenges/underpass-snmp/snmp.md",
+      "old_slug": "underpass",
+      "new_slug": "underpass-snmp",
+      "lab": "underpass"
+    },
+    {
+      "old_path": "challenges/network-services/union/ssh-credential-reuse.md",
+      "new_path": "challenges/union-ssh-credential-reuse/ssh-credential-reuse.md",
+      "old_slug": "union",
+      "new_slug": "union-ssh-credential-reuse",
+      "lab": "union"
+    },
+    {
+      "old_path": "challenges/sql-injection/08-camera-database/pebbles.md",
+      "new_path": "challenges/08-camera-database/pebbles.md",
+      "old_slug": "08-camera-database",
+      "new_slug": "08-camera-database",
+      "lab": "pebbles"
+    },
+    {
+      "old_path": "challenges/sql-injection/09-intense/Intense.md",
+      "new_path": "challenges/09-intense/Intense.md",
+      "old_slug": "09-intense",
+      "new_slug": "09-intense",
+      "lab": "intense"
+    },
+    {
+      "old_path": "challenges/sql-injection/10-validation/Validation.md",
+      "new_path": "challenges/10-validation/Validation.md",
+      "old_slug": "10-validation",
+      "new_slug": "10-validation",
+      "lab": "validation"
+    },
+    {
+      "old_path": "challenges/sql-injection/11-usage/blind-recovery.md",
+      "new_path": "challenges/11-usage/blind-recovery.md",
+      "old_slug": "11-usage",
+      "new_slug": "11-usage",
+      "lab": "usage"
+    },
+    {
+      "old_path": "challenges/sql-injection/12-union-qualifier/uhc-qualifier.md",
+      "new_path": "challenges/12-union-qualifier/uhc-qualifier.md",
+      "old_slug": "12-union-qualifier",
+      "new_slug": "12-union-qualifier",
+      "lab": "union"
+    },
+    {
+      "old_path": "challenges/sql-injection/cronos/admin-access.md",
+      "new_path": "challenges/cronos-admin-access/admin-access.md",
+      "old_slug": "cronos",
+      "new_slug": "cronos-admin-access",
+      "lab": "cronos"
+    },
+    {
+      "old_path": "challenges/sql-injection/gavel-pdo/Gavel-Sort-Order.md",
+      "new_path": "challenges/gavel-pdo/Gavel-Sort-Order.md",
+      "old_slug": "gavel-pdo",
+      "new_slug": "gavel-pdo",
+      "lab": "gavel"
+    },
+    {
+      "old_path": "challenges/sql-injection/shared-cookie/Checkout Cookie Injection.md",
+      "new_path": "challenges/shared-cookie/Checkout Cookie Injection.md",
+      "old_slug": "shared-cookie",
+      "new_slug": "shared-cookie",
+      "lab": "shared"
+    },
+    {
+      "old_path": "challenges/sql-injection/trick-payroll-records/Payroll Records.md",
+      "new_path": "challenges/trick-payroll-records/Payroll Records.md",
+      "old_slug": "trick-payroll-records",
+      "new_slug": "trick-payroll-records",
+      "lab": "trick"
+    },
+    {
+      "old_path": "challenges/sql-injection/zipping-broken-query/Broken Query.md",
+      "new_path": "challenges/zipping-broken-query/Broken Query.md",
+      "old_slug": "zipping-broken-query",
+      "new_slug": "zipping-broken-query",
+      "lab": "zipping"
+    },
+    {
+      "old_path": "challenges/ssrf/forge/Internal Portal.md",
+      "new_path": "challenges/forge-internal-portal/Internal Portal.md",
+      "old_slug": "forge",
+      "new_slug": "forge-internal-portal",
+      "lab": "forge"
+    },
+    {
+      "old_path": "challenges/startpoint/base/Base.md",
+      "new_path": "challenges/base/Base.md",
+      "old_slug": "base",
+      "new_slug": "base",
+      "lab": "base"
+    },
+    {
+      "old_path": "challenges/startpoint/bashed/Bashed.md",
+      "new_path": "challenges/bashed/Bashed.md",
+      "old_slug": "bashed",
+      "new_slug": "bashed",
+      "lab": "bashed"
+    },
+    {
+      "old_path": "challenges/startpoint/bike/Bike.md",
+      "new_path": "challenges/bike/Bike.md",
+      "old_slug": "bike",
+      "new_slug": "bike",
+      "lab": "bike"
+    },
+    {
+      "old_path": "challenges/startpoint/bountyhunter/BountyHunter.md",
+      "new_path": "challenges/bountyhunter/BountyHunter.md",
+      "old_slug": "bountyhunter",
+      "new_slug": "bountyhunter",
+      "lab": "bountyhunter"
+    },
+    {
+      "old_path": "challenges/startpoint/cursed-stale-policy/cursed-stale-policy.md",
+      "new_path": "challenges/cursed-stale-policy/cursed-stale-policy.md",
+      "old_slug": "cursed-stale-policy",
+      "new_slug": "cursed-stale-policy",
+      "lab": "cursed-stale-policy"
+    },
+    {
+      "old_path": "challenges/startpoint/devvortex/Devvortex.md",
+      "new_path": "challenges/devvortex/Devvortex.md",
+      "old_slug": "devvortex",
+      "new_slug": "devvortex",
+      "lab": "devvortex"
+    },
+    {
+      "old_path": "challenges/startpoint/editorial/editorial.md",
+      "new_path": "challenges/editorial/editorial.md",
+      "old_slug": "editorial",
+      "new_slug": "editorial",
+      "lab": "editorial"
+    },
+    {
+      "old_path": "challenges/startpoint/era-user/Local Access.md",
+      "new_path": "challenges/era-user/Local Access.md",
+      "old_slug": "era-user",
+      "new_slug": "era-user",
+      "lab": "era"
+    },
+    {
+      "old_path": "challenges/startpoint/funnel/Funnel.md",
+      "new_path": "challenges/funnel/Funnel.md",
+      "old_slug": "funnel",
+      "new_slug": "funnel",
+      "lab": "funnel"
+    },
+    {
+      "old_path": "challenges/startpoint/goodgames/GoodGames.md",
+      "new_path": "challenges/goodgames/GoodGames.md",
+      "old_slug": "goodgames",
+      "new_slug": "goodgames",
+      "lab": "goodgames"
+    },
+    {
+      "old_path": "challenges/startpoint/nibbles/Nibbles.md",
+      "new_path": "challenges/nibbles/Nibbles.md",
+      "old_slug": "nibbles",
+      "new_slug": "nibbles",
+      "lab": "nibbles"
+    },
+    {
+      "old_path": "challenges/startpoint/nocturnal-ssh/Nocturnal SSH.md",
+      "new_path": "challenges/nocturnal-ssh/Nocturnal SSH.md",
+      "old_slug": "nocturnal-ssh",
+      "new_slug": "nocturnal-ssh",
+      "lab": "nocturnal"
+    },
+    {
+      "old_path": "challenges/startpoint/openadmin/OpenAdmin.md",
+      "new_path": "challenges/openadmin/OpenAdmin.md",
+      "old_slug": "openadmin",
+      "new_slug": "openadmin",
+      "lab": "openadmin"
+    },
+    {
+      "old_path": "challenges/startpoint/photobomb/Photobomb.md",
+      "new_path": "challenges/photobomb/Photobomb.md",
+      "old_slug": "photobomb",
+      "new_slug": "photobomb",
+      "lab": "photobomb"
+    },
+    {
+      "old_path": "challenges/startpoint/shocker/Shocker.md",
+      "new_path": "challenges/shocker/Shocker.md",
+      "old_slug": "shocker",
+      "new_slug": "shocker",
+      "lab": "shocker"
+    },
+    {
+      "old_path": "challenges/startpoint/trick-marketing-access/Marketing Access.md",
+      "new_path": "challenges/trick-marketing-access/Marketing Access.md",
+      "old_slug": "trick-marketing-access",
+      "new_slug": "trick-marketing-access",
+      "lab": "trick"
+    },
+    {
+      "old_path": "challenges/startpoint/usage/Usage.md",
+      "new_path": "challenges/usage/Usage.md",
+      "old_slug": "usage",
+      "new_slug": "usage",
+      "lab": "usage"
+    },
+    {
+      "old_path": "challenges/xss/cat-contest/Cat Contest.md",
+      "new_path": "challenges/cat-contest/Cat Contest.md",
+      "old_slug": "cat-contest",
+      "new_slug": "cat-contest",
+      "lab": "cat"
+    },
+    {
+      "old_path": "challenges/xss/harbor-registry/Harbor-Lights.md",
+      "new_path": "challenges/harbor-registry/Harbor-Lights.md",
+      "old_slug": "harbor-registry",
+      "new_slug": "harbor-registry",
+      "lab": "django-debug-xss"
+    },
+    {
+      "old_path": "challenges/xss/headless/Report Review.md",
+      "new_path": "challenges/htb-headless-report-review/Report Review.md",
+      "old_slug": "headless",
+      "new_slug": "htb-headless-report-review",
+      "lab": "htb-headless"
+    },
+    {
+      "old_path": "challenges/xss/wondercms-review/Sea-Glass.md",
+      "new_path": "challenges/wondercms-review/Sea-Glass.md",
+      "old_slug": "wondercms-review",
+      "new_slug": "wondercms-review",
+      "lab": "wondercms-xss"
+    }
+  ]
+}

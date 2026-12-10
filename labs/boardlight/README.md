@@ -117,6 +117,14 @@ Measured from this run: image **285,143,383 bytes**, memory **110.7 MiB**, **41 
 
 **Verification scope:** This is a continuous external-client flow from the CRM admin foothold through Web RCE, credential recovery, SSH and Root escalation on the same container. VHost discovery and the initial default-credential discovery are represented by the documented starting conditions rather than separately automated in this workflow. Worker deployment is out of scope.
 
+## Desktop browser acceptance
+
+The Lab CI now runs a real Chromium browser in a temporary non-root container on an internal-only Docker network. It uses a fixed 1440×1000 desktop viewport; mobile viewport/device testing is intentionally out of scope.
+
+The browser checks the public Home/About/Services/Contact routes, navigation and service anchors, local CSS delivery, server-side contact validation (HTTP 422) and successful local inquiry persistence. It then opens the separate CRM virtual host, signs in through the native Dolibarr 17.0.0 login form, and verifies the seeded Customers, Products, Orders and Invoices pages plus the upstream Website editor. Screenshots are uploaded as the \`boardlight-desktop-browser-evidence\` CI artifact.
+
+The public marketing site remains an explicitly documented reconstruction because the original private HTML/CSS was not released. The CRM itself is the pinned upstream Dolibarr 17.0.0 application; the browser test exercises that real UI rather than a replacement dashboard.
+
 ## Acceptance and release
 
 - [PR #160](https://github.com/10010100111000/AttackBoxModule/pull/160) is merged into `main`; the release is published as `ghcr.io/10010100111000/attackbox-labs:boardlight-latest`.

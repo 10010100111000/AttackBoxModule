@@ -51,7 +51,7 @@ jobs:
           assert manifest["version"] == version
           assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
           assert pathlib.Path("labs/intense/flags/user.txt").read_text().strip() == flag
-          challenge = pathlib.Path("challenges/sql-injection/09-intense/Intense.md").read_text()
+          challenge = pathlib.Path("challenges/09-intense/Intense.md").read_text()
           assert challenge.count(f'answer: "{flag}"') == 1
           assert challenge.count("kind: flag") == 1 and "lab: intense" in challenge
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
@@ -67,7 +67,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "labs/intense/flags/releases/$RELEASE_VERSION.json" labs/intense/flags/user.txt challenges/sql-injection/09-intense/Intense.md
+          git add "labs/intense/flags/releases/$RELEASE_VERSION.json" labs/intense/flags/user.txt challenges/09-intense/Intense.md
           if ! git diff --cached --quiet; then
             git commit -m "chore(intense): generate Web Flag for $RELEASE_VERSION"
             git push origin "HEAD:$BRANCH_NAME"

@@ -59,10 +59,11 @@ Flag locations follow their actual boundaries: Web extension in a Mattermost Int
 - Single-target image build, health, service entry points and resource usage.
 - Postfix recipient/transport maps.
 - Guest ticket creation, actual SMTP verification mail in the real osTicket thread, Mattermost email verification and public team/channel access.
+- Desktop Chromium at 1440×1000: Delivery landing navigation, guest ticket-status CTA to `/view.php`, osTicket guest/account forms, ticket-thread content and wrong-contact denial, Mattermost 5.30 sign-in, team selection, first-login tour dismissal and Internal channel content.
 - Web Flag, SSH User Flag, offline bcrypt dictionary recovery and Root Flag through the real `su` path.
 - Restart persistence for the ticket thread, verified Mattermost account/channel data and SSH account.
 
-Latest final-PR-head evidence: [run 47203155375](https://github.com/10010100111000/AttackBoxModule/actions/runs/47203155375), commit `09507aa99b8ba35e32cf1aa059d8cebab45ca376`. Immutable release and generated Challenge writeups, target build/health, Postfix routing, complete Web/User/Root player chain, negative authentication cases, and restart persistence all passed.
+Latest consolidated audit-branch evidence: [CI #105](https://github.com/10010100111000/AttackBoxModule/actions/runs/47637705815), commit `4b6e71f667b90226100fcfa9f59b38f33e80342b`. Immutable release and generated Challenge writeups, target build/health, Postfix routing, complete Web/User/Root player chain, desktop Chromium frontend acceptance, and restart persistence all passed. Browser screenshots are retained in the `delivery-desktop-browser-evidence` artifact.
 
 ## Resource measurements and remaining gate
 
@@ -70,4 +71,4 @@ The optimized image measured **849,055,778 bytes (~809.7 MiB)**. Runtime in the 
 
 ## Acceptance decision
 
-**Acceptance evidence is green on the final PR head.** PR #203 remains unmerged pending the final repository-wide checks and review. No GHCR publication or Worker deployment is claimed.
+**Attack-chain, restart-persistence and desktop-browser acceptance are green on the consolidated audit branch.** PR #203 is already merged; this frontend review adds no per-Lab PR. No GHCR publication or Worker deployment is claimed.

@@ -40,7 +40,7 @@ scripts/generate_base_release.py --version 0.1.0 generates two independent rando
 - labs/base/user_flag.txt
 - labs/base/root_flag.txt
 - labs/base/flags/releases/0.1.0.json
-- the two quiz answers in challenges/startpoint/base/Base.md
+- the two quiz answers in challenges/base/Base.md
 
 Re-running the same version reuses its manifest values. A new version generates a new pair. The Dockerfile copies the User Flag to /home/john/user.txt and the Root Flag to /root/root.txt with their intended ownership and permissions.
 

@@ -12,9 +12,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 FLAGS = ROOT / "labs/dog/flags"
 NAMES = ("web", "user", "root")
 CHALLENGES = {
-    ROOT / "challenges/integrated/dog/Dog.md": NAMES,
-    ROOT / "challenges/authentication/dog/blog-access.md": ("web",),
-    ROOT / "challenges/linux-privilege-escalation/dog/site-maintenance.md": ("root",),
+    ROOT / "challenges/dog/Dog.md": NAMES,
+    ROOT / "challenges/dog-blog-access/blog-access.md": ("web",),
+    ROOT / "challenges/dog-site-maintenance/site-maintenance.md": ("root",),
 }
 PATTERN = re.compile(r"TTP\{[a-z2-7]{16}\}\Z")
 

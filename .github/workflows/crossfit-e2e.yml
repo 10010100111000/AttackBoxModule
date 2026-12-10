@@ -1,8 +1,8 @@
-name: CrossFit independent player E2E
+name: CrossFit Player and Desktop Review Acceptance
 
 on:
   push:
-    branches: [lab/crossfit]
+    branches: [lab/crossfit, audit/main-frontend-review]
     paths:
       - "labs/crossfit/**"
       - "challenges/crossfit-*/**"
@@ -20,8 +20,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: crossfit-independent-e2e
-  cancel-in-progress: false
+  group: crossfit-independent-e2e-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   crossfit-full-chain:
@@ -114,3 +114,70 @@ jobs:
       - name: Record target image size
         if: always()
         run: docker image inspect ttp-crossfit:ci --format='IMAGE_SIZE_BYTES={{.Size}}' || true
+
+  crossfit-desktop-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install desktop Chromium test dependencies
+        run: |
+          python -m pip install --no-cache-dir playwright==1.56.0
+          python -m playwright install --with-deps chromium
+
+      - name: Build target image
+        run: docker build --pull --progress=plain -t ttp-crossfit:desktop -f labs/crossfit/Dockerfile labs/crossfit
+
+      - name: Start isolated target for public-site review
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run -d \
+            --name crossfit-desktop \
+            --memory 1024m --cpus 2 --pids-limit 256 \
+            -p 127.0.0.1:8080:80 \
+            ttp-crossfit:desktop >/dev/null
+          echo "127.0.0.1 gym.trytopwn.test ftp.trytopwn.test development-test.trytopwn.test" | sudo tee -a /etc/hosts >/dev/null
+          ready=0
+          for attempt in $(seq 1 120); do
+            state=$(docker inspect -f '{{.State.Status}}' crossfit-desktop)
+            health=$(docker inspect -f '{{.State.Health.Status}}' crossfit-desktop)
+            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+              docker logs crossfit-desktop
+              echo "CrossFit desktop target failed before becoming healthy"
+              exit 1
+            fi
+            if [ "$health" = "healthy" ] && curl -fsS http://gym.trytopwn.test:8080/ >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          test "$ready" = 1
+          mkdir -p artifacts/crossfit
+
+      - name: Run desktop browser review and capture screenshots
+        env:
+          CROSSFIT_BASE_URL: http://gym.trytopwn.test:8080
+          ARTIFACT_DIR: artifacts/crossfit
+        run: python labs/crossfit/tests/browser_frontend_review.py
+
+      - name: Upload CrossFit desktop screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: crossfit-desktop-review
+          path: artifacts/crossfit
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Stop desktop review target
+        if: always()
+        run: |
+          docker logs crossfit-desktop 2>/dev/null || true
+          docker rm -f crossfit-desktop 2>/dev/null || true

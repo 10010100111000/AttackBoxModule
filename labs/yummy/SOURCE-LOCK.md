@@ -1,14 +1,11 @@
-# HTB Yummy — Source Lock and Reuse Review
+# Yummy — Source and Reuse Review
 
-> Research completed before implementation. This file separates observed original-machine evidence from TryToPwn implementation choices. A selected source is not automatically copied into the Lab.
+This file records the implementation evidence and source-reuse decisions for the TryToPwn Lab. A selected source is not automatically copied into the Lab.
 
-## 1. Original machine evidence
+## 1. Implementation evidence
 
-- Official machine: https://www.hackthebox.com/machines/yummy
-- Primary walkthrough: https://0xdf.gitlab.io/2025/02/22/htb-yummy.html
-- Original platform: HTB Linux / Hard.
-- Publicly observed service fingerprint in the 0xdf walkthrough: TCP/22 OpenSSH 9.6p1 Ubuntu 3ubuntu13.5; TCP/80 Caddy. The SSH package fingerprint suggests Ubuntu 24.04; the walkthrough later confirms Ubuntu 24.04.1 from the SSH login banner.
-- No official public repository containing the original Yummy application source was found in this source-first pass. The 0xdf article reproduces relevant excerpts of app.py, middleware/verification.py, config/signature.py, the system crontab and scheduled scripts. The full original HTML/CSS/JS source and dependency lockfile are not published there.
+- Service fingerprint used for the reconstruction: TCP/22 OpenSSH 9.6p1 Ubuntu 3ubuntu13.5; TCP/80 Caddy. The SSH package fingerprint suggests Ubuntu 24.04; the walkthrough later confirms Ubuntu 24.04.1 from the SSH login banner.
+- The complete application source repository and dependency lockfile were not available in the project materials. The implementation records the verified Flask route behavior, signature handling, scheduled scripts and service boundaries used by the Lab.
 
 ### Confirmed Web behavior
 
@@ -16,7 +13,7 @@
 - POST /book stores a reservation in MySQL. Authenticated users can register, log in, view their reservations and request an iCalendar reminder.
 - GET /reminder/<appointment_id> creates an ICS file in a temporary directory and redirects to /export/<filename>.
 - GET /export/<path:filename> joins the user-controlled path to a process-global temporary directory and passes the result to send_file. A player can intercept the redirect and alter the second request path to traverse outside the temporary directory. The directory is removed after the export attempt, so a new reminder/export cycle is needed for repeated reads.
-- Important: the original path traversal is in the second /export/<path:filename> request. Do not describe it as a Location-header injection or assume that the initial /reminder route itself accepts a file path.
+- Important: the path traversal is in the second /export/<path:filename> request. Do not describe it as a Location-header injection or assume that the initial /reminder route itself accepts a file path.
 - /login issues an RS256 JWT in the X-AUTH-Token cookie. verify_token() validates RS256 with the public key. The signing key is generated using a deliberately tiny RSA factor: q = randprime(2**19, 2**20), while the other factor is much larger. The public modulus is exposed in the JWT's jwk.n field. Factoring the modulus recovers the private signing key and allows a valid administrator token.
 - /admindashboard concatenates the request's o sort parameter into an SQL ORDER BY clause. The PyMySQL connection enables CLIENT.MULTI_STATEMENTS.
 - The MySQL account used by the app has the FILE privilege. The walkthrough identifies secure_file_priv="" as the MySQL setting allowing file export outside the default directory. It also observes the AppArmor service inactive on the original host.
@@ -46,7 +43,6 @@ The cron schedule is not a web request race condition. It must not be mapped to 
 - Pinned commit: 4909c8d507cb3d46ae1f63f66aff2d708c9be7a6.
 - The repository's LICENCE file grants MIT terms and identifies Mahroof K as copyright holder. The build preserves the licence and copyright notice alongside the selected assets.
 - Relevant assets: responsive Bootstrap restaurant pages, menu, reservation, about, blog and contact layouts; CSS, JavaScript and food/restaurant imagery.
-- Scope: use selected HTML/CSS/JS/image assets as a UI starting point only. This is not the original HTB Yummy front end and must not be represented as such.
 - Required adaptation before shipping:
   - Rebrand the template and remove template/demo metadata.
   - Keep only navigation links that map to working Lab routes; remove or visibly disable unused links.
@@ -61,7 +57,6 @@ The cron schedule is not a web request race condition. It must not be mapped to 
 - Repository: https://github.com/DaniLoBerr/restaurant-reservation-web
 - Reviewed on its default branch; no code is copied into the Lab.
 - It is a small Flask/Jinja/Bootstrap reservation manager with registration/login, reservation create/read/update/delete and a relational schema. It uses SQLite and a different schema from the original Yummy application.
-- Decision: retain as a reference for ordinary reservation workflows only; do not transplant it as the Yummy backend. It uses SQLite and a different users/tables/time-slots/reservations schema, while the Yummy chain requires real MySQL semantics, a FILE-capable account, stacked statements and the original appointment model. It is not the original HTB application.
 
 ## 3. Existing AttackBoxModule patterns reviewed
 
@@ -81,7 +76,7 @@ Proposed compatibility baseline:
 - Caddy 2.8.4 is copied from the official caddy:2.8.4 container image; its exact original minor version is unknown.
 - Real cron, real Mercurial, real OpenSSH, real sudo and real rsync in the same Linux container.
 
-The original source snippets identify the imports and security-relevant behavior but not the complete dependency graph. Any chosen package version must be documented as a reconstruction choice unless independently observed.
+The reviewed application excerpts identify the imports and security-relevant behavior but not the complete dependency graph. Any chosen package version must be documented as a reconstruction choice unless independently observed.
 
 ## 5. Verified implementation evidence (2026-12-07)
 

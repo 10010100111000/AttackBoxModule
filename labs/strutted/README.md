@@ -45,6 +45,10 @@ The Web Challenge asks for Web + User Flags. The Linux Privilege Escalation Chal
 
 The copy-link control includes an HTTP-compatible fallback. No third-party CDN is required for the site's primary pages.
 
+## Independent desktop browser review
+
+`.github/workflows/strutted-frontend-review.yml` builds the same single-container target and runs a separate Chromium browser at a 1440×1000 desktop viewport. It covers the public uploader, invalid/valid image validation, generated share link, image preview/direct retrieval, unknown-share feedback, How/About pages and the downloadable project ZIP. It uses only a synthetic image and does not execute the Struts vulnerability payload or retrieve Flags. Screenshots and a check report are uploaded as a workflow artifact.
+
 ## Runtime identities and permissions
 
 | Identity | Purpose | Expected boundary |

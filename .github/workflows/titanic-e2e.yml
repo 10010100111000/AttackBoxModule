@@ -1,4 +1,4 @@
-name: Titanic full player-path acceptance
+name: Titanic Full Player and Health Acceptance
 
 on:
   pull_request:
@@ -12,7 +12,7 @@ on:
       - "scripts/sync_challenge_writeups.py"
       - ".github/workflows/titanic-e2e.yml"
   push:
-    branches: [main, lab/htb-titanic, lab/htb-titanic-expanded]
+    branches: [main]
     paths:
       - "labs/titanic/**"
       - "challenges/titanic-booking/**"

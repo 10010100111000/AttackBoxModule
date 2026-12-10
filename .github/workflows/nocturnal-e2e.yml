@@ -2,23 +2,23 @@ name: Nocturnal single-target four-stage E2E
 
 on:
   push:
-    branches: [lab/htb-nocturnal-single-machine]
+    branches: [lab/htb-nocturnal-single-machine, audit/main-frontend-review]
     paths:
       - "labs/nocturnal/**"
-      - "challenges/idor/nocturnal-file-access/**"
-      - "challenges/command-injection/nocturnal-backup/**"
-      - "challenges/startpoint/nocturnal-ssh/**"
-      - "challenges/linux-privilege-escalation/nocturnal-ispconfig/**"
+      - "challenges/nocturnal-file-access/**"
+      - "challenges/nocturnal-backup/**"
+      - "challenges/nocturnal-ssh/**"
+      - "challenges/nocturnal-ispconfig/**"
       - "scripts/generate_nocturnal_release.py"
       - ".github/workflows/nocturnal-e2e.yml"
       - ".github/workflows/nocturnal-release.yml"
   pull_request:
     paths:
       - "labs/nocturnal/**"
-      - "challenges/idor/nocturnal-file-access/**"
-      - "challenges/command-injection/nocturnal-backup/**"
-      - "challenges/startpoint/nocturnal-ssh/**"
-      - "challenges/linux-privilege-escalation/nocturnal-ispconfig/**"
+      - "challenges/nocturnal-file-access/**"
+      - "challenges/nocturnal-backup/**"
+      - "challenges/nocturnal-ssh/**"
+      - "challenges/nocturnal-ispconfig/**"
       - "scripts/generate_nocturnal_release.py"
       - ".github/workflows/nocturnal-e2e.yml"
       - ".github/workflows/nocturnal-release.yml"
@@ -84,10 +84,10 @@ jobs:
           manifest = json.loads(pathlib.Path(f"labs/nocturnal/flags/releases/{version}.json").read_text())
           flags = manifest["flags"]
           paths = {
-              "web_idor": "challenges/idor/nocturnal-file-access/Nocturnal File Access.md",
-              "web_rce": "challenges/command-injection/nocturnal-backup/Nocturnal Backup.md",
-              "user": "challenges/startpoint/nocturnal-ssh/Nocturnal SSH.md",
-              "root": "challenges/linux-privilege-escalation/nocturnal-ispconfig/Nocturnal ISPConfig.md",
+              "web_idor": "challenges/nocturnal-file-access/Nocturnal File Access.md",
+              "web_rce": "challenges/nocturnal-backup/Nocturnal Backup.md",
+              "user": "challenges/nocturnal-ssh/Nocturnal SSH.md",
+              "root": "challenges/nocturnal-ispconfig/Nocturnal ISPConfig.md",
           }
           pattern = r"TTP\{[a-z2-7]{16}\}"
           assert manifest["version"] == version
@@ -111,15 +111,17 @@ jobs:
                   output.write(name.upper() + "=" + value + chr(10))
           print("PASS: Nocturnal Manifest = image seeds = all four Challenge answers")
           PY
-          python3 -m py_compile scripts/generate_nocturnal_release.py labs/nocturnal/scripts/seed.py labs/nocturnal/tests/acceptance.py
+          python3 -m py_compile scripts/generate_nocturnal_release.py labs/nocturnal/scripts/seed.py labs/nocturnal/tests/acceptance.py labs/nocturnal/tests/browser_acceptance.py
 
       - name: Build the real target and disposable attacker
         run: |
           set -euo pipefail
           docker build --pull --progress=plain -t ttp-nocturnal:e2e -f labs/nocturnal/Dockerfile labs/nocturnal
           docker build --pull --progress=plain -t ttp-nocturnal-attacker:e2e -f labs/nocturnal/tests/Dockerfile.attacker labs/nocturnal/tests
+          docker build --pull --progress=plain -t ttp-nocturnal-browser:e2e -f labs/nocturnal/tests/Dockerfile.browser labs/nocturnal/tests
           docker image inspect ttp-nocturnal:e2e --format 'TARGET_IMAGE_BYTES={{.Size}}'
           docker image inspect ttp-nocturnal-attacker:e2e --format 'ATTACKER_IMAGE_BYTES={{.Size}}'
+          docker image inspect ttp-nocturnal-browser:e2e --format 'BROWSER_IMAGE_BYTES={{.Size}}'
 
       - name: Run the full learner path against one isolated target
         env:
@@ -127,16 +129,21 @@ jobs:
           EXPECTED_WEB_RCE: ${{ steps.flags.outputs.WEB_RCE }}
           EXPECTED_USER: ${{ steps.flags.outputs.USER }}
           EXPECTED_ROOT: ${{ steps.flags.outputs.ROOT }}
+          NOCTURNAL_ADMIN_PASSWORD: Nocturnal-Admin-2026!
         shell: bash
         run: |
           set -euo pipefail
           network=nocturnal-e2e
           target=nocturnal-target
+          browser=nocturnal-browser
           cleanup() {
+            mkdir -p artifacts/nocturnal/browser
+            docker cp "$browser:/home/pwuser/nocturnal/artifacts/." artifacts/nocturnal/browser/ 2>/dev/null || true
+            docker logs --tail 200 "$browser" 2>/dev/null || true
             docker logs --tail 200 "$target" 2>/dev/null || true
-            docker rm -f "$target" 2>/dev/null || true
+            docker rm -f "$browser" "$target" 2>/dev/null || true
             docker network rm "$network" 2>/dev/null || true
-            docker image rm ttp-nocturnal:e2e ttp-nocturnal-attacker:e2e 2>/dev/null || true
+            docker image rm ttp-nocturnal:e2e ttp-nocturnal-attacker:e2e ttp-nocturnal-browser:e2e 2>/dev/null || true
           }
           trap cleanup EXIT
 
@@ -165,6 +172,15 @@ jobs:
           fi
 
 
+          docker run --name "$browser" --network "$network" \
+            --memory 768m --cpus 1 --pids-limit 128 --shm-size 256m \
+            -e TARGET_URL=http://nocturnal.htb \
+            -e NOCTURNAL_ADMIN_PASSWORD="$NOCTURNAL_ADMIN_PASSWORD" \
+            ttp-nocturnal-browser:e2e
+
+          mkdir -p artifacts/nocturnal/browser
+          docker cp "$browser:/home/pwuser/nocturnal/artifacts/." artifacts/nocturnal/browser/
+
           docker run --rm --name nocturnal-attacker --network "$network" \
             --network-alias nocturnal-attacker \
             --memory 1g --cpus 1 --pids-limit 128 \
@@ -174,6 +190,15 @@ jobs:
 
           docker stats --no-stream "$target" --format "Nocturnal target memory={{.MemUsage}} pids={{.PIDs}}"
           echo "PASS: one Ubuntu target, non-root network attacker, four exact Flags"
+
+      - name: Upload desktop browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nocturnal-desktop-browser-evidence
+          path: artifacts/nocturnal/browser/
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Summarize acceptance scope
         if: always()

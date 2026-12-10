@@ -39,9 +39,9 @@ The site's content, layout and illustrations are an evidence-led reconstruction.
 
 The following learner Challenges share this one Lab image and the same runtime environment:
 
-- [Bashed](../../challenges/startpoint/bashed/Bashed.md): integrated Web foothold and root cron path.
-- [Developer Console](../../challenges/code-execution/bashed/phpbash-webshell.md): focused phpbash discovery and www-data execution.
-- [Scheduled Maintenance](../../challenges/linux-privilege-escalation/bashed/root-cron.md): focused scriptmanager/root cron privilege boundary.
+- [Bashed](../../challenges/bashed/Bashed.md): integrated Web foothold and root cron path.
+- [Developer Console](../../challenges/bashed-phpbash-webshell/phpbash-webshell.md): focused phpbash discovery and www-data execution.
+- [Scheduled Maintenance](../../challenges/bashed-root-cron/root-cron.md): focused scriptmanager/root cron privilege boundary.
 
 The focused Challenges intentionally reuse the corresponding User or Root Flag from the integrated Challenge. They do not create separate Docker images or duplicate the vulnerable application.
 

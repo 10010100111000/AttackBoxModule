@@ -4,10 +4,10 @@ on:
   pull_request:
     paths:
       - "labs/trick/**"
-      - "challenges/sql-injection/trick-payroll-records/**"
-      - "challenges/file-security/trick-file-disclosure/**"
-      - "challenges/startpoint/trick-marketing-access/**"
-      - "challenges/linux-privilege-escalation/trick-service-recovery/**"
+      - "challenges/trick-payroll-records/**"
+      - "challenges/trick-file-disclosure/**"
+      - "challenges/trick-marketing-access/**"
+      - "challenges/trick-service-recovery/**"
       - "scripts/generate_trick_release.py"
       - ".github/workflows/trick-e2e.yml"
 permissions:
@@ -59,10 +59,10 @@ jobs:
           for name, path in seeds.items():
               assert path.read_text().strip() == flags[name], f"{name} image seed mismatch"
           challenges = {
-              "database": root / "challenges/sql-injection/trick-payroll-records/Payroll Records.md",
-              "file": root / "challenges/file-security/trick-file-disclosure/File Disclosure.md",
-              "user": root / "challenges/startpoint/trick-marketing-access/Marketing Access.md",
-              "root": root / "challenges/linux-privilege-escalation/trick-service-recovery/Service Recovery.md",
+              "database": root / "challenges/trick-payroll-records/Payroll Records.md",
+              "file": root / "challenges/trick-file-disclosure/File Disclosure.md",
+              "user": root / "challenges/trick-marketing-access/Marketing Access.md",
+              "root": root / "challenges/trick-service-recovery/Service Recovery.md",
           }
           for name, path in challenges.items():
               content = path.read_text()

@@ -13,7 +13,7 @@
 
 ## Challenge and writeup
 
-The learner-facing Challenge is [Harbor Lights](../../challenges/xss/harbor-registry/Harbor-Lights.md). It uses this one Lab image and one Web Flag. The discovery-led solution is in the existing [Challenge writeup](../../challenges/xss/harbor-registry/writeup.md).
+The learner-facing Challenge is [Harbor Lights](../../challenges/harbor-registry/Harbor-Lights.md). It uses this one Lab image and one Web Flag. The discovery-led solution is in the existing [Challenge writeup](../../challenges/harbor-registry/writeup.md).
 
 ## Player experience
 

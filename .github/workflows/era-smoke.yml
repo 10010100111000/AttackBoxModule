@@ -5,12 +5,12 @@ on:
     paths:
       - "labs/era/**"
       - "scripts/generate_era_release.py"
-      - "challenges/idor/era-archive/**"
-      - "challenges/authentication/era-identity/**"
-      - "challenges/network-services/era-ftp/**"
-      - "challenges/startpoint/era-user/**"
-      - "challenges/linux-privilege-escalation/era-signer/**"
-      - "challenges/integrated/era/**"
+      - "challenges/era-archive/**"
+      - "challenges/era-identity/**"
+      - "challenges/era-ftp/**"
+      - "challenges/era-user/**"
+      - "challenges/era-signer/**"
+      - "challenges/era/**"
       - ".github/workflows/era-smoke.yml"
   workflow_dispatch:
 
@@ -28,9 +28,9 @@ jobs:
           set -euo pipefail
           python3 scripts/generate_era_release.py --version 0.1.0 --check
           python3 scripts/generate_era_release.py --version 0.1.0
-          git diff --exit-code -- labs/era/flags challenges/integrated/era challenges/idor/era-archive \
-            challenges/authentication/era-identity challenges/network-services/era-ftp \
-            challenges/startpoint/era-user challenges/linux-privilege-escalation/era-signer
+          git diff --exit-code -- labs/era/flags challenges/era challenges/era-archive \
+            challenges/era-identity challenges/era-ftp \
+            challenges/era-user challenges/era-signer
       - name: Check shell syntax
         run: |
           for script in labs/era/scripts/entrypoint.sh labs/era/scripts/monitor.sh labs/era/tests/smoke.sh labs/era/tests/e2e.sh labs/era/tests/flag-targets.sh labs/era/tests/web-preview-proof.sh labs/era/tests/root-exploit-proof.sh; do

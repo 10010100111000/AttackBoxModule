@@ -7,8 +7,8 @@ on:
     paths:
       - "scripts/generate_cap_release.py"
       - "labs/cap/flags/**"
-      - "challenges/idor/cap-packet-drop/**"
-      - "challenges/linux-privilege-escalation/cap-setuid/**"
+      - "challenges/cap-packet-drop/**"
+      - "challenges/cap-setuid/**"
       - ".github/workflows/cap-release.yml"
   workflow_dispatch:
     inputs:
@@ -63,8 +63,8 @@ jobs:
           assert all(re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value) for value in flags.values())
           assert (root / "labs/cap/flags/user.txt").read_text().strip() == flags["user"]
           assert (root / "labs/cap/flags/root.txt").read_text().strip() == flags["root"]
-          packet = (root / "challenges/idor/cap-packet-drop/Packet-Drop.md").read_text()
-          full = (root / "challenges/linux-privilege-escalation/cap-setuid/Setuid-Surprise.md").read_text()
+          packet = (root / "challenges/cap-packet-drop/Packet-Drop.md").read_text()
+          full = (root / "challenges/cap-setuid/Setuid-Surprise.md").read_text()
           assert packet.count(f'answer: "{flags["user"]}"') == 1
           assert full.count(f'answer: "{flags["user"]}"') == 1
           assert full.count(f'answer: "{flags["root"]}"') == 1
@@ -85,8 +85,8 @@ jobs:
             "labs/cap/flags/releases/$RELEASE_VERSION.json" \
             labs/cap/flags/user.txt \
             labs/cap/flags/root.txt \
-            challenges/idor/cap-packet-drop/Packet-Drop.md \
-            challenges/linux-privilege-escalation/cap-setuid/Setuid-Surprise.md
+            challenges/cap-packet-drop/Packet-Drop.md \
+            challenges/cap-setuid/Setuid-Surprise.md
           if ! git diff --cached --quiet; then
             git commit -m "chore(cap): generate Flags for $RELEASE_VERSION"
             git push origin "HEAD:$BRANCH_NAME"

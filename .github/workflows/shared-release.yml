@@ -10,10 +10,10 @@ on:
       - "labs/shared/**"
       - "catalog/web-curriculum.json"
       - "labs/shared/writeup-challenges.json"
-      - "challenges/integrated/shared/**"
-      - "challenges/sql-injection/shared-cookie/**"
-      - "challenges/linux-privilege-escalation/shared-ipython/**"
-      - "challenges/linux-privilege-escalation/shared-redis/**"
+      - "challenges/shared/**"
+      - "challenges/shared-cookie/**"
+      - "challenges/shared-ipython/**"
+      - "challenges/shared-redis/**"
       - ".github/workflows/shared-release.yml"
   workflow_dispatch:
     inputs:
@@ -72,10 +72,10 @@ jobs:
           for name in names:
               assert (root / f"labs/shared/flags/{name}.txt").read_text().strip() == flags[name]
           checks = {
-              "challenges/integrated/shared/Shared.md": [flags["web"], flags["user"], flags["root"]],
-              "challenges/sql-injection/shared-cookie/Checkout Cookie Injection.md": [flags["web"]],
-              "challenges/linux-privilege-escalation/shared-ipython/IPython Scheduled Startup.md": [flags["web"], flags["user"]],
-              "challenges/linux-privilege-escalation/shared-redis/Redis Lua Sandbox Escape.md": [flags["web"], flags["user"], flags["root"]],
+              "challenges/shared/Shared.md": [flags["web"], flags["user"], flags["root"]],
+              "challenges/shared-cookie/Checkout Cookie Injection.md": [flags["web"]],
+              "challenges/shared-ipython/IPython Scheduled Startup.md": [flags["web"], flags["user"]],
+              "challenges/shared-redis/Redis Lua Sandbox Escape.md": [flags["web"], flags["user"], flags["root"]],
           }
           for filename, expected in checks.items():
               content = (root / filename).read_text()
@@ -161,10 +161,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "labs/shared/flags/releases/$RELEASE_VERSION.json" \
             labs/shared/flags/web.txt labs/shared/flags/user.txt labs/shared/flags/root.txt \
-            "challenges/integrated/shared/Shared.md" \
-            "challenges/sql-injection/shared-cookie/Checkout Cookie Injection.md" \
-            "challenges/linux-privilege-escalation/shared-ipython/IPython Scheduled Startup.md" \
-            "challenges/linux-privilege-escalation/shared-redis/Redis Lua Sandbox Escape.md" \
+            "challenges/shared/Shared.md" \
+            "challenges/shared-cookie/Checkout Cookie Injection.md" \
+            "challenges/shared-ipython/IPython Scheduled Startup.md" \
+            "challenges/shared-redis/Redis Lua Sandbox Escape.md" \
             catalog/web-curriculum.json docs/LAB_SKILL_COVERAGE.md docs/EXISTING_WEB_LAB_INVENTORY.md
           if ! git diff --cached --quiet; then
             git commit -m "chore(shared): generate baked Flags for $RELEASE_VERSION"
@@ -180,7 +180,7 @@ jobs:
           BRANCH_NAME: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          git add -A challenges/integrated/shared challenges/sql-injection/shared-cookie challenges/linux-privilege-escalation/shared-ipython challenges/linux-privilege-escalation/shared-redis
+          git add -A challenges/shared challenges/shared-cookie challenges/shared-ipython challenges/shared-redis
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

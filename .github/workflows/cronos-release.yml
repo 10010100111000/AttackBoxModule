@@ -37,11 +37,11 @@ jobs:
           git add "labs/cronos/flags/releases/$VERSION.json" \
             labs/cronos/flags/dns.txt labs/cronos/flags/sql.txt \
             labs/cronos/flags/user.txt labs/cronos/flags/root.txt \
-            challenges/integrated/cronos/Cronos.md \
-            challenges/network-services/cronos/dns-discovery.md \
-            challenges/sql-injection/cronos/admin-access.md \
-            challenges/command-injection/cronos/net-tool.md \
-            challenges/linux-privilege-escalation/cronos/cron-audit.md
+            challenges/cronos/Cronos.md \
+            challenges/cronos-dns-discovery/dns-discovery.md \
+            challenges/cronos-admin-access/admin-access.md \
+            challenges/cronos-net-tool/net-tool.md \
+            challenges/cronos-cron-audit/cron-audit.md
           if ! git diff --cached --quiet; then
             git commit -m "chore(cronos): versioned Flags $VERSION"
             git push origin "HEAD:$BRANCH"

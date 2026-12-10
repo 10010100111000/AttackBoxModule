@@ -5,15 +5,15 @@ on:
     branches: [main, fix/conversor-root-cve]
     paths:
       - 'labs/conversor/**'
-      - 'challenges/linux-privilege-escalation/conversor/**'
+      - 'challenges/conversor-root-access/**'
       - 'scripts/generate_conversor_release.py'
       - '.github/workflows/conversor-root-e2e.yml'
   pull_request:
     paths:
       - 'labs/conversor/**'
-      - 'challenges/file-security/conversor/**'
-      - 'challenges/network-services/conversor/**'
-      - 'challenges/linux-privilege-escalation/conversor/**'
+      - 'challenges/conversor/**'
+      - 'challenges/conversor-access/**'
+      - 'challenges/conversor-root-access/**'
       - 'scripts/generate_conversor_release.py'
       - 'catalog/web-curriculum.json'
       - '.github/workflows/conversor-root-e2e.yml'
@@ -32,7 +32,7 @@ jobs:
       - name: Generate disposable release Flags
         run: |
           python3 scripts/generate_conversor_release.py --version 0.2.0
-          git diff --exit-code -- labs/conversor/flags challenges/file-security/conversor challenges/network-services/conversor challenges/linux-privilege-escalation/conversor
+          git diff --exit-code -- labs/conversor/flags challenges/conversor challenges/conversor-access challenges/conversor-root-access
           python3 -m py_compile labs/conversor/tests/e2e.py
 
       - name: Build target and isolated attacker

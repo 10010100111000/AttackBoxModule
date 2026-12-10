@@ -2706,7 +2706,7 @@ LVM 中最后一个需要重点了解的组成部分是*物理卷（physical vol
 
 图 4-5 展示了卷系统的架构示意图。两个新磁盘分别为 */dev/sdb* 和 */dev/sdc*，新建的卷组命名为 `myvg`，划分的两个逻辑卷分别命名为 `mylv1` 和 `mylv2`。
 
-![图 4-5：构建逻辑卷系统](./images/f04005.webp)
+![图 4-5：构建逻辑卷系统](images/f04005.webp)
 
 *图 4-5：构建逻辑卷系统*
 
@@ -2855,7 +2855,7 @@ Do you really want to remove and DISCARD active logical volume myvg/mylv2? [y/n]
   Logical volume "mylv2" successfully removed
 ```
 
-![图 4-6：重新配置逻辑卷的结果](./images/f04006.webp)
+![图 4-6：重新配置逻辑卷的结果](images/f04006.webp)
 
 *图 4-6：重新配置逻辑卷的结果*
 

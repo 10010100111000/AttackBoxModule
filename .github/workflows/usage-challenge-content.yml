@@ -3,10 +3,10 @@ name: Usage player-facing Challenge content validation
 on:
   pull_request:
     paths:
-      - "challenges/startpoint/usage/**"
-      - "challenges/sql-injection/11-usage/**"
-      - "challenges/file-security/usage/**"
-      - "challenges/linux-privilege-escalation/usage/**"
+      - "challenges/usage/**"
+      - "challenges/11-usage/**"
+      - "challenges/usage-admin-avatar-upload/**"
+      - "challenges/usage-7za-listfile/**"
       - ".github/workflows/usage-business.yml"
       - ".github/workflows/usage-challenge-content.yml"
   workflow_dispatch:
@@ -33,7 +33,7 @@ jobs:
           )["flags"]
 
           cases = {
-              "challenges/startpoint/usage/Usage.md": {
+              "challenges/usage/Usage.md": {
                   "category": "Linux Privilege Escalation",
                   "level": "hard",
                   "tags": ["SQLi", "File Upload", "Sudo"],
@@ -41,7 +41,7 @@ jobs:
                   "titles": ["Web foothold (User Flag)", "System privilege (Root Flag)"],
                   "ports": ["TCP 80", "TCP 22"],
               },
-              "challenges/sql-injection/11-usage/blind-recovery.md": {
+              "challenges/11-usage/blind-recovery.md": {
                   "category": "Web Security",
                   "level": "hard",
                   "tags": ["SQLi"],
@@ -49,7 +49,7 @@ jobs:
                   "titles": ["Blind Recovery"],
                   "ports": ["TCP 80"],
               },
-              "challenges/file-security/usage/admin-avatar-upload.md": {
+              "challenges/usage-admin-avatar-upload/admin-avatar-upload.md": {
                   "category": "Web Security",
                   "level": "medium",
                   "tags": ["File Upload"],
@@ -57,7 +57,7 @@ jobs:
                   "titles": ["Admin Avatar Upload"],
                   "ports": ["TCP 80"],
               },
-              "challenges/linux-privilege-escalation/usage/7za-listfile.md": {
+              "challenges/usage-7za-listfile/7za-listfile.md": {
                   "category": "Linux Privilege Escalation",
                   "level": "medium",
                   "tags": ["Sudo"],
@@ -107,8 +107,8 @@ jobs:
                       f"{relative}: player-facing implementation detail {detail!r}"
                   )
 
-          admin = (root / "challenges/file-security/usage/admin-avatar-upload.md").read_text()
-          archive = (root / "challenges/linux-privilege-escalation/usage/7za-listfile.md").read_text()
+          admin = (root / "challenges/usage-admin-avatar-upload/admin-avatar-upload.md").read_text()
+          archive = (root / "challenges/usage-7za-listfile/7za-listfile.md").read_text()
           assert "前置条件" in admin and "管理后台" in admin
           assert "前置条件" in archive and "SSH" in archive and "TCP 22" in archive
 

@@ -47,9 +47,9 @@ jobs:
           root = pathlib.Path(".")
           flags = json.loads((root / f"labs/conversor/flags/releases/{version}.json").read_text())["flags"]
           paths = [
-              (root / "challenges/file-security/conversor/Conversor Web.md", "web"),
-              (root / "challenges/network-services/conversor/Conversor Access.md", "user"),
-              (root / "challenges/linux-privilege-escalation/conversor/Root Access.md", "root"),
+              (root / "challenges/conversor/Conversor Web.md", "web"),
+              (root / "challenges/conversor-access/Conversor Access.md", "user"),
+              (root / "challenges/conversor-root-access/Root Access.md", "root"),
           ]
           for key, flag in flags.items():
               assert re.fullmatch(r"TTP\{[a-f0-9]{16}\}", flag)
@@ -64,6 +64,6 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add labs/conversor/flags challenges/file-security/conversor challenges/network-services/conversor challenges/linux-privilege-escalation/conversor
+          git add labs/conversor/flags challenges/conversor challenges/conversor-access challenges/conversor-root-access
           git commit -m "release(conversor): publish Flags ${{ inputs.version }}" || echo "No release changes to commit"
           git push

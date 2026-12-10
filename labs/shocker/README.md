@@ -37,9 +37,9 @@ User and Root Flags are versioned CI release artifacts baked into the image at /
 
 Three learner-facing Challenges reuse this one Lab and the same Bash 4.3 / Apache CGI environment:
 
-- [Shocker](../../challenges/startpoint/shocker/Shocker.md): integrated User and Root path.
-- [CGI Environment](../../challenges/command-injection/shocker/cgi-shellshock.md): focused Shellshock foothold objective.
-- [Perl Maintenance](../../challenges/linux-privilege-escalation/shocker/sudo-perl.md): focused sudo/Perl privilege objective.
+- [Shocker](../../challenges/shocker/Shocker.md): integrated User and Root path.
+- [CGI Environment](../../challenges/shocker-cgi-shellshock/cgi-shellshock.md): focused Shellshock foothold objective.
+- [Perl Maintenance](../../challenges/shocker-sudo-perl/sudo-perl.md): focused sudo/Perl privilege objective.
 
 The focused Challenges intentionally reuse the same User or Root Flag as the corresponding stage of the integrated Challenge; they do not require separate target images.
 

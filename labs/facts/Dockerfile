@@ -72,7 +72,7 @@ COPY scripts/bootstrap-cms.rb /opt/factsapp/scripts/bootstrap-cms.rb
 
 RUN bundle exec rake camaleon_cms:generate_migrations \
  && mkdir -p /opt/facts-seed \
- && ssh-keygen -q -t ed25519 -a 64 -N "dragonballz" -C "trivia@facts.htb" -f /opt/facts-seed/id_ed25519 \
+ && ssh-keygen -q -t ed25519 -a 64 -N "dragonballz" -C "trivia@facts.trytopwn.test" -f /opt/facts-seed/id_ed25519 \
  && chmod 0600 /opt/facts-seed/id_ed25519
 
 FROM nginx:1.26.3-bookworm AS nginx
@@ -122,6 +122,8 @@ COPY config/nginx.conf /etc/nginx/nginx.conf
 COPY config/sshd_config /etc/ssh/sshd_config
 COPY support/minio-cms-policy.json /etc/minio/facts-cms-policy.json
 COPY support/logo.svg /opt/facts-seed/logo.svg
+COPY support/research-notes.svg /opt/facts-seed/research-notes.svg
+COPY support/claim-verification.svg /opt/facts-seed/claim-verification.svg
 COPY licenses/ /usr/share/doc/ttp-facts/licenses/
 COPY THIRD_PARTY_NOTICES.md /usr/share/doc/ttp-facts/THIRD_PARTY_NOTICES.md
 COPY flags/cms_admin.txt /opt/facts-seed/cms_admin.txt

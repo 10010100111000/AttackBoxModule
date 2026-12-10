@@ -4,11 +4,11 @@ on:
   pull_request:
     paths:
       - "labs/forge/**"
-      - "challenges/integrated/forge/**"
-      - "challenges/ssrf/forge/**"
-      - "challenges/file-security/forge/**"
-      - "challenges/network-services/forge/**"
-      - "challenges/linux-privilege-escalation/forge/**"
+      - "challenges/forge/**"
+      - "challenges/forge-internal-portal/**"
+      - "challenges/forge-ftp-file-read/**"
+      - "challenges/forge-ssh-foothold/**"
+      - "challenges/forge-remote-manage/**"
       - "scripts/generate_forge_release.py"
       - ".github/workflows/forge-e2e.yml"
       - ".github/workflows/forge-release.yml"
@@ -49,11 +49,11 @@ jobs:
           for name in ("ssrf", "ftp", "user", "root"):
               assert (lab / f"flags/{name}.txt").read_text().strip() == flags[name]
           expected = {
-              "challenges/integrated/forge/Forge.md": [flags["ssrf"], flags["ftp"], flags["user"], flags["root"]],
-              "challenges/ssrf/forge/Internal Portal.md": [flags["ssrf"]],
-              "challenges/file-security/forge/FTP File Read.md": [flags["ftp"]],
-              "challenges/network-services/forge/SSH Foothold.md": [flags["user"]],
-              "challenges/linux-privilege-escalation/forge/Remote Manage.md": [flags["root"]],
+              "challenges/forge/Forge.md": [flags["ssrf"], flags["ftp"], flags["user"], flags["root"]],
+              "challenges/forge-internal-portal/Internal Portal.md": [flags["ssrf"]],
+              "challenges/forge-ftp-file-read/FTP File Read.md": [flags["ftp"]],
+              "challenges/forge-ssh-foothold/SSH Foothold.md": [flags["user"]],
+              "challenges/forge-remote-manage/Remote Manage.md": [flags["root"]],
           }
           for filename, answers in expected.items():
               content = (root / filename).read_text()

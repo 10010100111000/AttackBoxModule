@@ -16,9 +16,9 @@ NAMES = ("user", "root")
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 CHALLENGES = {
-    ROOT / "challenges/startpoint/openadmin/OpenAdmin.md": ("user", "root"),
-    ROOT / "challenges/command-injection/openadmin/ona-xajax-rce.md": ("user",),
-    ROOT / "challenges/linux-privilege-escalation/openadmin/nano-sudo.md": ("root",),
+    ROOT / "challenges/openadmin/OpenAdmin.md": ("user", "root"),
+    ROOT / "challenges/openadmin-ona-xajax-rce/ona-xajax-rce.md": ("user",),
+    ROOT / "challenges/openadmin-nano-sudo/nano-sudo.md": ("root",),
 }
 
 

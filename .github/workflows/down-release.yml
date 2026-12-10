@@ -36,11 +36,11 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add "labs/down/flags/releases/$VERSION.json" \
             labs/down/flags/flag01.txt labs/down/flags/flag02.txt labs/down/flags/user.txt labs/down/flags/root.txt \
-            challenges/integrated/down/Down.md \
-            challenges/file-security/down/source-review.md \
-            challenges/command-injection/down/tcp-shell.md \
-            challenges/network-services/down/ssh-credential.md \
-            challenges/linux-privilege-escalation/down/vault-recovery.md
+            challenges/down/Down.md \
+            challenges/down-source-review/source-review.md \
+            challenges/down-tcp-shell/tcp-shell.md \
+            challenges/down-ssh-credential/ssh-credential.md \
+            challenges/down-vault-recovery/vault-recovery.md
           if ! git diff --cached --quiet; then
             git commit -m "chore(down): versioned four-stage Flags $VERSION"
             git push origin "HEAD:$BRANCH"

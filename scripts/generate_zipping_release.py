@@ -15,9 +15,9 @@ ARCHIVE_CONFIG = ROOT / "labs/zipping/site/shop/config.php"
 DATABASE_SEED = ROOT / "labs/zipping/db/init.sql"
 EXECUTION_SEED = ROOT / "labs/zipping/flags/user.txt"
 CHALLENGES = {
-    "flag01": ROOT / "challenges/file-security/zipping-archive-exposure/Archive Exposure.md",
-    "flag02": ROOT / "challenges/sql-injection/zipping-broken-query/Broken Query.md",
-    "flag03": ROOT / "challenges/integrated/zipping-file-to-execution/File to Execution.md",
+    "flag01": ROOT / "challenges/zipping-archive-exposure/Archive Exposure.md",
+    "flag02": ROOT / "challenges/zipping-broken-query/Broken Query.md",
+    "flag03": ROOT / "challenges/zipping-file-to-execution/File to Execution.md",
 }
 FLAG_NAMES = ("flag01", "flag02", "flag03")
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")

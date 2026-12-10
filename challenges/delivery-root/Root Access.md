@@ -24,7 +24,7 @@ SSH 服务位于 TCP 22。
 title: 获取系统管理员的 Flag
 kind: flag
 prompt: |
-  提交目标 Linux 系统管理员对应的完整 Flag。
+  提交 Delivery Web 业务阶段对应的完整 Flag。
 answer: "TTP{m5h7g3k2v6q7d4ra}"
 match: trim
 ~~~

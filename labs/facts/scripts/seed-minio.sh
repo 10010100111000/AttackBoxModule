@@ -23,6 +23,8 @@ mc mb --ignore-existing local/internal
 mc mb --ignore-existing local/randomfacts
 mc anonymous set download local/randomfacts
 mc cp /opt/facts-seed/logo.svg local/randomfacts/logo.svg
+mc cp /opt/facts-seed/research-notes.svg local/randomfacts/research-notes.svg
+mc cp /opt/facts-seed/claim-verification.svg local/randomfacts/claim-verification.svg
 mc cp /opt/facts-seed/id_ed25519 local/internal/id_ed25519
 
 mc admin policy create local facts-cms /etc/minio/facts-cms-policy.json >/dev/null 2>&1 || true
