@@ -121,7 +121,7 @@
 > 当前快照：PR #217 更新后的 main 候选快照，2026-12-05。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
 
 
-| VariaType | [pre-main-sync CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/48524358073) | 单一 Debian 12 目标；Web 专项「字体交付」与 Linux Privilege Escalation「VariaType」复用同一靶机。Portal 历史凭据修正、测试文件排除、普通交付/Cron 隔离、浏览器和完整玩家侧链均在上一 revision CI 通过；同步 main 后需重跑。原始 Flask 私有源码不可得，重建边界见 Lab README。 |
+| VariaType | [PR #266](https://github.com/10010100111000/AttackBoxModule/pull/266) / [上一 revision 浏览器与完整链 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/48524358073) | pending | 单一 Debian 12 目标；Web 专项「字体交付」与 Linux Privilege Escalation「VariaType」复用同一靶机。Portal 历史凭据修正、测试文件排除、普通交付/Cron 隔离、浏览器和完整玩家侧链均在上一 revision CI 通过；同步 main 后待重跑。原始 Flask 私有源码不可得，重建边界见 Lab README。 |
 
 ## 状态定义
 
