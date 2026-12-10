@@ -1,0 +1,36 @@
+# Previse Source Lock
+
+## Confirmed upstream observations
+
+| Component | Evidence | Locked target line |
+|---|---|---|
+| OS | Original SSH login banner reports Ubuntu 18.04.5 LTS | Ubuntu 18.04 |
+| Apache | Original HTTP Banner reports Apache/2.4.29 (Ubuntu) | Bionic Apache 2.4.29 package line; package revision to be verified in CI |
+| OpenSSH | Original SSH banner reports OpenSSH 7.6p1 Ubuntu 4ubuntu0.3 | 7.6p1 / 4ubuntu0.3 evidence; installed package revision to be measured |
+| MySQL | Independent original-machine output reports 5.7.35-0ubuntu0.18.04.1 | 5.7.35-0ubuntu0.18.04.1 |
+| PHP | Application source and Apache PHP execution are confirmed; no reliable original `php -v` capture located | PHP 7.2 Bionic package line used for compatibility; exact original revision is not claimed |
+| Python | PHP invokes `/usr/bin/python`; original script is reported as 320 bytes | Python 2 interpreter path retained; script independently reconstructed |
+
+## Application evidence
+
+The original backup file list is documented by multiple independent writeups. Publicly mirrored PHP source confirms the following behaviors:
+
+- Account pages issue a redirect for unauthenticated sessions but continue executing without `exit`.
+- `accounts.php` checks only whether a session username exists; it does not enforce an administrator role.
+- Account hashes use PHP `crypt()` with the MD5Crypt salt `$1$🧂llol$`.
+- Files are stored in the MySQL `files` table as BLOB data. Downloads are served by database ID.
+- `download.php` appends access records to `/var/www/file_access.log`.
+- `logs.php` concatenates the POST `delim` parameter into an `exec()` command.
+- `config.php` uses the local MySQL root account for the `previse` database.
+- `access_backup.sh` invokes `gzip` and `date` without absolute paths.
+
+The public source mirror has no verified redistribution license. Its files are used only as behavioral evidence; the TryToPwn application is independently authored.
+
+## Explicit reconstruction boundaries
+
+- The original complete VM image and package manifest are not available.
+- PHP's exact original patch revision and the exact original Python script bytes are not established.
+- The MySQL version is supported by an independent original-machine session transcript; the other exact package revisions must be recorded from the built image.
+- The application pages are independently reconstructed. The original UI structure and workflows are preserved where supported by evidence; static assets are locally authored and are not represented as original binaries.
+- Original public credential strings are not reused verbatim. The target uses training-only database and OS credentials, but preserves the credential leak, MD5Crypt/Unicode salt, offline recovery and SSH reuse sequence.
+- The target retains the original two privilege-boundary Flags. No SQLi, XSS, upload-to-webshell, SSRF, or other unrelated vulnerability is added.
