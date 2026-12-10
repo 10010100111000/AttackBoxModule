@@ -58,7 +58,7 @@ docker inspect --format '{{json .State.Health}}' devvortex-lab
 bash tests/smoke.sh http://127.0.0.1:8080
 ```
 
-The Lab-specific workflow `.github/workflows/devvortex-e2e.yml` uses an independent attacker container on an internal Docker network. It performs the actual HTTP disclosure, Joomla administrator login, template-editor save, command execution identity check and exact Flag retrieval. The attacker does not mount the target filesystem, use the Docker socket or call `docker exec`.
+The Lab-specific workflow `.github/workflows/devvortex-e2e.yml` uses independent attacker containers on an internal Docker network. It first derives the base domain from the public contact page and discovers the Joomla vhost through HTTP Host requests, then performs the actual configuration disclosure, Joomla administrator login, template-editor save, command execution identity check and exact Flag retrieval. The attacker does not mount the target filesystem, use the Docker socket or call `docker exec`.
 
 A successful image build, healthcheck or ordinary smoke test alone is not a full E2E pass.
 
@@ -69,6 +69,7 @@ A successful image build, healthcheck or ordinary smoke test alone is not a full
 - `scripts/start.sh`: MariaDB bootstrap, real Joomla schema and user initialization
 - `scripts/healthcheck.sh`: nginx, Joomla and MariaDB health
 - `tests/smoke.sh`: normal HTTP and Joomla disclosure regression checks
+- `tests/vhost-discovery.py`: independent HTTP Host enumeration from the public contact page
 - `exploit.py`: independent network-only player
 - `writeup.md`: Lab-level technical walkthrough and implementation notes
 - `challenges/devvortex/Devvortex.md`: player-facing Challenge with guided Questions and one Flag
