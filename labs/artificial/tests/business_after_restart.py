@@ -8,7 +8,7 @@ import re
 from urllib.parse import urlencode
 from urllib.request import HTTPCookieProcessor, Request, build_opener
 
-TARGET = os.environ.get("TARGET", "artificial.htb")
+TARGET = os.environ.get("TARGET", "artificial.trytopwn.test")
 BASE_URL = "http://" + TARGET
 USERNAME = "e2e_learner"
 PASSWORD = "e2e-temporary-password"

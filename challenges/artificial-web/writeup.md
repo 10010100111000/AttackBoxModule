@@ -4,7 +4,7 @@
 
 ## 环境与正常业务
 
-Artificial 是一台 HTB Linux 机器。公开入口是 Nginx（TCP/80）和 OpenSSH（TCP/22）；HTTP 站点使用训练域名 `artificial.htb`。正常 Web 业务包括账户注册、登录、模型上传、Dashboard 和模型推理。
+Artificial 是一台 HTB Linux 机器。公开入口是 Nginx（TCP/80）和 OpenSSH（TCP/22）；HTTP 站点使用训练域名 `artificial.trytopwn.test`。正常 Web 业务包括账户注册、登录、模型上传、Dashboard 和模型推理。
 
 TryToPwn 使用 Ubuntu 20.04 Linux Docker 目标，保留 TensorFlow CPU 2.13.1、Backrest 1.7.2 和 Restic 0.17.3。Flask 只监听 `127.0.0.1:5000`，由 Nginx 对外提供 HTTP；Backrest 只监听 `127.0.0.1:9898`，需要通过 SSH 本地端口转发访问。
 

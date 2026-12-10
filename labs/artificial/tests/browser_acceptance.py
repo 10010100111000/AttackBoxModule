@@ -7,16 +7,16 @@ from urllib.parse import urlparse
 import tensorflow as tf
 from playwright.sync_api import sync_playwright
 
-BASE = os.environ.get("ARTIFICIAL_BASE_URL", "http://artificial.htb").rstrip("/")
+BASE = os.environ.get("ARTIFICIAL_BASE_URL", "http://artificial.trytopwn.test").rstrip("/")
 OUT = Path("artifacts")
 OUT.mkdir(exist_ok=True)
 CHECKS = []
 ERRORS = []
 USERNAME = "frontend_review"
-EMAIL = "frontend_review@artificial.htb"
+EMAIL = "frontend_review@artificial.trytopwn.test"
 PASSWORD = "frontend-review-temporary-password"
 OTHER_USERNAME = "frontend_review_other"
-OTHER_EMAIL = "frontend_review_other@artificial.htb"
+OTHER_EMAIL = "frontend_review_other@artificial.trytopwn.test"
 MODEL_NAME = "frontend-review-model.h5"
 
 
@@ -70,9 +70,9 @@ def register(page, username, email, password, label):
     ok(path_is(page, "/dashboard"), label + " registration opens the dashboard")
 
 
-def build_benign_model(destination):
+def build_benign_model(destination, features=64):
     model = tf.keras.Sequential([
-        tf.keras.layers.Input(shape=(64,)),
+        tf.keras.layers.Input(shape=(features,)),
         tf.keras.layers.Dense(1, activation="linear"),
     ])
     model.save(str(destination), include_optimizer=False)
@@ -101,6 +101,19 @@ with sync_playwright() as playwright:
     layout(page, "Public home")
     no_placeholders(page, "Public home")
     shot(page, "artificial-home-desktop.png")
+
+    canonical = page.request.get(BASE + "/guide?from=portal", headers={"Host": "unconfigured.example.test"}, max_redirects=0)
+    ok(canonical.status == 302 and canonical.headers.get("location") == BASE + "/guide?from=portal",
+       "Unknown host redirects to the configured lab domain with path and query intact")
+    nav.get_by_role("link", name="User guide", exact=True).click()
+    ok(page.get_by_role("heading", name="Model evaluation guide", exact=True).is_visible(),
+       "Public navigation opens the model evaluation guide")
+    ok("64 input features" in page.locator("main").inner_text(), "Guide explains the actual demonstration input")
+    for href in set(page.locator('main a[href]').evaluate_all("nodes => nodes.map(a => a.getAttribute('href'))")):
+        ok(page.request.get(BASE + href).status == 200, "Guide return/account link resolves: " + href)
+    shot(page, "artificial-guide-desktop.png")
+    page.get_by_role("link", name="Return to the portal", exact=True).click()
+    ok(path_is(page, "/"), "Guide returns to the public portal")
 
     print("[2/6] Registration and duplicate-account feedback", flush=True)
     page.get_by_role("link", name="Register", exact=True).click()
@@ -270,6 +283,39 @@ with sync_playwright() as playwright:
     ok(protected is not None and path_is(page, "/login"),
        "Anonymous dashboard access redirects to sign-in")
     shot(page, "artificial-login-after-logout-desktop.png")
+
+    # A mislabeled ordinary file must produce useful feedback, not a server traceback.
+    go(page, "/login", "Sign in to check invalid-model feedback")
+    page.locator('input[name="username"]').fill(USERNAME)
+    page.locator('input[name="password"]').fill(PASSWORD)
+    with page.expect_navigation(wait_until="domcontentloaded", timeout=20000):
+        page.get_by_role("button", name="Login", exact=True).click()
+    malformed_name = "invalid-review-model.h5"
+    malformed = page.request.post(BASE + "/upload", multipart={
+        "model": {"name": malformed_name, "mimeType": "application/x-hdf5", "buffer": b"This is not a model file."}
+    })
+    ok(malformed.status == 200, "Invalid-content model remains visible in its owner's workspace")
+    go(page, "/dashboard", "Dashboard after invalid-content upload")
+    row = page.locator("article").filter(has_text=malformed_name)
+    with page.expect_navigation(wait_until="domcontentloaded", timeout=20000) as navigation:
+        row.get_by_role("link", name="Evaluate", exact=True).click()
+    ok(navigation.value.status == 422, "Invalid model receives a deliberate validation response")
+    ok("This model cannot be evaluated." in page.locator("main").inner_text(),
+       "Invalid model shows useful feedback without a server traceback")
+    page.get_by_role("link", name="Back", exact=True).click()
+    ok(path_is(page, "/dashboard"), "Invalid-model feedback returns to the dashboard")
+    shot(page, "artificial-dashboard-after-invalid-model.png")
+
+    wrong_shape = Path("wrong-shape-review.h5")
+    build_benign_model(wrong_shape, features=1)
+    page.request.post(BASE + "/upload", multipart={
+        "model": {"name": wrong_shape.name, "mimeType": "application/x-hdf5", "buffer": wrong_shape.read_bytes()}
+    })
+    go(page, "/dashboard", "Dashboard after incompatible-model upload")
+    with page.expect_navigation(wait_until="domcontentloaded", timeout=20000) as navigation:
+        page.locator("article").filter(has_text=wrong_shape.name).get_by_role("link", name="Evaluate", exact=True).click()
+    ok(navigation.value.status == 422, "Incompatible input dimensions receive readable validation feedback")
+    ok("64 input features" in page.locator("main").inner_text(), "Incompatible model feedback explains the required input")
 
     ok(not ERRORS, "No uncaught browser JavaScript errors" + "; ".join(ERRORS))
     report = [

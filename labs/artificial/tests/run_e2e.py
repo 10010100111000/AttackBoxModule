@@ -25,7 +25,7 @@ from urllib.request import HTTPCookieProcessor, Request, build_opener, urlopen
 import tensorflow as tf
 
 
-TARGET = os.environ.get("TARGET", "artificial.htb")
+TARGET = os.environ.get("TARGET", "artificial.trytopwn.test")
 EXPECTED = {
     "web": os.environ["EXPECTED_WEB_FLAG"],
     "database": os.environ["EXPECTED_DATABASE_FLAG"],
@@ -160,7 +160,7 @@ def model_id_from_dashboard(dashboard: str, filename: str) -> str:
 def upload_and_trigger(opener, model_path: Path):
     credentials = {
         "username": "e2e_learner",
-        "email": "e2e_learner@artificial.htb",
+        "email": "e2e_learner@artificial.trytopwn.test",
         "password": "e2e-temporary-password"
     }
     register_body = urlencode(credentials).encode("utf-8")
