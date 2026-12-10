@@ -23,6 +23,8 @@ ENV DEBIAN_FRONTEND=noninteractive TZ=Etc/UTC
 RUN set -eux; apt-get update; apt-get install -y --no-install-recommends nginx mariadb-server mariadb-client php8.1-fpm php8.1-cli php8.1-mysql php8.1-xml php8.1-mbstring php8.1-curl php8.1-zip php8.1-gd php8.1-intl curl procps; rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*.deb /var/log/apt/* /var/log/dpkg.log; mkdir -p /var/www/dev.devvortex.test /var/www/devvortex.test /run/php /var/lib/devvortex
 
 COPY --from=artifacts --chown=www-data:www-data /opt/artifacts/joomla/ /var/www/dev.devvortex.test/
+# The official Joomla distribution ships robots.txt.dist; a normal site exposes it as robots.txt.
+COPY --from=artifacts --chown=root:www-data /opt/artifacts/joomla/robots.txt.dist /var/www/dev.devvortex.test/robots.txt
 COPY config/nginx.conf /etc/nginx/sites-available/default
 COPY --from=artifacts /opt/artifacts/landing/ /var/www/devvortex.test/
 COPY site/contact.php /var/www/devvortex.test/contact.php
