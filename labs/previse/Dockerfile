@@ -23,6 +23,7 @@ COPY app/ /var/www/html/
 COPY scripts/ /opt/previse/scripts/
 COPY config/supervisord.conf /etc/supervisor/supervisord.conf
 COPY config/sshd_config /etc/ssh/sshd_config
+COPY config/mysql.cnf /etc/mysql/mysql.conf.d/zz-previse.cnf
 COPY flags/user.txt /opt/previse/seed/user.txt
 COPY flags/root.txt /opt/previse/seed/root.txt
 
