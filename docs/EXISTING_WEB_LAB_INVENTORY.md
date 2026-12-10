@@ -103,6 +103,7 @@
 
 | Facts | [PR #255](https://github.com/10010100111000/AttackBoxModule/pull/255) / [1.1.0 三 Flag / 七问答独立玩家 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47979338121) | 单一 Debian Bookworm Linux Docker 目标；Camaleon CMS 2.9.0 Mass Assignment → 受保护文件系统设置中的真实 MinIO S3 Secret Key（CMS Admin Flag）→ internal Bucket 加密 SSH 私钥 → trivia SSH / User Flag → sudo Facter 4.10.0 custom Ruby fact / Root Flag。两道 Challenge 合计 3 枚独立 Flag、7 道问答；1.1.0 独立玩家完整攻击链 E2E 通过。未发布 GHCR。 |
 | OverGraph | [四阶段完整玩家攻击链与浏览器业务回归](https://github.com/10010100111000/AttackBoxModule/actions/runs/48174360253) | 单一 Linux Docker 目标；GraphQL API Explorer / NoSQL OTP → 私有 Inbox → Chromium 浏览器链与 Operations Review → FFmpeg 2.8.4 HLS 文件读取 → SSH User → Nreport Root。四枚版本化 Flag 均由独立非 root 玩家端取得；四道 Challenge 为累计 Flag。员工注册/登录、Profile 持久化、Tasks、Inbox、Admin 公告创建/删除、Reports、Uploads、Media Management 均通过浏览器回归；双实例凭据隔离及重启持久性通过。镜像 434,039,205 bytes，稳态内存 423.2 MiB / 198 PIDs。Admin Console 与 Nreport 重建边界已记录。 |
+| VariaType | [PR #266](https://github.com/10010100111000/AttackBoxModule/pull/266) / [main-sync full-chain + browser CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/48536409886) | E2E 通过 | 单一 Debian 12 目标；Web 专项「字体交付」与 Linux Privilege Escalation「VariaType」复用同一靶机。完整 HTTP→Steve Cron→sudo/setuptools→Root SSH 玩家链、正常字体生成、Portal 浏览器流程和两枚 Flag 一致性均通过。镜像 402,442,572 bytes，稳态 77.05 MiB / 14 PIDs。原始 Flask 私有源码不可得，重建边界见 Lab README。 |
 
 ## 其余 main Lab
 
@@ -121,7 +122,7 @@
 > 当前快照：PR #217 更新后的 main 候选快照，2026-12-05。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
 
 
-| VariaType | [PR #266](https://github.com/10010100111000/AttackBoxModule/pull/266) / [上一 revision 浏览器与完整链 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/48524358073) | pending | 单一 Debian 12 目标；Web 专项「字体交付」与 Linux Privilege Escalation「VariaType」复用同一靶机。Portal 历史凭据修正、测试文件排除、普通交付/Cron 隔离、浏览器和完整玩家侧链均在上一 revision CI 通过；同步 main 后待重跑。原始 Flask 私有源码不可得，重建边界见 Lab README。 |
+
 
 ## 状态定义
 
