@@ -27,6 +27,8 @@ assert len(ref.strip()) == 40
 request("portal.variatype.test", "/", {"username": "gitbot", "password": "G1tB0t_Acc3ss_2025!"})
 dashboard = request("portal.variatype.test", "/dashboard.php")
 assert b"Welcome" in dashboard and b"gitbot" in dashboard
+files_page = request("portal.variatype.test", "/files.php")
+assert b"Project deliveries" in files_page
 
 traversal = "....//....//....//....//....//opt/variatype/app.py"
 source = request("portal.variatype.test", "/download.php?" + urllib.parse.urlencode({"f": traversal}))
