@@ -143,6 +143,9 @@ def main():
         })
         require(status == 200 and b"Welcome" in dashboard,
                 "recovered portal credentials did not open the dashboard")
+        status, files_page = http(PORTAL + "/files.php")
+        require(status == 200 and b"Project deliveries" in files_page,
+                "the authenticated client delivery listing is unavailable")
 
         # Confirm the single-pass file-read behavior through the real download route.
         traversal = "....//....//....//....//....//opt/variatype/app.py"
