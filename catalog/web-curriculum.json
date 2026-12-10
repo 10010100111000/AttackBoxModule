@@ -2217,53 +2217,6 @@
       "e2e_ci_type": "dedicated_lab_full_chain"
     },
     {
-      "id": "htb-headless",
-      "path": "labs/htb-headless",
-      "track": "web",
-      "provisional_difficulty": "intermediate",
-      "primary_category": "xss",
-      "secondary_categories": [
-        "command_injection"
-      ],
-      "validated_skills": [
-        "xss.blind",
-        "xss.cross-user-action",
-        "command_injection.basic-rce",
-        "command_injection.argument-injection"
-      ],
-      "implemented_skills": [
-        "xss.blind",
-        "xss.cross-user-action",
-        "command_injection.basic-rce",
-        "command_injection.argument-injection"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46292674223",
-      "note": "One target image backs three Challenges: integrated Headless, focused Report Review (blind User-Agent XSS -> persistent real Chromium admin context -> dashboard command injection -> User Flag), and focused Syscheck (sudo relative-path Root Flag). E2E passes the real stored XSS, browser session, authenticated command execution as dvir, and actual sudo /usr/bin/syscheck -> ./initdb.sh execution as UID 0. CI generates two distinct versioned Flags, synchronizes the release manifest, baked image seeds and all three Challenge answers; no runtime injection. Target image 325,828,215 bytes; runtime 278.1 MiB; 117 PIDs. Temporary attacker runs as UID 65534 and is not published. Only target image is a deliverable.",
-      "variant_profile": {
-        "technology": "Debian 12, Python 3.11.2, Flask 2.2.2 (reconstruction pin), Werkzeug 2.2.2, itsdangerous 2.1.2, Chromium, OpenSSH, sudo, Bash",
-        "initial_discovery": "Under-construction landing page -> support form -> inspect report behavior and request headers",
-        "key_constraint_or_mechanism": "User-Agent is concatenated into HTML rendered with Jinja safe; real Chromium reviewer uses loopback-signed admin cookie; dashboard date is passed into os.popen; sudo syscheck runs ./initdb.sh relative to caller's writable current directory",
-        "attack_path": "Recon -> support report -> blind stored XSS in User-Agent -> persistent admin browser context -> authenticated dashboard POST -> shell command injection as dvir -> User Flag -> sudo syscheck relative-path helper -> Root Flag",
-        "incremental_learning_value": "Adds blind XSS with a real cross-user browser reviewer, browser-session trust boundary, command injection, and a distinct sudo relative-path privilege escalation. User and Root goals are separate Challenges over one target image.",
-        "confidence": "single_target_real_chromium_blind_xss_command_injection_sudo_relative_path_full_e2e_passed"
-      },
-      "skill_mapping_stage": "real_user_agent_stored_xss_persistent_admin_browser_command_injection_sudo_relative_path_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
-      "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/headless-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46292674223",
-      "e2e_ci_commit": "b1004d5fd83de69c7e63e269112ea7ced57a95fb"
-    },
-    {
       "id": "horizontall",
       "path": "labs/horizontall",
       "track": "web",
@@ -2312,6 +2265,53 @@
         "challenges/horizontall-stage-one/Horizontall.md",
         "challenges/horizontall-stage-two/Follow-up Assessment.md"
       ]
+    },
+    {
+      "id": "htb-headless",
+      "path": "labs/htb-headless",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "xss",
+      "secondary_categories": [
+        "command_injection"
+      ],
+      "validated_skills": [
+        "xss.blind",
+        "xss.cross-user-action",
+        "command_injection.basic-rce",
+        "command_injection.argument-injection"
+      ],
+      "implemented_skills": [
+        "xss.blind",
+        "xss.cross-user-action",
+        "command_injection.basic-rce",
+        "command_injection.argument-injection"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46292674223",
+      "note": "One target image backs three Challenges: integrated Headless, focused Report Review (blind User-Agent XSS -> persistent real Chromium admin context -> dashboard command injection -> User Flag), and focused Syscheck (sudo relative-path Root Flag). E2E passes the real stored XSS, browser session, authenticated command execution as dvir, and actual sudo /usr/bin/syscheck -> ./initdb.sh execution as UID 0. CI generates two distinct versioned Flags, synchronizes the release manifest, baked image seeds and all three Challenge answers; no runtime injection. Target image 325,828,215 bytes; runtime 278.1 MiB; 117 PIDs. Temporary attacker runs as UID 65534 and is not published. Only target image is a deliverable.",
+      "variant_profile": {
+        "technology": "Debian 12, Python 3.11.2, Flask 2.2.2 (reconstruction pin), Werkzeug 2.2.2, itsdangerous 2.1.2, Chromium, OpenSSH, sudo, Bash",
+        "initial_discovery": "Under-construction landing page -> support form -> inspect report behavior and request headers",
+        "key_constraint_or_mechanism": "User-Agent is concatenated into HTML rendered with Jinja safe; real Chromium reviewer uses loopback-signed admin cookie; dashboard date is passed into os.popen; sudo syscheck runs ./initdb.sh relative to caller's writable current directory",
+        "attack_path": "Recon -> support report -> blind stored XSS in User-Agent -> persistent admin browser context -> authenticated dashboard POST -> shell command injection as dvir -> User Flag -> sudo syscheck relative-path helper -> Root Flag",
+        "incremental_learning_value": "Adds blind XSS with a real cross-user browser reviewer, browser-session trust boundary, command injection, and a distinct sudo relative-path privilege escalation. User and Root goals are separate Challenges over one target image.",
+        "confidence": "single_target_real_chromium_blind_xss_command_injection_sudo_relative_path_full_e2e_passed"
+      },
+      "skill_mapping_stage": "real_user_agent_stored_xss_persistent_admin_browser_command_injection_sudo_relative_path_e2e_passed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/headless-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46292674223",
+      "e2e_ci_commit": "b1004d5fd83de69c7e63e269112ea7ced57a95fb"
     },
     {
       "id": "imagery",
