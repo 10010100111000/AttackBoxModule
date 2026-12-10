@@ -122,12 +122,12 @@ host=localhost
 
 需要区分两个概念：
 
-- \`Accept: application/vnd.api+json\` 负责声明响应媒体类型；
-- \`public=true\` 是请求中的查询参数，它参与 Joomla API 路由的访问控制判断。
+- `Accept: application/vnd.api+json` 负责声明响应媒体类型；
+- `public=true` 是请求中的查询参数，它参与 Joomla API 路由的访问控制判断。
 
 这次漏洞的关键不只是“某个 API 忘记要求登录”，而是 Joomla API Router 如何合并路由默认值与客户端查询参数。
 
-先看 Joomla 4.2.7 中负责注册配置 API 路由的文件：\`plugins/webservices/config/config.php\`。其中，读取应用配置的 GET 路由将 \`public\` 默认设置为 \`false\`：
+先看 Joomla 4.2.7 中负责注册配置 API 路由的文件：`plugins/webservices/config/config.php`。其中，读取应用配置的 GET 路由将 `public` 默认设置为 `false`：
 
 ~~~php
 $getDefaults = array_merge(['public' => false], $defaults);
@@ -139,7 +139,7 @@ $routes = [
 
 这表示该路由默认不是公开接口。正常情况下，未认证请求不应直接读取应用配置。
 
-问题出在 Joomla 4.2.7 的 \`libraries/src/Router/ApiRouter.php\`。路由匹配后，程序先取得路由默认值，再将 URL 查询参数合并进去：
+问题出在 Joomla 4.2.7 的 `libraries/src/Router/ApiRouter.php`。路由匹配后，程序先取得路由默认值，再将 URL 查询参数合并进去：
 
 ~~~php
 $vars = $route->getDefaults();
@@ -149,7 +149,7 @@ $vars = $route->getDefaults();
 $vars = array_merge($vars, $query);
 ~~~
 
-PHP 的 \`array_merge()\` 在两个数组包含相同字符串键时，会使用后一个数组中的值覆盖前一个数组。因此，路由定义中的：
+PHP 的 `array_merge()` 在两个数组包含相同字符串键时，会使用后一个数组中的值覆盖前一个数组。因此，路由定义中的：
 
 ~~~php
 'public' => false
@@ -163,7 +163,7 @@ PHP 的 \`array_merge()\` 在两个数组包含相同字符串键时，会使用
 
 覆盖。原本应由服务器端路由定义控制的访问属性，变成了客户端可以自行指定的值。
 
-随后，Joomla 的 \`libraries/src/Application/ApiApplication.php\` 会根据路由变量决定是否要求 API 身份验证：
+随后，Joomla 的 `libraries/src/Application/ApiApplication.php` 会根据路由变量决定是否要求 API 身份验证：
 
 ~~~php
 if (!isset($route['vars']['public']) || $route['vars']['public'] === false) {
@@ -173,11 +173,11 @@ if (!isset($route['vars']['public']) || $route['vars']['public'] === false) {
 }
 ~~~
 
-当路由变量中的 \`public\` 保持为 \`false\` 时，匿名请求必须通过 API 登录检查；而上一步的参数覆盖使它变成了 \`true\`，程序就跳过了这道身份验证检查。未认证用户因此可以访问原本不应公开的 Web Services 数据。
+当路由变量中的 `public` 保持为 `false` 时，匿名请求必须通过 API 登录检查；而上一步的参数覆盖使它变成了 `true`，程序就跳过了这道身份验证检查。未认证用户因此可以访问原本不应公开的 Web Services 数据。
 
 这就是 CVE-2023-23752 的核心：**客户端提供的查询参数覆盖了服务器端路由的访问控制默认值，导致匿名请求绕过 API 身份验证。**
 
-Joomla 4.2.8 的修复也直接对应这个问题。新版 \`ApiRouter::parseApiRoute()\` 在合并查询参数之前，先删除客户端传入的 \`public\`：
+Joomla 4.2.8 的修复也直接对应这个问题。新版 `ApiRouter::parseApiRoute()` 在合并查询参数之前，先删除客户端传入的 `public`：
 
 ~~~php
 if (array_key_exists('public', $query)) {
@@ -185,7 +185,7 @@ if (array_key_exists('public', $query)) {
 }
 ~~~
 
-这使 \`public\` 只能由服务器端路由定义控制，不能再由 URL 查询参数覆盖。
+这使 `public` 只能由服务器端路由定义控制，不能再由 URL 查询参数覆盖。
 
 官方安全公告将 Joomla 4.0.0 至 4.2.7 列为受影响版本，修复版本为 4.2.8。因此，当前识别出的 4.2.6 落在受影响范围内。
 
