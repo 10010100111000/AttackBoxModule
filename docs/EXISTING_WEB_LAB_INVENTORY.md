@@ -112,6 +112,7 @@
 
 
 | Strutted | [PR #213](https://github.com/10010100111000/AttackBoxModule/pull/213)、[分阶段 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/47365660283)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47366366140) | configured | Web、SSH 与 tcpdump Root 阶段分别通过独立 CI；尚无一次连续 Web RCE → SSH → Root 玩家 E2E，因此保留 configured / partial。 |
+| Previse | [PR #267 merged](https://github.com/10010100111000/AttackBoxModule/pull/267) / [image-layer hardening PR #268](https://github.com/10010100111000/AttackBoxModule/pull/268) | configured | 单容器 Ubuntu 18.04；三枚 Web 教学 Flag、原题 SSH User / sudo PATH Root 两枚 Flag，三个累计 Challenge、七道 Quiz。原始玩家全链 E2E 已通过；当前复核重点为 Docker image layer 中的 Flag seed 与 SSH 凭据泄露修复，等待修复后 CI 复验。 |
 
 (../catalog/web-curriculum.json)。
 
