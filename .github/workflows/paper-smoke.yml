@@ -16,6 +16,10 @@ on:
       - "challenges/paper-web/**"
       - "challenges/paper-root/**"
 
+concurrency:
+  group: paper-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
