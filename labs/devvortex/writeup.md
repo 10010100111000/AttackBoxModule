@@ -58,7 +58,7 @@ $ curl -sS -H 'Host: dev.devvortex.test' -H 'Accept: application/vnd.api+json' '
 
 `Accept: application/vnd.api+json` 声明客户端希望接收 JSON:API 格式的响应，是内容协商要求，不是访问控制参数。漏洞的关键是 `public=true` 如何影响 Joomla API Router 的访问判断。
 
-Joomla 4.2.7 的 `plugins/webservices/config/config.php` 将应用配置 GET 路由定义为默认非公开：
+Joomla 4.2.6 的 `plugins/webservices/config/config.php` 将应用配置 GET 路由定义为默认非公开：
 
 ~~~php
 $getDefaults = array_merge(['public' => false], $defaults);
@@ -84,7 +84,7 @@ $vars = array_merge($vars, $query);
 
 ~~~php
 if (!isset($route['vars']['public']) || $route['vars']['public'] === false) {
-    if (!$this->login(['username' => ''], ['silent' => true, 'action' => 'core.login.api'])) {
+    if (!$this->login(array('username' => ''), array('silent' => true, 'action' => 'core.login.api'))) {
         throw new AuthenticationFailed();
     }
 }
@@ -104,9 +104,9 @@ if (array_key_exists('public', $query)) {
 
 源码对照：
 
-- [Joomla 4.2.7 — Config Web Services 路由定义](https://github.com/joomla/joomla-cms/blob/4.2.7/plugins/webservices/config/config.php)
-- [Joomla 4.2.7 — ApiRouter.php](https://github.com/joomla/joomla-cms/blob/4.2.7/libraries/src/Router/ApiRouter.php)
-- [Joomla 4.2.7 — ApiApplication.php](https://github.com/joomla/joomla-cms/blob/4.2.7/libraries/src/Application/ApiApplication.php)
+- [Joomla 4.2.6 — Config Web Services 路由定义](https://github.com/joomla/joomla-cms/blob/4.2.6/plugins/webservices/config/config.php)
+- [Joomla 4.2.6 — ApiRouter.php](https://github.com/joomla/joomla-cms/blob/4.2.6/libraries/src/Router/ApiRouter.php)
+- [Joomla 4.2.6 — ApiApplication.php](https://github.com/joomla/joomla-cms/blob/4.2.6/libraries/src/Application/ApiApplication.php)
 - [Joomla 4.2.8 — 修复后的 ApiRouter.php](https://github.com/joomla/joomla-cms/blob/4.2.8/libraries/src/Router/ApiRouter.php)
 - [Joomla 官方安全公告](https://developer.joomla.org/security-centre/894-20230201-core-improper-access-check-in-webservice-endpoints.html)
 响应中的 `user` 和 `password` 字段给出数据库连接账户和密码。本靶机中数据库账户名为 `lewis`，该账户密码同时被复用于 Joomla Super User 账户。数据库账户与 CMS 账户本来是不同的身份；攻击链能够继续，是因为应用部署时发生了凭据复用。
