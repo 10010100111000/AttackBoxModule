@@ -79,4 +79,15 @@ assert mapping == {
     },
 }
 
+training_password = "ilovecody112235!"
+dockerignore = (lab / ".dockerignore").read_text(encoding="utf-8")
+assert "tests" in dockerignore.splitlines(), "test fixtures must stay out of the target build context"
+runtime_paths = [lab / "Dockerfile"]
+for directory in (lab / "app", lab / "scripts", lab / "config"):
+    runtime_paths.extend(path for path in directory.rglob("*") if path.is_file())
+for path in runtime_paths:
+    assert training_password not in path.read_text(encoding="utf-8"), (
+        f"SSH training password must not be present in target runtime source: {path}"
+    )
+
 print("Previse five-Flag Manifest, Challenge progression, knowledge Quizzes and writeup mapping are consistent.")

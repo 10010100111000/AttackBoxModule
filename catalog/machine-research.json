@@ -105,7 +105,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "previse",
-    "note": "当前唯一制作目标为 HTB Previse（lab/htb-previse）。同步 main 后的 CI #87 已通过五枚 Flag 的独立玩家 E2E、正常业务与重启验收；main behind_by=0。下一步创建一个总 PR 并通过全仓 PR 回归，不提前发布 GHCR。",
+    "note": "当前唯一制作目标为 Previse。最终专用 CI #122 已通过五枚 Flag 的独立玩家全链、正常业务、桌面 Chromium、重启与镜像安全验收。PR #269 已创建，正在执行全仓回归；检查全部通过前不合并 main，不发布 GHCR。",
     "items": [
       {
         "platform": "htb",
@@ -135,13 +135,13 @@
           "command_injection.basic-rce",
           "service_pivot.ssh-credential"
         ],
-        "note": "用户批准作为 Web 基础知识面补齐系列首台。五个独立 Flag、七个事实 Quiz 和三个累计 Challenge 已完成。同步 main 后的 CI #87 已完整通过五枚 Flag 的独立非特权玩家 E2E、正常业务、负面上传控制和重启持久性；镜像 129,374,337 bytes，稳态 199.4 MiB / 38 PIDs。main b44f9aa5482fccbeb63090d41fc5cd8d6e409f58 已同步，behind_by=0。当前等待单一 PR 的全仓回归与合并，不提前发布 GHCR。",
+        "note": "五枚独立 Flag、七个事实 Quiz、三个累计 Challenge 已完成。最终专用 CI #122 通过独立非特权玩家 Web→User→Root 全链、原题 Unicode-salt MD5Crypt Web 登录与离线恢复、正常业务、桌面 Chromium、重启权限持久性、MySQL 回环隔离及镜像历史/运行文件系统凭据扫描。镜像 129,394,227 bytes，稳态 198.9 MiB / 37 PIDs。PR #269 已创建，等待全仓回归检查；不提前合并或发布 GHCR。",
         "merge_status": "e2e_passed_pending_merge",
-        "pr_number": null,
+        "pr_number": 269,
         "merge_commit": null,
         "verification": {
-          "full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48508751403",
-          "commit": "3a33db78894b47ff6d88e8424290907594a36de0",
+          "full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48519024513",
+          "commit": "76c46cc35efe98490a0dcbfaa49512de0d7eb25c",
           "flags": [
             "http_response",
             "backup",
@@ -160,24 +160,28 @@
           ],
           "normal_business": "passed",
           "negative_upload_control": "passed",
+          "original_md5crypt_web_login": "passed",
+          "desktop_browser_smoke": "passed",
+          "runtime_credential_scan": "passed; no plaintext SSH training password in image history or runtime filesystem",
           "mysql_binding": "127.0.0.1 only; no player-facing port",
-          "restart_persistence": "passed",
-          "image_bytes": 129374337,
-          "steady_state_memory": "199.4 MiB",
-          "pids": 38,
+          "restart_persistence": "passed; Flag ownership and permissions retained",
+          "image_bytes": 129394227,
+          "steady_state_memory": "198.9 MiB",
+          "pids": 37,
           "built_versions": {
             "apache": "2.4.29-1ubuntu4.27",
             "php": "7.2.24-0ubuntu0.18.04.17",
             "mysql": "5.7.42-0ubuntu0.18.04.1",
             "openssh": "7.6p1-4ubuntu0.7",
-            "python": "2.7.17-1~18.04ubuntu1.11"
+            "python": "2.7.17-1~18.04ubuntu1.11",
+            "supervisor": "3.3.1-1.1"
           },
           "main_sync": {
-            "main_sha": "b44f9aa5482fccbeb63090d41fc5cd8d6e409f58",
-            "merge_commit": "27fc8cb660c2d55d847cb18d9bc5d8da6e563b76",
+            "main_sha": "ce118e55f95f912c259e97d622fca8db3cc88961",
+            "merge_commit": "ce118e55f95f912c259e97d622fca8db3cc88961",
             "behind_by": 0
           },
-          "post_sync_full_ci": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48508751403"
+          "post_sync_full_ci": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48519024513"
         }
       },
       {
@@ -13766,7 +13770,13 @@
       "previse-user",
       "previse-root"
     ],
-    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48508751403",
-    "note": "同步 main 后的 CI #87 已通过五枚 Flag 的独立非特权玩家 E2E、正常业务、负面上传控制和重启持久性；七个问答 Quiz、三个累计 Challenge 与课程映射已同步。main behind_by=0，等待 PR-wide 回归与合并。"
+    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48519024513",
+    "note": "五枚独立 Flag、七个事实 Quiz、三个累计 Challenge 已完成。最终专用 CI #122 通过独立非特权玩家 Web→User→Root 全链、原题 Unicode-salt MD5Crypt Web 登录与离线恢复、正常业务、桌面 Chromium、重启权限持久性、MySQL 回环隔离及镜像历史/运行文件系统凭据扫描。镜像 129,394,227 bytes，稳态 198.9 MiB / 37 PIDs。PR #269 已创建，等待全仓回归检查；不提前合并或发布 GHCR。",
+    "pull_request": {
+      "number": 269,
+      "url": "https://github.com/10010100111000/AttackBoxModule/pull/269",
+      "draft": false,
+      "merged": false
+    }
   }
 }

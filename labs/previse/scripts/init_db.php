@@ -28,13 +28,7 @@ $db->query("CREATE TABLE IF NOT EXISTS files (
     upload_time TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     protected TINYINT(1) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB");
-$salt = '$1$' . "\xF0\x9F\xA7\x82" . 'llol$';
-$seedHash = crypt('ilovecody112235!', $salt);
-$expectedHash = '$1$🧂llol$DQpmdvnb7EeuO6UaqRItf.';
-if ($seedHash !== $expectedHash) {
-    fwrite(STDERR, 'The target crypt implementation did not reproduce the original m4lwhere MD5Crypt hash' . PHP_EOL);
-    exit(1);
-}
+$seedHash = '$1$🧂llol$DQpmdvnb7EeuO6UaqRItf.';
 $seed = $db->prepare('INSERT IGNORE INTO accounts (id, username, password) VALUES (1, ?, ?)');
 $username = 'm4lwhere';
 $seed->bind_param('ss', $username, $seedHash);

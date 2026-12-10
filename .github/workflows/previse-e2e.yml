@@ -81,6 +81,15 @@ jobs:
           test -z "$(docker port previse-e2e 3306/tcp)"
           docker exec previse-e2e sh -lc "ss -lnt | grep -E '127.0.0.1:3306'"
 
+      - name: Ensure runtime filesystem does not retain the plaintext SSH password
+        run: |
+          docker exec previse-e2e sh -ec '
+            if grep -R -F "ilovecody112235!" /etc /opt /var/www /home /root 2>/dev/null; then
+              echo "Plaintext SSH password was found in the target runtime filesystem" >&2
+              exit 1
+            fi
+          '
+
       - name: Target-runtime syntax checks
         run: |
           docker exec previse-e2e sh -lc 'find /var/www/html -name "*.php" -exec php -l {} \;'
@@ -103,6 +112,14 @@ jobs:
             -w /workspace \
             kalilinux/kali-last-release \
             bash -lc 'apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y python3 python3-requests python3-paramiko john util-linux && runuser -u nobody -- python3 labs/previse/tests/player_e2e.py'
+
+      - name: Desktop browser business-flow smoke
+        run: |
+          docker run --rm --network host --ipc=host \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            -w /workspace \
+            mcr.microsoft.com/playwright/python:v1.56.0-noble \
+            bash -lc 'pip install --disable-pip-version-check playwright==1.56.0 && python labs/previse/tests/browser_smoke.py'
 
       - name: Restart target and verify persistence
         run: |

@@ -12,8 +12,8 @@
 | Python | PHP 调用 /usr/bin/python；原题脚本据公开资料为 320 bytes | 2.7.17-1~18.04ubuntu1.11 | 保留 Python 2 解释器路径；日志脚本独立重建，不复制原始字节 |
 | Supervisor | 原题进程管理器版本无可靠证据 | 3.3.1-1.1 | 仅用于单容器多服务生命周期管理，不属于原题漏洞链 |
 
-版本数据来自独立玩家 E2E CI #84：
-https://github.com/10010100111000/AttackBoxModule/actions/runs/48506206461
+版本数据来自最终独立玩家 E2E CI #122：
+https://github.com/10010100111000/AttackBoxModule/actions/runs/48519024513
 
 ## 原题与源码来源
 
@@ -49,33 +49,25 @@ https://github.com/10010100111000/AttackBoxModule/actions/runs/48506206461
 - 三枚额外教学 Flag 分别位于受保护 302 响应体、数据库中的可下载备份归档、www-data 私有目录；它们是 TryToPwn 扩展，不属于原始 HTB Flag。原题 User / Root 两个权限边界保留。
 - 不添加 SQLi、XSS、SSRF、XXE、上传 Web Shell 或其他原题没有的漏洞。
 
-## 当前验收证据
+## 最终验收证据
 
-- 独立非特权攻击端完整取得五枚 Flag：HTTP response、backup、www-data、User、Root。
-- 验证正常账户创建/登录、Files 上传/下载、日志导出、备份下载、MySQL 回环绑定和上传文件不可执行。
-- 验证容器重启后的账户、上传文件、User Flag 与 Root 提权状态持久性。
-- CI #88：同步 main 后的独立玩家全链 E2E、重启持久性、构建、健康检查和版本记录全部通过。
-- 实测镜像：129,374,337 bytes；稳态运行内存：199.4 MiB；进程数：38。
-- CI 提交：e8389a8af285613969040b4baad338d77076f557。
+- 最终专用 CI #122：https://github.com/10010100111000/AttackBoxModule/actions/runs/48519024513
+- 独立非特权玩家完整取得五枚独立 Flag：HTTP response、backup、www-data、User、Root。
+- 七道事实 Quiz 与三个累计 Challenge 的 Flag/答案/Writeup 映射通过一致性检查。
+- 正常业务通过：登录、账户创建及校验、Files 上传/下载/删除、备份保护、状态统计、comma/space/tab 日志导出、登出。
+- 真实桌面 Chromium smoke 通过：登录、导航、下载、上传、删除、状态页、日志导出和登出。
+- 验证原题 m4lwhere Unicode-salt MD5Crypt 哈希可通过 PHP 登录、可离线恢复，并可复用到真实 SSH。
+- 验证容器重启后的账户、上传文件、User/Root 访问与 Flag 文件权限持久性。
+- MySQL 仅绑定 127.0.0.1，不向玩家网络发布 3306。
+- 镜像：129,394,227 bytes；稳态内存：198.9 MiB；进程数：37。
+- 实测组件版本：Apache 2.4.29-1ubuntu4.27；PHP 7.2.24-0ubuntu0.18.04.17；MySQL 5.7.42-0ubuntu0.18.04.1；OpenSSH 7.6p1-4ubuntu0.7；Python 2.7.17-1~18.04ubuntu1.11；Supervisor 3.3.1-1.1。
+- 验收提交：76c46cc35efe98490a0dcbfaa49512de0d7eb25c。
 
-main 已同步；同步后的 CI #88 已通过。下一步创建单一正式 PR 并等待全仓回归检查；目前没有发布 GHCR 镜像。
-## Main branch synchronization
+## 镜像层与凭据安全
 
-- Latest main synchronized from b44f9aa5482fccbeb63090d41fc5cd8d6e409f58.
-- Merge commit: 27fc8cb660c2d55d847cb18d9bc5d8da6e563b76.
-- The Previse branch is now based on the current main history; `behind_by` is 0.
-- Post-sync Lab CI #88 passed on the synchronized branch; the final PR-wide regression checks remain pending.
-
-## Post-merge image-layer hardening
-
-A post-merge source review found that the original Dockerfile placed the SSH training password in a chpasswd build command and copied Flag seed files into an image layer before deleting them. Deleting files in a later Docker layer does not remove their bytes from earlier layers.
-
-The follow-up hardening changes both boundaries:
-
-- The image now uses a two-stage previse-base / final build.
-- Flag seed files are supplied to the final build step through read-only BuildKit bind mounts. They are installed only at their intended runtime locations and are never committed as seed-file layers.
-- The SSH account's /etc/shadow entry is populated with a SHA-512 crypt hash; the plaintext password is no longer part of the Dockerfile or image build history.
-- The Previse CI checks docker history --no-trunc and fails if the SSH training password appears in a build command.
-- The existing independent player E2E continues to verify SSH password authentication, User Flag access, and the sudo PATH Root boundary.
-
-The original password remains in the isolated E2E wordlist because the test must deterministically verify the intended offline recovery path; that test fixture is not copied into the target image.
+- Flag 种子通过只读 BuildKit bind mounts 提供给最终构建步骤，只安装到目标运行时的预期位置，不再先 COPY 到独立镜像层再删除。
+- SSH 账户在镜像构建时通过 SHA-512 crypt 哈希设置；init_db.php 直接写入原题公开的 MD5Crypt 哈希，不再包含 SSH 明文口令。
+- .dockerignore 排除整个 tests/ 目录；测试字典、玩家 E2E 和重启脚本不会进入靶机镜像。
+- CI 检查 docker history --no-trunc 与运行时 /etc、/opt、/var/www、/home、/root，均不得包含 SSH 训练明文口令。
+- config.php 中的 MySQL 连接凭据仍然是刻意保留的原题配置泄露目标；它与 SSH 训练口令不同，并由玩家从实际可下载的站点备份中发现。
+- GHCR 未发布；自动 push 发布规则排除 Previse，只有显式 workflow dispatch 才能发布。没有 Worker 或生产 VPN 变更。
