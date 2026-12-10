@@ -46,7 +46,7 @@ The immutable release is recorded in `flags/releases/0.1.0.json`. The target ima
 
 ## Verification
 
-<badge>Verified</badge>
+**Verified**
 
 The dedicated workflow [VariaType build and runtime smoke #48507682950](https://github.com/10010100111000/AttackBoxModule/actions/runs/48507682950) passed on commit `3718761e7a28b2bad0548744e967fc60b43b1925`.
 
