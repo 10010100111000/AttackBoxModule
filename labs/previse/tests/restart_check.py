@@ -8,7 +8,7 @@ import requests
 
 LAB = Path(__file__).resolve().parents[1]
 BASE = "http://127.0.0.1:18080"
-PASSWORD = "PreviseTrainingUser2026!"
+PASSWORD = "ilovecody112235!"
 MANIFEST = json.loads((LAB / "flags/releases/0.1.0.json").read_text())
 USER_FLAG = MANIFEST["flags"]["user"]
 ROOT_FLAG = MANIFEST["flags"]["root"]
