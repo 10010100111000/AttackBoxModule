@@ -1,10 +1,15 @@
 # Horizontall — single-container Linux Lab
 
-**Status:** Latest CI run `48405055109` passed. It builds the Docker image and validates versioned Flags/Challenge mappings, public-site/API behavior, Strapi admin bootstrap/login, reset-token bootstrap state, rejection of an ordinary invalid recovery code, vulnerable source fingerprints, the real Bookshelf 0.15.2 `Sync.first()` object-filter behavior, SSH access and local forwarding, Laravel debug disclosure, Ignition route registration and a benign solution write, Flag permissions/content, listener boundaries and restart recovery.
+**Latest engineering CI:** run [#48462820569](https://github.com/10010100111000/AttackBoxModule/actions/runs/48462820569) passed on commit `546b7db270a7f52783e827bd780e74cb694ec6a3`.
 
-**Acceptance boundary:** this is build/runtime and component-behavior acceptance, not full exploit-chain acceptance. The real Strapi HTTP password-reset flow, plugin-install command injection, and Ignition PHAR deserialization to Root Flag have not yet been verified end-to-end. No PR has been opened; no image has been published.
+**Verified scope:** versioned Flag/Challenge mapping, neutral Challenge copy and approved taxonomy tags, Docker build, runtime health, public site/API behavior, Strapi admin bootstrap/login and protected route, Bookshelf 0.15.2 object-filter behavior, vulnerable-source fingerprints, SSH key access and local forwarding, Laravel debug disclosure, Ignition route/health checks, benign solution write, Flag permissions/content, listener boundaries and restart recovery.
 
-**CVE-2019-18818 backend behavior:** Bookshelf 0.15.2 `Sync.first()` removes plain-object attributes from its search criteria. The CI test calls the installed method and confirms object criteria are omitted while string criteria remain. In this one-admin fixture, this explains why the SQL-backed query can return the first administrator without a reset-token predicate. This test verifies the ORM behavior only; the HTTP reset route and subsequent administrator login still require end-to-end verification.
+**Acceptance boundary:** engineering/runtime acceptance only. The real Strapi HTTP password-reset exploit, authenticated plugin-install command injection to the `strapi` process, and Ignition PHAR deserialization to the Root Flag remain **unverified end-to-end**. The passing CI must not be represented as full-chain acceptance.
+
+**Latest resource sample:** image size `525515143` bytes; steady-state memory `230.7 MiB`; `51` PIDs. These are GitHub Actions runner measurements, not a production-host benchmark.
+
+**Release status:** no PR opened and no image published. Keep the branch isolated until the missing player-side stages are validated and the branch is reconciled with the current `main`.
+
 ## Evidence-backed attack path
 
 1. Inspect the public static site and its JavaScript bundle. Discover the API virtual host instead of receiving it in the initial Challenge prompt.
