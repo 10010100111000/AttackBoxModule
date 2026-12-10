@@ -44,7 +44,7 @@ https://github.com/10010100111000/AttackBoxModule/actions/runs/48506206461
 - 原始完整 VM、原始包清单和可验证的完整原始 siteBackup.zip 均不可获得。
 - PHP 原题精确 patch 版本和原始 Python 脚本完整字节仍未确认；当前构建版本必须按上表披露。
 - MySQL 原题版本 5.7.35 与构建版本 5.7.42 不同；OpenSSH 原题包修订号 4ubuntu0.3 与构建版本 4ubuntu0.7 不同。二者都保留原题上游主版本线，但不宣称字节级复刻。
-- 原题 m4lwhere MD5Crypt 哈希与公开可恢复口令被保留，以维持 Unicode salt、离线恢复和 SSH 凭据复用学习路径。数据库 root 凭据和 Flag 使用 TryToPwn 重建环境专用值。
+- 原题 m4lwhere MD5Crypt 哈希与公开 Writeup 记录的离线恢复路径被保留，以维持 Unicode salt、离线恢复和 SSH 凭据复用学习路径；本文件不记录明文口令。数据库 root 凭据和 Flag 使用 TryToPwn 重建环境专用值。
 - MySQL 只监听 127.0.0.1，不映射到玩家网络。玩家只能沿真实 Web 执行路径访问它。
 - 三枚额外教学 Flag 分别位于受保护 302 响应体、数据库中的可下载备份归档、www-data 私有目录；它们是 TryToPwn 扩展，不属于原始 HTB Flag。原题 User / Root 两个权限边界保留。
 - 不添加 SQLi、XSS、SSRF、XXE、上传 Web Shell 或其他原题没有的漏洞。
