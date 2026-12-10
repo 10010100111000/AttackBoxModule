@@ -62,4 +62,4 @@ The run verifies:
 
 The player-side test does not use `docker exec`, container filesystem mounts, direct database access or a test-only Flag endpoint to retrieve either Flag. Docker is used only by the workflow to build, start, inspect health and clean up the target.
 
-The original private Flask application source was not publicly available; the ordinary application glue is an independent reconstruction. The vulnerable FontTools, FontForge and setuptools components are genuine upstream implementations at the pinned affected versions. The Lab is ready for PR review; no merge or GHCR publication has been performed.
+The original private Flask application source was not publicly available; the ordinary application glue is an independent reconstruction. The vulnerable FontTools, FontForge and setuptools components are genuine upstream implementations at the pinned affected versions. PR #266 is open for review. No merge or GHCR publication has been performed.
