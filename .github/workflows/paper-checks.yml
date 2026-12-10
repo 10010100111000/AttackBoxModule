@@ -20,6 +20,10 @@ on:
       - "challenges/paper-root/**"
       - "scripts/sync_challenge_writeups.py"
 
+concurrency:
+  group: paper-checks-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
