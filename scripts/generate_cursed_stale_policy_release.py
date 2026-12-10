@@ -49,12 +49,46 @@ def main() -> None:
 
     FLAG_FILE.write_text(flag + "\n", encoding="utf-8")
     content = CHALLENGE.read_text(encoding="utf-8")
-    answer_re = re.compile(r'(?m)^answer: "([^"]+)"$')
-    updated, count = answer_re.subn(f'answer: "{flag}"', content)
-    if count != 1:
-        raise SystemExit(f"expected exactly one Challenge Flag answer, found {count}")
-    if not re.search(r"(?m)^lab: cursed-stale-policy$", updated):
+    if not re.search(r"(?m)^lab: cursed-stale-policy$", content):
         raise SystemExit("Challenge is not mapped to cursed-stale-policy")
+
+    # A Challenge can contain several Guided Mode Questions. Only the answer
+    # belonging to the single kind: flag Quiz is the versioned Flag.
+    quiz_parts = content.split("~~~quiz")
+    if len(quiz_parts) < 2:
+        raise SystemExit("Challenge does not contain any Quiz blocks")
+
+    updated_parts = [quiz_parts[0]]
+    flag_quiz_count = 0
+    for part in quiz_parts[1:]:
+        block, separator, remainder = part.partition("~~~")
+        if not separator:
+            raise SystemExit("Challenge contains an unclosed Quiz block")
+
+        kind_match = re.search(r"(?m)^kind:\\s*([a-z]+)\\s*$", block)
+        if not kind_match or kind_match.group(1) not in {"question", "flag"}:
+            raise SystemExit("Quiz block has a missing or unsupported kind")
+
+        if kind_match.group(1) == "flag":
+            flag_quiz_count += 1
+            answer_re = re.compile(r'(?m)^answer:\\s*"[^"]*"\\s*
+    print(f"Cursed Stale Policy release {version}: {action}; baked bot-cookie Flag and Challenge answer synchronized")
+    print("Flag value is intentionally not printed.")
+
+
+if __name__ == "__main__":
+    main()
+)
+            block, count = answer_re.subn(f'answer: "{flag}"', block)
+            if count != 1:
+                raise SystemExit(f"expected exactly one answer in the Flag Quiz, found {count}")
+
+        updated_parts.append(block + separator + remainder)
+
+    if flag_quiz_count != 1:
+        raise SystemExit(f"expected exactly one kind: flag Quiz, found {flag_quiz_count}")
+
+    updated = "~~~quiz".join(updated_parts)
     CHALLENGE.write_text(updated, encoding="utf-8")
 
     print(f"Cursed Stale Policy release {version}: {action}; baked bot-cookie Flag and Challenge answer synchronized")
