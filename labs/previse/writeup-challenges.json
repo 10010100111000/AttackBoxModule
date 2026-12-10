@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "challenges": {
+    "previse-web": [
+      "http-response",
+      "backup-disclosure",
+      "www-data"
+    ],
+    "previse-user": [
+      "http-response",
+      "backup-disclosure",
+      "www-data",
+      "user-flag"
+    ],
+    "previse-root": [
+      "http-response",
+      "backup-disclosure",
+      "www-data",
+      "user-flag",
+      "root-flag"
+    ]
+  }
+}

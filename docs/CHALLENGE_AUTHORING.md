@@ -6,6 +6,7 @@
 
 - 阅读已实现的业务功能、真实漏洞机制、可访问入口、实际 Flag 数据与有关证据；不要只读原版 Writeup 然后发明当前镜像没有的服务。
 - 一个 Lab 可以有任意数量的 Challenge、Flag 阶段和 Quiz，不设固定数量或 Web→User→Root 顺序。先列出各 Challenge 的**考察边界、目标、对应 Quiz/Flag**，分别写题面。Web 专项可以不包括同一 Lab 的 SSH/Root 阶段，也可以包含多个独立 Web/业务 Flag。
+- **Flag 应标记真实、可独立验证的业务或权限边界**；一台 Lab 可以有多个前置 Flag，后续 Challenge 可以累计复用前面的 Flag。若某个知识节点没有自然、可信的独立取旗位置，不要为了凑阶段植入假 Flag，改用 `kind: question` 的事实问答 Quiz 检查理解。Flag 和问答 Quiz 都应服务于学习节奏，而不是单纯增加数量。
 - **Challenge 的目录与名称独立于 Lab**：新题采用 `challenges/<challenge-slug>/<自定义显示名称>.md` 平铺路径。Challenge slug 是唯一的目录标识，显示名称来自文件名，可以与 Lab 名称完全不同，也不必在多道题之间使用相同命名前缀；实际靶机关联以 YAML 中的 `lab: <lab-slug>` 为准。一个 Lab 的多道 Challenge 可以共享 Flag 或前置阶段。
 - Challenge 对玩家提供的是**业务场景和任务目标**，完整漏洞路径仅属于 Writeup。不要通过措辞、链接或 Tag 暴露隐藏页面、精确参数、漏洞 payload 或真实 Flag 文件。
 - 可以有奇怪、鼓励、挑战、轻微嘲讽等不同文风，但应符合该业务背景；**不要所有题都照搬“这是一个网站，请你寻找漏洞”的模板**。

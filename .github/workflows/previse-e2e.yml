@@ -1,0 +1,124 @@
+name: Previse image and player E2E
+
+on:
+  push:
+    branches:
+      - lab/htb-previse
+    paths:
+      - "labs/previse/**"
+      - "challenges/previse-web/**"
+      - "challenges/previse-root/**"
+      - "challenges/previse-user/**"
+      - "catalog/web-curriculum.json"
+      - "catalog/machine-research.json"
+      - ".github/workflows/previse-e2e.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "labs/previse/**"
+      - "challenges/previse-web/**"
+      - "challenges/previse-user/**"
+      - "challenges/previse-root/**"
+      - "catalog/web-curriculum.json"
+      - "catalog/machine-research.json"
+      - ".github/workflows/previse-e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  previse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Python E2E dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-venv
+          python3 -m venv .venv
+          . .venv/bin/activate
+          pip install --disable-pip-version-check requests paramiko
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+
+      - name: Validate versioned Flags
+        run: python3 labs/previse/tests/manifest_check.py
+
+      - name: Validate generated Challenge writeups
+        run: python3 scripts/sync_challenge_writeups.py --lab previse --check
+
+      - name: Build the single-container target
+        run: docker build --pull -t trytopwn/previse:e2e -f labs/previse/Dockerfile labs/previse
+
+      - name: Start target
+        run: docker run -d --name previse-e2e -p 18080:80 -p 12222:22 trytopwn/previse:e2e
+
+      - name: Wait for target health and check private database binding
+        run: |
+          for attempt in $(seq 1 60); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' previse-e2e)"
+            if [ "$status" = "healthy" ]; then
+              break
+            fi
+            if [ "$status" = "unhealthy" ]; then
+              docker logs previse-e2e
+              exit 1
+            fi
+            sleep 3
+          done
+          test "$(docker inspect --format='{{.State.Health.Status}}' previse-e2e)" = "healthy"
+          test -z "$(docker port previse-e2e 3306/tcp)"
+          docker exec previse-e2e sh -lc "ss -lnt | grep -E '127.0.0.1:3306'"
+
+      - name: Target-runtime syntax checks
+        run: |
+          docker exec previse-e2e sh -lc 'find /var/www/html -name "*.php" -exec php -l {} \;'
+          docker exec previse-e2e php -l /opt/previse/scripts/init_db.php
+          docker exec previse-e2e python -m py_compile /opt/scripts/log_process.py
+          for script in labs/previse/scripts/entrypoint.sh labs/previse/scripts/access_backup.sh labs/previse/scripts/healthcheck.sh; do bash -n "$script"; done
+
+      - name: Record installed target component versions
+        run: |
+          docker exec previse-e2e dpkg-query -W -f='${binary:Package}=${Version}\n' apache2 libapache2-mod-php7.2 php7.2-cli php7.2-mysql mysql-server-5.7 openssh-server python2.7-minimal supervisor
+          docker exec previse-e2e php -v | head -n 1
+          docker exec previse-e2e python --version
+          docker exec previse-e2e mysql --version
+          docker exec previse-e2e sh -lc '/usr/sbin/sshd -V 2>&1 || true'
+
+      - name: Independent non-root player path
+        run: |
+          docker run --rm --network host \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            -w /workspace \
+            kalilinux/kali-last-release \
+            bash -lc 'apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y python3 python3-requests python3-paramiko john util-linux && runuser -u nobody -- python3 labs/previse/tests/player_e2e.py'
+
+      - name: Restart target and verify persistence
+        run: |
+          docker restart previse-e2e
+          for attempt in $(seq 1 60); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' previse-e2e)"
+            if [ "$status" = "healthy" ]; then
+              break
+            fi
+            sleep 3
+          done
+          test "$(docker inspect --format='{{.State.Health.Status}}' previse-e2e)" = "healthy"
+          python3 labs/previse/tests/restart_check.py
+
+      - name: Measure target image
+        run: |
+          docker image inspect trytopwn/previse:e2e --format='image_bytes={{.Size}}'
+          docker stats --no-stream previse-e2e
+
+      - name: Target logs
+        if: always()
+        run: docker logs previse-e2e || true
+
+      - name: Remove target
+        if: always()
+        run: docker rm -f previse-e2e || true

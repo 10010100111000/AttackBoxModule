@@ -71,8 +71,9 @@
       "by_status": {
         "candidate_recorded": 84,
         "existing_lab": 46,
-        "not_reviewed": 207,
-        "e2e_passed_pending_merge": 4
+        "not_reviewed": 206,
+        "e2e_passed_pending_merge": 4,
+        "implementation_in_progress": 1
       }
     },
     "offsec_pg_linux": {
@@ -103,9 +104,82 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": "forgot",
-    "note": "Forgot is implementation-complete on its dedicated branch. Full CI #92 passed the independent two-Flag player chain, Host-header reset callback, Varnish authenticated cache disclosure, SSH access, exact TensorFlow Root Flag read/Manifest comparison, TensorFlow 2.6.4 patched-source negative control, normal business and restart persistence. Image 614,384,547 bytes; steady-state 430.0 MiB / 262 PIDs. Fast CI #33, Web Curriculum #2183, Writeup #468, image smoke #2086 and OverGraph regression #172 passed on the synchronized PR head. PR #263 is open; all 19 PR-triggered workflows passed and merge is awaiting explicit approval. Latest main 84b5e43 is the first parent of sync commit 544cb20; branch is 0 commits behind. No GHCR image has been published; Worker deployment and production VPN routing/ACL are not claimed.",
+    "recommended_next": "previse",
+    "note": "当前唯一制作目标为 HTB Previse（lab/htb-previse）。同步 main 后的 CI #87 已通过五枚 Flag 的独立玩家 E2E、正常业务与重启验收；main behind_by=0。下一步创建一个总 PR 并通过全仓 PR 回归，不提前发布 GHCR。",
     "items": [
+      {
+        "platform": "htb",
+        "id": "previse",
+        "name": "Previse",
+        "status": "e2e_passed_pending_merge",
+        "priority": "P0",
+        "queue_order": 1,
+        "scope": "faithful_single_machine_reconstruction",
+        "source_url": "https://www.hackthebox.com/machines/previse",
+        "writeup_url": "https://0xdf.gitlab.io/2022/01/08/htb-previse.html",
+        "research_plan": "docs/research/HTB_PREVISE_RESEARCH.md",
+        "source_lock": "labs/previse/SOURCE-LOCK.md",
+        "branch": "lab/htb-previse",
+        "intended_stages": [
+          "Protected account-page 302 response body contains a reconstruction-only HTTP response review Flag",
+          "Downloadable database-backed site backup contains a reconstruction-only deployment-note Flag and the original-style PHP/configuration evidence",
+          "A real PHP exec() parameter injection yields www-data and a reconstruction-only private service-identity Flag",
+          "The disclosed MySQL credential exposes a Unicode-salt MD5Crypt account hash; offline recovery and credential reuse yield SSH User Flag",
+          "The sudo-authorized backup script resolves gzip/date through a PATH the user can control, yielding Root Flag"
+        ],
+        "skill_mapping": [
+          "auth_session.login-bypass",
+          "information_disclosure.backup-files",
+          "information_disclosure.config-leak",
+          "information_disclosure.chain-credential",
+          "command_injection.basic-rce",
+          "service_pivot.ssh-credential"
+        ],
+        "note": "用户批准作为 Web 基础知识面补齐系列首台。五个独立 Flag、七个事实 Quiz 和三个累计 Challenge 已完成。同步 main 后的 CI #87 已完整通过五枚 Flag 的独立非特权玩家 E2E、正常业务、负面上传控制和重启持久性；镜像 129,374,337 bytes，稳态 199.4 MiB / 38 PIDs。main b44f9aa5482fccbeb63090d41fc5cd8d6e409f58 已同步，behind_by=0。当前等待单一 PR 的全仓回归与合并，不提前发布 GHCR。",
+        "merge_status": "e2e_passed_pending_merge",
+        "pr_number": null,
+        "merge_commit": null,
+        "verification": {
+          "full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48508751403",
+          "commit": "3a33db78894b47ff6d88e8424290907594a36de0",
+          "flags": [
+            "http_response",
+            "backup",
+            "www_data",
+            "user",
+            "root"
+          ],
+          "knowledge_quizzes": [
+            "HTTP 302",
+            "Location",
+            "config.php",
+            "www-data",
+            "PHP exec()",
+            "MD5Crypt",
+            "PATH"
+          ],
+          "normal_business": "passed",
+          "negative_upload_control": "passed",
+          "mysql_binding": "127.0.0.1 only; no player-facing port",
+          "restart_persistence": "passed",
+          "image_bytes": 129374337,
+          "steady_state_memory": "199.4 MiB",
+          "pids": 38,
+          "built_versions": {
+            "apache": "2.4.29-1ubuntu4.27",
+            "php": "7.2.24-0ubuntu0.18.04.17",
+            "mysql": "5.7.42-0ubuntu0.18.04.1",
+            "openssh": "7.6p1-4ubuntu0.7",
+            "python": "2.7.17-1~18.04ubuntu1.11"
+          },
+          "main_sync": {
+            "main_sha": "b44f9aa5482fccbeb63090d41fc5cd8d6e409f58",
+            "merge_commit": "27fc8cb660c2d55d847cb18d9bc5d8da6e563b76",
+            "behind_by": 0
+          },
+          "post_sync_full_ci": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48508751403"
+        }
+      },
       {
         "platform": "htb",
         "id": "forgot",
@@ -553,24 +627,18 @@
         }
       }
     ],
-    "selected_next_new_lab": "oouch",
+    "selected_next_new_lab": "previse",
     "active_lab": {
-      "id": "oouch",
-      "branch": "lab/htb-oouch",
-      "status": "pr_ready_for_review",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47752519387",
+      "id": "previse",
+      "branch": "lab/htb-previse",
+      "status": "implementation_in_progress",
+      "evidence": null,
       "challenges": [
-        "oouch-web",
-        "oouch-user",
-        "oouch-root"
+        "previse-web",
+        "previse-root"
       ],
-      "note": "PR #249 is ready for review. PR-head Run #111 passed full player-path, normal business, Flag, filesystem visibility, curriculum and generated writeup checks. The dedicated target image build #1936 passed. No merge or GHCR publication has occurred.",
-      "pull_request": {
-        "number": 249,
-        "url": "https://github.com/10010100111000/AttackBoxModule/pull/249",
-        "draft": true,
-        "merged": false
-      }
+      "note": "Source First 已完成初步证据核对；单容器目标和两个渐进 Challenge 已建立。构建与独立玩家 E2E 尚待执行。",
+      "pull_request": null
     }
   },
   "inventories": {
@@ -7586,13 +7654,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "07 Aug 2021",
-        "status": "not_reviewed",
+        "status": "e2e_passed_pending_merge",
         "existing_lab_id": null,
-        "priority": null,
-        "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "priority": "P0",
+        "queue_order": 1,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "五枚 Flag 的独立非特权玩家 E2E 与重启持久性已通过同步 main 后的 CI #87；main behind_by=0。等待 PR-wide 回归与合并。",
         "tags": [
           "execute-after-redirect",
           "burp",
@@ -7604,10 +7672,13 @@
           "path-hijack",
           "hashcat",
           "sudo",
-          "sqli",
-          "sqli-insert",
           "youtube",
-          "oscp-like-v2"
+          "oscp-like-v2",
+          "http-redirect",
+          "authentication-bypass",
+          "information-disclosure",
+          "ssh",
+          "md5crypt"
         ],
         "writeup_url": "https://0xdf.gitlab.io/2022/01/08/htb-previse.html"
       },
@@ -13685,6 +13756,17 @@
     "next_phase": "single_machine_reconstruction_then_evidence_based_consolidation",
     "user_approved_exception": "The frozen candidate set is not expanded proactively. A single additional source machine may be added only after explicit user approval; HTB CodePartTwo was explicitly approved on 2026-12-05."
   },
-  "selected_next_new_lab": "forgot",
-  "active_lab": null
+  "selected_next_new_lab": "previse",
+  "active_lab": {
+    "id": "previse",
+    "branch": "lab/htb-previse",
+    "status": "e2e_passed_pending_merge",
+    "challenges": [
+      "previse-web",
+      "previse-user",
+      "previse-root"
+    ],
+    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48508751403",
+    "note": "同步 main 后的 CI #87 已通过五枚 Flag 的独立非特权玩家 E2E、正常业务、负面上传控制和重启持久性；七个问答 Quiz、三个累计 Challenge 与课程映射已同步。main behind_by=0，等待 PR-wide 回归与合并。"
+  }
 }
