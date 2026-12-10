@@ -4,7 +4,10 @@ if ($db->connect_error) {
     fwrite(STDERR, $db->connect_error . PHP_EOL);
     exit(1);
 }
-$db->query("CREATE DATABASE IF NOT EXISTS previse CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+if (!$db->query("CREATE DATABASE IF NOT EXISTS previse CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci")) {
+    fwrite(STDERR, $db->error . PHP_EOL);
+    exit(1);
+}
 $db->select_db('previse');
 $db->query("CREATE TABLE IF NOT EXISTS accounts (
     id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -21,30 +24,8 @@ $db->query("CREATE TABLE IF NOT EXISTS files (
     upload_time TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     protected TINYINT(1) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB");
-$seedHash = crypt('PreviseTrainingUser2026!', '$1$🧂llol
-$seed = $db->prepare('INSERT IGNORE INTO accounts (id, username, password) VALUES (1, ?, ?)');
-$username = 'm4lwhere';
-$seed->bind_param('ss', $username, $seedHash);
-$seed->execute();
-$seed->close();
-$archive = file_get_contents('/opt/previse/siteBackup.zip');
-$name = 'siteBackup.zip';
-$size = strlen($archive);
-$user = 'm4lwhere';
-$protected = 1;
-$check = $db->prepare('SELECT id FROM files WHERE name = ? AND protected = 1 LIMIT 1');
-$check->bind_param('s', $name);
-$check->execute();
-$exists = $check->get_result()->num_rows > 0;
-$check->close();
-if (!$exists) {
-    $insert = $db->prepare('INSERT INTO files (name, size, data, user, protected) VALUES (?, ?, ?, ?, ?)');
-    $insert->bind_param('sissi', $name, $size, $archive, $user, $protected);
-    $insert->execute();
-    $insert->close();
-}
-$db->close();
-);
+$salt = '$1$' . "\xF0\x9F\xA7\x82" . 'llol$';
+$seedHash = crypt('PreviseTrainingUser2026!', $salt);
 $seed = $db->prepare('INSERT IGNORE INTO accounts (id, username, password) VALUES (1, ?, ?)');
 $username = 'm4lwhere';
 $seed->bind_param('ss', $username, $seedHash);
