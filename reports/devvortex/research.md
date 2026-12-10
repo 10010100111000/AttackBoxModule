@@ -37,7 +37,7 @@ Joomla 官方文档说明标准 robots.txt 会列出管理目录、API 和其他
 
 ## CVE-2023-23752 的源码级根因
 
-对照 Joomla 4.2.7 与 4.2.8 的源码差异后，可以明确定位到 API 路由变量合并：
+对照 Joomla 4.2.6 与 4.2.8 的源码差异后，可以明确定位到 API 路由变量合并：
 
 1. `plugins/webservices/config/config.php` 为 GET `v1/config/application` 路由设置 `public => false`。
 2. Joomla 4.2.7 的 `libraries/src/Router/ApiRouter.php::parseApiRoute()` 先读取路由默认值，再执行 `array_merge($vars, $query)`。查询字符串中的同名 `public` 键会覆盖路由默认值。
@@ -48,9 +48,9 @@ Joomla 官方文档说明标准 robots.txt 会列出管理目录、API 和其他
 
 源码对照：
 
-- [Joomla 4.2.7 — Config Web Services 路由定义](https://github.com/joomla/joomla-cms/blob/4.2.7/plugins/webservices/config/config.php)
-- [Joomla 4.2.7 — ApiRouter.php](https://github.com/joomla/joomla-cms/blob/4.2.7/libraries/src/Router/ApiRouter.php)
-- [Joomla 4.2.7 — ApiApplication.php](https://github.com/joomla/joomla-cms/blob/4.2.7/libraries/src/Application/ApiApplication.php)
+- [Joomla 4.2.7 — Config Web Services 路由定义](https://github.com/joomla/joomla-cms/blob/4.2.6/plugins/webservices/config/config.php)
+- [Joomla 4.2.7 — ApiRouter.php](https://github.com/joomla/joomla-cms/blob/4.2.6/libraries/src/Router/ApiRouter.php)
+- [Joomla 4.2.7 — ApiApplication.php](https://github.com/joomla/joomla-cms/blob/4.2.6/libraries/src/Application/ApiApplication.php)
 - [Joomla 4.2.8 — 修复后的 ApiRouter.php](https://github.com/joomla/joomla-cms/blob/4.2.8/libraries/src/Router/ApiRouter.php)
 
 ## 公开 Writeup 对照
