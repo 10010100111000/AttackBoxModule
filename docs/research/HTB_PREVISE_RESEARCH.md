@@ -38,7 +38,12 @@ HTB 官方简介明确描述了 Execute After Redirect、PHP `exec()` 命令注�
 对照公开源码镜像后，已确认：
 
 - `accounts.php` 只检查 `$_SESSION['user']` 是否存在，未检查管理员角色；重定向后没有 `exit`，因此未认证请求仍会继续渲染并处理账户创建表单。
-- 账户密码使用 PHP `crypt($password, '$1$🧂llol
+- 账户密码采用 PHP crypt() 的 MD5Crypt 方案，并使用 Unicode salt。
+- Files 页面将上传文件存入 MySQL BLOB，不会把上传内容写入可执行 Webroot。
+- 下载功能按数据库记录返回文件，并记录文件访问行为。
+- 站点备份包含应用配置；日志导出功能将用户输入带入 PHP 外部命令执行边界。
+- sudo 备份脚本通过 PATH 搜索 gzip 与 date，构成原题的主机权限边界。
+
 ## 2. 真实攻击链
 
 ### Web 阶段
@@ -117,39 +122,37 @@ HTB 官方简介明确描述了 Execute After Redirect、PHP `exec()` 命令注�
 
 不引入额外目标主机，不依赖 Worker 主机能力，不使用 host network、Docker socket、特权容器或容器逃逸。MySQL 不应映射到玩家网络；玩家必须通过真实 Web/命令执行链访问它。
 
-## 6. Source First 与待核实事项
+## 6. Source First 与实现状态
 
-已确认原题是自定义 PHP 应用，不是一个可直接安装的知名 CMS。已找到多个公开 Writeup 和一个公开源码镜像，可用于交叉核对页面行为、SQL 字段与漏洞条件。源码镜像未发现可确认的再分发许可证，因此只作为行为证据；TryToPwn 页面与脚本采用独立实现，不复制原始 PHP 文件或静态资源。
+Previse 是自定义 PHP 应用，不是可直接安装的知名 CMS。公开 Writeup、原题服务 Banner、备份文件清单和公开源码镜像用于交叉核对行为。公开源码镜像没有确认的再分发许可证，因此 TryToPwn 只重建可观察行为，不直接复制其 PHP 源码或静态资源。
 
-实施前仍须核实：
+原题版本与当前构建版本的差异已记录在 labs/previse/SOURCE-LOCK.md。原题 MySQL 5.7.35、OpenSSH 4ubuntu0.3；当前 Bionic 构建实测 MySQL 5.7.42、OpenSSH 4ubuntu0.7。Apache 上游版本保持 2.4.29。PHP 的精确原题版本没有可靠证据，当前构建使用 PHP 7.2.24 Bionic 包。
 
-- 原始 `siteBackup.zip` 的完整文件集合、静态资源版本与原始许可仍未完全确认；当前实现会生成包含 TryToPwn 自己源码的等价备份文件。
-- 原题 Ubuntu 18.04.5 LTS、MySQL 5.7.35 和 OpenSSH 7.6p1-4ubuntu0.3 已有原机公开证据；构建使用可获得的 Bionic 维护包；Apache 2.4.29 已确认到上游版本。PHP 与 Python 精确 patch 版本仍未找到原机证据。
-- PHP 与 Python 精确 patch 版本，以及 Apache 的 Ubuntu 包修订号；不能把重建包版本冒充原机证据。
-- `accounts.php` 的实际角色创建逻辑与权限条件。
-- MySQL schema、账户哈希格式、Unicode salt 编码和凭据恢复路径。
-- `log_process.py` 的真实参数处理与输出行为。
-- sudoers 中的 PATH/secure_path 行为，以及 `access_backup.sh` 的精确内容。
-- 单容器内多进程启动、持久化和健康检查策略。
+CI #84 已通过独立非特权玩家侧完整攻击链：五枚 Flag 全部经真实 HTTP / 权限边界取得；正常账户、文件上传下载、日志导出、站点备份、数据库私有绑定和容器重启持久性检查均通过。实测镜像 129,398,006 bytes，稳态内存 198.7 MiB，37 PIDs。
 
-如无法获得原始完整 VM 或某个原始包版本，必须在 SOURCE-LOCK 中记录公开证据、重建部分与偏差。不能伪称字节级原机复刻。
+证据：https://github.com/10010100111000/AttackBoxModule/actions/runs/48506206461
 
-## 7. Flag 与 Challenge 规划原则
+原始完整 VM、完整原始备份二进制和 PHP/Python 的精确原机 patch 版本仍不可获得；这些属于明确记录的重建边界，不得声称字节级复刻。
 
-原题有两枚独立 Flag：`m4lwhere` 的 User Flag 与 root 的 Root Flag。默认保留这两个真实权限边界，不为增加 Web Challenge 数量而凭空插入 Web Flag。公开保留原题公开的 m4lwhere MD5Crypt 哈希及其 RockYou 密码 `ilovecody112235!`，以维持 Unicode salt、离线恢复和 SSH 凭据复用的原始学习路径。数据库 root 凭据与 Flag 使用 TryToPwn 重建环境专用值。
+## 7. Flag 与渐进式 Challenge
 
-Challenge 的拆分要在完整应用与利用路径实现后决定。可以采用一个累计 Web-to-Root Challenge，也可以在确有独立教学目标时拆分；重复引用同一枚 Flag 不会形成新的独立取旗目标。所有实际开放的 Flag（包括训练扩展）均须由独立、非特权玩家端通过对应的真实 HTTP/权限边界取得，并与 Manifest 和所有渐进式 Challenge 答案精确比对。没有合适独立 Flag 的知识节点使用 `kind: question` 的问答 Quiz，不为凑数制造 Flag。
+本 Lab 共五枚独立 Flag：HTTP response、backup、www-data、User、Root。前三枚是 TryToPwn 教学扩展，后两枚保留原题 User / Root 权限边界。
 
-## 8. 制作验收门
+Challenge 按累计阶段复用同一 Lab：Previse Web 包含前三枚 Flag；Previse User 在前三枚基础上增加 User Flag；Previse Root 再增加 Root Flag。每个 Challenge 保留前置阶段的 Quiz 和 Flag，不复制目标容器。
 
-1. Source First：源码、静态资源、版本、许可证和重建边界记录完成。
-2. 正常业务：登录/登出、账户、Files、上传/下载、日志和状态页完成桌面浏览器验收。
-3. 漏洞真实性：302 响应体、认证缺陷、备份源代码泄露、数据库凭据、真实 PHP `exec()` 命令注入、MySQL 凭据读取、哈希恢复、SSH 和 sudo PATH 行为均由真实组件实现。
-4. Flag：版本化 Manifest、镜像种子、权限和 Challenge 答案一致。
-5. 玩家侧 E2E：独立非 root 攻击端完成 Web → User → Root，并精确读取两枚 Flag。
-6. 负面控制：正常上传的文件不可被当作可执行 PHP；错误 delimiter 被接受/拒绝的行为必须与真实实现一致；MySQL 不可从目标外部直接访问。
-7. 工程 CI：构建、启动、健康检查、资源测量、重启持久化、写作生成、课程映射和全仓回归通过。
-8. PR：所有验收完成后再创建/更新正式 PR；不提前发布 GHCR，不做 Worker 部署。
+没有合适独立 Flag 的概念节点使用 kind: question 的事实问答 Quiz。目前包括 HTTP 302、Location 头、config.php、www-data、PHP exec()、MD5Crypt 和 PATH。Quiz 用于检查理解，不伪装成漏洞利用或新的 Flag 阶段。
+
+所有五枚 Flag 均由独立非特权玩家端经各自真实 HTTP / 权限边界取得，并与版本化 Manifest 和渐进 Challenge 答案一致。三枚教学 Flag 的位置、权限和重建性质在 SOURCE-LOCK 中明确披露。
+
+## 8. 制作验收状态
+
+1. Source First：公开原题证据、组件版本差异、许可证边界和独立重建范围已记录。
+2. 正常业务：登录/登出、账户、Files 上传/下载、日志导出、状态页与备份下载已纳入验收。
+3. 真实漏洞链：Execute After Redirect、备份/配置泄露、PHP 外部命令执行、MySQL Unicode MD5Crypt、SSH 凭据复用和 sudo PATH 权限边界均由真实组件实现。
+4. Flag / Quiz：五枚 Flag、渐进 Challenge、知识问答、Manifest 和 writeup 映射由自动检查验证。
+5. 玩家侧 E2E：CI #84 已完整通过五枚 Flag 的独立非特权玩家路径。
+6. 持久性与负面控制：CI #84 已通过容器重启检查和上传文件不可执行检查。
+7. 后续工作：同步 main 当前五个提交，解决 catalog 冲突并执行全仓回归；通过后再创建正式 PR。暂不发布 GHCR，不执行 Worker 部署。
 
 ## 9. 与 Web 基础课程的关系
 
