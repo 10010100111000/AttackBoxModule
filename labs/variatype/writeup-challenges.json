@@ -1,7 +1,11 @@
 {
   "schema_version": 1,
   "challenges": {
+    "variatype-web": [
+      "web-foothold"
+    ],
     "variatype": [
+      "web-foothold",
       "user-flag",
       "root-flag"
     ]

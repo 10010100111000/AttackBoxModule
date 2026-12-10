@@ -68,3 +68,23 @@ match: trim
 5. 新 Challenge 的路径、同级 writeup 和阶段标题在发布前固定；发布后的更名需评估进度兼容性。
 
 Code 的合法多题示例：`challenges/code/Code.md`、`challenges/code-editor/一行不差.md`、`challenges/code-night-shift/夜班守则.md`。三道题的 Challenge slug 和显示名称各自独立，都可以绑定 `lab: code`，并按需复用同一 Lab 的 Flag。
+
+
+## 无 Flag 的知识问答 Quiz
+
+不需要独立 Flag 的知识目标可以使用 kind: question，不要为了填充阶段而制造虚假 Flag：
+
+~~~~text
+~~~quiz
+title: 确认 Web 服务的执行身份
+kind: question
+prompt: |
+  提交处理请求的 Linux 账户名称。
+answer: "www-data"
+match: trim
+hint: |
+  关注实际处理请求的服务进程身份。
+~~~
+~~~~
+
+此类 Quiz 可以对应 Lab 母稿中的普通学习阶段 ID，并由 writeup-challenges.json 单独映射；题解说明证据与判断过程，不生成或复用 Flag。

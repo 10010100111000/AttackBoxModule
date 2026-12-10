@@ -25,7 +25,7 @@ MANIFEST_NAME = "writeup-challenges.json"
 
 
 def parse_sections(text: str) -> tuple[str, dict[str, str]]:
-    """Keep the common introduction and each uniquely named, ordered Flag stage."""
+    """Keep the common introduction and each uniquely named, ordered learning stage (Flag or no-Flag question)."""
     common = None
     stages: dict[str, str] = {}
     active = None

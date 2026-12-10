@@ -8,7 +8,7 @@ $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = $_POST['username'] ?? '';
     $password = $_POST['password'] ?? '';
-    if (isset($USERS[$username]) && hash_equals($USERS[$username], $password)) {
+    if (isset($USERS[$username]) && password_verify($password, $USERS[$username])) {
         $_SESSION['user'] = $username;
         header('Location: /dashboard.php');
         exit();

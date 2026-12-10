@@ -1,7 +1,8 @@
 #!/bin/bash
 # Variatype Font Processing Pipeline
 # Author: Steve Rodriguez <steve@variatype.test>
-# Only accepts filenames with letters, digits, dots, hyphens, and underscores.
+# Only client-prefixed submissions and the validation-job archive are processed; generated deliveries stay in the portal.
+# Only outer filenames with letters, digits, dots, hyphens, and underscores are accepted.
 set -euo pipefail
 
 UPLOAD_DIR="/var/www/portal.variatype.test/public/files"
@@ -18,8 +19,9 @@ SAFE_NAME_REGEX='^[a-zA-Z0-9._-]+$'
 found_any=0
 for ext in "${EXTENSIONS[@]}"; do
     for file in $ext; do
-        found_any=1
         [[ -f "$file" ]] || continue
+        [[ "$file" == client-* || "$file" == validation-job.zip ]] || continue
+        found_any=1
         [[ -s "$file" ]] || { log "SKIP (empty): $file"; continue; }
         if [[ ! "$file" =~ $SAFE_NAME_REGEX ]]; then
             log "QUARANTINE: Filename contains invalid characters: $file"
@@ -47,4 +49,4 @@ except Exception as e:
         mv "$file" "$PROCESSED_DIR/" 2>/dev/null || log "WARNING: Could not move $file"
     done
 done
-if [[ $found_any -eq 0 ]]; then log "No eligible submissions found."; fi
+if [[ $found_any -eq 0 ]]; then log "No eligible client submissions found."; fi

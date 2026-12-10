@@ -1,75 +1,71 @@
 # VariaType — TryToPwn Lab
 
-VariaType is a single-container Linux reconstruction of the retired HTB VariaType machine. It retains the original font-foundry workflow: a public Flask font generator, a PHP client-validation portal, a shared delivery directory, a scheduled FontForge validation worker, SSH access and a privileged validator installer.
+VariaType is a single-container Linux reconstruction of the retired HTB VariaType machine. It retains a public Flask font generator, a PHP client-validation portal, a shared delivery workflow, a scheduled FontForge validation worker, SSH access and a privileged validator installer.
 
 ## Player entry points
 
-- TCP/80 — Nginx virtual hosts `variatype.test` and `portal.variatype.test`.
-- TCP/22 — OpenSSH for the local `steve` account and root public-key access.
+- TCP/80 — Nginx virtual hosts variatype.test and portal.variatype.test.
+- TCP/22 — OpenSSH; password authentication is disabled.
 - The public application accepts DesignSpace documents and TTF/OTF master fonts.
-- The client portal provides sign-in, a dashboard, delivery listing and file download.
+- The client portal provides sign-in, a dashboard, delivery listing, file review and download.
 
 Add both names to the player's hosts file, pointing to the Lab target:
 
-```text
+~~~text
 <TARGET_IP> variatype.test portal.variatype.test
-```
+~~~
+
+## Challenges
+
+The same target backs two Challenges with different learning objectives:
+
+- **字体交付 — Web Security**: a no-Flag knowledge question verifies the Linux identity used by PHP-FPM. It covers the public Web foothold and stops before the Linux account pivot.
+- **VariaType — Linux Privilege Escalation**: the cumulative challenge includes the Web foothold, the Steve operator Flag and the Root administrator Flag.
+
+The Web question is not backed by an artificial intermediate Flag. Both real account Flags remain versioned in release 0.1.0. Existing Flag Quiz titles and order are preserved for learner-history compatibility.
 
 ## Runtime layout
 
 - Nginx serves the PHP portal and proxies the main site to Gunicorn/Flask on loopback.
-- Flask runs as `variatype`; PHP-FPM runs as `www-data`.
-- Both applications share `/var/www/portal.variatype.test/public/files`.
-- Cron runs `/home/steve/bin/process_client_submissions.sh` as `steve` every two minutes.
+- Flask runs as variatype; PHP-FPM runs as www-data.
+- Both applications share /var/www/portal.variatype.test/public/files.
+- Cron runs /home/steve/bin/process_client_submissions.sh as steve every two minutes.
+- The worker processes designated client submissions from the shared queue; generated font deliveries remain available in the Portal.
 - FontForge is compiled headlessly from the pinned upstream commit.
 - The privileged validator invokes system Python and setuptools 78.1.0.
 - SSH, cron, Nginx, PHP-FPM and Flask run inside the same target container.
 
 ## Measured footprint
 
-Measured by the dedicated GitHub Actions run on the Ubuntu 24.04 runner after the target became healthy:
+The previous CI baseline measured an image size of 402,476,234 bytes, idle memory of 76.86 MiB and 14 PIDs. The current security-hardening and browser-acceptance revision must be remeasured before this section is treated as current.
 
-- Compressed Docker image size reported by Docker: **402,476,234 bytes** (about 384 MiB).
-- Idle runtime memory: **76.86 MiB**.
-- Idle process count: **14 PIDs**.
+## Fidelity and security boundaries
 
-These are CI-runner measurements, not resource guarantees for every host or runtime configuration.
-
-## Fidelity
-
-The public site and portal behavior are reconstructed from the retired machine's observable routes, public screenshots and published technical analysis. The original private Flask source is not claimed as an upstream source release. The exposed portal Git repository is generated during the image build and contains a real commit history; it is not a fake endpoint.
+The public site and portal behavior are reconstructed from the retired machine's observable routes, public screenshots and published technical analysis. The original private Flask source is not claimed as an upstream source release.
 
 The vulnerable components are real upstream implementations:
 - FontTools 4.50.0
-- FontForge 20230101 at commit `a1dad3e81da03d5d5f3c4c1c1b9b5ca5ebcfcecf`
+- FontForge 20230101 at commit a1dad3e81da03d5d5f3c4c1c1b9b5ca5ebcfcecf
 - setuptools 78.1.0
 
 The corresponding patched releases/source are not substituted into the target image. Debian package revisions for Nginx, PHP and OpenSSH are compatibility choices from Bookworm and may not match the exact original package build.
 
+The exposed portal Git repository is generated during image build and contains real commit history. A historical commit contains the portal account's plaintext credential; the current portal source loads a password hash from /etc/variatype, outside the document root. The hash is readable to PHP-FPM but is not the plaintext credential.
+
+CI test scripts and SOURCE-LOCK.txt are build/review artifacts and are deliberately excluded from the Docker build context and target image. The target does not ship the player E2E payloads or the maintainer's vulnerability inventory.
+
 ## Flags
 
 Two independent targets are provided:
-- Steve user account: `/home/steve/user.txt`
-- Root account: `/root/root.txt`
+- Steve user account: /home/steve/user.txt
+- Root account: /root/root.txt
 
-The immutable release is recorded in `flags/releases/0.1.0.json`. The target image bakes in the same values as the Challenge answers. Container startup does not generate or rotate flags.
+The immutable release is recorded in flags/releases/0.1.0.json. The target image bakes in the same values as the Challenge answers. Container startup does not generate or rotate flags.
 
 ## Verification
 
-**Verified**
+The dedicated workflow builds the target, checks component versions and runtime image boundaries, exercises normal font generation, verifies the exposed Git history and file-read behavior, runs a real player-side User-to-Root chain over HTTP/SSH, checks that scheduled processing preserves generated deliveries, and performs browser-level public-site and Portal acceptance with screenshots.
 
-The dedicated workflow [VariaType build and runtime smoke #48510404613](https://github.com/10010100111000/AttackBoxModule/actions/runs/48510404613) passed on the current Lab branch head `4aea93d6bcd6662787560e7316a7c1dec6858fad`.
+The player-side test does not use docker exec, container filesystem mounts, direct database access or a test-only Flag endpoint to retrieve either Flag. Docker is used only by CI to build, start, inspect health, copy a test-only version checker into /tmp and clean up the target.
 
-The run verifies:
-
-- Single-container image build, health and service startup.
-- Exact FontTools, FontForge and setuptools vulnerable versions/source commit.
-- Public website routes, portal login, delivery listing, exposed Git history and authenticated file-read behavior.
-- Normal DesignSpace upload, real variable-font generation and download.
-- Independent player-side User-to-Root chain using only HTTP and SSH from the test client. The test recovers the portal account from the exposed Git repository, uses the real file-processing workflow and scheduled worker, retrieves the User Flag through the portal and verifies the Root Flag over SSH.
-- Exact User/Root Flag equality with the immutable release Manifest and Challenge answers.
-- Generated Challenge Writeup consistency.
-
-The player-side test does not use `docker exec`, container filesystem mounts, direct database access or a test-only Flag endpoint to retrieve either Flag. Docker is used only by the workflow to build, start, inspect health and clean up the target.
-
-The original private Flask application source was not publicly available; the ordinary application glue is an independent reconstruction. The vulnerable FontTools, FontForge and setuptools components are genuine upstream implementations at the pinned affected versions. PR #266 is open for review. No merge or GHCR publication has been performed.
+The original private Flask application source was not publicly available; the ordinary Flask/PHP business glue is an independently authored reconstruction. The vulnerable FontTools, FontForge and setuptools components are genuine upstream implementations at the pinned affected versions. This revision is not release-ready until the updated workflow passes on the current branch head.

@@ -10,5 +10,8 @@ id steve | grep -q www-data
 test "$(stat -c '%U:%G:%a' /home/steve/user.txt)" = "root:steve:640"
 test "$(stat -c '%U:%G:%a' /root/root.txt)" = "root:root:600"
 test -d /root/.ssh
+test ! -e /opt/variatype/tests
+test ! -e /opt/variatype/SOURCE-LOCK.txt
+test "$(stat -c '%U:%G:%a' /etc/variatype/portal-users.php)" = "root:www-data:640"
 /usr/sbin/sshd -t
 php-fpm8.2 -t

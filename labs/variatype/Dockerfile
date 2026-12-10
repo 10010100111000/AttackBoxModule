@@ -18,7 +18,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
  && groupadd --gid 1000 steve \
  && useradd --uid 1000 --create-home --home-dir /home/steve --gid steve --groups www-data --shell /bin/bash steve \
  && useradd --system --create-home --home-dir /opt/variatype --gid www-data --shell /usr/sbin/nologin variatype \
- && mkdir -p /run/sshd /run/php /run/nginx /opt/font-tools/validators /home/steve/bin /home/steve/processed_fonts /home/steve/quarantine /home/steve/logs /home/steve/.ssh /root/.ssh /var/www/variatype/public /var/www/portal.variatype.test/public/files /tmp/variabype_uploads \
+ && mkdir -p /run/sshd /run/php /run/nginx /opt/font-tools/validators /etc/variatype /home/steve/bin /home/steve/processed_fonts /home/steve/quarantine /home/steve/logs /home/steve/.ssh /root/.ssh /var/www/variatype/public /var/www/portal.variatype.test/public/files /tmp/variabype_uploads \
  && chmod 0700 /home/steve/.ssh /root/.ssh \
  && chmod 1777 /tmp/variabype_uploads
 COPY --from=fontforge-build /usr/local/ /usr/local/
@@ -29,9 +29,8 @@ ENV PATH="/opt/variatype/venv/bin:${PATH}"
 COPY app.py /opt/variatype/app.py
 COPY templates/ /opt/variatype/templates/
 COPY static/ /opt/variatype/static/
-COPY SOURCE-LOCK.txt /opt/variatype/SOURCE-LOCK.txt
-COPY tests/ /opt/variatype/tests/
 COPY portal/ /var/www/portal.variatype.test/public/
+COPY config/portal-users.php /etc/variatype/portal-users.php
 COPY --from=portal-git /portal/public/portal-git-metadata /var/www/portal.variatype.test/public/.git
 COPY config/nginx.conf /etc/nginx/sites-available/default
 COPY config/php-fpm-pool.conf /etc/php/8.2/fpm/pool.d/www.conf
@@ -46,6 +45,7 @@ COPY flags/root.txt /root/root.txt
 RUN set -eux; \
     chmod 0755 /usr/local/bin/variatype-entrypoint /usr/local/bin/variatype-healthcheck /home/steve/bin/process_client_submissions.sh /opt/font-tools/install_validator.py; \
     chown -R root:root /opt/font-tools; \
+    chown root:www-data /etc/variatype /etc/variatype/portal-users.php; chmod 0750 /etc/variatype; chmod 0640 /etc/variatype/portal-users.php; \
     chmod 0755 /opt/font-tools/install_validator.py; \
     chown root:root /root/root.txt; chmod 0600 /root/root.txt; \
     chown -R variatype:www-data /opt/variatype; \

@@ -113,3 +113,10 @@ python3 scripts/sync_challenge_writeups.py --lab example --check
 - **检查职责分开**：`--check` 仅证明文档提取一致；PR 工程 CI 另行验证 Flag Manifest、靶机初始化数据和 Challenge 答案一致，以及构建/启动/健康/端口/关键路径；逐阶段真实利用 E2E 必须覆盖每个实际开放的独立 Flag 获取目标。后续阶段可复用已验证的前置立足点，不要求每个阶段都从零重跑完整链；只有实际从公开入口完成整条链时才能标记完整全链 E2E。不能用文档生成成功冒充实际验证。
 - **兼容旧内容**：现存手写 `labs/*/writeup.md`、`challenges/*/writeup.md` 暂不批量改写；只对按本规范新制作或明确迁移的 Lab 使用本生成流程。
 
+
+
+## 无 Flag 的知识问答阶段
+
+Challenge 可以包含不产生独立 Flag 的知识问答，例如要求玩家根据真实响应确认服务进程身份。若该目标需要独立题解，可在母稿中定义普通学习阶段 ID，并在 writeup-challenges.json 中映射；它与 Flag 阶段使用相同的截取机制，但不得因此创建人为 Flag。
+
+无 Flag 阶段的题解应说明观察证据、判断依据和答案含义，不虚构 Flag 文件或取旗操作。累计 Challenge 可以包含该阶段，也可以只在独立 Web 专项 Challenge 中呈现；阶段映射始终以实际 Challenge 的学习范围为准。

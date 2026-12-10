@@ -1,8 +1,7 @@
 <?php
 session_start();
-$USERS = [
-    'gitbot' => 'G1tB0t_Acc3ss_2025!'
-];
+$USERS = require '/etc/variatype/portal-users.php';
+
 function require_login() {
     if (!isset($_SESSION['user'])) {
         header('Location: /');

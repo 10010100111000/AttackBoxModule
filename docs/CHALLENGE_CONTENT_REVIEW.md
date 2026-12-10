@@ -1,7 +1,7 @@
 # Player-facing Challenge content review
 
 **Date:** 2026-12-10  
-**Scope:** Targeted review of the player-facing Challenge bodies and Quiz prompts for CodePartTwo, Facts, Principal, Titanic, Yummy, Crossfit, OverGraph, Artificial, Environment, Race, HackNet, Outbound, Delivery and Guardian. This checks disclosure level and stage clarity; it does not claim that every Lab's runtime pages or original-machine rabbit holes have been fully re-audited.
+**Scope:** Targeted review of the player-facing Challenge bodies and Quiz prompts for CodePartTwo, Facts, Principal, Titanic, Yummy, Crossfit, OverGraph, Artificial, Environment, Race, HackNet, Outbound, Delivery, Guardian and VariaType. This checks disclosure level and stage clarity; it does not claim that every Lab's runtime pages or original-machine rabbit holes have been fully re-audited.
 
 ## Review rules
 
@@ -32,10 +32,11 @@
 | Outbound | The player-facing copy disclosed the initial Webmail password and pointed directly to Jacob's mailbox and migration message. | Removed the embedded password and mailbox-specific route hints. Prompts now identify the mail, ordinary-user and administrator objectives without revealing credentials or the sequence. |
 | Guardian | The cumulative seven-Flag Challenge used generic “University Record” titles, generic one-line prompts and no directional Quiz hints. Its broad Web/Linux/University Tags did not describe the assessed security areas. | Kept the published Quiz titles and all seven Flag answers for learner-history compatibility; clarified each prompt to identify its business/identity stage, added concise directional hints without routes, credentials, payloads or commands, and normalized Tags to broad IDOR, Stored XSS, CSRF, File Inclusion, Password Cracking, SSH and Sudo categories. |
 | Delivery | The cumulative Linux Challenge's first Quiz answer is the Web Flag, but its legacy title says “system administrator”. | Clarified the prompt as the Delivery Web business stage while preserving the published Quiz title as a stage-identity compatibility safeguard. This title remains a known metadata mismatch until learner-history compatibility can be checked. |
+| VariaType | The cumulative Challenge mixed the public Web foothold with operator and Root Flags under Web Security; it had no directional hints and omitted SSH from access requirements. | Added a Web-only 「字体交付」 Challenge with a no-Flag question confirming the PHP-FPM execution identity. Reclassified the cumulative 「VariaType」 Challenge as Linux Privilege Escalation, preserved its two published Flag Quiz titles, order and answers, and added directional hints. The new runtime-hardening and browser acceptance revision remains pending CI; this content review does not claim runtime acceptance. |
 
 ## Compatibility and evidence
 
-- Existing Flag values, Quiz answer values and existing Quiz titles were not changed.
+- Existing Flag values, Quiz answer values and existing Quiz titles were not changed. VariaType's two published Flag titles and answers remain stable; its new Web-only no-Flag question uses a new Challenge slug.
 - New Web-only Challenges reuse the already verified Web/application Flags; they do not create new Flags or a second target.
 - The existing cumulative Challenges remain available and retain their original stage sequence.
 - The new Challenge Writeups are generated from the Lab master Writeups through `scripts/sync_challenge_writeups.py`. The Writeups intentionally retain the complete technical route; they are not player-facing hints.
@@ -44,9 +45,9 @@
 
 ## Final classification
 
-- **Web Security:** CodePartTwo Web, Facts CMS-only, Principal JWT, Titanic Archive, Titanic Archive + Gitea, Yummy Web + MySQL, Crossfit Web, OverGraph Account Registration, OverGraph Operations Review, OverGraph Media Processing, HackNet Community Portal.
+- **Web Security:** CodePartTwo Web, Facts CMS-only, Principal JWT, Titanic Archive, Titanic Archive + Gitea, Yummy Web + MySQL, Crossfit Web, OverGraph Account Registration, OverGraph Operations Review, OverGraph Media Processing, HackNet Community Portal, VariaType Web (字体交付).
 - **Linux Fundamentals:** Facts Web-to-User, Principal User, Titanic Developer User, HackNet Social (Web Flag reused, then ordinary Linux User Flag).
-- **Linux Privilege Escalation:** Facts full chain, Principal Root, Titanic full chain, Yummy full chain, Crossfit Root, OverGraph System Integrity, HackNet From Mikey to Root.
+- **Linux Privilege Escalation:** Facts full chain, Principal Root, Titanic full chain, Yummy full chain, Crossfit Root, OverGraph System Integrity, HackNet From Mikey to Root, VariaType cumulative (Web foothold → Steve → Root).
 
 This review separates Web skill assessment from later host access while preserving cumulative learning paths and Flag reuse.
 

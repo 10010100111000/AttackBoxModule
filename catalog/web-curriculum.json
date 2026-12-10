@@ -3965,18 +3965,18 @@
         "command_injection.basic-rce",
         "information_disclosure.chain-credential"
       ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48507682950",
-      "note": "VariaType 0.1.0 passed the independent player-side User-to-Root chain in CI #48507682950. The test uses the real portal Git repository and login, authenticated file-read route, FontTools 4.50.0 output processing, PHP-FPM execution, the scheduled FontForge 20230101 worker, the sudo-authorized setuptools 78.1.0 downloader and real Root SSH authentication. Both exact Flags match the immutable release Manifest and Challenge answers. Normal font generation/download, portal delivery listing, component versions and generated Writeup consistency also pass. The ordinary Flask/PHP business glue is an independently authored reconstruction; original private Flask source was not publicly available. PR and GHCR publication are pending.",
+      "lab_ci_status": "partial",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48510404613",
+      "note": "Web 专项 Challenge「字体交付」以 no-Flag question 验证 PHP-FPM 的请求执行身份；累计 Linux Privilege Escalation Challenge「VariaType」继续覆盖 Steve 与 Root 两枚真实 Flag。旧版本完整玩家侧 E2E 曾通过（#48510404613）；本次修订涉及 Portal 历史凭据、镜像测试文件暴露、上传文件名边界、Cron 与普通交付隔离及浏览器验收，必须以当前分支新 CI 重新验证。原始 Flask 私有源码不可得，普通业务层重建边界见 README。",
       "variant_profile": {
         "technology": "Debian 12, Python 3.11, Flask 3.0.3, FontTools 4.50.0, FontForge 20230101 at a pinned upstream commit, PHP-FPM 8.2, Nginx, setuptools 78.1.0 and OpenSSH",
         "initial_discovery": "A public variable-font generator and a separate client validation portal share a delivery workflow. Inspect the public services, virtual hosts and client-facing records.",
         "key_constraint_or_mechanism": "DesignSpace metadata controls the variable-font output path; the portal download handler applies a single-pass path filter; FontForge archive extraction passes a member name into a shell command; a privileged PackageIndex downloader derives its destination filename from a URL.",
         "attack_path": "Portal Git history -> client portal access -> authenticated file read -> FontTools file write and PHP execution -> scheduled FontForge archive processing as Steve -> sudo setuptools PackageIndex path traversal -> Root SSH.",
         "incremental_learning_value": "A connected font-processing workflow across XML metadata, generated font output, archive member parsing, scheduled validation and a privileged Python downloader. It adds a concrete file-processing chain rather than another standalone upload form.",
-        "confidence": "Independent player-side E2E #48507682950 retrieved both exact Flags through the network-facing HTTP and SSH services. Normal font generation, portal login/listing, component version checks, Flag/Manifest equality and generated Writeup consistency passed on the tested commit."
+        "confidence": "The previous Lab revision passed independent player-side E2E #48510404613 and retrieved both exact Flags over HTTP/SSH. This branch adds portal credential-history hardening, excludes test artifacts from the image, separates generated deliveries from scheduled submissions, and adds browser acceptance; the revised branch is pending a fresh CI run."
       },
-      "skill_mapping_stage": "font_designspace_output_path_portal_file_read_fontforge_archive_command_injection_setuptools_packageindex_path_traversal_full_chain_player_e2e_passed",
+      "skill_mapping_stage": "font_designspace_output_path_portal_file_read_fontforge_archive_command_injection_setuptools_packageindex_path_traversal_previous_full_chain_e2e_passed_current_hardening_retest_pending",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -3986,17 +3986,19 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "passed",
+      "e2e_ci_status": "pending",
       "e2e_ci_workflow": ".github/workflows/variatype-lab.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48507682950",
-      "e2e_ci_commit": "3718761e7a28b2bad0548744e967fc60b43b1925",
+      "e2e_ci_evidence": null,
+      "e2e_ci_commit": null,
       "e2e_ci_type": "dedicated_lab_full_chain",
       "ci_smoke_workflow": ".github/workflows/variatype-lab.yml",
       "challenge_slugs": [
+        "challenges/variatype-web/字体交付.md",
         "challenges/variatype/VariaType.md"
       ],
       "challenge_categories": {
-        "challenges/variatype/VariaType.md": "Web Security"
+        "challenges/variatype-web/字体交付.md": "Web Security",
+        "challenges/variatype/VariaType.md": "Linux Privilege Escalation"
       },
       "release_version": "0.1.0",
       "release_manifest": "labs/variatype/flags/releases/0.1.0.json",

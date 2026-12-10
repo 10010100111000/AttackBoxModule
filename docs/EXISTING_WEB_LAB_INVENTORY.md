@@ -11,20 +11,20 @@
 
 - **70 台 Lab**
 - **30 台统一 E2E 通过**
-- **35 台专用完整攻击链 CI 通过**
+- **34 台专用完整攻击链 CI 通过**
 - **3 台专用分段利用 E2E 通过**
-- **2 台待完成**
+- **3 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：65 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：64 台 `full_chain_ci`、6 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、222 个细分技能**，以 Lab 为单位统计。
 - **65 / 68 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
-- **91 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **199 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 26 / 31 个主题。
+- **90 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
+- **195 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 26 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -88,7 +88,7 @@
 | Union | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46232965382) |
 | Usage | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46166974469) |
 | Validation | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46192146157) |
-| VariaType | [完整玩家侧 Web→User→Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/48507682950) | 单一 Debian 12 目标容器；FontTools 4.50.0、FontForge 20230101 与 setuptools 78.1.0 均为真实上游受影响版本。独立玩家通过公开 Portal、文件处理业务与真实 Cron/SSH 完成两枚 Flag；正常字体生成、交付列表、Manifest/Challenge 一致性和 Writeup 同步均通过。原始 Flask 私有源码不可得，业务层重建边界见 README。 |
+| VariaType | [旧版本完整玩家侧 Web→User→Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/48510404613)；当前安全修订待重新验收 | 单一 Debian 12 目标容器；Web 专项 Challenge「字体交付」以 no-Flag 问答确认 PHP-FPM 执行身份，累计 Linux Privilege Escalation Challenge「VariaType」保留 Steve/Root 两枚 Flag。FontTools 4.50.0、FontForge 20230101、setuptools 78.1.0 均为真实上游受影响版本。当前修订处理 Portal 历史凭据、镜像测试文件暴露、上传文件名边界、Cron 与普通交付隔离，并增加浏览器验收；本次分支 CI 尚待通过。原始 Flask 私有源码不可得，重建边界见 Lab README。 |
 | Wondercms Xss | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46241549046) | 单靶机完整 E2E 通过：真实 WonderCMS 3.4.2 contact form -> CVE-2023-41425 属性上下文 XSS -> 管理员 Chromium -> 受保护 Flag。正式交付仅靶机镜像；CI 辅助镜像不发布。 |
 | Zipping | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921) | 单靶机三枚 Flag 完整 E2E 通过：Archive Exposure（真实 PHP 配置读取）、Broken Query（MariaDB UNION 读取 internal_notes）、File to Execution（FILE + PHP LFI，以 www-data 执行）。镜像 123275607 bytes，运行内存 92.89 MiB，23 PIDs。Info-ZIP 与原 HTB p7zip 7z 的差异已披露。只交付靶机镜像。 |
 | Pollution | [三阶段完整玩家路径 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47629330176) | Blind XXE/OOB → APR1 离线口令恢复 → Redis Session/Web Flag → PHP Filter Chain/www-data → FastCGI/victor/User Flag → Node.js Prototype Pollution/Root Flag。单一 Debian 11 目标容器，三枚固定 Flag、三道累计 Challenge；镜像 286,255,225 bytes，运行样本 124.3 MiB / 90 PIDs。原 Collect/Developers 源码与 Node package-lock 未完整恢复，重建边界已在 source-lock 记录。 |

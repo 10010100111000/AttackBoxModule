@@ -1,9 +1,12 @@
 #!/bin/sh
 set -eu
+ROOT="$(CDPATH= cd -- "$(dirname "$0")/../../.." && pwd)"
+PYTHON="${PYTHON:-python3}"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-docker exec variatype-ci /opt/variatype/venv/bin/python /opt/variatype/tests/generate_font_fixtures.py
-docker cp variatype-ci:/tmp/font-fixtures "$TMP/font-fixtures"
+: > "$TMP/cookies"
+mkdir -p "$TMP/font-fixtures"
+FONT_FIXTURE_DIR="$TMP/font-fixtures" "$PYTHON" "$ROOT/labs/variatype/tests/generate_font_fixtures.py"
 curl -sSL -b "$TMP/cookies" -c "$TMP/cookies" -H 'Host: variatype.test' \
   -F "designspace=@$TMP/font-fixtures/config.designspace;type=application/xml" \
   -F "masters=@$TMP/font-fixtures/master-light.ttf;type=font/ttf" \

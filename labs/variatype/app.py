@@ -43,19 +43,24 @@ def process_variable_font():
     with tempfile.TemporaryDirectory(dir=UPLOAD_FOLDER) as workdir:
         ds_path = os.path.join(workdir, "config.designspace")
         designspace.save(ds_path)
+        master_names = set()
         for font in master_fonts:
-            if font.filename.endswith((".ttf", ".otf")):
-                font.save(os.path.join(workdir, font.filename))
-            else:
+            original_name = font.filename or ""
+            if not original_name.lower().endswith((".ttf", ".otf")):
                 flash("Only .ttf and .otf master fonts are supported.", "error")
                 return redirect(url_for("variable_font_generator"))
+            safe_name = os.path.basename(original_name.replace("\\", "/"))
+            if not safe_name or safe_name in {".", ".."} or safe_name in master_names:
+                flash("Master font filenames must be unique and valid.", "error")
+                return redirect(url_for("variable_font_generator"))
+            master_names.add(safe_name)
+            font.save(os.path.join(workdir, safe_name))
         try:
             subprocess.run(
                 ["fonttools", "varLib", "config.designspace"],
                 cwd=workdir, check=True, timeout=30
             )
             output_file = None
-            master_names = {os.path.basename(font.filename) for font in master_fonts}
             for name in os.listdir(workdir):
                 if name != "config.designspace" and name not in master_names and not name.startswith("."):
                     output_file = name
