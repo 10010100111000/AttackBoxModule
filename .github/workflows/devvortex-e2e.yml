@@ -41,6 +41,7 @@ jobs:
           challenge = challenge_path.read_text()
           visible = re.sub(r"(?m)^answer:[^\r\n]*", "", challenge)
           writeup = pathlib.Path("challenges/devvortex/writeup.md")
+          writeup_text = writeup.read_text() if writeup.is_file() else ""
           blocks = re.findall(r"(?ms)^~~~quiz\s*\n(.*?)^~~~\s*$", challenge)
           questions = [block for block in blocks if re.search(r"(?m)^kind: question$", block)]
           flags = [block for block in blocks if re.search(r"(?m)^kind: flag$", block)]
@@ -59,7 +60,7 @@ jobs:
           assert writeup.is_file() and writeup.stat().st_size > 5000, "Challenge-specific Chinese Writeup is missing or incomplete"
           assert "dev.devvortex.test" not in visible and "devvortex.test" not in visible, "entry hostname leaked into the player-visible Challenge"
           assert not re.search(r"https?://|hosts file|hosts 文件|<TARGET_IP>", visible, re.I), "URL or local hostname setup leaked into the player-visible Challenge"
-          assert "array_merge($vars, $query)" in writeup and "CVE-2023-23752" in writeup, "Writeup is missing the verified Joomla router explanation"
+          assert "array_merge($vars, $query)" in writeup_text and "CVE-2023-23752" in writeup_text, "Writeup is missing the verified Joomla router explanation"
           assert not re.search(r"TTP\{[a-z2-7]{16}\}", visible), "actual Flag leaked into player-visible Challenge text"
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               output.write(f"expected={flag}\n")
