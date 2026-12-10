@@ -6,11 +6,15 @@ on:
     paths:
       - "labs/horizontall/**"
       - "challenges/horizontall-*/**"
+      - "catalog/web-curriculum.json"
+      - "catalog/web-competencies.json"
       - ".github/workflows/horizontall-lab.yml"
   pull_request:
     paths:
       - "labs/horizontall/**"
       - "challenges/horizontall-*/**"
+      - "catalog/web-curriculum.json"
+      - "catalog/web-competencies.json"
       - ".github/workflows/horizontall-lab.yml"
   workflow_dispatch:
 
