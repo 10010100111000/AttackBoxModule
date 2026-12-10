@@ -1,14 +1,14 @@
 # Horizontall — single-container Linux Lab
 
-**Latest engineering/runtime CI:** run [#48485664809](https://github.com/10010100111000/AttackBoxModule/actions/runs/48485664809) passed on commit `f9b10326ffd170885815e09051f36d4da082372e`.
+**Latest engineering/runtime CI:** run [#48498617104](https://github.com/10010100111000/AttackBoxModule/actions/runs/48498617104) passed on commit `5961457870ac5e3739b2a7ef2fa463f96a63912a`.
 
-**Verified scope:** versioned Flag/Challenge mapping, concise public copy and approved taxonomy tags, writeup COMMON/STAGE structure and mapping, Docker build, runtime health, public site/API behavior, Strapi admin bootstrap/login and protected route, Bookshelf 0.15.2 object-filter behavior, Vue 2.6.14 frontend loading, three seeded review records, CORS response contract, Chromium 133 / Playwright 1.50.1 DOM rendering, SSH key access and local forwarding, Laravel debug disclosure, Ignition route/health checks, benign solution write, Flag permissions/content (including explicit denial of Root Flag reads to both `strapi` and `developer`), MariaDB first-start initialization, listener boundaries and restart recovery.
+**Verified scope:** versioned Flag/Challenge mapping, ordered knowledge-question and Flag Quiz validation, concise public copy and approved taxonomy tags, writeup COMMON/STAGE structure and mapping, Docker build, runtime health, public site/API behavior, Strapi admin bootstrap/login and protected route, Bookshelf 0.15.2 object-filter behavior, Vue 2.6.14 frontend loading, three seeded review records, CORS response contract, Chromium 133 / Playwright 1.50.1 DOM rendering, SSH key access and local forwarding, Laravel debug disclosure, Ignition route/health checks, benign solution write, Flag permissions/content (including explicit denial of Root Flag reads to both `strapi` and `developer`), MariaDB first-start initialization, listener boundaries and restart recovery.
 
 **Acceptance boundary:** engineering/runtime acceptance only. The real Strapi HTTP password-reset exploit, authenticated plugin-install command injection to the `strapi` process, and Ignition PHAR deserialization to the Root Flag remain **unverified end-to-end**. CI #88 verifies that an ordinary invalid recovery code does not change the bootstrap password or set a reset token. CI #90 additionally confirms the administrator can still log in after the rejected reset request. The passing CI must not be represented as full-chain acceptance.
 
 **Writeup state:** the Lab master now has the required COMMON/STAGE extraction markers and explicitly separates confirmed component behavior from unverified exploit stages. It remains an internal draft; do not run the generator or publish Challenge writeups until both Flag stages have real player-side E2E evidence.
 
-**Latest resource sample:** image size `1,297,440,588` bytes (approximately `1.21 GiB`); steady-state memory `227.2 MiB`; `50` PIDs, measured by CI #48484280187 on the GitHub Actions runner. `COPY --chown` removed the 368 MB recursive-`chown` layer, and deferring MariaDB data-directory initialization to container startup removed another approximately 111 MiB without removing runtime components. These are not production-host benchmarks.
+**Latest resource sample:** image size `1,297,440,588` bytes (approximately `1.21 GiB`); steady-state memory `227.5 MiB`; `51` PIDs, measured by CI #48498617104 on the GitHub Actions runner. `COPY --chown` removed the 368 MB recursive-`chown` layer, and deferring MariaDB data-directory initialization to container startup removed another approximately 111 MiB without removing runtime components. These are not production-host benchmarks.
 
 **Release status:** no PR opened and no image published. Keep the branch isolated until the missing player-side stages are validated and the branch is reconciled with the current `main`.
 
@@ -62,8 +62,10 @@ The final image must report the versions it actually contains. Do not describe M
 
 ## Challenges and Flag mapping
 
-- **Horizontall API and User — Web Security:** hidden API discovery, Strapi password-reset flaw, plugin-install command injection, and the original User Flag.
-- **Local Laravel Service — Linux Privilege Escalation:** SSH key authentication as `strapi`, local port forwarding, Laravel debug disclosure, CVE-2021-3129, and the Root Flag.
+- **Horizontall API and User — Web Security:** two knowledge checks grounded in the actual public reviews request and admin initialization response, followed by the Strapi password-reset flaw, plugin-install command injection, and the original User Flag.
+- **Local Laravel Service — Linux Privilege Escalation:** a knowledge check grounded in the verified internal service listener, followed by SSH key authentication as `strapi`, local port forwarding, Laravel debug disclosure, CVE-2021-3129, and the Root Flag.
+
+The question Quiz answers are not additional Flags. They check observations that are already part of the actual player path: the public API host, the reported Strapi version, and the internal Web service port. The Lab still has exactly two independent Flag boundaries; no artificial intermediate Flag was added.
 
 Both Challenges share one target instance. The User Flag is generated once and referenced by both Challenges; the Root Flag is generated once. Static release values are baked into the image and synchronized with the Challenge quiz answers.
 
