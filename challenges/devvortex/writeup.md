@@ -295,12 +295,3 @@ CVE-2023-23752 的根因是受影响版本的 Web Services 端点没有正确限
 ### PHP-FPM 运行权限
 
 PHP 文件最终以 PHP-FPM 进程的系统账户执行。应遵循最小权限原则，避免 Web 服务账户读取无关用户目录、备份文件、密钥和系统配置。应用文件与可写数据目录也应分离，避免 Web 服务账户拥有不必要的代码修改权限。
-
-## 复现边界与参考资料
-
-本 Lab 的公开企业展示页使用公开的 Esigned HTML 模板进行重建，并非 HTB 原始私有站点源码。Joomla 部分使用官方 4.2.6 程序包；配置泄露、管理后台和模板编辑均来自真实 Joomla 组件行为，不是模拟 API 或伪造的后台界面。
-
-- Joomla! Project — [CVE-2023-23752: Improper access check in webservice endpoints](https://developer.joomla.org/security-centre/894-20230201-core-improper-access-check-in-webservice-endpoints.html)。
-- Joomla! Documentation — [Robots.txt file](https://docs.joomla.org/Robots.txt)，说明 Joomla 默认 robots.txt 对管理和 API 目录的爬虫排除规则。
-- RustBelt RedTeam Forge — [Devvortex write up](https://forge.b7h30.com/CTF/HTB/Devvortex/devvortex%20write%20up/)，用于对照原题的虚拟主机枚举、robots.txt、Joomla 配置泄露和模板编辑路径。
-- Persecure — [HTB: Devvortex](https://persecure.info/2026/11/14/htb-devvortex/)，用于对照原题从 Web 初始访问继续到后续 Linux 阶段的整体路径。
