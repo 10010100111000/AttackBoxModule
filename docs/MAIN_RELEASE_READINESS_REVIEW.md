@@ -6,7 +6,7 @@
 
 - 发现 70 个 Lab 目录；课程清单登记 68 台。Crossfit 和 Expressway 在目录中存在但未进入该清单，需补核对其登记策略。Expressway 和 Funnel 是网络服务项目，不添加装饰性网站。
 - 本轮按目录扫描玩家题面与手写 Web 源码，抽查明确问题；未逐台运行 68 套 Web 应用，也未对所有原题做截图和路由对照。原版存在而复刻缺失的页面，必须逐项以原版资料和运行行为核对，当前不能把静态无命中写成可上线。
-- PR #250 已合入 main（de13337），测试提交214d42b的125项检查全部通过。后续核对六台的正常流程报告和部分截图后，正常页面审查进度为66 reviewed、2 partial（Principal、OverGraph）、2不适用。该进度不表示70台原版页面已逐一对照。
+- PR #250 已合入 main（de13337），测试提交214d42b的125项检查全部通过。后续核对六台的正常流程报告和部分截图后，正常页面审查进度在后续提交5145de2完成复验后为68 reviewed、0 partial、2不适用。该进度不表示70台原版页面已逐一对照。
 - 关注正常导航、表单处理、业务数据、非攻击入口与返回路径。移动端与多窗口尺寸不进入本次检查。
 
 ## 已修复的明确问题
@@ -164,11 +164,13 @@ OverGraph 的完整玩家 E2E 会向管理员收件箱留下消息，原工作�
 | Bashed公开文章 | 删除直达隐藏开发目录的链接与明文路径，保留项目介绍、上游项目链接、正常导航和真实反馈入口 | 核对[0xdf原题公开资料](https://0xdf.gitlab.io/2018/04/29/htb-bashed.html)，原资料显示文章后仍需独立目录发现；这些页面依旧是重建页面 |
 | Bashed正常业务 | 桌面Chromium 44项通过，5张截图；抽看文章及留言结果；真实联系处理器保存1条有效留言，无效请求未写入 | 使用PHP8.1开发服务器，仅加载公开页面和真实联系处理器；未运行完整Apache/PHP7.2靶机、目录索引或玩家利用链；临时容器已删除 |
 | 六台待核桌面证据 | Yummy、Principal、Titanic、Facts、Crossfit、Guardian 的PR #250正常流程报告通过，并抽查对应截图 | 证据链接、各报告检查数和实际抽查页面见FRONTEND_REVIEW_TRACKER.md；未重新运行这些完整靶机，也未声称逐页原版对照完成 |
-| OverGraph截图 | 发现公告页截图停留在管理首页，以及公告截图包含阶段标记；新增目标页面／数据等待、公告增删数量检查和截图正文遮蔽 | 仅修改审查脚本；真实页面、种子与权限不变。语法检查通过；完整目标上的新截图和正常流程复验仍待执行 |
+| OverGraph截图 | 发现公告页截图停留在管理首页，以及公告截图包含阶段标记；新增目标页面／数据等待、公告增删数量检查和截图正文遮蔽 | 仅修改审查脚本；真实页面、种子与权限不变。语法检查通过；后续5145de2完整目标正常流程通过，新公告页及增删后三张截图均已核对，正文遮蔽生效 |
 | HTB链接 | 已检查仓库内HTML/PHP/EJS/ERB/Jinja/Vue/JSX/TSX页面的原平台品牌和URL字样，未匹配到实际原平台链接 | 构建时下载的上游页面和运行时生成内容需另核；本地`.htb`虚拟主机仍按原待办保留，不把它们等同于公网原平台链接 |
 
 50份题面关联Lab：base、bountyhunter、cap、chemistry、conversor、cronos、django-debug-xss、dog、facts、forge、funnel、gavel、htb-headless、nocturnal、openadmin、pebbles、photobomb、precious、soulmate、trick、underpass、union、wondercms-xss。
 
 28套已配置题解同步检查通过，课程一致性检查通过。既有Flag种子和版本Manifest均未修改。上述结果不替代全量原版页面对照、后续完整目标复验或镜像发布验收。
 
-补核 main 独立任务发现 Principal 的角色断言存在时序问题：[run #48466892532](https://github.com/10010100111000/AttackBoxModule/actions/runs/48466892532) 刚跳转仪表板即读取异步加载的角色，未等角色资料返回。现分别等待USER和MANAGER精确文字，并等待完整三条公告。没有修改角色权限或放宽预期；新完整目标结果待核。因这项新失败，Principal保留partial，台账当前为66 reviewed、2 partial、2不适用。
+补核 main 独立任务发现 Principal 的角色断言存在时序问题：[run #48466892532](https://github.com/10010100111000/AttackBoxModule/actions/runs/48466892532) 刚跳转仪表板即读取异步加载的角色，未等角色资料返回。现分别等待USER和MANAGER精确文字，并等待完整三条公告。没有修改角色权限或放宽预期；后续[run #48471160799](https://github.com/10010100111000/AttackBoxModule/actions/runs/48471160799)正常页面11项全部通过；分析员和经理截图均已核对，修复已完成验证。
+
+最后补核：提交5145de2的OverGraph正常页面25项检查及完整工作流通过，[run #48471160650](https://github.com/10010100111000/AttackBoxModule/actions/runs/48471160650)的公告页、创建后、删除后三张新截图均已检查：路由内容正确，正文遮蔽生效，原公告仍保留。Bashed本轮远程完整靶机工作流也通过，[run #48471160848](https://github.com/10010100111000/AttackBoxModule/actions/runs/48471160848)补充了本地公开页面检查之外的既有验收证据。当前正常页面台账为68 reviewed、0 partial、2不适用；全部原版页面和兔子洞逐台对照、部分本地`.htb`域名整套调整、首次平台发布仍未完成。

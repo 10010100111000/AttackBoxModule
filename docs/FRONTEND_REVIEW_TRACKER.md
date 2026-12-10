@@ -1,7 +1,7 @@
 # Main Frontend Review Tracker
 
 > Updated 2026-12-10 after PR #250 merged into main at `de13337`. Its tested head `214d42b` passed all 125 GitHub checks. This follow-up uses `audit/main-release-followup` and keeps the review consolidated.
-> Normal browser-path evidence and selected screenshots have now been reviewed for six of the seven previously partial Labs. OverGraph remains partial because its artifact review found an incorrect-page screenshot and unmasked notice bodies. A subsequent main-only Principal run exposed a role-render timing assertion, so Principal is also pending corrected-run evidence. This ledger does not certify reproduction of every original-machine page; use MAIN_RELEASE_READINESS_REVIEW.md for that wider audit.
+> Normal browser-path reports and selected screenshots have been reviewed for all seven previously partial Labs. The follow-up's application/test commit `5145de2` passed corrected Principal and OverGraph normal-flow runs, including replacement screenshots. This ledger does not certify reproduction of every original-machine page; use MAIN_RELEASE_READINESS_REVIEW.md for that wider audit.
 
 ## Review standard
 
@@ -19,16 +19,16 @@ For each Lab, inspect the real player-facing web surface rather than relying on 
 
 | Status | Labs | Meaning |
 |---|---:|---|
-| Reviewed | 66 | The existing 61 reviews plus Yummy, Titanic, Facts, Crossfit and Guardian. Principal also has prior passing evidence, but its latest main-only run exposed a timing assertion that needs corrected-run evidence. |
-| Partial | 2 | OverGraph needs corrected screenshot evidence; Principal needs a corrected role-render assertion verified after its main-only timing failure. |
+| Reviewed | 68 | The existing 61 reviews plus all seven additions. Principal and OverGraph corrected normal-flow evidence is linked below. Scope is the routes and business checks in each report. |
+| Partial | 0 | No pending item within the scoped normal-page review. Full original-page/rabbit-hole comparisons remain separate. |
 | Not reviewed | 0 | All applicable Labs have scoped normal-page review evidence; original-machine completeness remains a separate audit. |
 | Not applicable | 2 | Expressway and Funnel are intentionally network-services Labs with no HTTP/Web application; no frontend review or mock site applies. |
-| **Not fully complete** | **2** | Partial + Not reviewed; excludes the two not-applicable service Labs. |
+| **Not fully complete** | **0** | Partial + Not reviewed; excludes the two not-applicable service Labs. |
 | **Total in main** | **70** | Includes Yummy, Principal, Titanic, Facts, Crossfit, OverGraph and Guardian added after the 63-Lab baseline. |
 
 This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review. Pollution, Expressway, Caption and Oouch were added to `main` after the original 59-Lab baseline. Bike, Codify, Down, Outbound, Pollution, Precious, Previous, Shared, Shocker, Soulmate, Strutted, Artificial, Sau, Caption and Oouch have completed independent desktop browser reviews.
 
-## Reviewed — 66
+## Reviewed — 68
 
 | Lab | Existing main evidence |
 |---|---|
@@ -100,11 +100,12 @@ This tracker separates completed work from partial evidence rather than counting
 | Crossfit | [CI #48462561425](https://github.com/10010100111000/AttackBoxModule/actions/runs/48462561425), `crossfit-desktop-review`: 57 report checks passed. Reviewed home and submitted-contact screenshots; normal gym navigation and forms are covered; internal vhosts deny external access. |
 | Guardian | [CI #48462562384](https://github.com/10010100111000/AttackBoxModule/actions/runs/48462562384), `guardian-desktop-review`: 71 report checks passed. Reviewed landing, student dashboard and assignment-form screenshots; report covers role denials, safe lecturer/admin pages, Gitea visibility and sign-out. Stage-bearing lecturer/admin pages remain excluded. |
 
-## Partial — 2
+| Principal | [CI #48471160799](https://github.com/10010100111000/AttackBoxModule/actions/runs/48471160799), commit `5145de2`, `principal-desktop-review`: corrected normal-flow report passed all 11 checks. Analyst/manager dashboard screenshots inspected; roles render as USER/MANAGER. This corrects the immediate-read timing assertion exposed by the separate main run. |
+| OverGraph | [CI #48471160650](https://github.com/10010100111000/AttackBoxModule/actions/runs/48471160650), commit `5145de2`, `overgraph-desktop-review`: 25 normal-flow report checks passed. Inspected all three replacement notice screenshots: correct notice route, successful create/delete with original notice retained, and screenshot-only body masks. Application records and normal CRUD assertions remain intact. |
 
-- **Principal** — PR #250 had 11 passing checks and selected home/directory screenshots reviewed ([CI #48462561402](https://github.com/10010100111000/AttackBoxModule/actions/runs/48462561402)). The independent [main-only run #48466892532](https://github.com/10010100111000/AttackBoxModule/actions/runs/48466892532) failed because the role was read immediately after navigation. Replace immediate reads with exact role-text waits for both accounts and wait for all three announcements. Corrected full-target evidence remains pending.
+## Partial — 0
 
-- **OverGraph** — [CI #48462561414](https://github.com/10010100111000/AttackBoxModule/actions/runs/48462561414) reports 25 passing normal-flow checks, but `admin-notices.png` is a duplicate of the overview and created/deleted-notice screenshots expose stage data in operational notice bodies. Added semantic heading/list waits, explicit notice create/delete count assertions and screenshot-only masks for notice bodies. Application behavior and seeded records are unchanged. Full target rerun and replacement artifact inspection remain pending.
+None within the scoped normal-page review. Earlier Principal role-render and OverGraph artifact issues are corrected and verified above.
 
 ### Navigation and link reachability additions
 
@@ -118,7 +119,7 @@ The seven expanded desktop suites exercise visible navigation as well as destina
 - OverGraph: public section anchors, management-portal CTA, workspace sidebar routes, Uploads when available and Admin Sign-in.
 - Guardian: university landing-page anchors and portal CTA; help/password-assistance links; student login feedback; dashboard, assignment, submission-form, messages and profile; lecturer submissions/notices; public Gitea repository discovery and source navigation; safe administrator pages; sign-out and role-boundary checks. Flag-bearing lecturer/admin pages are excluded.
 
-The six additions have prior passing scoped evidence and selected screenshots reviewed. Principal remains partial after the separate main-run timing failure; OverGraph remains partial until corrected artifact capture is verified on the full target.
+All seven additions now have passing scoped normal-flow evidence and selected screenshots reviewed. Principal and OverGraph were additionally verified after the follow-up corrections.
 
 ## Not reviewed — 0
 
@@ -134,7 +135,7 @@ None within the scoped normal-page review. This does not close the original-page
 
 - Baseline: PR [#250](https://github.com/10010100111000/AttackBoxModule/pull/250) merged into main at `de13337`; review history is preserved.
 - Follow-up: `audit/main-release-followup`, consolidated across the existing-Lab audit. No per-Lab PRs.
-- Current scoped review count: 66 reviewed, two partial (Principal and OverGraph), two network-only Labs not applicable.
+- Current scoped review count: 68 reviewed, zero partial, two network-only Labs not applicable. These counts describe normal-page evidence, not first-release deployment or every original page.
 - User confirmed on 2026-12-10 that no Challenges have been published. No record migration is needed; over-specific Quiz titles can be corrected before first publication.
 - The follow-up removes leaked instructions from 50 Challenges across 23 Labs and preserves all answer values, matching rules, stage order and Lab bindings. See MAIN_RELEASE_READINESS_REVIEW.md.
 - Local `.htb` virtual-host names still exist in some Labs. They are not evidence of external traffic; changing them requires coordinated service, cookie, callback, discovery and normal-flow checks.
