@@ -13,7 +13,7 @@ mkdir -p "$PROCESSED_DIR" "$QUARANTINE_DIR" "$(dirname "$LOG_FILE")"
 log() { echo "[$(date --iso-8601=seconds)] $*" >> "$LOG_FILE"; }
 cd "$UPLOAD_DIR" || { log "ERROR: Failed to enter upload directory"; exit 1; }
 shopt -s nullglob
-EXTENSIONS=("*.zip" "*.tar" "*.tar.gz")
+EXTENSIONS=("*.ttf" "*.otf" "*.woff" "*.woff2" "*.zip" "*.tar" "*.tar.gz" "*.sfd")
 SAFE_NAME_REGEX='^[a-zA-Z0-9._-]+$'
 found_any=0
 for ext in "${EXTENSIONS[@]}"; do
