@@ -22,7 +22,7 @@ function logout() {
 }
 ?>
 PHP
-git add auth.php index.php dashboard.php download.php logout.php view.php styles.css
+git add auth.php index.php dashboard.php files.php download.php logout.php view.php styles.css
 GIT_AUTHOR_DATE="2025-12-05T14:00:00-05:00" GIT_COMMITTER_DATE="2025-12-05T14:00:00-05:00" git commit -q -m "feat: initial validation portal"
 cp /tmp/auth.php.final auth.php
 git add auth.php
