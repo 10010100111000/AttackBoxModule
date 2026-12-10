@@ -2,7 +2,7 @@
 
 ## 目标与范围
 
-本题是完整的 Linux 主机攻击链，独立从靶机初始状态开始。不要假设已经完成 Base Web，也不要依赖另一道 Challenge 创建的 Session、上传文件、Shell 或其他运行时状态。
+本题从靶机初始状态开始，完成一条完整的 Linux 主机攻击链。
 
 攻击路径：
 
@@ -14,7 +14,7 @@
 6. 通过 SSH 登录本地用户 john，读取 User Flag；
 7. 利用 sudo 授权的 GNU `find` 提升至 root，读取 Root Flag。
 
-本题与 Base Web 复用同一个 User Flag，但有独立的 Root Flag。
+本题包含 User Flag 和 Root Flag 两个阶段。
 
 ## 1. 侦察目标服务
 
@@ -109,7 +109,7 @@ john@base:~$ id
 john@base:~$ cat /home/john/user.txt
 ```
 
-提交 User Flag。它与 Base Web Challenge 的 Flag 相同；但本题是从初始状态独立完成 Web 阶段后，通过 SSH 到达 john，而不是复用另一道 Challenge 的状态。
+提交 User Flag。
 
 ## 6. 检查 sudo 权限
 
@@ -151,7 +151,3 @@ root# cat /root/root.txt
 - **不安全文件上传**：对上传内容实施允许列表验证，将文件存储在 Web 根目录之外，并禁止上传目录执行 PHP。
 - **凭据复用**：Web 应用账户与操作系统账户使用独立的高熵凭据；配置文件权限应限制为应用所需的最小范围。
 - **sudo 授权过宽**：不要向普通用户授予可通过 `-exec` 执行任意命令的 GNU find sudo 权限。应移除该授权，改用功能受限的专用管理程序。
-
-## 与 Base Web 的关系
-
-Base Web 只考察从初始状态到 `www-data` 并读取 User Flag 的 Web 路径。当前综合 Base 从初始状态重新执行完整 Web 链，继续通过凭据复用取得 SSH 用户 john，再利用 sudo find 取得 Root Flag。两道 Challenge 共用同一个 Lab 镜像和 User Flag，但没有运行时依赖。
