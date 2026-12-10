@@ -35,7 +35,7 @@ jobs:
       - name: Build the single-container target
         run: docker buildx build --load --pull -f labs/paper/Dockerfile -t ttp-paper:ci labs/paper
 
-      - name: Start target on an isolated network
+      - name: Start target for Office Archive
         run: |
           set -euo pipefail
           docker network create --internal paper-smoke
@@ -44,35 +44,37 @@ jobs:
             --memory 2g --cpus 2 --pids-limit 512 --shm-size 128m \
             ttp-paper:ci
 
-      - name: Wait for service health
-        run: |
-          set -euo pipefail
-          for attempt in $(seq 1 660); do
-            state="$(docker inspect --format '{{.State.Health.Status}}' paper-smoke 2>/dev/null || true)"
-            container_state="$(docker inspect --format '{{.State.Status}}' paper-smoke 2>/dev/null || true)"
-            if [ "$state" = "healthy" ]; then exit 0; fi
-            if [ "$state" = "unhealthy" ] || [ "$container_state" != "running" ]; then
-              docker inspect --format '{{json .State.Health}}' paper-smoke || true
-              docker logs paper-smoke || true
-              exit 1
-            fi
-            if (( attempt % 60 == 0 )); then
-              echo "[health] attempt=$attempt state=$state"
-              docker inspect --format '{{json .State.Health}}' paper-smoke || true
-              docker logs --tail 60 paper-smoke || true
-            fi
-            sleep 1
-          done
-          docker inspect --format '{{json .State.Health}}' paper-smoke || true
-          docker logs paper-smoke
-          exit 1
+      - name: Wait for Office Archive target health
+        run: bash labs/paper/tests/wait-for-health.sh
 
       - name: Install SSH password test helper
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq sshpass
 
-      - name: Run complete player-path E2E from a fresh target
+      - name: Run Office Archive E2E from a fresh target
+        env:
+          RECOVERED_CREDENTIAL_FILE: ${{ runner.temp }}/paper-recovered-password
+        run: |
+          set -euo pipefail
+          TARGET_IP="$(docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' paper-smoke)"
+          test -n "$TARGET_IP"
+          TARGET_IP="$TARGET_IP" RECOVERED_CREDENTIAL_FILE="$RECOVERED_CREDENTIAL_FILE" \
+            bash labs/paper/tests/web-e2e.sh
+
+      - name: Replace target with a fresh instance for Local Authority
+        run: |
+          set -euo pipefail
+          docker rm -f paper-smoke
+          docker run -d --name paper-smoke --network paper-smoke \
+            --network-alias office.paper --network-alias chat.office.paper \
+            --memory 2g --cpus 2 --pids-limit 512 --shm-size 128m \
+            ttp-paper:ci
+
+      - name: Wait for Local Authority target health
+        run: bash labs/paper/tests/wait-for-health.sh
+
+      - name: Run Local Authority full path E2E from a fresh target
         env:
           RECOVERED_CREDENTIAL_FILE: ${{ runner.temp }}/paper-recovered-password
           ADMIN_PASSWORD: PaperAdmin!23
