@@ -1,0 +1,145 @@
+name: Horizontall Lab runtime acceptance
+
+on:
+  push:
+    branches: [lab/htb-horizontall]
+    paths:
+      - "labs/horizontall/**"
+      - "challenges/horizontall-*/**"
+      - "catalog/web-curriculum.json"
+      - "catalog/web-competencies.json"
+      - ".github/workflows/horizontall-lab.yml"
+  pull_request:
+    paths:
+      - "labs/horizontall/**"
+      - "challenges/horizontall-*/**"
+      - "catalog/web-curriculum.json"
+      - "catalog/web-competencies.json"
+      - ".github/workflows/horizontall-lab.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: horizontall-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-runtime-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned Chromium browser test runtime
+        run: |
+          npm install --prefix "$RUNNER_TEMP/horizontall-browser" --no-save --no-audit --no-fund playwright@1.50.1
+          "$RUNNER_TEMP/horizontall-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - uses: docker/setup-buildx-action@v3
+      - name: Verify versioned Flags and Challenge answers
+        run: |
+          python3 labs/horizontall/scripts/generate_release.py --version 0.1.0
+          git diff --exit-code
+      - name: Verify Challenge copy and multi-Flag mapping
+        run: python3 labs/horizontall/tests/challenge_copy_check.py
+      - name: Verify Horizontall curriculum mapping and unverified skill status
+        run: python3 labs/horizontall/tests/catalog_mapping_check.py
+      - name: Validate writeup structure without generating Challenge files
+        run: python3 labs/horizontall/tests/writeup_structure_check.py
+      - name: Build target image
+        run: docker build --pull -t horizontall-lab:ci labs/horizontall
+      - name: Start target and verify runtime boundaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          trap 'if [ -n "${SSH_PID:-}" ]; then kill "$SSH_PID" 2>/dev/null || true; fi; docker logs horizontall-ci || true; docker rm -f horizontall-ci >/dev/null 2>&1 || true' EXIT
+          docker run -d --name horizontall-ci -p 127.0.0.1:18080:80 -p 127.0.0.1:80:80 -p 127.0.0.1:18022:22 horizontall-lab:ci
+          printf '127.0.0.1 horizontall.test api-prod.horizontall.test\n' | sudo tee -a /etc/hosts >/dev/null
+
+          for attempt in $(seq 1 180); do
+            state="$(docker inspect --format '{{.State.Status}}' horizontall-ci)"
+            health="$(docker inspect --format '{{.State.Health.Status}}' horizontall-ci)"
+            if [ "$health" = healthy ]; then break; fi
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs horizontall-ci; exit 1; fi
+            sleep 2
+          done
+          test "$(docker inspect --format '{{.State.Health.Status}}' horizontall-ci)" = healthy
+
+          python3 labs/horizontall/tests/smoke.py http://127.0.0.1:18080
+          NODE_PATH="$RUNNER_TEMP/horizontall-browser/node_modules" node labs/horizontall/tests/browser_smoke.js http://horizontall.test
+          python3 labs/horizontall/tests/admin_login_smoke.py http://127.0.0.1:18080
+          test -z "$(docker exec horizontall-ci mariadb --protocol=socket -uroot strapi -Nse "SELECT IFNULL(resetPasswordToken, '') FROM strapi_administrator WHERE email='admin@horizontall.test'")"
+          python3 labs/horizontall/tests/admin_reset_negative_smoke.py http://127.0.0.1:18080
+          test -z "$(docker exec horizontall-ci mariadb --protocol=socket -uroot strapi -Nse "SELECT IFNULL(resetPasswordToken, '') FROM strapi_administrator WHERE email='admin@horizontall.test'")"
+          docker cp labs/horizontall/tests/vulnerable_source_fingerprint.sh horizontall-ci:/tmp/vulnerable_source_fingerprint.sh
+          docker exec horizontall-ci sh /tmp/vulnerable_source_fingerprint.sh
+          docker cp labs/horizontall/tests/bookshelf_object_filter_smoke.js horizontall-ci:/tmp/bookshelf_object_filter_smoke.js
+          docker exec horizontall-ci node /tmp/bookshelf_object_filter_smoke.js
+          docker exec -u strapi horizontall-ci test -r /home/developer/user.txt
+          ! docker exec -u strapi horizontall-ci test -r /root/root.txt
+          docker exec -u developer horizontall-ci test -r /home/developer/user.txt
+          ! docker exec -u developer horizontall-ci test -r /root/root.txt
+          docker exec horizontall-ci sh -lc "ss -lnt | grep -E '127.0.0.1:(1337|3306|8000)'"
+          ! docker exec horizontall-ci sh -lc "ss -lnt | grep -E '0.0.0.0:(1337|3306|8000)'"
+
+          ssh-keygen -q -t ed25519 -N "" -f "$RUNNER_TEMP/horizontall-ci-key"
+          docker cp "$RUNNER_TEMP/horizontall-ci-key.pub" horizontall-ci:/tmp/horizontall-ci-key.pub
+          docker exec -u strapi horizontall-ci sh -lc 'cat /tmp/horizontall-ci-key.pub >> /opt/strapi/.ssh/authorized_keys && chmod 0600 /opt/strapi/.ssh/authorized_keys'
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i "$RUNNER_TEMP/horizontall-ci-key" -p 18022 -N -L 18000:127.0.0.1:8000 strapi@127.0.0.1 &
+          SSH_PID=$!
+          for attempt in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:18000/ >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:18000/ >/dev/null
+          test "$(curl -sS -o "$RUNNER_TEMP/profiles-debug.html" -w '%{http_code}' http://127.0.0.1:18000/profiles)" = "500"
+          grep -F '/home/developer/myproject/resources/views/profile/index.blade.php' "$RUNNER_TEMP/profiles-debug.html"
+          docker exec horizontall-ci test -s /home/developer/myproject/storage/logs/laravel.log
+          test "$(docker exec horizontall-ci stat -c '%U:%G' /home/developer/myproject/storage/logs/laravel.log)" = "root:root"
+          curl -fsS http://127.0.0.1:18000/_ignition/health-check > "$RUNNER_TEMP/ignition-health.json"
+          python3 - "$RUNNER_TEMP/ignition-health.json" <<'PY'
+          import json, sys
+          with open(sys.argv[1], encoding="utf-8") as stream:
+              health = json.load(stream)
+          assert isinstance(health.get("can_execute_commands"), bool), health
+          print("Ignition health endpoint responds with its diagnostic field:", health)
+          PY
+          test "$(curl -sS -o "$RUNNER_TEMP/ignition-solution-route.json" -w '%{http_code}' -X POST -H 'Content-Type: application/json' -H 'Accept: application/json' -d '{}' http://127.0.0.1:18000/_ignition/execute-solution)" = "422"
+          python3 - "$RUNNER_TEMP/ignition-solution-route.json" <<'PY'
+          import json, sys
+          with open(sys.argv[1], encoding="utf-8") as stream:
+              response = json.load(stream)
+          assert "solution" in response.get("errors", {}), response
+          print("Ignition execute-solution route is registered and validates requests.")
+          PY
+          docker cp labs/horizontall/tests/fixtures/ignition-solution-smoke.blade.php horizontall-ci:/home/developer/myproject/storage/framework/views/horizontall-ignition-solution-smoke.blade.php
+          docker exec horizontall-ci chmod 0666 /home/developer/myproject/storage/framework/views/horizontall-ignition-solution-smoke.blade.php
+          docker exec horizontall-ci sh -lc 'id; stat -c "%a %U:%G %n" /home/developer/myproject/storage/framework/views /home/developer/myproject/storage/framework/views/horizontall-ignition-solution-smoke.blade.php; php -i | grep -i "^open_basedir" || true'
+          docker exec horizontall-ci stat -c '%a %U:%G' /home/developer/myproject/storage/framework/views/horizontall-ignition-solution-smoke.blade.php
+          python3 labs/horizontall/tests/ignition_solution_smoke.py http://127.0.0.1:18000
+          docker exec horizontall-ci grep -F 'horizontall_marker ??' /home/developer/myproject/storage/framework/views/horizontall-ignition-solution-smoke.blade.php
+
+          docker exec horizontall-ci test -r /root/root.txt
+          test "$(docker exec horizontall-ci stat -c '%a %U:%G' /home/developer/user.txt)" = "444 developer:developer"
+          test "$(docker exec horizontall-ci stat -c '%a %U:%G' /root/root.txt)" = "400 root:root"
+          test "$(docker exec horizontall-ci cat /home/developer/user.txt)" = "$(cat labs/horizontall/flags/user.txt)"
+          test "$(docker exec horizontall-ci cat /root/root.txt)" = "$(cat labs/horizontall/flags/root.txt)"
+          test "$(docker exec -u strapi horizontall-ci cat /home/developer/user.txt)" = "$(cat labs/horizontall/flags/user.txt)"
+          image_size="$(docker image inspect horizontall-lab:ci --format '{{.Size}}')"
+          printf 'Image size: %s bytes\n' "$image_size"
+          test "$image_size" -le 1400000000
+          docker stats --no-stream --format 'Memory: {{.MemUsage}} PIDs: {{.PIDs}}' horizontall-ci
+          docker history --human --no-trunc horizontall-lab:ci | sed -n '1,30p'
+          docker exec horizontall-ci sh -lc 'du -xh --max-depth=2 /opt/strapi /home/developer/myproject /usr/local/lib/node_modules /var/lib/mysql /usr /var/www/horizontall 2>/dev/null | sort -h | tail -n 60'
+          docker exec horizontall-ci sh -lc 'du -xh --max-depth=4 /opt/strapi/myapi/node_modules 2>/dev/null | sort -h | tail -n 100'
+          docker restart horizontall-ci >/dev/null
+          for attempt in $(seq 1 180); do
+            if [ "$(docker inspect --format '{{.State.Health.Status}}' horizontall-ci)" = healthy ]; then break; fi
+            sleep 2
+          done
+          test "$(docker inspect --format '{{.State.Health.Status}}' horizontall-ci)" = healthy
+          docker exec horizontall-ci test -s /home/developer/user.txt
+          docker exec horizontall-ci test -s /root/root.txt
