@@ -55,4 +55,34 @@ module.exports = async () => {
       });
     }
   }
+
+  // Seed the same three public customer reviews exposed by the original API.
+  // Match on the unique display name so repeated container starts stay safe.
+  const sampleReviews = [
+    {
+      name: 'wail',
+      description: 'This is good service',
+      stars: 4,
+    },
+    {
+      name: 'doe',
+      description: "i'm satisfied with the product",
+      stars: 5,
+    },
+    {
+      name: 'john',
+      description: 'create service with minimum price i hop i can buy more in the futur',
+      stars: 5,
+    },
+  ];
+
+  for (const review of sampleReviews) {
+    const existingReview = await strapi.query('review').findOne({
+      name: review.name,
+    });
+
+    if (!existingReview) {
+      await strapi.query('review').create(review);
+    }
+  }
 };

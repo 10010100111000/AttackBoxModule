@@ -13,6 +13,12 @@ WORKDIR /build/strapi
 COPY --from=strapi-build /build/strapi /build/strapi
 RUN NODE_ENV=development npm run build && test -s build/index.html
 
+FROM node:12.22.5-bullseye AS frontend-build
+WORKDIR /build/frontend
+COPY frontend/package.json ./package.json
+RUN npm install --production --no-audit --no-fund \
+ && node -e "if(require('vue/package.json').version!=='2.6.14')process.exit(1)"
+
 FROM composer:2.8 AS laravel-build
 WORKDIR /build/laravel
 RUN composer create-project --no-interaction --no-install --no-scripts --prefer-dist laravel/laravel:8.5.19 .
@@ -70,6 +76,7 @@ COPY --from=strapi-build /usr/local/bin/node /usr/local/bin/node
 COPY --from=strapi-build /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
 COPY --from=strapi-build /build/strapi /opt/strapi/myapi
 COPY --from=strapi-admin-build /build/strapi/build /opt/strapi/myapi/build
+COPY --from=frontend-build /build/frontend/node_modules/vue/dist/vue.min.js /var/www/horizontall/assets/vue.min.js
 COPY --from=laravel-build /build/laravel /home/developer/myproject
 COPY public/ /var/www/horizontall/
 COPY flags/user.txt /home/developer/user.txt
