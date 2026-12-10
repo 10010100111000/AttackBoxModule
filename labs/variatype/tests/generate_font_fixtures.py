@@ -1,8 +1,9 @@
+import os
 from pathlib import Path
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
-OUT = Path("/tmp/font-fixtures")
+OUT = Path(os.environ.get("FONT_FIXTURE_DIR", "/tmp/font-fixtures"))
 OUT.mkdir(parents=True, exist_ok=True)
 
 def build_font(path, weight):
