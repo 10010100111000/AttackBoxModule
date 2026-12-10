@@ -1,0 +1,5 @@
+{
+  "gzip": {"enabled": false},
+  "responseTime": {"enabled": false},
+  "poweredBy": {"enabled": true, "value": "Strapi"}
+}
