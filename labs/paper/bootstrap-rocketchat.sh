@@ -47,8 +47,18 @@ if [ -z "$ADMIN_ID" ] || [ -z "$ADMIN_TOKEN" ]; then
 fi
 
 api() {
-  curl -fsS -H "X-User-Id: $ADMIN_ID" -H "X-Auth-Token: $ADMIN_TOKEN" \
-    -H 'Content-Type: application/json' "$@"
+  local response status
+  response=$(curl -sS -w '\n__HTTP_STATUS__:%{http_code}' \
+    -H "X-User-Id: $ADMIN_ID" -H "X-Auth-Token: $ADMIN_TOKEN" \
+    -H 'Content-Type: application/json' "$@")
+  status="${response##*__HTTP_STATUS__:}"
+  response="${response%__HTTP_STATUS__:*}"
+  printf '%s %s\n' "$status" "$response" >> /var/log/rocketchat-bootstrap-api.log
+  if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
+    printf '[paper] Rocket.Chat API request failed (HTTP %s): %s\n' "$status" "$response" >&2
+    return 1
+  fi
+  printf '%s' "$response"
 }
 
 api -X POST "$BASE/api/v1/settings/Accounts_RegistrationForm" \
