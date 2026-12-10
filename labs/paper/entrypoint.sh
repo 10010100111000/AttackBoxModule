@@ -160,7 +160,33 @@ runuser -u mongod -- /usr/local/bin/mongod \
 
 for attempt in $(seq 1 90); do
   if /usr/local/bin/mongo --quiet --host 127.0.0.1:27017 \
-      --eval 'db.adminCommand({ping:1}).ok' 2>/dev/null | grep -q '^1log 'starting Rocket.Chat'
+      --eval 'db.adminCommand({ping:1}).ok' 2>/dev/null | grep -q '^1$'; then
+    break
+  fi
+  sleep 1
+done
+/usr/local/bin/mongo --quiet --host 127.0.0.1:27017 \
+  --eval 'db.adminCommand({ping:1}).ok' | grep -q '^1$'
+
+if ! /usr/local/bin/mongo --quiet --host 127.0.0.1:27017 \
+    --eval 'db.adminCommand({replSetGetStatus:1}).ok' 2>/dev/null | grep -q '^1$'; then
+  /usr/local/bin/mongo --quiet --host 127.0.0.1:27017 \
+    --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"127.0.0.1:27017"}]})' \
+    >/var/log/mongodb-replset-init.log 2>&1 || true
+fi
+
+for attempt in $(seq 1 90); do
+  if /usr/local/bin/mongo --quiet --host 127.0.0.1:27017 \
+      --eval 'db.isMaster().ismaster' 2>/dev/null | grep -q '^true$'; then
+    break
+  fi
+  sleep 1
+done
+/usr/local/bin/mongo --quiet --host 127.0.0.1:27017 \
+  --eval 'db.isMaster().ismaster' | grep -q '^true$'
+
+log 'starting Rocket.Chat'
+
 runuser -u rocketchat -- env \
   HOME=/home/rocketchat NODE_ENV=production \
   ROOT_URL=http://chat.office.paper PORT=48320 BIND_IP=127.0.0.1 \
