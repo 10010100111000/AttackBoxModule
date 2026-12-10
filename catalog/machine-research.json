@@ -104,7 +104,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "forgot",
-    "note": "Forgot is now implementation-complete on lab/htb-forgot. Full CI #85 passed the independent two-Flag player chain, Host-header reset callback, Varnish authenticated cache disclosure, SSH, exact TensorFlow Root Flag read/Manifest comparison, TensorFlow 2.6.4 patched-source negative control, normal business and restart persistence. Image 614,379,915 bytes; steady-state 430.2 MiB / 262 PIDs. Branch has been synchronized with current main; prepare one consolidated PR after final synchronized CI. No GHCR publication or Worker deployment is claimed. Fast CI #26 and Web Curriculum #2172 passed on the synchronized branch. PR #263 is open and awaiting review/merge; GHCR has not been published.",
+    "note": "Forgot is implementation-complete on its dedicated branch. Full CI #85 passed the independent two-Flag player chain, Host-header reset callback, Varnish authenticated cache disclosure, SSH access, exact TensorFlow Root Flag read/Manifest comparison, TensorFlow 2.6.4 patched-source negative control, normal business and restart persistence. Image 614,379,915 bytes; steady-state 430.2 MiB / 262 PIDs. Fast CI #30 and Web Curriculum #2178 passed on the PR head. PR #263 is open and awaiting review/merge. No GHCR image has been published; Worker deployment and production VPN routing/ACL are not claimed.",
     "items": [
       {
         "platform": "htb",
