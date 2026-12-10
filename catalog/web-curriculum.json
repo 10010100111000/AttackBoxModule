@@ -4125,15 +4125,15 @@
         "service_pivot.ssh-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48507897755",
-      "note": "CI #85 已通过独立非特权玩家侧完整攻击链，验证五枚 Flag、正常业务、负面上传控制和重启持久性。validated_skills 仅记录玩家 E2E 直接验证的认证边界、备份/配置/凭据泄露、命令执行和 SSH 凭据链；HTTP 侦察与 Burp Proxy/Repeater 仍作为教学目标，不因自动化客户端测试而宣称已独立验收。七个事实 Quiz 与三个累计 Challenge 已同步。main 已同步至分支，behind_by=0；同步后回归待完成。",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48508751403",
+      "note": "同步 main 后的 CI #87 已通过独立非特权玩家侧完整攻击链，验证五枚 Flag、正常业务、负面上传控制和重启持久性。validated_skills 仅记录玩家 E2E 直接验证的认证边界、备份/配置/凭据泄露、命令执行和 SSH 凭据链；HTTP 侦察与 Burp Proxy/Repeater 仍作为教学目标，不因自动化客户端测试而宣称已独立验收。七个事实 Quiz 与三个累计 Challenge 已同步；main behind_by=0，等待 PR-wide 回归。",
       "variant_profile": {
         "technology": "Ubuntu 18.04; Apache 2.4.29; PHP 7.2.24 Bionic; MySQL 5.7.42 (original 5.7.35); OpenSSH 7.6p1-4ubuntu0.7 (original 4ubuntu0.3); Python 2.7.17",
         "initial_discovery": "HTTP response inspection, route enumeration and Execute After Redirect",
         "key_constraint_or_mechanism": "A redirect response is emitted without terminating PHP execution; a log delimiter is concatenated into exec(); a backup exposes local database credentials.",
         "attack_path": "HTTP raw 302 response review -> downloadable backup/config disclosure -> real PHP command injection as www-data -> MySQL Unicode MD5Crypt recovery -> SSH User -> sudo PATH Root",
         "incremental_learning_value": "Beginner Web-to-Host progression with five independent Flags and seven short factual Quizzes. Teaches HTTP response handling, authentication boundary, backup/config disclosure, PHP command execution and credential chaining; Linux User/Root remain separate cumulative Challenges.",
-        "confidence": "Full independent non-root player E2E passed in CI #85; main synchronization is complete and post-sync regression is pending."
+        "confidence": "Full independent non-root player E2E passed in CI #87 after main synchronization; PR-wide regression and merge are pending."
       }
     }
   ],

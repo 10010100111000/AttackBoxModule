@@ -105,7 +105,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "previse",
-    "note": "当前唯一制作目标为 HTB Previse（lab/htb-previse）。五枚 Flag 的独立玩家 E2E 已通过；main 已同步且 behind_by=0。正在进行同步后的最终 CI/回归，通过后创建正式 PR。",
+    "note": "当前唯一制作目标为 HTB Previse（lab/htb-previse）。同步 main 后的 CI #87 已通过五枚 Flag 的独立玩家 E2E、正常业务与重启验收；main behind_by=0。下一步创建一个总 PR 并通过全仓 PR 回归，不提前发布 GHCR。",
     "items": [
       {
         "platform": "htb",
@@ -135,13 +135,13 @@
           "command_injection.basic-rce",
           "service_pivot.ssh-credential"
         ],
-        "note": "用户批准作为 Web 基础知识面补齐系列首台。五个独立 Flag 与七个事实 Quiz 已完成；CI #85 在同步前已通过五枚 Flag 的独立非特权玩家 E2E、正常业务、负面上传控制和重启持久性。已将 main b44f9aa5482fccbeb63090d41fc5cd8d6e409f58 同步进分支，合并提交 27fc8cb660c2d55d847cb18d9bc5d8da6e563b76，behind_by=0。当前执行同步后的最终 CI/回归；通过后创建一个总 PR，不提前发布 GHCR。",
+        "note": "用户批准作为 Web 基础知识面补齐系列首台。五个独立 Flag、七个事实 Quiz 和三个累计 Challenge 已完成。同步 main 后的 CI #87 已完整通过五枚 Flag 的独立非特权玩家 E2E、正常业务、负面上传控制和重启持久性；镜像 129,374,337 bytes，稳态 199.4 MiB / 38 PIDs。main b44f9aa5482fccbeb63090d41fc5cd8d6e409f58 已同步，behind_by=0。当前等待单一 PR 的全仓回归与合并，不提前发布 GHCR。",
         "merge_status": "e2e_passed_pending_merge",
         "pr_number": null,
         "merge_commit": null,
         "verification": {
-          "full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48506206461",
-          "commit": "657027034abf24af5ceb7b8c0d7abdb98ee16cff",
+          "full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48508751403",
+          "commit": "3a33db78894b47ff6d88e8424290907594a36de0",
           "flags": [
             "http_response",
             "backup",
@@ -162,9 +162,9 @@
           "negative_upload_control": "passed",
           "mysql_binding": "127.0.0.1 only; no player-facing port",
           "restart_persistence": "passed",
-          "image_bytes": 129398006,
-          "steady_state_memory": "198.7 MiB",
-          "pids": 37,
+          "image_bytes": 129374337,
+          "steady_state_memory": "199.4 MiB",
+          "pids": 38,
           "built_versions": {
             "apache": "2.4.29-1ubuntu4.27",
             "php": "7.2.24-0ubuntu0.18.04.17",
@@ -176,7 +176,8 @@
             "main_sha": "b44f9aa5482fccbeb63090d41fc5cd8d6e409f58",
             "merge_commit": "27fc8cb660c2d55d847cb18d9bc5d8da6e563b76",
             "behind_by": 0
-          }
+          },
+          "post_sync_full_ci": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48508751403"
         }
       },
       {
@@ -7659,7 +7660,7 @@
         "queue_order": 1,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "五枚 Flag 的独立非特权玩家 E2E 与重启持久性已通过 CI #85；已同步 main（behind_by=0），正在执行同步后的最终 CI/回归，随后创建单一 PR。",
+        "selection_note": "五枚 Flag 的独立非特权玩家 E2E 与重启持久性已通过同步 main 后的 CI #87；main behind_by=0。等待 PR-wide 回归与合并。",
         "tags": [
           "execute-after-redirect",
           "burp",
@@ -13765,7 +13766,7 @@
       "previse-user",
       "previse-root"
     ],
-    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48507897755",
-    "note": "五枚 Flag 的独立非特权玩家 E2E、正常业务、负面上传控制和重启持久性已通过 CI #85。main 已同步，behind_by=0；同步后的最终 CI/回归通过后创建单一 PR。三个累计 Challenge 与七个问答 Quiz 已同步。"
+    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48508751403",
+    "note": "同步 main 后的 CI #87 已通过五枚 Flag 的独立非特权玩家 E2E、正常业务、负面上传控制和重启持久性；七个问答 Quiz、三个累计 Challenge 与课程映射已同步。main behind_by=0，等待 PR-wide 回归与合并。"
   }
 }
