@@ -83,7 +83,7 @@ jobs:
               quiz_blocks.append(block)
 
           flag_answers = []
-          question_count = 0
+          question_answers = []
           for block in quiz_blocks:
               fields = {}
               for line in block.splitlines():
@@ -104,12 +104,12 @@ jobs:
               if kind == "flag":
                   flag_answers.append(answer)
               else:
-                  question_count += 1
+                  question_answers.append(answer)
                   assert fields.get("title"), "Question is missing title"
                   assert fields.get("prompt") == "|", "Question is missing a block prompt"
 
           assert flag_answers == [flag], "Exactly one Flag Quiz must match the release Manifest"
-          assert question_count == 3, "Cursed Stale Policy must contain exactly three focused Guided Mode Questions"
+          assert question_answers == ["script-src", "nonce", "Nonce Reuse"], "Guided Mode answers must match the verified CSP learning objectives"
           assert "lab: cursed-stale-policy" in challenge
           print("::add-mask::" + flag)
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
