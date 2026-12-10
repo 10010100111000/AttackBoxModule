@@ -127,7 +127,7 @@ host=localhost
 
 这次漏洞的关键不只是“某个 API 忘记要求登录”，而是 Joomla API Router 如何合并路由默认值与客户端查询参数。
 
-先看 Joomla 4.2.7 中负责注册配置 API 路由的文件：`plugins/webservices/config/config.php`。其中，读取应用配置的 GET 路由将 `public` 默认设置为 `false`：
+先看 Joomla 4.2.6 中负责注册配置 API 路由的文件：`plugins/webservices/config/config.php`。其中，读取应用配置的 GET 路由将 `public` 默认设置为 `false`：
 
 ~~~php
 $getDefaults = array_merge(['public' => false], $defaults);
@@ -139,7 +139,7 @@ $routes = [
 
 这表示该路由默认不是公开接口。正常情况下，未认证请求不应直接读取应用配置。
 
-问题出在 Joomla 4.2.7 的 `libraries/src/Router/ApiRouter.php`。路由匹配后，程序先取得路由默认值，再将 URL 查询参数合并进去：
+问题出在 Joomla 4.2.6 的 `libraries/src/Router/ApiRouter.php`。路由匹配后，程序先取得路由默认值，再将 URL 查询参数合并进去：
 
 ~~~php
 $vars = $route->getDefaults();
@@ -167,7 +167,7 @@ PHP 的 `array_merge()` 在两个数组包含相同字符串键时，会使用�
 
 ~~~php
 if (!isset($route['vars']['public']) || $route['vars']['public'] === false) {
-    if (!$this->login(['username' => ''], ['silent' => true, 'action' => 'core.login.api'])) {
+    if (!$this->login(array('username' => ''), array('silent' => true, 'action' => 'core.login.api'))) {
         throw new AuthenticationFailed();
     }
 }
@@ -191,9 +191,9 @@ if (array_key_exists('public', $query)) {
 
 源码对照：
 
-- [Joomla 4.2.7 — Config Web Services 路由定义](https://github.com/joomla/joomla-cms/blob/4.2.7/plugins/webservices/config/config.php)
-- [Joomla 4.2.7 — ApiRouter.php](https://github.com/joomla/joomla-cms/blob/4.2.7/libraries/src/Router/ApiRouter.php)
-- [Joomla 4.2.7 — ApiApplication.php](https://github.com/joomla/joomla-cms/blob/4.2.7/libraries/src/Application/ApiApplication.php)
+- [Joomla 4.2.6 — Config Web Services 路由定义](https://github.com/joomla/joomla-cms/blob/4.2.6/plugins/webservices/config/config.php)
+- [Joomla 4.2.6 — ApiRouter.php](https://github.com/joomla/joomla-cms/blob/4.2.6/libraries/src/Router/ApiRouter.php)
+- [Joomla 4.2.6 — ApiApplication.php](https://github.com/joomla/joomla-cms/blob/4.2.6/libraries/src/Application/ApiApplication.php)
 - [Joomla 4.2.8 — 修复后的 ApiRouter.php](https://github.com/joomla/joomla-cms/blob/4.2.8/libraries/src/Router/ApiRouter.php)
 - [Joomla 官方安全公告 — CVE-2023-23752](https://developer.joomla.org/security-centre/894-20230201-core-improper-access-check-in-webservice-endpoints.html)
 
