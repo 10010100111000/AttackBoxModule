@@ -138,7 +138,7 @@ HTB 官方简介明确描述了 Execute After Redirect、PHP `exec()` 命令注�
 
 原题有两枚独立 Flag：`m4lwhere` 的 User Flag 与 root 的 Root Flag。默认保留这两个真实权限边界，不为增加 Web Challenge 数量而凭空插入 Web Flag。公开保留原题公开的 m4lwhere MD5Crypt 哈希及其 RockYou 密码 `ilovecody112235!`，以维持 Unicode salt、离线恢复和 SSH 凭据复用的原始学习路径。数据库 root 凭据与 Flag 使用 TryToPwn 重建环境专用值。
 
-Challenge 的拆分要在完整应用与利用路径实现后决定。可以采用一个累计 Web-to-Root Challenge，也可以在确有独立教学目标时拆分；重复引用同一枚 Flag 不会形成新的独立取旗目标。所有实际开放的 Flag 均须由独立、非特权玩家端通过真实漏洞路径取得，并与 Manifest 和 Challenge 答案精确比对。
+Challenge 的拆分要在完整应用与利用路径实现后决定。可以采用一个累计 Web-to-Root Challenge，也可以在确有独立教学目标时拆分；重复引用同一枚 Flag 不会形成新的独立取旗目标。所有实际开放的 Flag（包括训练扩展）均须由独立、非特权玩家端通过对应的真实 HTTP/权限边界取得，并与 Manifest 和所有渐进式 Challenge 答案精确比对。没有合适独立 Flag 的知识节点使用 `kind: question` 的问答 Quiz，不为凑数制造 Flag。
 
 ## 8. 制作验收门
 
