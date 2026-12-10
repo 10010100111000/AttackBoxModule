@@ -19,8 +19,8 @@ It does not include SSH, Linux credential pivoting, Apport, container escape or 
 
 One Ubuntu 22.04 container runs nginx, PHP 8.1-FPM, MariaDB and the unmodified Joomla 4.2.6 application. MariaDB listens only on loopback. Two HTTP virtual hosts share port 80:
 
-- `devvortex.trytopwn.test`: complete five-page Esigned-based public agency website, with original static image/CSS/JS assets and working contact/newsletter forms
-- `dev.devvortex.trytopwn.test`: real Joomla CMS
+- `devvortex.test`: complete five-page Esigned-based public agency website, with original static image/CSS/JS assets and working contact/newsletter forms
+- `dev.devvortex.test`: real Joomla CMS
 
 The official Joomla 4.2.6 archive is downloaded during the disposable build stage and checked against its published MD5 before being copied into the runtime image. The vulnerable endpoint and administrator/template functionality are provided by Joomla itself; no mock API or fake CMS is used.
 
@@ -34,10 +34,10 @@ docker run --rm -d --name devvortex-lab -p 127.0.0.1:8080:80 devvortex-lab
 For local browser access, add this line to the host's hosts file:
 
 ```text
-127.0.0.1 devvortex.trytopwn.test dev.devvortex.trytopwn.test
+127.0.0.1 devvortex.test dev.devvortex.test
 ```
 
-Then browse to `http://devvortex.trytopwn.test:8080/` or `http://dev.devvortex.trytopwn.test:8080/administrator/`.
+Then browse to `http://devvortex.test:8080/` or `http://dev.devvortex.test:8080/administrator/`.
 
 Do not publish this intentionally vulnerable service to a public interface. Use an isolated machine or private lab network.
 
