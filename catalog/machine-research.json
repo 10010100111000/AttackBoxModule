@@ -121,11 +121,11 @@
         "source_lock": "labs/previse/SOURCE-LOCK.md",
         "branch": "lab/htb-previse",
         "intended_stages": [
-          "HTTP Execute After Redirect exposes the account-creation workflow in the original 302 response body",
-          "Application account access downloads a database-backed website source backup and discloses local MySQL credentials",
-          "A real PHP exec() parameter injection yields the Apache service identity",
-          "The disclosed MySQL credential exposes a Unicode-salt MD5Crypt account hash; offline recovery and credential reuse yield SSH User",
-          "The sudo-authorized backup script resolves gzip/date through a PATH that the user can control, yielding target-container Root"
+          "Protected account-page 302 response body contains a reconstruction-only HTTP response review Flag",
+          "Downloadable database-backed site backup contains a reconstruction-only deployment-note Flag and the original-style PHP/configuration evidence",
+          "A real PHP exec() parameter injection yields www-data and a reconstruction-only private service-identity Flag",
+          "The disclosed MySQL credential exposes a Unicode-salt MD5Crypt account hash; offline recovery and credential reuse yield SSH User Flag",
+          "The sudo-authorized backup script resolves gzip/date through a PATH the user can control, yielding Root Flag"
         ],
         "skill_mapping": [
           "essential_skills.http-recon",
@@ -134,10 +134,9 @@
           "information_disclosure.backup-files",
           "information_disclosure.config-leak",
           "command_injection.basic-rce",
-          "service_pivot.ssh-credential",
-          "idor.vertical"
+          "service_pivot.ssh-credential"
         ],
-        "note": "用户批准作为 Web 基础知识面补齐系列首台。已创建 lab/htb-previse；目标是 HTTP 302/响应体、未授权账户管理、备份/配置泄露、Burp Repeater 与真实 PHP 命令注入。原题没有 SQLi；原始 sqli/sqli-insert 标签已移除。",
+        "note": "用户批准作为 Web 基础知识面补齐系列首台。五个独立 Flag 形成 Web response -> backup -> www-data -> SSH User -> Root 的渐进路径；额外三枚 Web Flag 明确属于 TryToPwn 教学扩展，原题 User/Root Flag 保留。HTTP、重定向、备份配置、www-data、MD5Crypt 与 PATH 概念在无独立 Flag 的节点使用 kind: question Quiz。原题没有 SQLi、XSS 或上传 RCE。",
         "merge_status": "implementation_in_progress",
         "pr_number": null,
         "merge_commit": null,
@@ -7623,7 +7622,7 @@
         "queue_order": 1,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "用户已批准作为 Web 基础训练系列首台。已创建 lab/htb-previse；目标是 HTTP 302/响应体、认证边界、备份/配置泄露、Burp Repeater 与真实 PHP 命令注入。原题没有 SQLi；原始 sqli/sqli-insert 标签已移除。",
+        "selection_note": "用户已批准作为 Web 基础知识面补齐系列首台。采用渐进式教学：HTTP 原始 302 响应、备份归档、www-data 服务身份、SSH User 与 Root 五个独立 Flag；在无独立 Flag 的概念节点使用 kind: question Quiz。",
         "tags": [
           "execute-after-redirect",
           "burp",
@@ -7643,7 +7642,8 @@
           "ssh",
           "md5crypt"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2022/01/08/htb-previse.html"
+        "writeup_url": "https://0xdf.gitlab.io/2022/01/08/htb-previse.html",
+        "notes": "HTB Previse 原题来源与 Docker 重建；逐阶段玩家侧 E2E 尚待完成。"
       },
       {
         "id": "logforge",
