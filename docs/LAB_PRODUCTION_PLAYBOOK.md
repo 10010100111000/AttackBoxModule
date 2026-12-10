@@ -1,6 +1,6 @@
 # Lab Production Playbook — 新靶机制作规范
 
-> **唯一用途**：指导 AI 从零制作一台新的 trytopwn Lab，或继续制作一台**尚未完成**的 Lab，直到仓库交付。**不约束已经完成靶机的历史反查、批量质量审计或旧 Challenge 逐题重写**；这些任务独立安排，不得因为阅读本规范而自动启动。
+> **用途**：指导 AI 完整制作并交付 trytopwn Lab。每台靶机使用自己的分支和 PR；不同靶机可以并行推进。不得因当前任务而修改其他靶机分支或无关文件。
 >
 > **执行入口**：[AGENTS.md](../AGENTS.md)。玩家题面的文字和字段规则：[CHALLENGE_AUTHORING.md](CHALLENGE_AUTHORING.md)。分类与 Tag：[CHALLENGE_TAXONOMY.md](CHALLENGE_TAXONOMY.md)。平台解析语法以 [AttackBox 内容编写指南](https://github.com/10010100111000/attackbox/blob/main/docs/content-authoring.md) 和实际代码为准。课程选题参考 [WEB_LAB_DESIGN.md](WEB_LAB_DESIGN.md)，不要把其中的历史状态当成当前事实。
 
@@ -12,10 +12,10 @@
 
 ## 0. 每次启动制作任务
 
-- 只处理用户指定或当前排期中的**一台** Lab；先查看 `main` 实际代码、已有分支/PR、`catalog/web-curriculum.json` 和现有 CI，避免重复做已完成部分。
+- 先查看 `main` 实际代码、当前靶机分支/PR、`catalog/web-curriculum.json` 和现有 CI，避免重复做已完成部分。每台靶机使用独立分支；并行工作时不得交叉修改其他靶机的分支或文件。
 - 记录本次交付边界：Lab slug、预期运行环境、参考来源、拟考察知识点、需要支持的普通业务、暂定 Challenge/Quiz/Flag 阶段。这里只是**制作计划**，不是最终玩家题面。
 - 当前容器靶机以 Linux Docker 为主；资源、镜像构建和健康检查须符合仓库现有约束。Windows 等其他环境不自行假设现有发布链已支持。
-- 按本次已确定的目标制作**一台 Lab**，明确当前需要的应用、业务和攻击范围；不要自行扩大选题或增加与目标无关的功能。
+- 按本次已确定的目标完成当前 Lab，明确需要的应用、业务和攻击范围；不要自行扩大选题或增加与目标无关的功能。
 
 ## 1. 确认参考证据与真实实现（制作门 G1）
 

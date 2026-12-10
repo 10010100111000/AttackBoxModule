@@ -14,12 +14,12 @@ from app import MODEL_DIR, Model, User, app, db
 # Original writeup-observed rows. The weak MD5 digest for gael is deliberately
 # retained because it is the credential-recovery step in this machine.
 USERS = [
-    ("gael", "gael@artificial.htb", "c99175974b6e192936d97224638a34f8"),
-    ("mark", "mark@artificial.htb", "0f3d8c76530022670f1c6029eed09ccb"),
-    ("robert", "robert@artificial.htb", "b606c5f5136170f15444251665638b36"),
-    ("royer", "royer@artificial.htb", "bc25b1f80f544c0ab451c02a3dca9fc6"),
-    ("mary", "mary@artificial.htb", "bf041041e57f1aff3be7ea1abd6129d0"),
-    ("0xdf", "0xdf@artificial.htb", "9a17ef38bd5098be451a8ccaa93c0f19"),
+    ("gael", "gael@artificial.trytopwn.test", "c99175974b6e192936d97224638a34f8"),
+    ("mark", "mark@artificial.trytopwn.test", "0f3d8c76530022670f1c6029eed09ccb"),
+    ("robert", "robert@artificial.trytopwn.test", "b606c5f5136170f15444251665638b36"),
+    ("royer", "royer@artificial.trytopwn.test", "bc25b1f80f544c0ab451c02a3dca9fc6"),
+    ("mary", "mary@artificial.trytopwn.test", "bf041041e57f1aff3be7ea1abd6129d0"),
+    ("0xdf", "0xdf@artificial.trytopwn.test", "9a17ef38bd5098be451a8ccaa93c0f19"),
 ]
 
 
@@ -42,7 +42,7 @@ def main() -> None:
         # HDF5 model record in the existing model table. Its username carries
         # the teaching checkpoint; no new table or endpoint is introduced.
         review_username = "model-review-" + database_flag
-        review_email = "model-review-" + database_flag + "@artificial.htb"
+        review_email = "model-review-" + database_flag + "@artificial.trytopwn.test"
         review_hash = hashlib.md5(b"model-review-account").hexdigest()
         reviewer = User.query.filter_by(username=review_username).first()
         if reviewer is None:

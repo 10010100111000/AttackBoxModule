@@ -11,10 +11,10 @@ lab: artificial
 
 一个 AI 模型平台允许研究人员注册账户、上传训练好的模型并查看推理结果。近期平台正在开放新的模型评估服务，请检查上传模型和推理流程是否安全。
 
-目标主机使用训练域名 `artificial.htb`。请先将目标 IP 映射到该域名：
+目标主机使用训练域名 `artificial.trytopwn.test`。请先将目标 IP 映射到该域名：
 
 ```text
-<TARGET_IP> artificial.htb
+<TARGET_IP> artificial.trytopwn.test
 ```
 
 # 任务
