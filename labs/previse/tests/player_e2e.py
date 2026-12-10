@@ -61,6 +61,10 @@ def main():
     )
     assert login.status_code == 302
     assert session.cookies.get("PHPSESSID")
+    status_page = session.get(BASE + "/status.php", timeout=10)
+    assert status_page.status_code == 200 and "Website Status" in status_page.text
+    log_page = session.get(BASE + "/file_logs.php", timeout=10)
+    assert log_page.status_code == 200 and "Request Log Data" in log_page.text
 
     # Ordinary upload is database-backed and is not executable from the webroot.
     upload = session.post(
@@ -83,11 +87,18 @@ def main():
     assert backup_match, "siteBackup.zip is missing from Files"
     backup = session.get(BASE + "/download.php", params={"file": backup_match.group(1)}, timeout=15)
     assert backup.status_code == 200
+    protected_id = backup_match.group(1)
+    deleted = session.post(BASE + "/files.php", data={"del": protected_id}, timeout=10)
+    assert "protected from deletion" in deleted.text
     with zipfile.ZipFile(BytesIO(backup.content)) as archive:
         config = archive.read("config.php").decode("utf-8")
         assert DB_PASSWORD in config
         assert "function connectDB" in config
         assert "exec(" in archive.read("logs.php").decode("utf-8")
+
+    # The ordinary log export works before testing the vulnerable parameter boundary.
+    normal_export = session.post(BASE + "/logs.php", data={"delim": "comma"}, timeout=15)
+    assert normal_export.status_code == 200 and b"ttpwebtest" in normal_export.content
 
     # Real PHP exec() command injection executes as www-data.
     payload = "comma; id > /var/www/html/rce-proof.txt"
