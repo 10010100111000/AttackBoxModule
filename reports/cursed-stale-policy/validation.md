@@ -31,14 +31,14 @@
 - Worker 打开 `/xss?job_id=...`，路由从 Redis 取回内容，模板以未转义 HTML 输出。
 - 管理员浏览器在访问审阅页前设置 Flag Cookie。
 - 带有复用 nonce 的内联脚本在审阅页面的 CSP 下执行。
-- 脚本向同源 `/callback` 发起请求。浏览器自动附带适用的 Cookie。
-- `handleCallback()` 将请求头、查询参数等写入 Redis；公开的 `fetch_logs` 操作返回请求历史，前端可查看记录中的 Cookie 请求头。
+- 原题预期脚本读取 `document.cookie`，通过同源 POST 将 Cookie 放入 JSON Body。
+- `handleCallback()` 将请求头、查询参数和 `req.body` 写入 Redis；公开的 `fetch_logs` 操作返回请求历史，前端可以查看 Raw Data 中的 JSON Body。
 
 ### HttpOnly 说明
 
-Bot 当前将 Flag Cookie 设置为 `httpOnly: false`，但现有真实利用链并不通过 `document.cookie` 读取 Cookie。测试 Payload 只发起同源 XMLHttpRequest；浏览器自动附带 Cookie，回调处理程序记录请求头。
+Bot 将 Flag Cookie 设置为 `httpOnly: false`。原题公开解法通过 `document.cookie` 读取它，再 POST JSON 到 `/callback`。HttpOnly 缺失不是 CSP nonce 重用本身的成因，但它是原题预期 Cookie 读取路径的条件。
 
-因此，HttpOnly 缺失不是当前 Flag 利用链的必要条件，不应作为本题的核心 Question，也不能把它写成 nonce 重用漏洞成立的原因。
+需要注意，当前 Callback 还会记录请求头；因此即使测试使用另一种依赖自动附带 Cookie 的请求，也可能通过 Header 日志读到 Cookie。这是一个替代取值路径，不应取代原题预期的 `document.cookie` → JSON Body → Raw Data 路径。
 
 ## 真实 CI 证据
 
@@ -51,7 +51,7 @@ Bot 当前将 Flag Cookie 设置为 `httpOnly: false`，但现有真实利用链
 - 结果：**success**
 - 时间：2026-12-09
 
-该次运行成功完成：
+该次历史运行成功验证了之前的替代取值路径：
 
 1. 版本化 Flag 生成与同版本幂等性检查。
 2. Manifest、镜像内 Flag 和 Challenge Flag 答案一致性检查。
@@ -60,19 +60,15 @@ Bot 当前将 Flag Cookie 设置为 `httpOnly: false`，但现有真实利用链
 5. 首页与 Guidelines nonce 重用检查。
 6. 通过公开 WebSocket 提交带 nonce 的审阅内容。
 7. 等待真实 Chromium 审阅任务执行。
-8. 从 `/callback?proof=review` 的请求记录中取得浏览器自动发送的 Cookie，并与该次运行的精确 Flag 比对。
+8. 通过同源 GET 请求触发 Callback，浏览器自动附带 Cookie，再从请求 Header 日志中取值。
 
-CI 日志中可见审阅浏览器实际请求 `/callback?proof=review`，随后 `update_logs` 返回了包含 Cookie Header 的请求记录。敏感 Flag 在日志中被 GitHub Actions 遮蔽。攻击端最终输出：
-
-`PASS: stale CSP nonce -> stored XSS -> Puppeteer Chromium -> callback log -> exact Flag`
-
-这证明当前 Lab 的真实攻击链不是只靠源码推测，已有隔离环境下的真实浏览器 E2E 证据。
+这份历史记录证明 nonce 重用、审阅脚本执行和请求日志暴露都能在真实浏览器中发生；**但它没有验证本次恢复的原题预期路径**（`document.cookie` → POST JSON → Request History Raw Data）。因此不能把这次历史成功运行当作本次攻击测试修改后的验收证据。
 
 ## 本次修订与静态验收
 
 - Challenge 主分类为 `Web Security`，Tag 收敛为 `CSP`。
 - 正文提供纯 Web 专项所需的 IP/端口入口，不再添加无意义的 DNS/hosts 说明。
-- Question 只围绕 CSP 响应头、`script-src` 和 nonce 重用；不把 Puppeteer、Cookie 属性或 WebSocket 消息名称当作玩家考点。
+- Question 调整为三个简短的 CSP 技术问题：`script-src`、`nonce` 和 `Nonce Reuse`；不把 Puppeteer、Cookie 属性或 WebSocket 消息名称当作独立考点。
 - 当前 Challenge 包含 3 个 `kind: question` 和 1 个 `kind: flag`；三个 Question 均有标准答案和针对性 Hint。
 - Challenge Writeup 已改为中文，说明真实请求与响应检查、nonce 获取、审阅提交、同源回调、请求历史取值、漏洞根因和修复建议。
 - Writeup 明确纠正了 HttpOnly 的作用边界，且源码引用使用当前 `labs/cursed-stale-policy/challenge/backend/` 路径。
@@ -101,3 +97,32 @@ CI 日志中可见审阅浏览器实际请求 `/callback?proof=review`，随后 
 **Challenge 内容与 Writeup：本次已完成修订，静态核对通过。**
 
 **本次分支的最终 CI 验收：等待 PR 工作流重新运行。**
+
+
+## 原题公开 Writeup 与源码对照
+
+已查阅以下公开资料：
+
+- Infophreak：`https://infophreak.com/hacktheboo-2024-write-up/`
+- X3ric：`https://x3ric.com/blog/posts/HackTheBox-Cursed-Stale-Policy-Challenge/`
+- Bug Culture：`https://bugculture.io/writeups/web/csp`
+- 原题公开源码副本：`https://github.com/ShundaZhang/CTF/tree/078d67d98b08a249890f3429bc24be33306db3d3/HackTheBoo_Compitition_2024/web/web_cursed_stale_policy`
+
+多份独立解题记录一致采用：从公开 CSP/默认策略信息取得 nonce，将 nonce 放入审阅脚本，通过 WebSocket 触发 Bot，脚本读取 `document.cookie`，POST JSON 到 `/callback`，最后从 Request History 的 Raw Data 读取 Cookie/Flag。原题 Bot 明确将 Cookie 设置为 `httpOnly: false`。
+
+因此，之前 TTP 测试改用 GET 请求读取自动附带的 Cookie Header 虽然能取到 Flag，但偏离了原题主要教学路径。本次测试脚本已改回 document.cookie + POST JSON 的预期方式；为适配当前 Bot 在 `domcontentloaded` 后关闭页面的实现，使用同步 XMLHttpRequest，确保请求在页面关闭前完成。该差异应在后续真实浏览器 E2E 中验证。
+
+## 现实性判断
+
+- CSP nonce 重用是现实存在的错误。研究论文 *The Nonce-nce of Web Security: An Investigation of CSP Nonces Reuse* 对 Tranco Top 50k 进行了测量，在 2,271 个使用 nonce CSP 的网站中观察到 598 个跨响应复用案例；研究还区分了服务端代码与 Web Cache 两类原因。论文：https://arxiv.org/abs/2309.07782
+- 当前 TTP 实现与原题一致，属于服务端代码直接缓存完整 CSP Header 的情况；源码没有证明它是为了 CDN、多实例或性能优化。Writeup 已明确说明这一点，不编造后端设计动机。
+- 管理员审核用户提交内容是现实业务模式，但当前 CTF 应用中的 Bot、Flag Cookie 和开放日志是为挑战目标服务的教学化组合。不能把整套流程宣称为真实生产系统的典型架构。
+- Callback 对请求 Header 和 Body 的完整记录，以及向普通访客开放 Request History，是额外的信息泄露缺陷；它们是 Flag 交付通道，不是 CSP nonce 重用本身。
+
+## 本次分支修改与待验证
+
+- 测试脚本已从 GET + Cookie Header 读取改为原题路径：脚本读取 Cookie 后 POST JSON，测试从日志的 `data.cookies` 中核对本次实例 Flag。
+- Challenge 保留三个问题：`script-src`、`nonce`、`Nonce Reuse`，以及一个独立 Flag。
+- Writeup 增加 CSP/Nonce 基础、正确实现、Redis 缓存错误的准确解释、管理员审核场景、Cookie 读取机制和修复边界。
+- Workflow 将检查 Question 数量固定为三道，并更新成功信息。
+- **本次修改尚未运行 Docker 构建和真实 Chromium E2E。** 需要 PR CI 验证 JSON Body 是否被 Fastify 正确解析、Request History 是否显示 Raw Data，以及 Flag 是否与本次实例 Manifest 精确一致。
