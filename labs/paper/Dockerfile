@@ -119,21 +119,9 @@ RUN dnf -y --setopt=timeout=30 --setopt=retries=3 module enable php:7.2 mariadb:
 
 RUN command -v runuser >/dev/null
 
-# This image is not booted by systemd. Keep the real AccountsService D-Bus
-# implementation, but let dbus-daemon launch its Exec command directly.
-RUN set -eux; \
-    service_file=/usr/share/dbus-1/system-services/org.freedesktop.Accounts.service; \
-    test -f "$service_file"; \
-    grep -q "^Exec=" "$service_file"; \
-    sed -i "/^SystemdService=/d" "$service_file"; \
-    for pam_file in /etc/pam.d/runuser /etc/pam.d/runuser-l; do \
-      if [ -f "$pam_file" ]; then sed -i "/pam_systemd.so/d" "$pam_file"; fi; \
-    done; \
-    for module_file in /etc/httpd/conf.modules.d/*.conf; do \
-      if grep -q "LoadModule systemd_module" "$module_file"; then \
-        sed -i "/LoadModule systemd_module/s/^/#/" "$module_file"; \
-      fi; \
-    done
+RUN command -v runuser >/dev/null \
+    && test -x /usr/libexec/accounts-daemon \
+    && test -f /usr/share/dbus-1/system-services/org.freedesktop.Accounts.service
 
 RUN curl -fsSL --retry 5 --connect-timeout 30 --max-time 600 \
       https://vault.centos.org/8.4.2105/BaseOS/x86_64/os/Packages/polkit-0.115-11.el8.x86_64.rpm \
@@ -146,6 +134,10 @@ RUN curl -fsSL --retry 5 --connect-timeout 30 --max-time 600 \
        /tmp/polkit-0.115-11.el8.x86_64.rpm \
     && rpm -q --qf '%{VERSION}-%{RELEASE}\n' polkit | grep -Fx '0.115-11.el8' \
     && rm -f /tmp/polkit-*.rpm
+
+RUN test -x /usr/lib/polkit-1/polkitd \
+    && test -f /usr/share/dbus-1/system-services/org.freedesktop.PolicyKit1.service \
+    && rpm -q --qf '%{VERSION}-%{RELEASE}\\n' polkit | grep -Fx '0.115-11.el8'
 
 RUN useradd -m -s /bin/bash dwight \
     && echo 'dwight:Queenofblad3s!23' | chpasswd \
