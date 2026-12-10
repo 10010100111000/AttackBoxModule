@@ -181,6 +181,7 @@ COPY apache/20-chat-office-paper.conf /etc/httpd/conf.d/20-chat-office-paper.con
 COPY apache/default.html /var/www/default/index.html
 COPY sshd_config /etc/ssh/sshd_config
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY start-system-services.sh /usr/local/bin/start-system-services.sh
 COPY healthcheck.sh /usr/local/bin/healthcheck.sh
 COPY bootstrap-rocketchat.sh /usr/local/bin/bootstrap-rocketchat.sh
 COPY flags/user.txt /home/dwight/user.txt
@@ -200,7 +201,7 @@ RUN mkdir -p /var/lib/rocketchat/uploads \
     && chown mysql:mysql /var/lib/mysql \
     && chown mongod:mongod /var/lib/mongodb /var/log/mongodb \
     && chown -R apache:apache /var/www/office.paper \
-    && chmod 0755 /usr/local/bin/entrypoint.sh /usr/local/bin/healthcheck.sh /usr/local/bin/bootstrap-rocketchat.sh \
+    && chmod 0755 /usr/local/bin/entrypoint.sh /usr/local/bin/start-system-services.sh /usr/local/bin/healthcheck.sh /usr/local/bin/bootstrap-rocketchat.sh \
     && rm -f /etc/httpd/conf.d/ssl.conf /etc/httpd/conf.d/welcome.conf \
     && openssl req -x509 -nodes -newkey rsa:2048 -days 3650 \
        -keyout /etc/pki/tls/private/paper.key \
