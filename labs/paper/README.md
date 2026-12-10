@@ -11,7 +11,7 @@ HTB Paper 的单容器 Linux Docker 复现，保留公开入口、WordPress 草�
 | PHP | PHP 7.2 |
 | CMS | WordPress 5.2.3 |
 | Chat | Rocket.Chat 3.18.2 |
-| Bot | Hubot 3.3.2 / hubot-rocketchat 2.0.0 |
+| Bot | Hubot 3.3.2 / hubot-rocketchat 2.0.0 / @rocket.chat/sdk 0.2.9 / Asteroid 0.6.1 |
 | MongoDB | 4.0.28 |
 | SQL | MariaDB 10.3 |
 | SSH | CentOS 8 OpenSSH |
@@ -50,5 +50,6 @@ For a local browser, map office.paper and chat.office.paper to the Docker host a
 - Flag files, release Manifest, Challenge Quiz answers and generated Writeups are included.
 - paper-checks.yml validates the Flag/Quiz mapping, generated Writeups, shell syntax and JavaScript syntax.
 - paper-smoke.yml builds the target and uses an independent HTTP client to test the default header, WordPress draft disclosure, Rocket.Chat registration and Recyclops directory listing.
+- The build pins the published Rocket.Chat adapter and SDK, and uses a pinned Asteroid source tarball instead of Git-over-SSH for the SDK dependency.
 - The repository's lab-images.yml workflow also builds changed Lab images and checks startup/health on pull requests.
 - The independent player-path E2E for Recyclops file traversal, credential reuse, SSH User Flag and Polkit Root Flag has not yet passed. The Lab must not be marked complete or published until that full-chain E2E is implemented and passes.

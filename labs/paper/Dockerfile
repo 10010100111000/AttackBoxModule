@@ -6,8 +6,7 @@ ARG MONGO_ARCHIVE=mongodb-linux-x86_64-ubuntu1804-4.0.28.tgz
 RUN printf '%s\n' 'deb http://archive.debian.org/debian buster main' > /etc/apt/sources.list \
     && printf '%s\n' 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99archive \
     && apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates curl git python make g++ \
-    && git config --global url.https://github.com/.insteadOf ssh://git@github.com/ \
+    && apt-get install -y --no-install-recommends ca-certificates curl python make g++ \
     && rm -rf /var/lib/apt/lists/*
 
 RUN mkdir -p /opt/rocketchat \
@@ -23,15 +22,42 @@ RUN timeout 300s npm install --production --unsafe-perm --no-audit --no-fund --f
 
 COPY bot/package.json /opt/paper-bot/package.json
 WORKDIR /opt/paper-bot
-ENV GIT_TERMINAL_PROMPT=0
 
-RUN npm config set github-protocol https \
-    && git config --global --add url.https://github.com/.insteadOf ssh://git@github.com/ \
-    && git config --global --add url.https://github.com/.insteadOf git+ssh://git@github.com/ \
-    && git config --global --add url.https://github.com/.insteadOf git@github.com: \
-    && timeout 300s git ls-remote ssh://git@github.com/rocketchat/asteroid.git HEAD >/dev/null \
-    && timeout 300s npm install --production --unsafe-perm --no-audit --no-fund --fetch-timeout=120000 --fetch-retries=2 \
-    && npm cache clean --force
+# The published Rocket.Chat SDK declares Asteroid as a GitHub shorthand
+# dependency. Pin the upstream source archive and repack the real SDK/adapter
+# packages with local tarball dependencies so the build does not depend on
+# Git-over-SSH or silently substitute a fake chat implementation.
+ARG ASTEROID_COMMIT=a76a53254e381f9487aa2a9be3d874c9a2df6552
+RUN set -eux; \
+    mkdir -p /tmp/paper-deps /opt/paper-deps/hubot-rocketchat /opt/paper-deps/sdk /opt/paper-deps/asteroid; \
+    cd /tmp/paper-deps; \
+    HUBOT_ADAPTER_ORIGINAL="$(npm pack hubot-rocketchat@2.0.0)"; \
+    ROCKET_CHAT_SDK_ORIGINAL="$(npm pack @rocket.chat/sdk@0.2.9)"; \
+    test -s "$HUBOT_ADAPTER_ORIGINAL"; \
+    test -s "$ROCKET_CHAT_SDK_ORIGINAL"; \
+    tar -xzf "$HUBOT_ADAPTER_ORIGINAL" --strip-components=1 -C /opt/paper-deps/hubot-rocketchat; \
+    tar -xzf "$ROCKET_CHAT_SDK_ORIGINAL" --strip-components=1 -C /opt/paper-deps/sdk; \
+    test "$(node -p "require('/opt/paper-deps/hubot-rocketchat/package.json').version")" = "2.0.0"; \
+    test "$(node -p "require('/opt/paper-deps/sdk/package.json').version")" = "0.2.9"; \
+    curl -fsSL --retry 5 --retry-delay 3 --connect-timeout 30 --max-time 600 \
+      "https://codeload.github.com/RocketChat/asteroid/tar.gz/$ASTEROID_COMMIT" \
+      -o /tmp/paper-deps/asteroid.tar.gz; \
+    tar -xzf /tmp/paper-deps/asteroid.tar.gz --strip-components=1 -C /opt/paper-deps/asteroid; \
+    test -s /opt/paper-deps/asteroid/dist/asteroid.node.js; \
+    test "$(node -p "require('/opt/paper-deps/asteroid/package.json').version")" = "0.6.1"; \
+    ASTEROID_TARBALL="$(npm pack /opt/paper-deps/asteroid)"; \
+    test -s "$ASTEROID_TARBALL"; \
+    ASTEROID_TARBALL="$ASTEROID_TARBALL" node -e 'const fs=require("fs"); const p="/opt/paper-deps/sdk/package.json"; const j=JSON.parse(fs.readFileSync(p)); j.dependencies=j.dependencies||{}; j.dependencies.asteroid="file:/tmp/paper-deps/"+process.env.ASTEROID_TARBALL; fs.writeFileSync(p,JSON.stringify(j,null,2)+"\n");'; \
+    SDK_TARBALL="$(npm pack /opt/paper-deps/sdk)"; \
+    test -s "$SDK_TARBALL"; \
+    SDK_TARBALL="$SDK_TARBALL" node -e 'const fs=require("fs"); const p="/opt/paper-deps/hubot-rocketchat/package.json"; const j=JSON.parse(fs.readFileSync(p)); j.dependencies["@rocket.chat/sdk"]="file:/tmp/paper-deps/"+process.env.SDK_TARBALL; fs.writeFileSync(p,JSON.stringify(j,null,2)+"\n");'; \
+    ADAPTER_TARBALL="$(npm pack /opt/paper-deps/hubot-rocketchat)"; \
+    test -s "$ADAPTER_TARBALL"; \
+    ADAPTER_TARBALL="$ADAPTER_TARBALL" node -e 'const fs=require("fs"); const p="/opt/paper-bot/package.json"; const j=JSON.parse(fs.readFileSync(p)); j.dependencies["hubot-rocketchat"]="file:/tmp/paper-deps/"+process.env.ADAPTER_TARBALL; fs.writeFileSync(p,JSON.stringify(j,null,2)+"\n");'; \
+    timeout 300s npm install --production --unsafe-perm --no-audit --no-fund --fetch-timeout=120000 --fetch-retries=2; \
+    npm cache clean --force; \
+    node -e 'require("hubot"); require("hubot-rocketchat"); console.log("Pinned Hubot, Rocket.Chat SDK and Asteroid dependencies loaded.")'; \
+    rm -rf /tmp/paper-deps /opt/paper-deps
 
 RUN curl -fsSL --retry 5 --retry-delay 3 --connect-timeout 30 --max-time 600 https://wordpress.org/wordpress-5.2.3.tar.gz \
       -o /tmp/wordpress-5.2.3.tar.gz \

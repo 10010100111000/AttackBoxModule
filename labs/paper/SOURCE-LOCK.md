@@ -31,7 +31,9 @@
 | Rocket.Chat | 3.18.2 official release bundle |
 | Node.js | 12.22.12 |
 | Hubot | 3.3.2 |
-| hubot-rocketchat | 2.0.0 |
+| hubot-rocketchat | 2.0.0 (npm package) |
+| @rocket.chat/sdk | 0.2.9 (pinned from the adapter's compatible `^0.2.1` range) |
+| Asteroid | 0.6.1, RocketChat/asteroid commit `a76a53254e381f9487aa2a9be3d874c9a2df6552` |
 | MongoDB | 4.0.28 official Ubuntu 18.04 archive |
 | MariaDB | CentOS 8.5 AppStream 10.3 |
 | Polkit | 0.115-11.el8 from CentOS 8.4.2105 BaseOS (pre-fix) |
@@ -47,7 +49,8 @@
 
 ## Reconstruction boundaries
 
-- The custom Rocket.Chat Hubot scripts from the original machine are not available as a complete verified upstream source tree. The Lab uses the real Hubot framework and Rocket.Chat adapter, with a small reconstruction of the observed list and file commands. The path traversal is implemented through Node.js filesystem path resolution and reads actual files under the target's Unix permission model.
+- The custom Rocket.Chat Hubot scripts from the original machine are not available as a complete verified upstream source tree. The Lab uses the real Hubot framework, Rocket.Chat adapter and SDK, with a small reconstruction of the observed list and file commands. The path traversal is implemented through Node.js filesystem path resolution and reads actual files under the target's Unix permission model.
+- The SDK's upstream package metadata references Asteroid through a GitHub shorthand. The build repacks the unmodified published adapter and SDK packages with a local tarball reference to the pinned upstream Asteroid source. This changes dependency transport only; it does not replace the chat protocol or bot implementation.
 - The bot runs as a non-root service identity. The Hubot configuration is group-readable by that service, while the User Flag remains readable only by dwight. This preserves the distinction between the bot's file-read capability and the SSH account's home-file permissions.
 - Rocket.Chat 3.18.2 and MongoDB 4.0.28 are pinned compatible historical components. The exact Rocket.Chat patch build of the original HTB image is not asserted.
 - The original machine's Polkit build is reproduced with the vulnerable upstream RHEL 8 package 0.115-11.el8. The later CentOS 8.4 security update 0.115-11.el8_4.1 fixes CVE-2021-3560, so the later package must not be used for the vulnerable target.
