@@ -102,11 +102,12 @@ jobs:
           assert "solution" in response.get("errors", {}), response
           print("Ignition execute-solution route is registered and validates requests.")
           PY
-          docker cp labs/horizontall/tests/fixtures/ignition-solution-smoke.blade.php horizontall-ci:/tmp/horizontall-ignition-solution-smoke.blade.php
-          docker exec horizontall-ci chmod 0666 /tmp/horizontall-ignition-solution-smoke.blade.php
-          docker exec horizontall-ci stat -c '%a %U:%G' /tmp/horizontall-ignition-solution-smoke.blade.php
+          docker cp labs/horizontall/tests/fixtures/ignition-solution-smoke.blade.php horizontall-ci:/home/developer/myproject/storage/framework/views/horizontall-ignition-solution-smoke.blade.php
+          docker exec horizontall-ci chmod 0666 /home/developer/myproject/storage/framework/views/horizontall-ignition-solution-smoke.blade.php
+          docker exec horizontall-ci sh -lc 'id; stat -c "%a %U:%G %n" /home/developer/myproject/storage/framework/views /home/developer/myproject/storage/framework/views/horizontall-ignition-solution-smoke.blade.php; php -i | grep -i "^open_basedir" || true'
+          docker exec horizontall-ci stat -c '%a %U:%G' /home/developer/myproject/storage/framework/views/horizontall-ignition-solution-smoke.blade.php
           python3 labs/horizontall/tests/ignition_solution_smoke.py http://127.0.0.1:18000
-          docker exec horizontall-ci grep -F 'horizontall_marker ??' /tmp/horizontall-ignition-solution-smoke.blade.php
+          docker exec horizontall-ci grep -F 'horizontall_marker ??' /home/developer/myproject/storage/framework/views/horizontall-ignition-solution-smoke.blade.php
 
           docker exec horizontall-ci test -r /root/root.txt
           test "$(docker exec horizontall-ci stat -c '%a %U:%G' /home/developer/user.txt)" = "444 developer:developer"

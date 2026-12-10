@@ -12,7 +12,7 @@ PATH = "/_ignition/execute-solution"
 BODY = {
     "solution": "Facade\\Ignition\\Solutions\\MakeViewVariableOptionalSolution",
     "parameters": {
-        "viewFile": "/tmp/horizontall-ignition-solution-smoke.blade.php",
+        "viewFile": "/home/developer/myproject/storage/framework/views/horizontall-ignition-solution-smoke.blade.php",
         "variableName": "horizontall_marker",
     },
 }
