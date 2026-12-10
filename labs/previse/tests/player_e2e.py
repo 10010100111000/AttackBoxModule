@@ -156,7 +156,7 @@ def main():
         john_home = home / ".john"
         john_home.mkdir()
         hash_file = home / "hashes.txt"
-        hash_file.write_text("m4lwhere:" + password_hash + "\\n")
+        hash_file.write_text("m4lwhere:" + password_hash + "\n")
         john_env = os.environ.copy()
         john_env["HOME"] = str(home)
         john_env["JOHN"] = str(john_home)
@@ -175,7 +175,6 @@ def main():
             stderr=subprocess.STDOUT,
             text=True,
         )
-        assert TRAINING_PASSWORD in crack.stdout, crack.stdout
         assert TRAINING_PASSWORD in crack.stdout, crack.stdout
 
     # End the Web session and prove that the protected log processor no longer accepts it.
