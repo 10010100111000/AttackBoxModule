@@ -37,7 +37,13 @@ The Web question is not backed by an artificial intermediate Flag. Both real acc
 
 ## Measured footprint
 
-The previous CI baseline measured an image size of 402,476,234 bytes, idle memory of 76.86 MiB and 14 PIDs. The current security-hardening and browser-acceptance revision must be remeasured before this section is treated as current.
+Measured by the post-main-sync dedicated CI run on Ubuntu 24.04 after the target became healthy:
+
+- Compressed Docker image size reported by Docker: **402,426,918 bytes** (about 384 MiB).
+- Idle runtime memory: **76.38 MiB**.
+- Idle process count: **14 PIDs**.
+
+These are CI-runner measurements, not resource guarantees for every host or runtime configuration.
 
 ## Fidelity and security boundaries
 
