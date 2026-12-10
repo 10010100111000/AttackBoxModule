@@ -14,9 +14,9 @@ FLAG_FILE = ROOT / "labs/cursed-stale-policy/flag.txt"
 MANIFEST_DIR = ROOT / "labs/cursed-stale-policy/flags/releases"
 CHALLENGE = ROOT / "challenges/cursed-stale-policy/cursed-stale-policy.md"
 VERSION_RE = re.compile(
-    r"^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$"
+    r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$"
 )
-FLAG_RE = re.compile(r"^TTP\\{[a-z2-7]{16}\\}$")
+FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 
 
 def new_flag() -> str:
@@ -40,13 +40,13 @@ def sync_flag_answer(content: str, flag: str) -> str:
         if not separator:
             raise SystemExit("Challenge contains an unclosed Quiz block")
 
-        kind_match = re.search(r"(?m)^kind:\\s*([a-z]+)\\s*$", block)
+        kind_match = re.search(r"(?m)^kind:\s*([a-z]+)\s*$", block)
         if not kind_match or kind_match.group(1) not in {"question", "flag"}:
             raise SystemExit("Quiz block has a missing or unsupported kind")
 
         if kind_match.group(1) == "flag":
             flag_quiz_count += 1
-            answer_re = re.compile(r'(?m)^answer:\\s*"[^"]*"\\s*$')
+            answer_re = re.compile(r'(?m)^answer:\s*"[^"]*"\s*$')
             block, count = answer_re.subn(f'answer: "{flag}"', block)
             if count != 1:
                 raise SystemExit(
@@ -89,14 +89,14 @@ def main() -> None:
             "flag": flag,
         }
         manifest_path.write_text(
-            json.dumps(manifest, indent=2) + "\\n", encoding="utf-8"
+            json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
         )
         action = "generated"
 
     content = CHALLENGE.read_text(encoding="utf-8")
     updated = sync_flag_answer(content, flag)
 
-    FLAG_FILE.write_text(flag + "\\n", encoding="utf-8")
+    FLAG_FILE.write_text(flag + "\n", encoding="utf-8")
     CHALLENGE.write_text(updated, encoding="utf-8")
 
     print(
