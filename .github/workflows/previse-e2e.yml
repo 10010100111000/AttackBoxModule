@@ -23,8 +23,11 @@ jobs:
       - name: Install hash recovery and SSH test tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y john
-          python3 -m pip install --disable-pip-version-check requests paramiko
+          sudo apt-get install -y john python3-venv
+          python3 -m venv .venv
+          . .venv/bin/activate
+          pip install --disable-pip-version-check requests paramiko
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
 
       - name: Validate versioned Flags
         run: python3 labs/previse/tests/manifest_check.py
@@ -51,6 +54,13 @@ jobs:
           test "$(docker inspect --format='{{.State.Health.Status}}' previse-e2e)" = "healthy"
           test -z "$(docker port previse-e2e 3306/tcp)"
           docker exec previse-e2e sh -lc "ss -lnt | grep -E '127.0.0.1:3306'"
+
+      - name: Target-runtime syntax checks
+        run: |
+          docker exec previse-e2e sh -lc 'find /var/www/html -name "*.php" -exec php -l {} \;'
+          docker exec previse-e2e php -l /opt/previse/scripts/init_db.php
+          docker exec previse-e2e python -m py_compile /opt/scripts/log_process.py
+          bash -n labs/previse/scripts/entrypoint.sh labs/previse/scripts/access_backup.sh labs/previse/scripts/healthcheck.sh
 
       - name: Independent non-root player path
         run: python3 labs/previse/tests/player_e2e.py
