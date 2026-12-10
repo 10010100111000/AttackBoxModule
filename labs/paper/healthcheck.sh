@@ -12,7 +12,8 @@ dbus-send --system --dest=org.freedesktop.DBus --type=method_call \
 status=$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1/)
 test "$status" = '403'
 test -S /run/php-fpm/www.sock
-curl -fsS -H 'Host: office.paper' http://127.0.0.1/ | grep -q 'Blunder Tiffin'
+office_page=$(curl -fsS -H 'Host: office.paper' http://127.0.0.1/)
+printf '%s' "$office_page" | grep -Fq 'Blunder Tiffin'
 
 curl -fsS -H 'Host: chat.office.paper' \
   http://127.0.0.1/api/info | jq -e '.version == "3.18.2"' >/dev/null
@@ -26,4 +27,4 @@ pgrep -x httpd >/dev/null
 pgrep -x php-fpm >/dev/null
 pgrep -x sshd >/dev/null
 pgrep -x mongod >/dev/null
-pgrep -f '[n]ode_modules/.bin/hubot --adapter rocketchat' >/dev/null
+pgrep -f '[h]ubot.*--adapter rocketchat' >/dev/null
