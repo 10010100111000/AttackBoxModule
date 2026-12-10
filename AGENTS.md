@@ -10,6 +10,15 @@
 4. 如果文档互相矛盾：**用户当前明确要求 > 实际平台解析器/发布机制 > 本文件 > Lab 制作流程 > Challenge 编写规范 > 历史研究或规划**。冲突影响漏洞真实性、发布或资源边界时说明并求证，不私自扩大范围。
 
 
+## 内部报告与外部参考 Writeup 规则
+
+1. **所有 Lab 专属研究报告、实现报告、测试/验收报告只放在仓库根目录的 `reports/<lab-slug>/`。** 推荐文件为 `research.md`、`implementation.md`、`validation.md`；可以按需要拆分，但不得放进 `challenges/`，也不得合并进 Challenge 正文、Question、Hint 或 Tag。
+2. `reports/` 是内部资料区，不属于 AttackBox 内容导入目录。报告可以记录原题研究、技术选择、实现差异、漏洞根因、测试证据、CI 链接和未完成事项；不得把这些报告作为玩家 Challenge 发布。
+3. `labs/<lab-slug>/README.md` 只维护机器运行所需的简明事实：组件/版本、端口、环境变量、构建运行方式、Flag 初始化机制、已知运行限制。详细研究和实现过程另放 `reports/<lab-slug>/`。
+4. `labs/<lab-slug>/writeup.md` 只保留**第三方作者已经发布的公开 Writeup 参考链接**，记录标题、作者/站点和 URL；不得在这里撰写 AI 自己的完整利用过程、研究报告或实现报告。优先选择原题作者或可信社区作者的实际 walkthrough，不得用官方机器介绍页、组件源码仓库或本仓库自己的文档冒充第三方 Writeup。每台新 Lab 至少核实一个可访问的外部参考；找不到时不得编造链接，应标记为待研究并说明阻碍。
+5. **任何 `challenges/<challenge-slug>/writeup.md` 都禁止创建或保留。** AttackBox 会导入/展示 Challenge 目录中的 Markdown 附件；Challenge 目录只保留玩家需要的 Challenge 正文及其确实需要的玩家可见资源。不得生成 Challenge 官方题解、母稿派生题解或研究/实现报告。
+6. 旧 Lab 中已有的自编完整 `labs/*/writeup.md` 属于历史内容：在逐台复审该 Lab 时，将有价值的内部技术记录迁入 `reports/<lab-slug>/`，再把 `labs/<lab-slug>/writeup.md` 改为第三方参考链接。不得为了迁移而批量修改未被用户指定的其他 Lab。
+
 ## Challenge 统一规则（新题与旧题复审都必须遵守）
 
 1. **每一道 Challenge 都必须从靶机初始状态独立开始。** 不得依赖另一道 Challenge 的完成记录、Flag、账户、凭据、Shell、Session、Token、数据库状态或其他运行时成果。User / Root 专项 Challenge 也必须包含从初始状态到目标的完整可行路径；不能要求用户先完成 Web Challenge，也不能在正文写“取得 User 后”“完成上一阶段后”等前提。如果当前 Lab 无法从初始状态独立到达某个目标，就先调整 Lab/Challenge 设计，不得把跨 Challenge 状态依赖包装成前置条件。一个 Challenge 内部的多步攻击链可以自然复用本题前面建立的状态。
@@ -29,7 +38,7 @@
 
 7. **每份 Challenge 的 YAML 元数据必须完整。** 新建或修订后的 Challenge 必须包含 `category`、`tags`、`summary`、`level`、`lab`。Tag 至少 1 个、最多 8 个，使用受控词表中的规范名称，并且确实对应本题考点；不得漏写、凑数或使用自造别名。
 
-8. **复审旧题必须逐台、以实际 Lab 为依据。** 用户指定某台 Lab 时，先检查该 Lab 的真实实现、README、Flag/攻击链证据、所有关联 Challenge、Quiz、Tag、元数据和 Writeup；按本规范修订该 Lab 的相关文件，不顺手批量改其他 Lab。静态润色不能代替对入口、答案、漏洞和 Flag 的事实核对。不得把旧的静态审查报告当作当前内容质量已通过的证明。
+8. **复审旧题必须逐台、以实际 Lab 为依据。** 用户指定某台 Lab 时，先检查该 Lab 的真实实现、README、Flag/攻击链证据、所有关联 Challenge、Quiz、Tag、元数据及第三方参考 Writeup 链接；按本规范修订该 Lab 的相关文件，不顺手批量改其他 Lab。内部研究/实现/验收报告只写入 `reports/<lab-slug>/`。静态润色不能代替对入口、答案、漏洞和 Flag 的事实核对。
 
 **CI 职责统一**：每台 Lab 的 PR 合并门禁必须同时通过两部分：①工程 CI（构建、启动、健康、端口、正常业务、Flag 初始化及 Manifest/Challenge 一致性）；②逐阶段真实利用 E2E。每份 Challenge 的玩家侧 E2E 必须从全新实例/靶机初始状态执行该 Challenge 自己的完整路径，不能导入另一道 Challenge 的账户、凭据、Shell、Session 或其他运行时成果。同一 Challenge 内的多步链可以在同一测试运行中复用本题前面建立的立足点。每个实际开放的独立 Flag 获取目标，都必须由隔离、非特权的独立攻击端经玩家可达入口触发真实漏洞或权限边界并取回对应 Flag，再与版本 Manifest 和所有引用它的 Challenge `quiz.answer` 精确比对；同一 Flag 在同一完整路径中重复引用不重复计次，但不得因此省略某道 Challenge 从初始状态独立开始的验证。Flag 生成/复用、靶机初始化数据写入、Manifest 与答案同步均在 PR 准备/测试阶段完成，并随 PR 合入 `main`。各 Lab 可以保留不同 Flag 结构、攻击链和测试脚本，不要求统一 E2E 模板。`main` 的镜像工作流只构建并发布已验收镜像，不生成、检查或同步 Flag，也不修改 Challenge。
 
@@ -46,7 +55,7 @@
 
 - 可构建的 Lab、真实业务功能和健康检查，以及 README 中的 Web 路由/正常交互核查结果。
 - 真实漏洞机制和阶段边界的证据；版本化 Flag Manifest、靶机初始化数据、各 `quiz.answer` 一致；**所有实际开放的独立 Flag 获取目标均有真实玩家侧 E2E 证据**；PR CI 运行链接与提交 SHA；实际执行过的其他测试及未验证项如实记录。
-- 对应 Challenge Markdown（有辨识度且不带数字序号的名称、正文、靶机特定的 Guided Mode Question/Hint、最终 Flag Quiz、完整 YAML 元数据、**至少 1 个真实考点的 Tag；Web 漏洞统一使用规范表的唯一名称（如 SQLi、XSS，不得自造别名）**）及 **原理驱动的题解**：先在 `labs/<slug>/writeup.md` 按 Flag 阶段写完整、经证据验证的唯一母稿，**每拿到一枚 Flag 就紧接着解释其概念、漏洞根因和修复**；再通过 [Lab Writeup 生成规范](docs/LAB_WRITEUP_STANDARD.md) 的 `scripts/sync_challenge_writeups.py` 逐阶段提取为各 `challenges/<challenge-slug>/writeup.md`，禁止为每道 Challenge 单独重写技术解释。采用专业技术书籍风格，杜绝空泛 AI 套话；同时同步 catalog、必要的报告和 CI。
+- 对应 Challenge Markdown（有辨识度且不带数字序号的名称、正文、靶机特定的 Guided Mode Question/Hint、最终 Flag Quiz、完整 YAML 元数据、**至少 1 个真实考点的 Tag；Web 漏洞统一使用规范表的唯一名称（如 SQLi、XSS，不得自造别名）**）；对应的第三方 Writeup 参考链接放在 `labs/<slug>/writeup.md`。**不撰写或生成 Challenge Writeup**。研究、实现和验收报告放入 `reports/<slug>/`；同时同步 catalog、必要的 CI 与真实验证证据。
 - 报告实际执行过的验证、失败或未验证项、PR/合并与 `main` 发布状态；不要声称未执行的验证已通过。
 
 **禁止**：用测试后门、假 API、硬编码响应或伪造输出冒充真实漏洞/业务；把通过 `docker exec`、数据库直读或文件挂载取得 Flag 的工程检查冒充玩家侧真实利用。允许在 PR 工程 CI 中使用容器内命令、数据库查询或文件检查验证初始化、Flag 写入、权限、服务状态和诊断，但必须明确标注为工程检查。不得为过 CI 删除业务功能；不得在玩家题面公布 payload/Flag 路径；不得在一个 PR 中顺便修改无关 Lab；不得把旧靶机反查任务自动扩展进本制作流程。

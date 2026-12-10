@@ -1,8 +1,0 @@
-{
-  "schema_version": 1,
-  "challenges": {
-    "oouch-web": ["web-flag"],
-    "oouch-user": ["web-flag", "user-flag"],
-    "oouch-root": ["web-flag", "user-flag", "root-flag"]
-  }
-}

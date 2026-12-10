@@ -8,7 +8,7 @@
 
 ## Challenge 编写规范与提示词
 
-玩家题面与 Writeup 的完整规范已集中到 [CHALLENGE_AUTHORING.md](CHALLENGE_AUTHORING.md)。尤其是 [Writeup：原理驱动的技术教学文章](CHALLENGE_AUTHORING.md#4-writeup-原理驱动的技术教学文章)，要求说明相关概念、漏洞根因、每个关键操作为什么有效、实测证据及修复机制，并采用专业技术书籍的叙述风格。本段保留原有外部文档的章节入口，不在此重复维护写作规则。
+玩家题面的正文、Guided Mode Question/Hint、入口披露、命名、元数据与 Tag 规范集中在 [CHALLENGE_AUTHORING.md](CHALLENGE_AUTHORING.md)。外部第三方 Writeup 链接规范见 [LAB_WRITEUP_STANDARD.md](LAB_WRITEUP_STANDARD.md)。**不撰写或生成 Challenge Writeup**；Lab 内部研究、实现和验收报告统一放在仓库根目录的 `reports/<lab-slug>/`。
 
 ## 0. 每次启动制作任务
 
@@ -82,7 +82,7 @@ README 应记录一份简明的来源与复用清单，至少包括：组件/层
 - **允许同 Lab 渐进式 Challenge 重复使用 Flag**：例如 Lab 有 F1–F6 六枚 Flag，C1 考察 F1，C2 考察 F1+F2，依次到 C6 考察 F1–F6。F1–F6 仅为示例，不是数量上限；一台 Lab 可以按实际目标设置任意数量的 Flag/阶段。重复出现在多个 Quiz/Challenge 中的同一枚 Flag 不算新的独立取旗目标，不要求生成新答案或重复测试；复用时各 `quiz.answer` 必须使用同一版本值。
 - Flag 允许在数据库记录、页面/受保护接口、浏览器会话、配置或合理的文件位置；选择与实际漏洞一致的位置，不把所有题变成读取 `user.txt`、`root.txt`。
 - **PR 阶段固定 Flag**：在 PR 准备/测试阶段由该 Lab 的脚本或 CI 生成/复用版本化 Manifest，按真实目标结构写入镜像构建上下文或初始化数据，并同步精确值到全部相关 Challenge 的 `quiz.answer`。Manifest、种子/初始化数据和 Challenge 答案必须作为同一 PR 的交付内容，并在最终待合并提交上通过检查。相同版本重建与重启不变，升级版本才允许按发布策略旋转；合并后 `main` 镜像发布流程不得重新生成、检查或同步 Flag。
-- **允许先生成最小 Challenge 草稿供 PR 验收使用**：此时只需确定 `lab`、阶段 `kind/title`、`quiz.answer` 等绑定关系；完整 `summary`、正文、`prompt`、Tag 及 Writeup 在 G5 按已实现的实际业务定稿。这样可以先完成 Flag 与 Challenge 的数据绑定，再在最终 PR 中验证。
+- **允许先生成最小 Challenge 草稿供 PR 验收使用**：此时只需确定 `lab`、阶段 `kind/title`、`quiz.answer` 等绑定关系；完整 `summary`、正文、Question、Hint、Tag 在 G5 按已实现的实际业务定稿。这样可以先完成 Flag 与 Challenge 的数据绑定，再在最终 PR 中验证。不得生成 Challenge `writeup.md`。
 - 运行期不由 Worker 注入/生成 Flag；不要修改 Flag 而忘记同步答案。不要打印或在 CI 日志里展示完整 Flag。
 - 对每个阶段记录：预期获取目标、涉及的真实组件、入口、实际漏洞/权限边界、Flag 对应位置、初始化方式、版本 Manifest 与 Challenge 绑定关系，以及已执行的验证证据。不要把工程检查描述成玩家侧利用，也不要把未实际验证的结果写成事实。
 
@@ -130,10 +130,11 @@ README 应记录一份简明的来源与复用清单，至少包括：组件/层
 ## 5. Web 正常功能就绪后，正式编写 Challenge（制作门 G5）
 
 - 在 G2 的正常业务检查完成、G3 的真实考核目标/Flag 关系明确、G4 的**PR 工程 CI、Flag/Challenge 一致性检查与所有开放 Flag 的逐阶段真实利用 E2E**通过后，才**定稿**玩家看到的 Challenge 内容。G3 为 Flag 同步预先创建的最小 Challenge 草稿不是已完成题面；G5 改动相关文件后须在 G6 确认最终提交对应的检查仍有效。
-- 依据 [Challenge 编写规范](CHALLENGE_AUTHORING.md)，逐个确定 `summary`、正文、`quiz.title`、`quiz.prompt`、`quiz.hint`、`category`、`tags`；Question 应覆盖当前靶机的具体操作结果、分析判断或漏洞/技术理解，并有经验证的标准答案。Hint 按问题提供有用的方向，不强制每题填写，也不得一律省略。不要把整个 Lab 的所有技能强加给每一道专项题。
-- 玩家应能知道**目标是什么**和**从哪里进入正常业务**，但不应直接得到漏洞类型、参数、隐藏后台、凭据或利用路径。纯 Web 专项必须明确提供 URL/端口；需要域名时明确说明沙箱 DNS/hosts 配置。若本题考察从网络侦察发现 Web 入口，则不得提前提供域名、URL、端口或 DNS 线索。正文不强制固定章节模板，不为重复 Tag 的技术知识点增设说明段落。每道 Challenge 必须从靶机初始状态独立开始，不依赖其他 Challenge 的运行时状态。
-- **先写 Lab 的唯一母稿，再派生 Challenge Writeup**：按 [Lab Writeup 母稿与提取规范](LAB_WRITEUP_STANDARD.md) 编写 `labs/<slug>/writeup.md`；每枚 Flag 为一个稳定标记的阶段，依次写目标与前置条件、侦察证据、实际利用过程和 Flag 验证记录、**紧随其后的原理/根因解释**、针对性修复，再进入下一阶段。采用专业技术书籍的自然叙述，不把未验证的推断写成实际结果。
-- 在 `labs/<slug>/writeup-challenges.json` 中用各自的 **Challenge slug** 配置要包含的阶段。运行 `python3 scripts/sync_challenge_writeups.py --lab <slug>`，从母稿按原文截取公共说明与所选阶段，生成各平铺 Challenge 目录的 `writeup.md`。**不要分别让 AI 重写多份题解**；修改母稿后重新生成并用 `--check` 校验。此步骤不代替 PR 阶段的 Flag/Manifest/Challenge 一致性检查。
+- 依据 [Challenge 编写规范](CHALLENGE_AUTHORING.md)，逐个确定 `summary`、正文、`quiz.title`、`quiz.prompt`、`quiz.hint`、`category`、`tags`；Question 应覆盖当前靶机的具体操作结果、分析判断或漏洞/技术理解，并有经验证的标准答案。Hint 按问题提供有用的方向，不强制每题填写，也不得一律省略。不要把整个 Lab 的所有技能强加给每一道专项题。Lab 专属研究、实现和验收报告写入 `reports/<slug>/`，不进入 Challenge。
+- 玩家应能知道**目标是什么**和**从哪里进入正常业务**，但不应直接得到漏洞类型、参数、隐藏后台、凭据或利用路径。纯 Web 专项必须明确提供 URL/端口；需要域名时明确说明沙箱 DNS/hosts 配置。若本题考察从网络侦察发现 Web 入口，则不得提前提供域名、URL、端口或 DNS 线索。正文不强制固定章节模板，不为重复 Tag 的技术知识点增设说明段落。每道 Challenge 必须从靶机初始状态独立开始，不依赖其他 Challenge 的运行时状态。Challenge 目录只放玩家可见题面及必要资源，禁止 `writeup.md` 和任何内部报告。
+- **Lab Writeup 只保留第三方参考链接**：按 [Lab 外部 Writeup 参考链接规范](LAB_WRITEUP_STANDARD.md) 在 `labs/<slug>/writeup.md` 记录至少一个已经核实、可访问的第三方作者 walkthrough，包含作者/站点、标题和 URL。不得在该文件中撰写本仓库自己的完整攻击链或技术教程。
+- **内部报告集中存放**：把原题研究、源码审计、实现决策、重建差异、正常业务检查、真实利用 E2E、CI 结果和未验证事项写入 `reports/<slug>/`。不要把报告放入 Challenge 目录，也不要把报告内容合并到玩家正文。
+| `challenges/<challenge-slug>/<显示名称>.md` | 唯一玩家可见的 Challenge 正文；不创建同级 `writeup.md` 或内部报告 |
 - 确认 Quiz 标题、阶段身份、答案、Flag 版本和绑定 Lab 一致；不要擅自重新生成 Flag 来修正文案。任何 Flag/答案修改都必须回到 PR 准备与测试阶段重新验证，并随同一 PR 合入。
 
 ## 6. 文档、提交、发布（制作门 G6）
@@ -143,15 +144,15 @@ README 应记录一份简明的来源与复用清单，至少包括：组件/层
 | 位置 | 本次需写入的内容 |
 |---|---|
 | `labs/<slug>/README.md` | 来源/AI 自编范围、真实组件版本、Web 普通路由/交互验收表、已知偏差、Docker 资源及当前证据 |
-| `labs/<slug>/writeup.md`（新 Lab 必须） | **唯一题解母稿**：按 Flag 阶段依次写出利用/取旗及紧随其后的原理和修复；标记格式见 [Lab Writeup 规范](LAB_WRITEUP_STANDARD.md) |
+| `labs/<slug>/writeup.md` | 第三方作者公开 Writeup 参考链接（作者/站点、标题、URL）；不得写本仓库自己的完整题解 |
 | `challenges/<challenge-slug>/<自定义显示名称>.md` | **平铺的独立 Challenge**：目录名为唯一 Challenge slug，文件名为自由命名的显示名称，通过 YAML `lab` 关联靶机；保存题面、分类、Tag、Quiz 与 CI 同步答案 |
-| `labs/<slug>/writeup-challenges.json` | 各 Challenge slug 到所需 Flag 阶段的映射（包括复用的前置阶段）；按母稿顺序生成 |
+| `reports/<slug>/research.md`、`implementation.md`、`validation.md` | 内部研究、实现和验收报告；全部留在 reports，不进入 Challenge |
 | `challenges/<challenge-slug>/writeup.md` | 从 Lab 母稿**自动截取**的官方题解：只含该题选择的公共说明和阶段，不能手动另写独立版本 |
 | `catalog/web-curriculum.json` | 当前 Lab/Challenge 关系、技能覆盖、CI 实证与未完成范围 |
 | `.github/workflows/` | 当前 Lab 的 PR 工程检查、所有开放 Flag 的逐阶段真实利用 E2E、Flag/Quiz 一致性；`main` 镜像工作流只负责构建和发布 |
 | `docs/LAB_SKILL_COVERAGE.md`、`docs/EXISTING_WEB_LAB_INVENTORY.md` | 用 `python3 scripts/generate_lab_skill_coverage.py` 自动生成；不要手动改统计区 |
 
-- 在针对这台 Lab 的独立分支/PR 提交；Review diff 不应夹带无关机器、旧 Challenge 批量审稿或 Worker 部署。每台采用母稿流程的新 Lab 在 PR CI 中执行 `python3 scripts/sync_challenge_writeups.py --lab <slug> --check`，避免派生文件与母稿分叉。此文档校验不替代 Flag/Manifest/Challenge 一致性检查或逐阶段真实利用 E2E，也不代表已执行真实利用。
+- 在针对这台 Lab 的独立分支/PR 提交；Review diff 不应夹带无关机器、旧 Challenge 批量审稿或 Worker 部署。确认所有内部报告均位于 `reports/<slug>/`，`labs/<slug>/writeup.md` 仅包含第三方参考链接，`challenges/<slug>/` 不存在 `writeup.md` 或内部报告。此项文件边界检查不替代 Flag/Manifest/Challenge 一致性检查或逐阶段真实利用 E2E。
 - **合并前必须核实最终 PR 提交上的工程 CI、Flag Manifest、靶机初始化数据、全部相关 Challenge `quiz.answer` 一致性检查，以及每个实际开放的独立 Flag 获取目标的真实利用 E2E 均通过**，记录工作流、提交 SHA、玩家侧获取路径、前置立足点和逐阶段结果。只有实际从公开入口走完整条链，才可额外标记完整全链 E2E。合并后检查 `main` 的镜像构建/发布工作流是否成功产出 GHCR 镜像；main 不再重复 Flag 校验或同步。
 - 本仓库制作完成后，Worker 的上线部署和生产网络由用户自行处理，不作为本流程阻塞项。
 - 若关键业务功能缺失、Flag/Manifest/Quiz 不一致、Flag 未正确写入初始化数据、工程 CI 失败或任一开放 Flag 的真实利用 E2E 未通过，则修复并在 PR 最终提交上重跑；在全部通过前不得标记完成或合并。
@@ -162,7 +163,7 @@ README 应记录一份简明的来源与复用清单，至少包括：组件/层
 
 1. **实现**：原版复用 / AI 重建的范围，Web 主要正常功能，真正考察的技术。
 2. **验证**：G2 路由/业务核查、PR 构建/启动/健康/端口/关键路径检查、Flag 初始化与 Manifest/Quiz 对应；列出每个开放 Flag 获取目标的真实利用 E2E 结果、前置立足点和未验证项。
-3. **交付**：新增或更新的 Challenge 数量、各阶段 Flag/Tag/Writeup、catalog 与自动生成报告。
+3. **交付**：新增或更新的 Challenge 数量、Question/Hint/Flag/Tag、第三方参考 Writeup 链接、reports 内部报告、catalog 与 CI 证据。
 4. **GitHub**：分支、PR、当前 commit、是否合并到 `main`、镜像是否实际发布。
 5. **阻碍**：必须由用户决定的产品设计问题、尚未解决的真实缺陷。不要要求用户逐台手工重新测试。
 
