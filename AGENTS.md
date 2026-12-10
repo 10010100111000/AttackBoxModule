@@ -1,6 +1,6 @@
-# AI Agent 指令：新 Lab 制作
+# AI Agent 指令：Lab 制作与 Challenge 审稿
 
-> 适用范围：在 AttackBoxModule 中**新建 Lab**，或**继续制作尚未交付的 Lab**。不把当前对已完成旧靶机的反查、历史 Challenge 审稿或批量清理自动纳入本流程；这些另按用户当次任务处理。
+> 适用范围：在 AttackBoxModule 中**新建 Lab、继续制作尚未交付的 Lab，或按用户要求复审/修订 main 中已有 Lab 的 Challenge**。新 Lab 与旧 Challenge 复审是两种任务：旧内容复审必须按用户指定的 Lab **逐台处理**，不得默认批量改写全部题库；新 Lab 仍按独立分支和 PR 交付。全局提示词/规范文件按用户明确要求更新，不要把它们混入某台 Lab 的分支。
 
 ## 开始之前
 
@@ -9,14 +9,36 @@
 3. **每台 Lab 开始前必须做 Source First 检索**：先找原题应用/后端项目及其准确版本，再找可复用的前端模板、组件和静态资源。分别判断哪些代码能直接复用、哪些只是 UI 模板、哪些目标特定漏洞逻辑必须自己实现；核对许可证、版本兼容和维护状态。禁止未检索就从空白开始手写整套页面。
 4. 如果文档互相矛盾：**用户当前明确要求 > 实际平台解析器/发布机制 > 本文件 > Lab 制作流程 > Challenge 编写规范 > 历史研究或规划**。冲突影响漏洞真实性、发布或资源边界时说明并求证，不私自扩大范围。
 
-**CI 职责统一**：每台 Lab 的 PR 合并门禁必须同时通过两部分：①工程 CI（构建、启动、健康、端口、正常业务、Flag 初始化及 Manifest/Challenge 一致性）；②逐阶段真实利用 E2E。每个实际开放的独立 Flag 获取目标，都必须由隔离、非特权的独立攻击端经玩家可达入口触发真实漏洞或权限边界并取回对应 Flag，再与版本 Manifest 和所有引用它的 Challenge `quiz.answer` 精确比对。后续阶段可以复用已验证的前置立足点；同一枚 Flag 在多个 Quiz/Challenge 中重复引用不重复计次，但不能省略任何独立取旗目标。Flag 生成/复用、靶机初始化数据写入、Manifest 与答案同步均在 PR 准备/测试阶段完成，并随 PR 合入 `main`。各 Lab 可以保留不同 Flag 结构、攻击链和测试脚本，不要求统一 E2E 模板。`main` 的镜像工作流只构建并发布已验收镜像，不生成、检查或同步 Flag，也不修改 Challenge。
+
+## Challenge 统一规则（新题与旧题复审都必须遵守）
+
+1. **每一道 Challenge 都必须从靶机初始状态独立开始。** 不得依赖另一道 Challenge 的完成记录、Flag、账户、凭据、Shell、Session、Token、数据库状态或其他运行时成果。User / Root 专项 Challenge 也必须包含从初始状态到目标的完整可行路径；不能要求用户先完成 Web Challenge，也不能在正文写“取得 User 后”“完成上一阶段后”等前提。如果当前 Lab 无法从初始状态独立到达某个目标，就先调整 Lab/Challenge 设计，不得把跨 Challenge 状态依赖包装成前置条件。一个 Challenge 内部的多步攻击链可以自然复用本题前面建立的状态。
+
+2. **Web 入口按考察目标决定是否披露。**
+   - 纯 Web 渗透测试 Challenge 不考察网络侦察：正文必须给一个明确的公开入口。直接 IP 访问必须写完整端口；依赖域名时必须明确域名，并说明沙箱 DNS/hosts 是否需要修改以及具体必要配置。不得让用户猜测连接方式。
+   - 从 Web 入口一路考察到 User Flag，或需要通过网络侦察发现目标服务/虚拟主机的 Challenge：不要在正文给出 URL、主机名、端口、DNS/hosts 配置或其他枚举结果；侦察本身就是考点。
+   - 其他类型按实际考察边界提供最少但足够的初始环境信息；不能给出本应由玩家发现的攻击面。
+
+3. **Question 采用 HTB Labs Guided Mode 的靶机特定任务思路。** `kind: question` 必须围绕当前 Lab 的真实细节，允许考察：(a) 侦察/操作得到的具体事实与结果；(b) 对实际响应、数据或系统行为的分析判断；(c) 当前漏洞的成因、利用条件或权限边界理解。每道 Question 都必须有可验证的标准答案，问题应具体、明确、与真实攻击过程相关；禁止泛泛理论题、空洞的“应该怎么做”、重复考点或为了凑数量制造问题。Question 是过程中的检查点，不代替最终 Flag。
+
+4. **Hint 必须针对当前靶机和当前问题。** 可以指出值得检查的具体业务区域、证据类型、响应差异、账户关系或技术概念；应帮助用户跨越当前障碍，但不能直接给出标准答案、完整命令序列、Payload、凭据、隐藏路径或完整利用链。不要因为担心剧透而一律删除 Hint，也不要用“检查 Web 服务”这类没有帮助的泛泛提示。
+
+5. **Flag 只表示真实取旗目标。** `kind: flag` 用于提交靶机中实际存在的 Flag；Flag 的目标、答案和版本 Manifest 必须与真实初始化数据一致。不要把普通知识问答伪装成 Flag，也不要用 Question 替代本应存在的真实取旗目标。
+
+6. **Challenge 名称必须有辨识度，不使用数字编号。** Markdown 文件名是玩家看到的显示名称；Challenge slug 是唯一目录标识。名称应简洁、自然、贴合业务场景或目标对象，能区分同一 Lab 下的其他 Challenge；禁止使用 `01-`、`02-`、`Challenge 1`、`Stage 2` 等排序编号或纯阶段名，也避免“Web Challenge”“User Flag”“Root Access”等无法区分题目内容的泛名。不得为了编号排序而在显示名称或 slug 前添加数字。名称不得泄露具体漏洞利用方法。
+
+7. **每份 Challenge 的 YAML 元数据必须完整。** 新建或修订后的 Challenge 必须包含 `category`、`tags`、`summary`、`level`、`lab`。Tag 至少 1 个、最多 8 个，使用受控词表中的规范名称，并且确实对应本题考点；不得漏写、凑数或使用自造别名。
+
+8. **复审旧题必须逐台、以实际 Lab 为依据。** 用户指定某台 Lab 时，先检查该 Lab 的真实实现、README、Flag/攻击链证据、所有关联 Challenge、Quiz、Tag、元数据和 Writeup；按本规范修订该 Lab 的相关文件，不顺手批量改其他 Lab。静态润色不能代替对入口、答案、漏洞和 Flag 的事实核对。不得把旧的静态审查报告当作当前内容质量已通过的证明。
+
+**CI 职责统一**：每台 Lab 的 PR 合并门禁必须同时通过两部分：①工程 CI（构建、启动、健康、端口、正常业务、Flag 初始化及 Manifest/Challenge 一致性）；②逐阶段真实利用 E2E。每份 Challenge 的玩家侧 E2E 必须从全新实例/靶机初始状态执行该 Challenge 自己的完整路径，不能导入另一道 Challenge 的账户、凭据、Shell、Session 或其他运行时成果。同一 Challenge 内的多步链可以在同一测试运行中复用本题前面建立的立足点。每个实际开放的独立 Flag 获取目标，都必须由隔离、非特权的独立攻击端经玩家可达入口触发真实漏洞或权限边界并取回对应 Flag，再与版本 Manifest 和所有引用它的 Challenge `quiz.answer` 精确比对；同一 Flag 在同一完整路径中重复引用不重复计次，但不得因此省略某道 Challenge 从初始状态独立开始的验证。Flag 生成/复用、靶机初始化数据写入、Manifest 与答案同步均在 PR 准备/测试阶段完成，并随 PR 合入 `main`。各 Lab 可以保留不同 Flag 结构、攻击链和测试脚本，不要求统一 E2E 模板。`main` 的镜像工作流只构建并发布已验收镜像，不生成、检查或同步 Flag，也不修改 Challenge。
 
 ## 六条不可跳过的原则
 
 1. **先把靶机做成可正常使用、值得探索的应用，再定稿玩家题面。** 研究原题公开页面、导航、路由和可发现入口，尽可能还原；资料不完整时，主动判断 Web 是否过薄、是否只剩利用链入口，并按网站定位合理补充少量自然页面、普通内容与兔子洞（Rabbit Holes），给玩家真实探索空间。新增页面要符合业务，不伪称已证实的原题内容，也不堆砌空壳。
 2. **AI 编写源码可以；伪造真实漏洞不行。** 优先复用许可允许的真实上游组件与受影响版本；原版源码不可得时可以据可信资料重建普通业务。自主设计的训练漏洞不得冒充已知 CVE。
 3. **正常路径不能成为摆设。** 重要或原题真实存在的功能应可正常使用；玩家可见的可点击入口必须有合理去向，不得意外出现 404/503/500、服务器异常或空白错误页。暂不提供的入口应明确禁用或展示说明；不要用伪成功响应冒充功能，也不要为掩盖漏洞无意义扩建页面。
-4. **Lab ≠ Challenge，目录平铺且名称自由。** 新 Challenge 的路径是 `challenges/<唯一 challenge-slug>/<自定义显示名>.md`，不按类别/Lab 增加中间目录；显示名称来自文件名，YAML `lab` 才决定绑定哪台靶机。一台 Lab 可以有任意数量的独立 Flag 和多道 Challenge，不设两枚、三枚或固定阶段数上限，也不强制 Web→User→Root 或必须包含 Root。一个 Challenge 可以包含多个 Quiz；多个 Challenge 可以复用前置 Flag 和已通过的阶段 E2E。同一枚 Flag 被重复引用不算新增取旗目标。Flag 数量与阶段由真实业务、漏洞和权限边界决定，不为凑数量制造目标。
+4. **Lab ≠ Challenge，目录平铺且名称自由。** 新 Challenge 的路径是 `challenges/<唯一 challenge-slug>/<有辨识度的显示名称>.md`，不按类别/Lab 增加中间目录；显示名称来自文件名，YAML `lab` 才决定绑定哪台靶机。显示名称和 slug 均不得添加数字序号；名称应贴合业务或目标对象，避免“Challenge 1”“Stage 2”“Web Challenge”“User Flag”等编号式或泛化名称。一台 Lab 可以有任意数量的独立 Challenge、Question 和 Flag，不设固定阶段数，也不强制 Web→User→Root 或必须包含 Root。**每道 Challenge 都从靶机初始状态独立开始**；同一 Lab 的不同 Challenge 可以引用相同 Flag，但必须各自具备从初始状态到达目标的完整路径，不能复用另一道 Challenge 的运行时状态。单道 Challenge 内部的多步链可以自然复用本题前面建立的立足点。Flag 数量与阶段由真实业务、漏洞和权限边界决定，不为凑数量制造目标。
 5. **PR 阶段固定 Flag，main 只构建发布。** 每台 Lab 可以按自身结构使用独立脚本或 CI 生成/复用版本 Manifest，将 Flag 写入真实初始化数据，并同步所有相关 Challenge 的 `quiz.answer`；这些产物必须在 PR 中落地。PR CI 必须检查 Manifest、靶机种子/初始化数据、Challenge 答案是否一致，验证容器启动和必要业务路径，并对每个实际开放的独立 Flag 获取目标执行真实玩家侧 E2E。不由 Worker 在运行时生成/注入 Flag；同一版本重建和重启必须保持答案不变。合并到 `main` 后，镜像发布工作流只构建和推送已验收代码，不重新生成/检查 Flag，也不修改 Challenge。
 6. **只操作仓库交付，不接管 Worker 部署。** 本阶段主要是 Linux Docker 靶机；不编造无法复现的 Windows、宿主机或容器逃逸攻击链。
 
@@ -24,7 +46,7 @@
 
 - 可构建的 Lab、真实业务功能和健康检查，以及 README 中的 Web 路由/正常交互核查结果。
 - 真实漏洞机制和阶段边界的证据；版本化 Flag Manifest、靶机初始化数据、各 `quiz.answer` 一致；**所有实际开放的独立 Flag 获取目标均有真实玩家侧 E2E 证据**；PR CI 运行链接与提交 SHA；实际执行过的其他测试及未验证项如实记录。
-- 对应 Challenge Markdown（标题、正文、Quiz、**至少 1 个真实考点的 Tag；Web 漏洞统一使用规范表的唯一名称（如 SQLi、XSS，不得自造别名）**）及 **原理驱动的题解**：先在 `labs/<slug>/writeup.md` 按 Flag 阶段写完整、经证据验证的唯一母稿，**每拿到一枚 Flag 就紧接着解释其概念、漏洞根因和修复**；再通过 [Lab Writeup 生成规范](docs/LAB_WRITEUP_STANDARD.md) 的 `scripts/sync_challenge_writeups.py` 逐阶段提取为各 `challenges/<challenge-slug>/writeup.md`，禁止为每道 Challenge 单独重写技术解释。采用专业技术书籍风格，杜绝空泛 AI 套话；同时同步 catalog、必要的报告和 CI。
+- 对应 Challenge Markdown（有辨识度且不带数字序号的名称、正文、靶机特定的 Guided Mode Question/Hint、最终 Flag Quiz、完整 YAML 元数据、**至少 1 个真实考点的 Tag；Web 漏洞统一使用规范表的唯一名称（如 SQLi、XSS，不得自造别名）**）及 **原理驱动的题解**：先在 `labs/<slug>/writeup.md` 按 Flag 阶段写完整、经证据验证的唯一母稿，**每拿到一枚 Flag 就紧接着解释其概念、漏洞根因和修复**；再通过 [Lab Writeup 生成规范](docs/LAB_WRITEUP_STANDARD.md) 的 `scripts/sync_challenge_writeups.py` 逐阶段提取为各 `challenges/<challenge-slug>/writeup.md`，禁止为每道 Challenge 单独重写技术解释。采用专业技术书籍风格，杜绝空泛 AI 套话；同时同步 catalog、必要的报告和 CI。
 - 报告实际执行过的验证、失败或未验证项、PR/合并与 `main` 发布状态；不要声称未执行的验证已通过。
 
 **禁止**：用测试后门、假 API、硬编码响应或伪造输出冒充真实漏洞/业务；把通过 `docker exec`、数据库直读或文件挂载取得 Flag 的工程检查冒充玩家侧真实利用。允许在 PR 工程 CI 中使用容器内命令、数据库查询或文件检查验证初始化、Flag 写入、权限、服务状态和诊断，但必须明确标注为工程检查。不得为过 CI 删除业务功能；不得在玩家题面公布 payload/Flag 路径；不得在一个 PR 中顺便修改无关 Lab；不得把旧靶机反查任务自动扩展进本制作流程。
