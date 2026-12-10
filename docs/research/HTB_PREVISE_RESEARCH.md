@@ -24,8 +24,8 @@ HTB 官方简介明确描述了 Execute After Redirect、PHP `exec()` 命令注�
 |---|---|---|
 | OS | SSH 登录欢迎信息：Ubuntu 18.04.5 LTS | 已确认 |
 | Apache | HTTP Banner：2.4.29 (Ubuntu) | 已确认到上游版本；Ubuntu 包修订号待查 |
-| OpenSSH | 7.6p1 Ubuntu 4ubuntu0.3 | 已确认 |
-| MySQL | 独立 Writeup 输出：5.7.35-0ubuntu0.18.04.1 | 已确认 |
+| OpenSSH | 7.6p1 Ubuntu 4ubuntu0.3 | 已确认；实现已锁定该版本 |
+| MySQL | 独立 Writeup 输出：5.7.35-0ubuntu0.18.04.1 | 已确认；实现已锁定该版本 |
 | PHP | 原题为 PHP + Apache；未找到可靠的原机 `php -v` 输出 | 版本未确认，不以 Bionic 默认 PHP 版本冒充原题证据 |
 | Python | Web 源码调用 `/usr/bin/python`；原题脚本文件大小记录为 320 bytes | Python 2 解释器路径已确认，精确版本及脚本内容待核 |
 
@@ -119,13 +119,13 @@ HTB 官方简介明确描述了 Execute After Redirect、PHP `exec()` 命令注�
 
 ## 6. Source First 与待核实事项
 
-已确认原题是自定义 PHP 应用，不是一个可直接安装的知名 CMS。公开 Writeup 中存在网站备份归档的文件列表和关键源码片段；继续检索并优先复用可追溯的原始 PHP 文件及静态资源。
+已确认原题是自定义 PHP 应用，不是一个可直接安装的知名 CMS。已找到多个公开 Writeup 和一个公开源码镜像，可用于交叉核对页面行为、SQL 字段与漏洞条件。源码镜像未发现可确认的再分发许可证，因此只作为行为证据；TryToPwn 页面与脚本采用独立实现，不复制原始 PHP 文件或静态资源。
 
 实施前仍须核实：
 
-- 完整 `siteBackup.zip` 源文件集合及其来源、许可证与可复用范围。
-- 原题 Ubuntu 发行版与精确包版本。Apache 2.4.29、OpenSSH 7.6p1 指向旧版 Ubuntu 系列，但不能仅凭服务 Banner 推断完整 OS 镜像。
-- PHP、MySQL、Python、OpenSSH 的精确版本；不要把现代包版本写成原题版本。
+- 原始 `siteBackup.zip` 的完整文件集合、静态资源版本与原始许可仍未完全确认；当前实现会生成包含 TryToPwn 自己源码的等价备份文件。
+- 原题 Ubuntu 18.04.5 LTS、MySQL 5.7.35 和 OpenSSH 7.6p1-4ubuntu0.3 已有公开证据；Apache 2.4.29 已确认到上游版本。PHP 与 Python 精确 patch 版本仍未找到原机证据。
+- PHP 与 Python 精确 patch 版本，以及 Apache 的 Ubuntu 包修订号；不能把重建包版本冒充原机证据。
 - `accounts.php` 的实际角色创建逻辑与权限条件。
 - MySQL schema、账户哈希格式、Unicode salt 编码和凭据恢复路径。
 - `log_process.py` 的真实参数处理与输出行为。
@@ -136,7 +136,7 @@ HTB 官方简介明确描述了 Execute After Redirect、PHP `exec()` 命令注�
 
 ## 7. Flag 与 Challenge 规划原则
 
-原题有两枚独立 Flag：`m4lwhere` 的 User Flag 与 root 的 Root Flag。默认保留这两个真实权限边界，不为增加 Web Challenge 数量而凭空插入 Web Flag。
+原题有两枚独立 Flag：`m4lwhere` 的 User Flag 与 root 的 Root Flag。默认保留这两个真实权限边界，不为增加 Web Challenge 数量而凭空插入 Web Flag。公开原题密码不直接复用：实现使用训练专用数据库/系统凭据，但保留源码泄露、Unicode MD5Crypt、离线恢复和 SSH 凭据复用机制。
 
 Challenge 的拆分要在完整应用与利用路径实现后决定。可以采用一个累计 Web-to-Root Challenge，也可以在确有独立教学目标时拆分；重复引用同一枚 Flag 不会形成新的独立取旗目标。所有实际开放的 Flag 均须由独立、非特权玩家端通过真实漏洞路径取得，并与 Manifest 和 Challenge 答案精确比对。
 
