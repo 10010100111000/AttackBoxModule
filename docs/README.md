@@ -9,6 +9,7 @@
 | Lab 列表、候选、状态、CI 证据与下一步 | [web-curriculum.json](../catalog/web-curriculum.json) |
 | Web 技能结构及完整知识点 ID | [web-competencies.json](../catalog/web-competencies.json) |
 | AI 全局执行入口与硬性约束 | [AGENTS.md](../AGENTS.md) |
+| **既有 Lab 单台复审与修订的可复制提示词** | [EXISTING_LAB_REVIEW_PROMPT.md](EXISTING_LAB_REVIEW_PROMPT.md) |
 | Lab 制作、业务、Flag、CI 与交付流程 | [LAB_PRODUCTION_PLAYBOOK.md](LAB_PRODUCTION_PLAYBOOK.md) |
 | Challenge 正文、Guided Mode Question/Hint、入口、命名、元数据与写作规范 | [CHALLENGE_AUTHORING.md](CHALLENGE_AUTHORING.md) |
 | Challenge 文件和 Quiz 格式合约 | [CHALLENGE_AUTHORING_STANDARD.md](CHALLENGE_AUTHORING_STANDARD.md) |
