@@ -67,6 +67,7 @@ jobs:
           python3 labs/horizontall/tests/admin_login_smoke.py http://127.0.0.1:18080
           test -z "$(docker exec horizontall-ci mariadb --protocol=socket -uroot strapi -Nse "SELECT IFNULL(resetPasswordToken, '') FROM strapi_administrator WHERE email='admin@horizontall.test'")"
           python3 labs/horizontall/tests/admin_reset_negative_smoke.py http://127.0.0.1:18080
+          test -z "$(docker exec horizontall-ci mariadb --protocol=socket -uroot strapi -Nse "SELECT IFNULL(resetPasswordToken, '') FROM strapi_administrator WHERE email='admin@horizontall.test'")"
           docker cp labs/horizontall/tests/vulnerable_source_fingerprint.sh horizontall-ci:/tmp/vulnerable_source_fingerprint.sh
           docker exec horizontall-ci sh /tmp/vulnerable_source_fingerprint.sh
           docker cp labs/horizontall/tests/bookshelf_object_filter_smoke.js horizontall-ci:/tmp/bookshelf_object_filter_smoke.js

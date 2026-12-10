@@ -49,4 +49,34 @@ except json.JSONDecodeError:
 if "jwt" in payload:
     raise SystemExit("Invalid Strapi recovery code unexpectedly returned an administrator JWT")
 
-print("Strapi rejects an ordinary invalid recovery code; no password change was made.")
+# Confirm that the rejected request did not alter the bootstrap administrator.
+login = urllib.request.Request(
+    BASE + "/admin/auth/local",
+    data=json.dumps(
+        {
+            "identifier": "admin@horizontall.test",
+            "password": "HorizontallAdmin2026!",
+        }
+    ).encode(),
+    headers={
+        "Host": HOST,
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+    },
+    method="POST",
+)
+try:
+    with urllib.request.urlopen(login, timeout=20) as response:
+        login_status = response.status
+        login_body = response.read().decode(errors="replace")
+except urllib.error.HTTPError as error:
+    login_status = error.code
+    login_body = error.read().decode(errors="replace")
+
+if login_status != 200 or not json.loads(login_body).get("jwt"):
+    raise SystemExit(
+        "The bootstrap administrator could not authenticate after the rejected reset: "
+        f"HTTP {login_status}: {login_body[:300]}"
+    )
+
+print("Strapi rejects an ordinary invalid recovery code and preserves the existing admin password.")
