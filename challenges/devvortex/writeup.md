@@ -22,11 +22,20 @@
 $ nmap -sC -sV -p80 <TARGET>
 ~~~
 
-为方便在浏览器中访问公开网站，将公开站点名称映射到目标 IP：
+直接访问目标 IP 的公开网站，检查 Contact 页面中的业务联系信息：
+
+~~~bash
+$ curl -sS http://<TARGET>/contact.html | grep -Eo '[[:alnum:]._%+-]+@[[:alnum:].-]+'
+hello@devvortex.test
+~~~
+
+联系邮箱给出了公司使用的域名。将该名称映射到目标 IP，方便后续使用浏览器和工具访问：
 
 ~~~text
 <TARGET_IP> devvortex.test
 ~~~
+
+这里的域名来自公开业务页面，而不是题目预先提供的网络配置。它只是侦察线索；仍需通过 HTTP Host 请求确认目标是否承载其他虚拟主机。
 
 这里需要区分 DNS 解析与 HTTP 虚拟主机选择：
 
