@@ -69,11 +69,15 @@ jobs:
           sudo apt-get install -y -qq sshpass
 
       - name: Run independent HTTP and Rocket.Chat smoke
+        env:
+          DWIGHT_PASSWORD: Queenofblad3s!23
         run: |
           set -euo pipefail
           TARGET_IP="$(docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' paper-smoke)"
           test -n "$TARGET_IP"
           TARGET_IP="$TARGET_IP" bash labs/paper/tests/web-smoke.sh
+          printf '%s' "$DWIGHT_PASSWORD" > "$RUNNER_TEMP/paper-dwight-password"
+          chmod 0600 "$RUNNER_TEMP/paper-dwight-password"
           TARGET_IP="$TARGET_IP" bash labs/paper/tests/user-e2e.sh
 
       - name: Copy the upstream Polkit proof-of-concept to the target
