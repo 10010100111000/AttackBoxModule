@@ -32,7 +32,7 @@ https://github.com/10010100111000/AttackBoxModule/actions/runs/48506206461
 
 - 未认证访问账户管理页面时，PHP 先发出 302 / Location 响应，但没有终止脚本执行；响应体仍包含账户管理页面，POST 账户创建逻辑也会继续执行。
 - 账户页面只检查 session 用户是否存在，没有验证管理员角色。
-- 原题账户哈希使用 PHP crypt() 的 MD5Crypt 方案和 Unicode salt。公开原题哈希为 $1$🧂llol$DQpmdvnb7EeuO6UaqRItf.；公开 Writeup 可用 RockYou 恢复 ilovecody112235!。
+- 原题账户哈希使用 PHP crypt() 的 MD5Crypt 方案和 Unicode salt。公开原题哈希为 $1$🧂llol$DQpmdvnb7EeuO6UaqRItf.；公开 Writeup 记录了使用 RockYou 完成离线恢复；明文口令不写入本文件。
 - Files 页面把上传文件内容存入 MySQL files 表的 BLOB 字段；文件不写入 Apache DocumentRoot，普通上传不构成 Web Shell。
 - 下载通过数据库记录 ID 读取文件，并向 /var/www/file_access.log 追加访问记录。
 - 站点备份 siteBackup.zip 包含 PHP 页面和 config.php；配置文件暴露本机 MySQL 连接凭据。
@@ -54,14 +54,14 @@ https://github.com/10010100111000/AttackBoxModule/actions/runs/48506206461
 - 独立非特权攻击端完整取得五枚 Flag：HTTP response、backup、www-data、User、Root。
 - 验证正常账户创建/登录、Files 上传/下载、日志导出、备份下载、MySQL 回环绑定和上传文件不可执行。
 - 验证容器重启后的账户、上传文件、User Flag 与 Root 提权状态持久性。
-- CI #84：独立玩家全链 E2E、重启持久性、构建、健康检查和版本记录全部通过。
-- 实测镜像：129,398,006 bytes；稳态运行内存：198.7 MiB；进程数：37。
-- CI 提交：657027034abf24af5ceb7b8c0d7abdb98ee16cff。
+- CI #88：同步 main 后的独立玩家全链 E2E、重启持久性、构建、健康检查和版本记录全部通过。
+- 实测镜像：129,374,337 bytes；稳态运行内存：199.4 MiB；进程数：38。
+- CI 提交：e8389a8af285613969040b4baad338d77076f557。
 
-后续仍需在同步最新 main 后执行全仓回归，再创建正式 PR；目前没有发布 GHCR 镜像。
+main 已同步；同步后的 CI #88 已通过。下一步创建单一正式 PR 并等待全仓回归检查；目前没有发布 GHCR 镜像。
 ## Main branch synchronization
 
 - Latest main synchronized from b44f9aa5482fccbeb63090d41fc5cd8d6e409f58.
 - Merge commit: 27fc8cb660c2d55d847cb18d9bc5d8da6e563b76.
 - The Previse branch is now based on the current main history; `behind_by` is 0.
-- The branch now contains the latest main history; the Previse-specific workflow is being rerun against this synchronized tree before the final PR.
+- Post-sync Lab CI #88 passed on the synchronized branch; the final PR-wide regression checks remain pending.
