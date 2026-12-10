@@ -18,7 +18,7 @@ RUN mkdir -p /opt/rocketchat \
     && test -s /opt/rocketchat/bundle/main.js
 
 WORKDIR /opt/rocketchat/bundle/programs/server
-RUN npm install --production --unsafe-perm --no-audit --no-fund \
+RUN timeout 300s npm install --production --unsafe-perm --no-audit --no-fund --fetch-timeout=120000 --fetch-retries=2 \
     && npm cache clean --force
 
 COPY bot/package.json /opt/paper-bot/package.json
@@ -29,18 +29,19 @@ RUN npm config set github-protocol https \
     && git config --global --add url.https://github.com/.insteadOf ssh://git@github.com/ \
     && git config --global --add url.https://github.com/.insteadOf git+ssh://git@github.com/ \
     && git config --global --add url.https://github.com/.insteadOf git@github.com: \
-    && npm install --production --unsafe-perm --no-audit --no-fund \
+    && timeout 300s git ls-remote ssh://git@github.com/rocketchat/asteroid.git HEAD >/dev/null \
+    && timeout 300s npm install --production --unsafe-perm --no-audit --no-fund --fetch-timeout=120000 --fetch-retries=2 \
     && npm cache clean --force
 
-RUN curl -fsSL --retry 5 --retry-delay 3 https://wordpress.org/wordpress-5.2.3.tar.gz \
+RUN curl -fsSL --retry 5 --retry-delay 3 --connect-timeout 30 --max-time 600 https://wordpress.org/wordpress-5.2.3.tar.gz \
       -o /tmp/wordpress-5.2.3.tar.gz \
     && tar -xzf /tmp/wordpress-5.2.3.tar.gz -C /opt \
-    && curl -fsSL --retry 5 --retry-delay 3 \
+    && curl -fsSL --retry 5 --retry-delay 3 --connect-timeout 30 --max-time 600 \
       https://github.com/wp-cli/wp-cli/releases/download/v2.7.1/wp-cli-2.7.1.phar \
       -o /opt/wp-cli.phar \
     && chmod 0755 /opt/wp-cli.phar
 
-RUN curl -fsSL --retry 5 --retry-delay 3 \
+RUN curl -fsSL --retry 5 --retry-delay 3 --connect-timeout 30 --max-time 600 \
       "https://fastdl.mongodb.org/linux/$MONGO_ARCHIVE" \
       -o /tmp/mongodb.tgz \
     && mkdir -p /opt/mongodb \
@@ -77,8 +78,8 @@ baseurl=https://vault.centos.org/8.5.2111/extras/x86_64/os/
 enabled=1
 gpgcheck=0
 EOF
-RUN dnf -y module enable php:7.2 mariadb:10.3 \
-    && dnf -y install --setopt=install_weak_deps=False \
+RUN dnf -y --setopt=timeout=30 --setopt=retries=3 module enable php:7.2 mariadb:10.3 \
+    && dnf -y --setopt=timeout=30 --setopt=retries=3 install --setopt=install_weak_deps=False \
        httpd mod_ssl php php-fpm php-mysqlnd php-xml php-mbstring php-gd php-opcache \
        mariadb-server openssh-server openssh-clients sudo \
        dbus-daemon dbus-tools accountsservice \
@@ -87,10 +88,10 @@ RUN dnf -y module enable php:7.2 mariadb:10.3 \
     && dnf clean all \
     && rm -rf /var/cache/dnf /var/tmp/*
 
-RUN curl -fsSL --retry 5 \
+RUN curl -fsSL --retry 5 --connect-timeout 30 --max-time 600 \
       https://vault.centos.org/8.4.2105/BaseOS/x86_64/os/Packages/polkit-0.115-11.el8.x86_64.rpm \
       -o /tmp/polkit-0.115-11.el8.x86_64.rpm \
-    && curl -fsSL --retry 5 \
+    && curl -fsSL --retry 5 --connect-timeout 30 --max-time 600 \
       https://vault.centos.org/8.4.2105/BaseOS/x86_64/os/Packages/polkit-libs-0.115-11.el8.x86_64.rpm \
       -o /tmp/polkit-libs-0.115-11.el8.x86_64.rpm \
     && rpm -Uvh --oldpackage \
