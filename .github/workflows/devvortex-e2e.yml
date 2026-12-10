@@ -25,7 +25,7 @@ jobs:
           set -euo pipefail
           python3 scripts/generate_devvortex_release.py --version "$RELEASE_VERSION"
 
-      - name: Verify target Flag and Challenge answer match
+      - name: Verify target Flag, guided Questions and Challenge-specific Writeup
         id: flag
         shell: bash
         run: |
@@ -38,90 +38,7 @@ jobs:
           blocks = re.findall(r"(?ms)^~~~quiz\s*\n(.*?)^~~~\s*$", challenge)
           question_blocks = [block for block in blocks if re.search(r"(?m)^kind: question$", block)]
           flag_blocks = [block for block in blocks if re.search(r"(?m)^kind: flag$", block)]
-          flag_answers = [answer for block in flag_blocks for answer in re.findall(r'(?m)^answer: "([^"]+)"          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write(f"expected={flag}\n")
-          print(f"::add-mask::{flag}")
-          print("Devvortex random Flag and Challenge answer match: PASS")
-          PY
-
-      - name: Syntax-check independent player and generator
-        run: python3 -m py_compile labs/devvortex/exploit.py scripts/generate_devvortex_release.py
-
-      - name: Verify hostname contract
-        shell: bash
-        run: |
-          set -euo pipefail
-          ! git grep -nE 'devvortex\.trytopwn\.test|dev\.devvortex\.trytopwn\.test' -- labs/devvortex challenges/devvortex .github/workflows/devvortex-e2e.yml
-          grep -Fq 'server_name devvortex.test' labs/devvortex/config/nginx.conf
-          grep -Fq 'server_name dev.devvortex.test' labs/devvortex/config/nginx.conf
-          grep -Fq 'devvortex.test' challenges/devvortex/Devvortex.md
-          ! grep -Fq 'dev.devvortex.test' challenges/devvortex/Devvortex.md
-
-      - name: Build real Joomla 4.2.6 target
-        run: docker build --pull --progress=plain -t ttp-devvortex:e2e -f labs/devvortex/Dockerfile labs/devvortex
-
-      - name: Start target on isolated internal network
-        shell: bash
-        run: |
-          set -euo pipefail
-          docker network create --internal devvortex-e2e
-          docker run -d --name devvortex-target --network devvortex-e2e \
-            --network-alias devvortex.test --network-alias dev.devvortex.test \
-            --memory 1100m --cpus 2 --pids-limit 220 \
-            --security-opt no-new-privileges ttp-devvortex:e2e
-          ready=0
-          for attempt in $(seq 1 100); do
-            state=$(docker inspect -f '{{.State.Status}}' devvortex-target)
-            health=$(docker inspect -f '{{.State.Health.Status}}' devvortex-target)
-            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
-              docker logs devvortex-target
-              exit 1
-            fi
-            if [ "$health" = healthy ]; then ready=1; break; fi
-            sleep 3
-          done
-          test "$ready" = 1
-          docker image inspect ttp-devvortex:e2e --format 'IMAGE_SIZE_BYTES={{.Size}}'
-          docker stats --no-stream devvortex-target
-
-      - name: Verify normal agency pages, assets and contact forms
-        shell: bash
-        run: |
-          set -euo pipefail
-          docker exec -i devvortex-target bash < labs/devvortex/tests/landing-smoke.sh
-
-      - name: Run independent HTTP attacker through disclosure, Joomla editor and exact Flag
-        env:
-          EXPECTED_FLAG: ${{ steps.flag.outputs.expected }}
-        run: |
-          set -euo pipefail
-          docker run --rm --network devvortex-e2e \
-            -v "$GITHUB_WORKSPACE/labs/devvortex/exploit.py:/exploit.py:ro" \
-            -e EXPECTED_FLAG \
-            python:3.12-alpine python /exploit.py \
-              --url http://dev.devvortex.test \
-              --expected-flag "$EXPECTED_FLAG"
-
-      - name: Record acceptance scope
-        run: |
-          echo "PASS: Joomla 4.2.6 CVE-2023-23752 disclosed configuration data; the disclosed credential authenticated to the real administrator UI." >> "$GITHUB_STEP_SUMMARY"
-          echo "PASS: the normal Cassiopeia template editor saved PHP; HTTP execution ran as www-data and returned the exact random Web Flag." >> "$GITHUB_STEP_SUMMARY"
-          echo "Web-only scope: no SSH, Apport, Root Flag, target mount, Docker socket or docker exec." >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Capture diagnostics
-        if: always()
-        run: |
-          docker logs devvortex-target || true
-          docker image inspect ttp-devvortex:e2e --format='IMAGE_SIZE_BYTES={{.Size}}' || true
-          docker stats --no-stream devvortex-target || true
-
-      - name: Clean up isolated environment
-        if: always()
-        run: |
-          docker rm -f devvortex-target 2>/dev/null || true
-          docker network rm devvortex-e2e 2>/dev/null || true
-          docker image rm ttp-devvortex:e2e 2>/dev/null || true
-, block)]
+          flag_answers = [answer for block in flag_blocks for answer in re.findall(r'(?m)^answer: "([^"]+)"$', block)]
           assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
           assert len(question_blocks) == 7, f"expected 7 guided Questions, got {len(question_blocks)}"
           assert len(flag_blocks) == 1 and flag_answers == [flag], "target Flag and Challenge Flag answer differ"
@@ -131,17 +48,16 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               output.write(f"expected={flag}\n")
           print(f"::add-mask::{flag}")
-          print("Devvortex random Flag and Challenge answer match: PASS")
+          print("Devvortex random Flag, seven Questions, one Flag and Chinese Writeup: PASS")
           PY
-
       - name: Syntax-check independent player and generator
         run: python3 -m py_compile labs/devvortex/exploit.py scripts/generate_devvortex_release.py
 
-      - name: Verify hostname contract
+      - name: Verify hostname contract and player-facing content
         shell: bash
         run: |
           set -euo pipefail
-          ! git grep -nE 'devvortex\\.trytopwn\\.test|dev\\.devvortex\\.trytopwn\\.test' -- labs/devvortex challenges/devvortex .github/workflows/devvortex-e2e.yml
+          ! git grep -nE 'devvortex\.trytopwn\.test|dev\.devvortex\.trytopwn\.test' -- labs/devvortex challenges/devvortex .github/workflows/devvortex-e2e.yml
           grep -Fq 'server_name devvortex.test' labs/devvortex/config/nginx.conf
           grep -Fq 'server_name dev.devvortex.test' labs/devvortex/config/nginx.conf
           grep -Fq 'devvortex.test' challenges/devvortex/Devvortex.md
