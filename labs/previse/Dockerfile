@@ -10,7 +10,7 @@ RUN set -eux; \
     printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d; chmod +x /usr/sbin/policy-rc.d; \
     apt-get install -y --no-install-recommends \
       apache2 libapache2-mod-php7.2 php7.2-cli php7.2-mysql \
-      mysql-server-5.7 openssh-server sudo supervisor tini \
+      mysql-server-5.7=5.7.35-0ubuntu0.18.04.1 openssh-server sudo supervisor tini \
       python2.7 python-minimal curl ca-certificates zip unzip procps iproute2 netcat-openbsd; \
     rm -f /usr/sbin/policy-rc.d; \
     rm -rf /var/lib/apt/lists/*; \
@@ -27,12 +27,12 @@ COPY flags/root.txt /opt/previse/seed/root.txt
 
 RUN set -eux; \
     useradd --create-home --home-dir /home/m4lwhere --shell /bin/bash m4lwhere; \
-    echo 'm4lwhere:ilovecody112235!' | chpasswd; \
+    echo 'm4lwhere:PreviseTrainingUser2026!' | chpasswd; \
     install -o m4lwhere -g m4lwhere -m 0400 /opt/previse/seed/user.txt /home/m4lwhere/user.txt; \
     install -o root -g root -m 0600 /opt/previse/seed/root.txt /root/root.txt; \
     install -o root -g root -m 0755 /opt/previse/scripts/access_backup.sh /opt/scripts/access_backup.sh; \
     install -o m4lwhere -g m4lwhere -m 0644 /opt/previse/scripts/log_process.py /opt/scripts/log_process.py; \
-    printf 'Defaults:m4lwhere !env_reset\nm4lwhere ALL=(root) /opt/scripts/access_backup.sh\n' > /etc/sudoers.d/previse-m4lwhere; \
+    printf 'Defaults:m4lwhere !env_reset\nDefaults:m4lwhere secure_path=\"\"\nm4lwhere ALL=(root) /opt/scripts/access_backup.sh\n' > /etc/sudoers.d/previse-m4lwhere; \
     chmod 0440 /etc/sudoers.d/previse-m4lwhere; \
     visudo -cf /etc/sudoers.d/previse-m4lwhere; \
     chown -R root:root /var/www/html; \
