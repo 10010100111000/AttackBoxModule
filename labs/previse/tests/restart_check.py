@@ -69,16 +69,23 @@ def main():
         timeout=10,
     )
     _, stdout, stderr = ssh.exec_command(
-        "cat /home/m4lwhere/user.txt && stat -c '%a %u %g' /bin/bash",
+        "cat /home/m4lwhere/user.txt && stat -c '%U:%G:%a' /home/m4lwhere/user.txt && stat -c '%a %u %g' /bin/bash",
         timeout=10,
     )
     result = stdout.read().decode().splitlines()
     error = stderr.read().decode()
     assert result[0] == USER_FLAG, error
-    assert result[1] == "4755 0 0", result
+    assert result[1] == "m4lwhere:m4lwhere:400", result
+    assert result[2] == "4755 0 0", result
 
-    _, stdout, stderr = ssh.exec_command("/bin/bash -p -c 'cat /root/root.txt'", timeout=10)
-    assert stdout.read().decode().strip() == ROOT_FLAG, stderr.read().decode()
+    _, stdout, stderr = ssh.exec_command(
+        "/bin/bash -p -c 'stat -c \"%U:%G:%a\" /root/root.txt /var/www/.private/processing.flag; cat /root/root.txt'",
+        timeout=10,
+    )
+    root_result = stdout.read().decode().splitlines()
+    assert root_result[0] == "root:root:600", root_result
+    assert root_result[1] == "www-data:www-data:400", root_result
+    assert root_result[2] == ROOT_FLAG, stderr.read().decode()
     ssh.close()
     print("Previse HTTP, backup, www-data, SSH and Root Flags survived container restart.")
 
