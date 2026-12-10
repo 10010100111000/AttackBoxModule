@@ -41,6 +41,8 @@ jobs:
           git diff --exit-code
       - name: Verify Challenge copy and multi-Flag mapping
         run: python3 labs/horizontall/tests/challenge_copy_check.py
+      - name: Verify Horizontall curriculum mapping and unverified skill status
+        run: python3 labs/horizontall/tests/catalog_mapping_check.py
       - name: Validate writeup structure without generating Challenge files
         run: python3 labs/horizontall/tests/writeup_structure_check.py
       - name: Build target image
