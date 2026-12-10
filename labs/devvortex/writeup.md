@@ -1,4 +1,7 @@
-# Devvortex — Writeup
+# Devvortex — Lab-level technical walkthrough
+
+> 玩家端的专项 Writeup 已独立放在 `challenges/devvortex/writeup.md`，与 `challenges/devvortex/Devvortex.md` 一起同步到前端。本文件保留 Lab 级技术复现记录。
+
 
 ## 攻击路径与范围
 
