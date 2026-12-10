@@ -1,6 +1,6 @@
 # HTB Forgot — Research, Implementation and Acceptance
 
-Status: implementation complete on \`lab/htb-forgot\`. Independent non-root player full-chain E2E passed in Full CI #84 (https://github.com/10010100111000/AttackBoxModule/actions/runs/48469410354). One consolidated PR is pending; no GHCR image has been published.
+Status: implementation complete on \`lab/htb-forgot\`. Independent non-root player full-chain E2E passed in Full CI #85 (https://github.com/10010100111000/AttackBoxModule/actions/runs/48470651871). One consolidated PR is pending; no GHCR image has been published.
 
 ## Selection rationale
 
@@ -85,7 +85,7 @@ CI verifies that the reset visitor reaches an independent listener through the D
 
 ## Acceptance evidence
 
-Full CI #84 passed on commit \`8c4e6aabb2a2a62f6bf07ab893a5c48981c68198\`:
+Full CI #85 passed on commit \`e2f67d5e9429a6be6860ba7c11e8f2d12efbc965\`:
 
 1. Flag files, immutable release Manifest, Challenge answers, Challenge mapping and generated Writeups are consistent.
 2. Public Helpdesk routes, seeded users/tickets and normal authenticated ticket/escalation workflows pass.
@@ -96,17 +96,17 @@ Full CI #84 passed on commit \`8c4e6aabb2a2a62f6bf07ab893a5c48981c68198\`:
 7. The sudo-authorized TensorFlow 2.6.3 parser executes the ML-approved expression as UID 0 and retrieves the exact Root Flag; its value matches the release Manifest.
 8. The official TensorFlow 2.6.4 \`saved_model_cli.py\` source passes a negative control: the patched default parser rejects an executable expression. This is a source-level patched CLI regression check, not a second installed 2.6.4 target image.
 9. Normal service and database state survive a target-container restart.
-10. The image and steady-state runtime are measured: 614,385,840 bytes, 430.1 MiB, 262 PIDs.
+10. The image and steady-state runtime are measured: 614,379,915 bytes, 430.2 MiB, 262 PIDs.
 
-Full CI run: https://github.com/10010100111000/AttackBoxModule/actions/runs/48469410354
+Full CI run: https://github.com/10010100111000/AttackBoxModule/actions/runs/48470651871
 
 ## Current delivery state
 
 - Branch: \`lab/htb-forgot\`
 - Main synchronization: current \`main\` at \`de13337e4ad92251ec3de3094da5bc101102d2c9\` is the first parent of the synchronized branch commit.
 - Full-chain E2E: passed.
-- Fast checks: will be rerun on the final synchronized commit.
+- Fast checks: Fast CI #26 passed on the synchronized merge commit; Web Curriculum #2172 passed on the final branch head.
 - Manual human review: not recorded.
-- PR: not yet created; prepare one consolidated PR after synchronized CI is green.
+- PR/review/merge: one consolidated delivery step remains; GHCR is not published.
 - GHCR: not published.
 - Worker deployment: not tested or claimed.

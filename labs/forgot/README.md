@@ -1,6 +1,6 @@
-Status: full-chain implementation and independent player E2E passed on `lab/htb-forgot`; awaiting one consolidated PR.
+Status: full-chain implementation and independent player E2E passed on `lab/htb-forgot`; One consolidated PR/review and merge remain.
 
-Main synchronization: this branch has been synchronized with current `main` at `de13337` as its first parent and the prior Forgot branch head as its second parent. It is 0 commits behind main. Full CI #84 (https://github.com/10010100111000/AttackBoxModule/actions/runs/48469410354) verifies the complete two-Flag path, including the exact Root Flag read through the vulnerable TensorFlow parser and equality with the immutable release Manifest. The same run passes normal Helpdesk business, the external reset-token callback, clean-cache and authenticated Varnish cache-leak controls, real SSH User access, TensorFlow 2.6.4 patched-source negative control, and database/service persistence after restart. No GHCR image has been published; Worker deployment and production VPN routing/ACL remain outside this Lab acceptance.
+Main synchronization: this branch has been synchronized with current `main` at `de13337` as its first parent and the prior Forgot branch head as its second parent. It is 0 commits behind main. Full CI #85 (https://github.com/10010100111000/AttackBoxModule/actions/runs/48470651871) verifies the complete two-Flag path, including the exact Root Flag read through the vulnerable TensorFlow parser and equality with the immutable release Manifest. The same run passes normal Helpdesk business, the external reset-token callback, clean-cache and authenticated Varnish cache-leak controls, real SSH User access, TensorFlow 2.6.4 patched-source negative control, and database/service persistence after restart. No GHCR image has been published; Worker deployment and production VPN routing/ACL remain outside this Lab acceptance.
 ## Source and fidelity
 
 - HTB machine: https://www.hackthebox.com/machines/forgot
@@ -89,11 +89,11 @@ Full CI #79 and #81 asserted the runtime versions directly:
 - TensorFlow `2.6.3`;
 - `PYTHONHASHSEED=42`.
 
-Full CI #84 asserted the runtime versions directly:
+Full CI #85 asserted the runtime versions directly:
 - Varnish `6.2.0`;
 - MySQL `8.0.31`;
 - Python `3.8.10`;
 - TensorFlow `2.6.3`;
 - `PYTHONHASHSEED=42`.
 
-Full CI #84 verified the exact Root Flag value, not only a digest: the user-submitted expression reached the TensorFlow parser in the sudo-authorized UID 0 process, read `/root/root.txt`, emitted the value, and matched the immutable release Manifest. The same run passed the official TensorFlow 2.6.4 CLI-source negative control, which rejects executable expressions. Image size: `614,385,840` bytes; steady-state memory: `430.1 MiB`; `262` PIDs.
+Full CI #85 verified the exact Root Flag value, not only a digest: the user-submitted expression reached the TensorFlow parser in the sudo-authorized UID 0 process, read `/root/root.txt`, emitted the value, and matched the immutable release Manifest. The same run passed the official TensorFlow 2.6.4 CLI-source negative control, which rejects executable expressions. Image size: `614,379,915` bytes; steady-state memory: `430.2 MiB`; `262` PIDs.
