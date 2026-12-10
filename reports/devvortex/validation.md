@@ -14,7 +14,7 @@ The commits after the E2E-validated code commit only update the curriculum catal
 
 ### Dedicated Devvortex E2E
 
-<badge>PASS</badge> [Workflow run #48670560395](https://github.com/10010100111000/AttackBoxModule/actions/runs/48670560395)
+**PASS** [Workflow run #48670560395](https://github.com/10010100111000/AttackBoxModule/actions/runs/48670560395)
 
 Verified on commit `0cfb38173e5c9c4df14fe2702ed46ad5413aa693`:
 
@@ -31,13 +31,13 @@ The image size reported by this E2E was 155,945,731 bytes. The attacker did not 
 
 ### Lab image build and startup
 
-<badge>PASS</badge> [Workflow run #48670560320](https://github.com/10010100111000/AttackBoxModule/actions/runs/48670560320)
+**PASS** [Workflow run #48670560320](https://github.com/10010100111000/AttackBoxModule/actions/runs/48670560320)
 
 The Devvortex image build and startup/health check passed. Image publication was skipped because this was a pull-request run; no claim is made that a new image was published.
 
 ### Curriculum consistency
 
-<badge>PASS</badge> [Workflow run #48670560466](https://github.com/10010100111000/AttackBoxModule/actions/runs/48670560466)
+**PASS** [Workflow run #48670560466](https://github.com/10010100111000/AttackBoxModule/actions/runs/48670560466)
 
 The curriculum validation passed for the E2E-validated commit. The Devvortex catalog entry now records the vhost-recon and information-disclosure skills, the single Web Challenge, category mapping and E2E evidence. The inventory and skill-coverage documents were regenerated from the catalog.
 
