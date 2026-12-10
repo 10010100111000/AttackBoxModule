@@ -91,7 +91,7 @@ OWASP Web 安全分类不适合直接套到 Linux、Windows、AD 提权上。仍
 
 | 范围 | 规范候选示例 | 使用条件 |
 |---|---|---|
-| Linux | `Sudo`、`SUID`、`Capabilities`、`Cron`、`TOCTOU`、`PATH Hijacking` | 确实考核对应权限边界，不因系统存在 cron 就标注 |
+| Linux | `Sudo`、`SUID`、`Capabilities`、`Cron`、`TOCTOU`、`PATH Hijacking`、`Polkit`、`Race Conditions` | 确实考核对应权限边界；`Polkit` 用于 PolicyKit 授权机制缺陷，`Race Conditions` 用于实际并发/时序竞态，不因系统安装组件就标注 |
 | Windows / AD | `Kerberos`、`ADCS`、`Delegation`、`ACL`、`UAC`、`Token Impersonation` | 确实参与认证、委派、权限控制或提权考核 |
 | 网络与服务 | `DNS`、`SMB`、`FTP`、`SSH`、`PCAP Analysis` | 服务或协议的枚举/利用是具体考点，而不是仅仅端口开放 |
 

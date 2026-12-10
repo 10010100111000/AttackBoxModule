@@ -6292,13 +6292,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "05 Feb 2022",
-        "status": "candidate_recorded",
+        "status": "in_progress",
         "existing_lab_id": null,
-        "priority": null,
+        "priority": "P1",
         "queue_order": null,
         "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "implementation_risk": "High: Rocket.Chat, MongoDB, MariaDB, Apache/PHP and vulnerable Polkit must coexist in one constrained Linux Docker target; exact runtime and player-path E2E are not yet validated.",
+        "selection_note": "User-selected Easy Linux machine to add foundational Web discovery and multi-application coverage.",
         "tags": [
           "feroxbuster",
           "wfuzz",
@@ -6318,7 +6318,9 @@
           "cve-2021-3650",
           "oscp-like-v2"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2022/06/18/htb-paper.html"
+        "writeup_url": "https://0xdf.gitlab.io/2022/06/18/htb-paper.html",
+        "branch": "lab/htb-paper",
+        "scope": "faithful_single_machine_reconstruction"
       },
       {
         "id": "meta",

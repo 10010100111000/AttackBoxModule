@@ -1,0 +1,13 @@
+{
+  "name": "paper-recyclops",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reconstruction of the Recyclops Hubot integration for the Paper lab",
+  "engines": {
+    "node": "12.x"
+  },
+  "dependencies": {
+    "hubot": "3.3.2",
+    "hubot-rocketchat": "2.0.0"
+  }
+}

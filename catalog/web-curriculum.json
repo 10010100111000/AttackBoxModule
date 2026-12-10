@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-10",
-  "main_snapshot_commit": "84b5e434ec124c6d9f5ce5aed9389be0e8bdf798",
+  "main_snapshot_commit": "b44f9aa5482fccbeb63090d41fc5cd8d6e409f58",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -4093,6 +4093,39 @@
       "e2e_ci_workflow": ".github/workflows/zipping-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
       "e2e_ci_commit": "608bad731ce0a687885f170f1a9382687f185783"
+    },
+    {
+      "id": "paper",
+      "path": "labs/paper",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "file_read",
+      "secondary_categories": [
+        "information_disclosure",
+        "http_host",
+        "service_pivot"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "file_read.path-traversal",
+        "information_disclosure.chain-credential",
+        "http_host.host-recon"
+      ],
+      "lab_ci_status": "unverified",
+      "evidence": "",
+      "note": "Paper Lab is being reconstructed on lab/htb-paper. HTTP response-header discovery, WordPress 5.2.3 draft disclosure, Rocket.Chat/Recyclops file traversal, credential reuse and SSH are planned; build and independent player E2E have not yet passed.",
+      "variant_profile": {
+        "technology": "CentOS 8.5.2111, Apache 2.4.37, PHP 7.2, WordPress 5.2.3, Rocket.Chat 3.18.2, Hubot 3.3.2, MongoDB 4.0.28, MariaDB 10.3, OpenSSH, Polkit 0.115-11.el8",
+        "initial_discovery": "Default HTTP response header reveals the employee-site hostname; virtual-host enumeration discovers the employee portal and a separate chat application.",
+        "key_constraint_or_mechanism": "WordPress CVE-2019-17671 discloses a private draft; the Recyclops bot's file reader resolves user paths without enforcing a sales-directory boundary; the recovered service credential is reused for SSH.",
+        "attack_path": "HTTP header and VHost discovery -> WordPress draft disclosure -> Rocket.Chat registration -> Recyclops file traversal -> credential reuse -> SSH User -> Polkit CVE-2021-3560 Root",
+        "incremental_learning_value": "A broad Easy Linux path covering HTTP headers, VHosts, CMS information disclosure, a second application, bot file traversal, credential reuse, SSH and a real local privilege boundary.",
+        "confidence": "Implementation branch created; runtime build and independent player E2E are pending."
+      },
+      "skill_mapping_stage": "implementation_pending_independent_player_e2e",
+      "e2e_ci_status": "not_run",
+      "e2e_ci_workflow": "",
+      "e2e_ci_evidence": ""
     }
   ],
   "backlog": [

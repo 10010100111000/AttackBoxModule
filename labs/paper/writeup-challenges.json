@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "challenges": {
+    "paper-web": [
+      "user-flag"
+    ],
+    "paper-root": [
+      "user-flag",
+      "root-flag"
+    ]
+  }
+}
