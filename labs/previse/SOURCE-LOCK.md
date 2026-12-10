@@ -7,7 +7,7 @@
 | OS | Original SSH login banner reports Ubuntu 18.04.5 LTS | Ubuntu 18.04 |
 | Apache | Original HTTP Banner reports Apache/2.4.29 (Ubuntu) | Bionic Apache 2.4.29 package line; package revision to be verified in CI |
 | OpenSSH | Original SSH banner reports OpenSSH 7.6p1 Ubuntu 4ubuntu0.3 | 7.6p1 / 4ubuntu0.3 evidence; installed package revision to be measured |
-| MySQL | Independent original-machine output reports 5.7.35-0ubuntu0.18.04.1 | 5.7.35-0ubuntu0.18.04.1 |
+| MySQL | Independent original-machine output reports 5.7.35-0ubuntu0.18.04.1 | Build uses the archived Bionic MySQL 5.7 package line; exact installed patch revision is recorded by CI. This is not a vulnerable component in the attack path. |
 | PHP | Application source and Apache PHP execution are confirmed; no reliable original `php -v` capture located | PHP 7.2 Bionic package line used for compatibility; exact original revision is not claimed |
 | Python | PHP invokes `/usr/bin/python`; original script is reported as 320 bytes | Python 2 interpreter path retained; script independently reconstructed |
 
@@ -30,7 +30,7 @@ The public source mirror has no verified redistribution license. Its files are u
 
 - The original complete VM image and package manifest are not available.
 - PHP's exact original patch revision and the exact original Python script bytes are not established.
-- The MySQL version is supported by an independent original-machine session transcript; the other exact package revisions must be recorded from the built image.
+- The original MySQL 5.7.35 version is supported by an independent session transcript. The archived Bionic repository may supply a later 5.7 maintenance package; the exact built version must be recorded and disclosed. OpenSSH retains the original 7.6p1 upstream line, while the Ubuntu package revision may be newer.
 - The application pages are independently reconstructed. The original UI structure and workflows are preserved where supported by evidence; static assets are locally authored and are not represented as original binaries.
 - Original public credential strings are not reused verbatim. The target uses training-only database and OS credentials, but preserves the credential leak, MD5Crypt/Unicode salt, offline recovery and SSH reuse sequence.
 - The target retains the original two privilege-boundary Flags. No SQLi, XSS, upload-to-webshell, SSRF, or other unrelated vulnerability is added.
