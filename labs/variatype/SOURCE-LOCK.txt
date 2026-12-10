@@ -1,0 +1,33 @@
+VariaType component source lock
+
+Operating system:
+  Debian 12 Bookworm (single target container)
+
+Main web application:
+  Flask 3.0.3
+  FontTools 4.50.0
+  Python 3.11 from Debian 12
+
+Client portal:
+  PHP 8.2-FPM from Debian 12
+  Nginx from Debian 12
+  Portal PHP application reconstructed from public behavior and published source excerpts.
+  The exposed .git repository is generated at image build and contains the portal's actual source history.
+
+FontForge:
+  Upstream: https://github.com/fontforge/fontforge
+  Commit: a1dad3e81da03d5d5f3c4c1c1b9b5ca5ebcfcecf
+  Project version: 20230101
+  Build: headless, Python scripting and extension enabled
+  Vulnerable archive command construction retained from the pinned source revision.
+
+System Python package:
+  setuptools 78.1.0
+  Installed for /usr/bin/python3, which is used by the privileged validator installer.
+
+Relevant upstream security fixes:
+  FontTools CVE-2025-66034
+  FontForge CVE-2024-25082
+  setuptools CVE-2025-47273
+
+The original private application repository and VM disk are not distributed. The normal Flask and PHP application glue is reconstructed. The vulnerable third-party components are pinned to actual upstream source/releases rather than replaced with simulated handlers.

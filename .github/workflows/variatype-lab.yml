@@ -1,0 +1,75 @@
+name: VariaType build and runtime smoke
+
+on:
+  push:
+    branches: [lab/htb-variatype]
+    paths:
+      - ".github/workflows/variatype-lab.yml"
+      - "labs/variatype/**"
+      - "challenges/variatype/**"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/variatype-lab.yml"
+      - "labs/variatype/**"
+      - "challenges/variatype/**"
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the single-container target
+        run: docker build --pull -t variatype-lab:ci labs/variatype
+
+      - name: Start target
+        run: docker run -d --name variatype-ci -p 18080:80 -p 12222:22 variatype-lab:ci
+
+      - name: Wait for healthy services
+        shell: bash
+        run: |
+          for attempt in $(seq 1 90); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' variatype-ci)"
+            if [ "$status" = "healthy" ]; then
+              exit 0
+            fi
+            if [ "$status" = "unhealthy" ]; then
+              docker logs variatype-ci
+              exit 1
+            fi
+            sleep 4
+          done
+          docker logs variatype-ci
+          exit 1
+
+      - name: Verify pinned vulnerable components and privilege boundaries
+        run: docker exec variatype-ci sh /opt/variatype/tests/component_versions.sh
+
+      - name: Verify normal Web workflows and exposed portal source
+        env:
+          VARIATYPE_BASE: http://127.0.0.1:18080
+        run: python3 labs/variatype/tests/smoke.py
+
+      - name: Verify normal variable-font generation
+        run: sh labs/variatype/tests/normal_font_upload.sh
+
+      - name: Verify Lab writeup and generated Challenge writeup
+        run: python3 scripts/sync_challenge_writeups.py --lab variatype --check
+
+      - name: Verify immutable Flag release and Challenge answers
+        run: python3 labs/variatype/tests/flag_consistency.py
+
+      - name: Collect diagnostics on failure
+        if: failure()
+        run: |
+          docker ps -a
+          docker logs variatype-ci || true
+
+      - name: Cleanup
+        if: always()
+        run: docker rm -f variatype-ci || true
