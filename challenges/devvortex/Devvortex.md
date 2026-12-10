@@ -13,13 +13,24 @@ Devvortex 是一家数字服务公司。对外网站展示业务、项目与联�
 请从公开服务开始，检查站点结构、应用行为及其暴露的信息，逐步评估身份验证与服务器端执行边界。
 
 ~~~quiz
+title: 识别隐藏虚拟主机
+kind: question
+prompt: |
+  通过 HTTP Host 枚举发现的 Joomla 站点主机名是什么？
+answer: "dev.devvortex.test"
+hint: |
+  从公开页面获得基础域名后，比较同一 IP 对不同 Host 请求的响应差异。
+match: trim
+~~~
+
+~~~quiz
 title: 识别内容管理系统
 kind: question
 prompt: |
-  通过侦察发现的内容管理系统是什么？
+  发现的站点使用什么内容管理系统？
 answer: "Joomla"
 hint: |
-  留意公开页面中的联系信息，并比较同一 HTTP 服务对不同主机名请求的响应差异。
+  检查站点公开的系统文件、页面资源与产品标识。
 match: trim
 ~~~
 
@@ -46,13 +57,13 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 确认安全公告编号
+title: 识别访问控制参数
 kind: question
 prompt: |
-  与该版本 Web Services 端点访问控制问题对应的 CVE 编号是什么？
-answer: "CVE-2023-23752"
+  哪个查询参数会覆盖 API 路由中控制公共访问的默认值？
+answer: "public"
 hint: |
-  将精确版本与 Joomla 官方安全公告中的受影响版本范围进行对照。
+  对照请求中的查询字段与 API 路由自身的访问属性，关注两者的优先级。
 match: trim
 ~~~
 
@@ -74,7 +85,7 @@ prompt: |
   Joomla 站点使用的前端模板名称是什么？
 answer: "Cassiopeia"
 hint: |
-  查看管理界面中的站点模板列表，确认实际使用的模板。
+  在管理界面的 Site Templates 中确认当前站点使用的模板。
 match: trim
 ~~~
 
