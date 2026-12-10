@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+trap 'status=$?; printf "[healthcheck] failed at line %s: %s (exit %s)\\n" "$LINENO" "$BASH_COMMAND" "$status" >&2; exit "$status"' ERR
+
 mysqladmin --protocol=socket -uroot ping --silent >/dev/null
 /usr/local/bin/mongo --quiet --host 127.0.0.1:27017 \
   --eval 'db.isMaster().ismaster' 2>/dev/null | grep -q '^true$'

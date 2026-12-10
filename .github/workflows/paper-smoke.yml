@@ -105,7 +105,16 @@ jobs:
 
       - name: Show logs on failure
         if: failure()
-        run: docker logs paper-smoke || true
+        run: |
+          docker inspect --format '{{json .State}}' paper-smoke || true
+          docker logs paper-smoke || true
+          for name in php-fpm mariadb dbus sshd httpd hubot rocketchat; do
+            docker cp "paper-smoke:/var/log/$name.log" "$RUNNER_TEMP/paper-$name.log" 2>/dev/null || true
+            if [ -s "$RUNNER_TEMP/paper-$name.log" ]; then
+              echo "---- $name ----"
+              tail -n 80 "$RUNNER_TEMP/paper-$name.log"
+            fi
+          done
 
       - name: Cleanup
         if: always()

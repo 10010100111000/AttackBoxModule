@@ -23,7 +23,8 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-mkdir -p /run/dbus /run/sshd /var/lib/mysql /var/lib/mongodb /var/log/mongodb /var/lib/paper
+mkdir -p /run/dbus /run/sshd /run/php-fpm /var/lib/mysql /var/lib/mongodb /var/log/mongodb /var/lib/paper
+chmod 0755 /run/php-fpm
 chown dbus:dbus /run/dbus
 chown mysql:mysql /var/lib/mysql
 chown mongod:mongod /var/lib/mongodb /var/log/mongodb
@@ -237,7 +238,11 @@ for attempt in $(seq 1 30); do
   if [ -S /run/php-fpm/www.sock ]; then break; fi
   sleep 1
 done
-test -S /run/php-fpm/www.sock
+if [ ! -S /run/php-fpm/www.sock ]; then
+  log 'PHP-FPM did not create its Unix socket'
+  tail -n 100 /var/log/php-fpm.log >&2 || true
+  exit 1
+fi
 
 log 'starting SSH and Apache'
 ssh-keygen -A

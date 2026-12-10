@@ -1,8 +1,8 @@
 ---
 category: Web Security
 tags:
-  - Information Disclosure
   - Path Traversal
+  - Information Disclosure
   - Credential Reuse
   - SSH
 level: easy

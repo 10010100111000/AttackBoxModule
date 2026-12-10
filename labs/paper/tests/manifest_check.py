@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 import json
-import re
 from pathlib import Path
 
 LAB = Path(__file__).resolve().parents[1]
@@ -13,19 +12,25 @@ assert RELEASE["version"] == "0.1.0"
 
 for stage in ("user", "root"):
     value = FLAGS[stage]
-    assert re.fullmatch(r"TTP\\{[a-z0-9_]+\\}", value), value
+    assert value.startswith("TTP{") and value.endswith("}")
+    inner = value[4:-1]
+    assert inner and all(char.islower() or char.isdigit() or char == "_" for char in inner)
     assert (LAB / "flags" / (stage + ".txt")).read_text(encoding="utf-8").strip() == value
 
 
 def quiz_answers(path):
     text = path.read_text(encoding="utf-8")
-    blocks = re.findall(r"~~~quiz\\n(.*?)\\n~~~", text, flags=re.S)
+    blocks = text.split("~~~quiz")[1:]
     answers = []
-    for block in blocks:
-        title = re.search(r"^title:\\s*(.+)$", block, flags=re.M)
-        answer = re.search(r'^answer:\\s*"([^"]+)"$', block, flags=re.M)
-        assert title and answer, "Malformed Flag quiz in " + str(path)
-        answers.append((title.group(1), answer.group(1)))
+    for raw_block in blocks:
+        block = raw_block.split("~~~", 1)[0]
+        title_line = next((line for line in block.splitlines() if line.startswith("title:")), None)
+        answer_line = next((line for line in block.splitlines() if line.startswith("answer:")), None)
+        assert title_line and answer_line, "Malformed Flag quiz in " + str(path)
+        title = title_line.split(":", 1)[1].strip()
+        answer = answer_line.split(":", 1)[1].strip().strip('"')
+        assert title and answer
+        answers.append((title, answer))
     return answers
 
 
@@ -42,6 +47,7 @@ for challenge in (web_path, root_path):
                       "static=1", "cve-2019-17671", "cve-2021-3560"):
         assert forbidden not in body, "Player-facing Challenge leaks solution detail: " + forbidden
     assert not (challenge.parent / "writeup.md").exists()
+    assert not any(char.isdigit() for char in challenge.stem)
 
 assert not (LAB / "SOURCE-LOCK.md").exists()
 assert not (LAB / "writeup-challenges.json").exists()
@@ -52,12 +58,23 @@ for report in ("HTB_PAPER_SOURCE_AUDIT.md", "HTB_PAPER_IMPLEMENTATION_REPORT.md"
     assert (ROOT / "docs/research" / report).is_file()
 
 dockerfile = (LAB / "Dockerfile").read_text(encoding="utf-8")
+entrypoint = (LAB / "entrypoint.sh").read_text(encoding="utf-8")
 bot_env = (LAB / "bot/.env").read_text(encoding="utf-8")
 workflow = (ROOT / ".github/workflows/paper-smoke.yml").read_text(encoding="utf-8")
-os_password = re.search(r"echo 'dwight:([^']+)' \\| chpasswd", dockerfile)
-bot_password = re.search(r"^export ROCKETCHAT_PASSWORD=(.+)$", bot_env, flags=re.M)
-test_password = re.search(r"^\\s*DWIGHT_PASSWORD:\\s*(.+)$", workflow, flags=re.M)
-assert os_password and bot_password and test_password
-assert os_password.group(1) == bot_password.group(1) == test_password.group(1)
+web_smoke = (LAB / "tests/web-smoke.sh").read_text(encoding="utf-8")
 
-print("Paper Flag, Quiz, reference, report placement and credential fixtures are consistent.")
+os_password = dockerfile.split("echo 'dwight:", 1)[1].split("'", 1)[0]
+bot_password_line = next(line for line in bot_env.splitlines()
+                         if line.startswith("export ROCKETCHAT_PASSWORD="))
+bot_password = bot_password_line.split("=", 1)[1].strip("'")
+test_password_line = next(line.strip() for line in workflow.splitlines()
+                           if line.strip().startswith("DWIGHT_PASSWORD:"))
+test_password = test_password_line.split(":", 1)[1].strip()
+assert os_password == bot_password == test_password
+
+assert "paperadmin" not in dockerfile.lower()
+assert "paperadmin" not in entrypoint.lower()
+assert "PaperAdmin!23" not in dockerfile and "PaperAdmin!23" not in entrypoint
+assert "ROCKETCHAT_PASSWORD=" in web_smoke
+
+print("Paper Flag files, Quiz answers, challenge secrecy, external references, internal report placement and credential-reuse fixtures are consistent.")
