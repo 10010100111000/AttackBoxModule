@@ -1,6 +1,6 @@
 # Horizontall — single-container Linux Lab
 
-**Latest engineering/runtime CI:** run [#98](https://github.com/10010100111000/AttackBoxModule/actions/runs/48506166793) passed on commit `e958c50fc23881bdf498ceb4810346fb4ec1ac95`. The follow-up workflow also checks that the Laravel debug request creates a non-empty `storage/logs/laravel.log` owned by the root-running Laravel service.
+**Latest engineering/runtime CI:** run [#100](https://github.com/10010100111000/AttackBoxModule/actions/runs/48507605202) passed on commit `6e31d76ed207805afb24e4bfe5d888dd706b4d1b`. It additionally confirms that the Laravel debug request creates a non-empty `storage/logs/laravel.log` owned by the root-running Laravel service.
 
 **Verified scope:** versioned Flag/Challenge mapping, ordered knowledge-question and Flag Quiz validation, concise public copy and approved taxonomy tags, writeup COMMON/STAGE structure and mapping, Docker build, runtime health, public site/API behavior, Strapi admin bootstrap/login and protected route, Bookshelf 0.15.2 object-filter behavior, Vue 2.6.14 frontend loading, three seeded review records, CORS response contract, Chromium 133 / Playwright 1.50.1 DOM rendering, SSH key access and local forwarding, Laravel debug disclosure, Ignition route/health checks, benign solution write, Flag permissions/content (including explicit denial of Root Flag reads to both `strapi` and `developer`), MariaDB first-start initialization, listener boundaries and restart recovery.
 
@@ -85,7 +85,7 @@ These checks are intentionally specific to this Lab; there is no generic cross-L
 | `tests/challenge_copy_check.py` | This Lab's question Quiz order, exact question answers, Flag order, taxonomy and public-copy restrictions |
 | `tests/writeup_structure_check.py` | This Lab's COMMON/STAGE structure and Challenge-to-Flag mapping without generating official writeups |
 
-The runtime workflow additionally checks SSH forwarding, listener boundaries, Flag permissions, MariaDB first-start initialization, image budget and container restart recovery. The next run adds an explicit Laravel log-file existence and ownership assertion, which is required by the intended Ignition log-wrapper stage. These tests verify the engineering and observable component behavior. They do not replace the still-unverified positive Strapi exploit chain or Ignition PHAR-to-Root player E2E.
+The runtime workflow additionally checks SSH forwarding, listener boundaries, Flag permissions, MariaDB first-start initialization, image budget and container restart recovery. CI #100 passed the explicit Laravel log-file existence and ownership assertion, confirming a required precondition for the intended Ignition log-wrapper stage. These tests verify the engineering and observable component behavior. They do not replace the still-unverified positive Strapi exploit chain or Ignition PHAR-to-Root player E2E.
 
 ## Acceptance requirements
 
