@@ -110,7 +110,7 @@ Bot 将 Flag Cookie 设置为 `httpOnly: false`。原题公开解法通过 `docu
 
 多份独立解题记录一致采用：从公开 CSP/默认策略信息取得 nonce，将 nonce 放入审阅脚本，通过 WebSocket 触发 Bot，脚本读取 `document.cookie`，POST JSON 到 `/callback`，最后从 Request History 的 Raw Data 读取 Cookie/Flag。原题 Bot 明确将 Cookie 设置为 `httpOnly: false`。
 
-因此，之前 TTP 测试改用 GET 请求读取自动附带的 Cookie Header 虽然能取到 Flag，但偏离了原题主要教学路径。本次测试脚本已改回 document.cookie + POST JSON 的预期方式；为适配当前 Bot 在 `domcontentloaded` 后关闭页面的实现，使用同步 XMLHttpRequest，确保请求在页面关闭前完成。该差异应在后续真实浏览器 E2E 中验证。
+因此，之前 TTP 测试改用 GET 请求读取自动附带的 Cookie Header 虽然能取到 Flag，但偏离了原题主要教学路径。本次测试脚本已改回 document.cookie + POST JSON 的预期方式；为适配当前 Bot 在 `domcontentloaded` 后关闭页面的实现，使用同步 XMLHttpRequest，确保请求在页面关闭前完成。该路径已由本次 PR 的真实 Chromium E2E 验证成功。
 
 ## 现实性判断
 
@@ -125,4 +125,34 @@ Bot 将 Flag Cookie 设置为 `httpOnly: false`。原题公开解法通过 `docu
 - Challenge 保留三个问题：`script-src`、`nonce`、`Nonce Reuse`，以及一个独立 Flag。
 - Writeup 增加 CSP/Nonce 基础、正确实现、Redis 缓存错误的准确解释、管理员审核场景、Cookie 读取机制和修复边界。
 - Workflow 将检查 Question 数量固定为三道，并更新成功信息。
-- **本次修改尚未运行 Docker 构建和真实 Chromium E2E。** 需要 PR CI 验证 JSON Body 是否被 Fastify 正确解析、Request History 是否显示 Raw Data，以及 Flag 是否与本次实例 Manifest 精确一致。
+- **本次 PR 的 Docker 构建、启动健康检查和真实 Chromium E2E 均已通过。**
+
+
+## 本次 PR 最终真实验收结果
+
+- PR：[#271](https://github.com/10010100111000/AttackBoxModule/pull/271)
+- 验收提交：`430fa6e0cf0834ee693cc00ed4bd65932477d816`
+- 专属 E2E Run：[#48640053361](https://github.com/10010100111000/AttackBoxModule/actions/runs/48640053361)
+- 通用 Lab Build/Health Run：[#48640053355](https://github.com/10010100111000/AttackBoxModule/actions/runs/48640053355)
+
+### 通过的检查
+
+1. 版本化 Flag 生成、同版本幂等性和 Manifest/镜像 Flag/Challenge Flag Quiz 一致性。
+2. 目标镜像和独立攻击端镜像构建。
+3. 目标容器启动与 Docker HEALTHCHECK。
+4. 首页和 Guidelines 页面正常业务、导航、静态资源检查。
+5. 首页与 Guidelines CSP nonce 重用验证。
+6. 通过公开 WebSocket 提交审阅任务。
+7. 真实 Chromium 管理员审阅流程执行带 nonce 的脚本。
+8. 脚本通过 `document.cookie` 读取管理员 Flag Cookie，并 POST JSON 到 `/callback`。
+9. Callback 将 JSON Body 保存到 Request History；攻击端从 `data.cookies` 取回本次实例的精确 Flag，并与 Manifest 值比较。
+
+E2E 日志确认记录中包含 `method: POST`、`content-type: application/json` 和 `data.cookies`；Flag 由 GitHub Actions 自动遮蔽。测试最终输出：
+
+`PASS: stale CSP nonce -> stored XSS -> cookie access -> POST callback JSON -> Request History`
+
+### 最终结论
+
+**原题预期的 document.cookie → POST JSON → Request History Raw Data 利用链，已在隔离环境中的真实 Chromium 浏览器端到端验证通过。**
+
+靶机镜像构建、启动健康、正常业务和 Flag 一致性也全部通过。本次验收没有将历史 GET/Cookie Header 路径作为新实现的成功证据。
