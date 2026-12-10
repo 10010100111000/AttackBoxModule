@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guard public Challenge copy and validate its versioned Flag mapping."""
+"""Validate Horizontall-specific Challenge copy, knowledge checks and Flag mapping."""
 from __future__ import annotations
 
 import json
@@ -19,16 +19,18 @@ FLAG_IDS = {
     "user-flag": MANIFEST["flags"]["user"],
     "root-flag": MANIFEST["flags"]["root"],
 }
-EXPECTED_PROMPTS = {
+EXPECTED_QUIZZES = {
     "horizontall-stage-one": [
-        "提交本阶段取得的完整用户级 Flag。",
+        ("question", "识别公开评价数据的来源", "提交首页加载评价数据时使用的主机名。", "api-prod.horizontall.test"),
+        ("question", "确认管理端版本", "提交管理初始化信息报告的版本号。", "3.0.0-beta.17.4"),
+        ("flag", "获取 Horizontall 用户账户的 Flag", "提交本阶段取得的完整用户级 Flag。", "user-flag"),
     ],
     "horizontall-stage-two": [
-        "提交上一阶段取得的完整用户级 Flag。",
-        "提交本阶段取得的完整系统级 Flag。",
+        ("question", "确认内部 Web 应用的监听端口", "提交通过现有服务访问内部 Web 应用时对应的 TCP 端口号。", "8000"),
+        ("flag", "获取 Horizontall 用户账户的 Flag", "提交上一阶段取得的完整用户级 Flag。", "user-flag"),
+        ("flag", "获取 Horizontall 系统级访问的 Flag", "提交本阶段取得的完整系统级 Flag。", "root-flag"),
     ],
 }
-# These are approved taxonomy terms and may appear in the public Tag field.
 APPROVED_TAGS = {
     "authentication bypass",
     "command injection",
@@ -58,7 +60,6 @@ def remove_tag_field(frontmatter: str, path: Path) -> tuple[str, list[str]]:
         if not in_tags and line.strip() == "tags:":
             in_tags = True
             continue
-
         if in_tags:
             tag_match = re.fullmatch(r"\s+-\s+(.+?)\s*", line)
             if tag_match:
@@ -67,7 +68,6 @@ def remove_tag_field(frontmatter: str, path: Path) -> tuple[str, list[str]]:
             if not line.strip():
                 continue
             in_tags = False
-
         kept.append(line)
 
     normalized = [tag.casefold() for tag in tags]
@@ -82,75 +82,79 @@ def remove_tag_field(frontmatter: str, path: Path) -> tuple[str, list[str]]:
         raise SystemExit(
             f"{path}: tags are not approved for this lab: {', '.join(unsupported)}"
         )
-
     return "\n".join(kept), tags
+
+
+def parse_quiz(block: str, path: Path, index: int) -> tuple[str, str, str, str]:
+    def scalar(name: str) -> str:
+        match = re.search(rf"(?m)^{name}:\s*(.+?)\s*$", block)
+        if not match:
+            raise SystemExit(f"{path}: quiz {index} is missing {name}")
+        value = match.group(1).strip()
+        if len(value) >= 2 and value[0] == value[-1] == '"':
+            value = value[1:-1]
+        return value
+
+    prompt_match = re.search(r"(?ms)^prompt:\s*\|\s*\n(.*?)(?=^answer:)", block)
+    if prompt_match is None:
+        raise SystemExit(f"{path}: quiz {index} has a malformed prompt")
+    if re.search(r"(?m)^hint\s*:", block):
+        raise SystemExit(f"{path}: do not add hints to these Challenge checks")
+    return scalar("kind"), scalar("title"), prompt_match.group(1).strip(), scalar("answer")
 
 
 def main() -> None:
     declared = MAPPING["challenges"]
-
     for challenge_id, path in CHALLENGES.items():
         text = path.read_text(encoding="utf-8")
-        frontmatter, body = split_frontmatter(text, path)
+        frontmatter, _ = split_frontmatter(text, path)
         searchable_frontmatter, _ = remove_tag_field(frontmatter, path)
-        public_copy = searchable_frontmatter + "\n" + body
-        lowered = public_copy.casefold()
-        leaked = [term for term in FORBIDDEN if term.casefold() in lowered]
+
+        # Quiz answers are server-side grading data and are not rendered to players.
+        # Exclude them from the public-copy leak scan while validating them below.
+        public_copy = searchable_frontmatter + "\n" + re.sub(
+            r'(?m)^answer:\s*.*$', "answer: [hidden]", text.split("---", 2)[-1]
+        )
+        leaked = [term for term in FORBIDDEN if term.casefold() in public_copy.casefold()]
         if leaked:
             raise SystemExit(
                 f"{path}: public copy contains solution-path terms: {', '.join(leaked)}"
             )
 
         quiz_blocks = re.findall(r"~~~quiz\s*\n(.*?)\n~~~", text, flags=re.S)
-        expected_ids = declared.get(challenge_id)
-        expected_prompts = EXPECTED_PROMPTS[challenge_id]
-
-        if expected_ids is None:
-            raise SystemExit(f"Missing flag mapping for {challenge_id}")
-        if len(quiz_blocks) != len(expected_ids):
+        expected = EXPECTED_QUIZZES[challenge_id]
+        if len(quiz_blocks) != len(expected):
             raise SystemExit(
-                f"{path}: expected {len(expected_ids)} quiz blocks, found {len(quiz_blocks)}"
-            )
-        if len(quiz_blocks) != len(expected_prompts):
-            raise SystemExit(
-                f"{path}: expected {len(expected_prompts)} prompt definitions, found {len(quiz_blocks)} quiz blocks"
+                f"{path}: expected {len(expected)} ordered question/Flag quizzes, found {len(quiz_blocks)}"
             )
 
         answers = []
-        for index, block in enumerate(quiz_blocks):
-            prompt_match = re.search(
-                r"(?ms)^prompt:\s*\|\s*\n(.*?)(?=^answer:)",
-                block,
-            )
-            answer_line = next(
-                (line for line in block.splitlines() if line.startswith("answer:")),
-                None,
-            )
-            answer_match = (
-                re.fullmatch(r'answer:\s*"([^"]+)"\s*', answer_line)
-                if answer_line is not None
-                else None
-            )
-
-            if prompt_match is None or answer_match is None:
-                raise SystemExit(f"{path}: malformed flag quiz")
-
-            if prompt_match.group(1).strip() != expected_prompts[index]:
+        for index, (block, expected_item) in enumerate(zip(quiz_blocks, expected), 1):
+            actual = parse_quiz(block, path, index)
+            if actual[:3] != expected_item[:3]:
                 raise SystemExit(
-                    f"{path}: quiz {index + 1} prompt differs from its approved concise copy"
+                    f"{path}: quiz {index} differs from its approved kind/title/prompt"
                 )
-            if re.search(r"(?m)^hint\s*:", block):
-                raise SystemExit(f"{path}: new Challenges must not use a separate hint field")
-
-            answers.append(answer_match.group(1))
-
-        expected_answers = [FLAG_IDS[name] for name in expected_ids]
-        if answers != expected_answers:
-            raise SystemExit(
-                f"{path}: quiz answers do not match the declared Flag mapping"
+            expected_answer = (
+                FLAG_IDS[expected_item[3]]
+                if expected_item[0] == "flag"
+                else expected_item[3]
             )
+            if actual[3] != expected_answer:
+                raise SystemExit(f"{path}: quiz {index} answer does not match its expected value")
+            if not re.search(r"(?m)^match:\s*trim\s*$", block):
+                raise SystemExit(f"{path}: quiz {index} must use match: trim")
+            if expected_item[0] == "flag":
+                answers.append(actual[3])
 
-    print("Challenge copy is neutral; approved taxonomy tags and Flag mappings passed.")
+        expected_ids = declared.get(challenge_id)
+        if expected_ids is None:
+            raise SystemExit(f"Missing Flag mapping for {challenge_id}")
+        expected_flag_answers = [FLAG_IDS[name] for name in expected_ids]
+        if answers != expected_flag_answers:
+            raise SystemExit(f"{path}: Flag answers do not match the declared Flag mapping")
+
+    print("PASS: Horizontall question quizzes, Flag order, public copy and versioned answers passed.")
 
 
 if __name__ == "__main__":

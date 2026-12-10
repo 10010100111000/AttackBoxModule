@@ -11,6 +11,15 @@ lab: horizontall
 
 上一阶段的评估已经建立了用户级访问。请在同一目标实例中继续检查内部服务与本地权限边界，并保留已有的实例状态。
 
+~~~quiz
+title: 确认内部 Web 应用的监听端口
+kind: question
+prompt: |
+  提交通过现有服务访问内部 Web 应用时对应的 TCP 端口号。
+answer: "8000"
+match: trim
+~~~
+
 完成后提交此前取得的用户级 Flag，以及本阶段要求的系统级 Flag。
 
 ~~~quiz
