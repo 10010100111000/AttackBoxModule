@@ -46,6 +46,16 @@ jobs:
       - name: Syntax-check independent player and generator
         run: python3 -m py_compile labs/devvortex/exploit.py scripts/generate_devvortex_release.py
 
+      - name: Verify hostname contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          ! git grep -nE 'devvortex\\.trytopwn\\.test|dev\\.devvortex\\.trytopwn\\.test' -- labs/devvortex challenges/devvortex .github/workflows/devvortex-e2e.yml
+          grep -Fq 'server_name devvortex.test' labs/devvortex/config/nginx.conf
+          grep -Fq 'server_name dev.devvortex.test' labs/devvortex/config/nginx.conf
+          grep -Fq 'devvortex.test' challenges/devvortex/Devvortex.md
+          ! grep -Fq 'dev.devvortex.test' challenges/devvortex/Devvortex.md
+
       - name: Build real Joomla 4.2.6 target
         run: docker build --pull --progress=plain -t ttp-devvortex:e2e -f labs/devvortex/Dockerfile labs/devvortex
 
@@ -55,7 +65,7 @@ jobs:
           set -euo pipefail
           docker network create --internal devvortex-e2e
           docker run -d --name devvortex-target --network devvortex-e2e \
-            --network-alias devvortex.trytopwn.test --network-alias dev.devvortex.trytopwn.test \
+            --network-alias devvortex.test --network-alias dev.devvortex.test \
             --memory 1100m --cpus 2 --pids-limit 220 \
             --security-opt no-new-privileges ttp-devvortex:e2e
           ready=0
@@ -88,7 +98,7 @@ jobs:
             -v "$GITHUB_WORKSPACE/labs/devvortex/exploit.py:/exploit.py:ro" \
             -e EXPECTED_FLAG \
             python:3.12-alpine python /exploit.py \
-              --url http://dev.devvortex.trytopwn.test \
+              --url http://dev.devvortex.test \
               --expected-flag "$EXPECTED_FLAG"
 
       - name: Record acceptance scope
