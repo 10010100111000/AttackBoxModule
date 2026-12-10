@@ -38,7 +38,8 @@ jobs:
           manifest = json.loads(manifest_path.read_text())
           challenge_path = pathlib.Path("challenges/devvortex/Devvortex.md")
           challenge = challenge_path.read_text()
-          player_visible_challenge = re.sub(r'(?m)^answer:.*          blocks = re.findall(r"(?ms)^~~~quiz\s*\n(.*?)^~~~\s*$", challenge)
+          player_visible_challenge = re.sub(r"(?m)^answer:[^\r\n]*", "", challenge)
+          blocks = re.findall(r"(?ms)^~~~quiz\s*\n(.*?)^~~~\s*$", challenge)
           question_blocks = [block for block in blocks if re.search(r"(?m)^kind: question$", block)]
           flag_blocks = [block for block in blocks if re.search(r"(?m)^kind: flag$", block)]
           flag_answers = [answer for block in flag_blocks for answer in re.findall(r'(?m)^answer: "([^"]+)"$', block)]
@@ -70,7 +71,11 @@ jobs:
           python3 - <<'PY'
           import re, pathlib
           challenge = pathlib.Path("challenges/devvortex/Devvortex.md").read_text()
-          visible = re.sub(r'(?m)^answer:.*
+          visible = re.sub(r"(?m)^answer:[^\r\n]*", "", challenge)
+          assert "dev.devvortex.test" not in visible
+          assert "devvortex.test" not in visible
+          PY
+
       - name: Build real Joomla 4.2.6 target
         run: docker build --pull --progress=plain -t ttp-devvortex:e2e -f labs/devvortex/Dockerfile labs/devvortex
 
