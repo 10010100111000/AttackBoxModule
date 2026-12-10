@@ -10,6 +10,13 @@ REGISTRATION_SECRET='8qozr226AhkCHZdyY'
 
 ADMIN_ID=''
 ADMIN_TOKEN=''
+LOGIN=''
+
+save_login_diagnostic() {
+  printf '%s' "$LOGIN" | jq 'if .data then .data |= del(.authToken) else . end' \
+    > /var/log/rocketchat-login-last.json 2>/dev/null \
+    || printf '%s\n' "$LOGIN" > /var/log/rocketchat-login-last.json
+}
 
 for attempt in $(seq 1 30); do
   LOGIN=$(curl --connect-timeout 5 --max-time 15 -sS -X POST -H 'Content-Type: application/json' \
@@ -24,6 +31,7 @@ for attempt in $(seq 1 30); do
 done
 
 if [ -z "$ADMIN_ID" ] || [ -z "$ADMIN_TOKEN" ]; then
+  save_login_diagnostic
   curl --connect-timeout 5 --max-time 15 -sS -X POST -H 'Content-Type: application/json' \
     --data "{\"organizationType\":\"community\",\"organizationName\":\"Blunder Tiffin\",\"country\":\"US\",\"language\":\"en\",\"adminUsername\":\"$ADMIN_USER\",\"adminEmail\":\"michael@office.paper\",\"adminPassword\":\"$ADMIN_PASS\",\"adminName\":\"Michael Scott\"}" \
     "$BASE/api/v1/setup" >/var/log/rocketchat-setup.log 2>&1 || true
@@ -41,6 +49,7 @@ if [ -z "$ADMIN_ID" ] || [ -z "$ADMIN_TOKEN" ]; then
 fi
 
 if [ -z "$ADMIN_ID" ] || [ -z "$ADMIN_TOKEN" ]; then
+  save_login_diagnostic
   echo '[paper] unable to authenticate Rocket.Chat bootstrap administrator' >&2
   tail -n 100 /var/log/rocketchat.log >&2 || true
   exit 1
