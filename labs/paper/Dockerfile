@@ -1,9 +1,11 @@
-FROM node:12.22.12-buster-slim AS build
+FROM node:12.22.12-buster-slim@sha256:680bdb99eb94b7bf4329247557da66db03cf584bb6f273a8de823ff1b588c3b6 AS build
 
 ARG ROCKET_CHAT_VERSION=3.18.2
 ARG MONGO_ARCHIVE=mongodb-linux-x86_64-ubuntu1804-4.0.28.tgz
 
-RUN apt-get update \
+RUN printf '%s\n' 'deb http://archive.debian.org/debian buster main' > /etc/apt/sources.list \
+    && printf '%s\n' 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99archive \
+    && apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates curl python make g++ \
     && rm -rf /var/lib/apt/lists/*
 
@@ -40,7 +42,7 @@ RUN curl -fsSL --retry 5 --retry-delay 3 \
     && test -x /opt/mongodb/bin/mongo \
     && rm -f /tmp/*.tgz /tmp/*.tar.gz
 
-FROM fscm/centos:8.5.2111 AS target
+FROM fscm/centos:8.5.2111@sha256:ecdeef030156b957125be43cc493a7ae640025a7d6924dda6cc0a69e8f16e375 AS target
 
 RUN rm -f /etc/yum.repos.d/*.repo \
     && cat > /etc/yum.repos.d/CentOS-Vault.repo <<'EOF'
