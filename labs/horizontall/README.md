@@ -69,6 +69,24 @@ The question Quiz answers are not additional Flags. They check observations that
 
 Both Challenges share one target instance. The User Flag is generated once and referenced by both Challenges; the Root Flag is generated once. Static release values are baked into the image and synchronized with the Challenge quiz answers.
 
+## Horizontall-specific test design
+
+These checks are intentionally specific to this Lab; there is no generic cross-Lab test framework.
+
+| Test | What it verifies |
+|---|---|
+| `tests/smoke.py` | Strapi version, public review API, public-role denial for user enumeration, frontend assets and CORS response contract |
+| `tests/browser_smoke.js` | Real Chromium loads the public site, completes the cross-origin review request and renders the three exact review records and ratings |
+| `tests/admin_login_smoke.py` | Initial administrator bootstrap and normal login |
+| `tests/admin_reset_negative_smoke.py` | An ordinary invalid recovery code is rejected, the original administrator password still works and no reset token is written |
+| `tests/bookshelf_object_filter_smoke.js` | The installed Bookshelf 0.15.2 query builder omits plain-object criteria but retains string criteria |
+| `tests/vulnerable_source_fingerprint.sh` | Pinned vulnerable component versions and source fingerprints |
+| `tests/ignition_solution_smoke.py` | Ignition 2.5.1's normal Solution route performs a benign write to a disposable Blade fixture |
+| `tests/challenge_copy_check.py` | This Lab's question Quiz order, exact question answers, Flag order, taxonomy and public-copy restrictions |
+| `tests/writeup_structure_check.py` | This Lab's COMMON/STAGE structure and Challenge-to-Flag mapping without generating official writeups |
+
+The runtime workflow additionally checks SSH forwarding, listener boundaries, Flag permissions, MariaDB first-start initialization, image budget and container restart recovery. These tests verify the engineering and observable component behavior. They do not replace the still-unverified positive Strapi exploit chain or Ignition PHAR-to-Root player E2E.
+
 ## Acceptance requirements
 
 - Build the image from pinned application sources and start all services in one container.
