@@ -52,6 +52,8 @@ jobs:
           root = pathlib.Path("labs/base/root_flag.txt").read_text().strip()
           challenge = pathlib.Path("challenges/base/Base.md").read_text()
           web_challenge = pathlib.Path("challenges/base-web/Base Web.md").read_text()
+          web_answers = [line.split(chr(34))[1] for line in web_challenge.splitlines() if line.startswith("answer: ")]
+          answers = re.findall(r'(?m)^answer:\s*"([^"]+)"$', challenge)
           pattern = r"TTP\{[a-z2-7]{16}\}"
           assert manifest["version"] == version
           assert manifest["user_flag"] == user and manifest["root_flag"] == root
@@ -74,66 +76,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "labs/base/flags/releases/$RELEASE_VERSION.json" labs/base/user_flag.txt labs/base/root_flag.txt challenges/base/Base.md "challenges/base-web/Base Web.md"
-          if ! git diff --cached --quiet; then
-            git commit -m "chore(base): generate User and Root Flags for $RELEASE_VERSION"
-            git push origin "HEAD:$BRANCH_NAME"
-          fi
-
-      - name: Summarize
-        run: |
-          echo "Versioned User/Root Flag seeds and Challenge answers were checked for consistency before release commit." >> "$GITHUB_STEP_SUMMARY"
-, challenge)
-          web_answers = re.findall(r'(?m)^answer:\s*"([^"]+)"          pattern = r"TTP\{[a-z2-7]{16}\}"
-          assert manifest["version"] == version
-          assert manifest["user_flag"] == user and manifest["root_flag"] == root
-          assert re.fullmatch(pattern, user) and re.fullmatch(pattern, root) and user != root
-          assert answers == [user, root]
-          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write(f"user={user}\nroot={root}\n")
-          print(f"::add-mask::{user}")
-          print(f"::add-mask::{root}")
-          print("Base release Flag consistency: PASS")
-          PY
-
-      - name: Commit verified release artifacts
-        env:
-          RELEASE_VERSION: ${{ inputs.version }}
-          BRANCH_NAME: ${{ github.ref_name }}
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "labs/base/flags/releases/$RELEASE_VERSION.json" labs/base/user_flag.txt labs/base/root_flag.txt challenges/base/Base.md
-          if ! git diff --cached --quiet; then
-            git commit -m "chore(base): generate User and Root Flags for $RELEASE_VERSION"
-            git push origin "HEAD:$BRANCH_NAME"
-          fi
-
-      - name: Summarize
-        run: |
-          echo "Versioned User/Root Flag seeds and Challenge answers were checked for consistency before release commit." >> "$GITHUB_STEP_SUMMARY"
-, web_challenge)
-          pattern = r"TTP\{[a-z2-7]{16}\}"
-          assert manifest["version"] == version
-          assert manifest["user_flag"] == user and manifest["root_flag"] == root
-          assert re.fullmatch(pattern, user) and re.fullmatch(pattern, root) and user != root
-          assert answers == [user, root]
-          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write(f"user={user}\nroot={root}\n")
-          print(f"::add-mask::{user}")
-          print(f"::add-mask::{root}")
-          print("Base release Flag consistency: PASS")
-          PY
-
-      - name: Commit verified release artifacts
-        env:
-          RELEASE_VERSION: ${{ inputs.version }}
-          BRANCH_NAME: ${{ github.ref_name }}
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "labs/base/flags/releases/$RELEASE_VERSION.json" labs/base/user_flag.txt labs/base/root_flag.txt challenges/base/Base.md
           if ! git diff --cached --quiet; then
             git commit -m "chore(base): generate User and Root Flags for $RELEASE_VERSION"
             git push origin "HEAD:$BRANCH_NAME"
