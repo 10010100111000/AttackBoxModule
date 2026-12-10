@@ -66,7 +66,7 @@
 
 | Machine | Public difficulty / OS | Attack path and core value | Research result | Status |
 |---|---|---|---|---|
-| [Forgot](https://www.hackthebox.com/machines/forgot) | Medium / Linux | Host-header password-reset poisoning → administrator review → Varnish Web Cache Deception → SSH → TensorFlow 2.6.3 ML-review expression execution | Full two-Flag independent player E2E, normal business, external reset callback, clean-cache control, exact Root Flag/Manifest comparison, TensorFlow 2.6.4 patched-source negative control and restart persistence passed in [Full CI #85](https://github.com/10010100111000/AttackBoxModule/actions/runs/48470651871). Image 614,379,915 bytes; 430.2 MiB / 262 PIDs. Reconstruction boundaries: [research plan](research/HTB_FORGOT_RESEARCH.md) and `labs/forgot/SOURCE-LOCK.md`. | e2e_passed_pending_merge; PR #263 open, review/merge pending; GHCR not published |
+| [Forgot](https://www.hackthebox.com/machines/forgot) | Medium / Linux | Host-header password-reset poisoning → administrator review → Varnish Web Cache Deception → SSH → TensorFlow 2.6.3 ML-review expression execution | Full two-Flag independent player E2E, normal business, external reset callback, clean-cache control, exact Root Flag/Manifest comparison, TensorFlow 2.6.4 patched-source negative control and restart persistence passed in [Full CI #92](https://github.com/10010100111000/AttackBoxModule/actions/runs/48474124125). Image 614,384,547 bytes; 430.0 MiB / 262 PIDs. Reconstruction boundaries: [research plan](research/HTB_FORGOT_RESEARCH.md) and `labs/forgot/SOURCE-LOCK.md`. | e2e_passed_pending_merge; PR #263 open; all 19 PR-triggered workflows passed; awaiting explicit approval to merge; GHCR not published |
 
 ## 4. OffSec Proving Grounds / PG Play 候选
 
