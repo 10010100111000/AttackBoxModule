@@ -3,27 +3,19 @@ category: Linux Fundamentals
 tags:
   - SQLite
   - SSH
-summary: 从 Web 服务账户的访问能力出发，调查应用数据库中的凭据存储方式并建立 SSH 用户访问。
+summary: "报告服务和主机账户分属不同职责，请确认应用侧访问是否影响普通用户的安全。"
 level: medium
 lab: conversor
 ---
 
-# Conversor Access
-
-## 场景
-
-你已经在 Conversor 主机的 Web 服务账户下取得执行能力。继续调查应用运行环境、数据库和本机服务，寻找能够建立正常用户访问的凭据。
-
-## 任务
-
-识别应用数据库中保存的账户凭据，恢复可用的登录信息，并通过 SSH 建立普通 Linux 用户会话。提交该用户的 User Flag。
+本题接续 Conversor 的应用服务阶段。请从已经取得的应用访问继续核对主机资料与账户的保护范围，完成普通系统用户阶段的验证。
 
 ```quiz
-title: User Flag
+title: 获取主机普通用户的 Flag
 kind: flag
 prompt: |
-  通过应用凭据发现建立 SSH 用户立足点，读取并提交 User Flag。
+  提交主机普通用户阶段对应的完整 Flag。
 answer: "TTP{92280af41d90110f}"
 match: trim
-hint: 检查应用实际使用的数据库、密码哈希算法，以及主机上开放的远程登录服务。
+hint: 区分应用账户资料与主机账户的访问条件。
 ```

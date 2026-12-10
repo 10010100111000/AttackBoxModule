@@ -1,22 +1,19 @@
 ---
-summary: 从 www-data 读取 SQLite 用户数据，恢复 Tobias 的 MD5 密码并通过 SSH 取得本地用户权限。
+summary: "应用服务和系统账户分属不同身份，站点侧访问是否会影响普通用户的账户安全？"
 level: easy
 lab: nocturnal
 ---
 
-# 场景
+本题接续 Nocturnal 的应用服务执行阶段。请从已经取得的应用访问继续审查主机上的账户与资料，验证普通系统用户的访问边界。
 
-你已经取得 www-data 权限。站点目录中存在环境配置文件和 SQLite 数据库，应用本身也使用了较弱的密码存储方式。
-
-# 任务
-
-从配置文件定位数据库，提取 Tobias 的密码摘要并离线恢复明文。使用 SSH 登录 Tobias 账户，读取用户目录中的 Flag。
+提交主机普通用户阶段的 Flag。
 
 ```quiz
-title: Nocturnal SSH
+title: 获取主机普通用户的 Flag
 kind: flag
-prompt: 恢复 Tobias 的 SSH 凭据并读取 /home/tobias/user.txt，提交其中的 Flag。
+prompt: |
+  提交主机普通用户阶段对应的完整 Flag。
 answer: "TTP{azxwrmwta65iiez3}"
 match: trim
-hint: 先从 .env 确认数据库路径，再检查 users 表中的 password 字段和摘要算法。
+hint: 区分应用身份与系统身份，留意相关账户资料的保护方式。
 ```

@@ -9,7 +9,7 @@ level: easy
 lab: facts
 ---
 
-上一阶段的调查已经确认，Facts 站点背后还有一台 Linux 主机需要进行独立审计。运维团队留下了一份加密的身份材料，但没有记录其使用口令。请恢复合法访问，验证普通用户能够读取的资料，并继续检查该账户被授予的系统管理权限。
+本题接续 Facts 站点审查。请继续核对应用身份与主机账户之间的边界，验证普通用户的资料访问范围，并审查其承担的系统维护职责。
 
 访问入口：http://facts.trytopwn.test/
 
@@ -41,7 +41,7 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 识别免密授权的系统工具
+title: 确认系统维护授权的程序
 kind: question
 prompt: |
   提交该账户在系统特权执行策略中获准调用的程序路径。
@@ -50,10 +50,10 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 识别 Facter 扩展机制
+title: 识别维护程序的扩展方式
 kind: question
 prompt: |
-  提交你在该系统工具中确认的扩展机制名称。
+  根据已完成的维护程序审查，提交该程序允许加载自定义功能的机制名称。
 answer: "custom facts"
 match: trim
 ~~~

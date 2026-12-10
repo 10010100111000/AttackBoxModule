@@ -24,10 +24,10 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 识别被越权修改的账户属性
+title: 确认账户身份属性
 kind: question
 prompt: |
-  在账户资料中，哪一项用户属性用于表示其站点角色？
+  根据已完成的账户权限审查，提交决定账户业务身份的属性名。
 answer: "role"
 match: trim
 ~~~
@@ -36,13 +36,13 @@ match: trim
 title: 识别站点文件存储接口
 kind: question
 prompt: |
-  站点文件系统配置使用的对象存储 API 标准是什么？
+  根据已完成的文件服务审查，提交该服务采用的接口标准名称。
 answer: "S3"
 match: trim
 ~~~
 
 ~~~quiz
-title: 找到内部存储 Bucket
+title: 确认内部资料的存储分区
 kind: question
 prompt: |
   提交你在对象存储审查中确认的内部容器标识。

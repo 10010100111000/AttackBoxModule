@@ -24,7 +24,7 @@ hint: 细致的目录扫描与资产勘测往往能发现遗留的蛛丝马迹�
 ```quiz
 title: 系统特权提升 (Root Flag)
 kind: flag
-prompt: 审计主机内部环境与特权分配策略，提权至 root 用户并提交 `/root/root.txt` 中的 Flag。
+prompt: 审计主机环境与系统授权，提交系统最高权限阶段的完整 Flag。
 answer: "ATB{b4s3_r00t_fl4g_f0r_t35t1ng}"
 match: trim
 hint: 关注凭据在系统内部的复用情况，以及当前用户被允许执行的特殊管理指令。

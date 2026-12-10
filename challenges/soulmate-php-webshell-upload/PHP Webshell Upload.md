@@ -2,32 +2,21 @@
 category: Web Security
 tags:
   - File Upload
-  - Virtual File System
-  - PHP
-  - SQLite
-summary: 审计 CrushFTP 管理员对用户 VFS 的配置能力，理解文件服务目录与 Web 文档根目录之间的边界，并从真实应用数据库中读取检查点。
+summary: "文件服务与社区应用部署在同一主机，文件管理权限能否影响社区业务？"
 level: medium
 lab: soulmate
 ---
 
-# PHP Webshell Upload
+本题接续 Soulmate 的文件服务管理阶段。文件业务和社区业务由不同服务处理，但共享同一台主机。请审查文件管理职责的实际边界，验证社区应用服务的权限范围。
 
-## 场景
-
-CrushFTP 为不同用户提供独立的 Virtual File System。主站 PHP 应用的 Web 文档根目录与文件传输服务运行在同一台主机上。应用的 SQLite 数据库位于 Web 文档根目录之外，不会通过静态 HTTP 路径直接暴露。
-
-使用刚创建的 CrushFTP 管理账户进入 User Manager，为该账户添加名为 /webProd 的 VFS 虚拟路径，并确认它映射到主站的真实 PHP 文档根目录。
-
-## 任务
-
-通过真实的 CrushFTP 文件管理能力将 PHP 文件写入 Web 文档根目录，并证明它由 PHP-FPM 以 www-data 身份执行。随后检查应用的 SQLite 数据库，读取 app_settings.web_flag 并提交 Web Flag。
+提交社区应用服务阶段的 Flag。
 
 ~~~quiz
-title: Web Flag
+title: 获取社区应用服务的 Flag
 kind: flag
 prompt: |
-  通过 CrushFTP 的 VFS 文件写入路径取得 Web 服务账户的代码执行能力，查询应用 SQLite 数据库中的 Web Flag。
+  提交社区应用服务阶段对应的完整 Flag。
 answer: "TTP{yrx2zzy32um3ibat}"
 match: trim
-hint: 分清虚拟路径与服务器上的真实文件系统路径；上传成功后确认 PHP 解释器是否处理该文件，再检查应用数据库的配置记录。
+hint: 比较业务中的文件管理范围与其他服务使用的资源。
 ~~~

@@ -40,7 +40,7 @@ hint: 有些口令可能被复用于不同服务。
 title: Root
 kind: flag
 prompt: |
-  审查本地权限配置，获得目标容器内 /root/root.txt。
+  审查系统授权，提交系统最高权限阶段的完整 Flag。
 answer: "TTP{sfb7bixnizrr7xl2}"
 match: trim
 hint: 检查具有高权限的日常管理程序。

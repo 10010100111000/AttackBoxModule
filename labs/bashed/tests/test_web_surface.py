@@ -64,13 +64,16 @@ for source, page in parsed.items():
         assert status == 200, f"{source} links to {target_path}, HTTP {status}"
 print("PASS: all internal navigation links and image assets resolve", flush=True)
 
-# The home page must lead to the article; the article hints at /dev/ without
-# directly exposing the vulnerable PHP endpoint in normal navigation.
+# Keep the source-backed project article, while preserving the original need
+# to discover unlinked development resources independently.
 home = get("/")
 article = get("/single.html")
-assert "/single.html" in home and "/dev/" in article
-assert "/dev/phpbash.php" not in home and "/dev/phpbash.php" not in article
-print("PASS: PHPBash discovery is article-led rather than a direct homepage link", flush=True)
+assert "/single.html" in home and "https://github.com/Arrexel/phpbash" in article
+for path in pages:
+    public = get(path)
+    assert "/dev/" not in public, f"{path} discloses the hidden development directory"
+    assert "/uploads/" not in public, f"{path} discloses the upload directory"
+print("PASS: project context remains visible; public pages do not disclose hidden directories", flush=True)
 
 # The original directory-discovery surfaces are real Apache directory indexes.
 dev = get("/dev/", "phpbash.php")
