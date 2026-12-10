@@ -51,12 +51,15 @@ jobs:
         run: python3 labs/horizontall/tests/writeup_structure_check.py
       - name: Build target image
         run: docker build --pull -t horizontall-lab:ci labs/horizontall
+      - name: Build isolated player image
+        run: docker build --pull -f labs/horizontall/tests/attacker.Dockerfile -t horizontall-player:ci labs/horizontall/tests
       - name: Start target and verify runtime boundaries
         shell: bash
         run: |
           set -euo pipefail
-          trap 'if [ -n "${SSH_PID:-}" ]; then kill "$SSH_PID" 2>/dev/null || true; fi; docker logs horizontall-ci || true; docker rm -f horizontall-ci >/dev/null 2>&1 || true' EXIT
-          docker run -d --name horizontall-ci -p 127.0.0.1:18080:80 -p 127.0.0.1:80:80 -p 127.0.0.1:18022:22 horizontall-lab:ci
+          trap 'if [ -n "${SSH_PID:-}" ]; then kill "$SSH_PID" 2>/dev/null || true; fi; docker logs horizontall-ci || true; docker rm -f horizontall-ci >/dev/null 2>&1 || true; docker network rm horizontall-e2e >/dev/null 2>&1 || true' EXIT
+          docker network create horizontall-e2e
+          docker run -d --name horizontall-ci --network horizontall-e2e --network-alias target -p 127.0.0.1:18080:80 -p 127.0.0.1:80:80 -p 127.0.0.1:18022:22 horizontall-lab:ci
           printf '127.0.0.1 horizontall.test api-prod.horizontall.test\n' | sudo tee -a /etc/hosts >/dev/null
 
           for attempt in $(seq 1 180); do
@@ -88,6 +91,12 @@ jobs:
           ssh-keygen -q -t ed25519 -N "" -f "$RUNNER_TEMP/horizontall-ci-key"
           docker cp "$RUNNER_TEMP/horizontall-ci-key.pub" horizontall-ci:/tmp/horizontall-ci-key.pub
           docker exec -u strapi horizontall-ci sh -lc 'cat /tmp/horizontall-ci-key.pub >> /opt/strapi/.ssh/authorized_keys && chmod 0600 /opt/strapi/.ssh/authorized_keys'
+          user_sha256="$(sha256sum labs/horizontall/flags/user.txt | awk '{print $1}')"
+          docker run --rm --network horizontall-e2e \
+            -e TARGET_HOST=target \
+            -e EXPECTED_USER_SHA256="$user_sha256" \
+            -v "$RUNNER_TEMP/horizontall-ci-key:/run/player/id_ed25519:ro" \
+            horizontall-player:ci
           ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i "$RUNNER_TEMP/horizontall-ci-key" -p 18022 -N -L 18000:127.0.0.1:8000 strapi@127.0.0.1 &
           SSH_PID=$!
           for attempt in $(seq 1 20); do
