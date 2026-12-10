@@ -9,9 +9,9 @@
 3. 利用 PHP 7.2 中 `strcmp()` 对数组参数的处理与宽松比较绕过认证；
 4. 使用应用真实的文件上传功能上传 PHP 文件；
 5. 以 Apache 的 `www-data` 身份执行命令；
-6. 读取与综合 Base Challenge 共用的 User Flag。
+6. 读取 User Flag。
 
-本题不要求 SSH 登录，也不考察 Linux 本地提权。它与综合 Base Challenge 使用同一个 Lab 镜像，并复用同一个 User Flag；两道 Challenge 都可以直接从初始状态完成。
+本题只考察 Web 初始访问链，不要求 SSH 登录，也不涉及 Linux 本地提权。
 
 ## 1. 侦察 Web 服务
 
@@ -100,7 +100,7 @@ $ curl -i 'http://<TARGET>/_uploaded/shell.php?cmd=id'
 
 响应显示命令由 `www-data` 执行。这证明上传文件不仅被存储，而且被 Web 服务器作为 PHP 代码执行。
 
-## 4. 读取共用的 User Flag
+## 4. 读取 User Flag
 
 当前 Challenge 的目标是取得 Web 执行上下文并读取 User Flag，不需要通过 SSH 登录。
 
@@ -111,8 +111,6 @@ $ curl -fsS 'http://<TARGET>/_uploaded/shell.php?cmd=cat%20/home/john/user.txt'
 ```
 
 提交返回的完整 Flag。
-
-这个 User Flag 与综合 Base Challenge 的 User Flag 是同一个值。综合 Challenge 会从靶机初始状态重新走完整条攻击链，并在 SSH 登录 john 后读取同一个文件；两道 Challenge 不共享运行时状态或进度。
 
 ## 漏洞根因与修复
 
@@ -127,10 +125,3 @@ $ curl -fsS 'http://<TARGET>/_uploaded/shell.php?cmd=cat%20/home/john/user.txt'
 ### 不安全文件上传
 
 应用没有限制上传扩展名、MIME 类型和内容，并将上传目录放在可执行 PHP 的 Web 根目录中。应使用允许列表验证文件类型，将上传文件保存到 Web 根目录之外，并禁止上传目录执行脚本。
-
-## 与综合 Base Challenge 的关系
-
-- 本题：Web-only，从初始状态到 `www-data`，读取共用 User Flag。
-- 综合 Base：同样从初始状态开始，完成 Web 初始访问后继续发现配置凭据、通过 SSH 登录 john，再利用 sudo `find` 取得 Root Flag。
-
-不要把本题的完成状态、上传文件、Session 或 Web Shell 当成综合 Challenge 的前提。
