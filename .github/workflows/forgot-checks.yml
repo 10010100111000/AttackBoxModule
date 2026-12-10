@@ -1,0 +1,76 @@
+name: Forgot fast checks
+
+on:
+  push:
+    branches: [lab/htb-forgot]
+    paths:
+      - "labs/forgot/**"
+      - "challenges/forgot-web/**"
+      - "challenges/forgot-root/**"
+      - "catalog/machine-research.json"
+      - "catalog/web-curriculum.json"
+      - "docs/research/HTB_FORGOT_RESEARCH.md"
+      - "docs/WEB_MACHINE_CANDIDATE_CATALOG.md"
+      - "docs/LAB_SKILL_COVERAGE.md"
+      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
+      - "scripts/sync_challenge_writeups.py"
+      - ".github/workflows/forgot-checks.yml"
+      - ".github/workflows/forgot-build.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "labs/forgot/**"
+      - "challenges/forgot-web/**"
+      - "challenges/forgot-root/**"
+      - "catalog/machine-research.json"
+      - "catalog/web-curriculum.json"
+      - "docs/research/HTB_FORGOT_RESEARCH.md"
+      - "docs/WEB_MACHINE_CANDIDATE_CATALOG.md"
+      - "docs/LAB_SKILL_COVERAGE.md"
+      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
+      - "scripts/sync_challenge_writeups.py"
+      - ".github/workflows/forgot-checks.yml"
+      - ".github/workflows/forgot-build.yml"
+
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  static-checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check workflow YAML syntax
+        run: |
+          ruby -e 'require "yaml"; YAML.load_file(".github/workflows/forgot-build.yml"); YAML.load_file(".github/workflows/forgot-checks.yml")'
+      - name: Check Python syntax
+        run: python -m compileall -q labs/forgot/app labs/forgot/scripts labs/forgot/tests
+      - name: Check shell syntax
+        run: |
+          set -euo pipefail
+          bash -n labs/forgot/scripts/entrypoint.sh
+          bash -n labs/forgot/scripts/healthcheck.sh
+      - name: Check JSON files
+        run: |
+          set -euo pipefail
+          python -m json.tool labs/forgot/writeup-challenges.json >/dev/null
+          python -m json.tool labs/forgot/flags/releases/0.1.0.json >/dev/null
+          python -m json.tool catalog/machine-research.json >/dev/null
+          python labs/forgot/tests/manifest_check.py
+      - name: Verify generated Challenge writeups
+        run: python scripts/sync_challenge_writeups.py --lab forgot --check
+      - name: Check required build inputs
+        run: |
+          set -euo pipefail
+          test -s labs/forgot/Dockerfile
+          test -s labs/forgot/requirements.txt
+          test -s labs/forgot/flags/user.txt
+          test -s labs/forgot/flags/root.txt

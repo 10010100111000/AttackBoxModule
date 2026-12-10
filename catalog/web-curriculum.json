@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-10",
-  "main_snapshot_commit": "c6492af8901807155d5f7e606b0932a0a6b0f912",
+  "main_snapshot_commit": "de13337e4ad92251ec3de3094da5bc101102d2c9",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -1785,6 +1785,101 @@
       "e2e_ci_workflow": ".github/workflows/forge-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46298078823",
       "e2e_ci_commit": "51726012df64533207c429ca1060821e3f3e978a"
+    },
+    {
+      "id": "forgot",
+      "path": "labs/forgot",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "http_host",
+      "secondary_categories": [
+        "cache_deception",
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "http_host.password-reset-poisoning",
+        "http_host.cache-interaction",
+        "cache_deception.sensitive-response",
+        "cache_deception.multi-user",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "implemented_skills": [
+        "http_host.password-reset-poisoning",
+        "http_host.cache-interaction",
+        "cache_deception.sensitive-response",
+        "cache_deception.multi-user",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48470651871",
+      "note": "Forgot 0.1.0 passed independent non-root player full-chain acceptance in Full CI #85. Host-header reset callback, authenticated Varnish Web Cache Deception, SSH User Flag, sudo-authorized TensorFlow 2.6.3 Root Flag read, exact Root Flag/Manifest comparison, TensorFlow 2.6.4 patched-source negative control, normal business and restart persistence all passed. Image 614,379,915 bytes; steady-state 430.2 MiB / 262 PIDs. Original custom Flask source was not publicly available; reconstruction boundaries are in README and SOURCE-LOCK. PR and GHCR publication remain pending.",
+      "variant_profile": {
+        "technology": "Ubuntu 20.04, Python 3.8.10, Flask/Werkzeug 2.1.2, Varnish 6.2.0, MySQL 8.0.31, OpenSSH 8.2p1 package series, TensorFlow CPU 2.6.3, Gensim 4.3.2, NLTK 3.8.1, scikit-learn 0.24.2",
+        "initial_discovery": "Public Helpdesk portal and account-recovery workflow; inspect page source for the migration account, then trace the Host-derived reset URL and support review workflow.",
+        "key_constraint_or_mechanism": "The reset URL trusts the incoming Host header and is visited by a background worker. A separate authenticated administrator review session requests a wildcard Flask route whose /static path segment makes Varnish cache the authenticated response, including its session cookie. A leaked ticket reveals a real SSH credential. Diego's sole sudo allowance runs the ML review script as root; a classifier-approved reason reaches TensorFlow 2.6.3's unsafe expression parser.",
+        "attack_path": "Host-header password-reset poisoning -> private callback captures the real reset token -> account password reset -> administrator review request -> Varnish Web Cache Deception leaks administrator response/session -> SSH Diego/User Flag -> sudo ML review -> TensorFlow 2.6.3 expression execution -> Root Flag.",
+        "incremental_learning_value": "A connected Host-header and password-reset flow leading to Web Cache Deception, cross-user authenticated response disclosure, credential reuse and a genuine Web-to-SSH-to-root chain. This is cache deception, not Caption's unkeyed-header cache poisoning.",
+        "confidence": "Full CI #84 passed independent non-root player E2E for both exact versioned Flags, external reset-token callback, clean-cache control, administrator cache/session disclosure, SSH access, root-only Flag read and exact Manifest comparison, TensorFlow 2.6.4 patched-source negative control, normal business and restart persistence. Original custom Flask source remains a disclosed reconstruction boundary."
+      },
+      "skill_mapping_stage": "host_header_reset_poisoning_admin_cache_deception_ssh_credential_chain_tensorflow_root_full_chain_player_e2e_passed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/forgot-build.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48470651871",
+      "e2e_ci_commit": "e2f67d5e9429a6be6860ba7c11e8f2d12efbc965",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "ci_smoke_workflow": ".github/workflows/forgot-checks.yml",
+      "challenge_slugs": [
+        "challenges/forgot-web/Helpdesk Review.md",
+        "challenges/forgot-root/System Review.md"
+      ],
+      "challenge_categories": {
+        "challenges/forgot-web/Helpdesk Review.md": "Web Security",
+        "challenges/forgot-root/System Review.md": "Linux Privilege Escalation"
+      },
+      "release_version": "0.1.0",
+      "release_manifest": "labs/forgot/flags/releases/0.1.0.json",
+      "image_size_bytes": 614379915,
+      "runtime_memory_mib": 430.2,
+      "runtime_pids": 262,
+      "full_chain_e2e": {
+        "status": "passed",
+        "test_type": "independent_nonroot_network_client",
+        "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48470651871",
+        "commit": "e2f67d5e9429a6be6860ba7c11e8f2d12efbc965",
+        "verified_flags": [
+          "user",
+          "root"
+        ],
+        "additional_gates": [
+          "normal_helpdesk_business",
+          "host_header_reset_poisoning",
+          "independent_private_reset_token_callback",
+          "clean_cache_control",
+          "authenticated_admin_wildcard_response_cached_cross_user",
+          "administrator_session_cookie_disclosure",
+          "real_openssh_user_flag",
+          "sudo_privilege_boundary",
+          "tensorflow_2_6_3_unsafe_expression",
+          "exact_root_flag_stdout_matches_release_manifest",
+          "tensorflow_2_6_4_patched_source_negative_control",
+          "service_and_database_restart_persistence"
+        ],
+        "image_bytes": 614379915,
+        "steady_state_memory": "430.2 MiB",
+        "pids": 262
+      }
     },
     {
       "id": "funnel",
@@ -4388,8 +4483,8 @@
           "skills": [
             "http_host.password-reset-poisoning"
           ],
-          "status": "research_ready",
-          "note": "Host-header poisoning of generated reset link is a distinct password-reset flow weakness. It supports http_host.password-reset-poisoning; do not automatically count auth_session.password-reset unless the actual token validation/expiry/identity binding behavior is independently tested."
+          "status": "lab_ci_verified",
+          "note": "Full CI #85 verifies Host-header poisoning of the generated reset URL and use of the real token delivered to an independent private callback. This validates http_host.password-reset-poisoning; it does not establish auth_session.password-reset because expiry, one-time-use and identity-binding behavior are not independently claimed."
         }
       ],
       "objective": "密码重置流程与令牌有效期/关联"
@@ -4469,11 +4564,10 @@
           "machine_id": "forgot",
           "skills": [
             "cache_deception.sensitive-response",
-            "cache_deception.multi-user",
-            "cache_deception.delimiter-confusion"
+            "cache_deception.multi-user"
           ],
-          "status": "research_ready",
-          "note": "Forgot's Varnish 6.2 static-path cache rule and Flask wildcard routes create a real authenticated response caching/cross-user disclosure scenario. Validate exact delimiter/normalization classification during implementation; do not automatically claim cache_deception.normalization."
+          "status": "lab_ci_verified",
+          "note": "Full CI #85 proves that the administrator's authenticated wildcard-route response is stored by Varnish and disclosed to an independent unauthenticated requester. The path uses a /static segment; delimiter-confusion and cache normalization are not claimed. This Lab does not yet satisfy the backlog's separate cache_deception.normalization requirement."
         }
       ],
       "objective": "缓存路径规范化/动态响应泄漏"
@@ -4862,16 +4956,17 @@
       "name": "Forgot",
       "platform": "htb",
       "priority": "P1",
-      "status": "research_ready",
+      "status": "lab_ci_verified",
       "skills": [
         "http_host.password-reset-poisoning",
         "http_host.cache-interaction",
         "cache_deception.sensitive-response",
-        "cache_deception.multi-user"
+        "cache_deception.multi-user",
+        "information_disclosure.chain-credential"
       ],
       "research_plan": "docs/research/HTB_FORGOT_RESEARCH.md",
-      "note": "Distinct Web Cache Deception + Host-header password reset chain. The previous implementation gate is cleared now that Principal full-chain PR #258 is merged and its 1.0.0 GHCR image is published; the research and Docker-readiness notes are available in the linked plan.",
-      "review_status": "source_verified",
+      "note": "Full independent non-root player full-chain E2E passed in Full CI #85. Verified Host-header password-reset poisoning, authenticated Varnish Web Cache Deception, credential disclosure and the SSH credential chain. Delimiter confusion, cache normalization and the separate auth_session.password-reset skill are not claimed.",
+      "review_status": "lab_ci_verified",
       "url": "https://0xdf.gitlab.io/2023/03/04/htb-forgot.html"
     },
     {

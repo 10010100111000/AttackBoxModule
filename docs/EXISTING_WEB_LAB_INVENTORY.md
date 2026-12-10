@@ -2,29 +2,29 @@
 
 > 本文仅作为阅读入口；机器状态、CI 工作流、运行证据、提交 SHA 和 backlog 的唯一事实来源是 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json)。
 
-> 当前快照：本清单与 catalog 同步至 2026-12-10；Titanic 0.2.0 四阶段独立玩家 E2E 已通过并合并。Facts 1.1.0 三 Flag / 七问答的 post-main-sync Web→Root E2E 已通过（run 47979338121），PR #255 已合并。Principal 完整 Web→SSH User→SSH CA Root 链已通过最终验收并合并发布 1.0.0；Guardian 0.1.0 七枚 Flag 完整攻击链与工程验收已通过，PR #261 已合并 main（`f0f0a055`）。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
+> 当前快照：本清单与 catalog 同步至 2026-12-10；Titanic 0.2.0 四阶段独立玩家 E2E 已通过并合并。Facts 1.1.0 三 Flag / 七问答的 post-main-sync Web→Root E2E 已通过（run 47979338121），PR #255 已合并。Principal 完整 Web→SSH User→SSH CA Root 链已通过最终验收并合并发布 1.0.0；Guardian 0.1.0 七枚 Flag 完整攻击链与工程验收已通过，PR #261 已合并 main（`f0f0a055`）。Forgot 0.1.0 两 Flag 独立玩家完整链与 TensorFlow 修复对照已通过 Full CI #85，PR #263 已创建，当前等待 review/merge；尚未发布 GHCR。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
 
 ## 当前总览
 
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **68 台 Lab**
+- **69 台 Lab**
 - **30 台统一 E2E 通过**
-- **33 台专用完整攻击链 CI 通过**
+- **34 台专用完整攻击链 CI 通过**
 - **3 台专用分段利用 E2E 通过**
 - **2 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：63 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：64 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、222 个细分技能**，以 Lab 为单位统计。
-- **63 / 66 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
+- **64 / 67 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
-- **86 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **190 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 25 / 31 个主题。
+- **90 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
+- **195 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 26 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -56,6 +56,7 @@
 | Era | [5 Flag 目标](https://github.com/10010100111000/AttackBoxModule/actions/runs/46984455426)、[Web SSH2 / Root Cron 分段 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46986576791)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/46986892395) | **已合并 main（PR #136、#142、#147）**，一台真实 PHP/SQLite/FTP/SSH2/ELF 靶机、5 枚版本化 Flag / 6 道 Challenge。Archive/Identity/FTP/User/Root 目标值分别取得并与答案匹配；Web 预览实际打开 SSH2 命令流、ELF 签名缺陷触发真正 Root Cron 取得 Root Flag。**属于分段 E2E，不是完整连续五阶段攻击链**；User Web 盲执行和 SSH2 读取 User Flag 分别验证。 |
 | Forge | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46298078823) | 单靶机五道复用 Challenge、四枚独立版本化 Flag：真实重定向 SSRF 读取内部公告 Flag；第二层 urllib FTP 读取 ftp.txt Flag；FTP chroot 内的 SSH 私钥登录后读取 user.txt Flag；sudo Python pdb 提取 Root Flag；另有综合题。镜像 92,356,422 bytes，运行内存 35.96 MiB，61 PIDs。只交付靶机镜像。 |
 | Funnel | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46305308041) | 单靶机 E2E 通过：匿名 vsftpd FTP 下载邮件和密码策略 PDF -> SSH 凭据恢复 -> OpenSSH 登录 -> SSH 本地端口转发 -> PostgreSQL 15 数据库 Flag。单枚版本化 Flag 烘焙进镜像并同步 Challenge。镜像 142418142 bytes，运行内存 47.71 MiB，10 PIDs。只交付靶机镜像；临时攻击端 UID 65534，不发布。 |
+| Forgot | [两 Flag 独立玩家完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/48470651871) | 单一 Ubuntu 20.04 Linux Docker 目标；Host Header 密码重置回调 → Varnish Web Cache Deception / 管理员会话泄露 → Diego SSH User Flag → TensorFlow 2.6.3 ML 审查脚本 Root Flag。两枚精确 Flag 与 Manifest、Challenge 答案一致；正常业务、外部重置回调、缓存匿名/管理员对照、TensorFlow 2.6.4 修复负向对照及重启持久性全部通过。镜像 614,379,915 bytes，稳态 430.2 MiB / 262 PIDs。原 Flask 源码未公开，重建边界见 SOURCE-LOCK；未发布 GHCR，Worker 部署不在本次验收范围。 |
 | Gavel | [4-Flag independent E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46954403407) | 单目标、独立非 root 攻击端依次通过 PDO sort SQLi 读取数据库 Flag 01、Runkit `www-data` Web Flag、PTY 认证 `su` User Flag、原生 `gaveld` `RULE_PATH` Root Flag；四枚版本化 Flag 与镜像种子、累计 Challenge 答案一致。原始 ELF 未公开，原生工具仍属于协议/行为重建，不冒充原始二进制。 |
 | Guardian | [七枚 Flag 独立玩家完整攻击链与工程回归](https://github.com/10010100111000/AttackBoxModule/actions/runs/48360842517) | 单一 Ubuntu 22.04 Linux Docker 目标；学生门户 → Gitea 源码与凭据 → XLSX 存储型 XSS / Chromium → 讲师会话 → 管理员公告审阅 → PHP Filter Chain / www-data → Jamil SSH → Mark Python import → safeapache2ctl / Root。七枚 Flag 均由独立非 root 玩家在连续攻击链中取得并与 Manifest 精确比对；正常业务、课程隔离、公告审批、重启持久性、包版本和漏洞修复对照全部通过。镜像 970,726,267 bytes，稳态内存 576.6 MiB / 127 PIDs。Web Curriculum 与 Writeup consistency 均通过。Guardian 目标验收完成。 |
 | Goodgames | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46011059390) |

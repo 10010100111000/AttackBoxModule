@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_on": "2026-12-09",
+  "updated_on": "2026-12-10",
   "purpose": "TryToPwn 完整单机靶机候选与制作队列索引。机器元数据和状态用 JSON 管理；不在本文件保存攻击步骤或 Writeup 摘要。",
   "policy": {
     "source_priority": [
@@ -29,7 +29,8 @@
     "supplemental_reference": "辅助参考来源，不作为主要产品候选。",
     "implementation_in_progress": "已从 main 新建开发分支，Lab/Challenge 代码正在制作，CI 尚未完成；未合并到 main。",
     "e2e_passed_pending_merge": "完整玩家侧攻击链、正常业务流程与持久化验收 CI 通过，等待 PR 合并到 main。",
-    "merged_main_ghcr_published": "Lab merged into main, full player-path E2E passed on the PR head (same Lab source tree as the merged commit), and GHCR latest plus immutable commit image tags published."
+    "merged_main_ghcr_published": "Lab merged into main, full player-path E2E passed on the PR head (same Lab source tree as the merged commit), and GHCR latest plus immutable commit image tags published.",
+    "ready_for_design": "来源、攻击路径与单机 Docker 可行性研究已完成，可以进入正式设计/实现队列。"
   },
   "sources": [
     {
@@ -68,11 +69,10 @@
         "Medium": 125
       },
       "by_status": {
-        "candidate_recorded": 83,
-        "not_reviewed": 210,
+        "candidate_recorded": 84,
         "existing_lab": 46,
-        "e2e_passed_pending_merge": 1,
-        "implementation_in_progress": 1
+        "not_reviewed": 207,
+        "e2e_passed_pending_merge": 4
       }
     },
     "offsec_pg_linux": {
@@ -104,13 +104,13 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "forgot",
-    "note": "Forgot is the next selected Web-coverage Lab after research. It adds Host-header password-reset poisoning and Varnish Web Cache Deception, distinct from Caption cache poisoning. Research/source evidence is recorded; one-container Docker topology is feasible. Implementation branch is intentionally gated until the Principal full-chain branch is consolidated into one PR and merged.",
+    "note": "Forgot is implementation-complete on its dedicated branch. Full CI #85 passed the independent two-Flag player chain, Host-header reset callback, Varnish authenticated cache disclosure, SSH access, exact TensorFlow Root Flag read/Manifest comparison, TensorFlow 2.6.4 patched-source negative control, normal business and restart persistence. Image 614,379,915 bytes; steady-state 430.2 MiB / 262 PIDs. Fast CI #30 and Web Curriculum #2178 passed on the PR head. PR #263 is open and awaiting review/merge. No GHCR image has been published; Worker deployment and production VPN routing/ACL are not claimed.",
     "items": [
       {
         "platform": "htb",
         "id": "forgot",
         "name": "Forgot",
-        "status": "ready_for_design",
+        "status": "e2e_passed_pending_merge",
         "priority": "P1",
         "scope": "faithful_single_machine_reconstruction",
         "source_url": "https://www.hackthebox.com/machines/forgot",
@@ -128,9 +128,28 @@
           "http_host.cache-interaction",
           "cache_deception.sensitive-response",
           "cache_deception.multi-user",
-          "cache_deception.delimiter-confusion"
+          "information_disclosure.chain-credential",
+          "service_pivot.ssh-credential"
         ],
-        "note": "Research complete enough for design. One-container Linux Docker topology feasible (Varnish :80 -> Flask 127.0.0.1:8080, local MySQL, admin bot, OpenSSH). High-risk gate: Python 3.8 / TensorFlow 2.6.3 / NumPy / gensim / sklearn compatibility, ML model asset licensing/provenance, image size and memory. CPU-only TensorFlow 2.6.3 wheel is a candidate to test; not yet validated. Implementation branch is gated until Principal full-chain PR is consolidated/merged."
+        "note": "Forgot 0.1.0 passed independent non-root player full-chain acceptance in Full CI #85. Host-header reset callback, authenticated Varnish Web Cache Deception, SSH User Flag, sudo-authorized TensorFlow 2.6.3 Root Flag read, exact Root Flag/Manifest comparison, TensorFlow 2.6.4 patched-source negative control, normal business and restart persistence all passed. Image 614,379,915 bytes; steady-state 430.2 MiB / 262 PIDs. Original custom Flask source was not publicly available; reconstruction boundaries are in README and SOURCE-LOCK. PR and GHCR publication remain pending. Full CI evidence: https://github.com/10010100111000/AttackBoxModule/actions/runs/48470651871. The branch is synchronized with main at de13337e4ad92251ec3de3094da5bc101102d2c9. One consolidated PR remains; no PR or GHCR image has been created/published. Fast CI #26 and Web Curriculum #2172 also passed on the synchronized branch. PR #263 is open and awaiting review/merge; GHCR has not been published.",
+        "branch": "lab/htb-forgot",
+        "merge_status": "pr_open",
+        "pr_number": 263,
+        "merge_commit": null,
+        "verification": {
+          "full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48470651871",
+          "commit": "e2f67d5e9429a6be6860ba7c11e8f2d12efbc965",
+          "exact_flags": [
+            "user",
+            "root"
+          ],
+          "patched_control": "TensorFlow 2.6.4 official CLI source negative control passed",
+          "image_bytes": 614379915,
+          "steady_state_memory": "430.2 MiB",
+          "pids": 262,
+          "fast_checks": "Fast CI #26 passed on the synchronized commit.",
+          "web_curriculum": "Web Curriculum #2172 passed on the final branch head."
+        }
       },
       {
         "platform": "htb",
@@ -5201,13 +5220,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "12 Nov 2022",
-        "status": "ready_for_design",
+        "status": "e2e_passed_pending_merge",
         "existing_lab_id": null,
         "priority": "P1",
         "queue_order": null,
         "product_fit": "high",
         "implementation_risk": "high",
-        "selection_note": "Selected 2026-12-09 as the next Web-coverage candidate after source/writeup and dependency research. Adds a distinct Host-header password-reset poisoning + real Varnish Web Cache Deception chain; not a duplicate of Caption's cache poisoning. Docker architecture is feasible as one Linux container, but TensorFlow 2.6.3 / Python 3.8 dependency compatibility and image/resource cost are high-risk gates. Do not create implementation branch until Principal full-chain PR is consolidated/merged.",
+        "selection_note": "Selected 2026-12-09, implemented on lab/htb-forgot and passed the complete independent non-root player E2E in Full CI #85. Adds a distinct Host-header password-reset poisoning + real Varnish Web Cache Deception chain; not a duplicate of Caption's cache poisoning. One-container Linux Docker target, exact two-Flag retrieval, patched TensorFlow 2.6.4 negative control and restart persistence all passed.",
         "tags": [
           "flask",
           "burp",
@@ -5230,9 +5249,10 @@
           "http_host.cache-interaction",
           "cache_deception.sensitive-response",
           "cache_deception.multi-user",
-          "cache_deception.delimiter-confusion"
+          "information_disclosure.chain-credential",
+          "service_pivot.ssh-credential"
         ],
-        "implementation_gate": "Wait for lab/htb-principal-full-chain consolidated PR; then create lab/htb-forgot."
+        "implementation_gate": "Full-chain implementation and CI #84 acceptance passed on lab/htb-forgot. Awaiting one consolidated PR and merge; do not publish GHCR before merge. Worker deployment and production VPN routing/ACL remain outside this CI."
       },
       {
         "id": "awkward",

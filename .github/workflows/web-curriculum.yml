@@ -2,7 +2,7 @@ name: Web curriculum consistency
 
 on:
   push:
-    branches: [main, lab/htb-codify, lab/htb-shared, lab/htb-titanic, lab/htb-facts, lab/guardian-release-prep]
+    branches: [main, lab/htb-codify, lab/htb-shared, lab/htb-titanic, lab/htb-facts, lab/guardian-release-prep, lab/htb-forgot]
     paths:
       - "catalog/web-competencies.json"
       - "catalog/web-curriculum.json"
@@ -88,6 +88,15 @@ on:
       - "challenges/harbor-registry/**"
       - "labs/nodeblog/**"
       - ".github/workflows/web-curriculum.yml"
+      - "catalog/machine-research.json"
+      - "docs/WEB_MACHINE_CANDIDATE_CATALOG.md"
+      - "docs/HTB_PG_LINUX_MASTER_INDEX.md"
+      - "docs/research/HTB_FORGOT_RESEARCH.md"
+      - "labs/forgot/**"
+      - "challenges/forgot-web/**"
+      - "challenges/forgot-root/**"
+      - ".github/workflows/forgot-build.yml"
+      - ".github/workflows/forgot-checks.yml"
       - "labs/funnel/**"
       - "challenges/funnel/**"
       - "scripts/generate_funnel_release.py"
@@ -138,6 +147,15 @@ on:
       - "README.md"
       - "scripts/validate_web_curriculum.py"
       - ".github/workflows/web-curriculum.yml"
+      - "catalog/machine-research.json"
+      - "docs/WEB_MACHINE_CANDIDATE_CATALOG.md"
+      - "docs/HTB_PG_LINUX_MASTER_INDEX.md"
+      - "docs/research/HTB_FORGOT_RESEARCH.md"
+      - "labs/forgot/**"
+      - "challenges/forgot-web/**"
+      - "challenges/forgot-root/**"
+      - ".github/workflows/forgot-build.yml"
+      - ".github/workflows/forgot-checks.yml"
       - "labs/funnel/**"
       - "challenges/funnel/**"
       - "scripts/generate_funnel_release.py"
