@@ -105,13 +105,13 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "previse",
-    "note": "当前唯一制作目标为 HTB Previse（lab/htb-previse）。CI #84 已完整通过五枚 Flag 的独立玩家 E2E、正常业务与重启验收；后续同步最新 main、处理 catalog 冲突并完成全仓回归后再创建正式 PR。",
+    "note": "当前唯一制作目标为 HTB Previse（lab/htb-previse）。五枚 Flag 的独立玩家 E2E 已通过；main 已同步且 behind_by=0。正在进行同步后的最终 CI/回归，通过后创建正式 PR。",
     "items": [
       {
         "platform": "htb",
         "id": "previse",
         "name": "Previse",
-        "status": "implementation_in_progress",
+        "status": "e2e_passed_pending_merge",
         "priority": "P0",
         "queue_order": 1,
         "scope": "faithful_single_machine_reconstruction",
@@ -135,8 +135,8 @@
           "command_injection.basic-rce",
           "service_pivot.ssh-credential"
         ],
-        "note": "用户批准作为 Web 基础知识面补齐系列首台。五个独立 Flag 形成 Web response -> backup -> www-data -> SSH User -> Root 的渐进路径；HTTP、重定向、配置文件、www-data、PHP exec()、MD5Crypt 与 PATH 概念通过 kind: question Quiz 训练。CI #84 已完整通过五枚 Flag 的独立非特权玩家 E2E、正常业务、负面上传控制和容器重启持久性；镜像 129,398,006 bytes，稳态 198.7 MiB / 37 PIDs。当前待同步最新 main 并执行全仓回归，尚未创建 PR 或发布 GHCR。",
-        "merge_status": "implementation_in_progress",
+        "note": "用户批准作为 Web 基础知识面补齐系列首台。五个独立 Flag 与七个事实 Quiz 已完成；CI #85 在同步前已通过五枚 Flag 的独立非特权玩家 E2E、正常业务、负面上传控制和重启持久性。已将 main b44f9aa5482fccbeb63090d41fc5cd8d6e409f58 同步进分支，合并提交 27fc8cb660c2d55d847cb18d9bc5d8da6e563b76，behind_by=0。当前执行同步后的最终 CI/回归；通过后创建一个总 PR，不提前发布 GHCR。",
+        "merge_status": "e2e_passed_pending_merge",
         "pr_number": null,
         "merge_commit": null,
         "verification": {
@@ -171,6 +171,11 @@
             "mysql": "5.7.42-0ubuntu0.18.04.1",
             "openssh": "7.6p1-4ubuntu0.7",
             "python": "2.7.17-1~18.04ubuntu1.11"
+          },
+          "main_sync": {
+            "main_sha": "b44f9aa5482fccbeb63090d41fc5cd8d6e409f58",
+            "merge_commit": "27fc8cb660c2d55d847cb18d9bc5d8da6e563b76",
+            "behind_by": 0
           }
         }
       },
@@ -7648,13 +7653,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "07 Aug 2021",
-        "status": "implementation_in_progress",
+        "status": "e2e_passed_pending_merge",
         "existing_lab_id": null,
         "priority": "P0",
         "queue_order": 1,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "五枚 Flag 的独立非特权玩家 E2E 与重启持久性已在 CI #84 通过；当前等待同步最新 main、处理 catalog 冲突并执行全仓回归。",
+        "selection_note": "五枚 Flag 的独立非特权玩家 E2E 与重启持久性已通过 CI #85；已同步 main（behind_by=0），正在执行同步后的最终 CI/回归，随后创建单一 PR。",
         "tags": [
           "execute-after-redirect",
           "burp",
@@ -13754,13 +13759,13 @@
   "active_lab": {
     "id": "previse",
     "branch": "lab/htb-previse",
-    "status": "implementation_in_progress",
+    "status": "e2e_passed_pending_merge",
     "challenges": [
       "previse-web",
       "previse-user",
       "previse-root"
     ],
-    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48506206461",
-    "note": "五枚 Flag 的独立非特权玩家 E2E、正常业务、负面上传控制和重启持久性已通过 CI #84；七个事实问答 Quiz 已同步到三个累计 Challenge。当前只剩同步最新 main、处理 catalog 冲突和全仓回归；尚未创建 PR。"
+    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48507897755",
+    "note": "五枚 Flag 的独立非特权玩家 E2E、正常业务、负面上传控制和重启持久性已通过 CI #85。main 已同步，behind_by=0；同步后的最终 CI/回归通过后创建单一 PR。三个累计 Challenge 与七个问答 Quiz 已同步。"
   }
 }
