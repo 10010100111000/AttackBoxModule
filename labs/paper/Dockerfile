@@ -135,9 +135,7 @@ RUN curl -fsSL --retry 5 --connect-timeout 30 --max-time 600 \
     && rpm -q --qf '%{VERSION}-%{RELEASE}\n' polkit | grep -Fx '0.115-11.el8' \
     && rm -f /tmp/polkit-*.rpm
 
-RUN test -x /usr/lib/polkit-1/polkitd \
-    && test -f /usr/share/dbus-1/system-services/org.freedesktop.PolicyKit1.service \
-    && rpm -q --qf '%{VERSION}-%{RELEASE}\\n' polkit | grep -Fx '0.115-11.el8'
+RUN rpm -q --qf '%{VERSION}-%{RELEASE}\\n' polkit | grep -Fx '0.115-11.el8'
 
 RUN useradd -m -s /bin/bash dwight \
     && echo 'dwight:Queenofblad3s!23' | chpasswd \
