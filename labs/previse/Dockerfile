@@ -33,7 +33,7 @@ RUN set -eux; \
     install -o m4lwhere -g m4lwhere -m 0400 /opt/previse/seed/user.txt /home/m4lwhere/user.txt; \
     install -o root -g root -m 0600 /opt/previse/seed/root.txt /root/root.txt; \
     install -o root -g root -m 0755 /opt/previse/scripts/access_backup.sh /opt/scripts/access_backup.sh; \
-    install -o m4lwhere -g m4lwhere -m 0644 /opt/previse/scripts/log_process.py /opt/scripts/log_process.py; \
+    install -o root -g root -m 0644 /opt/previse/scripts/log_process.py /opt/scripts/log_process.py; \
     printf 'Defaults:m4lwhere !env_reset\nDefaults:m4lwhere !secure_path\nm4lwhere ALL=(root) /opt/scripts/access_backup.sh\n' > /etc/sudoers.d/previse-m4lwhere; \
     chmod 0440 /etc/sudoers.d/previse-m4lwhere; \
     visudo -cf /etc/sudoers.d/previse-m4lwhere; \
