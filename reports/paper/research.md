@@ -30,6 +30,7 @@
 | Rocket.Chat | 3.18.2 |
 | Node.js | 12.22.12 |
 | Hubot | 3.3.2 |
+| CoffeeScript | 1.12.7 |
 | hubot-rocketchat | 2.0.0 |
 | @rocket.chat/sdk | 0.2.9 |
 | Asteroid | 0.6.1, commit a76a53254e381f9487aa2a9be3d874c9a2df6552 |

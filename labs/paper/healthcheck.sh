@@ -8,6 +8,7 @@ mysqladmin --protocol=socket -uroot ping --silent >/dev/null
   --eval 'db.isMaster().ismaster' 2>/dev/null | grep -q '^true$'
 
 test -S /run/dbus/system_bus_socket
+pgrep -x accounts-daemon >/dev/null
 dbus-send --system --dest=org.freedesktop.DBus --type=method_call \
   --print-reply / org.freedesktop.DBus.ListNames >/dev/null 2>&1
 

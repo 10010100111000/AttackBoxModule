@@ -11,7 +11,7 @@ HTB Paper 的单容器 Linux Docker 复现，保留公开入口、WordPress 草�
 | PHP | PHP 7.2 |
 | CMS | WordPress 5.2.3 |
 | Chat | Rocket.Chat 3.18.2 |
-| Bot | Hubot 3.3.2 / hubot-rocketchat 2.0.0 / @rocket.chat/sdk 0.2.9 / Asteroid 0.6.1 |
+| Bot | Hubot 3.3.2 / CoffeeScript 1.12.7 / hubot-rocketchat 2.0.0 / @rocket.chat/sdk 0.2.9 / Asteroid 0.6.1 |
 | MongoDB | 4.0.28 |
 | SQL | MariaDB 10.3 |
 | SSH | CentOS 8 OpenSSH |
@@ -50,6 +50,7 @@ For a local browser, map office.paper and chat.office.paper to the Docker host a
 
 - Static checks verify the versioned Flag files, Challenge Quiz answers, challenge secrecy and credential-reuse fixture.
 - The player-path E2E must exercise HTTP discovery, WordPress draft disclosure, Rocket.Chat registration, Recyclops file traversal, the bot's Unix permission boundary, SSH User Flag access, Polkit local authorization, administrator SSH authentication, sudo UID 0 and the exact Root Flag.
+- Hubot runs with its pinned CoffeeScript CLI dependency. AccountsService remains the real CentOS package; its D-Bus service activation is configured to run directly because this single-container target does not boot systemd.
 - Both Challenges start from the target's initial state. The Root Challenge includes the complete path from public services to Root; it does not rely on a previously completed Challenge.
 - Challenge directories intentionally contain no writeup.md, per the task-specific content requirement. Public walkthrough references are listed in labs/paper/writeup.md.
 - Internal source research, implementation decisions and validation records are kept under reports/paper/.

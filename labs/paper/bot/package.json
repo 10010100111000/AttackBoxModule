@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "hubot": "3.3.2",
-    "hubot-rocketchat": "2.0.0"
+    "hubot-rocketchat": "2.0.0",
+    "coffee-script": "1.12.7"
   }
 }

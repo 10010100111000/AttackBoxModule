@@ -149,9 +149,14 @@ done
 test -S /run/dbus/system_bus_socket
 
 log 'activating AccountsService'
-dbus-send --system --dest=org.freedesktop.Accounts --type=method_call \
-  --print-reply /org/freedesktop/Accounts org.freedesktop.Accounts.ListCachedUsers \
-  >/var/log/accountsservice-start.log 2>&1 || true
+if ! dbus-send --system --dest=org.freedesktop.Accounts --type=method_call \
+    --print-reply /org/freedesktop/Accounts org.freedesktop.Accounts.ListCachedUsers \
+    >/var/log/accountsservice-start.log 2>&1; then
+  log 'AccountsService D-Bus activation failed'
+  cat /var/log/accountsservice-start.log >&2 || true
+  exit 1
+fi
+pgrep -x accounts-daemon >/dev/null
 
 log 'starting MongoDB replica set'
 runuser -u mongod -- /usr/local/bin/mongod \
@@ -193,7 +198,7 @@ runuser -u rocketchat -- env \
   ROOT_URL=http://chat.office.paper PORT=48320 BIND_IP=127.0.0.1 \
   MONGO_URL='mongodb://127.0.0.1:27017/rocketchat?replicaSet=rs0' \
   MONGO_OPLOG_URL='mongodb://127.0.0.1:27017/local?replicaSet=rs0' \
-  INITIAL_USER=yes \
+  INITIAL_USER=true \
   ADMIN_USERNAME=michael ADMIN_NAME='Michael Scott' \
   ADMIN_EMAIL=michael@office.paper ADMIN_PASS='MichaelScott!2022' \
   OVERWRITE_SETTING_Show_Setup_Wizard=completed \
@@ -227,7 +232,7 @@ fi
 
 log 'starting Hubot Recyclops'
 runuser -u rocketchat -- /bin/bash -lc \
-  'cd /home/dwight/hubot && set -a && . ./.env && set +a && exec node_modules/.bin/hubot --adapter rocketchat' \
+  'cd /home/dwight/hubot && export PATH="$PWD/node_modules/.bin:$PATH" && set -a && . ./.env && set +a && exec node_modules/.bin/hubot --adapter rocketchat' \
   >/var/log/hubot.log 2>&1 &
 HUBOT_PID=$!
 

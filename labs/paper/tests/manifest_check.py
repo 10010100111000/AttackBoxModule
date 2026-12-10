@@ -69,6 +69,8 @@ entrypoint = (LAB / "entrypoint.sh").read_text(encoding="utf-8")
 bot_env = (LAB / "bot/.env").read_text(encoding="utf-8")
 workflow = (ROOT / ".github/workflows/paper-smoke.yml").read_text(encoding="utf-8")
 web_smoke = (LAB / "tests/web-smoke.sh").read_text(encoding="utf-8")
+healthcheck = (LAB / "healthcheck.sh").read_text(encoding="utf-8")
+bot_package = json.loads((LAB / "bot/package.json").read_text(encoding="utf-8"))
 
 os_password = dockerfile.split("echo 'dwight:", 1)[1].split("'", 1)[0]
 bot_password_line = next(line for line in bot_env.splitlines()
@@ -83,6 +85,11 @@ assert "paperadmin" not in dockerfile.lower()
 assert "paperadmin" not in entrypoint.lower()
 assert "PaperAdmin!23" not in dockerfile and "PaperAdmin!23" not in entrypoint
 assert "ROCKETCHAT_PASSWORD=" in web_smoke
+assert bot_package["dependencies"].get("coffee-script") == "1.12.7"
+assert "export PATH=\"$PWD/node_modules/.bin:$PATH\"" in entrypoint
+assert "INITIAL_USER=true" in entrypoint and "INITIAL_USER=yes" not in entrypoint
+assert "SystemdService=" in dockerfile and "org.freedesktop.Accounts.service" in dockerfile
+assert "accounts-daemon" in healthcheck
 catalog = (ROOT / "catalog/web-curriculum.json").read_text(encoding="utf-8")
 assert '"e2e_ci_workflow": ".github/workflows/paper-smoke.yml"' in catalog
 

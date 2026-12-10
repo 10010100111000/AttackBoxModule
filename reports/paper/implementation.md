@@ -16,7 +16,7 @@ Rocket.Chat binds to 127.0.0.1:48320. MongoDB and MariaDB are loopback/socket-on
 
 - Apache 2.4.37, PHP 7.2 and WordPress 5.2.3.
 - Rocket.Chat 3.18.2, MongoDB 4.0.28.
-- Hubot 3.3.2, hubot-rocketchat 2.0.0, SDK 0.2.9 and pinned Asteroid 0.6.1.
+- Hubot 3.3.2, CoffeeScript 1.12.7, hubot-rocketchat 2.0.0, SDK 0.2.9 and pinned Asteroid 0.6.1.
 - CentOS 8 OpenSSH and Polkit 0.115-11.el8.
 - WordPress seed content includes ordinary public content, a comment and an unpublished draft.
 - Recyclops has help, directory listing and file-read commands. File reads execute under the bot service identity and rely on OS file permissions.
@@ -33,6 +33,11 @@ Rocket.Chat binds to 127.0.0.1:48320. MongoDB and MariaDB are loopback/socket-on
 - Office Archive is a Web Security Challenge from the target's initial state through the Dwight User Flag.
 - Local Authority is a Linux Privilege Escalation Challenge that also starts from the target's initial state. It includes the full path to the User foothold before the local Polkit stage; it does not depend on completing Office Archive first.
 - Per the task-specific requirement, neither Challenge directory contains a player-visible writeup.md. The Lab-level writeup.md is only a third-party reference index.
+
+## Runtime adaptations
+
+- The target does not boot systemd. The image keeps the real AccountsService package but removes its systemd-only D-Bus activation hint so dbus-daemon can start the packaged accounts-daemon executable directly. PAM systemd session hooks and Apache's systemd module are disabled inside this container only.
+- Hubot's CoffeeScript CLI dependency is pinned and its local bin directory is added to PATH when the bot starts.
 
 ## Runtime constraints
 
