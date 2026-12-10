@@ -4104,7 +4104,7 @@
         "information_disclosure",
         "command_injection",
         "essential_skills",
-        "idor"
+        "service_pivot"
       ],
       "validated_skills": [],
       "implemented_skills": [
@@ -4114,18 +4114,17 @@
         "information_disclosure.backup-files",
         "information_disclosure.config-leak",
         "command_injection.basic-rce",
-        "service_pivot.ssh-credential",
-        "idor.vertical"
+        "service_pivot.ssh-credential"
       ],
       "lab_ci_status": "partial",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/tree/lab/htb-previse/labs/previse",
-      "note": "Implementation in progress. Implemented skills are provisional only; validated_skills remains empty until the independent non-root Web-to-Root E2E passes. Previse has no SQLi/XSS/upload-RCE stage.",
+      "note": "Implementation in progress. The Challenge progression now contains five independent Flag boundaries (three TryToPwn teaching extensions plus the original User/Root Flags) and factual kind: question Quizzes for HTTP, backup, process identity, MD5Crypt and PATH concepts. validated_skills remains empty until independent non-root player-side E2E passes. Previse has no SQLi, XSS or upload-to-webshell stage.",
       "variant_profile": {
         "technology": "Ubuntu 18.04, Apache 2.4.29, PHP 7.2 Bionic line, MySQL 5.7.35, OpenSSH 7.6p1",
         "initial_discovery": "HTTP response inspection, route enumeration and Execute After Redirect",
         "key_constraint_or_mechanism": "A redirect response is emitted without terminating PHP execution; a log delimiter is concatenated into exec(); a backup exposes local database credentials.",
-        "attack_path": "HTTP recon -> unauthenticated account creation -> source backup -> PHP command injection -> MySQL hash -> SSH -> sudo PATH Hijacking",
-        "incremental_learning_value": "Beginner Web workflow covering raw HTTP responses, authentication boundaries, source/config disclosure, Burp Repeater and command injection.",
+        "attack_path": "HTTP raw 302 response review -> downloadable backup/config disclosure -> real PHP command injection as www-data -> MySQL Unicode MD5Crypt recovery -> SSH User -> sudo PATH Root",
+        "incremental_learning_value": "Beginner Web-to-Host progression that teaches HTTP response inspection, authentication boundaries, backup/config disclosure and command injection, with short factual Quizzes between real Flag milestones. Linux User/Root stages remain separate follow-on Challenges.",
         "confidence": "Implementation started; full target acceptance pending."
       }
     }
