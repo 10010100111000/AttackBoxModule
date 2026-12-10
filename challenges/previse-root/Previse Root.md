@@ -71,6 +71,15 @@ match: ignore-case
 ~~~
 
 ~~~quiz
+title: PHP command execution function
+kind: question
+prompt: |
+  该站点在 PHP 中使用哪个函数启动外部命令？
+answer: "exec()"
+match: ignore-case
+~~~
+
+~~~quiz
 title: Web processing service reference
 kind: flag
 prompt: |
