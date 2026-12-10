@@ -12,15 +12,28 @@ if [ ! -d /var/lib/mysql/mysql ]; then
 fi
 
 mysqld --user=mysql --daemonize --pid-file=/run/mysqld/mysqld.pid --socket=/run/mysqld/mysqld.sock --bind-address=127.0.0.1
+root_auth=unknown
 for attempt in $(seq 1 60); do
-  mysqladmin --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot ping >/dev/null 2>&1 && break
+  if mysqladmin --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -pprevise-training-db-2026 ping >/dev/null 2>&1; then
+    root_auth=password
+    break
+  fi
+  if mysqladmin --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot ping >/dev/null 2>&1; then
+    root_auth=empty
+    break
+  fi
   sleep 1
 done
 
-mysql --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot <<'SQL'
+if [ "$root_auth" = "empty" ]; then
+  mysql --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot <<'SQL'
 ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY 'previse-training-db-2026';
 FLUSH PRIVILEGES;
 SQL
+elif [ "$root_auth" != "password" ]; then
+  echo "MySQL did not become ready with either initial or configured root authentication." >&2
+  exit 1
+fi
 
 cd /var/www/html
 zip -qr /opt/previse/siteBackup.zip . -x 'siteBackup.zip'
