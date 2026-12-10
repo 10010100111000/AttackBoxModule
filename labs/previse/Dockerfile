@@ -3,19 +3,15 @@ FROM ubuntu:18.04
 ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 LC_ALL=C.UTF-8
 
 RUN set -eux; \
-    printf '%s\n' \
-      'deb [check-valid-until=no] http://snapshot.ubuntu.com/ubuntu/20210808T000000Z/ bionic main restricted universe multiverse' \
-      'deb [check-valid-until=no] http://snapshot.ubuntu.com/ubuntu/20210808T000000Z/ bionic-updates main restricted universe multiverse' \
-      'deb [check-valid-until=no] http://snapshot.ubuntu.com/ubuntu/20210808T000000Z/ bionic-security main restricted universe multiverse' \
-      > /etc/apt/sources.list; \
-    echo 'Acquire::Check-Valid-Until false;' > /etc/apt/apt.conf.d/99snapshot; \
+    sed -i -E 's|https?://(archive|security).ubuntu.com/ubuntu/?|http://old-releases.ubuntu.com/ubuntu/|g' /etc/apt/sources.list; \
+    echo 'Acquire::Check-Valid-Until false;' > /etc/apt/apt.conf.d/99old-releases; \
     apt-get update -o Acquire::Check-Valid-Until=false; \
     echo 'mysql-server-5.7 mysql-server/root_password password previse-training-db-2026' | debconf-set-selections; \
     echo 'mysql-server-5.7 mysql-server/root_password_again password previse-training-db-2026' | debconf-set-selections; \
     printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d; chmod +x /usr/sbin/policy-rc.d; \
     apt-get install -y --no-install-recommends \
       apache2 libapache2-mod-php7.2 php7.2-cli php7.2-mysql \
-      mysql-server-5.7=5.7.35-0ubuntu0.18.04.1 openssh-server=1:7.6p1-4ubuntu0.3 sudo supervisor tini \
+      mysql-server-5.7 openssh-server sudo supervisor tini \
       python2.7 python-minimal curl ca-certificates zip unzip procps iproute2 netcat-openbsd; \
     rm -f /usr/sbin/policy-rc.d; \
     rm -rf /var/lib/apt/lists/*; \
