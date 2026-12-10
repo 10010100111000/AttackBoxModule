@@ -193,7 +193,13 @@ done
 curl -fsS http://127.0.0.1:48320/api/info >/dev/null
 
 log 'configuring Rocket.Chat and creating Recyclops'
-/usr/local/bin/bootstrap-rocketchat.sh
+if ! /usr/local/bin/bootstrap-rocketchat.sh; then
+  log 'Rocket.Chat bootstrap failed; dumping API diagnostics'
+  cat /var/log/rocketchat-bootstrap-api.log >&2 || true
+  cat /var/log/rocketchat-setup.log >&2 || true
+  tail -n 120 /var/log/rocketchat.log >&2 || true
+  exit 1
+fi
 
 log 'starting Hubot Recyclops'
 runuser -u rocketchat -- /bin/bash -lc \
