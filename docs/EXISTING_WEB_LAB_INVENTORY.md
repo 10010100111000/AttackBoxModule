@@ -9,22 +9,22 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **71 台 Lab**
+- **72 台 Lab**
 - **30 台统一 E2E 通过**
-- **35 台专用完整攻击链 CI 通过**
+- **36 台专用完整攻击链 CI 通过**
 - **3 台专用分段利用 E2E 通过**
 - **3 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：65 台 `full_chain_ci`、6 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：66 台 `full_chain_ci`、6 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、222 个细分技能**，以 Lab 为单位统计。
-- **65 / 69 台 Web Lab** 已声明细分技能；4 台 Web Lab 仍需映射审计。
+- **66 / 70 台 Web Lab** 已声明细分技能；4 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
-- **90 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **200 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 26 / 31 个主题。
+- **91 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
+- **204 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 26 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -103,6 +103,7 @@
 
 | Facts | [PR #255](https://github.com/10010100111000/AttackBoxModule/pull/255) / [1.1.0 三 Flag / 七问答独立玩家 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47979338121) | 单一 Debian Bookworm Linux Docker 目标；Camaleon CMS 2.9.0 Mass Assignment → 受保护文件系统设置中的真实 MinIO S3 Secret Key（CMS Admin Flag）→ internal Bucket 加密 SSH 私钥 → trivia SSH / User Flag → sudo Facter 4.10.0 custom Ruby fact / Root Flag。两道 Challenge 合计 3 枚独立 Flag、7 道问答；1.1.0 独立玩家完整攻击链 E2E 通过。未发布 GHCR。 |
 | OverGraph | [四阶段完整玩家攻击链与浏览器业务回归](https://github.com/10010100111000/AttackBoxModule/actions/runs/48174360253) | 单一 Linux Docker 目标；GraphQL API Explorer / NoSQL OTP → 私有 Inbox → Chromium 浏览器链与 Operations Review → FFmpeg 2.8.4 HLS 文件读取 → SSH User → Nreport Root。四枚版本化 Flag 均由独立非 root 玩家端取得；四道 Challenge 为累计 Flag。员工注册/登录、Profile 持久化、Tasks、Inbox、Admin 公告创建/删除、Reports、Uploads、Media Management 均通过浏览器回归；双实例凭据隔离及重启持久性通过。镜像 434,039,205 bytes，稳态内存 423.2 MiB / 198 PIDs。Admin Console 与 Nreport 重建边界已记录。 |
+| VariaType | [PR #266](https://github.com/10010100111000/AttackBoxModule/pull/266) / [main-sync full-chain + browser CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/48536409886) | E2E 通过 | 单一 Debian 12 目标；Web 专项「字体交付」与 Linux Privilege Escalation「VariaType」复用同一靶机。完整 HTTP→Steve Cron→sudo/setuptools→Root SSH 玩家链、正常字体生成、Portal 浏览器流程和两枚 Flag 一致性均通过。镜像 402,442,572 bytes，稳态 77.05 MiB / 14 PIDs。原始 Flask 私有源码不可得，重建边界见 Lab README。 |
 
 ## 其余 main Lab
 
@@ -119,6 +120,8 @@
 (../catalog/web-curriculum.json)。
 
 > 当前快照：PR #217 更新后的 main 候选快照，2026-12-05。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
+
+
 
 
 ## 状态定义
