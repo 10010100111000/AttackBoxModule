@@ -89,8 +89,13 @@ assert "ROCKETCHAT_PASSWORD=" in web_smoke
 assert bot_package["dependencies"].get("coffee-script") == "1.12.7"
 assert "export PATH=\"$PWD/node_modules/.bin:$PATH\"" in entrypoint
 assert "INITIAL_USER=true" in entrypoint and "INITIAL_USER=yes" not in entrypoint
-assert "SystemdService=" in dockerfile and "org.freedesktop.Accounts.service" in dockerfile
-assert "accounts-daemon" in healthcheck
+assert "SystemdService=" not in dockerfile
+assert "org.freedesktop.Accounts.service" in dockerfile
+assert "start-system-services.sh" in dockerfile
+assert "start_system_services" in entrypoint
+assert "accounts-daemon" in entry_services and "polkitd" in entry_services
+assert "--debug --replace" in entry_services
+assert "org.freedesktop.Accounts" in healthcheck and "org.freedesktop.PolicyKit1" in healthcheck
 catalog = (ROOT / "catalog/web-curriculum.json").read_text(encoding="utf-8")
 assert '"e2e_ci_workflow": ".github/workflows/paper-smoke.yml"' in catalog
 
