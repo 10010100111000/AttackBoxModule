@@ -1,6 +1,6 @@
 # HTB Previse — 原题研究与制作计划
 
-> 状态：Source First 研究、单容器实现、五枚 Flag 的独立玩家侧完整攻击链、正常业务和桌面 Chromium smoke 已完成；最终专用 CI #122 通过。PR #269 已进入全仓回归，尚未合并，也未发布 GHCR。
+> 状态：Source First 研究、单容器实现、五枚 Flag 的独立玩家侧完整攻击链、正常业务和桌面 Chromium smoke 已完成。PR #269 已合并到 main（commit 134f02c3a031530ce91c721de17454174f924ce6）；PR-head 专用 E2E #126 与全仓回归 23/23 通过。GHCR 尚未发布，发布需显式 workflow dispatch。
 
 ## 1. 机器身份与来源
 
@@ -285,8 +285,14 @@ Challenge 的拆分要在完整应用与利用路径实现后决定。可以采�
 - [x] 玩家侧 E2E：独立非 root 攻击端完成 Web → User → Root，并逐枚比对五个 Flag。
 - [x] 负面控制：普通上传文件不可执行；下载/日志导出在未认证时拒绝；MySQL 不可从目标外部直接访问。
 - [x] 工程 CI：构建、启动、健康检查、组件版本、镜像历史与运行文件系统凭据扫描、资源测量、重启持久性和桌面浏览器 smoke 全部通过。
-- [ ] PR-wide 全仓回归：PR #269 的全部必需检查完成前，不合并 main。
-- [ ] 合并与发布：只有全部 PR 检查通过后才自动合并；GHCR 仍需显式发布流程，不提前发布。
+- [x] PR-wide 全仓回归：PR #269 的 23 项检查全部通过。
+- [x] 合并：PR #269 已 Squash Merge 到 main，提交 134f02c3a031530ce91c721de17454174f924ce6。
+- [ ] GHCR 发布：当前刻意未发布；需要显式 workflow dispatch，不随 PR 合并自动发布。
+
+专用玩家 E2E：https://github.com/10010100111000/AttackBoxModule/actions/runs/48520720822
+全仓回归：23/23 checks passed。
+主分支课程一致性：https://github.com/10010100111000/AttackBoxModule/actions/runs/48522300203
+主分支镜像构建：https://github.com/10010100111000/AttackBoxModule/actions/runs/48522300178（Build 成功，Publish built image 步骤跳过）。
 
 
 ## 9. 与 Web 基础课程的关系

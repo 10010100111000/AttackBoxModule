@@ -104,14 +104,14 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": "previse",
-    "note": "当前唯一制作目标为 Previse。最终专用 CI #122 已通过五枚 Flag 的独立玩家全链、正常业务、桌面 Chromium、重启与镜像安全验收。PR #269 已创建，正在执行全仓回归；检查全部通过前不合并 main，不发布 GHCR。",
+    "recommended_next": null,
+    "note": "Previse 已完成并合并到 main（PR #269）。完整玩家 E2E、23 项 PR 全仓回归、主分支课程一致性和镜像构建检查均通过。GHCR 尚未发布；发布需显式 workflow dispatch。当前没有正在制作的 Lab，下一台靶机待选择。",
     "items": [
       {
         "platform": "htb",
         "id": "previse",
         "name": "Previse",
-        "status": "e2e_passed_pending_merge",
+        "status": "completed",
         "priority": "P0",
         "queue_order": 1,
         "scope": "faithful_single_machine_reconstruction",
@@ -135,13 +135,14 @@
           "command_injection.basic-rce",
           "service_pivot.ssh-credential"
         ],
-        "note": "五枚独立 Flag、七个事实 Quiz、三个累计 Challenge 已完成。最终专用 CI #122 通过独立非特权玩家 Web→User→Root 全链、原题 Unicode-salt MD5Crypt Web 登录与离线恢复、正常业务、桌面 Chromium、重启权限持久性、MySQL 回环隔离及镜像历史/运行文件系统凭据扫描。镜像 129,394,227 bytes，稳态 198.9 MiB / 37 PIDs。PR #269 已创建，等待全仓回归检查；不提前合并或发布 GHCR。",
-        "merge_status": "e2e_passed_pending_merge",
+        "note": "Previse 已通过 PR #269 合并到 main。PR-head 专用完整玩家 E2E #126 与全仓回归 23/23 均通过；五枚独立 Flag、七道 Quiz、三个累计 Challenge、正常业务、桌面 Chromium、重启权限持久性、MySQL 回环隔离和镜像/运行时凭据检查全部完成。主分支课程一致性和镜像构建工作流通过；Publish built image 步骤按发布策略跳过，GHCR 未发布，后续仅可通过显式 workflow dispatch 发布。",
+        "merge_status": "merged_main_full_chain_e2e_passed",
         "pr_number": 269,
-        "merge_commit": null,
+        "merge_commit": "134f02c3a031530ce91c721de17454174f924ce6",
         "verification": {
-          "full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48519024513",
-          "commit": "76c46cc35efe98490a0dcbfaa49512de0d7eb25c",
+          "full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48520720822",
+          "dedicated_full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48519024513",
+          "commit": "e7ff8cf39a6405af53e10a871c6bf953c6761c04",
           "flags": [
             "http_response",
             "backup",
@@ -165,9 +166,21 @@
           "runtime_credential_scan": "passed; no plaintext SSH training password in image history or runtime filesystem",
           "mysql_binding": "127.0.0.1 only; no player-facing port",
           "restart_persistence": "passed; Flag ownership and permissions retained",
-          "image_bytes": 129394227,
-          "steady_state_memory": "198.9 MiB",
-          "pids": 37,
+          "pr_wide_checks": "23/23 passed",
+          "merge_commit": "134f02c3a031530ce91c721de17454174f924ce6",
+          "post_merge_web_curriculum": {
+            "run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48522300203",
+            "conclusion": "success"
+          },
+          "post_merge_image_build": {
+            "run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48522300178",
+            "conclusion": "success",
+            "publish_step": "skipped"
+          },
+          "ghcr_publication": "not published; requires explicit workflow dispatch",
+          "image_bytes": 129395355,
+          "steady_state_memory": "199.3 MiB",
+          "pids": 38,
           "built_versions": {
             "apache": "2.4.29-1ubuntu4.27",
             "php": "7.2.24-0ubuntu0.18.04.17",
@@ -177,11 +190,11 @@
             "supervisor": "3.3.1-1.1"
           },
           "main_sync": {
-            "main_sha": "ce118e55f95f912c259e97d622fca8db3cc88961",
-            "merge_commit": "ce118e55f95f912c259e97d622fca8db3cc88961",
+            "main_sha": "134f02c3a031530ce91c721de17454174f924ce6",
+            "merge_commit": "134f02c3a031530ce91c721de17454174f924ce6",
             "behind_by": 0
           },
-          "post_sync_full_ci": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48519024513"
+          "post_sync_full_ci": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48520720822"
         }
       },
       {
@@ -13760,23 +13773,24 @@
     "next_phase": "single_machine_reconstruction_then_evidence_based_consolidation",
     "user_approved_exception": "The frozen candidate set is not expanded proactively. A single additional source machine may be added only after explicit user approval; HTB CodePartTwo was explicitly approved on 2026-12-05."
   },
-  "selected_next_new_lab": "previse",
+  "selected_next_new_lab": null,
   "active_lab": {
     "id": "previse",
     "branch": "lab/htb-previse",
-    "status": "e2e_passed_pending_merge",
+    "status": "completed",
     "challenges": [
       "previse-web",
       "previse-user",
       "previse-root"
     ],
-    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48519024513",
-    "note": "五枚独立 Flag、七个事实 Quiz、三个累计 Challenge 已完成。最终专用 CI #122 通过独立非特权玩家 Web→User→Root 全链、原题 Unicode-salt MD5Crypt Web 登录与离线恢复、正常业务、桌面 Chromium、重启权限持久性、MySQL 回环隔离及镜像历史/运行文件系统凭据扫描。镜像 129,394,227 bytes，稳态 198.9 MiB / 37 PIDs。PR #269 已创建，等待全仓回归检查；不提前合并或发布 GHCR。",
+    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48520720822",
+    "note": "Previse 已通过 PR #269 合并到 main（commit 134f02c3a031530ce91c721de17454174f924ce6）。专用完整玩家 E2E #126、PR-wide 23/23 检查和主分支课程一致性通过。五枚 Flag、七道 Quiz、三个累计 Challenge、正常业务、桌面 Chromium、重启与镜像安全验收全部完成。GHCR 未发布，需显式 workflow dispatch；Worker 部署不在本次范围。",
     "pull_request": {
       "number": 269,
       "url": "https://github.com/10010100111000/AttackBoxModule/pull/269",
       "draft": false,
-      "merged": false
+      "merged": true,
+      "merge_commit": "134f02c3a031530ce91c721de17454174f924ce6"
     }
   }
 }
