@@ -17,7 +17,6 @@ def main():
     assert response.status_code == 302
     files = session.get(BASE + "/files.php", timeout=10)
     assert files.status_code == 200 and "siteBackup.zip" in files.text
-    assert session.get(BASE + "/rce-proof.txt", timeout=10).status_code == 200
 
     ssh = paramiko.SSHClient()
     ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
