@@ -9,7 +9,7 @@ on:
       - "labs/paper/**"
       - "challenges/paper-web/**"
       - "challenges/paper-root/**"
-      - "docs/research/HTB_PAPER_*.md"
+      - "reports/paper/**"
   pull_request:
     branches: [main]
     paths:
@@ -18,7 +18,7 @@ on:
       - "labs/paper/**"
       - "challenges/paper-web/**"
       - "challenges/paper-root/**"
-      - "docs/research/HTB_PAPER_*.md"
+      - "reports/paper/**"
 
 concurrency:
   group: paper-checks-${{ github.ref }}

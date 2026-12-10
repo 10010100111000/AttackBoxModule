@@ -1,8 +1,8 @@
-# HTB Paper — Source Audit
+# Paper — Source Research
 
 > Internal research record. Not player-facing material.
 
-## Reference
+## References
 
 - HTB machine: https://www.hackthebox.com/machines/Paper
 - Primary walkthrough: https://0xdf.gitlab.io/2022/06/18/htb-paper.html

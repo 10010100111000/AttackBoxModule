@@ -49,13 +49,20 @@ for challenge in (web_path, root_path):
     assert not (challenge.parent / "writeup.md").exists()
     assert not any(char.isdigit() for char in challenge.stem)
 
+root_body = root_path.read_text(encoding="utf-8")
+assert "从分配实例的公开服务开始" in root_body
+assert "你已经取得" not in root_body
+assert "已有普通用户账户" not in root_body
+
 assert not (LAB / "SOURCE-LOCK.md").exists()
 assert not (LAB / "writeup-challenges.json").exists()
 reference = (LAB / "writeup.md").read_text(encoding="utf-8")
 assert "https://0xdf.gitlab.io/2022/06/18/htb-paper.html" in reference
 assert "https://pencer.io/ctf/ctf-htb-paper/" in reference
-for report in ("HTB_PAPER_SOURCE_AUDIT.md", "HTB_PAPER_IMPLEMENTATION_REPORT.md"):
-    assert (ROOT / "docs/research" / report).is_file()
+for report in ("research.md", "implementation.md", "validation.md"):
+    assert (ROOT / "reports/paper" / report).is_file()
+assert not (ROOT / "docs/research/HTB_PAPER_SOURCE_AUDIT.md").exists()
+assert not (ROOT / "docs/research/HTB_PAPER_IMPLEMENTATION_REPORT.md").exists()
 
 dockerfile = (LAB / "Dockerfile").read_text(encoding="utf-8")
 entrypoint = (LAB / "entrypoint.sh").read_text(encoding="utf-8")
@@ -77,4 +84,4 @@ assert "paperadmin" not in entrypoint.lower()
 assert "PaperAdmin!23" not in dockerfile and "PaperAdmin!23" not in entrypoint
 assert "ROCKETCHAT_PASSWORD=" in web_smoke
 
-print("Paper Flag files, Quiz answers, challenge secrecy, external references, internal report placement and credential-reuse fixtures are consistent.")
+print("Paper Flag files, Quiz answers, standalone Challenge scope, challenge secrecy, external references, report placement and credential-reuse fixtures are consistent.")
