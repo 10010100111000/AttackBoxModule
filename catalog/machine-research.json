@@ -105,7 +105,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "previse",
-    "note": "当前唯一制作目标为 HTB Previse（lab/htb-previse）。其余候选保持研究状态；完成正常业务、真实漏洞路径、独立玩家 E2E、Flag/Writeup/Curriculum 与镜像验收后再创建 PR。",
+    "note": "当前唯一制作目标为 HTB Previse（lab/htb-previse）。CI #84 已完整通过五枚 Flag 的独立玩家 E2E、正常业务与重启验收；后续同步最新 main、处理 catalog 冲突并完成全仓回归后再创建正式 PR。",
     "items": [
       {
         "platform": "htb",
@@ -128,19 +128,51 @@
           "The sudo-authorized backup script resolves gzip/date through a PATH the user can control, yielding Root Flag"
         ],
         "skill_mapping": [
-          "essential_skills.http-recon",
-          "essential_skills.proxy-repeater",
           "auth_session.login-bypass",
           "information_disclosure.backup-files",
           "information_disclosure.config-leak",
+          "information_disclosure.chain-credential",
           "command_injection.basic-rce",
           "service_pivot.ssh-credential"
         ],
-        "note": "用户批准作为 Web 基础知识面补齐系列首台。五个独立 Flag 形成 Web response -> backup -> www-data -> SSH User -> Root 的渐进路径；额外三枚 Web Flag 明确属于 TryToPwn 教学扩展，原题 User/Root Flag 保留。HTTP、重定向、备份配置、www-data、MD5Crypt 与 PATH 概念在无独立 Flag 的节点使用 kind: question Quiz。原题没有 SQLi、XSS 或上传 RCE。",
+        "note": "用户批准作为 Web 基础知识面补齐系列首台。五个独立 Flag 形成 Web response -> backup -> www-data -> SSH User -> Root 的渐进路径；HTTP、重定向、配置文件、www-data、PHP exec()、MD5Crypt 与 PATH 概念通过 kind: question Quiz 训练。CI #84 已完整通过五枚 Flag 的独立非特权玩家 E2E、正常业务、负面上传控制和容器重启持久性；镜像 129,398,006 bytes，稳态 198.7 MiB / 37 PIDs。当前待同步最新 main 并执行全仓回归，尚未创建 PR 或发布 GHCR。",
         "merge_status": "implementation_in_progress",
         "pr_number": null,
         "merge_commit": null,
-        "verification": {}
+        "verification": {
+          "full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48506206461",
+          "commit": "657027034abf24af5ceb7b8c0d7abdb98ee16cff",
+          "flags": [
+            "http_response",
+            "backup",
+            "www_data",
+            "user",
+            "root"
+          ],
+          "knowledge_quizzes": [
+            "HTTP 302",
+            "Location",
+            "config.php",
+            "www-data",
+            "PHP exec()",
+            "MD5Crypt",
+            "PATH"
+          ],
+          "normal_business": "passed",
+          "negative_upload_control": "passed",
+          "mysql_binding": "127.0.0.1 only; no player-facing port",
+          "restart_persistence": "passed",
+          "image_bytes": 129398006,
+          "steady_state_memory": "198.7 MiB",
+          "pids": 37,
+          "built_versions": {
+            "apache": "2.4.29-1ubuntu4.27",
+            "php": "7.2.24-0ubuntu0.18.04.17",
+            "mysql": "5.7.42-0ubuntu0.18.04.1",
+            "openssh": "7.6p1-4ubuntu0.7",
+            "python": "2.7.17-1~18.04ubuntu1.11"
+          }
+        }
       },
       {
         "platform": "htb",
@@ -7622,7 +7654,7 @@
         "queue_order": 1,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "用户已批准作为 Web 基础知识面补齐系列首台。采用渐进式教学：HTTP 原始 302 响应、备份归档、www-data 服务身份、SSH User 与 Root 五个独立 Flag；在无独立 Flag 的概念节点使用 kind: question Quiz。",
+        "selection_note": "五枚 Flag 的独立非特权玩家 E2E 与重启持久性已在 CI #84 通过；当前等待同步最新 main、处理 catalog 冲突并执行全仓回归。",
         "tags": [
           "execute-after-redirect",
           "burp",
@@ -13722,6 +13754,13 @@
   "active_lab": {
     "id": "previse",
     "branch": "lab/htb-previse",
-    "status": "implementation_in_progress"
+    "status": "implementation_in_progress",
+    "challenges": [
+      "previse-web",
+      "previse-user",
+      "previse-root"
+    ],
+    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48506206461",
+    "note": "五枚 Flag 的独立非特权玩家 E2E、正常业务、负面上传控制和重启持久性已通过 CI #84；七个事实问答 Quiz 已同步到三个累计 Challenge。当前只剩同步最新 main、处理 catalog 冲突和全仓回归；尚未创建 PR。"
   }
 }
