@@ -9,7 +9,7 @@ RUN set -eux; \
     printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d; chmod +x /usr/sbin/policy-rc.d; \
     apt-get install -y --no-install-recommends \
       apache2 libapache2-mod-php7.2 php7.2-cli php7.2-mysql \
-      mysql-server-5.7 openssh-server sudo supervisor tini \
+      mysql-server-5.7 openssh-server sudo supervisor \
       python2.7 python-minimal curl ca-certificates zip unzip procps iproute2 netcat-openbsd; \
     rm -f /usr/sbin/policy-rc.d; \
     rm -rf /var/lib/apt/lists/*; \
@@ -43,4 +43,4 @@ RUN set -eux; \
 
 EXPOSE 22 80
 HEALTHCHECK --interval=20s --timeout=8s --start-period=90s --retries=5 CMD ["/opt/previse/scripts/healthcheck.sh"]
-ENTRYPOINT ["/usr/bin/tini","-g","--","/opt/previse/scripts/entrypoint.sh"]
+ENTRYPOINT ["/opt/previse/scripts/entrypoint.sh"]
