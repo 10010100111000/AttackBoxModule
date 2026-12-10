@@ -1,45 +1,61 @@
 # Previse Source Lock
 
-## Confirmed upstream observations
+## 原题组件证据与重建版本
 
-| Component | Evidence | Locked target line |
-|---|---|---|
-| OS | Original SSH login banner reports Ubuntu 18.04.5 LTS | Ubuntu 18.04 |
-| Apache | Original HTTP Banner reports Apache/2.4.29 (Ubuntu) | Bionic Apache 2.4.29 package line; package revision to be verified in CI |
-| OpenSSH | Original SSH banner reports OpenSSH 7.6p1 Ubuntu 4ubuntu0.3 | 7.6p1 / 4ubuntu0.3 evidence; installed package revision to be measured |
-| MySQL | Independent original-machine output reports 5.7.35-0ubuntu0.18.04.1 | Build uses the archived Bionic MySQL 5.7 package line; exact installed patch revision is recorded by CI. This is not a vulnerable component in the attack path. |
-| PHP | Application source and Apache PHP execution are confirmed; no reliable original `php -v` capture located | PHP 7.2 Bionic package line used for compatibility; exact original revision is not claimed |
-| Python | PHP invokes `/usr/bin/python`; original script is reported as 320 bytes | Python 2 interpreter path retained; script independently reconstructed |
+| 组件 | 原题证据 | 当前构建实测版本 | 差异说明 |
+|---|---|---|---|
+| OS | SSH 欢迎信息：Ubuntu 18.04.5 LTS | Ubuntu 18.04 base image | 发行版系列一致；原始完整 VM 镜像不可获得 |
+| Apache | HTTP Banner：2.4.29 (Ubuntu) | 2.4.29-1ubuntu4.27 | 上游版本一致；Ubuntu 安全维护包修订号不同 |
+| OpenSSH | 7.6p1 Ubuntu 4ubuntu0.3 | 1:7.6p1-4ubuntu0.7 | 上游版本一致；Ubuntu 包修订号不同 |
+| MySQL | 独立原机输出：5.7.35-0ubuntu0.18.04.1 | 5.7.42-0ubuntu0.18.04.1 | 同一 Bionic 5.7 分支；维护版本不同。MySQL 不是漏洞触发组件 |
+| PHP | 原题确认使用 PHP + Apache；未找到可靠原机 php -v 输出 | 7.2.24-0ubuntu0.18.04.17 | 为 Bionic 兼容重建版本，不声称是原题精确 patch |
+| Python | PHP 调用 /usr/bin/python；原题脚本据公开资料为 320 bytes | 2.7.17-1~18.04ubuntu1.11 | 保留 Python 2 解释器路径；日志脚本独立重建，不复制原始字节 |
+| Supervisor | 原题进程管理器版本无可靠证据 | 3.3.1-1.1 | 仅用于单容器多服务生命周期管理，不属于原题漏洞链 |
 
-## Source references
+版本数据来自独立玩家 E2E CI #84：
+https://github.com/10010100111000/AttackBoxModule/actions/runs/48506206461
 
-- [HTB machine page](https://www.hackthebox.com/machines/previse)
-- [0xdf walkthrough](https://0xdf.gitlab.io/2022/01/08/htb-previse.html)
-- [Public PHP source mirror](https://github.com/Aviksaikat/WalkThroughs/tree/main/HackTheBox/Previse/siteBackup) — behavioral cross-reference only; redistribution license not verified.
-- [Independent MySQL version transcript](https://blog.daehyung.dev/hackthebox-linux/hackthebox-previse)
+## 原题与源码来源
 
-## Application evidence
+- HTB 官方机器页：https://www.hackthebox.com/machines/previse
+- 主要公开 Walkthrough：https://0xdf.gitlab.io/2022/01/08/htb-previse.html
+- 独立参考：https://01xjb.github.io/writeups/hackthebox/linux/easy/previse/
+- 独立参考：https://pencer.io/ctf/ctf-htb-previse/
+- 独立参考：https://7rocky.github.io/en/htb/previse/
+- 原机 MySQL 版本记录：https://blog.daehyung.dev/hackthebox-linux/hackthebox-previse
+- 原机服务 Banner：https://erichogue.ca/2022/08/HTB/Previse
+- 公开 PHP 源码镜像：https://github.com/Aviksaikat/WalkThroughs/tree/main/HackTheBox/Previse/siteBackup
 
-The original backup file list is documented by multiple independent writeups. Publicly mirrored PHP source confirms the following behaviors:
+公开源码镜像只用于核对可观察行为；没有确认其再分发许可证，因此不直接复制 PHP 源码或静态资源。TryToPwn 页面、脚本与静态资源均独立实现，并在此记录与原题之间的差异。
 
-- Account pages issue a redirect for unauthenticated sessions but continue executing without `exit`.
-- `accounts.php` checks only whether a session username exists; it does not enforce an administrator role.
-- Account hashes use PHP `crypt()` with the MD5Crypt salt `$1$🧂llol$`.
-- Files are stored in the MySQL `files` table as BLOB data. Downloads are served by database ID.
-- `download.php` appends access records to `/var/www/file_access.log`.
-- `logs.php` concatenates the POST `delim` parameter into an `exec()` command.
-- `config.php` uses the local MySQL root account for the `previse` database.
-- `access_backup.sh` invokes `gzip` and `date` without absolute paths.
+## 已核对的应用行为
 
-The public source mirror has no verified redistribution license. Its files are used only as behavioral evidence; the TryToPwn application is independently authored.
+- 未认证访问账户管理页面时，PHP 先发出 302 / Location 响应，但没有终止脚本执行；响应体仍包含账户管理页面，POST 账户创建逻辑也会继续执行。
+- 账户页面只检查 session 用户是否存在，没有验证管理员角色。
+- 原题账户哈希使用 PHP crypt() 的 MD5Crypt 方案和 Unicode salt。公开原题哈希为 $1$🧂llol$DQpmdvnb7EeuO6UaqRItf.；公开 Writeup 可用 RockYou 恢复 ilovecody112235!。
+- Files 页面把上传文件内容存入 MySQL files 表的 BLOB 字段；文件不写入 Apache DocumentRoot，普通上传不构成 Web Shell。
+- 下载通过数据库记录 ID 读取文件，并向 /var/www/file_access.log 追加访问记录。
+- 站点备份 siteBackup.zip 包含 PHP 页面和 config.php；配置文件暴露本机 MySQL 连接凭据。
+- 日志导出页面把 POST 参数 delim 拼接进 PHP exec() 命令字符串，再调用真实 Python 日志处理脚本。
+- sudo 备份脚本通过命令名 gzip 和 date 调用程序，PATH 搜索顺序构成原题 Root 权限边界。
 
-## Explicit reconstruction boundaries
+## 重建边界
 
-- The original complete VM image and package manifest are not available.
-- PHP's exact original patch revision and the exact original Python script bytes are not established.
-- The original MySQL 5.7.35 version is supported by an independent session transcript. The archived Bionic repository may supply a later 5.7 maintenance package; the exact built version must be recorded and disclosed. OpenSSH retains the original 7.6p1 upstream line, while the Ubuntu package revision may be newer.
-- The application pages are independently reconstructed. The original UI structure and workflows are preserved where supported by evidence; static assets are locally authored and are not represented as original binaries.
-- The original public `m4lwhere` hash is `$1$🧂llol$DQpmdvnb7EeuO6UaqRItf.`; independent writeups recover `ilovecody112235!` from RockYou. The reconstruction preserves this pair so the original Unicode-salt MD5Crypt and SSH-reuse stage remains solvable. The database root password and Flags are reconstruction-specific.
-- PHP mysqli connections and the test MySQL client explicitly use `utf8mb4` so the Unicode salt round-trips without mojibake. CI checks that PHP's actual `crypt()` output matches the original public hash.
-- The original User and Root privilege-boundary Flags are retained. Three additional TryToPwn teaching Flags are added at real observable boundaries: the body of the protected 302 response, a deployment note inside the downloadable backup archive, and a private artifact readable by the `www-data` service identity after command execution. These are explicitly reconstruction-only training markers, not original HTB flags.
-- No SQLi, XSS, upload-to-webshell, SSRF, or other unrelated vulnerability is added.
+- 原始完整 VM、原始包清单和可验证的完整原始 siteBackup.zip 均不可获得。
+- PHP 原题精确 patch 版本和原始 Python 脚本完整字节仍未确认；当前构建版本必须按上表披露。
+- MySQL 原题版本 5.7.35 与构建版本 5.7.42 不同；OpenSSH 原题包修订号 4ubuntu0.3 与构建版本 4ubuntu0.7 不同。二者都保留原题上游主版本线，但不宣称字节级复刻。
+- 原题 m4lwhere MD5Crypt 哈希与公开可恢复口令被保留，以维持 Unicode salt、离线恢复和 SSH 凭据复用学习路径。数据库 root 凭据和 Flag 使用 TryToPwn 重建环境专用值。
+- MySQL 只监听 127.0.0.1，不映射到玩家网络。玩家只能沿真实 Web 执行路径访问它。
+- 三枚额外教学 Flag 分别位于受保护 302 响应体、数据库中的可下载备份归档、www-data 私有目录；它们是 TryToPwn 扩展，不属于原始 HTB Flag。原题 User / Root 两个权限边界保留。
+- 不添加 SQLi、XSS、SSRF、XXE、上传 Web Shell 或其他原题没有的漏洞。
+
+## 当前验收证据
+
+- 独立非特权攻击端完整取得五枚 Flag：HTTP response、backup、www-data、User、Root。
+- 验证正常账户创建/登录、Files 上传/下载、日志导出、备份下载、MySQL 回环绑定和上传文件不可执行。
+- 验证容器重启后的账户、上传文件、User Flag 与 Root 提权状态持久性。
+- CI #84：独立玩家全链 E2E、重启持久性、构建、健康检查和版本记录全部通过。
+- 实测镜像：129,398,006 bytes；稳态运行内存：198.7 MiB；进程数：37。
+- CI 提交：657027034abf24af5ceb7b8c0d7abdb98ee16cff。
+
+后续仍需在同步最新 main 后执行全仓回归，再创建正式 PR；目前没有发布 GHCR 镜像。
