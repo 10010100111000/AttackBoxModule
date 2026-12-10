@@ -4,6 +4,10 @@ if ($db->connect_error) {
     fwrite(STDERR, $db->connect_error . PHP_EOL);
     exit(1);
 }
+if (!$db->set_charset('utf8mb4')) {
+    fwrite(STDERR, 'Unable to set MySQL connection charset to utf8mb4' . PHP_EOL);
+    exit(1);
+}
 if (!$db->query("CREATE DATABASE IF NOT EXISTS previse CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci")) {
     fwrite(STDERR, $db->error . PHP_EOL);
     exit(1);
