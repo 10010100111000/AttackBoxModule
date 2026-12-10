@@ -134,6 +134,7 @@ README 应记录一份简明的来源与复用清单，至少包括：组件/层
 - 玩家应能知道**目标是什么**和**从哪里进入正常业务**，但不应直接得到漏洞类型、参数、隐藏后台、凭据或利用路径。纯 Web 专项必须明确提供 URL/端口；需要域名时明确说明沙箱 DNS/hosts 配置。若本题考察从网络侦察发现 Web 入口，则不得提前提供域名、URL、端口或 DNS 线索。正文不强制固定章节模板，不为重复 Tag 的技术知识点增设说明段落。每道 Challenge 必须从靶机初始状态独立开始，不依赖其他 Challenge 的运行时状态。Challenge 目录只放玩家可见题面及必要资源，禁止 `writeup.md` 和任何内部报告。
 - **Lab Writeup 只保留第三方参考链接**：按 [Lab 外部 Writeup 参考链接规范](LAB_WRITEUP_STANDARD.md) 在 `labs/<slug>/writeup.md` 记录至少一个已经核实、可访问的第三方作者 walkthrough，包含作者/站点、标题和 URL。不得在该文件中撰写本仓库自己的完整攻击链或技术教程。
 - **内部报告集中存放**：把原题研究、源码审计、实现决策、重建差异、正常业务检查、真实利用 E2E、CI 结果和未验证事项写入 `reports/<slug>/`。不要把报告放入 Challenge 目录，也不要把报告内容合并到玩家正文。
+- **不生成 Challenge Writeup**：不得创建 `challenges/<challenge-slug>/writeup.md`，不得从 Lab 文档派生 Challenge 题解，不再使用 `writeup-challenges.json` 或 `scripts/sync_challenge_writeups.py`。Challenge 目录只保留玩家可见的 Challenge Markdown 和必要资源。
 | `challenges/<challenge-slug>/<显示名称>.md` | 唯一玩家可见的 Challenge 正文；不创建同级 `writeup.md` 或内部报告 |
 - 确认 Quiz 标题、阶段身份、答案、Flag 版本和绑定 Lab 一致；不要擅自重新生成 Flag 来修正文案。任何 Flag/答案修改都必须回到 PR 准备与测试阶段重新验证，并随同一 PR 合入。
 
@@ -147,7 +148,7 @@ README 应记录一份简明的来源与复用清单，至少包括：组件/层
 | `labs/<slug>/writeup.md` | 第三方作者公开 Writeup 参考链接（作者/站点、标题、URL）；不得写本仓库自己的完整题解 |
 | `challenges/<challenge-slug>/<自定义显示名称>.md` | **平铺的独立 Challenge**：目录名为唯一 Challenge slug，文件名为自由命名的显示名称，通过 YAML `lab` 关联靶机；保存题面、分类、Tag、Quiz 与 CI 同步答案 |
 | `reports/<slug>/research.md`、`implementation.md`、`validation.md` | 内部研究、实现和验收报告；全部留在 reports，不进入 Challenge |
-| `challenges/<challenge-slug>/writeup.md` | 从 Lab 母稿**自动截取**的官方题解：只含该题选择的公共说明和阶段，不能手动另写独立版本 |
+| `challenges/<challenge-slug>/<显示名称>.md` | 唯一玩家可见的 Challenge 正文；不创建同级 `writeup.md` 或内部报告 |
 | `catalog/web-curriculum.json` | 当前 Lab/Challenge 关系、技能覆盖、CI 实证与未完成范围 |
 | `.github/workflows/` | 当前 Lab 的 PR 工程检查、所有开放 Flag 的逐阶段真实利用 E2E、Flag/Quiz 一致性；`main` 镜像工作流只负责构建和发布 |
 | `docs/LAB_SKILL_COVERAGE.md`、`docs/EXISTING_WEB_LAB_INVENTORY.md` | 用 `python3 scripts/generate_lab_skill_coverage.py` 自动生成；不要手动改统计区 |
