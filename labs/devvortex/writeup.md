@@ -49,8 +49,59 @@ Joomla 4 提供 Web Services API。检查应用配置端点：
 curl -sS -H 'Host: dev.devvortex.test' -H 'Accept: application/vnd.api+json' 'http://<TARGET>/api/index.php/v1/config/application?public=true' | jq '.data[]?.attributes | {user, password, db, host}'
 ```
 
-`Accept: application/vnd.api+json` 声明客户端希望接收 JSON:API 格式的响应，是内容协商要求，不是漏洞利用参数。这里的关键现象是：请求没有经过身份认证，却返回了原本应受访问控制保护的配置数据。不要将其误解为所有 Joomla API 都能仅靠添加 `public=true` 绕过认证；问题在于受影响版本中具体 Web Services 端点的访问控制检查不正确。
+`Accept: application/vnd.api+json` 声明客户端希望接收 JSON:API 格式的响应，是内容协商要求，不是访问控制参数。漏洞的关键是 `public=true` 如何影响 Joomla API Router 的访问判断。
 
+Joomla 4.2.7 的 `plugins/webservices/config/config.php` 将应用配置 GET 路由定义为默认非公开：
+
+~~~php
+$getDefaults = array_merge(['public' => false], $defaults);
+
+$routes = [
+    new Route(['GET'], 'v1/config/application', 'application.displayList', [], $getDefaults),
+];
+~~~
+
+然而，4.2.7 的 `libraries/src/Router/ApiRouter.php::parseApiRoute()` 在匹配路由后，会将 URL 查询参数合并进路由变量：
+
+~~~php
+$vars = $route->getDefaults();
+
+// ...
+
+$vars = array_merge($vars, $query);
+~~~
+
+`array_merge()` 会让后一个数组中的同名字符串键覆盖前一个数组的值。因此，请求中的 `?public=true` 会覆盖路由定义的 `public => false`。
+
+随后，`libraries/src/Application/ApiApplication.php` 依据路由变量决定是否要求 API 身份验证：
+
+~~~php
+if (!isset($route['vars']['public']) || $route['vars']['public'] === false) {
+    if (!$this->login(['username' => ''], ['silent' => true, 'action' => 'core.login.api'])) {
+        throw new AuthenticationFailed();
+    }
+}
+~~~
+
+当客户端把 `public` 覆盖为 `true` 后，登录检查就会被跳过。匿名请求因此能够访问本应受到保护的应用配置。
+
+Joomla 4.2.8 的修复是在合并前删除查询参数中的 `public`，让该访问属性只能由服务器端路由定义控制：
+
+~~~php
+if (array_key_exists('public', $query)) {
+    unset($query['public']);
+}
+~~~
+
+这才是 CVE-2023-23752 的具体根因：客户端查询参数覆盖了服务器端 API 路由的访问控制默认值，而不是 `Accept` 请求头造成了认证绕过。
+
+源码对照：
+
+- [Joomla 4.2.7 — Config Web Services 路由定义](https://github.com/joomla/joomla-cms/blob/4.2.7/plugins/webservices/config/config.php)
+- [Joomla 4.2.7 — ApiRouter.php](https://github.com/joomla/joomla-cms/blob/4.2.7/libraries/src/Router/ApiRouter.php)
+- [Joomla 4.2.7 — ApiApplication.php](https://github.com/joomla/joomla-cms/blob/4.2.7/libraries/src/Application/ApiApplication.php)
+- [Joomla 4.2.8 — 修复后的 ApiRouter.php](https://github.com/joomla/joomla-cms/blob/4.2.8/libraries/src/Router/ApiRouter.php)
+- [Joomla 官方安全公告](https://developer.joomla.org/security-centre/894-20230201-core-improper-access-check-in-webservice-endpoints.html)
 响应中的 `user` 和 `password` 字段给出数据库连接账户和密码。本靶机中数据库账户名为 `lewis`，该账户密码同时被复用于 Joomla Super User 账户。数据库账户与 CMS 账户本来是不同的身份；攻击链能够继续，是因为应用部署时发生了凭据复用。
 
 ## 4. 使用泄露的凭据登录后台
