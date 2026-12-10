@@ -65,14 +65,14 @@ jobs:
               return result
           answers = flag_answers(challenge)
           web_answers = flag_answers(web_challenge)
-          pattern = r"TTP\\{[a-z2-7]{16}\\}"
+          pattern = r"TTP\{[a-z2-7]{16}\}"
           assert manifest["version"] == version
           assert manifest["user_flag"] == user and manifest["root_flag"] == root
           assert re.fullmatch(pattern, user) and re.fullmatch(pattern, root) and user != root
           assert answers == [user, root], "Base Flag Quiz answers must match User and Root Manifest values"
           assert web_answers == [user], "Base Web must reuse the exact Base User Flag"
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write(f"user={user}\\nroot={root}\\n")
+              output.write(f"user={user}\nroot={root}\n")
           print(f"::add-mask::{user}")
           print(f"::add-mask::{root}")
           print("Base User/Root Flag and shared Base Web User Flag consistency: PASS")

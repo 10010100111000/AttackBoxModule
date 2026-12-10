@@ -51,7 +51,7 @@ jobs:
               return result
           answers = flag_answers(challenge)
           web_answers = flag_answers(web_challenge)
-          pattern = r"TTP\\{[a-z2-7]{16}\\}"
+          pattern = r"TTP\{[a-z2-7]{16}\}"
           assert re.fullmatch(pattern, user) and re.fullmatch(pattern, root)
           assert user != root
           assert manifest["user_flag"] == user and manifest["root_flag"] == root
@@ -60,7 +60,7 @@ jobs:
           assert challenge.count("kind: flag") == 2 and "lab: base" in challenge
           assert web_challenge.count("kind: flag") == 1 and "lab: base" in web_challenge
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write(f"user={user}\\nroot={root}\\n")
+              output.write(f"user={user}\nroot={root}\n")
           print(f"::add-mask::{user}")
           print(f"::add-mask::{root}")
           print("Base User/Root Flag pair, manifest and Challenge answers match: PASS")
