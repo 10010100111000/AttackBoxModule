@@ -131,7 +131,7 @@ README 应记录一份简明的来源与复用清单，至少包括：组件/层
 
 - 在 G2 的正常业务检查完成、G3 的真实考核目标/Flag 关系明确、G4 的**PR 工程 CI、Flag/Challenge 一致性检查与所有开放 Flag 的逐阶段真实利用 E2E**通过后，才**定稿**玩家看到的 Challenge 内容。G3 为 Flag 同步预先创建的最小 Challenge 草稿不是已完成题面；G5 改动相关文件后须在 G6 确认最终提交对应的检查仍有效。
 - 依据 [Challenge 编写规范](CHALLENGE_AUTHORING.md)，逐个确定 `summary`、正文、`quiz.title`、`quiz.prompt`、`quiz.hint`、`category`、`tags`；Question 应覆盖当前靶机的具体操作结果、分析判断或漏洞/技术理解，并有经验证的标准答案。Hint 按问题提供有用的方向，不强制每题填写，也不得一律省略。不要把整个 Lab 的所有技能强加给每一道专项题。Lab 专属研究、实现和验收报告写入 `reports/<slug>/`，不进入 Challenge。
-- 玩家应能知道**目标是什么**和**从哪里进入正常业务**，但不应直接得到漏洞类型、参数、隐藏后台、凭据或利用路径。纯 Web 专项必须明确提供 URL/端口；需要域名时明确说明沙箱 DNS/hosts 配置。若本题考察从网络侦察发现 Web 入口，则不得提前提供域名、URL、端口或 DNS 线索。正文不强制固定章节模板，不为重复 Tag 的技术知识点增设说明段落。每道 Challenge 必须从靶机初始状态独立开始，不依赖其他 Challenge 的运行时状态。Challenge 目录只放玩家可见题面及必要资源，禁止 `writeup.md` 和任何内部报告。
+- 玩家应能知道**目标是什么**和**从哪里进入正常业务**，但正文不应直接给出漏洞利用路径。纯 Web 专项必须明确提供 URL/端口；需要域名时明确说明沙箱 DNS/hosts 配置。若本题考察从网络侦察发现 Web 入口，则不得提前提供域名、URL、端口或 DNS 线索。正文不强制固定章节模板，不为重复 Tag 的技术知识点增设说明段落。每道 Challenge 必须从靶机初始状态独立开始，不依赖其他 Challenge 的运行时状态。Challenge 目录包含玩家可见题面、必需的同目录 `writeup.md` 和必要资源；研究、实现和验收报告不得放入其中。
 - **每道 Challenge 必须有独立 Writeup**：在 `challenges/<challenge-slug>/writeup.md` 编写当前题目的完整中文优先解答，从靶机初始状态讲到本题目标；不得依赖其他 Challenge，也不得从 Lab 总 Writeup 机械截取。
 - **内部报告集中存放**：把原题研究、源码审计、实现决策、重建差异、正常业务检查、真实利用 E2E、CI 结果和未验证事项写入 `reports/<slug>/`。不要把报告放入 Challenge 目录，也不要把报告内容合并到玩家正文。
 - **Lab 级 Writeup 可选**：`labs/<slug>/writeup.md` 可以保留一份整机概览/完整攻击链，也可以记录第三方公开 Writeup 参考；优先整理中文版本。它不替代 Challenge 专项 Writeup。

@@ -40,7 +40,7 @@
 
 7. **每份 Challenge 的 YAML 元数据必须完整。** 新建或修订后的 Challenge 必须包含 `category`、`tags`、`summary`、`level`、`lab`。Tag 至少 1 个、最多 8 个，使用受控词表中的规范名称，并且确实对应本题考点；不得漏写、凑数或使用自造别名。
 
-8. **复审旧题必须逐台、以实际 Lab 为依据。** 用户指定某台 Lab 时，先检查该 Lab 的真实实现、README、Flag/攻击链证据、所有关联 Challenge、Quiz、Tag、元数据及第三方参考 Writeup 链接；按本规范修订该 Lab 的相关文件，不顺手批量改其他 Lab。内部研究/实现/验收报告只写入 `reports/<lab-slug>/`。静态润色不能代替对入口、答案、漏洞和 Flag 的事实核对。
+8. **复审旧题必须逐台、以实际 Lab 为依据。** 用户指定某台 Lab 时，先检查该 Lab 的真实实现、README、Flag/攻击链证据、所有关联 Challenge、每份 Challenge Writeup、Quiz、Tag 和元数据；按本规范修订该 Lab 的相关文件，不顺手批量改其他 Lab。内部研究/实现/验收报告只写入 `reports/<lab-slug>/`。静态润色不能代替对入口、答案、漏洞、Writeup 和 Flag 的事实核对。
 
 **CI 职责统一**：每台 Lab 的 PR 合并门禁必须同时通过两部分：①工程 CI（构建、启动、健康、端口、正常业务、Flag 初始化及 Manifest/Challenge 一致性）；②逐阶段真实利用 E2E。每份 Challenge 的玩家侧 E2E 必须从全新实例/靶机初始状态执行该 Challenge 自己的完整路径，不能导入另一道 Challenge 的账户、凭据、Shell、Session 或其他运行时成果。同一 Challenge 内的多步链可以在同一测试运行中复用本题前面建立的立足点。每个实际开放的独立 Flag 获取目标，都必须由隔离、非特权的独立攻击端经玩家可达入口触发真实漏洞或权限边界并取回对应 Flag，再与版本 Manifest 和所有引用它的 Challenge `quiz.answer` 精确比对；同一 Flag 在同一完整路径中重复引用不重复计次，但不得因此省略某道 Challenge 从初始状态独立开始的验证。Flag 生成/复用、靶机初始化数据写入、Manifest 与答案同步均在 PR 准备/测试阶段完成，并随 PR 合入 `main`。各 Lab 可以保留不同 Flag 结构、攻击链和测试脚本，不要求统一 E2E 模板。`main` 的镜像工作流只构建并发布已验收镜像，不生成、检查或同步 Flag，也不修改 Challenge。
 

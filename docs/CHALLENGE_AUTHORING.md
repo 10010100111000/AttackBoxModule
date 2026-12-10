@@ -84,7 +84,7 @@
 
 不要把以上示例机械套用到每台 Lab。问题和答案必须由当前靶机事实决定。
 
-## 4. 示例（语法示意，不是可直接发布的实际答案）
+### Challenge 正文示例（语法示意，不是可直接发布的实际答案）
 
 示例文件可命名为 `challenges/review-night-shift/夜间审阅.md`；目录 slug 是 `review-night-shift`，前端显示「夜间审阅」，YAML 中的 `lab: example-lab` 则关联另一个名称的靶机。同一 `example-lab` 可以同时被其他名称的 Challenge 绑定。
 
