@@ -46,8 +46,8 @@ The immutable release is recorded in `flags/releases/0.1.0.json`. The target ima
 
 ## Current verification
 
-Engineering workflow: [VariaType build and runtime smoke #48497003992](https://github.com/10010100111000/AttackBoxModule/actions/runs/48497003992) passed on commit `acac550cc8875e59d94a45c83ebf345b3c943311`.
+Engineering workflow: [VariaType build and runtime smoke #48497623461](https://github.com/10010100111000/AttackBoxModule/actions/runs/48497623461) passed on commit `e1979907d6f0cb4e5c15859161f9155cbe97168c`.
 
-The passing checks cover the image build, service health, pinned component versions, privilege configuration, ordinary Web routes, portal sign-in, exposed Git metadata, the portal file-read behavior, normal variable-font generation and download, generated Writeup consistency, and release/Challenge Flag equality.
+The passing checks cover the image build, service health, pinned component versions, privilege configuration, ordinary Web routes, portal sign-in, exposed Git metadata, the portal file-read behavior, a real variable-font generation and download, generated Writeup consistency, and release/Challenge Flag equality.
 
 **The three vulnerability boundaries and complete player-side User-to-Root chain have not yet passed independent exploitation E2E.** This Lab is therefore still in progress and must not be marked fully accepted or merged until that evidence exists.
