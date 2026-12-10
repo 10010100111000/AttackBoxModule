@@ -1,6 +1,6 @@
 # Horizontall — single-container Linux Lab
 
-**Latest engineering/runtime CI:** run [#100](https://github.com/10010100111000/AttackBoxModule/actions/runs/48507605202) passed on commit `6e31d76ed207805afb24e4bfe5d888dd706b4d1b`. It additionally confirms that the Laravel debug request creates a non-empty `storage/logs/laravel.log` owned by the root-running Laravel service.
+**Latest engineering/runtime CI:** run [#102](https://github.com/10010100111000/AttackBoxModule/actions/runs/48508256195) passed on commit `48084a6d23abc0d3923b0a4508c518534ebb65ea`. It confirms that the Laravel debug request creates a non-empty `storage/logs/laravel.log` owned by the root-running Laravel service.
 
 **Verified scope:** versioned Flag/Challenge mapping, ordered knowledge-question and Flag Quiz validation, concise public copy and approved taxonomy tags, writeup COMMON/STAGE structure and mapping, Docker build, runtime health, public site/API behavior, Strapi admin bootstrap/login and protected route, Bookshelf 0.15.2 object-filter behavior, Vue 2.6.14 frontend loading, three seeded review records, CORS response contract, Chromium 133 / Playwright 1.50.1 DOM rendering, SSH key access and local forwarding, Laravel debug disclosure, Ignition route/health checks, benign solution write, Flag permissions/content (including explicit denial of Root Flag reads to both `strapi` and `developer`), MariaDB first-start initialization, listener boundaries and restart recovery.
 
@@ -10,7 +10,7 @@
 
 **Latest resource sample:** image size `1,297,440,588` bytes (approximately `1.21 GiB`); steady-state memory `227.5 MiB`; `51` PIDs, measured by CI #48498617104 on the GitHub Actions runner. `COPY --chown` removed the 368 MB recursive-`chown` layer, and deferring MariaDB data-directory initialization to container startup removed another approximately 111 MiB without removing runtime components. These are not production-host benchmarks.
 
-**Release status:** no PR opened and no image published. Keep the branch isolated until the missing player-side stages are validated and the branch is reconciled with the current `main`.
+**Release status:** no PR opened and no image published. The branch was reconciled with `main` at merge commit `f967218` and is currently 0 commits behind. The curriculum catalog records Horizontall as `partial`, with no `validated_skills`; do not count its implemented components as verified coverage until independent player-side E2E passes.
 
 ## Evidence-backed attack path
 
