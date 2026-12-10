@@ -4106,26 +4106,34 @@
         "essential_skills",
         "service_pivot"
       ],
-      "validated_skills": [],
+      "validated_skills": [
+        "auth_session.login-bypass",
+        "information_disclosure.backup-files",
+        "information_disclosure.config-leak",
+        "information_disclosure.chain-credential",
+        "command_injection.basic-rce",
+        "service_pivot.ssh-credential"
+      ],
       "implemented_skills": [
         "essential_skills.http-recon",
         "essential_skills.proxy-repeater",
         "auth_session.login-bypass",
         "information_disclosure.backup-files",
         "information_disclosure.config-leak",
+        "information_disclosure.chain-credential",
         "command_injection.basic-rce",
         "service_pivot.ssh-credential"
       ],
-      "lab_ci_status": "partial",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/tree/lab/htb-previse/labs/previse",
-      "note": "Implementation in progress. The Challenge progression now contains five independent Flag boundaries (three TryToPwn teaching extensions plus the original User/Root Flags) and factual kind: question Quizzes for HTTP, backup, process identity, MD5Crypt and PATH concepts. validated_skills remains empty until independent non-root player-side E2E passes. Previse has no SQLi, XSS or upload-to-webshell stage.",
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48506206461",
+      "note": "CI #84 已通过独立非特权玩家侧完整攻击链，验证五枚 Flag、正常业务、负面上传控制和重启持久性。validated_skills 仅记录玩家 E2E 直接验证的认证边界、备份/配置/凭据泄露、命令执行和 SSH 凭据链；HTTP 侦察与 Burp Proxy/Repeater 仍作为教学目标，不因自动化客户端测试而宣称已独立验收。七个事实 Quiz 与三个累计 Challenge 已同步。Previse 不包含 SQLi、XSS 或上传 Web Shell。",
       "variant_profile": {
-        "technology": "Ubuntu 18.04, Apache 2.4.29, PHP 7.2 Bionic line, MySQL 5.7.35, OpenSSH 7.6p1",
+        "technology": "Ubuntu 18.04; Apache 2.4.29; PHP 7.2.24 Bionic; MySQL 5.7.42 (original 5.7.35); OpenSSH 7.6p1-4ubuntu0.7 (original 4ubuntu0.3); Python 2.7.17",
         "initial_discovery": "HTTP response inspection, route enumeration and Execute After Redirect",
         "key_constraint_or_mechanism": "A redirect response is emitted without terminating PHP execution; a log delimiter is concatenated into exec(); a backup exposes local database credentials.",
         "attack_path": "HTTP raw 302 response review -> downloadable backup/config disclosure -> real PHP command injection as www-data -> MySQL Unicode MD5Crypt recovery -> SSH User -> sudo PATH Root",
-        "incremental_learning_value": "Beginner Web-to-Host progression that teaches HTTP response inspection, authentication boundaries, backup/config disclosure and command injection, with short factual Quizzes between real Flag milestones. Linux User/Root stages remain separate follow-on Challenges.",
-        "confidence": "Implementation started; full target acceptance pending."
+        "incremental_learning_value": "Beginner Web-to-Host progression with five independent Flags and seven short factual Quizzes. Teaches HTTP response handling, authentication boundary, backup/config disclosure, PHP command execution and credential chaining; Linux User/Root remain separate cumulative Challenges.",
+        "confidence": "Full independent non-root player E2E passed in CI #84; main sync and repository-wide regression remain pending."
       }
     }
   ],
