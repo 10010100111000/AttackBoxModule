@@ -109,14 +109,14 @@ def main():
         pot_file = Path(temp) / "john.pot"
         hash_file.write_text("m4lwhere:" + password_hash + "\n")
         subprocess.run(
-            ["john", "--format=md5crypt-long", "--wordlist=" + str(LAB / "tests/wordlist.txt"), "--pot=" + str(pot_file), str(hash_file)],
+            ["john", "--format=md5crypt-long", "--encoding=UTF-8", "--wordlist=" + str(LAB / "tests/wordlist.txt"), "--pot=" + str(pot_file), str(hash_file)],
             check=False,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
         )
         show = subprocess.run(
-            ["john", "--show", "--format=md5crypt-long", "--pot=" + str(pot_file), str(hash_file)],
+            ["john", "--show", "--format=md5crypt-long", "--encoding=UTF-8", "--pot=" + str(pot_file), str(hash_file)],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
