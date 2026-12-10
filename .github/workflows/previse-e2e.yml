@@ -1,0 +1,69 @@
+name: Previse image and player E2E
+
+on:
+  push:
+    branches:
+      - lab/htb-previse
+    paths:
+      - "labs/previse/**"
+      - ".github/workflows/previse-e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  previse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install hash recovery and SSH test tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y john
+          python3 -m pip install --disable-pip-version-check requests paramiko
+
+      - name: Validate versioned Flags
+        run: python3 labs/previse/tests/manifest_check.py
+
+      - name: Build the single-container target
+        run: docker build --pull -t trytopwn/previse:e2e -f labs/previse/Dockerfile labs/previse
+
+      - name: Start target
+        run: docker run -d --name previse-e2e -p 18080:80 -p 12222:22 trytopwn/previse:e2e
+
+      - name: Wait for target health and check private database binding
+        run: |
+          for attempt in $(seq 1 60); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' previse-e2e)"
+            if [ "$status" = "healthy" ]; then
+              break
+            fi
+            if [ "$status" = "unhealthy" ]; then
+              docker logs previse-e2e
+              exit 1
+            fi
+            sleep 3
+          done
+          test "$(docker inspect --format='{{.State.Health.Status}}' previse-e2e)" = "healthy"
+          test -z "$(docker port previse-e2e 3306/tcp)"
+          docker exec previse-e2e sh -lc "ss -lnt | grep -E '127.0.0.1:3306'"
+
+      - name: Independent non-root player path
+        run: python3 labs/previse/tests/player_e2e.py
+
+      - name: Measure target image
+        run: |
+          docker image inspect trytopwn/previse:e2e --format='image_bytes={{.Size}}'
+          docker stats --no-stream previse-e2e
+
+      - name: Target logs
+        if: always()
+        run: docker logs previse-e2e || true
+
+      - name: Remove target
+        if: always()
+        run: docker rm -f previse-e2e || true
