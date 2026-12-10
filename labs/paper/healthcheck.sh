@@ -1,16 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-trap 'status=$?; printf "[healthcheck] failed at line %s: %s (exit %s)\\n" "$LINENO" "$BASH_COMMAND" "$status" >&2; exit "$status"' ERR
+trap 'status=$?; printf "[healthcheck] failed at line %s: %s (exit %s)\n" "$LINENO" "$BASH_COMMAND" "$status" >&2; exit "$status"' ERR
 
 mysqladmin --protocol=socket -uroot ping --silent >/dev/null
 /usr/local/bin/mongo --quiet --host 127.0.0.1:27017 \
   --eval 'db.isMaster().ismaster' 2>/dev/null | grep -q '^true$'
 
 test -S /run/dbus/system_bus_socket
+pgrep -x polkitd >/dev/null
 pgrep -x accounts-daemon >/dev/null
-dbus-send --system --dest=org.freedesktop.DBus --type=method_call \
-  --print-reply / org.freedesktop.DBus.ListNames >/dev/null 2>&1
+bus_names=$(dbus-send --system --dest=org.freedesktop.DBus --type=method_call \
+  --print-reply /org/freedesktop/DBus org.freedesktop.DBus.ListNames)
+printf '%s' "$bus_names" | grep -Fq 'org.freedesktop.PolicyKit1'
+printf '%s' "$bus_names" | grep -Fq 'org.freedesktop.Accounts'
 
 status=$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1/)
 test "$status" = '403'
