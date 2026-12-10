@@ -10,7 +10,7 @@
 
 **Latest resource sample:** image size `1,297,440,588` bytes (approximately `1.21 GiB`); steady-state memory `227.5 MiB`; `51` PIDs, measured by CI #48498617104 on the GitHub Actions runner. `COPY --chown` removed the 368 MB recursive-`chown` layer, and deferring MariaDB data-directory initialization to container startup removed another approximately 111 MiB without removing runtime components. These are not production-host benchmarks.
 
-**Release status:** no PR opened and no image published. The branch is synchronized with the current `main` and is 0 commits behind. The curriculum catalog records Horizontall as `partial`, with no `validated_skills`; do not count its implemented components as verified coverage until independent player-side E2E passes.
+**Release status:** [PR #270](https://github.com/10010100111000/AttackBoxModule/pull/270) is open for engineering delivery and manual verification. No image has been published. The branch is synchronized with the current `main` and is 0 commits behind. The curriculum catalog records Horizontall as `partial`, with no `validated_skills`; do not count its implemented components as verified coverage until the remaining player-side exploit stages pass. The shared image workflow explicitly excludes Horizontall from automatic push publication; publish only after manual acceptance through an explicit workflow dispatch.
 
 ## Evidence-backed attack path
 
