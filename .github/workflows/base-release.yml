@@ -52,7 +52,7 @@ jobs:
           root = pathlib.Path("labs/base/root_flag.txt").read_text().strip()
           challenge = pathlib.Path("challenges/base/Base.md").read_text()
           web_challenge = pathlib.Path("challenges/base-web/Base Web.md").read_text()
-          answers = re.findall(r'(?m)^answer:\s*"([^"]+)"          pattern = r"TTP\{[a-z2-7]{16}\}"
+          pattern = r"TTP\{[a-z2-7]{16}\}"
           assert manifest["version"] == version
           assert manifest["user_flag"] == user and manifest["root_flag"] == root
           assert re.fullmatch(pattern, user) and re.fullmatch(pattern, root) and user != root
