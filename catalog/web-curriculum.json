@@ -4103,7 +4103,8 @@
       "secondary_categories": [
         "information_disclosure",
         "command_injection",
-        "essential_skills"
+        "essential_skills",
+        "idor"
       ],
       "validated_skills": [],
       "implemented_skills": [
@@ -4113,7 +4114,8 @@
         "information_disclosure.backup-files",
         "information_disclosure.config-leak",
         "command_injection.basic-rce",
-        "service_pivot.ssh-credential"
+        "service_pivot.ssh-credential",
+        "idor.vertical"
       ],
       "lab_ci_status": "partial",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/tree/lab/htb-previse/labs/previse",
