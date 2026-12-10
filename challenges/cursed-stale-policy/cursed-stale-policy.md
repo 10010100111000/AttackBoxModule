@@ -9,40 +9,40 @@ lab: cursed-stale-policy
 
 CSP Analyser 是一套面向开发团队的网站安全策略分析服务。访客可以浏览策略说明、提交测试内容，并查看平台返回的分析结果。
 
-你受邀以普通访客身份对该服务进行一次安全评估。请从网站公开页面和正常功能入手，检查服务的安全策略是否能够有效限制脚本执行，并尝试取得审阅流程中的 Flag。
+你受邀以普通访客身份对该服务进行一次安全评估。请从网站公开页面和正常功能入手，检查内容安全策略对脚本执行的限制，并调查管理员审阅流程中可能存在的安全问题。
 
 **访问入口：** `http://<靶机IP>:8000/`
-
-~~~quiz
-title: 识别 CSP 响应头
-kind: question
-prompt: |
-  浏览器接收 CSP 策略的 HTTP 响应头名称是什么？
-answer: "Content-Security-Policy"
-hint: |
-  检查首页返回的 HTTP 响应头。
-match: trim
-~~~
 
 ~~~quiz
 title: 识别脚本策略指令
 kind: question
 prompt: |
-  CSP 中控制 JavaScript 执行来源的指令是什么？
+  CSP 中用于控制脚本执行来源的指令是什么？
 answer: "script-src"
 hint: |
-  检查 Content-Security-Policy 中的脚本策略。
+  检查 Content-Security-Policy 中与脚本相关的 Directive。
 match: trim
 ~~~
 
 ~~~quiz
-title: 检查脚本授权值
+title: 识别脚本授权机制
 kind: question
 prompt: |
-  首页与 Guidelines 页面的 script-src 指令中，哪种授权值被重复使用？
+  CSP 中用于授权特定内联脚本的随机值叫什么？
 answer: "nonce"
 hint: |
-  比较两个页面 script-src 中的授权值。
+  查看 script-src 中以 nonce- 开头的 Source Expression。
+match: trim
+~~~
+
+~~~quiz
+title: 识别 Nonce 重用问题
+kind: question
+prompt: |
+  同一个 CSP nonce 被多个 HTTP 响应重复使用，形成了什么安全问题？
+answer: "Nonce Reuse"
+hint: |
+  思考随机授权值在不同响应之间重复出现，会破坏什么安全属性。
 match: trim
 ~~~
 
