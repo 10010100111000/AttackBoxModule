@@ -218,11 +218,14 @@ jobs:
             "http://127.0.0.1:18080${reset_path}" | grep -q 'Password updated'
       - name: Verify vulnerable TensorFlow parser and ML gate
         run: |
-          docker exec -i forgot-ci /opt/forgot/venv/bin/python - <<'PY' | tee /tmp/forgot-tensorflow-ml.log
+          set -euo pipefail
+          flag_probe="$(cat labs/forgot/tests/root_probe.txt)"
+          docker exec -i -e TTP_FLAG_PROBE="$flag_probe" forgot-ci /opt/forgot/venv/bin/python - <<'PY' | tee /tmp/forgot-tensorflow-ml.log
           from tensorflow.python.tools.saved_model_cli import preprocess_input_exprs_arg_string
           payload = "hello=40+2#<script src='http://example.test/xss.js'></script>"
           parsed = preprocess_input_exprs_arg_string(payload, safe=False)
           assert parsed["hello"] == 42, parsed
+          import os
           import pickle
           import numpy as np
           import sys
@@ -242,8 +245,7 @@ jobs:
           root_predictions = [int(model.predict(root_X)[0]) for model in models]
           root_score = sum(w*p for w,p in zip((.175,.15,.05,.075,.25,.30),root_predictions))
           assert root_score >= .5, (root_score,root_predictions)
-          from pathlib import Path
-          flag_probe = Path("labs/forgot/tests/root_probe.txt").read_text(encoding="utf-8").strip()
+          flag_probe = os.environ["TTP_FLAG_PROBE"]
           flag_X = np.asarray([feature_vector(flag_probe)], dtype=np.float64)
           flag_predictions = [int(model.predict(flag_X)[0]) for model in models]
           flag_score = sum(w*p for w,p in zip((.175,.15,.05,.075,.25,.30),flag_predictions))
