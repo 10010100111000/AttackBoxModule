@@ -24,7 +24,7 @@
 
 | Component | Version / source |
 |---|---|
-| CentOS | 8.5.2111 Vault |
+| CentOS | 8.5.2111 Vault; base image `fscm/centos:8.5.2111` |
 | Apache | CentOS 8.5 AppStream 2.4.37 |
 | PHP | CentOS 8.5 AppStream 7.2 |
 | WordPress | 5.2.3 official archive |
@@ -51,5 +51,5 @@
 - The bot runs as a non-root service identity. The Hubot configuration is group-readable by that service, while the User Flag remains readable only by dwight. This preserves the distinction between the bot's file-read capability and the SSH account's home-file permissions.
 - Rocket.Chat 3.18.2 and MongoDB 4.0.28 are pinned compatible historical components. The exact Rocket.Chat patch build of the original HTB image is not asserted.
 - The original machine's Polkit build is reproduced with the vulnerable upstream RHEL 8 package 0.115-11.el8. The later CentOS 8.4 security update 0.115-11.el8_4.1 fixes CVE-2021-3560, so the later package must not be used for the vulnerable target.
-- The upstream Polkit PoC is retained in the test directory with its source commit recorded. It has not yet been run successfully against the Paper target; no Root-stage E2E pass is claimed.
+- The upstream Polkit PoC is retained in `labs/paper/tests/polkit-poc.sh` from SecNigma commit `f338981eff87509fec1406688d88293113753d7e`. It has not yet been run successfully against the Paper target; no Root-stage E2E pass is claimed.
 - Root is the target container's UID 0. No host namespace, Docker socket, host filesystem mount, privileged container or added Linux capability is used.

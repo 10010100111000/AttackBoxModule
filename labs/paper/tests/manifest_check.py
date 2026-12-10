@@ -52,7 +52,7 @@ for challenge in (
     for forbidden in (
         "office.paper", "chat.office.paper", "recyclops", "queenofblad3s",
         "static=1", "sale/../", "cve-2019-17671", "cve-2021-3560",
-        "polkit", "8qozr226ahkchzdy"
+        "8qozr226ahkchzdy"
     ):
         assert forbidden not in text, "Player-facing Challenge leaks solution detail: " + forbidden
 

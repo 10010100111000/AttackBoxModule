@@ -9,9 +9,10 @@ test -S /run/dbus/system_bus_socket
 dbus-send --system --dest=org.freedesktop.DBus --type=method_call \
   --print-reply / org.freedesktop.DBus.ListNames >/dev/null 2>&1
 
-status=$(curl -sS -o /dev/null -w '%{http_code}' \
-  -H 'Host: office.paper' http://127.0.0.1/)
+status=$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1/)
 test "$status" = '403'
+test -S /run/php-fpm/www.sock
+curl -fsS -H 'Host: office.paper' http://127.0.0.1/ | grep -q 'Blunder Tiffin'
 
 curl -fsS -H 'Host: chat.office.paper' \
   http://127.0.0.1/api/info | jq -e '.version == "3.18.2"' >/dev/null
@@ -22,5 +23,7 @@ ss -lnt | grep -q ':22 '
 ss -lnt | grep -q ':80 '
 ss -lnt | grep -q ':443 '
 pgrep -x httpd >/dev/null
+pgrep -x php-fpm >/dev/null
 pgrep -x sshd >/dev/null
 pgrep -x mongod >/dev/null
+pgrep -f '[n]ode_modules/.bin/hubot --adapter rocketchat' >/dev/null

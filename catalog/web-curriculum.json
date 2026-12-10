@@ -4102,18 +4102,18 @@
       "primary_category": "file_read",
       "secondary_categories": [
         "information_disclosure",
-        "http_host",
+        "essential_skills",
         "service_pivot"
       ],
       "validated_skills": [],
       "implemented_skills": [
+        "essential_skills.http-recon",
         "file_read.path-traversal",
-        "information_disclosure.chain-credential",
-        "http_host.host-recon"
+        "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "unverified",
       "evidence": "",
-      "note": "Paper Lab is being reconstructed on lab/htb-paper. HTTP response-header discovery, WordPress 5.2.3 draft disclosure, Rocket.Chat/Recyclops file traversal, credential reuse and SSH are planned; build and independent player E2E have not yet passed.",
+      "note": "Paper Lab is being reconstructed on lab/htb-paper. HTTP response-header discovery, VHost enumeration, WordPress 5.2.3 draft disclosure, Rocket.Chat/Recyclops file traversal, credential reuse and SSH are implemented in the branch; no independent player E2E has passed yet.",
       "variant_profile": {
         "technology": "CentOS 8.5.2111, Apache 2.4.37, PHP 7.2, WordPress 5.2.3, Rocket.Chat 3.18.2, Hubot 3.3.2, MongoDB 4.0.28, MariaDB 10.3, OpenSSH, Polkit 0.115-11.el8",
         "initial_discovery": "Default HTTP response header reveals the employee-site hostname; virtual-host enumeration discovers the employee portal and a separate chat application.",
@@ -4124,7 +4124,7 @@
       },
       "skill_mapping_stage": "implementation_pending_independent_player_e2e",
       "e2e_ci_status": "not_run",
-      "e2e_ci_workflow": "",
+      "e2e_ci_workflow": ".github/workflows/paper-full.yml",
       "e2e_ci_evidence": ""
     }
   ],

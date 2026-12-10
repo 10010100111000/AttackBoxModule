@@ -2,6 +2,7 @@
 set -Eeuo pipefail
 
 MYSQL_PID=''
+PHPFPM_PID=''
 DBUS_PID=''
 ROCKETCHAT_PID=''
 HUBOT_PID=''
@@ -13,7 +14,7 @@ log() {
 }
 
 cleanup() {
-  for pid in "$HTTPD_PID" "$SSHD_PID" "$HUBOT_PID" "$ROCKETCHAT_PID" "$DBUS_PID" "$MYSQL_PID"; do
+  for pid in "$HTTPD_PID" "$SSHD_PID" "$PHPFPM_PID" "$HUBOT_PID" "$ROCKETCHAT_PID" "$DBUS_PID" "$MYSQL_PID"; do
     if [ -n "$pid" ]; then
       kill "$pid" 2>/dev/null || true
     fi
@@ -200,6 +201,15 @@ log 'starting Hubot Recyclops'
   >/var/log/hubot.log 2>&1 &
 HUBOT_PID=$!
 
+log 'starting PHP-FPM'
+/usr/sbin/php-fpm --nodaemonize >/var/log/php-fpm.log 2>&1 &
+PHPFPM_PID=$!
+for attempt in $(seq 1 30); do
+  if [ -S /run/php-fpm/www.sock ]; then break; fi
+  sleep 1
+done
+test -S /run/php-fpm/www.sock
+
 log 'starting SSH and Apache'
 ssh-keygen -A
 /usr/sbin/sshd -t
@@ -209,7 +219,7 @@ SSHD_PID=$!
 HTTPD_PID=$!
 
 for attempt in $(seq 1 60); do
-  if curl -sS -o /dev/null -w '%{http_code}' -H 'Host: office.paper' \
+  if curl -sS -o /dev/null -w '%{http_code}' \
       http://127.0.0.1/ | grep -qx '403'; then
     break
   fi
@@ -218,7 +228,7 @@ done
 
 log 'Paper services are ready'
 while true; do
-  for pid in "$MYSQL_PID" "$DBUS_PID" "$ROCKETCHAT_PID" "$HUBOT_PID" "$SSHD_PID" "$HTTPD_PID"; do
+  for pid in "$MYSQL_PID" "$DBUS_PID" "$PHPFPM_PID" "$ROCKETCHAT_PID" "$HUBOT_PID" "$SSHD_PID" "$HTTPD_PID"; do
     if ! kill -0 "$pid" 2>/dev/null; then
       log "service process $pid exited"
       tail -n 80 /var/log/rocketchat.log >&2 || true

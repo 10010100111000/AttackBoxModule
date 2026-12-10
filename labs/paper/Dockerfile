@@ -40,7 +40,7 @@ RUN curl -fsSL --retry 5 --retry-delay 3 \
     && test -x /opt/mongodb/bin/mongo \
     && rm -f /tmp/*.tgz /tmp/*.tar.gz
 
-FROM quay.io/centos/centos:8.5.2111 AS target
+FROM fscm/centos:8.5.2111 AS target
 
 RUN rm -f /etc/yum.repos.d/*.repo \
     && cat > /etc/yum.repos.d/CentOS-Vault.repo <<'EOF'
@@ -70,7 +70,7 @@ gpgcheck=0
 EOF
 RUN dnf -y module enable php:7.2 mariadb:10.3 \
     && dnf -y install --setopt=install_weak_deps=False \
-       httpd mod_ssl php php-mysqlnd php-xml php-mbstring php-gd php-opcache \
+       httpd mod_ssl php php-fpm php-mysqlnd php-xml php-mbstring php-gd php-opcache \
        mariadb-server openssh-server openssh-clients sudo \
        dbus-daemon dbus-tools accountsservice \
        curl jq openssl tar gzip unzip procps-ng iproute findutils shadow-utils util-linux \
