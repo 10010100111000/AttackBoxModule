@@ -83,5 +83,7 @@ assert "paperadmin" not in dockerfile.lower()
 assert "paperadmin" not in entrypoint.lower()
 assert "PaperAdmin!23" not in dockerfile and "PaperAdmin!23" not in entrypoint
 assert "ROCKETCHAT_PASSWORD=" in web_smoke
+catalog = (ROOT / "catalog/web-curriculum.json").read_text(encoding="utf-8")
+assert '"e2e_ci_workflow": ".github/workflows/paper-smoke.yml"' in catalog
 
 print("Paper Flag files, Quiz answers, standalone Challenge scope, challenge secrecy, external references, report placement and credential-reuse fixtures are consistent.")

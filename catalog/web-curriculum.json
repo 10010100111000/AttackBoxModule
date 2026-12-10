@@ -4124,7 +4124,7 @@
       },
       "skill_mapping_stage": "implementation_pending_independent_player_e2e",
       "e2e_ci_status": "not_run",
-      "e2e_ci_workflow": ".github/workflows/paper-full.yml",
+      "e2e_ci_workflow": ".github/workflows/paper-smoke.yml",
       "e2e_ci_evidence": ""
     }
   ],
