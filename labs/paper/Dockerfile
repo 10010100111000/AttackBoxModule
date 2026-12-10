@@ -6,7 +6,8 @@ ARG MONGO_ARCHIVE=mongodb-linux-x86_64-ubuntu1804-4.0.28.tgz
 RUN printf '%s\n' 'deb http://archive.debian.org/debian buster main' > /etc/apt/sources.list \
     && printf '%s\n' 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99archive \
     && apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates curl python make g++ \
+    && apt-get install -y --no-install-recommends ca-certificates curl git python make g++ \
+    && git config --global url.https://github.com/.insteadOf ssh://git@github.com/ \
     && rm -rf /var/lib/apt/lists/*
 
 RUN mkdir -p /opt/rocketchat \
