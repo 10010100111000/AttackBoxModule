@@ -77,7 +77,8 @@ def main():
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(headless=True)
             context = browser.new_context(accept_downloads=True)
-            page = context.new_page(viewport={"width": 1440, "height": 1000})
+            page = context.new_page()
+            page.set_viewport_size({"width": 1440, "height": 1000})
 
             page.goto(PUBLIC_URL, wait_until="networkidle")
             hero = page.locator("h1").inner_text()
