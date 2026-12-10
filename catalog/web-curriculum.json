@@ -2264,6 +2264,56 @@
       "e2e_ci_commit": "b1004d5fd83de69c7e63e269112ea7ced57a95fb"
     },
     {
+      "id": "horizontall",
+      "path": "labs/horizontall",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "auth_session",
+      "secondary_categories": [
+        "command_injection",
+        "deserialization",
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "auth_session.password-reset",
+        "command_injection.blind-output",
+        "deserialization.dependency-gadget",
+        "information_disclosure.verbose-errors",
+        "api_testing.api-recon"
+      ],
+      "lab_ci_status": "partial",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48508256195",
+      "note": "Single-container Horizontall reconstruction with genuine Strapi 3.0.0-beta.17.4, Bookshelf 0.15.2, Laravel 8.43.0 and Ignition 2.5.1. Engineering/runtime CI #102 passes: Docker build, Chromium public-site flow, admin bootstrap/login, negative reset regression, ORM object-filter behavior, SSH forwarding, Laravel debug disclosure and log creation, Ignition benign solution write, Flag boundaries and restart recovery. Positive Strapi reset, plugin-install RCE to the strapi account, and Ignition PHAR-to-Root Flag remain unverified by independent player-side E2E. Do not count any skill as validated yet. Debian/MariaDB and frontend/profile source deviations are documented.",
+      "variant_profile": {
+        "technology": "Debian 11, Node.js 12.22.5, Strapi 3.0.0-beta.17.4, Bookshelf 0.15.2, MariaDB 10.5, PHP 7.4.22, Laravel 8.43.0, Ignition 2.5.1, OpenSSH",
+        "initial_discovery": "Static Vue site -> client-side API virtual-host discovery -> Strapi admin initialization metadata",
+        "key_constraint_or_mechanism": "Strapi reset-token object filtering in Bookshelf Sync.first; plugin-install argument handling; SSH-only access to loopback Laravel; Ignition 2.5.1 file-wrapper and PHAR gadget path",
+        "attack_path": "Frontend/API discovery -> Strapi reset flow -> plugin install -> strapi SSH foothold -> User Flag -> SSH local forwarding -> Laravel debug/log disclosure -> Ignition PHAR deserialization -> Root Flag",
+        "incremental_learning_value": "A classic multi-service chain combining API/virtual-host discovery, password-reset logic, framework-specific command injection, SSH tunneling and PHP dependency-gadget deserialization. Engineering behavior is verified, but player-side exploit stages are not yet accepted.",
+        "confidence": "engineering_runtime_ci_passed_player_side_full_chain_pending"
+      },
+      "skill_mapping_stage": "implemented_components_player_chain_e2e_pending",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "configured",
+      "e2e_ci_workflow": ".github/workflows/horizontall-lab.yml",
+      "e2e_ci_evidence": "",
+      "e2e_ci_commit": "",
+      "challenge_slugs": [
+        "challenges/horizontall-stage-one/Horizontall.md",
+        "challenges/horizontall-stage-two/Follow-up Assessment.md"
+      ]
+    },
+    {
       "id": "imagery",
       "path": "labs/imagery",
       "track": "web",
