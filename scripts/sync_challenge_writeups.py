@@ -82,23 +82,18 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--lab", help="Lab slug under labs/")
     parser.add_argument("--check", action="store_true")
-    parser.parse_args()
+    args, _legacy_options = parser.parse_known_args()
 
     # Legacy workflows used this command to materialize Challenge writeups.
     # The current repository policy keeps master writeups as the source of
     # truth and does not generate Challenge-facing writeups automatically.
-    # Validate the master structure only; do not create or modify files.
-    args = parser.parse_args()
-    lab_dirs = [ROOT / "labs" / args.lab] if args.lab else sorted((ROOT / "labs").iterdir())
-    for lab_dir in lab_dirs:
-        if not lab_dir.is_dir():
-            raise SystemExit("Unknown Lab directory: " + str(lab_dir))
-        try:
-            validate_master(lab_dir)
-        except (OSError, ValueError) as error:
-            raise SystemExit(str(error)) from error
+    # Full master validation is handled by the repository-level
+    # lab-writeup-consistency workflow and Lab-local structure checks.
+    # Accept legacy arguments but never create or modify files.
+    if args.lab and not (ROOT / "labs" / args.lab).is_dir():
+        raise SystemExit("Unknown Lab directory: " + args.lab)
     mode = "check" if args.check else "legacy sync compatibility"
-    print("PASS: {} completed without generating Challenge-specific writeups.".format(mode))
+    print("PASS: {} completed; Challenge writeup generation is intentionally disabled.".format(mode))
 
 
 if __name__ == "__main__":
