@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate Horizontall-specific Challenge copy, knowledge checks and Flag mapping."""
+"""Validate Horizontall-specific Challenge copy, knowledge checks and Flag order."""
 from __future__ import annotations
 
 import json
@@ -9,7 +9,6 @@ from pathlib import Path
 LAB_ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = LAB_ROOT.parents[1]
 MANIFEST = json.loads((LAB_ROOT / "flags/releases/0.1.0.json").read_text(encoding="utf-8"))
-MAPPING = json.loads((LAB_ROOT / "writeup-challenges.json").read_text(encoding="utf-8"))
 
 CHALLENGES = {
     "horizontall-stage-one": REPO_ROOT / "challenges/horizontall-stage-one/Horizontall.md",
@@ -104,7 +103,6 @@ def parse_quiz(block: str, path: Path, index: int) -> tuple[str, str, str, str]:
 
 
 def main() -> None:
-    declared = MAPPING["challenges"]
     for challenge_id, path in CHALLENGES.items():
         text = path.read_text(encoding="utf-8")
         frontmatter, _ = split_frontmatter(text, path)
@@ -147,10 +145,8 @@ def main() -> None:
             if expected_item[0] == "flag":
                 answers.append(actual[3])
 
-        expected_ids = declared.get(challenge_id)
-        if expected_ids is None:
-            raise SystemExit(f"Missing Flag mapping for {challenge_id}")
-        expected_flag_answers = [FLAG_IDS[name] for name in expected_ids]
+        expected_flag_ids = [item[3] for item in expected if item[0] == "flag"]
+        expected_flag_answers = [FLAG_IDS[name] for name in expected_flag_ids]
         if answers != expected_flag_answers:
             raise SystemExit(f"{path}: Flag answers do not match the declared Flag mapping")
 
