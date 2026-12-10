@@ -18,8 +18,8 @@ save_login_diagnostic() {
     || printf '%s\n' "$LOGIN" > /var/log/rocketchat-login-last.json
 }
 
-for attempt in $(seq 1 30); do
-  LOGIN=$(curl --connect-timeout 5 --max-time 15 -sS -X POST -H 'Content-Type: application/json' \
+for attempt in $(seq 1 15); do
+  LOGIN=$(curl --connect-timeout 2 --max-time 5 -sS -X POST -H 'Content-Type: application/json' \
     --data "{\"user\":\"$ADMIN_USER\",\"password\":\"$ADMIN_PASS\"}" \
     "$BASE/api/v1/login" 2>/dev/null || true)
   ADMIN_ID=$(printf '%s' "$LOGIN" | jq -r '.data.userId // empty' 2>/dev/null || true)
@@ -27,16 +27,16 @@ for attempt in $(seq 1 30); do
   if [ -n "$ADMIN_ID" ] && [ -n "$ADMIN_TOKEN" ]; then
     break
   fi
-  sleep 2
+  sleep 1
 done
 
 if [ -z "$ADMIN_ID" ] || [ -z "$ADMIN_TOKEN" ]; then
   save_login_diagnostic
-  curl --connect-timeout 5 --max-time 15 -sS -X POST -H 'Content-Type: application/json' \
+  curl --connect-timeout 2 --max-time 5 -sS -X POST -H 'Content-Type: application/json' \
     --data "{\"organizationType\":\"community\",\"organizationName\":\"Blunder Tiffin\",\"country\":\"US\",\"language\":\"en\",\"adminUsername\":\"$ADMIN_USER\",\"adminEmail\":\"michael@office.paper\",\"adminPassword\":\"$ADMIN_PASS\",\"adminName\":\"Michael Scott\"}" \
     "$BASE/api/v1/setup" >/var/log/rocketchat-setup.log 2>&1 || true
-  for attempt in $(seq 1 30); do
-    LOGIN=$(curl --connect-timeout 5 --max-time 15 -sS -X POST -H 'Content-Type: application/json' \
+  for attempt in $(seq 1 15); do
+    LOGIN=$(curl --connect-timeout 2 --max-time 5 -sS -X POST -H 'Content-Type: application/json' \
       --data "{\"user\":\"$ADMIN_USER\",\"password\":\"$ADMIN_PASS\"}" \
       "$BASE/api/v1/login" 2>/dev/null || true)
     ADMIN_ID=$(printf '%s' "$LOGIN" | jq -r '.data.userId // empty' 2>/dev/null || true)
@@ -44,7 +44,7 @@ if [ -z "$ADMIN_ID" ] || [ -z "$ADMIN_TOKEN" ]; then
     if [ -n "$ADMIN_ID" ] && [ -n "$ADMIN_TOKEN" ]; then
       break
     fi
-    sleep 2
+    sleep 1
   done
 fi
 
@@ -57,7 +57,7 @@ fi
 
 api() {
   local response status
-  response=$(curl --connect-timeout 5 --max-time 15 -sS -w '\n__HTTP_STATUS__:%{http_code}' \
+  response=$(curl --connect-timeout 2 --max-time 5 -sS -w '\n__HTTP_STATUS__:%{http_code}' \
     -H "X-User-Id: $ADMIN_ID" -H "X-Auth-Token: $ADMIN_TOKEN" \
     -H 'Content-Type: application/json' "$@")
   status="${response##*__HTTP_STATUS__:}"
