@@ -72,6 +72,8 @@ workflow = (ROOT / ".github/workflows/paper-smoke.yml").read_text(encoding="utf-
 web_smoke = (LAB / "tests/web-smoke.sh").read_text(encoding="utf-8")
 user_e2e = (LAB / "tests/user-e2e.sh").read_text(encoding="utf-8")
 full_e2e = (LAB / "tests/full-e2e.sh").read_text(encoding="utf-8")
+web_e2e = (LAB / "tests/web-e2e.sh").read_text(encoding="utf-8")
+wait_health = (LAB / "tests/wait-for-health.sh").read_text(encoding="utf-8")
 entry_services = (LAB / "start-system-services.sh").read_text(encoding="utf-8")
 healthcheck = (LAB / "healthcheck.sh").read_text(encoding="utf-8")
 bot_package = json.loads((LAB / "bot/package.json").read_text(encoding="utf-8"))
@@ -89,7 +91,12 @@ assert "ROCKETCHAT_PASSWORD=" in web_smoke
 assert "file ../hubot/.env" in web_smoke and "file ../user.txt" in web_smoke
 assert "RECOVERED_CREDENTIAL_FILE" in web_smoke and "RECOVERED_CREDENTIAL_FILE" in user_e2e
 assert "RECOVERED_CREDENTIAL_FILE" in full_e2e and "paperadmin$attempt" in full_e2e
+assert "web-smoke.sh" in web_e2e and "user-e2e.sh" in web_e2e
+assert "org.freedesktop.Accounts" not in wait_health and "docker inspect" in wait_health
 assert "DWIGHT_PASSWORD" not in workflow and "RECOVERED_CREDENTIAL_FILE" in workflow
+assert "Replace target with a fresh instance for Local Authority" in workflow
+assert "Run Office Archive E2E from a fresh target" in workflow
+assert "Run Local Authority full path E2E from a fresh target" in workflow
 assert "ADMIN_USER" in (LAB / "tests/polkit-run.sh").read_text(encoding="utf-8")
 root_check = (LAB / "tests/polkit-root-check.sh").read_text(encoding="utf-8")
 assert "ADMIN_USER" in root_check and "sudo -S -p '' id -u" in root_check
