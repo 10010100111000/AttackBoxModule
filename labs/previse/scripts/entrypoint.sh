@@ -42,6 +42,8 @@ fi
 
 cd /var/www/html
 zip -qr /opt/previse/siteBackup.zip . -x 'siteBackup.zip'
+cd /opt/previse/backup-extra
+zip -q /opt/previse/siteBackup.zip deployment-notes.txt
 php /opt/previse/scripts/init_db.php
 ssh-keygen -A
 mysqladmin --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -pprevise-training-db-2026 shutdown
