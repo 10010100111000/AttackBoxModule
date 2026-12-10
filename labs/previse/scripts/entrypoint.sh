@@ -38,6 +38,7 @@ fi
 cd /var/www/html
 zip -qr /opt/previse/siteBackup.zip . -x 'siteBackup.zip'
 php /opt/previse/scripts/init_db.php
+ssh-keygen -A
 mysqladmin --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -pprevise-training-db-2026 shutdown
 
 exec /usr/bin/supervisord -n -c /etc/supervisor/supervisord.conf
