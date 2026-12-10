@@ -61,7 +61,7 @@ def main():
             export = export_info.value
             export_data = Path(export.path()).read_bytes()
             assert b"ttpwebtest" in export_data
-            assert b"\\t" in export_data
+            assert b"\t" in export_data
 
             page.get_by_role("link", name="LOG OUT").click()
             page.wait_for_url("**/login.php", timeout=10000)
