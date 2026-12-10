@@ -65,6 +65,7 @@ assert not (ROOT / "docs/research/HTB_PAPER_SOURCE_AUDIT.md").exists()
 assert not (ROOT / "docs/research/HTB_PAPER_IMPLEMENTATION_REPORT.md").exists()
 
 dockerfile = (LAB / "Dockerfile").read_text(encoding="utf-8")
+assert dockerfile.rstrip().endswith('ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]')
 entrypoint = (LAB / "entrypoint.sh").read_text(encoding="utf-8")
 bot_env = (LAB / "bot/.env").read_text(encoding="utf-8")
 workflow = (ROOT / ".github/workflows/paper-smoke.yml").read_text(encoding="utf-8")
