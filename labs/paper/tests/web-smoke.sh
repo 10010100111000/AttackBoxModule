@@ -43,7 +43,7 @@ test -n "$AUTH_TOKEN"
 dm=$(curl --noproxy '*' -fsS --resolve "chat.office.paper:80:$TARGET_IP" \
   -H "X-User-Id: $USER_ID" -H "X-Auth-Token: $AUTH_TOKEN" \
   -H 'Content-Type: application/json' -X POST \
-  --data '{"username":"recyclops"}' "$CHAT_HTTP/api/v1/im.open")
+  --data '{"username":"recyclops"}' "$CHAT_HTTP/api/v1/im.create")
 ROOM_ID=$(printf '%s' "$dm" | jq -r '.room._id // .roomId // empty')
 test -n "$ROOM_ID"
 
