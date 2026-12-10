@@ -25,6 +25,16 @@ Add both names to the player's hosts file, pointing to the Lab target:
 - The privileged validator invokes system Python and setuptools 78.1.0.
 - SSH, cron, Nginx, PHP-FPM and Flask run inside the same target container.
 
+## Measured footprint
+
+Measured by the dedicated GitHub Actions run on the Ubuntu 24.04 runner after the target became healthy:
+
+- Compressed Docker image size reported by Docker: **402,476,234 bytes** (about 384 MiB).
+- Idle runtime memory: **76.86 MiB**.
+- Idle process count: **14 PIDs**.
+
+These are CI-runner measurements, not resource guarantees for every host or runtime configuration.
+
 ## Fidelity
 
 The public site and portal behavior are reconstructed from the retired machine's observable routes, public screenshots and published technical analysis. The original private Flask source is not claimed as an upstream source release. The exposed portal Git repository is generated during the image build and contains a real commit history; it is not a fake endpoint.
@@ -48,7 +58,7 @@ The immutable release is recorded in `flags/releases/0.1.0.json`. The target ima
 
 **Verified**
 
-The dedicated workflow [VariaType build and runtime smoke #48507682950](https://github.com/10010100111000/AttackBoxModule/actions/runs/48507682950) passed on commit `3718761e7a28b2bad0548744e967fc60b43b1925`.
+The dedicated workflow [VariaType build and runtime smoke #48510404613](https://github.com/10010100111000/AttackBoxModule/actions/runs/48510404613) passed on the current Lab branch head `4aea93d6bcd6662787560e7316a7c1dec6858fad`.
 
 The run verifies:
 
