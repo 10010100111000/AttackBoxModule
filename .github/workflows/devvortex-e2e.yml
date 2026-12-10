@@ -31,8 +31,11 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import os, pathlib, re
+          import json, os, pathlib, re
           flag = pathlib.Path("labs/devvortex/flags/user.txt").read_text().strip()
+          version = f"0.0.0-ci.{os.environ['GITHUB_RUN_ID']}"
+          manifest_path = pathlib.Path(f"labs/devvortex/flags/releases/{version}.json")
+          manifest = json.loads(manifest_path.read_text())
           challenge_path = pathlib.Path("challenges/devvortex/Devvortex.md")
           challenge = challenge_path.read_text()
           writeup = pathlib.Path("challenges/devvortex/writeup.md")
@@ -42,6 +45,8 @@ jobs:
           flag_answers = [answer for block in flag_blocks for answer in re.findall(r'(?m)^answer: "([^"]+)"$', block)]
           bound = sorted(str(path) for path in pathlib.Path("challenges").rglob("*.md") if re.search(r"(?m)^lab: devvortex$", path.read_text()))
           assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
+          assert manifest.get("version") == version and manifest.get("flag") == flag, "Flag seed and version Manifest differ"
+          assert manifest.get("format") == "TTP{16-lowercase-base32}", "unexpected version Manifest format"
           assert len(question_blocks) == 7, f"expected 7 guided Questions, got {len(question_blocks)}"
           assert len(flag_blocks) == 1 and flag_answers == [flag], "target Flag and Challenge Flag answer differ"
           assert bound == ["challenges/devvortex/Devvortex.md"], f"unexpected Challenges bound to Devvortex: {bound}"
