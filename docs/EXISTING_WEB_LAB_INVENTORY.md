@@ -9,19 +9,19 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **71 台 Lab**
+- **72 台 Lab**
 - **30 台统一 E2E 通过**
 - **35 台专用完整攻击链 CI 通过**
 - **3 台专用分段利用 E2E 通过**
-- **3 台待完成**
+- **4 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：65 台 `full_chain_ci`、6 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：65 台 `full_chain_ci`、7 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、222 个细分技能**，以 Lab 为单位统计。
-- **65 / 69 台 Web Lab** 已声明细分技能；4 台 Web Lab 仍需映射审计。
+- **66 / 70 台 Web Lab** 已声明细分技能；4 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **90 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
 - **200 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 26 / 31 个主题。
@@ -120,6 +120,8 @@
 
 > 当前快照：PR #217 更新后的 main 候选快照，2026-12-05。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
 
+
+| VariaType | [pre-main-sync CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/48524358073) | 单一 Debian 12 目标；Web 专项「字体交付」与 Linux Privilege Escalation「VariaType」复用同一靶机。Portal 历史凭据修正、测试文件排除、普通交付/Cron 隔离、浏览器和完整玩家侧链均在上一 revision CI 通过；同步 main 后需重跑。原始 Flask 私有源码不可得，重建边界见 Lab README。 |
 
 ## 状态定义
 

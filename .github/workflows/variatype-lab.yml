@@ -1,0 +1,124 @@
+name: VariaType build and runtime smoke
+
+on:
+  push:
+    branches: [lab/htb-variatype]
+    paths:
+      - ".github/workflows/variatype-lab.yml"
+      - "labs/variatype/**"
+      - "challenges/variatype/**"
+      - "challenges/variatype-web/**"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/variatype-lab.yml"
+      - "labs/variatype/**"
+      - "challenges/variatype/**"
+      - "challenges/variatype-web/**"
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the single-container target
+        run: docker build --pull -t variatype-lab:ci labs/variatype
+
+      - name: Start target and configure virtual hosts
+        run: |
+          docker run -d --name variatype-ci --add-host=host.docker.internal:host-gateway -p 18080:80 -p 12222:22 variatype-lab:ci
+          echo "127.0.0.1 variatype.test portal.variatype.test" | sudo tee -a /etc/hosts >/dev/null
+
+      - name: Wait for healthy services
+        shell: bash
+        run: |
+          for attempt in $(seq 1 90); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' variatype-ci)"
+            if [ "$status" = "healthy" ]; then
+              exit 0
+            fi
+            if [ "$status" = "unhealthy" ]; then
+              docker logs variatype-ci
+              exit 1
+            fi
+            sleep 4
+          done
+          docker logs variatype-ci
+          exit 1
+
+      - name: Record target image and idle runtime footprint
+        run: |
+          docker image inspect variatype-lab:ci --format='image_size_bytes={{.Size}}'
+          docker stats --no-stream --format='runtime_memory={{.MemUsage}} runtime_pids={{.PIDs}}' variatype-ci
+
+      - name: Verify pinned vulnerable components and runtime image boundaries
+        run: |
+          docker cp labs/variatype/tests/component_versions.sh variatype-ci:/tmp/component_versions.sh
+          docker exec variatype-ci sh /tmp/component_versions.sh
+
+      - name: Verify ordinary Web workflows and portal hardening
+        env:
+          VARIATYPE_BASE: http://127.0.0.1:18080
+          VARIATYPE_PORTAL_BASE: http://portal.variatype.test:18080
+        run: python3 labs/variatype/tests/smoke.py
+
+      - name: Prepare attacker-side font and browser test environment
+        run: |
+          python3 -m venv .venv-variatype-e2e
+          .venv-variatype-e2e/bin/pip install --disable-pip-version-check --no-cache-dir fonttools==4.50.0 playwright==1.56.0
+          .venv-variatype-e2e/bin/python -m playwright install --with-deps chromium
+
+      - name: Verify normal variable-font generation before scheduled processing
+        env:
+          PYTHON: .venv-variatype-e2e/bin/python
+        run: sh labs/variatype/tests/normal_font_upload.sh
+
+      - name: Verify complete player-side User-to-Root chain
+        env:
+          PYTHON: .venv-variatype-e2e/bin/python
+          VARIATYPE_HTTP_PORT: "18080"
+          VARIATYPE_SSH_PORT: "12222"
+          VARIATYPE_ATTACKER_HOST: host.docker.internal
+          VARIATYPE_ATTACKER_PORT: "18081"
+        run: python3 labs/variatype/tests/player_e2e.py
+
+      - name: Verify scheduled processing preserves generated deliveries
+        env:
+          VARIATYPE_BASE: http://127.0.0.1:18080
+          VARIATYPE_PORTAL_BASE: http://portal.variatype.test:18080
+          EXPECT_GENERATED_DELIVERY: "1"
+        run: python3 labs/variatype/tests/smoke.py
+
+      - name: Verify public and client portal browser workflows
+        env:
+          PYTHON: .venv-variatype-e2e/bin/python
+          VARIATYPE_PUBLIC_URL: http://variatype.test:18080
+          VARIATYPE_PORTAL_URL: http://portal.variatype.test:18080
+          VARIATYPE_SCREENSHOT_DIR: variatype-browser-screenshots
+        run: .venv-variatype-e2e/bin/python labs/variatype/tests/browser_acceptance.py
+
+      - name: Upload browser acceptance screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: variatype-browser-acceptance
+          path: variatype-browser-screenshots/
+          if-no-files-found: ignore
+
+      - name: Verify independent Challenge content and Flag answers
+        run: python3 labs/variatype/tests/flag_consistency.py
+
+      - name: Collect diagnostics on failure
+        if: failure()
+        run: |
+          docker ps -a
+          docker logs variatype-ci || true
+
+      - name: Cleanup
+        if: always()
+        run: docker rm -f variatype-ci || true
