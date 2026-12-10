@@ -61,11 +61,6 @@ api() {
   printf '%s' "$response"
 }
 
-api -X POST "$BASE/api/v1/settings/Accounts_RegistrationForm" \
-  --data '{"value":"Secret URL"}' >/dev/null
-api -X POST "$BASE/api/v1/settings/Accounts_RegistrationForm_SecretURL" \
-  --data "{\"value\":\"$REGISTRATION_SECRET\"}" >/dev/null
-
 BOT_INFO=$(api "$BASE/api/v1/users.info?username=$BOT_USER" 2>/dev/null || true)
 BOT_ID=$(printf '%s' "$BOT_INFO" | jq -r '.user._id // empty' 2>/dev/null || true)
 if [ -z "$BOT_ID" ]; then
