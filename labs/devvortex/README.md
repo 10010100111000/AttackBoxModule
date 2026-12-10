@@ -71,11 +71,7 @@ A successful image build, healthcheck or ordinary smoke test alone is not a full
 - `tests/smoke.sh`: normal HTTP and Joomla disclosure regression checks
 - `tests/vhost-discovery.py`: independent HTTP Host enumeration from the public contact page
 - `exploit.py`: independent network-only player
-- `writeup.md`: Lab-level technical walkthrough and implementation notes
+- `writeup.md`: optional Lab-level attack-chain reference; the player Challenge has its own Writeup
 - `challenges/devvortex/Devvortex.md`: player-facing Challenge with guided Questions and one Flag
 - `challenges/devvortex/writeup.md`: Chinese Challenge-specific walkthrough synchronized with the player Challenge
 - `flags/user.txt`: generated Web Flag seed
-
-## Reconstruction notes
-
-The public agency website is a documented reconstruction from a pinned public Esigned HTML template; implementation provenance and differences from the original private site are recorded in `reports/devvortex/implementation.md`.
