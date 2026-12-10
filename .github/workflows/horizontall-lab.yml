@@ -91,6 +91,8 @@ jobs:
           curl -fsS http://127.0.0.1:18000/ >/dev/null
           test "$(curl -sS -o "$RUNNER_TEMP/profiles-debug.html" -w '%{http_code}' http://127.0.0.1:18000/profiles)" = "500"
           grep -F '/home/developer/myproject/resources/views/profile/index.blade.php' "$RUNNER_TEMP/profiles-debug.html"
+          docker exec horizontall-ci test -s /home/developer/myproject/storage/logs/laravel.log
+          test "$(docker exec horizontall-ci stat -c '%U:%G' /home/developer/myproject/storage/logs/laravel.log)" = "root:root"
           curl -fsS http://127.0.0.1:18000/_ignition/health-check > "$RUNNER_TEMP/ignition-health.json"
           python3 - "$RUNNER_TEMP/ignition-health.json" <<'PY'
           import json, sys
