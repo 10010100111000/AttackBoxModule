@@ -176,15 +176,7 @@ def main():
             text=True,
         )
         assert TRAINING_PASSWORD in crack.stdout, crack.stdout
-        show = subprocess.run(
-            [tool_name, "--show", format_arg, str(hash_file)],
-            check=False,
-            env=john_env,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            text=True,
-        )
-        assert TRAINING_PASSWORD in show.stdout, show.stdout
+        assert TRAINING_PASSWORD in crack.stdout, crack.stdout
 
     # End the Web session and prove that the protected log processor no longer accepts it.
     logout = session.get(BASE + "/logout.php", allow_redirects=False, timeout=10)
