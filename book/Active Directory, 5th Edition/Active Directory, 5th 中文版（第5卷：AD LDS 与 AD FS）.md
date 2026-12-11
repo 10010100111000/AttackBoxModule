@@ -1,28 +1,33 @@
 ---
-summary: Active Directory（第5版·第5卷），全面介绍活动目录轻型目录服务（AD LDS）的应用与部署，以及活动目录联合身份验证服务（AD FS）的企业级单点登录、声明式身份与外部信任体系构建。
+summary: 《Active Directory》第5卷介绍 Active Directory 轻型目录服务（AD LDS）和 Active Directory 联合身份验证服务（AD FS），涵盖实例与分区、架构和管理工具、身份联合、SAML、WS-Federation、信赖方信任与声明规则。
 ---
 
-## 第 20 章 活动目录轻型目录服务
+## 第 20 章 Active Directory 轻型目录服务
 
-在微软发布 Windows 2000 Active Directory 后不久，开发人员和管理员便开始寻求一种独立的 Microsoft LDAP 服务，该服务应类似于 Active Directory，但无需承担其额外开销（例如 DNS 和 FRS 要求、组策略( Group Policy )，以及 Kerberos 和旧版 SAM 互操作性等其他域组件）——基本上，就是一种轻量级、易于设置、可随意使用并在需要时轻松拆除的服务。虽然使用 Active Directory 也能实现这一目的，但往往需要额外的清理和配置工作，而且与 LDAP 功能无关的组件可能会受到干扰，导致整个系统出现故障。
+在 Windows 2000 引入 Active Directory 后不久，开发人员和管理员就开始寻找一种独立的 Microsoft LDAP 目录服务。它需要提供与 Active Directory 类似的目录能力，但不必依赖 DNS、FRS、组策略、Kerberos 和旧版 SAM 互操作等域服务组件。换句话说，他们需要的是一种轻量级服务：部署简单，可以按需使用，并且在不再需要时能够轻松移除。
 
-2003 年 11 月，在 Windows Server 2003 Active Directory 发布后不久，微软在 Web 上发布了活动目录应用程序模式( Active Directory Application Mode ,ADAM )V1.0。这正是开发人员和管理员一直期待的产品：Active Directory Lite。ADAM 允许开发人员和管理员在 Windows XP 或 Windows Server 2003 及更高版本的服务器上使用 Active Directory，而无需将本地主机提升为完整的域控制器( Domain Controller ,DC)。唯一的 DNS 要求是解析主机名。没有 FRS，没有 Kerberos，没有组策略，也没有额外的域组件。事实上，ADAM 可以像普通 Windows 应用程序一样良好运行，既能利用任何可用的 Windows 域身份验证或本地计算机身份验证，也能提供完全特定于应用程序的自身身份验证机制。它在域环境中和独立计算机上同样表现出色。
+虽然也可以使用完整的 Active Directory 实现类似用途，但这通常会带来额外的配置和清理工作。更重要的是，与 LDAP 目录功能无关的域组件可能产生干扰，甚至影响整个系统的正常运行。
 
-ADAM 发布后，微软继续对该产品进行投入，从 Windows Server 2003 R2 起，ADAM 开始随 Windows 捆绑提供。在 Windows Server 2008 中，ADAM 被更名为活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS )，并作为服务器角色可从服务器管理器中安装。这一变化显著提升了 AD LDS 作为管理员可用解决方案的可见性。
+2003 年 11 月，也就是 Windows Server 2003 Active Directory 发布后不久，Microsoft 在网上发布了 Active Directory Application Mode（ADAM）V1.0。这正是开发人员和管理员所需要的产品：一个轻量级的 Active Directory。ADAM 允许在 Windows XP、Windows Server 2003 及更高版本的系统上使用 Active Directory 目录服务，而不必将本地主机提升为完整的域控制器（Domain Controller，DC）。它只要求 DNS 能够解析主机名，不需要 FRS、Kerberos、组策略或其他域组件。
 
-由于这种增强的可见性，大小公司(包括微软)都在构建和部署基于 AD LDS 的应用程序。由于 AD LDS 除了在编程上与 Active Directory 兼容之外，没有任何历史遗留要求的包袱，因此默认情况下，它的开箱即用锁定程度要高得多。Active Directory 遵循“默认开启/启用/开放”的理念，而 AD LDS 则遵循“默认关闭/禁用/封闭”的方法。从安全角度来看，这很棒。另一个巨大的好处是，由于它们的相似性，许多经验丰富的 Active Directory 管理员和开发人员将能够快速熟悉 AD LDS，从而促进管理、管理和监控以及应用程序开发。
+实际上，ADAM 可以像普通 Windows 应用程序一样运行。它既可以使用现有的 Windows 域身份验证或本地计算机身份验证，也可以提供完全独立于应用程序的身份验证机制。无论部署在域环境中还是独立计算机上，ADAM 都可以正常工作。
 
-AD LDS 可以适应无数场景，我们可以用一本小书来讨论这些场景。但是，本章仅旨在介绍 AD LDS 工具集。在整个讨论中，我们通常将 Active Directory 轻型目录服务称为 AD LDS，但有时您可能会看到对 ADAM 的引用，即以前的首字母缩略词。
+ADAM 发布后，Microsoft 继续投入资源改进该产品。从 Windows Server 2003 R2 开始，ADAM 随 Windows 一同提供。到了 Windows Server 2008，ADAM 更名为 Active Directory Lightweight Directory Services（AD LDS），并成为可以通过服务器管理器安装的服务器角色。这一变化让管理员更容易发现和采用 AD LDS。
 
-### 20.1. AD LDS 的常见用途
+随着 AD LDS 的普及，越来越多的组织（包括 Microsoft 自身）开始构建和部署基于 AD LDS 的应用程序。AD LDS 在编程接口上与 Active Directory 兼容，但不需要承担传统域环境中的许多历史包袱。因此，它的默认安全配置更加严格：Active Directory 的许多功能默认处于启用或开放状态，而 AD LDS 则倾向于默认关闭或禁用。从安全角度看，这是一项优势。由于两者的目录模型和接口相似，熟悉 Active Directory 的管理员和开发人员也能够较快掌握 AD LDS，从而开展日常管理、监控和应用程序开发工作。
 
-阅读本章时，您会发现 AD LDS 极其灵活。它引入了许多新功能，使您能够实现传统林可能无法完成的用例。为了让您思考 AD LDS 如何帮助您的组织，让我们花点时间讨论几个常见的部署场景。
+AD LDS 的适用场景非常广泛。本章不会逐一讨论所有可能的应用，而是重点介绍 AD LDS 的工具集及其基本用法。下文通常使用 AD LDS 这一名称；在介绍早期版本或历史功能时，也可能会使用它以前的名称 ADAM。
 
-我们经常看到的第一个场景是将 AD LDS 用作管理员和软件开发人员的测试与开发 LDAP 服务器。AD LDS 可以安装在 Windows 7 上，并以与在服务器上相同的方式使用。管理员通常使用 AD LDS 在模拟 Active Directory 的隔离、可丢弃环境中开发和测试架构扩展。您可以从 [microsoft.com](http://bit.ly/10ePC4z) 下载适用于 Windows 7 的 AD LDS。下载并执行该包后，您可以从控制面板访问“程序和功能”，然后单击“打开或关闭 Windows 功能”来安装 AD LDS，并使本章讨论的管理工具在您的工作站上可用。
+### 20.1 AD LDS 的常见用途
 
-您还可以使用 AD LDS 提供一个统一的虚拟目录，将多个受信任域和林中的用户对象抽象为单一视图，供期望所有用户都位于同一位置的应用程序使用。通过使用本章后面讨论的用户代理，您可以为组织中的每个用户创建用户对象，但依赖现有的 Active Directory 域来存储用户密码。由于 AD LDS 可以在单台服务器上安装多次（尽管每个实例侦听不同的端口），您可能可以为每个具有自定义 LDAP 目录需求的应用程序运行一个 AD LDS 实例，而无需大量服务器或昂贵的第三方虚拟目录产品。
+AD LDS 的灵活性使其能够支持许多传统 Active Directory 林不适合承担的场景。下面介绍几种常见的部署方式。
 
-最后，一些应用程序开始利用 AD LDS 作为轻量级、可复制的多主机配置存储/目录。我们知道许多第三方正在这样做，此外还有各种 Microsoft 产品，例如 Exchange Server 和 Forefront Threat Management Gateway。
+一种常见用途是为管理员和软件开发人员提供测试、开发用的 LDAP 服务器。AD LDS 可以安装在 Windows 7 上，其使用方式与安装在 Windows Server 上基本相同。管理员可以在隔离、可随时丢弃的环境中使用 AD LDS，开发和测试 Active Directory 架构扩展，而不必修改生产目录。适用于 Windows 7 的 AD LDS 可以从 [Microsoft 网站](http://bit.ly/10ePC4z) 下载。下载安装包后，可以通过“控制面板”中的“程序和功能”打开“启用或关闭 Windows 功能”，安装 AD LDS，并启用本章将要介绍的管理工具。
+
+另一个用途是构建统一的虚拟目录，将多个受信任域或林中的用户对象整合为一个视图，供希望从单一目录位置查询用户的应用程序使用。借助本章后面介绍的用户代理（User Proxy），可以在 AD LDS 中为组织内的每个用户创建对应对象，同时继续使用现有 Active Directory 域存储用户密码。由于一台服务器可以安装多个 AD LDS 实例（每个实例监听不同的端口），因此可以为具有自定义 LDAP 目录需求的不同应用分别部署实例，而不必为每个应用准备独立服务器，也无需购买昂贵的第三方虚拟目录产品。
+
+此外，一些应用程序还会使用 AD LDS 作为轻量级、支持多主机复制的配置存储或目录服务。采用这种方式的产品既包括第三方应用，也包括 Exchange Server 和 Forefront Threat Management Gateway 等 Microsoft 产品。
+
 
 ### 20.2. AD LDS 术语
 

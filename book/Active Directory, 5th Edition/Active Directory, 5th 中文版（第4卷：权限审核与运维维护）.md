@@ -1,32 +1,29 @@
 ---
-summary: Active Directory（第5版·第4卷），深度讲解Active Directory安全权限体系、动态访问控制（DAC）与安全审核、Schema架构自定义扩展实施、目录备份灾难恢复与维护，以及域环境版本升级。
+summary: 《Active Directory》第4卷围绕目录安全与运维展开，涵盖权限和审核、动态访问控制、Schema 扩展、备份与恢复、目录维护，以及 Active Directory 版本和功能级别升级。
 ---
 
-## 第 16 章. Active Directory 安全:权限与审核
+## 第 16 章 Active Directory 安全：权限与审核
 
-在 Active Directory 中设置权限与为文件设置权限非常相似。尽管您可能并不在意目录中的每个用户都能读取所有用户的电话号码，但您可能需要存储更敏感的信息并限制对这些信息的访问。当然，读取并不是唯一的问题。您还需要考虑创建、修改和删除权限，而最不希望发生的事情就是心怀不满或聪明的员工找到方法删除某个组织单位中的所有用户。
+在 Active Directory 中配置权限，与为文件系统对象设置权限有相似之处。普通用户能够读取其他用户的电话号码，通常不是什么问题；但目录中也可能保存敏感信息，因此必须限制对这些信息的访问。除了读取权限，还需要考虑创建、修改和删除等操作。管理员尤其需要防止权限配置不当，导致心怀不满或权限过高的员工删除某个组织单位中的大量用户对象。
 
-管理 Active Directory 中的权限并不一定是件令人头疼的事。您可以利用关于继承和复杂性的指导原则设计合理的权限方案，从而使系统管理员的工作轻松许多。Microsoft 提供的图形用户界面( GUI )对于简单任务很有效，但在管理复杂权限时就显得较为繁琐。Active Directory 服务接口( Active Directory Service Interfaces ,ADSI )也支持对 Active Directory 权限的管理，这为您打开了大量机会，使您能够使用脚本来跟踪问题并简单有效地操控访问权限。最后，如果您更倾向于使用图形界面之外的替代方案，Windows PowerShell 和 *DSACLS* 实用工具允许管理员从命令行管理权限。
+Active Directory 权限管理并不一定复杂。只要遵循有关继承和复杂度的基本原则，就可以设计出易于维护的权限方案。Microsoft 提供的图形用户界面（GUI）适合执行简单任务，但处理复杂权限时可能显得繁琐。Active Directory 服务接口（Active Directory Service Interfaces，ADSI）也支持权限管理，因此可以编写脚本来检查问题并调整访问权限。此外，Windows PowerShell 和 `DSACLS` 实用工具也允许管理员通过命令行管理权限。
 
-然而，权限只是故事的一半。如果您允许某个用户修改特定组织单位下某个分支中每个用户的详细信息，您可以使用审核条目来监视该分支内对象和属性的创建、删除和更改。事实上，您可以使用审核来监视 Active Directory 中任何方面的修改。系统会跟踪审核事件的日志记录，然后您可以定期检查这些记录，或使用脚本或第三方工具在出现任何问题时快速向您发出警报。
+不过，权限只是安全管理的一部分。如果允许某个用户修改特定 OU 分支中所有用户的详细信息，还可以配置审核条目，监视该分支内对象和属性的创建、删除及修改。实际上，审核机制可以监视 Active Directory 中的各种更改。系统会将审核事件写入日志，管理员可以定期检查这些记录，也可以使用脚本或第三方工具，在发生异常更改时及时收到警报。
 
-动态访问控制( Dynamic Access Control ,DAC )是 Windows Server 中的一项重要新功能，Active Directory 有助于将其付诸实现。将您的林配置为支持对资源的基于声明的授权以及复合身份和中央访问策略等新功能，这项任务需要 Active Directory 管理员与 IT 组织其他成员以及整个业务部门密切协调。
+动态访问控制（Dynamic Access Control，DAC）是 Windows Server 引入的重要功能，Active Directory 为其提供了必要支持。要让林支持基于声明的资源授权、复合身份和中央访问策略等功能，Active Directory 管理员需要与 IT 组织中的其他团队以及业务部门密切协作。
 
-### 16.1. 权限基础
+### 16.1 权限基础
 
-图 16-1展示了基本架构。每个对象都会在 `nTSecurityDescriptor` 属性中存储一个名为安全描述符( Security Descriptor ,SD)的值。该属性包含描述该对象安全性所需的全部信息,其中包括一个指示安全描述符是否受继承保护的标志,以及两个称为访问控制列表( Access Control List ,ACL)的重要集合,用于存储相关权限。
-
-
-
+图 16-1 展示了 Active Directory 对象的基本安全结构。每个对象都通过 `nTSecurityDescriptor` 属性保存一个安全描述符（Security Descriptor，SD）。该属性包含保护对象所需的信息，包括用于指示安全描述符是否受到继承保护的控制标志，以及两个重要的访问控制列表（Access Control List，ACL）。
 
 ![Active Directory security architecture](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663503.webp)
 
-
 图 16-1. Active Directory 安全架构
 
-第一个 ACL 称为系统访问控制列表( System Access Control List ,SACL),用于定义将触发成功和失败审核消息的权限事件。第二个称为自由访问控制列表( Discretionary Access Control List ,DACL),用于定义用户对该对象、其属性及其子对象所拥有的权限。这两个 ACL 各自包含一组访问控制项( Access Control Entry ,ACE),分别对应单独的审核条目或权限条目。
+第一个 ACL 称为系统访问控制列表（System Access Control List，SACL），用于定义哪些访问事件会触发成功或失败审核。第二个 ACL 称为自主访问控制列表（Discretionary Access Control List，DACL），用于定义用户对对象本身、对象属性及其子对象拥有的访问权限。SACL 和 DACL 都由多个访问控制项（Access Control Entry，ACE）组成，每个 ACE 对应一条审核规则或权限规则。
 
-审核 ACE 和权限 ACE 既可以应用于整个对象,也可以应用于对象的各个属性。这样一来,管理员便可全面控制访问和审核的各个方面。审核 ACE 将在本章后文进一步讨论,但为了便于理解前文所述的其他权限相关主题,我们将在下一节中简要说明权限 ACE。
+审核 ACE 和权限 ACE 既可以作用于整个对象，也可以只作用于对象的特定属性。借助这种机制，管理员可以分别控制对象访问权限和审核范围。本章稍后会详细介绍审核 ACE；在此之前，下一节先介绍权限 ACE，以便理解后续的权限管理主题。
+
 
 #### 权限访问控制条目( ACE )
 
