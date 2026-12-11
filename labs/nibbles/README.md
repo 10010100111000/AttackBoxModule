@@ -34,13 +34,6 @@ Normal features retained from upstream: blog browsing, category navigation, Atom
 
 References: [original root and empty blog](https://0xdf.gitlab.io/2018/06/30/htb-nibbles.html), [independent normal browsing observations](https://jasonlcurby.com/blog/2022/06/19/nibbles-machine-walkthrough-hack-the-box/), [official release archive](https://sourceforge.net/projects/nibbleblog/files/v4.0/).
 
-## Services
-
-| Port | Service |
-|---|---|
-| 22/tcp | OpenSSH |
-| 80/tcp | Apache / PHP / Nibbleblog |
-
 ## Discovery path
 
 1. Inspect the simple home page and its HTML source to discover the CMS directory.
