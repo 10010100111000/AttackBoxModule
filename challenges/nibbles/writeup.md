@@ -39,6 +39,13 @@ Release date: 2014-04-01
 
 由此确认目标运行的是 Nibbleblog 4.0.3。它不是一个只展示欢迎信息的静态页面，后续需要检查 CMS 的管理功能和公开数据目录。
 
+当前重建的 CMS 会生成指向 `nibbles.trytopwn.test` 的绝对链接。若使用浏览器访问，发现页面链接跳转到该主机名时，将目标 IP 加入本地 hosts：
+
+~~~bash
+$ TARGET_IP='<TARGET_IP>'
+$ printf '%s nibbles.trytopwn.test\\n' "$TARGET_IP" | sudo tee -a /etc/hosts
+~~~
+
 ## 2. 枚举 CMS 用户与站点配置
 
 Nibbleblog 将用户和站点配置保存在 XML 文件中。检查公开可访问的用户资料：
