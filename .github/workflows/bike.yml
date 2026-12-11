@@ -21,7 +21,7 @@ jobs:
 
       - name: Generate a fresh random Flag for this CI run
         env:
-          RELEASE_VERSION: 0.0.0-ci.\${{ github.run_id }}
+          RELEASE_VERSION: 0.0.0-ci.${{ github.run_id }}
         run: |
           set -euo pipefail
           python3 scripts/generate_bike_release.py --version "$RELEASE_VERSION"
@@ -121,7 +121,7 @@ jobs:
 
       - name: Web-only Challenge: start directly from the supplied HTTP entry point
         env:
-          EXPECTED_FLAG: \${{ steps.flag.outputs.expected }}
+          EXPECTED_FLAG: ${{ steps.flag.outputs.expected }}
         run: |
           set -euo pipefail
           docker run --rm \
@@ -135,7 +135,7 @@ jobs:
 
       - name: Full Challenge: enumerate all TCP ports, identify services, then exploit HTTP
         env:
-          EXPECTED_FLAG: \${{ steps.flag.outputs.expected }}
+          EXPECTED_FLAG: ${{ steps.flag.outputs.expected }}
         run: |
           set -euo pipefail
           docker run --rm \
