@@ -1,6 +1,14 @@
-# Bike - 单容器复现靶机
+# Bike — 单容器教学靶机
 
-按 Bike.pdf 的服务与漏洞链路搭建的教学环境。**仅限本机隔离网络，禁止公网部署。**
+根据 HTB Bike 的公开页面行为与漏洞资料重建。**仅限本机隔离网络，禁止公网部署。**
+
+## 组件与端口
+
+- Node.js 20
+- Express 4.18.2
+- Handlebars 4.1.1（故意保留受影响版本）
+- HTTP：容器端口 80
+- SSH：容器端口 22，仅提供可枚举的 SSH banner；登录认证已禁用
 
 ## 启动
 
@@ -10,8 +18,7 @@ docker run -d --name bike-lab --restart unless-stopped \
   -p 127.0.0.1:8080:80 -p 127.0.0.1:2222:22 bike-lab
 ```
 
-浏览器访问 `http://127.0.0.1:8080/`。
-SSH 用于端口枚举，监听容器 22 端口，但禁用了登录认证；网站运行在 80 端口。
+浏览器访问 `http://127.0.0.1:8080/`。端口只绑定到宿主机回环地址，不要改为公网监听。
 
 ## 健康检查
 
@@ -21,55 +28,35 @@ docker inspect --format '{{json .State.Health}}' bike-lab
 curl -i http://127.0.0.1:8080/healthz
 ```
 
-正常响应示例：
+正常响应：
 
 ```json
 {"status":"ok","services":{"web":"ok","ssh":"ok"}}
 ```
 
-Dockerfile 的 `HEALTHCHECK` 每 20 秒检测 HTTP /healthz 和 SSH 握手。如果某一服务失效，容器健康状态变成 `unhealthy`。注意：原生 Docker 不会因为 `unhealthy` 自动重启容器；`--restart` 主要处理容器进程退出。
+Dockerfile 的 HEALTHCHECK 检查 HTTP `/healthz` 与 SSH 握手。Docker 原生不会因为容器状态变成 `unhealthy` 就自动重启容器；`--restart` 主要处理容器进程退出。
 
-## 行为核对
+## 正常业务核对
 
 ```bash
 curl -i http://127.0.0.1:8080/
-curl -s -X POST --data-urlencode 'email=test@example.com' http://127.0.0.1:8080/
-curl -i -X POST --data-urlencode 'email={{7*7}}' http://127.0.0.1:8080/
+curl -i -X POST --data-urlencode 'email=test@example.com' http://127.0.0.1:8080/
 ```
 
-PDF 的 `POST /`、`email` 参数与 Handlebars 模板注入已复现。`/root/flag.txt` 由 TTP 的版本化发布流程生成随机 Flag；它不是 HTB 原题的静态 Flag。页面风格相近，非原站点像素级复刻。Node.js / Handlebars 故意使用可兼容旧链路的组合，含已知安全缺陷。请勿升级 Handlebars 后仍期待漏洞成立。
+页面提供单页邮件通知表单。提交普通值后，应用在响应页面中回显该值；该流程不提供真实邮件投递功能。
 
-## 停止、删除
+## Flag
+
+发布版本 `0.1.0` 的 Flag Manifest 位于 `flags/releases/0.1.0.json`，构建种子为 `flags/root.txt`，镜像内目标文件为 `/root/flag.txt`。Manifest、种子和 Challenge 的 Flag 答案必须保持一致。已发布版本不可原地轮换；需要新 Flag 时使用新版本，并在 PR 中提交对应 Manifest、种子和答案。
+
+## 停止与删除
 
 ```bash
 docker rm -f bike-lab
 ```
 
-## 验证完整 SSTI 漏洞链
+## 运行限制
 
-此靶机**故意**使用受影响的 Handlebars 4.1.1（4.1.2 已修复这条利用链），并把 `POST /` 的 `email` 参数直接拼入待编译的模板源码（`server.js` 中的 `render()`）。因此它不只是回显 `{{...}}`，而是会把攻击者的 Handlebars 语法当模板执行。
-
-GitHub Actions 使用独立的 Python 攻击端容器，通过仅供本次 CI 使用的内部 Docker 网络访问靶机；测试端不挂载靶机文件系统，也不使用 Docker socket。CI 会从当前 Challenge 对应的 Flag seed 读取预期答案，并实际通过 HTTP 请求走完 SSTI 到 `/root/flag.txt` 的路径。
-
-本地验证时，启动靶机并将端口绑定到回环地址后执行：
-
-```bash
-EXPECTED_FLAG='TTP{your_local_flag}' python3 verify_ssti.py --url http://127.0.0.1:8080
-```
-
-测试脚本覆盖：
-
-1. 正常邮箱原样回显；
-2. `{{7*7}}` 触发 Handlebars 模板解析错误；
-3. 按 PDF 中的 `constructor` / `process.mainModule` 链访问 `child_process`，验证 `id -un` 返回 `root`；
-4. 通过同一链读取 `/root/flag.txt` 中的**本地模拟 Flag**。
-
-只有上述四项全部通过，才算验证了 PDF 中的完整 SSTI 利用链。脚本默认只接受 `localhost` 或 `127.0.0.1`；只有设置 `ALLOW_INTERNAL_TARGET=1` 时才接受 CI 专用的 `bike-target:80` 内部网络地址。不要把漏洞服务暴露到公网。
-
-> CI 说明：每次端到端工作流都会生成一个新的随机 CI Flag，并在独立攻击端通过 HTTP 实际读取该 Flag。普通 healthcheck 只负责服务可用性，不代替漏洞路径测试。
-
-## CI 与 Flag 发布
-
-- `.github/workflows/bike.yml`：每次运行先生成新的随机 CI Flag，再构建镜像、等待 Web/SSH 健康检查，并启动独立攻击端容器，通过真实 SSTI 请求读取并比对该 Flag。CI 不通过 `docker exec` 进入靶机，也不挂载目标文件系统。
-- `scripts/generate_bike_release.py` 与 `.github/workflows/bike-release.yml`：按版本生成随机 80-bit Flag，保存 Manifest，并同步 `flags/root.txt` 与 Challenge 答案。同一版本重跑会复用原 Flag，新版本才轮换。
-- 普通构建/健康检查与完整 Web 攻击路径分开记录；完整路径只有独立攻击端实际取回正确 Flag 才算通过。
+- Web 进程故意以 root 身份运行，以保留原题的命令执行权限边界；不要将该镜像部署到公网。
+- Handlebars 4.1.1 是漏洞复现条件。升级模板引擎后，不能期待原有利用链继续成立。
+- 原题 Node.js 的精确版本未从可访问的公开资料中确认；Node.js 20 是 TTP 重建环境使用的版本。

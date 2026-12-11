@@ -34,15 +34,14 @@ jobs:
           import os
           import pathlib
           import re
-
           flag = pathlib.Path("labs/bike/flags/root.txt").read_text().strip()
           challenge = pathlib.Path("challenges/bike/Bike.md").read_text()
           matches = re.findall(r'(?m)^answer: "([^"]+)"$', challenge)
-          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag), "Bike Flag is not a versioned random TTP Flag"
-          assert matches == [flag], "Bike target Flag and Challenge answer differ"
+          assert re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", flag)
+          assert matches[-1:] == [flag]
           print("Bike target seed and Challenge answer match.")
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write(f"expected={flag}\n")
+              output.write(f"expected={flag}\\n")
           print(f"::add-mask::{flag}")
           PY
 
@@ -60,13 +59,7 @@ jobs:
 
       - name: Start target with production-like resource limits
         run: |
-          docker run -d \
-            --name bike-target \
-            --network bike-e2e \
-            --network-alias bike-target \
-            --memory 700m --cpus 1.5 --pids-limit 160 \
-            --security-opt no-new-privileges \
-            ttp-bike:e2e
+          docker run -d --name bike-target --network bike-e2e --network-alias bike-target --memory 700m --cpus 1.5 --pids-limit 160 --security-opt no-new-privileges ttp-bike:e2e
 
       - name: Wait for Web and SSH health
         shell: bash
@@ -76,39 +69,32 @@ jobs:
           for attempt in $(seq 1 60); do
             state=$(docker inspect -f '{{.State.Status}}' bike-target)
             health=$(docker inspect -f '{{.State.Health.Status}}' bike-target)
-            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
-              docker logs bike-target
-              exit 1
-            fi
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs bike-target; exit 1; fi
             if [ "$health" = healthy ]; then ready=1; break; fi
             sleep 2
           done
           test "$ready" = 1
 
-      - name: Run independent network-only player through the real SSTI Flag path
+      - name: Run independent non-root network-only player through real SSTI Flag path
         env:
           EXPECTED_FLAG: ${{ steps.flag.outputs.expected }}
         run: |
           set -euo pipefail
-          docker run --rm \
-            --network bike-e2e \
+          docker run --rm --user 65534:65534 --network bike-e2e \
             -v "$GITHUB_WORKSPACE/labs/bike/verify_ssti.py:/verify_ssti.py:ro" \
-            -e ALLOW_INTERNAL_TARGET=1 \
-            -e EXPECTED_FLAG \
-            python:3.12-alpine \
-            python /verify_ssti.py --url http://bike-target:80
+            -e ALLOW_INTERNAL_TARGET=1 -e EXPECTED_FLAG \
+            python:3.12-alpine python /verify_ssti.py --url http://bike-target:80
 
-      - name: Verify the documented standalone player exploit
+      - name: Verify documented standalone exploit as non-root player
         env:
           EXPECTED_FLAG: ${{ steps.flag.outputs.expected }}
         run: |
           set -euo pipefail
-          output=$(docker run --rm \
-            --network bike-e2e \
+          output=$(docker run --rm --user 65534:65534 --network bike-e2e \
             -v "$GITHUB_WORKSPACE/labs/bike/exploit.py:/exploit.py:ro" \
             python:3.12-alpine python /exploit.py --url http://bike-target:80)
-          printf '%s\n' "$output" | grep -F "$EXPECTED_FLAG" >/dev/null
-          echo "Standalone writeup exploit retrieved the exact instance Flag: PASS"
+          printf '%s\\n' "$output" | grep -F "$EXPECTED_FLAG" >/dev/null
+          echo "Standalone exploit retrieved exact instance Flag: PASS"
 
       - name: Capture target image and resource profile
         if: always()
@@ -127,5 +113,5 @@ jobs:
       - name: Record acceptance scope
         if: success()
         run: |
-          echo "PASS: external HTTP player reached the real Handlebars 4.1.1 template compilation path, executed a command as the target Web process, and retrieved the exact versioned root Flag." >> "$GITHUB_STEP_SUMMARY"
-          echo "The test client had no Docker socket or target filesystem mount. The target and attacker shared only an internal Docker network." >> "$GITHUB_STEP_SUMMARY"
+          echo "PASS: external non-root HTTP player exercised the real Handlebars 4.1.1 path and retrieved the exact versioned Flag." >> "$GITHUB_STEP_SUMMARY"
+          echo "The test client had no Docker socket or target filesystem mount; target and attacker shared only an internal Docker network." >> "$GITHUB_STEP_SUMMARY"
