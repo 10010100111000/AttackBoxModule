@@ -674,83 +674,79 @@ Active Directory 支持一系列属性,在启用这些属性后,可将用户上�
 
 以后,如果有人决定还要保护该属性免受域管理员的访问,则需要逐一为每个对象应用针对该组的显式拒绝访问控制项。然而,试图拒绝对域管理员访问目录中数据的做法实际上并不具备可执行性。无论何时,只要域管理员想要再次访问该属性,她自己就可以直接修改 ACL。如果您绝对不能允许域管理员访问这些数据,则需要寻找其他方式来保护数据,例如使用第三方加密,或将数据放置在不属于该域、因而不受域管理员控制的计算机上。
 
-### 16.7. AdminSDHolder 进程
+### 16.7 AdminSDHolder 进程
 
-自 Windows 2000 以来，Active Directory 中有一个后台进程一直令管理员感到困惑，它就是 *AdminSDHolder*。该名称源自 Active Directory 中的一个对象，该对象存储了用于保护敏感对象的安全描述符。敏感对象是指属于以下组的成员的用户、组和计算机：
+从 Windows 2000 开始，Active Directory 就包含一个名为 *AdminSDHolder* 的后台保护机制。管理员经常会对它的工作方式感到困惑。这个名称来自 Active Directory 中的一个对象，该对象保存了用于保护特权对象的安全描述符。
 
-- 账户操作员( Account Operators )
-- 管理员( Administrators )
-- 备份操作员( Backup Operators )
-- 域管理员( Domain Admins )
-- 域控制器( Domain Controllers )
-- 企业管理员( Enterprise Admins )
-- 打印操作员( Print Operators )
-- 只读域控制器( Read-Only Domain Controllers )
-- 复制器( Replicator )
-- 服务器操作员( Server Operators )
-- 架构管理员( Schema Admins )
+受保护对象包括属于以下组成员的用户、组和计算机：
 
-此外，以下对象无论组成员身份如何，均被显式保护：
+- 账户操作员（Account Operators）
+- 管理员（Administrators）
+- 备份操作员（Backup Operators）
+- 域管理员（Domain Admins）
+- 域控制器（Domain Controllers）
+- 企业管理员（Enterprise Admins）
+- 打印操作员（Print Operators）
+- 只读域控制器（Read-Only Domain Controllers）
+- 复制器（Replicator）
+- 服务器操作员（Server Operators）
+- 架构管理员（Schema Admins）
 
-- Administrator
-- krbtgt
+此外，以下两个对象无论属于哪个组，都会被显式保护：
 
-Active Directory 保护这些对象，是为了防止被委派了这些组成员管理权限的用户借此提升特权。这类用户通常是委派管理员，例如帮助台人员。举例来说，如果允许帮助台用户重置 Domain Admins 或 Account Operators 组成员的密码，他就可以重置该用户的密码，然后以该用户身份登录——从而大幅提升帮助台管理员自身的权限。
+- `Administrator`
+- `krbtgt`
 
-*AdminSDHolder* 进程默认每 60 分钟在 PDC 模拟器 FSMO 角色持有者上后台运行一次，并向范围内每个对象应用一个不继承权限的特殊 ACL。该 ACL 存储在域根下 `CN=AdminSDHolder,CN=System` 对象的 `ntSecurityDescriptor` 属性中。
+保护这些对象的目的，是防止拥有组成员管理权限的委派管理员借此提升自身权限。这类委派管理员通常包括帮助台人员。例如，如果帮助台人员可以重置 Domain Admins 或 Account Operators 组成员的密码，就可能重置这些账户的密码，再以相应用户的身份登录，从而获得远高于其原本职责范围的权限。
 
-> **注意**：如果要修改 *AdminSDHolder* 进程的运行频率，可以将 `HKLM\SYSTEM\CurrentControlSet\Services\NTDS\Parameters` 中的 `AdminSDProtectFrequency` 注册表设置（`REG_DWORD`）设置为 `60` 到 `7200`（秒）之间的值。建议保留默认值 `3600` 不变。
+默认情况下，*AdminSDHolder* 进程每隔 60 分钟在持有 PDC 模拟器 FSMO 角色的域控制器上运行一次。它会将一个特殊 ACL 应用到范围内的每个受保护对象，并禁用这些对象的权限继承。该 ACL 保存在域根下的 `CN=AdminSDHolder,CN=System` 对象的 `ntSecurityDescriptor` 属性中。
 
-管理员通常在几种场景中首次遇到此过程。第一种情况是，某用户曾经是管理员，但后来这些权限被撤销。第二种常见场景出现在 Exchange 2010 及更高版本中。如果用户使用日常用户账户执行管理任务（不推荐），则当他们首次尝试为 ActiveSync 连接移动设备时，连接将失败，因为 Exchange 需要额外访问权限，才能在该用户账户下创建一个特殊对象来跟踪该移动设备。
+> **注意**：如果确实需要调整 *AdminSDHolder* 的运行频率，可以修改注册表项 `HKLM\SYSTEM\CurrentControlSet\Services\NTDS\Parameters` 下的 `AdminSDProtectFrequency`（`REG_DWORD`）。该值可设置为 60 至 7200 秒。建议保留默认值 3600 秒。
 
-当对象不再被视为受保护时，并不存在自动“撤销”过程来移除 *AdminSDHolder* 添加的保护。相反，必须手动配置该对象，使其再次继承权限。此外，应将 `adminCount` 属性的值重置为 `0`。
+管理员通常会在以下场景中注意到这一机制。第一种情况是：某个用户曾经属于受保护的管理员组，后来被移出了该组，但对象上的特殊 ACL 仍然存在。第二种情况常见于 Exchange 2010 及更高版本。如果管理员使用日常用户账户执行管理任务（这并不推荐），那么该账户首次尝试通过 ActiveSync 连接移动设备时，可能会遇到失败。原因是 Exchange 需要额外的访问权限，才能在该用户账户下创建用于跟踪移动设备的特殊对象。
 
-通过实施以下最佳实践，可以避免这里讨论的两种场景：为所有管理任务使用第二个用户账户，并将管理员的标准账户视为最小特权账户，就像普通员工账户一样。您也可以修改 *AdminSDHolder* 对象的 ACL，但这样做只会回避糟糕的安全设计。
+当对象不再属于受保护范围时，AdminSDHolder 不会自动撤销此前应用的保护设置。要恢复该对象的正常权限继承，必须手动重新启用继承；同时，还应将其 `adminCount` 属性重置为 `0`。
 
-在某些情况下，您可能希望从 *AdminSDHolder* 中排除前面列出的一些组。Active Directory 允许您将以下组（及其成员）排除在保护之外。一般而言，我们*不*建议您使用这些组，但如果您选择使用它们，并且需要将其成员排除在保护之外，也可以这样做。这些组包括：
+遵循最小特权原则，可以避免前面提到的许多问题：管理员应使用单独的管理账户执行管理任务，而日常账户应保持普通用户权限。虽然也可以直接修改 *AdminSDHolder* 对象的 ACL 来改变保护行为，但这通常是在绕开权限设计问题，而不是解决问题本身。
 
-- 账户操作员( Account Operators )
-- 服务器操作员( Server Operators )
-- 打印操作员( Print Operators )
-- 备份操作员( Backup Operators )
+在某些环境中，管理员可能确实需要将部分组排除在 AdminSDHolder 保护范围之外。Active Directory 允许排除以下组及其成员，但一般不建议采用这种做法：
 
-> **注意**：如果某个用户是这些组之一的成员，同时也是另一个受保护组( Protected Group )的成员，则该用户将继续受 *AdminSDHolder* 保护。
+- 账户操作员（Account Operators）
+- 服务器操作员（Server Operators）
+- 打印操作员（Print Operators）
+- 备份操作员（Backup Operators）
 
-若要排除这些组中的任何一组，需要按照以下步骤使用 ADSI Edit 修改 `dsHeuristics` 属性：
+> **注意**：如果某个用户既属于上述可排除的组，又属于其他受保护组，那么该用户仍然会受到 *AdminSDHolder* 保护。
 
-1. 启动 ADSI Edit（开始→运行→**`adsiedit.msc`**），然后打开配置命名上下文( Configuration Naming Context ,NC )。
+若要排除其中某个组，需要通过 ADSI Edit 修改 `dsHeuristics` 属性：
 
-2. 浏览至 `CN=Windows NT,CN=Services`。
-
+1. 启动 ADSI Edit（“开始”→“运行”→`adsiedit.msc`），然后连接到配置命名上下文（Configuration Naming Context，NC）。
+2. 浏览到 `CN=Windows NT,CN=Services`。
 3. 打开 `CN=Directory Service` 对象的属性。
+4. 如果尚未设置 `dsHeuristics` 属性，则将其设置为 `000000000100000f`；如果该属性已经有值，则保留现有值并继续下一步。
 
-4. 如果 `dsHeuristics` 属性未设置，请将其设置为 `000000000100000f`。如果该属性已设置，则继续下一步。
+   > **警告**：如果 `dsHeuristics` 已经设置了值，切勿直接用上面的默认值覆盖。该属性还会控制其他多项行为。
 
-   > **警告**：如果已设置了值，请勿用步骤 4 中的默认值覆盖 `dsHeuristics` 属性。`dsHeuristics` 还控制着许多其他行为！
+5. `dsHeuristics` 属性的前四个字符分别用于控制是否排除前面列出的四个组。将对应位置设置为 `1` 即可：
 
-5. `dsHeuristics` 属性中的前四个字符分别控制着对先前列出的四个组之一的排除：
+   1. 排除账户操作员（Account Operators）：将第一个字符设为 `1`，例如 `100000000100000f`。
+   2. 排除服务器操作员（Server Operators）：将第二个字符设为 `1`，例如 `010000000100000f`。
+   3. 排除打印操作员（Print Operators）：将第三个字符设为 `1`，例如 `001000000100000f`。
+   4. 排除备份操作员（Backup Operators）：将第四个字符设为 `1`，例如 `000100000100000f`。
 
-   1. 若要排除账户操作员( Account Operators )，请将 `dsHeuristics` 的第一个字符设置为 `1`（例如 `100000000100000f`）。
-   2. 若要排除服务器操作员( Server Operators )，请将 `dsHeuristics` 的第二个字符设置为 `1`（例如 `010000000100000f`）。
-   3. 若要排除打印操作员( Print Operators )，请将 `dsHeuristics` 的第三个字符设置为 `1`（例如 `001000000100000f`）。
-   4. 若要排除备份操作员( Backup Operators )，请将 `dsHeuristics` 的第四个字符设置为 `1`（例如 `000100000100000f`）。
+修改完成后，可能需要手动触发 *AdminSDHolder* 进程，才能立即验证设置是否生效。可以使用 LDP，通过一个*操作属性（Operational Attribute）*触发该后台任务：
 
-完成更改后，您可能需要强制运行 *AdminSDHolder* 进程，以便测试更改。您可以使用 LDP，通过一个 *操作属性( Operational Attribute )* 来调用后台进程：
-
-1. 启动 LDP，然后绑定到主域控制器( Primary Domain Controller ,PDC )模拟器灵活单主机操作( Flexible Single Master Operation ,FSMO )角色持有者。
-2. 打开浏览→修改对话框。
-3. 在“属性”框中输入 `RunProtectAdminGroupsTask`，如图 16-19 所示。
-4. 在“值”框中输入 `1`，然后按 Enter 键。
-5. 将操作改为“替换”。
+1. 启动 LDP，并绑定到持有 PDC 模拟器 FSMO 角色的域控制器。
+2. 打开“浏览”→“修改”对话框。
+3. 在“属性”字段中输入 `RunProtectAdminGroupsTask`，如图 16-19 所示。
+4. 在“值”字段中输入 `1`，然后按 Enter。
+5. 将操作类型改为“替换”。
 6. 单击“运行”。
-
-
-
 
 ![LDP attribute Modify dialog](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663521.webp)
 
-
 图 16-19. LDP 属性修改对话框
+
 
 ### 16.8. 动态访问控制
 

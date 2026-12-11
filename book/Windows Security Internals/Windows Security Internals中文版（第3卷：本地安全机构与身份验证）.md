@@ -4726,57 +4726,57 @@ PS> $credout = Invoke-NtToken $new_token {
 
 让我们通过描述一种针对NTLM身份验证协议的实际攻击来结束本章。这种攻击允许您在不需知道用户密码的情况下，重新利用另一个用户的凭据。
 
-### NTLM中继攻击
+### NTLM 中继攻击
 
-你可能已经注意到NTLM的一个特点：虽然LSA执行认证，但认证令牌的传输依赖于客户端和服务器应用程序。LSA如何确保它在向正确的计算机进行认证？它无法直接做到这一点：它需要客户端和服务器应用程序的帮助。这导致了一个安全漏洞，攻击者可以利用一种称为*NTLM中继*的攻击来利用该漏洞。在本节中，我们将探讨这种攻击以及微软如何尝试修复该漏洞。
+NTLM 有一个值得注意的特点：身份验证由 LSA 执行，但身份验证令牌在网络中的传输依赖客户端和服务器应用程序。LSA 本身无法确认当前令牌最终会被发送到哪台计算机。它需要客户端和服务器应用程序协助完成这一过程。
+
+这种设计带来了一个安全问题：攻击者可以利用*NTLM 中继（NTLM Relay）*，将客户端发往攻击者的身份验证请求转发给另一台服务器。在本节中，我们将分析这一攻击的基本原理，以及 Microsoft 为缓解该问题引入的保护机制。
 
 #### 攻击概述
 
-图13-3展示了NTLM中继攻击的基本设置。
-
-
+图 13-3 展示了 NTLM 中继攻击的基本场景。
 
 ![img](./image/03.PART%20III%20THE%20LOCAL%20SECURITY%20AUTHORITY%20AND%20AUTHENTICATION/Figure13-3.webp)
 
-图13-3：NTLM中继攻击示例
+图 13-3：NTLM 中继攻击示例
 
-涉及三个系统：一台Windows客户端机器、一台Windows服务器和攻击者的机器。攻击者的目标是访问服务器上的SMB文件共享。然而，他们没有成功执行NTLM认证所需的凭据。另一方面，客户端确实拥有合适的凭据，并且由于交互式Windows认证，如果被礼貌地请求，它将在无需用户交互的情况下使用这些凭据。
+这个场景涉及三台计算机：一台 Windows 客户端、一台 Windows 服务器，以及攻击者控制的计算机。攻击者希望访问服务器上的 SMB 文件共享，但自己没有完成 NTLM 身份验证所需的凭据。另一方面，客户端拥有可以访问目标服务器的凭据。由于 Windows 集成身份验证的存在，只要客户端应用程序被请求进行身份验证，它就可能在无需用户交互的情况下自动使用当前凭据。
 
-第一步是攻击者说服客户端机器连接到攻击者的Web服务器。虽然攻击者想要访问SMB，但来自客户端的NTLM认证可以通过任何支持认证的协议进行，包括HTTP。说服客户端建立连接可以简单到在客户端访问的网页中添加一个指向攻击者Web服务器的图片。
+攻击者首先需要诱使客户端连接到自己控制的 Web 服务器。虽然攻击者最终想访问的是 SMB 共享，但客户端发起的 NTLM 身份验证并不局限于 SMB；HTTP 等其他支持身份验证的协议也可以承载 NTLM 令牌。诱使客户端建立连接，有时只需在客户端会访问的网页中嵌入一张指向攻击者 Web 服务器的图片。
 
-攻击者接受客户端的HTTP连接并启动NTLM认证过程，这导致客户端向攻击者发送一个NEGOTIATE令牌❶。攻击者不处理该令牌，而是打开一个到目标SMB服务器的新连接，并将NEGOTIATE令牌传递过去，就好像是他们自己创建的一样❷。
+客户端连接到攻击者的 HTTP 服务后，攻击者启动 NTLM 身份验证流程，客户端随即发送 NEGOTIATE 令牌❶。攻击者不需要解析或验证该令牌，而是建立到目标 SMB 服务器的连接，并将收到的 NEGOTIATE 令牌原样转发给服务器❷。
 
-SMB服务器将响应一个CHALLENGE令牌，攻击者可以将此令牌转发给客户端以继续认证过程❸。客户端应向攻击者的Web服务器响应一个AUTHENTICATE令牌，攻击者可以将其转发给SMB服务器❹。假设服务器接受客户端的凭据，攻击者现在就在不知道用户密码的情况下建立了到SMB服务器的认证连接。
+SMB 服务器返回 CHALLENGE 令牌。攻击者将该令牌转发给客户端，以继续身份验证流程❸。客户端随后向攻击者的 Web 服务器发送 AUTHENTICATE 令牌；攻击者再将它转发给 SMB 服务器❹。
 
-这种攻击是一个严重的安全问题。微软已尝试实施各种修复措施，主要是通过向NTLM添加更多功能。然而，这些修复的问题在于它们是自愿选择的，出于向后兼容性的原因：NTLM和SMB是太老的协议，某些客户端和服务器不支持新功能。尽管如此，让我们讨论Windows如何缓解该漏洞。
+如果 SMB 服务器接受客户端提供的凭据，攻击者就成功建立了一个以客户端身份通过身份验证的 SMB 连接，而整个过程中攻击者并不知道用户的密码。
 
-#### 活动服务器挑战
+这种攻击会造成严重的安全风险。Microsoft 尝试通过向 NTLM 添加更多功能来缓解问题。不过，由于 NTLM 和 SMB 都是历史悠久的协议，出于向后兼容的考虑，部分新功能需要客户端和服务器主动选择使用，并不能在所有环境中强制启用。下面介绍 Windows 提供的几种缓解机制。
 
-执行NTLM中继攻击的最简单方式是认证回受害者的机器。例如，在图13-3中，HTTP客户端和SMB服务器可以位于同一台Windows机器上。如果该机器既是客户端又是服务器，认证凭据将始终有效。
+#### 活动服务器质询
 
-为了修复这种攻击，Windows开始维护一个当前活动服务器挑战的表，如果CHALLENGE令牌包含由同一机器发出的服务器挑战，则拒绝创建AUTHENTICATE令牌。两台机器之间发生碰撞的可能性很小，但使用随机的8字节挑战，这种情况很少发生。
+最简单的一种 NTLM 中继方式，是将身份验证中继回受害者自己的计算机。例如在图 13-3 中，HTTP 客户端和 SMB 服务器可能运行在同一台 Windows 计算机上。如果该计算机同时充当客户端和服务器，那么被中继的凭据就可能在本机上被接受。
 
-#### 签名和密封
+为缓解这种攻击，Windows 会维护一张当前活动服务器质询表。如果 CHALLENGE 令牌中的质询值是由同一台计算机发出的，系统就会拒绝生成相应的 AUTHENTICATE 令牌。
 
-对抗NTLM中继攻击的另一种方法是使包含NTLM认证的外部协议（如SMB）以某种方式依赖认证过程。这归结为使用攻击者唯一不拥有的信息：用户的密码。
+两台不同计算机生成相同质询值的概率很低。由于服务器质询是随机生成的 8 字节值，这种情况通常很少发生。
 
-SSPI API和NTLM支持在AUTHENTICATE令牌中包含一个由用户密码加密的随机生成的会话密钥。然后可以使用此会话密钥生成MIC，文档中称之为*签名*。MIC是使用MakeSignature SSPI API为外部协议生成的，并使用VerifySignature API进行验证。该密钥还可以用于使用EncryptMessage和DecryptMessage API加密和解密任意数据，文档中称之为*密封*。由于攻击者无法在不知道密码的情况下解密会话密钥，因此他们无法生成有效的签名或加密数据来与中继的服务器通信。
+#### 签名与密封
 
-要请求会话密钥，你可以在创建客户端或服务器上下文时，通过 `RequestAttribute` 参数指定 `Confidentiality` 或 `Integrity` 标志。例如，在调用 `New-LsaClientContext` 时，你可以指定以下命令：
+另一种防御 NTLM 中继攻击的方式，是让承载 NTLM 身份验证的外层协议（例如 SMB）与 NTLM 身份验证过程建立密码学关联。这样，攻击者就无法只转发身份验证令牌，而不掌握用户凭据所保护的密钥材料。
 
+SSPI API 和 NTLM 支持在 AUTHENTICATE 令牌中包含一个随机生成的会话密钥，该密钥由用户密码派生的密钥加密。随后，可以使用该会话密钥生成消息完整性代码（Message Integrity Code，MIC），这种操作称为*签名（Signing）*。外层协议可以通过 SSPI 的 `MakeSignature` API 生成签名，并使用 `VerifySignature` API 验证签名。
 
-```
-PS> $client = New-LsaClientContext -CredHandle $credout -RequestAttribute 
-Integrity
-```
+同一个会话密钥还可以用于加密和解密任意数据，这种操作称为*密封（Sealing）*。相应的 SSPI API 是 `EncryptMessage` 和 `DecryptMessage`。由于攻击者无法在不知道用户密码的情况下解密会话密钥，因此无法为中继连接生成有效的签名或加密数据。
 
+创建客户端或服务器上下文时，可以通过 `RequestAttribute` 参数请求会话密钥，并指定 `Confidentiality` 或 `Integrity` 标志。例如，下面的命令在创建客户端上下文时请求完整性保护：
 
-代码清单 13-14 展示了当我们在创建客户端和服务器上下文时指定 `Integrity` 请求属性标志后，客户端的 `AUTHENTICATE` 令牌。
+~~~
+PS> $client = New-LsaClientContext -CredHandle $credout -RequestAttribute Integrity
+~~~
 
+代码清单 13-14 展示了在创建客户端和服务器上下文时请求 `Integrity` 属性后，客户端生成的 AUTHENTICATE 令牌。
 
-
-
-```
+~~~
 <NTLM AUTHENTICATE>
 ❶ Flags      : Unicode, RequestTarget, Signing, NTLM, AlwaysSign,
 ExtendedSessionSecurity, TargetInfo, Version,
@@ -4786,37 +4786,29 @@ Key128Bit, KeyExchange, Key56Bit
 ❷ Session Key: 5B13E92C08E140D37E156D2FE4B0EAB9
 Version    : 10.0.18362.15
 MIC        : 5F5E9B1F1556ADA1C07E83A715A7809F
-```
-
+~~~
 
 *代码清单 13-14：检查 AUTHENTICATE 令牌中的会话密钥*
 
-如输出所示，这在两个重要方面改变了 NTLM 流程。首先，添加了 NTLM `KeyExchange` 标志 ❶。该标志表示客户端已生成会话密钥。标志中还包含了 `Signing`，向服务器表明客户端希望允许基于会话密钥对内容进行签名。如果使用 `Confidentiality` 请求属性标志，则会设置两个 AUTHENTICATE 标志：`Signing` 和 `Sealing`。
+输出显示，启用签名或密封会使 NTLM 流程发生两个重要变化。首先，AUTHENTICATE 令牌中会设置 NTLM 的 `KeyExchange` 标志❶，表示客户端已经生成会话密钥。令牌中还会设置 `Signing` 标志，向服务器表明客户端希望使用会话密钥保护消息完整性。如果请求的是 `Confidentiality`，则 AUTHENTICATE 令牌会同时设置 `Signing` 和 `Sealing` 标志。
 
-如果设置了任一标志，NTLMv2 质询中会包含一个由客户端生成的加密会话密钥 ❷。这是用于所有后续加密操作的基础密钥。该密钥使用 RC4 加密算法以及由用户哈希和 NT 响应派生出的密钥进行加密。
+当其中任一标志被设置时，NTLMv2 质询响应中都会包含一个由客户端生成、经过加密的会话密钥❷。该密钥用于后续的签名和加密操作。它使用 RC4 加密算法加密，密钥则由用户哈希和 NT 响应派生。
 
-如果在启用签名或密封后验证 MIC，你会注意到生成的值不再与 AUTHENTICATE 令牌中的值匹配。这是因为如果加密会话密钥可用，则会使用它来代替基础会话密钥。你可以通过修改 代码清单 13-9 中所示的 `Get-Mic` 函数来修复此行为，添加 代码清单 13-15 中的粗体部分。
+如果此时再验证 MIC，会发现计算结果不再与 AUTHENTICATE 令牌中的 MIC 匹配。这是因为在加密会话密钥可用时，系统会使用它，而不是基础会话密钥。要修正第 13-9 代码清单中的 `Get-Mic` 函数，需要加入以下代码：
 
-
-
-
-```
+~~~
 $session_key = Get-Md5Hmac -Key $Key -Data $Proof
 if ($authToken.EncryptedSessionKey.Count -gt 0) {
     $session_key = Unprotect-RC4 -Key $session_key
 -Data $AuthToken.EncryptedSessionKey
 }
-```
+~~~
 
+*代码清单 13-15：修改 Get-Mic 函数，在计算 MIC 前解密会话密钥*
 
-*代码清单 13-15：修改 Get-Mic 函数以解密会话密钥用于 MIC 计算*
+SSPI 的 `MakeSignature` 和 `VerifySignature` API 分别通过 PowerShell 命令 `Get-LsaContextSignature` 和 `Test-LsaContextSignature` 暴露；`EncryptMessage` 和 `DecryptMessage` 则分别对应 `Protect-LsaContextMessage` 和 `Unprotect-LsaContextMessage`。本章末尾的实战示例会进一步介绍这些加密命令。现在先通过代码清单 13-16 看一个签名操作的简单示例。
 
-`MakeSignature` 和 `VerifySignature` API 通过 `Get-LsaContextSignature` 和 `Test-LsaContextSignature` 命令公开，而 `EncryptMessage` 和 `DecryptMessage` API 则通过 `Protect-LsaContextMessage` 和 `Unprotect-LsaContextMessage` 命令公开。我们将在本章末尾的实战示例中介绍这些加密命令的使用；现在，代码清单 13-16 展示了签名命令的一个简单用法。
-
-
-
-
-```
+~~~
 ❶ PS> $server = New-LsaServerContext -CredHandle $credin
 PS> Update-LsaServerContext $server $client
 PS> Update-LsaClientContext $client $server
@@ -4831,102 +4823,84 @@ True
 
 ❹ PS> Test-LsaContextSignature -Context $server -Message $msg -Signature $sig
 False
-```
-
+~~~
 
 *代码清单 13-16：生成并验证消息签名*
 
-我们首先完成客户端到服务器的身份验证过程，以设置完整性支持 ❶。然后，我们使用客户端身份验证上下文为一个简单的 4 字节消息生成签名 ❷。此过程假设数据正在发送到服务器进行验证；我们可以通过指定不同的身份验证上下文来反转此过程。我们将生成的签名值显示为十六进制。
+首先，我们完成客户端与服务器之间的身份验证，以启用完整性保护❶。随后，客户端身份验证上下文为一个简单的 4 字节消息生成签名❷。这里假设消息将发送给服务器进行验证；如果要反过来验证，只需使用不同的身份验证上下文。生成的签名以十六进制形式显示。
 
-然后，我们使用 `Test-LsaContextSignature` 命令通过服务器身份验证上下文验证签名 ❸。该命令返回一个布尔值，指示签名是否有效。对于此调用，验证返回 `True`。但是，如果我们第二次检查签名 ❹，现在会得到 `False`，表明它不再有效。这是为什么呢？
+接着，使用服务器身份验证上下文调用 `Test-LsaContextSignature`，验证该签名❸。命令返回一个布尔值，表示签名是否有效。第一次验证返回 `True`。但再次验证同一个签名❹时，结果变成了 `False`。原因在于客户端和服务器身份验证上下文都会维护一个*序列号*，初始值为 0。每次执行签名或加密操作时，序列号都会递增。签名中会包含当前序列号，服务器据此检测旧签名是否被重放。
 
-客户端和服务器身份验证上下文维护一个 *序列号*，该序列号从 0 开始，每次签名或加密操作都会递增。生成或验证签名时会自动包含此序列号，服务器可以使用它来检查旧签名是否被重放（例如，攻击者是否试图发送相同的网络数据两次）。
+在代码清单 13-16 中，客户端使用序列号 0 生成签名。服务器第一次验证时，其序列号同样为 0，因此验证成功。验证完成后，服务器的序列号递增为 1。再次提交相同签名时，序列号不再匹配，验证自然失败。
 
-在 代码清单 13-16 的示例中，我们使用序列号 0 生成了客户端的签名。在第一次验证中，服务器的身份验证上下文初始值也为 0，因此验证成功。但是，验证完成后，服务器的序列号递增为 1。因此，当我们再次尝试验证相同的签名时，序列号不再匹配，验证失败。
+用于签名和密封的 RC4 算法存在多项弱点，本书不在此展开。不过，这种机制仍能在一定程度上缓解 NTLM 中继攻击，并在没有其他密钥交换机制的情况下，为外层网络协议提供基本的完整性和机密性保护。
 
-用于签名和密封的 RC4 加密算法存在许多弱点，这些不在本书的讨论范围内。然而，它在一定程度上缓解了 NTLM 中继攻击，并在没有其他密钥交换机制的情况下，为外部网络协议提供了基本的完整性和机密性保护。
+SMB 支持基于身份验证过程生成的签名和加密密钥。不过，由于 RC4 存在弱点，SMB 并不使用 `MakeSignature` 或 `EncryptMessage` API，而是通过 SSPI 的 `QueryContextAttribute` API 提取解密后的会话密钥，再使用自己的加密和完整性检查算法。可以通过客户端或服务器身份验证上下文的 `SessionKey` 属性查询会话密钥，如代码清单 13-17 所示。
 
-SMB支持源自认证过程的签名和加密。然而，由于RC4的弱点，SMB不使用MakeSignature或EncryptMessage API；相反，它通过QueryContextAttribute SSPI API提取解密的会话密钥，并使用自己的加密和完整性检查算法。您可以通过访问客户端或服务器认证上下文上的SessionKey属性来查询会话密钥，如代码清单 13-17所示。
-
-
-
-
-```
+~~~
 PS> $server.SessionKey | Out-HexDump
 F3 FA 3A E0 8D F7 EE 34 75 C5 00 9F BF 77 0E E1
 PS> $client.SessionKey | Out-HexDump
 F3 FA 3A E0 8D F7 EE 34 75 C5 00 9F BF 77 0E E1
-```
+~~~
 
-
-*代码清单 13-17：提取认证上下文的会话密钥*
+*代码清单 13-17：提取身份验证上下文的会话密钥*
 
 #### 目标名称
 
-另一种阻止NTLM中继攻击的技术是在AUTHENTICATE令牌中添加一个标识符，指示NTLM认证所针对的目标名称。由于AUTHENTICATE令牌受MIC保护，而MIC源自用户密码，因此目标名称很难被篡改。
+缓解 NTLM 中继攻击的另一种方法，是在 AUTHENTICATE 令牌中加入目标名称，明确指出本次 NTLM 身份验证原本要连接的服务。由于 AUTHENTICATE 令牌受到 MIC 保护，而 MIC 的密钥材料源自用户凭据，因此攻击者很难篡改这个目标名称。
 
-在我们的NTLM中继示例中，如果客户端启用了目标名称，它可能会将目标名称设置为*HTTP/attacker.domain.local*，其中*HTTP*表示请求的服务类型，*attacker.domain.local*是它正在认证的地址。攻击者可以将AUTHENTICATE令牌传递给SMB服务器，但由于服务器运行不同的服务*CIFS*，并且位于不同的网络地址*fileserver.domain.local*，名称将不匹配，认证将失败。
+回到前面的中继场景。如果客户端启用了目标名称保护，它可能会将目标名称设置为 *HTTP/attacker.domain.local*。其中，*HTTP* 表示请求的服务类型，*attacker.domain.local* 则表示客户端正在连接的服务器地址。攻击者即使将 AUTHENTICATE 令牌转发给 SMB 服务器，服务器实际提供的服务类型是 *CIFS*，主机名又是 *fileserver.domain.local*，因此目标名称不匹配，身份验证就会失败。
 
-要指定目标名称，请在创建客户端认证上下文时设置Target参数：
+创建客户端身份验证上下文时，可以通过 `Target` 参数指定目标名称：
 
-
-```
+~~~
 PS> $client = New-LsaClientContext -CredHandle $credout -Target "HTTP/localhost"
-```
+~~~
 
+目标名称本身可以是任意字符串，但其中的服务类型和网络地址必须符合实际目标。例如，单独使用 *BLAH* 不会被拒绝；但使用 *BLAH/microsoft.com* 时，如果当前服务器并不位于 *microsoft.com*，该名称就会被拒绝。
 
-请注意，目标名称可以完全任意，但服务类型或网络地址不能。例如，名称*BLAH*不会被拒绝，但名称*BLAH/microsoft.com*会被拒绝（除非您恰好运行在*microsoft.com*上的服务器）。名称格式遵循Kerberos认证中使用的服务主体名称（SPN）格式。我们将在下一章描述Kerberos如何使用SPN。
+目标名称采用 Kerberos 使用的 SPN 格式。下一章将进一步介绍 Kerberos 如何使用 SPN。
 
-当您运行NTLM认证时，您现在应该在NTLMv2质询响应块中看到目标名称：
+运行 NTLM 身份验证后，可以在 NTLMv2 质询响应块中看到目标名称：
 
-
-```
+~~~
 TargetName - HTTP/localhost
-```
+~~~
 
+也可以通过服务器身份验证上下文的 `ClientTargetName` 属性读取该值：
 
-您可以使用ClientTargetName属性从服务器认证内容中提取目标名称：
-
-
-```
+~~~
 PS> $server.ClientTargetName
 HTTP/localhost
-```
+~~~
 
-
-目标名称保护的问题在于它必须启用才能生效。默认情况下，客户端不会设置它，SMB服务器也不要求指定它。此外，攻击者可以伪造名称，因为它通常基于某个网络地址。例如，攻击者可能能够污染客户端的DNS缓存或使用其他本地网络攻击来劫持服务器的IP地址。
+目标名称保护只有在客户端和服务器主动启用时才会生效。默认情况下，客户端不会设置目标名称，SMB 服务器也不会要求客户端提供该值。此外，攻击者还可能通过污染客户端 DNS 缓存或其他本地网络攻击，劫持服务器 IP 地址，从而使目标名称检查无法达到预期效果。
 
 #### 通道绑定
 
-我们将讨论的针对NTLM中继的最终保护是*通道绑定*，微软也将其称为*扩展保护认证（EPA）*。通道绑定的目的是在NTLMv2 AUTHENTICATE令牌中添加一个额外的值，MIC将保护该值免受篡改。
+针对 NTLM 中继的最后一种保护机制是*通道绑定（Channel Binding）*，Microsoft 也将其称为*扩展保护身份验证（Extended Protection for Authentication，EPA）*。通道绑定会在 NTLMv2 AUTHENTICATE 令牌中加入一个额外值，并通过 MIC 保护该值，防止其在传输过程中被篡改。
 
-通道绑定不是使用任意名称，而是允许客户端和服务器指定与外部网络协议某些属性相关的二进制令牌。通道绑定的一种常见用途是在*传输层安全（TLS）*中，这是一种通用网络协议，用于加密和验证另一种流式协议。这可以防止加密协议的内容被检查网络流量的人泄露，并能够检测篡改。例如，它用于将HTTP保护为HTTPS。
+与目标名称不同，通道绑定使用的不是任意字符串，而是与外层网络协议属性相关的二进制数据。一个常见应用场景是传输层安全协议（Transport Layer Security，TLS）。TLS 可以为其他流式协议提供加密和身份验证保护，防止网络观察者读取通信内容，也能检测数据是否遭到篡改。例如，HTTPS 就是通过 TLS 保护 HTTP。
 
-在TLS通信中，客户端和服务器可以指定TLS服务器的X.509证书作为通道绑定令牌。TLS协议首先验证证书，确保连接确实建立到目标服务器。然后将NTLM认证绑定到该通道。这可以防止攻击者通过向TLS通道注入数据来劫持认证。如果攻击者将TLS连接重定向到他们自己的服务器，证书将不同，并将使用不同的通道绑定值。
+在 TLS 通信中，客户端和服务器可以将 TLS 服务器的 X.509 证书作为通道绑定数据。TLS 首先验证证书，确认连接的确指向预期服务器，然后将 NTLM 身份验证绑定到该 TLS 通道。如果攻击者将 TLS 连接重定向到自己控制的服务器，该服务器提供的证书就会不同，生成的通道绑定值也会随之不同。
 
-要启用通道绑定，请在客户端和服务器认证上下文中指定ChannelBinding参数：
+要启用通道绑定，需要在客户端和服务器身份验证上下文中指定 `ChannelBinding` 参数：
 
-
-```
+~~~
 PS> $client = New-LsaClientContext -CredHandle $credout -ChannelBinding @(1, 2, 3)
 PS> $server = New-LsaServerContext -CredHandle $credin -ChannelBinding @(1, 2, 3)
-```
+~~~
 
+再次运行 NTLM 身份验证后，通道绑定值就不再全为零，而会出现类似下面的值：
 
-如果您现在运行NTLM认证过程，您会发现通道绑定值（以前全为零）现在具有类似以下的值：
-
-
-```
+~~~
 ChannelBinding - BAD4B8274DC394EDC375CA8ABF2D2AEE
-```
+~~~
 
+`ChannelBinding` 值是 `SEC_CHANNEL_BINDINGS` 结构的 MD5 哈希。该结构包含传递给身份验证上下文的通道绑定数据。只要输入数据相同，计算得到的哈希值就应保持一致。对于 PowerShell 模块中使用的实现，可以运行代码清单 13-18 中的函数计算该哈希：
 
-ChannelBinding值是SEC_CHANNEL_BINDINGS结构的MD5哈希，该结构包括指定给认证上下文的通道绑定数据。对于相同的数据，每次认证的值应该始终相同。对于PowerShell模块中使用的实现，您可以使用代码清单 13-18中的函数来计算哈希。
-
-
-
-
-```
+~~~
 PS> function Get-BindingHash {
     Param(
          [byte[]]$ChannelBinding
@@ -4943,12 +4917,12 @@ PS> function Get-BindingHash {
 }
 PS> Get-BindingHash -ChannelBinding @(1, 2, 3) | Out-HexDump
 BA D4 B8 27 4D C3 94 ED C3 75 CA 8A BF 2D 2A EE
-```
-
+~~~
 
 *代码清单 13-18：计算通道绑定哈希*
 
-与目标名称一样，系统必须主动选择启用此功能。如果服务器未指定通道绑定令牌，则AUTHENTICATE令牌中的通道绑定哈希将不会被检查。仅当服务器指定的通道绑定令牌不匹配时，认证过程才会失败。
+与目标名称保护一样，通道绑定也需要由系统主动启用。如果服务器没有指定通道绑定数据，AUTHENTICATE 令牌中的通道绑定哈希就不会被检查。只有在服务器指定了通道绑定数据，而客户端提供的哈希与之不匹配时，身份验证才会失败。
+
 
 ### 工作示例
 
@@ -6007,72 +5981,73 @@ Kerberos 的一个重大弱点，尤其是对普通用户而言，在于其依�
 
 ### Kerberos 委派
 
-*委派* 使服务能够将用户的凭据转发给另一个服务。这很有用，因为当用户使用 Kerberos 连接到服务时，他们不会向服务提供自己的凭据。相反，他们提供的是使用服务器共享加密密钥加密的票据。服务可以尝试将该票据转发给另一个服务，但由于它不知道新服务的共享加密密钥，因此无法加密该票据，所以新服务不会接受它。
+*委派（Delegation）*允许服务代表用户访问另一个服务。当用户通过 Kerberos 连接到某个服务时，用户并不会把自己的密码交给该服务，而是提供一张使用服务端共享密钥加密的票据。服务无法直接将这张票据转发给另一个服务，因为它不知道目标服务的共享密钥，也就无法为目标服务生成有效票据。
 
-获取新服务加密票据的唯一方法似乎是使用 TGT 向 TGS 发送 TGS-REQ 消息。然而，原始服务只有其自身账户的 TGT，而不是用户的 TGT，并且没有用户的 TGT，服务就无法将用户的凭据转发到指定范围之外。这种行为提供了一项重要的安全措施；如果用户对某个服务进行的任何身份验证都可以被委派给另一个服务，那么很可能很容易获得域的管理员完全访问权限。
+从表面上看，服务似乎只能使用 TGT 向 TGS 发送 TGS-REQ，申请新的服务票据。但服务通常只拥有自身账户的 TGT，而不是用户的 TGT。没有用户的 TGT，服务就无法代表用户向其他服务请求票据。这种限制是一项重要的安全措施：如果任何服务都能将用户身份验证结果委派给任意其他服务，攻击者就可能借此获得域内其他资源的访问权限，甚至进一步危害域环境。
 
-尽管如此，转发凭据仍然是一项有用的功能。例如，假设您有一个企业网络，用户只能通过外部网络经由 Web 服务器访问。如果 Web 服务器能够提供用户的凭据来访问后端系统（如数据库服务器），那将会非常有用。解决此问题的一种方法是让 Web 服务器请求用户的明文凭据，然后使用这些凭据向域进行身份验证，从而获得用户的 TGT。但实际上，从安全角度来看，这是一个糟糕的主意。
+不过，在某些业务场景中，允许服务代表用户访问后端资源又十分有用。例如，企业网络中的用户可能只能通过外部网络访问 Web 服务器，而不能直接连接后端数据库。如果 Web 服务器能够代表用户访问数据库，就可以实现这种多层应用架构。让 Web 服务器收集用户的明文密码，再用这些密码向域进行身份验证，虽然看似可行，但从安全角度并不可取。
 
-因此，为了安全地转发凭据，Kerberos 实现了一个定义的委派过程。客户端可以选择加入委派，允许目标服务代表其使用其身份来请求其他网络服务的票据。Windows 域在用户和计算机的每个账户基础上配置委派。在 GUI 中，当检查账户属性时，您会看到 图 14-7 中显示的委派对话框。
+因此，Kerberos 定义了专门的委派流程。客户端可以选择允许目标服务代表自己请求其他网络服务的票据。Windows 域会在用户账户和计算机账户层面配置委派权限。查看账户属性时，可以在“委派”选项卡中看到图 14-7 所示的设置。
 
 ![img](./image/03.PART%20III%20THE%20LOCAL%20SECURITY%20AUTHORITY%20AND%20AUTHENTICATION/Figure14-7.webp)
 
 图 14-7：GRAPHITE 计算机账户的委派选项卡
 
-图 14-7 显示了委派的三个主要选项。第一个选项（默认）禁用该账户的委派。第二个选项称为 *不受约束的委派*，允许该账户使用身份验证用户的凭据委派到网络上的任何其他服务。第三个选项称为 *受约束的委派*，允许将用户的凭据委派到由允许的 SPN 列表定义的固定服务集合。
+图 14-7 显示了委派设置中的三个主要选项：
 
-让我们深入探讨这两种委派类型的相似之处和不同之处，并了解它们是如何实现的。在以下各节中，我们将修改 Active Directory 服务器中的一些委派设置。这意味着您必须使用在域控制器上具有 SeEnableDelegationPrivilege 的用户账户执行这些操作。通常，只有管理员拥有此特权，因此您应该以域管理员身份运行这些示例。
+1. 默认选项：不允许该账户进行委派。
+2. *不受约束的委派（Unconstrained Delegation）*：允许该账户将通过身份验证的用户身份委派给网络中的任意其他服务。
+3. *受约束的委派（Constrained Delegation）*：只允许将用户身份委派给管理员指定的 SPN 列表中的服务。
+
+下面将分别介绍这两种委派类型的工作方式和区别。接下来的示例会修改 Active Directory 中的委派设置，因此必须使用在域控制器上具有 `SeEnableDelegationPrivilege` 特权的账户执行。通常只有管理员拥有该特权，所以这些示例应以域管理员身份运行。
 
 #### 不受约束的委派
 
-Microsoft 在 Windows 2000 中随原始 Windows Kerberos 实现一起引入了不受约束的委派。这种 Kerberos 委派机制要求客户端选择提供其 TGT 的副本，从而使服务能够委派其凭据。它仅适用于 Kerberos 身份验证，因为用户必须首先使用 Kerberos 协议向服务进行身份验证。图 14-8 概述了不受约束的委派过程。
+Microsoft 在 Windows 2000 的初始 Kerberos 实现中引入了不受约束的委派。这种机制要求客户端主动选择，并将自己的 TGT 副本提供给目标服务，使服务能够继续代表用户请求其他服务票据。由于客户端必须使用 Kerberos 向服务进行身份验证，因此这种委派方式只适用于 Kerberos 身份验证。
+
+图 14-8 概述了不受约束的委派过程。
 
 ![img](./image/03.PART%20III%20THE%20LOCAL%20SECURITY%20AUTHORITY%20AND%20AUTHENTICATION/Figure14-8.webp)
 
 图 14-8：不受约束的委派过程
 
-此图显示客户端通过服务器 *WEB* 上的 HTTP 服务将其凭据委派给服务器 *DB* 上的数据库服务。客户端首先使用其 TGT 向 TGS 发出正常的票据请求，使用 HTTP/WEB.MINERAL SPN ❶。如果目标服务可以使用委派，则返回的票据应设置 OkAsDelegate 标志，这向客户端指示如果愿意，它可以进行委派。
+图中，客户端通过服务器 *WEB* 上的 HTTP 服务，将自己的身份委派给服务器 *DB* 上的数据库服务。
 
-然后，客户端发出第二个请求，以获取一个新的 TGT 发送给 HTTP 服务。客户端通过将目标主体名称指定为 *krbtgt* 用户并在 TGS-REQ 上设置 Forwardable 和 Forwarded 标志来表明其意图 ❷。如果允许委派，TGS 将向客户端返回此新 TGT。
+首先，客户端使用自己的 TGT 向 TGS 请求一张面向 `HTTP/WEB.MINERAL` SPN 的服务票据❶。如果目标服务允许委派，返回的票据会设置 `OK-AS-DELEGATE` 标志，向客户端表明该服务可以接收委派凭据。
 
-客户端随后可以将原始服务票据和TGT打包到AP-REQ消息中，通过HTTP发送给服务器❸。AP-REQ还必须包含加密TGT的会话密钥信息，以便目标服务能够解密。Windows API在委派凭据时支持相互认证，因此服务器会向客户端返回AP-REP❹。
+随后，客户端再次向 TGS 发起请求，要求获取一张新的 TGT，以便将其交给 HTTP 服务。客户端通过将目标主体名称设置为 `krbtgt`，并在 TGS-REQ 中设置 `Forwardable` 和 `Forwarded` 标志，表明自己希望委派凭据❷。如果策略允许，TGS 就会将这张新的 TGT 返回给客户端。
 
-一旦HTTP服务收到AP-REQ，它可以请求LSA为该用户生成令牌。LSA还会将TGT和会话密钥信息保存到新的登录会话中。当HTTP服务需要向数据库服务进行身份验证时，它可以模拟用户的令牌并启动Kerberos认证过程。这意味着用户的TGT将被用来向TGS请求SQL/DB.MINERAL的票据❺。假设服务满足所有策略要求，TGS将返回服务票据❻，LSA会将其作为新的AP-REQ传递给数据库服务❼，从而完成委派。
+接下来，客户端将原始服务票据和新的 TGT 一起打包到 AP-REQ 消息中，通过 HTTP 发送给服务器❸。AP-REQ 还必须包含用于解密 TGT 的会话密钥信息。Windows API 在执行委派身份验证时支持相互身份验证，因此服务器还会向客户端返回 AP-REP❹。
 
-由于委派的TGT通过AP-REQ消息发送，我们应该能够在PowerShell中检查本地认证期间发生的委派过程。认证用户需要注册一个SPN。我们将使用 *alice* 用户，我们在前文“解密 AP-REQ 消息”一节中为其添加了 SPN。首先，我们必须为该用户启用无约束委派。您可以使用GUI启用委派，或者以域管理员身份运行以下Set-ADAccountControl PowerShell命令：
+HTTP 服务收到 AP-REQ 后，可以请求 LSA 为用户创建令牌。LSA 还会将 TGT 和对应的会话密钥信息保存到新的登录会话中。当 HTTP 服务需要访问数据库服务时，就可以模拟用户令牌，并启动 Kerberos 身份验证流程。此时，用户的 TGT 会被用于向 TGS 请求一张面向 `SQL/DB.MINERAL` 的服务票据❺。如果服务满足所有委派策略要求，TGS 就会返回服务票据❻。LSA 再将该票据封装到 AP-REQ 中，并发送给数据库服务❼，从而完成委派。
 
+由于委派 TGT 是通过 AP-REQ 发送的，因此可以使用 PowerShell 检查本地身份验证过程中是否发生了委派。首先，需要为用户配置 SPN。这里使用前文“解密 AP-REQ 消息”一节中已经添加了 SPN 的 *alice* 用户。然后，为该用户启用不受约束的委派。可以通过图形界面完成，也可以在域控制器上以域管理员身份运行以下命令：
 
-```
+~~~
 PS> Set-ADAccountControl -Identity alice -TrustedForDelegation $true
-```
+~~~
 
+可以使用 `Get-ADUser` 或 `Get-ADComputer`（具体取决于账户类型）验证委派是否已启用，如代码清单 14-17 所示。
 
-您可以使用Get-ADUser或Get-ADComputer命令（取决于账户类型）验证委派是否已启用，如代码清单 14-17所示。
-
-
-
-```
+~~~
 PS> Get-ADUser -Identity alice -Properties TrustedForDelegation |
 Select-Object TrustedForDelegation
 TrustedForDelegation
 --------------------
                 True
-```
+~~~
 
+*代码清单 14-17：查询用户的 TrustedForDelegation 属性*
 
-*代码清单 14-17：查询用户的TrustedForDelegation属性*
+接下来，创建客户端身份验证上下文，并请求包含委派票据的 AP-REQ 消息，如代码清单 14-18 所示。
 
-现在，让我们创建一个客户端认证上下文，并请求带有委派票据的AP-REQ消息（代码清单 14-18）。
-
-
-
-```
+~~~
 PS> $credout = New-LsaCredentialHandle -Package "Kerberos" -UseFlag Outbound
 ❶ PS> $client = New-LsaClientContext -CredHandle $credout -Target 
-"HTTP/graphite"-RequestAttribute MutualAuth, Delegate
+"HTTP/graphite" -RequestAttribute MutualAuth, Delegate
 PS> $key = Get-KerberosKey -Password "AlicePassw0rd" -KeyType ARCFOUR_HMAC_MD5
 -NameType SRV_INST -Principal "HTTP/graphite@mineral.local"
-PS> Unprotect-LsaAuthToken -Token $client.Token -Key $key | 
+PS> Unprotect-LsaAuthToken -Token $client.Token -Key $key |
 Format-LsaAuthToken
 <KerberosV5 KRB_AP_REQ>
 Options         : MutualAuthRequired
@@ -6082,18 +6057,15 @@ Server Name     : SRV_INST - HTTP/graphite
 Realm           : MINERAL.LOCAL
 ❷ Flags           : Forwardable, Renewable, PreAuthent, OkAsDelegate, EncPARep
 --snip--
-```
+~~~
 
+*代码清单 14-18：请求 AP-REQ 并显示委派票据*
 
-*代码清单 14-18：请求AP-REQ并显示委派票据*
+这里必须同时指定 `MutualAuth` 和 `Delegate` 标志❶，LSA 才会请求委派 TGT。请注意，生成的票据中设置了 `OkAsDelegate` 标志❷。无论客户端是否请求委派，这个标志都可能出现在票据中；LSA 会结合该标志和委派请求属性，决定是否继续请求 TGT。
 
-我们必须同时指定MutualAuth和Delegate标志❶，以便LSA请求委派的TGT。请注意，生成的票据中设置了OkAsDelegate标志❷。无论客户端是否请求委派，该标志都会存在，因为LSA会将其与委派请求属性结合，以决定是否请求TGT。
+认证器会将新的 TGT 存储在 GSSAPI 校验和中，如代码清单 14-19 所示。
 
-认证器将新的TGT存储为GSSAPI校验和的一部分，如代码清单 14-19所示。
-
-
-
-```
+~~~
 <Authenticator>
 Client Name     : PRINCIPAL - alice
 Client Realm    : MINERAL.LOCAL
@@ -6119,20 +6091,17 @@ Encryption Type : AES256_CTS_HMAC_SHA1_96
 Cipher Text     :
 00000000: 3B 25 F6 CA 18 B4 E6 D4 C0 77 07 66 73 0E 67 9C
 --snip--
-```
+~~~
 
+*代码清单 14-19：带有委派 TGT 的 AP-REQ 认证器*
 
-*代码清单 14-19：带有委派TGT的AP-REQ认证器*
+与代码清单 14-15 中的认证器相比，首先可以看到 `Delegate` 和 `Mutual` 上下文标志都已设置❶。
 
-如果将这个认证器与代码清单 14-15中显示的认证器进行比较，您首先注意到的区别应该是Delegate和Mutual上下文标志都被设置了❶。
+`Delegate` 标志表示认证器的校验和字段中包含了 Kerberos 凭据（KRB-CRED）结构。该结构中包含 TGT 票据❷。可以看到，票据的服务主体是 `krbtgt`❸，因此它是一张 TGT。KRB-CRED 还包含一个额外的加密部分，用于保存与 TGT 对应的会话密钥❹。
 
-Delegate标志表示*Kerberos凭据（KRB-CRED）*结构被打包到Checksum字段中。在KRB-CRED中，我们找到了TGT票据❷。我们可以判断它是一个TGT，因为它是为*krbtgt*主体颁发的❸。KRB-CRED结构还包含一个额外的加密部分，用于保存与TGT配套的会话密钥❹。
+如果身份验证能够完成，服务器就可以获得模拟令牌。此时，LSA 已经拥有足够的信息，允许服务代表提供了委派 TGT 的用户请求其他服务票据。代码清单 14-20 展示了这一过程。
 
-如果我们能够完成认证，就可以获得模拟令牌。LSA现在拥有足够的信息，服务可以代表提供委派TGT的用户请求任何服务票据，如代码清单 14-20所示。
-
-
-
-```
+~~~
 PS> $credin = New-LsaCredentialHandle -Package "Kerberos" -UseFlag Inbound
 PS> $server = New-LsaServerContext -CredHandle $credin
 PS> Update-LsaServerContext -Server $server -Client $client
@@ -6144,130 +6113,116 @@ TOKEN INFORMATION
 Type       : Impersonation
 Imp Level  : Delegation
 --snip--
-```
+~~~
 
+*代码清单 14-20：完成委派身份验证过程*
 
-*代码清单 14-20：完成委派认证过程*
+注意，代码清单 14-20 中的 Token 对象具有 Delegation 模拟级别。某些内核 API 会强制检查这一模拟级别，包括 `SeCreateClientSecurity`。该 API 会捕获调用客户端的令牌，供后续的 `SeImpersonateClient` 内核 API 使用。`SeCreateClientSecurity` 接受一个布尔参数 `ServerIsRemote`。如果该参数为 `TRUE`，而令牌的模拟级别不是 Delegation，API 就无法捕获该令牌。
 
-请注意，代码清单 14-20中的Token对象具有Delegation模拟级别。某些内核API会强制执行此模拟级别，包括SeCreateClientSecurity，它捕获调用客户端的令牌以供SeImpersonateClient内核API后续使用。SeCreateClientSecurity API接受一个布尔类型的ServerIsRemote参数。如果该参数为True，当模拟级别不是Delegation时，API将无法捕获令牌。然而，像SMB这样的知名调用者不会将该参数设置为True。因此，只要登录会话中存在可用凭据，Delegation模拟级别在本地和远程访问中实际上等同于Impersonation级别。
+不过，像 SMB 这样的常见调用者通常不会将该参数设置为 `TRUE`。因此，只要登录会话中存在可用凭据，Delegation 模拟级别在本地和远程访问场景中的实际效果，就可能与 Impersonation 级别相同。
 
-> 注意
+> **注意**
 >
-> *在Windows 10及更高版本中，你可以启用一项名为Credential Guard的功能，它利用虚拟化技术保护用户凭据（包括LSA存储的Kerberos TGT会话密钥），防止特权用户读取LSASS进程内存时泄露这些凭据。由于非约束委派会引入泄露用户TGT会话密钥的机制，因此启用Credential Guard后将无法再使用该功能。*
+> Windows 10 及更高版本支持 Credential Guard。该功能利用虚拟化技术保护用户凭据，包括 LSA 保存的 Kerberos TGT 会话密钥，避免特权用户通过读取 LSASS 进程内存获取这些凭据。由于不受约束的委派需要将用户 TGT 的会话密钥交给服务，因此启用 Credential Guard 后将无法使用这种委派方式。
 
-#### 约束委派
+#### 受约束的委派
 
-微软在Windows 2003中引入了约束委派，也称为*用户服务（S4U）*。其目的是修复非约束委派中的安全弱点：即一旦用户将凭据委派给某个服务，该服务就可以模拟用户访问同一域中的任何其他服务，即使这些服务与原始服务的用途完全无关。
+Microsoft 在 Windows Server 2003 中引入了受约束的委派，也称为*用户服务（Services for User，S4U）*。它的目标是解决不受约束委派中的安全问题：一旦用户将凭据委派给某个服务，该服务就可以代表用户访问同一域中的任意其他服务，即使这些服务与最初请求的服务完全无关。
 
-这使得任何启用非约束委派的服务都成为攻击的绝佳目标。如果你攻陷了该服务，并能说服特权用户将其凭据委派给它，你就有很大机会攻陷整个网络。从技术上讲，用户需要主动选择委派其凭据，但常见的客户端应用程序（如Internet Explorer）默认就会这样做，并且在建立客户端身份验证上下文时始终传递委派请求属性。
+这使得启用了不受约束委派的服务成为极具吸引力的攻击目标。如果攻击者攻陷该服务，并诱使特权用户向其委派凭据，就可能进一步控制网络。虽然从协议角度看，用户需要主动选择是否委派凭据，但常见客户端应用程序（例如 Internet Explorer）可能会默认请求委派，并在创建客户端身份验证上下文时传递委派请求属性。
 
-微软通过允许管理员指定服务可用于委派的显式SPN列表来解决这一安全弱点。例如，管理员可以将前面讨论的HTTP服务限制为仅委派给数据库服务，而不能委派给其他任何服务。
+受约束委派通过允许管理员明确指定 SPN 列表，限制服务可以将用户身份委派到哪些目标。例如，管理员可以将 Web 服务限制为只能委派到指定的数据库服务，而不能访问其他服务。
 
-约束委派可以以三种模式工作：
+受约束委派有三种模式：
 
-- 仅Kerberos委派
-- 协议转换委派
-- 基于资源的委派
+- 仅 Kerberos 委派；
+- 协议转换委派；
+- 基于资源的委派。
 
-我们将在以下各节中依次介绍每种模式。
+以下各节将分别介绍这三种模式。
 
-##### 仅Kerberos委派
+##### 仅 Kerberos 委派
 
-在官方文档中也称为*用户到代理服务（S4U2proxy）*，仅Kerberos委派模式的工作方式与非约束委派非常相似。它要求用户使用Kerberos向中间服务进行身份验证，如图14-9所述。
+仅 Kerberos 委派在文档中称为*用户到代理服务（S4U2proxy）*。它的工作方式与不受约束的委派相似，但只允许将用户身份委派到管理员指定的服务。用户必须先使用 Kerberos 向中间服务完成身份验证，如图 14-9 所示。
 
 ![img](./image/03.PART%20III%20THE%20LOCAL%20SECURITY%20AUTHORITY%20AND%20AUTHENTICATION/Figure14-9.webp)
 
-图14-9：约束仅Kerberos委派概述
+图 14-9：仅 Kerberos 受约束委派概览
 
-虽然这看起来与图14-8非常相似，但存在细微差别。首先，原始用户请求一个普通的HTTP服务服务票证❶，而不是额外的TGT。用户可以将此服务票证打包到AP-REQ消息中并发送给HTTP服务❷。HTTP服务随后希望将用户的身份验证委派给数据库服务，因此它向TGS请求服务票证，并附上自己的TGT。它还将用户用于其自身服务的服务票证附加到TGS-REQ消息中❸。
+该流程与图 14-8 中的不受约束委派相似，但有一个重要区别：用户首先请求的是普通 HTTP 服务票据❶，而不是额外的 TGT。随后，用户将这张服务票据放入 AP-REQ 消息中，并发送给 HTTP 服务❷。
 
-TGS检查该请求。如果用户的服务票证设置了Forwardable标志，并且数据库服务在发起票证请求的账户的允许服务列表中，TGS将使用用户用于HTTP服务的服务票证来生成用于数据库服务的服务票证❹。该服务可以像平常一样将此票证及相关信息打包到AP-REQ消息中，并发送给数据库服务❺。
+HTTP 服务需要代表用户访问数据库服务，因此会向 TGS 请求一张新的服务票据。请求中包含 HTTP 服务自身的 TGT，同时还附带用户用于向 HTTP 服务进行身份验证的服务票据❸。
 
-虽然看起来用户似乎无法控制其凭据的委派，但用户可以通过简单地选择不请求可转发的服务票证来阻止委派。我们稍后将讨论如何取消设置Forwardable标志。
+TGS 会检查请求。如果用户的服务票据设置了 `Forwardable` 标志，并且目标数据库服务位于发起请求的账户所配置的允许服务列表中，TGS 就会使用用户面向 HTTP 服务的票据，生成面向数据库服务的新票据❹。HTTP 服务随后可以像平常一样，将新票据及相关信息打包到 AP-REQ 中，并发送给数据库服务❺。
 
-账户可以委派到的服务的SPN列表存储在Active Directory中用户或计算机账户条目的`msDS-AllowedToDelegateTo`属性中。你可以使用PowerShell中的`Set-ADUser`或`Set-ADComputer`设置此属性，如代码清单 14-21所示。
+用户看似无法控制服务是否委派自己的凭据，但实际上可以通过不请求可转发服务票据来阻止委派。后面将介绍如何取消 `Forwardable` 标志。
 
+账户允许委派到的 SPN 列表保存在 Active Directory 用户或计算机对象的 `msDS-AllowedToDelegateTo` 属性中。可以使用 PowerShell 的 `Set-ADUser` 或 `Set-ADComputer` 命令设置该属性。代码清单 14-21 展示了如何向 *alice* 账户添加一个允许委派的 SPN。
 
-
-
-```
+~~~
 PS> $spns = @{'msDS-AllowedToDelegateTo'=@('CIFS/graphite')}
 PS> Set-ADUser -Identity alice -Add $spns
-```
+~~~
 
+*代码清单 14-21：为 alice 账户添加 msDS-AllowedToDelegateTo 条目*
 
-*代码清单 14-21：为* alice *账户添加新的msDS-AllowedToDelegateTo条目*
+可以使用 `Get-ADUser` 或 `Get-ADComputer` 查询该 SPN 列表，如代码清单 14-22 所示。
 
-要查询SPN列表，请使用`Get-ADUser`或`Get-ADComputer`，如代码清单 14-22所示。
-
-
-
-
-```
+~~~
 PS> Get-ADUser -Identity alice -Properties 'msDS-AllowedToDelegateTo' |
 Select-Object -Property 'msDS-AllowedToDelegateTo'
 msDS-AllowedToDelegateTo
 ------------------------
 {CIFS/graphite}
-```
+~~~
 
+*代码清单 14-22：查询 msDS-AllowedToDelegateTo 属性*
 
-*代码清单 14-22：查询msDS-AllowedToDelegateTo属性*
-
-在此示例中，我们确认可以委派到CIFS/graphite服务。
+在本例中，输出确认该账户可以委派到 `CIFS/graphite` 服务。
 
 ##### 协议转换委派
 
-要求对域进行端到端的Kerberos认证并不总是可行的。例如，如果访问HTTP服务的用户位于公共网络中，无法直接连接到KDC获取服务票据，该怎么办？这时，第二种类型的受约束委派——协议转换委派，在文档中称为*Service for User to Self（S4U2self）*——可能会派上用场。它执行*认证协议转换*，这意味着前端HTTP服务可以使用自身的认证机制进行认证，然后利用该信息，以用户的域凭据为数据库服务构造服务票据，而无需用户了解Kerberos。
+并非所有环境都能使用端到端的 Kerberos 身份验证。例如，用户可能从公共网络访问 HTTP 服务，无法直接连接 KDC 获取服务票据。这种情况下，可以使用另一种受约束委派模式：协议转换委派。它在文档中称为 *Service for User to Self（S4U2self）*。
 
-图14-10展示了使用认证协议转换进行受约束委派的步骤。
+协议转换委派允许前端 HTTP 服务先使用自身支持的身份验证机制验证用户，再根据已验证的用户身份向 Kerberos KDC 请求服务票据。这样，服务就可以使用用户的域身份访问后端数据库，而不要求用户直接使用 Kerberos。
 
-
+图 14-10 展示了使用协议转换的受约束委派流程。
 
 ![img](./image/03.PART%20III%20THE%20LOCAL%20SECURITY%20AUTHORITY%20AND%20AUTHENTICATION/Figure14-10.webp)
 
-图14-10：使用认证协议转换的受约束委派概述
+图 14-10：使用协议转换的受约束委派概览
 
-用户首先向HTTP服务发出请求并提供认证凭据❶。这些凭据不必与我们想要使用的Kerberos凭据相关，所使用的认证协议可以是任何类型，例如基本的HTTP认证。HTTP服务将认证用户映射到域账户，然后向TGS请求一个针对自身的服务票据，并使用该域账户的信息❷。
+首先，用户向 HTTP 服务发出请求并提供身份验证凭据❶。这些凭据不必与 Kerberos 凭据相同；服务可以使用任何适合的身份验证协议，例如基本 HTTP 身份验证。HTTP 服务将已验证的用户映射到一个域账户，然后使用该账户的信息向 TGS 请求一张面向自身的服务票据❷。
 
-TGS收集目标用户的所有详细信息（如其组成员身份），将其放入PAC中，并将服务票据发送回服务。由于票据是针对服务自身的，LSA可以解密票据，提取PAC，并生成一个Token对象。
+TGS 会收集目标用户的详细信息，例如组成员身份，并将这些信息写入 PAC，再把服务票据返回给 HTTP 服务。由于这张票据是发给服务自身的，LSA 可以解密它、提取 PAC，并据此创建 Token 对象。
 
-这个过程可能看起来有些危险。毕竟，它允许你在不要求任何用户认证的情况下凭空请求服务票据。信不信由你，这正是S4U2self的工作方式；但请记住，生成的令牌仅对本地系统有用。LSA已经可以合成包含任意组的令牌并在本地使用，因此这并不会改变系统的安全属性。
+这个过程看起来可能存在风险：服务似乎可以在没有用户提供 Kerberos 凭据的情况下，请求代表用户的服务票据。S4U2self 确实允许这样做，但需要注意，生成的令牌只能在本地系统上使用。LSA 本来就能够在本地创建包含任意组信息的令牌，因此这一点本身并没有改变系统的安全边界。
 
-然而，与合成的本地令牌不同，LSA拥有S4U2self服务票据的副本。如果服务的账户配置了委派，它可以使用S4U2proxy和S4U2self服务票据来为允许的服务请求服务票据❸。然后，它可以将这个新的服务票据打包到AP-REQ中，并使用它来向数据库服务进行认证❹。
+不过，与本地合成的令牌不同，LSA 还持有 S4U2self 服务票据的副本。如果服务账户配置了委派，就可以将该票据与 S4U2proxy 结合使用，为允许的后端服务请求服务票据❸。之后，服务可以将新票据放入 AP-REQ 中，并用它向数据库服务进行身份验证❹。
 
-你可以通过设置`msDS-AllowedToDelegateTo`中的允许SPN列表，并将用户账户控制标志`TrustedToAuthForDelegation`设置为True，来配置S4U2self允许转换到S4U2proxy。你已经在代码清单 14-21中看到了如何修改允许的SPN。你可以使用以下命令设置`TrustedToAuthForDelegation`标志：
+要配置这种协议转换委派，需要设置 `msDS-AllowedToDelegateTo` 中的允许 SPN 列表，并将用户账户控制标志 `TrustedToAuthForDelegation` 设为 `TRUE`。前面已经介绍过如何修改允许的 SPN。下面的命令用于设置 `TrustedToAuthForDelegation` 标志：
 
-
-```
+~~~
 PS> Set-ADAccountControl -Identity alice -TrustedToAuthForDelegation $true
-```
+~~~
 
+可以使用 `Get-ADUser` 或 `Get-ADComputer` 查询该标志，如代码清单 14-23 所示。
 
-要查询该标志的状态，请使用`Get-ADUser`或`Get-ADComputer`，如代码清单 14-23所示。
-
-
-
-
-```
+~~~
 PS> Get-ADUser -Identity alice -Properties TrustedToAuthForDelegation |
 Select-Object -Property TrustedToAuthForDelegation
 TrustedToAuthForDelegation
 --------------------------
                       True
-```
+~~~
 
+*代码清单 14-23：查询 TrustedToAuthForDelegation 标志*
 
-*代码清单 14-23：查询TrustedToAuthForDelegation标志*
+请注意，这里并没有检查是否可以请求最初的 S4U2self 票据。正如前面所述，S4U2self 本身只涉及本地系统安全。如果没有配置 S4U2proxy，计算机就不能在网络请求中使用这些凭据。实际上，即使没有连接到企业网络，Windows 用户也可以通过 `LsaLogonUser` 或 PowerShell 的 `Get-NtToken` 命令请求 S4U 令牌。
 
-你会注意到，我们没有检查是否可以请求初始的S4U2self票据。如前所述，这只是本地系统安全的问题。如果没有配置S4U2proxy，计算机无法在网络请求中使用这些凭据。实际上，Windows上的任何用户都可以使用`LsaLogonUser`或通过`Get-NtToken`命令请求S4U令牌，即使未连接到企业网络。
+代码清单 14-24 展示了当前以 *alice* 身份运行时，如何尝试为另一个用户请求令牌。
 
-代码清单 14-24显示我们当前以*alice*用户身份运行。让我们尝试为另一个用户请求令牌。
-
-
-
-
-```
+~~~
 PS> Show-NtTokenEffective
 MINERAL\alice
 
@@ -6281,28 +6236,26 @@ TOKEN INFORMATION
 Type       : Impersonation
 ❸ Imp Level  : Identification
 --snip--
-```
+~~~
 
+*代码清单 14-24：以普通用户身份请求 S4U2self 令牌*
 
-*代码清单 14-24：以普通用户身份请求S4U2self令牌*
+这里使用带有 `S4U` 参数的 `Get-NtToken` 命令为 *bob* 请求令牌❶。整个过程不需要提供密码。格式化令牌后，可以确认它代表的是 *bob*❷。
 
-在这里，我们使用带有S4U参数的`Get-NtToken`为*bob*用户请求令牌❶。注意，我们不需要指定密码。我们可以通过格式化来确认该令牌确实是针对*bob*的❷。
-
-如果LSA不将令牌限制为Identification级别，这种设计将造成巨大的本地安全漏洞，这会阻止普通用户使用该令牌访问受保护的资源❸。获得Impersonation级别令牌的唯一方法是启用`SeTcbPrivilege`，而默认情况下只有本地*SYSTEM*账户拥有该特权。因此，通常会在*SYSTEM*账户使用的计算机账户上配置`TrustedToAuthForDelegation`，以便它能够以Impersonation级别模拟S4U2self令牌，然后让LSA查询S4U2proxy票据。
+如果 LSA 不将这种令牌限制为 Identification 模拟级别，就会造成严重的本地安全问题。Identification 级别的令牌只能用于查询身份信息，不能代表该用户访问受保护资源❸。要获得 Impersonation 级别的令牌，需要启用 `SeTcbPrivilege`；默认情况下，只有本地 *SYSTEM* 账户拥有该特权。因此，通常会在 SYSTEM 使用的计算机账户上配置 `TrustedToAuthForDelegation`，使其能够以 Impersonation 级别使用 S4U2self 令牌，并让 LSA 继续查询 S4U2proxy 票据。
 
 ##### 基于资源的委派
 
-最后一种受约束的委派类型——基于资源的委派，是在Windows Server 2012中引入的。它并未改变前述的底层委派过程，而是改变了为服务签发可转发票据的条件。该决策不再仅基于请求委派票据的账户，还会考虑所请求的目标SPN。
+最后一种受约束委派模式是基于资源的委派（Resource-Based Constrained Delegation），它从 Windows Server 2012 开始引入。它并没有改变前面介绍的委派协议流程，而是改变了 KDC 判断是否签发可转发票据的依据：除了检查请求委派的账户，还会检查目标资源本身允许哪些主体代表用户进行委派。
 
-用户或计算机对象上的 `msDS-AllowedToActOnBehalfOfOtherIdentity` 属性控制基于资源的委派。此属性是一个安全描述符，其中包含用户可委派到的每个账户的ACE。你可以使用 `Set-ADUser` 或 `Set-ADComputer` PowerShell命令，通过将用户或计算机的可分辨名称指定给 `PrincipalsAllowedToDelegateToAccount` 参数来设置它。在 代码清单 14-25 中，我们将 *GRAPHITE* 计算机账户添加到 *alice* 用户可委派到的账户列表中。
+基于资源的委派由用户或计算机对象上的 `msDS-AllowedToActOnBehalfOfOtherIdentity` 属性控制。该属性保存一个安全描述符，其中包含被允许代表用户访问该资源的账户对应的 ACE。
 
+可以使用 PowerShell 的 `Set-ADUser` 或 `Set-ADComputer` 命令设置该属性，并通过 `PrincipalsAllowedToDelegateToAccount` 参数指定被允许的用户或计算机对象。代码清单 14-25 将 *GRAPHITE* 计算机账户添加到 *alice* 用户允许委派的主体列表中。
 
-
-
-```
+~~~
 PS> Set-ADUser -Identity alice
 -PrincipalsAllowedToDelegateToAccount (Get-ADComputer GRAPHITE)
-PS> Get-ADUser -Identity alice -Properties 
+PS> Get-ADUser -Identity alice -Properties
 PrincipalsAllowedToDelegateToAccount |
 Select-Object PrincipalsAllowedToDelegateToAccount
 PrincipalsAllowedToDelegateToAccount
@@ -6314,44 +6267,40 @@ ConvertTo-NtSecurityDescriptor | Format-NtSecurityDescriptor -Summary
 <Owner> : BUILTIN\Administrators
 <DACL>
 ❷ MINERAL\GRAPHITE$: (Allowed)(None)(Full Access)
-```
-
+~~~
 
 *代码清单 14-25：在用户账户上设置基于资源的委派*
 
-这允许 *GRAPHITE* 计算机账户为 *alice* 用户的某个SPN请求服务票据。`Get-ADUser` 命令会显示目标账户的完整可分辨名称❶，但如果我们从属性中提取安全描述符并格式化它，可以看到在格式化后的DACL中，一个ACE里包含 *MINERAL\GRAPHITE$* SID❷。
+这项设置允许 *GRAPHITE* 计算机账户代表 *alice* 请求其某个 SPN 的服务票据。使用 `Get-ADUser` 查询时，可以看到目标账户的完整 DN❶。如果进一步提取该属性中的安全描述符并将其格式化，就会看到 DACL 中包含一条针对 *MINERAL\GRAPHITE$* SID 的 ACE❷。
 
-当从S4U2self过渡到S4U2proxy时，客户端主体不需要设置 `TrustedToAuthForDelegation` 标志。作为一种控制机制，域控制器会提供两个组SID来指示令牌的来源。表 14-2 显示了这两个SID。
+从 S4U2self 转到 S4U2proxy 时，客户端主体不需要设置 `TrustedToAuthForDelegation` 标志。作为额外的控制机制，域控制器会在令牌中加入两个组 SID，以标记令牌的来源。表 14-2 列出了这两个 SID。
 
-| 名称                                       | SID      | 描述                              |
-| :----------------------------------------- | :------- | :--------------------------------------- |
-| 身份验证机构断言的身份 | S-1-18-1 | 通过身份验证生成的令牌   |
-| 服务断言的身份                  | S-1-18-2 | 通过S4U机制生成的令牌 |
+| 名称 | SID | 描述 |
+| --- | --- | --- |
+| 身份验证机构断言的身份 | S-1-18-1 | 通过身份验证生成的令牌。 |
+| 服务断言的身份 | S-1-18-2 | 通过 S4U 机制生成的令牌。 |
 
-第一个SID表示Token对象是通过向KDC提供身份验证凭据生成的。第二个SID分配给S4U2self或S4U2proxy令牌。安全描述符可以使用这些SID来限制对配置了资源委派的服务的访问，要么仅限于Kerberos委派（获取第一个SID），要么仅限于身份验证协议转换委派（获取第二个）。
+第一个 SID 表示 Token 对象是通过向 KDC 提供身份验证凭据生成的；第二个 SID 则表示该令牌是通过 S4U2self 或 S4U2proxy 生成的。安全描述符可以使用这些 SID 限制对配置了资源委派的服务的访问，例如只允许通过 Kerberos 身份验证获得的令牌访问，或只允许通过协议转换获得的令牌访问。
 
-如果配置不当，委派是一个危险的功能，而且很容易配置错误。这在从S4U2self通过受约束委派过渡到S4U2proxy时尤其明显，因为服务可以模拟域中的任何用户，包括特权用户。为降低此风险，系统可以在账户上将 `AccountNotDelegated` UAC标志设置为True，以阻止其被用于委派场景。在GUI中，此标志称为“账户敏感且无法委派”。你可以使用域管理员账户在域控制器上运行以下PowerShell命令来设置它：
+委派一旦配置不当，就可能造成严重安全问题。尤其是在 S4U2self 与受约束委派结合使用时，服务可能代表域中的任意用户（包括特权用户）请求服务票据。为降低这一风险，可以在账户上设置 `AccountNotDelegated` UAC 标志，阻止该账户被用于委派。在图形界面中，这个选项称为“账户敏感且无法委派”。
 
+可以使用域管理员账户在域控制器上运行以下 PowerShell 命令设置该标志：
 
-```
+~~~
 PS> Set-ADUser -Identity alice -AccountNotDelegated $true
-```
+~~~
 
+代码清单 14-26 展示了该标志如何影响票据。
 
-在 代码清单 14-26 中，我们查看此标志更改了什么以防止委派。
-
-
-
-
-```
+~~~
 ❶ PS> Get-ADUser -Identity alice -Properties AccountNotDelegated |
 Select-Object AccountNotDelegated
 AccountNotDelegated
 -------------------
                True
-PS> $client = New-LsaClientContext -CredHandle $credout -Target 
+PS> $client = New-LsaClientContext -CredHandle $credout -Target
 "HTTP/graphite"
-PS> Unprotect-LsaAuthToken -Token $client.Token -Key $key | 
+PS> Unprotect-LsaAuthToken -Token $client.Token -Key $key |
 Format-LsaAuthToken
 <KerberosV5 KRB_AP_REQ>
 Options         : MutualAuthRequired
@@ -6361,14 +6310,16 @@ Server Name     : SRV_INST - HTTP/graphite
 Realm           : MINERAL.LOCAL
 ❷ Flags           : Renewable, PreAuthent, EncPARep
 --snip--
-```
+~~~
 
+*代码清单 14-26：检查设置 AccountNotDelegated 后的票据标志*
 
-*代码清单 14-26：检查设置了AccountNotDelegated的账户的票据标志*
+首先确认 *alice* 的 `AccountNotDelegated` 已设为 `TRUE`❶，然后为该用户请求服务票据。解密票据后，可以看到 `Forwardable` 标志已经不再出现❷。正如前面所述，如果没有 `Forwardable` 标志，TGS 就会拒绝根据现有服务票据签发新的服务票据，从而阻止委派。
 
-首先，我们确认 *alice* 用户已将 `AccountNotDelegated` 标志设置为True❶。然后，我们为该用户请求服务票据。通过解密它，我们可以看到 `Forwardable` 标志不再存在❷。如前所述，如果未设置 `Forwardable` 标志，TGS将拒绝基于现有服务票据签发新服务票据。这有效地自动阻止了委派。请注意，如果 `Forwardable` 标志已设置，并且你刚刚更改了 `AccountNotDelegated` 标志的值，我建议注销后重新以该用户身份登录，以确保该用户没有缓存的票据。
+如果你刚刚修改了 `AccountNotDelegated` 标志，建议先注销，再重新以该用户身份登录，以确保用户没有继续使用缓存的旧票据。
 
-到目前为止，我们需要为用户或计算机配置SPN，以便KDC选择正确的共享加密密钥。还有一种替代身份验证模式，允许用户在没有SPN的情况下相互进行身份验证。让我们通过讨论如何在不为用户配置SPN的情况下使用Kerberos来结束本章。
+到目前为止，Kerberos 委派示例都需要为用户或计算机配置 SPN，以便 KDC 能够选择正确的共享密钥。还有一种不同的身份验证模式，允许用户在没有为用户配置 SPN 的情况下相互进行身份验证。下一节将介绍这种用户到用户的 Kerberos 身份验证。
+
 
 ### 用户到用户的 Kerberos 认证
 
