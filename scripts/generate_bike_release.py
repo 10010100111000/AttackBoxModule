@@ -18,7 +18,7 @@ VERSION_RE = re.compile(
     r"(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$"
 )
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
-ANSWER_RE = re.compile(r'(?ms)^kind: flag\s*\n.*?^answer: "[^"]+"
+ANSWER_RE = re.compile(r'(?ms)^kind: flag\s*\n.*?^answer: "[^"]+"$')
 
 
 def new_flag() -> str:
