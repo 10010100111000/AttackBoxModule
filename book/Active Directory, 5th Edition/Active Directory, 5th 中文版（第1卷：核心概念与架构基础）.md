@@ -141,7 +141,7 @@ cn=My Group,ou=Pre-Sales,ou=Sales,dc=mycorp,dc=com
 cn=PC1,ou=Pre-Sales,ou=Sales,dc=mycorp,dc=com
 ```
 
-### 2.2. 构建基块
+### 2.2. Active Directory 的基本组成
 
 在介绍了对象的结构与引用方式之后，接下来我们来看 Active Directory 背后的核心概念。
 
@@ -160,7 +160,7 @@ mycorp.com
 └── americas.mycorp.com
 ```
 
-这里，`europe.mycorp.com`、`asia.mycorp.com` 和 `americas.mycorp.com` 都作为 `mycorp.com` 的子域加入，因此共同构成一棵以 `mycorp.com` 为根域的域树。即一棵完整的域树。即使整个环境中只有一个域，它仍然构成一棵域树，只不过这棵域树中只有一个域。
+这里，`europe.mycorp.com`、`asia.mycorp.com` 和 `americas.mycorp.com` 都是 `mycorp.com` 的子域，它们共同构成一棵以 `mycorp.com` 为根域的域树。即使整个环境中只有一个域，也可以将它视为一棵仅包含一个域的域树。
 
 
 
@@ -168,9 +168,9 @@ mycorp.com
 ![The mycorp.com domain tree](./image/2.%20Active%20Directory%20Fundamentals/httpatomoreillycomsourceoreillyimages1663328.webp)
 
 
-图2-2. mycorp.com域树
+图 2-2. mycorp.com 域树
 
-域树简化了资源的管理和访问,因为域树中的所有域都通过*传递信任( Transitive Trust )*隐式地相互信任。在传递信任中,如果域 A 信任域 B,且域 B 信任域 C,则意味着域 A 也信任域 C。图 2-3展示了这一点。更简单地说,*asia.mycorp.com* 的管理员可以允许域树中的任何用户访问其希望开放的 Asia 域中的任何资源。访问资源的用户不必位于同一个域中。
+域树之所以能够简化资源管理与访问，是因为树中的域通过*传递信任（Transitive Trust）*建立了相互信任的关系。如果域 A 信任域 B，而域 B 又信任域 C，那么域 A 也可以通过传递信任接受域 C 的身份验证结果。图 2-3 展示了这种关系。以 `asia.mycorp.com` 为例，该域的管理员可以向同一域树中其他域的用户授予资源访问权限，用户不必与资源位于同一个域中。
 
 
 
@@ -182,21 +182,21 @@ mycorp.com
 
 
 
-信任关系( Trust Relationship )不会危及安全；它们只是为允许访问资源创造条件。实际访问权限仍必须由管理员授予。因此，应避免在资源上向 Everyone 或 Authenticated Users 授予访问权限。一旦建立信任，受信任域中的每个人也将能够访问这些资源。
+信任关系（Trust Relationship）本身并不会自动授予资源访问权限，它只是为跨域访问建立必要的条件。实际访问权限仍由管理员配置。因此，在建立信任关系的环境中，需要谨慎向 Everyone 或 Authenticated Users 等范围较广的主体授予权限，否则受信任域中的用户也可能获得相应的访问权限。
 
 
 
 #### 林
 
-现在您已经了解什么是域树( Domain Tree )，我们可以继续介绍 Active Directory 结构的下一部分：林( Forest )。域树是域的集合，而林是一个或多个域树的集合。这些域树共享同一个架构( Schema )和配置容器( Configuration Container )，并且这些域树整体上通过传递信任( Transitive Trust )连接在一起。只要创建一个域，就形成了一个林。如果向初始域树添加任何域，或添加新的域树，仍然只有一个林。
+理解了域树（Domain Tree）之后，就可以进一步认识 Active Directory 的另一层结构：林（Forest）。域树由一个或多个域组成，林则由一个或多个域树组成。同一林中的域树共享同一套架构（Schema）和配置容器（Configuration Container），并通过传递信任相互连接。创建第一个域时，就已经形成一个林。之后，无论是在原有域树中添加子域，还是创建新的域树，只要它们加入现有林，整个环境仍然属于同一个林。
 
-林以创建的第一个域命名，该域也称为*林根域( Forest Root Domain )*。林根域很重要，因为它具有特殊属性。
+林以最初创建的域命名，这个域称为*林根域（Forest Root Domain）*。林根域具有一些特殊属性，因此在林的设计和管理中具有重要地位。
 
 > [!WARNING]
 >
 > 在 Active Directory 中，永远不能删除林根域。如果尝试删除，林将被彻底破坏且无法恢复。在 Windows Server 2003 及更新版本的 Active Directory 中，可以重命名林根域，但不能更改其作为林根域的状态，也不能让其他域成为根域。
 
-继续介绍 Mycorp 时，我们发现它有一家名为 Othercorp 的子公司。分配给 Othercorp 并供其使用的 DNS 域名是 *othercorp.com*。对于 Othercorp，只需将 *othercorp.com* 树的根创建为现有林的成员；这样，*othercorp.com* 和 *mycorp.com* 便可以共存并共享资源，如图 2-4所示。包含 *mycorp.com* 和 *othercorp.com* 域树的林称为 *mycorp.com* 林，其中 *mycorp.com* 是林根域。
+继续使用 Mycorp 的例子。假设 Mycorp 还有一家名为 Othercorp 的子公司，使用独立的 DNS 域名 `othercorp.com`。可以在现有林中创建以 `othercorp.com` 为根的新域树，使 `othercorp.com` 与 `mycorp.com` 两棵域树共存于同一个林，并在权限允许的情况下共享资源，如图 2-4 所示。这个包含两棵域树的林仍称为 `mycorp.com` 林，其中 `mycorp.com` 是林根域。
 
 
 
@@ -210,33 +210,35 @@ mycorp.com
 >
 > 虽然可以在一个林( Forest )中配置多个域树( Domain Tree )，但在实施此类配置之前，应认真考虑其所有影响。在进行故障排除时，如果正在处理域( Domain ) *othercorp.com* 中的问题，而该林的配置信息却保存在分区 `cn=configuration,dc=mycorp,dc=com` 中，就可能会造成混乱。当引入不熟悉该实现方式的外部资源时，尤其如此。
 
-虽然创建多域树林( Multitree Forest )有正当理由，但我们建议您尽可能简化 Active Directory 设计，并限制为一个域树和尽可能少的域。
+虽然某些场景确实需要在同一个林中部署多棵域树（Multitree Forest），但作者建议尽量简化 Active Directory 的设计，优先使用单棵域树，并尽可能减少域的数量。
 
-新林设计的最佳实践几乎始终是单域林( Single-Domain Forest )。我们在此概述了设计林时的各种多域选项，但通常不建议采用这些选项（包括空根( Empty Root )）。
+对于新建的林，作者通常建议采用单域林（Single-Domain Forest）。本书虽然介绍了多域林的各种设计方案，但一般不建议在没有明确需求时采用这些方案，包括空根域（Empty Root）设计。
 
-各个公司通常会实施自己的林。如果 Othercorp 选择将其 Active Directory 作为单独的林进行部署，则需要在 Mycorp 和 Othercorp 之间使用林信任( Forest Trust )，以便在两个公司之间提供无缝的资源访问。
+不同公司通常会部署各自独立的林。如果 Othercorp 选择建立独立的 Active Directory 林，则可以在 Mycorp 与 Othercorp 之间建立林信任（Forest Trust），为两个公司之间的资源访问提供必要的信任关系。
 
-林信任允许管理员在两个林根域( Forest Root Domain )之间创建单个可传递的单向或双向信任。此信任允许一个林中的所有域信任另一个林中的所有域，反之亦然。
+林信任允许管理员在两个林的林根域之间建立一条可传递的单向或双向信任关系。信任可以延伸至两个林中的各个域；是否双向信任，则取决于所建立的林信任方向。
 
-如果您的业务部门( Business Unit )相互独立，并且实际上希望彼此隔离，则不得将它们合并到单个林中。如果只是为每个业务部门提供各自的域，这些业务部门会觉得自己是自主的且彼此隔离。但是，在 Active Directory 中，这种级别的自主性和隔离只能通过单独的林来实现。如果您需要遵守法规或法律隔离要求，也是如此。最后，一些组织选择将 Microsoft Exchange 部署在单独的资源林( Resource Forest )中，以便处理单独的管理结构和管理需求。
+如果各业务部门（Business Unit）相互独立，并且需要实现真正的安全隔离，就不应将它们合并到同一个林中。为每个部门分别创建域，虽然可以提供一定程度的管理自主性，却不等于它们之间具备独立林所提供的隔离边界。如果组织需要满足法规或法律上的隔离要求，也需要考虑这一点。此外，一些组织会将 Microsoft Exchange 部署在单独的资源林（Resource Forest）中，以满足独立的管理架构和管理需求。
 
-#### 组织单位( Organizational Unit ,OU)
+#### 组织单位（OU）
 
-在介绍完 Active Directory 的大规模视图（域( Domain )、树( Tree )和林( Forest )）后，现在我们来讨论小规模视图。查看 Active Directory 域内部时，你会看到对象的层次结构。该层次结构由可充当容器( Container )的对象和不能充当容器的对象组成。为容纳对象而创建的主要容器类型称为组织单位(OU)。另一种容器类型实际上称为*容器*，也可用于存储对象和容器的层次结构。
+前面从整体上介绍了域、域树和林，下面进一步观察单个域的内部结构。域内的目录对象按照层次结构组织，其中既有可以包含其他对象的容器对象（Container Object），也有不能包含其他对象的叶节点。最常用来组织目录对象的容器类型是组织单位（Organizational Unit，OU）。此外，还有一种对象类直接称为 `container`，同样可以容纳其他对象及下级容器。
 
-尽管二者都能包含庞大的容器和对象层次结构，但组织单位可以对其应用组策略( Group Policy )。（有关组策略的详细信息，请参阅第 11 章。）因此，OU 通常几乎专用于在域内构建对象层次结构。
+这两种对象都可以用于构建层次结构，但 OU 还支持链接组策略（Group Policy），而普通 `container` 对象不支持这一功能（有关组策略的详细说明，请参阅第 11 章）。因此，在域内设计用于日常管理的对象层次结构时，通常优先使用 OU。
 
-让我们用一个示例来说明。假设你是 图 2-2 中 *asia.mycorp.com* 域的管理员。该域中有 500 个用户和 500 个计算机账户。多数日常账户和计算机管理都非常简单，但制造部门目前正在进行重组和大规模招聘；人员不断调入或从外部聘用。你希望授予该组对用户对象的有限自治权，允许其中一位高级管理员管理该组在树中的相应部分。不需要完全隔离安全性，并且制造部门所在的树也不够大，不值得再创建一个域并管理其关联的域控制器( Domain Controller ,DC)。你可以改为在层次结构中创建一个名为 Manufacturing 的组织单位。然后，授予高级工程师对该组织单位的权限，以便在 Manufacturing OU 中创建和删除账户、更改密码以及创建其他组织单位。显然，授予该高级工程师的权限应经过适当调整，使其只能控制该组织单位，而不能控制整个 *asia.mycorp.com* 域树。你可以手动完成此操作，也可以使用控制委派向导( Delegation of Control Wizard )来委派控制，第 16 章将对此进行更深入的讨论。
+例如，假设你负责管理图 2-2 中的 `asia.mycorp.com` 域。这个域包含 500 个用户账户和 500 个计算机账户。平时的账户和计算机管理工作并不复杂，但制造部门正在进行重组和大规模招聘，不断有员工从其他部门调入或从外部入职。你希望为该部门提供有限的管理自主性，允许其中一名高级管理员自行管理部门对应的目录对象。
+
+由于制造部门不需要完全独立的安全边界，规模也不足以专门为它建立一个域并维护相应的域控制器，因此可以在现有域中创建名为 Manufacturing 的 OU。随后，向该高级工程师委派管理这个 OU 所需的权限，使其能够在 Manufacturing OU 中创建和删除账户、更改密码以及创建下级 OU。委派权限时需要明确其作用范围，使该工程师只能管理相应的 OU，而不能管理整个 `asia.mycorp.com` 域。可以手动配置这些权限，也可以使用控制委派向导（Delegation of Control Wizard）。第 16 章将进一步讨论权限委派。
 
 安装 Active Directory 域时，系统会自动创建许多默认容器( Container )和组织单位( Organizational Unit ,OU)，包括 Users 和 Computers 容器以及 Domain Controllers OU。如果尝试新建容器，你会发现，在 Active Directory 用户和计算机( Active Directory Users and Computers ,ADUC) MMC 管理单元中并没有相应的选项。对于组织( Organization )、位置( Locality )和国家/地区( Country )容器对象也是如此。这是有意设计的；在几乎所有情况下，你都应创建组织单位，而不是容器。可以通过脚本和其他 LDAP 工具创建其他类型的容器，但通常并无必要。因此，本书通篇在建议于域内创建层次结构时，始终推荐使用组织单位。毕竟，组织单位只是容器的超集。容器能做的任何事情，组织单位都能做。
 
 #### 全局编录
 
-全局编录( Global Catalog ,GC) 是 Active Directory 中非常重要的一部分，因为它用于执行全林搜索。顾名思义，全局编录是林中所有对象的编录，其中包含每个对象的一部分属性。可以通过端口 3268 上的 LDAP 或端口 3269 上的 LDAP/SSL 访问 GC。全局编录是只读的，不能直接更新。
+全局编录（Global Catalog，GC）是 Active Directory 用于全林搜索的重要机制。顾名思义，它提供了整个林中目录对象的编录，其中包含每个对象的一部分属性。客户端可以通过端口 3268 使用 LDAP 查询全局编录，也可以通过端口 3269 使用 SSL 保护的 LDAP 连接。全局编录的查询接口是只读的，不能通过它直接更新目录对象。
 
-在多域林中，通常首先需要对 GC 执行查询，以定位目标对象。然后，如果要访问对象上可用的所有属性，可以针对该对象所在域的域控制器( Domain Controller ,DC) 执行更定向的查询。
+在多域林中，如果事先不知道对象位于哪个域，可以先查询全局编录，确定目标对象的位置。如果还需要读取全局编录中未包含的其他属性，再向对象所属域的域控制器发起查询。
 
-全局编录中可用的属性是*部分属性集( partial attribute set ,PAS)*的成员。可以使用 Active Directory 架构管理单元等工具，或直接在架构中修改该属性的 `attributeSchema` 对象，来向 PAS 添加属性或从中移除属性。
+全局编录中可用的这组属性称为*部分属性集（Partial Attribute Set，PAS）*。管理员可以通过 Active Directory 架构管理单元等工具，或者修改相应的 `attributeSchema` 对象，将属性加入 PAS 或从 PAS 中移除。
 
 > [!NOTE]
 >
@@ -521,9 +523,9 @@ w32tm /resync /rediscover /nowait
 
 #### 组
 
-Active Directory 支持三种组作用域( Group Scope )：*域本地( Domain Local )*、*全局( Domain Global )*和*通用( Universal )*。这些作用域中的组会根据域功能级别和林功能级别的不同而略有差异。更复杂的是，每个组作用域都可以具有两种类型：*通讯组( Distribution )*和*安全组( Security )*。
+Active Directory 支持三种组作用域（Group Scope）：*域本地（Domain Local）*、*全局（Global）*和*通用（Universal）*。各作用域的具体行为可能随域功能级别和林功能级别有所变化。除了作用域之外，组还具有类型，分为*通讯组（Distribution Group）*和*安全组（Security Group）*。组类型和组作用域是两个不同的概念。
 
-类型是最容易定义的部分。如果类型为通讯组，则登录期间不会将该组的 SID 添加到用户的安全令牌中，因此它不能用于 Windows 安全用途。通讯组通常用作通讯列表（一组用户，可以同时向所有用户发送邮件或即时消息），不过也可以将其用作基于轻型目录访问协议( Lightweight Directory Access Protocol ,LDAP)的应用程序或其他不使用标准 Windows 安全模型的应用程序的安全组。Microsoft Exchange 使用 Active Directory 通讯组来表示通讯列表。相比之下，安全组会在登录期间枚举，用户所属的任何组的 SID 都会添加到用户的安全令牌中。Exchange 也可以将安全组用作通讯列表。
+先看组类型。通讯组的 SID 不会在登录过程中加入用户的安全访问令牌，因此不能直接用于 Windows 的标准访问控制机制。通讯组通常用于邮件或消息分发，使发送者能够一次向组内的多个用户发送邮件或即时消息。不过，对于基于 LDAP 或其他不采用标准 Windows 安全模型的应用程序，也可以由应用程序自行使用通讯组来管理访问权限。Microsoft Exchange 使用 Active Directory 通讯组表示邮件分发列表。安全组则不同：登录时，系统会根据用户的安全组成员资格构建访问令牌，将相应的组 SID 加入令牌。Exchange 同样可以将安全组用于邮件分发。
 
 如果安全主体( Security Principal )所属的组过多，所有支持 Kerberos 的 Windows 版本都会遇到问题。问题在于，安全主体的令牌会变得过大，以致 Windows 无法处理，用户可能会遇到身份验证问题或其他 Kerberos 问题。这种现象通常称为*令牌膨胀( Token Bloat )*。有关令牌大小问题的详细信息，请参阅[此链接](http://support.microsoft.com/kb/327825)。通讯列表和安全组的三种不同作用域源自 Windows NT 的历史遗留以及全局编录( Global Catalog ,GC )的引入。全局组和域本地组是 Windows NT 组的直接继承者；这些组的成员身份只能从创建它们的域中的域控制器( Domain Controller ,DC )上获取。通用组的成员身份既可以从创建它们的域中的域控制器上获取，也可以从林中的所有全局编录上获取。通用组和全局组可用于林中或信任域中任何资源的访问控制列表( Access Control List ,ACL )中。域本地组只能用于创建它们的域中的 ACL。
 
@@ -549,9 +551,9 @@ Active Directory 支持三种组作用域( Group Scope )：*域本地( Domain Lo
 
 尽管此表已经足够清晰，但还需要考虑另一个复杂因素：跨域组成员身份( Cross-Domain Group Membership )。
 
-##### 跨域边界的组成员身份
+##### 跨域组成员资格
 
-所有组的限制如表 2-7 和表 2-8 所示。请注意，尽管通用组可以包含来自不同域的成员，但这些域不能跨越林。所有通用组成员必须来自同一个林。
+各类组的成员资格限制见表 2-7 和表 2-8。需要注意，通用组虽然可以包含来自不同域的成员，但不能跨越林的边界。其成员必须来自同一个林。
 
 表 2-7. 基于组作用域的组成员身份限制
 
@@ -571,7 +573,7 @@ Active Directory 支持三种组作用域( Group Scope )：*域本地( Domain Lo
 | 域全局组 | 是 | 否 | 否 | 否 |
 | 通用组 | 是 | 是 | 是 | 是 |
 
-表 2-7 和表 2-8 需要与表 2-6配合使用。通常情况下,你会先查阅表 2-6,确定某个组可以包含哪些成员(如果存在此类限制),然后再对照表 2-7 和 2-8,从而明确跨域边界时可用的选项。
+表 2-7 和表 2-8 应与表 2-6 结合使用。通常可以先根据表 2-6 确定组能够包含哪些类型的成员，再查阅表 2-7 和表 2-8，确认这些成员是否可以来自其他域。
 
 ##### 组的转换
 
@@ -1196,15 +1198,15 @@ Windows 8 和 Windows Server 2012 客户端支持从存储在活动目录中的�
 
 ## 第 4 章 命名上下文与应用程序分区
 
-由于活动目录( Active Directory )具有分布式特性，因此有必要将数据划分到不同的分区中。如果不使用数据分区，每个域控制器( Domain Controller ,DC )都必须复制林内的所有数据。通常，根据地理或管理需求对数据进行分组是有益的。可以将域视为一个大型数据分区，也称为*命名上下文*( naming context ,NC )。只有对某个域具有权威性的域控制器才需要复制该域内的全部信息，其他域的信息在这些域控制器上并不需要。另一方面，有些活动目录数据必须复制到林内的所有域控制器。活动目录中有三种预定义的命名上下文：
+Active Directory 是一种分布式目录服务，因此需要将目录数据划分为不同的分区。如果不进行划分，林中的每台域控制器都必须复制全部目录数据。按照地理位置或管理需求对数据进行组织，可以避免不必要的复制。域可以视为一个大型目录分区，也称为*命名上下文（Naming Context，NC）*。对于某个域，只有负责该域的域控制器才需要保存其完整的目录数据，而另一些属于整个林的数据，则需要复制到林中的所有域控制器。Active Directory 提供以下三类预定义的命名上下文：
 
 - 每个域的*域命名上下文*( Domain naming context )
 - 林的*配置命名上下文*( Configuration naming context )
 - 林的*架构命名上下文*( Schema naming context )
 
-每种命名上下文代表不同类型的活动目录数据。配置命名上下文( Configuration NC )保存与林配置（或林级应用程序配置）相关的数据，例如表示命名上下文、LDAP 策略、站点( Site )、子网( Subnet )、Microsoft Exchange 等的对象。架构命名上下文( Schema NC )包含可存储在活动目录中的数据类型所对应的对象类和属性定义集合。林中的每个域还有一个域命名上下文( Domain NC )，其中包含该域特定的数据——例如用户、组、计算机等。
+每类命名上下文分别存储不同类型的目录数据。配置命名上下文（Configuration NC）保存整个林的配置信息，以及林级应用程序的配置，例如命名上下文、LDAP 策略、站点（Site）、子网（Subnet）和 Microsoft Exchange 配置等相关对象。架构命名上下文（Schema NC）保存 Active Directory 所支持的对象类与属性的定义。林中的每个域则各自拥有一个域命名上下文（Domain NC），用于保存该域的用户、组、计算机等目录对象。
 
-从 Windows Server 2003 活动目录开始，Microsoft 扩展了命名上下文的概念，允许使用称为*应用程序分区*( application partition )的用户自定义分区。应用程序分区可以包含除安全主体( security principal )以外的任何类型的对象。应用程序分区的一大优势在于，管理员可以定义哪些域控制器复制这些分区中包含的数据。与域命名上下文不同，应用程序分区不受域边界的限制；它们可以存在于林中任何运行 Windows Server 2003 或更高版本的域控制器上，无论该域控制器承载的是哪个域。
+从 Windows Server 2003 开始，Microsoft 扩展了命名上下文机制，支持创建自定义的*应用程序分区（Application Partition）*。应用程序分区可以保存除安全主体（Security Principal）以外的目录对象。它的主要优势在于，管理员能够选择哪些域控制器保存并复制该分区的数据。与域命名上下文不同，应用程序分区的复制范围不受域边界限制。林中运行 Windows Server 2003 或更高版本的域控制器都可以承载应用程序分区的副本，无论它们属于哪个域。
 
 你可以通过查询特定域控制器( Domain Controller ,DC)的 *RootDSE* 条目，检索该域控制器维护的命名上下文( Naming Context )和应用程序分区( Application Partition )列表。你可以打开 LDP 实用工具查看 *RootDSE* 属性。要了解如何查看 *RootDSE* 信息，请参阅侧边栏 使用 LDP 查询 RootDSE。
 
@@ -1246,7 +1248,7 @@ Windows 8 和 Windows Server 2012 客户端支持从存储在活动目录中的�
 
 ### 4.1. 域命名上下文
 
-每个 Active Directory 域都有一个域命名上下文( Domain Naming Context )，其中包含域特定的数据。此命名上下文( Naming Context ,NC )的根由域的可分辨名称( Distinguished Name ,DN )表示，通常称为 *NC 头*。例如，*mycorp.com* 域的 DN 为 `dc=mycorp,dc=com`。域中的每台域控制器( Domain Controller ,DC )都复制域 NC 的一个副本。
+每个 Active Directory 域都有独立的域命名上下文（Domain Naming Context），其中存储该域特有的数据。命名上下文的根对象使用域的可分辨名称（Distinguished Name，DN）标识，通常称为 *NC Head*（命名上下文的根）。例如，`mycorp.com` 域的 DN 是 `dc=mycorp,dc=com`。该域中的每台域控制器都保存并复制其域命名上下文的副本。
 
 表 4-2列出了域 NC 中的默认顶级容器。请注意，若要使用 Active Directory 用户和计算机( Active Directory Users and Computers ,ADUC )管理单元查看所有这些容器，必须选择“视图”->“高级功能”。或者，可以使用 LDP 或 ADSI Edit 浏览所有这些容器。
 
@@ -1270,7 +1272,7 @@ Windows 8 和 Windows Server 2012 客户端支持从存储在活动目录中的�
 
 ### 4.2. 配置命名上下文( Configuration Naming Context ,NC)
 
-配置命名上下文是林( Forest )配置信息的主要存储库，并复制到林中的每台域控制器( Domain Controller ,DC)。此外，林中每台可写域控制器都保留配置命名上下文的*可写*副本。配置命名上下文的根位于配置容器( Configuration container )中，而配置容器是林根域的子容器。例如，*mycorp.com* 林的配置命名上下文位于 `cn=configuration,dc=mycorp,dc=com`。
+配置命名上下文保存林的主要配置信息，其数据会复制到林中的每台域控制器。每台可写域控制器均保存一份可写的配置命名上下文副本。配置命名上下文的根对象是 Configuration 容器，从 DN 的层次结构上看，它位于林根域之下。例如，`mycorp.com` 林的配置命名上下文是 `cn=configuration,dc=mycorp,dc=com`。
 
 表 4-3 列出了配置 NC 中的默认顶级容器。
 
@@ -1301,7 +1303,7 @@ Windows 8 和 Windows Server 2012 客户端支持从存储在活动目录中的�
 
 图 4-3. ADSI Edit 中配置与架构命名上下文的视图
 
-你可能会想，为什么架构不直接包含在配置命名上下文中。正如我们在第 2 章中所讨论的，有一个架构主控 FSMO 角色，它是架构对象更新的唯一主控。由于架构高度敏感，这一角色是必要的。架构修改需要在使用架构的任何更新之前进行处理。要在 AD 使用的复制模型下最容易地保证这一点，其机制就是将架构放入它自己的分区，以便它能在其他更改之前单独复制。
+为什么不直接将架构数据存储在配置命名上下文中？如第 2 章所述，架构主机（Schema Master）这一 FSMO 角色负责协调架构对象的更新。由于架构定义会影响整个目录的数据结构，因此需要集中控制其修改。依赖新架构定义的目录更新，必须在相应架构变更之后才能得到正确处理。为了在 Active Directory 的复制模型中满足这一要求，系统将架构放在独立的命名上下文中，使其能够独立于其他目录更改进行复制。
 
 与域命名上下文和配置命名上下文不同，架构命名上下文不维护容器或组织单位的层次结构。相反，它是一个包含 `classSchema`、`attributeSchema` 和 `subSchema` 对象的单一容器。`classSchema` 对象定义了不同类型的类及其关联属性。`attributeSchema` 对象定义了作为 `classSchema` 定义一部分使用的所有属性。此外还有一个 `subSchema` 实例，表示 [LDAPv3 RFC](http://www.ietf.org/rfc/rfc2254.txt) 中定义的抽象架构。
 
