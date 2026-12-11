@@ -17,7 +17,7 @@ GoodGames 是 HTB Linux Easy 机器，首次引入当前 Lab 目录的提交时�
 - 7Rocky，`GoodGames`：`https://7rocky.github.io/en/htb/goodgames/`。
 - amartinsec，`GoodGames`：`https://blog.amartinsec.com/writeups/goodgames_htb/`。
 
-公开资料确认的核心 Web 路径是：登录请求 SQL Injection → UNION 查询返回用户数据 → 恢复管理员 MD5 口令 → 凭据复用登录内部管理站点 → 用户资料中的 Stored Jinja2 SSTI → Web 服务进程命令执行。原始 HTB 机器之后还有容器与宿主机权限提升；当前 TTP Lab 按仓库的 Linux Docker 范围和既定训练边界，明确只保留 Web 服务账户阶段，不实现容器逃逸、宿主机提权或 Root Flag。
+公开资料确认的核心 Web 路径是：登录请求 SQL Injection → UNION 查询识别管理员记录并返回密码摘要 → 恢复管理员 MD5 口令 → 凭据复用登录内部管理站点 → 用户资料中的 Stored Jinja2 SSTI → Web 服务进程命令执行。原始 HTB 机器之后还有容器与宿主机权限提升；当前 TTP Lab 按仓库的 Linux Docker 范围和既定训练边界，明确只保留 Web 服务账户阶段，不实现容器逃逸、宿主机提权或 Root Flag。
 
 ## 3. 当前实现审计
 
@@ -51,7 +51,7 @@ GoodGames 是 HTB Linux Easy 机器，首次引入当前 Lab 目录的提交时�
 - 难度：保留 medium，与当前多阶段链和 catalog 的 intermediate provisional difficulty 一致。
 - 现有 0.1.0 Web Flag 保持不变。
 - 正文只给公开站点名称和初始 hosts 映射，不直接告知内部管理主机名或告诉玩家必须枚举哪种 vhost。
-- 新增 7 道 Guided Mode Question，答案均为实际请求路径/参数、规范 SQL/哈希术语、离线恢复结果、玩家可发现的主机名或真实进程用户；每道均有具体 Hint。没有描述性中文答案、源码猜谜或 Yes/No 题。
+- 新增 8 道 Guided Mode Question，答案均为实际请求路径/参数、规范 SQL/哈希术语、离线恢复结果、玩家可发现的主机名或真实进程用户；每道均有具体 Hint。没有描述性中文答案、源码猜谜或 Yes/No 题。
 - 新增独立中文 `challenges/goodgames/writeup.md`，从初始侦察到当前 Web Flag 完整说明利用链、技术原理、修复建议和原题差异。现有 `labs/goodgames/writeup.md` 保留为可选 Lab 级参考，不替代 Challenge Writeup。
 
 ## 5. Flag 生命周期与 CI

@@ -77,7 +77,7 @@ jobs:
                   question_count += 1
                   assert re.search(r"(?m)^hint:[ \t]*\|[ \t]*$", block), f"Question {index} has no Hint"
           assert flags == [flag], f"Challenge Flag answer mismatch: {flags!r}"
-          assert question_count == 7, f"expected 7 Guided Mode Questions, found {question_count}"
+          assert question_count == 8, f"expected 8 Guided Mode Questions, found {question_count}"
           writeup = root / "challenges/goodgames/writeup.md"
           assert writeup.is_file() and writeup.stat().st_size > 2000, "missing or incomplete Challenge Writeup"
 

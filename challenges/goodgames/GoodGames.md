@@ -45,6 +45,17 @@ hint: |
 ~~~
 
 ~~~quiz
+title: 识别管理员账户
+kind: question
+prompt: |
+  通过登录 SQLi 查询返回的用户记录，管理员账户的用户名是什么？
+answer: "admin"
+match: trim
+hint: |
+  检查查询返回记录中的 username 字段，确认实际账户名，而不是根据页面外观猜测。
+~~~
+
+~~~quiz
 title: 确认 SQL 查询合并操作
 kind: question
 prompt: |
