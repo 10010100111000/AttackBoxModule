@@ -1,19 +1,20 @@
 name: Pebbles single-instance SQLi to UDF Root E2E
 
 on:
+  pull_request:
+    paths:
+      - "labs/pebbles/**"
+      - "challenges/08-camera-database/**"
+      - "challenges/camera-database/**"
+      - "scripts/generate_pebbles_release.py"
+      - ".github/workflows/pebbles-e2e.yml"
   workflow_dispatch:
-    inputs:
-      version:
-        description: "Pebbles release version. Re-running the same version reuses its Root Flag."
-        required: true
-        default: "0.1.0"
-        type: string
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: pebbles-root-flag-${{ inputs.version || (github.event_name == 'pull_request' && '0.0.0-ci' || '0.1.0') }}
+  group: pebbles-e2e-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -23,56 +24,60 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.head_ref || github.ref_name }}
-          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 1
 
-      - name: Generate or reuse the versioned Root Flag
-        id: release
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          INPUT_VERSION: ${{ inputs.version }}
+      - name: Verify committed Flag, Manifest and Challenge
+        id: flag
+        shell: bash
         run: |
           set -euo pipefail
-          if [ "$EVENT_NAME" = pull_request ]; then
-            RELEASE_VERSION=0.0.0-ci
-          else
-            RELEASE_VERSION="${INPUT_VERSION:-0.1.0}"
-          fi
-          python3 scripts/generate_pebbles_release.py --version "$RELEASE_VERSION"
-          manifest="labs/pebbles/flags/releases/$RELEASE_VERSION.json"
-          before=$(sha256sum "$manifest" | cut -d' ' -f1)
-          python3 scripts/generate_pebbles_release.py --version "$RELEASE_VERSION"
-          after=$(sha256sum "$manifest" | cut -d' ' -f1)
-          test "$before" = "$after"
-          python3 -m py_compile scripts/generate_pebbles_release.py labs/pebbles/tests/attack.py
-          echo "version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
-          echo "Pebbles versioned Flag generation and same-version idempotency: PASS"
-
-      - name: Verify Manifest, baked Root Flag and Challenge answer
-        id: flag
-        env:
-          RELEASE_VERSION: ${{ steps.release.outputs.version }}
-        run: |
           python3 - <<'PY'
-          import json, os, pathlib, re
+          import json
+          import os
+          import pathlib
+          import re
+
           root = pathlib.Path(".")
-          version = os.environ["RELEASE_VERSION"]
-          manifest = json.loads((root / f"labs/pebbles/flags/releases/{version}.json").read_text())
-          flag = manifest["flag"]
-          assert manifest["version"] == version
-          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
-          assert (root / "labs/pebbles/flags/root.txt").read_text().strip() == flag
-          challenge = (root / "challenges/08-camera-database/pebbles.md").read_text()
-          assert re.findall(r'(?m)^answer: "([^"]+)"$', challenge) == [flag]
-          assert "lab: pebbles" in challenge
+          flag = (root / "labs/pebbles/flags/root.txt").read_text(encoding="utf-8").strip()
+          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag), "invalid Root Flag format"
+
+          manifests = sorted((root / "labs/pebbles/flags/releases").glob("*.json"))
+          matches = []
+          for path in manifests:
+              manifest = json.loads(path.read_text(encoding="utf-8"))
+              assert manifest.get("version") == path.stem, f"Manifest version mismatch: {path}"
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", manifest.get("flag", "")), f"invalid Flag in {path}"
+              if manifest["flag"] == flag:
+                  matches.append(path)
+
+          assert len(matches) == 1, f"expected exactly one Manifest matching flags/root.txt, found {len(matches)}"
+          challenge_path = root / "challenges/camera-database/Camera Database.md"
+          writeup_path = root / "challenges/camera-database/writeup.md"
+          assert challenge_path.is_file(), "Camera Database Challenge is missing"
+          assert writeup_path.is_file(), "Camera Database Challenge Writeup is missing"
+
+          challenge = challenge_path.read_text(encoding="utf-8")
+          answers = re.findall(r'(?m)^answer: "([^"]+)"$', challenge)
+          assert answers == [flag], "Challenge answer does not match the baked Root Flag"
+          for required in ("category: Web Security", "level: hard", "lab: pebbles", "kind: flag"):
+              assert required in challenge, f"Challenge metadata missing: {required}"
+          assert re.search(r"(?m)^tags:\n  - SQLi$", challenge), "Challenge SQLi Tag is missing"
+          assert challenge.count("kind: flag") == 1, "expected exactly one Flag Quiz"
+
           print("::add-mask::" + flag)
-          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write(f"flag={flag}\n")
-          print("Manifest = image-baked /root/proof.txt = Challenge answer: PASS")
+          print("Manifest = flags/root.txt = image-baked /root/proof.txt = Challenge answer: PASS")
+          print("Challenge metadata and dedicated Writeup: PASS")
           PY
+          python3 -m py_compile scripts/generate_pebbles_release.py labs/pebbles/tests/attack.py
+          bash -n labs/pebbles/tests/remote-recon.sh
+          bash -n labs/pebbles/scripts/entrypoint.sh
 
       - name: Build authentic target and independent attacker
         run: |
+          set -euo pipefail
           docker build --pull --progress=plain -t ttp-pebbles:ci -f labs/pebbles/Dockerfile labs/pebbles
           docker build --progress=plain -t ttp-pebbles-attacker:ci -f labs/pebbles/tests/Dockerfile.attacker labs/pebbles/tests
           docker image inspect ttp-pebbles:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
@@ -95,6 +100,7 @@ jobs:
             docker image rm ttp-pebbles:ci ttp-pebbles-attacker:ci 2>/dev/null || true
           }
           trap cleanup EXIT
+
           docker network create --internal "$network"
           docker run -d --name pebbles-target \
             --network "$network" --network-alias pebbles-target \
@@ -124,29 +130,9 @@ jobs:
           actual=$(cat "$result_dir/root-flag")
           test "$actual" = "$EXPECTED_ROOT_FLAG"
           echo "::add-mask::$actual"
-          echo "PASS: one real Pebbles instance completed reconnaissance -> ZoneMinder SQLi -> PHP www-data -> HTTP UDF transfer -> SQLi plugin install -> MySQL UID 0 -> exact Root Flag"
-
-      - name: Commit verified versioned release artifacts
-        if: github.event_name != 'pull_request'
-        env:
-          RELEASE_VERSION: ${{ steps.release.outputs.version }}
-          BRANCH_NAME: ${{ github.ref_name }}
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add \
-            "labs/pebbles/flags/releases/$RELEASE_VERSION.json" \
-            labs/pebbles/flags/root.txt \
-            challenges/08-camera-database/pebbles.md
-          if ! git diff --cached --quiet; then
-            git commit -m "chore(pebbles): release version $RELEASE_VERSION Root Flag"
-            git push origin "HEAD:$BRANCH_NAME"
-          else
-            echo "Release artifacts already match this version."
-          fi
+          echo "PASS: one real Pebbles instance completed service discovery -> ZoneMinder SQLi -> PHP www-data -> HTTP UDF transfer -> SQLi plugin install -> MySQL UID 0 -> exact Root Flag"
 
       - name: Summarize
         run: |
-          echo "One versioned Root Flag was baked into the target image and retrieved only through the real ZoneMinder SQLi -> PHP -> HTTP-delivered UDF -> MySQL root execution chain." >> "$GITHUB_STEP_SUMMARY"
-          echo "No UDF helper is copied into the target by the Docker host. One target instance and one independent attacker are used." >> "$GITHUB_STEP_SUMMARY"
+          echo "One committed versioned Root Flag was baked into the target image and retrieved only through the real ZoneMinder SQLi -> PHP -> HTTP-delivered UDF -> MySQL root execution chain." >> "$GITHUB_STEP_SUMMARY"
+          echo "One target instance and one independent attacker are used. The workflow is read-only and does not generate, rotate, commit or push Flags." >> "$GITHUB_STEP_SUMMARY"
