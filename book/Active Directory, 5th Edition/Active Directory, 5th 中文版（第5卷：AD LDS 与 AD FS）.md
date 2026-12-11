@@ -1226,13 +1226,15 @@ AD LDS 是一款极为出色的产品，无疑将在企业环境中为微软及�
 
 毫无疑问，无论哪种情况，你都会发现身份联合的许多基本概念与 Active Directory 早期（甚至更早的 NT 域时期）就已存在的概念惊人地相似。如果你探索联合身份领域，你会发现这个领域非常拥挤，众多供应商都有解决此问题的方案。从根本上说，其中许多方案在功能上非常相似。我们将在本章中仅讨论 ADFS，但所讨论的许多概念广泛适用于整个市场。
 
-### 21.1. 联合身份简介
+### 21.1 联合身份简介
 
-从根本上说，身份联合的核心思想是，一方（*身份提供方* ( Identity Provider ,IdP)，或 IdP）能够向另一方（*信赖方* ( Relying Party ,RP)，或 RP）断言用户就是她所声称的那个人，而双方之间仅需建立一种轻量级的信任关系。在此描述中，“信任”一词非常重要，因为 RP 无法真正知晓 IdP 提供的答案是否完全属实。
+身份联合（Identity Federation）的核心思想是：一方（*身份提供方*，Identity Provider，IdP）能够向另一方（*信赖方*，Relying Party，RP）证明用户的身份，而双方只需要建立一种相对简单的信任关系。
 
-为了让这个例子不那么抽象，请考虑这样一个场景：某组织（Coho Vineyard）将其员工薪资处理外包给第三方（Fabrikam Payroll）。为了让员工能够在线访问其薪资和税务信息，他们需要一种登录 Fabrikam Payroll 网站的方式，该网站托管在 Fabrikam 的数据中心。
+这里的“信任”非常重要：RP 无法直接知道 IdP 提供的身份信息是否真实，只能根据双方事先建立的信任关系，决定是否接受 IdP 提供的身份断言。
 
-图 21-1 概述了此场景。在 图 21-1 中，用户存在于 Coho Vineyard 的 Active Directory 中。Coho Vineyard 部署了 ADFS 环境，并且在此案例中是身份提供方。Coho Vineyard 和 Fabrikam Payroll 共同建立了一个*联合信任* ( Federation Trust )。在此案例中，Fabrikam Payroll 网站是信赖方。
+为了让这个概念更具体，可以考虑以下场景：某组织 Coho Vineyard 将员工薪资处理外包给第三方 Fabrikam Payroll。员工需要通过 Web 网站查看自己的薪资和税务信息，而该网站由 Fabrikam 托管。
+
+图 21-1 展示了这一场景。用户账户保存在 Coho Vineyard 的 Active Directory 中。Coho Vineyard 部署了 ADFS 环境，并在本例中充当身份提供方。Coho Vineyard 与 Fabrikam Payroll 建立了*联合信任（Federation Trust）*；Fabrikam Payroll 网站则是信赖方。
 
 ![Federation overview](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663582.webp)
 
@@ -1240,69 +1242,65 @@ AD LDS 是一款极为出色的产品，无疑将在企业环境中为微软及�
 
 #### 工作原理
 
-归根结底，在身份联合( Identity Federation )场景中，合作伙伴之间交互时会用到几种协议。无论走到哪里，你遇到的很可能都是安全断言标记语言( Security Assertion Markup Language ,SAML，读作“sam-il”)或 WS-Federation(通常缩写为 WS-Fed)。
+在联合身份验证场景中，合作伙伴之间需要通过协议交换身份信息。最常见的两种协议是安全断言标记语言（Security Assertion Markup Language，SAML，读作“sam-il”）和 WS-Federation（通常简称 WS-Fed）。
 
-对于 SAML 和 WS-Fed 而言，其工作原理在概念语义上是相同的，区别只在于数据的格式。在两种情况下，身份提供程序( Identity Provider ,IdP )都会生成一段可扩展标记语言( Extensible Markup Language ,XML)片段，其中包含一系列关于该用户的*声明*( Claim )。声明本质上就是属性/值对，常见的示例包括用户名、电子邮件地址、员工编号等数据点。这一组声明连同 XML 中的辅助数据，共同构成了用户用于访问依赖方( Relying Party ,RP )的*令牌*( Token )。RP 使用令牌中的声明对用户进行授权，并在应用程序中提供必要的功能。
+SAML 与 WS-Fed 在概念上执行相同的工作，主要区别在于数据格式和协议细节。两者都会由身份提供方生成一段可扩展标记语言（Extensible Markup Language，XML）数据，其中包含一组关于用户的*声明（Claim）*。
 
-为了保证令牌确由 IdP 签发且未被篡改，IdP 会使用其*令牌签名证书*( token signing certificate )对 XML 进行数字签名。RP 持有 IdP 令牌签名证书公钥的副本。当 RP 收到来自 IdP 的令牌时，会使用该公钥确认令牌是否有效。
+声明本质上是属性/值对，例如用户名、电子邮件地址或员工编号。这些声明连同 XML 中的其他信息构成一个*令牌（Token）*，用户可以使用它向信赖方请求访问。RP 会根据令牌中的声明执行授权，并据此决定用户在应用程序中可以使用哪些功能。
 
-讨论了 IdP 签发的令牌之后，下面来看一个端到端示例：用户希望访问 Fabrikam Payroll 网站，如图 21-2 所示。
+为了确保令牌确实由 IdP 签发，并且在传输过程中没有被篡改，IdP 会使用自己的*令牌签名证书（Token Signing Certificate）*对 XML 数据进行数字签名。RP 保存 IdP 令牌签名证书的公钥副本。收到令牌后，RP 使用该公钥验证签名，从而确认令牌是否有效。
 
-
-
+下面通过一个完整流程说明用户如何访问 Fabrikam Payroll 网站，流程如图 21-2 所示。
 
 ![Federated application access workflow](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663583.webp)
 
-
 图 21-2. 联合应用程序访问工作流
 
-在此场景中，用户访问 Fabrikam Payroll 网站需要经过以下步骤：
+在这个场景中，用户需要经过以下步骤才能访问 Fabrikam Payroll：
 
-1. 用户使用自己的 Web 浏览器访问 Fabrikam Payroll 网站，将浏览器指向该站点。在 Fabrikam Payroll 网站上，用户尝试登录，应用程序发现该用户必须通过联合身份验证方式登录。
+1. 用户通过 Web 浏览器访问 Fabrikam Payroll 网站，并尝试登录。应用程序发现该用户需要通过联合身份验证登录。
+2. 网站向浏览器返回 HTTP 重定向，要求浏览器访问 Fabrikam Federation 服务的 URL，以启动身份验证。
+3. 浏览器访问 Fabrikam Federation 服务。
+   
+   > **注意**：Fabrikam Federation 服务可以是 ADFS，也可以是市场上其他联合身份验证产品。
 
-2. 网站向用户的浏览器发出 HTTP 重定向，指示其访问 Fabrikam Federation 服务 URL 进行身份验证。
+4. Fabrikam Federation 服务查找 Coho Vineyard 身份提供方的 URL，并再次向浏览器返回 HTTP 重定向。
+5. 浏览器访问 Coho Vineyard 的 ADFS 服务器。
+6. 用户向 Coho Vineyard 的 ADFS 服务器完成身份验证。ADFS 服务器生成一个由自身令牌签名证书签名的令牌，然后向浏览器返回 HTTP 重定向，将其引导回 Fabrikam Federation 服务。
+7. 浏览器将 Coho Vineyard ADFS 签发的令牌提交给 Fabrikam Federation 服务。
+8. Fabrikam Federation 服务验证该令牌，并为用户签发一个新的令牌。新令牌使用 Fabrikam 自己的令牌签名证书签名。随后，Fabrikam Federation 服务再次向浏览器返回 HTTP 重定向，将其引导回 Fabrikam Payroll 网站。
+9. 浏览器访问 Fabrikam Payroll，并提交由 Fabrikam Federation 服务签发的新令牌。网站验证令牌、完成授权，然后允许用户访问应用程序。
 
-3. 用户的浏览器访问 Fabrikam Federation 服务。
+看到这里，你可能会疑惑：为什么流程中需要这么多次重定向和往返？这种设计是否会影响效率？实际上，这一流程运行得相当顺畅，也不会像表面看起来那样低效。关键在于理解其中的信任关系。
 
-   > **注意**：Fabrikam Federation 服务可以是 ADFS 环境，也可以是市面上众多其他联合产品中的任意一种。
+首先，为什么在步骤 2 中，Fabrikam Payroll 网站不直接将用户重定向到 Coho Vineyard 的 ADFS，而是先重定向到 Fabrikam Federation 服务？
 
-4. Fabrikam Federation 服务查找 Coho Vineyard IdP 的 URL，并向用户的浏览器发出 HTTP 重定向。
+原因在于联合身份验证的信任模型。一个网站或普通应用程序通常只与一个联合身份验证服务建立信任；而联合身份验证服务本身则可以信任多个身份提供方。由于 Fabrikam Payroll 服务于许多客户，它只需要信任 Fabrikam 自己的 Federation 服务。Fabrikam Federation 服务再分别与每个客户的身份提供方建立信任，例如 Coho Vineyard 的 ADFS。
 
-5. 用户的浏览器访问 Coho Vineyard ADFS 服务器。
+> **注意**：在某些场景中，网站或应用程序本身也可以充当联合身份验证服务。此时，客户的 AD FS 与 RP 网站之间会直接建立信任关系。这样可以减少重定向次数，流程也会更简单，但基本工作原理相同。
 
-6. 用户向 Active Directory 联合身份验证服务( Active Directory Federation Services ,ADFS )服务器进行身份验证,并收到一个由 ADFS 服务器令牌签名证书签名的令牌。ADFS 服务器向用户浏览器发出 HTTP 重定向,将其引导回 Fabrikam 联合身份验证服务。
+理解这一点后，就能解释为什么用户需要与 Fabrikam Federation 服务进行两次交互。在步骤 6 中，用户收到的是由 Coho Vineyard AD FS 签名的令牌。由于 Coho Vineyard 与 Fabrikam Payroll 之间的信任关系建立在两个联合身份验证服务之间，用户必须在步骤 7 中将该令牌提交给 Fabrikam Federation 服务。Fabrikam Federation 服务验证令牌后，在步骤 8 中签发一个由 Fabrikam 自己的证书签名的新令牌。
 
-7. 用户浏览器将该令牌提交给 Fabrikam 联合身份验证服务。
+Fabrikam Payroll 应用程序只信任 Fabrikam Federation 服务。如果用户直接提交由 Coho Vineyard AD FS 签名的令牌，网站就无法根据它所建立的信任关系验证该令牌。
 
-8. Fabrikam 联合身份验证服务验证该令牌,然后为用户签发一个用于 Fabrikam Payroll 网站的新令牌,该令牌由 Fabrikam 的令牌签名证书签名。最后,Fabrikam 联合身份验证服务向用户浏览器发出 HTTP 重定向,将其指回 Fabrikam Payroll 网站。
-
-9. 用户访问 Fabrikam Payroll 网站,并提交由 Fabrikam 联合身份验证服务签发的令牌。网站验证该令牌,对用户进行授权,并授予其访问应用程序的权限。
-
-您可能会想:存在如此多的重定向和往返过程,这一切究竟怎能正常工作?效率又从何谈起?也许出乎意料的是,该流程运行得非常好,而且相当高效。此处描述的流程中,有几点可能不会一眼看明白。
-
-第一点是步骤 2。为什么 Fabrikam Payroll 网站将用户重定向到 Fabrikam 联合身份验证服务,而不是直接重定向到 Coho Vineyard 的 ADFS 服务?答案在于为联合身份构建应用程序的语义。Figure 21-2 中涉及两个信任关系( Trust Relationship )。就网站或一般应用程序而言,应用程序只能信任一个联合身份验证服务。但联合身份验证服务却可以信任许多其他身份提供程序( Identity Provider ,IdP )。由于众多客户都在使用 Fabrikam Payroll 网站,该网站与 Fabrikam 的联合身份验证服务建立了信任,而 Fabrikam 的联合身份验证服务又转而信任每个客户(Coho Vineyard 等)。
-
-> **注意**：在某些情况下，网站或应用程序本身也充当联合身份验证服务( Federation Service )。在这种情况下，信任关系将直接存在于客户的 Active Directory 联合身份验证服务( Active Directory Federation Services ,AD FS )服务器与信赖方( Relying Party ,RP )网站之间。这减少了几次跳转，也稍微简单一些，但在功能上是相同的。
-
-了解这一点后，可能就更容易理解为什么我们需要与 Fabrikam 联合身份验证服务进行两次往返。在第 6 步中，用户会收到一个由 Coho Vineyard 的 AD FS 服务器签名的令牌( Token )。由于 Coho Vineyard 与 Fabrikam Payroll 之间的信任关系建立在联合身份验证服务之间，用户必须将该已签名令牌再出示给 Fabrikam 的联合身份验证服务(第 7 步)。然后，Fabrikam 的联合身份验证服务将验证该令牌；如果一切检查无误，它将颁发一个使用 Fabrikam 证书签名的*新*令牌(第 8 步)。由于 Fabrikam Payroll 应用程序只信任 Fabrikam 的联合身份验证服务，如果该令牌由 Coho Vineyard 的 AD FS 服务器签名，网站将无法验证它。
-
-在继续之前，我们留给你一个可供对比的思考素材。如果你是 Active Directory 管理员，无疑熟悉 Kerberos(第 10 章)。正如我们刚才所讨论的，身份联合( Identity Federation )的工作原理与 Kerberos 非常相似。从功能上讲，你可以将身份提供程序( Identity Provider ,IdP )视为域控制器( Domain Controller ,DC )，将 RP 视为应用程序或服务器(例如，文件服务器)。当用户访问该文件服务器时，她必须向文件服务器出示服务票证( Service Ticket )，也就是联合令牌，才能访问该服务。服务票证使用服务的密钥加密，以确保其不被篡改(类似于对来自联合身份验证服务的令牌进行签名)。
+在继续之前，可以将身份联合与 Kerberos（第 10 章）进行对比。对于 Active Directory 管理员来说，这种类比可能更容易理解。从功能上看，可以将 IdP 理解为域控制器（Domain Controller，DC），将 RP 理解为应用程序或服务器，例如文件服务器。用户访问文件服务器时，需要向服务器出示服务票据（Service Ticket）；在联合身份验证中，与之对应的就是联合令牌。服务票据使用服务密钥加密，而联合令牌则由 IdP 的令牌签名证书签名。两者都用于让服务验证用户身份及相关信息。
 
 #### SAML
 
-安全断言标记语言( Security Assertion Markup Language ,SAML )2.0 是在不同环境间传递联合令牌的两大主要竞争标准之一。在美国,你会发现 SAML 在教育和政府部门中极为普遍;它也被许多第三方应用程序和云服务所采用。对于外部云服务而言,支持 SAML 是与潜在客户实现广泛兼容性的合乎逻辑的选择。
+安全断言标记语言（Security Assertion Markup Language，SAML）2.0 是用于在不同环境之间传递联合令牌的两大主要标准之一。
 
-你可以在 [Wikipedia](http://bit.ly/10BZpD0) 上了解到不少关于 SAML 的知识,这或许出乎你的意料。我们还发现白皮书[《How to Study and Learn SAML》](http://bit.ly/10BZt5M)也非常有帮助。最后,SAML 的规范也[可以在线获取](http://bit.ly/YY7zra)。
+在美国，SAML 在教育和政府部门中较为常见；许多第三方应用程序和云服务也支持 SAML。对于面向外部客户的云服务来说，支持 SAML 有助于兼容不同客户的身份提供方。
 
-在阅读 SAML 相关文档时,你可能会注意到这些文档会大篇幅讨论*断言*( assertion )这一术语。在 SAML 中,断言在功能上等同于本章所使用的“令牌”( token )一词。
+可以通过 [Wikipedia](http://bit.ly/10BZpD0) 了解 SAML 的基本概念。白皮书 [How to Study and Learn SAML](http://bit.ly/10BZt5M) 也提供了有帮助的介绍。SAML 规范可以[在线查阅](http://bit.ly/YY7zra)。
 
-
+阅读 SAML 文档时，你会经常遇到*断言（Assertion）*这个术语。在 SAML 中，断言在功能上对应本章使用的“令牌”概念。
 
 #### WS-Federation
 
-WS-Federation 是微软在其应用程序和软件开发工具包( Software Development Kit ,SDK )中选择采用的协议。事实上,第一版 ADFS 只会使用 WS-Federation。这一问题极大地影响了 ADFS 的采用,因为如果没有能够在 SAML 和 WS-Fed 之间进行转换的服务,大部分市场都将无法触及。
+WS-Federation 是 Microsoft 在其应用程序和软件开发工具包（Software Development Kit，SDK）中采用的协议。第一版 ADFS 只支持 WS-Federation。这在一定程度上限制了 ADFS 的普及，因为如果没有能够在 SAML 和 WS-Fed 之间转换的服务，就无法覆盖许多采用 SAML 的应用程序和服务。
 
-如果你与使用 Windows 标识基础( Windows Identity Foundation ,WIF )或 .NET 4.5 Framework 中包含的类来构建 .NET 应用程序的开发人员合作,那么这些应用程序在与标识提供者( Identity Provider ,IdP )交互时通常会使用 WS-Fed。
+如果你与使用 Windows Identity Foundation（WIF）或 .NET Framework 4.5 中相关类库的开发人员合作，会发现他们构建的 .NET 应用程序通常会使用 WS-Fed 与身份提供方交互。
+
 
 ### 21.2. 了解活动目录联合身份验证服务( Active Directory Federation Services ,ADFS)组件
 

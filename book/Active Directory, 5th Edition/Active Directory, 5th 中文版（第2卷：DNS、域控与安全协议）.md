@@ -1834,222 +1834,228 @@ RODC 是 Active Directory 的一项重要功能，在许多组织的 Active Dire
 
 ---
 
-## 第 10 章 身份验证和安全协议
+## 第 10 章 身份验证与安全协议
 
-Active Directory 是网络上的核心安全组件，其中涉及的关键协议之一是 *Kerberos*，这是一种安全且灵活的身份验证协议，我们将在本章中详细探讨。幸运的是，Active Directory 抽象掉了该协议的大部分复杂性，因此只有少数几个配置场景值得关注。这些场景包括特定于服务的配置和 Kerberos 约束委派。
+Active Directory 是企业网络中重要的安全基础设施。Kerberos 是其中一项关键协议，它既安全又灵活，本章将详细介绍它在 Active Directory 环境中的工作方式。
 
-最后，我们将介绍 Active Directory 提供的一些安全功能，包括身份验证机制保证( Authentication Mechanism Assurance )和托管服务帐户( Managed Service Account )。
+幸运的是，Active Directory 对 Kerberos 的许多复杂细节进行了封装，因此管理员通常只需要关注少数几种需要专门配置的场景，例如特定服务的 SPN 配置和 Kerberos 约束委派。
 
-### 10.1. Kerberos
+本章最后还会介绍 Active Directory 提供的其他安全功能，包括身份验证机制保证（Authentication Mechanism Assurance）和托管服务账户（Managed Service Account）。
 
-在任何基于 Active Directory 运行的网络中，Kerberos 安全协议( Kerberos Security Protocol )都是最基础的支撑之一。Kerberos 提供身份验证机制，为用户登录、应用程序访问以及域控制器( Domain Controller ,DC )之间的通信等提供支持。单独实现 Kerberos 是一项艰巨任务，而 Microsoft 几乎已通过 Active Directory 将其完全抽象化。开箱即用，几乎无需任何配置即可开始使用 Kerberos。事实上，如果你从未遇到需要专门进行 Kerberos 特定配置的应用程序，甚至根本无需知道 Kerberos 正在底层运行。
+### 10.1 Kerberos
 
-Kerberos 安全协议的关键优势在于，用户能够安全地证明自己的身份，随后以单点登录( Single Sign-On ,SSO )方式访问其他服务。事实上，借助 Kerberos，密码绝不会以明文或加密格式在网络上传输。取而代之的是，系统会通过各种票据( Ticket )生成会话专用密钥，供短时间内使用。本节将介绍该协议在关键场景中的工作方式。
+Kerberos 是 Active Directory 网络中最基础的安全协议之一。它提供身份验证机制，支持用户登录、应用程序访问以及域控制器（Domain Controller，DC）之间的通信等场景。
+
+独立实现 Kerberos 并不容易，而 Microsoft 通过 Active Directory 将协议的大部分复杂性隐藏在底层。默认情况下，管理员几乎不需要进行额外配置，就可以开始使用 Kerberos。事实上，如果你从未遇到需要专门调整 Kerberos 设置的应用程序，可能根本不需要了解它在底层如何工作。
+
+Kerberos 的一个重要优势是：用户可以安全地证明自己的身份，并在完成登录后通过单点登录（Single Sign-On，SSO）访问其他服务。密码不会以明文或加密后的密码形式在网络中传输。相反，系统使用票据（Ticket）和会话密钥，在限定的有效期内保护客户端与服务之间的通信。本节将介绍 Kerberos 在几个关键场景中的工作方式。
 
 #### 用户登录
 
-第一个可能令人感兴趣的场景是：当用户坐到办公桌前并按下 Ctrl-Alt-Delete 时，用户登录是如何发生的。我们将专门探讨登录过程中的 Kerberos 层。
+首先来看用户登录工作站时，Kerberos 在身份验证过程中承担了什么角色。这里重点讨论用户按下 Ctrl-Alt-Delete 后，登录流程中的 Kerberos 部分。
 
-Kerberos 的单点登录( Single Sign-On )优势的关键在于登录过程的第一步：获取*票据授予票据*( Ticket Granting Ticket ,TGT)。当用户登录到工作站时，Windows 会缓存 TGT，并使用它获取服务票据( Service Ticket )，这样当用户想要访问网络中的服务时，无需再次提示用户输入凭据。
+Kerberos 单点登录能力的关键，在于登录过程的第一步：获取*票据授予票据*（Ticket-Granting Ticket，TGT）。用户登录工作站时，Windows 会将 TGT 缓存在内存中。之后，客户端可以使用该 TGT 获取不同服务的服务票据（Service Ticket），因此用户访问网络服务时通常不必再次输入凭据。
 
-身份验证过程的第一步是客户端在身份验证服务请求( Authentication Service Request ,AS_REQ)数据包中出示*预身份验证请求*( Preauthentication Request )。图 10-1 显示了 *AS_REQ* 消息的内容。*AS_REQ* 包含必要的详细信息，以向域控制器( Domain Controller ,DC)证明客户端确实是其所声称的身份。这些详细信息包括：
+身份验证首先从客户端发送身份验证服务请求（Authentication Service Request，AS-REQ）开始。该请求包含预身份验证数据（Pre-authentication Data），用于向域控制器证明客户端确实掌握该用户的凭据。图 10-1 展示了 AS-REQ 消息的内容。它主要包含以下信息：
 
-- **客户端名称**
+- **客户端名称（Client Name）**
 
-  这是用户的用户名。
+  用户的账户名称。
 
-- **服务名称**
+- **服务名称（Service Name）**
 
-  这是域控制器上 *krbtgt* 服务的服务主体名称( Service Principal Name ,SPN)。
+  域控制器上 `krbtgt` 服务的服务主体名称（Service Principal Name，SPN）。
 
-- **客户端时间**
+- **客户端时间（Client Time）**
 
-  为证明用户身份，客户端上的当前时间会使用用户密码的*哈希*进行加密。域控制器会尝试使用存储在 Active Directory 数据库中的密码哈希来解密此字段。随后会检查时间戳，确保其在容差范围内（默认 ±5 分钟），以防止重放攻击。
+  客户端使用用户密码哈希加密当前时间，并将加密结果放入请求。域控制器使用 Active Directory 中保存的密码哈希尝试解密该字段，再检查时间戳是否处于允许的时间偏差范围内。默认容差为正负五分钟。该检查有助于防止重放攻击。
 
 ![The authentication service request packet](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663434.webp)
 
 图 10-1. 身份验证服务请求数据包
 
-> **注意**：如果用户使用智能卡( Smart Card )而非用户名和密码登录,则会遵循略有不同的加密流程。此时不再使用用户密码的哈希值对时间进行加密,而是使用用户的私钥(存储在智能卡上)对时间戳进行加密。域控制器( Domain Controller ,DC)使用用户的公钥(存储在活动目录( Active Directory ,AD)中)来验证请求上签名的有效性,从而对用户进行身份验证。
+> **注意**：如果用户使用智能卡（Smart Card）而不是用户名和密码登录，所采用的加密流程会有所不同。此时不会使用用户密码哈希加密时间，而是使用存储在智能卡上的用户私钥对时间戳签名。域控制器使用存储在 Active Directory 中的用户公钥验证签名，从而确认请求的有效性并完成身份验证。
 
-一旦 DC 验证了身份验证请求,便准备好颁发票据授予票据( Ticket Granting Ticket ,TGT)。TGT 封装在 *AS_REP*(认证服务响应)数据包中,如图 10-2 所示。TGT 包含用户的访问令牌,以及一份用于此后客户端与 DC 之间通信的会话密钥副本。
-
-
-
+域控制器验证 AS-REQ 后，就可以准备签发 TGT。TGT 被封装在认证服务响应（Authentication Service Reply，AS-REP）消息中，如图 10-2 所示。TGT 包含用户的访问令牌，以及一份供客户端和域控制器后续通信使用的会话密钥副本。
 
 ![The authentication service response packet](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663435.webp)
 
-
 图 10-2. 认证服务响应数据包
 
-*AS_REP* 消息中的字段如下:
+AS-REP 消息中的字段包括：
 
-- **客户端名称( Client Name )**
+- **客户端名称（Client Name）**
 
-  即用户的用户名。
+  用户的账户名称。
 
-- **会话密钥( Session Key )**
+- **会话密钥（Session Key）**
 
-  这是一个随机加密密钥,用于保护此后 DC 与客户端之间的通信。会话密钥使用用户密码的*哈希*进行加密。
+  这是一个随机生成的加密密钥，用于保护客户端与域控制器之间后续的通信。该字段使用用户密码哈希加密。
 
-- **生存期/过期时间( Lifetime/Expiry )**
+- **生存期/过期时间（Lifetime/Expiry）**
 
-  TGT 具有确定的生存期(默认为 10 小时)。10 小时后,必须续订 TGT,或重新发起身份验证请求。此字段同样使用用户密码的哈希进行加密。
+  TGT 具有明确的有效期，默认是 10 小时。超过有效期后，客户端必须续订 TGT，或重新执行身份验证。该字段同样使用用户密码哈希加密。
 
-- **票据授予票据( Ticket Granting Ticket )**
+- **票据授予票据（Ticket-Granting Ticket，TGT）**
 
-  TGT 是客户端缓存在内存中的组件,用于请求针对各项服务的票据。整个 TGT 使用密钥分发中心( Key Distribution Center ,KDC)密钥的哈希(具体而言,是 *krbtgt* 账户密码的哈希)进行加密。这意味着 TGT 是不透明的——客户端永远无法查看 TGT 内部。TGT 内部存储了一份会话密钥副本(以便 DC 解密将来与客户端之间的通信),以及一份票据过期信息副本。最重要的是,用户的访问令牌存储在 TGT 中。访问令牌包含重要信息,例如用户所属的组、用户的 NT 权限,以及动态访问控制( Dynamic Access Control ,DAC)声明。
+  客户端会将 TGT 缓存在内存中，并使用它请求面向不同服务的票据。整个 TGT 使用密钥分发中心（Key Distribution Center，KDC）的密钥加密；在 Active Directory 中，具体使用的是 `krbtgt` 账户密码哈希派生的密钥。因此，TGT 对客户端而言是不透明的，客户端无法查看其内部内容。
 
-客户端收到 *AS_REP* 消息后,会解密会话密钥,并将其与 TGT 一起缓存在内存中。此时,用户密码已不再必需,因为此后与 DC 的所有 Kerberos 通信都将使用会话密钥进行保护。
+  TGT 内部包含一份会话密钥副本，供域控制器解密后续客户端请求时使用；还包含票据过期信息，以及最重要的用户访问令牌。访问令牌中保存了用户所属的组、用户权限以及动态访问控制（Dynamic Access Control，DAC）声明等信息。
+
+客户端收到 AS-REP 后，会使用自己的密码哈希解密会话密钥，并将该密钥与 TGT 一起缓存在内存中。此后，客户端与域控制器之间的 Kerberos 通信都可以使用会话密钥保护，不再需要用户密码。
 
 #### 服务访问
 
-一旦票据授予票据( Ticket Granting Ticket ,TGT)可用，用户只需为相关服务请求服务票据( Service Ticket )，即可透明地开始访问网络中启用了 Kerberos 的服务。之前获取的 TGT 是域控制器( Domain Controller ,DC)所用的身份验证证明，因此无需用户再次提供其凭据。
+客户端获得 TGT 后，就可以为所需服务请求服务票据，并透明地访问网络中的 Kerberos 服务。由于 TGT 已经证明用户通过了域身份验证，因此客户端不必再次向用户索取凭据。
 
-启用了 Kerberos 的服务（有时称为 *Kerberos 化* 服务）几乎可以是网络中的任何内容。通常包括文件和打印服务器、网站和数据库，但唯一的限制是应用程序能否通过 Kerberos 接受身份验证。客户端以*服务主体名称* ( Service Principal Name ,SPN)的形式标识要访问的服务。
+支持 Kerberos 身份验证的服务，有时称为 *Kerberos 化服务（Kerberized Service）*。它们可以是网络中的各种服务，例如文件服务器、打印服务器、网站和数据库。实际限制在于应用程序是否支持 Kerberos 身份验证。客户端使用*服务主体名称*（Service Principal Name，SPN）标识自己要访问的服务。
 
 ##### 服务主体名称
 
-正如用户在目录中通过唯一的用户主体名称( User Principal Name ,UPN )来标识一样，服务也通过一个或多个唯一的服务主体名称( Service Principal Name ,SPN )来标识。SPN 是客户端向域控制器( Domain Controller ,DC )请求特定服务票证时使用的标识符。
+用户通过唯一的用户主体名称（User Principal Name，UPN）在目录中标识；服务则通过一个或多个唯一的 SPN 标识。客户端向域控制器请求特定服务的服务票据时，会在请求中提供相应的 SPN。
 
-从根本上讲，SPN 的构造形式为服务标识符后跟主机名 — 例如 `service/host`。服务组件是客户端和服务器预先约定好的字符串 — 例如,访问文件共享使用 `cifs` 服务名称。主机名可以是服务器或服务的短名称,也可以是服务器或服务的完全限定域名( FQDN )。通常,短名称和长名称都会注册。例如,一个名为 *WEB01.cohovines.com* 的 Web 服务器会在 Active Directory 中注册以下 SPN:
+SPN 通常由服务标识符和主机名组成，格式为：
+
+~~~
+service/host
+~~~
+
+服务部分是客户端和服务器约定好的字符串。例如，访问文件共享时通常使用 `cifs`。主机名可以是服务器的短名称，也可以是完全限定域名（Fully Qualified Domain Name，FQDN）。通常，短名称和 FQDN 都会注册。
+
+例如，一台名为 *WEB01.cohovines.com* 的 Web 服务器，可能会在 Active Directory 中注册以下 SPN：
 
 - `http/WEB01`
 - `http/WEB01.cohovines.com`
 
-如果服务器需要,SPN 还可以包含可选的端口号。Microsoft SQL Server 就是一个将端口号添加到 SPN 中的产品示例。一个名为 *DB01.cohovines.com* 的 SQL 服务器会在 Active Directory 中注册以下 SPN:
+某些服务还会在 SPN 中包含可选的端口号。Microsoft SQL Server 就是一个例子。一台名为 *DB01.cohovines.com* 的 SQL Server 可能会注册：
 
 - `MSSQLSvc/DB01:1433`
 - `MSSQLSvc/DB01.cohovines.com:1433`
 
-关于 SPN 构造,最重要的结论是:SPN 中的服务组件和主机名组件本质上是任意的。客户端应用程序为请求服务票证而构造的 SPN,只需与服务器在 Active Directory 中注册的 SPN 相匹配即可。
+理解 SPN 时需要记住：其中的服务部分和主机名部分本质上都是由客户端和服务端约定的标识。客户端构造的 SPN 只要与服务器在 Active Directory 中注册的 SPN 相匹配即可。
 
-SPN 存储在 Active Directory 的 `servicePrincipalName` 多值属性中。用户、计算机和托管服务账户都具有 `servicePrincipalName` 属性。服务的 SPN 必须注册在运行该服务的账户上。如果应用程序在标准用户或托管服务账户下运行,SPN 应注册在该对象上。如果应用程序以*本地系统*或*网络服务*身份运行,SPN 应注册在计算机对象上。
+SPN 保存在 Active Directory 对象的多值属性 `servicePrincipalName` 中。用户、计算机和托管服务账户都具有该属性。服务的 SPN 必须注册在实际运行该服务的账户上：
 
-你可以使用 ADSI Edit 或 AD 用户和计算机中的属性编辑器等工具,将 SPN 直接添加到目标对象的 `servicePrincipalName` 属性中来注册 SPN。你也可以使用 *setspn.exe* 命令行工具。
+- 如果应用程序以普通用户账户或托管服务账户运行，SPN 应注册在对应账户对象上。
+- 如果应用程序以 *Local System* 或 *Network Service* 身份运行，SPN 应注册在计算机账户对象上。
 
-*setspn.exe* 的优势在于,你还可以在注册服务主体名称( Service Principal Name ,SPN)之前搜索是否存在重复项。例如,要在服务器 *DB01* 上注册前面讨论过的 SQL Server SPN,且 SQL Server 正以 *svc.DB01SQL* 用户帐户运行,则可执行以下命令:
+可以使用 ADSI Edit 或 Active Directory 用户和计算机中的属性编辑器，将 SPN 添加到目标对象的 `servicePrincipalName` 属性。也可以使用命令行工具 `setspn.exe`。
 
+`setspn.exe` 的一个优势是：在注册 SPN 之前，可以先检查目录中是否已经存在重复项。例如，如果 SQL Server 运行在服务器 *DB01* 上，并使用用户账户 *svc.DB01SQL*，可以运行以下命令注册前面提到的 SPN：
 
-```
+~~~
 setspn -s MSSQLSvc/DB01:1433 svc.DB01SQL
 setspn -s MSSQLSvc/DB01.cohovines.com:1433 svc.DB01SQL
-```
+~~~
 
+此外，`setspn.exe` 还可以删除 SPN、搜索现有 SPN，或检查整个林中是否存在重复的 SPN。完整参数列表请参阅 http://bit.ly/WRjA0A。
 
-你还可以使用 *setspn.exe* 工具注销(删除)SPN、搜索现有的 SPN 注册信息,或检查整个林( Forest )中是否存在重复的 SPN。如需了解 *setspn.exe* 的完整参数列表,请访问 http://bit.ly/WRjA0A。
+> **注意**：有关如何查找重复 SPN，以及重复 SPN 会导致什么问题，请参阅 http://bit.ly/X4KlA9。
 
-> **注意**：有关如何查找重复的服务主体名称( Service Principal Name ,SPN )以及出现重复项时会发生什么情况的讨论，请查看 http://bit.ly/X4KlA9。
+##### 服务票据
 
-##### 服务票证( Service Ticket )
+当用户首次访问某项服务时，客户端会在票据授予服务请求（Ticket-Granting Service Request，TGS-REQ）中请求相应的服务票据。图 10-3 展示了 TGS-REQ 消息的主要字段：
 
-从根本上说，当用户首次决定访问某个服务时，会在票证授予服务请求( Ticket Granting Service Request ,TGS_REQ )数据包中构造一个服务票证请求。*TGS_REQ* 包含图 10-3中所示的字段。这些字段包括：
+- **服务主体（Service Principal）**
 
-- **服务主体( Service Principal )**
+  用于唯一标识客户端希望访问的服务的 SPN。
 
-  这是唯一标识用户尝试连接到的服务的 SPN。
+- **客户端名称（Client Name）**
 
-- **客户端名称( Client Name )**
+  用户的账户名称。该字段使用身份验证过程中建立的会话密钥加密。
 
-  这是用户的用户名。此字段使用在身份验证过程中建立的会话密钥( session key )加密。
+- **时间戳（Timestamp）**
 
-- **时间戳( Timestamp )**
+  用于防止重放攻击，确保请求不会在较长时间后被重复使用。默认情况下，请求仅在服务器时钟前后五分钟的范围内有效。该字段同样使用会话密钥加密。
 
-  此字段用于防止重放攻击( replay attack )，确保请求不会在较长时间内被重复使用。默认情况下，请求仅在服务器时钟前后五分钟内有效。此字段也使用会话密钥加密。
+- **票据授予票据（Ticket-Granting Ticket，TGT）**
 
-- **票证授予票证( Ticket Granting Ticket ,TGT )**
-
-  请求中包含 TGT 的副本。域控制器( Domain Controller ,DC )使用它来为服务构建访问令牌( access token )，并确保用户确实已经过身份验证（且 TGT 尚未过期）。
-
-
-
+  请求中包含 TGT 的副本。域控制器使用它验证用户是否已经通过身份验证、票据是否仍然有效，并从中取得用户访问令牌，以便为目标服务生成相应票据。
 
 ![The ticket granting service request packet](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663436.webp)
 
+图 10-3. 票据授予服务请求数据包
 
-图 10-3. 票证授予服务请求数据包
+域控制器收到 TGS-REQ 后，首先尝试将服务名称与 Active Directory 中的 `servicePrincipalName` 属性值匹配。这个过程分为两步：先执行标准搜索，查找显式注册的 SPN；如果没有找到显式匹配项，再检查是否存在隐式匹配。
 
-当 DC 收到 *TGS_REQ* 消息时，它首先尝试将服务名称( Service Name )字段与 Active Directory 中匹配的 `servicePrincipalName` 值进行匹配。此过程分为两步。首先，执行标准搜索，以确定能否找到显式匹配。如果未找到显式匹配，Active Directory 会检查隐式匹配。
+每个具有一个或多个 `HOST` 服务 SPN 的账户，例如 `HOST/SRV01.cohovines.com`，都会通过隐式映射自动获得一组额外的 SPN。这样做是为了减少目录中的重复数据。如果没有这种隐式映射，表 10-1 中列出的 52 个 SPN 就需要重复存储在 Active Directory 的每一个计算机账户上。
 
-每个具有一个或多个使用 `HOST` 服务名称的 SPN 的帐户（例如 `HOST/SRV01.cohovines.com`）都会通过隐式匹配过程自动获得数十个额外 SPN。此过程的目的是限制重复数据量。如果不存在此隐式匹配过程，表 10-1中的 52 个条目将会在 AD 中的每一个计算机帐户( computer account )上重复出现！
+> **注意**：可以通过修改配置命名上下文（Configuration Naming Context，NC）中 `CN=Directory Service,CN=Windows NT,CN=Services` 对象的 `sPNMappings` 属性，自定义隐式 SPN 映射。管理员可以为 `HOST` 服务名称添加映射，也可以为其他服务名称配置隐式映射。
 
-> **注意**：你可以通过编辑配置命名上下文( Configuration NC )中 `CN=Directory Service,CN=Windows NT,CN=Services` 对象的 `sPNMappings` 属性,自定义隐式映射的 SPN 列表。你可以为 `HOST` 服务名称添加额外的映射,也可以为其他服务名称添加隐式映射。
+SPN 查找可能产生以下结果：
 
-SPN 查找过程可能会产生以下几种结果:
+- 找到唯一匹配项，可以继续签发服务票据。
+- 找到多个匹配项，即林中存在重复的 `servicePrincipalName` 值。此时会返回错误，因为 Active Directory 无法确定应使用哪个对象。
+- 没有找到匹配项。此时同样会返回错误。
 
-- 找到匹配项,可以颁发服务票证。
-- 找到多个匹配项(林内存在重复的 `servicePrincipalName` 属性值)。此时会返回错误,因为 Active Directory 无法确定实际需要的是哪一个匹配项。
-- 未找到匹配项。返回错误。
-
-隐式映射到 `HOST` 的默认 SPN 列表见表 10-1。
+默认情况下，隐式映射到 `HOST` 的 SPN 列表见表 10-1。
 
 表 10-1. 隐式 HOST SPN 映射
 
-| `alerter`     | `fax`       | `plugplay`         | `schedule` |
-| ------------- | ----------- | ------------------ | ---------- |
-| `appmgmt`     | `http`      | `policyagent`      | `scm`      |
-| `browser`     | `ias`       | `protectedstorage` | `seclogon` |
-| `cifs`        | `iisadmin`  | `rasman`           | `snmp`     |
-| `cisvc`       | `messenger` | `remoteaccess`     | `spooler`  |
-| `clipsrv`     | `msiserver` | `replicator`       | `tapisrv`  |
-| `dcom`        | `mcsvc`     | `rpc`              | `time`     |
-| `dhcp`        | `netdde`    | `rpclocator`       | `trksvr`   |
-| `dmserver`    | `netddedsm` | `rpcss`            | `trkwks`   |
-| `dns`         | `netlogon`  | `rsvp`             | `ups`      |
-| `dnscache`    | `netman`    | `samss`            | `w3svc`    |
-| `eventlog`    | `nmagent`   | `scardsvr`         | `wins`     |
-| `eventsystem` | `oakley`    | `scesrv`           | `www`      |
+| `alerter` | `fax` | `plugplay` | `schedule` |
+| --- | --- | --- | --- |
+| `appmgmt` | `http` | `policyagent` | `scm` |
+| `browser` | `ias` | `protectedstorage` | `seclogon` |
+| `cifs` | `iisadmin` | `rasman` | `snmp` |
+| `cisvc` | `messenger` | `remoteaccess` | `spooler` |
+| `clipsrv` | `msiserver` | `replicator` | `tapisrv` |
+| `dcom` | `mcsvc` | `rpc` | `time` |
+| `dhcp` | `netdde` | `rpclocator` | `trksvr` |
+| `dmserver` | `netddedsm` | `rpcss` | `trkwks` |
+| `dns` | `netlogon` | `rsvp` | `ups` |
+| `dnscache` | `netman` | `samss` | `w3svc` |
+| `eventlog` | `nmagent` | `scardsvr` | `wins` |
+| `eventsystem` | `oakley` | `scesrv` | `www` |
 
-假设 *TGS_REQ* 中的服务名称( Service Name )字段一切校验通过,域控制器( Domain Controller ,DC)将验证 TGT(例如确认其未过期),然后继续为相关服务向客户端颁发服务票证。该票证通过 *TGS_REP*(票证授予服务响应,Ticket Granting Service Response)数据包颁发,如图 10-4 所示。
-
-
-
+如果 TGS-REQ 中的服务名称通过了检查，域控制器就会验证 TGT，例如确认它没有过期，然后继续为客户端签发服务票据。服务票据通过票据授予服务响应（Ticket-Granting Service Reply，TGS-REP）消息返回，如图 10-4 所示。
 
 ![The ticket granting service response packet](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663437.webp)
 
+图 10-4. 票据授予服务响应数据包
 
-图 10-4. 票证授予服务响应数据包
+TGS-REP 包含以下字段：
 
-*TGS_REP* 包含以下字段:
+- **服务主体（Service Principal）**
 
-- **服务主体**( Service Principal )
+  这是服务票据所针对的 SPN。该字段使用身份验证过程中建立的会话密钥加密。
 
-这是服务票据所针对服务的 SPN。此字段使用身份验证过程中先前建立的会话密钥进行加密。
+- **时间戳（Timestamp）**
 
-- **时间戳( Timestamp )**
+  消息的时间戳，用于防止重放攻击。该字段同样使用身份验证过程中建立的会话密钥加密。
 
-  消息的时间戳,用于防止重放攻击。此字段同样使用身份验证过程中先前建立的会话密钥进行加密。
+- **服务会话密钥（Service Session Key）**
 
-- **服务会话密钥( Service Session Key )**
+  客户端缓存的第二个密钥，用于保护客户端与特定服务之间的通信。该字段使用身份验证过程中建立的会话密钥加密。
 
-  这是客户端缓存的第二个密钥,用于加密与特定服务的通信。此字段同样使用身份验证过程中先前建立的会话密钥进行加密。
+- **服务票据（Service Ticket）**
 
-- **服务票据( Service Ticket )**
+  客户端向服务出示的凭证。服务使用它验证用户身份，并据此决定是否授予访问权限。与 TGT 一样，服务票据对客户端是不透明的，它使用服务账户的密钥加密。票据中包含客户端名称、目标服务 SPN、用于保护客户端与服务之间通信的服务会话密钥副本，以及时间戳。
 
-  服务票据是客户端向服务出示以请求访问权限的凭证,并会缓存在内存中以供后续访问该服务时使用。与 TGT 类似,服务票据对客户端而言是不透明的——它使用服务密码的哈希进行加密。服务票据包含客户端名称、服务的 SPN 、客户端将用于加密与服务通信的服务会话密钥副本,以及时间戳。服务票据内部包含用户 TGT 最初颁发时所计算出的访问令牌副本。服务可以使用这些信息(例如组成员身份)来授权用户对该服务的访问。与 TGT 一样,服务票据包含到期日期,超过该日期后需要续订票据才能继续使用。
+  服务票据还包含用户 TGT 最初签发时生成的访问令牌副本。服务可以使用其中的信息，例如用户的组成员身份，决定是否允许用户访问资源。服务票据也有明确的过期时间；过期后，客户端需要重新获取票据才能继续访问服务。
 
 #### 应用程序访问
 
-客户端( Client )一旦拥有针对某个服务( Service )的服务票证( Service Ticket )，便会将该票证出示给服务以请求访问。服务票证通过 *AP_REQ* 消息出示给服务。与到目前为止讨论的消息不同，*AP_REQ* 消息针对每个应用程序以不同方式呈现。例如，对于 Web 应用程序，该消息编码在 HTTP 标头中，而 LDAP 则期望在绑定请求中接收它。
+客户端获得面向某项服务的服务票据后，就可以将其出示给该服务以请求访问。服务票据通过 AP-REQ 消息发送。与前面介绍的消息不同，AP-REQ 在不同应用程序中的承载方式可能不同。例如，Web 应用程序通常将它编码在 HTTP 标头中，而 LDAP 则在绑定请求中接收它。
 
-应用程序还可以可选地支持*相互身份验证*( Mutual Authentication )（即服务向客户端证明自身身份），这是通过使用 *AP_REP* 消息实现的。此功能是可选的，并且在大多数情况下未实现。
+应用程序还可以选择支持*相互身份验证（Mutual Authentication）*，即服务也向客户端证明自己的身份。该过程使用 AP-REP 消息实现。不过，这项功能是可选的，在许多场景中并未启用。
 
 #### 登录和服务访问摘要
 
-图 10-5 总结了目前为止我们讨论的过程。回顾一下，当用户登录到其工作站并尝试访问服务时，将执行以下步骤：
+图 10-5 总结了前面介绍的 Kerberos 流程。用户登录工作站并访问网络服务时，通常会经历以下步骤：
 
-1. 发送 *AS_REQ* 消息以开始身份验证过程。该消息通过使用用户密码的*哈希( Hash )*加密一条消息来证明用户身份。使用哈希可确保实际密码永远不会通过网络传输。
-2. 域控制器( Domain Controller ,DC)验证该请求并生成票证授予票证( Ticket Granting Ticket ,TGT)。TGT 通过 *AS_REP* 消息发回。客户端将 TGT 缓存在内存中，并将其用于后续的服务票证( Service Ticket )请求。
-3. 客户端向 DC 发送 *TGS_REQ* 消息，以请求特定服务的服务票证。客户端不再重新提供凭据，而是发送在步骤 2 之后缓存在内存中的 TGT。
-4. DC 验证 *TGS_REQ* 并为该服务构造服务票证。该服务票证使用服务密钥的哈希进行加密，并通过 *TGS_REP* 消息发回客户端。客户端将此票证缓存在内存中，以便随后直接对服务进行身份验证时使用。
-5. 客户端在 *AP_REQ* 消息中向服务出示服务票证。服务使用该票证对用户进行身份验证。服务还可能使用包含在票证中的用户访问令牌( Access Token )来执行授权，然后再允许访问。
-6. 可选地，服务可通过 *AP_REQ* 消息进行响应，以进行服务的相互身份验证( Mutual Authentication )。这并不特别常见，且完全是可选的。
+1. 客户端发送 AS-REQ，开始身份验证。请求通过使用用户密码哈希加密一条消息来证明用户身份，因此实际密码不会在网络中传输。
+2. 域控制器验证请求并生成 TGT，通过 AS-REP 将其返回。客户端将 TGT 缓存在内存中，以便后续请求服务票据。
+3. 客户端向域控制器发送 TGS-REQ，请求访问特定服务的服务票据。此时不需要再次提供用户凭据，只需提交前一步缓存的 TGT。
+4. 域控制器验证 TGS-REQ，并为目标服务生成服务票据。服务票据使用服务密钥加密，再通过 TGS-REP 返回客户端。客户端将其缓存在内存中，供后续访问该服务时使用。
+5. 客户端通过 AP-REQ 将服务票据出示给目标服务。服务验证票据中的用户身份，并可以使用其中的访问令牌信息执行授权检查。
+6. 如果服务支持相互身份验证，还可以通过 AP-REP 响应客户端，证明服务端身份。这一步是可选的。
 
 ![Kerberos message flow summary](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663438.webp)
 
 图 10-5. Kerberos 消息流摘要
 
-在遵循此过程时，你可以看到 Kerberos 如何实现单点登录( Single Sign-On ,SSO)以及更高程度的安全性。由于 TGT 缓存在客户端的内存中，用户密码不再必要，可以丢弃。在 TGT 的生存期内，客户端可以根据需要多次向域控制器出示 TGT，以请求网络中特定服务的服务票证。然后，这些服务票证会缓存在客户端的内存中，并在客户端需要向服务进行身份验证时随时出示给服务。
+从这一流程可以看出，Kerberos 如何实现单点登录和更高的安全性。由于 TGT 会缓存在客户端内存中，用户完成登录后就不再需要反复使用密码。在 TGT 的有效期内，客户端可以多次向域控制器提交 TGT，为网络中的不同服务请求服务票据。随后，这些服务票据也会缓存在客户端内存中，供客户端向相应服务进行身份验证时使用。
+
 
 #### 委派与协议转换
 
