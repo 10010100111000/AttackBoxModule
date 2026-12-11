@@ -1855,7 +1855,7 @@ ST　 州或省名称
 
 #### 枚举目录对象
 
-Active Directory 的默认安装使用一组约定的 DN 来定位配置对象和架构对象。不过，管理员可以更改这些名称，也可以向数据库中添加新的目录分区。因此，Active Directory 服务器会公开一个特殊的目录条目，称为根目录服务条目（Root Directory Service Entry，RootDSE），其中包含目录的高级配置信息。
+Active Directory 的默认安装使用一组约定的 DN 来定位配置对象和架构对象。不过，管理员可以更改这些名称，也可以向数据库中添加新的目录分区。因此，Active Directory 服务器会公开一个特殊的目录条目，称为根目录系统代理特定条目（Root DSA-Specific Entry，RootDSE），其中包含目录的高级配置信息。
 
 代码清单 11-8 展示了如何使用 `Get-ADRootDSE` 命令访问当前域的 RootDSE 条目。
 
