@@ -3545,65 +3545,68 @@ Active Directory 配置还包含两种特殊类型的访问权限：控制访问
 
 ## 12. 交互式身份验证
 
-当你向Windows系统进行身份验证时，通常会访问一个登录界面，输入你的凭据，然后看到桌面。但为了让这个身份验证过程正常工作，后台其实发生了很多事情。*交互式身份验证* 是一种机制，它将一组凭据转换为令牌对象，供你与授权系统（如访问检查）交互使用。
+用户在 Windows 中进行身份验证时，通常只需要在登录界面输入凭据，随后便会进入桌面。但在这个看似简单的过程背后，系统需要完成多项工作。*交互式身份验证*会将用户提供的凭据转换为令牌对象，之后用户便可以使用该令牌与授权机制（例如访问检查）进行交互。
 
-Windows出于多种目的使用多种类型的交互式身份验证。例如，当用户创建交互式桌面时使用一种类型，而当用户向面向网络的服务提供凭据时则使用另一种类型。本章首先探讨当你向Windows系统进行身份验证时，Windows如何创建你的交互式桌面。然后，我们将介绍这种交互式身份验证如何通过LsaLogonUser API实现。最后，我们将探讨各种类型的交互式身份验证、它们之间的差异以及可能的使用场景。
+Windows 支持多种交互式身份验证类型，以适应不同的使用场景。例如，创建用户交互式桌面时会使用一种登录类型，而用户向网络服务提供凭据时则可能使用另一种登录类型。
 
-
+本章首先介绍 Windows 如何在用户通过身份验证后创建交互式桌面，随后说明 `LsaLogonUser` API 如何实现这一过程，最后讨论不同登录类型之间的区别及其适用场景。
 
 ### 创建用户桌面
 
-与Windows系统交互的最常见方式是通过桌面上的用户界面。图12-1总结了创建用户桌面的过程。
+用户与 Windows 系统交互最常见的方式，是通过桌面上的图形界面。图 12-1 概述了用户桌面的创建过程。
 
 ![img](./image/03.PART%20III%20THE%20LOCAL%20SECURITY%20AUTHORITY%20AND%20AUTHENTICATION/Figure12-1.webp)
 
-图12-1：交互式桌面创建概述
+图 12-1：交互式桌面创建概述
 
-当Windows系统启动时，会话管理器会创建一个控制台会话，如第3章所述。在此控制台会话中，它会启动一个Winlogon进程实例，该进程负责收集凭据，并在用户通过身份验证后启动新用户的进程。随后，Winlogon进程会创建LogonUI进程来显示用户界面。LogonUI进程从用户处读取凭据，并将其传递回Winlogon ❶。
+Windows 启动时，会话管理器（Session Manager）会创建一个控制台会话，具体内容已在第 3 章介绍。在该会话中，系统会启动一个 Winlogon 进程实例。Winlogon 负责收集用户凭据，并在用户通过身份验证后启动相应的用户进程。
 
-接下来，Winlogon进程将凭据发送到LSA的LsaLogonUser API以验证其正确性 ❷。如果用户成功通过身份验证，一个代表用户身份的令牌将返回给Winlogon ❸。然后，控制台会话可以为该用户重新配置，此过程包括创建窗口站和桌面，并使用用户的令牌启动用户初始化进程 ❹。
+随后，Winlogon 会启动 LogonUI 进程，用于显示登录界面。LogonUI 从用户处收集凭据，再将凭据传递给 Winlogon❶。
 
-LsaLogonUser API直接支持最常见的凭据类型，即用户名和密码对。然而，Windows还允许许多其他本地身份验证因素，例如生物特征数据（如扫描用户面部）或简单的PIN码。为了处理这些情况，Winlogon会在需要时加载凭据提供程序。每个提供程序负责将其凭据类型映射为LsaLogonUser支持的凭据类型，以获取令牌。
+接下来，Winlogon 将凭据提交给 LSA 的 `LsaLogonUser` API，以验证其有效性❷。如果用户通过身份验证，API 就会返回一个代表该用户身份的令牌❸。随后，控制台会话会针对该用户进行配置，包括创建窗口站（Window Station）和桌面，并使用用户令牌启动用户初始化进程❹。
 
-安全注意序列
+`LsaLogonUser` API 直接支持最常见的凭据类型，即用户名和密码。不过，Windows 还支持其他本地身份验证方式，例如生物特征数据（如面部扫描）和 PIN。为了处理这些凭据类型，Winlogon 会在需要时加载相应的凭据提供程序（Credential Provider）。每个凭据提供程序负责将其支持的凭据类型转换为 `LsaLogonUser` 能够处理的形式，以便获取用户令牌。
 
-Windows NT中的一项原始安全功能是安全注意序列（SAS），用户可以通过按CTRL-ALT-DELETE来调用它。这个组合键的处理被内置在操作系统中，因此应用程序无法阻止它。当按下这个组合键时，系统会通知Winlogon，后者会切换桌面以显示身份验证提示或选项菜单。通过使SAS无法被阻止，Windows确保了用户可以在计算机上安全地输入凭据。
+#### 安全注意序列
 
-最新版本的Windows默认不使用SAS作为LogonUI，尽管它仍然是一个可配置选项。如果你已经通过身份验证并按下CTRL-ALT-DELETE，系统将切换到Winlogon桌面以显示此处所示的菜单。
+Windows NT 最初引入了一项称为安全注意序列（Secure Attention Sequence，SAS）的安全功能。用户可以通过按下 Ctrl-Alt-Delete 触发 SAS。该组合键由操作系统处理，普通应用程序无法拦截或阻止。
+
+当用户按下 Ctrl-Alt-Delete 时，系统会通知 Winlogon。Winlogon 随后切换桌面，显示身份验证提示或可用选项。由于应用程序无法阻止 SAS，Windows 可以确保用户始终能够在受系统控制的界面中输入凭据。
+
+较新版本的 Windows 默认不再使用 SAS 作为 LogonUI 的触发方式，但仍可将其配置为登录方式之一。如果用户已经完成身份验证，此时再次按下 Ctrl-Alt-Delete，系统仍会切换到 Winlogon 桌面，并显示相应菜单。
 
 ![img](./image/03.PART%20III%20THE%20LOCAL%20SECURITY%20AUTHORITY%20AND%20AUTHENTICATION/pg399.webp)
 
 ### LsaLogonUser API
 
-我们已经了解了在Windows上创建桌面的基础知识。现在，让我们深入探讨LsaLogonUser API如何为Winlogon及本地系统上的其他应用程序实现交互式身份验证服务。这个API看似相当复杂，但实际上，它仅需应用程序提供三部分信息即可验证用户身份：
+前面介绍了 Windows 创建用户桌面的基本过程。现在进一步分析 `LsaLogonUser` API，了解它如何为 Winlogon 以及本地系统中的其他应用程序提供交互式身份验证服务。
 
-- 请求的登录类型
-- 安全包标识符
-- 用户的凭据
+这个 API 看起来比较复杂，但应用程序只需要提供三类信息，就可以请求身份验证：
 
-该API利用*登录类型*来适应不同的身份验证场景。表12-1列出了应用程序最常用的登录类型。
+- 请求的登录类型；
+- 安全包标识符；
+- 用户凭据。
 
-| 登录类型             | 描述                                                         |
-| :------------------- | :----------------------------------------------------------- |
-| 交互式（Interactive） | 与本地桌面进行交互。                                         |
-| 批处理（Batch）       | 作为后台进程运行，即使没有桌面可用。                         |
-| 服务（Service）       | 作为系统服务运行。                                           |
-| 网络（Network）       | 从网络客户端与系统进行交互。                                 |
-| 网络明文（NetworkCleartext） | 执行网络身份验证，但存储用户凭据以供后续使用。               |
-| 新凭据（NewCredentials） | 克隆调用者的令牌并更改网络用户凭据。                         |
-| 远程交互（RemoteInteractive） | 通过远程桌面协议与桌面进行交互。                             |
-| 解锁（Unlock）        | 验证用户凭据以解锁桌面。                                     |
+API 使用*登录类型（Logon Type）*区分不同的身份验证场景。表 12-1 列出了应用程序最常使用的登录类型。
 
-解锁是一种特殊类型，Winlogon使用它来验证锁定屏幕上的用户凭据，应用程序通常不会直接使用。我们将在本章后面讨论其他一些登录类型。
+| 登录类型 | 描述 |
+| --- | --- |
+| 交互式（Interactive） | 用户登录本地桌面并与之交互。 |
+| 批处理（Batch） | 用于后台进程，即使没有可用桌面也可以运行。 |
+| 服务（Service） | 用于作为系统服务运行的进程。 |
+| 网络（Network） | 用于从网络客户端向系统进行身份验证。 |
+| 网络明文（NetworkCleartext） | 执行网络身份验证，并将用户凭据保存在登录会话中供后续使用。 |
+| 新凭据（NewCredentials） | 复制调用者的令牌，并为后续网络身份验证指定另一组凭据。 |
+| 远程交互式（RemoteInteractive） | 通过远程桌面协议与桌面进行交互。 |
+| 解锁（Unlock） | 验证用户凭据，以解除已锁定的桌面。 |
 
-Windows将身份验证的细节抽象为*安全包*，它为身份验证协议提供了标准化接口。身份验证协议是一个正式过程，它接收一组凭据并验证其有效性。它还提供了一种机制，用于返回已验证用户的信息，例如其组成员身份。我们有时也将安全包称为*安全支持提供程序（SSP）*。
+解锁是一种特殊登录类型，主要由 Winlogon 用于验证用户在锁屏界面中输入的凭据，应用程序通常不会直接使用它。本章后面还会讨论其他登录类型。
 
-我们可以使用Get-LsaPackage PowerShell命令枚举可用的安全包，如代码清单 12-1所示。
+Windows 将身份验证协议的具体实现封装在*安全包（Security Package）*中。安全包提供统一接口，用于接收凭据、验证其有效性，并返回已验证用户的信息，例如组成员身份。安全包有时也称为*安全支持提供程序（Security Support Provider，SSP）*。
 
+可以使用 PowerShell 的 `Get-LsaPackage` 命令枚举系统中可用的安全包，如代码清单 12-1 所示。
 
-
-
-```
+~~~
 PS> Get-LsaPackage | Select-Object Name, Comment
 Name                                         Comment
 ----                                         -------
@@ -3619,88 +3622,94 @@ Schannel                                     Schannel Security Package
 Microsoft Unified Security Protocol Provider Schannel Security Package
 Default TLS SSP                              Schannel Security Package
 CREDSSP                                      Microsoft CredSSP Security Provider
-```
-
+~~~
 
 *代码清单 12-1：枚举受支持的安全包*
 
-应用程序通常通过更通用的API访问安全包，该API与所使用的身份验证协议无关。例如，LsaLogonUser通过接受要使用的包的唯一标识符，可在多个不同的包之间工作。安全包还可以实现网络身份验证协议，我们将在后续章节中更深入地介绍。
+应用程序通常通过与具体身份验证协议无关的通用 API 使用安全包。例如，`LsaLogonUser` 接收所选安全包的唯一标识符，因此可以调用不同的安全包完成身份验证。安全包也可以实现网络身份验证协议，后续章节将进一步介绍。
 
-本地身份验证中最广泛使用的安全包是*Negotiate* ❶和*NT LAN Manager (NTLM)* ❷。NTLM身份验证协议在Windows NT 3.1中引入，在文档中有时也称为*Microsoft身份验证包V1.0*。Negotiate包可以根据情况自动选择不同的身份验证协议。例如，如果本地向SAM数据库进行身份验证，它可能会选择NTLM；而在向域进行身份验证时，则可能选择Kerberos。
+本地身份验证中最常见的两个安全包是 *Negotiate*❶ 和 *NT LAN Manager（NTLM）*❷。NTLM 身份验证协议最初随 Windows NT 3.1 引入，在相关文档中有时也称为 Microsoft Authentication Package V1.0。
 
-支持的凭据类型取决于用于身份验证的安全包。例如，NTLM仅支持用户名和密码凭据，而Kerberos除了用户名和密码外，还支持X.509证书和智能卡身份验证。
+Negotiate 安全包能够根据身份验证场景选择合适的协议。例如，用户向本地 SAM 数据库进行身份验证时，Negotiate 可能选择 NTLM；用户向域进行身份验证时，则可能选择 Kerberos。
+
+安全包支持的凭据类型也各不相同。例如，NTLM 只支持用户名和密码，而 Kerberos 除用户名和密码外，还支持 X.509 证书和智能卡身份验证。
 
 #### 本地身份验证
 
-让我们更详细地探讨LsaLogonUser API如何验证用户身份。图12-2概述了针对本地SAM数据库中用户的此过程。
+下面详细分析 `LsaLogonUser` 如何验证用户身份。图 12-2 展示了针对本地 SAM 数据库中用户的身份验证过程。
 
 ![img](./image/03.PART%20III%20THE%20LOCAL%20SECURITY%20AUTHORITY%20AND%20AUTHENTICATION/Figure12-2.webp)
 
-图12-2：使用LsaLogonUser的本地身份验证过程
+图 12-2：使用 LsaLogonUser 的本地身份验证过程
 
-由于LsaLogonUser API的复杂性，应用程序更常使用系统提供的更简单的API。例如，LogonUser API接受用户名、域名、密码和登录类型，并为底层安全包适当地格式化参数。
+由于 `LsaLogonUser` API 的参数较多，应用程序通常会使用系统提供的封装 API。例如，`LogonUser` 接收用户名、域名、密码和登录类型，再将这些信息转换为底层安全包所需的参数格式。
 
-然后，它将包括用户凭据在内的这些参数转发给LSA进程中的LsaLogonUser API ❶。该API随后将身份验证请求转发给所选的安全包，在本例中，该安全包是*MSV1_0.DLL*库中实现的NTLM包。
+随后，`LogonUser` 将这些参数（包括用户凭据）传递给 LSA 进程中的 `LsaLogonUser` API❶。该 API 再将身份验证请求转发给选定的安全包。本例中使用的是由 `MSV1_0.DLL` 实现的 NTLM 安全包。
 
-安全包会检查用户是否存在于本地SAM数据库中。如果存在，用户的密码会被转换为NT哈希（详见第10章），然后与数据库中存储的值进行比较❷。如果哈希匹配且用户账户已启用，则认证继续进行，用户的详细信息（如组成员身份）会从SAM数据库中读取，供认证过程使用。
+安全包首先检查用户是否存在于本地 SAM 数据库中。如果存在，就将用户密码转换为 NT 哈希（详见第 10 章），并与数据库中保存的值进行比较❷。如果哈希匹配且用户账户已启用，身份验证便可以继续。安全包还会从 SAM 中读取用户的账户信息，例如组成员身份，以供后续步骤使用。
 
-现在，安全包已知晓用户的组成员身份和账户详细信息，它可以检查本地安全策略是否允许该用户进行认证❸。主要策略检查所请求的登录类型是否获得了相应的账户权限。表12-2列出了登录类型以及用户必须获得的账户权限才能进行认证。请注意，NewCredentials 登录类型不需要特定的账户权限；我们将在稍后的“网络凭据”旁注框中解释原因。
+取得用户的组成员身份和账户信息后，安全包还需要检查本地安全策略是否允许该用户执行所请求的登录类型❸。主要检查内容是用户是否拥有对应的账户权限。表 12-2 列出了各登录类型所需的允许权限和拒绝权限。
 
-| 登录类型           | 允许的账户权限                          | 拒绝的账户权限                           |
-| :----------------- | :-------------------------------------- | :--------------------------------------- |
-| Interactive        | SeInteractiveLogonRight                 | SeDenyInteractiveLogonRight              |
-| Batch              | SeBatchLogonRight                       | SeDenyBatchLogonRight                    |
-| Service            | SeServiceLogonRight                     | SeDenyServiceLogonRight                  |
-| Network            | SeNetworkLogonRight                     | SeDenyNetworkLogonRight                  |
-| NetworkCleartext   | SeNetworkLogonRight                     | SeDenyNetworkLogonRight                  |
-| NewCredentials     | 不适用                                  | 不适用                                   |
-| RemoteInteractive  | SeRemoteInteractiveLogonRight           | SeDenyRemoteInteractiveLogonRight        |
-| Unlock             | 与Interactive或RemoteInteractive相同    | 与Interactive或RemoteInteractive相同     |
+请注意，`NewCredentials` 登录类型不要求特定的账户权限，原因将在后面的“网络凭据”部分解释。
 
-如果用户未获得必要的账户权限或被明确拒绝该权限，认证将失败。认证还可能受到其他限制；例如，您可以配置用户仅允许在特定时间段内认证，甚至仅允许在一周中的特定日期认证。如果用户不满足任一策略要求，安全包将拒绝认证。
+表 12-2. 登录类型所需的账户权限
 
-如果用户的凭据有效且策略允许其认证，LSA可以使用NtCreateToken系统调用，基于从SAM和LSA策略数据库中提取的用户信息及其特权来创建令牌❹。应用程序会收到一个令牌句柄，用户随后可以在分配的限制范围内使用该句柄进行模拟或创建新进程，如第4章所述。
+| 登录类型 | 允许的账户权限 | 拒绝的账户权限 |
+| --- | --- | --- |
+| Interactive | `SeInteractiveLogonRight` | `SeDenyInteractiveLogonRight` |
+| Batch | `SeBatchLogonRight` | `SeDenyBatchLogonRight` |
+| Service | `SeServiceLogonRight` | `SeDenyServiceLogonRight` |
+| Network | `SeNetworkLogonRight` | `SeDenyNetworkLogonRight` |
+| NetworkCleartext | `SeNetworkLogonRight` | `SeDenyNetworkLogonRight` |
+| NewCredentials | 不适用 | 不适用 |
+| RemoteInteractive | `SeRemoteInteractiveLogonRight` | `SeDenyRemoteInteractiveLogonRight` |
+| Unlock | 与 Interactive 或 RemoteInteractive 相同 | 与 Interactive 或 RemoteInteractive 相同 |
 
-#### 域认证
+如果用户没有获得所需的账户权限，或者被明确拒绝相应权限，身份验证就会失败。身份验证还可能受到其他本地策略限制。例如，管理员可以限制用户允许登录的时间段，甚至限制用户只能在一周中的特定日期登录。只要用户不满足其中任何一项策略要求，安全包就会拒绝此次身份验证。
 
-向域控制器认证用户与本地认证没有显著区别，但仍值得强调一些细微差异。图12-3展示了域认证过程。
+如果用户凭据有效，并且所有策略检查均通过，LSA 就可以使用 `NtCreateToken` 系统调用，根据从 SAM 和 LSA 策略数据库中取得的用户信息及特权创建令牌❹。应用程序随后会收到令牌句柄，并可以在相应权限允许的范围内使用该令牌进行模拟或创建进程，具体内容已在第 4 章介绍。
+
+#### 域身份验证
+
+向域控制器进行身份验证的总体过程与本地身份验证相似，但其中仍有一些值得注意的差异。图 12-3 展示了域身份验证过程。
 
 ![img](./image/03.PART%20III%20THE%20LOCAL%20SECURITY%20AUTHORITY%20AND%20AUTHENTICATION/Figure12-3.webp)
 
-图12-3：使用LsaLogonUser的域认证过程
+图 12-3：使用 LsaLogonUser 的域身份验证过程
 
-域认证过程以与本地认证相同的方式开始。应用程序将凭据和其他参数提供给LSA进程中运行的LsaLogonUser API❶。此时，该API很可能使用Negotiate安全包来选择最合适的认证安全包。
+域身份验证同样从应用程序向 LSA 进程中的 `LsaLogonUser` API 提交凭据和其他参数开始❶。此时，API 通常会使用 Negotiate 安全包，以选择合适的身份验证安全包。
 
-在此示例中，它再次使用NTLM安全包，这易于理解。然而，在现代Windows网络中，您更可能看到使用Kerberos。使用Kerberos进行交互式认证要复杂得多，因此我将等到第14章再提供详细信息。
+为了便于说明，本例仍然使用 NTLM。但在现代 Windows 网络中，更常见的是 Kerberos。Kerberos 交互式身份验证的过程更加复杂，因此第 14 章会专门介绍其细节。
 
-Windows 还支持在线身份验证协议，例如用于 Microsoft 和 Azure Active Directory 账户的协议。这些账户的身份验证使用 *CloudAP* 安全包，如果它是最佳的安全包，Negotiate 会自动选择它。此选择过程的详细信息超出了本书的范围，尽管我们将在第15章中介绍 Negotiate 的某些方面。
+Windows 还支持在线身份验证协议，例如用于 Microsoft 账户和 Azure Active Directory 账户的协议。这类账户使用 *CloudAP* 安全包进行身份验证。如果 Negotiate 判断 CloudAP 是最合适的安全包，就会自动选择它。该选择过程的详细机制超出了本书的讨论范围；第 15 章会介绍 Negotiate 的部分工作方式。
 
-NTLM 安全包再次生成 NT 哈希，但不再查询本地 SAM 数据库，而是确定用户所在域的域控制器。然后，它使用 *Netlogon* 网络协议，将包含用户名和 NT 哈希的身份验证请求转发到域控制器的 NetrLogonSamLogon API。
+本例中，NTLM 安全包同样会生成 NT 哈希，但它不会查询本地 SAM 数据库，而是先确定用户所属域的域控制器。随后，NTLM 安全包通过 *Netlogon* 网络协议，将包含用户名和 NT 哈希的身份验证请求转发给域控制器上的 `NetrLogonSamLogon` API。
 
-虽然 Windows 已弃用 Netlogon 协议用于主域身份验证，但在最新版本中并未移除该协议。随着技术过时和安全期望的变化，不移除遗留功能可能导致严重的安全问题。例如，CVE-2020-1472（被称为 *Zerologon*）是 Netlogon 协议中的一个严重漏洞，由于该协议使用的弱加密存在缺陷，允许未经身份验证的用户破坏整个域网络。
+虽然 Windows 已不再将 Netlogon 协议作为主域身份验证的首选机制，但该协议并未从系统中移除。遗留协议在技术过时或安全要求变化后仍继续存在，可能带来严重的安全问题。例如，CVE-2020-1472（又称 *Zerologon*）就是 Netlogon 协议中的严重漏洞。由于协议使用的加密机制存在缺陷，未经身份验证的用户也可能借此危害整个域环境。
 
-域控制器在域的用户数据库中验证用户的凭据 ❷。对于现代版本的 Windows，这是 Active Directory，而不是 SAM 数据库。用户还必须已启用，身份验证才能成功。如果哈希匹配，则从 Active Directory 中提取用户信息，并返回给客户端系统。
+域控制器会在域用户数据库中验证用户凭据❷。对于现代 Windows 版本，该数据库就是 Active Directory，而不是 SAM。用户账户还必须处于启用状态，身份验证才能成功。如果凭据匹配，域控制器就会从 Active Directory 中读取用户信息，并将其返回给客户端系统。
 
-一旦用户的凭据得到验证，客户端系统可以检查其本地策略 ❸，以确定是否允许用户基于登录类型和其他限制（如时间限制）进行身份验证。如果所有检查都成功，LSA 将生成令牌并将其返回给应用程序 ❹。
+用户凭据验证成功后，客户端系统还会检查本地策略❸，以确定是否允许该用户使用所请求的登录类型，以及是否满足时间等其他限制。如果所有检查都通过，LSA 就会创建令牌并将其返回给应用程序❹。
 
-缓存域凭据
+#### 缓存域凭据
 
-当连接到域的 Windows 系统与企业网络断开或不可用时，会发生什么？如果身份验证依赖于通过网络联系域控制器，那么您如何对系统进行身份验证以更改网络配置？您可以确保每个用户都有单独的本地用户账户来解决此问题，但这并不是一个非常令人满意的选项。
+当加入域的 Windows 计算机与企业网络断开连接，或者域控制器暂时不可用时，用户如何登录计算机？如果每次身份验证都必须通过网络联系域控制器，那么用户可能连登录系统并修改网络配置的机会都没有。虽然可以为每个用户额外创建一个本地账户，但这并不是理想的解决方案。
 
-为了解决此问题，LSA 会存储最近使用的域凭据的缓存。每次成功进行域身份验证时，LSA 都会缓存这些凭据。下次用户对系统进行身份验证时，如果由于域控制器不再可访问而导致域身份验证失败，LSA 可以检查所使用的凭据是否与缓存中存储的任何值匹配。如果找到匹配项，它将授予对系统的访问权限。但是，LSA 还会继续尝试联系域控制器以验证用户的凭据。这对于 Kerberos 尤其重要，因为如果没有与域控制器的联系，用户将无法访问任何网络资源。
+为解决这一问题，LSA 会缓存最近成功使用过的域凭据。每次域身份验证成功后，LSA 都会将相应凭据写入缓存。下次用户尝试登录时，如果域身份验证因为域控制器不可访问而失败，LSA 就会检查用户提交的凭据是否与缓存中的某个条目匹配。如果匹配，系统便允许用户登录本地计算机。
 
-我在上一章中提到，这些缓存的凭据存储在 SECURITY 注册表配置单元中。我们不会深入探讨此存储的细节，因为它可能在不同版本的 Windows 之间轻易更改。
+不过，LSA 仍会继续尝试联系域控制器，以验证用户凭据。这一点对于 Kerberos 尤其重要：如果无法联系域控制器，用户虽然可能通过缓存凭据登录本地计算机，但仍无法正常访问需要域身份验证的网络资源。
 
-#### 登录和控制台会话
+上一章提到，这些缓存凭据保存在 SECURITY 注册表配置单元中。本书不再深入讨论其内部存储方式，因为该实现可能会随着 Windows 版本变化。
 
-一旦 LsaLogonUser API 验证了用户的凭据，它就可以为用户创建初始令牌。然而，在调用 NtCreateToken 之前，LSA 必须设置关联的登录会话。我们在第4章中，在令牌的身份验证 ID 的上下文中讨论了登录会话，但值得更深入地探讨其内容。
+#### 登录会话与控制台会话
 
-让我们首先使用 Get-NtLogonSession PowerShell 命令查询 LSA 的所有当前登录会话，如代码清单 12-2所示。您应该以管理员身份运行此命令，以显示系统上的所有登录会话。
+`LsaLogonUser` 验证用户凭据后，就可以为用户创建初始令牌。但在调用 `NtCreateToken` 之前，LSA 还必须先设置与该身份验证相关的登录会话（Logon Session）。
 
+第 4 章在介绍令牌身份验证 ID 时已经提到过登录会话。这里进一步分析登录会话包含的信息，以及它与控制台会话之间的关系。
 
+首先，使用 PowerShell 的 `Get-NtLogonSession` 命令查询 LSA 中当前存在的登录会话，如代码清单 12-2 所示。若要查看系统上的全部登录会话，应以管理员身份运行该命令。
 
-
-```
+~~~
 PS> Get-NtLogonSession | Sort-Object LogonId
 LogonId           UserName                     LogonType          SessionId
 -------           --------                     ---------          ---------
@@ -3714,119 +3723,129 @@ LogonId           UserName                     LogonType          SessionId
 00000000-00042AB7 GRAPHITE\user                Interactive        1
 00000000-000E7A72 Font Driver Host\UMFD-3      Interactive        2
 00000000-000E7CF2 Window Manager\DWM-3         Interactive        2
-```
+~~~
 
+*代码清单 12-2：显示当前所有登录会话*
 
-*代码清单 12-2：显示所有当前登录会话*
+输出中的前两个会话属于服务账户❶，这一点可以从 `LogonType` 列看出。第三个会话同样属于 *SYSTEM*，但它的登录类型为 `UndefinedLogonType`❷。这是因为内核在 LSA 进程启动之前就已经创建了 SYSTEM 登录会话，因此该会话并不是通过常规身份验证过程建立的。
 
-我们可以看到，前两个会话是服务账户 ❶，如 LogonType 值所示。奇怪的是，第三个会话也是服务账户，用于 *SYSTEM* 用户，但请注意 LogonType 是未定义的 ❷。这是因为内核在 LSA 进程启动之前创建了 *SYSTEM* 登录会话，这意味着没有进行任何身份验证。
+其余会话对应交互式账户❸。其中只有一个账户是实际通过身份验证登录的用户❹；其他账户属于系统进程，例如用户模式字体驱动程序（User-Mode Font Driver Host，UMFD）和桌面窗口管理器（Desktop Window Manager，DWM）。这里不再深入讨论这些系统进程。
 
-其余登录会话对应交互式账户，如“交互式”登录类型所示❸。其中仅有一个用户通过了身份验证❹；其他账户属于系统进程，例如用户模式字体驱动程序（UMFD）和桌面窗口管理器（DWM）。我们不会深入讨论这些系统进程。请注意，当前用户有两个登录会话，这是因为UAC（在第4章中介绍）所致；我们将在稍后的“令牌创建”一节中回头解释 UAC 为何会生成两个会话。
+还要注意，当前用户对应两个登录会话。这是用户账户控制（User Account Control，UAC）令牌拆分行为造成的，第 4 章已经介绍过这一机制。稍后在“令牌创建”一节中会进一步解释，为什么 UAC 会为同一个用户创建两个登录会话。
 
-另请注意，每个登录会话除了显示标识账户的身份验证标识符（LogonId）外，还显示了一个SessionId。这是控制台会话ID。务必不要混淆登录会话和控制台会话类型。如该输出所示，单个控制台会话可以承载多个独立的登录会话，而单个登录会话也可以跨多个控制台会话使用。
+输出中除了标识账户的身份验证标识符（LogonId）之外，还包含一个 `SessionId`。该值表示控制台会话 ID。不要将登录会话与控制台会话混为一谈：从输出可以看出，一个控制台会话可以包含多个独立的登录会话；同一个登录会话也可能被多个控制台会话使用。
 
-LSA存储了登录会话创建时最初关联的控制台会话ID。在代码清单 12-3中，我们通过`Get-NtConsoleSession`查询LSA以获取所有当前控制台会话。此行为允许多个用户共享同一控制台和桌面。
+LSA 会记录登录会话最初关联的控制台会话 ID。代码清单 12-3 使用 `Get-NtConsoleSession` 查询当前控制台会话。
 
-```
+~~~
 PS> Get-NtConsoleSession
 SessionId UserName      SessionName            State
 --------- --------      -----------            -----
 0                       Services               Disconnected
 1         GRAPHITE\user 31C5CE94259D4006A9E4#0 Active
 2                       Console                Connected
-```
+~~~
 
-*代码清单 12-3：显示所有当前控制台会话*
+*代码清单 12-3：显示当前控制台会话*
 
-`SessionName`列指示控制台会话连接的位置。会话0是服务控制台，意味着它仅用于系统服务。`State`列指示UI的状态。对于会话0，该状态设置为“已断开”，因为没有显示UI。
+`SessionName` 列表示控制台会话所连接的位置。会话 0 是服务控制台，仅用于系统服务。对于该会话，`State` 显示为 `Disconnected`，因为它没有显示用户界面。
 
-会话1是在用户成功完成交互式身份验证过程时按需创建的。`UserName`列标识已通过身份验证的用户。会话状态设置为“活动”，因为这是我运行PowerShell命令的控制台会话。会话名称是一个唯一值，表明这是一个远程桌面连接。
+会话 1 是用户成功完成交互式身份验证后按需创建的。这里的 `UserName` 列显示已经通过身份验证的用户。由于当前 PowerShell 就是在该会话中运行，因此其状态为 `Active`。会话名称是一个唯一值，在本例中表明这是一个远程桌面连接。
 
-最后，会话2位于物理控制台上。它显示状态为“已连接”，因为当前它承载着一个LogonUI，以防用户尝试物理登录到机器。然而，此时会话2中没有已通过身份验证的用户，如清单中缺少`UserName`所示。
+最后，会话 2 对应物理控制台。它的状态为 `Connected`，因为系统当前在该会话中运行 LogonUI，以便用户能够从计算机本地登录。不过，此时该会话中还没有通过身份验证的用户，因此 `UserName` 列为空。
 
-图12-4总结了此示例中登录会话和控制台会话之间的关系。控制台会话是背景中的灰色框，登录会话是前景中的白色框。
+图 12-4 总结了示例中登录会话和控制台会话之间的关系。背景中的灰色框表示控制台会话，前景中的白色框表示登录会话。
 
 ![img](./image/03.PART%20III%20THE%20LOCAL%20SECURITY%20AUTHORITY%20AND%20AUTHENTICATION/Figure12-4.webp)
 
-图12-4：控制台和登录会话
+图 12-4：控制台会话与登录会话
 
-请注意，控制台会话0包含服务登录会话，例如本地系统、网络服务和本地服务的会话。本地系统登录会话也用于在控制台会话2中运行的LogonUI进程。右下角是控制台会话1，其中包含两个用户登录会话：一个用于UAC管理员，另一个用于经过筛选的非管理员。
+可以看到，控制台会话 0 包含服务登录会话，例如 Local System、Network Service 和 Local Service。Local System 登录会话也用于在控制台会话 2 中运行的 LogonUI 进程。右下方的控制台会话 1 则包含同一用户的两个登录会话：一个对应 UAC 管理员令牌，另一个对应经过筛选的非管理员令牌。
 
-**网络凭据**
+#### 网络凭据
 
-登录会话中存储的另一个重要值是用户的网络身份验证凭据。存储这些凭据可以避免用户为每个网络服务重新输入凭据。然而，并非所有类型的登录会话都存储网络凭据；例如，“交互式”和“批处理”登录类型会存储凭据，但“网络”登录类型不会。如果您希望网络登录会话存储网络凭据，可以使用“网络明文”登录类型。
+登录会话中还保存着用户的网络身份验证凭据。缓存这些凭据可以避免用户在访问每个网络服务时都重新输入凭据。不过，并不是所有登录类型都会在登录会话中保存网络凭据。例如，交互式（Interactive）和批处理（Batch）登录会话会保存凭据，而网络（Network）登录会话不会。如果希望网络登录会话也保存网络凭据，可以使用网络明文（NetworkCleartext）登录类型。
 
-“新凭据”登录类型不会对新的用户进行身份验证。相反，LSA会复制调用者的令牌，创建一个新的登录会话，并仅将提供的凭据用于网络身份验证。这允许用户以不同用户的身份在本地和远程进行身份验证。请注意，此登录类型在调用`LsaLogonUser`时不会验证凭据；它仅在凭据被使用时才进行验证。这意味着，如果您指定了错误的凭据，`LsaLogonUser`将返回成功，但稍后在需要凭据时会失败。
+新凭据（NewCredentials）登录类型的行为有所不同：它不会对另一个用户执行新的本地身份验证。相反，LSA 会复制调用者的令牌，创建一个新的登录会话，并将调用者提供的凭据仅用于后续网络身份验证。
 
-我们将在后续章节中更详细地介绍网络身份验证及其与用户网络身份验证凭据的交互方式。
+这种方式允许用户在本地继续使用原来的身份，同时在访问远程资源时使用另一组凭据。需要注意的是，调用 `LsaLogonUser` 时并不会验证新提供的凭据；只有在后续实际使用这些凭据进行网络身份验证时，系统才会验证它们。因此，即使提供了错误的凭据，`LsaLogonUser` 也可能返回成功，而错误会在凭据真正用于访问网络资源时才显现。
+
+后续章节会进一步介绍网络身份验证，以及它如何使用登录会话中保存的网络凭据。
 
 #### 令牌创建
 
-有了新的登录会话，LSA可以为用户创建最终的令牌对象。为此，它必须收集有关令牌各种安全属性的信息，包括用户的组、特权和登录会话ID，然后将这些信息传递给`NtCreateToken`。
+登录会话建立后，LSA 就可以为用户创建最终的令牌对象。为此，LSA 必须收集令牌所需的各种安全属性，包括用户所属的组、特权以及登录会话 ID，然后将这些信息传递给 `NtCreateToken`。
 
-你可能想知道用户的组来自哪里。由于域身份验证是最复杂的情况，让我们考虑当Winlogon对用户进行身份验证时，分配给域用户令牌的组。（在本地身份验证过程中，组分配将类似，只是LSA仅考虑本地组。）表12-3显示了*alice*用户的组分配情况。
+用户的组成员身份来自哪里？由于域身份验证涉及的情况最复杂，这里以 Winlogon 为域用户进行身份验证为例，说明分配给域用户令牌的组。对于本地身份验证，组分配过程基本相同，只是 LSA 只会考虑本地组。表 12-3 展示了用户 *alice* 的组分配情况。
 
-| 组名                                       | 组来源                               |
-| :----------------------------------------- | :----------------------------------- |
-| MINERAL\alice                              | 域用户账户                           |
-| MINERAL\Domain Users                       | 域组成员资格                         |
-| Authentication authority asserted identity |                                      |
-| NT AUTHORITY\Claims Valid                  |                                      |
-| MINERAL\Local Resource                     | 域本地资源组成员资格                 |
-| BUILTIN\Administrators                     | 本地组成员资格                       |
-| BUILTIN\Users                              |                                      |
-| NT AUTHORITY\INTERACTIVE                   | 自动LSA组                            |
-| NT AUTHORITY\Authenticated Users           |                                      |
-| Everyone                                   |                                      |
-| Mandatory Label\High Mandatory Level       |                                      |
-| NT AUTHORITY\LogonSessionId_0_6077548      | Winlogon组                           |
-| LOCAL                                      |                                      |
+| 组名 | 组来源 |
+| --- | --- |
+| `MINERAL\alice` | 域用户账户 |
+| `MINERAL\Domain Users` | 域组成员资格 |
+| `Authentication authority asserted identity` | 身份验证过程中自动生成 |
+| `NT AUTHORITY\Claims Valid` | 身份验证过程中自动生成 |
+| `MINERAL\Local Resource` | 域本地资源组成员资格 |
+| `BUILTIN\Administrators` | 本地组成员资格 |
+| `BUILTIN\Users` | 本地组成员资格 |
+| `NT AUTHORITY\INTERACTIVE` | 自动 LSA 组 |
+| `NT AUTHORITY\Authenticated Users` | 自动 LSA 组 |
+| `Everyone` | 自动 LSA 组 |
+| `Mandatory Label\High Mandatory Level` | 完整性级别 |
+| `NT AUTHORITY\LogonSessionId_0_6077548` | Winlogon 添加的组 |
+| `LOCAL` | Winlogon 添加的组 |
 
-如您所见，添加到令牌中的组来自六个来源。第一个条目来自域用户账户。（在本地身份验证场景中，该组将来自本地用户账户。）
+如表中所示，加入令牌的组来自六个来源。
 
-接下来是域组成员资格。这些来自上一章讨论的通用组和全局组范围。*alice*用户是第一个组*Domain Users*的成员。另外两个组在用户身份验证时自动生成。*Authentication authority asserted identity*组与一项名为*Service for User (S4U)*的功能相关，我们将在第14章讨论Kerberos身份验证时探讨该功能。
+第一项来自域用户账户本身。如果执行的是本地身份验证，该项则来自本地用户账户。
 
-以下来源包括具有域本地范围的组。这些域本地组在令牌中标记为资源组属性，尽管该属性不影响它们在访问检查中的使用。用户所属的域本地资源组列表在NetrLogonSamLogon API的响应中返回，称为*特权属性证书(Privilege Attribute Certificate, PAC)*。我们将在第14章中再次讨论PAC。
+接下来是域组成员资格。这些组来自前一章讨论过的通用组和全局组范围。在本例中，*alice* 属于 *Domain Users* 组。另外两个组会在身份验证过程中自动生成。其中，*Authentication authority asserted identity* 组与 *Service for User（S4U）* 功能有关，第 14 章介绍 Kerberos 身份验证时会进一步讨论。
 
-接下来，用户所属的任何本地组都会被添加到令牌中。这些本地组可以根据身份验证过程中提供的域SID进行选择。
+第三类来源是域本地组。这些组在令牌中带有资源组属性，但该属性不会改变它们参与访问检查的方式。用户所属的域本地资源组列表由 `NetrLogonSamLogon` API 返回，包含在*特权属性证书（Privilege Attribute Certificate，PAC）*中。第 14 章还会再次介绍 PAC。
 
-随后是自动LSA组。*Everyone*和*Authenticated Users*组的成员资格会自动授予所有经过身份验证的令牌。*INTERACTIVE*组成员资格在用户使用交互式登录类型进行身份验证时授予。表12-4提供了不同登录类型添加的SID列表。如果用户被视为管理员（例如，他们属于*Administrators*组或具有某些高级特权），LSA会自动添加*Mandatory Label\High Mandatory Level* SID。这将令牌的完整性级别设置为高。普通用户获得*Medium Mandatory Level* SID，而系统服务用户（如*SYSTEM*）获得*System Mandatory Level* SID。
+接下来，LSA 会将用户所属的本地组加入令牌。这些本地组可以根据身份验证过程中提供的域 SID 来确定。
 
-| 登录类型            | 名称                                                         | SID             |
-| :---------------- | :----------------------------------------------------------- | :-------------- |
-| 交互式             | NT AUTHORITY\INTERACTIVE                                     | S-1-5-4         |
-| 批处理             | NT AUTHORITY\BATCH                                           | S-1-5-3         |
-| 服务               | NT AUTHORITY\SERVICE                                         | S-1-5-6         |
-| 网络               | NT AUTHORITY\NETWORK                                         | S-1-5-2         |
-| 网络明文           | NT AUTHORITY\NETWORK                                         | S-1-5-2         |
-| 新凭据             | 与原始令牌相同                                               | 不适用           |
-| 远程交互式         | NT AUTHORITY\INTERACTIVENT AUTHORITY\REMOTE INTERACTIVE LOGON | S-1-5-4S-1-5-14 |
-| 解锁               | 与被解锁的登录会话相同                                       | 不适用           |
+随后加入的是自动 LSA 组。所有通过身份验证的令牌都会自动包含 *Everyone* 和 *Authenticated Users*。用户使用交互式登录类型进行身份验证时，还会获得 *INTERACTIVE* 组成员资格。表 12-4 列出了不同登录类型对应的 SID。
 
-为每种登录类型提供唯一的SID，使得安全描述符能够根据登录类型来保护资源。例如，安全描述符可以显式拒绝*NT AUTHORITY\NETWORK* SID的访问，这意味着通过网络认证的系统将拒绝用户访问该资源，而其他已认证用户则获得访问权限。
+如果用户被视为管理员，例如属于 *Administrators* 组或拥有某些高级特权，LSA 会自动加入 *Mandatory Label\High Mandatory Level* SID，将令牌完整性级别设置为高。普通用户获得 *Medium Mandatory Level* SID，而系统服务用户（例如 *SYSTEM*）获得 *System Mandatory Level* SID。
 
-添加到令牌中的第六组SID是Winlogon在调用LsaLogonUser API时添加的组。该API允许启用了SeTcbPrivilege的调用者向创建的令牌中添加任意组SID，因此Winlogon会添加一个登录会话SID和一个*LOCAL* SID。该登录会话SID的两个RID值是从NtAllocateLocallyUniqueId系统调用生成的LUID中提取的两个32位整数。你可能会认为该LUID应与用于登录会话的LUID匹配。然而，由于该SID是在调用LSA创建登录会话之前创建的，因此这不可能实现。此SID用于保护临时资源，例如用户的*BaseNamedObjects*目录。
+表 12-4. 不同登录类型加入令牌的 SID
 
-> 注意
+| 登录类型 | 名称 | SID |
+| --- | --- | --- |
+| 交互式 | `NT AUTHORITY\INTERACTIVE` | `S-1-5-4` |
+| 批处理 | `NT AUTHORITY\BATCH` | `S-1-5-3` |
+| 服务 | `NT AUTHORITY\SERVICE` | `S-1-5-6` |
+| 网络 | `NT AUTHORITY\NETWORK` | `S-1-5-2` |
+| 网络明文 | `NT AUTHORITY\NETWORK` | `S-1-5-2` |
+| 新凭据 | 与原始令牌相同 | 不适用 |
+| 远程交互式 | `NT AUTHORITY\INTERACTIVE`；`NT AUTHORITY\REMOTE INTERACTIVE LOGON` | `S-1-5-4`；`S-1-5-14` |
+| 解锁 | 与被解锁的登录会话相同 | 不适用 |
+
+为不同登录类型分配不同 SID，可以让安全描述符根据登录类型限制资源访问。例如，安全描述符可以显式拒绝 `NT AUTHORITY\NETWORK` SID 的访问，从而阻止通过网络身份验证的用户访问该资源，而不影响其他已通过身份验证的用户。
+
+最后一类 SID 是 Winlogon 在调用 `LsaLogonUser` 时添加的组。该 API 允许拥有 `SeTcbPrivilege` 的调用者向新建令牌中添加任意组 SID，因此 Winlogon 会加入一个登录会话 SID 和一个 *LOCAL* SID。
+
+登录会话 SID 中的两个 RID 值，是从 `NtAllocateLocallyUniqueId` 系统调用生成的 LUID 中提取的两个 32 位整数。你可能会认为，这个 LUID 应当与登录会话本身使用的 LUID 相同，但事实并非如此。由于该 SID 在调用 LSA 创建登录会话之前就已经生成，因此它无法使用后续创建登录会话时分配的 LUID。该 SID 用于保护临时资源，例如用户的 `BaseNamedObjects` 目录。
+
+> **注意**
 >
-> *如果在创建令牌时未指定登录会话SID，LSA将自动为你添加一个。但它会遵循相同的模式，使用与令牌登录会话不同的LUID。*
+> 如果创建令牌时没有指定登录会话 SID，LSA 会自动添加一个。它仍然遵循相同的生成方式，因此该 SID 使用的 LUID 与令牌所属登录会话的 LUID 不同。
 
-如第10章所述，令牌的特权基于存储在本地LSA策略数据库中的账户权限。即使在域认证中也是如此；然而，账户权限可以通过部署到域中计算机的域组策略进行修改。
+如第 10 章所述，令牌中的特权取决于存储在本地 LSA 策略数据库中的账户权限。即使执行的是域身份验证，这一规则也同样适用。不过，账户权限可以通过部署到域计算机上的域组策略进行修改。
 
-如果用户被视为管理员、UAC已启用，并且用户使用交互式或远程交互式登录类型进行认证，LSA将首先构建完整令牌并创建新的登录会话，然后创建完整令牌的第二个副本，该副本具有新的登录会话，但调用NtFilterToken来移除管理员特权（详见第4章）。随后，LSA会将两个令牌链接在一起，并将过滤后的令牌返回给调用者。这就是我们在代码清单 12-2中观察到同一用户有两个登录会话的原因。
+如果用户被视为管理员、系统启用了 UAC，并且用户使用交互式或远程交互式登录类型进行身份验证，LSA 会先创建完整令牌和相应登录会话，然后再创建该令牌的一个经过筛选的副本。该副本拥有独立的登录会话，并通过 `NtFilterToken` 移除管理员特权（详见第 4 章）。随后，LSA 将两个令牌关联起来，并把经过筛选的令牌返回给调用者。这也解释了为什么代码清单 12-2 中同一个用户会对应两个登录会话。
 
-你可以通过调整系统的UAC设置来禁用令牌拆分行为。对于*Administrator*用户，该行为默认也是禁用的，该用户在Windows安装时始终创建，但仅在Windows Server系统上默认启用。LSA会检查用户SID的最后一个RID：如果它是500，与*Administrator*用户匹配，则不会拆分令牌。
+可以通过调整系统的 UAC 设置禁用令牌拆分。对于内置的 *Administrator* 账户，默认也不会执行令牌拆分。该账户在安装 Windows 时创建，其 SID 的最后一个 RID 固定为 500。LSA 会检查用户 SID 的最后一个 RID；如果值为 500，就会识别出这是内置 Administrator 账户，并跳过令牌拆分。
 
-### 从PowerShell中使用LsaLogonUser API
+### 从 PowerShell 中使用 LsaLogonUser API
 
-既然你已经了解了LsaLogonUser API的工作原理，接下来我们看看如何从NtObjectManager PowerShell模块中访问该API。除非你以SeTcbPrivilege权限运行PowerShell，否则API的某些功能将被阻止，例如向令牌添加新的组SID，但如果你拥有用户的用户名和密码，你仍然可以创建新令牌。
+了解 `LsaLogonUser` 的工作方式后，下面来看如何通过 NtObjectManager PowerShell 模块调用它。
 
-我们通过`Get-NtToken`命令和`Logon`参数来访问该API。代码清单 12-4展示了如何使用`Get-NtToken`来认证新用户。
+除非当前 PowerShell 进程拥有 `SeTcbPrivilege`，否则 API 的某些功能会受到限制，例如向新令牌中添加任意组 SID。不过，只要知道用户的用户名和密码，仍然可以创建该用户的令牌。
 
+可以使用 `Get-NtToken` 命令，并指定 `Logon` 参数来调用该 API。代码清单 12-4 展示了如何使用 `Get-NtToken` 对用户进行身份验证。
 
-
-
-```
+~~~
 PS> $password = Read-Host -AsSecureString -Prompt "Password"
 Password: ********
 PS> $token = Get-NtToken -Logon -User user -Domain $env:COMPUTERNAME
@@ -3835,42 +3854,40 @@ PS> Get-NtLogonSession -Token $token
 LogonId           UserName         LogonType SessionId
 -------           --------         --------- ---------
 00000000-9BBFFF01 GRAPHITE\user    Network   3
-```
-
+~~~
 
 *代码清单 12-4：认证用户*
 
-最好不要在命令行中直接输入密码。相反，我们使用带有`AsSecureString`属性的`Read-Host`来将密码读取为安全字符串。
+不要直接在命令行中输入密码。这里使用 `Read-Host` 的 `AsSecureString` 参数，将密码读取为安全字符串。
 
-然后我们可以调用`Get-NtToken`，指定用户名、域名和密码。（在此示例中，将用户名`user`替换为有效的本地用户。）我们将域设置为本地计算机的名称，表示我们希望使用本地账户进行认证。你可以设置任何登录类型，但在此我们指定`Network`，这对所有用户都有效。LSA是否允许其他登录类型取决于分配的用户权限。
+然后调用 `Get-NtToken`，指定用户名、域名和密码。本例将域设置为本地计算机名，表示要使用本地账户进行身份验证。可以指定不同的登录类型；这里选择 `Network`，因为该登录类型适用于所有用户。其他登录类型能否使用，则取决于用户被分配的账户权限。
 
-> 注意
+> **注意**
 >
-> *默认情况下，LsaLogonUser API不会在物理控制台之外认证具有空密码的用户。如果你尝试使用具有空密码的用户账户运行该命令，调用将失败。*
+> 默认情况下，`LsaLogonUser` 不允许在物理控制台以外的场景中使用空密码账户进行身份验证。如果尝试使用空密码账户执行该命令，调用会失败。
 
-登录类型还决定了LsaLogonUser将返回的令牌类型，这基于所创建令牌的预期用途，例如创建新进程或模拟。表12-5显示了登录类型到令牌类型的映射。（我们可以通过复制在主令牌和模拟令牌之间自由转换，因此令牌不必按预期方式使用。）
+登录类型还决定 `LsaLogonUser` 返回的令牌类型。系统会根据令牌的预期用途（例如创建进程或模拟）选择主令牌或模拟令牌。表 12-5 列出了登录类型与令牌类型之间的对应关系。需要注意，主令牌和模拟令牌可以通过复制进行转换，因此令牌并非只能用于表中所列的用途。
 
+表 12-5. 登录类型与令牌类型
 
+| 登录类型 | 令牌类型 |
+| --- | --- |
+| Interactive | 主令牌 |
+| Batch | 主令牌 |
+| Service | 主令牌 |
+| Network | 模拟令牌 |
+| NetworkCleartext | 模拟令牌 |
+| NewCredentials | 主令牌 |
+| RemoteInteractive | 主令牌 |
+| Unlock | 主令牌 |
 
-| 登录类型           | 令牌类型      |
-| :----------------- | :------------ |
-| Interactive        | 主令牌        |
-| Batch              | 主令牌        |
-| Service            | 主令牌        |
-| Network            | 模拟令牌      |
-| NetworkCleartext   | 模拟令牌      |
-| NewCredentials     | 主令牌        |
-| RemoteInteractive  | 主令牌        |
-| Unlock             | 主令牌        |
+代码清单 12-4 中的命令返回了一个模拟令牌。你可能会疑惑：如果令牌属于另一个用户，而调用者没有启用 `SeImpersonatePrivilege`，为什么仍然允许模拟它？
 
-在代码清单 12-4中，命令返回了一个模拟令牌。你可能会想：在没有启用SeImpersonatePrivilege的情况下，我们是否被允许模拟该令牌，尤其是当令牌属于不同用户时？LSA将新令牌的起源ID设置为调用者的认证ID，因此根据第4章中涵盖的模拟规则，即使令牌属于不同用户，我们也可以模拟。
+这是因为 LSA 将新令牌的起源 ID（Origin ID）设置为调用者的身份验证 ID（Authentication ID）。根据第 4 章介绍的模拟规则，即使新令牌代表另一个用户，调用者仍然可以模拟它。
 
-这并不被视为安全问题，因为如果你知道用户的密码，你已经可以完全以该用户身份进行认证。在代码清单 12-5中，我们使用`Get-NtTokenId`命令检查起源ID和认证ID是否匹配。
+这不会被视为安全问题，因为调用者已经掌握了该用户的密码，完全可以直接以该用户身份进行身份验证。代码清单 12-5 使用 `Get-NtTokenId` 检查起源 ID 与身份验证 ID 是否匹配。
 
-
-
-
-```
+~~~
 PS> Get-NtTokenId -Authentication
 LUID
 ----
@@ -3880,19 +3897,17 @@ PS> Get-NtTokenId -Token $token -Origin
 LUID
 ----
 00000000-000A0908
-```
+~~~
 
+*代码清单 12-5：比较身份验证 ID 与起源 ID*
 
-*代码清单 12-5：比较认证ID和起源ID*
+首先查询当前主令牌的身份验证 ID，然后查询新令牌的起源 ID。输出表明两者相同。
 
-我们查询主令牌的认证ID，然后查询新令牌的起源ID。输出显示这两个ID是相等的。
+不过，模拟该令牌仍有一个限制：如果被验证的用户属于 Administrators 组，而身份验证使用的登录类型不是 `Interactive`，命令就不会返回经过 UAC 筛选的令牌，而是返回一个具有高完整性级别的管理员令牌。高完整性级别会阻止中等完整性级别的进程模拟该令牌。
 
-然而，对模拟该令牌有一个限制。如果被认证的用户是管理员，并且认证过程使用的登录类型不是Interactive，命令将不会返回过滤后的令牌。相反，它将返回一个具有高完整性级别的管理员令牌。这个完整性级别阻止了令牌被中等完整性级别的进程模拟。但由于返回的令牌句柄具有写访问权限，我们可以在模拟之前将完整性级别降低到中等。我们在代码清单 12-6中执行此操作。
+由于返回的令牌句柄具有写访问权限，可以先将令牌的完整性级别降低为中等，再尝试模拟。代码清单 12-6 展示了这一过程。
 
-
-
-
-```
+~~~
 PS> Get-NtTokenIntegrityLevel -Token $token
 High
 
@@ -3902,12 +3917,12 @@ False
 PS> Set-NtTokenIntegrityLevel -Token $token Medium
 PS> Test-NtTokenImpersonation $token
 True
-```
+~~~
 
+*代码清单 12-6：测试返回令牌的模拟能力*
 
-*代码清单 12-6：测试模拟返回令牌的能力*
+本例中，经过身份验证的用户属于 *Administrators* 组，因此令牌具有高完整性级别。第一次尝试模拟时，命令返回 `False`。将令牌完整性级别设置为中等后，再次检查便返回 `True`。
 
-在这种情况下，我们认证的令牌是*Administrators*组的成员，因此具有高完整性级别。我们尝试模拟它，如你所见，命令返回False。然后我们将令牌的完整性级别设置为中等，并再次测试模拟。操作现在返回True。
 
 ### 使用令牌创建新进程
 
@@ -5951,33 +5966,36 @@ Kerberos 的一个重大弱点，尤其是对普通用户而言，在于其依�
 
 ### 跨域身份验证
 
-在第10章中讨论域林时，我提到了信任关系的概念，即受信任域接受存储在另一个域中的用户配置所对应的凭据。本节将讨论Kerberos协议如何在同一林中的域之间工作。尽管Kerberos身份验证也可以发生在林之间，以及与第三方Kerberos实现之间，但我们在此不涉及这些复杂情况。
+第 10 章介绍域林时，已经讨论过域之间的信任关系：受信任域可以接受来自另一个域的用户身份。这里进一步说明 Kerberos 如何在同一林中的不同域之间完成身份验证。
 
-图14-6展示了示例*MINERAL*域和*SALES*域之间跨域Kerberos身份验证的基本操作。
+Kerberos 身份验证也可以跨林进行，或与第三方 Kerberos 实现互操作，但这些场景涉及更多复杂机制，本节不作讨论。
 
-
+图 14-6 展示了示例 *MINERAL* 域中的客户端访问 *SALES* 域内服务时，跨域 Kerberos 身份验证的基本过程。
 
 ![img](./image/03.PART%20III%20THE%20LOCAL%20SECURITY%20AUTHORITY%20AND%20AUTHENTICATION/Figure14-6.webp)
 
-图14-6：跨域Kerberos身份验证概览
+图 14-6：跨域 Kerberos 身份验证概览
 
-*MINERAL*域中的客户端首先请求HTTP/WEB.SALES服务主体的服务票据❶。TGS无法满足此请求，因为该服务主体不在其自身域中。它检查全局编录以查看林中是否有其他域配置了该服务主体，并在*SALES*域中找到了它。
+首先，*MINERAL* 域中的客户端向本域 TGS 请求面向 `HTTP/WEB.SALES` SPN 的服务票据❶。由于该服务主体不属于 *MINERAL* 域，TGS 无法直接签发目标服务票据。
 
-随后，TGS检查其是否与*SALES*域存在信任关系，结果确实存在。当两个域之间建立新的信任关系时，会在每个域的域控制器之间配置一个共享的Kerberos密钥。该密钥用于加密一个*引用票据*，其中包含用户信息和所请求的服务，并将其返回给客户端❷。然后，客户端将引用票据转发给*SALES*域中的TGS❸。由于该票据使用共享的跨域密钥加密，*SALES*域的TGS可以解密以验证其内容。
+此时，TGS 会查询全局编录（Global Catalog），确认林中是否有其他域注册了该 SPN。本例中，它在 *SALES* 域找到了该服务。
 
-*SALES*域的TGS需要修改引用票据中提供的PAC，以根据用户现有的组添加*SALES*域的域本地组成员身份。随后，TGS将重新签名修改后的PAC，并将其插入服务票据中，供本地服务使用。现在，它可以为HTTP/WEB.SALES颁发服务票据，并使用服务的密钥将其返回给客户端❹。
+随后，TGS 检查 *MINERAL* 域是否与 *SALES* 域存在信任关系。两个域建立信任时，会在各自域控制器之间配置共享的 Kerberos 密钥。该密钥用于加密一张*引用票据（Referral Ticket）*。引用票据包含用户信息和目标服务信息，TGS 将其返回给客户端❷。
 
-> 注意
+客户端随后把引用票据转发给 *SALES* 域的 TGS❸。由于引用票据使用两个域共享的密钥加密，*SALES* 域的 TGS 可以解密并验证其中的内容。
+
+接下来，*SALES* 域的 TGS 会修改引用票据中的 PAC，根据用户已有的组成员身份加入 *SALES* 域的域本地组成员资格。完成修改后，TGS 会重新签名 PAC，并将其放入面向目标服务的服务票据中。随后，TGS 使用该服务的密钥加密票据，并将其返回给客户端❹。
+
+> **注意**
 >
-> *在复杂的跨域信任关系中，域不应信任PAC中包含的任何额外SID，因为已入侵源域的攻击者可能生成包含任意SID的PAC，进而危及目标域的安全。Windows实现了一种SID过滤机制，用于从PAC中移除被视为危险的SID，例如本地域的任何SID。然而，SID过滤的完整细节超出了本书的讨论范围。*
+> 在复杂的跨域信任环境中，目标域不能盲目信任 PAC 中出现的所有 SID。原因是：如果源域已经遭到入侵，攻击者可能构造包含任意 SID 的 PAC，进而危害目标域。Windows 提供了 SID 过滤机制，用于从 PAC 中移除被视为危险的 SID，例如目标域自身的 SID。SID 过滤的完整细节超出了本书的讨论范围。
 
-最后，客户端可以使用服务票据向*SALES*域中的服务进行身份验证❺。接收服务票据的服务器可以使用该票据，基于其域TGS生成的修改后PAC来构建访问令牌。
+最后，客户端使用获得的服务票据向 *SALES* 域中的服务进行身份验证❺。目标服务器验证票据后，就可以根据 *SALES* 域 TGS 生成并修改过的 PAC 创建访问令牌。
 
-如果域之间没有直接信任关系，则可能需要多次重复此颁发引用票据的过程。例如，回到第10章中的示例域，如果*ENGINEERING*域中的用户想要向*SALES*域中的服务进行身份验证，则根*MINERAL*域首先必须颁发一个引用票据。然后，该票据可用于为*SALES*域建立引用票据。
+如果两个域之间不存在直接信任关系，引用票据的签发过程可能需要经过多个域。例如，第 10 章中的示例林中，如果 *ENGINEERING* 域的用户要访问 *SALES* 域中的服务，首先需要由林根域 *MINERAL* 签发一张引用票据，再利用这张票据向 *SALES* 域请求下一张引用票据。
 
-在由多个域和树组成的更复杂林中，这种多跳引用过程可能导致性能不佳。为解决此问题，Windows提供了一种机制，可在林中的任意两个域之间建立*快捷信任*关系。域可以利用此信任关系来建立引用票据，而无需遵循正常的传递信任路径。
+在包含多个域和域树的复杂林中，这种多跳引用过程可能影响性能。为减少中间跳转，Windows 支持在林中的任意两个域之间建立*快捷信任（Shortcut Trust）*。有了快捷信任，域便可以直接建立引用票据，而不必沿正常的传递信任路径逐级处理。
 
-我们已经介绍了Kerberos身份验证的基础知识。现在让我们深入探讨更高级的主题，首先从已认证用户如何安全地将凭据转发给服务开始。
 
 ### Kerberos 委派
 
