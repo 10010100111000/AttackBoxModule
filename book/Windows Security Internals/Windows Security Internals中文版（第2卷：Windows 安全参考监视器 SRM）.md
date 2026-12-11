@@ -375,7 +375,7 @@ Security ID may not be assigned as the owner of an object."
 
 #### Integrity 与 IntegrityEnabled 标志（完整性级别）
 
-`Integrity` 和 `IntegrityEnabled` 属性标志表明该 SID 代表令牌当前的强制完整性级别（Integrity Level, IL），且该级别已处于启用生效状态。标记有 `Integrity` 属性的组 SID 将完整性级别作为 32 位无符号整数保存在其最后一个 RID（相对标识符）中。理论上 RID 可以是任意数值，但 Windows SDK 中预定义了 7 个标准级别，如表 4-3所示。其中只有前 6 个级别常见且允许从普通用户进程访问（第 7 个级别 ProtectedProcess 专属于受保护进程）。为了明确表示这是一个完整性级别的 SID，SRM 使用了专用的标识符颁发机构标识 `SECURITY_MANDATORY_LABEL_AUTHORITY`（其 Authority 编号值为 16，因此格式形如 `S-1-16-XXXX`）。
+`Integrity` 和 `IntegrityEnabled` 是令牌组 SID 的属性标志，用于标识与强制完整性控制有关的 SID 及其启用状态。完整性级别（Integrity Level，IL）保存在完整性 SID 最后一个相对标识符（RID）中，以 32 位无符号整数表示。Windows SDK 定义了表 4-3 中的七个标准级别。完整性 SID 使用专门的标识符颁发机构 `SECURITY_MANDATORY_LABEL_AUTHORITY`，其编号为 16，因此 SID 形式为 `S-1-16-XXXX`。表中的级别是预定义值，并不表示任何普通进程都可以任意为自身设置这些级别。
 
 | 完整性级别 | SDK名称                                 | PowerShell名称  |
 | :--------- | :-------------------------------------- | :-------------- |
@@ -387,7 +387,7 @@ Security ID may not be assigned as the owner of an object."
 | 16384      | SECURITY_MANDATORY_SYSTEM_RID           | System          |
 | 20480      | SECURITY_MANDATORY_PROTECTED_PROCESS_RID| ProtectedProcess|
 
-标准普通用户的默认完整性级别为 Medium（中，8192）。管理员通常分配 High（高，12288），系统服务则分配 System（系统，16384）。我们可以使用 `Get-NtTokenSid` 查询令牌当前的完整性 SID，如代码清单 4-10所示。
+普通用户的交互式进程通常使用 Medium（8192）完整性级别；经过 UAC 提升的管理员进程通常使用 High（12288），许多系统服务使用 System（16384）。管理员身份本身并不意味着所有进程均以 High 级别运行。代码清单 4-10 使用 `Get-NtTokenSid` 查询令牌的完整性 SID。
 
 ```
 PS> Get-NtTokenSid $token -Integrity
@@ -439,7 +439,7 @@ NT AUTHORITY\Claims Value            Mandatory, EnabledByDefault, Enabled
 
 ### 特权
 
-组允许系统管理员控制用户对特定资源的访问。相比之下，*特权* 授予用户是为了让他们能够绕过对所有类型资源的安全检查，例如通过绕过访问检查。特权也可以应用于某些特权操作，比如更改系统时钟。你可以使用 `Get-NtTokenPrivilege` 在控制台中查看令牌的特权（代码清单 4-13）。
+组成员身份通常用于决定用户能否依据资源的访问控制规则获得权限。特权（Privilege）则表示令牌持有者执行特定系统操作的资格。例如，有些特权可以在规定条件下影响访问检查，有些则用于执行调整系统时钟等系统级操作。特权并不是可以无条件绕过所有资源访问控制的通用权限。代码清单 4-13 使用 `Get-NtTokenPrivilege` 显示令牌中的特权。
 
 ```
 PS> Get-NtTokenPrivilege $token
@@ -454,9 +454,9 @@ SeTimeZonePrivilege            00000000-00000022    False
 
 *代码清单 4-13：列出令牌特权*
 
-输出分为三列。第一列是特权的通用名称。与 SID 一样，SRM 并不直接使用此名称；而是使用特权的 LUID 值，我们可以在第二列中看到。最后一列指示特权当前是否已启用。特权可以处于启用或禁用状态。
+输出分为三列：特权名称、局部唯一标识符（LUID）及启用状态。与用户或组 SID 不同，SRM 使用 LUID 标识特权，而不是直接使用便于阅读的名称。令牌中的特权可以处于启用或禁用状态。
 
-任何特权检查都应确保特权已启用，而不仅仅是存在。在某些情况下，例如沙箱环境中，令牌可能列出了某个特权，但沙箱限制可能阻止其被标记为已启用。`Enabled` 标志实际上是一组属性标志，类似于组 SID 的属性。我们可以通过将 `Get-NtTokenPrivilege` 的输出格式化为列表来查看这些属性（代码清单 4-14）。
+在需要某项已启用特权的安全检查中，仅确认该特权存在于令牌内并不充分，还必须检查其启用状态。受限环境也可能影响令牌所包含的特权及其可用性。`Enabled` 是特权属性标志之一。代码清单 4-14 通过列表格式显示特权的详细属性。
 
 ```
 PS> Get-NtTokenPrivilege $token -Privileges SeChangeNotifyPrivilege | Format-List
@@ -4478,15 +4478,15 @@ PS> Use-NtObject($token = Get-NtToken -Anonymous) {
 
 要设置访问过滤器，您只需要 `WriteDac` 访问权限。那么，如何防止用户移除过滤器呢？显然，访问过滤器本身不应授予 `WriteDac` 访问权限，但如果它确实授予了，您可以将任何更改限制在受保护的进程信任级别内。为此，将 ACE 的 SID 设置为进程信任级别 SID，并设置 `TrustProtected` ACE 标志。这样，具有较低进程信任级别的调用者将无法移除或修改访问过滤器 ACE。
 
-##### 强制完整性级别检查
+##### 强制完整性控制检查
 
-最后，我们将实现强制完整性级别检查。在SACL中，强制标签ACE的SID代表安全描述符的完整性级别。其掩码表达了强制策略，结合了NoReadUp、NoWriteUp和NoExecuteUp策略，以根据通用映射结构中的GenericRead、GenericWrite和GenericExecute值，确定系统可以授予调用方的最大访问权限。
+接下来讨论强制完整性控制（Mandatory Integrity Control，MIC）的检查过程。SACL 中的强制标签 ACE（Mandatory Label ACE）通过 SID 表示对象的完整性级别，其访问掩码记录 NoReadUp、NoWriteUp 和 NoExecuteUp 等强制策略。检查过程结合对象类型的通用权限映射，确定这些策略所限制的访问权限。
 
-为了决定是否执行该策略，检查会比较安全描述符和令牌的完整性级别SID。如果令牌的SID支配安全描述符的SID，则不执行任何策略，允许所有访问。然而，如果令牌的SID不支配安全描述符的SID，则任何超出策略值范围的访问请求都会导致访问检查失败，并返回`STATUS_ACCESS_DENIED`。
+检查过程比较访问令牌和对象安全描述符中的完整性级别。如果令牌的完整性级别不低于对象级别，这一比较本身不会产生向上访问限制，但并不意味着调用者自动获得所有访问权限，其他访问控制检查仍然适用。如果令牌级别低于对象级别，则应根据适用的强制策略限制相应的访问请求。违反策略的请求可能以 `STATUS_ACCESS_DENIED` 失败。
 
-计算一个完整性级别SID是否支配另一个SID，比计算进程信任级别SID的等效值要简单得多。为此，我们从每个SID中提取最后一个RID，并将它们作为数字进行比较。如果一个完整性级别SID的RID大于或等于另一个，则它支配另一个。
+完整性级别 SID 的比较比进程信任级别 SID 的比较简单：分别取得两个 SID 最后一个 RID，再比较其数值大小。如果前者的 RID 大于或等于后者，就称前者支配后者。
 
-然而，基于通用映射计算策略的访问掩码要复杂得多，因为它需要考虑共享访问权限。我们不会实现计算访问掩码的代码，因为我们可以使用`Get-NtAccessMask`上的一个选项来为我们计算。
+根据通用权限映射计算强制策略涉及的访问掩码则更复杂，因为不同类别的通用权限可能包含重叠的具体权限。本例沿用 `Get-NtAccessMask` 提供的选项完成这一计算。
 
 在代码清单 7-10中，我们实现了强制完整性级别检查。
 
