@@ -32,6 +32,13 @@ Release date: 2014-04-01
 
 当前运行的是 Nibbleblog 4.0.3。
 
+当前重建的 CMS 会生成指向 `nibbles.trytopwn.test` 的绝对链接。若使用浏览器访问，发现页面链接跳转到该主机名时，将目标 IP 加入本地 hosts：
+
+~~~bash
+$ TARGET_IP='<TARGET_IP>'
+$ printf '%s nibbles.trytopwn.test\\n' "$TARGET_IP" | sudo tee -a /etc/hosts
+~~~
+
 ## 2. 识别管理员账户并取得初始访问
 
 应用公开的用户资料可以确认管理员账户名：
