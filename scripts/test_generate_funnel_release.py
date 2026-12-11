@@ -37,6 +37,25 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             release.flag_answer_span(HEADER + FLAG.replace("~~~\n", 'answer: "duplicate"\n~~~\n'))
 
+    def test_legacy_backtick_fence(self):
+        content = HEADER + QUESTION + FLAG.replace("~~~", chr(96) * 3)
+        start, end = release.flag_answer_span(content)
+        self.assertEqual(content[start:end], "TTP{aaaaaaaaaaaaaaaa}")
+
+    def test_wrong_lab_and_unclosed_fence(self):
+        for content in (HEADER.replace("funnel", "other") + FLAG, HEADER + FLAG[:-4]):
+            with self.subTest(content=content), self.assertRaises(ValueError):
+                release.flag_answer_span(content)
+
+    def test_invalid_manifest_version_and_shape(self):
+        with tempfile.TemporaryDirectory() as folder:
+            manifest = Path(folder) / "0.1.0.json"
+            for payload in ([], {"version": "0.2.0", "flag": REPLACEMENT},
+                            {"version": "0.1.0", "flag": "invalid"}):
+                manifest.write_text(json.dumps(payload))
+                with self.subTest(payload=payload), self.assertRaises(ValueError):
+                    release.read_manifest(manifest, "0.1.0")
+
     def test_check_and_reuse(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

@@ -1,6 +1,15 @@
-name: Funnel committed release consistency
+name: Funnel release consistency and service boundary
 
 on:
+  push:
+    branches: [review/funnel]
+    paths:
+      - 'labs/funnel/**'
+      - 'challenges/funnel/**'
+      - 'reports/funnel/**'
+      - 'scripts/generate_funnel_release.py'
+      - 'scripts/test_generate_funnel_release.py'
+      - '.github/workflows/funnel-consistency.yml'
   pull_request:
     paths:
       - "labs/funnel/**"
@@ -28,4 +37,77 @@ jobs:
       - name: Verify the committed release without writing
         run: python3 -B scripts/generate_funnel_release.py --version 0.1.0 --check
       - name: Confirm the checkout is unchanged
-        run: git diff --exit-code
+        run: test -z "$(git status --porcelain)"
+
+  service-boundary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and start the isolated service fixture
+        run: |
+          set -euo pipefail
+          docker build --pull -t funnel-boundary:ci -f labs/funnel/Dockerfile labs/funnel
+          docker pull python:3.12-alpine
+          docker network create --internal funnel-boundary-ci
+          docker run -d --name funnel-boundary-target --network funnel-boundary-ci \
+            --memory 768m --cpus 2 --pids-limit 256 funnel-boundary:ci
+          for attempt in $(seq 1 60); do
+            state=$(docker inspect -f '{{.State.Status}}' funnel-boundary-target)
+            health=$(docker inspect -f '{{.State.Health.Status}}' funnel-boundary-target)
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+              echo "Service fixture failed startup or health check"
+              exit 1
+            fi
+            if [ "$health" = healthy ]; then break; fi
+            sleep 2
+          done
+          test "$(docker inspect -f '{{.State.Health.Status}}' funnel-boundary-target)" = healthy
+          test "$(docker network inspect -f '{{.Internal}}' funnel-boundary-ci)" = true
+
+      - name: Verify database listener and peer-network isolation
+        run: |
+          set -euo pipefail
+          docker exec funnel-boundary-target pg_isready -q -h 127.0.0.1 -p 5432
+          docker run --rm -i --network funnel-boundary-ci --user 65534:65534 \
+            --read-only --cap-drop ALL --security-opt no-new-privileges \
+            --entrypoint python python:3.12-alpine - <<'PY'
+          import errno
+          import socket
+
+          # Fixed, ephemeral service fixture; no authentication or data access.
+          host = "funnel-boundary-target"
+          socket.getaddrinfo(host, None, family=socket.AF_INET)
+          with socket.create_connection((host, 22), timeout=3):
+              pass  # Positive connectivity control, no SSH login.
+          with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as connection:
+              connection.settimeout(3)
+              result = connection.connect_ex((host, 5432))
+          assert result == errno.ECONNREFUSED, f"Expected refused database listener, got {result}"
+          print("PASS: peer network can reach SSH; PostgreSQL is not listening on the peer-facing address")
+          PY
+
+      - name: Record database authorization configuration diagnostics
+        run: |
+          set -euo pipefail
+          docker exec funnel-boundary-target runuser -u postgres -- psql -X -At -d postgres \
+            -c 'SHOW listen_addresses' | grep -Fx '127.0.0.1'
+          docker exec funnel-boundary-target runuser -u postgres -- psql -X -At -d postgres \
+            -c "SELECT auth_method, count(*) FROM pg_hba_file_rules WHERE error IS NULL GROUP BY auth_method ORDER BY auth_method"
+          errors=$(docker exec funnel-boundary-target runuser -u postgres -- psql -X -At -d postgres \
+            -c 'SELECT count(*) FROM pg_hba_file_rules WHERE error IS NOT NULL')
+          test "$errors" = 0
+
+      - name: Remove disposable service fixture
+        if: always()
+        run: |
+          docker rm -f funnel-boundary-target 2>/dev/null || true
+          docker network rm funnel-boundary-ci 2>/dev/null || true
+
+      - name: Describe verified scope
+        if: success()
+        run: |
+          echo "PASS: container startup, local database readiness, peer-network isolation and database configuration syntax." >> "$GITHUB_STEP_SUMMARY"
+          echo "This is an engineering boundary check, not credential discovery, authenticated player-path E2E or proof of exclusive access through SSH forwarding." >> "$GITHUB_STEP_SUMMARY"

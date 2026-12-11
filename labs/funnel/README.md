@@ -44,7 +44,7 @@ Inspect the result with:
 
     docker inspect -f '{{json .State.Health}}' funnel-lab
 
-The ordinary smoke helper is intended for local diagnostics only. PR consistency checks validate committed release metadata without executing the legacy network acceptance script. The historical E2E result has limited coverage; see `reports/funnel/review.md`.
+The ordinary smoke helper is intended for local diagnostics only. PR consistency checks validate committed release metadata without executing the legacy network acceptance script. The isolated service-boundary job verifies startup, listener scope, peer-network rejection, and authentication configuration syntax without querying business data. The historical E2E result has limited coverage; see `reports/funnel/review.md`.
 
 ## Implementation notes
 
