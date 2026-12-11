@@ -912,218 +912,258 @@ DAC 旨在通过为文件系统引入基于表达式的 ACL 结构来解决上�
 
 ---
 
-## 第17章 设计和实现架构扩展
+## 第 17 章 设计和实现架构扩展
 
-为了让 Active Directory 能够保存任何对象(如用户),它必须知道该对象具有哪些属性和特征。换言之,它需要该对象的蓝图。Active Directory 架构是所有可潜在存储在 Active Directory 中的类( Class )、属性( Attribute )和语法( Syntax )的蓝图。
+在考虑扩展 Active Directory 架构时，需要牢记几项重要原则：
 
-在考虑扩展架构时,应牢记以下注意事项:
+- Microsoft 设计 Active Directory 时，已经包含了大多数组织通常需要的对象和属性。但 Microsoft 无法预先知道每家公司需要保存的所有对象类型和业务属性，因此架构本身被设计为可以扩展。如果某些数据需要在日常工作中使用，那么对相应对象和属性的设计就不应草率处理。管理员需要理解架构的作用，以及如何安全地扩展架构。扩展架构是一种解决实际问题的有效方式；如果不了解这种可能性，就可能无法意识到它正是某个问题的合适解决方案。
+- 架构扩展必须经过认真设计，因为新建的类或属性会成为架构中的永久组成部分。在 Windows Server 2003 及更高版本的林中，可以禁用或重新定义架构对象，但不能将其彻底删除。
+- 尽管扩展 Active Directory 并不困难，许多组织仍然担心架构扩展会影响现有环境。Windows 2000 中一个较大的障碍是：每次扩展部分属性集（Partial Attribute Set，即向全局编录添加属性）时，都需要对所有全局编录（Global Catalog，GC）服务器执行完整重新同步。Microsoft 在 Windows Server 2003 中解决了这个问题，不再要求执行完整重新同步。
 
-- Microsoft 设计 Active Directory 是为了保存您将需要的最常见对象和属性。由于它永远无法预见公司所需的每一类对象或每一个特定属性,因此 Active Directory 被设计为可扩展的。毕竟,如果这些对象和属性将日常使用,那么其设计就不应被轻视。管理员需要了解架构的重要性以及如何扩展它。扩展架构是解决各种问题的有用且简单的方案,而不了解这种潜力意味着您将很难将其识别为可能遇到的问题的解决方案。
-- 设计架构扩展非常重要,部分原因在于您在架构中创建的任何新类或属性都是永久性添加。在 Windows Server 2003 及更高版本的林中,您可以禁用或重新定义架构扩展,但永远无法将其完全删除。
-- 尽管扩展 Active Directory 很容易,但令人惊讶的是,许多公司由于担心对 Active Directory 的影响而不愿实施架构扩展。Windows 2000 中最大的障碍之一是,每当扩展部分属性集( Partial Attribute Set ,即向全局编录添加属性)时,都必须对所有全局编录( Global Catalog ,GC)服务器执行完全重新同步。幸运的是,Microsoft 在 Windows Server 2003 中解决了此问题,不再执行完全重新同步。
+本章将介绍从设计到实施架构扩展的完整过程，并讨论如何避免常见问题。我们会先分析如何决定是否需要修改架构，再介绍类和属性的设计方式，最后说明如何实际创建架构扩展，以及管理过程中需要注意的事项。
 
-本章将引导您完成扩展架构的整个过程,从更改的初始设计到实现,并讨论如何避免可能出现的陷阱。接着,我们讨论如何分析可用的选择,以及是否可以通过其他方式获得所需的设计结果。我们显然会介绍如何从基本原理实现架构更改,但在此之前,我们会确定设计和修改类或属性的步骤。最后,我们介绍管理架构时需要注意的一些陷阱。
+本章不会尝试列举所有可能的架构扩展示例，因为组织需要的数据类型各不相同。示例主要使用一个新的通用类，以及对默认用户对象添加少量属性。涉及修改现有类时，我们将以扩展用户对象类为例。
 
-我们不会花太多时间介绍大量具体示例。这主要是因为，我们无法设想你可能需要的每一种架构扩展( Schema Extension )。因此，在示例中，我们只使用一个新的通用类( Generic Class )，以及对默认用户对象( Default User Object )的少量属性扩展( Attribute Extension )。在给出修改类的示例时，我们会扩展用户对象类( User Object Class )。
+> **注意**：如果尚未阅读第 5 章，建议先阅读该章，以充分理解 Active Directory 架构。本章将直接使用第 5 章介绍的相关概念。
 
-首先，我们来看看如何设计你可能希望在企业环境( Enterprise Environment )中进行的更改。
+### 17.1 在组织中指定负责人
 
-> **注意**：如果您尚未阅读过，我们强烈建议您参阅第 5 章，以深入了解活动目录架构( Active Directory Schema )。本章内容依赖于该章所讨论的概念。
+如果组织尚未指定专人集中管理对象标识符（Object Identifier，OID）命名空间，就应当明确这一职责。负责 OID 的管理员需要完成以下工作：
 
-### 17.1. 在组织中指定负责人
+- 获取组织可用的 OID 命名空间；
+- 为该命名空间设计适合组织使用的层次结构；
+- 维护命名空间结构图和已经分配的 OID 清单；
+- 根据需要为新的架构类和属性分配唯一 OID；
+- 记录每个 OID 的用途、申请原因，以及对应架构扩展的目标。
 
-如果所在组织尚未有一位集中负责对象标识符( Object Identifier ,OID )命名空间的专人，就应确定这样一位负责人。该 OID 管理员负责获取 OID 命名空间，为该命名空间设计一套适合本组织的结构，通过维护结构图和已分配 OID 清单来管理该命名空间，并按需从该结构中为新类( Class )和属性( Attribute )颁发适当的 OID。每当需要向组织的架构( Schema )中添加新类或属性时，OID 管理员都会为该新增项提供一个唯一 OID。随后，OID 管理员会记录该 OID，并附上一组详细信息，说明请求原因以及该架构扩展将用于何种用途。请记住，除 Active Directory 外，IT 组织中的其他成员也可能需要 OID。其他 LDAP 目录和简单网络管理协议( Simple Network Management Protocol ,SNMP )应用程序，就是同样会使用 OID 的两类应用示例。
+每当组织需要在架构中添加新的类或属性时，OID 管理员都应为其分配唯一 OID，并将相关信息记录在案。请记住，除了 Active Directory，组织中的其他团队也可能需要使用 OID。例如，其他 LDAP 目录和简单网络管理协议（Simple Network Management Protocol，SNMP）应用程序同样会使用 OID。
 
-相比之下，Active Directory 管理员负责为林( Forest )设计和创建架构中的适当类，并负责实现第三方应用程序所需的架构扩展。他们负责根据来自组织内部的请求实际更改架构，并确保不会创建执行相同功能的冗余对象、确保以最佳方式利用继承( Inheritance )、确保为相应对象建立索引，以及确保部分属性集( Partial Attribute Set )包含正确的属性。
+Active Directory 管理员则负责为林设计和创建适当的架构类，并实施第三方应用程序所需的架构扩展。其职责包括：根据组织内部的需求实际修改架构；避免创建功能重复的对象；合理利用继承；为需要高效查询的属性建立索引；以及确保部分属性集包含正确的属性。
 
-> **注意**：如果你正在设计将修改其他组织架构的代码，例如为某个软件产品设计代码，那么伴随该代码的文档应当明确说明到底创建了哪些类与属性以及为什么。文档还应说明，该代码需以“架构管理员”组成员的权限运行，因为在许多组织中，“架构管理员”AD 组为空。
+> **注意**：如果你正在开发会修改其他组织架构的代码，例如某个软件产品的安装程序，随附文档应明确列出将创建的类和属性，并解释创建它们的原因。执行架构修改的代码需要使用具有“架构管理员（Schema Admins）”组权限的账户运行，因为许多组织默认不会将任何用户加入该组。
 
-通过编程方式处理架构变更的更好方案，是向组织提供用于架构修改的 LDIF 文件。这样组织可以审查实际变更，并将其与其他架构修改合并到批量更新流程中，从而更易于测试和生产实施。一些大型组织有严格的架构变更控制流程，要求提供描述所有变更的 LDIF 格式文件。在这些组织中未能提供所需 LDIF 文件将导致更新被拒绝。
+更好的做法是向组织提供用于架构修改的 LDIF 文件。这样，组织可以先审查实际变更，再将其与其他架构修改合并到批量更新流程中，从而更容易完成测试和生产部署。一些大型组织有严格的架构变更控制流程，要求所有变更都必须以 LDIF 文件形式提交。在这种组织中，如果没有提供所要求的 LDIF 文件，架构更新可能会被拒绝。
 
-请注意，虽然 OID 管理员的职责不一定与 Active Directory 管理员一致，但完全可能是同一人或同一批人。
+OID 管理员与 Active Directory 管理员不一定由不同人员担任；在实际组织中，两项职责完全可能由同一个人或同一团队负责。
 
-### 17.2. 更改架构的考量
+### 17.2 更改架构前的考量
 
-在考虑更改架构之前，不仅需要审视命名空间，还需充分考虑到您的 Active Directory 部署将要承载的数据。毕竟，只有了解数据，才能决定需要做出哪些更改以及这些更改可能影响哪些方面。
+在决定修改架构之前，不仅要检查命名空间，还要充分了解计划存储在 Active Directory 中的数据。只有先明确数据的内容和用途，才能判断需要做出哪些架构更改，以及这些更改可能产生什么影响。
 
 #### 设计数据
 
-无论采用何种方式迁移至 Active Directory，最终都需要明确将为 Active Directory 中的对象存储哪些具体数据。您是否会使用用户对象的 `physicalDeliveryOfficeName` 属性？`telephonePager` 属性呢？迁移过程中，您是否打算合并内部员工办公地点列表与电话数据库？假如您确实需要了解每位员工掌握的语言或持有的资质，又该如何？还有他们的鞋码、衬衫尺码、子女数量，以及是否喜爱动物呢？
+无论组织采用哪种方式将数据迁移到 Active Directory，最终都必须明确需要在目录对象中保存哪些数据。
 
-关键在于，其中一些属性已存在于 Active Directory 架构中，而另一些则不然。在某个阶段，您必须确定实际想要包含的数据。这是一个重要决定，因为并非所有数据都适宜加入 Active Directory。虽然在目录中记录鞋码数据或许无伤大雅，但从业务角度可能并无太大意义。您需要自问：“这些数据是否需要在给定域的所有域控制器( Domain Controller ,DC )或林中的所有全局编录( Global Catalog ,GC )上存在？”对于这类信息，应用分区( Application Partition )、Active Directory 轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS )，甚至 SQL Server 数据库可能是更合适的存储方案。当涉及的数据具有敏感性或保密性时，AD 林之外的解决方案往往尤为适用。
+例如，是否可以使用用户对象现有的 `physicalDeliveryOfficeName` 属性？是否需要使用 `telephonePager`？在迁移过程中，是否要合并办公地点清单和电话数据库？如果还需要记录员工掌握的语言、持有的资质、鞋码、衬衫尺码、子女数量或其他信息，又应该如何处理？
 
-请记住，添加到目录中的每项数据都需要进行复制。这可能会对网络流量、存储需求以及构建新域控制器所需时间产生显著影响。如果数据频繁变更，还需考虑增加的复制负载。若复制已成为网络负担，由于额外的开销，整体复制可能会遭遇更多延迟。
+其中一部分属性已经存在于 Active Directory 架构中，另一部分则没有。你必须决定哪些数据确实需要加入目录。并不是所有数据都适合保存在 Active Directory 中。即使在目录中保存鞋码数据在技术上没有问题，也未必具有业务价值。
 
-#### 改，还是不改
+应当考虑这样一个问题：这些数据是否需要在某个域的所有域控制器（Domain Controller，DC）或林中的所有全局编录服务器上复制和保存？
 
-当你在 Active Directory 架构( Active Directory Schema )中发现缺陷时，必须考虑修改该架构是否是继续处理的正确方式。发现架构缺少一整套对象( object )及多个属性( attribute )，与发现打印机对象( printer object )的 `person-who-needs-to-refill-the-printer-with-toner` 属性在架构中缺失，完全是两回事。也没有任何规则规定，一旦你希望在现有对象上创建三个额外属性，就应该修改架构。这完全取决于选择。
+对于某些数据，应用程序分区（Application Partition）、Active Directory 轻型目录服务（Active Directory Lightweight Directory Services，AD LDS），甚至 SQL Server 数据库可能是更合适的存储位置。当数据具有敏感性或保密性时，尤其应考虑将其存储在 Active Directory 林之外。
 
-为帮助你做出选择，你应问自己，是否还有其他对象或属性可用来解决问题。
+还要记住，添加到目录中的每项数据都需要参与复制。这会增加网络流量和存储需求，也可能延长新域控制器的部署时间。如果数据经常发生变化，还必须考虑额外的复制负载。复制负载过高时，额外开销可能导致整个目录的复制延迟增加。
 
-假设你正在寻找用户对象( user object )的某个属性，用来保存用户的员工标识号( staff identification number )。你需要问：用户对象是否已有某个现有属性可用来保存该员工 ID 号，而你原本并不打算使用它。这样，如果并非必须修改架构，就能避免修改。以莱斯特大学( Leicester University )为例：我们当时有一个庞大的用户群需要注册，并且需要为每位学生保存一个特殊 ID 号。在英国，每位大学生都有一个大学与学院招生服务系统编号( University and Colleges Administration System number ,UCAS number )，更常见的叫法是 UCAS 编号；这是 UCAS 分配的唯一字母数字字符串，独立于学生所属的具体大学。学生在最初开始了解大学时会收到 UCAS 编号。这些编号用于向潜在大学标识学生，贯穿学生的整个本科阶段，并且是检查学生详细信息有效性的良好标识符。默认情况下，架构中没有名为 `UCAS-Number` 的属性，因此我们有两种选择：找到某个名称合适但原本不打算使用的属性并加以利用，或者修改架构。
+#### 是否真的需要修改架构
 
-由于我们最初只是想除了默认用户信息之外再存储这一条信息，所以无论如何都谈不上是巨大的变更。我们只是查看是否可以使用其他任何架构属性来容纳该数据。我们很快找到了原本从未打算使用的 `employeeID` 用户属性，它似乎正好符合要求，因此我们决定使用它。虽然它的命名不像名为 `UCAS-Number` 的属性那样贴切，但这确实意味着在此情形下我们无需修改基础架构( base schema )。
+当发现 Active Directory 架构缺少某个属性时，首先要判断修改架构是否确实是解决问题的最佳方式。
 
-这里的关键点在于，我们选择不修改架构( Schema )，因为已经找到了一个令我们满意的空闲属性( Spare Attribute )。我们同样有可能找不到合适的属性，于是决定着手使用自己定制的属性来完成架构更改。
+例如，发现架构缺少一整套对象和多个属性，与发现打印机对象缺少一个用于记录“需要为打印机补充碳粉的人员”的属性，是完全不同的情况。即使只是希望在现有对象上增加三个属性，也没有规定必须立即修改架构。这取决于实际需求和可用方案。
 
-> **警告**：这个将 `employeeID` 属性挪作他用的示例中，该属性被改用来保存的数据与 `employeeID` 这一名称所隐含的原始意图高度吻合。绝对不建议将基础架构( base schema )中包含的属性改变用途，用于与其原始意图毫不相关的目的。Active Directory 的后续版本完全有可能开始将基础架构中的某个属性用于其原始意图，或者第三方应用程序可能会做出这种假设。如果您已选择改变该属性的用途，那么您将需要从该属性中迁出数据，并更新所有依赖它的应用程序。
+在做出决定之前，应先检查现有对象和属性，看看是否已经有可以满足需求的字段。
 
-如果您已将 Microsoft Exchange 安装到林( forest )中，还有一组属性可供您随意使用，满足您的任何需求。这些属性称为扩展( `extension` )或自定义属性( `custom attributes` )，名称如 `extensionAttribute1`、`extensionAttribute2` 等。操作系统通常不使用这些属性，它们被保留下来供您随意使用。Exchange Server 2013 默认会创建 50 个此类属性，因此 Active Directory 中直接内置了备用属性容量。因此，如果我们想存储用户会说的语言数量，只要愿意，就可以将该值直接存储在 `extensionAttribute1` 中。
+假设需要在用户对象中保存员工识别编号（Staff Identification Number）。此时应先检查用户对象是否已有某个尚未使用、且适合保存该编号的属性。如果存在合适的属性，就可以避免修改架构。
 
-在少数情况下，利用扩展属性和未使用的属性效果很好。然而，如果有 20 个、30 个或更多复杂属性，每个属性都有特定语法，或者如果我们需要存储 20 个对象，每个对象有 30 个属性，我们就会遇到更多困难。当您拥有类似这样的数据时，就需要考虑全局。
+例如，莱斯特大学（Leicester University）曾需要为大量学生保存一个特殊编号。在英国，每位大学生都会获得一个由大学与学院招生服务系统（University and Colleges Administration Service，UCAS）分配的唯一字母数字编号，通常称为 UCAS 编号。学生在最初申请大学时就会获得该编号；它独立于学生最终就读的大学，并贯穿其本科阶段。学校可以使用它识别学生，并验证相关学生信息。
 
-#### 全局概览
+默认架构中没有名为 `UCAS-Number` 的属性，因此当时有两种选择：寻找一个名称和用途合适、但尚未使用的现有属性，或者修改架构创建新属性。
 
-那么，你已经有了所有数据的清单，并且怀疑架构( Schema )要么无法保存你的数据，要么无法以令你满意的方式保存。你现在需要考虑你组织的架构的未来，并据此进行设计。以下问题应有助于你确定如何针对每个新类( Class )或属性( Attribute )进行设计：
+由于最初只需要在默认用户信息之外保存这一项数据，因此这并不是一项大规模变更。经过检查，发现用户对象中有一个原本没有使用的 `employeeID` 属性，而且它的语义与 UCAS 编号比较接近。因此，最终决定直接使用该属性，而不是修改基础架构。
 
-- 此类或属性是否已以某种形式存在于架构中？换言之，该属性是否已默认存在，或者是否已有人创建了它？如果不存在，你可以创建它。如果它已以某种形式存在，你能利用该现有属性吗？如果可以，你应考虑这样做。
+这个例子说明：如果现有属性能够满足需求，就没有必要仅仅为了获得一个更贴切的属性名称而修改架构。当然，也可能找不到合适的现有属性，此时才需要考虑创建自定义属性。
 
-  如果不能，你需要考虑修改现有属性以满足你的需求，或创建第二个实质上保存相似或相同数据的属性，而这会造成浪费。如果现有属性无用，你能否创建新属性，将现有属性的值迁移到新属性，并禁用旧属性？这些就是你需要考虑的问题类型。
+> **警告**：上面的示例中，`employeeID` 被用于保存的数据与该属性名称所表达的原始含义高度吻合。绝对不要将基础架构中的属性改作与其原始用途完全无关的用途。Windows 后续版本可能会开始使用该属性原本预留的功能，第三方应用程序也可能基于其原始语义作出假设。如果你已经改变了某个属性的用途，日后就可能需要迁移其中的数据，并更新所有依赖该属性的应用程序。
 
-- 此类或属性是仅用于非常特定用途，还是该对象( Object )可能被组织中的其他人使用（即创建、更改、修改）？如果该类或属性仅用于特定用途，提出更改的人应知道所需内容。如果该类或属性可能影响其他人，则应谨慎确保其设计能满足所有潜在用户的需求——例如，日后如有必要可以扩展它，而不会在更新架构对象时影响现有对象实例( Object Instance )。
+如果林中已经安装 Microsoft Exchange，还可能有一组可供自定义使用的属性。这些属性通常称为扩展属性（Extension Attributes）或自定义属性（Custom Attributes），名称包括 `extensionAttribute1`、`extensionAttribute2` 等。操作系统通常不会使用这些属性，它们被保留供组织自行使用。Exchange Server 2013 默认会创建 50 个此类属性，因此 Active Directory 中会有一组现成的备用属性。例如，如果只需要保存用户掌握的语言数量，就可以将该值存储在 `extensionAttribute1` 中。
 
-  例如，对于属性，你应询问该属性的语法( Syntax )以及最大值/最小值（对于字符串或整数）是否有效，或者是否应使其更适用于许多人的需求。具体而言，如果你现在创建了长度介于 5 到 20 个字符之间的 `CASE_INSENSITIVE_STRING`，而日后要求该属性为长度介于 5 到 20 个字符之间的 `CASE_SENSITIVE_STRING`，则你需要创建新属性并迁移数据，因为属性一旦创建，其语法就无法更改。
+在少数情况下，使用扩展属性或未使用的现有属性确实很方便。但如果需要保存 20 或 30 个复杂属性，而且每个属性都有特定语法；或者需要创建 20 种对象类型，每种对象又包含 30 个属性，那么继续使用这些备用属性就会变得困难。这时就需要从整体上重新设计数据模型。
 
-- 你是否正在通过添加属性来修改现有类？如果是，那么如果不直接将该属性应用于对象，而是将其添加到辅助类( Auxiliary Class )中的一组属性，是否更好？
+#### 从全局角度进行设计
 
-- 你是否要向通常通过标准 GUI 工具(如 Active Directory Users and Computers)管理的现有类( Class )添加属性( Attribute )？新属性不会自动显示在 GUI 中，并且需要更改所用的工具或扩展该工具(如果可能)。你必须意识到你的更改可能对现有工具以及你自己设计的工具产生的影响。
+在列出所有数据后，如果发现现有架构无法保存这些数据，或者无法以合适的方式保存，就需要考虑组织架构的长期设计。对于每个准备新增的类或属性，都应考虑以下问题：
 
-基本上，这些问题可归结为四个简单得多的问题：
+- **该类或属性是否已经以某种形式存在？**
 
-- 需要做出的更改对此对象( Object )的所有潜在用途和用户而言是否有效且合理？
-- 该更改是否会影响将来可能需要对此对象和其他对象做出的任何其他更改？
-- 该更改现在或将来是否会影响其他任何人？
-- 该更改是否会影响公司内部或外部人员正在开发的任何应用程序( Application )？
+  先检查该属性是否已经包含在默认架构中，或者是否已经由其他管理员创建。如果已经存在，应先判断能否直接使用。如果无法满足需求，则需要进一步考虑修改现有属性，还是创建新的属性。
 
-> **注意**：与创建有效的对象标识符( Object Identifier ,OID)命名空间时一样,请确保使用合理的名称创建类( Class )和属性( Attribute )。这些名称应具有唯一的公司前缀( Prefix ),以便于识别,并应由以连字符分隔的首字母大写单词组成。有关为名称选择前缀的详细信息,请参阅侧边栏“选择合理的命名前缀”。
+  如果现有属性已经没有用途，也可以考虑创建新属性、迁移现有数据，再将旧属性标记为失效。以上都是需要事先评估的方案。
 
+- **该类或属性只服务于某个特定用途，还是可能被组织中的其他团队使用？**
 
+  如果它只用于一个特定应用，提出变更的一方应清楚自己需要什么。如果其他团队也可能使用该类或属性，就应当考虑更广泛的需求，确保其设计能够适应未来的扩展，并且不会因为更新架构对象而影响现有对象实例。
 
-选择合理的命名前缀
+  例如，设计属性时应考虑语法（Syntax）以及字符串或整数的最大值和最小值是否合适。假设现在创建了一个长度为 5 至 20 个字符的 `CASE_INSENSITIVE_STRING` 属性，日后却需要将其改为长度相同的 `CASE_SENSITIVE_STRING`。由于属性创建后无法直接更改语法，因此只能创建新属性并迁移数据。
 
-乍看之下,为架构扩展( Schema Extension )使用唯一前缀似乎并不重要。唯一前缀的益处会在某家公司发现另一家公司也在使用相同前缀时体现出来。如果另一家公司是应用程序供应商( Application Vendor ),这可能会变得极其棘手。
+- **是否正在通过新增属性扩展现有类？**
 
-例如,假设 MyCorp Financial Services 使用“myCorp”前缀作为其架构扩展的前缀。MyCorp Financial 已使用两个新属性扩展其架构:`myCorpAttrib1` 和 `myCorpAttrib2`。现在假设 MyCorp Financial 从另一家公司 MyCorp Software Solutions 购买了一个软件包,而该公司也选择使用 `myCorpAttrib1` 和 `myCorpAttrib2` 作为属性名称。
+  如果是，应该考虑将这些属性放入一个辅助类（Auxiliary Class），再将辅助类添加到目标对象，而不是直接把每个属性都加入现有类。
 
-在这种情况下,MyCorp Financial Services 将处于非常不利的境地。MyCorp Financial 唯一的选择将是更改其属性以前的所有使用方式,以便应用程序可以重用这些名称。如果 MyCorp Financial 不重命名其属性,就将无法使用已购买的应用程序。
+- **是否要为通常通过标准 GUI 工具管理的类增加属性？**
 
-一条重要的经验法则是:切勿修改默认系统属性。这可以确保你不会与操作系统视为默认的任何内容发生冲突,否则最终可能会在升级期间或与其他应用程序(如 Exchange)一起使用时导致问题。向类添加额外属性没有问题,但应避免修改现有属性。
+  例如，管理员可能使用 Active Directory 用户和计算机（Active Directory Users and Computers，ADUC）管理用户对象。新添加的属性不会自动显示在现有 GUI 中，因此可能需要修改管理工具，或者扩展工具（如果支持）。在设计扩展时，必须考虑这些变更对现有工具和自定义管理工具的影响。
 
-### 17.3. 创建架构扩展
+归纳起来，架构设计需要回答四个问题：
 
-可通过三种方式修改架构：使用活动目录架构( Active Directory Schema )MMC 管理单元、使用 LDIF 文件，或通过 ADSI 或 LDAP 以编程方式实现。此处不会过多介绍活动目录架构管理单元，因为其使用相当直观，不过会在管理架构主机( Schema Master )FSMO 角色时涉及。通常，不建议使用活动目录架构管理单元来扩展架构。相反，应使用 LDIF 文件。LDIF 文件更易于审阅和记录，因为它们只是特殊格式的文本文件。大多数供应商都会提供 LDIF 文件，其中包含可供审阅并随后在方便时导入的架构扩展。
+- 这项更改是否适用于该对象的所有潜在用途和使用者？
+- 这项更改是否会影响将来对该对象或其他对象进行的扩展？
+- 这项更改现在或将来是否会影响其他团队或人员？
+- 这项更改是否会影响组织内部或外部人员正在开发的应用程序？
 
-通过 LDIF 文件手工创建自定义架构扩展可能极为繁琐。相反，可以利用开发林( Development Forest )(或 AD LDS 实例)中的活动目录架构 MMC 管理单元来创建架构扩展。使用 MMC 创建扩展后，可通过 *ldifde* 或 AD 架构分析器将其导出为 LDIF 文件，并发布该 LDIF 文件。有关 AD LDS 和 AD 架构分析器的更多信息，请参阅第 20 章。
+> **注意**：与规划 OID 命名空间一样，类和属性也应使用合理的名称。建议使用能够唯一标识组织的前缀，并采用由连字符分隔、单词首字母大写的命名方式。有关前缀选择的更多说明，请参阅下面的侧栏。
 
-#### 首次运行 AD 架构管理 MMC 管理单元
+#### 选择合理的命名前缀
 
-架构管理 MMC 管理单元不像其他 Active Directory 管理单元那样可以从“管理工具”菜单中直接使用。要使用它，您需要先在命令提示符下键入以下命令，注册该管理单元的动态链接库( Dynamic Link Library ,DLL)文件：
+乍看之下，为架构扩展使用唯一前缀似乎并不重要。但如果另一家公司使用了相同的前缀，问题就可能变得十分棘手，尤其是在该公司是应用程序供应商的情况下。
 
+例如，假设 MyCorp Financial Services 使用 `myCorp` 作为架构扩展前缀，并创建了两个属性：`myCorpAttrib1` 和 `myCorpAttrib2`。后来，MyCorp Financial Services 从另一家公司 MyCorp Software Solutions 购买了一套软件，而该软件也使用了相同的属性名称。
 
+此时，MyCorp Financial Services 就会陷入困境。它只能考虑修改自己原有属性的名称及其所有引用，才能让新购买的软件正常使用。如果不重命名原有属性，就无法在目录中再次创建同名属性。
 
+还有一条重要原则：不要修改默认系统属性。这样可以避免与操作系统预期使用的属性发生冲突，降低系统升级或与 Exchange 等其他应用程序配合使用时出现问题的风险。向现有类添加额外属性通常没有问题，但应避免改变已有属性的定义或原始用途。
 
-```
-regsvr32.exe schmmgmt.dll
-```
+### 17.3 创建架构扩展
 
+可以通过三种方式修改 Active Directory 架构：
 
-然后，您可以通过创建一个自定义 MMC 并向其中添加 Active Directory 架构管理单元，来启动 Active Directory 架构控制台。要创建控制台，请依次单击“开始”→“运行”，键入 **`mmc.exe`**，然后单击“确定”。接着，在空白的 MMC 中，依次单击“文件”→“添加/删除管理单元”。在这里，您可以单击“添加”按钮，然后选择“Active Directory 架构”作为要添加的项。随后依次单击“添加”按钮、“关闭”按钮，再单击“确定”按钮，这样您就拥有了一个承载 Active Directory 架构管理单元的 MMC，可供使用，日后也可以根据需要将其保存。
+- 使用 Active Directory Schema MMC 管理单元；
+- 使用 LDIF 文件；
+- 通过 ADSI 或 LDAP 以编程方式修改架构。
 
-允许在 Windows 2000 上修改架构
+Active Directory Schema MMC 管理单元的使用方式比较直观，本章不会花太多篇幅介绍其基本操作；后面会在讨论 Schema Master FSMO 角色时再次涉及。通常不建议直接使用该管理单元在生产环境中实施架构扩展。更推荐使用 LDIF 文件，因为 LDIF 是一种特殊格式的文本文件，易于审阅、记录和归档。大多数供应商也会提供包含架构扩展内容的 LDIF 文件，供管理员检查并在合适的时间导入。
 
-在 Windows 2000 下，您必须绕过一项保护措施，架构主机( Schema Master ) FSMO 角色持有者才允许您修改架构。首先，进行更改的用户必须是 Schema Admins 组的成员，该组位于林根域( Forest Root Domain )中。其次，您需要在希望进行更改的域控制器( Domain Controller ,DC)上修改注册表。
+手工编写完整的 LDIF 架构扩展文件可能比较繁琐。一个更方便的方式是先在开发林（Development Forest）或 AD LDS 实例中，使用 Active Directory Schema MMC 管理单元创建架构扩展。完成后，再通过 `ldifde` 或 AD Schema Analyzer 将更改导出为 LDIF 文件，并将该文件交付给生产环境管理员。有关 AD LDS 和 AD Schema Analyzer 的更多信息，请参阅第 20 章。
 
-在架构主机本身上，使用 *regedt32.exe* 或 *regedit.exe* 打开注册表，然后找到以下项：`HKLM\SYSTEM\CurrentControlSet\Services\NTDS\Parameters`。
+#### 首次运行 AD Schema MMC 管理单元
 
-现在，创建一个名为 `Schema Update Allowed` 的新 `REG_DWORD` 值，并将其设置为 1。您需要做的就这些。这样您就可以在该域控制器上编辑架构了。
+Active Directory Schema MMC 管理单元不像其他 Active Directory 管理工具那样，默认出现在“管理工具”菜单中。使用前需要先注册它所依赖的 DLL。在命令提示符中运行：
 
-另一种进行更改的方法是将以下三行内容复制到一个扩展名为 *.reg* 的文本文件中，然后在您希望启用架构更新的 DC 上打开它(即运行该文件)：
+~~~
+C:\> regsvr32.exe schmmgmt.dll
+~~~
 
+注册完成后，可以创建一个自定义 MMC 控制台，并将 Active Directory Schema 管理单元添加进去。具体步骤如下：
 
+1. 打开“开始”→“运行”，输入 `mmc.exe` 并确认。
+2. 在空白 MMC 控制台中，选择“文件”→“添加/删除管理单元”。
+3. 单击“添加”，选择“Active Directory Schema”。
+4. 依次单击“添加”“关闭”和“确定”。
 
+完成后，MMC 控制台中就会包含 Active Directory Schema 管理单元。可以将该控制台保存下来，以便以后继续使用。
 
-```
+##### 允许在 Windows 2000 上修改架构
+
+在 Windows 2000 中，还需要解除一项额外限制，Schema Master FSMO 角色持有者才会允许修改架构。
+
+首先，执行架构修改的用户必须属于位于林根域中的 Schema Admins 组。其次，还需要在准备执行修改的域控制器上调整注册表。
+
+在 Schema Master 本身上，使用 `regedt32.exe` 或 `regedit.exe` 打开注册表，定位到：
+
+~~~
+HKLM\SYSTEM\CurrentControlSet\Services\NTDS\Parameters
+~~~
+
+创建一个名为 `Schema Update Allowed` 的 `REG_DWORD` 值，并将其设置为 `1`。完成后，该域控制器就允许执行架构修改。
+
+也可以将以下内容保存为扩展名为 `.reg` 的文件，然后在需要启用架构更新的域控制器上运行：
+
+~~~
 REGEDIT4
 [HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\NTDS\Parameters]
 "Schema Update Allowed"=dword:00000001
-```
+~~~
 
-
-这会自动为您修改注册表，因此您无需手动操作。一旦您在某个特定域控制器上修改了注册表，并将要进行更改的用户帐户加入 Schema Admins 组，那么您在该域控制器上对架构所做的任何更改都将被接受。
+在目标域控制器上完成注册表设置，并确保执行修改的账户属于 Schema Admins 组后，就可以在该域控制器上执行架构更改。
 
 #### 架构缓存
 
-每个域控制器( Domain Controller ,DC )都在内存中保留一份完整的架构副本。这就是所谓的*架构缓存*。它的用途是在根据名称请求架构对象 OID 时提供非常快速的响应。
+每台域控制器都会在内存中保存一份完整的 Active Directory 架构副本，这份副本称为*架构缓存（Schema Cache）*。其主要用途是在系统根据名称查询架构对象 OID 时，提供快速响应。
 
-架构缓存实际上是一组哈希表，包含系统已知的所有 `classSchema` 和 `attributeSchema` 对象，以及用于快速搜索的特定索引(`attributeSchema` 对象的 `attributeID`、`mAPIId` 和 `lDAPDisplayName`，以及 `classSchema` 对象的 `governsID` 和 `lDAPDisplayName`)。
+架构缓存实际上由一组哈希表构成，其中包含系统已知的所有 `classSchema` 和 `attributeSchema` 对象，以及用于快速查找的索引。例如，`attributeSchema` 对象会根据 `attributeID`、`mAPIId` 和 `lDAPDisplayName` 建立索引；`classSchema` 对象则会根据 `governsID` 和 `lDAPDisplayName` 建立索引。
 
-这些对象在域控制器启动时加载到架构缓存中，并在更新后五分钟再次加载。然而，如果出于某些原因需要立即更新架构缓存，例如在创建新对象或属性类之后，可以强制立即重新加载缓存。
+域控制器启动时会加载架构缓存。架构发生更新后，系统还会在后续的五分钟更新周期中重新加载缓存。如果刚刚创建了新的类或属性，并且需要立即使用它们，也可以手动触发缓存刷新。
 
-如前所述，系统在内存中保留一份副本，纯粹是为了帮助需要快速、频繁访问架构的搜索。如果系统要保持缓存与实际 Active Directory 架构同步，在性能方面代价可能很高；对架构进行更改是一个密集的过程，因为系统在创建新对象时需要进行大量检查并设置对象默认值。因此，对底层架构所做的更改与缓存副本之间存在时间延迟。通常，架构倾向于成批更新。这很可能是因为应用程序在安装甚至正常操作期间为其自身目的创建了多个类。如果五分钟之后仍在创建类，系统会在第一次五分钟更新完成后，以五分钟为增量更新缓存。只要架构类更新持续进行，这一过程就会继续。
+将架构缓存在内存中，是为了让需要频繁访问架构的操作能够快速完成。如果每次创建对象时都直接访问并解析完整架构，系统需要执行大量检查，并设置对象的默认值，性能开销会很高。因此，底层架构发生变化后，缓存不会立即同步，而是存在一定延迟。实际环境中，架构通常也是批量更新的。如果在一次五分钟更新完成后仍持续创建架构对象，系统会在后续周期继续按五分钟间隔刷新缓存。
 
-在中间的五分钟时间段内，当底层架构已被修改但缓存尚未更新时，无法创建新类的对象或属性实例。如果尝试创建对象，系统将返回错误。这是因为对象创建引用的是缓存，而不是底层架构。要解决这个问题，可以通过更新*RootDSE*上的一个特殊操作属性来强制立即重新加载缓存。稍后我们在考虑如何使用架构管理( Schema Management )MMC 管理单元创建和删除类时，会对此进行介绍。同理，如果将对象标记为失效，这不会生效，直到缓存被重新加载。
+在底层架构已经更新、但缓存尚未刷新这段时间内，系统无法根据新类或新属性创建对象实例。原因是对象创建过程使用的是缓存，而不是直接查询底层架构。此时尝试创建对象可能会失败。
 
-尽管在架构( Schema )缓存刷新之前，您无法为您已创建的新对象类型创建新实例，但可以将已创建的新属性或类添加到正在创建的其他类中。为什么？因为属性或类是通过对象标识符( Object Identifier ,OID)添加的，因此系统无需在架构缓存中执行任何查找。虽然 Active Directory 为确认数据有效而执行的所有系统检查——如“修改架构时系统执行的检查”（第 508 页）一节所述——仍会执行，但这些检查针对的是 Active Directory 中的架构，而不是缓存。若非如此，则您必须至少等待五分钟，才能将创建的任何新属性添加到新类中，这将是不可接受的。
+如果需要立即刷新架构缓存，可以修改 RootDSE 上的特殊操作属性。后面介绍如何使用 Schema MMC 管理单元创建和禁用类时，还会再次涉及这一操作。类似地，将架构对象标记为失效后，变更也要等到缓存刷新才会完全生效。
 
-#### 架构主机 FSMO
+虽然缓存刷新之前不能使用新类或新属性创建对象实例，但仍然可以将刚创建的属性或类添加到其他正在创建的类中。原因是这类操作可以通过 OID 引用属性或类，无需根据名称在架构缓存中查找。Active Directory 仍然会执行验证数据有效性的系统检查，但这些检查针对的是底层架构，而不是缓存。
 
-架构主机（Schema Master）是灵活单主机操作（Flexible Single Master Operations，FSMO）角色之一，也就是负责执行架构（Schema）更改的域控制器（Domain Controller，DC），这样多个用户或应用程序就无法同时在两台或多台不同的域控制器上修改架构。在企业中安装 Active Directory 时，林中的第一个域——即林根域（Forest Root Domain）——中的第一台服务器会被指定为架构主机 FSMO。之后，如果需要更改架构，可以在当前主机上进行。
+因此，如果在类定义中使用 `lDAPDisplayName` 引用新属性，就需要先刷新架构缓存，以便系统查找该属性对应的 OID；如果直接使用 OID，则可以跳过这一步。
 
-可以通过三种方式从现有架构主机转移该角色：通过 Microsoft 管理控制台（Microsoft Management Console，MMC）中的 Active Directory 架构管理单元（Snap-in）、通过 *NTDSUTIL* 工具，或通过使用 Active Directory 服务接口（Active Directory Service Interfaces，ADSI）或轻型目录访问协议（Lightweight Directory Access Protocol，LDAP）的代码。
+#### Schema Master FSMO
 
-使用 Active Directory 架构 MMC 管理单元转移该角色很简单。首先，需要连接到将成为新主机的服务器，然后强制将该角色更改为当前已连接的服务器。要开始此过程，只需运行 MMC，然后在左侧作用域窗格（Scope Pane）中右键单击 Active Directory 架构。在出现的上下文菜单（Context Menu）中，选择“更改 Active Directory 域控制器”。
+Schema Master 是五个灵活单主机操作（Flexible Single Master Operations，FSMO）角色之一，负责协调架构更改。通过将架构修改集中到一台域控制器，可以避免多个管理员或应用程序同时在不同域控制器上修改架构。
 
-现在可以选择要连接的新服务器。在因维护等原因长时间关闭某台服务器之前，应将所有 FSMO 角色（不仅是架构主机）转移到新服务器。连接到架构主机 FSMO 角色的目标服务器后，在作用域窗格中右键单击 Active Directory 架构，然后从上下文菜单中选择“操作主机（Operations Master）”。此时将出现一个对话框，其中显示当前持有架构主机 FSMO 角色的 DC，以及将该角色更改为当前所连接服务器的选项。图 17-1 显示了此对话框。单击“更改”按钮即可转移架构主机角色。
+部署 Active Directory 时，林根域中的第一台域控制器会自动成为 Schema Master。之后，所有架构修改都需要由当前 Schema Master 协调。
 
+可以通过以下三种方式转移 Schema Master 角色：
 
+- 使用 Microsoft 管理控制台（MMC）中的 Active Directory Schema 管理单元；
+- 使用 `ntdsutil` 工具；
+- 使用 ADSI 或 LDAP 编写代码进行转移。
 
+使用 Active Directory Schema MMC 管理单元转移角色的过程比较简单。首先，连接到准备成为新 Schema Master 的域控制器，然后在管理单元中选择更改操作主机。
+
+具体步骤如下：
+
+1. 启动 MMC，并打开 Active Directory Schema 管理单元。
+2. 在左侧作用域窗格中右键单击“Active Directory Schema”。
+3. 选择“更改 Active Directory 域控制器”，连接到准备接管角色的服务器。
+4. 再次右键单击“Active Directory Schema”，选择“操作主机（Operations Master）”。
+5. 在弹出的对话框中确认当前角色持有者，并单击“更改”，将角色转移到当前连接的服务器。
+
+图 17-1 展示了操作主机对话框。
 
 ![Transferring the schema master FSMO](./image/17.%20Designing%20and%20Implementing%20Schema%20Extensions/httpatomoreillycomsourceoreillyimages1663532.webp)
 
+图 17-1. 转移 Schema Master FSMO 角色
 
-图 17-1. 转移架构主机 FSMO
-
-如果架构主机角色的持有者永久不可用（例如硬件故障、操作系统损坏等），则需要在另一台域控制器上夺取（Seize）架构主机角色。要夺取 FSMO，必须使用 *ntdsutil* 命令行实用工具。有关夺取 FSMO 角色的详细信息，请参阅第 18 章。
+如果 Schema Master 永久不可用，例如硬件故障或操作系统损坏，就需要在另一台域控制器上*夺取（Seize）*该角色。夺取 FSMO 角色需要使用 `ntdsutil`。有关 FSMO 角色夺取的详细说明，请参阅第 18 章。
 
 #### 使用 LDIF 扩展架构
 
-扩展架构( Schema )最常用的方法之一是使用 LDAP 数据交换格式( LDAP Data Interchange Format ,LDIF)。LDIF 在 RFC [2849](http://www.ietf.org/rfc/rfc2849.txt) 中定义，提供了一种通过人类可读的文本文件表示目录数据的方式。你可以采用 LDIF 格式从 Active Directory 导出数据，也可以使用 LDIF 添加、修改和删除数据。*ldifde* 程序随任何 Windows Server 一起安装，可用于导入和导出 LDIF 数据。若要导入 LDIF 文件的内容，请运行以下命令：
+扩展 Active Directory 架构最常用的方法之一是使用 LDAP 数据交换格式（LDAP Data Interchange Format，LDIF）。LDIF 在 RFC 2849 中定义，使用人类可读的文本文件表示目录数据。管理员既可以使用 LDIF 导出 Active Directory 中的数据，也可以通过 LDIF 添加、修改或删除目录数据。
 
+Windows Server 自带的 `ldifde` 程序可以导入和导出 LDIF 文件。要导入 LDIF 文件，可以运行：
 
+~~~
+C:\> ldifde -v -i -f import.ldf
+~~~
 
+其中，`import.ldf` 是要导入的 LDIF 文件名。
 
-```
-c:> ldifde -v -i -f import.ldf
-```
+LDIF 文件由一个或多个条目组成，每个条目描述需要添加、替换或删除的属性。格式比较简单，但语法要求严格。下面的示例展示了如何在 Users 容器中创建一个组对象：
 
-
-将 *import.ldf* 替换为要导入的 LDIF 文件的名称。
-
-LDIF 文件包含一个或多个条目，每个条目包含一个或多个应添加、替换或删除的属性。该格式简单明了，但非常严格。以下示例展示了一个将组对象添加到 Users 容器中的 LDIF 文件：
-
-
-
-
-```
+~~~
 dn: cn=mygroup,cn=users,dc=mycorp,dc=com
 changetype: add
 objectclass: group
 description: My Group
 member: cn=administrator,cn=users,dc=mycorp,dc=com
 member: cn=guest,cn=users,dc=mycorp,dc=com
-```
+~~~
 
+第一行必须指定对象的 DN。第二行是 `changetype`，可使用 `add`、`modify`、`modrdn` 或 `delete`。如果使用 `add`，就必须提供创建该对象所需的全部必需属性。本例中的组对象只需要指定 `objectClass`；`cn` 已经包含在 DN 中，因此不需要单独指定。
 
-第一行必须是对象的 DN。第二行是 `changetype`，其取值为 `add`、`modify`、`modrdn` 或 `delete` 之一。使用 `add` 时（如本例所示），必须指定该对象的所有必需属性。对于组对象，只需要指定 `objectClass`。`cn` 属性不是必需的，因为它已在 DN 中指定。
+> **注意**：Windows 2000 Active Directory 还要求在创建新用户和组时指定 `sAMAccountName` 属性。
 
-> **注意**：Windows 2000 Active Directory 还要求为新用户和组指定 `sAMAccountName` 属性。
+使用 LDIF 创建可移植的架构扩展也很方便。只需在 LDIF 文件中添加或修改所需的 `classSchema` 和 `attributeSchema` 对象，管理员就可以使用 Windows 自带的 `ldifde` 或其他 LDIF 客户端将其导入 Active Directory。
 
-使用 LDIF 文件创建可移植的架构扩展非常简单。只需创建一个包含所有必要的 `classSchema` 或 `attributeSchema` 对象添加或修改的 LDIF 文件，使用任何基于 LDIF 的客户端(例如 Windows 自带的 *ldifde*)的管理员即可轻松将其导入 Active Directory。以下 LDIF 文件展示了如何创建一个属性以及一个包含该新属性的辅助类：
+下面的 LDIF 示例会创建一个属性，以及一个包含该属性的辅助类：
 
-
-
-
-```
+~~~
 dn: cn=myCorp-ITUserBuilding,cn=schema,cn=configuration,dc=X
 changetype: add
 attributeID: 1.2.3.4.111.1
@@ -1154,96 +1194,91 @@ changetype: modify
 add: schemaUpdateNow
 schemaUpdateNow: 1
 -
-```
+~~~
 
+导入这个示例前，需要将占位符 DN 替换为实际的架构命名上下文（Schema Naming Context，Schema NC）的 DN。可以使用 `ldifde` 的 `-c` 开关和宏扩展功能完成替换：
 
-要导入此示例，你需要将占位符 DN 替换为架构命名上下文( Schema Naming Context ,Schema NC )的 DN。你可以使用 *-c* 开关和 *ldifde* 的宏扩展功能轻松完成此操作：
+~~~
+C:\> ldifde -i -f schema-extension.ldf -c "cn=schema,cn=configuration,dc=x" "#schemaNamingContext"
+~~~
 
+前面已经提到，创建 `attributeSchema` 和 `classSchema` 对象时，必须提供所有必需属性，而且创建顺序也很重要。由于新类需要引用新属性，因此必须先创建属性。
 
+此外，在通过 `lDAPDisplayName` 引用新属性之前，还需要刷新架构缓存。否则，系统可能无法根据名称查找到新属性。为此，需要对 RootDSE（空 DN）执行修改操作，并写入 `schemaUpdateNow` 属性。
 
+> **注意**：如果在 `myCorp-ITUser` 类的 `mayContain` 属性中直接使用属性 OID `1.2.3.4.111.1`，而不是使用 `lDAPDisplayName` 值 `myCorp-ITUserBuilding`，就可以跳过创建属性后的架构缓存刷新。因为使用 OID 时，系统不需要通过名称查找属性。
 
-```
->ldifde -i -f schema-extension.ldf -c "cn=schema,cn=configuration,dc=x" 
-"#schemaNamingContext"
-```
-
-
-如前所述，`attributeSchema` 和 `classSchema` 对象的所有必需属性都必须指定。添加的顺序也很重要。由于我们希望将新属性添加到类中，因此需要先创建它。此外，在尝试通过 `lDAPDisplayName` 引用新属性之前，还需要重新加载架构缓存，否则操作将失败。为此，我们对 `RootDSE`(即空白 DN)执行修改操作，并写入 `schemaUpdateNow` 属性。
-
-
-
-> **注意**：如果在 `myCorp-ITUser` 类的 `mayContain` 属性中使用 `attributeID` OID 1.2.3.4.111.1 来代替 `lDAPDisplayName myCorp-ITUserBuilding`，我们就可以跳过属性创建后的架构缓存刷新。由于在本示例中使用了 `lDAPDisplayName`，因此需要重新加载架构缓存，因为必须执行查找以检索正确的 OID。
-
-使用 LDIF 实现架构扩展有双重好处。首先，由于 LDIF 具有人类可读且语法定义良好的特点，需要实施扩展的人员可以轻松了解将要执行的操作。如果使用管理员无法查看源代码的程序，他对所做更改的可见性就会大打折扣。同样地，LDIF 文件为架构扩展提供了一种简易的文档机制。由于 LDIF 文件只是基于文本的文件，架构管理员可以将其归档到服务器上，并随时准确地查看针对某些应用程序所做更改的具体内容。
+使用 LDIF 实施架构扩展有两个主要优势。首先，LDIF 是人类可读且语法明确的格式，管理员可以审查实际将要执行的操作。如果使用管理员无法查看源代码的程序进行修改，就很难了解其具体变更。其次，LDIF 文件本身也可以作为架构扩展的文档。由于它只是文本文件，架构管理员可以将其归档，以便以后准确查看某个应用程序曾经实施过哪些修改。
 
 #### 修改架构时系统执行的检查
 
-创建新类或属性时，除了您提供的检查外，系统还会在 Active Directory 中执行一些基本检查以验证数据是否有效。属性的检查项见表 17-1，新类的检查项见表 17-2。
-
-
+创建新的类或属性时，Active Directory 会执行一系列检查，以确认架构数据有效。表 17-1 列出了创建属性时系统执行的检查，表 17-2 列出了创建类时执行的检查。
 
 表 17-1. 创建新属性时系统执行的检查
 
 | 属性 | 系统执行的检查 |
-| ----------------- | ------------------------------------------------------------ |
+| --- | --- |
 | `lDAPDisplayName` | 在 Active Directory 中必须唯一。 |
 | `attributeId` | 在 Active Directory 中必须唯一。 |
 | `mapiId` | 如果存在，在 Active Directory 中必须唯一。 |
 | `schemaIDGUID` | 在 Active Directory 中必须唯一。 |
-| `attributeSyntax` | 必须与 `oMSyntax` 相关联。 |
-| `oMSyntax` | 必须与 `attributeSyntax` 相关联。 |
-| `rangeLower` | 如果同时存在 `rangeUpper`，则应满足以下条件：`rangeUpper > rangeLower`。 |
-| `rangeUpper` | 如果同时存在 `rangeLower`，则应满足以下条件：`rangeUpper > rangeLower`。 |
-| `linkID` | 在 Active Directory 中必须唯一。反向链接必须有对应的正向链接。 |
-| `searchFlags` | 模糊名称解析（ Ambiguous Name Resolution ，ANR ）属性必须是 Unicode 或 Teletex。 |
-
-
+| `attributeSyntax` | 必须与 `oMSyntax` 相匹配。 |
+| `oMSyntax` | 必须与 `attributeSyntax` 相匹配。 |
+| `rangeLower` | 如果同时设置了 `rangeUpper`，则必须满足 `rangeUpper > rangeLower`。 |
+| `rangeUpper` | 如果同时设置了 `rangeLower`，则必须满足 `rangeUpper > rangeLower`。 |
+| `linkID` | 在 Active Directory 中必须唯一；反向链接必须有对应的正向链接。 |
+| `searchFlags` | 如果属性用于模糊名称解析（Ambiguous Name Resolution，ANR），其语法必须是 Unicode 或 Teletex。 |
 
 表 17-2. 创建新类时系统执行的检查
 
-| 属性                   | 执行的系统检查                                               |
-| ---------------------- | ------------------------------------------------------------ |
-| `lDAPDisplayName`      | 在 Active Directory 中必须唯一。                             |
-| `governsId`            | 在 Active Directory 中必须唯一。                             |
-| `schemaIDGUID`         | 在 Active Directory 中必须唯一。                             |
-| `subClassOf`           | 检查以确保不违反 X.500 规范（即辅助类不能从结构类继承，而抽象类只能从另一个抽象类继承）。此属性中定义的所有类必须已存在。 |
-| `rDNAttID`             | 其语法必须为 Unicode 字符串。                                |
-| `mayContain`           | 在 `mayContain` 属性中指定类之前，该类必须已在架构中定义。   |
-| `systemMayContain`     | 此属性中定义的所有类必须已存在。                             |
-| `mustContain`          | 此属性中定义的所有类必须已存在。                             |
-| `systemMustContain`    | 此属性中定义的所有类必须已存在。                             |
-| `auxiliaryClass`       | 此属性中定义的所有类必须已存在，并且其 `objectClassCategory` 必须指示为 `88-Class` 或 `Auxiliary`。 |
-| `systemAuxiliaryClass` | 此属性中定义的所有类必须已存在，并且其 `objectClassCategory` 必须指示为 `88-Class` 或 `Auxiliary`。 |
-| `possSuperiors`        | 此属性中定义的所有类必须已存在，并且其 `objectClassCategory` 必须指示为 `88-Class` 或 `Structural Class`。 |
-| `systemPossSuperiors`  | 此属性中定义的所有类必须已存在，并且其 `objectClassCategory` 必须指示为 `88-Class` 或 `Structural Class`。 |
+| 属性 | 系统执行的检查 |
+| --- | --- |
+| `lDAPDisplayName` | 在 Active Directory 中必须唯一。 |
+| `governsID` | 在 Active Directory 中必须唯一。 |
+| `schemaIDGUID` | 在 Active Directory 中必须唯一。 |
+| `subClassOf` | 必须符合 X.500 规范。例如，辅助类不能继承结构类，抽象类只能继承其他抽象类。该属性引用的类必须已经存在。 |
+| `rDNAttID` | 对应属性的语法必须是 Unicode 字符串。 |
+| `mayContain` | 引用的类必须已经在架构中定义。 |
+| `systemMayContain` | 所引用的类必须已经存在。 |
+| `mustContain` | 所引用的类必须已经存在。 |
+| `systemMustContain` | 所引用的类必须已经存在。 |
+| `auxiliaryClass` | 所引用的类必须已经存在，并且其 `objectClassCategory` 必须指示为辅助类。 |
+| `systemAuxiliaryClass` | 所引用的类必须已经存在，并且其 `objectClassCategory` 必须指示为辅助类。 |
+| `possSuperiors` | 所引用的类必须已经存在，并且其 `objectClassCategory` 必须指示为结构类。 |
+| `systemPossSuperiors` | 所引用的类必须已经存在，并且其 `objectClassCategory` 必须指示为结构类。 |
 
-#### 使类和属性废弃
+#### 使类和属性失效
 
-Active Directory 不允许从架构中删除对象。然而，如果您的林运行在 Windows Server 2003 或更高版本的功能级别上，您可以重新定义或禁用类和属性。这使您能够纠正可能犯下的错误，或者重新利用不再使用的类或属性。
+Active Directory 不允许从架构中删除对象。不过，如果林运行在 Windows Server 2003 或更高版本的功能级别上，就可以重新定义或禁用类和属性。这使管理员能够纠正设计错误，或者停用已经不再使用的类和属性。
 
-如果您创建了某种类或属性，后来决定不再需要它，可以简单地将其禁用，这通常被称为使其“废弃”。这可以通过将架构对象上的 `isDefunct` 属性设置为 TRUE，或在 Active Directory 架构 MMC 管理单元中取消勾选“属性处于活动状态”或“类处于活动状态”复选框来实现。
+如果某个类或属性已经不再需要，可以将其禁用，这通常称为将架构对象标记为*失效（Defunct）*。可以将架构对象的 `isDefunct` 属性设置为 `TRUE`，也可以在 Active Directory Schema MMC 管理单元中取消选中“属性处于活动状态”或“类处于活动状态”选项。
 
-要使属性成功废弃，系统会确保该属性不是任何非废弃类的强制属性或可选属性，也不是任何类的 RDN 属性(`rDNAttID`)。要使类成功废弃，系统会确保该类不是任何其他非废弃类的父类，不是任何其他非废弃类的辅助类，也不是任何其他非废弃类的可能上级。如果您后来决定再次使用该架构对象，请将 `isDefunct` 的值设置为 FALSE。执行此操作时进行的检查与最初创建相应类型的新架构对象时相同。
+要使属性成功失效，系统会检查该属性是否仍被任何未失效类用作必需属性或可选属性，以及它是否仍被用作某个类的 RDN 属性（`rDNAttID`）。
 
-> **注意**：若要查看 Active Directory 架构( Schema )MMC 管理单元中的失效( defunct )属性( attribute )和类( class )，必须启用这些属性和类的显示。若要显示失效的架构对象( schema object )，请单击“视图”→“失效对象”。
+要使类成功失效，系统会检查该类是否仍被其他未失效类用作父类、辅助类或可能的上级类。如果以后需要重新启用该架构对象，可以将 `isDefunct` 设置为 `FALSE`。重新启用时，系统会执行与创建相应类型架构对象时相同的检查。
 
-当属性或类被标记为失效时，Active Directory 中存储的相应数据不会被删除。考虑到这一点，在将某个类标记为失效之前，应从目录中删除该类的所有实例。同样，在将某个属性标记为失效之前，应清除所有对象上的该属性。
+> **注意**：若要在 Active Directory Schema MMC 管理单元中查看已经失效的属性和类，需要启用失效对象的显示。可以通过“视图”→“失效对象”完成。
 
-当架构对象失效时，尝试创建其实例会失败，就像它不存在一样。修改现有实例也是如此，无论修改的是对象上的属性还是对象本身，都会表现为它们不存在。不过，可以删除作为失效类实例的对象。搜索作为失效类实例的对象会成功，搜索包含失效属性的未失效类也会成功。所有属性，无论是否失效，都可以读取。这些都是必需的，以便管理员或应用程序作者能够清理并删除现已失效的对象实例，以及从现已失效的属性中删除所有值。
+将架构对象标记为失效，不会删除 Active Directory 中已经保存的相关数据。因此，在使类失效之前，应先从目录中删除该类的所有实例；在使属性失效之前，也应清除所有对象上该属性的值。
 
-> **注意**：即使某个架构对象已失效，就其 `distinguishedName`、对象标识符( Object Identifier ,OID )和 `lDAPDisplayName` 而言，它仍然存在。不能创建具有这些值的第二个架构对象，但在大多数情况下，可以更改这些值。例外情况是，对于用作 `objectClass` 的相对可分辨名称( Relative Distinguished Name ,RDN )属性，不能重用其 OID。
+架构对象失效后，系统会将其视为不可用于创建新实例。尝试创建该类的对象，或向现有对象写入该失效属性，都会失败。不过，作为失效类实例的对象仍然可以删除；搜索失效类的实例也仍然有效。搜索包含失效属性的未失效类同样可以成功，而且所有属性（无论是否失效）仍然可以读取。
 
-#### 缓解架构冲突( Schema Conflict )
+保留这些行为，是为了让管理员和应用程序能够找到并清理失效对象实例，以及删除失效属性中遗留的值。
 
-某些扩展 Active Directory 架构( Active Directory Schema )的应用程序，其扩展方式不符合本章讨论的最佳实践。在最严重的情况下，第三方使用了任意对象标识符( Object Identifier ,OID )，而这些标识符来自 Microsoft 的 OID 空间。管理员导入这些架构扩展时，导入成功，而且一切看起来都很正常。但不幸的是，Microsoft 后来使用了相同的 OID（因为这些 OID 本来就属于 Microsoft），导致升级林( Forest )时在 *adprep* 期间执行 Active Directory 架构升级等步骤失败。
+> **注意**：架构对象失效后，其 `distinguishedName`、OID 和 `lDAPDisplayName` 仍然存在。不能创建另一个使用这些相同值的架构对象，不过在大多数情况下，可以修改失效对象的这些值。一个例外是：如果某个 OID 曾用于 `objectClass` 的 RDN 属性，则不能重新使用该 OID。
 
-在 Windows Server 2008 之前，可以编辑 *adprep* 使用的 LDIF 文件，以缓解因冲突导致的失败。虽然这缓解了眼前的问题，但会导致林的基础架构( Base Schema )偏离 Microsoft 随每个 Active Directory 版本提供的架构。为解决此问题，Microsoft 在 Windows Server 2008 中更改了 *adprep* 过程，要求对 LDIF 文件进行数字签名( Digital Signature )。数字签名可确保文件未被更改或篡改。
+#### 缓解架构冲突
 
+有些扩展 Active Directory 架构的应用程序并没有遵循本章介绍的最佳实践。最严重的情况之一是：第三方使用了 Microsoft OID 命名空间中的任意 OID。管理员导入这些架构扩展时，操作可能成功，表面上也没有任何问题。但如果 Microsoft 后来在自己的架构更新中使用了相同 OID，就可能导致林升级失败，例如在运行 `adprep` 时无法完成架构升级。
 
+在 Windows Server 2008 之前，可以直接编辑 `adprep` 使用的 LDIF 文件，绕过冲突。但这样做会使林中的基础架构偏离 Microsoft 随各版本 Active Directory 提供的标准架构。
 
-> **注意**：Active Directory 架构 LDIF 文件的签名通过随附的编录文件( Catalog File )进行验证。*ldifde* 包含一个 *-$* 参数，用于指定验证 LDIF 文件签名时要使用的编录文件。
+为避免这种情况，Microsoft 从 Windows Server 2008 开始修改了 `adprep` 过程，要求 LDIF 文件必须经过数字签名。数字签名用于确保文件内容没有被修改或篡改。
 
-由于基础 Active Directory 架构的 LDIF 文件现在已签名，因此无法在运行 *adprep* 之前直接修改这些文件来确保该过程成功。相反，你需要先将冲突的类( Class )或属性( Attribute )标记为失效( Defunct )，使用有效的 OID 重新创建它们，然后重新填充属性或重新创建对象。完成此过程后，即可成功完成 *adprep* 过程。
+> **注意**：Active Directory 架构 LDIF 文件的签名通过随附的编录文件（Catalog File）进行验证。`ldifde` 提供了 `-$` 参数，用于指定验证 LDIF 文件签名时使用的编录文件。
+
+由于基础架构 LDIF 文件现在具有数字签名，因此不能再通过直接修改这些文件来绕过升级冲突。正确的处理方式是：先将发生冲突的类或属性标记为失效，再使用有效 OID 重新创建它们，最后迁移属性值或重新创建相应对象。完成这些工作后，便可以继续执行 `adprep`。
+
 
 ### 17.4. 总结
 
