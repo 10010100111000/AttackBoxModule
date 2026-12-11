@@ -2529,7 +2529,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48882541998",
-      "note": "Nibbles 0.1.0 versioned User/Root Flags remain baked into the image and match the Manifest and all three Challenge Flag mappings. Latest PR #276 read-only E2E #28 passed: genuine Nibbleblog 4.0.3 login, CVE-2015-6967 My Image upload as nibbler, exact User Flag, writable sudo-authorized monitor.sh, UID 0 execution and exact Root Flag. Manual desktop-browser validation remains not_reviewed.",
+      "note": "Nibbles 0.1.0 versioned User/Root Flags remain baked into the image and match the Manifest and all four Flag Quiz answers across the three Challenge files. Latest PR #276 read-only E2E #28 passed: genuine Nibbleblog 4.0.3 login, CVE-2015-6967 My Image upload as nibbler, exact User Flag, writable sudo-authorized monitor.sh, UID 0 execution and exact Root Flag. Manual desktop-browser validation remains not_reviewed.",
       "variant_profile": {
         "technology": "Apache/PHP, Nibbleblog",
         "initial_discovery": "CMS 插件后台文件上传",
