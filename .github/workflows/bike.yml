@@ -37,7 +37,7 @@ jobs:
           flag = pathlib.Path("labs/bike/flags/root.txt").read_text().strip()
           challenge = pathlib.Path("challenges/bike/Bike.md").read_text()
           matches = re.findall(r'(?m)^answer: "([^"]+)"$', challenge)
-          assert re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", flag)
+          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
           assert matches[-1:] == [flag]
           print("Bike target seed and Challenge answer match.")
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:

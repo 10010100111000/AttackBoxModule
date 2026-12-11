@@ -33,7 +33,7 @@ jobs:
               version = path.stem
               flag = manifest.get("flag")
               assert manifest.get("version") == version, path
-              assert re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", flag), path
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag), path
           latest = json.loads((root / "labs/bike/flags/releases/0.1.0.json").read_text())
           flag = latest["flag"]
           assert (root / "labs/bike/flags/root.txt").read_text().strip() == flag
