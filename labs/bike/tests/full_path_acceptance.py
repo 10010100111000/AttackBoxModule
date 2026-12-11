@@ -17,7 +17,7 @@ def main() -> None:
         raise SystemExit("EXPECTED_FLAG is required")
 
     scan = subprocess.run(
-        ["nmap", "-Pn", "-sT", "-sV", "-T4", "--open", "-p-", "-oX", "-", TARGET],
+        ["nmap", "-Pn", "-sT", "-sC", "-sV", "-T4", "--open", "-p-", "-oX", "-", TARGET],
         check=False,
         capture_output=True,
         text=True,
