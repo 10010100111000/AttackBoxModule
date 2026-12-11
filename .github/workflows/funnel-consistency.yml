@@ -80,6 +80,9 @@ jobs:
           # Fixed, ephemeral service fixture; no authentication or data access.
           host = "funnel-boundary-target"
           socket.getaddrinfo(host, None, family=socket.AF_INET)
+          with socket.create_connection((host, 21), timeout=3) as connection:
+              with connection.makefile("rb") as stream:
+                  assert stream.readline().strip() == b"220 Funnel FTP Server"
           with socket.create_connection((host, 22), timeout=3):
               pass  # Positive connectivity control, no SSH login.
           with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as connection:
@@ -88,6 +91,22 @@ jobs:
           assert result == errno.ECONNREFUSED, f"Expected refused database listener, got {result}"
           print("PASS: peer network can reach SSH; PostgreSQL is not listening on the peer-facing address")
           PY
+
+      - name: Verify maintenance tools are not executable by an ordinary user
+        run: |
+          set -euo pipefail
+          docker exec funnel-boundary-target runuser -u postgres -- psql --version
+          for tool in psql pg_dump pg_dumpall pg_restore; do
+            docker exec funnel-boundary-target runuser -u nobody -- test ! -x "/usr/lib/postgresql/15/bin/$tool"
+            docker exec funnel-boundary-target runuser -u postgres -- test -x "/usr/lib/postgresql/15/bin/$tool"
+          done
+          if docker exec funnel-boundary-target runuser -u nobody -- psql --version; then
+            echo "Unexpected access to the packaged maintenance client"
+            exit 1
+          fi
+          docker exec funnel-boundary-target runuser -u nobody -- ss -H -ltn |
+            grep -F '127.0.0.1:5432'
+          echo "PASS: maintenance client access policy and ordinary-user socket diagnostics"
 
       - name: Record database authorization configuration diagnostics
         run: |
@@ -109,5 +128,5 @@ jobs:
       - name: Describe verified scope
         if: success()
         run: |
-          echo "PASS: container startup, local database readiness, peer-network isolation and database configuration syntax." >> "$GITHUB_STEP_SUMMARY"
-          echo "This is an engineering boundary check, not credential discovery, authenticated player-path E2E or proof of exclusive access through SSH forwarding." >> "$GITHUB_STEP_SUMMARY"
+          echo "PASS: container startup, local database readiness, peer-network isolation and database configuration syntax; maintenance clients restricted to maintenance identities." >> "$GITHUB_STEP_SUMMARY"
+          echo "This is an engineering boundary check, not credential discovery, authenticated player-path E2E or a claim of exclusive access through SSH forwarding. Such exclusivity is not a requirement." >> "$GITHUB_STEP_SUMMARY"

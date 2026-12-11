@@ -14,14 +14,25 @@ lab: funnel
 本题使用同一台靶机的网络服务，不需要 Web 页面。
 
 ~~~quiz
+title: 识别服务欢迎信息
+kind: question
+prompt: |
+  文件传输服务建立控制连接后返回的欢迎文本是什么？不包含三位 FTP 状态码。
+answer: "Funnel FTP Server"
+match: trim
+hint: |
+  观察服务建立连接时返回的第一条响应，而不是目录内容。
+~~~
+
+~~~quiz
 title: 识别数据库服务
 kind: question
 prompt: |
-  TCP/5432 通常对应哪种数据库服务？提交标准英文服务名称。
+  内部关系型数据库服务使用什么数据库管理系统？提交标准英文名称。
 answer: "PostgreSQL"
 match: ignore-case
 hint: |
-  参考常用网络服务的端口与协议登记信息。
+  将内部服务的监听端口与公开的网络服务登记信息进行核对。
 ~~~
 
 ~~~quiz
@@ -33,6 +44,17 @@ answer: "127.0.0.1"
 match: trim
 hint: |
   区分服务的监听地址与主机对外提供的网络地址。
+~~~
+
+~~~quiz
+title: 理解 SSH 转发模式
+kind: question
+prompt: |
+  在 SSH 客户端一侧建立本地监听端点的转发模式叫什么？提交标准英文术语。
+answer: "Local Port Forwarding"
+match: ignore-case
+hint: |
+  区分 SSH 转发模式中监听端点位于客户端还是服务端。
 ~~~
 
 ~~~quiz

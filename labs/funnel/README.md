@@ -44,13 +44,15 @@ Inspect the result with:
 
     docker inspect -f '{{json .State.Health}}' funnel-lab
 
-The ordinary smoke helper is intended for local diagnostics only. PR consistency checks validate committed release metadata without executing the legacy network acceptance script. The isolated service-boundary job verifies startup, listener scope, peer-network rejection, and authentication configuration syntax without querying business data. The historical E2E result has limited coverage; see `reports/funnel/review.md`.
+The ordinary smoke helper is intended for local diagnostics only. PR consistency checks validate committed release metadata without executing the legacy network acceptance script. The isolated service-boundary job verifies startup, listener scope, peer-network rejection, maintenance-client permissions, and authentication configuration syntax without querying business data. The historical E2E result has limited coverage; see `reports/funnel/review.md`.
 
 ## Implementation notes
 
 - Build stage: temporary Python generates the genuine PDF document.
 - Runtime stage: Debian Bookworm slim with real vsftpd, OpenSSH and PostgreSQL 15.
 - PostgreSQL is configured to listen only on 127.0.0.1.
+- `iproute2` provides ordinary users with `ss` for socket diagnostics.
+- PostgreSQL's packaged interactive and data-maintenance clients (`psql`, `pg_dump`, `pg_dumpall`, `pg_restore`) remain installed for initialization and administration. Their actual versioned executables are restricted to root and the postgres group using dpkg-statoverride. Package wrappers may still appear in PATH. This is a tool-availability teaching choice, not an exclusive database access control boundary.
 - SSH password authentication and TCP forwarding are enabled for the intended learning path.
 - FTP email and PDF are recreated training assets based on the supplied walkthrough; they are not claimed to be original HTB assets.
 - Debian's packaged vsftpd version may differ from the version cited by the original walkthrough. This is a service-misconfiguration scenario, not a software-CVE reproduction.
