@@ -608,7 +608,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "",
-      "note": "Handlebars 4.1.1（GHSA-q42p-pg8m-cqh6）真实 SSTI/RCE；Web-only Challenge 从已知 HTTP 入口开始，综合 Challenge 从初始状态完成完整 TCP 服务发现后利用 Web 入口；两个独立 Challenge 共用同一版本化 Flag。历史单路径 E2E 已通过，本次拆分后的双路径 E2E 待验收。",
+      "note": "Handlebars 4.1.1（GHSA-q42p-pg8m-cqh6）真实 SSTI/RCE；Web-only Challenge 从已知 HTTP 入口开始，综合 Challenge 从初始状态完成完整 TCP 服务发现后利用 Web 入口；两个独立 Challenge 共用同一版本化 Flag。历史单路径与本次双路径独立玩家 E2E 均通过。",
       "variant_profile": {
         "technology": "Node.js, Handlebars",
         "initial_discovery": "POST email",

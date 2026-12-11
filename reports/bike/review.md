@@ -85,7 +85,7 @@
 - 两条 E2E 使用独立网络和独立干净目标实例；攻击端没有 Docker Socket、目标文件系统挂载或 docker exec。
 - 版本发布工作流改为只读检查；Flag 的生成/同步只发生在 PR 验收阶段。
 
-历史基线 E2E：[#48462561870](https://github.com/10010100111000/AttackBoxModule/actions/runs/48462561870)，成功；运行提交为 \`214d42ba4090c3055fa02bb995c1a312869249c2\`。本次分拆和 CI 修改后的新 E2E 必须以 PR 最终提交重新运行，不能用历史结果替代。
+历史基线 E2E：[#48462561870](https://github.com/10010100111000/AttackBoxModule/actions/runs/48462561870)，成功；运行提交为 \`214d42ba4090c3055fa02bb995c1a312869249c2\`。本次分拆后的双路径 E2E 已在最终验收提交通过：[Bike independent Web and full-path acceptance](https://github.com/10010100111000/AttackBoxModule/actions/runs/48688329203)，提交 `d8489852bc882a3da78b240fa99dca94bd3c900a`。该工作流分别启动两个独立目标实例：Web-only 直接通过 HTTP 完成五项 SSTI/Flag 检查；综合题使用 Nmap 完整 TCP 扫描，确认 22/tcp SSH 与 80/tcp HTTP，再通过 HTTP SSTI 取得同一精确 Flag。Flag 一致性检查 [#48688329237](https://github.com/10010100111000/AttackBoxModule/actions/runs/48688329237)、Web curriculum consistency [#48688329224](https://github.com/10010100111000/AttackBoxModule/actions/runs/48688329224) 和镜像构建/发布检查 [#48688329389](https://github.com/10010100111000/AttackBoxModule/actions/runs/48688329389) 均通过。首次双路径运行因 Alpine 的 Nmap 镜像缺少 `nse_main.lua` 失败；补装 `nmap-nselibs` 与 `nmap-scripts` 后最终运行通过。
 
 ## 未解决事项
 
