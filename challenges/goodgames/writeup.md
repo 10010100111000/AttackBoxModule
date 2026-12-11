@@ -44,7 +44,7 @@ query = (
 
 由于 `email` 没有作为独立参数绑定，攻击者可以改变查询结构。当前数据库使用 SQLite，登录查询返回四列。可以通过 UNION 将第二个 SELECT 的结果合并到原查询中，并把管理员密码摘要放入账户页面会显示的字段。
 
-先使用 UNION SELECT 将管理员记录中的 username 与 email 放入普通账户页面会显示的字段。这里通过 username 条件选择管理员记录，不需要预先知道管理员邮箱：
+先使用 UNION SELECT 将管理员记录中的 username 与 email 放入普通账户页面会显示的字段。这里按用户记录的 id 排序并限制返回第一条记录，因此不需要预先知道管理员邮箱：
 
 ~~~bash
 $ curl -i -c main-cookies.txt -b main-cookies.txt \
