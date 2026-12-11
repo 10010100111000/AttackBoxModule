@@ -4,7 +4,7 @@ set -eu
 # Generate one unpredictable Flask signing key per container instance. The
 # file lives on the writable /data tmpfs so all Gunicorn workers inherit the
 # same value without baking a reusable secret into the public image.
-if [ -z "$(printenv SECRET_KEY 2>/dev/null || true)" ]; then
+if [ -z "${SECRET_KEY:-}" ]; then
     secret_file=/data/.flask-secret
     if [ ! -s "$secret_file" ]; then
         umask 077
