@@ -1,10 +1,11 @@
-name: Bike Flag and Challenge consistency
+name: Bike Flag and both Challenge consistency
 
 on:
   pull_request:
     paths:
       - "labs/bike/flags/**"
       - "challenges/bike/**"
+      - "challenges/bike-web/**"
       - "scripts/generate_bike_release.py"
       - ".github/workflows/bike-release.yml"
   workflow_dispatch:
@@ -18,30 +19,44 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Validate immutable release Manifest, target seed and all Flag answers
+      - name: Validate immutable release Manifests, target seed and both Challenge answers
         run: |
           set -euo pipefail
           python3 - <<'PY'
           import json
           import pathlib
           import re
+
           root = pathlib.Path(".")
           manifests = sorted((root / "labs/bike/flags/releases").glob("*.json"))
           assert manifests, "Bike must have at least one versioned release Manifest"
+          manifest_flags = []
           for path in manifests:
               manifest = json.loads(path.read_text())
               version = path.stem
               flag = manifest.get("flag")
               assert manifest.get("version") == version, path
               assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag), path
-          latest = json.loads((root / "labs/bike/flags/releases/0.1.0.json").read_text())
-          flag = latest["flag"]
-          assert (root / "labs/bike/flags/root.txt").read_text().strip() == flag
-          challenge = (root / "challenges/bike/Bike.md").read_text()
-          answers = re.findall(r'(?m)^answer: "([^"]+)"$', challenge)
-          assert answers[-1:] == [flag]
-          assert challenge.count("kind: flag") == 1
-          print("Bike 0.1.0 Manifest, target seed and Challenge Flag answer match.")
+              manifest_flags.append(flag)
+
+          seed = (root / "labs/bike/flags/root.txt").read_text().strip()
+          assert manifest_flags.count(seed) == 1, "target seed must match exactly one immutable release Manifest"
+
+          quiz_re = re.compile(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$")
+          challenge_paths = [
+              root / "challenges/bike/Bike.md",
+              root / "challenges/bike-web/Bike Web.md",
+          ]
+          for path in challenge_paths:
+              text = path.read_text()
+              blocks = [
+                  match.group(1) for match in quiz_re.finditer(text)
+                  if re.search(r"(?m)^kind: flag[ \t]*$", match.group(1))
+              ]
+              assert len(blocks) == 1, path
+              answers = re.findall(r'(?m)^answer: "([^"]+)"$', blocks[0])
+              assert answers == [seed], path
+          print("Bike Manifest, target seed and both independent Challenge Flag answers match.")
           PY
-      - name: Check release generator syntax without executing mutating generator
+      - name: Check release generator syntax without executing a mutating release
         run: python3 -m py_compile scripts/generate_bike_release.py
