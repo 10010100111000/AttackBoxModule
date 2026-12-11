@@ -1896,7 +1896,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46305308041",
-      "note": "Funnel 0.1.0 已通过 main 分支单实例独立攻击端 E2E：匿名 FTP 枚举并下载邮件/PDF -> 恢复 christine 默认凭据 -> 真实 OpenSSH 登录 -> SSH -L 转发仅监听 127.0.0.1 的 PostgreSQL 15 -> 通过 secrets.public.flag 取得与 Manifest/镜像种子/Challenge 答案完全一致的唯一 Flag。目标镜像 142,418,142 bytes；CI 运行内存约 47.71 MiB / 768 MiB、10 PIDs。无提权阶段，不添加 User/Root Flag。",
+      "note": "Funnel 0.1.0 历史单实例 E2E 成功（证据保留在原提交），但旧脚本预置账户与密码，未覆盖独立账户发现，亦未证明访问路径排他性。本次仅进行发布一致性与内容修订；人工验收仍为 not_reviewed，不将历史 CI 当作本次完整复审证据。详见 reports/funnel/review.md。",
       "variant_profile": {
         "technology": "vsftpd, OpenSSH, PostgreSQL",
         "initial_discovery": "FTP 邮件/策略",
