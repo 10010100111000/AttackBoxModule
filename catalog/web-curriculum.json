@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_on": "2026-12-10",
+  "updated_on": "2026-12-12",
   "main_snapshot_commit": "84b5e434ec124c6d9f5ce5aed9389be0e8bdf798",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
@@ -2528,8 +2528,8 @@
         "cms_vulnerability.plugin-rce"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46061441923",
-      "note": "Nibbles 0.1.0 versioned Flag release and single-instance independent network E2E passed. Distinct User/Root Flags are baked into the image and match the Manifest and all three Challenge answer mappings. Verified genuine Nibbleblog 4.0.3 login, CVE-2015-6967 My Image upload executing as nibbler, exact User Flag, real sudo-authorized writable monitor.sh, UID 0 execution and exact Root Flag disclosure.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48882541998",
+      "note": "Nibbles 0.1.0 versioned User/Root Flags remain baked into the image and match the Manifest and all three Challenge Flag mappings. Latest PR #276 read-only E2E #28 passed: genuine Nibbleblog 4.0.3 login, CVE-2015-6967 My Image upload as nibbler, exact User Flag, writable sudo-authorized monitor.sh, UID 0 execution and exact Root Flag. Manual desktop-browser validation remains not_reviewed.",
       "variant_profile": {
         "technology": "Apache/PHP, Nibbleblog",
         "initial_discovery": "CMS 插件后台文件上传",
@@ -2550,8 +2550,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/nibbles-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46172765294",
-      "e2e_ci_commit": "0e331a7f39b0d11e1b08c931a77c9087c04fc370"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48882541998",
+      "e2e_ci_commit": "c81a6d4990f09dc7f9199c30dcc6cc0fe572e0aa"
     },
     {
       "id": "nocturnal",
