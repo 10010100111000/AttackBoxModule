@@ -6,7 +6,7 @@
 
 ## 1. Lab 身份与既有工作
 
-GoodGames 是 HTB Linux Easy 机器，首次引入当前 Lab 目录的提交时间为 2026-11-15。当前 main 只有一份绑定 `lab: goodgames` 的 Challenge：`challenges/goodgames/GoodGames.md`。此前 PR #47、#158、#177、#188 主要完成 Lab 初始化、前台普通业务、会员注册/联系表单和页面交互修复；PR #250 只涉及相关工作流与挑战目录整理，没有完成当前标准要求的单台 Challenge 复审。main 中没有 `reports/goodgames/` 复审记录，也没有未合并的 GoodGames PR。旧的 `fix/goodgames-*` 分支已明显落后 main，本次从最新 main 创建独立 `review/goodgames`，不覆盖这些历史分支。
+GoodGames 是 HTB Linux Easy 机器，首次引入当前 Lab 目录的提交时间为 2026-11-15。当前 main 只有一份绑定 `lab: goodgames` 的 Challenge：`challenges/goodgames/GoodGames.md`。此前 PR #47、#158、#177、#188 主要完成 Lab 初始化、前台普通业务、会员注册/联系表单和页面交互修复；PR #250 只更新 GoodGames 的 E2E 与 Flag release workflow，没有完成当前标准要求的单台 Challenge 复审。main 中没有 `reports/goodgames/` 复审记录，也没有未合并的 GoodGames PR。旧的 `fix/goodgames-*` 分支已明显落后 main，本次从最新 main 创建独立 `review/goodgames`，不覆盖这些历史分支。
 
 ## 2. 原题来源与攻击链
 
