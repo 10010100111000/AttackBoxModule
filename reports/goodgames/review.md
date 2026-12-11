@@ -51,7 +51,7 @@ GoodGames 是 HTB Linux Easy 机器，首次引入当前 Lab 目录的提交时�
 - 难度：保留 medium，与当前多阶段链和 catalog 的 intermediate provisional difficulty 一致。
 - 现有 0.1.0 Web Flag 保持不变。
 - 正文只给公开站点名称和初始 hosts 映射，不直接告知内部管理主机名或告诉玩家必须枚举哪种 vhost。
-- 新增 8 道 Guided Mode Question，答案均为实际请求路径/参数、规范 SQL/哈希术语、离线恢复结果、玩家可发现的主机名或真实进程用户；每道均有具体 Hint。没有描述性中文答案、源码猜谜或 Yes/No 题。
+- 新增 8 道 Guided Mode Question，答案均为实际请求路径/参数、规范 SQL 运算符、管理员账户名、完整密码摘要、离线恢复结果、玩家可发现的主机名或真实进程用户；每道均有具体 Hint。没有描述性中文答案、源码猜谜或 Yes/No 题。
 - 新增独立中文 `challenges/goodgames/writeup.md`，从初始侦察到当前 Web Flag 完整说明利用链、技术原理、修复建议和原题差异。现有 `labs/goodgames/writeup.md` 保留为可选 Lab 级参考，不替代 Challenge Writeup。
 
 ## 5. Flag 生命周期与 CI
@@ -78,7 +78,9 @@ GoodGames 是 HTB Linux Easy 机器，首次引入当前 Lab 目录的提交时�
 3. 固定 Flag / Manifest / Challenge Flag Quiz 一致性及生成器幂等性。
 4. 独立攻击端完成 SQLi、离线 hash recovery、Host 枚举、管理登录、SSTI、`augustus` 身份确认和精确 Flag 获取。
 
-旧 E2E：`https://github.com/10010100111000/AttackBoxModule/actions/runs/46011059390`，对应旧实现，不作为本次修订后的验证证据。新 PR E2E 与镜像构建结果待运行后补充。
+旧 E2E：`https://github.com/10010100111000/AttackBoxModule/actions/runs/46011059390`，对应旧实现，不作为本次修订后的验证证据。本次 PR E2E 通过：Actions run `https://github.com/10010100111000/AttackBoxModule/actions/runs/48888650102`；独立攻击端确认 SQLi 识别管理员、读取精确摘要、离线恢复口令、发现内部 Host、登录管理页、执行 Jinja2 命令并读取精确 Flag。镜像构建及启动/健康检查通过：`https://github.com/10010100111000/AttackBoxModule/actions/runs/48888650114`；构建镜像大小 56,798,554 bytes（约 54.2 MiB）。
+
+通用 Web curriculum consistency 检查仍失败，但失败点与本 PR 无关：main 已存在的 `docs/EXISTING_WEB_LAB_INVENTORY.md` 只列出 Bike 的旧 Actions run `45899322346`，而未列出 catalog 中现有的 `e2e_ci_evidence` run `48716516173`，因此 `scripts/validate_web_curriculum.py` 报 `inventory is missing E2E evidence for bike`。该 inventory 与 catalog 在本 PR 中均未修改，且与 main 的 blob 完全相同；本次不越界修改 Bike 或全局库存文档。
 
 人工桌面浏览器逐页复查本轮未执行；Catalog 的 `manual_validation.status` 保留 `not_reviewed`，不得将 CI E2E 误记为人工浏览器验收。
 
