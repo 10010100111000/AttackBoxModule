@@ -44,15 +44,15 @@ summary: 《Windows Security Internals》第2卷介绍 Windows 安全参考监�
 
 对话框中间列出了四个以 64 位整数表示的标识符：
 
-**令牌 ID**：创建 Token 对象时分配的唯一值。
+**令牌 ID（Token ID）**：创建令牌对象时分配的唯一值。
 
-**认证 ID**：用于标识令牌所属的登录会话。
+**身份验证 ID（Authentication ID）**：用于标识令牌所属的登录会话。
 
-**来源登录 ID**：表示创建该登录会话的父登录会话的认证标识符。
+**来源登录 ID（Origin ID）**：记录创建该登录会话时相关调用者的身份验证标识符。
 
-**修改 ID**：当令牌中的某些值发生修改时更新的唯一值。
+**修改 ID（Modified ID）**：令牌的某些属性发生变化时更新的唯一值。
 
-用户向 Windows 计算机进行身份验证时，LSASS 会创建一个*登录会话*（Logon Session）。登录会话用于跟踪与用户身份验证相关的资源，例如保存用户凭据的副本，以便后续重用。创建登录会话时，SRM 会生成一个唯一的认证 ID，用于标识该会话。因此，同一登录会话中的所有用户令牌都具有相同的认证 ID。如果用户在同一台计算机上分别进行两次身份验证，SRM 会为这两个登录会话生成不同的认证 ID。
+用户向 Windows 计算机进行身份验证时，LSASS 会创建一个*登录会话（Logon Session）*，用于管理与该次身份验证相关的资源，例如供后续身份验证使用的凭据。创建登录会话时，SRM 会生成唯一的身份验证 ID（Authentication ID）。因此，关联到同一登录会话的用户令牌具有相同的身份验证 ID；即使是同一个用户，在同一台计算机上分别完成两次独立的身份验证，也会产生两个具有不同身份验证 ID 的登录会话。
 
 来源登录 ID 用于标识创建当前登录会话的主体。如果你在桌面上使用另一个用户的凭据进行身份验证（例如，调用 `LogonUser` API 并提供用户名和密码），那么来源登录 ID 就是调用者令牌的认证 ID。请注意，图 4-2 中该字段显示的值为 `00000000-000003E7`。这是 SRM 定义的四个固定认证 ID 之一，在此表示 *SYSTEM* 登录会话。表 4-1 列出了这四个固定值，以及与每个会话关联的用户账户 SID。
 
@@ -292,9 +292,9 @@ GRAPHITE\user                S-1-4-21-2318445812-3516008893-216915059-1002 ❹
 
 ### 令牌中的组（Token Groups）
 
-如果管理员必须针对每一个可能的用户去单独配置每项资源的安全访问控制，权限管理成本将高到无法承受。*组（Groups）*机制允许用户共享一个更宽泛的安全标识身份。Windows 上的大多数访问控制操作，实际上都是将权限授予组而非单个用户。
+如果每项资源的访问权限都必须由管理员针对所有可能的用户逐一配置，权限管理的成本就会非常高。*组（Group）*机制允许多个用户通过共同的组成员资格参与访问控制。Windows 中的大量访问权限实际上是授予组，而不是分别授予每个用户。
 
-从 SRM 的视角来看，组本质上就是另一个 SID，用于在访问检查时代定是否允许访问某项资源。我们可以在 PowerShell 控制台中使用 `Get-NtTokenGroup` 命令查看令牌中包含的所有组，如代码清单 4-8所示。
+从安全参考监视器（Security Reference Monitor，SRM）的角度来看，组在访问令牌中主要表现为一个 SID 及其关联属性。访问检查可以根据这些 SID 和属性判断组成员资格是否应参与权限判定。代码清单 4-8 使用 PowerShell 命令 `Get-NtTokenGroup` 查看令牌中的组。
 
 
 ```
@@ -312,7 +312,7 @@ NT AUTHORITY\INTERACTIVE                 Mandatory, EnabledByDefault, Enabled
 
 *代码清单 4-8：查询当前令牌的组*
 
-我们还可以通过指定 `Attributes` 参数，使用 `Get-NtTokenGroup` 来筛选特定的属性标志。表 4-2 显示了可以传递给该命令的可能属性标志。
+也可以通过 `Get-NtTokenGroup` 的 `Attributes` 参数，根据特定属性标志筛选令牌中的组。表 4-2 列出了该命令支持的属性标志。
 
 | SDK 属性名称                | PowerShell 属性名称      |
 | :-------------------------- | :----------------------- |
@@ -326,11 +326,11 @@ NT AUTHORITY\INTERACTIVE                 Mandatory, EnabledByDefault, Enabled
 | SE_GROUP_INTEGRITY_ENABLED  | IntegrityEnabled         |
 | SE_GROUP_RESOURCE           | Resource                 |
 
-以下各小节将详细解析这些标志在访问控制与系统安全中所代表的具体含义。
+下面各节分别介绍这些组属性标志的含义，以及它们在访问控制中的作用。
 
 #### Enabled、EnabledByDefault 与 Mandatory 标志
 
-最核心的属性标志是 `Enabled`。设置此标志时，SRM 在执行访问检查期间才会将该组纳入权限判定考量；否则将直接忽略该组。任何带有 `EnabledByDefault` 属性标志的组在令牌创建时都会被自动启用。
+`Enabled` 是组属性中的重要标志，表示该组处于启用状态，可以参与访问检查。未启用的普通组不会参与权限判定；对于带有 `UseForDenyOnly` 等特殊属性的组，系统另有处理规则。带有 `EnabledByDefault` 标志的组在创建令牌时默认处于启用状态。
 
 只要对令牌句柄拥有 TOKEN_ADJUST_GROUPS（AdjustGroups）访问权限，就可以通过 `NtAdjust0GroupsToken` 系统调用来禁用某个组（使其不参与后续的访问检查）；PowerShell 命令 `Set-NtTokenGroup` 正是封装了该系统调用。不过，你无法禁用标记了 `Mandatory`（强制）标志的组。在普通用户令牌中，所有组默认都会被标记为 `Mandatory`，只有某些特定的系统令牌才包含非强制组。值得注意的是，如果通过 RPC 传递模拟令牌，且在安全服务质量结构（SQoS）中设置了仅有效令牌模式标志（`EffectiveOnly`），那么若某个组处于禁用状态，服务端生成的模拟令牌将会直接剔除该组。
 
@@ -416,7 +416,7 @@ Mandatory Label\Low Mandatory Level    S-1-16-4096
 
 #### Resource 标志
 
-最后一个属性标志仅需简要提及：`Resource` 属性标志表示组 SID 是*域本地组 SID（Domain Local SID）*。我们将在第10章中回到此 SID 类型。
+最后是 `Resource` 标志，用于标识令牌中的*域本地组 SID（Domain Local SID）*。第 10 章将进一步讨论这一类型的 SID。
 
 #### 设备组（Device Groups）
 
