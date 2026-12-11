@@ -31,57 +31,57 @@ AD LDS 的灵活性使其能够支持许多传统 Active Directory 林不适合�
 
 ### 20.2. AD LDS 术语
 
-本章通篇会用到若干术语。以下是一些简要定义,帮助你理解相关概念:
+本章会反复使用以下术语。先了解它们的含义，有助于理解 AD LDS 的架构及其与 AD DS 的区别。
 
-- **实例( Instance )**
+- **实例（Instance）**
 
-  实例是 AD LDS 在服务器上的单次安装。每台服务器可以安装多个 AD LDS 实例;这些实例将各自独立管理,并使用不同的 LDAP 和 LDAPS 端口。
+  实例是 AD LDS 在服务器上一次独立部署所形成的目录服务。一台服务器可以运行多个 AD LDS 实例，每个实例独立管理，并使用各自的 LDAP 和 LDAPS 监听端口。
 
-- **配置集( Configuration set )**
+- **配置集（Configuration Set）**
 
-  一组相互复制、共享同一架构( Schema )和配置容器( Configuration container )的 AD LDS 实例。组成配置集的各实例之间也可以共享应用程序分区。
+  配置集由一组相互复制的 AD LDS 实例组成。这些实例共享同一套架构（Schema）及配置容器（Configuration Container），并且还可以在实例之间共享应用程序分区。
 
-- **副本( Replica )**
+- **副本（Replica）**
 
-  属于某个配置集、并与其他 AD LDS 实例进行复制的 AD LDS 实例。
+  副本是某个配置集中的一个 AD LDS 实例，与该配置集中的其他实例进行目录复制。
 
-- **分区/命名上下文( Partition/naming context )**
+- **分区或命名上下文（Partition / Naming Context）**
 
-  以根 DN 命名的唯一命名空间。每个 AD LDS 实例至少有两个分区:配置分区和架构分区。AD LDS 还可以有多个应用程序分区。
+  以根对象的可分辨名称（DN）标识的独立命名空间。每个 AD LDS 实例至少包含配置分区和架构分区，还可以包含多个应用程序分区。
 
-- **应用程序分区( Application partition )**
+- **应用程序分区（Application Partition）**
 
-  一种包含应用程序数据的分区。每个 AD LDS 实例可以有多个应用程序分区。
+  用于存储应用程序数据的目录分区。一个 AD LDS 实例可以包含多个应用程序分区。
 
-- **配置分区( Configuration partition )**
+- **配置分区（Configuration Partition）**
 
-  一种包含实例或配置集配置数据的分区。
+  用于保存实例或配置集的配置数据。
 
-- **架构分区( Schema partition )**
+- **架构分区（Schema Partition）**
 
-  一种包含类和属性定义的分区。
+  用于保存目录对象的类定义和属性定义。
 
-- **可绑定对象( Bindable object )**
+- **可绑定对象（Bindable Object）**
 
-  从某个 `objectClass` 实例化而来的对象,该 `objectClass` 的架构定义中将 `msDS-BindableObject` 列为静态辅助类。最常见的可绑定对象是 `user` 类。此类型的对象由 AD LDS 直接进行身份验证。
+  其所属对象类在架构定义中包含静态辅助类 `msDS-BindableObject` 的对象。最常见的例子是 `user` 类的实例。AD LDS 可以直接对这类对象进行身份验证。
 
-- **可绑定代理对象( Bindable proxy object )**
+- **可绑定代理对象（Bindable Proxy Object）**
 
-  从某个 `objectClass` 实例化而来的对象,该 `objectClass` 的架构定义中将 `msDS-BindProxy` 列为静态辅助类。最常见的可绑定代理对象是 `userProxy` 类。此类型的对象由 AD LDS 通过将身份验证请求代理到 Windows 来进行身份验证。
+  其所属对象类在架构定义中包含静态辅助类 `msDS-BindProxy` 的对象。最常见的例子是 `userProxy` 类的实例。AD LDS 不直接验证这类对象的凭据，而是将身份验证请求代理给 Windows。
 
 ### 20.3. AD 与 AD LDS 的区别
 
-AD LDS 与 AD 颇为相似，但显然也存在差异，否则就没有讨论的必要了。本节并非旨在全面罗列所有差异，而是试图提炼出其中的重大变化与常见陷阱。
+AD LDS 与 Active Directory 在许多方面采用了相似的目录服务机制，但二者的用途和实现方式也存在差异。本节不试图穷尽所有差异，而是重点介绍重要的架构区别，以及使用 AD LDS 时容易遇到的问题。
 
 #### 独立应用程序服务
 
-最显著的区别在于，AD LDS 被设置为以独立应用程序服务的形式运行；它并非关键的系统级服务。这意味着 LDAP 功能不再由 *lsass.exe* 进程处理，而是从 *dsamain.exe* 进程运行。其不太明显的优势在于，AD LDS 可以按需停止或启动，而无需重启计算机。这也意味着 AD LDS 可以根据需要进行更新（同样无需重启计算机）。
+最显著的区别是，AD LDS 以独立的应用程序服务运行，并不是操作系统赖以运行的关键服务。因此，它的 LDAP 功能不是由 `lsass.exe` 进程提供，而是由 `dsamain.exe` 进程提供。这种设计带来的一个好处是，可以根据需要启动或停止 AD LDS，而不必重新启动计算机。AD LDS 的更新也可以独立进行，无需重新启动计算机。
 
-除了可按命令停止和启动这一优势外，新的服务实现方式还允许你在单台计算机上设置多个 AD LDS 实例，每个实例运行在不同的服务之下。因此，与一台计算机上仅有一个 Active Directory 实例在端口 389 上响应请求不同，你可以在单台计算机上运行多个 AD LDS 实例，监听不同的端口，且每个实例拥有完全不同的架构。
+除了支持独立启动和停止，这种服务架构还允许在一台计算机上部署多个 AD LDS 实例，每个实例作为独立的 Windows 服务运行。传统 Active Directory 域服务在一台域控制器上只有一个实例，通过端口 389 接收 LDAP 请求；相比之下，同一台计算机可以运行多个 AD LDS 实例，分别监听不同端口，并拥有各自独立的架构。
 
 #### 可配置的 LDAP 端口
 
-另一个区别是，借助 AD LDS，你实际上可以控制 LDAP 服务所监听的端口。Active Directory 似乎有一些注册表项可供修改以指定端口，但遗憾的是，这不过是个幌子：端口实际上硬编码在二进制文件中，因此你虽然可以在注册表中修改它们，却不会产生任何实际效果。
+AD LDS 还允许管理员实际配置 LDAP 服务的监听端口。传统 Active Directory 中虽然存在看似可用于指定端口的注册表项，但相应的端口在程序中是固定的，修改这些注册表项并不能改变实际监听的端口。
 
 #### 没有 SRV 记录
 
@@ -269,9 +269,9 @@ S-v-id1-id2-r1-r2-r3-r4
 
 #### 架构( Schema )
 
-与默认的 Active Directory (AD) 架构相比，默认的活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)架构非常轻量。最初，它仅包含 44 个类和 268 个属性，相当稀疏。Microsoft 随 AD LDS 提供了几个 LDIF 文件，以便你可以扩充架构，从而实例化一些 Microsoft 标准对象，例如 `inetOrgPerson` 和 `user` 对象。进一步扩展架构完全受支持，其过程与扩展 AD 架构类似。
+与 Active Directory 的默认架构相比，AD LDS 的初始架构非常精简，在本书所述版本中仅包含 44 个类和 268 个属性。Microsoft 随 AD LDS 提供了若干 LDIF 文件，用于扩展架构，使其能够创建 `inetOrgPerson`、`user` 等标准对象。AD LDS 也支持进一步自定义架构，扩展过程与 Active Directory 类似。
 
-另一个区别是，使用 AD LDS 时，你可以在单台计算机上拥有多个架构。每个 AD LDS 实例都可以有自己的架构，并且你可以安装多个实例。
+AD LDS 的另一项区别是，同一台计算机可以同时拥有多套架构。由于可以在一台计算机上部署多个实例，因此可以为不同实例分别配置架构。
 
 #### 服务帐户( Service Account )
 
@@ -666,21 +666,21 @@ LDP 是一款图形用户界面( Graphical User Interface ,GUI)工具,用于浏�
 
 ### 20.6. AD LDS 架构
 
-如前所述，初始的活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)架构只是完整 Active Directory 架构的一小部分。不过，你可以像在 Active Directory 中一样扩展架构，因此如果需要，可以完全扩展架构，使其与 AD 架构相同。因此，AD LDS 是测试你希望在 Active Directory 中进行的架构修改的理想场所。由于扩展的工作方式完全相同，并且你可以快速销毁和重新创建 AD LDS 实例，这意味着你可以快速测试新的扩展，不断更改定义，直到获得完全符合需求的结果。你甚至可以在同一台计算机上同时运行多个实例，每个实例使用不同版本的架构，以便轻松进行比较和对比。有关使用架构、AD 和 AD LDS 的详细信息，请参阅第 5 章和第 17 章。
+前面已经介绍过，AD LDS 的初始架构只包含完整 Active Directory 架构中的一小部分内容。不过，AD LDS 支持与 Active Directory 类似的架构扩展机制，因此可以根据需要扩充类和属性的定义，使其接近所需的 AD 架构。这也使 AD LDS 成为测试 Active Directory 架构变更的理想环境。由于架构扩展的工作方式相似，而且可以快速删除并重新创建 AD LDS 实例，管理员便能反复测试新的定义，直到它们满足实际需求。还可以在一台计算机上同时运行多个实例，让它们使用不同版本的架构，以便直接比较测试结果。有关 AD 和 AD LDS 架构的更多内容，请参阅第 5 章和第 17 章。
 
 #### 默认安全描述符
 
-与 Active Directory 架构中的情况截然不同，基础 AD LDS 架构的 `classSchema` 对象没有在其 `defaultSecurityDescriptor` 属性中定义任何访问控制项( Access Control Entries ,ACE)。这会导致创建的对象没有任何显式 ACE，除非在创建对象时指定了包含显式 ACE 的安全描述符。这样做的明显好处是，你的所有默认安全设置都基于继承的 ACE。正如你在第 16 章讨论 Active Directory 安全性时会回想起的那样，这使得配置委派变得容易得多。尽管对于添加到 AD LDS 的任何类，并不要求你遵循此模型，但*强烈*建议你这样做。除非有非常充分的理由，否则不应偏离此做法。
+与 Active Directory 的默认架构不同，AD LDS 基础架构中的 `classSchema` 对象不会在 `defaultSecurityDescriptor` 属性中预先定义访问控制项（Access Control Entry，ACE）。因此，除非创建目录对象时显式提供了包含 ACE 的安全描述符，否则新对象不会具有来自类默认安全描述符的显式 ACE。这样，默认访问控制主要依赖继承的 ACE。如第 16 章介绍 Active Directory 安全机制时所述，采用这种方式可以简化权限委派的设计与管理。虽然 AD LDS 不要求新增类必须遵循这一模型，但作者强烈建议沿用这种方式，除非存在充分理由需要采用其他设计。
 
 #### 可绑定对象与可绑定代理对象
 
-如前所述,导入到 AD LDS 中的任何 `objectClass` 都可以配置为允许在 AD LDS 中执行绑定功能。绑定功能分为两种类型,分别由可绑定对象和可绑定代理对象实现。*可绑定对象*( bindable object )是由 AD LDS 直接进行身份验证的对象。可绑定对象(例如用户)会在 AD LDS 数据库中存储密码。*可绑定代理对象*( bindable proxy object )实际上是由 Windows 进行身份验证的对象。AD LDS 只是将身份验证请求代理到 Windows;`userProxy` 即为一例。
+如前所述，可以为导入 AD LDS 的对象类定义相应的绑定功能。支持绑定的对象分为两类：可绑定对象和可绑定代理对象。*可绑定对象（Bindable Object）*由 AD LDS 直接进行身份验证，其凭据数据存储在 AD LDS 数据库中，例如 `user` 对象。*可绑定代理对象（Bindable Proxy Object）*则由 Windows 实际验证身份，AD LDS 仅负责代理身份验证请求，`userProxy` 对象就是一个例子。
 
 若要实例化给定 `objectClass` 的可绑定对象或可绑定代理对象,必须将 `msDS-BindableObject` 或 `msDS-BindProxy` 类静态关联为给定 `objectClass` 的辅助类。如果同时将这两个类关联到给定 `objectClass`,则 `msDS-BindableObject` 优先。
 
 
 
-> **注意**：无法将现有的 `classSchema` 对象配置为具有其中任一辅助类;必须在 AD LDS 架构中最初定义该类时指定这些类。此限制是由于无法向现有的类定义添加强制属性。
+> **注意**：不能在已有的 `classSchema` 对象上事后添加上述辅助类；必须在最初定义对象类时指定。这一限制是因为不能向已有的类定义添加此处所需的必需属性。
 
 ### 20.7. 使用 AD LDS
 

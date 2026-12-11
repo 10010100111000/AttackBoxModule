@@ -2474,29 +2474,29 @@ Reset DSRM Administrator Password: quit
 
 ## 第 19 章 升级 Active Directory
 
-与其他任何服务或应用程序一样,随着 Active Directory 在 Windows 各个版本中不断演进,以及组织内信息技术团队持续向前推进,你必须为升级 Active Directory 做好准备。鉴于 Active Directory 作为核心 IT 服务的基础性地位,一旦提及升级,人们无疑会心生忐忑。
+与其他服务和应用程序一样，Active Directory 也会随着 Windows 的版本更新和组织信息技术环境的变化而不断演进。因此，管理员需要提前为目录服务的升级做好准备。由于 Active Directory 是许多核心 IT 服务赖以运行的基础，升级这套系统往往会让管理员格外谨慎。
 
-不过,只要做好规划并开展尽职调查,你就能成功升级组织的 Active Directory 环境,从而利用新功能,并持续在受支持的平台上运行。
+不过，只要事先做好规划和必要的调查工作，就可以顺利升级组织的 Active Directory 环境，在使用新功能的同时，确保目录服务继续运行于受支持的平台上。
 
-在本章中,我们将探讨 Active Directory 各版本带来的新功能、启动升级规划所需的若干步骤,以及如何发起升级过程。最后,我们还将介绍一些已知问题,供你在规划组织内 Active Directory 升级时参考。
+本章将介绍不同版本的 Active Directory 所引入的新功能、制定升级计划时需要完成的准备工作，以及如何启动升级流程。最后还会讨论一些已知问题，供组织制定 Active Directory 升级方案时参考。
 
 ### 19.1. Active Directory 版本
 
-在深入之前，有必要了解 Active Directory 每个后续版本新增的特性和功能。Active Directory 已有十多年历史，而每个版本持续创新，不断提高标准，为 Active Directory 客户带来更多价值。
+在讨论升级流程之前，需要先了解 Active Directory 各版本引入的功能和改进。截至本书编写时，Active Directory 已发展了十多年，历次版本更新都带来了新的功能和改进，为使用 Active Directory 的组织提供了更多选择。
 
-阅读本节时，请查看后续各版本 Windows 附带的功能和特性。你可以利用这些信息着手为升级构建业务论证（business case）。反之，查看较新版本 Windows 中可用的功能可能会让你发现，某项变更并不会真正为你的组织带来收益，升级不值得付出成本和精力。如果是这种情况，请等待下一个 Windows 版本并重新评估。
+阅读本节时，可以结合组织的实际需求，评估后续 Windows 版本提供的新功能，并据此分析升级的业务价值（Business Case）。另一方面，在了解新版本的功能之后，也可能发现这些变化并不能为组织带来足够的收益，不值得投入相应的成本和人力。在这种情况下，可以等到下一个 Windows 版本发布时再进行评估。
 
-如果你确实决定等待下一个版本，需要牢记一个考虑因素：当前运行的 Windows 版本的 Microsoft 产品支持生命周期（Product Support Lifecycle），以及下一个 Windows 版本发布时你的版本将处于生命周期中的哪个位置。产品支持生命周期定义了 Microsoft 会在多长时间内接听有关给定产品的来电、为该产品生成安全补丁，以及修复缺陷并发布修补程序（hotfix）。如果你的 Windows 版本已不再受支持，或者在下一个版本发布之前将超出支持期限，那么你应计划升级，仅仅是为了确保能够持续获得支持。
+如果决定等待下一个版本，还需要考虑当前 Windows 版本的 Microsoft 产品支持生命周期（Product Support Lifecycle），以及下一版本发布时，当前版本将处于生命周期的哪个阶段。产品支持生命周期规定了 Microsoft 在多长时间内为产品提供技术支持、发布安全补丁，以及修复软件缺陷并提供修补程序（Hotfix）。如果正在使用的 Windows 版本已经结束支持，或者将在下一个版本发布之前结束支持，那么即使没有使用新功能的需求，也应为维持产品支持而制定升级计划。
 
 你可以在 http://support.microsoft.com/lifecycle/ 在线查找 Microsoft 的支持生命周期策略。
 
-查看以下各节时，你会发现我们将变更分为了新特性和功能变更。我们建议你查看所有适用于本次升级的新特性，然后将它们归入以下类别：
+下面各节将版本变更分为两类：新增功能和现有功能的行为差异。评估本次升级时，建议将所有相关的新增功能划分为以下类别：
 
 - 我会立即使用该功能。
 - 我最终会使用该功能。
 - 我永远不会使用该功能，或者该功能并不重要。
 
-> **注意**：我们所说的“功能”是指新功能，而不仅仅是对 Active Directory 在以前版本的 Windows 中工作方式的修改。从这个意义上说，功能是必须显式使用或实现的内容。
+> **注意**：这里所说的“功能”是指新增的功能，而不是仅仅改变早期 Windows 版本中 Active Directory 的工作方式。换言之，这些新功能通常需要管理员主动采用或部署。
 
 评估每个功能将有助于确定你可以从升级中获得多少好处。与新功能一样，建议你仔细查看每个差异，并将其归入以下类别：
 
@@ -2504,7 +2504,7 @@ Reset DSRM Administrator Password: quit
 - 对我的环境有较小程度的积极影响。
 - 对我的环境有负面影响。
 
-绝大多数差异实际上是改进，应该会为你带来积极的影响，但在某些情况下，例如与安全相关的更改，其影响可能会在初期给你带来额外的工作。
+绝大多数行为差异实际上是对原有功能的改进，通常会带来积极影响。不过，一些变更（例如安全机制方面的调整）也可能在升级初期增加管理员的工作量。
 
 #### Windows Server 2003
 
@@ -2834,11 +2834,13 @@ Windows Server 2012 为 Active Directory 提供了大量新功能，并针对长
 
 ### 19.2. 功能级别
 
-既然您已对 Active Directory 各版本引入的新功能充满期待，接下来我们将探讨如何实际启用这些功能。*功能级别* 决定了哪些操作系统能够运行域控制器。通过确保域或整个林中的最低操作系统版本，您可以控制哪些 Active Directory 功能可用或可被启用。
+了解各版本引入的新功能之后，接下来需要讨论如何启用这些功能。*功能级别（Functional Level）*决定了域控制器可以运行哪些版本的操作系统。通过规定域内或整个林内域控制器必须满足的最低操作系统版本，Active Directory 可以确定哪些目录功能能够使用或启用。
 
-为了说明为何需要功能级别，让我们看两个示例。首先，考虑 Windows Server 2003 中新增的“最后登录时间戳属性”功能。借助此功能，当用户或计算机登录到域时，会填充一个名为 `lastLogonTimeStamp` 的新属性，并将其复制到域中的所有域控制器。与未复制的 `lastLogon` 属性相比，该属性提供了一种更简便的方法来识别用户或计算机最近是否登录过，因为 `lastLogon` 属性必须在域中的每个域控制器上查询。要使 `lastLogonTimeStamp` 发挥作用，域中的所有域控制器在接收到用户或计算机的登录请求时，都需要知道更新该属性。来自其他域的域控制器只需关注其所在域内的对象，因此此功能具有域范围。Windows 2000 域控制器不了解 `lastLogonTimeStamp`，也不会更新它。因此，为了使该属性能够一致地更新并真正发挥作用，域中的所有域控制器都必须运行 Windows Server 2003。所有域控制器必须知道其他所有域控制器都在运行 Windows Server 2003，它们可以通过查询域的功能级别来确定这一点。一旦发现域处于特定的功能级别，它们就可以开始利用该功能级别特有的功能。
+下面通过两个例子说明为什么需要功能级别。第一个例子是 Windows Server 2003 引入的上次登录时间戳功能。用户或计算机登录域时，系统可以更新 `lastLogonTimeStamp` 属性，并将其复制到域内的所有域控制器。与不参与复制的 `lastLogon` 不同，`lastLogonTimeStamp` 使管理员能够更方便地判断用户或计算机近期是否登录过域，而无需逐台查询域控制器上的 `lastLogon` 属性。
 
-同样，有时必须先让林( Forest )中的所有域控制器( Domain Controller ,DC)运行特定的操作系统，然后才能使用某一功能。Active Directory 回收站( Active Directory Recycle Bin )就是一个很好的例子。由于启用回收站后，对象的删除方式会发生变化，并且一个对象(例如组)可能引用另一个域中的对象，因此必须保证每个域控制器都以相同方式处理删除操作。为确保这一点，林中的每个域控制器必须至少运行 Windows Server 2008 R2，Active Directory 回收站才可用。一旦所有域控制器都运行 Windows Server 2008 R2，就可以提升林功能级别( Forest Functional Level ,FFL)并启用回收站。
+要使该机制正常工作，域中的所有域控制器都必须知道如何在处理登录请求时更新 `lastLogonTimeStamp`。其他域的域控制器只需要处理各自域内的对象，因此这项功能的作用范围是单个域。Windows 2000 域控制器不认识 `lastLogonTimeStamp`，也不会更新它。为了使该属性能够得到一致的更新，域内所有域控制器都必须至少运行 Windows Server 2003。域控制器可以通过查询域功能级别，确认其他域控制器已经满足这一要求，从而开始使用相应功能级别提供的功能。
+
+有些功能则要求整个林中的域控制器都达到特定操作系统版本。Active Directory 回收站（Active Directory Recycle Bin）就是一个例子。启用回收站会改变目录对象的删除方式，而一个对象（例如组）可能引用其他域中的对象，因此必须确保林中的所有域控制器以一致的方式处理删除操作。为此，林中的每台域控制器都必须至少运行 Windows Server 2008 R2，才能使用回收站功能。当所有域控制器满足这一要求后，便可以提升林功能级别（Forest Functional Level，FFL），随后启用回收站。
 
 与以前版本的 Windows 不同，Windows Server 2012 功能级别几乎没有任何益处。在 Windows Server 2012 中，Microsoft 致力于(且相当成功地)使所有新的 Active Directory 功能无需提升域或林功能级别即可使用。提升域功能级别( Domain Functional Level ,DFL)只会启用两个通过组策略( Group Policy )配置的 Kerberos 功能(“始终提供声明”(Always provide claims)[位于“KDC 支持声明、复合身份验证和 Kerberos 强化”(KDC support for claims, compound authentication and Kerberos armoring)内]以及“当 Kerberos 强化不可用时使身份验证请求失败”(Fail authentication requests when Kerberos armoring is not available))。提升林功能级别不会增加任何附加功能。
 
@@ -2912,9 +2914,9 @@ Windows Server 2012 为 Active Directory 提供了大量新功能，并针对长
 
 #### 功能级别回滚
 
-对于实施变更控制流程的组织而言,管理员面临的挑战之一是:提升功能级别通常无法回退,除非对整个域或林( Forest )进行完整还原。这使得变更难以获得批准,因为变更申请文档中的回退计划部分基本上是空白的。
+对于实施变更控制流程的组织来说，提升功能级别面临的一个问题是：过去，这项操作通常无法直接回退，除非完整恢复整个域或林。由于变更申请中难以提供切实可行的回退计划，相关操作也就很难获得批准。
 
-幸运的是,从 Windows Server 2008 R2 功能级别开始,如有必要,你可以回滚到上一功能级别。不过,你只能回滚到 Windows Server 2008(或更高)功能级别,并且前提是尚未启用活动目录回收站( Active Directory Recycle Bin )。
+从 Windows Server 2008 R2 功能级别开始，在满足一定条件时，可以回退到较低的功能级别。按照本书所讨论的版本范围，只能回退至 Windows Server 2008 或更高的功能级别，并且不能已经启用 Active Directory 回收站。
 
 要回滚域或林功能级别,可以使用 *Set-ADDomainMode* 和 *Set-ADForestMode* PowerShell cmdlet。例如,如果要将 *cohovines.com* 域回滚到 Windows Server 2008 域功能级别,请运行以下命令:
 
@@ -2924,17 +2926,17 @@ Set-ADDomainMode cohovines.com -DomainMode Windows2008Domain
 
 ### 19.3. 开始升级
 
-当你准备在环境中引入第一台新的域控制器( Domain Controller ,DC)时,需要先执行一些更新。这些更新包括对 Active Directory 架构的修改以及各种操作层面的调整,例如添加必要的权限以确保 Active Directory 正常运行。
+在环境中部署第一台运行新版本 Windows 的域控制器之前，需要先完成一系列更新。其中既包括对 Active Directory 架构的修改，也包括其他运行机制方面的调整，例如添加目录服务正常运行所需的权限。
 
-如果你以前曾将 Active Directory 升级到 Windows 2000 之后的任何版本,那你一定对 Windows 安装介质上的 *adprep* 工具不陌生。首先运行 *adprep /forestprep* 升级架构,然后依次执行 *adprep /domainprep* 和 *adprep /rodcprep*。这些步骤每一步都有可能失败,而且一开始找到这个工具本身就很困难。
+如果曾经将 Active Directory 从 Windows 2000 升级至后续版本，可能已经熟悉 Windows 安装介质中的 `adprep` 工具。管理员首先运行 `adprep /forestprep` 升级架构，之后执行 `adprep /domainprep` 和 `adprep /rodcprep` 等准备步骤。这些操作都有可能失败，而且在早期版本的安装介质中，找到该工具本身也并不容易。
 
-幸运的是,现在引入第一台 Windows Server 2012 域控制器时,升级过程会自动帮你处理好一切。
+从 Windows Server 2012 开始，部署第一台运行该版本的域控制器时，安装流程会自动完成上述准备工作。
 
 > **注意**：如果你希望手动执行 Windows Server 2012 准备步骤，或者在引入第一台 Windows Server 2012 域控制器( Domain Controller ,DC)之前提前执行这些步骤，*adprep* 仍然可用。
 
-*adprep* 实用工具以及新的 Windows Server 2012 过程的巧妙之处之一在于，它将进度存储在 Active Directory 中。这很有用，因为这意味着它可以在执行过程中从失败中优雅地恢复。它还提供了一种快速方法来确定所有必需操作是否已完成以及 *adprep* 是否成功。将操作存储在 Active Directory 中的另一个好处是，如果你遇到问题并需要致电 Microsoft 产品支持服务( Microsoft Product Support Services ,PSS)，你可以查看此容器并列出所有已成功完成的操作。然后 PSS 将能够查找哪个操作失败。
+`adprep` 以及 Windows Server 2012 新增的准备流程有一个重要特点：操作进度会记录在 Active Directory 中。因此，如果准备工作在执行过程中失败，就可以根据已保存的进度恢复操作。这些记录也便于快速确认所有必需的操作是否已经完成，以及 `adprep` 是否执行成功。如果遇到问题并需要联系 Microsoft 产品支持服务（Microsoft Product Support Services，PSS），管理员还可以查看相应的容器，列出已经成功完成的操作，帮助支持人员定位发生故障的步骤。
 
-在配置容器( Configuration container )下直接创建一个林更新容器( Forest Updates container )。在林更新容器内还有另外两个容器，一个名为 Operations，另一个名为 ActiveDirectoryUpdate。操作容器( Operations container )包含其他容器，每个容器代表 *adprep* 已完成的一项特定任务。例如，一个操作可能是创建新的 `displaySpecifier` 对象。操作容器的名称是 GUID，而这些对象本身不包含任何有意义的信息。
+在配置容器（Configuration Container）下会直接创建 Forest Updates 容器，其中又包含 Operations 和 ActiveDirectoryUpdate 两个容器。Operations 容器下的每个子容器都代表 `adprep` 已完成的一项具体任务，例如创建新的 `displaySpecifier` 对象。这些子容器以 GUID 命名，其对象本身并不包含其他有意义的信息。
 
 Forest Updates 容器内的另一个容器称为 ActiveDirectoryUpdate。此容器在林升级准备过程完成后创建和/或更新。图 19-5 显示了使用 ADSI Edit 管理单元查看时这些容器的外观。除了 ActiveDirectoryUpdate 和 Operations 容器之外，还有当你运行 Windows 2003 版本的 *adprep* 时创建的 Windows2003Update 容器，以及由 RODC 准备步骤产生的 ActiveDirectoryRodcUpdate 容器。
 
@@ -2950,7 +2952,7 @@ Forest Updates 容器内的另一个容器称为 ActiveDirectoryUpdate。此容�
 
 ### 19.4. 已知问题
 
-尽管大多数 Active Directory 升级都会顺利进行，但道路上总难免会有颠簸。在您的环境中进行妥善的规划、测试和沟通，是升级项目成功的关键。自 Windows Server 2003 问世以来，我们参与了无数 Active Directory 升级项目，每次看到项目失败，都是因为遗漏了这三个要素(规划、测试或沟通)之一。
+虽然大多数 Active Directory 升级都能顺利完成，但仍可能遇到问题。结合自身环境进行充分的规划、测试和沟通，是升级项目成功的关键。自 Windows Server 2003 发布以来，作者参与过许多 Active Directory 升级项目。在这些项目中，失败案例往往都与规划、测试或沟通这三个环节中的某一项缺失有关。
 
 Microsoft 在 TechNet 上维护了一份出色的文档，随着 Microsoft 支持团队处理客户在升级林时遇到的问题，该文档会频繁更新。此文档可在 [microsoft.com](http://bit.ly/11NrA73) 找到，我们强烈建议您在着手升级项目之前先行查阅。
 
