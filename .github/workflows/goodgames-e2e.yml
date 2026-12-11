@@ -1,4 +1,4 @@
-name: GoodGames real SQLi and stored Jinja2 SSTI end-to-end acceptance
+name: GoodGames read-only SQLi and stored Jinja2 SSTI E2E
 
 on:
   pull_request:
@@ -7,9 +7,14 @@ on:
       - "challenges/goodgames/**"
       - "scripts/generate_goodgames_release.py"
       - ".github/workflows/goodgames-e2e.yml"
-      - ".github/workflows/goodgames-release.yml"
+  workflow_dispatch:
+
 permissions:
   contents: read
+
+concurrency:
+  group: goodgames-e2e-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
 
 jobs:
   goodgames-e2e:
@@ -17,52 +22,115 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 1
 
-      - name: Verify committed 0.1.0 release and generator idempotency
-        run: |
-          set -euo pipefail
-          python3 scripts/generate_goodgames_release.py --version 0.1.0
-          git diff --exit-code -- labs/goodgames/flags/user.txt labs/goodgames/flags/releases/0.1.0.json challenges/goodgames/GoodGames.md
-
-      - name: Generate a fresh random Flag for this CI instance
-        env:
-          RELEASE_VERSION: 0.0.0-ci.${{ github.run_id }}
-        run: |
-          set -euo pipefail
-          python3 scripts/generate_goodgames_release.py --version "$RELEASE_VERSION"
-
-      - name: Verify target Flag and Challenge answer match
+      - name: Verify committed Manifest, image seed and all Challenge Quiz blocks
         id: flag
         shell: bash
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import os, pathlib, re
-          flag = pathlib.Path("labs/goodgames/flags/user.txt").read_text().strip()
-          challenge = pathlib.Path("challenges/goodgames/GoodGames.md").read_text()
-          answers = re.findall(r'(?m)^answer: "([^"]+)"$', challenge)
-          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
-          assert answers == [flag], "target Flag and Challenge answer differ"
-          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+          import json
+          import os
+          import pathlib
+          import re
+
+          root = pathlib.Path(".")
+          flag = (root / "labs/goodgames/flags/user.txt").read_text(encoding="utf-8").strip()
+          flag_pattern = re.compile(r"TTP\{[a-z2-7]{16}\}")
+          assert flag_pattern.fullmatch(flag), "invalid committed GoodGames Flag"
+
+          matching = []
+          for path in sorted((root / "labs/goodgames/flags/releases").glob("*.json")):
+              manifest = json.loads(path.read_text(encoding="utf-8"))
+              assert manifest.get("version") == path.stem, f"Manifest version mismatch: {path}"
+              value = manifest.get("flag")
+              assert flag_pattern.fullmatch(value or ""), f"invalid Flag in {path}"
+              if value == flag:
+                  matching.append(path)
+          assert len(matching) == 1, f"expected exactly one Manifest matching user.txt, found {len(matching)}"
+
+          challenge_path = root / "challenges/goodgames/GoodGames.md"
+          challenge = challenge_path.read_text(encoding="utf-8")
+          assert re.search(r"(?m)^category: Web Security$", challenge)
+          assert re.search(r"(?m)^lab: goodgames$", challenge)
+          assert re.search(r"(?m)^level: medium$", challenge)
+          assert re.search(r"(?m)^summary:", challenge)
+          assert re.search(r"(?m)^tags:[ \t]*\n(?:[ \t]+-[ \t]+\S+[^\n]*\n?)+", challenge)
+
+          blocks = re.findall(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$", challenge)
+          assert blocks, "no Quiz blocks found"
+          flags = []
+          question_count = 0
+          for index, block in enumerate(blocks, start=1):
+              kind = re.search(r"(?m)^kind:[ \t]*(question|flag)[ \t]*$", block)
+              assert kind, f"Quiz {index} has no supported kind"
+              assert re.search(r"(?m)^prompt:[ \t]*\|[ \t]*$", block), f"Quiz {index} has no prompt"
+              answers = re.findall(r'(?m)^answer: "([^"]+)"[ \t]*$', block)
+              assert len(answers) == 1, f"Quiz {index} must have exactly one answer"
+              assert re.search(r"(?m)^match:[ \t]*trim[ \t]*$", block), f"Quiz {index} must use match: trim"
+              if kind.group(1) == "flag":
+                  flags.append(answers[0])
+              else:
+                  question_count += 1
+                  assert re.search(r"(?m)^hint:[ \t]*\|[ \t]*$", block), f"Question {index} has no Hint"
+          assert flags == [flag], f"Challenge Flag answer mismatch: {flags!r}"
+          assert question_count == 8, f"expected 8 Guided Mode Questions, found {question_count}"
+          writeup = root / "challenges/goodgames/writeup.md"
+          assert writeup.is_file() and writeup.stat().st_size > 2000, "missing or incomplete Challenge Writeup"
+
+          print("::add-mask::" + flag)
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write(f"expected={flag}\n")
-          print(f"::add-mask::{flag}")
-          print("GoodGames random Flag and Challenge answer match: PASS")
+              output.write(f"version={matching[0].stem}\n")
+          print("Manifest = user.txt = Flag Quiz answer: PASS")
+          print(f"Guided Mode Questions with answers and Hints: {question_count}")
+          print("Independent Challenge Writeup: PASS")
           PY
 
-      - name: Syntax-check independent player and release generator
-        run: python3 -m py_compile labs/goodgames/app/app.py labs/goodgames/exploit.py scripts/generate_goodgames_release.py labs/goodgames/tests/blog_business.py
+      - name: Verify Flag generator is idempotent and preserves Question answers
+        env:
+          RELEASE_VERSION: ${{ steps.flag.outputs.version }}
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_goodgames_release.py --version "$RELEASE_VERSION"
+          git diff --exit-code -- \
+            labs/goodgames/flags \
+            challenges/goodgames/GoodGames.md
 
-      - name: Build real Flask, SQLite and Volt target
-        run: docker build --pull --progress=plain -t ttp-goodgames:e2e -f labs/goodgames/Dockerfile labs/goodgames
+      - name: Static syntax checks
+        run: |
+          set -euo pipefail
+          python3 -m py_compile \
+            labs/goodgames/app/app.py \
+            labs/goodgames/exploit.py \
+            labs/goodgames/tests/blog_business.py \
+            labs/goodgames/tests/test_logic.py \
+            scripts/generate_goodgames_release.py
+          sh -n labs/goodgames/entrypoint.sh
+          sh -n labs/goodgames/tests/smoke.sh
+
+      - name: Build the real Flask, SQLite and Volt target
+        run: |
+          set -euo pipefail
+          docker build --pull --progress=plain -t ttp-goodgames:e2e -f labs/goodgames/Dockerfile labs/goodgames
+          docker image inspect ttp-goodgames:e2e --format 'IMAGE_SIZE_BYTES={{.Size}}'
 
       - name: Start target on an isolated internal network
         run: |
           set -euo pipefail
           docker network create --internal goodgames-e2e
-          docker run -d --name goodgames-target --network goodgames-e2e --network-alias goodgames.trytopwn.test \
-            --read-only --tmpfs /tmp:rw,size=32m --tmpfs /data:rw,uid=1000,gid=1000,mode=0750,size=32m \
+          docker run -d --name goodgames-target \
+            --network goodgames-e2e \
+            --network-alias goodgames.trytopwn.test \
+            --read-only \
+            --tmpfs /tmp:rw,size=32m \
+            --tmpfs /data:rw,uid=1000,gid=1000,mode=0750,size=32m \
             --memory 700m --cpus 2 --pids-limit 160 --cap-drop ALL \
-            --security-opt no-new-privileges ttp-goodgames:e2e
+            --security-opt no-new-privileges \
+            ttp-goodgames:e2e
           ready=0
           for attempt in $(seq 1 45); do
             state=$(docker inspect -f '{{.State.Status}}' goodgames-target)
@@ -75,15 +143,15 @@ jobs:
             sleep 2
           done
           test "$ready" = 1
-          docker image inspect ttp-goodgames:e2e --format 'IMAGE_SIZE_BYTES={{.Size}}'
-          docker stats --no-stream goodgames-target
 
-      - name: Check ordinary article navigation and reader comments
+      - name: Verify normal business workflows and isolated vulnerable logic
         run: |
           set -euo pipefail
           docker exec -i goodgames-target python - < labs/goodgames/tests/blog_business.py
+          docker exec -i goodgames-target python - < labs/goodgames/tests/test_logic.py
+          docker stats --no-stream goodgames-target
 
-      - name: Run independent attacker through SQLi, hash recovery, admin login, SSTI and exact Flag
+      - name: Run independent attacker through SQLi, hash recovery, Host discovery, SSTI and exact Flag
         env:
           EXPECTED_FLAG: ${{ steps.flag.outputs.expected }}
         run: |
@@ -97,9 +165,9 @@ jobs:
 
       - name: Record acceptance scope
         run: |
-          echo "PASS: SQL injection disclosed the administrator MD5 hash; the weak password was recovered and reused at the internal admin host." >> "$GITHUB_STEP_SUMMARY"
-          echo "PASS: stored Jinja2 SSTI executed as augustus and returned the exact random Web Flag." >> "$GITHUB_STEP_SUMMARY"
-          echo "The independent player used only HTTP over an internal Docker network; no target mount, Docker socket or docker exec was used." >> "$GITHUB_STEP_SUMMARY"
+          echo "PASS: normal member, contact receipt, article comment, category and community workflows." >> "$GITHUB_STEP_SUMMARY"
+          echo "PASS: independent attacker discovered the internal Host, recovered the weak MD5 credential, authenticated, exploited stored Jinja2 SSTI as augustus and retrieved the exact committed Web Flag." >> "$GITHUB_STEP_SUMMARY"
+          echo "This workflow is read-only. It does not generate, rotate, commit or push Flag artifacts." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Capture target diagnostics
         if: always()
