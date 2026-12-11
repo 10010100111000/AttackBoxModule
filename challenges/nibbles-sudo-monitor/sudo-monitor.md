@@ -1,25 +1,90 @@
 ---
-summary: 已取得 nibbler 用户的命令执行权限。检查本地文件、监控任务与受限管理操作，判断是否存在权限边界错误。
+category: Linux Privilege Escalation
+tags:
+  - File Upload
+  - Sudo
+summary: 主机维护任务被限制为执行指定脚本。检查这项限制是否真正保护了 root 权限。
 level: easy
 lab: nibbles
 ---
 
-# 场景
+一台博客服务器保留着用于检查主机状态的维护脚本。系统管理员认为，这项任务已经被限制在指定的执行入口中。
 
-你已经在这台博客服务器上取得了普通服务账户的命令执行权限。系统管理员配置了一项用于维护主机状态的监控任务，并限制该账户只能通过指定入口执行管理操作。
-
-请审计当前账户能够修改的文件，以及这些文件在不同权限上下文中的执行方式。
-
-# 任务
-
-在当前 nibbler 用户上下文中调查本地权限配置，取得 root 权限并提交 Root Flag。
+请从公开服务开始，独立调查这台主机的应用和本地权限配置。确认维护脚本的实际存储方式、文件权限与执行身份，最终验证系统的最高权限边界。
 
 ~~~quiz
-title: System Monitor
+title: 定位博客应用目录
+kind: question
+prompt: |
+  首页 HTML 源码中的注释指向了哪个应用目录？
+answer: "/nibbleblog/"
+match: trim
+hint: |
+  检查首页原始 HTML，留意页面源码中不显示在正常页面上的信息。
+~~~
+
+~~~quiz
+title: 确认 CMS 版本
+kind: question
+prompt: |
+  Nibbleblog 公开版本文件显示的版本号是什么？提交版本号，不包含前缀 v。
+answer: "4.0.3"
+match: trim
+hint: |
+  在发现的应用目录中查看公开版本说明文件。
+~~~
+
+~~~quiz
+title: 识别后台账户
+kind: question
+prompt: |
+  Nibbleblog 用户资料中登记的管理员用户名是什么？
+answer: "admin"
+match: trim
+hint: |
+  检查应用公开的用户资料文件，区分账户标识与站点配置中的名称。
+~~~
+
+~~~quiz
+title: 确认 PHP 执行用户
+kind: question
+prompt: |
+  通过博客应用执行系统命令后，命令实际以哪个 Linux 用户身份运行？
+answer: "nibbler"
+match: trim
+hint: |
+  通过应用的实际执行结果确认操作系统用户，不要将 Web 管理员账户与 Linux 用户混为一谈。
+~~~
+
+~~~quiz
+title: 定位维护归档
+kind: question
+prompt: |
+  nibbler 用户的 home 目录中，包含维护脚本的压缩归档文件名是什么？
+answer: "personal.zip"
+match: trim
+hint: |
+  列出用户 home 目录中的文件，检查尚未展开的归档内容。
+~~~
+
+~~~quiz
+title: 确认 sudo 授权脚本
+kind: question
+prompt: |
+  sudo 规则允许 nibbler 以 root 身份执行的脚本，其完整绝对路径是什么？
+answer: "/home/nibbler/personal/stuff/monitor.sh"
+match: trim
+hint: |
+  展开维护归档后，再检查 sudo -l 的输出，并核对被授权执行的完整路径。
+~~~
+
+~~~quiz
+title: 提交 Root Flag
 kind: flag
 prompt: |
-  检查当前账户可访问的本地文件和管理权限，利用真实存在的权限配置错误取得 root 权限并提交 Flag。
+  利用主机维护任务的权限配置问题取得 root 权限，并提交完整 Flag。
 answer: "TTP{yd32cufqisf4bai6}"
 match: trim
-hint: 关注被授权执行的脚本本身由谁拥有，以及当前账户是否能够修改它。
+hint: |
+  sudo 限制的是可执行文件路径。继续检查该文件及其父目录的所有者、写权限和实际执行身份。
 ~~~
