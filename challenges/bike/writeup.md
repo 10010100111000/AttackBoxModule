@@ -1,28 +1,8 @@
 # Bike — Writeup
 
-## 目标与初始侦察
-
-从平台提供的目标 IP 开始，先枚举目标开放的 TCP 服务。使用完整端口范围，避免只扫描常见端口：
-
-\`\`\`bash
-nmap -sC -sV -p- -oN bike.nmap <TARGET>
-\`\`\`
-
-与本题有关的扫描结果如下（省略主机状态、脚本输出和版本细节）：
-
-\`\`\`text
-PORT   STATE SERVICE
-22/tcp open  ssh
-80/tcp open  http
-\`\`\`
-
-完整扫描发现两个开放的 TCP 端口。SSH 服务监听在 22/tcp，HTTP 服务监听在 80/tcp。
-
-当前靶机的 SSH 服务只用于保留可观察的网络服务入口：\`sshd_config\` 禁用了密码、公钥和交互式认证，没有提供可用于登录的账户凭据。因此不要把端口开放误认为存在可用的 SSH 登录路径。接下来检查 HTTP 服务。
-
 ## 访问 Web 应用
 
-访问扫描发现的 HTTP 服务：
+本题直接提供 HTTP 入口，服务监听在 80/tcp。访问平台提供的地址：
 
 \`\`\`bash
 curl -i http://<TARGET>:80/

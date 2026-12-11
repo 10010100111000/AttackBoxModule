@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a stable, versioned Bike Flag and update both Challenge Flag quizzes."""
+"""Generate a stable, versioned Bike Flag and update the Bike Challenge Flag quiz."""
 from __future__ import annotations
 
 import argparse
@@ -14,7 +14,6 @@ FLAG_FILE = ROOT / "labs/bike/flags/root.txt"
 MANIFEST_DIR = ROOT / "labs/bike/flags/releases"
 CHALLENGES = (
     ROOT / "challenges/bike/Bike.md",
-    ROOT / "challenges/bike-web/Bike Web.md",
 )
 VERSION_RE = re.compile(
     r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)"
@@ -74,7 +73,7 @@ def main() -> None:
 
     print(f"Bike release {version}: {action}; one random 80-bit Flag")
     print(f"Manifest: {manifest_path.relative_to(ROOT)}")
-    print("Target root Flag and both Challenge answers synchronized; value is not printed.")
+    print("Target root Flag and Bike Challenge answer synchronized; value is not printed.")
 
 
 if __name__ == "__main__":

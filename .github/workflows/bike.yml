@@ -1,11 +1,10 @@
-name: Bike independent Web and full-path acceptance
+name: Bike real SSTI end-to-end acceptance
 
 on:
   pull_request:
     paths:
       - "labs/bike/**"
       - "challenges/bike/**"
-      - "challenges/bike-web/**"
       - "scripts/generate_bike_release.py"
       - ".github/workflows/bike.yml"
       - ".github/workflows/bike-release.yml"
@@ -15,18 +14,18 @@ permissions:
 jobs:
   bike-e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
-      - name: Generate a fresh random Flag for this CI run
+      - name: Generate a fresh random Flag for this CI instance
         env:
           RELEASE_VERSION: 0.0.0-ci.${{ github.run_id }}
         run: |
           set -euo pipefail
           python3 scripts/generate_bike_release.py --version "$RELEASE_VERSION"
 
-      - name: Verify target Flag and both Challenge answers match
+      - name: Verify target Flag and Challenge answer match
         id: flag
         shell: bash
         run: |
@@ -37,131 +36,96 @@ jobs:
           import re
 
           flag = pathlib.Path("labs/bike/flags/root.txt").read_text().strip()
-          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
-          challenge_paths = [
-              pathlib.Path("challenges/bike/Bike.md"),
-              pathlib.Path("challenges/bike-web/Bike Web.md"),
-          ]
-          quiz_re = re.compile(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$")
-          for path in challenge_paths:
-              text = path.read_text()
-              blocks = [
-                  match.group(1) for match in quiz_re.finditer(text)
-                  if re.search(r"(?m)^kind: flag[ \t]*$", match.group(1))
-              ]
-              assert len(blocks) == 1, path
-              answers = re.findall(r'(?m)^answer: "([^"]+)"$', blocks[0])
-              assert answers == [flag], path
-          print("Bike target seed and both independent Challenge Flag answers match.")
+          challenge = pathlib.Path("challenges/bike/Bike.md").read_text()
+          matches = re.findall(r'(?m)^answer: "([^"]+)"$', challenge)
+          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag), "Bike Flag is not a versioned random TTP Flag"
+          assert matches == [flag], "Bike target Flag and Challenge answer differ"
+          print("Bike target seed and Challenge answer match.")
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               output.write(f"expected={flag}\n")
           print(f"::add-mask::{flag}")
           PY
 
-      - name: Syntax-check player and release scripts
-        run: |
-          python3 -m py_compile \
-            labs/bike/exploit.py \
-            labs/bike/verify_ssti.py \
-            labs/bike/tests/full_path_acceptance.py \
-            scripts/generate_bike_release.py
+      - name: Syntax-check independent player and CI scripts
+        run: python3 -m py_compile labs/bike/exploit.py labs/bike/verify_ssti.py scripts/generate_bike_release.py
 
       - name: Build the real Handlebars 4.1.1 target
         run: docker build --pull --progress=plain -t ttp-bike:e2e -f labs/bike/Dockerfile labs/bike
 
-      - name: Pull the isolated Web-only player image
+      - name: Pull isolated HTTP player image
         run: docker pull python:3.12-alpine
 
-      - name: Build the non-root full-path player with Nmap
-        run: docker build --pull -t ttp-bike-full-player -f labs/bike/tests/Dockerfile.player labs/bike/tests
+      - name: Create private test network
+        run: docker network create --internal bike-e2e
 
-      - name: Create two isolated challenge networks
+      - name: Start target with production-like resource limits
         run: |
-          docker network create --internal bike-web-e2e
-          docker network create --internal bike-full-e2e
-
-      - name: Start two independent target instances from the same initial image
-        run: |
-          set -euo pipefail
           docker run -d \
-            --name bike-web-target \
-            --network bike-web-e2e \
+            --name bike-target \
+            --network bike-e2e \
             --network-alias bike-target \
             --memory 700m --cpus 1.5 --pids-limit 160 \
             --security-opt no-new-privileges \
             ttp-bike:e2e
-          docker run -d \
-            --name bike-full-target \
-            --network bike-full-e2e \
-            --network-alias bike-full-target \
-            --memory 700m --cpus 1.5 --pids-limit 160 \
-            --security-opt no-new-privileges \
-            ttp-bike:e2e
 
-      - name: Wait for both independent targets to become healthy
+      - name: Wait for Web and SSH health
         shell: bash
         run: |
           set -euo pipefail
           ready=0
           for attempt in $(seq 1 60); do
-            all_ready=1
-            for target in bike-web-target bike-full-target; do
-              state=$(docker inspect -f '{{.State.Status}}' "$target")
-              health=$(docker inspect -f '{{.State.Health.Status}}' "$target")
-              if [ "$state" != running ] || [ "$health" = unhealthy ]; then
-                docker logs "$target"
-                exit 1
-              fi
-              if [ "$health" != healthy ]; then all_ready=0; fi
-            done
-            if [ "$all_ready" = 1 ]; then ready=1; break; fi
+            state=$(docker inspect -f '{{.State.Status}}' bike-target)
+            health=$(docker inspect -f '{{.State.Health.Status}}' bike-target)
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+              docker logs bike-target
+              exit 1
+            fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
             sleep 2
           done
           test "$ready" = 1
 
-      - name: "Web-only Challenge: start directly from the supplied HTTP entry point"
+      - name: Run independent network-only player through the real SSTI Flag path
         env:
           EXPECTED_FLAG: ${{ steps.flag.outputs.expected }}
         run: |
           set -euo pipefail
           docker run --rm \
-            --user 65534:65534 \
-            --network bike-web-e2e \
+            --network bike-e2e \
             -v "$GITHUB_WORKSPACE/labs/bike/verify_ssti.py:/verify_ssti.py:ro" \
             -e ALLOW_INTERNAL_TARGET=1 \
             -e EXPECTED_FLAG \
             python:3.12-alpine \
             python /verify_ssti.py --url http://bike-target:80
 
-      - name: "Full Challenge: enumerate all TCP ports, identify services, then exploit HTTP"
+      - name: Verify the documented standalone player exploit
         env:
           EXPECTED_FLAG: ${{ steps.flag.outputs.expected }}
         run: |
           set -euo pipefail
-          docker run --rm \
-            --network bike-full-e2e \
+          output=$(docker run --rm \
+            --network bike-e2e \
             -v "$GITHUB_WORKSPACE/labs/bike/exploit.py:/exploit.py:ro" \
-            -e EXPECTED_FLAG \
-            ttp-bike-full-player
+            python:3.12-alpine python /exploit.py --url http://bike-target:80)
+          printf '%s\n' "$output" | grep -F "$EXPECTED_FLAG" >/dev/null
+          echo "Standalone writeup exploit retrieved the exact instance Flag: PASS"
 
-      - name: Capture both target resource profiles
+      - name: Capture target image and resource profile
         if: always()
         run: |
           docker image inspect ttp-bike:e2e --format='IMAGE_SIZE_BYTES={{.Size}}' || true
-          docker stats --no-stream bike-web-target bike-full-target || true
-          docker logs bike-web-target || true
-          docker logs bike-full-target || true
+          docker stats --no-stream bike-target || true
+          docker logs bike-target || true
 
-      - name: Clean up isolated environments
+      - name: Clean up isolated environment
         if: always()
         run: |
-          docker rm -f bike-web-target bike-full-target 2>/dev/null || true
-          docker network rm bike-web-e2e bike-full-e2e 2>/dev/null || true
-          docker image rm ttp-bike:e2e ttp-bike-full-player 2>/dev/null || true
+          docker rm -f bike-target 2>/dev/null || true
+          docker network rm bike-e2e 2>/dev/null || true
+          docker image rm ttp-bike:e2e 2>/dev/null || true
 
-      - name: Record both independent acceptance paths
+      - name: Record acceptance scope
         if: success()
         run: |
-          echo "PASS: Web-only Challenge started from its supplied HTTP entry point without network enumeration." >> "$GITHUB_STEP_SUMMARY"
-          echo "PASS: Full Challenge started from initial state, completed a full TCP port scan and service identification, then retrieved the exact Flag through HTTP SSTI." >> "$GITHUB_STEP_SUMMARY"
-          echo "Each Challenge used its own clean target container and an independent non-root network client." >> "$GITHUB_STEP_SUMMARY"
+          echo "PASS: external HTTP player reached the real Handlebars 4.1.1 template compilation path, executed a command as the target Web process, and retrieved the exact versioned root Flag." >> "$GITHUB_STEP_SUMMARY"
+          echo "The test client had no Docker socket or target filesystem mount. The target and attacker shared only an internal Docker network." >> "$GITHUB_STEP_SUMMARY"

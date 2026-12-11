@@ -1,11 +1,10 @@
-name: Bike Flag and both Challenge consistency
+name: Bike Flag and Challenge consistency
 
 on:
   pull_request:
     paths:
       - "labs/bike/flags/**"
       - "challenges/bike/**"
-      - "challenges/bike-web/**"
       - "scripts/generate_bike_release.py"
       - ".github/workflows/bike-release.yml"
   workflow_dispatch:
@@ -19,7 +18,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Validate immutable release Manifests, target seed and both Challenge answers
+      - name: Validate immutable release Manifests, target seed and Bike Challenge answer
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -45,7 +44,6 @@ jobs:
           quiz_re = re.compile(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$")
           challenge_paths = [
               root / "challenges/bike/Bike.md",
-              root / "challenges/bike-web/Bike Web.md",
           ]
           for path in challenge_paths:
               text = path.read_text()
@@ -56,7 +54,7 @@ jobs:
               assert len(blocks) == 1, path
               answers = re.findall(r'(?m)^answer: "([^"]+)"$', blocks[0])
               assert answers == [seed], path
-          print("Bike Manifest, target seed and both independent Challenge Flag answers match.")
+          print("Bike Manifest, target seed and Bike Challenge Flag answer match.")
           PY
       - name: Check release generator syntax without executing a mutating release
         run: python3 -m py_compile scripts/generate_bike_release.py

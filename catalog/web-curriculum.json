@@ -608,7 +608,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "",
-      "note": "Handlebars 4.1.1（GHSA-q42p-pg8m-cqh6）真实 SSTI/RCE；Web-only Challenge 从已知 HTTP 入口开始，综合 Challenge 从初始状态完成完整 TCP 服务发现后利用 Web 入口；两个独立 Challenge 共用同一版本化 Flag。历史单路径与本次双路径独立玩家 E2E 均通过。",
+      "note": "Bike 保留一道 Web Security / SSTI Challenge，直接提供 HTTP 入口，不要求端口枚举或额外理论 Quiz；沿用现有版本化 Flag。历史验收记录保留，当前内容修订后的 CI 以最新运行结果为准。",
       "variant_profile": {
         "technology": "Node.js, Handlebars",
         "initial_discovery": "POST email",
