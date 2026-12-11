@@ -34,118 +34,106 @@ Microsoft 充分认识到这些局限性，也深知需要将 NOS 模型重新�
 
 ## 第 2 章 Active Directory 基础
 
-### 2.1. 对象如何存储与标识
+### 2.1. 对象的存储与标识
 
-Active Directory 中存储的数据以分层方式呈现给用户，类似于数据在文件系统中的存储方式。每个条目称为一个*对象*。在结构层面，对象分为两种类型：*容器*和*非容器*。非容器对象也称为*叶节点*。一个或多个容器从根容器以分层方式分支出来。每个容器可以包含叶节点或其他容器。然而，顾名思义，叶节点不能包含任何其他对象。
-
-> [!NOTE]
->
-> 尽管 Active Directory 中的数据以分层方式呈现，但实际上它存储在扁平的数据库行和列中。目录信息树( Directory Information Tree ,DIT)文件是一个可扩展存储引擎( Extensible Storage Engine ,ESE)数据库文件。这回答了“Active Directory 使用 JET 还是 ESE 数据库技术？”这个问题。ESE *就是*一种 JET 技术。
-
-考虑图 2-1中容器和叶节点的父子关系。此树的根有两个子节点：Finance 和 Sales。这两个都是其他对象的容器。Sales 自己有两个子节点：Pre-Sales 和 Post-Sales。图中仅显示 Pre-Sales 容器包含其他子对象。Pre-Sales 容器包含用户、组和计算机对象作为示例。
+Active Directory 中的数据以层次结构的形式呈现给用户，类似于文件系统中的目录结构。每个条目都称为一个*对象*。从结构上看，对象分为两类：*容器*和*非容器*。非容器对象也称为*叶节点*。根容器下面可以分出一个或多个容器分支。每个容器既可以包含叶节点，也可以包含其他容器；顾名思义，叶节点则不能再包含其他对象。
 
 > [!NOTE]
 >
-> 用户、组和计算机对象实际上是容器，因为它们可以包含打印机等其他对象。然而，在诸如此类的域图中，它们通常不会绘制为容器。
+> 尽管 Active Directory 中的数据以层次结构的形式呈现，但实际存储方式并不是树形文件结构，而是数据库中的行和列。目录信息树（Directory Information Tree，DIT）文件是一个可扩展存储引擎（Extensible Storage Engine，ESE）数据库文件。这也回答了“Active Directory 使用 JET 还是 ESE 数据库技术？”这个问题：ESE 本身就是 JET 技术的一种。
 
-这些子节点中的每一个都以 Pre-Sales 容器为父节点。图 2-1表示 Active Directory 中称为*域*的内容。
+图 2-1 展示了容器与叶节点之间的父子关系。树的根节点有两个子节点：Finance 和 Sales。它们都是可以容纳其他对象的容器。Sales 下面还有两个子节点：Pre-Sales 和 Post-Sales。图中只展开了 Pre-Sales 容器，展示其中包含的用户、组和计算机对象。
 
+> [!NOTE]
+>
+> 从目录对象的实际结构来看，用户、组和计算机对象也可以作为容器，因为它们能够包含打印机等其他对象。不过，在这类域结构图中，通常不会将它们绘制为容器。
 
-
+图中这些子对象的父对象都是 Pre-Sales。图 2-1 所示的这种层次结构，就是 Active Directory 中的一个*域*。
 
 ![A hierarchy of objects](./image/2.%20Active%20Directory%20Fundamentals/httpatomoreillycomsourceoreillyimages1663327.png.webp)
 
-
 图 2-1. 对象层次结构
 
-在 Active Directory 中最常创建的容器类型是组织单位( Organizational Unit ,OU)，但还有其他类型，例如称为“container”的类型。它们各有其用途，我们稍后会展示，但我们将最频繁使用的是组织单位。
+Active Directory 中最常用的容器类型是组织单位（Organizational Unit，OU）。此外，还有一种名为 `container` 的容器类型。不同类型的容器各有用途，本书后续会介绍它们之间的区别；在日常管理中，最常使用的是组织单位。
 
 #### 对象的唯一标识
 
-在 Active Directory 中可能需要存储数百万个对象，因此每个对象都必须能够被唯一地定位和标识。为此，**系统会在创建对象时为其分配一个全局唯一标识符( Globally Unique Identifier ,GUID)**。这个 128 位的数字是 Microsoft 对 Digital Equipment Corporation 提出的通用唯一标识符( Universally Unique Identifier ,UUID)概念的具体实现。人们常误以为 UUID/GUID 能够保证唯一，事实并非如此；只能说在公元 3400 年之前，该数字出现重复的概率在统计学上微乎其微。在 GUID 创建 API 函数的文档中，Microsoft 称："To a very high degree of certainty, this function returns a unique value."（此函数能以极高的确定性返回一个唯一值。）无论对象在目录信息树( Directory Information Tree ,DIT)中是被重命名还是被移动，其 GUID 都会一直伴随该对象，直到对象被删除。在多域林中跨域移动对象时，对象的 GUID 同样会保留。
+Active Directory 可能需要存储数百万个对象，因此必须能够唯一定位和识别每个对象。为此，系统会在创建对象时为其分配一个全局唯一标识符（Globally Unique Identifier，GUID）。GUID 是一个 128 位数值，是 Microsoft 对 Digital Equipment Corporation 提出的通用唯一标识符（Universally Unique Identifier，UUID）概念的具体实现。
 
-使用 Microsoft 活动目录迁移工具( Active Directory Migration Tool ,ADMT)等工具跨林移动安全主体时，不会保留对象的 GUID。
+尽管名称中包含“唯一”，UUID/GUID 并不能从数学上保证绝不重复。更准确地说，在公元 3400 年之前，出现重复值的概率在统计意义上微乎其微。Microsoft 在 GUID 创建 API 的文档中也采用了谨慎的表述：“To a very high degree of certainty, this function returns a unique value.”（该函数以极高的确定性返回一个唯一值。）
 
-尽管对象的 GUID 具有很强的持久性，但它不易记忆，也不基于目录层次结构。因此，另一种引用对象的方式——可分辨名称( Distinguished Name ,DN)——更为常用。
+对象在目录信息树（DIT）中被重命名或移动时，其 GUID 都会保持不变，直到对象被删除。在同一林中的不同域之间移动对象时，GUID 也会保留。
+
+如果使用 Microsoft Active Directory Migration Tool（ADMT）等工具将安全主体从一个林迁移到另一个林，则不会保留原对象的 GUID。
+
+GUID 虽然稳定且持久，但不便于记忆，也不体现对象在目录中的层次位置。因此，引用对象时还经常使用另一种名称：可分辨名称（Distinguished Name，DN）。
 
 ##### 可分辨名称
 
-Active Directory 中的层次路径称为可分辨名称，可用于唯一地引用对象。可分辨名称在 LDAP 标准中定义，用于引用目录中的任意对象。
+Active Directory 中用于表示对象层次位置的路径称为可分辨名称（DN）。DN 按照 LDAP 标准定义，可用于唯一引用目录中的对象。
 
-Active Directory 对象的可分辨名称通常使用 LDAP 标准中定义的语法和规则来表示。下面来看看指向 图 2-1 中根目录的路径是什么样子：
-
+Active Directory 对象的 DN 遵循 LDAP 标准规定的语法。先来看图 2-1 中域根的 DN：
 
 ```
 dc=mycorp,dc=com
 ```
 
-
-在前面的可分辨名称中，域根 *mycorp.com* 的表示方式是用逗号分隔各个部分，并在每个部分前加上字母 "dc"。如果该域名为 *mydomain.mycorp.com*，则根的可分辨名称如下所示：
-
+上面的 DN 使用逗号分隔各个组成部分，并在每个部分前加上 `dc`。如果域名是 *mydomain.mycorp.com*，那么域根的 DN 就是：
 
 ```
 dc=mydomain,dc=mycorp,dc=com
 ```
 
-`dc` 代表 *域组件* ，用于指定域或应用程序分区对象。应用程序分区将在第 4 章中介绍。
+`dc` 代表*域组件*（domain component），用于指定域或应用程序分区对象。应用程序分区将在第 4 章中介绍。
 
-*相对可分辨名称* (RDN) 是用于在目录中唯一引用其父容器内对象的名称。例如，这是 *mycorp.com* 域中 Users 容器内默认 Administrator 账户的 DN：
-
+*相对可分辨名称*（Relative Distinguished Name，RDN）用于在父容器范围内唯一引用其中的对象。例如，*mycorp.com* 域的 Users 容器中，默认 Administrator 账户的 DN 是：
 
 ```
 cn=Administrator,cn=Users,dc=mycorp,dc=com
 ```
 
-
-这是该用户的 RDN：
-
+该用户的 RDN 则是：
 
 ```
 cn=Administrator
 ```
 
+RDN 只需在其父容器中保持唯一即可。目录中可以存在多个 `cn=Administrator` 对象，但它们必须位于不同的父容器中；同一个 Users 容器内不能存在两个 RDN 都为 `cn=Administrator` 的对象。
 
-RDN 在其所在容器内必须始终唯一。目录中允许存在两个 `cn=Administrator` 对象；但是，它们必须位于不同的父容器中。在 Users 容器中不能有两个 RDN 为 `cn=Administrator` 的对象。
-
-DN 由名称和前缀组成，二者通过等号 (=) 分隔。另一个您将会非常熟悉的前缀是 `ou`，它代表组织单位。以下是一个示例：
-
+DN 中的名称与前缀通过等号（`=`）分隔。另一个常见前缀是 `ou`，代表组织单位。下面是一个示例：
 
 ```
 cn=Keith Cooper,ou=Northlight IT Ltd,dc=mycorp,dc=com
 ```
 
-
-所有 RDN 都使用前缀来指示所引用对象的类。任何没有特定字母代码的对象类都使用默认的 `cn`，它代表通用名称。表 2-1 提供了目录服务器实现中最常见属性类型的完整列表。该列表来自 RFC 2253《轻量级目录访问协议 (v3)：可分辨名称的 UTF-8 字符串表示》，全文可在 http://www.ietf.org/rfc/rfc2253.txt 找到。
+RDN 使用前缀表示所引用对象的属性类型。对于没有专用字母代码的对象类，通常使用默认前缀 `cn`，即通用名称（Common Name）。表 2-1 列出了目录服务实现中最常见的属性类型。该列表来自 RFC 2253《轻量级目录访问协议（v3）：可分辨名称的 UTF-8 字符串表示》，完整内容可参阅 http://www.ietf.org/rfc/rfc2253.txt。
 
 表 2-1. RFC 2253 中的属性类型
 
-| 键       | 属性                     |
-| -------- | ------------------------ |
-| `CN`     | 通用名称                 |
-| `L`      | 地点名称                 |
-| `ST`     | 州或省名称               |
-| `O`      | 组织名称                 |
-| `OU`     | 组织单位名称             |
-| `C`      | 国家名称                 |
-| `STREET` | 街道地址                 |
-| `DC`     | 域组件                   |
-| `UID`    | 用户 ID                  |
+| 键       | 属性       |
+| -------- | ---------- |
+| `CN`     | 通用名称   |
+| `L`      | 地点名称   |
+| `ST`     | 州或省名称 |
+| `O`      | 组织名称   |
+| `OU`     | 组织单位名称 |
+| `C`      | 国家名称   |
+| `STREET` | 街道地址   |
+| `DC`     | 域组件     |
+| `UID`    | 用户 ID    |
 
-Active Directory 支持使用 `CN`、`L`、`O`、`OU`、`C` 和 `DC`。在大多数情况下使用 `CN` 或 `OU`。
+Active Directory 支持使用 `CN`、`L`、`O`、`OU`、`C` 和 `DC`。在实际使用中，最常见的是 `CN` 和 `OU`。
 
 ##### 示例
 
-再次回顾图 2-1。如果所有容器都是组织单位( Organizational Unit ,OU),那么售前和售后的可分辨名称( Distinguished Name ,DN)如下所示:
-
+再次来看图 2-1。假设图中的所有容器都是组织单位（OU），那么 Pre-Sales 和 Post-Sales 的 DN 分别如下：
 
 ```
 ou=Pre-Sales,ou=Sales,dc=mycorp,dc=com
 ou=Post-Sales,ou=Sales,dc=mycorp,dc=com
 ```
 
-
-如果想在售前 OU 中指定名为 Richard Lang 的用户、名为 My Group 的组以及名为 PC1 的计算机,则应使用以下内容:
-
+如果要在 Pre-Sales OU 中分别引用名为 Richard Lang 的用户、名为 My Group 的组，以及名为 PC1 的计算机，则可以使用以下 DN：
 
 ```
 cn=Richard Lang,ou=Pre-Sales,ou=Sales,dc=mycorp,dc=com

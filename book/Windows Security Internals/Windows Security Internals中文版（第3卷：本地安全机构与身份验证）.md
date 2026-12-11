@@ -1,5 +1,5 @@
 ---
-summary: 《Windows Security Internals》第3卷：本地安全机构（LSA）与身份验证体系。深入讲解 Windows 身份验证协议与域安全攻防底层机理。核心内容包括：1. LSA 架构与 SSPI/SSP 接口，详析 SAM/SECURITY 数据库与 LSA Secrets 凭据存储；2. Active Directory 域安全架构，涵盖 LDAP 对象、架构 Schema、AD 安全描述符与组策略（GPO）；3. 交互式登录体系，剖析 Winlogon、凭据提供程序与 LsaLogonUser 执行流程；4. 网络身份验证与 NTLM 协议，拆解 NTLM 挑战/响应、NetNTLM 与 NTLM Relay 攻击；5. Kerberos 认证协议全流程，详解 TGT/TGS 票据、PAC 签名校验、跨域信任、Kerberos 委派与 U2U 认证；6. 协商认证（SPNEGO）、远程凭据保护与认证审计；附带测试域搭建指南与 SDDL SID 别名映射。内网渗透与红蓝对抗技术宝典。
+summary: 《Windows Security Internals》第3卷围绕本地安全机构（LSA）与 Windows 身份验证体系展开，介绍 SAM/SECURITY 数据库、LSA Secrets、SSPI/SSP、Active Directory 目录结构与安全描述符、交互式登录、NTLM 与中继、Kerberos 票据与委派，以及协商身份验证、凭据保护、审计和实验域搭建。
 ---
 
 ## 10. Windows 身份验证
@@ -1577,21 +1577,22 @@ admin                     {81, 26, 59, 38...}     1001
 
 在下一章中，我们将类似地探讨身份验证配置如何存储在Active Directory配置中，这比本地配置的情况要复杂得多。
 
-## 11. Active Directory
+## 第 11 章 Active Directory
 
-前一章描述了本地域的身份验证配置。在本章中，我们将详细说明 Active Directory 如何存储企业网络域中的用户和组配置。我们将首先通过使用各种PowerShell命令来检查域配置，这些命令可以枚举配置的信任关系、用户和组。然后，我们将深入探讨 Active Directory 的结构，以及如何通过网络访问其原始信息。
+上一章介绍了本地域中的身份验证配置。本章将转向企业网络域，说明 Active Directory 如何存储域中的用户和组配置。我们会先使用 PowerShell 检查域配置，并枚举其中的信任关系、用户和组；随后再分析 Active Directory 的内部结构，以及如何通过网络访问目录中的原始信息。
 
-一旦你理解了 Active Directory 的结构，我们将探讨 Windows 如何确定谁可以检查和修改它。正如你将看到的，与大多数 Windows 平台组件一样，Active Directory 使用安全描述符来授予或拒绝访问配置的权限。
+了解 Active Directory 的结构后，我们还会进一步考察 Windows 如何控制对这些信息的读取和修改。与 Windows 的许多其他组件一样，Active Directory 使用安全描述符定义访问权限，并据此允许或拒绝访问。
 
 ### Active Directory 简史
 
-在Windows 2000之前，企业网络的用户配置存储在网络的域控制器上的SAM数据库中。域控制器使用Netlogon协议对用户进行身份验证，该协议依赖于MD4密码哈希格式。要修改SAM数据库，你可以使用上一章所述的SAM远程服务。该服务允许管理员在域控制器上添加或删除用户和组。
+在 Windows 2000 之前，企业网络域中的用户配置保存在域控制器的 SAM 数据库中。域控制器通过 Netlogon 协议对用户进行身份验证，该协议使用基于 MD4 的密码哈希。要修改 SAM 数据库，可以使用上一章介绍的 SAM 远程服务。管理员可以通过该服务在域控制器上添加或删除用户和组。
 
-随着企业网络变得越来越复杂，SAM数据库格式被证明有其局限性。Windows 2000对企业网络进行了彻底改革，将用户配置迁移到 Active Directory，并将主要身份验证协议从Netlogon改为Kerberos。
+随着企业网络规模和复杂度不断增加，SAM 数据库的结构逐渐显露出局限。Windows 2000 对企业网络架构进行了重大调整：用户配置改由 Active Directory 存储，主要身份验证协议也从 Netlogon 转向 Kerberos。
 
-Active Directory 相比 SAM 数据库提供了多项优势，因为它具有可扩展性，可以存储任意数据。例如，管理员可以在用户配置中存储额外信息以表示其安全级别，应用程序在授予或拒绝资源访问权限时可以检查这些信息。Active Directory 还具有细粒度的安全性，允许管理员比SAM更容易地将配置的部分内容委派给不同用户。
+与 SAM 数据库相比，Active Directory 具有更强的可扩展性，能够存储任意类型的数据。例如，管理员可以在用户配置中保存表示其安全级别的附加信息，应用程序在决定是否授予资源访问权限时可以检查这些信息。Active Directory 还提供了更细粒度的安全控制，使管理员能够更方便地将目录中的部分管理职责委派给不同用户。
 
-Active Directory 存储在域控制器本地，网络中的计算机可以使用*轻量目录访问协议（LDAP）*访问它，该协议在TCP/IP网络连接上暴露端口389。LDAP源自更复杂的*目录访问协议（DAP）*，后者是X.500目录服务规范的一部分。如果你熟悉用于在安全网站上交换公钥信息的X.509证书格式，那么以下一些概念可能会让你感到熟悉。
+Active Directory 数据库存储在域控制器本地，网络中的计算机可以通过轻量级目录访问协议（Lightweight Directory Access Protocol，LDAP）访问它。LDAP 通过 TCP/IP 网络连接提供服务，通常使用 TCP 389 端口。LDAP 源自更复杂的目录访问协议（Directory Access Protocol，DAP），后者是 X.500 目录服务规范的一部分。如果你熟悉用于在安全网站中交换公钥信息的 X.509 证书格式，那么 X.500 中的一些概念可能会让你感到熟悉。
+
 
 ### 探索 Active Directory 域与 PowerShell
 
@@ -1822,44 +1823,41 @@ LSA 会混淆秘密对象的内容，因此仅读取该值不足以提取用于�
 
 ### 对象与可分辨名称
 
-尽管我们可以使用ActiveDirectory模块中的命令来访问用户配置，但这些命令掩盖了Active Directory服务器的真实结构，该结构由条目的层次树组成，如图11-2所示。
+虽然可以使用 ActiveDirectory 模块中的命令访问用户配置，但这些命令隐藏了 Active Directory 服务器的底层结构。实际上，目录由多个条目组成，并以层次树的形式组织，如图 11-2 所示。
 
 ![img](./image/03.PART%20III%20THE%20LOCAL%20SECURITY%20AUTHORITY%20AND%20AUTHENTICATION/Figure11-2.webp)
 
-图11-2：Active Directory服务器的结构
+图 11-2：Active Directory 服务器的结构
 
-条目类型有几种，但我们只关心存储用户配置的*对象*。为了引用树中的对象，我们使用其*可分辨名称*，该名称在目录中必须是唯一的。可分辨名称是由逗号分隔的一个或多个*相对可分辨名称*组成的序列。在Active Directory服务器中，您最可能遇到以下相对可分辨名称类型：
+目录中包含多种类型的条目，本节重点关注用于存储用户配置的*对象*。要引用树中的某个对象，需要使用它的*可分辨名称*（Distinguished Name，DN）。DN 在目录中必须唯一，由一个或多个*相对可分辨名称*（Relative Distinguished Name，RDN）组成，各部分之间以逗号分隔。在 Active Directory 服务器中，常见的 RDN 类型包括：
 
-C   国家/地区名称
+C　　国家/地区名称
 
-CN  通用名称
+CN　 通用名称
 
-DC  域组件
+DC　 域组件
 
-O   组织名称
+O　　组织名称
 
-OU  组织单位名称
+OU　 组织单位名称
 
-ST  州或省名称
+ST　 州或省名称
 
-例如，在目录的根处是域对象❶，其域名为DC=mineral,DC=local。DC相对可分辨名称表示DNS名称的一部分域组件。综合起来，该可分辨名称代表域的*mineral.local* DNS名称。
+例如，目录根部的域对象❶，其 DN 为 `DC=mineral,DC=local`。其中，`DC` 表示域组件（Domain Component），每个部分对应 DNS 名称中的一个组件。组合起来，这个 DN 表示 DNS 域名 *mineral.local*。
 
-在根对象之下是描述域配置的对象树。我在图11-2中仅展示了其中三个。CN指通用名称，即对象的简单标签。CN=Users对象❷包含域的用户和组对象。另外两个对象CN=Builtin和CN=Computers分别包含域控制器上*BUILTIN*域的组账户和计算机账户列表。
+根对象之下是用于描述域配置的对象树。图 11-2 只展示了其中三个对象。`CN` 表示通用名称（Common Name），通常用于为对象提供一个易读的名称。`CN=Users` 对象❷包含域中的用户和组对象；另外两个对象 `CN=Builtin` 和 `CN=Computers`，则分别包含 BUILTIN 域中的组账户和计算机账户列表。
 
-要引用Users对象，您需要使用其完整的可分辨名称CN=Users,DC=mineral,DC=local。每个用户对象可以包含更多对象，但更常见的是它们仅包含代表用户配置的属性值列表❸。例如，用户对象可能包含userPrincipalName属性，表示用户在Active Directory服务器中的UPN。
+要引用 Users 对象，需要使用它的完整 DN：`CN=Users,DC=mineral,DC=local`。用户对象还可以包含其他对象，但更常见的情况是，用户对象本身包含一组用于描述用户配置的属性值❸。例如，用户对象可以包含 `userPrincipalName` 属性，用于表示该用户在 Active Directory 中的 UPN。
 
-每个对象还可以包含一个objectGUID属性，其中包含唯一标识该对象的GUID。尽管可分辨名称是唯一的，但它不能始终如一地标识对象，因为如果对象被移动或重命名，可分辨名称会改变。即使可分辨名称更改，objectGUID属性也保持不变。
+每个对象还可以包含 `objectGUID` 属性，其中保存了用于唯一标识该对象的 GUID。DN 虽然在当前目录结构中是唯一的，但并不是稳定的对象标识：对象被移动或重命名后，DN 会随之改变；即使 DN 发生变化，`objectGUID` 仍然保持不变。
 
-两个独立的根对象存储域根的管理信息。它们是配置对象❹和架构对象❺。配置对象中存储的信息对Active Directory安全至关重要，而架构对象定义了目录的结构。我们将在后续章节中更深入地讨论这两个对象。
+域根下还有两个用于保存管理信息的独立根对象：配置对象❹和架构对象❺。配置对象中保存的信息对 Active Directory 安全至关重要，而架构对象定义了目录的结构。我们将在后续章节中进一步讨论这两个对象。
 
 #### 枚举目录对象
 
-Active Directory服务器的默认安装使用众所周知的可分辨名称、配置和架构对象。但是，管理员可以更改这些名称或向数据库添加新目录。因此，Active Directory服务器暴露了一个称为*根目录系统代理特定条目（RootDSE）*的特殊目录条目，其中包含目录的高级配置。
+Active Directory 的默认安装使用一组约定的 DN 来定位配置对象和架构对象。不过，管理员可以更改这些名称，也可以向数据库中添加新的目录分区。因此，Active Directory 服务器会公开一个特殊的目录条目，称为根目录服务条目（Root Directory Service Entry，RootDSE），其中包含目录的高级配置信息。
 
-代码清单 11-8展示了如何使用Get-ADRootDSE命令访问当前域的RootDSE条目。
-
-
-
+代码清单 11-8 展示了如何使用 `Get-ADRootDSE` 命令访问当前域的 RootDSE 条目。
 
 ```
 PS> Get-ADRootDSE | Format-List '*NamingContext'
@@ -1869,13 +1867,9 @@ rootDomainNamingContext    : DC=mineral,DC=local
 schemaNamingContext        : CN=Schema,CN=Configuration,DC=mineral,DC=local
 ```
 
+*代码清单 11-8：检查当前域的 RootDSE 条目*
 
-*代码清单 11-8：检查当前域的RootDSE条目*
-
-作为属性，我们选择*命名上下文*的可分辨名称，这些命名上下文代表目录中的顶级对象。使用这些命名上下文，我们可以使用Get-ADObject命令查询Active Directory服务器上的对象（代码清单 11-9）。
-
-
-
+这些属性返回的是命名上下文的 DN。命名上下文代表目录中的顶级对象。利用这些命名上下文，可以通过 `Get-ADObject` 查询 Active Directory 服务器中的对象（代码清单 11-9）。
 
 ```
 ❶ PS> $root_dn = (Get-ADRootDSE).defaultNamingContext
@@ -1901,18 +1895,18 @@ CN                   : Builtin
 --snip--
 ```
 
+*代码清单 11-9：查询 Active Directory 服务器中的对象*
 
-*代码清单 11-9：查询Active Directory服务器的对象*
+首先，从 RootDSE 获取默认域命名上下文❶。该值是域根对象的 DN，可以作为后续查询的搜索基点。
 
-首先，我们从RootDSE获取根域命名上下文❶。该命名上下文代表目录根域对象的可分辨名称，我们可以使用它来查询对象。
+接着，使用 `Get-ADObject` 查询根对象的直接子对象❷。该命令提供多个参数来限定查询范围。`SearchBase` 参数指定搜索起点；这里传入默认域命名上下文。虽然本例中可以省略该参数，但在查询目录中的其他分支时，它会很有用。
 
-然后，我们使用Get-ADObject命令查询根的子对象❷。该命令接受各种选项来限制返回的子对象范围。第一个是SearchBase参数，它仅返回特定对象的子对象（在这种情况下，仅返回默认命名上下文）。我们在此提供了默认值，这并非必需，但该参数在其他情况下很有用。
+`SearchScope` 参数用于控制搜索范围：`Base` 只返回搜索基点对象本身，`OneLevel` 只返回它的直接子对象，`Subtree` 则递归搜索整个子树。`Filter` 参数用于筛选返回结果；本例使用 `*`，表示不限制对象类型。
 
-第二个选项是 `SearchScope` 参数，它决定了搜索的递归程度。我们指定 `OneLevel` 来仅搜索搜索基础的直接子对象。其他值包括 `Base`（仅返回搜索基础对象）和 `Subtree`（递归搜索所有子对象）。`Filter` 参数用于限制返回的值。在此例中，我们使用 `*` 返回所有内容。
+输出包含 `DistinguishedName` 和 `ObjectClass` 两个属性❸。`ObjectClass` 表示对象所属的架构类，我们将在后面的“Active Directory 架构”一节中介绍。要查询特定对象，可以将它的 DN 传给 `Identity` 参数❹。返回结果以 PowerShell 属性的形式呈现目录对象的属性。例如，`objectGUID` 属性保存了对象的唯一标识符。
 
-输出包括 `DistinguishedName` 和 `ObjectClass` 属性 ❸。`ObjectClass` 属性表示架构类型的名称，我们将在稍后的“Active Directory 架构”一节中再次讨论。我们可以通过将特定的可分辨名称指定为 `Identity` 参数的值来选择它 ❹。返回的对象包含目录对象的属性列表，以 PowerShell 属性的形式呈现。例如，我们可以看到 `objectGUID` 属性，它表示对象的唯一标识符。
+本例中，命令只返回了四个属性。这是出于性能考虑：默认情况下，查询只返回一部分属性，因为某些属性的值可能很大。若要查询更多属性，可以通过 `Properties` 参数指定属性名称列表；传入 `*` 则会请求所有属性❺。
 
-在此例中，命令仅返回四个值。出于性能考虑，它查询一小部分属性，因为某些属性值可能相当大。要查询更多属性，请指定 `Properties` 参数，传递属性名称列表或 `*` 以返回所有属性 ❺。
 
 #### 访问其他域中的对象
 
