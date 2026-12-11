@@ -34,6 +34,13 @@ Normal features retained from upstream: blog browsing, category navigation, Atom
 
 References: [original root and empty blog](https://0xdf.gitlab.io/2018/06/30/htb-nibbles.html), [independent normal browsing observations](https://jasonlcurby.com/blog/2022/06/19/nibbles-machine-walkthrough-hack-the-box/), [official release archive](https://sourceforge.net/projects/nibbleblog/files/v4.0/).
 
+## Services
+
+| Port | Service |
+|---|---|
+| 22/tcp | OpenSSH |
+| 80/tcp | Apache / PHP / Nibbleblog |
+
 ## Discovery path
 
 1. Inspect the simple home page and its HTML source to discover the CMS directory.
@@ -71,13 +78,25 @@ Do not publish the vulnerable services to the public Internet. The target requir
 
 User and Root Flags are versioned CI release artifacts baked into the image at `/home/nibbler/user.txt` and `/root/root.txt`. The entrypoint only validates their format and sets ownership/permissions; it does not accept Flag environment variables or generate new values. Rebuilding the same version preserves the same pair; a new release version rotates both Flags and synchronizes the integrated Challenge and both focused Challenge answers. Worker does not inject Flags.
 
+## Services and Challenge scope
+
+| Port | Service |
+|---|---|
+| 22/tcp | OpenSSH |
+| 80/tcp | Apache / PHP / Nibbleblog |
+
+The repository contains three independent Challenges bound to this one Lab: the integrated Nibbles path, the My Image web foothold, and the System Monitor privilege boundary. Each Challenge starts from a clean target instance and has its own player-facing Writeup. The focused User and Root Challenges reuse the corresponding real Flag from the versioned image.
+
 ## Automated acceptance
 
-Routine PR CI builds and health-checks the target only. The historic E2E workflow is manually invokable, not a required PR check. The following describes the earlier independent E2E evidence, not a new E2E run for the web-fidelity revision.
+The pull-request workflow `.github/workflows/nibbles-e2e.yml` is read-only and runs when Nibbles Lab files, its three Challenges, the Flag generator or the workflow change. It:
 
-`.github/workflows/nibbles-e2e.yml` builds the target and a separate non-root HTTP attacker. The attacker uses the real CMS login and plugin upload route, then continues through the PHP execution context to verify the actual nibbler identity, User Flag, sudo permission, UID 0 and Root Flag.
+1. Verifies that the committed version Manifest matches `flags/user.txt` and `flags/root.txt`.
+2. Checks that all three Challenge Flag Quiz answers match the corresponding committed Flag, and that each Guided Mode Question has an answer and Hint.
+3. Re-runs the version generator against the existing release and checks that it is idempotent. The generator updates only `kind: flag` Quiz answers; Question answers are preserved.
+4. Builds the authentic target and a separate non-root attacker, starts one clean target on an internal-only Docker network, and verifies the complete upload → User → sudo monitor → Root path through the real application.
 
-The workflow generates or reuses a versioned User/Root Manifest, verifies all three Challenge answer mappings, bakes the two values into the target image and runs the complete chain once against one clean instance. The target receives no Flag environment variables; PR runs use a temporary CI version and main commits verified release artifacts. The target and attacker share only an internal Docker network.
+The workflow has only `contents: read`; it never generates a new release, commits files or pushes to a branch. To create a new release, run `python3 scripts/generate_nibbles_release.py --version <version>` on the review branch, commit the Manifest, image seeds and synchronized Challenge Flag answers in that PR, then let CI verify them. The main image workflow remains responsible only for building and publishing the already-reviewed image.
 
 ## Resource profile
 
