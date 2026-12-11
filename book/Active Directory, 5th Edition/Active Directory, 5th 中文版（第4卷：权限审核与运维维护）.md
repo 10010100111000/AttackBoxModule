@@ -1959,15 +1959,15 @@ Snapshot {c8bc59c0-f20b-4bac-a12a-ab6eab737f0c} unmounted.
 总之，Active Directory 快照可以在域控制器上保存数据库的时间点副本，并通过 LDAP 挂载，使管理员能够在不影响实时目录的情况下访问历史数据。有关该功能的更多信息，可参阅[此处的指南](http://bit.ly/15VP7PR)。
 
 
-### 18.5. Active Directory 回收站( Active Directory Recycle Bin )
+### 18.5. Active Directory 回收站
 
-管理员面临的最常见 Active Directory 灾难之一，就是意外删除对象，或者更常见的是意外删除多个对象。尽管这类灾难完全可以预防，但它仍屡屡发生。长期以来，众多第三方厂商一直提供可供购买的工具，使您无需通过传统的系统状态备份( System State Backup )进行恢复，即可将对象或属性值还原到目录中。Windows Server 2008 R2 引入了 Active Directory 回收站，这是 Microsoft 针对已删除对象恢复提供的解决方案。
+Active Directory 管理员最常遇到的灾难之一，是意外删除目录对象。有时被误删的不只是单个对象，而是多个对象。虽然这类事故本可以避免，却仍时有发生。长期以来，不少第三方厂商提供商业恢复工具，管理员可以借助这些工具直接恢复目录对象及其属性值，而不必执行传统的系统状态备份（System State Backup）还原。Windows Server 2008 R2 引入了 Active Directory 回收站（Active Directory Recycle Bin），为已删除对象的恢复提供了 Microsoft 自身的解决方案。
 
-在 Active Directory 回收站出现之前，删除对象的一个副作用是，该对象的大部分属性都会被删除，因此对墓碑对象( tombstone object )执行取消删除或重新激活时，对象被删除时设置的多数属性都会缺失。只有那些在架构( schema )中标记为在墓碑上保留的属性才会被保留下来。虽然大多数属性值可以保留，但链接属性( linked attributes )（例如组成员身份( group membership )）无法保留在墓碑上。
+在 Active Directory 回收站出现之前，删除对象时，系统也会移除该对象的大部分属性。因此，撤销删除或重新激活墓碑对象（Tombstone Object）时，原对象的许多属性值已经不存在。只有架构（Schema）中明确标记为应在墓碑上保留的属性才会留下。原有属性值即使能够通过相应设置保留，链接属性（Linked Attributes），例如组成员资格（Group Membership），也不能保留在墓碑对象中。
 
-#### 已删除对象生命周期
+#### 已删除对象的生命周期
 
-当从 Active Directory 中删除某个对象时,会发生一系列变化。最关键的一点是,为了确保删除操作在整个林( Forest )内完成复制,该对象在相当长的时间内并不会真正从 Active Directory 数据库中清除。处于这种状态的对象称为*墓碑( Tombstone )*。如果未启用 Active Directory 回收站( Active Directory Recycle Bin ),对象被删除后在数据库中保留的这段时间称为*墓碑生存时间( Tombstone Lifetime )*。一旦超过墓碑生存时间,每个域控制器( Domain Controller ,DC )上的垃圾收集( Garbage Collection )进程就会从数据库中删除这些记录。图 18-19 展示了未启用回收站时,从 Active Directory 中删除的对象的生命周期。
+从 Active Directory 中删除对象时，目录会发生一系列变化。其中最重要的一点是：为了让删除操作能够复制到整个林，被删除的对象不会立即从数据库中彻底清除，而是会继续保留相当长的一段时间。未启用回收站时，处于这种状态的对象称为*墓碑（Tombstone）*。对象在删除后仍保留于数据库中的期限，称为*墓碑生存时间（Tombstone Lifetime）*。超过这一期限后，各域控制器上的垃圾回收（Garbage Collection）进程会清除相应的数据库记录。图 18-19 展示了未启用回收站时已删除对象的生命周期。
 
 
 
@@ -1975,9 +1975,9 @@ Snapshot {c8bc59c0-f20b-4bac-a12a-ab6eab737f0c} unmounted.
 ![Deleted object lifecycle (without Active Directory Recycle Bin)](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663551.webp)
 
 
-图 18-19. 已删除对象的生命周期(未启用 Active Directory 回收站)
+图 18-19. 未启用 Active Directory 回收站时已删除对象的生命周期
 
-启用 Active Directory 回收站后,已删除对象在成为墓碑之前,会先进入*已删除对象状态( Deleted Object State )*,如图 18-20 所示。对象处于已删除状态时,其所有属性以及与对象之间的所有链接都会保留。与启用回收站之前删除对象的情形类似,`isDeleted` 属性会被设置为 `TRUE`,并且对象会被移动到 Deleted Objects 容器。
+启用 Active Directory 回收站后，对象被删除时会先进入*已删除对象状态（Deleted Object State）*，而不会立即丢失大部分属性和链接，如图 18-20 所示。在这一阶段，对象的所有属性以及与其他对象的链接都会得到保留。与未启用回收站时类似，对象的 `isDeleted` 属性会被设置为 `TRUE`，对象也会被移动到 Deleted Objects 容器中。
 
 > **注意**：默认情况下，垃圾回收( Garbage Collection )每隔 12 小时在每个域控制器( Domain Controller ,DC)上运行。垃圾回收期间，会检查墓碑( Tombstone )，以确定其删除时间是否超过墓碑生存时间( Tombstone Lifetime )。如果超过，则删除这些记录。
 
@@ -1999,7 +1999,7 @@ admod -h dc01 -sc gc
 
 图 18-20. 启用 Active Directory 回收站( Active Directory Recycle Bin )后的已删除对象生命周期
 
-已删除对象生存时间( Deleted Object Lifetime )过后，垃圾回收会将该对象转换为已回收对象( Recycled Object )，剥离所有未在墓碑上标记为保留的属性，并将 `isRecycled` 属性设置为 `TRUE`。已回收对象状态就是以前所谓的墓碑。最后，一旦已回收对象生存时间( Recycled Object Lifetime )（以前称为墓碑生存时间）过后，垃圾回收就会从数据库中物理删除该记录。
+超过已删除对象生存时间（Deleted Object Lifetime）后，垃圾回收进程会将该对象转换为*已回收对象（Recycled Object）*。在这一过程中，系统会移除未标记为应在墓碑上保留的属性，并将 `isRecycled` 设置为 `TRUE`。这一状态相当于此前所说的墓碑状态。最后，已回收对象生存时间（Recycled Object Lifetime，即此前所说的墓碑生存时间）结束后，垃圾回收进程才会从数据库中物理删除这条记录。
 
 
 
@@ -2009,11 +2009,11 @@ admod -h dc01 -sc gc
 
 #### 启用回收站
 
-Active Directory 回收站需要 Windows Server 2008 R2 林功能级别( Forest Functional Level ,FFL )（级别 4）或更高。满足林功能级别要求后，即可启用回收站可选功能( Optional Feature )。启用 Active Directory 回收站最简单的方法是使用 PowerShell。
+Active Directory 回收站要求林功能级别（Forest Functional Level，FFL）至少达到 Windows Server 2008 R2（级别 4）。满足这一条件后，就可以启用回收站这一可选功能（Optional Feature）。使用 PowerShell 是启用该功能最简单的方式。
 
 
 
-> **警告**：启用 Active Directory 回收站后，便无法将其禁用。请确保已在测试环境中测试启用回收站的影响，包括与 Active Directory 集成的工具。通常受启用回收站影响的工具包括使用 LDAP DirSync 将 AD 中的更改与本地数据库同步的工具。
+> **警告**：启用 Active Directory 回收站是一项不可逆的操作，之后不能再将其禁用。因此，应先在测试环境中评估启用回收站的影响，包括对所有与 Active Directory 集成的工具的影响。例如，使用 LDAP DirSync 将目录变更同步到本地数据库的工具，就可能受到这一变更的影响。
 
 Microsoft Identity Lifecycle Manager (ILM) 和某些版本的 Office365 DirSync 是受回收站影响的两个应用程序示例。
 
@@ -2052,13 +2052,13 @@ if you proceed.
 
 #### 恢复已删除对象
 
-从回收站中恢复对象，即取消删除对象，可能是一个棘手的过程。如果您要恢复整个对象树，例如某个组织单位( Organizational Unit ,OU )被删除的情况，您需要按照正确的顺序取消删除对象。也就是说，在父对象恢复之前，无法恢复子对象。
+从回收站恢复对象，也称为撤销对象删除。这项操作在某些情况下并不简单。例如，某个组织单位（Organizational Unit，OU）被误删时，可能需要恢复整棵对象树。此时必须按照正确的层次顺序恢复对象：先恢复父对象，才能恢复其下的子对象。
 
-幸运的是，微软提供了多种工具来简化这一过程。如果您使用的是 Windows 8 远程服务器管理工具( Remote Server Administration Tools ,RSAT )，可以使用活动目录管理中心( Active Directory Administrative Center ,ADAC )进行恢复。如果您使用的是 Windows Server 2008 R2 RSAT 工具，或者需要更精细的操作，可以使用 PowerShell。
+Microsoft 提供了多种工具来简化这一过程。在 Windows 8 远程服务器管理工具（Remote Server Administration Tools，RSAT）中，可以使用 Active Directory 管理中心（Active Directory Administrative Center，ADAC）恢复对象。如果使用的是 Windows Server 2008 R2 版本的 RSAT，或者需要更细致地控制恢复过程，则可以使用 PowerShell。
 
 ##### 使用 ADAC
 
-使用 ADAC 从回收站中恢复单个对象是一个非常直接的过程。一旦启用了回收站，您将在 ADAC 中域的根目录下看到一个“已删除对象”容器。找到您想要恢复的对象并右键单击它。您可以选择“还原”将对象恢复到其原始位置，或者，如果您想将对象恢复到不同的 OU，请选择“还原到”。使用 ADAC 的缺点在于它不支持树恢复的概念。如果您需要恢复 OU 层次结构，您将需要使用 PowerShell 和下一节中讨论的特殊树恢复脚本。
+使用 ADAC 恢复单个对象比较简单。启用回收站后，可以在 ADAC 的域根节点下看到“已删除对象”容器。找到需要恢复的对象并右键单击，选择“还原”，即可将对象恢复到原来的位置；如果需要将对象恢复到另一个 OU，则选择“还原到”。不过，ADAC 不支持直接恢复整棵对象树。要恢复完整的 OU 层次结构，需要使用 PowerShell，以及下一节介绍的对象树恢复脚本。
 
 ##### 使用 PowerShell
 
@@ -2162,9 +2162,9 @@ Set-ExecutionPolicy -ExecutionPolicy:RemoteSigned
 
 ### 18.6. FSMO 恢复
 
-FSMO 角色已在第 2 章中描述。这些角色在 Active Directory 中被视为特殊角色，因为它们由林或域内的单个域控制器( Domain Controller ，DC )承载。Active Directory 的架构具有高度冗余性，FSMO 角色除外。正因如此，你需要制定一项计划，以应对 FSMO 故障。
+第 2 章已经介绍了灵活单主机操作（Flexible Single Master Operations，FSMO）角色。与 Active Directory 的一般多主机复制机制不同，每个 FSMO 角色在其所属的林或域范围内，都只由一台域控制器持有。虽然 Active Directory 本身具有较高的冗余性，但 FSMO 角色并不会自动由另一台域控制器接管。因此，管理员需要事先制定 FSMO 角色的故障恢复计划。
 
-如果域控制器能够检测到自身即将关闭，并优雅地将其持有的任何 FSMO 角色转移到其他域控制器，那将是一项非常出色的功能，但现实中并非如此运作。在无法优雅转移 FSMO 角色的情况下，你必须执行手动转移。要手动转移 FSMO 角色，你需要打开相应的 Active Directory 管理单元，打开 FSMO 属性页，选择新的角色所有者，然后执行转移。以下是 FSMO 角色列表以及可用于将每个角色转移到另一台域控制器的相应管理单元：
+理想情况下，域控制器在即将关闭时，应能自动将自己持有的 FSMO 角色转移给其他域控制器，但 Active Directory 并不会自动完成这一过程。当需要转移角色时，管理员必须手动操作。在相应的 Active Directory 管理单元中打开 FSMO 属性页，选择新的角色持有者，再执行角色转移。下面列出了五种 FSMO 角色及其对应的管理单元：
 
 - 架构主控( Schema Master )：Active Directory 架构
 - 域命名主控( Domain Naming Master )：Active Directory 域和信任关系
@@ -2276,7 +2276,7 @@ C:\> ntdsutil roles conn "connect to server dc1" q "seize schema master" q q
 
 ### 18.7. 可重启的目录服务
 
-Windows Server 2008 引入了像普通 Windows 服务一样启动和停止 Active Directory 的功能。这允许您在不重启域控制器的情况下执行大多数离线操作。当 Active Directory 停止时，它将不会响应登录请求。如果域控制器承载了 Active Directory 集成 DNS 区域，它也将不会响应对这些区域的查询。当 Active Directory 服务停止时，您可以执行本章中概述的所有离线任务，但从备份还原除外。还原仍然需要引导进入目录服务还原模式。
+从 Windows Server 2008 开始，管理员可以像管理普通 Windows 服务一样启动和停止 Active Directory 域服务（Active Directory Domain Services，AD DS）。这样一来，大多数需要目录离线的操作都可以在不重新启动域控制器的情况下完成。AD DS 停止期间，该域控制器不会处理登录请求；如果它还承载了 Active Directory 集成的 DNS 区域，对这些区域的查询也将受到影响。本章介绍的离线维护任务大多可以在服务停止后执行，但从备份还原仍然需要进入目录服务还原模式（Directory Services Restore Mode，DSRM）。
 
 一旦您停止了 Active Directory 服务，如果另一个域控制器可用于处理请求，您可以使用域凭据登录到该域控制器。如果没有其他域控制器可用于处理请求，您将无法登录。如果您希望可以选择使用目录服务还原模式密码，则必须修改注册表。此配置更改在接下来的侧边栏“修改 DSRM 登录行为”中概述。
 
@@ -2310,7 +2310,7 @@ Windows Server 2008 引入了像普通 Windows 服务一样启动和停止 Activ
 
 ### 18.8. DIT 维护
 
-使用 *ntdsutil* 实用工具，可以检查 Active Directory 数据库的完整性和语义，并回收空白空间，这能大幅减小目录信息树( Directory Information Tree ,DIT)的大小。此外，就像应轮换林( Forest )中的管理员帐户密码一样，也应定期更改目录服务还原模式( Directory Services Restore Mode ,DSRM)的管理员密码。你甚至可能需要更频繁地执行此操作，具体取决于是否有人员离开团队后不应再知道该密码。
+使用 `ntdsutil` 可以检查 Active Directory 数据库的完整性及语义一致性，并回收数据库中的空闲空间，从而减小目录信息树（Directory Information Tree，DIT）文件的大小。此外，除了林中管理员账户的密码，还应当妥善管理目录服务还原模式（DSRM）的管理员密码。例如，当有人员离开管理团队、不应再掌握该密码时，就需要考虑及时更改密码。
 
 遗憾的是，在 Windows Server 2003 及更早版本的域控制器( Domain Controller ,DC)上完成所有这些任务（更改 DSRM 管理员密码除外）时，必须将域控制器启动到 DSRM。这意味着必须为计算机安排停机时间。此外，要使用 DSRM，需要控制台访问权限，可以是通过物理方式在计算机旁，也可以通过带外访问，例如使用 HP Integrated Lights-Out (iLO) 连接。
 
@@ -2336,13 +2336,13 @@ bcdedit /default *`{49fa7976-5065-11dd-ae21-000c291a8e6c}`*
 
 **`bcdedit /default`** *`<guid of normal Windows instance>`*
 
-#### 检查目录信息树( Directory Information Tree ,DIT)的完整性
+#### 检查 DIT 的完整性
 
 您可以对 DIT 文件执行多种检查，以确定其是否健康。我们将展示的第一项检查会验证 DIT 文件的完整性。完整性检查( Integrity Check )会在低级别检查数据库，以确定是否存在任何二进制损坏。它会扫描整个文件，因此根据 DIT 文件的大小，完成检查可能需要一段时间。虽然速度会因多种因素而有很大差异，但我们看到一些估计表明它每小时可以检查大约 
 
 #### 回收空间
 
-如果域控制器( Domain Controller ,DC)的磁盘空间即将耗尽,或者自提升域控制器以来删除了大量对象,您可能需要对该目录信息树( Directory Information Tree ,DIT )文件执行脱机碎片整理。您可能见过记录到目录服务( Directory Services )事件日志中的联机碎片整理事件,其中包括事件 700(表示联机碎片整理即将开始)和事件 701(表示联机碎片整理已完成)。默认情况下,联机碎片整理进程每天运行两次,用于合并 DIT 文件内的空闲空间,但它不会回收 DIT 文件占用的任何磁盘空间。若要回收磁盘空间,必须执行脱机碎片整理。有关如何确定 DIT 中可用空闲空间量的信息,请参阅下文即将介绍的侧栏配置可用数据库空间的日志记录。
+如果域控制器的磁盘空间即将耗尽，或者自服务器提升为域控制器以来，目录中已经删除了大量对象，就可能需要对 DIT 文件执行脱机碎片整理（Offline Defragmentation）。在目录服务事件日志中，管理员可能见过与联机碎片整理（Online Defragmentation）有关的事件：事件 700 表示联机碎片整理即将开始，事件 701 表示整理已经完成。默认情况下，联机碎片整理每天运行两次，用于整理和合并 DIT 文件内部的空闲空间，但不会缩小 DIT 文件在磁盘上所占用的空间。要将这些空间归还给文件系统，需要执行脱机碎片整理。有关如何查看 DIT 文件中可用空间的说明，请参阅后面的“配置可用数据库空间的日志记录”部分。
 
 > **注意**：如果将 Windows 2000 域控制器就地升级到 Windows Server 2003，*ntds.dit* 中可能会产生大量可用空间。这是因为 Windows Server 2003 的一项改进：在整个数据库中只存储一次唯一的安全描述符，而不是每次使用时都存储。部分 Active Directory 管理员在此升级后，发现其 Active Directory 数据库文件的大小缩减了多达 40%。如果希望回收磁盘上的这部分空间，需要对 *ntds.dit* 文件执行脱机碎片整理。
 
@@ -2468,7 +2468,7 @@ Reset DSRM Administrator Password: quit
 
 ### 18.9. 本章小结
 
-在本章中,我们回顾了制定灾难恢复计划所需的全部要素。我们介绍了如何备份 Active Directory,以及逻辑删除生存时间( Tombstone Lifetime )和密码更改周期相关的一些注意事项。随后,我们讨论了还原 Active Directory 的多种方案,包括通过复制进行还原、权威还原( Authoritative Restore )、非权威还原( Nonauthoritative Restore )以及 Active Directory 回收站( Active Directory Recycle Bin )。我们还探讨了 FSMO 角色转移流程,以及夺取 FSMO 角色所需的操作。最后,我们深入介绍了一些可针对 Active Directory 目录信息树( Directory Information Tree ,DIT )文件执行的维护任务。
+本章介绍了制定 Active Directory 灾难恢复计划时需要考虑的各项因素，包括 Active Directory 的备份方式、墓碑生存时间（Tombstone Lifetime）以及密码更改周期。随后，我们讨论了多种目录恢复方案，包括通过复制恢复、权威还原、非权威还原，以及利用 Active Directory 回收站恢复已删除对象。本章还介绍了 FSMO 角色的转移与夺取，最后讨论了针对 DIT 文件的相关维护任务。
 
 ---
 
