@@ -608,13 +608,13 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "",
-      "note": "Handlebars 4.1.1（GHSA-q42p-pg8m-cqh6）真实 SSTI/RCE；独立非特权 HTTP 攻击端经公开表单完成命令执行并读取版本化 Flag。PR E2E 与 Flag/Challenge 一致性检查已配置；本次内容复审记录见 reports/bike/review.md。",
+      "note": "Handlebars 4.1.1（GHSA-q42p-pg8m-cqh6）真实 SSTI/RCE；独立 HTTP 攻击端完成命令执行并读取随机 Flag。PR E2E 与 main 版本化 Flag 发布 E2E 均通过；Web-only 单 Flag。",
       "variant_profile": {
         "technology": "Node.js, Handlebars",
         "initial_discovery": "POST email",
         "key_constraint_or_mechanism": "模板上下文",
         "attack_path": "表达式→服务端能力",
-        "incremental_learning_value": "通过 Handlebars 旧版 lookup/constructor 对象访问链理解模板注入如何转化为 Node.js 命令执行；当前 Web 服务以 root 身份运行。",
+        "incremental_learning_value": "需要补原版 Handlebars 利用的独立验收",
         "confidence": "from_repository_readme_or_existing_tests"
       },
       "skill_mapping_stage": "real_handlebars_object_access_rce_e2e_verified",
