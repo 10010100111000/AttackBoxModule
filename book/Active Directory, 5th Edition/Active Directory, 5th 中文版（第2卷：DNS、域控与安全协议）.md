@@ -1,22 +1,22 @@
 ---
-summary: Active Directory（第5版·第2卷），全面剖析Active Directory与DNS集成解析、域控制器架构（可写DC与只读RODC及虚拟化影响），以及Kerberos身份验证、安全协议与托管服务账户。
+summary: 《Active Directory》第2卷介绍 Active Directory 与 DNS 的集成方式、DNS 名称解析与区域管理、域控制器定位和部署、虚拟化与只读域控制器，以及 Kerberos 身份验证、安全协议和托管服务账户。
 ---
 
 
 
-## 第8章 Active Directory 与 DNS
+## 第 8 章 Active Directory 与 DNS
 
-与它的前身 Windows NT 相比，Active Directory 的一大优势在于它依赖域名系统( Domain Name System ,DNS)而非 Windows 互联网命名服务( Windows Internet Naming Service ,WINS)进行名称解析。DNS 是互联网上普遍使用的、基于标准的命名服务。而 WINS 则从未获得业界支持，在许多企业网络中已成为淘汰候选对象。
+与 Windows NT 相比，Active Directory 的一项重要变化是使用域名系统（Domain Name System，DNS）进行名称解析，而不再依赖 Windows Internet Naming Service（WINS）。DNS 是一种基于开放标准、在互联网上广泛部署的命名服务；WINS 则没有获得广泛的行业支持，许多企业网络已经开始考虑淘汰它。
 
-好消息是，借助 Active Directory，对 WINS 的依赖已被消除；但潜在的坏消息是，Active Directory 对 DNS 基础设施有许多依赖。之所以说"潜在的"，是因为这取决于你的 DNS 环境的灵活性。通常情况下，组织内管理 DNS 和管理 Active Directory 的团队是不同的，由于政治地盘之争或技术冲突，让这两个团队就实施方案达成一致可能很困难。
+Active Directory 减少了对 WINS 的依赖，但这并不意味着名称解析基础设施变得简单。Active Directory 本身对 DNS 有多项依赖。现有 DNS 环境是否容易适配，取决于组织的 DNS 架构和管理方式。许多组织分别由不同团队负责 DNS 和 Active Directory。团队之间的职责边界、技术选择或协调问题，都可能使双方难以就实施方案达成一致。
 
-> **警告**：尽管 Active Directory 不需要 WINS，或者更准确地说，不需要 NetBIOS 名称解析，但其他系统和技术可能需要它。许多管理员急于尝试从其环境中移除 WINS，但一般来说，维护 WINS 基础设施的管理成本远远小于执行 WINS 移除项目所涉及的成本。
+> **警告**：Active Directory 本身不需要 WINS；更准确地说，它不依赖 NetBIOS 名称解析。不过，其他系统和技术可能仍然需要 WINS。管理员有时会急于从环境中移除 WINS，但通常而言，继续维护现有 WINS 基础设施的成本，远低于实施整个 WINS 移除项目所需的成本。
 
-本章的目的是让你充分理解 Active Directory 如何使用 DNS，并介绍在组织内设置 DNS 的一些选项。我们会简要涉及一些 DNS 基础知识，但不会深入讨论如何配置和管理 Windows DNS 服务器。有关这些主题的更多信息，我们强烈推荐 Matt Larson、Cricket Liu 和 Robbie Allen 合著的[*DNS on Windows 2003*](http://oreil.ly/DNS_WinServer_2003)(O'Reilly)。
+本章将介绍 Active Directory 如何使用 DNS，以及组织可以采用哪些 DNS 部署方式。我们会回顾理解这些机制所需的 DNS 基础知识，但不会详细讲解 Windows DNS Server 的配置和管理。若要深入了解这些主题，可以参考 Matt Larson、Cricket Liu 和 Robbie Allen 合著的 *DNS on Windows 2003*（O'Reilly）：[DNS on Windows 2003](http://oreil.ly/DNS_WinServer_2003)。
 
-### 8.1. DNS 基础知识
+### 8.1 DNS 基础知识
 
-DNS 是一种分层的名称解析系统。它也是已部署的最大的公共目录服务。几乎所有公司都使用 DNS 进行名称解析服务，包括将主机名解析为 IP 地址、将 IP 地址解析为主机名，以及将主机名解析为备用主机名（别名）。DNS 是一项文档完备的标准，自互联网早期便已存在。以下 RFC 涵盖了 DNS 的一些基础知识：
+DNS 是一种分层名称解析系统，也是目前部署规模最大的公共目录服务。几乎所有企业都使用 DNS 执行名称解析，例如将主机名解析为 IP 地址、将 IP 地址反向解析为主机名，以及将一个主机名解析为另一个主机名（别名）。DNS 是一套文档完备、从互联网早期沿用至今的标准。以下 RFC 介绍了 DNS 的基础机制：
 
 - RFC 1034，“域名——概念与设施”
 - RFC 1035，“域名——实现与规范”
@@ -25,11 +25,12 @@ DNS 是一种分层的名称解析系统。它也是已部署的最大的公共�
 - RFC 1996，“区域变更即时通知机制（DNS NOTIFY）”
 - RFC 2181，“DNS 规范澄清”
 
-每位 Active Directory 管理员都必须理解三个重要的 DNS 概念：
+每位 Active Directory 管理员都应理解三个重要的 DNS 概念：
 
-- 区域（ Zone ）是 DNS 命名空间中已委派的组成部分。
-- 资源记录（ Resource Record ）包含名称解析信息。
-- 动态 DNS（ Dynamic DNS ）允许客户端动态添加和删除资源记录。
+- 区域（Zone）：DNS 命名空间中被委派管理的一部分。
+- 资源记录（Resource Record）：保存名称解析信息的记录。
+- 动态 DNS（Dynamic DNS）：允许客户端动态添加和删除资源记录。
+
 
 #### 区域
 

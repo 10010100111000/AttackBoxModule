@@ -1,110 +1,118 @@
 ---
-summary: Active Directory（第5版·第4卷），深度讲解Active Directory安全权限体系、动态访问控制（DAC）与安全审核、Schema架构自定义扩展实施、目录备份灾难恢复与维护，以及域环境版本升级。
+summary: 《Active Directory》第4卷围绕目录安全与运维展开，涵盖权限和审核、动态访问控制、Schema 扩展、备份与恢复、目录维护，以及 Active Directory 版本和功能级别升级。
 ---
 
-## 第 16 章. Active Directory 安全:权限与审核
+## 第 16 章 Active Directory 安全：权限与审核
 
-在 Active Directory 中设置权限与为文件设置权限非常相似。尽管您可能并不在意目录中的每个用户都能读取所有用户的电话号码，但您可能需要存储更敏感的信息并限制对这些信息的访问。当然，读取并不是唯一的问题。您还需要考虑创建、修改和删除权限，而最不希望发生的事情就是心怀不满或聪明的员工找到方法删除某个组织单位中的所有用户。
+在 Active Directory 中配置权限，与为文件系统对象设置权限有相似之处。普通用户能够读取其他用户的电话号码，通常不是什么问题；但目录中也可能保存敏感信息，因此必须限制对这些信息的访问。除了读取权限，还需要考虑创建、修改和删除等操作。管理员尤其需要防止权限配置不当，导致心怀不满或权限过高的员工删除某个组织单位中的大量用户对象。
 
-管理 Active Directory 中的权限并不一定是件令人头疼的事。您可以利用关于继承和复杂性的指导原则设计合理的权限方案，从而使系统管理员的工作轻松许多。Microsoft 提供的图形用户界面( GUI )对于简单任务很有效，但在管理复杂权限时就显得较为繁琐。Active Directory 服务接口( Active Directory Service Interfaces ,ADSI )也支持对 Active Directory 权限的管理，这为您打开了大量机会，使您能够使用脚本来跟踪问题并简单有效地操控访问权限。最后，如果您更倾向于使用图形界面之外的替代方案，Windows PowerShell 和 *DSACLS* 实用工具允许管理员从命令行管理权限。
+Active Directory 权限管理并不一定复杂。只要遵循有关继承和复杂度的基本原则，就可以设计出易于维护的权限方案。Microsoft 提供的图形用户界面（GUI）适合执行简单任务，但处理复杂权限时可能显得繁琐。Active Directory 服务接口（Active Directory Service Interfaces，ADSI）也支持权限管理，因此可以编写脚本来检查问题并调整访问权限。此外，Windows PowerShell 和 `DSACLS` 实用工具也允许管理员通过命令行管理权限。
 
-然而，权限只是故事的一半。如果您允许某个用户修改特定组织单位下某个分支中每个用户的详细信息，您可以使用审核条目来监视该分支内对象和属性的创建、删除和更改。事实上，您可以使用审核来监视 Active Directory 中任何方面的修改。系统会跟踪审核事件的日志记录，然后您可以定期检查这些记录，或使用脚本或第三方工具在出现任何问题时快速向您发出警报。
+不过，权限只是安全管理的一部分。如果允许某个用户修改特定 OU 分支中所有用户的详细信息，还可以配置审核条目，监视该分支内对象和属性的创建、删除及修改。实际上，审核机制可以监视 Active Directory 中的各种更改。系统会将审核事件写入日志，管理员可以定期检查这些记录，也可以使用脚本或第三方工具，在发生异常更改时及时收到警报。
 
-动态访问控制( Dynamic Access Control ,DAC )是 Windows Server 中的一项重要新功能，Active Directory 有助于将其付诸实现。将您的林配置为支持对资源的基于声明的授权以及复合身份和中央访问策略等新功能，这项任务需要 Active Directory 管理员与 IT 组织其他成员以及整个业务部门密切协调。
+动态访问控制（Dynamic Access Control，DAC）是 Windows Server 引入的重要功能，Active Directory 为其提供了必要支持。要让林支持基于声明的资源授权、复合身份和中央访问策略等功能，Active Directory 管理员需要与 IT 组织中的其他团队以及业务部门密切协作。
 
-### 16.1. 权限基础
+### 16.1 权限基础
 
-图 16-1展示了基本架构。每个对象都会在 `nTSecurityDescriptor` 属性中存储一个名为安全描述符( Security Descriptor ,SD)的值。该属性包含描述该对象安全性所需的全部信息,其中包括一个指示安全描述符是否受继承保护的标志,以及两个称为访问控制列表( Access Control List ,ACL)的重要集合,用于存储相关权限。
-
-
-
+图 16-1 展示了 Active Directory 对象的基本安全结构。每个对象都通过 `nTSecurityDescriptor` 属性保存一个安全描述符（Security Descriptor，SD）。该属性包含保护对象所需的信息，包括用于指示安全描述符是否受到继承保护的控制标志，以及两个重要的访问控制列表（Access Control List，ACL）。
 
 ![Active Directory security architecture](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663503.webp)
 
-
 图 16-1. Active Directory 安全架构
 
-第一个 ACL 称为系统访问控制列表( System Access Control List ,SACL),用于定义将触发成功和失败审核消息的权限事件。第二个称为自由访问控制列表( Discretionary Access Control List ,DACL),用于定义用户对该对象、其属性及其子对象所拥有的权限。这两个 ACL 各自包含一组访问控制项( Access Control Entry ,ACE),分别对应单独的审核条目或权限条目。
+第一个 ACL 称为系统访问控制列表（System Access Control List，SACL），用于定义哪些访问事件会触发成功或失败审核。第二个 ACL 称为自主访问控制列表（Discretionary Access Control List，DACL），用于定义用户对对象本身、对象属性及其子对象拥有的访问权限。SACL 和 DACL 都由多个访问控制项（Access Control Entry，ACE）组成，每个 ACE 对应一条审核规则或权限规则。
 
-审核 ACE 和权限 ACE 既可以应用于整个对象,也可以应用于对象的各个属性。这样一来,管理员便可全面控制访问和审核的各个方面。审核 ACE 将在本章后文进一步讨论,但为了便于理解前文所述的其他权限相关主题,我们将在下一节中简要说明权限 ACE。
-
-#### 权限访问控制条目( ACE )
-
-每个权限访问控制条目( Access Control Entry ,ACE )由以下几部分组成：
-
-- **受信者( Trustee )**
-
-  该 ACE 适用的用户或组的 SID，例如组 *COHOVINES\Domain Admins* 的 SID。
-
-- **ACE 类型( ACE Type )**
-
-  确定该 ACE 是*允许*还是*拒绝*。
-
-- **对象类型( Object Type )**
-
-  该 ACE 适用的属性或对象类的 `schemaIDGUID`，或者该 ACE 适用的属性集、验证写入或扩展权限的 `rightsGuid`（例如 `member` 属性、`Personal Information` 属性集、`Change Password` 扩展权限或 `user` 对象）。对于“删除”或“创建子对象”权限，`objectType` 应配置为所委派对象类的 `schemaIDGUID`。
-
-- **继承对象类型( Inherited Object Type )**
-
-  当指定了属性、属性集或验证权限时，或者当该 ACE 被继承时，该 ACE 所适用对象类型的 `schemaIDGUID`——例如 `user` 对象。
-
-- **访问掩码( Access Mask )**
-
-  一个位标志，用于描述访问类型，例如读取( Read )、写入( Write )、列出( List )、创建( Create )、删除( Delete )、控制访问( Control Access )等。有关更多详细信息，请参阅表 16-1。
-
-- **标志( Flags )**
-
-  标志实际上有两个不同的字段。这些标志用于指定继承设置，例如 ACE 已被继承、允许继承 ACE、ACE 不可继承等。
+审核 ACE 和权限 ACE 既可以作用于整个对象，也可以只作用于对象的特定属性。借助这种机制，管理员可以分别控制对象访问权限和审核范围。本章稍后会详细介绍审核 ACE；在此之前，下一节先介绍权限 ACE，以便理解后续的权限管理主题。
 
 
+#### 权限访问控制项（ACE）
+
+每个权限访问控制项（Access Control Entry，ACE）由以下几个部分组成：
+
+- **受托主体（Trustee）**
+
+  ACE 适用的用户或组的 SID。例如，组 *COHOVINES\Domain Admins* 的 SID。
+
+- **ACE 类型（ACE Type）**
+
+  指定该 ACE 是授予访问权限，还是拒绝访问权限。
+
+- **对象类型（Object Type）**
+
+  该字段可以指定 ACE 所适用的属性或对象类的 `schemaIDGUID`，也可以指定属性集、验证写入或扩展权限对象的 `rightsGuid`。例如，它可以引用 `member` 属性、`Personal Information` 属性集、`Change Password` 扩展权限，或 `user` 对象。对于“删除”或“创建子对象”权限，`objectType` 应设置为被委派对象类的 `schemaIDGUID`。
+
+- **继承对象类型（Inherited Object Type）**
+
+  当 ACE 指定了属性、属性集或验证写入权限，或者 ACE 可以被继承时，该字段用于限定 ACE 适用的对象类型。它保存相应对象类的 `schemaIDGUID`，例如 `user` 类的 GUID。
+
+- **访问掩码（Access Mask）**
+
+  这是一个位标志，用于描述所授予或拒绝的访问类型，例如读取（Read）、写入（Write）、列出（List）、创建（Create）、删除（Delete）和控制访问（Control Access）等。详细信息请参阅表 16-1。
+
+- **标志（Flags）**
+
+  这里实际上涉及两个不同的标志字段，用于描述 ACE 的继承行为，例如 ACE 是否继承而来、是否允许被继承，以及是否只能由子对象继承等。
 
 表 16-1. ACE 属性的内容
 
-| 属性名称              | 要存储的示例值                                               |
-| --------------------- | ------------------------------------------------------------ |
-| `Trustee`             | 指定要授予权限的安全主体。                                   |
-| `AccessMask`          | 授予对特定属性的写入访问权限。                               |
-| `AceType`             | 这是一个允许权限。                                           |
-| `AceFlags`            | 该权限仅为继承所得，不适用于此对象。子对象会继承此 ACE。     |
-| `Flags`               | 同时设置了 `ObjectType` 和 `InheritedObjectType`。           |
-| `ObjectType`          | 这是 `description` 属性的 `schemaIDGUID`。                    |
-| `InheritedObjectType` | 这是 `User` 类的 `schemaIDGUID`。                             |
+| 属性名称 | 示例值及含义 |
+| --- | --- |
+| `Trustee` | 指定获得或被拒绝访问权限的安全主体。 |
+| `AccessMask` | 指定授予的访问权限，例如对特定属性的写入权限。 |
+| `AceType` | 指定这是一个允许访问的 ACE。 |
+| `AceFlags` | 指示该 ACE 仅通过继承应用于对象；子对象可以继续继承此 ACE。 |
+| `Flags` | 指示同时设置了 `ObjectType` 和 `InheritedObjectType`。 |
+| `ObjectType` | `description` 属性的 `schemaIDGUID`。 |
+| `InheritedObjectType` | `User` 类的 `schemaIDGUID`。 |
 
-活动目录( Active Directory )中授予的每一项权限都基于这些访问控制条目( Access Control Entry ,ACE )结构。只有对对象拥有相应权限的用户才能看到这些对象和属性。任何属性如果没有一个 ACE 明确授予某个受托者所请求的访问权限,就会被隐式拒绝。安全描述符还允许管理员通过拒绝 ACE 来明确拒绝访问,但除非你试图覆盖另一个授予访问权限的更通用 ACE ,否则并不需要这样做。
+Active Directory 中的每项权限都通过 ACE 结构表示。只有被相应 ACE 授予权限的用户，才能查看或操作对应对象和属性。如果没有 ACE 明确授予某个受托主体所请求的访问权限，该访问就会被隐式拒绝。安全描述符也支持通过拒绝 ACE 明确拒绝访问；不过，除非需要覆盖另一条更宽泛的允许 ACE，否则通常没有必要专门添加拒绝 ACE。
 
-这种权限机制允许不同用户或用户组对某个对象拥有完全不同且非常细粒度的访问权限。例如,所有用户可能都被授予对电话号码和电子邮件属性的读取权限,但只有一部分用户拥有修改描述的权限。
+这种权限模型允许不同用户或组对同一个对象拥有不同且非常细粒度的权限。例如，可以允许所有用户读取电话号码和电子邮件地址，但只允许特定用户修改描述属性。
 
-#### 属性集( Property Sets )、验证写入( Validated Writes )与扩展权限( Extended Rights )
+#### 属性集、验证写入与扩展权限
 
-微软引入了若干 NTFS 访问控制列表( Access Control List ,ACL )中并不存在的全新“工具”。这些工具称为属性集、验证写入和扩展权限。无需将 `schemaIDGUID` 插入访问控制项( Access Control Entry ,ACE )的“对象类型”( Object Type )字段,而是可以插入属性集、验证写入或扩展权限对象的 `rightsGuid` 属性。这些对象全部存储在配置容器( Configuration container )的 cn=`extended-rights` 子容器中。
+Microsoft 在 Active Directory 中引入了几种 NTFS ACL 中没有的权限机制：属性集（Property Sets）、验证写入（Validated Writes）和扩展权限（Extended Rights）。
 
-> **注意**：属性集( Property Sets )、验证写入( Validated Writes )和扩展权限( Extended Rights )都存储为 `controlAccessRight` 对象。通过任何可查看对象所有属性值的实用工具（例如 LDP 或 ADSI Edit），查看该对象的 `validAccesses` 属性，即可确定它们具体属于哪种 `controlAccessRight` 类型。
+在 ACE 的 `ObjectType` 字段中，除了指定属性或对象类的 `schemaIDGUID`，还可以指定属性集、验证写入或扩展权限对象的 `rightsGuid`。这些对象都存储在配置容器（Configuration Container）下的 `cn=extended-rights` 容器中。
 
-*属性集* 的值为 `48`，验证写入的值为 `8`，扩展权限的值为 `256`。有关详细信息，请参阅[此网站](http://bit.ly/YEGdJg)。
+> **注意**：属性集、验证写入和扩展权限都以 `controlAccessRight` 对象的形式存储。可以使用 LDP 或 ADSI Edit 等能够查看对象全部属性值的工具，检查对象的 `validAccesses` 属性，从而判断它属于哪一种 `controlAccessRight` 类型。
 
-*属性集* 是可在单个权限访问控制项( Access Control Entry ,ACE )中引用的属性集合。其最大优势在于，你可以将一个 ACE 分配给一个安全描述符( Security Descriptor ,SD )，并让它授予对 5 个、10 个、20 个或更多属性的访问权限。SD 大小的节省应显而易见：一个可替代 20 个不同 ACE 的 ACE 就是很好的数据缩减比。默认林中包含若干预定义属性集；其中一些包括个人信息( Personal Information )、公共信息( Public Information )、Web 信息( Web Information )和账户限制( Account Restrictions )。你也可以根据需要添加自己的属性集。Exchange 会添加若干属性集以简化委派，包括 Exchange-Personal-Information 和 Exchange-Information。
+三种类型对应的 `validAccesses` 值分别为：
 
-尽管属性集在保护目录方面是一大助力，且其方式比原本可实现的更简单，但这种实现存在一个重大缺陷。*一个属性只能属于单个属性集*。遗憾的是，许多基础架构属性已包含在现有属性集中；虽然其中大多数可以成功地从这些属性集中删除，或移动到其他属性集，但你永远无法确定这样做不会破坏某个应用程序。通常，更安全的做法是坚持管理由你添加到目录中的自定义属性所组成的属性集。
+- 属性集：`48`
+- 验证写入：`8`
+- 扩展权限：`256`
 
-*验证写入* 是经过额外验证的写入。你无法修改验证写入，也无法创建自己的验证写入；随 AD 提供的验证写入就是可用内容。目前定义的验证写入仅有：
+更多信息请参阅[此网站](http://bit.ly/YEGdJg)。
 
-- 对服务主体名称( Service Principal Name ,SPN )的验证写入
-- 对 DNS 主机名( DNS Host Name )的验证写入
-- 添加/移除自身作为成员
+*属性集* 是一组属性，可以在单个 ACE 中统一引用。它的主要优势在于：管理员只需在安全描述符中添加一个 ACE，就可以授予对多个属性的访问权限，而不必为每个属性分别创建 ACE。无论该集合包含 5 个、10 个、20 个还是更多属性，这种方式都能减少安全描述符的大小。
 
-*扩展权限( Extended Rights )*是用于委派特殊操作(如更改密码或重置密码)的机制。虽然可以向目录添加其他扩展权限,但无法创建由目录强制实施的扩展权限。你创建的任何新扩展权限都只是附加权限,可用于控制你编写的、知道如何使用这些权限的应用程序。这些扩展权限的主要用途通常是:借助“重置密码( Reset Password )”扩展权限,将针对用户对象设置密码的权限委派给管理员。
+默认林中包含多个预定义属性集，例如个人信息（Personal Information）、公共信息（Public Information）、Web 信息（Web Information）和账户限制（Account Restrictions）。管理员也可以根据需要创建自己的属性集。Exchange 还会添加若干属性集，以简化权限委派，例如 Exchange-Personal-Information 和 Exchange-Information。
 
-#### 继承权限( Inherited Permissions )与显式权限( Explicit Permissions )
+属性集虽然简化了目录权限管理，但也存在一个重要限制：**一个属性只能属于一个属性集**。许多基础架构属性已经被分配到现有属性集中。虽然其中大部分属性可以从原属性集中移除，或移动到其他属性集，但无法保证这种调整不会影响依赖这些属性的应用程序。因此，通常更安全的做法是：只为自己添加到目录中的自定义属性创建并管理属性集。
 
-许多 Windows 管理员习惯引用这句箴言:“拒绝优先于一切。”幸运的是(或者说不幸的是,具体取决于你想实现的目标),Active Directory 中的访问控制列表( Access Control List ,ACL)要比这稍复杂一些。你需要特别了解继承权限与显式权限之间的区别。*显式权限*是直接应用到对象上的权限。*继承权限*是在对象上方的目录树某一级别应用,并“向下流动”到该对象及其子对象的权限。在处理对象上的继承权限和显式权限时,*拒绝并不一定优先于允许*。
+*验证写入*（Validated Write）是一种受到额外验证约束的写入操作。管理员不能修改现有验证写入的定义，也不能自行创建新的验证写入；只能使用 Active Directory 已提供的类型。目前定义的验证写入包括：
 
-要理解一组继承和显式访问控制项( Access Control Entry ,ACE)会产生何种访问权限,按步骤来看这些规则最容易:
+- 服务主体名称（Service Principal Name，SPN）的验证写入；
+- DNS 主机名（DNS Host Name）的验证写入；
+- 将自身添加为某个组的成员或从组中移除自身。
 
-1. 拒绝 ACE 会覆盖与之类型相同(同为继承或同为显式)且在目录树中应用点相同的允许 ACE。
-2. 显式 ACE 会覆盖继承 ACE。
-3. 继承 ACE 具有层次性(例如,应用于某容器的继承拒绝 ACE,会被同一树中应用于嵌套在该容器下方的容器的继承允许 ACE 覆盖)。
+*扩展权限*（Extended Rights）用于委派特殊操作，例如更改密码或重置密码。虽然可以向目录中添加其他扩展权限对象，但 Active Directory 不会自动为自定义扩展权限实现相应操作。新建的扩展权限只是一个额外的权限标识，应用程序必须自行识别并使用它。最常见的用途是利用“重置密码（Reset Password）”扩展权限，将为用户对象设置密码的权限委派给管理员。
 
-最简单地说,最靠近对象的 ACE 将决定该对象的访问权限。如果你使用继承拒绝来阻止访问某个组织单位( Organizational Unit ,OU)中对象的某些属性,而该拒绝未生效,请查找在该分支更靠下位置应用的继承允许权限,或在对象自身上应用的显式允许权限。
+#### 继承权限与显式权限
+
+许多 Windows 管理员都听过“拒绝优先于一切”这句话。但在 Active Directory 的访问控制列表（Access Control List，ACL）中，权限判定比这条简单规则更复杂。尤其需要理解继承权限与显式权限之间的区别。
+
+*显式权限*是直接应用于某个对象的权限。*继承权限*则是在目录树中更高层级的对象上设置，再向下传递给该对象及其子对象的权限。
+
+在处理对象的继承权限和显式权限时，拒绝 ACE 并不总是优先于允许 ACE。理解这类权限的最终效果，可以按以下规则逐步判断：
+
+1. 拒绝 ACE 会覆盖与其类型相同（都是继承 ACE 或都是显式 ACE）、且在目录树中应用位置相同的允许 ACE。
+2. 显式 ACE 的优先级高于继承 ACE。
+3. 继承 ACE 具有层次关系。例如，某个容器上的继承拒绝 ACE，可能被同一目录树中更下层容器上的继承允许 ACE 覆盖。
+
+概括来说，越接近目标对象的 ACE，越可能决定该对象最终适用的访问权限。如果你试图通过继承拒绝 ACE 限制某个 OU 分支中对象的属性访问，却发现拒绝没有生效，应检查该分支更下层是否存在继承的允许 ACE，或者目标对象自身是否配置了显式允许 ACE。
+
 
 #### 默认安全描述符
 
