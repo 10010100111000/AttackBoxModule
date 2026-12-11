@@ -68,6 +68,17 @@ hint: |
 ~~~
 
 ~~~quiz
+title: 提交 User Flag
+kind: flag
+prompt: |
+  取得 nibbler 用户的命令执行权限，并提交该用户目录中的完整 Flag。
+answer: "TTP{pfvw6nihaxd4vizn}"
+match: trim
+hint: |
+  确认当前命令执行身份后，检查该用户 home 目录中可直接读取的目标文件。
+~~~
+
+~~~quiz
 title: 定位维护归档
 kind: question
 prompt: |
