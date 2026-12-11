@@ -152,6 +152,7 @@
 - Nibbles E2E 工作流：PR 触发、只读权限、Manifest/Quiz 校验和独立攻击端完整链。
 - Lab README：服务端口、Challenge 范围和自动验收说明。
 - `catalog/web-curriculum.json`：更新最新完整链路 CI 证据与提交 SHA，人工浏览器验收状态不变。
+- `docs/LAB_SKILL_COVERAGE.md`：刷新生成报告的 Snapshot 日期；技能映射内容没有变化。
 - 本报告：原题对照、实现边界、Challenge 决策和验证记录。
 
 没有修改其他 Lab、全局规范、靶机核心代码或现有 Flag 值。
