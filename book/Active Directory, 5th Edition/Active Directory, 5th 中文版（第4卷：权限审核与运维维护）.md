@@ -1440,8 +1440,6 @@ Windows Server 备份必须备份到不包含系统状态备份任何组件的�
 
 有关 Windows Server Backup 和 Active Directory 的详细信息,请参阅[此链接](http://bit.ly/13yca7R)中的“AD DS Backup and Recovery Step-by-Step Guide”。
 
-## 第 18 章 备份、恢复和维护
-
 ### 18.2 还原域控制器
 
 当域控制器发生故障时，首先需要评估故障对整个域环境的影响。可以先回答以下问题：
