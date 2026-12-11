@@ -1242,10 +1242,10 @@ C:\> ldifde -i -f schema-extension.ldf -c "cn=schema,cn=configuration,dc=x" "#sc
 | `systemMayContain` | 所引用的类必须已经存在。 |
 | `mustContain` | 所引用的类必须已经存在。 |
 | `systemMustContain` | 所引用的类必须已经存在。 |
-| `auxiliaryClass` | 所引用的类必须已经存在，并且其 `objectClassCategory` 必须指示为辅助类。 |
-| `systemAuxiliaryClass` | 所引用的类必须已经存在，并且其 `objectClassCategory` 必须指示为辅助类。 |
-| `possSuperiors` | 所引用的类必须已经存在，并且其 `objectClassCategory` 必须指示为结构类。 |
-| `systemPossSuperiors` | 所引用的类必须已经存在，并且其 `objectClassCategory` 必须指示为结构类。 |
+| `auxiliaryClass` | 所引用的类必须已经存在，并且其 `objectClassCategory` 必须为 `88-Class` 或 `Auxiliary`。 |
+| `systemAuxiliaryClass` | 所引用的类必须已经存在，并且其 `objectClassCategory` 必须为 `88-Class` 或 `Auxiliary`。 |
+| `possSuperiors` | 所引用的类必须已经存在，并且其 `objectClassCategory` 必须为 `88-Class` 或 `Structural Class`。 |
+| `systemPossSuperiors` | 所引用的类必须已经存在，并且其 `objectClassCategory` 必须为 `88-Class` 或 `Structural Class`。 |
 
 #### 使类和属性失效
 
@@ -1440,93 +1440,88 @@ Windows Server 备份必须备份到不包含系统状态备份任何组件的�
 
 有关 Windows Server Backup 和 Active Directory 的详细信息,请参阅[此链接](http://bit.ly/13yca7R)中的“AD DS Backup and Recovery Step-by-Step Guide”。
 
-### 18.2. 还原域控制器
+## 第 18 章 备份、恢复和维护
 
-Active Directory 的优势之一是内置冗余(Redundancy)。当丢失单个域控制器(Domain Controller,DC)时，其影响通常应该微不足道。但对于许多服务（如 DHCP），其架构决定了依赖于特定服务器。当该服务器不可用时，客户端会受到影响。多年来，大多数这些服务（包括 DHCP）都已内置故障转移(Failover)或冗余。对于 Active Directory，其架构就是围绕冗余构建的。客户端不依赖于单个 DC；如果发生故障，它们可以无缝故障转移到另一个 DC。
+### 18.2 还原域控制器
 
-当故障确实发生时，你应该问自己几个问题来评估影响：
+当域控制器发生故障时，首先需要评估故障对整个域环境的影响。可以先回答以下问题：
 
-- **域控制器是该域(Domain)中的唯一一个吗？**
+- **该域控制器是否是域中唯一的一台域控制器？**
 
-  这是最坏的情况。Active Directory 中的冗余仅当域中有一个以上的域控制器时才适用。如果只有一个，则存在单点故障(Single Point of Failure)。除非你能让该域控制器重新上线或从备份(Backup)还原，否则可能会不可挽回地丢失该域。
+  这是最严重的情况。只有当一个域中部署了多台域控制器时，Active Directory 的冗余机制才能发挥作用。如果域中只有一台域控制器，就存在单点故障。除非能够让这台服务器重新上线，或者从备份中恢复，否则整个域都可能无法挽回地丢失。
 
-- **域控制器是否拥有 FSMO 角色？**
+- **该域控制器是否持有 FSMO 角色？**
 
-  第 2 章中概述的五个 FSMO 角色在 Active Directory 中起着重要作用。FSMO 角色不是冗余的，因此如果 FSMO 角色所有者变为不可用，你可能需要在另一个域控制器上夺取该角色。有关更多信息，请查看 Recipe 18.6。
+  第 2 章介绍的五个 FSMO 角色在 Active Directory 中承担重要职责。这些角色本身并不提供自动冗余。如果角色持有者不可用，可能需要在另一台域控制器上夺取相应角色。更多信息请参阅本章第 18.6 节。
 
-- **域控制器是全局编录(Global Catalog,GC)服务器吗？**
+- **该域控制器是否是全局编录（Global Catalog，GC）服务器？**
 
-  全局编录功能可以添加到任何域控制器。但是，如果站点(Site)中只有一个全局编录服务器，并且它变得不可用，则可能影响用户的登录能力。只要客户端能够访问全局编录，即使它不在最佳位置，它们也能登录。如果某个没有全局编录的站点因某种原因与网络其余部分失去连接，这将影响用户的登录能力。在 Windows Server 2003 及更高版本中，你可以基于每个站点启用通用组缓存(Universal Group Caching)，以限制此潜在问题，但前提是用户未使用 `userPrincipalName` 进行身份验证(Authentication)。
+  全局编录可以部署在任意域控制器上。如果某个站点只有一台 GC，而该服务器不可用，就可能影响用户登录。只要客户端能够访问其他位置的 GC，通常仍然可以登录；但如果一个没有 GC 的站点与网络其余部分断开连接，用户登录就可能受到影响。
 
-- **从容量角度看，该域控制器是否必要？**
+  Windows Server 2003 及更高版本支持按站点启用通用组缓存（Universal Group Caching），以降低这种风险。不过，如果用户使用 `userPrincipalName` 进行身份验证，这项机制可能无法解决相应问题。
 
-如果您的域控制器( Domain Controller ,DC)运行已接近容量上限,并且其中一台发生故障,就可能使其余服务器不堪重负。此时,客户端在身份验证时可能开始出现登录失败或极度缓慢的情况。
+- **从容量角度看，该域控制器是否不可或缺？**
 
-- **是否有其他服务(如 Exchange)依赖该特定域控制器?**
+  如果现有域控制器已经接近容量上限，其中一台发生故障后，其余服务器可能无法承受额外负载。客户端身份验证可能因此变得缓慢，甚至出现登录失败。
 
-  Exchange 会大量使用 Active Directory,尤其是全局编录( Global Catalog ,GC)。Exchange 正在使用的域控制器发生故障时,可能会在邮件环境中造成大量问题,具体取决于所使用的 Outlook 和 Exchange 版本。较新版本的 Exchange 和 Outlook(2003 及更高版本)比旧版本更能应对中断。在中断期间,邮件传递以及客户端查找都可能受到影响。Exchange 只是一个示例,但它说明了在环境中引入启用 Active Directory 的服务时,你必须注意的一个问题。
+- **是否有其他服务依赖这台特定域控制器？**
 
-这些问题可以帮助你评估还原域控制器的紧迫性。如果对所有问题的回答均为“否”,则域控制器可以保持停机一段时间而不会产生重大影响。
+  Exchange 会大量使用 Active Directory，尤其是全局编录。Exchange 所依赖的域控制器发生故障时，可能对邮件环境造成较大影响，具体程度取决于 Outlook 和 Exchange 的版本。较新版本（2003 及更高版本）比旧版本更能应对这类中断，但邮件传递和客户端查找仍可能受到影响。Exchange 只是一个例子；部署任何依赖 Active Directory 的服务时，都应考虑其对特定域控制器的依赖关系。
 
-当你确定需要还原域控制器时,有两种选择:通过复制还原,或从备份还原。
+这些问题有助于判断是否必须立即恢复域控制器。如果所有问题的答案都是“否”，那么该域控制器暂时停机，可能不会造成严重影响。
+
+确定需要恢复域控制器后，通常有两种选择：通过复制恢复，或者从备份恢复。
 
 #### 从复制恢复
 
-恢复域控制器的一种方法是启动一台新安装或修复的机器，并将其提升为 Active Directory 中的域控制器。当你因硬件故障导致单个域控制器失效，且没有该机器的近期备份，或不想通过备份来恢复域控制器时，可以选择此方法。此方法允许你通过在 AD 中提升新安装的机器来替换服务器，并让复制将所有数据复制到该域控制器。以下是执行此类恢复的步骤：
+一种恢复方式是重新安装或修复服务器，然后将其重新提升为 Active Directory 域控制器。当单台域控制器因硬件故障而失效、又没有近期备份，或者不希望通过备份恢复时，可以采用这种方式。
 
-1. 从 AD 中移除故障域控制器。在提升新安装的服务器之前，必须从 Active Directory 中移除旧域控制器的残留信息。我们将在稍后详细描述具体步骤。
-2. 重建操作系统。重新安装操作系统及域控制器上支持的任何其他应用程序。
-3. 提升服务器。在留出足够时间让域控制器移除操作在整个林内复制后，你可以将新服务器提升为 AD 中的域控制器。
-4. 配置任何必要的角色。如果故障服务器曾担任任何 FSMO 角色，或是全局编录服务器或 DNS 服务器，你可以配置新服务器来承担这些角色。
+整个过程包括以下步骤：
 
-> **注意**：一种可能的最佳实践是保留一台备用服务器，该服务器已安装操作系统和其他所需软件，可随时发货，或在所有位置现场备用。这样一来，如果你的一台域控制器( Domain Controller ,DC)发生重大故障，就可以直接使用该备用服务器，而无需为立即更换故障机器中的硬件而焦头烂额。另一种做法是，在故障影响最严重的主要站点( Primary Site )中额外配置域控制器容量，尤其是对 Exchange 而言。这种替代策略通常比在每个位置都保留备用硬件要常见得多。
+1. **从 Active Directory 中移除故障域控制器。** 在重新提升新服务器之前，必须清理旧域控制器在目录中留下的对象和元数据。
+2. **重建操作系统。** 重新安装操作系统，以及该域控制器上需要运行的其他应用程序。
+3. **提升服务器。** 等待移除旧域控制器的操作复制到整个林之后，再将新服务器提升为域控制器。
+4. **配置必要角色。** 如果故障服务器原本持有 FSMO 角色，或者承担全局编录、DNS 等角色，需要在新服务器上重新配置相应功能。
 
-这种方法最大的潜在缺点是还原时间。根据目录信息树( Directory Information Tree ,DIT )文件的大小，以及新 DC 与其将进行复制的服务器之间的网络连接速度，还原时间可能长达数小时甚至数天。使用媒体安装( Install from Media ,IFM)选项可以大幅缩短还原时间，该选项允许你从一个域控制器的系统状态备份( System State Backup )中提取文件，并使用这些文件快速将另一台服务器提升为域控制器。与尝试通过 WAN 复制整个 DIT 相比，压缩这些备份文件，然后通过网络将其复制到远程站点，或通过其他介质将其运送到该站点，可能会更快。有关此方法的详细信息，请参阅本章后面的 从媒体安装 一节。
+> **注意**：一种可行的做法是准备一台已经安装操作系统和所需软件的备用服务器。发生严重故障时，可以直接使用备用服务器，而不必等待故障硬件维修完成。另一种常见做法是在影响最大的主要站点预留额外的域控制器容量，尤其是在运行 Exchange 的站点。与在每个地点都准备备用硬件相比，后一种方式通常更常见。
+
+这种恢复方式的主要缺点是恢复时间。根据目录信息树（Directory Information Tree，DIT）的大小，以及新域控制器与复制伙伴之间的网络带宽，复制整个目录可能需要数小时甚至数天。
+
+使用从媒体安装（Install from Media，IFM）可以显著缩短这一过程。IFM 允许从另一台域控制器的系统状态备份中提取数据库文件，用这些文件快速提升新的域控制器。与通过 WAN 复制整个 DIT 相比，先压缩备份文件，再通过网络传输或其他介质运送到远程站点，可能会快得多。后面会详细介绍 IFM。
 
 ##### 手动从 Active Directory 中移除域控制器
 
-从复制恢复方法的关键步骤之一是在域控制器再次添加到 AD 之前，移除与其关联的对象。Windows Server 2008 允许您使用“Active Directory 用户和计算机”MMC 管理单元移除故障域控制器。选择代表故障域控制器的计算机对象并将其删除。您将收到类似 图 18-6 的提示，要求您确认该域控制器确实已永久离线。确认后，元数据清理步骤将自动执行。
+从复制恢复时，一个关键步骤是在重新加入新域控制器之前，清理旧域控制器在 Active Directory 中留下的对象。
 
-
-
+Windows Server 2008 允许通过 Active Directory 用户和计算机 MMC 管理单元删除故障域控制器。选择代表故障域控制器的计算机对象并将其删除。系统会显示类似图 18-6 的确认对话框，要求确认该域控制器已经永久离线。确认后，系统会自动执行元数据清理。
 
 ![Windows Server 2008 removing a failed domain controller](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663538.webp)
 
-
 图 18-6. Windows Server 2008 移除故障域控制器
 
-在 Windows Server 2003 下，这是一个三步过程。第一步是使用 *ntdsutil* 实用工具移除关联的元数据。以下示例显示了从 *emea.mycorp.com* 域中移除 RTP 站点中的 *DC3* 域控制器所需的命令：
+在 Windows Server 2003 中，这一过程需要使用 `ntdsutil` 分多个步骤完成。下面以从 `emea.mycorp.com` 域中移除 RTP 站点的 `DC3` 为例。
 
+首先启动 `ntdsutil`，进入元数据清理模式，再进入连接菜单：
 
-
-
-```
+~~~
 C:\> ntdsutil
 ntdsutil: metadata cleanup
 metadata cleanup: connections
-```
+~~~
 
+接下来连接到域中一台仍然正常运行的域控制器。本例连接到 `DC2`：
 
-接下来，我们需要连接到域中包含我们要移除的 DC 的现有域控制器。在本例中，我们连接到 *DC2*：
-
-
-
-
-```
+~~~
 server connections: connect to server dc2
 Binding to dc2 ...
 Connected to dc2 using credentials of locally logged on user.
 server connections: quit
 metadata cleanup: select operation target
-```
+~~~
 
+然后选择目标域。本例中的目标域是 `emea.mycorp.com`：
 
-现在我们需要选择域控制器所在的域。在本例中，它是 *emea.mycorp.com*：
-
-
-
-
-```
+~~~
 select operation target: list domains
 Found 2 domain(s)
 0 - DC=mycorp,DC=com
@@ -1536,15 +1531,11 @@ No current site
 Domain - DC=emea,DC=mycorp,DC=com
 No current server
 No current Naming Context
-```
+~~~
 
+接下来选择域控制器所在的站点。本例是 RTP：
 
-接下来，我们必须选择域控制器所在的站点。在本例中，它是 RTP 站点：
-
-
-
-
-```
+~~~
 select operation target: list sites
 Found 4 site(s)
 0 - CN=Default-First-Site-Name,CN=Sites,CN=Configuration,DC=mycorp,DC=com
@@ -1556,22 +1547,18 @@ Site - CN=RTP,CN=Sites,CN=Configuration,DC=mycorp,DC=com
 Domain - DC=emea,DC=mycorp,DC=com
 No current server
 No current Naming Context
-```
+~~~
 
+列出该站点中的服务器，并选择要移除的域控制器。本例选择 `DC3`：
 
-列出站点中的服务器后，我们必须选择要移除的服务器。在本例中，它是 *DC3*：
-
-
-
-
-```
+~~~
 select operation target: list servers in site
 Found 3 server(s)
 0 - CN=DC1,CN=Servers,CN=RTP,CN=Sites,CN=Configuration,DC=mycorp,DC=com
 1 - CN=DC2,CN=Servers,CN=RTP,CN=Sites,CN=Configuration,DC=mycorp,DC=com
 2 - CN=DC3,CN=Servers,CN=RTP,CN=Sites,CN=Configuration,DC=mycorp,DC=com
 select operation target: select server 2
-Site - CN=RTP,CN=Sites,CN=Configuration, DC=mycorp,DC=com
+Site - CN=RTP,CN=Servers,CN=RTP,CN=Sites,CN=Configuration,DC=mycorp,DC=com
 Domain - DC=emea,DC=mycorp,DC=com
 Server - CN=DC3,CN=Servers,CN=RTP,CN=Sites,CN=Configuration,DC=mycorp,DC=com
    DSA object - CN=NTDS Settings,CN=DC3,CN=Servers,CN=RTP,CN=Sites,
@@ -1579,85 +1566,81 @@ Server - CN=DC3,CN=Servers,CN=RTP,CN=Sites,CN=Configuration,DC=mycorp,DC=com
    Computer object - CN=DC3,OU=Domain Controllers,DC=emea,DC=mycorp,DC=com
 No current Naming Context
 select operation target: quit
-```
+~~~
 
-> **注意**：在 Windows Server 2003 Service Pack 1 中，此过程已大大简化；但是，您需要知道配置容器中域控制器( Domain Controller ,DC )`server` 对象的 `distinguishedName`。建议您直接遵循前面的指导删除失效的域控制器，因为这样出错的可能性更小。
+> **注意**：Windows Server 2003 Service Pack 1 简化了这一过程，但仍需要知道配置容器中该域控制器 `server` 对象的 `distinguishedName`。通常建议遵循前面介绍的完整选择流程，以降低误操作的风险。
 
-最后一步将删除所选域控制器的元数据：
+最后，删除所选域控制器的元数据：
 
-
-
-
-```
+~~~
 metadata cleanup: remove selected server
-```
+~~~
 
+如果操作成功，系统会显示域控制器已被删除的确认信息。如果收到“找不到对象”的错误，可能是因为之前已经尝试使用 `dcpromo` 降级该服务器，并且相关对象已经被删除。
 
-此时，您应收到 DC 已成功删除的确认信息。如果收到“找不到对象”的错误，可能是因为您曾尝试用 *dcpromo* 降级该服务器，而它已被删除。
+如果执行操作的域控制器运行的是 Windows Server 2003 SP1 之前的版本，还需要手动删除 Active Directory 中的少量其他对象。详细步骤请参阅 Microsoft 知识库文章 [216498](http://support.microsoft.com/kb/216498)。
 
-如果您在运行 Windows Server 2003 SP1 之前版本的域控制器上执行此过程，则还需要从 Active Directory 中手动删除少量对象。有关详细信息，请参阅 MS 知识库文章 [216498](http://support.microsoft.com/kb/216498)。无论您运行的是哪个 Windows 版本，都需要手动删除配置分区中站点下的服务器对象。
+无论使用哪个 Windows 版本，都需要检查配置分区中对应站点下的服务器对象，并在必要时手动删除。
 
 #### 从备份还原
 
-重建发生故障的域控制器( Domain Controller ,DC )的另一个方法是使用备份还原该计算机。这种方法称为非授权还原( Nonauthoritative Restore )，不需要从 Active Directory( AD ) 中删除任何对象。当你从备份还原 DC 时，最新更改会复制过来，使其保持最新。如果时间紧迫且备份文件立即可用，这将是更快的方法，因为只需通过网络复制最新更改（自上次备份以来所做的更改），而不是整个目录树。
+另一种恢复故障域控制器的方式，是使用备份还原该计算机。这种方式称为*非权威还原（Nonauthoritative Restore）*，不需要先从 Active Directory 中删除该域控制器的对象。
 
-以下是从备份还原的步骤：
+从备份还原域控制器后，系统会通过复制获取最新更改，使目录数据重新同步。如果备份文件已经可用，而且恢复时间比较紧迫，这种方式可能更快，因为只需要复制自备份以来发生的更改，而不必重新复制整个目录树。
 
-1. 重新构建操作系统。重新安装操作系统以及你在域控制器上支持的任何其他应用程序。将该服务器保留为独立服务器或成员服务器。
-2. 从备份还原。使用你的备份软件包至少将系统状态( System State )还原到该计算机上。在下一节配方 18.3 中，我们将逐步介绍 NT Backup 和 Windows Server Backup 实用工具，说明如何完成此操作。
-3. 重新启动服务器并允许复制完成。如果发生故障的服务器拥有任何灵活单主机操作( Flexible Single Master Operation ,FSMO )角色，或曾是全局编录( Global Catalog ,GC )服务器，你可以配置新服务器来拥有这些角色。
+恢复步骤如下：
 
-也可以将某台计算机的备份还原到硬件不同的计算机上。这样做时，需要注意以下问题：
+1. **重建操作系统。** 重新安装操作系统，以及该域控制器上需要运行的其他应用程序。此时先将服务器保留为独立服务器或成员服务器。
+2. **从备份还原。** 使用备份软件至少还原系统状态（System State）。下一节将分别介绍如何使用 NT Backup 和 Windows Server Backup 完成此操作。
+3. **重新启动并等待复制完成。** 服务器重新启动后，允许其与复制伙伴同步。如果故障服务器原本持有 FSMO 角色，或者承担全局编录功能，可以在恢复后重新配置相应角色和功能。
 
-- 驱动器的数量和驱动器号应相同。
-- 磁盘驱动器控制器和配置应相同。
-- 所附加的卡，例如网卡、视频适配器和处理器，应相同。还原后，你可以安装新卡，它们应能被即插即用( Plug and Play )识别。
-- 故障计算机的 *boot.ini* 将被还原，但它可能不兼容新硬件，因此你需要进行任何必要的更改。
-- 如果计算机之间的硬件抽象层( Hardware Abstraction Layer ,HAL )不同，你可能会遇到问题。例如，如果故障计算机是单处理器，而新计算机是多处理器，则会出现兼容性问题。唯一的变通方法是从旧计算机复制 *Hal.dll*（它不作为系统状态的一部分包含在内），并将其放到新计算机上。这样做有一个明显缺点：它会使新的多处理器计算机表现得像单处理器计算机。
+也可以将一台计算机的备份还原到硬件配置不同的计算机上，但需要留意以下问题：
 
-由于恢复到不同硬件时可能会出现许多问题，我们强烈建议你彻底测试并记录整个流程；请参阅微软知识库文章 [263532](http://support.microsoft.com/kb/263532)。在你试图恢复关键域控制器时，最不希望遇到的就是还要排查硬件兼容性问题。
+- 驱动器数量和驱动器号应保持一致。
+- 磁盘控制器及其配置应保持一致。
+- 附加硬件，例如网卡、视频适配器和处理器，应尽可能相同。还原后可以再安装新硬件，并由即插即用机制识别。
+- 故障计算机的 `boot.ini` 也会被还原，但它可能不适用于新硬件，因此可能需要手动修改。
+- 如果两台计算机的硬件抽象层（Hardware Abstraction Layer，HAL）不同，可能出现兼容性问题。例如，将单处理器计算机的备份还原到多处理器计算机时，可能需要从旧计算机复制未包含在系统状态备份中的 `Hal.dll`。但这样做会使新计算机继续表现为单处理器系统。
 
-#### 从媒体安装( Install from Media ,IFM )
+由于跨硬件恢复涉及许多潜在问题，强烈建议先在测试环境中完整演练并记录流程。相关信息可参阅 Microsoft 知识库文章 [263532](http://support.microsoft.com/kb/263532)。恢复关键域控制器时，最不希望遇到的就是还要临时排查硬件兼容性问题。
 
-在高度分布式环境中使用 Active Directory 时，一项常见挑战是：当提升新域控制器( Domain Controller ,DC)时，复制数据库初始副本所造成的影响。若数据库很大，在缓慢的广域网( Wide Area Network ,WAN )链路上执行此操作很容易耗时数天甚至数周。此过程运行期间，还可能会给 WAN 链路带来难以承受的负载，而这些链路原本可能已经满负荷运行，根本无力再承受复制整个 Active Directory 数据库的重担。
+#### 从媒体安装（Install from Media，IFM）
 
-Windows Server 2003 引入了一项名为*从媒体安装*(IFM)的新功能，允许使用域中另一台域控制器的备份来提升域控制器。为完成提升而需要进行的唯一复制，是自获取该备份以来所发生的更改。备份映像既可以通过服务器消息块( Server Message Block ,SMB )或其他协议复制到域控制器，也可以使用商业快递以带外方式运送。以这种方式运送备份可大幅减轻为提升域控制器而对 WAN 造成的负担，在某些场景中还可显著加快提升过程。
+在大型分布式环境中部署 Active Directory 时，提升新域控制器所需的初始数据库复制可能带来很大负担。如果 DIT 很大，而且站点之间使用速度较慢的 WAN 链路，初始复制可能持续数天甚至数周。整个过程还可能占用大量 WAN 带宽，而这些链路可能已经接近容量上限。
 
-从 IFM 媒体提升域控制器的过程在 Windows Server 2003 与 Windows Server 2008 域控制器之间存在很大差异。在 Windows Server 2008 上，必须使用 *ntdsutil* 创建 IFM 媒体，然后将 dcpromo 向导指向 *ntdsutil* 创建的文件夹。Windows Server 2003 域控制器要求将以 NT Backup 创建的系统状态备份( System State Backup )还原到“备用位置”，然后将 dcpromo 向导指向此文件夹。
+Windows Server 2003 引入了从媒体安装（Install from Media，IFM）功能。它允许使用域中另一台域控制器的备份来提升新域控制器。这样，网络上只需要复制备份创建后发生的更改。备份映像可以通过 SMB 或其他协议传输，也可以使用物理介质带外运送到目标站点。与直接通过 WAN 复制整个 Active Directory 数据库相比，这种方式可能大幅减少网络负载并缩短提升时间。
 
+Windows Server 2003 与 Windows Server 2008 及更高版本使用 IFM 的方式存在明显差异：
 
+- 在 Windows Server 2008 及更高版本中，需要使用 `ntdsutil` 创建 IFM 媒体，然后让提升向导使用该目录。
+- 在 Windows Server 2003 中，需要使用 NT Backup 创建系统状态备份，将其还原到备用位置，再让 `dcpromo` 向导使用该目录。
 
 ##### 在 Windows Server 2003 上创建和使用 IFM 媒体
 
-在 Windows Server 2003 上使用 IFM 与在较新版本的 Windows 上使用非常相似，但有几个关键区别：
+在 Windows Server 2003 中，使用 IFM 需要注意三个区别：
 
-- 必须使用由 NT Backup 创建的系统状态备份来创建 IFM 媒体。
-- 要使用该备份，必须使用图 18-7中所示的“将文件还原到：备用位置”选项，将其还原到目标系统上。
-- 必须通过运行 *dcpromo /adv* 直接以高级模式启动 *dcpromo*。
-
-
-
+- 必须使用 NT Backup 创建系统状态备份。
+- 必须通过“将文件还原到：备用位置”选项，将备份还原到目标系统。
+- 必须通过运行 `dcpromo /adv`，以高级模式启动提升向导。
 
 ![Restoring to an alternate location](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663539.webp)
 
-
 图 18-7. 还原到备用位置
 
-##### 在 Windows Server 2008 及更高版本上创建并使用 IFM 媒体
+##### 在 Windows Server 2008 及更高版本上创建和使用 IFM 媒体
 
-创建安装媒体( Install From Media ,IFM )是一个简单直接的过程,如下例所示。系统会提示您选择要创建的媒体类型:
+在 Windows Server 2008 及更高版本中，创建 IFM 媒体的过程比较直接。系统会要求选择要创建的媒体类型：
 
-- 完全可写域控制器(不含 Sysvol)
-- 完全可写域控制器(含 Sysvol)
-- 只读域控制器(不含 Sysvol)
-- 只读域控制器(含 Sysvol)
+- 完整可写域控制器媒体（不包含 SYSVOL）；
+- 完整可写域控制器媒体（包含 SYSVOL）；
+- 只读域控制器媒体（不包含 SYSVOL）；
+- 只读域控制器媒体（包含 SYSVOL）。
 
-完全域控制器媒体与只读域控制器媒体的区别在于,后者不包含任何密码或其他机密信息。虽然您可以包含 Sysvol 的内容,但 dcpromo 向导在升级过程中不会使用这些内容来填充本地 Sysvol 共享:
+完整域控制器媒体与 RODC 媒体的主要区别在于：RODC 媒体不包含密码或其他机密信息。虽然可以选择将 SYSVOL 内容包含在媒体中，但提升向导不会使用这些内容来填充本地 SYSVOL 共享。
 
+下面的示例展示了如何使用 `ntdsutil` 创建完整可写域控制器的 IFM 媒体：
 
-
-
-```
+~~~
 ntdsutil: activate instance ntds
 Active instance set to "ntds".
 ifm: create full c:\ifmmedia
@@ -1681,146 +1664,122 @@ Copying c:\ifmmedia\registry\SYSTEM
 Copying c:\ifmmedia\registry\SECURITY
 Snapshot {b1681552-114b-44b9-b547-9a1b15104907} unmounted.
 IFM media created successfully in c:\ifmmedia
-```
+~~~
 
-> **注意**：你还可以使用 Windows Server 2008 R2 及更新版本的 Windows Server Backup，通过图 18-16中所示的“备用位置”选项,从系统状态备份创建 IFM 介质。
+> **注意**：Windows Server 2008 R2 及更高版本的 Windows Server Backup 也可以通过“备用位置”选项，从系统状态备份创建 IFM 媒体。
 
-在前面的示例中,我们创建了用于提升完整可写域控制器( Domain Controller ,DC)的 IFM 介质,其中不包含 Sysvol 的内容。图 18-8 显示了 *c:\ifmmedia* 的内容。
-
-
-
+上面的示例创建了不包含 SYSVOL 内容的完整可写域控制器媒体。图 18-8 展示了 `C:\ifmmedia` 目录中的内容。
 
 ![Contents of IFM media](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663540.webp)
 
+图 18-8. IFM 媒体的内容
 
-图 18-8. IFM 介质的内容
+> **注意**：可以使用在 32 位域控制器上创建的 IFM 媒体提升 64 位域控制器，反过来也可以。但不能使用 RODC 媒体提升完整可写域控制器。
 
-
-
-> **注意**：你可以使用在 32 位域控制器上创建的 IFM 介质来提升 64 位域控制器,反之亦然。但是,你不能使用只读域控制器( Read-Only Domain Controller ,RODC)介质来提升完整域控制器。
-
-创建 IFM 介质后,你可以采用最便捷的方式将其复制到新的/目标域控制器。为了使用该介质,你需要以高级模式启动 dcpromo。在向导的第一页勾选“使用高级模式安装”复选框即可进入高级模式,如图 18-9所示。你也可以运行 *dcpromo /adv*。
-
-
-
+创建 IFM 媒体后，可以通过网络或其他方式将其复制到目标域控制器。要使用该媒体，需要以高级模式启动 `dcpromo`。可以在向导第一页选中“使用高级模式安装”，如图 18-9 所示；也可以直接运行 `dcpromo /adv`。
 
 ![Starting dcpromo in advanced mode](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663541.webp)
 
-
 图 18-9. 以高级模式启动 dcpromo
 
-继续向导操作时,你将看到一个类似于图 18-10的页面,其中提供了使用 IFM 介质的选项。
-
-
-
+继续向导时，会看到类似图 18-10 的页面，其中提供了使用 IFM 媒体的选项。
 
 ![Using Install from Media](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663542.webp)
 
+图 18-10. 使用从媒体安装
 
-图 18-10. 使用从介质安装
+向导完成后，系统会使用 IFM 媒体中的数据库文件初始化目标域控制器，再复制自创建备份以来发生的更改。
 
-向导完成后,它将修改源域控制器上 *ntds.dit* 数据库的备份,然后复制自创建数据库备份以来所做的任何更改。
+### 18.3 还原 Active Directory
 
-### 18.3. 还原 Active Directory
+没有人希望必须还原 Active Directory，但仍然需要为这种情况做好准备。充分的规划和准备，可以减少灾难发生时遇到的意外情况。
 
-没有人希望自己处于必须还原 Active Directory 的境地，但即便如此，你仍应为这种可能性做好准备。良好的规划和准备有助于确保：在需要执行还原的灾难场景中，你遇到的意外情况尽可能少。Active Directory 还原有几种不同的类型，下面我们逐一介绍。
+Active Directory 还原有几种不同类型，下面分别介绍。
 
-#### 非权威还原( Nonauthoritative Restore )
+#### 非权威还原（Nonauthoritative Restore）
 
-非权威还原( Nonauthoritative Restore )是一种使用备份将域控制器( Domain Controller ,DC )恢复到已知良好状态的还原。随后，让复制( Replication )重新同步内容，以反映自备份以来 Active Directory 中的最新更改。我们之前描述用于处理 DC 故障的从备份还原方法，就是非权威还原的一个示例。该场景与这里要描述的场景的唯一区别在于，此过程针对的是当前作为域控制器正常运行的计算机；无需从头重建。在某些情况下，你可能希望执行类似的还原，但服务器已配置为域控制器。一个例子是，你希望撤销在某台特定域控制器上所做的某些更改。如果你能在域控制器复制之前及时将其从网络断开，就可以执行非权威还原，将其恢复到更改发生之前的已知状态。只要这些更改尚未复制到另一台服务器，这实际上就会使这些更改失效。
+非权威还原是指使用备份将域控制器恢复到一个已知良好的状态，然后通过复制重新同步目录数据，使其反映备份创建后发生的更改。
 
-非权威还原只是还原 Active Directory，而不将任何数据标记为权威。这意味着，自备份以来发生的任何更改都将复制到已还原的服务器。此外，服务器上尚未复制的任何更改都将丢失。
+前面介绍的从备份恢复故障域控制器，就是非权威还原的一个例子。这里讨论的场景有所不同：目标计算机仍然是域控制器，并且能够正常启动，但管理员希望撤销该服务器上的某些更改。
 
-要执行域控制器的非权威还原，需要将 DC 启动到目录服务还原模式( Directory Services Restore Mode ,DSRM )。必须这样做的原因是，域控制器处于活动状态时，会以独占模式锁定 Active Directory 数据库( *ntds.dit* )。这意味着其他进程无法修改其内容。若要通过覆盖 *ntds.dit* 文件进行还原，必须启动到 DS 还原模式( DS Restore Mode )，这是域控制器的安全模式版本。如果尝试还原正在运行的域控制器，将收到错误并且无法继续。
+例如，如果你能够在某些更改复制到其他域控制器之前，及时将目标域控制器从网络中断开，就可以通过非权威还原将其恢复到更改发生之前的状态。只要这些更改尚未复制到其他服务器，就可以使它们失效。
 
-可以在系统初始启动期间按 F8 键进入 DS 还原模式。这样做之后，将看到 图 18-11 所示的屏幕。
+非权威还原只负责恢复 Active Directory 数据，不会将任何对象或属性标记为权威。因此，自备份以来其他域控制器上发生的更改会重新复制到已还原的服务器；而该服务器上尚未复制出去的更改则会丢失。
 
+执行非权威还原时，需要先将域控制器启动到目录服务还原模式（Directory Services Restore Mode，DSRM）。原因是，域控制器正常运行时会以独占方式锁定 Active Directory 数据库 `ntds.dit`，其他进程无法直接修改其内容。若要通过覆盖数据库文件进行还原，就必须让 Active Directory 保持离线。
 
-
+可以在系统启动期间按 F8，进入 DSRM。随后会看到图 18-11 所示的启动选项。
 
 ![Directory Services Restore Mode](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663543.webp)
 
-
 图 18-11. 目录服务还原模式
 
-一旦收到登录提示，必须使用目录服务还原模式( Directory Services Restore Mode ,DSRM )管理员账户和密码登录。该账户的密码是在最初使用 *dcpromo* 将计算机提升到 Active Directory 时设置的。由于在 DSRM 下 Active Directory 处于离线状态，因此必须使用存储在本地安全账户管理器( Security Account Manager ,SAM )中的本地管理员账户登录，并且该账户只能在此模式下使用。如果不知道 DSRM 密码，请参阅 Microsoft 知识库文章 [322672](http://support.microsoft.com/kb/322672) 以获取重置密码的步骤。
+出现登录提示后，需要使用 DSRM 管理员账户及其密码登录。该密码是在最初通过 `dcpromo` 将计算机提升为域控制器时设置的。
+
+由于 DSRM 下的 Active Directory 处于离线状态，登录时使用的是保存在本地 SAM 中的管理员账户，而不是域账户。如果不知道 DSRM 密码，可以参阅 Microsoft 知识库文章 [322672](http://support.microsoft.com/kb/322672)，了解重置密码的方法。
 
 ##### 使用 NT Backup 进行还原
 
-登录系统后，你需要启动 NT Backup 实用程序或其他备份软件。我们将逐步介绍如何使用 NT Backup 进行还原。在初始向导界面点击“下一步”后，你将看到如图 18-12所示的界面。
+登录 DSRM 后，启动 NT Backup 或其他备份软件。下面以 NT Backup 为例说明恢复过程。
 
-
-
+在向导的初始界面单击“下一步”，然后选择“还原文件和设置”，如图 18-12 所示。
 
 ![Backup or restore options](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663544.webp)
 
-
 图 18-12. 备份或还原选项
 
-选择“还原文件和设置”，然后点击“下一步”。此时将进入选择还原内容的界面。你至少应还原系统状态，如有必要，也可以还原系统驱动器及其他驱动器。图 18-13展示了选择界面。
-
-
-
+接下来选择需要还原的内容。至少应还原系统状态；如果有需要，也可以同时还原系统驱动器和其他驱动器。图 18-13 展示了内容选择界面。
 
 ![Restore selection](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663545.webp)
 
-
 图 18-13. 还原选择
 
-完成选择并点击“下一步”后，将显示摘要界面，列出将要还原的内容。在完成之前，你需要点击“高级”按钮并浏览高级设置界面，确保交接点将被还原，如图 18-14所示。
-
-
-
+完成选择并继续后，向导会显示还原摘要。单击“高级”并检查高级设置，确保选中了还原交接点（Junction Points），如图 18-14 所示。
 
 ![Restore junction points](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663546.webp)
 
-
 图 18-14. 还原交接点
 
-点击“完成”以启动还原过程。还原完成后，你需要重启进入正常模式。此时，域控制器( Domain Controller ,DC )将与其复制伙伴进行最新更改的复制。留出足够时间让复制完成，然后监控服务器并检查事件日志，以确保其正常运行。
+单击“完成”启动还原。还原结束后，重新启动计算机并进入正常模式。域控制器随后会与复制伙伴同步最新更改。应留出足够时间让复制完成，并检查服务器状态及事件日志，确认其运行正常。
 
 ##### 使用 Windows Server Backup 进行还原
 
-可以通过任务窗格中的"恢复"( Recover )选项从系统状态备份( System State Backup )执行还原。首先,在恢复向导( Recovery Wizard )中,找到包含要用于还原的备份的驱动器或网络共享。接下来,在日历中选择备份的创建日期,并在右侧的下拉列表中选择时间,如图 18-15 所示。
+也可以使用 Windows Server Backup 从系统状态备份执行还原。
 
-
-
+在任务窗格中选择“恢复（Recover）”，启动恢复向导。首先选择包含目标备份的驱动器或网络共享，然后在日历中选择备份日期，并在右侧下拉列表中选择备份时间，如图 18-15 所示。
 
 ![Selecting a backup to restore from with Windows Server Backup](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663547.webp)
 
+图 18-15. 选择用于 Windows Server Backup 还原的备份
 
-图 18-15. 选择要用于 Windows Server Backup 还原的备份
-
-**如果需要对 Sysvol 执行权威还原( Authoritative Restore ),请选中"执行 Active Directory 文件的权威还原"( Perform an authoritative restore of Active Directory files )选项。与屏幕上显示的文本不同,该选项实际上只会对 Sysvol 执行权威还原,如图 18-16 所示。**
-
-
-
+**如果需要对 SYSVOL 执行权威还原，应选中“执行 Active Directory 文件的权威还原（Perform an authoritative restore of Active Directory files）”选项。需要注意，尽管界面文字如此描述，该选项实际上只会对 SYSVOL 执行权威还原。**图 18-16 展示了系统状态恢复位置的设置。
 
 ![System State Recovery location](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663548.webp)
 
-
 图 18-16. 系统状态恢复位置
 
-完成向导后,需要重新启动并进入正常模式。此时,域控制器( Domain Controller ,DC )将与其复制伙伴一起复制最新更改。请留出足够时间等待复制完成,然后监视服务器并检查事件日志,以确认其运行正常。如果需要执行权威还原,请在重新启动之前继续阅读本章的后续内容。
+完成向导后，重新启动并进入正常模式。域控制器会与复制伙伴同步最新更改。应等待复制完成，并检查服务器和事件日志，确认运行正常。如果需要执行权威还原，则应在重新启动之前继续阅读后面的步骤。
 
-#### 部分权威还原( Partial Authoritative Restore )
+#### 部分权威还原（Partial Authoritative Restore）
 
-在某些情况下,你可能需要还原 Active Directory 中的数据。到目前为止,我们展示的还原域控制器( Domain Controller ,DC )和执行非权威还原( Nonauthoritative Restore )的示例,其目的都只是让域控制器重新启动并运行。不过,在某些特定情况下,你可能需要执行权威还原( Authoritative Restore )。以下是几个示例:
+在某些情况下，需要恢复 Active Directory 中的特定数据，而不仅仅是让域控制器重新上线。常见场景包括：
 
-- 意外删除了重要对象
-- 意外删除了整个子树( Subtree )
-- 对象或整个目录损坏
-- 撤销某些对象的添加或修改
+- 意外删除了重要对象；
+- 意外删除了整个子树（Subtree）；
+- 对象或整个目录发生损坏；
+- 需要撤销某些对象的添加或修改。
 
-在所有这些场景中,你都可以通过部分权威还原( Partial Authoritative Restore )来撤销更改。如果整个目录损坏,则需要执行完整权威还原( Complete Authoritative Restore ),我们稍后将简要介绍。
+这些情况可以通过部分权威还原处理。如果整个目录都已损坏，则可能需要执行完整权威还原，后面会简要介绍。
 
-> **警告**：无法对架构命名上下文( Schema Naming Context )执行授权还原( Authoritative Restore )。若要回滚架构，必须从头开始重建整个林( Forest )，或者使用早于架构修改的一组系统状态备份( System State Backup )来重建整个林。在几乎所有环境中，此选项的可行性都很低。
+> **警告**：不能对架构命名上下文（Schema Naming Context）执行权威还原。如果需要回滚架构更改，必须从头重建整个林，或者使用早于架构修改的一组系统状态备份重建整个林。在大多数环境中，这种方式都很难实际采用。
 
-执行授权还原有两种选择。您可以找到一台具有所需数据的域控制器( Domain Controller ,DC )——这可能是因为更改尚未复制到该 DC——或者从备份还原数据。无论哪种情况，都需要按 非授权还原( Nonauthoritative Restore ) 一节所述，启动进入 DS 还原模式( DS Restore Mode )。同样，这是必要的，因为当 DC 处于运行状态时，Active Directory 数据库会被锁定，无法进行任何修改。进入 DS 还原模式后，如有必要，可按前文所述从备份还原。
+执行权威还原有两种数据来源：可以从仍然保留所需数据的域控制器中恢复，例如某项更改尚未复制到该域控制器；也可以从备份中恢复。无论使用哪种方式，都需要按照前面非权威还原一节介绍的方法，先启动到 DSRM。原因仍然是：域控制器正常运行时，Active Directory 数据库处于锁定状态，无法直接修改。
 
-此时，您需要在离线 Active Directory 数据库中将希望还原的数据标记为权威。这可通过 ntdsutil 实用工具完成。如下所示的 `authoritative restore` 菜单下有几个选项可供选择：
+进入 DSRM 后，如果需要，可以先按照前面的步骤从备份还原。随后使用 `ntdsutil`，将需要恢复的对象标记为权威。
 
-```
+在 `ntdsutil` 的 `authoritative restore` 菜单中，可以使用以下命令：
+
+~~~
 ntdsutil: authoritative restore
 authoritative restore: ?
  ?                             - Show this help information
@@ -1837,13 +1796,13 @@ authoritative restore: ?
  Restore object %s             - Authoritatively restore an object
  Restore object %s verinc %d   - ... and override version increase
  Restore subtree %s            - Authoritatively restore a subtree
- Restore subtree %s verinc %d  - ... and override version increase
- authoritative restore:
-```
+ Restore subtree %s verinc %d   - ... and override version increase
+authoritative restore:
+~~~
 
-执行部分还原( Partial Restore )时，可以使用 *restore object %s* 子命令还原单个对象，或使用 *restore subtree %s* 子命令还原整个对象子树。在以下示例中，我们将还原 *jsmith* 用户对象：
+执行部分还原时，可以使用 `restore object %s` 恢复单个对象，或者使用 `restore subtree %s` 恢复整个对象子树。下面的示例将恢复用户对象 *jsmith*：
 
-```
+~~~
 authoritative restore: restore object cn=jsmith,ou=sales,dc=mycorp,dc=com
 Opening DIT database... Done.
  The current time is 08-10-05 00:15.25.
@@ -1860,32 +1819,31 @@ Successfully updated 1 records.
  The following text file with a list of authoritatively restored
 objects has been created in the current working directory:
         ar_20050810-001525_objects.txt
- One or mofre specified objects have back-links in this domain.
+ One or more specified objects have back-links in this domain.
 The following LDIF files with link restore operations have
  been created in the current working directory:
         ar_20050810-001525_links_ad.loc.ldf
- Authoritative Restore completed successfully.
+Authoritative Restore completed successfully.
 authoritative restore: quit
-```
+~~~
 
-如您所见，*ntdsutil* 会将对象的版本号增加 100,000。这就是在数据库中将其标记为权威的方式。重新启动进入正常模式后，域控制器会与其复制伙伴( Replication Partner )进行核对，并确定 *jsmith* 用户对象的版本高于其伙伴上的版本。然后，它会将该对象复制到这些伙伴；同样，伙伴上已更新的所有其他对象也会复制到该服务器。
+可以看到，`ntdsutil` 会将对象的版本号增加 100,000，以便将其标记为权威数据。
 
-> **注意**：如果出于某种原因，100,000 的自动增量不足以满足对象需求，你可以使用备用子命令 *restoreobject %s verinc %d*，其中 *%d* 表示版本递增的量（此数值乘以自备份以来的天数）。
+重新启动并进入正常模式后，该域控制器会与复制伙伴比较对象版本。由于恢复对象的版本号高于复制伙伴上的版本，因此该对象会从恢复后的域控制器复制到其他伙伴。与此同时，复制伙伴上已经更新的其他对象也会正常复制到这台域控制器。
 
-根据 *ntdsutil* 版本的不同，你可能会看到与此处不同的结果。该实用程序在 Windows Server 2003 SP1 版本中进行了重大更改；例如，它现在会创建一个 LDF 文件，该文件将包含同一域中附加到对象的所有链接属性值，这允许恢复组成员资格和其他链接属性。
+> **注意**：如果某种特殊情况需要的版本增量超过默认的 100,000，可以使用 `restore object %s verinc %d` 子命令指定增量值。原文建议根据自备份以来经过的天数计算所需的版本增量。
 
-
+不同版本的 `ntdsutil` 可能显示不同的输出。Windows Server 2003 SP1 对该工具进行了重要改进，例如会创建 LDF 文件，其中包含同一域中与恢复对象关联的链接属性值。这样可以恢复组成员资格及其他链接属性。
 
 #### 完整权威还原
 
-还原整个 Active Directory 数据库在概念上类似于还原单个对象或子树，不同之处在于你要还原所有对象，但架构除外。应谨慎执行此操作，并且仅在极端情况下进行。我们强烈建议你在实验室环境中进行测试，以确保你正确记录了过程，并且你确实具有执行还原的经验。
+完整权威还原在概念上与恢复单个对象或子树相同，但它会将整个 Active Directory 数据库（架构除外）中的对象标记为权威。
 
-同样，要运行还原命令，你必须处于目录服务还原模式(Directory Services Restore Mode, DSRM)，并且需要如前所述从备份中还原系统。以下是 *restore database* 子命令的示例输出：
+这项操作风险很高，只应在极端情况下执行。强烈建议先在实验室环境中完整测试，并确保已经记录恢复流程，且执行人员具备实际操作经验。
 
+与其他权威还原一样，必须先启动到 DSRM，并按照前面介绍的方法恢复系统状态。然后使用 `restore database` 子命令执行完整权威还原。下面是一个示例：
 
-
-
-```
+~~~
 authoritative restore: restore database
 Opening DIT database... Done.
   The current time is 08-10-05 00:39.46.
@@ -1907,30 +1865,32 @@ The following LDIF files with link restore operations have
  been created in the current working directory:
         ar_20050810-003946_links_ad.loc-Configuration.ldf
         ar_20050810-003946_links_ad.loc.ldf
- Authoritative Restore completed successfully.
- authoritative restore: quit
-```
+Authoritative Restore completed successfully.
+authoritative restore: quit
+~~~
 
+如果必须执行完整权威还原，通常意味着域控制器遭遇了灾难性故障，导致 Active Directory 出现全局性且无法修复的损坏。在这种情况下，较安全的做法可能是为每个域恢复一台域控制器，再重建其余域控制器。
 
-如果你必须执行完整的权威还原，那么假设域控制器上发生了灾难性事件，导致某种形式的全局、不可修复的 Active Directory 损坏。最安全的做法可能是为每个域还原一个域控制器并重建其余部分。你需要手动从 Active Directory 中删除每个重建的域控制器，然后重新提升每个域控制器。再次强调，这只是一个建议，在采取如此极端的措施之前，必须彻底考虑每种情况。如果你完全理解所涉及的过程和程序并加以实践，你肯定会更好地准备应对这种可能发生的情况。有关 Active Directory 林恢复最佳实践的 Microsoft 文档，请参阅[此网站](http://bit.ly/Yg3M8U)。
+重建其他域控制器时，需要先从 Active Directory 中手动删除原有域控制器对象，再重新提升服务器。以上只是建议方案；采取如此大规模的恢复措施之前，必须充分评估实际情况，并确保已经理解和演练相关流程。
 
-### 18.4. 使用快照
+有关 Active Directory 林恢复最佳实践，可参阅 Microsoft 文档：[林恢复指南](http://bit.ly/Yg3M8U)。
 
-Windows Server 2008 引入的一项 Active Directory 功能便是*快照*( Snapshot )的概念。借助快照,你可以创建 Active Directory 数据库的时间点副本。此功能使用卷影复制( Volume Shadow Copy ,VSS)服务来创建快照。创建快照后,你可以使用 *dsamain* 命令行实用工具挂载它,并使用 *ldp*、活动目录用户和计算机( Active Directory Users and Computers ,ADUC)或任何其他支持 LDAP 协议的工具,像浏览实时 Active Directory 数据库一样浏览它。
+### 18.4 使用快照
 
-这项新功能的好处数不胜数,以下仅列举一些思路:
+Windows Server 2008 引入了 Active Directory 数据库快照（Snapshot）功能。快照可以创建某一时间点的 Active Directory 数据库副本。
 
-- 在修改前查看权限或其他设置,以备需要回滚
-- 导出被误修改的对象或值,然后将其重新导入生产目录
-- 确定从哪个备份执行还原
-- 使用第三方工具还原完整对象
+该功能使用卷影复制服务（Volume Shadow Copy Service，VSS）创建快照。创建完成后，可以使用 `dsamain` 命令行工具挂载快照，再通过 `ldp`、Active Directory 用户和计算机（ADUC）或其他支持 LDAP 的工具访问其中的数据，就像浏览实时 Active Directory 一样。
 
-使用 *ntdsutil* 命令行实用工具创建快照是一个简单的过程:
+快照可以用于多种场景，例如：
 
+- 在修改权限或其他设置之前保存一个时间点副本，以便需要时进行比较或回滚；
+- 导出被错误修改的对象或属性值，再将其重新导入生产目录；
+- 比较不同时间点的目录状态，以判断应该从哪个备份恢复；
+- 配合第三方工具恢复完整对象。
 
+使用 `ntdsutil` 创建快照的过程比较简单：
 
-
-```
+~~~
 C:\> ntdsutil
 ntdsutil: snapshot
 snapshot: activate instance ntds
@@ -1938,15 +1898,13 @@ Active instance set to "ntds".
 snapshot: create
 Creating snapshot...
 Snapshot set {e73b71cd-7e2b-40ee-8871-69575f4b1e66} generated successfully.
-```
+~~~
 
+创建快照后，可以将其挂载到文件系统中，再通过 LDAP 客户端访问。挂载时可以直接指定前一步生成的 GUID，也可以先列出快照，再按列表中的编号选择。
 
-创建快照后,你可以挂载它并使其可供 LDAP 客户端使用。挂载快照可以通过指定上一步生成的 GUID,或者从列表中选择快照来完成。在本示例中,我们从列表中选择快照:
+下面的示例通过列表选择快照：
 
-
-
-
-```
+~~~
 snapshot: list all
  1: 2008/06/30:22:44 {e73b71cd-7e2b-40ee-8871-69575f4b1e66}
  2:   C: {c8bc59c0-f20b-4bac-a12a-ab6eab737f0c}
@@ -1954,46 +1912,42 @@ snapshot: list all
 snapshot: mount 1
 Snapshot {c8bc59c0-f20b-4bac-a12a-ab6eab737f0c} mounted as
 C:\$SNAP_200806302244_VOLUMEC$\
-```
+~~~
 
+快照挂载到文件系统后，还需要使用 `dsamain` 将快照中的 Active Directory 数据库挂载为 LDAP 服务。该工具需要指定数据库路径和监听端口。
 
-将快照挂载到文件系统后,你可以使用 *dsamain* 实用工具挂载 Active Directory 数据库的快照版本,并使其可通过 LDAP 访问。*dsamain* 要求你提供要挂载的数据库路径以及侦听端口号。如果仅指定 LDAP 端口,*dsamain* 将自动使用后续三个端口用于 LDAP over SSL (LDAPS)、全局编录( Global Catalog ,GC)以及全局编录 SSL 连接。因此,如果为 LDAP 指定端口 10389,则端口 10390、10391 和 10392 也将被使用。在此场景中挂载数据库的命令为:
+如果只指定 LDAP 端口，`dsamain` 会自动使用后续三个端口，分别用于 LDAPS、全局编录以及全局编录 SSL 连接。例如，如果 LDAP 端口指定为 10389，那么 10390、10391 和 10392 也会被占用。
 
+本例中的命令如下：
 
+~~~
+C:\> dsamain -dbpath C:\$SNAP_200806302244_VOLUMEC$\Windows\NTDS\ntds.dit
+-ldapport 10389
+~~~
 
-
-```
- dsamain -dbpath C:\$SNAP_200806302244_VOLUMEC$\Windows\NTDS\ntds.dit
- -ldapport 10389
-```
-
-
-然后,你可以使用 LDP 或任何 LDAP 客户端连接到端口 10389,如图 18-17所示。
-
-
-
+之后，可以使用 LDP 或其他 LDAP 客户端连接到 10389 端口，如图 18-17 所示。
 
 ![Connecting to a mounted snapshot](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663549.webp)
 
-
 图 18-17. 连接到已挂载的快照
 
-你也可以使用活动目录用户和计算机连接到已挂载的快照:
+也可以使用 Active Directory 用户和计算机连接到已挂载的快照：
 
 1. 启动 ADUC。
-2. 右键单击该域,然后选择"更改域控制器"。
-3. 选择"此域控制器或 AD LDS 实例"。
-4. 单击"<在此处键入目录服务器名称[:端口]>"。
-
-5. 输入域控制器名称或本地主机名，如图 18-18 所示，然后单击“确定”。
+2. 右键单击域，选择“更改域控制器”。
+3. 选择“此域控制器或 AD LDS 实例”。
+4. 单击“在此处键入目录服务器名称[:端口]”。
+5. 输入域控制器名称或本地主机名，并指定 LDAP 端口，如图 18-18 所示，然后单击“确定”。
 
 ![Connecting to a mounted snapshot with ADUC](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663550.webp)
 
-图 18-18. 使用 ADUC 连接到已装载的快照
+图 18-18. 使用 ADUC 连接到已挂载的快照
 
-完成快照操作后，需停止 *dsamain* 实例并卸载快照。要停止 *dsamain* 实例，只需在命令窗口中按 Ctrl-C，它就会退出。卸载快照与装载它的过程相似：
+完成快照操作后，应停止 `dsamain` 实例并卸载快照。停止 `dsamain` 的方法是在其命令窗口中按 Ctrl-C。
 
-```
+卸载快照的步骤与挂载类似：
+
+~~~
 C:\> ntdsutil
 ntdsutil: snapshot
 snapshot: list all
@@ -2002,9 +1956,10 @@ snapshot: list all
 
 snapshot: unmount 1
 Snapshot {c8bc59c0-f20b-4bac-a12a-ab6eab737f0c} unmounted.
-```
+~~~
 
-总之，活动目录快照允许您在域控制器上创建活动目录数据库的时间点副本，并通过 LDAP 装载以便并行访问。有关此功能的更多信息，请参阅[此网站](http://bit.ly/15VP7PR)上的指南。
+总之，Active Directory 快照可以在域控制器上保存数据库的时间点副本，并通过 LDAP 挂载，使管理员能够在不影响实时目录的情况下访问历史数据。有关该功能的更多信息，可参阅[此处的指南](http://bit.ly/15VP7PR)。
+
 
 ### 18.5. Active Directory 回收站( Active Directory Recycle Bin )
 
