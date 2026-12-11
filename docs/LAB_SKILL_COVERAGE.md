@@ -64,7 +64,7 @@
 | **artificial** | deserialization, information_disclosure, jwt, service_pivot | 真实 HDF5 反序列化与备份管理平台的 JWT、快照恢复和命令执行边界 | `deserialization.unsafe-parse`<br>`information_disclosure.backup-files`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
 | **base** | auth_session, file_upload | PHP type juggling, file upload execution, credential reuse and sudo GTFOBins privilege escalation | `auth_session.login-bypass`<br>`file_upload.unrestricted-upload` | — | E2E 通过 |
 | **bashed** | exposed_interface | 主要训练 Web 暴露入口，而非普通命令注入表单 | `exposed_interface.webshell-discovery` | — | E2E 通过 |
-| **bike** | ssti | 需要补原版 Handlebars 利用的独立验收 | `ssti.object-access` | — | E2E 通过 |
+| **bike** | ssti | 理解服务端模板与用户输入的边界，识别不安全的模板渲染及其安全影响。 | `ssti.object-access` | — | E2E 通过 |
 | **boardlight** | cms_vulnerability, http_host, auth_session, information_disclosure, service_pivot | Website CMS code injection plus honest normal web business workflows, credential reuse, SSH and local permissions in one target | `http_host.host-recon`<br>`exposed_interface.default-credentials`<br>`cms_vulnerability.dolibarr-website-code-injection`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
 | **bountyhunter** | xxe | 与反序列化不同，不以 eval 当反序列化覆盖 | `xxe.file-read` | — | E2E 通过 |
 | **cap** | idor, auth_session | IDOR 对象授权场景 | `idor.direct-object-access` | — | E2E 通过 |

@@ -608,13 +608,13 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "",
-      "note": "Handlebars 4.1.1（GHSA-q42p-pg8m-cqh6）真实 SSTI/RCE；独立 HTTP 攻击端完成命令执行并读取随机 Flag。PR E2E 与 main 版本化 Flag 发布 E2E 均通过；Web-only 单 Flag。",
+      "note": "Bike 保留一道 Web Security / SSTI Challenge，直接提供 HTTP 入口，仅保留一枚版本化 Flag，不要求端口枚举。单题验收提交及 CI 证据见 e2e_ci_commit 和 e2e_ci_evidence。",
       "variant_profile": {
         "technology": "Node.js, Handlebars",
         "initial_discovery": "POST email",
         "key_constraint_or_mechanism": "模板上下文",
         "attack_path": "表达式→服务端能力",
-        "incremental_learning_value": "需要补原版 Handlebars 利用的独立验收",
+        "incremental_learning_value": "理解服务端模板与用户输入的边界，识别不安全的模板渲染及其安全影响。",
         "confidence": "from_repository_readme_or_existing_tests"
       },
       "skill_mapping_stage": "real_handlebars_object_access_rce_e2e_verified",
@@ -629,8 +629,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/bike.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45899322346; https://github.com/10010100111000/AttackBoxModule/actions/runs/45899503806",
-      "e2e_ci_commit": "05f5c1048a297961e0ff42745e8fae2fbc39bfe2"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48716516173",
+      "e2e_ci_commit": "d70b8b97232ae00fd20e0af88b33fc3d95246bea"
     },
     {
       "id": "boardlight",
