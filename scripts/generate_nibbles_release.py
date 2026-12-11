@@ -48,8 +48,8 @@ def quiz_blocks(content: str, path: Path):
             raise SystemExit(f"{path.relative_to(ROOT)}: Quiz {index} has no supported kind")
         if not re.search(r"(?m)^prompt:[ \t]*\|[ \t]*$", body):
             raise SystemExit(f"{path.relative_to(ROOT)}: Quiz {index} has no block prompt")
-        if not ANSWER_RE.search(body):
-            raise SystemExit(f"{path.relative_to(ROOT)}: Quiz {index} has no quoted answer")
+        if len(ANSWER_RE.findall(body)) != 1:
+            raise SystemExit(f"{path.relative_to(ROOT)}: Quiz {index} must have exactly one quoted answer")
         if not re.search(r"(?m)^match:[ \t]*trim[ \t]*$", body):
             raise SystemExit(f"{path.relative_to(ROOT)}: Quiz {index} must use match: trim")
         if re.search(r"(?m)^kind:[ \t]*question[ \t]*$", body):
