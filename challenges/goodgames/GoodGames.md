@@ -67,14 +67,14 @@ hint: |
   检查查询返回记录中的 username 字段，确认实际账户名，而不是根据页面外观猜测。
 ~~~
 ~~~quiz
-title: 识别密码摘要算法
+title: 取得管理员密码摘要
 kind: question
 prompt: |
-  数据库中管理员密码摘要对应的哈希算法名称是什么？
-answer: "MD5"
+  通过 SQLi 返回的管理员记录中，password 字段的完整摘要值是什么？
+answer: "2b22337f218b2d82dfc3b6f77e7cb8ec"
 match: trim
 hint: |
-  使用哈希识别工具检查恢复到的摘要，并通过离线候选口令验证判断，不要只凭字符长度下结论。
+  检查 SQL 查询返回记录中的 password 字段，并确认普通账户页面实际显示了哪个返回字段。
 ~~~
 
 ~~~quiz
