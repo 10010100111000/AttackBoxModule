@@ -36,11 +36,14 @@ RUN python -c "from pathlib import Path; files=[Path('/opt/volt/templates/layout
 COPY app/ /app/
 COPY game/ /app/game/
 COPY flags/user.txt /home/augustus/user.txt
+COPY entrypoint.sh /usr/local/bin/goodgames-entrypoint
 RUN chmod 0400 /home/augustus/user.txt \
+ && chmod 0755 /usr/local/bin/goodgames-entrypoint \
  && chown augustus:augustus /home/augustus/user.txt \
  && chown -R augustus:augustus /app /data
 USER augustus
 EXPOSE 5000
+ENTRYPOINT ["/usr/local/bin/goodgames-entrypoint"]
 HEALTHCHECK --interval=20s --timeout=5s --start-period=15s --retries=3 \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/healthz', timeout=3).read()" || exit 1
 CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "--threads", "4", "--timeout", "30", "app:app"]

@@ -1,34 +1,111 @@
 ---
-summary: 一家游戏门户网站提供公开的游戏资讯和会员服务，另有一个供内部人员使用的管理站点。检查应用的认证流程与账户功能，找到通往目标文件的路径。
+category: Web Security
+tags:
+  - SQLi
+  - SSTI
+  - Password Cracking
+  - Credential Reuse
+summary: 一家游戏门户的会员登录和个人资料功能出现异常。检查请求处理、账户数据和服务之间的信任边界，最终取得 Web 服务账户权限范围内的 Flag。
 level: medium
 lab: goodgames
 ---
 
-# 场景
+一家游戏门户提供公开的游戏资讯、社区讨论和会员服务。近期的安全检查发现，部分账户功能的行为与预期不一致。
 
-一家游戏门户网站提供公开的游戏资讯和会员服务。管理站点使用独立的虚拟主机提供服务，公开页面不会直接展示其地址。
+请从公开门户开始评估登录与账户管理流程，确认应用如何处理用户数据，以及不同服务之间是否正确隔离。完成评估后，取得 Web 服务账户权限范围内的 Flag。
 
-请从公开页面开始，检查应用的请求、响应和账户行为，逐步了解不同站点之间的关系。
+将目标 IP 映射到本机 hosts 文件中的公开站点名称：
 
-## 目标准备
-
-将目标 IP 映射到本机 hosts 文件中的 `goodgames.trytopwn.test`，例如：
-
-```text
+~~~text
 <TARGET_IP> goodgames.trytopwn.test
-```
+~~~
 
-不要预先添加内部管理子域名；通过 HTTP Host 枚举发现独立的管理虚拟主机。
+从公开站点开始调查。其他访问名称和服务关系应通过目标本身的响应确认，不要预先添加未经发现的主机名。
 
-# 任务
+~~~quiz
+title: 确认登录请求路径
+kind: question
+prompt: |
+  捕获公开门户的登录请求后，表单提交使用的 HTTP 路径是什么？
+answer: "/login"
+match: trim
+hint: |
+  使用浏览器开发者工具或 HTTP 代理捕获登录表单提交，查看请求行中的路径，而不是根据按钮文字推断。
+~~~
 
-完成对该应用的安全评估，取得 Web 服务账户权限范围内的 Flag。
+~~~quiz
+title: 定位登录输入参数
+kind: question
+prompt: |
+  登录请求中，哪个参数值会影响服务端用于查找账户的 SQL 条件？
+answer: "email"
+match: trim
+hint: |
+  检查捕获请求中的表单字段，逐个观察输入值变化对登录响应的影响。
+~~~
 
-```quiz
-title: 获取 Web Flag
+~~~quiz
+title: 确认 SQL 查询合并操作
+kind: question
+prompt: |
+  将第二个 SELECT 的结果合并到原查询结果时，使用的 SQL 集合运算符是什么？
+answer: "UNION"
+match: trim
+hint: |
+  在确认输入能够影响查询后，观察第二个 SELECT 的结果如何并入原有结果集；注意 SQL 的集合运算符。
+~~~
+
+~~~quiz
+title: 识别密码摘要算法
+kind: question
+prompt: |
+  数据库中管理员密码摘要对应的哈希算法名称是什么？
+answer: "MD5"
+match: trim
+hint: |
+  使用哈希识别工具检查恢复到的摘要，并通过离线候选口令验证判断，不要只凭字符长度下结论。
+~~~
+
+~~~quiz
+title: 恢复管理员口令
+kind: question
+prompt: |
+  对管理员密码摘要进行离线恢复后，得到的明文口令是什么？
+answer: "superadministrator"
+match: trim
+hint: |
+  使用离线字典对已取得的摘要进行恢复；不要把在线密码尝试当作密码审计的替代方式。
+~~~
+
+~~~quiz
+title: 发现内部管理站点
+kind: question
+prompt: |
+  HTTP Host 枚举发现的内部管理站点，其完整主机名是什么？
+answer: "internal-administration.goodgames.trytopwn.test"
+match: trim
+hint: |
+  对同一目标 IP 发送不同的 Host 值，比较响应状态、页面标题和正文；留意与公开门户明显不同的登录页面。
+~~~
+
+~~~quiz
+title: 确认模板命令执行身份
+kind: question
+prompt: |
+  通过个人资料字段执行系统命令后，命令实际以哪个 Linux 用户身份运行？
+answer: "augustus"
+match: trim
+hint: |
+  确认个人资料内容会被服务端求值后，使用无害的身份查询命令检查执行上下文；不要把 Web 管理员账户与 Linux 用户混为一谈。
+~~~
+
+~~~quiz
+title: 提交 Web Flag
 kind: flag
 prompt: |
-  从公开游戏门户开始调查，沿着应用提供的账户与管理功能寻找可利用的安全缺陷，最终读取 Web 服务账户目录中的 Flag。
+  利用应用中的安全缺陷取得 Web 服务账户的命令执行能力，并提交该账户可读取的完整 Flag。
 answer: "TTP{xzwq356ff42cladb}"
 match: trim
-```
+hint: |
+  确认命令执行的 Linux 身份后，检查该服务账户能够读取的目标文件，并提交其中的完整 Flag。
+~~~
