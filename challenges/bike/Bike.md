@@ -2,12 +2,12 @@
 category: Web Security
 tags:
   - SSTI
-summary: 从目标主机的网络服务开始调查，找出 Bike 网站背后的安全问题。
+summary: 从主机服务与网站行为入手，分析 Bike 网站的安全问题。
 level: easy
 lab: bike
 ---
 
-Bike 网站仍处于建设阶段。目标主机对外提供了多个网络服务。请从初始状态开始完成侦察，识别可访问的应用，分析其请求处理方式，并取得服务端保存的 Flag。
+Bike 网站仍处于建设阶段。目标主机对外提供了多个网络服务。请从初始状态开始了解目标的服务情况，识别网站应用，分析其行为并完成挑战。
 
 ~~~quiz
 title: 开放 TCP 端口数量
@@ -21,18 +21,16 @@ match: trim
 ~~~
 
 ~~~quiz
-title: SSH 服务端口
+title: 模板与数据
 kind: question
 prompt: |
-  扫描结果中，SSH 服务监听在哪个 TCP 端口？
-answer: "22"
-hint: |
-  将扫描结果中的服务名称与对应的 TCP 端口对应起来。
+  正常进行服务端模板渲染时，用户提交的内容应当作为模板源码还是作为数据处理？
+answer: 数据
 match: trim
 ~~~
 
 ~~~quiz
-title: 获取服务端 Flag
+title: Bike 服务端 Flag
 kind: flag
 prompt: |
   提交从目标服务中取得的完整 Flag。
