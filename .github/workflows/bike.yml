@@ -119,7 +119,7 @@ jobs:
           done
           test "$ready" = 1
 
-      - name: Web-only Challenge: start directly from the supplied HTTP entry point
+      - name: "Web-only Challenge: start directly from the supplied HTTP entry point"
         env:
           EXPECTED_FLAG: ${{ steps.flag.outputs.expected }}
         run: |
@@ -133,7 +133,7 @@ jobs:
             python:3.12-alpine \
             python /verify_ssti.py --url http://bike-target:80
 
-      - name: Full Challenge: enumerate all TCP ports, identify services, then exploit HTTP
+      - name: "Full Challenge: enumerate all TCP ports, identify services, then exploit HTTP"
         env:
           EXPECTED_FLAG: ${{ steps.flag.outputs.expected }}
         run: |
