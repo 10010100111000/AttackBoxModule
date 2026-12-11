@@ -80,7 +80,7 @@ Pebbles 原题最终目标是读取 `/root/proof.txt`，没有依据再创造一
 
 此前的 `challenges/08-camera-database/pebbles.md` 显示名称实际为 `pebbles`，目录又带有被规范禁止的数字前缀。用户确认没有学习进度，因此本次将它安全迁移为 `challenges/camera-database/Camera Database.md`，并更新 Flag 生成器和 E2E 工作流中的路径。
 
-不增加纯端口数量枚举题。为降低初学者在长攻击链中的认知负担，Challenge 加入七个按实际学习顺序排列的 Guided Mode Question：识别应用、确认版本、定位日志查询字段、理解 SQL 构造问题、确认 PHP 执行身份、识别 MySQL UDF 插件目录变量、确认 MySQL 服务进程身份。每道题均有独立 Hint；不增加虚构 Flag。
+不增加纯端口数量枚举题。为降低初学者在长攻击链中的认知负担，Challenge 加入六个按实际学习顺序排列的 Guided Mode Question：识别应用、确认版本、定位日志查询字段、确认 PHP 执行身份、识别 MySQL UDF 插件目录变量、确认 MySQL 服务进程身份。每道题均有独立 Hint；不增加虚构 Flag。
 
 ## 5. Flag 生命周期
 
@@ -106,7 +106,7 @@ PR #137 的构建/健康检查、Web curriculum 检查及入口页面测试通�
 本次仅修改 Pebbles 相关内容：
 
 - Challenge 文件迁移及 YAML 元数据补全；
-- 增加七个循序渐进且各自带 Hint 的 Guided Mode Question；
+- 增加六个循序渐进且各自带 Hint 的 Guided Mode Question；
 - 更新 Flag 生成器，使其只同步 Flag Quiz，不覆盖 Question 答案；
 - 更新 E2E 检查，使其分别校验 Question、Hint 和 Flag Quiz；
 - 新增 Challenge 专项中文 Writeup；

@@ -43,17 +43,6 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 理解日志查询的 SQL 构造
-kind: question
-prompt: |
-  日志查询代码将上述字段加入 SQL 时，采用了哪种不安全的构造方式？
-answer: "字符串拼接"
-match: trim
-hint: |
-  阅读日志查询处理程序中组装 SQL 的代码，观察字段值是否先被验证为整数，或作为独立参数绑定。
-~~~
-
-~~~quiz
 title: 确认 Web 命令执行身份
 kind: question
 prompt: |
