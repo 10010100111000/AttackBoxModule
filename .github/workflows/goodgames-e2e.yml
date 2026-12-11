@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: goodgames-e2e-\${{ github.event.pull_request.number || github.ref }}
+  group: goodgames-e2e-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: \${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 1
 
       - name: Verify committed Manifest, image seed and all Challenge Quiz blocks
@@ -57,7 +57,8 @@ jobs:
           assert re.search(r"(?m)^category: Web Security$", challenge)
           assert re.search(r"(?m)^lab: goodgames$", challenge)
           assert re.search(r"(?m)^level: medium$", challenge)
-          assert re.search(r"(?m)^tags:\s*\n(?:\s+-\s+\S+\n?)+", challenge)
+          assert re.search(r"(?m)^summary:", challenge)
+          assert re.search(r"(?m)^tags:[ \t]*\n(?:[ \t]+-[ \t]+\S+[^\n]*\n?)+", challenge)
 
           blocks = re.findall(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$", challenge)
           assert blocks, "no Quiz blocks found"
@@ -91,7 +92,7 @@ jobs:
 
       - name: Verify Flag generator is idempotent and preserves Question answers
         env:
-          RELEASE_VERSION: \${{ steps.flag.outputs.version }}
+          RELEASE_VERSION: ${{ steps.flag.outputs.version }}
         run: |
           set -euo pipefail
           python3 scripts/generate_goodgames_release.py --version "$RELEASE_VERSION"
@@ -152,7 +153,7 @@ jobs:
 
       - name: Run independent attacker through SQLi, hash recovery, Host discovery, SSTI and exact Flag
         env:
-          EXPECTED_FLAG: \${{ steps.flag.outputs.expected }}
+          EXPECTED_FLAG: ${{ steps.flag.outputs.expected }}
         run: |
           set -euo pipefail
           docker run --rm --network goodgames-e2e \
