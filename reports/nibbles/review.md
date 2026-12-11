@@ -136,8 +136,9 @@
 本次没有修改 Dockerfile、应用源码、服务配置、运行依赖、权限设置、Flag 初始化或漏洞利用机制。按既有复审规则，文档/Quiz/生成器/工作流调整不改变靶机核心实现；仍由新 PR 工作流执行完整链路，以验证工作流和生成器的当前实现。
 
 - 旧完整链路证据：`https://github.com/10010100111000/AttackBoxModule/actions/runs/46172765294`，对应旧提交，不作为本次修订后的验收结果。
-- 本次 PR 的静态 Quiz、Flag/Manifest 一致性和生成器幂等检查：等待新工作流运行。
-- 本次 PR 的独立攻击端完整 E2E：等待新工作流运行。
+- [Nibbles read-only full-chain E2E #28](https://github.com/10010100111000/AttackBoxModule/actions/runs/48882541998)：**通过**。静态 Quiz/Hint 检查、Flag/Manifest/答案一致性、生成器同版本幂等性、目标与攻击端构建、健康检查，以及从全新实例完成 CMS 上传 → User Flag → sudo monitor → Root Flag 的真实链路均通过。该运行测试的提交为 `c81a6d4990f09dc7f9199c30dcc6cc0fe572e0aa`。
+- [Build and publish lab images #2225](https://github.com/10010100111000/AttackBoxModule/actions/runs/48882542078)：**构建与启动健康检查通过**；PR 阶段未执行发布步骤。
+- `catalog/web-curriculum.json` 已更新 Nibbles 最新 E2E 证据与测试提交；人工浏览器验收状态仍保留 `not_reviewed`。
 - 桌面浏览器的人工后台功能复查：本次未执行。现有健康检查覆盖首页、博客、分类、主题 CSS、jQuery、Atom、Sitemap 和后台登录页；发布、评论、设置等已认证后台变更功能仍未在本轮逐项人工验收。
 - Catalog 的 `manual_validation.status` 仍为 `not_reviewed`，本次不把 CI E2E 误标为人工浏览器验收。
 
@@ -150,6 +151,7 @@
 - Nibbles Flag 生成器：只更新 Flag Quiz 答案。
 - Nibbles E2E 工作流：PR 触发、只读权限、Manifest/Quiz 校验和独立攻击端完整链。
 - Lab README：服务端口、Challenge 范围和自动验收说明。
+- `catalog/web-curriculum.json`：更新最新完整链路 CI 证据与提交 SHA，人工浏览器验收状态不变。
 - 本报告：原题对照、实现边界、Challenge 决策和验证记录。
 
 没有修改其他 Lab、全局规范、靶机核心代码或现有 Flag 值。
