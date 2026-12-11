@@ -1255,69 +1255,80 @@ Active Directory 将当前 VM Gen ID 保存在内存中(以及 AD 数据库中�
 
 图 9-16. 域控制器克隆正在进行中
 
-### 9.3. 只读域控制器( Read-Only Domain Controllers )
+### 9.3 只读域控制器（Read-Only Domain Controller，RODC）
 
-Windows Server 2008 引入的最重要的 Active Directory 功能之一是只读域控制器。将域控制器部署到不受信任的位置一直是 Active Directory 部署中的重大安全风险。域控制器被物理入侵、该域的密码哈希被盗取的风险，以及数据库(*ntds.dit*)被离线修改后重新放回网络的风险，都是必须考虑的重要问题。只读域控制器( Read-Only Domain Controller ,RODC )能够缓解这两种风险。
+Windows Server 2008 引入的一个重要 Active Directory 功能是只读域控制器（Read-Only Domain Controller，RODC）。在安全性无法得到充分保障的位置部署域控制器，一直是 Active Directory 部署中的风险之一。例如，攻击者可能直接接触服务器硬件、窃取域密码哈希，或者离线修改目录数据库（`ntds.dit`），再将修改后的数据库重新放回网络。RODC 的设计就是为了降低这类风险。
 
-默认情况下，RODC 不会在其数据库本地存储任何密码。如果用户向 RODC 进行身份验证，RODC 需要联系上游的可写域控制器(有时称为 *RWDC*)来验证该用户的密码。当然，这也适用于其他带有密码的对象，例如计算机账户和信任账户。通过本节后面讨论的密码复制策略，您可以定义哪些密码允许在 RODC 上本地缓存。您还可以查看 RODC 上当前缓存密码的实时视图。
+默认情况下，RODC 不会在本地数据库中缓存任何密码。如果用户向 RODC 进行身份验证，RODC 需要联系上游的可写域控制器（Read-Write Domain Controller，RWDC），由 RWDC 验证用户凭据。计算机账户和信任账户等其他包含密码的对象也遵循这一原则。
 
-为了确保 RODC 不会影响 Active Directory 林的完整性，所有到 RODC 的复制都是单向的。这意味着，如果有人在 RODC 上进行了更改，Active Directory 不会将该更改复制到其他域控制器。图 9-17 展示了部署了 RODC 的网络中的复制路径。
+管理员可以通过本节后面介绍的密码复制策略（Password Replication Policy，PRP），指定哪些账户的密码允许缓存在 RODC 上。还可以查看某台 RODC 当前已经缓存了哪些账户的密码。
 
-
-
+为了避免 RODC 上的更改影响 Active Directory 林的完整性，复制到 RODC 的数据是单向的。也就是说，即使有人在 RODC 上修改了目录数据，这些更改也不会从 RODC 复制到其他域控制器。图 9-17 展示了部署 RODC 后的复制方向。
 
 ![RODC replication](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663422.webp)
 
-
 图 9-17. RODC 复制
 
-一般来说，我们会在几种场景中看到 RODC 的部署。第一种是在分支机构。分支机构通常是较小的设施，通过广域网( Wide Area Network ,WAN )链路连接到数据中心或其他中心站点。这些 WAN 链路的速度和可靠性差异很大。分支机构的第二个关键特征是域控制器的物理安全无法得到保证。通常，分支机构中的服务器机房仅仅是储物间或其他被改作他用的空间，对于谁可以访问该空间的管控措施非常有限。本书中关于 RODC 的大部分讨论都将聚焦于分支机构。
+RODC 常见的部署场景主要有两种。
 
-第二个场景是只读域控制器( Read-Only Domain Controller ,RODC)在外围网络( Perimeter Network )中的概念。*外围网络*是网络中相对于其余部分被视为不受信任的一部分。许多组织将其面向 Internet 的服务器放置在外围网络中。为了使这些服务器加入域,必须通过防火墙打开大量端口,以至于防火墙常常(准确地)被比作瑞士奶酪。一些组织可能会选择将 RODC 部署到其外围网络中,以充当外围网络中与其并存的服务器的域控制器( Domain Controller ,DC)。使用 RODC 允许本地网络身份验证,同时降低某人入侵域控制器并进行更改以复制回内部网络上的域控制器的风险。但是,你仍然面临内部信息泄露的风险(例如,电话号码、公司汇报结构以及任何其他内部信息)。
+第一种是分支机构。分支机构通常规模较小，通过广域网（Wide Area Network，WAN）连接到数据中心或其他中心站点。WAN 链路的带宽和可靠性可能相差很大。此外，分支机构通常无法保证域控制器所在位置的物理安全：服务器可能放在储物间或其他临时改造的空间内，对能够接触服务器的人缺乏严格管控。本节的大部分内容都会以分支机构部署为例。
 
-在阅读本节时,请记住 RODC 背后的指导设计原则。该原则是 RODC 默认已失陷这一核心假设。如果你想知道 RODC 的某个功能为何以某种方式运行,请花点时间考虑 RODC 被入侵的场景。
+第二种场景是外围网络（Perimeter Network）。外围网络是组织中相对于内部网络被视为不受信任的区域。许多组织会将面向 Internet 的服务器放在外围网络中。为了让这些服务器加入域，通常需要开放大量防火墙端口。部分组织会选择在外围网络中部署 RODC，为其中的服务器提供域身份验证服务。这样既可以支持本地网络身份验证，又能降低外围网络中的域控制器被入侵后，将恶意目录更改复制到内部网络的风险。
+
+不过，RODC 并不能消除信息泄露风险。攻击者仍可能从 RODC 获取电话号码、组织汇报结构以及其他内部目录信息。
+
+阅读本节时，请始终记住 RODC 的一个核心设计原则：**应当假设 RODC 默认已经遭到入侵**。如果某项功能的行为看起来与可写域控制器不同，可以先从这一安全假设出发，理解其设计原因。
 
 #### 先决条件
 
-在继续操作之前，将只读域控制器( Read-Only Domain Controller ,RODC )部署到 Active Directory 安装中时有几项主要先决条件需要考虑。第一项是，林至少必须处于 Windows Server 2003 林功能级别( Forest Functional Level ,FFL )。接下来，根据 Active Directory 站点链接( Site Link )拓扑的确定结果，你的 RODC 所连接的站点中需要有一台可写 Windows Server 2008 域控制器( Domain Controller ,DC )。
+在部署 RODC 之前，需要满足几项主要条件。
 
-请参考图 9-18。如果在 Active Directory 站点和服务( Active Directory Sites and Services )中启用了“桥接所有站点链接”( Bridge all site links )，则 RODC 与 Windows Server 2008 或更高版本的可写域控制器( Read-Write Domain Controller ,RWDC )之间可以相隔超过一个跃点，因此站点 A 中的 RODC 可以与站点 C 中的 Windows Server 2008 RWDC 通信。但是，如果未启用“桥接所有站点链接”，则你需要创建一个包含站点链接 *A - B* 和 *B - C* 的站点链接桥( Site Link Bridge )，或者在站点 B 中部署一台 Windows Server 2008 或更高版本的 RWDC。
+首先，林功能级别（Forest Functional Level，FFL）至少必须达到 Windows Server 2003。其次，根据 Active Directory 站点链接（Site Link）拓扑，RODC 所在站点需要能够连接到运行 Windows Server 2008 或更高版本的可写域控制器。
 
+图 9-18 展示了一个示例拓扑。如果在 Active Directory 站点和服务中启用了“桥接所有站点链接（Bridge all site links）”，RODC 与可写域控制器之间就可以经过多个站点链接。例如，站点 A 中的 RODC 可以连接到站点 C 中的 Windows Server 2008 或更高版本 RWDC。
 
-
+如果没有启用该选项，则需要创建一个包含站点链接 A-B 和 B-C 的站点链接桥（Site Link Bridge），或者直接在站点 B 部署一台 Windows Server 2008 或更高版本的 RWDC。
 
 ![Sample RODC deployment topology](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663423.webp)
 
+图 9-18. RODC 部署拓扑示例
 
-图 9-18. 示例 RODC 部署拓扑
+除了 Active Directory 本身的要求，还应考虑为客户端部署 RODC 兼容性包（RODC Compatibility Pack）。该程序包可以通过 Microsoft 知识库文章 [944043](http://bit.ly/16fQxa1) 下载，文章中也介绍了相关问题。Windows XP、Windows Server 2003 等较早版本的客户端和域控制器可能存在兼容性问题，该程序包可以解决其中一部分问题。本章会在相关位置说明何时可能需要它。
 
-除了这些 Active Directory 要求之外，你还应考虑向客户端部署 RODC 兼容性包( RODC Compatibility Pack )。该程序包可通过 Microsoft 知识库文章 [944043](http://bit.ly/16fQxa1) 下载(该文章中也对其进行了说明)。你可能会遇到 Windows XP 和 Windows Server 2003 客户端及域控制器中的许多兼容性问题和缺陷，而此程序包可解决其中许多问题。在本章中，我们会在适当时提到可能需要此程序包的情形。
-
-> **注意**：在本章中，我们会经常提到 RODC 可以请求复制特定对象的情形。此功能称为*单对象复制*( Replicatesingleobject ,RSO )。单对象复制操作通过修改 `RootDSE` LDAP 条目的 `replicateSingleObject` 操作属性来启动。有关此属性的详细信息，请参阅[此站点](http://bit.ly/WUdAEp)。
+> **注意**：本章会多次提到 RODC 请求复制某个特定对象的情况。这项功能称为*单对象复制（Replicate Single Object，RSO）*。可以通过修改 RootDSE LDAP 条目的 `replicateSingleObject` 操作属性来启动单对象复制。有关该属性的详细信息，请参阅[此处](http://bit.ly/WUdAEp)。
 
 #### 密码复制策略
 
-正如我们简要讨论的，只读域控制器( Read-Only Domain Controller ,RODC )默认不缓存密码。这意味着，如果攻击者从 RODC 获取了活动目录( Active Directory ,AD )数据库的副本，也无法破解任何密码，因为其中没有存储任何密码。不存储任何密码的缺点是，RODC 需要调用可写域控制器( Read-Write Domain Controller ,RWDC )（通常通过广域网( Wide Area Network ,WAN )）来对客户端进行身份验证。当 WAN 中断时，即使本地有域控制器，客户端也无法通过身份验证，此时 RODC 的价值就会降低。
+前面已经介绍过，RODC 默认不会缓存密码。这样，即使攻击者取得了 RODC 的 Active Directory 数据库副本，也不会直接从中获得已缓存的用户密码。
 
-此问题的解决方案是使用*密码复制策略*( Password Replication Policies ,PRPs )。密码复制策略允许您定义哪些用户(和计算机)密码在 RODC 本地缓存，以及哪些密码永远不能缓存。PRPs 通过 Active Directory 中 RODC 计算机账户上的一系列四个链接的多值属性( multivalued attribute )来定义。这些属性包括：
+但这种设计也有代价：RODC 必须通过 WAN 联系 RWDC，才能验证客户端身份。如果 WAN 中断，即使本地部署了域控制器，客户端也可能无法完成身份验证。
+
+密码复制策略（Password Replication Policy，PRP）就是为了解决这一问题。PRP 用于指定哪些用户和计算机账户的密码可以缓存在 RODC 上，以及哪些账户的密码绝对不能缓存。
+
+PRP 通过 RODC 计算机账户上的四个多值属性进行配置：
 
 - **`msDS-RevealOnDemandGroup`**
 
-  这是 RODC 可以为其缓存密码的主体( principal )列表。此列表通常称为*允许*( allowed )列表。
+  保存允许 RODC 缓存密码的主体列表，通常称为*允许列表（Allowed List）*。
 
 - **`msDS-NeverRevealGroup`**
 
-  这是 RODC *永远*不允许为其缓存密码的主体列表。此列表通常称为*拒绝*( denied )列表。
+  保存绝不允许 RODC 缓存密码的主体列表，通常称为*拒绝列表（Denied List）*。
 
 - **`msDS-RevealedList`**
 
-  这是密码当前缓存在 RODC 上的主体列表。它通常称为已透露列表( revealed list )。
+  保存当前密码已经缓存在该 RODC 上的主体列表，通常称为*已透露列表（Revealed List）*。
 
 - **`msDS-AuthenticatedAtDC`**
 
-  这是已通过 RODC 身份验证的主体列表。此列表通常称为 authenticated to 列表或 *Auth-2* 列表。
+  保存已经通过该 RODC 完成身份验证的主体列表，也称为 Authenticated To 列表或 *Auth-2 列表*。
 
-除了这些属性之外，当您在域中部署第一个 RODC 时，还会向 Active Directory 添加两个新的内置组( built-in group )。它们是*允许 RODC 密码复制组*( Allowed RODC Password Replication Group )和*拒绝 RODC 密码复制组*( Denied RODC Password Replication Group )。默认情况下，允许组会添加到 `msDS-RevealOnDemandGroup` 属性，拒绝组会添加到 `msDS-NeverRevealGroup` 属性。默认情况下，允许组没有成员，但拒绝组有多个成员：
+在域中部署第一台 RODC 时，Active Directory 还会添加两个内置组：
+
+- *Allowed RODC Password Replication Group*
+- *Denied RODC Password Replication Group*
+
+默认情况下，允许组会加入 `msDS-RevealOnDemandGroup`，拒绝组会加入 `msDS-NeverRevealGroup`。允许组默认没有成员，而拒绝组包含多个成员：
 
 - Cert Publishers
 - Domain Admins
@@ -1325,9 +1336,9 @@ Windows Server 2008 引入的最重要的 Active Directory 功能之一是只读
 - Enterprise Domain Controllers
 - Enterprise Read-Only Domain Controllers
 - Schema Admins
-- *krbtgt* 账户
+- `krbtgt` 账户
 
-除了这些组和账户之外，默认情况下还有几个组会添加到 `msDS-NeverRevealGroup` 属性：
+此外，以下组也会默认加入 `msDS-NeverRevealGroup`：
 
 - Account Operators
 - Administrators
@@ -1335,280 +1346,306 @@ Windows Server 2008 引入的最重要的 Active Directory 功能之一是只读
 - Denied RODC Password Replication Group
 - Server Operators
 
-所有这些组通常都包含高度受信任的用户账户，因此，你不应冒险将这些密码缓存在只读域控制器( Read-Only Domain Controller ,RODC )上，以免密码泄露。因此，我们不建议将这些组从默认拒绝复制组( Default Denied Replication Group )或 `msDS-NeverRevealGroup` 属性中移除。
+这些组通常包含高度受信任的账户，不应冒险将其密码缓存在 RODC 上。因此，不建议从默认拒绝组或 `msDS-NeverRevealGroup` 中移除这些组。
 
-为了让 RODC 能够在不与可写域控制器( Writable Domain Controller )通信的情况下颁发 Kerberos 服务票证( Kerberos Service Ticket )，RODC 需要在本地缓存所涉及的用户账户和计算机账户的密码。请务必记住这一点，因为你需要同时规划用户账户和计算机账户的密码缓存。除了用户之外，你还需要考虑 RODC 所在站点的服务器或其他计算机上正在使用的任何服务账户( Service Account )。
+还需要注意，RODC 为客户端签发 Kerberos 服务票据时，可能需要在本地缓存相关用户和计算机账户的密码。因此，规划密码缓存时不能只考虑用户账户，还要考虑计算机账户，以及 RODC 所在站点中的服务器和其他计算机上使用的服务账户。
 
-在规划 RODC 部署时，你需要仔细考虑如何设置密码复制策略( Password Replication Policy ,PRP )。根据你选择的途径，你可能需要投入精力更新用户预配流程( User Provisioning Process )，以使密码复制策略保持最新。在规划密码复制策略时，我们预计大多数组织会采用以下三种策略：
+规划 RODC 部署时，必须仔细考虑 PRP 的管理方式。根据选择的策略，可能需要修改用户预配流程，以便持续维护密码复制策略。常见的策略大致有三种：
 
 - **不缓存密码**
 
-  在此方案中，RODC 不会缓存任何密码，而只是充当只读目录，在身份验证过程中充当代理。如果你考虑在外围网络( Perimeter Network )方案中部署 RODC，那么在为这些 RODC 定义密码复制策略时，这很可能就是你将采用的途径。这是最安全的配置，也是默认配置。无需管理策略或组。
+  RODC 不缓存任何密码，只提供只读目录访问，并在身份验证过程中充当代理。如果在外围网络中部署 RODC，这通常是更合适的选择。它是最安全的配置，也是默认配置，无需额外维护允许列表或拒绝列表。
 
 - **缓存几乎所有密码**
 
-  如果你希望减少管理开销并最大限度地容忍 WAN 故障，那么这可能就是你的密码复制策略应采用的方案。如果你对 RODC 的物理安全有顾虑，我们不建议选择此策略。只有当用户或计算机通过某个特定 RODC 登录后，或者密码被手动复制到该 RODC 后，密码才会缓存在该 RODC 上。
+  这种方式可以减少管理工作，并提高 WAN 中断时的可用性。但如果 RODC 所在位置的物理安全无法得到保证，就不建议采用该策略。需要注意，账户密码只有在用户或计算机通过该 RODC 登录，或者管理员手动将密码复制到该 RODC 后，才会实际缓存在本地。
 
 - **有限缓存密码**
 
-在此场景中，你将按每个只读域控制器( Read-Only Domain Controller ,RODC )为单位，定义哪些密码可由 RODC 缓存。该列表通常反映 RODC 所服务站点中的用户和计算机列表。在这种情况下，你需要设计一个流程来管理每个 RODC 的列表。建议将此流程与用户预配流程集成。除了用户预配流程之外，还需要接入一个用于管理计算机帐户的机制。为此场景进行规划时，不要忘记考虑在不同站点之间移动的用户。
+  在这种方案中，管理员需要分别为每台 RODC 指定允许缓存密码的账户。通常，这些账户对应于该 RODC 所服务站点中的用户和计算机。因此，需要建立流程维护每台 RODC 的允许列表，并最好将其集成到用户预配流程中。同时，还需要考虑计算机账户的管理，以及用户在不同站点之间移动的情况。
 
 ##### 管理密码复制策略
 
-活动目录用户和计算机( Active Directory Users and Computers ,ADUC)工具提供了一个属性页,可用于管理只读域控制器( Read-Only Domain Controller ,RODC)的密码复制策略( Password Replication Policy ,PRP),也可用于查看已公开列表和已通过身份验证的列表。图 9-19显示了新 RODC 的默认设置。此处显示的列表可通过在 ADUC 中右键单击该域控制器( Domain Controller ,DC)的计算机帐户并选择"属性"来访问。
+Active Directory 用户和计算机（Active Directory Users and Computers，ADUC）提供了专门的属性页，用于管理 RODC 的密码复制策略，并查看已透露列表和已通过身份验证的列表。
+
+图 9-19 展示了新 RODC 的默认设置。可以在 ADUC 中右键单击该域控制器的计算机账户，打开其属性并查看相应选项卡。
 
 ![ADUC Password Replication Policy tab](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663424.webp)
 
-图 9-19. ADUC 的密码复制策略选项卡
+图 9-19. ADUC 中的密码复制策略选项卡
 
-单击"添加",即可将用户、组和计算机添加到此列表中。单击"添加"后,ADUC 会提示你允许或拒绝所选对象的复制,如图 9-20所示。
+单击“添加”后，可以选择用户、组或计算机，并指定允许还是拒绝在该 RODC 上复制其密码。图 9-20 展示了添加对象时的选择界面。
 
 ![Adding to the password replication policy lists](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663425.webp)
 
-图 9-20. 向密码复制策略列表中添加对象
+图 9-20. 向密码复制策略列表添加对象
 
-单击图 9-19中的"高级"按钮,将打开一个对话框,可用于检查 `msDS-RevealedList` 和 `msDS-AuthenticatedAtDC` 属性。图 9-21顶部的下拉列表可在要显示的属性之间切换。"其密码存储在此只读域控制器上的帐户"显示 `msDS-RevealedList` 属性,"已通过此只读域控制器身份验证的帐户"显示 `msDS-AuthenticatedAtDC` 属性。如果单击图 9-21所示对话框左下角的"导出"按钮,可以将所显示的数据保存为逗号分隔值( comma-separated values ,CSV)列表。
+单击图 9-19 中的“高级”按钮，可以查看 `msDS-RevealedList` 和 `msDS-AuthenticatedAtDC` 属性。
 
-图 9-21所示的高级对话框还可以确定哪些帐户的密码可由 RODC 缓存。当某个帐户的密码缓存行为与预期不符时,此功能对故障排除非常有用。图 9-22显示了若干用户的"最终策略"选项卡。
+高级对话框顶部的下拉列表用于切换显示的属性：
+
+- “其密码存储在此只读域控制器上的帐户”对应 `msDS-RevealedList`。
+- “已通过此只读域控制器身份验证的帐户”对应 `msDS-AuthenticatedAtDC`。
+
+还可以单击图 9-21 左下角的“导出”按钮，将当前列表保存为逗号分隔值（Comma-Separated Values，CSV）文件。
 
 ![Viewing the revealed list](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663426.webp)
 
 图 9-21. 查看已透露列表
 
-可为账户显示几种不同的结果策略设置。显示“允许”的账户定义在 `msDS-RevealOnDemandGroup` 列表中。显示“拒绝(显式)”的账户定义在 `msDS-NeverRevealGroup` 列表中。最后，显示“拒绝(隐式)”的账户未定义在任一列表中，因此不允许缓存其密码，因为只读域控制器( Read-Only Domain Controller ,RODC )的默认行为是不缓存给定账户的密码。请注意，如图 9-22所示，可为用户和计算机计算结果策略。
+高级对话框还可以计算某个账户最终适用的密码复制策略。这在账户密码缓存行为与预期不符时尤其有用。图 9-22 展示了若干用户的“最终策略”选项卡。
 
+最终策略可能显示以下结果：
 
+- **允许（Allowed）**：该账户由 `msDS-RevealOnDemandGroup` 中的允许列表决定。
+- **拒绝（显式）（Denied，Explicit）**：该账户由 `msDS-NeverRevealGroup` 中的拒绝列表明确禁止。
+- **拒绝（隐式）（Denied，Implicit）**：该账户既没有出现在允许列表中，也没有出现在拒绝列表中。由于 RODC 默认不缓存账户密码，因此最终结果仍然是拒绝。
 
+请注意，最终策略可以分别针对用户账户和计算机账户进行计算。
 
 ![Resultant password replication policy](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663427.webp)
 
+图 9-22. 最终密码复制策略
 
-图 9-22. 结果密码复制策略
+##### 管理丢失的 RODC
 
-##### 管理只读域控制器( Read-Only Domain Controller ,RODC)的丢失
+如果 RODC 被盗，或者保存其数据库的驱动器遭到物理入侵，按照最佳实践，应立即重置所有曾在该 RODC 上缓存密码的账户密码。
 
-如果 RODC 被盗——或者更具体地说，保存数据库的驱动器遭到物理入侵或被盗——按照最佳做法，你应立即重置在该 RODC 上缓存的密码。
+可以通过 ADUC 删除 Domain Controllers OU 中对应的 RODC 计算机账户来启动这一操作。尝试删除该计算机账户时，系统会显示图 9-23 所示的对话框，并允许你选择重置用户、计算机或两者的密码。
 
-执行此任务所用的 Active Directory 用户和计算机( Active Directory Users and Computers ,ADUC)用户界面，可通过从 Domain Controllers 组织单位( Organizational Unit ,OU)中删除该 RODC 的计算机账户来访问。如果尝试删除该计算机账户，系统会显示图 9-23所示的对话框。在此对话框中，你可以选择重置用户、计算机或两者的密码。虽然该对话框默认只重置用户密码，但请记住，计算机是一种特殊类型的用户账户，它们也有密码。攻击者可以使用计算机的账户和密码向你的域进行身份验证。
+虽然该对话框默认只重置用户密码，但不要忽略计算机账户。计算机账户本身也是一种特殊的用户账户，也拥有密码。攻击者同样可能利用计算机账户及其密码向域进行身份验证。
 
-> **警告**：务必留意图 9-23中的警告。不重置密码会带来安全风险,因此我们不建议您为了方便而选择不重置密码。不过,我们建议您停下来思考一下,重置站点中所有已缓存用户密码会带来什么影响。这将导致无法登录的用户拨打服务台电话,而对于服务账户,则会导致服务无法启动。
+> **警告**：不要为了方便而跳过密码重置。未重置缓存密码会带来安全风险。不过，在执行操作之前，也应考虑重置该站点所有已缓存用户密码的影响：用户可能无法登录，需要联系服务台；使用这些账户的服务也可能无法启动。
 
-重置计算机密码后,这些计算机将无法通过域身份验证。您需要亲自前往每台工作站,或者如果您能够集中获取每台计算机的本地管理员凭据,则可以使用 *netdom* 或 *nltest* 等工具编写脚本解决方案。
-
-
-
+重置计算机账户密码后，相应计算机将无法再通过域身份验证。你需要逐台访问这些工作站，或者在能够集中取得其本地管理员凭据的情况下，使用 `netdom` 或 `nltest` 等工具编写脚本完成修复。
 
 ![Deleting an RODC computer account](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663428.webp)
 
-
 图 9-23. 删除 RODC 计算机账户
 
-虽然并非必须,但我们强烈建议您导出受影响账户的 CSV 列表,以便您跟进服务台和其他支持团队。重置用户和计算机密码无疑会带来巨大的痛苦,因此在规划整体 RODC 部署时,应将此场景纳入规划。
+虽然不是强制要求，但强烈建议导出受影响账户的 CSV 列表，以便后续与服务台和其他支持团队协调。重置用户和计算机密码可能带来较大的运维影响，因此在设计 RODC 部署方案时，就应将这一故障场景纳入计划。
 
 #### 客户端登录过程
 
-至此，我们已经讨论了只读域控制器( Read-Only Domain Controller ,RODC )上的密码缓存以及如何控制此缓存，但尚未探讨 RODC 如何从可写域控制器获取密码并在本地缓存。在本节中，我们将不仅了解密码如何在本地缓存，还会探讨涉及 RODC 时域控制器与客户端之间通信的整体流程。
+前面介绍了 RODC 的密码缓存以及如何控制缓存范围，但还没有详细说明 RODC 如何从可写域控制器获取密码并将其保存在本地。本节将介绍密码缓存过程，以及 RODC 参与身份验证时客户端和域控制器之间的通信流程。
 
-贯穿本节，你应牢记 RODC 与其可写对应物之间的一个关键区别（我们也会频繁提及）：每个 RODC 都有其独立的 *krbtgt* 账户。域 *krbtgt* 账户是域控制器用于加密 Kerberos 票据的凭据，一旦你掌握了这些凭据，便对森林拥有无穷的控制力。因此，每个 RODC 都维护一个单独的 *krbtgt* 账户，命名格式为 *krbtgt_<编号>*，其中 *<编号>* 是唯一的数字。RODC 仅在本地存储其专属 *krbtgt* 账户的密码。而可写域控制器则在其数据库中存储每个 *krbtgt* 账户的密码。
+首先需要了解 RODC 与可写域控制器之间的一项重要区别：**每台 RODC 都拥有独立的 `krbtgt` 账户**。
 
-要确定与特定 RODC 关联的 *krbtgt* 账户，你可以检查 RODC 计算机账户上的 `msDS-KrbTgtLink` 属性，或 *krbtgt* 账户上的 `msDS-krbTgtLinkBL` 属性。
+域级别的 `krbtgt` 账户凭据用于加密 Kerberos 票据。如果攻击者获得该凭据，就可能对域安全造成严重影响。因此，每台 RODC 都会拥有一个单独的 `krbtgt` 账户，命名格式为 `krbtgt_<编号>`，其中编号是唯一值。RODC 只在本地保存其专属 `krbtgt` 账户的密码，而可写域控制器会在数据库中保存每台 RODC 对应的 `krbtgt` 密码。
 
-让我们以图 9-24所描述的情形作为后续讨论的基础。图 9-24包含四个角色：
+要确定某台 RODC 对应的 `krbtgt` 账户，可以查看 RODC 计算机账户上的 `msDS-KrbTgtLink` 属性，或者查看 `krbtgt` 账户上的 `msDS-krbTgtLinkBL` 属性。
 
-- **RWDC01**
+下面以图 9-24 中的网络拓扑为例：
 
-  这是位于数据中心的可写域控制器。
-
-- **RODC01**
-
-  这是位于分支机构的只读域控制器。
-
-- **用户 Brian**
-
-  这是即将登录并访问服务的用户。
-
-- **计算机 PC01**
-
-  这是用户 *Brian* 的工作站。
-
-
-
+- **RWDC01**：位于数据中心的可写域控制器。
+- **RODC01**：位于分支机构的只读域控制器。
+- **用户 Brian**：即将登录并访问服务的用户。
+- **计算机 PC01**：Brian 使用的工作站。
 
 ![Sample network topology](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663429.webp)
 
-
 图 9-24. 示例网络拓扑
 
-假设第一步是我们的机器 *PC01* 向域进行身份验证。接下来将执行以下步骤：
+首先，假设计算机 *PC01* 需要向域进行身份验证。过程如下：
 
-1. 首先，*PC01* 会联系 *RODC01* 并提供 Kerberos 身份验证服务请求（即 *KRB_AS_REQ* 数据包）。
+1. *PC01* 联系 *RODC01*，并发送 Kerberos 身份验证服务请求，即 `KRB_AS_REQ`。
+2. *RODC01* 收到请求后，检查本地数据库，确认是否已经缓存 *PC01* 的密码。本例假设尚未缓存。
+3. 由于本地没有该密码，*RODC01* 必须联系 *RWDC01*，并将收到的 `KRB_AS_REQ` 转发给它。
+4. *RWDC01* 生成 Kerberos 身份验证服务响应（`KRB_AS_REP`），并将其返回给 *RODC01*。
+5. *RODC01* 将响应转发给 *PC01*，完成此次计算机身份验证。同时，*RWDC01* 会更新 *RODC01* 的 Auth-2 列表（`msDS-AuthenticatedAtDC`），将 *PC01* 加入其中。
 
-2. 当 *RODC01* 收到 *KRB_AS_REQ* 后，它会检查本地数据库，看是否已在本地缓存了 *PC01* 的密码。在此示例中，我们假设实际上并未缓存。
+此时，*PC01* 已获得由域级别 `krbtgt` 账户签名的有效票据授予票据（Ticket-Granting Ticket，TGT）。完成上述步骤后，*RODC01* 还会尝试执行两个额外操作，以便在本地缓存 *PC01* 的密码：
 
-3. 由于 *RODC01* 本地未缓存密码，它必须联系 *RWDC01* 并提供其收到的 Kerberos 认证服务请求( Kerberos Authentication Service Request ,KRB_AS_REQ )。
+6. *RODC01* 向 *RWDC01* 请求将 *PC01* 的凭据复制到本地。
+7. *RWDC01* 检查密码复制策略，确认是否允许 *RODC01* 缓存 *PC01* 的密码。如果允许，就将密码复制到 *RODC01*，并更新其已透露列表（`msDS-RevealedList`），将 *PC01* 加入其中。
 
-4. *RWDC01* 将生成 Kerberos 认证服务回复( Kerberos Authentication Service Reply ,KRB_AS_REP )，并将其转发回 *RODC01*。
+> **注意**：为什么 *RWDC01* 还要检查 PRP，而不是直接接受 RODC 的密码复制请求？因为设计上必须假设 RODC 已经遭到入侵。攻击者可能已经修改了 RODC 本地的密码复制策略，偷偷将其他账户加入允许列表。因此，最终的策略检查必须由可写域控制器执行。
 
-5. *RODC01* 接着会将该回复提供给 *PC01*，完成认证请求。*RWDC01* 还会更新 *RODC01* 的 Auth-2 列表( Auth-2 list )(`msDS-AuthenticatedAtDC`)，以便将 *PC01* 包含在该列表中。
+接下来，来看用户 *Brian* 登录其工作站的过程。假设前面针对计算机 *PC01* 的七个步骤已经成功完成。
 
-   此时，*PC01* 已拥有由域 *krbtgt* 账户签名的有效 Kerberos 票据授予票据( Ticket-Granting Ticket ,TGT)。在第 5 步之后，*RODC01* 将启动两个额外步骤，以尝试在本地缓存密码：
+1. Brian 在 *PC01* 上提供自己的凭据，*PC01* 随后向 *RODC01* 发送针对 Brian 的 `KRB_AS_REQ`。
+2. *RODC01* 检查本地数据库，确认 Brian 的密码是否已经缓存。本例假设尚未缓存。
+3. *RODC01* 联系 *RWDC01*，并转发收到的 `KRB_AS_REQ`。
+4. *RWDC01* 生成 `KRB_AS_REP`，并将其返回给 *RODC01*。
+5. *RODC01* 将响应转发给 *PC01*，完成 Brian 的身份验证请求。*RWDC01* 同时更新 *RODC01* 的 Auth-2 列表（`msDS-AuthenticatedAtDC`），将 Brian 加入其中。
 
-6. *RODC01* 将向 *RWDC01* 提交请求，以将 *PC01* 的凭据复制到 *RODC01*。
+此时，Brian 已获得由域级别 `krbtgt` 账户签名的有效 TGT。随后，*RODC01* 会再次执行前面介绍的密码复制步骤，尝试将 Brian 的密码缓存到本地。
 
-7. *RWDC01* 将验证密码复制策略( Password Replication Policy )是否允许 *RODC01* 缓存 *PC01* 的密码，并将密码复制到 *RODC01*。*RWDC01* 还会更新 *RODC01* 的已揭示列表( revealed list )(`msDS-RevealedList`)，以便将 *PC01* 包含在内。
+但此时 Brian 的登录过程还没有完成。他还需要获得访问 *PC01* 所需的 Kerberos 服务票据（Service Ticket）。当 *PC01* 向 *RODC01* 发送包含 Brian 的 TGT 的 `KRB_TGS_REQ` 时，问题就出现了：该 TGT 使用域级别的 `krbtgt` 账户加密，而这个账户的密码不会缓存在 RODC 上。因此，*RODC01* 无法解密该 TGT。
 
-> **注意**：在查看步骤 7 时，您可能会想：为什么 *RWDC01* 要检查密码复制策略( Password Replication Policy ,PRP)，而不是假定 *RODC01* 既然请求了密码就可以缓存它？原因在于，我们必须假定 *RODC01* 已遭入侵，并且作为该事件的一部分，*RODC01* 上的密码复制策略本地副本可能已被修改，其他账户可能被偷偷添加到 PRP 允许列表中。
+接下来会发生以下过程：
 
-现在让我们来看用户 *Brian* 登录其计算机的过程。我们当然假定前七个步骤已成功完成。以下是 Brian 尝试登录其计算机时所采取的步骤：
+1. *PC01* 向 *RODC01* 发送 `KRB_TGS_REQ`，请求 Brian 访问 *PC01* 所需的服务票据。请求中包含前面获得的 Brian 的 TGT。
+2. *RODC01* 无法解密该 TGT，因为它使用域级别的 `krbtgt` 账户加密。
+3. *RODC01* 将 `KRB_TGS_REQ` 转发给 *RWDC01*，后者使用 `KRB_TGS_REP` 响应。
+4. *RODC01* 收到有效的 `KRB_TGS_REP` 后，并不会直接将其转发给 *PC01*，而是向 *PC01* 返回一个错误。
 
-1. Brian 将其凭据提供给 *PC01*，然后 *PC01* 为用户 *Brian* 向 *RODC01* 发送一个 *KRB_AS_REQ*。
-2. 当 *RODC01* 收到该 *KRB_AS_REQ* 时，它会检查本地数据库，看是否已在本地缓存 Brian 的密码。在本例中，我们假定实际上并未缓存。
-3. 由于 *RODC01* 未在本地缓存密码，它必须联系 *RWDC01* 并提供其收到的 *KRB_AS_REQ*。
-4. *RWDC01* 将生成一个 *KRB_AS_REP* 并将其转发回 *RODC01*。
-5. *RODC01* 随后会将该回复提供给 *PC01*，从而完成用户 *Brian* 的身份验证请求。*RWDC01* 还会更新 *RODC01* 的 Auth-2 列表(`msDS-AuthenticatedAtDC`)，将用户 *Brian* 包含在该列表中。
+   > **注意**：*RODC01* 返回的 Kerberos 错误会告知 *PC01*，Brian 的 TGT 已经过期。
 
-此时，用户 *Brian* 拥有一个由域 *krbtgt* 账户签名的有效 Kerberos 票据授予票据( Ticket-Granting Ticket ,TGT)。在步骤 5 之后，*RODC01* 将启动之前的步骤 6 和步骤 7，只不过这次 *RODC01* 将尝试在本地缓存用户 *Brian* 的密码。
+5. *PC01* 为 Brian 重新构造一个 `KRB_AS_REQ`，并将其发送给 *RODC01*。
+6. 此时，*RODC01* 已经缓存了 Brian 的密码，因此可以在本地生成新的 `KRB_AS_REP`，为 Brian 创建新的 TGT。这个新 TGT 使用 *RODC01* 自己的 `krbtgt` 账户加密，然后返回给 *PC01*。
+7. *PC01* 再次向 *RODC01* 发送 `KRB_TGS_REQ`，这次包含的是新 TGT。
+8. *RODC01* 能够解密新 TGT，并生成 `KRB_TGS_REP`，其中包含 Brian 访问 *PC01* 所需的服务票据。
 
-然而，非常重要的一点是，用户 *Brian* 的登录过程尚未完成！在 Brian 可以使用其工作站之前，他必须获取用于 *PC01* 的 Kerberos 服务票据( Service Ticket ,TGS)。继续我们的示例，当 *PC01* 为用户 *Brian* 向 *RODC01* 发送 TGS 票据时，*RODC01* 将无法解密该 TGT，因为该 TGT 是使用域 *krbtgt* 账户加密的，而该账户的密码*从不*缓存在只读域控制器( Read-Only Domain Controller ,RODC)上。以下步骤显示了 *Brian* 获取用于 *PC01* 的 TGS 票据的过程：
+> **注意**：如果可写域控制器收到一张由 RODC 加密的 TGT，会发生什么？每台 RODC 对应的 `krbtgt` 账户都会复制到域中的所有可写域控制器，因此 RWDC 能够解密由 RODC 加密的 Kerberos 票据。TGT 头部包含未加密的信息，RWDC 可以据此判断应使用哪台 RODC 的 `krbtgt` 账户进行解密。
 
-1. *PC01* 为用户 *Brian* 访问 *PC01* 向 *RODC01* 发送一个 *KRB_TGS_REQ*。该 *KRB_TGS_REQ* 包含来自上一示例的 *Brian* 的 TGT。
+完成上述步骤后，Brian 就可以正常使用 *PC01*。在之后的登录过程中，获取服务票据的流程会简单得多：
 
-2. *RODC01* 无法解密 TGS 请求中包含的 TGT，因为该 TGT 是使用域 *krbtgt* 账户加密的。
+1. *PC01* 向 *RODC01* 发送 `KRB_TGS_REQ`，请求 Brian 访问 *PC01* 所需的服务票据。请求中包含由 *RODC01* 加密的 Brian 的 TGT。
+2. *RODC01* 解密 TGT，并生成包含相应服务票据的 `KRB_TGS_REP`。
 
-3. *RODC01* 将 *KRB_TGS_REQ* 传输到 *RWDC01*，后者使用 *KRB_TGS_REP* 进行回复。
+这个过程说明了为什么必须同时规划用户密码和计算机密码的缓存。用户身份验证要成功，RODC 需要具备用户和计算机账户的相应凭据。如果其中任意一个密码没有缓存，就需要通过 WAN 联系可写域控制器。WAN 不可用时，用户登录就可能失败。
 
-4. *RODC01* 接收到有效的 *KRB_TGS_REP*。*RODC01* 并不将 *KRB_TGS_REP* 转发给 *PC01*,而是向 *PC01* 发送一个错误。
-
-   > **注意**：*RODC01* 发送给 *PC01* 的特定 Kerberos 错误会告知 *PC01*,用户 *Brian* 的票据授予票据( Ticket-Granting Ticket ,TGT )已过期。
-
-5. *PC01* 为用户 *Brian* 准备新的 *KRB_AS_REQ*,并将其发送给 *RODC01*。
-
-6. 由于 *RODC01* 现在已缓存用户 *Brian* 的凭据,*RODC01* 能够在本地构造新的 *KRB_AS_REP*(从而为 Brian 生成新的 TGT),使用 *RODC01* 本地的 *krbtgt* 账户对其加密,并将其发送给 *PC01*。
-
-7. *PC01* 为用户 *Brian* 向 *RODC01* 发送新的 *KRB_TGS_REQ*,这次包含 *Brian* 的新 TGT。
-
-8. *RODC01* 能够解密 *KRB_TGS_REQ* 中的 TGT,并构造一个 *KRB_TGS_REP*,其中包含允许用户 *Brian* 使用 *PC01* 的服务票据。
-
-> **注意**：你可能想知道，如果读写域控制器( Read-Write Domain Controller ,RWDC)收到由只读域控制器( Read-Only Domain Controller ,RODC)加密的票证授予票证( Ticket Granting Ticket ,TGT)，会发生什么。每个 RODC 的 *krbtgt* 账户都会复制到域中的所有 RWDC，因此 RWDC 可以解密由 RODC 加密的 Kerberos 票证。TGT 的头部包含未加密的信息，使 RWDC 能够确定解密消息时应使用哪个 RODC 的 *krbtgt* 账户。
-
-完成这些步骤后，用户 *Brian* 就能够使用 *PC01*。在用户 *Brian* 后续登录 *PC01* 的过程中，获取服务票证( Service Ticket ,TGS)的步骤要简单得多：
-
-1. *PC01* 向 *RODC01* 发送 *KRB_TGS_REQ*，以便用户 *Brian* 访问 *PC01*。该 *KRB_TGS_REQ* 包含 *Brian* 的 TGT，而该 TGT 已由 *RODC01* 加密。
-2. *RODC01* 解密 *KRB_TGS_REQ* 中的 TGT，并构造一个 *KRB_TGS_REP*，其中包含允许用户 *Brian* 使用 *PC01* 的服务票证。
-
-审阅这些示例后，你可能已经开始注意到在 RODC 上同时缓存用户密码和计算机密码的重要性。用户身份验证要成功，RODC 必须同时拥有用户和计算机的密码。如果其中任一密码不存在，RODC 就需要通过广域网( Wide Area Network ,WAN)与可写域控制器( Writable Domain Controller )通信。如果 WAN 不可用，用户登录将失败。
-
-> **警告**：只读域控制器( RODC )联系的可写域控制器( writable domain controller ,DC)必须运行 Windows Server 2008 或更高版本。如果只有 Windows Server 2003 域控制器可用,则登录请求将失败。
+> **警告**：RODC 联系的可写域控制器必须运行 Windows Server 2008 或更高版本。如果环境中只有 Windows Server 2003 域控制器可用，登录请求就会失败。
 
 ##### 填充密码缓存
 
-由于经只读域控制器（Read-Only Domain Controller，RODC）处理的登录能否成功，完全取决于广域网（Wide Area Network，WAN）——更准确地说,是取决于是否有 Windows Server 2008 或更新版本的可写域控制器——是否可用,因此你可能需要预先填充 RODC 的密码缓存。你可以使用图 9-21中所示的"预填充密码"按钮来预先填充密码缓存。单击此按钮后,你可以在 Active Directory 中搜索用户和计算机。选择了要预先填充缓存的用户和计算机之后,系统会显示一个类似于图 9-25的确认对话框。
+由于 RODC 的登录能力取决于 WAN 是否可用，更准确地说，取决于能否联系运行 Windows Server 2008 或更高版本的可写域控制器，因此在部署时可能需要预先填充 RODC 的密码缓存。
 
-如果出现任何错误,系统会显示一个类似于图 9-26的对话框,向你提示这些错误。所有密码成功预先填充的安全主体( Principal )都会出现在图 9-21所示的列表中。
+可以使用图 9-21 中的“预填充密码”按钮执行此操作。单击按钮后，可以在 Active Directory 中搜索用户和计算机，并选择希望预先缓存密码的对象。确认后，系统会显示类似图 9-25 的对话框。
 
-使用 repadmin 管理缓存密码
+如果预填充过程中出现错误，系统会显示类似图 9-26 的错误信息。成功预填充密码的安全主体会出现在图 9-21 所示的列表中。
 
-Windows Server 2008 及更新版本附带的 *repadmin* 工具包含多个开关,可用于管理 RODC 的密码缓存。你可以使用 */rodcpwdrepl* 开关来指定一个或多个用户或计算机,让 RODC 立即请求复制其密码。此命令的语法(全部写在一行中)为:**`repadmin /rodcpwdrepl`** *`<RODC> <Hub DC> <user/computer distinguished name 1> <[user/computer distinguished name 2]...`***`>`**
+**使用 repadmin 管理缓存密码**
 
-例如,如果你要将用户 *bdesmond* 的密码从名为 *K8DEVDC01* 的可写域控制器(Read-Write Domain Controller,RWDC)复制到名为 *K8DEVRODC01* 的 RODC,可以运行:**`repadmin `****`/rodcpwdrepl`** *`K8DEVRODC01 `**`K8DEVDC01 cn=bdesmond,cn=users,`**`dc=k8dev01,dc=brianlab,`**`dc=local`*
+Windows Server 2008 及更高版本附带的 `repadmin` 工具提供了多个开关，用于管理 RODC 的密码缓存。
 
-还可以使用 *repadmin* 将 `msDS-AuthenticatedAtDC` 中的所有用户和/或计算机复制到 `msDS-RevealOnDemand` 列表中的某个组( Group )。若要运行此命令，必须使用以下语法指定只读域控制器( Read-Only Domain Controller ,RODC)和组：*repadmin /prp move* *`<RODC> <Group Name>`*。组名属性需要组的 `sAMAccountName` 值；如果找不到该组，将在域中的 Users 容器下创建它。如果要将 *K8DEVRODC01* 的 Auth-2 列表中的所有用户移动到名为 *RODC01-Allow* 的组，可以运行 *repadmin /prp move K8DEVRODC01 RODC01-Allow*。如果只想添加用户或计算机，可以追加 */users_only* 或 */comps_only* 开关。
+可以使用 `/rodcpwdrepl` 开关，指定一个或多个用户或计算机，让 RODC 立即请求复制相应密码。命令语法如下：
 
-本章介绍的其他几乎所有密码复制策略( Password Replication Policy ,PRP)管理任务都可以使用 *repadmin* 完成。可以运行 *repadmin /prp /?* 获取 *repadmin* 中与 PRP 相关的功能的完整列表。
+~~~
+repadmin /rodcpwdrepl <RODC> <Hub DC> <user/computer distinguished name 1> <[user/computer distinguished name 2]...>
+~~~
 
+例如，要将用户 *bdesmond* 的密码从名为 *K8DEVDC01* 的 RWDC 复制到 *K8DEVRODC01*，可以运行：
 
+~~~
+repadmin /rodcpwdrepl K8DEVRODC01 K8DEVDC01 cn=bdesmond,cn=users,dc=k8dev01,dc=brianlab,dc=local
+~~~
 
+还可以使用 `repadmin`，将 `msDS-AuthenticatedAtDC` 中的用户和/或计算机移动到 `msDS-RevealOnDemandGroup` 指定的组中。命令语法如下：
+
+~~~
+repadmin /prp move <RODC> <Group Name>
+~~~
+
+这里的组名使用组的 `sAMAccountName`。如果找不到指定组，工具会在域的 Users 容器下创建该组。
+
+例如，要将 *K8DEVRODC01* 的 Auth-2 列表中的所有用户移动到 *RODC01-Allow* 组，可以运行：
+
+~~~
+repadmin /prp move K8DEVRODC01 RODC01-Allow
+~~~
+
+如果只希望移动用户或计算机，可以分别追加 `/users_only` 或 `/comps_only`。
+
+本章介绍的其他大多数 PRP 管理任务也可以通过 `repadmin` 完成。运行以下命令可以查看完整的 PRP 参数列表：
+
+~~~
+repadmin /prp /?
+~~~
 
 ![Password cache prepopulation confirmation](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663430.webp)
 
-
 图 9-25. 密码缓存预填充确认
-
-
-
 
 ![Password prepopulation errors](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663431.webp)
 
-
 图 9-26. 密码预填充错误
 
-#### 只读域控制器( RODC )与写入请求
+#### RODC 与写入请求
 
-只读域控制器( RODC )内置了大量特殊逻辑,用于处理其从客户端接收的写入请求。最明显且常见的写入操作示例或许是用户或计算机的密码更改请求。其他常见示例包括动态 DNS 注册以及对登录时间戳信息的更新。
+RODC 包含大量专门的逻辑，用于处理从客户端收到的写入请求。最常见的例子是用户或计算机更改密码；其他例子还包括动态 DNS 注册，以及更新登录时间戳等属性。
 
 ##### 用户密码更改
 
-当用户更改密码时,RODC 的行为取决于用户所使用的密码更改机制(如 Kerberos 或 LDAP)以及客户端的操作系统。我们以最常见的场景为例:用户在工作站上按下 Ctrl-Alt-Delete,并选择“更改密码”选项。
+用户更改密码时，RODC 的处理方式取决于所使用的密码更改机制（例如 Kerberos 或 LDAP）以及客户端操作系统版本。
 
-运行 Windows Vista 及更高版本(以及 Windows Server 2008 及更高版本)的客户端将尝试通过 Kerberos 进行密码更改。当 RODC 收到 Kerberos 密码更改请求时,会将其转发至可写域控制器。RODC 还会立即请求该可写域控制器( RWDC )将该用户的密码复制到 RODC。随后,RWDC 将按照前面讨论的常规流程将该密码复制到 RODC。
+先看最常见的场景：用户在工作站上按下 Ctrl-Alt-Delete，然后选择“更改密码”。
 
-在运行 Windows XP 或更早版本(以及运行 Windows Server 2003 或更早版本的服务器操作系统)的客户端上,客户端将直接联系可写域控制器,而 RODC 对此密码更改一无所知。当下次 RODC 与可写域控制器进行复制时,它会擦除该用户密码的本地副本。前面讨论的用户身份验证过程可确保,当用户下次尝试登录时,若条件允许,RODC 将再次缓存该用户的密码。
+运行 Windows Vista 或更高版本，以及 Windows Server 2008 或更高版本的客户端，会尝试通过 Kerberos 更改密码。RODC 收到 Kerberos 密码更改请求后，会将请求转发给可写域控制器。同时，RODC 还会请求 RWDC 立即将该用户的新密码复制到本地。之后，RWDC 会按照前面介绍的常规密码复制流程处理该请求。
 
-> **注意**：如果已加载先决条件中讨论的只读域控制器( Read-Only Domain Controller ,RODC)修补程序包( hotfix package )，客户端将联系 RODC 更改其密码，RODC 会将该请求链到可写域控制器( writable domain controller ,RWDC)。不过，仍不会请求立即复制该密码。
+如果客户端运行的是 Windows XP 或更早版本，或者 Windows Server 2003 或更早版本，客户端会直接联系可写域控制器更改密码，RODC 不会收到此次密码更改的通知。下一次 RODC 与 RWDC 进行复制时，RODC 会删除该用户密码的本地副本。等用户下次尝试登录时，前面介绍的身份验证流程会再次尝试缓存密码，前提是 PRP 允许缓存。
 
-如果用户帐户密码更改请求是通过 LDAP 发出的（例如针对 Outlook Web Access 更改密码网页），则更改将直接在可写域控制器上进行。RODC 将不会知晓该密码更改，并且下一次 RODC 与可写域控制器进行复制时，它将删除该用户密码的本地副本。前面讨论的用户身份验证过程将确保下一次用户尝试登录时，如果允许，RODC 将再次缓存该用户的密码。
+> **注意**：如果安装了先决条件部分介绍的 RODC 热修复程序包，客户端会联系 RODC 更改密码，RODC 再将请求转发给 RWDC。不过，这种方式仍不会请求立即复制新密码。
 
-> **注意**：当 RODC 删除其密码的本地副本时，旧密码仍物理存储在活动目录( Active Directory ,AD)数据库中。但是，用户的复制元数据( replication metadata )会更新，使得在查询时，数据库报告该密码字段为 null。
+如果密码更改请求通过 LDAP 发出，例如通过 Outlook Web Access 的更改密码页面提交，那么密码会直接在可写域控制器上修改。RODC 不会立即获知这一更改；下一次与 RWDC 复制时，它会删除本地缓存的旧密码。用户下次登录时，RODC 会在 PRP 允许的情况下重新缓存该密码。
 
-##### 计算机帐户密码更改
+> **注意**：RODC 删除密码的本地副本时，旧密码数据仍可能物理保留在 Active Directory 数据库中。但用户的复制元数据会更新，因此查询数据库时，该密码字段会被报告为 Null。
 
-当计算机尝试更改其密码时，它将通过其安全通道( secure channel )联系 RODC。RODC 会将该密码更改请求链到可写域控制器，并请求 RWDC 将新密码复制到 RODC。然后，RWDC 将遵循前面讨论的将密码复制到 RODC 的常规过程。
+##### 计算机账户密码更改
 
-##### lastLogonTimeStampAttribute 属性
+计算机更改密码时，会通过安全通道（Secure Channel）联系 RODC。RODC 会将密码更改请求转发给可写域控制器，并请求 RWDC 将新密码复制到 RODC。之后，RWDC 按照常规流程处理密码复制。
 
-`lastLogonTimeStampAttribute` 有时会违背我们在本章中一直介绍的常理。如果用户或计算机的密码缓存在 RODC 上，并且 RODC 确定有必要更新 `lastLogonTimeStampAttribute` 属性，则该 RODC 将在本地向该用户或计算机的 `lastLogonTimeStampAttribute` 写入新时间戳( timestamp )。同时，RODC 会将 `lastLogonTimeStampAttribute` 更新转发到可写域控制器。由于转发的 `lastLogonTimeStampAttribute` 稍新，因此通过常规复制，RODC 中该用户或计算机的 `lastLogonTimeStampAttribute` 值将被覆盖为稍晚的值。
+##### `lastLogonTimeStampAttribute` 属性
 
-> **注意**：如果广域网( Wide Area Network ,WAN )不可用，或者只读域控制器( Read-Only Domain Controller ,RODC )无法联系可写的 Windows Server 2008 域控制器( Domain Controller ,DC )，则不会转发 `lastLogonTimeStampAttribute` 更新。
+`lastLogonTimeStampAttribute` 的处理方式与前面介绍的许多属性不同。
+
+如果用户或计算机的密码已经缓存在 RODC 上，并且 RODC 判断需要更新 `lastLogonTimeStampAttribute`，RODC 会先在本地写入新的时间戳，同时将该更新转发给可写域控制器。由于转发到 RWDC 的时间戳稍晚，后续常规复制可能会将 RODC 上的值更新为 RWDC 上的较新值。
+
+> **注意**：如果 WAN 不可用，或者 RODC 无法联系运行 Windows Server 2008 或更高版本的可写域控制器，`lastLogonTimeStampAttribute` 更新就不会被转发。
 
 ##### 上次登录统计信息
 
-如果已按第 16 章所述启用了上次登录统计信息跟踪，RODC 将在本地写入对这些属性的更新。但是，与 `lastLogonTimeStampAttribute` 不同，RODC 将 *不会* 将这些更新转发到可写域控制器。
+如果按照第 16 章介绍的方法启用了上次登录统计信息跟踪，RODC 会在本地写入这些属性的更新。但与 `lastLogonTimeStampAttribute` 不同，RODC 不会将这些更新转发给可写域控制器。
 
-##### 登录成功/失败信息
+##### 登录成功与失败信息
 
-当 RODC 成功处理登录时，它将在本地为用户或计算机写入 `last``Logon`、`logonCount` 和 `badPwdCount` 属性的新值。与可写域控制器一样，这些属性更改永远不会复制或链式转发到可写域控制器。如果 RODC 处理登录失败，它将更新 `badPwdTime` 和 `badPwdCount` 属性。同样，这些更改永远不会通过复制或链式转发离开 RODC。
+RODC 成功处理登录时，会在本地更新用户或计算机对象的 `lastLogon`、`logonCount` 和 `badPwdCount` 属性。这些属性的更改不会复制，也不会通过链式转发发送到 RWDC。
 
-##### NetLogon 安全通道更新
+如果 RODC 处理登录失败，则会更新 `badPwdTime` 和 `badPwdCount`。这些更改同样不会通过复制或链式转发离开 RODC。
 
-存储在 Active Directory 中的计算机账户的某些属性（例如计算机名称、`dNSHostName` 和操作系统信息）通过计算机的 NetLogon 安全通道提供给域控制器。当 RODC 收到这些更新时，它会将它们链式转发到可写域控制器。RODC 将发起对计算机对象立即复制的请求，如果允许缓存该计算机的密码，则该请求将成功。
+##### Netlogon 安全通道更新
+
+计算机账户的某些属性，例如计算机名称、`dNSHostName` 和操作系统信息，会通过计算机的 Netlogon 安全通道发送给域控制器。
+
+RODC 收到这些更新后，会将其链式转发给可写域控制器，并请求立即复制对应的计算机对象。如果该计算机的密码允许缓存在 RODC 上，请求就可以成功。
 
 ##### 复制连接对象
 
-RODC 上的知识一致性检查器( Knowledge Consistency Checker ,KCC )将在本地写入 RODC 为了复制到 RODC 数据库所需的连接对象。这些更改永远不会复制，并且在 RODC 之外不需要。
+RODC 上的知识一致性检查器（Knowledge Consistency Checker，KCC）会在本地创建连接对象，以满足向 RODC 复制目录数据的需要。这些更改只对该 RODC 本身有用，因此不会从 RODC 复制到其他域控制器。
 
 ##### DNS 更新
 
-只读域控制器( Read-Only Domain Controller ,RODC )利用DNS协议中的现有功能，以便向客户端返回一个可写的域控制器。当客户端准备进行动态DNS更新时，它首先会联系DNS服务器(在此情况下为RODC)，并通过访问区域的SOA(授权起始)记录，请求该区域的一个权威名称服务器。
+RODC 利用 DNS 协议已有的功能，将客户端引导到能够执行动态 DNS 更新的可写域控制器。
 
-当RODC为只读DNS区域生成SOA记录时，它会尝试寻找一个邻近的、运行Windows Server 2008或更新版本的可写域控制器，该控制器既是该区域的名称服务器，也是可达的。RODC通过域控制器定位器调用来完成这一过程。倘若RODC无法找到合适的Windows Server 2008或更新版本的域控制器，它将从可用名称服务器列表中随机选择一个非RODC本身的名称服务器。RODC在此过程中最终选定的名称服务器将被指定为SOA记录中的主服务器。
+客户端准备执行动态 DNS 更新时，会先联系 DNS 服务器（本例中是 RODC），并通过查询区域的 SOA（Start of Authority，授权起始）记录，请求获取该区域的权威名称服务器信息。
 
-为了保持RODC本地DNS区域版本的更新，RODC会将从其在SOA记录中选择的主服务器复制客户端记录的请求排队。这种复制请求的排队是基于尽力而为的原则，意味着如果失败，RODC不会再次尝试为该DNS记录排队复制请求。相反，RODC将在下一个正常复制周期中接收该更新。
+当 RODC 为只读 DNS 区域生成 SOA 记录时，会尝试查找一个邻近且可达的可写域控制器。该域控制器必须运行 Windows Server 2008 或更高版本，并且同时是该区域的名称服务器。RODC 通过域控制器定位器（DC Locator）调用完成这一查找。如果找不到合适的可写域控制器，RODC 就会从可用名称服务器列表中随机选择一个非自身的名称服务器，并将其指定为 SOA 记录中的主服务器。
 
-> **注意**：如果所涉记录的复制队列中已存在相应条目，则只读域控制器( Read-Only Domain Controller ,RODC )不会再次排队发出复制请求。
+为了使 RODC 本地 DNS 区域的数据保持更新，RODC 会将从 SOA 记录所选主服务器复制客户端 DNS 记录的请求加入队列。这种队列处理采用尽力而为（Best Effort）方式：如果复制请求失败，RODC 不会再次为同一条记录重新排队，而是等待下一个正常复制周期获取更新。
 
-默认情况下，RODC 每五分钟处理一次复制队列，并尝试从队列中复制最多 100 个条目。对于队列中的每个条目，RODC 将验证该条目是否已存在至少 30 秒，否则将跳过该条目，并在下一个周期中尝试复制。默认情况下，当队列深度达到 300 个条目时，将不再加入新条目，直至队列深度降到 300 个条目以下。
+> **注意**：如果某条记录的复制请求已经在队列中，RODC 就不会为该记录重复排队。
 
-> **警告**：`DsPollingInterval` 注册表设置除控制 DNS 复制队列处理的频率之外，还控制若干其他活动。这些活动主要包括查询 Active Directory 以获取 DNS 服务器上托管的 AD 集成 DNS 区域的更改。因此，修改此频率时应格外谨慎。
+默认情况下，RODC 每隔五分钟处理一次复制队列，每次最多尝试复制 100 条记录。队列中的记录必须至少等待 30 秒才会被处理；如果记录加入队列的时间不足 30 秒，就会被跳过，并留待下一个周期处理。默认队列上限为 300 条记录。达到上限后，RODC 不再接受新的条目，直到队列深度降到 300 以下。
 
-可使用五个注册表设置来控制 RODC DNS 服务复制动态更新 DNS 记录的尝试。所有这些注册表设置均位于 `HKLM\System\CurrentControlSet\Services\DNS\Parameters` 下。表 9-3详细说明了可配置的每个注册表设置。
+> **警告**：`DsPollingInterval` 不仅控制 DNS 复制队列的处理频率，还控制其他活动，例如 DNS 服务查询 Active Directory 以获取 AD 集成 DNS 区域的变更。因此，修改该值时必须谨慎。
 
-> **注意**：表 9-3 中的所有注册表设置均为 `REG_DWORD` 值。
+可以通过五个注册表设置控制 RODC DNS 服务复制动态更新记录的行为。它们都位于：
 
-表 9-3. 只读 DNS 注册表设置
+~~~
+HKLM\System\CurrentControlSet\Services\DNS\Parameters
+~~~
 
-| 注册表值                         | 说明                                                         | 单位   | 默认值  | 最小值 | 最大值    |
-| -------------------------------- | ------------------------------------------------------------ | ------ | ------- | ------ | --------- |
-| `DsPollingInterval`              | 控制轮询线程的频率，DNS 服务使用该线程查询活动目录( Active Directory )，以获取所有 AD 集成的 DNS 配置设置。 | 秒     | `180`   | `30`   | `3600`    |
-| `EnableRsoForRodc`               | 控制是启用还是禁用特殊的 DNS 记录复制行为。                   | 布尔值 | `TRUE`  | `FALSE` | `TRUE`    |
-| `MaximumRodcRsoQueueLength`      | 指定在任意给定时刻复制队列中可包含的最大条目数。             | 条目   | `300`   | `1`    | `1000000` |
-| `MaximumRodcRsoAttemptsPerCycle` | 指定只读域控制器( Read-Only Domain Controller ,RODC )在队列的任意一次处理过程中尝试复制的最大记录数。 | 条目   | `100`   | `1`    | `1000000` |
-| `DsRemoteReplicationDelay`       | 指示 RODC 在为某条 DNS 记录排队复制请求与处理该请求之间等待的最小秒数。 | 秒     | `30`    | `5`    | `3600`    |
+> **注意**：表 9-3 中列出的注册表设置均为 `REG_DWORD` 类型。
 
-> **警告**：`MaximumRodcRsoAttemptsPerCycle` 设置的主要用途是限制针对可写域控制器( Writable Domain Controller )发动拒绝服务( Denial-of-Service ,DoS)攻击的可能性，此类攻击会通过一次性向该域控制器发送过多复制请求来对其进行洪泛。如果增大此值，请务必测量其对域控制器负载的影响。
+表 9-3. RODC DNS 注册表设置
 
-在达到最大队列长度(默认 300 个条目)时，只读域控制器( Read-Only Domain Controller ,RODC)将在 DNS 服务器事件日志中记录一个事件(事件 ID 4400，消息为“*DNS 服务器正经历高 SOA 查询负载。这可能由大量执行更新的本地客户端计算机引起。与 SOA 查询对应的 DNS 记录的单对象复制( Single Object Replication )正受到限制。这可能会延迟对此 RODC DNS 服务器的更新复制，但计划复制( Scheduled Replication )不会受到影响*。”)，以指示此情况已发生；在队列得到处理且其深度降低之前，不会再将更多复制请求加入队列。如果频繁遇到此情况，您可能需要通过修改 `MaximumRodcRsoQueueLength` 注册表设置来增加最大队列长度。
+| 注册表值 | 说明 | 单位 | 默认值 | 最小值 | 最大值 |
+| --- | --- | --- | --- | --- | --- |
+| `DsPollingInterval` | 控制轮询线程查询 Active Directory 中 AD 集成 DNS 配置的频率。 | 秒 | `180` | `30` | `3600` |
+| `EnableRsoForRodc` | 控制是否启用特殊的 DNS 记录复制行为。 | 布尔值 | `TRUE` | `FALSE` | `TRUE` |
+| `MaximumRodcRsoQueueLength` | 指定复制队列允许包含的最大条目数。 | 条目 | `300` | `1` | `1000000` |
+| `MaximumRodcRsoAttemptsPerCycle` | 指定每次处理队列时，RODC 最多尝试复制的记录数。 | 条目 | `100` | `1` | `1000000` |
+| `DsRemoteReplicationDelay` | 指定 DNS 记录进入复制队列后，至少需要等待多长时间才会被处理。 | 秒 | `30` | `5` | `3600` |
 
-> **注意**：该事件日志条目将每 24 小时记录一次。但是，如果重新启动 DNS 服务器服务，则在错误情况下一次出现后，将立即记录该事件。
+> **警告**：`MaximumRodcRsoAttemptsPerCycle` 的一个重要用途，是限制攻击者通过一次性向可写域控制器发送大量复制请求而实施拒绝服务（Denial-of-Service，DoS）攻击的可能性。如果增大该值，应当测量其对域控制器负载的影响。
+
+当队列达到默认上限 300 条记录时，RODC 会在 DNS 服务器事件日志中记录事件 ID 4400，说明 DNS 服务器正承受较高的 SOA 查询负载，单对象复制请求因此受到限制。这会延迟 RODC DNS 服务器的更新，但不会影响计划复制。
+
+队列处理并使深度降到上限以下之前，新的复制请求不会加入队列。如果频繁出现这种情况，可以考虑调整 `MaximumRodcRsoQueueLength`，提高队列允许的最大条目数。
+
+> **注意**：该事件日志默认每 24 小时记录一次。如果 DNS Server 服务重新启动，则在错误情况再次出现后，会立即记录事件。
+
 
 #### W32Time 服务
 
