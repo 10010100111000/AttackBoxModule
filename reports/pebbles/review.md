@@ -80,13 +80,15 @@ Pebbles 原题最终目标是读取 `/root/proof.txt`，没有依据再创造一
 
 此前的 `challenges/08-camera-database/pebbles.md` 显示名称实际为 `pebbles`，目录又带有被规范禁止的数字前缀。用户确认没有学习进度，因此本次将它安全迁移为 `challenges/camera-database/Camera Database.md`，并更新 Flag 生成器和 E2E 工作流中的路径。
 
-不增加端口枚举 Question。当前只有一个真实 Root Flag 目标，额外问题不应为凑数量而制造。
+为降低初学者在长攻击链中的认知负担，Challenge 加入七个按实际学习顺序排列的 Guided Mode Question：识别应用、确认版本、定位日志查询字段、理解 SQL 构造问题、确认 PHP 执行身份、识别 MySQL UDF 插件目录变量、确认 MySQL 服务进程身份。每道题均有独立 Hint；不加入无教学价值的端口数量题，也不增加虚构 Flag。
 
 ## 5. Flag 生命周期
 
-现有版本 `0.1.0` 的 Manifest、`labs/pebbles/flags/root.txt`、镜像中的 `/root/proof.txt` 和 Challenge `quiz.answer` 使用同一个 Flag。本次不改变其值。
+现有版本 `0.1.0` 的 Manifest、`labs/pebbles/flags/root.txt`、镜像中的 `/root/proof.txt` 和 Challenge 的 Flag Quiz `quiz.answer` 使用同一个 Flag。本次不改变其值。
 
-Flag 生成器路径已更新到新 Challenge 文件。E2E 工作流只验证已经提交的版本产物，不再在 CI 中生成临时 Flag、提交或推送文件。新版本 Flag 必须在 PR 阶段生成、同步和审查。
+Flag 生成器只定位 `kind: flag` 的 Quiz 区块并更新其中的答案，不触碰七道 Question 的标准答案。E2E 工作流同样只校验 Flag Quiz 的答案与 Manifest 一致，并检查每道 Question 都有 prompt、answer 和 hint。
+
+E2E 工作流只验证已经提交的版本产物，不在 CI 中生成临时 Flag、提交或推送文件。新版本 Flag 必须在 PR 阶段生成、同步和审查。
 
 ## 6. 验收证据与本次变更边界
 
@@ -106,11 +108,13 @@ PR #137 的构建/健康检查、Web curriculum 检查及入口页面测试通�
 本次仅修改 Pebbles 相关内容：
 
 - Challenge 文件迁移及 YAML 元数据补全；
+- 增加七个循序渐进且各自带 Hint 的 Guided Mode Question；
 - 新增 Challenge 专项中文 Writeup；
 - 修正 Lab 级 Writeup；
 - README 收敛为运行维护信息；
 - 将原 `RECONSTRUCTION.md` 移入 `reports/pebbles/review.md`；
-- 更新 Flag 生成器目标路径；
+- 更新 Flag 生成器，使其只同步 Flag Quiz；
+- 更新 E2E 检查，使其分别校验 Question 与 Flag；
 - 恢复 PR E2E，移除 CI 自动提交权限；
 - 扩展独立攻击端对 8080 服务及三个 `/zm/` 路由的检查。
 
