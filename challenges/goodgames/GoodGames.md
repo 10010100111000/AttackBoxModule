@@ -45,17 +45,6 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 识别管理员账户
-kind: question
-prompt: |
-  通过登录 SQLi 查询返回的用户记录，管理员账户的用户名是什么？
-answer: "admin"
-match: trim
-hint: |
-  检查查询返回记录中的 username 字段，确认实际账户名，而不是根据页面外观猜测。
-~~~
-
-~~~quiz
 title: 确认 SQL 查询合并操作
 kind: question
 prompt: |
@@ -66,6 +55,17 @@ hint: |
   在确认输入能够影响查询后，观察第二个 SELECT 的结果如何并入原有结果集；注意 SQL 的集合运算符。
 ~~~
 
+
+~~~quiz
+title: 识别管理员账户
+kind: question
+prompt: |
+  通过登录 SQLi 查询返回的用户记录，管理员账户的用户名是什么？
+answer: "admin"
+match: trim
+hint: |
+  检查查询返回记录中的 username 字段，确认实际账户名，而不是根据页面外观猜测。
+~~~
 ~~~quiz
 title: 识别密码摘要算法
 kind: question
