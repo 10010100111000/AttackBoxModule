@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pebbles-e2e-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -40,14 +40,14 @@ jobs:
 
           root = pathlib.Path(".")
           flag = (root / "labs/pebbles/flags/root.txt").read_text(encoding="utf-8").strip()
-          assert re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", flag), "invalid Root Flag format"
+          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag), "invalid Root Flag format"
 
           manifests = sorted((root / "labs/pebbles/flags/releases").glob("*.json"))
           matches = []
           for path in manifests:
               manifest = json.loads(path.read_text(encoding="utf-8"))
               assert manifest.get("version") == path.stem, f"Manifest version mismatch: {path}"
-              assert re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", manifest.get("flag", "")), f"invalid Flag in {path}"
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", manifest.get("flag", "")), f"invalid Flag in {path}"
               if manifest["flag"] == flag:
                   matches.append(path)
 
@@ -58,9 +58,9 @@ jobs:
           assert writeup_path.is_file(), "Camera Database Challenge Writeup is missing"
 
           challenge = challenge_path.read_text(encoding="utf-8")
-          quiz_blocks = re.findall(r"(?ms)^~~~quiz[ \\t]*\\n(.*?)^~~~[ \\t]*$", challenge)
-          flag_blocks = [block for block in quiz_blocks if re.search(r"(?m)^kind:\\s*flag\\s*$", block)]
-          question_blocks = [block for block in quiz_blocks if re.search(r"(?m)^kind:\\s*question\\s*$", block)]
+          quiz_blocks = re.findall(r"(?ms)^~~~quiz\s*\n(.*?)^~~~\s*$", challenge)
+          flag_blocks = [block for block in quiz_blocks if re.search(r"(?m)^kind:\s*flag\s*$", block)]
+          question_blocks = [block for block in quiz_blocks if re.search(r"(?m)^kind:\s*question\s*$", block)]
           flag_answers = [
               answer
               for block in flag_blocks
@@ -70,17 +70,17 @@ jobs:
           assert len(flag_blocks) == 1, "expected exactly one Flag Quiz"
           assert len(question_blocks) >= 5, "expected guided Question checkpoints for beginners"
           for index, block in enumerate(question_blocks, start=1):
-              assert re.search(r"(?m)^prompt:\\s*\\|$", block), f"Question {index} has no prompt"
-              assert re.search(r"(?m)^answer: \\".+\\"$", block), f"Question {index} has no answer"
-              assert re.search(r"(?m)^hint:\\s*\\|$", block), f"Question {index} has no learner hint"
+              assert re.search(r"(?m)^prompt:\s*\|$", block), f"Question {index} has no prompt"
+              assert re.search(r'(?m)^answer: ".+"$', block), f"Question {index} has no answer"
+              assert re.search(r"(?m)^hint:\s*\|$", block), f"Question {index} has no learner hint"
 
           for required in ("category: Web Security", "level: hard", "lab: pebbles"):
               assert required in challenge, f"Challenge metadata missing: {required}"
-          assert re.search(r"(?m)^tags:\\n  - SQLi$", challenge), "Challenge SQLi Tag is missing"
+          assert re.search(r"(?m)^tags:\n  - SQLi$", challenge), "Challenge SQLi Tag is missing"
 
           print("::add-mask::" + flag)
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"flag={flag}\\n")
+              output.write(f"flag={flag}\n")
           print("Manifest = flags/root.txt = image-baked /root/proof.txt = Flag Quiz answer: PASS")
           print(f"Challenge metadata, {len(question_blocks)} guided Questions and per-Question hints: PASS")
           PY
@@ -115,9 +115,9 @@ jobs:
           trap cleanup EXIT
 
           docker network create --internal "$network"
-          docker run -d --name pebbles-target \\
-            --network "$network" --network-alias pebbles-target \\
-            --memory 1536m --cpus 1 --pids-limit 512 \\
+          docker run -d --name pebbles-target \
+            --network "$network" --network-alias pebbles-target \
+            --memory 1536m --cpus 1 --pids-limit 512 \
             ttp-pebbles:ci >/dev/null
 
           ready=0
@@ -134,9 +134,9 @@ jobs:
           done
           test "$ready" = 1
 
-          docker run --rm --name pebbles-attacker --network "$network" \\
-            --network-alias pebbles-attacker \\
-            -v "$result_dir:/result" \\
+          docker run --rm --name pebbles-attacker --network "$network" \
+            --network-alias pebbles-attacker \
+            -v "$result_dir:/result" \
             ttp-pebbles-attacker:ci
 
           test -s "$result_dir/root-flag"
