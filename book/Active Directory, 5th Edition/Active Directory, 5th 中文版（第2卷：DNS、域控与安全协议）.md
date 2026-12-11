@@ -365,28 +365,28 @@ RRSIG 记录不会存储在 Active Directory 中，因为这会带来大量额�
 
 图 8-9. DNSSEC 区域属性
 
-### 8.3. 域控制器定位器( Domain Controller Locator ,DC Locator )
+### 8.3. 域控制器定位器
 
-对于任何环境中的客户端而言，最基本的问题之一就是找到最合适的域控制器( Domain Controller ,DC)来进行身份验证。Windows NT 中的这一过程效率不高，可能导致客户端向位置最不理想的域控制器进行身份验证。在 Active Directory 中，客户端使用 DNS 通过 DC 定位器进程来定位域控制器。为了从较高层面说明 DC 定位器进程的工作原理，我们将描述一个示例：客户端从一个位置移动到另一个位置，并且需要为其所属域查找一台 DC：
+客户端必须找到能够为其提供身份验证等服务的域控制器（DC）。Windows NT 中的定位机制效率有限，客户端有时会选择网络位置并不理想的 DC。Active Directory 则使用域控制器定位器（DC Locator），结合 DNS 和站点信息发现合适的域控制器。下面以客户端从一个站点迁移到另一个站点的情形说明其基本过程：
 
-1. 原先位于站点 A 的客户端被移动到站点 B。
-2. 客户端最初启动时，它认为自己仍在站点 A，因此从缓存中检索其上次使用的 DC——很可能位于站点 A——并继续联系该 DC。
-3. 站点 A 中的 DC 收到请求后，判断该 IP 地址属于站点 B，并确定客户端现在应使用为站点 B 提供服务的 DC。如果该服务器不为站点 B 中的客户端提供服务，它将在回复中返回客户端的新站点，并告知客户端自己不是最近的 DC。
-4. 然后，客户端将执行 DNS 查找，以找到所有为站点 B 提供服务的 DC。
-5. 接着，客户端联系一台为站点 B 提供服务的 DC。此时可能发生三种情况：
-   1. 为站点 B 提供服务的 DC 可以响应并对客户端进行身份验证。
-   2. 该 DC 可能无法响应（可能已停机），此时客户端将尝试使用站点 B 中的另一台 DC。
-   3. 为站点 B 提供服务的所有 DC 都可能无法响应，在这种情况下，客户端将执行 DNS 查找，以找到为该域提供服务的所有 DC，无论它们覆盖哪些站点，并使用其中任意一台 DC 进行身份验证。
+1. 客户端原先位于站点 A，随后迁移到站点 B。
+2. 客户端最初仍使用缓存中的站点信息和上次选定的 DC，因此可能首先联系站点 A 中的域控制器。
+3. DC 根据客户端的 IP 地址及 AD 中定义的子网确定客户端属于站点 B。如果该 DC 不适合为站点 B 提供服务，定位响应会向客户端提供新的站点信息。
+4. 客户端根据站点信息执行 DNS 查询，寻找为站点 B 提供服务的候选 DC。
+5. 客户端联系候选 DC，可能出现以下三种情况：
+   1. 候选 DC 正常响应，客户端选用该 DC，并可继续进行身份验证等操作。
+   2. 候选 DC 未响应，例如服务器已停机，此时客户端尝试其他为站点 B 提供服务的 DC。
+   3. 如果无法找到可用的站点专用 DC，客户端可扩大搜索范围，通过域级 DNS 记录发现其他候选 DC。具体回退顺序取决于 Windows 版本和配置。
 
-要支持高效的 DC 定位器进程，主要需要满足两件事：在 Active Directory 中正确定义站点拓扑( Site Topology )，以及 DNS 中存在所有必要的 Active Directory 相关资源记录。在下一节中，我们将介绍 Active Directory 中使用的资源记录( Resource Record )的用途。
+高效的 DC 定位机制依赖两个基础条件：正确配置 AD 站点拓扑，以及在 DNS 中注册必要的 AD 资源记录。DNS 用于发现候选域控制器，定位过程本身并不等同于身份验证。下一节将介绍这些资源记录的用途。
 
 > **注意**：有关 DC 定位器进程工作原理的更详细说明，包括该过程中查询的具体资源记录，请参阅 Microsoft 知识库( Microsoft Knowledge Base ,KB)文章 247811“How Domain Controllers Are Located in Windows”和 Microsoft 知识库文章 314861“How Domain Controllers Are Located in Windows XP”，网址为 [http://support.microsoft.com](http://support.microsoft.com/)。
 
 ### 8.4. Active Directory 使用的资源记录
 
-当您将域控制器( Domain Controller ,DC )提升到域中时,会在 *%SystemRoot%\System32\Config\netlogon.dns* 中生成一个文件,其中包含使其在 Active Directory 中正常运行所需的资源记录。
+域控制器提升完成后，系统会在 *%SystemRoot%\System32\Config\netlogon.dns* 中生成一个文件，列出该 DC 为支持 Active Directory 服务所需注册的 DNS 资源记录。
 
-对于 *mycorp.com* 域中名为 *moose.mycorp.com*、IP 地址为 10.1.1.1 的 DC,该文件的内容大致如下所示。我们对文件顺序进行了调整,将用途相似的记录归为一组(请注意,某些行可能因长度而换行):
+下面以 *mycorp.com* 域中名为 *moose.mycorp.com*、IP 地址为 10.1.1.1 的域控制器为例，展示该文件的典型内容。为便于说明，我们按用途重新排列了记录（较长的记录可能换行显示）：
 
 
 
