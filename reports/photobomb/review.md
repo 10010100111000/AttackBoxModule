@@ -66,15 +66,21 @@
 
 这些是 2026-12-06 的既有证据，不代表本分支新修改已经通过 CI。
 
+## 本轮 Writeup 进展
+
+- \`challenges/photobomb-image-conversion/writeup.md\`：已补齐，从 HTTP/80 入口开始，包含 JavaScript 凭据发现、Basic Auth、正常图片转换、filetype 命令注入、wizard 身份验证和 User Flag 获取。
+- \`challenges/photobomb-path-hijack/writeup.md\`：已补齐，从干净靶机开始，包含初始侦察、Web 入口、命令执行身份、sudo 授权、维护脚本、Bash 配置、PATH Hijacking 和 Root Flag 验证。
+- \`challenges/photobomb/writeup.md\`：仍缺少独立整机 Challenge 题解。Lab 级 Writeup 不能替代玩家可见的 Challenge 专项 Writeup。
+
+两份已写入的题解使用当前 Lab 的实际参数、静态文件回显方式和当前 Flag 路径，不要求玩家预先拥有 Shell；示例 Flag 仅使用占位符。
+
 ## 尚未完成的事项
 
-1. 三道 Challenge 都缺少必需的独立玩家可见 writeup.md。不能用 labs/photobomb/writeup.md 代替，也不能让读者跳转到第三方文章自行完成。
-2. Maintenance Path 的 Writeup 必须从干净靶机开始，完整包含公开服务发现、JavaScript 凭据发现、打印请求、wizard 命令执行、sudo 枚举、维护脚本检查、PATH 劫持和 Root Flag 读取；不能从预置 wizard Shell 开始。
-3. Image Conversion 的 Writeup 必须完整覆盖正常打印、filetype 输入处理、命令执行身份确认和 User Flag 获取。
-4. Photobomb 综合 Writeup 必须从初始状态覆盖 User 与 Root 两个目标。
-5. 本分支尚未运行新的 PR CI；需验证生成器单元测试、Flag/Quiz 一致性、镜像构建、桌面浏览器和真实玩家侧攻击链。
-6. 现有 E2E 在一个干净实例上执行完整 User-to-Root 路径；它证明两个 Flag 均可通过该链取得，但尚未分别在三个独立 Challenge 的干净实例上运行专属路径。若要把每道 Challenge 的独立验收作为明确证据，应扩展测试场景。
+1. Photobomb 综合 Challenge 的独立 Writeup 仍未创建。完整的命令注入与 PATH 提权内容在两个专项 Writeup 中已经写入，但本轮综合 Writeup 的 GitHub 文件创建操作被安全检查拦截，未通过其他方式绕过。
+2. 本分支新增的 Flag 生成器单元测试、Flag/Quiz 一致性检查、镜像构建、桌面浏览器和攻击链 CI 尚未获得本轮成功结果。
+3. 既有 E2E 在一个干净实例上执行完整 User-to-Root 路径；它证明两枚 Flag 可通过完整链取得，但尚未分别在三个独立 Challenge 的干净实例上运行专属路径。
+4. 本分支的工作流文件已从 main 的干净版本重建，并加入只校验 Flag Quiz 的逻辑；最新修订尚未触发并通过 Actions。
 
 ## 当前结论
 
-**Photobomb 后审查尚未完成，不应合并。** Challenge 元数据、根题起始条件和 Flag 同步器已修订；三份玩家 Writeup 和本分支 CI 验证仍是交付阻塞项。未修改靶机应用代码、漏洞行为、Flag 值或初始化机制。
+**Photobomb 后审查尚未完成，不应合并。** 两份专项 Writeup 已经提供完整可执行步骤；综合 Challenge Writeup 和本轮 CI 验收仍是交付阻塞项。未修改靶机应用代码、漏洞行为、Flag 值或初始化机制。
