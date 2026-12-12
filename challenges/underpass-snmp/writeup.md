@@ -77,7 +77,7 @@ daloRADIUS
 
 ~~~bash
 $ curl -sS -b cookies.txt "$BASE/mng-list-all.php" -o users.html
-$ grep -oE '.{0,120}svcMosh.{0,300}' users.html
+$ grep -n -A15 -B3 'svcMosh' users.html
 ~~~
 
 用户列表包含 `svcMosh`，其 `MD5-Password` 字段显示一个 32 位十六进制摘要：
