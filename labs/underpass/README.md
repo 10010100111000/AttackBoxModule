@@ -6,7 +6,7 @@ Single-container Linux Lab based on the original HTB UnderPass service compositi
 
 - Base OS: Ubuntu 22.04.
 - Web server: Apache HTTP Server with PHP.
-- RADIUS management UI: upstream daloRADIUS **2.2 beta**, pinned to commit \`2777cb880aa738d0efcc6d4c0b1d6483cdcede6a\`.
+- RADIUS management UI: upstream daloRADIUS **2.2 beta**, pinned to commit `2777cb880aa738d0efcc6d4c0b1d6483cdcede6a`.
 - Database: MariaDB with the upstream FreeRADIUS and daloRADIUS schemas.
 - Network management: Net-SNMP with a read-only SNMPv2c community.
 - Remote access: OpenSSH.
@@ -38,10 +38,10 @@ The health check verifies the native daloRADIUS Operator login page, SSH listene
 
 ## Flags and initialization
 
-The immutable release manifest is \`flags/releases/0.1.0.json\`. The image bakes its two Flag files at build time:
+The immutable release manifest is `flags/releases/0.1.0.json`. The image bakes its two Flag files at build time:
 
-- \`/home/svcMosh/user.txt\` — owned by \`svcMosh\`, mode \`0400\`.
-- \`/root/root.txt\` — owned by \`root\`, mode \`0600\`.
+- `/home/svcMosh/user.txt` — owned by `svcMosh`, mode `0400`.
+- `/root/root.txt` — owned by `root`, mode `0600`.
 
 MariaDB is initialized on first start from the pinned upstream SQL schemas and the Lab's RADIUS account records. Container startup does not generate or rotate Flags.
 
@@ -51,7 +51,7 @@ To verify or synchronize a release from the repository root:
 $ python3 scripts/generate_underpass_release.py --version 0.1.0
 ~~~
 
-The generator reuses an existing manifest and updates only \`kind: flag\` Quiz answers. It must not replace Guided Mode Question answers.
+The generator reuses an existing manifest and updates only `kind: flag` Quiz answers. It must not replace Guided Mode Question answers.
 
 ## Known scope and limitations
 
@@ -61,4 +61,4 @@ The generator reuses an existing manifest and updates only \`kind: flag\` Quiz a
 - The target is a training reconstruction. Its daloRADIUS application source is pinned upstream; the host configuration, service records, Flag files and fixed Mosh test port are TTP-specific.
 - The Mosh service uses a fixed UDP port during the player acceptance workflow to make the container-network test deterministic.
 
-See \`reports/underpass/review.md\` for the source comparison, Challenge review, full-chain acceptance evidence and remaining reconstruction boundaries.
+See `reports/underpass/review.md` for the source comparison, Challenge review, full-chain acceptance evidence and remaining reconstruction boundaries.
