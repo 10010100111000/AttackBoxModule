@@ -56,5 +56,10 @@
 ## Workflow integrity and latest automated acceptance
 
 - The first workflow update left a duplicated tail after the final `Summarize` step, so GitHub could not create a job for run #48989964963. This was a workflow-file syntax/integrity issue, not a Lab exploit failure.
-- Removed the duplicated trailing YAML content in commit `1d2c5b25a83284173505e806fcc12af680eca5a2`. The Alert-specific PR E2E has been triggered again as [#48990090648](https://github.com/10010100111000/AttackBoxModule/actions/runs/48990090648); it is queued, so no new runtime pass is claimed yet.
+- Removed the duplicated trailing YAML content in commit `1d2c5b25a83284173505e806fcc12af680eca5a2`. The Alert-specific PR E2E completed successfully as [#48990090648](https://github.com/10010100111000/AttackBoxModule/actions/runs/48990090648). The job passed versioned Flag generation/idempotency, Manifest-to-Flag-Quiz consistency, target image build, isolated target health, and the real HTTP/browser exploit with exact Flag callback.
 - The review branch is synchronized with main `d69686098922beaf6b1acba47a2defcbcb2e3f4f` (`behind_by: 0`). The catalog no longer contains manual reviewer state; automated CI and the actual player-side E2E are the acceptance evidence.
+
+
+## Latest E2E evidence in curriculum catalog
+
+The Alert catalog entry now points to E2E run #48990090648 and commit `1d2c5b25a83284173505e806fcc12af680eca5a2`. The Devvortex catalog entry is not modified by this Alert PR; its latest post-sync evidence remains scoped to PR #273.
