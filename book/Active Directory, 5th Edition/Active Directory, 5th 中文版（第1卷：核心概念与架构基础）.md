@@ -1268,33 +1268,33 @@ Windows 8 和 Windows Server 2012 开始支持基于 Active Directory 的激活�
 
 ## 第 4 章 命名上下文与应用程序分区
 
-Active Directory 是一种分布式目录服务，因此需要将目录数据划分为不同的分区。如果不进行划分，林中的每台域控制器都必须复制全部目录数据。按照地理位置或管理需求对数据进行组织，可以避免不必要的复制。域可以视为一个大型目录分区，也称为*命名上下文（Naming Context，NC）*。对于某个域，只有负责该域的域控制器才需要保存其完整的目录数据，而另一些属于整个林的数据，则需要复制到林中的所有域控制器。Active Directory 提供以下三类预定义的命名上下文：
+Active Directory 是一种分布式目录服务，需要将目录数据划分为不同的分区。如果不进行划分，林中的每台域控制器都必须复制全部目录数据。根据数据的用途和管理范围进行分区，可以避免不必要的复制。域本身就是一种大型目录分区，也称为*命名上下文（Naming Context，NC）*。每个域的完整目录数据只需复制到该域的域控制器；属于整个林的数据，则需要复制到林中相应的域控制器。Active Directory 预定义了以下三类命名上下文：
 
 - 每个域的*域命名上下文*( Domain naming context )
 - 林的*配置命名上下文*( Configuration naming context )
 - 林的*架构命名上下文*( Schema naming context )
 
-每类命名上下文存储不同职责的目录数据。配置命名上下文（Configuration NC）保存林级配置，例如分区引用、LDAP 策略、站点（Site）、子网（Subnet）以及部分应用配置。架构命名上下文（Schema NC）保存对象类和属性的定义。林中各域分别具有自己的域命名上下文（Domain NC），用于保存本域的账户、组、计算机、OU 等对象。命名上下文是逻辑目录分区及复制范围，不意味着每个分区使用独立的数据库文件。
+每类命名上下文都保存特定范围的目录数据。配置命名上下文（Configuration NC）保存林级配置信息，例如分区引用、LDAP 策略、站点（Site）、子网（Subnet）和部分应用程序配置。架构命名上下文（Schema NC）保存对象类与属性的定义。林中的每个域都有自己的域命名上下文（Domain NC），用于保存本域的账户、组、计算机和 OU 等对象。命名上下文是逻辑上的目录分区和复制范围，并不意味着每个分区都使用独立的数据库文件。
 
-从 Windows Server 2003 开始，Microsoft 扩展了命名上下文机制，支持创建自定义的*应用程序分区（Application Partition）*。应用程序分区可以保存除安全主体（Security Principal）以外的目录对象。它的主要优势在于，管理员能够选择哪些域控制器保存并复制该分区的数据。与域命名上下文不同，应用程序分区的复制范围不受域边界限制。林中运行 Windows Server 2003 或更高版本的域控制器都可以承载应用程序分区的副本，无论它们属于哪个域。
+从 Windows Server 2003 开始，Microsoft 扩展了命名上下文机制，允许管理员创建自定义的*应用程序分区（Application Partition）*。应用程序分区可以保存安全主体以外的目录对象。它的主要优势是允许管理员自行选择承载该分区副本的域控制器，从而控制数据的复制范围。与域命名上下文不同，应用程序分区的复制范围不受域边界限制；林中运行 Windows Server 2003 或更高版本的域控制器，无论属于哪个域，都可以承载其副本。
 
-你可以通过查询特定域控制器( Domain Controller ,DC)的 *RootDSE* 条目，检索该域控制器维护的命名上下文( Naming Context )和应用程序分区( Application Partition )列表。你可以打开 LDP 实用工具查看 *RootDSE* 属性。要了解如何查看 *RootDSE* 信息，请参阅侧边栏 使用 LDP 查询 RootDSE。
+查询特定域控制器（Domain Controller，DC）的 `RootDSE` 条目，可以获取该服务器所承载的命名上下文（Naming Context）和应用程序分区（Application Partition）等信息。你可以使用 LDP 查看 `RootDSE` 的属性。具体步骤见下文“使用 LDP 查询 RootDSE”。
 
 使用 LDP 查询 RootDSE
 
-*ldp.exe* 随 Windows Server 2008 及更高版本提供，并且是 Windows 2000、XP 和 2003 的支持工具( Support Tools )的一部分。你可以使用 LDP 查看来自任何 LDAP 服务器的原始数据。在本书中，适用情况下我们将利用 LDP。除非另有说明，你应假定我们使用的 LDP 版本是 Windows Server 2012 附带的版本。
+`ldp.exe` 随 Windows Server 2008 及更高版本提供；在 Windows 2000、Windows XP 和 Windows Server 2003 中，它属于相应的 Support Tools。LDP 可以显示 LDAP 服务器返回的原始目录数据。本书会在适当场景中使用该工具；除非另有说明，示例均以 Windows Server 2012 附带的 LDP 版本为准。
 
-RootDSE 是 LDAP 服务器提供的特殊根条目，不属于任何命名上下文。AD DS 通常允许客户端在尚未进行身份验证时读取公开的 RootDSE 信息，但实际可见内容及连接条件仍受服务实现与配置约束。使用 LDP 查看相关信息的步骤如下：
+`RootDSE` 是 LDAP 服务器提供的特殊根条目，本身不属于任何命名上下文。AD DS 通常允许客户端在尚未完成身份验证时读取其中公开的信息；不过，实际能够读取的属性以及连接条件仍取决于服务器实现和配置。使用 LDP 查看这些信息的步骤如下：
 
 1. 通过运行 *ldp.exe* 启动 LDP。
 2. 单击“连接”→“连接”，输入域控制器的名称，然后单击“确定”。图 4-1 显示了连接到端口 389（LDAP 端口）上的域控制器 *k8devdc01*。
 3. LDP 将连接到域控制器，并立即显示所有可匿名查看的 *RootDSE* 输出，如图 4-2 所示。
 
-此界面中显示了大量数据，我们此时不会全部介绍。很多信息将在本书中相关时予以介绍。目前我们特别感兴趣的信息是表 4-1 中属性对应的数据。
+界面中显示了许多属性，本书会在相关章节中逐步介绍。这里先关注表 4-1 所列的命名上下文相关属性。
 
-我们可以看到此林中根域的可分辨名称( Distinguished Name ,DN)（`DC=k8dev01,DC=brianlab,DC=local`）、此域控制器上承载的应用程序分区的 DN（例如 `DC=DomainDnsZones,DC=k8dev01,DC=brianlab,DC=local`），等等。
+例如，输出中包含该林根域的可分辨名称（Distinguished Name，DN）`DC=k8dev01,DC=brianlab,DC=local`，以及此域控制器承载的应用程序分区 DN，例如 `DC=DomainDnsZones,DC=k8dev01,DC=brianlab,DC=local`。
 
-此输出在编写用于查询 Active Directory 的脚本和程序时尤其有用。通过利用 *RootDSE* 属性，你可以避免在代码中硬编码路径。
+这些信息在编写查询 Active Directory 的脚本或程序时尤其有用。通过读取 `RootDSE` 属性，程序可以动态获取相关命名上下文，而不必将目录路径硬编码在代码中。
 
 ![LDP connection dialog](./image/4.%20Naming%20Contexts%20and%20Application%20Partitions/httpatomoreillycomsourceoreillyimages1663356.webp)
 
@@ -1312,13 +1312,13 @@ RootDSE 是 LDAP 服务器提供的特殊根条目，不属于任何命名上下
 | `defaultNamingContext` | 该 DC 对其具有权威性的域命名上下文( Domain NC )的 DN |
 | `configurationNamingContext` | 配置命名上下文( Configuration NC )的 DN |
 | `schemaNamingContext` | 架构命名上下文( Schema NC )的 DN |
-| `rootNamingContext` | 林根域的域命名上下文( Domain NC )的 DN |
+| `rootDomainNamingContext` | 林根域的域命名上下文（Domain NC）的 DN |
 
-在本章中，我们将逐一介绍这三个预定义的命名上下文，说明每个命名上下文中包含的数据，然后讨论应用程序分区及其示例用法。
+本章将依次介绍这三类预定义命名上下文及其保存的数据，随后讨论应用程序分区的用途和配置示例。
 
 #### 补充原理：命名上下文、RootDSE 与全局编录
 
-假设一个林包含根域 example.test 和子域 eu.example.test，并分别部署可写域控制器。配置与架构属于同一个林，两个域却有各自的 Domain NC。每台 DC 保存其本域的完整域目录副本及林级分区；如果 DC 承担全局编录（Global Catalog，GC）角色，还可以保存其他域用于林范围查询的部分副本。
+假设一个林包含根域 `example.test` 和子域 `eu.example.test`，并分别部署可写域控制器。两个域各自拥有独立的 Domain NC，而配置和架构命名上下文则由整个林共享。每台 DC 保存本域的完整目录副本及林级命名上下文；如果该 DC 同时承担全局编录（Global Catalog，GC）角色，还会保存其他域目录对象的部分属性副本，以支持林范围搜索。
 
 ![AD 林中的命名上下文及复制范围](./image/diagrams/ad-naming-context-replicas.svg)
 
@@ -1333,17 +1333,17 @@ RootDSE 是 LDAP 服务器提供的特殊根条目，不属于任何命名上下
 | namingContexts | 该目录服务器承载的命名上下文信息 |
 | isGlobalCatalogReady | GC 是否已准备好提供相应服务 |
 
-例如，连接 eu.example.test 的 DC 时，defaultNamingContext 指向子域，而 rootDomainNamingContext 仍指向林根域。虽然 Schema NC 的 DN 在字符串上包含 Configuration NC 的 DN，但它们是独立的复制分区。
+例如，连接到 `eu.example.test` 域控制器时，`defaultNamingContext` 指向子域的 Domain NC，而 `rootDomainNamingContext` 仍指向林根域的 Domain NC。尽管 Schema NC 的 DN 在字符串层次上包含 Configuration NC 的 DN，但二者仍是独立的命名上下文和复制分区。
 
-GC 用于定位林中的目录对象，不保证返回其他域对象的所有属性；属性是否进入部分属性集（Partial Attribute Set，PAS），可通过架构中的 isMemberOfPartialAttributeSet 等定义理解。完整属性查询或写入应定位适当的目录服务副本，并遵守相关权限及可写性要求。GC 是 DC 承担的一项服务角色，而不是独立的中央数据库。
+GC 可以帮助客户端定位林中的目录对象，但对其他域对象通常只返回部分属性。某个属性是否包含在部分属性集（Partial Attribute Set，PAS）中，可以通过架构定义中的 `isMemberOfPartialAttributeSet` 等信息判断。如果需要读取 PAS 之外的属性，或修改目录对象，应连接到适当的目录副本，并满足相应的访问权限和可写性要求。GC 是由域控制器提供的一项目录服务，而不是独立的中央数据库。
 
 参考：[RootDSE](https://learn.microsoft.com/en-us/windows/win32/adschema/rootdse)、[Global Catalog](https://learn.microsoft.com/en-us/windows/win32/ad/global-catalog)、[Including Attributes in the Global Catalog](https://learn.microsoft.com/en-us/windows/win32/ad/attributes-included-in-the-global-catalog)。
 
 ### 4.1. 域命名上下文
 
-每个 AD DS 域具有独立的域命名上下文（Domain Naming Context），保存该域的目录数据。分区的根对象称为 NC Head，可用域的 DN 标识，例如 mycorp.com 的域 NC 根为 DC=mycorp,DC=com。本域可写 DC 保存相应可写副本，RODC 保存受其复制规则约束的只读副本；其他域的 GC 可以保存该域的部分副本。分区的根 DN、复制副本所在服务器以及副本是否可写是三个不同概念。
+每个 AD DS 域都有独立的域命名上下文（Domain Naming Context），用于保存该域的目录数据。分区根对象称为 NC Head，可通过域的 DN 标识。例如，`mycorp.com` 的 Domain NC 根 DN 为 `DC=mycorp,DC=com`。本域的可写 DC 保存该分区的可写副本；只读域控制器（RODC）保存受密码复制策略等规则约束的只读副本；其他域的 GC 则可以保存该域对象的部分属性副本。需要区分分区根 DN、副本所在的服务器，以及副本本身是否可写。
 
-表 4-2列出了域 NC 中的默认顶级容器。请注意，若要使用 Active Directory 用户和计算机( Active Directory Users and Computers ,ADUC )管理单元查看所有这些容器，必须选择“视图”->“高级功能”。或者，可以使用 LDP 或 ADSI Edit 浏览所有这些容器。
+表 4-2 列出了 Domain NC 中的默认顶级容器。若要通过 Active Directory 用户和计算机（Active Directory Users and Computers，ADUC）查看其中的全部容器，需要在“查看”菜单中启用“高级功能”。也可以使用 LDP 或 ADSI Edit 浏览这些容器。
 
 要启动 ADSI Edit，请依次点击“开始”→“运行”→**`adsiedit.msc`**。
 
@@ -1354,8 +1354,8 @@ GC 用于定位林中的目录对象，不保证返回其他域对象的所有�
 | `cn=Builtin` | 预定义内置本地安全组的容器。例如，Administrators、Domain Users 和 Account Operators。 |
 | `cn=Computers` | 代表成员服务器和工作站的计算机对象的默认容器。您可以使用 *redircmp.exe* 实用工具更改默认容器。 |
 | `ou=Domain Controllers` | 代表域控制器的计算机对象的默认组织单位。 |
-| `cn=ForeignSecurityPrincipals` | 用于存放占位符对象的容器，这些对象代表域中来自林外部域的组成员。 |
-| `cn=LostAndFound` | 孤立对象的容器。孤立对象是在同一复制周期内，在另一个域控制器上已删除的容器中创建的对象。 |
+| `cn=ForeignSecurityPrincipals` | 用于存放外部安全主体占位符对象，表示被添加到本域组中的外部域安全主体。 |
+| `cn=LostAndFound` | 用于存放孤立对象的容器。这类对象通常是在复制期间，因其父容器已在另一台域控制器上删除而无法按原层次结构放置的对象。 |
 | `cn=Managed ServiceAccounts` | 托管服务账户的容器。托管服务账户是一种特殊类型的安全主体，可以自行轮换密码。有关托管服务账户的详细信息，请参阅第 10 章。 |
 | `cn=NTDS Quotas` | 用于存储配额对象的容器，配额对象用于限制安全主体可以在分区或容器中创建的对象数量。 |
 | `cn=Program Data` | 供应用程序存储数据的容器，而非使用自定义顶级容器。 |
@@ -1365,7 +1365,7 @@ GC 用于定位林中的目录对象，不保证返回其他域对象的所有�
 
 ### 4.2. 配置命名上下文( Configuration Naming Context ,NC)
 
-配置命名上下文保存林的主要配置信息，其数据会复制到林中的每台域控制器。每台可写域控制器均保存一份可写的配置命名上下文副本。配置命名上下文的根对象是 Configuration 容器，从 DN 的层次结构上看，它位于林根域之下。例如，`mycorp.com` 林的配置命名上下文是 `cn=configuration,dc=mycorp,dc=com`。
+配置命名上下文保存林范围的主要配置信息，并复制到林中的所有域控制器。每台可写 DC 都保存一份可写的配置 NC 副本。配置命名上下文的根对象是 `Configuration` 容器；从 DN 的层次结构看，它位于林根域之下。例如，`mycorp.com` 林的配置命名上下文 DN 为 `cn=configuration,dc=mycorp,dc=com`。
 
 表 4-3 列出了配置 NC 中的默认顶级容器。
 
@@ -1386,7 +1386,7 @@ GC 用于定位林中的目录对象，不保证返回其他域对象的所有�
 
 ### 4.3. 架构命名上下文
 
-架构命名上下文（Schema Naming Context，Schema NC）包含代表 Active Directory 所支持的类和属性的对象。架构是在林范围内定义的，因此架构命名上下文会复制到林中的每个域控制器（Domain Controller，DC）。但请回想一下，架构命名上下文**仅**在拥有架构主控 FSMO 角色的域控制器上可写。架构命名上下文的根可以在schema容器中找到，该容器是配置命名上下文（Configuration NC）的子项。例如，在 *mycorp.com* 林中，schema命名上下文位于 `cn=schema,cn=configuration,dc=mycorp,dc=com`。尽管schema容器看起来是配置容器的子项，但它实际上本身就是一个独立的命名上下文。图 4-3 展示了在 ADSI Edit 工具中架构命名上下文与配置命名上下文是如何分离的。
+架构命名上下文（Schema Naming Context，Schema NC）保存定义 Active Directory 对象类和属性的架构对象。架构作用于整个林，因此 Schema NC 会复制到林中的每台域控制器（Domain Controller，DC）。不过，架构修改由持有架构主机 FSMO 角色的 DC 协调处理。Schema NC 的根对象是 `Schema` 容器，它在 DN 层次结构上是配置命名上下文（Configuration NC）的子项。例如，`mycorp.com` 林的 Schema NC DN 为 `cn=schema,cn=configuration,dc=mycorp,dc=com`。虽然从 DN 字符串看，Schema 容器位于 Configuration 容器之下，但它本身是一个独立的命名上下文。图 4-3 展示了在 ADSI Edit 中这两个命名上下文的分离情况。
 
 
 
@@ -1396,15 +1396,15 @@ GC 用于定位林中的目录对象，不保证返回其他域对象的所有�
 
 图 4-3. ADSI Edit 中配置与架构命名上下文的视图
 
-为什么不直接将架构数据存储在配置命名上下文中？如第 2 章所述，架构主机（Schema Master）这一 FSMO 角色负责协调架构对象的更新。由于架构定义会影响整个目录的数据结构，因此需要集中控制其修改。依赖新架构定义的目录更新，必须在相应架构变更之后才能得到正确处理。为了在 Active Directory 的复制模型中满足这一要求，系统将架构放在独立的命名上下文中，使其能够独立于其他目录更改进行复制。
+为什么不直接将架构数据存储在 Configuration NC 中？如第 2 章所述，架构主机（Schema Master）负责协调架构对象的修改。架构定义会影响整个目录的数据结构，因此必须对其变更进行集中协调。依赖新架构定义的目录更新，需要在相应架构变更复制到位后才能正确处理。将 Schema NC 设计为独立的命名上下文，有助于使架构数据按照自己的复制范围和顺序进行复制。
 
-与域命名上下文和配置命名上下文不同，架构命名上下文不维护容器或组织单位的层次结构。相反，它是一个包含 `classSchema`、`attributeSchema` 和 `subSchema` 对象的单一容器。`classSchema` 对象定义了不同类型的类及其关联属性。`attributeSchema` 对象定义了作为 `classSchema` 定义一部分使用的所有属性。此外还有一个 `subSchema` 实例，表示 [LDAPv3 RFC](http://www.ietf.org/rfc/rfc2254.txt) 中定义的抽象架构。
+与 Domain NC 和 Configuration NC 不同，Schema NC 不用于组织常规目录对象的层次结构。它主要包含 `classSchema`、`attributeSchema` 和 `subSchema` 等架构对象。`classSchema` 对象定义目录中的对象类及其相关特性；`attributeSchema` 对象定义可供这些对象类使用的属性。此外，Schema NC 中还包含一个 `subSchema` 对象，用于表示 LDAP 目录服务所支持的抽象架构。
 
 > **注意**：第 5 章和第 17 章将更深入地讨论架构。
 
 ### 4.4. 应用程序分区( Application Partitions )
 
-应用程序分区使管理员能够在 Active Directory 中创建区域，将数据存储在自行选择的特定域控制器( Domain Controller ,DC)上，而不是域或林中的每个 DC 上。您可以定义哪些域控制器保留每个应用程序分区的副本，这称为副本( Replica )。不受域或站点成员身份的限制，这意味着您可以将林内任何运行 Windows Server 2003 或更高版本的域控制器配置为保留任意应用程序分区副本。现有站点拓扑( Site Topology )将用于自动创建必要的连接对象( Connection Object )，以便在保留应用程序分区副本的服务器之间进行复制。域控制器还将注册必要的服务位置( Service Location ,SRV)记录（第8章中有更详细说明），以便客户端可以使用 DC 定位器进程为应用程序分区找到最佳域控制器，就像为域执行该操作一样。
+应用程序分区允许管理员在 Active Directory 中创建自定义目录分区，并指定由哪些域控制器保存其副本（Replica），而不必将数据复制到域或林中的每台 DC。副本的承载范围不受域或站点成员身份的直接限制：林中运行 Windows Server 2003 或更高版本的域控制器，都可以配置为承载相应的应用程序分区副本。现有站点拓扑（Site Topology）会用于自动创建必要的连接对象（Connection Object），以便在这些服务器之间复制数据。域控制器还会注册相应的服务定位（Service Location，SRV）记录（第 8 章将详细介绍），使客户端能够通过 DC Locator 过程，为应用程序分区定位合适的域控制器。
 
 关于应用程序分区，有几个限制需要注意：
 
@@ -1412,21 +1412,21 @@ GC 用于定位林中的目录对象，不保证返回其他域对象的所有�
 - 应用程序分区中包含的任何对象都不会复制到全局编录( Global Catalog ,GC)。即使保留应用程序分区副本的域控制器同时也是全局编录服务器，该域控制器在全局编录搜索期间也不会返回应用程序分区中的任何对象。
 - 应用程序分区中的对象不能移动到该分区之外。这与域中包含的对象不同，域中的对象可以在域之间移动。
 
-应用程序分区的命名方式与域类似。例如，如果直接在 *mycorp.com* 域下创建名为“apps”的应用程序分区，则 DNS 名称为 *apps.mycorp.com*，可分辨名称( Distinguished Name ,DN)为 `dc=apps,dc=mycorp,dc=com`。应用程序分区可以根植于域下（如前一示例所示），也可以嵌套在其他应用程序分区下（例如 `dc=sales,dc=apps,dc=mycorp,dc=com`），或者成为新域树( Domain Tree )的一部分（例如 `dc=apps,dc=local`）。有关创建和管理应用程序分区的详细信息，请参阅侧栏。
+应用程序分区的命名方式与域类似。例如，如果在 `mycorp.com` 域下创建名为 `apps` 的应用程序分区，其 DNS 名称为 `apps.mycorp.com`，DN 则为 `dc=apps,dc=mycorp,dc=com`。应用程序分区可以直接位于域命名空间下，也可以嵌套在其他应用程序分区之下，例如 `dc=sales,dc=apps,dc=mycorp,dc=com`；还可以位于独立的 DNS 命名空间中，例如 `dc=apps,dc=local`。创建和管理应用程序分区的具体步骤见下文侧栏。
 
 创建应用程序分区
 
-应用程序分区( Application Partition )通常使用 *ntdsutil* 实用工具进行管理。借助 *ntdsutil*，可以管理活动目录( Active Directory ,AD)和活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)中的应用程序分区。可执行的操作类型包括创建和删除新的应用程序分区，以及在应用程序分区的副本( Replica )列表中增加和移除域控制器( Domain Controller ,DC)与 AD LDS 实例。
+应用程序分区（Application Partition）通常使用 `ntdsutil` 管理。通过该工具，可以管理 Active Directory（AD）和 Active Directory Lightweight Directory Services（AD LDS）中的应用程序分区，包括创建或删除分区，以及向副本列表中添加或移除域控制器（Domain Controller，DC）和 AD LDS 实例。
 
-在本示例中，我们将在 *cohovines.com* 域下创建一个名为 `MyPart` 的应用程序分区。该域处于 Windows Server 2008 功能级别( Functional Level )。我们将使该应用程序分区复制到域控制器 *dc01* 和 *dc02*。
+本例将在 `cohovines.com` 域下创建一个名为 `MyAppPart` 的应用程序分区。该域处于 Windows Server 2008 功能级别（Functional Level），并计划将该分区复制到域控制器 `dc01` 和 `dc02`。
 
-以下是创建该应用程序分区所需的步骤：
+创建应用程序分区的步骤如下：
 
 1. 在命令提示符下，启动 *ntdsutil*。
 
 2. 输入 **`partition management`** 进入分区管理模式。
 
-3. 输入应用程序分区的可分辨名称( Distinguished Name ,DN)以及要在其上创建该分区的服务器：
+3. 输入应用程序分区的可分辨名称（Distinguished Name，DN），并指定要在其上创建分区的服务器：
 
    
 
@@ -1446,11 +1446,11 @@ GC 用于定位林中的目录对象，不保证返回其他域对象的所有�
 
 3. 输入 **`connections`** 转到 `connections` 子菜单。
 
-4. 输入 **`connect to server dc02`**。必须始终连接到要添加副本的服务器。
+4. 输入 `connect to server dc02`。添加副本时，应先连接到目标域控制器。
 
 5. 输入 **`quit`** 返回 `partition management` 菜单。
 
-6. 输入以下命名上下文( Naming Context ,NC )副本命令，以将副本添加到 *dc02*：
+6. 输入以下命令，将该命名上下文（Naming Context，NC）的副本添加到 `dc02`：
 
    
 
@@ -1464,19 +1464,19 @@ GC 用于定位林中的目录对象，不保证返回其他域对象的所有�
 
 在 Windows Server 2003 上，应将 *partition management* 命令替换为 *domain management* 命令。其余语法完全相同。
 
-应用程序分区( Application Partition )通常用于存储动态数据,即生命周期有限的数据(有关此方面的更多内容,请参阅存储动态数据一节)。来自 DNS 和动态主机配置协议( Dynamic Host Configuration Protocol ,DHCP)等网络服务的动态数据可以驻留在活动目录( Active Directory ,AD)中的应用程序分区内。这样一来,应用程序便可通过单一方法实现统一的访问方式,进而使开发人员能够将数据写入仅在特定服务器上可用的专用区域,而不必写入会复制到每个域控制器( Domain Controller ,DC)的域分区。事实上,应用程序分区还能让多个版本的 COM+ 应用程序安装并配置在同一台计算机上,从而更经济高效地管理服务器应用程序。
+应用程序分区常用于存储生命周期较短、需要控制复制范围的动态数据（更多内容见下文“存储动态数据”）。例如，DNS 和动态主机配置协议（Dynamic Host Configuration Protocol，DHCP）等网络服务，可以将动态数据存储在 Active Directory 应用程序分区中。这样，应用程序就能通过统一的目录接口访问数据，同时只将数据复制到指定服务器，而不必复制到域中的每台 DC。应用程序分区还可用于隔离不同 COM+ 应用程序实例所需的数据，从而更灵活地管理服务器应用程序。
 
-活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)的出现,为管理员提供了另一种选择:在仍使用 Windows 安全机制和身份验证的前提下,将目录数据存储在常规域命名上下文之外。您可以将此类数据放入专用的 AD LDS 实例,而不必放入应用程序分区。这样,您既可将该信息的管理控制权下放给应用程序所有者或其他管理员,又能降低应用程序对域控制器主要网络操作系统( Network Operating System ,NOS)功能造成负面影响的可能性。我们将在第 20 章中详细讨论 AD LDS 的具体内容。
+Active Directory Lightweight Directory Services（AD LDS）为管理员提供了另一种选择：在保留 Windows 安全机制和身份验证能力的同时，将应用程序目录数据存储在常规域命名上下文之外。此类数据可以放在专用的 AD LDS 实例中，而不必全部放入 AD DS 的应用程序分区。这样，应用程序所有者或其他管理员便可以独立管理相关目录数据，同时降低应用程序对域控制器核心目录服务造成影响的风险。第 20 章将详细介绍 AD LDS。
 
 #### 存储动态数据
 
-尽管应用程序分区( Application Partition )使管理员能够更好地控制应用程序数据的复制方式，但数据清理问题依然存在。也就是说，向 Active Directory 添加数据的应用程序，在数据不再需要时，并不总能妥善地将其清除。正因如此，创建动态数据的能力也作为 Windows Server 2003 Active Directory 的一项特性被引入。动态对象( Dynamic Object )是指具有生存时间( Time-to-Live ,TTL)值的对象，该值决定了它们在 Active Directory 自动删除之前能够存续多久。动态对象的生命周期通常相当短暂（即数天或更短）。动态对象的一个示例用法是电子商务网站需要临时存储用户会话信息。由于用户配置文件信息很可能就存放在目录中，因此将通常生命周期较短的基于会话的信息存储在同一存储中可能颇具优势。为动态对象设置的默认 TTL 为 1 天，但可以配置为短至 15 分钟。
+应用程序分区让管理员能够更精细地控制应用程序数据的复制范围，但并不能自动解决数据清理问题。向 Active Directory 写入数据的应用程序，并不总能在数据失效时及时将其删除。为此，Windows Server 2003 中的 Active Directory 引入了动态对象（Dynamic Object）。动态对象具有生存时间（Time-to-Live，TTL）值，用于指定对象在被目录服务自动删除前可以保留多久。动态对象通常用于保存生命周期较短的数据，例如电子商务网站中的临时用户会话信息。若用户配置文件等其他信息已经存储在目录中，将临时会话数据也保存在目录中可能更便于应用程序统一访问。动态对象的默认 TTL 为 1 天，也可以配置为短至 15 分钟。
 
-> **注意**：默认 TTL 和最小 TTL 可通过修改 `CN=``Directory``Service,``CN=WindowsNT,``CN=Services,``CN=Configuration,``DC=...` 对象的 `ms-DS-``Other-``Settings` 属性中的 `Dynamic``Object``Default``TTL``Seconds` 和 `Dynamic``Object``MinTTL``Seconds` 值来更改。
+> **注意**：默认 TTL 和最小 TTL 可以通过修改配置命名上下文中 `CN=Directory Service,CN=Windows NT,CN=Services,CN=Configuration,DC=...` 对象的 `ms-DS-Other-Settings` 属性进行调整。相关设置名称为 `DynamicObjectDefaultTTLSeconds` 和 `DynamicObjectMinTTLSeconds`。
 
-要创建动态对象，只需在创建对象时将 `dynamicObject` 添加到 `objectClass` 属性中即可。出于安全考虑，Microsoft 特意禁用了将其添加到现有对象的功能。这就是为什么你无法将现有静态对象转换为动态对象。还可以在创建时设置 `entryTTL` 属性，将 TTL 设置为除一天默认值之外的其他值。要防止动态对象被自动删除，可以通过将对象的 `entryTTL` 属性重置为新的 TTL 值（以秒为单位指定的时间）来“刷新”该对象。
+创建动态对象时，需要在 `objectClass` 属性中包含 `dynamicObject`。出于安全考虑，Microsoft 不允许将该类添加到已经存在的静态对象上，因此不能直接把现有对象转换为动态对象。创建对象时，还可以设置 `entryTTL` 属性，将生存时间指定为不同于默认值的一段时间。若要延长动态对象的生命周期，可以更新其 `entryTTL` 属性，为对象设置新的 TTL（以秒为单位），从而刷新其有效期。
 
-> **警告**：动态对象在被删除时不会像普通对象那样被标记为墓碑，它们只是从目录中被移除。由于 TTL 机制允许它们同时从所有域控制器( Domain Controller ,DC )中立即移除，因此无需墓碑。有关墓碑的更多信息，请参阅第 5 章中的在墓碑中保留属性一节。
+> **警告**：动态对象到期后，不会像普通对象那样转换为墓碑，而是从目录中删除。由于 TTL 机制会使该对象在相关副本上按其生存时间到期，因此不需要通过普通对象删除流程保留墓碑。有关墓碑及其属性保留机制的更多信息，请参阅第 5 章“在墓碑中保留属性”一节。
 
 ### 4.5. 小结
 
