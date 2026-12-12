@@ -1828,7 +1828,7 @@ Kerberos 单点登录能力的关键，在于登录过程的第一步：获取*�
 
 图 10-1. 身份验证服务请求数据包
 
-> **注意**：如果用户使用智能卡（Smart Card）而不是用户名和密码登录，所采用的加密流程会有所不同。公钥初始身份验证（PKINIT）采用不同机制：客户端使用智能卡等设备保护的私钥签署协议规定的认证数据，KDC 验证签名、证书信任及账户映射等条件，并通过密钥协商或受公钥保护的方式建立 AS 回复密钥。后续 TGS 和 AP 交换仍以对称会话密钥为基础。
+> **注意**：如果用户使用智能卡（Smart Card）而不是用户名和密码登录，所采用的加密流程会有所不同。公钥初始身份验证（PKINIT）采用不同机制：客户端使用智能卡等设备保护的私钥签署协议规定的身份验证数据，KDC 验证签名、证书信任及账户映射等条件，并通过密钥协商或受公钥保护的方式建立 AS 回复密钥。后续 TGS 和 AP 交换仍以对称会话密钥为基础。
 
 域控制器验证 AS-REQ 后，就可以准备签发 TGT。TGT 被封装在身份验证服务响应（Authentication Service Reply，AS-REP）消息中，如图 10-2 所示。TGT 的加密部分包含客户端身份、票据时间和标志、客户端与票据授予服务共享的会话密钥，以及 Windows 通常携带的授权数据 PAC。PAC 不是 Windows 内核访问令牌。
 
@@ -1860,7 +1860,7 @@ AS-REP 消息中的字段包括：
 
 **预身份验证为什么重要？**
 
-预身份验证（Pre-authentication）的目的，是要求客户端在 KDC 签发 AS-REP 之前，先证明自己掌握该账户对应的认证密钥。普通密码登录常用的 `PA-ENC-TIMESTAMP` 就是这种证明：客户端用密码派生的长期密钥保护当前时间，KDC 使用该账户对应的密钥验证它。密码本身不会作为明文放入 AS-REQ。
+预身份验证（Pre-authentication）的目的，是要求客户端在 KDC 签发 AS-REP 之前，先证明自己掌握该账户对应的身份验证密钥。普通密码登录常用的 `PA-ENC-TIMESTAMP` 就是这种证明：客户端用密码派生的长期密钥保护当前时间，KDC 使用该账户对应的密钥验证它。密码本身不会作为明文放入 AS-REQ。
 
 如果账户被配置为不要求 Kerberos 预身份验证，KDC 可能在没有收到上述证明的情况下返回 AS-REP。回复中由用户长期密钥保护的部分可被离线猜测密码，因此这类配置会带来 AS-REP Roasting 风险。它与在线密码喷洒不同：攻击者不必在每次猜测时都向 KDC 发起一次密码验证。预身份验证可以阻止这种未经证明就获取 AS-REP 的路径，但不能替代强密码、凭据保护和账户安全策略。不要为了兼容旧应用而随意关闭预身份验证。
 
@@ -2005,7 +2005,7 @@ Kerberos 支持*相互身份验证（Mutual Authentication）*。客户端要求
 
 图 10-5 总结了前面介绍的 Kerberos 流程。用户登录工作站并访问网络服务时，通常会经历以下步骤：
 
-1. 客户端发送 AS-REQ，普通密码预认证使用账户长期密钥保护时间戳，而不是传输密码本身。
+1. 客户端发送 AS-REQ，普通密码预身份验证使用账户长期密钥保护时间戳，而不是传输密码本身。
 2. KDC 验证请求并返回 AS-REP，其中包括 TGT 和独立的客户端加密回复部分。客户端缓存 TGT 及其会话密钥。
 3. 客户端通过 TGS-REQ 提交目标 SPN、TGT 和由 TGT 会话密钥保护的认证器。
 4. KDC 验证请求，生成目标服务票据与新的服务会话密钥，通过 TGS-REP 将两者分发给客户端。
@@ -2038,7 +2038,7 @@ Kerberos 单点登录依赖缓存的票据及其对应的会话密钥，而非�
 
 | 符号 | 密钥含义 | 普通场景中的持有者 | 用途 |
 | --- | --- | --- | --- |
-| K_user | 用户账户长期密钥 | 客户端、KDC | 普通密码预认证及保护 AS 回复 |
+| K_user | 用户账户长期密钥 | 客户端、KDC | 普通密码预身份验证及保护 AS 回复 |
 | K_krbtgt | 本域 krbtgt 长期密钥 | 本域 KDC | 保护 TGT 的加密部分 |
 | K_service | 目标服务账户长期密钥 | KDC、目标服务安全上下文 | 保护服务票据的加密部分 |
 | K_c,tgs | TGT 会话密钥 | 客户端、KDC | TGS 请求的持有证明及回复保护 |
@@ -2054,9 +2054,9 @@ Kerberos 单点登录依赖缓存的票据及其对应的会话密钥，而非�
 
 客户端登录后需要取得面向本域票据授予服务的票据，目标主体通常写作 `krbtgt/EXAMPLE.TEST@EXAMPLE.TEST`。
 
-1. 客户端构造 AS-REQ，描述客户端主体、目标主体、期望的票据时间、支持的加密类型和随机数（Nonce）等。在普通密码预认证中，客户端使用 K_user 保护当前时间。
+1. 客户端构造 AS-REQ，描述客户端主体、目标主体、期望的票据时间、支持的加密类型和随机数（Nonce）等。在普通密码预身份验证中，客户端使用 K_user 保护当前时间。
 2. 如果 KDC 要求预认证而首次请求没有携带适用数据，可能先返回 `KDC_ERR_PREAUTH_REQUIRED` 及相关机制提示。客户端据此继续正常交换；这不必然代表密码错误。
-3. KDC 验证预认证数据、时间和账户策略，生成随机的 K_c,tgs。
+3. KDC 验证预身份验证数据、时间和账户策略，生成随机的 K_c,tgs。
 4. AS-REP 返回两个不同的结构：TGT 的加密部分由 K_krbtgt 保护，面向客户端的独立回复部分由 K_user 保护（这里仅考虑密码场景）。两者包含同一个 K_c,tgs。
 5. 客户端用初始身份验证的回复密钥打开自己的回复部分，检查 Nonce 等信息，缓存 TGT 和 K_c,tgs。它不需要解密 TGT。
 
@@ -2076,7 +2076,7 @@ KDC 不会把一个已经构建好的 Windows 访问令牌 直接发送给客户
 
 **第二阶段：TGS 交换——为指定服务分配会话密钥**
 
-用户访问文件共享时，客户端根据应用目标名称确定对应 SPN，查找本地是否已有可用服务票据。如果没有，就发送 TGS-REQ。请求体包含目标 SPN；预认证数据携带面向 TGS 的 AP-REQ，其中包括 TGT 与认证器。认证器由 K_c,tgs 保护，并以校验和绑定 TGS 请求体。
+用户访问文件共享时，客户端根据应用目标名称确定对应 SPN，查找本地是否已有可用服务票据。如果没有，就发送 TGS-REQ。请求体包含目标 SPN；预身份验证数据携带面向 TGS 的 AP-REQ，其中包括 TGT 与认证器。认证器由 K_c,tgs 保护，并以校验和绑定 TGS 请求体。
 
 KDC 用 K_krbtgt 打开 TGT，恢复 K_c,tgs，再验证认证器、请求体绑定、票据时间和适用策略。这证明请求者掌握与票据相配的会话密钥，而不只是复制了票据外壳。KDC 在这个阶段不必再用 Alice 的长期密钥进行解密。
 
@@ -2097,7 +2097,7 @@ KDC 解析目标 SPN，确定对应服务账户的长期密钥，并生成新的
 
 ![AS、TGS、AP 三次交换的完整流程](./image/diagrams/kerberos-as-tgs-ap-flow.svg)
 
-*补充示意图：AS/TGS 交换发生在客户端和 KDC 之间，AP 交换发生在客户端与应用服务之间。省略可选预认证协商及子密钥。*
+*补充示意图：AS/TGS 交换发生在客户端和 KDC 之间，AP 交换发生在客户端与应用服务之间。省略可选预身份验证协商及子密钥。*
 
 **消息、票据、认证器分别是什么？**
 
@@ -2108,7 +2108,7 @@ KDC 解析目标 SPN，确定对应服务账户的长期密钥，并生成新的
 | TGT | 面向票据授予服务的票据 |
 | Service Ticket | 面向指定应用服务的票据 |
 | Authenticator | 对票据会话密钥的本次持有证明 |
-| AP-REQ / AP-REP | 向目标服务认证以及按需相互身份验证 |
+| AP-REQ / AP-REP | 向目标服务进行身份验证以及按需执行相互身份验证 |
 
 票据可在有效期内重复使用，认证器应在新的认证交换中重新生成。时间戳限制新鲜度，接收方的重放检查处理重复认证器，Nonce 关联 KDC 请求和回复。三者不是同一机制。票据外层元数据可见，也不等于其加密部分可直接读取。
 
@@ -2427,12 +2427,12 @@ PAC（Privilege Attribute Certificate，特权属性证书）是 Microsoft Kerbe
 >
 > | 对象 | 所属层次 | 主要职责 |
 > | --- | --- | --- |
-> | Kerberos Ticket | 网络认证协议 | 由目标服务密钥保护，承载服务会话密钥和授权数据 |
+> | Kerberos Ticket | 网络身份验证凭据 | 由目标服务密钥保护，承载服务会话密钥和授权数据 |
 > | PAC | Kerberos 授权扩展 | 在票据中传递域身份、组及其他授权信息 |
 > | 访问令牌（Access Token） | Windows 本地安全模型 | 表示进程或线程访问时使用的有效安全上下文 |
 > | Security Descriptor | 资源安全模型 | 定义资源所有者、DACL 及其他适用保护规则 |
 
-更深入的令牌结构、组属性、模拟令牌及 SRM 访问检查过程，参见[《Windows Security Internals》第 2 卷：Windows 安全参考监视器 SRM](../Windows%20Security%20Internals/Windows%20Security%20Internals%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC2%E5%8D%B7%EF%BC%9AWindows%20%E5%AE%89%E5%85%A8%E5%8F%82%E8%80%83%E7%9B%91%E8%A7%86%E5%99%A8%20SRM%EF%BC%89.md)第 4、7 章；SSPI、登录会话、LSA 令牌构造和 Kerberos 服务认证的实现背景，参见[《Windows Security Internals》第 3 卷：本地安全机构与身份验证](../Windows%20Security%20Internals/Windows%20Security%20Internals%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC3%E5%8D%B7%EF%BC%9A%E6%9C%AC%E5%9C%B0%E5%AE%89%E5%85%A8%E6%9C%BA%E6%9E%84%E4%B8%8E%E8%BA%AB%E4%BB%BD%E9%AA%8C%E8%AF%81%EF%BC%89.md)第 12、14 章。
+更深入的令牌结构、组属性、模拟令牌及 SRM 访问检查过程，参见[《Windows Security Internals》第 2 卷：Windows 安全参考监视器 SRM](../Windows%20Security%20Internals/Windows%20Security%20Internals%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC2%E5%8D%B7%EF%BC%9AWindows%20%E5%AE%89%E5%85%A8%E5%8F%82%E8%80%83%E7%9B%91%E8%A7%86%E5%99%A8%20SRM%EF%BC%89.md)第 4、7 章；SSPI、登录会话、LSA 令牌构造和 Kerberos 服务身份验证的实现背景，参见[《Windows Security Internals》第 3 卷：本地安全机构与身份验证](../Windows%20Security%20Internals/Windows%20Security%20Internals%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC3%E5%8D%B7%EF%BC%9A%E6%9C%AC%E5%9C%B0%E5%AE%89%E5%85%A8%E6%9C%BA%E6%9E%84%E4%B8%8E%E8%BA%AB%E4%BB%BD%E9%AA%8C%E8%AF%81%EF%BC%89.md)第 12、14 章。
 
 参考：[MS-PAC：PAC_INFO_BUFFER](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/3341cfa2-6ef5-42e0-b7bc-4544884bf399)、[MS-APDS：Kerberos PAC Validation](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-apds/01fd531a-2d73-4d4b-b102-9d337d32be68)、[MS-APDS：PAC Validation Flow](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-apds/1d1f2b0c-8e8a-4d2a-8665-508d04976f84)、[MS-APDS：KERB_VERIFY_PAC_REQUEST](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-apds/b27be921-39b3-4dff-af4a-b7b74deb33b5)、[MS-NRPC：Network Ticket Logon](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nrpc/6e6a6d1b-465a-458a-9f37-ccf2b2cdddb7)、[MS-APDS：NETLOGON_TICKET_LOGON_INFO](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-apds/c496d33c-2828-4702-8267-5b40f9b26047)、[MS-APDS：PAC Validation 适用范围](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-apds/e578677f-9a02-4f70-a03b-ee345c47ac7a)、[Credentials Processes in Windows Authentication](https://learn.microsoft.com/en-us/windows-server/security/windows-authentication/credentials-processes-in-windows-authentication)、[How AccessCheck Works](https://learn.microsoft.com/en-us/windows/win32/SecAuthZ/how-dacls-control-access-to-an-object)。
 
@@ -2465,11 +2465,11 @@ Kerberos 票据不仅具有一个过期时间，还记录初始身份验证、�
 
 续订与重新认证不同。续订利用已有可用凭据与 KDC 交换新的票据；重新进行 AS 交换则需要能够完成相应的初始身份验证。当当前 TGT 已经过期而未及时续订时，不能把尚未到达 renew-till 理解为仍然可以使用该过期票据。Windows 客户端可能根据可用凭据和登录方式自动重新取得 TGT，这与续订旧票据不是一回事。
 
-还应区分票据失效与现有应用连接失效。例如，已经通过 SMB 或 HTTP 建立的应用会话有自己的生命周期。票据到期不会必然使所有已经建立的安全上下文、访问令牌和应用连接在同一时刻全部失效；需要再次进行认证时，则应取得满足条件的凭据。
+还应区分票据失效与现有应用连接失效。例如，已经通过 SMB 或 HTTP 建立的应用会话有自己的生命周期。票据到期不会必然使所有已经建立的安全上下文、访问令牌和应用连接在同一时刻全部失效；需要再次进行身份验证时，则应取得满足条件的凭据。
 
 **票据标志（Ticket Flags）**
 
-票据标志是 KDC 在签发过程中确定的属性，而不是客户端可以随意改动的权限列表。请求中的 KDC Options、已签发票据中的 Ticket Flags，以及应用认证中的 AP Options 是三个不同层次的字段。
+票据标志是 KDC 在签发过程中确定的属性，而不是客户端可以随意改动的权限列表。请求中的 KDC Options、已签发票据中的 Ticket Flags，以及应用身份验证中的 AP Options 是三个不同层次的字段。
 
 | 常见标志 | 说明 |
 | --- | --- |
@@ -2488,7 +2488,7 @@ Kerberos 票据不仅具有一个过期时间，还记录初始身份验证、�
 
 #### 补充原理：Kerberos 加密类型、长期密钥与 RC4 迁移
 
-Kerberos 并不是在一次身份验证过程中只选择一种算法，然后用它加密所有内容。AS-REQ 的预认证数据、AS-REP 的客户端回复部分、TGT 的加密部分、TGS-REP 的客户端回复部分、服务票据及会话密钥，都可能涉及不同的加密类型（Encryption Type，Etype）和密钥用途。排查时必须看具体票据或加密字段使用的 Etype，不能仅凭“该会话使用 AES”概括所有结构。
+Kerberos 并不是在一次身份验证过程中只选择一种算法，然后用它加密所有内容。AS-REQ 的预身份验证数据、AS-REP 的客户端回复部分、TGT 的加密部分、TGS-REP 的客户端回复部分、服务票据及会话密钥，都可能涉及不同的加密类型（Encryption Type，Etype）和密钥用途。排查时必须看具体票据或加密字段使用的 Etype，不能仅凭“该会话使用 AES”概括所有结构。
 
 **长期密钥如何产生？**
 
@@ -2513,7 +2513,7 @@ Windows 的 RC4 默认行为在 2026 年进一步收紧。需要区分几个时�
 
 因此，在当前 Windows 环境中，不能再把“域控制器默认会回退到 RC4”当成普遍假设。实际行为取决于域控制器安装的更新、账户密钥和明确配置。迁移前应审计用户、计算机、服务账户和非 Windows 集成，识别仍然请求或签发 RC4 票据的路径，再更新账户密钥和服务配置。
 
-Kerberos 审计事件 4768（TGT 请求）和 4769（服务票据请求）可帮助识别使用的加密类型。分析时应区分票据加密类型与会话密钥加密类型，并结合事件中的账户、服务名称及客户端信息定位依赖关系。CVE-2026-20833 更新还新增了 System 日志中的 KDCSVC Event ID 201–209；其中 Event 205 用于指出显式 `DefaultDomainSupportedEncTypes` 配置仍允许不安全的 RC4 加密。排查时应结合域控制器当前安装的更新阶段，判断请求处于审计还是强制执行状态。
+Kerberos 审计事件 4768（TGT 请求）和 4769（服务票据请求）可帮助识别使用的加密类型。分析时应区分票据加密类型与会话密钥加密类型，并结合事件中的账户、服务名称及客户端信息定位依赖关系。CVE-2026-20833 更新还新增了 System 日志中的 KDCSVC Event ID 201–209；其中 Event 205 用于指出显式 `DefaultDomainSupportedEncTypes` 配置启用了非 AES-SHA1 加密类型（例如 RC4）。排查时应结合域控制器当前安装的更新阶段，判断请求处于审计还是强制执行状态。
 
 还要区分两个经常被混为一谈的配置项：
 
@@ -2718,11 +2718,11 @@ Microsoft 的跨林声明转换文档指出，默认情况下，账户侧林允�
 
 在具有 Web 前端和独立数据库后端的应用中，Kerberos 约束委派（Kerberos Constrained Delegation，KCD）允许前端在受信任范围内代表已经识别的用户访问后端服务。它解决的不是用户如何登录前端，而是前端如何让另一台服务器识别当前操作所代表的用户身份。
 
-协议转换（Protocol Transition）进一步将前端使用的身份验证方式与后端 Kerberos 身份验证分离，常见于单点登录网关（Single Sign-On Gateway）。前端可能采用表单、证书或其他认证机制，但后端仍可以依据 Kerberos 身份执行授权。
+协议转换（Protocol Transition）进一步将前端使用的身份验证方式与后端 Kerberos 身份验证分离，常见于单点登录网关（Single Sign-On Gateway）。前端可能采用表单、证书或其他身份验证机制，但后端仍可以依据 Kerberos 身份执行授权。
 
 ##### 委派（Delegation）
 
-应用程序需要读取或修改另一系统的数据时，可以采用不同的身份传递与授权模型。第一种称为受信任子系统（Trusted Subsystem），如图 10-6 所示。用户先向 Web 应用认证，应用根据自己的业务规则判断用户可访问哪些数据。连接数据库时，应用使用自身服务身份；数据库看到的通常是应用账户，而不是每个终端用户的域身份。数据库仍会对应用账户执行自身的权限检查。
+应用程序需要读取或修改另一系统的数据时，可以采用不同的身份传递与授权模型。第一种称为受信任子系统（Trusted Subsystem），如图 10-6 所示。用户先向 Web 应用完成身份验证，应用根据自己的业务规则判断用户可访问哪些数据。连接数据库时，应用使用自身服务身份；数据库看到的通常是应用账户，而不是每个终端用户的域身份。数据库仍会对应用账户执行自身的权限检查。
 
 ![受信任子系统模型](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663439.webp)
 
@@ -2738,7 +2738,7 @@ Microsoft 的跨林声明转换文档指出，默认情况下，账户侧林允�
 
 1. 用户请求发往前端服务的服务票证。
 2. 用户将该服务票证作为请求的一部分提交给前端服务器。
-3. 前端服务在自身已认证的安全上下文中向 KDC 请求代表该用户的后端服务票据。KDC 判断相关凭据及委派策略是否允许本次请求。
+3. 前端服务在自身已完成身份验证的安全上下文中向 KDC 请求代表该用户的后端服务票据。KDC 判断相关凭据及委派策略是否允许本次请求。
 4. 前端服务使用签发给后端的服务票据和相应会话凭据完成后端 Kerberos 身份验证。后端依据所识别的用户身份及自身安全规则判断访问权限。
 
 ![委派期间的 Kerberos 消息流](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663441.webp)
@@ -2767,7 +2767,7 @@ Microsoft 的跨林声明转换文档指出，默认情况下，账户侧林允�
 
 4. 找到 *svc.DB01Service*。单击"确定"。
 
-5. 选择要委派到的 SPN，如图 10-10所示。
+5. 选择要委派到的 SPN，如图 10-10 所示。
 
 6. 单击"确定"。
 
@@ -2934,7 +2934,7 @@ S4U2Self 和 S4U2Proxy 不是普通的服务登录功能。允许某个服务调
 
 ![受信任子系统与用户身份委派的比较](./image/diagrams/kerberos-backend-identity.svg)
 
-*补充示意图：两种模型采用相同的应用拓扑，但 SQL Server 所见的认证身份以及用户级授权的实施位置不同。图中两条路径表示不同设计选择，并非一次请求连续经过的两个阶段。*
+*补充示意图：两种模型采用相同的应用拓扑，但 SQL Server 所见的身份以及用户级授权的实施位置不同。图中两条路径表示不同设计选择，并非一次请求连续经过的两个阶段。*
 
 | 概念 | 所解决的问题 |
 | --- | --- |
@@ -2958,7 +2958,7 @@ AMA 的用途不是改变用户的永久组成员关系，而是让资源能够�
 
 #### 工作机制
 
-AMA 的映射对象是证书中的**颁发策略 OID**，而不是证书模板自身的模板 OID。证书模板可以配置一个或多个颁发策略；CA 签发证书时，会将相应策略写入证书的 `Certificate Policies` 扩展。只有当证书随后用于受支持的 Kerberos 证书身份验证时，KDC 才会依据其中的策略 OID 执行 AMA 映射。普通 TLS 客户端证书认证并不会仅因证书含有该 OID，就自动触发 Kerberos AMA。
+AMA 的映射对象是证书中的**颁发策略 OID**，而不是证书模板自身的模板 OID。证书模板可以配置一个或多个颁发策略；CA 签发证书时，会将相应策略写入证书的 `Certificate Policies` 扩展。只有当证书随后用于受支持的 Kerberos 证书身份验证时，KDC 才会依据其中的策略 OID 执行 AMA 映射。普通 TLS 客户端证书身份验证并不会仅因证书含有该 OID，就自动触发 Kerberos AMA。
 
 1. **CA 配置颁发策略**：企业 CA 定义证书颁发策略，并在相应证书模板中配置该策略。CA 的注册、审批和模板权限决定了谁能够取得包含该策略的证书。
 2. **用户使用证书登录**：用户通过智能卡或其他受支持的证书凭据执行 Kerberos 公钥初始身份验证（Public Key Cryptography for Initial Authentication，PKINIT）。客户端向 KDC 提交证书及协议要求的证明数据。
@@ -3073,6 +3073,41 @@ Test-ADServiceAccount -Identity "svc.cohowebsite"
 
 `Test-ADServiceAccount` 返回 `True`，表示当前主机具备使用该 gMSA 的条件。若返回 `False`，应检查 KDS 根密钥是否可用、计算机账户是否属于授权组、目录复制是否完成，以及主机和域控制器是否支持所需的 Kerberos 加密类型。
 
+#### 在服务、IIS 和计划任务中使用 gMSA
+
+安装成功后，可以将 Windows 服务的登录身份设置为 `COHOVINES\svc.cohowebsite$`，并将密码字段留空。IIS 应用程序池也可以使用同样的账户格式。系统会按 gMSA 机制获取和维护托管密码，管理员不需要在服务配置中保存一份人工设置的静态密码。
+
+![IIS 应用程序池凭据配置](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663444.png.webp)
+
+图 10-13. IIS 应用程序池凭据配置
+
+gMSA 也支持用于计划任务（Scheduled Task）。原有资料中“任务计划程序图形界面不支持 MSA”的说法过于绝对；Microsoft 当前文档明确将 Task Scheduler 列为支持 gMSA 的服务类型。若目标系统的图形界面无法正确保存托管账户，可以使用 PowerShell 配置任务主体：
+
+~~~powershell
+$taskAction = New-ScheduledTaskAction -Execute "C:\Scripts\ScheduledBatch.bat"
+$taskSchedule = New-ScheduledTaskTrigger -Daily -At 3AM
+$taskIdentity = New-ScheduledTaskPrincipal `
+    -UserId 'COHOVINES\svc.BatchJob$' `
+    -LogonType Password
+
+Register-ScheduledTask -TaskName "Scheduled Batch" `
+    -Action $taskAction `
+    -Trigger $taskSchedule `
+    -Principal $taskIdentity
+~~~
+
+此处的 `-LogonType Password` 是 Task Scheduler 主体的登录类型配置。在 gMSA 场景中，不应为账户设置或保存人工管理的静态密码；应由系统使用托管服务账户机制处理凭据。任务还需要目标主机授予“作为批处理作业登录”（Log on as a batch job）用户权限。如果该权限由组策略管理，应在相应 GPO 中配置，而不是只修改某台服务器的本地策略。
+
+相关 cmdlet 参考：[New-ScheduledTaskAction](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtaskaction?view=windowsserver2025-ps)、[New-ScheduledTaskTrigger](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtasktrigger?view=windowsserver2025-ps)、[New-ScheduledTaskPrincipal](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtaskprincipal?view=windowsserver2025-ps) 和 [Register-ScheduledTask](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/register-scheduledtask?view=windowsserver2025-ps)。
+
+如果需要在本地服务器上授予“作为批处理作业登录”权限，可以打开本地安全策略编辑器（`secpol.msc`），依次进入“本地策略”→“用户权限分配”，如图 10-14 所示。若该用户权限由域 GPO 定义，则应在 GPO 中维护，避免本地设置被策略刷新覆盖。
+
+![本地安全策略编辑器](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663445.png.webp)
+
+图 10-14. 本地安全策略编辑器
+
+参考：[Microsoft：Manage group Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/manage-group-managed-service-accounts)、[Create a Key Distribution Service (KDS) Root Key](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/create-the-key-distribution-services-kds-root-key)、[New-ADServiceAccount](https://learn.microsoft.com/en-us/powershell/module/activedirectory/new-adserviceaccount?view=windowsserver2025-ps)。
+
 #### Windows Server 2025：委派托管服务账户（dMSA）
 
 委派托管服务账户（Delegated Managed Service Account，dMSA）是 Windows Server 2025 引入的托管服务账户类型。名称中的“委派”不表示它是 Kerberos 约束委派（KCD）或基于资源的约束委派（RBCD）；dMSA 解决的是服务身份与凭据管理问题。
@@ -3158,48 +3193,13 @@ Complete-ADServiceAccountMigration @params
 
 ![dMSA 独立创建与传统服务账户迁移生命周期](./image/diagrams/dmsa-migration-lifecycle.svg)
 
-*图 10-13. dMSA 的独立创建与传统服务账户迁移生命周期。*
+*图 10-15. dMSA 的独立创建与传统服务账户迁移生命周期。*
 
 **Credential Guard 相关注意事项**
 
 dMSA 的设备身份绑定可以与 Credential Guard 的机器身份保护能力结合，但这两者不是同一个功能。Microsoft 当前文档仍注明：从 2025 年 4 月安全更新 KB5055523 开始，Credential Guard protected machine accounts 功能在 Windows Server 2025 和 Windows 11 24H2 中暂时禁用，原因是 Kerberos 机器密码轮换问题。因此，不应把这一可选增强功能描述为所有 Windows Server 2025 环境中默认可用；这也不等于 Windows Credential Guard 整体被禁用，更不代表 dMSA 本身不可用。
 
 参考：[Delegated Managed Service Accounts overview](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-overview)、[Setting up delegated Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-set-up-dmsa)、[Delegated Managed Service Accounts FAQ](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-faq)、[Credential Guard protected machine accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/credential-guard-protected-machine-accounts)。
-
-#### 在服务、IIS 和计划任务中使用 gMSA
-
-安装成功后，可以将 Windows 服务的登录身份设置为 `COHOVINES\svc.cohowebsite$`，并将密码字段留空。IIS 应用程序池也可以使用同样的账户格式。系统会按 gMSA 机制获取和维护托管密码，管理员不需要在服务配置中保存一份人工设置的静态密码。
-
-![IIS 应用程序池凭据配置](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663444.png.webp)
-
-图 10-14. IIS 应用程序池凭据配置
-
-gMSA 也支持用于计划任务（Scheduled Task）。原有资料中“任务计划程序图形界面不支持 MSA”的说法过于绝对；Microsoft 当前文档明确将 Task Scheduler 列为支持 gMSA 的服务类型。若目标系统的图形界面无法正确保存托管账户，可以使用 PowerShell 配置任务主体：
-
-~~~powershell
-$taskAction = New-ScheduledTaskAction -Execute "C:\Scripts\ScheduledBatch.bat"
-$taskSchedule = New-ScheduledTaskTrigger -Daily -At 3AM
-$taskIdentity = New-ScheduledTaskPrincipal `
-    -UserId 'COHOVINES\svc.BatchJob$' `
-    -LogonType Password
-
-Register-ScheduledTask -TaskName "Scheduled Batch" `
-    -Action $taskAction `
-    -Trigger $taskSchedule `
-    -Principal $taskIdentity
-~~~
-
-此处的 `-LogonType Password` 是 Task Scheduler 主体的登录类型配置。在 gMSA 场景中，不应为账户设置或保存人工管理的静态密码；应由系统使用托管服务账户机制处理凭据。任务还需要目标主机授予“作为批处理作业登录”（Log on as a batch job）用户权限。如果该权限由组策略管理，应在相应 GPO 中配置，而不是只修改某台服务器的本地策略。
-
-相关 cmdlet 参考：[New-ScheduledTaskAction](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtaskaction?view=windowsserver2025-ps)、[New-ScheduledTaskTrigger](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtasktrigger?view=windowsserver2025-ps)、[New-ScheduledTaskPrincipal](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtaskprincipal?view=windowsserver2025-ps) 和 [Register-ScheduledTask](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/register-scheduledtask?view=windowsserver2025-ps)。
-
-如果需要在本地服务器上授予“作为批处理作业登录”权限，可以打开本地安全策略编辑器（`secpol.msc`），依次进入“本地策略”→“用户权限分配”，如图 10-15 所示。若该用户权限由域 GPO 定义，则应在 GPO 中维护，避免本地设置被策略刷新覆盖。
-
-![本地安全策略编辑器](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663445.png.webp)
-
-图 10-15. 本地安全策略编辑器
-
-参考：[Microsoft：Manage group Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/manage-group-managed-service-accounts)、[Create a Key Distribution Service (KDS) Root Key](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/create-the-key-distribution-services-kds-root-key)、[New-ADServiceAccount](https://learn.microsoft.com/en-us/powershell/module/activedirectory/new-adserviceaccount?view=windowsserver2025-ps)。
 
 ### 10.4. 小结
 
