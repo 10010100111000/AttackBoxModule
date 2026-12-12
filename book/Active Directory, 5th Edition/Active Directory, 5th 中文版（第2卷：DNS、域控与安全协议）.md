@@ -773,13 +773,13 @@ Windows Server 2012 引入了针对虚拟化域控制器的保护机制，并在
 
 图 9-5. Windows Server 2012 中的 DCPromo 错误
 
-在本示例中，我们将向现有域( Domain )添加一台额外的域控制器( Domain Controller ,DC)，如 图 9-6 所示。如果您要从头创建新林( Forest )（或新域），则应在 图 9-6 中选择相关选项，而不是默认的“将域控制器添加到现有域”。除向导将询问的几个额外问题外，所有步骤均相同。
+本示例将向现有域添加一台额外的域控制器，如图 9-6 所示。如果要创建新林或在现有林中创建新域，则应在“部署配置”页面选择相应操作，而不是默认的“将域控制器添加到现有域”。不同部署类型会影响后续页面所需的域名、凭据和准备步骤；应根据目标操作完成向导，而不能简单认为所有步骤完全相同。
 
 ![Beginning the AD DS Configuration Wizard](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663411.webp)
 
 图 9-6. 启动 AD DS 配置向导
 
-在 图 9-6 所示的屏幕中，您需要提供具有足够访问权限的凭据，以提升新域控制器。一般来说，这是目标域中的域管理员( Domain Admin )帐户。不过，如果要部署只读域控制器( Read-Only Domain Controller ,RODC)，则可以使用在 Active Directory 中预先创建 RODC 计算机帐户时所用的凭据。
+提升额外的可写 DC 通常需要目标域中的 Domain Admins 成员凭据。创建新林或新域时，还可能需要 Enterprise Admins、Schema Admins 等相应权限。部署 RODC 时，可以先在 Active Directory 中预创建其计算机账户（Prestaged RODC Account），再由获得相应委派权限的账户完成安装；执行安装的人不必就是最初创建该账户的人。是否允许使用预创建账户，取决于该账户的属性和安装者被授予的权限。参见 [Microsoft Learn：AD DS 配置向导页面说明](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-ds-installation-and-removal-wizard-page-descriptions)。
 
 接下来，向导将允许您定义域控制器的关键特征。这些特征包括该 DC 将服务的 Active Directory 站点( Site )，以及目录服务还原模式( Directory Services Restore Mode ,DSRM)密码（在 第 18 章 中讨论）。特别值得关注的是（如 图 9-7 所示），此 DC 是否将承载 DNS、是否将成为全局编录( Global Catalog ,GC)，以及它是否为 RODC。在本示例中，我们将把一台全局编录提升到巴黎站点( Paris Site )中。
 
@@ -805,13 +805,9 @@ Windows Server 2012 引入了针对虚拟化域控制器的保护机制，并在
 
 图9-10. 数据存储路径
 
-如果您运行的是更大的环境,您可能需要将这三项分开。Active Directory 数据库主要是一种读取密集型工作负载。通常,对于64位域控制器,如果您能将整个数据库文件缓存在内存中,那么只有在域控制器启动且尚未缓存任何数据时,才会对存储产生较大的读取影响。如果您正在为数据库规划存储,请确保同时考虑数据库的大小以及独立磁盘冗余阵列( Redundant Array of Inexpensive Disks ,RAID)阵列是否能满足读取工作负载的需求。诸如 RAID-5 和 RAID-10 之类的 RAID 类型通常非常适合此类工作负载。
+在大型环境中，可以根据实际负载将 AD 数据库、事务日志和 SYSVOL 放在不同卷上，但不应仅凭组件名称就指定固定的 RAID 类型。`ntds.dit` 同时承受读取与写入；ESE 缓存可以减少重复磁盘读取，但不能保证整个数据库始终驻留在内存中。规划时应测量数据库容量、随机 I/O、写入延迟、吞吐量、可用空间和故障恢复能力。事务日志承载目录数据库的写入记录，尤其需要关注低延迟、持续写入能力及可靠性。RAID 级别、存储控制器和磁盘布局应结合硬件、虚拟化平台及厂商支持要求进行验证，而不是直接套用通用的 RAID-5、RAID-10 或 RAID-1 建议。
 
-大多数 Active Directory 环境不会对目录产生相应的高变更率。然而,当进行更改时,它们会首先写入事务日志。事务日志永远不会占用太多空间,但在非常繁忙的环境中,它们需要能够跟上写入请求的存储。诸如 RAID-1 和 RAID-10 之类的 RAID 类型通常非常适合事务日志。
-
-最后，SYSVOL 共享( Sysvol Share )主要是一种读取密集型卷。在大量使用组策略( Group Policy )的环境中，SYSVOL 共享可能会占用相当多的空间。ADMX 文件的中央存储( Central Store )功能的出现已在相当程度上帮助缓解了这一问题，但仍应相应地规划存储。更值得考虑的大问题是，SYSVOL 共享可能对 Active Directory 域的整体可用性产生什么影响。
-
-当您委派某个组策略对象( Group Policy Object ,GPO)的控制权时，同时也就授予该管理员在 SYSVOL 中该 GPO 的共享内存储数据的权限。如果被委派的管理员在 SYSVOL 中放入过多数据，以致承载 SYSVOL 的驱动器被填满，就可能会遇到麻烦。可能出现问题的情形是，SYSVOL 与操作系统( OS )安装、Active Directory 数据库或事务日志( Transaction Logs )位于同一驱动器上。如果要委派编辑组策略的访问权限，请考虑将 SYSVOL 放在单独的分区或卷上。
+SYSVOL 保存组策略模板（GPT）、登录脚本及其他需要在域控制器之间复制的文件。在大量使用组策略或保存较多脚本和软件部署内容的环境中，SYSVOL 可能占用可观的空间。ADMX 中央存储（Central Store）也位于 SYSVOL 中，因此不会消除容量规划需求。委派 GPO 编辑权限时，管理员通常也能修改该 GPO 在 SYSVOL 中对应的文件内容；应通过权限范围、变更审核、容量监控和备份控制不必要的文件增长。若 SYSVOL 与操作系统、`ntds.dit` 或事务日志共用卷，空间耗尽可能影响域控制器的整体可用性。是否将 SYSVOL 放在独立卷上，应结合环境规模和运维要求决定。
 
 在图 9-11所示的“查看选项”屏幕上，向导以易读的格式汇总您所做的选择。不过，也许更值得一提的是屏幕右下角的“查看脚本”按钮。此按钮提供使用您在向导中选择的选项来提升域控制器( Domain Controller ,DC)所需的 PowerShell 命令。这样，无需尝试弄清使用 PowerShell 提升 DC 所需的所有选项，只需运行一次向导，收集脚本，然后即可快速轻松地使用它构建多个 DC。
 
@@ -835,40 +831,40 @@ Windows Server 2012 引入了针对虚拟化域控制器的保护机制，并在
 
 如果要安装大量域控制器，或者只是希望保持一致，可以从 Windows Server 2012 开始使用 Windows PowerShell 自动化构建过程。Active Directory 服务器角色的安装以及提升过程都可以轻松实现自动化。
 
-您要做的第一件事是安装 AD 域服务( AD Domain Services ,AD DS)服务器角色（如果尚未安装）。您可以使用以下 PowerShell 命令完成此操作：
+首先安装 AD DS 服务器角色。当前 Windows Server 推荐使用 `Install-WindowsFeature`：
 
-```
-Add-WindowsFeature -Name AD-Domain-Services -IncludeManagementTools
+```powershell
+Install-WindowsFeature -Name AD-Domain-Services -IncludeManagementTools
 ```
 
-接下来，可以提升域控制器。在以下 PowerShell 命令中，我们根据上一节使用服务器管理器部署中选择的相同参数来提升域控制器：
+随后使用 `Install-ADDSDomainController` 将服务器提升为目标域中的额外 DC。下面的示例保留上一节中的部署参数，并将域管理员凭据与 DSRM 密码分别安全地收集：
 
-```
+```powershell
+$Credential = Get-Credential
+$DSRMPassword = Read-Host "Enter the DSRM password" -AsSecureString
+
 Install-ADDSDomainController `
--NoGlobalCatalog:$false `
--CreateDnsDelegation:$false `
--CriticalReplicationOnly:$false `
--DatabasePath "C:\Windows\NTDS" `
--DomainName "cohovines.com" `
--InstallDns:$true `
--LogPath "C:\Windows\NTDS" `
--NoRebootOnCompletion:$false `
--SiteName "Paris" `
--SysvolPath "C:\Windows\SYSVOL"`
--SafeModeAdministratorPassword ((Get-Credential).Password)
+    -DomainName "cohovines.com" `
+    -Credential $Credential `
+    -SiteName "Paris" `
+    -InstallDns `
+    -NoGlobalCatalog:$false `
+    -CreateDnsDelegation:$false `
+    -DatabasePath "C:\Windows\NTDS" `
+    -LogPath "C:\Windows\NTDS" `
+    -SysvolPath "C:\Windows\SYSVOL" `
+    -SafeModeAdministratorPassword $DSRMPassword
 ```
 
-> **注意**：在此示例中，系统会提示你输入目录服务还原模式( Directory Services Restore Mode ,DSRM )密码。若要将密码嵌入脚本中，请将 *(Get-Credential).Password* 替换为 *ConvertTo-SecureString -AsPlainText -Force -String “password”*。
+执行前应确认目标站点 `Paris` 已存在、DNS 解析和网络连接正常，并确认当前账户具有提升权限。也可以先运行 `Test-ADDSDomainControllerInstallation` 检查安装先决条件。默认情况下，提升成功后服务器会重新启动；不要为了自动化而随意关闭这一行为。DSRM 密码应通过安全方式输入或从受保护的秘密管理系统读取，不要以明文写入脚本。参见 [Microsoft Learn：Install-ADDSDomainController](https://learn.microsoft.com/en-us/powershell/module/addsdeployment/install-addsdomaincontroller)。
 
-若需使用 PowerShell 降级域控制器( Domain Controller ,DC )，可使用 *Uninstall-ADDSDomainController* cmdlet，如下示例所示：
+若需使用 PowerShell 降级域控制器，可以运行 `Uninstall-ADDSDomainController`。交互式执行时，cmdlet 会提示设置降级后本地 Administrator 账户的密码，并在需要时提示提供适当的域凭据：
 
-```
-Uninstall-ADDSDomainController -LocalAdministratorPassword `
-(ConvertTo-SecureString -AsPlainText -Force -String "password") `
--Credential (Get-Credential)
+```powershell
+Uninstall-ADDSDomainController
 ```
 
-`-LocalAdministratorPassword` 参数指定域控制器重启为成员服务器后要设置的本地管理员密码。`-Credential` 参数提供域管理员凭据，用于完成降级操作。
+正常降级与强制删除不是同一操作。只有在 DC 无法联系域中其他 DC、且已评估元数据清理等后续工作时，才考虑 `-ForceRemoval`。降级前还必须处理该 DC 持有的 FSMO 角色、DNS、GC 和最后一台 DC 等情况。参见 [Microsoft Learn：Uninstall-ADDSDomainController](https://learn.microsoft.com/en-us/powershell/module/addsdeployment/uninstall-addsdomaincontroller)。
 
 若运行的是早期版本的 Windows（Windows Server 2012 之前），则自动化 DC 构建过程更为复杂。你可以使用无人参与应答文件或 *dcpromo* 的命令行界面。我们通常建议采用应答文件方式，因为 *dcpromo* 的命令行界面并不特别友好。有关应答文件格式的详细信息，请参阅 Microsoft 知识库文章 [947034](http://bit.ly/14mhYAv)。有关从命令行使用 *dcpromo* 的更多信息，请查看[此链接](http://bit.ly/YS3Hng)。
 
@@ -882,15 +878,13 @@ Uninstall-ADDSDomainController -LocalAdministratorPassword `
 
 #### 何时虚拟化
 
-在确定是否要虚拟化林( forest )中的部分或全部域控制器( Domain Controller ,DC)时，应考虑一些风险。这些风险涉及安全性、冗余，以及主机平台( hypervisor )的稳定性和运维实践。无论你运行 Active Directory 的 Windows 版本是什么，或使用哪种虚拟机监控程序，最终都需要以相同方式评估和规划。
+在决定是否虚拟化林中的部分或全部域控制器时，应评估虚拟化平台的支持状态、主机和存储的安全边界、故障域、备份与恢复流程，以及运维团队是否具备 AD 专项操作能力。不能仅依据 Hypervisor 能够启动 Windows Server，就认定该平台和版本组合已获得相应支持。应同时查阅 Microsoft 对虚拟化域控制器的指导，以及 Hypervisor 厂商针对 VM-Generation ID、快照恢复和域控制器工作负载的支持说明。Microsoft 当前的虚拟化保护机制以 Hypervisor 正确提供 VM-Generation ID 为关键条件。参见 [Microsoft Learn：Safely virtualizing AD DS](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/introduction-to-active-directory-domain-services-ad-ds-virtualization-level-100)。
 
-首先，最重要的是，确保所选的虚拟机监控程序已列入 Microsoft 的服务器虚拟化验证计划( Server Virtualization Validation Program ,SVVP )，即 [SVVP](http://bit.ly/XEFj9q)。加入 SVVP 可确保在需要联系 Microsoft 支持时，无论相关服务器是虚拟化还是运行在物理硬件上，都能获得支持。
-
-考虑安全性时，讨论 Active Directory 域控制器时请记住物理安全( physical security )的重要性。通常，你会考虑域控制器的存放位置是否安全（锁闭的门、视频监控等），但当域控制器虚拟化后，这个问题会变得更模糊。如果域控制器已虚拟化，任何有权访问存储虚拟硬盘( virtual hard disk ,VHD )的虚拟机监控程序存储位置的人，实际上都拥有对域控制器的物理访问权限。有些组织选择为 Active Directory 运行专用的虚拟化基础结构( virtualization infrastructure )，而其他组织则接受此风险。另请记住，许多主流虚拟机监控程序可以将虚拟硬盘文件通过网络发送到备用位置，以实现灾难恢复( disaster recovery )和高可用性( high availability )目的。此功能可视为优点，也可视为缺点；可用于灾难恢复而复制的虚拟磁盘文件，也可能被复制用于更险恶的目的。通过网络复制文件比物理移除域控制器要容易得多。
+虚拟化不会降低域控制器对物理安全的要求，反而会扩展需要保护的管理边界。能够管理 Hypervisor、访问虚拟机磁盘或内存、创建快照、导出虚拟机或控制备份平台的高权限人员，可能获得足以影响 DC 机密性和完整性的能力。虚拟磁盘复制、备份和异地复制有利于灾难恢复，但同样可能成为目录数据库和凭据材料泄露的途径。因此，应保护 Hypervisor 管理平面、存储网络、备份系统和导出权限，并将这些权限视为高敏感的基础设施管理权限。部分组织会为 AD 部署独立的虚拟化管理边界；其他组织则通过严格的权限分离、审计和加密控制相关风险。
 
 在大型组织中，运行活动目录( Active Directory ,AD)的团队通常是一小群资深管理员，他们拥有多年经验，并高度专注于交付少量关键服务（例如 AD）。同时，大型组织通常还设有独立团队负责运营整个组织的虚拟化平台( virtualization platform )，这些团队可能并不了解 AD。在这种情况下，必须考虑运行虚拟化平台的团队能否持续提供 AD 团队维持 AD 服务级别承诺( service-level commitments )所需的服务级别。还必须考虑是否可以信任虚拟化管理员遵循针对域控制器( Domain Controller ,DC)的特殊处理流程，例如不对域控制器虚拟机( Virtual Machine ,VM)拍摄快照。如果无法获得这类保证，那么可能有必要继续将 AD 运行在物理硬件上。
 
-最后，还要考虑虚拟化域控制器时能够实现的冗余级别。使用物理硬件时，相对容易确保多台硬件在数据中心( datacenter )和网络中合理分布，从而容忍域控制器级别及其他级别（例如电源或网络中断）的中断。虚拟化域控制器后，由于虚拟化主机平台( virtualization host platform )增加了抽象层，理解这些风险会困难得多。至少，应确保将多个虚拟域控制器配置为跨环境中的多台物理主机和数据存储设备( data storage device )进行托管。这通常称为*反亲和性( antiaffinity )*。另外，还要考虑在数据中心级或组织级灾难恢复( disaster recovery ,DR)序列中，恢复 AD 处于什么位置。如果需要在虚拟化主机平台可用之前就让 AD 可用，则必须保留物理域控制器，以便更快地将其上线。
+还应评估虚拟化域控制器的实际冗余，而不能只统计虚拟机数量。若多台 DC 运行在同一物理主机、同一存储阵列或同一网络故障域中，一次底层故障仍可能同时使它们不可用。应使用反亲和性（Anti-affinity）或等效的放置策略，将承担冗余职责的 DC 分布到独立的物理主机、存储和网络故障域，并验证备份及恢复顺序。灾难恢复设计还应考虑 Hypervisor、DNS、网络、身份验证和管理基础设施之间的启动依赖关系；如果 AD 必须在虚拟化管理平台完全恢复之前提供服务，就需要规划独立的恢复路径，而不是默认必须保留某一台物理 DC。
 
 #### 虚拟化对域控制器的影响
 
@@ -898,7 +892,7 @@ Uninstall-ADDSDomainController -LocalAdministratorPassword `
 
 ##### USN 回滚
 
-USN 回滚的发生是因为域控制器( Domain Controller ,DC )基于已复制的更改所对应的最高 USN，来跟踪它们从另一台域控制器复制的更改。域控制器这样做是为了限制每个复制周期中必须评估的对象数量，并防止在可能从多个源域控制器接收更改时进行不必要的复制。这些值记录在每个域控制器上一个称为*最新状态向量* ( up-to-dateness vector ,UTDV )的表中。每个域控制器的数据库文件( *ntds.dit* )由一个称为*调用 ID* ( invocation ID )的 GUID 标识。在 UTDV 中，域控制器通过其调用 ID 来标识。有关 UTDV 和调用 ID 的更多信息，请参阅第 6 章。
+USN 回滚的关键，是复制伙伴将发起数据库实例的 Invocation ID 与该实例产生的 USN 关联起来。如果 DC 的数据库被恢复到较早状态，却继续沿用原来的 Invocation ID，那么它可能重新使用已经发出过的 USN。复制伙伴会根据高水位向量（High-Watermark，HWM）跟踪直接复制源的续传位置，并通过最新性向量（Up-to-Dateness Vector，UTDV）记录自己已经接收过哪些发起实例的更新。两种状态共同帮助复制引擎避免重复传输；如果同一 Invocation ID 下的旧 USN 被重新分配给新更改，伙伴就可能将新更改误认为已经接收过。有关 HWM、UTDV 和 Invocation ID 的区别，请参阅第 6 章。
 
 以图 9-13中的场景为例。在此场景中，我们有两台域控制器：DC-A 和 DC-B。DC-A 是虚拟化的。考虑以下时间线中的事件：
 
@@ -914,7 +908,7 @@ USN 回滚的发生是因为域控制器( Domain Controller ,DC )基于已复制
 
 图 9-13. USN 回滚时间线
 
-从 Windows Server 2003 开始，Active Directory 内置了一些用于检测 USN 回滚的保护机制。这些保护机制能捕获部分场景，但并非全部场景，因此该问题仍可能影响整个林。当 AD 确实检测到回滚场景时，它会隔离该域控制器( Domain Controller ，DC )：禁用入站和出站复制，并暂停 Netlogon 服务。这些措施旨在将环境所受损害降到最低，并让管理员能够将该域控制器降级后再重新提升。发生此情况时，AD 会在事件日志中记录一条类似如下内容的事件(ID 2095，来源为 NTDS Replication)：
+Windows Server 2003 SP1 及更高版本的 AD DS 包含 USN 回滚检测机制。当 DC 检测到复制伙伴在同一 Invocation ID 下再次报告已确认过的 USN 时，会在 Directory Service 事件日志中记录事件 ID 2095。为避免该 DC 继续产生无法正确复制的更新，系统会暂停 Netlogon，并禁用入站和出站目录复制；注册表中的 `Dsa Not Writable` 值也会被设置为非零状态。USN 回滚检测后的 DC 不能通过手动删除或修改该注册表值来“解封”，否则会使目录副本处于不受支持且可能永久不一致的状态。应按 Microsoft 的恢复流程评估降级、重新提升或从受支持备份恢复等措施。参见 [Microsoft Learn：检测和恢复 USN 回滚](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/detect-and-recover-from-usn-rollback)。事件 2095 的来源为 `Microsoft-Windows-ActiveDirectory_DomainService`，而不是笼统的“NTDS Replication”。
 
 > 在一次 Active Directory 域服务复制请求期间，本地域控制器( DC )识别出一个远程 DC，该远程 DC 曾使用已被确认的 USN 跟踪号从本地 DC 接收复制数据。
 >
@@ -942,13 +936,11 @@ USN 回滚的发生是因为域控制器( Domain Controller ,DC )基于已复制
 
 ##### 相对标识符( Relative Identifier ,RID)池重用
 
-与图 9-13中所示场景类似的是重用 RID 的影响。正如我们在第 2 章中所讨论的，RID 是用于为域中每个安全主体（用户、组或计算机）构造唯一的安全标识符( Security Identifier ,SID)的唯一编号。一旦使用了某个 RID，就永远不能重用。如果考虑图 9-13中的 T3 点，RID 100–175 已被使用，那么当域控制器( Domain Controller ,DC)被回滚并在 T5 创建用户时，RID 100–115 将被重用。这带来了安全挑战，因为多个用户具有相同的唯一标识符，该标识符对应于整个林的访问控制列表( Access Control List ,ACL)。不能假设 Active Directory 会自动识别并删除所有重复 RID 对象。重复 SID 可能造成 ACL 错误授权、账户访问异常和安全主体身份冲突；发现此类问题时，应按照 Microsoft 的 RID 池和 USN 回滚恢复指南调查并修复，不能直接删除任一对象来尝试消除冲突。
+相对标识符（Relative Identifier，RID）用于构造域安全主体的 SID。域 SID 与 RID 组合后，形成用户、组或计算机账户的 `objectSid`。在正常运行中，已分配的 RID 不应被再次用于创建另一个安全主体。如果 DC 在不受支持的快照回滚后恢复了旧 RID 分配状态，就可能再次分配先前已经使用过的 RID，造成同一域中出现重复 SID。重复 SID 会破坏安全主体标识的唯一性，并可能使访问控制列表（ACL）中的 SID 引用产生歧义，导致错误授权或访问异常。VM-Generation ID 保护流程会丢弃旧 RID 池；若怀疑发生 RID 重用，应依照 Microsoft 的恢复指导检查 RID 分配状态和受影响对象，不能通过随意删除账户来处理。
 
 ##### 系统时钟更改
 
-虚拟机至少在启动期间依赖主机平台提供时间信息。部分虚拟化平台还会默认启用来宾与主机时钟同步。如果主机时钟不准确，或在运行期间发生大幅跳变，来宾时钟也可能受到影响。
-
-Active Directory 在多个位置保存时间信息，包括复制元数据和 `lastLogonTimeStamp` 等属性。如果 DC 的时钟突然向前跳跃，目录中就可能出现不合理的未来时间戳。对于 `lastLogonTimeStamp`，这类值可能一直保留到后续更新覆盖它为止。虚拟化 DC 应继续遵循 Active Directory 的时间同步层次结构，尤其要确保林根域 PDC 仿真器使用可靠的外部时间源，而其他域成员和 DC 不应各自随意依赖 Hypervisor 主机时间。
+虚拟化平台可能提供来宾时间同步功能，但域控制器仍应遵循 Windows 域时间服务（W32Time）的层次结构。林根域的 PDC Emulator 通常配置为从可靠的外部时间源同步；其他域控制器和域成员则按照域层次向上游同步。若虚拟机主机时间不准确，或来宾在运行期间发生较大的时钟跳变，Kerberos 时间戳校验、复制元数据及其他依赖时间的机制都可能受到影响。应明确配置 Hypervisor 时间同步与 W32Time 的职责，避免多个时间源互相覆盖，并监控 PDC Emulator 的时间偏差。
 
 #### 虚拟化安全还原
 
@@ -981,15 +973,15 @@ Active Directory 会在内存中保存当前 VMGenID，并将其记录在数据�
 3. 对 SYSVOL 执行非权威同步，使其从其他健康 DC 获取最新内容。
 4. 如果域控制器持有 FSMO 角色，则在满足初始同步要求前，不会恢复相应的操作主机功能。
 
-这些步骤旨在让恢复后的 DC 以新的数据库世代重新加入复制拓扑，降低 USN 回滚、RID 重用和 SYSVOL 不一致的风险。保护流程完成后，仍需要确认 DC 已与健康复制伙伴完成必要的初始同步。
+这些步骤旨在让恢复后的 DC 以新的数据库世代重新加入复制拓扑，降低 USN 回滚、RID 重用和 SYSVOL 不一致的风险。恢复后，DC 仍必须能够联系健康的可写复制伙伴，并完成所需的非权威同步。虚拟化安全还原只处理受支持的 VM-Generation ID 变化场景，不能替代系统状态备份，也不支持通过手工覆盖 VHD/VHDX 或恢复完整磁盘映像来绕过 AD DS 的备份恢复流程。参见 [Microsoft Learn：虚拟化域控制器部署与配置](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-deployment-and-configuration)。
 
 #### 克隆域控制器( Domain Controller ,DC )
 
-虚拟化安全还原功能( Virtualization Safe Restore Functionality )引入的一项有趣新场景是，能够快速克隆虚拟域控制器。此场景使您可以根据需求快速横向扩展（例如在云场景中）、部署新的虚拟域控制器（或许作为升级项目的一部分），或者在灾难恢复场景中快速部署域控制器。从根本上说，您可以复制 Windows Server 2012 域控制器的虚拟硬盘文件，并按需创建任意数量的其他唯一域控制器。
+虚拟化域控制器克隆（Virtualized DC Cloning）允许管理员在满足严格先决条件时，以一台已准备好的虚拟 DC 为源，创建具有独立计算机身份和目录对象的新 DC。它适用于需要快速扩展数据中心 DC 数量或加速特定恢复流程的场景。克隆并不是简单复制 VHD/VHDX 后直接启动：必须使用 VM-Generation ID 兼容的 Hypervisor、`Cloneable Domain Controllers` 授权、`DCCloneConfig.xml` 配置文件及应用程序兼容性检查，并让克隆流程完成必要的身份重建。
 
-若要利用此功能，需要满足若干先决条件：域中的 PDC 仿真器 FSMO 角色持有者必须运行 Windows Server 2012 或更高版本；虚拟化平台必须支持 VMGenID；准备克隆的源 DC 必须加入 `Cloneable Domain Controllers` 安全组；此外，还必须确认已安装的应用程序和服务支持克隆，或已被正确列入克隆排除清单。满足这些条件后，才能开始创建克隆配置文件。
+克隆前必须满足以下条件：域的 PDC Emulator 角色持有者运行 Windows Server 2012 或更高版本，并且在克隆开始时可用且可被克隆源直接联系；Hypervisor 支持 VM-Generation ID；源 DC 已加入 `Cloneable Domain Controllers` 组；安装在源 DC 上的应用程序和服务已通过兼容性检查，或按要求写入 `CustomDCCloneAllowList.xml`。随后才可以生成克隆配置文件并执行克隆。参见 [Microsoft Learn：虚拟化域控制器克隆要求](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-deployment-and-configuration)。
 
-克隆域控制器时，Active Directory 需要能够判断您是在创建克隆，而不是（例如）回滚快照。为了向 Active Directory 表明这一点，您需要创建一个包含克隆配置的*克隆配置文件( Cloning Configuration File )*，并使其在启动时可供克隆的 VHD 使用。创建克隆配置文件最简单的方法是使用 *New-ADDCCloneConfigFile* PowerShell cmdlet。
+克隆域控制器时，AD DS 必须能够区分“创建新 DC”与“恢复现有 DC 的旧状态”。管理员需要创建 `DCCloneConfig.xml`，其中包含新 DC 的计算机名、站点和网络配置等信息，并确保克隆虚拟机首次启动时能够读取该文件。建议使用 `New-ADDCCloneConfigFile` cmdlet 生成配置文件，而不是手工编辑 XML。该 cmdlet 在源 DC 本机运行时会执行克隆先决条件检查；若使用 `-Offline` 从管理计算机为离线介质生成文件，则不会执行这些本机先决条件检查。参见 [Microsoft Learn：New-ADDCCloneConfigFile](https://learn.microsoft.com/en-us/powershell/module/activedirectory/new-addccloneconfigfile)。
 
 克隆配置文件包含将应用于克隆的唯一标识元素，例如计算机名、IP 地址和其他网络信息。配置文件中未提供的任何信息都将在克隆首次启动期间动态生成。例如，如果未指定 IP 信息，将使用 DHCP。如果未指定计算机名，将动态生成一个名称。
 
