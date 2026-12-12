@@ -32,7 +32,7 @@ Operator 登录页面显示 daloRADIUS 2.2 beta。
 
 ## 2. 获取业务账户凭据
 
-当前镜像固定使用上游 daloRADIUS 2.2 beta 的数据库初始化 SQL。该版本的 Operator 表包含默认账户 \`administrator / radius\`。使用浏览器登录，或通过 curl 保留 Session Cookie 并提交表单：
+当前镜像固定使用上游 daloRADIUS 2.2 beta 的数据库初始化 SQL。该版本的 Operator 表包含默认账户 `administrator / radius`。使用浏览器登录，或通过 curl 保留 Session Cookie 并提交表单：
 
 ~~~bash
 $ curl -sS -c cookies.txt "$BASE/login.php" -o login.html
@@ -96,11 +96,11 @@ User svcMosh may run the following commands on localhost:
     (ALL) NOPASSWD: /usr/bin/mosh-server
 ~~~
 
-这里的关键是被授权的程序路径：\`/usr/bin/mosh-server\`。Mosh（Mobile Shell）由服务端和客户端组成。服务端启动后会输出 UDP 端口与会话密钥，客户端使用这些信息建立终端连接。
+这里的关键是被授权的程序路径：`/usr/bin/mosh-server`。Mosh（Mobile Shell）由服务端和客户端组成。服务端启动后会输出 UDP 端口与会话密钥，客户端使用这些信息建立终端连接。
 
 ## 4. 通过 sudo 启动 root Mosh 服务端
 
-在目标机的 \`svcMosh\` SSH Shell 中运行：
+在目标机的 `svcMosh` SSH Shell 中运行：
 
 ~~~bash
 $ sudo /usr/bin/mosh-server new -p 60002
@@ -131,19 +131,19 @@ root@underpass:~# cat /root/root.txt
 TTP{...}
 ~~~
 
-输出中的 \`TTP{...}\` 是当前实例 Root Flag 的占位符。提交本次靶机实际返回的完整值。
+输出中的 `TTP{...}` 是当前实例 Root Flag 的占位符。提交本次靶机实际返回的完整值。
 
 ## 6. 为什么这条提权链成立
 
-sudoers 允许普通用户免密运行 \`/usr/bin/mosh-server\`，而没有将其限制为普通用户身份。Mosh 服务端会以调用它的有效身份启动终端会话；因此，当它通过 sudo 以 root 身份启动时，后续 Mosh 客户端连接得到的也是 root 终端。
+sudoers 允许普通用户免密运行 `/usr/bin/mosh-server`，而没有将其限制为普通用户身份。Mosh 服务端会以调用它的有效身份启动终端会话；因此，当它通过 sudo 以 root 身份启动时，后续 Mosh 客户端连接得到的也是 root 终端。
 
-Mosh 的终端数据使用 UDP 传输。客户端不仅需要目标地址和端口，还需要服务端输出的会话密钥，并通过环境变量 \`MOSH_KEY\` 提供给 \`mosh-client\`。只启动服务端而不使用正确的密钥和 UDP 连接，不能完成终端登录。
+Mosh 的终端数据使用 UDP 传输。客户端不仅需要目标地址和端口，还需要服务端输出的会话密钥，并通过环境变量 `MOSH_KEY` 提供给 `mosh-client`。只启动服务端而不使用正确的密钥和 UDP 连接，不能完成终端登录。
 
 修复时应删除该 sudo 授权，或仅允许一个经过严格限制的非特权服务操作；不应让普通用户能够通过 sudo 启动 root 交互式远程终端。
 
 ## 当前镜像与原题的差异
 
-当前镜像使用 Ubuntu 22.04、OpenSSH 和真实 Mosh 1.3 系列程序。daloRADIUS 2.2 beta 源码固定在提交 \`2777cb880aa738d0efcc6d4c0b1d6483cdcede6a\`。为了在容器网络中稳定执行自动化验收，当前镜像将 Mosh UDP 端口固定为 60002；原题由 Mosh 服务端动态分配高位 UDP 端口。
+当前镜像使用 Ubuntu 22.04、OpenSSH 和真实 Mosh 1.3 系列程序。daloRADIUS 2.2 beta 源码固定在提交 `2777cb880aa738d0efcc6d4c0b1d6483cdcede6a`。为了在容器网络中稳定执行自动化验收，当前镜像将 Mosh UDP 端口固定为 60002；原题由 Mosh 服务端动态分配高位 UDP 端口。
 
 ## 参考资料
 
