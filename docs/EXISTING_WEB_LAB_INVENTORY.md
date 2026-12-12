@@ -134,7 +134,7 @@
 
 ## 下一步
 
-**当前 catalog 共 72 台 Lab，68 台具备相应 E2E 通过证据（30 台统一、35 台专用完整链、3 台专用分阶段），其余 4 台待完成：Devvortex（IP-only 入口 E2E 复验）、Horizontall（Strapi/Ignition 完整链）、Underpass（SNMP 凭据发现链）与 Strutted（连续攻击链）。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 已合并，main 合并后 E2E 复验通过。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
+**当前 catalog 共 72 台 Lab，68 台具备相应 E2E 通过证据（29 台统一、36 台专用完整链、3 台专用分阶段），其余 4 台待完成：Devvortex（IP-only 入口 E2E 复验）、Horizontall（Strapi/Ignition 完整链）、Underpass（SNMP 凭据发现链）与 Strutted（连续攻击链）。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 已合并，main 合并后 E2E 复验通过。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
 
 ## Race 发布门槛
 
