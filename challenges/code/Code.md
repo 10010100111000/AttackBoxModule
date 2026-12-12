@@ -1,12 +1,11 @@
 ---
 category: Linux Privilege Escalation
 tags:
-  - Python
-  - Info Disclosure
+  - Information Disclosure
   - SSH
   - Sudo
   - Path Traversal
-summary: "这家在线编程平台的老板坚信：只要界面够黑，程序就够安全。你有两次机会让他重新考虑这句话。"
+summary: 这家在线编程平台的老板坚信：只要界面够黑，程序就够安全。你有两次机会让他重新考虑这句话。
 level: easy
 lab: code
 ---
