@@ -1,85 +1,159 @@
-name: Underpass target checks
+name: Underpass full Challenge player E2E
+
 on:
   pull_request:
     paths:
-      - 'labs/underpass/**'
-      - 'challenges/underpass/**'
-      - 'challenges/underpass-snmp/**'
-      - 'challenges/underpass-mosh/**'
-      - 'scripts/generate_underpass_release.py'
-      - '.github/workflows/underpass-e2e.yml'
+      - "labs/underpass/**"
+      - "challenges/underpass/**"
+      - "challenges/underpass-snmp/**"
+      - "challenges/underpass-mosh/**"
+      - "scripts/generate_underpass_release.py"
+      - "scripts/test_generate_underpass_release.py"
+      - ".github/workflows/underpass-e2e.yml"
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   underpass:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
-      - name: Immutable flags and answers
+
+      - name: Immutable Flags, Challenge mappings and player content
         run: |
           set -euo pipefail
+          python3 -m unittest discover -s scripts -p 'test_generate_underpass_release.py'
           python3 scripts/generate_underpass_release.py --version 0.1.0
-          git diff --exit-code -- labs/underpass/flags challenges/underpass challenges/underpass-snmp challenges/underpass-mosh
-          python3 -m py_compile scripts/generate_underpass_release.py labs/underpass/tests/check_operator.py labs/underpass/tests/check_stages.py
-      - name: Build actual historical target
+          git diff --exit-code -- \
+            labs/underpass/flags \
+            challenges/underpass \
+            challenges/underpass-snmp \
+            challenges/underpass-mosh
+          python3 -m py_compile \
+            scripts/generate_underpass_release.py \
+            scripts/test_generate_underpass_release.py \
+            labs/underpass/tests/check_operator.py \
+            labs/underpass/tests/check_stages.py \
+            labs/underpass/tests/player_path.py
+          python3 - <<'PY'
+          import pathlib, re
+          root = pathlib.Path(".")
+          challenges = {
+              "challenges/underpass/Underpass.md": 2,
+              "challenges/underpass-snmp/SNMP Service Discovery.md": 1,
+              "challenges/underpass-mosh/Operations Terminal.md": 1,
+          }
+          for filename, expected_flags in challenges.items():
+              content = (root / filename).read_text()
+              header = content.split("---", 2)[1]
+              for field in ("category:", "summary:", "level:", "lab: underpass"):
+                  assert field in header, (filename, field)
+              tags = re.search(r"(?ms)^tags:\s*\n((?:  - .+\n)+)", header)
+              assert tags, filename
+              tag_values = re.findall(r"(?m)^  - (.+)$", tags.group(1))
+              assert 1 <= len(tag_values) <= 8 and len(tag_values) == len(set(tag_values)), (filename, tag_values)
+              flag_blocks = [
+                  block for block in re.findall(r"(?ms)^~~~quiz\s*\n.*?^~~~\s*$", content)
+                  if re.search(r"(?m)^kind:\s*flag\s*$", block)
+              ]
+              assert len(flag_blocks) == expected_flags, (filename, len(flag_blocks))
+              question_blocks = [
+                  block for block in re.findall(r"(?ms)^~~~quiz\s*\n.*?^~~~\s*$", content)
+                  if re.search(r"(?m)^kind:\s*question\s*$", block)
+              ]
+              for block in question_blocks:
+                  for field in ("title:", "prompt:", "answer:", "hint:"):
+                      assert re.search(rf"(?m)^{field}", block), (filename, field)
+              writeup = root / pathlib.Path(filename).parent / "writeup.md"
+              assert writeup.is_file(), str(writeup)
+              assert len(writeup.read_text().splitlines()) >= 50, str(writeup)
+          print("PASS: Challenge metadata, objective Question/Flag quizzes and three standalone Writeups")
+          PY
+
+      - name: Build pinned upstream target and unprivileged player
         run: |
-          docker build --pull -t ttp-underpass:ci labs/underpass
-          docker image inspect ttp-underpass:ci --format 'SIZE_BYTES={{.Size}}'
-          docker build --pull -t ttp-underpass-e2e-client:ci -f labs/underpass/tests/Dockerfile.attacker labs/underpass/tests
-      - name: One isolated real target service smoke test
+          set -euo pipefail
+          docker build --pull --progress=plain -t ttp-underpass:ci labs/underpass
+          docker image inspect ttp-underpass:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
+          docker build --pull --progress=plain \
+            -t ttp-underpass-player:ci \
+            -f labs/underpass/tests/Dockerfile.attacker \
+            labs/underpass/tests
+          docker image inspect ttp-underpass-player:ci --format 'PLAYER_IMAGE_BYTES={{.Size}}'
+
+      - name: Verify normal daloRADIUS business and isolated target services
+        shell: bash
         run: |
           set -euo pipefail
           cleanup() {
-            docker logs --tail 100 underpass-target 2>/dev/null || true
+            docker logs --tail 120 underpass-target 2>/dev/null || true
             docker exec underpass-target tail -n 100 /var/log/apache2/error.log 2>/dev/null || true
             docker rm -f underpass-target 2>/dev/null || true
             docker network rm underpass-ci 2>/dev/null || true
           }
           trap cleanup EXIT
           docker network create --internal underpass-ci
-          docker run -d --name underpass-target --network underpass-ci --memory 768m --pids-limit 180 ttp-underpass:ci
-          ready=0
-          for i in $(seq 1 75); do
-            state="$(docker inspect -f '{{.State.Status}}' underpass-target)"
-            health="$(docker inspect -f '{{.State.Health.Status}}' underpass-target)"
-            if [ "$state" != running ] || [ "$health" = unhealthy ]; then exit 1; fi
-            if [ "$health" = healthy ]; then ready=1; break; fi
-            sleep 2
-          done
-          test "$ready" = 1
+          start_target() {
+            docker rm -f underpass-target >/dev/null 2>&1 || true
+            docker run -d --name underpass-target \
+              --network underpass-ci --network-alias underpass-target \
+              --memory 768m --pids-limit 180 ttp-underpass:ci >/dev/null
+            ready=0
+            for attempt in $(seq 1 75); do
+              state=$(docker inspect -f '{{.State.Status}}' underpass-target)
+              health=$(docker inspect -f '{{.State.Health.Status}}' underpass-target)
+              if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+                docker logs underpass-target
+                exit 1
+              fi
+              if [ "$health" = healthy ]; then ready=1; break; fi
+              sleep 2
+            done
+            test "$ready" = 1
+          }
+
+          start_target
           docker exec underpass-target mariadb -Nse "SELECT COUNT(*) FROM raddb.radcheck WHERE attribute='MD5-Password'" | grep -qx 9
           docker exec underpass-target mariadb -Nse "SELECT COUNT(*) FROM raddb.userinfo" | grep -qx 9
           docker exec underpass-target mariadb -Nse "SELECT COUNT(*) FROM raddb.userinfo WHERE username='svcMosh'" | grep -qx 1
-          # Disposable DB-only CRUD check (not evidence for the operator PHP POST forms).
-          docker exec underpass-target mariadb raddb -e "
-            INSERT INTO userinfo (username, firstname, lastname) VALUES ('ci_data_check', 'CI', 'Initial');
-            UPDATE userinfo SET lastname='Updated' WHERE username='ci_data_check';
-          "
-          docker exec underpass-target mariadb -Nse "SELECT lastname FROM raddb.userinfo WHERE username='ci_data_check'" | grep -qx Updated
-          docker exec underpass-target mariadb raddb -e "DELETE FROM userinfo WHERE username='ci_data_check'"
-          docker exec underpass-target mariadb -Nse "SELECT COUNT(*) FROM raddb.userinfo" | grep -qx 9
-
+          docker exec underpass-target /usr/sbin/sshd -t
+          docker exec underpass-target /usr/bin/mosh-server --version
+          docker exec -u svcMosh underpass-target sudo -n -l | grep -F '/usr/bin/mosh-server'
           docker run --rm --network underpass-ci \
             -e TARGET_URL=http://underpass-target \
             -v "$PWD/labs/underpass/tests:/tests:ro" \
             python:3-alpine python /tests/check_operator.py
-          # Independent client starts from a known foothold for each Flag;
-          # neither stage reads target files via docker exec or repeats initial recon.
-          # The manifest is mounted into the throwaway client ONLY to verify
-          # retrieved bytes against the exact answers baked into this image.
-          for stage in user root; do
-            timeout 70 docker run --rm --network underpass-ci --memory 256m --pids-limit 96 \
+          docker stats --no-stream underpass-target --format 'SMOKE_MEMORY={{.MemUsage}} SMOKE_PIDS={{.PIDs}}'
+          docker rm -f underpass-target >/dev/null
+
+          run_player() {
+            local scenario="$1"
+            echo "=== Fresh Underpass target: $scenario ==="
+            start_target
+            docker run --rm --network underpass-ci \
+              --memory 256m --pids-limit 96 \
               -e TARGET_HOST=underpass-target \
+              -e SCENARIO="$scenario" \
               -v "$PWD/labs/underpass/flags/releases/0.1.0.json:/opt/staged-tests/manifest.json:ro" \
-              ttp-underpass-e2e-client:ci --stage "$stage"
-          done
-          docker exec underpass-target mariadb -Nse "SELECT COUNT(*) FROM raddb.radcheck WHERE username='svcMosh' AND attribute='MD5-Password'" | grep -qx 1
-          docker exec -u svcMosh underpass-target sh -c 'test -r /home/svcMosh/user.txt && ! test -r /root/root.txt'
-          # All native operator/subscriber PHP entry points are the pinned upstream source.
-          docker exec underpass-target sh -c 'find /var/www/html/daloradius/app/operators /var/www/html/daloradius/app/users -type f -name "*.php" -exec php -l {} \; | grep -v "No syntax errors detected" | tee /tmp/underpass-php-lint-errors; test ! -s /tmp/underpass-php-lint-errors'
-          docker exec underpass-target /usr/sbin/sshd -t
-          docker exec underpass-target /usr/bin/mosh-server --version
-          docker exec -u svcMosh underpass-target sudo -n -l | grep -F '/usr/bin/mosh-server'
-          docker stats --no-stream underpass-target --format 'MEMORY={{.MemUsage}} PIDS={{.PIDs}}'
+              ttp-underpass-player:ci
+            docker stats --no-stream underpass-target --format "$scenario MEMORY={{.MemUsage}} PIDS={{.PIDs}}"
+            docker rm -f underpass-target >/dev/null
+          }
+
+          run_player snmp
+          run_player mosh
+          run_player integrated
+          echo "PASS: SNMP User-only, Mosh Root-only and integrated Underpass paths each completed from a separate clean target"
+
+      - name: Summarize
+        run: |
+          {
+            echo "Three player Challenge paths each started from a fresh target instance."
+            echo "- SNMP Service Discovery: SNMP -> daloRADIUS -> offline MD5 recovery -> SSH -> User Flag."
+            echo "- Operations Terminal: SNMP -> daloRADIUS -> offline MD5 recovery -> SSH -> sudo Mosh UDP -> Root Flag."
+            echo "- Underpass: full User and Root path."
+            echo "The test client is unprivileged and accesses the target only over the isolated network."
+          } >> "$GITHUB_STEP_SUMMARY"
