@@ -2,26 +2,22 @@
 category: Web Security
 tags:
   - SSTI
-summary: Community workflows expose a trust-boundary issue in how member information is rendered.
+summary: 核对研究社区公开内容和会员资料的可见范围。
 level: medium
 lab: hacknet
 ---
 
-HackNet Social is a community for people who publish research notes, follow other practitioners and exchange messages. Review the public and member-facing workflows, focusing on how the application handles user-generated content and member information. This Challenge ends at the Web application assessment.
+HackNet Social 允许成员发表研究笔记、关注作者和交换消息。请评估公开内容与会员资料的可见范围，提交 Web Flag。
 
-**Access:** `http://hacknet.trytopwn.test/`
+**访问说明** `http://hacknet.trytopwn.test/`
 
-Before browsing, add the target IP and hostname to the AttackBox `/etc/hosts` file:
-
-```text
-<TARGET_IP> hacknet.trytopwn.test
-```
+访问前，请在 hosts 文件中将该域名映射到目标 IP。
 
 ~~~quiz
-title: Recover the Web assessment marker
+title: 社区业务
 kind: flag
 prompt: |
-  Submit the complete Flag associated with the Web application assessment.
+  提交社区业务对应的完整 Flag。
 answer: "TTP{y7rlhudjleadxyfk}"
 match: trim
 hint: Start with the public community workflows and observe how member-provided content is handled.
