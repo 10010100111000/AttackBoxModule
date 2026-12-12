@@ -3477,8 +3477,7 @@ adfind -f "(objectClass=user)" -b "OU=People,DC=cohovines,DC=com"
 
 
 ```
-adfind -f "(objectClass=user)" -b "OU=USA,OU=People,DC=cohovines,DC=com" 
-  -s onelevel
+adfind -f "(objectClass=user)" -b "OU=USA,OU=People,DC=cohovines,DC=com" -s onelevel
 ```
 
 #### 使用 LDAP 控件修改行为
@@ -3665,9 +3664,7 @@ $cutoff.ToFileTimeUtc()
 
 
 ```
-adfind -s base -b "cn=Brian,OU=People,DC=cohovines,DC=com" `
-  -f "(memberOf:1.2.840.113556.1.4.1941:=(cn=Important People,OU=Groups,DC=cohovines,DC=com))" `
-  -bit
+adfind -s base -b "cn=Brian,OU=People,DC=cohovines,DC=com" -f "(memberOf:1.2.840.113556.1.4.1941:=(cn=Important People,OU=Groups,DC=cohovines,DC=com))"
 ```
 
 
@@ -3677,7 +3674,7 @@ adfind -s base -b "cn=Brian,OU=People,DC=cohovines,DC=com" `
 
 
 ```
-adfind -f "(member:1.2.840.113556.1.4.1941:=(cn=Brian,OU=People,DC=cohovines,DC=com))" -bit
+adfind -f "(member:1.2.840.113556.1.4.1941:=(cn=Brian,OU=People,DC=cohovines,DC=com))"
 ```
 
 
