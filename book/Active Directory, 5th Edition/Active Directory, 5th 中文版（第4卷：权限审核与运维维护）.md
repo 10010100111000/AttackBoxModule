@@ -1304,1668 +1304,700 @@ Active Directory 不允许从架构中删除对象。不过，如果林运行在
 
 ### 18.1. 备份 Active Directory
 
-备份 Active Directory 是一项简单的操作。可以使用 Windows 2000 和 2003 附带的 NT Backup 实用工具、Windows Server 2008 及更高版本附带的 Windows Server Backup 实用工具或第三方备份软件包来完成。幸运的是，可以在 Active Directory 联机时对其进行备份，因此不必像某些其他系统那样为了执行备份而担心造成中断。
+Active Directory Domain Services（AD DS）不是一组可以随意复制的普通文件，而是一个依靠多个域控制器（Domain Controller，DC）共同维护的分布式目录服务。域控制器之间通过复制保持目录数据一致。因此，备份必须使用受支持的系统状态备份（System State Backup）或经过验证、支持 AD DS 的备份方案，不能简单地复制 `ntds.dit`、事务日志，或把虚拟机磁盘镜像当成常规目录备份。
 
-要备份 Active Directory，必须备份林( Forest )中每个域内一个或多个域控制器( Domain Controller ,DC)的系统状态( System State )。如果希望能够还原林中的任何域控制器，则需要备份每个域控制器。在 Windows 2000 或 Windows Server 2003 域控制器上，系统状态包含以下内容：
+#### 为什么要备份系统状态
 
-- **Active Directory**
+系统状态备份包含恢复 Windows Server 关键系统组件所需的数据。对于域控制器，重点包括：
 
-  这包括 NTDS 文件夹中的文件，其中包含 Active Directory 数据库(*ntds.dit*)、检查点文件(*edb.chk*)、事务日志文件(*edb\*.log*)以及保留事务日志(*res1.log* 和 *res2.log*)。
+- **AD DS 数据库与事务日志**：包括目录对象、属性及其复制元数据。
+- **SYSVOL**：保存组策略模板（GPT）、登录脚本等需要在域控制器之间复制的文件。
+- **注册表与启动相关组件**：恢复系统配置和启动所需的信息。
+- **其他受保护的系统组件**：具体内容取决于 Windows Server 版本及服务器安装的角色，例如是否同时运行证书服务。
 
-- **启动文件**
+系统状态备份可以在 AD DS 正常运行时执行。Windows Server Backup 使用卷影复制服务（Volume Shadow Copy Service，VSS）协调备份过程，以便在服务运行期间获得一致的备份数据。
 
-  计算机启动所需的文件。
+> **核心区别**：系统状态备份保存的是一组可用于恢复域控制器的系统组件，不等于只备份 `ntds.dit`。恢复域控制器时，也不能只把数据库文件复制回原目录。
 
-- **COM+ 类注册数据库**
+#### 使用 Windows Server Backup 或 wbadmin
 
-  已注册 COM 组件的数据库。
+Windows Server Backup 可以通过图形界面执行系统状态备份；在自动化环境中，也可以使用 `wbadmin`。下面的示例将系统状态备份保存到独立的 E: 卷：
 
-- **注册表**
+~~~powershell
+PS C:\> wbadmin start systemstatebackup -backupTarget:E:
+~~~
 
-  注册表的内容。
+执行该命令时，需要使用提升权限的命令提示符。执行账户必须属于 Administrators 或 Backup Operators 组，或拥有等效的委派权限。备份完成后，可以列出可用备份版本：
 
-- **SYSVOL**
+~~~powershell
+PS C:\> wbadmin get versions -backupTarget:E:
+~~~
 
-  这是 *SYSVOL* 共享，包含所有基于文件的组策略对象( Group Policy Object ,GPO)信息以及 *NETLOGON* 共享，后者通常包含用户登录和注销脚本。
+输出中包含备份时间和版本标识。恢复时需要使用对应的版本标识，因此应将备份时间、目标位置和执行结果纳入备份记录。
 
-- **证书服务( Certificate Services )**
+备份目标不应只保存在被保护的域控制器本机。生产环境应将备份存放在独立存储或受控的远程备份位置，并限制能够读取、删除或覆盖备份的账户。域控制器备份本身包含高度敏感的目录数据，应按特权凭据材料保护。
 
-  这仅适用于运行证书服务的 DC。
+#### 备份计划与恢复边界
 
-> **注意**：尽管大多数备份软件包允许你执行增量备份或差异备份，但在 Active Directory 中，你只能对系统状态执行完整备份。
+备份计划应覆盖林中的每个域，并明确哪些域控制器可以作为恢复目标。仅仅看到备份任务显示“成功”并不足够；还应定期验证备份可读取、版本可识别，并在隔离实验环境中演练恢复流程。
 
-Windows Server 2008 及更高版本的域控制器( Domain Controller ,DC )系统状态备份除了包含前面列出的组件外，几乎还包含所有操作系统文件。因此，你会注意到 Windows Server 2008 及更高版本 DC 上系统状态备份的大小会大幅增加。
+还需要关注已删除对象的保留期限。AD DS 会保留删除状态一段时间，以便删除操作复制到其他域控制器。如果恢复的备份过旧，可能重新引入已经在其他域控制器上清理的对象，形成残留对象（Lingering Objects）或复制一致性问题。因此，不应机械地使用“60 天”或“180 天”作为所有林的统一判断值；应检查当前林实际配置，并遵循适用于当前 Windows Server 版本的林恢复指南。
 
-执行备份的用户必须是 Backup Operators 组的成员，或者具备与 Domain Admins 等效的权限。
+可以通过 Active Directory PowerShell 模块检查目录服务对象上的相关属性：
 
-由于 Active Directory 处理已删除对象的方式，你的备份仅在特定时间段内有效。在 Active Directory 中删除对象时，这些对象最初并不会被完全移除。如果启用了 Active Directory 回收站( Active Directory Recycle Bin )，已删除对象在已删除对象生存期( deleted object lifetime )内会继续驻留在 Active Directory 中，随后还会继续保留至墓碑生存期( tombstone lifetime )结束。已删除对象生存期决定了 Active Directory 将对象保留在回收站中以供恢复的时间长短。墓碑生存期值则决定了在已删除对象超过已删除对象生存期之后，Active Directory 在将其完全移除之前继续保留这些已删除对象的时间长短。这两个生存期均可配置。已删除对象生存期由属性 `msDS-DeletedObjectLifetime` 定义，而墓碑生存期则由以下对象上的 `tombStoneLifetime` 属性定义：
+~~~powershell
+PS C:\> $directoryServiceDN = "CN=Directory Service,CN=Windows NT,CN=Services,CN=Configuration,DC=corp,DC=example"
+PS C:\> Get-ADObject -Identity $directoryServiceDN -Properties tombstoneLifetime,msDS-DeletedObjectLifetime |
+    Select-Object DistinguishedName,tombstoneLifetime,msDS-DeletedObjectLifetime
+~~~
 
+其中，`tombstoneLifetime` 与 `msDS-DeletedObjectLifetime` 共同决定删除对象在目录中的保留阶段。它们不是备份保留策略的替代品，但会影响旧备份是否适合用于恢复。恢复前必须确认备份时间、林内复制状态和删除对象保留配置。
 
+**建议将备份、恢复和验证作为一个完整流程管理：**
 
+1. 定期创建系统状态备份，并将备份存放在独立、受控的存储位置。
+2. 记录备份版本、所属域控制器、所在域和备份时间。
+3. 监控 AD DS 复制与 SYSVOL 复制健康状况，避免把已经损坏或不一致的状态当作可信备份源。
+4. 定期在隔离环境中演练恢复，并确认恢复后的域控制器能够正常启动、完成复制及提供目录服务。
 
-```
-cn=Directory Services, cn=Windows NT, cn=Services, cn=Configuration, <ForestDN>
-```
-
-
-不同操作系统版本中新建林的 `tombStoneLifetime` 默认值记录在表 18-1中。默认情况下，`msDS-DeletedObjectLifetime` 属性不会被填充值，因此默认情况下它会使用与 `tombstoneLifetime` 相同的值。这两个值都可以修改，因此你应检查你所在林中的取值分别是多少。就备份而言，你不应还原早于已删除对象生存期与墓碑生存期两者中较小值的备份，否则已删除对象会被重新引入。如果由于某种原因，你无法在这两个值中较小者的时间范围内成功完成备份，请考虑增大这两个值。
-
-
-
-表 18-1. 新建林的墓碑生存期
-
-| 操作系统 | 墓碑生存时间( Tombstone Lifetime ,TSL ) |
-| ----------------------- | ----------------------------------------- |
-| Windows 2000            | 60 天                                   |
-| Windows Server 2003     | 180 天                                  |
-| Windows Server 2003 R2  | 60 天(R2 中的回归缺陷) |
-| Windows Server 2003 SP2 | 180 天                                  |
-| Windows Server 2008     | 180 天                                  |
-| Windows Server 2008 R2  | 180 天                                  |
-| Windows Server 2012     | 180 天                                  |
-
-在考虑保留备份副本的时长时，还有一个需要注意的问题与密码有关。默认情况下，计算机账户( Computer Account )和托管服务账户( Managed Service Account ,MSA )每 30 天更改一次密码。域控制器( Domain Controller ,DC )会接受当前密码以及前一个密码，因此，如果从超过 60 天的备份中还原计算机对象，这些计算机很可能需要重置密码。信任关系( Trust Relationship )也可能受到影响。与计算机账户一样，信任对象中也会存储当前密码和前一个密码，但与计算机账户密码不同，信任密码每 7 天更改一次。这意味着，如果从超过 14 天的备份中以授权方式还原信任对象，则可能需要重置信任。
-
-> **警告**：域控制器备份明确不支持磁盘映像。这涵盖了所有映像实例，从虚拟硬件磁盘备份到使用 Ghost 等磁盘映像软件，再到各种附加存储产品中提供的特殊映像功能。活动目录( Active Directory )是一个跨多个域控制器( Domain Controller ,DC)运行的分布式系统，每个域控制器都为其他域控制器维护状态。对分布式系统的各个部分进行映像并单独恢复，可能对整个目录的一致性造成灾难性后果。可能出现的问题包括 USN 回滚、残留对象以及 SID 回滚。
-
-使用磁盘映像的唯一安全方式是关闭林中的所有域控制器，然后对磁盘进行映像。当需要恢复时，同样关闭所有域控制器，并将每个域控制器回滚到同一时间点。尽管这是一种安全的方式，但 Microsoft 仍不支持，且仅应在测试环境中使用。
-
-有关更多详细信息，请参阅 MS 知识库文章 [875495](http://bit.ly/16IjhbM)。
-
-#### 使用 NT 备份实用工具
-
-NT 备份实用工具( NT Backup utility )安装在所有 Windows 2000 和 Windows Server 2003 计算机上。可以通过转到“开始”→“所有程序”→“附件”→“系统工具”→“备份”来使用它。也可以转到“开始”→“运行”，输入 **`ntbackup`**，然后单击“确定”来启动它。图 18-1 显示了 Windows Server 2003 下 NT 备份实用工具的第一个屏幕。
-
-
-
-
-![NT Backup or Restore Wizard](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663533.webp)
-
-
-图 18-1. NT 备份或还原向导( NT Backup or Restore Wizard )
-
-NT 备份实用工具可用于备份系统，也可用于执行还原。我们将在本章后面介绍还原。如果在第一个屏幕上单击“高级模式”( Advanced Mode )链接，则会看到如图 18-2 所示的屏幕。
-
-
-
-
-![Advanced mode NT backup](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663534.webp)
-
-
-图 18-2. 高级模式 NT 备份
-
-在本例中，我们单击了“备份”( Backup )选项卡，然后选中了“系统状态”( System State )旁边的复选框。如果需要，我们也可以备份任何其他驱动器，但在执行 Active Directory 的基本还原时，只需要系统状态。
-
-单击“开始备份”( Start Backup )按钮，即可启动备份。在图 18-2中，我们将 *D:* 驱动器配置为存储备份文件的位置。如果需要，这也可以是远程文件服务器或其他备份介质。
-
-还可以通过单击“开始备份”按钮，然后单击“计划”( Schedule )按钮，按我们选择的时间间隔计划备份。之后，单击“属性”( Properties )按钮，将弹出如图 18-3 所示的屏幕。
-
-
-
-
-![Scheduling NT Backup](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663535.webp)
-
-
-图 18-3. 计划 NT 备份
-
-在本例中，我们将备份配置为每天上午 7:30 运行一次。图 18-3 中的屏幕实际上是计划任务( Scheduled Tasks )的一部分，计划任务是 Windows 2000 和 Windows Server 2003 中可用的作业计划系统。
-
-#### 使用 Windows Server Backup
-
-Windows Server 2008 引入了一个完全重构的备份和还原实用工具。如果您习惯了 NT Backup，则需要做一些调整，因为该工具已经完全重新设计，并有一些重大的新限制。为了节省篇幅，本书中我们只讨论特定于备份和还原 Active Directory 的功能。有关 Windows Server Backup (WSB) 的完整介绍，请访问[此网站](http://bit.ly/ZqhgKH)。
-
-> **注意**：Windows Server Backup 默认情况下不会安装。要使用它，必须使用服务器管理器( Server Manager )安装该功能。
-
-要启动 WSB，请转到“开始” → “管理工具” → “Windows Server Backup”。该工具已转换为 MMC 管理单元，如图 18-4 所示。
-
-> **注意**：你可以直接通过“开始”→“运行”→**`wbadmin.msc`** 启动 WSB，而无需在开始菜单中查找。
-
-![Windows Server Backup](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663536.webp)
-
-图 18-4. Windows Server 备份
-
-Windows Server 备份必须备份到不包含系统状态备份任何组件的卷。这意味着你不能选择包含系统文件、活动目录数据库（*ntds.dit*）、Sysvol、活动目录事务日志等的卷。备份将在指定驱动器上按 *<Drive>:\WindowsImageBackup\<HostName>\Backup <time stamp>* 的目录结构创建。有关绕过此限制的信息，请参阅即将出现的侧边栏允许系统状态备份到任意卷。如果你未启用此设置，并且指定了一个不在备份范围内的卷，你将收到类似于图 18-5的错误。你也可以指定网络路径进行备份。
-
-![Windows Server Backup error](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663537.webp)
-
-图 18-5. Windows Server 备份错误
-
-允许系统状态备份到任意卷
-
-默认情况下，你不能在包含备份文件所在卷上创建系统状态备份。然而，你可以设置一个注册表值来绕过此限制。你还需要使用两倍的空间，因为卷影复制（参见配方 18.4）将创建备份的卷影副本。
-
-要启用此功能，请在 `HKLM\SYSTEM\CurrentControlSet\Services\wbengine\SystemStateBackup` 下创建一个名为 `AllowSSBToAnyVolume` 的 `REG_DWORD`。将 `AllowSSBToAnyVolume` 的值设置为 `1`，以启用将系统状态备份到包含在备份中的卷。
-
-有关此注册表设置的更多信息，请参阅 http://support.microsoft.com/kb/944530。
-
-由于进行此更改存在风险，我们建议如果你打算在域控制器上使用 Windows Server 备份，请专门设置分区方案，以便有一个单独的卷用于存储备份。
-
-若要创建系统状态备份( System State Backup )，请在备份向导( Backup Wizard )中选择“自定义备份配置”。接下来，单击“添加项”，然后选择“系统状态”。您可能还需要选择文件，例如非 AD 集成的 DNS 区域( DNS Zone )或任何其他特定于域控制器( Domain Controller ,DC)的数据。在下一页上，选择目标位置，例如网络共享( Network Share )或另一个本地驱动器，然后完成向导。在我们的测试系统上，在 Windows Server 2008 R2 Enterprise 上新建 Active Directory 林( Active Directory Forest )时，系统状态备份总大小约为 10 GB。
-
-如果要从命令行创建系统状态备份，该怎么办？创建存储在 *E:* 驱动器上的备份的命令为 *wbadmin start systemstatebackup -backuptarget:E: -quiet*。如果未指定 *-quiet*，系统将在备份完成前提示您继续。
-
-#### 备注
-
-有关 Windows Server Backup 和 Active Directory 的详细信息,请参阅[此链接](http://bit.ly/13yca7R)中的“AD DS Backup and Recovery Step-by-Step Guide”。
+参考：[Microsoft Learn：Back up the System State data](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-backing-up-system-state)、[wbadmin start systemstatebackup](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wbadmin-start-systemstatebackup)。
 
 ### 18.2 还原域控制器
 
-当域控制器发生故障时，首先需要评估故障对整个域环境的影响。可以先回答以下问题：
+域控制器发生故障时，不应立即假设必须从备份恢复。首先要判断：域中是否还有健康的域控制器？目录数据是否仍然完整？故障服务器是否持有 FSMO 角色、全局编录（Global Catalog，GC）或 DNS 服务？其他业务系统是否依赖这台 DC？
 
-- **该域控制器是否是域中唯一的一台域控制器？**
+如果域中还有健康的 DC，通常可以通过重新部署一台服务器并将其提升为域控制器来恢复冗余。只有当需要保留故障 DC 的本地状态、无法通过重新部署满足恢复目标，或正在执行专门的灾难恢复计划时，才考虑从系统状态备份恢复。
 
-  这是最严重的情况。只有当一个域中部署了多台域控制器时，Active Directory 的冗余机制才能发挥作用。如果域中只有一台域控制器，就存在单点故障。除非能够让这台服务器重新上线，或者从备份中恢复，否则整个域都可能无法挽回地丢失。
+#### 先判断故障影响
 
-- **该域控制器是否持有 FSMO 角色？**
+排查时重点确认以下信息：
 
-  第 2 章介绍的五个 FSMO 角色在 Active Directory 中承担重要职责。这些角色本身并不提供自动冗余。如果角色持有者不可用，可能需要在另一台域控制器上夺取相应角色。更多信息请参阅本章第 18.6 节。
+- **域内是否还有健康 DC**：如果只剩一台 DC，故障可能影响整个域的身份验证和目录查询。
+- **FSMO 角色由谁持有**：角色持有者永久丢失时，需要评估是否转移或夺取角色。不要在原服务器仍可能恢复并重新上线时贸然夺取角色。
+- **GC 与 DNS 是否仍可用**：它们会影响登录、域控制器定位、目录查询和应用程序发现服务。
+- **复制是否正常**：确认其他 DC 的目录数据是否一致，不能把存在复制问题的伙伴直接视为可信恢复源。
+- **SYSVOL 是否正常复制**：SYSVOL 保存组策略文件和登录脚本，其复制状态与 AD DS 数据库复制不是同一个检查项。
 
-- **该域控制器是否是全局编录（Global Catalog，GC）服务器？**
+可以先使用以下命令了解域控制器和 FSMO 角色：
 
-  全局编录可以部署在任意域控制器上。如果某个站点只有一台 GC，而该服务器不可用，就可能影响用户登录。只要客户端能够访问其他位置的 GC，通常仍然可以登录；但如果一个没有 GC 的站点与网络其余部分断开连接，用户登录就可能受到影响。
+~~~powershell
+PS C:\> Get-ADDomainController -Filter * |
+    Select-Object HostName,Site,IsGlobalCatalog,IsReadOnly
 
-  Windows Server 2003 及更高版本支持按站点启用通用组缓存（Universal Group Caching），以降低这种风险。不过，如果用户使用 `userPrincipalName` 进行身份验证，这项机制可能无法解决相应问题。
+C:\> netdom query fsmo
 
-- **从容量角度看，该域控制器是否不可或缺？**
-
-  如果现有域控制器已经接近容量上限，其中一台发生故障后，其余服务器可能无法承受额外负载。客户端身份验证可能因此变得缓慢，甚至出现登录失败。
-
-- **是否有其他服务依赖这台特定域控制器？**
-
-  Exchange 会大量使用 Active Directory，尤其是全局编录。Exchange 所依赖的域控制器发生故障时，可能对邮件环境造成较大影响，具体程度取决于 Outlook 和 Exchange 的版本。较新版本（2003 及更高版本）比旧版本更能应对这类中断，但邮件传递和客户端查找仍可能受到影响。Exchange 只是一个例子；部署任何依赖 Active Directory 的服务时，都应考虑其对特定域控制器的依赖关系。
-
-这些问题有助于判断是否必须立即恢复域控制器。如果所有问题的答案都是“否”，那么该域控制器暂时停机，可能不会造成严重影响。
-
-确定需要恢复域控制器后，通常有两种选择：通过复制恢复，或者从备份恢复。
-
-#### 从复制恢复
-
-一种恢复方式是重新安装或修复服务器，然后将其重新提升为 Active Directory 域控制器。当单台域控制器因硬件故障而失效、又没有近期备份，或者不希望通过备份恢复时，可以采用这种方式。
-
-整个过程包括以下步骤：
-
-1. **从 Active Directory 中移除故障域控制器。** 在重新提升新服务器之前，必须清理旧域控制器在目录中留下的对象和元数据。
-2. **重建操作系统。** 重新安装操作系统，以及该域控制器上需要运行的其他应用程序。
-3. **提升服务器。** 等待移除旧域控制器的操作复制到整个林之后，再将新服务器提升为域控制器。
-4. **配置必要角色。** 如果故障服务器原本持有 FSMO 角色，或者承担全局编录、DNS 等角色，需要在新服务器上重新配置相应功能。
-
-> **注意**：一种可行的做法是准备一台已经安装操作系统和所需软件的备用服务器。发生严重故障时，可以直接使用备用服务器，而不必等待故障硬件维修完成。另一种常见做法是在影响最大的主要站点预留额外的域控制器容量，尤其是在运行 Exchange 的站点。与在每个地点都准备备用硬件相比，后一种方式通常更常见。
-
-这种恢复方式的主要缺点是恢复时间。根据目录信息树（Directory Information Tree，DIT）的大小，以及新域控制器与复制伙伴之间的网络带宽，复制整个目录可能需要数小时甚至数天。
-
-使用从媒体安装（Install from Media，IFM）可以显著缩短这一过程。IFM 允许从另一台域控制器的系统状态备份中提取数据库文件，用这些文件快速提升新的域控制器。与通过 WAN 复制整个 DIT 相比，先压缩备份文件，再通过网络传输或其他介质运送到远程站点，可能会快得多。后面会详细介绍 IFM。
-
-##### 手动从 Active Directory 中移除域控制器
-
-从复制恢复时，一个关键步骤是在重新加入新域控制器之前，清理旧域控制器在 Active Directory 中留下的对象。
-
-Windows Server 2008 允许通过 Active Directory 用户和计算机 MMC 管理单元删除故障域控制器。选择代表故障域控制器的计算机对象并将其删除。系统会显示类似图 18-6 的确认对话框，要求确认该域控制器已经永久离线。确认后，系统会自动执行元数据清理。
-
-![Windows Server 2008 removing a failed domain controller](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663538.webp)
-
-图 18-6. Windows Server 2008 移除故障域控制器
-
-在 Windows Server 2003 中，这一过程需要使用 `ntdsutil` 分多个步骤完成。下面以从 `emea.mycorp.com` 域中移除 RTP 站点的 `DC3` 为例。
-
-首先启动 `ntdsutil`，进入元数据清理模式，再进入连接菜单：
-
+C:\> repadmin /replsummary
 ~~~
+
+这些命令分别帮助确认 DC 清单、FSMO 角色持有者和复制概况。若复制伙伴存在严重错误，应先查明数据是否可信，再决定恢复方式。
+
+#### 其他 DC 健康时：重建并重新提升
+
+如果故障 DC 已经无法修复，而其他 DC 仍保存正确的目录数据，常见做法是清理故障 DC 的目录元数据，然后重建服务器并重新提升为 DC。
+
+需要区分两种情况：
+
+- **可以正常降级的 DC**：优先执行正常降级流程，让 AD DS 正常移除该 DC 的角色和相关目录信息。
+- **永久离线、无法正常降级的 DC**：需要执行元数据清理（Metadata Cleanup），从目录复制拓扑中移除已经不存在的 DC。
+
+在当前 Windows Server 管理工具中，可以使用 Active Directory 用户和计算机（ADUC）或 Active Directory 管理中心（ADAC）执行元数据清理。删除域控制器对象时，应明确确认该 DC 已永久脱机、不能再正常降级。受支持的 RSAT 管理工具会自动清理相关元数据。Active Directory 站点和服务中对应的 NTDS Settings 对象及服务器对象也需要检查。
+
+只有在图形管理工具不可用或需要脚本化操作时，才考虑使用 `ntdsutil metadata cleanup`。 不需要把旧版逐级菜单操作当作现代环境的默认流程。
+
+元数据清理完成后，确认旧 DC 不再出现在域控制器列表和站点拓扑中，并检查相关 DNS 记录。若故障 DC 持有 FSMO 角色，还必须按实际情况转移或夺取这些角色。随后重新安装服务器、配置 DNS 客户端指向健康的域 DNS，并将其提升为域控制器。
+
+现代 Windows Server 可以使用 AD DS Deployment PowerShell 模块执行提升：
+
+~~~powershell
+PS C:\> Install-WindowsFeature AD-Domain-Services -IncludeManagementTools
+
+PS C:\> Install-ADDSDomainController -DomainName "corp.example" -InstallDns -SiteName "Branch-Site"
+~~~
+
+执行提升前，必须确认服务器名称、静态 IP、DNS 客户端配置、站点与子网映射、时间同步和复制源都正确。提升过程中会要求设置 DSRM 密码；该密码用于目录服务还原模式下的本地维护登录，不是域用户密码。提升完成后，验证 AD DS、DNS、SYSVOL 和目录复制状态，而不是只根据向导显示成功就认定恢复完成。
+
+#### 使用 IFM 减少新 DC 的初始复制流量
+
+从媒体安装（Install from Media，IFM）不是一种灾难恢复模式，而是部署新 DC 时减少初始目录复制流量的方法。它适用于目录数据库较大、站点之间带宽有限，或需要通过受控介质向远程站点传送初始目录数据的场景。
+
+IFM 媒体应从可信且健康的可写 DC 创建。它包含敏感的目录数据，必须加密传输并限制访问。为 RODC 创建的媒体与完整可写 DC 使用的媒体不同；不能把 RODC 媒体用于提升完整可写 DC。
+
+在源 DC 上可以使用 `ntdsutil` 创建完整 IFM 媒体：
+
+~~~text
 C:\> ntdsutil
-ntdsutil: metadata cleanup
-metadata cleanup: connections
-~~~
-
-接下来连接到域中一台仍然正常运行的域控制器。本例连接到 `DC2`：
-
-~~~
-server connections: connect to server dc2
-Binding to dc2 ...
-Connected to dc2 using credentials of locally logged on user.
-server connections: quit
-metadata cleanup: select operation target
-~~~
-
-然后选择目标域。本例中的目标域是 `emea.mycorp.com`：
-
-~~~
-select operation target: list domains
-Found 2 domain(s)
-0 - DC=mycorp,DC=com
-1 - DC=emea,DC=mycorp,DC=com
-select operation target: select domain 1
-No current site
-Domain - DC=emea,DC=mycorp,DC=com
-No current server
-No current Naming Context
-~~~
-
-接下来选择域控制器所在的站点。本例是 RTP：
-
-~~~
-select operation target: list sites
-Found 4 site(s)
-0 - CN=Default-First-Site-Name,CN=Sites,CN=Configuration,DC=mycorp,DC=com
-1 - CN=RTP,CN=Sites,CN=Configuration,DC=mycorp,DC=com
-2 - CN=SJC,CN=Sites,CN=Configuration,DC=mycorp,DC=com
-3 - CN=NYC,CN=Sites,CN=Configuration,DC=mycorp,DC=com
-select operation target: select site 1
-Site - CN=RTP,CN=Sites,CN=Configuration,DC=mycorp,DC=com
-Domain - DC=emea,DC=mycorp,DC=com
-No current server
-No current Naming Context
-~~~
-
-列出该站点中的服务器，并选择要移除的域控制器。本例选择 `DC3`：
-
-~~~
-select operation target: list servers in site
-Found 3 server(s)
-0 - CN=DC1,CN=Servers,CN=RTP,CN=Sites,CN=Configuration,DC=mycorp,DC=com
-1 - CN=DC2,CN=Servers,CN=RTP,CN=Sites,CN=Configuration,DC=mycorp,DC=com
-2 - CN=DC3,CN=Servers,CN=RTP,CN=Sites,CN=Configuration,DC=mycorp,DC=com
-select operation target: select server 2
-Site - CN=RTP,CN=Servers,CN=RTP,CN=Sites,CN=Configuration,DC=mycorp,DC=com
-Domain - DC=emea,DC=mycorp,DC=com
-Server - CN=DC3,CN=Servers,CN=RTP,CN=Sites,CN=Configuration,DC=mycorp,DC=com
-   DSA object - CN=NTDS Settings,CN=DC3,CN=Servers,CN=RTP,CN=Sites,
-                CN=Configuration,DC=mycorp,DC=com
-   Computer object - CN=DC3,OU=Domain Controllers,DC=emea,DC=mycorp,DC=com
-No current Naming Context
-select operation target: quit
-~~~
-
-> **注意**：Windows Server 2003 Service Pack 1 简化了这一过程，但仍需要知道配置容器中该域控制器 `server` 对象的 `distinguishedName`。通常建议遵循前面介绍的完整选择流程，以降低误操作的风险。
-
-最后，删除所选域控制器的元数据：
-
-~~~
-metadata cleanup: remove selected server
-~~~
-
-如果操作成功，系统会显示域控制器已被删除的确认信息。如果收到“找不到对象”的错误，可能是因为之前已经尝试使用 `dcpromo` 降级该服务器，并且相关对象已经被删除。
-
-如果执行操作的域控制器运行的是 Windows Server 2003 SP1 之前的版本，还需要手动删除 Active Directory 中的少量其他对象。详细步骤请参阅 Microsoft 知识库文章 [216498](http://support.microsoft.com/kb/216498)。
-
-无论使用哪个 Windows 版本，都需要检查配置分区中对应站点下的服务器对象，并在必要时手动删除。
-
-#### 从备份还原
-
-另一种恢复故障域控制器的方式，是使用备份还原该计算机。这种方式称为*非权威还原（Nonauthoritative Restore）*，不需要先从 Active Directory 中删除该域控制器的对象。
-
-从备份还原域控制器后，系统会通过复制获取最新更改，使目录数据重新同步。如果备份文件已经可用，而且恢复时间比较紧迫，这种方式可能更快，因为只需要复制自备份以来发生的更改，而不必重新复制整个目录树。
-
-恢复步骤如下：
-
-1. **重建操作系统。** 重新安装操作系统，以及该域控制器上需要运行的其他应用程序。此时先将服务器保留为独立服务器或成员服务器。
-2. **从备份还原。** 使用备份软件至少还原系统状态（System State）。下一节将分别介绍如何使用 NT Backup 和 Windows Server Backup 完成此操作。
-3. **重新启动并等待复制完成。** 服务器重新启动后，允许其与复制伙伴同步。如果故障服务器原本持有 FSMO 角色，或者承担全局编录功能，可以在恢复后重新配置相应角色和功能。
-
-也可以将一台计算机的备份还原到硬件配置不同的计算机上，但需要留意以下问题：
-
-- 驱动器数量和驱动器号应保持一致。
-- 磁盘控制器及其配置应保持一致。
-- 附加硬件，例如网卡、视频适配器和处理器，应尽可能相同。还原后可以再安装新硬件，并由即插即用机制识别。
-- 故障计算机的 `boot.ini` 也会被还原，但它可能不适用于新硬件，因此可能需要手动修改。
-- 如果两台计算机的硬件抽象层（Hardware Abstraction Layer，HAL）不同，可能出现兼容性问题。例如，将单处理器计算机的备份还原到多处理器计算机时，可能需要从旧计算机复制未包含在系统状态备份中的 `Hal.dll`。但这样做会使新计算机继续表现为单处理器系统。
-
-由于跨硬件恢复涉及许多潜在问题，强烈建议先在测试环境中完整演练并记录流程。相关信息可参阅 Microsoft 知识库文章 [263532](http://support.microsoft.com/kb/263532)。恢复关键域控制器时，最不希望遇到的就是还要临时排查硬件兼容性问题。
-
-#### 从媒体安装（Install from Media，IFM）
-
-在大型分布式环境中部署 Active Directory 时，提升新域控制器所需的初始数据库复制可能带来很大负担。如果 DIT 很大，而且站点之间使用速度较慢的 WAN 链路，初始复制可能持续数天甚至数周。整个过程还可能占用大量 WAN 带宽，而这些链路可能已经接近容量上限。
-
-Windows Server 2003 引入了从媒体安装（Install from Media，IFM）功能。它允许使用域中另一台域控制器的备份来提升新域控制器。这样，网络上只需要复制备份创建后发生的更改。备份映像可以通过 SMB 或其他协议传输，也可以使用物理介质带外运送到目标站点。与直接通过 WAN 复制整个 Active Directory 数据库相比，这种方式可能大幅减少网络负载并缩短提升时间。
-
-Windows Server 2003 与 Windows Server 2008 及更高版本使用 IFM 的方式存在明显差异：
-
-- 在 Windows Server 2008 及更高版本中，需要使用 `ntdsutil` 创建 IFM 媒体，然后让提升向导使用该目录。
-- 在 Windows Server 2003 中，需要使用 NT Backup 创建系统状态备份，将其还原到备用位置，再让 `dcpromo` 向导使用该目录。
-
-##### 在 Windows Server 2003 上创建和使用 IFM 媒体
-
-在 Windows Server 2003 中，使用 IFM 需要注意三个区别：
-
-- 必须使用 NT Backup 创建系统状态备份。
-- 必须通过“将文件还原到：备用位置”选项，将备份还原到目标系统。
-- 必须通过运行 `dcpromo /adv`，以高级模式启动提升向导。
-
-![Restoring to an alternate location](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663539.webp)
-
-图 18-7. 还原到备用位置
-
-##### 在 Windows Server 2008 及更高版本上创建和使用 IFM 媒体
-
-在 Windows Server 2008 及更高版本中，创建 IFM 媒体的过程比较直接。系统会要求选择要创建的媒体类型：
-
-- 完整可写域控制器媒体（不包含 SYSVOL）；
-- 完整可写域控制器媒体（包含 SYSVOL）；
-- 只读域控制器媒体（不包含 SYSVOL）；
-- 只读域控制器媒体（包含 SYSVOL）。
-
-完整域控制器媒体与 RODC 媒体的主要区别在于：RODC 媒体不包含密码或其他机密信息。虽然可以选择将 SYSVOL 内容包含在媒体中，但提升向导不会使用这些内容来填充本地 SYSVOL 共享。
-
-下面的示例展示了如何使用 `ntdsutil` 创建完整可写域控制器的 IFM 媒体：
-
-~~~
 ntdsutil: activate instance ntds
-Active instance set to "ntds".
-ifm: create full c:\ifmmedia
-Creating snapshot...
-Snapshot set {f15b79ab-9b0b-4845-9583-eb6c7a49bee9} generated successfully.
-Snapshot {b1681552-114b-44b9-b547-9a1b15104907} mounted as C:\$SNAP_200807012230
-_VOLUMEC$\
-Snapshot {b1681552-114b-44b9-b547-9a1b15104907} is already mounted.
-Initiating DEFRAGMENTATION mode...
-     Source Database: C:\$SNAP_200807012230_VOLUMEC$\Windows\NTDS\ntds.dit
-     Target Database: c:\ifmmedia\Active Directory\ntds.dit
-
-                  Defragmentation  Status (% complete)
-
-          0    10   20   30   40   50   60   70   80   90  100
-          |----|----|----|----|----|----|----|----|----|----|
-          ...................................................
-
-Copying registry files...
-Copying c:\ifmmedia\registry\SYSTEM
-Copying c:\ifmmedia\registry\SECURITY
-Snapshot {b1681552-114b-44b9-b547-9a1b15104907} unmounted.
-IFM media created successfully in c:\ifmmedia
+ntdsutil: ifm
+ifm: create full C:\IFM
+ifm: quit
+ntdsutil: quit
 ~~~
 
-> **注意**：Windows Server 2008 R2 及更高版本的 Windows Server Backup 也可以通过“备用位置”选项，从系统状态备份创建 IFM 媒体。
+随后将媒体安全地传送到新服务器，并在提升过程中指定媒体路径：
 
-上面的示例创建了不包含 SYSVOL 内容的完整可写域控制器媒体。图 18-8 展示了 `C:\ifmmedia` 目录中的内容。
+~~~powershell
+PS C:\> Install-ADDSDomainController -DomainName "corp.example" -InstallationMediaPath "C:\IFM" -InstallDns -SiteName "Branch-Site"
+~~~
 
-![Contents of IFM media](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663540.webp)
+IFM 只提供初始数据库内容。新 DC 完成安装后，仍然需要与复制源交换媒体创建之后发生的目录更新，才能达到当前状态。
 
-图 18-8. IFM 媒体的内容
-
-> **注意**：可以使用在 32 位域控制器上创建的 IFM 媒体提升 64 位域控制器，反过来也可以。但不能使用 RODC 媒体提升完整可写域控制器。
-
-创建 IFM 媒体后，可以通过网络或其他方式将其复制到目标域控制器。要使用该媒体，需要以高级模式启动 `dcpromo`。可以在向导第一页选中“使用高级模式安装”，如图 18-9 所示；也可以直接运行 `dcpromo /adv`。
-
-![Starting dcpromo in advanced mode](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663541.webp)
-
-图 18-9. 以高级模式启动 dcpromo
-
-继续向导时，会看到类似图 18-10 的页面，其中提供了使用 IFM 媒体的选项。
-
-![Using Install from Media](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663542.webp)
-
-图 18-10. 使用从媒体安装
-
-向导完成后，系统会使用 IFM 媒体中的数据库文件初始化目标域控制器，再复制自创建备份以来发生的更改。
+参考：[Microsoft Learn：Clean up AD DS server metadata](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-ds-metadata-cleanup)、[Install-ADDSDomainController](https://learn.microsoft.com/en-us/powershell/module/addsdeployment/install-addsdomaincontroller)、[Active Directory Forest Recovery：Redeploy remaining DCs](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-restore-additional-dcs)。
 
 ### 18.3 还原 Active Directory
 
-没有人希望必须还原 Active Directory，但仍然需要为这种情况做好准备。充分的规划和准备，可以减少灾难发生时遇到的意外情况。
 
-Active Directory 还原有几种不同类型，下面分别介绍。
 
-#### 非权威还原（Nonauthoritative Restore）
+恢复 Active Directory 时，首先要分清两个层次：
 
-非权威还原是指使用备份将域控制器恢复到一个已知良好的状态，然后通过复制重新同步目录数据，使其反映备份创建后发生的更改。
+- **系统状态还原（System State Restore）**：把某台 DC 的本地系统状态和 AD DS 数据恢复到备份时的状态。
+- **权威还原（Authoritative Restore）**：在系统状态还原的基础上，将指定对象或子树标记为权威版本，使这些对象的更新能够复制到其他 DC。
 
-前面介绍的从备份恢复故障域控制器，就是非权威还原的一个例子。这里讨论的场景有所不同：目标计算机仍然是域控制器，并且能够正常启动，但管理员希望撤销该服务器上的某些更改。
+两者不是同一个操作。系统状态还原本身不会自动撤销已经复制到其他 DC 的更改。
 
-例如，如果你能够在某些更改复制到其他域控制器之前，及时将目标域控制器从网络中断开，就可以通过非权威还原将其恢复到更改发生之前的状态。只要这些更改尚未复制到其他服务器，就可以使它们失效。
+![按故障场景区分 AD 对象恢复、DC 恢复与新 DC 部署](./image/diagrams/ad-restore-decision.svg)
 
-非权威还原只负责恢复 Active Directory 数据，不会将任何对象或属性标记为权威。因此，自备份以来其他域控制器上发生的更改会重新复制到已还原的服务器；而该服务器上尚未复制出去的更改则会丢失。
+*图 18-1. 三种不同场景的处理方式。IFM 是新 DC 部署的加速方法，不是 AD 数据恢复模式。*
 
-执行非权威还原时，需要先将域控制器启动到目录服务还原模式（Directory Services Restore Mode，DSRM）。原因是，域控制器正常运行时会以独占方式锁定 Active Directory 数据库 `ntds.dit`，其他进程无法直接修改其内容。若要通过覆盖数据库文件进行还原，就必须让 Active Directory 保持离线。
+#### 非权威还原：让故障 DC 重新跟上健康伙伴
 
-可以在系统启动期间按 F8，进入 DSRM。随后会看到图 18-11 所示的启动选项。
+当一台 DC 的本地数据库损坏或状态落后，而其他 DC 仍保存正确数据时，可以使用非权威还原。恢复后的 DC 会从健康复制伙伴接收更新，使本地目录重新与域内当前状态一致。
 
-![Directory Services Restore Mode](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663543.webp)
+这也意味着：如果某个对象的删除操作已经复制到其他健康 DC，那么非权威还原后，该删除操作仍会重新复制回来。非权威还原的目的不是撤销整个域中已经发生的更改，而是让恢复的 DC 重新加入一致的复制拓扑。
 
-图 18-11. 目录服务还原模式
+#### 在 DSRM 中执行系统状态还原
 
-出现登录提示后，需要使用 DSRM 管理员账户及其密码登录。该密码是在最初通过 `dcpromo` 将计算机提升为域控制器时设置的。
+在恢复 AD DS 数据库之前，需要将域控制器启动到目录服务还原模式（Directory Services Restore Mode，DSRM）。DSRM 让 AD DS 离线运行，以便还原系统状态。登录时使用 DSRM 管理员账户及其密码，而不是依赖正在恢复的域身份验证服务。
 
-由于 DSRM 下的 Active Directory 处于离线状态，登录时使用的是保存在本地 SAM 中的管理员账户，而不是域账户。如果不知道 DSRM 密码，可以参阅 Microsoft 知识库文章 [322672](http://support.microsoft.com/kb/322672)，了解重置密码的方法。
+可以在提升权限的命令提示符中设置 DSRM 启动模式并重启：
 
-##### 使用 NT Backup 进行还原
-
-登录 DSRM 后，启动 NT Backup 或其他备份软件。下面以 NT Backup 为例说明恢复过程。
-
-在向导的初始界面单击“下一步”，然后选择“还原文件和设置”，如图 18-12 所示。
-
-![Backup or restore options](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663544.webp)
-
-图 18-12. 备份或还原选项
-
-接下来选择需要还原的内容。至少应还原系统状态；如果有需要，也可以同时还原系统驱动器和其他驱动器。图 18-13 展示了内容选择界面。
-
-![Restore selection](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663545.webp)
-
-图 18-13. 还原选择
-
-完成选择并继续后，向导会显示还原摘要。单击“高级”并检查高级设置，确保选中了还原交接点（Junction Points），如图 18-14 所示。
-
-![Restore junction points](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663546.webp)
-
-图 18-14. 还原交接点
-
-单击“完成”启动还原。还原结束后，重新启动计算机并进入正常模式。域控制器随后会与复制伙伴同步最新更改。应留出足够时间让复制完成，并检查服务器状态及事件日志，确认其运行正常。
-
-##### 使用 Windows Server Backup 进行还原
-
-也可以使用 Windows Server Backup 从系统状态备份执行还原。
-
-在任务窗格中选择“恢复（Recover）”，启动恢复向导。首先选择包含目标备份的驱动器或网络共享，然后在日历中选择备份日期，并在右侧下拉列表中选择备份时间，如图 18-15 所示。
-
-![Selecting a backup to restore from with Windows Server Backup](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663547.webp)
-
-图 18-15. 选择用于 Windows Server Backup 还原的备份
-
-**如果需要对 SYSVOL 执行权威还原，应选中“执行 Active Directory 文件的权威还原（Perform an authoritative restore of Active Directory files）”选项。需要注意，尽管界面文字如此描述，该选项实际上只会对 SYSVOL 执行权威还原。**图 18-16 展示了系统状态恢复位置的设置。
-
-![System State Recovery location](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663548.webp)
-
-图 18-16. 系统状态恢复位置
-
-完成向导后，重新启动并进入正常模式。域控制器会与复制伙伴同步最新更改。应等待复制完成，并检查服务器和事件日志，确认运行正常。如果需要执行权威还原，则应在重新启动之前继续阅读后面的步骤。
-
-#### 部分权威还原（Partial Authoritative Restore）
-
-在某些情况下，需要恢复 Active Directory 中的特定数据，而不仅仅是让域控制器重新上线。常见场景包括：
-
-- 意外删除了重要对象；
-- 意外删除了整个子树（Subtree）；
-- 对象或整个目录发生损坏；
-- 需要撤销某些对象的添加或修改。
-
-这些情况可以通过部分权威还原处理。如果整个目录都已损坏，则可能需要执行完整权威还原，后面会简要介绍。
-
-> **警告**：不能对架构命名上下文（Schema Naming Context）执行权威还原。如果需要回滚架构更改，必须从头重建整个林，或者使用早于架构修改的一组系统状态备份重建整个林。在大多数环境中，这种方式都很难实际采用。
-
-执行权威还原有两种数据来源：可以从仍然保留所需数据的域控制器中恢复，例如某项更改尚未复制到该域控制器；也可以从备份中恢复。无论使用哪种方式，都需要按照前面非权威还原一节介绍的方法，先启动到 DSRM。原因仍然是：域控制器正常运行时，Active Directory 数据库处于锁定状态，无法直接修改。
-
-进入 DSRM 后，如果需要，可以先按照前面的步骤从备份还原。随后使用 `ntdsutil`，将需要恢复的对象标记为权威。
-
-在 `ntdsutil` 的 `authoritative restore` 菜单中，可以使用以下命令：
-
-~~~
-ntdsutil: authoritative restore
-authoritative restore: ?
- ?                             - Show this help information
- Create ldif file(s) from %s   - Creates ldif file(s) using specified
-                                 authoritatively restored objects list
-                                 to recreate back-links of those objects.
- Help                          - Show this help information
- List NC CRs                   - Lists Partitions and cross-refs.  You need
-                                 the cross-ref of a Application Directory
-                                 Partition to restore it.
- Quit                          - Return to the prior menu
- Restore database              - Authoritatively restore entire database
- Restore database verinc %d    - ... and override version increase
- Restore object %s             - Authoritatively restore an object
- Restore object %s verinc %d   - ... and override version increase
- Restore subtree %s            - Authoritatively restore a subtree
- Restore subtree %s verinc %d   - ... and override version increase
-authoritative restore:
+~~~powershell
+C:\> bcdedit /set safeboot dsrepair
+C:\> shutdown /r /t 0
 ~~~
 
-执行部分还原时，可以使用 `restore object %s` 恢复单个对象，或者使用 `restore subtree %s` 恢复整个对象子树。下面的示例将恢复用户对象 *jsmith*：
+进入 DSRM 后，先确认目标备份版本：
 
-~~~
-authoritative restore: restore object cn=jsmith,ou=sales,dc=mycorp,dc=com
-Opening DIT database... Done.
- The current time is 08-10-05 00:15.25.
-Most recent database update occured at 08-09-05 21:48.51.
-Increasing attribute version numbers by 100000.
- Counting records that need updating...
-Records found: 0000000001
-Done.
-  Found 1 records to update.
- Updating records...
-Records remaining: 0000000000
-Done.
-Successfully updated 1 records.
- The following text file with a list of authoritatively restored
-objects has been created in the current working directory:
-        ar_20050810-001525_objects.txt
- One or more specified objects have back-links in this domain.
-The following LDIF files with link restore operations have
- been created in the current working directory:
-        ar_20050810-001525_links_ad.loc.ldf
-Authoritative Restore completed successfully.
-authoritative restore: quit
+~~~powershell
+C:\> wbadmin get versions -backupTarget:E:
 ~~~
 
-可以看到，`ntdsutil` 会将对象的版本号增加 100,000，以便将其标记为权威数据。
+然后选择正确的备份版本执行系统状态恢复。下面的时间仅为格式示例，实际执行时必须替换为备份列表中存在的版本标识：
 
-重新启动并进入正常模式后，该域控制器会与复制伙伴比较对象版本。由于恢复对象的版本号高于复制伙伴上的版本，因此该对象会从恢复后的域控制器复制到其他伙伴。与此同时，复制伙伴上已经更新的其他对象也会正常复制到这台域控制器。
-
-> **注意**：如果某种特殊情况需要的版本增量超过默认的 100,000，可以使用 `restore object %s verinc %d` 子命令指定增量值。原文建议根据自备份以来经过的天数计算所需的版本增量。
-
-不同版本的 `ntdsutil` 可能显示不同的输出。Windows Server 2003 SP1 对该工具进行了重要改进，例如会创建 LDF 文件，其中包含同一域中与恢复对象关联的链接属性值。这样可以恢复组成员资格及其他链接属性。
-
-#### 完整权威还原
-
-完整权威还原在概念上与恢复单个对象或子树相同，但它会将整个 Active Directory 数据库（架构除外）中的对象标记为权威。
-
-这项操作风险很高，只应在极端情况下执行。强烈建议先在实验室环境中完整测试，并确保已经记录恢复流程，且执行人员具备实际操作经验。
-
-与其他权威还原一样，必须先启动到 DSRM，并按照前面介绍的方法恢复系统状态。然后使用 `restore database` 子命令执行完整权威还原。下面是一个示例：
-
-~~~
-authoritative restore: restore database
-Opening DIT database... Done.
-  The current time is 08-10-05 00:39.46.
-Most recent database update occured at 08-09-05 21:48.51.
-Increasing attribute version numbers by 100000.
- Counting records that need updating...
-Records found: 0000001725
-Done.
-  Found 1725 records to update.
- Updating records...
-Records remaining: 0000000000
-Done.
-  Successfully updated 1725 records.
- The following text file with a list of authoritatively
-restored objects has been created in the current working directory:
-        ar_20050810-003946_objects.txt
- One or more specified objects have back-links in this domain.
-The following LDIF files with link restore operations have
- been created in the current working directory:
-        ar_20050810-003946_links_ad.loc-Configuration.ldf
-        ar_20050810-003946_links_ad.loc.ldf
-Authoritative Restore completed successfully.
-authoritative restore: quit
+~~~powershell
+C:\> wbadmin start systemstaterecovery -version:03/31/2026-09:00 -backupTarget:E:
 ~~~
 
-如果必须执行完整权威还原，通常意味着域控制器遭遇了灾难性故障，导致 Active Directory 出现全局性且无法修复的损坏。在这种情况下，较安全的做法可能是为每个域恢复一台域控制器，再重建其余域控制器。
+如果备份存放在网络共享中，还需要按实际情况指定备份位置和被备份计算机名称：
 
-重建其他域控制器时，需要先从 Active Directory 中手动删除原有域控制器对象，再重新提升服务器。以上只是建议方案；采取如此大规模的恢复措施之前，必须充分评估实际情况，并确保已经理解和演练相关流程。
+~~~powershell
+C:\> wbadmin start systemstaterecovery -version:03/31/2026-09:00 -backupTarget:\\backup01\ADBackup -machine:DC01
+~~~
 
-有关 Active Directory 林恢复最佳实践，可参阅 Microsoft 文档：[林恢复指南](http://bit.ly/Yg3M8U)。
+系统状态恢复完成后，按恢复流程重启服务器并退出 DSRM 启动设置：
+
+~~~powershell
+C:\> bcdedit /deletevalue safeboot
+C:\> shutdown /r /t 0
+~~~
+
+重新启动后，等待 DC 与复制伙伴同步，并检查复制、DNS、SYSVOL 和系统事件日志。不要在尚未确认复制状态之前，将这台 DC 视为健康的目录服务节点。
+
+> **注意：AD DS 与 SYSVOL 是两条不同的恢复边界。** `wbadmin` 的 `-authsysvol` 参数用于对 SYSVOL 执行权威同步，不等于将 AD DS 中的用户、组或 OU 对象标记为权威。SYSVOL 当前使用 DFS Replication（DFSR）时，应遵循对应的 DFSR 权威或非权威同步流程。
+
+#### 权威还原：让指定对象重新传播
+
+假设某个用户或 OU 被误删，而且删除操作已经复制到其他 DC。此时仅执行系统状态还原是不够的：恢复后的 DC 会从伙伴接收删除操作，刚刚恢复的对象又会被删除。
+
+如果林已启用 Active Directory Recycle Bin，并且对象仍处于可恢复的 Deleted Object 阶段，应优先使用 `Restore-ADObject`。只有回收站不可用，或对象已无法通过回收站恢复时，才考虑使用系统状态备份和权威还原。
+
+权威还原的基本步骤是：
+
+1. 选择一份包含目标对象删除前状态的有效系统状态备份。
+2. 在隔离且受控的恢复流程中，将目标 DC 启动到 DSRM。
+3. 恢复系统状态。
+4. 在重新启动进入正常 AD DS 模式之前，使用 `ntdsutil` 将目标对象或最小必要子树标记为权威。
+5. 重新启动并监控复制，确认恢复对象按预期传播到其他 DC。
+
+恢复单个用户对象时，可以使用：
+
+~~~text
+C:\> ntdsutil "authoritative restore" "restore object CN=jsmith,OU=Sales,DC=corp,DC=example" q q
+~~~
+
+如果多个被删除对象位于同一个 OU，且确实需要恢复该 OU 下的整棵子树，可以使用：
+
+~~~text
+C:\> ntdsutil "authoritative restore" "restore subtree OU=Sales,DC=corp,DC=example" q q
+~~~
+
+应尽可能选择最小的恢复范围。权威还原一个 OU 子树时，该子树中的其他对象和属性也会回到备份时的状态；备份创建后对这些对象所做的合法修改可能因此丢失。不要为了恢复一个用户，就不加区分地对整个域执行权威还原。
+
+执行权威还原时，`ntdsutil` 会提高目标对象的版本号，使其在后续复制中优先于其他 DC 上的对应对象。对于涉及链接属性（Linked Attributes）的对象，工具还可能生成用于恢复链接关系的 LDIF 文件。恢复用户、组或计算机对象时，应特别检查组成员关系等关联数据，不能只确认对象名称重新出现就认为恢复完整。
+
+#### 完整权威还原与林恢复
+
+完整权威还原会影响非常大范围的目录对象，可能覆盖大量在备份之后产生的有效更改。它不是常规的单对象恢复方式，也不应被用作一般的“撤销操作”。
+
+如果整个林或多个域受到破坏，应按照 Active Directory 林恢复（Forest Recovery）流程进行规划：先确认可信备份、恢复关键域控制器、隔离不可信复制伙伴，再逐步恢复域间信任、DNS、GC、FSMO 角色及其他 DC。不能将单台 DC 的普通还原步骤直接套用到整个林。
+
+参考：[Microsoft Learn：Perform a nonauthoritative restore of AD DS](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-perform-nonauthoritative-restore)、[Microsoft：Restore user accounts and groups in AD](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/retore-deleted-accounts-and-groups-in-ad)、[wbadmin start systemstaterecovery](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wbadmin-start-systemstaterecovery)。
 
 ### 18.4 使用快照
 
-Windows Server 2008 引入了 Active Directory 数据库快照（Snapshot）功能。快照可以创建某一时间点的 Active Directory 数据库副本。
+Active Directory 数据库快照（Snapshot）用于保存某个时间点的目录数据库副本。管理员可以挂载快照，并通过 LDAP 客户端读取其中的历史数据，与当前目录进行比较。
 
-该功能使用卷影复制服务（Volume Shadow Copy Service，VSS）创建快照。创建完成后，可以使用 `dsamain` 命令行工具挂载快照，再通过 `ldp`、Active Directory 用户和计算机（ADUC）或其他支持 LDAP 的工具访问其中的数据，就像浏览实时 Active Directory 一样。
+快照最适合用于**查看和比较历史目录状态**，例如确认某个用户在修改前的属性值、检查 OU 的历史结构，或找回需要重新录入的属性。它不是系统状态备份的替代品，也不应被当作可以直接回滚生产 AD DS 的按钮。
 
-快照可以用于多种场景，例如：
+可以使用 `ntdsutil` 管理 AD DS 快照：
 
-- 在修改权限或其他设置之前保存一个时间点副本，以便需要时进行比较或回滚；
-- 导出被错误修改的对象或属性值，再将其重新导入生产目录；
-- 比较不同时间点的目录状态，以判断应该从哪个备份恢复；
-- 配合第三方工具恢复完整对象。
-
-使用 `ntdsutil` 创建快照的过程比较简单：
-
-~~~
+~~~text
 C:\> ntdsutil
 ntdsutil: snapshot
 snapshot: activate instance ntds
-Active instance set to "ntds".
 snapshot: create
-Creating snapshot...
-Snapshot set {e73b71cd-7e2b-40ee-8871-69575f4b1e66} generated successfully.
-~~~
-
-创建快照后，可以将其挂载到文件系统中，再通过 LDAP 客户端访问。挂载时可以直接指定前一步生成的 GUID，也可以先列出快照，再按列表中的编号选择。
-
-下面的示例通过列表选择快照：
-
-~~~
 snapshot: list all
- 1: 2008/06/30:22:44 {e73b71cd-7e2b-40ee-8871-69575f4b1e66}
- 2:   C: {c8bc59c0-f20b-4bac-a12a-ab6eab737f0c}
-
-snapshot: mount 1
-Snapshot {c8bc59c0-f20b-4bac-a12a-ab6eab737f0c} mounted as
-C:\$SNAP_200806302244_VOLUMEC$\
+snapshot: mount <Snapshot-GUID>
 ~~~
 
-快照挂载到文件系统后，还需要使用 `dsamain` 将快照中的 Active Directory 数据库挂载为 LDAP 服务。该工具需要指定数据库路径和监听端口。
+挂载后，使用 `dsamain` 将快照中的数据库作为独立 LDAP 端点提供服务：
 
-如果只指定 LDAP 端口，`dsamain` 会自动使用后续三个端口，分别用于 LDAPS、全局编录以及全局编录 SSL 连接。例如，如果 LDAP 端口指定为 10389，那么 10390、10391 和 10392 也会被占用。
-
-本例中的命令如下：
-
-~~~
-C:\> dsamain -dbpath C:\$SNAP_200806302244_VOLUMEC$\Windows\NTDS\ntds.dit
--ldapport 10389
+~~~text
+C:\> dsamain -dbpath "<MountedSnapshotPath>\Windows\NTDS\ntds.dit" -ldapport 51389
 ~~~
 
-之后，可以使用 LDP 或其他 LDAP 客户端连接到 10389 端口，如图 18-17 所示。
+随后，可以使用 LDP 或其他 LDAP 客户端连接到本机的 51389 端口，读取快照中的目录对象。需要将历史属性恢复到生产目录时，应先比较当前对象和快照对象，再通过受控的 LDAP 或 PowerShell 操作修改目标属性；不要直接覆盖生产数据库文件。
 
-![Connecting to a mounted snapshot](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663549.webp)
+使用完成后，停止 `dsamain`，再通过 `ntdsutil snapshot` 卸载快照。快照保存的是某个时间点的本地数据库状态，不能代替独立、可验证的系统状态备份。
 
-图 18-17. 连接到已挂载的快照
-
-也可以使用 Active Directory 用户和计算机连接到已挂载的快照：
-
-1. 启动 ADUC。
-2. 右键单击域，选择“更改域控制器”。
-3. 选择“此域控制器或 AD LDS 实例”。
-4. 单击“在此处键入目录服务器名称[:端口]”。
-5. 输入域控制器名称或本地主机名，并指定 LDAP 端口，如图 18-18 所示，然后单击“确定”。
-
-![Connecting to a mounted snapshot with ADUC](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663550.webp)
-
-图 18-18. 使用 ADUC 连接到已挂载的快照
-
-完成快照操作后，应停止 `dsamain` 实例并卸载快照。停止 `dsamain` 的方法是在其命令窗口中按 Ctrl-C。
-
-卸载快照的步骤与挂载类似：
-
-~~~
-C:\> ntdsutil
-ntdsutil: snapshot
-snapshot: list all
- 1: 2008/06/30:22:44 {e73b71cd-7e2b-40ee-8871-69575f4b1e66}
- 2:   C: {c8bc59c0-f20b-4bac-a12a-ab6eab737f0c} C:\$SNAP_200806302244_VOLUMEC$\
-
-snapshot: unmount 1
-Snapshot {c8bc59c0-f20b-4bac-a12a-ab6eab737f0c} unmounted.
-~~~
-
-总之，Active Directory 快照可以在域控制器上保存数据库的时间点副本，并通过 LDAP 挂载，使管理员能够在不影响实时目录的情况下访问历史数据。有关该功能的更多信息，可参阅[此处的指南](http://bit.ly/15VP7PR)。
-
+参考：[Microsoft Learn：VSS Backup and Restore of the Active Directory](https://learn.microsoft.com/en-us/windows/win32/vss/vss-backup-and-restore-of-the-active-directory)。
 
 ### 18.5. Active Directory 回收站
 
-Active Directory 管理员最常遇到的灾难之一，是意外删除目录对象。有时被误删的不只是单个对象，而是多个对象。虽然这类事故本可以避免，却仍时有发生。长期以来，不少第三方厂商提供商业恢复工具，管理员可以借助这些工具直接恢复目录对象及其属性值，而不必执行传统的系统状态备份（System State Backup）还原。Windows Server 2008 R2 引入了 Active Directory 回收站（Active Directory Recycle Bin），为已删除对象的恢复提供了 Microsoft 自身的解决方案。
+Active Directory Recycle Bin（Active Directory 回收站）用于恢复意外删除的目录对象。它与文件系统回收站的作用类似，但其工作方式属于 AD DS 的目录对象生命周期管理：删除对象后，目录会在一段时间内保留对象的属性和状态，使管理员能够在不从系统状态备份恢复整台 DC 的情况下找回对象。
 
-在 Active Directory 回收站出现之前，删除对象时，系统也会移除该对象的大部分属性。因此，撤销删除或重新激活墓碑对象（Tombstone Object）时，原对象的许多属性值已经不存在。只有架构（Schema）中明确标记为应在墓碑上保留的属性才会留下。原有属性值即使能够通过相应设置保留，链接属性（Linked Attributes），例如组成员资格（Group Membership），也不能保留在墓碑对象中。
+回收站不是默认启用的功能。启用前应确认林功能级别满足要求，并评估目录同步工具、审计系统和依赖删除事件的应用程序是否能够正确处理回收站状态。该功能启用后不能再禁用，因此应在变更前完成测试和审批。
 
 #### 已删除对象的生命周期
 
-从 Active Directory 中删除对象时，目录会发生一系列变化。其中最重要的一点是：为了让删除操作能够复制到整个林，被删除的对象不会立即从数据库中彻底清除，而是会继续保留相当长的一段时间。未启用回收站时，处于这种状态的对象称为*墓碑（Tombstone）*。对象在删除后仍保留于数据库中的期限，称为*墓碑生存时间（Tombstone Lifetime）*。超过这一期限后，各域控制器上的垃圾回收（Garbage Collection）进程会清除相应的数据库记录。图 18-19 展示了未启用回收站时已删除对象的生命周期。
+删除 Active Directory 对象，并不意味着目录服务会立即从数据库中物理移除它。删除状态需要先复制到其他域控制器；如果某台 DC 长时间离线，保留删除记录也能避免它重新上线后把已经删除的对象当成有效对象。因此，AD 会在一段时间内保留已删除对象，再由垃圾回收（Garbage Collection）最终清理。
 
+这里最容易混淆的是：**Tombstone、Deleted Object 和 Recycled Object 不是同一个状态。** 它们取决于林是否启用了 Active Directory Recycle Bin。
 
+| 状态 | 什么时候出现 | 对象还保留什么 | 能否通过回收站恢复 |
+| --- | --- | --- | --- |
+| Tombstone（墓碑） | 未启用 Recycle Bin 时，对象被删除后 | 大部分原始属性已被移除，只保留传播删除状态所需的信息 | 不能使用普通的 Recycle Bin 恢复流程 |
+| Deleted Object（已删除对象） | 启用 Recycle Bin 时，对象刚被删除 | 几乎保留删除前的全部状态；少数属性例外 | 可以，在 Deleted Object Lifetime 到期前使用 `Restore-ADObject` |
+| Recycled Object（已回收对象） | 启用 Recycle Bin，且 Deleted Object Lifetime 已到期 | 大部分原始属性已被清理，保留删除状态所需的信息 | 不能再通过普通的 Recycle Bin 恢复流程 |
 
+![未启用和启用 Active Directory Recycle Bin 时，对象删除后的状态变化](./image/diagrams/ad-recycle-bin-lifecycle.svg)
+
+*补充示意图：Tombstone 只对应未启用回收站的路径；启用回收站后，对象依次经过 Deleted Object 和 Recycled Object。*
+
+**未启用回收站时：**
+
+对象删除后会成为 Tombstone。它不再保留大部分原始属性，但仍会留在目录中一段时间，让删除状态能够复制到其他 DC。经过 Tombstone Lifetime 后，垃圾回收才会将其从数据库中清除。
+
+**启用回收站时：**
+
+对象删除后首先成为 Deleted Object。此时对象仍保留几乎全部原始属性，因此管理员可以在保留期限内使用 `Restore-ADObject` 将其恢复。等到 Deleted Object Lifetime 到期后，对象会转换为 Recycled Object；此时大部分原始属性已被清理，不能再通过普通的回收站恢复流程还原为原对象。Recycled Object 继续保留一段时间，随后才会被垃圾回收。
+
+这两个保留期限由不同的目录属性控制：
+
+- `msDS-DeletedObjectLifetime`：控制 Deleted Object 阶段持续多久。如果该属性没有显式设置，其默认值使用计算后的 `tombstoneLifetime`。
+- `tombstoneLifetime`：未启用回收站时，控制 Tombstone 的保留时间；启用回收站时，控制 Recycled Object 的保留时间。
+
+因此，启用回收站后，删除对象的完整保留过程通常包含两个阶段：先经过 Deleted Object Lifetime，再经过 Tombstone Lifetime。不要把这两个阶段合并成一个期限，也不要把 Recycled Object 误称为 Tombstone。
+
+Microsoft 协议规范对这些状态和期限有明确区分，可参阅 [MS-ADTS：Tombstone Lifetime and Deleted-Object Lifetime](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/1887de08-2a9e-4694-95e2-898cde411180)、[MS-ADTS：Delete Operation](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/6c21dd2f-40cd-4963-90a2-a7f657f319a4) 和 [MS-ADTS：Deleted Objects Container](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/cf613581-7be9-4195-b8fd-f78f65bad6bc)。
 
 ![Deleted object lifecycle (without Active Directory Recycle Bin)](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663551.webp)
 
-
-图 18-19. 未启用 Active Directory 回收站时已删除对象的生命周期
-
-启用 Active Directory 回收站后，对象被删除时会先进入*已删除对象状态（Deleted Object State）*，而不会立即丢失大部分属性和链接，如图 18-20 所示。在这一阶段，对象的所有属性以及与其他对象的链接都会得到保留。与未启用回收站时类似，对象的 `isDeleted` 属性会被设置为 `TRUE`，对象也会被移动到 Deleted Objects 容器中。
-
-> **注意**：默认情况下，垃圾回收( Garbage Collection )每隔 12 小时在每个域控制器( Domain Controller ,DC)上运行。垃圾回收期间，会检查墓碑( Tombstone )，以确定其删除时间是否超过墓碑生存时间( Tombstone Lifetime )。如果超过，则删除这些记录。
-
-可以通过使用 *ldp* 或 *admod* 之类的工具，在给定域控制器上将 `doGarbageCollection` 操作属性( Operational Attribute )设置为 `1`，从而按需触发垃圾回收运行。例如，可使用以下 *admod* 命令在服务器 *DC01* 上运行垃圾回收：
-
-
-
-
-```
-admod -h dc01 -sc gc
-```
-
-
-
-
+图 18-2. 未启用 Active Directory 回收站时已删除对象的生命周期
 
 ![Deleted object lifecycle with Active Directory Recycle Bin enabled](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663552.webp)
 
+图 18-3. 启用 Active Directory 回收站后的已删除对象生命周期
 
-图 18-20. 启用 Active Directory 回收站( Active Directory Recycle Bin )后的已删除对象生命周期
-
-超过已删除对象生存时间（Deleted Object Lifetime）后，垃圾回收进程会将该对象转换为*已回收对象（Recycled Object）*。在这一过程中，系统会移除未标记为应在墓碑上保留的属性，并将 `isRecycled` 设置为 `TRUE`。这一状态相当于此前所说的墓碑状态。最后，已回收对象生存时间（Recycled Object Lifetime，即此前所说的墓碑生存时间）结束后，垃圾回收进程才会从数据库中物理删除这条记录。
-
-
-
-> **注意**：与墓碑不同，已回收对象无法重新激活。若要在对象进入已回收状态后恢复该对象，必须从备份对对象执行权威还原，而该备份是在对象仍处于已删除状态时创建的。
-
-
+> **注意**：垃圾回收会定期检查达到保留期限的对象并将其清理。它不是对象删除时立即执行的操作。
 
 #### 启用回收站
 
-Active Directory 回收站要求林功能级别（Forest Functional Level，FFL）至少达到 Windows Server 2008 R2（级别 4）。满足这一条件后，就可以启用回收站这一可选功能（Optional Feature）。使用 PowerShell 是启用该功能最简单的方式。
+启用 Active Directory Recycle Bin 前，需要确认林和域功能级别至少达到 Windows Server 2008 R2，并使用持有 Domain Naming Master FSMO 角色的域控制器执行操作。Windows Server 2008 R2 是该功能的最低兼容性要求；现代环境可以直接通过 Active Directory PowerShell 模块管理该功能。
 
+下面的示例为 `corp.example` 林启用回收站：
 
+~~~powershell
+PS C:\> Enable-ADOptionalFeature -Identity 'Recycle Bin Feature' -Scope ForestOrConfigurationSet -Target 'corp.example'
+~~~
 
-> **警告**：启用 Active Directory 回收站是一项不可逆的操作，之后不能再将其禁用。因此，应先在测试环境中评估启用回收站的影响，包括对所有与 Active Directory 集成的工具的影响。例如，使用 LDAP DirSync 将目录变更同步到本地数据库的工具，就可能受到这一变更的影响。
+启用操作是林范围的变更，且不可逆。执行前应确认功能级别、复制健康状况和应用程序兼容性；执行后应等待相关配置复制到林中的域控制器。还要注意：启用回收站之前已经存在的 Tombstone 会转换为 Recycled Object，不能再通过回收站恢复；如果确实需要找回这些旧对象，只能评估使用启用回收站之前创建的 AD DS 备份执行权威还原。
 
-Microsoft Identity Lifecycle Manager (ILM) 和某些版本的 Office365 DirSync 是受回收站影响的两个应用程序示例。
+#### 查找并恢复已删除对象
 
-在已安装适用于 Windows PowerShell 的 Active Directory 模块的计算机上，运行以下两个命令：
+使用 `Get-ADObject` 时，需要指定 `-IncludeDeletedObjects`，才能查询已删除对象。下面先查找被删除的用户，再检查其对象标识和原父容器：
 
+~~~powershell
+PS C:\> $deleted = Get-ADObject -LDAPFilter '(&(isDeleted=TRUE)(objectClass=user)(sAMAccountName=jsmith)(!(isRecycled=TRUE)))' -IncludeDeletedObjects -Properties lastKnownParent,isDeleted,isRecycled
 
+PS C:\> $deleted | Select-Object Name,ObjectGUID,LastKnownParent,isDeleted,isRecycled
+~~~
 
+确认结果确实对应需要恢复的对象后，使用对象 GUID 执行恢复：
 
-```
-Enable-ADOptionalFeature -Identity 'CN=Recycle Bin Feature,
-CN=Optional Features,CN=Directory Service,CN=Windows NT,
-CN=Services,CN=Configuration,'<Forest Root DN>'
--Scope ForestOrConfigurationSet
--Target '<Forest DNS Name>' `'CN=Recycle Bin Feature, ` CN=Optional Features, `
-CN=Directory Service,CN=Windows NT,CN=Services,CN=Configuration,
-<Forest Root DN>' -Scope ForestOrConfigurationSet -Target '<Forest DNS Name>'
-```
+~~~powershell
+PS C:\> Restore-ADObject -Identity $deleted.ObjectGUID
+~~~
 
+默认情况下，对象会恢复到原来的父容器。如果原父容器已经不存在，或者希望将对象恢复到其他位置，可以使用 `-TargetPath` 指定新的父容器，并在必要时使用 `-NewName` 指定恢复后的名称。
 
+恢复 OU 及其子对象时，需要先恢复父 OU，再恢复其中的用户、组、计算机和其他子对象。原因是子对象的 DN 依赖父容器；父对象尚未恢复时，子对象无法回到原来的目录路径。
 
+回收站的主要价值，是在 Deleted Object 阶段保留对象属性及链接关系。恢复后仍应检查对象的组成员关系、关键属性、委派权限和应用程序引用，确认恢复结果符合预期。
 
-
-```
-WARNING: Enabling 'Recycle Bin Feature' on 'CN=Partitions,CN=Configuration,
-<Forest Root DN>' is anirreversible action! You will not be able to disable
-'Recycle Bin Feature' on 'CN=Partitions,CN=Configuration,<Forest Root DN>'
-if you proceed.
-```
-
-
-如果要为 *contoso.com* 林启用回收站，请将示例中的 *<Forest Root DN>* 替换为 `DC=contoso,DC=com`，并将 *<Forest DNS Name>* 替换为 `contoso.com`。
-
-> **注意**：您也可以使用 Windows Server 2012 版本的活动目录管理中心( Active Directory Administrative Center )启用活动目录回收站( Active Directory Recycle Bin )。只需右键单击林根域，然后单击"启用回收站"。
-
-启用回收站后，由于会为林中的每个对象更新 `isRecycled` 属性，因此环境中可能会出现一些额外的复制流量。此外，之前处于墓碑状态的对象将进入回收状态，不再支持复活。最后，启用回收站后，基础结构主机 FSMO 角色不再需要执行任何工作，因此其位置不再重要。有关 FSMO 角色的详细信息，请参阅第 2 章。
-
-#### 恢复已删除对象
-
-从回收站恢复对象，也称为撤销对象删除。这项操作在某些情况下并不简单。例如，某个组织单位（Organizational Unit，OU）被误删时，可能需要恢复整棵对象树。此时必须按照正确的层次顺序恢复对象：先恢复父对象，才能恢复其下的子对象。
-
-Microsoft 提供了多种工具来简化这一过程。在 Windows 8 远程服务器管理工具（Remote Server Administration Tools，RSAT）中，可以使用 Active Directory 管理中心（Active Directory Administrative Center，ADAC）恢复对象。如果使用的是 Windows Server 2008 R2 版本的 RSAT，或者需要更细致地控制恢复过程，则可以使用 PowerShell。
-
-##### 使用 ADAC
-
-使用 ADAC 恢复单个对象比较简单。启用回收站后，可以在 ADAC 的域根节点下看到“已删除对象”容器。找到需要恢复的对象并右键单击，选择“还原”，即可将对象恢复到原来的位置；如果需要将对象恢复到另一个 OU，则选择“还原到”。不过，ADAC 不支持直接恢复整棵对象树。要恢复完整的 OU 层次结构，需要使用 PowerShell，以及下一节介绍的对象树恢复脚本。
-
-##### 使用 PowerShell
-
-使用 PowerShell 从回收站恢复对象时,你最需要熟悉的 cmdlet 是 *Restore-ADObject*。要恢复一个或多个对象,首先需要识别它们并将其提供给 *Restore-ADObject* cmdlet。你可以提供要恢复的特定对象的 DN(或 GUID),也可以将 *Get-ADObject* cmdlet 的结果通过管道传递给 *Restore-ADObject*。
-
-熟悉这些选项最简单的方法是通过几个示例。在第一个示例中,我们将恢复用户 *gwashington* 的帐户。我们能够根据先前的相对可分辨名称( Relative Distinguished Name ,RDN)定位该用户。对于用户(或计算机)而言,RDN 是对象 DN 中的 `CN=` 部分。对于组织单位( Organizational Unit ,OU)而言,RDN 是对象 DN 中的 `OU=` 部分。我们按如下方式恢复该用户对象:
-
-
-
-
-```
-Get-ADObject -IncludeDeletedObjects -LdapFilter `
-"(&(objectClass=user)(msDS-lastKnownRDN=gwashington))" | Restore-ADObject
-```
-
-
-再考虑另一个示例:你不小心删除了一个包含多个对象的 OU。在这种情况下,你需要先恢复该 OU,然后再恢复其中的对象。在本示例中,我们将恢复一个名为 Presidents 的 OU,如图 18-21所示,然后恢复该 OU 中的所有对象。
-
-
-
-
-![Hierarchy for object recovery](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663553.webp)
-
-
-图 18-21. 对象恢复的层次结构
-
-为了恢复已删除的 Presidents OU 及其中的所有对象,我们使用以下 PowerShell 命令(每条命令一行):
-
-
-
-
-```
-Get-ADObject -IncludeDeletedObjects -LdapFilter ` "(&(objectClass=organizationalUnit)
-(msDS-lastKnownRDN=Presidents))" `
-| Restore-ADObject
-
-Get-ADObject -IncludeDeletedObjects -LdapFilter `
-"(&(objectClass=user)(lastKnownParent=OU=Presidents,
-OU=People,DC=contoso,DC=com))"
-| Restore-ADObject
-```
-
-
-如果你在恢复对象的父对象之前尝试恢复该对象,将会收到类似如下的错误:
-
-
-
-
-```
-Restore-ADObject : The operation could not be performed because the object's
-parent is either uninstantiated or deleted
-```
-
-
-幸运的是,*Restore-ADObject* cmdlet 提供了许多参数,如表 18-2所示,使你能够修改该 cmdlet 的默认行为。
-
-
-
-表 18-2. Restore-ADObject 参数
-
-| *Parameter*  | Description                                                  |
-| ------------ | ------------------------------------------------------------ |
-| *Identity*   | 指定要还原的对象。你可以提供已删除对象(位于“已删除对象”容器中)的 DN,也可以提供该对象的 GUID。 |
-| *NewName*    | 指定对象还原后要使用的新 RDN。如果未提供此值,则改用 `msDS-lastKnownRDN` 值。例如,当有人手动重新创建了同名 OU 之后,你又要恢复已删除的该 OU 时,会发现此参数很有用。 |
-| *TargetPath* | 指定将对象还原到目录中的哪个位置。如果对象的父级已不存在,或者你希望将对象还原到新位置,则应在此处提供该位置的 DN。如果未提供值,则改用已还原对象的 `lastKnownParent` 值。 |
-
-与可能发生的误删除场景相比,我们目前看到的示例都微不足道——在那些场景中,复杂层次的 OU 和对象可能已被删除。此类层次结构必须自上而下进行还原。手动执行这一操作,即便再顺利也会既复杂又耗时。所幸,Microsoft 提供了一个脚本 *Restore-ADTree.ps1*,可用于恢复某一层次结构中的多个对象。此脚本可从[此链接](http://bit.ly/16iiqy7)获取。
-
-例如,如果 图 18-21 中所示的 People OU 被意外删除,你可以使用 *Restore-ADTree.ps1* 按如下方式恢复该层次结构:
-
-
-
-
-```
-Restore-ADTree.ps1 -lastKnownRDN "People" -lastKnownParent "dc=contoso,dc=com"
-```
-
-> **注意**：如果运行脚本时收到类似以下错误,则需要修改 PowerShell 执行策略( Execution Policy )。
-
-
-
-
-```
-File C:\Restore-ADTree.ps1 cannot be loaded because the execution of 
-scripts is disabled on this system. Please see 
-"get-help about_signing" for more details.
-```
-
-
-要将执行策略设置为 `RemoteSigned`,请运行以下命令:
-
-
-
-
-```
-Set-ExecutionPolicy -ExecutionPolicy:RemoteSigned
-```
-
-
-有关执行策略的详细信息,请参阅[此网站](http://bit.ly/10af0dc)。
+参考：[Microsoft Learn：Enable and use Active Directory Recycle Bin](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/adac/active-directory-recycle-bin?tabs=powershell)。
 
 ### 18.6. FSMO 恢复
 
-第 2 章已经介绍了灵活单主机操作（Flexible Single Master Operations，FSMO）角色。与 Active Directory 的一般多主机复制机制不同，每个 FSMO 角色在其所属的林或域范围内，都只由一台域控制器持有。虽然 Active Directory 本身具有较高的冗余性，但 FSMO 角色并不会自动由另一台域控制器接管。因此，管理员需要事先制定 FSMO 角色的故障恢复计划。
+Active Directory 使用多主机复制，让多个 DC 能够同时处理大多数目录更新。但有些操作必须由一个明确的角色持有者协调，以避免多个 DC 同时执行相互冲突的管理操作。这些单主机职责由灵活单主机操作（Flexible Single Master Operations，FSMO）角色承担。
 
-理想情况下，域控制器在即将关闭时，应能自动将自己持有的 FSMO 角色转移给其他域控制器，但 Active Directory 并不会自动完成这一过程。当需要转移角色时，管理员必须手动操作。在相应的 Active Directory 管理单元中打开 FSMO 属性页，选择新的角色持有者，再执行角色转移。下面列出了五种 FSMO 角色及其对应的管理单元：
+林中共有五个 FSMO 角色：
 
-- 架构主控( Schema Master )：Active Directory 架构
-- 域命名主控( Domain Naming Master )：Active Directory 域和信任关系
-- RID 主控( RID Master )：Active Directory 用户和计算机
-- PDC 仿真器( PDC Emulator )：Active Directory 用户和计算机
-- 基础结构主控( Infrastructure Master )：Active Directory 用户和计算机
+- **林范围角色**：架构主控（Schema Master）和域命名主控（Domain Naming Master），每个林各有一个。
+- **域范围角色**：RID 主控（RID Master）、PDC 仿真器（PDC Emulator）和基础结构主控（Infrastructure Master），每个域各有一个。
 
-> **注意**：你可以使用命令行工具 *netdom* 通过单条命令查询给定域的所有 FSMO：
+FSMO 角色持有者故障，并不意味着整个域会立即停止工作。许多目录操作仍可由其他 DC 处理；但依赖特定角色的管理操作可能无法完成。因此，管理员需要知道角色当前由谁持有，并在维护或故障时决定是否转移角色。
 
+#### 转移与夺取的区别
 
+**转移（Transfer）**适用于原角色持有者仍然可用的情况。管理员可以在计划维护、服务器替换或角色重新布局时，将角色正常交给另一台健康 DC。
 
+**夺取（Seizure）**只适用于原角色持有者已经永久丢失、无法再联系的情况。夺取会在新的 DC 上强制接管角色。不要把夺取当作普通的故障转移，也不要在网络暂时中断或原服务器仍可能恢复时贸然执行。
 
-```
-netdom query fsmo /domain:domainname
-```
+先查询当前角色持有者：
 
+~~~powershell
+PS C:\> netdom query fsmo
 
-当某个 FSMO 角色所有者宕机且无法恢复联机时，你便无法再转移该角色，而必须“强行夺取”。Windows Server 2008 及更高版本的域控制器( Domain Controller ,DC )在执行元数据清理( Metadata Cleanup )时，会自动夺取由某台域控制器持有的所有 FSMO 角色。不过，如果你希望明确指定角色的夺取目标，仍须手动执行此操作。遗憾的是，你无法像转移角色那样使用 Active Directory 管理单元( Snap-in )来夺取 FSMO 角色。要夺取 FSMO 角色，你需要使用 *ntdsutil* 实用工具。下面我们将逐步讲解用于夺取 FSMO 角色的 *ntdsutil* 命令。请注意，由于输出宽度所限，部分文本会换行显示到下一行。
+PS C:\> Get-ADForest | Select-Object SchemaMaster,DomainNamingMaster
 
-首先进入 *ntdsutil* 交互模式，并查看 *roles* 命令的选项：
+PS C:\> Get-ADDomain | Select-Object PDCEmulator,RIDMaster,InfrastructureMaster
+~~~
 
+如果需要将域范围角色转移到健康的 DC，例如将 PDC Emulator、RID Master 和 Infrastructure Master 转移到 DC02：
 
+~~~powershell
+PS C:\> Move-ADDirectoryServerOperationMasterRole -Identity "DC02" -OperationMasterRole PDCEmulator,RIDMaster,InfrastructureMaster
+~~~
 
+如果原角色持有者已经永久不可用，确认不会再以原状态重新加入网络后，才在目标 DC 上执行夺取。例如：
 
-```
-C:\> ntdsutil
-ntdsutil: roles
-fsmo maintenance: ?
- ?                             - Show this help information
- Connections                   - Connect to a specific domain controller
- Help                          - Show this help information
- Quit                          - Return to the prior menu
- Seize domain naming master    - Overwrite domain role on connected server
- Seize infrastructure master   - Overwrite infrastructure role on connected 
-                                 server
- Seize PDC                     - Overwrite PDC role on connected server
- Seize RID master              - Overwrite RID role on connected server
- Seize schema master           - Overwrite schema role on connected server
- Select operation target       - Select sites, servers, domains, roles and
-                                 naming contexts
- Transfer domain naming master - Make connected server the domain naming master
- Transfer infrastructure master - Make connected server the infrastructure master
- Transfer PDC                  - Make connected server the PDC
- Transfer RID master           - Make connected server the RID master
- Transfer schema master        - Make connected server the schema master
-```
+~~~powershell
+PS C:\> Move-ADDirectoryServerOperationMasterRole -Identity "DC02" -OperationMasterRole SchemaMaster,DomainNamingMaster -Force
+~~~
 
+\`-Force\` 用于强制夺取角色。执行前应再次确认目标 DC 健康、目录复制正常，并确认原角色持有者确实无法恢复。角色被夺取后，不应让原 DC 以旧状态重新上线；应按故障 DC 的重建流程处理，完成元数据清理并重新部署。
 
-现在必须连接到我们希望夺取角色的目标域控制器。在本例中，我们将连接到 *DC1*：
+角色操作完成后，再次查询 FSMO 角色持有者，并检查复制状态：
 
+~~~powershell
+PS C:\> netdom query fsmo
 
+PS C:\> repadmin /replsummary
+~~~
 
+角色转移或夺取只解决 FSMO 所有权问题，并不会自动修复 DNS、GC、SYSVOL、目录复制或依赖旧 DC 的应用配置。这些项目仍需分别验证。
 
-```
-fsmo maintenance: connections
-server connections: connect to server dc1
-Binding to dc1 ...
-Connected to dc1 using credentials of locally logged on user.
-server connections: quit
-```
-
-
-此时，我们可以将任何可用的 FSMO 角色转移或夺取到 *DC1* 域控制器。在下一个示例中，我们将尝试夺取架构主机( Schema Master )角色。当前架构主机为 *DC2*。如果我们尝试执行夺取，而 *DC2* 仍正常运行，实际上会以平稳方式将该角色转移到 *DC1*。如果 *DC2* 未运行，则会执行强行夺取，如下方输出所示（请注意，某些行可能因长度过长而换行）：
-
-
-
-
-```
-fsmo maintenance: seize schema master
-Attempting safe transfer of schema FSMO before seizure.
-ldap_modify_sW error 0x34(52 (Unavailable).
-Ldap extended error message is 000020AF: SvcErr: DSID-03210300, problem 5002
-(UNAVAILABLE), data 1753
- Win32 error returned is 0x20af(The requested FSMO operation failed. The current
-FSMO holder could not be contacted.)
-
-Depending on the error code this may indicate a connection,
-ldap, or role transfer error.
-Transfer of schema FSMO failed, proceeding with seizure ...
-Server "dc1" knows about 5 roles
-Schema - CN=NTDS Settings,
-CN=DC1,CN=Servers,CN=RTP,CN=Sites,
-CN=Configuration,
-DC=mycorp,DC=com
-Domain - CN=NTDS Settings,CN=DC1,CN=Servers,CN=RTP,CN=Configuration, 
-DC=mycorp,DC=com
-PDC - CN=NTDS Settings,CN=DC1,CN=Servers,CN=RTP,CN=Sites,CN=Configuration,
-DC=mycorp,DC=com
-RID - CN=NTDS Settings,CN=DC1,CN=Servers,CN=RTP,CN=Sites,CN=Configuration,
-DC=mycorp,DC=com
-Infrastructure - CN=NTDS Settings,CN=DC1,CN=Servers,CN=RTP,CN=Sites,
-CN=Configuration,DC=mycorp,DC=com
-```
-
-
-请注意，系统会首先尝试连接当前角色所有者；如果无法连接，*ntdsutil* 便会执行强行夺取。
-
-这个奇特的 *ntdsutil* 命令有一项不错的功能：既可像刚才所示那样以交互模式运行，也可以从单条命令行运行。若要用单条命令行完成同样的夺取操作，可以使用：
-
-
-
-
-```
-C:\> ntdsutil roles conn "connect to server dc1" q "seize schema master" q q
-```
-
-
-根据你的需求，你可以编写一个批处理脚本( Batch Script )，提示输入要夺取的角色以及要转移或夺取该角色的目标域控制器。当进入关键时刻、需要快速夺取角色，而又不想翻阅本书查找所有命令时，这会大有帮助。
+参考：[Microsoft Learn：Understand FSMO roles](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-fsmo-roles)、[Transfer FSMO roles](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/manage-fsmo-roles)、[Move-ADDirectoryServerOperationMasterRole](https://learn.microsoft.com/en-us/powershell/module/activedirectory/move-addirectoryserveroperationmasterrole)。
 
 ### 18.7. 可重启的目录服务
 
-从 Windows Server 2008 开始，管理员可以像管理普通 Windows 服务一样启动和停止 Active Directory 域服务（Active Directory Domain Services，AD DS）。这样一来，大多数需要目录离线的操作都可以在不重新启动域控制器的情况下完成。AD DS 停止期间，该域控制器不会处理登录请求；如果它还承载了 Active Directory 集成的 DNS 区域，对这些区域的查询也将受到影响。本章介绍的离线维护任务大多可以在服务停止后执行，但从备份还原仍然需要进入目录服务还原模式（Directory Services Restore Mode，DSRM）。
+Windows Server 允许管理员单独停止和启动 Active Directory 域服务（Active Directory Domain Services，AD DS），而不必为了每项目录维护任务都重新启动整台服务器。这种能力称为可重启的目录服务（Restartable AD DS）。
 
-一旦您停止了 Active Directory 服务，如果另一个域控制器可用于处理请求，您可以使用域凭据登录到该域控制器。如果没有其他域控制器可用于处理请求，您将无法登录。如果您希望可以选择使用目录服务还原模式密码，则必须修改注册表。此配置更改在接下来的侧边栏“修改 DSRM 登录行为”中概述。
+当 AD DS 服务停止时，这台服务器暂时不能作为正常的域控制器处理目录请求。依赖 AD DS 的服务也可能受到影响，例如 Kerberos、Netlogon，以及使用 AD 集成区域的 DNS 服务。因此，在生产环境停止 AD DS 前，应确认其他 DC 能够承担身份验证和目录查询负载。
 
-修改 DSRM 登录行为
+可以使用服务管理工具，也可以通过命令行停止和启动 AD DS：
 
-默认情况下，您必须使用域帐户登录到已停止 Active Directory 服务的域控制器。
+~~~text
+C:\> net stop ntds
 
-要更改此行为，您需要在 `HKLM\System\CurrentControlSet\Control\Lsa` 下创建或修改 `REG_DWORD DSRMAdminLogonBehavior` 注册表值。
+C:\> net start ntds
+~~~
 
-此注册表值有三个可能的值：
+停止服务时，系统可能提示同时停止依赖服务。执行前应检查这些依赖项，并在维护结束后确认它们已按预期恢复。
 
-表 18-3.
+**停止 AD DS 与进入 DSRM 不是同一件事：**
 
-| 值   | 描述                                                         |
-| ---- | ------------------------------------------------------------ |
-| 0    | 您只能使用域帐户登录到域控制器，这要求另一个域控制器可用于处理请求。这是默认设置。 |
-| 1    | 仅当 Active Directory 服务停止时，您可以使用域帐户或目录服务还原模式帐户登录到域控制器。 |
-| 2    | 无论 Active Directory 服务是停止还是启动，您都可以使用目录服务还原模式帐户登录到域控制器。 |
+| 比较项 | 停止 AD DS 服务 | DSRM |
+| --- | --- | --- |
+| Windows 是否正常运行 | 是 | 以目录服务还原模式启动 |
+| AD DS 是否运行 | 否 | 否 |
+| 主要用途 | 需要短时间停止目录服务的维护任务 | 系统状态还原、离线数据库维护和目录修复 |
+| 身份验证上下文 | 仍受正常 Windows 登录与其他 DC 可用性影响 | 使用本地 SAM 中的 DSRM 管理员账户 |
 
-如果您域中只有一个域控制器，或者预计会出现无法联系另一个域控制器的情况，则必须将此注册表值设置为 `1`，否则您将无法以 DS 还原模式登录到域控制器。通常，我们建议所有部署都使用值 `1`。
-
-> **注意**：如果你尝试登录到一台目录服务( Directory Service )已停止的 Windows Server 2008 域控制器( Domain Controller ,DC)，并且在使用目录服务还原模式( Directory Services Restore Mode ,DSRM)凭据时登录失败，请确保你并未尝试登录到域。如果需要显式指定本地管理员账户，请在登录屏幕上单击“切换用户”，并指定用户名 *.\administrator*。
-
-若要停止 Active Directory 服务，请转到“开始”→“运行”→**`services.msc`**，以打开“服务”MMC 管理单元，右键单击“Active Directory 域服务( Active Directory Domain Services ,AD DS)”，然后选择“停止”。系统将提示你同时停止依赖服务，如图 18-22所示。也可以在命令提示符下运行 *net stop ntds* 来停止 Active Directory。
-
-![Stopping dependent services](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663554.webp)
-
-图 18-22. 停止依赖服务
-
-重新启动 AD DS 服务后，需要手动启动每个依赖服务。
+可重启的目录服务减少了部分维护任务所需的停机范围，但它不能替代 DSRM，也不能代替受支持的系统状态备份和恢复流程。
 
 ### 18.8. DIT 维护
 
-使用 `ntdsutil` 可以检查 Active Directory 数据库的完整性及语义一致性，并回收数据库中的空闲空间，从而减小目录信息树（Directory Information Tree，DIT）文件的大小。此外，除了林中管理员账户的密码，还应当妥善管理目录服务还原模式（DSRM）的管理员密码。例如，当有人员离开管理团队、不应再掌握该密码时，就需要考虑及时更改密码。
+Active Directory 数据库文件通常称为目录信息树（Directory Information Tree，DIT），主要文件为 `ntds.dit`。它由可扩展存储引擎（Extensible Storage Engine，ESE）管理。理解数据库维护时，需要区分数据库内部的可用空间、文件系统中的可用空间，以及数据库结构和目录语义是否一致。
 
-遗憾的是，在 Windows Server 2003 及更早版本的域控制器( Domain Controller ,DC)上完成所有这些任务（更改 DSRM 管理员密码除外）时，必须将域控制器启动到 DSRM。这意味着必须为计算机安排停机时间。此外，要使用 DSRM，需要控制台访问权限，可以是通过物理方式在计算机旁，也可以通过带外访问，例如使用 HP Integrated Lights-Out (iLO) 连接。
+#### 在线碎片整理与脱机碎片整理
 
-如果无法访问计算机的物理控制台，在修改 DC 的启动配置后，也可以通过远程桌面( Remote Desktop )连接。如果需要将 Windows Server 2008 或更高版本的域控制器配置为自动启动到 DSRM，则需要使用 *bcdedit* 命令行实用工具重新配置域控制器的启动设置。这是一个三步过程。首先，发出以下命令：
+AD DS 会定期执行在线碎片整理，整理数据库内部空间，使已释放的页面能够被后续目录操作重新使用。在线整理不会缩小磁盘上的 `ntds.dit` 文件；即使数据库内部出现大量可用空间，文件系统看到的文件大小也可能保持不变。
 
-bcdedit /copy {current} /d “DC-DS Restore Mode”
+脱机碎片整理（Offline Defragmentation）则会创建一份新的、空间布局更紧凑的数据库文件，并重建索引。它可能缩小 `ntds.dit` 在磁盘上占用的空间，但需要停止 AD DS 或进入 DSRM，并准备足够的临时磁盘空间。
 
-该工具将输出类似下面的 GUID 响应：
+| 维护方式 | 主要目的 | 是否缩小数据库文件 | 使用场景 |
+| --- | --- | --- | --- |
+| 在线碎片整理 | 整理数据库内部空间，让空闲页面可供后续写入使用 | 否 | AD DS 正常运行期间由系统定期执行 |
+| 脱机碎片整理 | 创建紧凑的新数据库文件并重建索引 | 可能 | 已确认数据库内部存在大量可回收空间，且确实需要减少文件占用时 |
 
-```
-The entry was successfully copied to {49fa7976-5065-11dd-ae21-000c291a8e6c}
-```
+脱机碎片整理不是日常例行操作。执行前应创建并验证系统状态备份，确认临时卷有足够空间，并严格按照当前 Windows Server 版本的 Microsoft 操作步骤执行。操作完成后，应检查数据库和复制健康状况，并尽快创建新的系统状态备份。
 
-bcdedit /set *`{49fa7976-5065-11dd-ae21-000c291a8e6c}`* safeboot dsrepair
+#### 数据库完整性与语义分析
 
-bcdedit /default *`{49fa7976-5065-11dd-ae21-000c291a8e6c}`*
+数据库检查也分为不同层次：
 
-重新启动域控制器时，它将启动到 DSRM。然后，需要将域控制器的默认启动选项改回原始设置。这是一个两步过程。首先，发出以下命令：
+- **ESE 数据库完整性检查**：检查数据库文件及其存储结构是否符合 ESE 的一致性要求。
+- **Active Directory 语义数据库分析（Semantic Database Analysis）**：从目录服务的角度检查对象记录、目录关系和其他 AD DS 语义信息。
 
-**`bcdedit /enum`**
+两者不能互相替代。ESE 结构检查通过，不代表目录对象和引用关系一定符合 Active Directory 的语义要求；反过来，语义分析也不能替代底层数据库完整性检查。
 
-这将输出所有启动管理器选项的列表。找到正常 Windows 实例的 GUID，然后发出以下命令：
+这些检查通常用于诊断数据库错误或配合 Microsoft 支持流程，不应为了“例行优化”而随意执行。如果数据库出现严重损坏，应先收集事件日志和错误信息，再依据错误类型决定是执行受支持的检查、从备份恢复，还是重建 DC。不要将可能丢弃数据的强制修复当成常规解决方案。
 
-**`bcdedit /default`** *`<guid of normal Windows instance>`*
-
-#### 检查 DIT 的完整性
-
-可以通过多种检查评估 DIT 文件的健康状况。首先是数据库完整性检查（Integrity Check），它检查 ESE 数据库的底层结构，包括数据库头部、表结构及其一致性，以发现文件损坏。由于检查过程需要读取整个数据库文件，所需时间取决于 DIT 文件的大小、磁盘性能及服务器硬件配置。《Active Directory Cookbook》记录的早期 Windows 2000 环境估计值为每小时约 2 GB；这一数字仅具有历史参考意义，不能作为现代服务器上的固定性能指标。
-
-完整性检查和语义数据库分析（Semantic Database Analysis）是两个不同层次的检查。前者关注 ESE 数据库结构是否一致，后者按照 Active Directory 的目录语义检查数据库内容，例如对象记录、引用关系及复制元数据等。底层数据库结构完好，并不代表目录中的逻辑关系一定正确，因此两项检查不能互相替代。执行数据库维护时，需要使 AD DS 数据库处于脱机状态；在支持可重启目录服务的 Windows Server 版本中，可以停止 AD DS 服务，而不必仅为了执行检查而重新启动整个服务器。
-
-#### 回收空间
-
-如果域控制器的磁盘空间即将耗尽，或者自服务器提升为域控制器以来，目录中已经删除了大量对象，就可能需要对 DIT 文件执行脱机碎片整理（Offline Defragmentation）。在目录服务事件日志中，管理员可能见过与联机碎片整理（Online Defragmentation）有关的事件：事件 700 表示联机碎片整理即将开始，事件 701 表示整理已经完成。默认情况下，联机碎片整理每天运行两次，用于整理和合并 DIT 文件内部的空闲空间，但不会缩小 DIT 文件在磁盘上所占用的空间。要将这些空间归还给文件系统，需要执行脱机碎片整理。有关如何查看 DIT 文件中可用空间的说明，请参阅后面的“配置可用数据库空间的日志记录”部分。
-
-> **注意**：如果将 Windows 2000 域控制器就地升级到 Windows Server 2003，*ntds.dit* 中可能会产生大量可用空间。这是因为 Windows Server 2003 的一项改进：在整个数据库中只存储一次唯一的安全描述符，而不是每次使用时都存储。部分 Active Directory 管理员在此升级后，发现其 Active Directory 数据库文件的大小缩减了多达 40%。如果希望回收磁盘上的这部分空间，需要对 *ntds.dit* 文件执行脱机碎片整理。
-
-脱机碎片整理必须在域控制器处于目录服务还原模式时进行。随后可以使用 *ntdsutil* 命令压缩（即碎片整理）*ntds.dit* 文件。此过程实际上会在备用位置创建一份 *ntds.dit* 文件的副本。然后可以用新的压缩版本覆盖现有的 DIT 文件。
-
-配置可用数据库空间的日志记录
-
-如果想知道 *ntds.dit* 中还有多少可用空间，可以设置一个注册表值，让 Active Directory 在联机碎片整理完成后记录一个附加事件——事件 1646。
-
-图 18-23 展示了 Windows Server 2008 域控制器上的此事件。在此场景中，Active Directory 数据库大小为 12 MB，数据库文件中有 1 MB 可用空间。可以利用此信息帮助判断对数据库执行脱机碎片整理是否有任何好处。
-
-要启用此日志记录，请将 `HKLM\System\CurrentControlSet\Services\NTDS\Diagnostics` 下的 `REG_DWORD` 值 `6 Garbage Collection` 设置为 `1`。此更改无需重启即可生效。
-
-![Available space in the database](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663555.webp)
-
-图 18-23。数据库中的可用空间
-
-下面展示了如何使用 *ntdsutil* 执行脱机碎片整理。进入 `files` 菜单后，需要发出 *compact to* *<directorypath>* 命令。*<directorypath>* 应为将在其中创建新的压缩后 *ntds.dit* 文件的目录。如果该目录不存在，将自动创建。执行碎片整理的方式如下：
-
-```
-ntdsutil: files
-file maintenance: compact to c:\windows\ntds\compact
-Opening database [Current].
-Creating dir: c:\windows\ntds\compact
-Executing Command: C:\WINDOWS\system32\esentutl.exe /d"C:\WINDOWS\NTDS\ntds.dit"
- /t"c:\windows\ntds\compact\ntds.dit" /p /o
-Initiating DEFRAGMENTATION mode...
-            Database: C:\WINDOWS\NTDS\ntds.dit
-      Temp. Database: c:\windows\ntds\compact\ntds.dit
-                  Defragmentation Status (% complete)
-          0    10   20   30   40   50   60   70   80   90  100
-          |----|----|----|----|----|----|----|----|----|----|
-          ...................................................
-Note:
-  It is recommended that you immediately perform a full backup
-  of this database. If you restore a backup made before the
-  defragmentation, the database will be rolled back to the state
-  it was in at the time of that backup.
-Operation completed successfully in 20.961 seconds.
-Spawned Process Exit code 0x0(0)
-If compaction was successful you need to:
-   copy "c:\windows\ntds\compact\ntds.dit" "C:\WINDOWS\NTDS\ntds.dit"
-and delete the old log files:
-   del C:\WINDOWS\NTDS\*.log
-file maintenance: quit
-```
-
-完成压缩后，就可以决定是否要用其覆盖当前的 *ntds.dit* 文件。
-
-对域控制器( Domain Controller ,DC)执行脱机碎片整理只影响该 DC。若要在其他域控制器上回收空间,则需要对所有其他服务器执行相同的操作。
-
-执行脱机碎片整理后,应确保尽快进行备份。如果由于某种原因必须执行还原,而自执行脱机碎片整理后尚未进行备份,则域控制器上的 *ntds.dit* 文件将直接恢复到碎片整理前的大小。
+参考：[Microsoft：Offline defragmentation of Active Directory database](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/ad-database-offline-defragmentation)、[Microsoft：Semantic database analysis](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/complete-semantic-database-analysis-ad-db)。
 
 #### 更改目录服务还原模式管理员密码
 
-定期更改域管理员账户的密码是一种良好做法。这样做可以避免密码扩散到超出必要范围的人员手中，也能防止那些已不在相应 AD 组中的前任管理员尝试执行其本不应执行的任务。
+DSRM 管理员账户是域控制器进入目录服务还原模式时使用的本地维护账户。它不等同于域管理员账户，也不会因为域用户密码发生变化而自动同步。应将 DSRM 密码纳入特权凭据管理，限制知悉人员，并按组织的凭据轮换策略定期更改。
 
-不过，需要关注的不仅仅是域管理员账户。目录服务还原模式( Directory Services Restore Mode ,DSRM )管理员账户同样重要，因为利用它可以执行极具破坏性的操作，例如直接修改 Active Directory 数据库的内容。因此，您也应定期轮换 DSRM 管理员密码。
+可以在域控制器正常运行时使用 `ntdsutil` 更改指定 DC 的 DSRM 密码：
 
-在域控制器( Domain Controller ,DC )联机状态下，您可以使用 *ntdsutil* 命令更改 DSRM 密码。在 `set dsrm password` 菜单中可使用 *reset password on server %s* 子命令，其中 *%s* 是要作为目标的服务器名称。若要在本地计算机上更改密码，请将 *%s* 留空。在以下示例中，我们为 *DC1* 域控制器设置密码：
-
-
-
-
-```
+~~~text
+C:\> ntdsutil
 ntdsutil: set dsrm password
-Reset DSRM Administrator Password: reset password on server dc1
-Please type password for DS Restore Mode Administrator Account: **********
-Please confirm new password: **********
+Reset DSRM Administrator Password: reset password on server DC01
+Please type password for DS Restore Mode Administrator Account: ********
+Please confirm new password: ********
 Password has been set successfully.
 Reset DSRM Administrator Password: quit
-```
+ntdsutil: quit
+~~~
 
-
-
-
-> **警告**：如果目标计算机当前处于 DSRM 模式，则无法使用 *ntdsutil* 设置 DSRM 管理员密码。
-
-Windows Server 2008 R2 引入的一项功能允许您使用 *ntdsutil* 将域账户的密码复制到域控制器上的 DSRM 密码。这样一来，在整个域中维护 DSRM 密码就轻松许多，因为您可以在每台 DC 上安排一项任务，定期复制该域账户的密码。
-
-
-
-> **注意**：此功能也以修补程序的形式提供给了 Windows Server 2008 域控制器。您可以从 MS 知识库文章 [961320](http://support.microsoft.com/kb/961320) 获取此修补程序。
-
-要使用此功能，请先在 AD 中创建一个已禁用用户账户，用于保存 DSRM 密码。接着运行以下 *ntdsutil* 命令。请务必替换为您所使用账户的用户名：
-
-
-
-
-```
-ntdsutil: set dsrm password
-Reset DSRM Administrator Password: sync from domain account dsrm-sync-user
-Password has been synchronized successfully.
-Reset DSRM Administrator Password: quit
-```
-
-> **注意**：如果你的林中有多个域，则需要在每个域中创建并维护一个用户账户，用于同步 DSRM 密码。
-
-定期轮换 DSRM 密码最简单的方法之一是使用组策略首选项( Group Policy Preferences )安排计划任务。为此，首先创建一个名为 DSRM Password Sync Policy 的组策略，并将其链接到域控制器组织单位( Domain Controllers OU )。编辑该组策略，导航到*计算机配置\\首选项\\计划任务*。创建一个新的计划任务，如图 18-24所示。使用以下输入填充任务属性：
-
-- 名称：*DSRM Password Sync*
-- 运行：*%windir%\\System32\\ntdsutil.exe*
-- 参数：*“set dsrm password” “sync from domain account* *dsrm-sync-user” q q*
-- 备注：*Synchronizes the DSRM Password with the* *dsrm-sync-user* *domain account.*
-
-
-
-
-![Creating the scheduled task](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663556.webp)
-
-
-图 18-24. 创建计划任务
-
-在“计划”选项卡上将任务设置为定期运行（例如，每天上午 9 点运行一次）。创建策略并等待其生效后，通过检查域控制器的任务计划程序来验证任务是否已成功创建，如图 18-25所示。等待计划时间过后，将域控制器重启进入目录服务还原模式( Directory Services Restore Mode )，以确保密码确实已按预期同步。
-
-
-
-
-![DSRM Password Sync scheduled task](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663557.webp)
-
-
-图 18-25. DSRM 密码同步计划任务
+执行后应将新密码安全存储，并在受控维护窗口中验证 DSRM 登录能力。不要把 DSRM 密码写入普通脚本、组策略首选项或明文配置文件。
 
 ### 18.9. 本章小结
 
-本章介绍了制定 Active Directory 灾难恢复计划时需要考虑的各项因素，包括 Active Directory 的备份方式、墓碑生存时间（Tombstone Lifetime）以及密码更改周期。随后，我们讨论了多种目录恢复方案，包括通过复制恢复、权威还原、非权威还原，以及利用 Active Directory 回收站恢复已删除对象。本章还介绍了 FSMO 角色的转移与夺取，最后讨论了针对 DIT 文件的相关维护任务。
+本章围绕 Active Directory 的备份、恢复和日常维护展开。首先，需要理解系统状态备份为什么必须包含 AD DS、SYSVOL 及相关系统组件，并明确备份保留期限与目录复制之间的关系。
+
+恢复时，关键是区分不同目标：单台 DC 故障且其他 DC 健康时，可以重建并重新提升；恢复 DC 本地状态时，通常使用非权威还原，让其重新跟上健康复制伙伴；需要找回已传播删除的对象时，则优先考虑 Active Directory Recycle Bin，必要时才使用权威还原。IFM 是新 DC 部署时减少初始复制流量的方式，不是数据恢复模式。
+
+最后，本章介绍了 FSMO 角色的转移与夺取、可重启的 AD DS、DIT 的在线与脱机维护，以及 DSRM 凭据管理。贯穿这些操作的原则是：先确认恢复目标和数据可信度，再选择范围最小、影响可控的操作，并在完成后验证复制、DNS、SYSVOL 和目录服务状态。
 
 ---
 
 ## 第 19 章 升级 Active Directory
 
-与其他服务和应用程序一样，Active Directory 也会随着 Windows 的版本更新和组织信息技术环境的变化而不断演进。因此，管理员需要提前为目录服务的升级做好准备。由于 Active Directory 是许多核心 IT 服务赖以运行的基础，升级这套系统往往会让管理员格外谨慎。
+升级 Active Directory，不只是把域控制器上的 Windows Server 换成新版本。AD DS 还涉及目录架构、复制、域和林功能级别、DNS、SYSVOL，以及应用程序对目录服务的依赖。升级前必须先理解这些概念之间的关系，再决定升级顺序。
 
-不过，只要事先做好规划和必要的调查工作，就可以顺利升级组织的 Active Directory 环境，在使用新功能的同时，确保目录服务继续运行于受支持的平台上。
+现代环境通常采用**部署新服务器、提升为额外域控制器、验证复制、再逐步移除旧域控制器**的方式。与直接对现有 DC 执行就地升级相比，这种方式更容易控制风险，也便于在迁移过程中保留可用的目录服务。
 
-本章将介绍不同版本的 Active Directory 所引入的新功能、制定升级计划时需要完成的准备工作，以及如何启动升级流程。最后还会讨论一些已知问题，供组织制定 Active Directory 升级方案时参考。
+本章重点介绍四个概念：域控制器操作系统版本、Active Directory 架构版本、域功能级别和林功能级别；随后说明现代 DC 升级的准备步骤、功能级别调整及常见风险。早期 Windows Server 版本的历史功能只保留必要背景，不再逐项展开。
 
-### 19.1. Active Directory 版本
+### 19.1. Active Directory 版本与升级概念
 
-在讨论升级流程之前，需要先了解 Active Directory 各版本引入的功能和改进。截至本书编写时，Active Directory 已发展了十多年，历次版本更新都带来了新的功能和改进，为使用 Active Directory 的组织提供了更多选择。
+讨论升级时，首先要区分四个容易混淆的概念。
 
-阅读本节时，可以结合组织的实际需求，评估后续 Windows 版本提供的新功能，并据此分析升级的业务价值（Business Case）。另一方面，在了解新版本的功能之后，也可能发现这些变化并不能为组织带来足够的收益，不值得投入相应的成本和人力。在这种情况下，可以等到下一个 Windows 版本发布时再进行评估。
+| 概念 | 作用范围 | 决定什么 | 是否等同于 Windows Server 版本 |
+| --- | --- | --- | --- |
+| 域控制器操作系统版本 | 单台 DC | 该服务器实际运行的 Windows Server 版本 | 是，指 DC 的 OS 版本 |
+| 架构版本（Schema Version） | 整个林 | 目录中可使用的对象类、属性及其定义 | 否 |
+| 域功能级别（Domain Functional Level，DFL） | 单个域 | 该域可以启用的 AD DS 功能，以及该域支持的 DC 操作系统范围 | 否 |
+| 林功能级别（Forest Functional Level，FFL） | 整个林 | 林范围的 AD DS 功能，以及林中 DC 必须满足的操作系统兼容要求 | 否 |
 
-如果决定等待下一个版本，还需要考虑当前 Windows 版本的 Microsoft 产品支持生命周期（Product Support Lifecycle），以及下一版本发布时，当前版本将处于生命周期的哪个阶段。产品支持生命周期规定了 Microsoft 在多长时间内为产品提供技术支持、发布安全补丁，以及修复软件缺陷并提供修补程序（Hotfix）。如果正在使用的 Windows 版本已经结束支持，或者将在下一个版本发布之前结束支持，那么即使没有使用新功能的需求，也应为维持产品支持而制定升级计划。
+![域控制器操作系统、架构版本、域功能级别和林功能级别之间的关系](./image/diagrams/ad-upgrade-version-model.svg)
 
-你可以在 http://support.microsoft.com/lifecycle/ 在线查找 Microsoft 的支持生命周期策略。
+*图 19-1. 四个概念具有不同的作用范围。升级 DC 操作系统、更新架构和提升功能级别是相关但不同的操作。*
 
-下面各节将版本变更分为两类：新增功能和现有功能的行为差异。评估本次升级时，建议将所有相关的新增功能划分为以下类别：
+#### 域控制器操作系统版本
 
-- 我会立即使用该功能。
-- 我最终会使用该功能。
-- 我永远不会使用该功能，或者该功能并不重要。
+域控制器运行的 Windows Server 版本，决定了它具备哪些操作系统层面的能力，也决定它能否加入当前域和林。一个域可以同时包含多个受支持版本的 DC，但所有 DC 必须满足当前域和林功能级别的兼容要求。
 
-> **注意**：这里所说的“功能”是指新增的功能，而不是仅仅改变早期 Windows 版本中 Active Directory 的工作方式。换言之，这些新功能通常需要管理员主动采用或部署。
+Windows Server 2019 和 Windows Server 2022 使用 Windows Server 2016 功能级别；它们并没有各自独立的新功能级别。Windows Server 2025 引入了新的 Windows Server 2025 域和林功能级别。
 
-评估每个功能将有助于确定你可以从升级中获得多少好处。与新功能一样，建议你仔细查看每个差异，并将其归入以下类别：
+#### 架构版本
 
-- 对我的环境有较大程度的积极影响。
-- 对我的环境有较小程度的积极影响。
-- 对我的环境有负面影响。
+Active Directory 架构（Schema）定义目录中可以存储哪些对象类和属性，以及这些定义之间的关系。例如，用户对象可以具有哪些属性、计算机对象属于哪些对象类，均由架构定义。
 
-绝大多数行为差异实际上是对原有功能的改进，通常会带来积极影响。不过，一些变更（例如安全机制方面的调整）也可能在升级初期增加管理员的工作量。
+引入较新版本的域控制器时，可能需要更新林架构。架构更新是林范围的变更，会通过架构命名上下文复制到林中的其他 DC。它通常由 AD DS 部署流程中的准备步骤完成，也可以在变更管理要求下使用目标 Windows Server 安装介质中的 ADPREP 工具单独执行。
 
-#### Windows Server 2003
+**架构更新不会自动提升域或林功能级别。** 架构版本与功能级别是两个独立的状态，不能通过其中一个值推断另一个值。
 
-Windows Server 2003 是自 Windows 2000 首次发布以来对活动目录( Active Directory ,AD)的第一次升级。Active Directory 在 Windows 2000 中是一款极其可靠的产品，但 Windows Server 2003 带来了新功能、更佳的性能和增强的安全性。但愿此时您阅读本节是为了了解背景，而不是规划从 Windows 2000 升级！
+#### 域功能级别与林功能级别
 
-##### 新功能
+域功能级别控制单个域可使用的域级 AD DS 功能，并限制该域中可以运行的 DC 操作系统版本。林功能级别控制整个林的林级功能，并对林中的所有域控制器施加兼容要求。
 
-- **应用程序分区( Application Partitions )**
+两者之间有一个重要约束：**域功能级别不能低于林功能级别，但可以高于林功能级别。** 因此，在多域林中，不同域的 DFL 可以不同，而 FFL 必须满足整个林的最低兼容要求。
 
-  可以创建可复制到林中任意域控制器( Domain Controller ,DC)的分区（命名上下文( Naming Context )）。有关应用程序分区的详细信息，请参阅 第 4 章。
+功能级别只影响域控制器如何协同工作，不会限制加入域的工作站或成员服务器可以运行哪个 Windows 版本。提升功能级别也不会自动启用所有可选功能；某些功能仍需管理员单独启用，例如 Active Directory Recycle Bin 或 Windows Server 2025 的 32 KB 数据库页功能。
 
-- **并发 LDAP 绑定( Concurrent LDAP Binds )**
+#### 当前 Windows Server 功能级别
 
-  并发 LDAP 绑定，也称为*快速绑定( Fast Binds )*，不会生成 Kerberos 票据和安全令牌( Security Token )，因此比简单 LDAP 绑定( Simple LDAP Binds )快得多。
+现代部署主要需要关注 Windows Server 2016 和 Windows Server 2025 两个功能级别：
 
-- **跨林信任( Cross-Forest Trust )**
+| 域控制器操作系统 | 可使用的最高功能级别 | 说明 |
+| --- | --- | --- |
+| Windows Server 2016 | Windows Server 2016 | 可作为 Windows Server 2016 功能级别环境中的 DC |
+| Windows Server 2019 | Windows Server 2016 | 没有单独的 Windows Server 2019 功能级别 |
+| Windows Server 2022 | Windows Server 2016 | 没有单独的 Windows Server 2022 功能级别 |
+| Windows Server 2025 | Windows Server 2025 | 可加入 Windows Server 2016 或 Windows Server 2025 功能级别环境；要使用 2025 功能级别，林和域中的 DC 都必须满足相应版本要求 |
 
-  这是一种传递信任( Transitive Trust )，允许两个不同林中的所有域通过两个林根域( Forest Root Domain )之间定义的单个信任相互信任。这需要 Windows Server 2003 林功能级别( Forest Functional Level )。
+新建林的最低域和林功能级别为 Windows Server 2016。向现有域添加 Windows Server 2025 DC 时，现有域的功能级别也必须至少达到 Windows Server 2016。若要将域和林功能级别提升到 Windows Server 2025，则相关域和林中的所有 DC 都必须运行 Windows Server 2025。
 
-- **域控制器重命名( Domain Controller Rename )**
+Windows Server 2003、2008、2008 R2、2012 和 2012 R2 的功能级别仍可能出现在旧环境中。实际升级时，只需要确认当前环境是否仍有这些旧级别，以及它们是否阻碍目标 DC 加入；不需要记忆每个旧版本曾经增加的全部功能。某些历史功能仍可能构成兼容性边界，例如 Active Directory Recycle Bin 的最低功能级别要求。
 
-  域控制器的重命名过程只需一次重新启动。以前，如果不先降级域控制器，然后重命名并重新提升它，则无法重命名域控制器。
+参考：[Microsoft Learn：Active Directory Domain Services functional levels](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/active-directory-functional-levels)、[Windows Server 2025 中的新增功能](https://learn.microsoft.com/en-us/windows-server/get-started/whats-new-windows-server-2025)。
 
-- **域重命名( Domain Rename )**
+### 19.2. 查看和提升功能级别
 
-  现在可以对域进行重命名，但会对用户群产生重大影响（例如，所有成员计算机( Member Computer )必须重新启动两次）。有关详细信息，请查看以下[白皮书](http://bit.ly/XfJZXx)。这需要 Windows Server 2003 林功能级别。
+提升功能级别之前，必须先确认所有域控制器都运行在目标功能级别所要求的 Windows Server 版本上，并确认目录复制正常。不能仅因为已经安装了一台新版本 DC，就直接提升整个林的功能级别。
 
-- **动态辅助类( Dynamic Auxiliary Classes )**
+#### 查看当前功能级别
 
-  现在支持基于标准的动态辅助类实现。在 Windows 2000 中，辅助类被视为“静态”，因为它们在架构( Schema )中静态链接到结构类( Structural Class )。使用动态辅助类，可以在创建对象时链接动态辅助类（或在创建后添加）。辅助类不需要在架构中定义为对象 `objectClass` 的辅助类。这需要 Windows Server 2003 林功能级别。
+可以使用 Active Directory PowerShell 模块查看域和林功能级别：
 
-- **动态对象( Dynamic Objects )**
+~~~powershell
+PS C:\> Get-ADDomain | Select-Object DNSRoot,DomainMode
 
-  传统上，对象存储在 Active Directory 中，直到被显式删除。使用动态对象，可以创建具有生存时间( Time-to-Live ,TTL)值的对象，该值指定它们何时自动删除（除非刷新）。动态对象因过期而被删除时不会保留为
+PS C:\> Get-ADForest | Select-Object Name,ForestMode
+~~~
 
-网络环境中的一个经典难题是确定用户或计算机的最后登录时间。新增的 `lastLogonTimeStamp` 属性会被复制，这意味着只需一次查询即可找出在特定时间段内未登录网络的所有用户或计算机。默认情况下，该属性大约每 10 天更新一次。这要求域运行在 Windows Server 2003 功能级别。有关该属性的更多信息，请访问 http://blog.joeware.net/2007/05/01/864/。
+如果林中包含多个域，可以逐一查看各域的功能级别：
 
-- **MMC 和 CLI 增强**
+~~~powershell
+PS C:\> (Get-ADForest).Domains | ForEach-Object {
+    Get-ADDomain -Identity $_ | Select-Object DNSRoot,DomainMode
+}
+~~~
 
-  活动目录用户和计算机( Active Directory Users and Computers ,ADUC )工具已增强，支持多选对象；其他工具(如 *repadmin* 和 *netdom* )也新增了选项。
+还可以检查林中 DC 的操作系统版本：
 
-- **新的 DS CLI 工具**
+~~~powershell
+PS C:\> Get-ADDomainController -Filter * |
+    Select-Object HostName,OperatingSystem,OperatingSystemVersion,Site
+~~~
 
-  一组新的命令行工具为从命令行管理 Active Directory 提供了更大的灵活性。这些工具包括 *dsadd*、*dsmod*、*dsrm*、*dsget* 和 *dsquery*。
+#### 提升前的条件
 
-- **组策略 RSoP**
+提升域或林功能级别之前，至少需要确认：
 
-  策略结果集( Resultant Set of Policy ,RSoP )已内置于 ADUC 中，并可通过组策略管理控制台( Group Policy Management Console ,GPMC )充分利用。RSoP 允许管理员确定组策略对象( Group Policy Object ,GPO )的哪些设置将应用于最终用户和计算机。
+1. 域或林中的所有 DC 都运行在目标功能级别所支持的 Windows Server 版本上。
+2. AD DS 复制健康，没有未解决的复制错误或长期离线的 DC。
+3. DNS、全局编录（GC）和 SYSVOL 均正常。
+4. 已确认所有 FSMO 角色持有者，并完成可验证的系统状态备份。
+5. 依赖旧功能级别或旧 DC 行为的应用程序已经完成兼容性测试。
 
-- **`objectClass` 更改**
+Windows Server 2016 功能级别要求 SYSVOL 使用 DFS Replication（DFSR）。如果环境仍使用旧式 FRS 复制 SYSVOL，必须先完成 SYSVOL 从 FRS 到 DFSR 的迁移，不能直接跳过这一条件。
 
-  你可以将用户对象更改为 `inetOrgPerson` 对象，也可以将 `inetOrgPerson` 对象更改为用户对象。这要求 Windows Server 2003 林功能级别。
+#### 提升域和林功能级别
 
-- **TLS 支持**
+提升域功能级别时，需要为每个域选择合适的目标级别。只有在林中所有域都满足目标要求后，才能提升林功能级别。
 
-  在 Windows 2000 中，仅支持安全套接字层( Secure Sockets Layer ,SSL )来加密网络传输。传输层安全( Transport Layer Security ,TLS )——最新的基于标准的 LDAP 流量加密方法——现在也受到支持。
+例如，只有在所有相关 DC 都运行 Windows Server 2025、复制健康且准备工作完成后，才可以将域功能级别提升到 Windows Server 2025：
 
-- **配额**
+~~~powershell
+PS C:\> Set-ADDomainMode -Identity "corp.example" -DomainMode Windows2025Domain
+~~~
 
-  在 Windows 2000 中，如果用户有权创建对象，他们可以创建任意数量的对象，且无法限制。配额允许你定义用户或用户组可以创建多少个对象。配额还可以规定可以创建某个 `objectClass` 的多少个对象。
+完成所有域的准备后，再提升林功能级别：
 
-- **重定向用户和计算机**
+~~~powershell
+PS C:\> Set-ADForestMode -Identity "corp.example" -ForestMode Windows2025Forest
+~~~
 
-  你可以分别使用 *redirusr* 和 *redircmp* 命令重定向存储新用户和计算机的默认位置。
+如果环境由 Windows Server 2016、2019 和 2022 的 DC 组成，则最高只能使用 Windows Server 2016 功能级别：
 
-- **架构重定义**
+~~~powershell
+PS C:\> Set-ADDomainMode -Identity "corp.example" -DomainMode Windows2016Domain
 
-  在发生架构冲突时，或者如果你只是想隐藏未使用的类和属性，你可以将属性和类标记为失效，然后在架构中重新定义它们。这要求 Windows Server 2003 林功能级别。
+PS C:\> Set-ADForestMode -Identity "corp.example" -ForestMode Windows2016Forest
+~~~
 
-- **通用组成员身份缓存**
+命令执行时会要求确认操作。提升后，应重新查询 DomainMode 和 ForestMode，并检查目录复制状态。
 
-此功能免除了登录期间为扩展通用组而必须存在全局编录服务器( Global Catalog Server )的要求。此功能在站点级别启用,适用于登录到该站点中域控制器( Domain Controller ,DC)的任何客户端。`userPrincipalName` 身份验证仍需要全局编录。
+> **重要**：不要把“安装了新版本 Windows Server”与“提升了功能级别”当成同一件事。可以先在较低功能级别的环境中逐步替换 DC；只有当所有 DC 都满足要求、且确认需要启用相应功能时，才提升 DFL 和 FFL。
 
-- **GPO 的 WMI 筛选**
+参考：[Microsoft Learn：Raise domain and forest functional levels](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/raise-domain-forest-functional-levels)、[Set-ADDomainMode](https://learn.microsoft.com/en-us/powershell/module/activedirectory/set-addomainmode)、[Set-ADForestMode](https://learn.microsoft.com/en-us/powershell/module/activedirectory/set-adforestmode)。
 
-  除了可用于筛选组策略对象( Group Policy Object ,GPO)的 OU、站点、域和安全组条件外,现在还可以使用客户端计算机上的 Windows Management Instrumentation( Windows Management Instrumentation ,WMI)信息来确定是否应应用某个 GPO。此功能仅适用于 Windows XP/2003 及更高版本的客户端。
+### 19.3. 升级域控制器的推荐流程
 
-- **用于信任和复制监视的 WMI 提供程序**
+现代 AD DS 环境通常优先采用**新增 DC、验证、迁移角色、移除旧 DC**的升级方式，而不是直接对现有域控制器执行就地升级。这样可以在升级期间保留原有 DC 作为复制伙伴，并将变更拆分为容易验证的步骤。
 
-  这些新的 WMI 提供程序支持以编程方式查询和监视信任与复制的运行状况。
+#### 第一步：盘点现有环境
 
-##### 功能差异
+记录林和域的结构、DC 操作系统版本、站点和子网、DNS、GC、FSMO 角色、SYSVOL 复制方式，以及依赖 AD DS 的业务应用。
 
-- **对 \*Pre-Windows 2000 Compatible Access\* 组的更改**
+~~~powershell
+PS C:\> Get-ADForest | Select-Object Name,ForestMode,Domains
 
-  为了增强安全性，Everyone 安全主体不再等同于所有未经身份验证和经过身份验证的用户。相反，它仅代表经过身份验证的用户。若要在 Windows Server 2003 中授予等效的匿名访问权限，必须将 Anonymous Logon 安全主体添加到 Pre-Windows 2000 Compatible Access 组中。
+PS C:\> Get-ADDomain | Select-Object DNSRoot,DomainMode,PDCEmulator,RIDMaster,InfrastructureMaster
 
-- **分布式链接跟踪( Distributed Link Tracking ,DLT)服务默认禁用**
+PS C:\> Get-ADDomainController -Filter * |
+    Select-Object HostName,OperatingSystem,Site,IsGlobalCatalog,IsReadOnly
+~~~
 
-  DLT 服务可能会产生成千上万（甚至数百万）个嵌套在域的 System 容器内的 `linkTrackOMTEntry` 对象。默认情况下，DLT 服务在 Windows Server 2003 域控制器( Domain Controller ,DC)上处于禁用状态。注意 Microsoft 在知识库文章 [315229](http://support.microsoft.com/kb/315229) 中提供了一个脚本来清理 DLT 对象。
+#### 第二步：检查健康状况并创建备份
 
-- **更快的全局编录( Global Catalog ,GC)删除**
+在升级前，确认复制和 DNS 正常，并创建可验证的系统状态备份：
 
-  在 Windows 2000 中，当您在域控制器上禁用全局编录时，全局编录删除过程每 15 分钟只能删除 500 个对象。此行为已更改，因此该过程要快得多。
+~~~text
+C:\> repadmin /replsummary
 
-- **站点内复制( Intrasite Replication )频率更改为 15 秒**
+C:\> dcdiag /e /c
 
-  之前的默认站点内复制间隔为 5 分钟，现已更改为 15 秒。对于从 Windows 2000 升级的任何域控制器，这要求 Windows Server 2003 林功能级别。
+C:\> dfsrmig /getglobalstate
+~~~
 
-- **站点间拓扑生成器( Inter-Site Topology Generator ,ISTG)和知识一致性检查器( Knowledge Consistency Checker ,KCC)的可伸缩性改进**
+\`repadmin /replsummary\` 用于查看复制概况；\`dcdiag\` 用于检查 DC 的常见运行状况；\`dfsrmig /getglobalstate\` 用于确认 SYSVOL DFSR 迁移状态。计划提升到 Windows Server 2016 或 Windows Server 2025 功能级别时，应确认迁移已经完成，状态为 Eliminated（状态值 3），而不是仍停留在迁移过程中的状态。若发现复制错误、DNS 注册问题或 SYSVOL 不一致，应先解决问题，再开始升级。
 
-  用于生成站点间连接的算法已大幅改进，以至于之前 300 到 400 个站点的软限制已提高到支持大约 3,000 到 5,000 个站点。这种新的复制机制要求 Windows Server 2003 临时模式或 Windows Server 2003 林功能级别。
+#### 第三步：准备架构并部署新 DC
 
-- **链接值复制( Link Value Replication ,LVR)**
+引入新版本 DC 之前，必须确认目标版本所需的架构更新和目录准备步骤已经完成。AD DS 部署向导可以在具备所需权限时自动执行相应准备；如果组织要求单独审批架构变更，也可以使用目标 Windows Server 安装介质中的 ADPREP 工具，按照 Microsoft 当前部署指南执行。
 
-  Active Directory 中的复制是在属性级别进行的。也就是说，当修改某个属性时，会复制整个属性。这对于某些属性来说是有问题的，例如组对象上的 `member` 属性，它只能存储大约 5,000 个成员。LVR 复制意味着链接属性（如 `member`）在更新时只会复制属性内的更改，而不会复制整个属性的内容。这要求 Windows Server 2003 临时模式或 Windows Server 2003 林功能级别。
+架构更新会影响整个林，执行前应确认 Schema Master 可用、复制健康，并保留可验证的备份。不要直接编辑 Microsoft 提供的 LDIF 文件，也不要为了绕过架构冲突而手工修改标准架构定义。
 
-- **添加部分属性集( Partial Attribute Set ,PAS)时无需全局编录同步**
+完成准备后，在新服务器上安装 AD DS 角色，将其提升为额外 DC，并根据设计配置 DNS、GC、站点和复制源。新 DC 加入后，先让其完成初始复制，再验证它能够正常提供目录服务。
 
-在 Windows Server 2003 中，每当将属性添加到部分属性集( Partial Attribute Set ,PAS)时，不再像 Windows 2000 那样执行完整的全局编录( Global Catalog ,GC)重新同步。这对大型、全球分散的 Windows 2000 域的管理员来说尤其痛苦。
+#### 第四步：迁移角色并移除旧 DC
 
-- **经过签名和密封的 LDAP 流量**
+确认新 DC 的 AD DS、DNS、SYSVOL 和复制都正常后，再根据角色规划转移 FSMO 角色。对于仍然可用的旧 DC，应正常降级，而不是直接删除目录对象。只有在旧 DC 永久离线、无法正常降级时，才执行元数据清理。
 
-  不再通过 ADUC 和 ADSI Edit 等工具以明文形式在网络上发送包含用户名和密码的 LDAP 流量，而是对流量进行数字签名和加密。
+逐步移除旧 DC 后，重新检查域控制器列表、DNS 记录、站点拓扑、GC 和 FSMO 角色，确认没有遗留引用。
 
-- **单实例 ACL 存储**
+#### 第五步：最后提升功能级别
 
-  唯一的安全描述符( Security Descriptor )无论使用多少次，都只存储一次，而不是为每个实例单独存储。此功能可以将 *ntds.dit* 文件缩小约 20%–40%。
+当所有域控制器都已经升级或替换，并且域和林满足目标功能级别要求后，再依次提升各域的 DFL 和林的 FFL。提升功能级别是启用新功能的最后一步，不是替代 DC 操作系统升级的快捷方式。
 
-#### Windows Server 2008
+参考：[Microsoft Learn：Upgrade domain controllers to a newer version of Windows Server](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/upgrade-domain-controllers)、[Windows Server Active Directory schema updates](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/schema-updates)。
 
-Windows Server 2008 引入了许多引人注目的功能，包括支持在服务器核心( Server Core )上运行、只读域控制器( Read-Only Domain Controller ,RODC )以及细化密码策略( Fine-Grained Password Policy )。
+### 19.4. 升级中的常见风险
 
-##### 新增功能
+升级 AD DS 时，最常见的问题并不是安装程序本身，而是升级前没有理解目录依赖关系。
 
-- **管理角色分离( Administrative Role Separation )**
+- **复制问题**：如果升级前已有复制错误，新 DC 可能无法获得完整目录数据。应先修复复制，再继续部署。
+- **DNS 配置错误**：DC 定位依赖 DNS 中的 SRV 记录。新 DC 应使用正确的域 DNS，并确认相关记录已注册。
+- **SYSVOL 复制方式不兼容**：较新的功能级别要求使用 DFSR。旧环境如果仍依赖 FRS，必须先完成迁移。
+- **架构准备失败**：Schema Master 不可用、权限不足或复制异常，都可能导致 ADPREP 失败。架构更新属于林范围变更，不能将其视为普通服务器安装步骤。
+- **功能级别提升过早**：只要仍有不兼容的旧 DC，就不能提升到更高的功能级别。应先完成 DC 替换并验证。
+- **应用程序兼容性**：部分应用可能依赖特定 LDAP 属性、身份验证方式、加密类型或旧 DC 行为。升级前应对关键业务系统进行测试。
 
-  非域管理员的用户也可以被安全地委派 RODC 的管理控制权,而无需向其授予可写 Active Directory 的访问权限(即他们除了 RODC 之外无法修改任何内容)。
+功能级别在满足条件时可以降低，但并非所有环境都能任意回退。支持的最低回退级别取决于林中 DC 的操作系统版本，以及是否已经启用依赖较高功能级别的功能。不要把“可以降低功能级别”当作升级计划的默认回滚方案；应在变更前核对当前 Microsoft 支持矩阵，并准备独立的目录恢复方案。
 
-- **ADMX 存储库( ADMX Repository )**
+### 19.5. 本章小结
 
-  升级后的组策略模板文件可以在每个域中仅于 Sysvol 内存储一份,从而大幅缩减许多组织的 Sysvol 体积。
+本章最重要的内容不是记住每个历史 Windows Server 版本增加了哪些功能，而是理解升级 AD DS 时必须分别考虑的四个对象：域控制器操作系统版本、架构版本、域功能级别和林功能级别。
 
-- **数据库快照( Database Snapshots )**
+升级时，先确认目录结构、DC 角色、复制、DNS 和 SYSVOL 的健康状况，再部署新版本 DC、完成架构准备、验证复制并逐步移除旧 DC。只有当所有域控制器都满足要求后，才提升域和林功能级别。
 
-  可以获取 Active Directory 数据库的时间点快照,作为灾难恢复以及其他对象还原和比较操作的基础。
+**升级的核心原则是：先保证目录数据和复制关系可靠，再替换基础设施，最后启用新功能。**
 
-- **DNS 服务器功能( DNS Server Features )**
-
-  新增了对以下功能的支持:新的定位器选项、安装期间自动配置、后台区域加载以及多播 DNS。
-
-- **DFS-R Sysvol 复制**
-
-  现在可以使用新的 DFS-R 复制引擎复制 Sysvol,与 NTFRS 相比,其可靠性和可扩展性都大幅提升。
-
-- **细粒度密码策略( Fine-Grained Password Policies )**
-
-  现在可以按用户定义密码策略和帐户锁定策略。有关细粒度密码策略的详细信息,请参阅第 12 章。
-
-- **GlobalNames DNS 区域**
-
-  这是一种新型 DNS 区域,可通过解析非限定主机名,为摆脱 WINS 的迁移工作铺平道路。
-
-- **组策略首选项( Group Policy Preferences )**
-
-  组策略首选项让您可以控制此前只能通过脚本访问的众多设置和 Windows 功能。
-
-- **上次登录统计( Last-Logon Statistics )**
-
-  Windows Vista 和 Windows Server 2008 客户端可以将详细的上次登录成功与失败信息直接存储在目录中的用户对象上。此功能是为满足通用标准( Common Criteria )合规要求而实现的。
-
-- **所有者访问权限( Owner Access Rights )**
-
-  现在新增了一个众所周知的安全主体,用于表示对象的所有者。
-
-- **语音名称索引( Phonetic Name Indexing )**
-
-  `displayName` 属性在日语区域设置的域控制器上可按语音排序。
-
-- **只读 DNS**
-
-  RODC 可以承载动态 DNS 区域,并将所有更新转交给可写的域控制器处理。
-
-- **只读域控制器**
-
-只读域控制器( Read-Only Domain Controller ,RODC )不允许本地写入,并且即使这些域控制器被入侵,也不会复制到域中的可写域控制器。默认情况下,它们也不存储密码及其他机密信息。对于物理安全存疑的位置,此功能大大增强了域控制器的安全性。有关 RODC 的详细信息,请参阅第 9 章。
-
-- **可重启目录服务( Restartable Directory Service )**
-
-  可以停止 Active Directory,以便在无需以目录服务修复模式( Directory Services Repair Mode )重启域控制器的情况下执行某些离线操作。
-
-- **Server Core 支持**
-
-  域控制器现在可以运行在 Windows Server 2008 操作系统的某个版本上,该版本更为精简,因此更加安全。资源管理器外壳、Internet Explorer 以及其他对服务器运行并非必需的组件均已从 Server Core 中移除。
-
-- **入门组策略**
-
-  可以定义组策略( Group Policy )模板,管理员可基于这些模板创建新策略。
-
-##### 功能差异
-
-- **审核与日志记录基础结构增强**
-
-  对 Active Directory 访问与更改以及其他各种操作的审核功能已大幅更新。
-
-- **委派的域控制器提升**
-
-  域控制器( Domain Controller ,DC)提升可拆分为两步流程,从而允许将提升域控制器时需现场动手操作的部分委派给非域管理员用户,例如本地站点支持技术人员。
-
-- **域 DFS 可伸缩性增强**
-
-  基于域的 DFS 根可承载超过 5,000 个链接,还可利用基于访问权限的枚举( Access-Based Enumeration ,ABE)。
-
-- **ESE 单位错误纠正**
-
-  Active Directory 使用的 JET 数据库引擎现已能够检测并纠正单位错误,从而减少因损坏而导致数据库故障的情况。
-
-- **Kerberos AES 密钥长度升级**
-
-  Kerberos 支持的高级加密标准( Advanced Encryption Standard ,AES)最大密钥长度已从 128 位加长至 256 位。
-
-#### Windows Server 2008 R2
-
-就新功能的数量而言,Windows Server 2008 R2 对 Active Directory 而言是一个相对较小的版本。其中最引人注目的是,活动目录回收站( Active Directory Recycle Bin ,ADRB )随 Windows Server 2008 R2 一同推出。
-
-##### 新功能
-
-- **活动目录管理中心( Active Directory Administrative Center ,ADAC )**
-
-  ADAC 是 Microsoft 用于管理 Active Directory 的新款图形用户界面( Graphical User Interface ,GUI )。
-
-- **活动目录 Web 服务( Active Directory Web Service )**
-
-  这是一个额外的协议终结点,现在运行在域控制器( Domain Controller ,DC )和活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS )服务器上。所有 Active Directory PowerShell cmdlet 都会调用该 Web 服务,而不再直接进行 LDAP 或 RPC 调用。尽管名称如此,它与 Internet 信息服务( Internet Information Services ,IIS )等传统 Web 服务器技术并无关联。
-
-- **身份验证机制保证( Authentication Mechanism Assurance ,AMA )**
-
-  借助 AMA,管理员可以定义特殊 SID,当用户使用特定类型的智能卡证书登录时,这些 SID 将被注入该用户的安全令牌中。
-
-- **Kerberos 林搜索顺序( Kerberos Forest Search Order )**
-
-  当 Kerberos 服务主体名称( Service Principal Name ,SPN )无法在域控制器所在的林中找到时,域控制器可以自动到受信任林中搜索该 SPN。
-
-- **托管服务账户( Managed Service Account ,MSA )**
-
-  服务账户是 Active Directory 环境中由来已久的安全问题。服务账户密码往往极少更改(甚至从不更改),且为多人所知。MSA 通过定期自动轮换账户密码解决了这一问题。
-
-- **PowerShell cmdlet**
-
-  这是适用于 Windows PowerShell 的 Active Directory 模块的第一个版本。该模块包含的 cmdlet 主要用于管理用户、组和计算机。
-
-- **回收站( Recycle Bin )**
-
-  ADRB 使管理员无需借助备份即可恢复已删除的对象,且不会丢失对象的任何属性。有关 ADRB 的详细信息,请参阅第 18 章。
-
-##### 功能差异
-
-- **桥头服务器负载均衡**
-
-  对活动目录( Active Directory )中复制拓扑生成过程的这一改进,可确保传入的复制连接在站点中的各服务器之间实现负载均衡。
-
-- **离线域加入**
-
-  通过在活动目录( Active Directory )中预先暂存计算机账户信息,Windows 7 客户端无需网络连接即可加入域。
-
-- **弱加密类型已禁用**
-
-  默认情况下,Windows Server 2008 R2 域控制器( Domain Controller ,DC )禁用对 DES 和 3DES 加密类型的支持。可通过组策略显式启用这些加密类型来还原此设置。
-
-#### Windows Server 2012
-
-Windows Server 2012 为 Active Directory 提供了大量新功能，并针对长期挑战（例如安全地虚拟化域控制器( Domain Controller ,DC)）提供了解决方案。
-
-##### 新功能
-
-- **基于 Active Directory 的激活**
-
-  Windows 8 和 Windows Server 2012 安装现在可以基于发布到 Active Directory 的许可数据进行激活。这消除了以前企业环境中激活所需的密钥管理服务器( Key Management Server ,KMS )。
-
-- **域控制器克隆**
-
-  运行在支持虚拟机代 ID( Virtual Machine Generation ID ,VM Gen ID )的虚拟机监控程序上的 Windows Server 2012 域控制器，可以通过克隆域控制器的虚拟硬盘文件进行复制。有关域控制器克隆的详细信息，请参阅第 9 章。
-
-- **动态访问控制( Dynamic Access Control ,DAC )**
-
-  Active Directory 中的动态访问控制功能扩展了安全令牌，使其包含声明。这些声明基于 Active Directory 中用户对象的属性以及用户登录所用工作站的属性。用于评估声明的复合表达式可应用于 Windows Server 2012 文件和文件夹权限，以代替复杂的组成员身份。有关 DAC 的详细信息，请参阅第 16 章。
-
-- **灵活身份验证安全隧道( Flexible Authentication Secure Tunneling ,FASt )**
-
-  域控制器实现 [RFC 6113](http://tools.ietf.org/html/rfc6113)，也称为 *Kerberos 强化*。此功能通过消除欺骗和字典攻击的途径来增强安全性。
-
-- **组托管服务账户( Group Managed Service Account ,gMSA )**
-
-  托管服务账户( Managed Service Account ,MSA )有一个重大限制，即当服务必须跨多台服务器运行时无法使用它们。组托管服务账户通过允许多台服务器共享 MSA 并在密码更改时获取密码，解决了此问题。
-
-- **组策略( Group Policy )基础结构状态**
-
-  组策略管理控制台( Group Policy Management Console ,GPMC )现在可以报告存储在 Active Directory 中的组策略信息以及域控制器上组策略信息的运行状况。
-
-##### 功能差异
-
-- **Active Directory 管理中心增强**
-
-  Active Directory 管理中心( Active Directory Administrative Center ,ADAC )图形用户界面已得到增强，现支持管理回收站( Recycle Bin )和细粒度密码策略( Fine-Grained Password Policy )。用户界面也比 Windows Server 2008 R2 版本快得多。
-
-- **跨域 Kerberos 约束委派**
-
-  Kerberos 约束委派( Kerberos Constrained Delegation ,KCD )现在可以跨域边界执行。
-
-- **延迟索引创建**
-
-  Active Directory 属性的索引创建现在可以延迟到域控制器( Domain Controller ,DC )重新启动或显式请求索引时再进行。这解决了大型林( Forest )中的性能问题，此前在创建索引时，为属性编制索引可能会对所有域控制器造成显著的性能影响。
-
-- **部署简化**
-
-  经典的 dcpromo 向导和 *adprep* 升级准备实用工具已被淘汰，取而代之的是服务器管理器( Server Manager )中的集成部署向导，可处理域控制器提升和 Active Directory 升级的所有方面。这些步骤也可以通过新的 Windows PowerShell cmdlet 执行。
-
-- **Kerberos 约束委派配置变更**
-
-  KCD 现在可以在被委派*至*的服务上配置，而不是在执行委派的服务上配置。这些变更还消除了配置 KCD 时需要域管理员( Domain Admin )级别访问权限的要求。
-
-- **离线域加入 DirectAccess 支持**
-
-  离线域加入( Offline Domain Join )已得到增强，现在还包含计算机连接到 DirectAccess 所需的前提条件。这使计算机能够通过 Internet 加入域。
-
-- **PowerShell 增强**
-
-  Windows PowerShell 的 Active Directory 模块已得到增强，新增了用于管理复制和域控制器生命周期(提升、降级等)的 cmdlet。
-
-- **RID 池消耗警告**
-
-  全局 RID 池的大小已从约十亿个 RID 翻倍至二十亿个 RID。为防止在管理员不知情的情况下耗尽 RID 池，系统现在会在全局 RID 池使用率达到 90% 时记录事件。此外还设置了发放新 RID 的软阻止( Soft Block )，必须由管理员解除。
-
-- **虚拟化安全性**
-
-在支持虚拟机代 ID( VM Gen ID )的虚拟机监控程序( hypervisor )上运行的 Windows Server 2012 域控制器( Domain Controller ,DC ),能够感知到可能导致域控制器状态回滚的变更。一旦检测到此类变更,域控制器便会采取保护措施,确保复制( Replication )及其他功能不受影响。有关此变更的详细信息,请参阅第 9 章。
-
-### 19.2. 功能级别
-
-了解各版本引入的新功能之后，接下来需要讨论如何启用这些功能。*功能级别（Functional Level）*决定了域控制器可以运行哪些版本的操作系统。通过规定域内或整个林内域控制器必须满足的最低操作系统版本，Active Directory 可以确定哪些目录功能能够使用或启用。
-
-下面通过两个例子说明为什么需要功能级别。第一个例子是 Windows Server 2003 引入的上次登录时间戳功能。用户或计算机登录域时，系统可以更新 `lastLogonTimeStamp` 属性，并将其复制到域内的所有域控制器。与不参与复制的 `lastLogon` 不同，`lastLogonTimeStamp` 使管理员能够更方便地判断用户或计算机近期是否登录过域，而无需逐台查询域控制器上的 `lastLogon` 属性。
-
-要使该机制正常工作，域中的所有域控制器都必须知道如何在处理登录请求时更新 `lastLogonTimeStamp`。其他域的域控制器只需要处理各自域内的对象，因此这项功能的作用范围是单个域。Windows 2000 域控制器不认识 `lastLogonTimeStamp`，也不会更新它。为了使该属性能够得到一致的更新，域内所有域控制器都必须至少运行 Windows Server 2003。域控制器可以通过查询域功能级别，确认其他域控制器已经满足这一要求，从而开始使用相应功能级别提供的功能。
-
-有些功能则要求整个林中的域控制器都达到特定操作系统版本。Active Directory 回收站（Active Directory Recycle Bin）就是一个例子。启用回收站会改变目录对象的删除方式，而一个对象（例如组）可能引用其他域中的对象，因此必须确保林中的所有域控制器以一致的方式处理删除操作。为此，林中的每台域控制器都必须至少运行 Windows Server 2008 R2，才能使用回收站功能。当所有域控制器满足这一要求后，便可以提升林功能级别（Forest Functional Level，FFL），随后启用回收站。
-
-与以前版本的 Windows 不同，Windows Server 2012 功能级别几乎没有任何益处。在 Windows Server 2012 中，Microsoft 致力于(且相当成功地)使所有新的 Active Directory 功能无需提升域或林功能级别即可使用。提升域功能级别( Domain Functional Level ,DFL)只会启用两个通过组策略( Group Policy )配置的 Kerberos 功能(“始终提供声明”(Always provide claims)[位于“KDC 支持声明、复合身份验证和 Kerberos 强化”(KDC support for claims, compound authentication and Kerberos armoring)内]以及“当 Kerberos 强化不可用时使身份验证请求失败”(Fail authentication requests when Kerberos armoring is not available))。提升林功能级别不会增加任何附加功能。
-
-#### 提升功能级别
-
-您可以使用几种不同的工具来提升域和林功能级别。无论您运行的是哪个版本的 Windows，Active Directory 域和信任关系( Active Directory Domains and Trusts ) MMC 管理单元都是一种选择。如果您运行的是 Windows Server 2012，还可以使用 Active Directory 管理中心( Active Directory Administrative Center ,ADAC )。
-
-若要使用 ADAC 提升域或林功能级别，请在导航窗格中选择要修改的域，然后在任务窗格中单击“提升域功能级别”或“提升林功能级别”。该对话框将类似于图 19-1。您可以提升到的功能级别将列在下拉列表中。单击“确定”后，系统将通知您更改可能需要一些时间才能复制到整个环境，如图 19-2所示。提升功能级别的操作会像对目录的任何其他更改一样进行复制。有关与功能级别更改相关的已知问题列表，请参阅[此网站](http://bit.ly/10RdjU9)。
-
-
-
-
-![Raising the domain functional level in ADAC](./image/19.%20Upgrading%20Active%20Directory/httpatomoreillycomsourceoreillyimages1663558.webp)
-
-
-图 19-1. 在 ADAC 中提升域功能级别
-
-
-
-
-![Domain functional level raise confirmation](./image/19.%20Upgrading%20Active%20Directory/httpatomoreillycomsourceoreillyimages1663559.webp)
-
-
-图 19-2. 域功能级别提升确认
-
-若要使用 Active Directory 域和信任关系提升域的功能级别，请打开该管理单元，浏览到要提升的域，在左侧窗格中右键单击该域，然后选择“提升域功能级别”。随后您将看到类似于图 19-3的屏幕。
-
-
-
-
-![Raising the domain functional level with AD Domains and Trusts](./image/19.%20Upgrading%20Active%20Directory/httpatomoreillycomsourceoreillyimages1663560.webp)
-
-
-图 19-3. 使用 AD 域和信任关系提升域功能级别
-
-选择新的功能级别，然后单击“提升”按钮。随后您将收到操作成功的确认信息，或者指出无法提升功能级别的原因的错误信息。图 19-4显示了成功提升功能级别后返回的消息。按照相同的步骤提升林的功能级别，但在左侧窗格中右键单击 Active Directory 域和信任关系，然后选择“提升林功能级别”。
-
-
-
-
-![The result of raising the domain functional level with AD Domains and Trusts](./image/19.%20Upgrading%20Active%20Directory/httpatomoreillycomsourceoreillyimages1663561.webp)
-
-图 19-4. 使用 AD Domains and Trusts 提升域功能级别后的结果
-
-您还可以通过其他几种方式确定域或林的功能级别。首先，对于域，可以查看域命名上下文(例如 `dc=cohovines, dc=com`)上的 `msDS-Behavior-Version` 属性；对于林，可以查看配置命名上下文中的 Partitions 容器(例如 `cn=partitions, cn=configuration, dc=cohovines, dc=com`)。表 19-1 列出了该属性的取值及其对应的功能级别。
-
-
-
-表 19-1. 功能级别
-
-| msDS-Behavior-Version 值 | 功能级别                    |
-| --------------------------- | --------------------------- |
-| `0`                         | Windows 2000                |
-| `1`                         | Windows Server 2003 Interim |
-| `2`                         | Windows Server 2003         |
-| `3`                         | Windows Server 2008         |
-| `4`                         | Windows Server 2008 R2      |
-| `5`                         | Windows Server 2012         |
-
-> **注意**：Windows 2000 没有功能级别( Functional Level )这一概念。取而代之的是,你可以选择 Windows 2000 混合模式(支持 Windows NT 4 域控制器( Domain Controller ,DC))或 Windows 2000 本机模式(仅支持 Windows 2000 域控制器)。这两种模式不会记录在 `msDS-Behavior-Version` 属性中。
-
-此外,你也可以直接查看域控制器的 *RootDSE* 来获取此信息。*RootDSE* 包含两个描述当前功能级别的属性:
-
-- **domainFunctionality**
-
-  该值与域命名上下文( Domain Naming Context )上的 `msDS-Behavior-Version` 值一致。
-
-- **forestFunctionality**
-
-  该值与分区容器( Partitions Container )上的 `msDS-Behavior-Version` 值一致。
-
-#### 功能级别回滚
-
-对于实施变更控制流程的组织来说，提升功能级别面临的一个问题是：过去，这项操作通常无法直接回退，除非完整恢复整个域或林。由于变更申请中难以提供切实可行的回退计划，相关操作也就很难获得批准。
-
-从 Windows Server 2008 R2 功能级别开始，在满足一定条件时，可以回退到较低的功能级别。按照本书所讨论的版本范围，只能回退至 Windows Server 2008 或更高的功能级别，并且不能已经启用 Active Directory 回收站。
-
-要回滚域或林功能级别,可以使用 *Set-ADDomainMode* 和 *Set-ADForestMode* PowerShell cmdlet。例如,如果要将 *cohovines.com* 域回滚到 Windows Server 2008 域功能级别,请运行以下命令:
-
-```
-Set-ADDomainMode cohovines.com -DomainMode Windows2008Domain
-```
-
-### 19.3. 开始升级
-
-在环境中部署第一台运行新版本 Windows 的域控制器之前，需要先完成一系列更新。其中既包括对 Active Directory 架构的修改，也包括其他运行机制方面的调整，例如添加目录服务正常运行所需的权限。
-
-如果曾经将 Active Directory 从 Windows 2000 升级至后续版本，可能已经熟悉 Windows 安装介质中的 `adprep` 工具。管理员首先运行 `adprep /forestprep` 升级架构，之后执行 `adprep /domainprep` 和 `adprep /rodcprep` 等准备步骤。这些操作都有可能失败，而且在早期版本的安装介质中，找到该工具本身也并不容易。
-
-从 Windows Server 2012 开始，部署第一台运行该版本的域控制器时，安装流程会自动完成上述准备工作。
-
-> **注意**：如果你希望手动执行 Windows Server 2012 准备步骤，或者在引入第一台 Windows Server 2012 域控制器( Domain Controller ,DC)之前提前执行这些步骤，*adprep* 仍然可用。
-
-`adprep` 以及 Windows Server 2012 新增的准备流程有一个重要特点：操作进度会记录在 Active Directory 中。因此，如果准备工作在执行过程中失败，就可以根据已保存的进度恢复操作。这些记录也便于快速确认所有必需的操作是否已经完成，以及 `adprep` 是否执行成功。如果遇到问题并需要联系 Microsoft 产品支持服务（Microsoft Product Support Services，PSS），管理员还可以查看相应的容器，列出已经成功完成的操作，帮助支持人员定位发生故障的步骤。
-
-在配置容器（Configuration Container）下会直接创建 Forest Updates 容器，其中又包含 Operations 和 ActiveDirectoryUpdate 两个容器。Operations 容器下的每个子容器都代表 `adprep` 已完成的一项具体任务，例如创建新的 `displaySpecifier` 对象。这些子容器以 GUID 命名，其对象本身并不包含其他有意义的信息。
-
-Forest Updates 容器内的另一个容器称为 ActiveDirectoryUpdate。此容器在林升级准备过程完成后创建和/或更新。图 19-5 显示了使用 ADSI Edit 管理单元查看时这些容器的外观。除了 ActiveDirectoryUpdate 和 Operations 容器之外，还有当你运行 Windows 2003 版本的 *adprep* 时创建的 Windows2003Update 容器，以及由 RODC 准备步骤产生的 ActiveDirectoryRodcUpdate 容器。
-
-![Forest Updates Operations container](./image/19.%20Upgrading%20Active%20Directory/httpatomoreillycomsourceoreillyimages1663562.webp)
-
-图 19-5. 林更新操作容器
-
-与林更新容器类似，每个域都有一个域更新容器( Domain Updates container )，用于跟踪域的升级。你可以通过在域的根下的系统容器( System container )中浏览来找到此容器，如图 19-6所示。
-
-![Domain Updates Operations container](./image/19.%20Upgrading%20Active%20Directory/httpatomoreillycomsourceoreillyimages1663563.webp)
-
-图 19-6. 域更新操作容器
-
-### 19.4. 已知问题
-
-虽然大多数 Active Directory 升级都能顺利完成，但仍可能遇到问题。结合自身环境进行充分的规划、测试和沟通，是升级项目成功的关键。自 Windows Server 2003 发布以来，作者参与过许多 Active Directory 升级项目。在这些项目中，失败案例往往都与规划、测试或沟通这三个环节中的某一项缺失有关。
-
-Microsoft 在 TechNet 上维护了一份出色的文档，随着 Microsoft 支持团队处理客户在升级林时遇到的问题，该文档会频繁更新。此文档可在 [microsoft.com](http://bit.ly/11NrA73) 找到，我们强烈建议您在着手升级项目之前先行查阅。
-
-### 19.5. 小结
-
-在本章中,我们介绍了自 Windows Server 2003 以来各个版本的活动目录( Active Directory ,AD )新增功能及功能差异。随后,我们讨论了功能级别( Functional Level ),以及如何升级域或林的功能级别,并在必要时进行回滚。最后,我们讨论了为新域控制器( Domain Controller ,DC )准备域和林所需的前期步骤。
+---
