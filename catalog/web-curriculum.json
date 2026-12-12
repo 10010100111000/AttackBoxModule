@@ -2367,7 +2367,7 @@
         "key_constraint_or_mechanism": "Native ws_ping() shell_exec command injection; ONA database credential reuse; SSH local forwarding to internal PHP application; Joanna RSA key; sudo nano command prompt",
         "attack_path": "Recon -> unauthenticated ONA xajax RCE (www-data) -> ONA DB credential -> Jimmy SSH -> 127.0.0.1:52846 tunnel -> internal app -> Joanna SSH/User Flag -> sudo nano -> UID 0/Root Flag",
         "incremental_learning_value": "真实旧版 PHP 应用的 xajax 命令注入、数据库配置凭据复用、SSH 横向移动、SSH 本地端口转发、内部应用信任边界、SSH 私钥与 sudo 交互式编辑器提权",
-        "confidence": "single_target_independent_nonroot_full_chain_e2e_passed; two immutable image-baked flags; internal app source behavior reconstructed and disclosed; manual review pending"
+        "confidence": "single_target_independent_nonroot_full_chain_e2e_passed; two immutable image-baked flags; internal app source behavior reconstructed and disclosed"
       },
       "skill_mapping_stage": "single_instance_real_xajax_to_nano_root_full_chain_e2e_passed_release_0.1.0",
       "e2e_ci_status": "passed",
