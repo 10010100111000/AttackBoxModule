@@ -3554,7 +3554,7 @@ adfind -asq member -b "cn=All Users,ou=Groups,dc=cohovines,dc=com" -f "objectCla
 
 ### 7.3. 属性数据类型
 
-有些属性的数据类型比前面的字符串更复杂，例如使用整数或时间语法表示的 `pwdLastSet`，以及用位掩码表示多个标志的 `userAccountControl`。要准确查询这类属性，需要理解其实际存储格式。
+有些属性的数据类型比普通字符串更复杂。例如，`pwdLastSet` 使用 64 位整数表示 Windows FILETIME，`userAccountControl` 则通过位掩码在一个整数中保存多个账户标志。查询这些属性时，必须理解其底层语法和编码方式，不能直接套用字符串比较的思路。
 
 
 
@@ -3562,7 +3562,7 @@ adfind -asq member -b "cn=All Users,ou=Groups,dc=cohovines,dc=com" -f "objectCla
 
 查找在指定时间之前创建的对象，或根据账户的密码时间属性进行查询时，必须先了解 AD 使用哪种时间格式。常见的两类表示方式是 64 位 Windows `FILETIME` 和通用时间（Generalized Time）。
 
-`FILETIME` 是一个 64 位整数，表示自 1601 年 1 月 1 日 UTC 起经过的 100 纳秒间隔数。Generalized Time 使用类似 `YYYYMMDDHHMMSS.0Z` 的字符串，依次表示四位年份、月份、日期、小时、分钟和秒，可包含秒的小数部分。`Z` 表示 UTC（也称祖鲁时间）；也可用规定格式表示时区偏移。AD 的 Generalized Time 值以 UTC 为基准，不能简单地将缺少 `Z` 的值解释为本地时间。
+`FILETIME` 是一个 64 位整数，表示自 1601 年 1 月 1 日 UTC 起经过的 100 纳秒间隔数。Generalized Time 则使用类似 `YYYYMMDDHHMMSS.0Z` 的字符串，依次表示四位年份、月份、日期、小时、分钟和秒，并可包含秒的小数部分。`Z` 表示 UTC（Zulu Time）；格式也允许使用明确的时区偏移。Active Directory 中的时间值应按其语法和时区信息解释，不能将 UTC 时间直接当作本地时间。
 
 为筛选条件编码时间值时，可以采用几种方式。对于 `pwdLastSet` 这类以 `FILETIME` 格式存储的属性，您可以请 AdFind 替您完成转换。例如，若要检索所有密码最后更改时间早于 2012 年 10 月 1 日的计算机，可以使用以下 AdFind 命令：
 
@@ -3570,12 +3570,18 @@ adfind -asq member -b "cn=All Users,ou=Groups,dc=cohovines,dc=com" -f "objectCla
 
 
 ```
-adfind -f "(&(objectClass=computer)(pwdLastSet<={{LOCAL:2012/10/01-12:00:00}}))"
- -binenc
+adfind -f "(&(objectClass=computer)(pwdLastSet<={{LOCAL:2012/10/01-12:00:00}}))" -binenc
 ```
 
 
-如果您使用 AdFind 以外的工具执行搜索，则需要提前转换时间戳。您可以使用 Windows PowerShell 执行转换：*[DateTime]::Parse("10/01/2012").ToFileTime()*。得到结果后（在此例中为 `129935412000000000`），按如下方式构造筛选条件：
+如果使用 AdFind 以外的工具执行搜索，就需要自行将日期转换为 FILETIME 整数。不要使用依赖系统区域设置的 `DateTime.Parse("10/01/2012")`，因为不同区域设置可能将日期解释为不同的月份和日期。可以使用明确指定 UTC 的 PowerShell 表达式：
+
+```powershell
+$cutoff = [datetime]::new(2012, 10, 1, 12, 0, 0, [DateTimeKind]::Utc)
+$cutoff.ToFileTimeUtc()
+```
+
+本例得到 `129935412000000000`。随后可以按如下方式构造筛选条件：
 
 
 
@@ -3589,11 +3595,17 @@ adfind -f "(&(objectClass=computer)(pwdLastSet<={{LOCAL:2012/10/01-12:00:00}}))"
 
 返回结果时，所用的格式将与活动目录要求提供值的格式相同。使用 AdFind 时，可以用 *-tdcs* 参数解码 `FILETIME` 字段（例如 `pwdLastSet`），用 *-tdcgts* 参数解码通用时间字段（例如 `whenChanged` 和 `whenCreated`）。
 
-与使用 PowerShell 将值转换为 `FILETIME` 格式类似，您也可以运行以下命令将 `FILETIME` 转换回可读格式：*[DateTime]::FromFileTime(129935412000000000)*。
+要将 FILETIME 转换回可读时间，可以使用 PowerShell：
+
+```powershell
+[datetime]::FromFileTimeUtc(129935412000000000)
+```
+
+使用 `FromFileTimeUtc()` 可以明确按 UTC 解释结果，避免将其转换为当前计算机的本地时区。
 
 #### 位掩码( Bit Mask )
 
-在搜索筛选器( Search Filter )中使用位掩码的最常见示例，无疑是查找已启用或已禁用的用户。该标志位记录在 `userAccountControl` 属性的第二位。活动目录( Active Directory ,AD)在 LDAP 筛选器中支持两种特殊匹配规则( Special Matching Rule )，用于在筛选器中执行 AND 和 OR 运算。
+在 LDAP 筛选器中使用位掩码的常见场景，是查找已启用或已禁用的用户账户。`userAccountControl` 属性中的 `ACCOUNTDISABLE` 标志值为 `0x0002`，即十进制 `2`。Active Directory 支持两种特殊匹配规则（Special Matching Rule），用于对位掩码执行按位 AND 和按位 OR 检查：`1.2.840.113556.1.4.803` 表示按位 AND，`1.2.840.113556.1.4.804` 表示按位 OR。
 
 例如，要查找已禁用的用户，请使用以下筛选器：
 
@@ -3627,7 +3639,7 @@ adfind -f "(&(objectClass=computer)(pwdLastSet<={{LOCAL:2012/10/01-12:00:00}}))"
 
 
 
-> **注意**：通过在该筛选器中指定 OID `1.2.840.113556.1.4.804`，即可使用 OR 运算符。
+> **注意**：若要检查某个掩码中是否设置了任意一个指定标志位，可以使用按位 OR 匹配规则 OID `1.2.840.113556.1.4.804`。它与按位 AND 匹配规则的区别在于：AND 要求掩码中的所有指定位都已设置，OR 则只要求至少有一位已设置。
 
 如果使用 AdFind，可以通过 *-bit* 参数大幅简化这些搜索。更具体地说，可以执行以下命令查找所有已禁用的用户：
 
@@ -3646,14 +3658,14 @@ adfind -f "(&(objectClass=computer)(pwdLastSet<={{LOCAL:2012/10/01-12:00:00}}))"
 
 最后值得一提的一个 LDAP 筛选器技巧是*链内匹配规则*。此修饰符可要求 Active Directory 沿组的成员身份链向前或向后遍历，以确定用户所属的所有组，或判断用户是否间接属于某个组（例如，通过组嵌套( Group Nesting )）。
 
-链内匹配规则的使用方式与前面讨论的 AND 和 OR 运算符匹配规则非常相似。例如，要查明用户是否是 *Important People* 组的成员，可对用户的 `memberOf` 属性执行基础搜索( Base Search )。可以使用 AdFind，通过类似以下语法执行此操作（全部写在一行）：
+链内匹配规则（In-Chain Matching Rule）的语法与前面介绍的扩展匹配规则类似。它可以沿链接属性递归遍历对象关系。例如，要判断某个用户是否直接或间接属于 `Important People` 组，可以针对用户对象的 `memberOf` 属性执行基级搜索（Base Search）。AdFind 示例：
 
 
 
 
 ```
 adfind -s base -b "cn=Brian,OU=People,DC=cohovines,DC=com" `
-  -f (memberof:INCHAIN:=(cn=Important People,OU=Groups,DC=cohovines,DC=com)) `
+  -f "(memberOf:1.2.840.113556.1.4.1941:=(cn=Important People,OU=Groups,DC=cohovines,DC=com))" `
   -bit
 ```
 
@@ -3664,11 +3676,11 @@ adfind -s base -b "cn=Brian,OU=People,DC=cohovines,DC=com" `
 
 
 ```
-adfind -f (member:INCHAIN:=(cn=Brian,OU=People,DC=cohovines,DC=com)) -bit
+adfind -f "(member:1.2.840.113556.1.4.1941:=(cn=Brian,OU=People,DC=cohovines,DC=com))" -bit
 ```
 
 
-AdFind 中的 `INCHAIN` 快捷方式只是代替了实际的匹配规则 OID：`1.2.840.113556.1.4.1941`。
+AdFind 中的 `INCHAIN` 是该匹配规则的快捷写法；对应的 LDAP 匹配规则 OID 为 `1.2.840.113556.1.4.1941`。该规则只适用于支持链接语义的 DN 属性，不能用于任意字符串属性。
 
 ### 7.4. 优化搜索
 
