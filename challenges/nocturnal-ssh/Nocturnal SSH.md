@@ -1,12 +1,13 @@
 ---
-summary: "应用服务和系统账户分属不同身份，站点侧访问是否会影响普通用户的账户安全？"
+category: Linux Fundamentals
+tags:
+  - SSH
+summary: 应用服务和系统账户分属不同身份，站点侧访问是否会影响普通用户的账户安全？
 level: easy
 lab: nocturnal
 ---
 
-本题接续 Nocturnal 的应用服务执行阶段。请从已经取得的应用访问继续审查主机上的账户与资料，验证普通系统用户的访问边界。
-
-提交主机普通用户阶段的 Flag。
+Nocturnal 分别管理文档平台和主机账户。请检查站点访问权是否影响用户的个人资料，提交普通系统用户的 Flag。
 
 ```quiz
 title: 获取主机普通用户的 Flag

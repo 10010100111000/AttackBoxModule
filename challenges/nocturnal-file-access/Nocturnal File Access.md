@@ -1,5 +1,8 @@
 ---
-summary: "团队文档按账户归档，普通成员能否访问职责范围之外的资料？"
+category: Web Security
+tags:
+  - IDOR
+summary: 团队文档按账户归档，普通成员能否访问职责范围之外的资料？
 level: easy
 lab: nocturnal
 ---
