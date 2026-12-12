@@ -1,5 +1,9 @@
 ---
-summary: 从出版社的封面预览功能开始调查，追踪内部 API、开发账户与部署流程中的信任边界，最终取得 User 和 Root Flag。
+category: Linux Privilege Escalation
+tags:
+  - SSRF
+  - Sudo
+summary: 出版社的封面预览业务和站点部署由不同团队管理。请审查各自的权限。
 level: medium
 lab: editorial
 ---
