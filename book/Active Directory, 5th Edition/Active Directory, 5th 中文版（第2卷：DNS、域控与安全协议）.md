@@ -1040,6 +1040,8 @@ Active Directory 会在内存中保存当前 VMGenID，并将其记录在数据�
 
 最后一步是,你必须将源 DC 的计算机帐户添加到 Active Directory 中的可克隆域控制器组。这将授予源 DC 克隆自身的权限。
 
+此外，克隆前还应检查源 DC 是否安装了独立托管服务账户（Standalone Managed Service Account，sMSA）。sMSA 不支持随虚拟 DC 克隆；如果源 DC 正在使用 sMSA，应先通过 `Get-ADComputerServiceAccount` 确认，再卸载该服务账户。组托管服务账户（Group Managed Service Account，gMSA）支持虚拟 DC 克隆。参见 [Microsoft Learn：Virtualized Domain Controller Deployment and Configuration](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-deployment-and-configuration)。
+
 ##### DC 克隆过程
 
 完成先决条件步骤、复制虚拟硬盘文件、创建配置文件,并首次启动克隆的虚拟机后,Active Directory 的克隆过程将开始。此过程涉及多个步骤。许多步骤都具有故障保护流程,以确保在发生故障时,域控制器会重新启动进入目录服务还原模式( Directory Services Restore Mode ,DSRM),从而使故障不会对环境产生负面影响。
