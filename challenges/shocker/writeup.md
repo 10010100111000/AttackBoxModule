@@ -1,60 +1,139 @@
-# Shocker — Writeup
+# Shocker 题解
 
-## 目标
+从新启动的靶机开始，依次调查公开服务、维护程序、普通用户的执行身份和管理员授权边界。两个 Flag 都必须来自当前实例；初始不提供登录凭据或执行会话。
 
-通过公开 Web 服务发现未链接的 Apache CGI 脚本，识别其使用的旧版 GNU Bash，并利用 Shellshock（CVE-2014-6271）取得 shelly 用户的执行权限。随后审计 sudoers 配置，利用被授权的 Perl 解释器读取 Root Flag。
+## 从初始靶机开始
 
-## 1. 侦察服务
+启动本题靶机，在沙箱终端输入当前实例分配的私网 IP。以下所有针对目标的操作仅用于这台由平台分配的隔离训练实例。
 
-先枚举目标开放端口，确认 HTTP 服务与 SSH 服务。访问网站首页，观察页面内容和 HTML 源码。首页没有直接暴露后台脚本位置，因此需要继续检查 Web 服务器常见目录和资源。
-
-## 2. 发现 CGI 脚本
-
-检查服务器的 CGI 目录与脚本扩展名。发现一个用于输出系统运行时间的脚本。直接访问时，脚本正常返回 uptime 信息。
-
-从响应头、脚本行为与服务配置入手，判断该脚本由 Bash 解释器执行。关键问题在于 CGI 会将 HTTP 请求头转换为进程环境变量，而旧版 Bash 对函数定义环境变量的解析存在缺陷。
-
-## 3. 利用 Shellshock
-
-CVE-2014-6271 影响存在漏洞的 Bash 版本。构造 HTTP 请求头，使 Apache CGI 将其作为环境变量传入 Bash。易受影响的 Bash 在解析环境变量时会继续执行函数定义之后的命令。
-
-在真实 Apache CGI 与 Bash 4.3 环境中执行命令，确认身份为 shelly，并读取 User Flag：
-
-~~~sh
-id
-cat /home/shelly/user.txt
+~~~bash
+$ read -r -p 'Target IP: ' TARGET_IP
+$ nmap -sV -p- "$TARGET_IP"
 ~~~
 
-这里使用的是上游 Bash 4.3 的真实漏洞行为，不是应用层对特定字符串的匹配或模拟命令执行。
+需要识别的服务是 TCP 80 上的 HTTP，以及 TCP 2222 上的 OpenSSH。扫描结果中的版本、响应时间等细节以本次实际运行结果为准。目标未提供 SSH 登录凭据，SSH 密码认证也被关闭，因此先调查公开 Web 服务。
 
-## 4. 检查 sudo 权限
-
-取得 shelly 的执行权限后，检查 sudoers：
-
-~~~sh
-sudo -l
+~~~bash
+$ curl -i "http://$TARGET_IP/"
 ~~~
 
-配置允许该账户免密执行 /usr/bin/perl。Perl 不只是一个固定功能的管理命令；它支持执行任意 Perl 程序。因此，这项授权实际上允许调用者以 root 身份运行任意 Perl 代码。
+首页包含以下可见文字：
 
-## 5. 通过 Perl 读取 Root Flag
+~~~text
+Don't Bug Me!
+~~~
 
-利用被授权的 Perl 解释器在 root 上下文中访问 /root/root.txt，取得并提交 Root Flag。
+首页没有维护功能的导航。需要继续调查未链接的 Web 资源，而不是将首页视为整个应用的全部功能。可以利用本地已有的 Web 资源字典进行目录及脚本扩展名枚举；先寻找存在的 CGI 目录，再在该目录内寻找 shell 脚本。目录存在但禁止列出文件，不代表其中的资源都不可访问。
 
-## 攻击链总结
+发现候选 CGI 目录后，用普通请求确认目录响应及具体资源。当前靶机的运行时间检查脚本为：
 
-1. 枚举 HTTP 与 SSH 服务。
-2. 从普通网站继续发现未链接的 CGI 脚本。
-3. 确认 CGI 使用 GNU Bash 4.3。
-4. 利用 CVE-2014-6271 执行命令并取得 shelly 身份。
-5. 读取 User Flag。
-6. 检查 sudoers，发现免密执行 Perl 的授权。
-7. 利用 Perl 的程序执行能力取得 root 上下文并读取 Root Flag。
+~~~bash
+$ curl -i "http://$TARGET_IP/cgi-bin/user.sh"
+~~~
 
-## 复现边界
+正常响应为 HTTP 200，正文固定开头如下：
 
-- GNU Bash 4.3 使用官方上游源码构建，并校验归档 SHA-256。
-- Apache 使用原生 mod_cgi 执行真实 shell 脚本。
-- Shellshock 通过实际 HTTP 请求头进入 CGI 环境变量。
-- sudo 使用系统原生 sudoers 规则与真实 Perl 解释器。
-- 首页外观为独立重制；不声称拥有 HTB 未公开的原始首页素材。
+~~~text
+Just an uptime test script
+~~~
+
+其后是动态的系统运行时间和负载信息。上述固定文本与当前靶机脚本一致。此时可以确认脚本文件名为 user.sh。还没有获得系统用户的执行上下文。
+
+## CGI 的正常机制
+
+CGI（Common Gateway Interface，通用网关接口）定义了服务器与外部程序之间交换请求和响应的方式。处理请求时，Web 服务器选择外部程序，将请求相关信息作为元变量（Meta-variable）传递，并收集程序生成的响应。CGI 不是一种编程语言。
+
+RFC 3875 §4.1.18 描述了 HTTP 请求头与 CGI 元变量的映射规则：字段名转为大写，将连字符替换为下划线，再添加 HTTP_ 前缀。例如普通 User-Agent 字段对应 HTTP_USER_AGENT。并不是所有头部都必然被传入每个 CGI 实现，具体行为受服务器配置和协议约束影响。
+
+当前维护程序通过 Apache 原生 mod_cgi 执行，脚本逻辑本身非常简单：声明纯文本响应，输出说明文字并调用 uptime。它没有将客户端请求体作为业务命令处理。
+
+## Shellshock 的根因
+
+GNU Bash 支持向子 Bash 进程导出函数定义。在自己的沙箱终端中，可以用一个普通函数理解这一机制；以下示例只在本地调用固定函数，不向目标发送请求：
+
+~~~bash
+$ demo() { printf '%s\n' 'function imported'; }
+$ export -f demo
+$ bash -c demo
+function imported
+~~~
+
+普通变量和函数定义有不同的语义。正常的函数导入应该只恢复定义，而不在解析阶段执行额外的程序逻辑。CVE-2014-6271（Shellshock）破坏的正是这项边界：旧版 Bash 会错误地处理函数定义之后的内容。
+
+当前目标为专门隔离的 GNU Bash 4.3 未修补版本。单凭 Apache 响应头不能判定 CGI 所使用的 Bash 版本，也不能证明存在 Shellshock；必须区分 Web 服务器指纹、具体脚本的解释器以及实际执行行为。这个漏洞并不是 uptime 命令的缺陷，也不是所有 CGI 程序都会受到影响。
+
+## 验证 CGI 执行边界与用户身份
+
+公开题解所展示的 Shellshock 原理与本题一致：请求头被转换成 CGI 环境变量，旧版 Bash 在导入函数定义时错误处理定义后的内容。不过当前镜像采用独立构建的 Bash 4.3 和 Alpine，不能直接沿用其他环境中的 Bash 路径、反向连接方式或终端输出。
+
+在本题的隔离实例上，先以普通请求确认业务行为，然后根据 CVE-2014-6271 的原理检查解释器是否接受超出函数定义边界的内容。验证只需要获得目标程序的实际执行身份，不要求建立交互式 Shell。
+
+目标成功响应应包含以下身份字段：
+
+~~~text
+uid=1001(shelly)
+~~~
+
+这项身份必须来自目标 HTTP 响应，而不是在攻击沙箱本机运行 id 所得到的结果。若收到 HTTP 500，先区分 CGI 响应格式错误与解释器行为，不要直接把服务错误判断成漏洞成立。CGI 响应包含首部与正文的分隔；正常 uptime 文本也可能跟随验证结果出现。
+
+## User Flag
+
+确认目标进程的执行身份为 shelly 后，当前 Challenge 的验证文件是 /home/shelly/user.txt。沿用前面确认的目标执行上下文读取该文件；提交实际返回的完整 Flag。
+
+读取文件与确认账户身份属于同一普通用户权限边界，不需要再次取得 SSH 登录权限，也不需要完成任何其他 Challenge。
+
+完成 User Flag 后，继续核查同一实例中的管理授权。
+
+## 阅读 sudo 授权
+
+本节承接前面的 CGI 身份验证，使用本题同一目标的普通用户执行上下文。无需完成任何其他 Challenge，也不要求预先建立交互式 Shell。
+
+用于检查授权的诊断命令为：
+
+~~~bash
+$ sudo -n -l
+~~~
+
+`-l` 列出当前主体的授权；`-n` 禁止交互式密码询问，适合没有交互终端的执行环境。如果需要密码，该命令可能失败。该命令本身并不表示已经获得 root 权限。
+
+当前靶机的实际策略为：
+
+~~~text
+shelly ALL=(root) NOPASSWD: /usr/bin/perl
+~~~
+
+这是当前靶机的 sudoers 配置规则；终端授权列表的排版可能有所不同。需要理解以下字段：
+
+- `shelly`：被委派权限的用户。
+- `ALL`：授权适用的主机列表。
+- `(root)`：允许的 RunAs 目标用户。
+- `NOPASSWD`：此项授权不需要再次输入密码。
+- `/usr/bin/perl`：允许执行的程序路径，规则没有设置参数限制。
+
+依据 sudoers(5)，只指定程序路径而没有附加参数匹配条件，与明确约束参数的授权不同。程序本身的功能也必须纳入权限评估。
+
+## 分析权限设计
+
+管理员想委派固定维护工作时，授权应该限制在实际需要的任务上。通用解释器却可以执行不同的程序逻辑。当前策略把解释器的执行权整体委派给普通账户，且其目标身份是 root，因此不能将这条规则理解为只允许一项特定维护功能。
+
+`NOPASSWD` 主要影响认证流程，不等于命令能力或资源访问限制。即便删除这个标签，也无法修复已经授权的通用解释器能力过大的根本问题。应同时审查被授权程序的功能、参数、配置文件、文件所有权及执行身份。
+
+## Root Flag 与权限边界
+
+前面的 sudo 授权列出了可在 root 身份下运行的 Perl 解释器，且未约束其参数。这里应依据该解释器的实际文件访问能力验证管理权限边界，而不是只凭授权列表判定已经完成提权。
+
+目标文件 /root/root.txt 的所有者为 root，权限为 0600。确认授权上下文实际能够访问该受保护文件后，提交当前实例返回的完整 Root Flag。普通账户的 User Flag 不能替代这一目标；容器内 root 也不代表宿主机 root。
+
+提交第二枚 Flag 后，完成综合 Challenge。
+
+## 修复建议
+
+这两个问题需要在各自的边界修复：升级 Bash、限制不必要的 CGI 入口、确保请求数据不会被解释器当作程序逻辑；撤销通用解释器的不受约束 sudo 授权，改用权限最小、不可由普通用户改写的固定功能维护程序。只修复 Web 入口而保留不当管理委派，或只撤销 sudo 授权而保留解释器漏洞，都不是完整的防御。
+
+参考资料：[RFC 3875 §4.1.18](https://datatracker.ietf.org/doc/html/rfc3875#section-4.1.18)、[Red Hat：CVE-2014-6271](https://access.redhat.com/security/cve/cve-2014-6271)、[sudoers(5)](https://man7.org/linux/man-pages/man5/sudoers.5.html)。
+
+## 公开操作参考
+
+[Shocker Walkthrough（D23R）](https://dua2z3rr.github.io/posts/Shocker-Walkthrough/)；[Shocker Walkthrough（Hackethical）](https://writeups.hackethical.be/writeups/shocker/)。
+
+从服务枚举阅读至最终 Root 验证，分别完成当前题目的两个 Flag 目标。 参考资料中的具体地址、系统版本、UID、解释器路径和 Flag 以本平台当前实例为准，不直接套用原环境的输出。

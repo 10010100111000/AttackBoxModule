@@ -1,38 +1,90 @@
 ---
-summary: 从一台普通 Web 服务器的公开页面开始，调查后台脚本与系统服务之间的执行边界。
+category: Linux Privilege Escalation
+tags:
+  - Sudo
+  - Command Injection
+summary: 从公开服务开始调查 Web 执行环境及 Linux 管理权限的安全边界。
 level: medium
 lab: shocker
 ---
 
-# 场景
+一台 Linux 服务器提供简单的公开网站，并保留后台状态检查功能。你受委托对这台主机开展外部安全评估。
 
-一台服务器提供简单的网站，同时运行着用于维护状态的后台脚本。网站没有明显的管理入口，但服务器仍需要处理来自客户端的请求。
+请从初始靶机的公开服务开始，确定后台功能的执行身份，再检查系统管理权限是否符合最小权限原则。依次提交 User Flag 和 Root Flag。
 
-你受委托评估这台主机的安全性。请从公开服务和正常请求开始，识别应用执行环境，并调查它与系统权限之间的关系。
+~~~quiz
+title: 识别公开服务
+kind: question
+prompt: |
+  目标对外提供 HTTP 服务的 TCP 端口是多少？
+answer: "80"
+match: trim
+hint: |
+  从目标开放的 TCP 服务入手，结合协议响应确认 Web 服务。
+~~~
 
-# 任务
+~~~quiz
+title: 发现维护脚本
+kind: question
+prompt: |
+  负责返回系统运行时间的脚本文件名是什么？请包含文件扩展名。
+answer: "user.sh"
+match: trim
+hint: |
+  首页没有列出维护入口；观察 Web 服务器中未链接的资源及正常响应内容。
+~~~
 
-完成对该主机的安全评估：
-
-1. 找到 Web 服务与后台脚本之间的信任边界，取得普通系统用户的执行权限并提交 User Flag。
-2. 检查该用户可执行的管理操作，取得 root 权限并提交 Root Flag。
+~~~quiz
+title: 确认执行身份
+kind: question
+prompt: |
+  确认后台脚本的执行上下文后，实际运行该脚本的 Linux 用户名是什么？
+answer: "shelly"
+match: trim
+hint: |
+  区分 Web 页面中的名称与系统实际报告的进程执行身份。
+~~~
 
 ~~~quiz
 title: 获取用户权限 (User Flag)
 kind: flag
 prompt: |
-  从公开网站和正常请求开始调查，取得后台脚本运行账户的执行权限，并提交 User Flag。
+  提交从目标普通用户权限边界取得的完整 User Flag。
 answer: "TTP{g3fqu7mopyf6k3fl}"
 match: trim
-hint: 留意 Web 服务将哪些请求信息传递给后台脚本解释器。
+hint: |
+  先确认实际执行身份，再检查该用户可访问的文件。
+~~~
+
+~~~quiz
+title: 检查授权策略
+kind: question
+prompt: |
+  在当前用户的 sudo 授权列表中，表示无需密码的权限标签是什么？
+answer: "NOPASSWD"
+match: trim
+hint: |
+  关注授权列表中位于目标身份和允许程序之间的策略标签。
+~~~
+
+~~~quiz
+title: 识别授权程序
+kind: question
+prompt: |
+  当前用户被允许以 root 身份运行的程序的绝对路径是什么？
+answer: "/usr/bin/perl"
+match: trim
+hint: |
+  检查本机实际列出的管理授权，提交完整路径而非程序简称。
 ~~~
 
 ~~~quiz
 title: 系统特权提升 (Root Flag)
 kind: flag
 prompt: |
-  从普通系统账户继续审计本机管理权限，取得 root 权限并提交 Root Flag。
+  提交目标主机的完整 Root Flag。
 answer: "TTP{52pixevt4yc2rhwz}"
 match: trim
-hint: 检查当前账户被允许以更高权限执行的程序，以及这些程序的实际用途。
+hint: |
+  核对当前账户的系统管理授权范围，以及获准执行的程序具有什么能力。
 ~~~
