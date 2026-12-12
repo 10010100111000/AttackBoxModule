@@ -1173,17 +1173,17 @@ RODC 常见的部署场景主要有两种。
 
 但这种设计也有代价：RODC 必须通过 WAN 联系 RWDC，才能验证客户端身份。如果 WAN 中断，即使本地部署了域控制器，客户端也可能无法完成身份验证。
 
-密码复制策略（Password Replication Policy，PRP）就是为了解决这一问题。PRP 用于指定哪些用户和计算机账户的密码可以缓存在 RODC 上，以及哪些账户的密码绝对不能缓存。
+密码复制策略（Password Replication Policy，PRP）就是为了解决这一问题。PRP 用于指定哪些用户和计算机账户的密码可以复制并缓存在 RODC 上，以及哪些账户不能从未缓存状态转为已缓存状态。
 
 PRP 的允许与拒绝规则保存在 RODC 计算机对象的两个多值属性中：
 
 - **`msDS-RevealOnDemandGroup`**：保存允许其密码按需复制到该 RODC 的用户或安全组，通常称为*允许列表（Allowed List）*。
-- **`msDS-NeverRevealGroup`**：保存明确禁止向该 RODC 复制密码的用户或安全组，通常称为*拒绝列表（Denied List）*。
+- **`msDS-NeverRevealGroup`**：保存明确禁止向该 RODC 复制密码的用户或安全组，通常称为*拒绝列表（Denied List）*。它会阻止主体从“未缓存”变为“已缓存”；如果该主体的秘密此前已经缓存，单纯将其加入拒绝列表并不会立即清除本地秘密。
 
 此外，RODC 计算机对象还提供用于查看缓存和身份验证历史的列表：
 
 - **`msDS-RevealedList`**：显示已向该 RODC 复制过秘密的安全主体，通常称为*已透露列表（Revealed List）*。
-- **`msDS-AuthenticatedToAccountlist`**：显示曾经通过该 RODC 完成身份验证的用户或计算机账户，也称为 Authenticated To 列表或 *Auth-2 列表*。
+- **`msDS-AuthenticatedToAccountlist`**：显示曾向该 RODC 发起过身份验证的用户或计算机账户，也称为 Authenticated To 列表或 *Auth-2 列表*。
 
 需要区分 `msDS-AuthenticatedToAccountlist` 与 `msDS-AuthenticatedAtDC`：后者是用户和计算机对象上的正向链接属性，记录该账户曾经在哪些 RODC 上完成身份验证；前者是 RODC 对象上的反向链接。它们不是两个可以互换的属性。参见 [MS-ADTS：msDS-AuthenticatedAtDC](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/092d1e38-6b1f-4a75-beaf-5e2a2a11dd81)。
 
