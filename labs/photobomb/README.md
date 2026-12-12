@@ -49,7 +49,7 @@ Release 0.1.0 is already committed in `main`: its Manifest, image-baked User/Roo
 
 ## Acceptance
 
-\`.github/workflows/photobomb-e2e.yml\` builds one target image, a temporary desktop Chromium browser and a separate non-root attacker. Browser acceptance runs on its own clean target instance; the User-only, Root-only and integrated Challenge paths then each run against a separate newly started target on an internal-only Docker network.
+`.github/workflows/photobomb-e2e.yml` builds one target image, a temporary desktop Chromium browser and a separate non-root attacker. Browser acceptance runs on its own clean target instance; the User-only, Root-only and integrated Challenge paths then each run against a separate newly started target on an internal-only Docker network.
 
 The browser uses a fixed 1440×1000 desktop viewport and verifies homepage navigation, six product cards, the server-side price estimate and input validation, all twelve local images, full-size photo preview, help links, HTTP Basic Authentication, accessible photo choices and a real ImageMagick PNG print download. Screenshots are retained as a CI artifact. Mobile viewport/device testing is intentionally out of scope.
 
@@ -67,4 +67,4 @@ Measured in the E2E run:
 
 No docker exec, target filesystem mount or runtime Worker Flag injection is used.
 
-Resource target: **<= 140 MiB image, <= 192 MiB memory, <= 128 PIDs**. CI reports measured values; do not treat these targets as measurements.
+Resource targets: **<= 140 MiB image, <= 192 MiB memory, <= 128 PIDs**. The latest CI run measured about 72.3 MiB for the target image, 25.39–25.60 MiB runtime memory and 10 PIDs.
