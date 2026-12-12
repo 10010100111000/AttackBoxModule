@@ -36,7 +36,7 @@ Microsoft 充分认识到这些局限性，也深知需要将 NOS 模型重新�
 
 ### 2.1. 对象的存储与标识
 
-Active Directory 中的数据以层次结构的形式呈现给用户，类似于文件系统中的目录结构。每个条目都称为一个*对象*。从结构上看，对象分为两类：*容器*和*非容器*。非容器对象也称为*叶节点*。根容器下面可以分出一个或多个容器分支。每个容器既可以包含叶节点，也可以包含其他容器；顾名思义，叶节点则不能再包含其他对象。
+Active Directory 将目录数据组织成层次化的目录信息树（Directory Information Tree，DIT）。每个目录条目对应一个对象，具有自身的名称、属性与架构类。为了便于理解树结构，可以将有子对象的节点视为容器，将没有子对象的节点视为叶节点。但某类对象是否允许包含其他对象，需要由架构中的父子关系约束决定，不能只凭其名称或管理界面中的图标判断。
 
 > [!NOTE]
 >
@@ -58,6 +58,24 @@ Active Directory 中最常用的容器类型是组织单位（Organizational Uni
 
 #### 对象的唯一标识
 
+##### 补充原理：同一个账户的不同标识
+
+以 example.test 中的人事用户 Alice 为例。以下值均为教学示例，不是某个实际目录的查询结果。
+
+| 字段 | 示例或含义 | 主要用途 |
+| --- | --- | --- |
+| distinguishedName | CN=Alice,OU=HR,DC=example,DC=test | 标识目录中的当前层次位置 |
+| objectGUID | 系统分配的 128 位 GUID | 持久引用该对象 |
+| objectSid | 域 SID 加上该账户 RID | Windows 安全主体标识、ACL 匹配 |
+| sAMAccountName | alice | 域内账户名及兼容旧式登录 |
+| userPrincipalName | alice@example.test | 用户登录名 |
+| servicePrincipalName | 服务账户上注册的服务名称 | Kerberos 服务主体定位 |
+| mail | 邮件地址（若已配置） | 应用及邮件服务 |
+
+移动或重命名对象可能改变 DN，不必然改变 objectGUID。安全主体跨域移动时可能获得新的 objectSid，因此还应区分对象标识的连续性与安全主体标识的变化。SID 是授权中的主体标识，而不是 LDAP 路径；GUID 也有不同用途，objectGUID 标识实例，schemaIDGUID 标识架构定义，不能相互替代。
+
+LDAP DN 由相对可分辨名称（RDN）组成，RDN 在父级命名范围内必须满足唯一性约束。DN 的字符串表示需要遵守转义规则：不能简单地按每个逗号拆分任意 DN。参考 [RFC 4514](https://www.rfc-editor.org/rfc/rfc4514.html) 及 [User Naming Attributes](https://learn.microsoft.com/en-us/windows/win32/ad/naming-properties)。
+
 Active Directory 可能需要存储数百万个对象，因此必须能够唯一定位和识别每个对象。为此，系统会在创建对象时为其分配一个全局唯一标识符（Globally Unique Identifier，GUID）。GUID 是一个 128 位数值，是 Microsoft 对 Digital Equipment Corporation 提出的通用唯一标识符（Universally Unique Identifier，UUID）概念的具体实现。
 
 尽管名称中包含“唯一”，UUID/GUID 并不能从数学上保证绝不重复。更准确地说，在公元 3400 年之前，出现重复值的概率在统计意义上微乎其微。Microsoft 在 GUID 创建 API 的文档中也采用了谨慎的表述：“To a very high degree of certainty, this function returns a unique value.”（该函数以极高的确定性返回一个唯一值。）
@@ -66,7 +84,7 @@ Active Directory 可能需要存储数百万个对象，因此必须能够唯一
 
 如果使用 Microsoft Active Directory Migration Tool（ADMT）等工具将安全主体从一个林迁移到另一个林，则不会保留原对象的 GUID。
 
-GUID 虽然稳定且持久，但不便于记忆，也不体现对象在目录中的层次位置。因此，引用对象时还经常使用另一种名称：可分辨名称（Distinguished Name，DN）。
+objectGUID 提供相对稳定的对象标识，但不体现对象在目录中的位置，也不便于人工阅读。因此，LDAP 还使用可分辨名称（Distinguished Name，DN）引用目录中的条目。对象的身份、命名和位置应分别理解。
 
 ##### 可分辨名称
 
@@ -554,6 +572,30 @@ Active Directory 支持三种组作用域（Group Scope）：*域本地（Domain
 | 安全组 | 否 | 否 | **是** | **是** | **是** | **是** | |
 
 尽管此表已经足够清晰，但还需要考虑另一个复杂因素：跨域组成员身份( Cross-Domain Group Membership )。
+
+##### 补充原理：组作用域与跨域资源授权
+
+组作用域描述成员可以来自哪里、该组可以在哪些资源范围内用于授权，以及允许的嵌套关系。它不是对象在 LDAP 查询中是否可见的开关。
+
+| 作用域 | 常见允许的成员来源 | 用于资源授权的范围 |
+| --- | --- | --- |
+| Global | 本域账户、本域全局组 | 本林及信任该域的适用资源域 |
+| Universal | 同一林中的账户、全局组、通用组 | 本林及适用的信任林 |
+| Domain Local | 本林及受信任域中的适用主体、本域域本地组 | 定义该组的域中的资源 |
+
+默认 Builtin 容器中的内置本地组具有特殊作用域与固定类型，不应机械地视为可自由转换的普通组。
+
+![多域环境中组作用域与资源授权](./image/diagrams/ad-group-scope-authorization.svg)
+
+*补充示意图：账户域中的用户加入本域全局组；多个域的角色组可汇集为林内通用组；资源域的域本地组承担资源授权。箭头表示成员关系或 DACL 授权关系，不是票据传递。*
+
+AGDLP（Accounts → Global groups → Domain Local groups → Permissions）与 AGUDLP（Accounts → Global → Universal → Domain Local → Permissions）是便于组织角色和资源授权的常见管理模型，并非 AD 协议要求每次访问必须经过的固定流程。只有跨域汇集角色等实际需求存在时，才需要额外考虑通用组层次。
+
+例如，财务域中的 Alice 与销售域中的 Bob 可以各自加入本域的报表读取角色组，再通过林内通用组汇集，最后由资源所在域的域本地组承接文件读取规则。目录服务维护这些组的成员关系；KDC 与目标系统在适用阶段根据安全组及资源域规则处理授权信息；实际读取文件时仍由有效令牌和文件的安全描述符决定结果。
+
+member 是常见的组正向成员链接，memberOf 表达对应的直接反向关系；后者不等于递归嵌套组全集，也不包括通过 primaryGroupID 表达的主要组。tokenGroups 等构造属性可以提供展开后的适用安全组 SID 信息，但它不是某台资源服务器上现存的完整访问令牌，不能涵盖所有本地组、登录状态和令牌限制。
+
+参考：[Active Directory Security Groups](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups)、[User Security Attributes](https://learn.microsoft.com/en-us/windows/win32/ad/security-properties)。
 
 ##### 跨域组成员资格
 
@@ -1208,7 +1250,7 @@ Active Directory 是一种分布式目录服务，因此需要将目录数据划
 - 林的*配置命名上下文*( Configuration naming context )
 - 林的*架构命名上下文*( Schema naming context )
 
-每类命名上下文分别存储不同类型的目录数据。配置命名上下文（Configuration NC）保存整个林的配置信息，以及林级应用程序的配置，例如命名上下文、LDAP 策略、站点（Site）、子网（Subnet）和 Microsoft Exchange 配置等相关对象。架构命名上下文（Schema NC）保存 Active Directory 所支持的对象类与属性的定义。林中的每个域则各自拥有一个域命名上下文（Domain NC），用于保存该域的用户、组、计算机等目录对象。
+每类命名上下文存储不同职责的目录数据。配置命名上下文（Configuration NC）保存林级配置，例如分区引用、LDAP 策略、站点（Site）、子网（Subnet）以及部分应用配置。架构命名上下文（Schema NC）保存对象类和属性的定义。林中各域分别具有自己的域命名上下文（Domain NC），用于保存本域的账户、组、计算机、OU 等对象。命名上下文是逻辑目录分区及复制范围，不意味着每个分区使用独立的数据库文件。
 
 从 Windows Server 2003 开始，Microsoft 扩展了命名上下文机制，支持创建自定义的*应用程序分区（Application Partition）*。应用程序分区可以保存除安全主体（Security Principal）以外的目录对象。它的主要优势在于，管理员能够选择哪些域控制器保存并复制该分区的数据。与域命名上下文不同，应用程序分区的复制范围不受域边界限制。林中运行 Windows Server 2003 或更高版本的域控制器都可以承载应用程序分区的副本，无论它们属于哪个域。
 
@@ -1218,7 +1260,7 @@ Active Directory 是一种分布式目录服务，因此需要将目录数据划
 
 *ldp.exe* 随 Windows Server 2008 及更高版本提供，并且是 Windows 2000、XP 和 2003 的支持工具( Support Tools )的一部分。你可以使用 LDP 查看来自任何 LDAP 服务器的原始数据。在本书中，适用情况下我们将利用 LDP。除非另有说明，你应假定我们使用的 LDP 版本是 Windows Server 2012 附带的版本。
 
-*RootDSE* 可通过匿名绑定到林( Forest )中的任何域控制器进行查看。使用 LDP 查看此信息的步骤如下：
+RootDSE 是 LDAP 服务器提供的特殊根条目，不属于任何命名上下文。AD DS 通常允许客户端在尚未进行身份验证时读取公开的 RootDSE 信息，但实际可见内容及连接条件仍受服务实现与配置约束。使用 LDP 查看相关信息的步骤如下：
 
 1. 通过运行 *ldp.exe* 启动 LDP。
 2. 单击“连接”→“连接”，输入域控制器的名称，然后单击“确定”。图 4-1 显示了连接到端口 389（LDAP 端口）上的域控制器 *k8devdc01*。
@@ -1250,9 +1292,32 @@ Active Directory 是一种分布式目录服务，因此需要将目录数据划
 
 在本章中，我们将逐一介绍这三个预定义的命名上下文，说明每个命名上下文中包含的数据，然后讨论应用程序分区及其示例用法。
 
+#### 补充原理：命名上下文、RootDSE 与全局编录
+
+假设一个林包含根域 example.test 和子域 eu.example.test，并分别部署可写域控制器。配置与架构属于同一个林，两个域却有各自的 Domain NC。每台 DC 保存其本域的完整域目录副本及林级分区；如果 DC 承担全局编录（Global Catalog，GC）角色，还可以保存其他域用于林范围查询的部分副本。
+
+![AD 林中的命名上下文及复制范围](./image/diagrams/ad-naming-context-replicas.svg)
+
+*补充示意图：两台示例 DC 均为可写 GC；完整副本和部分副本具有不同用途。DNS 应用分区的实际副本范围由具体配置决定，图中分别以各域的 DomainDnsZones 为例。*
+
+| RootDSE 属性 | 应如何理解 |
+| --- | --- |
+| defaultNamingContext | 当前服务器所属域的 NC 根 DN |
+| rootDomainNamingContext | 林根域的 NC 根 DN |
+| configurationNamingContext | 林级配置 NC 根 DN |
+| schemaNamingContext | 林级架构 NC 根 DN |
+| namingContexts | 该目录服务器承载的命名上下文信息 |
+| isGlobalCatalogReady | GC 是否已准备好提供相应服务 |
+
+例如，连接 eu.example.test 的 DC 时，defaultNamingContext 指向子域，而 rootDomainNamingContext 仍指向林根域。虽然 Schema NC 的 DN 在字符串上包含 Configuration NC 的 DN，但它们是独立的复制分区。
+
+GC 用于定位林中的目录对象，不保证返回其他域对象的所有属性；属性是否进入部分属性集（Partial Attribute Set，PAS），可通过架构中的 isMemberOfPartialAttributeSet 等定义理解。完整属性查询或写入应定位适当的目录服务副本，并遵守相关权限及可写性要求。GC 是 DC 承担的一项服务角色，而不是独立的中央数据库。
+
+参考：[RootDSE](https://learn.microsoft.com/en-us/windows/win32/adschema/rootdse)、[Global Catalog](https://learn.microsoft.com/en-us/windows/win32/ad/global-catalog)、[Including Attributes in the Global Catalog](https://learn.microsoft.com/en-us/windows/win32/ad/attributes-included-in-the-global-catalog)。
+
 ### 4.1. 域命名上下文
 
-每个 Active Directory 域都有独立的域命名上下文（Domain Naming Context），其中存储该域特有的数据。命名上下文的根对象使用域的可分辨名称（Distinguished Name，DN）标识，通常称为 *NC Head*（命名上下文的根）。例如，`mycorp.com` 域的 DN 是 `dc=mycorp,dc=com`。该域中的每台域控制器都保存并复制其域命名上下文的副本。
+每个 AD DS 域具有独立的域命名上下文（Domain Naming Context），保存该域的目录数据。分区的根对象称为 NC Head，可用域的 DN 标识，例如 mycorp.com 的域 NC 根为 DC=mycorp,DC=com。本域可写 DC 保存相应可写副本，RODC 保存受其复制规则约束的只读副本；其他域的 GC 可以保存该域的部分副本。分区的根 DN、复制副本所在服务器以及副本是否可写是三个不同概念。
 
 表 4-2列出了域 NC 中的默认顶级容器。请注意，若要使用 Active Directory 用户和计算机( Active Directory Users and Computers ,ADUC )管理单元查看所有这些容器，必须选择“视图”->“高级功能”。或者，可以使用 LDP 或 ADSI Edit 浏览所有这些容器。
 
@@ -1399,15 +1464,15 @@ Active Directory 是一种分布式目录服务，因此需要将目录数据划
 
 ## 第 5 章 Active Directory 架构（Schema）
 
-架构（Schema）定义了 Active Directory 中数据的组织方式，相当于目录数据的蓝图。Active Directory 中的每个对象，都是架构中某个类（Class）的实例。例如，用户对象就是 `user` 类的实例。属性（Attribute）定义类及其实例可以保存哪些信息；语法（Syntax）则规定属性值的数据类型。例如，布尔（Boolean）语法的属性可以保存 `True` 或 `False`，也可以不设置值（Null）。空值的具体含义取决于实现和使用该属性的应用程序；在某些场景中，应用程序可能会将空值解释为 `True`，在另一些场景中则可能解释为 `False`。
+架构（Schema）定义 Active Directory 的数据模型：有哪些对象类、有哪些属性、类能够包含哪些属性，以及对象位置和属性值受到哪些约束。例如，普通用户对象属于 user 类；属性定义规定某项数据的语法、单值或多值等特征，类定义规定属性在对象上的适用性。对于可选的布尔属性，TRUE、FALSE 和属性未设置是不同状态；应用可能对未设置状态定义自己的默认行为，但不能把缺少属性等同于存储了布尔值或 LDAP 的 NULL 值。
 
 Active Directory 的默认架构包含大量类和属性，其中一部分基于标准，另一部分则由 Microsoft 根据自身需求定义。每个新的 Active Directory 版本都可能更新默认架构。此外，Active Directory 架构本身可以扩展，管理员可以根据需要添加自定义类或属性。实际操作中，扩展架构并不困难；真正需要仔细考虑的是如何设计要加入的更改。第 17 章将讨论架构设计问题，本章则侧重介绍理解架构所需的基础知识。
 
 ### 架构版本
 
-每当 Microsoft 更新默认的 Active Directory 架构时，都会更新目录中的 `schemaVersion` 属性。迄今为止，默认架构经历了表 5-1 所列的多个版本。
+Microsoft 发布 AD DS 默认架构更新时，架构 NC 根对象的 objectVersion 属性用于表示相应的架构版本。表 5-1 保留原书出版时的版本记录。这里的版本号不同于域功能级别、林功能级别或任意自定义架构对象的版本。
 
-管理员自行进行的自定义修改不会改变该版本号。因此，从操作系统版本的角度看，`schemaVersion` 可以说明当前架构至少达到哪个版本，但不能据此判断目录中是否还包含其他自定义修改。
+普通自定义架构扩展不会自动改变这一默认架构版本号。因此 objectVersion 可用于识别相应的 Microsoft 默认架构版本，但不能完整反映林中所有扩展，也不能单独判断各 DC 的操作系统版本或域、林功能级别。
 
 可以使用命令行工具 *adfind* 查询架构版本：
 
@@ -1429,6 +1494,24 @@ adfind -schema -s base objectVersion
 
 [a] 有关此架构版本的更多信息，请参阅[此链接](http://bit.ly/Y1K9kT)。
 
+#### 补充原理：架构定义与实例对象
+
+不要把某个用户实例中的属性值与 Schema NC 中的属性定义混在一起。例如，用户实例中的 telephoneNumber 可以是实际电话号码，而架构中的 attributeSchema 对象描述这个属性的类型、语法、取值数量等约束。
+
+| 定义层 | 主要字段或概念 |
+| --- | --- |
+| classSchema | lDAPDisplayName、governsID、schemaIDGUID、subClassOf、mustContain、mayContain、possSuperiors 等 |
+| attributeSchema | lDAPDisplayName、attributeID、schemaIDGUID、attributeSyntax、oMSyntax、isSingleValued 等 |
+| 实例对象 | objectClass、objectCategory、distinguishedName、objectGUID 及适用的属性值 |
+
+类的有效属性集合不仅来自当前类自身，还需要考虑继承的类和适用的辅助类。mustContain 与 systemMustContain 描述必需属性，mayContain 与 systemMayContain 描述可选属性。system 前缀在此约束相应架构定义的修改方式，并不表示其中列举的每个实例属性都只能由系统写入；实例属性是否可写还需要检查属性定义、服务器语义和实际权限。
+
+objectClass 表示对象的类及相关类层次，objectCategory 则是指向适用类别定义的单值属性。两者用途不同，例如 computer 类继承 user 类，因此只根据对象具有 user 类成员来判断它一定是普通用户账户可能产生误解。
+
+Schema 决定目录对象可以具有怎样的数据结构；LDAP 是读取、搜索和修改目录数据的协议；ACL 决定特定主体是否有权执行相应操作。这三个层面彼此衔接，但不能替代。即使架构允许某类对象包含某个属性，LDAP 客户端也不一定具有读取或修改该属性的权限。
+
+参考：[Characteristics of Object Classes](https://learn.microsoft.com/en-us/windows/win32/ad/characteristics-of-object-classes)、[The Abstract Schema](https://learn.microsoft.com/en-us/windows/win32/ad/the-abstract-schema)、[MS-ADTS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/)。
+
 ### 5.1 架构的结构
 
 架构容器位于 Active Directory 配置容器（Configuration Container）之下。例如，在 *contoso.com* 林中，架构容器的可分辨名称（Distinguished Name，DN）为：
@@ -1445,7 +1528,7 @@ Active Directory 架构由两类对象组成：类和属性。在目录中，它
 
 这两种对象名称的形式不同，是因为它们使用了不同的属性来保存名称。类的 `cn`（Common-Name）属性保存带连字符、便于阅读的名称；而 `lDAPDisplayName`（LDAP-Display-Name）属性保存 LDAP 或 ADSI 查询 Active Directory 时使用的名称。通常，`lDAPDisplayName` 的生成方式是：将 Common-Name 中每个单词的首字母大写，移除单词之间的连字符，再将各单词连接起来，最后将整个名称的首字母改为小写。[1] 例如，这种规则会生成 `user`、`sAMAccountName` 和 `lDAPDisplayName` 等名称。下文将主要使用更常见的 LDAP 显示名称。
 
-如果要在 Active Directory 中创建一种新的对象类型，必须先创建一个 `classSchema` 对象，用来定义该类及其包含的属性。类设计完成并添加到架构后，才能在 Active Directory 中创建该类的实例。如果新类需要包含自定义属性，而且创建实例时必须为这些属性赋值，那么应先定义相应的 `attributeSchema` 对象。如果只是要为现有类增加属性，同样需要先创建 `attributeSchema` 对象，再将该属性关联到需要使用它的类。
+创建新的对象类型时，需要先在架构中定义相关 classSchema，并在需要新属性时定义相应的 attributeSchema，再按照架构规则关联属性和类。架构变更经适用的更新、复制及缓存处理后，实例创建才可以使用相应的新定义。给已有类增加属性也需要遵守允许的架构修改规则；不能仅因某项属性已在 Schema NC 中定义，就认为所有类的实例都可以使用它。
 
 在进一步分析类和属性的具体组成之前，还需要了解如何确保所创建的架构对象不仅在本组织的 Active Directory 架构中唯一，而且在全球范围内也具有唯一标识。
 
@@ -1525,9 +1608,9 @@ OID 的编号方式与类的继承关系无关。为一组对象分配编号，�
 
 #### 剖析一个 Active Directory 属性示例
 
-`userPrincipalName`（UPN）属性用于用户对象（ User Object ）,以提供一种在整个林（ Forest ）内唯一标识每个用户的方法。如果用户愿意,还可以使用 UPN 登录到林内任意域中的工作站。事实上,UPN 属性可接受符合 RFC 2822（电子邮件）格式的有效地址,因此 *europe.contoso.com* 域中用户 *tpood* 的 UPN 可以是 *tpood@contoso.com* 或 *tpood@europe.contoso.com*,甚至可以是 *tpood@logon.local*。实际上,林内可以使用任何 UPN 后缀,例如 *@contoso.com*。唯一的要求是用户的 UPN 值在林内所有用户中必须唯一。
+userPrincipalName（UPN）是用户登录名属性，通常采用 user@suffix 的形式。UPN 后缀可以与账户所在 DNS 域名不同，例如 europe.contoso.com 中的用户可以使用经过适当配置的 contoso.com 登录后缀。UPN 采用类似电子邮件地址的表示形式，但它不是 mail 属性，也不要求存在对应邮箱。UPN 应在林范围内满足唯一性要求；具体登录还取决于后缀识别、信任和登录策略。
 
-> **注意**：Active Directory 在设置用户主体名称( User Principal Name ,UPN)时并不强制其唯一性。如果同一林( Forest )中的两个不同用户被分配了相同的 UPN，则两者都将无法使用该 UPN 登录。检测到重复 UPN 时，域控制器( Domain Controller ,DC)将记录一条来源为密钥分发中心( Key Distribution Center ,KDC)、事件 ID 为 11 的事件。许多大型组织会实施脚本或其他工具，定期扫描其目录以检查重复的 UPN。
+> **版本说明（补充）**：原书描述的是较早版本中可能产生重复 UPN 的情况。Windows Server 2012 R2 引入林范围的 UPN、SPN 唯一性检查，现代 AD DS 在适用条件下会拒绝产生重复值的写入。旧版 DC、既有重复值或不同配置等情况仍需结合实际环境判断。重复名称可能导致登录、服务定位或同步问题，但不能保证所有环境均产生相同事件。参见 [SPN and UPN uniqueness](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/component-updates/spn-and-upn-uniqueness)。
 
 若要剖析该属性，我们需要查明已为其设置哪些值。表 5-2 显示了为 `userPrincipalName` `attributeSchema` 实例设置的属性值的一个子集。
 
@@ -3060,6 +3143,16 @@ Value: 1
 AD 中存储的目录数据对于生成准确的报告和支持关键业务应用至关重要。无论是一次性报表、周期性业务流程，还是与 AD 集成的应用，都可以通过目录查询取得所需数据。要做到这一点，首先需要掌握 LDAP 筛选器（LDAP Filter）的构造方法。
 
 LDAP 筛选器的语法相对简洁，常用运算符也不多。但掌握语法只是第一步：还应了解如何设计高效的查询，避免给域控制器带来不必要的负载，以及如何分析应用程序发起的查询、通过合理的架构和索引设计解决性能问题。
+
+#### 补充原理：LDAP 查询的组成与边界
+
+LDAP Search 不是简单的数据库全表查询。客户端需要指定基准 DN（Base DN）、搜索范围（Scope）、筛选器（Filter）和希望返回的属性，还可以请求相关控制（Controls），例如分页。目录服务根据连接的认证上下文、命名上下文、副本状态和访问控制处理请求。
+
+以 HR OU 为例，Base 只检查 OU 自身；One Level 检查它的直接子对象；Subtree 则检查该 OU 及其后代，但跨命名上下文的实际查询还要结合服务器的引用处理方式。筛选器决定符合条件的对象，属性选择决定请求哪些字段，两者都不是授权机制。
+
+LDAP Bind 用于建立认证状态，Search 用于读取目录条目。使用 Kerberos、NTLM 或其他适用机制认证成功，不代表任意 LDAP 查询或修改都会成功。LDAP 签名、TLS、身份验证及对象 ACL 也分别处理消息完整性、传输保护、身份和授权等不同问题。
+
+参考：[RFC 4511](https://www.rfc-editor.org/rfc/rfc4511.html)、[RFC 4515](https://www.rfc-editor.org/rfc/rfc4515.html)。
 
 ### 7.1. 目录信息树
 
