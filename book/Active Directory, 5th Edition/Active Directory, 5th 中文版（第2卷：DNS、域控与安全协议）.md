@@ -235,7 +235,7 @@ Enforcing DNSSEC Validation
 
 到目前为止，我们讨论 DNSSEC 都是在解析互联网名称的语境下进行的。虽然我们讨论的原理完全相同，但 Active Directory DNS 的实现方式略有不同。也就是说，我们将对动态区域进行签名，并将信任锚( Trust Anchor )部署到 Active Directory，而不是依赖前面描述的通过联系父名称服务器进行递归解析的过程。
 
-若要使用 Windows Server 2012 提供的 AD 集成 DNSSEC 区域签名和信任锚分发工作流，负责签名及密钥管理的 DNS 服务器需要运行 Windows Server 2012 或更高版本。Windows Server 2008 R2 DNS 服务器能够执行部分 DNSSEC 验证任务，但不支持 Windows Server 2012 中提供的 AD 集成区域签名和信任锚管理功能。其他递归解析器或权威服务器则应根据其实际角色，确认是否支持所需的 DNSSEC 记录和验证能力。
+在 Windows Server 2012 的 DNSSEC 部署模型中，执行区域签名或 DNSSEC 验证的 DNS 服务器需要运行 Windows Server 2012 或更高版本。Windows Server 2008 R2 可以承载某些离线签名的静态区域，但不能完成 Windows Server 2012 提供的区域签名和验证工作流；混合版本环境可以分阶段迁移，但存在功能限制。对于 AD 集成区域，承载该区域的主 DNS 服务器需要支持相应的 DNSSEC 功能，且密钥和签名数据的复制方式与标准文件区域不同。具体兼容性要求参见 [Microsoft Learn：DNSSEC Requirements](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/dn593657%28v%3Dws.11%29)。
 
 在 Windows Server 2012 的 AD 集成 DNSSEC 实现中，RRSIG 等签名数据不会像普通区域记录那样作为独立目录对象复制到每台 DC；DNS 服务器会根据区域数据和密钥生成签名，并在运行期间缓存相关结果。DNS 服务启动或区域记录发生变化时，服务器需要重新计算受影响的签名。大型区域的初次签名可能耗时较长，所需时间和内存会受到区域规模、签名算法及密钥长度影响。
 
@@ -729,7 +729,7 @@ Get-Command -Module DnsServer
 
 ### 8.10. 小结
 
-Active Directory 高度依赖 DNS。事实上，微软已彻底放弃在网络操作系统( Network Operating System ,NOS )中使用 WINS 进行名称解析，转而采用基于标准的 DNS。域控制器定位符( DC Locator )进程是 Active Directory 中一项核心的基于 DNS 的功能，用于帮助域控制器( Domain Controller ,DC )和客户端定位具有特定属性的域控制器，例如位于某个特定站点( Site )中，或者充当全局编录服务器( Global Catalog Server )或 PDC 仿真器( PDC Emulator )。如何管理 AD DNS 区域可能颇为棘手，每种方案都各有优劣。如果将区域委派给域控制器，那么 AD 集成区域( AD-Integrated Zone )可为你省去大量维护与保养工作，还可视需要让你在传统 DNS 管理员与 AD 管理员之间划分 DNS 的管理职责。
+Active Directory 高度依赖 DNS。AD DS 使用 DNS 进行域控制器定位和服务发现，尤其依赖 SRV 记录来查找 LDAP、Kerberos、GC 及 PDC 仿真器等服务。DNS 是现代 Windows 网络的首选名称解析基础设施；WINS 和 NetBIOS 则属于仍可能存在于旧环境中的遗留机制，不能将其描述为在所有 Windows 网络中都已完全消失。管理 AD DNS 区域时，需要根据组织的 DNS 架构、委派关系和运维职责选择合适方案。将区域委派给域控制器并使用 AD 集成区域，可以利用目录复制和安全动态更新减少手工维护工作；同时也可以根据需要，在传统 DNS 管理员与 AD 管理员之间划分区域管理权限。
 
 ---
 
