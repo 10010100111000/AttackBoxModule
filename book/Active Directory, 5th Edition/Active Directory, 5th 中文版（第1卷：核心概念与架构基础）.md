@@ -3366,7 +3366,7 @@ Active Directory 虽然支持 LDAP 的 `~=`（Approximate Match）语法，但�
 
 在属性值中使用 `*` 可以构造子字符串筛选器（Substring Filter）。例如，`(givenName=a*)` 匹配 `givenName` 以字母 A 开头的对象；`(title=*vice*)` 则匹配 `title` 中包含 `vice` 的对象，例如 `Vice President`。后者属于中间匹配（Medial Search）。
 
-LDAP 筛选器值中的特殊字符必须按照 RFC 4515 进行转义。`*`、`(`、`)`、反斜杠和 NUL 字符不能直接作为普通文本插入筛选器，应使用反斜杠加两位十六进制数编码。例如，字面量 `*` 应写为 `\\2a`。如果应用程序根据用户输入动态生成筛选器，必须先转义输入值，不能直接拼接未经处理的文本。具体语法参见 [RFC 4515：LDAP String Representation of Search Filters](https://www.rfc-editor.org/rfc/rfc4515.html)。
+LDAP 筛选器值中的特殊字符必须按照 RFC 4515 进行转义。`*`、`(`、`)`、反斜杠和 NUL 字符不能直接作为普通文本插入筛选器，应使用反斜杠加两位十六进制数编码。例如，字面量 `*` 应写为 `\2a`。如果应用程序根据用户输入动态生成筛选器，必须先转义输入值，不能直接拼接未经处理的文本。具体语法参见 [RFC 4515：LDAP String Representation of Search Filters](https://www.rfc-editor.org/rfc/rfc4515.html)。
 
 #### 连接筛选器组件
 
@@ -3385,7 +3385,7 @@ LDAP 筛选器值中的特殊字符必须按照 RFC 4515 进行转义。`*`、`(
 
 逻辑或运算符用于匹配多个条件中的任意一个。例如，`(|(department=Accounting)(department=Marketing))` 匹配属于会计部门或市场部门的对象。
 
-最后，如果你想把搜索范围限定为在会计部门或市场部门工作的用户，可以同时使用 AND 和 OR 运算符。为此，你可以使用这样的筛选器：`(&(objectClass=user)(|(department=Accounting)(department=Marketing))`。按线性顺序阅读时，这可能有点难以理解。处理复杂 LDAP 筛选器的一个技巧是将其展开为多行并缩进，类似下面这个示例：
+最后，如果你想把搜索范围限定为在会计部门或市场部门工作的用户，可以同时使用 AND 和 OR 运算符。为此，你可以使用这样的筛选器：`(&(objectClass=user)(|(department=Accounting)(department=Marketing)))`。按线性顺序阅读时，这可能有点难以理解。处理复杂 LDAP 筛选器的一个技巧是将其展开为多行并缩进，类似下面这个示例：
 
 
 
@@ -3407,8 +3407,7 @@ LDAP 筛选器值中的特殊字符必须按照 RFC 4515 进行转义。`*`、`(
 
 
 ```
-adfind -filterbreakdown
- (&(objectClass=user)(|(department=Accounting)(department=Marketing))
+adfind -filterbreakdown "(&(objectClass=user)(|(department=Accounting)(department=Marketing)))"
 ```
 
 
