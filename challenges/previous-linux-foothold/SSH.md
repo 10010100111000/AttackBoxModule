@@ -2,16 +2,12 @@
 category: Linux Fundamentals
 tags:
   - SSH
-summary: A developer account is also used for maintaining the application host. Determine whether the information exposed by the site helps you reach that account.
+summary: PreviousJS 的开发人员同时维护网站和服务器，两个账户是否独立？
 level: medium
 lab: previous
 ---
 
-The PreviousJS service is maintained on a Linux host. Continue from the public application and determine whether the available application artifacts reveal a credential that is also valid for the host.
-
-Submit the verification value belonging to the ordinary Linux account.
-
-**Access:** HTTP and SSH on the target. Add the hostname previous.test to your hosts file, pointing it to the target IP.
+PreviousJS 开发人员在站点发布示例项目，也负责部分主机维护工作。请核对普通系统账户的访问范围，提交 User Flag。
 
 ~~~quiz
 title: 获取 Linux 普通用户的 Flag

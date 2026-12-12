@@ -5,16 +5,14 @@ tags:
   - Path Traversal
   - SSH
   - Sudo
-summary: PreviousJS is a small framework with a protected documentation portal and a host maintained by its developer. Trace the trust boundaries from the public site to the system administrator.
+summary: 核对 PreviousJS 的文档访问、示例下载和主机维护权限。
 level: medium
 lab: previous
 ---
 
-PreviousJS provides a public product site, developer documentation and downloadable examples. Its host is maintained by a developer account, while infrastructure tasks are delegated through a restricted administrative workflow.
+PreviousJS 提供产品介绍、开发文档和示例下载。开发人员维护站点，管理员负责基础设施。
 
-There are four independently graded stages on this single target. Complete the objectives you discover; no artificial unlock sequence is imposed.
-
-**Access:** HTTP and SSH on the target. Add the hostname `previous.test` to your hosts file, pointing it to the target IP.
+请分别提交文档门户、下载服务、普通用户和系统管理员的 Flag。
 
 ~~~quiz
 title: 获取文档门户的 Flag

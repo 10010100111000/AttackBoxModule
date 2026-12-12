@@ -2,16 +2,12 @@
 category: Linux Privilege Escalation
 tags:
   - Sudo
-summary: The host delegates an infrastructure-management task to Terraform. Audit the trust boundary before running it as root.
+summary: 核对 PreviousJS 基础设施维护任务的授权范围。
 level: medium
 lab: previous
 ---
 
-You have obtained access to the ordinary Linux account. The host allows that account to run a restricted Terraform command with elevated privileges.
-
-Review the sudo permission, Terraform CLI configuration and provider loading behavior. Obtain the final verification value from the administrator's protected file.
-
-**Access:** SSH on the target. Add the hostname `previous.test` to your hosts file, pointing it to the target IP.
+PreviousJS 将部分基础设施维护工作交给开发人员。请检查这些任务的实际权限是否符合职责，提交系统管理员的 Flag。
 
 ~~~quiz
 title: 获取系统管理员的 Flag
