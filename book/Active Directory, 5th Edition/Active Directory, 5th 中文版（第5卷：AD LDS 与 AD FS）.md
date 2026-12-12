@@ -4,30 +4,27 @@ summary: 《Active Directory》第5卷介绍 Active Directory 轻型目录服务
 
 ## 第 20 章 Active Directory 轻型目录服务
 
-在 Windows 2000 引入 Active Directory 后不久，开发人员和管理员就开始寻找一种独立的 Microsoft LDAP 目录服务。它需要提供与 Active Directory 类似的目录能力，但不必依赖 DNS、FRS、组策略、Kerberos 和旧版 SAM 互操作等域服务组件。换句话说，他们需要的是一种轻量级服务：部署简单，可以按需使用，并且在不再需要时能够轻松移除。
+Active Directory Lightweight Directory Services（AD LDS）是一种面向应用程序的 LDAP 目录服务。它提供与 Active Directory Domain Services（AD DS）相似的目录对象、架构、LDAP 查询和复制能力，但不承载域命名上下文，也不会把运行它的服务器变成域控制器。
 
-虽然也可以使用完整的 Active Directory 实现类似用途，但这通常会带来额外的配置和清理工作。更重要的是，与 LDAP 目录功能无关的域组件可能产生干扰，甚至影响整个系统的正常运行。
+AD LDS 适合需要 LDAP 目录、但不需要完整 Windows 域服务的应用程序。例如，应用可以将自己的用户资料、设备信息、配置数据和访问控制对象保存在独立目录中，而不必把这些应用数据混入企业 AD DS 域分区。
 
-2003 年 11 月，也就是 Windows Server 2003 Active Directory 发布后不久，Microsoft 在网上发布了 Active Directory Application Mode（ADAM）V1.0。这正是开发人员和管理员所需要的产品：一个轻量级的 Active Directory。ADAM 允许在 Windows XP、Windows Server 2003 及更高版本的系统上使用 Active Directory 目录服务，而不必将本地主机提升为完整的域控制器（Domain Controller，DC）。它只要求 DNS 能够解析主机名，不需要 FRS、Kerberos、组策略或其他域组件。
+一台 Windows Server 可以运行多个相互独立的 AD LDS 实例。每个实例拥有自己的数据库、监听端口和目录状态；如果多个实例加入同一个配置集（Configuration Set），它们会共享配置和架构命名上下文，并按照配置复制所选的应用程序分区。
 
-实际上，ADAM 可以像普通 Windows 应用程序一样运行。它既可以使用现有的 Windows 域身份验证或本地计算机身份验证，也可以提供完全独立于应用程序的身份验证机制。无论部署在域环境中还是独立计算机上，ADAM 都可以正常工作。
-
-ADAM 发布后，Microsoft 继续投入资源改进该产品。从 Windows Server 2003 R2 开始，ADAM 随 Windows 一同提供。到了 Windows Server 2008，ADAM 更名为 Active Directory Lightweight Directory Services（AD LDS），并成为可以通过服务器管理器安装的服务器角色。这一变化让管理员更容易发现和采用 AD LDS。
-
-随着 AD LDS 的普及，越来越多的组织（包括 Microsoft 自身）开始构建和部署基于 AD LDS 的应用程序。AD LDS 在编程接口上与 Active Directory 兼容，但不需要承担传统域环境中的许多历史包袱。因此，它的默认安全配置更加严格：Active Directory 的许多功能默认处于启用或开放状态，而 AD LDS 则倾向于默认关闭或禁用。从安全角度看，这是一项优势。由于两者的目录模型和接口相似，熟悉 Active Directory 的管理员和开发人员也能够较快掌握 AD LDS，从而开展日常管理、监控和应用程序开发工作。
-
-AD LDS 的适用场景非常广泛。本章不会逐一讨论所有可能的应用，而是重点介绍 AD LDS 的工具集及其基本用法。下文通常使用 AD LDS 这一名称；在介绍早期版本或历史功能时，也可能会使用它以前的名称 ADAM。
+本章重点建立 AD LDS 的数据模型和管理模型：理解实例、配置集、命名上下文、副本和可绑定对象之间的关系，再学习如何部署实例、管理架构、查询对象和检查复制。早期产品名称 ADAM（Active Directory Application Mode）只作为历史名称保留，不再展开旧版客户端系统和安装程序的操作步骤。
 
 ### 20.1 AD LDS 的常见用途
 
-AD LDS 的灵活性使其能够支持许多传统 Active Directory 林不适合承担的场景。下面介绍几种常见的部署方式。
+AD LDS 主要解决一个问题：**应用程序需要 LDAP 目录，但不需要完整的 AD DS 域服务。**
 
-一种常见用途是为管理员和软件开发人员提供测试、开发用的 LDAP 服务器。AD LDS 可以安装在 Windows 7 上，其使用方式与安装在 Windows Server 上基本相同。管理员可以在隔离、可随时丢弃的环境中使用 AD LDS，开发和测试 Active Directory 架构扩展，而不必修改生产目录。适用于 Windows 7 的 AD LDS 可以从 [Microsoft 网站](http://bit.ly/10ePC4z) 下载。下载安装包后，可以通过“控制面板”中的“程序和功能”打开“启用或关闭 Windows 功能”，安装 AD LDS，并启用本章将要介绍的管理工具。
+常见用途包括：
 
-另一个用途是构建统一的虚拟目录，将多个受信任域或林中的用户对象整合为一个视图，供希望从单一目录位置查询用户的应用程序使用。借助本章后面介绍的用户代理（User Proxy），可以在 AD LDS 中为组织内的每个用户创建对应对象，同时继续使用现有 Active Directory 域存储用户密码。由于一台服务器可以安装多个 AD LDS 实例（每个实例监听不同的端口），因此可以为具有自定义 LDAP 目录需求的不同应用分别部署实例，而不必为每个应用准备独立服务器，也无需购买昂贵的第三方虚拟目录产品。
+- **应用程序专用目录**：为某个应用保存用户资料、设备对象、配置数据、角色和授权信息，避免将应用专有对象直接加入企业 AD DS。
+- **遗留 LDAP 应用的兼容层**：为仍然依赖 LDAP 查询和目录对象模型的应用提供独立目录端点。应用可以使用专门的架构和目录树，不必依赖某个 AD DS 域的组织结构。
+- **统一查询视图**：通过用户代理对象（User Proxy）将现有 Windows 身份映射到 AD LDS 中的应用对象，让应用在统一的 LDAP 目录中查询授权信息，而密码仍由原有 Windows 身份系统验证。
+- **开发与架构测试**：在独立实例中测试自定义对象类、属性和访问控制，不必直接修改生产 AD DS 架构。
+- **应用级复制**：在多个服务器之间复制配置集和指定应用程序分区，为 LDAP 应用提供数据冗余。
 
-此外，一些应用程序还会使用 AD LDS 作为轻量级、支持多主机复制的配置存储或目录服务。采用这种方式的产品既包括第三方应用，也包括 Exchange Server 和 Forefront Threat Management Gateway 等 Microsoft 产品。
-
+AD LDS 不应被当成 AD DS 的替代品。它不提供域登录、域控制器定位、组策略或全局编录；如果应用需要企业用户身份，可以通过 Windows 安全主体或用户代理对象与 AD DS 集成。
 
 ### 20.2. AD LDS 术语
 
@@ -68,6 +65,10 @@ AD LDS 的灵活性使其能够支持许多传统 Active Directory 林不适合�
 - **可绑定代理对象（Bindable Proxy Object）**
 
   可绑定代理对象的对象类包含 `msDS-BindProxy` 静态辅助类，例如 `userProxy`。此类对象关联一个 Windows 安全主体，并由 Windows 验证相应凭据。AD LDS 仍通过目录中的代理对象和权限配置管理应用目录内的访问。
+
+![AD LDS 实例、配置集和应用程序分区的关系](./image/diagrams/ad-lds-configuration-set-topology.svg)
+
+*补充示意图：同一配置集中的实例共享配置和架构命名上下文；应用程序分区可以只复制到选定副本。独立实例不会自动共享目录数据。*
 
 ### 20.3. AD 与 AD LDS 的区别
 
@@ -952,13 +953,13 @@ changetype: delete
 
 6. 在 DACL 列表框中单击，以启用对话框底部的“添加 ACE”、“删除 ACE”和“编辑 ACE”按钮。
 
-图 20-17 展示了一个示例：我们向名为“Property Set Read – MyCorp Personal Information”的组（受托人/Trustee）授予针对所有用户（继承的对象类型/Inherited Object Type）的“MyCorp Personal Information”属性集（对象类型/Object Type）的读取属性权限（访问掩码/Access Mask）。此设置将应用于 People 组织单位（OU），并由该 OU 结构中的所有用户继承。
+图 20-1 展示了一个示例：我们向名为“Property Set Read – MyCorp Personal Information”的组（受托人/Trustee）授予针对所有用户（继承的对象类型/Inherited Object Type）的“MyCorp Personal Information”属性集（对象类型/Object Type）的读取属性权限（访问掩码/Access Mask）。此设置将应用于 People 组织单位（OU），并由该 OU 结构中的所有用户继承。
 
 ![Granting Read Property access to a group](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663580.png.webp)
 
-图 20-17. 向组授予读取属性权限
+图 20-1. 向组授予读取属性权限
 
-在图 20-18中，我们向名为 People Full Control 的组（受托人( Trustee )）授予对名为 People 的组织单位( Organizational Unit ,OU)中所有用户（对象类型( Object Type )）的大部分权限（访问掩码( Access Mask )）。
+在图 20-2中，我们向名为 People Full Control 的组（受托人( Trustee )）授予对名为 People 的组织单位( Organizational Unit ,OU)中所有用户（对象类型( Object Type )）的大部分权限（访问掩码( Access Mask )）。
 
 
 
@@ -966,7 +967,7 @@ changetype: delete
 ![Granting access to users in an OU](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663581.webp)
 
 
-图 20-18. 向 OU 中的用户授予访问权限
+图 20-2. 向 OU 中的用户授予访问权限
 
 ### 20.8. 总结
 
