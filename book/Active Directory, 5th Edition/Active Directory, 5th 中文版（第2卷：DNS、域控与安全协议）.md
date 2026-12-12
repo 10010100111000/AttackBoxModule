@@ -1635,32 +1635,30 @@ HKLM\System\CurrentControlSet\Services\DNS\Parameters
 
 其中三个问题需要特别回答。首先,可以选择性地指定一个组(或用户),将 RODC 的管理权限委派给该组或用户,如管理员角色分离一节所述。如果在提升时还不确定,可以稍后随时进行更改。接下来,可以预先配置允许在 RODC 上缓存其密码的用户组。向导会为您预先配置此列表。同样,向导会预先填充不能缓存密码的用户组列表。当然,您也可以自定义此设置。
 
-如果希望通过 PowerShell 提升 RODC,并使用表 9-5 中列出的参数,可以使用以下命令:
+如果希望通过 PowerShell 提升 RODC，并使用表 9-5 中列出的参数，可以使用以下命令。示例将域凭据与 DSRM 密码分别通过安全提示收集，避免将密码以明文写入脚本：
 
-```
+```powershell
+$Credential = Get-Credential
+$DSRMPassword = Read-Host "Enter the DSRM password" -AsSecureString
+
 Install-ADDSDomainController `
--AllowPasswordReplicationAccountName  `
-@("COHOVINES\Allowed RODC Password Replication Group") `
--NoGlobalCatalog:$false `
--CreateDnsDelegation:$false `
--CriticalReplicationOnly:$false `
--DatabasePath "C:\Windows\NTDS" `
--DelegatedAdministratorAccountName "COHOVINES\COHO-TOK-ADC01 Delegated Admins" `
--DenyPasswordReplicationAccountName  `
-@("BUILTIN\Administrators", "BUILTIN\Server Operators", `
-"BUILTIN\Backup Operators", "BUILTIN\Account Operators", `
-"COHOVINES\Denied RODC Password Replication Group") `
--DomainName "cohovines.com" `
--InstallDns:$true `
--LogPath "C:\Windows\NTDS" `
--NoRebootOnCompletion:$false `
--ReadOnlyReplica:$true `
--SiteName "Tokyo" `
--SysvolPath "C:\Windows\SYSVOL" `
--SafeModeAdministratorPassword  `
-(ConvertTo-SecureString -AsPlainText -Force -String "password") `
--Credential (Get-Credential)
+    -AllowPasswordReplicationAccountName @("COHOVINES\\Allowed RODC Password Replication Group") `
+    -NoGlobalCatalog:$false `
+    -CreateDnsDelegation:$false `
+    -CriticalReplicationOnly:$false `
+    -DatabasePath "C:\\Windows\\NTDS" `
+    -DelegatedAdministratorAccountName "COHOVINES\\COHO-TOK-ADC01 Delegated Admins" `
+    -DenyPasswordReplicationAccountName @("BUILTIN\\Administrators", "BUILTIN\\Server Operators", "BUILTIN\\Backup Operators", "BUILTIN\\Account Operators", "COHOVINES\\Denied RODC Password Replication Group") `
+    -DomainName "cohovines.com" `
+    -InstallDns `
+    -LogPath "C:\\Windows\\NTDS" `
+    -ReadOnlyReplica:$true `
+    -SiteName "Tokyo" `
+    -SysvolPath "C:\\Windows\\SYSVOL" `
+    -SafeModeAdministratorPassword $DSRMPassword `
+    -Credential $Credential
 ```
+
 
 表 9-5. RODC PowerShell 提升参数
 
