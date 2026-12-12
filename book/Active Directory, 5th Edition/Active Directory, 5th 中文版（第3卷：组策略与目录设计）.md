@@ -1173,9 +1173,9 @@ Windows Server 2008 的 AD DS 引入了细粒度密码策略（Fine-Grained Pass
 
 在 AD 中，细粒度密码策略由密码设置对象（Password Settings Object，PSO）表示。这类对象位于域命名上下文的 `CN=Password Settings Container,CN=System` 容器中，其架构类为 `msDS-PasswordSettings`。
 
-FGPP 由支持相应功能的域控制器计算并实施。Windows Server 2008 引入该功能，因此早期域控制器不能执行其策略逻辑。在原书讨论的版本中，需要将域功能级别提升至 Windows Server 2008 或更高，配置的 PSO 才能对域用户生效。仅扩展架构或创建 PSO 并不代表策略已经生效。
+FGPP 由支持相应功能的域控制器计算并实施。该功能随 Windows Server 2008 引入，底层协议要求域功能级别至少为 Windows Server 2008；Windows Server 2012 则首次在 ADAC 中提供专用的图形管理界面。需要区分协议功能的最低要求与当前管理工具的支持要求：Microsoft 当前的 ADAC 操作指南列出了 Windows Server 2012 或更高版本的部署前提，而 MS-ADTS 的 `msDS-ResultantPSO` 构造规则仍以 `DS_BEHAVIOR_WIN2008` 作为功能级别门槛。规划旧域升级或管理工作站时，应分别核对域功能级别、域控制器版本和管理工具版本。仅扩展架构或创建 PSO 并不代表策略已经生效。
 
-可以通过 Active Directory 管理中心（ADAC）、Windows PowerShell 或其他目录管理工具创建和维护 PSO。本章还将介绍原书使用的第三方命令行工具 *PSOMgr*，可从 http://www.joeware.net/freetools/tools/PSOMgr/ 获取。
+可以通过 Active Directory 管理中心（ADAC）、ActiveDirectory PowerShell 模块或其他目录管理工具创建和维护 PSO。原书使用的 PSOMgr 是 2007 年发布的第三方命令行工具，不属于 Windows Server 内置组件，也不是现代 AD DS 管理所必需的工具；本章将以 ADAC 和 Microsoft 提供的 PowerShell cmdlet 为主要操作方式。
 
 > **注意**：如果您不熟悉 ADAC,请参阅第 3 章。
 
@@ -1274,138 +1274,58 @@ msDS-ResultantPSO 是 DC 根据该对象和本地目录副本构造的单值 DN�
 
 ### 12.3. 创建密码设置对象
 
-既然我们已经讨论了密码设置对象( Password Settings Object ,PSO)的基础知识,接下来就在域中预配一个 PSO,以便完整演示整个过程。
-
-密码设置对象存储在域根目录下 System 容器中的 Password Settings 容器内,如图 12-1 所示。要查看 System 容器的内容,需要在活动目录用户和计算机( Active Directory Users and Computers )中选择"查看( View )"→"高级功能( Advanced Features )"。
-
-
-
+创建 PSO 前，应先明确它所针对的用户范围、密码规则和账户锁定规则。PSO 位于域根目录下 System 容器中的 Password Settings Container。查看该容器时，若使用 Active Directory 用户和计算机（ADUC），需要启用“查看 → 高级功能”。
 
 ![Viewing the password settings objects](./image/12.%20Fine-Grained%20Password%20Policies/httpatomoreillycomsourceoreillyimages1663474.webp)
 
-
 图 12-1. 查看密码设置对象
 
+#### 使用 Active Directory 管理中心（ADAC）创建 PSO
 
+Windows Server 2012 首次在 Active Directory 管理中心（ADAC）中提供 PSO 的图形化创建、编辑、关联和 Resultant Password Settings 查看界面。底层 FGPP 功能早在 Windows Server 2008 域功能级别中就已引入；图形管理界面的版本要求与协议功能本身的最低域功能级别不是同一概念。
 
-#### PSO 快速入门
-
-PSOMgr 的一个实用功能,是可以基于域密码策略的副本(通过组策略( Group Policy ,GPO )定义)以及一些常见的 PSO 模板,帮助你快速上手。为简便起见,本章大部分内容都将使用 PSOMgr 创建的常见 PSO 模板。要创建这些 PSO,需要运行以下命令:*PSOMgr -quickstart -forreal*。只要 PSOMgr 会对你的环境做出更改,就必须指定 *-forreal* 开关作为确认。如果省略该开关,PSOMgr 只会打印出在指定 *-forreal* 时将执行的更改。图 12-1 展示了运行 *-quickstart* 选项后的结果。
-
-#### 从零开始构建密码设置对象( Password Settings Object ,PSO)
-
-虽然 PSOMgr 生成的快速入门示例很棒，但您很可能需要定义一个或多个具有自定义设置的 PSO。本节将引导您使用图形用户界面( Graphical User Interface ,GUI)和 PSOMgr 创建在表12-2中定义的具有这些设置的 PSO。
-
-表12-2. 自定义 PSO 设置
-
-| 设置 | 值 |
-| --- | --- |
-| 名称 | Presidential Policy |
-| 优先级 | 11 |
-| 启用可逆加密 | 否 |
-| 密码历史长度 | 10 个密码 |
-| 启用密码复杂性 | 是 |
-| 最小密码长度 | 8 个字符 |
-| 最小密码使用期限 | 1 天 |
-| 最大密码使用期限 | 90 天 |
-| 账户锁定阈值 | 15 次登录失败 |
-| 账户锁定窗口 | 30 分钟 |
-| 账户锁定观察窗口 | 30 分钟 |
-
-##### 使用活动目录管理中心( Active Directory Administrative Center ,ADAC)创建 PSO
-
-为了使用 GUI 创建 PSO，我们需要使用 ADAC。创建 PSO 的功能是在 Windows Server 8 版本的 ADAC 中添加的。以前，要使用 GUI 创建 PSO，必须使用 ADSI Edit。
-
-要开始创建表12-2中所述的 PSO，请启动 ADAC 并导航到 *系统→\密码设置容器*。接下来，右键单击并选择 新建→密码设置。按图12-2所示完成对话框，然后单击确定。
-
-
-
+启动 ADAC，导航到“系统 → 密码设置容器”，然后在“任务”窗格中选择“新建 → 密码设置”。填写名称、优先级、密码历史、复杂性、最小及最大密码期限、锁定阈值和锁定时间等字段，再在“直接应用于”（Directly Applies To）中指定用户或全局安全组。
 
 ![Creating a new PSO with the Active Directory Administrative Center](./image/12.%20Fine-Grained%20Password%20Policies/httpatomoreillycomsourceoreillyimages1663475.webp)
 
+图 12-2. 使用 ADAC 创建新的 PSO
 
-图12-2. 使用 ADAC 创建新的 PSO
+#### 使用 PowerShell 创建 PSO
 
-##### 使用 PSOMgr 创建密码设置对象( Password Settings Object ,PSO )
+现代 Active Directory 管理通常优先使用 ADAC 或 ActiveDirectory PowerShell 模块，而不是依赖早期第三方工具 PSOMgr。下面使用表 12-2 中的历史教学示例值创建 PSO。请注意，这些值用于演示参数与对象之间的对应关系，不代表当前生产环境的安全基线。
 
-既然我们已经使用活动目录管理中心( Active Directory Administrative Center ,ADAC)创建了一个 PSO,接下来就逐步演示如何用 PSOMgr 创建 表 12-2 中指定的同一个 PSO。要向 PSOMgr 指定相同的数据,有多种不同的方式。其中某些方式的可读性强于其他方式,因此我们选择一种较为啰嗦的写法,而不是尽可能追求简洁。
+~~~powershell
+PS C:\> Import-Module ActiveDirectory
 
-你可以运行 *PSOMgr -help* 查看 PSOMgr 的完整用法说明,我们将要使用的开关及其参数如下:
+PS C:\> $policyParams = @{
+    Name                            = "Presidential Policy"
+    Precedence                      = 11
+    ComplexityEnabled               = $true
+    MinPasswordLength               = 8
+    PasswordHistoryCount            = 10
+    MinPasswordAge                  = (New-TimeSpan -Days 1)
+    MaxPasswordAge                  = (New-TimeSpan -Days 90)
+    LockoutThreshold                = 15
+    LockoutDuration                 = (New-TimeSpan -Minutes 30)
+    LockoutObservationWindow        = (New-TimeSpan -Minutes 30)
+    ReversibleEncryptionEnabled     = $false
+    ProtectedFromAccidentalDeletion = $true
+}
 
-- *-add <name>::<precedence>*
-- *-lockout <threshold>:<duration>:<observation>*
-- *-pwdage <max>:<min>*
-- *-pwdlen <minlength>*
-- *-pwdhist <historycount>*
-- *-pwdcomplex (true|false)*
-- *-pwdreverse (true|false)*
-- *-forreal*
+PS C:\> New-ADFineGrainedPasswordPolicy @policyParams
+~~~
 
-用于创建 表 12-2 中 PSO 的命令如下:
+创建 PSO 时，`Name` 和 `Precedence` 是必需参数。PowerShell cmdlet 会检查优先级值是否已被其他 PSO 使用；如果已经占用，会返回终止错误。目录协议本身可以确定性处理同优先级 PSO，但在日常管理中仍建议为每个 PSO 分配唯一的优先级值，避免不必要的并列情况。
 
+创建 PSO 只完成对象定义，还没有指定它适用于哪些用户或组。下一节会介绍如何通过 ADAC 或 PowerShell 管理关联关系。
 
-```
-PSOMgr -add "Presidential Policy"::11 -lockout 15:30:30 -pwdage 90:1 -pwdlen 8 
--pwdcomplex true -pwdreverse false -pwdhist 10 -forreal
-```
+#### PSOMgr 的历史说明
 
-
-相应地,你会收到类似如下的输出:
-
-
-```
-PSOMgr V01.00.00cpp Joe Richards (joe@joeware.net) April 2007
-
-WARN: Using name Presidential Policy for displayName.
-
-Using host: Chicago\K8DEVDC01.k8dev01.brianlab.local
-Retrieving PSOs...
-Checking existing policies...
-
-Creating new PSO: CN=CustomPSO1,CN=Password Settings Container,
-CN=System,DC=k8dev01,DC=brianlab,DC=local
-PSO successfully created.
-
-    Type               : Policy Settings Object
-    Domain             : k8dev01.brianlab.local
-    Policy Precedence  : 11
-    DN                 : CN=Presidential Policy,CN=Password Settings 
-                         Container,CN=System,DC=k8dev01,DC=brianlab,DC=local
-    Name               : CustomPSO1
-    Canonical Name     :
-    Display Name       : Presidential policy
-    Lockout Threshold  : 15
-    Lockout Duration   : 30
-    Lockout Observation: 30
-    Min Pwd Age        : 1
-    Max Pwd Age        : 90
-    Min Pwd Length     : 8
-    Pwd History        : 10
-    Pwd Complexity     : TRUE
-    Pwd Reversible     : FALSE
-
-The command completed successfully.
-```
-
-> **注意**：如果使用 PSOMgr 创建密码设置对象( Password Settings Object ,PSO )时指定的优先级值已被占用,该操作仍会成功,但会在控制台输出类似以下内容的警告:
-
-
-```
-WARN: A policy setting object already exists with the same precedence.
-WARN: Policy Setting object - DomPol_k8dev01.brianlab.local
-WARN: (CN=DomPol_k8dev01.brianlab.local,CN=Password Settings Container,
-       CN=System,DC=k8dev01,DC=brianlab,DC=local)
-WARN: When a single user has two policies assigned with the same
-WARN: precedence at the same scope (i.e. directly applied or
-WARN: or applied via group), the policy with the lowest GUID will apply.
-```
-
-
-如果要使用 PSOMgr 编辑现有 PSO,可以用 *-mod* 开关替代 *-add*。其余开关的行为完全相同。
+原书使用的 PSOMgr 是 Joe Richards 在 2007 年发布的第三方命令行工具，并非 Windows Server 内置组件，也不是 Microsoft 当前推荐的 PSO 管理接口。旧版 PSOMgr 命令和输出可作为理解历史管理方式的参考，但现代环境应优先使用 ADAC 或 ActiveDirectory PowerShell 模块。本章后续操作将使用受支持的原生管理方式，不再要求安装 PSOMgr。
 
 ### 12.4. 管理密码设置对象
 
-ADAC 提供了管理 PSO 的图形界面，可以配置密码与锁定设置、关联用户和全局安全组，以及查看指定用户最终生效的策略。对于需要批量或自动化管理的场景，也可以使用 PowerShell 或本章介绍的 PSOMgr。
+ADAC 提供管理 PSO 的图形界面，可以配置密码与锁定设置、关联用户和全局安全组，以及查看指定用户最终生效的策略。对于批量或自动化管理场景，ActiveDirectory PowerShell 模块提供了对应的 cmdlet。
 
 #### 规划 PSO 的应用范围
 
@@ -1413,7 +1333,7 @@ ADAC 提供了管理 PSO 的图形界面，可以配置密码与锁定设置、�
 
 ##### 将 PSO 应用于组
 
-在规模较大的组织中，按组应用 PSO 通常更容易维护。可以为每个 PSO 创建一个专用的全局安全组，并把需要采用该策略的用户加入组中。虽然也可以复用已有的全局安全组，但将密码策略组与资源授权组分开有助于避免调整资源权限时意外改变用户的密码策略。
+在规模较大的组织中，按组应用 PSO 通常更容易维护。可以为每个 PSO 创建一个专用的全局安全组，并把需要采用该策略的用户加入组中。虽然也可以复用已有的全局安全组，但将密码策略组与资源授权组分开，有助于避免调整资源权限时意外改变用户的密码策略。
 
 通过组应用 FGPP 时，应使用全局安全组（Global Security Group），而不是域本地组或通用组。即使目录工具允许写入其他类型组的链接，也不意味着这些组会被纳入最终 PSO 的有效计算。
 
@@ -1429,141 +1349,81 @@ ADAC 提供了管理 PSO 的图形界面，可以配置密码与锁定设置、�
 
 #### 管理 PSO 的关联关系
 
-可以通过 ADAC、ADSI Edit、ADUC、PowerShell 或 PSOMgr 管理 PSO 与用户或组的关联。这些工具最终都需要维护相应 PSO 的 `msDS-PSOAppliesTo` 正向链接属性。下面介绍原书使用的几种管理方式。
+可以通过 ADAC 或 PowerShell 管理 PSO 与用户或组的关联。这些工具最终都会维护 PSO 的 `msDS-PSOAppliesTo` 正向链接属性。对象的 `msDS-PSOApplied` 是对应的反向链接属性。
 
 ##### 使用 ADAC 应用 PSO
 
-ADAC 允许从多个位置应用 PSO，包括用户、组以及 PSO 本身的属性。我们将创建一个名为“Presidential Policy PSO Group”的全局组( Global Group )，并将之前创建的 PSO 应用到该组。要将 PSO 应用到组，请打开该组的属性，然后在左侧选择“Password Settings”。在“Directly Associated Password Settings”下，单击“Assign”，然后搜索 *Presidential Policy*。完成后，组属性应类似于图 12-3。也可以使用完全相同的步骤将 PSO 直接应用到用户。
-
-
-
+ADAC 允许从多个位置应用 PSO，包括用户、组以及 PSO 本身的属性。以下示例将之前创建的 PSO 应用到名为“Presidential Policy PSO Group”的全局安全组。打开该组的属性，在左侧选择“Password Settings”，然后在“Directly Associated Password Settings”下单击“Assign”，并选择 *Presidential Policy*。
 
 ![Assigning a PSO to a global group](./image/12.%20Fine-Grained%20Password%20Policies/httpatomoreillycomsourceoreillyimages1663476.webp)
 
-
 图 12-3. 将 PSO 分配给全局组
 
-若要从 PSO 的属性应用设置(或查看该 PSO 直接应用到的所有用户和组)，可以使用“Directly Applies To”部分，并将用户或全局组添加到列表中。
+若要从 PSO 的属性应用设置，或查看该 PSO 直接应用到的所有用户和组，可以使用“Directly Applies To”部分添加相应对象。
 
+##### 使用 PowerShell 应用和移除 PSO
 
+使用 `Add-ADFineGrainedPasswordPolicySubject` 将 PSO 关联到用户或全局安全组：
+
+~~~powershell
+PS C:\> Add-ADFineGrainedPasswordPolicySubject -Identity "Presidential Policy" -Subjects "Presidential Policy PSO Group"
+~~~
+
+可以使用以下命令检查某个 PSO 当前关联的用户和组：
+
+~~~powershell
+PS C:\> Get-ADFineGrainedPasswordPolicySubject -Identity "Presidential Policy"
+~~~
+
+如果需要取消某个关联，使用 `Remove-ADFineGrainedPasswordPolicySubject`：
+
+~~~powershell
+PS C:\> Remove-ADFineGrainedPasswordPolicySubject -Identity "Presidential Policy" -Subjects "Presidential Policy PSO Group"
+~~~
+
+以上操作只改变 PSO 的适用对象，不会删除 PSO 本身。修改组成员关系也可能改变成员用户的 Resultant PSO，因此在变更后应检查受影响用户的有效策略。
 
 ##### 使用 ADSI Edit 应用 PSO
 
-在 ADSI Edit 中，通过浏览到默认命名上下文( Default Naming Context )→DC=domain,DC=com→CN=System→CN=Password Settings Container 下的相应位置(或环境中类似适用位置)，打开要应用的 PSO。如果在属性列表中看不到 `msDS-PSOAppliesTo`，请单击“Filter”，并取消选中“Show only attributes that have values”。
+在 ADSI Edit 中，通过默认命名上下文（Default Naming Context）→ `DC=domain,DC=com` → `CN=System` → `CN=Password Settings Container`，打开要应用的 PSO。如果在属性列表中看不到 `msDS-PSOAppliesTo`，请单击“Filter”，并取消选中“Show only attributes that have values”。
 
-编辑 `msDS-PSOAppliesTo` 时，会出现类似图 12-4所示的对话框。该对话框从 Windows Server 2008/Windows Vista 的远程服务器管理工具( Remote Server Administration Tools ,RSAT )开始添加到 ADSI Edit 中，它允许你手动输入可分辨名称( Distinguished Name ,DN )(在早期版本中这是唯一选项)，或使用标准的 Active Directory 对象搜索对话框搜索用户或组。使用“Add Windows Account”按钮搜索 Active Directory。
-
-
-
+编辑 `msDS-PSOAppliesTo` 时，会出现类似图 12-4 所示的链接值编辑器。可以手动输入可分辨名称（DN），也可以使用对象搜索对话框选择用户或组。修改完成后，单击“OK”应用更改。
 
 ![ADSI Edit linked value editor](./image/12.%20Fine-Grained%20Password%20Policies/httpatomoreillycomsourceoreillyimages1663477.webp)
 
-
 图 12-4. ADSI Edit 链接值编辑器
 
-单击“OK”并应用更改后，更改将立即生效(当然，需考虑复制( Replication )的影响)。
+也可以在 ADUC 中启用“查看 → 高级功能”，导航到域下的 System → Password Settings Container，再打开 PSO 的属性编辑器修改 `msDS-PSOAppliesTo`。ADSI Edit 和 ADUC 属性编辑器属于较底层的管理方式，操作前应确认目标 DN、链接值和所需权限。
 
-可以使用相同过程，选择用户或组，然后单击“Remove”，从而将用户或组从 PSO 的作用范围中移除。
+#### 查看有效 PSO
 
-##### 使用 ADUC 应用 PSO
+查看特定用户的有效 PSO，最直接的方法是使用 ADAC 的“查看结果密码设置”（View Resultant Password Settings）功能，或使用 `Get-ADUserResultantPasswordPolicy` cmdlet。
 
-自 Windows Server 2008/Windows Vista 的远程服务器管理工具( Remote Server Administration Tools ,RSAT )起，Microsoft 便在“Active Directory 用户和计算机”中加入了 ADSI Edit 属性编辑器属性页。要在 ADUC 中看到属性编辑器，请选中“查看”→“高级功能”。浏览到域下的 *System→\Password Settings Container* 后，即可打开 PSO 并以与 ADSI Edit 完全相同的方式对其进行编辑。
-
-##### 使用 PSOMgr 应用 PSO
-
-PSOMgr 具有灵活的语法，可用于应用和取消应用 PSO。你可以指定目标对象的用户名(`sAMAccountName`)、用户主体名称( User Principal Name ,UPN)或可分辨名称( Distinguished Name ,DN)。与前文示例相同，我们将把“Presidential Policy”PSO 应用到一个名为“Presidential Policy PSO Group”的组。为此需要使用的开关如下：
-
-- `-applyto (<samname>|<upn>|<dn>)`
-- `-pso <psoname>`
-- `-forreal`
-
-例如，在此场景中应用 PSO 的语法为 *psomgr -applyto “Presidential Policy PSO Group” -pso “Presidential Policy” -forreal*。运行此命令后，应得到类似如下的输出：
-
-```
-PSOMgr V01.00.00cpp Joe Richards (joe@joeware.net) April 2007
-
-Using host: Chicago\K8DEVDC01.k8dev01.brianlab.local
-Retrieving PSOs...
-Applying PSO cn=Presidental Policy,cn=password settings container,cn=system,
-            dc=k8dev01,dc=brianlab,dc=local to object CN=Presidential Policy 
-            PSI Group,CN=Users,DC=k8dev01,DC=brianlab,DC=local
-PSO successfully updated.
-
-The command completed successfully.
-```
-
-如果要取消应用某个 PSO，语法几乎完全相同。只需将 *-applyto* 替换为 *-unapplyto*：
-
-```
-psomgr -unapplyto "Presidential Policy PSO Group" -pso "Presidential Policy"
-       -forreal
-```
-
-##### 查看有效 PSO
-
-查看特定用户的有效 PSO 最简单的方法是使用 ADAC 和 PSOMgr。由于 `msDS-ResultantPso` 属性是计算得出的，因此在用户所有属性的标准列表中不会显示。只有当在搜索中明确请求时，Active Directory 才会返回计算属性的值。此外，您无法构建基于构造属性值进行筛选的 LDAP 筛选器，因此无法搜索 Active Directory 以找出 `msDS-ResultantPso` 属性为某个特定 PSO 的所有用户。
-
-在 ADAC 中找到目标用户，选择“查看结果密码设置”（View resultant password settings），即可查看最终适用的 PSO。如果不存在适用 PSO，原书版本的管理工具会显示类似图 12-5 的提示。此时应检查域当前有效的默认密码与锁定策略，而不是仅依据名为 Default Domain Policy 的 GPO 推断其配置值。
-
-
-
+在 ADAC 中找到目标用户，在“任务”窗格中选择“查看结果密码设置”，即可查看最终适用的 PSO。如果不存在适用 PSO，应检查域当前有效的默认密码与锁定策略，而不是仅依据名为 Default Domain Policy 的 GPO 推断其配置值。
 
 ![Error message when a user does not have an FGPP applied](./image/12.%20Fine-Grained%20Password%20Policies/httpatomoreillycomsourceoreillyimages1663478.webp)
 
-
 图 12-5. 用户未应用 FGPP 时的错误消息
 
-如果您无法访问 ADAC，或者需要通过脚本获取多个用户的结果 PSO，PSOMgr 将非常有用。幸运的是，使用 PSOMgr 查看结果 PSO 只需要一个开关：
+使用 PowerShell 查看用户的 Resultant PSO：
 
+~~~powershell
+PS C:\> Get-ADUserResultantPasswordPolicy -Identity "bdesmond"
+~~~
 
+查看某个 PSO 的全部关联对象：
 
+~~~powershell
+PS C:\> Get-ADFineGrainedPasswordPolicySubject -Identity "Presidential Policy"
+~~~
 
-```
--effective (samname|upn|dn)
-```
+也可以查询 PSO 对象本身及其配置：
 
+~~~powershell
+PS C:\> Get-ADFineGrainedPasswordPolicy -Identity "Presidential Policy" | Format-List *
+~~~
 
-例如，*psomgr -effective* *bdesmond* 是查看用户 *bdesmond* 的结果 PSO 的语法。运行此命令后，您应该会得到类似以下的输出：
-
-
-
-
-```
-PSOMgr V01.00.00cpp Joe Richards (joe@joeware.net) April 2007
-
-Using host: Chicago\K8DEVDC01.k8dev01.brianlab.local
-
-User: bdesmond | bdesmond@k8dev01.brianlab.local | CN=Brian
-Desmond,CN=Users,DC=k8dev01,DC=brianlab,DC=local
-Applied PSOs:
-  CN=DomPol_k8dev01.brianlab.local,CN=Password Settings Container,CN=System,
-  DC=k8dev01,DC=brianlab,DC=local
-Effective PSO: CN=DomPol_k8dev01.brianlab.local,CN=Password Settings Container,
-               CN=System,DC=k8dev01,DC=brianlab,DC=local
-    Type               : Policy Settings Object
-    Domain             : k8dev01.brianlab.local
-    Policy Precedence  : 20
-    DN                 : CN=DomPol_k8dev01.brianlab.local,CN=Password Settings
-                         Container,CN=System,DC=k8dev01,DC=brianlab,DC=local
-    Name               : DomPol_k8dev01.brianlab.local
-    Canonical Name     : k8dev01.brianlab.local/System/Password Settings 
-                         Container/DomPol_k8dev01.brianlab.local
-    Display Name       : PSOMGR: Copy of Domain Policy for k8dev01.brianlab.local
-    Lockout Threshold  : 0
-    Lockout Duration   : 30
-    Lockout Observation: 30
-    Min Pwd Age        : 1
-    Max Pwd Age        : 42
-    Min Pwd Length     : 7
-    Pwd History        : 24
-    Pwd Complexity     : TRUE
-    Pwd Reversible     : FALSE
-
-The command completed successfully.
-```
-
-
-输出的第一部分显示了应用于给定用户的每个 PSO，第二部分显示了有效 PSO 的所有详细信息。您还可以通过访问 Active Directory 用户和计算机中用户属性的“属性编辑器”选项卡来查看结果 PSO。要访问“属性编辑器”，您必须确保勾选了“视图”→“高级功能”。此外，在“属性编辑器”选项卡上，您应该勾选“筛选器”→“构造”。这将在列表中显示 `msDS-ResultantPSO` 属性。
+`Get-ADUserResultantPasswordPolicy` 返回的是域控制器根据用户直接关联、组关联、Precedence 和对象 GUID 计算出的有效策略。它比仅检查某个组的 `msDS-PSOApplied` 更可靠，因为用户可能通过多个组关联 PSO，也可能存在直接应用于用户的例外策略。
 
 ### 12.5. 委派 PSO 的管理权限
 
