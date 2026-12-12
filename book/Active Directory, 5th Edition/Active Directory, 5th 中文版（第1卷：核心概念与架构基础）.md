@@ -1989,7 +1989,7 @@ RODC 的设计理念是:默认情况下,运行 RODC 的服务器被视为已遭�
 
 虽然理论上可以自行分配一对不冲突的 `linkID`，但更稳妥的做法是让目录服务自动分配。需要兼容 Windows 2000 的旧式架构扩展时，自动分配方式可能不适用；原书记录的历史流程是通过 [schemreg@microsoft.com](mailto:schemreg@microsoft.com) 申请唯一的链接 ID。该邮箱属于原书出版时期的联系信息，实际操作前应确认当前申请流程是否仍然有效。
 
-为了自动生成链接 ID 对，您必须遵循以下四个步骤：
+要让目录服务自动分配一对链接 ID，请按以下步骤操作：
 
 1. 创建正向链接属性，并将 `linkID` 属性填充为值 `1.2.840.113556.1.2.50`。
 2. 重新加载schema缓存。
@@ -1998,12 +1998,12 @@ RODC 的设计理念是:默认情况下,运行 RODC 的服务器被视为已遭�
 
 #### MAPI 标识符( MAPI ID )
 
-在 Exchange 全局地址列表( Global Address List ,GAL)中显示的任何属性( Attribute )都必须具有在 Active Directory 中定义的 MAPI ID。为属性定义 MAPI ID 后（方法是将其存储在 `attributeSchema` 对象的 `mAPIId` 属性中），Exchange 管理员便可以使用详细信息模板编辑器( Details Template Editor )（如图 5-5 所示）将该属性添加到通讯簿。MAPI ID 的缺点在于没有负责颁发 MAPI ID 的中央机构，因此可能会出现冲突。幸运的是，如果schema主机( Schema Master )运行的是 Windows Server 2008 或更高版本，则 AD 在创建新属性时可以自动生成 MAPI ID。若要利用自动生成 MAPI ID 的功能，请按以下步骤操作：
+若要在 Exchange 全局地址列表（Global Address List，GAL）中显示某个属性，该属性必须在 Active Directory 架构中具有对应的 MAPI ID。将 MAPI ID 写入 `attributeSchema` 对象的 `mAPIId` 属性后，Exchange 管理员便可以使用详细信息模板编辑器（Details Template Editor，见图 5-5）将该属性添加到通讯簿。MAPI ID 没有统一的中央分配机构，因此手动分配时可能发生冲突。如果架构主机（Schema Master）运行 Windows Server 2008 或更高版本，Active Directory 可以在创建属性时自动分配 MAPI ID。操作步骤如下：
 
 1. 创建新属性，并将 `mAPIId` 属性的值设置为 `1.2.840.113556.1.2.49`。
 2. 重新加载schema缓存。
 
-AD 将在 `61,440` 和 `65,520` 之间分配下一个可用的 MAPI ID。
+AD 会在 `61,440` 至 `65,520` 的范围内分配下一个可用的 MAPI ID。
 
 ![The details Template Editor](./image/5.%20Active%20Directory%20Schema/httpatomoreillycomsourceoreillyimages1663363.png.webp)
 
@@ -2013,39 +2013,39 @@ AD 将在 `61,440` 和 `65,520` 之间分配下一个可用的 MAPI ID。
 
 ### 5.4. 类( classSchema 对象)
 
-schema类( Schema Class )定义为 `classSchema` 类的实例。`classSchema` 类属性的完整列表可通过[此链接](http://bit.ly/11l2Y1u)获取。
+架构中的每个对象类都由一个 `classSchema` 对象表示。`classSchema` 类的完整属性列表可参阅[相关文档](http://bit.ly/11l2Y1u)。
 
 #### 对象类类别( Object Class Category )与继承
 
-类( Class )的特殊之处在于可以相互继承。例如，假设我们希望在schema( Schema )中存储两种新类型的对象，分别表示营销用户和财务用户。这两个用户都需要现有 `user` 类的所有属性( Attribute )作为基础。不过，财务用户需要三个特殊属性，而营销用户需要七个。两个用户所需的额外属性没有任何共同之处。在此示例中，我们可以创建一个 `marketing-user` 类、一个 `finance-user` 类以及 10 个各不相同的新属性。但是，不必逐个指定 `marketing-user` 和 `finance-user` 类拥有原始 `user` 类的每个属性，我们只需将每个新类的 `subClassOf` 属性设置为 `user`，以指定这些新类继承自 `user` 类。这样，两个新类都会继承 `user` 类拥有的每一个属性。然后，我们可以向每个类添加额外的属性，从而得到两个新类。此示例概述见图 5-6。
+对象类（Class）可以通过继承复用其他类定义的属性。假设我们要在架构中定义两种新对象，分别表示营销部门用户和财务部门用户。两者都需要现有 `user` 类的全部属性，但财务用户还需要三个专用属性，营销用户则需要另外七个属性，而且两组新增属性互不相同。我们可以分别创建 `marketing-user` 和 `finance-user` 两个类，并为它们定义各自的属性。为了避免重复列出 `user` 类已有的所有属性，只需将两个新类的 `subClassOf` 属性都设置为 `user`。这样，它们就会继承 `user` 类的属性，再分别增加各自需要的属性。图 5-6 概括了这一结构。
 
 ![Marketing and finance subclasses](./image/5.%20Active%20Directory%20Schema/httpatomoreillycomsourceoreillyimages1663364.webp)
 
 图 5-6. 营销和财务子类
 
-你可以将 Active Directory schema视为树状结构：多个类从顶部的一个基类向下分支或继承，而该基类具有所有对象一开始就需要的属性。不出所料，这个类称为 `top`，最初定义在 X.500 规范中。有些类直接继承自 `top`，而另一些类则位于树中更靠下的位置。在这种布局中，每个类可能只有一个父类，但每个类也可以从其他类继承属性。之所以可行，是因为可以创建三类 `classSchema` 对象，也称为 `objectClassCategory`：
+可以将 Active Directory 架构中的类关系理解为一棵继承树。树的根类是 `top`，它最初由 X.500 规范定义，包含所有目录对象共有的基础属性。部分类直接继承自 `top`，其他类则位于继承树的更下层。每个类通过 `subClassOf` 指定其父类，并由此继承父类的属性。Active Directory 使用 `objectClassCategory` 将类分为三种类型：
 
 - **结构型( Structural )**
 
-  如果某个类为结构型，则可直接在 Active Directory 中创建其类型的对象。`user` 类和 `group` 类是结构型类的示例。
+  结构型类（Structural Class）可以直接用于创建 Active Directory 对象。例如，`user` 和 `group` 都是结构型类。
 
 - **抽象型( Abstract )**
 
-您可能需要创建一个继承自其他类并具有特定属性的类，但您永远不需要直接创建该类的实例。这种类称为*抽象*类( abstract class )。抽象类可以继承自其他类，并且可以直接在其上定义属性。抽象类与结构类( structural class )的唯一区别在于，无法在 Active Directory 中创建抽象类的实例对象。如果您熟悉面向对象编程语言，那么 Active Directory 中的抽象schema类( abstract schema class )类似于编程语言中的抽象类。
+抽象类（Abstract Class）用于定义可供其他类继承的属性，但不能直接创建该类的实例。抽象类本身也可以继承其他类，并在自身定义额外属性。它与结构型类的主要区别在于，Active Directory 不允许直接实例化抽象类。如果熟悉面向对象编程，可以将其理解为编程语言中的抽象类。
 
 - **辅助类( auxiliary class )**
 
-  辅助类用于存储其他类可以继承的属性集。辅助类是一种让结构类和抽象类继承属性集合的方式，这些属性不必直接在类自身内部定义。辅助类主要是一种分组机制。
+  辅助类（Auxiliary Class）用于定义一组可附加到其他类的属性。结构型类和抽象类可以通过辅助类继承这些属性，而不必将属性直接定义在自身的类对象中。因此，辅助类也可以看作对相关属性的一种分组机制。
 
-X.500 规范指出，辅助类不能从结构类继承，而抽象类只能从另一个抽象类继承。
+按照 X.500 的类继承规则，辅助类不能继承结构型类；抽象类则只能继承其他抽象类。
 
-> **注意**：为符合 X.500 标准，`objectClassCategory` 实际上有四种类型。虽然 1993 年的 X.500 规范要求将对象归类为结构类( structural )、抽象类( abstract )或辅助类( auxiliary )之一，但 1993 年之前使用 1988 版规范定义的对象不必遵循这些类别。此类对象没有对应的 1993 类别，因此在schema( Schema )中定义为具有一种称为 *88-Class* 的特殊类别。
+> **注意**：为兼容早期 X.500 定义，`objectClassCategory` 实际上还包含第四种类别。1993 年版 X.500 规范将对象类划分为结构型、抽象型和辅助型；但在 1988 年版规范下定义的旧对象类并不完全符合这三种分类。此类对象在架构中使用一种称为 *88-Class* 的特殊类别表示。
 
-我们来看一下用于在 Active Directory 中创建用户和计算机账户的 `user` 类和 `computer` 类。`computer` 类和 `user` 类都是结构类，这意味着你可以直接在 Active Directory 中实例化这些类的对象。`computer` 类继承自 `user` 类，因此在某种意义上，`computer` 类是一种特殊类型的用户。`user` 类继承自 `organizationalPerson` 这一 Type-88 类。这意味着 `computer` 类对象可用的全部属性不仅包括在 `computer` 和 `user` 类自身上专门定义的属性，还包括从 `organizationalPerson` 类继承的所有属性。`organizationalPerson` 类是 `person` 抽象类的子类，而 `person` 抽象类又是抽象 `top` 类的子类。回想一下，`top` 之上没有类；它是根类。此关系概述见图 5-7。
+以用户和计算机账户为例，`user` 类与 `computer` 类都是结构型类，可以直接在 Active Directory 中创建相应对象。`computer` 类继承自 `user` 类，因此计算机对象也拥有用户类定义的属性。`user` 类则继承自 Type-88 类 `organizationalPerson`；后者又继承自抽象类 `person`，而 `person` 最终继承自根类 `top`。因此，`computer` 对象可用的属性不仅包括 `computer` 和 `user` 类直接定义的属性，也包括沿继承链从 `organizationalPerson`、`person` 和 `top` 继承的属性。图 5-7 展示了这一关系。
 
-Microsoft 需要在 Active Directory 中定义的 `user` 类，不能仅仅是 X.500 标准各部分的总和。毕竟，Microsoft 使用安全标识符( Security Identifier ,SID )来标识用户，而最初的 X.500 标准并不包含这些内容。因此，为了扩展构成用户的属性，Microsoft 定义了一些辅助类，并将其纳入 `user` 类的组成中。这些辅助类包括 `mailRecipient`、`securityPrincipal`、`posixAccount` 和 `shadowAccount`。`mailRecipient` 是一组属性，允许用户对象保存与该用户关联的电子邮件地址和邮件账户相关信息。类似地，`securityPrincipal` 类保存 Microsoft 所需的 SID 以及其他与用户相关的安全属性。`shadowAccount` 和 `posixAccount` 辅助类是在 Windows Server 2003 R2 中添加的，用于支持 Microsoft Services for UNIX (SFU)。
+Microsoft 的 `user` 类并不只是 X.500 标准中相关类的简单组合。例如，Windows 使用安全标识符（Security Identifier，SID）标识安全主体，而早期 X.500 模型并未包含这一机制。为补充用户对象所需的属性，Microsoft 定义了多个辅助类，并将它们纳入 `user` 类的组成中，包括 `mailRecipient`、`securityPrincipal`、`posixAccount` 和 `shadowAccount`。`mailRecipient` 提供与电子邮件地址和邮件账户相关的属性；`securityPrincipal` 则提供 SID 及其他安全属性。`shadowAccount` 和 `posixAccount` 是 Windows Server 2003 R2 中为支持 Microsoft Services for UNIX（SFU）而加入的辅助类。
 
-如果使用 ADSI Edit 之类的工具，就能相当清晰地看到继承关系和类关系。例如，查看任一用户对象的 `objectClass` 属性，会发现该属性中至少包含 `top`、`person`、`organizationalPerson` 和 `user` 这几个值。换句话说，该属性表明每个用户对象都从上述所有类继承属性。同样，对于任一计算机对象，其 `objectClass` 属性包含 `top`、`person`、`organizationalPerson`、`user` 和 `computer`。如果在schema( Schema )中查看 `computer` 类对象自身的 `subclassOf` 属性，会看到 `user` 类。而 `user` 类的 `subClassOf` 属性又指向 `organizationalPerson`，依此类推。这种关系如图 5-7 所示。
+使用 ADSI Edit 可以直观地查看这些继承关系。例如，查看用户对象的 `objectClass` 属性，通常会看到 `top`、`person`、`organizationalPerson` 和 `user` 等值。这表示该对象属于继承链中的这些类。计算机对象的 `objectClass` 属性还会包含 `computer`。如果查看架构中 `computer` 类的 `subClassOf` 属性，会发现它指向 `user`；而 `user` 类的 `subClassOf` 又指向 `organizationalPerson`，后续继承关系依此类推。图 5-7 展示了这一继承链。
 
 
 
@@ -2057,7 +2057,7 @@ Microsoft 需要在 Active Directory 中定义的 `user` 类，不能仅仅是 X
 
 #### 剖析一个 Active Directory 类示例
 
-下面我们进一步深入剖析一下 `user` 类。借助 ADSI Edit 之类的工具,我们可以查看 `user` 类 `classSchema` 对象各个属性的值。表 5-7列出了其中部分属性及其值。
+下面进一步分析 `user` 类。使用 ADSI Edit 等工具，可以查看对应 `classSchema` 对象的属性和值。表 5-7 列出了其中一部分。
 
 
 
@@ -2088,47 +2088,47 @@ Microsoft 需要在 Active Directory 中定义的 `user` 类，不能仅仅是 X
 
 通过检查以下属性值，可以了解 `user` 类的以下信息：
 
-- 类名称为 `User`（`adminDescription`、`adminDisplayName`、`cn`、`name`）。
-- 它是 `classSchema` 类的实例（`objectCategory` 和 `objectClass`）。
-- 它从 `top` 和 `classSchema` 两者继承属性（`objectClass`）。
-- 此对象类( object class )具有一个安全描述符( security descriptor )，用于控制谁可以访问和操作它（`nTSecurityDescriptor`）。
-- 如果创建时未指定默认安全描述符，则应对 `user` 类的新实例应用默认安全描述符（`defaultSecurityDescriptor`）。
-- `user` 类的实例在正常浏览中可见（`defaultHiding``Value`）。
-- `user` 类本身不会从常规浏览中隐藏（`showInAdvancedView``Only`）。
-- `user` 类具有对象标识符( Object Identifier ,OID ) 1.2.840.113556.1.5.9（`governsID`）。
-- 它不仅从 `top` 和 `classSchema` 继承属性，还从 `security-Principal` 和 `mailRecipient` 继承属性（`objectClass` 和 `systemAuxiliaryClass`）。
-- `shadowAccount` 和 `posixAccount` 辅助类( auxiliary class )可以与用户对象关联。
-- `user` 类是 `organizationalPerson` 类的直接子类( subclass )（`subClassOf`）。
-- 通过轻量目录访问协议( Lightweight Directory Access Protocol ,LDAP )连接到该类的实例时，应使用的两字母前缀为 `cn`（`rDNAttID`）。
-- 在 Active Directory 中，此类只能直接创建在三种不同的父对象( parent )下（`systemPossSuperiors`）。
-- 该类是结构类( structural )（`objectClassCategory`）。
-- `user` 类的实例可以为其大量属性设置值（`systemMayContain`）。
+- 该类的管理描述、管理显示名称、CN 和名称均为 `User`（`adminDescription`、`adminDisplayName`、`cn`、`name`）。
+- 该对象本身是 `classSchema` 类的实例（`objectCategory` 和 `objectClass`）。
+- 该对象类定义继承自 `top`，并由 `classSchema` 类表示（`objectClass`）。
+- 该类定义对象具有安全描述符（Security Descriptor），用于控制谁可以访问和修改该架构对象（`nTSecurityDescriptor`）。
+- 创建 `user` 类的新实例时，如果没有显式指定安全描述符，目录服务会使用 `defaultSecurityDescriptor` 中定义的默认安全描述符。
+- `user` 类的实例默认不会隐藏（`defaultHidingValue`）。
+- `user` 类的架构定义仅在启用“高级功能”后显示（`showInAdvancedViewOnly`）。
+- `user` 类的 OID 为 `1.2.840.113556.1.5.9`（`governsID`）。
+- 除了继承链上的 `top` 等类，`user` 类还通过系统辅助类继承 `securityPrincipal` 和 `mailRecipient` 的属性（`objectClass` 和 `systemAuxiliaryClass`）。
+- `shadowAccount` 和 `posixAccount` 也可以作为辅助类与用户对象关联。
+- `user` 类直接继承自 `organizationalPerson`（`subClassOf`）。
+- 创建该类实例的 RDN 时，使用的属性类型为 `cn`（`rDNAttID`）。
+- Active Directory 允许将该类的实例直接创建在 `systemPossSuperiors` 列出的三种父对象之下。
+- 该类属于结构型类（Structural Class）（`objectClassCategory`）。
+- `user` 类的实例可以包含 `systemMayContain` 所列的多种属性。
 
 ##### 继承如何影响 mustContain、mayContain、possSuperiors 和 auxiliaryClass
 
-让我们来看看 `mustContain`、`mayContain`、`auxiliaryClass`、`possSuperiors` 及其系统属性对。可以看到，仅设置了 `systemPossSuperiors`、`systemMayContain` 和 `systemAuxiliaryClass` 这三个值。这些值是在最初创建 `user` 类时设置的，并且无法更改。由于 `systemMustContain` 属性未列出，可以判断在创建原始类时没有设置任何强制属性。如果之后希望向 `user` 类添加一组额外属性或一个新的可选属性，可以使用 `auxiliaryClass` 或 `mayContain` 来修改基础定义。例如，在林中安装 Exchange schema更新时就可能出现这种情况。如果这样做，`user` 类将被直接修改，在 `auxiliaryClass` 属性中包含以下三个与 Exchange 相关的辅助类：
+下面来看 `mustContain`、`mayContain`、`auxiliaryClass`、`possSuperiors` 及其系统属性。示例中，`user` 类定义了 `systemPossSuperiors`、`systemMayContain` 和 `systemAuxiliaryClass`，这些系统属性在创建该类时确定，管理员不能直接修改。这里没有列出 `systemMustContain`，说明该类没有通过这一系统属性定义额外的强制属性。若要为 `user` 类增加属性，可以使用 `mayContain` 添加可选属性，或通过 `auxiliaryClass` 关联辅助类。例如，安装 Exchange 架构扩展时，`user` 类可能会在 `auxiliaryClass` 中加入以下三个 Exchange 相关辅助类：
 
 - `msExchMailStorage`
 - `msExchCustomAttributes`
 - `msExchCertificateInformation`
 
-创建新用户时所需的属性并未列在 `mustContain` 属性中。这是因为 `objectSID`、`sAMAccountName` 及其他属性是从构成该类的其他类继承而来的。`mustContain` 属性可以直接在 `auxiliaryClass` 或 `systemAuxiliaryClass` 中定义，也可以在其继承树中更高层的类上定义。例如，`sAMAccountName` 和 `objectSID` 都定义在 `securityPrincipal` 类上。
+创建用户对象时所需的某些属性，并不会直接出现在 `user` 类的 `mustContain` 列表中。这是因为 `objectSid`、`sAMAccountName` 等属性可能来自该类继承的其他类或辅助类。强制属性既可以在 `auxiliaryClass` 或 `systemAuxiliaryClass` 引用的辅助类中定义，也可以定义在继承树上层的父类中。例如，`sAMAccountName` 和 `objectSid` 都由 `securityPrincipal` 类提供。
 
-> **警告**：不要将类必须包含的属性与在对象实例化时必须显式设置的属性混为一谈。遗憾的是,无法通过编程方式有效确定在创建类的实例时需要在对象上设置哪些属性。对象必须包含的某些属性由系统拥有,只能由系统设置;其他属性是可选的,并将自动填充;最后,某些属性实际上需要由对象创建者指定。更令人困惑的是,操作系统( Operating System ,OS)或活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)的不同版本会改变这些要求。
+> **警告**：不要将“类必须包含某项属性”与“创建对象实例时必须由调用者显式设置该属性”混为一谈。某些必需属性由系统管理，只能由目录服务设置；另一些属性会自动填充；只有部分属性需要由创建对象的应用程序或管理员提供。不同 Windows 和 AD LDS 版本对这些要求也可能有所不同，因此不能仅凭类的 `mustContain` 定义，就断定创建对象时必须手动提交哪些属性。
 
-同样的原则也适用于 `mayContain` 属性。类可能包含的完整属性集,只有在沿树向上递归并标识出所有继承类上的全部继承 `mayContain` 属性时,才能获得。
+同样的原则也适用于 `mayContain`。要确定某个类最终允许包含哪些属性，必须沿继承链向上检查所有父类，并汇总各级继承的 `mayContain` 定义。
 
-另一方面,`possSuperiors` 属性只能由直接在该类上定义的项、在该类的 `subClassOf` 属性中标识的类上定义的项,或在该类的 `subClassOf` 属性中沿 `subClassOf` 树继续向上标识的其他类上定义的项组成。如果这太令人困惑,可以这样理解:`user` 类的实例可以具有来自其自身的 `possSuperiors`,来自 `subClassOf` 属性中定义的 `organizationalPerson` 类,来自 `person` 类(`organizationalPerson` 类的 `subClassOf` 属性中标识),以及来自 `top`(`person` 类的 `subClassOf` 属性中标识)。
+`possSuperiors` 的有效值也会受到继承关系影响。它可以包含当前类自身定义的父对象类型，也可以包含其父类及更高层祖先类所定义的父对象类型。以 `user` 类为例，其有效 `possSuperiors` 不仅来自自身定义，还包括 `organizationalPerson`、`person` 和 `top` 等继承链上的类。
 
 ##### 使用 Active Directory 架构管理单元( Active Directory Schema snap-in )查看 user 类
 
-请查看图 5-8。该图显示了使用 Active Directory 架构管理单元查看的 `user` 类。你可以看到相关的常规用户数据。
+图 5-8 展示了在 Active Directory 架构管理单元中查看 `user` 类时的常规属性页。
 
 ![User class schema entry general settings](./image/5.%20Active%20Directory%20Schema/httpatomoreillycomsourceoreillyimages1663366.webp)
 
 图 5-8. user 类架构条目常规设置
 
-请注意，`user` 类的许多内容在初始配置后无法配置，包括：
+`user` 类的许多核心架构属性在定义后不能随意修改，包括：
 
 - `governsID`
 - `subClassOf`
@@ -2143,19 +2143,19 @@ Microsoft 需要在 Active Directory 中定义的 `user` 类，不能仅仅是 X
 - `objectClass`
 - `subClassOf`
 
-若要查看所谓的关系设置( relationship settings )（`subClassOf`、`auxiliaryClass`、`possSuperiors`、`systemAuxiliaryClass`、`systemPossSuperiors`），请参阅图 5-9。在此屏幕中，可以看到此架构中的 `user` 类从五个辅助类( auxiliary classes )继承属性。
+图 5-9 展示了 `user` 类的关系设置（Relationship Settings），包括 `subClassOf`、`auxiliaryClass`、`possSuperiors`、`systemAuxiliaryClass` 和 `systemPossSuperiors`。在该示例中，`user` 类通过五个辅助类继承属性。
 
 ![User class schema entry relationship settings](./image/5.%20Active%20Directory%20Schema/httpatomoreillycomsourceoreillyimages1663367.webp)
 
 图 5-9. user 类架构条目的关系设置
 
-这里我们关注的第三个也是最后一个屏幕是 `user` 类的“属性”选项卡( Attributes tab )，如图 5-10 所示。其中显示了 `user` 类的 `mustContain`、`systemMustContain`、`mayContain` 和 `systemMayContain` 属性。
+第三个也是最后一个需要查看的页面是 `user` 类的“属性”（Attributes）选项卡，如图 5-10 所示。该页面列出了 `mustContain`、`systemMustContain`、`mayContain` 和 `systemMayContain` 等属性。
 
 > **注意**：您还可以通过浏览 Active Directory 架构 MMC 管理单元左侧树中的类( class )，来查看附加到该类的属性( attribute )。该类的所有属性都将列在右侧的主窗格中。
 
 #### 动态链接辅助类( Dynamically Linked Auxiliary Classes )
 
-动态地将辅助类分配给单个对象( object )，而不是分配给架构( schema )中某一整类对象，这是许多 LDAP 目录中常见的一项功能。动态辅助类机制为应用程序开发人员提供了更大的灵活性，他们可能希望利用现有的结构类( structural class )和辅助类，但又不想扩展架构来定义此类关系。
+动态链接辅助类（Dynamically Linked Auxiliary Class）是许多 LDAP 目录支持的功能：管理员可以将辅助类关联到单个目录对象，而不必将其添加到架构中某个对象类的全局定义中。这为应用程序开发人员提供了更大的灵活性，使其能够复用现有的结构型类和辅助类，而无需修改整个架构中的类关系。
 
 ![User class schema entry attribute settings](./image/5.%20Active%20Directory%20Schema/httpatomoreillycomsourceoreillyimages1663368.webp)
 
@@ -2163,19 +2163,19 @@ Microsoft 需要在 Active Directory 中定义的 `user` 类，不能仅仅是 X
 
 > **注意**：动态链接辅助类( auxiliary class )要求林( forest )运行在 Windows Server 2003 林功能级别( forest functional level )或更高版本。
 
-要将辅助类动态链接到对象，只需修改对象的 `objectClass` 属性，使其包含辅助类的名称。任何辅助类都可以使用，前提是同时设置辅助类中包含的所有 `mustContain` 和 `systemMustContain` 属性。您还可以移除动态链接的辅助类：清除为该辅助类定义的属性设置的任何值，然后从对象的 `objectClass` 属性中移除辅助类名称。
+要将辅助类动态链接到某个对象，需要修改该对象的 `objectClass` 属性，将辅助类名称添加进去。使用前，必须确保辅助类要求的 `mustContain` 和 `systemMustContain` 属性均已满足。若要移除动态链接的辅助类，应先清除该辅助类所引入属性的值，再从对象的 `objectClass` 属性中删除相应的辅助类名称。
 
-现在让我们说明为什么动态链接辅助类是一个好主意。假设我们有一个林，其中包含多个域( domain )，每个域代表公司内的一个部门。每个部门管理自己的用户对象。其中一个名为 Toasters 的部门想要向其用户对象分配附加属性。这些新属性仅适用于 Toasters 部门内的员工。在 Windows 2000 中，实现此目的的唯一方法是在架构( schema )中创建新属性，创建新的辅助类，并将新属性包含在辅助类中。此时，可以将新的辅助类添加到用户 `classSchema` 对象的 `auxiliaryClass` 属性中。然后，林中包含的每个用户对象都将可以使用新属性。如果每个部门都想做类似的事情，您可以看到林内所有用户对象上的属性数量可能会迅速且不必要地增长。在 Windows Server 2003 中，您仍将在架构中创建新属性和辅助类，但不会修改用户对象的 `auxiliaryClass` 属性。相反，每个部门会将其辅助类动态链接到*其*用户对象。这提供了比 Windows 2000 下更简洁、更高效的实现。
+来看一个示例。假设一个林包含多个域，每个域分别对应公司中的一个部门，各部门负责管理自己的用户对象。其中，名为 Toasters 的部门希望为本部门员工添加一组专用属性。在 Windows 2000 中，通常需要先在架构中创建这些属性和相应的辅助类，再将辅助类加入 `user` 类的 `auxiliaryClass` 属性。这样一来，林中的所有用户对象都可以使用这些属性。若每个部门都采用相同做法，整个林中的用户对象就会暴露大量并非所有部门都需要的属性。Windows Server 2003 引入动态链接辅助类后，仍然需要在架构中定义属性和辅助类，但不必修改 `user` 类的全局 `auxiliaryClass` 定义；各部门可以只将自己的辅助类动态链接到本部门的用户对象，从而减少不必要的属性暴露。
 
-> **警告**：当您将辅助类动态链接到对象时，该辅助类会列在对象的 `objectClass` 属性中。当辅助类以静态方式链接时，该辅助类不会列在 `objectClass` 属性中。这可能会导致一些问题，对于需要确定对象上可用属性的应用程序，如果它们仅查看对象类( object class )的架构定义或对象本身的 `objectClass` 属性，就会出现问题。
+> **警告**：动态链接到对象的辅助类会出现在该对象的 `objectClass` 属性中；静态关联的辅助类则不会以相同方式出现在该属性值列表中。因此，某些应用程序如果只检查对象类的架构定义或对象的 `objectClass` 属性，可能无法正确判断对象当前实际可用的属性。
 
 ### 5.5. 小结
 
-在本章中,我们展示了 Active Directory 中所有对象的内部蓝图——即架构( Schema )——是如何从 X.500 目录服务衍生而来的。我们解释了 OID 编号系统的用途及其使用方式,以及在 Active Directory 架构扩展( Schema Extension )中必须保持唯一的各种元素(如前缀名称和链接 ID)。
+本章介绍了 Active Directory 的内部数据模型——架构（Schema），以及它与 X.500 目录服务模型之间的关系。我们说明了 OID 编号体系的用途和使用方式，也介绍了架构扩展时必须保持唯一的标识符，例如属性前缀和链接 ID。
 
-接着,我们以 `userPrincipalName` 属性为例,详细说明了属性及其语法如何在架构中构建为 `attributeSchema` 对象。我们通过详细说明类如何以 `classSchema` 对象的实例形式存储于架构中,展示了如何将属性添加到类。为使其更加清晰,我们深入探讨了 `user` 类的细节,以了解它是如何构建的。最后,我们介绍了从 Windows Server 2003 开始辅助类( Auxiliary Class )如何动态链接,以及这为何具有重要意义。
+随后，我们以 `userPrincipalName` 为例，说明属性及其语法如何通过 `attributeSchema` 对象定义；并介绍对象类如何以 `classSchema` 对象的形式存储，以及如何将属性关联到类。通过分析 `user` 类，我们进一步说明了类继承和辅助类的组成方式。最后，本章介绍了 Windows Server 2003 引入的动态链接辅助类，以及这一机制对架构扩展的意义。
 
-第 17 章以您在此处学到的内容为基础,演示如何设计和实现架构扩展。
+第 17 章将在本章内容的基础上，进一步介绍如何规划、设计和实施架构扩展。
 
 ------
 
