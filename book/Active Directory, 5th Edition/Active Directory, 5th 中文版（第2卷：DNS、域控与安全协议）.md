@@ -2279,30 +2279,131 @@ KDC 解析目标 SPN，确定对应服务账户的长期密钥，并生成新的
 
 PAC 由多个带类型标识的缓冲区（PAC_INFO_BUFFER）组成。不同 Windows 版本、认证场景及可选功能可能包含不同缓冲区；下面列出理解域身份与授权最重要的几类：
 
-| PAC 缓冲区 | 主要内容 |
-| --- | --- |
-| `PAC_LOGON_INFO` | 核心登录授权信息，内部使用 `KERB_VALIDATION_INFO`，包括用户 SID、主组、组 RID、额外 SID、资源组信息、账户及登录时间等 |
-| `PAC_CLIENT_INFO` | 客户端账户名称与初始认证时间，用于检查 PAC 与票据客户端身份是否对应 |
-| `PAC_UPN_DNS_INFO` | 用户主体名称（UPN）、DNS 域名及相关标志 |
-| `PAC_CLIENT_CLAIMS_INFO` / `PAC_DEVICE_CLAIMS_INFO` | 适用动态访问控制场景中的用户声明或设备声明 |
-| `PAC_DEVICE_INFO` | 与设备身份和设备组有关的授权数据 |
-| `PAC_SERVER_CHECKSUM` | 服务器侧 PAC 签名 |
-| `PAC_PRIVSVR_CHECKSUM` | KDC（特权服务器）对服务器签名的反签名 |
+| PAC 缓冲区 | `PAC_INFO_BUFFER.ulType` | 主要内容与适用场景 |
+| --- | ---: | --- |
+| `PAC_LOGON_INFO` | `0x00000001` | 核心登录授权信息，包括用户 SID、主组、组 RID、额外 SID、资源组及账户信息。 |
+| `PAC_CLIENT_INFO` | `0x0000000A` | 客户端账户名称与初始认证时间，用于将 PAC 身份与票据客户端信息关联。 |
+| `PAC_UPN_DNS_INFO` | `0x0000000C` | UPN、DNS 域名及相关标志。 |
+| `PAC_CLIENT_CLAIMS_INFO` / `PAC_DEVICE_CLAIMS_INFO` | `0x0000000D` / `0x0000000F` | 适用动态访问控制场景中的用户声明或设备声明。 |
+| `PAC_DEVICE_INFO` | `0x0000000E` | 与设备身份和设备组有关的授权数据。 |
+| `PAC_SERVER_CHECKSUM` | `0x00000006` | Server Signature；在 Kerberos TGS 与 AP 场景中必须存在。 |
+| `PAC_PRIVSVR_CHECKSUM` | `0x00000007` | KDC Signature，即对 Server Signature 的反签名；在 TGS 与 AP 场景中必须存在。 |
+| Ticket Checksum | `0x00000010` | Ticket Signature；对最终票据中不含 PAC 的部分计算校验值，TGS 请求的 PAC 必须包含。 |
+| Extended KDC Checksum | `0x00000013` | Extended KDC Signature；对整个 PAC 计算校验值，TGS 请求的 PAC 必须包含。 |
 
-实际 PAC 还可能包含请求者 SID、属性标志及其他扩展缓冲区。不能假设每一张票据都包含完全相同的 PAC 布局。
+这里的 `ulType` 是 `PAC_INFO_BUFFER` 用来标识缓冲区类型的字段。它与签名缓冲区内部 `PAC_SIGNATURE_DATA.SignatureType` 的含义不同：前者说明“这是哪一种 PAC 缓冲区”，后者说明“使用哪一种校验算法”。两者即使出现相同数值，也不能互相替代。
+
+PAC 还可能包含请求者 SID、PAC 属性标志及其他扩展缓冲区。规范对不同票据处理阶段规定了不同的缓冲区要求，因此不能假设每一张 PAC 都具有完全相同的布局。
 
 **PAC 签名与票据加密不是一回事**
 
-服务票据的加密部分由目标服务账户长期密钥保护。服务使用该密钥打开票据后，才能读取其中的会话密钥和授权数据。PAC 自身还有签名结构，用来验证授权数据的来源和完整性：
+Kerberos 服务票据的加密部分由目标服务账户长期密钥保护。服务使用相应密钥解密票据，才能取得其中的服务会话密钥和授权数据。PAC 签名则是另一层完整性保护：它让拥有相应密钥的服务或 KDC 检查 PAC 或票据内容是否被非授权主体修改。
 
-1. **Server Signature**：由签发 KDC 计算，使用 KDC 与目标服务共享的长期密钥（通常就是服务票据所用的服务账户密钥）生成。目标服务可用自己的服务密钥验证该签名。
-2. **KDC Signature**：由 KDC 使用相应的 `krbtgt` 长期密钥，对 Server Signature 进行反签名。普通应用服务并不持有 `krbtgt` 密钥，因此不能仅凭自己的服务密钥独立验证这项签名；在需要验证 KDC 签名的场景中，服务可以通过 Netlogon 等域支持机制向域控制器请求 PAC 验证。
-3. **Extended KDC Signature**：较新的 PAC 可以包含扩展 KDC 签名。它使用签发 KDC 的 `krbtgt` 密钥，对整个 PAC 计算 keyed hash，供其他 KDC 验证 PAC 是否被非 KDC 主体篡改。它必须在 Server Signature 之前生成。
-4. **Ticket Signature**：它针对最终 Kerberos 票据计算，但会从校验数据中排除 PAC 本身，因此不能用它验证 PAC 内容。它可以在 PAC 签名之前计算。
+先明确四种签名各自保护什么：
 
-在支持这些扩展的现代 PAC 中，签名生成顺序可以概括为：先计算 Ticket Signature；再计算 Extended KDC Signature；然后使用服务密钥计算 Server Signature；最后由 KDC 使用 `krbtgt` 密钥对 Server Signature 生成 KDC Signature。后者是对 Server Signature 的反签名。不同版本与票据类型可能包含不同的签名缓冲区，不能把所有 PAC 都假设为完全相同的布局。
+| 签名 | 由谁生成 | 使用的密钥 | 校验覆盖范围 | 主要验证方 |
+| --- | --- | --- | --- | --- |
+| Ticket Signature | 签发 KDC | 域的 `krbtgt` 密钥 | 最终票据的 `EncTicketPart`；计算时将 PAC 的授权数据替换为单个零字节 | 能取得相应 KDC 密钥的 KDC |
+| Extended KDC Signature | 签发 KDC | 域的 `krbtgt` 密钥 | 整个 PAC | 其他 KDC / 域支持的验证流程 |
+| Server Signature | 签发 KDC | KDC 与目标服务共享的长期密钥 | 整个 PAC；按规范将 Server 与 KDC Signature 字段置零后计算 | 目标服务 |
+| KDC Signature | 签发 KDC | 域的 `krbtgt` 密钥 | 仅对 Server Signature 字段计算反签名 | KDC / 域支持的验证流程 |
 
-因此，不能将“票据已经加密”和“PAC 已经验证”视为同一件事。票据加密保护票据内容不被非接收者读取；PAC 签名则用于验证其中授权数据的完整性及来源。Server Signature 使用服务密钥，KDC 与 Extended KDC Signature 使用 KDC 密钥，三者的验证主体和覆盖范围不同。
+**Ticket Signature** 不覆盖 PAC 本身。KDC 先构造最终票据，将 PAC 授权数据替换为一个零字节，再对编码后的 `EncTicketPart` 计算 keyed hash。它用于检测票据中除 PAC 外的内容是否被非 KDC 主体修改。由于该签名使用 `krbtgt` 密钥，普通应用服务不能仅凭自己的服务密钥验证它。
+
+**Extended KDC Signature** 是完整 PAC 的 keyed hash，由 KDC 使用 `krbtgt` 密钥生成。它用于检测 PAC 是否被非 KDC 主体修改。Microsoft 将其作为 Extended KDC Checksum 定义在 `PAC_INFO_BUFFER.ulType = 0x00000013` 中。它与 Ticket Signature 不同：前者覆盖 PAC，后者覆盖排除 PAC 后的票据部分。
+
+**Server Signature** 由签发 KDC 使用它与目标服务共享的长期密钥生成。目标服务持有相应服务密钥，因此能够验证这项签名。它覆盖整个 PAC；计算时按照规范将 Server Signature 与 KDC Signature 对应的签名字段置零。它不是“由服务自己签发”，而是 KDC 生成、服务验证。
+
+**KDC Signature** 是对 Server Signature 字段计算的 keyed hash，也称为 KDC countersignature。它使用 `krbtgt` 密钥，由 KDC 最后生成。普通应用服务不持有 `krbtgt` 密钥，因此不能独立验证这一反签名；在需要时，Windows 可以通过 Netlogon 等域支持机制请求域控制器执行验证。
+
+**签名生成顺序**
+
+Microsoft 的 MS-PAC 规范明确规定了处理顺序。不能只记住四个名称，还要理解它们之间的依赖：
+
+1. **Ticket Signature**：先完成最终票据的构造，计算不包含 PAC 内容的票据签名。由于它不覆盖 PAC，可以在 PAC 签名之前生成。
+2. **Extended KDC Signature**：准备完整 PAC，并将 Extended KDC、Server 和 KDC 签名字段按规范置为零；使用 `krbtgt` 密钥对整个 PAC 计算签名。
+3. **Server Signature**：Extended KDC Signature 已经生成后，使用服务账户长期密钥对 PAC 计算 Server Signature；计算时按规范将 Server Signature 与 KDC Signature 字段置零。
+4. **KDC Signature**：最后使用 `krbtgt` 密钥，对 Server Signature 字段计算反签名。
+
+可以把这个过程理解为：Ticket Signature 保护票据主体（不含 PAC），Extended KDC Signature 保护 PAC 整体，Server Signature 让目标服务验证 PAC，KDC Signature 再由 KDC 对服务签名进行背书。
+
+![PAC 四种签名的生成顺序与密钥边界](./image/diagrams/kerberos-pac-signature-coverage.svg)
+
+*补充示意图：四种签名的生成顺序、密钥来源和覆盖范围。图中将 Ticket Signature 与三种 PAC 签名分开，避免把票据完整性与 PAC 完整性混为一谈。*
+
+还要注意缓冲区的适用范围：`PAC_SERVER_CHECKSUM` 和 `PAC_PRIVSVR_CHECKSUM` 在 Kerberos TGS 与 AP 场景中必须存在；`PAC_TICKET_CHECKSUM` 和 Extended KDC Checksum 则是 TGS 请求 PAC 必须包含的缓冲区，其他票据场景不应机械套用这一要求。因此，不能把服务票据中的四种签名结构直接当成所有 TGT 的固定布局。
+
+PAC 中的 `PAC_INFO_BUFFER` 数组本身没有规定固定顺序；但是，一旦 KDC 和服务器签名生成，缓冲区排列顺序就不能再改变，否则签名验证会失败。PAC 签名也只适用于使用 Microsoft Kerberos 协议（MS-KILE）的场景，不能把它当作任意协议都能复用的通用 PAC 校验机制。
+
+**Golden Ticket 与 Silver Ticket：密钥决定信任边界**
+
+Golden Ticket 和 Silver Ticket 是两种不同的 Kerberos 票据伪造场景。它们的核心区别不是名称，而是攻击者控制了哪一种长期密钥，以及伪造凭据处于 Kerberos 认证链的哪一层。
+
+| 比较项 | Golden Ticket | Silver Ticket |
+| --- | --- | --- |
+| 伪造对象 | Ticket-Granting Ticket（TGT） | 面向特定服务的 Service Ticket |
+| 关键密钥 | 域的 `krbtgt` 长期密钥 | 目标服务账户的长期密钥 |
+| 影响范围 | 通常影响该域中依赖相应 KDC 的票据签发信任 | 受被攻陷服务账户及其注册 SPN 范围约束 |
+| 是否需要 KDC 参与签发伪造票据 | 伪造 TGT 本身不需要；之后请求服务票据时通常会与 KDC 交互 | 伪造服务票据本身不需要；客户端可直接向目标服务提交 AP-REQ |
+| 关键签名边界 | 攻击者掌握 KDC 的 `krbtgt` 密钥，可以伪造 KDC 信任的 TGT 加密与相关签名 | 攻击者掌握服务密钥，可以构造服务票据加密部分和 Server Signature，但无法据此生成有效的 KDC Signature、Ticket Signature 或 Extended KDC Signature |
+| 主要防护重点 | 保护域控制器与 `krbtgt` 密钥；发生泄露时按恢复流程重置 | 保护服务账户密钥、限制服务账户权限、强制执行 PAC 完整性验证 |
+
+**Golden Ticket：伪造 TGT**
+
+TGT 的加密部分由域的 `krbtgt` 密钥保护。KDC 通过该密钥识别和处理 TGT，因此一旦攻击者取得相应密钥，就可能构造看似由 KDC 签发的 TGT，并在 PAC 中声明不真实的身份或组授权信息。
+
+这里有一个容易忽略的细节：初始 TGT 与后续 Service Ticket 的 PAC 缓冲区要求不同。根据 `PAC_INFO_BUFFER` 规范，Ticket Checksum 和 Extended KDC Checksum 是 TGS 请求 PAC 的必需缓冲区，不应把它们误写成所有初始 TGT 都必须包含的结构。
+
+当 KDC 接受 TGT 并为某个服务签发新的 Service Ticket 时，KDC 会根据目标服务账户密钥重新生成 Server Signature，并使用 `krbtgt` 密钥生成 KDC Signature、Ticket Signature 和 Extended KDC Signature 等适用签名。也就是说，Golden Ticket 的核心信任根是域的 `krbtgt` 密钥，而后续由 KDC 正常签发的服务票据仍会使用目标服务的密钥保护。
+
+Golden Ticket 不代表绕过了所有域策略。账户是否存在、PAC 请求者身份是否匹配、票据时间、目标服务策略、信任边界和最终资源授权仍可能影响请求结果。它严重的原因在于：攻击者取得了域级 TGT 签发信任所依赖的关键秘密。
+
+**Silver Ticket：伪造 Service Ticket**
+
+Silver Ticket 针对的是特定服务。攻击者取得服务账户的长期密钥后，可以构造面向该服务 SPN 的服务票据，并尝试直接向目标服务发送 AP-REQ，而不必先让 KDC 为这张伪造票据签发 TGS-REP。
+
+服务账户密钥能够支持服务票据加密部分的构造，也能够生成目标服务可以验证的 Server Signature。但它并不等于 `krbtgt` 密钥：
+
+- 攻击者不能仅凭服务账户密钥生成有效的 KDC Signature。
+- 攻击者不能仅凭服务账户密钥生成有效的 Ticket Signature。
+- 攻击者不能仅凭服务账户密钥生成有效的 Extended KDC Signature。
+
+这意味着，Silver Ticket 的可接受性取决于目标服务及其 Windows 安全组件如何验证 PAC。若服务只依赖服务密钥完成本地票据处理，而没有触发能够验证 KDC 签名的域支持流程，某些旧环境可能接受伪造票据。若服务或域控制器执行了相应的 PAC 验证，缺失或无效的 KDC 签名就会成为拒绝凭据的依据。
+
+**不能再把 Silver Ticket 简单描述为“永远不联系 DC 就能成功”。** 是否发生域控制器验证，取决于服务类型、Windows 版本、补丁状态和具体验证路径；即使 AP-REQ 不需要重新请求服务票据，服务端仍可能通过 Netlogon 等机制请求域控制器验证 PAC。
+
+此外，Silver Ticket 的范围也不一定只有一个 SPN。如果多个服务 SPN 注册在同一个服务账户上，泄露该账户密钥可能同时影响这些服务。使用计算机账户作为服务身份时，也需要考虑该计算机账户所承载的服务范围。
+
+**CVE-2022-37967 与 Extended KDC Signature 强制验证**
+
+2022 年 11 月的 Windows 安全更新开始分阶段部署与 PAC Full Signature 有关的 Kerberos 安全变更。其目标之一是防止仅由服务密钥构造的伪造 PAC 被当作可信的 KDC 授权数据。
+
+Microsoft 的部署阶段包括审计与强制执行；自 2023 年 10 月 10 日起进入完整强制阶段。完整强制阶段会拒绝缺少所需新 PAC 签名的服务票据。这里所说的 Full PAC Signature 与 Extended KDC Signature 有关，不能与普通 Server Signature 混为一谈。
+
+因此，在现代、已安装相应安全更新并完成强制阶段的 Windows 域中，Silver Ticket 不能仅凭“知道服务账户密钥”就被假定可以成功。服务账户密钥仍然是敏感凭据，但 KDC 签名及完整 PAC 签名的验证构成了额外的信任边界。
+
+不要照搬早期文章中通过修改 `KrbtgtFullPacSignature` 注册表值关闭保护的做法。Microsoft 的完整强制阶段已经移除了旧的审计/兼容控制方式；排查时应使用当前支持的安全更新和事件日志。
+
+**如何识别与处置**
+
+Golden Ticket 和 Silver Ticket 都可能绕过正常的票据签发可见性，但它们留下的遥测位置不同。
+
+| 观察位置 | Golden Ticket 重点 | Silver Ticket 重点 |
+| --- | --- | --- |
+| 域控制器安全日志 | 关注 4769 服务票据请求中的异常账户、服务、来源地址、票据属性及加密类型；结合身份与票据生命周期分析 | 伪造服务票据本身可能没有对应的正常 TGS 签发事件，因此不能只依赖 4769 |
+| 目标服务器 | 检查异常的 Kerberos 登录、用户 SID 与组授权、异常票据时间，以及资源访问行为 | 重点检查目标服务的 AP-REQ、登录事件、PAC 验证失败及异常服务访问 |
+| 身份检测平台 | Microsoft Defender for Identity 提供 Golden Ticket 相关异常检测 | Microsoft Defender for Identity 提供可疑 Kerberos AP-REQ 检测，可帮助发现 Silver Ticket 相关行为 |
+| 密钥处置 | 对受影响域执行 `krbtgt` 密钥轮换与恢复流程 | 轮换被泄露的服务账户密钥，检查同一账户关联的全部 SPN 与服务实例 |
+
+事件 4768 表示 KDC 收到 TGT 请求，事件 4769 表示 KDC 收到服务票据请求。离线伪造的 TGT 或 Service Ticket 不一定对应一次正常的签发事件，但事件缺失本身不能证明发生了伪造：日志采集不完整、缓存票据及其他认证路径也会影响事件关联。应将域控制器日志、服务端认证日志、源地址、账户历史和票据属性综合分析。
+
+如果怀疑 `krbtgt` 密钥泄露，不能只修改一次密码就认为 Golden Ticket 风险已经消除。Microsoft 的域恢复指南要求将 `krbtgt` 密码重置两次，并在两次重置之间等待至少 10 小时；若域中的最大用户票据或服务票据生命周期被配置为更长时间，则等待时间应大于相应配置值。还必须确认域控制器之间的目录复制已经完成。RODC 使用独立的 `krbtgt_number` 账户，不能把它们当作普通域的 `krbtgt` 账户处理。
+
+若怀疑服务账户密钥泄露，应轮换受影响服务账户凭据，审查它关联的 SPN 和所有服务实例，并检查该账户是否拥有不必要的高权限。对于适用服务，可以规划迁移到 gMSA，以降低人工密码管理和长期静态凭据暴露的风险。
+
+参考：[Microsoft：PAC_INFO_BUFFER](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/3341cfa2-6ef5-42e0-b7bc-4544884bf399)、[MS-PAC：Generation of PAC Signatures](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/e64cd395-0177-48cc-9b8f-57b5f55c5afa)、[MS-PAC：Ticket Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/76c10ef5-de76-44bf-b208-0d8750fc2edd)、[MS-PAC：Extended KDC Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/9cf6f6ad-6b76-44b3-aefa-901aa1ff5a08)、[MS-PAC：Server Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/a194aa34-81bd-46a0-a931-2e05b87d1098)、[MS-PAC：KDC Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/3122bf00-ea87-4c3f-92a0-91c0a99f5eec)、[MS-KILE：TGS Exchange](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/2e5dcf34-4b51-44a0-b45a-277ed616ca39)、[MS-KILE：Network Ticket Logon](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/a7e5c52f-1757-4b3c-93c0-ce714fb9fce2)、[MS-SFU：Verification of the PAC](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/20999fbc-f854-4cb1-9240-65c425e529a1)、[KB5020805：CVE-2022-37967 Kerberos 协议变更](https://support.microsoft.com/en-gb/servicing/os/windows-server/2022/10/kb5020805-how-to-manage-kerberos-protocol-changes-related-to-cve-2022-37967)、[Microsoft Defender for Identity：Golden Ticket 与 Silver Ticket 检测](https://learn.microsoft.com/en-us/defender-for-identity/alerts-xdr)、[Microsoft：Reset the krbtgt password](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/ad-forest-recovery-resetting-the-krbtgt-password)。
+
+
 
 ![PAC 从 KDC 到 Windows 访问令牌的处理关系](./image/diagrams/kerberos-pac-token-authorization.svg)
 
