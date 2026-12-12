@@ -1957,7 +1957,7 @@ C:\> dcdiag /e /c
 C:\> dfsrmig /getglobalstate
 ~~~
 
-\`repadmin /replsummary\` 用于查看复制概况；\`dcdiag\` 用于检查 DC 的常见运行状况；\`dfsrmig /getglobalstate\` 用于确认 SYSVOL DFSR 迁移状态。若发现复制错误、DNS 注册问题或 SYSVOL 不一致，应先解决问题，再开始升级。
+\`repadmin /replsummary\` 用于查看复制概况；\`dcdiag\` 用于检查 DC 的常见运行状况；\`dfsrmig /getglobalstate\` 用于确认 SYSVOL DFSR 迁移状态。计划提升到 Windows Server 2016 或 Windows Server 2025 功能级别时，应确认迁移已经完成，状态为 Eliminated（状态值 3），而不是仍停留在迁移过程中的状态。若发现复制错误、DNS 注册问题或 SYSVOL 不一致，应先解决问题，再开始升级。
 
 #### 第三步：准备架构并部署新 DC
 
