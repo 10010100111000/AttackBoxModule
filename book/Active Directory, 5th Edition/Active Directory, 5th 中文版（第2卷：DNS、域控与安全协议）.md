@@ -3394,4 +3394,8 @@ dMSA 的设备身份绑定可以与 Credential Guard 的机器身份保护能力
 
 ### 10.4. 小结
 
-在本章中,我们探讨了整体活动目录( Active Directory )基础架构的一项关键功能——Kerberos。Kerberos 安全协议用于对网络及网络中的服务进行身份验证。我们还了解了常见的 Kerberos 配置需求——Kerberos 约束委派( Kerberos Constrained Delegation )。最后,我们了解了活动目录的安全功能,例如身份验证机制保证( Authentication Mechanism Assurance )和托管服务账户( Managed Service Account )。
+本章介绍了 Kerberos 在 Active Directory 环境中的身份验证与授权机制。首先，沿着 AS、TGS 和 AP 三组交换，理解客户端如何取得 TGT、申请服务票据并向目标服务证明身份；同时说明 SPN、长期密钥、会话密钥、票据生命周期、加密类型，以及跨域访问时 Referral TGT 的作用。
+
+随后，本章重点讨论 PAC 如何随 Kerberos 票据传递授权数据，以及它与 Access Token、Security Descriptor 之间的区别。通过 PAC 缓冲区、PAC_REQUESTOR_SID、SID Filtering、资源域组扩展和声明转换，理解域内及跨域授权信息的来源；通过 Ticket Signature、Server Signature、KDC Signature 和 Extended KDC Signature，区分票据完整性与 PAC 完整性，并了解 CVE-2020-17049、CVE-2021-42287、CVE-2022-37966、CVE-2022-37967 及 2024 年 PAC Validation 更新所对应的安全检查和事件日志。
+
+最后，本章介绍了无约束委派、传统 KCD、RBCD、S4U2Self 与 S4U2Proxy，说明前端服务如何在受限策略下代表用户访问后端资源；并进一步介绍身份验证机制保证（AMA）、独立托管服务账户（sMSA）、组托管服务账户（gMSA）和委派托管服务账户（dMSA）。贯穿这些主题的核心原则是：Kerberos 身份验证成功，并不意味着资源访问必然获准；最终授权仍取决于有效安全上下文、信任边界和资源访问控制规则。
