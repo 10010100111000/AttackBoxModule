@@ -51,25 +51,18 @@ def main() -> None:
     challenge = CHALLENGE.read_text(encoding="utf-8")
     if not re.search(r"(?m)^lab: alert$", challenge):
         raise SystemExit("Challenge is not mapped to Alert")
-    quiz_re = re.compile(r"(?ms)^(```|~~~)quiz[ \\t]*\\n.*?^\\1[ \\t]*$")
+
+    quiz_re = re.compile(r"(?ms)^~~~quiz[ \t]*\n.*?^~~~[ \t]*$")
     quiz_blocks = list(quiz_re.finditer(challenge))
     flag_blocks = [
         match for match in quiz_blocks
-        if re.search(r"(?m)^kind:[ \\t]*flag[ \\t]*$", match.group(0))
+        if re.search(r"(?m)^kind:[ \t]*flag[ \t]*$", match.group(0))
     ]
     if len(flag_blocks) != 1:
         raise SystemExit(f"expected exactly one Alert Flag Quiz, found {len(flag_blocks)}")
 
     flag_block = flag_blocks[0]
-    answer_re = re.compile(r'(?m)^answer: "[^"]+"
-
-    print(f"Alert release {version}: {action}; baked private Web Flag and Challenge answer synchronized")
-    print("Flag value is intentionally not printed.")
-
-
-if __name__ == "__main__":
-    main()
-)
+    answer_re = re.compile(r'(?m)^answer: "[^"]+"$')
     updated_block, count = answer_re.subn(f'answer: "{flag}"', flag_block.group(0))
     if count != 1:
         raise SystemExit(f"expected exactly one answer in Alert Flag Quiz, found {count}")
