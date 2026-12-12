@@ -1702,6 +1702,19 @@ IFM media created successfully in c:\ifmmedia
 
 Active Directory 还原有几种不同类型，下面分别介绍。
 
+选择恢复方式前，应先明确恢复目标：是整台域控制器、目录中的特定对象，还是某个目录分区？其次，要判断错误数据是否已经复制到其他域控制器，并确认备份仍处于可安全恢复的时间范围内。恢复策略不能只依据“哪份备份最新”来决定；复制伙伴的数据可信度、USN 回滚风险、对象删除生命周期以及林级安全状态都必须纳入评估。
+
+| 恢复目标 | 常见方法 | 核心机制 | 需要特别注意 |
+| --- | --- | --- | --- |
+| 少量对象误删，且回收站已启用 | Active Directory Recycle Bin | 恢复仍处于可恢复阶段的已删除对象 | 检查 Deleted Object Lifetime 及对象当前状态 |
+| 某台 DC 的数据库落后或损坏，但其他 DC 数据正确 | 非权威还原 | 恢复备份后，通过复制接受其他 DC 的更新 | 先确认复制伙伴的数据可信 |
+| 需要恢复特定对象或子树，且回收站无法满足要求 | 权威还原 | 将选定对象标记为权威，使其更新在后续复制中传播 | 精确限定对象范围，不能把整台 DC 都视为权威 |
+| 新站点部署 DC，WAN 初始复制成本很高 | 从媒体安装（Install from Media，IFM） | 预置目录数据库，再复制媒体创建后的增量 | IFM 是部署加速手段，不是灾难恢复的替代品 |
+
+![Active Directory 还原方式的选择与复制方向](./image/diagrams/ad-restore-decision.svg)
+
+*补充示意图：先确定恢复对象和其他 DC 上的数据可信度，再选择还原方式。具体操作应遵循对应 Windows Server 版本的官方恢复流程。*
+
 #### 非权威还原（Nonauthoritative Restore）
 
 非权威还原是指使用备份将域控制器恢复到一个已知良好的状态，然后通过复制重新同步目录数据，使其反映备份创建后发生的更改。
@@ -1974,6 +1987,14 @@ Active Directory 管理员最常遇到的灾难之一，是意外删除目录对
 在 Active Directory 回收站出现之前，删除对象时，系统也会移除该对象的大部分属性。因此，撤销删除或重新激活墓碑对象（Tombstone Object）时，原对象的许多属性值已经不存在。只有架构（Schema）中明确标记为应在墓碑上保留的属性才会留下。原有属性值即使能够通过相应设置保留，链接属性（Linked Attributes），例如组成员资格（Group Membership），也不能保留在墓碑对象中。
 
 #### 已删除对象的生命周期
+
+启用与未启用 Active Directory Recycle Bin 时，删除对象后的状态转换并不相同。未启用回收站时，删除操作会将对象转换为墓碑（Tombstone），大部分属性会被移除；启用回收站后，对象首先进入 Deleted Objects 容器，并在 Deleted Object Lifetime 内保留更多原始属性。该期限结束后，对象会进入 Recycled 状态，随后按照 Recycled Object Lifetime 保留，最终由垃圾回收（Garbage Collection）清除。
+
+Deleted Object Lifetime 与 Recycled Object Lifetime 是两个不同阶段的保留期限。msDS-DeletedObjectLifetime 控制已删除对象阶段；未显式设置时，其默认行为与 tombstoneLifetime 相关。对象进入 Recycled 状态后，不应再把它当作可以通过普通撤销删除操作完整恢复的对象。实际恢复能力还取决于林功能级别、回收站是否已启用，以及目标对象当前所处状态。
+
+![启用与未启用 Active Directory Recycle Bin 时的对象生命周期](./image/diagrams/ad-recycle-bin-lifecycle.svg)
+
+*补充示意图：回收站启用后，Deleted Object 与 Recycled Object 是不同阶段；未启用回收站时则采用传统墓碑处理路径。*
 
 从 Active Directory 中删除对象时，目录会发生一系列变化。其中最重要的一点是：为了让删除操作能够复制到整个林，被删除的对象不会立即从数据库中彻底清除，而是会继续保留相当长的一段时间。未启用回收站时，处于这种状态的对象称为*墓碑（Tombstone）*。对象在删除后仍保留于数据库中的期限，称为*墓碑生存时间（Tombstone Lifetime）*。超过这一期限后，各域控制器上的垃圾回收（Garbage Collection）进程会清除相应的数据库记录。图 18-19 展示了未启用回收站时已删除对象的生命周期。
 
