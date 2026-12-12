@@ -397,7 +397,17 @@ GPO 不会应用于：
 
 ##### 在 WMI 筛选器中使用简单查询
 
-如果某个组策略对象( Group Policy Object ,GPO)应用了 Windows Management Instrumentation (WMI)筛选器,则在将该 GPO 应用于用户或计算机之前,会先运行一条 WMI 查询。如果 WMI 查询非常复杂,可能会显著延长处理该 GPO 所需的时间。如果有多个 GPO 包含 WMI 筛选器,需要特别留意这些查询将产生的影响。如果正在使用 WMI 筛选器,不妨试试免费的 [WMI Filter Validation Utility](http://bit.ly/11HCSG1)。该实用工具可用于测试 WMI 筛选器,还能查看其应用所需的时间。
+如果某个 GPO 关联了 Windows Management Instrumentation（WMI）筛选器，客户端会在策略处理过程中于目标计算机上执行该筛选器中的 WQL 查询，并根据查询结果决定该 GPO 是否适用。每个 GPO 只能关联一个 WMI 筛选器，但同一个筛选器可以被多个 GPO 复用。复杂或低效的查询会增加策略处理时间；因此，应优先使用安全筛选限定用户和计算机范围，只在确实需要根据操作系统、硬件或其他 WMI 数据判断时才使用 WMI 筛选器。对于组策略首选项中的单个项目，可以考虑使用项目级目标筛选（Item-level Targeting），避免为了一个设置而对整个 GPO 执行复杂 WMI 查询。
+
+可以先在目标操作系统上单独测试 WQL 查询，再观察 Group Policy Operational 日志中的处理耗时。下面示例仅用于测量本机 WMI 查询本身的耗时，并不等同于完整的 GPO 处理时间：
+
+```powershell
+PS C:\> Measure-Command {
+    Get-CimInstance -Query 'SELECT Caption, Version FROM Win32_OperatingSystem'
+}
+```
+
+参考：[MS-GPOD：WMI Filter Processing](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpod/58fee7dc-acba-4fec-ba1a-f3444421f3ab)、[Microsoft：Group Policy Processing](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing)、[Group Policy troubleshooting guidance](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/applying-group-policy-troubleshooting-guidance)。
 
 #### 安全筛选与组策略对象
 
@@ -618,7 +628,7 @@ GPMC 是满足您所有组策略对象( Group Policy Object ,GPO )管理需求�
 
 图 11-11. 管理模板筛选选项
 
-如果你只是为了配置某个特定设置或了解其作用而查找它，可能会发现 [http://gps.cloudapp.net](http://gps.cloudapp.net/) 上免费的基于 Web 的组策略搜索( Group Policy Search )工具很有用。此工具允许你进行筛选、执行更复杂的关键字搜索，并查看 ADMX 文件中的所有数据，这些数据也会显示在 GPME 中。
+如果你需要查找某个特定设置、确认其适用的 Windows 版本或了解策略的默认值，可以使用 Microsoft 发布的 Group Policy Settings Reference Spreadsheet。该表格按 Windows 版本列出管理模板设置，适合与中央存储中的 ADMX/ADML 文件配合使用。参见 [Microsoft：Create and Manage Central Store](https://learn.microsoft.com/en-us/troubleshoot/windows-client/group-policy/create-and-manage-central-store)，其中提供了当前 Windows 版本的管理模板及对应设置参考表。
 
 组策略管理编辑器( Group Policy Management Editor ,GPME )中一个相对较新的功能,是能够为管理模板设置附加注释,如图 11-12 所示。以往,你必须在单独的工具中记录自己的组策略选择(或者像许多公司那样,干脆不做任何记录)。有了注释功能,你的组策略就能实现自我说明。你可以为自己留下提醒,说明某项设置为何要如此配置,从而避免让未来的管理员只能靠猜测。
 
@@ -648,7 +658,7 @@ GPMC 是满足您所有组策略对象( Group Policy Object ,GPO )管理需求�
 
 > **历史安全说明（补充）**：原版 GPP 的部分设置支持在 SYSVOL 的首选项数据中保存密码，此机制不提供可靠的凭据保密性。Microsoft 在 2014 年通过 MS14-025 移除了相关密码保存功能；升级管理工具并不会自动清除既有首选项中的历史凭据。维护旧环境时，应清理受影响的配置并按安全运维流程轮换相关凭据。现代部署不应使用组策略文件分发共享账户密码。参见 [MS14-025](https://support.microsoft.com/en-us/servicing/os/windows/2014/05/ms14-025-vulnerability-in-group-policy-preferences-could-allow-elevation-of-privilege-may-13-2014)。
 
-可以在 GPME 的“首选项”节点下查看并探索组策略首选项支持配置的各种选项。Microsoft 还发布了一份关于组策略首选项的白皮书,可从 http://bit.ly/14lRcbp 下载。
+可以在 GPME 的“首选项”节点下查看并探索组策略首选项支持配置的各种选项。有关组策略首选项的当前功能、客户端扩展、常见配置及项目级目标筛选，请参阅 [Microsoft：Group Policy Preferences](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-preferences)。
 
 > **注意**：尽管组策略首选项( Group Policy Preferences ,GPP)最初随 Windows Server 2008 提供，但它并不依赖于您所使用的 Active Directory 版本。只要使用 Windows Server 2008 或更高版本中的组策略( Group Policy )工具，就可以利用组策略首选项。
 
@@ -856,7 +866,7 @@ GPMC 是满足您所有组策略对象( Group Policy Object ,GPO )管理需求�
 
 自 Windows Server 2008 工具集起,组策略( Group Policy )引入了一项新功能:*入门 GPO*。借助入门 GPO,您可以定义一个模板 GPO,随后在组策略管理控制台( Group Policy Management Console ,GPMC )中将其复制。入门 GPO 与普通组策略一同存储在 Sysvol 容器中并一同复制,存放位置是名为 *StarterGPOs* 的新文件夹。
 
-首次访问 GPMC 中的"入门 GPO"节点时,系统会提示您在 Sysvol 中创建 *StarterGPOs* 文件夹。从 Windows Server 2008 R2 开始,系统会自动创建一系列只读入门 GPO。这些入门 GPO 包含实施 Microsoft 的 [Windows XP SP2](http://go.microsoft.com/fwlink/?LinkID=121854) 和 [Windows Vista](http://go.microsoft.com/fwlink/?LinkID=121852) 安全指南所需的设置。在本书编写时,尚无适用于 Windows 7 或 Windows 8 的同类入门 GPO。此外,其中还包含用于通过 Windows 防火墙启用组策略远程管理所需端口的只读入门 GPO。
+首次访问 GPMC 中的"入门 GPO"节点时,系统会提示您在 Sysvol 中创建 *StarterGPOs* 文件夹。从 Windows Server 2008 R2 开始,系统会自动创建一系列只读入门 GPO。这些预置入门 GPO 面向 Windows XP SP2 和 Windows Vista，属于历史安全基线示例，不应作为现代 Windows 客户端或服务器的当前加固基线。对于受支持的 Windows 版本，应使用对应版本的 Microsoft Security Baseline，并在测试环境中评估后再导入或链接到生产域。参见 [Microsoft Security Compliance Toolkit](https://learn.microsoft.com/windows/security/threat-protection/windows-security-configuration-framework/security-compliance-toolkit-10) 和 [Windows Security Baselines](https://learn.microsoft.com/en-us/windows/security/threat-protection/windows-security-configuration-framework/windows-security-baselines)。
 
 
 
@@ -890,13 +900,13 @@ GPMC 是满足您所有组策略对象( Group Policy Object ,GPO )管理需求�
 
 如果您需要一次性还原备份中的所有 GPO,可以使用 *RestoreAllGPOs.wsf* 脚本,该脚本包含在本章编写组策略脚本一节所讨论的 GPMC 示例脚本中。同样,您可以使用 *BackupAllGPOs.wsf* 脚本备份域中的所有 GPO。此外,还有分别用于单个组策略备份和还原的脚本,名为 *BackupGPO.wsf* 和 *RestoreGPO.wsf*。除了这些脚本之外,您还可以利用 Windows Server 2008 R2 及更高版本中附带的 *Backup-GPO* 和 *Restore-GPO* cmdlet。
 
-还可以使用组策略管理控制台( Group Policy Management Console ,GPMC)的备份与还原功能，在域之间复制组策略( Group Policy )，或者也可以在测试环境与生产环境之间复制。GPMC 包含一个迁移表编辑器( Migration Table Editor )工具，当您需要修改对源域中安全主体( security principal )的引用，使策略在目标域中仍能正常工作时，将会调用该工具。有关迁移组策略的详细信息，请参阅白皮书[使用 GPMC 跨域迁移 GPO](http://bit.ly/16VQHEG)。
+还可以使用组策略管理控制台( Group Policy Management Console ,GPMC)的备份与还原功能，在域之间复制组策略( Group Policy )，或者也可以在测试环境与生产环境之间复制。GPMC 包含一个迁移表编辑器( Migration Table Editor )工具，当您需要修改对源域中安全主体( security principal )的引用，使策略在目标域中仍能正常工作时，将会调用该工具。有关备份、还原、导入、复制 GPO 以及使用迁移表将源域中的安全主体和 UNC 路径映射到目标域的详细信息，请参阅 [Microsoft：Back Up and Restore Group Policy](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-backup-restore)。
 
 #### 组策略脚本编写
 
 一直以来，在 Active Directory 中高效管理组策略对象( Group Policy Object ,GPO)的障碍之一就是缺乏脚本支持。组策略管理控制台( Group Policy Management Console ,GPMC)通过基于 COM 的对象提供了大量脚本编写功能，这些对象可以从 VB 脚本、PowerShell 等中访问。Windows Server 2008 R2 引入了许多可用于组策略的 PowerShell cmdlet，而 Windows Server 2012 则进一步扩展了这一选择。
 
-Microsoft 在其[网站](http://bit.ly/10fQxCT)上免费分发了许多(超过 30 个)用于操作 GPMC 的实用示例脚本。下载并运行安装程序后，这些脚本将存储在 *%ProgramFiles%\Microsoft Group Policy\GPMC Sample Scripts* 中。
+早期 GPMC 版本曾提供一组示例脚本，主要用于演示如何调用 GPMC 的脚本接口；这些脚本适合作为历史参考。现代自动化可优先使用 RSAT 附带的 GroupPolicy PowerShell 模块，例如 `Get-GPO`、`Get-GPOReport`、`Get-GPPermission`、`Backup-GPO`、`Restore-GPO` 和 `Copy-GPO`。需要注意，GPMC 的脚本接口和 PowerShell cmdlet 可以管理 GPO 对象、链接、权限、备份及报告，但不能通过这些接口直接编辑每一项管理模板策略值。参见 [Microsoft：GroupPolicy Module](https://learn.microsoft.com/en-us/powershell/module/grouppolicy/)。
 
 以下是可以通过 GPMC 对象使用脚本执行的部分任务列表：
 
@@ -1121,17 +1131,17 @@ Windows Server 2012 附带的组策略管理控制台( Group Policy Management C
 
 *UserEnv*调试日志文件内容极为密集，因此，如果您不习惯阅读此类日志，很可能需要搜索“error”等关键词。请注意，有些错误即使被标记为错误，也可能是正常的。完成排查后，请务必禁用`UserEnvDebugLevel`设置。
 
-> **注意**：关于组策略日志记录设置的详尽列表，请查阅可从http://bit.ly/Xa5Y30免费下载的ADM文件。
+> **注意**：此处介绍的注册表开关和 ADM 文件清单属于 Windows 2000、Windows XP 与 Windows Server 2003 时代的历史诊断方法。现代 Windows 应优先使用 `Microsoft-Windows-GroupPolicy/Operational` 事件日志，并按处理活动 ID 关联预处理、扩展处理和后处理事件。参见 [Microsoft：Applying Group Policy troubleshooting guidance](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/applying-group-policy-troubleshooting-guidance)。
 
 ##### Windows Vista/Windows Server 2008及更新版本中的组策略日志记录
 
 较新版本的Windows通过Windows事件跟踪( Event Tracing for Windows ,ETW )直接将组策略诊断信息发布到事件日志中。若要查看Windows Vista/Windows Server 2008或更新版本中的组策略跟踪信息，请启动事件查看器，浏览至*应用程序和服务日志\Microsoft\Windows\GroupPolicy*，并打开操作日志。你将发现大量与组策略实际处理过程及性能相关的信息。
 
-若你正在排查组策略首选项的问题，则需要显式启用日志记录，然后解析生成的跟踪文件。微软有一篇关于启用组策略首选项日志记录的优秀文章，网址为http://bit.ly/Yd8eVH。
+若要排查组策略首选项（GPP），可以先检查 Group Policy Operational 日志，再按需要启用相应首选项客户端扩展的日志记录。Microsoft 提供了首选项事件来源、事件 ID 和启用日志记录位置的说明，参见 [Information about Group Policy Preferences events](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/information-group-policy-preferences-events) 以及 [Applying Group Policy troubleshooting guidance](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/applying-group-policy-troubleshooting-guidance)。
 
 #### 组策略诊断最佳实践分析器
 
-微软从其网站提供了一款名为组策略诊断BPA的免费工具。BPA代表*最佳实践分析器*( Best Practices Analyzer )，这是微软在过去几年中针对各种工具和产品发布的一类工具。组策略诊断BPA可以帮助进行故障排除。若要获取最适合你环境的工具版本，请访问http://support.microsoft.com/kb/940122。
+早期 Windows Server 版本曾提供组策略诊断最佳实践分析器（Best Practices Analyzer，BPA）及相应更新。现代排查应优先使用 Group Policy Operational 日志、`gpresult` 报告和 Microsoft 当前的组策略故障排查流程，按 Activity ID 将一次策略处理的各阶段关联起来。参见 [Microsoft：Applying Group Policy troubleshooting guidance](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/applying-group-policy-troubleshooting-guidance)。
 
 #### 第三方故障排除工具
 
