@@ -54,7 +54,7 @@
 
 ## 最终自动化验收
 
-<badge>GitHub Actions 全部通过</badge>
+GitHub Actions 全部通过
 
 - Flag 生成器单元测试：PASS。
 - Manifest、镜像烘焙种子和三个 Challenge Flag Quiz 映射：PASS。
