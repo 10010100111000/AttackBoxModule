@@ -51,3 +51,10 @@
 - 仓库不再设置 `manual_validation`、人工 reviewer 或人工签字状态；源码、题面和 Writeup 核对属于代理执行的工作，不构成独立验收门槛。
 - 本 Lab 的行为验收以独立 HTTP 攻击端、真实目标 Chromium、精确 Flag 回调的专用 E2E 为准。题面/Writeup/报告变更不改变运行行为时，执行结构与 Flag/Manifest/Quiz 一致性检查即可。
 - 此前 #48986671755 暴露 Flag 生成器把 Question 的 answer 也替换的问题；生成器现已限定只更新唯一 `kind: flag` 区块。#48987164721 随后暴露工作流仍把整个 Challenge 的 answer 列表当作只有一个 Flag 的问题；本次修正为仅从唯一 Flag Quiz 提取答案。修复后的专用 E2E 需要在当前分支新提交上通过，才可结项。
+
+
+## Workflow integrity and latest automated acceptance
+
+- The first workflow update left a duplicated tail after the final `Summarize` step, so GitHub could not create a job for run #48989964963. This was a workflow-file syntax/integrity issue, not a Lab exploit failure.
+- Removed the duplicated trailing YAML content in commit `1d2c5b25a83284173505e806fcc12af680eca5a2`. The Alert-specific PR E2E has been triggered again as [#48990090648](https://github.com/10010100111000/AttackBoxModule/actions/runs/48990090648); it is queued, so no new runtime pass is claimed yet.
+- The review branch is synchronized with main `d69686098922beaf6b1acba47a2defcbcb2e3f4f` (`behind_by: 0`). The catalog no longer contains manual reviewer state; automated CI and the actual player-side E2E are the acceptance evidence.
