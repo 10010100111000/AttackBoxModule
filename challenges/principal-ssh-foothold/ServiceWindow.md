@@ -3,20 +3,18 @@ category: Linux Fundamentals
 tags:
   - SSH
   - Credential Reuse
-summary: The deployment service account still needs its quarterly access review.
+summary: Principal 需要核对部署服务账户的访问范围。
 level: medium
 lab: principal
 ---
 
-The Principal employee portal contains information about the people and services that keep the platform running. Continue from the earlier assessment and determine whether the information available to you is sufficient to access the deployment host.
-
-**Access:** HTTP on TCP/8080 and SSH on TCP/22.
+Principal 在员工门户记录平台维护人员和服务信息。请核对部署主机上普通账户的访问权限，提交 User Flag。
 
 ~~~quiz
-title: Principal User Flag
+title: 普通系统用户
 kind: flag
 prompt: |
-  Submit the complete Flag associated with the ordinary deployment-host user stage.
+  提交普通系统用户对应的完整 Flag。
 answer: "TTP{p7m4k2r6v5c3x2n7}"
 match: trim
 ~~~

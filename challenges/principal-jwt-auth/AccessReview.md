@@ -2,16 +2,14 @@
 category: Web Security
 tags:
   - JWT
-summary: The quarterly access review is ready, but the security team cannot find the administrator's final record.
+summary: 季度权限复核即将结束，安全团队仍缺少一份管理审计记录。
 level: medium
 lab: principal
 ---
 
-Principal's IT Security team is preparing its quarterly identity and access review. The employee portal is available again, and the operations team has confirmed that ordinary employee services are working.
+Principal 的员工门户已经恢复运行，但安全团队还缺少季度审计记录。请核对记录的访问范围，提交其中的 Flag。
 
-The security review is still incomplete. The team needs the final audit record from the internal platform before it can close the review.
-
-**Portal:** http://<靶机IP>:8080/
+**员工门户** http://<靶机IP>:8080/
 
 ~~~quiz
 title: 获取身份安全审计记录中的 Flag
