@@ -16,8 +16,6 @@ lab: sau
 
 从公开服务开始检查，确认应用之间的访问边界，并取得目标 Linux 服务账户持有的用户级 Flag。
 
-**访问入口：** `http://<靶机IP>:55555/`
-
 ~~~quiz
 title: 获取监控服务运行账户的 Flag
 kind: flag
