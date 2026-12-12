@@ -14,7 +14,7 @@ BASE 是一家企业对外提供业务展示和文件服务的门户。网站包
 
 你受邀对该系统进行一次安全评估。目前只掌握目标主机的网络访问权限。
 
-请调查目标暴露的服务及其业务功能，检查访问控制和主机安全边界，并分别取得普通用户与系统最高权限阶段的 Flag。
+请调查目标暴露的服务及其业务功能，检查访问控制和主机安全边界，并分别取得 User Flag 和 Root Flag。
 
 ~~~quiz
 title: 识别登录比较函数
@@ -75,7 +75,7 @@ match: trim
 title: 获取 User Flag
 kind: flag
 prompt: |
-  完成 Web 初始访问并取得普通用户阶段的 Flag，提交完整值。
+  通过 Web 执行上下文读取 User Flag，并提交完整值。
 answer: "TTP{hnssssicuympcbde}"
 match: trim
 hint: |
@@ -119,7 +119,7 @@ match: trim
 title: 获取 Root Flag
 kind: flag
 prompt: |
-  完成主机本地权限提升，提交系统最高权限阶段的完整 Flag。
+  通过本地权限提升取得 Root Flag，并提交完整值。
 answer: "TTP{zo3rnievhwviea3c}"
 match: trim
 hint: |
