@@ -44,7 +44,7 @@ Inspect the result with:
 
     docker inspect -f '{{json .State.Health}}' funnel-lab
 
-The ordinary smoke helper is intended for local diagnostics only. PR consistency checks validate committed release metadata separately from the isolated network acceptance script. The isolated service-boundary job verifies startup, listener scope, peer-network rejection, maintenance-client permissions for ordinary interactive accounts, and authentication configuration syntax without querying business data. The network acceptance test also parses the public fixture documents, checks the expected ordinary account with positive and negative authentication controls, inspects its listener view and verifies the committed database Flag. It does not validate independent candidate identity discovery; see `reports/funnel/review.md` for exact commit-specific evidence.
+For test commands, CI evidence and acceptance scope, see `reports/funnel/review.md`.
 
 ## Implementation notes
 
@@ -54,6 +54,5 @@ The ordinary smoke helper is intended for local diagnostics only. PR consistency
 - `iproute2` provides ordinary users with `ss` for socket diagnostics.
 - PostgreSQL's packaged interactive and data-maintenance clients (`psql`, `pg_dump`, `pg_dumpall`, `pg_restore`) remain installed for initialization and administration. Their actual versioned executables are restricted to root and the postgres group using dpkg-statoverride. Package wrappers may still appear in PATH. This is a tool-availability teaching choice, not an exclusive database access control boundary.
 - SSH password authentication and TCP forwarding are enabled for the intended learning path.
-- FTP email and PDF are recreated training assets based on the supplied walkthrough; they are not claimed to be original HTB assets.
-- Debian's packaged vsftpd version may differ from the version cited by the original walkthrough. This is a service-misconfiguration scenario, not a software-CVE reproduction.
+- FTP assets are generated or copied at build time. Passive FTP requires the documented data-port range.
 

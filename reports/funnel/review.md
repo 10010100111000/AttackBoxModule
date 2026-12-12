@@ -79,3 +79,10 @@ Funnel 0.1.0；保留一台 Lab、一道 Challenge 和一枚既有 Flag。前两
 - 公开资料对照：[zkrnvkf, HTB - Funnel](https://dev.to/zkrnvkf/htb-funnel-4bmn)；[WillSec, HTB Notes: Funnel](https://willsec.hashnode.dev/htb-notes-funnel)（2024-09-07）。参考其教学顺序，不复制正文，不沿用原题地址、版本、终端截图或 Flag。玩家文档不包含第三方平台名称或链接。
 - 提交 `ff076f96306a8745a5bb38df14568d6806756d8b` 补齐关键服务、文件、身份、监听范围及数据库层级的教学叙事；根据当前测试源码和运行断言确认关键事实。用户明确不要求完整交互终端输出；未虚构完整日志。
 - 本轮仅修改文档，不改变运行服务、Flag、Quiz 或权限。独立候选身份发现仍不属于已运行验收范围；人工验收状态不改为 reviewed，不宣称新一轮完整玩家 E2E。
+
+## 第八次修订：交付一致性收尾
+
+- 全局课程 CI [#48910767083](https://github.com/10010100111000/AttackBoxModule/actions/runs/48910767083) 的库存校验已经通过，失败点位于 Funnel 旧式生成器断言：将所有 answer 当作 Flag。全局工作流只调整 Funnel 步骤，复用已有 Flag Quiz 解析、单元测试和只读检查，保留生成测试版本两次的幂等性校验，并逐字节比较 Flag 答案前后的题面文本，确保 Question 不被改变。
+- 依据分类规范补充 Credential Reuse，修正数据库识别与转发提示、匿名 FTP 无密码说明和目标验证表述。全部七个 Quiz 的答案保持不变，仍为六道 Question 与一枚 Flag。
+- README 仅保留运行维护内容。历史验收范围为：发布一致性、服务健康和隔离、普通用户诊断工具权限、文档解析、预期账户正负认证、监听状态、实际数据库访问及发布 Flag 验证。原题 FTP 邮件及 PDF 为重建资产，vsftpd 为 Debian 打包版本，不是特定版本 CVE 复刻。独立账户发现未作为已执行 CI 断言；人工验收由用户自行负责，保留 not_reviewed 字段，不构成此次文档修订阻塞。
+- 最新已确认的实际 E2E 为 9b4e0fb 的 #48907548426；后续仅修改内容、证据和 CI 校验，不要求再次执行完整玩家 E2E。最终工作流检查以新提交的实际结果为准。

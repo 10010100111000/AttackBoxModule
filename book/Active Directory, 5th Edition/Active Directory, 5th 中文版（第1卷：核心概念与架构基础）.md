@@ -34,118 +34,106 @@ Microsoft 充分认识到这些局限性，也深知需要将 NOS 模型重新�
 
 ## 第 2 章 Active Directory 基础
 
-### 2.1. 对象如何存储与标识
+### 2.1. 对象的存储与标识
 
-Active Directory 中存储的数据以分层方式呈现给用户，类似于数据在文件系统中的存储方式。每个条目称为一个*对象*。在结构层面，对象分为两种类型：*容器*和*非容器*。非容器对象也称为*叶节点*。一个或多个容器从根容器以分层方式分支出来。每个容器可以包含叶节点或其他容器。然而，顾名思义，叶节点不能包含任何其他对象。
-
-> [!NOTE]
->
-> 尽管 Active Directory 中的数据以分层方式呈现，但实际上它存储在扁平的数据库行和列中。目录信息树( Directory Information Tree ,DIT)文件是一个可扩展存储引擎( Extensible Storage Engine ,ESE)数据库文件。这回答了“Active Directory 使用 JET 还是 ESE 数据库技术？”这个问题。ESE *就是*一种 JET 技术。
-
-考虑图 2-1中容器和叶节点的父子关系。此树的根有两个子节点：Finance 和 Sales。这两个都是其他对象的容器。Sales 自己有两个子节点：Pre-Sales 和 Post-Sales。图中仅显示 Pre-Sales 容器包含其他子对象。Pre-Sales 容器包含用户、组和计算机对象作为示例。
+Active Directory 中的数据以层次结构的形式呈现给用户，类似于文件系统中的目录结构。每个条目都称为一个*对象*。从结构上看，对象分为两类：*容器*和*非容器*。非容器对象也称为*叶节点*。根容器下面可以分出一个或多个容器分支。每个容器既可以包含叶节点，也可以包含其他容器；顾名思义，叶节点则不能再包含其他对象。
 
 > [!NOTE]
 >
-> 用户、组和计算机对象实际上是容器，因为它们可以包含打印机等其他对象。然而，在诸如此类的域图中，它们通常不会绘制为容器。
+> 尽管 Active Directory 中的数据以层次结构的形式呈现，但实际存储方式并不是树形文件结构，而是数据库中的行和列。目录信息树（Directory Information Tree，DIT）文件是一个可扩展存储引擎（Extensible Storage Engine，ESE）数据库文件。这也回答了“Active Directory 使用 JET 还是 ESE 数据库技术？”这个问题：ESE 本身就是 JET 技术的一种。
 
-这些子节点中的每一个都以 Pre-Sales 容器为父节点。图 2-1表示 Active Directory 中称为*域*的内容。
+图 2-1 展示了容器与叶节点之间的父子关系。树的根节点有两个子节点：Finance 和 Sales。它们都是可以容纳其他对象的容器。Sales 下面还有两个子节点：Pre-Sales 和 Post-Sales。图中只展开了 Pre-Sales 容器，展示其中包含的用户、组和计算机对象。
 
+> [!NOTE]
+>
+> 从目录对象的实际结构来看，用户、组和计算机对象也可以作为容器，因为它们能够包含打印机等其他对象。不过，在这类域结构图中，通常不会将它们绘制为容器。
 
-
+图中这些子对象的父对象都是 Pre-Sales。图 2-1 所示的这种层次结构，就是 Active Directory 中的一个*域*。
 
 ![A hierarchy of objects](./image/2.%20Active%20Directory%20Fundamentals/httpatomoreillycomsourceoreillyimages1663327.png.webp)
 
-
 图 2-1. 对象层次结构
 
-在 Active Directory 中最常创建的容器类型是组织单位( Organizational Unit ,OU)，但还有其他类型，例如称为“container”的类型。它们各有其用途，我们稍后会展示，但我们将最频繁使用的是组织单位。
+Active Directory 中最常用的容器类型是组织单位（Organizational Unit，OU）。此外，还有一种名为 `container` 的容器类型。不同类型的容器各有用途，本书后续会介绍它们之间的区别；在日常管理中，最常使用的是组织单位。
 
 #### 对象的唯一标识
 
-在 Active Directory 中可能需要存储数百万个对象，因此每个对象都必须能够被唯一地定位和标识。为此，**系统会在创建对象时为其分配一个全局唯一标识符( Globally Unique Identifier ,GUID)**。这个 128 位的数字是 Microsoft 对 Digital Equipment Corporation 提出的通用唯一标识符( Universally Unique Identifier ,UUID)概念的具体实现。人们常误以为 UUID/GUID 能够保证唯一，事实并非如此；只能说在公元 3400 年之前，该数字出现重复的概率在统计学上微乎其微。在 GUID 创建 API 函数的文档中，Microsoft 称："To a very high degree of certainty, this function returns a unique value."（此函数能以极高的确定性返回一个唯一值。）无论对象在目录信息树( Directory Information Tree ,DIT)中是被重命名还是被移动，其 GUID 都会一直伴随该对象，直到对象被删除。在多域林中跨域移动对象时，对象的 GUID 同样会保留。
+Active Directory 可能需要存储数百万个对象，因此必须能够唯一定位和识别每个对象。为此，系统会在创建对象时为其分配一个全局唯一标识符（Globally Unique Identifier，GUID）。GUID 是一个 128 位数值，是 Microsoft 对 Digital Equipment Corporation 提出的通用唯一标识符（Universally Unique Identifier，UUID）概念的具体实现。
 
-使用 Microsoft 活动目录迁移工具( Active Directory Migration Tool ,ADMT)等工具跨林移动安全主体时，不会保留对象的 GUID。
+尽管名称中包含“唯一”，UUID/GUID 并不能从数学上保证绝不重复。更准确地说，在公元 3400 年之前，出现重复值的概率在统计意义上微乎其微。Microsoft 在 GUID 创建 API 的文档中也采用了谨慎的表述：“To a very high degree of certainty, this function returns a unique value.”（该函数以极高的确定性返回一个唯一值。）
 
-尽管对象的 GUID 具有很强的持久性，但它不易记忆，也不基于目录层次结构。因此，另一种引用对象的方式——可分辨名称( Distinguished Name ,DN)——更为常用。
+对象在目录信息树（DIT）中被重命名或移动时，其 GUID 都会保持不变，直到对象被删除。在同一林中的不同域之间移动对象时，GUID 也会保留。
+
+如果使用 Microsoft Active Directory Migration Tool（ADMT）等工具将安全主体从一个林迁移到另一个林，则不会保留原对象的 GUID。
+
+GUID 虽然稳定且持久，但不便于记忆，也不体现对象在目录中的层次位置。因此，引用对象时还经常使用另一种名称：可分辨名称（Distinguished Name，DN）。
 
 ##### 可分辨名称
 
-Active Directory 中的层次路径称为可分辨名称，可用于唯一地引用对象。可分辨名称在 LDAP 标准中定义，用于引用目录中的任意对象。
+Active Directory 中用于表示对象层次位置的路径称为可分辨名称（DN）。DN 按照 LDAP 标准定义，可用于唯一引用目录中的对象。
 
-Active Directory 对象的可分辨名称通常使用 LDAP 标准中定义的语法和规则来表示。下面来看看指向 图 2-1 中根目录的路径是什么样子：
-
+Active Directory 对象的 DN 遵循 LDAP 标准规定的语法。先来看图 2-1 中域根的 DN：
 
 ```
 dc=mycorp,dc=com
 ```
 
-
-在前面的可分辨名称中，域根 *mycorp.com* 的表示方式是用逗号分隔各个部分，并在每个部分前加上字母 "dc"。如果该域名为 *mydomain.mycorp.com*，则根的可分辨名称如下所示：
-
+上面的 DN 使用逗号分隔各个组成部分，并在每个部分前加上 `dc`。如果域名是 *mydomain.mycorp.com*，那么域根的 DN 就是：
 
 ```
 dc=mydomain,dc=mycorp,dc=com
 ```
 
-`dc` 代表 *域组件* ，用于指定域或应用程序分区对象。应用程序分区将在第 4 章中介绍。
+`dc` 代表*域组件*（domain component），用于指定域或应用程序分区对象。应用程序分区将在第 4 章中介绍。
 
-*相对可分辨名称* (RDN) 是用于在目录中唯一引用其父容器内对象的名称。例如，这是 *mycorp.com* 域中 Users 容器内默认 Administrator 账户的 DN：
-
+*相对可分辨名称*（Relative Distinguished Name，RDN）用于在父容器范围内唯一引用其中的对象。例如，*mycorp.com* 域的 Users 容器中，默认 Administrator 账户的 DN 是：
 
 ```
 cn=Administrator,cn=Users,dc=mycorp,dc=com
 ```
 
-
-这是该用户的 RDN：
-
+该用户的 RDN 则是：
 
 ```
 cn=Administrator
 ```
 
+RDN 只需在其父容器中保持唯一即可。目录中可以存在多个 `cn=Administrator` 对象，但它们必须位于不同的父容器中；同一个 Users 容器内不能存在两个 RDN 都为 `cn=Administrator` 的对象。
 
-RDN 在其所在容器内必须始终唯一。目录中允许存在两个 `cn=Administrator` 对象；但是，它们必须位于不同的父容器中。在 Users 容器中不能有两个 RDN 为 `cn=Administrator` 的对象。
-
-DN 由名称和前缀组成，二者通过等号 (=) 分隔。另一个您将会非常熟悉的前缀是 `ou`，它代表组织单位。以下是一个示例：
-
+DN 中的名称与前缀通过等号（`=`）分隔。另一个常见前缀是 `ou`，代表组织单位。下面是一个示例：
 
 ```
 cn=Keith Cooper,ou=Northlight IT Ltd,dc=mycorp,dc=com
 ```
 
-
-所有 RDN 都使用前缀来指示所引用对象的类。任何没有特定字母代码的对象类都使用默认的 `cn`，它代表通用名称。表 2-1 提供了目录服务器实现中最常见属性类型的完整列表。该列表来自 RFC 2253《轻量级目录访问协议 (v3)：可分辨名称的 UTF-8 字符串表示》，全文可在 http://www.ietf.org/rfc/rfc2253.txt 找到。
+RDN 使用前缀表示所引用对象的属性类型。对于没有专用字母代码的对象类，通常使用默认前缀 `cn`，即通用名称（Common Name）。表 2-1 列出了目录服务实现中最常见的属性类型。该列表来自 RFC 2253《轻量级目录访问协议（v3）：可分辨名称的 UTF-8 字符串表示》，完整内容可参阅 http://www.ietf.org/rfc/rfc2253.txt。
 
 表 2-1. RFC 2253 中的属性类型
 
-| 键       | 属性                     |
-| -------- | ------------------------ |
-| `CN`     | 通用名称                 |
-| `L`      | 地点名称                 |
-| `ST`     | 州或省名称               |
-| `O`      | 组织名称                 |
-| `OU`     | 组织单位名称             |
-| `C`      | 国家名称                 |
-| `STREET` | 街道地址                 |
-| `DC`     | 域组件                   |
-| `UID`    | 用户 ID                  |
+| 键       | 属性       |
+| -------- | ---------- |
+| `CN`     | 通用名称   |
+| `L`      | 地点名称   |
+| `ST`     | 州或省名称 |
+| `O`      | 组织名称   |
+| `OU`     | 组织单位名称 |
+| `C`      | 国家名称   |
+| `STREET` | 街道地址   |
+| `DC`     | 域组件     |
+| `UID`    | 用户 ID    |
 
-Active Directory 支持使用 `CN`、`L`、`O`、`OU`、`C` 和 `DC`。在大多数情况下使用 `CN` 或 `OU`。
+Active Directory 支持使用 `CN`、`L`、`O`、`OU`、`C` 和 `DC`。在实际使用中，最常见的是 `CN` 和 `OU`。
 
 ##### 示例
 
-再次回顾图 2-1。如果所有容器都是组织单位( Organizational Unit ,OU),那么售前和售后的可分辨名称( Distinguished Name ,DN)如下所示:
-
+再次来看图 2-1。假设图中的所有容器都是组织单位（OU），那么 Pre-Sales 和 Post-Sales 的 DN 分别如下：
 
 ```
 ou=Pre-Sales,ou=Sales,dc=mycorp,dc=com
 ou=Post-Sales,ou=Sales,dc=mycorp,dc=com
 ```
 
-
-如果想在售前 OU 中指定名为 Richard Lang 的用户、名为 My Group 的组以及名为 PC1 的计算机,则应使用以下内容:
-
+如果要在 Pre-Sales OU 中分别引用名为 Richard Lang 的用户、名为 My Group 的组，以及名为 PC1 的计算机，则可以使用以下 DN：
 
 ```
 cn=Richard Lang,ou=Pre-Sales,ou=Sales,dc=mycorp,dc=com
@@ -153,7 +141,7 @@ cn=My Group,ou=Pre-Sales,ou=Sales,dc=mycorp,dc=com
 cn=PC1,ou=Pre-Sales,ou=Sales,dc=mycorp,dc=com
 ```
 
-### 2.2. 构建基块
+### 2.2. Active Directory 的基本组成
 
 在介绍了对象的结构与引用方式之后，接下来我们来看 Active Directory 背后的核心概念。
 
@@ -172,7 +160,7 @@ mycorp.com
 └── americas.mycorp.com
 ```
 
-这里，`europe.mycorp.com`、`asia.mycorp.com` 和 `americas.mycorp.com` 都作为 `mycorp.com` 的子域加入，因此共同构成一棵以 `mycorp.com` 为根域的域树。即一棵完整的域树。即使整个环境中只有一个域，它仍然构成一棵域树，只不过这棵域树中只有一个域。
+这里，`europe.mycorp.com`、`asia.mycorp.com` 和 `americas.mycorp.com` 都是 `mycorp.com` 的子域，它们共同构成一棵以 `mycorp.com` 为根域的域树。即使整个环境中只有一个域，也可以将它视为一棵仅包含一个域的域树。
 
 
 
@@ -180,9 +168,9 @@ mycorp.com
 ![The mycorp.com domain tree](./image/2.%20Active%20Directory%20Fundamentals/httpatomoreillycomsourceoreillyimages1663328.webp)
 
 
-图2-2. mycorp.com域树
+图 2-2. mycorp.com 域树
 
-域树简化了资源的管理和访问,因为域树中的所有域都通过*传递信任( Transitive Trust )*隐式地相互信任。在传递信任中,如果域 A 信任域 B,且域 B 信任域 C,则意味着域 A 也信任域 C。图 2-3展示了这一点。更简单地说,*asia.mycorp.com* 的管理员可以允许域树中的任何用户访问其希望开放的 Asia 域中的任何资源。访问资源的用户不必位于同一个域中。
+域树之所以能够简化资源管理与访问，是因为树中的域通过*传递信任（Transitive Trust）*建立了相互信任的关系。如果域 A 信任域 B，而域 B 又信任域 C，那么域 A 也可以通过传递信任接受域 C 的身份验证结果。图 2-3 展示了这种关系。以 `asia.mycorp.com` 为例，该域的管理员可以向同一域树中其他域的用户授予资源访问权限，用户不必与资源位于同一个域中。
 
 
 
@@ -194,21 +182,21 @@ mycorp.com
 
 
 
-信任关系( Trust Relationship )不会危及安全；它们只是为允许访问资源创造条件。实际访问权限仍必须由管理员授予。因此，应避免在资源上向 Everyone 或 Authenticated Users 授予访问权限。一旦建立信任，受信任域中的每个人也将能够访问这些资源。
+信任关系（Trust Relationship）本身并不会自动授予资源访问权限，它只是为跨域访问建立必要的条件。实际访问权限仍由管理员配置。因此，在建立信任关系的环境中，需要谨慎向 Everyone 或 Authenticated Users 等范围较广的主体授予权限，否则受信任域中的用户也可能获得相应的访问权限。
 
 
 
 #### 林
 
-现在您已经了解什么是域树( Domain Tree )，我们可以继续介绍 Active Directory 结构的下一部分：林( Forest )。域树是域的集合，而林是一个或多个域树的集合。这些域树共享同一个架构( Schema )和配置容器( Configuration Container )，并且这些域树整体上通过传递信任( Transitive Trust )连接在一起。只要创建一个域，就形成了一个林。如果向初始域树添加任何域，或添加新的域树，仍然只有一个林。
+理解了域树（Domain Tree）之后，就可以进一步认识 Active Directory 的另一层结构：林（Forest）。域树由一个或多个域组成，林则由一个或多个域树组成。同一林中的域树共享同一套架构（Schema）和配置容器（Configuration Container），并通过传递信任相互连接。创建第一个域时，就已经形成一个林。之后，无论是在原有域树中添加子域，还是创建新的域树，只要它们加入现有林，整个环境仍然属于同一个林。
 
-林以创建的第一个域命名，该域也称为*林根域( Forest Root Domain )*。林根域很重要，因为它具有特殊属性。
+林以最初创建的域命名，这个域称为*林根域（Forest Root Domain）*。林根域具有一些特殊属性，因此在林的设计和管理中具有重要地位。
 
 > [!WARNING]
 >
 > 在 Active Directory 中，永远不能删除林根域。如果尝试删除，林将被彻底破坏且无法恢复。在 Windows Server 2003 及更新版本的 Active Directory 中，可以重命名林根域，但不能更改其作为林根域的状态，也不能让其他域成为根域。
 
-继续介绍 Mycorp 时，我们发现它有一家名为 Othercorp 的子公司。分配给 Othercorp 并供其使用的 DNS 域名是 *othercorp.com*。对于 Othercorp，只需将 *othercorp.com* 树的根创建为现有林的成员；这样，*othercorp.com* 和 *mycorp.com* 便可以共存并共享资源，如图 2-4所示。包含 *mycorp.com* 和 *othercorp.com* 域树的林称为 *mycorp.com* 林，其中 *mycorp.com* 是林根域。
+继续使用 Mycorp 的例子。假设 Mycorp 还有一家名为 Othercorp 的子公司，使用独立的 DNS 域名 `othercorp.com`。可以在现有林中创建以 `othercorp.com` 为根的新域树，使 `othercorp.com` 与 `mycorp.com` 两棵域树共存于同一个林，并在权限允许的情况下共享资源，如图 2-4 所示。这个包含两棵域树的林仍称为 `mycorp.com` 林，其中 `mycorp.com` 是林根域。
 
 
 
@@ -222,33 +210,35 @@ mycorp.com
 >
 > 虽然可以在一个林( Forest )中配置多个域树( Domain Tree )，但在实施此类配置之前，应认真考虑其所有影响。在进行故障排除时，如果正在处理域( Domain ) *othercorp.com* 中的问题，而该林的配置信息却保存在分区 `cn=configuration,dc=mycorp,dc=com` 中，就可能会造成混乱。当引入不熟悉该实现方式的外部资源时，尤其如此。
 
-虽然创建多域树林( Multitree Forest )有正当理由，但我们建议您尽可能简化 Active Directory 设计，并限制为一个域树和尽可能少的域。
+虽然某些场景确实需要在同一个林中部署多棵域树（Multitree Forest），但作者建议尽量简化 Active Directory 的设计，优先使用单棵域树，并尽可能减少域的数量。
 
-新林设计的最佳实践几乎始终是单域林( Single-Domain Forest )。我们在此概述了设计林时的各种多域选项，但通常不建议采用这些选项（包括空根( Empty Root )）。
+对于新建的林，作者通常建议采用单域林（Single-Domain Forest）。本书虽然介绍了多域林的各种设计方案，但一般不建议在没有明确需求时采用这些方案，包括空根域（Empty Root）设计。
 
-各个公司通常会实施自己的林。如果 Othercorp 选择将其 Active Directory 作为单独的林进行部署，则需要在 Mycorp 和 Othercorp 之间使用林信任( Forest Trust )，以便在两个公司之间提供无缝的资源访问。
+不同公司通常会部署各自独立的林。如果 Othercorp 选择建立独立的 Active Directory 林，则可以在 Mycorp 与 Othercorp 之间建立林信任（Forest Trust），为两个公司之间的资源访问提供必要的信任关系。
 
-林信任允许管理员在两个林根域( Forest Root Domain )之间创建单个可传递的单向或双向信任。此信任允许一个林中的所有域信任另一个林中的所有域，反之亦然。
+林信任允许管理员在两个林的林根域之间建立一条可传递的单向或双向信任关系。信任可以延伸至两个林中的各个域；是否双向信任，则取决于所建立的林信任方向。
 
-如果您的业务部门( Business Unit )相互独立，并且实际上希望彼此隔离，则不得将它们合并到单个林中。如果只是为每个业务部门提供各自的域，这些业务部门会觉得自己是自主的且彼此隔离。但是，在 Active Directory 中，这种级别的自主性和隔离只能通过单独的林来实现。如果您需要遵守法规或法律隔离要求，也是如此。最后，一些组织选择将 Microsoft Exchange 部署在单独的资源林( Resource Forest )中，以便处理单独的管理结构和管理需求。
+如果各业务部门（Business Unit）相互独立，并且需要实现真正的安全隔离，就不应将它们合并到同一个林中。为每个部门分别创建域，虽然可以提供一定程度的管理自主性，却不等于它们之间具备独立林所提供的隔离边界。如果组织需要满足法规或法律上的隔离要求，也需要考虑这一点。此外，一些组织会将 Microsoft Exchange 部署在单独的资源林（Resource Forest）中，以满足独立的管理架构和管理需求。
 
-#### 组织单位( Organizational Unit ,OU)
+#### 组织单位（OU）
 
-在介绍完 Active Directory 的大规模视图（域( Domain )、树( Tree )和林( Forest )）后，现在我们来讨论小规模视图。查看 Active Directory 域内部时，你会看到对象的层次结构。该层次结构由可充当容器( Container )的对象和不能充当容器的对象组成。为容纳对象而创建的主要容器类型称为组织单位(OU)。另一种容器类型实际上称为*容器*，也可用于存储对象和容器的层次结构。
+前面从整体上介绍了域、域树和林，下面进一步观察单个域的内部结构。域内的目录对象按照层次结构组织，其中既有可以包含其他对象的容器对象（Container Object），也有不能包含其他对象的叶节点。最常用来组织目录对象的容器类型是组织单位（Organizational Unit，OU）。此外，还有一种对象类直接称为 `container`，同样可以容纳其他对象及下级容器。
 
-尽管二者都能包含庞大的容器和对象层次结构，但组织单位可以对其应用组策略( Group Policy )。（有关组策略的详细信息，请参阅第 11 章。）因此，OU 通常几乎专用于在域内构建对象层次结构。
+这两种对象都可以用于构建层次结构，但 OU 还支持链接组策略（Group Policy），而普通 `container` 对象不支持这一功能（有关组策略的详细说明，请参阅第 11 章）。因此，在域内设计用于日常管理的对象层次结构时，通常优先使用 OU。
 
-让我们用一个示例来说明。假设你是 图 2-2 中 *asia.mycorp.com* 域的管理员。该域中有 500 个用户和 500 个计算机账户。多数日常账户和计算机管理都非常简单，但制造部门目前正在进行重组和大规模招聘；人员不断调入或从外部聘用。你希望授予该组对用户对象的有限自治权，允许其中一位高级管理员管理该组在树中的相应部分。不需要完全隔离安全性，并且制造部门所在的树也不够大，不值得再创建一个域并管理其关联的域控制器( Domain Controller ,DC)。你可以改为在层次结构中创建一个名为 Manufacturing 的组织单位。然后，授予高级工程师对该组织单位的权限，以便在 Manufacturing OU 中创建和删除账户、更改密码以及创建其他组织单位。显然，授予该高级工程师的权限应经过适当调整，使其只能控制该组织单位，而不能控制整个 *asia.mycorp.com* 域树。你可以手动完成此操作，也可以使用控制委派向导( Delegation of Control Wizard )来委派控制，第 16 章将对此进行更深入的讨论。
+例如，假设你负责管理图 2-2 中的 `asia.mycorp.com` 域。这个域包含 500 个用户账户和 500 个计算机账户。平时的账户和计算机管理工作并不复杂，但制造部门正在进行重组和大规模招聘，不断有员工从其他部门调入或从外部入职。你希望为该部门提供有限的管理自主性，允许其中一名高级管理员自行管理部门对应的目录对象。
+
+由于制造部门不需要完全独立的安全边界，规模也不足以专门为它建立一个域并维护相应的域控制器，因此可以在现有域中创建名为 Manufacturing 的 OU。随后，向该高级工程师委派管理这个 OU 所需的权限，使其能够在 Manufacturing OU 中创建和删除账户、更改密码以及创建下级 OU。委派权限时需要明确其作用范围，使该工程师只能管理相应的 OU，而不能管理整个 `asia.mycorp.com` 域。可以手动配置这些权限，也可以使用控制委派向导（Delegation of Control Wizard）。第 16 章将进一步讨论权限委派。
 
 安装 Active Directory 域时，系统会自动创建许多默认容器( Container )和组织单位( Organizational Unit ,OU)，包括 Users 和 Computers 容器以及 Domain Controllers OU。如果尝试新建容器，你会发现，在 Active Directory 用户和计算机( Active Directory Users and Computers ,ADUC) MMC 管理单元中并没有相应的选项。对于组织( Organization )、位置( Locality )和国家/地区( Country )容器对象也是如此。这是有意设计的；在几乎所有情况下，你都应创建组织单位，而不是容器。可以通过脚本和其他 LDAP 工具创建其他类型的容器，但通常并无必要。因此，本书通篇在建议于域内创建层次结构时，始终推荐使用组织单位。毕竟，组织单位只是容器的超集。容器能做的任何事情，组织单位都能做。
 
 #### 全局编录
 
-全局编录( Global Catalog ,GC) 是 Active Directory 中非常重要的一部分，因为它用于执行全林搜索。顾名思义，全局编录是林中所有对象的编录，其中包含每个对象的一部分属性。可以通过端口 3268 上的 LDAP 或端口 3269 上的 LDAP/SSL 访问 GC。全局编录是只读的，不能直接更新。
+全局编录（Global Catalog，GC）是 Active Directory 用于全林搜索的重要机制。顾名思义，它提供了整个林中目录对象的编录，其中包含每个对象的一部分属性。客户端可以通过端口 3268 使用 LDAP 查询全局编录，也可以通过端口 3269 使用 SSL 保护的 LDAP 连接。全局编录的查询接口是只读的，不能通过它直接更新目录对象。
 
-在多域林中，通常首先需要对 GC 执行查询，以定位目标对象。然后，如果要访问对象上可用的所有属性，可以针对该对象所在域的域控制器( Domain Controller ,DC) 执行更定向的查询。
+在多域林中，如果事先不知道对象位于哪个域，可以先查询全局编录，确定目标对象的位置。如果还需要读取全局编录中未包含的其他属性，再向对象所属域的域控制器发起查询。
 
-全局编录中可用的属性是*部分属性集( partial attribute set ,PAS)*的成员。可以使用 Active Directory 架构管理单元等工具，或直接在架构中修改该属性的 `attributeSchema` 对象，来向 PAS 添加属性或从中移除属性。
+全局编录中可用的这组属性称为*部分属性集（Partial Attribute Set，PAS）*。管理员可以通过 Active Directory 架构管理单元等工具，或者修改相应的 `attributeSchema` 对象，将属性加入 PAS 或从 PAS 中移除。
 
 > [!NOTE]
 >
@@ -256,20 +246,24 @@ mycorp.com
 
 #### FSMO 角色
 
-尽管 Active Directory 是一种多主机目录,但在某些情况下,某些功能只能由单台域控制器( Domain Controller ,DC )执行。此时,Active Directory 会指定一台服务器充当这些功能的主机。共有五种此类功能只能在一台服务器上执行。负责某一特定功能或角色的服务器,称为灵活单主机操作( Flexible Single Master Operator ,FSMO ,读作"fizmo")角色持有者。
+Active Directory 采用多主复制，但并非所有目录操作都适合由多台域控制器同时执行。某些需要集中协调的操作只能由指定的域控制器负责，以避免产生难以解决的冲突。这些职责统称为灵活单主机操作（Flexible Single Master Operations，FSMO），承担某项职责的域控制器称为相应的操作主机角色持有者。
 
-这五种角色中,有三种存在于每个域中,另外两种适用于整个林。如果林中有四个域,则共有 14 个 FSMO 角色:
+AD 定义了五类 FSMO 角色，其中三类以域为作用范围，另外两类以林为作用范围。因此，一个包含四个域的林共有 14 个 FSMO 角色实例：
 
 - 2 个林范围的 FSMO
 - 4 组、每组 3 个域范围的 FSMO
 
-不同角色持有者的数量可能千差万别,具体取决于是不是由同一台 DC 承担多个角色——这种情况十分常见。
+角色实例的数量与实际承载这些角色的域控制器数量并不相同。一台 DC 可以同时承担多个 FSMO 角色，这在实际部署中十分常见。
+
+![FSMO 角色的作用范围](./image/diagrams/fsmo-role-scope.svg)
+
+*补充示意图：林级角色每个林各一个；域级角色每个域各一个。一台 DC 可以承担多个角色。*
 
 各种 FSMO 角色如下:
 
 - **架构主机(林范围)**
 
-  架构主机角色的持有者,是唯一有权更新架构的域控制器。其他任何服务器都无法处理架构更改。如果尝试在不持有架构主机 FSMO 的 DC 上更新架构,该 DC 将返回一个指向架构主机角色持有者的参照。默认情况下,架构主机角色的持有者是林中第一台提升为域控制器的服务器。
+架构主机（Schema Master）负责处理对架构命名上下文的修改。整个林只有一台 DC 承担这一职责，架构更新完成后，再通过目录复制传播到其他 DC。如果客户端向非架构主机提交架构修改请求，服务器可以返回指向角色持有者的引用。建立新林时，默认由林中的第一台域控制器承担此角色。
 
 - **域命名主机(林范围)**
 
@@ -277,23 +271,23 @@ mycorp.com
 
 - **PDC 仿真器(域范围)**
 
-出于向后兼容的需要,必须有一台 Active Directory DC 充当 Windows NT 主域控制器( Primary Domain Controller ,PDC)。该服务器同时充当 Windows NT 主浏览器,并作为早期版本客户端( down-level client )的 PDC。尽管 PDC 承担着非常重要的旧版功能,但不要误以为在移除所有旧客户端后它就不再重要。
+PDC 仿真器（PDC Emulator）最初用于兼容 Windows NT 的主域控制器（Primary Domain Controller，PDC）及旧版客户端、主浏览器等机制。即使环境中已不再使用这些旧系统，PDC 仿真器仍承担现代 AD 所需的重要职责。
 
-PDC 仿真器还承担其他重要功能:其一,它负责维护所有账户的最新密码。为此,其他 DC 只要发现账户密码发生更改,就会立即直接转发给 PDC。此功能的意义在于支持 PDC 链接( PDC Chaining )功能。当账户尝试进行身份验证,而本地 DC 认为所提供的密码不正确时,就会发生 PDC 链接。此时本地 DC 会将身份验证请求“链接”到 PDC,以确认 PDC 是否认可该密码。
+密码更新的优先复制是 PDC 仿真器的重要职责之一。当可写 DC 处理账户密码修改时，会优先尝试将新密码通知 PDC 仿真器。如果另一台 DC 在身份验证时发现用户提供的密码与本地副本不符，可以向 PDC 仿真器进一步验证，以减少密码尚未完成复制所造成的登录失败。这种行为通常称为 PDC 链接（PDC Chaining）。PDC 并不是普通密码修改的唯一入口，网络中断或相关配置也可能影响这一过程。
 
 > [!NOTE]
 >
 > 通过将 `AvoidPdcOnWan` 注册表值设置为 `1`,可以禁用 PDC 链接,以及跨 Active Directory 站点边界向 PDC 转发密码的相应行为。该值位于注册表项 `HKLM\SYSTEM\CurrentControlSet\Services\Netlogon\Parameters` 中。如果怀疑 PDC 链接未正常工作,请确认未配置此注册表值。有关该注册表设置的详细信息,请参阅[此链接](http://support.microsoft.com/kb/225511)。
 
-PDC 还是大多数组策略管理工具的目标服务器。这样可降低不同管理员同时在不同 DC 上以不同方式修改同一策略的可能性。PDC 的另一项功能是:每个域中的 PDC 均为该域的主要时间源,而林根域的 PDC 则是整个林的主要时间源。第 16 章中介绍的 *AdminSDHolder* 进程同样在 PDC 仿真器上运行。最后,PDC 仿真器负责授权域控制器克隆操作。有关域控制器克隆的详细信息,请参阅第 9 章。
+许多组策略管理工具默认连接 PDC 仿真器，以降低管理员在不同 DC 上并发修改同一 GPO 所导致的冲突。PDC 仿真器还承担域时间同步层次结构中的重要职责，其中林根域的 PDC 仿真器通常位于整个林的时间同步层次结构顶端。受保护账户的 AdminSDHolder 权限维护过程及 Windows Server 2012 引入的域控制器克隆机制也涉及 PDC 仿真器，分别见第 16 章和第 9 章。
 
 - **RID 主机(域范围)**
 
-每个域都有一个*相对标识符*( Relative Identifier ,RID)主机。域中的每个安全主体都有一个*安全标识符*( Security Identifier ,SID),该标识符由若干组成部分构成,其中就包含 RID。系统借助 SID 在安全权限中唯一标识该对象。在某种程度上,SID 类似于每个对象都拥有的全局唯一标识符( Globally Unique Identifier ,GUID),但 SID 只分配给启用了安全功能的对象,并且仅用于安全验证目的。有关 SID 的详细信息,请参阅侧栏安全标识符( SID )中包含哪些内容?。您可以使用安全账户管理器( Security Accounts Manager ,SAM)账户名或用户主体名称( User Principal Name ,UPN)登录或进行身份验证以引用某个对象,但系统在执行授权功能时,始终通过 SID 来引用您。
+每个域拥有一个相对标识符主机（Relative Identifier Master，RID Master）。域用户、组和计算机等安全主体通过安全标识符（SID）在身份验证及授权过程中被识别。域 SID 与 RID 共同构成域安全主体的 SID。与用于标识目录对象的 GUID 不同，SID 用于表示安全身份。尽管用户可以使用 SAM 账户名或 UPN 登录，授权检查使用的仍是相应安全主体的 SID。
 
-在域中,SID 必须在整个域范围内保持唯一。由于每个 DC 都能创建启用了安全功能的对象,因此必须存在某种机制,确保绝不会创建出两个完全相同的 SID。为避免发生冲突,RID 主机维护着一个大型的唯一 RID 值池。当有 DC 加入网络时,会从 RID 池中为其分配 500 个值的子集供其专用。每当 DC 需要创建 SID 时,它便从自己的 RID 池中取用下一个可用值,从而创建出具有唯一值的 SID。
+为避免不同可写 DC 在独立创建安全主体时分配相同的 SID，RID 主机统一管理域内 RID 的分配范围，并向各 DC 发放互不重叠的 RID 池。默认分配块通常为 500 个 RID。可写 DC 创建安全主体时，从已分配的 RID 池取得尚未使用的 RID，并与域 SID 组合，形成该安全主体的 SID。
 
-通过这种方式,RID 主机可确保域中所有 SID 都使用唯一的 RID 值。当某台 DC 的 RID 池降至可用池大小的 50% 时,该 DC 会联系 RID 主机再获取一组 RID 值。之所以不将阈值设为 0,是为了确保在 RID 主机短暂无法为其他 DC 提供服务时,不会立即影响对象的创建。RID 主机本身负责生成并维护整个域范围内的唯一值池。
+当本地 RID 池逐渐耗尽时，DC 会在现有池完全用尽之前向 RID 主机申请新的分配块。预先申请可以降低 RID 主机短暂不可用对账户创建的影响。如果 DC 已用尽可用 RID 且无法联系 RID 主机，它就不能继续创建需要分配域 SID 的新安全主体。
 
 > [!NOTE]
 >
@@ -302,17 +296,17 @@ PDC 还是大多数组策略管理工具的目标服务器。这样可降低不�
 
 ##### 安全标识符( SID )中包含哪些内容?
 
-许多 Windows 管理员都知道 SID 是什么:一种用于标识受托人或安全主体的唯一可变长度标识符。但是,很少有人了解 SID 究竟由哪些组件构成。花一点时间了解 SID 的组成方式,或许有助于管理员理解 Windows 安全性的底层原理。
+SID 是用于标识安全主体或受托人的可变长度标识符。了解 SID 的字段结构，有助于理解 Windows 如何表示身份，以及系统如何在访问控制过程中匹配这些身份。
 
-Windows SID 通常由 2 个固定字段和最多 15 个附加字段组成,所有字段之间均用短横线分隔,如下所示:
+SID 的字符串表示由版本号、标识符颁发机构以及最多 15 个子颁发机构值组成，各部分以连字符分隔，如下所示：
 
 `S-v-id-s1-s2-s3-s4-s5-s6-s7-s8-s9-s10-s11-s12-s13-s14-s15`
 
-第一个固定字段( `v` )描述 SID 结构的版本。Microsoft 从未更改过该字段,因此它始终为 1。
+第一个字段 `v` 表示 SID 结构的修订版本，Windows 当前使用的版本值为 1。
 
-第二个固定字段( `id` )称为*标识符颁发机构*( Identifier Authority )。在 Windows 域和 Windows 计算机中,它唯一标识所涉及的颁发机构,例如 NULL(0)、World(1)、Local(2)、NT Authority(5)等。
+第二个字段 `id` 表示标识符颁发机构（Identifier Authority），例如 Null Authority（0）、World Authority（1）、Local Authority（2）和 NT Authority（5）。
 
-接下来的 15 个字段( `s1` – `s15` )并非每个 SID 都必须具备;事实上,大多数 SID 只填充了其中少数几个字段。这些附加字段称为*子颁发机构*( Sub-Authority ),用于帮助唯一标识所引用的对象。大多数 SID 上的最后一个子颁发机构通常称为 RID。域或计算机正是通过递增该值来创建唯一的 SID。
+`s1` 至 `s15` 表示可变数量的子颁发机构（Subauthority）。对于常见的域账户 SID，最后一个子颁发机构值就是相对标识符（RID），用于在同一域 SID 所表示的范围内区分不同安全主体。并非所有 SID 都具有域账户 SID 的结构。
 
 掌握这些信息后,您就可以查看诸如 `S-1-5-10` 这样的 SID,并判断出它是由 NT Authority 颁发的版本 1 SID。该 SID 很特殊,称为*已知安全标识符*( Well-Known SID ),表示 *NT Authority\Self*。另一个已知 SID 是 `S-1-1-0`,它是版本 1 的 World SID,表示 *Everyone*。
 
@@ -322,29 +316,29 @@ Windows SID 通常由 2 个固定字段和最多 15 个附加字段组成,所有
 
 基础结构主机( Infrastructure Master )用于维护对其他域中对象的引用，这些引用称为*幻影*( Phantom )。如果域 B 的三个用户是域 A 中某个组的成员，则域 A 上的基础结构主机将用于维护对幻影域 B 用户成员的引用。这些幻影无法通过常规方式进行管理，甚至不可见；它们是为保持一致性而采用的一种实现构造。基础结构主机的灵活单主机操作( Flexible Single Master Operations ,FSMO)角色所有者用于在幻影所引用的对象在其所属域中发生更改或移动时，持续维护这些幻影。当一个域中的对象引用另一个域中的对象时，它会通过全局唯一标识符( Globally Unique Identifier ,GUID)、安全标识符( Security Identifier ,SID)（用于引用安全主体( Security Principal )）以及被引用对象的可分辨名称( Distinguished Name ,DN)来表示该引用。基础结构主机 FSMO 角色持有者是负责在跨域对象引用中更新对象 SID 和可分辨名称的域控制器( Domain Controller ,DC)。
 
-基础结构主机还负责修复其域中的对象对其他域中对象的陈旧引用（“陈旧”是指对已被移动或重命名的对象的引用，因此远程对象名称的本地副本已过期）。它通过将自己的（可能已陈旧的）命名数据与全局编录( Global Catalog ,GC)的命名数据进行比较来完成此操作；GC 会自动接收所有域中对象的定期复制更新，因此没有陈旧数据。基础结构主机会将它发现的任何更新写入其对象，然后将更新后的信息复制到域中的其他 DC。但是，如果某个 GC 同时承担基础结构主机角色，那么按照定义，承载该 GC 的服务器将始终是最新的，因此不会有任何陈旧引用。如果它从未察觉到有任何内容需要更改，就永远不会通过基础结构更新来更新任何非 GC 服务器。
+基础结构主机（Infrastructure Master）在传统的多域部署中负责维护本域对其他域对象的跨域引用。当被引用对象移动或重命名时，保存该引用的本地信息可能过期。基础结构主机可以利用全局编录（GC）获得其他域的对象信息，并将需要更新的引用同步到本域的其他 DC。如果基础结构主机本身也是 GC，它通常已经持有这些对象的部分副本，因而可能无法按传统方式发现需要更新的引用。在未启用回收站且并非所有 DC 都是 GC 的多域环境中，这就是通常建议不要将该角色放在 GC 上的原因。
 
-一旦启用 Active Directory 回收站，基础结构主机的功能就会由林中的每台 DC 独立执行。也就是说，刚才描述的任务不再委派给单台 DC。
+启用 Active Directory 回收站后，各 DC 可以自行维护相关跨域引用，因此上述基础结构主机的传统职责不再依赖单一角色持有者；但这并不意味着应删除 FSMO 角色。
 
-此外，升级到 Windows Server 2003 或更高版本时，基础结构主机还负责对域执行更新——必须在基础结构主机上运行命令 *adprep /domainprep*。我们将在第 19 章中讨论 *adprep*。
+在本书讨论的 Windows Server 升级流程中，域准备操作也涉及基础结构主机，例如在相应角色持有者上运行 *adprep /domainprep*。第 19 章将进一步讨论 ADPrep。
 
-基础结构主机的放置位置，以及能否将其放在全局编录上而不引发问题，常常令人十分困惑。表 2-2提供了一个矩阵，列出未启用 Active Directory 回收站的林所允许的排列组合。
+基础结构主机的放置需要结合林中的域数量、GC 部署方式以及是否启用 AD 回收站来判断。单域林不涉及跨域引用更新；如果所有 DC 都是 GC，或者已经启用回收站，也不必遵循传统的 GC 放置限制。表 2-2 用于说明未启用回收站时的角色放置情形。
 
-表 2-2. 基础结构主机( Infrastructure Master )放置规则
+表 2-2. 基础结构主机（Infrastructure Master）放置规则（未启用 AD 回收站）
 
-|                                       | **单域林**             | **多域林** |      |
-| ------------------------------------- | -------------------- | ---------- | ---- |
-| 所有域控制器( Domain Controller ,DC)都是 GC        | 所有域控制器都*不是* GC |                            |      |
-| 基础结构主机是否相关        | 否                                   | 否                         | 是  |
-| 允许基础结构主机位于 GC 上 | 是                                   | 是                         | 否   |
+| 判断条件 | 单域林 | 多域林：本域所有 DC 均为 GC | 多域林：本域并非所有 DC 均为 GC |
+| --- | --- | --- | --- |
+| 是否需要基础结构主机维护跨域引用 | 否 | 否 | 是 |
+| 能否将基础结构主机放在 GC 上 | 可以 | 可以 | 不建议，应放在非 GC 的 DC 上 |
+
 
 > [!NOTE]
 >
 > 从技术层面讲，除域之外，林中的每个应用程序分区都存在一个基础结构主机。在 Windows Server 2008 之前，基础结构主机不执行任何应用程序分区功能。不过，Windows Server 2008 及更高版本的安装程序现在会强制执行一致性检查，以确保为每个应用程序分区指定的基础结构主机有效。有关此内容的更多信息，请参阅 [microsoft.com](http://bit.ly/16oUveC)。应用程序分区在第 4 章中详细讲解。
 
-FSMO 角色可以在域控制器之间转移。可以使用“Active Directory 域和信任关系”管理单元转移域命名 FSMO，使用“Active Directory 架构”管理单元转移架构 FSMO，并使用“Active Directory 用户和计算机”管理单元或 Windows PowerShell 转移 RID、基础结构和 PDC 仿真器 FSMO。或者，也可以使用 *ntdsutil* 实用工具从命令行执行转移。有关使用 *NTDSUTIL* 转移 FSMO 角色的更多信息，请参阅第 18 章。
+FSMO 角色可以在符合条件的域控制器之间正常转移（Transfer）。域命名主机可通过“Active Directory 域和信任关系”管理单元转移，架构主机可通过“Active Directory 架构”管理单元转移，域范围的三个角色可以通过“Active Directory 用户和计算机”管理单元管理。也可使用 Windows PowerShell 或 *ntdsutil* 完成转移。第 18 章将进一步介绍相关操作。
 
-尽管在两台服务器均可用时，AD 管理单元和 *NTDSUTIL* 可以轻松地将角色从一台服务器转移到另一台服务器，但在某些情况下，FSMO 角色所有者会在角色尚未事先转移的情况下变得不可用。在这种情况下，必须使用 *NTDSUTIL* 强制将角色非正常转移到某台服务器，这称为“夺取”角色。夺取 FSMO 角色后，不应使原始角色所有者重新联机。而应执行元数据清理，然后重建域控制器。有关使用 *NTDSUTIL* 夺取 FSMO 角色的更多信息，请参阅第 18 章。
+如果原角色持有者无法恢复或正常转移角色，可以在确认有必要的情况下夺取（Seize）FSMO 角色。夺取前应考虑原 DC 的故障状态与恢复方案，避免两个服务器同时按照旧的角色归属执行单主机操作。对于永久故障并被移除的 DC，应进行元数据清理，并在需要时重新部署，而不是直接将其恢复为原有状态。有关角色夺取的详细过程，请参阅第 18 章。
 
 > [!NOTE]
 >
@@ -533,9 +527,9 @@ w32tm /resync /rediscover /nowait
 
 #### 组
 
-Active Directory 支持三种组作用域( Group Scope )：*域本地( Domain Local )*、*全局( Domain Global )*和*通用( Universal )*。这些作用域中的组会根据域功能级别和林功能级别的不同而略有差异。更复杂的是，每个组作用域都可以具有两种类型：*通讯组( Distribution )*和*安全组( Security )*。
+Active Directory 支持三种组作用域（Group Scope）：*域本地（Domain Local）*、*全局（Global）*和*通用（Universal）*。各作用域的具体行为可能随域功能级别和林功能级别有所变化。除了作用域之外，组还具有类型，分为*通讯组（Distribution Group）*和*安全组（Security Group）*。组类型和组作用域是两个不同的概念。
 
-类型是最容易定义的部分。如果类型为通讯组，则登录期间不会将该组的 SID 添加到用户的安全令牌中，因此它不能用于 Windows 安全用途。通讯组通常用作通讯列表（一组用户，可以同时向所有用户发送邮件或即时消息），不过也可以将其用作基于轻型目录访问协议( Lightweight Directory Access Protocol ,LDAP)的应用程序或其他不使用标准 Windows 安全模型的应用程序的安全组。Microsoft Exchange 使用 Active Directory 通讯组来表示通讯列表。相比之下，安全组会在登录期间枚举，用户所属的任何组的 SID 都会添加到用户的安全令牌中。Exchange 也可以将安全组用作通讯列表。
+先看组类型。通讯组的 SID 不会在登录过程中加入用户的安全访问令牌，因此不能直接用于 Windows 的标准访问控制机制。通讯组通常用于邮件或消息分发，使发送者能够一次向组内的多个用户发送邮件或即时消息。不过，对于基于 LDAP 或其他不采用标准 Windows 安全模型的应用程序，也可以由应用程序自行使用通讯组来管理访问权限。Microsoft Exchange 使用 Active Directory 通讯组表示邮件分发列表。安全组则不同：登录时，系统会根据用户的安全组成员资格构建访问令牌，将相应的组 SID 加入令牌。Exchange 同样可以将安全组用于邮件分发。
 
 如果安全主体( Security Principal )所属的组过多，所有支持 Kerberos 的 Windows 版本都会遇到问题。问题在于，安全主体的令牌会变得过大，以致 Windows 无法处理，用户可能会遇到身份验证问题或其他 Kerberos 问题。这种现象通常称为*令牌膨胀( Token Bloat )*。有关令牌大小问题的详细信息，请参阅[此链接](http://support.microsoft.com/kb/327825)。通讯列表和安全组的三种不同作用域源自 Windows NT 的历史遗留以及全局编录( Global Catalog ,GC )的引入。全局组和域本地组是 Windows NT 组的直接继承者；这些组的成员身份只能从创建它们的域中的域控制器( Domain Controller ,DC )上获取。通用组的成员身份既可以从创建它们的域中的域控制器上获取，也可以从林中的所有全局编录上获取。通用组和全局组可用于林中或信任域中任何资源的访问控制列表( Access Control List ,ACL )中。域本地组只能用于创建它们的域中的 ACL。
 
@@ -561,9 +555,9 @@ Active Directory 支持三种组作用域( Group Scope )：*域本地( Domain Lo
 
 尽管此表已经足够清晰，但还需要考虑另一个复杂因素：跨域组成员身份( Cross-Domain Group Membership )。
 
-##### 跨域边界的组成员身份
+##### 跨域组成员资格
 
-所有组的限制如表 2-7 和表 2-8 所示。请注意，尽管通用组可以包含来自不同域的成员，但这些域不能跨越林。所有通用组成员必须来自同一个林。
+各类组的成员资格限制见表 2-7 和表 2-8。需要注意，通用组虽然可以包含来自不同域的成员，但不能跨越林的边界。其成员必须来自同一个林。
 
 表 2-7. 基于组作用域的组成员身份限制
 
@@ -583,7 +577,7 @@ Active Directory 支持三种组作用域( Group Scope )：*域本地( Domain Lo
 | 域全局组 | 是 | 否 | 否 | 否 |
 | 通用组 | 是 | 是 | 是 | 是 |
 
-表 2-7 和表 2-8 需要与表 2-6配合使用。通常情况下,你会先查阅表 2-6,确定某个组可以包含哪些成员(如果存在此类限制),然后再对照表 2-7 和 2-8,从而明确跨域边界时可用的选项。
+表 2-7 和表 2-8 应与表 2-6 结合使用。通常可以先根据表 2-6 确定组能够包含哪些类型的成员，再查阅表 2-7 和表 2-8，确认这些成员是否可以来自其他域。
 
 ##### 组的转换
 
@@ -1208,15 +1202,15 @@ Windows 8 和 Windows Server 2012 客户端支持从存储在活动目录中的�
 
 ## 第 4 章 命名上下文与应用程序分区
 
-由于活动目录( Active Directory )具有分布式特性，因此有必要将数据划分到不同的分区中。如果不使用数据分区，每个域控制器( Domain Controller ,DC )都必须复制林内的所有数据。通常，根据地理或管理需求对数据进行分组是有益的。可以将域视为一个大型数据分区，也称为*命名上下文*( naming context ,NC )。只有对某个域具有权威性的域控制器才需要复制该域内的全部信息，其他域的信息在这些域控制器上并不需要。另一方面，有些活动目录数据必须复制到林内的所有域控制器。活动目录中有三种预定义的命名上下文：
+Active Directory 是一种分布式目录服务，因此需要将目录数据划分为不同的分区。如果不进行划分，林中的每台域控制器都必须复制全部目录数据。按照地理位置或管理需求对数据进行组织，可以避免不必要的复制。域可以视为一个大型目录分区，也称为*命名上下文（Naming Context，NC）*。对于某个域，只有负责该域的域控制器才需要保存其完整的目录数据，而另一些属于整个林的数据，则需要复制到林中的所有域控制器。Active Directory 提供以下三类预定义的命名上下文：
 
 - 每个域的*域命名上下文*( Domain naming context )
 - 林的*配置命名上下文*( Configuration naming context )
 - 林的*架构命名上下文*( Schema naming context )
 
-每种命名上下文代表不同类型的活动目录数据。配置命名上下文( Configuration NC )保存与林配置（或林级应用程序配置）相关的数据，例如表示命名上下文、LDAP 策略、站点( Site )、子网( Subnet )、Microsoft Exchange 等的对象。架构命名上下文( Schema NC )包含可存储在活动目录中的数据类型所对应的对象类和属性定义集合。林中的每个域还有一个域命名上下文( Domain NC )，其中包含该域特定的数据——例如用户、组、计算机等。
+每类命名上下文分别存储不同类型的目录数据。配置命名上下文（Configuration NC）保存整个林的配置信息，以及林级应用程序的配置，例如命名上下文、LDAP 策略、站点（Site）、子网（Subnet）和 Microsoft Exchange 配置等相关对象。架构命名上下文（Schema NC）保存 Active Directory 所支持的对象类与属性的定义。林中的每个域则各自拥有一个域命名上下文（Domain NC），用于保存该域的用户、组、计算机等目录对象。
 
-从 Windows Server 2003 活动目录开始，Microsoft 扩展了命名上下文的概念，允许使用称为*应用程序分区*( application partition )的用户自定义分区。应用程序分区可以包含除安全主体( security principal )以外的任何类型的对象。应用程序分区的一大优势在于，管理员可以定义哪些域控制器复制这些分区中包含的数据。与域命名上下文不同，应用程序分区不受域边界的限制；它们可以存在于林中任何运行 Windows Server 2003 或更高版本的域控制器上，无论该域控制器承载的是哪个域。
+从 Windows Server 2003 开始，Microsoft 扩展了命名上下文机制，支持创建自定义的*应用程序分区（Application Partition）*。应用程序分区可以保存除安全主体（Security Principal）以外的目录对象。它的主要优势在于，管理员能够选择哪些域控制器保存并复制该分区的数据。与域命名上下文不同，应用程序分区的复制范围不受域边界限制。林中运行 Windows Server 2003 或更高版本的域控制器都可以承载应用程序分区的副本，无论它们属于哪个域。
 
 你可以通过查询特定域控制器( Domain Controller ,DC)的 *RootDSE* 条目，检索该域控制器维护的命名上下文( Naming Context )和应用程序分区( Application Partition )列表。你可以打开 LDP 实用工具查看 *RootDSE* 属性。要了解如何查看 *RootDSE* 信息，请参阅侧边栏 使用 LDP 查询 RootDSE。
 
@@ -1258,7 +1252,7 @@ Windows 8 和 Windows Server 2012 客户端支持从存储在活动目录中的�
 
 ### 4.1. 域命名上下文
 
-每个 Active Directory 域都有一个域命名上下文( Domain Naming Context )，其中包含域特定的数据。此命名上下文( Naming Context ,NC )的根由域的可分辨名称( Distinguished Name ,DN )表示，通常称为 *NC 头*。例如，*mycorp.com* 域的 DN 为 `dc=mycorp,dc=com`。域中的每台域控制器( Domain Controller ,DC )都复制域 NC 的一个副本。
+每个 Active Directory 域都有独立的域命名上下文（Domain Naming Context），其中存储该域特有的数据。命名上下文的根对象使用域的可分辨名称（Distinguished Name，DN）标识，通常称为 *NC Head*（命名上下文的根）。例如，`mycorp.com` 域的 DN 是 `dc=mycorp,dc=com`。该域中的每台域控制器都保存并复制其域命名上下文的副本。
 
 表 4-2列出了域 NC 中的默认顶级容器。请注意，若要使用 Active Directory 用户和计算机( Active Directory Users and Computers ,ADUC )管理单元查看所有这些容器，必须选择“视图”->“高级功能”。或者，可以使用 LDP 或 ADSI Edit 浏览所有这些容器。
 
@@ -1282,7 +1276,7 @@ Windows 8 和 Windows Server 2012 客户端支持从存储在活动目录中的�
 
 ### 4.2. 配置命名上下文( Configuration Naming Context ,NC)
 
-配置命名上下文是林( Forest )配置信息的主要存储库，并复制到林中的每台域控制器( Domain Controller ,DC)。此外，林中每台可写域控制器都保留配置命名上下文的*可写*副本。配置命名上下文的根位于配置容器( Configuration container )中，而配置容器是林根域的子容器。例如，*mycorp.com* 林的配置命名上下文位于 `cn=configuration,dc=mycorp,dc=com`。
+配置命名上下文保存林的主要配置信息，其数据会复制到林中的每台域控制器。每台可写域控制器均保存一份可写的配置命名上下文副本。配置命名上下文的根对象是 Configuration 容器，从 DN 的层次结构上看，它位于林根域之下。例如，`mycorp.com` 林的配置命名上下文是 `cn=configuration,dc=mycorp,dc=com`。
 
 表 4-3 列出了配置 NC 中的默认顶级容器。
 
@@ -1313,7 +1307,7 @@ Windows 8 和 Windows Server 2012 客户端支持从存储在活动目录中的�
 
 图 4-3. ADSI Edit 中配置与架构命名上下文的视图
 
-你可能会想，为什么架构不直接包含在配置命名上下文中。正如我们在第 2 章中所讨论的，有一个架构主控 FSMO 角色，它是架构对象更新的唯一主控。由于架构高度敏感，这一角色是必要的。架构修改需要在使用架构的任何更新之前进行处理。要在 AD 使用的复制模型下最容易地保证这一点，其机制就是将架构放入它自己的分区，以便它能在其他更改之前单独复制。
+为什么不直接将架构数据存储在配置命名上下文中？如第 2 章所述，架构主机（Schema Master）这一 FSMO 角色负责协调架构对象的更新。由于架构定义会影响整个目录的数据结构，因此需要集中控制其修改。依赖新架构定义的目录更新，必须在相应架构变更之后才能得到正确处理。为了在 Active Directory 的复制模型中满足这一要求，系统将架构放在独立的命名上下文中，使其能够独立于其他目录更改进行复制。
 
 与域命名上下文和配置命名上下文不同，架构命名上下文不维护容器或组织单位的层次结构。相反，它是一个包含 `classSchema`、`attributeSchema` 和 `subSchema` 对象的单一容器。`classSchema` 对象定义了不同类型的类及其关联属性。`attributeSchema` 对象定义了作为 `classSchema` 定义一部分使用的所有属性。此外还有一个 `subSchema` 实例，表示 [LDAPv3 RFC](http://www.ietf.org/rfc/rfc2254.txt) 中定义的抽象架构。
 
@@ -1403,133 +1397,127 @@ Windows 8 和 Windows Server 2012 客户端支持从存储在活动目录中的�
 
 ---
 
-## 第5章 Active Directory 架构( Schema )
+## 第 5 章 Active Directory 架构（Schema）
 
-schema是 Active Directory 中数据存储的蓝图。Active Directory 中的每个对象都是schema中某个类( Class )的实例。例如，用户对象作为 `user` 类的实例存在。属性( Attribute )定义了一个类（以及该类的实例）可以保存的信息片段。语法( Syntax )定义了可以放入属性中的数据类型。例如，如果某个属性定义为布尔( Boolean )语法，它可以存储 `True` 或 `False` 作为其值，或者可以为空值( Null )。空值具有特定于实现的含义；根据使用该值的应用程序，它可能表示 `True` 或 `False`。
+架构（Schema）定义了 Active Directory 中数据的组织方式，相当于目录数据的蓝图。Active Directory 中的每个对象，都是架构中某个类（Class）的实例。例如，用户对象就是 `user` 类的实例。属性（Attribute）定义类及其实例可以保存哪些信息；语法（Syntax）则规定属性值的数据类型。例如，布尔（Boolean）语法的属性可以保存 `True` 或 `False`，也可以不设置值（Null）。空值的具体含义取决于实现和使用该属性的应用程序；在某些场景中，应用程序可能会将空值解释为 `True`，在另一些场景中则可能解释为 `False`。
 
-Active Directory 在默认schema中包含许多属性和类，其中一些基于标准，另一些是 Microsoft 自己需要的。Active Directory 的每个新版本都包含对默认schema的更新。有关schema版本的背景信息，请参阅侧边栏 schema版本，接下来。此外，Active Directory schema被设计为可扩展的，以便管理员可以添加他们认为必要的类或属性。事实上，扩展schema并不是一项困难的任务；更困难的通常是设计您希望纳入的更改。schema设计问题在第17章中介绍。在本章中，我们只关注schema的基础知识。
+Active Directory 的默认架构包含大量类和属性，其中一部分基于标准，另一部分则由 Microsoft 根据自身需求定义。每个新的 Active Directory 版本都可能更新默认架构。此外，Active Directory 架构本身可以扩展，管理员可以根据需要添加自定义类或属性。实际操作中，扩展架构并不困难；真正需要仔细考虑的是如何设计要加入的更改。第 17 章将讨论架构设计问题，本章则侧重介绍理解架构所需的基础知识。
 
-schema版本
+### 架构版本
 
-每当 Microsoft 发布对默认 Active Directory schema的更新时，它都会更新 Active Directory 中的 `schemaVersion` 属性。迄今为止，默认 Active Directory schema已经发布了四个版本，如表5-1所列。当管理员进行自己的自定义更改时，此版本号不会更新，因此虽然版本号从操作系统角度告诉您schema的最低级别，但它并不能证明是否还存在其他特定修改。
+每当 Microsoft 更新默认的 Active Directory 架构时，都会更新目录中的 `schemaVersion` 属性。迄今为止，默认架构经历了表 5-1 所列的多个版本。
 
-您可以使用 *adfind* 命令行工具轻松查询schema版本。使用以下命令执行此操作：
+管理员自行进行的自定义修改不会改变该版本号。因此，从操作系统版本的角度看，`schemaVersion` 可以说明当前架构至少达到哪个版本，但不能据此判断目录中是否还包含其他自定义修改。
 
-```
+可以使用命令行工具 *adfind* 查询架构版本：
+
+~~~
 adfind -schema -s base objectVersion
-```
+~~~
 
-表5-1. Active Directory 默认schema版本
+表 5-1. Active Directory 默认架构版本
 
-| schema版本                                                   | 发布版本                                                     |
-| ------------------------------------------------------------ | ------------------------------------------------------------ |
-| 13                                                           | Windows 2000                                                 |
-| 30                                                           | Windows Server 2003                                          |
-| 31                                                           | Windows Server 2003 R2                                       |
-| 39                                                           | Windows Server 2008 Beta schema[a] |
-| 44                                                           | Windows Server 2008                                          |
-| 47                                                           | Windows Server 2008 R2                                       |
-| 56                                                           | Windows Server 2012                                          |
-| [a] 有关此schema版本的更多信息，请参考[此链接](http://bit.ly/Y1K9kT)。 |                                                              |
+| 架构版本 | 发布版本 |
+| --- | --- |
+| 13 | Windows 2000 |
+| 30 | Windows Server 2003 |
+| 31 | Windows Server 2003 R2 |
+| 39 | Windows Server 2008 Beta 架构[a] |
+| 44 | Windows Server 2008 |
+| 47 | Windows Server 2008 R2 |
+| 56 | Windows Server 2012 |
 
-### 5.1. 架构( Schema )的结构
+[a] 有关此架构版本的更多信息，请参阅[此链接](http://bit.ly/Y1K9kT)。
 
-schema容器位于活动目录( Active Directory ,AD)中的配置容器( Configuration container )下。例如，在 *contoso.com* 林( Forest )中，schema容器的可分辨名称( Distinguished Name ,DN)为 `cn=schema,cn=Configuration,dc=contoso,dc=com`。您可以通过将 ADSI Edit 或 LDP 等 AD 查看器指向该容器，直接查看其内容。您还可以使用 Active Directory schema MMC 管理单元，该管理单元将类和属性拆分到单独的容器中，以便于查看（实际上，所有schema对象都直接存储在schema容器中）。
+### 5.1 架构的结构
 
-> **注意**：默认情况下，Active Directory schema( Schema ) MMC 管理单元并未完全启用。若要在域控制器( Domain Controller ,DC )上启用schema管理单元，必须首先注册其依赖的 DLL。为此，请运行以下命令：*regsvr32 schmmgmt.dll*。
+架构容器位于 Active Directory 配置容器（Configuration Container）之下。例如，在 *contoso.com* 林中，架构容器的可分辨名称（Distinguished Name，DN）为：
 
-schema本身由两种类型的 Active Directory 对象组成：类( Class )和属性( Attribute )。在 Active Directory 中，它们分别称为 `classSchema` (Class-Schema) 和 `attributeSchema` (Attribute-Schema) 对象。同一名称的两种不同形式源于以下事实：类的 `cn` (Common-Name) 属性包含类的带连字符的易读名称，而类的 `lDAPDisplayName` (LDAP-Display-Name) 属性包含使用 LDAP 或 ADSI 查询 Active Directory 时所用的串联字符串格式。在schema中，每个对象的 `lDAPDisplayName` 属性通常通过以下方式生成：将 Common-Name 中每个单词的首字母大写，然后移除连字符并将所有单词串联在一起。最后，将第一个字母改为小写。[1] 这样会生成像 `user` 这样的简单名称，以及更特殊的 `sAMAccountName` 和 `lDAPDisplayName`。从现在起，我们将使用更常见的 LDAP 显示名称格式。
+~~~
+cn=schema,cn=Configuration,dc=contoso,dc=com
+~~~
 
-每当需要在 Active Directory 中创建新类型的对象时，必须首先创建一个 `classSchema` 对象，定义对象的类及其包含的属性。一旦类被正确设计并添加到schema中，就可以在 Active Directory 中创建使用该类的对象。如果要添加的类将具有自定义属性，且这些属性在创建该类的新的实例时必须填充，则必须先定义 `attributeSchema` 对象。如果只是要向现有类添加新属性，则必须创建 `attributeSchema` 对象，并将该属性与要使用它的任何类相关联。
+可以使用 ADSI Edit 或 LDP 等 Active Directory 查看工具，直接查看该容器中的内容。也可以使用 Active Directory Schema MMC 管理单元。该管理单元将类和属性分别显示在不同的容器中，便于浏览；但实际上，所有架构对象都直接存储在同一个架构容器内。
 
-在深入探讨 Active Directory 类或属性的构成之前，我们需要解释所创建的每个类如何不仅在你的 Active Directory 基础schema中，而且在全球范围内都是唯一的。
+> **注意**：默认情况下，Active Directory Schema MMC 管理单元并未完全启用。若要在域控制器（Domain Controller，DC）上启用该管理单元，必须先注册它所依赖的 DLL。运行以下命令即可完成注册：`regsvr32 schmmgmt.dll`。
+
+Active Directory 架构由两类对象组成：类和属性。在目录中，它们分别由 `classSchema` 对象和 `attributeSchema` 对象表示。
+
+这两种对象名称的形式不同，是因为它们使用了不同的属性来保存名称。类的 `cn`（Common-Name）属性保存带连字符、便于阅读的名称；而 `lDAPDisplayName`（LDAP-Display-Name）属性保存 LDAP 或 ADSI 查询 Active Directory 时使用的名称。通常，`lDAPDisplayName` 的生成方式是：将 Common-Name 中每个单词的首字母大写，移除单词之间的连字符，再将各单词连接起来，最后将整个名称的首字母改为小写。[1] 例如，这种规则会生成 `user`、`sAMAccountName` 和 `lDAPDisplayName` 等名称。下文将主要使用更常见的 LDAP 显示名称。
+
+如果要在 Active Directory 中创建一种新的对象类型，必须先创建一个 `classSchema` 对象，用来定义该类及其包含的属性。类设计完成并添加到架构后，才能在 Active Directory 中创建该类的实例。如果新类需要包含自定义属性，而且创建实例时必须为这些属性赋值，那么应先定义相应的 `attributeSchema` 对象。如果只是要为现有类增加属性，同样需要先创建 `attributeSchema` 对象，再将该属性关联到需要使用它的类。
+
+在进一步分析类和属性的具体组成之前，还需要了解如何确保所创建的架构对象不仅在本组织的 Active Directory 架构中唯一，而且在全球范围内也具有唯一标识。
 
 #### X.500 与 OID 命名空间
 
-活动目录( Active Directory ,AD)基于轻型目录访问协议( Lightweight Directory Access Protocol ,LDAP)，而 LDAP 最初基于国际标准化组织( International Organization for Standardization ,ISO)和国际电信联盟( International Telecommunication Union ,ITU)于 1988 年制定的 X.500 标准。要正确理解活动目录schema( schema )的工作原理，确实需要了解 X.500 的一些基础知识；接下来我们将逐一介绍。
+Active Directory 基于轻型目录访问协议（Lightweight Directory Access Protocol，LDAP），而 LDAP 最初源自国际标准化组织（International Organization for Standardization，ISO）和国际电信联盟（International Telecommunication Union，ITU）于 1988 年制定的 X.500 标准。要理解 Active Directory 架构的工作方式，需要先了解 X.500 的一些基本概念。
 
-X.500 标准规定，组织中的各个对象类( object classes )可以使用一种特殊的标识过程来唯一地定义。该过程必须能够考虑到类之间可以相互继承这一事实，以及世界上任何组织都可能需要定义并导出自己设计的类。
+X.500 标准规定，可以通过一套专门的标识机制唯一标识组织中的对象类（Object Class）。这套机制既要支持类之间的继承关系，也要允许世界各地的组织定义并发布自己设计的类。
 
-为此，X.500 标准定义了对象标识符( Object Identifier ,OID)，用于唯一标识每个schema对象。该 OID 由两部分组成：
+为此，X.500 标准定义了对象标识符（Object Identifier，OID），用于唯一标识每个架构对象。OID 由两部分组成：
 
-- 第一部分指示在 X.500 树状结构中，包含该对象的分支的唯一路径。
-- 第二部分唯一指示该分支中的对象。
+- 第一部分表示该对象在 X.500 树形结构中的分支路径。
+- 第二部分用于唯一标识该分支下的具体对象。
 
-OID 表示法对每个分支和对象使用整数，如下面的对象 OID 示例所示：
+OID 使用整数表示各级分支和对象。例如：
 
-
-
-
-```
+~~~
 1.3.6.1.4.1.3385.12.497
-```
+~~~
 
+这个 OID 唯一标识分支 `1.3.6.1.4.1.3385.12` 下的对象 `497`。该分支本身又位于 OID 为 `1.3.6.1.4.1.3385` 的分支之下，依此类推。
 
-这唯一引用了分支 1.3.6.1.4.1.3385.12 中的对象 497。分支 1.3.6.1.4.1.3385.12 包含在 OID 为 1.3.6.1.4.1.3385 的分支中，依此类推。
+> **注意**：OID 编号中的每个分支也都有对应的名称。例如，点分表示法 `1.3.6.1.4.1` 等价于 *iso.org.dod.internet.private.enterprise*。这些名称对本书讨论 Active Directory 的内容没有实际帮助，因此不再展开介绍。
 
-> **注意**：对象标识符( Object Identifier ,OID)编号中的每个分支也都对应一个名称。这意味着，例如点分表示法 1.3.6.1.4.1 等价于 *iso.org.dod.internet.private.enterprise*。由于这些名称对使用 Active Directory 的我们并无实际意义，本书不涉及它们。
+这种编号方式沿用至今，也用于 Active Directory 架构。若要创建自定义架构对象，组织需要先获得一个唯一的 OID 分支，再以此作为根节点，根据自身需要在其下创建更多分支和叶节点。
 
-这种表示法沿用至今，并用于 Active Directory schema( Schema )。如果要创建schema对象，需要为你的组织获取一个唯一的 OID 分支。将其用作根，随后即可根据组织需要，在根下创建更多分支和叶节点。
+互联网号码分配机构（Internet Assigned Numbers Authority，IANA）维护着主要的根分支集合。IANA 将自身描述为“为互联网协议分配唯一参数值的中心协调机构”，并对其职责作出如下说明：
 
-互联网号码分配机构( Internet Assigned Numbers Authority ,IANA)维护主要的根分支集合，并将自身定义为“为互联网协议分配唯一参数值的中心协调机构”。IANA 对其使命的说明如下：
+> IANA 由互联网协会（Internet Society，ISOC）和联邦网络委员会（Federal Network Council，FNC）特许成立，作为信息交换中心，负责分配和协调众多互联网协议参数的使用。由互联网工程任务组（Internet Engineering Task Force，IETF）及其指导组（Internet Engineering Steering Group，IESG）定义的互联网协议套件包含众多参数，例如互联网地址、域名、自治系统编号（用于某些路由协议）、协议号、端口号、管理信息库对象标识符（包括私有企业编号）以及许多其他参数。互联网社区对互联网协议的普遍使用，要求这些参数字段中使用的特定值必须唯一分配。IANA 的任务是按请求进行这些唯一分配，并维护当前已分配值的注册表。IANA 位于南加州大学（University of Southern California，USC）的信息科学研究所（Information Sciences Institute，ISI），并由该研究所运营。
 
-> IANA 由互联网协会( Internet Society ,ISOC)和联邦网络委员会( Federal Network Council ,FNC)特许成立，作为信息交换中心，负责分配和协调众多互联网协议参数的使用。由互联网工程任务组( Internet Engineering Task Force ,IETF)及其指导组( Internet Engineering Steering Group ,IESG)定义的互联网协议套件包含众多参数，例如互联网地址、域名、自治系统编号(用于某些路由协议)、协议号、端口号、管理信息库对象标识符(包括私有企业编号)以及许多其他参数。互联网社区对互联网协议的普遍使用，要求这些参数字段中使用的特定值必须唯一分配。IANA 的任务是按请求进行这些唯一分配，并维护当前已分配值的注册表。IANA 位于南加州大学( University of Southern California ,USC)的信息科学研究所( Information Sciences Institute ,ISI)，并由该研究所运营。
+IANA 网站位于 [iana.org](http://www.iana.org/)。
 
-你可以在[此链接](http://www.iana.org/)找到 IANA 网站。
+组织可以直接向 IANA 申请 OID 命名空间，也就是一个根 OID 编号，并在其下创建自己的分支。这类编号称为企业编号（Enterprise Numbers）。完整的企业编号列表可在 [iana.org](http://bit.ly/Z9H9pk) 查看；每当有新的编号分配时，该列表都会更新。
 
-如有需要，你可以直接向 IANA 申请 OID 命名空间，即一个根 OID 编号，你可据此创建自己的分支。这些编号称为企业编号( Enterprise Numbers )。完整的企业编号列表可在 [iana.org](http://bit.ly/Z9H9pk) 找到。每次新增编号时，该编号列表都会更新。
+在该列表中可以看到，IANA 使用的根节点为 `1.3.6.1.4.1)。继续查看列表，会发现 Microsoft 获得了该树下的 `311` 分支，因此 Microsoft 的企业 OID 命名空间为 `1.3.6.1.4.1.311`。列表中还会列出各编号对应的联系人电子邮件地址，因此可以查询某个组织是否已经获得企业编号。拥有 X.500 目录或开发过简单网络管理协议（Simple Network Management Protocol，SNMP）管理信息库（Management Information Base，MIB）的大型组织，很可能已经获得了 OID。
 
-在文件顶部可以看到,互联网号码分配机构( Internet Assigned Numbers Authority ,IANA)所使用的根节点为 1.3.6.1.4.1。继续向下浏览该列表,你会发现微软被分配到了这棵目录树中该部分的 311 分支,因此微软的对象标识符( Object Identifier ,OID)命名空间为 1.3.6.1.4.1.311。列表中每个编号旁边还附有联系人的电子邮件地址,因此你可以在该文件中搜索贵组织中已分配到编号的任何成员。凡是已经拥有 X.500 目录,或已开发简单网络管理协议( Simple Network Management Protocol ,SNMP)管理信息库( Management Information Base ,MIB)的大型组织,很可能都已获得了一个 OID。
+> **注意**：除了企业编号（Enterprise Number），组织还可以获得特定国家或地区分配的 OID。是否注册了企业编号，与是否拥有国家或地区级别的 OID 命名空间是两回事。如果在企业编号列表中找不到某家公司，并不意味着该公司没有可用的 OID 命名空间。
 
-> **注意**：除了企业编号( Enterprise Number )之外,还可以购买特定国家/地区的对象标识符( Object Identifier ,OID)。组织的企业编号注册情况与该组织是否已获得可供使用的基于国家/地区的 OID 命名空间( OID namespace )无关。如果在企业编号列表中看不到该公司,不要被误导;该组织仍可能拥有一个编号。
+例如，Microsoft 已获得企业编号 `1.3.6.1.4.1.311`，但其所有新的架构类都使用美国分配的 OID 命名空间 `1.2.840.113556` 作为根。`1.2.840` 这一部分专门分配给美国。也就是说，Microsoft 拥有两个可用的 OID 命名空间，但选择只使用美国分配的命名空间。
 
-例如,Microsoft 已获得企业编号 1.3.6.1.4.1.311,但其所有新的schema类( schema class )都使用以美国分配的 OID 命名空间 1.2.840.113556 作为根。1.2.840 部分专门分配给美国。换句话说,Microsoft 已获得两个可供使用的 OID 命名空间,但选择只使用美国分配的那个命名空间。
+如需申请企业编号，可以填写 [IANA 在线申请表](http://pen.iana.org/pen/PenApplication.page)。如果该 URL 发生变化，也可以从 IANA 主页导航到相应表格。
 
-如果要获得企业编号,请填写 http://pen.iana.org/pen/PenApplication.page 处的在线表格。如果此 URL 发生变化,可以从 IANA 主网页导航到该表格。
+Microsoft 过去曾根据客户请求分配唯一的 OID 命名空间，但现在已不再提供这项服务。取而代之的是，Microsoft 提供了一个脚本，每次运行时都会生成一个在统计意义上唯一的 OID 分支。该脚本可从 http://go.microsoft.com/fwlink/?LinkId=100725 获取。虽然使用脚本生成编号是一种可行方案，但最佳实践仍然是申请一个全球唯一的 OID 命名空间，并从该命名空间分配 OID。
 
-Microsoft 过去曾根据请求向客户发放唯一的 OID 命名空间;但现在不再这样做。取而代之的是,Microsoft 提供一个脚本,每次运行时都会生成一个统计唯一的 OID 分支。此脚本可从 http://go.microsoft.com/fwlink/?LinkId=100725 获取。虽然该脚本是一种可行的解决方案,但最佳实践要求你获取全局唯一的 OID 命名空间,并改为从该命名空间颁发 OID。
+组织获得 OID 命名空间后，可以根据自身需求，在根节点下创建分支和叶节点。例如，可以不创建任何中间分支，直接从根节点开始为每个新对象分配递增整数；也可以先创建一组从 1 开始编号的分支，再让每个分支分别对应一类对象或属性。按照后一种方式，第三个分支下的第五个对象，其 OID 就会以 `3.5` 结尾。图 5-1 展示了一个组织规划 OID 命名空间结构的示例。
 
-一旦组织拥有 OID 命名空间,它就可以按所需方式在根下添加唯一的分支和叶节点。例如,可以决定根下不设任何分支,直接为根下的每个新对象分配从 1 开始的递增整数。或者,可以决定创建一系列从 1 开始的编号分支,每个分支对应某一组类或属性。因此,第三个分支下的第五个对象的 OID 将以 3.5 结尾。图 5-1 展示了一个组织决定如何构造其 OID 命名空间的示例场景。
+> **警告**：在 Active Directory 架构中，OID 命名空间任意部分的取值范围都是 1 至 268,435,455，即从 (2^0) 到 (2^{28}-1)。
 
-> **警告**：Active Directory schema中，OID 命名空间任意部分的取值范围均为 1 至 268,435,455，即从 2⁰ 到 2²⁸ – 1。
-
-这一限制曾给澳大利亚一些公司的schema扩展带来麻烦。澳大利亚的 OID 为 1.2.36，根据澳大利亚标准文件 MP-75，各公司可以使用其澳大利亚公司编号( Australian Company Number ,ACN )（不含前导零）来构造自己的 OID，无需另行申请。但遗憾的是，ACN 是九位数字，因此很容易超出上述限制。
-
-
-
+这一限制曾给澳大利亚一些公司的架构扩展带来问题。澳大利亚的 OID 为 `1.2.36`。根据澳大利亚标准文件 MP-75，公司可以使用其澳大利亚公司编号（Australian Company Number，ACN，去掉前导零）构造自己的 OID，而不必另行申请。但 ACN 是九位数字，因此很容易超出上述取值范围。
 
 ![Sample OID namespace organizational tree](./image/5.%20Active%20Directory%20Schema/httpatomoreillycomsourceoreillyimages1663359.webp)
 
-
 图 5-1. OID 命名空间组织结构树示例
 
-为了进一步说明这一点，我们来看几个直接取自 Active Directory schema的示例。如果打开“Active Directory schema”管理单元，就可以非常方便地查看schema类的 OID。浏览各个类时，打开 `printQueue` 类的属性页，会看到图 5-2所示的内容。可以看到，其唯一 OID 为 1.2.840.113556.1.5.23。这说明该编号是 Microsoft 对象类层次结构中已定义的一部分。
-
-
-
+下面通过几个直接取自 Active Directory 架构的例子进一步说明。打开 Active Directory Schema 管理单元后，可以查看各个架构类的 OID。浏览类列表并打开 `printQueue` 类的属性页，就会看到图 5-2 所示的信息。该类的 OID 为 `1.2.840.113556.1.5.23`，说明它属于 Microsoft 定义的对象类层次结构。
 
 ![printQueue schema class properties](./image/5.%20Active%20Directory%20Schema/httpatomoreillycomsourceoreillyimages1663360.webp)
 
+图 5-2. printQueue 架构类属性
 
-图 5-2. printQueue schema类属性
+图 5-3 展示了 `organizationalPerson` 类的属性页。它的 OID 为 `2.5.6.7`，与前一个例子不同。这是因为 X.500 最初就定义了一组基础对象类，而 `organizationalPerson` 正是其中之一。Active Directory 包含了整套基础 X.500 类，因此这里看到的是其中一个类在 Active Directory 架构中的定义。
 
-图 5-3显示了 `organizationalPerson` 类的属性页。在这里可以看到，其唯一 OID 为 2.5.6.7，与前者截然不同，这是因为在最初的 X.500 标准中，定义了一组原始类。`organizationalPerson` 就是其中之一，而此处是该类的副本。Microsoft 将整套基础 X.500 类都包含在 Active Directory 中。
+#### OID 编号与继承无关
 
+OID 的编号方式与类的继承关系无关。为一组对象分配编号，只是建立一种可以引用这些对象的结构；编号本身并不表示对象之间如何继承。
 
-
-#### 说明
-
-OID 编号方式与继承没有任何关系。以某种方式为一组对象编号，除了为你创建一个可供引用这些对象的结构之外，并无其他作用；它并不表示对象之间如何相互继承。
-
-下面我们来剖析一个示例属性和类，看看它们包含哪些内容。掌握这些信息后，你就能了解创建新的schema对象时需要提供哪些内容。
-
-
-
+接下来，我们将分析一个具体的属性和类，了解它们分别包含哪些信息。理解这些内容后，就能知道创建新的架构对象时需要提供哪些信息。
 
 ![organizationalPerson schema class properties](./image/5.%20Active%20Directory%20Schema/httpatomoreillycomsourceoreillyimages1663361.webp)
 
+图 5-3. organizationalPerson 架构类属性
 
-图 5-3. organizationalPerson schema类属性
 
 ### 5.2. 属性（attributeSchema 对象）
 
@@ -1595,11 +1583,11 @@ OID 编号方式与继承没有任何关系。以某种方式为一组对象编�
 
 属性的若干特性对属性的使用和功能具有重大且多样的影响。在此，我们将对修改schema( Schema )时需要理解的几个属性提供更为详尽的信息。
 
-#### 属性语法( Attribute Syntax )
+#### 属性语法
 
-属性的语法表示其可容纳的数据种类；有编程背景的人可能更熟悉“数据类型( data type )”这一说法。与属性( Attribute )和类( Class )不同，受支持的语法在活动目录( Active Directory ,AD )中并不表示为对象。相反，Microsoft 已将这些语法内部编码到 Active Directory 自身中。因此，在schema( Schema )中创建的任何新属性都必须使用预定义语法之一。
+属性的语法（Attribute Syntax）规定了属性能够保存哪一类数据。具有编程经验的读者可以将其理解为数据类型（Data Type）。与类和属性的架构定义不同，AD 支持的语法本身并不是目录中的对象，而是由 Microsoft 在目录服务的实现中预先定义的。因此，向架构添加属性时，只能从这些已定义的语法中选择。
 
-创建新属性时，必须指定其语法。要在全部 22 种语法中唯一标识某个语法，必须指定两项信息：该语法的对象标识符( Object Identifier ,OID )以及所谓的 *OM 语法( OM syntax )*。这对值必须一起设置，并与 表 5-3 正确关联。多个语法具有相同 OID 可能看起来很奇怪；因此，要唯一区分不同语法，还需要第二个标识符。这是因为 Microsoft 需要一些 X.500 未提供的语法。表 5-3 显示了 22 种扩展语法，包括每种语法的名称，并在括号中给出替代名称。
+创建属性时必须指定其语法。表 5-3 列出了 22 种语法及其名称（括号中为别名）。在 Active Directory 中，语法由对象标识符（OID）和 OM 语法（OM Syntax）等信息描述，对应架构属性 `attributeSyntax` 和 `oMSyntax`。由于 Microsoft 扩展了 X.500 原有的语法体系，不同语法可能共享同一个 OID，因而不能只凭 OID 判断数据类型；某些对象类型还需要结合 `oMObjectClass` 进行区分。设置这些值时，应以受支持的语法定义为准。
 
 表 5-3. 语法定义
 
@@ -1628,7 +1616,7 @@ OID 编号方式与继承没有任何关系。以某种方式为一组对象编�
 | Unicode                              | 2.5.5.12 | 64        | 宽字符串。                                                   |
 | UTC 时间( UTC-Time )                 | 2.5.5.11 | 23        | 自 1970 年 1 月 1 日以来经过的秒数。                         |
 
-这些大多是标准编程类型。如果不确定使用哪种语法，可以查看一些现有的属性( attribute )，看看能否为要创建的属性找到合适的语法。例如，`userPrincipalName` 属性的 `attributeSyntax` 为 2.5.5.12，`oMSyntax` 为 64，因此它必须包含 Unicode 字符串。
+其中多数语法与常见的编程数据类型相对应。如果不确定新属性应该使用哪种语法，可以查看用途相近的现有属性。例如，`userPrincipalName` 的 `attributeSyntax` 为 2.5.5.12，`oMSyntax` 为 64，由此可知它保存的是 Unicode 字符串。
 
 #### systemFlags
 
@@ -1883,11 +1871,11 @@ RODC 的设计理念是:默认情况下,运行 RODC 的服务器被视为已遭�
 
 #### 链接属性
 
-Microsoft 允许将具有 `attributeSyntax` 值为 `2.5.5.1`、`2.5.5.7` 和 `2.5.5.14` 的可分辨名称属性链接到具有 `attributeSyntax` 值为 `2.5.5.1` 的属性。这些被称为*链接属性*，由正向链接和反向链接组成。一对链接属性的示例是 `member` 和 `memberOf`。
+链接属性（Linked Attribute）用于表示目录对象之间的关联，由正向链接（Forward Link）和反向链接（Back Link）组成。AD 支持以 `attributeSyntax` 为 `2.5.5.1`、`2.5.5.7` 或 `2.5.5.14` 的属性作为正向链接，与语法为 `2.5.5.1` 的反向链接配对。典型例子是组的 `member` 属性和成员对象的 `memberOf` 属性：前者记录成员关系，后者由目录服务根据相应的正向链接维护。
 
-属性通过将两个 `attributeSchema` 对象的 `linkID` 属性设置为有效的链接值来进行链接。这些值对于所有 `attributeSchema` 对象必须是唯一的。正向链接的值是正偶数值，而反向链接的值是正向 `linkID` 值加一，使其成为正奇数值。属性在schema中首次定义时必须进行链接。
+两个 `attributeSchema` 对象通过各自的 `linkID` 建立配对关系。链接 ID 在架构中必须唯一。正向链接使用正偶数，反向链接使用该正向链接 ID 加一所得的正奇数。链接关系必须在首次定义属性时建立。
 
-只要生成的 `linkID` 对是唯一的，您可以使用任何随机的 `linkID` 值；但是，*强烈* 建议您自动生成链接 ID。如果您需要schema扩展支持 Windows 2000，则不能使用自动生成的链接 ID。如果您需要支持 Windows 2000，应发送电子邮件至 [schemreg@microsoft.com](mailto:schemreg@microsoft.com) 请求唯一的链接 ID。
+虽然理论上可以自行分配一对不冲突的 `linkID`，但强烈建议让目录服务自动分配。自动分配方式不适用于需要兼容 Windows 2000 的架构扩展；原书给出的历史做法是通过 [schemreg@microsoft.com](mailto:schemreg@microsoft.com) 申请唯一的链接 ID。
 
 为了自动生成链接 ID 对，您必须遵循以下四个步骤：
 
@@ -2085,13 +2073,13 @@ Microsoft 需要在 Active Directory 中定义的 `user` 类，不能仅仅是 X
 
 ## 第6章 站点拓扑与 Active Directory 复制
 
-本章介绍 Active Directory 的一个重要功能：多主复制( multimaster replication )。Active Directory 是最早提供多主复制的基于 LDAP 的目录之一。大多数目录将数据从单主服务器复制到从属服务器。例如，Windows NT 4.0 中的复制就是这样工作的。显然，单主复制( single-master replication )方案存在若干潜在问题，包括更新操作的单点故障、主服务器与执行更新的客户端之间的地理距离，以及由于更新只有一个起始位置而导致的复制效率较低。Active Directory 复制解决了这些问题，但需要付出代价。要获得多主复制的好处，你必须首先创建站点拓扑( Site Topology )，用于描述网络并帮助定义域控制器( Domain Controller ,DC)之间应如何相互复制。在大型环境中，构建和维护站点拓扑可能需要大量工作。
+本章介绍 Active Directory 的核心机制之一：多主复制（Multimaster Replication）。AD 是较早支持多主复制的 LDAP 目录服务之一。传统目录通常采用单主复制（Single-master Replication），由唯一的主服务器接收更新，再将数据复制到其他服务器，Windows NT 4.0 就采用了这种方式。单主模式存在更新操作的单点故障、远端客户端访问主服务器的延迟，以及所有更新均从同一位置发起所带来的复制效率问题。AD 通过多主复制缓解这些限制，但也需要额外的拓扑规划：管理员必须建立站点拓扑（Site Topology），描述底层网络的连接情况，为域控制器之间的复制提供依据。在大型环境中，这项工作可能相当复杂。
 
-本章探讨站点( Site )和复制在 Active Directory 中的基本工作原理。在第14章中，我们将描述使用站点的网络布局的物理基础架构。我们还将该章讨论知识一致性检查器( Knowledge Consistency Checker ,KCC)如何建立和管理复制连接，并详细介绍如何有效地设计和定制 Active Directory 中的站点、站点链路( Site Link )和复制。
+本章首先介绍站点与复制的基本原理。第 14 章将进一步讨论网络的物理布局、知识一致性检查器（KCC）如何建立和维护复制连接，以及如何设计和调整站点、站点链接与复制拓扑。
 
-### 6.1. 站点拓扑( Site Topology )
+### 6.1. 站点拓扑
 
-Active Directory( AD ) 站点拓扑是描述网络连接、Active Directory 复制指南以及资源位置（相对于 Active Directory 林( Forest )）的映射。此拓扑的主要组件包括站点( Site )、子网( Subnet )、站点链接( Site Link )、站点链接桥( Site Link Bridge )和连接对象( Connection Object )。它们都是 Active Directory 对象，保存在林的配置容器( Configuration Container )中；这样信息可在所有域控制器( Domain Controller ,DC )上本地获取，以便 DC 能够正确通信。
+AD 站点拓扑是对网络连接状况的逻辑描述，用于规划目录复制和定位林中的分布式资源。主要组件包括站点（Site）、子网（Subnet）、站点链接（Site Link）、站点链接桥（Site Link Bridge）和连接对象（Connection Object）。这些组件都是存储在配置命名上下文中的目录对象，其定义会复制到林中的各个域控制器，使每台 DC 都能够获得建立复制连接和定位资源所需的拓扑信息。
 
 #### 站点和复制管理工具
 
@@ -2264,11 +2252,11 @@ HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services
 
 #### 站点
 
-Active Directory *站点*( Site )通常定义为连接良好的 AD 子网( Subnet )集合。可以使用站点将子网分组为逻辑集合，以帮助定义复制流和资源位置边界。Active Directory 直接使用站点生成其复制拓扑，并帮助客户端查找环境中要使用的“最近”分布式资源(如 DFS 共享或域控制器)。客户端 IP 地址用于确定客户端属于哪个 Active Directory 子网，然后该子网信息反过来用于查找 AD 站点。随后，站点信息可用于通过 DC 定位器服务( DC locator service )执行 DNS 查询，以确定最近的域控制器( Domain Controller ,DC)或全局编录( Global Catalog ,GC)。有关 DC 定位器过程的讨论，请参阅方法 8.3。
+AD 站点（Site）通常由网络连接良好的一组子网组成。将子网归入站点，可以为目录复制和资源定位划定逻辑范围。AD 利用站点信息生成复制拓扑，并协助客户端寻找合适的分布式资源，例如 DFS 共享和域控制器。客户端的 IP 地址与 AD 中定义的子网相匹配，再由子网确定所属站点。域控制器定位器（DC Locator）利用站点信息发起 DNS 查询，优先寻找相应站点中的 DC 或全局编录（GC）。这里的“最近”是由站点拓扑决定的逻辑位置，并不一定等同于地理距离最近。有关定位过程，请参阅第 8.3 节。
 
-域的大多数成员在启动时动态确定其站点，并在后台持续验证自己所在的站点。这样，管理员可以修改站点拓扑，并使其在相对较短的时间内以最少的手动操作正确生效。另一方面，域控制器在提升时选择其站点，并且不会自动更改，除非管理员希望它们成为另一个站点的一部分。将域控制器移动到另一个站点是一项管理任务，最简便的方法是使用 Active Directory Sites and Services 工具执行。
+多数域成员在启动时动态确定所属站点，并在后台定期确认站点信息，因此管理员调整站点拓扑后，客户端通常无需手动配置即可逐步采用新的信息。域控制器则在提升时确定站点归属，此后不会仅因网络位置变化而自动迁移。管理员可以通过 Active Directory 站点和服务管理单元，将 DC 移动到其他站点。
 
-默认情况下，Active Directory 中定义了一个站点，即 *Default-First-Site-Name* 站点。如果未定义任何子网对象，则域的所有成员都会“神奇地”被视为属于此初始站点；如果您已将默认站点替换为另一个站点，则被视为属于任何其他单个已定义站点。一旦存在多个站点对象，或者在定义并分配子网对象之后，“魔法”功能将消失，并且必须为域成员所在的子网定义子网对象。除了它是创建的第一个站点之外，此初始站点没有特别之处；您可以根据需要重命名它。只要已创建至少一个其他站点，并将 *Default-First-Site-Name* 站点内的任何域控制器移动到另一个站点，甚至可以将其删除。
+默认情况下，AD 创建一个名为 *Default-First-Site-Name* 的站点。在只有一个站点且未定义子网对象的环境中，域成员通常会被视为属于该站点；即使重命名或替换默认站点，这一行为也适用于唯一的站点。一旦拓扑涉及多个站点，或开始定义和关联子网，就应明确配置域成员所在的 IP 子网与站点之间的对应关系。默认站点除了是第一个创建的站点之外，并无特殊地位，可以重命名；如果已创建其他站点，并迁移其中的所有 DC，也可以删除它。
 
 可以为单个物理位置定义多个站点。这样可以更好地隔离哪些资源用于哪些请求者。例如,在大公司中,一种常见做法是专门构建一个独立的站点,用于容纳 Microsoft Exchange 2000 和 2003 服务器,以及用于响应 Exchange 和 Outlook 查询的全局编录( Global Catalog ,GC )。这样,管理员无需将首选的 GC 设置硬编码到 Exchange 中,就能轻松控制使用哪些 GC。你可以根据需要将子网( Subnet )划分得尽可能小,甚至可以小到单个 IP 地址(32 位子网),以便将服务器放入正确的站点。
 
@@ -2300,9 +2288,9 @@ New-ADReplicationSite -Name "Paris"
 
 如果要查看与某个站点关联的子网列表，可以在 AD 站点和服务 MMC 管理单元的站点属性中看到它们。
 
-#### 站点链接( Site Link )
+#### 站点链接
 
-*站点链接*允许您定义哪些站点相互连接以及连接的相对开销。创建站点链接时,您需要指定此链接连接哪些站点,以及在相对开销模型中连接的开销或度量值。例如,三个站点——A、B 和 C——可以相互连接,但由于您了解底层物理网络,您可能认为所有流量都应通过 A 站点路由。这需要您配置两个站点链接:A 到 B 以及 A 到 C,如图 6-4所示。
+站点链接（Site Link）描述哪些站点之间可以进行目录复制，以及这些连接的相对开销（Cost）。建立站点链接时，需要指定参与的站点及链接开销。例如，站点 A、B 和 C 在网络上能够通信，但底层网络适合由 A 充当 B 与 C 之间的中转位置，此时可以定义 A—B 和 A—C 两条站点链接，如图 6-4 所示。站点链接用于指导 AD 的复制拓扑，并不直接修改 IP 路由。
 
 
 
@@ -2312,7 +2300,7 @@ New-ADReplicationSite -Name "Paris"
 
 图 6-4. 示例站点拓扑
 
-如果之后在 B 和 C 之间建立了额外的物理网络连接,您可以再设置一个站点链接,将 B 和 C 连接在一起。如果您将全部三个站点链接配置为相等的开销——比如 100——那么流量就可以通过 B 到 C 的链接传输,而不必从 B 到 A 再到 C。这是因为使用 B 到 C 链接的总开销为 100,而使用 B 到 A 再到 C 路由的总开销为 200,后者开销更大。此场景如图 6-5所示。
+如果后来在 B 和 C 之间建立了新的物理网络连接，可以再创建一条 B—C 站点链接。假设三条链接的开销均为 100，那么 B 与 C 之间直接复制的开销为 100，经 A 中转的累计开销则为 200。拓扑计算因而会优先考虑开销较低的直接连接，如图 6-5 所示。
 
 
 
@@ -2322,7 +2310,7 @@ New-ADReplicationSite -Name "Paris"
 
 图 6-5. 开销相等的示例站点拓扑
 
-如果您希望流量仍通过站点 A 传输,则从 B 到 A 再到 C(以及反向)的总开销应低于从 B 到 C 的开销。因此,您需要将 B 到 C 链接的开销设置为大于 200——例如 300,如图 6-6所示。在此场景中,只有当连接因某种原因无法通过站点 A 时,才会使用 B 到 C 站点链接。
+如果仍希望 AD 优先采用经站点 A 的复制路径，应将 B—C 链接的开销设置为高于经 A 中转的累计开销 200，例如 300（见图 6-6）。这样，在正常情况下经 A 的路径更受优先考虑，而直接链接可以作为替代路径。实际复制连接还取决于拓扑计算与连接可用性。
 
 
 
@@ -2393,33 +2381,35 @@ New-ADReplicationSiteLink -Name "Chicago-Paris" -Description "Paris-Chicago" `
 
 #### 站点链接桥
 
-默认情况下，Active Directory 假定所有站点之间的网络路径具有传递性。换言之，参照图 6-4，Active Directory 假定站点 C 中的域控制器( Domain Controller ,DC )能够与站点 A 中的域控制器*直接*通信。但在某些网络中，由于网络本身不允许这种传递性，这种默认行为并不适用。人们在讨论网络问题时，有时会将这种情况称为网络*未完全路由*( not fully routed )。当你遇到此类场景时，可能需要为林禁用"桥接所有站点链接"选项。该选项可通过在"Active Directory 站点和服务"中右键单击 *Sites\Inter-Site Transports\IP* 文件夹并打开属性来访问。SMTP 复制传输也有独立的相同设置。
+默认情况下，AD 假定站点链接具有传递性，即通过若干站点链接相连的站点，其域控制器可以直接进行网络通信。在某些网络中，路由或防火墙规则不允许这种直接通信，因此默认假设不再成立。这类网络有时被称为未完全路由（Not Fully Routed）的网络。此时可以考虑禁用“桥接所有站点链接”（Bridge all site links）选项：在 Active Directory 站点和服务中，右键单击 *Sites\Inter-Site Transports\IP* 并打开属性。SMTP 传输也有独立的同类设置。
 
-如果已禁用"桥接所有站点链接"，你可能需要在目录中定义站点链接桥( Site Link )。( Site Link Bridge )。站点链接桥包含一组可视为具有传递性的站点链接。换言之，你所桥接的站点链接列表中的任何站点都可以直接通信。再次参照图 6-4，如果 A 到 C 以及 A 到 B 的站点链接被桥接，我们就是在告知 Active Directory：站点 C 中的域控制器与站点 B 中的域控制器之间的直接通信是允许的。
+禁用“桥接所有站点链接”后，可以根据实际网络的可达性定义站点链接桥（Site Link Bridge）。链接桥由一组可以进行传递性连接的站点链接组成，用于告知 KCC 哪些站点之间能够直接建立复制连接。以图 6-4 为例，如果将 A—C 和 A—B 两条站点链接桥接，就表示站点 B 与 C 的域控制器之间允许直接通信。站点链接桥本身不会建立网络路由。
 
-我们将在第 14 章中更详细地讨论站点链接桥。你可以在与创建站点链接相同的位置创建站点链接桥。Windows PowerShell 提供了 *New-ADReplicationSiteLinkBridge* cmdlet，可用于通过脚本创建站点链接桥。
+第 14 章将进一步讨论站点链接桥的设计。可以在创建站点链接的同一位置创建链接桥，也可以通过 Windows PowerShell 的 *New-ADReplicationSiteLinkBridge* cmdlet 创建。
 
-#### 连接对象( Connection Object )
+#### 连接对象
 
-拓扑拼图的最后一块是*连接对象*。连接对象指定哪些域控制器( Domain Controller ,DC )与哪些其他域控制器进行复制、复制频率以及涉及哪些命名上下文( Naming Context )。与通常需要手动配置的站点( Site )、子网( Subnet )和站点链路( Site Link )不同，连接对象通常由域控制器自身管理。其理念是：应通过为站点、子网和站点链路提供明确定义来在逻辑上构建站点拓扑，而 Active Directory 将能够确定在站点内部和站点之间互连实际域控制器的最佳方式。
+连接对象（Connection Object）是复制拓扑中的最后一个组成部分，用于描述从源域控制器到目标域控制器的单向入站复制连接及其相关配置。命名上下文的实际复制还取决于两端持有的目录分区及复制配置。与通常由管理员定义的站点、子网和站点链接不同，连接对象一般由 AD 自动生成和维护。管理员描述网络的逻辑结构，目录服务据此计算站点内部和站点之间的复制连接。
 
-有时可能无法让 AD 管理所有这些连接，但这是一个非常值得努力实现的目标；除非别无选择，否则应尽量避免修改或补充连接对象。早期版本的 Active Directory 无法正确地对域控制器之间的复制连接进行负载平衡，因此中心站点( Hub Site )中的域控制器可能会被来自分支站点( Spoke Site )域控制器的复制流量压垮。这种情况常常导致管理员选择手动管理复制连接，或使用 Active Directory 负载平衡工具( Active Directory Load Balancing ,ADLB )进行管理。幸运的是，从 Windows Server 2008 开始，Active Directory 获得了自动对到只读域控制器( Read-Only Domain Controller ,RODC )的复制连接进行负载平衡的能力。Windows Server
+在某些环境中，可能无法完全依赖 AD 自动维护复制连接，但通常应尽量避免手动修改或添加连接对象。早期 AD 版本对复制连接的负载分配能力有限，中心站点中的 DC 可能承担过多来自分支站点的复制请求，因此管理员有时需要手动管理连接，或者使用 Active Directory Load Balancing（ADLB）工具。从 Windows Server 2008 开始，AD 增加了针对只读域控制器（RODC）复制连接的自动负载分配能力。Windows Server 2008 R2 将复制连接的自动负载分配能力扩展到了所有类型的域控制器。
 
-#### 知识一致性检查器( Knowledge Consistency Checker ,KCC)
+可以通过 Active Directory 站点和服务管理单元或 PowerShell 的 `Get-ADReplicationConnection` cmdlet 查看连接对象。这两种管理方式均支持修改连接对象，前者还可以创建连接对象。需要注意的是，手动创建或修改的连接对象不再由 AD 自动维护。通常应当将管理工作集中在准确描述站点拓扑上，让 KCC 自行构建和维护复制连接。在 MMC 中，名称不是 `<automatically generated>` 的连接对象表示它不再由 AD 自动管理。
 
-除最小型部署（如小型企业服务器( Small Business Server ,SBS)或其他单站点环境）外，管理员都应在 Active Directory 中创建与物理网络紧密对应的站点拓扑( Site Topology )。遗憾的是，Active Directory 并不足够智能，无法通过查看网络来为每家安装 Active Directory 的公司构建其自己的复杂拓扑，以优化复制和资源定位——它需要你的帮助。创建站点拓扑的详细内容参见第 14 章。
+#### 知识一致性检查器
 
-设置好站点、子网和站点链路( Site Link )对象后，一个名为 *知识一致性检查器( Knowledge Consistency Checker ,KCC)* 的 Active Directory 进程会获取这些信息，并自动生成和维护连接对象( Connection Object )，这些对象描述了应在哪些域控制器( Domain Controller ,DC)之间复制哪些命名上下文( Naming Context ,NC)，以及如何复制和何时复制。KCC 使用两种独立算法来确定需要哪些连接对象：站点内和站点间。
+除小型单站点部署等简单环境外，管理员应建立与实际网络状况相符的 AD 站点拓扑。AD 无法自行从底层网络推断完整的企业拓扑，因此需要管理员提供站点、子网以及站点之间的连接信息，以便优化目录复制和资源定位。第 14 章将详细介绍站点拓扑的设计。
 
-站点内算法( Intrasite Algorithm )旨在*为每个命名上下文*创建最小延迟环形拓扑，保证站点内任意两个域控制器之间的跳数不超过三跳。在站点内添加和删除 DC、全局编录服务器( Global Catalog Server ,GC)和域时，KCC 会根据需要添加和删除域控制器之间的连接，以维持这种最小跳数拓扑。处理单个域和少量域控制器时，这种拓扑非常容易可视化，但随着添加大量域控制器和其他域，可视化会变得极其困难。
+配置好站点、子网和站点链接后，知识一致性检查器（Knowledge Consistency Checker，KCC）会利用这些信息自动生成并维护复制连接。KCC 为不同命名上下文构建相应的复制拓扑，并通过站点内（Intrasite）和站点间（Intersite）两类算法确定所需连接。
 
-另一方面，站点间算法( Intersite Algorithm )不是最小跳数算法；它尝试通过生成树算法( Spanning-Tree Algorithm )保持站点连接，以便复制能够进行，然后仅根据站点链路度量值来建立这些连接。KCC 完全可能生成一种复制拓扑( Replication Topology )，使得更改必须经过八个站点才能从拓扑一端复制到另一端。如果你不满意 KCC 为站点间拓扑创建的站点连接，因为这些连接与你的网络连接不一致，那么问题几乎可以肯定与站点链路的配置方式有关。精心设计的站点拓扑有助于 KCC 生成智能且高效的复制连接对象集合。
+站点内算法以较低的复制延迟为目标，为各命名上下文构建以环形连接为基础的拓扑，并在必要时添加快捷连接，使复制路径通常不超过三跳。站点内的 DC、全局编录服务器及域发生变化时，KCC 会相应调整连接。单域、少量 DC 的复制拓扑较容易观察，但随着域和 DC 数量增加，连接关系也会变得更加复杂。
+
+站点间算法的目标并不是让复制跳数最少，而是依据站点链接的开销等信息，构建能够连通各站点的复制拓扑。即使两个站点相距较远、目录更新需要经过多个中间站点，这仍可能是拓扑计算的正常结果。如果 KCC 生成的连接与实际网络不符，应优先检查站点链接、开销和网络可达性等配置，而不是立即手动重建连接对象。
 
 
 
 ### 6.2. 复制的工作原理
 
-微软为 Active Directory 复制引入了一系列新术语，对于初次接触 Active Directory 的人来说，其中大多数术语可能完全陌生。为了正确设计复制拓扑，您不仅需要理解复制的基本工作原理，还需要理解这些新术语在复制过程中的含义——微软的文档和管理工具中通篇都在使用这些术语。在阅读本章后续内容时，请根据需要随时回顾此处给出的术语定义。即使第一遍甚至第五遍阅读时未能完全消化，也不必沮丧。即便是经验丰富的管理员，也会就复制机制的运作方式以及各种结构和流程的恰当术语展开讨论。
+Microsoft 使用一组专门的术语描述 AD 复制。初学者不仅需要理解目录更新如何在 DC 之间传播，还需要掌握这些术语所对应的数据结构和处理过程，因为官方文档及管理工具都会使用它们。阅读本章后续内容时，可以随时回顾这里的定义。复制机制涉及多个相互关联的概念，往往需要结合具体示例反复理解。
 
 本节讨论将使用图 6-11中的示例复制拓扑。
 
@@ -2433,170 +2423,163 @@ New-ADReplicationSiteLink -Name "Chicago-Paris" -Description "Paris-Chicago" `
 
 
 
-#### 元数据背景知识
+#### 复制元数据
 
-*复制元数据( Replication Metadata )*是管控复制过程的数据。Active Directory 复制能够在不同域控制器( Domain Controller ,DC)上的命名上下文( Naming Context ,NC)之间传输数据，同时避免陷入无限复制循环或丢失任何数据。为了实现这一过程，每个 NC 都保存了大量与该特定 NC 内复制直接相关的信息。这意味着架构 NC 的复制数据存储在架构 NC 中，配置 NC 的复制数据存储在配置 NC 中，与前者相互独立，依此类推。之所以采用这种方式，是因为所有复制都是基于命名上下文的。当域控制器从另一台域控制器拉取变更时，它按命名上下文逐个串行执行。
+复制元数据（Replication Metadata）是用于协调 Active Directory 复制过程的数据。Active Directory 需要在不同域控制器（Domain Controller，DC）的命名上下文（Naming Context，NC）副本之间传递更改，同时避免无限循环，并确保数据不会丢失。
 
-> **警告**：尽管时间不是 Active Directory 中复制的基础，但它仍然极其重要。域控制器( Domain Controller ,DC)之间用于复制的所有身份验证都基于 Kerberos，并且 Kerberos 对主机之间的最大时间偏差( time-skew )有要求。在采用默认设置的域中，如果某个域控制器与其他所有域控制器的公共时间偏差超过五分钟，则该域控制器将无法再与其他域控制器进行复制。
+为此，每个命名上下文都保存了与自身复制过程相关的元数据。例如，架构 NC 的复制信息保存在架构 NC 中，配置 NC 的复制信息保存在配置 NC 中，其他命名上下文也遵循同样的方式。这是因为 Active Directory 按命名上下文执行复制：域控制器从另一台域控制器拉取更改时，会按 NC 分别进行复制。
 
-##### 更新序列号( Update Sequence Number ,USN )与 highestCommittedUSN
+> **警告**：时间并不是 Active Directory 复制的基础，但仍然非常重要。域控制器之间的复制身份验证使用 Kerberos，而 Kerberos 对主机之间允许的时间偏差（time skew）有严格要求。在采用默认设置的域中，如果某台域控制器与其他域控制器的时间偏差超过五分钟，就无法继续与它们进行复制。
 
-每个域控制器( Domain Controller ,DC )都维护自己单独的更新序列号( USN )。每当对 Active Directory 中的对象进行更改(新建对象、更新、删除等)时,就会发生一个事务。USN 是一个 64 位值,分配给每个原子更新事务,并且仅在与其执行更新的域控制器相关时才有意义。每个单独的更新事务都会生成一个递增的 USN 值。单个 USN 可以表示对象上每个属性的更改或单个对象上单个属性的更改。如果我们检查域控制器的最高提交 USN,发现它是 1,000,然后 10 分钟后回来,发现最高提交 USN 现在是 1,056,我们就会知道在过去 20 分钟内,该域控制器上发生了 56 个事务。
+##### 更新序列号（USN）与 highestCommittedUSN
 
-虽然某些目录系统使用时间戳来控制复制以及需要在服务器之间传播的内容,但 Microsoft 选择使用 USN 值。这些值按顺序递增,这一事实完全避免了域控制器的时钟被设置为向后或与其复制伙伴不同步的问题。虽然 USN 独立于域控制器上的时钟,但 USN 只能向前移动这一点至关重要。当域控制器上的 USN 被递减时(通常是通过还原虚拟机快照),您会发现自己处于通常称为 *USN 回滚* ( *USN rollback* )的情况中。每个域控制器都在 `RootDSE` 的 `highestCommittedUSN` 值中为每个命名上下文( Naming Context )维护其最高组合 USN。有关查看 `highestCommittedUSN` 值的步骤,请参阅 第 4 章 中的侧栏 使用 LDP 查询 RootDSE。
+每台域控制器都维护自己的更新序列号（Update Sequence Number，USN）。每当 Active Directory 中的对象发生更改时，例如创建、更新或删除对象，系统都会执行相应的事务。USN 是一个 64 位数值，会分配给每个原子更新事务，并且只在分配它的那台域控制器上有意义。每完成一个更新事务，USN 就会递增。
 
-更新序列号( Update Sequence Number ,USN )用于唯一标识特定域控制器( Domain Controller ,DC )的某个命名上下文( Naming Context )中已发生的每一次更新，无论更新类型如何。同一个 USN 值在两个不同的域控制器上表示同一更改的可能性极低。这意味着，你可以根据特定 USN 从特定域控制器请求单个更改，但这不允许基于相近的 USN 值在不同 DC 之间进行直接比较。将名为 *Cerberus* 的计算机帐户( Computer Account )的描述更改为“joe’s computer”这一更改，在一个域控制器上可能是 USN 23865，在另一个域控制器上可能是 USN 4078，在又一个域控制器上则可能是 USN 673459234。
+一个 USN 可以对应对象上多个属性的更改，也可以只对应对象的单个属性更改。例如，如果我们查看某台域控制器的最高已提交 USN，发现它是 1,000；十分钟后再次查看，发现该值已经变为 1,056，那么就可以知道这台域控制器在这段时间内完成了 56 个事务。
 
-##### 原始更新与复制更新
+有些目录系统使用时间戳来判断复制顺序，以及哪些更改需要传播到其他服务器。Microsoft 选择使用 USN。由于 USN 按顺序递增，复制过程不必依赖域控制器的系统时钟，也就避免了时钟被调慢或与复制伙伴不同步所带来的问题。
 
-复制过程区分两种类型的更新：
+不过，USN 只能向前递增，这一点至关重要。如果域控制器上的 USN 被回退（通常是还原虚拟机快照造成的），就可能出现所谓的 *USN 回滚（USN rollback）*。每台域控制器都会通过 RootDSE 的 `highestCommittedUSN` 值维护其最高已提交 USN。有关如何查看该值，请参阅第 4 章中“使用 LDP 查询 RootDSE”侧栏。
 
-- **原始更新（写入）**
+USN 用于标识特定域控制器上某个命名上下文中发生的每次更新，无论更新属于哪种类型。两个不同域控制器上的相同 USN 值，几乎不可能表示同一项更改。因此，可以根据某台域控制器上的特定 USN 请求相应的更改，但不能直接比较不同域控制器上的 USN 大小来判断哪项更改更新。例如，将名为 *Cerberus* 的计算机账户描述修改为“joe’s computer”，在一台域控制器上可能对应 USN 23865，在另一台上可能是 USN 4078，在第三台上则可能是 USN 673459234。
 
-  此术语定义特定更新的起始点——即该更改最初发生在哪个域控制器上。
+##### 发起更新与复制更新
 
-- **复制更新（写入）**
+复制过程区分两种更新：
 
-  此术语定义与原始更新相对的情形——即所涉更改并非源自本地，而是从另一个域控制器复制而来。
+- **发起更新（Originating Update / Write）**
 
-如果你使用“Active Directory 用户和计算机”管理单元在 DC A 上创建五个用户，DC A 的 USN 将递增五次，每进行一次原始更新就递增一次。这些更改随后会被复制到 DC B，使 DC B 的 USN 递增五次。同样，如果 DC A 收到来自 DC B 的更改，DC A 的 USN 将递增一次。此行为在表 6-1中有所概述。
+  指某项更改最初发生的域控制器。也就是说，该域控制器是这项更改的来源。
 
-> **注意**：如果某个 Active Directory 数据库事务被中止（即未能完成），则关联的 USN 值不会分配给任何对象，也不会以任何方式重用。随着更改的发生，USN 会继续递增。
+- **复制更新（Replicated Update / Write）**
 
+  指从其他域控制器接收并应用到本地的更改。该更改并非起源于当前域控制器，而是从另一台域控制器复制而来。
 
+例如，如果使用“Active Directory 用户和计算机”管理单元在 DC A 上创建五个用户，DC A 的 USN 就会递增五次，因为每次创建操作都会产生一项发起更新。随后，这五项更改被复制到 DC B，DC B 的 USN 也会递增五次。反过来，如果 DC A 接收到来自 DC B 的一项更改，DC A 的 USN 同样会递增一次。表 6-1 汇总了这一过程。
+
+> **注意**：如果某个 Active Directory 数据库事务被中止，即事务未能完成，那么与该事务相关的 USN 不会分配给任何对象，也不会被重新使用。后续更改仍会继续使用更大的 USN。
 
 表 6-1. USN 递增示例
 
-| 操作                                                         | 命名上下文     | 发起域控制器                  | 域控制器          | USN  |
-| ------------------------------------------------------------ | -------------- | ----------------------------- | ----------------- | ---- |
-| 初始 USN 值                                                  | 域 NC          | 不适用                        | DC A              | 1000 |
-| 初始 USN 值                                                  | 域 NC          | 不适用                        | DC B              | 2500 |
-| 创建 5 个新用户（发起更新）                                  | 域 NC          | DC A                          | DC A              | 1005 |
-| 接收 5 个新用户（复制更新）                                  | 域 NC          | DC A                          | DC B              | 2505 |
-| 修改用户描述属性（发起更新）                                 | 域 NC          | DC B                          | DC B              | 2506 |
-| 接收修改后的用户描述属性（复制更新）                         | 域 NC          | DC B                          | DC A              | 1006 |
+| 操作 | 命名上下文 | 发起域控制器 | 域控制器 | USN |
+| --- | --- | --- | --- | --- |
+| 初始 USN 值 | 域 NC | 不适用 | DC A | 1000 |
+| 初始 USN 值 | 域 NC | 不适用 | DC B | 2500 |
+| 创建 5 个新用户（发起更新） | 域 NC | DC A | DC A | 1005 |
+| 接收 5 个新用户（复制更新） | 域 NC | DC A | DC B | 2505 |
+| 修改用户描述属性（发起更新） | 域 NC | DC B | DC B | 2506 |
+| 接收修改后的用户描述属性（复制更新） | 域 NC | DC B | DC A | 1006 |
 
-##### DSA GUID 和调用 ID
+##### DSA GUID 与调用 ID
 
-每个域控制器都有一个称为目录服务代理（Directory Service Agent，*DSA*）GUID 的 GUID。此 DSA GUID 用于唯一标识域控制器，并且是“Active Directory 站点和服务”中域控制器下可见的 NTDS Settings 对象的 `objectGUID`。除非域控制器被降级并重新提升，否则此 GUID 不会更改。
+每台域控制器都有一个目录服务代理（Directory Service Agent，DSA）GUID，用于唯一标识该域控制器。它对应于“Active Directory 站点和服务”中该域控制器下面的 NTDS Settings 对象的 `objectGUID` 属性。除非域控制器被降级后重新提升，否则这个 GUID 不会改变。
 
-Active Directory 数据库（*ntds.dit*）也有一个 GUID。后一个 GUID 用于在复制调用中标识服务器的 Active Directory 数据库，称为*调用 ID*；它存储在域控制器的 NTDS Settings 对象的 `invocationId` 属性中。每当在该 DC 上还原 Active Directory 时，或每当 DSA GUID 更改时，调用 ID 都会更改。Windows Server 2012 DC 在检测到其虚拟机生成 ID 发生更改时，也会重置其调用 ID。有关虚拟机生成 ID（VM gen ID）更改过程的详细信息，请参阅第 9 章。
+Active Directory 数据库（`ntds.dit`）本身也有一个 GUID，用于在复制过程中标识该域控制器上的数据库实例。这个标识称为*调用 ID（Invocation ID）*，保存在域控制器 NTDS Settings 对象的 `invocationId` 属性中。
 
-> **注意**：更改 GUID 可确保网络上的其他域控制器( Domain Controller ,DC )识别出这是一个新的数据库实例,并为此在各自的表中创建新的高水位矢量( High-Watermark Vector )和最新性矢量( Up-to-Dateness Vector )条目。
+当域控制器从备份还原 Active Directory，或其 DSA GUID 发生变化时，调用 ID 也会改变。Windows Server 2012 及更高版本的域控制器检测到虚拟机生成 ID（VM Generation ID）发生变化时，也会重置调用 ID。有关 VM Generation ID 变化的详细说明，请参阅第 9 章。
 
-这样一来,备份之后发生的更改便可复制回新还原的数据库,使其正确达到最新状态。若缺少此步骤,凡是在备份完成后源自该还原 DC 并已复制到目录其余部分的更改,在该 DC 还原后将永远不会再复制回该 DC。这是因为复制伙伴会认为该 DC 已拥有这些更改,毕竟它原本就是这些更改的源头。
+> **注意**：重置调用 ID 后，网络中的其他域控制器会将其识别为一个新的数据库实例，并在各自维护的表中为其创建新的高水位向量（High-Watermark Vector）和最新性向量（Up-to-Dateness Vector）条目。
 
-表 6-2汇总了 DSA GUID 和调用 ID 的取值。
+这样，备份之后发生的更改就能够重新复制到还原后的数据库，使其恢复到最新状态。如果没有这一步骤，那么在备份完成后由该域控制器发起、并已复制到目录其他部分的更改，就可能永远不会再复制回这台域控制器。复制伙伴会认为该域控制器已经拥有这些更改，因为这些更改最初就是由它发起的。
+
+表 6-2 汇总了 DSA GUID 和调用 ID 的作用。
 
 表 6-2. DSA GUID 与调用 ID 汇总
 
-| 对象          | 属性           | 描述                                                         |
-| ------------- | -------------- | ------------------------------------------------------------ |
-| NTDS Settings | `objectGUID`   | 在域控制器的整个生命周期内唯一标识该域控制器。此属性值称为 DSA GUID。 |
-| NTDS Settings | `invocationID` | 唯一标识域控制器上的 Active Directory 数据库。此属性值称为调用 ID。当域控制器从备份还原或检测到虚拟机代 ID( VM Gen ID )发生变化时,调用 ID 会被重置。 |
+| 对象 | 属性 | 描述 |
+| --- | --- | --- |
+| NTDS Settings | `objectGUID` | 在域控制器的整个生命周期内唯一标识该域控制器。此属性值称为 DSA GUID。 |
+| NTDS Settings | `invocationId` | 唯一标识域控制器上的 Active Directory 数据库实例。此属性值称为调用 ID。当域控制器从备份还原，或检测到 VM Generation ID 发生变化时，调用 ID 会被重置。 |
 
-##### 高水位标记向量(直接最新性向量)
+##### 高水位向量（High-Watermark Vector）
 
-高水位标记向量( High-Watermark Vector ,HWMV)是由每个域控制器( Domain Controller ,DC)独立维护的一个表,用于帮助高效复制命名上下文( Naming Context ,NC)。具体而言,它用于帮助域控制器确定在与特定复制伙伴复制命名上下文时上次复制到的位置。
+高水位向量（High-Watermark Vector，HWMV）是每台域控制器独立维护的一张表，用于提高命名上下文复制的效率。它记录了该域控制器上次从每个直接复制伙伴接收到更新的位置。
 
-域控制器为它所维护副本的每个命名上下文都维护一个此类表,因此每个域控制器至少会有三个 HWMV 表:分别用于架构、配置和域命名上下文。每个表都存储域控制器针对给定命名上下文从每个直接复制伙伴那里收到的更新的最高 USN。这些 USN 值用于确定下一个复制周期中与每个伙伴应从何处开始复制。这允许域控制器针对每个命名上下文从给定复制伙伴请求最新更新。
+域控制器会为自己维护的每个命名上下文副本分别维护一张 HWMV 表。因此，每台域控制器至少会有三张表，分别对应架构、配置和域命名上下文。每张表都记录从各个直接复制伙伴接收到的最高 USN。下一个复制周期开始时，域控制器会使用这些值，确定应该从每个伙伴的哪个位置继续请求更新。
 
-当本地域控制器针对某个命名上下文与其某个伙伴启动复制时,该域控制器的该命名上下文高水位标记向量中针对该伙伴的最高 USN 是发送给复制伙伴的信息之一。复制伙伴将该值与其针对该命名上下文的当前最高 USN 进行比较,以帮助确定应向该域控制器发送哪些更改。如下一节所述,该逻辑由最新性向量( Up-to-Dateness Vector )进一步细化。
+当一台域控制器准备从某个复制伙伴拉取命名上下文的更改时，会将 HWMV 中该伙伴对应的最高 USN 作为请求信息的一部分发送给对方。复制伙伴会将这个值与自己当前的最高 USN 进行比较，以确定需要发送哪些更改。下一节将介绍最新性向量如何进一步筛选这些更改。
 
-继续前面的示例,DC A 和 DC B 的 HWMV 表在表 6-3和表 6-4中列出。
+继续前面的示例，DC A 和 DC B 的 HWMV 表如表 6-3 和表 6-4 所示。
 
+表 6-3. DC A 的高水位向量表
 
-
-表 6-3. DC A 的高水位标记向量表
-
-| 命名上下文 | 复制伙伴 | 高水位标记向量(收到的上次更新的 USN) |
-| -------------- | ------------------- | -------------------------------------------------- |
-| 域命名上下文      | DC B 调用 ID  | 2506                                               |
-| 域命名上下文      | DC C 调用 ID  | 3606                                               |
-
-
-
-表 6-4. DC B 的高水位标记向量表
-
-| 命名上下文( Naming Context ) | 复制伙伴( Replication Partner ) | 高水位向量( High-Watermark Vector,即上次接收更新的 USN) |
-| -------------- | ------------------- | -------------------------------------------------- |
-| 域命名上下文( Domain NC ) | DC A 调用 ID( Invocation ID ) | 1006 |
+| 命名上下文 | 复制伙伴 | 上次接收更新的最高 USN |
+| --- | --- | --- |
+| 域命名上下文 | DC B 调用 ID | 2506 |
 | 域命名上下文 | DC C 调用 ID | 3606 |
 
-##### 最新性向量
+表 6-4. DC B 的高水位向量表
 
-最新性向量( Up-to-Dateness Vector ,UTDV)是每台域控制器( Domain Controller ,DC)独立维护的一张表，用于协助高效复制命名上下文( Naming Context )。具体而言，它用于复制抑制( Replication Dampening )，以减少不必要的复制流量和无休止的复制循环。
+| 命名上下文 | 复制伙伴 | 上次接收更新的最高 USN |
+| --- | --- | --- |
+| 域命名上下文（Domain NC） | DC A 调用 ID（Invocation ID） | 1006 |
+| 域命名上下文 | DC C 调用 ID | 3606 |
 
-域控制器为其维护副本的每个命名上下文都有一张表，因此，同样地，每台域控制器至少会有三张这样的表。每张表存储该域控制器从林( Forest )中曾经存在过的所有其他域控制器收到的最高原始更新( Originating Update ) USN，以及该域控制器最后一次成功完成与给定复制伙伴( Replication Partner )和命名上下文的复制周期( Replication Cycle )的日期/时间。
+##### 最新性向量（Up-to-Dateness Vector）
 
-最新性向量与高水位标记向量( High-Watermark Vector )结合使用，以减少复制流量。当命名上下文的复制请求传递给复制伙伴时，目标域控制器针对该命名上下文的最新性向量也会包含在请求中。源伙伴随后可以聚焦于它此前尚未发送的更改，并进一步筛选掉目标域控制器可能已从其他复制伙伴收到的任何更改。这样，它可确保单个更改不会多次复制到同一域控制器；这称为*传播抑制( Propagation Dampening )*。
+最新性向量（Up-to-Dateness Vector，UTDV）也是每台域控制器独立维护的一张表，用于提高命名上下文复制的效率。它的主要作用是执行复制抑制（Replication Dampening），减少不必要的复制流量，并避免更改在域控制器之间反复传播。
 
-让我们再次审视示例复制场景；不过，这次会在场景中加入 DC C。表 6-5 显示了每一步之后的 USN 值。
+域控制器会为自己维护的每个命名上下文副本分别维护一张 UTDV 表，因此每台域控制器至少也会有三张这样的表。每张表记录该域控制器从林中曾经存在过的其他域控制器接收到的最高发起更新 USN，以及与给定复制伙伴完成该命名上下文复制周期的最近时间。
+
+最新性向量与高水位向量配合使用，以减少复制流量。当域控制器发起命名上下文复制请求时，会将该 NC 对应的最新性向量一并发送给复制伙伴。源伙伴据此筛选更新：它不仅会排除已经发送过的更改，还会排除目标域控制器可能已经从其他复制伙伴接收过的更改。这样可以避免同一项更改被重复发送给同一台域控制器，这种机制称为*传播抑制（Propagation Dampening）*。
+
+现在重新查看示例复制场景，并加入第三台域控制器 DC C。表 6-5 列出了各个步骤之后的 USN 值。
 
 表 6-5. 包含 DC C 的 USN 值
 
-| 操作                                                         | 命名上下文     | 起始域控制器                  | 域控制器          | USN  |
-| ------------------------------------------------------------ | -------------- | ----------------------------- | ----------------- | ---- |
-| 初始 USN 值                                                  | 域 NC          | 不适用                        | DC A              | 1000 |
-| 初始 USN 值                                                  | 域 NC          | 不适用                        | DC B              | 2500 |
-| 初始 USN 值                                                  | 域 NC          | 不适用                        | DC C              | 3750 |
-| 创建 5 个新用户（起始更新）                                  | 域 NC          | DC A                          | DC A              | 1005 |
-| 接收 5 个新用户（复制更新）                                  | 域 NC          | DC A                          | DC B              | 2505 |
-| 接收 5 个新用户（复制更新）                                  | 域 NC          | DC A                          | DC C              | 3755 |
-| 修改用户描述属性（起始更新）                                 | 域 NC          | DC B                          | DC B              | 2506 |
-| 接收已修改的用户描述属性（复制更新）                         | 域 NC          | DC B                          | DC A              | 1006 |
-| 接收已修改的用户描述属性（复制更新）                         | 域 NC          | DC B                          | DC C              | 3756 |
+| 操作 | 命名上下文 | 发起域控制器 | 域控制器 | USN |
+| --- | --- | --- | --- | --- |
+| 初始 USN 值 | 域 NC | 不适用 | DC A | 1000 |
+| 初始 USN 值 | 域 NC | 不适用 | DC B | 2500 |
+| 初始 USN 值 | 域 NC | 不适用 | DC C | 3750 |
+| 创建 5 个新用户（发起更新） | 域 NC | DC A | DC A | 1005 |
+| 接收 5 个新用户（复制更新） | 域 NC | DC A | DC B | 2505 |
+| 接收 5 个新用户（复制更新） | 域 NC | DC A | DC C | 3755 |
+| 修改用户描述属性（发起更新） | 域 NC | DC B | DC B | 2506 |
+| 接收已修改的用户描述属性（复制更新） | 域 NC | DC B | DC A | 1006 |
+| 接收已修改的用户描述属性（复制更新） | 域 NC | DC B | DC C | 3756 |
 
-一旦 DC C 接收到由 DC A 发起的更新，它会尝试将这些更新复制到 DC B；然而，DC B 已经从 DC A 直接接收了这些更新。为防止无休止的复制循环，DC C 会检查 DC B 的最新性向量表，从而知道不应发送这些更新。
+DC C 接收到由 DC A 发起的更新后，也可能尝试将这些更新复制给 DC B；但 DC B 已经直接从 DC A 接收了这些更改。为避免复制循环，DC C 会检查 DC B 的最新性向量，从而得知这些更新不需要再次发送。
 
-现在 DC C 也包含在内，让我们再次查看高水位标记向量表。表 6-6、6-7 和 6-8 展示了 DC A、DC B 和 DC C 的 HWMV 和 UTDV 表。
+加入 DC C 后，再来看三台域控制器的向量表。表 6-6、表 6-7 和表 6-8 分别展示了 DC A、DC B 和 DC C 的 HWMV 与 UTDV。
 
+表 6-6. DC A 的高水位向量和最新性向量表
 
+| 命名上下文 | 复制伙伴 | 高水位向量（上次更新的 USN） | 最新性向量 |
+| --- | --- | --- | --- |
+| 域 NC | DC B 调用 ID | 2506 | 2506 |
+| 域 NC | DC C 调用 ID | 3756 | 3756 |
 
-表 6-6. DC A 的高水位标记和最新性向量表
+表 6-7. DC B 的高水位向量和最新性向量表
 
-| 命名上下文 | 复制伙伴 | 高水位向量（上次更新的 USN ） | 最新向量 |
-| -------------- | ------------------- | ----------------------------------------- | --------------------- |
-| 域 NC      | DC B 调用 ID  | 2506                                      | 2506                  |
-| 域 NC      | DC C 调用 ID  | 3756                                      | 3756                  |
+| 命名上下文 | 复制伙伴 | 高水位向量（上次更新的 USN） | 最新性向量 |
+| --- | --- | --- | --- |
+| 域 NC | DC A 调用 ID | 1006 | 1006 |
+| 域 NC | DC C 调用 ID | 3756 | 3756 |
 
+表 6-8. DC C 的高水位向量和最新性向量表
 
+| 命名上下文 | 复制伙伴 | 高水位向量（上次更新的 USN） | 最新性向量 |
+| --- | --- | --- | --- |
+| 域 NC | DC A 调用 ID | 1006 | 1006 |
+| 域 NC | DC B 调用 ID | 2506 | 2506 |
 
-表 6-7. DC B 的高水位向量和最新向量表
-
-| 命名上下文 | 复制伙伴 | 高水位向量（上次更新的 USN ） | 最新向量 |
-| -------------- | ------------------- | ----------------------------------------- | --------------------- |
-| 域 NC      | DC A 调用 ID  | 1006                                      | 1006                  |
-| 域 NC      | DC C 调用 ID  | 3756                                      | 3756                  |
-
-
-
-表 6-8. DC C 的高水位向量和最新向量表
-
-| 命名上下文 | 复制伙伴 | 高水位向量（上次更新的 USN ） | 最新向量 |
-| -------------- | ------------------- | ----------------------------------------- | --------------------- |
-| 域 NC      | DC A 调用 ID  | 1006                                      | 1006                  |
-| 域 NC      | DC B 调用 ID  | 2506                                      | 2506                  |
-
-请注意，现在每个域控制器( Domain Controller ，DC )都为其复制的每个域控制器维护一个最新向量。当 DC B 从 DC C 拉取更改时，它会在请求中包含其最新向量表。DC C 随后会检查此表，并发现 DC B 已经从 DC A 接收了该更改。此功能可防止原本可能发生的无限循环，同时还能消除网络上不必要的复制流量。
+请注意，现在每台域控制器都会为其复制的其他域控制器维护最新性向量。当 DC B 从 DC C 拉取更改时，会在请求中附带自己的最新性向量表。DC C 检查该表后，就能发现 DC B 已经从 DC A 接收过相应更改。这样既能避免可能发生的无限复制循环，也能减少网络中的无效复制流量。
 
 ##### 回顾
 
-以下列表总结了本节的重要要点：
+本节的关键内容如下：
 
-- Active Directory 拆分为多个独立的命名上下文( naming context ,NC)，每个 NC 均独立复制。
+- Active Directory 被划分为多个相互独立的命名上下文（NC），每个 NC 分别进行复制。
+- 每个 NC 都保存多种复制元数据。
+- 对于每台域控制器上的每个 NC，系统都会维护一张高水位向量表，其中为每个直接复制伙伴保留一个条目。该表中的值会在复制周期中更新。
+- 对于每台域控制器上的每个 NC，系统还会维护一张最新性向量表，其中为曾在该 NC 中发起过写入的每台域控制器保留一个条目。每个条目包含：
+  - 发起服务器的 DSA GUID；
+  - 发起服务器上的 USN；
+  - 与发起域控制器上次成功完成复制的日期和时间。
 
-- 在每个 NC 内，存储着多种元数据( metadata )。
+这些值也会在复制周期中更新。
 
-  对于给定域控制器( Domain Controller ,DC)上的每个 NC，维护一个高水位向量( high-watermark vector )，其中包含其每个复制伙伴( replication partners )的一个条目。此表中针对复制伙伴的值仅在复制周期( replication cycle )期间更新。
-
-  对于给定 DC 上的每个 NC，维护一个最新程度向量( up-to-dateness vector )，其中包含曾在此 NC 内执行过原始写入( originating write )的每个 DC 的一个条目。每个条目包含三个值：
-
-  - 原始服务器( originating server )的 DSA GUID
-  - 原始服务器的 USN
-  - 一个时间戳，指示与原始域控制器( originating domain controller )上次成功复制的日期和时间
-
-这些值仅在复制周期期间更新。
 
 #### 复制过程中对象元数据的修改方式
 
@@ -2870,53 +2853,57 @@ Version, AttributeName | ft
 
 使用 Windows PowerShell，您可以使用 *Sync-ADObject* cmdlet 强制复制特定对象。不过，没有可一次性同步整个分区的 cmdlet。
 
-#### 复制冲突( Replication Conflict )的协调方式
+#### 复制冲突的解决机制
 
-尽管复制过程( replication process )通常本身能够正常进行，但有时在两个复制周期( replication cycle )之间，两台服务器执行了无法调和的操作，因此可能会发生冲突。例如，假设服务器 A 创建了一个具有特定名称的对象( object )，而大约同一时间服务器 B 在同一父容器( parent container )下创建了一个同名对象。这两个对象不能同时存在于 Active Directory 中，那么这两个对象会发生什么？是删除或重命名其中一个对象？还是两个对象都会被删除或重命名？
+多主复制允许管理员在不同域控制器上同时进行修改，但这些修改在复制之前可能彼此冲突。例如，服务器 A 创建了一个对象，服务器 B 又在同一个父容器中创建了名称相同的另一个对象。由于同一父容器中的对象不能具有相同的相对可分辨名称（RDN），目录必须在复制过程中解决这一命名冲突，而不能简单地保留两个完全相同的名称。
 
-如果管理员在服务器 D 上将某个对象移动到某个组织单位( Organizational Unit ,OU )，而与此同时在服务器 B 上该组织单位正被删除，又会怎样？这个即将成为孤立对象( orphaned object )的对象会发生什么？它会随该组织单位一起被删除，还是会被完全移动到其他位置？
+另一种情况是，管理员在服务器 D 上将对象移动到某个组织单位（OU），而服务器 B 上的另一项操作恰好删除了该 OU。复制完成后，需要决定原本位于该 OU 中的对象应如何处理：是随父对象一同删除，还是转移到其他容器。
 
-再看最后一个示例：如果服务器 B 上的管理员更改了某个用户的密码，而该用户自己在服务器 C 上更改了自己的密码，那么该用户最终使用哪个密码？
+第三种情况是，管理员通过服务器 B 更改用户的密码，而用户自己又通过服务器 C 修改密码。当两次更新汇合时，AD 必须决定哪一次属性更新成为最终结果。
 
-所有这些冲突都需要在下一个复制周期中在 Active Directory 内解决。确切的协调( reconciliation )过程以及最终决定如何复制回去，取决于所发生的具体冲突。
+这些冲突会在各域控制器接收并处理复制更新时得到解决。具体的冲突协调规则及结果传播方式取决于冲突的类型。
 
-##### 由相同属性( attribute )更改导致的冲突
+##### 同一属性的修改冲突
 
-此场景发生在同一对象上的某个属性在大约同一时间于两台不同的域控制器( Domain Controller ,DC )上被更新时。在复制期间，每个域控制器都会遵循以下过程来解决冲突：
+如果同一对象的同一个普通属性在不同域控制器上被修改，而两次修改在发生时尚未完成相互复制，接收更新的 DC 会按照属性复制元数据中的优先顺序判断应保留哪个值：
 
-1. 服务器通过查看两个属性的版本号( version number )来开始协调。版本号较高的属性将在冲突中胜出。
-2. 如果属性版本号相等，服务器会检查两个属性的时间戳( timestamp )。更改时间较晚的属性将在冲突中胜出。
-3. 如果属性时间戳相等，则检查来自两台发起服务器( originating server )的全局唯一标识符( Globally Unique Identifier ,GUID )。由于 GUID 必须唯一，这两个值必然彼此不同，因此服务器会将 GUID 按数学比较更高的发起服务器所做的属性更改判定为冲突的胜出者。
+1. 首先比较属性更新的版本号（Version Number）。版本号较高的更新优先。
+2. 如果版本号相同，则比较发起更新时间戳（Originating Change Time），时间较晚的更新优先。
+3. 如果时间戳也相同，则比较发起更新的目录数据库实例标识符（Invocation ID）。通过确定性的 GUID 比较规则选择最终更新，使不同 DC 在处理相同的冲突时能够得到一致结果。
 
-> **注意**：Active Directory 的所有复制元数据时间戳均以协调世界时( Universal Time Coordinated ,UTC)存储，它更常被称为格林尼治标准时间( Greenwich Mean Time ,GMT)或祖鲁时间。
+![普通属性复制冲突的比较顺序](./image/diagrams/replication-conflict.svg)
 
-##### 因移动对象或在现已删除的父级下创建对象而导致的冲突
+*补充示意图：仅示意普通单值属性发生并发修改时的元数据比较；链接值复制等其他情况具有各自规则。*
 
-此情境是指，在一台服务器上的特定组织单位( Organizational Unit ,OU)或容器( Container )下创建对象（例如，一个名为 People 的 OU），同时，在另一台服务器上大约同一时间删除了该 OU。
+> **注意**：复制元数据中的时间戳以协调世界时（UTC）为基准。时间戳只是冲突比较的一个因素，并不是 AD 跟踪所有复制进度的主要依据。
 
-这是一种比较容易解决的冲突。在这种情况下，父级（People OU）保持删除状态，但该对象会被移动到命名上下文( Naming Context )的“丢失和找到( Lost and Found )”容器中，该容器是专门为此情境设置的。mycorp.com 域的丢失和找到容器的可分辨名称( Distinguished Name ,DN)为：
+##### 父对象删除引起的冲突
+
+例如，一台 DC 在名为 People 的 OU 中创建或移动对象，而另一台 DC 在相近时间删除了该 OU。复制之后，新对象原本所属的父容器已经不存在。
+
+处理这类冲突时，父对象保持删除状态，而仍需保留的子对象会被放入对应命名上下文的 LostAndFound（丢失和找到）容器，以免目录中出现没有有效父对象的孤立对象。mycorp.com 域中该容器的 DN 如下：
 
 ```
 cn=LostAndFound,dc=mycorp,dc=com
 ```
 
-除了域中的丢失和找到容器之外，每个林( Forest )都有一个用于配置分区( Configuration Partition )的丢失和找到容器。对于 mycorp.com 林，该容器位于：
+配置命名上下文也具有专门的 LostAndFoundConfig 容器。对于 mycorp.com 林，其位置如下：
 
 ```
 cn=LostAndFoundConfig,cn=Configuration,dc=mycorp,dc=com
 ```
 
-##### 因创建名称冲突的对象而导致的冲突
+##### 对象命名冲突
 
-请回想一下，对象的相对可分辨名称( Relative Distinguished Name ,RDN)在其父容器的上下文中必须唯一。当在两台不同的服务器上创建了两个具有相同 RDN 的对象时，就会发生这种特定冲突。在复制期间，域控制器( Domain Controller ,DC )会采取以下步骤来解决此冲突：
+同一父容器中每个对象的相对可分辨名称（RDN）必须唯一。如果不同 DC 在尚未同步时分别创建了同名对象，复制过程就需要确定哪个对象保留原名称，哪个对象使用冲突名称。这里比较的是对象命名相关的复制元数据，而不是整个对象具有一个统一的版本号：
 
-1. 服务器通过查看两个对象的版本号来开始协调。版本号较高的对象将在冲突中胜出。
-2. 如果对象版本号相同，服务器将检查两个对象的时间戳。更改时间较晚的对象将在冲突中胜出。
-3. 如果两个对象的时间戳也相同，则检查来自两台发起服务器的 GUID。服务器再次将来自具有更高 GUID 的发起服务器的对象更改视为冲突的胜出者。
+1. 比较命名属性更新的版本号，较高版本优先。
+2. 如果版本相同，则比较相关更新的发起时间戳，较晚的更新优先。
+3. 如果时间戳也相同，则依据发起数据库实例标识符的确定性比较规则选择优先更新。
 
-但在这种情况下，冲突解决中落败的对象并不会丢失或被删除；而是会将冲突属性修改为一个已知的唯一值。这样一来，在解决过程结束时，两个对象都会存在，其中一个对象的冲突名称会改为唯一值。该唯一名称采用以下格式：*<ObjectName><LineFeed>CNF:<ObjectGUID>*。
+未能保留原名称的对象不会仅因命名冲突而被删除，而是获得一个包含自身 GUID 的唯一冲突名称。因此，协调完成后两个对象仍可同时存在。冲突名称的格式为 *<ObjectName><LineFeed>CNF:<ObjectGUID>*。
 
-> **警告**：此逻辑仅用于对象的相对可分辨名称( Relative Distinguished Name ,RDN)命名值（通常是 `cn` 属性）。它不用于清理其他通常要求唯一的值，例如代表用户用户名或计算机名的 `sAMAccountName` 属性。有关如何处理重复 `sAMAccountName` 值的详细信息，请参阅即将出现的侧栏 Active Directory 如何处理重复的帐户值。
+> **警告**：这里讨论的冲突处理针对对象的 RDN（通常对应 `cn` 等命名属性），不等同于其他属性的唯一性检查。例如，`sAMAccountName` 的重复值需要通过独立机制处理，相关内容见下面的说明。
 
 在以下示例中，一台名为 *PC04* 的计算机因冲突而被重命名。这很可能发生在管理员在将该计算机加入域时遇到错误，然后随后再次尝试之后。在随后的尝试中，管理员在复制发生之前连接到了另一台域控制器( Domain Controller ,DC)：
 
@@ -2945,11 +2932,11 @@ Active Directory 如何处理重复的帐户值
 
 ##### 复制冲突解决方案
 
-假设服务器 A 启动了一个复制周期。首先，它向服务器 B 请求更改并接收更新。然后，服务器 A 向服务器 C 请求更改并接收更新。但是，当服务器 A 按顺序应用服务器 C 的更新时，它确定这些更新与服务器 B 最近应用的更新之间发生了冲突。服务器 A 根据前面的准则解决了冲突，并判定服务器 C 胜出。现在，虽然服务器 A 和服务器 C 是正确的，但服务器 B 仍需要使用服务器 C 的值进行更新。
+假设服务器 A 首先从服务器 B 拉取更新，再从服务器 C 拉取更新。当 A 处理 C 发来的更新时，发现它与此前从 B 接收的更新发生冲突。根据相应的复制元数据，A 判定 C 发起的更新优先。此时 A 与 C 的对应属性值已经一致，但 B 的副本还需要更新。
 
-为此，当服务器 B 下次向服务器 A 请求更新时，它会收到(除其他更新外)源自服务器 C 的更新。然后，服务器 B 按顺序应用它收到的更新，当它处理到源自服务器 C 的更新时，它会检测到相同的冲突。随后，服务器 B 执行与服务器 A 相同的冲突解决过程，并得出相同的结果。因此，它会修改自己对该对象的副本以适应更改。
+在后续复制过程中，B 从 A 获得 C 发起的更新。由于复制元数据保留了更新的原始发起信息，B 可以采用与 A 相同的规则解决冲突，并最终采用一致的属性值。这样，各个目录副本能够逐渐收敛，而不需要由一个中央服务器重新裁决每次冲突。
 
-当在服务器上进行更改后，该服务器在复制更改之前宕机，可能会出现其他问题。如果该服务器始终未重新启动以复制更改，则这些更改显然会丢失。
+如果某台 DC 在本地写入完成后、尚未将更新复制给其他 DC 之前永久损坏，这些仅存在于该副本中的更新可能丢失。
 
 > **注意**：另一种情况是，如果该服务器很久之后才重新上线，并尝试将这些更改复制回 Active Directory，那么发生冲突解决的可能性就会大得多（如果该服务器上所做的许多更改，后来在其他服务器上以更近的时间点已对 Active Directory 做了相同更改，则该服务器会在冲突中失败）。这不是什么问题，但属于您需要了解的情况。
 
@@ -2957,13 +2944,13 @@ Active Directory 如何处理重复的帐户值
 
 在实际环境中或有关活动目录( Active Directory )复制的讨论中，常常会遇到几个问题。虽然这些问题你都不希望碰上，但了解它们仍然很重要，这样你就能识别其症状并准备好应对措施。
 
-#### 残留对象( Lingering Objects )
+#### 残留对象
 
-*残留对象* 会在以下情况出现:域控制器( Domain Controller ,DC)离线时间超过林( forest )的墓碑生存时间( tombstone lifetime )后重新上线并再次开始复制( replication )。我们将在第 18 章详细讨论墓碑生存时间的概念,但简而言之,它是指已删除对象的记录在 Active Directory 数据库中保留多长时间,以确保删除操作能够复制。根据林创建时间的不同,如果未修改默认值,墓碑生存时间很可能是 60 天或 180 天。
+残留对象（Lingering Object）是指某个目录副本中仍然存在，但其他副本已删除并完成相应删除记录回收的对象。典型情况是 DC 长期无法进行入站复制，时间超过墓碑生存期（Tombstone Lifetime），随后又恢复连接。第 18 章将详细介绍删除记录的生命周期。根据林建立时采用的 Windows Server 版本及其配置，墓碑生存期可能为 60 天或 180 天。
 
-当域控制器离线时间超过墓碑生存时间后又重新连接时,它将永远不会收到离线期间已删除对象的通知。因此,除了重新上线的那个域控制器之外,林中任何其他域控制器上都不会存在这些对象。这可能以多种方式引发问题。首先,如果目标指向该特定域控制器,已删除的用户帐户( user account )将再次可供使用(可能是因为员工被解雇)。其次,如果你使用 Exchange,则显示在全局地址列表( Global Address List ,GAL)中的用户和联系人等旧对象,可能会对某些用户重新出现,因为这些用户从所涉域控制器获取其 GAL 视图。发布到 Active Directory 的打印机是另一个常见示例。打印队列( print queue )会按正常操作随时发布到目录中或从目录中删除。最终用户在包含存在残留对象的域控制器的站点( site )中搜索 AD 中的打印机时,可能会尝试连接到已不存在的打印机。
+如果 DC 错过删除操作，而其他副本又已经清除了相应的删除记录，它便可能保留不再应存在的对象。这会造成目录数据不一致，例如不同 DC 返回不同的用户、联系人或打印机对象；Exchange 地址列表可能显示过期条目，用户也可能发现已经取消发布的打印队列。残留的安全主体还可能带来身份管理方面的问题，因此不能将其仅视为显示异常。
 
-除这些情况外,在其他域控制器上,你经常会看到与复制相关的事件日志条目( event log entry ),其中提到林中可能存在残留对象。你可以采取几个步骤来控制残留对象的传播( propagation ),并清理存在残留对象的域控制器。
+其他 DC 的目录服务事件日志也可能记录残留对象相关的复制问题。管理员需要先阻止不一致对象进一步传播，再检查并修复存在问题的目录副本。
 
 首先,在所有域控制器( Domain Controller ,DC)上启用*严格复制一致性*( Strict Replication Consistency )。此设置的作用是:当域控制器检测到有尝试复制残留对象( Lingering Object )的行为时,它会隔离相应的复制伙伴( Replication Partner )。当残留对象被复制回林( Forest )中时,删除操作实际上会被撤销,该对象将还原为残留对象所在域控制器上的状态。这种行为并非我们所期望的。若要启用严格复制一致性,请设置以下注册表设置:
 
@@ -3027,16 +3014,16 @@ Value: 1
 
 #### USN 回滚
 
-随着虚拟化在 IT 中变得普遍，*USN 回滚*的概念已成为许多 Active Directory 管理员讨论的话题和恐惧。USN 回滚是一种危险的情况，可能导致复制黑洞、重复 SID 以及其他问题。遇到 USN 回滚的最常见途径是回滚虚拟机快照以及使用基于映像的磁盘备份程序。Microsoft 已在每个版本的 Active Directory 中采取措施，试图减轻这些操作的影响，而 Windows Server 2012 最终正面解决了该问题的许多方面。我们将在第 9 章中讨论 Windows Server 2012 所做的改进，但现在我们将重点讨论对复制的影响，而不考虑这些特定改进。
+随着虚拟化技术普及，USN 回滚（USN Rollback）成为域控制器维护中必须理解的问题。它可能导致目录更新无法被其他 DC 正常复制，并造成账户、密码和其他目录数据不一致。传统风险主要来自不受支持的虚拟机快照回退或磁盘映像恢复。Windows Server 2012 引入了虚拟化域控制器保护机制，第 9 章将进一步介绍。本节先解释没有这些保护机制时 USN 回滚如何影响复制。
 
-正如我们之前讨论的，USN 只应向前移动。每当域控制器( Domain Controller ,DC )启动一个事务时，它都会递增本地 USN 计数器，以便可以标识该事务。考虑 USN 的另一种方式是将其视为逻辑时钟。如果你想想时钟，时钟从不倒转。考虑一个虚拟化域控制器，其 USN 类似于图 6-15：
+此前介绍过，USN 是域控制器本地用于标记数据库更新的递增序列。它可以理解为数据库实例的逻辑时钟，而不是实际的日期和时间。如果将数据库恢复到过去的状态，却继续使用原来的数据库实例身份，曾经使用过的 USN 就可能再次分配给新的更新。图 6-15 展示了这一过程：
 
 1. 在 USN 为 5 时，管理员创建虚拟机( Virtual Machine ,VM )的快照。
 2. 在本地进行多次更改，USN 递增到 9。
 3. 接下来，管理员回滚快照。USN 现在为 5。
 4. 再次进行多次更改，它们被分配 USN 6 到 9。
 
-第 4 步是关键。管理员所做的更改与之前的更改具有相同的 USN。这导致其他 DC 无法在其 HWMV 表中进行跟踪。
+关键在于第 4 步：回退后产生的新更新重新使用了旧的 USN。如果其他 DC 已经记录过这些序列号，而数据库实例标识没有改变，它们可能将新更新误认为已经复制过的数据。
 
 
 
@@ -3054,7 +3041,7 @@ Value: 1
 4. 在 T4，管理员将 DC-A 回滚到创建快照之前的状态。DC-A 的 `highestCommittedUSN` 现在再次为 `100`。
 5. 在 T5，管理员在 DC-A 上创建 15 个用户，使 DC-A 的 `highestCommittedUSN` 增加到 115。DC-B 通过检查其 HWMV 并向 DC-A 请求更新序列号( Update Sequence Number ,USN ) 175 之后的任何更改，开始与 DC-A 进行复制周期。DC-A 回复称没有更改可发送。
 
-T5 之后的最终结果是，DC-A 上存在一组永远不会复制到 DC-B 的对象。在 DC-A 达到 USN 175 之前，在 DC-A 上所做的*任何*更改都*绝不会*复制到 DC-B。自 Windows Server 2003 起，Active Directory 一直尝试检测这种情况，并在其发生时隔离复制，以便可以强制降级该域控制器( Domain Controller ,DC )，然后重新提升它，使其与林( Forest )中的其余部分重新同步。好消息是，从 Windows Server 2012 开始，在向虚拟机提供虚拟机生成 ID( VM Generation ID )的虚拟机监控程序上运行的虚拟化 DC，不会遭受在该虚拟机监控程序的状态模型中发生的任何回滚场景的影响。不过，在虚拟机监控程序不知情的情况下发生的任何“手动”快照仍可能产生回滚场景，例如还原磁盘子系统中的底层文件。
+在这个示例中，DC-A 回退后产生的更新无法被已经记录了更高复制水位的 DC-B 正常获取。这种状态会使目录副本失去一致性。Windows Server 包含检测 USN 回滚的机制，检测到异常时会记录目录服务事件并限制相关复制操作。Windows Server 2012 及后续版本在支持 VM-Generation ID 的虚拟化平台上，可识别特定的虚拟机状态回退并触发保护措施，例如更新数据库实例标识，使复制伙伴能够正确识别新的更新。此保护依赖受支持的虚拟化与恢复机制，不应将直接还原底层数据库文件或磁盘映像视为受支持的恢复方式。
 
 ![Active Directory replication with USN rollback](./image/6.%20Site%20Topology%20and%20Active%20Directory%20Replication/httpatomoreillycomsourceoreillyimages1663384.webp)
 
@@ -3068,15 +3055,15 @@ T5 之后的最终结果是，DC-A 上存在一组永远不会复制到 DC-B 的
 
 ---
 
-## 第7章 搜索活动目录
+## 第7章 搜索 Active Directory
 
-存储在活动目录( Active Directory )中的数据对于生成准确报告和支持关键业务应用往往至关重要。通过查询目录，您可以直接收集满足需求的数据，无论是用于一次性报告、周期性流程，还是支持与AD集成的应用程序。为了实现这一目标，您需要熟练掌握为搜索开发*LDAP筛选器*的技能。
+AD 中存储的目录数据对于生成准确的报告和支持关键业务应用至关重要。无论是一次性报表、周期性业务流程，还是与 AD 集成的应用，都可以通过目录查询取得所需数据。要做到这一点，首先需要掌握 LDAP 筛选器（LDAP Filter）的构造方法。
 
-LDAP筛选器的构建和理解相对直接，因为其语法简单，运算符数量非常有限。但除了简单地构造LDAP筛选器外，能够优化查询以提高效率，并且不对AD性能产生负面影响，是一项关键技能。同样，能够分析应用程序的查询并修改架构以提升性能，是一项基本的故障排除技能。
+LDAP 筛选器的语法相对简洁，常用运算符也不多。但掌握语法只是第一步：还应了解如何设计高效的查询，避免给域控制器带来不必要的负载，以及如何分析应用程序发起的查询、通过合理的架构和索引设计解决性能问题。
 
 ### 7.1. 目录信息树
 
-Active Directory 将其数据库存储在每个域控制器( Domain Controller ,DC)上的 *ntds.dit* 文件中，该文件通常简称为“DIT”。DIT 是*目录信息树*( Directory Information Tree ,DIT)的缩写——这是 AD 数据库的一个花哨别称。DIT 中数据的结构出奇简单；如果你有数据库背景，熟悉将数据优化到多个表和多个范式迭代中，那么你可能会对 AD 存储数据的方式感到震惊。
+AD DS 将目录数据库保存在每台域控制器的 *ntds.dit* 文件中。DIT 是目录信息树（Directory Information Tree）的缩写，用于描述目录数据的层次结构；在本章的数据库讨论中，它也指承载目录数据的数据库文件。其内部数据组织方式相对简单，与将数据拆分成许多经过范式化设计的关系数据库表的方式有所不同。
 
 #### 数据库结构
 
@@ -3146,13 +3133,13 @@ Active Directory 将其数据库存储在每个域控制器( Domain Controller ,
 
 ### 7.2. 搜索数据库
 
-Active Directory( AD )数据库通常使用轻型目录访问协议( Lightweight Directory Access Protocol ,LDAP )筛选器进行搜索。你提供给 AD 的 LDAP 筛选器会由查询处理器转换为实际从目录信息树( Directory Information Tree ,DIT )中查找和检索记录所需的命令。用于构造 LDAP 筛选器的语言简单得令人惊讶，本节将介绍从目录中取出数据需要做些什么。
+客户端通常通过 LDAP 搜索操作查询 AD。LDAP 筛选器用于描述所需对象应满足的条件，域控制器上的查询处理器将这些条件转换为从目录数据库中定位和读取记录的内部操作。本节介绍如何构造筛选器，从目录中获取所需数据。
 
 你可以使用任意数量的工具来实际执行搜索。我们推荐 [AdFind](http://bit.ly/10zCBE7) 以及 Windows 附带的 LDP。我们在第 3 章中介绍了 LDP，因此这里假定你在使用 LDP 之前已花几分钟复习了第 3 章。
 
 #### 筛选器运算符
 
-最基本的查询只是要求 AD 返回所有包含特定值属性的对象。例如，如果要返回会计部门中的所有对象，可以使用以下筛选器：`(department=Accounting)`。这里我们指定了属性名 `department` 和值 `Accounting`。除了相等（`=`）运算符之外，还有许多其他运算符可以利用。常用运算符如表 7-1所示。
+最基本的筛选器指定一个属性及其匹配条件。例如，要查找 `department` 属性值为 `Accounting` 的对象，可以使用 `(department=Accounting)`。这里的 `department` 是属性名称，`Accounting` 是待匹配的值。除了相等运算符（`=`），表 7-1 还列出了其他常用运算符。
 
 表 7-1. LDAP 筛选器运算符
 
@@ -3163,17 +3150,17 @@ Active Directory( AD )数据库通常使用轻型目录访问协议( Lightweight
 | `>=`     | 大于或等于 |
 | `!`      | 非（取反）           |
 
-当你搜索已锁定的账户时，可能就会用到表 7-1中所示的大于或等于运算符。你可以构造诸如 `(pwdLastSet>=1)` 之类的筛选器，以查找至少设置过一次密码的对象。否定或非运算符可用于查找一组不匹配给定条件的对象。例如，如果要查找所有不在会计部门中的对象，可以搜索 `(!(department=Accounting))`。
+大于或等于运算符可用于查询具有某个数值下限的属性。例如，`(pwdLastSet>=1)` 匹配 `pwdLastSet` 为正值的对象，而不是判断账户是否锁定。否定运算符用于匹配不满足给定条件的对象，例如 `(!(department=Accounting))` 表示排除部门属性值为 Accounting 的对象。
 
-> **注意**：使用 `!` 运算符时，活动目录( Active Directory )需要扫描整个数据库以查找符合筛选条件的对象，即使所搜索的属性(如 `department` )已建立索引也不例外。在开发查询时，应考虑这一限制，以确保获得最佳性能。
+> **注意**：否定条件通常难以直接利用属性索引。如果缺少其他能够缩小候选集的条件，域控制器可能需要扫描大量记录。因此，构造筛选器时应关注完整查询的执行代价，而不能仅依据某个属性是否建立了索引来判断效率。
 
-除了表 7-1中列出的运算符外，您还可以使用 `*` 字符来查找具有特定属性值的任何对象。例如，筛选器 `(description=*)` 将返回目录中所有为 `description` 属性设置了值的对象。相反，筛选器 `(!(description=*))` 将返回任何未为 `description` 属性填充值的对象。
+`*` 还可用于存在性匹配（Presence Filter）。例如，`(description=*)` 查找设置了 `description` 属性的对象，而 `(!(description=*))` 则查找没有该属性值的对象。
 
-您还可以使用 `*` 字符执行通配符匹配和中间搜索。在通配符搜索的情况下，您可以执行 `(givenName=a*)` 搜索，以查找名字以字母 *A* 开头的所有对象。如果您想查找职位名称中包含字符串 *vice*(如副总裁)的所有对象，可以执行 `(title=*vice*)` 搜索。这称为中间搜索( medial search )。
+在属性值中使用 `*` 可以构造子字符串筛选器（Substring Filter）。例如，`(givenName=a*)` 匹配名字以 A 开头的对象，`(title=*vice*)` 匹配职务名称中含有 vice 的对象（例如副总裁）。后者属于中间匹配（Medial Search）。
 
 #### 连接筛选器组件
 
-我们目前所看到的示例都相当简单，它们只是针对单个属性搜索单个值或条件。但实际上，你不太可能经常遇到如此简单的需求。相反，你很可能需要将多个筛选器组合起来，构成布尔 AND 或布尔 OR 表达式（或两者兼有）。表 7-2 列出了可用于实现这一目标的运算符。
+此前的示例都只针对单个属性设置一个条件。实际查询往往需要组合多个条件，此时可以使用逻辑与（AND）和逻辑或（OR），也可以将两者嵌套使用。表 7-2 列出了相应的布尔运算符。
 
 
 
@@ -3184,9 +3171,9 @@ Active Directory( AD )数据库通常使用轻型目录访问协议( Lightweight
 | `&`      | 布尔 AND |
 | `|`      | 布尔 OR  |
 
-上一节中，我们搜索了会计部门中的所有对象。除了用户之外，`(department=Accounting)` 筛选器还会返回其他具有该 `department` 属性值的对象类型，例如联系人和组。为了将搜索范围限定为仅返回会计部门中的用户，我们需要指定要筛选的对象类。为此，我们可以使用类似 `(&(objectClass=user)(department=Accounting))` 的筛选器。这里，我们向 Active Directory 请求的是类为 `user` 且 `department` 值为 `Accounting` 的对象。
+上一节的 `(department=Accounting)` 不限制对象所属的类，因此也可能返回联系人、组等具有该属性值的对象。若要进一步限定对象类，可以使用 `(&(objectClass=user)(department=Accounting))`。需要注意，`objectClass` 还包含继承关系，例如计算机类继承自 `user`；因此该条件并不严格等同于只查找人员用户。
 
-我们也可以用同样的方式使用 OR 运算符。例如，如果你想查找隶属于会计部门或市场部门的对象，可以执行 `(|(department=Accounting)(department=Marketing))` 搜索。
+逻辑或运算符用于匹配多个条件中的任意一个。例如，`(|(department=Accounting)(department=Marketing))` 匹配属于会计部门或市场部门的对象。
 
 最后，如果你想把搜索范围限定为在会计部门或市场部门工作的用户，可以同时使用 AND 和 OR 运算符。为此，你可以使用这样的筛选器：`(&(objectClass=user)(|(department=Accounting)(department=Marketing))`。按线性顺序阅读时，这可能有点难以理解。处理复杂 LDAP 筛选器的一个技巧是将其展开为多行并缩进，类似下面这个示例：
 
@@ -3244,14 +3231,14 @@ adfind -filterbreakdown
 
 在此查询中，我们要求 Active Directory 返回满足以下条件的对象：
 
-- 位于 Sales 或 Marketing 部门的用户。
-- 来自 Coho Vines 或 Tailspin Toys 公司的联系人对象( Contact Object )。
+- 位于 Sales 或 Marketing 部门且 `employeeType` 不为 Contractor 的用户类对象。
+- 来自 Coho Vines 或 Tailspin Toys 公司的联系人对象。
 
 供参考，此查询写成一行时如下：`(|(&(objectClass=user)(|(department=Sales)(department=Marketing))(!(employeeType=Contractor))(&(objectClass=contact)(|(company=Coho Vines)(company=Tailspin Toys))))`。
 
-#### 搜索基点( Search Base )
+#### 搜索基点与搜索范围
 
-在 LDAP 搜索中,你可以指定一个*搜索基点*( search base ),以告知 Active Directory 从层次结构中的哪个位置开始搜索。搜索范围共有三种类型:基级( base )、单层级( one-level )和子树级( subtree ),如图 7-4 所示。默认情况下,通常执行的是子树搜索。
+LDAP 搜索不仅需要筛选器，还需要指定搜索基点（Search Base）和搜索范围（Search Scope）。搜索基点确定目录树中的起始对象，搜索范围决定从该对象出发应检查哪些对象。LDAP 定义三种范围：基级（Base）、单层级（One Level）和子树级（Subtree），如图 7-4 所示。许多目录查询工具默认使用子树搜索，具体取决于工具的实现。
 
 
 
@@ -3261,9 +3248,9 @@ adfind -filterbreakdown
 
 图 7-4. 搜索基点
 
-子树搜索会查找指定搜索基点下的每一条记录。如果指定单层级搜索,则只会返回特定搜索基点(例如某个组织单位)直接下辖的记录,其中也可能包括搜索基点本身。而基级搜索只返回所指定的那一个对象。
+基级搜索只检查搜索基点自身；单层级搜索只检查该基点的直接子对象，不包括基点自身，也不进入更深层的容器；子树搜索则检查基点自身及其所有后代对象。上述范围决定哪些对象进入筛选过程，而不是保证这些对象都会出现在结果中。
 
-如果你花点时间回顾一下图 7-1,就会发现 PDNT(父 DNT)和 Ancestors 这两列是如何让这些搜索变得高效的,因为 Active Directory 可以依据这些值进行筛选。
+回顾图 7-1 可以看到，PDNT（父对象的 DNT）和 Ancestors（祖先对象）列为这类层次结构查询提供了依据，使 AD 能够根据对象的父子关系和祖先关系缩小搜索范围。
 
 要用 AdFind 指定搜索基点,请使用 *-b* 参数。如果你想对 People OU 中的用户执行子树搜索(默认方式),可以使用以下语法:
 
@@ -3287,13 +3274,13 @@ adfind -f "(objectClass=user)" -b "OU=USA,OU=People,DC=cohovines,DC=com"
 
 #### 使用 LDAP 控件修改行为
 
-除了直接提交 LDAP 查询之外，您可能还想修改域控制器( Domain Controller ,DC )返回结果的方式。通常，您可以通过使用 *LDAP 控件( LDAP Controls )* 来执行这些修改。LDAP 控件是会话选项，通过 LDAP 协议作为查询的一部分发送。请求中的控件以唯一对象标识符( object identifier ,OID )字符串的形式表示。您可以使用 LDAP 控件执行常见任务，例如在服务器上对结果集( Result Set )排序、对结果集分页等。
+除了筛选器、搜索基点和范围，LDAP 请求还可以携带 LDAP 控件（LDAP Control），用于请求服务器采用特定的操作或返回结果方式。每种控件由唯一的 OID 标识，可附带相应的参数。常见用途包括分页返回、服务器端排序等。
 
-大多数情况下，您实际上可能并未意识到在进行查询时已加载了 LDAP 控件。例如，AdFind 通常会包含启用分页结果集的 LDAP 控件。以下列表列出了 Active Directory 支持的许多与搜索相关的 LDAP 控件，以及如何将较常用的控件与 AdFind 一起使用：
+有些查询工具会自动附加控件，因此使用者未必能直接察觉。例如，AdFind 通常会为搜索添加分页控件。下面列出 AD 支持的部分搜索相关控件，并说明其中一些控件在 AdFind 中的用法。
 
 - **`LDAP_PAGED_RESULT_OID_STRING` (1.2.840.113556.1.4.319)**
 
-  指定此 LDAP 控件会告知域控制器它可以返回超过单页所能容纳数量的结果。这在搜索大型结果集时很有用，通常应始终包含在 Active Directory 搜索中。
+  分页控件允许客户端分多次获取大型结果集，而不是要求域控制器一次返回所有匹配对象。分页请求与服务器返回的 Cookie 配合使用，直至结果全部取回。
 
 - **`LDAP_SERVER_DIRSYNC_OID` (1.2.840.113556.1.4.841)**
 
@@ -3321,7 +3308,7 @@ adfind -f "(objectClass=user)" -b "OU=USA,OU=People,DC=cohovines,DC=com"
 
 - **`LDAP_SERVER_SD_FLAGS_OID` (1.2.840.113556.1.4.801)**
 
-  使用此控件可告知域控制器检索对象 `ntSecurityDescriptor`(即访问控制列表( Access Control List ,ACL))的哪些组件。根据执行查询的用户的权限,ACL 的某些组件可能无法读取。有关详细信息,请参阅[此链接](http://bit.ly/14hwg5y)。
+  此控件指定从 `ntSecurityDescriptor`（安全描述符）中读取哪些组成部分。安全描述符不仅包含 ACL，还包含所有者、主要组等信息。调用者是否有权读取所请求的部分，仍取决于相应的权限。
 
 - **`LDAP_SERVER_SEARCH_OPTIONS_OID` (1.2.840.113556.1.4.1340)**
 
@@ -3355,15 +3342,15 @@ adfind -f "(objectClass=user)" -b "OU=USA,OU=People,DC=cohovines,DC=com"
 
 ### 7.3. 属性数据类型
 
-某些类型的属性比我们目前所见的属性更难处理。这些类型的属性包括日期和时间（例如 `pwdLastSet` 属性）以及位掩码（例如 `userAccountControl` 属性）。活动目录( Active Directory )支持查询这些属性，只是需要额外花费一点功夫。
+有些属性的数据类型比前面的字符串更复杂，例如使用整数或时间语法表示的 `pwdLastSet`，以及用位掩码表示多个标志的 `userAccountControl`。要准确查询这类属性，需要理解其实际存储格式。
 
 
 
 #### 日期和时间
 
-当您需要查找密码已过期的用户，或查找在某个时间点之前创建的对象时，就需要处理活动目录存储时间的格式。这些格式因属性而异。最常见的两种是 64 位 NT `FILETIME` 格式，以及更符合标准的通用时间语法。
+查找在指定时间之前创建的对象，或根据账户的密码时间属性进行查询时，必须先了解 AD 使用哪种时间格式。常见的两类表示方式是 64 位 Windows `FILETIME` 和通用时间（Generalized Time）。
 
-NT `FILETIME` 是一种整数，表示自 1601 年 1 月 1 日以来经过的 100 纳秒间隔数。而通用时间则以一种更易读的格式存储时间戳：*`YYMMDDHHMMSS[.fffZ]`*。该格式依次为年、月、日、时、分、秒。可选的三位小数值表示秒的小数部分。末尾的 `Z` 表示该时间为协调世界时( Universal Time )或*祖鲁时间( Zulu Time )*。如果没有 `Z`，则表示本地时间。
+`FILETIME` 是一个 64 位整数，表示自 1601 年 1 月 1 日 UTC 起经过的 100 纳秒间隔数。Generalized Time 使用类似 `YYYYMMDDHHMMSS.0Z` 的字符串，依次表示四位年份、月份、日期、小时、分钟和秒，可包含秒的小数部分。`Z` 表示 UTC（也称祖鲁时间）；也可用规定格式表示时区偏移。AD 的 Generalized Time 值以 UTC 为基准，不能简单地将缺少 `Z` 的值解释为本地时间。
 
 为筛选条件编码时间值时，可以采用几种方式。对于 `pwdLastSet` 这类以 `FILETIME` 格式存储的属性，您可以请 AdFind 替您完成转换。例如，若要检索所有密码最后更改时间早于 2012 年 10 月 1 日的计算机，可以使用以下 AdFind 命令：
 
@@ -3386,7 +3373,7 @@ adfind -f "(&(objectClass=computer)(pwdLastSet<={{LOCAL:2012/10/01-12:00:00}}))"
 ```
 
 
-针对 `whenCreated` 和 `whenChanged` 等通用时间属性的搜索，应使用前述语法（*`YYMMDDHHMMSS.fffZ`*）进行格式化。
+对于 `whenCreated` 和 `whenChanged` 等采用 Generalized Time 语法的属性，应按照前面介绍的四位年份时间格式构造筛选条件。
 
 返回结果时，所用的格式将与活动目录要求提供值的格式相同。使用 AdFind 时，可以用 *-tdcs* 参数解码 `FILETIME` 字段（例如 `pwdLastSet`），用 *-tdcgts* 参数解码通用时间字段（例如 `whenChanged` 和 `whenCreated`）。
 
@@ -3473,11 +3460,11 @@ AdFind 中的 `INCHAIN` 快捷方式只是代替了实际的匹配规则 OID：`
 
 ### 7.4. 优化搜索
 
-至此，我们已经探讨了通过 LDAP 请求 Active Directory 返回数据的多种方式。此任务中一个尚未探讨但非常重要的方面是性能。提交一个使域控制器( Domain Controller ,DC)不堪重负的搜索，显然会适得其反。然而，经验丰富的 Active Directory 管理员不可避免地会讲述不止一个事件，其中域控制器因某个应用程序而瘫痪。该应用程序通过低效查询产生了巨大负载，导致服务器的 CPU 资源被完全耗尽。
+前面介绍了 LDAP 查询的多种构造方法，接下来需要考虑查询性能。即使查询返回了正确结果，如果它让域控制器承受过重负载，也不是理想的实现。实际环境中，低效的应用程序查询可能消耗大量 CPU 资源，严重时甚至会影响其他目录服务请求。
 
 #### 高效搜索
 
-至少，高效搜索归根结底在于了解筛选器( Filter )是否会使用索引( Index )，以及服务器能否快速找到满足请求的结果这一实际可行性。*索引*是高效搜索的关键组成部分。索引是一种数据库级功能，使服务器能够快速找到与某个值匹配的结果。如果没有可用的索引，服务器必须扫描整个数据库，以查找与请求匹配的行。
+高效查询的关键在于域控制器能否利用合适的索引快速找到候选记录。索引是数据库层面的辅助结构，用于减少逐条扫描记录的开销。如果缺乏合适索引或其他能够有效缩小范围的条件，服务器可能需要检查大量记录才能得到结果。
 
 在第 5 章中，我们详细讨论了如何为属性( Attribute )编制索引，以及可用的不同索引类型。为简便起见，我们在表 7-3中复现了第 5 章中某个表的一部分，其中详细说明了可添加到属性的不同索引类型。
 

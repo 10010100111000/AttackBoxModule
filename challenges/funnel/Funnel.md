@@ -3,6 +3,7 @@ category: Linux Fundamentals
 tags:
   - FTP
   - SSH
+  - Credential Reuse
 summary: "运维团队同时维护文件传输、远程接入和内部数据服务，外部访问是否会影响核心业务资料？"
 level: easy
 lab: funnel
@@ -51,7 +52,7 @@ prompt: |
 answer: "PostgreSQL"
 match: ignore-case
 hint: |
-  在获准进入训练主机后，查看 TCP 监听端口，再与服务的官方默认端口说明核对。
+  监听端口可以提供初步线索；随后通过数据库客户端返回的服务信息确认产品名称。
 ~~~
 
 ~~~quiz
@@ -73,7 +74,7 @@ prompt: |
 answer: "Local Port Forwarding"
 match: ignore-case
 hint: |
-  区分 SSH 转发模式中监听端点位于客户端还是服务端。
+  参考 OpenSSH 客户端手册中不同 TCP 转发方式的监听位置。
 ~~~
 
 ~~~quiz
@@ -84,5 +85,5 @@ prompt: |
 answer: "TTP{4jqp6sz6nw6hi2kk}"
 match: trim
 hint: |
-  核对内部数据库的网络可达性与应用层身份认证是否分别满足访问条件。
+  成功建立数据库连接后，区分当前数据库、数据表和其中的业务记录。
 ~~~
