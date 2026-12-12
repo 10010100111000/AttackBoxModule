@@ -1,4 +1,8 @@
 ---
+category: Linux Privilege Escalation
+tags:
+  - SQLi
+  - Sudo
 summary: 竞拍平台正在开放库存浏览和在线出价，请审查业务操作与账户权限之间的边界。
 level: hard
 lab: gavel

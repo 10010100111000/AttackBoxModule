@@ -1,5 +1,9 @@
 ---
-summary: 竞拍平台正在开放库存浏览和在线出价，请审查业务操作与账户权限之间的边界。
+category: Web Security
+tags:
+  - SQLi
+  - Code Injection
+summary: 核对 Gavel 的库存浏览和竞拍规则处理权限。
 level: medium
 lab: gavel
 ---

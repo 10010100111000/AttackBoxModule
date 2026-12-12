@@ -1,5 +1,8 @@
 ---
-summary: 竞拍平台正在开放库存浏览和在线出价，请审查业务操作与账户权限之间的边界。
+category: Web Security
+tags:
+  - SQLi
+summary: 竞拍平台向访客展示库存。未公开的库存记录是否也能被查看？
 level: medium
 lab: gavel
 ---

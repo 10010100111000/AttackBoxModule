@@ -1,5 +1,9 @@
 ---
-summary: 竞拍平台正在开放库存浏览和在线出价，请审查业务操作与账户权限之间的边界。
+category: Linux Fundamentals
+tags:
+  - SQLi
+  - Credential Access
+summary: Gavel 的竞拍业务会影响普通主机用户的资料吗？
 level: medium
 lab: gavel
 ---
