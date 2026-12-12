@@ -317,356 +317,110 @@ AD LDS 自身的可绑定对象可使用 LDAP 简单绑定以及原书所述版�
 
 ### 20.4. AD LDS 安装
 
-AD LDS 安装分为两个主要部分：安装基础组件和安装新实例。基础组件安装每台服务器只需执行一次，而每当您要安装新实例或现有实例的副本时，都需要执行新实例安装。
+AD LDS 部署分为两个步骤：先在 Windows Server 上安装 AD LDS 服务器角色，再创建一个或多个目录实例。安装角色不会自动创建应用程序目录；实例创建时才会确定数据库、端口、服务账户、初始管理员和应用程序分区。
 
+#### 安装 AD LDS 服务器角色
 
+在现代 Windows Server 中，可以使用服务器管理器安装 AD LDS 角色，也可以通过 PowerShell 完成：
 
-#### 安装服务器角色
+~~~powershell
+PS C:\> Install-WindowsFeature -Name ADLDS -IncludeManagementTools
+~~~
 
-基础安装非常简单，只需启动服务器管理器( Server Manager )并添加活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS )角色即可。安装完成后，您可以使用 AD LDS 安装向导在服务器上配置一个或多个实例。
+安装完成后，可以检查角色状态：
 
-#### 安装新的 AD LDS 实例
+~~~powershell
+PS C:\> Get-WindowsFeature -Name ADLDS
+~~~
 
-完成服务器角色安装后,您可能需要安装新的活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)实例。此过程也相当简单,尽管不如服务器角色安装那么简单。安装新实例时,您需要准备好表 20-1中列出的问题的答案。
+#### 创建独立实例
 
+从服务器管理器的工具菜单启动 AD LDS Setup Wizard，创建一个新实例。创建实例前，先确定以下配置：
 
+| 配置项 | 需要理解的内容 |
+| --- | --- |
+| 实例名称 | 用于区分同一服务器上的多个 AD LDS 实例，也会用于对应的 Windows 服务名称 |
+| LDAP / LDAPS 端口 | 每个实例都需要可用的监听端口。默认端口通常为 389 和 636；如果服务器上已有其他 LDAP 服务，应为新实例选择未被占用的端口 |
+| 数据库和日志路径 | 数据库文件与事务日志可以放在不同卷上。生产环境应根据磁盘性能、容量和恢复要求规划位置 |
+| 服务账户 | 默认使用 Network Service。只有在跨服务器访问或其他明确的服务身份需求下，才考虑使用专用 Windows 服务账户 |
+| 初始管理员 | 指定哪些 Windows 用户或组可以管理该 AD LDS 实例。服务器本地 Administrators 组并不会自动获得实例内部的目录管理权限 |
+| 架构 LDIF | 仅导入应用实际需要的对象类和属性定义，例如 user、userProxy 或 inetOrgPerson；不要为了方便而无条件导入所有扩展 |
+| 应用程序分区 | 可以在实例创建时建立初始应用程序分区，也可以在之后根据应用的数据模型添加 |
 
-表 20-1. 新实例安装问题
+实例的 LDAP 端口和 LDAPS 端口是客户端连接的入口。应用程序必须使用正确的服务器名称和端口；不能假设 AD LDS 会像 AD DS 一样通过域控制器定位自动选择服务器。
 
-| 问题                                                         | 说明                                                         | 示例                                                  |
-| ------------------------------------------------------------ | ------------------------------------------------------------ | ----------------------------------------------------- |
-| 唯一实例还是副本?(图 20-2) | 是要使用现有实例复制配置和架构,还是要创建一个全新的实例? | 唯一实例                                              |
-| 实例名称?(图 20-3) | 该值会追加到字符串"ADAM_"之后,用于指定运行此实例的活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)服务名称,此名称会列在"添加/删除程序"对话框中。 | AddressBook                                           |
-| LDAP 端口号?(图 20-4) | 用于侦听标准 LDAP 请求的 TCP 端口。                          | 389                                                   |
-| SSL 端口号?(图 20-4) | 用于侦听基于 SSL 的安全 LDAP(LDAPS)请求的 TCP 端口。         | 636                                                   |
-| 是否创建应用程序目录分区?(图 20-5) | 选择是否希望由实例创建过程创建应用程序分区。首次设置 AD LDS 时建议采用此做法。 | 是                                                    |
-| 分区名称?(图 20-5) | 初始应用程序分区要使用的名称,仅当您决定在实例安装期间由 AD LDS 创建初始分区时才需要指定。 | `CN=addressbook`                                      |
-| 数据文件位置?(图 20-6) | 您希望将 AD LDS 数据文件放在什么位置?                        | *E:\AD LDS\AddressBook\data*                          |
-| 数据恢复文件?(图 20-6) | 您希望将 AD LDS 日志文件放在什么位置?                        | *E:\AD LDS\AddressBook\data*                          |
-| 服务帐户?(图 20-7) | 用于运行此 AD LDS 实例的服务帐户。除非服务器是 NT4 域的成员,或者处于工作组中且您需要副本,否则建议使用网络服务( Network Service )。 | 网络服务                                              |
-| 初始管理员?(图 20-8) | 最初应将此实例的管理权限分配给哪个组或用户?                  | 当前登录的用户                                        |
-| 是否导入 LDIF 文件?(图 20-9) | 指定是否要导入 `user`、`userProxy`、`inetOrgPerson` 以及授权管理器( Authorization Manager )的部分基本 Microsoft 架构定义。 | 导入                                                  |
-| 要导入的文件?(图 20-9) | 从显示的 LDIF 文件中选择要导入的文件。                       | *MS-InetOrgPerson.LDF**MS-User.LDF**MS-UserProxy.LDF* |
+#### 创建副本并加入配置集
 
-当你已就绪、能够回答表 20-1中的所有问题后,即可从控制面板或开始菜单的"管理工具"部分选择"活动目录轻型目录服务设置向导"( Active Directory Lightweight Directory Services Setup Wizard ,AD LDS Setup Wizard),启动实例安装(图 20-1)。
+如果需要多台服务器共同承载同一目录，可以在创建新实例时选择加入现有配置集。此时需要提供：
 
+- 配置集中一个可连接实例的服务器名称和 LDAP 端口；
+- 有权管理该配置集的凭据；
+- 当前副本需要承载的应用程序分区列表。
 
+新副本加入配置集后，会复制配置命名上下文和架构命名上下文。应用程序分区则根据副本安装时的选择以及后续复制拓扑进行复制。**配置集中的所有实例不一定都承载所有应用程序分区。**
 
+部署副本后，应检查复制伙伴、分区副本范围和复制健康状况。不能仅凭实例已经启动，就认定它已获得完整且最新的目录数据。
 
-![Launching the AD LDS Setup Wizard](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663564.webp)
+#### 规划数据库和服务身份
 
+AD LDS 实例有自己的数据库和事务日志。应根据应用程序分区的规模、查询负载和写入频率规划存储容量，并将数据库和日志文件纳入备份策略。
 
-图 20-1. 启动 AD LDS 设置向导
+默认 Network Service 适合许多常见部署。若使用专用服务账户，应明确该账户访问本地文件、远程资源和配置集的权限边界。不要为了让副本能够互相通信，就直接授予服务账户不必要的本地管理员权限。
 
-> **注意**：你也可以运行 *%windir%\ADAM\ADAMinstall.exe* 来启动此向导。
+#### AD LDS 回收站与功能级别
 
-这将启动一个标准的 Windows 安装向导。第一个重要对话框（参见图 20-2）会询问你是要安装活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS )的唯一实例，还是要创建现有实例的副本。副本将在安装 AD LDS 副本一节中介绍；目前，请选择“唯一实例”（默认选项）。当你安装唯一实例时，你创建的实例不与任何其他 AD LDS 实例关联，并且具有全新的 AD LDS 架构和所有默认配置设置。你将无法将此实例配置为与当前存在的任何其他实例进行复制，不过你可以创建另一个新实例并将其安装为此实例的副本。
+AD LDS 支持回收站功能，但它的启用范围是配置集，而不是 AD DS 林。启用前应检查配置集功能级别、所有副本的 Windows Server 版本以及应用程序对删除状态和目录同步的处理方式。回收站启用后不能关闭，因此应先在测试配置集中验证，再决定是否在生产配置集中启用。
 
+Windows Server 2025 对新建 AD LDS 配置集提出了新的最低功能级别要求：新配置集至少使用 Windows Server 2016 功能级别；向现有配置集添加副本时，该配置集也必须满足相应要求。旧配置集在升级前，应先检查现有副本版本和配置集功能级别。
 
-
-
-![Setup Options dialog](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663565.webp)
-
-
-图 20-2. 安装选项对话框
-
-下一个对话框（参见图 20-3）允许你指定实例的名称。此名称会追加到字符串 `ADAM_` 之后，并用作运行该实例的服务的名称。该名称还会用于“添加/删除程序”对话框，以便你以后在需要时卸载此实例。服务器上安装的第一个实例的默认实例名称为 *Instance1*。如果你使用名称 *Instance1*，则下次默认实例名称将为 *Instance2*，依此类推。
-
-
-
-
-![Instance Name dialog](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663566.webp)
-
-
-图 20-3. 实例名称对话框
-
-选择实例名称后，将显示一个对话框（参见图 20-4），允许你指定用于标准 LDAP 和 LDAPS 的端口。默认端口为 389 和 636；除非你确认应用程序足够灵活，允许指定其他端口，否则应继续使用这些端口。
-
-
-
-
-![LDAP/LDAPS port selection](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663567.webp)
-
-
-图 20-4. LDAP/LDAPS 端口选择
-
-默认情况下，活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)中创建的唯一分区是配置分区( Configuration Partition )和架构分区( Schema Partition )。实例安装允许你在“应用程序目录分区( Application Directory Partition )”对话框中创建一个初始应用程序目录分区（请参阅图 20-5）。此对话框的默认选项是“否，不创建应用程序目录分区。”如果你更改默认值，请在“分区名称”（Partition name）字段中输入要创建的分区的可分辨名称( Distinguished Name ,DN)。
-
-
-
-
-![Application Directory Partition dialog](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663568.webp)
-
-
-图 20-5. 应用程序目录分区对话框
-
-AD LDS 允许你选择数据库和日志文件的存放位置（请参阅图 20-6）。数据库文件位置在“数据文件”（Data files）字段中指定，其中包括 DIT 文件以及临时数据库 EDB 和 CHK 文件。事务日志文件位置在“数据恢复文件”（Data recovery files）字段中指定，其中包括保存数据库事务信息的日志文件。在高性能配置中，根据服务器的磁盘配置，通常建议将这两组文件分散到不同的物理驱动器上。至少，你可能需要将它们从默认位置移走，默认位置位于系统驱动器上的 *Program Files\Microsoft ADAM\<instancename>* 文件夹中。
-
-
-
-
-![File Locations dialog](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663569.webp)
-
-
-图 20-6. 文件位置对话框
-
-Microsoft 已将 AD LDS 设计为默认以 *Network Service* 帐户运行。这一点很好，通常应坚持使用此默认设置。但是，如果你不想以 *Network Service* 运行，可以选择将安全上下文更改为你选择的任何 Windows 用户（请参阅图 20-7）。只有在以下情况下才需要进行此更改：你运行在 Windows NT4 域中，运行在工作组模式下并希望拥有副本，或者需要为具有共享名称的一组负载均衡的 AD LDS 服务器提供访问权限。在这些情况下，AD LDS 将需要使用专用的 Windows 帐户。
-
-
-
-
-![Service Account Selection dialog](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663570.webp)
-
-
-图 20-7. 服务帐户选择对话框
-
-接下来遇到的对话框至关重要；你需要在此指定活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)实例的初始管理员（见图 20-8）。默认值为安装该实例的用户，但可考虑改用本地 Administrators 组，或者更好的做法是，创建一个专门用于管理此 AD LDS 实例的域组。
-
-![AD LDS Administrators dialog](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663571.webp)
-
-图 20-8. AD LDS 管理员对话框
-
-与大多数其他 Windows 应用程序截然不同，服务器上的 Administrators 组无法控制 AD LDS 的内部数据或配置，除非将该组专门添加到配置容器( Configuration container )的 Administrators 组（或者，如果你愿意，称为角色）。从安全角度看，这很好；但万一你因某种原因无法访问该组中的用户，一旦如此，你就失去了对该实例的控制。
-
-需要做出决定的最后一个对话框（见图 20-9）涉及 AD LDS 应导入哪些 LDIF 文件。默认不导入任何文件，这样只会提供 AD LDS 基础架构。但是，如果你希望通过这些 LDIF 文件添加功能，则应允许安装程序导入它们。如果稍后决定要合并其中任何架构更新，只需使用 *ldifde.exe* 导入即可。这些 LDIF 文件位于文件夹 *%windir%\ADAM* 中。
-
-表 20-2 说明了这些 LDIF 文件。
-
-表 20-2. AD LDS 实例安装 LDIF 文件
-
-| 文件名 | 包含内容 |
-| -------------------------------- | ------------------------------------------------------------ |
-| *MS-AdamSyncMetadata.LDF* | 使用活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)同步所需的元数据架构扩展。 |
-| *MS-ADLDS-DisplaySpecifiers.LDF* | 将 GUI 工具用于 AD LDS 所需的显示说明符( Display Specifier )架构和数据。 |
-| *MS-AZMan.LDF* | Microsoft 授权管理器( Microsoft Authorization Manager ,AZMan)所需的对象和属性。AZMan 是一种基于角色的访问控制框架。 |
-| *MS-InetOrgPerson.LDF* | `inetOrgPerson` 对象定义。 |
-| *MS-User.LDF* | Active Directory `user` 定义。可绑定对象类,受信者存在于 AD LDS 中。 |
-| *MS-UserProxy.LDF* | AD LDS `userProxy` 定义。可绑定对象类,受信者存在于 Windows 中(本地或域中)。 |
-| *MS-UserProxyFull.LDF* | 带 `user` 类附加属性的 AD LDS `userProxy` 定义。可绑定对象类,受信者存在于 Windows 中(本地或域中)。 |
-
-![AD LDS LDIF import dialog](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663572.webp)
-
-图 20-9. AD LDS LDIF 导入对话框
-
-完成 LDIF 文件对话框后,将显示一个“准备安装”对话框,其中列出您所做的选择。如果接受这些选择,请单击“下一步”;将创建 AD LDS 实例,并会看到一个对话框,提示您已成功完成 AD LDS 安装向导。单击“完成”以完成安装过程。
-
-#### 安装 AD LDS 副本
-
-安装活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS )副本( replica ),也称加入配置集( configuration set ),与创建全新的独立 AD LDS 实例非常相似。除了创建独立实例时需要回答的那些问题外,你还必须回答以下几个问题:要加入哪个配置集,以及要复制哪些内容。
-
-加入配置集意味着你选择与另一个 AD LDS 实例(或副本)共享配置分区( configuration partition )和架构分区( schema partition ),就像同一林( forest )中的域控制器( Domain Controller ,DC )一样。此外,你还可以选择将全部、部分、一个或零个应用程序分区( application partition )复制到配置集中全部、部分、一个或零个其他副本上。图 20-10展示了在服务器 *SERVER1*、*SERVER2* 和 *SERVER3* 之间共享的一个复杂配置集。
-
-
-
-
-![Complex configuration set](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663573.webp)
-
-
-图 20-10. 复杂配置集
-
-这看起来可能非常复杂,但实际配置起来却相当简单。你需要先规划好哪些分区应当放在哪里,然后逐个安装每个副本,并为复制配置好相应的应用程序分区。
-
-将副本安装到配置集时,需要额外回答的问题列于表 20-3中。
-
-
-
-表 20-3. 副本安装问题
-
-| 问题 | 说明 | 示例 |
-| ------------------------------------------------------------ | ------------------------------------------------------------ | -------------------- |
-| 源服务器?(图 20-12) | 配置集( Configuration Set )中任意服务器的完全限定域名( Fully Qualified Domain Name ,FQDN),用于从该服务器复制初始配置。 | *k8devlds01* |
-| 源服务器 LDAP 端口?(图 20-12) | 要加入的实例的 LDAP 端口。 | 389 |
-| 配置集管理凭据?(图 20-13) | 在配置集中具有管理权限的用户的凭据。 | MYCORP\administrator |
-| 要复制的应用程序分区?(图 20-14) | 要将哪些应用程序分区( Application Partition )(如果有的话)复制到此特定副本。 | `cn=addressbook` |
-
-准备好表 20-1和表 20-3中各问题的答案后,即可像创建新实例时那样启动实例创建过程。进入设置选项对话框时,选择“现有实例的副本”(参见图 20-11)。
-
-
-
-
-![Setup Options dialog](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663574.webp)
-
-
-图 20-11. 设置选项( Setup Options )对话框
-
-向导将继续沿用安装唯一实例时的流程,依次显示图 20-3 和图 20-4 中的对话框。此后,向导将开始显示一些新的对话框。第一个新对话框用于指定要加入的配置集中某个 AD LDS 实例的连接信息(见图 20-12)。你需要同时指定该服务器的完全限定域名( Fully Qualified Domain Name ,FQDN)以及该实例侦听 LDAP 连接所使用的端口。
-
-
-
-
-![Configuration set instance information](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663575.webp)
-
-
-图 20-12. 配置集实例信息
-
-指定配置集实例的连接信息之后,还需要为该配置集指定管理凭据(见图 20-13)。这显然是为了确保你确实有权将新的 AD LDS 实例添加到该配置集中。如果任何人都能随意添加新实例,安全性就无从谈起了。
-
-
-
-
-![Credentials for the configuration set join](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663576.webp)
-
-
-图 20-13. 用于加入配置集的凭据
-
-最后显示的新对话框如图 20-14 所示,你可以在其中选择希望由该特定副本( Replica )来保留哪些应用程序分区( Application Partition )的副本(如果有的话)。回顾图 20-11 可以看到,你可以选择配置集中存在的任意数量的应用程序分区。在非常简单的配置集中,可能只有一个应用程序分区,且该分区由所有副本共享。而在非常复杂的配置集中,副本数量可以任意多,每个副本既可以复制、也可以不复制任意数量的分区。同样地,复杂配置集的配置过程相当简单;但监控和管理则另当别论了。
-
-
-
-
-![Application partitions to add to the replica](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663577.webp)
-
-
-图 20-14. 要添加到副本的应用程序分区
-
-此对话框之后,您将返回常规的唯一实例安装过程,下一个对话框是"文件位置"对话框,如图 20-6 所示。逐步完成向导其余的对话框,在向导末尾单击"完成"后,您就拥有了一个新的副本。
-
-AD LDS 还有一些我们尚未提及的额外安装选项。您可以执行无人值守安装,也可以从介质安装应用程序。使用 *ADAMinstall.exe* 从命令行启动安装过程时,可以指定这些选项。键入 **`ADAMinstall /?`** 或参阅 AD LDS 帮助文件以了解更多信息。
-
-> **注意**：配置完副本后，你常会注意到：该副本会立即与你在此前"加入配置集"( Joining a Configuration Set )对话框中指定的实例建立复制连接（图 20-12），但其他副本均未与新副本建立复制连接。这完全正常；新副本的信息传遍整个配置集、并构建出已纳入该新副本的相应复制拓扑，都需要一些时间。
-
-若要加快这一过程，可以使用 *repadmin.exe* 命令行工具来生成这些连接。具体而言，要使用 */AddRepsTo* 开关。键入 *repadmin /experthelp* 即可获得该开关的帮助信息。*repadmin* 是判断复制状况是否健康、并修复所遇问题的最实用工具之一。这一点对活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS )和活动目录( Active Directory ,AD )同样适用。
-
-#### 启用回收站
-
-第 18 章介绍过的活动目录回收站( Active Directory Recycle Bin )，可在运行于 Windows Server 2008 R2 或更高版本 AD LDS 服务器上的 AD LDS 配置集中使用。启用回收站需要执行若干手动步骤。
-
-如果你的 AD LDS 配置集最初是在 Windows Server 2008 R2 之前创建的，则必须先升级配置集架构并提升配置集的功能级别。首先，使用以下命令升级架构：
-
-
-
-
-```
-C:\Windows\ADAM> ldifde.exe -i -f MS-ADAM-Upgrade-2.ldf -s server:port -$ ad
-amschema.cat
-```
-
-
-接下来，使用 Windows PowerShell 提升配置集的功能级别：
-
-
-
-
-```
-Set-ADObject -Identity `
-'CN=Partitions,CN=Configuration,CN=<configuration set guid>' `
--Replace @{'msds-Behavior-Version'=4} -Server server:port
-```
-
-
-
-
-> **注意**：只有当所有 AD LDS 服务器都运行 Windows Server 2008 R2 或更高版本后，才能提升配置集的功能级别。
-
-最后，即可为配置集启用活动目录回收站：
-
-
-
-
-```
-Enable-ADOptionalFeature 'Recycle Bin Feature' -Scope ForestOrConfigurationSet 
--Server server:port -Target 'CN=Configuration,CN=<configuration set guid>'
-```
-
-
-
-
-> **警告**：回收站一经启用便无法禁用。启用回收站还会导致无法回退配置集的功能级别。请务必先测试那些利用 DirSync 控制和/或搜索已删除对象的应用程序。
+参考：[Microsoft Learn：AD LDS overview and deployment](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-lds-overview)、[Windows Server 2025 中的新增功能](https://learn.microsoft.com/en-us/windows-server/get-started/whats-new-windows-server-insiders-preview/)。
 
 ### 20.5. 工具
 
-AD LDS 引入了一些新工具和其他更新工具，大多数 Active Directory 管理员应该对这些工具都很熟悉。仅为了获得这些工具，就值得部署 AD LDS。表 20-4 列出了 AD LDS 附带的所有工具。前四个工具位于 *%windir%\ADAM* 目录中。
+管理 AD LDS 时，最重要的是理解每种工具操作的对象：有些工具管理 Windows Server 角色或实例，有些工具读取 LDAP 数据，有些工具负责导入架构，还有些工具用于检查复制和数据库状态。
 
-表 20-4. AD LDS 工具
+| 工具 | 主要用途 | 适合处理的问题 |
+| --- | --- | --- |
+| AD LDS Setup Wizard | 创建独立实例或加入现有配置集 | 实例名称、端口、数据库路径、服务账户和初始管理员 |
+| ADSI Edit | 浏览和修改目录对象及属性 | 检查 DN、属性值、对象安全描述符和分区内容 |
+| LDP | 执行 LDAP Bind、Search、Modify 及控制操作 | 验证 LDAP 行为、检查 RootDSE、调试筛选器和安全描述符 |
+| LDIFDE | 以 LDIF 格式导入和导出目录对象 | 批量创建、修改、删除对象，导入架构扩展 |
+| Active Directory PowerShell 模块 | 通过 LDAP 端点查询和管理目录对象 | 自动化查询、对象属性检查和日常管理 |
+| AD Schema Analyzer | 比较两个 LDAP 目录的架构 | 识别架构差异并生成可审查的 LDIF 变更 |
+| dsdbutil / dsmgmt | 执行 AD LDS 数据库和实例维护任务 | 数据库维护、实例配置及命名上下文管理 |
+| repadmin | 检查目录复制拓扑、复制伙伴和复制状态 | 判断副本是否同步、定位复制错误 |
 
-| 文件名 | 描述 |
-| ------ | ---- |
-| *ADAMinstall.exe* | AD LDS 实例安装程序。 |
-| *ADAMsync.exe* | 将数据从 Active Directory 同步到 AD LDS。 |
-| *ADAMuninstall.exe* | AD LDS 实例移除程序。 |
-| *ADSchemaAnalyzer.exe* | 架构比较工具，用于协助进行架构差异分析和同步。可与 AD 和 AD LDS 配合使用。 |
-| *dsdbutil.exe* | AD LDS 实例数据库管理工具。 |
-| *dsmgmt.exe* | AD LDS 实例配置管理工具。 |
+#### 使用 Active Directory PowerShell 模块连接 AD LDS
 
-#### ADAM Install
+Active Directory PowerShell 模块不仅可以连接 AD DS，也可以通过指定服务器名称和端口连接 AD LDS 实例。下面的示例读取实例的 RootDSE：
 
-ADAM Install 是通过选择“Active Directory 轻型目录服务安装向导”菜单启动的图形界面工具。您可以选择直接启动该应用程序以启用高级安装对话框，从而允许您从文件安装应用程序分区。如果您希望自动化 AD LDS 实例安装，还可以指定无人参与安装应答文件。
+~~~powershell
+PS C:\> Get-ADRootDSE -Server "adlds01.corp.example:50000"
+~~~
 
-#### ADAM Sync
+RootDSE 可以显示该实例承载的命名上下文、支持的 LDAP 控制和其他目录服务能力。查询对象时，仍需指定正确的 LDAP 端口和搜索基点：
 
-这是一个命令行工具，提供基本的同步功能，用于从 AD 填充 AD LDS 信息。它面向的是仅需要单向数据馈送、且不需要 Identity Integration Feature Pack（IIFP）或 Microsoft Forefront Identity Manager（FIM）额外开销的管理员，后两者均支持双向同步。
+~~~powershell
+PS C:\> Get-ADObject -Server "adlds01.corp.example:50000" -SearchBase "CN=Configuration,CN={CONFIGURATION-SET-GUID}" -SearchScope OneLevel -Filter *
+~~~
 
-#### ADAM Uninstall
+连接 AD LDS 时，不能把 AD DS 域名、默认 LDAP 端口或默认命名上下文当成通用值。应先查询 RootDSE，再根据实际实例配置选择搜索基点。
 
-此工具允许您在命令行中从服务器移除 AD LDS 实例。
+#### LDIFDE 与架构变更
 
-#### AD 架构分析器
+LDIFDE 可以导入或导出目录对象，也可以导入架构扩展。架构变更应先在开发或测试配置集中验证，再导出 LDIF 文件供审查和部署。不要直接在生产环境中导入未经检查的架构文件；尤其需要确认属性语法、对象类继承关系、必需属性和默认安全描述符。
 
-这是一款极为实用的图形界面工具，能够分析两个 LDAP 目录架构(无论来自实时环境还是 LDIF 文件)，并以图形化方式展示它们之间的差异，即所谓的“增量”。该工具还能生成一个包含两个架构间所有差异的 LDIF 文件，便于您导入此 LDIF 文件以同步两者。当遇到供应商未提供显示更改的 LDIF 文件以便于审查的应用程序时，AD 架构分析器尤为有用。此外，您还可以利用 AD 架构分析器将开发环境中的架构更改导出至 LDIF 文件，为在生产环境中实施这些更改做好准备。
+#### 复制与数据库工具
 
-#### AD 架构 MMC 管理单元
+AD LDS 副本的复制问题应先从复制拓扑、命名上下文范围和复制伙伴状态入手。使用 repadmin 查看复制状态时，要确认命令针对的是正确的 AD LDS 实例和端口。
 
-您可以利用 Active Directory 架构 MMC 管理单元，以与管理 AD 架构相同的方式管理 AD LDS 配置集的架构。要连接到 AD LDS 配置集，请按照以下步骤操作：
+dsdbutil 和 dsmgmt 提供底层维护能力。它们不应作为日常 LDAP 对象管理工具使用；执行数据库维护前，必须确认实例状态、备份和维护窗口。AD LDS 的数据库维护与 AD DS 的数据库维护原理相近，但操作目标应明确指向对应 AD LDS 实例。
 
-1. 启动 AD 架构 MMC 管理单元。
+#### 关于 ADAMSync 等旧工具
 
-   > **注意**：AD 架构 MMC 管理单元默认已安装但未注册。首次在服务器上使用前，需从提升权限的命令提示符中运行 `regsvr32 schmmgmt.dll`。注册 DLL 后，可通过开始→运行→输入 `mmc`，然后选择文件→添加/删除管理单元，并添加 Active Directory 架构来创建包含该管理单元的 MMC 控制台。
+ADAMSync 是早期用于从 AD DS 向 AD LDS 单向同步目录对象的工具。它仍可能出现在已有部署和迁移项目中，但不应将其当作所有新应用的默认同步方案。新项目应先明确同步方向、属性映射、密码处理、删除传播和冲突解决规则，再选择受支持的身份治理或同步工具。
 
-2. 在左侧根节点 Active Directory 架构上右键单击，选择“更改 Active Directory 域控制器”。
-
-3. 选择“此域控制器或 AD LDS 实例”。
-
-4. 双击“<在此处输入目录服务器名称[:端口]>”，并输入您的 AD LDS 服务器的 FQDN 及端口号。
-
-#### ADSI Edit
-
-可以使用 ADSI Edit 连接到 AD LDS 实例，与连接 AD 域非常类似。要连接到 AD LDS 实例，请右键单击左侧的 ADSI Edit 节点，然后单击“连接到”。指定要连接的分区的 DN 以及承载该分区的服务器（和端口），如图 20-15 所示。您还可以选择使用“高级”按钮指定用于连接的显式凭据。
-
-
-
-
-![Connecting ADSI Edit to an AD LDS instance](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663578.webp)
-
-
-图 20-15. 将 ADSI Edit 连接到 AD LDS 实例
-
-ADSI Edit 包含一个特殊的组成员身份编辑器，在处理 AD LDS 时非常有用，因为它可以解析 SID 以将域用户添加到组中，还允许您在 AD LDS 组中嵌套 AD LDS 安全主体。图 20-16 显示了 ADSI Edit 组成员身份编辑器。
-
-
-
-
-![ADSI Edit group membership editor](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663579.webp)
-
-
-图 20-16. ADSI Edit 组成员身份编辑器
-
-
-
-#### dsdbutil
-
-*dsdbutil* 命令行工具具有 Active Directory *NTDSUTIL* 工具的一部分功能，仅用于管理 AD LDS。AD LDS 服务器可以使用 *ntdsutil* 进行管理，但 *dsdbutil* 是专门为 AD LDS 配置的，不能用于 Active Directory。您可以使用此工具执行所有底层数据库管理任务，例如权威还原、压缩文件、完整性检查等。
-
-
-
-#### dsmgmt
-
-与 *dsdbutil* 一样，*dsmgmt* 命令行工具具有 Active Directory *NTDSUTIL* 工具的一部分功能，并且专门配置用于 AD LDS 服务器。您可以使用此工具控制各种 AD LDS 配置设置、对已退役的 AD LDS 实例进行元数据清理，以及创建和删除命名上下文。
-
-
-
-#### ldifde
-
-*ldifde* 是一个命令行工具，用于以 LDIF 格式导入或导出 Active Directory 对象。与 *csvde* 不同，*ldifde* 可用于更新以及创建和删除 AD LDS 或 Active Directory 中的对象。LDIF 是用于所有基于 LDAP 的目录的标准格式，通常也是您从需要架构修改的应用程序接收架构更新信息时所采用的格式。对于 AD 和 AD LDS 管理员及开发人员来说，熟悉 LDIF 格式总体以及 *ldifde* 工具本身非常重要。
-
-#### LDP
-
-LDP 是一款图形用户界面( Graphical User Interface ,GUI)工具,用于浏览、搜索或更新活动目录( Active Directory ,AD)或活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)。你可以按树形层次结构查看目录,也可以构造标准轻量目录访问协议( Lightweight Directory Access Protocol ,LDAP)查询。LDP 几乎支持登录任意 LDAP 客户端或服务器控制项,还可用于查找已删除对象或其他需要特殊查询的项。如果你打算在 AD LDS 中管理安全描述符(访问控制列表, Access Control List ,ACL),那就需要熟悉 LDP。
-
-
-
-#### repadmin
-
-*repadmin* 命令行工具的基本功能是显示和管理一组目录服务器的复制拓扑。但 *repadmin* 用得越多,你会发现它能做的事也越多:从显示对象元数据到更新服务主体名称( Service Principal Name ,SPN),再到显示信任关系、转换时间戳等等。当你通过运行 *repadmin /?* 所显示的开关弄清了它的全部功能后,就可以进一步研究运行 *repadmin /experthelp* 时显示的额外开关了。
+ADAMInstall 和 ADAMUninstall 等名称属于早期 ADAM 工具链。现代部署应优先使用 Windows Server 中的 AD LDS 角色安装和实例配置流程，而不是围绕旧版安装程序组织学习内容。
 
 ### 20.6. AD LDS 架构
 
