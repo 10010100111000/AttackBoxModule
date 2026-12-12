@@ -1,1 +1,63 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="470" viewBox="0 0 1400 470" role="img" aria-labelledby="title desc"><title id="title">S4U2Self 与 S4U2Proxy 消息流程</title><desc id="desc">用户先通过前端认可的方式认证；前端服务使用自己的 Kerberos 身份请求 S4U2Self 证据票据，再以 S4U2Proxy 请求面向后端的服务票据。KDC 按 KCD 或 RBCD 策略检查委派权限，后端服务最终看到用户身份。</desc><defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#64788b"/></marker><marker id="red" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#a85a4a"/></marker></defs><rect x="1" y="1" width="1398" height="468" rx="12" fill="#fff" stroke="#dce4ec"/><g font-family="system-ui, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><text x="26" y="34" font-size="22" font-weight="650" text-anchor="start" fill="#26394d">S4U2Self 与 S4U2Proxy：四方参与者之间的消息交换</text><rect x="45" y="72" width="210" height="55" rx="8" fill="#e8f2fc" stroke="#bac9d8" stroke-width="1.3"/><text x="150" y="95" font-size="16" font-weight="650" text-anchor="middle" fill="#26394d">用户</text><text x="150" y="115" font-size="11.5" font-weight="400" text-anchor="middle" fill="#26394d">通过前端认可的方式认证</text><path d="M150 127V420" stroke="#b8c5d0" stroke-dasharray="5 5" fill="none"/><rect x="375" y="72" width="210" height="55" rx="8" fill="#e8f5ec" stroke="#bac9d8" stroke-width="1.3"/><text x="480" y="95" font-size="16" font-weight="650" text-anchor="middle" fill="#26394d">前端服务</text><text x="480" y="115" font-size="11.5" font-weight="400" text-anchor="middle" fill="#26394d">持有自身 TGT / 服务身份</text><path d="M480 127V420" stroke="#b8c5d0" stroke-dasharray="5 5" fill="none"/><rect x="725" y="72" width="210" height="55" rx="8" fill="#fff3df" stroke="#bac9d8" stroke-width="1.3"/><text x="830" y="95" font-size="16" font-weight="650" text-anchor="middle" fill="#26394d">KDC</text><text x="830" y="115" font-size="11.5" font-weight="400" text-anchor="middle" fill="#26394d">验证票据、委派策略与目标 SPN</text><path d="M830 127V420" stroke="#b8c5d0" stroke-dasharray="5 5" fill="none"/><rect x="1095" y="72" width="210" height="55" rx="8" fill="#e8f2fc" stroke="#bac9d8" stroke-width="1.3"/><text x="1200" y="95" font-size="16" font-weight="650" text-anchor="middle" fill="#26394d">后端服务</text><text x="1200" y="115" font-size="11.5" font-weight="400" text-anchor="middle" fill="#26394d">依据用户身份执行资源授权</text><path d="M1200 127V420" stroke="#b8c5d0" stroke-dasharray="5 5" fill="none"/><path d="M150 170H480" fill="none" stroke="#64788b" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arr)"/><text x="315" y="157" font-size="13" font-weight="650" text-anchor="middle" fill="#26394d">1. 前端登录</text><path d="M480 220H830" fill="none" stroke="#64788b" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arr)"/><text x="655" y="207" font-size="12.5" font-weight="650" text-anchor="middle" fill="#26394d">2. S4U2Self：PA-FOR-USER + 服务 TGT</text><path d="M830 260H480" fill="none" stroke="#64788b" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arr)"/><text x="655" y="248" font-size="12.5" font-weight="650" text-anchor="middle" fill="#26394d">3. Evidence Ticket：用户身份 + PAC</text><path d="M480 315H830" fill="none" stroke="#64788b" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arr)"/><text x="655" y="302" font-size="12.5" font-weight="650" text-anchor="middle" fill="#26394d">4. S4U2Proxy：Evidence Ticket + 后端 SPN</text><path d="M830 355H480" fill="none" stroke="#64788b" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arr)"/><text x="655" y="343" font-size="12.5" font-weight="650" text-anchor="middle" fill="#26394d">5. 后端 Service Ticket</text><path d="M480 400H1200" fill="none" stroke="#64788b" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arr)"/><text x="840" y="388" font-size="12.5" font-weight="650" text-anchor="middle" fill="#26394d">6. AP-REQ：以前端代表的用户身份访问后端</text><text x="700" y="448" font-size="14" font-weight="650" text-anchor="middle" fill="#26394d">S4U2Self 不会替服务验证用户：前端必须先通过其他可信方式确认用户身份。</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="650" viewBox="0 0 1700 650" role="img" aria-labelledby="title desc">
+  <title id="title">S4U2Self、S4U2Proxy 与 KCD / RBCD 策略检查</title>
+  <desc id="desc">用户通过前端可信方式完成认证。前端使用自己的 TGT 和 PA-FOR-USER 向 KDC 请求 S4U2Self 票据。KDC 返回以用户为客户端、以前端为服务的证据票据。前端将证据票据、后端 SPN、CNAME-IN-ADDL-TKT 及 RBCD 场景下的 PA-PAC-OPTIONS 提交给 KDC。KDC 根据传统 KCD 的前端目标服务列表或 RBCD 的后端资源安全描述符检查委派策略，随后签发后端服务票据。前端用 AP-REQ 访问后端。传统 KCD 通常要求可转发证据票据；RBCD 可在用户非敏感时接受 S4U2Self 生成的非可转发票据。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#52677c"/></marker>
+    <style>
+      text{font-family:system-ui,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#203247}
+      .title{font-size:25px;font-weight:700}
+      .head{font-size:17px;font-weight:700}
+      .body{font-size:13.5px}
+      .small{font-size:12px;fill:#536579}
+      .actor{stroke:#aebfce;stroke-width:1.4}
+      .lane{stroke:#c8d2dc;stroke-width:1.3;stroke-dasharray:6 6}
+      .line{fill:none;stroke:#52677c;stroke-width:2;marker-end:url(#arrow)}
+      .kcd{fill:#edf3fb;stroke:#aebfce;stroke-width:1.2}
+      .rbcd{fill:#f1edf8;stroke:#b9a9cc;stroke-width:1.2}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1698" height="648" rx="14" fill="#fff" stroke="#dce4ec"/>
+  <text x="850" y="40" text-anchor="middle" class="title">S4U：前端如何代表用户取得后端服务票据</text>
+  <rect x="35" y="75" width="260" height="62" rx="9" fill="#e8f2fc" class="actor"/>
+  <text x="165" y="100" text-anchor="middle" class="head">用户</text>
+  <text x="165" y="122" text-anchor="middle" class="small">表单 / 证书 / Kerberos 等第一跳认证</text>
+  <rect x="450" y="75" width="300" height="62" rx="9" fill="#edf6ed" class="actor"/>
+  <text x="600" y="100" text-anchor="middle" class="head">前端服务 Service 1</text>
+  <text x="600" y="122" text-anchor="middle" class="small">持有自身 TGT，负责验证用户</text>
+  <rect x="900" y="75" width="300" height="62" rx="9" fill="#fff3df" class="actor"/>
+  <text x="1050" y="100" text-anchor="middle" class="head">KDC / TGS</text>
+  <text x="1050" y="122" text-anchor="middle" class="small">检查票据、用户限制与委派策略</text>
+  <rect x="1350" y="75" width="300" height="62" rx="9" fill="#e8f2fc" class="actor"/>
+  <text x="1500" y="100" text-anchor="middle" class="head">后端资源 Service 2</text>
+  <text x="1500" y="122" text-anchor="middle" class="small">按用户身份与资源 ACL 授权</text>
+  <path d="M165 137V420" class="lane"/>
+  <path d="M600 137V420" class="lane"/>
+  <path d="M1050 137V420" class="lane"/>
+  <path d="M1500 137V420" class="lane"/>
+  <path d="M165 175H600" class="line"/>
+  <text x="382" y="164" text-anchor="middle" class="body">1. 用户向前端完成认证</text>
+  <path d="M600 225H1050" class="line"/>
+  <text x="825" y="212" text-anchor="middle" class="body">2. S4U2Self：服务 TGT + PA-FOR-USER / PA-S4U-X509-USER</text>
+  <path d="M1050 275H600" class="line"/>
+  <text x="825" y="263" text-anchor="middle" class="body">3. Evidence Ticket：sname = 前端 SPN；cname = 用户；包含用户 PAC</text>
+  <path d="M600 330H1050" class="line"/>
+  <text x="825" y="317" text-anchor="middle" class="body">4. S4U2Proxy：Evidence Ticket + 后端 SPN + CNAME-IN-ADDL-TKT</text>
+  <text x="825" y="347" text-anchor="middle" class="small">RBCD 请求另带 PA-PAC-OPTIONS 的 RBCD 标志</text>
+  <path d="M1050 385H600" class="line"/>
+  <text x="825" y="373" text-anchor="middle" class="body">5. 后端服务票据：cname = 用户；携带 PAC 与委派信息</text>
+  <path d="M600 420H1500" class="line"/>
+  <text x="1050" y="408" text-anchor="middle" class="body">6. AP-REQ：前端以用户身份访问后端</text>
+  <rect x="45" y="455" width="785" height="142" rx="10" class="kcd"/>
+  <text x="70" y="482" class="head">传统约束委派（KCD）</text>
+  <text x="70" y="510" class="body">策略位置：前端账户的 msDS-AllowedToDelegateTo</text>
+  <text x="70" y="534" class="body">KDC 检查目标 SPN 是否位于前端允许委派的列表中。</text>
+  <text x="70" y="558" class="body">S4U2Proxy 通常要求 Evidence Ticket 带 FORWARDABLE 标志。</text>
+  <text x="70" y="582" class="small">协议转换场景通常还需要 TRUSTED_TO_AUTH_FOR_DELEGATION。</text>
+  <rect x="870" y="455" width="785" height="142" rx="10" class="rbcd"/>
+  <text x="895" y="482" class="head">基于资源的约束委派（RBCD）</text>
+  <text x="895" y="510" class="body">策略位置：后端账户的 msDS-AllowedToActOnBehalfOfOtherIdentity</text>
+  <text x="895" y="534" class="body">KDC 对前端服务主体执行资源端安全描述符访问检查。</text>
+  <text x="895" y="558" class="body">可接受非敏感用户的非可转发 S4U2Self 证据票据。</text>
+  <text x="895" y="582" class="small">不依赖前端的 TRUSTED_TO_AUTH_FOR_DELEGATION 标志；仍遵守用户禁止委派限制。</text>
+  <text x="850" y="625" text-anchor="middle" class="small">S4U2Self 不替代用户身份验证；S4U2Proxy 也不把用户 TGT 交给前端。委派权限属于高价值服务权限。</text>
+</svg>

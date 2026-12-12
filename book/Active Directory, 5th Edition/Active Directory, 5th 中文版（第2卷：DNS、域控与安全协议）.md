@@ -2552,45 +2552,135 @@ Set-ADUser svc.DB01Service -PrincipalsAllowedToDelegateToAccount COHO-CHI-WEB01$
 
 ##### 协议转换（Protocol Transition）
 
-协议转换（Protocol Transition）使前端服务能够在用户并未通过 Kerberos 向该服务进行身份验证时，仍然以该用户的身份访问允许委派的后端服务。典型场景是提供表单登录的 Web 应用：用户可能通过表单、证书或其他机制完成前端身份验证，而不是向前端提交 Kerberos 服务票据。
+协议转换（Protocol Transition）使前端服务能够在用户没有通过 Kerberos 向前端服务进行身份验证时，仍然代表该用户访问受允许的后端服务。典型场景是 Web 应用使用表单、证书或其他方式完成第一跳身份验证，而后端资源要求使用 Kerberos 识别用户身份。
 
-这里最容易误解的一点是：**S4U2Self 不负责证明用户已经通过身份验证。** 它证明的是前端服务以自己的 Kerberos 服务身份向 KDC 请求一张“代表某个用户、面向前端自身”的服务票据。服务在发起该请求之前，必须已经通过其他可信机制确认用户身份，不能仅凭客户端提交一个用户名就把它当成已认证用户。
+协议转换并不是把用户密码转换成 Kerberos 密钥，也不是把用户的 TGT 交给前端。它依赖 S4U（Service for User）扩展：前端服务使用自己的 Kerberos 身份向 KDC 请求代表用户的服务票据。必须明确区分两个问题：前端是否已经可靠地验证用户，以及 KDC 是否允许该前端代表用户访问指定的后端服务。
 
-**S4U2Self：取得代表用户、面向自身的票据**
+###### S4U2Self：取得代表用户、面向前端自身的服务票据
 
-前端服务使用自己的 TGT 向 KDC 发起 TGS 交换，并通过 `PA-FOR-USER`（或适用的证书扩展数据）标识用户。KDC 根据请求者服务身份、用户账户状态及适用策略，返回一张目标为前端服务自身的服务票据。该票据的客户端身份和 PAC 对应被代表的用户，而不是发起请求的前端服务账户。前端服务由此取得用户的授权数据，可用于本地访问检查或后续委派。
+S4U2Self 允许服务使用自己的 TGT 向 KDC 发起 TGS 请求，取得一张目标为服务自身、但客户端身份为指定用户的服务票据。它常用于两类场景：
 
-**S4U2Proxy：取得面向后端的服务票据**
+- 前端已经通过表单、证书或其他可信机制验证用户，希望取得该用户的 PAC 和组身份，以便在本机执行授权检查。
+- 前端需要先取得一张代表用户、面向自身的证据票据（Evidence Ticket），再将其用于后续 S4U2Proxy 请求。
 
-如果前端需要代表用户访问另一个服务，则向 KDC 发起 S4U2Proxy 请求。请求中包含代表该用户的证据票据（Evidence Ticket）和目标后端 SPN。KDC 验证前端服务的身份、证据票据、委派范围、用户是否允许被委派，以及适用的信任关系，然后决定是否签发目标服务票据。返回的服务票据仍以用户作为客户端身份，并携带适用的用户授权数据。
+在使用用户名和领域标识用户时，请求会包含 `PA-FOR-USER` 数据结构，主要字段包括：
 
-对于传统 KCD，S4U2Proxy 所使用的证据票据通常必须带有 FORWARDABLE 标志。如果证据票据由 S4U2Self 取得，则前端服务账户必须满足 Trusted-to-Authenticate-for-Delegation 条件（AD 中对应 `userAccountControl` 的 `TRUSTED_TO_AUTH_FOR_DELEGATION` 标志），使 KDC 可以在适用场景下签发带有 FORWARDABLE 标志的 S4U2Self 票据。RBCD 的 KDC 处理规则不同：在适用的 RBCD 流程中，KDC 会按协议允许协议转换，不依赖前端账户设置同一个标志；资源账户上的安全描述符负责决定哪些前端主体可委派。
+- `userName`：用户主体名称。
+- `userRealm`：用户所属 Kerberos Realm。
+- `auth-package`：认证包名称，必须为 `Kerberos`。
+- `cksum`：对上述身份标识字段计算的带密钥校验值。该校验值使用发起请求的服务 TGT 会话密钥计算，保护服务所提交的身份断言。
 
-如果用户在第一跳已经通过 Kerberos 认证，并向前端提供了可用于委派的可转发服务票据，前端可能直接将其作为 S4U2Proxy 的证据票据；这时不一定需要先执行 S4U2Self。S4U2Self 主要用于前端已经通过其他方式验证用户、需要把该身份转换为 Kerberos 票据的场景。
+如果通过用户证书标识用户，则可以使用 `PA-S4U-X509-USER`。这两种结构用于向 KDC 表达被代表用户的身份，不代表 KDC 已经通过用户密码、智能卡私钥或其他用户凭据重新验证了该用户。
+
+因此，**S4U2Self 不负责证明用户已经通过身份验证**。它证明的是请求由持有相应服务 TGT 的服务主体发起，并由该服务声明要代表哪个用户。前端应用必须在发起 S4U2Self 之前，通过自己的可信认证流程确认用户身份。若攻击者能够控制前端服务或绕过其身份验证逻辑，就可能滥用该服务的 S4U 权限。
+
+KDC 返回的服务票据面向前端服务自身，但票据中的客户端名称（cname）、领域（crealm）和授权数据对应被代表的用户。票据通常包含该用户的 PAC。前端可以使用该票据建立本机用户安全上下文，也可以在符合委派策略时将它作为 S4U2Proxy 的证据票据。
+
+###### S4U2Proxy：取得代表用户、面向后端服务的票据
+
+S4U2Proxy 允许前端服务代表用户向 KDC 请求另一项服务的服务票据。请求仍然由前端服务使用自己的 TGT 发起，但还必须携带代表用户、面向前端自身的证据票据。
+
+典型请求包含：
+
+- `additional-tickets`：前端取得的用户证据票据。
+- `CNAME-IN-ADDL-TKT`：KDC Options 中的标志，表示目标服务票据的客户端身份应从附加票据中取得。
+- `sname` 和领域信息：要访问的后端服务 SPN 及其 Realm。
+- 在使用 RBCD 时，`PA-PAC-OPTIONS` 中还应包含资源型约束委派标志。
+
+KDC 不会仅因为前端提交了证据票据就签发后端票据。它还要检查前端服务主体、证据票据、目标 SPN、委派策略、用户是否允许被委派，以及跨领域信任路径是否满足要求。
+
+请求成功时，KDC 返回一张面向后端服务的服务票据。票据中的客户端身份仍然是被代表的用户，而不是前端服务账户；票据中的授权数据来自相应证据票据，并可包含 S4U 委派信息。前端随后将该服务票据放入 AP-REQ，向后端服务发起 Kerberos 身份验证。后端看到的是用户身份，并根据自身数据库角色、文件 ACL 或应用授权规则决定是否允许操作。
+
+如果客户端在第一跳已经通过 Kerberos 认证，并向前端提供了适用于委派的可转发服务票据，前端可以直接将该票据作为 S4U2Proxy 的证据票据，不一定要先执行 S4U2Self。S4U2Self 主要用于前端需要自行取得用户授权数据或把非 Kerberos 第一跳身份转换为 Kerberos 票据的场景。
 
 ![S4U2Self 与 S4U2Proxy 的消息关系](./image/diagrams/kerberos-s4u-delegation.svg)
 
-*补充示意图：S4U2Self 为前端取得代表用户的自身服务票据；S4U2Proxy 再在 KDC 委派策略允许时取得后端服务票据。*
+*图 10-8A. S4U2Self 取得用户证据票据，S4U2Proxy 再根据 KCD 或 RBCD 策略请求后端服务票据。*
 
-**传统约束委派与基于资源的约束委派**
+###### FORWARDABLE 标志与 RBCD 的例外
 
-| 委派方式 | 主要配置位置 | 核心控制 |
+理解 S4U2Proxy 时，不能只记住“证据票据必须可转发”，还要区分传统 KCD 和 RBCD 的处理规则。
+
+在传统约束委派（KCD）中，S4U2Proxy 通常要求附加的证据票据带有 `FORWARDABLE` 标志。如果前端需要通过 S4U2Self 取得可用于传统 KCD 的证据票据，通常还需要在前端服务账户上启用“信任此用户进行委派”（Trusted to Authenticate for Delegation）设置。该设置对应 `userAccountControl` 中的 `TRUSTED_TO_AUTH_FOR_DELEGATION` 标志。它控制 KDC 是否为该服务签发带有 `FORWARDABLE` 标志的 S4U2Self 服务票据。
+
+RBCD 有一项重要例外：在资源型约束委派请求中，KDC 可以接受**由 S4U2Self 生成、但没有 `FORWARDABLE` 标志的用户证据票据**，前提是该用户不是禁止委派的敏感用户。协议中的“非敏感用户”判断包括检查 PAC 的 `KERB_VALIDATION_INFO` 中是否设置了 `USER_NOT_DELEGATED` 标志。普通的非可转发票据并不会因此自动变成可用于 RBCD 的证据票据；该例外针对的是符合条件的 S4U2Self 票据，并且请求必须采用 RBCD 协议路径。
+
+这也是为什么 RBCD 不依赖前端账户上的 `TRUSTED_TO_AUTH_FOR_DELEGATION` 标志来启用协议转换。KDC 在处理 RBCD 时，按协议允许协议转换，效果相当于该标志已设置；但资源端仍可根据身份断言信息限制访问，而且用户本身的禁止委派限制仍然有效。
+
+> **特别注意**：如果用户账户启用了“账户敏感，无法被委派”（Account is sensitive and cannot be delegated），或者用户属于受保护用户（Protected Users）等禁止委派的范围，不能通过改用 RBCD 来绕过这些限制。协议转换、证据票据是否可转发、用户是否允许被委派，是三个相关但不同的判断。
+
+###### 传统 KCD 与 RBCD 的区别
+
+| 委派方式 | 策略配置位置 | KDC 的主要检查 | 协议转换与证据票据 |
+| --- | --- | --- | --- |
+| 无约束委派（Unconstrained Delegation） | 前端账户的委派控制设置 | 前端服务是否被允许使用可转发的用户 TGT | 范围最宽，前端可能代表用户访问网络上的其他服务 |
+| 传统约束委派（KCD） | 前端账户的 `msDS-AllowedToDelegateTo` 属性 | 目标 SPN 是否位于前端允许委派的服务列表中 | S4U2Proxy 通常要求可转发证据票据；协议转换通常需要 `TRUSTED_TO_AUTH_FOR_DELEGATION` |
+| 基于资源的约束委派（RBCD） | 后端资源账户的 `msDS-AllowedToActOnBehalfOfOtherIdentity` 安全描述符 | 后端资源账户的安全描述符是否允许前端服务主体 | KDC 按 RBCD 规则允许协议转换；特定的非可转发 S4U2Self 票据可用于非敏感用户 |
+
+传统 KCD 由前端服务账户记录它可以代表用户访问的后端服务。其目标 SPN 列表存储在前端账户的 `msDS-AllowedToDelegateTo` 属性中。该模式通常要求前端与后端服务处于适用的同一域配置范围内。
+
+RBCD 则把委派决策移到后端资源账户。后端资源所有者可以在自己的资源账户上配置 `msDS-AllowedToActOnBehalfOfOtherIdentity` 安全描述符，明确允许哪些前端服务主体代表用户访问该资源。KDC 会根据前端服务的安全上下文执行访问检查，而不是只检查前端账户中的目标 SPN 列表。RBCD 支持适用信任关系下的跨域服务场景，但并不意味着可以绕过域间信任、名称路由或 SID 过滤要求。
+
+**RBCD 的配置示例**
+
+假设 Web 前端运行在 `COHO-CHI-WEB01`，后端 SQL 服务以域用户账户 `svc.DB01Service` 运行，后端 SPN 为 `MSSQLSvc/DB01.cohovines.com:1433`。RBCD 应配置在拥有该后端 SPN 的资源账户上，而不是配置在前端账户上：
+
+~~~powershell
+Set-ADUser -Identity "svc.DB01Service" `
+    -PrincipalsAllowedToDelegateToAccount "COHO-CHI-WEB01$"
+~~~
+
+查看配置结果：
+
+~~~powershell
+Get-ADUser -Identity "svc.DB01Service" `
+    -Properties PrincipalsAllowedToDelegateToAccount |
+    Select-Object SamAccountName, PrincipalsAllowedToDelegateToAccount
+~~~
+
+如果后端服务使用 `Local System` 或 `Network Service` 等与计算机账户关联的网络身份，SPN 通常注册在后端计算机账户上，此时应使用 `Set-ADComputer` 配置资源端的委派权限：
+
+~~~powershell
+Set-ADComputer -Identity "DB01" `
+    -PrincipalsAllowedToDelegateToAccount "COHO-CHI-WEB01$"
+~~~
+
+`PrincipalsAllowedToDelegateToAccount` 是 Active Directory PowerShell 对资源端委派安全描述符的管理接口，对应目录属性 `msDS-AllowedToActOnBehalfOfOtherIdentity`。它不是一个普通的多值 SPN 列表。配置前应确认目标 SPN 实际注册在哪个账户上，并且操作者具有修改该资源账户安全描述符的权限。
+
+###### PAC 中的身份断言与委派审计信息
+
+RBCD 的协议转换能力比传统 KCD 更灵活，因此资源所有者还需要知道用户身份是如何被证明或断言的。Windows 在相关 PAC 场景中使用两个特殊 SID 表达身份来源：
+
+| SID | 名称 | 含义 |
 | --- | --- | --- |
-| 无约束委派（Unconstrained Delegation） | 前端服务账户的账户控制设置 | 允许服务接收并使用可转发的用户 TGT，范围宽，风险最高 |
-| 传统约束委派（KCD） | 前端服务账户的 `msDS-AllowedToDelegateTo` | 前端只能请求列表中允许的后端 SPN |
-| 基于资源的约束委派（RBCD） | 后端资源账户的 `msDS-AllowedToActOnBehalfOfOtherIdentity` 安全描述符 | 由资源所有者指定哪些前端服务主体可以代表用户访问资源 |
+| `S-1-18-1` | `AUTHENTICATION_AUTHORITY_ASSERTED_IDENTITY` | 用户身份由认证机构基于用户凭据证明进行断言 |
+| `S-1-18-2` | `SERVICE_ASSERTED_IDENTITY` | 用户身份由服务主体代表用户进行断言 |
 
-传统 KCD 的目标服务列表存储在前端账户上，通常要求前端与后端位于适用的同一域配置范围内。RBCD 则将信任判断放到后端资源账户上，由资源管理员决定允许哪些前端服务主体进行委派，因此支持适用信任关系下的跨域场景。
+在 S4U2Self 生成的用户服务票据中，KDC 不应将 `AUTHENTICATION_AUTHORITY_ASSERTED_IDENTITY` 当作该身份的证明，而应在适用实现中加入 `SERVICE_ASSERTED_IDENTITY`。这表示该用户身份由服务主体提出，而不是用户直接向 KDC 证明了自己的凭据。资源所有者可以通过 ACL 或应用授权策略检查这些 SID，决定是否接受服务断言的身份。
 
-还需要检查用户本身是否允许被委派。若用户账户设置了“账户敏感，无法被委派”（Account is sensitive and cannot be delegated），或用户属于受保护用户（Protected Users）等受限情形，KDC 不会因为前端配置了 KCD/RBCD 就无条件签发可委派凭据。票据上的 FORWARDABLE 和 OK-AS-DELEGATE 标志是协议条件或 KDC 提示，不是绕过账户限制的授权开关。
+PAC 还可以包含 `S4U_DELEGATION_INFO` 结构，用于记录委派路径。它包含：
 
-**委派权限本身就是高价值权限**
+- `S4U2proxyTarget`：本次 S4U2Proxy 所指向的目标服务主体。
+- `S4UTransitedServices`：本次客户端身份在委派过程中经过的服务列表。
 
-S4U 允许服务以用户身份取得票据，因此获准使用 S4U2Proxy 的服务必须被视为高信任主体。服务遭到控制时，攻击者可能滥用其委派范围代表其他用户访问配置允许的后端服务。安全设计应将委派目标限制在真正需要的 SPN，优先采用 RBCD 或传统 KCD 等受约束方式，避免无约束委派，并严格保护服务账户、计算机账户及其可委派权限。
+当请求经过多个服务时，这些信息有助于后端审计委派路径，也可以帮助服务判断当前票据是否由其他服务代表客户端取得。它们是 PAC 中的委派信息，不应被误认为用户的普通组成员关系。
 
-对于 RBCD，资源端还可以依据 PAC 中的身份断言 SID 区分用户身份由认证机构证明，还是由服务代表用户声明。常见的 well-known SID 包括 `AUTHENTICATION_AUTHORITY_ASSERTED_IDENTITY`（S-1-18-1）和 `SERVICE_ASSERTED_IDENTITY`（S-1-18-2）；它们可用于资源端 ACL 或应用策略，而不是普通用户组成员关系。
+###### 委派的安全边界
 
-参考：[MS-SFU：S4U Overview](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/36d103d2-61a6-42d5-a725-74de3205cdaf)、[S4U2Self](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/02636893-7a1f-4357-af9a-b672e3e3de13)、[S4U2Proxy](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/bde93b0e-f3c9-4ddf-9f44-e1453be7af5a)、[MS-SFU Security Considerations](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/e9a5f224-1c36-464b-b67e-dd4c8094b405)、[Kerberos Constrained Delegation Overview](https://learn.microsoft.com/en-us/windows-server/security/kerberos/kerberos-constrained-delegation-overview)。
+S4U2Self 和 S4U2Proxy 不是普通的服务登录功能。允许某个服务调用 S4U2Proxy，意味着该服务在 KDC 策略允许的范围内能够代表用户访问其他服务。Microsoft 的协议安全说明指出，允许调用 S4U2Proxy 的服务应当受到接近 KDC 级别的保护，并且只应授予行为经过充分验证、确实需要委派的服务。
+
+实际部署时，应当遵守以下原则：
+
+- **先验证用户，再请求 S4U2Self**：表单登录、证书登录或其他第一跳身份验证必须有可靠的验证过程。不得仅凭客户端提交的用户名就构造可信用户上下文。
+- **优先使用约束委派**：尽量采用传统 KCD 或 RBCD，避免无约束委派。只允许访问确实需要的后端服务，不要把委派范围扩大到整个域。
+- **保护前端服务身份**：服务账户、计算机账户、gMSA、其密码检索权限以及服务主机本身都属于高价值安全边界。
+- **保留用户禁止委派策略**：不要通过更改服务端配置来绕过用户的敏感账户标志或 Protected Users 限制。
+- **审查资源端 ACL**：RBCD 的配置权掌握在后端资源所有者手中。能够修改资源账户安全描述符的主体，可能为其他前端服务授予代表用户访问该资源的能力。
+- **检查委派链**：结合 PAC 中的 `S4U_DELEGATION_INFO`、前端服务日志、KDC 事件和后端访问日志审计实际的委派路径。
+
+还应注意，S4U 委派通常对客户端是透明的：客户端不需要把 TGT 交给前端，也不一定能够从自身流程中判断前端是否执行了委派。是否允许委派主要由服务端实现和 KDC 本地策略决定。因此，不能把客户端是否请求委派当作服务端授权的唯一依据。
+
+参考：[MS-SFU：Service for User Protocol Specification（2026-03-30 发布版本）](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/3bff5864-8135-400e-bdd9-33b552051d94)、[S4U Overview](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/36d103d2-61a6-42d5-a725-74de3205cdaf)、[S4U2Self](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/02636893-7a1f-4357-af9a-b672e3e3de13)、[S4U2Proxy](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/bde93b0e-f3c9-4ddf-9f44-e1453be7af5a)、[S4U2Proxy 请求与非可转发票据](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/ddb2cafd-1f01-4834-b52a-d4a5b34cd960)、[KDC 的 RBCD 策略检查](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/6d76bf10-3c48-4e14-9992-df1bd456455e)、[资源端 RBCD 安全描述符检查](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/dd1b47f9-580c-4c4e-8f34-4485b9728331)、[PA-FOR-USER](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/aceb70de-40f0-4409-87fa-df00ca145f5a)、[PA-PAC-OPTIONS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/aeecfd82-a5e4-474c-92ab-8df9022cf955)、[S4U_DELEGATION_INFO](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/fce87259-b958-4617-9758-c4cd5ed47e5a)、[Kerberos Constrained Delegation Overview](https://learn.microsoft.com/en-us/windows-server/security/kerberos/kerberos-constrained-delegation-overview)。
 
 ##### 补充原理：双跳问题与后端身份
 
