@@ -122,6 +122,8 @@ jobs:
           docker exec underpass-target /usr/sbin/sshd -t
           docker exec underpass-target /usr/bin/mosh-server --version
           docker exec -u svcMosh underpass-target sudo -n -l | grep -F '/usr/bin/mosh-server'
+          docker exec -u svcMosh underpass-target sh -c 'test -r /home/svcMosh/user.txt && ! test -r /root/root.txt'
+          docker exec underpass-target stat -c '%U:%G %a %n' /home/svcMosh/user.txt /root/root.txt
           docker run --rm --network underpass-ci \
             -e TARGET_URL=http://underpass-target \
             -v "$PWD/labs/underpass/tests:/tests:ro" \
