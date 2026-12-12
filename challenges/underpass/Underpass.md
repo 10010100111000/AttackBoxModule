@@ -1,31 +1,64 @@
 ---
-summary: 调查一台 Linux 主机的实际运行环境，取得普通用户权限并完成系统提权。
+category: Linux Privilege Escalation
+tags:
+  - Password Cracking
+  - SSH
+  - Sudo
+summary: 一台内部服务主机把网络管理信息、业务账户和系统维护权限串联在同一条运维链路中。
 level: easy
 lab: underpass
 ---
 
 # Underpass
 
-目标是一台负责内部业务的 Linux 主机。你的任务是独立识别暴露的服务、理解业务系统与本地账户之间的关系，最终取得普通用户与管理员权限。
+目标是一台承载内部业务的 Linux 主机。请从靶机初始状态开始，调查它对外提供的服务，理解业务账户与系统账户之间的关系，并完成从普通用户到系统管理员的权限验证。
 
-请从常规信息收集开始。目标地址以当前实验实例为准；题目不会预先给出技术栈、后台路径或完整利用顺序。两项 Flag 使用**同一台主机**，可以分别提交，不需要启动第二个靶机。
+~~~quiz
+title: 识别业务管理平台
+kind: question
+prompt: |
+  SNMP 系统信息中的业务线索指向哪个 RADIUS 管理应用？
+answer: "daloRADIUS"
+match: trim
+hint: 查看 UDP 管理服务返回的系统名称字段，并将线索与 HTTP 服务结合起来。
+~~~
+
+~~~quiz
+title: 确认 Linux 服务账户
+kind: question
+prompt: |
+  daloRADIUS 用户列表中，哪个账户关联着可用于 Linux 登录的凭据？
+answer: "svcMosh"
+match: trim
+hint: 在经过认证的用户列表中，比较账户名称与凭据字段；不要把 Operator 账户和 RADIUS 用户记录混为一谈。
+~~~
+
+~~~quiz
+title: 识别授权程序
+kind: question
+prompt: |
+  sudo 授权列表中，允许以 root 身份执行的 Mosh 服务端程序绝对路径是什么？
+answer: "/usr/bin/mosh-server"
+match: trim
+hint: 建立普通用户访问后，检查 sudo 允许执行的命令，并提交完整程序路径。
+~~~
 
 ~~~quiz
 title: User Flag
 kind: flag
 prompt: |
-  调查目标主机，取得普通 Linux 用户权限，读取该用户主目录下的 `user.txt`，提交其中的 Flag。
+  取得普通 Linux 用户权限，读取该用户主目录中的 \`user.txt\`，提交其中的完整 Flag。
 answer: "TTP{hgbqh6etktab5ixl}"
 match: trim
-hint: 不要仅凭最初的 TCP 扫描结果判断目标运行了哪些服务。
+hint: 确认当前 SSH 会话的 Linux 用户身份，再检查该账户的主目录。
 ~~~
 
 ~~~quiz
 title: Root Flag
 kind: flag
 prompt: |
-  在普通用户访问建立后，审查主机配置与授权，提交系统最高权限阶段的完整 Flag。
+  完成系统权限审计并取得 root 权限，提交 \`/root/root.txt\` 中的完整 Flag。
 answer: "TTP{347kuig7xm626qdx}"
 match: trim
-hint: 检查普通用户能够以更高权限调用哪些程序，以及这些程序的实际用途。
+hint: 关注 sudo 授权程序的工作方式，以及它如何建立远程终端会话。
 ~~~
