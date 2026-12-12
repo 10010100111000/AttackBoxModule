@@ -7,7 +7,7 @@
 - 参考实现提交：main 上的 Photobomb 实现及其后续修复 PR
 - 原题参考：[0xdf — HTB: Photobomb](https://0xdf.gitlab.io/2023/02/11/htb-photobomb.html)
 - 当前状态：**进行中，尚未达到可合并条件。**
-- 最新 main 同步：main commit `b78911cdea09301b19ba9d19d7288dec3eb72ae7` 已合入审查分支，merge commit `ff92d0233de15d29432134d083f886439d85776c`；当前分支 behind_by 为 0。
+- 最新 main 同步：main commit `91d60f4438650038af8d61090e86a32dea4ceecc` 已合入审查分支，merge commit `9af2c587f0b08a23ff34de934a46809a33bcc1fc`；当前分支 behind_by 为 0。
 
 本轮只检查 Photobomb 的实际运行实现、三道关联 Challenge、Flag 生成与同步、正常业务和玩家侧验收，不涉及 Worker 部署或生产网络。
 
