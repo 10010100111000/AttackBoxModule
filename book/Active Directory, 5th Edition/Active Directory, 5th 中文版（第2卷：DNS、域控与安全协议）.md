@@ -1080,7 +1080,13 @@ Active Directory 会在内存中保存当前 VMGenID，并将其记录在数据�
 
 1. 在 *COHO-SFO-ADC01* 上，运行 *Get-ADDCCloningExcludedApplicationList*。如果列出了任何不支持克隆的应用程序，请将其卸载。
 
-2. 在 *COHO-SFO-ADC01* 上，运行 *Get-ADDCCloningExcludedApplicationList -GenerateXML* 以生成自定义克隆允许列表。
+2. 在 *COHO-SFO-ADC01* 上，先确认输出中列出的程序和服务都已完成兼容性评估，然后运行以下命令，在 DSA 工作目录中生成自定义克隆允许列表：
+
+   ```powershell
+   Get-ADDCCloningExcludedApplicationList -GenerateXml -Path C:\Windows\NTDS -Force
+   ```
+
+   该命令会生成 `CustomDCCloneAllowList.xml`。如果有应用程序或服务既未被默认允许列表覆盖，也未列入自定义允许列表，克隆过程会失败。参见 [Microsoft Learn：Get-ADDCCloningExcludedApplicationList](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-addccloningexcludedapplicationlist)。
 
 3. 将 *COHO-SFO-ADC01* 添加到可克隆域控制器（ Cloneable Domain Controllers ）组。您可以通过运行以下命令使用 PowerShell 完成此操作：
 
@@ -1104,14 +1110,22 @@ Active Directory 会在内存中保存当前 VMGenID，并将其记录在数据�
        -Path .\
 ```
 
-6. 挂载虚拟硬盘文件，并将新的 *DCCloneConfig.xml* 文件复制到已挂载虚拟硬盘中的 *%windir%\ntds* 目录下。要使用 Hyper-V 完成此操作，请按照以下步骤执行：
+6. 挂载虚拟硬盘文件，将新生成的 *DCCloneConfig.xml* 复制到已挂载系统卷中的 *%windir%\ntds* 目录，然后卸载虚拟硬盘。下面以 Hyper-V 为例：
 
-```
-   Mount-VHD -Path `
-    'E:\Hyper-V\Virtual Machines\COHO-PAR-ADC01\COHO-PAR-ADC01.vhdx'
-   Dismount-VHD -Path `
-    'E:\Hyper-V\Virtual Machines\COHO-PAR-ADC01\COHO-PAR-ADC01.vhdx'
-```
+   ```powershell
+   $VhdPath = 'E:\Hyper-V\Virtual Machines\COHO-PAR-ADC01\COHO-PAR-ADC01.vhdx'
+   Mount-VHD -Path $VhdPath
+   Get-Volume
+   ```
+
+   在输出中确认已挂载虚拟硬盘的 Windows 系统卷盘符，然后将下例中的 `X:` 替换为实际盘符：
+
+   ```powershell
+   Copy-Item -Path '.\DCCloneConfig.xml' -Destination 'X:\Windows\NTDS\DCCloneConfig.xml'
+   Dismount-VHD -Path $VhdPath
+   ```
+
+   如果 `CustomDCCloneAllowList.xml` 没有随源 DC 的虚拟磁盘一起保存到 DSA 工作目录或 `%windir%\NTDS`，还需要将该文件复制到克隆虚拟磁盘中允许的位置。不要在 VHD 尚未卸载时启动克隆虚拟机。
 
 7. 启动 *COHO-PAR-ADC01*。如果您观察启动过程，将会看到克隆过程正在执行，类似于图 9-15 和图 9-16 所示。
 
