@@ -31,7 +31,7 @@
 <!-- END GENERATED WEB COVERAGE SUMMARY -->
 
 ## 已通过 E2E（统一或 Lab 专用）
-| Alert | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46174585608) |
+| Alert | [single-instance browser E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/48990090648) |
 | Artificial | [六阶段独立玩家 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47383536316) | 单一 Ubuntu 20.04 目标 + 独立 UID 65534 攻击端，六阶段连续验证：真实 TensorFlow HDF5 Lambda -> SQLite 用户/模型记录 -> MD5/SSH User -> Backrest JWT -> Snapshot Restore/签名下载 -> Restic password-command UID 0 / Root。两份累积 Challenge 共用一台靶机；原题 User/Root 路径保留。镜像 403,301,796 bytes，运行内存 229.1 MiB，33 PIDs；攻击端镜像 325,672,859 bytes。原 Flask 源码部分不可得，路由/UI 按公开观察重建；Worker 部署不在本仓库验收范围。 |
 | Base | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46022242878) |
 | Bashed | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46172107125) |

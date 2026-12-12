@@ -439,8 +439,8 @@
         "file_read.path-traversal"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45474730425",
-      "note": "Alert 0.1.0 versioned Web Flag and single-instance independent HTTP/browser E2E passed. The Flag is baked into /opt/alert/private/web-flag.txt and matches the Manifest and integrated Challenge answer. Verified public Markdown upload/share, Contact review queue, real target-local Chromium execution of stored XSS, loopback-only messages.php path traversal and exact callback retrieval. One target instance only.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48990090648",
+      "note": "Alert 0.1.0 versioned Web Flag and latest single-instance independent HTTP/browser E2E #48990090648 passed on the review branch. The baked Flag is stored at /opt/alert/private/web-flag.txt and matches the Manifest and the sole Flag Quiz answer. The isolated non-privileged attacker uploaded and shared Markdown, triggered real target-local Chromium through the Contact review queue, executed stored XSS, passed the loopback-only messages.php check from the browser context, traversed the messages directory and retrieved the exact Web Flag by callback. One target instance only; production AttackBox/VPN callback routing and Worker deployment are not claimed.",
       "variant_profile": {
         "technology": "PHP 8.2 Alpine, Python-Markdown 3.7, instance-local headless Chromium",
         "initial_discovery": "Markdown upload and share plus contact form with administrator visits",
@@ -452,8 +452,8 @@
       "skill_mapping_stage": "ci_baked_versioned_private_file_flag_single_instance_stored_markdown_xss_browser_e2e_passed",
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/alert.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46174585608",
-      "e2e_ci_commit": "caf0b0661800e56d94d2fda27855246aacf5d1f7"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48990090648",
+      "e2e_ci_commit": "1d2c5b25a83284173505e806fcc12af680eca5a2"
     },
     {
       "id": "artificial",
