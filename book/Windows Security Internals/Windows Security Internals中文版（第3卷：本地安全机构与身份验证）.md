@@ -2197,11 +2197,11 @@ top  bf967ab7-0de6-11d0-a285-00aa003049e2 125
 
 ### 安全描述符
 
-在Windows中，几乎每次需要保护资源时，我们都会用到安全描述符和访问检查，Active Directory也不例外。LDAP支持身份验证，Active Directory服务器利用它来创建代表用户的令牌，然后使用该令牌确定给定用户可以操作哪些对象和属性。让我们首先讨论如何在Active Directory服务器上查询和存储安全描述符。
+Active Directory 使用 Windows 安全描述符与访问检查机制保护目录对象，并引入目录服务特有的对象类、属性、属性集和操作级权限。LDAP 提供目录访问及相关身份验证机制；目录服务器依据连接的安全上下文和具体目录操作执行适用的授权与约束检查。下面先介绍目录对象安全描述符的查询与存储。
 
 #### 查询目录对象的安全描述符
 
-每个目录对象在创建时都会分配一个安全描述符。该对象将此安全描述符以字节数组的形式存储在名为`nTSecurityDescriptor`的强制属性中。由于此属性在顶层类中定义，所有对象类都需要它。代码清单 11-15检查了属性架构类，并显示“必需”为“是”。
+目录对象具有安全描述符，由 nTSecurityDescriptor 属性表示。该属性来自顶层架构类的定义，并采用安全描述符语法。客户端通过 LDAP 读取时通常接收相应的二进制表示，但能够读取哪些组件仍受请求的安全信息范围及访问权限限制。代码清单 11-15 检查了该属性的架构定义。
 
 
 
@@ -2523,7 +2523,46 @@ DC=mineral,DC=local 1     BUILTIN\Pre-Windows 2000...      ReadProp
 
 ### 访问检查
 
-现在我们可以查询对象的安全描述符，接下来可以执行访问检查，以确定它是否会授予用户某些特定访问权限。Active Directory 指定了目录对象可以授予的九种特定于类型的访问权限，此外还有标准权限，如 ReadControl 和 WriteDac（分别用于读取和写入对象上的安全描述符）。它们分别是：
+#### 补充原理：AD 对象权限的三个维度
+
+理解 AD 的访问控制，不能只阅读权限名称。对于对象特定 ACE，需要分别确定受托安全主体（Trustee）、访问权类别、GUID 限定的范围，并结合该 ACE 是否对目标对象生效。
+
+![AD 对象特定 ACE 的两个 GUID](./image/diagrams/ad-object-ace-guids.svg)
+
+*补充示意图：以某 OU 上面向用户类后代的普通属性读取规则为例。ObjectType 指定属性范围，InheritedObjectType 指定继承的对象类，二者都不是受托主体的 SID。*
+
+**第一维：谁受到这条规则的约束**
+
+ACE 的 SID 字段标识规则面向的用户、组或其他适用安全主体。访问检查使用有效安全上下文中的 SID 及相应属性进行匹配。目录对象自身的 objectSid 与 DACL 中 ACE 的 Trustee SID 是不同字段：前者标识对象对应的安全主体，后者表达授权规则面向谁。
+
+**第二维：允许或拒绝什么操作**
+
+| 访问权类别 | 典型含义 | ObjectType GUID 的适用含义 |
+| --- | --- | --- |
+| Read Property / Write Property | 读取或写入属性 | 属性或属性集 |
+| Create Child / Delete Child | 创建或删除子对象 | 子对象架构类 |
+| Validated Write（Self） | 经过附加语义验证的写入 | 对应验证写入权利 |
+| Control Access | 目录服务或应用定义的特殊操作 | 对应控制访问权利 |
+
+未限定 GUID 的 ACE 可能覆盖相应类别的更大范围。GUID 并非独立的授权；它必须与访问掩码、ACE 类型及实际操作结合解释。访问掩码中的 Self（验证写入）与 Trustee SID 字段中的 PRINCIPAL SELF 是两个概念：前者描述操作类型，后者用于适用的主体替换规则。
+
+**第三维：规则对哪些对象生效**
+
+ObjectType 限定访问权针对的类型，例如属性或子对象类。InheritedObjectType 限定继承所适用的架构类。它不会把“读取某项属性”的访问权变成“读取所有用户对象上的全部属性”的权限。ACE 继承标志、目标对象的保护状态及目录服务的继承规则共同决定实际范围。
+
+例如，人事 OU 中有一条允许 HR Readers 读取用户对象 telephoneNumber 属性的规则。其语义可以描述为：受托主体是 HR Readers，访问权类别是 Read Property，ObjectType 对应 telephoneNumber 属性的 schemaIDGUID，InheritedObjectType 对应 user 类的 schemaIDGUID，并具有适当的继承范围。此例仅用于解释字段含义，不是可以直接应用的配置；实际继承结果与其他 ACE 仍需检查。
+
+**属性集与服务器约束**
+
+属性集将若干属性组织成共同的授权范围。相关属性定义可以关联属性集 GUID；服务器可以依据适用的属性和属性集规则检查具体属性操作。授予某一属性的访问权与授予整个属性集的访问权并不等价。
+
+DACL 检查通过也不意味着 LDAP 操作一定成功。目录服务器还要处理对象架构、必需属性、语法、值约束和具体操作的额外安全规则。验证写入与普通属性写入的区别，正体现在服务器对操作语义的额外要求上。
+
+阅读目录对象权限时，先确认操作、目标对象及其类，再识别 ACE 的访问掩码、GUID 类型、受托主体与继承状态。不要仅依据工具显示的友好名称推断最终权限。
+
+参考：[MS-DTYP: ACCESS_ALLOWED_OBJECT_ACE](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/c79a383c-2b3f-4655-abe7-dcbb7ce0cfbe)、[Control Access Rights](https://learn.microsoft.com/en-us/windows/win32/ad/control-access-rights)、[MS-ADTS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/)（访问控制及继承相关章节）。
+
+取得对象安全描述符后，需要结合主体安全上下文与目录操作所要求的访问权进行检查。AD DS 定义九类目录对象专用访问权，并支持标准访问权。其中 READ_CONTROL 用于读取安全描述符的相应控制信息（不包含 SACL 的专门访问要求），WRITE_DAC 用于修改 DACL，而不是写入安全描述符的所有字段。以下是目录对象专用访问权：
 
 CreateChild  允许创建新的子对象
 
@@ -2531,7 +2570,7 @@ DeleteChild  允许删除子对象
 
 List  允许列出子对象
 
-Self  允许写入属性值（服务器将验证该值）
+Self  表示验证写入（Validated Write）访问权，允许在服务器定义的适用语义和额外值验证条件下执行指定写入；并非任意属性的普通写入权限。
 
 ReadProp  允许读取属性值
 
@@ -2904,7 +2943,7 @@ SpecificGrantedAccess Name
 
 *代码清单 11-33：拒绝属性集中某个属性的访问权限*
 
-在此列表中，我们为 `pwdLastSet` 属性包含了一个拒绝 ACE，以限制 `ReadProp` 访问权限 ❶。添加 ACE 后，您必须记得对 DACL 进行规范化 ❷；否则，它不会出现在列表开头，访问检查过程将忽略它。
+在此列表中，我们为 `pwdLastSet` 属性包含了一个拒绝 ACE，以限制 `ReadProp` 访问权限 ❶。添加 ACE 后，本例对 DACL 进行规范化 ❷，使显式拒绝规则位于相关显式允许规则之前。若将拒绝 ACE 排在后面，先前的允许规则可能已经满足相关请求，因此结果可能不同；并非访问检查无条件忽略所有非规范排列的 ACE。
 
 当我们运行访问检查时，可以看到拒绝 ACE 已从 `pwdLastSet` 属性中移除了 `ReadProp` 访问权限，然后将该更改传播到属性集和用户类，也移除了它们的访问权限 ❸。集合中的所有其他属性保留其 `ReadProp` 访问权限。这种行为是合理的：如果属性集中的某个属性被拒绝访问，那么整个属性集就不会获得 `ReadProp` 访问权限。
 
@@ -2914,7 +2953,7 @@ Active Directory 服务器管理员可以向配置中添加自己的属性集，
 
 #### 检查控制访问权限
 
-第二种类型的扩展权限，*控制访问权限*，不一定对应于任何对象属性；相反，它们告诉 Active Directory 服务器用户是否可以执行特定操作。让我们先列出部分控制访问权限，如 代码清单 11-34 所示。
+这里的控制访问权（Control Access / Extended Right）描述超出普通属性读写等类别的特定操作，不一定对应某个属性。应区分承载定义信息的 controlAccessRight 对象与实际操作中服务器检查的访问权。代码清单 11-34 展示部分相关定义。
 
 
 
@@ -2974,7 +3013,7 @@ STATUS_ACCESS_DENIED                  None User-Force-Change-Password
 
 #### 分析写入验证访问权限
 
-最后一种扩展权限类型是写入验证访问权限。当`validAccesses`属性设置为`Self`时，它们被定义。代码清单 11-36展示了如何通过过滤`IsValidatedWrite`属性来列出写入验证访问权限。
+最后讨论验证写入（Validated Write）。它与扩展权利、属性集一样可以通过 controlAccessRight 对象表达相关定义，但验证写入使用 SELF 类别的访问掩码。该操作还要求目录服务器实施额外的语义验证；创建自定义权利定义并不会让服务器自动实现新的验证逻辑。代码清单 11-36 通过 IsValidatedWrite 属性列出相应定义。
 
 
 

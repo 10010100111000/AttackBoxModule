@@ -1337,7 +1337,7 @@ PS> $token.Close()
 
 ### 安全描述符的结构
 
-Windows 在磁盘或内存中以二进制结构保存安全描述符。虽然通常不需要手动解析这些结构，但了解其中包含哪些数据仍然很有价值。安全描述符由以下七个部分组成：
+Windows 使用二进制结构表示安全描述符（Security Descriptor，SD）。根据表示形式，其内部可以通过指针或相对偏移定位 SID 与 ACL。安全描述符不是访问控制列表的别名：ACL 只是其中的一类组成部分。安全描述符包含以下七个部分：
 
 - 版本号；
 - 可选的资源管理器控制标志；
@@ -1390,7 +1390,7 @@ Windows 在磁盘或内存中以二进制结构保存安全描述符。虽然通
 
 `DaclPresent` 和 `SaclPresent` 控制标志分别表示安全描述符中的 DACL 和 SACL 是否被指定。当存在标志已设置，而对应的 ACL 指针为空时，称为 NULL ACL。NULL DACL 不施加自主访问控制限制，而 NULL SACL 不包含相应的审计或其他系统访问控制项。这两种情况应分别理解。
 
-NULL ACL 不同于空 ACL（Empty ACL）。空 ACL 指向一个有效的 ACL 结构，只是 ACE 数量为零。空 DACL 不通过任何 ACE 授予权限，而 NULL DACL 不施加 DACL 限制；其他访问检查机制仍然适用。
+NULL ACL 不同于空 ACL（Empty ACL）。空 ACL 具有有效的 ACL 头部，但 ACE 数量为零。空 DACL 不通过 ACE 授予权利，而 NULL DACL 不施加自主访问控制限制；其他适用检查仍可能影响结果。未指定 DACL 与显式指定 NULL DACL 在对象创建、继承和默认安全设置处理中也可能具有不同含义，不能将它们视为完全相同的结构。
 
 ### SID 的结构
 
@@ -1605,7 +1605,7 @@ ACE 头部之后的数据布局主要包括普通 ACE、复合 ACE 和对象 ACE
 
 **SID（可变大小）**    二进制格式的SID；与模拟用户匹配
 
-Microsoft 为 Active Directory 等目录服务的细粒度访问控制引入了对象 ACE（Object ACE）。AD 使用 128 位 GUID 标识对象类、属性及其他权限相关类型。对象 ACE 可以将某种访问权限定到特定类型或属性。例如，一个安全描述符可以允许某个主体创建一种类的子对象，同时不授予其创建另一种类的权限。对象 ACE 的数据格式如下：
+对象特定 ACE（Object-specific ACE，简称 Object ACE）支持 Active Directory 等目录服务的细粒度访问控制。AD 使用 128 位 GUID 标识架构类、属性、属性集及特定权利。对象 ACE 不仅包含访问掩码，还可以限定该访问权所针对的类型或属性。例如，创建子对象的访问权可以限定到某一子对象类。访问掩码与 GUID 必须结合解释。对象 ACE 的主要字段如下：
 
 **访问掩码（32位）**    根据ACE类型授予或拒绝的访问掩码
 
@@ -1613,7 +1613,7 @@ Microsoft 为 Active Directory 等目录服务的细粒度访问控制引入了�
 
 **对象类型（16 字节）**：ObjectType GUID；只有在相应存在标志（第 0 位）设置时才包含该字段，其含义取决于访问掩码。
 
-**继承对象类型（16 字节）**：InheritedObjectType GUID；只有在相应存在标志（第 1 位）设置时才包含该字段，用于限定适用继承的子对象类型。
+**继承对象类型（16 字节）**：InheritedObjectType GUID；仅当相应存在标志（第 1 位）设置时包含该字段。它限定适用继承的对象类，而不是访问权本身所针对的属性或扩展权利。继承仍受 ACE 继承标志和子对象的保护状态约束。
 
 **SID（可变大小）**    二进制格式的SID
 
@@ -1974,7 +1974,38 @@ PS> New-NtSecurityDescriptor -Byte $ba
 
 ### 安全描述符定义语言
 
-在第2章中，我们讨论了用于表示SID的安全描述符定义语言（SDDL）格式的基础知识。SDDL格式同样可以表示整个安全描述符。由于安全描述符的SDDL版本使用ASCII文本，因此它在一定程度上是可读的，并且与代码清单 5-13中显示的二进制数据不同，它易于复制。由于在Windows中经常看到SDDL字符串的使用，让我们来看看如何用SDDL表示安全描述符以及如何阅读它。
+第 2 章介绍了 SID 的字符串表示。安全描述符定义语言（Security Descriptor Definition Language，SDDL）进一步提供安全描述符的文本表示方式，便于阅读、复制、传输及比较配置。SDDL 不是另一套访问控制机制；它表示的仍然是 SID、ACL、ACE 及部分安全描述符控制标志。文本转换不一定保留原始二进制结构的全部信息。下面介绍如何表示和阅读 SDDL。
+
+#### 补充原理：逐字段阅读 SDDL
+
+阅读安全描述符时，先确定各组成部分，再逐条解释 ACE。不能将整个 SDDL 当成一个权限名称，也不能只根据其中出现的 SID 判断实际权限。
+
+以用于说明文件目录授权的虚构描述符为例：
+
+`O:SYG:BAD:P(A;OICI;GR;;;AU)`
+
+| 字段或片段 | 含义 |
+| --- | --- |
+| O:SY | 所有者为 Local System |
+| G:BA | 主要组为内置 Administrators |
+| D:P | 存在 DACL；P 表示 DACL 受到继承保护 |
+| A | 允许 ACE |
+| OICI | Object Inherit 与 Container Inherit 继承标志 |
+| GR | Generic Read，需要按对象类型映射 |
+| 两个空 GUID 字段 | 此例不限定对象特定 GUID |
+| AU | Authenticated Users，ACE 的受托安全主体 |
+
+![安全描述符及 SDDL 的结构对应](./image/diagrams/security-descriptor-sddl.svg)
+
+*补充示意图：DACL 和 SACL 是安全描述符中两个独立的 ACL。普通 ACE 文本使用分号划分字段，部分 ACE 类型具有附加数据。*
+
+这条 ACE 描述带继承标志的读取允许规则，而不是“所有认证用户可以访问整个系统”。规则的作用范围取决于描述符所分配的对象、对象类型、继承条件、实际有效令牌及其他规则。
+
+普通 ACE 字符串的六个核心字段依次为类型、ACE 标志、访问权、ObjectType GUID、InheritedObjectType GUID、受托主体 SID。即使字段为空，仍要保留其位置。条件 ACE 等扩展形式还可以携带附加内容。SDDL 中 DACL 的 P、AR、AI 是安全描述符级控制信息；ACE 内部的 CI、OI、NP、IO、ID 是条目级标志，不应混为一谈。
+
+底层结构中未指定 DACL、NULL DACL 和空 DACL 是不同状态。SDDL 中单独的 D: 表示空 DACL；省略 D: 不表示目标对象实际保存的 DACL 为空，也可能只是此次读取或转换未包含 DACL。不同版本和转换接口对 NULL ACL 的文本支持有所不同，分析时应结合底层存在标志与 ACL 状态。
+
+参考：[Security Descriptor String Format](https://learn.microsoft.com/en-us/windows/win32/secauthz/security-descriptor-string-format)、[ACE Strings](https://learn.microsoft.com/en-us/windows/win32/secauthz/ace-strings)、[Null DACLs and Empty DACLs](https://learn.microsoft.com/en-us/windows/win32/secauthz/null-dacls-and-empty-dacls)。
 
 您可以通过指定`ToSddl`参数给`Format-NtSecurityDescriptor`来将安全描述符转换为SDDL格式。这在代码清单 5-14中得到了演示，我们传递了上一节中构建的安全描述符。您也可以使用`New-NtSecurityDescriptor`并指定`ToSddl`参数从SDDL字符串创建安全描述符。
 
@@ -3872,7 +3903,31 @@ PS> Format-NtSecurityDescriptor $sd -Summary -SecurityInformation Owner,Group,Da
 
 **父级和创建者**    来自父级的可继承ACE和来自创建者的显式ACE
 
-当设置了自动继承标志时，新的安全描述符将设置相应的`DaclAutoInherited`或`SaclAutoInherited`控制标志。此外，所有从父ACL继承的ACE都将设置`Inherited` ACE标志。请注意，此表未考虑由于对象ACE、强制标签、服务器安全性和创建者SID引起的行为变化，这些因素增加了更多的复杂性。
+在本表讨论的自动继承流程中，生成的安全描述符可能带有相应的 DaclAutoInherited 或 SaclAutoInherited 控制标志，继承得到的 ACE 使用 Inherited 标志表示其来源。应区分安全描述符级控制标志与单个 ACE 的标志。此表没有涵盖对象特定 ACE、强制标签、服务器安全性及 CREATOR OWNER 等情况，实际结果需要结合对象类型及具体继承算法判断。
+
+#### 补充原理：ACE 的生效范围与传播范围
+
+继承应分成两个问题：当前对象上的 ACE 是否参与访问检查，以及该 ACE 是否可以由子对象继承。仅供继承的 ACE 可以出现在父对象的 ACL 中，却不直接参与父对象的权限判断。
+
+| ACE 标志 | 主要作用 |
+| --- | --- |
+| OI（Object Inherit） | 在常规文件系统模型中允许非容器子对象继承 |
+| CI（Container Inherit） | 允许容器子对象继承 |
+| IO（Inherit Only） | 此 ACE 不直接作用于当前对象 |
+| NP（No Propagate） | 限制继承向后续层级继续传播 |
+| ID（Inherited） | 表示 ACE 来自继承 |
+
+![ACE 生效与传播范围](./image/diagrams/ace-inheritance-scope.svg)
+
+*补充示意图：以容器对象的常见继承语义为例，三行表示独立配置，假设无对象类过滤及继承保护。*
+
+CI 与 IO 同时存在时，规则不直接作用于当前容器，但可以在符合条件的子容器上成为有效规则。NP 限制继续传播；ID 本身不是决定未来传播的开关。
+
+AD DS 的继承遵循目录服务语义，不能直接照搬 NTFS 对文件和文件夹的区分。目录服务可以通过 InheritedObjectType GUID 限定符合条件的架构类。某个中间对象可能只保留用于继续传播的 ACE，不能据此认定规则一定对该对象自身生效。
+
+SE_DACL_PROTECTED 是安全描述符级 DACL 保护标志，用于阻止适用的父级继承。它不意味着对象不再需要 DACL，也不会自动删除既有显式 ACE。判断资源授权时，应先检查资源实际的安全描述符，再追溯继承来源。
+
+参考：[ACE Inheritance Rules](https://learn.microsoft.com/en-us/windows/win32/secauthz/ace-inheritance-rules)、[Access Control Inheritance](https://learn.microsoft.com/en-us/windows/win32/ad/access-control-inheritance)、[Setting Rights to Specific Types of Objects](https://learn.microsoft.com/en-us/windows/win32/ad/setting-rights-to-specific-types-of-objects)。
 
 ### 实际示例
 
