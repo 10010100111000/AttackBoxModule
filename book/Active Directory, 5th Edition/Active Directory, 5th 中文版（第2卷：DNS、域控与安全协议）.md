@@ -365,39 +365,26 @@ LDAP Ping 使用特定搜索条件请求特殊的 Netlogon 属性。MS-ADTS 规�
 
 ```
 mycorp.com. 600 IN A 10.1.1.1
-ec4caf62-31b2-4773-bcce-7b1e31c04d25._msdcs.mycorp.com. 600 IN CNAME 
-moose.mycorp.com.
+ec4caf62-31b2-4773-bcce-7b1e31c04d25._msdcs.mycorp.com. 600 IN CNAME moose.mycorp.com.
 gc._msdcs.mycorp.com. 600 IN A 10.1.1.1
 _gc._tcp.mycorp.com. 600 IN SRV 0 100 3268 moose.mycorp.com.
-_gc._tcp.Default-First-Site-Name._sites.mycorp.com. 600 IN SRV 0 100 3268 moose.
-mycorp.com.
+_gc._tcp.Default-First-Site-Name._sites.mycorp.com. 600 IN SRV 0 100 3268 moose.mycorp.com.
 _ldap._tcp.gc._msdcs.mycorp.com. 600 IN SRV 0 100 3268 moose.mycorp.com.
-_ldap._tcp.Default-First-Site-Name._sites.gc._msdcs.mycorp.com. 600 IN SRV 0 100
-3268
-moose.mycorp.com.
+_ldap._tcp.Default-First-Site-Name._sites.gc._msdcs.mycorp.com. 600 IN SRV 0 100 3268 moose.mycorp.com.
 _kerberos._tcp.dc._msdcs.mycorp.com. 600 IN SRV 0 100 88 moose.mycorp.com.
-_kerberos._tcp.Default-First-Site-Name._sites.dc._msdcs.mycorp.com. 600 IN SRV 0
-100
-88 moose.mycorp.com.
+_kerberos._tcp.Default-First-Site-Name._sites.dc._msdcs.mycorp.com. 600 IN SRV 0 100 88 moose.mycorp.com.
 _kerberos._tcp.mycorp.com. 600 IN SRV 0 100 88 moose.mycorp.com.
-_kerberos._tcp.Default-First-Site-Name._sites.mycorp.com. 600 IN SRV 0 100 88
-moose.
-mycorp.com.
+_kerberos._tcp.Default-First-Site-Name._sites.mycorp.com. 600 IN SRV 0 100 88 moose.mycorp.com.
 _kerberos._udp.mycorp.com. 600 IN SRV 0 100 88 moose.mycorp.com.
 _kpasswd._tcp.mycorp.com. 600 IN SRV 0 100 464 moose.mycorp.com.
 _kpasswd._udp.mycorp.com. 600 IN SRV 0 100 464 moose.mycorp.com.
 _ldap._tcp.mycorp.com. 600 IN SRV 0 100 389 moose.mycorp.com.
-_ldap._tcp.Default-First-Site-Name._sites.mycorp.com. 600 IN SRV 0 100 
-389 moose.mycorp.com.
+_ldap._tcp.Default-First-Site-Name._sites.mycorp.com. 600 IN SRV 0 100 389 moose.mycorp.com.
 _ldap._tcp.pdc._msdcs.mycorp.com. 600 IN SRV 0 100 389 moose.mycorp.com.
-_ldap._tcp.97526bc9-adf7-4ec8-a096-0dbb34a17052.domains._msdcs.mycorp.com. 600 IN
-SRV
-0 100 389 moose.mycorp.com.
+_ldap._tcp.97526bc9-adf7-4ec8-a096-0dbb34a17052.domains._msdcs.mycorp.com. 600 IN SRV 0 100 389 moose.mycorp.com.
 _ldap._tcp.dc._msdcs.mycorp.com. 600 IN SRV 0 100 389 moose.mycorp.com.
-_ldap._tcp.Default-First-Site-Name._sites.dc._msdcs.mycorp.com. 600 IN SRV 0 100
-389
-moose.mycorp.com.
-```
+_ldap._tcp.Default-First-Site-Name._sites.dc._msdcs.mycorp.com. 600 IN SRV 0 100 389 moose.mycorp.com.
+``````
 
 尽管看起来可能很复杂,但其实不然。让我们逐一解析这些记录的实际含义,为便于理解,将记录分成几个部分。首先,第一条记录用于域本身:
 
@@ -416,9 +403,9 @@ ec4caf62-31b2-4773-bcce-7b1e31c04d25._msdcs.mycorp.com. 600 IN CNAME
 
 这是位于 _msdcs 林级 DNS 命名空间中的 CNAME 记录，名称包含该 DC 的 DSA GUID，目标为 DC 的 DNS 主机名。目录复制等操作可借助它定位已知 DSA 对象所对应的服务器，再解析目标主机的地址。DSA GUID 来源于 NTDS Settings 对象的 objectGUID，与 Invocation ID、域对象 GUID 和计算机账户的 GUID 不同。
 
-> **注意**：别名记录( Canonical Name Record ,CNAME)是其他记录的别名。一个 CNAME 可以指向另一个 A 记录( Address Record )，甚至另一个 CNAME。使用 CNAME 的好处在于，当您需要用多个名称指向同一台主机时。
+> **注意**：CNAME（Canonical Name，规范名称）记录用于将别名映射到另一个 DNS 名称。CNAME 目标可以是 A/AAAA 记录，也可以是另一个 CNAME；但按照 DNS 规范，拥有 CNAME 的同一名称通常不能再同时配置其他类型的资源记录。
 
-例如，如果您的 Web 服务器可通过 *www.mycorp.com* 访问，并且您还从该 Web 服务器提供 FTP 服务，那么这两个服务的 IP 地址将始终相同。您可以只创建一个 A 记录( *www* )和一个指向 *www* 的 CNAME( *ftp* )，而不是创建两个 A 记录( *www* 和 *ftp* )。
+例如，Web 服务器可以通过 `www.mycorp.com` 访问，同时也提供 FTP 服务。可以为 `www.mycorp.com` 创建 A 记录，再为 `ftp.mycorp.com` 创建指向 `www.mycorp.com` 的 CNAME。这样，服务器地址变化时，只需更新目标名称对应的地址记录。
 
 这样做的好处是，如果服务器的 IP 地址发生变化，您只需在一个位置进行更新。
 
@@ -430,9 +417,9 @@ gc._msdcs.mycorp.com. 600 IN A 10.1.1.1
 
 这类记录用于公布 GC 服务的位置。通过查询 gc._msdcs.mycorp.com，可以获得 DNS 中已公布的 GC 地址；DNS 中的记录可能过期、缺失或受注册配置影响，因此查询结果并不是林内所有 GC 的权威清单，也不能证明这些 GC 已准备好提供服务。
 
-其余的资源记录( Resource Record )均为 SRV 记录( Service Record ,SRV)类型。SRV 记录类型定义于 RFC 2782“A DNS RR for Specifying the Location of Services (DNS SRV)”。完整文本可在 http://tools.ietf.org/html/rfc2782 找到。简而言之，SRV 记录允许您指定网络上用于特定协议的一台或多台服务器。这些记录还允许您为各个协议重新映射端口号，或设置服务器的优先级，从而确定某些服务器的使用顺序。
+其余的资源记录( Resource Record )均为 SRV 记录( Service Record ,SRV)类型。SRV 记录由 RFC 2782 定义，允许客户端发现提供特定服务的一台或多台服务器。记录中的 Priority 用于选择优先级较高的目标（数值较小者优先）；Weight 用于在相同 Priority 的目标之间分配选择概率；Port 指定服务端口；Target 则指定目标主机名。参见 [RFC 2782](https://datatracker.ietf.org/doc/html/rfc2782)。
 
-> **注意**：即便修改了 Active Directory 特定 SRV 记录的端口号，Windows 也不会遵循这些新端口号。
+> **注意**：不要假设修改 AD 自动注册的 SRV 记录端口，就能重新配置 Windows DC Locator 或 Netlogon 使用的服务端口。相关 Windows 服务通常依赖固定的协议端口和实现约定；SRV 记录中的 Port 字段不应被当作任意更改服务端口的通用机制。
 
 接下来展示一些更多全局编录特定的记录：
 
@@ -474,7 +461,7 @@ _kpasswd._udp.mycorp.com. 600 IN SRV 0 100 464 moose.mycorp.com.
 c:\> nltest /dsgetsitecov /server:dc01
 ```
 
-在某些场景中，你可能会发现有必要通过切换域控制器上的注册表值来禁用自动站点覆盖行为。要禁用自动站点覆盖，请在 `HKLM\System\CurrentControlSet\Services\NetLogon\Parameters` 下创建类型为 `REG_DWORD` 的注册表值 `AutoSiteCoverage`，并将其设置为 **`0`**。分支机构部署尤其常见于这种场景。有关此配置选项的更多信息，请参见[此链接](http://bit.ly/11DW3UV)。
+在某些场景中，管理员可能需要调整自动站点覆盖行为。要在特定 DC 上禁用自动站点覆盖，可在 `HKLM\SYSTEM\CurrentControlSet\Services\Netlogon\Parameters` 下创建 `REG_DWORD` 值 `AutoSiteCoverage`，并将其设置为 `0`。这类调整常见于具有特殊分支机构拓扑或资源部署策略的环境。修改前应确认站点链接和 DC 覆盖关系，避免客户端因此无法找到合适的 DC。
 
 正如全局编录 SRV 记录一样，域控制器所覆盖的任何其他站点可能会有更多特定于站点的 Kerberos 记录。
 
@@ -530,7 +517,7 @@ _ldap._tcp.Default-First-Site-Name._sites.dc._msdcs.mycorp.com. 600 IN SRV 0 100
 
 您有两个选项可用于配置 SRV 记录注册行为：
 
-- 使用 `DnsAvoidRegisterRecords` 注册表项。有关配置此选项的更多详细信息，请参阅 Microsoft KB 文章 [306602](http://bit.ly/10dtecY)。
+- 使用 `DnsAvoidRegisterRecords` 注册表值，指定该 DC 不应注册的 DNS 记录名称。此配置需要按文档要求提供相应的多字符串记录列表；修改前应确认被抑制的记录不会影响 DC Locator、Kerberos、GC 或复制伙伴发现。有关配置方法，请参阅 Microsoft KB 文章 [306602](http://bit.ly/10dtecY)。
 - 使用应用于域控制器的组策略( Group Policy )的管理模板中的 NetLogon 系统设置。有关配置此选项的更多详细信息，请参阅 [Active Directory 工具和设置的 DNS 支持](http://bit.ly/16drwvX)。
 
 无论您选择哪种机制，两者都为您提供了指定哪些记录应注册和哪些记录不应注册的选项。在确定采用哪种方式时，请务必考虑可管理性方面，以防以后需要更改设置。
@@ -590,7 +577,7 @@ AD 资源记录的初始填充可能非常繁琐，具体取决于你管理资�
 
 委派 AD DNS 区域的初始设置很简单。父区域( parent zone )上需要存在名称服务器( Name Server ,NS )记录以及任何必要的粘连记录( glue record )——例如，指向你要委派到的服务器的 A 记录——并指向将成为这些区域权威服务器的服务器。其余配置必须在将要支持 AD DNS 区域的服务器上完成。如果这些服务器是一台或多台运行 Active Directory 集成 DNS 的域控制器，则只需添加 DNS 服务(较新版本的 Windows 允许你在 DC 提升过程中执行此步骤)。
 
-> **注意**：尽管完全可以在域控制器( Domain Controller ,DC )之外的基于 Windows 的 DNS 服务器上运行支持 Active Directory 的 DNS 区域,但考虑到只有将 Windows DNS 运行在域控制器上才能获得增强功能,这样做恐怕没有太大意义。
+> **注意**：可以在非 DC 的 Windows DNS 服务器上托管标准主区域或辅助区域，但 AD 集成区域的数据存储在 Active Directory 目录分区中，因此必须由承载相应目录分区副本的 DC 上的 DNS 服务提供。不要将“使用 Windows DNS 托管区域”与“使用 AD 集成区域”混为一谈。
 
 ##### 支持与维护
 
