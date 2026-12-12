@@ -1185,8 +1185,8 @@
         "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48984282547",
-      "note": "官方 Joomla 4.2.6 / CVE-2023-23752 Web-only 复现。独立非特权攻击端从唯一初始信息——目标 IP——访问默认公开站点，从 Contact 邮箱提取 devvortex.test，再通过 HTTP Host 枚举发现 dev.devvortex.test；随后完成匿名 API 身份验证绕过与配置泄露、数据库/CMS 凭据复用、Super User 登录、Cassiopeia 模板编辑、www-data 命令执行并读取唯一 Web Flag。最新 PR-head E2E #48984282547 验证已提交 release.json、版本 Manifest、目标 Flag seed 和 Challenge 答案一致，并从 IP 起点完成完整攻击链。无 SSH、Apport 或 Root 阶段。",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48989964868",
+      "note": "官方 Joomla 4.2.6 / CVE-2023-23752 Web-only 复现。独立非特权攻击端从唯一初始信息——目标 IP——访问默认公开站点，从 Contact 邮箱提取 devvortex.test，再通过 HTTP Host 枚举发现 dev.devvortex.test；随后完成匿名 API 身份验证绕过与配置泄露、数据库/CMS 凭据复用、Super User 登录、Cassiopeia 模板编辑、www-data 命令执行并读取唯一 Web Flag。最新 PR-head E2E #48989964868 验证已提交 release.json、版本 Manifest、目标 Flag seed 和 Challenge 答案一致，并从 IP 起点完成完整攻击链。无 SSH、Apport 或 Root 阶段。",
       "variant_profile": {
         "technology": "Ubuntu 22.04, nginx, PHP 8.1-FPM, MariaDB, official Joomla 4.2.6",
         "initial_discovery": "Public contact email reveals the base domain; HTTP Host enumeration discovers the Joomla vhost; robots.txt exposes standard administrator and API paths",
@@ -1212,8 +1212,8 @@
       "challenge_paths": [
         "challenges/devvortex/Devvortex.md"
       ],
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48984282547",
-      "e2e_ci_commit": "7a9570cec6cd2198ba63212a8ea95d8cb37e7774"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48989964868",
+      "e2e_ci_commit": "eca316a62b54c1dedf3b1a46bbb4199cd98071ba"
     },
     {
       "id": "django-debug-xss",
