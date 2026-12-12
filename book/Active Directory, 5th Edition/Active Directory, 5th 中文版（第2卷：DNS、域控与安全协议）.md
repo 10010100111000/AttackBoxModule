@@ -2980,6 +2980,8 @@ Add-KdsRootKey -EffectiveImmediately
 
 不要把删除并重新创建 KDS 根密钥当作常规故障排除手段。根密钥可能仍被域控制器缓存；如果确实需要重新创建，Microsoft 建议在所有域控制器上重启 KDC 服务，以避免继续使用旧的缓存密钥。
 
+> **2026 年更新注意**：Microsoft 在 2026 年 4 月发布了多 KDS 根密钥排序问题的排障说明。在包含不同 Windows Server 版本或不同累积更新级别的混合 DC 环境中，如果创建了多个根密钥，尤其是其中一个使用默认生效时间、另一个使用 `-EffectiveImmediately` 或过去的 `-EffectiveTime`，部分 DC 可能以不一致的顺序选择根密钥，导致依赖相应密钥的 gMSA 在密码轮换后无法正常身份验证。只有一个 KDS 根密钥的林不会遇到该问题；所有 DC 均运行 Windows Server 2022 或更高版本的环境也不受该特定问题影响。若环境中已经存在多个根密钥，应先盘点根密钥及 DC 版本、更新级别，再按 [Microsoft：Troubleshoot gMSA authentication failures with multiple KDS root keys](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/gmsa-auth-failures-multiple-keys) 处理；不要通过随意删除根密钥或再创建一把新密钥来尝试修复。
+
 ![gMSA KDS 根密钥与托管密码生命周期](./image/diagrams/gmsa-password-lifecycle.svg)
 
 *图 10-12. KDS 根密钥、gMSA 对象、主机授权和托管密码轮换之间的关系。*
@@ -3151,6 +3153,8 @@ Complete-ADServiceAccountMigration @params
 **Credential Guard 相关注意事项**
 
 dMSA 的设备身份绑定可以与 Credential Guard 的机器身份保护能力结合，但这两者不是同一个功能。Microsoft 当前文档仍注明：从 2025 年 4 月安全更新 KB5055523 开始，Credential Guard protected machine accounts 功能在 Windows Server 2025 和 Windows 11 24H2 中暂时禁用，原因是 Kerberos 机器密码轮换问题。因此，不应把这一可选增强功能描述为所有 Windows Server 2025 环境中默认可用；这也不等于 Windows Credential Guard 整体被禁用，更不代表 dMSA 本身不可用。
+
+Windows 11 26H1 另有 Machine Identity Isolation（MII）配置。2026 年 9 月的 KB5124012 开始使系统遵循已有或由策略配置的 MII 强制模式；该功能仅支持连接到 Windows Server 2025 域功能级别（DFL）或更高环境的设备。KB5124012 引入的部分域信任通道问题已由 2026 年 10 月发布的后续更新修复。不要将 Windows Server 2025/Windows 11 24H2 中暂时禁用的 Credential Guard protected machine accounts 功能，与 Windows 11 26H1 的 MII 配置混为一谈；部署前应核对操作系统版本、累积更新和域功能级别。参见 [Microsoft：September 8, 2026—KB5124012](https://support.microsoft.com/en-us/servicing/os/windows-11/2026/09/kb5124012-windows-11-26h1-security-update)。
 
 参考：[Delegated Managed Service Accounts overview](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-overview)、[Setting up delegated Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-set-up-dmsa)、[Delegated Managed Service Accounts FAQ](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-faq)、[Credential Guard protected machine accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/credential-guard-protected-machine-accounts)。
 
