@@ -101,6 +101,10 @@ jobs:
               tag_index = lines.index("tags:")
               assert tag_index + 1 < len(lines) and lines[tag_index + 1].startswith("  - ")
 
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"user={flags['user']}\\n")
+              output.write(f"root={flags['root']}\\n")
+
           writeups = [
               "challenges/photobomb/writeup.md",
               "challenges/photobomb-image-conversion/writeup.md",
