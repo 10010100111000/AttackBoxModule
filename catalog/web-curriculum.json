@@ -1896,7 +1896,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46305308041",
-      "note": "Funnel 0.1.0 历史网络 E2E 成功，仍有账户发现覆盖限制。工程 CI #48899118254 已通过固定发布一致性、容器健康及数据库网络边界检查。第三轮明确 SSH 隧道是推荐教学路径而非排他性边界，增加维护客户端权限和服务诊断检查；新运行行为尚待本轮 CI 验证。人工验收保持 not_reviewed，详见 reports/funnel/review.md。",
+      "note": "Funnel 0.1.0 历史网络 E2E 证据对应旧提交，账户发现覆盖仍有限。工程 CI #48902217406（fc43a3e）已通过固定 Flag 一致性、构建启动、网络监听、普通诊断身份维护工具执行限制及服务诊断检查。SSH 隧道为推荐教学路径，不要求排他性。本轮增加实际普通 Shell 账户权限工程测试；其结果以新提交 CI 为准。人工验收保持 not_reviewed，详见 reports/funnel/review.md。",
       "variant_profile": {
         "technology": "vsftpd, OpenSSH, PostgreSQL",
         "initial_discovery": "FTP 邮件/策略",

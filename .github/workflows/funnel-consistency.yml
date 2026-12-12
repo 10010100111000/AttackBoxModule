@@ -107,6 +107,23 @@ jobs:
           docker exec funnel-boundary-target runuser -u nobody -- ss -H -ltn |
             grep -F '127.0.0.1:5432'
           echo "PASS: maintenance client access policy and ordinary-user socket diagnostics"
+          # Exercise all ordinary interactive accounts provisioned in this image.
+          # No login attempts, credentials, or business-data queries are involved.
+          accounts=$(docker exec funnel-boundary-target getent passwd |
+            awk -F: '$3 >= 1000 && $3 < 65534 && $7 ~ /\/(bash|sh|dash)$/ { print $1 }')
+          test -n "$accounts"
+          for account in $accounts; do
+            for tool in psql pg_dump pg_dumpall pg_restore; do
+              docker exec funnel-boundary-target runuser -u "$account" -- test ! -x "/usr/lib/postgresql/15/bin/$tool"
+            done
+            if docker exec funnel-boundary-target runuser -u "$account" -- psql --version >/dev/null 2>&1; then
+              echo "Unexpected maintenance client access for an interactive account"
+              exit 1
+            fi
+            docker exec funnel-boundary-target runuser -u "$account" -- ss -H -ltn |
+              grep -F '127.0.0.1:5432' >/dev/null
+          done
+          echo "PASS: every ordinary interactive account has the expected maintenance-client and diagnostic-tool permissions"
 
       - name: Record database authorization configuration diagnostics
         run: |
