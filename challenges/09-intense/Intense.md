@@ -1,5 +1,8 @@
 ---
-summary: 一个社区消息服务允许访客提交短消息，并公开提供应用源码供开发者参考。调查它的正常功能和管理界面，找出通往最终 Web 文件的路径。
+category: Web Security
+tags:
+  - Access Control
+summary: 社区开放了消息发布功能，管理日志也应该对访客开放吗？
 level: hard
 lab: intense
 ---
