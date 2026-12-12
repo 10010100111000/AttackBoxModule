@@ -68,19 +68,28 @@
 
 ## 本轮 Writeup 进展
 
-- \`challenges/photobomb-image-conversion/writeup.md\`：已补齐，从 HTTP/80 入口开始，包含 JavaScript 凭据发现、Basic Auth、正常图片转换、filetype 命令注入、wizard 身份验证和 User Flag 获取。
-- \`challenges/photobomb-path-hijack/writeup.md\`：已补齐，从干净靶机开始，包含初始侦察、Web 入口、命令执行身份、sudo 授权、维护脚本、Bash 配置、PATH Hijacking 和 Root Flag 验证。
-- \`challenges/photobomb/writeup.md\`：仍缺少独立整机 Challenge 题解。Lab 级 Writeup 不能替代玩家可见的 Challenge 专项 Writeup。
+- \`challenges/photobomb-image-conversion/writeup.md\`：完整覆盖 HTTP/80 入口、JavaScript 凭据发现、Basic Auth、正常图片转换、filetype 命令注入、wizard 身份验证和 User Flag 获取。
+- \`challenges/photobomb-path-hijack/writeup.md\`：从干净靶机开始，完整覆盖初始侦察、Web 入口、命令执行身份、sudo 授权、维护脚本、Bash 配置、PATH Hijacking 和 Root Flag 验证。
+- \`challenges/photobomb/writeup.md\`：已补齐综合路径，从初始侦察开始，连续覆盖命令注入、User Flag、sudo 检查、维护脚本分析、PATH Hijacking 和 Root Flag。
+- 三份 Writeup 都使用当前 Lab 的真实参数、静态文件回显方式和 Flag 路径；示例 Flag 仅使用占位符，不要求玩家预先拥有 Shell。
 
-两份已写入的题解使用当前 Lab 的实际参数、静态文件回显方式和当前 Flag 路径，不要求玩家预先拥有 Shell；示例 Flag 仅使用占位符。
+## 本轮 CI 与独立验收修订
+
+1. Flag 生成器只更新 \`kind: flag\` Quiz 的答案，不再覆盖 Guided Mode Question 的答案。
+2. 新增单元测试，覆盖保留 Question 答案和 Flag Quiz 数量校验。
+3. E2E 的 Manifest/Challenge 校验按 Quiz 类型提取 Flag 答案，并验证 Lab、Category、Tags 和三份 Writeup 存在。
+4. 攻击端增加 \`user\`、\`root\`、\`integrated\` 三种模式。
+5. CI 先在独立干净实例执行桌面浏览器验收，再分别启动三台全新靶机执行 User-only、Root-only 和综合攻击链。Root-only 不要求先取得或提交 User Flag。
+6. 修正 Actions 表达式，恢复有效的 GitHub Expression 插值。
+
+本地使用当前生成器实现和隔离 Challenge fixture 运行单元测试：2 项通过；另验证版本首次生成、重复运行复用 Manifest、Flag 种子和 Challenge Flag 答案同步均通过。该本地测试不替代 GitHub Actions 的 Docker/Chromium/E2E 验收。
 
 ## 尚未完成的事项
 
-1. Photobomb 综合 Challenge 的独立 Writeup 仍未创建。完整的命令注入与 PATH 提权内容在两个专项 Writeup 中已经写入，但本轮综合 Writeup 的 GitHub 文件创建操作被安全检查拦截，未通过其他方式绕过。
-2. 本分支新增的 Flag 生成器单元测试、Flag/Quiz 一致性检查、镜像构建、桌面浏览器和攻击链 CI 尚未获得本轮成功结果。
-3. 既有 E2E 在一个干净实例上执行完整 User-to-Root 路径；它证明两枚 Flag 可通过完整链取得，但尚未分别在三个独立 Challenge 的干净实例上运行专属路径。
-4. 本分支的工作流文件已从 main 的干净版本重建，并加入只校验 Flag Quiz 的逻辑；最新修订尚未触发并通过 Actions。
+1. 当前分支的新 CI 尚未取得 GitHub Actions 成功记录。需要通过 PR 检查验证生成器测试、Flag/Quiz 一致性、Docker 构建、桌面浏览器，以及三个独立初始状态攻击场景。
+2. 当前镜像构建仍依赖 Docker build 阶段从 Picsum 获取替代照片；仓库尚未逐张固定图片 SHA-256 或摄影者元数据。这是构建可复现性与资源溯源的已知限制，不应误称为原题原始图片。
+3. 现有 E2E 的最新成功记录来自 2026-12-06 的单实例完整攻击链；新的独立场景工作流必须成功后，才能把三道 Challenge 的独立验收标记为通过。
 
 ## 当前结论
 
-**Photobomb 后审查尚未完成，不应合并。** 两份专项 Writeup 已经提供完整可执行步骤；综合 Challenge Writeup 和本轮 CI 验收仍是交付阻塞项。未修改靶机应用代码、漏洞行为、Flag 值或初始化机制。
+**Photobomb 的三份玩家 Writeup 已补齐，Challenge 元数据、Flag 同步器和独立 E2E 工作流也已修订。** 后审查仍未结项；在最新 GitHub Actions 成功验证 Docker、浏览器和三个独立初始状态攻击场景之前，不创建正式交付 PR、不合并。
