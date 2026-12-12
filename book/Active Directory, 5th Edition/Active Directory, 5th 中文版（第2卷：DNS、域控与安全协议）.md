@@ -165,34 +165,19 @@ DNSSEC 使用若干专门的资源记录类型来保存公钥、数字签名、�
 
 如果回看图 8-1及相关说明，会发现解析 *www.whitehouse.gov* 这类名称涉及多跳。本章特意选用 *www.whitehouse.gov* 作为示例，因为 *whitehouse.gov* DNS 区域( DNS Zone )已签名并支持域名系统安全扩展( Domain Name System Security Extensions ,DNSSEC)。事实上，在图 8-1的第 7 步中，当 *whitehouse.gov* 名称服务器( Name Server )返回 *www* A 记录( A Record )时，数字签名也会随资源记录签名( Resource Record Signature ,RRSIG )记录一并返回。
 
-验证 *www.whitehouse.gov* A 记录有效性所需的步骤如下：
+验证 *www.whitehouse.gov* 的 DNSSEC 响应时，递归解析器需要验证相关 RRset 的签名，并沿着父子区域之间的信任链逐级检查。可以将过程概括为以下几个阶段：
 
-1. 缓存 DNS 服务器( Caching DNS Server )请求 *whitehouse.gov* 区域的区域签名密钥( Zone Signing Key ,ZSK)的 DNS 密钥( DNS Key ,DNSKEY )记录，以及对应的 RRSIG 记录。
-2. *whitehouse.gov* 名称服务器返回 DNSKEY 和 RRSIG 记录。
-3. 缓存 DNS 服务器计算 *www.whitehouse.gov* A 记录的哈希。
-4. 缓存 DNS 服务器使用 *whitehouse.gov* ZSK 解密 *www.whitehouse.gov* 的 RRSIG 记录，以获得 RRSIG 记录哈希。
-5. 缓存 DNS 服务器比较哈希并确保二者匹配。
+1. 解析器从 *whitehouse.gov* 区域获取 DNSKEY RRset，其中包含该区域用于签名和验证的公钥，并取得对应的 RRSIG。
+2. 解析器先验证 DNSKEY RRset 的签名。该签名通常由 KSK 对应的私钥生成，验证时使用 DNSKEY RRset 中对应的公钥。
+3. 验证 DNSKEY RRset 后，解析器使用其中的 ZSK 公钥，验证 *www.whitehouse.gov* 对应 A 记录 RRset 的 RRSIG。
+4. 仅完成上述检查还不够，因为解析器还必须确认该 DNSKEY RRset 本身属于正确的区域，而不是攻击者伪造的一组密钥。
+5. 解析器从父区域 *.gov* 获取 *whitehouse.gov* 的 DS 记录。DS 记录包含根据子区域 DNSKEY 计算出的摘要。解析器计算相应 DNSKEY 的摘要，并与 DS 记录进行比较。
+6. 解析器还必须验证父区域 *.gov* 中 DS RRset 的 RRSIG。随后，它继续向根区域验证 *.gov* 的 DS 记录。
+7. 根区域的 DNSKEY 由解析器预先配置的信任锚（Trust Anchor）建立信任。验证链最终必须能够回溯到该信任锚。
 
-此时，假设所有检查均通过，我们已对收到的响应完成验证，但仍无法保证其真实性。如果验证过程到此结束，就无法保证 DNS 服务器的缓存没有被无效的 RRSIG 和 DNSKEY 记录一并污染。因此，我们继续：
+这里的关键是，DNSSEC 使用公钥验证数字签名，而不是使用公钥“解密”RRSIG。验证者会根据签名算法、签名覆盖的 RRset 内容、密钥、签名有效期及信任链判断响应是否可信。如果查询结果包含 CNAME，别名记录以及最终目标名称对应的 RRset 也需要分别按照 DNSSEC 规则验证。
 
-1. 为了验证响应的真实性，缓存 DNS 服务器请求 *whitehouse.gov* 区域的密钥签名密钥( Key Signing Key ,KSK)。
-2. 接下来，通过比较 ZSK 的哈希与 ZSK 的 RRSIG 记录，验证 *whitehouse.gov* ZSK。
-
-> **注意**：与之前不同，区域签名密钥( Zone Signing Key ,ZSK )的 RRSIG 由区域的密钥签名密钥加密。
-
-要完全验证响应，我们需要沿着信任链逐级验证。信任链存在于图 8-1中 DNS 解析过程的逆向路径上：
-
-1. 缓存 DNS 服务器向 *.gov* 名称服务器请求 *whitehouse.gov* 的 DS 记录。
-2. *.gov* 名称服务器返回 DS 记录及相应的 RRSIG 记录。
-3. 为了验证来自 *whitehouse.gov* 的响应，服务器将 *whitehouse.gov* KSK 的哈希值与 DS 记录中的数据进行比较。
-
-这一验证是可靠的，因为 *.gov* 名称服务器中的 DS 记录是由 *whitehouse.gov* 名称服务器的管理员提供的。稍后我们在配置 DNSSEC 时，你会看到从哪里获取 DS 记录所需的数据副本。遗憾的是，验证尚未结束。我们现在还需要验证从 *.gov* 名称服务器返回的数据的真实性：
-
-1. 缓存 DNS 服务器向根名称服务器请求 *.gov* 的 DS（委派签名者）记录。
-2. 根名称服务器返回 DS 记录及相应的 RRSIG 记录。
-3. 为了验证来自 *.gov* 的响应，服务器将 *.gov* KSK 的哈希值与根名称服务器返回的 DS 记录中的数据进行比较。
-
-最后，你可能想知道如何验证来自根名称服务器的响应。归根结底，我们需要一个公认的信任点。如果你熟悉公钥基础设施( Public Key Infrastructure ,PKI )和证书，这与 Windows 中的受信任根存储非常类似。DNS 存储信任锚点( Trust Anchor )，其中包含验证根名称服务器以及其他与受信任名称服务器集无关的名称服务器响应所需的数据。
+DS 记录由父区域发布，用于建立父区域与子区域之间的信任关系。子区域管理员需要将生成 DS 记录所需的信息提供给父区域管理员；公共 DNS 中，这通常通过域名注册商或注册局的管理流程完成。
 
 如果你想尝试在启用 DNSSEC 的情况下进行查询，可以使用 Windows 8 和 Windows Server 2012 中新增的 *Resolve-DnsName* PowerShell cmdlet。例如，要解析 *www.whitehouse.gov*，可以运行 `Resolve-DnsName www.whitehouse.gov -DnssecOk`。你将获得类似以下的响应。请注意响应中包含的签名信息：
 
@@ -236,21 +221,21 @@ Data      : {}
 Enforcing DNSSEC Validation
 ```
 
-如前所述，Windows 中的 DNS 客户端不会在本地对响应执行验证。相反，客户端依赖其 DNS 服务器为其执行验证。配置此功能需要一两个步骤。首先，在客户端 DNS 服务器的属性中，必须确保选中“为远程响应启用 DNSSEC 验证”，如方法 8.8一节中的图 8-16所示。接下来，如果要确保客户端针对某些（或所有）域接收已验证的响应，则需要配置客户端的名称解析策略表( Name Resolution Policy Table ,NRPT)。
+在原书讨论的 Windows 客户端模型中，DNSSEC 的密码学验证主要由递归 DNS 服务器执行，客户端则通过名称解析策略表（Name Resolution Policy Table，NRPT）要求特定命名空间的查询必须得到已验证的响应。配置时，首先需要在客户端所使用的 DNS 服务器上启用 DNSSEC 验证；随后可以通过组策略配置 NRPT。
 
-配置 NRPT 最简单的方法是使用组策略( Group Policy )。可通过浏览到 *计算机配置\策略\Windows 设置\名称解析策略* 来访问 NRPT。图 8-2显示了 NRPT 中包含一条规则，该规则要求对 *whitehouse.gov* 的 DNS 请求必须已经过验证。
+在组策略中，可通过“计算机配置\策略\Windows 设置\名称解析策略”打开 NRPT。图 8-2 展示了一条针对 `whitehouse.gov` 的规则，要求相关 DNS 响应必须通过 DNSSEC 验证。
 
 ![Name Resolution Policy Table configuration with Group Policy](./image/8.%20Active%20Directory%20and%20DNS/httpatomoreillycomsourceoreillyimages1663391.webp)
 
 图 8-2. 使用组策略配置名称解析策略表
 
-Windows 无法在本地客户端中执行验证的缺点是，客户端与其 DNS 服务器之间的最后一跳存在漏洞。响应有可能在该最后一跳期间被篡改。因此，要真正实现完整的端到端 DNS 验证，就需要保护最后一跳。此问题的一种可能解决方案是部署 IPSEC，并使用它来验证客户端与 DNS 服务器之间的连接。
+需要区分 DNS 数据验证与传输保护：DNSSEC 可以让验证者发现已签名 RRset 在传输过程中被篡改，但它不加密 DNS 查询，也不自动保护客户端与递归解析器之间的所有通信。如果客户端不自行验证签名，而是依赖递归解析器提供的验证结果，那么客户端仍需信任该解析器及其返回路径。若还需要保护最后一跳的传输完整性或机密性，可以使用 IPsec 等机制。
 
 #### 为 Active Directory DNS 配置 DNSSEC
 
 到目前为止，我们讨论 DNSSEC 都是在解析互联网名称的语境下进行的。虽然我们讨论的原理完全相同，但 Active Directory DNS 的实现方式略有不同。也就是说，我们将对动态区域进行签名，并将信任锚( Trust Anchor )部署到 Active Directory，而不是依赖前面描述的通过联系父名称服务器进行递归解析的过程。
 
-在完成 DNSSEC 部署之前，你需要将所有 DNS 服务器升级到 Windows Server 2012。Windows Server 2008 R2 DNS 服务器支持 DNSSEC 验证，但不支持 Active Directory 集成的信任锚，也不支持对动态 DNS 区域进行签名。
+若要使用 Windows Server 2012 提供的 AD 集成 DNSSEC 区域签名和信任锚分发工作流，负责签名及密钥管理的 DNS 服务器需要运行 Windows Server 2012 或更高版本。Windows Server 2008 R2 DNS 服务器能够执行部分 DNSSEC 验证任务，但不支持 Windows Server 2012 中提供的 AD 集成区域签名和信任锚管理功能。其他递归解析器或权威服务器则应根据其实际角色，确认是否支持所需的 DNSSEC 记录和验证能力。
 
 RRSIG 记录不会存储在 Active Directory 中，因为这会带来大量额外的 Active Directory 复制流量。相反，这些记录会在服务器启动时(以及在记录更新/注册期间)计算，然后存储在内存中。当 DNS 服务器服务启动时，区域中的所有记录都需要进行签名以创建 RRSIG 记录。在大型区域中，这可能需要几分钟时间。根据你选择的哈希算法和密钥长度，速度会有很大差异。这两个因素也会影响 DNS 服务器服务在内存中存储 RRSIG 记录所使用的内存量。
 
