@@ -3,16 +3,16 @@ category: Web Security
 tags:
   - Authentication Bypass
   - File Upload
-summary: 企业门户的文件管理功能仅向登录用户开放。评估公开 Web 应用的访问控制与文件处理边界。
+summary: 企业门户的文件管理功能仅向登录用户开放。评估 Web 应用的访问控制与文件处理边界，取得 User Flag。
 level: easy
 lab: base
 ---
 
 BASE 企业门户提供公开业务页面和一个需要身份验证的文件管理功能。你受邀对网站进行一次外部 Web 安全评估，目前没有有效的应用账户。
 
-从公开网站及其 Web 功能入手，检查登录处理和文件上传流程，取得 Web 服务执行上下文，并完成本题目标。
+从公开网站及其 Web 功能入手，检查登录处理和文件上传流程，取得 Web 服务执行上下文并读取 User Flag。
 
-**访问入口：** `http://<靶机IP>/`
+**访问入口：** `http://<靶机IP>:80/`
 
 ~~~quiz
 title: 识别登录比较函数
@@ -32,7 +32,7 @@ prompt: |
   暴露的 Vim 交换文件使用什么扩展名？
 answer: ".swp"
 hint: |
-  查看 /login/ 目录中的文件名。
+  观察登录目录列表中的临时文件命名特征。
 match: trim
 ~~~
 
@@ -43,7 +43,7 @@ prompt: |
   在 PHP 7.2 中，strcmp() 收到数组参数而不是字符串时返回什么值？
 answer: "NULL"
 hint: |
-  注意该版本对参数类型不匹配的处理，以及调用方使用的比较运算符。
+  从 PHP 响应头确认运行时版本，再查阅 strcmp() 对非字符串参数的处理；注意调用方使用的是宽松比较。
 match: trim
 ~~~
 
@@ -54,7 +54,7 @@ prompt: |
   上传处理程序将文件保存到哪个 Web 路径？
 answer: "/_uploaded/"
 hint: |
-  检查 upload.php 中构造目标文件路径的代码。
+  上传文件后，使用目录枚举工具检查站点是否出现新的公开目录。较短的字典可能遗漏以下划线开头的目录。
 match: trim
 ~~~
 
@@ -70,7 +70,7 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 获取 Web 阶段 Flag
+title: 获取 User Flag
 kind: flag
 prompt: |
   通过 Web 应用的安全缺陷取得 Web 服务执行上下文，并读取本题对应的 User Flag。
