@@ -2345,14 +2345,14 @@ Golden Ticket 和 Silver Ticket 是两种不同的 Kerberos 票据伪造场景�
 | 关键密钥 | 域的 `krbtgt` 长期密钥 | 目标服务账户的长期密钥 |
 | 影响范围 | 通常影响该域中依赖相应 KDC 的票据签发信任 | 受被攻陷服务账户及其注册 SPN 范围约束 |
 | 是否需要 KDC 参与签发伪造票据 | 伪造 TGT 本身不需要；之后请求服务票据时通常会与 KDC 交互 | 伪造服务票据本身不需要；客户端可直接向目标服务提交 AP-REQ |
-| 关键签名边界 | 攻击者掌握 KDC 的 `krbtgt` 密钥，可以伪造 KDC 信任的 TGT 加密与相关签名 | 攻击者掌握服务密钥，可以构造服务票据加密部分和 Server Signature，但无法据此生成有效的 KDC Signature、Ticket Signature 或 Extended KDC Signature |
+| 关键签名边界 | 攻击者掌握 KDC 的 `krbtgt` 密钥，可以构造能够通过相应密钥检查的 TGT，并伪造其中的 PAC 授权数据 | 攻击者掌握服务密钥，可以构造服务票据加密部分和 Server Signature，但无法据此生成有效的 KDC Signature、Ticket Signature 或 Extended KDC Signature |
 | 主要防护重点 | 保护域控制器与 `krbtgt` 密钥；发生泄露时按恢复流程重置 | 保护服务账户密钥、限制服务账户权限、强制执行 PAC 完整性验证 |
 
 **Golden Ticket：伪造 TGT**
 
 TGT 的加密部分由域的 `krbtgt` 密钥保护。KDC 通过该密钥识别和处理 TGT，因此一旦攻击者取得相应密钥，就可能构造看似由 KDC 签发的 TGT，并在 PAC 中声明不真实的身份或组授权信息。
 
-这里有一个容易忽略的细节：初始 TGT 与后续 Service Ticket 的 PAC 缓冲区要求不同。根据 `PAC_INFO_BUFFER` 规范，Ticket Checksum 和 Extended KDC Checksum 是 TGS 请求 PAC 的必需缓冲区，不应把它们误写成所有初始 TGT 都必须包含的结构。
+这里有一个容易忽略的细节：初始 TGT 与后续 Service Ticket 的 PAC 缓冲区要求不同。初始 TGT 的信任主要来自由 `krbtgt` 密钥保护的票据加密；不能把服务票据阶段使用的 Ticket Checksum、Extended KDC Checksum 等缓冲区要求直接套用到初始 TGT。根据 `PAC_INFO_BUFFER` 规范，Ticket Checksum 和 Extended KDC Checksum 是 TGS 请求 PAC 的必需缓冲区，不应把它们误写成所有初始 TGT 都必须包含的结构。
 
 当 KDC 接受 TGT 并为某个服务签发新的 Service Ticket 时，KDC 会根据目标服务账户密钥重新生成 Server Signature，并使用 `krbtgt` 密钥生成 KDC Signature、Ticket Signature 和 Extended KDC Signature 等适用签名。也就是说，Golden Ticket 的核心信任根是域的 `krbtgt` 密钥，而后续由 KDC 正常签发的服务票据仍会使用目标服务的密钥保护。
 
