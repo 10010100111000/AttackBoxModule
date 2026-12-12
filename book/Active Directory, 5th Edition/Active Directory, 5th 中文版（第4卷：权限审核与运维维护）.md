@@ -1702,18 +1702,26 @@ IFM media created successfully in c:\ifmmedia
 
 Active Directory 还原有几种不同类型，下面分别介绍。
 
-选择恢复方式前，应先明确恢复目标：是整台域控制器、目录中的特定对象，还是某个目录分区？其次，要判断错误数据是否已经复制到其他域控制器，并确认备份仍处于可安全恢复的时间范围内。恢复策略不能只依据“哪份备份最新”来决定；复制伙伴的数据可信度、USN 回滚风险、对象删除生命周期以及林级安全状态都必须纳入评估。
+在讨论具体操作前，先把三个容易混淆的场景分开：
 
-| 恢复目标 | 常见方法 | 核心机制 | 需要特别注意 |
-| --- | --- | --- | --- |
-| 少量对象误删，且回收站已启用 | Active Directory Recycle Bin | 恢复仍处于可恢复阶段的已删除对象 | 检查 Deleted Object Lifetime 及对象当前状态 |
-| 某台 DC 的数据库落后或损坏，但其他 DC 数据正确 | 非权威还原 | 恢复备份后，通过复制接受其他 DC 的更新 | 先确认复制伙伴的数据可信 |
-| 需要恢复特定对象或子树，且回收站无法满足要求 | 权威还原 | 将选定对象标记为权威，使其更新在后续复制中传播 | 精确限定对象范围，不能把整台 DC 都视为权威 |
-| 新站点部署 DC，WAN 初始复制成本很高 | 从媒体安装（Install from Media，IFM） | 预置目录数据库，再复制媒体创建后的增量 | IFM 是部署加速手段，不是灾难恢复的替代品 |
+- **误删了一个用户、组或 OU**：目标是让某个目录对象重新出现。优先考虑 Active Directory Recycle Bin；如果回收站不可用或对象已无法通过回收站恢复，才考虑从系统状态备份执行针对对象的权威还原。
+- **一台域控制器（DC）故障，但其他 DC 正常**：目标是让故障 DC 重新加入现有目录。通常采用非权威还原，或者重建并重新提升该 DC；它应从健康的复制伙伴取得当前目录数据。
+- **准备在新站点增加一台 DC**：这是部署，不是灾难恢复。可以使用从媒体安装（Install from Media，IFM）减少初始复制所需的网络流量。
 
-![Active Directory 还原方式的选择与复制方向](./image/diagrams/ad-restore-decision.svg)
+| 你遇到的情况 | 应理解的操作 | 操作完成后的结果 |
+| --- | --- | --- |
+| 一个对象被误删，回收站已启用，而且对象仍处于 Deleted Object 阶段 | 使用 ADAC 或 `Restore-ADObject` | 将对象恢复到原位置或指定位置 |
+| 一个对象被误删，回收站不可用或对象已无法通过回收站恢复 | 从包含该对象的系统状态备份恢复，再使用 `ntdsutil` 对目标对象或最小必要子树执行权威还原 | 目标对象的版本号提高，随后可复制到其他 DC |
+| 一台 DC 故障，其他 DC 中的数据正确 | 非权威还原，或重建该 DC | 故障 DC 从健康伙伴接收当前目录更新 |
+| 新增一台 DC，尤其是远程站点 | IFM | 用媒体预置数据库，再复制媒体创建后的增量 |
 
-*补充示意图：先确定恢复对象和其他 DC 上的数据可信度，再选择还原方式。具体操作应遵循对应 Windows Server 版本的官方恢复流程。*
+![先按故障场景区分对象恢复、域控制器恢复与新 DC 部署](./image/diagrams/ad-restore-decision.svg)
+
+*图 18-21A. 三种不同场景的处理方式。IFM 是新 DC 部署的加速方法，不是 AD 数据恢复模式。*
+
+**最重要的区别：**“系统状态还原”是把某台 DC 的本地目录数据库恢复到备份时点；“权威还原”是在此基础上，把指定对象标记为应向其他 DC 传播的版本。两者不是同一件事。非权威还原则相反：恢复后的 DC 会接受健康复制伙伴上的当前数据，因此已经复制出去的删除操作也会重新同步回来。
+
+如果整个林都没有可用的 DC，或多个域同时受到破坏，就属于林恢复（Forest Recovery）场景，必须遵循专门的林恢复计划；不能把单台 DC 的普通还原步骤直接套用到整个林。
 
 #### 非权威还原（Nonauthoritative Restore）
 
@@ -1988,55 +1996,46 @@ Active Directory 管理员最常遇到的灾难之一，是意外删除目录对
 
 #### 已删除对象的生命周期
 
-启用与未启用 Active Directory Recycle Bin 时，删除对象后的状态转换并不相同。未启用回收站时，删除操作会将对象转换为墓碑（Tombstone），大部分属性会被移除；启用回收站后，对象首先进入 Deleted Objects 容器，并在 Deleted Object Lifetime 内保留更多原始属性。该期限结束后，对象会进入 Recycled 状态，随后按照 Recycled Object Lifetime 保留，最终由垃圾回收（Garbage Collection）清除。
+删除 Active Directory 对象，并不意味着目录服务会立即从数据库中物理移除它。删除状态需要先复制到其他域控制器；如果某台 DC 长时间离线，保留删除记录也能避免它重新上线后把已经删除的对象当成有效对象。因此，AD 会在一段时间内保留已删除对象，再由垃圾回收（Garbage Collection）最终清理。
 
-Deleted Object Lifetime 与 Recycled Object Lifetime 是两个不同阶段的保留期限。msDS-DeletedObjectLifetime 控制已删除对象阶段；未显式设置时，其默认行为与 tombstoneLifetime 相关。对象进入 Recycled 状态后，不应再把它当作可以通过普通撤销删除操作完整恢复的对象。实际恢复能力还取决于林功能级别、回收站是否已启用，以及目标对象当前所处状态。处于 Deleted Object 阶段的对象保留了几乎全部原始属性，但 objectCategory 和 sAMAccountType 等属性例外；进入 Recycled Object 阶段后，大部分原始属性会被移除，链接属性也不再保留。因此，回收站并不是无限期保存对象的备份库：它提供的是一个受目录复制和保留期限约束的逻辑删除恢复窗口。
+这里最容易混淆的是：**Tombstone、Deleted Object 和 Recycled Object 不是同一个状态。** 它们取决于林是否启用了 Active Directory Recycle Bin。
 
-Microsoft 协议规范明确区分这三个状态：未启用回收站时使用 Tombstone；启用后依次经历 Deleted Object、Recycled Object，最终清理。Deleted Object Lifetime 决定第一阶段何时转换为 Recycled Object；转换后，tombstoneLifetime 决定该对象继续保留多久，以便删除状态完成复制。可参阅 [MS-ADTS：Tombstone Lifetime and Deleted-Object Lifetime](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/1887de08-2a9e-4694-95e2-898cde411180)、[MS-ADTS：Delete Operation](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/6c21dd2f-40cd-4963-90a2-a7f657f319a4) 和 [Microsoft Learn：Enable Active Directory Recycle Bin](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/adac/active-directory-recycle-bin?tabs=powershell)。
+| 状态 | 什么时候出现 | 对象还保留什么 | 能否通过回收站恢复 |
+| --- | --- | --- | --- |
+| Tombstone（墓碑） | 未启用 Recycle Bin 时，对象被删除后 | 大部分原始属性已被移除，只保留传播删除状态所需的信息 | 不能使用普通的 Recycle Bin 恢复流程 |
+| Deleted Object（已删除对象） | 启用 Recycle Bin 时，对象刚被删除 | 几乎保留删除前的全部状态；少数属性例外 | 可以，在 Deleted Object Lifetime 到期前使用 `Restore-ADObject` |
+| Recycled Object（已回收对象） | 启用 Recycle Bin，且 Deleted Object Lifetime 已到期 | 大部分原始属性已被清理，保留删除状态所需的信息 | 不能再通过普通的 Recycle Bin 恢复流程 |
 
-![启用与未启用 Active Directory Recycle Bin 时的对象生命周期](./image/diagrams/ad-recycle-bin-lifecycle.svg)
+![未启用和启用 Active Directory Recycle Bin 时，对象删除后的状态变化](./image/diagrams/ad-recycle-bin-lifecycle.svg)
 
-*补充示意图：回收站启用后，Deleted Object 与 Recycled Object 是不同阶段；未启用回收站时则采用传统墓碑处理路径。*
+*图 18-22. 对比两种配置下的对象删除生命周期。注意：Tombstone 只对应未启用回收站的路径；Recycled Object 对应启用回收站后的路径。*
 
-从 Active Directory 中删除对象时，目录会发生一系列变化。其中最重要的一点是：为了让删除操作能够复制到整个林，被删除的对象不会立即从数据库中彻底清除，而是会继续保留相当长的一段时间。未启用回收站时，处于这种状态的对象称为*墓碑（Tombstone）*。对象在删除后仍保留于数据库中的期限，称为*墓碑生存时间（Tombstone Lifetime）*。超过这一期限后，各域控制器上的垃圾回收（Garbage Collection）进程会清除相应的数据库记录。图 18-19 展示了未启用回收站时已删除对象的生命周期。
+**未启用回收站时：**
 
+对象删除后会成为 Tombstone。它不再保留大部分原始属性，但仍会留在目录中一段时间，让删除状态能够复制到其他 DC。经过 Tombstone Lifetime 后，垃圾回收才会将其从数据库中清除。
 
+**启用回收站时：**
 
+对象删除后首先成为 Deleted Object。此时对象仍保留几乎全部原始属性，因此管理员可以在保留期限内使用 `Restore-ADObject` 将其恢复。等到 Deleted Object Lifetime 到期后，对象会转换为 Recycled Object；此时大部分原始属性已被清理，不能再通过普通的回收站恢复流程还原为原对象。Recycled Object 继续保留一段时间，随后才会被垃圾回收。
+
+这两个保留期限由不同的目录属性控制：
+
+- `msDS-DeletedObjectLifetime`：控制 Deleted Object 阶段持续多久。如果该属性没有显式设置，其默认值使用计算后的 `tombstoneLifetime`。
+- `tombstoneLifetime`：未启用回收站时，控制 Tombstone 的保留时间；启用回收站时，控制 Recycled Object 的保留时间。
+
+因此，启用回收站后，删除对象的完整保留过程通常包含两个阶段：先经过 Deleted Object Lifetime，再经过 Tombstone Lifetime。不要把这两个阶段合并成一个期限，也不要把 Recycled Object 误称为 Tombstone。
+
+Microsoft 协议规范对这些状态和期限有明确区分，可参阅 [MS-ADTS：Tombstone Lifetime and Deleted-Object Lifetime](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/1887de08-2a9e-4694-95e2-898cde411180)、[MS-ADTS：Delete Operation](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/6c21dd2f-40cd-4963-90a2-a7f657f319a4) 和 [MS-ADTS：Deleted Objects Container](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/cf613581-7be9-4195-b8fd-f78f65bad6bc)。
 
 ![Deleted object lifecycle (without Active Directory Recycle Bin)](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663551.webp)
 
-
 图 18-19. 未启用 Active Directory 回收站时已删除对象的生命周期
-
-启用 Active Directory 回收站后，对象被删除时会先进入*已删除对象状态（Deleted Object State）*，而不会立即丢失大部分属性和链接，如图 18-20 所示。在这一阶段，对象的所有属性以及与其他对象的链接都会得到保留。与未启用回收站时类似，对象的 `isDeleted` 属性会被设置为 `TRUE`，对象也会被移动到 Deleted Objects 容器中。
-
-> **注意**：默认情况下，垃圾回收( Garbage Collection )每隔 12 小时在每个域控制器( Domain Controller ,DC)上运行。垃圾回收期间，会检查墓碑( Tombstone )，以确定其删除时间是否超过墓碑生存时间( Tombstone Lifetime )。如果超过，则删除这些记录。
-
-可以通过使用 *ldp* 或 *admod* 之类的工具，在给定域控制器上将 `doGarbageCollection` 操作属性( Operational Attribute )设置为 `1`，从而按需触发垃圾回收运行。例如，可使用以下 *admod* 命令在服务器 *DC01* 上运行垃圾回收：
-
-
-
-
-```
-admod -h dc01 -sc gc
-```
-
-
-
-
 
 ![Deleted object lifecycle with Active Directory Recycle Bin enabled](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663552.webp)
 
+图 18-20. 启用 Active Directory 回收站后的已删除对象生命周期
 
-图 18-20. 启用 Active Directory 回收站( Active Directory Recycle Bin )后的已删除对象生命周期
-
-超过已删除对象生存时间（Deleted Object Lifetime）后，垃圾回收进程会将该对象转换为*已回收对象（Recycled Object）*。在这一过程中，系统会移除未标记为应在墓碑上保留的属性，并将 `isRecycled` 设置为 `TRUE`。这一状态相当于此前所说的墓碑状态。最后，已回收对象生存时间（Recycled Object Lifetime，即此前所说的墓碑生存时间）结束后，垃圾回收进程才会从数据库中物理删除这条记录。
-
-
-
-> **注意**：与墓碑不同，已回收对象无法重新激活。若要在对象进入已回收状态后恢复该对象，必须从备份对对象执行权威还原，而该备份是在对象仍处于已删除状态时创建的。
-
-
+> **注意**：默认情况下，垃圾回收（Garbage Collection）每隔一段时间在每个 DC 上运行。它会检查已达到相应保留期限的对象并将其清理。不要把垃圾回收理解为对象一删除就立即执行的操作。
 
 #### 启用回收站
 
