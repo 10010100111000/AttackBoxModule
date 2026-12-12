@@ -7,12 +7,7 @@ level: easy
 lab: outbound
 ---
 
-Outbound 的邮件服务与 Linux 主机由不同的认证流程管理。完成前置应用和邮箱调查后，继续验证主机账户的访问边界。
-
-**访问入口：** `http://mail.outbound.test/`
-**SSH：** `mail.outbound.test:22`
-
-请将靶机 IP 映射到 `mail.outbound.test`。
+Outbound 正在核对员工邮件迁移后的资料归属。请分别提交邮件服务审计记录、Jacob 的邮箱迁移记录和普通主机用户的 Flag。
 
 ~~~quiz
 title: 获取邮件服务的内部审计 Flag

@@ -7,7 +7,7 @@ level: easy
 lab: outbound
 ---
 
-Outbound 的邮件服务保存着员工往来记录。请在完成前置应用评估后，继续检查邮件系统的正常业务与账户访问边界，并提交本阶段的验证结果。
+Outbound 的邮件服务保存着员工往来记录。请核对员工资料的访问范围，分别提交邮件审计和 Jacob 邮箱迁移记录的 Flag。
 
 **访问入口：** `http://mail.outbound.test/`
 
