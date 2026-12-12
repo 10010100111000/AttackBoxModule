@@ -8,6 +8,7 @@ on:
       - "challenges/photobomb-image-conversion/**"
       - "challenges/photobomb-path-hijack/**"
       - "scripts/generate_photobomb_release.py"
+      - "scripts/test_generate_photobomb_release.py"
       - ".github/workflows/photobomb-e2e.yml"
   workflow_dispatch:
     inputs:
@@ -82,11 +83,20 @@ jobs:
           }
           for filename, expected in checks.items():
               content = (root / filename).read_text()
-              blocks = re.findall(r"(?ms)^~~~quiz\\s*\\n.*?^~~~\\s*$", content)
               flag_answers = []
-              for block in blocks:
-                  if re.search(r"(?m)^kind:\\s*flag\\s*$", block):
-                      values = re.findall(r'(?m)^answer: "([^"]+)"          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              for block in content.split("~~~quiz")[1:]:
+                  if "\nkind: flag\n" in block:
+                      values = [
+                          line[len('answer: "'): -1]
+                          for line in block.splitlines()
+                          if line.startswith('answer: "') and line.endswith('"')
+                      ]
+                      assert len(values) == 1, (filename, values)
+                      flag_answers.extend(values)
+              assert flag_answers == expected, (filename, flag_answers)
+              assert "lab: photobomb" in content
+              assert "category:" in content and "tags:" in content
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               output.write(f"user={flags['user']}\n")
               output.write(f"root={flags['root']}\n")
           print("Manifest = image-baked seeds = all three Challenge mappings: PASS")
