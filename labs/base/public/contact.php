@@ -6,10 +6,12 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     $status = array('success' => false, 'message' => 'Use the contact form to submit a message.');
 } else {
-    $name = trim((string)($_POST['name'] ?? ''));
-    $email = trim((string)($_POST['email'] ?? ''));
-    $subject = trim((string)($_POST['subject'] ?? ''));
-    $message = trim((string)($_POST['message'] ?? ''));
+    // Reject non-string form values before trimming or measuring them.
+    $name = isset($_POST['name']) && is_string($_POST['name']) ? trim($_POST['name']) : '';
+    $email = isset($_POST['email']) && is_string($_POST['email']) ? trim($_POST['email']) : '';
+    $subject = isset($_POST['subject']) && is_string($_POST['subject']) ? trim($_POST['subject']) : '';
+    $message = isset($_POST['message']) && is_string($_POST['message']) ? trim($_POST['message']) : '';
+
     if ($name === '' || strlen($name) > 120 ||
         strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL) ||
         $subject === '' || strlen($subject) > 160 ||
