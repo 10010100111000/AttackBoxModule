@@ -69,3 +69,8 @@ Image publication is skipped for pull-request events. No GHCR image was publishe
 The review covered Joomla 4.2.6 source/version references, Docker/Nginx/PHP-FPM configuration and permissions, the versioned Flag lifecycle, Challenge metadata and Tags, all eight Guided Questions and Hints, the single Web Flag, and the independent Chinese Challenge Writeup. The dedicated IP-only E2E, curriculum validation and image build/startup are linked above as supporting runtime/automation evidence.
 
 This is a source-and-player-content review. It does **not** claim a separate human-operated production Worker session or deployment.
+
+
+## Latest-main synchronization rerun
+
+After synchronizing the review branch with main `9dceb11c3cf5fbd8d1b4a2720e09d483dbd32539`, the dedicated Devvortex E2E was rerun on merge commit `27862e60a36bf8d18656698dbd2dd2a0127673ca` and completed successfully: [workflow run #48986834470](https://github.com/10010100111000/AttackBoxModule/actions/runs/48986834470). The intervening main changes were limited to Active Directory book text and SVG diagrams; no Devvortex runtime source was changed by the synchronization.
