@@ -1179,7 +1179,7 @@
         "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48989964868",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46017292203",
       "note": "真实 Joomla 4.2.6 / CVE-2023-23752；独立 HTTP 攻击端完成匿名配置泄露、管理员认证、Cassiopeia 模板编辑、www-data 命令执行并读取精确随机 Web Flag。Web-only 单 Flag，不包含 SSH/Apport/Root。",
       "variant_profile": {
         "technology": "Ubuntu 22.04, nginx, PHP 8.1-FPM, MariaDB, official Joomla 4.2.6",
@@ -1192,8 +1192,8 @@
       "skill_mapping_stage": "real_joomla_cve_2023_23752_admin_template_editor_web_flag_e2e_verified",
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/devvortex-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48989964868",
-      "e2e_ci_commit": "eca316a62b54c1dedf3b1a46bbb4199cd98071ba",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46017292203",
+      "e2e_ci_commit": "cf2c1f9d12fec0b59205ee8583a477e311401a00",
       "release_version": "0.1.0",
       "release_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46018450388",
       "release_manifest": "labs/devvortex/flags/releases/0.1.0.json"
