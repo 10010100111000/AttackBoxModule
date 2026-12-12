@@ -43,3 +43,10 @@
 - 统一 TARGET_IP 设置和目标网络范围，补充初始服务扫描、未链接资源调查与固定响应说明。只引用当前实现可核实的字段，不伪造完整扫描结果、Flag 或终端输出。
 - 2c59721036469709ddd7a919e4002255c4eec369 的 [PR 内容检查 #48917377174](https://github.com/10010100111000/AttackBoxModule/actions/runs/48917377174)、[工程工作流 #48917377172](https://github.com/10010100111000/AttackBoxModule/actions/runs/48917377172) 和 [push 内容检查 #48917371248](https://github.com/10010100111000/AttackBoxModule/actions/runs/48917371248) 均为 success。本次仅修改三个 Writeup 和本报告，没有修改题面、Quiz、Flag、生成器、运行服务或测试代码。
 - 本次消除跨题前置依赖并统一累计讲解范围，但未将现有漏洞利用和提权测试的操作型 Payload 改写进玩家文档；因此仍未达到完整可执行题解验收标准，保留 Draft 和人工未验收状态。完整 E2E 未执行（本次未修改核心实现）。
+
+## 累积题解与历史证据复核
+
+- 3b2e3fdf667548708c95202c8c508c1f90eefd00 对应的 [push 内容检查 #48917767224](https://github.com/10010100111000/AttackBoxModule/actions/runs/48917767224)、[PR 内容检查 #48917774180](https://github.com/10010100111000/AttackBoxModule/actions/runs/48917774180)、[工程工作流 #48917774220](https://github.com/10010100111000/AttackBoxModule/actions/runs/48917774220) 均为 success；工程 Job 的实际构建和启动健康检查均通过，发布步骤 skipped。
+- 重新读取历史 [E2E #46171387248 的 Job 日志](https://github.com/10010100111000/AttackBoxModule/actions/runs/46171387248/job/141060364214)，核实五项真实网络断言：正常业务及 CGI、真实执行身份、精确 User Flag、真实 sudo 授权、精确 Root Flag。历史镜像大小 17,181,401 bytes；当次内存 3.699 MiB / 96 MiB，7 个进程。这些仅为历史测量结果，不是当前提交的运行数据。
+- 本轮题解明确区分正常响应、解释器边界、身份、管理授权列表和最终文件访问验证；避免把 HTTP 500、沙箱身份、已有 SSH 会话或管理者直接读取文件误当成玩家完成目标。三个 Writeup 均保留必要前置内容，Root 专项不要求提交 User Flag，综合题在自身文档内承接两个目标。
+- 本轮未重写现有操作型利用请求或提权 Payload；完整可操作步骤仍需补齐，历史 E2E 不替代三道 Challenge 的逐项人工验收。核心实现、题面、Quiz、Flag、发布数据及既有测试保持不变，未执行新的完整 E2E。
