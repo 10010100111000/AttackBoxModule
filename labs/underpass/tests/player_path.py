@@ -2,6 +2,7 @@
 """Full network-only player path for each Underpass Challenge, from a clean target."""
 from __future__ import annotations
 
+import fcntl
 import hashlib
 import html
 import json
@@ -78,12 +79,8 @@ def check_snmp_discovery():
     if result.returncode != 0:
         raise AssertionError(f"SNMPv2c system walk failed: {result.stderr[:500]}")
     lines = result.stdout.splitlines()
-    sys_name = next(
-        (line for line in lines if "1.3.6.1.2.1.1.5.0" in line),
-        "",
-    )
-    if "daloRADIUS" not in sys_name:
-        raise AssertionError(f"SNMP sysName did not expose the daloRADIUS clue: {sys_name!r}")
+    if "daloRADIUS" not in result.stdout or "UnDerPass.internal" not in result.stdout:
+        raise AssertionError(f"SNMP system walk did not expose the daloRADIUS sysName clue: {result.stdout[:1000]!r}")
     print("PASS: unauthenticated SNMPv2c system walk exposes the daloRADIUS service clue", flush=True)
 
 
@@ -218,7 +215,6 @@ def check_root_flag(password, expected):
         raise AssertionError("Privileged mosh-server did not return genuine UDP connection parameters")
 
     master, slave = pty.openpty()
-    fcntl = __import__("fcntl")
     fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 35, 125, 0, 0))
     env = dict(os.environ, MOSH_KEY=match.group(1), TERM="xterm", LANG="C.UTF-8")
     client = subprocess.Popen(
