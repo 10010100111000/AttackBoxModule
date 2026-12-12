@@ -2,24 +2,12 @@
 category: Linux Privilege Escalation
 tags:
   - Cron
-summary: 一台主机上的 Web 任务会在后台持续运行。检查普通用户与系统维护任务之间的权限边界。
+summary: Health 的后台任务由谁负责，系统维护权限是否受到限制？
 level: medium
 lab: health
 ---
 
-# Root Access
-
-你已取得普通 Linux 用户的访问权限。继续检查主机上的后台维护流程，突破最后的本地权限边界并取得管理员级访问权限。
-
-**访问入口：** `http://health.test/`，SSH 服务位于 TCP 22。
-
-在 AttackBox 的 hosts 文件中添加目标映射：
-
-```text
-TARGET_IP health.test
-```
-
-将 `TARGET_IP` 替换为当前靶机实例的 IP。
+Health 持续处理监控任务。值班人员查看监控结果，管理员维护服务器。请分别核对内部应用、普通用户和系统管理员的权限，提交对应的三枚 Flag。
 
 ~~~quiz
 title: Retrieve the internal application's Flag
