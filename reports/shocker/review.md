@@ -35,3 +35,11 @@
 - 复核 IETF Datatracker 的 RFC 3875 §4.1.18、Red Hat CVE-2014-6271 公告和 sudoers(5) 参数与认证标签定义。修正三份玩家题解中的命令占位写法，区分普通 HTTP 请求、CGI 执行上下文及 SSH 会话，补充函数导入的本地良性例子、实际固定业务响应、账户身份与目标权限边界。玩家题解不再混入 CI、历史验收或内部报告的叙述。
 - 既有网络 E2E 的实现证据仍位于 labs/shocker/tests/attack_path.py；保留原测试、运行配置、Flag 与 Manifest，不增加攻击脚本、利用 Payload 或运行后门。当前完整操作型利用与提权步骤仍未写入玩家题解，不把教学原理补充描述成已经完整交付该类 Writeup。平台人工验收仍未执行。
 - 本次同步 main 至 f93bfc44ef6c623283ab6092ceb0deadc52b4443，新增教材文件全部保留，Shocker 文件无交叉修改。之前的 CI 结果只对应上述提交；新提交需由实际内容检查确认。完整 E2E 未执行（本次未修改核心实现）。
+
+## 独立累积题解（用户确认）
+
+- 用户明确允许后续目标的题解复用并叠加必要的前置内容。三个 Challenge 仍各有自己的完整文档，不以其他 Challenge 的完成记录、Shell、会话或 Flag 为前提。
+- Uptime Monitor 覆盖初始服务调查、维护脚本正常行为、CGI 元变量与 Bash 机制、身份验证及 User Flag 目标；Maintenance Audit 在自身文档内保留同一前置知识与调查过程，再讲解 sudo 授权和 Root Flag 目标，不要求提交 User Flag；Shocker 在自身文档内覆盖两个 Flag 目标。
+- 统一 TARGET_IP 设置和目标网络范围，补充初始服务扫描、未链接资源调查与固定响应说明。只引用当前实现可核实的字段，不伪造完整扫描结果、Flag 或终端输出。
+- 2c59721036469709ddd7a919e4002255c4eec369 的 [PR 内容检查 #48917377174](https://github.com/10010100111000/AttackBoxModule/actions/runs/48917377174)、[工程工作流 #48917377172](https://github.com/10010100111000/AttackBoxModule/actions/runs/48917377172) 和 [push 内容检查 #48917371248](https://github.com/10010100111000/AttackBoxModule/actions/runs/48917371248) 均为 success。本次仅修改三个 Writeup 和本报告，没有修改题面、Quiz、Flag、生成器、运行服务或测试代码。
+- 本次消除跨题前置依赖并统一累计讲解范围，但未将现有漏洞利用和提权测试的操作型 Payload 改写进玩家文档；因此仍未达到完整可执行题解验收标准，保留 Draft 和人工未验收状态。完整 E2E 未执行（本次未修改核心实现）。
