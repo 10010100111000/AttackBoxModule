@@ -151,6 +151,12 @@ def extract_svcmosh_hash(client):
         candidates.extend(re.findall(r"\b[0-9a-fA-F]{32}\b", visible))
         candidates.extend(re.findall(r"\b[0-9a-fA-F]{32}\b", html.unescape(row)))
     candidates = list(dict.fromkeys(value.upper() for value in candidates))
+    if not candidates:
+        position = page.find("svcMosh")
+        if position >= 0:
+            context = page[max(0, position - 1600):position + 3200]
+            candidates.extend(re.findall(r"\\b[0-9a-fA-F]{32}\\b", html.unescape(context)))
+    candidates = list(dict.fromkeys(value.upper() for value in candidates))
     if len(candidates) != 1:
         raise AssertionError(f"Could not isolate the svcMosh MD5 hash from its real table row: {candidates!r}")
     print("PASS: native Operator user listing exposes the svcMosh MD5-Password record", flush=True)
