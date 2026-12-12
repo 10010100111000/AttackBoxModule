@@ -3,16 +3,12 @@ category: Linux Privilege Escalation
 tags:
   - SSH
   - Sudo
-summary: 一份本地账户迁移记录，可能隐藏着继续深入主机所需的线索。
+summary: 评分服务与系统维护由不同账户负责，实际权限是否符合分工？
 level: easy
 lab: perfection
 ---
 
-# From Susan to Root
-
-你已经取得 Perfection 主机上的普通用户立足点。请继续检查本地账户资料、凭据管理方式与系统权限配置，完成主机安全评估。
-
-提交 User 与 Root 两个阶段的 Flag。两个阶段共用同一台靶机，不需要重新启动另一套环境。
+Perfection 的评分服务由工作人员日常维护。请评估普通用户和系统管理员能访问的资料，分别提交 User Flag 和 Root Flag。
 
 ~~~quiz
 title: 取得普通 Linux 用户的 Flag
