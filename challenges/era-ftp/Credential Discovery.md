@@ -1,22 +1,13 @@
 ---
-summary: 设计工作室希望核对资料协作、账户使用与主机维护之间的权限边界。
+category: Linux Fundamentals
+tags:
+  - FTP
+summary: 工作室的部署资料是否仅向负责文件传输的人员开放？
 level: medium
 lab: era
 ---
 
-# Credential Discovery
-
-设计工作室使用网站和文件平台处理日常资料，并维护文件传输与主机运维服务。本练习要求核对这些业务与账户的权限范围。
-
-## 实验访问
-
-将平台分配的目标 IP 映射到本地实验域名 `era.test` 和 `file.era.test`。公开网站入口为 `http://era.test/`。
-
-## 提交范围
-
-- 提交文件传输服务部署资料中的完整 FTP Flag。
-
-每个提交框对应独立的业务区域或账户身份，请按实际取得的标记归属提交。
+工作室通过文件传输服务保存部署资料。请核对这些资料的访问权限，提交其中的 FTP Flag。
 
 ~~~quiz
 title: Credential Discovery Flag

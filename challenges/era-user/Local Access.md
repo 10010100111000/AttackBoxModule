@@ -1,22 +1,13 @@
 ---
-summary: 设计工作室希望核对资料协作、账户使用与主机维护之间的权限边界。
+category: Linux Fundamentals
+tags:
+  - Linux Enumeration
+summary: 核对设计工作室的文件协作账户与主机用户的权限划分。
 level: medium
 lab: era
 ---
 
-# Local Access
-
-设计工作室使用网站和文件平台处理日常资料，并维护文件传输与主机运维服务。本练习要求核对这些业务与账户的权限范围。
-
-## 实验访问
-
-将平台分配的目标 IP 映射到本地实验域名 `era.test` 和 `file.era.test`。公开网站入口为 `http://era.test/`。
-
-## 提交范围
-
-- 提交主机普通系统用户持有的完整 User Flag。
-
-每个提交框对应独立的业务区域或账户身份，请按实际取得的标记归属提交。
+设计人员日常使用文件平台协作，运维人员负责管理主机。请核对普通系统账户的访问范围，提交 User Flag。
 
 ~~~quiz
 title: Local Access Flag
