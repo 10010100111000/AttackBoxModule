@@ -47,3 +47,9 @@
 - [Code 独立 Web-to-Root 玩家侧 E2E #48924130941](https://github.com/10010100111000/AttackBoxModule/actions/runs/48924130941) success：版本/Challenge 一致性检查、真实镜像构建、目标启动健康、HTTP User Flag、SQLite verifier、SSH martin、真实 sudo Backy 归档及 Root Flag 全部通过。
 - [Code 原生编辑器与 Flag 验收 #48924130965](https://github.com/10010100111000/AttackBoxModule/actions/runs/48924130965) success：正常编辑器业务、用户账户、服务端口、Backy CLI、普通归档与路径处理 fixture 检查均通过。
 - 以上是本 PR 实际触发的 CI 结果；没有修改核心实现、Flag、镜像或 E2E 测试代码。
+
+
+## 操作示例与验收对应关系
+
+- Hashcat 命令按公开 Code Walkthrough 的标准 MD5/rockyou 用法编写；当前仓库 E2E 不启动 Hashcat，而是使用有界候选词列表校验 martin 的已知匹配值。因此 Writeup 展示的是玩家可用的标准离线字典攻击方法，不能声称本 PR CI 实际执行了 Hashcat。
+- Root 归档读取步骤采用 SCP 下载后由攻击沙箱 Python tarfile 解析；解析逻辑与现有 E2E 在客户端检查归档成员并读取 Root Flag 的方式一致。该手工交互序列未单独重跑，完整 E2E 已验证相同归档生成与 Root Flag 提取边界。
