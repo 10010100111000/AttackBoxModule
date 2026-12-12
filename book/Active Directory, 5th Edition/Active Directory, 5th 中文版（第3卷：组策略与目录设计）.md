@@ -1175,7 +1175,7 @@ Windows Server 2008 的 AD DS 引入了细粒度密码策略（Fine-Grained Pass
 
 FGPP 由支持相应功能的域控制器计算并实施。该功能随 Windows Server 2008 引入，底层协议要求域功能级别至少为 Windows Server 2008；Windows Server 2012 则首次在 ADAC 中提供专用的图形管理界面。需要区分协议功能的最低要求与当前管理工具的支持要求：Microsoft 当前的 ADAC 操作指南列出了 Windows Server 2012 或更高版本的部署前提，而 MS-ADTS 的 `msDS-ResultantPSO` 构造规则仍以 `DS_BEHAVIOR_WIN2008` 作为功能级别门槛。规划旧域升级或管理工作站时，应分别核对域功能级别、域控制器版本和管理工具版本。仅扩展架构或创建 PSO 并不代表策略已经生效。
 
-可以通过 Active Directory 管理中心（ADAC）、ActiveDirectory PowerShell 模块或其他目录管理工具创建和维护 PSO。原书使用的 PSOMgr 是 2007 年发布的第三方命令行工具，不属于 Windows Server 内置组件，也不是现代 AD DS 管理所必需的工具；本章将以 ADAC 和 Microsoft 提供的 PowerShell cmdlet 为主要操作方式。
+可以通过 Active Directory 管理中心（ADAC）、ActiveDirectory PowerShell 模块或其他目录管理工具创建和维护 PSO。本章以 ADAC 和 Microsoft 提供的 PowerShell cmdlet 为主要操作方式。
 
 > **注意**：如果您不熟悉 ADAC,请参阅第 3 章。
 
@@ -1292,7 +1292,7 @@ Windows Server 2012 首次在 Active Directory 管理中心（ADAC）中提供 P
 
 #### 使用 PowerShell 创建 PSO
 
-现代 Active Directory 管理通常优先使用 ADAC 或 ActiveDirectory PowerShell 模块，而不是依赖早期第三方工具 PSOMgr。下面使用表 12-2 中的历史教学示例值创建 PSO。请注意，这些值用于演示参数与对象之间的对应关系，不代表当前生产环境的安全基线。
+下面使用表 12-2 中的历史教学示例值，通过 ActiveDirectory PowerShell 模块创建 PSO。请注意，这些值用于演示参数与对象之间的对应关系，不代表当前生产环境的安全基线。
 
 ~~~powershell
 PS C:\> Import-Module ActiveDirectory
@@ -1318,10 +1318,6 @@ PS C:\> New-ADFineGrainedPasswordPolicy @policyParams
 创建 PSO 时，`Name` 和 `Precedence` 是必需参数。PowerShell cmdlet 会检查优先级值是否已被其他 PSO 使用；如果已经占用，会返回终止错误。目录协议本身可以确定性处理同优先级 PSO，但在日常管理中仍建议为每个 PSO 分配唯一的优先级值，避免不必要的并列情况。
 
 创建 PSO 只完成对象定义，还没有指定它适用于哪些用户或组。下一节会介绍如何通过 ADAC 或 PowerShell 管理关联关系。
-
-#### PSOMgr 的历史说明
-
-原书使用的 PSOMgr 是 Joe Richards 在 2007 年发布的第三方命令行工具，并非 Windows Server 内置组件，也不是 Microsoft 当前推荐的 PSO 管理接口。旧版 PSOMgr 命令和输出可作为理解历史管理方式的参考，但现代环境应优先使用 ADAC 或 ActiveDirectory PowerShell 模块。本章后续操作将使用受支持的原生管理方式，不再要求安装 PSOMgr。
 
 ### 12.4. 管理密码设置对象
 
@@ -1425,6 +1421,8 @@ PS C:\> Get-ADFineGrainedPasswordPolicy -Identity "Presidential Policy" | Format
 
 `Get-ADUserResultantPasswordPolicy` 返回的是域控制器根据用户直接关联、组关联、Precedence 和对象 GUID 计算出的有效策略。它比仅检查某个组的 `msDS-PSOApplied` 更可靠，因为用户可能通过多个组关联 PSO，也可能存在直接应用于用户的例外策略。
 
+参考：[Microsoft：Configure Fine-Grained Password Policies](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/adac/fine-grained-password-policies)、[New-ADFineGrainedPasswordPolicy](https://learn.microsoft.com/en-us/powershell/module/activedirectory/new-adfinegrainedpasswordpolicy)、[Get-ADUserResultantPasswordPolicy](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-aduserresultantpasswordpolicy)。
+
 ### 12.5. 委派 PSO 的管理权限
 
 在规划细粒度密码策略实施时，您很可能需要做出的一项决定是：由谁管理密码设置对象（ Password Settings Object ，PSO）。根据组织情况的不同，这项职责很可能落到几个不同的团队或工具手中。一种可能是由 Active Directory 团队管理 PSO，那样的话本节内容就有些不相关了。另一种可能是 PSO 由信息安全团队控制。第三种可能是 PSO 由身份管理/配置系统间接管理。
@@ -1476,7 +1474,7 @@ badPwdCount 和 badPasswordTime 是各 DC 独立维护的非复制属性。不�
 
 细粒度密码策略( Fine-Grained Password Policy ,FGPP)是一项重要且期盼已久的功能。FGPP 允许管理员定义密码设置对象( Password Settings Object ,PSO),并将不同的密码策略与账户锁定策略应用于域中的不同用户集合。PSO 既可应用于用户所属的全局安全组( Global Security Group ),也可直接应用于用户。
 
-管理 PSO 可通过活动目录管理中心( Active Directory Administrative Center ,ADAC)、Windows PowerShell 或免费的 PSOMgr 命令行工具实现。PSOMgr 工具提供了诸多增强功能,凡是计划部署 FGPP 的管理员,都至少应当对其加以了解。
+管理 PSO 可通过 Active Directory 管理中心（ADAC）或 ActiveDirectory PowerShell 模块实现。对于现代 Windows Server 环境，优先使用受支持的原生管理工具，以便将策略创建、关联、查询和变更审计纳入统一的管理流程。
 
 由于 PSO 在 Active Directory 中的实现方式,你需要结合本组织的实际情况,考虑这些 PSO 的管理与委派模型。将 PSO 应用于组,可为委派此项职责提供更大的灵活性。
 
