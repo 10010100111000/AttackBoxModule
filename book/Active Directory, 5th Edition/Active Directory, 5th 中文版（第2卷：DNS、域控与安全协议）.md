@@ -1549,17 +1549,15 @@ HKLM\System\CurrentControlSet\Services\DNS\Parameters
 
 尝试使用 LDAP 写入 Active Directory 的应用程序将从 RODC 收到指向可写域控制器的 LDAP 引用。只要应用程序能够*追踪*该引用,写入就会成功,并且下次 RODC 复制时,该写入将反映到本地。如果 WAN 中断,引用将失败。应用程序需要能够处理这种情况。
 
-> **注意**：通过将 `RODCMode` 注册表值设置为 `1`,即可禁止只读域控制器( Read-Only Domain Controller ,RODC )发出写入引用( Write Referral )。`RODCMode` 注册表值是一个 `REG_DWORD` 类型值,位于 `HKLM\System\CurrentControlSet\Services\NTDS\Parameters`。
+> **注意**：原书讨论的 `RODCMode` 是 Windows Server 2008 时代用于特定应用程序兼容场景的注册表开关。将其设置为 `1` 会抑制 RODC 发出 LDAP 写入引用（Write Referral），并不会让 RODC 接受写入；应用程序必须改为直接联系可写 DC，否则写入操作会失败。该值为 `REG_DWORD`，位于 `HKLM\SYSTEM\CurrentControlSet\Services\NTDS\Parameters`。这是影响应用程序行为的兼容性设置，不应作为通用部署默认值。
 
 应用程序可能失败的另一种情形是:它期望写入结果能够立即在本地域控制器( Domain Controller ,DC )上读取到。只读域控制器兼容包所解决的其中一个问题,就是 Windows 打印后台处理程序( Print Spooler )服务中的一个缺陷。打印后台处理程序会通过 LDAP 将打印机发布到 Active Directory(这会触发指向可写域控制器的引用),随后立即尝试从本地域控制器读取已发布的打印机。如果该打印机不存在于本地域控制器上(本地只读域控制器正是这种情况),后台处理程序服务就会判定打印机发布失败。
 
 如果应用程序使用旧版 RPC 调用来更改 Active Directory,而这些调用指向只读域控制器,那么这些 RPC 调用将会失败。要让写入操作成功,应用程序必须显式指向一台可写域控制器。只读域控制器随后会通过常规复制过程复制这些更改。
 
-此外,如果你已将某些属性添加到筛选属性集( Filtered Attribute Set ,FAS )中,应用程序必须清楚:这些属性无法从只读域控制器上的 Active Directory 中获取。如果应用程序需要访问筛选属性集中的某个属性,就必须与可写域控制器通信。有关筛选属性集的详细信息,请参阅第 5 章。请记住,在多域林中,只有当林的功能级别( Functional Level )达到 Windows Server 2008 或更高时,才能强制实施筛选属性集。这是因为,同时也是全局编录( Global Catalog ,GC )的只读域控制器,可能会从 Windows Server 2003 域控制器复制某个全局编录命名上下文( Naming Context )。Windows Server 2003 域控制器并不识别筛选属性集,因此它们在向只读域控制器复制时,会把被筛选的属性一并包含进来。筛选发生在复制源端,而不是在只读域控制器端,因此只读域控制器会处理这些被筛选属性的入站复制,并将其存储到自己的数据库中。
+如果将某些属性加入筛选属性集（Filtered Attribute Set，FAS），应用程序就不能从 RODC 的目录副本读取这些属性；需要这些属性的应用程序必须联系承载可写副本的 DC。FAS 的过滤发生在复制源端，而不是在 RODC 收到数据后再删除属性。因此，所有可能向 RODC 提供复制数据的源 DC 都必须支持并遵循相应的 FAS 规则。对于包含旧版 DC 的多域林，还应确认林功能级别及复制源版本满足 FAS 的实施要求。有关 FAS 的设计与约束，请参阅第 5 章及 [Microsoft Open Specifications：FAS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/46683629-4da3-4f0d-b5f9-4950d87f54d8)。
 
-通常情况下,你要做的最重要的事情就是测试环境中所有可能与只读域控制器( Read-Only Domain Controller ,RODC )通信的应用程序。你很可能会发现有些应用程序需要更新代码或从厂商处获取升级版本。有一个应用程序需要特别留意,即 Microsoft Exchange。Exchange 无法与 RODC 协同工作,因此不应将 Exchange 服务器与 RODC 共置于同一站点中。
-
-> **注意**：Microsoft 已在[此链接](http://bit.ly/16WoHAR)中汇总了一份已知可与 RODC 协同工作的应用程序列表。
+最重要的工作是测试环境中所有可能与 RODC 通信的应用程序。某些应用程序可能无法追踪 LDAP 写入引用，或假定写入后可以立即从同一 DC 读取结果，因此需要更新代码或升级版本。Exchange 是一个需要特别注意的例子：Exchange 不会将 RODC 当作可用的可写目录服务器或全局编录使用，也不能部署在只包含只读目录服务器的站点中；但 Exchange 可以存在于包含 RODC 的环境中，前提是站点和组织中仍有足够的可写 DC 与可写 GC 供其使用。参见 [Microsoft Learn：Planning Global Catalog Server Placement](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/planning-global-catalog-server-placement) 和 [Exchange Server：Access to Active Directory](https://learn.microsoft.com/en-us/exchange/plan-and-deploy/active-directory/ad-access)。
 
 #### 只读域控制器( Read-Only Domain Controller ,RODC)放置注意事项
 
@@ -1571,7 +1569,7 @@ HKLM\System\CurrentControlSet\Services\DNS\Parameters
 
 如果你将只读域控制器( Read-Only Domain Controller ,RODC )放置在外围网络( Perimeter Network )中,则需要特别留意需要写入 Active Directory 的应用程序,因为此类写入操作通常都会失败。此场景中的假设是,你将关闭防火墙( Firewall ),使外围网络中的成员服务器( Member Server )无法与受信任网络( Trusted Network )中的可写域控制器( Domain Controller ,DC)通信,因为如果不这样做,一开始在外围网络中部署 RODC 就毫无意义。应用程序将无法写入 Active Directory,因为 RODC 会向客户端无法联系的可写域控制器发出写入引用( Write Referral )。在此场景中,我们建议将之前讨论的 `RODCMode` 注册表设置设为 `1`。
 
-为了使外围网络中的成员服务器能够成功进行动态 DNS 注册,你需要允许外围网络服务器在 TCP 和 UDP 端口 53 上联系可写域控制器。外围网络中的成员服务器进行域加入操作( Domain Join Operation )将失败,除非你在可写域控制器上预先创建计算机账户( Computer Account ),确保允许外围网络中的 RODC 缓存该计算机账户,然后用该计算机账户的密码预先填充 RODC 密码缓存。
+若要使外围网络中的成员服务器完成动态 DNS 注册，需要允许其通过 TCP 和 UDP 端口 53 联系相应的权威 DNS 服务器。域加入则是另一项操作，除了 DNS，还依赖域加入流程所需的身份验证、LDAP、SMB、RPC 等网络通信；开放 53 端口本身并不足以完成域加入。如果防火墙策略不允许成员服务器联系内部可写 DC，可以考虑在可写 DC 上预先创建计算机账户，确认该账户符合 RODC 的密码复制策略，并预先将其计算机密码复制到 RODC。具体端口与流程应按所采用的域加入方式和安全边界单独规划。
 
 > **注意**：为了使计算机账户( Computer Account )密码的预填充成功，你需要在尝试预填充缓存之前将其设置为非标准值。为此，你可以运行 *net user* *<ComputerName>$ <Password>*，在适当的位置替换计算机名称和密码。请确保在计算机名称中包含末尾的 *$*。
 
@@ -1710,7 +1708,7 @@ Add-ADDSReadOnlyDomainControllerAccount `
 
 在本章中，我们重点介绍了如何部署域控制器( Domain Controller ，DC)、域控制器的虚拟化，以及只读域控制器( Read-Only Domain Controller ，RODC)。部署域控制器是构建 Active Directory 安装环境以及林( Forest )迭代生命周期中的关键步骤，因为随着 Windows 新版本的发布，组织会将 Active Directory 升级到最新版本。
 
-多年来，域控制器的虚拟化一直是 Active Directory 管理员们极为关注且争论不休的话题，而在 Windows Server 2012 中，微软正面应对了这些技术挑战。现在，对于托管在支持虚拟机生成 ID 的虚拟化主机平台上的 DC，您可以安全地回滚其快照，而不必担心对 Active Directory 造成影响。您还可以克隆虚拟域控制器，从而快速横向扩展 Active Directory 基础设施。
+多年来，域控制器虚拟化一直是 AD 管理中的重要议题。Windows Server 2012 引入 VM-Generation ID 后，运行在兼容 Hypervisor 上的 DC 可以识别受支持的虚拟机状态世代变化，并通过重置 Invocation ID、丢弃旧 RID 池等机制降低快照恢复造成 USN 回滚的风险。这并不代表所有快照都可以不受限制地恢复，也不能替代系统状态备份和正式的 AD DS 恢复流程。在满足先决条件时，还可以使用受支持的 DC 克隆流程扩展虚拟化 AD 基础设施。
 
 RODC 是 Active Directory 的一项重要功能，在许多组织的 Active Directory 部署中发挥着关键作用。对于位于物理位置不安全（例如分支机构）的域控制器，RODC 可缓解 Active Directory 所面临的关键安全风险。在本章中，我们探讨了 RODC 与可写域控制器之间的行为差异。
 
