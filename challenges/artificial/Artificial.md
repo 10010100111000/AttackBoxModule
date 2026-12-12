@@ -4,24 +4,14 @@ tags:
   - Credential Access
   - Service Pivot
   - Command Injection
-summary: 从 Artificial 的模型平台开始，恢复系统凭据，审计本机备份服务并取得系统管理员权限。
+summary: 模型托管平台与备份服务共用一台主机。请评估不同账户能够接触的资料。
 level: easy
 lab: artificial
 ---
 
-# 场景
+Artificial 为研究人员托管模型，运维团队负责保管平台数据和备份。两组人员使用同一台服务器，但工作职责各不相同。
 
-一个 AI 模型平台与内部备份服务运行在同一台 Linux 主机上。请从公开应用开始，逐步检查模型处理、应用数据、系统账户和本机备份服务之间的关系，最终取得系统管理员权限。
-
-目标主机使用训练域名 `artificial.trytopwn.test`。请先将目标 IP 映射到该域名：
-
-```text
-<TARGET_IP> artificial.trytopwn.test
-```
-
-# 任务
-
-按顺序完成六个学习目标。每个阶段对应一个独立 Flag；后续阶段建立在前序访问能力之上。
+请分别核对模型服务、应用记录、系统账户和备份资料的访问权限，按下方六个目标提交 Flag。
 
 ```quiz
 title: 获取模型服务的会话密钥 Flag

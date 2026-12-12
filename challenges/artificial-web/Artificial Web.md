@@ -1,7 +1,7 @@
 ---
 category: Web Security
 tags:
-  - Deserialization
+  - Insecure Deserialization
 summary: 从一个公开的 AI 模型评估平台开始，检查模型加载与应用业务数据之间的安全边界。
 level: easy
 lab: artificial
