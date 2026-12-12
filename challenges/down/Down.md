@@ -1,5 +1,10 @@
 ---
-summary: 从网站检测功能入手，依次调查本地文件读取、远程执行、SSH 用户权限和 root 权限。
+category: Linux Privilege Escalation
+tags:
+  - LFI
+  - SSH
+  - Sudo
+summary: 网站可用性检测服务需要处理用户提交的地址。它能接触哪些主机资源？
 level: medium
 lab: down
 ---

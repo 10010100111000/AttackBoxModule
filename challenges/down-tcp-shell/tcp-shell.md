@@ -1,5 +1,8 @@
 ---
-summary: 调查 TCP 诊断功能中的参数处理问题，取得 Web 服务账户执行权限。
+category: Web Security
+tags:
+  - Command Injection
+summary: 核对网络诊断工具能否执行超出连通性检查范围的操作。
 level: medium
 lab: down
 ---

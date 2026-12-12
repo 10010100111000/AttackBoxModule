@@ -1,18 +1,13 @@
 ---
-summary: 调查真实 PSWM 密码库并通过 SSH 取得普通 Linux 用户权限。
+category: Linux Fundamentals
+tags:
+  - SSH
+summary: Down 的服务资料与普通账户的登录信息是否妥善隔离？
 level: medium
 lab: down
 ---
 
-# Credential Recovery
-
-## 场景
-
-你已发现目标运行 SSH，并存在其他本地用户的资料。请继续调查目标主机的密码存储方式。
-
-## 任务
-
-恢复本地用户的登录凭据，利用 SSH 登录并提交普通用户阶段的 User Flag。
+Down 的运维人员需要远程维护监测服务。请评估主机账户资料的保护情况，提交普通用户的 User Flag。
 
 ~~~quiz
 title: SSH User Flag

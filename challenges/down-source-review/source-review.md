@@ -1,5 +1,8 @@
 ---
-summary: 分析网站检测服务的 URL 处理行为，通过本地文件读取取得独立 Flag。
+category: Web Security
+tags:
+  - LFI
+summary: 检查网址检测服务能否接触不应公开的本地资料。
 level: easy
 lab: down
 ---
