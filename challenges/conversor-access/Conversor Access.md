@@ -1,14 +1,13 @@
 ---
 category: Linux Fundamentals
 tags:
-  - SQLite
   - SSH
-summary: "报告服务和主机账户分属不同职责，请确认应用侧访问是否影响普通用户的安全。"
+summary: 报告服务和主机账户分属不同职责，请确认应用侧访问是否影响普通用户的安全。
 level: medium
 lab: conversor
 ---
 
-本题接续 Conversor 的应用服务阶段。请从已经取得的应用访问继续核对主机资料与账户的保护范围，完成普通系统用户阶段的验证。
+Conversor 将用户提交的报告转换为可读文档。平台希望确认，报告处理服务是否能接触主机用户的私人资料。请提交普通系统用户的 Flag。
 
 ```quiz
 title: 获取主机普通用户的 Flag
