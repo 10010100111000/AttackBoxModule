@@ -1895,8 +1895,8 @@
         "service_pivot.db-service"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48905459064",
-      "note": "Funnel 0.1.0：提交 7341c3f 的工程 CI #48905459029 与网络 E2E #48905459064 已通过，固定发布 Flag、服务启动、网络边界、预期账户认证及数据库取旗均有运行证据。独立候选身份发现仍未覆盖；SSH 隧道为推荐教学路径，不要求排他性。人工验收保持 not_reviewed；新增测试以本次提交 CI 结果为准。详见 reports/funnel/review.md。",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48907548426",
+      "note": "Funnel 0.1.0：提交 9b4e0fb 的工程 CI #48907548440 与网络 E2E #48907548426 已通过，固定发布 Flag、服务启动、网络边界、预期账户认证及数据库取旗均有运行证据。独立候选身份发现仍未覆盖；SSH 隧道为推荐教学路径，不要求排他性。人工验收保持 not_reviewed；后续仅文档修订。详见 reports/funnel/review.md。",
       "variant_profile": {
         "technology": "vsftpd, OpenSSH, PostgreSQL",
         "initial_discovery": "FTP 邮件/策略",
@@ -1917,8 +1917,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/funnel-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48905459064",
-      "e2e_ci_commit": "7341c3f829bf8a9d8ec580b8ab90ad9b13d0fd73"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48907548426",
+      "e2e_ci_commit": "9b4e0fb13be468807eb9197e11a505928206e2a8"
     },
     {
       "id": "gavel",
