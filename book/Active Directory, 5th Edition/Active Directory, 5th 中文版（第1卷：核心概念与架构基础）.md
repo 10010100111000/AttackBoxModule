@@ -3492,53 +3492,57 @@ adfind -f "(objectClass=user)" -b "OU=USA,OU=People,DC=cohovines,DC=com"
 
 - **`LDAP_SERVER_DIRSYNC_OID` (1.2.840.113556.1.4.841)**
 
-  DirSync 是一项 LDAP 功能，允许您向 Active Directory 请求给定命名上下文( Naming Context )中自上次执行搜索以来发生更改的所有对象。更改通过服务器返回的 Cookie 进行跟踪。DirSync 控件仅返回修改过的属性。如果希望当对象的任何属性已修改时返回完整对象，并且运行的是 Windows Server 2012 或更高版本，请改用此控件的 `LDAP_SERVER_DIRSYNC_EX_OID` (1.2.840.113556.1.4.2090) 版本。Microsoft Forefront Identity Manager (FIM) 等应用程序使用 DirSync LDAP 功能来跟踪更改。有关此功能的详细信息，请参阅[此链接](http://bit.ly/11pKMDX)。
+  DirSync 是一种用于增量同步的 LDAP 控件，允许客户端查询某个命名上下文副本中自上次查询以来发生变化的对象。服务器通过不透明 Cookie 记录同步位置，客户端应保存并在下一次请求中回传该 Cookie。DirSync 用于监视整个 NC 副本，不能将搜索范围限定为 NC 内的任意子树。普通 DirSync 返回所请求属性中发生变化的属性值；Windows Server 2012 及更高版本还支持 `LDAP_SERVER_DIRSYNC_EX_OID`（`1.2.840.113556.1.4.2090`）。该扩展允许客户端在请求属性名后添加 `;dirSyncAlwaysReturn`，使对象因其他请求属性发生变化而入选时，也一并返回指定的未更改属性。它并不会无条件返回对象的所有属性。Microsoft Forefront Identity Manager（FIM）等同步应用会使用 DirSync 跟踪目录变化。参见 [Microsoft Learn：LDAP_SERVER_DIRSYNC_OID](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/2213a7f2-0a36-483c-b2a4-8574d53aa1e3) 和 [LDAP_SERVER_DIRSYNC_EX_OID](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/a568cbbe-5082-45ca-9427-0a6793646b89)。
 
 - **`LDAP_SERVER_DOMAIN_SCOPE_OID` (1.2.840.113556.1.4.1339)**
 
-  为确保域控制器不返回对其他服务器上存储的结果集的引用( Referral )，请在请求中包含此 LDAP 控件。
+  `LDAP_SERVER_DOMAIN_SCOPE_OID` 用于要求 DC 不生成 LDAP Referral，并将搜索限制在单个命名上下文内。它适用于应用程序希望自行处理跨域查询、而不希望服务器返回 Referral 的场景。
 
 - **`LDAP_SERVER_EXTENDED_DN_OID` (1.2.840.113556.1.4.529)**
 
-  启用此 LDAP 控件后，Active Directory 会将每个结果的 SID 和 `objectGUID` 作为结果集中对象 DN 的前缀返回。有关详细信息，请参阅[此链接](http://bit.ly/ZZKTUa)。
+  启用此控件后，Active Directory 会以扩展 DN 格式返回对象的可分辨名称，并在 DN 前附加该对象的 `objectGUID` 和 `objectSid` 信息。客户端可以据此在处理查询结果时获得更稳定的对象标识。有关格式和用法，请参阅[相关文档](http://bit.ly/ZZKTUa)。
 
 - **`LDAP_SERVER_GET_STATS_OID` (1.2.840.113556.1.4.970)**
 
-  这个极为实用的 LDAP 控件可指示 Active Directory 返回查询处理器将如何执行所请求搜索的统计信息,以及结果的性能统计信息。本章稍后会详细讨论此功能。
+  该控件要求 Active Directory 返回本次搜索的执行统计信息，例如使用的索引、访问的记录数和相关 I/O 指标。本章后面的“优化搜索”一节将进一步介绍如何使用这些数据分析查询性能。
 
 - **`LDAP_SERVER_NOTIFICATION_OID` (1.2.840.113556.1.4.528)**
 
-  指定此控件后,在请求的对象被修改之前,Active Directory 不会返回结果。这对于跟踪目录中特定对象的更改并对其做出响应很有用。有关详细信息,请参阅[此链接](http://bit.ly/YKqVeY)。
+  此控件用于注册异步目录更改通知。请求提交后，DC 不会立即返回最终结果；当搜索范围内的对象发生修改时，服务器会向客户端发送该对象的 SearchEntry 响应。需要注意，该控件的搜索筛选器受到限制，必须使用 `(objectClass=*)`；返回的属性是原请求指定的属性，不一定都是实际发生变化的属性。客户端不再需要通知时，应发送 LDAP Abandon 终止请求。参见 [Microsoft Learn：LDAP_SERVER_NOTIFICATION_OID](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f14f3610-ee22-4d07-8a24-1bf1466cba5f)。
 
 - **`LDAP_SERVER_RANGE_OPTION_OID` (1.2.840.113556.1.4.802)**
 
-  与前面提到的分页结果控件类似,通常您始终需要指定此控件。当您需要检索多值属性中超过域控制器( Domain Controller ,DC)默认返回的最大值数量的值时,可使用范围结果控件。您可以使用此 LDAP 控件的替代实现 `LDAP_SERVER_RANGE_RETRIEVAL_NOERR_OID` (1.2.840.113556.1.4.1948),以确保在请求的值超出可用数量时不返回错误。
+  `LDAP_SERVER_RANGE_OPTION_OID`（`1.2.840.113556.1.4.802`）与前面列出的控件不同：它本身并不是一个可附加到 LDAP 请求的扩展控件。该 OID 出现在 DC 的 RootDSE `supportedControl` 属性中，表示服务器支持对多值属性进行范围检索（Range Retrieval）。当多值属性的值数量超过单次响应限制时，客户端可以通过 `member;range=0-1499` 这类属性描述分批读取后续值。另一个真正的扩展控件 `LDAP_SERVER_RANGE_RETRIEVAL_NOERR_OID`（`1.2.840.113556.1.4.1948`）用于调整范围检索的边界行为：当请求的起始索引超出实际值数量时，服务器不返回相应错误。参见 [Microsoft Learn：LDAP_SERVER_RANGE_OPTION_OID](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/83fa0a7f-e3cb-48d9-be74-43c95f96ad45)。
 
 - **`LDAP_SERVER_SD_FLAGS_OID` (1.2.840.113556.1.4.801)**
 
-  此控件指定从 `ntSecurityDescriptor`（安全描述符）中读取哪些组成部分。安全描述符不仅包含 ACL，还包含所有者、主要组等信息。调用者是否有权读取所请求的部分，仍取决于相应的权限。
+  此控件用于指定从 `ntSecurityDescriptor`（安全描述符）中读取哪些组成部分，例如所有者（Owner）、主组（Primary Group）、DACL 和 SACL。控件只决定请求哪些部分，并不会绕过访问控制；调用者是否有权读取相应部分，仍取决于目录服务的权限检查。
 
 - **`LDAP_SERVER_SEARCH_OPTIONS_OID` (1.2.840.113556.1.4.1340)**
 
-  此通用控件最实用的功能称为*虚拟根*( phantom root )。虚拟根功能使您能够搜索全局编录( Global Catalog ,GC)上托管的所有命名上下文( Naming Context ,NC)(应用程序 NC 除外)。如果您的多域林具有互不相连的命名空间,可使用此控件一次性搜索所有域。在 AdFind 中,使用 *-pr* 开关启用此功能。
+  此控件提供的一个重要功能称为*虚拟根（Phantom Root）*。在搜索基点覆盖相应命名空间时，它允许客户端跨服务器承载的多个命名上下文执行搜索；用于查询整个林时，通常结合全局编录（Global Catalog，GC）使用。该功能可以跨越多个域的命名上下文，但不包括应用程序分区。对于具有不连续 DNS 命名空间的多域林，可以使用它一次搜索多个域。在 AdFind 中，可通过 `-pr` 开关启用此功能。
 
 - **`LDAP_SERVER_SHOW_DELETED_OID` (1.2.840.113556.1.4.417)**
 
-此控件指示域控制器将已删除对象和墓碑包含在结果集中。如果已启用活动目录回收站，则仅包含当前可恢复的对象。若要包含已从回收站移出的对象，还必须包含 `LDAP_SERVER_SHOW_RECYCLED_OID` (1.2.840.113556.1.4.2064) 控件。活动目录对已停用的链接值（指向回收站中对象的链接）的处理方式有所不同。如果希望在结果中包含已停用的链接，请添加 `LDAP_SERVER_SHOW_DEACTIVATED_LINK_OID` (1.2.840.113556.1.4.2065) 控件。若要在 AdFind 中包含已删除对象，请追加 *-showdel* 开关。如果还希望包含已从回收站移出的对象，请同时追加 -showrecycled 开关。若要包含已停用的链接，请追加 *-showdelobjlinks*。
+此控件要求 DC 在搜索结果中包含已删除对象和墓碑。启用 Active Directory 回收站后，单独使用该控件通常只会包含当前仍可恢复的已删除对象。若要包含已从回收站移出的回收对象，还需要加入 `LDAP_SERVER_SHOW_RECYCLED_OID`（`1.2.840.113556.1.4.2064`）。已停用的链接值（例如指向已删除对象的成员关系）需要额外使用 `LDAP_SERVER_SHOW_DEACTIVATED_LINK_OID`（`1.2.840.113556.1.4.2065`）。在 AdFind 中，`-showdel` 用于包含已删除对象；`-showrecycled` 用于包含回收对象；`-showdelobjlinks` 用于包含已停用的链接值。
 
 - **`LDAP_SERVER_SORT_OID` (1.2.840.113556.1.4.473)**
 
-  此控件指示服务器在返回结果集之前，基于某一属性对结果进行排序。您可以使用 *-sort* 和 *-rsort*（反向排序）参数，通过 AdFind 请求对搜索结果进行排序。[本文档](http://bit.ly/Y49LNX)提供了关于排序的更多详细信息，特别是关于结果集的语言特定排序以及日语域控制器上的语音排序功能。警告当排序所依据的属性未编制索引时，服务器端排序需要在活动目录数据库中使用临时表。临时表的大小有限。因此，对包含未索引属性的大型结果集进行服务器端排序，很可能因临时表的大小限制而失败。
+  此控件要求服务器在返回结果前，按指定属性对结果集排序。AdFind 可以使用 `-sort` 和 `-rsort`（反向排序）参数请求服务器端排序。[相关文档](http://bit.ly/Y49LNX)还介绍了语言相关的排序规则，以及日语域控制器上的语音排序行为。**注意：**如果排序属性未建立索引，服务器端排序可能需要在 AD 数据库中创建临时结果表。临时表受到查询策略限制，因此对大型结果集按未索引属性排序，可能因临时表容量不足而失败。
 
 - **`LDAP_CONTROL_VLVREQUEST` (2.16.840.1.113730.3.4.9)**
 
-  虚拟列表视图（ Virtual List View ，VLV）搜索适用于以类似于滚动浏览通讯簿或电话簿的格式分页浏览的大型搜索。事实上，某些版本的 Microsoft Exchange 使用 VLV 来构建电子邮件客户端中显示的通讯簿。有关详细信息，请参阅[此链接](http://bit.ly/Z7Y1sw)。
+  虚拟列表视图（Virtual List View，VLV）适用于大型有序结果集的窗口化浏览。客户端可以请求排序结果中的某一位置附近的一段记录，而不必一次性接收整个结果集。某些版本的 Microsoft Exchange 曾使用 VLV 为邮件客户端提供通讯簿浏览功能。有关详细信息，请参阅[此链接](http://bit.ly/Z7Y1sw)。
 
 - **`LDAP_SERVER_ASQ_OID` (1.2.840.113556.1.4.1504)**
 
-  当您希望基于链接属性的值执行查询时，属性范围查询（ Attribute Scoped Query ，ASQ）非常有用。例如，您可能希望返回名为 *All Users* 的组中的所有成员用户。您可以使用 AdFind 通过以下语法实现此目的：` adfind -asq member -b "cn=All Users,ou=Groups,dc=cohovines,dc=com"   -f "objectClass=user"`
+  属性范围查询（Attribute Scoped Query，ASQ）适用于沿着某个对象的链接属性值继续查询。例如，要返回名为 `All Users` 的组中符合条件的用户对象，可以将该组 DN 作为搜索基点，并指定 `member` 属性作为 ASQ 属性。AdFind 示例：
 
-对于前文列表中未借助 AdFind 演示的 LDAP 控件( LDAP Control ),可以改用 LDP 来测试其中的许多控件。大多数情况下,请依次单击"浏览"( Browse )→"搜索"( Search ),然后单击"选项"( Options )。在"选项"界面中单击"控件"( Controls ),如图 7-5 所示。在屏幕左侧完成控件的配置后,单击"登记"( Check In )按钮即可将该控件添加到请求中。虚拟列表视图( Virtual List View ,VLV)搜索可通过"浏览"( Browse )→"虚拟列表视图"( Virtual List View )下的专用 VLV 选项来执行。
+```shell
+adfind -asq member -b "cn=All Users,ou=Groups,dc=cohovines,dc=com" -f "objectClass=user"
+```
+
+对于前文没有通过 AdFind 演示的 LDAP 控件，可以使用 LDP 测试其中许多功能。通常依次选择“Browse”→“Search”，再单击“Options”，并在对话框中打开“Controls”页面，如图 7-5 所示。配置所需控件后，单击“Check In”将其加入当前搜索请求。虚拟列表视图（Virtual List View，VLV）搜索则可通过“Browse”→“Virtual List View”下的专用选项执行。
 
 
 
