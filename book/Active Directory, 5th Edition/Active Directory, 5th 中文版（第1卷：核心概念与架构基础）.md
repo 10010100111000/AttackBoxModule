@@ -1480,9 +1480,9 @@ Active Directory Lightweight Directory Services（AD LDS）为管理员提供了
 
 ### 4.5. 小结
 
-本章介绍了如何在较高层面上将对象分组为命名上下文( Naming Context ,NC)和应用程序分区( Application Partition )，并将它们用作复制边界( Replication Boundary )。域 NC 包含特定于域的数据，例如用户、组和计算机。配置 NC 包含林范围的配置数据，例如站点拓扑( Site Topology )对象以及表示命名上下文和应用程序分区的对象。架构 NC 包含所有架构对象( Schema Object )，这些对象定义了数据在 Active Directory 中的结构化和表示方式。
+本章介绍了 Active Directory 如何通过命名上下文（Naming Context，NC）和应用程序分区组织目录数据，并将它们作为复制边界（Replication Boundary）。域 NC 保存特定域的数据，例如用户、组和计算机对象；配置 NC 保存林范围的配置信息，例如站点拓扑对象，以及用于描述命名上下文和应用程序分区的对象；架构 NC 则保存定义 Active Directory 数据结构的架构对象（Schema Object）。
 
-应用程序分区为管理员提供了一种定义自己的对象分组以及后续复制边界的方式。由于应用程序分区能让您更好地控制哪些域控制器( Domain Controller ,DC )复制数据，AD 集成 DNS 区域( AD-integrated DNS Zone )的 DNS 数据存储是使用应用程序分区的经典示例。动态对象( Dynamic Object )允许您创建具有生存时间( Time To Live ,TTL)值的对象。TTL 过期后，Active Directory 会自动删除该对象。
+应用程序分区允许管理员定义自定义目录数据集合，并控制哪些域控制器（Domain Controller，DC）承载和复制这些数据。AD 集成 DNS 区域（AD-integrated DNS Zone）就是应用程序分区的典型应用。动态对象（Dynamic Object）则允许为目录对象设置生存时间（Time to Live，TTL）；TTL 到期后，Active Directory 会自动删除相应对象。
 
 ---
 
