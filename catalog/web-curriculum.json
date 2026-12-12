@@ -450,15 +450,6 @@
         "confidence": "real_browser_and_traversal_verified_flag_chain_pending"
       },
       "skill_mapping_stage": "ci_baked_versioned_private_file_flag_single_instance_stored_markdown_xss_browser_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/alert.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46174585608",
@@ -496,15 +487,6 @@
         "incremental_learning_value": "真实 HDF5 反序列化与备份管理平台的 JWT、快照恢复和命令执行边界",
         "confidence": "Six-stage independent-player full-chain E2E passed in CI #47383536316."
       },
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/artificial-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47383536316",
@@ -540,15 +522,6 @@
         "confidence": "source_and_original_writeup_reviewed_e2e_pending"
       },
       "skill_mapping_stage": "real_php72_strcmp_array_bypass_unrestricted_upload_ssh_credential_reuse_sudo_find_e2e_verified",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/base-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46022242878",
@@ -579,15 +552,6 @@
         "confidence": "from_repository_readme_or_existing_tests"
       },
       "skill_mapping_stage": "ci_baked_versioned_user_root_flags_phpbash_and_root_cron_full_chain_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/bashed-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46172107125",
@@ -618,15 +582,6 @@
         "confidence": "from_repository_readme_or_existing_tests"
       },
       "skill_mapping_stage": "real_handlebars_object_access_rce_e2e_verified",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/bike.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48716516173",
@@ -670,15 +625,6 @@
         "confidence": "original_v17_continuous_web_to_ssh_to_root_full_chain_ci_passed"
       },
       "skill_mapping_stage": "continuous_native_cms_rce_credential_reuse_ssh_suid_root_full_chain_ci_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/boardlight-lab.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47132270054",
@@ -722,15 +668,6 @@
         "confidence": "single_target_baked_versioned_flags_and_full_chain_e2e_passed"
       },
       "skill_mapping_stage": "authentic_php_simplexml_xxe_php_filter_ssh_and_sudo_python_eval_single_instance_e2e_verified_with_baked_flags",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/bountyhunter-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46288465048",
@@ -763,15 +700,6 @@
         "confidence": "from_repository_readme_or_existing_tests"
       },
       "skill_mapping_stage": "authentic_idor_pcap_ftp_ssh_and_python_cap_setuid_single_instance_e2e_verified",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/cap-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46066988029",
@@ -825,15 +753,6 @@
         "confidence": "dedicated_independent_network_full_chain_four_flag_ci_passed;original_portal_source_unpublished;component_version_and_admin_trigger_reconstruction_boundaries_documented"
       },
       "skill_mapping_stage": "full_independent_player_path_verified_all_four_versioned_flags",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/caption-lab.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47700382224",
@@ -892,15 +811,6 @@
         "incremental_learning_value": "把 Stored XSS、SQLite 多语句文件写入、日志凭据泄露与真实内部 Gitea 漏洞串成单靶机连续链",
         "confidence": "Dedicated full-chain player-side CI passed on main commit 16c37fad."
       },
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/cat-lab.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47426870173",
@@ -932,15 +842,6 @@
         "confidence": "Public HTB writeups and upstream advisories informed the reconstruction. Runtime/source differences are pinned in source-lock.json; the complete independent player chain and normal business passed dedicated Lab CI."
       },
       "skill_mapping_stage": "not_started",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/chemistry-e2e.yml",
       "e2e_ci_type": "dedicated_lab_full_chain",
@@ -988,15 +889,6 @@
         "confidence": "independent_real_http_user_ssh_sudo_backy_root_flag_full_chain_e2e_passed"
       },
       "skill_mapping_stage": "full_independent_player_path_verified",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/code-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47005600517",
@@ -1047,15 +939,6 @@
         "confidence": "independent_real_http_js2py_sqlite_ssh_npbackup_root_flag_full_chain_e2e_passed"
       },
       "skill_mapping_stage": "full_independent_player_path_verified",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/codeparttwo-acceptance.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47489640731",
@@ -1110,15 +993,6 @@
         "confidence": "Merged to main as c9e37cf8eae1b83e8b97974ffa0b427bcb236884. PR-head player E2E https://github.com/10010100111000/AttackBoxModule/actions/runs/47564442575, Smoke https://github.com/10010100111000/AttackBoxModule/actions/runs/47564442523, Root acceptance https://github.com/10010100111000/AttackBoxModule/actions/runs/47564442553, Web curriculum https://github.com/10010100111000/AttackBoxModule/actions/runs/47564809585, Writeup consistency https://github.com/10010100111000/AttackBoxModule/actions/runs/47564809633, and GHCR publish https://github.com/10010100111000/AttackBoxModule/actions/runs/47564809692 all passed."
       },
       "skill_mapping_stage": "full_chain_ci_passed; vm2 runtime sandbox escape, SQLite-to-SSH credential pivot, and sudo backup credential-reuse path",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/codify-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47564442575",
@@ -1161,15 +1035,6 @@
         "confidence": "Web and SSH/User checkpoints reached in independent CI; Root unverified and no longer offered"
       },
       "skill_mapping_stage": "web_and_user_active_root_deferred",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47198016385",
       "e2e_ci_commit": "4ffbc882095033688e50234649a229d4ac11b4c6",
@@ -1208,15 +1073,6 @@
         "confidence": "source_verified_genuine_4_stage_ci_passed"
       },
       "skill_mapping_stage": "four_flag_five_challenge_real_native_services_full_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/cronos-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46963748238",
@@ -1264,15 +1120,6 @@
         "confidence": "single_instance_real_browser_e2e_verified"
       },
       "skill_mapping_stage": "ci_baked_versioned_browser_cookie_flag_single_instance_real_browser_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/cursed-stale-policy.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46173478010",
@@ -1307,15 +1154,6 @@
         "attack_path": "Guest ticket alias -> Mattermost email verification -> Internal channel -> SSH maildeliverer -> MariaDB bcrypt -> su root",
         "incremental_learning_value": "以真实业务邮件投递和工单线程暴露为核心，而非单一 CVE；练习身份信任、邮件与 Linux 凭据边界",
         "confidence": "Final PR-head three-stage player-side E2E passed in CI #47203155375."
-      },
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/delivery-e2e.yml",
@@ -1352,15 +1190,6 @@
         "confidence": "upstream_cve_and_joomla_source_verified_e2e_pending"
       },
       "skill_mapping_stage": "real_joomla_cve_2023_23752_admin_template_editor_web_flag_e2e_verified",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/devvortex-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46017292203",
@@ -1394,15 +1223,6 @@
         "confidence": "verified_by_independent_black_box_ci"
       },
       "skill_mapping_stage": "single_instance_django_1_11_4_postgresql_editorial_chromium_xss_flag_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/django-debug-xss-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46239409374",
@@ -1437,9 +1257,6 @@
         "attack_path": "Historical Git settings -> real CMS administrator -> native module installer -> SSH account -> sudo Bee Root"
       },
       "skill_mapping_stage": "validated_stage_based_network_e2e",
-      "manual_validation": {
-        "status": "not_reviewed"
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/dog-stages.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46993663461",
@@ -1491,15 +1308,6 @@
         "confidence": "four_stage_independent_network_full_chain_e2e_passed"
       },
       "skill_mapping_stage": "four_flag_five_challenges_real_single_target_full_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46957566005",
       "e2e_ci_commit": "0eb0077ef8bb2d0e6db0e2427f058efac0cbd654",
@@ -1541,15 +1349,6 @@
         "confidence": "from_repository_readme_or_existing_tests"
       },
       "skill_mapping_stage": "two_instance_independent_ssrf_ssh_gitpython_root_e2e_verified",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/editorial-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46053249839",
@@ -1592,15 +1391,6 @@
         "confidence": "real_laravel_and_unisharp_components;single_target_independent_attacker_full_chain_e2e_passed;versioned_web_user_root_flags_synced;original_unisharp_patch_unconfirmed"
       },
       "skill_mapping_stage": "laravel_preprod_auth_bypass_unisharp_upload_php_rce_gpg_ssh_bash_env_root_single_target_full_chain_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/environment-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46688468671",
@@ -1649,15 +1439,6 @@
         "confidence": "independent_stage_ci_verified_not_continuous_full_chain"
       },
       "skill_mapping_stage": "segmented_five_target_ci_and_web_ssh2_root_cron_mechanism_verified",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "ci_smoke_workflow": ".github/workflows/era-smoke.yml",
       "challenge_slugs": [
@@ -1712,15 +1493,6 @@
         "incremental_learning_value": "在真实 CMS Mass Assignment、受保护的配置凭据读取、S3 对象枚举、SSH 私钥离线口令恢复与 Facter 特权扩展机制之间建立可验证的阶段链；同一 Linux Docker 目标提供三个真实 Flag 和七道阶段问答，不涉及容器逃逸。",
         "confidence": "Facts 1.1.0 three-Flag Web-to-Root independent player E2E passed in run 47930025452: the protected CMS filesystem setting returned the exact CMS Admin Flag, the same value authenticated to MinIO, and the player retrieved the User and Root Flags. Ordinary CMS account access to filesystem settings was denied."
       },
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/facts-e2e.yml",
       "e2e_ci_type": "dedicated_lab_full_chain",
@@ -1772,15 +1544,6 @@
         "confidence": "four_stage_single_target_real_ssrf_ftp_ssh_pdb_full_e2e_passed"
       },
       "skill_mapping_stage": "four_distinct_flag_stages_and_five_challenge_mappings_full_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/forge-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46298078823",
@@ -1825,15 +1588,6 @@
         "confidence": "Full CI #92 passed on the synchronized PR head: independent non-root player E2E retrieves both exact Flags, the Root Flag value matches the immutable Manifest, the TensorFlow 2.6.4 patched-source negative control passes, and normal business plus restart persistence pass. Original custom Flask source remains a disclosed reconstruction boundary."
       },
       "skill_mapping_stage": "host_header_reset_poisoning_admin_cache_deception_ssh_credential_chain_tensorflow_root_full_chain_player_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/forgot-build.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48474124125",
@@ -1906,15 +1660,6 @@
         "confidence": "from_repository_readme_or_existing_tests"
       },
       "skill_mapping_stage": "reviewed_outside_web_academy_scope",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/funnel-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48907548426",
@@ -1952,15 +1697,6 @@
         "confidence": "independent_four_flag_e2e_passed_original_native_elf_reconstructed"
       },
       "skill_mapping_stage": "verified_four_flag_lab_skill_mapping",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46954403407",
       "e2e_ci_commit": "c9ed54a0f77da212956569d256e3f7b2deffb1f9",
@@ -1997,15 +1733,6 @@
         "confidence": "repository_implementation_reviewed_e2e_pending"
       },
       "skill_mapping_stage": "real_sqlite_login_sqli_hash_recovery_stored_jinja2_rce_e2e_verified",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/goodgames-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46011059390",
@@ -2052,15 +1779,6 @@
         "confidence": "Seven exact Flags passed in one uninterrupted independent non-root network-client full-chain E2E. The same CI run also passed normal business, lecturer course isolation, real browser review, restart persistence, service package pins, privilege-boundary smoke and vulnerable/patched PhpSpreadsheet controls."
       },
       "skill_mapping_stage": "full_chain_e2e",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/guardian-smoke.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48360842517",
@@ -2154,15 +1872,6 @@
         "incremental_learning_value": "同一社交网络应用串联模板注入、缓存反序列化、密钥口令恢复与历史数据库快照取证",
         "confidence": "Five-stage isolated player-path acceptance passed in CI #47416236959."
       },
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/hacknet-player-path.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47416236959",
@@ -2200,15 +1909,6 @@
         "attack_path": "Webhook redirect SSRF -> Gogs SQLi -> PBKDF2 -> SSH susanne -> task row tampering -> root scheduler file read -> SSH root",
         "incremental_learning_value": "将 SSRF 与真实内部 Git 服务 SQLi、凭据恢复及 Root 计划任务数据边界组合",
         "confidence": "Three-Flag complete player-side E2E passed in final PR CI #47169934468."
-      },
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/health-e2e.yml",
@@ -2249,15 +1949,6 @@
         "confidence": "engineering_runtime_ci_passed_player_side_full_chain_pending"
       },
       "skill_mapping_stage": "implemented_components_player_chain_e2e_pending",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "configured",
       "e2e_ci_workflow": ".github/workflows/horizontall-lab.yml",
       "e2e_ci_evidence": "",
@@ -2300,15 +1991,6 @@
         "confidence": "single_target_real_chromium_blind_xss_command_injection_sudo_relative_path_full_e2e_passed"
       },
       "skill_mapping_stage": "real_user_agent_stored_xss_persistent_admin_browser_command_injection_sudo_relative_path_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/headless-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46292674223",
@@ -2345,15 +2027,6 @@
         "attack_path": "Stored XSS -> admin session -> log traversal -> ImageMagick command injection -> backup credential recovery -> mark -> root cron",
         "incremental_learning_value": "将浏览器受害者、路径遍历、图像处理命令注入和本地计划任务串联在单目标中",
         "confidence": "Three-Flag player-side full-chain E2E passed in CI #47198016202."
-      },
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/imagery-e2e.yml",
@@ -2392,15 +2065,6 @@
         "confidence": "single_target_real_lfi_spring_function_3_2_2_cve_2022_22963_rce_flag_e2e_passed"
       },
       "skill_mapping_stage": "single_target_urlresource_lfi_spring_function_spel_rce_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/inject-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46286769401",
@@ -2446,15 +2110,6 @@
         "confidence": "public_writeups_cross_checked; real SQLite and SHA-256 path independently E2E verified"
       },
       "skill_mapping_stage": "real_sqlite_conditional_error_sha256_length_extension_admin_log_traversal_e2e_verified",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/intense-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46028110921",
@@ -2499,15 +2154,6 @@
         "incremental_learning_value": "A realistic invoice and inventory workflow with three distinct object/tenant and role authorization failures, all exercised through normal business pages and persistent records.",
         "confidence": "MIT upstream pinned; one-target Docker build, startup/health, normal business and three staged real-HTTP Flag checks passed; a small desktop Chromium smoke test verified core seller/admin pages and invoice controls with no first-party HTTP or JavaScript errors."
       },
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_type": "dedicated_lab_segmented"
     },
     {
@@ -2539,15 +2185,6 @@
         "confidence": "from_repository_readme_or_existing_tests"
       },
       "skill_mapping_stage": "ci_baked_versioned_user_root_flags_nibbleblog_upload_and_sudo_monitor_full_chain_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/nibbles-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48882541998",
@@ -2593,15 +2230,6 @@
         "confidence": "four_distinct_flags_real_network_only_full_chain_e2e_passed"
       },
       "skill_mapping_stage": "four_stage_idor_shell_injection_ssh_ispconfig_full_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/nocturnal-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46938711430",
@@ -2648,15 +2276,6 @@
         "confidence": "independent_full_web_chain_ci_verified"
       },
       "skill_mapping_stage": "single_instance_three_flag_nosql_xxe_deserialization_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/nodeblog-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46243830114",
@@ -2720,16 +2339,7 @@
         "confidence": "Full three-stage player path, normal application workflows and Flag access boundaries verified by dedicated GitHub Actions",
         "incremental_learning_value": "将两个真实 OAuth CSRF 信任缺陷、OAuth 资源接口中的 SSH 私钥泄露、双身份 SSH 跳转、uWSGI Unix Socket 权限边界和 root-owned D-Bus Shell 注入串成一条可验证的权限链；与普通单点 OAuth 登录绕过题不同，重点是账户关联、授权确认、凭据暴露和本机 IPC 的连续信任边界。"
       },
-      "note": "Three cumulative Challenges cover Web, User and Root Flags. Full player path and normal Consumer/Authorization workflows, including static CSS delivery, passed in Run #85. The root stage ends at target-container UID 0; no Worker-host interfaces are exposed.",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      }
+      "note": "Three cumulative Challenges cover Web, User and Root Flags. Full player path and normal Consumer/Authorization workflows, including static CSS delivery, passed in Run #85. The root stage ends at target-container UID 0; no Worker-host interfaces are exposed."
     },
     {
       "id": "openadmin",
@@ -2760,15 +2370,6 @@
         "confidence": "single_target_independent_nonroot_full_chain_e2e_passed; two immutable image-baked flags; internal app source behavior reconstructed and disclosed; manual review pending"
       },
       "skill_mapping_stage": "single_instance_real_xajax_to_nano_root_full_chain_e2e_passed_release_0.1.0",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/openadmin-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47614719300",
@@ -2807,15 +2408,6 @@
         "attack_path": "Roundcube CVE RCE -> Jacob Session decrypt -> mailbox -> SSH Jacob -> below symlink -> Root",
         "incremental_learning_value": "把 Webmail Session、邮件协议与 Linux sudo 文件权限漏洞串成真实四阶段攻击链",
         "confidence": "Required PR-head player-side chain and main GHCR publication both passed."
-      },
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/outbound-lab.yml",
@@ -2876,15 +2468,6 @@
         "confidence": "Dedicated isolated non-root player E2E passed all four versioned Flags and authorization negative controls; exact vulnerable FFmpeg source and reconstruction boundaries are locked."
       },
       "skill_mapping_stage": "independent_four_flag_player_path_and_authorization_negative_controls_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/overgraph.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48174360253",
@@ -2938,15 +2521,6 @@
         "confidence": "from_repository_readme_or_existing_tests"
       },
       "skill_mapping_stage": "single_instance_real_zoneMinder_sqli_http_udf_root_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/pebbles-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46186287508",
@@ -2985,15 +2559,6 @@
         "confidence": "Public vulnerable route logic reconstructed from the complete 0xdf source listing; dedicated full-chain E2E passed in CI run 47165013073. Ordinary public pages are functional reconstructions, not claimed pixel-identical. The CI Susan hash uses a documented short policy-conforming fixture."
       },
       "skill_mapping_stage": "dedicated_full_chain_ci_passed_http_ssti_to_hashcat_ssh_sudo_root",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/perfection-lab.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47167560639",
@@ -3033,15 +2598,6 @@
         "confidence": "from_repository_readme_or_existing_tests"
       },
       "skill_mapping_stage": "single_instance_real_imageMagick_command_injection_sudo_setenv_path_root_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/photobomb-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46189363495",
@@ -3090,15 +2646,6 @@
         "incremental_learning_value": "Combines blind OOB XXE, offline recovery of an Apache APR1 credential, Redis Session tampering, PHP Filter Chain, a real FastCGI Pool identity boundary and a Node.js server-side child_process Gadget in one connected business scenario.",
         "confidence": "dedicated_full_player_path_e2e_passed_reconstruction_boundaries_documented"
       },
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/pollution-player-path.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47629330176",
@@ -3140,15 +2687,6 @@
         "confidence": "source_verified"
       },
       "skill_mapping_stage": "real_pdfkit_cve_2022_25765_rce_e2e_verified",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/precious-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45902207628",
@@ -3184,15 +2722,6 @@
         "confidence": "independent_four_stage_full_chain_e2e_passed"
       },
       "skill_mapping_stage": "validated_by_dedicated_full_chain_e2e",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/previous-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47154889678",
@@ -3238,15 +2767,6 @@
         "service_pivot.ssh-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/previse-e2e.yml",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48519024513",
@@ -3295,15 +2815,6 @@
         "confidence": "Final PR-head acceptance CI #47932664903 passed all three player-side Flags, desktop Chromium business/authorization smoke, restart replay/persistence and the pac4j-jwt 6.3.3 patched rejection control. PR #258 is merged to main; GHCR 1.0.0 images were published by main workflow #47978302542."
       },
       "skill_mapping_stage": "three_flag_raw_claims_jwe_credential_reuse_ssh_ca_root_player_e2e_and_chromium_smoke_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/principal-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47932664903",
@@ -3370,15 +2881,6 @@
         "confidence": "implementation_and_dedicated_full_chain_ci_verified; versioned_flags_1.1.0_prepared_and_validated; image_not_published"
       },
       "skill_mapping_stage": "race_web_and_linux_privesc_challenges_full_chain_ci_passed_versioned_flags_1.1.0",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/lab-images.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46481105348;https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699;https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422;https://github.com/10010100111000/AttackBoxModule/actions/runs/47574027090",
@@ -3428,15 +2930,6 @@
         "confidence": "Dedicated User-only full-chain E2E passed on the final merged PR candidate, including normal dashboard workflows and immutable User Flag verification; the original Root stage is intentionally excluded. Main GHCR image published."
       },
       "skill_mapping_stage": "full_user_stage_chain_e2e_passed; original_root_stage_excluded",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/sau-user-stage.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47487340876",
@@ -3489,15 +2982,6 @@
         "confidence": "Versioned release 0.1.0 and all three baked Flags passed the dedicated single-target E2E. Original PrestaShop package, Go ELF and /root/c.sh source remain reconstruction boundaries."
       },
       "skill_mapping_stage": "cookie_union_sql_injection_hash_recovery_ssh_ipython_cross_user_startup_redis_lua_sandbox_escape_three_versioned_flags_full_chain_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/shared-feasibility.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47617917491",
@@ -3551,15 +3035,6 @@
         "confidence": "from_repository_readme_or_existing_tests"
       },
       "skill_mapping_stage": "ci_baked_versioned_user_root_flags_shellshock_and_sudo_perl_full_chain_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/shocker-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46171387248",
@@ -3597,15 +3072,6 @@
         "confidence": "single_instance_baked_database_flag_http_websocket_e2e_passed"
       },
       "skill_mapping_stage": "single_instance_static_database_flag_websocket_boolean_blind_sqli_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/soccer-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46252880451",
@@ -3648,15 +3114,6 @@
         "confidence": "Full PR-head player-side E2E, normal dating-site business flows and restart persistence passed in CI #47481558452."
       },
       "skill_mapping_stage": "validated_by_dedicated_full_chain_e2e",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47482320587",
       "e2e_ci_commit": "b6305003476e813fcdeddb820b1e4326ce085cb6",
@@ -3703,15 +3160,6 @@
         "incremental_learning_value": "真实 Struts 文件上传漏洞与 sudo tcpdump 权限边界；目前按分阶段验证记录，不把独立阶段冒称完整链",
         "confidence": "Independent Web, SSH and tcpdump Root stage checks passed; one uninterrupted chain is not yet verified."
       },
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "configured",
       "e2e_ci_workflow": ".github/workflows/strutted-lab.yml",
       "e2e_ci_evidence": "",
@@ -3747,15 +3195,6 @@
         "attack_path": "public deployment metadata -> booking absolute-path file read -> protected reconciliation archive / Archive Flag -> live Gitea SQLite -> PBKDF2 recovery -> authenticated private ops-runbook / Gitea Flag -> SSH developer / User Flag -> root cron + ImageMagick AppImage CVE-2024-41817 / Root Flag",
         "incremental_learning_value": "Four progressive objectives: absolute-path traversal into a sensitive business archive; live SQLite credential extraction and Gitea PBKDF2 recovery; authenticated private repository access and cross-service credential reuse; SSH user access; AppImage dynamic-library search-path privilege escalation.",
         "confidence": "Four-stage independent player-path E2E passed in CI #47922586595 from UID 65534 with zero effective capabilities and no-new-privileges, including exact Archive, Gitea, User and Root Flag comparisons against immutable Manifest 0.2.0; target restart and persistence checks passed."
-      },
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/titanic-e2e.yml",
@@ -3830,15 +3269,6 @@
         "confidence": "single_target_four_challenge_four_flag_full_chain_e2e_passed"
       },
       "skill_mapping_stage": "single_target_four_flag_dns_sqli_load_file_lfi_ssh_fail2ban_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/trick-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46258786402",
@@ -3871,15 +3301,6 @@
         "confidence": "original_upstream_php_ui_and_independent_ssh_user_mosh_udp_root_stage_flag_reads_verified_full_discovery_chain_unverified"
       },
       "skill_mapping_stage": "native_service_smoke_and_both_independent_stage_flag_reads_verified_full_attack_chain_not_replayed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "configured",
       "e2e_ci_workflow": ".github/workflows/underpass-e2e.yml",
       "e2e_ci_evidence": "",
@@ -3936,15 +3357,6 @@
         "confidence": "from_repository_readme_or_existing_tests"
       },
       "skill_mapping_stage": "three_reused_challenges_union_sqli_file_ssh_http_header_sudo_single_instance_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/union-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46232965382",
@@ -3990,15 +3402,6 @@
         "confidence": "independent_full_chain_ci_verified"
       },
       "skill_mapping_stage": "ci_baked_versioned_database_user_root_flags_full_chain_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/usage-release.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46166974469",
@@ -4035,15 +3438,6 @@
         "confidence": "from_repository_readme_or_existing_tests"
       },
       "skill_mapping_stage": "single_instance_second_order_sqli_mariadb_file_php_fpm_native_su_root_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/validation-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46192146157",
@@ -4076,15 +3470,6 @@
         "confidence": "real_browser_and_black_box_player_to_flag_ci_verified"
       },
       "skill_mapping_stage": "single_instance_wondercms_3_4_2_admin_browser_xss_flag_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/wondercms-xss-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46241549046",
@@ -4126,15 +3511,6 @@
         "confidence": "full_single_container_player_path_four_flags_verified"
       },
       "skill_mapping_stage": "four_flag_independent_http_and_ssh_player_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/yummy-validation.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47884892789",
@@ -4187,15 +3563,6 @@
         "confidence": "single_instance_three_challenge_e2e_passed"
       },
       "skill_mapping_stage": "single_instance_three_challenge_archive_disclosure_sqli_file_to_execution_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/zipping-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
@@ -4236,15 +3603,6 @@
         "confidence": "Post-main-sync dedicated full-chain player E2E, normal font generation, Portal browser acceptance and exact Flag consistency passed in CI #48536409886."
       },
       "skill_mapping_stage": "post_main_sync_player_http_ssh_full_chain_e2e_and_browser_acceptance_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/variatype-lab.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48536409886",
