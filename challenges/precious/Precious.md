@@ -1,5 +1,8 @@
 ---
-summary: "网页转 PDF 服务为访客生成文件，请确认这项处理业务的访问范围。"
+category: Web Security
+tags:
+  - Command Injection
+summary: 网页转 PDF 服务为访客生成文件，请确认这项处理业务的访问范围。
 level: easy
 lab: precious
 ---
