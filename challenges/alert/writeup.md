@@ -78,7 +78,7 @@ PY
 $ python3 listener.py
 ~~~
 
-在另一个攻击沙箱终端中设置接收端地址：
+在运行上传与 Contact 请求的攻击沙箱终端中设置接收端地址（需要与 listener.py 所在终端分开时，可在两个终端分别设置相同的 CALLBACK_IP）：
 
 ~~~bash
 $ export CALLBACK_IP="<ATTACKBOX_VPN_IP>"
