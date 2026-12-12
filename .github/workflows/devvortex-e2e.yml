@@ -30,7 +30,7 @@ jobs:
           flag = manifest["flag"]
           assert manifest.get("version") == version, "release pointer and Manifest version differ"
           assert manifest.get("format") == "TTP{16-lowercase-base32}"
-          assert re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", flag)
+          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
           assert (root / "labs/devvortex/flags/user.txt").read_text().strip() == flag, "target Flag seed differs from Manifest"
           challenge = (root / "challenges/devvortex/Devvortex.md").read_text()
           assert challenge.count(f'answer: "{flag}"') == 1, "Challenge Flag answer differs from Manifest"
