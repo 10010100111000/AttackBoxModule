@@ -358,6 +358,26 @@ FSMO 角色可以在符合条件的域控制器之间正常转移（Transfer）�
 
 如果原角色持有者无法恢复或正常转移角色，可以在确认有必要的情况下夺取（Seize）FSMO 角色。夺取前应考虑原 DC 的故障状态与恢复方案，避免两个服务器同时按照旧的角色归属执行单主机操作。对于永久故障并被移除的 DC，应进行元数据清理，并在需要时重新部署，而不是直接将其恢复为原有状态。有关角色夺取的详细过程，请参阅第 18 章。
 
+##### 补充原理：FSMO 不可用究竟影响什么
+
+FSMO 是用于协调特定目录操作的角色，不是普通 LDAP 查询、Kerberos 票据签发或每一次目录写入的中央入口。理解某个角色暂时不可用时的影响，应先判断当前操作是否依赖该角色、是否已有可用的本地状态，以及其他 DC 是否仍然健康。
+
+| 角色 | 暂时不可用时的主要影响 |
+| --- | --- |
+| Schema Master | 需要更新架构的操作无法正常完成 |
+| Domain Naming Master | 增删域、部分目录分区管理操作受到影响 |
+| RID Master | DC 无法申请新的 RID 分配块；已有可用 RID 时通常仍可创建安全主体 |
+| PDC Emulator | 密码变更后的优先通知、密码不匹配时的进一步验证、时间同步及其他依赖该角色的操作受到影响 |
+| Infrastructure Master | 在仍依赖其传统职责的环境中，部分跨域引用的维护可能延迟 |
+
+表中列举的是主要依赖关系，并不意味着角色离线一定立即导致所列功能全部失败。正常的认证与目录访问仍取决于可达 DC、适用的目录副本、复制状态和相关服务。角色恢复、转移或夺取也不等于自动修复已经存在的复制问题。
+
+角色归属由相应目录对象上的 fSMORoleOwner 属性表达，其值指向角色持有者的 NTDS Settings 对象。林级角色与域级角色分别保存在相应作用域的目录对象上。正常转移（Transfer）需要原持有者参与协调；夺取（Seizure）则用于原持有者无法正常参与的恢复场景。角色归属本身会通过复制传播，而角色实际生效还可能依赖相应 NC 的初始同步等条件。
+
+因此，短时网络故障不应直接等同于必须夺取角色。应先评估角色依赖业务、复制健康状态和原服务器能否正常恢复，并依据受支持的运维流程处理。
+
+参考：[FSMO roles in Windows](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/fsmo-roles)、[Transfer and seize FSMO roles](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/fsmo-transfer-seizure-process)。
+
 > [!NOTE]
 >
 > 如果您使用的是 Windows Server 2008 或更高版本的 Active Directory 用户和计算机，则可以从 Domain Controllers 组织单位( Organizational Unit ,OU)中删除域控制器( Domain Controller ,DC)，并执行元数据清理。
@@ -2988,15 +3008,38 @@ Version, AttributeName | ft
 
 如果同一对象的同一个普通属性在不同域控制器上被修改，而两次修改在发生时尚未完成相互复制，接收更新的 DC 会按照属性复制元数据中的优先顺序判断应保留哪个值：
 
-1. 首先比较属性更新的版本号（Version Number）。版本号较高的更新优先。
+1. 首先根据协议规定的版本比较规则比较属性更新的版本号（Version Number）。在常见、不涉及计数回绕的情形中，版本号较高的更新优先。
 2. 如果版本号相同，则比较发起更新时间戳（Originating Change Time），时间较晚的更新优先。
-3. 如果时间戳也相同，则比较发起更新的目录数据库实例标识符（Invocation ID）。通过确定性的 GUID 比较规则选择最终更新，使不同 DC 在处理相同的冲突时能够得到一致结果。
+3. 如果版本和时间戳均相同，则按照协议规定的 GUID 比较规则比较发起数据库实例的 Invocation ID，确定最终采用的属性更新。发起 USN 与接收方的本地 USN 都不是这个冲突比较过程的第四个排序条件。参见 [MS-DRSR：AttributeStamp](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/2973bb80-c8ed-450d-a981-59639e09820b)。
 
 ![普通属性复制冲突的比较顺序](./image/diagrams/replication-conflict.svg)
 
 *补充示意图：仅示意普通单值属性发生并发修改时的元数据比较；链接值复制等其他情况具有各自规则。*
 
 > **注意**：复制元数据中的时间戳以协调世界时（UTC）为基准。时间戳只是冲突比较的一个因素，并不是 AD 跟踪所有复制进度的主要依据。
+
+##### 补充原理：链接值复制（Linked Value Replication，LVR）
+
+普通单值属性的并发修改可能需要选出一个最终值，但多值属性的复制粒度并不总是整个属性。对于适用的链接属性，AD DS 支持以单个链接值为单位维护复制元数据。这种机制称为链接值复制（LVR），从 Windows Server 2003 林功能级别开始支持。旧版环境及未转换的历史链接值需要结合具体版本理解。
+
+例如，一个组的 member 属性已经包含 Alice。DC A 上的管理员添加 Bob；与此同时，DC B 上的另一位管理员添加 Carol。两次操作都涉及同一个组的 member 属性，但操作的是两个不同的成员链接。启用适用的 LVR 后，不需要在“包含 Bob 的整组列表”和“包含 Carol 的整组列表”之间选出一个胜者；不同链接值可以分别传播并保留下来。
+
+![不同链接值的并发更新与复制收敛](./image/diagrams/ad-linked-value-replication.svg)
+
+*补充示意图：两台 DC 最初都包含 Alice，之后分别增加 Bob 和 Carol；在没有其他并发变更、复制正常完成的条件下，两台 DC 均收敛到三个成员。*
+
+| 比较维度 | 普通属性复制 | 适用的链接值复制 |
+| --- | --- | --- |
+| 元数据粒度 | 属性的更新 | 单个链接值的更新 |
+| 并发修改 | 同一属性的不同更新按适用规则解决冲突 | 不同链接值可独立合并 |
+| 删除处理 | 按属性更新及相应删除语义处理 | 链接删除具有自身状态与复制元数据 |
+| 典型示例 | description | group 对象的 member |
+
+不能把 LVR 理解为任意多值属性都会自动合并。组的 member 是正向链接，memberOf 则是目录服务维护的反向关系；两者不是两份需要由管理员分别修改并同步的成员列表。不同成员链接之间的并发操作与对同一个链接的并发添加、删除也不同。后者涉及该链接自身的创建时间、版本及其他复制元数据，不能直接套用普通单值属性的简化比较规则。
+
+MS-DRSR 的 LinkValueStamp 在 AttributeStamp 基础上增加链接创建、删除与到期相关信息。删除状态在适用期限内保留，是为了让其他副本有机会得知链接已被移除，而不是将该链接立即从整个林的状态中抹去。即使所有 DC 的目录成员关系已经收敛，现有 Kerberos 票据及访问令牌也可能仍反映先前状态；目录复制与认证上下文更新是两个独立过程。
+
+参考：[MS-DRSR：LinkValueStamp](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/6a951789-7afa-47dd-a96c-83fc0e30aa3d)。
 
 ##### 父对象删除引起的冲突
 
@@ -3167,6 +3210,24 @@ Value: 1
 ![Active Directory replication with USN rollback](./image/6.%20Site%20Topology%20and%20Active%20Directory%20Replication/httpatomoreillycomsourceoreillyimages1663384.webp)
 
 图 6-16. USN 回滚时的 Active Directory 复制
+
+##### 补充原理：数据库世代与虚拟机恢复
+
+USN 回滚的核心并不是 USN 数值变小这一现象本身，而是旧序列值在同一数据库 Invocation ID 下被重新使用。复制伙伴无法仅根据数值判断该序列对应的是原来的更新，还是恢复后新产生的更新。
+
+在受支持的虚拟化环境中，虚拟机监控程序提供 VM-Generation ID，AD DS 保存其已知值。检测到代际标识发生变化时，目录服务可以重置 Invocation ID 并丢弃此前分配的 RID 池。这样新的发起更新属于新的数据库复制世代，后续安全主体创建也不会继续使用可能已在恢复点之后消耗的旧 RID 分配状态。
+
+| 情形 | 数据库标识与复制状态 |
+| --- | --- |
+| 正常运行 | 当前 Invocation ID 下的本地序列持续推进 |
+| 不受支持的旧状态恢复 | 可能保留旧 Invocation ID 并复用旧 USN，导致其他副本误判已知更新范围 |
+| 受支持的虚拟化保护触发 | Invocation ID 发生变化，旧 RID 池被丢弃，随后按照适用恢复规则重新同步 |
+
+VM-Generation ID、DSA GUID 与 Invocation ID 是三种不同标识：前者来自虚拟化平台，用于感知虚拟机世代变化；DSA GUID 标识目录服务代理对象；Invocation ID 标识复制数据库世代。重置 Invocation ID 不要求把 DC 的所有目录对象标识都重新生成。
+
+安全恢复也不意味着能找回尚未复制且已经随回退丢失的写入。支持 VM-Generation ID 的平台仍需要正常的 AD 感知备份和森林恢复计划。如果出现 Directory Service 事件 2095，应将其作为严重复制异常处理，按微软支持的恢复流程评估；普通复制状态显示成功并不足以证明所有副本均一致。
+
+参考：[Virtualized domain controller architecture](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-architecture)、[Detect and recover from USN rollback](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/detect-and-recover-from-usn-rollback)。
 
 ### 6.4. 小结
 
