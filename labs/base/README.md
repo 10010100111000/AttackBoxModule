@@ -1,69 +1,65 @@
-# Base — PHP 7.2 authentication bypass and upload lab
+# Base Lab
 
-This Lab preserves the original Base two-stage attack path using the real PHP 7.2 runtime and standard Linux services.
+## 运行环境
 
-## Attack path
+- Web：`php:7.2-apache`，运行 Apache 与 PHP 7.2。
+- SSH：OpenSSH Server，TCP `22`。
+- HTTP：Apache，TCP `80`。
+- 系统工具：GNU `find`、`sudo`。
+- 本地账户：`john`。
+- Apache 目录列表在靶场所需目录中启用。
+- `john` 的 sudoers 规则仅列出 `/usr/bin/find`；运行该命令时仍需通过 sudo 认证。
+- 联系表单通过 `POST /contact.php` 写入 `/var/lib/base/contact-messages.jsonl`。不发送电子邮件，数据保存在容器本地，容器重建后会丢失。
+- 不依赖运行时 Flag 注入；User / Root Flag 在构建阶段写入镜像。
 
-1. Enumerate Apache and discover the listable /login/ directory.
-2. Recover the login implementation fragments from the exposed Vim login.php.swp.
-3. Exploit PHP 7.2 strcmp(array, string) warning/NULL behavior combined with loose == 0 comparison.
-4. Reach the authenticated upload page and upload a real PHP file through the application.
-5. Execute commands as Apache's www-data user.
-6. Read the application configuration and discover credentials reused by local user john.
-7. Authenticate to the real OpenSSH service and retrieve the User Flag.
-8. Abuse the actual sudo permission for GNU find to execute a command as root and retrieve the Root Flag.
+## 构建与启动
 
-This is not a Web-only Lab: the intended source includes a real SSH pivot and local sudo privilege escalation, so both User and Root Flags are retained.
+从仓库根目录执行：
 
-## Runtime
+~~~bash
+$ docker build --pull -t ttp-base -f labs/base/Dockerfile labs/base
+$ docker run -d --rm --name ttp-base \
+    -p 127.0.0.1:8080:80 \
+    -p 127.0.0.1:2222:22 \
+    ttp-base
+$ docker ps --filter name=ttp-base
+~~~
 
-- PHP 7.2 Apache image (required for the legacy strcmp behavior)
-- Apache directory listing enabled for the intended discovery path
-- OpenSSH server for the credential-reuse stage
-- john account with the intended password reuse
-- sudo permission limited to /usr/bin/find
-- Separate User and Root Flag files copied into their intended locations
+访问 `http://127.0.0.1:8080/`。本地 SSH 映射端口为 `2222`。
 
-## Build and run
+检查健康状态与日志：
 
-    docker build --pull -t ttp-base .
-    docker run --rm -d --name ttp-base -p 127.0.0.1:8080:80 -p 127.0.0.1:2222:22 ttp-base
+~~~bash
+$ docker inspect --format '{{.State.Health.Status}}' ttp-base
+$ docker logs --tail 80 ttp-base
+~~~
 
-Browse to http://127.0.0.1:8080/. The login page is linked from the public landing page.
+停止容器：
 
-Do not expose this intentionally vulnerable image to a public network. Run it only in an isolated training environment.
+~~~bash
+$ docker rm -f ttp-base
+~~~
 
-## Flags
+不要将该故意包含漏洞的镜像暴露到公网；只应在隔离的训练网络中运行。
 
-scripts/generate_base_release.py --version 0.1.0 generates two independent random Flags and synchronizes:
+## Flag 管理
 
-- labs/base/user_flag.txt
-- labs/base/root_flag.txt
-- labs/base/flags/releases/0.1.0.json
-- the User and Root Flag answers in challenges/base/Base.md
-- the shared User Flag answer in challenges/base-web/Base Web.md
+Flag 由 `scripts/generate_base_release.py` 按版本生成，并写入版本 Manifest：
 
-Re-running the same version reuses its manifest values. A new version generates a new pair. The Dockerfile copies the User Flag to /home/john/user.txt and the Root Flag to /root/root.txt with their intended ownership and permissions.
+- `labs/base/user_flag.txt`
+- `labs/base/root_flag.txt`
+- `labs/base/flags/releases/<version>.json`
 
-## Challenge split
+Dockerfile 将两枚 Flag 分别烘焙到 `/home/john/user.txt` 和 `/root/root.txt`，并设置对应文件权限。Entrypoint 不生成、轮换或接受运行时 Flag 覆盖。
 
-The Lab is used by two independent Challenges:
+需要创建新版本时，必须在专用的 PR 分支上执行生成流程，再审查并提交 Manifest、Flag 文件和 Challenge Quiz 答案。禁止在 `main` 上运行 Flag 发布工作流；`base-release.yml` 对 `main` 有显式保护。
 
-- `challenges/base-web/`: Web-only path from the initial target state through `www-data`, ending at the shared User Flag.
-- `challenges/base/`: complete Web, SSH and Linux privilege-escalation path from the same initial target state, ending at the same User Flag and the Root Flag.
+~~~bash
+$ python3 scripts/generate_base_release.py --version 0.2.0
+~~~
 
-Both Challenges share this image and the same User Flag. They do not share runtime state or completion progress. The Challenge-specific Writeups live beside their respective Challenge Markdown files.
+重复使用相同版本会复用现有 Manifest；只有使用新版本号才会生成新的一对 Flag。
 
-## Automated acceptance
+## 构建注意事项
 
-- exploit.py: independent HTTP + SSH attacker; it follows the actual chain and retrieves both Flags.
-- tests/Dockerfile: minimal attacker image containing the OpenSSH client and sshpass.
-- .github/workflows/base-e2e.yml: builds the real target, starts it on a private Docker network and verifies both Flags through the expected path.
-- .github/workflows/base-release.yml: versioned release that must pass the same exploit before committing generated Flag artifacts.
-
-The attacker never mounts the target filesystem, uses the Docker socket or calls docker exec to obtain a Flag.
-
-
-## Public website business fidelity
-
-The landing page retains the original BootstrapMade OnePage-derived design, local Bootstrap/AOS assets, login navigation, and authenticated file upload. The stock template's visible contact form previously had a non-submitting button and no backend. It now POSTs to native PHP at \`/contact.php\`, validates ordinary input and appends real entries to a www-data-owned JSONL mailbox **outside** the Web document root (\`/var/lib/base/contact-messages.jsonl\`). The page reports the server's actual result via a small same-origin JavaScript handler; without JavaScript the endpoint still returns a confirmation page. No email delivery is claimed. Marketing purchase, social and policy links lacking destinations are explicitly disabled, while the Home/About/Services footer links navigate to existing sections. The login bypass, public Vim swap and unrestricted upload execution mechanisms are not changed.
+基础镜像使用 PHP 7.2 以保留目标运行时行为。Dockerfile 使用 Debian 归档仓库安装旧版系统依赖；构建时需要能够访问 Docker Registry 和 Debian Archive。
