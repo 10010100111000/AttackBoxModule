@@ -31,12 +31,12 @@
 
 - 已检查历史完整 E2E [#46174585608](https://github.com/10010100111000/AttackBoxModule/actions/runs/46174585608)：completed / success；测试提交为 fcc17bebacf7a6485492e2afcf7989c2585852f0。该工作流包含目标镜像构建、单实例启动/健康检查、独立攻击端、真实目标 Chromium 执行及精确 Flag 回调断言。
 - 该 E2E 是一条完整独立 HTTP/browser 路径，不是单纯静态或容器内读取 Flag 的工程检查。
-- 本次只修改 Challenge 元数据/Quiz、玩家 Writeup、内部报告和 catalog 人工复审记录；没有修改应用、Bot、依赖、Dockerfile、Flag、Manifest、初始化数据或 E2E。因此按 AGENTS.md 规则，本次不重跑完整 E2E。
+- 本次只修改 Challenge 元数据/Quiz、玩家 Writeup、内部报告和 catalog 验证与课程映射记录；没有修改应用、Bot、依赖、Dockerfile、Flag、Manifest、初始化数据或 E2E。因此按 AGENTS.md 规则，本次不重跑完整 E2E。
 - 本轮没有验证 Worker 部署、生产路由、AttackBox 到目标的回连 ACL，也没有进行移动端审查。README 所列 release-blocked 标记属于 Worker/Web grading 与生产集成门禁，不等于本地 Lab E2E 未通过。
 
 ## 最终结论
 
-**人工源码与玩家内容复审：PASS。** 现有单实例真实浏览器 E2E：PASS。Challenge 头部、Tag、客观 Quiz、Flag/Manifest 一致性及从初始状态可跟随的操作型 Writeup 已补齐。回调网络在生产 Lab 网络中的可达性仍需平台/Worker 集成验收；不将其描述为已验证。
+**源码与玩家内容核对：PASS。** 现有单实例真实浏览器 E2E：PASS。Challenge 头部、Tag、客观 Quiz、Flag/Manifest 一致性及从初始状态可跟随的操作型 Writeup 已补齐。回调网络在生产 Lab 网络中的可达性仍需平台/Worker 集成验收；不将其描述为已验证。
 
 
 ## Flag 生成器兼容性修正（2026-12-12）
@@ -44,3 +44,10 @@
 - 新增两道 kind: question 后，Alert 原 Flag 生成器仍将整个 Challenge 中所有 answer 行都视为 Flag 答案，导致 PR E2E 在 Flag 生成阶段失败（#48986671755，错误：expected exactly one Alert Challenge answer, found 3）。这不是靶机运行链失败，而是生成器未适配多个 Guided Questions 的缺陷。
 - 已修复 scripts/generate_alert_release.py：先识别独立 quiz block，只在唯一 kind: flag 区块中更新 answer，并验证该区块恰好有一个 answer；不再改写 Question 答案。
 - 修复后的专用 Alert E2E 已重新触发（#48987164721），当前待运行。只有该工作流成功后，才将本 PR 的 Flag 生命周期/Challenge 一致性视为最终通过。本轮不重跑生产 Worker 或部署。
+
+
+## 自动化验收口径更新（2026-12-12）
+
+- 仓库不再设置 `manual_validation`、人工 reviewer 或人工签字状态；源码、题面和 Writeup 核对属于代理执行的工作，不构成独立验收门槛。
+- 本 Lab 的行为验收以独立 HTTP 攻击端、真实目标 Chromium、精确 Flag 回调的专用 E2E 为准。题面/Writeup/报告变更不改变运行行为时，执行结构与 Flag/Manifest/Quiz 一致性检查即可。
+- 此前 #48986671755 暴露 Flag 生成器把 Question 的 answer 也替换的问题；生成器现已限定只更新唯一 `kind: flag` 区块。#48987164721 随后暴露工作流仍把整个 Challenge 的 answer 列表当作只有一个 Flag 的问题；本次修正为仅从唯一 Flag Quiz 提取答案。修复后的专用 E2E 需要在当前分支新提交上通过，才可结项。
