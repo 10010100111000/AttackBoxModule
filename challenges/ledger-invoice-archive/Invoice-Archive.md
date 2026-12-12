@@ -2,22 +2,20 @@
 category: Web Security
 tags:
   - IDOR
-summary: A finance team says its invoices are private. Verify that the archive respects company boundaries.
+summary: 检查发票档案是否按公司隔离。
 level: easy
 lab: ledger
 ---
 
-You have been given access to Ledger as a seller so you can review the invoicing workflow. Finance has reported that some archived records may be visible outside their intended account.
+Ledger 的卖家可以查阅自己的发票。财务团队接到反馈，有些历史记录可能对其他公司可见。请核对发票归属，提交财务记录中的 Flag。
 
-Review the invoice archive and submit the Flag associated with the finance record.
-
-**Access:** HTTP on port 8000.
+**访问入口**　目标主机的 HTTP 服务（端口 8000）。
 
 ~~~quiz
-title: Retrieve the finance invoice Flag
+title: 财务发票
 kind: flag
 prompt: |
-  Submit the complete Flag stored in the private finance invoice record.
+  提交财务发票对应的完整 Flag。
 answer: "TTP{owjzi6bww373wfuq}"
 match: trim
 ~~~

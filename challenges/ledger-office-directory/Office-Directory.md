@@ -2,38 +2,38 @@
 category: Web Security
 tags:
   - IDOR
-summary: An internal office directory contains information that ordinary sellers should not see.
+summary: 卖家可以接触哪些发票、库存和内部通讯录资料？
 level: medium
 lab: ledger
 ---
 
-The Ledger operations team uses a private directory to maintain seller records. You have a standard seller account, not an administrator account. Determine whether the application enforces that distinction consistently.
+Ledger 的运营人员使用内部通讯录维护卖家资料。请以普通卖家的身份核对可见范围，分别提交发票档案、库存记录和内部通讯录的 Flag。
 
-This challenge includes the earlier invoice and inventory objectives.
+**访问入口**　目标主机的 HTTP 服务（端口 8000）。
 
 ~~~quiz
-title: Retrieve the finance invoice Flag
+title: 财务发票
 kind: flag
 prompt: |
-  Submit the complete Flag stored in the private finance invoice record.
+  提交财务发票对应的完整 Flag。
 answer: "TTP{owjzi6bww373wfuq}"
 match: trim
 ~~~
 
 ~~~quiz
-title: Retrieve the stock transfer Flag
+title: 库存记录
 kind: flag
 prompt: |
-  Submit the complete Flag exposed by the cross-company inventory reference.
+  提交库存记录对应的完整 Flag。
 answer: "TTP{n3g2xa4mc45o7ajl}"
 match: trim
 ~~~
 
 ~~~quiz
-title: Retrieve the office directory Flag
+title: 内部通讯录
 kind: flag
 prompt: |
-  Submit the complete Flag stored in the confidential office directory record.
+  提交内部通讯录对应的完整 Flag。
 answer: "TTP{4htncgwk6ipujbdv}"
 match: trim
 ~~~
