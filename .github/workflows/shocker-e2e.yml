@@ -1,4 +1,4 @@
-name: Shocker versioned Flag release and Shellshock E2E
+name: Shocker versioned Flag release and three independent Challenge E2E
 
 on:
   pull_request:
@@ -8,6 +8,7 @@ on:
       - "labs/shocker/site/**"
       - "labs/shocker/scripts/**"
       - "labs/shocker/tests/**"
+      - ".github/workflows/shocker-e2e.yml"
   workflow_dispatch:
     inputs:
       version:
@@ -24,7 +25,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  shocker-full-chain:
+  shocker-challenge-e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -91,7 +92,7 @@ jobs:
           docker build --pull --progress=plain -t ttp-shocker-attacker:ci -f labs/shocker/tests/Dockerfile.attacker labs/shocker/tests
           docker image inspect ttp-shocker:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
 
-      - name: Run complete Shellshock to Root path on one clean instance
+      - name: Run each Challenge from a separate clean target instance
         env:
           USER_FLAG: ${{ steps.flags.outputs.user }}
           ROOT_FLAG: ${{ steps.flags.outputs.root }}
@@ -106,36 +107,47 @@ jobs:
           trap cleanup EXIT
           docker network create --internal shocker-e2e
 
-          docker run -d \
-            --name shocker-target \
-            --network shocker-e2e \
-            --network-alias shocker-target \
-            --memory 96m --cpus 1 --pids-limit 96 \
-            ttp-shocker:ci >/dev/null
+          run_scenario() {
+            local scenario="$1"
+            echo "=== Fresh target acceptance: $scenario ==="
+            docker rm -f shocker-target >/dev/null 2>&1 || true
+            docker run -d \
+              --name shocker-target \
+              --network shocker-e2e \
+              --network-alias shocker-target \
+              --memory 96m --cpus 1 --pids-limit 96 \
+              ttp-shocker:ci >/dev/null
 
-          ready=0
-          for attempt in $(seq 1 60); do
-            state=$(docker inspect -f '{{.State.Status}}' shocker-target)
-            health=$(docker inspect -f '{{.State.Health.Status}}' shocker-target)
-            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
-              docker logs shocker-target
-              echo "Shocker failed before becoming healthy"
-              exit 1
-            fi
-            if [ "$health" = healthy ]; then ready=1; break; fi
-            sleep 2
-          done
-          test "$ready" = 1
+            ready=0
+            for attempt in $(seq 1 60); do
+              state=$(docker inspect -f '{{.State.Status}}' shocker-target)
+              health=$(docker inspect -f '{{.State.Health.Status}}' shocker-target)
+              if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+                docker logs shocker-target
+                echo "Shocker target failed before becoming healthy"
+                exit 1
+              fi
+              if [ "$health" = healthy ]; then ready=1; break; fi
+              sleep 2
+            done
+            test "$ready" = 1
 
-          docker run --rm \
-            --network shocker-e2e \
-            -e TARGET_URL=http://shocker-target \
-            -e EXPECTED_USER_FLAG="$USER_FLAG" \
-            -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
-            ttp-shocker-attacker:ci
+            docker run --rm \
+              --network shocker-e2e \
+              -e TARGET_URL=http://shocker-target \
+              -e SCENARIO="$scenario" \
+              -e EXPECTED_USER_FLAG="$USER_FLAG" \
+              -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
+              ttp-shocker-attacker:ci
 
-          docker stats --no-stream shocker-target --format "Shocker memory={{.MemUsage}} pids={{.PIDs}}"
-          echo "PASS: one baked Shocker image completed Shellshock -> User Flag -> sudo Perl -> Root Flag"
+            docker stats --no-stream shocker-target --format "Shocker memory={{.MemUsage}} pids={{.PIDs}}"
+            docker rm -f shocker-target >/dev/null
+          }
+
+          run_scenario uptime-monitor
+          run_scenario maintenance-audit
+          run_scenario shocker
+          echo "PASS: Uptime Monitor, Maintenance Audit and Shocker each completed against a separate clean target instance"
 
       - name: Commit verified release artifacts
         if: github.event_name != 'pull_request'
@@ -161,5 +173,6 @@ jobs:
 
       - name: Summarize
         run: |
-          echo "The versioned User/Root Flags were baked into the target image and retrieved through the genuine Shellshock and sudo Perl path." >> "$GITHUB_STEP_SUMMARY"
-          echo "Same-version runs reuse the Manifest; runtime startup and Worker do not inject Flags." >> "$GITHUB_STEP_SUMMARY"
+          echo "Three independent Challenge scenarios each started from a clean target instance." >> "$GITHUB_STEP_SUMMARY"
+          echo "Uptime Monitor retrieved the User Flag; Maintenance Audit independently retrieved the Root Flag; integrated Shocker retrieved both." >> "$GITHUB_STEP_SUMMARY"
+          echo "The versioned User/Root Flags were baked into the target image; runtime startup does not generate or rotate Flags." >> "$GITHUB_STEP_SUMMARY"

@@ -46,6 +46,17 @@ hint: |
 ~~~
 
 ~~~quiz
+title: 识别授权程序
+kind: question
+prompt: |
+  当前用户获准以 root 身份运行的程序绝对路径是什么？
+answer: "/usr/bin/perl"
+match: trim
+hint: |
+  查看 sudo 授权规则中的命令字段，提交完整路径而不是程序简称。
+~~~
+
+~~~quiz
 title: 检查授权策略
 kind: question
 prompt: |
@@ -57,7 +68,7 @@ hint: |
 ~~~
 
 ~~~quiz
-title: Perl Maintenance
+title: Maintenance Access
 kind: flag
 prompt: |
   提交目标主机的完整 Root Flag。
