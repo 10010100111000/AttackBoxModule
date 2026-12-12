@@ -3,21 +3,18 @@ category: Linux Privilege Escalation
 tags:
   - Sudo
   - SSH
-  - Linux Privesc
-summary: A working foothold is only the beginning. Review the local privilege boundary and establish what the system permits.
+summary: Strutted 的日常维护授权是否符合员工职责？
 level: medium
 lab: strutted
 ---
 
-You have already obtained an ordinary account on the Strutted host. Continue the local security assessment and determine whether the account's permitted administrative operations are safely constrained.
-
-**Access:** SSH to the same target used by the Strutted Web challenge. Use the ordinary account you recovered during that stage.
+设计团队使用 Strutted 分享产品预览，维护人员负责服务器的日常管理。请核对系统授权，分别提交普通用户和系统管理员的 Flag。
 
 ~~~quiz
-title: 取得 Strutted 系统管理员的 Flag
+title: 取得 Strutted 普通用户的 Flag
 kind: flag
 prompt: |
-  在普通用户立足点上完成本地权限审计，提交系统管理员权限范围内的完整 Flag。
+  提交 Strutted 普通系统用户的完整 Flag。
 answer: "TTP{m2q7r5c4d6p3t7ab}"
 match: trim
 ~~~
