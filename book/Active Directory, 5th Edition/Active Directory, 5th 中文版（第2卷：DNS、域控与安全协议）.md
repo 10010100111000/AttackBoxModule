@@ -2190,6 +2190,44 @@ KDC 解析目标 SPN，确定对应服务账户的长期密钥，并生成新的
 
 这三阶段是逻辑依赖关系，不表示每次访问文件都必须发送六条 Kerberos 消息。客户端可能已有 TGT 或目标服务票据，应用也可能复用已有安全上下文。Windows 域默认 TGT 最大生存期为 10 小时、续订期限为 7 天、服务票据最大生存期为 600 分钟、时钟偏差容限为 5 分钟，实际取决于域策略、票据标志和签发条件。
 
+**票据的时间字段与续订窗口**
+
+Kerberos 票据不仅具有一个过期时间，还记录初始认证、开始生效及允许续订的相关时间。理解这些字段时，应当区分“本张票据能用多久”与“在不重新进行初始认证的情况下，最长可以维持凭据多久”。
+
+| 字段 | 含义 |
+| --- | --- |
+| authtime | 客户端主体完成初始身份验证的时间；后续票据可保留该认证时间 |
+| starttime | 本张票据开始有效的时间；省略时通常采用 authtime |
+| endtime | 本张票据的有效期上限 |
+| renew-till | 可续订票据的最终续订上限，仅在适用情况下出现 |
+
+以默认 Windows 域策略为例，一张周一 09:00 取得的可续订 TGT，其首次有效期可到当日 19:00，最长续订边界可到下一周周一 09:00。实际时间由 KDC 签发结果决定，可能短于策略上限。
+
+![TGT 有效期、续订与重新认证](./image/diagrams/kerberos-ticket-lifetime.svg)
+
+*补充示意图：续订发生在当前可续订票据仍有效、尚未达到 renew-till 且策略允许时。每张续订后的票据有自己的 endtime，但不会因续订而无限推迟原有的 renew-till。图中时间仅用于解释默认策略下的示例。*
+
+续订与重新认证不同。续订利用已有可用凭据与 KDC 交换新的票据；重新进行 AS 交换则需要能够完成相应的初始身份验证。当当前 TGT 已经过期而未及时续订时，不能把尚未到达 renew-till 理解为仍然可以使用该过期票据。Windows 客户端可能根据可用凭据和登录方式自动重新取得 TGT，这与续订旧票据不是一回事。
+
+还应区分票据失效与现有应用连接失效。例如，已经通过 SMB 或 HTTP 建立的应用会话有自己的生命周期。票据到期不会必然使所有已经建立的安全上下文、访问令牌和应用连接在同一时刻全部失效；需要再次进行认证时，则应取得满足条件的凭据。
+
+**票据标志（Ticket Flags）**
+
+票据标志是 KDC 在签发过程中确定的属性，而不是客户端可以随意改动的权限列表。请求中的 KDC Options、已签发票据中的 Ticket Flags，以及应用认证中的 AP Options 是三个不同层次的字段。
+
+| 常见标志 | 说明 |
+| --- | --- |
+| INITIAL | 票据由初始 AS 交换签发，而不是通过已有 TGT 取得 |
+| PRE-AUTHENT | 与初始身份验证中完成预认证相关 |
+| FORWARDABLE | 允许在适用协议及策略条件下进行后续转发；并不单独授权委派 |
+| FORWARDED | 表示票据由转发相关流程产生或继承相应属性 |
+| RENEWABLE | 票据可以在规定条件及最终期限内续订 |
+| OK-AS-DELEGATE | KDC 提供的有关目标服务适合接受委派的信任提示，不等于任何委派请求都获准 |
+
+这些标志应结合票据的服务主体、签发路径、有效期与域安全策略理解。例如，INITIAL 不等于 TGT 的唯一识别条件，FORWARDABLE 不等于资源访问权限，RENEWABLE 也不表示当前票据永不过期。
+
+域管理员可以在 Kerberos Policy 中管理最大票据生存期、最长续订时间和允许的时钟偏差。客户端实际收到的票据可能采用更严格的时间限制。诊断时既要检查域策略，也要检查具体凭据的时间与标志，而不能只依据默认值。
+
 排查时先区分失败阶段：初始账户认证、KDC 目标服务解析与票据签发、服务端票据验证，还是认证后的资源授权。DNS 和时间同步是重要前提，却不能替代身份验证和授权机制。
 
 参考：[RFC 4120（第 3、5 节）](https://www.rfc-editor.org/rfc/rfc4120.html)、[RFC 3962](https://www.rfc-editor.org/rfc/rfc3962.html)、[RFC 4556](https://www.rfc-editor.org/rfc/rfc4556.html)、[MS-KILE](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/)、[MS-PAC](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/)、[MS-GPSB：Kerberos Policy](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpsb/0fce5b92-bcc1-4b96-9c2b-56397c3f144f)。
