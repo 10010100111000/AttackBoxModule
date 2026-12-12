@@ -1797,488 +1797,207 @@ ntdsutil: quit
 
 ## 第 19 章 升级 Active Directory
 
-与其他服务和应用程序一样，Active Directory 也会随着 Windows 的版本更新和组织信息技术环境的变化而不断演进。因此，管理员需要提前为目录服务的升级做好准备。由于 Active Directory 是许多核心 IT 服务赖以运行的基础，升级这套系统往往会让管理员格外谨慎。
+升级 Active Directory，不只是把域控制器上的 Windows Server 换成新版本。AD DS 还涉及目录架构、复制、域和林功能级别、DNS、SYSVOL，以及应用程序对目录服务的依赖。升级前必须先理解这些概念之间的关系，再决定升级顺序。
 
-不过，只要事先做好规划和必要的调查工作，就可以顺利升级组织的 Active Directory 环境，在使用新功能的同时，确保目录服务继续运行于受支持的平台上。
+现代环境通常采用**部署新服务器、提升为额外域控制器、验证复制、再逐步移除旧域控制器**的方式。与直接对现有 DC 执行就地升级相比，这种方式更容易控制风险，也便于在迁移过程中保留可用的目录服务。
 
-本章将介绍不同版本的 Active Directory 所引入的新功能、制定升级计划时需要完成的准备工作，以及如何启动升级流程。最后还会讨论一些已知问题，供组织制定 Active Directory 升级方案时参考。
+本章重点介绍四个概念：域控制器操作系统版本、Active Directory 架构版本、域功能级别和林功能级别；随后说明现代 DC 升级的准备步骤、功能级别调整及常见风险。早期 Windows Server 版本的历史功能只保留必要背景，不再逐项展开。
 
-### 19.1. Active Directory 版本
+### 19.1. Active Directory 版本与升级概念
 
-在讨论升级流程之前，需要先了解 Active Directory 各版本引入的功能和改进。截至本书编写时，Active Directory 已发展了十多年，历次版本更新都带来了新的功能和改进，为使用 Active Directory 的组织提供了更多选择。
+讨论升级时，首先要区分四个容易混淆的概念。
 
-阅读本节时，可以结合组织的实际需求，评估后续 Windows 版本提供的新功能，并据此分析升级的业务价值（Business Case）。另一方面，在了解新版本的功能之后，也可能发现这些变化并不能为组织带来足够的收益，不值得投入相应的成本和人力。在这种情况下，可以等到下一个 Windows 版本发布时再进行评估。
+| 概念 | 作用范围 | 决定什么 | 是否等同于 Windows Server 版本 |
+| --- | --- | --- | --- |
+| 域控制器操作系统版本 | 单台 DC | 该服务器实际运行的 Windows Server 版本 | 是，指 DC 的 OS 版本 |
+| 架构版本（Schema Version） | 整个林 | 目录中可使用的对象类、属性及其定义 | 否 |
+| 域功能级别（Domain Functional Level，DFL） | 单个域 | 该域可以启用的 AD DS 功能，以及该域支持的 DC 操作系统范围 | 否 |
+| 林功能级别（Forest Functional Level，FFL） | 整个林 | 林范围的 AD DS 功能，以及林中 DC 必须满足的操作系统兼容要求 | 否 |
 
-如果决定等待下一个版本，还需要考虑当前 Windows 版本的 Microsoft 产品支持生命周期（Product Support Lifecycle），以及下一版本发布时，当前版本将处于生命周期的哪个阶段。产品支持生命周期规定了 Microsoft 在多长时间内为产品提供技术支持、发布安全补丁，以及修复软件缺陷并提供修补程序（Hotfix）。如果正在使用的 Windows 版本已经结束支持，或者将在下一个版本发布之前结束支持，那么即使没有使用新功能的需求，也应为维持产品支持而制定升级计划。
+![域控制器操作系统、架构版本、域功能级别和林功能级别之间的关系](./image/diagrams/ad-upgrade-version-model.svg)
 
-你可以在 http://support.microsoft.com/lifecycle/ 在线查找 Microsoft 的支持生命周期策略。
+*图 19-1. 四个概念具有不同的作用范围。升级 DC 操作系统、更新架构和提升功能级别是相关但不同的操作。*
 
-下面各节将版本变更分为两类：新增功能和现有功能的行为差异。评估本次升级时，建议将所有相关的新增功能划分为以下类别：
+#### 域控制器操作系统版本
 
-- 我会立即使用该功能。
-- 我最终会使用该功能。
-- 我永远不会使用该功能，或者该功能并不重要。
+域控制器运行的 Windows Server 版本，决定了它具备哪些操作系统层面的能力，也决定它能否加入当前域和林。一个域可以同时包含多个受支持版本的 DC，但所有 DC 必须满足当前域和林功能级别的兼容要求。
 
-> **注意**：这里所说的“功能”是指新增的功能，而不是仅仅改变早期 Windows 版本中 Active Directory 的工作方式。换言之，这些新功能通常需要管理员主动采用或部署。
+Windows Server 2019 和 Windows Server 2022 使用 Windows Server 2016 功能级别；它们并没有各自独立的新功能级别。Windows Server 2025 引入了新的 Windows Server 2025 域和林功能级别。
 
-评估每个功能将有助于确定你可以从升级中获得多少好处。与新功能一样，建议你仔细查看每个差异，并将其归入以下类别：
+#### 架构版本
 
-- 对我的环境有较大程度的积极影响。
-- 对我的环境有较小程度的积极影响。
-- 对我的环境有负面影响。
+Active Directory 架构（Schema）定义目录中可以存储哪些对象类和属性，以及这些定义之间的关系。例如，用户对象可以具有哪些属性、计算机对象属于哪些对象类，均由架构定义。
 
-绝大多数行为差异实际上是对原有功能的改进，通常会带来积极影响。不过，一些变更（例如安全机制方面的调整）也可能在升级初期增加管理员的工作量。
+引入较新版本的域控制器时，可能需要更新林架构。架构更新是林范围的变更，会通过架构命名上下文复制到林中的其他 DC。它通常由 AD DS 部署流程中的准备步骤完成，也可以在变更管理要求下使用目标 Windows Server 安装介质中的 ADPREP 工具单独执行。
 
-#### Windows Server 2003
+**架构更新不会自动提升域或林功能级别。** 架构版本与功能级别是两个独立的状态，不能通过其中一个值推断另一个值。
 
-Windows Server 2003 是自 Windows 2000 首次发布以来对活动目录( Active Directory ,AD)的第一次升级。Active Directory 在 Windows 2000 中是一款极其可靠的产品，但 Windows Server 2003 带来了新功能、更佳的性能和增强的安全性。但愿此时您阅读本节是为了了解背景，而不是规划从 Windows 2000 升级！
+#### 域功能级别与林功能级别
 
-##### 新功能
+域功能级别控制单个域可使用的域级 AD DS 功能，并限制该域中可以运行的 DC 操作系统版本。林功能级别控制整个林的林级功能，并对林中的所有域控制器施加兼容要求。
 
-- **应用程序分区( Application Partitions )**
+两者之间有一个重要约束：**域功能级别不能低于林功能级别，但可以高于林功能级别。** 因此，在多域林中，不同域的 DFL 可以不同，而 FFL 必须满足整个林的最低兼容要求。
 
-  可以创建可复制到林中任意域控制器( Domain Controller ,DC)的分区（命名上下文( Naming Context )）。有关应用程序分区的详细信息，请参阅 第 4 章。
+功能级别只影响域控制器如何协同工作，不会限制加入域的工作站或成员服务器可以运行哪个 Windows 版本。提升功能级别也不会自动启用所有可选功能；某些功能仍需管理员单独启用，例如 Active Directory Recycle Bin 或 Windows Server 2025 的 32 KB 数据库页功能。
 
-- **并发 LDAP 绑定( Concurrent LDAP Binds )**
+#### 当前 Windows Server 功能级别
 
-  并发 LDAP 绑定，也称为*快速绑定( Fast Binds )*，不会生成 Kerberos 票据和安全令牌( Security Token )，因此比简单 LDAP 绑定( Simple LDAP Binds )快得多。
+现代部署主要需要关注 Windows Server 2016 和 Windows Server 2025 两个功能级别：
 
-- **跨林信任( Cross-Forest Trust )**
+| 域控制器操作系统 | 可使用的最高功能级别 | 说明 |
+| --- | --- | --- |
+| Windows Server 2016 | Windows Server 2016 | 可作为 Windows Server 2016 功能级别环境中的 DC |
+| Windows Server 2019 | Windows Server 2016 | 没有单独的 Windows Server 2019 功能级别 |
+| Windows Server 2022 | Windows Server 2016 | 没有单独的 Windows Server 2022 功能级别 |
+| Windows Server 2025 | Windows Server 2025 | 可加入 Windows Server 2016 或 Windows Server 2025 功能级别环境；要使用 2025 功能级别，林和域中的 DC 都必须满足相应版本要求 |
 
-  这是一种传递信任( Transitive Trust )，允许两个不同林中的所有域通过两个林根域( Forest Root Domain )之间定义的单个信任相互信任。这需要 Windows Server 2003 林功能级别( Forest Functional Level )。
+新建林的最低域和林功能级别为 Windows Server 2016。向现有域添加 Windows Server 2025 DC 时，现有域的功能级别也必须至少达到 Windows Server 2016。若要将域和林功能级别提升到 Windows Server 2025，则相关域和林中的所有 DC 都必须运行 Windows Server 2025。
 
-- **域控制器重命名( Domain Controller Rename )**
+Windows Server 2003、2008、2008 R2、2012 和 2012 R2 的功能级别仍可能出现在旧环境中。实际升级时，只需要确认当前环境是否仍有这些旧级别，以及它们是否阻碍目标 DC 加入；不需要记忆每个旧版本曾经增加的全部功能。某些历史功能仍可能构成兼容性边界，例如 Active Directory Recycle Bin 的最低功能级别要求。
 
-  域控制器的重命名过程只需一次重新启动。以前，如果不先降级域控制器，然后重命名并重新提升它，则无法重命名域控制器。
+参考：[Microsoft Learn：Active Directory Domain Services functional levels](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/active-directory-functional-levels)、[Windows Server 2025 中的新增功能](https://learn.microsoft.com/en-us/windows-server/get-started/whats-new-windows-server-2025)。
 
-- **域重命名( Domain Rename )**
+### 19.2. 查看和提升功能级别
 
-  现在可以对域进行重命名，但会对用户群产生重大影响（例如，所有成员计算机( Member Computer )必须重新启动两次）。有关详细信息，请查看以下[白皮书](http://bit.ly/XfJZXx)。这需要 Windows Server 2003 林功能级别。
+提升功能级别之前，必须先确认所有域控制器都运行在目标功能级别所要求的 Windows Server 版本上，并确认目录复制正常。不能仅因为已经安装了一台新版本 DC，就直接提升整个林的功能级别。
 
-- **动态辅助类( Dynamic Auxiliary Classes )**
+#### 查看当前功能级别
 
-  现在支持基于标准的动态辅助类实现。在 Windows 2000 中，辅助类被视为“静态”，因为它们在架构( Schema )中静态链接到结构类( Structural Class )。使用动态辅助类，可以在创建对象时链接动态辅助类（或在创建后添加）。辅助类不需要在架构中定义为对象 `objectClass` 的辅助类。这需要 Windows Server 2003 林功能级别。
+可以使用 Active Directory PowerShell 模块查看域和林功能级别：
 
-- **动态对象( Dynamic Objects )**
+~~~powershell
+PS C:\> Get-ADDomain | Select-Object DNSRoot,DomainMode
 
-  传统上，对象存储在 Active Directory 中，直到被显式删除。使用动态对象，可以创建具有生存时间( Time-to-Live ,TTL)值的对象，该值指定它们何时自动删除（除非刷新）。动态对象因过期而被删除时不会保留为
+PS C:\> Get-ADForest | Select-Object Name,ForestMode
+~~~
 
-网络环境中的一个经典难题是确定用户或计算机的最后登录时间。新增的 `lastLogonTimeStamp` 属性会被复制，这意味着只需一次查询即可找出在特定时间段内未登录网络的所有用户或计算机。默认情况下，该属性大约每 10 天更新一次。这要求域运行在 Windows Server 2003 功能级别。有关该属性的更多信息，请访问 http://blog.joeware.net/2007/05/01/864/。
+如果林中包含多个域，可以逐一查看各域的功能级别：
 
-- **MMC 和 CLI 增强**
+~~~powershell
+PS C:\> (Get-ADForest).Domains | ForEach-Object {
+    Get-ADDomain -Identity $_ | Select-Object DNSRoot,DomainMode
+}
+~~~
 
-  活动目录用户和计算机( Active Directory Users and Computers ,ADUC )工具已增强，支持多选对象；其他工具(如 *repadmin* 和 *netdom* )也新增了选项。
+还可以检查林中 DC 的操作系统版本：
 
-- **新的 DS CLI 工具**
+~~~powershell
+PS C:\> Get-ADDomainController -Filter * |
+    Select-Object HostName,OperatingSystem,OperatingSystemVersion,Site
+~~~
 
-  一组新的命令行工具为从命令行管理 Active Directory 提供了更大的灵活性。这些工具包括 *dsadd*、*dsmod*、*dsrm*、*dsget* 和 *dsquery*。
+#### 提升前的条件
 
-- **组策略 RSoP**
+提升域或林功能级别之前，至少需要确认：
 
-  策略结果集( Resultant Set of Policy ,RSoP )已内置于 ADUC 中，并可通过组策略管理控制台( Group Policy Management Console ,GPMC )充分利用。RSoP 允许管理员确定组策略对象( Group Policy Object ,GPO )的哪些设置将应用于最终用户和计算机。
+1. 域或林中的所有 DC 都运行在目标功能级别所支持的 Windows Server 版本上。
+2. AD DS 复制健康，没有未解决的复制错误或长期离线的 DC。
+3. DNS、全局编录（GC）和 SYSVOL 均正常。
+4. 已确认所有 FSMO 角色持有者，并完成可验证的系统状态备份。
+5. 依赖旧功能级别或旧 DC 行为的应用程序已经完成兼容性测试。
 
-- **`objectClass` 更改**
+Windows Server 2016 功能级别要求 SYSVOL 使用 DFS Replication（DFSR）。如果环境仍使用旧式 FRS 复制 SYSVOL，必须先完成 SYSVOL 从 FRS 到 DFSR 的迁移，不能直接跳过这一条件。
 
-  你可以将用户对象更改为 `inetOrgPerson` 对象，也可以将 `inetOrgPerson` 对象更改为用户对象。这要求 Windows Server 2003 林功能级别。
+#### 提升域和林功能级别
 
-- **TLS 支持**
+提升域功能级别时，需要为每个域选择合适的目标级别。只有在林中所有域都满足目标要求后，才能提升林功能级别。
 
-  在 Windows 2000 中，仅支持安全套接字层( Secure Sockets Layer ,SSL )来加密网络传输。传输层安全( Transport Layer Security ,TLS )——最新的基于标准的 LDAP 流量加密方法——现在也受到支持。
+例如，只有在所有相关 DC 都运行 Windows Server 2025、复制健康且准备工作完成后，才可以将域功能级别提升到 Windows Server 2025：
 
-- **配额**
+~~~powershell
+PS C:\> Set-ADDomainMode -Identity "corp.example" -DomainMode Windows2025Domain
+~~~
 
-  在 Windows 2000 中，如果用户有权创建对象，他们可以创建任意数量的对象，且无法限制。配额允许你定义用户或用户组可以创建多少个对象。配额还可以规定可以创建某个 `objectClass` 的多少个对象。
+完成所有域的准备后，再提升林功能级别：
 
-- **重定向用户和计算机**
+~~~powershell
+PS C:\> Set-ADForestMode -Identity "corp.example" -ForestMode Windows2025Forest
+~~~
 
-  你可以分别使用 *redirusr* 和 *redircmp* 命令重定向存储新用户和计算机的默认位置。
+如果环境由 Windows Server 2016、2019 和 2022 的 DC 组成，则最高只能使用 Windows Server 2016 功能级别：
 
-- **架构重定义**
+~~~powershell
+PS C:\> Set-ADDomainMode -Identity "corp.example" -DomainMode Windows2016Domain
 
-  在发生架构冲突时，或者如果你只是想隐藏未使用的类和属性，你可以将属性和类标记为失效，然后在架构中重新定义它们。这要求 Windows Server 2003 林功能级别。
+PS C:\> Set-ADForestMode -Identity "corp.example" -ForestMode Windows2016Forest
+~~~
 
-- **通用组成员身份缓存**
+命令执行时会要求确认操作。提升后，应重新查询 DomainMode 和 ForestMode，并检查目录复制状态。
 
-此功能免除了登录期间为扩展通用组而必须存在全局编录服务器( Global Catalog Server )的要求。此功能在站点级别启用,适用于登录到该站点中域控制器( Domain Controller ,DC)的任何客户端。`userPrincipalName` 身份验证仍需要全局编录。
+> **重要**：不要把“安装了新版本 Windows Server”与“提升了功能级别”当成同一件事。可以先在较低功能级别的环境中逐步替换 DC；只有当所有 DC 都满足要求、且确认需要启用相应功能时，才提升 DFL 和 FFL。
 
-- **GPO 的 WMI 筛选**
+参考：[Microsoft Learn：Raise domain and forest functional levels](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/raise-domain-forest-functional-levels)、[Set-ADDomainMode](https://learn.microsoft.com/en-us/powershell/module/activedirectory/set-addomainmode)、[Set-ADForestMode](https://learn.microsoft.com/en-us/powershell/module/activedirectory/set-adforestmode)。
 
-  除了可用于筛选组策略对象( Group Policy Object ,GPO)的 OU、站点、域和安全组条件外,现在还可以使用客户端计算机上的 Windows Management Instrumentation( Windows Management Instrumentation ,WMI)信息来确定是否应应用某个 GPO。此功能仅适用于 Windows XP/2003 及更高版本的客户端。
+### 19.3. 升级域控制器的推荐流程
 
-- **用于信任和复制监视的 WMI 提供程序**
+现代 AD DS 环境通常优先采用**新增 DC、验证、迁移角色、移除旧 DC**的升级方式，而不是直接对现有域控制器执行就地升级。这样可以在升级期间保留原有 DC 作为复制伙伴，并将变更拆分为容易验证的步骤。
 
-  这些新的 WMI 提供程序支持以编程方式查询和监视信任与复制的运行状况。
+#### 第一步：盘点现有环境
 
-##### 功能差异
+记录林和域的结构、DC 操作系统版本、站点和子网、DNS、GC、FSMO 角色、SYSVOL 复制方式，以及依赖 AD DS 的业务应用。
 
-- **对 \*Pre-Windows 2000 Compatible Access\* 组的更改**
+~~~powershell
+PS C:\> Get-ADForest | Select-Object Name,ForestMode,Domains
 
-  为了增强安全性，Everyone 安全主体不再等同于所有未经身份验证和经过身份验证的用户。相反，它仅代表经过身份验证的用户。若要在 Windows Server 2003 中授予等效的匿名访问权限，必须将 Anonymous Logon 安全主体添加到 Pre-Windows 2000 Compatible Access 组中。
+PS C:\> Get-ADDomain | Select-Object DNSRoot,DomainMode,PDCEmulator,RIDMaster,InfrastructureMaster
 
-- **分布式链接跟踪( Distributed Link Tracking ,DLT)服务默认禁用**
+PS C:\> Get-ADDomainController -Filter * |
+    Select-Object HostName,OperatingSystem,Site,IsGlobalCatalog,IsReadOnly
+~~~
 
-  DLT 服务可能会产生成千上万（甚至数百万）个嵌套在域的 System 容器内的 `linkTrackOMTEntry` 对象。默认情况下，DLT 服务在 Windows Server 2003 域控制器( Domain Controller ,DC)上处于禁用状态。注意 Microsoft 在知识库文章 [315229](http://support.microsoft.com/kb/315229) 中提供了一个脚本来清理 DLT 对象。
+#### 第二步：检查健康状况并创建备份
 
-- **更快的全局编录( Global Catalog ,GC)删除**
+在升级前，确认复制和 DNS 正常，并创建可验证的系统状态备份：
 
-  在 Windows 2000 中，当您在域控制器上禁用全局编录时，全局编录删除过程每 15 分钟只能删除 500 个对象。此行为已更改，因此该过程要快得多。
+~~~text
+C:\> repadmin /replsummary
 
-- **站点内复制( Intrasite Replication )频率更改为 15 秒**
+C:\> dcdiag /e /c
 
-  之前的默认站点内复制间隔为 5 分钟，现已更改为 15 秒。对于从 Windows 2000 升级的任何域控制器，这要求 Windows Server 2003 林功能级别。
+C:\> dfsrmig /getglobalstate
+~~~
 
-- **站点间拓扑生成器( Inter-Site Topology Generator ,ISTG)和知识一致性检查器( Knowledge Consistency Checker ,KCC)的可伸缩性改进**
+\`repadmin /replsummary\` 用于查看复制概况；\`dcdiag\` 用于检查 DC 的常见运行状况；\`dfsrmig /getglobalstate\` 用于确认 SYSVOL DFSR 迁移状态。若发现复制错误、DNS 注册问题或 SYSVOL 不一致，应先解决问题，再开始升级。
 
-  用于生成站点间连接的算法已大幅改进，以至于之前 300 到 400 个站点的软限制已提高到支持大约 3,000 到 5,000 个站点。这种新的复制机制要求 Windows Server 2003 临时模式或 Windows Server 2003 林功能级别。
+#### 第三步：准备架构并部署新 DC
 
-- **链接值复制( Link Value Replication ,LVR)**
+引入新版本 DC 之前，必须确认目标版本所需的架构更新和目录准备步骤已经完成。AD DS 部署向导可以在具备所需权限时自动执行相应准备；如果组织要求单独审批架构变更，也可以使用目标 Windows Server 安装介质中的 ADPREP 工具，按照 Microsoft 当前部署指南执行。
 
-  Active Directory 中的复制是在属性级别进行的。也就是说，当修改某个属性时，会复制整个属性。这对于某些属性来说是有问题的，例如组对象上的 `member` 属性，它只能存储大约 5,000 个成员。LVR 复制意味着链接属性（如 `member`）在更新时只会复制属性内的更改，而不会复制整个属性的内容。这要求 Windows Server 2003 临时模式或 Windows Server 2003 林功能级别。
+架构更新会影响整个林，执行前应确认 Schema Master 可用、复制健康，并保留可验证的备份。不要直接编辑 Microsoft 提供的 LDIF 文件，也不要为了绕过架构冲突而手工修改标准架构定义。
 
-- **添加部分属性集( Partial Attribute Set ,PAS)时无需全局编录同步**
+完成准备后，在新服务器上安装 AD DS 角色，将其提升为额外 DC，并根据设计配置 DNS、GC、站点和复制源。新 DC 加入后，先让其完成初始复制，再验证它能够正常提供目录服务。
 
-在 Windows Server 2003 中，每当将属性添加到部分属性集( Partial Attribute Set ,PAS)时，不再像 Windows 2000 那样执行完整的全局编录( Global Catalog ,GC)重新同步。这对大型、全球分散的 Windows 2000 域的管理员来说尤其痛苦。
+#### 第四步：迁移角色并移除旧 DC
 
-- **经过签名和密封的 LDAP 流量**
+确认新 DC 的 AD DS、DNS、SYSVOL 和复制都正常后，再根据角色规划转移 FSMO 角色。对于仍然可用的旧 DC，应正常降级，而不是直接删除目录对象。只有在旧 DC 永久离线、无法正常降级时，才执行元数据清理。
 
-  不再通过 ADUC 和 ADSI Edit 等工具以明文形式在网络上发送包含用户名和密码的 LDAP 流量，而是对流量进行数字签名和加密。
+逐步移除旧 DC 后，重新检查域控制器列表、DNS 记录、站点拓扑、GC 和 FSMO 角色，确认没有遗留引用。
 
-- **单实例 ACL 存储**
+#### 第五步：最后提升功能级别
 
-  唯一的安全描述符( Security Descriptor )无论使用多少次，都只存储一次，而不是为每个实例单独存储。此功能可以将 *ntds.dit* 文件缩小约 20%–40%。
+当所有域控制器都已经升级或替换，并且域和林满足目标功能级别要求后，再依次提升各域的 DFL 和林的 FFL。提升功能级别是启用新功能的最后一步，不是替代 DC 操作系统升级的快捷方式。
 
-#### Windows Server 2008
+参考：[Microsoft Learn：Upgrade domain controllers to a newer version of Windows Server](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/upgrade-domain-controllers)、[Windows Server Active Directory schema updates](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/schema-updates)。
 
-Windows Server 2008 引入了许多引人注目的功能，包括支持在服务器核心( Server Core )上运行、只读域控制器( Read-Only Domain Controller ,RODC )以及细化密码策略( Fine-Grained Password Policy )。
+### 19.4. 升级中的常见风险
 
-##### 新增功能
+升级 AD DS 时，最常见的问题并不是安装程序本身，而是升级前没有理解目录依赖关系。
 
-- **管理角色分离( Administrative Role Separation )**
+- **复制问题**：如果升级前已有复制错误，新 DC 可能无法获得完整目录数据。应先修复复制，再继续部署。
+- **DNS 配置错误**：DC 定位依赖 DNS 中的 SRV 记录。新 DC 应使用正确的域 DNS，并确认相关记录已注册。
+- **SYSVOL 复制方式不兼容**：较新的功能级别要求使用 DFSR。旧环境如果仍依赖 FRS，必须先完成迁移。
+- **架构准备失败**：Schema Master 不可用、权限不足或复制异常，都可能导致 ADPREP 失败。架构更新属于林范围变更，不能将其视为普通服务器安装步骤。
+- **功能级别提升过早**：只要仍有不兼容的旧 DC，就不能提升到更高的功能级别。应先完成 DC 替换并验证。
+- **应用程序兼容性**：部分应用可能依赖特定 LDAP 属性、身份验证方式、加密类型或旧 DC 行为。升级前应对关键业务系统进行测试。
 
-  非域管理员的用户也可以被安全地委派 RODC 的管理控制权,而无需向其授予可写 Active Directory 的访问权限(即他们除了 RODC 之外无法修改任何内容)。
+功能级别在满足条件时可以降低，但并非所有环境都能任意回退。支持的最低回退级别取决于林中 DC 的操作系统版本，以及是否已经启用依赖较高功能级别的功能。不要把“可以降低功能级别”当作升级计划的默认回滚方案；应在变更前核对当前 Microsoft 支持矩阵，并准备独立的目录恢复方案。
 
-- **ADMX 存储库( ADMX Repository )**
+### 19.5. 本章小结
 
-  升级后的组策略模板文件可以在每个域中仅于 Sysvol 内存储一份,从而大幅缩减许多组织的 Sysvol 体积。
+本章最重要的内容不是记住每个历史 Windows Server 版本增加了哪些功能，而是理解升级 AD DS 时必须分别考虑的四个对象：域控制器操作系统版本、架构版本、域功能级别和林功能级别。
 
-- **数据库快照( Database Snapshots )**
+升级时，先确认目录结构、DC 角色、复制、DNS 和 SYSVOL 的健康状况，再部署新版本 DC、完成架构准备、验证复制并逐步移除旧 DC。只有当所有域控制器都满足要求后，才提升域和林功能级别。
 
-  可以获取 Active Directory 数据库的时间点快照,作为灾难恢复以及其他对象还原和比较操作的基础。
+**升级的核心原则是：先保证目录数据和复制关系可靠，再替换基础设施，最后启用新功能。**
 
-- **DNS 服务器功能( DNS Server Features )**
-
-  新增了对以下功能的支持:新的定位器选项、安装期间自动配置、后台区域加载以及多播 DNS。
-
-- **DFS-R Sysvol 复制**
-
-  现在可以使用新的 DFS-R 复制引擎复制 Sysvol,与 NTFRS 相比,其可靠性和可扩展性都大幅提升。
-
-- **细粒度密码策略( Fine-Grained Password Policies )**
-
-  现在可以按用户定义密码策略和帐户锁定策略。有关细粒度密码策略的详细信息,请参阅第 12 章。
-
-- **GlobalNames DNS 区域**
-
-  这是一种新型 DNS 区域,可通过解析非限定主机名,为摆脱 WINS 的迁移工作铺平道路。
-
-- **组策略首选项( Group Policy Preferences )**
-
-  组策略首选项让您可以控制此前只能通过脚本访问的众多设置和 Windows 功能。
-
-- **上次登录统计( Last-Logon Statistics )**
-
-  Windows Vista 和 Windows Server 2008 客户端可以将详细的上次登录成功与失败信息直接存储在目录中的用户对象上。此功能是为满足通用标准( Common Criteria )合规要求而实现的。
-
-- **所有者访问权限( Owner Access Rights )**
-
-  现在新增了一个众所周知的安全主体,用于表示对象的所有者。
-
-- **语音名称索引( Phonetic Name Indexing )**
-
-  `displayName` 属性在日语区域设置的域控制器上可按语音排序。
-
-- **只读 DNS**
-
-  RODC 可以承载动态 DNS 区域,并将所有更新转交给可写的域控制器处理。
-
-- **只读域控制器**
-
-只读域控制器( Read-Only Domain Controller ,RODC )不允许本地写入,并且即使这些域控制器被入侵,也不会复制到域中的可写域控制器。默认情况下,它们也不存储密码及其他机密信息。对于物理安全存疑的位置,此功能大大增强了域控制器的安全性。有关 RODC 的详细信息,请参阅第 9 章。
-
-- **可重启目录服务( Restartable Directory Service )**
-
-  可以停止 Active Directory,以便在无需以目录服务修复模式( Directory Services Repair Mode )重启域控制器的情况下执行某些离线操作。
-
-- **Server Core 支持**
-
-  域控制器现在可以运行在 Windows Server 2008 操作系统的某个版本上,该版本更为精简,因此更加安全。资源管理器外壳、Internet Explorer 以及其他对服务器运行并非必需的组件均已从 Server Core 中移除。
-
-- **入门组策略**
-
-  可以定义组策略( Group Policy )模板,管理员可基于这些模板创建新策略。
-
-##### 功能差异
-
-- **审核与日志记录基础结构增强**
-
-  对 Active Directory 访问与更改以及其他各种操作的审核功能已大幅更新。
-
-- **委派的域控制器提升**
-
-  域控制器( Domain Controller ,DC)提升可拆分为两步流程,从而允许将提升域控制器时需现场动手操作的部分委派给非域管理员用户,例如本地站点支持技术人员。
-
-- **域 DFS 可伸缩性增强**
-
-  基于域的 DFS 根可承载超过 5,000 个链接,还可利用基于访问权限的枚举( Access-Based Enumeration ,ABE)。
-
-- **ESE 单位错误纠正**
-
-  Active Directory 使用的 JET 数据库引擎现已能够检测并纠正单位错误,从而减少因损坏而导致数据库故障的情况。
-
-- **Kerberos AES 密钥长度升级**
-
-  Kerberos 支持的高级加密标准( Advanced Encryption Standard ,AES)最大密钥长度已从 128 位加长至 256 位。
-
-#### Windows Server 2008 R2
-
-就新功能的数量而言,Windows Server 2008 R2 对 Active Directory 而言是一个相对较小的版本。其中最引人注目的是,活动目录回收站( Active Directory Recycle Bin ,ADRB )随 Windows Server 2008 R2 一同推出。
-
-##### 新功能
-
-- **活动目录管理中心( Active Directory Administrative Center ,ADAC )**
-
-  ADAC 是 Microsoft 用于管理 Active Directory 的新款图形用户界面( Graphical User Interface ,GUI )。
-
-- **活动目录 Web 服务( Active Directory Web Service )**
-
-  这是一个额外的协议终结点,现在运行在域控制器( Domain Controller ,DC )和活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS )服务器上。所有 Active Directory PowerShell cmdlet 都会调用该 Web 服务,而不再直接进行 LDAP 或 RPC 调用。尽管名称如此,它与 Internet 信息服务( Internet Information Services ,IIS )等传统 Web 服务器技术并无关联。
-
-- **身份验证机制保证( Authentication Mechanism Assurance ,AMA )**
-
-  借助 AMA,管理员可以定义特殊 SID,当用户使用特定类型的智能卡证书登录时,这些 SID 将被注入该用户的安全令牌中。
-
-- **Kerberos 林搜索顺序( Kerberos Forest Search Order )**
-
-  当 Kerberos 服务主体名称( Service Principal Name ,SPN )无法在域控制器所在的林中找到时,域控制器可以自动到受信任林中搜索该 SPN。
-
-- **托管服务账户( Managed Service Account ,MSA )**
-
-  服务账户是 Active Directory 环境中由来已久的安全问题。服务账户密码往往极少更改(甚至从不更改),且为多人所知。MSA 通过定期自动轮换账户密码解决了这一问题。
-
-- **PowerShell cmdlet**
-
-  这是适用于 Windows PowerShell 的 Active Directory 模块的第一个版本。该模块包含的 cmdlet 主要用于管理用户、组和计算机。
-
-- **回收站( Recycle Bin )**
-
-  ADRB 使管理员无需借助备份即可恢复已删除的对象,且不会丢失对象的任何属性。有关 ADRB 的详细信息,请参阅第 18 章。
-
-##### 功能差异
-
-- **桥头服务器负载均衡**
-
-  对活动目录( Active Directory )中复制拓扑生成过程的这一改进,可确保传入的复制连接在站点中的各服务器之间实现负载均衡。
-
-- **离线域加入**
-
-  通过在活动目录( Active Directory )中预先暂存计算机账户信息,Windows 7 客户端无需网络连接即可加入域。
-
-- **弱加密类型已禁用**
-
-  默认情况下,Windows Server 2008 R2 域控制器( Domain Controller ,DC )禁用对 DES 和 3DES 加密类型的支持。可通过组策略显式启用这些加密类型来还原此设置。
-
-#### Windows Server 2012
-
-Windows Server 2012 为 Active Directory 提供了大量新功能，并针对长期挑战（例如安全地虚拟化域控制器( Domain Controller ,DC)）提供了解决方案。
-
-##### 新功能
-
-- **基于 Active Directory 的激活**
-
-  Windows 8 和 Windows Server 2012 安装现在可以基于发布到 Active Directory 的许可数据进行激活。这消除了以前企业环境中激活所需的密钥管理服务器( Key Management Server ,KMS )。
-
-- **域控制器克隆**
-
-  运行在支持虚拟机代 ID( Virtual Machine Generation ID ,VM Gen ID )的虚拟机监控程序上的 Windows Server 2012 域控制器，可以通过克隆域控制器的虚拟硬盘文件进行复制。有关域控制器克隆的详细信息，请参阅第 9 章。
-
-- **动态访问控制( Dynamic Access Control ,DAC )**
-
-  Active Directory 中的动态访问控制功能扩展了安全令牌，使其包含声明。这些声明基于 Active Directory 中用户对象的属性以及用户登录所用工作站的属性。用于评估声明的复合表达式可应用于 Windows Server 2012 文件和文件夹权限，以代替复杂的组成员身份。有关 DAC 的详细信息，请参阅第 16 章。
-
-- **灵活身份验证安全隧道( Flexible Authentication Secure Tunneling ,FASt )**
-
-  域控制器实现 [RFC 6113](http://tools.ietf.org/html/rfc6113)，也称为 *Kerberos 强化*。此功能通过消除欺骗和字典攻击的途径来增强安全性。
-
-- **组托管服务账户( Group Managed Service Account ,gMSA )**
-
-  托管服务账户( Managed Service Account ,MSA )有一个重大限制，即当服务必须跨多台服务器运行时无法使用它们。组托管服务账户通过允许多台服务器共享 MSA 并在密码更改时获取密码，解决了此问题。
-
-- **组策略( Group Policy )基础结构状态**
-
-  组策略管理控制台( Group Policy Management Console ,GPMC )现在可以报告存储在 Active Directory 中的组策略信息以及域控制器上组策略信息的运行状况。
-
-##### 功能差异
-
-- **Active Directory 管理中心增强**
-
-  Active Directory 管理中心( Active Directory Administrative Center ,ADAC )图形用户界面已得到增强，现支持管理回收站( Recycle Bin )和细粒度密码策略( Fine-Grained Password Policy )。用户界面也比 Windows Server 2008 R2 版本快得多。
-
-- **跨域 Kerberos 约束委派**
-
-  Kerberos 约束委派( Kerberos Constrained Delegation ,KCD )现在可以跨域边界执行。
-
-- **延迟索引创建**
-
-  Active Directory 属性的索引创建现在可以延迟到域控制器( Domain Controller ,DC )重新启动或显式请求索引时再进行。这解决了大型林( Forest )中的性能问题，此前在创建索引时，为属性编制索引可能会对所有域控制器造成显著的性能影响。
-
-- **部署简化**
-
-  经典的 dcpromo 向导和 *adprep* 升级准备实用工具已被淘汰，取而代之的是服务器管理器( Server Manager )中的集成部署向导，可处理域控制器提升和 Active Directory 升级的所有方面。这些步骤也可以通过新的 Windows PowerShell cmdlet 执行。
-
-- **Kerberos 约束委派配置变更**
-
-  KCD 现在可以在被委派*至*的服务上配置，而不是在执行委派的服务上配置。这些变更还消除了配置 KCD 时需要域管理员( Domain Admin )级别访问权限的要求。
-
-- **离线域加入 DirectAccess 支持**
-
-  离线域加入( Offline Domain Join )已得到增强，现在还包含计算机连接到 DirectAccess 所需的前提条件。这使计算机能够通过 Internet 加入域。
-
-- **PowerShell 增强**
-
-  Windows PowerShell 的 Active Directory 模块已得到增强，新增了用于管理复制和域控制器生命周期(提升、降级等)的 cmdlet。
-
-- **RID 池消耗警告**
-
-  全局 RID 池的大小已从约十亿个 RID 翻倍至二十亿个 RID。为防止在管理员不知情的情况下耗尽 RID 池，系统现在会在全局 RID 池使用率达到 90% 时记录事件。此外还设置了发放新 RID 的软阻止( Soft Block )，必须由管理员解除。
-
-- **虚拟化安全性**
-
-在支持虚拟机代 ID( VM Gen ID )的虚拟机监控程序( hypervisor )上运行的 Windows Server 2012 域控制器( Domain Controller ,DC ),能够感知到可能导致域控制器状态回滚的变更。一旦检测到此类变更,域控制器便会采取保护措施,确保复制( Replication )及其他功能不受影响。有关此变更的详细信息,请参阅第 9 章。
-
-### 19.2. 功能级别
-
-了解各版本引入的新功能之后，接下来需要讨论如何启用这些功能。*功能级别（Functional Level）*决定了域控制器可以运行哪些版本的操作系统。通过规定域内或整个林内域控制器必须满足的最低操作系统版本，Active Directory 可以确定哪些目录功能能够使用或启用。
-
-下面通过两个例子说明为什么需要功能级别。第一个例子是 Windows Server 2003 引入的上次登录时间戳功能。用户或计算机登录域时，系统可以更新 `lastLogonTimeStamp` 属性，并将其复制到域内的所有域控制器。与不参与复制的 `lastLogon` 不同，`lastLogonTimeStamp` 使管理员能够更方便地判断用户或计算机近期是否登录过域，而无需逐台查询域控制器上的 `lastLogon` 属性。
-
-要使该机制正常工作，域中的所有域控制器都必须知道如何在处理登录请求时更新 `lastLogonTimeStamp`。其他域的域控制器只需要处理各自域内的对象，因此这项功能的作用范围是单个域。Windows 2000 域控制器不认识 `lastLogonTimeStamp`，也不会更新它。为了使该属性能够得到一致的更新，域内所有域控制器都必须至少运行 Windows Server 2003。域控制器可以通过查询域功能级别，确认其他域控制器已经满足这一要求，从而开始使用相应功能级别提供的功能。
-
-有些功能则要求整个林中的域控制器都达到特定操作系统版本。Active Directory 回收站（Active Directory Recycle Bin）就是一个例子。启用回收站会改变目录对象的删除方式，而一个对象（例如组）可能引用其他域中的对象，因此必须确保林中的所有域控制器以一致的方式处理删除操作。为此，林中的每台域控制器都必须至少运行 Windows Server 2008 R2，才能使用回收站功能。当所有域控制器满足这一要求后，便可以提升林功能级别（Forest Functional Level，FFL），随后启用回收站。
-
-与以前版本的 Windows 不同，Windows Server 2012 功能级别几乎没有任何益处。在 Windows Server 2012 中，Microsoft 致力于(且相当成功地)使所有新的 Active Directory 功能无需提升域或林功能级别即可使用。提升域功能级别( Domain Functional Level ,DFL)只会启用两个通过组策略( Group Policy )配置的 Kerberos 功能(“始终提供声明”(Always provide claims)[位于“KDC 支持声明、复合身份验证和 Kerberos 强化”(KDC support for claims, compound authentication and Kerberos armoring)内]以及“当 Kerberos 强化不可用时使身份验证请求失败”(Fail authentication requests when Kerberos armoring is not available))。提升林功能级别不会增加任何附加功能。
-
-#### 提升功能级别
-
-您可以使用几种不同的工具来提升域和林功能级别。无论您运行的是哪个版本的 Windows，Active Directory 域和信任关系( Active Directory Domains and Trusts ) MMC 管理单元都是一种选择。如果您运行的是 Windows Server 2012，还可以使用 Active Directory 管理中心( Active Directory Administrative Center ,ADAC )。
-
-若要使用 ADAC 提升域或林功能级别，请在导航窗格中选择要修改的域，然后在任务窗格中单击“提升域功能级别”或“提升林功能级别”。该对话框将类似于图 19-1。您可以提升到的功能级别将列在下拉列表中。单击“确定”后，系统将通知您更改可能需要一些时间才能复制到整个环境，如图 19-2所示。提升功能级别的操作会像对目录的任何其他更改一样进行复制。有关与功能级别更改相关的已知问题列表，请参阅[此网站](http://bit.ly/10RdjU9)。
-
-
-
-
-![Raising the domain functional level in ADAC](./image/19.%20Upgrading%20Active%20Directory/httpatomoreillycomsourceoreillyimages1663558.webp)
-
-
-图 19-1. 在 ADAC 中提升域功能级别
-
-
-
-
-![Domain functional level raise confirmation](./image/19.%20Upgrading%20Active%20Directory/httpatomoreillycomsourceoreillyimages1663559.webp)
-
-
-图 19-2. 域功能级别提升确认
-
-若要使用 Active Directory 域和信任关系提升域的功能级别，请打开该管理单元，浏览到要提升的域，在左侧窗格中右键单击该域，然后选择“提升域功能级别”。随后您将看到类似于图 19-3的屏幕。
-
-
-
-
-![Raising the domain functional level with AD Domains and Trusts](./image/19.%20Upgrading%20Active%20Directory/httpatomoreillycomsourceoreillyimages1663560.webp)
-
-
-图 19-3. 使用 AD 域和信任关系提升域功能级别
-
-选择新的功能级别，然后单击“提升”按钮。随后您将收到操作成功的确认信息，或者指出无法提升功能级别的原因的错误信息。图 19-4显示了成功提升功能级别后返回的消息。按照相同的步骤提升林的功能级别，但在左侧窗格中右键单击 Active Directory 域和信任关系，然后选择“提升林功能级别”。
-
-
-
-
-![The result of raising the domain functional level with AD Domains and Trusts](./image/19.%20Upgrading%20Active%20Directory/httpatomoreillycomsourceoreillyimages1663561.webp)
-
-图 19-4. 使用 AD Domains and Trusts 提升域功能级别后的结果
-
-您还可以通过其他几种方式确定域或林的功能级别。首先，对于域，可以查看域命名上下文(例如 `dc=cohovines, dc=com`)上的 `msDS-Behavior-Version` 属性；对于林，可以查看配置命名上下文中的 Partitions 容器(例如 `cn=partitions, cn=configuration, dc=cohovines, dc=com`)。表 19-1 列出了该属性的取值及其对应的功能级别。
-
-
-
-表 19-1. 功能级别
-
-| msDS-Behavior-Version 值 | 功能级别                    |
-| --------------------------- | --------------------------- |
-| `0`                         | Windows 2000                |
-| `1`                         | Windows Server 2003 Interim |
-| `2`                         | Windows Server 2003         |
-| `3`                         | Windows Server 2008         |
-| `4`                         | Windows Server 2008 R2      |
-| `5`                         | Windows Server 2012         |
-
-> **注意**：Windows 2000 没有功能级别( Functional Level )这一概念。取而代之的是,你可以选择 Windows 2000 混合模式(支持 Windows NT 4 域控制器( Domain Controller ,DC))或 Windows 2000 本机模式(仅支持 Windows 2000 域控制器)。这两种模式不会记录在 `msDS-Behavior-Version` 属性中。
-
-此外,你也可以直接查看域控制器的 *RootDSE* 来获取此信息。*RootDSE* 包含两个描述当前功能级别的属性:
-
-- **domainFunctionality**
-
-  该值与域命名上下文( Domain Naming Context )上的 `msDS-Behavior-Version` 值一致。
-
-- **forestFunctionality**
-
-  该值与分区容器( Partitions Container )上的 `msDS-Behavior-Version` 值一致。
-
-#### 功能级别回滚
-
-对于实施变更控制流程的组织来说，提升功能级别面临的一个问题是：过去，这项操作通常无法直接回退，除非完整恢复整个域或林。由于变更申请中难以提供切实可行的回退计划，相关操作也就很难获得批准。
-
-从 Windows Server 2008 R2 功能级别开始，在满足一定条件时，可以回退到较低的功能级别。按照本书所讨论的版本范围，只能回退至 Windows Server 2008 或更高的功能级别，并且不能已经启用 Active Directory 回收站。
-
-要回滚域或林功能级别,可以使用 *Set-ADDomainMode* 和 *Set-ADForestMode* PowerShell cmdlet。例如,如果要将 *cohovines.com* 域回滚到 Windows Server 2008 域功能级别,请运行以下命令:
-
-```
-Set-ADDomainMode cohovines.com -DomainMode Windows2008Domain
-```
-
-### 19.3. 开始升级
-
-在环境中部署第一台运行新版本 Windows 的域控制器之前，需要先完成一系列更新。其中既包括对 Active Directory 架构的修改，也包括其他运行机制方面的调整，例如添加目录服务正常运行所需的权限。
-
-如果曾经将 Active Directory 从 Windows 2000 升级至后续版本，可能已经熟悉 Windows 安装介质中的 `adprep` 工具。管理员首先运行 `adprep /forestprep` 升级架构，之后执行 `adprep /domainprep` 和 `adprep /rodcprep` 等准备步骤。这些操作都有可能失败，而且在早期版本的安装介质中，找到该工具本身也并不容易。
-
-从 Windows Server 2012 开始，部署第一台运行该版本的域控制器时，安装流程会自动完成上述准备工作。
-
-> **注意**：如果你希望手动执行 Windows Server 2012 准备步骤，或者在引入第一台 Windows Server 2012 域控制器( Domain Controller ,DC)之前提前执行这些步骤，*adprep* 仍然可用。
-
-`adprep` 以及 Windows Server 2012 新增的准备流程有一个重要特点：操作进度会记录在 Active Directory 中。因此，如果准备工作在执行过程中失败，就可以根据已保存的进度恢复操作。这些记录也便于快速确认所有必需的操作是否已经完成，以及 `adprep` 是否执行成功。如果遇到问题并需要联系 Microsoft 产品支持服务（Microsoft Product Support Services，PSS），管理员还可以查看相应的容器，列出已经成功完成的操作，帮助支持人员定位发生故障的步骤。
-
-在配置容器（Configuration Container）下会直接创建 Forest Updates 容器，其中又包含 Operations 和 ActiveDirectoryUpdate 两个容器。Operations 容器下的每个子容器都代表 `adprep` 已完成的一项具体任务，例如创建新的 `displaySpecifier` 对象。这些子容器以 GUID 命名，其对象本身并不包含其他有意义的信息。
-
-Forest Updates 容器内的另一个容器称为 ActiveDirectoryUpdate。此容器在林升级准备过程完成后创建和/或更新。图 19-5 显示了使用 ADSI Edit 管理单元查看时这些容器的外观。除了 ActiveDirectoryUpdate 和 Operations 容器之外，还有当你运行 Windows 2003 版本的 *adprep* 时创建的 Windows2003Update 容器，以及由 RODC 准备步骤产生的 ActiveDirectoryRodcUpdate 容器。
-
-![Forest Updates Operations container](./image/19.%20Upgrading%20Active%20Directory/httpatomoreillycomsourceoreillyimages1663562.webp)
-
-图 19-5. 林更新操作容器
-
-与林更新容器类似，每个域都有一个域更新容器( Domain Updates container )，用于跟踪域的升级。你可以通过在域的根下的系统容器( System container )中浏览来找到此容器，如图 19-6所示。
-
-![Domain Updates Operations container](./image/19.%20Upgrading%20Active%20Directory/httpatomoreillycomsourceoreillyimages1663563.webp)
-
-图 19-6. 域更新操作容器
-
-### 19.4. 已知问题
-
-虽然大多数 Active Directory 升级都能顺利完成，但仍可能遇到问题。结合自身环境进行充分的规划、测试和沟通，是升级项目成功的关键。自 Windows Server 2003 发布以来，作者参与过许多 Active Directory 升级项目。在这些项目中，失败案例往往都与规划、测试或沟通这三个环节中的某一项缺失有关。
-
-Microsoft 在 TechNet 上维护了一份出色的文档，随着 Microsoft 支持团队处理客户在升级林时遇到的问题，该文档会频繁更新。此文档可在 [microsoft.com](http://bit.ly/11NrA73) 找到，我们强烈建议您在着手升级项目之前先行查阅。
-
-### 19.5. 小结
-
-在本章中,我们介绍了自 Windows Server 2003 以来各个版本的活动目录( Active Directory ,AD )新增功能及功能差异。随后,我们讨论了功能级别( Functional Level ),以及如何升级域或林的功能级别,并在必要时进行回滚。最后,我们讨论了为新域控制器( Domain Controller ,DC )准备域和林所需的前期步骤。
+---
