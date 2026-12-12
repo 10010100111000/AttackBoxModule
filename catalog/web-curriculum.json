@@ -1359,12 +1359,16 @@
       },
       "skill_mapping_stage": "real_joomla_cve_2023_23752_ip_to_vhost_to_authentication_bypass_to_template_editor_web_flag_e2e_passed",
       "manual_validation": {
-        "status": "in_progress",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
+        "status": "passed",
+        "commit": "d8d6483eea5b79ec343c01a6e4cff5224279e2b8",
+        "reviewer": "ChatGPT (GPT-6.2)",
+        "reviewed_at": "2026-12-12T21:32:00+08:00",
+        "scope": "Manual source-and-player-content review: Joomla 4.2.6 source/version references; Docker, Nginx and PHP-FPM configuration and file permissions; Flag lifecycle; Challenge metadata and Tags; all eight Guided Questions and Hints; the single Web Flag; and the independent Chinese Challenge Writeup. Runtime behavior is separately evidenced by the dedicated IP-only E2E. This is not a manual production Worker session or deployment test.",
+        "evidence": [
+          "https://github.com/10010100111000/AttackBoxModule/actions/runs/48935655795",
+          "https://github.com/10010100111000/AttackBoxModule/actions/runs/48935655807",
+          "https://github.com/10010100111000/AttackBoxModule/actions/runs/48935655799"
+        ],
         "failure_reason": null
       },
       "e2e_ci_status": "passed",

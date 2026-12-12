@@ -58,6 +58,12 @@ Image publication is skipped for pull-request events. No GHCR image was publishe
 ## Scope and remaining repository-wide checks
 
 - The delivered Lab remains Web-only with one Web Flag. SSH, Apport and Root stages are intentionally excluded.
-- The manual-validation catalog field remains `in_progress`; this report records source review and automated acceptance, not a separate human-operated production check.
+## Manual source/content review
+
+**PASS** — reviewer: `ChatGPT (GPT-6.2)`; reviewed commit: `d8d6483eea5b79ec343c01a6e4cff5224279e2b8`; recorded at `2026-12-12T21:32:00+08:00`.
+
+The review covered Joomla 4.2.6 source/version references, Docker/Nginx/PHP-FPM configuration and permissions, the versioned Flag lifecycle, Challenge metadata and Tags, all eight Guided Questions and Hints, the single Web Flag, and the independent Chinese Challenge Writeup. The dedicated IP-only E2E, curriculum validation and image build/startup are linked above as supporting runtime/automation evidence.
+
+This is a source-and-player-content review. It does **not** claim a separate human-operated production Worker session or deployment.
 - The PR-wide catalog update also triggered unrelated Lab workflows. Shared and OverGraph preflight jobs failed because their own files `labs/shared/writeup-challenges.json` and `labs/overgraph/writeup-challenges.json` were absent. Those Labs are outside this PR and were not modified. Devvortex E2E, curriculum validation and Devvortex image build/startup all passed.
 - PR #273 remains open and unmerged. No merge or Worker deployment was performed.
