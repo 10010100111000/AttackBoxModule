@@ -4671,7 +4671,6 @@
     "automated_exploitation": true,
     "historical_ci": "retain_original_evidence_without_claiming_unrun_checks",
     "release": "platform_checks_separate_from_ci",
-    "pr_approval": "show_exact_diff_and_actual_checks_then_explicit_user_approval",
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
@@ -4685,5 +4684,8 @@
     "java_priority": "last",
     "user_excluded_candidates": []
   },
-  "machine_research_catalog": "catalog/machine-research.json"
+  "machine_research_catalog": "catalog/machine-research.json",
+  "delivery_policy": {
+    "pr_merge": "only_merge_when_user_explicitly_requests; this is merge authorization, not a manual review or lab acceptance gate"
+  }
 }
