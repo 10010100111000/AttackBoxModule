@@ -151,4 +151,5 @@ TTP{...}
 - CyberAlp0，*HTB Labs — Tier 2 — Base Machine Walkthrough*：https://www.cyberskii.com/en/blog/htb-labs-tier-2-base-machine-walkthrough-by-cyberalp0
 - PHP Manual，*strcmp*：https://www.php.net/manual/en/function.strcmp.php
 - PHP Manual，*Comparisons*：https://www.php.net/manual/en/types.comparisons.php
-- PHP Bug Tracker，*strcmp() with array parameters*：https://bugs.php.net/bug.php?id=65362
+- PHP Manual，*Internal (built-in) functions*：https://www.php.net/manual/en/functions.internal.php
+- PHP RFC，*Consistent type errors for internal functions*：https://wiki.php.net/rfc/consistent_type_errors
