@@ -1,5 +1,8 @@
 ---
-summary: "编辑团队会打开读者投稿的链接，请核对投稿与编辑身份之间的访问边界。"
+category: Web Security
+tags:
+  - XSS
+summary: 编辑团队会打开读者投稿的链接，请核对投稿与编辑身份之间的访问边界。
 level: medium
 lab: wondercms-xss
 ---
