@@ -3,12 +3,11 @@ name: Shocker versioned Flag release and Shellshock E2E
 on:
   pull_request:
     paths:
-      - "labs/shocker/**"
-      - "challenges/shocker/**"
-      - "challenges/shocker-cgi-shellshock/**"
-      - "challenges/shocker-sudo-perl/**"
-      - "scripts/generate_shocker_release.py"
-      - ".github/workflows/shocker-e2e.yml"
+      - "labs/shocker/Dockerfile"
+      - "labs/shocker/.dockerignore"
+      - "labs/shocker/site/**"
+      - "labs/shocker/scripts/**"
+      - "labs/shocker/tests/**"
   workflow_dispatch:
     inputs:
       version:
@@ -46,6 +45,8 @@ jobs:
           else
             RELEASE_VERSION="${INPUT_VERSION:-0.1.0}"
           fi
+          python3 scripts/generate_shocker_release.py --version 0.1.0 --check
+          python3 -m unittest discover -s scripts -p test_generate_shocker_release.py
           python3 scripts/generate_shocker_release.py --version "$RELEASE_VERSION"
           manifest="labs/shocker/flags/releases/$RELEASE_VERSION.json"
           before=$(sha256sum "$manifest" | cut -d' ' -f1)
@@ -74,16 +75,10 @@ jobs:
               assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value)
               assert (root / f"labs/shocker/flags/{name}.txt").read_text().strip() == value
               print("::add-mask::" + value)
-          checks = {
-              "challenges/shocker/Shocker.md": [flags["user"], flags["root"]],
-              "challenges/shocker-cgi-shellshock/cgi-shellshock.md": [flags["user"]],
-              "challenges/shocker-sudo-perl/sudo-perl.md": [flags["root"]],
-          }
-          for filename, expected in checks.items():
-              content = (root / filename).read_text()
-              answers = re.findall(r'(?m)^answer: "([^"]+)"$', content)
-              assert answers == expected, (filename, answers)
-              assert "lab: shocker" in content
+          import sys
+          sys.path.insert(0, str(root / "scripts"))
+          from generate_shocker_release import check_release
+          check_release(version)
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               for name, value in flags.items():
                   output.write(f"{name}={value}\n")
@@ -155,8 +150,8 @@ jobs:
             "labs/shocker/flags/releases/$RELEASE_VERSION.json" \
             labs/shocker/flags/user.txt labs/shocker/flags/root.txt \
             challenges/shocker/Shocker.md \
-            challenges/shocker-cgi-shellshock/cgi-shellshock.md \
-            challenges/shocker-sudo-perl/sudo-perl.md
+            "challenges/shocker-cgi-shellshock/Uptime Monitor.md" \
+            "challenges/shocker-sudo-perl/Maintenance Audit.md"
           if ! git diff --cached --quiet; then
             git commit -m "chore(shocker): release version $RELEASE_VERSION Flags"
             git push origin "HEAD:$BRANCH_NAME"

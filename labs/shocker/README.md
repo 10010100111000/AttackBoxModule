@@ -1,25 +1,16 @@
-# Shocker — authentic GNU Bash 4.3 / Apache CGI Shellshock
+# Shocker
 
-An independent Linux Docker reconstruction of the retired HTB Shocker machine. Not an official HTB image; the original HTB landing-page artwork/source is not claimed to be reproduced.
+Isolated Linux Docker training target. The landing page is an independent reconstruction.
 
-## Real vulnerable components
+## Runtime
 
-- GNU Bash 4.3, built from the official upstream tarball with SHA-256 verification; the vulnerable pre-patch environment-function parser is retained.
-- Apache native CGI (mod_cgi) executes the actual user.sh script using Bash 4.3. No custom header parser or simulated Shellshock handler exists.
-- Apache/CGI runs as the unprivileged shelly account.
-- Native sudoers permits shelly to execute /usr/bin/perl as root without a password.
+- Alpine 3.15; GNU Bash 4.3 from the official GNU tarball with SHA-256 verification.
+- Apache native mod_cgi; uptime maintenance script; unprivileged shelly account.
+- OpenSSH on TCP 2222 (password, keyboard-interactive and root login disabled).
+- HTTP on TCP 80. The landing page and the normal CGI response are checked by the healthcheck.
+- Native sudo and Perl packages. This image intentionally retains an insecure interpreter and administrative authorization for training.
 
-## Player path
-
-1. Inspect the simple landing page and enumerate the unlinked CGI directory.
-2. Identify the uptime CGI script and understand which interpreter executes it.
-3. Exploit the original Bash 4.3 Shellshock environment-variable parsing behavior to execute as shelly.
-4. Retrieve the User Flag.
-5. Inspect the actual sudo permission and use the permitted Perl interpreter to retrieve the Root Flag.
-
-## Build
-
-From the repository root:
+## Build and health
 
 ~~~sh
 docker build -f labs/shocker/Dockerfile -t ttp-shocker:dev labs/shocker
@@ -27,24 +18,16 @@ docker run -d --name shocker --network none --memory 96m --pids-limit 96 ttp-sho
 docker inspect -f '{{.State.Health.Status}}' shocker
 ~~~
 
-The image keeps the original vulnerable Bash binary and Apache CGI behavior. It does not include a fake command endpoint, privileged mode, host networking or a Docker socket.
+Use a private, isolated training network when connecting an attacker sandbox. Do not publish the target ports to the Internet. No privileged mode, host networking or Docker socket is required.
 
-## Flags
+## Versioned Flags
 
-User and Root Flags are versioned CI release artifacts baked into the image at /home/shelly/user.txt and /root/root.txt. The entrypoint only validates ownership, format and permissions; it does not accept Flag environment variables or generate new values. Rebuilding the same version preserves the same pair; a new release version rotates both Flags and synchronizes the three Challenge answers.
+The two Flag files are baked into the image from labs/shocker/flags. The 0.1.0 Manifest records their fixed values. Startup checks format, ownership and permissions; it does not accept Flag environment variables or rotate Flags.
 
-## Challenge reuse
+For read-only metadata validation:
 
-Three learner-facing Challenges reuse this one Lab and the same Bash 4.3 / Apache CGI environment:
+~~~sh
+python3 scripts/generate_shocker_release.py --version 0.1.0 --check
+~~~
 
-- [Shocker](../../challenges/shocker/Shocker.md): integrated User and Root path.
-- [CGI Environment](../../challenges/shocker-cgi-shellshock/cgi-shellshock.md): focused Shellshock foothold objective.
-- [Perl Maintenance](../../challenges/shocker-sudo-perl/sudo-perl.md): focused sudo/Perl privilege objective.
-
-The focused Challenges intentionally reuse the same User or Root Flag as the corresponding stage of the integrated Challenge; they do not require separate target images.
-
-## Automated acceptance
-
-The dedicated workflow .github/workflows/shocker-e2e.yml generates or reuses a versioned User/Root Manifest, verifies all three Challenge answer mappings, builds the target and a separate non-root HTTP attacker, then runs the complete Shellshock -> User Flag -> sudo Perl -> Root Flag path against one clean instance on an internal-only Docker network. The target receives no Flag environment variables. On main, verified release artifacts are committed automatically; PR runs use a temporary CI version and do not commit.
-
-The Lab E2E is separate from Worker lifecycle, platform scheduling and backend grading.
+For historical runtime acceptance and review scope, see ../../reports/shocker/review.md. Worker deployment is outside this repository.

@@ -1,0 +1,30 @@
+# Shocker 单台复审
+
+## 范围与选择
+
+原始审查基线 601ddba0e7a69784c0f86da459db5e550449ca1a；交付基线 8a662719f2c214c51771c5ef36b3784f4c964cbc。首次实际实现提交 034a49ca5f5a3fea8fb439891dfe3bff42c35d32（2026-11-21 22:02:23 UTC）。Funnel 已合并；Devvortex 已有独立未合并 PR #273，本轮不覆盖。Shocker 是下一台尚未开始单台复审的早期 Lab。保留三个 Challenge slug、两枚 0.1.0 Flag 与既有目标范围。
+
+## 证据与参考
+
+- 当前 Dockerfile 固定官方 GNU Bash 4.3 源码归档并验证 SHA-256，原生 Apache mod_cgi 通过 CGI 配置调用 user.sh；正常脚本返回固定开头及动态 uptime。Apache 运行账户 shelly UID 1001；SSH TCP 2222 关闭密码认证；sudoers 的授权与 Flag 文件权限来自实际构建和启动文件。
+- [历史 E2E #46171387248](https://github.com/10010100111000/AttackBoxModule/actions/runs/46171387248) 已核对 Job 结论 success，catalog 指向 f6b3d0eb94a8aa956121ed75cbbf14acbab3bce3。测试源码包含普通页面、真实 CGI、实际执行身份、两枚 Flag 及 sudo 授权断言；该测试为一条连续路径，不能据此声称三道 Challenge 分别在独立实例上重新执行。
+- 原题参考：[0xdf, HTB: Shocker（2021-05-25）](https://0xdf.gitlab.io/2021/05/25/htb-shocker.html)。参考其公开观察；当前目标为 Alpine 容器和独立重建首页，SSH 端口及其他细节以当前源码为准，不照搬原题输出。
+- 权威技术参考：[RFC 3875 §4.1.18](https://datatracker.ietf.org/doc/html/rfc3875#section-4.1.18)、[NVD CVE-2014-6271](https://nvd.nist.gov/vuln/detail/CVE-2014-6271)、[sudoers(5)](https://man7.org/linux/man-pages/man5/sudoers.5.html)。
+
+## 内容修订
+
+- 补齐 category/tags，采用 Command Injection 与 Sudo；两份专项正文改用不直接公布漏洞名称的显示文件名，保留原 Challenge slug。
+- 三道题从初始靶机开始，修正原 sudo 专项的已有权限前提；不公布侦察结果和精确入口。新 Question 答案为实际 HTTP 端口、脚本文件名、真实执行身份或 sudo 输出字段；全部可从现有服务和历史测试所核对的行为发现。保留既有 Flag Quiz 的 title 及答案以避免破坏阶段匹配；原 Perl Maintenance 阶段标题仍含解释器名称，若确认没有既有学习进度，可另行改为中性名称。
+- 新增两份独立中文教学说明并润色综合题解，说明 CGI 元变量、Bash 解析缺陷及 sudoers 参数授权；普通 HTTP 观察与权限概念基于真实源码。未补入完整的操作型漏洞利用请求、提权 Payload 或新一轮真实终端输出，因此完整可操作的教学解答和人工验收仍未闭环，不以文件存在代替完整验收。
+- README 只保留运行和维护信息。研究证据保留于本报告。
+- 生成器和既有 E2E 的 Flag 一致性步骤按显式 kind: flag 选择答案，避免误更新 Question；新增只读 --check 和合成元数据回归测试，扫描所有 Challenge 正文的 lab 绑定。新增静态工作流，不修改目标运行逻辑或已有 Flag。
+
+## 验证边界
+
+不修改 Dockerfile、服务、运行依赖、权限、初始化数据、发布 Manifest 或既有 E2E 攻击脚本。按复审规则，本次不主动执行新的完整玩家 E2E；保留上述历史证据，CI 状态须以当前提交实际运行结果为准。人工验收仍为 not_reviewed。旧显示名称变更保持 slug 与 Flag Quiz title；实际后台是否已经覆盖分类/标签或记录阶段进度无法由仓库确认。未完成事项：实际平台同步检查、完整操作型题解以及新提交的 CI 结果确认。
+
+## 交付收尾
+
+- 对照新 main 的文件树确认原始修改仅涉及 Shocker，独立应用到新基线，保留其他会话新增的教材文件。
+- 只读检查保留实际 0.1.0 Manifest；合成数据测试额外覆盖 --check 对文件零写入、同版本两次生成的幂等性、普通 Question 文本不变及种子不一致时失败。E2E 保留手动入口，PR 自动触发范围收窄到目标运行文件和测试脚本，文档和生成器修订使用独立静态检查，不重复执行完整玩家路径。
+- 核对 RFC 3875、NVD 与 sudoers 手册的相关技术定义。原题链接保留作内部参考，未将外部原题行为直接当作当前镜像的验证证据。

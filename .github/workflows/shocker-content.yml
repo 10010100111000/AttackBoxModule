@@ -1,0 +1,33 @@
+name: Shocker content and Flag consistency
+
+on:
+  push:
+    branches: [review/shocker]
+    paths:
+      - "challenges/shocker*/**"
+      - "labs/shocker/flags/**"
+      - "scripts/generate_shocker_release.py"
+      - "scripts/test_generate_shocker_release.py"
+      - ".github/workflows/shocker-content.yml"
+  pull_request:
+    paths:
+      - "challenges/shocker*/**"
+      - "labs/shocker/flags/**"
+      - "scripts/generate_shocker_release.py"
+      - "scripts/test_generate_shocker_release.py"
+      - ".github/workflows/shocker-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  consistency:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Regression tests and committed Flag metadata
+        run: |
+          python3 -m unittest discover -s scripts -p test_generate_shocker_release.py
+          python3 scripts/generate_shocker_release.py --version 0.1.0 --check
