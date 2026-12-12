@@ -90,7 +90,7 @@ daloRADIUS
 
 ~~~bash
 $ curl -sS -b cookies.txt "$BASE/mng-list-all.php" -o users.html
-$ grep -oE '.{0,120}svcMosh.{0,300}' users.html
+$ grep -n -A15 -B3 'svcMosh' users.html
 ~~~
 
 列表中有一个名为 `svcMosh` 的用户记录，其密码属性为 `MD5-Password`。页面显示的 32 位十六进制值是密码摘要，不是明文密码：
