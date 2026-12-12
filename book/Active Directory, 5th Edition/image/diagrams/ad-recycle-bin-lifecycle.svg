@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="460" viewBox="0 0 1040 460" role="img" aria-labelledby="title desc">
+<title id="title">Active Directory 已删除对象生命周期</title><desc id="desc">比较启用回收站和未启用回收站时的删除对象状态转换、保留期限与最终垃圾回收。</desc>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#52667a"/></marker></defs><rect width="1040" height="460" rx="16" fill="#fff"/>
+<g font-family="'Noto Sans CJK SC','Microsoft YaHei',Arial,sans-serif" fill="#182b3d">
+<text x="28" y="38" font-size="25" font-weight="700">Active Directory 已删除对象生命周期</text><path d="M28 54H1012" stroke="#dce5ed" stroke-width="2"/>
+<text x="38" y="94" font-size="21" font-weight="700">未启用 Recycle Bin</text>
+<rect x="38" y="112" width="190" height="68" rx="10" fill="#e8f0f8" stroke="#557ca5" stroke-width="2"/><text x="133" y="153" text-anchor="middle" font-size="20">活动对象</text>
+<path d="M228 146H300" stroke="#52667a" stroke-width="2" marker-end="url(#a)"/>
+<rect x="300" y="112" width="260" height="68" rx="10" fill="#fff3dc" stroke="#a97730" stroke-width="2"/><text x="430" y="140" text-anchor="middle" font-size="20" font-weight="700">Tombstone</text><text x="430" y="164" text-anchor="middle" font-size="16">保留有限属性以传播删除</text>
+<path d="M560 146H650" stroke="#52667a" stroke-width="2" marker-end="url(#a)"/>
+<rect x="650" y="112" width="340" height="68" rx="10" fill="#f8e8e8" stroke="#a65b5b" stroke-width="2"/><text x="820" y="140" text-anchor="middle" font-size="20" font-weight="700">Garbage Collection</text><text x="820" y="164" text-anchor="middle" font-size="16">超过 Tombstone Lifetime 后清理</text>
+<path d="M38 210H1002" stroke="#dce5ed" stroke-width="2"/>
+<text x="38" y="250" font-size="21" font-weight="700">启用 Recycle Bin</text>
+<rect x="38" y="270" width="170" height="68" rx="10" fill="#e8f0f8" stroke="#557ca5" stroke-width="2"/><text x="123" y="310" text-anchor="middle" font-size="20">活动对象</text>
+<path d="M208 304H265" stroke="#52667a" stroke-width="2" marker-end="url(#a)"/>
+<rect x="265" y="270" width="220" height="68" rx="10" fill="#e5f2ec" stroke="#398267" stroke-width="2"/><text x="375" y="298" text-anchor="middle" font-size="20" font-weight="700">Deleted Object</text><text x="375" y="322" text-anchor="middle" font-size="16">保留更多原始属性</text>
+<path d="M485 304H540" stroke="#52667a" stroke-width="2" marker-end="url(#a)"/>
+<rect x="540" y="270" width="220" height="68" rx="10" fill="#fff3dc" stroke="#a97730" stroke-width="2"/><text x="650" y="298" text-anchor="middle" font-size="20" font-weight="700">Recycled Object</text><text x="650" y="322" text-anchor="middle" font-size="16">可恢复属性已被清理</text>
+<path d="M760 304H815" stroke="#52667a" stroke-width="2" marker-end="url(#a)"/>
+<rect x="815" y="270" width="175" height="68" rx="10" fill="#f8e8e8" stroke="#a65b5b" stroke-width="2"/><text x="902" y="298" text-anchor="middle" font-size="20" font-weight="700">清理</text><text x="902" y="322" text-anchor="middle" font-size="16">垃圾回收</text>
+<path d="M375 338V380" stroke="#398267" stroke-width="2" marker-end="url(#a)"/>
+<rect x="250" y="380" width="250" height="48" rx="10" fill="#e5f2ec" stroke="#398267" stroke-width="2"/><text x="375" y="410" text-anchor="middle" font-size="18" font-weight="700">保留期内可执行 Restore</text>
+<text x="650" y="405" text-anchor="middle" font-size="16" fill="#52667a">两个阶段的保留期限不可混为一谈</text>
+<text x="520" y="449" text-anchor="middle" font-size="15" fill="#52667a">具体期限由 msDS-DeletedObjectLifetime、tombstoneLifetime 等林配置决定。</text></g></svg>
