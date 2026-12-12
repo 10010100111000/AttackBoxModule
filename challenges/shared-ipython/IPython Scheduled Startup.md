@@ -8,11 +8,7 @@ level: medium
 lab: shared
 ---
 
-你已经通过 Shared 的 Web 阶段取得普通系统账户访问权限。主机上有一项定期运行的脚本审阅任务，负责处理团队提交的内容。
-
-请检查任务的执行方式、工作目录和所调用程序的启动行为，确认普通账户是否能够影响另一个账户的执行上下文。
-
-**前置条件：** 完成 Shared 的 Checkout Cookie Injection Challenge，并取得初始系统账户访问权限。
+Shared 团队定期审核员工提交的工作资料。请核对结算服务和审核任务涉及的账户权限，分别提交两项 Flag。
 
 ~~~quiz
 title: 获取结算系统的 Flag

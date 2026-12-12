@@ -8,11 +8,7 @@ level: medium
 lab: shared
 ---
 
-你已经取得 Shared 主机上的内部系统账户访问权限。主机还运行着一个仅绑定本地接口的 Redis 服务，并由内部程序使用。
-
-请检查内部程序与 Redis 之间的认证关系，确认服务版本、运行身份以及脚本执行环境的安全边界。
-
-**前置条件：** 完成 Shared 的 IPython Scheduled Startup Challenge，并取得内部系统账户访问权限。
+Shared 的结算、内部审核和数据存储服务分属不同岗位。请核对三项业务涉及的权限，分别提交结算系统、定期任务账户和数据服务的 Flag。
 
 ~~~quiz
 title: 获取结算系统的 Flag

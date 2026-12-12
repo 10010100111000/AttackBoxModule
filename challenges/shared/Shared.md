@@ -12,13 +12,7 @@ level: medium
 lab: shared
 ---
 
-Shared 是一家提供日常用品的在线商店。访客可以浏览商品、维护购物车并提交测试订单。网站还依赖独立的结算服务和若干内部系统。
-
-请从公开业务入口开始检查。你需要分别验证 Web 数据边界、主机账户之间的执行边界，以及内部服务的运行权限。
-
-**访问入口：** https://shared.trytopwn.test/
-
-请将靶机 IP 映射到 `shared.trytopwn.test`。靶机提供 HTTPS、HTTP 与 SSH 服务。
+Shared 通过在线商店处理日常订单，内部人员负责结算和维护。请分别提交结算系统、第二个系统账户和系统管理员的 Flag。
 
 ~~~quiz
 title: 获取结算系统的 Flag
