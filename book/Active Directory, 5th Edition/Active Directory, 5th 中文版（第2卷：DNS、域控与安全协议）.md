@@ -14,7 +14,7 @@ summary: 《Active Directory》第2卷介绍 Active Directory 与 DNS 的集成�
 
 ### 8.1 DNS 基础知识
 
-DNS 是一种分层名称解析系统，也是目前部署规模最大的公共目录服务。几乎所有企业都使用 DNS 执行名称解析，例如将主机名解析为 IP 地址、将 IP 地址反向解析为主机名，以及将一个主机名解析为另一个主机名（别名）。DNS 是一套文档完备、从互联网早期沿用至今的标准。以下 RFC 介绍了 DNS 的基础机制：
+DNS 是一种分层、分布式的名称系统，也是互联网基础设施的重要组成部分。企业通常使用 DNS 将主机名解析为 IP 地址，将 IP 地址反向解析为主机名，也可以通过别名记录将一个名称映射到另一个规范名称。DNS 的核心协议经过长期标准化，相关规范覆盖名称空间、资源记录、查询与区域传输等机制。以下 RFC 介绍了 DNS 的基础机制：
 
 - RFC 1034，“域名——概念与设施”
 - RFC 1035，“域名——实现与规范”
@@ -45,21 +45,21 @@ DNS 区域（Zone）是 DNS 命名空间中由一组权威名称服务器负责�
 | ----------- | ------------------------- | ------------------------------------------------------------ |
 | A           | 地址记录            | 将主机名映射到 IPv4 地址。                          |
 | AAAA        | 地址记录            | 将主机名映射到 IPv6 地址。                          |
-| CNAME       | 别名记录              | 将别名映射到主机名。                                 |
+| CNAME | 规范名称记录（别名） | 将别名映射到另一个规范 DNS 名称。拥有 CNAME 的同一名称通常不能同时配置其他类型的资源记录。 |
 | MX          | 邮件交换器记录     | 指定域的邮件路由。                         |
 | NS          | 名称服务器记录        | 为给定域指定名称服务器。                  |
-| PTR         | 指针记录            | 将 IPv4 地址映射到主机名。                          |
-| SOA         | 起始授权机构记录 | 包含有关区域的管理数据，其中包括主名称服务器。 |
+| PTR | 指针记录 | 用于反向解析，将 IPv4 或 IPv6 地址映射到对应的主机名。 |
+| SOA | 起始授权机构记录 | 保存区域的权威管理信息，包括主名称服务器、区域序列号、刷新与重试间隔、过期时间和负缓存 TTL 等。 |
 | SRV         | 服务记录            | 将特定服务（例如 LDAP）映射到一个或多个主机名和端口。 |
 | TXT         | 文本记录               | 包含任意文本数据。通常用于利用 DNS 但没有特定 DNS 记录类型的协议。用于垃圾邮件筛选的发件人策略框架( Sender Policy Framework ,SPF )就是一个例子。 |
 
-SRV 是 AD 环境中特别重要的一类记录。域控制器和客户端通过 SRV 记录发现提供 LDAP、Kerberos 等服务的服务器。本章后续内容将进一步解释这些记录的用途。
+SRV 是 AD 环境中特别重要的一类记录。域控制器和客户端通过 SRV 记录发现提供 LDAP、Kerberos、GC 等服务的服务器。SRV 记录通常以 `_service._protocol.name` 的形式命名，并包含优先级、权重、端口和目标主机名。本章后续内容将进一步解释这些记录的用途。
 
 SRV（Service Location）记录包含 Priority（优先级）、Weight（权重）、Port（端口）及 Target（目标主机名）。按照 RFC 2782，较小的 Priority 优先；Weight 用于同一优先级候选之间的选择，而非越大就一定越先连接。客户端还需要取得目标的 A 或 AAAA 记录，且实际应用必须遵循自身协议规定的服务定位规则。SRV 记录描述服务公布的位置，不保证相应服务当前可用。
 
 #### 客户端查找过程
 
-客户端解析 DNS 名称时所需的查询次数取决于缓存、委派关系及所查询的名称。图 8-1 以客户端使用递归 DNS 服务器解析 *www.whitehouse.gov* 为例，展示缓存未命中时可能发生的一系列查询。
+客户端解析 DNS 名称时所需的查询次数取决于缓存、委派关系及目标名称。通常，客户端将递归查询请求发送给配置的 DNS 解析器；解析器再以迭代方式向根区域、顶级域及目标区域的权威服务器查询。图 8-1 以客户端解析 *www.whitehouse.gov* 为例，展示缓存未命中时可能发生的一系列查询。
 
 ![Client lookup process](./image/8.%20Active%20Directory%20and%20DNS/httpatomoreillycomsourceoreillyimages1663390.webp)
 
@@ -68,10 +68,10 @@ SRV（Service Location）记录包含 Priority（优先级）、Weight（权重�
 图 8-1 所示的查找过程涉及八个步骤：
 
 1. 客户端向其 DNS 服务器发送对 *www.whitehouse.gov* 的请求。
-2. 客户端的 DNS 服务器向其中一台根名称服务器( root name server )发出请求，以协助解析该名称。
-3. 根名称服务器返回指向 *.gov* 顶级域权威名称服务器的转介信息。
+2. 递归解析器向一台根名称服务器（Root Name Server）查询，寻找负责 *.gov* 顶级域的名称服务器。
+3. 根名称服务器返回 *.gov* 顶级域的委派信息，通常包含相应的 NS 记录及必要的胶水记录（Glue Record）。
 4. 客户端的 DNS 服务器向 *.gov* 名称服务器发出请求，以协助解析该名称。
-5. *.gov* 名称服务器向递归解析器返回 *whitehouse.gov* 区域的委派信息。
+5. *.gov* 顶级域的权威名称服务器返回 *whitehouse.gov* 区域的委派信息。
 6. 客户端的 DNS 服务器向 *whitehouse.gov* 名称服务器请求 *www.whitehouse.gov*。
 7. *whitehouse.gov* 名称服务器返回 *www.whitehouse.gov* 的 A 记录。
 8. 客户端的 DNS 服务器将响应返回给客户端。
@@ -86,14 +86,14 @@ AD 使用动态更新维护目录服务所需的 DNS 记录。根据站点拓扑
 
 动态更新的安全性
 
-RFC 2136 定义了动态更新消息及其处理规则，但不包含完整的更新身份验证机制。RFC 2137 曾提出安全动态更新方案，后来 RFC 3007 对其进行了替代，并结合早期 DNS 安全扩展定义了更灵活的更新保护方式。RFC 2535 则是早期的 DNSSEC 规范。需要区分两类不同的安全目标：DNSSEC 主要用于验证已发布 DNS 数据的来源和完整性，而安全动态更新则用于验证更新请求及其授权。以下是本书引用的历史 RFC：
+RFC 2136 定义了 DNS 动态更新消息及其处理规则，但本身不提供完整的身份验证和授权机制。RFC 2137 曾提出早期的安全动态更新方案，随后由 RFC 3007 取代。RFC 2535 是早期 DNSSEC 规范，现行 DNSSEC 核心规范由 RFC 4033、RFC 4034 和 RFC 4035 等文档定义。需要区分两类安全目标：DNSSEC 用于验证已发布 DNS 数据的来源和完整性；安全动态更新则用于验证更新请求的身份，并判断请求者是否有权修改区域数据。以下是本书引用的历史 RFC：
 
 - http://www.ietf.org/rfc/rfc2535.txt
 - http://www.ietf.org/rfc/rfc3007.txt
 
 Windows Server 2008 支持早期 DNSSEC 规范中的部分记录类型，例如 KEY、SIG 和 NXT，但其能力不能等同于完整的 DNSSEC 签名与验证实现。这里描述的是原书所讨论的历史版本。
 
-在 AD 集成 DNS 区域中，DNS 数据保存为目录对象，管理员可以利用 ACL 控制哪些安全主体有权创建或修改相应记录。Windows 的安全动态更新会验证客户端身份，并依据目录权限判断更新是否允许。默认的记录创建和修改行为还会受到区域权限、记录所有者及 DHCP 代理注册方式等因素影响，而不是所有记录都只能由最初创建它的计算机修改。参见 [Microsoft 的动态 DNS 更新说明](https://learn.microsoft.com/windows-server/networking/dns/dynamic-update)。
+在 AD 集成 DNS 区域中，DNS 数据保存为目录对象，管理员可以利用 ACL 控制哪些安全主体有权创建或修改相应记录。Windows 安全动态更新通常通过 Kerberos 身份验证及 GSS-TSIG 保护更新请求，再依据区域和记录对象的权限判断操作是否允许。默认记录创建和修改行为还会受到区域 ACL、记录所有者及 DHCP 代理注册方式等因素影响，并不是所有记录都只能由最初创建它的计算机修改。参见 [Microsoft 的动态 DNS 更新说明](https://learn.microsoft.com/windows-server/networking/dns/dynamic-update)。
 
 > **注意**：可在 http://www.ietf.org/rfc/rfc2136.txt 找到 RFC 2136。
 
@@ -144,7 +144,7 @@ Windows Server 2008 引入了称为 *全局名称区域* 的新 DNS 服务器功
 
 DNSSEC 的验证依赖信任锚（Trust Anchor）及数字签名形成的信任链。公共 DNS 通常以根区域的可信密钥为起点；独立的内部 DNS 基础设施也可以配置自己的信任锚。区域中的资源记录集（RRset）由相应私钥签名，验证者利用 DNSKEY 等记录及父区域的 DS 记录建立信任链，从而检查数据是否由可信区域发布且未被篡改。
 
-DNSSEC 验证可以由递归解析器执行，也可以由具备独立验证能力的客户端执行。原书讨论的 Windows 7 和 Windows Server 2008 R2 起的 Windows DNS 客户端能够识别 DNSSEC，但主要依赖上游验证服务器。要获得经过验证的结果，相关区域必须正确签名，验证者还需要能够建立通往其信任锚的有效信任链。对于内部 DNS，Windows Server 2012 提供了本书讨论的 DNSSEC 部署能力。
+DNSSEC 验证通常由递归解析器执行；客户端可以要求解析器返回经过验证的结果，但这不代表客户端本身一定会执行完整的密码学验证。原书讨论的 Windows 7 和 Windows Server 2008 R2 起的 Windows DNS 客户端能够识别 DNSSEC 相关响应，并可通过名称解析策略要求 DNS 服务器提供经过验证的答案。要获得可信结果，相关区域必须正确签名，验证解析器还必须能够从配置的信任锚建立有效信任链。对于 AD 集成 DNS 区域的签名和密钥管理，Windows Server 2012 提供了本书讨论的管理能力。
 
 ##### DNSSEC 资源记录
 
@@ -154,45 +154,30 @@ DNSSEC 使用若干专门的资源记录类型来保存公钥、数字签名、�
 
 | 记录类型 | 描述                                                         |
 | ----------- | ------------------------------------------------------------ |
-| RRSIG       | 存储单个资源记录的数字签名                                   |
-| DNSKEY      | 发布对 DNS 数据进行签名时使用的公钥                          |
-| DS          | 标识委派 DNS 区域中使用的签名密钥                            |
+| RRSIG | 保存资源记录集（RRset）的数字签名，用于验证该 RRset 的来源和完整性。 |
+| DNSKEY | 发布用于验证 DNSSEC 签名的公钥记录。区域通常使用 KSK 和 ZSK 两种密钥角色。 |
+| DS | 保存子区域 DNSKEY 的摘要，由父区域发布，用于建立从父区域到子区域的信任链。 |
 | NSEC3       | 下一安全响应记录，用于提供经过身份验证的响应，表明某个名称在区域中无法解析（否定响应） |
 
-采用常见的密钥角色划分时，DNSKEY 记录包含密钥签名密钥（Key Signing Key，KSK）和区域签名密钥（Zone Signing Key，ZSK）的公钥。KSK 通常负责签署 DNSKEY 记录集，ZSK 则签署区域中的其他记录集。DNSSEC 需要考虑密钥轮换。Windows Server 2012 提供了自动密钥管理功能；当 KSK 轮换涉及父区域中的 DS 记录时，需要协调更新父区域的信任关系。例如，*whitehouse.gov* 的管理者需要与 *.gov* 区域的管理者配合。DS（Delegation Signer）记录包含由子区域 DNSKEY 等信息计算出的摘要，用于验证从父区域到子区域的信任关系。
+采用常见的密钥角色划分时，DNSKEY 记录集中包含密钥签名密钥（Key Signing Key，KSK）和区域签名密钥（Zone Signing Key，ZSK）的公钥。KSK 通常用于签署 DNSKEY RRset，ZSK 则用于签署区域中的其他 RRset。DNSSEC 还需要规划密钥轮换。Windows Server 2012 提供了自动密钥管理功能；当 KSK 轮换导致子区域 DNSKEY 摘要发生变化时，需要协调更新父区域中的 DS 记录。例如，`whitehouse.gov` 的管理员需要与 `.gov` 区域的管理员配合。DS（Delegation Signer）记录保存根据子区域 DNSKEY 计算出的摘要，用于验证从父区域到子区域的信任关系。
 
 ##### 查找过程
 
 如果回看图 8-1及相关说明，会发现解析 *www.whitehouse.gov* 这类名称涉及多跳。本章特意选用 *www.whitehouse.gov* 作为示例，因为 *whitehouse.gov* DNS 区域( DNS Zone )已签名并支持域名系统安全扩展( Domain Name System Security Extensions ,DNSSEC)。事实上，在图 8-1的第 7 步中，当 *whitehouse.gov* 名称服务器( Name Server )返回 *www* A 记录( A Record )时，数字签名也会随资源记录签名( Resource Record Signature ,RRSIG )记录一并返回。
 
-验证 *www.whitehouse.gov* A 记录有效性所需的步骤如下：
+验证 *www.whitehouse.gov* 的 DNSSEC 响应时，递归解析器需要验证相关 RRset 的签名，并沿着父子区域之间的信任链逐级检查。可以将过程概括为以下几个阶段：
 
-1. 缓存 DNS 服务器( Caching DNS Server )请求 *whitehouse.gov* 区域的区域签名密钥( Zone Signing Key ,ZSK)的 DNS 密钥( DNS Key ,DNSKEY )记录，以及对应的 RRSIG 记录。
-2. *whitehouse.gov* 名称服务器返回 DNSKEY 和 RRSIG 记录。
-3. 缓存 DNS 服务器计算 *www.whitehouse.gov* A 记录的哈希。
-4. 缓存 DNS 服务器使用 *whitehouse.gov* ZSK 解密 *www.whitehouse.gov* 的 RRSIG 记录，以获得 RRSIG 记录哈希。
-5. 缓存 DNS 服务器比较哈希并确保二者匹配。
+1. 解析器从 *whitehouse.gov* 区域获取 DNSKEY RRset，其中包含该区域用于签名和验证的公钥，并取得对应的 RRSIG。
+2. 解析器先验证 DNSKEY RRset 的签名。该签名通常由 KSK 对应的私钥生成，验证时使用 DNSKEY RRset 中对应的公钥。
+3. 验证 DNSKEY RRset 后，解析器使用其中的 ZSK 公钥，验证 *www.whitehouse.gov* 对应 A 记录 RRset 的 RRSIG。
+4. 仅完成上述检查还不够，因为解析器还必须确认该 DNSKEY RRset 本身属于正确的区域，而不是攻击者伪造的一组密钥。
+5. 解析器从父区域 *.gov* 获取 *whitehouse.gov* 的 DS 记录。DS 记录包含根据子区域 DNSKEY 计算出的摘要。解析器计算相应 DNSKEY 的摘要，并与 DS 记录进行比较。
+6. 解析器还必须验证父区域 *.gov* 中 DS RRset 的 RRSIG。随后，它继续向根区域验证 *.gov* 的 DS 记录。
+7. 根区域的 DNSKEY 由解析器预先配置的信任锚（Trust Anchor）建立信任。验证链最终必须能够回溯到该信任锚。
 
-此时，假设所有检查均通过，我们已对收到的响应完成验证，但仍无法保证其真实性。如果验证过程到此结束，就无法保证 DNS 服务器的缓存没有被无效的 RRSIG 和 DNSKEY 记录一并污染。因此，我们继续：
+这里的关键是，DNSSEC 使用公钥验证数字签名，而不是使用公钥“解密”RRSIG。验证者会根据签名算法、签名覆盖的 RRset 内容、密钥、签名有效期及信任链判断响应是否可信。如果查询结果包含 CNAME，别名记录以及最终目标名称对应的 RRset 也需要分别按照 DNSSEC 规则验证。
 
-1. 为了验证响应的真实性，缓存 DNS 服务器请求 *whitehouse.gov* 区域的密钥签名密钥( Key Signing Key ,KSK)。
-2. 接下来，通过比较 ZSK 的哈希与 ZSK 的 RRSIG 记录，验证 *whitehouse.gov* ZSK。
-
-> **注意**：与之前不同，区域签名密钥( Zone Signing Key ,ZSK )的 RRSIG 由区域的密钥签名密钥加密。
-
-要完全验证响应，我们需要沿着信任链逐级验证。信任链存在于图 8-1中 DNS 解析过程的逆向路径上：
-
-1. 缓存 DNS 服务器向 *.gov* 名称服务器请求 *whitehouse.gov* 的 DS 记录。
-2. *.gov* 名称服务器返回 DS 记录及相应的 RRSIG 记录。
-3. 为了验证来自 *whitehouse.gov* 的响应，服务器将 *whitehouse.gov* KSK 的哈希值与 DS 记录中的数据进行比较。
-
-这一验证是可靠的，因为 *.gov* 名称服务器中的 DS 记录是由 *whitehouse.gov* 名称服务器的管理员提供的。稍后我们在配置 DNSSEC 时，你会看到从哪里获取 DS 记录所需的数据副本。遗憾的是，验证尚未结束。我们现在还需要验证从 *.gov* 名称服务器返回的数据的真实性：
-
-1. 缓存 DNS 服务器向根名称服务器请求 *.gov* 的 DS（委派签名者）记录。
-2. 根名称服务器返回 DS 记录及相应的 RRSIG 记录。
-3. 为了验证来自 *.gov* 的响应，服务器将 *.gov* KSK 的哈希值与根名称服务器返回的 DS 记录中的数据进行比较。
-
-最后，你可能想知道如何验证来自根名称服务器的响应。归根结底，我们需要一个公认的信任点。如果你熟悉公钥基础设施( Public Key Infrastructure ,PKI )和证书，这与 Windows 中的受信任根存储非常类似。DNS 存储信任锚点( Trust Anchor )，其中包含验证根名称服务器以及其他与受信任名称服务器集无关的名称服务器响应所需的数据。
+DS 记录由父区域发布，用于建立父区域与子区域之间的信任关系。子区域管理员需要将生成 DS 记录所需的信息提供给父区域管理员；公共 DNS 中，这通常通过域名注册商或注册局的管理流程完成。
 
 如果你想尝试在启用 DNSSEC 的情况下进行查询，可以使用 Windows 8 和 Windows Server 2012 中新增的 *Resolve-DnsName* PowerShell cmdlet。例如，要解析 *www.whitehouse.gov*，可以运行 `Resolve-DnsName www.whitehouse.gov -DnssecOk`。你将获得类似以下的响应。请注意响应中包含的签名信息：
 
@@ -236,39 +221,39 @@ Data      : {}
 Enforcing DNSSEC Validation
 ```
 
-如前所述，Windows 中的 DNS 客户端不会在本地对响应执行验证。相反，客户端依赖其 DNS 服务器为其执行验证。配置此功能需要一两个步骤。首先，在客户端 DNS 服务器的属性中，必须确保选中“为远程响应启用 DNSSEC 验证”，如方法 8.8一节中的图 8-16所示。接下来，如果要确保客户端针对某些（或所有）域接收已验证的响应，则需要配置客户端的名称解析策略表( Name Resolution Policy Table ,NRPT)。
+在原书讨论的 Windows 客户端模型中，DNSSEC 的密码学验证主要由递归 DNS 服务器执行，客户端则通过名称解析策略表（Name Resolution Policy Table，NRPT）要求特定命名空间的查询必须得到已验证的响应。配置时，首先需要在客户端所使用的 DNS 服务器上启用 DNSSEC 验证；随后可以通过组策略配置 NRPT。
 
-配置 NRPT 最简单的方法是使用组策略( Group Policy )。可通过浏览到 *计算机配置\策略\Windows 设置\名称解析策略* 来访问 NRPT。图 8-2显示了 NRPT 中包含一条规则，该规则要求对 *whitehouse.gov* 的 DNS 请求必须已经过验证。
+在组策略中，可通过“计算机配置\策略\Windows 设置\名称解析策略”打开 NRPT。图 8-2 展示了一条针对 `whitehouse.gov` 的规则，要求相关 DNS 响应必须通过 DNSSEC 验证。
 
 ![Name Resolution Policy Table configuration with Group Policy](./image/8.%20Active%20Directory%20and%20DNS/httpatomoreillycomsourceoreillyimages1663391.webp)
 
 图 8-2. 使用组策略配置名称解析策略表
 
-Windows 无法在本地客户端中执行验证的缺点是，客户端与其 DNS 服务器之间的最后一跳存在漏洞。响应有可能在该最后一跳期间被篡改。因此，要真正实现完整的端到端 DNS 验证，就需要保护最后一跳。此问题的一种可能解决方案是部署 IPSEC，并使用它来验证客户端与 DNS 服务器之间的连接。
+需要区分 DNS 数据验证与传输保护：DNSSEC 可以让验证者发现已签名 RRset 在传输过程中被篡改，但它不加密 DNS 查询，也不自动保护客户端与递归解析器之间的所有通信。如果客户端不自行验证签名，而是依赖递归解析器提供的验证结果，那么客户端仍需信任该解析器及其返回路径。若还需要保护最后一跳的传输完整性或机密性，可以使用 IPsec 等机制。
 
 #### 为 Active Directory DNS 配置 DNSSEC
 
 到目前为止，我们讨论 DNSSEC 都是在解析互联网名称的语境下进行的。虽然我们讨论的原理完全相同，但 Active Directory DNS 的实现方式略有不同。也就是说，我们将对动态区域进行签名，并将信任锚( Trust Anchor )部署到 Active Directory，而不是依赖前面描述的通过联系父名称服务器进行递归解析的过程。
 
-在完成 DNSSEC 部署之前，你需要将所有 DNS 服务器升级到 Windows Server 2012。Windows Server 2008 R2 DNS 服务器支持 DNSSEC 验证，但不支持 Active Directory 集成的信任锚，也不支持对动态 DNS 区域进行签名。
+在 Windows Server 2012 的 DNSSEC 部署模型中，执行区域签名或 DNSSEC 验证的 DNS 服务器需要运行 Windows Server 2012 或更高版本。Windows Server 2008 R2 可以承载某些离线签名的静态区域，但不能完成 Windows Server 2012 提供的区域签名和验证工作流；混合版本环境可以分阶段迁移，但存在功能限制。对于 AD 集成区域，承载该区域的主 DNS 服务器需要支持相应的 DNSSEC 功能，且密钥和签名数据的复制方式与标准文件区域不同。具体兼容性要求参见 [Microsoft Learn：DNSSEC Requirements](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/dn593657%28v%3Dws.11%29)。
 
-RRSIG 记录不会存储在 Active Directory 中，因为这会带来大量额外的 Active Directory 复制流量。相反，这些记录会在服务器启动时(以及在记录更新/注册期间)计算，然后存储在内存中。当 DNS 服务器服务启动时，区域中的所有记录都需要进行签名以创建 RRSIG 记录。在大型区域中，这可能需要几分钟时间。根据你选择的哈希算法和密钥长度，速度会有很大差异。这两个因素也会影响 DNS 服务器服务在内存中存储 RRSIG 记录所使用的内存量。
+在 Windows Server 2012 的 AD 集成 DNSSEC 实现中，RRSIG 等签名数据不会像普通区域记录那样作为独立目录对象复制到每台 DC；DNS 服务器会根据区域数据和密钥生成签名，并在运行期间缓存相关结果。DNS 服务启动或区域记录发生变化时，服务器需要重新计算受影响的签名。大型区域的初次签名可能耗时较长，所需时间和内存会受到区域规模、签名算法及密钥长度影响。
 
 要开始 DNSSEC 签名过程，请右键单击要签名的区域，然后单击 DNSSEC→对区域进行签名。系统首先会询问你是要创建自定义签名参数、复制其他区域的签名参数，还是使用默认值。我们将创建自定义签名参数。
 
-你需要选择一台 DNS 服务器作为该区域的密钥主控服务器( Key Master )，如图 8-3所示。密钥主控服务器负责在请求生成新密钥时或密钥过期时生成新的签名密钥。
+你需要选择一台 DNS 服务器作为该区域的密钥主控服务器（Key Master），如图 8-3 所示。密钥主控服务器负责协调该区域的 DNSSEC 密钥生命周期，包括按计划生成新密钥以及处理密钥轮换。该角色应部署在可用性和安全性都得到充分保障的 DNS 服务器上。
 
 ![Nominating the DNSSEC key master for the zone](./image/8.%20Active%20Directory%20and%20DNS/httpatomoreillycomsourceoreillyimages1663392.webp)
 
 图 8-3. 为该区域指定 DNSSEC 密钥主控服务器
 
-接下来，系统会提示你生成一个密钥签名密钥( Key Signing Key ,KSK)，如 图 8-4 所示。KSK 用于对其他类型的签名密钥进行签名。一般来说，除非你有特定的安全要求必须更改默认值，否则你应该能够接受默认值。请记住，使用更长的密钥或更强的加密算法会因数学运算量增加而提高 CPU 要求并延长 DNS 服务器服务的启动时间。
+接下来，系统会提示你生成密钥签名密钥（Key Signing Key，KSK），如图 8-4 所示。KSK 通常用于签署 DNSKEY RRset，从而保护区域公布的 DNSSEC 公钥。除非组织有明确的密码学或合规要求，否则可以先评估向导提供的默认参数。更长的密钥或计算成本更高的签名算法，通常会增加签名和验证时的 CPU 开销，并可能延长 DNS 服务启动或区域签名所需的时间。
 
 图 8-4 中显示的参数如下：
 
 - **加密算法( Cryptographic Algorithm )**
 
-  这是用于为签名计算的哈希类型。如果需要支持多种算法，你可以定义多个使用不同算法的密钥签名密钥。
+  这是用于生成 DNSSEC 签名的密码学算法，例如 RSA/SHA-256。它不只是选择哈希函数；算法还决定签名和验证所使用的密钥类型及运算方式。
 
 - **密钥长度( Key Length )**
 
@@ -276,7 +261,7 @@ RRSIG 记录不会存储在 Active Directory 中，因为这会带来大量额�
 
 - **密钥存储提供程序( Key Storage Provider )**
 
-  这是将存储密钥的位置。对于 Active Directory DNS，你必须使用 Microsoft Software Key Storage Provider。如果你要对静态独立区域进行签名，则可以使用例如硬件安全模块( Hardware Security Module ,HSM)来保护私钥。
+  这是用于保存和调用私钥的密钥存储提供程序（Key Storage Provider，KSP）。原书所述的 AD 集成 DNSSEC 工作流使用 Microsoft Software Key Storage Provider。对于独立区域及支持相应 CNG 提供程序的部署，也可以考虑使用硬件安全模块（Hardware Security Module，HSM）保护私钥。
 
 - **DNSKEY RRSET 签名有效期( DNSKEY RRSET Signature Validity Period )**
 
@@ -284,25 +269,25 @@ RRSIG 记录不会存储在 Active Directory 中，因为这会带来大量额�
 
 - **密钥滚动( Key Rollover )**
 
-  随着时间的推移，你会希望更改用于签名的密钥，以确保它不会被暴力破解攻破。如果要求这样做，Windows Server 2012 将定期自动发布新密钥。如果你滚动更新 KSK，则可能需要协调委派签名者( Delegated Signer ,DS)记录的发布和更新。
+  密钥轮换（Key Rollover）用于按计划替换正在使用的密钥，以降低长期使用同一密钥所带来的风险。Windows Server 2012 可以根据配置自动执行密钥轮换。轮换 ZSK 通常不需要修改父区域；轮换 KSK 时，如果新的 DNSKEY 摘要发生变化，则必须协调更新父区域中的 DS 记录。
 
 ![Generating a new key signing key](./image/8.%20Active%20Directory%20and%20DNS/httpatomoreillycomsourceoreillyimages1663393.webp)
 
 图 8-4. 生成新的密钥签名密钥
 
-您需要配置的下一个密钥是区域签名密钥( Zone Signing Key ,ZSK),如图 8-5 所示。区域签名密钥用于为区域中的 DNS 记录计算数字签名(RRSIG 记录)。图 8-5 中所示的参数与图 8-4 中的参数大致相同。不同之处在于,默认推荐的密钥长度更短,且自动滚动更频繁。默认密钥长度更短是因为 ZSK 的使用频率要高得多(每当创建或更新记录时,或在服务启动时为每条记录)。较短的密钥长度可以减轻 CPU 的影响。较短的密钥长度通过更频繁的滚动来弥补。ZSK 无需在区域之外的任何地方发布,因此 ZSK 滚动涉及的开销要少得多。
+接下来需要配置区域签名密钥（Zone Signing Key，ZSK），如图 8-5 所示。ZSK 用于签署区域中的普通资源记录集，并生成相应的 RRSIG。它与 KSK 的参数类型相似，但在传统的 KSK/ZSK 分工中，ZSK 通常采用更频繁的轮换策略。轮换 ZSK 时不需要修改父区域中的 DS 记录，因此其操作协调成本通常低于 KSK 轮换。密钥长度和轮换频率应结合签名算法、区域更新频率、性能和安全要求确定，不应只依据默认值作出决定。
 
 ![Creating a new zone signing key](./image/8.%20Active%20Directory%20and%20DNS/httpatomoreillycomsourceoreillyimages1663394.webp)
 
 图 8-5. 创建新的区域签名密钥
 
-接下来,系统将提示您在 NSEC 和 NSEC3 记录之间进行选择,如图 8-6 所示。NSEC 记录用于提供一种真实响应,以否认记录的存在。更具体地说,如果您请求一条记录(例如 *some-record.contoso.com*),但不存在名为 *some-record* 的记录,服务器不会返回错误(错误可能被欺骗),而是以 NSEC 或 NSEC3 记录的形式返回签名响应。一般来说,我们建议使用 NSEC3 而非 NSEC。NSEC 记录的缺点之一是,它们可能引发字典攻击,从而泄露 DNS 区域中的每一条记录。
+接下来，系统会提示你在 NSEC 和 NSEC3 之间进行选择，如图 8-6 所示。两者都用于提供经过 DNSSEC 验证的否定响应：当查询的名称或记录类型不存在时，服务器会返回相应的证明记录，而不是仅依赖一条未经验证的错误消息。NSEC 记录会公开区域中名称的排序关系，攻击者可能利用它枚举区域名称，这种行为通常称为 Zone Walking。NSEC3 使用经过哈希处理的名称来降低直接枚举的便利性，但并不能保证名称完全不可猜测；低熵名称仍可能遭受字典猜测。选择哪种方式应结合兼容性和安全要求。
 
 ![Next Secure record configuration](./image/8.%20Active%20Directory%20and%20DNS/httpatomoreillycomsourceoreillyimages1663395.webp)
 
 图 8-6. NSEC 记录配置
 
-最后,您需要决定是否将区域的信任锚点( Trust Anchor )发布到 Active Directory,如图 8-7 所示。一旦发布信任锚点,所有 DNS 服务器都将开始验证该区域的响应。默认情况下,信任锚点分发处于禁用状态。
+最后，需要决定是否将该区域的信任锚（Trust Anchor）发布到 Active Directory，如图 8-7 所示。启用信任锚分发后，相关 DNS 服务器可以通过 AD 复制获得该信任信息，并据此验证该区域的 DNSSEC 响应。默认情况下，信任锚分发处于禁用状态。发布前应先确认相关解析器和客户端的验证策略，避免尚未准备好的系统因验证失败而拒绝解析结果。
 
 > **警告**：除非您对所完成的配置以及环境中客户端和其他 DNS 服务器的配置有充分信心，否则在部署信任锚点之前，建议先在一组有限的 DNS 服务器和客户端上进行测试。
 
@@ -310,7 +295,7 @@ RRSIG 记录不会存储在 Active Directory 中，因为这会带来大量额�
 
 图 8-7. 配置信任锚点分发
 
-向导将在后续屏幕上提供一份需要存储在父区域 DS 记录中的信息副本。如果您不拥有父区域，且此区域为公共 DNS 区域，则需要将 DS 记录数据提供给父区域的所有者（通常是您的域名注册商）。
+向导会提供需要发布到父区域中的 DS 记录数据。如果你不管理父区域，而该区域属于公共 DNS 命名空间，就需要将 DS 数据提交给父区域的管理员；在常见的公共域名部署中，这通常通过域名注册商或注册局提供的管理流程完成。只有当父区域发布了正确的 DS 记录后，外部验证者才能沿着父子区域之间的信任链验证该区域。
 
 最后，向导将在区域首次签名时提供一个进度屏幕。向导完成后，刷新控制台，您将看到类似图 8-8 所示的新记录。DNS 控制台还会在左侧树中该区域上叠加一个锁图标，以指示该区域已签名。
 
@@ -380,38 +365,25 @@ LDAP Ping 使用特定搜索条件请求特殊的 Netlogon 属性。MS-ADTS 规�
 
 ```
 mycorp.com. 600 IN A 10.1.1.1
-ec4caf62-31b2-4773-bcce-7b1e31c04d25._msdcs.mycorp.com. 600 IN CNAME 
-moose.mycorp.com.
+ec4caf62-31b2-4773-bcce-7b1e31c04d25._msdcs.mycorp.com. 600 IN CNAME moose.mycorp.com.
 gc._msdcs.mycorp.com. 600 IN A 10.1.1.1
 _gc._tcp.mycorp.com. 600 IN SRV 0 100 3268 moose.mycorp.com.
-_gc._tcp.Default-First-Site-Name._sites.mycorp.com. 600 IN SRV 0 100 3268 moose.
-mycorp.com.
+_gc._tcp.Default-First-Site-Name._sites.mycorp.com. 600 IN SRV 0 100 3268 moose.mycorp.com.
 _ldap._tcp.gc._msdcs.mycorp.com. 600 IN SRV 0 100 3268 moose.mycorp.com.
-_ldap._tcp.Default-First-Site-Name._sites.gc._msdcs.mycorp.com. 600 IN SRV 0 100
-3268
-moose.mycorp.com.
+_ldap._tcp.Default-First-Site-Name._sites.gc._msdcs.mycorp.com. 600 IN SRV 0 100 3268 moose.mycorp.com.
 _kerberos._tcp.dc._msdcs.mycorp.com. 600 IN SRV 0 100 88 moose.mycorp.com.
-_kerberos._tcp.Default-First-Site-Name._sites.dc._msdcs.mycorp.com. 600 IN SRV 0
-100
-88 moose.mycorp.com.
+_kerberos._tcp.Default-First-Site-Name._sites.dc._msdcs.mycorp.com. 600 IN SRV 0 100 88 moose.mycorp.com.
 _kerberos._tcp.mycorp.com. 600 IN SRV 0 100 88 moose.mycorp.com.
-_kerberos._tcp.Default-First-Site-Name._sites.mycorp.com. 600 IN SRV 0 100 88
-moose.
-mycorp.com.
+_kerberos._tcp.Default-First-Site-Name._sites.mycorp.com. 600 IN SRV 0 100 88 moose.mycorp.com.
 _kerberos._udp.mycorp.com. 600 IN SRV 0 100 88 moose.mycorp.com.
 _kpasswd._tcp.mycorp.com. 600 IN SRV 0 100 464 moose.mycorp.com.
 _kpasswd._udp.mycorp.com. 600 IN SRV 0 100 464 moose.mycorp.com.
 _ldap._tcp.mycorp.com. 600 IN SRV 0 100 389 moose.mycorp.com.
-_ldap._tcp.Default-First-Site-Name._sites.mycorp.com. 600 IN SRV 0 100 
-389 moose.mycorp.com.
+_ldap._tcp.Default-First-Site-Name._sites.mycorp.com. 600 IN SRV 0 100 389 moose.mycorp.com.
 _ldap._tcp.pdc._msdcs.mycorp.com. 600 IN SRV 0 100 389 moose.mycorp.com.
-_ldap._tcp.97526bc9-adf7-4ec8-a096-0dbb34a17052.domains._msdcs.mycorp.com. 600 IN
-SRV
-0 100 389 moose.mycorp.com.
+_ldap._tcp.97526bc9-adf7-4ec8-a096-0dbb34a17052.domains._msdcs.mycorp.com. 600 IN SRV 0 100 389 moose.mycorp.com.
 _ldap._tcp.dc._msdcs.mycorp.com. 600 IN SRV 0 100 389 moose.mycorp.com.
-_ldap._tcp.Default-First-Site-Name._sites.dc._msdcs.mycorp.com. 600 IN SRV 0 100
-389
-moose.mycorp.com.
+_ldap._tcp.Default-First-Site-Name._sites.dc._msdcs.mycorp.com. 600 IN SRV 0 100 389 moose.mycorp.com.
 ```
 
 尽管看起来可能很复杂,但其实不然。让我们逐一解析这些记录的实际含义,为便于理解,将记录分成几个部分。首先,第一条记录用于域本身:
@@ -431,9 +403,9 @@ ec4caf62-31b2-4773-bcce-7b1e31c04d25._msdcs.mycorp.com. 600 IN CNAME
 
 这是位于 _msdcs 林级 DNS 命名空间中的 CNAME 记录，名称包含该 DC 的 DSA GUID，目标为 DC 的 DNS 主机名。目录复制等操作可借助它定位已知 DSA 对象所对应的服务器，再解析目标主机的地址。DSA GUID 来源于 NTDS Settings 对象的 objectGUID，与 Invocation ID、域对象 GUID 和计算机账户的 GUID 不同。
 
-> **注意**：别名记录( Canonical Name Record ,CNAME)是其他记录的别名。一个 CNAME 可以指向另一个 A 记录( Address Record )，甚至另一个 CNAME。使用 CNAME 的好处在于，当您需要用多个名称指向同一台主机时。
+> **注意**：CNAME（Canonical Name，规范名称）记录用于将别名映射到另一个 DNS 名称。CNAME 目标可以是 A/AAAA 记录，也可以是另一个 CNAME；但按照 DNS 规范，拥有 CNAME 的同一名称通常不能再同时配置其他类型的资源记录。
 
-例如，如果您的 Web 服务器可通过 *www.mycorp.com* 访问，并且您还从该 Web 服务器提供 FTP 服务，那么这两个服务的 IP 地址将始终相同。您可以只创建一个 A 记录( *www* )和一个指向 *www* 的 CNAME( *ftp* )，而不是创建两个 A 记录( *www* 和 *ftp* )。
+例如，Web 服务器可以通过 `www.mycorp.com` 访问，同时也提供 FTP 服务。可以为 `www.mycorp.com` 创建 A 记录，再为 `ftp.mycorp.com` 创建指向 `www.mycorp.com` 的 CNAME。这样，服务器地址变化时，只需更新目标名称对应的地址记录。
 
 这样做的好处是，如果服务器的 IP 地址发生变化，您只需在一个位置进行更新。
 
@@ -445,9 +417,9 @@ gc._msdcs.mycorp.com. 600 IN A 10.1.1.1
 
 这类记录用于公布 GC 服务的位置。通过查询 gc._msdcs.mycorp.com，可以获得 DNS 中已公布的 GC 地址；DNS 中的记录可能过期、缺失或受注册配置影响，因此查询结果并不是林内所有 GC 的权威清单，也不能证明这些 GC 已准备好提供服务。
 
-其余的资源记录( Resource Record )均为 SRV 记录( Service Record ,SRV)类型。SRV 记录类型定义于 RFC 2782“A DNS RR for Specifying the Location of Services (DNS SRV)”。完整文本可在 http://tools.ietf.org/html/rfc2782 找到。简而言之，SRV 记录允许您指定网络上用于特定协议的一台或多台服务器。这些记录还允许您为各个协议重新映射端口号，或设置服务器的优先级，从而确定某些服务器的使用顺序。
+其余的资源记录( Resource Record )均为 SRV 记录( Service Record ,SRV)类型。SRV 记录由 RFC 2782 定义，允许客户端发现提供特定服务的一台或多台服务器。记录中的 Priority 用于选择优先级较高的目标（数值较小者优先）；Weight 用于在相同 Priority 的目标之间分配选择概率；Port 指定服务端口；Target 则指定目标主机名。参见 [RFC 2782](https://datatracker.ietf.org/doc/html/rfc2782)。
 
-> **注意**：即便修改了 Active Directory 特定 SRV 记录的端口号，Windows 也不会遵循这些新端口号。
+> **注意**：不要假设修改 AD 自动注册的 SRV 记录端口，就能重新配置 Windows DC Locator 或 Netlogon 使用的服务端口。相关 Windows 服务通常依赖固定的协议端口和实现约定；SRV 记录中的 Port 字段不应被当作任意更改服务端口的通用机制。
 
 接下来展示一些更多全局编录特定的记录：
 
@@ -489,7 +461,7 @@ _kpasswd._udp.mycorp.com. 600 IN SRV 0 100 464 moose.mycorp.com.
 c:\> nltest /dsgetsitecov /server:dc01
 ```
 
-在某些场景中，你可能会发现有必要通过切换域控制器上的注册表值来禁用自动站点覆盖行为。要禁用自动站点覆盖，请在 `HKLM\System\CurrentControlSet\Services\NetLogon\Parameters` 下创建类型为 `REG_DWORD` 的注册表值 `AutoSiteCoverage`，并将其设置为 **`0`**。分支机构部署尤其常见于这种场景。有关此配置选项的更多信息，请参见[此链接](http://bit.ly/11DW3UV)。
+在某些场景中，管理员可能需要调整自动站点覆盖行为。要在特定 DC 上禁用自动站点覆盖，可在 `HKLM\SYSTEM\CurrentControlSet\Services\Netlogon\Parameters` 下创建 `REG_DWORD` 值 `AutoSiteCoverage`，并将其设置为 `0`。这类调整常见于具有特殊分支机构拓扑或资源部署策略的环境。修改前应确认站点链接和 DC 覆盖关系，避免客户端因此无法找到合适的 DC。
 
 正如全局编录 SRV 记录一样，域控制器所覆盖的任何其他站点可能会有更多特定于站点的 Kerberos 记录。
 
@@ -545,7 +517,7 @@ _ldap._tcp.Default-First-Site-Name._sites.dc._msdcs.mycorp.com. 600 IN SRV 0 100
 
 您有两个选项可用于配置 SRV 记录注册行为：
 
-- 使用 `DnsAvoidRegisterRecords` 注册表项。有关配置此选项的更多详细信息，请参阅 Microsoft KB 文章 [306602](http://bit.ly/10dtecY)。
+- 使用 `DnsAvoidRegisterRecords` 注册表值，指定该 DC 不应注册的 DNS 记录名称。此配置需要按文档要求提供相应的多字符串记录列表；修改前应确认被抑制的记录不会影响 DC Locator、Kerberos、GC 或复制伙伴发现。有关配置方法，请参阅 Microsoft KB 文章 [306602](http://bit.ly/10dtecY)。
 - 使用应用于域控制器的组策略( Group Policy )的管理模板中的 NetLogon 系统设置。有关配置此选项的更多详细信息，请参阅 [Active Directory 工具和设置的 DNS 支持](http://bit.ly/16drwvX)。
 
 无论您选择哪种机制，两者都为您提供了指定哪些记录应注册和哪些记录不应注册的选项。在确定采用哪种方式时，请务必考虑可管理性方面，以防以后需要更改设置。
@@ -554,7 +526,7 @@ _ldap._tcp.Default-First-Site-Name._sites.dc._msdcs.mycorp.com. 600 IN SRV 0 100
 
 既然我们已经介绍了 Active Directory 使用 DNS 的用途，现在来回顾一些用于设置谁对 Active Directory 相关区域具有权威性的选项。最终，决定归结为是希望现有 DNS 服务器还是其他服务器（如域控制器( Domain Controller ,DC)）对这些区域具有权威性。有许多因素会影响此决定，包括：
 
-- AD 团队与 DNS 团队之间的地盘争夺
+- AD 团队与 DNS 团队之间的管理职责边界及权限协调
 - 区域的初始设置和配置
 - 区域的支持和维护
 - 与现有管理软件和做法的集成问题
@@ -563,17 +535,17 @@ _ldap._tcp.Default-First-Site-Name._sites.dc._msdcs.mycorp.com. 600 IN SRV 0 100
 
 #### 不委派 AD DNS 区域
 
-任何注重成本的组织的第一反应，都应是确定其现有域名系统( Domain Name System ,DNS)服务器能否作为活动目录( Active Directory ,AD)区域的权威服务器。如果当前 DNS 实现不支持动态更新( Dynamic Update )，就可能需要手动填充每个域控制器( Domain Controller ,DC)所需的所有必要资源记录( Resource Record )。乍看之下，这似乎相当简单，但一旦开始探究相关要求，就会变得绝非如此简单。
+任何注重成本的组织的第一反应，都应是确定其现有域名系统( Domain Name System ,DNS)服务器能否作为活动目录( Active Directory ,AD)区域的权威服务器。如果现有 DNS 实现不支持安全动态更新（Secure Dynamic Update），就可能需要手动维护域控制器（Domain Controller，DC）所需的资源记录（Resource Record）。乍看之下，这似乎只是添加几条记录，但随着 DC 数量、站点和记录类型增加，维护工作会迅速变得复杂。
 
 ##### 政治因素
 
-如果使用现有 DNS 服务器承载 AD DNS 区域，则 Active Directory 管理员可能无法获得与将区域委派给他们并由他们管理时相同级别的控制权。这种职责分离( Separation of Duties )——以及对 DNS 这类关键依赖项缺乏控制——可能会使 AD 管理员难以保证为 AD 提供一定级别的服务。
+如果使用现有 DNS 服务器承载 AD DNS 区域，Active Directory 管理员可能无法获得与自行管理区域时相同的控制权。这种职责分离（Separation of Duties）有助于维持组织既有的 DNS 管理模式，但如果 AD 团队无法及时协调记录变更，也可能影响 DC Locator、复制和身份验证等依赖 DNS 的服务。
 
 ##### 初始设置和配置
 
-AD 资源记录的初始填充可能非常繁琐，具体取决于你管理资源记录的方式，以及注入新记录的难易程度。例如，域控制器会定期尝试通过动态 DNS( Dynamic DNS ,DDNS)注册其资源记录。由于存在潜在的安全风险，许多组织不允许任意客户端进行 DDNS 更新。因此，你需要配置现有 DNS 服务器，以允许域控制器执行 DDNS 更新。
+AD 资源记录的初始填充可能相当繁琐，具体取决于现有 DNS 平台和记录管理流程。域控制器会通过动态 DNS（Dynamic DNS，DDNS）注册和更新其资源记录。出于安全考虑，组织通常不允许任意客户端更新 DNS 区域，因此必须在现有 DNS 服务器上配置受控的更新权限，确保授权 DC 能够注册所需记录，同时阻止未授权客户端修改区域数据。
 
-非 Windows 的 DDNS 实现通常基于 IP 地址限制哪些客户端可以执行 DDNS 注册和更新。考虑到这一点，DNS 管理员需要配置 DDNS，仅允许域控制器更新特定区域，以缓解允许过多客户端更新服务器中任意 DNS 记录所带来的安全风险。这通常不应成为问题，至少在技术层面如此，但你需要确保在添加新域控制器或更改 DC 的 IP 地址时，及时沟通变更并规划好周转时间。
+部分非 Windows DNS 实现会使用源 IP 地址限制允许发起动态更新的客户端。若采用这种方式，DNS 管理员应将更新范围限制在指定区域，并只允许受管理的 DC 地址发起更新。不过，基于 IP 地址的限制不等同于 Kerberos 身份验证和基于 ACL 的安全动态更新；还应评估伪造源地址、网络分段和地址变更等风险。添加新 DC 或更改 DC 的 IP 地址时，也必须及时更新允许列表和相关 DNS 配置。
 
 ##### 支持与维护
 
@@ -599,13 +571,13 @@ AD 资源记录的初始填充可能非常繁琐，具体取决于你管理资�
 
 ##### 政治因素
 
-组织通常设有集中式 DNS 团队，负责管理和支持名称解析。例如，如果你决定将 AD DNS 区域委派给域控制器，那么客户端名称解析的很大一部分将不再由现有的企业名称服务器完成。这可能会让 DNS 管理员感到不安，而且这种担忧不无道理。请注意，Active Directory 确实允许你非常轻松地将 Active Directory 集成的 DNS 区域中的记录管理权限委派给其他管理员。
+组织通常设有集中式 DNS 团队，负责管理和支持名称解析。如果将 AD DNS 区域委派给 DC，部分区域的权威数据和动态更新将由 AD DNS 基础设施承载，可能改变现有 DNS 团队的管理范围。部署前应明确区域所有权、变更流程、故障响应和权限边界。AD 集成 DNS 区域支持通过 ACL 将特定记录或容器的管理权限委派给其他管理员，因此不必将所有 DNS 管理职责都交给域管理员。
 
 ##### 初始设置和配置
 
 委派 AD DNS 区域的初始设置很简单。父区域( parent zone )上需要存在名称服务器( Name Server ,NS )记录以及任何必要的粘连记录( glue record )——例如，指向你要委派到的服务器的 A 记录——并指向将成为这些区域权威服务器的服务器。其余配置必须在将要支持 AD DNS 区域的服务器上完成。如果这些服务器是一台或多台运行 Active Directory 集成 DNS 的域控制器，则只需添加 DNS 服务(较新版本的 Windows 允许你在 DC 提升过程中执行此步骤)。
 
-> **注意**：尽管完全可以在域控制器( Domain Controller ,DC )之外的基于 Windows 的 DNS 服务器上运行支持 Active Directory 的 DNS 区域,但考虑到只有将 Windows DNS 运行在域控制器上才能获得增强功能,这样做恐怕没有太大意义。
+> **注意**：可以在非 DC 的 Windows DNS 服务器上托管标准主区域或辅助区域，但 AD 集成区域的数据存储在 Active Directory 目录分区中，因此必须由承载相应目录分区副本的 DC 上的 DNS 服务提供。不要将“使用 Windows DNS 托管区域”与“使用 AD 集成区域”混为一谈。
 
 ##### 支持与维护
 
@@ -744,20 +716,20 @@ Windows DNS 通过老化（Aging）与清理（Scavenging）两个相互配合�
 
 ### 8.9. 使用 Windows PowerShell 管理 DNS
 
-传统上,若没有一堆复杂的工具搭配使用,想要通过脚本完成涉及 Windows 域名系统( Domain Name System ,DNS)服务器的常见任务一直十分困难。DNS 服务通过 Windows 管理规范( Windows Management Instrumentation ,WMI)公开了多种 API,可从 VBScript 及其他脚本语言中加以访问。而有些任务只能借助 *dnscmd* 命令行工具实现自动化,这就需要进行繁琐的文本抓取与处理。
+过去，若要通过脚本管理 Windows 域名系统（Domain Name System，DNS），通常需要组合使用 WMI、VBScript 和 `dnscmd` 等工具；部分任务还需要解析命令行输出，自动化过程较为繁琐。
 
-Windows Server 2012 引入了大量 Windows PowerShell cmdlet,用于管理 Windows Server 2008 及更高版本 DNS 服务器上的 DNS。事实上,有了 Windows Server 2012,你几乎可以用 Windows PowerShell 完成 *dnscmd* 所支持的任何任务。要使 DNS 服务器 cmdlet 可用,并获取用于管理 DNS 的 cmdlet 完整列表,可以使用以下命令:
+Windows Server 2012 引入了 `DnsServer` PowerShell 模块，提供用于管理 DNS 区域、资源记录、服务器设置和 DNSSEC 等功能的 cmdlet。具体可用命令取决于管理工作站和目标 DNS 服务器的版本。导入模块并列出相关命令，可以使用：
 
 ```
 Import-Module DnsServer
 Get-Command -Module DnsServer
 ```
 
-此外,*DnsClient* 和 *DnsConfig* PowerShell 模块提供了管理计算机上的 DNS 配置以及解析名称所需的 cmdlet。*Resolve-DnsName* cmdlet 所具备的功能,以往必须使用 *nslookup* 命令行工具才能实现。
+此外，`DnsClient` 模块提供用于管理本机 DNS 客户端设置、查看缓存和执行名称查询的 cmdlet。`Resolve-DnsName` 可查询 A、AAAA、SRV、MX、DNSKEY、RRSIG 等记录类型，其功能与 `nslookup` 有重叠，但返回的是结构化的 PowerShell 对象，便于后续筛选和处理。参见 [Microsoft Learn：DnsServer Module](https://learn.microsoft.com/en-us/powershell/module/dnsserver/) 和 [DnsClient Module](https://learn.microsoft.com/en-us/powershell/module/dnsclient/)。
 
 ### 8.10. 小结
 
-Active Directory 高度依赖 DNS。事实上，微软已彻底放弃在网络操作系统( Network Operating System ,NOS )中使用 WINS 进行名称解析，转而采用基于标准的 DNS。域控制器定位符( DC Locator )进程是 Active Directory 中一项核心的基于 DNS 的功能，用于帮助域控制器( Domain Controller ,DC )和客户端定位具有特定属性的域控制器，例如位于某个特定站点( Site )中，或者充当全局编录服务器( Global Catalog Server )或 PDC 仿真器( PDC Emulator )。如何管理 AD DNS 区域可能颇为棘手，每种方案都各有优劣。如果将区域委派给域控制器，那么 AD 集成区域( AD-Integrated Zone )可为你省去大量维护与保养工作，还可视需要让你在传统 DNS 管理员与 AD 管理员之间划分 DNS 的管理职责。
+Active Directory 高度依赖 DNS。AD DS 使用 DNS 进行域控制器定位和服务发现，尤其依赖 SRV 记录来查找 LDAP、Kerberos、GC 及 PDC 仿真器等服务。DNS 是现代 Windows 网络的首选名称解析基础设施；WINS 和 NetBIOS 则属于仍可能存在于旧环境中的遗留机制，不能将其描述为在所有 Windows 网络中都已完全消失。管理 AD DNS 区域时，需要根据组织的 DNS 架构、委派关系和运维职责选择合适方案。将区域委派给域控制器并使用 AD 集成区域，可以利用目录复制和安全动态更新减少手工维护工作；同时也可以根据需要，在传统 DNS 管理员与 AD 管理员之间划分区域管理权限。
 
 ---
 
@@ -801,13 +773,13 @@ Windows Server 2012 引入了针对虚拟化域控制器的保护机制，并在
 
 图 9-5. Windows Server 2012 中的 DCPromo 错误
 
-在本示例中，我们将向现有域( Domain )添加一台额外的域控制器( Domain Controller ,DC)，如 图 9-6 所示。如果您要从头创建新林( Forest )（或新域），则应在 图 9-6 中选择相关选项，而不是默认的“将域控制器添加到现有域”。除向导将询问的几个额外问题外，所有步骤均相同。
+本示例将向现有域添加一台额外的域控制器，如图 9-6 所示。如果要创建新林或在现有林中创建新域，则应在“部署配置”页面选择相应操作，而不是默认的“将域控制器添加到现有域”。不同部署类型会影响后续页面所需的域名、凭据和准备步骤；应根据目标操作完成向导，而不能简单认为所有步骤完全相同。
 
 ![Beginning the AD DS Configuration Wizard](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663411.webp)
 
 图 9-6. 启动 AD DS 配置向导
 
-在 图 9-6 所示的屏幕中，您需要提供具有足够访问权限的凭据，以提升新域控制器。一般来说，这是目标域中的域管理员( Domain Admin )帐户。不过，如果要部署只读域控制器( Read-Only Domain Controller ,RODC)，则可以使用在 Active Directory 中预先创建 RODC 计算机帐户时所用的凭据。
+提升额外的可写 DC 通常需要目标域中的 Domain Admins 成员凭据。创建新林或新域时，还可能需要 Enterprise Admins、Schema Admins 等相应权限。部署 RODC 时，可以先在 Active Directory 中预创建其计算机账户（Prestaged RODC Account），再由获得相应委派权限的账户完成安装；执行安装的人不必就是最初创建该账户的人。是否允许使用预创建账户，取决于该账户的属性和安装者被授予的权限。参见 [Microsoft Learn：AD DS 配置向导页面说明](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-ds-installation-and-removal-wizard-page-descriptions)。
 
 接下来，向导将允许您定义域控制器的关键特征。这些特征包括该 DC 将服务的 Active Directory 站点( Site )，以及目录服务还原模式( Directory Services Restore Mode ,DSRM)密码（在 第 18 章 中讨论）。特别值得关注的是（如 图 9-7 所示），此 DC 是否将承载 DNS、是否将成为全局编录( Global Catalog ,GC)，以及它是否为 RODC。在本示例中，我们将把一台全局编录提升到巴黎站点( Paris Site )中。
 
@@ -833,13 +805,9 @@ Windows Server 2012 引入了针对虚拟化域控制器的保护机制，并在
 
 图9-10. 数据存储路径
 
-如果您运行的是更大的环境,您可能需要将这三项分开。Active Directory 数据库主要是一种读取密集型工作负载。通常,对于64位域控制器,如果您能将整个数据库文件缓存在内存中,那么只有在域控制器启动且尚未缓存任何数据时,才会对存储产生较大的读取影响。如果您正在为数据库规划存储,请确保同时考虑数据库的大小以及独立磁盘冗余阵列( Redundant Array of Inexpensive Disks ,RAID)阵列是否能满足读取工作负载的需求。诸如 RAID-5 和 RAID-10 之类的 RAID 类型通常非常适合此类工作负载。
+在大型环境中，可以根据实际负载将 AD 数据库、事务日志和 SYSVOL 放在不同卷上，但不应仅凭组件名称就指定固定的 RAID 类型。`ntds.dit` 同时承受读取与写入；ESE 缓存可以减少重复磁盘读取，但不能保证整个数据库始终驻留在内存中。规划时应测量数据库容量、随机 I/O、写入延迟、吞吐量、可用空间和故障恢复能力。事务日志承载目录数据库的写入记录，尤其需要关注低延迟、持续写入能力及可靠性。RAID 级别、存储控制器和磁盘布局应结合硬件、虚拟化平台及厂商支持要求进行验证，而不是直接套用通用的 RAID-5、RAID-10 或 RAID-1 建议。
 
-大多数 Active Directory 环境不会对目录产生相应的高变更率。然而,当进行更改时,它们会首先写入事务日志。事务日志永远不会占用太多空间,但在非常繁忙的环境中,它们需要能够跟上写入请求的存储。诸如 RAID-1 和 RAID-10 之类的 RAID 类型通常非常适合事务日志。
-
-最后，SYSVOL 共享( Sysvol Share )主要是一种读取密集型卷。在大量使用组策略( Group Policy )的环境中，SYSVOL 共享可能会占用相当多的空间。ADMX 文件的中央存储( Central Store )功能的出现已在相当程度上帮助缓解了这一问题，但仍应相应地规划存储。更值得考虑的大问题是，SYSVOL 共享可能对 Active Directory 域的整体可用性产生什么影响。
-
-当您委派某个组策略对象( Group Policy Object ,GPO)的控制权时，同时也就授予该管理员在 SYSVOL 中该 GPO 的共享内存储数据的权限。如果被委派的管理员在 SYSVOL 中放入过多数据，以致承载 SYSVOL 的驱动器被填满，就可能会遇到麻烦。可能出现问题的情形是，SYSVOL 与操作系统( OS )安装、Active Directory 数据库或事务日志( Transaction Logs )位于同一驱动器上。如果要委派编辑组策略的访问权限，请考虑将 SYSVOL 放在单独的分区或卷上。
+SYSVOL 保存组策略模板（GPT）、登录脚本及其他需要在域控制器之间复制的文件。在大量使用组策略或保存较多脚本和软件部署内容的环境中，SYSVOL 可能占用可观的空间。ADMX 中央存储（Central Store）也位于 SYSVOL 中，因此不会消除容量规划需求。委派 GPO 编辑权限时，管理员通常也能修改该 GPO 在 SYSVOL 中对应的文件内容；应通过权限范围、变更审核、容量监控和备份控制不必要的文件增长。若 SYSVOL 与操作系统、`ntds.dit` 或事务日志共用卷，空间耗尽可能影响域控制器的整体可用性。是否将 SYSVOL 放在独立卷上，应结合环境规模和运维要求决定。
 
 在图 9-11所示的“查看选项”屏幕上，向导以易读的格式汇总您所做的选择。不过，也许更值得一提的是屏幕右下角的“查看脚本”按钮。此按钮提供使用您在向导中选择的选项来提升域控制器( Domain Controller ,DC)所需的 PowerShell 命令。这样，无需尝试弄清使用 PowerShell 提升 DC 所需的所有选项，只需运行一次向导，收集脚本，然后即可快速轻松地使用它构建多个 DC。
 
@@ -863,62 +831,61 @@ Windows Server 2012 引入了针对虚拟化域控制器的保护机制，并在
 
 如果要安装大量域控制器，或者只是希望保持一致，可以从 Windows Server 2012 开始使用 Windows PowerShell 自动化构建过程。Active Directory 服务器角色的安装以及提升过程都可以轻松实现自动化。
 
-您要做的第一件事是安装 AD 域服务( AD Domain Services ,AD DS)服务器角色（如果尚未安装）。您可以使用以下 PowerShell 命令完成此操作：
+首先安装 AD DS 服务器角色。当前 Windows Server 推荐使用 `Install-WindowsFeature`：
 
-```
-Add-WindowsFeature -Name AD-Domain-Services -IncludeManagementTools
+```powershell
+Install-WindowsFeature -Name AD-Domain-Services -IncludeManagementTools
 ```
 
-接下来，可以提升域控制器。在以下 PowerShell 命令中，我们根据上一节使用服务器管理器部署中选择的相同参数来提升域控制器：
+随后使用 `Install-ADDSDomainController` 将服务器提升为目标域中的额外 DC。下面的示例保留上一节中的部署参数，并将域管理员凭据与 DSRM 密码分别安全地收集：
 
-```
+```powershell
+$Credential = Get-Credential
+$DSRMPassword = Read-Host "Enter the DSRM password" -AsSecureString
+
 Install-ADDSDomainController `
--NoGlobalCatalog:$false `
--CreateDnsDelegation:$false `
--CriticalReplicationOnly:$false `
--DatabasePath "C:\Windows\NTDS" `
--DomainName "cohovines.com" `
--InstallDns:$true `
--LogPath "C:\Windows\NTDS" `
--NoRebootOnCompletion:$false `
--SiteName "Paris" `
--SysvolPath "C:\Windows\SYSVOL"`
--SafeModeAdministratorPassword ((Get-Credential).Password)
+    -DomainName "cohovines.com" `
+    -Credential $Credential `
+    -SiteName "Paris" `
+    -InstallDns `
+    -NoGlobalCatalog:$false `
+    -CreateDnsDelegation:$false `
+    -DatabasePath "C:\Windows\NTDS" `
+    -LogPath "C:\Windows\NTDS" `
+    -SysvolPath "C:\Windows\SYSVOL" `
+    -SafeModeAdministratorPassword $DSRMPassword
 ```
 
-> **注意**：在此示例中，系统会提示你输入目录服务还原模式( Directory Services Restore Mode ,DSRM )密码。若要将密码嵌入脚本中，请将 *(Get-Credential).Password* 替换为 *ConvertTo-SecureString -AsPlainText -Force -String “password”*。
+执行前应确认目标站点 `Paris` 已存在、DNS 解析和网络连接正常，并确认当前账户具有提升权限。也可以先运行 `Test-ADDSDomainControllerInstallation` 检查安装先决条件。默认情况下，提升成功后服务器会重新启动；不要为了自动化而随意关闭这一行为。DSRM 密码应通过安全方式输入或从受保护的秘密管理系统读取，不要以明文写入脚本。参见 [Microsoft Learn：Install-ADDSDomainController](https://learn.microsoft.com/en-us/powershell/module/addsdeployment/install-addsdomaincontroller)。
 
-若需使用 PowerShell 降级域控制器( Domain Controller ,DC )，可使用 *Uninstall-ADDSDomainController* cmdlet，如下示例所示：
+若需使用 PowerShell 降级域控制器，可以运行 `Uninstall-ADDSDomainController`。交互式执行时，cmdlet 会提示设置降级后本地 Administrator 账户的密码。命令使用当前 PowerShell 会话的身份；如果需要使用其他域账户，可显式提供 `-Credential`：
 
+```powershell
+Uninstall-ADDSDomainController
+
+# 如需指定其他域凭据
+Uninstall-ADDSDomainController -Credential (Get-Credential)
 ```
-Uninstall-ADDSDomainController -LocalAdministratorPassword `
-(ConvertTo-SecureString -AsPlainText -Force -String "password") `
--Credential (Get-Credential)
-```
 
-`-LocalAdministratorPassword` 参数指定域控制器重启为成员服务器后要设置的本地管理员密码。`-Credential` 参数提供域管理员凭据，用于完成降级操作。
+正常降级与强制删除不是同一操作。只有在 DC 无法联系域中其他 DC、且已评估元数据清理等后续工作时，才考虑 `-ForceRemoval`。降级前还必须处理该 DC 持有的 FSMO 角色、DNS、GC 和最后一台 DC 等情况。参见 [Microsoft Learn：Uninstall-ADDSDomainController](https://learn.microsoft.com/en-us/powershell/module/addsdeployment/uninstall-addsdomaincontroller)。
 
 若运行的是早期版本的 Windows（Windows Server 2012 之前），则自动化 DC 构建过程更为复杂。你可以使用无人参与应答文件或 *dcpromo* 的命令行界面。我们通常建议采用应答文件方式，因为 *dcpromo* 的命令行界面并不特别友好。有关应答文件格式的详细信息，请参阅 Microsoft 知识库文章 [947034](http://bit.ly/14mhYAv)。有关从命令行使用 *dcpromo* 的更多信息，请查看[此链接](http://bit.ly/YS3Hng)。
 
 ### 9.2. 虚拟化
 
-在微软设计活动目录( Active Directory )时，服务器虚拟化尚未被纳入考量，但随着活动目录的演进及虚拟化技术的应用，一系列问题逐渐浮现。核心问题在于，硬件虚拟化通常支持通过快照及类似技术使虚拟机回滚至先前状态。考虑到复制或分配相对标识符( Relative Identifier ,RID )等任务的性质，活动目录期望域控制器( Domain Controller ,DC )始终随时间向前推进。
+Active Directory 复制依赖单调递增的更新序列号（Update Sequence Number，USN）以及目录数据库的 Invocation ID。虚拟机快照或其他状态恢复操作可能使 DC 的数据库回到较早状态，而复制伙伴仍保留着恢复前的更新进度。如果 DC 沿用原 Invocation ID 并重新使用旧 USN，复制伙伴就可能将恢复后产生的新更改误认为已经接收过的更新，这种情况称为 USN 回滚（USN Rollback）。
 
-随着这些问题的显现，微软自 Windows Server 2003 时代起对活动目录进行了调整，旨在检测可能已恢复快照并因此导致域控制器复制状态回退的情形。描述这一场景的术语“USN 回滚”在活动目录管理员中广为人知，随之而来的是对虚拟化域控制器的顾虑。
-
-幸运的是，域控制器并无不能虚拟化的理由。虽然需要考虑最佳实践和安全策略，但活动目录运行于虚拟硬件平台并无不可。实际上，Windows Server 2012 域控制器能够通过底层虚拟化主机获知多种回滚情况，进而自我隔离于回滚之外，并重新同步至当前状态，而不影响整个环境的健康运行。
+Windows Server 2012 引入了虚拟机生成标识符（VM-Generation ID，VMGenID）保护机制。运行在兼容 Hypervisor 上的虚拟 DC 可以检测 VM 状态世代发生变化，并通过重置 Invocation ID、丢弃旧 RID 池及重新同步 SYSVOL 等措施，降低回滚对目录复制的影响。该机制并不意味着可以任意恢复快照，也不能替代受支持的 AD DS 系统状态备份与恢复流程。
 
 #### 何时虚拟化
 
-在确定是否要虚拟化林( forest )中的部分或全部域控制器( Domain Controller ,DC)时，应考虑一些风险。这些风险涉及安全性、冗余，以及主机平台( hypervisor )的稳定性和运维实践。无论你运行 Active Directory 的 Windows 版本是什么，或使用哪种虚拟机监控程序，最终都需要以相同方式评估和规划。
+在决定是否虚拟化林中的部分或全部域控制器时，应评估虚拟化平台的支持状态、主机和存储的安全边界、故障域、备份与恢复流程，以及运维团队是否具备 AD 专项操作能力。不能仅依据 Hypervisor 能够启动 Windows Server，就认定该平台和版本组合已获得相应支持。应同时查阅 Microsoft 对虚拟化域控制器的指导，以及 Hypervisor 厂商针对 VM-Generation ID、快照恢复和域控制器工作负载的支持说明。Microsoft 当前的虚拟化保护机制以 Hypervisor 正确提供 VM-Generation ID 为关键条件。参见 [Microsoft Learn：Safely virtualizing AD DS](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/introduction-to-active-directory-domain-services-ad-ds-virtualization-level-100)。
 
-首先，最重要的是，确保所选的虚拟机监控程序已列入 Microsoft 的服务器虚拟化验证计划( Server Virtualization Validation Program ,SVVP )，即 [SVVP](http://bit.ly/XEFj9q)。加入 SVVP 可确保在需要联系 Microsoft 支持时，无论相关服务器是虚拟化还是运行在物理硬件上，都能获得支持。
-
-考虑安全性时，讨论 Active Directory 域控制器时请记住物理安全( physical security )的重要性。通常，你会考虑域控制器的存放位置是否安全（锁闭的门、视频监控等），但当域控制器虚拟化后，这个问题会变得更模糊。如果域控制器已虚拟化，任何有权访问存储虚拟硬盘( virtual hard disk ,VHD )的虚拟机监控程序存储位置的人，实际上都拥有对域控制器的物理访问权限。有些组织选择为 Active Directory 运行专用的虚拟化基础结构( virtualization infrastructure )，而其他组织则接受此风险。另请记住，许多主流虚拟机监控程序可以将虚拟硬盘文件通过网络发送到备用位置，以实现灾难恢复( disaster recovery )和高可用性( high availability )目的。此功能可视为优点，也可视为缺点；可用于灾难恢复而复制的虚拟磁盘文件，也可能被复制用于更险恶的目的。通过网络复制文件比物理移除域控制器要容易得多。
+虚拟化不会降低域控制器对物理安全的要求，反而会扩展需要保护的管理边界。能够管理 Hypervisor、访问虚拟机磁盘或内存、创建快照、导出虚拟机或控制备份平台的高权限人员，可能获得足以影响 DC 机密性和完整性的能力。虚拟磁盘复制、备份和异地复制有利于灾难恢复，但同样可能成为目录数据库和凭据材料泄露的途径。因此，应保护 Hypervisor 管理平面、存储网络、备份系统和导出权限，并将这些权限视为高敏感的基础设施管理权限。部分组织会为 AD 部署独立的虚拟化管理边界；其他组织则通过严格的权限分离、审计和加密控制相关风险。
 
 在大型组织中，运行活动目录( Active Directory ,AD)的团队通常是一小群资深管理员，他们拥有多年经验，并高度专注于交付少量关键服务（例如 AD）。同时，大型组织通常还设有独立团队负责运营整个组织的虚拟化平台( virtualization platform )，这些团队可能并不了解 AD。在这种情况下，必须考虑运行虚拟化平台的团队能否持续提供 AD 团队维持 AD 服务级别承诺( service-level commitments )所需的服务级别。还必须考虑是否可以信任虚拟化管理员遵循针对域控制器( Domain Controller ,DC)的特殊处理流程，例如不对域控制器虚拟机( Virtual Machine ,VM)拍摄快照。如果无法获得这类保证，那么可能有必要继续将 AD 运行在物理硬件上。
 
-最后，还要考虑虚拟化域控制器时能够实现的冗余级别。使用物理硬件时，相对容易确保多台硬件在数据中心( datacenter )和网络中合理分布，从而容忍域控制器级别及其他级别（例如电源或网络中断）的中断。虚拟化域控制器后，由于虚拟化主机平台( virtualization host platform )增加了抽象层，理解这些风险会困难得多。至少，应确保将多个虚拟域控制器配置为跨环境中的多台物理主机和数据存储设备( data storage device )进行托管。这通常称为*反亲和性( antiaffinity )*。另外，还要考虑在数据中心级或组织级灾难恢复( disaster recovery ,DR)序列中，恢复 AD 处于什么位置。如果需要在虚拟化主机平台可用之前就让 AD 可用，则必须保留物理域控制器，以便更快地将其上线。
+还应评估虚拟化域控制器的实际冗余，而不能只统计虚拟机数量。若多台 DC 运行在同一物理主机、同一存储阵列或同一网络故障域中，一次底层故障仍可能同时使它们不可用。应使用反亲和性（Anti-affinity）或等效的放置策略，将承担冗余职责的 DC 分布到独立的物理主机、存储和网络故障域，并验证备份及恢复顺序。灾难恢复设计还应考虑 Hypervisor、DNS、网络、身份验证和管理基础设施之间的启动依赖关系；如果 AD 必须在虚拟化管理平台完全恢复之前提供服务，就需要规划独立的恢复路径，而不是默认必须保留某一台物理 DC。
 
 #### 虚拟化对域控制器的影响
 
@@ -926,7 +893,7 @@ Uninstall-ADDSDomainController -LocalAdministratorPassword `
 
 ##### USN 回滚
 
-USN 回滚的发生是因为域控制器( Domain Controller ,DC )基于已复制的更改所对应的最高 USN，来跟踪它们从另一台域控制器复制的更改。域控制器这样做是为了限制每个复制周期中必须评估的对象数量，并防止在可能从多个源域控制器接收更改时进行不必要的复制。这些值记录在每个域控制器上一个称为*最新状态向量* ( up-to-dateness vector ,UTDV )的表中。每个域控制器的数据库文件( *ntds.dit* )由一个称为*调用 ID* ( invocation ID )的 GUID 标识。在 UTDV 中，域控制器通过其调用 ID 来标识。有关 UTDV 和调用 ID 的更多信息，请参阅第 6 章。
+USN 回滚的关键，是复制伙伴将发起数据库实例的 Invocation ID 与该实例产生的 USN 关联起来。如果 DC 的数据库被恢复到较早状态，却继续沿用原来的 Invocation ID，那么它可能重新使用已经发出过的 USN。复制伙伴会根据高水位向量（High-Watermark，HWM）跟踪直接复制源的续传位置，并通过最新性向量（Up-to-Dateness Vector，UTDV）记录自己已经接收过哪些发起实例的更新。两种状态共同帮助复制引擎避免重复传输；如果同一 Invocation ID 下的旧 USN 被重新分配给新更改，伙伴就可能将新更改误认为已经接收过。有关 HWM、UTDV 和 Invocation ID 的区别，请参阅第 6 章。
 
 以图 9-13中的场景为例。在此场景中，我们有两台域控制器：DC-A 和 DC-B。DC-A 是虚拟化的。考虑以下时间线中的事件：
 
@@ -934,7 +901,7 @@ USN 回滚的发生是因为域控制器( Domain Controller ,DC )基于已复制
 2. 在 T2，虚拟化管理员创建了 DC-A 的快照。
 3. 接下来，在 T3，Active Directory 管理员在 DC-A 上创建了 75 个用户。DC-A 的 `highestCommittedUSN` 现在为 175（因为已对数据库进行了 75 处更改）。
 4. 在 T4，虚拟化管理员还原了 DC-A 的快照。DC-A 现在回到了 T2 状态。
-5. 在 T5，Active Directory 管理员在 DC-A 上创建了 15 个用户。DC-A 的 `highestCommittedUSN` 现在为 115。当 DC-B 与 DC-A 进行复制时，DC-B 将其 UTDV 提供给 DC-A，DC-A 发现 DC-B 与 DC-A 已同步到更改 175。因此，DC-A 不会向 DC-B 发送任何更改。
+5. 在 T5，管理员在 DC-A 上创建了 15 个用户。由于 DC-A 已恢复到 T2 的状态，其 `highestCommittedUSN` 从 `100` 增加到 `115`。但 DC-B 仍保留着 DC-A 原 Invocation ID 下已接收至 USN `175` 的复制进度。DC-B 的 HWM 不会再次请求 `175` 之前的更新；它提供的 UTDV 也会使 DC-A 将相应发起更新视为目标已经拥有。因此，DC-A 回滚后重新使用 USN `101` 至 `115` 产生的新更改，不会按正常复制流程传播到 DC-B。
 
 这里描述的场景正是构成 USN 回滚的情况。现在 DC-A 上存在一个至少包含 15 处更改的孤岛，这些更改永远不会复制到林( forest )的其余部分。
 
@@ -942,7 +909,7 @@ USN 回滚的发生是因为域控制器( Domain Controller ,DC )基于已复制
 
 图 9-13. USN 回滚时间线
 
-从 Windows Server 2003 开始，Active Directory 内置了一些用于检测 USN 回滚的保护机制。这些保护机制能捕获部分场景，但并非全部场景，因此该问题仍可能影响整个林。当 AD 确实检测到回滚场景时，它会隔离该域控制器( Domain Controller ，DC )：禁用入站和出站复制，并暂停 Netlogon 服务。这些措施旨在将环境所受损害降到最低，并让管理员能够将该域控制器降级后再重新提升。发生此情况时，AD 会在事件日志中记录一条类似如下内容的事件(ID 2095，来源为 NTDS Replication)：
+Windows Server 2003 SP1 及更高版本的 AD DS 包含 USN 回滚检测机制。当 DC 检测到复制伙伴在同一 Invocation ID 下再次报告已确认过的 USN 时，会在 Directory Service 事件日志中记录事件 ID 2095。为避免该 DC 继续产生无法正确复制的更新，系统会暂停 Netlogon，并禁用入站和出站目录复制；注册表中的 `Dsa Not Writable` 值也会被设置为非零状态。USN 回滚检测后的 DC 不能通过手动删除或修改该注册表值来“解封”，否则会使目录副本处于不受支持且可能永久不一致的状态。应按 Microsoft 的恢复流程评估降级、重新提升或从受支持备份恢复等措施。参见 [Microsoft Learn：检测和恢复 USN 回滚](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/detect-and-recover-from-usn-rollback)。事件 2095 的来源为 `Microsoft-Windows-ActiveDirectory_DomainService`，而不是笼统的“NTDS Replication”。
 
 > 在一次 Active Directory 域服务复制请求期间，本地域控制器( DC )识别出一个远程 DC，该远程 DC 曾使用已被确认的 USN 跟踪号从本地 DC 接收复制数据。
 >
@@ -970,21 +937,19 @@ USN 回滚的发生是因为域控制器( Domain Controller ,DC )基于已复制
 
 ##### 相对标识符( Relative Identifier ,RID)池重用
 
-与图 9-13中所示场景类似的是重用 RID 的影响。正如我们在第 2 章中所讨论的，RID 是用于为域中每个安全主体（用户、组或计算机）构造唯一的安全标识符( Security Identifier ,SID)的唯一编号。一旦使用了某个 RID，就永远不能重用。如果考虑图 9-13中的 T3 点，RID 100–175 已被使用，那么当域控制器( Domain Controller ,DC)被回滚并在 T5 创建用户时，RID 100–115 将被重用。这带来了安全挑战，因为多个用户具有相同的唯一标识符，该标识符对应于整个林的访问控制列表( Access Control List ,ACL)。为了缓解此问题，当 Active Directory 遇到多个具有相同 RID 的对象时，它会立即从数据库中删除这两个对象。
+相对标识符（Relative Identifier，RID）用于构造域安全主体的 SID。域 SID 与 RID 组合后，形成用户、组或计算机账户的 `objectSid`。在正常运行中，已分配的 RID 不应被再次用于创建另一个安全主体。如果 DC 在不受支持的快照回滚后恢复了旧 RID 分配状态，就可能再次分配先前已经使用过的 RID，造成同一域中出现重复 SID。重复 SID 会破坏安全主体标识的唯一性，并可能使访问控制列表（ACL）中的 SID 引用产生歧义，导致错误授权或访问异常。VM-Generation ID 保护流程会丢弃旧 RID 池；若怀疑发生 RID 重用，应依照 Microsoft 的恢复指导检查 RID 分配状态和受影响对象，不能通过随意删除账户来处理。
 
 ##### 系统时钟更改
 
-虚拟机至少在启动期间依赖主机平台提供准确的时间信息。默认情况下，大多数虚拟化平台还配置来宾将其时钟与底层主机的时钟同步。当虚拟化主机的时钟不准确时，这两种情况都会带来挑战。
-
-Active Directory 在许多位置包含当前时间。这些位置包括复制元数据以及属性级时间戳，例如 `lastLogonTimeStamp`。如果 DC 的时钟向前跳跃，无效的时间戳将开始出现在 Active Directory 中。对于 `lastLogonTimeStamp`，无效的未来时间戳将保留在原处，直到被取代。例如，如果您的时钟一次向前跳跃数年，那么您的用户和计算机将具有无效的 `lastLogonTimeStamp` 值，以及其他问题。
+虚拟化平台可能提供来宾时间同步功能，但域控制器仍应遵循 Windows 域时间服务（W32Time）的层次结构。林根域的 PDC Emulator 通常配置为从可靠的外部时间源同步；其他域控制器和域成员则按照域层次向上游同步。若虚拟机主机时间不准确，或来宾在运行期间发生较大的时钟跳变，Kerberos 时间戳校验、复制元数据及其他依赖时间的机制都可能受到影响。应明确配置 Hypervisor 时间同步与 W32Time 的职责，避免多个时间源互相覆盖，并监控 PDC Emulator 的时间偏差。
 
 #### 虚拟化安全还原
 
-随着虚拟化技术日益普及，显然 Active Directory 不能在常见虚拟化场景中面临重大挑战。为了支持虚拟化，Windows Server 2012 域控制器( Domain Controller ,DC)支持*虚拟机生成标识符( virtual machine generation identifier ,VM Gen ID)*的概念。VM Gen ID 是虚拟机状态的唯一标识符，由底层虚拟化主机平台投射到虚拟机中。
+为降低虚拟机状态回退对 AD DS 的影响，Windows Server 2012 及更高版本的虚拟化域控制器支持*虚拟机生成标识符（Virtual Machine Generation ID，VMGenID）*。VMGenID 由底层虚拟化平台提供给来宾操作系统，用于识别可能影响虚拟机状态一致性的重大变化。
 
-> **注意**：在撰写本文时，只有 Microsoft 的 Hyper-V 平台支持虚拟机生成 ID( Virtual Machine Generation ID ,VM Gen ID )，但我们预计随着时间的推移，这会扩展到其他主流虚拟化主机平台( virtualization host platform )。
+> **注意**：原书出版时，VMGenID 支持主要由 Windows Server 2012 Hyper-V 提供。此后，其他虚拟化平台也陆续加入相关支持。实际部署时，应确认所使用的 Hypervisor 版本是否向来宾正确提供 VMGenID，以及该功能是否包含在厂商对虚拟化 DC 的支持范围内。
 
-VM Gen ID 的目标是检测域控制器( Domain Controller ,DC )可能在时间上被还原的情况，例如通过应用快照或复制 VHD 文件。一般来说，VM Gen ID 更新时机的底层原理与时间间隔何时会重演有关。如果将 Active Directory 的 USN 视为逻辑时钟( logical clock )——一个始终向前递增的数字——那么在虚拟化层面上，任何可能导致来宾的 USN 向后回退的情况都需要更新 VM Gen ID。每当 Active Directory 检测到 VM Gen ID 已回滚时，AD 将报告以下事件：
+VMGenID 的目标是检测可能使虚拟机状态回退或产生分叉的操作，例如恢复快照、导入或复制虚拟机，以及某些故障转移场景。普通的实时迁移如果保持同一虚拟机状态和标识，通常不会导致 VMGenID 改变。可以将 Active Directory 的 USN 理解为数据库实例的逻辑时钟：如果虚拟化操作可能使来宾回到较早的数据库状态，Hypervisor 就应通过更新 VMGenID 通知来宾。AD DS 检测到 VMGenID 变化时，会记录相关事件，示例如下：
 
 > 事件 ID: 2170
 >
@@ -1000,24 +965,24 @@ VM Gen ID 的目标是检测域控制器( Domain Controller ,DC )可能在时间
 >
 > VM 中当前的生成 ID(新值): 10595675270371099562
 >
-> 生成 ID 更改发生在应用虚拟机快照之后、虚拟机导入操作之后或实时迁移操作之后。Active Directory 域服务( Active Directory Domain Services ,AD DS )将创建一个新的调用 ID( invocation ID )以恢复域控制器。不应使用虚拟机快照还原虚拟化域控制器。支持的还原或回滚 AD DS 数据库内容的方法是还原使用可识别 AD DS 的备份应用程序进行的系统状态备份( system state backup )。
+> 生成 ID 更改发生在虚拟机执行了会改变其状态世代的操作之后，例如恢复快照、导入或复制虚拟机，以及某些故障转移操作。检测到变化后，Active Directory 域服务（Active Directory Domain Services，AD DS）会重置 DC 的 Invocation ID，并执行相应的虚拟化保护流程。对于支持 VMGenID 的 Windows Server 2012 及更高版本 DC，受支持的 Hypervisor 快照恢复可以触发这些保护措施，避免传统 USN 回滚；但快照不应取代系统状态备份，也不能替代正式的 AD DS 灾难恢复流程。
 
-Active Directory 将当前 VM Gen ID 保存在内存中(以及 AD 数据库中的非复制属性( nonreplicated attribute ) `msDS-GenerationID` 中)，并在将更改提交到 Active Directory 数据库之前以及启动期间，将该值与虚拟化主机平台报告的当前 VM Gen ID 进行比较。如果 VM Gen ID 已更改，域控制器首先执行以下步骤：
+Active Directory 会在内存中保存当前 VMGenID，并将其记录在数据库中的非复制属性 `msDS-GenerationID` 中。DC 在启动期间以及提交目录数据库更改之前，会将保存的值与 Hypervisor 提供的当前 VMGenID 进行比较。如果检测到值发生变化，域控制器会执行以下保护步骤：
 
-1. 重置域控制器的调用 ID。
-2. 释放域控制器的 RID 池。
-3. 以非权威方式还原域控制器上的 SYSVOL 共享。
-4. 如果域控制器是 FSMO 角色持有者，Active Directory 还会暂停处理与 FSMO 角色相关的功能，直到可以完成一个复制周期( replication cycle )。
+1. 重置域控制器的 Invocation ID，使恢复后的数据库被视为新的复制世代。
+2. 丢弃原有 RID 池，避免恢复后重新分配旧 RID。
+3. 对 SYSVOL 执行非权威同步，使其从其他健康 DC 获取最新内容。
+4. 恢复后应检查 DC 的初始同步状态、复制健康状况及其承载的 FSMO 角色，确认其满足相应的目录服务运行条件。
 
-这些步骤共同确保域控制器将与整个林( forest )保持一致，并且不会出现时间气泡、重复或在整个林中不一致的数据。
+这些步骤旨在让恢复后的 DC 以新的数据库世代重新加入复制拓扑，降低 USN 回滚、RID 重用和 SYSVOL 不一致的风险。恢复后，DC 仍必须能够联系健康的可写复制伙伴，并完成所需的非权威同步。虚拟化安全还原只处理受支持的 VM-Generation ID 变化场景，不能替代系统状态备份，也不支持通过手工覆盖 VHD/VHDX 或恢复完整磁盘映像来绕过 AD DS 的备份恢复流程。参见 [Microsoft Learn：虚拟化域控制器部署与配置](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-deployment-and-configuration)。
 
 #### 克隆域控制器( Domain Controller ,DC )
 
-虚拟化安全还原功能( Virtualization Safe Restore Functionality )引入的一项有趣新场景是，能够快速克隆虚拟域控制器。此场景使您可以根据需求快速横向扩展（例如在云场景中）、部署新的虚拟域控制器（或许作为升级项目的一部分），或者在灾难恢复场景中快速部署域控制器。从根本上说，您可以复制 Windows Server 2012 域控制器的虚拟硬盘文件，并按需创建任意数量的其他唯一域控制器。
+虚拟化域控制器克隆（Virtualized DC Cloning）允许管理员在满足严格先决条件时，以一台已准备好的虚拟 DC 为源，创建具有独立计算机身份和目录对象的新 DC。它适用于需要快速扩展数据中心 DC 数量或加速特定恢复流程的场景。克隆并不是简单复制 VHD/VHDX 后直接启动：必须使用 VM-Generation ID 兼容的 Hypervisor、`Cloneable Domain Controllers` 授权、`DCCloneConfig.xml` 配置文件及应用程序兼容性检查，并让克隆流程完成必要的身份重建。
 
-若要利用此功能，需要满足两个先决条件。第一个是，域中的 PDC 仿真器 FSMO 角色持有者必须运行 Windows Server 2012。第二个先决条件是，虚拟化主机平台支持 VM Gen ID 功能。满足这两个先决条件后，即可开始创建克隆。
+克隆前必须满足以下条件：域的 PDC Emulator 角色持有者运行 Windows Server 2012 或更高版本，并且在克隆开始时可用且可被克隆源直接联系；Hypervisor 支持 VM-Generation ID；源 DC 已加入 `Cloneable Domain Controllers` 组；安装在源 DC 上的应用程序和服务已通过兼容性检查，或按要求写入 `CustomDCCloneAllowList.xml`。随后才可以生成克隆配置文件并执行克隆。参见 [Microsoft Learn：虚拟化域控制器克隆要求](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-deployment-and-configuration)。
 
-克隆域控制器时，Active Directory 需要能够判断您是在创建克隆，而不是（例如）回滚快照。为了向 Active Directory 表明这一点，您需要创建一个包含克隆配置的*克隆配置文件( Cloning Configuration File )*，并使其在启动时可供克隆的 VHD 使用。创建克隆配置文件最简单的方法是使用 *New-ADDCCloneConfigFile* PowerShell cmdlet。
+克隆域控制器时，AD DS 必须能够区分“创建新 DC”与“恢复现有 DC 的旧状态”。管理员需要创建 `DCCloneConfig.xml`，其中包含新 DC 的计算机名、站点和网络配置等信息，并确保克隆虚拟机首次启动时能够读取该文件。建议使用 `New-ADDCCloneConfigFile` cmdlet 生成配置文件，而不是手工编辑 XML。该 cmdlet 在源 DC 本机运行时会执行克隆先决条件检查；若使用 `-Offline` 从管理计算机为离线介质生成文件，则不会执行这些本机先决条件检查。参见 [Microsoft Learn：New-ADDCCloneConfigFile](https://learn.microsoft.com/en-us/powershell/module/activedirectory/new-addccloneconfigfile)。
 
 克隆配置文件包含将应用于克隆的唯一标识元素，例如计算机名、IP 地址和其他网络信息。配置文件中未提供的任何信息都将在克隆首次启动期间动态生成。例如，如果未指定 IP 信息，将使用 DHCP。如果未指定计算机名，将动态生成一个名称。
 
@@ -1070,13 +1035,15 @@ Active Directory 将当前 VM Gen ID 保存在内存中(以及 AD 数据库中�
 
 > **注意**：你可能想知道克隆对 Windows 本身有何影响。克隆域控制器(Domain Controller,DC)时,在首次启动期间,它会运行 *sysprep* 进程的精简版本(该进程在克隆传统服务器或工作站时用于移除源 DC 特有的标识信息)。
 
-你可以通过查看 *%windir%\system32* 中的 *DefaultDCCloneAllowList.xml* 文件,找到所运行的 *sysprep* 提供程序列表以及默认允许的应用程序和服务列表。
+你可以通过查看 `%windir%\system32\DefaultDCCloneAllowList.xml`，了解系统默认允许的应用程序和服务，以及相关的克隆处理组件。
 
-首先,在将要克隆的域控制器上运行 *Get-ADDCCloningExcludedApplicationList*。此 PowerShell cmdlet 会对照已批准的列表检查所有服务,以及所有已安装的应用程序。如果发现任何自定义应用程序,它们将打印到 PowerShell 窗口中。从源 DC 移除所有不支持克隆的应用程序后,使用 *-GenerateXml* 开关和 *-Path* 参数再次运行 *Get-ADDC**CloningExcludedApplicationList*。PowerShell 将创建一个允许列表 XML 文件。
+首先，在将要克隆的 DC 上运行 `Get-ADDCCloningExcludedApplicationList`。该 cmdlet 会检查已安装的服务和应用程序，并列出可能影响克隆的项目。移除不兼容的软件，或确认其支持克隆后，再使用 `-GenerateXML` 和 `-Path` 参数生成自定义允许列表文件 `CustomDCCloneAllowList.xml`。
 
 > **注意**：虽然可以手动编辑 *DCCloneConfig.xml* 和 *CustomDCCloneAllowList.xml* 文件,但你必须格外小心,不要使 XML 失效。如果 XML 失效,克隆过程将失败。
 
 最后一步是,你必须将源 DC 的计算机帐户添加到 Active Directory 中的可克隆域控制器组。这将授予源 DC 克隆自身的权限。
+
+此外，克隆前还应检查源 DC 是否安装了独立托管服务账户（Standalone Managed Service Account，sMSA）。sMSA 不支持随虚拟 DC 克隆；如果源 DC 正在使用 sMSA，应先通过 `Get-ADComputerServiceAccount` 确认，再卸载该服务账户。组托管服务账户（Group Managed Service Account，gMSA）支持虚拟 DC 克隆。参见 [Microsoft Learn：Virtualized Domain Controller Deployment and Configuration](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-deployment-and-configuration)。
 
 ##### DC 克隆过程
 
@@ -1109,16 +1076,22 @@ Active Directory 将当前 VM Gen ID 保存在内存中(以及 AD 数据库中�
 | --------------------- | ---------------------- |
 | 名称                  | COHO-PAR-ADC01         |
 | Active Directory 站点 | Paris                  |
-| IPv4 地址          | 172.16.4.1             |
+| IPv4 地址 | 172.16.4.21 |
 | IPv4 子网掩码      | 255.255.255.0          |
 | IPv4 默认网关  | 172.16.4.1             |
-| IPv4 DNS 服务器      | 172.16.1.21172.16.1.22 |
+| IPv4 DNS 服务器 | 172.16.1.21、172.16.1.22 |
 
 以下是完成此操作所需执行的步骤：
 
 1. 在 *COHO-SFO-ADC01* 上，运行 *Get-ADDCCloningExcludedApplicationList*。如果列出了任何不支持克隆的应用程序，请将其卸载。
 
-2. 在 *COHO-SFO-ADC01* 上，运行 *Get-ADDCCloningExcludedApplicationList -GenerateXML* 以生成自定义克隆允许列表。
+2. 在 *COHO-SFO-ADC01* 上，先确认输出中列出的程序和服务都已完成兼容性评估，然后运行以下命令，在 DSA 工作目录中生成自定义克隆允许列表：
+
+   ```powershell
+   Get-ADDCCloningExcludedApplicationList -GenerateXml -Path C:\Windows\NTDS -Force
+   ```
+
+   该命令会生成 `CustomDCCloneAllowList.xml`。如果有应用程序或服务既未被默认允许列表覆盖，也未列入自定义允许列表，克隆过程会失败。参见 [Microsoft Learn：Get-ADDCCloningExcludedApplicationList](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-addccloningexcludedapplicationlist)。
 
 3. 将 *COHO-SFO-ADC01* 添加到可克隆域控制器（ Cloneable Domain Controllers ）组。您可以通过运行以下命令使用 PowerShell 完成此操作：
 
@@ -1128,28 +1101,36 @@ Active Directory 将当前 VM Gen ID 保存在内存中(以及 AD 数据库中�
 
 4. 关闭 *COHO-SFO-ADC01* 并复制该虚拟机，为 *COHO-PAR-ADC01* 创建虚拟机。
 
-5. 为 *COHO-PAR-ADC01* 创建克隆配置文件。您可以在任何安装了 Active Directory RSAT 工具的计算机上，通过运行以下 PowerShell 命令来完成此操作：
+5. 为 `COHO-PAR-ADC01` 创建克隆配置文件。可以在安装了 Active Directory RSAT 工具的管理计算机上运行以下 PowerShell 命令。注意，克隆配置中的 IP 地址必须与目标站点的实际网络规划一致：
 
 ```
    New-ADDCCloneConfigFile -CloneComputerName COHO-PAR-ADC01 `
-   -SiteName Paris `
-   -IPv4Address 172.16.4.21 `
-   -IPv4SubnetMask 255.255.255.0 `
-   -IPv4DefaultGateway 172.16.4.1 `
-   -IPv4DNSResolver @("172.16.1.21", "172.16.1.22") `
-   -Static `
-   -Offline `
-   -Path .\
+       -SiteName Paris `
+       -IPv4Address 172.16.4.21 `
+       -IPv4SubnetMask 255.255.255.0 `
+       -IPv4DefaultGateway 172.16.4.1 `
+       -IPv4DNSResolver @("172.16.1.21", "172.16.1.22") `
+       -Static `
+       -Offline `
+       -Path .\
 ```
 
-6. 挂载虚拟硬盘文件，并将新的 *DCCloneConfig.xml* 文件复制到已挂载虚拟硬盘中的 *%windir%\ntds* 目录下。要使用 Hyper-V 完成此操作，请按照以下步骤执行：
+6. 挂载虚拟硬盘文件，将新生成的 *DCCloneConfig.xml* 复制到已挂载系统卷中的 *%windir%\ntds* 目录，然后卸载虚拟硬盘。下面以 Hyper-V 为例：
 
-```
-   Mount-VHD -Path `
-    'E:\Hyper-V\Virtual Machines\COHO-PAR-ADC01\COHO-PAR-ADC01.vhdx'
-   Dismount-VHD -Path `
-    'E:\Hyper-V\Virtual Machines\COHO-PAR-ADC01\COHO-PAR-ADC01.vhdx'
-```
+   ```powershell
+   $VhdPath = 'E:\Hyper-V\Virtual Machines\COHO-PAR-ADC01\COHO-PAR-ADC01.vhdx'
+   Mount-VHD -Path $VhdPath
+   Get-Volume
+   ```
+
+   在输出中确认已挂载虚拟硬盘的 Windows 系统卷盘符，然后将下例中的 `X:` 替换为实际盘符：
+
+   ```powershell
+   Copy-Item -Path '.\DCCloneConfig.xml' -Destination 'X:\Windows\NTDS\DCCloneConfig.xml'
+   Dismount-VHD -Path $VhdPath
+   ```
+
+   如果 `CustomDCCloneAllowList.xml` 没有随源 DC 的虚拟磁盘一起保存到 DSA 工作目录或 `%windir%\NTDS`，还需要将该文件复制到克隆虚拟磁盘中允许的位置。不要在 VHD 尚未卸载时启动克隆虚拟机。
 
 7. 启动 *COHO-PAR-ADC01*。如果您观察启动过程，将会看到克隆过程正在执行，类似于图 9-15 和图 9-16 所示。
 
@@ -1191,7 +1172,7 @@ RODC 常见的部署场景主要有两种。
 
 在部署 RODC 之前，需要满足几项主要条件。
 
-首先，林功能级别（Forest Functional Level，FFL）至少必须达到 Windows Server 2003。其次，根据 Active Directory 站点链接（Site Link）拓扑，RODC 所在站点需要能够连接到运行 Windows Server 2008 或更高版本的可写域控制器。
+首先，林功能级别（Forest Functional Level，FFL）至少必须达到 Windows Server 2003。部署第一台 RODC 前，还需要完成适用的 `adprep /rodcprep` 准备工作；该操作需要 Enterprise Admins 权限，并且必须能够联系林中相关应用程序分区的 Infrastructure Master。其次，根据 Active Directory 站点链接（Site Link）拓扑，RODC 所在站点需要能够连接到运行 Windows Server 2008 或更高版本的可写域控制器。参见 [Microsoft Learn：AD DS 配置向导 — Preparation Options](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-ds-installation-and-removal-wizard-page-descriptions)。
 
 图 9-18 展示了一个示例拓扑。如果在 Active Directory 站点和服务中启用了“桥接所有站点链接（Bridge all site links）”，RODC 与可写域控制器之间就可以经过多个站点链接。例如，站点 A 中的 RODC 可以连接到站点 C 中的 Windows Server 2008 或更高版本 RWDC。
 
@@ -1201,7 +1182,7 @@ RODC 常见的部署场景主要有两种。
 
 图 9-18. RODC 部署拓扑示例
 
-除了 Active Directory 本身的要求，还应考虑为客户端部署 RODC 兼容性包（RODC Compatibility Pack）。该程序包可以通过 Microsoft 知识库文章 [944043](http://bit.ly/16fQxa1) 下载，文章中也介绍了相关问题。Windows XP、Windows Server 2003 等较早版本的客户端和域控制器可能存在兼容性问题，该程序包可以解决其中一部分问题。本章会在相关位置说明何时可能需要它。
+对于 Windows XP、Windows Server 2003 等旧版客户端或服务器，还可能需要评估历史上的 RODC 兼容性更新（KB 944043）。该更新针对特定旧版系统与 RODC 之间的兼容问题，并不是当前 Windows 客户端部署 RODC 的通用先决条件。只有在仍需支持这些旧平台时，才应根据 Microsoft 知识库文章 [944043](https://support.microsoft.com/help/944043) 判断是否适用。
 
 > **注意**：本章会多次提到 RODC 请求复制某个特定对象的情况。这项功能称为*单对象复制（Replicate Single Object，RSO）*。可以通过修改 RootDSE LDAP 条目的 `replicateSingleObject` 操作属性来启动单对象复制。有关该属性的详细信息，请参阅[此处](http://bit.ly/WUdAEp)。
 
@@ -1211,50 +1192,44 @@ RODC 常见的部署场景主要有两种。
 
 但这种设计也有代价：RODC 必须通过 WAN 联系 RWDC，才能验证客户端身份。如果 WAN 中断，即使本地部署了域控制器，客户端也可能无法完成身份验证。
 
-密码复制策略（Password Replication Policy，PRP）就是为了解决这一问题。PRP 用于指定哪些用户和计算机账户的密码可以缓存在 RODC 上，以及哪些账户的密码绝对不能缓存。
+密码复制策略（Password Replication Policy，PRP）就是为了解决这一问题。PRP 用于指定哪些用户和计算机账户的密码可以复制并缓存在 RODC 上，以及哪些账户不能从未缓存状态转为已缓存状态。
 
-PRP 通过 RODC 计算机账户上的四个多值属性进行配置：
+PRP 的允许与拒绝规则保存在 RODC 计算机对象的两个多值属性中：
 
-- **`msDS-RevealOnDemandGroup`**
+- **`msDS-RevealOnDemandGroup`**：保存允许其密码按需复制到该 RODC 的用户或安全组，通常称为*允许列表（Allowed List）*。
+- **`msDS-NeverRevealGroup`**：保存明确禁止向该 RODC 复制密码的用户或安全组，通常称为*拒绝列表（Denied List）*。它会阻止主体从“未缓存”变为“已缓存”；如果该主体的秘密此前已经缓存，单纯将其加入拒绝列表并不会立即清除本地秘密。
 
-  保存允许 RODC 缓存密码的主体列表，通常称为*允许列表（Allowed List）*。
+此外，RODC 计算机对象还提供用于查看缓存和身份验证历史的列表：
 
-- **`msDS-NeverRevealGroup`**
+- **`msDS-RevealedList`**：显示已向该 RODC 复制过秘密的安全主体，通常称为*已透露列表（Revealed List）*。
+- **`msDS-AuthenticatedToAccountlist`**：显示曾向该 RODC 发起过身份验证的用户或计算机账户，也称为 Authenticated To 列表或 *Auth-2 列表*。
 
-  保存绝不允许 RODC 缓存密码的主体列表，通常称为*拒绝列表（Denied List）*。
-
-- **`msDS-RevealedList`**
-
-  保存当前密码已经缓存在该 RODC 上的主体列表，通常称为*已透露列表（Revealed List）*。
-
-- **`msDS-AuthenticatedAtDC`**
-
-  保存已经通过该 RODC 完成身份验证的主体列表，也称为 Authenticated To 列表或 *Auth-2 列表*。
+需要区分 `msDS-AuthenticatedToAccountlist` 与 `msDS-AuthenticatedAtDC`：后者是用户和计算机对象上的正向链接属性，记录该账户曾经在哪些 RODC 上完成身份验证；前者是 RODC 对象上的反向链接。它们不是两个可以互换的属性。参见 [MS-ADTS：msDS-AuthenticatedAtDC](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/092d1e38-6b1f-4a75-beaf-5e2a2a11dd81)。
 
 在域中部署第一台 RODC 时，Active Directory 还会添加两个内置组：
 
 - *Allowed RODC Password Replication Group*
 - *Denied RODC Password Replication Group*
 
-默认情况下，允许组会加入 `msDS-RevealOnDemandGroup`，拒绝组会加入 `msDS-NeverRevealGroup`。允许组默认没有成员，而拒绝组包含多个成员：
+默认情况下，*Allowed RODC Password Replication Group* 会加入 `msDS-RevealOnDemandGroup`，*Denied RODC Password Replication Group* 会加入 `msDS-NeverRevealGroup`。允许组默认没有成员；拒绝组默认包含以下高权限组或账户：
 
 - Cert Publishers
 - Domain Admins
 - Enterprise Admins
 - Enterprise Domain Controllers
 - Enterprise Read-Only Domain Controllers
+- Group Policy Creator Owners
 - Schema Admins
-- `krbtgt` 账户
+- 域级 `krbtgt` 账户
 
-此外，以下组也会默认加入 `msDS-NeverRevealGroup`：
+此外，RODC 的默认拒绝策略还会单独拒绝以下内置组：
 
 - Account Operators
 - Administrators
 - Backup Operators
-- Denied RODC Password Replication Group
 - Server Operators
 
-这些组通常包含高度受信任的账户，不应冒险将其密码缓存在 RODC 上。因此，不建议从默认拒绝组或 `msDS-NeverRevealGroup` 中移除这些组。
+这几项默认拒绝设置与 *Denied RODC Password Replication Group* 的成员列表是两个层次，不应混为一谈。评估有效策略时，应同时检查允许列表、拒绝列表及其嵌套组成员关系。**拒绝规则优先于允许规则**：即使某个账户通过组嵌套进入允许列表，只要它也属于拒绝列表，就不能将其密码复制到 RODC。不要为了方便而移除这些默认拒绝项。参见 [Microsoft Learn：Install a Windows Server RODC](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/rodc/install-a-windows-server-2012-active-directory-read-only-domain-controller--rodc---level-200-)。
 
 还需要注意，RODC 为客户端签发 Kerberos 服务票据时，可能需要在本地缓存相关用户和计算机账户的密码。因此，规划密码缓存时不能只考虑用户账户，还要考虑计算机账户，以及 RODC 所在站点中的服务器和其他计算机上使用的服务账户。
 
@@ -1288,12 +1263,12 @@ Active Directory 用户和计算机（Active Directory Users and Computers，ADU
 
 图 9-20. 向密码复制策略列表添加对象
 
-单击图 9-19 中的“高级”按钮，可以查看 `msDS-RevealedList` 和 `msDS-AuthenticatedAtDC` 属性。
+单击图 9-19 中的“高级”按钮，可以查看 `msDS-RevealedList` 和 `msDS-AuthenticatedToAccountlist` 列表。
 
 高级对话框顶部的下拉列表用于切换显示的属性：
 
 - “其密码存储在此只读域控制器上的帐户”对应 `msDS-RevealedList`。
-- “已通过此只读域控制器身份验证的帐户”对应 `msDS-AuthenticatedAtDC`。
+- “已通过此只读域控制器身份验证的帐户”对应 RODC 对象上的反向链接 `msDS-AuthenticatedToAccountlist`；相应的正向链接 `msDS-AuthenticatedAtDC` 则保存在用户或计算机对象上。
 
 还可以单击图 9-21 左下角的“导出”按钮，将当前列表保存为逗号分隔值（Comma-Separated Values，CSV）文件。
 
@@ -1339,9 +1314,9 @@ Active Directory 用户和计算机（Active Directory Users and Computers，ADU
 
 首先需要了解 RODC 与可写域控制器之间的一项重要区别：**每台 RODC 都拥有独立的 `krbtgt` 账户**。
 
-域级别的 `krbtgt` 账户凭据用于加密 Kerberos 票据。如果攻击者获得该凭据，就可能对域安全造成严重影响。因此，每台 RODC 都会拥有一个单独的 `krbtgt` 账户，命名格式为 `krbtgt_<编号>`，其中编号是唯一值。RODC 只在本地保存其专属 `krbtgt` 账户的密码，而可写域控制器会在数据库中保存每台 RODC 对应的 `krbtgt` 密码。
+KDC 使用 `krbtgt` 账户派生的密钥加密票据授予票据（TGT）。如果所有 RODC 都共用域级别的 `krbtgt` 密钥，一台被攻陷的 RODC 就可能威胁整个域。因此，AD 会为每台 RODC 创建独立的 `krbtgt_<编号>` 账户和密钥。RODC 使用自己的密钥签发本地 TGT；可写 DC 则持有各台 RODC 对应的账户信息，以便验证由这些 RODC 签发的 TGT。
 
-要确定某台 RODC 对应的 `krbtgt` 账户，可以查看 RODC 计算机账户上的 `msDS-KrbTgtLink` 属性，或者查看 `krbtgt` 账户上的 `msDS-krbTgtLinkBL` 属性。
+要确定某台 RODC 对应的 `krbtgt` 账户，可以查看 RODC 计算机对象上的 `msDS-KrbTgtLink` 属性，或查看对应 `krbtgt_<编号>` 对象的反向链接属性。参见 [Microsoft Learn：Active Directory Accounts — RODC and KRBTGT](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-default-user-accounts)。
 
 下面以图 9-24 中的网络拓扑为例：
 
@@ -1354,55 +1329,29 @@ Active Directory 用户和计算机（Active Directory Users and Computers，ADU
 
 图 9-24. 示例网络拓扑
 
-首先，假设计算机 *PC01* 需要向域进行身份验证。过程如下：
+先看计算机 *PC01* 首次通过 RODC 进行 Kerberos 身份验证的过程。假设 PC01 的计算机账户密码尚未缓存在 RODC01 上：
 
-1. *PC01* 联系 *RODC01*，并发送 Kerberos 身份验证服务请求，即 `KRB_AS_REQ`。
-2. *RODC01* 收到请求后，检查本地数据库，确认是否已经缓存 *PC01* 的密码。本例假设尚未缓存。
-3. 由于本地没有该密码，*RODC01* 必须联系 *RWDC01*，并将收到的 `KRB_AS_REQ` 转发给它。
-4. *RWDC01* 生成 Kerberos 身份验证服务响应（`KRB_AS_REP`），并将其返回给 *RODC01*。
-5. *RODC01* 将响应转发给 *PC01*，完成此次计算机身份验证。同时，*RWDC01* 会更新 *RODC01* 的 Auth-2 列表（`msDS-AuthenticatedAtDC`），将 *PC01* 加入其中。
+1. *PC01* 向 *RODC01* 发送 Kerberos 身份验证服务请求（`KRB_AS_REQ`）。
+2. *RODC01* 检查本地目录，发现没有 PC01 的凭据，因此将请求转发给可写域控制器 *RWDC01*。
+3. *RWDC01* 验证计算机账户，并生成 `KRB_AS_REP`。此时签发的 TGT 使用域级别 `krbtgt` 账户对应的密钥加密。
+4. *RODC01* 将 `KRB_AS_REP` 转发给 *PC01*。可写 DC 同时在 PC01 的 `msDS-AuthenticatedAtDC` 属性中记录本次认证所使用的 RODC；相应的 RODC 计算机对象反向链接 `msDS-AuthenticatedToAccountlist` 会反映这一认证关系。
+5. 身份验证成功后，*RODC01* 可以请求将 PC01 的密码复制到本地。*RWDC01* 会在可写端重新检查 PRP；只有策略允许时，才会将相应秘密复制到 RODC，并更新 RODC 的已透露列表。
 
-此时，*PC01* 已获得由域级别 `krbtgt` 账户签名的有效票据授予票据（Ticket-Granting Ticket，TGT）。完成上述步骤后，*RODC01* 还会尝试执行两个额外操作，以便在本地缓存 *PC01* 的密码：
+为什么必须由 RWDC 再次检查 PRP？因为设计上必须假设 RODC 可能已经遭到入侵。攻击者可能篡改 RODC 本地的策略或请求内容，试图将不应缓存的账户密码复制到本地。因此，最终的密码复制授权由可写 DC 根据目录中保存的策略作出，而不能只信任 RODC 自己的判断。
 
-6. *RODC01* 向 *RWDC01* 请求将 *PC01* 的凭据复制到本地。
-7. *RWDC01* 检查密码复制策略，确认是否允许 *RODC01* 缓存 *PC01* 的密码。如果允许，就将密码复制到 *RODC01*，并更新其已透露列表（`msDS-RevealedList`），将 *PC01* 加入其中。
+接下来，假设计算机 PC01 已经完成上述过程，用户 Brian 在该工作站上登录。此时 Brian 的密码尚未缓存在 RODC01 上：
 
-> **注意**：为什么 *RWDC01* 还要检查 PRP，而不是直接接受 RODC 的密码复制请求？因为设计上必须假设 RODC 已经遭到入侵。攻击者可能已经修改了 RODC 本地的密码复制策略，偷偷将其他账户加入允许列表。因此，最终的策略检查必须由可写域控制器执行。
+1. Brian 在 *PC01* 上输入凭据，客户端向 *RODC01* 发送针对 Brian 的 `KRB_AS_REQ`。
+2. *RODC01* 检查本地缓存，发现没有 Brian 的密码，于是将请求转发给 *RWDC01*。
+3. *RWDC01* 验证 Brian 的凭据，生成 `KRB_AS_REP`，并使用域级别 `krbtgt` 密钥加密 TGT。
+4. *RODC01* 将响应转发给 *PC01*。可写 DC 同时更新 Brian 对象上的 `msDS-AuthenticatedAtDC`，记录该账户通过 RODC01 完成身份验证。
+5. 身份验证成功后，RODC01 请求复制 Brian 的密码。RWDC 根据 PRP 再次判断是否允许缓存；如果允许，就复制相应秘密并更新 RODC 的已透露列表。
 
-接下来，来看用户 *Brian* 登录其工作站的过程。假设前面针对计算机 *PC01* 的七个步骤已经成功完成。
+此时，Brian 已经获得由域级别 `krbtgt` 密钥加密的 TGT。由于 RODC01 不持有域级别 `krbtgt` 密钥，因此无法自行解密这张 TGT。随后，当客户端发送包含该 TGT 的 `KRB_TGS_REQ` 请求服务票据时，RODC01 会识别出这张票据并非由自己的 `krbtgt` 账户签发，于是将 TGS 请求转发给 RWDC01。RWDC01 处理请求、生成 `KRB_TGS_REP`，再由 RODC01 转发给客户端。**RODC 不会因为刚刚缓存了 Brian 的密码，就把已经签发的域级别 TGT 改写成由本机 `krbtgt` 密钥加密的票据；它也不需要通过返回错误来强迫客户端重新执行 AS 交换。**
 
-1. Brian 在 *PC01* 上提供自己的凭据，*PC01* 随后向 *RODC01* 发送针对 Brian 的 `KRB_AS_REQ`。
-2. *RODC01* 检查本地数据库，确认 Brian 的密码是否已经缓存。本例假设尚未缓存。
-3. *RODC01* 联系 *RWDC01*，并转发收到的 `KRB_AS_REQ`。
-4. *RWDC01* 生成 `KRB_AS_REP`，并将其返回给 *RODC01*。
-5. *RODC01* 将响应转发给 *PC01*，完成 Brian 的身份验证请求。*RWDC01* 同时更新 *RODC01* 的 Auth-2 列表（`msDS-AuthenticatedAtDC`），将 Brian 加入其中。
+在后续身份验证中，如果 Brian 的密码仍然缓存在 RODC01 上，RODC01 就可以直接验证其凭据，并使用自己的专属 `krbtgt` 密钥签发新的 TGT。客户端之后提交这张由 RODC01 签发的 TGT 时，RODC01 能够在本地解密并处理后续 TGS 请求。若可写 DC 收到由 RODC 签发的 TGT，也可以根据票据中的 RODC 标识选择相应的 `krbtgt_<编号>` 密钥进行验证，因为这些 RODC 专属账户的信息会复制到可写 DC。
 
-此时，Brian 已获得由域级别 `krbtgt` 账户签名的有效 TGT。随后，*RODC01* 会再次执行前面介绍的密码复制步骤，尝试将 Brian 的密码缓存到本地。
-
-但此时 Brian 的登录过程还没有完成。他还需要获得访问 *PC01* 所需的 Kerberos 服务票据（Service Ticket）。当 *PC01* 向 *RODC01* 发送包含 Brian 的 TGT 的 `KRB_TGS_REQ` 时，问题就出现了：该 TGT 使用域级别的 `krbtgt` 账户加密，而这个账户的密码不会缓存在 RODC 上。因此，*RODC01* 无法解密该 TGT。
-
-接下来会发生以下过程：
-
-1. *PC01* 向 *RODC01* 发送 `KRB_TGS_REQ`，请求 Brian 访问 *PC01* 所需的服务票据。请求中包含前面获得的 Brian 的 TGT。
-2. *RODC01* 无法解密该 TGT，因为它使用域级别的 `krbtgt` 账户加密。
-3. *RODC01* 将 `KRB_TGS_REQ` 转发给 *RWDC01*，后者使用 `KRB_TGS_REP` 响应。
-4. *RODC01* 收到有效的 `KRB_TGS_REP` 后，并不会直接将其转发给 *PC01*，而是向 *PC01* 返回一个错误。
-
-   > **注意**：*RODC01* 返回的 Kerberos 错误会告知 *PC01*，Brian 的 TGT 已经过期。
-
-5. *PC01* 为 Brian 重新构造一个 `KRB_AS_REQ`，并将其发送给 *RODC01*。
-6. 此时，*RODC01* 已经缓存了 Brian 的密码，因此可以在本地生成新的 `KRB_AS_REP`，为 Brian 创建新的 TGT。这个新 TGT 使用 *RODC01* 自己的 `krbtgt` 账户加密，然后返回给 *PC01*。
-7. *PC01* 再次向 *RODC01* 发送 `KRB_TGS_REQ`，这次包含的是新 TGT。
-8. *RODC01* 能够解密新 TGT，并生成 `KRB_TGS_REP`，其中包含 Brian 访问 *PC01* 所需的服务票据。
-
-> **注意**：如果可写域控制器收到一张由 RODC 加密的 TGT，会发生什么？每台 RODC 对应的 `krbtgt` 账户都会复制到域中的所有可写域控制器，因此 RWDC 能够解密由 RODC 加密的 Kerberos 票据。TGT 头部包含未加密的信息，RWDC 可以据此判断应使用哪台 RODC 的 `krbtgt` 账户进行解密。
-
-完成上述步骤后，Brian 就可以正常使用 *PC01*。在之后的登录过程中，获取服务票据的流程会简单得多：
-
-1. *PC01* 向 *RODC01* 发送 `KRB_TGS_REQ`，请求 Brian 访问 *PC01* 所需的服务票据。请求中包含由 *RODC01* 加密的 Brian 的 TGT。
-2. *RODC01* 解密 TGT，并生成包含相应服务票据的 `KRB_TGS_REP`。
-
-这个过程说明了为什么必须同时规划用户密码和计算机密码的缓存。用户身份验证要成功，RODC 需要具备用户和计算机账户的相应凭据。如果其中任意一个密码没有缓存，就需要通过 WAN 联系可写域控制器。WAN 不可用时，用户登录就可能失败。
+这个过程说明了为什么必须同时规划用户密码和计算机密码的缓存。若希望 WAN 中断时，分支机构用户仍能完成本地身份验证，RODC 必须已经缓存用户账户以及该用户所使用工作站的计算机账户凭据。只缓存其中一方，并不能保证完整的登录流程在断网时仍可用。
 
 > **警告**：RODC 联系的可写域控制器必须运行 Windows Server 2008 或更高版本。如果环境中只有 Windows Server 2003 域控制器可用，登录请求就会失败。
 
@@ -1416,9 +1365,9 @@ Active Directory 用户和计算机（Active Directory Users and Computers，ADU
 
 **使用 repadmin 管理缓存密码**
 
-Windows Server 2008 及更高版本附带的 `repadmin` 工具提供了多个开关，用于管理 RODC 的密码缓存。
+Windows Server 2008 及更高版本附带的 `repadmin` 工具提供了多个开关，用于管理 RODC 的密码缓存和 PRP。`repadmin /prp` 应针对可写域控制器运行，而不是直接对 RODC 执行。
 
-可以使用 `/rodcpwdrepl` 开关，指定一个或多个用户或计算机，让 RODC 立即请求复制相应密码。命令语法如下：
+可以使用 `/rodcpwdrepl` 开关，指定一个或多个用户或计算机，让 RODC 向指定的可写 Hub DC 请求复制相应密码。最终是否允许复制，仍由可写 DC 按照 PRP 检查。命令语法如下：
 
 ~~~
 repadmin /rodcpwdrepl <RODC> <Hub DC> <user/computer distinguished name 1> <[user/computer distinguished name 2]...>
@@ -1430,7 +1379,7 @@ repadmin /rodcpwdrepl <RODC> <Hub DC> <user/computer distinguished name 1> <[use
 repadmin /rodcpwdrepl K8DEVRODC01 K8DEVDC01 cn=bdesmond,cn=users,dc=k8dev01,dc=brianlab,dc=local
 ~~~
 
-还可以使用 `repadmin`，将 `msDS-AuthenticatedAtDC` 中的用户和/或计算机移动到 `msDS-RevealOnDemandGroup` 指定的组中。命令语法如下：
+`repadmin /prp move` 可以将 RODC 的 Auth-2 列表（`msDS-AuthenticatedToAccountlist`）中的用户和/或计算机账户移动到指定组，并将该组加入允许列表（`msDS-RevealOnDemandGroup`）。命令语法如下：
 
 ~~~
 repadmin /prp move <RODC> <Group Name>
@@ -1444,7 +1393,7 @@ repadmin /prp move <RODC> <Group Name>
 repadmin /prp move K8DEVRODC01 RODC01-Allow
 ~~~
 
-如果只希望移动用户或计算机，可以分别追加 `/users_only` 或 `/comps_only`。
+如果只希望移动用户或计算机，可以分别追加 `/users_only` 或 `/comps_only`。默认情况下，移动操作完成后会清理 Auth-2 列表；如需保留该列表，可以使用 `/noauth2cleanup`。
 
 本章介绍的其他大多数 PRP 管理任务也可以通过 `repadmin` 完成。运行以下命令可以查看完整的 PRP 参数列表：
 
@@ -1528,7 +1477,7 @@ RODC 收到这些更新后，会将其链式转发给可写域控制器，并请
 
 ##### 复制连接对象
 
-RODC 上的知识一致性检查器（Knowledge Consistency Checker，KCC）会在本地创建连接对象，以满足向 RODC 复制目录数据的需要。这些更改只对该 RODC 本身有用，因此不会从 RODC 复制到其他域控制器。
+RODC 上的知识一致性检查器（Knowledge Consistency Checker，KCC）会在本地创建连接对象，以满足从可写 DC 向 RODC 复制目录数据的需要。这些连接对象属于 RODC 自身的入站复制拓扑，不会作为普通目录更改从 RODC 复制到其他域控制器。
 
 ##### DNS 更新
 
@@ -1619,29 +1568,27 @@ HKLM\System\CurrentControlSet\Services\DNS\Parameters
 
 尝试使用 LDAP 写入 Active Directory 的应用程序将从 RODC 收到指向可写域控制器的 LDAP 引用。只要应用程序能够*追踪*该引用,写入就会成功,并且下次 RODC 复制时,该写入将反映到本地。如果 WAN 中断,引用将失败。应用程序需要能够处理这种情况。
 
-> **注意**：通过将 `RODCMode` 注册表值设置为 `1`,即可禁止只读域控制器( Read-Only Domain Controller ,RODC )发出写入引用( Write Referral )。`RODCMode` 注册表值是一个 `REG_DWORD` 类型值,位于 `HKLM\System\CurrentControlSet\Services\NTDS\Parameters`。
+> **注意**：原书讨论的 `RODCMode` 是 Windows Server 2008 时代用于特定应用程序兼容场景的注册表开关。将其设置为 `1` 会抑制 RODC 发出 LDAP 写入引用（Write Referral），并不会让 RODC 接受写入；应用程序必须改为直接联系可写 DC，否则写入操作会失败。该值为 `REG_DWORD`，位于 `HKLM\SYSTEM\CurrentControlSet\Services\NTDS\Parameters`。这是影响应用程序行为的兼容性设置，不应作为通用部署默认值。
 
 应用程序可能失败的另一种情形是:它期望写入结果能够立即在本地域控制器( Domain Controller ,DC )上读取到。只读域控制器兼容包所解决的其中一个问题,就是 Windows 打印后台处理程序( Print Spooler )服务中的一个缺陷。打印后台处理程序会通过 LDAP 将打印机发布到 Active Directory(这会触发指向可写域控制器的引用),随后立即尝试从本地域控制器读取已发布的打印机。如果该打印机不存在于本地域控制器上(本地只读域控制器正是这种情况),后台处理程序服务就会判定打印机发布失败。
 
 如果应用程序使用旧版 RPC 调用来更改 Active Directory,而这些调用指向只读域控制器,那么这些 RPC 调用将会失败。要让写入操作成功,应用程序必须显式指向一台可写域控制器。只读域控制器随后会通过常规复制过程复制这些更改。
 
-此外,如果你已将某些属性添加到筛选属性集( Filtered Attribute Set ,FAS )中,应用程序必须清楚:这些属性无法从只读域控制器上的 Active Directory 中获取。如果应用程序需要访问筛选属性集中的某个属性,就必须与可写域控制器通信。有关筛选属性集的详细信息,请参阅第 5 章。请记住,在多域林中,只有当林的功能级别( Functional Level )达到 Windows Server 2008 或更高时,才能强制实施筛选属性集。这是因为,同时也是全局编录( Global Catalog ,GC )的只读域控制器,可能会从 Windows Server 2003 域控制器复制某个全局编录命名上下文( Naming Context )。Windows Server 2003 域控制器并不识别筛选属性集,因此它们在向只读域控制器复制时,会把被筛选的属性一并包含进来。筛选发生在复制源端,而不是在只读域控制器端,因此只读域控制器会处理这些被筛选属性的入站复制,并将其存储到自己的数据库中。
+如果将某些属性加入筛选属性集（Filtered Attribute Set，FAS），应用程序就不能从 RODC 的目录副本读取这些属性；需要这些属性的应用程序必须联系承载可写副本的 DC。FAS 的过滤发生在复制源端，而不是在 RODC 收到数据后再删除属性。因此，所有可能向 RODC 提供复制数据的源 DC 都必须支持并遵循相应的 FAS 规则。对于包含旧版 DC 的多域林，还应确认林功能级别及复制源版本满足 FAS 的实施要求。有关 FAS 的设计与约束，请参阅第 5 章及 [Microsoft Open Specifications：FAS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/46683629-4da3-4f0d-b5f9-4950d87f54d8)。
 
-通常情况下,你要做的最重要的事情就是测试环境中所有可能与只读域控制器( Read-Only Domain Controller ,RODC )通信的应用程序。你很可能会发现有些应用程序需要更新代码或从厂商处获取升级版本。有一个应用程序需要特别留意,即 Microsoft Exchange。Exchange 无法与 RODC 协同工作,因此不应将 Exchange 服务器与 RODC 共置于同一站点中。
-
-> **注意**：Microsoft 已在[此链接](http://bit.ly/16WoHAR)中汇总了一份已知可与 RODC 协同工作的应用程序列表。
+最重要的工作是测试环境中所有可能与 RODC 通信的应用程序。某些应用程序可能无法追踪 LDAP 写入引用，或假定写入后可以立即从同一 DC 读取结果，因此需要更新代码或升级版本。Exchange 是一个需要特别注意的例子：Exchange 不会将 RODC 当作可用的可写目录服务器或全局编录使用，也不能部署在只包含只读目录服务器的站点中；但 Exchange 可以存在于包含 RODC 的环境中，前提是站点和组织中仍有足够的可写 DC 与可写 GC 供其使用。参见 [Microsoft Learn：Planning Global Catalog Server Placement](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/planning-global-catalog-server-placement) 和 [Exchange Server：Access to Active Directory](https://learn.microsoft.com/en-us/exchange/plan-and-deploy/active-directory/ad-access)。
 
 #### 只读域控制器( Read-Only Domain Controller ,RODC)放置注意事项
 
 在网络中放置 RODC 时，设计过程中需要遵循一些规则并考虑若干事项。首先要记住的一条规则是：RODC 永远不会与其他 RODC 通信。
 
-如果你打算在给定站点( site )中放置多台 RODC，就必须牢记这条重要规则。设想这样一种情况：某个分支机构为同一域( domain )部署了两台 RODC。我们称它们为 *RODC01* 和 *RODC02*。再假设有一名用户 *Brian* 在该站点工作。在 *RODC01* 上，Brian 的密码已缓存；但在 *RODC02* 上，Brian 的密码未缓存。当该站点的广域网( Wide Area Network ,WAN)不可用，且无法联系到可写域控制器( writable domain controller )时，Brian 尝试登录其工作站。Brian 的工作站联系 *RODC02*，由于广域网不可用且 *RODC02* 未缓存 Brian 的密码，登录失败。Brian 的工作站不会尝试联系其他域控制器，而只会直接告知 Brian 其密码无效。在一个站点中部署多台 RODC 可在必要时提供冗余，但也会带来很大的不可预测性。如果你计划向一个站点部署多台 RODC，我们建议你预先填充每台 RODC 的密码缓存，并通过自动化流程维护该缓存。
+如果你打算在给定站点( site )中放置多台 RODC，就必须牢记这条重要规则。设想这样一种情况：某个分支机构为同一域( domain )部署了两台 RODC。我们称它们为 *RODC01* 和 *RODC02*。再假设有一名用户 *Brian* 在该站点工作。在 *RODC01* 上，Brian 的密码已缓存；但在 *RODC02* 上，Brian 的密码未缓存。当该站点的广域网（Wide Area Network，WAN）不可用，且无法联系可写域控制器时，Brian 尝试登录工作站。假设 DC Locator 选择了 *RODC02*，但 Brian 的密码只缓存在 *RODC01* 上，那么 *RODC02* 无法从另一台 RODC 获取该密码，也无法通过 WAN 向 RWDC 转发请求，身份验证就会失败。客户端是否会重新定位并尝试其他 DC，取决于 DC Locator 缓存、重试和故障转移行为，不能将这种回退视为可靠的离线保障。在同一站点部署多台 RODC 可以提供服务器层面的冗余，但各 RODC 的密码缓存彼此独立。如果需要在 WAN 中断时保证用户能够登录，应预先将必要的用户和计算机凭据复制到每一台可能被客户端选中的 RODC，并通过自动化流程持续维护。
 
 当在一组给定域之间创建信任( trust )时，Active Directory 中会创建一个称为 `trustedDomain` 的特殊类型对象，以表示该信任。`trustedDomain` 对象包含一个密码，用于与信任中的远程域通信。RODC 永远不会缓存信任密码，这意味着，只要由 RODC 提供服务的站点中的用户希望与受信任域中的资源通信，该 RODC 就必须转到可写域控制器以获取所需的 Kerberos 票据。即使用户希望访问的资源与用户位于同一站点，也是如此。如果广域网中断，用户将无法访问这些资源，因为无法联系到用户所在域的可写域控制器。
 
 如果你将只读域控制器( Read-Only Domain Controller ,RODC )放置在外围网络( Perimeter Network )中,则需要特别留意需要写入 Active Directory 的应用程序,因为此类写入操作通常都会失败。此场景中的假设是,你将关闭防火墙( Firewall ),使外围网络中的成员服务器( Member Server )无法与受信任网络( Trusted Network )中的可写域控制器( Domain Controller ,DC)通信,因为如果不这样做,一开始在外围网络中部署 RODC 就毫无意义。应用程序将无法写入 Active Directory,因为 RODC 会向客户端无法联系的可写域控制器发出写入引用( Write Referral )。在此场景中,我们建议将之前讨论的 `RODCMode` 注册表设置设为 `1`。
 
-为了使外围网络中的成员服务器能够成功进行动态 DNS 注册,你需要允许外围网络服务器在 TCP 和 UDP 端口 53 上联系可写域控制器。外围网络中的成员服务器进行域加入操作( Domain Join Operation )将失败,除非你在可写域控制器上预先创建计算机账户( Computer Account ),确保允许外围网络中的 RODC 缓存该计算机账户,然后用该计算机账户的密码预先填充 RODC 密码缓存。
+若要使外围网络中的成员服务器完成动态 DNS 注册，需要允许其通过 TCP 和 UDP 端口 53 联系相应的权威 DNS 服务器。域加入则是另一项操作，除了 DNS，还依赖域加入流程所需的身份验证、LDAP、SMB、RPC 等网络通信；开放 53 端口本身并不足以完成域加入。如果防火墙策略不允许成员服务器联系内部可写 DC，可以考虑在可写 DC 上预先创建计算机账户，确认该账户符合 RODC 的密码复制策略，并预先将其计算机密码复制到 RODC。具体端口与流程应按所采用的域加入方式和安全边界单独规划。
 
 > **注意**：为了使计算机账户( Computer Account )密码的预填充成功，你需要在尝试预填充缓存之前将其设置为非标准值。为此，你可以运行 *net user* *<ComputerName>$ <Password>*，在适当的位置替换计算机名称和密码。请确保在计算机名称中包含末尾的 *$*。
 
@@ -1705,32 +1652,30 @@ HKLM\System\CurrentControlSet\Services\DNS\Parameters
 
 其中三个问题需要特别回答。首先,可以选择性地指定一个组(或用户),将 RODC 的管理权限委派给该组或用户,如管理员角色分离一节所述。如果在提升时还不确定,可以稍后随时进行更改。接下来,可以预先配置允许在 RODC 上缓存其密码的用户组。向导会为您预先配置此列表。同样,向导会预先填充不能缓存密码的用户组列表。当然,您也可以自定义此设置。
 
-如果希望通过 PowerShell 提升 RODC,并使用表 9-5 中列出的参数,可以使用以下命令:
+如果希望通过 PowerShell 提升 RODC，并使用表 9-5 中列出的参数，可以使用以下命令。示例将域凭据与 DSRM 密码分别通过安全提示收集，避免将密码以明文写入脚本：
 
-```
+```powershell
+$Credential = Get-Credential
+$DSRMPassword = Read-Host "Enter the DSRM password" -AsSecureString
+
 Install-ADDSDomainController `
--AllowPasswordReplicationAccountName  `
-@("COHOVINES\Allowed RODC Password Replication Group") `
--NoGlobalCatalog:$false `
--CreateDnsDelegation:$false `
--CriticalReplicationOnly:$false `
--DatabasePath "C:\Windows\NTDS" `
--DelegatedAdministratorAccountName "COHOVINES\COHO-TOK-ADC01 Delegated Admins" `
--DenyPasswordReplicationAccountName  `
-@("BUILTIN\Administrators", "BUILTIN\Server Operators", `
-"BUILTIN\Backup Operators", "BUILTIN\Account Operators", `
-"COHOVINES\Denied RODC Password Replication Group") `
--DomainName "cohovines.com" `
--InstallDns:$true `
--LogPath "C:\Windows\NTDS" `
--NoRebootOnCompletion:$false `
--ReadOnlyReplica:$true `
--SiteName "Tokyo" `
--SysvolPath "C:\Windows\SYSVOL" `
--SafeModeAdministratorPassword  `
-(ConvertTo-SecureString -AsPlainText -Force -String "password") `
--Credential (Get-Credential)
+    -AllowPasswordReplicationAccountName @("COHOVINES\\Allowed RODC Password Replication Group") `
+    -NoGlobalCatalog:$false `
+    -CreateDnsDelegation:$false `
+    -CriticalReplicationOnly:$false `
+    -DatabasePath "C:\\Windows\\NTDS" `
+    -DelegatedAdministratorAccountName "COHOVINES\\COHO-TOK-ADC01 Delegated Admins" `
+    -DenyPasswordReplicationAccountName @("BUILTIN\\Administrators", "BUILTIN\\Server Operators", "BUILTIN\\Backup Operators", "BUILTIN\\Account Operators", "COHOVINES\\Denied RODC Password Replication Group") `
+    -DomainName "cohovines.com" `
+    -InstallDns `
+    -LogPath "C:\\Windows\\NTDS" `
+    -ReadOnlyReplica:$true `
+    -SiteName "Tokyo" `
+    -SysvolPath "C:\\Windows\\SYSVOL" `
+    -SafeModeAdministratorPassword $DSRMPassword `
+    -Credential $Credential
 ```
+
 
 表 9-5. RODC PowerShell 提升参数
 
@@ -1772,7 +1717,7 @@ Add-ADDSReadOnlyDomainControllerAccount `
  "COHOVINES\Denied RODC Password Replication Group")
 ```
 
-预创建 RODC 的账户后,作为 Delegated Admins 组的成员,您可以运行带有 -UseExistingAccount 开关的 *Install-ADDSDomainController* cmdlet(或服务器管理器向导)来完成 RODC 的提升。
+预创建 RODC 账户后，`DelegatedAdministratorAccountName` 指定的委派管理员或组成员即可使用 `-UseExistingAccount` 参数运行 `Install-ADDSDomainController`（或使用服务器管理器向导）完成提升。该账户必须具备使用预创建 RODC 账户的相应权限；预暂存并不会让任意域用户都能提升该服务器。
 
 > **注意**：若要在 Windows Server 2012 之前的 Windows 版本中预暂存 RODC 帐户，应改用 Active Directory 用户和计算机。要预暂存该帐户，请在 ADUC 中右键单击 Domain Controllers OU，然后单击“预创建只读域控制器帐户”。
 
@@ -1782,7 +1727,7 @@ Add-ADDSReadOnlyDomainControllerAccount `
 
 在本章中，我们重点介绍了如何部署域控制器( Domain Controller ，DC)、域控制器的虚拟化，以及只读域控制器( Read-Only Domain Controller ，RODC)。部署域控制器是构建 Active Directory 安装环境以及林( Forest )迭代生命周期中的关键步骤，因为随着 Windows 新版本的发布，组织会将 Active Directory 升级到最新版本。
 
-多年来，域控制器的虚拟化一直是 Active Directory 管理员们极为关注且争论不休的话题，而在 Windows Server 2012 中，微软正面应对了这些技术挑战。现在，对于托管在支持虚拟机生成 ID 的虚拟化主机平台上的 DC，您可以安全地回滚其快照，而不必担心对 Active Directory 造成影响。您还可以克隆虚拟域控制器，从而快速横向扩展 Active Directory 基础设施。
+多年来，域控制器虚拟化一直是 AD 管理中的重要议题。Windows Server 2012 引入 VM-Generation ID 后，运行在兼容 Hypervisor 上的 DC 可以识别受支持的虚拟机状态世代变化，并通过重置 Invocation ID、丢弃旧 RID 池等机制降低快照恢复造成 USN 回滚的风险。这并不代表所有快照都可以不受限制地恢复，也不能替代系统状态备份和正式的 AD DS 恢复流程。在满足先决条件时，还可以使用受支持的 DC 克隆流程扩展虚拟化 AD 基础设施。
 
 RODC 是 Active Directory 的一项重要功能，在许多组织的 Active Directory 部署中发挥着关键作用。对于位于物理位置不安全（例如分支机构）的域控制器，RODC 可缓解 Active Directory 所面临的关键安全风险。在本章中，我们探讨了 RODC 与可写域控制器之间的行为差异。
 
@@ -2129,9 +2074,9 @@ PAC 由多个带类型标识的缓冲区（PAC_INFO_BUFFER）组成。不同 Win
 | `PAC_DEVICE_INFO` | `0x0000000E` | 与设备身份和设备组有关的授权数据。 |
 | `PAC_SERVER_CHECKSUM` | `0x00000006` | Server Signature；在 Kerberos TGS 与 AP 场景中必须存在。 |
 | `PAC_PRIVSVR_CHECKSUM` | `0x00000007` | KDC Signature，即对 Server Signature 的反签名；在 TGS 与 AP 场景中必须存在。 |
-| Ticket Checksum | `0x00000010` | Ticket Signature；校验排除 PAC 后的票据部分，TGS 请求 PAC 必须包含。 |
+| `PAC_TICKET_CHECKSUM` | `0x00000010` | Ticket Signature；校验排除 PAC 后的票据部分，TGS 请求 PAC 必须包含。 |
 | `PAC_ATTRIBUTES_INFO` | `0x00000011` | PAC 属性标志，例如 `PAC_WAS_REQUESTED` 与 `PAC_WAS_GIVEN_IMPLICITLY`；通常出现在 TGT 中。 |
-| `PAC_REQUESTOR_SID` | `0x00000012` | 发起票据请求的安全主体 SID；Windows KILE 将其用于 TGT 请求者与后续票据账户的绑定检查。 |
+| `PAC_REQUESTOR_SID` | `0x00000012` | TGT 中的请求者 SID；Windows KILE 在后续 TGS 交换中用它检查 TGT 请求者与账户身份是否匹配。 |
 | Extended KDC Checksum | `0x00000013` | Extended KDC Signature；对整个 PAC 计算校验值，TGS 请求 PAC 必须包含。 |
 | `PAC_REQUESTOR_GUID` | `0x00000014` | 发起 PAC 请求的安全主体 GUID；是否出现取决于相应实现和票据场景。 |
 
@@ -2140,7 +2085,7 @@ PAC 由多个带类型标识的缓冲区（PAC_INFO_BUFFER）组成。不同 Win
 PAC 中还可能包含请求者身份及其他扩展缓冲区。需要特别区分 `PAC_REQUESTOR_SID` 与普通用户 SID：
 
 - `PAC_REQUESTOR_SID` 保存的是**发起该票据请求的安全主体 SID**。普通 AS 登录中，它通常与 TGT 的 `cname` 所对应账户 SID 相同；在委派场景中，请求者可能是代表用户请求票据的委派服务，因此它可以不同于票据中表示的客户端身份。
-- Windows KILE 规范规定，KDC 应将 `PAC_REQUESTOR_SID` 放在 TGT 中，包括 Referral TGT 和发给 RODC 的 TGT。收到后续 TGS 请求时，如果客户端属于当前 KDC 所在 Realm，KDC 会解析票据中的 `cname`，并检查对应账户 SID 是否与 `PAC_REQUESTOR_SID` 相同；不匹配时，KDC 会拒绝该 TGS 请求；具体协议错误状态应以相应 Windows 版本和 KDC 处理路径为准。
+- Windows KILE 规范规定，KDC 应将 `PAC_REQUESTOR_SID` 放在 TGT 中，包括 Referral TGT 和发给 RODC 的 TGT。收到后续 TGS 请求时，如果客户端属于当前 KDC 所在 Realm，KDC 会检查**请求中用于证明客户端身份的 TGT**：解析该 TGT 的 `cname`，并确认对应账户 SID 与 TGT PAC 中的 `PAC_REQUESTOR_SID` 相同；不匹配时返回 `KDC_ERR_TGT_REVOKED`。这里检查的是 TGS 请求所携带的 TGT，而不是把 S4U2Self/S4U2Proxy 中用户的 evidence ticket `cname` 与委派服务的请求者 SID 直接比较。参见 [MS-KILE：TGS Exchange](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/2e5dcf34-4b51-44a0-b45a-277ed616ca39) 和 [MS-PAC：PAC_REQUESTOR_SID](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/c34adc61-80e1-4920-8923-22ef5054c4b2)。
 - `PAC_REQUESTOR_SID` **不是组成员关系清单，也不负责逐项验证 `GroupIds` 或 `ExtraSids` 是否真实**。它绑定的是票据请求者与账户身份，不能替代 PAC 签名，也不能证明 PAC 中每个授权 SID 都来自当前目录组成员关系。
 - KDC 在处理包含资源域 Domain Local Group Membership 的服务票据时，会从新 PAC 中移除 `PAC_REQUESTOR` 和 `PAC_ATTRIBUTES_INFO` 结构。因此，不能要求普通 Service Ticket 与 TGT 具有完全相同的 PAC 缓冲区。
 - `PAC_REQUESTOR_GUID` 是请求者的 GUID 标识，不是 SPN，也不是 SID。它与 `PAC_REQUESTOR_SID` 属于不同数据类型；不要把它解释为额外的组授权信息。
@@ -2157,14 +2102,14 @@ Kerberos 服务票据的加密部分由目标服务账户长期密钥保护。�
 
 | 签名 | 由谁生成 | 使用的密钥 | 校验覆盖范围 | 主要验证方 |
 | --- | --- | --- | --- | --- |
-| Ticket Signature | 签发 KDC | 签发 KDC 的 `krbtgt` 主体密钥 | 最终票据的 `EncTicketPart`；计算时将 PAC 的授权数据替换为单个零字节 | 能取得相应 KDC 密钥的 KDC |
+| Ticket Signature（`PAC_TICKET_CHECKSUM`） | 签发 KDC | 签发 KDC 的 `krbtgt` 主体密钥 | 最终票据的 `EncTicketPart`；计算时将 PAC 的授权数据替换为单个零字节 | 能取得相应 KDC 密钥的 KDC |
 | Extended KDC Signature | 签发 KDC | 签发 KDC 的 `krbtgt` 主体密钥 | 整个 PAC | 其他 KDC / 域支持的验证流程 |
 | Server Signature | 签发 KDC | KDC 与目标服务共享的长期密钥 | 整个 PAC；按规范将 Server 与 KDC Signature 字段置零后计算 | 目标服务 |
 | KDC Signature | 签发 KDC | 签发 KDC 的 `krbtgt` 主体密钥 | 仅对 Server Signature 字段计算反签名 | KDC / 域支持的验证流程 |
 
-**Ticket Signature** 不覆盖 PAC 本身。KDC 先构造最终票据，将 PAC 授权数据替换为一个零字节，再对编码后的 `EncTicketPart` 计算 keyed hash。它用于检测票据中除 PAC 外的内容是否被非 KDC 主体修改。由于该签名使用 `krbtgt` 密钥，普通应用服务不能仅凭自己的服务密钥验证它。
+**Ticket Signature** 不覆盖 PAC 本身。KDC 先构造最终票据，将 PAC 授权数据替换为一个零字节，再对编码后的 `EncTicketPart` 计算 keyed hash。它用于检测票据中除 PAC 外的内容是否被非 KDC 主体修改。由于该签名使用 `krbtgt` 密钥，普通应用服务不能仅凭自己的服务密钥验证它。按照 MS-PAC 规范，Ticket Signature 应包含在未使用 `krbtgt` 账户密钥或信任账户密钥加密的票据中；这也是它主要出现在服务票据中的原因。
 
-**Extended KDC Signature** 是完整 PAC 的 keyed hash，由 KDC 使用 `krbtgt` 密钥生成。它用于检测 PAC 是否被非 KDC 主体修改。Microsoft 将其作为 Extended KDC Checksum 定义在 `PAC_INFO_BUFFER.ulType = 0x00000013` 中。它与 Ticket Signature 不同：前者覆盖 PAC，后者覆盖排除 PAC 后的票据部分。
+**Extended KDC Signature** 是完整 PAC 的 keyed hash，由 KDC 使用 `krbtgt` 密钥生成。它用于检测 PAC 是否被非 KDC 主体修改。Microsoft 将其作为 Extended KDC Checksum 定义在 `PAC_INFO_BUFFER.ulType = 0x00000013` 中。它与 Ticket Signature 不同：前者覆盖 PAC，后者覆盖排除 PAC 后的票据部分。按照 MS-PAC 规范，Extended KDC Signature 也应包含在未使用 `krbtgt` 账户密钥或信任账户密钥加密的票据中。
 
 **Server Signature** 由签发 KDC 使用它与目标服务共享的长期密钥生成。目标服务持有相应服务密钥，因此能够验证这项签名。它覆盖整个 PAC；计算时按照规范将 Server Signature 与 KDC Signature 对应的签名字段置零。它不是“由服务自己签发”，而是 KDC 生成、服务验证。
 
@@ -2494,7 +2439,7 @@ Kerberos 并不是在一次身份验证过程中只选择一种算法，然后�
 
 - **RC4-HMAC**：历史 Windows Kerberos 中的 RC4 密钥与账户的 NT 密码哈希存在直接关系。这使得 NT 哈希在某些旧式 Kerberos 场景中也能充当长期密钥材料。
 - **AES128 / AES256**：AES Kerberos 密钥通过密码到密钥（String-to-Key）派生过程产生，涉及密码、盐值和派生参数；它们不是把 NT 哈希简单改名为 AES 密钥。
-- **AES-SHA2**：较新的 Kerberos 实现还支持 RFC 8009 定义的 AES128-CTS-HMAC-SHA256-128 和 AES256-CTS-HMAC-SHA384-192。是否实际使用取决于客户端、KDC、账户密钥和系统策略。
+- **AES-SHA2**：RFC 8009 定义了 AES128-CTS-HMAC-SHA256-128 和 AES256-CTS-HMAC-SHA384-192。Windows KILE 在 Windows 11 24H2 和 Windows Server 2025 及更高版本中支持这两种类型，但默认禁用；实际使用还取决于客户端、KDC、服务账户密钥及加密类型配置。对应 `msDS-SupportedEncryptionTypes` 位掩码分别为 `0x400` 和 `0x800`。这与 `0x18` 不同：`0x18` 仅表示 AES128/AES256 CTS-HMAC-SHA1。启用 AES-SHA2 时，应确认相关客户端、KDC 与服务账户都具备相应密钥材料；仅设置位掩码不会凭空生成缺失的密钥。参见 [MS-KILE：Encryption Types](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/b3fa11e2-a878-4734-a9e2-2d77a5a06108)、[Supported Encryption Types Bit Flags](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/6cfc7b50-11ed-4b4d-846d-6f08f0812919) 和 [MS-KILE：Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/1163bb03-7035-433e-b5a4-802247262d18)。
 
 账户对象上的 `msDS-SupportedEncryptionTypes` 是加密能力标志位，不是实际密钥，也不代表 KDC 一定会选择其中某个 Etype。KDC 还需要考虑账户是否真正拥有对应密钥、客户端和服务支持的类型、域控制器版本及生效策略。对于很早创建、从未重置密码的旧账户，可能缺少 AES 密钥；在支持 AES 的环境中，按计划更新这类账户的密码有助于生成相应密钥。不要只修改标志位，就假设缺失的 AES 密钥已经存在。
 
@@ -3035,6 +2980,8 @@ Add-KdsRootKey -EffectiveImmediately
 
 不要把删除并重新创建 KDS 根密钥当作常规故障排除手段。根密钥可能仍被域控制器缓存；如果确实需要重新创建，Microsoft 建议在所有域控制器上重启 KDC 服务，以避免继续使用旧的缓存密钥。
 
+> **2026 年更新注意**：Microsoft 在 2026 年 4 月发布了多 KDS 根密钥排序问题的排障说明。在包含不同 Windows Server 版本或不同累积更新级别的混合 DC 环境中，如果创建了多个根密钥，尤其是其中一个使用默认生效时间、另一个使用 `-EffectiveImmediately` 或过去的 `-EffectiveTime`，部分 DC 可能以不一致的顺序选择根密钥，导致依赖相应密钥的 gMSA 在密码轮换后无法正常身份验证。只有一个 KDS 根密钥的林不会遇到该问题；所有 DC 均运行 Windows Server 2022 或更高版本的环境也不受该特定问题影响。若环境中已经存在多个根密钥，应先盘点根密钥及 DC 版本、更新级别，再按 [Microsoft：Troubleshoot gMSA authentication failures with multiple KDS root keys](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/gmsa-auth-failures-multiple-keys) 处理；不要通过随意删除根密钥或再创建一把新密钥来尝试修复。
+
 ![gMSA KDS 根密钥与托管密码生命周期](./image/diagrams/gmsa-password-lifecycle.svg)
 
 *图 10-12. KDS 根密钥、gMSA 对象、主机授权和托管密码轮换之间的关系。*
@@ -3206,6 +3153,8 @@ Complete-ADServiceAccountMigration @params
 **Credential Guard 相关注意事项**
 
 dMSA 的设备身份绑定可以与 Credential Guard 的机器身份保护能力结合，但这两者不是同一个功能。Microsoft 当前文档仍注明：从 2025 年 4 月安全更新 KB5055523 开始，Credential Guard protected machine accounts 功能在 Windows Server 2025 和 Windows 11 24H2 中暂时禁用，原因是 Kerberos 机器密码轮换问题。因此，不应把这一可选增强功能描述为所有 Windows Server 2025 环境中默认可用；这也不等于 Windows Credential Guard 整体被禁用，更不代表 dMSA 本身不可用。
+
+Windows 11 26H1 通过 Machine Identity Isolation（MII）策略控制机器账户隔离。2026 年 9 月的 KB5124012 开始使系统遵循已有或由策略配置的 MII 强制模式；该功能仅支持连接到 Windows Server 2025 域功能级别（DFL）或更高环境的设备。KB5124012 引入的部分域信任通道问题已由 2026 年 10 月发布的后续更新修复。不要据此推断 Windows Server 2025 和 Windows 11 24H2 中因 KB5055523 暂时禁用的功能已在所有版本中自动恢复；部署前应核对操作系统版本、累积更新和域功能级别。参见 [Microsoft：September 8, 2026—KB5124012](https://support.microsoft.com/en-us/servicing/os/windows-11/2026/09/kb5124012-windows-11-26h1-security-update)。
 
 参考：[Delegated Managed Service Accounts overview](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-overview)、[Setting up delegated Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-set-up-dmsa)、[Delegated Managed Service Accounts FAQ](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-faq)、[Credential Guard protected machine accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/credential-guard-protected-machine-accounts)。
 
