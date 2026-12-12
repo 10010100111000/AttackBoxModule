@@ -3577,7 +3577,12 @@ adfind -f "(&(objectClass=computer)(pwdLastSet<={{LOCAL:2012/10/01-12:00:00}}))"
 如果使用 AdFind 以外的工具执行搜索，就需要自行将日期转换为 FILETIME 整数。不要使用依赖系统区域设置的 `DateTime.Parse("10/01/2012")`，因为不同区域设置可能将日期解释为不同的月份和日期。可以使用明确指定 UTC 的 PowerShell 表达式：
 
 ```powershell
-$cutoff = [datetime]::new(2012, 10, 1, 12, 0, 0, [DateTimeKind]::Utc)
+$cutoff = [datetime]::ParseExact(
+    '2012-10-01 12:00:00',
+    'yyyy-MM-dd HH:mm:ss',
+    [Globalization.CultureInfo]::InvariantCulture
+)
+$cutoff = [datetime]::SpecifyKind($cutoff, [DateTimeKind]::Utc)
 $cutoff.ToFileTimeUtc()
 ```
 
