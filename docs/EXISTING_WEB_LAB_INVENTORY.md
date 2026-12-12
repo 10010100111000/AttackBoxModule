@@ -111,7 +111,7 @@
 |---|---|---|---|
 | Horizontall | [PR #270](https://github.com/10010100111000/AttackBoxModule/pull/270) / [post-foothold player CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/48520312075) | configured | Strapi 3 + Laravel/Ignition 单容器重建；工程构建、Chromium、独立攻击端 SSH User Flag 与 Laravel 本机转发已通过。Strapi 正向密码重置、插件安装 foothold、Ignition PHAR 到 Root Flag 仍待人工验证；课程状态保持 partial。 |
 
-| Underpass | [PR #135](https://github.com/10010100111000/AttackBoxModule/pull/135)、[分阶段 Flag E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988291072)、[subscriber CRUD 验收](https://github.com/10010100111000/AttackBoxModule/actions/runs/47574027186)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47575374564) | configured | 原生 daloRADIUS + SNMP/MariaDB/SSH/Mosh；User（SSH）和 Root（Mosh UDP/PTY）两枚 Flag 的分阶段验证通过。PR #236 补充 subscriber 创建、编辑、删除表单与服务 smoke。完整 SNMP 凭据发现链仍未重跑，因此全链状态保持 configured。GHCR 已更新 `underpass-latest` 和 `underpass-sha-f0cb0bc81c15`，digest `sha256:f21ff6c0c924909309521771193c3d647b561765930b9de120dfa00936eb0a97`。 |
+| Underpass | [独立三 Challenge 完整 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/49015945120) · [Lab 构建与健康检查](https://github.com/10010100111000/AttackBoxModule/actions/runs/49015945194) · [PR #290](https://github.com/10010100111000/AttackBoxModule/pull/290) | full_chain_ci | 三道 Challenge 各自在独立全新实例完成：SNMP → daloRADIUS → MD5 凭据恢复 → SSH User Flag；从初始状态直接经 sudo Mosh UDP 取得 Root Flag（不读取 User Flag）；综合题取得两枚 Flag。真实 Operator 登录、用户列表/详情和 subscriber CRUD 通过。目标镜像 158,661,061 bytes，运行约 112.4–121.3 MiB / 22–25 PIDs。无 FreeRADIUS NAS daemon；accounting、billing 和完整 Subscriber Portal 不在已验证范围。PR 构建未发布 GHCR，现有 underpass-latest 仍是此前版本。 |
 
 
 
@@ -135,7 +135,7 @@
 
 ## 下一步
 
-**当前 catalog 共 72 台 Lab，69 台具备相应 E2E 通过证据（29 台统一、37 台专用完整链、3 台专用分阶段），其余 3 台待完成：Horizontall（Strapi/Ignition 完整链）、Underpass（SNMP 凭据发现链）与 Strutted（连续攻击链）。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 已合并，main 合并后 E2E 复验通过。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
+**当前 catalog 共 72 台 Lab，69 台具备相应 E2E 通过证据（29 台统一、38 台专用完整链、2 台专用分阶段），其余 2 台待完成：Horizontall（Strapi/Ignition 完整链）与 Strutted（连续攻击链）。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 已合并，main 合并后 E2E 复验通过。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
 
 ## Race 发布门槛
 
