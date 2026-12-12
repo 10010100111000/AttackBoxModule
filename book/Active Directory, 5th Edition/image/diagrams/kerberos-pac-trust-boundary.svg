@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="620" viewBox="0 0 1800 620" role="img" aria-labelledby="title desc">
+  <title id="title">跨域 PAC：信任边界、资源组扩展与选择性身份验证</title>
+  <desc id="desc">账户域 KDC 将用户账户域组和额外 SID 放入 PAC，并签发 Referral TGT。资源域 KDC 接收引用票据后，依据 TDO 和信任边界处理 PAC。SID Filtering 与 Claims Transformation 约束外来身份数据；GetResourceDomainInfo 根据用户和组 SID 查询资源域本地组，并把资源组写入 ResourceGroupDomainSid 和 ResourceGroupIds，或在特定配置下使用 ExtraSids。若启用选择性身份验证，还需检查目标服务账户上的 Allowed to Authenticate 扩展权限。资源域 KDC 最终签发服务票据，目标服务建立安全上下文，资源服务器再依据访问令牌、共享权限和 DACL 授权。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#53697d"/></marker>
+    <marker id="dashArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#9a6a57"/></marker>
+    <style>
+      text{font-family:system-ui,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#203247}
+      .title{font-size:25px;font-weight:700}
+      .head{font-size:15px;font-weight:700}
+      .body{font-size:12.5px}
+      .small{font-size:11px;fill:#536579}
+      .node{stroke:#aebfce;stroke-width:1.4}
+      .line{fill:none;stroke:#53697d;stroke-width:2;marker-end:url(#arrow)}
+      .optional{fill:none;stroke:#9a6a57;stroke-width:1.8;stroke-dasharray:6 5;marker-end:url(#dashArrow)}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1798" height="618" rx="14" fill="#fff" stroke="#dce4ec"/>
+  <text x="900" y="38" text-anchor="middle" class="title">跨域 PAC 处理：账户身份如何进入资源域授权上下文</text>
+
+  <rect x="20" y="95" width="200" height="150" rx="10" fill="#eaf2fb" class="node"/>
+  <text x="120" y="124" text-anchor="middle" class="head">账户域 KDC</text>
+  <text x="120" y="154" text-anchor="middle" class="body">User SID / GroupIds</text>
+  <text x="120" y="178" text-anchor="middle" class="body">ExtraSids / sIDHistory</text>
+  <text x="120" y="213" text-anchor="middle" class="small">构建账户域授权数据</text>
+
+  <rect x="240" y="95" width="200" height="150" rx="10" fill="#fff3df" class="node"/>
+  <text x="340" y="124" text-anchor="middle" class="head">Referral TGT</text>
+  <text x="340" y="154" text-anchor="middle" class="body">krbtgt / TARGET.REALM</text>
+  <text x="340" y="178" text-anchor="middle" class="body">由域间信任密钥保护</text>
+  <text x="340" y="213" text-anchor="middle" class="small">客户端携带至下一跳 KDC</text>
+
+  <rect x="460" y="95" width="200" height="150" rx="10" fill="#eaf2fb" class="node"/>
+  <text x="560" y="124" text-anchor="middle" class="head">资源域 KDC</text>
+  <text x="560" y="154" text-anchor="middle" class="body">验证信任与引用票据</text>
+  <text x="560" y="178" text-anchor="middle" class="body">解析目标服务 SPN</text>
+  <text x="560" y="213" text-anchor="middle" class="small">依据资源域目录处理授权数据</text>
+
+  <rect x="680" y="95" width="200" height="150" rx="10" fill="#f3effb" class="node"/>
+  <text x="780" y="124" text-anchor="middle" class="head">SID Filtering</text>
+  <text x="780" y="154" text-anchor="middle" class="body">按信任边界与 SID 类别</text>
+  <text x="780" y="178" text-anchor="middle" class="body">移除或拒绝不可信身份</text>
+  <text x="780" y="213" text-anchor="middle" class="small">不是删除全部外域 SID</text>
+
+  <rect x="900" y="95" width="200" height="150" rx="10" fill="#edf6ed" class="node"/>
+  <text x="1000" y="124" text-anchor="middle" class="head">资源域组扩展</text>
+  <text x="1000" y="154" text-anchor="middle" class="body">GetResourceDomainInfo</text>
+  <text x="1000" y="178" text-anchor="middle" class="body">解析 Domain Local Groups</text>
+  <text x="1000" y="213" text-anchor="middle" class="small">FSP 成员关系可参与解析</text>
+
+  <rect x="1120" y="95" width="200" height="150" rx="10" fill="#fff3df" class="node"/>
+  <text x="1220" y="124" text-anchor="middle" class="head">选择性身份验证</text>
+  <text x="1220" y="154" text-anchor="middle" class="body">Allowed to Authenticate</text>
+  <text x="1220" y="178" text-anchor="middle" class="body">检查目标服务账户 SD</text>
+  <text x="1220" y="213" text-anchor="middle" class="small">仅在启用时作为额外条件</text>
+
+  <rect x="1340" y="95" width="200" height="150" rx="10" fill="#eaf2fb" class="node"/>
+  <text x="1440" y="124" text-anchor="middle" class="head">最终 Service Ticket</text>
+  <text x="1440" y="154" text-anchor="middle" class="body">经处理的 PAC</text>
+  <text x="1440" y="178" text-anchor="middle" class="body">K_service 保护票据</text>
+  <text x="1440" y="213" text-anchor="middle" class="small">目标 SPN 对应的服务票据</text>
+
+  <rect x="1560" y="95" width="220" height="150" rx="10" fill="#edf6ed" class="node"/>
+  <text x="1670" y="124" text-anchor="middle" class="head">目标服务 / Windows</text>
+  <text x="1670" y="154" text-anchor="middle" class="body">建立 Access Token</text>
+  <text x="1670" y="178" text-anchor="middle" class="body">共享权限 / DACL 检查</text>
+  <text x="1670" y="213" text-anchor="middle" class="small">身份验证成功不等于资源授权</text>
+
+  <path d="M220 170H240" class="line"/>
+  <path d="M440 170H460" class="line"/>
+  <path d="M660 170H680" class="line"/>
+  <path d="M880 170H900" class="line"/>
+  <path d="M1100 170H1120" class="line"/>
+  <path d="M1320 170H1340" class="line"/>
+  <path d="M1540 170H1560" class="line"/>
+
+  <rect x="45" y="310" width="1710" height="170" rx="10" fill="#f7f9fb" stroke="#dce4ec"/>
+  <text x="70" y="340" class="head">PAC 中三类 SID 数据不要混淆</text>
+  <rect x="70" y="360" width="500" height="88" rx="8" fill="#eaf2fb" stroke="#bac9d8"/>
+  <text x="90" y="388" class="head">GroupIds</text>
+  <text x="90" y="414" class="body">账户域内组：相对于 LogonDomainId 的组 RID 与属性。</text>
+  <rect x="650" y="360" width="500" height="88" rx="8" fill="#f3effb" stroke="#bac9d8"/>
+  <text x="670" y="388" class="head">ExtraSids</text>
+  <text x="670" y="414" class="body">额外 SID：其他域组、符合条件的历史 SID 等完整 SID。</text>
+  <rect x="1230" y="360" width="500" height="88" rx="8" fill="#edf6ed" stroke="#bac9d8"/>
+  <text x="1250" y="388" class="head">ResourceGroupDomainSid + ResourceGroupIds</text>
+  <text x="1250" y="414" class="body">目标资源域的 Domain Local Groups。</text>
+
+  <text x="900" y="525" text-anchor="middle" class="body">FSP 是资源域目录中引用外部 SID 的对象；它本身不是新用户，也不直接授予资源访问。</text>
+  <text x="900" y="551" text-anchor="middle" class="small">SID Filtering、Claims Transformation、资源组扩展和 Allowed to Authenticate 是不同检查；图示为逻辑依赖，不代表固定的内部执行顺序。</text>
+  <text x="900" y="582" text-anchor="middle" class="small">即使最终服务票据成功签发，目标服务仍需使用有效令牌、Security Descriptor 和 Desired Access 执行资源访问检查。</text>
+</svg>
