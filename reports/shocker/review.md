@@ -28,3 +28,10 @@
 - 对照新 main 的文件树确认原始修改仅涉及 Shocker，独立应用到新基线，保留其他会话新增的教材文件。
 - 只读检查保留实际 0.1.0 Manifest；合成数据测试额外覆盖 --check 对文件零写入、同版本两次生成的幂等性、普通 Question 文本不变及种子不一致时失败。E2E 保留手动入口，PR 自动触发范围收窄到目标运行文件和测试脚本，文档和生成器修订使用独立静态检查，不重复执行完整玩家路径。
 - 核对 RFC 3875、NVD 与 sudoers 手册的相关技术定义。原题链接保留作内部参考，未将外部原题行为直接当作当前镜像的验证证据。
+
+## PR 实际验证与教学复核
+
+- 提交 2f5b47f2b0d26dd055a2d837b045a978124cd5fc 的 [PR 内容一致性 CI #48914708697](https://github.com/10010100111000/AttackBoxModule/actions/runs/48914708697) 和 [工程构建 CI #48914708674](https://github.com/10010100111000/AttackBoxModule/actions/runs/48914708674) 均已结束且为 success；构建 Job 确认实际镜像构建、启动和健康检查成功，发布步骤 skipped。此前 [push 静态 CI #48914685820](https://github.com/10010100111000/AttackBoxModule/actions/runs/48914685820) 亦成功。
+- 复核 IETF Datatracker 的 RFC 3875 §4.1.18、Red Hat CVE-2014-6271 公告和 sudoers(5) 参数与认证标签定义。修正三份玩家题解中的命令占位写法，区分普通 HTTP 请求、CGI 执行上下文及 SSH 会话，补充函数导入的本地良性例子、实际固定业务响应、账户身份与目标权限边界。玩家题解不再混入 CI、历史验收或内部报告的叙述。
+- 既有网络 E2E 的实现证据仍位于 labs/shocker/tests/attack_path.py；保留原测试、运行配置、Flag 与 Manifest，不增加攻击脚本、利用 Payload 或运行后门。当前完整操作型利用与提权步骤仍未写入玩家题解，不把教学原理补充描述成已经完整交付该类 Writeup。平台人工验收仍未执行。
+- 本次同步 main 至 f93bfc44ef6c623283ab6092ceb0deadc52b4443，新增教材文件全部保留，Shocker 文件无交叉修改。之前的 CI 结果只对应上述提交；新提交需由实际内容检查确认。完整 E2E 未执行（本次未修改核心实现）。

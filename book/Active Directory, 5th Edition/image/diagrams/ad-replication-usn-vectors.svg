@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="400" viewBox="0 0 1180 400" role="img" aria-labelledby="title desc">
+<title id="title">AD 复制：发起更新与本地 USN</title><desc id="desc">A 发起 USN 101 的更新，B 和 C 分别应用并获得本地序列 501 和 901。B 请求 C 的增量时，高水位 900 允许 901 成为候选；B 的最新性向量已覆盖 A 101，因此无需重复传输。</desc>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#667b8f"/></marker><style>text{font-family:system-ui,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#24384b}.h{font-size:20px;font-weight:650}.n{font-size:17px;font-weight:650}.d{font-size:15px}.e{font-size:13px;fill:#50677b}.w{fill:none;stroke:#667b8f;stroke-width:1.8;marker-end:url(#a);stroke-linejoin:round}</style></defs>
+<rect x="1" y="1" width="1178" height="398" rx="12" fill="#fff" stroke="#dce4ec"/>
+<text x="25" y="33" class="h">同一项更新经过不同复制路径</text>
+<rect x="25" y="53" width="1130" height="168" rx="9" fill="#f5f8fc" stroke="#d6e0eb"/>
+<rect x="43" y="97" width="242" height="87" rx="7" fill="#e7effb" stroke="#aebfd2"/><text x="164" y="121" class="n" text-anchor="middle">DC A：发起写入</text><text x="164" y="145" class="d" text-anchor="middle">description 属性</text><text x="164" y="168" class="d" text-anchor="middle">Origin：A / USN 101</text>
+<rect x="402" y="66" width="275" height="68" rx="7" fill="#e8f4ec" stroke="#acc8b7"/><text x="539.5" y="89" class="n" text-anchor="middle">DC B：已应用</text><text x="539.5" y="113" class="d" text-anchor="middle">Local 501 · Origin A/101</text>
+<rect x="402" y="146" width="275" height="68" rx="7" fill="#e8f4ec" stroke="#acc8b7"/><text x="539.5" y="169" class="n" text-anchor="middle">DC C：已应用</text><text x="539.5" y="193" class="d" text-anchor="middle">Local 901 · Origin A/101</text>
+<path d="M285 140H333V100H402" class="w"/><path d="M333 140V180H402" class="w"/><text x="350" y="89" class="e" text-anchor="middle">更新传播</text>
+<rect x="810" y="93" width="325" height="95" rx="7" fill="#fff" stroke="#bac9d8"/><text x="972.5" y="118" class="n" text-anchor="middle">同一发起更新身份</text><text x="972.5" y="143" class="d" text-anchor="middle">Invocation ID A + USN 101</text><text x="972.5" y="166" class="e" text-anchor="middle">不同本地 USN，不表示不同发起更新</text><path d="M677 100H744V125H810" class="w"/><path d="M677 180H744V155H810" class="w"/>
+<rect x="25" y="237" width="1130" height="137" rx="9" fill="#faf8f2" stroke="#dfd5bc"/><text x="43" y="262" class="n">B 向 C 请求增量复制（同一 NC）</text>
+<rect x="43" y="280" width="250" height="69" rx="7" fill="#fff" stroke="#bac9d8"/><text x="168" y="305" class="n" text-anchor="middle">HWM：C / 900</text><text x="168" y="329" class="d" text-anchor="middle">C 的 Local 901 是候选</text>
+<rect x="365" y="280" width="339" height="69" rx="7" fill="#fff" stroke="#bac9d8"/><text x="534.5" y="305" class="n" text-anchor="middle">UTDV：A / ≥101</text><text x="534.5" y="329" class="d" text-anchor="middle">B 已覆盖 A 发起的该变化</text>
+<rect x="780" y="280" width="355" height="69" rx="7" fill="#e8f4ec" stroke="#acc8b7"/><text x="957.5" y="305" class="n" text-anchor="middle">无需重复传输该属性更新</text><text x="957.5" y="329" class="d" text-anchor="middle">依据发起标识过滤，而非比较本地 USN</text><path d="M293 314H365" class="w"/><path d="M704 314H780" class="w"/>
+</svg>
