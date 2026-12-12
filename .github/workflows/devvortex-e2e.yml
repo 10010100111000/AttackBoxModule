@@ -7,7 +7,7 @@ on:
       - "challenges/devvortex/**"
       - "scripts/generate_devvortex_release.py"
       - ".github/workflows/devvortex-e2e.yml"
-      - ".github/workflows/devvortex-release.yml"
+
 permissions:
   contents: read
 
@@ -18,6 +18,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Verify committed release pointer, Manifest, target seed and Challenge answer
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, pathlib, re
+          root = pathlib.Path(".")
+          version = json.loads((root / "labs/devvortex/release.json").read_text())["version"]
+          manifest = json.loads((root / f"labs/devvortex/flags/releases/{version}.json").read_text())
+          flag = manifest["flag"]
+          assert manifest.get("version") == version, "release pointer and Manifest version differ"
+          assert manifest.get("format") == "TTP{16-lowercase-base32}"
+          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
+          assert (root / "labs/devvortex/flags/user.txt").read_text().strip() == flag, "target Flag seed differs from Manifest"
+          challenge = (root / "challenges/devvortex/Devvortex.md").read_text()
+          assert challenge.count(f'answer: "{flag}"') == 1, "Challenge Flag answer differs from Manifest"
+          assert challenge.count("kind: flag") == 1 and "lab: devvortex" in challenge
+          print(f"Committed Devvortex release {version}: Manifest, target seed and Challenge answer match")
+          PY
       - name: Generate a fresh random Flag for this CI instance
         env:
           RELEASE_VERSION: 0.0.0-ci.${{ github.run_id }}
@@ -25,26 +44,65 @@ jobs:
           set -euo pipefail
           python3 scripts/generate_devvortex_release.py --version "$RELEASE_VERSION"
 
-      - name: Verify target Flag and Challenge answer match
+      - name: Verify target Flag, guided Questions and Challenge-specific Writeup
         id: flag
         shell: bash
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import os, pathlib, re
+          import json, os, pathlib, re
           flag = pathlib.Path("labs/devvortex/flags/user.txt").read_text().strip()
-          challenge = pathlib.Path("challenges/devvortex/Devvortex.md").read_text()
-          answers = re.findall(r'(?m)^answer: "([^"]+)"$', challenge)
+          version = f"0.0.0-ci.{os.environ['GITHUB_RUN_ID']}"
+          manifest_path = pathlib.Path(f"labs/devvortex/flags/releases/{version}.json")
+          manifest = json.loads(manifest_path.read_text())
+          challenge_path = pathlib.Path("challenges/devvortex/Devvortex.md")
+          challenge = challenge_path.read_text()
+          visible = re.sub(r"(?m)^answer:[^\r\n]*", "", challenge)
+          writeup = pathlib.Path("challenges/devvortex/writeup.md")
+          writeup_text = writeup.read_text() if writeup.is_file() else ""
+          blocks = re.findall(r"(?ms)^~~~quiz\s*\n(.*?)^~~~\s*$", challenge)
+          questions = [block for block in blocks if re.search(r"(?m)^kind: question$", block)]
+          flags = [block for block in blocks if re.search(r"(?m)^kind: flag$", block)]
+          flag_answers = [answer for block in flags for answer in re.findall(r'(?m)^answer: "([^"]+)"$', block)]
+          vhost_answers = [answer for block in questions if "识别隐藏虚拟主机" in block for answer in re.findall(r'(?m)^answer: "([^"]+)"$', block)]
+          access_answers = [answer for block in questions if "识别访问控制参数" in block for answer in re.findall(r'(?m)^answer: "([^"]+)"$', block)]
+          bound = sorted(str(path) for path in pathlib.Path("challenges").rglob("*.md") if re.search(r"(?m)^lab: devvortex$", path.read_text()))
           assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
-          assert answers == [flag], "target Flag and Challenge answer differ"
+          assert manifest.get("version") == version and manifest.get("flag") == flag, "Flag seed and version Manifest differ"
+          assert manifest.get("format") == "TTP{16-lowercase-base32}", "unexpected version Manifest format"
+          assert len(questions) == 8, f"expected 8 guided Questions, got {len(questions)}"
+          assert len(flags) == 1 and flag_answers == [flag], "target Flag and Challenge Flag answer differ"
+          assert vhost_answers == ["dev.devvortex.test"], "hidden vhost Question answer differs from the target"
+          assert access_answers == ["public"], "API access-control Question answer differs from Joomla behavior"
+          assert bound == ["challenges/devvortex/Devvortex.md"], f"unexpected Challenges bound to Devvortex: {bound}"
+          assert writeup.is_file() and writeup.stat().st_size > 5000, "Challenge-specific Chinese Writeup is missing or incomplete"
+          assert "dev.devvortex.test" not in visible and "devvortex.test" not in visible, "entry hostname leaked into the player-visible Challenge"
+          assert not re.search(r"https?://|hosts file|hosts 文件|<TARGET_IP>", visible, re.I), "URL or local hostname setup leaked into the player-visible Challenge"
+          assert "array_merge($vars, $query)" in writeup_text and "CVE-2023-23752" in writeup_text, "Writeup is missing the verified Joomla router explanation"
+          assert not re.search(r"TTP\{[a-z2-7]{16}\}", visible), "actual Flag leaked into player-visible Challenge text"
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               output.write(f"expected={flag}\n")
           print(f"::add-mask::{flag}")
-          print("Devvortex random Flag and Challenge answer match: PASS")
+          print("Devvortex random Flag, eight Questions, one Flag, one bound Challenge and Chinese Writeup: PASS")
           PY
 
-      - name: Syntax-check independent player and generator
-        run: python3 -m py_compile labs/devvortex/exploit.py scripts/generate_devvortex_release.py
+      - name: Syntax-check independent players and generator
+        run: python3 -m py_compile labs/devvortex/exploit.py labs/devvortex/tests/vhost-discovery.py scripts/generate_devvortex_release.py
+
+      - name: Verify hostname contract and player-facing content
+        shell: bash
+        run: |
+          set -euo pipefail
+          ! git grep -nE 'devvortex\.trytopwn\.test|dev\.devvortex\.trytopwn\.test' -- labs/devvortex challenges/devvortex .github/workflows/devvortex-e2e.yml
+          grep -Fq 'server_name devvortex.test' labs/devvortex/config/nginx.conf
+          grep -Fq 'server_name dev.devvortex.test' labs/devvortex/config/nginx.conf
+          python3 - <<'PY'
+          import pathlib, re
+          challenge = pathlib.Path("challenges/devvortex/Devvortex.md").read_text()
+          visible = re.sub(r"(?m)^answer:[^\r\n]*", "", challenge)
+          assert "dev.devvortex.test" not in visible
+          assert "devvortex.test" not in visible
+          PY
 
       - name: Build real Joomla 4.2.6 target
         run: docker build --pull --progress=plain -t ttp-devvortex:e2e -f labs/devvortex/Dockerfile labs/devvortex
@@ -55,7 +113,6 @@ jobs:
           set -euo pipefail
           docker network create --internal devvortex-e2e
           docker run -d --name devvortex-target --network devvortex-e2e \
-            --network-alias devvortex.trytopwn.test --network-alias dev.devvortex.trytopwn.test \
             --memory 1100m --cpus 2 --pids-limit 220 \
             --security-opt no-new-privileges ttp-devvortex:e2e
           ready=0
@@ -73,6 +130,31 @@ jobs:
           docker image inspect ttp-devvortex:e2e --format 'IMAGE_SIZE_BYTES={{.Size}}'
           docker stats --no-stream devvortex-target
 
+      - name: Capture the target IP as the only initial locator
+        id: target
+        shell: bash
+        run: |
+          set -euo pipefail
+          target_ip=$(docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' devvortex-target)
+          python3 -c 'import ipaddress,sys; ipaddress.ip_address(sys.argv[1])' "$target_ip"
+          echo "ip=$target_ip" >> "$GITHUB_OUTPUT"
+
+      - name: Discover the Joomla vhost from the target IP
+        id: vhost
+        env:
+          TARGET_IP: ${{ steps.target.outputs.ip }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          host=$(docker run --rm --user 65534:65534 --cap-drop ALL \
+            --security-opt no-new-privileges --memory 128m --cpus 0.5 --pids-limit 64 \
+            --network devvortex-e2e \
+            -e PYTHONDONTWRITEBYTECODE=1 \
+            -v "$GITHUB_WORKSPACE/labs/devvortex/tests/vhost-discovery.py:/vhost-discovery.py:ro" \
+            python:3.12-alpine python /vhost-discovery.py --url "http://$TARGET_IP")
+          test "$host" = "dev.devvortex.test"
+          echo "host=$host" >> "$GITHUB_OUTPUT"
+
       - name: Verify normal agency pages, assets and contact forms
         shell: bash
         run: |
@@ -82,19 +164,27 @@ jobs:
       - name: Run independent HTTP attacker through disclosure, Joomla editor and exact Flag
         env:
           EXPECTED_FLAG: ${{ steps.flag.outputs.expected }}
+          TARGET_IP: ${{ steps.target.outputs.ip }}
+          DISCOVERED_HOST: ${{ steps.vhost.outputs.host }}
         run: |
           set -euo pipefail
-          docker run --rm --network devvortex-e2e \
+          docker run --rm --user 65534:65534 --cap-drop ALL \
+            --security-opt no-new-privileges --memory 256m --cpus 0.5 --pids-limit 64 \
+            --network devvortex-e2e \
+            -e PYTHONDONTWRITEBYTECODE=1 \
             -v "$GITHUB_WORKSPACE/labs/devvortex/exploit.py:/exploit.py:ro" \
-            -e EXPECTED_FLAG \
+            -e EXPECTED_FLAG -e TARGET_IP -e DISCOVERED_HOST \
             python:3.12-alpine python /exploit.py \
-              --url http://dev.devvortex.trytopwn.test \
+              --url "http://$TARGET_IP" \
+              --public-host "devvortex.test" \
+              --discovered-host "$DISCOVERED_HOST" \
               --expected-flag "$EXPECTED_FLAG"
 
       - name: Record acceptance scope
         run: |
+          echo "PASS: the attacker received only the target IP, derived the base domain from the public contact email, and discovered the Joomla vhost through HTTP Host enumeration." >> "$GITHUB_STEP_SUMMARY"
           echo "PASS: Joomla 4.2.6 CVE-2023-23752 disclosed configuration data; the disclosed credential authenticated to the real administrator UI." >> "$GITHUB_STEP_SUMMARY"
-          echo "PASS: the normal Cassiopeia template editor saved PHP; HTTP execution ran as www-data and returned the exact random Web Flag." >> "$GITHUB_STEP_SUMMARY"
+          echo "PASS: the real Cassiopeia template editor saved PHP; HTTP execution ran as www-data and returned the exact random Web Flag." >> "$GITHUB_STEP_SUMMARY"
           echo "Web-only scope: no SSH, Apport, Root Flag, target mount, Docker socket or docker exec." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Capture diagnostics
