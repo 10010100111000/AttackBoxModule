@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="640" viewBox="0 0 1800 640" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="660" viewBox="0 0 1800 660" role="img" aria-labelledby="title desc">
   <title id="title">Kerberos PAC 四种签名的生成顺序、覆盖范围与密钥</title>
   <desc id="desc">第一步 Ticket Signature 由 KDC 使用 krbtgt 密钥对不含 PAC 的最终 EncTicketPart 计算。第二步 Extended KDC Signature 使用 krbtgt 密钥对整个 PAC 计算。第三步 Server Signature 使用 KDC 与目标服务共享的服务长期密钥对 PAC 计算，目标服务可以验证。第四步 KDC Signature 使用 krbtgt 密钥对 Server Signature 字段计算反签名。TGS 请求 PAC 必须包含 Ticket Checksum 和 Extended KDC Checksum；Server 和 KDC Checksum 在 TGS 与 AP 场景中必须包含。</desc>
   <defs>
@@ -13,7 +13,7 @@
       .line{fill:none;stroke:#53697d;stroke-width:2.1;marker-end:url(#arrow)}
     </style>
   </defs>
-  <rect x="1" y="1" width="1798" height="638" rx="14" fill="#fff" stroke="#dce4ec"/>
+  <rect x="1" y="1" width="1798" height="658" rx="14" fill="#fff" stroke="#dce4ec"/>
   <text x="900" y="38" text-anchor="middle" class="title">PAC 四种签名：先明确覆盖范围，再判断谁有能力验证</text>
 
   <rect x="25" y="82" width="405" height="230" rx="10" fill="#eaf2fb" class="node"/>
@@ -72,4 +72,5 @@
 
   <text x="900" y="592" text-anchor="middle" class="body">PAC_INFO_BUFFER.ulType 标识缓冲区类型；PAC_SIGNATURE_DATA.SignatureType 标识校验算法。两者不能混为一谈。</text>
   <text x="900" y="615" text-anchor="middle" class="small">TGS：Ticket Checksum + Extended KDC Checksum；TGS / AP：Server Checksum + KDC Checksum。初始 TGT 不应套用这组固定缓冲区要求。</text>
+  <text x="900" y="633" text-anchor="middle" class="small">RODC 使用专用 krbtgt_&lt;n&gt; 密钥；PAC_SIGNATURE_DATA.RODCIdentifier 保存 KVNO 前 16 位。可写 DC 签发时不包含该字段。</text>
 </svg>

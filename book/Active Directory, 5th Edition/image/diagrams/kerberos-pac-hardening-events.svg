@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="720" viewBox="0 0 1800 720" role="img" aria-labelledby="title desc">
+  <title id="title">Kerberos PAC 与 Ticket 安全强化时间线及事件编号</title>
+  <desc id="desc">五组安全强化机制：CVE-2020-17049 使用 Ticket Signature 保护 KCD 服务票据，没有专门的 PAC Full Signature 事件编号；CVE-2021-42287 使用 PAC_REQUESTOR_SID 绑定 TGT 请求者，相关 KDC 事件为 35、36、37、38；CVE-2022-37966 处理弱 RC4-HMAC 密钥协商，事件 42 是强密钥缺失而非 PAC 签名失败；CVE-2022-37967 引入 Full PAC Signature，事件 43 和 44 分别表示验证失败和缺失；CVE-2024-26248 与 CVE-2024-29056 使用 Network Ticket Logon 执行入站 PAC Validation，服务端 Security-Kerberos 事件 21、22、23，Netlogon 事件 5842、5843。2025 年 4 月后不再支持兼容模式注册表控制。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#53697d"/></marker>
+    <style>
+      text{font-family:system-ui,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#203247}
+      .title{font-size:26px;font-weight:700}
+      .head{font-size:17px;font-weight:700}
+      .body{font-size:13px}
+      .small{font-size:11.5px;fill:#536579}
+      .panel{stroke:#aebfce;stroke-width:1.3}
+      .line{stroke:#53697d;stroke-width:2;fill:none;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1798" height="718" rx="14" fill="#fff" stroke="#dce4ec"/>
+  <text x="900" y="40" text-anchor="middle" class="title">Kerberos 安全强化：不同漏洞、不同检查、不同事件来源</text>
+  <text x="900" y="66" text-anchor="middle" class="small">事件编号不是一个连续的 PAC 错误序列；先确认提供程序、日志位置和触发机制。</text>
+
+  <rect x="28" y="105" width="330" height="420" rx="10" fill="#eaf2fb" class="panel"/>
+  <text x="193" y="137" text-anchor="middle" class="head">CVE-2020-17049</text>
+  <text x="193" y="162" text-anchor="middle" class="small">2020-12 → 2021-07</text>
+  <rect x="52" y="190" width="282" height="76" rx="8" fill="#fff" stroke="#bac9d8"/>
+  <text x="193" y="219" text-anchor="middle" class="head">Ticket Signature</text>
+  <text x="193" y="243" text-anchor="middle" class="body">票据主体完整性 / KCD</text>
+  <text x="52" y="300" class="body">· 防止 KCD 处理时票据字段被篡改</text>
+  <text x="52" y="329" class="body">· 不是 PAC Full Signature</text>
+  <text x="52" y="358" class="body">· 关键部署值：PerformTicketSignature</text>
+  <text x="52" y="387" class="body">· 2021-07-13 进入强制阶段</text>
+  <rect x="52" y="420" width="282" height="72" rx="8" fill="#fff" stroke="#bac9d8"/>
+  <text x="193" y="449" text-anchor="middle" class="head">没有专属 42–44 事件</text>
+  <text x="193" y="473" text-anchor="middle" class="small">不要把其他 CVE 的事件归到此处</text>
+
+  <rect x="383" y="105" width="330" height="420" rx="10" fill="#edf6ed" class="panel"/>
+  <text x="548" y="137" text-anchor="middle" class="head">CVE-2021-42287</text>
+  <text x="548" y="162" text-anchor="middle" class="small">2021-11 → 2022-10</text>
+  <rect x="407" y="190" width="282" height="76" rx="8" fill="#fff" stroke="#bac9d8"/>
+  <text x="548" y="219" text-anchor="middle" class="head">PAC_REQUESTOR_SID</text>
+  <text x="548" y="243" text-anchor="middle" class="body">TGT 请求者与账户 SID 绑定</text>
+  <text x="407" y="300" class="body">· 正常情况下与 cname 对应账户 SID 相同</text>
+  <text x="407" y="329" class="body">· 委派场景可表示 delegating service</text>
+  <text x="407" y="358" class="body">· Event 37：请求者缓冲区缺失</text>
+  <text x="407" y="387" class="body">· Event 38：请求者 SID 不匹配</text>
+  <rect x="407" y="420" width="282" height="72" rx="8" fill="#fff" stroke="#bac9d8"/>
+  <text x="548" y="449" text-anchor="middle" class="head">KDC / System</text>
+  <text x="548" y="473" text-anchor="middle" class="small">相邻事件：35、36（PAC 属性 / PAC 缺失）</text>
+
+  <rect x="738" y="105" width="330" height="420" rx="10" fill="#fff3df" class="panel"/>
+  <text x="903" y="137" text-anchor="middle" class="head">CVE-2022-37966</text>
+  <text x="903" y="162" text-anchor="middle" class="small">2022-11</text>
+  <rect x="762" y="190" width="282" height="76" rx="8" fill="#fff" stroke="#bac9d8"/>
+  <text x="903" y="219" text-anchor="middle" class="head">强密钥 / AES</text>
+  <text x="903" y="243" text-anchor="middle" class="body">弱 RC4-HMAC 协商防护</text>
+  <text x="762" y="300" class="body">· 检查账户支持的加密类型</text>
+  <text x="762" y="329" class="body">· 检查 krbtgt 是否有强密钥</text>
+  <text x="762" y="358" class="body">· Event 42：KDC lacks strong keys</text>
+  <text x="762" y="387" class="body">· Event 42 不是 PAC 签名错误</text>
+  <rect x="762" y="420" width="282" height="72" rx="8" fill="#fff" stroke="#bac9d8"/>
+  <text x="903" y="449" text-anchor="middle" class="head">Kdcsvc / System</text>
+  <text x="903" y="473" text-anchor="middle" class="small">检查密钥强度与加密类型配置</text>
+
+  <rect x="1093" y="105" width="330" height="420" rx="10" fill="#f3effb" class="panel"/>
+  <text x="1258" y="137" text-anchor="middle" class="head">CVE-2022-37967</text>
+  <text x="1258" y="162" text-anchor="middle" class="small">2022-11 → 2023-10</text>
+  <rect x="1117" y="190" width="282" height="76" rx="8" fill="#fff" stroke="#bac9d8"/>
+  <text x="1258" y="219" text-anchor="middle" class="head">Full PAC Signature</text>
+  <text x="1258" y="243" text-anchor="middle" class="body">Extended KDC Signature</text>
+  <text x="1117" y="300" class="body">· Event 43：签名存在但验证失败</text>
+  <text x="1117" y="329" class="body">· Event 44：Full PAC Signature 缺失</text>
+  <text x="1117" y="358" class="body">· 2023-10-10 完整强制阶段</text>
+  <text x="1117" y="387" class="body">· 与 Ticket Signature 不是一回事</text>
+  <rect x="1117" y="420" width="282" height="72" rx="8" fill="#fff" stroke="#bac9d8"/>
+  <text x="1258" y="449" text-anchor="middle" class="head">KDC / System</text>
+  <text x="1258" y="473" text-anchor="middle" class="small">事件 43 / 44 不是通用 Silver Ticket 告警</text>
+
+  <rect x="1448" y="105" width="324" height="420" rx="10" fill="#eaf2fb" class="panel"/>
+  <text x="1610" y="137" text-anchor="middle" class="head">CVE-2024-26248 / 29056</text>
+  <text x="1610" y="162" text-anchor="middle" class="small">2024-04 → 2025-04</text>
+  <rect x="1472" y="190" width="276" height="76" rx="8" fill="#fff" stroke="#bac9d8"/>
+  <text x="1610" y="219" text-anchor="middle" class="head">Network Ticket Logon</text>
+  <text x="1610" y="243" text-anchor="middle" class="body">入站 PAC Validation / 信任过滤</text>
+  <text x="1472" y="300" class="body">· Event 21：非致命 SID 过滤操作</text>
+  <text x="1472" y="329" class="body">· Event 22：DC 拒绝 Network Ticket Logon</text>
+  <text x="1472" y="358" class="body">· Event 23：无法转发 / 回退失败</text>
+  <text x="1472" y="387" class="body">· Netlogon 5842 / 5843</text>
+  <rect x="1472" y="420" width="276" height="72" rx="8" fill="#fff" stroke="#bac9d8"/>
+  <text x="1610" y="449" text-anchor="middle" class="head">服务端 + Netlogon</text>
+  <text x="1610" y="473" text-anchor="middle" class="small">不是只看域控制器 KDC 日志</text>
+
+  <path d="M358 315H383" class="line"/>
+  <path d="M713 315H738" class="line"/>
+  <path d="M1068 315H1093" class="line"/>
+  <path d="M1423 315H1448" class="line"/>
+
+  <rect x="40" y="565" width="1720" height="108" rx="10" fill="#f7f9fb" stroke="#dce4ec"/>
+  <text x="70" y="596" class="head">当前部署状态（截至 2026 年）</text>
+  <text x="70" y="625" class="body">· CVE-2020-17049：2021-07 已进入强制阶段；不要再把 PerformTicketSignature 当作当前调优开关。</text>
+  <text x="70" y="649" class="body">· CVE-2021-42287：2022-10 已进入强制阶段；不要再依赖 PacRequestorEnforcement 注册表值切换模式。</text>
+  <text x="925" y="625" class="body">· CVE-2022-37967：2023-10 已进入完整强制阶段；Event 42 属于另一项弱密钥问题。</text>
+  <text x="925" y="649" class="body">· CVE-2024-26248 / 29056：2025-04 后不再支持旧 Compatibility 注册表控制。</text>
+</svg>
