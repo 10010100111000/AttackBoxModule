@@ -1,5 +1,8 @@
 ---
-summary: "画廊支持远程图片导入，这项公开业务是否能够接触内部运营资源？"
+category: Web Security
+tags:
+  - SSRF
+summary: 画廊支持远程图片导入，这项公开业务是否能够接触内部运营资源？
 level: medium
 lab: forge
 ---

@@ -1,5 +1,10 @@
 ---
-summary: "社区图片画廊与内部运营服务共享同一台主机，请检查它们的访问边界。"
+category: Linux Privilege Escalation
+tags:
+  - SSRF
+  - SSH
+  - Sudo
+summary: 社区图片画廊与内部运营服务共享同一台主机，请检查它们的访问边界。
 level: medium
 lab: forge
 ---
