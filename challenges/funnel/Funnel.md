@@ -3,7 +3,6 @@ category: Linux Fundamentals
 tags:
   - FTP
   - SSH
-  - PostgreSQL
 summary: "运维团队同时维护文件传输、远程接入和内部数据服务，外部访问是否会影响核心业务资料？"
 level: easy
 lab: funnel
@@ -11,10 +10,8 @@ lab: funnel
 
 某运维团队为日常工作提供文件传输与远程接入服务。请调查对外服务的访问范围，核对它们与内部业务资料之间的权限边界，取得数据库阶段的 Flag。
 
-本题使用同一台靶机的网络服务，不需要 Web 页面。
-
 ~~~quiz
-title: 识别服务欢迎信息
+title: 识别文件传输服务
 kind: question
 prompt: |
   文件传输服务建立控制连接后返回的欢迎文本是什么？不包含三位 FTP 状态码。
@@ -25,6 +22,17 @@ hint: |
 ~~~
 
 ~~~quiz
+title: 检查公开资料
+kind: question
+prompt: |
+  公开的文件传输目录中，用于说明新员工账户安全要求的 PDF 文件名是什么？包含扩展名。
+answer: "password_policy.pdf"
+match: trim
+hint: |
+  浏览可读取的目录，关注入职邮件提及的附件。
+~~~
+
+~~~quiz
 title: 识别数据库服务
 kind: question
 prompt: |
@@ -32,7 +40,7 @@ prompt: |
 answer: "PostgreSQL"
 match: ignore-case
 hint: |
-  将内部服务的监听端口与公开的网络服务登记信息进行核对。
+  在获准进入训练主机后，查看 TCP 监听端口，再与服务的官方默认端口说明核对。
 ~~~
 
 ~~~quiz
@@ -43,7 +51,7 @@ prompt: |
 answer: "127.0.0.1"
 match: trim
 hint: |
-  区分服务的监听地址与主机对外提供的网络地址。
+  查看训练主机上的 TCP 监听套接字，关注数据库端口对应的 Local Address。
 ~~~
 
 ~~~quiz
@@ -64,5 +72,6 @@ prompt: |
   提交内部业务数据库中保存的完整 Flag。
 answer: "TTP{4jqp6sz6nw6hi2kk}"
 match: trim
-hint: 留意运维资料与不同服务的访问条件之间的联系。
+hint: |
+  核对内部数据库的网络可达性与应用层身份认证是否分别满足访问条件。
 ~~~

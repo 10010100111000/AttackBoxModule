@@ -53,3 +53,13 @@ Funnel 0.1.0；保留一台 Lab、一道 Challenge 和一枚既有 Flag。前两
 - 本轮扩展工程测试，对镜像中所有普通交互式 Shell 账户逐一检查维护客户端执行权限与 ss 的可用性。要求至少存在一个符合条件的账户，防止空集合导致虚假通过。该检查只在容器管理侧切换本地测试身份，不尝试认证，不查询业务数据。
 - 不再修改 Dockerfile、服务认证、Flag 或网络行为；本轮新增账户权限检查须由对应提交的 CI 验证。
 - 历史玩家 E2E 证据仍明确对应旧提交；尚未重新验证完整玩家路径，不将本轮工程测试作为其替代。隧道排他性不是验收要求，人工状态仍为 not_reviewed。
+
+## 第五次修订：对照 main 的既有 Lab 复审规范
+
+- `a3ef75377a10a2046b4ef4cc6a4cb6f9df4b83f3` 对应的 [工程 CI #48903846437](https://github.com/10010100111000/AttackBoxModule/actions/runs/48903846437) 已完成，consistency 和 service-boundary 两个 Job 均为 success；这是工程证据，不是玩家路径 E2E。
+- 分类 Linux Fundamentals、难度 easy、显示名称 Funnel 和 lab 绑定保持不变。Tag 保留规范表列出的 FTP、SSH；PostgreSQL 仍是实际学习内容，但不将未列入非 Web 规范词表的服务名新增为筛选标签。
+- 保留原有四道 Question 和既有 Flag；加入 PDF 文件名检查点，按现有 FTP 目录内容及构建文件核对。Welcome banner 对应 vsftpd 配置，数据库类型与监听地址对应 PostgreSQL 初始化和工程 CI，转发模式依据 OpenSSH 手册。题面去掉不必要的 Web 页面说明；Hint 不公布凭据、命令序列或 Flag。
+- 重写中文专项 Writeup，按侦察、FTP 资料、SSH 身份、监听范围、本地转发和数据库认证/授权组织，解释正常机制与本题配置差异。未把 Flag 值写入题解。具体账号发现的逐次认证记录和最终 SQL 查询实测输出仍待补充，不将源码中的信息描述为本次玩家实测。
+- 保持现有 0.1.0 Flag、种子、Manifest、核心服务和数据库权限不变。
+- 仅为本 review 分支启用既有隔离网络 E2E 的 push 触发，保留手动入口和只读仓库权限。既有 E2E 使用预选训练账户，能够检查已知身份的完整连接链，但不能证明从候选名单独立发现有效身份或覆盖 Password Spraying。以新运行实际结论为准，不将提交当作运行通过。
+- 当前人工验收仍为 not_reviewed；完整玩家路径中账户发现与完整教学操作证据尚未闭环。没有新增隧道排他性要求。
