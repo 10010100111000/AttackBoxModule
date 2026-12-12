@@ -2297,9 +2297,12 @@ PAC 由多个带类型标识的缓冲区（PAC_INFO_BUFFER）组成。不同 Win
 
 1. **Server Signature**：由签发 KDC 计算，使用 KDC 与目标服务共享的长期密钥（通常就是服务票据所用的服务账户密钥）生成。目标服务可用自己的服务密钥验证该签名。
 2. **KDC Signature**：由 KDC 使用相应的 `krbtgt` 长期密钥，对 Server Signature 进行反签名。普通应用服务并不持有 `krbtgt` 密钥，因此不能仅凭自己的服务密钥独立验证这项签名；在需要验证 KDC 签名的场景中，服务可以通过 Netlogon 等域支持机制向域控制器请求 PAC 验证。
-3. **其他签名扩展**：较新的 Windows 协议实现还可能包含 Ticket Checksum、Extended KDC Signature 等结构。它们有各自的覆盖范围和验证用途。尤其要注意，Ticket Checksum 不覆盖 PAC，不能把它当成 PAC 内容的完整性签名。
+3. **Extended KDC Signature**：较新的 PAC 可以包含扩展 KDC 签名。它使用签发 KDC 的 `krbtgt` 密钥，对整个 PAC 计算 keyed hash，供其他 KDC 验证 PAC 是否被非 KDC 主体篡改。它必须在 Server Signature 之前生成。
+4. **Ticket Signature**：它针对最终 Kerberos 票据计算，但会从校验数据中排除 PAC 本身，因此不能用它验证 PAC 内容。它可以在 PAC 签名之前计算。
 
-因此，不能将“票据已经加密”和“PAC 已经验证”视为同一件事。票据加密保护票据内容不被非接收者读取；PAC 签名则用于验证其中授权数据的完整性及来源。
+在支持这些扩展的现代 PAC 中，签名生成顺序可以概括为：先计算 Ticket Signature；再计算 Extended KDC Signature；然后使用服务密钥计算 Server Signature；最后由 KDC 使用 `krbtgt` 密钥对 Server Signature 生成 KDC Signature。后者是对 Server Signature 的反签名。不同版本与票据类型可能包含不同的签名缓冲区，不能把所有 PAC 都假设为完全相同的布局。
+
+因此，不能将“票据已经加密”和“PAC 已经验证”视为同一件事。票据加密保护票据内容不被非接收者读取；PAC 签名则用于验证其中授权数据的完整性及来源。Server Signature 使用服务密钥，KDC 与 Extended KDC Signature 使用 KDC 密钥，三者的验证主体和覆盖范围不同。
 
 ![PAC 从 KDC 到 Windows 访问令牌的处理关系](./image/diagrams/kerberos-pac-token-authorization.svg)
 
@@ -2390,9 +2393,16 @@ Windows 的 RC4 默认行为在 2026 年进一步收紧。需要区分几个时�
 
 因此，在当前 Windows 环境中，不能再把“域控制器默认会回退到 RC4”当成普遍假设。实际行为取决于域控制器安装的更新、账户密钥和明确配置。迁移前应审计用户、计算机、服务账户和非 Windows 集成，识别仍然请求或签发 RC4 票据的路径，再更新账户密钥和服务配置。
 
-Kerberos 审计事件 4768（TGT 请求）和 4769（服务票据请求）可帮助识别使用的加密类型。分析时应区分票据加密类型与会话密钥加密类型，并结合事件中的账户、服务名称及客户端信息定位依赖关系。Windows Server 2025 及更新版本还不再采用旧的 `SupportedEncryptionTypes` 注册表配置方式；应按当前 Microsoft 文档使用组策略及受支持的配置项。
+Kerberos 审计事件 4768（TGT 请求）和 4769（服务票据请求）可帮助识别使用的加密类型。分析时应区分票据加密类型与会话密钥加密类型，并结合事件中的账户、服务名称及客户端信息定位依赖关系。2026 年更新还引入了与 RC4 审计和强制执行有关的 KDC 事件；在排查时应按域控制器当前安装的更新阶段，结合事件日志和 Microsoft 的最新事件说明判断请求是被审计还是被拒绝。
 
-参考：[MS-KILE：Encryption Types](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/fc59342d-e93c-498c-b030-53bbd6da9a11)、[Microsoft：Detect and Remediate RC4 Usage](https://learn.microsoft.com/en-us/windows-server/security/kerberos/detect-remediate-rc4-kerberos)、[Microsoft：Kerberos Registry and KDC Configuration Keys](https://learn.microsoft.com/en-us/troubleshoot/windows-server/windows-security/kerberos-protocol-registry-kdc-configuration-keys)、[Windows Message Center：2026 RC4 Enforcement](https://learn.microsoft.com/en-us/windows/release-health/windows-message-center)。
+还要区分两个经常被混为一谈的配置项：
+
+- `msDS-SupportedEncryptionTypes` 是账户对象上的属性，表示该账户声明支持的加密类型；它不是实际密钥。
+- `DefaultDomainSupportedEncTypes` 是 KDC 侧的默认配置，用于处理没有显式设置账户加密类型的情况。它不是 `msDS-SupportedEncryptionTypes`，也不是客户端的 `SupportedEncryptionTypes` 策略。
+
+2026 年 4 月的更新将受影响 KDC 的默认支持类型调整为 AES-SHA1（常见值为 `0x18`）；7 月更新进入最终强制阶段。不要为了让旧服务继续工作而全域恢复 RC4 默认值，应先从 4768/4769 和 KDC 事件识别依赖，再按 Microsoft 指南为确有需要的账户制定范围受限的兼容配置。Windows Server 2025 及更新版本还不再采用旧的 `SupportedEncryptionTypes` 注册表配置方式；应按当前 Microsoft 文档使用组策略及受支持的配置项。
+
+参考：[MS-KILE：Encryption Types](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/fc59342d-e93c-498c-b030-53bbd6da9a11)、[MS-PAC：Generation of PAC Signatures](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/e64cd395-0177-48cc-9b8f-57b5f55c5afa)、[Extended KDC Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/9cf6f6ad-6b76-44b3-aefa-901aa1ff5a08)、[Server Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/a194aa34-81bd-46a0-a931-2e05b87d1098)、[KDC Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/3122bf00-ea87-4c3f-92a0-91c0a99f5eec)、[Microsoft：Detect and Remediate RC4 Usage](https://learn.microsoft.com/en-us/windows-server/security/kerberos/detect-remediate-rc4-kerberos)、[Kerberos KDC Configuration Keys](https://learn.microsoft.com/en-us/troubleshoot/windows-server/windows-security/kerberos-protocol-registry-kdc-configuration-keys)、[Windows Message Center：July 2026 RC4 Enforcement](https://learn.microsoft.com/en-us/windows/release-health/windows-message-center)。
 
 #### 补充原理：跨域 Kerberos 认证与 Referral TGT
 
