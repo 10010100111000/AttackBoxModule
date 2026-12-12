@@ -21,7 +21,7 @@ hello@devvortex.test
 联系邮箱给出了公司使用的基础域名。先在攻击沙箱中将公开站点映射到目标 IP，并验证解析结果：
 
 ~~~bash
-$ printf '%s %s\\n' '<TARGET_IP>' 'devvortex.test' | sudo tee -a /etc/hosts
+$ printf '%s %s\n' '<TARGET_IP>' 'devvortex.test' | sudo tee -a /etc/hosts
 <TARGET_IP> devvortex.test
 $ getent hosts devvortex.test
 <TARGET_IP> devvortex.test

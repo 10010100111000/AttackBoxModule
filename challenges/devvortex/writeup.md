@@ -32,7 +32,7 @@ hello@devvortex.test
 联系邮箱给出了公司使用的域名。先在攻击沙箱中将公开站点映射到目标 IP，并验证解析结果：
 
 ~~~bash
-$ printf '%s %s\\n' '<TARGET_IP>' 'devvortex.test' | sudo tee -a /etc/hosts
+$ printf '%s %s\n' '<TARGET_IP>' 'devvortex.test' | sudo tee -a /etc/hosts
 <TARGET_IP> devvortex.test
 $ getent hosts devvortex.test
 <TARGET_IP> devvortex.test
@@ -67,7 +67,7 @@ $ curl -i -H 'Host: dev.devvortex.test' http://<TARGET>/
 如果使用浏览器直接访问新发现的主机名，需要在攻击沙箱的 hosts 文件中补充该名称：
 
 ~~~bash
-$ printf '%s %s\\n' '<TARGET_IP>' 'dev.devvortex.test' | sudo tee -a /etc/hosts
+$ printf '%s %s\n' '<TARGET_IP>' 'dev.devvortex.test' | sudo tee -a /etc/hosts
 ~~~
 
 如果使用 curl、Burp 或其他代理直接连接目标 IP，则可以继续通过 Host 请求头选择站点，不必添加隐藏站点名称。
