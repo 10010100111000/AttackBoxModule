@@ -1347,8 +1347,8 @@
         "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48935655795",
-      "note": "官方 Joomla 4.2.6 / CVE-2023-23752 Web-only 复现。独立非特权攻击端从唯一初始信息——目标 IP——访问默认公开站点，从 Contact 邮箱提取 devvortex.test，再通过 HTTP Host 枚举发现 dev.devvortex.test；随后完成匿名 API 身份验证绕过与配置泄露、数据库/CMS 凭据复用、Super User 登录、Cassiopeia 模板编辑、www-data 命令执行并读取唯一 Web Flag。PR E2E #48935655795 验证已提交 release.json、版本 Manifest、目标 Flag seed 和 Challenge 答案一致，并从 IP 起点完成完整攻击链。无 SSH、Apport 或 Root 阶段。",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48983475966",
+      "note": "官方 Joomla 4.2.6 / CVE-2023-23752 Web-only 复现。独立非特权攻击端从唯一初始信息——目标 IP——访问默认公开站点，从 Contact 邮箱提取 devvortex.test，再通过 HTTP Host 枚举发现 dev.devvortex.test；随后完成匿名 API 身份验证绕过与配置泄露、数据库/CMS 凭据复用、Super User 登录、Cassiopeia 模板编辑、www-data 命令执行并读取唯一 Web Flag。PR E2E #48983475966 验证已提交 release.json、版本 Manifest、目标 Flag seed 和 Challenge 答案一致，并从 IP 起点完成完整攻击链。无 SSH、Apport 或 Root 阶段。",
       "variant_profile": {
         "technology": "Ubuntu 22.04, nginx, PHP 8.1-FPM, MariaDB, official Joomla 4.2.6",
         "initial_discovery": "Public contact email reveals the base domain; HTTP Host enumeration discovers the Joomla vhost; robots.txt exposes standard administrator and API paths",
@@ -1365,9 +1365,9 @@
         "reviewed_at": "2026-12-12T21:32:00+08:00",
         "scope": "Manual source-and-player-content review: Joomla 4.2.6 source/version references; Docker, Nginx and PHP-FPM configuration and file permissions; Flag lifecycle; Challenge metadata and Tags; all eight Guided Questions and Hints; the single Web Flag; and the independent Chinese Challenge Writeup. Runtime behavior is separately evidenced by the dedicated IP-only E2E. This is not a manual production Worker session or deployment test.",
         "evidence": [
-          "https://github.com/10010100111000/AttackBoxModule/actions/runs/48935655795",
-          "https://github.com/10010100111000/AttackBoxModule/actions/runs/48935655807",
-          "https://github.com/10010100111000/AttackBoxModule/actions/runs/48935655799"
+          "https://github.com/10010100111000/AttackBoxModule/actions/runs/48983475966",
+          "https://github.com/10010100111000/AttackBoxModule/actions/runs/48983476187",
+          "https://github.com/10010100111000/AttackBoxModule/actions/runs/48983475963"
         ],
         "failure_reason": null
       },
@@ -1387,8 +1387,8 @@
       "challenge_paths": [
         "challenges/devvortex/Devvortex.md"
       ],
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48935655795",
-      "e2e_ci_commit": "05875951f418f86f604ce69d00e9cf607d9fe3e5"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48983475966",
+      "e2e_ci_commit": "6cebbc5ddfead175bd71549ecb495fcbfe2da7d6"
     },
     {
       "id": "django-debug-xss",

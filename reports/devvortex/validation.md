@@ -5,11 +5,11 @@
 - Lab: `devvortex`
 - PR: [#273](https://github.com/10010100111000/AttackBoxModule/pull/273)
 - Main snapshot synchronized: `621979e3d768858fd924edacb6d0f4cfac12c11a`
-- Runtime implementation E2E commit: `05875951f418f86f604ce69d00e9cf607d9fe3e5`
+- Runtime implementation E2E commit: `6cebbc5ddfead175bd71549ecb495fcbfe2da7d6`
 
 ## Dedicated Devvortex E2E
 
-**PASS** — [workflow run #48935655795](https://github.com/10010100111000/AttackBoxModule/actions/runs/48935655795), on commit `05875951f418f86f604ce69d00e9cf607d9fe3e5`.
+**PASS** — [workflow run #48983475966](https://github.com/10010100111000/AttackBoxModule/actions/runs/48983475966), on commit `6cebbc5ddfead175bd71549ecb495fcbfe2da7d6`.
 
 The complete workflow passed:
 
@@ -40,11 +40,11 @@ The E2E image size was **155,945,805 bytes** (approximately 148.7 MiB).
 
 ## Curriculum consistency
 
-**PASS** — [workflow run #48935655807](https://github.com/10010100111000/AttackBoxModule/actions/runs/48935655807), on the synchronized PR branch. The validator accepted the merged catalog, Lab inventory, generated Lab-to-Skill coverage report, Challenge metadata, and curriculum consistency rules.
+**PASS** — [workflow run #48983476187](https://github.com/10010100111000/AttackBoxModule/actions/runs/48983476187), on the synchronized PR branch. The validator accepted the merged catalog, Lab inventory, generated Lab-to-Skill coverage report, Challenge metadata, and curriculum consistency rules.
 
 ## Image build and publication boundary
 
-**PASS** — [Lab image build/startup run #48935655799](https://github.com/10010100111000/AttackBoxModule/actions/runs/48935655799). The shared image workflow built and started `labs/devvortex` successfully on the PR.
+**PASS** — [Lab image build/startup run #48983475963](https://github.com/10010100111000/AttackBoxModule/actions/runs/48983475963). The shared image workflow built and started `labs/devvortex` successfully on the PR.
 
 Image publication is skipped for pull-request events. No GHCR image was published, no Worker deployment was performed, and no production rollout was attempted.
 
@@ -52,12 +52,16 @@ Image publication is skipped for pull-request events. No GHCR image was publishe
 
 - The main-branch `.github/workflows/devvortex-release.yml` auto-write workflow was removed. `labs/devvortex/release.json` remains only as the current version pointer; it no longer triggers any main-branch Flag mutation.
 - `scripts/generate_devvortex_release.py` remains a PR-stage generator. The pointer, version Manifest, target seed and Challenge answer are committed together.
-- The PR E2E first verifies the committed release set, then creates a separate ephemeral `0.0.0-ci.*` Flag for isolated runtime testing. The final check passed on #48935655795. CI does not commit or rewrite Flags on `main`.
+- The PR E2E first verifies the committed release set, then creates a separate ephemeral `0.0.0-ci.*` Flag for isolated runtime testing. The final check passed on #48983475966. CI does not commit or rewrite Flags on `main`.
 - The shared `lab-images.yml` workflow only builds/publishes the already-validated image.
 
 ## Scope and remaining repository-wide checks
 
 - The delivered Lab remains Web-only with one Web Flag. SSH, Apport and Root stages are intentionally excluded.
+
+- The PR-wide catalog update also triggered unrelated Lab workflows. Shared and OverGraph preflight jobs failed because their own files `labs/shared/writeup-challenges.json` and `labs/overgraph/writeup-challenges.json` were absent. Those Labs are outside this PR and were not modified. Devvortex E2E, curriculum validation and Devvortex image build/startup all passed.
+- PR #273 remains open and unmerged. No merge or Worker deployment was performed.
+
 ## Manual source/content review
 
 **PASS** — reviewer: `ChatGPT (GPT-6.2)`; reviewed commit: `d8d6483eea5b79ec343c01a6e4cff5224279e2b8`; recorded at `2026-12-12T21:32:00+08:00`.
@@ -65,5 +69,3 @@ Image publication is skipped for pull-request events. No GHCR image was publishe
 The review covered Joomla 4.2.6 source/version references, Docker/Nginx/PHP-FPM configuration and permissions, the versioned Flag lifecycle, Challenge metadata and Tags, all eight Guided Questions and Hints, the single Web Flag, and the independent Chinese Challenge Writeup. The dedicated IP-only E2E, curriculum validation and image build/startup are linked above as supporting runtime/automation evidence.
 
 This is a source-and-player-content review. It does **not** claim a separate human-operated production Worker session or deployment.
-- The PR-wide catalog update also triggered unrelated Lab workflows. Shared and OverGraph preflight jobs failed because their own files `labs/shared/writeup-challenges.json` and `labs/overgraph/writeup-challenges.json` were absent. Those Labs are outside this PR and were not modified. Devvortex E2E, curriculum validation and Devvortex image build/startup all passed.
-- PR #273 remains open and unmerged. No merge or Worker deployment was performed.
