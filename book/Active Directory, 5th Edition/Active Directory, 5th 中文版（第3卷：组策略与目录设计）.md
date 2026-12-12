@@ -22,7 +22,7 @@ Active Directory 组策略具有以下特点：
 
 管理组策略对象（Group Policy Object，GPO）的主要工具是组策略管理控制台（Group Policy Management Console，GPMC）。要编辑 GPO 中的具体设置，则使用组策略管理编辑器（Group Policy Management Editor，GPME）MMC 管理单元。
 
-GPMC 提供了统一的管理界面，可用于管理 GPO 的各个方面，包括启动 GPME 编辑策略、查看策略结果集（Resultant Set of Policies，RSoP），以及将 GPO 链接到域、站点和 OU。如果仍在使用 Windows XP 或 Windows Server 2003 管理组策略，需要先下载并安装 GPMC，安装程序可从 http://bit.ly/YFv199 获取。较新版本的 Windows 已将 GPMC 作为可选功能提供，或将其包含在远程服务器管理工具（Remote Server Administration Tools，RSAT）中。如果使用 Windows 7 或 Windows Server 2008 R2 上的 GPMC，还可以安装 http://support.microsoft.com/kb/2466373 中提供的修补程序，以解决某些情况下出现的问题。
+GPMC 提供统一的管理界面，可用于管理 GPO、启动 GPME、查看策略结果集（Resultant Set of Policies，RSoP），以及将 GPO 链接到域、站点和 OU。现代 Windows Server 已包含组策略管理功能；Windows 客户端通常通过远程服务器管理工具（Remote Server Administration Tools，RSAT）的“组策略管理工具”功能安装 GPMC。Windows 10/11 可通过“可选功能”安装 RSAT，Windows Server 则可通过服务器管理器或 `Install-WindowsFeature` 添加相应功能。Windows XP、Windows Server 2003、Windows 7 和 Windows Server 2008 R2 的独立安装包及修补程序属于历史兼容资料，不应作为当前管理工作站的安装步骤。参见 [Microsoft：Group Policy Management Console](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-management-console) 和 [Install Remote Server Administration Tools](https://learn.microsoft.com/en-us/windows-server/administration/install-remote-server-administration-tools)。
 
 组策略可以管理多种配置，例如注册表策略、安全设置、组策略首选项（Group Policy Preferences）、脚本、文件夹重定向及软件安装。这些类别由不同的组策略扩展支持，并非协议规定的四种固定类型。大多数注册表策略设置具有三种状态：已启用、已禁用和未配置。默认情况下，GPO 中的设置均为“未配置”；应用策略时，系统会忽略未配置的设置。因此，只有实际配置过的设置才会对目标产生影响。有些设置只需选择启用或禁用即可，另一些则需要填写多个参数，具体取决于设置本身的功能。
 
@@ -31,19 +31,25 @@ GPMC 提供了统一的管理界面，可用于管理 GPO 的各个方面，包�
 GPO 可以对 Active Directory 中的计算机和用户应用大量更改。这些设置在 GPME 中分为“策略”和“首选项”两大类，并分别归入“计算机配置”和“用户配置”。两类配置下的项目并不完全相同，因为适用于用户的设置与适用于计算机的设置有所区别。
 
 
-#### 组策略存储( Group Policy Storage )
+#### 组策略存储（Group Policy Storage）
 
-组策略( Group Policy )以多个组件形式存储，这些组件共同在客户端和管理员端实现组策略功能。这些数据会根据组件和平台的不同，采用多种方法进行复制。在本节中，我们将讨论组策略的关键组件、可用的复制引擎以及如何使用它们。
+组策略由多个相互关联的组件构成，分别负责保存目录元数据、策略文件、管理模板以及客户端处理状态。这些组件并不全部使用同一种复制机制：GPC 通过 Active Directory 目录复制，GPT 和中央存储中的文件通过 SYSVOL 复制。理解这些边界，有助于区分策略配置、管理界面显示和客户端实际应用。
 
-##### ADM 或 ADMX 文件
+##### 管理模板：ADM 与 ADMX/ADML
 
-管理模板( Administrative Templates )下的某些设置如果归入其他某个部分，可能看起来更合理。不过，管理模板部分包含的设置完全由系统卷( SYSVOL )中的管理模板( Administrative Template ,ADM)文件生成，因此将所有 ADM 数据放在一起更合理。ADM 文件包含每个设置可用的全部选项，以及在组策略管理编辑器( Group Policy Management Editor ,GPME)各个属性页中显示的说明。
+管理模板（Administrative Templates）为组策略管理工具提供注册表策略设置的定义、显示名称、说明和可配置选项。早期 Windows 使用 ADM 文件描述这些设置。旧版 GPO 可以在 GPT 的 `Adm` 子目录中保存 ADM 文件，这些文件会随 SYSVOL 一起复制，可能导致相同模板在多个 GPO 中重复存储。
 
-通常，域的 SYSVOL 所占用的磁盘空间中，很大一部分来自 ADM 文件。ADM 文件不参与组策略的应用，而仅用于填充组策略对象( Group Policy Object ,GPO)编辑器和组策略管理控制台( Group Policy Management Console ,GPMC)报告。Windows Server 2008 及更高版本附带的组策略工具集支持一种新类型的 ADM 文件，其扩展名为 ADMX。ADMX 文件与 ADM 文件用途相同；但它们采用新的 XML 格式，旧版组策略工具无法解析。Microsoft 提供的每个 ADMX 文件都附带 Windows 支持的每种语言对应的 ADML 文件。不同语言的本地化字符串可存储在单独的 ADML 文件中，由随附的 ADMX 文件引用。因此，讲英语的用户可以看到英文的管理模板策略说明，而讲法语的用户查看同一个 GPO 时，会看到这些说明的法文版本。
+从 Windows Vista / Windows Server 2008 开始，组策略工具支持采用 XML 格式的 ADMX 文件和语言资源文件 ADML。ADMX 保存与语言无关的策略定义，ADML 保存特定语言的显示文本。**ADM、ADMX 和 ADML 都是管理工具使用的模板文件，不是客户端实际应用的策略值。** 客户端处理的是 GPO 中由相应扩展保存的数据，例如注册表策略扩展使用的 Registry.pol；客户端不会在每次策略刷新时重新解析 ADMX 文件。
 
-> **注意**：Microsoft 提供了一款名为 ADMX Migrator 的免费工具，可用于将自定义 ADM 文件转换为新的 ADMX 格式，也可用于以图形方式创建新的 ADMX 文件。你可以从 http://bit.ly/13tdQiR 获取该工具。
+现代 Windows 10/11 不再附带 ADM 管理模板，现代 GPO 也不会像早期版本那样在每个 GPO 中重复保存一份 ADM 文件。ADMX/ADML 文件通常来自管理工作站本地的 `C:\Windows\PolicyDefinitions`，或来自域级中央存储（Central Store）。中央存储存在时，组策略管理工具会优先使用 SYSVOL 中的中央存储模板。
 
-Windows Server 2008 及更高版本的组策略( Group Policy )工具还支持 ADMX 文件的中央存储( Central Store )概念。中央存储消除了在每个组策略中重复存储 ADM 文件的情况，改为每个域仅存储一次。这可以大大减少域的 SYSVOL 共享所需的磁盘空间量，并降低复制要求。你需要手动创建中央存储才能使用此功能。幸运的是，创建中央存储非常简单：
+ADMX Migrator 是早期用于辅助转换自定义 ADM 文件和创建 ADMX 文件的工具，适合作为历史资料了解；它不是现代组策略管理的必需组件。新建或维护模板时，应优先使用当前 Windows 版本提供的 ADMX/ADML 文件，并按 Microsoft 的模板格式维护自定义文件。不要依赖旧版短链接获取管理工具。
+
+**中央存储（Central Store）**
+
+中央存储用于在域内集中保存管理模板，避免每台管理工作站使用不同版本的模板，也避免将模板重复存入每个 GPO。中央存储本身不是 GPO，也不存放某个 GPO 的实际策略值；它只是供 GPMC/GPME 读取的 ADMX/ADML 文件仓库。中央存储中的文件通过 SYSVOL 复制到域控制器。
+
+创建中央存储时，应在域 SYSVOL 的 Policies 目录下创建 `PolicyDefinitions` 文件夹。例如，域名为 `mycorp.com` 时，路径为 `\\mycorp.com\SYSVOL\mycorp.com\Policies\PolicyDefinitions`。
 
 1. 在 SYSVOL 的 policies 子文件夹中创建一个名为 *PolicyDefinitions* 的文件夹。例如，如果你的域名为 *mycorp.com*，则应在 *\\mycorp.com\sysvol\mycorp.com\policies\* 下创建 *PolicyDefinitions*。
 
@@ -51,11 +57,17 @@ Windows Server 2008 及更高版本的组策略( Group Policy )工具还支持 A
 
    > **注意**：只应使用与 Windows 和 Windows Server 版本对应的组策略工具。例如，如果你使用的是 Windows Server 2012 组策略工具，请不要尝试使用 Windows Server 2008 组策略工具编辑策略。不同版本之间的 ADMX 文件格式存在不兼容性。
 
-3. 重新启动所有已打开的组策略工具。组策略编辑器( Group Policy Editor )和组策略管理控制台( Group Policy Management Console ,GPMC )将自动开始使用中央存储。
+3. 重新启动已经打开的 GPMC/GPME。工具会在重新启动后读取中央存储中的 ADMX/ADML 文件。
 
-请记住，Windows Vista SP1 和 Windows Server 2003 或更早版本的组策略工具集无法利用 ADMX 文件或中央存储，因此要使用中央存储，你必须迁移到使用较新工具编辑组策略。要利用中央存储，只需升级你的组策略管理工具( Group Policy management tools )。你的域控制器( Domain Controller ,DC )运行哪个 Windows 版本并不重要，但如果它们运行的是 Windows Server 2003，则不应再使用 Windows XP 和 Windows Server 2003 附带的组策略工具。
+Windows Vista / Windows Server 2008 及更高版本支持 ADMX/ADML；Windows XP 和 Windows Server 2003 时代的旧版管理工具不支持中央存储。Windows 10 及更新版本适合用于现代组策略管理，但必须保证管理工作站使用的模板版本与目标策略和应用程序相匹配。
 
-> **注意**：设置好中央存储( Central Store )后，ADM 文件不会自动清理。你需要手动执行此操作。http://bit.ly/XDRTWl 上的博客文章提供了一个示例脚本，可帮助你清理旧的 ADM 文件。
+**模板更新与版本管理**
+
+不要在生产中央存储中直接覆盖一半 ADMX 文件，或只复制 ADMX 而遗漏对应语言的 ADML。ADMX 与 ADML 必须保持版本配套，否则 GPMC 可能无法显示设置、报告资源缺失，或将现有配置显示为额外注册表设置。较稳妥的做法是先建立带版本号的暂存目录，例如 `PolicyDefinitions-24H2`，从已更新的 Windows 管理工作站或 Microsoft 发布的模板包中取得完整模板，再合并所需的 Office、应用程序及第三方模板；验证后再切换生产目录，并保留上一版本以便回退。
+
+旧 GPO 中可能仍存在历史 ADM 文件。是否清理应先检查是否仍有旧版管理工具或管理流程依赖这些文件。ADM 文件主要影响旧版 GPO 编辑界面，不是现代客户端应用策略的必要输入；不要为了节省空间而对所有 GPT 执行未经检查的批量删除。
+
+参考：[Microsoft：Create and Manage Central Store](https://learn.microsoft.com/en-us/troubleshoot/windows-client/group-policy/create-and-manage-central-store)、[Group Policy settings show as Extra Registry Settings](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/group-policy-settings-show-as-extra-registry-settings)。
 
 ##### 组策略对象( Group Policy Object ,GPO )如何存储在 Active Directory 中
 
@@ -116,11 +128,11 @@ GPC 的 versionNumber 与 GPT.INI 中的 Version 各自使用一个 32 位组合
 
 ##### 组策略( Group Policy )复制
 
-长期以来，SYSVOL 容器一直使用 NT 文件复制服务( NT File Replication Service ,NTFRS)进行复制，而该服务可以执行文件共享的多主复制。然而，NTFRS 向来不以灵活性见长，在某些情况下甚至也不以可靠性见长。因此，Windows Server 2008 引入了使用一种新的文件和文件夹复制技术（称为分布式文件系统复制( Distributed File System Replication ,DFS-R)）来复制 Sysvol 文件夹层次结构的功能。DFS-R 的功能得到了大幅增强，可靠性也高得多。对于仍使用 FRS 的历史域，应按照受支持的迁移流程改用 DFSR。Windows Server 2019 及后续版本的常规域控制器提升要求域已经迁移 SYSVOL 到 DFSR；FRS 不是现代 AD DS 新部署的可选复制方案。有关 DFS-R 的详尽常见问题解答( FAQ )，请访问 http://bit.ly/11H9Czp。
+长期以来，SYSVOL 容器一直使用 NT 文件复制服务( NT File Replication Service ,NTFRS)进行复制，而该服务可以执行文件共享的多主复制。然而，NTFRS 向来不以灵活性见长，在某些情况下甚至也不以可靠性见长。因此，Windows Server 2008 引入了使用一种新的文件和文件夹复制技术（称为分布式文件系统复制( Distributed File System Replication ,DFS-R)）来复制 Sysvol 文件夹层次结构的功能。DFS-R 的功能得到了大幅增强，可靠性也高得多。对于仍使用 FRS 的历史域，应按照受支持的迁移流程改用 DFSR。Windows Server 2019 及后续版本的常规域控制器提升要求域已经迁移 SYSVOL 到 DFSR；FRS 不是现代 AD DS 新部署的可选复制方案。关于 SYSVOL 从 FRS 迁移到 DFSR 的前提、状态和步骤，请参阅 [Microsoft：Migrate SYSVOL replication from FRS to DFS Replication](https://learn.microsoft.com/en-us/windows-server/storage/dfs-replication/migrate-sysvol-to-dfsr)。
 
 从 Windows Server 2008 域功能级别( Domain Functional Level )开始构建的域会自动使用 DFS-R 来复制 Sysvol 容器，但在更低功能级别升级或构建的域将继续使用 NTFRS。为了将 Sysvol 迁移到 DFS-R 复制，相关域必须处于 Windows Server 2008 或更高域功能级别。要迁移到 DFS-R，可使用 *dfsrmig* 实用工具。
 
-Microsoft 存储团队博客( Microsoft Storage Team Blog )有一个内容详尽的系列文章，介绍将 Sysvol 迁移到 DFS-R 复制的过程。因此，我们不再尝试复述该内容的细节，而是概述该过程，并直接引导你访问来源：http://bit.ly/13tg2qL。该系列后续每篇博客文章的链接都位于页面底部。概括而言，迁移过程分为四个阶段：
+SYSVOL 从 FRS 迁移到 DFSR 是一个有明确状态的域级迁移过程。Microsoft 的迁移指南详细说明了前提条件、全局迁移状态、各阶段的检查方式以及回退边界。这里概述迁移阶段，具体执行前应先阅读 [Microsoft：SYSVOL replication migration guide](https://learn.microsoft.com/en-us/windows-server/storage/dfs-replication/migrate-sysvol-to-dfsr) 和 [dfsrmig 命令参考](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/dfsrmig)。概括而言，迁移过程分为四个阶段：
 
 1. 迁移开始
 2. Sysvol 已准备状态
