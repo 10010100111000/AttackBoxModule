@@ -1,14 +1,13 @@
 ---
-summary: 从 Dog Blog 的普通 Linux 用户权限出发，调查本机授权配置并获取 Root Flag。
+category: Linux Privilege Escalation
+tags:
+  - Sudo
+summary: Dog Blog 的日常维护授权是否超出了普通用户的职责？
 level: easy
 lab: dog
 ---
 
-# Site Maintenance
-
-## 前置条件
-
-你已在 Dog 靶机上取得普通 Linux 用户权限。请继续从真实系统账户和本机管理工具的权限关系入手。
+Dog Blog 允许值班人员参与站点维护。请评估维护工具授予的权限，提交系统管理员的 Root Flag。
 
 ~~~quiz
 title: Root Flag

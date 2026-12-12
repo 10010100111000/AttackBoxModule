@@ -1,5 +1,8 @@
 ---
-summary: 通过真实网站的部署信息和身份验证流程获取 Web 服务权限。
+category: Web Security
+tags:
+  - Authentication Bypass
+summary: 检查 Dog Blog 内容管理功能对外开放的范围。
 level: easy
 lab: dog
 ---

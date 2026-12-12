@@ -1,20 +1,14 @@
 ---
-summary: 侦察一套真实的内容管理系统，逐步完成 Web 与 Linux 的综合安全挑战。
+category: Linux Privilege Escalation
+tags:
+  - SSH
+  - Sudo
+summary: Dog Blog 想确认，站点编辑的职责是否与主机管理权限分开。
 level: easy
 lab: dog
 ---
 
-# Dog
-
-## 场景
-
-Dog Blog 是一个分享养犬经验的小型网站，提供文章阅读、搜索和内容管理等功能。你已经获得这台 Linux 服务器的目标地址，请从公开服务和网站行为着手进行调查。
-
-这是一台独立实验靶机；不要求访问其他平台的域名。请在实验网络中完成测试。
-
-## 目标
-
-三个 Flag 分别对应 Web 执行权限、普通 Linux 用户和 Root。它们位于同一台机器中，可以分别提交。
+Dog Blog 发布养犬文章，由编辑维护内容，运维团队负责服务器。请检查这两类工作涉及的账户权限，分别提交 Web、User 和 Root Flag。
 
 ~~~quiz
 title: Web
