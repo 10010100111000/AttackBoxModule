@@ -6,7 +6,7 @@
 - 当前审查分支：review/photobomb
 - 参考实现提交：main 上的 Photobomb 实现及其后续修复 PR
 - 原题参考：[0xdf — HTB: Photobomb](https://0xdf.gitlab.io/2023/02/11/htb-photobomb.html)
-- 当前状态：**进行中，尚未达到可合并条件。**
+- 当前状态：**后审查与自动化验收通过，PR #289 已准备好供审阅；尚未合并。**
 - 最新 main 同步：main commit `91d60f4438650038af8d61090e86a32dea4ceecc` 已合入审查分支，merge commit `9af2c587f0b08a23ff34de934a46809a33bcc1fc`；当前分支 behind_by 为 0。
 
 本轮只检查 Photobomb 的实际运行实现、三道关联 Challenge、Flag 生成与同步、正常业务和玩家侧验收，不涉及 Worker 部署或生产网络。
@@ -84,12 +84,25 @@
 
 本地使用当前生成器实现和隔离 Challenge fixture 运行单元测试：2 项通过；另验证版本首次生成、重复运行复用 Manifest、Flag 种子和 Challenge Flag 答案同步均通过。该本地测试不替代 GitHub Actions 的 Docker/Chromium/E2E 验收。
 
-## 尚未完成的事项
+## 最终验收结果
 
-1. 当前分支的新 CI 尚未取得 GitHub Actions 成功记录。需要通过 PR 检查验证生成器测试、Flag/Quiz 一致性、Docker 构建、桌面浏览器，以及三个独立初始状态攻击场景。
-2. 当前镜像构建仍依赖 Docker build 阶段从 Picsum 获取替代照片；仓库尚未逐张固定图片 SHA-256 或摄影者元数据。这是构建可复现性与资源溯源的已知限制，不应误称为原题原始图片。
-3. 现有 E2E 的最新成功记录来自 2026-12-06 的单实例完整攻击链；新的独立场景工作流必须成功后，才能把三道 Challenge 的独立验收标记为通过。
+- **Flag 生成器单元测试：PASS** — CI 运行 \`test_generate_photobomb_release.py\`，覆盖只更新 Flag Quiz、保留 Question 答案和 Flag Quiz 数量校验。
+- **Manifest / 镜像种子 / Challenge Flag Quiz：PASS** — 当前 PR 的 0.0.0-ci 临时版本通过格式、数量、唯一性和逐题映射校验。
+- **目标镜像与攻击端镜像构建：PASS** — 目标镜像 75,758,064 bytes；非 root 攻击端镜像 18,092,836 bytes。
+- **桌面 Chromium 业务验收：PASS** — 首页、六个产品卡片、价格估算、12 张图片、完整预览、帮助页、Basic Auth 和真实 PNG 打印均通过。
+- **Image Conversion：PASS** — 独立全新实例中完成 Web 入口发现、命令注入、wizard 身份验证和精确 User Flag 获取。
+- **Maintenance Path：PASS** — 独立全新实例中完成 Web foothold、sudo SETENV 枚举、维护脚本检查、PATH Hijacking、UID 0 和精确 Root Flag 获取；不读取或依赖 User Flag。
+- **Photobomb 综合题：PASS** — 第三个独立全新实例中完整取得 User 与 Root 两枚精确 Flag。
+- **资源观测：PASS** — 三个攻击场景的目标运行内存约 25.39–25.60 MiB、10 PIDs；目标限制为 192 MiB / 128 PIDs。
+- **Lab 镜像构建与健康检查：PASS** — [#49007333688](https://github.com/10010100111000/AttackBoxModule/actions/runs/49007333688)。
+- **独立 Challenge E2E 与浏览器验收：PASS** — [#49007333619](https://github.com/10010100111000/AttackBoxModule/actions/runs/49007333619)。
+
+中间一次 CI 尝试发现 Flag 值未导出到后续攻击步骤，导致测试端收到空值。已在提交 \`8bdfea02c6730624a3eb10959538233bd090a783\` 修复 \`GITHUB_OUTPUT\`，最终上述完整 E2E 成功。该失败是测试工作流变量传递问题，不是靶机攻击链失败。
+
+## 已知限制
+
+Docker 构建仍从 Picsum 获取 seeded 替代图片；图片并非原题原始照片，且目前未逐张固定 SHA-256 与摄影者元数据。README 已明确记录该重建差异。该项不影响本次攻击链、Flag 或业务验收结果。
 
 ## 当前结论
 
-**Photobomb 的三份玩家 Writeup 已补齐，Challenge 元数据、Flag 同步器和独立 E2E 工作流也已修订。** 后审查仍未结项；在最新 GitHub Actions 成功验证 Docker、浏览器和三个独立初始状态攻击场景之前，不创建正式交付 PR、不合并。
+**Photobomb 后审查通过。** 三道 Challenge 均有从初始状态开始的独立玩家 Writeup，三条独立攻击路径和桌面业务验收均已通过 GitHub Actions。PR [#289](https://github.com/10010100111000/AttackBoxModule/pull/289) 已准备好供审阅，当前未合并。
