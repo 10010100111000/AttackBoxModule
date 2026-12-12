@@ -36,7 +36,7 @@ hint: 对比用户列表中的账户名称与密码属性，并确认哪条记�
 title: User Flag
 kind: flag
 prompt: |
-  恢复业务账户对应的 Linux 登录凭据，通过 SSH 登录目标主机，并提交该用户主目录中 \`user.txt\` 的完整 Flag。
+  恢复业务账户对应的 Linux 登录凭据，通过 SSH 登录目标主机，并提交该用户主目录中 `user.txt` 的完整 Flag。
 answer: "TTP{hgbqh6etktab5ixl}"
 match: trim
 hint: 取得口令后，使用大小写完全一致的账户名称验证 SSH 登录。
