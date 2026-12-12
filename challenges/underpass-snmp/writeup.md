@@ -32,14 +32,7 @@ SNMPv2-MIB::sysName.0 = STRING: UnDerPass.internal is the only daloRADIUS server
 
 ## 2. 发现并访问 daloRADIUS
 
-HTTP 首页是 Apache 默认页面。结合刚才得到的应用线索，检查对应目录：
-
-~~~bash
-$ curl -i "http://$TARGET_IP/daloradius/"
-HTTP/1.1 403 Forbidden
-~~~
-
-403 说明该目录存在，但服务器不允许列出目录内容。继续访问 Operator 登录页面：
+HTTP 首页是 Apache 默认页面。结合刚才得到的应用线索，检查 daloRADIUS 的常见部署路径，并访问 Operator 登录页面：
 
 ~~~bash
 $ TARGET="http://$TARGET_IP"
