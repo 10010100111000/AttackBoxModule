@@ -37,3 +37,10 @@
 ## 最终结论
 
 **人工源码与玩家内容复审：PASS。** 现有单实例真实浏览器 E2E：PASS。Challenge 头部、Tag、客观 Quiz、Flag/Manifest 一致性及从初始状态可跟随的操作型 Writeup 已补齐。回调网络在生产 Lab 网络中的可达性仍需平台/Worker 集成验收；不将其描述为已验证。
+
+
+## Flag 生成器兼容性修正（2026-12-12）
+
+- 新增两道 kind: question 后，Alert 原 Flag 生成器仍将整个 Challenge 中所有 answer 行都视为 Flag 答案，导致 PR E2E 在 Flag 生成阶段失败（#48986671755，错误：expected exactly one Alert Challenge answer, found 3）。这不是靶机运行链失败，而是生成器未适配多个 Guided Questions 的缺陷。
+- 已修复 scripts/generate_alert_release.py：先识别独立 quiz block，只在唯一 kind: flag 区块中更新 answer，并验证该区块恰好有一个 answer；不再改写 Question 答案。
+- 修复后的专用 Alert E2E 已重新触发（#48987164721），当前待运行。只有该工作流成功后，才将本 PR 的 Flag 生命周期/Challenge 一致性视为最终通过。本轮不重跑生产 Worker 或部署。
