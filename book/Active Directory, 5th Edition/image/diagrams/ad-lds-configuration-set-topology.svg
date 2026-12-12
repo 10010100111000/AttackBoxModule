@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="590" viewBox="0 0 1160 590" role="img" aria-labelledby="title desc">
+<title id="title">AD LDS 实例、配置集和应用程序分区</title>
+<desc id="desc">两个实例加入同一配置集并共享配置和架构命名上下文。应用程序分区 A 在两个实例间复制，应用程序分区 B 只在其中一个实例承载。另一个实例属于独立配置集，不与前两者共享数据。</desc>
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#52667a"/></marker></defs>
+<rect width="1160" height="590" rx="18" fill="#ffffff"/>
+<g font-family="'Noto Sans CJK SC','Microsoft YaHei',Arial,sans-serif" fill="#182b3d">
+<text x="34" y="42" font-size="27" font-weight="700">AD LDS 的实例、配置集和应用程序分区</text>
+<text x="34" y="72" font-size="17" fill="#52667a">实例是运行单位；配置集决定哪些实例共享配置和架构；应用程序分区可以选择性复制。</text>
+<path d="M34 92H1126" stroke="#dce5ed" stroke-width="2"/>
+<rect x="32" y="116" width="760" height="354" rx="14" fill="#f7fafc" stroke="#557ca5" stroke-width="2"/>
+<text x="54" y="148" font-size="21" font-weight="700">配置集 A（Configuration Set A）</text>
+<rect x="58" y="174" width="326" height="260" rx="12" fill="#e8f0f8" stroke="#557ca5" stroke-width="1.8"/>
+<text x="221" y="205" text-anchor="middle" font-size="20" font-weight="700">服务器 A · 实例 A1</text>
+<rect x="84" y="224" width="274" height="58" rx="8" fill="#ffffff" stroke="#557ca5"/><text x="221" y="260" text-anchor="middle" font-size="17">Configuration NC</text>
+<rect x="84" y="292" width="274" height="58" rx="8" fill="#ffffff" stroke="#557ca5"/><text x="221" y="328" text-anchor="middle" font-size="17">Schema NC</text>
+<rect x="84" y="360" width="274" height="58" rx="8" fill="#e5f2ec" stroke="#398267"/><text x="221" y="396" text-anchor="middle" font-size="17">Application NC A + B</text>
+<rect x="440" y="174" width="326" height="260" rx="12" fill="#e8f0f8" stroke="#557ca5" stroke-width="1.8"/>
+<text x="603" y="205" text-anchor="middle" font-size="20" font-weight="700">服务器 B · 实例 B1</text>
+<rect x="466" y="224" width="274" height="58" rx="8" fill="#ffffff" stroke="#557ca5"/><text x="603" y="260" text-anchor="middle" font-size="17">Configuration NC</text>
+<rect x="466" y="292" width="274" height="58" rx="8" fill="#ffffff" stroke="#557ca5"/><text x="603" y="328" text-anchor="middle" font-size="17">Schema NC</text>
+<rect x="466" y="360" width="274" height="58" rx="8" fill="#e5f2ec" stroke="#398267"/><text x="603" y="396" text-anchor="middle" font-size="17">Application NC A</text>
+<path d="M384 253H440M384 321H440" stroke="#52667a" stroke-width="2" stroke-dasharray="6 5"/>
+<path d="M384 389H440" stroke="#398267" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="412" y="240" text-anchor="middle" font-size="14" fill="#52667a">复制</text>
+<text x="412" y="308" text-anchor="middle" font-size="14" fill="#52667a">复制</text>
+<text x="412" y="376" text-anchor="middle" font-size="14" fill="#398267">选择性</text>
+<rect x="830" y="116" width="298" height="354" rx="14" fill="#f7fafc" stroke="#8063a8" stroke-width="2"/>
+<text x="852" y="148" font-size="21" font-weight="700">独立配置集 B</text>
+<rect x="856" y="174" width="246" height="260" rx="12" fill="#f1ebf8" stroke="#8063a8" stroke-width="1.8"/>
+<text x="979" y="205" text-anchor="middle" font-size="20" font-weight="700">服务器 C · 实例 C1</text>
+<rect x="878" y="224" width="202" height="58" rx="8" fill="#ffffff" stroke="#8063a8"/><text x="979" y="260" text-anchor="middle" font-size="17">Configuration NC</text>
+<rect x="878" y="292" width="202" height="58" rx="8" fill="#ffffff" stroke="#8063a8"/><text x="979" y="328" text-anchor="middle" font-size="17">Schema NC</text>
+<rect x="878" y="360" width="202" height="58" rx="8" fill="#ffffff" stroke="#8063a8"/><text x="979" y="396" text-anchor="middle" font-size="17">Application NC C</text>
+<text x="979" y="455" text-anchor="middle" font-size="15" fill="#8063a8">与配置集 A 不复制</text>
+<rect x="32" y="492" width="1096" height="68" rx="12" fill="#fff8e9" stroke="#c49a48" stroke-width="1.5"/>
+<text x="580" y="520" text-anchor="middle" font-size="18" font-weight="700">记住三个关系</text>
+<text x="580" y="544" text-anchor="middle" font-size="16">同一配置集共享 Configuration NC 和 Schema NC；Application NC 可以只复制到部分实例；不同配置集相互独立。</text>
+</g></svg>
