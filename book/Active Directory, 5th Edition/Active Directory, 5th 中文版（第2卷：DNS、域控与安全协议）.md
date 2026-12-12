@@ -2995,6 +2995,10 @@ Microsoft 提供了用于枚举颁发策略和建立策略到通用安全组映�
 | 组托管服务账户（Group Managed Service Account，gMSA） | 多台获授权的域成员计算机 | 域控制器管理密码，获授权主机自动检索 |
 | 委派托管服务账户（Delegated Managed Service Account，dMSA） | 与指定机器身份关联的服务主机 | Windows Server 2025 引入；身份验证与机器身份绑定 |
 
+> **版本说明**：原书第五版（2013 年）将 MSA/gMSA 的默认密码轮换周期概括为 90 天。Microsoft 的 Windows Server 2012 gMSA 文档已明确将默认值列为 30 天，当前 Microsoft Learn 也沿用这一默认值。因此，本章按 30 天说明 gMSA 的默认轮换周期；如果创建账户时显式设置 `ManagedPasswordIntervalInDays`，则以该设置为准。
+>
+> 参考：[Microsoft：Getting Started with Group Managed Service Accounts（Windows Server 2012）](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-R2-and-2012/jj128431%28v%3Dws.11%29)、[Microsoft：Service Accounts in Windows Server](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-service-accounts)。
+
 sMSA 随 Windows Server 2008 R2 引入，适合只在一台服务器上运行的服务。Windows Server 2012 引入的 gMSA 扩展了这一模型，使同一服务身份可以供多台获授权主机使用，因此适用于负载均衡或服务器场。dMSA 则是 Windows Server 2025 引入的另一种身份模型，不能简单视为 gMSA 的新版本；具体机制和迁移限制见本节后文。
 
 > **注意**：Windows Failover Cluster 本身不支持将 gMSA 用作集群服务账户。不过，运行在 Cluster Service 之上的独立 Windows 服务、IIS 应用程序池或计划任务，在相应服务类型支持 MSA 的前提下，可以使用 gMSA 或 sMSA。
