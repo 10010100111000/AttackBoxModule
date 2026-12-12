@@ -942,7 +942,7 @@ Windows Server 2003 SP1 及更高版本的 AD DS 包含 USN 回滚检测机制�
 
 #### 虚拟化安全还原
 
-随着虚拟化技术日益普及，显然 Active Directory 不能在常见虚拟化场景中面临重大挑战。为了支持虚拟化，Windows Server 2012 及更高版本的域控制器（Domain Controller，DC）支持*虚拟机生成标识符（Virtual Machine Generation ID，VMGenID）*。VMGenID 是由底层虚拟化平台提供给来宾操作系统的标识符，用于指示虚拟机是否发生了可能影响状态一致性的重大变化。
+为降低虚拟机状态回退对 AD DS 的影响，Windows Server 2012 及更高版本的虚拟化域控制器支持*虚拟机生成标识符（Virtual Machine Generation ID，VMGenID）*。VMGenID 由底层虚拟化平台提供给来宾操作系统，用于识别可能影响虚拟机状态一致性的重大变化。
 
 > **注意**：原书出版时，VMGenID 支持主要由 Windows Server 2012 Hyper-V 提供。此后，其他虚拟化平台也陆续加入相关支持。实际部署时，应确认所使用的 Hypervisor 版本是否向来宾正确提供 VMGenID，以及该功能是否包含在厂商对虚拟化 DC 的支持范围内。
 
@@ -964,7 +964,7 @@ VMGenID 的目标是检测可能使虚拟机状态回退或产生分叉的操作
 >
 > 生成 ID 更改发生在虚拟机执行了会改变其状态世代的操作之后，例如恢复快照、导入或复制虚拟机，以及某些故障转移操作。检测到变化后，Active Directory 域服务（Active Directory Domain Services，AD DS）会重置 DC 的 Invocation ID，并执行相应的虚拟化保护流程。对于支持 VMGenID 的 Windows Server 2012 及更高版本 DC，受支持的 Hypervisor 快照恢复可以触发这些保护措施，避免传统 USN 回滚；但快照不应取代系统状态备份，也不能替代正式的 AD DS 灾难恢复流程。
 
-Active Directory 会在内存中保存当前 VMGenID，并将其记录在数据库中的非复制属性 `msDS-GenerationId` 中。DC 在启动期间以及提交目录数据库更改之前，会将保存的值与 Hypervisor 提供的当前 VMGenID 进行比较。如果检测到值发生变化，域控制器会执行以下保护步骤：
+Active Directory 会在内存中保存当前 VMGenID，并将其记录在数据库中的非复制属性 `msDS-GenerationID` 中。DC 在启动期间以及提交目录数据库更改之前，会将保存的值与 Hypervisor 提供的当前 VMGenID 进行比较。如果检测到值发生变化，域控制器会执行以下保护步骤：
 
 1. 重置域控制器的 Invocation ID，使恢复后的数据库被视为新的复制世代。
 2. 丢弃原有 RID 池，避免恢复后重新分配旧 RID。
