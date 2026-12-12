@@ -7,11 +7,7 @@ level: easy
 lab: chemistry
 ---
 
-Chemistry CIF Analyzer 用于上传、保存并分析 Crystallographic Information File（CIF）。用户可以创建账户、管理自己的结构文件，并查看晶体组成、晶格参数和空间群信息。
-
-请从公开 Web 应用开始，检查 CIF 文件从上传到解析的完整处理流程，取得应用主机上的用户访问权限，并提交对应 Flag。
-
-**访问入口：** http://靶机IP:5000/
+Chemistry 的研究人员通过 CIF Analyzer 上传和分析晶体结构文件。请核对文件处理服务的权限，提交应用主机用户阶段的 Flag。
 
 ~~~quiz
 title: CIF Analyzer Web Foothold

@@ -4,16 +4,12 @@ tags:
   - Command Injection
   - Path Traversal
   - SSH
-summary: 从 CIF Analyzer 的普通用户立足点开始，检查本机服务、SSH 转发与内部监控站点。
+summary: 研究团队希望确认晶体分析服务与主机监控系统能否各自独立运行。
 level: easy
 lab: chemistry
 ---
 
-Chemistry 主机的 CIF Analyzer 和系统监控服务承担不同工作。本题接续应用阶段，请继续核对普通用户与系统维护服务之间的访问边界，完成系统管理员阶段的验证。
-
-本挑战包含两个递进阶段：先取得 rosa 用户权限，再取得 Root 权限。两个阶段使用同一台靶机。
-
-**访问入口：** http://靶机IP:5000/
+实验室用 CIF Analyzer 处理晶体结构资料，由运维团队监控服务器状态。请审查两项工作涉及的账户权限，分别提交普通用户和系统管理员的 Flag。
 
 ~~~quiz
 title: 取得 rosa 用户访问
