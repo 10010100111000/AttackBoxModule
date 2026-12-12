@@ -5,7 +5,7 @@ tags:
   - File Upload
   - Credential Reuse
   - Sudo
-summary: 从企业门户的公开服务开始，调查访问控制、账户边界与主机权限配置，完成一次完整的系统安全评估。
+summary: 从企业门户的公开服务开始，调查访问控制、账户边界与主机权限配置，取得 User Flag 和 Root Flag。
 level: easy
 lab: base
 ---
@@ -34,7 +34,7 @@ prompt: |
   暴露的 Vim 交换文件使用什么扩展名？
 answer: ".swp"
 hint: |
-  查看 /login/ 目录中的文件名。
+  观察登录目录列表中的临时文件命名特征。
 match: trim
 ~~~
 
@@ -45,7 +45,7 @@ prompt: |
   在 PHP 7.2 中，strcmp() 收到数组参数而不是字符串时返回什么值？
 answer: "NULL"
 hint: |
-  注意该版本对参数类型不匹配的处理，以及调用方使用的比较运算符。
+  从 PHP 响应头确认运行时版本，再查阅 strcmp() 对非字符串参数的处理；注意调用方使用的是宽松比较。
 match: trim
 ~~~
 
@@ -56,7 +56,7 @@ prompt: |
   上传处理程序将文件保存到哪个 Web 路径？
 answer: "/_uploaded/"
 hint: |
-  检查 upload.php 中构造目标文件路径的代码。
+  上传文件后，使用目录枚举工具检查站点是否出现新的公开目录。较短的字典可能遗漏以下划线开头的目录。
 match: trim
 ~~~
 
@@ -72,7 +72,7 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 获取用户权限 Flag
+title: 获取 User Flag
 kind: flag
 prompt: |
   完成 Web 初始访问并取得普通用户阶段的 Flag，提交完整值。
@@ -116,7 +116,7 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 获取系统最高权限 Flag
+title: 获取 Root Flag
 kind: flag
 prompt: |
   完成主机本地权限提升，提交系统最高权限阶段的完整 Flag。
