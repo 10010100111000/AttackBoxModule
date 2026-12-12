@@ -8,27 +8,27 @@ summary: Active Directory（第5版·第1卷），系统阐述Active Directory�
 
 ### 1.1. Microsoft NOS 的演进
 
-*网络操作系统*( Network Operating System )，简称“NOS”，是指这样一种网络环境：用户、组和计算机账户等各类资源集中存储于中央存储库中，由管理员统一管控，终端用户可进行访问。通常，NOS 环境由一台或多台提供 NOS 服务（如身份验证、授权和账户管理）的服务器，以及多个访问这些服务的终端用户组成。
+*网络操作系统*（Network Operating System，NOS）是指一种网络化的运行环境：用户、组和计算机账户等资源集中存储在由管理员管理、供终端用户访问的中央存储库中。典型的 NOS 环境由一台或多台服务器组成，负责提供身份验证、授权和账户管理等服务；终端用户通过这些服务访问网络资源。
 
-Microsoft 首个集成化的 NOS 环境随 Windows NT 3.0 于 1990 年发布，它融合了 LAN Manager 协议和 OS/2 操作系统的诸多特性。此后八年，NT NOS 逐步演进，直至 1997 年 Active Directory 首次以 Beta 版本形式发布。
+Microsoft 的首个集成式 NOS 环境于 1990 年随 Windows NT 3.0 发布，其中融合了 LAN Manager 协议和 OS/2 操作系统的多项特性。此后，NT NOS 在接下来的八年中逐步演进，直到 Active Directory 于 1997 年首次以 Beta 版形式发布。
 
-在 Windows NT 中，引入了“域（domain）”的概念，提供了一种基于 ==管理 和 安全边界== 对资源进行分组的方式。NT 域为扁平结构，对象数量上限约为 40,000 个（包括用户、组和计算机）。对于大型组织而言，这一限制迫使域结构设计不得不划分出人为的边界。此外，域往往还受到地理范围的制约，因为域控制器( Domain Controller ，DC)——即为终端用户提供 NOS 服务的服务器——之间的数据复制在高延迟或低带宽链路上表现不佳。NT NOS 的另一个重大问题是管理委派，在域级别通常呈现为全有或全无的模式。
+Windows NT 引入了“域（domain）”这一概念，用于按照管理边界和安全边界对资源进行分组。NT 域采用扁平结构，对象数量上限约为 40,000 个，包括用户、组和计算机。对于大型组织，这一限制会迫使管理员在域结构设计中划分出一些人为边界。域的范围也常受到地理位置限制：域控制器（Domain Controller，DC）负责向终端用户提供 NOS 服务，而域控制器之间的数据复制在高延迟或低带宽链路上表现不佳。NT NOS 还存在一个重要问题：域级别的管理委派通常是“全有或全无”的，难以精细地分配管理权限。
 
-Microsoft 充分认识到这些局限性，也深知需要将 NOS 模型重新架构为更具可扩展性和灵活性的方案。于是，它将目光投向了基于 LDAP 的目录服务，将其视为可能的解决之道。
+Microsoft 清楚地认识到这些局限，也意识到必须重新设计 NOS 模型，使其具备更好的可扩展性和灵活性。因此，Microsoft 开始关注基于 LDAP 的目录服务，并将其视为解决这些问题的一种可能方案。
 
 #### 目录服务简史
 
-一般来说，*目录服务( Directory Service )*是可供多个应用程序或用户使用的网络、应用程序或 NOS 信息存储库。根据这一定义，Windows NT NOS 也是一种目录服务。事实上，目录有多种不同类型，包括互联网白页、电子邮件系统，甚至域名系统( Domain Name System ,DNS)。尽管这些系统各自都具有目录服务的特征，但 X.500 和轻型目录访问协议( Lightweight Directory Access Protocol ,LDAP)定义了实现和访问真正目录服务的标准。
+从广义上说，目录服务（Directory Service）是供多个应用程序或用户共同使用的信息存储库，其中可以保存网络、应用程序或 NOS 相关信息。按这一宽泛定义，Windows NT NOS 也属于目录服务。目录服务的形式并不局限于传统目录服务器：互联网黄页、电子邮件系统，甚至域名系统（Domain Name System，DNS）都具有目录服务的某些特征。不过，X.500 和轻型目录访问协议（Lightweight Directory Access Protocol，LDAP）为目录服务的实现和访问提供了标准。
 
-1988 年，国际电信联盟( International Telecommunication Union ,ITU)和国际标准化组织( International Organization for Standardization ,ISO)共同制定了一系列有关目录服务的标准，这些标准后来被称为 X.500。尽管 X.500 被证明是构建目录的良好模型，并围绕高级操作和安全性提供了大量功能，但实现能够利用它的客户端却很困难。原因之一是 X.500 基于开放系统互连( Open System Interconnection ,OSI)协议栈，而不是已成为互联网标准的 TCP/IP。X.500 目录访问协议( Directory Access Protocol ,DAP)非常复杂，并实现了许多大多数客户端根本不需要的功能。这阻碍了其大规模采用。正因如此，由密歇根大学牵头的一个小组开始开发一种“轻量级”X.500 访问协议，使 X.500 更易于使用。
+1988 年，国际电信联盟（International Telecommunication Union，ITU）与国际标准化组织（International Organization for Standardization，ISO）联合制定了一系列目录服务标准，后来统称为 X.500。X.500 为目录结构设计提供了良好的模型，也支持许多高级操作和安全功能；但客户端要完整实现并使用这些功能并不容易。其中一个原因是，X.500 建立在开放系统互连（Open Systems Interconnection，OSI）协议栈之上，而不是当时已成为互联网主流的 TCP/IP。X.500 的目录访问协议（Directory Access Protocol，DAP）也相当复杂，包含许多大多数客户端并不需要的功能，因此难以得到广泛采用。为降低客户端实现和使用目录服务的门槛，密歇根大学牵头的团队开始开发一种面向 X.500 的轻量级访问协议。
 
-轻型目录访问协议( Lightweight Directory Access Protocol ,LDAP)的第一个版本于 1993 年作为请求意见稿( Request for Comments ,RFC) [1487](http://www.ietf.org/rfc/rfc1487.txt) 发布，但由于 X.500 提供的许多功能尚不具备，它一直未能真正普及。直到 1995 年 LDAPv2 作为 RFC 1777 发布，LDAP 才开始流行起来。在 LDAPv2 之前，LDAP 主要用作 X.500 服务器之间的网关。简化客户端与 LDAP 网关交互，由网关转换请求并将其提交到 X.500 服务器。密歇根大学团队认为，如果 LDAP 能够提供大多数客户端所需的大部分功能，就可以省去中间环节（网关），并开发支持 LDAP 的目录服务器。该目录服务器可以使用 X.500 的许多概念（包括数据模型），但会舍弃因实现众多功能而产生的全部额外开销。因此，密歇根大学团队于 1995 年末发布了首个 LDAP 目录服务器，它成为后来许多目录服务器的基础。
+轻型目录访问协议（Lightweight Directory Access Protocol，LDAP）的第一个版本于 1993 年以 RFC 1487 的形式发布。由于当时的 LDAP 尚未提供 X.500 的许多功能，因此最初并未广泛普及。1995 年发布的 RFC 1777 定义了 LDAPv2，此后 LDAP 才逐渐得到广泛采用。在 LDAPv2 之前，LDAP 主要作为访问 X.500 目录服务器的网关协议：客户端向 LDAP 网关发送请求，由网关将请求转换为 X.500 服务器能够处理的形式，再转发给服务器。密歇根大学团队认为，如果 LDAP 本身能够提供大多数客户端实际需要的功能，就可以省去这一中间网关，直接开发支持 LDAP 的目录服务器。这样的服务器仍可沿用 X.500 的许多概念（包括其数据模型），同时避免实现大量客户端并不需要的复杂功能。1995 年末，密歇根大学团队发布了第一个 LDAP 目录服务器，为后来的许多目录服务器奠定了基础。
 
-1997 年，RFC 2251 描述了 LDAP 规范的最后一次重大更新 LDAPv3。它提供了若干新功能，使 LDAP 足够健壮和可扩展，适合大多数供应商实现。此后，Netscape、Sun、Novell、IBM、OpenLDAP 基金会和 Microsoft 等公司纷纷开发了基于 LDAP 的目录服务器。最近，RFC 3377 发布，其中列出了所有主要 LDAP RFC。有关 Microsoft 的 LDAPv3 实现与符合性白皮书，请参阅[此网站](http://bit.ly/11k4B38)。
+1997 年发布的 RFC 2251 定义了 LDAPv3，并引入了多项新功能，使 LDAP 更加健壮、可扩展，也更适合不同厂商实现。此后，Netscape、Sun、Novell、IBM、OpenLDAP 基金会和 Microsoft 等组织陆续开发了基于 LDAP 的目录服务器。随后发布的 RFC 3377 汇总了当时 LDAPv3 的主要规范。有关 Microsoft LDAPv3 实现及其符合性白皮书的信息，可参阅[Microsoft 的相关白皮书](http://bit.ly/11k4B38)。
 
 ### 1.2. 总结
 
-现在，我们已经简要介绍了 Active Directory 的起源，接下来就请继续阅读，深入了解 Active Directory。在本书的其余部分，我们将帮助您快速掌握成功支持 Active Directory 以及设计有效 Active Directory 实施方案所需的知识。
+至此，我们已经回顾了 Active Directory 的发展背景。接下来的章节将进一步介绍其目录结构、核心组件、管理方式和设计原则，帮助读者掌握支持和规划 Active Directory 环境所需的基础知识。
 
 ---
 
