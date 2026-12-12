@@ -51,7 +51,7 @@ daloRADIUS
 
 ~~~bash
 $ curl -sS -b cookies.txt "$BASE/mng-list-all.php" -o users.html
-$ grep -oE '.{0,120}svcMosh.{0,300}' users.html
+$ grep -n -A15 -B3 'svcMosh' users.html
 ~~~
 
 关键记录：
