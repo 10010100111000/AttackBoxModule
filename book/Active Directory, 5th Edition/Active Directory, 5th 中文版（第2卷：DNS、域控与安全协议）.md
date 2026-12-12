@@ -3114,7 +3114,7 @@ Register-ScheduledTask -TaskName "Scheduled Batch" `
 
 图 10-14. 本地安全策略编辑器
 
-参考：[Microsoft：Manage group Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/manage-group-managed-service-accounts)、[Create a Key Distribution Service (KDS) Root Key](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/create-the-key-distribution-services-kds-root-key)、[New-ADServiceAccount](https://learn.microsoft.com/en-us/powershell/module/activedirectory/new-adserviceaccount?view=windowsserver2025-ps)。
+参考：[Microsoft：Getting Started with Group Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/security/group-managed-service-accounts/getting-started-with-group-managed-service-accounts)、[Manage group Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/manage-group-managed-service-accounts)、[Create a Key Distribution Service (KDS) Root Key](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/create-the-key-distribution-services-kds-root-key)、[Add-KdsRootKey](https://learn.microsoft.com/en-us/powershell/module/kds/add-kdsrootkey?view=windowsserver2025-ps)、[New-ADServiceAccount](https://learn.microsoft.com/en-us/powershell/module/activedirectory/new-adserviceaccount?view=windowsserver2025-ps)。
 
 #### Windows Server 2025：委派托管服务账户（dMSA）
 
