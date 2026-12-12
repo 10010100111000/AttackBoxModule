@@ -11,6 +11,14 @@ $ read -r -p 'Target IP: ' TARGET_IP
 $ nmap -sC -sV -p- "$TARGET_IP"
 ~~~
 
+扫描结果中的关键端口摘录：
+
+~~~text
+PORT      STATE SERVICE
+80/tcp    open  http
+2222/tcp  open  ssh
+~~~
+
 当前靶机开放 HTTP TCP 80 和 SSH TCP 2222。SSH 禁用密码与键盘交互认证，本题不依赖 SSH 登录。
 
 ~~~bash
@@ -29,10 +37,18 @@ Don't Bug Me!
 $ ffuf -w /usr/share/wordlists/dirb/common.txt:FUZZ -u "http://$TARGET_IP/FUZZ/" -ic
 ~~~
 
+目录枚举中应注意 cgi-bin 这一结果。目录响应可能为 403；当前健康检查允许目录请求返回 403 或 404，因此不要把目录列表失败当作脚本不存在。
+
 重点观察 cgi-bin。当前目录不允许列出文件，可能返回 403；这只说明目录列表被禁止，不代表目录内的脚本无法访问。
 
 ~~~bash
 $ ffuf -w /usr/share/wordlists/dirb/small.txt:FUZZ -u "http://$TARGET_IP/cgi-bin/FUZZ.sh" -ic
+~~~
+
+命中项为：
+
+~~~text
+user    [Status: 200]
 ~~~
 
 当前目标中能发现 user.sh。用普通 GET 请求确认它确实是动态 CGI，而不是静态页面：
