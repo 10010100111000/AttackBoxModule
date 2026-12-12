@@ -1175,48 +1175,42 @@ RODC 常见的部署场景主要有两种。
 
 密码复制策略（Password Replication Policy，PRP）就是为了解决这一问题。PRP 用于指定哪些用户和计算机账户的密码可以缓存在 RODC 上，以及哪些账户的密码绝对不能缓存。
 
-PRP 通过 RODC 计算机账户上的四个多值属性进行配置：
+PRP 的允许与拒绝规则保存在 RODC 计算机对象的两个多值属性中：
 
-- **`msDS-RevealOnDemandGroup`**
+- **`msDS-RevealOnDemandGroup`**：保存允许其密码按需复制到该 RODC 的用户或安全组，通常称为*允许列表（Allowed List）*。
+- **`msDS-NeverRevealGroup`**：保存明确禁止向该 RODC 复制密码的用户或安全组，通常称为*拒绝列表（Denied List）*。
 
-  保存允许 RODC 缓存密码的主体列表，通常称为*允许列表（Allowed List）*。
+此外，RODC 计算机对象还提供用于查看缓存和身份验证历史的列表：
 
-- **`msDS-NeverRevealGroup`**
+- **`msDS-RevealedList`**：显示已向该 RODC 复制过秘密的安全主体，通常称为*已透露列表（Revealed List）*。
+- **`msDS-AuthenticatedToAccountlist`**：显示曾经通过该 RODC 完成身份验证的用户或计算机账户，也称为 Authenticated To 列表或 *Auth-2 列表*。
 
-  保存绝不允许 RODC 缓存密码的主体列表，通常称为*拒绝列表（Denied List）*。
-
-- **`msDS-RevealedList`**
-
-  保存当前密码已经缓存在该 RODC 上的主体列表，通常称为*已透露列表（Revealed List）*。
-
-- **`msDS-AuthenticatedAtDC`**
-
-  保存已经通过该 RODC 完成身份验证的主体列表，也称为 Authenticated To 列表或 *Auth-2 列表*。
+需要区分 `msDS-AuthenticatedToAccountlist` 与 `msDS-AuthenticatedAtDC`：后者是用户和计算机对象上的正向链接属性，记录该账户曾经在哪些 RODC 上完成身份验证；前者是 RODC 对象上的反向链接。它们不是两个可以互换的属性。参见 [MS-ADTS：msDS-AuthenticatedAtDC](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/092d1e38-6b1f-4a75-beaf-5e2a2a11dd81)。
 
 在域中部署第一台 RODC 时，Active Directory 还会添加两个内置组：
 
 - *Allowed RODC Password Replication Group*
 - *Denied RODC Password Replication Group*
 
-默认情况下，允许组会加入 `msDS-RevealOnDemandGroup`，拒绝组会加入 `msDS-NeverRevealGroup`。允许组默认没有成员，而拒绝组包含多个成员：
+默认情况下，*Allowed RODC Password Replication Group* 会加入 `msDS-RevealOnDemandGroup`，*Denied RODC Password Replication Group* 会加入 `msDS-NeverRevealGroup`。允许组默认没有成员；拒绝组默认包含以下高权限组或账户：
 
 - Cert Publishers
 - Domain Admins
 - Enterprise Admins
 - Enterprise Domain Controllers
 - Enterprise Read-Only Domain Controllers
+- Group Policy Creator Owners
 - Schema Admins
-- `krbtgt` 账户
+- 域级 `krbtgt` 账户
 
-此外，以下组也会默认加入 `msDS-NeverRevealGroup`：
+此外，RODC 的默认拒绝策略还会单独拒绝以下内置组：
 
 - Account Operators
 - Administrators
 - Backup Operators
-- Denied RODC Password Replication Group
 - Server Operators
 
-这些组通常包含高度受信任的账户，不应冒险将其密码缓存在 RODC 上。因此，不建议从默认拒绝组或 `msDS-NeverRevealGroup` 中移除这些组。
+这几项默认拒绝设置与 *Denied RODC Password Replication Group* 的成员列表是两个层次，不应混为一谈。评估有效策略时，应同时检查允许列表、拒绝列表及其嵌套组成员关系。**拒绝规则优先于允许规则**：即使某个账户通过组嵌套进入允许列表，只要它也属于拒绝列表，就不能将其密码复制到 RODC。不要为了方便而移除这些默认拒绝项。参见 [Microsoft Learn：Install a Windows Server RODC](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/rodc/install-a-windows-server-2012-active-directory-read-only-domain-controller--rodc---level-200-)。
 
 还需要注意，RODC 为客户端签发 Kerberos 服务票据时，可能需要在本地缓存相关用户和计算机账户的密码。因此，规划密码缓存时不能只考虑用户账户，还要考虑计算机账户，以及 RODC 所在站点中的服务器和其他计算机上使用的服务账户。
 
@@ -1301,9 +1295,9 @@ Active Directory 用户和计算机（Active Directory Users and Computers，ADU
 
 首先需要了解 RODC 与可写域控制器之间的一项重要区别：**每台 RODC 都拥有独立的 `krbtgt` 账户**。
 
-域级别的 `krbtgt` 账户凭据用于加密 Kerberos 票据。如果攻击者获得该凭据，就可能对域安全造成严重影响。因此，每台 RODC 都会拥有一个单独的 `krbtgt` 账户，命名格式为 `krbtgt_<编号>`，其中编号是唯一值。RODC 只在本地保存其专属 `krbtgt` 账户的密码，而可写域控制器会在数据库中保存每台 RODC 对应的 `krbtgt` 密码。
+KDC 使用 `krbtgt` 账户派生的密钥加密票据授予票据（TGT）。如果所有 RODC 都共用域级别的 `krbtgt` 密钥，一台被攻陷的 RODC 就可能威胁整个域。因此，AD 会为每台 RODC 创建独立的 `krbtgt_<编号>` 账户和密钥。RODC 使用自己的密钥签发本地 TGT；可写 DC 则持有各台 RODC 对应的账户信息，以便验证由这些 RODC 签发的 TGT。
 
-要确定某台 RODC 对应的 `krbtgt` 账户，可以查看 RODC 计算机账户上的 `msDS-KrbTgtLink` 属性，或者查看 `krbtgt` 账户上的 `msDS-krbTgtLinkBL` 属性。
+要确定某台 RODC 对应的 `krbtgt` 账户，可以查看 RODC 计算机对象上的 `msDS-KrbTgtLink` 属性，或查看对应 `krbtgt_<编号>` 对象的反向链接属性。参见 [Microsoft Learn：Active Directory Accounts — RODC and KRBTGT](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-default-user-accounts)。
 
 下面以图 9-24 中的网络拓扑为例：
 
@@ -1316,55 +1310,29 @@ Active Directory 用户和计算机（Active Directory Users and Computers，ADU
 
 图 9-24. 示例网络拓扑
 
-首先，假设计算机 *PC01* 需要向域进行身份验证。过程如下：
+先看计算机 *PC01* 首次通过 RODC 进行 Kerberos 身份验证的过程。假设 PC01 的计算机账户密码尚未缓存在 RODC01 上：
 
-1. *PC01* 联系 *RODC01*，并发送 Kerberos 身份验证服务请求，即 `KRB_AS_REQ`。
-2. *RODC01* 收到请求后，检查本地数据库，确认是否已经缓存 *PC01* 的密码。本例假设尚未缓存。
-3. 由于本地没有该密码，*RODC01* 必须联系 *RWDC01*，并将收到的 `KRB_AS_REQ` 转发给它。
-4. *RWDC01* 生成 Kerberos 身份验证服务响应（`KRB_AS_REP`），并将其返回给 *RODC01*。
-5. *RODC01* 将响应转发给 *PC01*，完成此次计算机身份验证。同时，*RWDC01* 会更新 *RODC01* 的 Auth-2 列表（`msDS-AuthenticatedAtDC`），将 *PC01* 加入其中。
+1. *PC01* 向 *RODC01* 发送 Kerberos 身份验证服务请求（`KRB_AS_REQ`）。
+2. *RODC01* 检查本地目录，发现没有 PC01 的凭据，因此将请求转发给可写域控制器 *RWDC01*。
+3. *RWDC01* 验证计算机账户，并生成 `KRB_AS_REP`。此时签发的 TGT 使用域级别 `krbtgt` 账户对应的密钥加密。
+4. *RODC01* 将 `KRB_AS_REP` 转发给 *PC01*。可写 DC 同时在 PC01 的 `msDS-AuthenticatedAtDC` 属性中记录本次认证所使用的 RODC；相应的 RODC 计算机对象反向链接 `msDS-AuthenticatedToAccountlist` 会反映这一认证关系。
+5. 身份验证成功后，*RODC01* 可以请求将 PC01 的密码复制到本地。*RWDC01* 会在可写端重新检查 PRP；只有策略允许时，才会将相应秘密复制到 RODC，并更新 RODC 的已透露列表。
 
-此时，*PC01* 已获得由域级别 `krbtgt` 账户签名的有效票据授予票据（Ticket-Granting Ticket，TGT）。完成上述步骤后，*RODC01* 还会尝试执行两个额外操作，以便在本地缓存 *PC01* 的密码：
+为什么必须由 RWDC 再次检查 PRP？因为设计上必须假设 RODC 可能已经遭到入侵。攻击者可能篡改 RODC 本地的策略或请求内容，试图将不应缓存的账户密码复制到本地。因此，最终的密码复制授权由可写 DC 根据目录中保存的策略作出，而不能只信任 RODC 自己的判断。
 
-6. *RODC01* 向 *RWDC01* 请求将 *PC01* 的凭据复制到本地。
-7. *RWDC01* 检查密码复制策略，确认是否允许 *RODC01* 缓存 *PC01* 的密码。如果允许，就将密码复制到 *RODC01*，并更新其已透露列表（`msDS-RevealedList`），将 *PC01* 加入其中。
+接下来，假设计算机 PC01 已经完成上述过程，用户 Brian 在该工作站上登录。此时 Brian 的密码尚未缓存在 RODC01 上：
 
-> **注意**：为什么 *RWDC01* 还要检查 PRP，而不是直接接受 RODC 的密码复制请求？因为设计上必须假设 RODC 已经遭到入侵。攻击者可能已经修改了 RODC 本地的密码复制策略，偷偷将其他账户加入允许列表。因此，最终的策略检查必须由可写域控制器执行。
+1. Brian 在 *PC01* 上输入凭据，客户端向 *RODC01* 发送针对 Brian 的 `KRB_AS_REQ`。
+2. *RODC01* 检查本地缓存，发现没有 Brian 的密码，于是将请求转发给 *RWDC01*。
+3. *RWDC01* 验证 Brian 的凭据，生成 `KRB_AS_REP`，并使用域级别 `krbtgt` 密钥加密 TGT。
+4. *RODC01* 将响应转发给 *PC01*。可写 DC 同时更新 Brian 对象上的 `msDS-AuthenticatedAtDC`，记录该账户通过 RODC01 完成身份验证。
+5. 身份验证成功后，RODC01 请求复制 Brian 的密码。RWDC 根据 PRP 再次判断是否允许缓存；如果允许，就复制相应秘密并更新 RODC 的已透露列表。
 
-接下来，来看用户 *Brian* 登录其工作站的过程。假设前面针对计算机 *PC01* 的七个步骤已经成功完成。
+此时，Brian 已经获得由域级别 `krbtgt` 密钥加密的 TGT。由于 RODC01 不持有域级别 `krbtgt` 密钥，因此无法自行解密这张 TGT。随后，当客户端发送包含该 TGT 的 `KRB_TGS_REQ` 请求服务票据时，RODC01 会识别出这张票据并非由自己的 `krbtgt` 账户签发，于是将 TGS 请求转发给 RWDC01。RWDC01 处理请求、生成 `KRB_TGS_REP`，再由 RODC01 转发给客户端。**RODC 不会因为刚刚缓存了 Brian 的密码，就把已经签发的域级别 TGT 改写成由本机 `krbtgt` 密钥加密的票据；它也不需要通过返回错误来强迫客户端重新执行 AS 交换。**
 
-1. Brian 在 *PC01* 上提供自己的凭据，*PC01* 随后向 *RODC01* 发送针对 Brian 的 `KRB_AS_REQ`。
-2. *RODC01* 检查本地数据库，确认 Brian 的密码是否已经缓存。本例假设尚未缓存。
-3. *RODC01* 联系 *RWDC01*，并转发收到的 `KRB_AS_REQ`。
-4. *RWDC01* 生成 `KRB_AS_REP`，并将其返回给 *RODC01*。
-5. *RODC01* 将响应转发给 *PC01*，完成 Brian 的身份验证请求。*RWDC01* 同时更新 *RODC01* 的 Auth-2 列表（`msDS-AuthenticatedAtDC`），将 Brian 加入其中。
+在后续身份验证中，如果 Brian 的密码仍然缓存在 RODC01 上，RODC01 就可以直接验证其凭据，并使用自己的专属 `krbtgt` 密钥签发新的 TGT。客户端之后提交这张由 RODC01 签发的 TGT 时，RODC01 能够在本地解密并处理后续 TGS 请求。若可写 DC 收到由 RODC 签发的 TGT，也可以根据票据中的 RODC 标识选择相应的 `krbtgt_<编号>` 密钥进行验证，因为这些 RODC 专属账户的信息会复制到可写 DC。
 
-此时，Brian 已获得由域级别 `krbtgt` 账户签名的有效 TGT。随后，*RODC01* 会再次执行前面介绍的密码复制步骤，尝试将 Brian 的密码缓存到本地。
-
-但此时 Brian 的登录过程还没有完成。他还需要获得访问 *PC01* 所需的 Kerberos 服务票据（Service Ticket）。当 *PC01* 向 *RODC01* 发送包含 Brian 的 TGT 的 `KRB_TGS_REQ` 时，问题就出现了：该 TGT 使用域级别的 `krbtgt` 账户加密，而这个账户的密码不会缓存在 RODC 上。因此，*RODC01* 无法解密该 TGT。
-
-接下来会发生以下过程：
-
-1. *PC01* 向 *RODC01* 发送 `KRB_TGS_REQ`，请求 Brian 访问 *PC01* 所需的服务票据。请求中包含前面获得的 Brian 的 TGT。
-2. *RODC01* 无法解密该 TGT，因为它使用域级别的 `krbtgt` 账户加密。
-3. *RODC01* 将 `KRB_TGS_REQ` 转发给 *RWDC01*，后者使用 `KRB_TGS_REP` 响应。
-4. *RODC01* 收到有效的 `KRB_TGS_REP` 后，并不会直接将其转发给 *PC01*，而是向 *PC01* 返回一个错误。
-
-   > **注意**：*RODC01* 返回的 Kerberos 错误会告知 *PC01*，Brian 的 TGT 已经过期。
-
-5. *PC01* 为 Brian 重新构造一个 `KRB_AS_REQ`，并将其发送给 *RODC01*。
-6. 此时，*RODC01* 已经缓存了 Brian 的密码，因此可以在本地生成新的 `KRB_AS_REP`，为 Brian 创建新的 TGT。这个新 TGT 使用 *RODC01* 自己的 `krbtgt` 账户加密，然后返回给 *PC01*。
-7. *PC01* 再次向 *RODC01* 发送 `KRB_TGS_REQ`，这次包含的是新 TGT。
-8. *RODC01* 能够解密新 TGT，并生成 `KRB_TGS_REP`，其中包含 Brian 访问 *PC01* 所需的服务票据。
-
-> **注意**：如果可写域控制器收到一张由 RODC 加密的 TGT，会发生什么？每台 RODC 对应的 `krbtgt` 账户都会复制到域中的所有可写域控制器，因此 RWDC 能够解密由 RODC 加密的 Kerberos 票据。TGT 头部包含未加密的信息，RWDC 可以据此判断应使用哪台 RODC 的 `krbtgt` 账户进行解密。
-
-完成上述步骤后，Brian 就可以正常使用 *PC01*。在之后的登录过程中，获取服务票据的流程会简单得多：
-
-1. *PC01* 向 *RODC01* 发送 `KRB_TGS_REQ`，请求 Brian 访问 *PC01* 所需的服务票据。请求中包含由 *RODC01* 加密的 Brian 的 TGT。
-2. *RODC01* 解密 TGT，并生成包含相应服务票据的 `KRB_TGS_REP`。
-
-这个过程说明了为什么必须同时规划用户密码和计算机密码的缓存。用户身份验证要成功，RODC 需要具备用户和计算机账户的相应凭据。如果其中任意一个密码没有缓存，就需要通过 WAN 联系可写域控制器。WAN 不可用时，用户登录就可能失败。
+这个过程说明了为什么必须同时规划用户密码和计算机密码的缓存。若希望 WAN 中断时，分支机构用户仍能完成本地身份验证，RODC 必须已经缓存用户账户以及该用户所使用工作站的计算机账户凭据。只缓存其中一方，并不能保证完整的登录流程在断网时仍可用。
 
 > **警告**：RODC 联系的可写域控制器必须运行 Windows Server 2008 或更高版本。如果环境中只有 Windows Server 2003 域控制器可用，登录请求就会失败。
 
