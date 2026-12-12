@@ -1,5 +1,8 @@
 ---
-summary: "社区资料登记和编辑审核同时面向访客开放，请核对两条流程的权限。"
+category: Web Security
+tags:
+  - XSS
+summary: 社区资料登记和编辑审核同时面向访客开放，请核对两条流程的权限。
 level: medium
 lab: django-debug-xss
 ---
