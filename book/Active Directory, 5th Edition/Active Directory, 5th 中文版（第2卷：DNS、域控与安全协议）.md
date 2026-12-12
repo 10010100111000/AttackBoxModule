@@ -1950,7 +1950,7 @@ SPN 查找可能产生以下结果：
 - 找到多个匹配项，即林中存在重复的 `servicePrincipalName` 值。此时会返回错误，因为 Active Directory 无法确定应使用哪个对象。
 - 没有找到匹配项。此时同样会返回错误。
 
-默认情况下，隐式映射到 `HOST` 的 SPN 列表见表 10-1。
+默认情况下，隐式映射到 `HOST` 的 SPN 列表见表 10-1。表中保留《Active Directory》第五版原书列出的 52 项。`sPNMappings` 是 Configuration 命名上下文中可修改的属性；不同 Windows 版本或经过自定义的林可能包含不同映射项，例如某些环境还会出现 `msdtc`。因此，表格用于说明原书所述的默认映射集合，实际排查时应读取目标林的 `sPNMappings` 属性，并按 Microsoft 定义的映射规则判断，而不应假定所有环境完全相同。参见 [Microsoft：sPNMappings 属性](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-ada3/9e3f418e-9b1b-4a31-a88a-71336d811f65) 和 [MS-DRSR：MapSPN](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/77063286-8864-438e-9a71-74e1efac2a9e)。
 
 表 10-1. 隐式 HOST SPN 映射
 
@@ -1967,7 +1967,7 @@ SPN 查找可能产生以下结果：
 | `dns` | `netlogon` | `rsvp` | `ups` |
 | `dnscache` | `netman` | `samss` | `w3svc` |
 | `eventlog` | `nmagent` | `scardsvr` | `wins` |
-| `eventsystem` | `oakley` | `scesrv` | `www` |
+| `eventsystem` | `oakley` | `scesrv` | `w3svc` |
 
 如果 TGS-REQ 中的服务名称通过了检查，域控制器就会验证 TGT，例如确认它没有过期，然后继续为客户端签发服务票据。服务票据通过票据授予服务响应（Ticket-Granting Service Reply，TGS-REP）消息返回，如图 10-4 所示。
 
