@@ -1895,8 +1895,8 @@
         "service_pivot.db-service"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46305308041",
-      "note": "Funnel 0.1.0 已通过 main 分支单实例独立攻击端 E2E：匿名 FTP 枚举并下载邮件/PDF -> 恢复 christine 默认凭据 -> 真实 OpenSSH 登录 -> SSH -L 转发仅监听 127.0.0.1 的 PostgreSQL 15 -> 通过 secrets.public.flag 取得与 Manifest/镜像种子/Challenge 答案完全一致的唯一 Flag。目标镜像 142,418,142 bytes；CI 运行内存约 47.71 MiB / 768 MiB、10 PIDs。无提权阶段，不添加 User/Root Flag。",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48907548426",
+      "note": "Funnel 0.1.0：提交 9b4e0fb 的工程 CI #48907548440 与网络 E2E #48907548426 已通过，固定发布 Flag、服务启动、网络边界、预期账户认证及数据库取旗均有运行证据。独立候选身份发现仍未覆盖；SSH 隧道为推荐教学路径，不要求排他性。人工验收保持 not_reviewed；后续仅文档修订。详见 reports/funnel/review.md。",
       "variant_profile": {
         "technology": "vsftpd, OpenSSH, PostgreSQL",
         "initial_discovery": "FTP 邮件/策略",
@@ -1917,8 +1917,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/funnel-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46305308041",
-      "e2e_ci_commit": "2948369efc144b8ae53275a1f6e64c50b22ad6f6"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48907548426",
+      "e2e_ci_commit": "9b4e0fb13be468807eb9197e11a505928206e2a8"
     },
     {
       "id": "gavel",

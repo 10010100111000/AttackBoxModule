@@ -1,16 +1,14 @@
 name: Funnel single-instance FTP SSH PostgreSQL E2E
 
 on:
-  pull_request:
-    paths:
-      - "labs/funnel/**"
-      - "challenges/funnel/**"
-      - "scripts/generate_funnel_release.py"
-      - ".github/workflows/funnel-e2e.yml"
-      - ".github/workflows/funnel-release.yml"
-      - ".github/workflows/lab-images.yml"
-      - ".github/workflows/web-curriculum.yml"
   workflow_dispatch:
+  push:
+    branches: [review/funnel]
+    paths:
+      - 'labs/funnel/**'
+      - 'challenges/funnel/**'
+      - 'scripts/generate_funnel_release.py'
+      - '.github/workflows/funnel-e2e.yml'
 
 permissions:
   contents: read
@@ -27,78 +25,28 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
           repository: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name || github.repository }}
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
 
-      - name: Generate a disposable PR Flag or select the committed release
+      - name: Select the committed release
         id: release
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          RUN_ID: ${{ github.run_id }}
-        run: |
-          set -euo pipefail
-          if [ "$EVENT_NAME" = pull_request ]; then
-            VERSION="0.0.0-ci.$RUN_ID"
-            python3 scripts/generate_funnel_release.py --version "$VERSION"
-          else
-            VERSION=$(python3 - <<'PY'
-          import json, pathlib, re, time
-          deadline = time.monotonic() + 120
-          while True:
-              candidates = []
-              for path in pathlib.Path("labs/funnel/flags/releases").glob("*.json"):
-                  match = re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", path.stem)
-                  if not match:
-                      continue
-                  manifest = json.loads(path.read_text())
-                  if manifest.get("version") == path.stem and {"version", "flag"} <= set(manifest):
-                      candidates.append((tuple(map(int, match.groups())), path.stem))
-              if candidates:
-                  print(max(candidates)[1])
-                  break
-              if time.monotonic() >= deadline:
-                  raise SystemExit("No committed Funnel release manifest after waiting for the release workflow")
-              time.sleep(2)
-          PY
-          )
-          fi
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+        run: echo 'version=0.1.0' >> "$GITHUB_OUTPUT"
 
-      - name: Verify Manifest, image seed and Challenge answer
+      - name: Verify committed release metadata
         id: flags
         env:
           VERSION: ${{ steps.release.outputs.version }}
         run: |
+          set -euo pipefail
+          python3 -B scripts/generate_funnel_release.py --version "$VERSION" --check
           python3 - <<'PY'
-          import json, os, pathlib, re
-          root = pathlib.Path(".")
-          version = os.environ["VERSION"]
-          manifest = json.loads((root / f"labs/funnel/flags/releases/{version}.json").read_text())
-          flag = manifest["flag"]
-          assert manifest.get("version") == version
-          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
-          assert (root / "labs/funnel/flags/flag.txt").read_text().strip() == flag
-          challenge = (root / "challenges/funnel/Funnel.md").read_text()
-          assert re.findall(r'(?m)^answer: "([^"]+)"$', challenge) == [flag]
-          assert re.search(r"(?m)^lab: funnel$", challenge)
+          import json, os, pathlib
+          flag = json.loads(pathlib.Path(f"labs/funnel/flags/releases/{os.environ['VERSION']}.json").read_text())["flag"]
           print("::add-mask::" + flag)
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               output.write(f"flag={flag}\n")
-          print("PASS: Manifest = PostgreSQL image seed = Challenge answer")
           PY
-          python3 -m py_compile scripts/generate_funnel_release.py labs/funnel/tests/acceptance.py
-
-      - name: Verify release generator is idempotent
-        env:
-          VERSION: ${{ steps.release.outputs.version }}
-        run: |
-          set -euo pipefail
-          manifest="labs/funnel/flags/releases/$VERSION.json"
-          before=$(sha256sum "$manifest" | cut -d' ' -f1)
-          python3 scripts/generate_funnel_release.py --version "$VERSION"
-          after=$(sha256sum "$manifest" | cut -d' ' -f1)
-          test "$before" = "$after"
-          echo "PASS: same-version Funnel release reuses the exact Flag"
 
       - name: Build the Funnel target image only
         run: |
@@ -124,6 +72,7 @@ jobs:
             sleep 2
           done
           test "$ready" = 1
+          test "$(docker network inspect -f '{{.Internal}}' funnel-e2e)" = true
           docker stats --no-stream funnel-target
 
       - name: Run a disposable non-root network attacker
@@ -133,6 +82,7 @@ jobs:
           set -euo pipefail
           docker build --pull --progress=plain -t ttp-funnel-attacker:e2e -f labs/funnel/tests/Dockerfile.attacker labs/funnel/tests
           docker run --rm --network funnel-e2e --user 65534:65534 \
+            --cap-drop ALL --security-opt no-new-privileges \
             --memory 192m --cpus 0.75 --pids-limit 96 \
             -e TARGET=funnel-target -e EXPECTED_FLAG \
             ttp-funnel-attacker:e2e
@@ -145,9 +95,7 @@ jobs:
           docker network rm funnel-e2e 2>/dev/null || true
           docker image rm ttp-funnel:e2e ttp-funnel-attacker:e2e 2>/dev/null || true
 
-      - name: Record acceptance scope
-        if: always()
+      - name: Record network acceptance scope
+        if: success()
         run: |
-          echo "One Funnel target instance was tested through anonymous FTP discovery, backup retrieval, SSH credential recovery, local port forwarding and exact PostgreSQL Flag retrieval." >> "$GITHUB_STEP_SUMMARY"
-          echo "The temporary attacker ran as UID 65534 and was not published. Only the target image is a deliverable." >> "$GITHUB_STEP_SUMMARY"
-          echo "No target filesystem mount, Docker socket, docker exec-based Flag retrieval, Worker changes or platform deployment were involved." >> "$GITHUB_STEP_SUMMARY"
+          echo "Document parsing, the expected fixture identity, loopback listener, authenticated database access and committed Flag were checked. Independent identity selection and tunnel exclusivity are not asserted. See reports/funnel/review.md." >> "$GITHUB_STEP_SUMMARY"

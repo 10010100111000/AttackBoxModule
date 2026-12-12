@@ -1,0 +1,149 @@
+name: Funnel release consistency and service boundary
+
+on:
+  push:
+    branches: [review/funnel]
+    paths:
+      - 'labs/funnel/**'
+      - 'challenges/funnel/**'
+      - 'reports/funnel/**'
+      - 'scripts/generate_funnel_release.py'
+      - 'scripts/test_generate_funnel_release.py'
+      - '.github/workflows/funnel-consistency.yml'
+  pull_request:
+    paths:
+      - "labs/funnel/**"
+      - "challenges/funnel/**"
+      - "reports/funnel/**"
+      - "scripts/generate_funnel_release.py"
+      - "scripts/test_generate_funnel_release.py"
+      - ".github/workflows/funnel-*.yml"
+      - "catalog/web-curriculum.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  consistency:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test release metadata handling
+        run: python3 -B scripts/test_generate_funnel_release.py
+      - name: Verify the committed release without writing
+        run: python3 -B scripts/generate_funnel_release.py --version 0.1.0 --check
+      - name: Confirm the checkout is unchanged
+        run: test -z "$(git status --porcelain)"
+
+  service-boundary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and start the isolated service fixture
+        run: |
+          set -euo pipefail
+          docker build --pull -t funnel-boundary:ci -f labs/funnel/Dockerfile labs/funnel
+          docker pull python:3.12-alpine
+          docker network create --internal funnel-boundary-ci
+          docker run -d --name funnel-boundary-target --network funnel-boundary-ci \
+            --memory 768m --cpus 2 --pids-limit 256 funnel-boundary:ci
+          for attempt in $(seq 1 60); do
+            state=$(docker inspect -f '{{.State.Status}}' funnel-boundary-target)
+            health=$(docker inspect -f '{{.State.Health.Status}}' funnel-boundary-target)
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+              echo "Service fixture failed startup or health check"
+              exit 1
+            fi
+            if [ "$health" = healthy ]; then break; fi
+            sleep 2
+          done
+          test "$(docker inspect -f '{{.State.Health.Status}}' funnel-boundary-target)" = healthy
+          test "$(docker network inspect -f '{{.Internal}}' funnel-boundary-ci)" = true
+
+      - name: Verify database listener and peer-network isolation
+        run: |
+          set -euo pipefail
+          docker exec funnel-boundary-target pg_isready -q -h 127.0.0.1 -p 5432
+          docker run --rm -i --network funnel-boundary-ci --user 65534:65534 \
+            --read-only --cap-drop ALL --security-opt no-new-privileges \
+            --entrypoint python python:3.12-alpine - <<'PY'
+          import errno
+          import socket
+
+          # Fixed, ephemeral service fixture; no authentication or data access.
+          host = "funnel-boundary-target"
+          socket.getaddrinfo(host, None, family=socket.AF_INET)
+          with socket.create_connection((host, 21), timeout=3) as connection:
+              with connection.makefile("rb") as stream:
+                  assert stream.readline().strip() == b"220 Funnel FTP Server"
+          with socket.create_connection((host, 22), timeout=3):
+              pass  # Positive connectivity control, no SSH login.
+          with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as connection:
+              connection.settimeout(3)
+              result = connection.connect_ex((host, 5432))
+          assert result == errno.ECONNREFUSED, f"Expected refused database listener, got {result}"
+          print("PASS: peer network can reach SSH; PostgreSQL is not listening on the peer-facing address")
+          PY
+
+      - name: Verify maintenance tools are not executable by an ordinary user
+        run: |
+          set -euo pipefail
+          docker exec funnel-boundary-target runuser -u postgres -- psql --version
+          for tool in psql pg_dump pg_dumpall pg_restore; do
+            docker exec funnel-boundary-target runuser -u nobody -- test ! -x "/usr/lib/postgresql/15/bin/$tool"
+            docker exec funnel-boundary-target runuser -u postgres -- test -x "/usr/lib/postgresql/15/bin/$tool"
+          done
+          if docker exec funnel-boundary-target runuser -u nobody -- psql --version; then
+            echo "Unexpected access to the packaged maintenance client"
+            exit 1
+          fi
+          docker exec funnel-boundary-target runuser -u nobody -- ss -H -ltn |
+            grep -F '127.0.0.1:5432'
+          echo "PASS: maintenance client access policy and ordinary-user socket diagnostics"
+          # Exercise all ordinary interactive accounts provisioned in this image.
+          # No login attempts, credentials, or business-data queries are involved.
+          accounts=$(docker exec funnel-boundary-target getent passwd |
+            awk -F: '$3 >= 1000 && $3 < 65534 && $7 ~ /\/(bash|sh|dash)$/ { print $1 }')
+          test -n "$accounts"
+          for account in $accounts; do
+            for tool in psql pg_dump pg_dumpall pg_restore; do
+              docker exec funnel-boundary-target runuser -u "$account" -- test ! -x "/usr/lib/postgresql/15/bin/$tool"
+            done
+            if docker exec funnel-boundary-target runuser -u "$account" -- psql --version >/dev/null 2>&1; then
+              echo "Unexpected maintenance client access for an interactive account"
+              exit 1
+            fi
+            docker exec funnel-boundary-target runuser -u "$account" -- ss -H -ltn |
+              grep -F '127.0.0.1:5432' >/dev/null
+          done
+          echo "PASS: every ordinary interactive account has the expected maintenance-client and diagnostic-tool permissions"
+
+      - name: Record database authorization configuration diagnostics
+        run: |
+          set -euo pipefail
+          docker exec funnel-boundary-target runuser -u postgres -- psql -X -At -d postgres \
+            -c 'SHOW listen_addresses' | grep -Fx '127.0.0.1'
+          docker exec funnel-boundary-target runuser -u postgres -- psql -X -At -d postgres \
+            -c "SELECT auth_method, count(*) FROM pg_hba_file_rules WHERE error IS NULL GROUP BY auth_method ORDER BY auth_method"
+          errors=$(docker exec funnel-boundary-target runuser -u postgres -- psql -X -At -d postgres \
+            -c 'SELECT count(*) FROM pg_hba_file_rules WHERE error IS NOT NULL')
+          test "$errors" = 0
+
+      - name: Remove disposable service fixture
+        if: always()
+        run: |
+          docker rm -f funnel-boundary-target 2>/dev/null || true
+          docker network rm funnel-boundary-ci 2>/dev/null || true
+
+      - name: Describe verified scope
+        if: success()
+        run: |
+          echo "PASS: container startup, local database readiness, peer-network isolation and database configuration syntax; maintenance clients restricted to maintenance identities." >> "$GITHUB_STEP_SUMMARY"
+          echo "This is an engineering boundary check, not credential discovery, authenticated player-path E2E or a claim of exclusive access through SSH forwarding. Such exclusivity is not a requirement." >> "$GITHUB_STEP_SUMMARY"
