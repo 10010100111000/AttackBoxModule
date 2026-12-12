@@ -5,14 +5,12 @@ tags:
   - Credential Reuse
   - SSH
   - Cron
-summary: 开发环境仍有一项尚未完成的主机维护审查。
+summary: Titanic 的预订系统、工程资料和主机维护任务由不同岗位负责。
 level: easy
 lab: titanic
 ---
 
-Titanic Ocean Lines 的开发环境包含预订服务、工程工作空间和一项定期执行的维护任务。请从已有的开发账户访问开始，检查账户、可写工作区与系统维护流程之间的信任边界，完成整条主机权限审查。
-
-**访问入口：** http://titanic.trytopwn.test/
+Titanic Ocean Lines 需要核对从预订业务到日常维护的权限分工。请分别提交预订档案、私有工程资料、开发账户和系统管理员的 Flag。
 
 ~~~quiz
 title: 获取预订运营档案的 Flag

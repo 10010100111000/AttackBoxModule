@@ -5,14 +5,12 @@ tags:
   - Password Cracking
   - Credential Reuse
   - SSH
-summary: A development account's access review remains incomplete.
+summary: 开发人员可以接触哪些预订记录和工程资料？
 level: easy
 lab: titanic
 ---
 
-Titanic Ocean Lines 的预订服务与工程团队的工作空间共享着部分运营资料。请从公开业务开始，检查应用数据与开发账户之间的信任边界，并完成开发账户阶段的验证。
-
-**访问入口：** http://titanic.trytopwn.test/
+Titanic Ocean Lines 的预订团队与开发人员共用部分运营资料。请核对访问范围，分别提交预订档案、私有工程资料和开发账户的 Flag。
 
 ~~~quiz
 title: 获取预订运营档案的 Flag
