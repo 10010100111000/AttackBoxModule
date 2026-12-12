@@ -1658,315 +1658,142 @@ PS C:\> Restore-ADObject -Identity $deleted.ObjectGUID
 
 ### 18.6. FSMO 恢复
 
-第 2 章已经介绍了灵活单主机操作（Flexible Single Master Operations，FSMO）角色。与 Active Directory 的一般多主机复制机制不同，每个 FSMO 角色在其所属的林或域范围内，都只由一台域控制器持有。虽然 Active Directory 本身具有较高的冗余性，但 FSMO 角色并不会自动由另一台域控制器接管。因此，管理员需要事先制定 FSMO 角色的故障恢复计划。
+Active Directory 使用多主机复制，让多个 DC 能够同时处理大多数目录更新。但有些操作必须由一个明确的角色持有者协调，以避免多个 DC 同时执行相互冲突的管理操作。这些单主机职责由灵活单主机操作（Flexible Single Master Operations，FSMO）角色承担。
 
-理想情况下，域控制器在即将关闭时，应能自动将自己持有的 FSMO 角色转移给其他域控制器，但 Active Directory 并不会自动完成这一过程。当需要转移角色时，管理员必须手动操作。在相应的 Active Directory 管理单元中打开 FSMO 属性页，选择新的角色持有者，再执行角色转移。下面列出了五种 FSMO 角色及其对应的管理单元：
+林中共有五个 FSMO 角色：
 
-- 架构主控( Schema Master )：Active Directory 架构
-- 域命名主控( Domain Naming Master )：Active Directory 域和信任关系
-- RID 主控( RID Master )：Active Directory 用户和计算机
-- PDC 仿真器( PDC Emulator )：Active Directory 用户和计算机
-- 基础结构主控( Infrastructure Master )：Active Directory 用户和计算机
+- **林范围角色**：架构主控（Schema Master）和域命名主控（Domain Naming Master），每个林各有一个。
+- **域范围角色**：RID 主控（RID Master）、PDC 仿真器（PDC Emulator）和基础结构主控（Infrastructure Master），每个域各有一个。
 
-> **注意**：你可以使用命令行工具 *netdom* 通过单条命令查询给定域的所有 FSMO：
+FSMO 角色持有者故障，并不意味着整个域会立即停止工作。许多目录操作仍可由其他 DC 处理；但依赖特定角色的管理操作可能无法完成。因此，管理员需要知道角色当前由谁持有，并在维护或故障时决定是否转移角色。
 
+#### 转移与夺取的区别
 
+**转移（Transfer）**适用于原角色持有者仍然可用的情况。管理员可以在计划维护、服务器替换或角色重新布局时，将角色正常交给另一台健康 DC。
 
+**夺取（Seizure）**只适用于原角色持有者已经永久丢失、无法再联系的情况。夺取会在新的 DC 上强制接管角色。不要把夺取当作普通的故障转移，也不要在网络暂时中断或原服务器仍可能恢复时贸然执行。
 
-```
-netdom query fsmo /domain:domainname
-```
+先查询当前角色持有者：
 
+~~~powershell
+PS C:\> netdom query fsmo
 
-当某个 FSMO 角色所有者宕机且无法恢复联机时，你便无法再转移该角色，而必须“强行夺取”。Windows Server 2008 及更高版本的域控制器( Domain Controller ,DC )在执行元数据清理( Metadata Cleanup )时，会自动夺取由某台域控制器持有的所有 FSMO 角色。不过，如果你希望明确指定角色的夺取目标，仍须手动执行此操作。遗憾的是，你无法像转移角色那样使用 Active Directory 管理单元( Snap-in )来夺取 FSMO 角色。要夺取 FSMO 角色，你需要使用 *ntdsutil* 实用工具。下面我们将逐步讲解用于夺取 FSMO 角色的 *ntdsutil* 命令。请注意，由于输出宽度所限，部分文本会换行显示到下一行。
+PS C:\> Get-ADForest | Select-Object SchemaMaster,DomainNamingMaster
 
-首先进入 *ntdsutil* 交互模式，并查看 *roles* 命令的选项：
+PS C:\> Get-ADDomain | Select-Object PDCEmulator,RIDMaster,InfrastructureMaster
+~~~
 
+如果需要将域范围角色转移到健康的 DC，例如将 PDC Emulator、RID Master 和 Infrastructure Master 转移到 DC02：
 
+~~~powershell
+PS C:\> Move-ADDirectoryServerOperationMasterRole -Identity "DC02" -OperationMasterRole PDCEmulator,RIDMaster,InfrastructureMaster
+~~~
 
+如果原角色持有者已经永久不可用，确认不会再以原状态重新加入网络后，才在目标 DC 上执行夺取。例如：
 
-```
-C:\> ntdsutil
-ntdsutil: roles
-fsmo maintenance: ?
- ?                             - Show this help information
- Connections                   - Connect to a specific domain controller
- Help                          - Show this help information
- Quit                          - Return to the prior menu
- Seize domain naming master    - Overwrite domain role on connected server
- Seize infrastructure master   - Overwrite infrastructure role on connected 
-                                 server
- Seize PDC                     - Overwrite PDC role on connected server
- Seize RID master              - Overwrite RID role on connected server
- Seize schema master           - Overwrite schema role on connected server
- Select operation target       - Select sites, servers, domains, roles and
-                                 naming contexts
- Transfer domain naming master - Make connected server the domain naming master
- Transfer infrastructure master - Make connected server the infrastructure master
- Transfer PDC                  - Make connected server the PDC
- Transfer RID master           - Make connected server the RID master
- Transfer schema master        - Make connected server the schema master
-```
+~~~powershell
+PS C:\> Move-ADDirectoryServerOperationMasterRole -Identity "DC02" -OperationMasterRole SchemaMaster,DomainNamingMaster -Force
+~~~
 
+\`-Force\` 用于强制夺取角色。执行前应再次确认目标 DC 健康、目录复制正常，并确认原角色持有者确实无法恢复。角色被夺取后，不应让原 DC 以旧状态重新上线；应按故障 DC 的重建流程处理，完成元数据清理并重新部署。
 
-现在必须连接到我们希望夺取角色的目标域控制器。在本例中，我们将连接到 *DC1*：
+角色操作完成后，再次查询 FSMO 角色持有者，并检查复制状态：
 
+~~~powershell
+PS C:\> netdom query fsmo
 
+PS C:\> repadmin /replsummary
+~~~
 
+角色转移或夺取只解决 FSMO 所有权问题，并不会自动修复 DNS、GC、SYSVOL、目录复制或依赖旧 DC 的应用配置。这些项目仍需分别验证。
 
-```
-fsmo maintenance: connections
-server connections: connect to server dc1
-Binding to dc1 ...
-Connected to dc1 using credentials of locally logged on user.
-server connections: quit
-```
-
-
-此时，我们可以将任何可用的 FSMO 角色转移或夺取到 *DC1* 域控制器。在下一个示例中，我们将尝试夺取架构主机( Schema Master )角色。当前架构主机为 *DC2*。如果我们尝试执行夺取，而 *DC2* 仍正常运行，实际上会以平稳方式将该角色转移到 *DC1*。如果 *DC2* 未运行，则会执行强行夺取，如下方输出所示（请注意，某些行可能因长度过长而换行）：
-
-
-
-
-```
-fsmo maintenance: seize schema master
-Attempting safe transfer of schema FSMO before seizure.
-ldap_modify_sW error 0x34(52 (Unavailable).
-Ldap extended error message is 000020AF: SvcErr: DSID-03210300, problem 5002
-(UNAVAILABLE), data 1753
- Win32 error returned is 0x20af(The requested FSMO operation failed. The current
-FSMO holder could not be contacted.)
-
-Depending on the error code this may indicate a connection,
-ldap, or role transfer error.
-Transfer of schema FSMO failed, proceeding with seizure ...
-Server "dc1" knows about 5 roles
-Schema - CN=NTDS Settings,
-CN=DC1,CN=Servers,CN=RTP,CN=Sites,
-CN=Configuration,
-DC=mycorp,DC=com
-Domain - CN=NTDS Settings,CN=DC1,CN=Servers,CN=RTP,CN=Configuration, 
-DC=mycorp,DC=com
-PDC - CN=NTDS Settings,CN=DC1,CN=Servers,CN=RTP,CN=Sites,CN=Configuration,
-DC=mycorp,DC=com
-RID - CN=NTDS Settings,CN=DC1,CN=Servers,CN=RTP,CN=Sites,CN=Configuration,
-DC=mycorp,DC=com
-Infrastructure - CN=NTDS Settings,CN=DC1,CN=Servers,CN=RTP,CN=Sites,
-CN=Configuration,DC=mycorp,DC=com
-```
-
-
-请注意，系统会首先尝试连接当前角色所有者；如果无法连接，*ntdsutil* 便会执行强行夺取。
-
-这个奇特的 *ntdsutil* 命令有一项不错的功能：既可像刚才所示那样以交互模式运行，也可以从单条命令行运行。若要用单条命令行完成同样的夺取操作，可以使用：
-
-
-
-
-```
-C:\> ntdsutil roles conn "connect to server dc1" q "seize schema master" q q
-```
-
-
-根据你的需求，你可以编写一个批处理脚本( Batch Script )，提示输入要夺取的角色以及要转移或夺取该角色的目标域控制器。当进入关键时刻、需要快速夺取角色，而又不想翻阅本书查找所有命令时，这会大有帮助。
+参考：[Microsoft Learn：Understand FSMO roles](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-fsmo-roles)、[Transfer FSMO roles](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/manage-fsmo-roles)、[Move-ADDirectoryServerOperationMasterRole](https://learn.microsoft.com/en-us/powershell/module/activedirectory/move-addirectoryserveroperationmasterrole)。
 
 ### 18.7. 可重启的目录服务
 
-从 Windows Server 2008 开始，管理员可以像管理普通 Windows 服务一样启动和停止 Active Directory 域服务（Active Directory Domain Services，AD DS）。这样一来，大多数需要目录离线的操作都可以在不重新启动域控制器的情况下完成。AD DS 停止期间，该域控制器不会处理登录请求；如果它还承载了 Active Directory 集成的 DNS 区域，对这些区域的查询也将受到影响。本章介绍的离线维护任务大多可以在服务停止后执行，但从备份还原仍然需要进入目录服务还原模式（Directory Services Restore Mode，DSRM）。
+Windows Server 允许管理员单独停止和启动 Active Directory 域服务（Active Directory Domain Services，AD DS），而不必为了每项目录维护任务都重新启动整台服务器。这种能力称为可重启的目录服务（Restartable AD DS）。
 
-一旦您停止了 Active Directory 服务，如果另一个域控制器可用于处理请求，您可以使用域凭据登录到该域控制器。如果没有其他域控制器可用于处理请求，您将无法登录。如果您希望可以选择使用目录服务还原模式密码，则必须修改注册表。此配置更改在接下来的侧边栏“修改 DSRM 登录行为”中概述。
+当 AD DS 服务停止时，这台服务器暂时不能作为正常的域控制器处理目录请求。依赖 AD DS 的服务也可能受到影响，例如 Kerberos、Netlogon，以及使用 AD 集成区域的 DNS 服务。因此，在生产环境停止 AD DS 前，应确认其他 DC 能够承担身份验证和目录查询负载。
 
-修改 DSRM 登录行为
+可以使用服务管理工具，也可以通过命令行停止和启动 AD DS：
 
-默认情况下，您必须使用域帐户登录到已停止 Active Directory 服务的域控制器。
+~~~text
+C:\> net stop ntds
 
-要更改此行为，您需要在 `HKLM\System\CurrentControlSet\Control\Lsa` 下创建或修改 `REG_DWORD DSRMAdminLogonBehavior` 注册表值。
+C:\> net start ntds
+~~~
 
-此注册表值有三个可能的值：
+停止服务时，系统可能提示同时停止依赖服务。执行前应检查这些依赖项，并在维护结束后确认它们已按预期恢复。
 
-表 18-3.
+**停止 AD DS 与进入 DSRM 不是同一件事：**
 
-| 值   | 描述                                                         |
-| ---- | ------------------------------------------------------------ |
-| 0    | 您只能使用域帐户登录到域控制器，这要求另一个域控制器可用于处理请求。这是默认设置。 |
-| 1    | 仅当 Active Directory 服务停止时，您可以使用域帐户或目录服务还原模式帐户登录到域控制器。 |
-| 2    | 无论 Active Directory 服务是停止还是启动，您都可以使用目录服务还原模式帐户登录到域控制器。 |
+| 比较项 | 停止 AD DS 服务 | DSRM |
+| --- | --- | --- |
+| Windows 是否正常运行 | 是 | 以目录服务还原模式启动 |
+| AD DS 是否运行 | 否 | 否 |
+| 主要用途 | 需要短时间停止目录服务的维护任务 | 系统状态还原、离线数据库维护和目录修复 |
+| 身份验证上下文 | 仍受正常 Windows 登录与其他 DC 可用性影响 | 使用本地 SAM 中的 DSRM 管理员账户 |
 
-如果您域中只有一个域控制器，或者预计会出现无法联系另一个域控制器的情况，则必须将此注册表值设置为 `1`，否则您将无法以 DS 还原模式登录到域控制器。通常，我们建议所有部署都使用值 `1`。
-
-> **注意**：如果你尝试登录到一台目录服务( Directory Service )已停止的 Windows Server 2008 域控制器( Domain Controller ,DC)，并且在使用目录服务还原模式( Directory Services Restore Mode ,DSRM)凭据时登录失败，请确保你并未尝试登录到域。如果需要显式指定本地管理员账户，请在登录屏幕上单击“切换用户”，并指定用户名 *.\administrator*。
-
-若要停止 Active Directory 服务，请转到“开始”→“运行”→**`services.msc`**，以打开“服务”MMC 管理单元，右键单击“Active Directory 域服务( Active Directory Domain Services ,AD DS)”，然后选择“停止”。系统将提示你同时停止依赖服务，如图 18-22所示。也可以在命令提示符下运行 *net stop ntds* 来停止 Active Directory。
-
-![Stopping dependent services](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663554.webp)
-
-图 18-22. 停止依赖服务
-
-重新启动 AD DS 服务后，需要手动启动每个依赖服务。
+可重启的目录服务减少了部分维护任务所需的停机范围，但它不能替代 DSRM，也不能代替受支持的系统状态备份和恢复流程。
 
 ### 18.8. DIT 维护
 
-使用 `ntdsutil` 可以检查 Active Directory 数据库的完整性及语义一致性，并回收数据库中的空闲空间，从而减小目录信息树（Directory Information Tree，DIT）文件的大小。此外，除了林中管理员账户的密码，还应当妥善管理目录服务还原模式（DSRM）的管理员密码。例如，当有人员离开管理团队、不应再掌握该密码时，就需要考虑及时更改密码。
+Active Directory 数据库文件通常称为目录信息树（Directory Information Tree，DIT），主要文件为 `ntds.dit`。它由可扩展存储引擎（Extensible Storage Engine，ESE）管理。理解数据库维护时，需要区分数据库内部的可用空间、文件系统中的可用空间，以及数据库结构和目录语义是否一致。
 
-遗憾的是，在 Windows Server 2003 及更早版本的域控制器( Domain Controller ,DC)上完成所有这些任务（更改 DSRM 管理员密码除外）时，必须将域控制器启动到 DSRM。这意味着必须为计算机安排停机时间。此外，要使用 DSRM，需要控制台访问权限，可以是通过物理方式在计算机旁，也可以通过带外访问，例如使用 HP Integrated Lights-Out (iLO) 连接。
+#### 在线碎片整理与脱机碎片整理
 
-如果无法访问计算机的物理控制台，在修改 DC 的启动配置后，也可以通过远程桌面( Remote Desktop )连接。如果需要将 Windows Server 2008 或更高版本的域控制器配置为自动启动到 DSRM，则需要使用 *bcdedit* 命令行实用工具重新配置域控制器的启动设置。这是一个三步过程。首先，发出以下命令：
+AD DS 会定期执行在线碎片整理，整理数据库内部空间，使已释放的页面能够被后续目录操作重新使用。在线整理不会缩小磁盘上的 `ntds.dit` 文件；即使数据库内部出现大量可用空间，文件系统看到的文件大小也可能保持不变。
 
-bcdedit /copy {current} /d “DC-DS Restore Mode”
+脱机碎片整理（Offline Defragmentation）则会创建一份新的、空间布局更紧凑的数据库文件，并重建索引。它可能缩小 `ntds.dit` 在磁盘上占用的空间，但需要停止 AD DS 或进入 DSRM，并准备足够的临时磁盘空间。
 
-该工具将输出类似下面的 GUID 响应：
+| 维护方式 | 主要目的 | 是否缩小数据库文件 | 使用场景 |
+| --- | --- | --- | --- |
+| 在线碎片整理 | 整理数据库内部空间，让空闲页面可供后续写入使用 | 否 | AD DS 正常运行期间由系统定期执行 |
+| 脱机碎片整理 | 创建紧凑的新数据库文件并重建索引 | 可能 | 已确认数据库内部存在大量可回收空间，且确实需要减少文件占用时 |
 
-```
-The entry was successfully copied to {49fa7976-5065-11dd-ae21-000c291a8e6c}
-```
+脱机碎片整理不是日常例行操作。执行前应创建并验证系统状态备份，确认临时卷有足够空间，并严格按照当前 Windows Server 版本的 Microsoft 操作步骤执行。操作完成后，应检查数据库和复制健康状况，并尽快创建新的系统状态备份。
 
-bcdedit /set *`{49fa7976-5065-11dd-ae21-000c291a8e6c}`* safeboot dsrepair
+#### 数据库完整性与语义分析
 
-bcdedit /default *`{49fa7976-5065-11dd-ae21-000c291a8e6c}`*
+数据库检查也分为不同层次：
 
-重新启动域控制器时，它将启动到 DSRM。然后，需要将域控制器的默认启动选项改回原始设置。这是一个两步过程。首先，发出以下命令：
+- **ESE 数据库完整性检查**：检查数据库文件及其存储结构是否符合 ESE 的一致性要求。
+- **Active Directory 语义数据库分析（Semantic Database Analysis）**：从目录服务的角度检查对象记录、目录关系和其他 AD DS 语义信息。
 
-**`bcdedit /enum`**
+两者不能互相替代。ESE 结构检查通过，不代表目录对象和引用关系一定符合 Active Directory 的语义要求；反过来，语义分析也不能替代底层数据库完整性检查。
 
-这将输出所有启动管理器选项的列表。找到正常 Windows 实例的 GUID，然后发出以下命令：
+这些检查通常用于诊断数据库错误或配合 Microsoft 支持流程，不应为了“例行优化”而随意执行。如果数据库出现严重损坏，应先收集事件日志和错误信息，再依据错误类型决定是执行受支持的检查、从备份恢复，还是重建 DC。不要将可能丢弃数据的强制修复当成常规解决方案。
 
-**`bcdedit /default`** *`<guid of normal Windows instance>`*
-
-#### 检查 DIT 的完整性
-
-可以通过多种检查评估 DIT 文件的健康状况。首先是数据库完整性检查（Integrity Check），它检查 ESE 数据库的底层结构，包括数据库头部、表结构及其一致性，以发现文件损坏。由于检查过程需要读取整个数据库文件，所需时间取决于 DIT 文件的大小、磁盘性能及服务器硬件配置。《Active Directory Cookbook》记录的早期 Windows 2000 环境估计值为每小时约 2 GB；这一数字仅具有历史参考意义，不能作为现代服务器上的固定性能指标。
-
-完整性检查和语义数据库分析（Semantic Database Analysis）是两个不同层次的检查。前者关注 ESE 数据库结构是否一致，后者按照 Active Directory 的目录语义检查数据库内容，例如对象记录、引用关系及复制元数据等。底层数据库结构完好，并不代表目录中的逻辑关系一定正确，因此两项检查不能互相替代。执行数据库维护时，需要使 AD DS 数据库处于脱机状态；在支持可重启目录服务的 Windows Server 版本中，可以停止 AD DS 服务，而不必仅为了执行检查而重新启动整个服务器。
-
-#### 回收空间
-
-如果域控制器的磁盘空间即将耗尽，或者自服务器提升为域控制器以来，目录中已经删除了大量对象，就可能需要对 DIT 文件执行脱机碎片整理（Offline Defragmentation）。在目录服务事件日志中，管理员可能见过与联机碎片整理（Online Defragmentation）有关的事件：事件 700 表示联机碎片整理即将开始，事件 701 表示整理已经完成。默认情况下，联机碎片整理每天运行两次，用于整理和合并 DIT 文件内部的空闲空间，但不会缩小 DIT 文件在磁盘上所占用的空间。要将这些空间归还给文件系统，需要执行脱机碎片整理。有关如何查看 DIT 文件中可用空间的说明，请参阅后面的“配置可用数据库空间的日志记录”部分。
-
-> **注意**：如果将 Windows 2000 域控制器就地升级到 Windows Server 2003，*ntds.dit* 中可能会产生大量可用空间。这是因为 Windows Server 2003 的一项改进：在整个数据库中只存储一次唯一的安全描述符，而不是每次使用时都存储。部分 Active Directory 管理员在此升级后，发现其 Active Directory 数据库文件的大小缩减了多达 40%。如果希望回收磁盘上的这部分空间，需要对 *ntds.dit* 文件执行脱机碎片整理。
-
-脱机碎片整理必须在域控制器处于目录服务还原模式时进行。随后可以使用 *ntdsutil* 命令压缩（即碎片整理）*ntds.dit* 文件。此过程实际上会在备用位置创建一份 *ntds.dit* 文件的副本。然后可以用新的压缩版本覆盖现有的 DIT 文件。
-
-配置可用数据库空间的日志记录
-
-如果想知道 *ntds.dit* 中还有多少可用空间，可以设置一个注册表值，让 Active Directory 在联机碎片整理完成后记录一个附加事件——事件 1646。
-
-图 18-23 展示了 Windows Server 2008 域控制器上的此事件。在此场景中，Active Directory 数据库大小为 12 MB，数据库文件中有 1 MB 可用空间。可以利用此信息帮助判断对数据库执行脱机碎片整理是否有任何好处。
-
-要启用此日志记录，请将 `HKLM\System\CurrentControlSet\Services\NTDS\Diagnostics` 下的 `REG_DWORD` 值 `6 Garbage Collection` 设置为 `1`。此更改无需重启即可生效。
-
-![Available space in the database](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663555.webp)
-
-图 18-23。数据库中的可用空间
-
-下面展示了如何使用 *ntdsutil* 执行脱机碎片整理。进入 `files` 菜单后，需要发出 *compact to* *<directorypath>* 命令。*<directorypath>* 应为将在其中创建新的压缩后 *ntds.dit* 文件的目录。如果该目录不存在，将自动创建。执行碎片整理的方式如下：
-
-```
-ntdsutil: files
-file maintenance: compact to c:\windows\ntds\compact
-Opening database [Current].
-Creating dir: c:\windows\ntds\compact
-Executing Command: C:\WINDOWS\system32\esentutl.exe /d"C:\WINDOWS\NTDS\ntds.dit"
- /t"c:\windows\ntds\compact\ntds.dit" /p /o
-Initiating DEFRAGMENTATION mode...
-            Database: C:\WINDOWS\NTDS\ntds.dit
-      Temp. Database: c:\windows\ntds\compact\ntds.dit
-                  Defragmentation Status (% complete)
-          0    10   20   30   40   50   60   70   80   90  100
-          |----|----|----|----|----|----|----|----|----|----|
-          ...................................................
-Note:
-  It is recommended that you immediately perform a full backup
-  of this database. If you restore a backup made before the
-  defragmentation, the database will be rolled back to the state
-  it was in at the time of that backup.
-Operation completed successfully in 20.961 seconds.
-Spawned Process Exit code 0x0(0)
-If compaction was successful you need to:
-   copy "c:\windows\ntds\compact\ntds.dit" "C:\WINDOWS\NTDS\ntds.dit"
-and delete the old log files:
-   del C:\WINDOWS\NTDS\*.log
-file maintenance: quit
-```
-
-完成压缩后，就可以决定是否要用其覆盖当前的 *ntds.dit* 文件。
-
-对域控制器( Domain Controller ,DC)执行脱机碎片整理只影响该 DC。若要在其他域控制器上回收空间,则需要对所有其他服务器执行相同的操作。
-
-执行脱机碎片整理后,应确保尽快进行备份。如果由于某种原因必须执行还原,而自执行脱机碎片整理后尚未进行备份,则域控制器上的 *ntds.dit* 文件将直接恢复到碎片整理前的大小。
+参考：[Microsoft：Offline defragmentation of Active Directory database](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/ad-database-offline-defragmentation)、[Microsoft：Semantic database analysis](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/complete-semantic-database-analysis-ad-db)。
 
 #### 更改目录服务还原模式管理员密码
 
-定期更改域管理员账户的密码是一种良好做法。这样做可以避免密码扩散到超出必要范围的人员手中，也能防止那些已不在相应 AD 组中的前任管理员尝试执行其本不应执行的任务。
+DSRM 管理员账户是域控制器进入目录服务还原模式时使用的本地维护账户。它不等同于域管理员账户，也不会因为域用户密码发生变化而自动同步。应将 DSRM 密码纳入特权凭据管理，限制知悉人员，并按组织的凭据轮换策略定期更改。
 
-不过，需要关注的不仅仅是域管理员账户。目录服务还原模式( Directory Services Restore Mode ,DSRM )管理员账户同样重要，因为利用它可以执行极具破坏性的操作，例如直接修改 Active Directory 数据库的内容。因此，您也应定期轮换 DSRM 管理员密码。
+可以在域控制器正常运行时使用 `ntdsutil` 更改指定 DC 的 DSRM 密码：
 
-在域控制器( Domain Controller ,DC )联机状态下，您可以使用 *ntdsutil* 命令更改 DSRM 密码。在 `set dsrm password` 菜单中可使用 *reset password on server %s* 子命令，其中 *%s* 是要作为目标的服务器名称。若要在本地计算机上更改密码，请将 *%s* 留空。在以下示例中，我们为 *DC1* 域控制器设置密码：
-
-
-
-
-```
+~~~text
+C:\> ntdsutil
 ntdsutil: set dsrm password
-Reset DSRM Administrator Password: reset password on server dc1
-Please type password for DS Restore Mode Administrator Account: **********
-Please confirm new password: **********
+Reset DSRM Administrator Password: reset password on server DC01
+Please type password for DS Restore Mode Administrator Account: ********
+Please confirm new password: ********
 Password has been set successfully.
 Reset DSRM Administrator Password: quit
-```
+ntdsutil: quit
+~~~
 
-
-
-
-> **警告**：如果目标计算机当前处于 DSRM 模式，则无法使用 *ntdsutil* 设置 DSRM 管理员密码。
-
-Windows Server 2008 R2 引入的一项功能允许您使用 *ntdsutil* 将域账户的密码复制到域控制器上的 DSRM 密码。这样一来，在整个域中维护 DSRM 密码就轻松许多，因为您可以在每台 DC 上安排一项任务，定期复制该域账户的密码。
-
-
-
-> **注意**：此功能也以修补程序的形式提供给了 Windows Server 2008 域控制器。您可以从 MS 知识库文章 [961320](http://support.microsoft.com/kb/961320) 获取此修补程序。
-
-要使用此功能，请先在 AD 中创建一个已禁用用户账户，用于保存 DSRM 密码。接着运行以下 *ntdsutil* 命令。请务必替换为您所使用账户的用户名：
-
-
-
-
-```
-ntdsutil: set dsrm password
-Reset DSRM Administrator Password: sync from domain account dsrm-sync-user
-Password has been synchronized successfully.
-Reset DSRM Administrator Password: quit
-```
-
-> **注意**：如果你的林中有多个域，则需要在每个域中创建并维护一个用户账户，用于同步 DSRM 密码。
-
-定期轮换 DSRM 密码最简单的方法之一是使用组策略首选项( Group Policy Preferences )安排计划任务。为此，首先创建一个名为 DSRM Password Sync Policy 的组策略，并将其链接到域控制器组织单位( Domain Controllers OU )。编辑该组策略，导航到*计算机配置\\首选项\\计划任务*。创建一个新的计划任务，如图 18-24所示。使用以下输入填充任务属性：
-
-- 名称：*DSRM Password Sync*
-- 运行：*%windir%\\System32\\ntdsutil.exe*
-- 参数：*“set dsrm password” “sync from domain account* *dsrm-sync-user” q q*
-- 备注：*Synchronizes the DSRM Password with the* *dsrm-sync-user* *domain account.*
-
-
-
-
-![Creating the scheduled task](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663556.webp)
-
-
-图 18-24. 创建计划任务
-
-在“计划”选项卡上将任务设置为定期运行（例如，每天上午 9 点运行一次）。创建策略并等待其生效后，通过检查域控制器的任务计划程序来验证任务是否已成功创建，如图 18-25所示。等待计划时间过后，将域控制器重启进入目录服务还原模式( Directory Services Restore Mode )，以确保密码确实已按预期同步。
-
-
-
-
-![DSRM Password Sync scheduled task](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663557.webp)
-
-
-图 18-25. DSRM 密码同步计划任务
+执行后应将新密码安全存储，并在受控维护窗口中验证 DSRM 登录能力。不要把 DSRM 密码写入普通脚本、组策略首选项或明文配置文件。
 
 ### 18.9. 本章小结
 
-本章介绍了制定 Active Directory 灾难恢复计划时需要考虑的各项因素，包括 Active Directory 的备份方式、墓碑生存时间（Tombstone Lifetime）以及密码更改周期。随后，我们讨论了多种目录恢复方案，包括通过复制恢复、权威还原、非权威还原，以及利用 Active Directory 回收站恢复已删除对象。本章还介绍了 FSMO 角色的转移与夺取，最后讨论了针对 DIT 文件的相关维护任务。
+本章围绕 Active Directory 的备份、恢复和日常维护展开。首先，需要理解系统状态备份为什么必须包含 AD DS、SYSVOL 及相关系统组件，并明确备份保留期限与目录复制之间的关系。
+
+恢复时，关键是区分不同目标：单台 DC 故障且其他 DC 健康时，可以重建并重新提升；恢复 DC 本地状态时，通常使用非权威还原，让其重新跟上健康复制伙伴；需要找回已传播删除的对象时，则优先考虑 Active Directory Recycle Bin，必要时才使用权威还原。IFM 是新 DC 部署时减少初始复制流量的方式，不是数据恢复模式。
+
+最后，本章介绍了 FSMO 角色的转移与夺取、可重启的 AD DS、DIT 的在线与脱机维护，以及 DSRM 凭据管理。贯穿这些操作的原则是：先确认恢复目标和数据可信度，再选择范围最小、影响可控的操作，并在完成后验证复制、DNS、SYSVOL 和目录服务状态。
+
+---
 
 ---
 
