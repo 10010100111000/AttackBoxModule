@@ -43,13 +43,7 @@ Do not publish this intentionally vulnerable service to a public interface. Use 
 
 ## Flag lifecycle
 
-`scripts/generate_devvortex_release.py --version 0.1.0` generates a random Flag and synchronizes it across:
-
-- `labs/devvortex/flags/user.txt`
-- `labs/devvortex/flags/releases/0.1.0.json`
-- `challenges/devvortex/Devvortex.md`
-
-Run the generator on the Lab's PR branch and commit all three artifacts together. Re-running the same version reuses its manifest Flag; a new version creates a new Flag and manifest. The PR checks that the target seed, version Manifest and Challenge answer match. Merging to `main` does not generate or modify Flags or Challenge content; the shared `lab-images.yml` workflow only builds and publishes the already-validated image. The Dockerfile copies the committed Flag seed to `/home/www-data/user.txt`, owned by `www-data` with mode `0400`.
+`labs/devvortex/release.json` records the current release version. To prepare a new release, update that version on the Lab's PR branch, run `scripts/generate_devvortex_release.py --version <version>`, and commit the pointer, version Manifest, target seed and Challenge answer together. Re-running the same version reuses its Manifest Flag; a new version creates a new Flag and Manifest. The PR E2E verifies the committed release set before creating a separate ephemeral CI Flag. The version pointer does not trigger a main-branch workflow: merging to `main` does not generate or modify Flags or Challenge content; the shared `lab-images.yml` workflow only builds and publishes the already-validated image. The Dockerfile copies the committed Flag seed to `/home/www-data/user.txt`, owned by `www-data` with mode `0400`.
 
 ## Checks
 

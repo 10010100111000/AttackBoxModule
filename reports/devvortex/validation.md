@@ -39,9 +39,9 @@ Image publication is skipped for pull-request events. No GHCR image was publishe
 
 ## Flag lifecycle correction
 
-- The main-branch `.github/workflows/devvortex-release.yml` workflow and obsolete `labs/devvortex/release.json` trigger were removed.
-- `scripts/generate_devvortex_release.py` remains a PR-stage generator. Its output is committed together: version Manifest, target seed and Challenge answer.
-- CI uses a fresh ephemeral `0.0.0-ci.*` manifest and does not commit or rewrite Flags on `main`.
+- The main-branch `.github/workflows/devvortex-release.yml` auto-write workflow was removed. `labs/devvortex/release.json` remains only as the current version pointer; it no longer triggers any main-branch Flag mutation.
+- `scripts/generate_devvortex_release.py` remains a PR-stage generator. The pointer, version Manifest, target seed and Challenge answer are committed together.
+- The PR E2E first verifies the committed release set, then creates a separate ephemeral `0.0.0-ci.*` Flag for isolated runtime testing. CI does not commit or rewrite Flags on `main`.
 - The shared `lab-images.yml` workflow only builds/publishes the already-validated image.
 
 ## Scope and remaining repository-wide checks
