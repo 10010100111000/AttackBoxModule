@@ -120,7 +120,7 @@
 
 (../catalog/web-curriculum.json)。
 
-> 当前快照：2026-12-12，已同步 main `621979e3d768858fd924edacb6d0f4cfac12c11a`。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
+> 当前快照：2026-12-12，已同步 main `cee69b44aadf1daa6a7c9c56e327d0990c46e0fa`。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
 
 
 
