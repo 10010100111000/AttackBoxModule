@@ -2,8 +2,6 @@
 summary: 《Active Directory》第2卷介绍 Active Directory 与 DNS 的集成方式、DNS 名称解析与区域管理、域控制器定位和部署、虚拟化与只读域控制器，以及 Kerberos 身份验证、安全协议和托管服务账户。
 ---
 
-
-
 ## 第 8 章 Active Directory 与 DNS
 
 与 Windows NT 相比，Active Directory 的一项重要变化是使用域名系统（Domain Name System，DNS）进行名称解析，而不再依赖 Windows Internet Naming Service（WINS）。DNS 是一种基于开放标准、在互联网上广泛部署的命名服务；WINS 则没有获得广泛的行业支持，许多企业网络已经开始考虑淘汰它。
@@ -30,7 +28,6 @@ DNS 是一种分层名称解析系统，也是目前部署规模最大的公共�
 - 区域（Zone）：DNS 命名空间中被委派管理的一部分。
 - 资源记录（Resource Record）：保存名称解析信息的记录。
 - 动态 DNS（Dynamic DNS）：允许客户端动态添加和删除资源记录。
-
 
 #### 区域
 
@@ -64,11 +61,7 @@ SRV（Service Location）记录包含 Priority（优先级）、Weight（权重�
 
 客户端解析 DNS 名称时所需的查询次数取决于缓存、委派关系及所查询的名称。图 8-1 以客户端使用递归 DNS 服务器解析 *www.whitehouse.gov* 为例，展示缓存未命中时可能发生的一系列查询。
 
-
-
-
 ![Client lookup process](./image/8.%20Active%20Directory%20and%20DNS/httpatomoreillycomsourceoreillyimages1663390.webp)
-
 
 图 8-1. 客户端查找过程
 
@@ -90,8 +83,6 @@ SRV（Service Location）记录包含 Priority（优先级）、Weight（权重�
 动态 DNS（Dynamic DNS，DDNS）由 RFC 2136 定义，允许符合条件的客户端通过 DNS 更新请求添加、删除或修改区域中的资源记录。在引入动态更新之前，管理员通常需要手动编辑区域文件，或使用 Windows DNS 管理单元等管理工具修改记录。在大型环境中，动态更新显著降低了记录维护的成本。
 
 AD 使用动态更新维护目录服务所需的 DNS 记录。根据站点拓扑和服务配置，每台 DC 可能需要注册数十甚至数百条记录。拓扑变化后，DC 还需要相应更新这些记录。对于大型企业来说，动态更新避免了持续手动维护大量服务定位记录的工作。有关安全动态更新，请参见下面的说明。
-
-
 
 动态更新的安全性
 
@@ -133,10 +124,7 @@ Windows Server 2008 引入了称为 *全局名称区域* 的新 DNS 服务器功
    dnscmd ServerName /config /EnableGlobalNamesSupport 1
 ```
 
-
 3. 配置 *GlobalNames* 区域的复制。建议此步骤使用 *ForestDnsZones* 应用程序分区。
-
-
 
 > **注意**：若您拥有多个林，并希望维护一个统一的 *GlobalNames* 区域，您需要在其他林中的 *_msdcs*.**`<其他林>`** 区域内配置一个 SRV 记录。此 SRV 记录名为 *_globalnames*，应指向实际承载 *GlobalNames* 区域服务器的 FQDN。
 
@@ -161,8 +149,6 @@ DNSSEC 验证可以由递归解析器执行，也可以由具备独立验证能�
 ##### DNSSEC 资源记录
 
 DNSSEC 使用若干专门的资源记录类型来保存公钥、数字签名、委派信任关系以及经过验证的否定响应信息，表 8-2 列出了这些记录。
-
-
 
 表 8-2. DNSSEC 记录类型
 
@@ -210,9 +196,6 @@ DNSSEC 使用若干专门的资源记录类型来保存公钥、数字签名、�
 
 如果你想尝试在启用 DNSSEC 的情况下进行查询，可以使用 Windows 8 和 Windows Server 2012 中新增的 *Resolve-DnsName* PowerShell cmdlet。例如，要解析 *www.whitehouse.gov*，可以运行 `Resolve-DnsName www.whitehouse.gov -DnssecOk`。你将获得类似以下的响应。请注意响应中包含的签名信息：
 
-
-
-
 ```
 Name                             Type   TTL   Section    NameHost
 ----                             ----   ---   -------    --------
@@ -233,20 +216,17 @@ Signed      : 8/12/2012 9:23:13 PM
 Signer      : whitehouse.gov
 Signature   : {34, 111, 6, 55...}
 
-
 Name       : a1128.h.akamai.net
 QueryType  : A
 TTL        : 18
 Section    : Answer
 IP4Address : 23.62.63.153
 
-
 Name       : a1128.h.akamai.net
 QueryType  : A
 TTL        : 18
 Section    : Answer
 IP4Address : 23.62.63.152
-
 
 Name      : .
 QueryType : OPT
@@ -260,11 +240,7 @@ Enforcing DNSSEC Validation
 
 配置 NRPT 最简单的方法是使用组策略( Group Policy )。可通过浏览到 *计算机配置\策略\Windows 设置\名称解析策略* 来访问 NRPT。图 8-2显示了 NRPT 中包含一条规则，该规则要求对 *whitehouse.gov* 的 DNS 请求必须已经过验证。
 
-
-
-
 ![Name Resolution Policy Table configuration with Group Policy](./image/8.%20Active%20Directory%20and%20DNS/httpatomoreillycomsourceoreillyimages1663391.webp)
-
 
 图 8-2. 使用组策略配置名称解析策略表
 
@@ -282,11 +258,7 @@ RRSIG 记录不会存储在 Active Directory 中，因为这会带来大量额�
 
 你需要选择一台 DNS 服务器作为该区域的密钥主控服务器( Key Master )，如图 8-3所示。密钥主控服务器负责在请求生成新密钥时或密钥过期时生成新的签名密钥。
 
-
-
-
 ![Nominating the DNSSEC key master for the zone](./image/8.%20Active%20Directory%20and%20DNS/httpatomoreillycomsourceoreillyimages1663392.webp)
-
 
 图 8-3. 为该区域指定 DNSSEC 密钥主控服务器
 
@@ -316,7 +288,6 @@ RRSIG 记录不会存储在 Active Directory 中，因为这会带来大量额�
 
 ![Generating a new key signing key](./image/8.%20Active%20Directory%20and%20DNS/httpatomoreillycomsourceoreillyimages1663393.webp)
 
-
 图 8-4. 生成新的密钥签名密钥
 
 您需要配置的下一个密钥是区域签名密钥( Zone Signing Key ,ZSK),如图 8-5 所示。区域签名密钥用于为区域中的 DNS 记录计算数字签名(RRSIG 记录)。图 8-5 中所示的参数与图 8-4 中的参数大致相同。不同之处在于,默认推荐的密钥长度更短,且自动滚动更频繁。默认密钥长度更短是因为 ZSK 的使用频率要高得多(每当创建或更新记录时,或在服务启动时为每条记录)。较短的密钥长度可以减轻 CPU 的影响。较短的密钥长度通过更频繁的滚动来弥补。ZSK 无需在区域之外的任何地方发布,因此 ZSK 滚动涉及的开销要少得多。
@@ -335,11 +306,7 @@ RRSIG 记录不会存储在 Active Directory 中，因为这会带来大量额�
 
 > **警告**：除非您对所完成的配置以及环境中客户端和其他 DNS 服务器的配置有充分信心，否则在部署信任锚点之前，建议先在一组有限的 DNS 服务器和客户端上进行测试。
 
-
-
-
 ![Configuring trust anchor distribution](./image/8.%20Active%20Directory%20and%20DNS/httpatomoreillycomsourceoreillyimages1663396.webp)
-
 
 图 8-7. 配置信任锚点分发
 
@@ -347,21 +314,13 @@ RRSIG 记录不会存储在 Active Directory 中，因为这会带来大量额�
 
 最后，向导将在区域首次签名时提供一个进度屏幕。向导完成后，刷新控制台，您将看到类似图 8-8 所示的新记录。DNS 控制台还会在左侧树中该区域上叠加一个锁图标，以指示该区域已签名。
 
-
-
-
 ![Signed DNS zone contents](./image/8.%20Active%20Directory%20and%20DNS/httpatomoreillycomsourceoreillyimages1663397.webp)
-
 
 图 8-8. 已签名的 DNS 区域内容
 
 如果您想更改该区域 DNSSEC 配置的任何属性，可以通过右键单击该区域并选择 DNSSEC→属性来访问这些安全属性。当您准备好发布信任锚点时，可以勾选“为此区域启用信任锚点分发”，如图 8-9 所示。
 
-
-
-
 ![DNSSEC zone properties](./image/8.%20Active%20Directory%20and%20DNS/httpatomoreillycomsourceoreillyimages1663398.webp)
-
 
 图 8-9. DNSSEC 区域属性
 
@@ -378,7 +337,7 @@ RRSIG 记录不会存储在 Active Directory 中，因为这会带来大量额�
    2. 候选 DC 未响应，例如服务器已停机，此时客户端尝试其他为站点 B 提供服务的 DC。
    3. 如果无法找到可用的站点专用 DC，客户端可扩大搜索范围，通过域级 DNS 记录发现其他候选 DC。具体回退顺序取决于 Windows 版本和配置。
 
-高效的 DC 定位依赖准确的 DNS 服务记录、AD 站点与子网配置，以及客户端到候选 DC 的网络可达性。DNS 仅提供候选服务位置；DC Locator 还要进行相应的服务探测和能力判断。成功发现 DC 不等于完成机器账户认证、用户认证或建立域信任。下一节将介绍这些资源记录的用途。
+高效的 DC 定位依赖准确的 DNS 服务记录、AD 站点与子网配置，以及客户端到候选 DC 的网络可达性。DNS 仅提供候选服务位置；DC Locator 还要进行相应的服务探测和能力判断。成功发现 DC 不等于完成机器账户身份验证、用户身份验证或建立域信任。下一节将介绍这些资源记录的用途。
 
 > **注意**：有关 DC 定位器进程工作原理的更详细说明，包括该过程中查询的具体资源记录，请参阅 Microsoft 知识库( Microsoft Knowledge Base ,KB)文章 247811“How Domain Controllers Are Located in Windows”和 Microsoft 知识库文章 314861“How Domain Controllers Are Located in Windows XP”，网址为 [http://support.microsoft.com](http://support.microsoft.com/)。
 
@@ -419,9 +378,6 @@ LDAP Ping 使用特定搜索条件请求特殊的 Netlogon 属性。MS-ADTS 规�
 
 下面以 *mycorp.com* 域中名为 *moose.mycorp.com*、IP 地址为 10.1.1.1 的域控制器为例，展示该文件的典型内容。为便于说明，我们按用途重新排列了记录（较长的记录可能换行显示）：
 
-
-
-
 ```
 mycorp.com. 600 IN A 10.1.1.1
 ec4caf62-31b2-4773-bcce-7b1e31c04d25._msdcs.mycorp.com. 600 IN CNAME 
@@ -458,25 +414,20 @@ _ldap._tcp.Default-First-Site-Name._sites.dc._msdcs.mycorp.com. 600 IN SRV 0 100
 moose.mycorp.com.
 ```
 
-
 尽管看起来可能很复杂,但其实不然。让我们逐一解析这些记录的实际含义,为便于理解,将记录分成几个部分。首先,第一条记录用于域本身:
-
 
 ```
 mycorp.com. 600 IN A 10.1.1.1
 ```
 
-
 在原书所述默认注册配置下，适用的 DC 会尝试发布指向自身地址的域级 A 记录。域级地址记录并非完整的 DC 清单，也不包含服务能力信息；具体记录取决于 DNS 注册策略及环境。
 
 接下来是以下记录:
-
 
 ```
 ec4caf62-31b2-4773-bcce-7b1e31c04d25._msdcs.mycorp.com. 600 IN CNAME
  moose.mycorp.com.
 ```
-
 
 这是位于 _msdcs 林级 DNS 命名空间中的 CNAME 记录，名称包含该 DC 的 DSA GUID，目标为 DC 的 DNS 主机名。目录复制等操作可借助它定位已知 DSA 对象所对应的服务器，再解析目标主机的地址。DSA GUID 来源于 NTDS Settings 对象的 objectGUID，与 Invocation ID、域对象 GUID 和计算机账户的 GUID 不同。
 
@@ -488,11 +439,9 @@ ec4caf62-31b2-4773-bcce-7b1e31c04d25._msdcs.mycorp.com. 600 IN CNAME
 
 接下来，我们有以下 A 记录：
 
-
 ```
 gc._msdcs.mycorp.com. 600 IN A 10.1.1.1
 ```
-
 
 这类记录用于公布 GC 服务的位置。通过查询 gc._msdcs.mycorp.com，可以获得 DNS 中已公布的 GC 地址；DNS 中的记录可能过期、缺失或受注册配置影响，因此查询结果并不是林内所有 GC 的权威清单，也不能证明这些 GC 已准备好提供服务。
 
@@ -501,7 +450,6 @@ gc._msdcs.mycorp.com. 600 IN A 10.1.1.1
 > **注意**：即便修改了 Active Directory 特定 SRV 记录的端口号，Windows 也不会遵循这些新端口号。
 
 接下来展示一些更多全局编录特定的记录：
-
 
 ```
 _gc._tcp.mycorp.com. 600 IN SRV 0 100 3268 moose.mycorp.com.
@@ -513,11 +461,9 @@ _ldap._tcp.Default-First-Site-Name._sites.gc._msdcs.mycorp.com. 600 IN SRV 0 100
 moose.mycorp.com.
 ```
 
-
 关于 SRV 记录，有一点值得注意，即第七个字段，它指定了用于联系该主机上服务的端口。在上述所有情形中，使用的都是 3268，这对应于全局编录端口。你可能也注意到了包含 *Default-First-Site-Name* 的条目。每个全局编录服务器都会注册特定于站点的记录，以便客户端根据其站点成员身份找到最优的全局编录。更多信息，请参阅即将出现的侧边栏 站点覆盖。
 
 接下来的几个 SRV 记录用于 Kerberos 身份验证（端口 88）以及 *kpasswd* 进程（端口 464），该进程允许用户通过 Kerberos 更改密码：
-
 
 ```
 _kerberos._tcp.dc._msdcs.mycorp.com. 600 IN SRV 0 100 88 moose.mycorp.com.
@@ -533,25 +479,21 @@ _kpasswd._tcp.mycorp.com. 600 IN SRV 0 100 464 moose.mycorp.com.
 _kpasswd._udp.mycorp.com. 600 IN SRV 0 100 464 moose.mycorp.com.
 ```
 
-
 站点覆盖
 
 你可以在 Active Directory 站点拓扑中创建不包含域控制器的站点。根据站点链接定义，具有最佳连接的域控制器将为此类站点进行“覆盖”。此功能称为*自动站点覆盖*。
 
 当某个域控制器为某个站点执行覆盖时，它会添加特定于站点的 SRV 记录，将其通告为可以处理该站点中客户端查询的域控制器。要查看特定域控制器正在覆盖的站点列表，请运行以下 *nltest* 命令，将 *`dc01`* 替换为要确定其覆盖范围的域控制器名称：
 
-
 ```
 c:\> nltest /dsgetsitecov /server:dc01
 ```
-
 
 在某些场景中，你可能会发现有必要通过切换域控制器上的注册表值来禁用自动站点覆盖行为。要禁用自动站点覆盖，请在 `HKLM\System\CurrentControlSet\Services\NetLogon\Parameters` 下创建类型为 `REG_DWORD` 的注册表值 `AutoSiteCoverage`，并将其设置为 **`0`**。分支机构部署尤其常见于这种场景。有关此配置选项的更多信息，请参见[此链接](http://bit.ly/11DW3UV)。
 
 正如全局编录 SRV 记录一样，域控制器所覆盖的任何其他站点可能会有更多特定于站点的 Kerberos 记录。
 
 其余 SRV 记录用于表示特定域和站点的域控制器：
-
 
 ```
 _ldap._tcp.mycorp.com. 600 IN SRV 0 100 389 moose.mycorp.com.
@@ -565,7 +507,6 @@ _ldap._tcp.dc._msdcs.mycorp.com. 600 IN SRV 0 100 389 moose.mycorp.com.
 _ldap._tcp.Default-First-Site-Name._sites.dc._msdcs.mycorp.com. 600 IN SRV 0 100 
 389 moose.mycorp.com.
 ```
-
 
 需要注意的一条记录是 *_ldap._tcp.pdc._msdcs.mycorp.com*。该条目由充当域 PDC 仿真器的域控制器注册。DNS 中不会注册其他 FSMO 角色。
 
@@ -696,19 +637,11 @@ Windows Server 2008 通过支持以活动目录复制条件转发器定义的方
 
 如今,条件转发器配置已置于 DNS MMC 控制台的显著位置,与正向和反向查找区域文件夹处于同一级别。DNS 服务器上定义的所有条件转发器都会显示在此处,您还可以通过右键单击上下文菜单创建新的条件转发器。图 8-13展示了新的"编辑条件转发器"对话框。请注意屏幕底部的活动目录复制范围选项。
 
-
-
-
 ![Forwarders configuration screen in the Windows Server 2003 DNS MMC snap-in](./image/8.%20Active%20Directory%20and%20DNS/httpatomoreillycomsourceoreillyimages1663401.webp)
-
 
 图 8-12. Windows Server 2003 DNS MMC 管理单元中的转发器配置界面
 
-
-
-
 ![Managing a conditional forwarder in Windows Server 2008](./image/8.%20Active%20Directory%20and%20DNS/httpatomoreillycomsourceoreillyimages1663402.webp)
-
 
 图 8-13. 在 Windows Server 2008 中管理条件转发器
 
@@ -730,8 +663,6 @@ AD 集成 DNS 通过目录复制分发区域数据。在 Windows 2000 中，这�
 
 Windows Server 2008 引入了 AD 集成区域的后台加载。在此前的实现中，DNS 服务需要完成目录中所有托管区域的加载，才能正常提供服务；区域较大时，这可能导致长时间等待。后台加载使服务不必等待所有目录集成区域全部加载完成后才开始处理请求，而能逐步提供已经可用的区域。
 
-
-
 > **注意**：此后台加载行为仅适用于存储在 Active Directory 中的区域。存储在文件系统上的区域仍会在服务可用于处理请求之前按顺序加载。
 
 ### 8.7. 使用应用程序分区实现 DNS
@@ -739,8 +670,6 @@ Windows Server 2008 引入了 AD 集成区域的后台加载。在此前的实�
 第 4 章介绍过应用程序目录分区（Application Directory Partition）。与域命名上下文不同，应用程序分区可以配置自己的副本集合，并允许同一个林中不同域的 DC 承载其副本。利用这一机制，AD 集成 DNS 可以将区域数据复制给实际需要托管区域的 DC，而不必将所有 DNS 数据都复制到域中的每一台 DC。
 
 通常每个域具有一个 `DomainDnsZones` 分区，林具有一个 `ForestDnsZones` 分区。配置 AD 集成区域时，可以选择相应的存储位置和复制范围，具体选项见表 8-3。
-
-
 
 表 8-3. Active Directory 集成 DNS 区域存储选项
 
@@ -759,11 +688,7 @@ Windows Server 2008 引入了 AD 集成区域的后台加载。在此前的实�
 2. 在"常规"选项卡的"复制"部分旁边,单击"更改"按钮。
 3. 选择"到本域中所有在域控制器上运行的 DNS 服务器"(*DomainDnsZones*),或"到本林中所有在域控制器上运行的 DNS 服务器"(*ForestDnsZones*),如图 8-14所示。
 
-
-
-
 ![Modifying a DNS zone’s replication scope](./image/8.%20Active%20Directory%20and%20DNS/httpatomoreillycomsourceoreillyimages1663403.webp)
-
 
 图 8-14. 修改 DNS 区域的复制作用域
 
@@ -805,11 +730,7 @@ Windows DNS 通过老化（Aging）与清理（Scavenging）两个相互配合�
 
 ##### 在 DNS 服务器上启用清理
 
-
-
-
 ![DNS zone scavenging settings](./image/8.%20Active%20Directory%20and%20DNS/httpatomoreillycomsourceoreillyimages1663404.webp)
-
 
 图 8-15. DNS 区域清理设置
 
@@ -817,11 +738,7 @@ Windows DNS 通过老化（Aging）与清理（Scavenging）两个相互配合�
 
 在 DNS 管理控制台中打开服务器属性，在“高级”选项卡启用自动清理，并指定运行间隔（见图 8-16）。默认清理周期为 7 天，最短可配置为 1 小时。清理周期决定检查频率，而不是记录的老化期限。对于默认的无刷新间隔、刷新间隔及清理周期，记录可能在符合清理条件后继续保留一段时间，直到下一次清理任务执行。
 
-
-
-
 ![DNS server advanced properties](./image/8.%20Active%20Directory%20and%20DNS/httpatomoreillycomsourceoreillyimages1663405.webp)
-
 
 图 8-16. DNS 服务器高级属性
 
@@ -831,14 +748,10 @@ Windows DNS 通过老化（Aging）与清理（Scavenging）两个相互配合�
 
 Windows Server 2012 引入了大量 Windows PowerShell cmdlet,用于管理 Windows Server 2008 及更高版本 DNS 服务器上的 DNS。事实上,有了 Windows Server 2012,你几乎可以用 Windows PowerShell 完成 *dnscmd* 所支持的任何任务。要使 DNS 服务器 cmdlet 可用,并获取用于管理 DNS 的 cmdlet 完整列表,可以使用以下命令:
 
-
-
-
 ```
 Import-Module DnsServer
 Get-Command -Module DnsServer
 ```
-
 
 此外,*DnsClient* 和 *DnsConfig* PowerShell 模块提供了管理计算机上的 DNS 配置以及解析名称所需的 cmdlet。*Resolve-DnsName* cmdlet 所具备的功能,以往必须使用 *nslookup* 命令行工具才能实现。
 
@@ -864,57 +777,33 @@ Windows Server 2012 引入了针对虚拟化域控制器的保护机制，并在
 
 首先在计划提升为域控制器的服务器上安装 AD DS 角色。在服务器管理器（Server Manager）的仪表板中选择“添加角色和功能”（见图 9-1），按照向导选择目标服务器（见图 9-2）。
 
-
-
-
 ![Server Manager Dashboard](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663406.png.webp)
-
 
 图 9-1. 服务器管理器仪表板
 
 在“选择服务器角色”页面选中“Active Directory 域服务”（见图 9-3）。服务器管理器将检查该角色的依赖组件，并提示安装相关功能（见图 9-4）。确认后完成向导并单击“安装”。此时安装的是角色及其相关组件，尚未完成域控制器提升。
 
-
-
-
 ![Select the destination server](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663407.webp)
-
 
 图 9-2. 选择目标服务器
 
-
-
-
 ![Select server roles to install](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663408.webp)
-
 
 图 9-3. 选择要安装的服务器角色
 
-
-
-
 ![Selected role dependencies](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663409.webp)
-
 
 图 9-4. 所选角色的依赖项
 
 安装完成后,单击"结果"窗口状态框中的"将此服务器提升为域控制器"链接。这将启动活动目录域服务( Active Directory Domain Services ,AD DS )配置向导。如果你熟悉在 Windows Server 2012 之前的 Windows 版本中提升域控制器的操作,那么该向导正是用于取代 *dcpromo* 的。如果在 Windows Server 2012 上运行 *dcpromo*,将会出现图 9-5所示的错误。
 
-
-
-
 ![DCPromo error in Windows Server 2012](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663410.webp)
-
 
 图 9-5. Windows Server 2012 中的 DCPromo 错误
 
 在本示例中，我们将向现有域( Domain )添加一台额外的域控制器( Domain Controller ,DC)，如 图 9-6 所示。如果您要从头创建新林( Forest )（或新域），则应在 图 9-6 中选择相关选项，而不是默认的“将域控制器添加到现有域”。除向导将询问的几个额外问题外，所有步骤均相同。
 
-
-
-
 ![Beginning the AD DS Configuration Wizard](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663411.webp)
-
 
 图 9-6. 启动 AD DS 配置向导
 
@@ -922,11 +811,7 @@ Windows Server 2012 引入了针对虚拟化域控制器的保护机制，并在
 
 接下来，向导将允许您定义域控制器的关键特征。这些特征包括该 DC 将服务的 Active Directory 站点( Site )，以及目录服务还原模式( Directory Services Restore Mode ,DSRM)密码（在 第 18 章 中讨论）。特别值得关注的是（如 图 9-7 所示），此 DC 是否将承载 DNS、是否将成为全局编录( Global Catalog ,GC)，以及它是否为 RODC。在本示例中，我们将把一台全局编录提升到巴黎站点( Paris Site )中。
 
-
-
-
 ![The Domain Controller Options screen](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663412.webp)
-
 
 图 9-7. 域控制器选项屏幕
 
@@ -936,27 +821,15 @@ Windows Server 2012 引入了针对虚拟化域控制器的保护机制，并在
 
 在下一个屏幕( 图9-10 )上,您将能够指定 Active Directory 数据库、事务日志和 SYSVOL 共享的路径。在本示例中,我们将保留默认值,但这是一个争议颇多的话题。通常,除非您运行的是大型、复杂的 Active Directory 环境,否则坚持使用默认值,或者如果您的策略是不使用系统驱动器存储数据,则简单地将所有路径放在备用驱动器上,可能就足够了。
 
-
-
-
 ![DNS delegation warning](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663413.webp)
-
 
 图9-8. DNS 委派警告
 
-
-
-
 ![Replication and IFM settings](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663414.webp)
-
 
 图9-9. 复制和 IFM 设置
 
-
-
-
 ![Data storage paths](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663415.png.webp)
-
 
 图9-10. 数据存储路径
 
@@ -1017,13 +890,11 @@ Install-ADDSDomainController `
 
 若需使用 PowerShell 降级域控制器( Domain Controller ,DC )，可使用 *Uninstall-ADDSDomainController* cmdlet，如下示例所示：
 
-
 ```
 Uninstall-ADDSDomainController -LocalAdministratorPassword `
 (ConvertTo-SecureString -AsPlainText -Force -String "password") `
 -Credential (Get-Credential)
 ```
-
 
 `-LocalAdministratorPassword` 参数指定域控制器重启为成员服务器后要设置的本地管理员密码。`-Credential` 参数提供域管理员凭据，用于完成降级操作。
 
@@ -1067,11 +938,7 @@ USN 回滚的发生是因为域控制器( Domain Controller ,DC )基于已复制
 
 这里描述的场景正是构成 USN 回滚的情况。现在 DC-A 上存在一个至少包含 15 处更改的孤岛，这些更改永远不会复制到林( forest )的其余部分。
 
-
-
-
 ![USN rollback timeline](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663418.webp)
-
 
 图 9-13. USN 回滚时间线
 
@@ -1158,13 +1025,11 @@ Active Directory 将当前 VM Gen ID 保存在内存中(以及 AD 数据库中�
 
 如果提供像这样的空白配置文件,那么 AD 将在启动时动态生成所有必要参数:
 
-
 ```
 <?xml version="1.0"?>
 <d3c:DCCloneConfig xmlns:d3c="uri:microsoft.com:schemas:DCCloneConfig">
 </d3c:DCCloneConfig>
 ```
-
 
 表 9-1 列出了可以为 *New-ADDCCloneConfigFile* 指定的参数。
 
@@ -1195,15 +1060,9 @@ Active Directory 将当前 VM Gen ID 保存在内存中(以及 AD 数据库中�
 
 如果您是按需临时克隆 DC，或者只是想使用空白或通用的克隆配置文件，那么您很可能应选择上面列出的第一个或第二个位置。如果您要从同一源克隆大量 DC，并且希望为每个 DC 使用特定配置，那么您可能需要考虑第三个选项。这样，您可以为每个克隆 DC 创建自定义虚拟软盘( Virtual Floppy Disk ,VFD)文件，其中 *DCCloneConfig.xml* 文件包含该克隆的特定配置设置，然后在首次启动时装载该 VFD 文件。或者，您也可以在首次启动之前装载克隆的 VHD 文件(例如，使用 Hyper-V PowerShell cmdlet *Mount-VHD*)，并将 *DCCloneConfig.xml* 文件注入到第一个或第二个位置。
 
-
-
 > **注意**：您也可以在 Windows 资源管理器中手动装载和卸载 VHD 文件。选择该 VHD 文件，然后在“光盘映像工具”上下文功能区选项卡上单击“装载”，如图 9-14所示。完成后，选择已装载的驱动器，然后在功能区上单击“弹出”。
 
-
-
-
 ![Mounting a VHD with Windows Explorer](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663419.webp)
-
 
 图 9-14. 使用 Windows 资源管理器装载 VHD
 
@@ -1214,8 +1073,6 @@ Active Directory 将当前 VM Gen ID 保存在内存中(以及 AD 数据库中�
 你可以通过查看 *%windir%\system32* 中的 *DefaultDCCloneAllowList.xml* 文件,找到所运行的 *sysprep* 提供程序列表以及默认允许的应用程序和服务列表。
 
 首先,在将要克隆的域控制器上运行 *Get-ADDCCloningExcludedApplicationList*。此 PowerShell cmdlet 会对照已批准的列表检查所有服务,以及所有已安装的应用程序。如果发现任何自定义应用程序,它们将打印到 PowerShell 窗口中。从源 DC 移除所有不支持克隆的应用程序后,使用 *-GenerateXml* 开关和 *-Path* 参数再次运行 *Get-ADDC**CloningExcludedApplicationList*。PowerShell 将创建一个允许列表 XML 文件。
-
-
 
 > **注意**：虽然可以手动编辑 *DCCloneConfig.xml* 和 *CustomDCCloneAllowList.xml* 文件,但你必须格外小心,不要使 XML 失效。如果 XML 失效,克隆过程将失败。
 
@@ -1269,7 +1126,6 @@ Active Directory 将当前 VM Gen ID 保存在内存中(以及 AD 数据库中�
    Add-ADGroupMember "Cloneable Domain Controllers" -Members COHO-SFO-ADC01$
 ```
 
-
 4. 关闭 *COHO-SFO-ADC01* 并复制该虚拟机，为 *COHO-PAR-ADC01* 创建虚拟机。
 
 5. 为 *COHO-PAR-ADC01* 创建克隆配置文件。您可以在任何安装了 Active Directory RSAT 工具的计算机上，通过运行以下 PowerShell 命令来完成此操作：
@@ -1286,7 +1142,6 @@ Active Directory 将当前 VM Gen ID 保存在内存中(以及 AD 数据库中�
    -Path .\
 ```
 
-
 6. 挂载虚拟硬盘文件，并将新的 *DCCloneConfig.xml* 文件复制到已挂载虚拟硬盘中的 *%windir%\ntds* 目录下。要使用 Hyper-V 完成此操作，请按照以下步骤执行：
 
 ```
@@ -1296,19 +1151,15 @@ Active Directory 将当前 VM Gen ID 保存在内存中(以及 AD 数据库中�
     'E:\Hyper-V\Virtual Machines\COHO-PAR-ADC01\COHO-PAR-ADC01.vhdx'
 ```
 
-
 7. 启动 *COHO-PAR-ADC01*。如果您观察启动过程，将会看到克隆过程正在执行，类似于图 9-15 和图 9-16 所示。
 
 启动过程完成后，您将获得一个功能完备的克隆域控制器，可随时响应客户端请求。
-
 
 ![Abbreviated sysprep during domain controller cloning](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663420.webp)
 
 图 9-15. 域控制器克隆期间的精简 sysprep
 
-
 ![Domain controller cloning in progress](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663421.webp)
-
 
 图 9-16. 域控制器克隆正在进行中
 
@@ -1316,7 +1167,7 @@ Active Directory 将当前 VM Gen ID 保存在内存中(以及 AD 数据库中�
 
 Windows Server 2008 引入的一个重要 Active Directory 功能是只读域控制器（Read-Only Domain Controller，RODC）。在安全性无法得到充分保障的位置部署域控制器，一直是 Active Directory 部署中的风险之一。例如，攻击者可能直接接触服务器硬件、窃取域密码哈希，或者离线修改目录数据库（`ntds.dit`），再将修改后的数据库重新放回网络。RODC 的设计就是为了降低这类风险。
 
-默认密码复制策略不允许将普通域用户及成员计算机的密码普遍复制到 RODC。当适用账户的凭据尚未缓存时，RODC 通常需要联系可写域控制器（Read-Write Domain Controller，RWDC）处理相关认证请求。应当区分普通账户的密码缓存与 RODC 自身运行必需的账户密钥；RODC 拥有其独立的 krbtgt 账户及相应密钥，并非完全不持有秘密。
+默认密码复制策略不允许将普通域用户及成员计算机的密码普遍复制到 RODC。当适用账户的凭据尚未缓存时，RODC 通常需要联系可写域控制器（Read-Write Domain Controller，RWDC）处理相关身份验证请求。应当区分普通账户的密码缓存与 RODC 自身运行必需的账户密钥；RODC 拥有其独立的 krbtgt 账户及相应密钥，并非完全不持有秘密。
 
 管理员可以通过本节后面介绍的密码复制策略（Password Replication Policy，PRP），指定哪些账户的密码允许缓存在 RODC 上。还可以查看某台 RODC 当前已经缓存了哪些账户的密码。
 
@@ -1643,7 +1494,7 @@ RODC 不作为普通密码修改的可写目录端点。用户密码变更或管
 
 在默认的常见处理模式下，可写 DC 可以在本地完成密码变更或重置，并通过 Netlogon RPC 向域的 PDC Emulator 发送更新通知。正常 AD 复制继续将变更传播给其他适用副本。若另一台 DC 因本地密码状态不匹配而无法验证用户，可以咨询 PDC 以减少因复制延迟造成的正常登录失败。PDC 不可达或存在适用的跨站点策略限制时，优先通知及辅助验证可能无法完成，密码状态仍须依赖正常复制收敛。
 
-因此，“修改密码必须联系 PDC”和“修改成功后每台 DC 立即使用新密码”均不准确。PDC 的辅助验证是一种处理分布式状态差异的机制，而不是域中每次密码认证的唯一入口。实际行为还需考虑账户类型；例如计算机账户的密码处理与普通用户账户有不同规则。
+因此，“修改密码必须联系 PDC”和“修改成功后每台 DC 立即使用新密码”均不准确。PDC 的辅助验证是一种处理分布式状态差异的机制，而不是域中每次密码身份验证的唯一入口。实际行为还需考虑账户类型；例如计算机账户的密码处理与普通用户账户有不同规则。
 
 参考：[MS-ADTS：Password Modify Operations](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/3983110d-4d24-4a59-baeb-db5b863a92c6)、[unicodePwd](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/6e803168-f140-4d23-b2d3-c3a8ab5917d2)、[Microsoft：Password change processing and conflict resolution](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/password-change-processing-conflict-resolution-function)、[MS-ADTS：PDC Emulator FSMO Role](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f96ff8ec-c660-4d6c-924f-c0dbbcac1527)。
 
@@ -1655,7 +1506,7 @@ RODC 不作为普通密码修改的可写目录端点。用户密码变更或管
 
 `lastLogonTimestamp` 是具有自身更新与复制规则的目录属性，与非复制的 lastLogon 不同。它不用于精确记录每一次登录的时间。
 
-在原书讨论的 RODC 实现中，如果适用的用户或计算机密码已缓存，而且达到 lastLogonTimestamp 的更新条件，RODC 可以处理本地更新时间并向可写 DC 转发相应更新。可写副本随后按目录复制规则传播其更新。该属性的更新频率受登录时间戳机制控制，因此不能将它作为完整的实时认证日志。
+在原书讨论的 RODC 实现中，如果适用的用户或计算机密码已缓存，而且达到 lastLogonTimestamp 的更新条件，RODC 可以处理本地更新时间并向可写 DC 转发相应更新。可写副本随后按目录复制规则传播其更新。该属性的更新频率受登录时间戳机制控制，因此不能将它作为完整的实时身份验证日志。
 
 > **注意**：WAN 不可用或适用的可写 DC 无法联系时，相应的 lastLogonTimestamp 转发无法正常完成。
 
@@ -1667,7 +1518,7 @@ RODC 不作为普通密码修改的可写目录端点。用户密码变更或管
 
 RODC 成功处理登录时，会在本地更新用户或计算机对象的 `lastLogon`、`logonCount` 和 `badPwdCount` 属性。这些属性的更改不会复制，也不会通过链式转发发送到 RWDC。
 
-如果适用的认证处理需要记录错误密码，RODC 可以更新本机的 badPasswordTime 和 badPwdCount。这里说的是 LDAP 架构属性的本地计数与时间状态；认证请求本身仍可能需要转发至可写 DC。不能把本地计数不复制解释为认证过程不会涉及其他 DC。
+如果适用的认证处理需要记录错误密码，RODC 可以更新本机的 badPasswordTime 和 badPwdCount。这里说的是 LDAP 架构属性的本地计数与时间状态；身份验证请求本身仍可能需要转发至可写 DC。不能把本地计数不复制解释为身份验证过程不会涉及其他 DC。
 
 ##### Netlogon 安全通道更新
 
@@ -1720,7 +1571,6 @@ HKLM\System\CurrentControlSet\Services\DNS\Parameters
 队列处理并使深度降到上限以下之前，新的复制请求不会加入队列。如果频繁出现这种情况，可以考虑调整 `MaximumRodcRsoQueueLength`，提高队列允许的最大条目数。
 
 > **注意**：该事件日志默认每 24 小时记录一次。如果 DNS Server 服务重新启动，则在错误情况再次出现后，会立即记录事件。
-
 
 #### W32Time 服务
 
@@ -1849,18 +1699,13 @@ HKLM\System\CurrentControlSet\Services\DNS\Parameters
 
 将服务器提升为只读域控制器( Read-Only Domain Controller ,RODC )时,需要在提升过程中回答几个额外的问题。图 9-28 展示了提升新的 RODC 时,服务器管理器( Server Manager )向您提出的问题。
 
-
-
-
 ![RODC promotion options](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663433.webp)
-
 
 图 9-28. RODC 提升选项
 
 其中三个问题需要特别回答。首先,可以选择性地指定一个组(或用户),将 RODC 的管理权限委派给该组或用户,如管理员角色分离一节所述。如果在提升时还不确定,可以稍后随时进行更改。接下来,可以预先配置允许在 RODC 上缓存其密码的用户组。向导会为您预先配置此列表。同样,向导会预先填充不能缓存密码的用户组列表。当然,您也可以自定义此设置。
 
 如果希望通过 PowerShell 提升 RODC,并使用表 9-5 中列出的参数,可以使用以下命令:
-
 
 ```
 Install-ADDSDomainController `
@@ -1886,7 +1731,6 @@ Install-ADDSDomainController `
 (ConvertTo-SecureString -AsPlainText -Force -String "password") `
 -Credential (Get-Credential)
 ```
-
 
 表 9-5. RODC PowerShell 提升参数
 
@@ -1914,7 +1758,6 @@ Install-ADDSDomainController `
 
 以下命令在 *cohovines.com* 域的 Tokyo 站点中为 *COHO-TOK-ADC01* 预创建 RODC 账户。它还将提升职责委派给 COHOVINES\COHO-TOK-ADC01 Delegated Admins 组。
 
-
 ```
 Add-ADDSReadOnlyDomainControllerAccount `
  -AllowPasswordReplicationAccountName `
@@ -1928,7 +1771,6 @@ Add-ADDSReadOnlyDomainControllerAccount `
  "BUILTIN\Backup Operators", "BUILTIN\Account Operators", `
  "COHOVINES\Denied RODC Password Replication Group")
 ```
-
 
 预创建 RODC 的账户后,作为 Delegated Admins 组的成员,您可以运行带有 -UseExistingAccount 开关的 *Install-ADDSDomainController* cmdlet(或服务器管理器向导)来完成 RODC 的提升。
 
@@ -1982,17 +1824,17 @@ Kerberos 单点登录能力的关键，在于登录过程的第一步：获取*�
 
   普通密码预身份验证中，客户端使用对应加密类型的账户长期密钥保护当前时间（`PA-ENC-TIMESTAMP`）。KDC 使用目录中的对应密钥验证密文及时间戳，以确认请求者掌握该密钥。默认时钟偏差容限为五分钟。时间戳限制请求的新鲜度，但不能单独排除窗口内的重放。
 
-![The authentication service request packet](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663434.webp)
+![身份验证服务请求数据包](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663434.webp)
 
 图 10-1. 身份验证服务请求数据包
 
 > **注意**：如果用户使用智能卡（Smart Card）而不是用户名和密码登录，所采用的加密流程会有所不同。公钥初始身份验证（PKINIT）采用不同机制：客户端使用智能卡等设备保护的私钥签署协议规定的认证数据，KDC 验证签名、证书信任及账户映射等条件，并通过密钥协商或受公钥保护的方式建立 AS 回复密钥。后续 TGS 和 AP 交换仍以对称会话密钥为基础。
 
-域控制器验证 AS-REQ 后，就可以准备签发 TGT。TGT 被封装在认证服务响应（Authentication Service Reply，AS-REP）消息中，如图 10-2 所示。TGT 的加密部分包含客户端身份、票据时间和标志、客户端与票据授予服务共享的会话密钥，以及 Windows 通常携带的授权数据 PAC。PAC 不是 Windows 内核访问令牌。
+域控制器验证 AS-REQ 后，就可以准备签发 TGT。TGT 被封装在身份验证服务响应（Authentication Service Reply，AS-REP）消息中，如图 10-2 所示。TGT 的加密部分包含客户端身份、票据时间和标志、客户端与票据授予服务共享的会话密钥，以及 Windows 通常携带的授权数据 PAC。PAC 不是 Windows 内核访问令牌。
 
-![The authentication service response packet](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663435.webp)
+![身份验证服务响应数据包](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663435.webp)
 
-图 10-2. 认证服务响应数据包
+图 10-2. 身份验证服务响应数据包
 
 AS-REP 消息中的字段包括：
 
@@ -2010,11 +1852,11 @@ AS-REP 消息中的字段包括：
 
 - **票据授予票据（Ticket-Granting Ticket，TGT）**
 
-  客户端会将 TGT 缓存在内存中，并使用它请求面向不同服务的票据。在普通同域认证中，TGT 的 `enc-part` 使用本域 `krbtgt` 账户的 Kerberos 长期密钥保护。票据外层领域、服务主体名称及加密类型等元数据仍可读取；客户端通常无法打开其中的受保护内容。
+  客户端会将 TGT 缓存在内存中，并使用它请求面向不同服务的票据。在普通同域身份验证中，TGT 的 `enc-part` 使用本域 `krbtgt` 账户的 Kerberos 长期密钥保护。票据外层领域、服务主体名称及加密类型等元数据仍可读取；客户端通常无法打开其中的受保护内容。
 
   TGT 的加密部分包含会话密钥副本、客户端身份、时间、标志以及通常存在的特权属性证书（Privilege Attribute Certificate，PAC）。PAC 携带组成员身份、SID、声明等授权数据；目标系统仍需依据本地策略建立安全上下文或访问令牌。
 
-客户端收到 AS-REP 后，使用初始认证建立的回复密钥解密客户端回复部分，检查请求随机数（Nonce）、服务名称等关联信息，并将会话密钥与 TGT 一起缓存。后续常规 TGS 交换不必重新提交用户密码。
+客户端收到 AS-REP 后，使用初始身份验证建立的回复密钥解密客户端回复部分，检查请求随机数（Nonce）、服务名称等关联信息，并将会话密钥与 TGT 一起缓存。后续常规 TGS 交换不必重新提交用户密码。
 
 **预身份验证为什么重要？**
 
@@ -2068,9 +1910,9 @@ setspn -s MSSQLSvc/DB01:1433 svc.DB01SQL
 setspn -s MSSQLSvc/DB01.cohovines.com:1433 svc.DB01SQL
 ~~~
 
-此外，`setspn.exe` 还可以删除 SPN、搜索现有 SPN，或检查整个林中是否存在重复的 SPN。完整参数列表请参阅 https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/setspn。
+此外，`setspn.exe` 还可以删除 SPN、搜索现有 SPN，或检查整个林中是否存在重复的 SPN。完整参数列表请参阅 [Microsoft：setspn 命令参考](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/setspn)。
 
-> **注意**：有关如何查找重复 SPN，以及重复 SPN 会导致什么问题，请参阅 https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/component-updates/spn-and-upn-uniqueness。
+> **注意**：有关如何查找重复 SPN，以及重复 SPN 会导致什么问题，请参阅 [Microsoft：SPN 和 UPN 唯一性](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/component-updates/spn-and-upn-uniqueness)。
 
 ##### 服务票据
 
@@ -2092,7 +1934,7 @@ setspn -s MSSQLSvc/DB01.cohovines.com:1433 svc.DB01SQL
 
   请求包含 TGT 及由其会话密钥保护的认证器。KDC 解密 TGT 的受保护部分，检查票据条件，再验证认证器及其与请求体绑定的校验和，然后按适用策略处理服务票据请求。
 
-![The ticket granting service request packet](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663436.webp)
+![票据授予服务请求数据包](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663436.webp)
 
 图 10-3. 票据授予服务请求数据包
 
@@ -2129,7 +1971,7 @@ SPN 查找可能产生以下结果：
 
 如果 TGS-REQ 中的服务名称通过了检查，域控制器就会验证 TGT，例如确认它没有过期，然后继续为客户端签发服务票据。服务票据通过票据授予服务响应（Ticket-Granting Service Reply，TGS-REP）消息返回，如图 10-4 所示。
 
-![The ticket granting service response packet](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663437.webp)
+![票据授予服务响应数据包](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663437.webp)
 
 图 10-4. 票据授予服务响应数据包
 
@@ -2157,7 +1999,7 @@ TGS-REP 包含以下字段：
 
 客户端取得服务票据及服务会话密钥后，用该密钥生成新的认证器，与票据一起封装进 AP-REQ。服务使用自身长期密钥打开票据，再用票据中的会话密钥验证认证器，从而确认客户端掌握相应凭据。与前面介绍的消息不同，AP-REQ 在不同应用程序中的承载方式可能不同。例如，Web 应用程序通常将它编码在 HTTP 标头中，而 LDAP 则在绑定请求中接收它。
 
-Kerberos 支持*相互身份验证（Mutual Authentication）*。客户端要求相互认证时，服务必须按协议返回 AP-REP，以票据会话密钥保护与认证器相对应的时间信息，并可协商子密钥。客户端据此验证对端。应用是否要求相互认证取决于协议和配置。
+Kerberos 支持*相互身份验证（Mutual Authentication）*。客户端要求相互身份验证时，服务必须按协议返回 AP-REP，以票据会话密钥保护与认证器相对应的时间信息，并可协商子密钥。客户端据此验证对端。应用是否要求相互身份验证取决于协议和配置。
 
 #### 登录和服务访问摘要
 
@@ -2168,25 +2010,24 @@ Kerberos 支持*相互身份验证（Mutual Authentication）*。客户端要求
 3. 客户端通过 TGS-REQ 提交目标 SPN、TGT 和由 TGT 会话密钥保护的认证器。
 4. KDC 验证请求，生成目标服务票据与新的服务会话密钥，通过 TGS-REP 将两者分发给客户端。
 5. 客户端通过 AP-REQ 向服务提交服务票据与新的认证器。服务验证身份和凭据，处理 PAC，再进行资源授权。
-6. 若客户端要求相互认证，服务通过 AP-REP 证明对会话密钥的持有。
+6. 若客户端要求相互身份验证，服务通过 AP-REP 证明对会话密钥的持有。
 
-![Kerberos message flow summary](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663438.webp)
+![Kerberos 消息流摘要](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663438.webp)
 
 图 10-5. Kerberos 消息流摘要
 
 Kerberos 单点登录依赖缓存的票据及其对应的会话密钥，而非单独一张 TGT。在有效期和策略允许的范围内，客户端使用同一组 TGT 凭据获取不同服务的票据；已有可用服务票据时，可以不再联系 KDC 而直接发起新的 AP 交换。
 
-
 ##### 补充原理：从密钥分配理解 Kerberos
 
 理解 Kerberos 的重点不在于记住六种消息名称，而在于弄清楚：客户端和目标服务原本没有共享密钥，为什么最后能够验证彼此？KDC 如何将新的共享密钥分别交给双方？为什么客户端能使用一张自己无法解密的票据？
 
-以下以普通同域密码认证为例，暂不考虑跨域、RODC、PKINIT、用户到用户认证或委派等扩展。假设用户 Alice 在 EXAMPLE.TEST 域的 CLIENT01 上登录，并访问 FILE01.example.test 上的 SMB 文件共享。
+以下以普通同域密码身份验证为例，暂不考虑跨域、RODC、PKINIT、用户到用户身份验证或委派等扩展。假设用户 Alice 在 EXAMPLE.TEST 域的 CLIENT01 上登录，并访问 FILE01.example.test 上的 SMB 文件共享。
 
 **参与者与信任关系**
 
 - 客户端（Client）：代表 Alice 进行身份验证。Windows 中通常由 LSA 内的 Kerberos 安全包负责协议交换。
-- 密钥分发中心（Key Distribution Center，KDC）：运行于域控制器上，以 AD DS 的账户数据库作为密钥及身份信息来源。认证服务（AS）和票据授予服务（TGS）是 KDC 的两个逻辑职能，并不要求两台不同的服务器。
+- 密钥分发中心（Key Distribution Center，KDC）：运行于域控制器上，以 AD DS 的账户数据库作为密钥及身份信息来源。身份验证服务（AS）和票据授予服务（TGS）是 KDC 的两个逻辑职能，并不要求两台不同的服务器。
 - 应用服务（Application Service）：本例为 FILE01 的 SMB 服务，对应 SPN `cifs/FILE01.example.test`，通常关联 FILE01 计算机账户或经 HOST 映射解析。
 
 客户端和服务都信任 KDC。双方不必预先为每一对用户与服务配置共享密钥。
@@ -2217,21 +2058,21 @@ Kerberos 单点登录依赖缓存的票据及其对应的会话密钥，而非�
 2. 如果 KDC 要求预认证而首次请求没有携带适用数据，可能先返回 `KDC_ERR_PREAUTH_REQUIRED` 及相关机制提示。客户端据此继续正常交换；这不必然代表密码错误。
 3. KDC 验证预认证数据、时间和账户策略，生成随机的 K_c,tgs。
 4. AS-REP 返回两个不同的结构：TGT 的加密部分由 K_krbtgt 保护，面向客户端的独立回复部分由 K_user 保护（这里仅考虑密码场景）。两者包含同一个 K_c,tgs。
-5. 客户端用初始认证的回复密钥打开自己的回复部分，检查 Nonce 等信息，缓存 TGT 和 K_c,tgs。它不需要解密 TGT。
+5. 客户端用初始身份验证的回复密钥打开自己的回复部分，检查 Nonce 等信息，缓存 TGT 和 K_c,tgs。它不需要解密 TGT。
 
 双重封装解决的是密钥分发问题。如果只把 K_c,tgs 放入 TGT，客户端无法读取；如果只把它交给客户端，TGS 将来就无法从票据恢复密钥。采用不同长期密钥分别保护同一个随机值，双方即可取得共同的会话密钥，而无需交换各自的长期密钥。
 
 **Windows 登录会话、TGT 缓存与访问令牌**
 
-在 Windows 域登录过程中，Winlogon 负责交互式登录流程，LSA 中的 Kerberos 认证组件负责相应的 Kerberos 交换。KDC 验证身份并签发 TGT 后，客户端将 TGT 及其会话密钥保存在相应的登录会话凭据缓存中。后续访问服务时，Kerberos 客户端可以在该登录会话中复用票据，或按需向 KDC 申请服务票据。
+在 Windows 域登录过程中，Winlogon 负责交互式登录流程，LSA 中的 Kerberos 身份验证组件负责相应的 Kerberos 交换。KDC 验证身份并签发 TGT 后，客户端将 TGT 及其会话密钥保存在相应的登录会话凭据缓存中。后续访问服务时，Kerberos 客户端可以在该登录会话中复用票据，或按需向 KDC 申请服务票据。
 
 这里必须区分三种对象：
 
 - **TGT / Service Ticket**：Kerberos 协议凭据，用于向 KDC 或目标服务证明身份。
 - **PAC**：随 Windows Kerberos 票据传递的授权数据，包含用户和组等信息。
-- **Access Token**：Windows 在本机安全上下文中建立的访问令牌，供本地安全检查使用。
+- **访问令牌（Access Token）**：Windows 在本机安全上下文中建立的安全对象，供本地访问检查使用。
 
-KDC 不会把一个已经构建好的 Windows Access Token 直接发送给客户端。票据缓存也不是访问令牌缓存。可以使用 `klist` 查看当前登录会话的 Kerberos 票据，而 `whoami /groups` 查看当前进程访问令牌中的组身份；两者反映的是不同层次的安全状态。
+KDC 不会把一个已经构建好的 Windows 访问令牌 直接发送给客户端。票据缓存也不是访问令牌缓存。可以使用 `klist` 查看当前登录会话的 Kerberos 票据，而 `whoami /groups` 查看当前进程访问令牌中的组身份；两者反映的是不同层次的安全状态。
 
 **第二阶段：TGS 交换——为指定服务分配会话密钥**
 
@@ -2252,7 +2093,7 @@ KDC 解析目标 SPN，确定对应服务账户的长期密钥，并生成新的
 
 服务使用 K_service 解密票据，从中恢复 K_c,s，再验证认证器。验证内容包括身份是否匹配、时间是否有效，以及适用的重放检查。服务据此确认客户端掌握票据对应的会话密钥。单独持有票据不能完成这一证明。
 
-若要求相互认证，服务返回 AP-REP，以票据会话密钥保护与客户端认证器对应的时间和微秒字段等数据。客户端验证回复后，可以确认对端持有相应会话密钥。应用随后可按协议建立支持完整性保护、机密性保护或子密钥的安全上下文，但 Kerberos 认证成功不代表所有后续应用数据必然加密。
+若要求相互身份验证，服务返回 AP-REP，以票据会话密钥保护与客户端认证器对应的时间和微秒字段等数据。客户端验证回复后，可以确认对端持有相应会话密钥。应用随后可按协议建立支持完整性保护、机密性保护或子密钥的安全上下文，但 Kerberos 身份验证成功不代表所有后续应用数据必然加密。
 
 ![AS、TGS、AP 三次交换的完整流程](./image/diagrams/kerberos-as-tgs-ap-flow.svg)
 
@@ -2267,13 +2108,13 @@ KDC 解析目标 SPN，确定对应服务账户的长期密钥，并生成新的
 | TGT | 面向票据授予服务的票据 |
 | Service Ticket | 面向指定应用服务的票据 |
 | Authenticator | 对票据会话密钥的本次持有证明 |
-| AP-REQ / AP-REP | 向目标服务认证以及按需相互认证 |
+| AP-REQ / AP-REP | 向目标服务认证以及按需相互身份验证 |
 
 票据可在有效期内重复使用，认证器应在新的认证交换中重新生成。时间戳限制新鲜度，接收方的重放检查处理重复认证器，Nonce 关联 KDC 请求和回复。三者不是同一机制。票据外层元数据可见，也不等于其加密部分可直接读取。
 
 **PAC、访问令牌和资源权限**
 
-特权属性证书（Privilege Attribute Certificate，PAC）是 Microsoft Kerberos 扩展定义的授权数据结构。它通常作为 Kerberos 票据授权数据（AuthorizationData）的一部分传递，在 Windows Kerberos 中常通过 `AD-IF-RELEVANT` 容器承载。PAC 不是 X.509 证书，也不是 Windows 内核中的 Access Token。
+特权属性证书（Privilege Attribute Certificate，PAC）是 Microsoft Kerberos 扩展定义的授权数据结构。它通常作为 Kerberos 票据授权数据（AuthorizationData）的一部分传递，在 Windows Kerberos 中常通过 `AD-IF-RELEVANT` 容器承载。PAC 不是 X.509 证书，也不是 Windows 内核中的访问令牌。
 
 **PAC 中包含什么？**
 
@@ -2282,7 +2123,7 @@ PAC 由多个带类型标识的缓冲区（PAC_INFO_BUFFER）组成。不同 Win
 | PAC 缓冲区 | `PAC_INFO_BUFFER.ulType` | 主要内容与适用场景 |
 | --- | ---: | --- |
 | `PAC_LOGON_INFO` | `0x00000001` | 核心登录授权信息，包括用户 SID、主组、组 RID、额外 SID、资源组及账户信息。 |
-| `PAC_CLIENT_INFO` | `0x0000000A` | 客户端账户名称与初始认证时间，用于将 PAC 身份与票据客户端信息关联。 |
+| `PAC_CLIENT_INFO` | `0x0000000A` | 客户端账户名称与初始身份验证时间，用于将 PAC 身份与票据客户端信息关联。 |
 | `PAC_UPN_DNS_INFO` | `0x0000000C` | UPN、DNS 域名及相关标志。 |
 | `PAC_CLIENT_CLAIMS_INFO` / `PAC_DEVICE_CLAIMS_INFO` | `0x0000000D` / `0x0000000F` | 适用动态访问控制场景中的用户声明或设备声明。 |
 | `PAC_DEVICE_INFO` | `0x0000000E` | 与设备身份和设备组有关的授权数据。 |
@@ -2384,11 +2225,9 @@ Microsoft 为 CVE-2020-17049 分阶段部署更新：
 
 因此，RODC 标识属于**签名密钥与签发 DC 的来源信息**，不是用户 SID，也不是 `PAC_REQUESTOR_SID`。排查 RODC 签名时，应同时检查 `krbtgt_<RODC-number>` 专用账户、KVNO 和签名结构中的 RODCIdentifier；不能只查看域的普通 `krbtgt` 账户。
 
-
-
 **Golden Ticket 与 Silver Ticket：密钥决定信任边界**
 
-Golden Ticket 和 Silver Ticket 是两种不同的 Kerberos 票据伪造场景。它们的核心区别不是名称，而是攻击者控制了哪一种长期密钥，以及伪造凭据处于 Kerberos 认证链的哪一层。
+Golden Ticket 和 Silver Ticket 是两种不同的 Kerberos 票据伪造场景。它们的核心区别不是名称，而是攻击者控制了哪一种长期密钥，以及伪造凭据处于 Kerberos 身份验证链的哪一层。
 
 | 比较项 | Golden Ticket | Silver Ticket |
 | --- | --- | --- |
@@ -2446,7 +2285,7 @@ Golden Ticket 和 Silver Ticket 都可能绕过正常的票据签发可见性，
 | 身份检测平台 | Microsoft Defender for Identity 提供 Golden Ticket 相关异常检测 | Microsoft Defender for Identity 提供可疑 Kerberos AP-REQ 检测，可帮助发现 Silver Ticket 相关行为 |
 | 密钥处置 | 对受影响域执行 `krbtgt` 密钥轮换与恢复流程 | 轮换被泄露的服务账户密钥，检查同一账户关联的全部 SPN 与服务实例 |
 
-事件 4768 表示 KDC 收到 TGT 请求，事件 4769 表示 KDC 收到服务票据请求。离线伪造的 TGT 或 Service Ticket 不一定对应一次正常的签发事件，但事件缺失本身不能证明发生了伪造：日志采集不完整、缓存票据及其他认证路径也会影响事件关联。应将域控制器日志、服务端认证日志、源地址、账户历史和票据属性综合分析。
+事件 4768 表示 KDC 收到 TGT 请求，事件 4769 表示 KDC 收到服务票据请求。离线伪造的 TGT 或 Service Ticket 不一定对应一次正常的签发事件，但事件缺失本身不能证明发生了伪造：日志采集不完整、缓存票据及其他身份验证路径也会影响事件关联。应将域控制器日志、服务端身份验证日志、源地址、账户历史和票据属性综合分析。
 
 如果怀疑 `krbtgt` 密钥泄露，不能只修改一次密码就认为 Golden Ticket 风险已经消除。Microsoft 的域恢复指南要求将 `krbtgt` 密码重置两次，并在两次重置之间等待至少 10 小时；若域中的最大用户票据或服务票据生命周期被配置为更长时间，则等待时间应大于相应配置值。还必须确认域控制器之间的目录复制已经完成。每台 RODC 使用独立的 `krbtgt_<RODC-number>` 账户；其专用密钥轮换与可写域控制器的域 `krbtgt` 账户轮换是不同的管理对象，不能把它们当作同一个账户处理。
 
@@ -2482,7 +2321,7 @@ Event 43/44 也不是所有 Silver Ticket 都会自动触发的通用告警。�
 
 | 事件 ID | 提供程序 / 日志 | 记录位置 | 含义 |
 | --- | --- | --- | --- |
-| 21 | `Security-Kerberos` / System | 接收入站 Kerberos 认证并执行 PAC Validation 的服务器 | DC 在 Network Ticket Logon 中执行了非致命操作，例如筛除用户 SID、设备 SID，或因筛选规则移除复合身份。 |
+| 21 | `Security-Kerberos` / System | 接收入站 Kerberos 身份验证并执行 PAC Validation 的服务器 | DC 在 Network Ticket Logon 中执行了非致命操作，例如筛除用户 SID、设备 SID，或因筛选规则移除复合身份。 |
 | 22 | `Security-Kerberos` / System | 同上 | DC 拒绝 Network Ticket Logon 请求；查看事件中的 `Reason` 和 `ErrorCode`，确定是签名验证、跨域过滤还是其他策略检查失败。 |
 | 23 | `Security-Kerberos` / System | 同上 | Network Ticket Logon 请求无法转发到 DC。兼容阶段可能回退到旧行为；在强制执行状态下，无法回退时认证会被拒绝。 |
 | 5842 | `Netlogon` / System | 执行 Network Ticket Logon 的服务器或转发链中的 DC | Netlogon 处理 Network Ticket Logon 时发生意外错误；当 `AuditKerberosTicketLogonEvents` 为 1 或更高时记录。 |
@@ -2508,19 +2347,11 @@ Microsoft 对 CVE-2024-26248 和 CVE-2024-29056 的部署阶段已经结束：
 
 *补充示意图：Kerberos 安全强化时间线。Ticket Signature、PAC_REQUESTOR_SID、Full PAC Signature 与 Network Ticket Logon 分别对应不同的安全检查和事件来源。*
 
-
-
 参考：[MS-PAC：PAC_INFO_BUFFER](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/3341cfa2-6ef5-42e0-b7bc-4544884bf399)、[MS-PAC：PAC_REQUESTOR_SID](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/c34adc61-80e1-4920-8923-22ef5054c4b2)、[MS-KILE：PAC_REQUESTOR SID](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/26d10175-16e6-4d52-9450-d56a692b0d55)、[MS-KILE：PAC Requestor and Attributes Info Structures](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/0cac21f1-ec8a-4d58-9071-92dff376932e)、[MS-PAC：PAC_SIGNATURE_DATA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/6e95edd3-af93-41d4-8303-6c7955297315)、[MS-PAC：Generation of PAC Signatures](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/e64cd395-0177-48cc-9b8f-57b5f55c5afa)、[MS-PAC：Ticket Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/76c10ef5-de76-44bf-b208-0d8750fc2edd)、[MS-PAC：Extended KDC Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/9cf6f6ad-6b76-44b3-aefa-901aa1ff5a08)、[MS-PAC：Server Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/a194aa34-81bd-46a0-a931-2e05b87d1098)、[MS-PAC：KDC Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/3122bf00-ea87-4c3f-92a0-91c0a99f5eec)、[MS-KILE：TGS Exchange](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/2e5dcf34-4b51-44a0-b45a-277ed616ca39)、[MS-KILE：Key Version Numbers](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/31411d28-7ad5-4237-a1f9-50738a08aa82)、[Microsoft：Active Directory Accounts — RODC and KRBTGT](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-default-user-accounts)、[KB4598347：CVE-2020-17049 / Kerberos S4U changes](https://support.microsoft.com/en-us/servicing/os/windows-server/2021/01/kb4598347-managing-deployment-of-kerberos-s4u-changes-for-cve-2020-17049)、[KB5008380：CVE-2021-42287 Authentication updates](https://support.microsoft.com/en-us/servicing/os/windows-server/2021/11/kb5008380-authentication-updates-cve-2021-42287)、[KB5021131：CVE-2022-37966 Kerberos changes](https://support.microsoft.com/en-us/servicing/os/windows-server/2022/10/kb5021131-how-to-manage-the-kerberos-protocol-changes-related-to-cve-2022-37966)、[KB5020805：CVE-2022-37967 Kerberos changes](https://support.microsoft.com/en-us/servicing/os/windows-server/2022/10/kb5020805-how-to-manage-the-kerberos-protocol-changes-related-to-cve-2022-37967)、[KB5037754：CVE-2024-26248 / CVE-2024-29056 PAC Validation changes](https://support.microsoft.com/zh-cn/servicing/os/windows/2024/04/how-to-manage-pac-validation-changes-related-to-cve-2024-26248-and-cve-2024-29056)、[MS-APDS：PAC Validation](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-apds/e578677f-9a02-4f70-a03b-ee345c47ac7a)、[Microsoft Defender for Identity：Golden Ticket 与 Silver Ticket 检测](https://learn.microsoft.com/en-us/defender-for-identity/alerts-xdr)、[Microsoft：Reset the krbtgt password](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/ad-forest-recovery-resetting-the-krbtgt-password)。
-
-
-
-![PAC 从 KDC 到 Windows 访问令牌的处理关系](./image/diagrams/kerberos-pac-token-authorization.svg)
-
-*补充示意图：KDC 构建并签名 PAC，将其放入服务票据；目标服务验证票据及 PAC，必要时通过 Netlogon 请求域控制器执行 PAC 验证；随后由 Windows 安全组件建立访问令牌，资源访问检查再依据 ACL 执行。*
 
 **从 AP-REQ 到 Windows 安全上下文**
 
-PAC（Privilege Attribute Certificate，特权属性证书）是 Microsoft Kerberos 扩展定义的授权数据结构。它通常位于服务票据的授权数据（AuthorizationData）中，而不是票据本身，也不是 Windows Access Token。PAC 通过多个类型化缓冲区承载身份与授权信息；常见内容包括用户及组 SID、组属性、资源组信息、额外 SID，以及在适用环境中出现的用户声明、设备组和设备声明。不同票据类型与系统版本可能具有不同的缓冲区组合，不能假设每张 PAC 都具有完全相同的内容。
+PAC（Privilege Attribute Certificate，特权属性证书）是 Microsoft Kerberos 扩展定义的授权数据结构。它通常位于服务票据的授权数据（AuthorizationData）中，而不是票据本身，也不是 Windows 访问令牌。PAC 通过多个类型化缓冲区承载身份与授权信息；常见内容包括用户及组 SID、组属性、资源组信息、额外 SID，以及在适用环境中出现的用户声明、设备组和设备声明。不同票据类型与系统版本可能具有不同的缓冲区组合，不能假设每张 PAC 都具有完全相同的内容。
 
 ![PAC 从 KDC 到 Windows 访问令牌的处理关系](./image/diagrams/kerberos-pac-token-authorization.svg)
 
@@ -2551,17 +2382,17 @@ PAC（Privilege Attribute Certificate，特权属性证书）是 Microsoft Kerbe
    - **传统 PAC 验证（KERB_VERIFY_PAC）**：服务端操作系统通过 Netlogon 向域控制器提交 PAC 中的 Server Signature 和 KDC Signature 等验证材料。域控制器验证 KDC 对 Server Signature 生成的校验值，并将验证结果返回。服务端操作系统根据返回状态决定是否接受该 PAC。
    - **Network Ticket Logon**：这是对传统 PAC 验证流程的扩展。在服务进程不可信，或服务所在域与承载该服务的计算机所属域不同时，协议提供这一验证路径。域控制器可以解密服务票据、验证适用的票据及 PAC 签名，并返回结构化的登录验证信息，其中可包含用户组、声明及设备相关数据。
 
-   因此，不应把“服务端联系 DC 验证 PAC”简单写成每次 Kerberos 认证的固定步骤，也不应把传统 KERB_VERIFY_PAC 与 Network Ticket Logon 当成完全相同的消息流程。对于完全自包含、不会把 PAC 授权数据继续交给其他服务处理的应用，APDS 也说明 PAC 验证可以是可选的；Windows 操作系统服务仍应遵循自身实现及安全策略要求。
+   因此，不应把“服务端联系 DC 验证 PAC”简单写成每次 Kerberos 身份验证的固定步骤，也不应把传统 KERB_VERIFY_PAC 与 Network Ticket Logon 当成完全相同的消息流程。对于完全自包含、不会把 PAC 授权数据继续交给其他服务处理的应用，APDS 也说明 PAC 验证可以是可选的；Windows 操作系统服务仍应遵循自身实现及安全策略要求。
 
-5. **LSA 建立登录安全上下文并构造 Access Token**
+5. **LSA 建立登录安全上下文并构造访问令牌**
 
-   在身份验证及适用的 PAC 验证完成后，Windows LSA 和相关安全包根据验证信息建立服务端的登录安全上下文，并构造供本机访问控制使用的 Access Token。这个过程不是把 PAC 的二进制内容直接复制成 Token。
+   在身份验证及适用的 PAC 验证完成后，Windows LSA 和相关安全包根据验证信息建立服务端的登录安全上下文，并构造供本机访问控制使用的访问令牌。这个过程不是把 PAC 的二进制内容直接复制成 Token。
 
    PAC 为令牌构造提供域身份与授权信息，例如：
 
    - 用户 SID，以及适用的组 SID 和组属性；
    - 资源组信息和额外 SID（如果相应 PAC 缓冲区存在且适用）；
-   - 用户声明、设备组和设备声明（取决于系统能力、认证方式和票据内容）。
+   - 用户声明、设备组和设备声明（取决于系统能力、身份验证方式和票据内容）。
 
    本机还可能根据登录类型、SAM 本地组关系、登录 SID、账户权利分配及其他本机策略补充相应信息。最终令牌可以包含用户 SID、组 SID 及其 Enabled 或 Deny-only 等属性、特权、Authentication ID、完整性级别，以及适用的声明或限制信息。并不是上述每一项都由 PAC 直接提供，也不是每种登录类型都会得到完全相同的令牌。
 
@@ -2575,11 +2406,11 @@ PAC（Privilege Attribute Certificate，特权属性证书）是 Microsoft Kerbe
 
    当服务代表用户访问文件、注册表项或其他可保护对象时，Windows 安全参考监视器（Security Reference Monitor，SRM）会依据本次请求的有效安全上下文执行访问检查。其核心输入包括：
 
-   - **有效 Access Token**：标识用户、组 SID、组属性及其他适用安全属性；
+   - **有效访问令牌**：标识用户、组 SID、组属性及其他适用安全属性；
    - **资源 Security Descriptor**：描述资源的所有者、DACL 和适用的强制完整性标签等保护规则；
    - **Desired Access**：本次操作实际请求的访问掩码。
 
-   SRM 按照适用的 ACE、SID 属性、访问掩码和对象类型规则计算授予的权限。审计规则与强制完整性控制等机制也可能参与相应的安全处理。即使 Kerberos 认证和 PAC 验证都成功，如果有效令牌没有匹配到允许所请求操作的 ACE，访问仍然会被拒绝。
+   SRM 按照适用的 ACE、SID 属性、访问掩码和对象类型规则计算授予的权限。审计规则与强制完整性控制等机制也可能参与相应的安全处理。即使 Kerberos 身份验证和 PAC 验证都成功，如果有效令牌没有匹配到允许所请求操作的 ACE，访问仍然会被拒绝。
 
 **以 SMB 文件访问为例**
 
@@ -2598,7 +2429,7 @@ PAC（Privilege Attribute Certificate，特权属性证书）是 Microsoft Kerbe
 > | --- | --- | --- |
 > | Kerberos Ticket | 网络认证协议 | 由目标服务密钥保护，承载服务会话密钥和授权数据 |
 > | PAC | Kerberos 授权扩展 | 在票据中传递域身份、组及其他授权信息 |
-> | Access Token | Windows 本地安全模型 | 表示进程或线程访问时使用的有效安全上下文 |
+> | 访问令牌（Access Token） | Windows 本地安全模型 | 表示进程或线程访问时使用的有效安全上下文 |
 > | Security Descriptor | 资源安全模型 | 定义资源所有者、DACL 及其他适用保护规则 |
 
 更深入的令牌结构、组属性、模拟令牌及 SRM 访问检查过程，参见[《Windows Security Internals》第 2 卷：Windows 安全参考监视器 SRM](../Windows%20Security%20Internals/Windows%20Security%20Internals%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC2%E5%8D%B7%EF%BC%9AWindows%20%E5%AE%89%E5%85%A8%E5%8F%82%E8%80%83%E7%9B%91%E8%A7%86%E5%99%A8%20SRM%EF%BC%89.md)第 4、7 章；SSPI、登录会话、LSA 令牌构造和 Kerberos 服务认证的实现背景，参见[《Windows Security Internals》第 3 卷：本地安全机构与身份验证](../Windows%20Security%20Internals/Windows%20Security%20Internals%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC3%E5%8D%B7%EF%BC%9A%E6%9C%AC%E5%9C%B0%E5%AE%89%E5%85%A8%E6%9C%BA%E6%9E%84%E4%B8%8E%E8%BA%AB%E4%BB%BD%E9%AA%8C%E8%AF%81%EF%BC%89.md)第 12、14 章。
@@ -2607,7 +2438,7 @@ PAC（Privilege Attribute Certificate，特权属性证书）是 Microsoft Kerbe
 
 **跨信任边界时的 PAC**
 
-跨域或跨林票据不能被理解为“把源域 PAC 原样带到任何目标域”。KDC 会依据适用信任关系、SID Filtering、名称路由和授权策略处理跨边界授权数据。选择性身份验证（Selective Authentication）还可以进一步限制外部主体能够向哪些目标服务进行身份验证。通过 Kerberos 认证、PAC 验证、目标认证许可和资源 ACL，是彼此独立但连续相关的判断。
+跨域或跨林票据不能被理解为“把源域 PAC 原样带到任何目标域”。KDC 会依据适用信任关系、SID Filtering、名称路由和授权策略处理跨边界授权数据。选择性身份验证（Selective Authentication）还可以进一步限制外部主体能够向哪些目标服务进行身份验证。通过 Kerberos 身份验证、PAC 验证、目标身份验证许可和资源 ACL，是彼此独立但连续相关的判断。
 
 参考：[MS-PAC：PAC_INFO_BUFFER](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/3341cfa2-6ef5-42e0-b7bc-4544884bf399)、[PAC_CLIENT_INFO](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/e465cb27-4bc1-4173-8be0-b5fd64dc9ff7)、[Server Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/a194aa34-81bd-46a0-a931-2e05b87d1098)、[KDC Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/3122bf00-ea87-4c3f-92a0-91c0a99f5eec)、[MS-APDS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-apds/94f5bd9a-762b-4039-ad5c-1f44881a4e38)。
 
@@ -2617,7 +2448,7 @@ PAC（Privilege Attribute Certificate，特权属性证书）是 Microsoft Kerbe
 
 **票据的时间字段与续订窗口**
 
-Kerberos 票据不仅具有一个过期时间，还记录初始认证、开始生效及允许续订的相关时间。理解这些字段时，应当区分“本张票据能用多久”与“在不重新进行初始认证的情况下，最长可以维持凭据多久”。
+Kerberos 票据不仅具有一个过期时间，还记录初始身份验证、开始生效及允许续订的相关时间。理解这些字段时，应当区分“本张票据能用多久”与“在不重新进行初始身份验证的情况下，最长可以维持凭据多久”。
 
 | 字段 | 含义 |
 | --- | --- |
@@ -2651,13 +2482,13 @@ Kerberos 票据不仅具有一个过期时间，还记录初始认证、开始�
 
 这些标志应结合票据的服务主体、签发路径、有效期与域安全策略理解。例如，INITIAL 不等于 TGT 的唯一识别条件，FORWARDABLE 不等于资源访问权限，RENEWABLE 也不表示当前票据永不过期。
 
-域管理员可以在 Kerberos Policy 中管理最大票据生存期、最长续订时间和允许的时钟偏差。客户端实际收到的票据可能采用更严格的时间限制。诊断时既要检查域策略，也要检查具体凭据的时间与标志，而不能只依据默认值。
+域管理员可以在 Kerberos Policy 中管理最大票据生存期、最长续订时间和允许的时钟偏差。客户端实际收到的票据可能采用更严格的时间限制。诊断时既要检查域策略，也要检查具体凭据的时间与标志，而不能只依据默认值。Kerberos Policy 属于域级账户策略范围；细粒度密码策略（Fine-Grained Password Policy，FGPP）及密码设置对象（Password Settings Object，PSO）只处理密码与账户锁定策略，不负责设置 Kerberos 票据有效期。关于域级 GPO 的作用范围及 FGPP/PSO 的应用规则，参见[《Active Directory》第 3 卷：组策略与目录设计](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC3%E5%8D%B7%EF%BC%9A%E7%BB%84%E7%AD%96%E7%95%A5%E4%B8%8E%E7%9B%AE%E5%BD%95%E8%AE%BE%E8%AE%A1%EF%BC%89.md)第 11、12 章。
 
-排查时先区分失败阶段：初始账户认证、KDC 目标服务解析与票据签发、服务端票据验证，还是认证后的资源授权。DNS 和时间同步是重要前提，却不能替代身份验证和授权机制。
+排查时先区分失败阶段：初始账户身份验证、KDC 目标服务解析与票据签发、服务端票据验证，还是身份验证后的资源授权。DNS 和时间同步是重要前提，却不能替代身份验证和授权机制。
 
 #### 补充原理：Kerberos 加密类型、长期密钥与 RC4 迁移
 
-Kerberos 并不是在一次认证过程中只选择一种算法，然后用它加密所有内容。AS-REQ 的预认证数据、AS-REP 的客户端回复部分、TGT 的加密部分、TGS-REP 的客户端回复部分、服务票据及会话密钥，都可能涉及不同的加密类型（Encryption Type，Etype）和密钥用途。排查时必须看具体票据或加密字段使用的 Etype，不能仅凭“该会话使用 AES”概括所有结构。
+Kerberos 并不是在一次身份验证过程中只选择一种算法，然后用它加密所有内容。AS-REQ 的预认证数据、AS-REP 的客户端回复部分、TGT 的加密部分、TGS-REP 的客户端回复部分、服务票据及会话密钥，都可能涉及不同的加密类型（Encryption Type，Etype）和密钥用途。排查时必须看具体票据或加密字段使用的 Etype，不能仅凭“该会话使用 AES”概括所有结构。
 
 **长期密钥如何产生？**
 
@@ -2676,28 +2507,28 @@ Windows 的 RC4 默认行为在 2026 年进一步收紧。需要区分几个时�
 | 时间 | Windows Kerberos 变化 |
 | --- | --- |
 | 2022 年 11 月安全更新 | 针对 CVE-2022-37966 的更新调整了未显式配置账户的默认加密行为，减少对 RC4 的依赖，但仍存在旧账户和兼容性场景 |
-| 2026 年 1 月 | 开始部署 RC4 依赖审计和准备控制 |
-| 2026 年 4 月 | 默认 KDC 行为转向 AES 优先，并提供阶段性兼容控制 |
-| 2026 年 7 月 | 对安装相应安全更新的 Windows 域控制器，最终强制阶段移除临时审计/回滚模式；仍依赖 RC4 的服务票据请求可能失败 |
+| 2026 年 1 月 13 日 | 初始部署阶段：开始记录 RC4 依赖审计事件，并提供后续强制执行控制 |
+| 2026 年 4 月 14 日 | Enforcement Phase：未显式配置账户的 KDC 默认加密类型调整为 AES-SHA1（`0x18`），并允许临时回滚 |
+| 2026 年 7 月 | Enforcement Phase：移除 `RC4DefaultDisablementPhase` 临时注册表控制；未显式允许 RC4 的旧服务依赖可能导致票据请求失败 |
 
 因此，在当前 Windows 环境中，不能再把“域控制器默认会回退到 RC4”当成普遍假设。实际行为取决于域控制器安装的更新、账户密钥和明确配置。迁移前应审计用户、计算机、服务账户和非 Windows 集成，识别仍然请求或签发 RC4 票据的路径，再更新账户密钥和服务配置。
 
-Kerberos 审计事件 4768（TGT 请求）和 4769（服务票据请求）可帮助识别使用的加密类型。分析时应区分票据加密类型与会话密钥加密类型，并结合事件中的账户、服务名称及客户端信息定位依赖关系。2026 年更新还引入了与 RC4 审计和强制执行有关的 KDC 事件；在排查时应按域控制器当前安装的更新阶段，结合事件日志和 Microsoft 的最新事件说明判断请求是被审计还是被拒绝。
+Kerberos 审计事件 4768（TGT 请求）和 4769（服务票据请求）可帮助识别使用的加密类型。分析时应区分票据加密类型与会话密钥加密类型，并结合事件中的账户、服务名称及客户端信息定位依赖关系。CVE-2026-20833 更新还新增了 System 日志中的 KDCSVC Event ID 201–209；其中 Event 205 用于指出显式 `DefaultDomainSupportedEncTypes` 配置仍允许不安全的 RC4 加密。排查时应结合域控制器当前安装的更新阶段，判断请求处于审计还是强制执行状态。
 
 还要区分两个经常被混为一谈的配置项：
 
 - `msDS-SupportedEncryptionTypes` 是账户对象上的属性，表示该账户声明支持的加密类型；它不是实际密钥。
 - `DefaultDomainSupportedEncTypes` 是 KDC 侧的默认配置，用于处理没有显式设置账户加密类型的情况。它不是 `msDS-SupportedEncryptionTypes`，也不是客户端的 `SupportedEncryptionTypes` 策略。
 
-2026 年 4 月的更新将受影响 KDC 的默认支持类型调整为 AES-SHA1（常见值为 `0x18`）；7 月更新进入最终强制阶段。不要为了让旧服务继续工作而全域恢复 RC4 默认值，应先从 4768/4769 和 KDC 事件识别依赖，再按 Microsoft 指南为确有需要的账户制定范围受限的兼容配置。Windows Server 2025 及更新版本还不再采用旧的 `SupportedEncryptionTypes` 注册表配置方式；应按当前 Microsoft 文档使用组策略及受支持的配置项。
+2026 年 4 月 14 日起，受影响 KDC 对未显式设置账户加密类型的默认支持值调整为 AES-SHA1（`0x18`）；2026 年 7 月更新进入最终强制阶段。不要为了让旧服务继续工作而全域恢复 RC4 默认值；如确有兼容需求，应先识别依赖，再按 Microsoft 指南仅对必要账户显式配置 `msDS-SupportedEncryptionTypes`。Windows Server 2025 及更新版本不再读取旧注册表值 `REG_DWORD SupportedEncryptionTypes`（`HKLM\SYSTEM\CurrentControlSet\Control\Lsa\Kerberos\Parameters`）；应使用组策略“Network security: Configure encryption types allowed for Kerberos”。这一旧注册表值与组策略所管理的策略路径不是同一个配置项。
 
-参考：[MS-KILE：Encryption Types](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/fc59342d-e93c-498c-b030-53bbd6da9a11)、[MS-PAC：Generation of PAC Signatures](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/e64cd395-0177-48cc-9b8f-57b5f55c5afa)、[Extended KDC Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/9cf6f6ad-6b76-44b3-aefa-901aa1ff5a08)、[Server Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/a194aa34-81bd-46a0-a931-2e05b87d1098)、[KDC Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/3122bf00-ea87-4c3f-92a0-91c0a99f5eec)、[Microsoft：Detect and Remediate RC4 Usage](https://learn.microsoft.com/en-us/windows-server/security/kerberos/detect-remediate-rc4-kerberos)、[Kerberos KDC Configuration Keys](https://learn.microsoft.com/en-us/troubleshoot/windows-server/windows-security/kerberos-protocol-registry-kdc-configuration-keys)、[Windows Message Center：July 2026 RC4 Enforcement](https://learn.microsoft.com/en-us/windows/release-health/windows-message-center)。
+参考：[MS-KILE：Encryption Types](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/fc59342d-e93c-498c-b030-53bbd6da9a11)、[MS-PAC：Generation of PAC Signatures](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/e64cd395-0177-48cc-9b8f-57b5f55c5afa)、[Extended KDC Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/9cf6f6ad-6b76-44b3-aefa-901aa1ff5a08)、[Server Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/a194aa34-81bd-46a0-a931-2e05b87d1098)、[KDC Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/3122bf00-ea87-4c3f-92a0-91c0a99f5eec)、[Microsoft：Detect and Remediate RC4 Usage](https://learn.microsoft.com/en-us/windows-server/security/kerberos/detect-remediate-rc4-kerberos)、[Kerberos KDC Configuration Keys](https://learn.microsoft.com/en-us/troubleshoot/windows-server/windows-security/kerberos-protocol-registry-kdc-configuration-keys)、[Windows Message Center：July 2026 RC4 Enforcement](https://learn.microsoft.com/en-us/windows/release-health/windows-message-center)、[KB5073381：CVE-2026-20833 Kerberos RC4 KDC 使用变更](https://support.microsoft.com/en-us/servicing/os/windows/2025/11/how-to-manage-kerberos-kdc-usage-of-rc4-for-service-account-ticket-issuance-changes-related-to-cve-2)、[Windows Server 2025：What's new](https://learn.microsoft.com/en-us/windows-server/get-started/whats-new-windows-server-2025)。
 
-#### 补充原理：跨域 Kerberos 认证与 Referral TGT
+#### 补充原理：跨域 Kerberos 身份验证与 Referral TGT
 
 跨域访问并不是让账户域 KDC 直接替目标服务签发最终服务票据。账户域 KDC 通常并不掌握目标服务账户的长期密钥，因此需要借助域间信任建立一条 Kerberos Realm 路径。客户端通过引用票据（Referral TGT）逐跳向目标 Realm 的 KDC 请求服务票据。
 
-理解跨域认证时，先固定两个角色：
+理解跨域身份验证时，先固定两个角色：
 
 - **账户域（Account Domain）**：保存用户或计算机账户，是该安全主体的身份来源。
 - **资源域（Resource Domain）**：保存用户要访问的服务和资源，负责为目标服务签发服务票据，并执行资源侧授权。
@@ -2789,7 +2620,7 @@ FSP 不是复制到资源域中的普通用户账户：
 | --- | --- | --- |
 | 所属层次 | Active Directory 目录属性 | Kerberos PAC 数据结构 |
 | 存储位置 | 用户、组等安全主体对象 | 票据中的 PAC |
-| 主要作用 | 保留迁移前的 SID 身份 | 在认证过程中传递额外 SID |
+| 主要作用 | 保留迁移前的 SID 身份 | 在身份验证过程中传递额外 SID |
 | 生命周期 | 随目录对象及其属性维护 | 随 KDC 签发的票据及 PAC 生命周期变化 |
 
 因此，不能把 `sIDHistory` 直接称为 PAC 字段，也不能认为 `ExtraSids` 中的每个 SID 都来自 `sIDHistory`。历史 SID 可以帮助迁移后的主体继续匹配旧资源 ACL，但如果攻击者能够向高权限账户写入不应存在的历史 SID，就可能造成权限提升。跨信任边界时，这些 SID 还要接受相应的 SID Filtering 检查。
@@ -2821,7 +2652,7 @@ MS-PAC 进一步将 SID 分为不同处理类别：
 
 例如，`Domain Admins`、`Enterprise Admins` 等具有特殊含义的域组 SID，属于需要结合来源域和信任边界判断的身份。不能只根据 SID 的文本前缀，就断言它一定会通过或一定会被删除。
 
-SID 筛选的结果也不一定都是“整个认证失败”。某些不允许通过的 SID 会被从授权数据中移除；如果 PAC 中的关键域标识或授权结构违反协议要求，跨域认证流程也可能直接被拒绝。具体行为取决于信任边界及相应 SID 的类别。
+SID 筛选的结果也不一定都是“整个身份验证失败”。某些不允许通过的 SID 会被从授权数据中移除；如果 PAC 中的关键域标识或授权结构违反协议要求，跨域身份验证流程也可能直接被拒绝。具体行为取决于信任边界及相应 SID 的类别。
 
 **Claims Transformation（声明转换）**
 
@@ -2858,9 +2689,9 @@ Microsoft 的跨林声明转换文档指出，默认情况下，账户侧林允�
 
 这三者不是同一个授权检查。允许外部用户向 FILE01 的服务进行身份验证，不等于允许该用户读取 FILE01 上的文件。
 
-在启用选择性身份验证的跨林场景中，授权数据可以包含 `Other Organization` SID（`S-1-5-1000`），以标记该身份来自其他组织并触发相应的目标认证许可检查。完成相应身份验证后，服务器可以在适用上下文中加入 `This Organization` SID（`S-1-5-15`）。这两个 SID 用于表达组织边界，不是普通域组，也不应被当成文件访问权限。
+在启用选择性身份验证的跨林场景中，授权数据可以包含 `Other Organization` SID（`S-1-5-1000`），以标记该身份来自其他组织并触发相应的目标身份验证许可检查。完成相应身份验证后，服务器可以在适用上下文中加入 `This Organization` SID（`S-1-5-15`）。这两个 SID 用于表达组织边界，不是普通域组，也不应被当成文件访问权限。
 
-**把跨域认证与资源授权串起来**
+**把跨域身份验证与资源授权串起来**
 
 继续使用 Alice 的例子：
 
@@ -2877,37 +2708,29 @@ Microsoft 的跨林声明转换文档指出，默认情况下，账户侧林允�
 
 *补充示意图：跨域 PAC 的逻辑处理关系。SID 筛选、声明转换、资源域组成员资格扩展和选择性身份验证是不同的策略检查；图示表达它们与最终服务票据的依赖关系，不表示 KDC 内部固定的逐条执行顺序。*
 
-跨域访问成功至少依赖以下条件：存在可用的信任与 Referral 路径；资源域接受相应的身份和授权数据；目标服务满足选择性身份验证等认证许可；最终资源 ACL 允许当前主体执行请求的操作。任何一个条件失败，都可能使跨域访问无法完成。
+跨域访问成功至少依赖以下条件：存在可用的信任与 Referral 路径；资源域接受相应的身份和授权数据；目标服务满足选择性身份验证等身份验证许可；最终资源 ACL 允许当前主体执行请求的操作。任何一个条件失败，都可能使跨域访问无法完成。
 
 关于林与域信任的基本结构，参见[《Active Directory》第 1 卷：核心概念与架构基础](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC1%E5%8D%B7%EF%BC%9A%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E4%B8%8E%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80%EF%BC%89.md)第 2 章；关于目录对象安全描述符、ACE 和扩展权限，参见[《Active Directory》第 4 卷：权限审核与运维维护](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC4%E5%8D%B7%EF%BC%9A%E6%9D%83%E9%99%90%E5%AE%A1%E6%A0%B8%E4%B8%8E%E8%BF%90%E7%BB%B4%E7%BB%B4%E6%8A%A4%EF%BC%89.md)第 16 章。
 
-参考：[RFC 4120：Cross-Realm Operation](https://www.rfc-editor.org/rfc/rfc4120.html#section-1.2)、[RFC 6806：Kerberos Principal Name Canonicalization and Cross-Realm Referrals](https://www.rfc-editor.org/rfc/rfc6806.html)、[MS-KILE：Cross-Domain Trust and Referrals](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/bac4dc69-352d-416c-a9f4-730b81ababb3)、[MS-PAC：SID Filtering and Claims Transformation](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/55fc19f2-55ba-4251-8a6a-103dd7c66280)、[MS-PAC：KERB_VALIDATION_INFO](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/69e86ccc-85e3-41b9-b514-7d969cd0ed73)、[MS-KILE：Domain Local Group Membership](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/e55ad922-4940-432d-a253-41919d6efd24)、[MS-PAC：Rules for SID Inclusion in the PAC](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/6dd1b247-2a81-4450-8844-35fd5f3e7ac4)、[MS-ADTS：Foreign Security Principals Container](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/5aa09c90-c5db-4e97-98d0-b7cdd6bc1bfe)、[MS-ADA3：sIDHistory](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-ada3/1c47c6a0-e614-49e5-bef3-f42f71f5eeb2)、[Allowed-To-Authenticate extended right](https://learn.microsoft.com/en-us/windows/win32/adschema/r-allowed-to-authenticate)、[Deploy Claims Across Forests](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/deploy-claims-across-forests)、[Forest.GetSelectiveAuthenticationStatus](https://learn.microsoft.com/en-us/dotnet/api/system.directoryservices.activedirectory.forest.getselectiveauthenticationstatus)。
+参考：[RFC 4120：Cross-Realm Operation](https://www.rfc-editor.org/rfc/rfc4120.html#section-1.2)、[RFC 6806：Kerberos Principal Name Canonicalization and Cross-Realm Referrals](https://www.rfc-editor.org/rfc/rfc6806.html)、[MS-KILE：Cross-Domain Trust and Referrals](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/bac4dc69-352d-416c-a9f4-730b81ababb3)、[MS-PAC：SID Filtering and Claims Transformation](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/55fc19f2-55ba-4251-8a6a-103dd7c66280)、[MS-PAC：KERB_VALIDATION_INFO](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/69e86ccc-85e3-41b9-b514-7d969cd0ed73)、[MS-KILE：Domain Local Group Membership](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/e55ad922-4940-432d-a253-41919d6efd24)、[MS-PAC：Rules for SID Inclusion in the PAC](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/6dd1b247-2a81-4450-8844-35fd5f3e7ac4)、[MS-ADTS：Foreign Security Principals Container](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/5aa09c90-c5db-4e97-98d0-b7cdd6bc1bfe)、[MS-ADA3：sIDHistory](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-ada3/1c47c6a0-e614-49e5-bef3-f42f71f5eeb2)、[Allowed-To-Authenticate extended right](https://learn.microsoft.com/en-us/windows/win32/adschema/r-allowed-to-authenticate)、[Deploy Claims Across Forests](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/deploy-claims-across-forests)、[Forest.GetSelectiveAuthenticationStatus](https://learn.microsoft.com/en-us/dotnet/api/system.directoryservices.activedirectory.forest.getselectiveauthenticationstatus?view=netframework-4.8.1)。
 
 #### 委派与协议转换
 
 在具有 Web 前端和独立数据库后端的应用中，Kerberos 约束委派（Kerberos Constrained Delegation，KCD）允许前端在受信任范围内代表已经识别的用户访问后端服务。它解决的不是用户如何登录前端，而是前端如何让另一台服务器识别当前操作所代表的用户身份。
 
-协议转换（Protocol Transition）进一步将前端使用的身份验证方式与后端 Kerberos 认证分离，常见于单点登录网关（Single Sign-On Gateway）。前端可能采用表单、证书或其他认证机制，但后端仍可以依据 Kerberos 身份执行授权。
+协议转换（Protocol Transition）进一步将前端使用的身份验证方式与后端 Kerberos 身份验证分离，常见于单点登录网关（Single Sign-On Gateway）。前端可能采用表单、证书或其他认证机制，但后端仍可以依据 Kerberos 身份执行授权。
 
 ##### 委派（Delegation）
 
 应用程序需要读取或修改另一系统的数据时，可以采用不同的身份传递与授权模型。第一种称为受信任子系统（Trusted Subsystem），如图 10-6 所示。用户先向 Web 应用认证，应用根据自己的业务规则判断用户可访问哪些数据。连接数据库时，应用使用自身服务身份；数据库看到的通常是应用账户，而不是每个终端用户的域身份。数据库仍会对应用账户执行自身的权限检查。
 
-
-
-
-![Trusted subsystem model](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663439.webp)
-
+![受信任子系统模型](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663439.webp)
 
 图 10-6. 受信任子系统模型
 
 受信任子系统模型要求应用正确实施用户级授权，后端通常不能仅凭连接身份区分不同用户。另一种模型如图 10-7 所示：前端以经过委派的用户身份建立后端连接，SQL Server 可根据其识别出的用户身份执行数据库级授权。这并不免除前端自身的业务授权责任。
 
-
-
-
-![Delegated access to a backend service](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663440.webp)
-
+![对后端服务的委派访问](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663440.webp)
 
 图 10-7. 对后端服务的委派访问
 
@@ -2916,31 +2739,27 @@ Microsoft 的跨林声明转换文档指出，默认情况下，账户侧林允�
 1. 用户请求发往前端服务的服务票证。
 2. 用户将该服务票证作为请求的一部分提交给前端服务器。
 3. 前端服务在自身已认证的安全上下文中向 KDC 请求代表该用户的后端服务票据。KDC 判断相关凭据及委派策略是否允许本次请求。
-4. 前端服务使用签发给后端的服务票据和相应会话凭据完成后端 Kerberos 认证。后端依据所识别的用户身份及自身安全规则判断访问权限。
+4. 前端服务使用签发给后端的服务票据和相应会话凭据完成后端 Kerberos 身份验证。后端依据所识别的用户身份及自身安全规则判断访问权限。
 
-
-
-
-![Kerberos message flow during delegation](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663441.webp)
-
+![委派期间的 Kerberos 消息流](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663441.webp)
 
 图 10-8. 委派期间的 Kerberos 消息流
 
-上述过程称为委派（Delegation）。它在正常身份验证之外引入了额外的信任：KDC 必须判断中间服务是否有资格代表用户访问指定后端。前端认证成功、本地模拟用户和取得后端服务凭据是不同的安全条件，不能相互替代。
+上述过程称为委派（Delegation）。它在正常身份验证之外引入了额外的信任：KDC 必须判断中间服务是否有资格代表用户访问指定后端。前端身份验证成功、本地模拟用户和取得后端服务凭据是不同的安全条件，不能相互替代。
 
 在传统约束委派（Constrained Delegation）中，允许的后端服务范围与前端服务账户关联。管理员可以通过 Active Directory 用户和计算机（ADUC）的“委派”选项卡管理这种配置。后面还将介绍以资源账户为中心的约束委派模型。
 
-传统约束委派将一个或多个目标服务主体名称（SPN）关联到前端服务账户。判断配置对象时，应关注实际接受票据和执行后端认证的域安全身份：对于使用专用域账户或托管服务账户的服务，该身份通常是服务账户；对于使用 Local System 或 Network Service 的域成员机服务，网络身份通常是计算机账户。
+传统约束委派将一个或多个目标服务主体名称（SPN）关联到前端服务账户。判断配置对象时，应关注实际接受票据和执行后端身份验证的域安全身份：对于使用专用域账户或托管服务账户的服务，该身份通常是服务账户；对于使用 Local System 或 Network Service 的域成员机服务，网络身份通常是计算机账户。
 
 假设有一个场景：在 *COHO-CHI-WEB01* 服务器上以*网络服务( Network Service )*运行的 Web 应用程序需要委派到一台 SQL 服务器，该服务器以 *svc.DB01Service* 用户账户运行，SPN 为 `MSSQLSvc/DB01.cohovines.com:1433`。要配置此委派，请在 ADUC 中找到 *COHO-CHI-WEB01* 计算机账户：
 
-1. 选择图 10-9中所示的"委派"选项卡。
+1. 选择图 10-9 中所示的"委派"选项卡。
 
    > **注意**：如果在用户账户上配置委派，ADUC 是否显示“委派”选项卡会受到账户 SPN 和委派属性等条件影响。不要为了让选项卡出现而添加临时或虚假的 SPN；应先确认服务实际运行身份及其真实 SPN，再通过受支持的管理界面或 PowerShell 配置委派。传统 KCD 的目标 SPN 列表保存在前端服务账户的 `msDS-AllowedToDelegateTo` 属性中。
 
 2. 选择"信任此计算机以委派给指定服务"。
 
-   > **警告**：图 10-9中所示的"信任此计算机以委派给任何服务(仅 Kerberos)"选项称为*无约束委派( Unconstrained Delegation )*。这是 Windows 2000 中唯一受支持的选项，极其危险。如果启用此选项，前端服务可以将经过身份验证的用户模拟到网络上的任何服务！
+   > **警告**：图 10-9 中所示的"信任此计算机以委派给任何服务(仅 Kerberos)"选项称为*无约束委派( Unconstrained Delegation )*。这是 Windows 2000 中唯一受支持的选项，极其危险。如果启用此选项，前端服务可以将经过身份验证的用户模拟到网络上的任何服务！
 
    未经全面的风险评估，不应使用无约束委派。
 
@@ -2952,19 +2771,11 @@ Microsoft 的跨林声明转换文档指出，默认情况下，账户侧林允�
 
 6. 单击"确定"。
 
-
-
-
-![Service delegation configuration](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663442.png.webp)
-
+![服务委派配置](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663442.png.webp)
 
 图 10-9. 服务委派配置
 
-
-
-
-![Adding services for delegation](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663443.png.webp)
-
+![添加委派目标服务](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663443.png.webp)
 
 图 10-10. 添加委派的服务
 
@@ -2979,15 +2790,11 @@ Microsoft 的跨林声明转换文档指出，默认情况下，账户侧林允�
 
 若要配置前面讨论的场景,您可以运行以下 PowerShell 命令:
 
-
-
-
 ```
 Set-ADUser svc.DB01Service -PrincipalsAllowedToDelegateToAccount COHO-CHI-WEB01$
 ```
 
-
-基于资源的约束委派在满足域间信任、KDC 版本及相关策略等条件时支持跨域服务场景。相较于传统约束委派的同域限制，它将委派的信任判断与后端资源身份关联。跨域认证路径与资源访问权限仍需分别满足。
+基于资源的约束委派在满足域间信任、KDC 版本及相关策略等条件时支持跨域服务场景。相较于传统约束委派的同域限制，它将委派的信任判断与后端资源身份关联。跨域身份验证路径与资源访问权限仍需分别满足。
 
 ##### 协议转换（Protocol Transition）
 
@@ -3011,7 +2818,7 @@ S4U2Self 允许服务使用自己的 TGT 向 KDC 发起 TGS 请求，取得一�
 
 如果通过用户证书标识用户，则可以使用 `PA-S4U-X509-USER`。这两种结构用于向 KDC 表达被代表用户的身份，不代表 KDC 已经通过用户密码、智能卡私钥或其他用户凭据重新验证了该用户。
 
-因此，**S4U2Self 不负责证明用户已经通过身份验证**。它证明的是请求由持有相应服务 TGT 的服务主体发起，并由该服务声明要代表哪个用户。前端应用必须在发起 S4U2Self 之前，通过自己的可信认证流程确认用户身份。若攻击者能够控制前端服务或绕过其身份验证逻辑，就可能滥用该服务的 S4U 权限。
+因此，**S4U2Self 不负责证明用户已经通过身份验证**。它证明的是请求由持有相应服务 TGT 的服务主体发起，并由该服务声明要代表哪个用户。前端应用必须在发起 S4U2Self 之前，通过自己的可信身份验证流程确认用户身份。若攻击者能够控制前端服务或绕过其身份验证逻辑，就可能滥用该服务的 S4U 权限。
 
 KDC 返回的服务票据面向前端服务自身，但票据中的客户端名称（cname）、领域（crealm）和授权数据对应被代表的用户。票据通常包含该用户的 PAC。前端可以使用该票据建立本机用户安全上下文，也可以在符合委派策略时将它作为 S4U2Proxy 的证据票据。
 
@@ -3030,7 +2837,7 @@ KDC 不会仅因为前端提交了证据票据就签发后端票据。它还要�
 
 请求成功时，KDC 返回一张面向后端服务的服务票据。票据中的客户端身份仍然是被代表的用户，而不是前端服务账户；票据中的授权数据来自相应证据票据，并可包含 S4U 委派信息。前端随后将该服务票据放入 AP-REQ，向后端服务发起 Kerberos 身份验证。后端看到的是用户身份，并根据自身数据库角色、文件 ACL 或应用授权规则决定是否允许操作。
 
-如果客户端在第一跳已经通过 Kerberos 认证，并向前端提供了适用于委派的可转发服务票据，前端可以直接将该票据作为 S4U2Proxy 的证据票据，不一定要先执行 S4U2Self。S4U2Self 主要用于前端需要自行取得用户授权数据或把非 Kerberos 第一跳身份转换为 Kerberos 票据的场景。
+如果客户端在第一跳已经通过 Kerberos 身份验证，并向前端提供了适用于委派的可转发服务票据，前端可以直接将该票据作为 S4U2Proxy 的证据票据，不一定要先执行 S4U2Self。S4U2Self 主要用于前端需要自行取得用户授权数据或把非 Kerberos 第一跳身份转换为 Kerberos 票据的场景。
 
 ![S4U2Self 与 S4U2Proxy 的消息关系](./image/diagrams/kerberos-s4u-delegation.svg)
 
@@ -3134,10 +2941,10 @@ S4U2Self 和 S4U2Proxy 不是普通的服务登录功能。允许某个服务调
 | 第一跳身份验证 | Web 如何确认当前请求属于哪位用户 |
 | 本地模拟（Impersonation） | Web 所在系统能否使用相应安全上下文执行本地操作 |
 | 第二跳身份验证 | Web 如何向 SQL Server 证明其网络请求所代表的身份 |
-| 委派（Delegation） | 在规定信任和策略范围内，前端能否代表用户取得后端认证凭据 |
+| 委派（Delegation） | 在规定信任和策略范围内，前端能否代表用户取得后端身份验证凭据 |
 | 后端授权 | SQL Server 允许该已认证身份执行哪些操作 |
 
-在受信任子系统模型中，应用以自己的数据库账户连接，负责将每位用户的业务授权约束落实到查询与修改操作中。在委派模型中，数据库能够识别用户身份，但仍必须验证其数据库角色、对象权限和其他业务限制。两种模型都需要前端妥善验证用户，并不能仅凭认证方式保证业务数据安全。
+在受信任子系统模型中，应用以自己的数据库账户连接，负责将每位用户的业务授权约束落实到查询与修改操作中。在委派模型中，数据库能够识别用户身份，但仍必须验证其数据库角色、对象权限和其他业务限制。两种模型都需要前端妥善验证用户，并不能仅凭身份验证方式保证业务数据安全。
 
 “约束”指对代表用户访问其他服务的信任范围加以限制，不等于数据库授权。它也不意味着前端将用户第一次登录时的密码传给数据库。理解传统 KCD 与 RBCD 时，应先区分前端身份、被代表的用户、后端服务身份以及制定委派策略的主体。
 
@@ -3147,7 +2954,7 @@ S4U2Self 和 S4U2Proxy 不是普通的服务登录功能。允许某个服务调
 
 身份验证机制保证（Authentication Mechanism Assurance，AMA）是一项将证书身份验证所采用的颁发策略与 Active Directory 授权数据关联起来的机制。它从 Windows Server 2008 R2 域功能级别开始受支持。管理员可以将证书颁发策略（Certificate Issuance Policy）的对象标识符（Object Identifier，OID）映射到 Active Directory 中的通用安全组，使用户在使用符合该策略的证书完成受支持的 Kerberos 证书登录后，获得与该组关联的授权身份。
 
-AMA 的用途不是改变用户的永久组成员关系，而是让资源能够区分用户本次登录所采用的认证方式及证书策略。例如，组织可以要求访问某类管理资源的用户必须使用经过特定身份核验流程签发的智能卡证书。资源访问检查可以据此识别用户是否通过了指定的证书登录路径。
+AMA 的用途不是改变用户的永久组成员关系，而是让资源能够区分用户本次登录所采用的身份验证方式及证书策略。例如，组织可以要求访问某类管理资源的用户必须使用经过特定身份核验流程签发的智能卡证书。资源访问检查可以据此识别用户是否通过了指定的证书登录路径。
 
 #### 工作机制
 
@@ -3160,7 +2967,7 @@ AMA 的映射对象是证书中的**颁发策略 OID**，而不是证书模板�
 5. **组 SID 进入 PAC**：如果证书中的颁发策略 OID 与目录映射匹配，KDC 会将关联组的 SID 纳入本次 Kerberos 登录的特权属性证书（Privilege Attribute Certificate，PAC）。随后，Windows 根据 PAC 等授权数据建立相应的安全上下文和访问令牌。
 6. **资源执行访问检查**：文件服务器、应用程序或其他资源可以在 ACL 或应用授权规则中引用该组 SID，从而允许或拒绝本次登录会话访问资源。
 
-![AMA certificate issuance policy OID mapping to PAC group SID](./image/diagrams/kerberos-ama-policy-group.svg)
+![AMA 证书颁发策略 OID 到 PAC 组 SID 的映射](./image/diagrams/kerberos-ama-policy-group.svg)
 
 *图 10-11. 证书颁发策略 OID 经由 Active Directory 映射后进入 Kerberos PAC。*
 
@@ -3170,11 +2977,11 @@ AMA 的映射对象是证书中的**颁发策略 OID**，而不是证书模板�
 - AMA 不会把用户写入该组的 `member` 属性，也不会因此永久改变用户对象的 `memberOf`。关联组 SID 是在符合条件的证书登录上下文中动态加入 PAC 的。
 - Windows Server 2012 域控制器还可以在支持声明（Claims）的场景中将颁发策略映射为声明。传统的通用安全组 SID 映射与基于声明的处理方式应当区分，不能把二者视为同一种 PAC 字段。
 - AMA 本身不会判断 CA 的身份核验流程是否足够严格。所谓“高保证”来自组织对证书模板、注册审批、身份核验、CA 私钥和证书生命周期的管理。若低权限主体可以申请高保证策略证书，或者能够修改 OID 映射对象，就可能获得本不应授予的授权 SID。
-- 应保护证书模板的注册权限、颁发策略 OID 对象及其 `msDS-OIDToGroupLink` 属性，并定期审计映射组的权限。AMA 是认证上下文到授权条件的桥梁，不是独立的多因素身份验证机制。
+- 应保护证书模板的注册权限、颁发策略 OID 对象及其 `msDS-OIDToGroupLink` 属性，并定期审计映射组的权限。AMA 是身份验证上下文到授权条件的桥梁，不是独立的多因素身份验证机制。
 
 Microsoft 提供了用于枚举颁发策略和建立策略到通用安全组映射的 PowerShell 辅助脚本。部署前应在测试环境检查脚本行为，并确认映射组为空且权限范围符合预期。
 
-参考：[Microsoft Learn：Additional mitigations — How a certificate issuance policy can be used for access control](https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/additional-mitigations)、[Authentication Mechanism Assurance for AD DS in Windows Server 2008 R2 Step-by-Step Guide](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/dd378897(v=ws.10))、[msDS-OIDToGroupLink schema](https://learn.microsoft.com/en-us/windows/win32/adschema/a-msds-oidtogrouplink)、[msPKI-Enterprise-Oid schema](https://learn.microsoft.com/en-us/windows/win32/adschema/c-mspki-enterprise-oid)。
+参考：[Microsoft Learn：Additional mitigations — How a certificate issuance policy can be used for access control](https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/additional-mitigations)、[Authentication Mechanism Assurance for AD DS in Windows Server 2008 R2 Step-by-Step Guide](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/dd378897%28v%3Dws.10%29)、[msDS-OIDToGroupLink schema](https://learn.microsoft.com/en-us/windows/win32/adschema/a-msds-oidtogrouplink)、[msPKI-Enterprise-Oid schema](https://learn.microsoft.com/en-us/windows/win32/adschema/c-mspki-enterprise-oid)。
 
 ### 10.3. 托管服务账户
 
@@ -3186,7 +2993,7 @@ Microsoft 提供了用于枚举颁发策略和建立策略到通用安全组映�
 | --- | --- | --- |
 | 独立托管服务账户（Standalone Managed Service Account，sMSA） | 一台已加入域的计算机 | 系统自动生成并轮换密码 |
 | 组托管服务账户（Group Managed Service Account，gMSA） | 多台获授权的域成员计算机 | 域控制器管理密码，获授权主机自动检索 |
-| 委派托管服务账户（Delegated Managed Service Account，dMSA） | 与指定机器身份关联的服务主机 | Windows Server 2025 引入；认证与机器身份绑定 |
+| 委派托管服务账户（Delegated Managed Service Account，dMSA） | 与指定机器身份关联的服务主机 | Windows Server 2025 引入；身份验证与机器身份绑定 |
 
 sMSA 随 Windows Server 2008 R2 引入，适合只在一台服务器上运行的服务。Windows Server 2012 引入的 gMSA 扩展了这一模型，使同一服务身份可以供多台获授权主机使用，因此适用于负载均衡或服务器场。dMSA 则是 Windows Server 2025 引入的另一种身份模型，不能简单视为 gMSA 的新版本；具体机制和迁移限制见本节后文。
 
@@ -3222,7 +3029,7 @@ Add-KdsRootKey -EffectiveImmediately
 
 不要把删除并重新创建 KDS 根密钥当作常规故障排除手段。根密钥可能仍被域控制器缓存；如果确实需要重新创建，Microsoft 建议在所有域控制器上重启 KDC 服务，以避免继续使用旧的缓存密钥。
 
-![gMSA KDS root key and managed password lifecycle](./image/diagrams/gmsa-password-lifecycle.svg)
+![gMSA KDS 根密钥与托管密码生命周期](./image/diagrams/gmsa-password-lifecycle.svg)
 
 *图 10-12. KDS 根密钥、gMSA 对象、主机授权和托管密码轮换之间的关系。*
 
@@ -3266,44 +3073,11 @@ Test-ADServiceAccount -Identity "svc.cohowebsite"
 
 `Test-ADServiceAccount` 返回 `True`，表示当前主机具备使用该 gMSA 的条件。若返回 `False`，应检查 KDS 根密钥是否可用、计算机账户是否属于授权组、目录复制是否完成，以及主机和域控制器是否支持所需的 Kerberos 加密类型。
 
-#### 在服务、IIS 和计划任务中使用 gMSA
-
-安装成功后，可以将 Windows 服务的登录身份设置为 `COHOVINES\svc.cohowebsite$`，并将密码字段留空。IIS 应用程序池也可以使用同样的账户格式。系统会按 gMSA 机制获取和维护托管密码，管理员不需要在服务配置中保存一份人工设置的静态密码。
-
-![IIS application pool credential configuration](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663444.png.webp)
-
-图 10-14. IIS 应用程序池凭据配置
-
-gMSA 也支持用于计划任务（Scheduled Task）。原有资料中“任务计划程序图形界面不支持 MSA”的说法过于绝对；Microsoft 当前文档明确将 Task Scheduler 列为支持 gMSA 的服务类型。若目标系统的图形界面无法正确保存托管账户，可以使用 PowerShell 配置任务主体：
-
-~~~powershell
-$taskAction = New-ScheduledTaskAction -Execute "C:\Scripts\ScheduledBatch.bat"
-$taskSchedule = New-ScheduledTaskTrigger -Daily -At 3AM
-$taskIdentity = New-ScheduledTaskPrincipal `
-    -UserId 'COHOVINES\svc.BatchJob$' `
-    -LogonType Password
-
-Register-ScheduledTask -TaskName "Scheduled Batch" `
-    -Action $taskAction `
-    -Trigger $taskSchedule `
-    -Principal $taskIdentity
-~~~
-
-此处的 `-LogonType Password` 是 Task Scheduler 主体的登录类型配置。在 gMSA 场景中，不应为账户设置或保存人工管理的静态密码；应由系统使用托管服务账户机制处理凭据。任务还需要目标主机授予“作为批处理作业登录”（Log on as a batch job）用户权限。如果该权限由组策略管理，应在相应 GPO 中配置，而不是只修改某台服务器的本地策略。
-
-相关 cmdlet 参考：[New-ScheduledTaskAction](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtaskaction?view=windowsserver2025-ps)、[New-ScheduledTaskTrigger](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtasktrigger?view=windowsserver2025-ps)、[New-ScheduledTaskPrincipal](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtaskprincipal?view=windowsserver2025-ps) 和 [Register-ScheduledTask](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/register-scheduledtask?view=windowsserver2025-ps)。
-
-如果需要在本地服务器上授予“作为批处理作业登录”权限，可以打开本地安全策略编辑器（`secpol.msc`），依次进入“本地策略”→“用户权限分配”，如图 10-15 所示。若该用户权限由域 GPO 定义，则应在 GPO 中维护，避免本地设置被策略刷新覆盖。
-
-![Local Security Policy Editor](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663445.png.webp)
-
-图 10-15. 本地安全策略编辑器
-
 #### Windows Server 2025：委派托管服务账户（dMSA）
 
 委派托管服务账户（Delegated Managed Service Account，dMSA）是 Windows Server 2025 引入的托管服务账户类型。名称中的“委派”不表示它是 Kerberos 约束委派（KCD）或基于资源的约束委派（RBCD）；dMSA 解决的是服务身份与凭据管理问题。
 
-gMSA 的托管密码由 KDS 管理，并允许多台获授权主机检索。dMSA 则将服务身份与指定的计算机身份关联：域控制器根据机器账户凭据派生随机化秘密，并在域控制器侧持有该秘密。服务票据的认证与指定设备身份绑定，秘密不会像 gMSA 密码那样由主机直接检索并导出。dMSA 可作为独立账户创建，也可以用于替换传统用户服务账户。
+gMSA 的托管密码由 KDS 管理，并允许多台获授权主机检索。dMSA 则将服务身份与指定的计算机身份关联：域控制器根据机器账户凭据派生随机化秘密，并在域控制器侧持有该秘密。服务票据的身份验证与指定设备身份绑定，秘密不会像 gMSA 密码那样由主机直接检索并导出。dMSA 可作为独立账户创建，也可以用于替换传统用户服务账户。
 
 | 比较项 | gMSA | dMSA |
 | --- | --- | --- |
@@ -3368,7 +3142,7 @@ Start-ADServiceAccountMigration @params
 
 迁移开始后，原服务账户在后续登录和票据更新过程中会帮助 dMSA 识别实际运行服务的机器身份，并将这些机器身份加入 dMSA 的成员资格数据。若服务账户在多台服务器上使用，应按 Microsoft 指南为所有相关主机启用 dMSA 支持；迁移完成后，还需要检查并按实际部署更新 `PrincipalsAllowedToRetrieveManagedPassword`。
 
-迁移过程不能只根据命令是否成功返回来判断是否可以完成。修改服务账户安全描述符（Security Descriptor，SD）后，至少应等待两个票据生命周期（约 14 天）；Microsoft 建议让服务保持在迁移开始状态四个票据生命周期（约 28 天）。如果域控制器分区、目录复制中断，或站点间复制延迟超过默认的 TGT 续订周期（10 小时），应推迟完成迁移，避免机器成员资格信息在复制期间丢失。
+迁移过程不能只根据命令是否成功返回来判断是否可以完成。修改服务账户安全描述符（Security Descriptor，SD）后，至少应等待两个票据生命周期（约 14 天）；Microsoft 建议让服务保持在迁移开始状态四个票据生命周期（约 28 天）。如果域控制器分区、目录复制中断，或站点间复制延迟超过默认的票据更新间隔（10 小时），应推迟完成迁移，避免机器成员资格信息在复制期间丢失。这里的 10 小时指迁移期间默认的票据更新间隔，不是 Kerberos Policy 中 TGT 的最长续订期限（默认 7 天）。
 
 确认所有主机都已完成迁移准备并且目录复制稳定后，运行：
 
@@ -3376,13 +3150,13 @@ Start-ADServiceAccountMigration @params
 Complete-ADServiceAccountMigration @params
 ~~~
 
-完成迁移后，原服务账户的密码认证会被禁用。迁移会将原账户的 SPN、适用的委派配置和相关身份验证策略信息转移到 dMSA。若旧账户曾使用无约束委派，迁移完成后该无约束委派行为不再继续工作；必须在迁移前审查服务的委派依赖。
+完成迁移后，原服务账户的密码身份验证会被禁用。迁移会将原账户的 SPN、适用的委派配置和相关身份验证策略信息转移到 dMSA。若旧账户曾使用无约束委派，迁移完成后该无约束委派行为不再继续工作；必须在迁移前审查服务的委派依赖。
 
-> **重要**：迁移完成后不要删除原服务账户对象。旧服务仍可能保留原来的服务登录配置，LSA 会按 dMSA 迁移机制将认证请求转向 dMSA；删除旧账户可能导致服务无法正常启动。保留旧对象也有助于维护新旧账户之间的目录关联，并支持必要的回退处理。
+> **重要**：迁移完成后不要删除原服务账户对象。旧服务仍可能保留原来的服务登录配置，LSA 会按 dMSA 迁移机制将身份验证请求转向 dMSA；删除旧账户可能导致服务无法正常启动。保留旧对象也有助于维护新旧账户之间的目录关联，并支持必要的回退处理。
 
 如果迁移对象选错或迁移过程需要撤销，可以使用 `Undo-ADServiceAccountMigration` 或 `Reset-ADServiceAccountMigration`。具体回退方式应根据当前迁移状态选择，并在执行前核对 dMSA 与旧账户的关联。
 
-![dMSA standalone creation and legacy account migration lifecycle](./image/diagrams/dmsa-migration-lifecycle.svg)
+![dMSA 独立创建与传统服务账户迁移生命周期](./image/diagrams/dmsa-migration-lifecycle.svg)
 
 *图 10-13. dMSA 的独立创建与传统服务账户迁移生命周期。*
 
@@ -3392,10 +3166,45 @@ dMSA 的设备身份绑定可以与 Credential Guard 的机器身份保护能力
 
 参考：[Delegated Managed Service Accounts overview](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-overview)、[Setting up delegated Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-set-up-dmsa)、[Delegated Managed Service Accounts FAQ](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-faq)、[Credential Guard protected machine accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/credential-guard-protected-machine-accounts)。
 
+#### 在服务、IIS 和计划任务中使用 gMSA
+
+安装成功后，可以将 Windows 服务的登录身份设置为 `COHOVINES\svc.cohowebsite$`，并将密码字段留空。IIS 应用程序池也可以使用同样的账户格式。系统会按 gMSA 机制获取和维护托管密码，管理员不需要在服务配置中保存一份人工设置的静态密码。
+
+![IIS 应用程序池凭据配置](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663444.png.webp)
+
+图 10-14. IIS 应用程序池凭据配置
+
+gMSA 也支持用于计划任务（Scheduled Task）。原有资料中“任务计划程序图形界面不支持 MSA”的说法过于绝对；Microsoft 当前文档明确将 Task Scheduler 列为支持 gMSA 的服务类型。若目标系统的图形界面无法正确保存托管账户，可以使用 PowerShell 配置任务主体：
+
+~~~powershell
+$taskAction = New-ScheduledTaskAction -Execute "C:\Scripts\ScheduledBatch.bat"
+$taskSchedule = New-ScheduledTaskTrigger -Daily -At 3AM
+$taskIdentity = New-ScheduledTaskPrincipal `
+    -UserId 'COHOVINES\svc.BatchJob$' `
+    -LogonType Password
+
+Register-ScheduledTask -TaskName "Scheduled Batch" `
+    -Action $taskAction `
+    -Trigger $taskSchedule `
+    -Principal $taskIdentity
+~~~
+
+此处的 `-LogonType Password` 是 Task Scheduler 主体的登录类型配置。在 gMSA 场景中，不应为账户设置或保存人工管理的静态密码；应由系统使用托管服务账户机制处理凭据。任务还需要目标主机授予“作为批处理作业登录”（Log on as a batch job）用户权限。如果该权限由组策略管理，应在相应 GPO 中配置，而不是只修改某台服务器的本地策略。
+
+相关 cmdlet 参考：[New-ScheduledTaskAction](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtaskaction?view=windowsserver2025-ps)、[New-ScheduledTaskTrigger](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtasktrigger?view=windowsserver2025-ps)、[New-ScheduledTaskPrincipal](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtaskprincipal?view=windowsserver2025-ps) 和 [Register-ScheduledTask](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/register-scheduledtask?view=windowsserver2025-ps)。
+
+如果需要在本地服务器上授予“作为批处理作业登录”权限，可以打开本地安全策略编辑器（`secpol.msc`），依次进入“本地策略”→“用户权限分配”，如图 10-15 所示。若该用户权限由域 GPO 定义，则应在 GPO 中维护，避免本地设置被策略刷新覆盖。
+
+![本地安全策略编辑器](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663445.png.webp)
+
+图 10-15. 本地安全策略编辑器
+
+参考：[Microsoft：Manage group Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/manage-group-managed-service-accounts)、[Create a Key Distribution Service (KDS) Root Key](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/create-the-key-distribution-services-kds-root-key)、[New-ADServiceAccount](https://learn.microsoft.com/en-us/powershell/module/activedirectory/new-adserviceaccount?view=windowsserver2025-ps)。
+
 ### 10.4. 小结
 
 本章介绍了 Kerberos 在 Active Directory 环境中的身份验证与授权机制。首先，沿着 AS、TGS 和 AP 三组交换，理解客户端如何取得 TGT、申请服务票据并向目标服务证明身份；同时说明 SPN、长期密钥、会话密钥、票据生命周期、加密类型，以及跨域访问时 Referral TGT 的作用。
 
-随后，本章重点讨论 PAC 如何随 Kerberos 票据传递授权数据，以及它与 Access Token、Security Descriptor 之间的区别。通过 PAC 缓冲区、PAC_REQUESTOR_SID、SID Filtering、资源域组扩展和声明转换，理解域内及跨域授权信息的来源；通过 Ticket Signature、Server Signature、KDC Signature 和 Extended KDC Signature，区分票据完整性与 PAC 完整性，并了解 CVE-2020-17049、CVE-2021-42287、CVE-2022-37966、CVE-2022-37967 及 2024 年 PAC Validation 更新所对应的安全检查和事件日志。
+随后，本章重点讨论 PAC 如何随 Kerberos 票据传递授权数据，以及它与访问令牌（Access Token）、安全描述符（Security Descriptor）之间的区别。通过 PAC 缓冲区、PAC_REQUESTOR_SID、SID Filtering、资源域组扩展和声明转换，理解域内及跨域授权信息的来源；通过 Ticket Signature、Server Signature、KDC Signature 和 Extended KDC Signature，区分票据完整性与 PAC 完整性，并了解 CVE-2020-17049、CVE-2021-42287、CVE-2022-37966、CVE-2022-37967 及 CVE-2024-26248、CVE-2024-29056 的 PAC Validation 更新，以及 2026 年 CVE-2026-20833 RC4 KDC 加固所对应的安全检查和事件日志。
 
 最后，本章介绍了无约束委派、传统 KCD、RBCD、S4U2Self 与 S4U2Proxy，说明前端服务如何在受限策略下代表用户访问后端资源；并进一步介绍身份验证机制保证（AMA）、独立托管服务账户（sMSA）、组托管服务账户（gMSA）和委派托管服务账户（dMSA）。贯穿这些主题的核心原则是：Kerberos 身份验证成功，并不意味着资源访问必然获准；最终授权仍取决于有效安全上下文、信任边界和资源访问控制规则。
