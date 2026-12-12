@@ -4833,6 +4833,10 @@ function Get-AceSid {
 
 最后，将未满足的访问权限写回上下文中的 `RemainingAccess`❿。若仍存在必须由 DACL 授予的权限位，访问检查将失败。空 DACL 本身不会通过 ACE 授予任何权限，但此前由所有者规则或适用特权满足的权限仍应根据相应检查结果处理。因此，不能将空 DACL 简化为对所有主体、所有访问请求一律拒绝。
 
+![DACL 检查中的 Remaining Access](./image/diagrams/dacl-access-check.svg)
+
+*补充示意图：普通显式权限请求的简化示意；前置强制检查、所有者与特权处理、对象 ACE、MAXIMUM_ALLOWED 等情况需结合正文。*
+
 至此，访问检查过程中的三个主要阶段都已介绍完毕。不过，访问检查还有其他应用场景。下一节将讨论它如何支持 Windows 沙箱机制。
 
 
@@ -4912,6 +4916,10 @@ return Get-AccessResult STATUS_ACCESS_DENIED
 在需要执行第二轮检查时，将剩余掩码恢复到保存的初始状态，并使用 `Restricted` 参数针对限制 SID 列表检查❺。只有适用的两轮检查均成功，才按照该示例返回访问成功❻。
 
 限制 SID 检查同样需要处理允许 ACE 和拒绝 ACE。即使某个 SID 不在普通组列表中，只要它在限制 SID 列表中并与适用的拒绝 ACE 匹配，也可能导致第二轮检查失败。
+
+![受限令牌的双重访问检查](./image/diagrams/restricted-token.svg)
+
+*补充示意图：适用于存在限制 SID 且需要进行第二轮检查的情形；Write-restricted Token 仅在适用写访问时执行额外限制。*
 
 #### LowBox 令牌
 

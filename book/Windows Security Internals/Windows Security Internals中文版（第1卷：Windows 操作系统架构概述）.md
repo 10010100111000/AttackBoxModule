@@ -2463,6 +2463,10 @@ Desktop
 
 进程关联一个窗口站，通常在进程初始化时确定，也可以通过 *NtUserSetProcessWindowStation* 设置。桌面的关联粒度则是线程，可以通过 *NtUserSetThreadDesktop* 设置。代码清单 3-5 展示了如何查询窗口站和桌面的名称。
 
+![Session、Window Station 与 Desktop 的关系](./image/diagrams/session-window-station-desktop.svg)
+
+*补充示意图：示意一个交互式会话内的窗口站与桌面；进程关联窗口站，线程关联相应桌面。*
+
 ```
 ❶ PS> Get-NtWindowStationName
 WinSta0
