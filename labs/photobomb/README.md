@@ -45,12 +45,26 @@ Rebuilding the same release version reuses its Manifest. A new release version g
 
 ### First main-branch release
 
-Release 0.1.0 is already committed in `main`: its Manifest, image-baked User/Root seeds and the three Challenge Flag answers are present in the repository. For a future release, run **Actions → Photobomb versioned Flags and single-instance command injection E2E → Run workflow** on `main` with a new version. Re-running an existing version reuses its Manifest; it does not rotate the published answers.
+Release 0.1.0 is already committed in `main`: its Manifest, image-baked User/Root seeds and the three Challenge Flag answers are present in the repository. For a future release, run **Actions → Photobomb versioned Flags and independent Challenge E2E → Run workflow** on `main` with a new version. Re-running an existing version reuses its Manifest; it does not rotate the published answers.
 
 ## Acceptance
 
-\`.github/workflows/photobomb-e2e.yml\` builds one target image, one temporary desktop Chromium browser and one separate non-root attacker, then exercises one clean target instance over an internal-only Docker network. The browser runs at a fixed 1440×1000 desktop viewport and clicks through Home → Products & prices → estimate → Photo gallery → full-size image preview → Help → authenticated printer. It verifies all twelve local images, the real server-side quote calculation, Basic Auth, accessible photo choices and an actual ImageMagick PNG download. The browser print uses 30x20 dimensions, distinct from the attacker's dimensions so the target's real \`resized_images\` cache cannot suppress a later exploit request. Screenshots are retained as a CI artifact. Mobile viewport/device testing is intentionally out of scope.
+\`.github/workflows/photobomb-e2e.yml\` builds one target image, a temporary desktop Chromium browser and a separate non-root attacker. Browser acceptance runs on its own clean target instance; the User-only, Root-only and integrated Challenge paths then each run against a separate newly started target on an internal-only Docker network.
 
-The independent attacker verifies reconnaissance, normal ImageMagick conversion, the real system() command injection as wizard, the native sudo SETENV rule, PATH hijacking through /opt/cleanup.sh, UID 0 and the exact versioned User/Root Flags. The CI runs three separate fresh-instance scenarios: User-only, Root-only without depending on User Flag completion, and integrated User-to-Root. No docker exec, target filesystem mount or runtime Worker Flag injection is used.
+The browser uses a fixed 1440×1000 desktop viewport and verifies homepage navigation, six product cards, the server-side price estimate and input validation, all twelve local images, full-size photo preview, help links, HTTP Basic Authentication, accessible photo choices and a real ImageMagick PNG print download. Screenshots are retained as a CI artifact. Mobile viewport/device testing is intentionally out of scope.
+
+The independent attacker verifies normal ImageMagick conversion, real system() command injection as wizard, the native sudo SETENV rule, the cleanup script's relative find lookup, PATH Hijacking, UID 0 and the exact versioned Flags. CI separately proves:
+- User-only: fresh target → Web command injection → exact User Flag.
+- Root-only: fresh target → Web foothold → sudo SETENV → PATH Hijacking → exact Root Flag, without reading or requiring User Flag completion.
+- Integrated: fresh target → User Flag → Root Flag.
+
+Latest evidence: [Photobomb independent Challenge E2E #49007333619](https://github.com/10010100111000/AttackBoxModule/actions/runs/49007333619). The separate [Lab image build and health check #49007333688](https://github.com/10010100111000/AttackBoxModule/actions/runs/49007333688) also passed.
+
+Measured in the E2E run:
+- Target image: **75,758,064 bytes** (about 72.3 MiB).
+- Independent attacker image: **18,092,836 bytes** (about 17.3 MiB).
+- Target runtime: **25.39–25.60 MiB** memory and **10 PIDs**, against limits of 192 MiB and 128 PIDs.
+
+No docker exec, target filesystem mount or runtime Worker Flag injection is used.
 
 Resource target: **<= 140 MiB image, <= 192 MiB memory, <= 128 PIDs**. CI reports measured values; do not treat these targets as measurements.
