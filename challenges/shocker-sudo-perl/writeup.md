@@ -45,7 +45,7 @@ $ ffuf -w /usr/share/wordlists/dirb/common.txt:FUZZ -u "http://$TARGET_IP/FUZZ/"
 $ ffuf -w /usr/share/wordlists/dirb/small.txt:FUZZ -u "http://$TARGET_IP/cgi-bin/FUZZ.sh" -ic
 ~~~
 
-命中项为：
+关键结果摘录（仅列命中路径和 HTTP 状态）：
 
 ~~~text
 user    [Status: 200]
@@ -80,7 +80,7 @@ $ curl -i \
   "http://$TARGET_IP/cgi-bin/user.sh"
 ~~~
 
-响应正文应包含目标系统身份：
+目标响应中的身份字段摘录：
 
 ~~~text
 uid=1001(shelly)
