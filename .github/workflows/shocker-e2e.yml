@@ -21,7 +21,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: shocker-flag-release-\${{ inputs.version || (github.event_name == 'pull_request' && '0.0.0-ci' || '0.1.0') }}
+  group: shocker-flag-release-${{ inputs.version || (github.event_name == 'pull_request' && '0.0.0-ci' || '0.1.0') }}
   cancel-in-progress: false
 
 jobs:
@@ -31,20 +31,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: \${{ github.head_ref || github.ref_name }}
+          ref: ${{ github.head_ref || github.ref_name }}
           fetch-depth: 0
 
       - name: Generate or reuse the versioned User and Root Flags
         id: release
         env:
-          EVENT_NAME: \${{ github.event_name }}
-          INPUT_VERSION: \${{ inputs.version }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
           if [ "$EVENT_NAME" = pull_request ]; then
             RELEASE_VERSION=0.0.0-ci
           else
-            RELEASE_VERSION="\${INPUT_VERSION:-0.1.0}"
+            RELEASE_VERSION="${INPUT_VERSION:-0.1.0}"
           fi
           python3 scripts/generate_shocker_release.py --version 0.1.0 --check
           python3 -m unittest discover -s scripts -p test_generate_shocker_release.py
@@ -61,7 +61,7 @@ jobs:
       - name: Verify Manifest, image seeds and all three Challenge answer mappings
         id: flags
         env:
-          RELEASE_VERSION: \${{ steps.release.outputs.version }}
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
         run: |
           python3 - <<'PY'
           import json, os, pathlib, re
@@ -94,8 +94,8 @@ jobs:
 
       - name: Run each Challenge from a separate clean target instance
         env:
-          USER_FLAG: \${{ steps.flags.outputs.user }}
-          ROOT_FLAG: \${{ steps.flags.outputs.root }}
+          USER_FLAG: ${{ steps.flags.outputs.user }}
+          ROOT_FLAG: ${{ steps.flags.outputs.root }}
         shell: bash
         run: |
           set -euo pipefail
@@ -152,8 +152,8 @@ jobs:
       - name: Commit verified release artifacts
         if: github.event_name != 'pull_request'
         env:
-          RELEASE_VERSION: \${{ steps.release.outputs.version }}
-          BRANCH_NAME: \${{ github.ref_name }}
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+          BRANCH_NAME: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
