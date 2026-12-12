@@ -3344,12 +3344,14 @@ LDAP Bind 用于建立认证状态，Search 用于读取目录条目。使用 Ke
 
 最基本的筛选器指定一个属性及其匹配条件。例如，要查找 `department` 属性值为 `Accounting` 的对象，可以使用 `(department=Accounting)`。这里的 `department` 是属性名称，`Accounting` 是待匹配的值。除了相等运算符（`=`），表 7-1 还列出了其他常用运算符。
 
+Active Directory 虽然支持 LDAP 的 `~=`（Approximate Match）语法，但其行为与相等匹配（Equality Match）相同，不会执行拼写容错、Soundex 或其他模糊匹配算法。不要将它当作名称相似度搜索使用。相关行为见 [Microsoft Open Specifications：Search Filters](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/0bb88bda-ed8d-4af7-9f7b-813291772990)。
+
 表 7-1. LDAP 筛选器运算符
 
 | 运算符 | 描述 |
 | --- | --- |
 | `=` | 相等匹配 |
-| `~=` | 近似匹配（Approximate Match；具体行为由目录服务实现决定） |
+| `~=` | 近似匹配（Approximate Match）。在 Active Directory 中，该运算符与 `=` 等价，不执行模糊或语音相似度匹配。 |
 | `<=` | 小于或等于 |
 | `>=` | 大于或等于 |
 | `&` | 逻辑 AND，要求所有子筛选器均匹配 |
