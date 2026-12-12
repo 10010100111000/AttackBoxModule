@@ -1,5 +1,8 @@
 ---
-summary: "漏洞报告门户正在试运行，请核对报告处理与主机账户之间的访问边界。"
+category: Linux Fundamentals
+tags:
+  - XXE
+summary: 漏洞报告门户正在试运行，请核对报告处理与主机账户之间的访问边界。
 level: easy
 lab: bountyhunter
 ---

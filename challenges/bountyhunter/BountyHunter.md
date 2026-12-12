@@ -1,4 +1,8 @@
 ---
+category: Linux Privilege Escalation
+tags:
+  - XXE
+  - Sudo
 summary: 从一个公开的漏洞悬赏门户开始，调查报告提交流程与后台票据验证工具。
 level: easy
 lab: bountyhunter
