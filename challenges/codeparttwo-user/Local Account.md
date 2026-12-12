@@ -4,15 +4,14 @@ tags:
   - Password Cracking
   - Credential Reuse
   - SSH
-summary: "应用中的账户记录与主机本地账户之间，似乎存在不该出现的关联。"
+summary: CodePartTwo 的网站账户与主机账户是否相互独立？
+level: easy
 lab: codeparttwo
 ---
 
-# Local Account
+CodePartTwo 保存用户的账户资料和代码片段。团队希望确认，使用在线执行服务的人是否也能接触主机上的个人资料。
 
-CodePartTwo 会在本地数据存储中保存用户账户和代码片段。应用团队授权你检查这些数据的保护情况，并验证恢复出的账户凭据是否只能用于网站，还是也能访问主机上的其他服务。
-
-从在线服务的立足点继续调查，找到对应本地账户保存的证明。
+请分别提交在线执行服务和普通系统用户的 Flag。
 
 ~~~quiz
 title: 获取 CodePartTwo 在线执行服务的 Flag
