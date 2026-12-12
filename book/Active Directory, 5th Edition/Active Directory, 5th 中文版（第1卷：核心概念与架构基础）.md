@@ -3141,7 +3141,7 @@ Value: 1
 >
 > 新建林中该设置通常默认启用，但如果林最初由 Windows 2000 Server 建立，默认值可能为禁用。升级域或林功能级别不会自动改变现有 DC 上的该设置，因此仍应逐台检查并确认。
 
-清理残留对象时，应先识别受影响的目录分区和包含权威数据的源 DC。 Microsoft 当前建议优先使用 LoLv2；无法使用时再使用 Repadmin，并在执行删除前先运行咨询模式。参见 [Microsoft Learn：如何检测和删除残留对象](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/information-lingering-objects)。Microsoft 当前推荐优先使用 Lingering Object Liquidator v2（LoLv2）；如果无法使用该工具，可以使用 `repadmin /removelingeringobjects`。该命令会将目标 DC 上的对象与指定权威源 DC 的相应目录分区进行比较，以识别并删除目标端多出的对象。不要在未确认分区、源 DC 和影响范围之前直接执行实际删除。
+清理残留对象时，应先识别受影响的目录分区和包含权威数据的源 DC。Microsoft 当前推荐优先使用 Lingering Object Liquidator v2（LoLv2）；如果无法使用该工具，可以使用 `repadmin /removelingeringobjects`。该命令会将目标 DC 上的对象与指定权威源 DC 的相应目录分区进行比较，以识别并删除目标端多出的对象。执行删除前，应先运行咨询模式，并核对对象 DN、目录分区、权威源 DC 和影响范围。参见 [Microsoft Learn：如何检测和删除残留对象](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/information-lingering-objects)。
 
 下面以 `contoso.com` 域为例，说明如何先检查、再清理 DC17 上的域分区残留对象。此处使用 DC05 作为权威源：
 
