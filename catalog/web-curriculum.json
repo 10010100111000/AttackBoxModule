@@ -1345,15 +1345,15 @@
         "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48934520447",
-      "note": "官方 Joomla 4.2.6 / CVE-2023-23752 Web-only 复现。独立非特权攻击端从唯一初始信息——目标 IP——访问默认公开站点，从 Contact 邮箱提取 devvortex.test，再通过 HTTP Host 枚举发现 dev.devvortex.test；随后完成匿名配置泄露、数据库/CMS 凭据复用、Super User 登录、Cassiopeia 模板编辑、www-data 命令执行并读取唯一 Web Flag。IP-only 起点至精确 Flag 的完整 E2E #48934520447 通过。无 SSH、Apport 或 Root 阶段。",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48935419528",
+      "note": "官方 Joomla 4.2.6 / CVE-2023-23752 Web-only 复现。独立非特权攻击端从唯一初始信息——目标 IP——访问默认公开站点，从 Contact 邮箱提取 devvortex.test，再通过 HTTP Host 枚举发现 dev.devvortex.test；随后完成匿名配置泄露、数据库/CMS 凭据复用、Super User 登录、Cassiopeia 模板编辑、www-data 命令执行并读取唯一 Web Flag。PR E2E #48935419528 同时验证已提交 release.json、版本 Manifest、目标 Flag seed 和 Challenge 答案一致，并从 IP 起点完成完整攻击链。无 SSH、Apport 或 Root 阶段。",
       "variant_profile": {
         "technology": "Ubuntu 22.04, nginx, PHP 8.1-FPM, MariaDB, official Joomla 4.2.6",
         "initial_discovery": "Public contact email reveals the base domain; HTTP Host enumeration discovers the Joomla vhost; robots.txt exposes standard administrator and API paths",
         "key_constraint_or_mechanism": "Joomla 4.2.6 ApiRouter merges client query parameters over route defaults; public=true overrides the config route's public=false and skips ApiApplication login; Joomla 4.2.8 removes the client-supplied public key",
         "attack_path": "Public contact email -> base-domain discovery -> HTTP Host vhost enumeration -> Joomla robots/version -> CVE-2023-23752 public-parameter override -> configuration credential disclosure -> CMS credential reuse -> Super User login -> Cassiopeia error.php editor -> PHP-FPM www-data Web Flag",
         "incremental_learning_value": "HTTP Host vs DNS, robots.txt semantics, CMS version fingerprinting, API route access-control logic, JSON:API content negotiation, configuration disclosure, credential reuse, Joomla template editing and PHP-FPM execution identity",
-        "confidence": "joomla_4_2_6_source_diff_and_4_2_8_fix_verified; independent_ip_only_discovery_and_full_web_flag_e2e_passed"
+        "confidence": "joomla_4_2_6_source_diff_and_4_2_8_fix_verified; committed_release_manifest_seed_answer_consistent; independent_ip_only_discovery_and_full_web_flag_e2e_passed"
       },
       "skill_mapping_stage": "real_joomla_cve_2023_23752_ip_to_vhost_to_template_editor_web_flag_e2e_passed",
       "manual_validation": {
@@ -1381,8 +1381,8 @@
       "challenge_paths": [
         "challenges/devvortex/Devvortex.md"
       ],
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48934520447",
-      "e2e_ci_commit": "c36bc5bc383916431b13b3be54d5a93b65576419"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48935419528",
+      "e2e_ci_commit": "12d7113f5d8257a9937c3f6d399a6ac3157037d2"
     },
     {
       "id": "django-debug-xss",
