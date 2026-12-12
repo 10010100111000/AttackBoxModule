@@ -1,4 +1,4 @@
-name: Base real PHP authentication, upload, SSH and sudo find E2E
+name: Base PHP 7.2 independent Challenge E2E
 
 on:
   pull_request:
@@ -7,110 +7,157 @@ on:
       - "challenges/base/**"
       - "challenges/base-web/**"
       - "scripts/generate_base_release.py"
+      - "scripts/test_generate_base_release.py"
+      - "scripts/attackers/base/**"
       - ".github/workflows/base-e2e.yml"
       - ".github/workflows/base-release.yml"
+
 permissions:
   contents: read
 
 jobs:
   base-e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
 
-      - name: Generate a fresh random User and Root Flag pair
+      - name: Test Flag synchronization and generate an isolated CI release
         env:
           RELEASE_VERSION: ${{ github.run_id }}
         run: |
           set -euo pipefail
+          python3 -m unittest discover -s scripts -p 'test_generate_base_release.py'
           python3 scripts/generate_base_release.py --version "0.0.0-ci.$RELEASE_VERSION"
+          python3 -m py_compile labs/base/exploit.py scripts/generate_base_release.py scripts/test_generate_base_release.py
 
-      - name: Verify target Flags, manifest and Challenge answers
+      - name: Verify Flag manifest, Challenge metadata, Quiz answers and Writeups
         id: flags
         shell: bash
         run: |
           set -euo pipefail
           python3 - <<'PY'
           import json, os, pathlib, re
-          user = pathlib.Path("labs/base/user_flag.txt").read_text().strip()
-          root = pathlib.Path("labs/base/root_flag.txt").read_text().strip()
-          manifest_path = next(pathlib.Path("labs/base/flags/releases").glob("0.0.0-ci.*.json"))
+          root = pathlib.Path('.')
+          user = (root / 'labs/base/user_flag.txt').read_text().strip()
+          root_flag = (root / 'labs/base/root_flag.txt').read_text().strip()
+          manifest_path = next((root / 'labs/base/flags/releases').glob('0.0.0-ci.*.json'))
           manifest = json.loads(manifest_path.read_text())
-          challenge = pathlib.Path("challenges/base/Base.md").read_text()
-          web_challenge = pathlib.Path("challenges/base-web/Base Web.md").read_text()
-          def flag_answers(markdown):
-              result = []
-              for part in markdown.split("~~~quiz")[1:]:
-                  block, separator, _ = part.partition("~~~")
-                  assert separator, "Unclosed Quiz block"
-                  kind = next((line.split(":", 1)[1].strip() for line in block.splitlines() if line.startswith("kind:")), "")
-                  if kind == "flag":
-                      answer_line = next((line for line in block.splitlines() if line.startswith("answer: ")), None)
-                      assert answer_line and answer_line.count(chr(34)) >= 2, "Flag Quiz answer missing"
-                      result.append(answer_line.split(chr(34))[1])
-              return result
-          answers = flag_answers(challenge)
-          web_answers = flag_answers(web_challenge)
-          pattern = r"TTP\{[a-z2-7]{16}\}"
-          assert re.fullmatch(pattern, user) and re.fullmatch(pattern, root)
-          assert user != root
-          assert manifest["user_flag"] == user and manifest["root_flag"] == root
-          assert answers == [user, root], "Base Flag Quiz answers must match User and Root Manifest values"
-          assert web_answers == [user], "Base Web must reuse the exact Base User Flag"
-          assert challenge.count("kind: flag") == 2 and "lab: base" in challenge
-          assert web_challenge.count("kind: flag") == 1 and "lab: base" in web_challenge
-          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write(f"user={user}\nroot={root}\n")
-          print(f"::add-mask::{user}")
-          print(f"::add-mask::{root}")
-          print("Base User/Root Flag pair, manifest and Challenge answers match: PASS")
+          base_path = root / 'challenges/base/Base.md'
+          web_path = root / 'challenges/base-web/Base Web.md'
+          base = base_path.read_text()
+          web = web_path.read_text()
+          flag_pattern = r'TTP\{[a-z2-7]{16}\}'
+          assert re.fullmatch(flag_pattern, user) and re.fullmatch(flag_pattern, root_flag)
+          assert user != root_flag
+          assert manifest['user_flag'] == user and manifest['root_flag'] == root_flag
+          def quiz_blocks(markdown):
+              blocks = []
+              for part in markdown.split('~~~quiz')[1:]:
+                  block, separator, _ = part.partition('~~~')
+                  assert separator, 'Unclosed Quiz block'
+                  def field(name):
+                      match = re.search(r'(?m)^' + re.escape(name) + r':\s*(.*?)\s*$', block)
+                      return match.group(1) if match else None
+                  answer = re.search(r'(?m)^answer:\s*"([^"]*)"\s*$', block)
+                  blocks.append({'title': field('title'), 'kind': field('kind'),
+                                 'prompt': 'prompt: |' in block or field('prompt') is not None,
+                                 'hint': 'hint: |' in block or field('hint') is not None,
+                                 'answer': answer.group(1) if answer else None})
+              return blocks
+          base_quizzes = quiz_blocks(base)
+          web_quizzes = quiz_blocks(web)
+          base_questions = [q for q in base_quizzes if q['kind'] == 'question']
+          base_flags = [q['answer'] for q in base_quizzes if q['kind'] == 'flag']
+          web_questions = [q for q in web_quizzes if q['kind'] == 'question']
+          web_flags = [q['answer'] for q in web_quizzes if q['kind'] == 'flag']
+          assert len(base_questions) == 8 and base_flags == [user, root_flag]
+          assert len(web_questions) == 5 and web_flags == [user]
+          assert all(q['title'] and q['prompt'] and q['answer'] is not None and q['hint'] for q in base_quizzes + web_quizzes)
+          assert re.search(r'(?m)^category: Linux Privilege Escalation$', base)
+          assert re.search(r'(?m)^category: Web Security$', web)
+          assert re.search(r'(?m)^lab: base$', base) and re.search(r'(?m)^lab: base$', web)
+          assert re.search(r'(?m)^tags:\n(?:  - .+\n)+', base)
+          assert re.search(r'(?m)^tags:\n(?:  - .+\n)+', web)
+          assert 'http://<靶机IP>:80/' in web
+          writeups = [root / 'challenges/base/writeup.md', root / 'challenges/base-web/writeup.md']
+          for path in writeups:
+              text = path.read_text()
+              assert len(text.splitlines()) >= 80, path
+              assert 'strings login.php.swp | tac' in text, path
+              assert 'gobuster dir' in text, path
+              assert not re.search(flag_pattern, text), f'Live Flag leaked in {path}'
+          assert 'action="/contact.php"' in (root / 'labs/base/public/index.html').read_text()
+          assert 'contact-messages.jsonl' in (root / 'labs/base/public/contact.php').read_text()
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write(f'user={user}\n')
+              output.write(f'root={root_flag}\n')
+          print(f'::add-mask::{user}')
+          print(f'::add-mask::{root_flag}')
+          print('Base metadata, eight plus two Quizzes, five plus one Quizzes, Writeups and Flag mapping: PASS')
           PY
 
-      - name: Syntax-check attacker and generator
-        run: python3 -m py_compile labs/base/exploit.py scripts/generate_base_release.py
-
       - name: Build the existing PHP 7.2 target
-        run: docker build --pull --progress=plain -t ttp-base:e2e -f labs/base/Dockerfile labs/base
+        run: |
+          docker build --pull --progress=plain -t ttp-base:e2e -f labs/base/Dockerfile labs/base
+          docker image inspect ttp-base:e2e --format 'TARGET_IMAGE_SIZE_BYTES={{.Size}}'
 
-      - name: Build the independent attacker image
+      - name: Build the independent unprivileged attacker image
         run: docker build --pull --progress=plain -t ttp-base-attacker:e2e -f scripts/attackers/base/Dockerfile scripts/attackers/base
 
-      - name: Start target on an isolated internal network
+      - name: Run contact form smoke and both Challenge paths on fresh targets
+        env:
+          EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
+          EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
+        shell: bash
         run: |
           set -euo pipefail
-          docker network create --internal base-e2e
-          docker run -d --name base-target --network base-e2e --network-alias base-target \
-            --memory 500m --cpus 2 --pids-limit 160 ttp-base:e2e
-          ready=0
-          for attempt in $(seq 1 45); do
-            state=$(docker inspect -f '{{.State.Status}}' base-target)
-            health=$(docker inspect -f '{{.State.Health.Status}}' base-target)
-            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
-              docker logs base-target
-              exit 1
-            fi
-            if [ "$health" = healthy ]; then ready=1; break; fi
-            sleep 2
-          done
-          test "$ready" = 1
-          docker image inspect ttp-base:e2e --format 'TARGET_IMAGE_SIZE_BYTES={{.Size}}'
-          docker stats --no-stream base-target
+          cleanup() {
+            docker logs --tail 100 base-target 2>/dev/null || true
+            docker rm -f base-target base-attacker 2>/dev/null || true
+            docker network rm base-e2e 2>/dev/null || true
+            docker image rm ttp-base-attacker:e2e ttp-base:e2e 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          docker network create --internal base-e2e >/dev/null
 
-      - name: Verify real public contact form submission
-        run: |
-          set -euo pipefail
+          start_target() {
+            docker rm -f base-target >/dev/null 2>&1 || true
+            docker run -d --name base-target --network base-e2e --network-alias base-target \
+              --memory 500m --cpus 2 --pids-limit 160 ttp-base:e2e >/dev/null
+            ready=0
+            for attempt in $(seq 1 45); do
+              state=$(docker inspect -f '{{.State.Status}}' base-target)
+              health=$(docker inspect -f '{{.State.Health.Status}}' base-target)
+              if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+                docker logs base-target
+                echo 'Base failed before becoming healthy'
+                exit 1
+              fi
+              if [ "$health" = healthy ]; then ready=1; break; fi
+              sleep 2
+            done
+            test "$ready" = 1
+          }
+
+          attacker_args=(
+            --read-only --cap-drop ALL --security-opt no-new-privileges
+            --memory 128m --cpus 1 --pids-limit 64
+            --tmpfs /tmp:rw,noexec,nosuid,size=16m
+            -v "$GITHUB_WORKSPACE/labs/base/exploit.py:/exploit.py:ro"
+            -e PYTHONDONTWRITEBYTECODE=1
+          )
+
+          # Engineering-only business smoke: this is not part of the player attack path.
+          start_target
           docker exec base-target php -r '
             $headers = "Content-Type: application/x-www-form-urlencoded\r\nAccept: application/json\r\n";
             $body = http_build_query(array(
-              "name" => "Business Visitor",
-              "email" => "visitor@example.invalid",
-              "subject" => "Storage inquiry",
-              "message" => "Please send details about file storage."
+              "name" => "Business Visitor", "email" => "visitor@example.invalid",
+              "subject" => "Storage inquiry", "message" => "Please send details about file storage."
             ));
             $context = stream_context_create(array("http" => array(
-              "method" => "POST", "header" => $headers, "content" => $body,
-              "ignore_errors" => true
+              "method" => "POST", "header" => $headers, "content" => $body, "ignore_errors" => true
             )));
             $response = json_decode(file_get_contents("http://127.0.0.1/contact.php", false, $context), true);
             if (!is_array($response) || empty($response["success"])) exit(1);
@@ -118,49 +165,57 @@ jobs:
             $record = json_decode(end($records), true);
             if (!is_array($record) || $record["email"] !== "visitor@example.invalid"
                 || $record["subject"] !== "Storage inquiry") exit(2);
-            $invalid = http_build_query(array("name" => "Visitor", "email" => "bad-address",
-                                             "subject" => "Inquiry", "message" => "Test"));
-            $badContext = stream_context_create(array("http" => array(
-              "method" => "POST", "header" => $headers, "content" => $invalid,
-              "ignore_errors" => true
-            )));
-            $bad = json_decode(file_get_contents("http://127.0.0.1/contact.php", false, $badContext), true);
-            if (!is_array($bad) || !empty($bad["success"])) exit(3);
+            $invalidBodies = array(
+              http_build_query(array("name" => "Visitor", "email" => "bad-address", "subject" => "Inquiry", "message" => "Test")),
+              http_build_query(array("name" => array("Visitor"), "email" => "visitor@example.invalid", "subject" => "Inquiry", "message" => "Test"))
+            );
+            foreach ($invalidBodies as $invalid) {
+              $badContext = stream_context_create(array("http" => array(
+                "method" => "POST", "header" => $headers, "content" => $invalid, "ignore_errors" => true
+              )));
+              $bad = json_decode(file_get_contents("http://127.0.0.1/contact.php", false, $badContext), true);
+              if (!is_array($bad) || !empty($bad["success"])) exit(3);
+            }
             $again = file("/var/lib/base/contact-messages.jsonl", FILE_IGNORE_NEW_LINES);
             if (count($records) !== count($again)) exit(4);
           '
-          echo "PASS: real HTTP contact POST, durable JSONL record and input rejection"
+          echo 'PASS: real contact POST is stored; invalid email and array-valued fields are rejected'
+          docker rm -f base-target >/dev/null
 
-      - name: Run independent attacker through both Flags
-        env:
-          EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
-          EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
-        run: |
-          set -euo pipefail
-          docker run --rm --network base-e2e \
-            -v "$GITHUB_WORKSPACE/labs/base/exploit.py:/exploit.py:ro" \
-            -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
-            ttp-base-attacker:e2e python /exploit.py \
-              --url http://base-target \
-              --ssh-host base-target \
-              --expected-user-flag "$EXPECTED_USER_FLAG" \
-              --expected-root-flag "$EXPECTED_ROOT_FLAG"
+          run_scenario() {
+            local scope="$1"
+            start_target
+            echo "=== Fresh Base target: $scope ==="
+            if [ "$scope" = web ]; then
+              docker run --rm --name base-attacker --network base-e2e "${attacker_args[@]}" \
+                -e EXPECTED_USER_FLAG="$EXPECTED_USER_FLAG" \
+                ttp-base-attacker:e2e python /exploit.py \
+                  --url http://base-target --ssh-host base-target --scope web \
+                  --expected-user-flag "$EXPECTED_USER_FLAG"
+            else
+              docker run --rm --name base-attacker --network base-e2e "${attacker_args[@]}" \
+                -e EXPECTED_USER_FLAG="$EXPECTED_USER_FLAG" -e EXPECTED_ROOT_FLAG="$EXPECTED_ROOT_FLAG" \
+                ttp-base-attacker:e2e python /exploit.py \
+                  --url http://base-target --ssh-host base-target --scope full \
+                  --expected-user-flag "$EXPECTED_USER_FLAG" --expected-root-flag "$EXPECTED_ROOT_FLAG"
+            fi
+            docker stats --no-stream base-target --format 'Base memory={{.MemUsage}} pids={{.PIDs}}'
+            docker rm -f base-target >/dev/null
+          }
 
-      - name: Record full-chain acceptance
-        run: |
-          echo "PASS: exposed Vim swap file -> PHP 7.2 strcmp array bypass -> unrestricted PHP upload -> www-data -> config credential reuse -> SSH john -> User Flag -> sudo find -> UID 0 -> Root Flag." >> "$GITHUB_STEP_SUMMARY"
-          echo "Both Flag values were retrieved over the target's normal HTTP/SSH services and compared exactly. No target mount, Docker socket or docker exec was used." >> "$GITHUB_STEP_SUMMARY"
+          run_scenario web
+          run_scenario full
+          echo 'PASS: Base Web and full Base Challenge each completed from a separate clean target instance'
 
-      - name: Capture target diagnostics
-        if: always()
+      - name: Record acceptance
         run: |
-          docker logs base-target || true
-          docker image inspect ttp-base:e2e --format='TARGET_IMAGE_SIZE_BYTES={{.Size}}' || true
-          docker stats --no-stream base-target || true
+          echo 'PASS: Base Web clean-start path -> PHP 7.2 authentication bypass -> PHP upload -> www-data -> exact User Flag.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'PASS: Full Base clean-start path -> same User Flag -> credential reuse -> SSH john -> sudo find -> UID 0 -> exact Root Flag.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'The attacker runs unprivileged and uses only HTTP/SSH over an internal-only Docker network. docker exec is used only by the separate contact-form engineering smoke.' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Clean up
         if: always()
         run: |
-          docker rm -f base-target 2>/dev/null || true
+          docker rm -f base-target base-attacker 2>/dev/null || true
           docker network rm base-e2e 2>/dev/null || true
-          docker image rm ttp-base:e2e ttp-base-attacker:e2e 2>/dev/null || true
+          docker image rm ttp-base-attacker:e2e ttp-base:e2e 2>/dev/null || true
