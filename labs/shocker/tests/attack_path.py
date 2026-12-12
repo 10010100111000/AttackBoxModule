@@ -7,7 +7,7 @@ import urllib.parse
 import urllib.request
 
 BASE = os.environ.get("TARGET_URL", "http://shocker-target").rstrip("/")
-CGI_SCRIPT = "/cgi-bin/user.sh"
+CGI_SCRIPT = None
 SCENARIO = os.environ.get("SCENARIO", "shocker")
 VALID_SCENARIOS = {"uptime-monitor", "maintenance-audit", "shocker"}
 if SCENARIO not in VALID_SCENARIOS:
@@ -65,6 +65,7 @@ for candidate in ("uptime.sh", "status.sh", "user.sh"):
         normal = candidate_body
         break
 assert cgi_script == "/cgi-bin/user.sh", f"Could not discover the uptime CGI script: {cgi_script!r}"
+CGI_SCRIPT = cgi_script
 assert "uptime" in normal.lower() or "load average" in normal.lower()
 print(f"PASS: HTTP candidate enumeration discovered {cgi_script}", flush=True)
 print(f"PASS [{SCENARIO}]: ordinary site, unlinked native CGI and normal uptime behavior", flush=True)
