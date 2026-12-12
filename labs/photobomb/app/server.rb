@@ -166,11 +166,11 @@ get '/help' do
   site_page('Printing help', <<~HTML)
     <section class="panel">
       <h3>How do I prepare a print?</h3>
-      <p>Select a photo in the <a href="/gallery">gallery</a>, choose your gift size and format, then use the <a href="/printer">printer</a> to download a resized copy. Printer access details are included in the franchise welcome pack.</p>
+      <p>Preview photos in the <a href="/gallery">gallery</a> and note the photo number. In the <a href="/printer">printer</a>, hover over a thumbnail to check its number. Select the photo, choose a file format and print size, then download the resized copy. Printer access details are included in the franchise welcome pack.</p>
       <h3>Which file format should I choose?</h3>
       <p>JPG is usually smaller and compatible with most photo printing services. PNG is also available for printers that require it.</p>
       <h3>Can I check a price first?</h3>
-      <p>Yes. Use the working estimate form in <a href="/catalog">Products &amp; prices</a>. It does not place an order.</p>
+      <p>Yes. Choose a product, image format and quantity in <a href="/catalog">Products &amp; prices</a>, then click <strong>Calculate estimate</strong>. This does not place an order.</p>
       <h3>What if a print fails?</h3>
       <p>Try another image size or format. For hardware problems, contact the technical support number from your welcome pack.</p>
     </section>
