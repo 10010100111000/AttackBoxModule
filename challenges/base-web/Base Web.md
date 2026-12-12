@@ -73,7 +73,7 @@ match: trim
 title: 获取 User Flag
 kind: flag
 prompt: |
-  通过 Web 应用的安全缺陷取得 Web 服务执行上下文，并读取本题对应的 User Flag。
+  通过 Web 执行上下文读取 User Flag，并提交完整值。
 answer: "TTP{hnssssicuympcbde}"
 match: trim
 hint: |
