@@ -85,7 +85,7 @@ jobs:
               content = (root / filename).read_text()
               flag_answers = []
               for block in content.split("~~~quiz")[1:]:
-                  if "\\nkind: flag\\n" in block:
+                  if "\nkind: flag\n" in block:
                       values = [
                           line[len('answer: "'): -1]
                           for line in block.splitlines()
@@ -96,7 +96,7 @@ jobs:
               assert flag_answers == expected, (filename, flag_answers)
               assert re.search(r"(?m)^lab: photobomb$", content)
               assert re.search(r"(?m)^category: .+$", content)
-              assert re.search(r"(?m)^tags:\\n(?:  - .+\\n)+", content)
+              assert re.search(r"(?m)^tags:\n(?:  - .+\n)+", content)
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               output.write(f"user={flags['user']}\n")
               output.write(f"root={flags['root']}\n")
