@@ -2099,7 +2099,7 @@ Kerberos 服务票据的加密部分由目标服务账户长期密钥保护。�
 
 | 签名 | 由谁生成 | 使用的密钥 | 校验覆盖范围 | 主要验证方 |
 | --- | --- | --- | --- | --- |
-| Ticket Signature | 签发 KDC | 签发 KDC 的 `krbtgt` 主体密钥 | 最终票据的 `EncTicketPart`；计算时将 PAC 的授权数据替换为单个零字节 | 能取得相应 KDC 密钥的 KDC |
+| Ticket Signature（`PAC_TICKET_CHECKSUM`） | 签发 KDC | 签发 KDC 的 `krbtgt` 主体密钥 | 最终票据的 `EncTicketPart`；计算时将 PAC 的授权数据替换为单个零字节 | 能取得相应 KDC 密钥的 KDC |
 | Extended KDC Signature | 签发 KDC | 签发 KDC 的 `krbtgt` 主体密钥 | 整个 PAC | 其他 KDC / 域支持的验证流程 |
 | Server Signature | 签发 KDC | KDC 与目标服务共享的长期密钥 | 整个 PAC；按规范将 Server 与 KDC Signature 字段置零后计算 | 目标服务 |
 | KDC Signature | 签发 KDC | 签发 KDC 的 `krbtgt` 主体密钥 | 仅对 Server Signature 字段计算反签名 | KDC / 域支持的验证流程 |
@@ -2436,7 +2436,7 @@ Kerberos 并不是在一次身份验证过程中只选择一种算法，然后�
 
 - **RC4-HMAC**：历史 Windows Kerberos 中的 RC4 密钥与账户的 NT 密码哈希存在直接关系。这使得 NT 哈希在某些旧式 Kerberos 场景中也能充当长期密钥材料。
 - **AES128 / AES256**：AES Kerberos 密钥通过密码到密钥（String-to-Key）派生过程产生，涉及密码、盐值和派生参数；它们不是把 NT 哈希简单改名为 AES 密钥。
-- **AES-SHA2**：RFC 8009 定义了 AES128-CTS-HMAC-SHA256-128 和 AES256-CTS-HMAC-SHA384-192。Windows KILE 在 Windows 11 24H2 和 Windows Server 2025 及更高版本中支持这两种类型，但默认禁用；实际使用还取决于客户端、KDC、服务账户密钥及加密类型配置。对应 `msDS-SupportedEncryptionTypes` 位掩码分别为 `0x400` 和 `0x800`。这与 `0x18` 不同：`0x18` 仅表示 AES128/AES256 CTS-HMAC-SHA1。参见 [MS-KILE：Encryption Types](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/b3fa11e2-a878-4734-a9e2-2d77a5a06108)、[Supported Encryption Types Bit Flags](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/6cfc7b50-11ed-4b4d-846d-6f08f0812919) 和 [MS-KILE：Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/1163bb03-7035-433e-b5a4-802247262d18)。
+- **AES-SHA2**：RFC 8009 定义了 AES128-CTS-HMAC-SHA256-128 和 AES256-CTS-HMAC-SHA384-192。Windows KILE 在 Windows 11 24H2 和 Windows Server 2025 及更高版本中支持这两种类型，但默认禁用；实际使用还取决于客户端、KDC、服务账户密钥及加密类型配置。对应 `msDS-SupportedEncryptionTypes` 位掩码分别为 `0x400` 和 `0x800`。这与 `0x18` 不同：`0x18` 仅表示 AES128/AES256 CTS-HMAC-SHA1。启用 AES-SHA2 时，应确认相关客户端、KDC 与服务账户都具备相应密钥材料；仅设置位掩码不会凭空生成缺失的密钥。参见 [MS-KILE：Encryption Types](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/b3fa11e2-a878-4734-a9e2-2d77a5a06108)、[Supported Encryption Types Bit Flags](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/6cfc7b50-11ed-4b4d-846d-6f08f0812919) 和 [MS-KILE：Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/1163bb03-7035-433e-b5a4-802247262d18)。
 
 账户对象上的 `msDS-SupportedEncryptionTypes` 是加密能力标志位，不是实际密钥，也不代表 KDC 一定会选择其中某个 Etype。KDC 还需要考虑账户是否真正拥有对应密钥、客户端和服务支持的类型、域控制器版本及生效策略。对于很早创建、从未重置密码的旧账户，可能缺少 AES 密钥；在支持 AES 的环境中，按计划更新这类账户的密码有助于生成相应密钥。不要只修改标志位，就假设缺失的 AES 密钥已经存在。
 
