@@ -21,8 +21,6 @@ SNMPv2-MIB::sysName.0 = STRING: UnDerPass.internal is the only daloRADIUS server
 
 ~~~bash
 $ TARGET="http://$TARGET_IP"
-$ curl -i "$TARGET/daloradius/"
-HTTP/1.1 403 Forbidden
 $ BASE="$TARGET/daloradius/app/operators"
 $ curl -i "$BASE/login.php"
 HTTP/1.1 200 OK
