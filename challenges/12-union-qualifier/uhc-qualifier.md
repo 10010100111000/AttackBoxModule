@@ -1,5 +1,8 @@
 ---
-summary: 资格赛正在核对选手资料，请确认报名业务的访问范围。
+category: Web Security
+tags:
+  - SQLi
+summary: 赛事组委会需要确认，选手查询功能会向访客展示哪些报名资料。
 level: medium
 lab: union
 ---

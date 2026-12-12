@@ -1,12 +1,14 @@
 ---
-summary: "赛事应用与主机账户承担不同职责，请确认应用侧访问是否影响普通用户的安全。"
+category: Linux Fundamentals
+tags:
+  - SSH
+  - Credential Reuse
+summary: 赛事应用与主机账户承担不同职责，请确认应用侧访问是否影响普通用户的安全。
 level: medium
 lab: union
 ---
 
-本题接续 UHC 资格验证阶段。请审查赛事应用与主机账户之间的访问边界，完成普通系统用户阶段的验证。
-
-可以复用同一靶机前序练习已经取得的应用侧访问。
+UHC 赛事平台分别管理选手资料和主机账户。请核对两类身份的权限，提交普通系统用户的 Flag。
 
 ~~~quiz
 title: 获取主机普通用户的 Flag

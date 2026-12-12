@@ -1,10 +1,13 @@
 ---
-summary: "赛事平台在资格确认后提供网络管理功能，请检查这些业务职责之间的权限边界。"
+category: Linux Privilege Escalation
+tags:
+  - Sudo
+summary: 赛事平台在资格确认后提供网络管理功能，请检查这些业务职责之间的权限边界。
 level: hard
 lab: union
 ---
 
-本题接续 UHC 资格验证阶段。请审查已开放的赛事网络管理功能，核对其运行身份与管理权限，完成系统管理员阶段的验证。
+UHC 赛事平台除了核对参赛资格，还承担赛事网络管理工作。请评估管理功能的系统权限，提交管理员的 Flag。
 
 ~~~quiz
 title: 获取系统管理员的 Flag
