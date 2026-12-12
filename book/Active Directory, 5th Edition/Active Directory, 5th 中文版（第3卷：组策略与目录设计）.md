@@ -24,7 +24,7 @@ Active Directory 组策略具有以下特点：
 
 GPMC 提供了统一的管理界面，可用于管理 GPO 的各个方面，包括启动 GPME 编辑策略、查看策略结果集（Resultant Set of Policies，RSoP），以及将 GPO 链接到域、站点和 OU。如果仍在使用 Windows XP 或 Windows Server 2003 管理组策略，需要先下载并安装 GPMC，安装程序可从 http://bit.ly/YFv199 获取。较新版本的 Windows 已将 GPMC 作为可选功能提供，或将其包含在远程服务器管理工具（Remote Server Administration Tools，RSAT）中。如果使用 Windows 7 或 Windows Server 2008 R2 上的 GPMC，还可以安装 http://support.microsoft.com/kb/2466373 中提供的修补程序，以解决某些情况下出现的问题。
 
-GPO 支持四类策略设置：注册表设置、安全设置、组策略首选项（Group Policy Preferences）和软件安装。大多数注册表策略设置具有三种状态：已启用、已禁用和未配置。默认情况下，GPO 中的设置均为“未配置”；应用策略时，系统会忽略未配置的设置。因此，只有实际配置过的设置才会对目标产生影响。有些设置只需选择启用或禁用即可，另一些则需要填写多个参数，具体取决于设置本身的功能。
+组策略可以管理多种配置，例如注册表策略、安全设置、组策略首选项（Group Policy Preferences）、脚本、文件夹重定向及软件安装。这些类别由不同的组策略扩展支持，并非协议规定的四种固定类型。大多数注册表策略设置具有三种状态：已启用、已禁用和未配置。默认情况下，GPO 中的设置均为“未配置”；应用策略时，系统会忽略未配置的设置。因此，只有实际配置过的设置才会对目标产生影响。有些设置只需选择启用或禁用即可，另一些则需要填写多个参数，具体取决于设置本身的功能。
 
 > **警告**：启用或禁用大多数设置都很直观。但有些 GPO 设置的名称本身包含“禁用”一词，例如“禁用对某选项的访问”。这类设置容易造成理解上的混淆：启用该策略可能意味着禁用某项功能，禁用该策略反而可能允许访问。部署之前，应先确认设置实际控制的行为，不要只根据名称判断。
 
@@ -59,9 +59,9 @@ Windows Server 2008 及更高版本的组策略( Group Policy )工具还支持 A
 
 ##### 组策略对象( Group Policy Object ,GPO )如何存储在 Active Directory 中
 
-GPO 本身存储在两个位置：组策略配置( Group Policy Configuration ,GPC )数据存储在 Active Directory 中，而某些关键的组策略模板( Group Policy Template ,GPT )数据则以文件和目录形式存储在系统卷( System Volume )中。之所以将它们分开，是因为如果系统要将 GPO 与目录树中的位置相关联，确实需要将 GPO 存储在 Active Directory 中；但你不希望将所有注册表更改、登录脚本等内容都存储在 Active Directory 本身中。这样做可能会大幅增加 DIT 文件的大小。
+域组策略对象（Group Policy Object，GPO）由两个相互关联的部分组成：组策略容器（Group Policy Container，GPC）是 Active Directory 中的目录对象；组策略模板（Group Policy Template，GPT）是 SYSVOL 中的文件及目录结构。目录对象用于表达管理信息、版本、访问控制和策略文件位置，具体策略数据则由适用的扩展存放在文件系统或其规定的其他位置。这样能够利用目录服务的对象模型组织策略，而无需把全部脚本和策略文件存入 DIT。
 
-为此，每个 GPO 都由一个包含 GPC 数据的对象组成，而该对象本身链接到系统卷中的一个配套目录，该目录中可能存储有 GPT，也可能没有。GPT 数据本质上是一种文件夹结构，用于存储基于管理模板的策略、安全设置、可用于软件安装的应用程序以及脚本文件。GPT 数据存储在域控制器( Domain Controller ,DC )的系统卷( SYSVOL )中的 *policies* 子文件夹内。
+正常创建的域 GPO 具有对应的 GPC 和 GPT。GPC 中的 gPCFileSysPath 指向 SYSVOL 下的配套目录；GPT 包含 GPT.INI 及适用的 Machine、User 策略数据。Registry.pol、脚本文件、安全配置和各扩展的数据具有各自的格式。软件安装包可以位于扩展指定的其他文件共享，不必把安装程序本体复制进 SYSVOL。某个扩展尚未配置时，其数据文件可以不存在；整个 GPT 缺失则需要检查 GPO 创建或复制状态，而不能视为完整 GPO 的正常形式。
 
 > **注意**：第三方开发者可以通过整合不在常规的组策略模板( Group Policy Template ,GPT)位置中的选项来扩展组策略对象( Group Policy Object ,GPO)。
 
@@ -69,7 +69,7 @@ GPO 对象本身作为 `groupPolicyContainer` 类的实例，保存在 Active Di
 
 通过称为链接( Linking )的过程，GPO 与树中要应用组策略( Group Policy )的位置相关联。换句话说，一个对象可以链接到树中的多个位置，这解释了一个 GPO 如何能够根据需要应用到任意数量的组织单位( Organizational Unit ,OU)、站点( Site )或域( Domain )。
 
-让我们考虑 `groupPolicyContainer` 类对象本身。请查看图 11-1；我们使用 ADSI Edit 来显示策略容器( Policies Container )及其子项的视图。在这里您可以看到许多 `groupPolicyContainer` 对象，其 `cn` 字段显示为 GUID。这些对象的 `displayName` 属性包含 Active Directory 管理员在使用常规工具查看这些对象时会看到的名称。每个 GPO 还有一个 `gPCFileSysPath` 属性，其中包含系统卷( System Volume )中相应目录的完整路径。
+让我们考虑 `groupPolicyContainer` 类对象本身。请查看图 11-1；我们使用 ADSI Edit 来显示策略容器( Policies Container )及其子项的视图。在这里您可以看到许多 `groupPolicyContainer` 对象，其 `cn` 字段显示为 GUID。这些对象的 `displayName` 属性包含 Active Directory 管理员在使用常规工具查看这些对象时会看到的名称。每个 GPC 还包含 gPCFileSysPath 属性，通常为指向对应 GPT 目录的 UNC 路径。此处 cn 中的 GPO GUID 是两部分使用的关联标识，不应直接与该目录对象的 objectGUID 混同。
 
 如果您在默认安装中查看策略容器，您只会找到两个子项。这些子项对应于默认域策略( Default Domain Policy )和默认域控制器策略( Default Domain Controllers Policy )，这是系统在安装时自动创建的唯一 GPO。这些 GPO 在所有域中都有固定名称：
 
@@ -84,9 +84,39 @@ GPO 对象本身作为 `groupPolicyContainer` 类的实例，保存在 Active Di
 
 图 11-1. 策略容器中的 GPO
 
+##### 补充原理：同一个 GPO 的两份数据与版本
+
+GPO 与 OU 之间的链接、GPC 目录对象以及 GPT 文件目录不是同一个对象。以 example.test 域中一个名为 Workstation Baseline 的示例 GPO 为例，管理员创建并编辑 GPO 后，域成员需要通过不同协议取得相关信息。
+
+![GPC、GPT 与两类复制通道](./image/diagrams/gpo-gpc-gpt-replication.svg)
+
+*补充示意图：客户端利用 LDAP 获取目录中的链接和 GPC 元数据，再通过 SMB 读取适用的 GPT 文件；DC 之间的 AD 目录复制与 SYSVOL 的 DFSR 文件复制是独立机制。图中不限定两次读取一定由同一物理 DC 提供。*
+
+| 数据位置 | 典型字段或文件 | 用途 |
+| --- | --- | --- |
+| 站点、域、OU 对象 | gPLink、gPOptions | 保存策略链接及继承相关配置 |
+| GPC（groupPolicyContainer） | cn、displayName、gPCFileSysPath | 标识 GPO 并关联 GPT 路径 |
+| GPC | versionNumber、flags | 目录侧版本与配置部分的启用状态 |
+| GPC | gPCMachineExtensionNames、gPCUserExtensionNames | 标识计算机或用户策略涉及的扩展 |
+| GPC | gPCWQLFilter | 关联 WMI 筛选器 |
+| GPT 根目录 | GPT.INI | 文件系统侧版本等信息 |
+| GPT 的 Machine、User 子目录 | Registry.pol、脚本及扩展数据等 | 保存适用策略的实际内容 |
+
+注意 gPCMachineExtensionNames 与 gPCUserExtensionNames 中的 GUID 列表表达扩展关联信息，不能把它当成 GPO 的安全主体列表或直接解释成要执行的命令。管理模板的 ADMX/ADML 文件用于编辑工具理解设置与显示文本；客户端的注册表策略扩展处理实际策略数据，而不是在每次刷新时重新解析管理界面的模板文件。
+
+**GPO 版本号的两个 16 位部分**
+
+GPC 的 versionNumber 与 GPT.INI 中的 Version 各自使用一个 32 位组合版本值：高 16 位为用户配置版本，低 16 位为计算机配置版本。假设用户版本为 3、计算机版本为 7，则组合值为 3 × 65536 + 7，即 196615（0x00030007）。修改用户配置后，按协议更新相应的用户版本部分，例如变为 4，而计算机版本仍为 7，组合值为 262151（0x00040007）。
+
+这两个数据位置的组合值与客户端在本地维护的历史版本状态不是同一个字段。管理工具更新策略时，需要协调目录侧和文件侧的修改及版本变化。由于 AD 复制与 SYSVOL 文件复制独立进行，短时间内不同 DC 可能呈现不同版本，甚至在同一 DC 上观察到目录侧与文件侧不一致。版本一致有助于判断复制与刷新状态，但不能单凭版本相同证明所有文件内容及访问权限均正确。
+
+排查 GPO 时，除了确认 GPC 是否存在，还应确认对应 GPT 可访问、两侧版本、实际使用的 DC 及 SYSVOL 副本是否健康。单独修复一侧或反复请求客户端刷新，不一定能够解决另一侧的复制问题。
+
+参考：[MS-GPOL：Version Number Update](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/70fd86b1-926a-4dcf-9ce7-6f9d2149c20d)、[GPO Search Reply Message](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/0f601875-751d-4105-9fd3-7a6dd5fae7cb)、[MS-GPOD：Completing the GPO Configuration](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpod/d360d288-d7d5-49a9-83be-603805da1379)、[SYSVOL DFSR migration](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/sysvol-dfsr-migration-fails-after-in-place-upgrade)。
+
 ##### 组策略( Group Policy )复制
 
-长期以来，SYSVOL 容器一直使用 NT 文件复制服务( NT File Replication Service ,NTFRS)进行复制，而该服务可以执行文件共享的多主复制。然而，NTFRS 向来不以灵活性见长，在某些情况下甚至也不以可靠性见长。因此，Windows Server 2008 引入了使用一种新的文件和文件夹复制技术（称为分布式文件系统复制( Distributed File System Replication ,DFS-R)）来复制 Sysvol 文件夹层次结构的功能。DFS-R 的功能得到了大幅增强，可靠性也高得多。只要条件允许，最好将 SYSVOL 复制迁移到该服务。有关 DFS-R 的详尽常见问题解答( FAQ )，请访问 http://bit.ly/11H9Czp。
+长期以来，SYSVOL 容器一直使用 NT 文件复制服务( NT File Replication Service ,NTFRS)进行复制，而该服务可以执行文件共享的多主复制。然而，NTFRS 向来不以灵活性见长，在某些情况下甚至也不以可靠性见长。因此，Windows Server 2008 引入了使用一种新的文件和文件夹复制技术（称为分布式文件系统复制( Distributed File System Replication ,DFS-R)）来复制 Sysvol 文件夹层次结构的功能。DFS-R 的功能得到了大幅增强，可靠性也高得多。对于仍使用 FRS 的历史域，应按照受支持的迁移流程改用 DFSR。Windows Server 2019 及后续版本的常规域控制器提升要求域已经迁移 SYSVOL 到 DFSR；FRS 不是现代 AD DS 新部署的可选复制方案。有关 DFS-R 的详尽常见问题解答( FAQ )，请访问 http://bit.ly/11H9Czp。
 
 从 Windows Server 2008 域功能级别( Domain Functional Level )开始构建的域会自动使用 DFS-R 来复制 Sysvol 容器，但在更低功能级别升级或构建的域将继续使用 NTFRS。为了将 Sysvol 迁移到 DFS-R 复制，相关域必须处于 Windows Server 2008 或更高域功能级别。要迁移到 DFS-R，可使用 *dfsrmig* 实用工具。
 
@@ -122,9 +152,9 @@ GPO 最初是在 Active Directory 中创建的独立对象。创建后，可以�
 
 通常，管理员会在组策略管理控制台（Group Policy Management Console，GPMC）中选择一个站点、域或 OU，然后创建 GPO 并将其链接到该位置。从界面上看，似乎是在所选位置创建了 GPO，但实际并非如此：系统会先在 Policies 容器中创建一个独立的 GPO 对象，然后再将它链接到所选站点、域或 OU。
 
-要将 GPO 应用于一组用户或计算机，只需将 GPO 链接到相应的站点、域或 OU。默认情况下，GPO 的用户部分会应用于该链接范围内的用户，计算机部分则会应用于该范围内的计算机。
+要使某个域 GPO 成为用户或计算机的候选策略，需要将其链接到适用的站点、域或 OU。普通处理模式下，用户配置和计算机配置分别根据目标用户与计算机的目录位置确定适用范围，并结合客户端所在站点。链接建立的是作用域关联，最终应用还取决于链接状态、继承、配置部分是否启用、安全筛选、WMI 筛选及客户端扩展。
 
-因此，如果将 GPO 链接到某个域，该域中的用户和计算机都会处理该 GPO。如果将 GPO 链接到某个 OU，该 OU 中的用户和计算机，以及其下级 OU 中的用户和计算机，也都会处理该 GPO。
+域级 GPO 通常进入该域用户及计算机的候选范围；OU 上的 GPO 通常进入该 OU 及后代对象的候选范围。阻止继承、强制链接和筛选条件等可以改变最终列表。父域的 GPO 不会因为 DNS 域名或目录命名结构存在父子关系而自动继承到子域。
 
 可以在 GPMC 中打开 GPO 的属性，并查看“作用域（Scope）”选项卡，以确认该 GPO 链接到了哪些位置。图 11-2 展示了一个名为 Desktop Policy 的 GPO。在该示例中，它只链接到 Desktops OU。
 
@@ -188,7 +218,7 @@ GPO 中未配置的设置会被忽略，只有实际配置的设置才会参与�
 
 如果父级 OU 和子级 OU 的 GPO 配置了不同且不冲突的设置，那么两者都会生效。例如，父级 GPO 配置一个登录脚本，子级 GPO 配置另一个登录脚本；只要两者不会互相冲突，两个脚本都会运行。
 
-如果父级 OU 和子级 OU 的 GPO 对同一项设置配置了相互冲突的值，则子级 GPO 中的设置优先，父级 GPO 的该项设置不会继续向下生效。
+在未使用强制链接且两个 GPO 均适用的常见情形中，对于采用覆盖语义的同一设置，子 OU 的较高优先级设置通常生效。但不同扩展可以采用累积、合并或各自的冲突处理规则，不能将所有策略都理解为简单的“最后写入者获胜”。
 
 > **注意**：这里讨论的父级不一定是 OU，也可能是站点、域或本地策略。
 
@@ -197,7 +227,7 @@ GPO 中未配置的设置会被忽略，只有实际配置的设置才会参与�
 
 可以强制将链接至树中某个 OU 的 GPO 设置作为子级的最终设置应用。
 
-阻止继承是一个相当简单的概念。如果阻止对特定组织单位的继承，则链接至树中上级父级组织单位的 GPO 不会应用于此特定组织单位或其子级中的对象。
+阻止继承（Block Inheritance）是域或 OU 的设置，阻止普通上级站点、域和 OU 链接向下进入相应分支的策略列表。强制（Enforced）链接是例外；在该容器上直接建立的适用链接也不会因为容器开启阻止继承而被禁用。
 
 > **警告**：即便勾选了“阻止继承”，本地策略仍会被处理。
 
@@ -226,11 +256,13 @@ GPO 中未配置的设置会被忽略，只有实际配置的设置才会参与�
 
 假设我们通过财务部门组织单位( Organizational Unit ,OU )上的一个组策略对象更改了注册表设置。不幸的是，另一位管理员随后在专家部门组织单位上将相同的注册表设置（以及许多其他设置）设置为冲突值，并且在数据库部门组织单位上阻止了继承。默认情况下，注册表设置只会正确地应用于财务部门组织单位，因为专家部门组织单位接收到不同的设置（由于继承规则，子级在冲突时覆盖父级），而数据库部门组织单位不会继承这两个策略。要解决这两个问题，我们可以将原始的财务部门组织单位组策略对象链接设置为“强制”。这将阻止专家部门组织单位上的组策略对象中的特定设置修改它，而不会影响任何其他组策略设置。我们的组策略对象也将被强制向下传递，越过在数据库部门组织单位上设置的“阻止继承”。
 
-> **注意**：如果您察觉到在谁有权修改给定策略方面存在
+> **补充说明**：如果不同层级的管理员对策略控制范围存在冲突，应分别审查 GPO 的编辑权限、站点或 OU 的链接管理权限以及继承设置的管理权限。强制链接影响策略选择与优先级，并不改变 GPO 本身的 ACL，也不代替合理的委派设计。参见 [Microsoft：Group Policy scope](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-scope)。
+
+#### 组策略的刷新与客户端处理
 
 > **注意**：如果需要在正常计划之外触发组策略刷新( Group Policy Refresh ),可以使用 Windows 附带的 *gpupdate* 工具。如果修改了任何只能在计算机启动或用户登录时应用的策略,*gpupdate* 会询问你是否要重启或注销。Windows 还包含一个名为 *gpresult* 的工具,用于显示已应用策略的详细信息。
 
-Windows 8 客户端包含 Invoke-GPUpdate PowerShell cmdlet,其功能与 *gpupdate* 相同。
+Windows Server 2012 和 Windows 8 时代的组策略管理工具增加了 Invoke-GPUpdate cmdlet，用于安排本地或远程组策略刷新。它与客户端直接运行 gpupdate 的目标相似，但远程触发需要相应管理权限及网络条件，成功安排刷新并不证明目标已成功应用所有设置。
 
 对于数天不关闭计算机或从不注销系统的用户,刷新非常有用。在这种情况下,组策略对象( Group Policy Object ,GPO )会以常规方式应用,但会在很长一段时间内以极不规律的间隔应用。设置策略刷新意味着你可以按自己决定的任何时间间隔将那些设置应用于此类用户。
 
@@ -293,7 +325,7 @@ GPO 甚至用户配置文件( User Profile )仍然可以跨慢速链路工作，
 - 策略→计算机配置→管理模板→系统→组策略→组策略慢速链接检测
 - 策略→用户配置→管理模板→系统→组策略→组策略慢速链接检测
 
-在这两种情况下，默认设置为 500 KBps，但管理员可以设置任何自己希望的 KBps 连接速度值。该速度会与慢速链路检测算法进行比对；如果速度高于该值，则链路为快速链路；如果速度低于该值，则指示为慢速链路。
+在原书讨论的默认配置中，慢速链接阈值为 500 Kbps（千比特每秒），而不是 500 KB/s（千字节每秒）。管理员可在支持的范围内配置阈值。具体判定算法及扩展在慢速链接上的处理行为，应结合客户端 Windows 版本与实际策略设置理解。
 
 以下是 Windows Vista/Windows Server 2008 之前的伪代码算法：
 
@@ -402,6 +434,42 @@ GPO 不会应用于：
 
 > **警告**：认为环回模式( Loopback Mode )是基于每个组策略对象( Group Policy Object ,GPO)启用的，这是 Active Directory 管理员中常见的一种误解。在启用环回模式之前，请务必了解此行为！
 
+#### 补充原理：从策略链接到客户端扩展
+
+组策略并不是由域控制器直接把全部配置写入每台成员机。域控制器提供目录信息与策略文件，客户端的 Group Policy 服务组织本次处理，调用相应的客户端扩展（Client-Side Extension，CSE）实现具体配置。
+
+![GPO 作用域判断与客户端处理](./image/diagrams/gpo-client-processing.svg)
+
+*补充示意图：普通域组策略处理的逻辑条件。站点、域与 OU 链接以及适用的环回模式共同确定候选范围；链接、筛选和优先级条件决定传递给扩展的策略列表。图中不是 MS-GPOL 规定的逐条网络消息顺序。*
+
+目录服务中的 gPLink 属性保存链接到 GPC 的 DN 与链接选项。链接选项的 0x1 位表示禁用链接，0x2 位表示强制链接。gPOptions 则承载域或 OU 的继承相关配置。它们不同于 GPC 自身的 flags：后者的 0x1 位表示禁用用户配置，0x2 位表示禁用计算机配置。禁用某一个链接不会自动禁用 GPO 在其他位置的链接；禁用 GPO 的某个配置部分则会影响该 GPO 在相应处理模式中的作用。
+
+**选择范围与应用优先级**
+
+普通处理按照 Local、Site、Domain、OU 的层次理解（LSDOU），父 OU 先于子 OU。同一链接位置中，GPMC 的 Link Order 1 具有最高优先级。强制链接可以跨越阻止继承，并在适用的冲突处理中防止下层普通链接覆盖；它不会使不具备访问权限或不满足 WMI 条件的 GPO 自动通过筛选。
+
+假设域上链接 Baseline，父 OU 链接 Department，子 OU 链接 Desktop。对于普通覆盖型设置，在三者均适用、没有强制链接等特殊条件时，Desktop 优先于 Department，Department 优先于 Baseline。若子 OU 阻止继承，则普通上级链接不再适用；若域级 Baseline 链接同时设为强制，它仍可进入列表。所有这些条件只描述相应 GPO 的作用域与优先级，具体设置结果还需要结合扩展语义。
+
+**安全筛选、WMI 筛选与读取权限**
+
+安全筛选判断目标主体的有效权限，通常涉及 Read 与 Apply Group Policy。用户策略的读取身份与适用对象应分开：MS16-072 之后，计算机上下文负责获取适用的用户 GPO，因此计算机本身需要相应读取权限；用户仍需要满足用户策略的适用权限。WMI 筛选器在目标计算机上求值，用于添加环境条件，并不取代 ACL。
+
+环回处理改变用户策略列表的构建方式。Merge 在通常的用户范围之后纳入计算机位置对应的用户配置列表，Replace 则采用计算机位置的用户配置列表。环回并不表示把 Computer Configuration 当作 User Configuration，也不是让用户继承计算机账户的访问令牌。
+
+**客户端扩展与处理时机**
+
+| 扩展或设置类别 | 需要理解的处理特点 |
+| --- | --- |
+| 注册表策略 | 从适用的策略数据取得受管理的配置 |
+| 安全设置 | 由安全扩展处理对应设置及适用刷新规则 |
+| 脚本 | 扩展处理脚本配置；实际脚本在相应启动、关机、登录或注销事件执行 |
+| 软件安装、文件夹重定向 | 有特定的前台处理及同步要求 |
+| 组策略首选项 | 按各项动作、目标条件及扩展规则处理，并可在适用后台刷新中重新应用 |
+
+前台处理可以同步或异步；后台刷新也不意味着每次都执行全部扩展。客户端会考虑策略版本、适用列表的变化及扩展的处理规则。gpupdate 请求重新处理策略，并非命令执行结束就证明所有配置都已生效；某些设置仍需等待下一次启动或登录。
+
+参考：[Group Policy processing](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing)、[Group Policy scope](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-scope)、[Client-side Processing of Group Policy](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/policy/client-side-processing-of-group-policy)、[MS16-072 后的用户 GPO 读取权限](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/cannot-apply-user-gpo-when-computer-objects-dont-have-read-permissions)、[Group Policy Preferences](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-preferences)。
+
 #### 组策略应用总结
 
 考虑图 11-9中的组织。该组织使用一个名为 *mycorp.com* 的域，跨越两个站点：Main-Site 和 Second-Site。营销部门的计算机位于 Main-Site，财务部门的计算机位于 Second-Site。策略 A 仅应用于 Main-Site，策略 B 应用于整个域，策略 C、D、E 和 F 按指示应用于相应的组织单位( Organizational Unit ，OU )。策略 G 应用于 Second-Site。
@@ -444,7 +512,7 @@ GPO 不会应用于：
 | 替换                | Marketing                | `OU=Finance` (第二站点) | GBEF                      |
 | 替换                | Finance                  | `OU=Marketing` (主站点) | ABCD                      |
 
-请记住，后应用的策略可以覆盖先应用的策略，因此，如果存在冲突，应用于计算机所在位置的策略中的用户部分将始终覆盖先前的策略。对于策略顺序 ABEFABCD，D 可以覆盖 C，C 可以覆盖 B，B 可以覆盖 A，A 可以覆盖 F，依此类推。此外，在所有这些情况下，如果任何计算机组策略对象( Group Policy Object ,GPO)的用户部分未定义任何设置，则忽略这些策略。
+对于采用普通覆盖语义的设置，且假设表中的 GPO 都适用、没有额外强制优先级条件，合并模式中后追加的计算机位置用户策略列表具有较高优先级。ABEFABCD 表示概念上的列表顺序，不意味着所有扩展都机械执行同样次数或能够覆盖任意已有设置。未配置相应用户设置的 GPO 不会凭空产生该项设置；具体行为仍需依据对应 CSE。
 
 当只设置应用于计算机的 GPO 的用户部分时，使用环回替换模式。对于在主站点登录到 Marketing 计算机的 Finance 用户，应用于该用户的唯一策略是 ABCD，即应用于该 Marketing 计算机的 GPO 的用户部分。
 
@@ -566,15 +634,15 @@ GPMC 是满足您所有组策略对象( Group Policy Object ,GPO )管理需求�
 
 
 
-> **警告**：组策略首选项提供的某些选项允许你存储用户名和密码(例如用于驱动器映射或计划任务)。这些密码并未以安全方式加密。Microsoft 组策略团队在其[博客](http://bit.ly/16fncfT)中对此进行了讨论。
+> **历史安全说明（补充）**：原版 GPP 的部分设置支持在 SYSVOL 的首选项数据中保存密码，此机制不提供可靠的凭据保密性。Microsoft 在 2014 年通过 MS14-025 移除了相关密码保存功能；升级管理工具并不会自动清除既有首选项中的历史凭据。维护旧环境时，应清理受影响的配置并按安全运维流程轮换相关凭据。现代部署不应使用组策略文件分发共享账户密码。参见 [MS14-025](https://support.microsoft.com/en-us/servicing/os/windows/2014/05/ms14-025-vulnerability-in-group-policy-preferences-could-allow-elevation-of-privilege-may-13-2014)。
 
 可以在 GPME 的“首选项”节点下查看并探索组策略首选项支持配置的各种选项。Microsoft 还发布了一份关于组策略首选项的白皮书,可从 http://bit.ly/14lRcbp 下载。
 
 > **注意**：尽管组策略首选项( Group Policy Preferences ,GPP)最初随 Windows Server 2008 提供，但它并不依赖于您所使用的 Active Directory 版本。只要使用 Windows Server 2008 或更高版本中的组策略( Group Policy )工具，就可以利用组策略首选项。
 
-组策略首选项在应用方式上与普通组策略略有不同。具体来说，这些设置仅在启动和登录期间应用。组策略对象( Group Policy Object ,GPO)的后台刷新不会应用首选项设置。因此，首选项设置不会像普通策略那样被强制执行。用户通常可以绕过或撤销由组策略首选项所做的更改。
+组策略首选项（GPP）与普通策略的区别并不是是否参与后台刷新。GPP 由对应的客户端扩展处理，可以在适用的组策略刷新周期中重新应用。首选项通常不阻止用户修改相关设置；但后续刷新可能按照配置的动作重新设置该值。是否再次应用还受到 Apply once and do not reapply、项级目标设置、扩展处理规则及实际权限等条件影响。
 
-对于大多数组策略设置，当从策略中移除某项设置，或将某台计算机从策略作用域中移除时，这些设置会被删除。而组策略首选项则不是这样。例如，如果通过组策略首选项映射驱动器，则需要创建一个首选项项目来取消映射该驱动器，而不是直接删除驱动器映射首选项。此行为由每个首选项项目属性中的“操作”( Action )选项控制，如图 11-13所示。
+从 GPO 中移除设置或使目标脱离作用域后，客户端状态是否自动恢复，取决于扩展及项目语义。很多受管理的注册表策略可以清理失效设置，但并非所有策略都会自动还原之前状态。GPP 项目通常可能保留已经写入的配置；适用项目可以通过 Delete 动作或 Remove this item when it is no longer applied 选项实现相应清理。后者依赖本机记录的处理历史，也有漫游配置文件等限制。图 11-13 展示了首选项动作选项。
 
 
 
@@ -979,6 +1047,23 @@ Windows Server 2012 增强了 RSoP 报告功能,新增了若干数据点,包括�
 从 Windows Vista/Windows Server 2008 开始，你可以使用 */H* 开关导出类似于 GPMC 控制台中 HTML 报告。*/X* 开关将以 XML 格式导出报告。你可以使用 XML 格式的报告，通过脚本自动化处理结果。
 
 如需更多选项，请运行 `gpresult /?`。
+
+##### 补充原理：按故障阶段判断 GPO 是否生效
+
+排查时不要只看 GPMC 中 GPO 是否存在，或反复执行刷新命令。应沿着服务发现、目录作用域、文件获取和客户端处理的顺序定位问题。
+
+| 观察到的现象 | 优先核对的层次 |
+| --- | --- |
+| 无法发现适用的 DC | DNS、DC Locator、站点及网络可达性 |
+| 目标没有相应 GPO | 对象所在 OU、站点、链接状态、继承、环回及筛选 |
+| GPO 被筛选掉 | 用户或计算机的有效权限、WMI 查询结果、配置部分状态 |
+| 目录中有 GPO，但无法读取策略文件 | GPC 路径、SYSVOL 共享、SMB 权限及实际副本 |
+| 各 DC 报告不同版本 | AD 复制、DFSR 复制及对应 GPC/GPT 状态 |
+| GPO 已列入应用结果，但某项设置未实现 | 对应 CSE 的日志、处理时机、扩展行为及具体设置条件 |
+
+组策略建模（Modeling）是基于假设条件预测策略结果；组策略结果（Results/RSoP logging）反映目标报告的实际处理状态。二者都不能替代对最终系统状态的检查。对于已成功安排的远程刷新，也需要查看目标客户端的结果及 Group Policy Operational 事件日志，判断所需扩展是否真正完成。
+
+参考：[Group Policy processing](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing)。
 
 #### 强制更新组策略( Group Policy )
 
