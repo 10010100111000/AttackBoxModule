@@ -1990,7 +1990,9 @@ Active Directory 管理员最常遇到的灾难之一，是意外删除目录对
 
 启用与未启用 Active Directory Recycle Bin 时，删除对象后的状态转换并不相同。未启用回收站时，删除操作会将对象转换为墓碑（Tombstone），大部分属性会被移除；启用回收站后，对象首先进入 Deleted Objects 容器，并在 Deleted Object Lifetime 内保留更多原始属性。该期限结束后，对象会进入 Recycled 状态，随后按照 Recycled Object Lifetime 保留，最终由垃圾回收（Garbage Collection）清除。
 
-Deleted Object Lifetime 与 Recycled Object Lifetime 是两个不同阶段的保留期限。msDS-DeletedObjectLifetime 控制已删除对象阶段；未显式设置时，其默认行为与 tombstoneLifetime 相关。对象进入 Recycled 状态后，不应再把它当作可以通过普通撤销删除操作完整恢复的对象。实际恢复能力还取决于林功能级别、回收站是否已启用，以及目标对象当前所处状态。
+Deleted Object Lifetime 与 Recycled Object Lifetime 是两个不同阶段的保留期限。msDS-DeletedObjectLifetime 控制已删除对象阶段；未显式设置时，其默认行为与 tombstoneLifetime 相关。对象进入 Recycled 状态后，不应再把它当作可以通过普通撤销删除操作完整恢复的对象。实际恢复能力还取决于林功能级别、回收站是否已启用，以及目标对象当前所处状态。处于 Deleted Object 阶段的对象保留了几乎全部原始属性，但 objectCategory 和 sAMAccountType 等属性例外；进入 Recycled Object 阶段后，大部分原始属性会被移除，链接属性也不再保留。因此，回收站并不是无限期保存对象的备份库：它提供的是一个受目录复制和保留期限约束的逻辑删除恢复窗口。
+
+Microsoft 协议规范明确区分这三个状态：未启用回收站时使用 Tombstone；启用后依次经历 Deleted Object、Recycled Object，最终清理。Deleted Object Lifetime 决定第一阶段何时转换为 Recycled Object；转换后，tombstoneLifetime 决定该对象继续保留多久，以便删除状态完成复制。可参阅 [MS-ADTS：Tombstone Lifetime and Deleted-Object Lifetime](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/1887de08-2a9e-4694-95e2-898cde411180)、[MS-ADTS：Delete Operation](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/6c21dd2f-40cd-4963-90a2-a7f657f319a4) 和 [Microsoft Learn：Enable Active Directory Recycle Bin](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/adac/active-directory-recycle-bin?tabs=powershell)。
 
 ![启用与未启用 Active Directory Recycle Bin 时的对象生命周期](./image/diagrams/ad-recycle-bin-lifecycle.svg)
 
