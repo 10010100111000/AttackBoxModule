@@ -8,17 +8,9 @@ level: medium
 lab: environment
 ---
 
-# 场景
+Environment 的公开网站介绍环保项目，会员可以在站内维护自己的资料。团队希望确认，网站管理权限与主机权限是否分开。
 
-一个环境保护倡议组织运营着公开网站和会员服务。网站及其相关主机服务需要接受一次完整的安全评估。请从公开入口开始，检查应用、普通账户与系统管理权限之间的边界。
-
-目标主机使用训练域名 `environment.test`。请先将目标 IP 映射到该域名：
-
-```text
-<TARGET_IP> environment.test
-```
-
-本挑战包含三个递进阶段，均在同一台靶机上完成。
+请分别提交 Web、User 和 Root Flag。
 
 ```quiz
 title: Web Foothold
