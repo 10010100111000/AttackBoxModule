@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-12",
-  "main_snapshot_commit": "84b5e434ec124c6d9f5ce5aed9389be0e8bdf798",
+  "main_snapshot_commit": "b1855b5558e1f6e4b6a3a011d047423a2b524306",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -1330,44 +1330,65 @@
       "provisional_difficulty": "intermediate",
       "primary_category": "cms_vulnerability",
       "secondary_categories": [
+        "http_host",
+        "information_disclosure",
         "auth_session"
       ],
       "validated_skills": [
+        "http_host.host-recon",
+        "auth_session.login-bypass",
         "information_disclosure.config-leak",
         "information_disclosure.chain-credential"
       ],
       "implemented_skills": [
+        "http_host.host-recon",
+        "auth_session.login-bypass",
         "information_disclosure.config-leak",
         "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46017292203",
-      "note": "真实 Joomla 4.2.6 / CVE-2023-23752；独立 HTTP 攻击端完成匿名配置泄露、管理员认证、Cassiopeia 模板编辑、www-data 命令执行并读取精确随机 Web Flag。Web-only 单 Flag，不包含 SSH/Apport/Root。",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48984282547",
+      "note": "官方 Joomla 4.2.6 / CVE-2023-23752 Web-only 复现。独立非特权攻击端从唯一初始信息——目标 IP——访问默认公开站点，从 Contact 邮箱提取 devvortex.test，再通过 HTTP Host 枚举发现 dev.devvortex.test；随后完成匿名 API 身份验证绕过与配置泄露、数据库/CMS 凭据复用、Super User 登录、Cassiopeia 模板编辑、www-data 命令执行并读取唯一 Web Flag。最新 PR-head E2E #48984282547 验证已提交 release.json、版本 Manifest、目标 Flag seed 和 Challenge 答案一致，并从 IP 起点完成完整攻击链。无 SSH、Apport 或 Root 阶段。",
       "variant_profile": {
         "technology": "Ubuntu 22.04, nginx, PHP 8.1-FPM, MariaDB, official Joomla 4.2.6",
-        "initial_discovery": "Host-header virtual hosts, Joomla administrator and version manifest",
-        "key_constraint_or_mechanism": "CVE-2023-23752 unauthenticated webservice configuration disclosure",
-        "attack_path": "vhost discovery -> Joomla version -> anonymous config disclosure -> admin login -> Cassiopeia template PHP editor -> www-data Web Flag",
-        "incremental_learning_value": "CMS version fingerprinting, unauthenticated configuration disclosure and authenticated template modification",
-        "confidence": "upstream_cve_and_joomla_source_verified_e2e_pending"
+        "initial_discovery": "Public contact email reveals the base domain; HTTP Host enumeration discovers the Joomla vhost; robots.txt exposes standard administrator and API paths",
+        "key_constraint_or_mechanism": "Joomla 4.2.6 ApiRouter merges client query parameters over route defaults; public=true overrides the config route's public=false and skips ApiApplication login; Joomla 4.2.8 removes the client-supplied public key",
+        "attack_path": "Public contact email -> base-domain discovery -> HTTP Host vhost enumeration -> Joomla robots/version -> CVE-2023-23752 public-parameter override -> configuration credential disclosure -> CMS credential reuse -> Super User login -> Cassiopeia error.php editor -> PHP-FPM www-data Web Flag",
+        "incremental_learning_value": "HTTP Host vs DNS, robots.txt semantics, CMS version fingerprinting, API route access-control logic, JSON:API content negotiation, configuration disclosure, credential reuse, Joomla template editing and PHP-FPM execution identity",
+        "confidence": "joomla_4_2_6_source_diff_and_4_2_8_fix_verified; committed_release_manifest_seed_answer_consistent; independent_ip_only_discovery_and_full_web_flag_e2e_passed"
       },
-      "skill_mapping_stage": "real_joomla_cve_2023_23752_admin_template_editor_web_flag_e2e_verified",
+      "skill_mapping_stage": "real_joomla_cve_2023_23752_ip_to_vhost_to_authentication_bypass_to_template_editor_web_flag_e2e_passed",
       "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
+        "status": "passed",
+        "commit": "d8d6483eea5b79ec343c01a6e4cff5224279e2b8",
+        "reviewer": "ChatGPT (GPT-6.2)",
+        "reviewed_at": "2026-12-12T21:32:00+08:00",
+        "scope": "Manual source-and-player-content review: Joomla 4.2.6 source/version references; Docker, Nginx and PHP-FPM configuration and file permissions; Flag lifecycle; Challenge metadata and Tags; all eight Guided Questions and Hints; the single Web Flag; and the independent Chinese Challenge Writeup. Runtime behavior is separately evidenced by the dedicated IP-only E2E. This is not a manual production Worker session or deployment test.",
+        "evidence": [
+          "https://github.com/10010100111000/AttackBoxModule/actions/runs/48984282547",
+          "https://github.com/10010100111000/AttackBoxModule/actions/runs/48984282667",
+          "https://github.com/10010100111000/AttackBoxModule/actions/runs/48984282515"
+        ],
         "failure_reason": null
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/devvortex-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46017292203",
-      "e2e_ci_commit": "cf2c1f9d12fec0b59205ee8583a477e311401a00",
       "release_version": "0.1.0",
       "release_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46018450388",
-      "release_manifest": "labs/devvortex/flags/releases/0.1.0.json"
+      "release_manifest": "labs/devvortex/flags/releases/0.1.0.json",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "devvortex"
+      ],
+      "challenge_categories": {
+        "devvortex": "Web Security"
+      },
+      "challenge_count": 1,
+      "challenge_paths": [
+        "challenges/devvortex/Devvortex.md"
+      ],
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48984282547",
+      "e2e_ci_commit": "7a9570cec6cd2198ba63212a8ea95d8cb37e7774"
     },
     {
       "id": "django-debug-xss",
