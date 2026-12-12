@@ -1,5 +1,10 @@
 ---
-summary: "支持门户和内部运维功能处理着不同来源的信息，请检查其跨身份业务边界。"
+category: Linux Privilege Escalation
+tags:
+  - XSS
+  - Command Injection
+  - Sudo
+summary: 支持门户和内部运维功能处理着不同来源的信息，请检查其跨身份业务边界。
 level: medium
 lab: htb-headless
 ---

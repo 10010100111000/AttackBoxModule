@@ -1,5 +1,9 @@
 ---
-summary: "客服人员需要处理访客的支持请求，请审查这条业务流程的身份边界。"
+category: Linux Fundamentals
+tags:
+  - XSS
+  - Command Injection
+summary: 客服人员需要处理访客的支持请求，请审查这条业务流程的身份边界。
 level: medium
 lab: htb-headless
 ---
