@@ -11,12 +11,12 @@
 
 - **72 台 Lab**
 - **29 台统一 E2E 通过**
-- **37 台专用完整攻击链 CI 通过**
+- **38 台专用完整攻击链 CI 通过**
 - **3 台专用分段利用 E2E 通过**
-- **3 台待完成**
+- **2 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：66 台 `full_chain_ci`、6 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：67 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
