@@ -47,7 +47,7 @@ hint: 建立普通用户访问后，检查 sudo 允许执行的命令，并提�
 title: User Flag
 kind: flag
 prompt: |
-  取得普通 Linux 用户权限，读取该用户主目录中的 \`user.txt\`，提交其中的完整 Flag。
+  取得普通 Linux 用户权限，读取该用户主目录中的 `user.txt`，提交其中的完整 Flag。
 answer: "TTP{hgbqh6etktab5ixl}"
 match: trim
 hint: 确认当前 SSH 会话的 Linux 用户身份，再检查该账户的主目录。
@@ -57,7 +57,7 @@ hint: 确认当前 SSH 会话的 Linux 用户身份，再检查该账户的主�
 title: Root Flag
 kind: flag
 prompt: |
-  完成系统权限审计并取得 root 权限，提交 \`/root/root.txt\` 中的完整 Flag。
+  完成系统权限审计并取得 root 权限，提交 `/root/root.txt` 中的完整 Flag。
 answer: "TTP{347kuig7xm626qdx}"
 match: trim
 hint: 关注 sudo 授权程序的工作方式，以及它如何建立远程终端会话。
