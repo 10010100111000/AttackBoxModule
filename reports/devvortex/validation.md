@@ -40,7 +40,7 @@ The E2E image size was **155,945,805 bytes** (approximately 148.7 MiB).
 
 ## Curriculum consistency
 
-**PASS** — [workflow run #48984282667](https://github.com/10010100111000/AttackBoxModule/actions/runs/48984282667), on the synchronized PR branch. The validator accepted the merged catalog, Lab inventory, generated Lab-to-Skill coverage report, Challenge metadata, and curriculum consistency rules.
+**PASS** — [workflow run #48984554175](https://github.com/10010100111000/AttackBoxModule/actions/runs/48984554175), on final PR head `addb41f4fbebb36512a9a25ee9c1209c5a789337`. The validator accepted the merged catalog, Lab inventory, generated Lab-to-Skill coverage report, Challenge metadata, and curriculum consistency rules.
 
 ## Image build and publication boundary
 
