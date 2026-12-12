@@ -3,14 +3,14 @@ category: Web Security
 tags:
   - NoSQLi
   - Authentication Bypass
-summary: A new employee needs to complete onboarding and access the private reference associated with their account.
+summary: 新员工的入职流程未能正常结束，请核对工作区账户。
 level: hard
 lab: overgraph
 ---
 
-A new employee's account is ready for onboarding, but the normal process has not completed. Review the company portal and complete the account setup. Retrieve the private reference associated with the newly created workspace account.
+一名新员工未能完成工作区开户。请核对入职流程，提交该账户的入职消息中保存的标识。
 
-**Access:** HTTP on TCP/80. Add graph.trytopwn.test, internal.graph.trytopwn.test and internal-api.graph.trytopwn.test to your hosts file, all pointing to the target IP.
+**访问说明**　请在 hosts 文件中将 graph.trytopwn.test、internal.graph.trytopwn.test 和 internal-api.graph.trytopwn.test 映射到目标 IP。网站使用 HTTP，端口为 80。
 
 ~~~quiz
 title: Onboarding Reference

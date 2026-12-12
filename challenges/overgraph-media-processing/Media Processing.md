@@ -2,14 +2,12 @@
 category: Web Security
 tags:
   - SSRF
-summary: A media submission has not produced the expected result, and the operations team is waiting for the next reference.
+summary: 媒体提交仍在等待处理，运营人员需要核实记录归属。
 level: hard
 lab: overgraph
 ---
 
-A media submission is still pending, and the operations team needs the account reference associated with the next stage. Continue from the previous stage and investigate the media workflow to retrieve the next business record.
-
-**Access:** Continue using the same target and the access established in the previous stage.
+员工提交的媒体资料迟迟没有处理结果。请检查账户开通、运营复核和媒体处理三项业务，分别提交对应的记录标识。
 
 ~~~quiz
 title: Onboarding Reference

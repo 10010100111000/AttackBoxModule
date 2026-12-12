@@ -2,14 +2,12 @@
 category: Linux Privilege Escalation
 tags:
   - Memory Corruption
-summary: An internal component has raised an unexpected integrity warning.
+summary: 内部组件发出完整性告警，请核对工作区和系统权限。
 level: hard
 lab: overgraph
 ---
 
-An integrity alert has been raised against one of the platform's internal components. Continue from the previous stage and determine whether the affected process respects the privilege boundary it was designed to enforce. Retrieve the final validation value.
-
-**Access:** Continue using the same target and the access established in the previous stage.
+员工工作区的一项内部服务报告了完整性异常。请检查各项业务职责与系统权限，分别提交入职、运营复核、媒体处理和系统完整性四项结果。
 
 ~~~quiz
 title: Onboarding Reference

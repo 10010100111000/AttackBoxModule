@@ -5,14 +5,12 @@ tags:
   - Open Redirect
   - XSS
   - CSRF
-summary: The operations team is waiting for a review record that is not visible in the shared workspace.
+summary: 共享工作区缺少一份运营复核记录。
 level: hard
 lab: overgraph
 ---
 
-The operations team is waiting on a review record that has not appeared in the shared workspace. Continue from the account you established earlier. Investigate the application's employee workflows and retrieve the private Operations Review record.
-
-**Access:** Continue using the same target and the account established in the previous stage.
+运营团队在共享工作区找不到应归档的复核资料。请核对员工账户和运营记录的访问范围，分别提交入职和运营复核两项标识。
 
 ~~~quiz
 title: Onboarding Reference
