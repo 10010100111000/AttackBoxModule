@@ -107,9 +107,10 @@ with sync_playwright() as playwright:
         require(page.url.endswith("/help"), "Help page navigation failed")
         require(page.get_by_role("heading", name="Printing help").is_visible(), "Printing guide missing")
         check_navigation(page)
-        require(page.locator('a[href="/catalog"]').count() >= 1, "Help page has no catalogue link")
-        require(page.locator('a[href="/gallery"]').count() >= 1, "Help page has no gallery link")
-        require(page.locator('a[href="/printer"]').count() >= 1, "Help page has no printer link")
+        guide = page.locator("article")
+        for path in ("/catalog", "/gallery", "/printer"):
+            link = guide.locator(f'a[href="{path}"]')
+            require(link.count() == 1 and link.is_visible(), f"Printing guide missing link to {path}")
         page.screenshot(path=str(ARTIFACTS / "photobomb-help-desktop.png"), full_page=True)
 
         # The homepage's primary CTA reaches the real, authenticated printer.
