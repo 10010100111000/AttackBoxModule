@@ -2016,6 +2016,14 @@ AS-REP 消息中的字段包括：
 
 客户端收到 AS-REP 后，使用初始认证建立的回复密钥解密客户端回复部分，检查请求随机数（Nonce）、服务名称等关联信息，并将会话密钥与 TGT 一起缓存。后续常规 TGS 交换不必重新提交用户密码。
 
+**预身份验证为什么重要？**
+
+预身份验证（Pre-authentication）的目的，是要求客户端在 KDC 签发 AS-REP 之前，先证明自己掌握该账户对应的认证密钥。普通密码登录常用的 `PA-ENC-TIMESTAMP` 就是这种证明：客户端用密码派生的长期密钥保护当前时间，KDC 使用该账户对应的密钥验证它。密码本身不会作为明文放入 AS-REQ。
+
+如果账户被配置为不要求 Kerberos 预身份验证，KDC 可能在没有收到上述证明的情况下返回 AS-REP。回复中由用户长期密钥保护的部分可被离线猜测密码，因此这类配置会带来 AS-REP Roasting 风险。它与在线密码喷洒不同：攻击者不必在每次猜测时都向 KDC 发起一次密码验证。预身份验证可以阻止这种未经证明就获取 AS-REP 的路径，但不能替代强密码、凭据保护和账户安全策略。不要为了兼容旧应用而随意关闭预身份验证。
+
+收到 `KDC_ERR_PREAUTH_REQUIRED` 通常表示 KDC 要求客户端补充适用的预身份验证数据，并不等于密码错误。排查时应结合后续交换判断，而不是把这一响应直接视为登录失败。
+
 #### 服务访问
 
 客户端获得 TGT 后，就可以为所需服务请求服务票据，并透明地访问网络中的 Kerberos 服务。由于 TGT 已经证明用户通过了域身份验证，因此客户端不必再次向用户索取凭据。
@@ -2213,6 +2221,18 @@ Kerberos 单点登录依赖缓存的票据及其对应的会话密钥，而非�
 
 双重封装解决的是密钥分发问题。如果只把 K_c,tgs 放入 TGT，客户端无法读取；如果只把它交给客户端，TGS 将来就无法从票据恢复密钥。采用不同长期密钥分别保护同一个随机值，双方即可取得共同的会话密钥，而无需交换各自的长期密钥。
 
+**Windows 登录会话、TGT 缓存与访问令牌**
+
+在 Windows 域登录过程中，Winlogon 负责交互式登录流程，LSA 中的 Kerberos 认证组件负责相应的 Kerberos 交换。KDC 验证身份并签发 TGT 后，客户端将 TGT 及其会话密钥保存在相应的登录会话凭据缓存中。后续访问服务时，Kerberos 客户端可以在该登录会话中复用票据，或按需向 KDC 申请服务票据。
+
+这里必须区分三种对象：
+
+- **TGT / Service Ticket**：Kerberos 协议凭据，用于向 KDC 或目标服务证明身份。
+- **PAC**：随 Windows Kerberos 票据传递的授权数据，包含用户和组等信息。
+- **Access Token**：Windows 在本机安全上下文中建立的访问令牌，供本地安全检查使用。
+
+KDC 不会把一个已经构建好的 Windows Access Token 直接发送给客户端。票据缓存也不是访问令牌缓存。可以使用 `klist` 查看当前登录会话的 Kerberos 票据，而 `whoami /groups` 查看当前进程访问令牌中的组身份；两者反映的是不同层次的安全状态。
+
 **第二阶段：TGS 交换——为指定服务分配会话密钥**
 
 用户访问文件共享时，客户端根据应用目标名称确定对应 SPN，查找本地是否已有可用服务票据。如果没有，就发送 TGS-REQ。请求体包含目标 SPN；预认证数据携带面向 TGS 的 AP-REQ，其中包括 TGT 与认证器。认证器由 K_c,tgs 保护，并以校验和绑定 TGS 请求体。
@@ -2253,9 +2273,51 @@ KDC 解析目标 SPN，确定对应服务账户的长期密钥，并生成新的
 
 **PAC、访问令牌和资源权限**
 
-特权属性证书（Privilege Attribute Certificate，PAC）是 Microsoft Kerberos 扩展定义的授权数据结构，通常包含用户和组的 SID、声明等信息，由适用的校验与签名机制保护。它不是 X.509 证书，也不是内核 Access Token。
+特权属性证书（Privilege Attribute Certificate，PAC）是 Microsoft Kerberos 扩展定义的授权数据结构。它通常作为 Kerberos 票据授权数据（AuthorizationData）的一部分传递，在 Windows Kerberos 中常通过 `AD-IF-RELEVANT` 容器承载。PAC 不是 X.509 证书，也不是 Windows 内核中的 Access Token。
 
-目标 Windows 系统根据经验证的身份、PAC、本地组及登录策略等信息构建安全上下文。访问 FILE01 上的文件时，还需要检查共享权限、NTFS DACL 等适用规则。因此，Alice 的 AP 交换完全成功，仍可能被某个文件的访问控制规则拒绝。认证回答“你是谁”，授权回答“你能做什么”。
+**PAC 中包含什么？**
+
+PAC 由多个带类型标识的缓冲区（PAC_INFO_BUFFER）组成。不同 Windows 版本、认证场景及可选功能可能包含不同缓冲区；下面列出理解域身份与授权最重要的几类：
+
+| PAC 缓冲区 | 主要内容 |
+| --- | --- |
+| `PAC_LOGON_INFO` | 核心登录授权信息，内部使用 `KERB_VALIDATION_INFO`，包括用户 SID、主组、组 RID、额外 SID、资源组信息、账户及登录时间等 |
+| `PAC_CLIENT_INFO` | 客户端账户名称与初始认证时间，用于检查 PAC 与票据客户端身份是否对应 |
+| `PAC_UPN_DNS_INFO` | 用户主体名称（UPN）、DNS 域名及相关标志 |
+| `PAC_CLIENT_CLAIMS_INFO` / `PAC_DEVICE_CLAIMS_INFO` | 适用动态访问控制场景中的用户声明或设备声明 |
+| `PAC_DEVICE_INFO` | 与设备身份和设备组有关的授权数据 |
+| `PAC_SERVER_CHECKSUM` | 服务器侧 PAC 签名 |
+| `PAC_PRIVSVR_CHECKSUM` | KDC（特权服务器）对服务器签名的反签名 |
+
+实际 PAC 还可能包含请求者 SID、属性标志及其他扩展缓冲区。不能假设每一张票据都包含完全相同的 PAC 布局。
+
+**PAC 签名与票据加密不是一回事**
+
+服务票据的加密部分由目标服务账户长期密钥保护。服务使用该密钥打开票据后，才能读取其中的会话密钥和授权数据。PAC 自身还有签名结构，用来验证授权数据的来源和完整性：
+
+1. **Server Signature**：由签发 KDC 计算，使用 KDC 与目标服务共享的长期密钥（通常就是服务票据所用的服务账户密钥）生成。目标服务可用自己的服务密钥验证该签名。
+2. **KDC Signature**：由 KDC 使用相应的 `krbtgt` 长期密钥，对 Server Signature 进行反签名。普通应用服务并不持有 `krbtgt` 密钥，因此不能仅凭自己的服务密钥独立验证这项签名；在需要验证 KDC 签名的场景中，服务可以通过 Netlogon 等域支持机制向域控制器请求 PAC 验证。
+3. **其他签名扩展**：较新的 Windows 协议实现还可能包含 Ticket Checksum、Extended KDC Signature 等结构。它们有各自的覆盖范围和验证用途。尤其要注意，Ticket Checksum 不覆盖 PAC，不能把它当成 PAC 内容的完整性签名。
+
+因此，不能将“票据已经加密”和“PAC 已经验证”视为同一件事。票据加密保护票据内容不被非接收者读取；PAC 签名则用于验证其中授权数据的完整性及来源。
+
+![PAC 从 KDC 到 Windows 访问令牌的处理关系](./image/diagrams/kerberos-pac-token-authorization.svg)
+
+*补充示意图：KDC 构建并签名 PAC，将其放入服务票据；目标服务验证票据及 PAC，必要时通过 Netlogon 请求域控制器执行 PAC 验证；随后由 Windows 安全组件建立访问令牌，资源访问检查再依据 ACL 执行。*
+
+**PAC 验证之后，如何形成 Access Token？**
+
+目标服务收到 AP-REQ 后，先使用服务账户密钥解密服务票据，并使用票据会话密钥验证认证器。Windows 服务在需要域控制器协助验证 PAC 时，可以通过 Netlogon 及相应的认证协议域支持流程（Authentication Protocol Domain Support，APDS）请求 PAC 验证。是否需要与 DC 往返，取决于服务类型、验证策略及具体实现，并不是每次 Kerberos 服务访问都必然重新联系 DC。
+
+认证组件在建立相应登录安全上下文时，会综合经验证的 PAC、用户 SID、组 SID、适用声明、本地组成员关系及本机安全策略构建 Access Token。令牌不是 PAC 的逐字节副本：PAC 提供授权数据，Windows 还要将这些信息转换为本机安全模型所使用的结构。
+
+当用户访问文件共享时，SMB 服务会使用该安全上下文进行访问检查。共享权限与 NTFS DACL 等规则分别约束访问；最终由 Windows 安全参考监视器（Security Reference Monitor，SRM）参与执行访问检查。因此，Alice 的 Kerberos AP 交换完全成功，仍可能因缺少文件读取权限而被拒绝。
+
+**跨信任边界时的 PAC**
+
+跨域或跨林票据不能被理解为“把源域 PAC 原样带到任何目标域”。KDC 会依据适用信任关系、SID Filtering、名称路由和授权策略处理跨边界授权数据。选择性身份验证（Selective Authentication）还可以进一步限制外部主体能够向哪些目标服务进行身份验证。通过 Kerberos 认证、PAC 验证、目标认证许可和资源 ACL，是彼此独立但连续相关的判断。
+
+参考：[MS-PAC：PAC_INFO_BUFFER](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/3341cfa2-6ef5-42e0-b7bc-4544884bf399)、[PAC_CLIENT_INFO](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/e465cb27-4bc1-4173-8be0-b5fd64dc9ff7)、[Server Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/a194aa34-81bd-46a0-a931-2e05b87d1098)、[KDC Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/3122bf00-ea87-4c3f-92a0-91c0a99f5eec)、[MS-APDS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-apds/94f5bd9a-762b-4039-ad5c-1f44881a4e38)。
 
 **缓存、续订与实际网络行为**
 
@@ -2301,7 +2363,76 @@ Kerberos 票据不仅具有一个过期时间，还记录初始认证、开始�
 
 排查时先区分失败阶段：初始账户认证、KDC 目标服务解析与票据签发、服务端票据验证，还是认证后的资源授权。DNS 和时间同步是重要前提，却不能替代身份验证和授权机制。
 
-参考：[RFC 4120（第 3、5 节）](https://www.rfc-editor.org/rfc/rfc4120.html)、[RFC 3962](https://www.rfc-editor.org/rfc/rfc3962.html)、[RFC 4556](https://www.rfc-editor.org/rfc/rfc4556.html)、[MS-KILE](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/)、[MS-PAC](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/)、[MS-GPSB：Kerberos Policy](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpsb/0fce5b92-bcc1-4b96-9c2b-56397c3f144f)。
+#### 补充原理：Kerberos 加密类型、长期密钥与 RC4 迁移
+
+Kerberos 并不是在一次认证过程中只选择一种算法，然后用它加密所有内容。AS-REQ 的预认证数据、AS-REP 的客户端回复部分、TGT 的加密部分、TGS-REP 的客户端回复部分、服务票据及会话密钥，都可能涉及不同的加密类型（Encryption Type，Etype）和密钥用途。排查时必须看具体票据或加密字段使用的 Etype，不能仅凭“该会话使用 AES”概括所有结构。
+
+**长期密钥如何产生？**
+
+- **RC4-HMAC**：历史 Windows Kerberos 中的 RC4 密钥与账户的 NT 密码哈希存在直接关系。这使得 NT 哈希在某些旧式 Kerberos 场景中也能充当长期密钥材料。
+- **AES128 / AES256**：AES Kerberos 密钥通过密码到密钥（String-to-Key）派生过程产生，涉及密码、盐值和派生参数；它们不是把 NT 哈希简单改名为 AES 密钥。
+- **AES-SHA2**：较新的 Kerberos 实现还支持 RFC 8009 定义的 AES128-CTS-HMAC-SHA256-128 和 AES256-CTS-HMAC-SHA384-192。是否实际使用取决于客户端、KDC、账户密钥和系统策略。
+
+账户对象上的 `msDS-SupportedEncryptionTypes` 是加密能力标志位，不是实际密钥，也不代表 KDC 一定会选择其中某个 Etype。KDC 还需要考虑账户是否真正拥有对应密钥、客户端和服务支持的类型、域控制器版本及生效策略。对于很早创建、从未重置密码的旧账户，可能缺少 AES 密钥；在支持 AES 的环境中，按计划更新这类账户的密码有助于生成相应密钥。不要只修改标志位，就假设缺失的 AES 密钥已经存在。
+
+**RC4 的安全现状**
+
+RC4-HMAC 已属于需要迁移的旧式加密类型。Kerberoasting 等离线密码猜测风险与服务账户密钥强度直接相关：攻击者获得服务票据后，可以针对其加密部分离线猜测服务账户密码。AES 并不会让弱密码自动变得安全，但相较 RC4，现代 AES 密钥派生与加密类型提供了更强的防护基础。优先使用高熵服务账户密码或 gMSA，并确保服务账户具备适当的 AES 密钥。
+
+Windows 的 RC4 默认行为在 2026 年进一步收紧。需要区分几个时间节点：
+
+| 时间 | Windows Kerberos 变化 |
+| --- | --- |
+| 2022 年 11 月安全更新 | 针对 CVE-2022-37966 的更新调整了未显式配置账户的默认加密行为，减少对 RC4 的依赖，但仍存在旧账户和兼容性场景 |
+| 2026 年 1 月 | 开始部署 RC4 依赖审计和准备控制 |
+| 2026 年 4 月 | 默认 KDC 行为转向 AES 优先，并提供阶段性兼容控制 |
+| 2026 年 7 月 | 最终强制阶段移除临时审计/回滚模式；仍依赖 RC4 的服务票据请求可能失败 |
+
+因此，在当前 Windows 环境中，不能再把“域控制器默认会回退到 RC4”当成普遍假设。实际行为取决于域控制器安装的更新、账户密钥和明确配置。迁移前应审计用户、计算机、服务账户和非 Windows 集成，识别仍然请求或签发 RC4 票据的路径，再更新账户密钥和服务配置。
+
+Kerberos 审计事件 4768（TGT 请求）和 4769（服务票据请求）可帮助识别使用的加密类型。分析时应区分票据加密类型与会话密钥加密类型，并结合事件中的账户、服务名称及客户端信息定位依赖关系。Windows Server 2025 及更新版本还不再采用旧的 `SupportedEncryptionTypes` 注册表配置方式；应按当前 Microsoft 文档使用组策略及受支持的配置项。
+
+参考：[MS-KILE：Encryption Types](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/fc59342d-e93c-498c-b030-53bbd6da9a11)、[Microsoft：Detect and Remediate RC4 Usage](https://learn.microsoft.com/en-us/windows-server/security/kerberos/detect-remediate-rc4-kerberos)、[Microsoft：Kerberos Registry and KDC Configuration Keys](https://learn.microsoft.com/en-us/troubleshoot/windows-server/windows-security/kerberos-protocol-registry-kdc-configuration-keys)、[Windows Message Center：2026 RC4 Enforcement](https://learn.microsoft.com/en-us/windows/release-health/windows-message-center)。
+
+#### 补充原理：跨域 Kerberos 认证与 Referral TGT
+
+跨域访问并不是让账户域 KDC 直接替目标服务签发最终服务票据。账户域 KDC 通常并不掌握目标服务账户的长期密钥，因此需要借助域间信任建立一条 Kerberos Realm 路径。客户端通过引用票据（Referral TGT）逐跳向目标 Realm 的 KDC 请求服务票据。
+
+假设 Alice 属于 `ENG.EXAMPLE.TEST`，需要访问 `SALES.EXAMPLE.TEST` 中的文件服务。两个域属于同一林，林根域为 `EXAMPLE.TEST`。以下是一个经林根域转发的示例；如果存在快捷信任（Shortcut Trust）或其他直接可用的信任路径，实际跳数可能更少。
+
+1. **取得本域 TGT**：Alice 已经通过 AS 交换取得 `ENG.EXAMPLE.TEST` 的 TGT。该票据由账户域的 `krbtgt` 密钥保护。
+2. **请求跨域服务**：客户端向账户域 KDC 发送 TGS-REQ，目标 SPN 属于 SALES 域。账户域 KDC 根据 Active Directory 中的 Trusted Domain Object（TDO）及适用的名称路由信息，确定下一跳为林根域，并返回面向 `EXAMPLE.TEST` 的 Referral TGT。
+3. **请求下一跳**：客户端把 Referral TGT 和新的认证器提交给林根域 KDC。若还需要继续转发，林根域 KDC 会签发下一张面向 `SALES.EXAMPLE.TEST` 的 Referral TGT。
+4. **取得最终服务票据**：客户端将下一跳 Referral TGT 提交给 SALES 域 KDC。该 KDC 验证适用的域间信任凭据、票据及授权数据，解析目标 SPN，最后签发由目标服务账户密钥保护的 Service Ticket。
+5. **访问服务**：客户端使用最终服务票据构造 AP-REQ，直接向目标服务证明身份。后续资源授权仍由目标服务及其本地安全策略执行。
+
+![跨域 Kerberos Referral TGT 的逐跳处理](./image/diagrams/kerberos-cross-domain-referral.svg)
+
+*补充示意图：Referral TGT 由当前 Realm 的 KDC 签发，客户端携带它向下一跳 KDC 请求；不是 KDC 之间直接转发用户的明文密码。*
+
+**Referral TGT 与 Service Ticket 的区别**
+
+| 凭据 | 目标接收方 | 加密保护 |
+| --- | --- | --- |
+| 本域 TGT | 本域 TGS | 本域 `krbtgt` 长期密钥 |
+| Referral TGT | 下一跳 Realm 的 TGS | 对应的域间信任密钥 |
+| 最终 Service Ticket | 指定的应用服务 | 目标 SPN 对应的服务账户长期密钥 |
+
+Referral TGT 的服务主体通常形如 `krbtgt/TARGET.REALM`。票据的客户端身份仍然是 Alice；它不会因为跨越 Realm 就变成中间域的普通用户账户。Kerberos 票据中的 `transited` 信息用于表达跨 Realm 路径，便于接收方按协议和信任策略判断票据经过的领域。
+
+**域间信任如何参与？**
+
+KDC 从 Active Directory 的 TDO 中获取域间信任信息和相应的信任密钥。信任方向必须从资源域角度正确理解：如果 SALES 域接受 ENG 域的身份认证，意味着 SALES 域在相应方向上信任 ENG 域。用户属于哪一个账户域、资源位于哪一个资源域，以及谁信任谁，是三个需要分别判断的事实。
+
+跨域票据中的 PAC 也不能被无条件照单全收。KDC 会依据适用的信任边界执行 SID Filtering 等处理；跨组织信任还可能涉及额外的身份隔离规则。若启用选择性身份验证，外部主体还必须满足目标服务账户上的 Allowed to Authenticate 权限要求。即使这些认证条件全部满足，目标文件或数据库仍会独立检查用户的有效安全上下文和资源 ACL。
+
+因此，跨域访问成功至少依赖三个层次：存在可用的信任与 Referral 路径、目标域 KDC 接受并签发服务票据、目标资源允许该身份执行请求的操作。域信任本身不会自动授予文件读取或数据库管理权限。
+
+关于信任方向、TDO 属性、林信任和 SID Filtering 的目录侧配置，参见本书第三卷第 13 章。
+
+参考：[RFC 4120 §1.2 Cross-Realm Operation](https://www.rfc-editor.org/rfc/rfc4120.html#section-1.2)、[RFC 6806：Kerberos Principal Name Canonicalization and Cross-Realm Referrals](https://www.rfc-editor.org/rfc/rfc6806.html)、[MS-KILE：Cross-Domain Trust and Referrals](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/bac4dc69-352d-416c-a9f4-730b81ababb3)、[MS-PAC：SID Filtering](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/55fc19f2-55ba-4251-8a6a-103dd7c66280)。
+
+参考：[RFC 4120（第 3、5 节）](https://www.rfc-editor.org/rfc/rfc4120.html)、[RFC 3962](https://www.rfc-editor.org/rfc/rfc3962.html)、[RFC 4556](https://www.rfc-editor.org/rfc/rfc4556.html)、[RFC 8009](https://www.rfc-editor.org/rfc/rfc8009.html)、[MS-KILE](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/)、[MS-PAC](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/)、[MS-GPSB：Kerberos Policy](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpsb/0fce5b92-bcc1-4b96-9c2b-56397c3f144f)。
 
 #### 委派与协议转换
 
@@ -2356,7 +2487,7 @@ Kerberos 票据不仅具有一个过期时间，还记录初始认证、开始�
 
 1. 选择图 10-9中所示的"委派"选项卡。
 
-   > **注意**：如果在用户账户上配置委派，则仅当该用户上注册了一个或多个 SPN，或者该用户账户已配置为允许委派到某个服务时，"委派"选项卡才可见。您可以向账户添加一个临时的虚假 SPN，也可以将可委派的 SPN 直接添加到 `msDS-AllowedToDelegateTo` 属性。
+   > **注意**：如果在用户账户上配置委派，ADUC 是否显示“委派”选项卡会受到账户 SPN 和委派属性等条件影响。不要为了让选项卡出现而添加临时或虚假的 SPN；应先确认服务实际运行身份及其真实 SPN，再通过受支持的管理界面或 PowerShell 配置委派。传统 KCD 的目标 SPN 列表保存在前端服务账户的 `msDS-AllowedToDelegateTo` 属性中。
 
 2. 选择"信任此计算机以委派给指定服务"。
 
@@ -2411,9 +2542,45 @@ Set-ADUser svc.DB01Service -PrincipalsAllowedToDelegateToAccount COHO-CHI-WEB01$
 
 ##### 协议转换（Protocol Transition）
 
-协议转换（Protocol Transition）使前端服务能够在用户并未通过 Kerberos 向该服务进行身份验证时，仍然以该用户的身份访问允许委派的后端服务。典型场景是提供表单登录的 Web 应用：用户可能通过 AD 凭据或应用支持的其他机制完成登录，而不是向前端提交 Kerberos 服务票据。此时，前端服务需要将自己已经确认的用户身份转换为后续 Kerberos 委派所需的票据信息。
+协议转换（Protocol Transition）使前端服务能够在用户并未通过 Kerberos 向该服务进行身份验证时，仍然以该用户的身份访问允许委派的后端服务。典型场景是提供表单登录的 Web 应用：用户可能通过表单、证书或其他机制完成前端身份验证，而不是向前端提交 Kerberos 服务票据。
 
-在 Kerberos 的 Service for User（S4U）扩展中，前端服务可通过 S4U2self 获得一张代表该用户、面向自身的服务票据，再在满足委派策略的情况下通过 S4U2proxy 请求面向后端服务的票据。对于传统约束委派（Kerberos Constrained Delegation，KCD），图 10-9 中的“Use any authentication protocol”选项用于允许协议转换；后端服务仍受配置的委派目标及账户限制约束。基于资源的约束委派具有不同的配置和信任模型，不能直接套用传统 KCD 的选项。
+这里最容易误解的一点是：**S4U2Self 不负责证明用户已经通过身份验证。** 它证明的是前端服务以自己的 Kerberos 服务身份向 KDC 请求一张“代表某个用户、面向前端自身”的服务票据。服务在发起该请求之前，必须已经通过其他可信机制确认用户身份，不能仅凭客户端提交一个用户名就把它当成已认证用户。
+
+**S4U2Self：取得代表用户、面向自身的票据**
+
+前端服务使用自己的 TGT 向 KDC 发起 TGS 交换，并通过 `PA-FOR-USER`（或适用的证书扩展数据）标识用户。KDC 根据请求者服务身份、用户账户状态及适用策略，返回一张目标为前端服务自身的服务票据。该票据的客户端身份和 PAC 对应被代表的用户，而不是发起请求的前端服务账户。前端服务由此取得用户的授权数据，可用于本地访问检查或后续委派。
+
+**S4U2Proxy：取得面向后端的服务票据**
+
+如果前端需要代表用户访问另一个服务，则向 KDC 发起 S4U2Proxy 请求。请求中包含代表该用户的证据票据（Evidence Ticket）和目标后端 SPN。KDC 验证前端服务的身份、证据票据、委派范围、用户是否允许被委派，以及适用的信任关系，然后决定是否签发目标服务票据。返回的服务票据仍以用户作为客户端身份，并携带适用的用户授权数据。
+
+对于传统 KCD，S4U2Proxy 所使用的证据票据通常必须带有 FORWARDABLE 标志。如果证据票据由 S4U2Self 取得，则前端服务账户必须满足 Trusted-to-Authenticate-for-Delegation 条件，使 KDC 可以在适用场景下签发可转发的 S4U2Self 票据。RBCD 的 KDC 处理规则不同：在适用的 RBCD 流程中，KDC 会按协议允许协议转换，不依赖前端账户设置同一个标志；资源账户上的安全描述符负责决定哪些前端主体可委派。
+
+如果用户在第一跳已经通过 Kerberos 认证，并向前端提供了可用于委派的可转发服务票据，前端可能直接将其作为 S4U2Proxy 的证据票据；这时不一定需要先执行 S4U2Self。S4U2Self 主要用于前端已经通过其他方式验证用户、需要把该身份转换为 Kerberos 票据的场景。
+
+![S4U2Self 与 S4U2Proxy 的消息关系](./image/diagrams/kerberos-s4u-delegation.svg)
+
+*补充示意图：S4U2Self 为前端取得代表用户的自身服务票据；S4U2Proxy 再在 KDC 委派策略允许时取得后端服务票据。*
+
+**传统约束委派与基于资源的约束委派**
+
+| 委派方式 | 主要配置位置 | 核心控制 |
+| --- | --- | --- |
+| 无约束委派（Unconstrained Delegation） | 前端服务账户的账户控制设置 | 允许服务接收并使用可转发的用户 TGT，范围宽，风险最高 |
+| 传统约束委派（KCD） | 前端服务账户的 `msDS-AllowedToDelegateTo` | 前端只能请求列表中允许的后端 SPN |
+| 基于资源的约束委派（RBCD） | 后端资源账户的 `msDS-AllowedToActOnBehalfOfOtherIdentity` 安全描述符 | 由资源所有者指定哪些前端服务主体可以代表用户访问资源 |
+
+传统 KCD 的目标服务列表存储在前端账户上，通常要求前端与后端位于适用的同一域配置范围内。RBCD 则将信任判断放到后端资源账户上，由资源管理员决定允许哪些前端服务主体进行委派，因此支持适用信任关系下的跨域场景。
+
+还需要检查用户本身是否允许被委派。若用户账户设置了“账户敏感，无法被委派”（Account is sensitive and cannot be delegated），或用户属于受保护用户（Protected Users）等受限情形，KDC 不会因为前端配置了 KCD/RBCD 就无条件签发可委派凭据。票据上的 FORWARDABLE 和 OK-AS-DELEGATE 标志是协议条件或 KDC 提示，不是绕过账户限制的授权开关。
+
+**委派权限本身就是高价值权限**
+
+S4U 允许服务以用户身份取得票据，因此获准使用 S4U2Proxy 的服务必须被视为高信任主体。服务遭到控制时，攻击者可能滥用其委派范围代表其他用户访问配置允许的后端服务。安全设计应将委派目标限制在真正需要的 SPN，优先采用 RBCD 或传统 KCD 等受约束方式，避免无约束委派，并严格保护服务账户、计算机账户及其可委派权限。
+
+对于 RBCD，资源端还可以依据 PAC 中的身份断言 SID 区分用户身份由认证机构证明，还是由服务代表用户声明。常见的 well-known SID 包括 `AUTHENTICATION_AUTHORITY_ASSERTED_IDENTITY`（S-1-18-1）和 `SERVICE_ASSERTED_IDENTITY`（S-1-18-2）；它们可用于资源端 ACL 或应用策略，而不是普通用户组成员关系。
+
+参考：[MS-SFU：S4U Overview](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/36d103d2-61a6-42d5-a725-74de3205cdaf)、[S4U2Self](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/02636893-7a1f-4357-af9a-b672e3e3de13)、[S4U2Proxy](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/bde93b0e-f3c9-4ddf-9f44-e1453be7af5a)、[MS-SFU Security Considerations](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/e9a5f224-1c36-464b-b67e-dd4c8094b405)、[Kerberos Constrained Delegation Overview](https://learn.microsoft.com/en-us/windows-server/security/kerberos/kerberos-constrained-delegation-overview)。
 
 ##### 补充原理：双跳问题与后端身份
 
@@ -2465,10 +2632,10 @@ AMA 可以将证书颁发策略 OID 与 AD 中的通用安全组关联。当用�
 
 首次部署 gMSA 前，需要在林中创建 KDS 根密钥。通常每个林只需完成一次此初始化操作，可以使用 *Add-KdsRootKey* PowerShell cmdlet。根据该 cmdlet 的文档，如果没有指定生效时间，默认生效日期为当前日期之后 10 天。还应区分这一参数默认值与 KDS 为目录复制预留的最多 10 小时等待期。
 
-使用 *Add-KdsRootKey -EffectiveImmediately* 可以请求立即生效，但在具有多台 DC 的环境中，仍应为密钥复制和安全等待期预留最多 10 小时，并确认复制正常。也可以通过 `-EffectiveTime` 指定未来的生效时间。下面沿用原书的示例，将指定生效时间设置在 8 小时之后；该时间并不保证所有 DC 都已经具备提供 gMSA 密码的条件：
+使用 `Add-KdsRootKey -EffectiveImmediately` 可以请求立即生效，但在具有多台 DC 的生产环境中，仍应为密钥复制和 KDS 安全等待期预留至少 10 小时；若目录复制延迟或存在站点间复制问题，还应等待实际复制完成。也可以通过 `-EffectiveTime` 指定未来的生效时间。下面示例将生效时间设为 10 小时之后；这只是最低等待窗口的示例，不替代对复制状态的检查：
 
 ```
-$effectiveDate = (Get-Date).AddHours(8)
+$effectiveDate = (Get-Date).AddHours(10)
 Add-KdsRootKey -EffectiveTime $effectiveDate
 ```
 
@@ -2514,9 +2681,9 @@ New-ADServiceAccount `
 
   对应于服务的 DNS FQDN。注意：如果此参数不适用于您的场景，您可以输入一个虚假值。
 
-- **PrincipalsAllowedToRetrievePassword**
+- **PrincipalsAllowedToRetrieveManagedPassword**
 
-  AD 中可检索该账户密码的对象列表。这通常是一个包含运行该服务的计算机的组，或者一个计算机对象列表。在本示例中，我们指定了该服务将在其上运行的计算机。
+  AD 中获准检索该 gMSA 托管密码的安全主体列表。该参数对应的不是普通登录权限；只有获准的计算机或安全主体才能取得托管密码。这通常是一个包含运行该服务的计算机的组，或者一个计算机对象列表。在本示例中，我们指定了该服务将在其上运行的计算机。
 
 > **注意**：如果使用组控制对组托管服务账户( Group Managed Service Account ,gMSA)的访问，则需要先重新启动组成员，然后这些成员才能开始使用 gMSA。
 
