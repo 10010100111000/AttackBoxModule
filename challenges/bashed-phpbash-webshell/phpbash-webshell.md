@@ -1,5 +1,8 @@
 ---
-summary: 调查开发目录中暴露的交互式工具，理解 Web 请求如何转化为系统命令。
+category: Web Security
+tags:
+  - Access Control
+summary: 开发团队留下的内部工具是否只对团队成员开放？
 level: easy
 lab: bashed
 ---

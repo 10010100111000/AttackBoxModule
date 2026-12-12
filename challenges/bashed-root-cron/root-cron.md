@@ -1,18 +1,15 @@
 ---
-summary: 已取得 www-data 的命令执行权限。继续检查 sudo 配置、其他系统账户与定期执行的维护任务。
+category: Linux Privilege Escalation
+tags:
+  - Cron
+summary: 网站维护脚本定期运行。谁可以改动它们，又由谁负责执行？
 level: medium
 lab: bashed
 ---
 
-# 场景
+Bashed 的运维团队定期执行网站维护任务。开发人员负责更新脚本，管理员负责安排任务。
 
-你已经在一台 Web 服务器上取得低权限账户的命令执行能力。主机上存在一个由开发团队维护的脚本目录，系统也配置了定期执行的维护任务。
-
-请检查这些脚本的所有权、可写权限与执行身份，判断是否存在权限边界错误。
-
-# 任务
-
-利用真实的本地权限配置取得 root 权限，并提交 Root Flag。
+请独立评估这套维护流程，提交系统管理员的 Root Flag。
 
 ~~~quiz
 title: Scheduled Maintenance

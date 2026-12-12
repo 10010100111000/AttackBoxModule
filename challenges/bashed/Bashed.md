@@ -1,5 +1,9 @@
 ---
-summary: 从普通网站开始调查开发团队留下的工具与系统维护流程。
+category: Linux Privilege Escalation
+tags:
+  - Cron
+  - Sudo
+summary: 网站开发和日常维护由不同人员负责。请核对两类账户各自的权限。
 level: easy
 lab: bashed
 ---
