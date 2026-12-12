@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="690" viewBox="0 0 1160 690" role="img" aria-labelledby="title desc">
+<title id="title">按故障场景区分 AD 对象恢复、DC 恢复与新 DC 部署</title>
+<desc id="desc">三个独立场景：误删目录对象时优先用回收站，单台 DC 故障时用非权威还原或重建，新站点新增 DC 时可用 IFM。</desc>
+<defs><marker id="arr" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#52667a"/></marker></defs>
+<rect width="1160" height="690" rx="18" fill="#ffffff"/>
+<g font-family="'Noto Sans CJK SC','Microsoft YaHei',Arial,sans-serif" fill="#182b3d">
+<text x="34" y="42" font-size="27" font-weight="700">先看故障场景：你究竟要恢复什么？</text>
+<text x="34" y="72" font-size="17" fill="#52667a">下面是三种不同任务，不是四个可以互换的“还原按钮”。</text>
+<path d="M34 90H1126" stroke="#dce5ed" stroke-width="2"/>
+<!-- scenario 1 -->
+<rect x="30" y="112" width="1100" height="208" rx="14" fill="#f7fafc" stroke="#8b9eaf" stroke-width="1.5"/>
+<rect x="48" y="132" width="250" height="166" rx="12" fill="#e8f0f8" stroke="#557ca5" stroke-width="2"/>
+<text x="173" y="164" text-anchor="middle" font-size="19" font-weight="700">场景 A：对象误删</text>
+<text x="173" y="197" text-anchor="middle" font-size="17">例如：用户、组或 OU</text>
+<text x="173" y="226" text-anchor="middle" font-size="16">目标：让这个对象回来</text>
+<text x="173" y="266" text-anchor="middle" font-size="15" fill="#52667a">不是恢复整台 DC</text>
+<path d="M298 215H330" stroke="#52667a" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="332" y="132" width="280" height="166" rx="12" fill="#fff3dc" stroke="#a97730" stroke-width="2"/>
+<text x="472" y="165" text-anchor="middle" font-size="19" font-weight="700">先检查回收站状态</text>
+<text x="472" y="199" text-anchor="middle" font-size="17">Recycle Bin 已启用？</text>
+<text x="472" y="226" text-anchor="middle" font-size="17">对象仍是 Deleted Object？</text>
+<text x="472" y="267" text-anchor="middle" font-size="15" fill="#52667a">两项都满足才走左侧路径</text>
+<path d="M612 177H650" stroke="#398267" stroke-width="2" marker-end="url(#arr)"/>
+<text x="630" y="164" text-anchor="middle" font-size="15" fill="#398267">是</text>
+<rect x="652" y="126" width="448" height="76" rx="10" fill="#e5f2ec" stroke="#398267" stroke-width="2"/>
+<text x="876" y="156" text-anchor="middle" font-size="19" font-weight="700">使用 Restore-ADObject</text>
+<text x="876" y="183" text-anchor="middle" font-size="16">对象恢复到原位置或指定位置</text>
+<path d="M612 254H650" stroke="#a97730" stroke-width="2" marker-end="url(#arr)"/>
+<text x="630" y="241" text-anchor="middle" font-size="15" fill="#a97730">否</text>
+<rect x="652" y="216" width="448" height="88" rx="10" fill="#fff3dc" stroke="#a97730" stroke-width="2"/>
+<text x="876" y="245" text-anchor="middle" font-size="18" font-weight="700">从包含删除前对象的系统状态备份恢复</text>
+<text x="876" y="271" text-anchor="middle" font-size="16">进入 DSRM → ntdsutil restore object / subtree</text>
+<text x="876" y="292" text-anchor="middle" font-size="15">提高目标对象版本，再让它复制到其他 DC</text>
+<!-- scenario 2 -->
+<rect x="30" y="338" width="1100" height="132" rx="14" fill="#f7fafc" stroke="#8b9eaf" stroke-width="1.5"/>
+<rect x="48" y="356" width="250" height="96" rx="12" fill="#e8f0f8" stroke="#557ca5" stroke-width="2"/>
+<text x="173" y="387" text-anchor="middle" font-size="19" font-weight="700">场景 B：一台 DC 故障</text>
+<text x="173" y="417" text-anchor="middle" font-size="16">其他 DC 仍有正确数据</text>
+<path d="M298 404H330" stroke="#52667a" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="332" y="356" width="280" height="96" rx="12" fill="#e8f0f8" stroke="#557ca5" stroke-width="2"/>
+<text x="472" y="387" text-anchor="middle" font-size="19" font-weight="700">非权威还原</text>
+<text x="472" y="417" text-anchor="middle" font-size="16">或重建并重新提升 DC</text>
+<path d="M612 404H650" stroke="#52667a" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="652" y="356" width="448" height="96" rx="12" fill="#e5f2ec" stroke="#398267" stroke-width="2"/>
+<text x="876" y="387" text-anchor="middle" font-size="19" font-weight="700">从健康复制伙伴接收当前目录数据</text>
+<text x="876" y="417" text-anchor="middle" font-size="16">已经复制出去的删除或修改，也会同步回来</text>
+<!-- scenario 3 -->
+<rect x="30" y="488" width="1100" height="132" rx="14" fill="#f7fafc" stroke="#8b9eaf" stroke-width="1.5"/>
+<rect x="48" y="506" width="250" height="96" rx="12" fill="#f1ebf8" stroke="#8063a8" stroke-width="2"/>
+<text x="173" y="537" text-anchor="middle" font-size="19" font-weight="700">场景 C：新增一台 DC</text>
+<text x="173" y="567" text-anchor="middle" font-size="16">例如：远程分支机构</text>
+<path d="M298 554H330" stroke="#52667a" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="332" y="506" width="280" height="96" rx="12" fill="#f1ebf8" stroke="#8063a8" stroke-width="2"/>
+<text x="472" y="537" text-anchor="middle" font-size="19" font-weight="700">使用 IFM 媒体</text>
+<text x="472" y="567" text-anchor="middle" font-size="16">预先带入目录数据库</text>
+<path d="M612 554H650" stroke="#52667a" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="652" y="506" width="448" height="96" rx="12" fill="#f1ebf8" stroke="#8063a8" stroke-width="2"/>
+<text x="876" y="537" text-anchor="middle" font-size="19" font-weight="700">提升新 DC，再复制媒体创建后的增量</text>
+<text x="876" y="567" text-anchor="middle" font-size="16">IFM 是部署加速方式，不是数据恢复方式</text>
+<text x="34" y="656" font-size="16" fill="#52667a">如果整个林都没有可用 DC，属于 Forest Recovery，必须使用专门的林恢复流程。</text>
+</g></svg>
