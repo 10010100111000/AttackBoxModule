@@ -870,11 +870,9 @@ Uninstall-ADDSDomainController
 
 ### 9.2. 虚拟化
 
-在微软设计活动目录( Active Directory )时，服务器虚拟化尚未被纳入考量，但随着活动目录的演进及虚拟化技术的应用，一系列问题逐渐浮现。核心问题在于，硬件虚拟化通常支持通过快照及类似技术使虚拟机回滚至先前状态。考虑到复制或分配相对标识符( Relative Identifier ,RID )等任务的性质，活动目录期望域控制器( Domain Controller ,DC )始终随时间向前推进。
+Active Directory 复制依赖单调递增的更新序列号（Update Sequence Number，USN）以及目录数据库的 Invocation ID。虚拟机快照或其他状态恢复操作可能使 DC 的数据库回到较早状态，而复制伙伴仍保留着恢复前的更新进度。如果 DC 沿用原 Invocation ID 并重新使用旧 USN，复制伙伴就可能将恢复后产生的新更改误认为已经接收过的更新，这种情况称为 USN 回滚（USN Rollback）。
 
-随着这些问题的显现，微软自 Windows Server 2003 时代起对活动目录进行了调整，旨在检测可能已恢复快照并因此导致域控制器复制状态回退的情形。描述这一场景的术语“USN 回滚”在活动目录管理员中广为人知，随之而来的是对虚拟化域控制器的顾虑。
-
-域控制器可以在受支持的虚拟化平台上运行，但必须考虑快照、备份、复制、主机管理权限和故障恢复等问题。Windows Server 2012 引入 VM-Generation ID（VMGenID）支持后，运行在兼容虚拟化平台上的 DC 能够检测特定虚拟机状态回退，并通过重置 Invocation ID、丢弃旧 RID 池等措施保护目录复制。该机制降低了快照回退导致 USN 回滚的风险，但并不意味着可以忽略 AD 感知备份和恢复流程。
+Windows Server 2012 引入了虚拟机生成标识符（VM-Generation ID，VMGenID）保护机制。运行在兼容 Hypervisor 上的虚拟 DC 可以检测 VM 状态世代发生变化，并通过重置 Invocation ID、丢弃旧 RID 池及重新同步 SYSVOL 等措施，降低回滚对目录复制的影响。该机制并不意味着可以任意恢复快照，也不能替代受支持的 AD DS 系统状态备份与恢复流程。
 
 #### 何时虚拟化
 
@@ -900,7 +898,7 @@ USN 回滚的关键，是复制伙伴将发起数据库实例的 Invocation ID �
 2. 在 T2，虚拟化管理员创建了 DC-A 的快照。
 3. 接下来，在 T3，Active Directory 管理员在 DC-A 上创建了 75 个用户。DC-A 的 `highestCommittedUSN` 现在为 175（因为已对数据库进行了 75 处更改）。
 4. 在 T4，虚拟化管理员还原了 DC-A 的快照。DC-A 现在回到了 T2 状态。
-5. 在 T5，Active Directory 管理员在 DC-A 上创建了 15 个用户。DC-A 的 `highestCommittedUSN` 现在为 115。当 DC-B 与 DC-A 进行复制时，DC-B 将其 UTDV 提供给 DC-A，DC-A 发现 DC-B 与 DC-A 已同步到更改 175。因此，DC-A 不会向 DC-B 发送任何更改。
+5. 在 T5，管理员在 DC-A 上创建了 15 个用户。由于 DC-A 已恢复到 T2 的状态，其 `highestCommittedUSN` 从 `100` 增加到 `115`。但 DC-B 仍保留着 DC-A 原 Invocation ID 下已接收至 USN `175` 的复制进度。DC-B 的 HWM 不会再次请求 `175` 之前的更新；它提供的 UTDV 也会使 DC-A 将相应发起更新视为目标已经拥有。因此，DC-A 回滚后重新使用 USN `101` 至 `115` 产生的新更改，不会按正常复制流程传播到 DC-B。
 
 这里描述的场景正是构成 USN 回滚的情况。现在 DC-A 上存在一个至少包含 15 处更改的孤岛，这些更改永远不会复制到林( forest )的其余部分。
 
@@ -971,7 +969,7 @@ Active Directory 会在内存中保存当前 VMGenID，并将其记录在数据�
 1. 重置域控制器的 Invocation ID，使恢复后的数据库被视为新的复制世代。
 2. 丢弃原有 RID 池，避免恢复后重新分配旧 RID。
 3. 对 SYSVOL 执行非权威同步，使其从其他健康 DC 获取最新内容。
-4. 如果域控制器持有 FSMO 角色，则在满足初始同步要求前，不会恢复相应的操作主机功能。
+4. 恢复后应检查 DC 的初始同步状态、复制健康状况及其承载的 FSMO 角色，确认其满足相应的目录服务运行条件。
 
 这些步骤旨在让恢复后的 DC 以新的数据库世代重新加入复制拓扑，降低 USN 回滚、RID 重用和 SYSVOL 不一致的风险。恢复后，DC 仍必须能够联系健康的可写复制伙伴，并完成所需的非权威同步。虚拟化安全还原只处理受支持的 VM-Generation ID 变化场景，不能替代系统状态备份，也不支持通过手工覆盖 VHD/VHDX 或恢复完整磁盘映像来绕过 AD DS 的备份恢复流程。参见 [Microsoft Learn：虚拟化域控制器部署与配置](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-deployment-and-configuration)。
 
@@ -1034,9 +1032,9 @@ Active Directory 会在内存中保存当前 VMGenID，并将其记录在数据�
 
 > **注意**：你可能想知道克隆对 Windows 本身有何影响。克隆域控制器(Domain Controller,DC)时,在首次启动期间,它会运行 *sysprep* 进程的精简版本(该进程在克隆传统服务器或工作站时用于移除源 DC 特有的标识信息)。
 
-你可以通过查看 *%windir%\system32* 中的 *DefaultDCCloneAllowList.xml* 文件,找到所运行的 *sysprep* 提供程序列表以及默认允许的应用程序和服务列表。
+你可以通过查看 `%windir%\system32\DefaultDCCloneAllowList.xml`，了解系统默认允许的应用程序和服务，以及相关的克隆处理组件。
 
-首先,在将要克隆的域控制器上运行 *Get-ADDCCloningExcludedApplicationList*。此 PowerShell cmdlet 会对照已批准的列表检查所有服务,以及所有已安装的应用程序。如果发现任何自定义应用程序,它们将打印到 PowerShell 窗口中。从源 DC 移除所有不支持克隆的应用程序后,使用 *-GenerateXml* 开关和 *-Path* 参数再次运行 *Get-ADDC**CloningExcludedApplicationList*。PowerShell 将创建一个允许列表 XML 文件。
+首先，在将要克隆的 DC 上运行 `Get-ADDCCloningExcludedApplicationList`。该 cmdlet 会检查已安装的服务和应用程序，并列出可能影响克隆的项目。移除不兼容的软件，或确认其支持克隆后，再使用 `-GenerateXML` 和 `-Path` 参数生成自定义允许列表文件 `CustomDCCloneAllowList.xml`。
 
 > **注意**：虽然可以手动编辑 *DCCloneConfig.xml* 和 *CustomDCCloneAllowList.xml* 文件,但你必须格外小心,不要使 XML 失效。如果 XML 失效,克隆过程将失败。
 
