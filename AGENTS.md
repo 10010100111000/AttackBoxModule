@@ -47,6 +47,8 @@
 
 **CI 职责统一**：新建 Lab 或修改靶机核心实现的 PR，合并门禁必须同时通过两部分：①工程 CI（构建、启动、健康、端口、正常业务、Flag 初始化及 Manifest/Challenge 一致性）；②受影响路径的真实利用 E2E。复审 main 中的既有 Lab 时，如果本次只修改 Challenge 正文、YAML、Tag、Question/Hint、Writeup、内部报告、README 或其他不改变靶机运行行为的内容，不要求重新执行完整 E2E；仍须完成静态检查和 Flag/Manifest/Quiz 一致性检查。只修改 Flag 值、Manifest、生成器或发布/校验工作流时，执行相应的生成器/解析器/一致性检查，不因这些非核心变更自动要求完整玩家侧 E2E。只有靶机核心代码或运行行为发生变化时，才对受影响 Challenge 路径执行真实 E2E。每份 Challenge 的玩家侧 E2E 必须从全新实例/靶机初始状态执行该 Challenge 自己的完整路径，不能导入另一道 Challenge 的账户、凭据、Shell、Session 或其他运行时成果。同一 Challenge 内的多步链可以在同一测试运行中复用本题前面建立的立足点。每个实际开放的独立 Flag 获取目标，都必须由隔离、非特权的独立攻击端经玩家可达入口触发真实漏洞或权限边界并取回对应 Flag，再与版本 Manifest 和所有引用它的 Challenge `quiz.answer` 精确比对；同一 Flag 在同一完整路径中重复引用不重复计次，但不得因此省略某道 Challenge 从初始状态独立开始的验证。Flag 生成/复用、靶机初始化数据写入、Manifest 与答案同步均在 PR 准备/测试阶段完成，并随 PR 合入 `main`。各 Lab 可以保留不同 Flag 结构、攻击链和测试脚本，不要求统一 E2E 模板。`main` 的镜像工作流只构建并发布已验收镜像，不生成、检查或同步 Flag，也不修改 Challenge。
 
+**不设置人工审查门槛**：不要求用户或第三方 reviewer 额外进行人工验收、签字或填写审查状态；`catalog/web-curriculum.json` 中不得新增 `manual_validation`、reviewer、reviewed_at 等人工验收字段。靶机运行行为由工程 CI 与真实玩家侧 E2E 验收；仅修改题面/Writeup/报告等不改变运行行为的内容时，执行静态结构与 Flag/Manifest/Quiz 一致性检查即可。代理进行的源码、题面和 Writeup 核对属于任务执行，不构成额外人工审批门槛。
+
 ## 六条不可跳过的原则
 
 1. **先把靶机做成可正常使用、值得探索的应用，再定稿玩家题面。** 研究原题公开页面、导航、路由和可发现入口，尽可能还原；资料不完整时，主动判断 Web 是否过薄、是否只剩利用链入口，并按网站定位合理补充少量自然页面、普通内容与兔子洞（Rabbit Holes），给玩家真实探索空间。新增页面要符合业务，不伪称已证实的原题内容，也不堆砌空壳。
