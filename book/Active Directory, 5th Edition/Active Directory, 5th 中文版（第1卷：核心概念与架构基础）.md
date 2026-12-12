@@ -2750,7 +2750,7 @@ A 修改某个对象的 description 属性，赋予本次更新发起身份 A/10
 - 该属性的 USN 设置为 1000（此事务的 USN）。
 - 该属性的版本号设置为 1。
 - 该属性的时间戳设置为对象的创建时间。
-- 该属性的源服务器全局唯一标识符( Globally Unique Identifier ,GUID )设置为 DC A 的 GUID。
+- 该属性的发起数据库实例标识设置为 DC A 当前的 Invocation ID。
 - 该属性的源服务器 USN 设置为 1000（此事务的 USN）。
 
 这些信息可以说明有关该用户的几件事：
@@ -2758,11 +2758,11 @@ A 修改某个对象的 description 属性，赋予本次更新发起身份 A/10
 - 该用户是在此域控制器上的事务 1000 期间创建的（`uSNCreated` `= 1000`）。
 - 该用户最后一次更改是在事务 1000 期间（`uSNChanged` `= 1000`）。
 - 该用户的属性从未修改过其原始值（属性版本号 = 1），并且这些值是在事务 1000 期间设置的（各属性的 USN = 1000）。
-- 每个属性最后一次由源服务器 DC A 在事务 1000 期间设置（源服务器 GUID 和源服务器 USN）。
+- 每个属性最后一次由 DC A 在事务 1000 期间发起更新（发起数据库实例的 Invocation ID 和发起 USN）。
 
 前面的讨论展示了两个对象级值( per-object values )和五个属性级值( per-attribute values )发生了更改。虽然 `uSNChanged` 和 `uSNCreated` 是 Active Directory 中每个对象上的实际属性，但对象的属性只能拥有值，不能包含其他属性，例如版本号。
 
-实际上，对于任意给定对象的每个属性，所有按属性的复制元数据( replication metadata )（属性版本号( Property Version Number )、更改时间( Time-Changed )、源 DC GUID( Originating-DC-GUID )、源 USN( Originating-USN )、属性 USN( Property-USN )）会一起编码为单个字节字符串，并作为对象的非复制属性( nonreplicated attribute ) `replPropertyMetaData` 存储。
+实际上，对于对象的每个属性，其复制元数据（包括属性版本、发起更改时间、发起数据库实例的 Invocation ID、发起 USN，以及接收 DC 上的本地 USN）会编码为结构化数据，并存储在对象的非复制属性 `replPropertyMetaData` 中。需要区分发起 USN 与本地 USN：前者属于最初发起更新的数据库实例，后者记录该更新在当前 DC 上应用时的本地序列值。Microsoft 的 `DS_REPL_ATTR_META_DATA` 结构将发起服务器标识明确表示为 `uuidLastOriginatingDsaInvocationID`，而不是 DSA GUID。参见 [MS-DRSR：DS_REPL_ATTR_META_DATA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/f7a10e53-9c45-4719-a641-4db15e385297)。
 
 > **注意**：可使用 PowerShell、*repadmin*、*adfind*、ADSI Edit 或 LDP 查看属性元数据。有关如何查看复制元数据的示例，请参阅侧边栏查看复制元数据。
 
@@ -2830,7 +2830,7 @@ Version, AttributeName | ft
 - 该用户是在此服务器上的事务 2500 期间创建的（`uSNCreated` `= 2500`）。
 - 该用户上次更改是在事务 2500 期间（`uSNChanged` `= 2500`）。
 - 该用户的属性从未修改过其原始值（属性版本号 = 1），并且这些值是在事务 2500 期间设置的（属性的 USN = 2500）。
-- 每个属性上次由原始服务器 DC A 在事务 1000 期间设置（原始服务器 GUID 和原始服务器 USN）。
+- 每个属性最后一次由发起服务器 DC A 在事务 1000 期间设置（发起数据库实例的 Invocation ID 和发起 USN）。
 
 
 
@@ -2848,7 +2848,7 @@ Version, AttributeName | ft
 - 该属性的 USN 设置为 3777(此事务的 USN)。
 - 该属性的版本号设置为 2。
 - 该属性的时间戳设置为事务 3777 发生的日期/时间。
-- 该属性发起服务器的全局唯一标识符( Globally Unique Identifier ,GUID )设置为服务器 B 的 GUID。
+- 该属性的发起数据库实例标识设置为 DC B 当前的 Invocation ID。
 - 该属性的发起服务器 USN 设置为 3777(此事务的 USN)。
 
 查看该用户对象时，现在可以看到该对象上次更改是在事务 3777 期间，并且该事务表示一次源自 DC B 的密码更改。
@@ -2872,8 +2872,8 @@ Version, AttributeName | ft
 - 该用户是在此服务器上的事务 1000 期间创建的(`uSNCreated` `= 1000`)。
 - 该用户最后一次更改是在事务 1333 期间(`uSNChanged` `= 1333`)。
 - 除一个属性外，该用户的所有属性都保留了其原始值(属性版本号 = 1)，并且这些值是在事务 1000 时设置的(属性的 USN = 1000)。
-- 除一个属性外，所有属性最后一次均由始发服务器 DC A 在事务 1000 期间设置(始发服务器 GUID 和始发服务器 USN)。
-- 密码自创建以来首次被修改(密码版本号 = 2)是在事务 1333 期间(密码的 USN = 1333)，并且它是在 DC B 上的事务 3777 期间被修改的(始发服务器 GUID 和始发服务器 USN)。
+- 除一个属性外，所有属性最后一次均由发起服务器 DC A 在事务 1000 期间设置（发起数据库实例的 Invocation ID 和发起 USN）。
+- 密码自创建以来首次被修改（密码版本号 = 2）是在 DC A 的事务 1333 期间应用的；该更改最初是在 DC B 的事务 3777 期间发起的（发起数据库实例的 Invocation ID 和发起 USN）。
 
 以上就是复制期间对象和属性元数据的修改方式。现在让我们来看看复制究竟是如何发生的。
 
@@ -2923,14 +2923,14 @@ Version, AttributeName | ft
 
 表 6-9. 可能要发送的更新
 
-| 服务器 B USN | 发起域控制器( Domain Controller ,DC)的全局唯一标识符( Globally Unique Identifier ,GUID) | 发起域控制器 USN |
+| 服务器 B 的本地 USN | 发起数据库实例的 Invocation ID | 发起 USN |
 | ------------ | ---------------------------------------------------------------------------------------------- | ------------------ |
 | 1109         | 服务器 E 的 GUID                                                                               | 567                |
 | 1110         | 服务器 E 的 GUID                                                                               | 788                |
 | 1111         | 服务器 B 的 GUID                                                                               | 1111               |
 | 1112         | 服务器 D 的 GUID                                                                               | 2345               |
 
-根据 图 6-13，服务器 A 已经有服务器 D 的 2345 更新，因为服务器 A 针对服务器 D 的最新性向量( Up-to-Dateness Vector ,UTDV) 中的 USN 为 2350。因此，服务器 A 和服务器 B 都已经有服务器 D 的 2345 更新，无需再次通过网络发送该更新来浪费带宽。（如前所述，过滤之前已见过的更新以防止它们在服务器之间持续发送的做法称为“传播抑制( propagation dampening )”。）
+根据图 6-13，服务器 A 的 UTDV 中，服务器 D 对应的 Invocation ID 条目已覆盖到 USN 2350。因此，A 已经应用了由 D 发起、USN 为 2345 的更新。服务器 B 不必再次将这项更新发送给 A，从而避免浪费带宽。这种根据目标已知更新范围过滤冗余更新的做法称为“传播抑制（Propagation Dampening）”。
 
 既然你已经了解高水位标记向量和最新性向量如何帮助服务器 B 确定需要发送哪些更新，下面来看看服务器 B 用于确定所需数据的确切过程。
 
@@ -2941,7 +2941,7 @@ Version, AttributeName | ft
 3. 服务器 B 初始化一个空的输出缓冲区,用于添加要发送给服务器 A 的更新条目。它还初始化一个名为 Last-Object-USN-Changed 的值,用于表示此特定复制会话中发送的最后一个对象的 USN。该值并非任何特定对象的属性,只是一段简单的复制元数据。
 4. 服务器 B 按 `uSNChanged` 升序枚举对象列表,并对每个对象使用以下算法:
    - 如果该对象已被添加到输出缓冲区,服务器 B 将 Last-Object-USN-Changed 设置为当前对象的 `uSNChanged` 属性值,并继续枚举下一个对象。
-   - 如果该对象尚未被添加到输出缓冲区,服务器 B 将测试该对象是否包含需要发送到目标端的更改。对于当前对象的每个属性,服务器 B 获取该属性的 Originating-DC-GUID ,并从服务器 A 的 UTDV 中查找与该 GUID 对应的 USN。根据该条目,服务器 B 查看 Originating-USN。如果服务器 B 上该属性的 Originating-USN 大于服务器 A 的 UTDV 条目值,则该属性需要发送。
+   - 如果该对象尚未被添加到输出缓冲区,服务器 B 将测试该对象是否包含需要发送到目标端的更改。对于当前对象的每个属性，服务器 B 获取其发起数据库实例的 Invocation ID，并在服务器 A 的 UTDV 中查找对应条目。随后，服务器 B 比较该属性的发起 USN（Originating USN）与 A 对应的 UTDV 覆盖上界。如果发起 USN 大于 A 已记录的上界，则说明 A 尚未确认拥有这项发起更新，该属性更新需要发送。
    - 如果需要发送更改,则将更新条目添加到输出缓冲区。服务器 B 将 Last-Object-USN-Changed 设置为当前对象的 `uSNChanged` 属性值,并继续枚举下一个对象。
    - 如果不需要发送更改,服务器 B 将 Last-Object-USN-Changed 设置为当前对象的 `uSNChanged` 值,并继续枚举下一个对象。
 
