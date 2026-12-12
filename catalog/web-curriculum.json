@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_on": "2026-12-12",
+  "updated_on": "2026-12-13",
   "main_snapshot_commit": "84b5e434ec124c6d9f5ce5aed9389be0e8bdf798",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
@@ -3300,32 +3300,36 @@
       "secondary_categories": [
         "exposed_interface"
       ],
-      "validated_skills": [],
+      "validated_skills": [
+        "service_pivot.snmp-enumeration",
+        "service_pivot.ssh-credential",
+        "service_pivot.mosh-privilege-escalation"
+      ],
       "implemented_skills": [
         "service_pivot.snmp-enumeration",
         "service_pivot.ssh-credential",
         "service_pivot.mosh-privilege-escalation"
       ],
-      "lab_ci_status": "partial",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46988291072",
-      "note": "Historical real daloRADIUS 2.2 beta, SNMP, MariaDB (nine RADIUS records), SSH and Mosh. Independent non-root network client confirmed both active objectives: SSH authenticated as svcMosh and read /home/svcMosh/user.txt; genuine sudo mosh-server with interactive UDP mosh-client at UID 0 read /root/root.txt, exact matches to immutable manifest and three Challenge answers. Staged Flag CI https://github.com/10010100111000/AttackBoxModule/actions/runs/46988291072; merged main PR #146 at 9a9a3bfb9a724eda6efcf67bcbb0859a1d2d971c; GHCR https://github.com/10010100111000/AttackBoxModule/actions/runs/46988857028. Discovery/credential recovery from initial SNMP and complete native Web CRUD remain untested. Full-chain E2E remains configured, while staged_flag_e2e.status is passed. PR #236 branch target checks #47574027186 also verify the native daloRADIUS subscriber create/edit/delete forms over HTTP with disposable data. This does not validate the complete SNMP-to-credential discovery chain or the remaining daloRADIUS workflows; full-chain status therefore remains configured. PR #236 merge build republished the updated README-backed Lab image as underpass-latest and underpass-sha-f0cb0bc81c15, digest sha256:f21ff6c0c924909309521771193c3d647b561765930b9de120dfa00936eb0a97 (CI #47575374564). The staged-vs-full-chain confidence boundary is unchanged.",
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49015945120",
+      "note": "Authentic daloRADIUS 2.2 beta, SNMPv2c, MariaDB, OpenSSH and Mosh. Three independent fresh-target player paths passed: SNMP Service Discovery obtains the exact User Flag through SNMP -> Operator UI -> offline MD5 recovery -> SSH; Operations Terminal starts from zero and obtains the exact Root Flag through the same discovery/credential path plus sudo Mosh UDP without reading User Flag; integrated Underpass obtains both Flags. Native Operator login, subscriber list/detail, create/edit/delete forms, service health, Flag permissions and SNMP/SSH/Mosh boundaries pass. No FreeRADIUS NAS daemon is installed; live NAS accounting, billing and full Subscriber Portal remain outside verified scope. Latest PR E2E evidence is recorded in e2e_ci_evidence. Existing GHCR image remains the previously published underpass-latest; this PR build did not publish.",
       "variant_profile": {
         "technology": "Ubuntu 22.04, Apache/PHP daloRADIUS 2.2 beta, MariaDB, net-snmp, OpenSSH, sudo, Mosh",
         "initial_discovery": "UDP 161 SNMP system MIB points to authentic daloRADIUS operator UI",
         "key_constraint_or_mechanism": "Historical default operator authentication, real radcheck MD5 user data, SSH and passwordless sudo mosh-server",
         "attack_path": "SNMP discovery -> real daloRADIUS operator login -> offline credential recovery -> SSH svcMosh -> sudo mosh-server high UDP -> root",
         "incremental_learning_value": "Authentic UDP SNMP enumeration, RADIUS management and high-UDP Mosh Linux escalation rather than SQLi or Web RCE",
-        "confidence": "original_upstream_php_ui_and_independent_ssh_user_mosh_udp_root_stage_flag_reads_verified_full_discovery_chain_unverified"
+        "confidence": "three_independent_fresh_target_full_chain_player_e2e_passed"
       },
-      "skill_mapping_stage": "native_service_smoke_and_both_independent_stage_flag_reads_verified_full_attack_chain_not_replayed",
-      "e2e_ci_status": "configured",
+      "skill_mapping_stage": "snmp_enumeration_daloradius_operator_md5_recovery_ssh_and_sudo_mosh_root_verified_from_three_fresh_target_instances",
+      "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/underpass-e2e.yml",
-      "e2e_ci_evidence": "",
-      "e2e_ci_commit": "",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49015945120",
+      "e2e_ci_commit": "25a04b61ca1303a7423003b65a0c58d10cbafbe8",
       "challenge_slugs": [
         "challenges/underpass/Underpass.md",
-        "challenges/underpass-snmp/snmp.md",
-        "challenges/underpass-mosh/mosh.md"
+        "challenges/underpass-snmp/SNMP Service Discovery.md",
+        "challenges/underpass-mosh/Operations Terminal.md"
       ],
       "staged_flag_e2e": {
         "status": "passed",
@@ -3334,14 +3338,34 @@
         "tested_commit": "4f8147120b7795d0c4f8d9d191e6c81ee9521df0",
         "user": "real OpenSSH password authentication as svcMosh; cat /home/svcMosh/user.txt exact manifest/Challenge match",
         "root": "real sudo mosh-server from svcMosh foothold; mosh-client UDP 60002 shell UID 0; cat /root/root.txt exact manifest/Challenge match",
-        "limitation": "SNMP recon, default operator credential discovery and offline hash recovery not replayed; full-chain E2E not asserted",
+        "limitation": "Historical stage-only evidence from an earlier commit. The full initial-state network path and independent Challenge scenarios are now covered by full_chain_e2e.",
         "published_main_commit": "9a9a3bfb9a724eda6efcf67bcbb0859a1d2d971c",
         "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46988857028"
       },
       "published_image": "ghcr.io/10010100111000/attackbox-labs:underpass-latest",
       "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:underpass-sha-f0cb0bc81c15",
       "published_commit": "f0cb0bc81c15670f2423f2fc5224748efdddd1b0",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47575374564"
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47575374564",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "full_chain_e2e": {
+        "status": "passed",
+        "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49015945120",
+        "build_health_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49015945194",
+        "tested_commit": "25a04b61ca1303a7423003b65a0c58d10cbafbe8",
+        "client_uid": 65534,
+        "target_instances": 3,
+        "scenarios": {
+          "snmp": "fresh target -> SNMPv2c -> daloRADIUS Operator -> MD5 dictionary recovery -> SSH svcMosh -> exact User Flag",
+          "mosh": "fresh target -> SNMPv2c -> daloRADIUS Operator -> MD5 dictionary recovery -> SSH svcMosh -> sudo mosh-server UDP -> UID 0 -> exact Root Flag; User Flag not read",
+          "integrated": "fresh target -> full User and Root paths"
+        },
+        "normal_business": "native daloRADIUS operator login, user list/detail, subscriber create/edit/delete, and end-user login page passed",
+        "image_bytes": 158661061,
+        "player_image_bytes": 57683754,
+        "memory_mib_range": "112.4-121.3",
+        "pids_range": "22-25",
+        "uses_docker_exec_for_flag_reads": false
+      }
     },
     {
       "id": "union",
