@@ -1,7 +1,7 @@
 ---
 category: Web Security
 tags:
-  - Info Disclosure
+  - Information Disclosure
   - SSTI
 summary: 一个内容管理站点同时提供公开页面和内部业务功能。请检查不同功能之间的信息与访问边界。
 level: hard
