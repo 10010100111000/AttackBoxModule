@@ -4,16 +4,12 @@ tags:
   - Password Cracking
   - Credential Reuse
   - SSH
-summary: 远程接入配置留下了可被离线验证的痕迹，真正的入口藏在网络服务协商中。
+summary: 运维团队需要确认谁能使用公司的远程接入服务。
 level: easy
 lab: expressway
 ---
 
-目标环境是一台提供远程接入服务的 Linux 主机。运维人员只留下了少量网络配置记录；请从公开服务开始调查，找到能够建立普通用户会话的有效凭据，并读取该账户持有的 Flag。
-
-**访问入口：** `<TARGET_IP>`
-
-如攻击机无法解析目标名称，请将目标 IP 映射到 `expressway.trytopwn.test`。
+Expressway 为工作人员提供远程接入。请核对远程访问与主机账户的关系，提交普通用户的 Flag。
 
 ~~~quiz
 title: 获取普通用户账户的 Flag
