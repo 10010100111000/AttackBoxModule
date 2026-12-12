@@ -646,11 +646,37 @@ LDAP 的商业成功在 1996 年 4 月得到保障，当时 Netscape 牵头联�
 
 由于 LDAP 协议基于消息，因此它允许客户端同时发出多个请求。例如，客户端可以同时发出两个搜索请求。客户端会为每个请求生成一个唯一的消息 ID；特定请求的返回结果会带有该请求的消息 ID 标记，这使得客户端能够区分来自不同请求的多个响应，无论这些响应是乱序到达还是同时到达。
 
-在[图 2.3]中，客户端同时发出两个搜索请求。服务器处理这两个操作并将结果返回给客户端 。 请注意，服务器在发送消息 1 的最终结果代码之前，先将消息 2 的最终结果代码（图中标记为 msgid=2 发送给了客户端。这完全符合规范。LDAP SDK （软件开发工具包）对程序员隐藏了这些细节。编写 LDAP 应用程序的程序员无需关心如何处理这些结果；SDK 会自动处理这些工作。
+在图 2.3 中，客户端同时发出两个搜索请求。服务器可以先完成消息 ID 为 2 的请求，再完成消息 ID 为 1 的请求；这完全符合 LDAP 协议。客户端根据响应中的 messageID 将结果归属到相应请求，而不是假设响应一定按请求发送顺序返回。LDAP SDK 通常会封装这些匹配工作，但理解消息 ID 对阅读网络抓包和排查并发请求问题仍然很重要。
 
 ![**图 2.3. 客户端同时发出多个 LDAP 搜索请求**](./image/Chapter%202%20Introduction%20to%20LDAP/02fig03.webp)
 
-允许多个并发请求“同时进行”使得 LDAP 比那些以“同步”方式运行的协议（例如超文本传输协议，即 HTTP ）更加灵活高效。在同步协议中，服务器必须先响应每个客户端请求，才能发送下一个请求。例如，一个 HTTP 客户端程序（例如想要同时下载多个文件的 Web 浏览器）必须为每个文件打开一个连接。而 LDAP 则可以在单个连接上管理多个操作，从而减少服务器必须能够处理的最大并发连接数。
+允许多个操作在同一 LDAP 会话中并发进行，使客户端可以通过 messageID 区分交错返回的结果。不要将这一点概括为 HTTP 永远是同步协议：HTTP/1.1 的连接复用与 HTTP/2 的多路复用具有各自的规则。LDAP 的特点在于协议消息自身携带请求标识，服务器可以在一个连接上处理多个未完成操作，而客户端按标识匹配响应。
+
+#### 补充原理：LDAPMessage 封装与消息 ID
+
+LDAP 操作并不是直接作为一段裸数据发送。RFC 4511 为每个协议操作定义了共同的消息封装（LDAPMessage）。它由消息 ID、一个协议操作以及可选的控制信息组成：
+
+~~~asn1
+LDAPMessage ::= SEQUENCE {
+    messageID   MessageID,
+    protocolOp  CHOICE { ... },
+    controls    [0] Controls OPTIONAL
+}
+~~~
+
+- **messageID**：由客户端分配，用于关联请求与响应。同一会话中，未完成请求不能重复使用相同的非零 ID；0 保留给服务器主动发送的通知。
+- **protocolOp**：标识本条消息承载的操作，例如 BindRequest、SearchRequest、ModifyRequest 或相应响应。
+- **controls**：可选的操作控制信息。每个 Control 通常包含 OID、criticality 和可选的 controlValue；OID 标识扩展控制的语义。
+
+搜索操作尤其能体现“一次请求、多条响应”的特点。服务器可以针对同一 messageID 返回零条或多条 SearchResultEntry，也可能返回 SearchResultReference，最后再返回一条 SearchResultDone。SearchResultDone 才给出整个搜索操作的最终结果代码。收到一条 SearchResultEntry 并不表示搜索已经完成。
+
+![LDAPMessage 封装与搜索响应](./image/diagrams/ldap-message-envelope.svg)
+
+*补充示意图：同一搜索请求的多条结果使用相同 messageID；多个未完成请求的响应可以交错到达。*
+
+Unbind 是终止 LDAP 会话的单向操作，不会像普通请求那样等待一个 UnbindResponse。Abandon 用于请求服务器放弃某个尚未完成的操作，也没有专门的成功响应；由于网络中可能已有响应在途，客户端仍需处理迟到的结果消息。
+
+参考：[RFC 4511 §4.1.1 Message Envelope](https://www.rfc-editor.org/rfc/rfc4511.html#section-4.1.1)、[RFC 4511 §4.5.2 Search Result](https://www.rfc-editor.org/rfc/rfc4511.html#section-4.5.2)、[RFC 4511 §4.11 Abandon](https://www.rfc-editor.org/rfc/rfc4511.html#section-4.11)。
 
 #### LDAP 协议操作
 
@@ -664,29 +690,38 @@ LDAP 有九种基本协议操作，可以分为三类：
 
 ![**图 2.4. 典型的 LDAP 交换**](./image/Chapter%202%20Introduction%20to%20LDAP/02fig04.webp)
 
-1. 客户端打开与 LDAP 服务器的 TCP 连接并提交绑定操作。此绑定操作包含客户端要进行身份验证的目录条目名称，以及用于身份验证的凭据。凭据通常是简单的密码，但也可能是用于验证客户端身份的数字证书。
-2. 目录验证绑定凭据（检查密码或数字证书是否正确）后，会向客户端返回成功结果。
-3. 客户端发出搜索请求。
-4. 服务器处理此请求，结果得到两个匹配的条目。
-5. 服务器发送结果消息。
-6. 然后客户端发出一个解除绑定请求，向服务器表明客户端想要断开连接。
-7. 服务器响应，关闭了连接。
+1. 客户端建立与 LDAP 服务器的 TCP 连接。连接最初处于匿名授权状态；客户端随后发送 BindRequest，提供所选认证方法及相应凭据。
+2. 服务器按照该 Bind 方法验证凭据，并通过 BindResponse 返回结果。若使用客户端证书，通常先通过 TLS 握手提供证书，再由适用的 SASL EXTERNAL 机制或服务器映射规则建立相应授权身份；证书并不是简单绑定中的密码字段。
+3. 客户端发出 SearchRequest。
+4. 服务器返回零条或多条 SearchResultEntry，必要时还可返回 SearchResultReference。
+5. 服务器最后发送 SearchResultDone，报告整个搜索操作的结果。
+6. 客户端发送 UnbindRequest，表示终止 LDAP 会话。
+7. Unbind 不需要服务器返回普通响应；服务器结束 LDAP 会话并关闭相应连接。
 
 #### LDAP 可扩展性
 
-除了提供九种基本协议操作外，LDAPv3 还设计为可通过三种方式进行扩展：
+除了基本协议操作外，LDAPv3 提供两种协议层面的扩展机制：
 
-1. LDAP 扩展操作。这些全新的协议操作可以通过 LDAPv3 扩展操作来定义。如果需要新的操作，可以对其进行定义并将其标准化，而无需修改 LDAP 核心协议。扩展操作的一个示例是 StartTLS，它向服务器指示客户端希望开始使用传输层安全协议 ( TLS ) 来加密连接，并可选择进行身份验证。
-2. LDAP 控制。这些额外的信息附加在现有的 LDAP 操作之上，用于改变操作的行为。例如，当客户端想要操作存储在目录中的某些类型的元信息时（这些元信息通常对目录用户隐藏）， `ManageDSAIT` 控制会随修改操作一起发送。未来，可能会定义更多控制，以更有效地改变现有 LDAP 操作的行为。
-3. 简单认证和安全层 ( SASL ) 是一个支持多种认证方式的框架。如果使用 SASL 框架实现认证，则可以轻松调整 LDAP 以支持新的、更强大的认证方式。SASL 还支持客户端和服务器协商底层安全机制的框架，例如对所有客户端/服务器流量进行加密。不过，SASL 并非 LDAP 特有 ； 其通用框架可以适用于各种互联网协议。
+1. **扩展操作（Extended Operation）**：通过请求和响应中的 OID 定义新的协议操作。StartTLS 就是扩展操作，OID 为 `1.3.6.1.4.1.1466.20037`。
+2. **控制（Control）**：作为可选字段附加到某一条 LDAPMessage 上，改变该次操作的处理方式。例如 ManageDsaIT 和分页搜索控制。Control 由 OID 标识，可包含 criticality 与 controlValue。若服务器不认识一个 criticality 为 TRUE 的控制，通常不能静默忽略，而应以 unavailableCriticalExtension 等适用错误结束操作。
+
+SASL 不属于与扩展操作、控制并列的第三种消息扩展。它是 Bind 操作可使用的认证与安全层框架：客户端在 BindRequest 中选择 SASL 机制，必要时通过多轮 BindRequest / BindResponse 完成协商。某些 SASL 机制还可以协商消息完整性或机密性保护层。
+
+参考：[RFC 4511 §4.1.11 Controls](https://www.rfc-editor.org/rfc/rfc4511.html#section-4.1.11)、[RFC 4511 §4.12 Extended Operation](https://www.rfc-editor.org/rfc/rfc4511.html#section-4.12)、[RFC 4422 SASL](https://www.rfc-editor.org/rfc/rfc4422.html)。
 
 ### 网络传输中的 LDAP 协议
 
 LDAP 客户端和服务器之间来回传输哪些信息？本书并非探讨协议设计，因此我们在此不做过多赘述，但关于 LDAP 网络协议，您应该了解一些基本知识。
 
-LDAP 使用简化版的*基本编码规则* ( BER )。BER 是一套用于以系统无关且紧凑的方式编码各种数据类型（例如整数和字符串）的规则 。BER 还定义了将这些基本数据类型组合成诸如集合和序列等有用结构的方法。LDAP 使用的简化版 BER 通常被称为*轻量级 BER* ( LBER ) 。LBER 摒弃了 BER 可以表示的许多较为深奥的数据类型，从而简化了实现。
+LDAPv3 的协议元素使用 ASN.1 描述，并通过基本编码规则（Basic Encoding Rules，BER）编码后传输。RFC 4511 对 BER 的使用规定了若干限制，例如只使用确定长度编码、OCTET STRING 采用 primitive 形式，以及默认值在适用时省略。早期资料有时将 LDAP 所用的受限编码称为轻量级 BER（LBER）；理解协议时应以 RFC 4511 所规定的 BER 编码规则为准。
 
-由于 LDAP 使用 LBER ，它并非像 HTTP 那样简单的基于文本的协议，因此您无法直接通过 Telnet 连接到服务器上的 LDAP 端口并开始输入命令。此外，如果您想使用网络嗅探程序来观察客户端和服务器之间的 LDAP 通信，该程序必须能够理解 LDAP 协议才能正常工作（大多数先进的嗅探软件都支持 LDAP 协议——例如，知名的开源嗅探器 Ethereal 就有一个 LDAP 模块）。如果您熟悉基于文本的互联网协议，例如邮局协议 ( POP )、互联网消息访问协议 ( IMAP ) 和简单邮件传输协议 ( SMTP )，那么这可能看起来是一个令人遗憾的限制。另一方面，域名系统 ( DNS ) 作为一个成功的分布式系统，使用的协议包含非文本协议原语 。DNS 和 LDAP 都有通用的客户端库实现，这使得这种限制的影响相对较小。
+BER 使用标识符、长度和值等结构表达数据。LDAPMessage 外层是一个 ASN.1 SEQUENCE，内部再包含 messageID、protocolOp 和可选 controls。TCP 提供的是连续字节流，并不保留 LDAP 消息边界；接收端需要根据 BER 编码中的长度信息，从字节流中解析出一条条 LDAPMessage。一次 TCP 读取可能只得到一条消息的一部分，也可能同时包含多条消息。
+
+因此，LDAP 不是可直接通过 Telnet 输入命令的文本协议。抓包分析工具需要理解 BER 和 LDAP 的 ASN.1 结构，才能正确显示 Bind、Search、Modify 等操作。需要特别区分：ldapsearch 等工具接受的过滤器字符串是人类可读的表示形式，真正通过网络发送的 Search Filter 仍然是 BER 编码的协议数据。
+
+![LDAP 协议消息、SASL、TLS 与 TCP 分层](./image/diagrams/ldap-security-layers.svg)
+
+参考：[RFC 4511 §5.1 Protocol Encoding](https://www.rfc-editor.org/rfc/rfc4511.html#section-5.1)、[RFC 4511 §5.2 TCP](https://www.rfc-editor.org/rfc/rfc4511.html#section-5.2)。
 
 ### LDAP 模型
 
@@ -888,7 +923,7 @@ LDAP 搜索操作需要八个参数：
 
 ####### 尺寸限制
 
-第四个搜索参数是大小限制。此参数告诉服务器客户端只希望接收特定数量的条目。例如，如果客户端设置的大小限制为 100，但服务器找到了 500 个匹配条目，则只会向客户端返回前 100 个条目，并返回 `LDAP_SIZELIMIT_ EXCEEDED` 的结果代码。大小限制为 0 表示客户端希望接收所有匹配条目。（请注意，服务器可能会设置最大大小限制，非特权客户端无法覆盖此限制。）
+第四个搜索参数是大小限制（sizeLimit），表示客户端希望本次 Search 最多返回多少个条目。设为 0 表示客户端不额外指定数量上限，并不意味着服务器没有上限。若达到客户端或服务器施加的限制，服务器可以返回已取得的部分结果，并以 `sizeLimitExceeded` 结束搜索。返回哪些匹配条目取决于服务器的搜索处理，不应将其理解为有稳定排序的“前 N 条”。
 
 ####### 时限
 
@@ -922,13 +957,34 @@ LDAP 搜索操作需要八个参数：
 | modifiersName     | 仅返回 modifiersName（操作属性） |
 | *, modifiersName  | 全部用户属性，外加 modifiersName |
 
+#### 补充原理：搜索结果、分页控制与属性值范围
+
+SearchRequest 不会保证服务器只返回一条响应。服务器可以发送零条或多条 SearchResultEntry，也可以在分布式目录场景中返回 SearchResultReference，最后以 SearchResultDone 结束该请求。SearchResultDone 的 resultCode 才表明搜索整体成功、超时、达到大小限制或需要客户端继续处理引用。
+
+**Active Directory 的分页搜索**
+
+AD DS 默认的 MaxPageSize 为 1000，表示单次搜索响应最多返回的对象数量；它不是整个目录查询最多只能返回 1000 个对象。客户端可以在 SearchRequest 上附加简单分页结果控制（Simple Paged Results Control），OID 为 `1.2.840.113556.1.4.319`。客户端指定页面大小，服务器在 SearchResultDone 中返回用于继续搜索的 Cookie；客户端把 Cookie 原样带入下一次相同搜索请求，直到服务器不再返回 Cookie。
+
+Cookie 是不透明数据，客户端不应解析、修改或自行生成。分页控制将一个大型结果集拆成多次 Search，而不是扩大服务器的单页限制。它也不是事务快照保证：在分页期间目录仍可能发生变化，结果集是否稳定取决于服务器实现及具体搜索条件。
+
+**分页搜索与范围检索不是同一机制**
+
+分页控制限制的是每页返回的对象数量。AD DS 还对单个多值属性的返回值数量实施 MaxValRange 限制，默认值通常为 1500。例如，查询一个具有大量 member 值的组对象时，即使 Search 只返回一个组对象，也可能只返回 member 属性的一部分值。此时需要使用 AD 的范围检索语法（例如 member;range=0-1499），再按服务器返回的范围继续读取，而不是增加 Search 的 page size。
+
+| 机制 | 限制对象 | 常见场景 |
+| --- | --- | --- |
+| Paged Results Control | 单次 Search 返回的目录对象数量 | 一次查询匹配大量用户或计算机 |
+| Range Retrieval | 单个对象的某个多值属性返回多少个值 | 读取成员数量很大的 group.member |
+
+参考：[RFC 2696：Simple Paged Results](https://www.rfc-editor.org/rfc/rfc2696.html)、[Microsoft：LDAP Policies](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/3f0137a1-63df-400c-bf97-e1040f055a99)、[Microsoft：How LDAP Server Cookies Are Handled](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/how-ldap-server-cookies-are-handled)。
+
 ###### LDAP 搜索过滤器
 
 LDAP 过滤器（LDAP filter）是由多个**属性—值断言（attribute–value assertion）**按照布尔逻辑组合而成的。
 
 一个属性—值断言由两部分组成：**属性名称（attribute name）*和*值断言（value assertion）**。可以把值断言理解为一个允许使用通配符的值。
 
-下面几节将介绍各种类型的搜索过滤器。我们使用 RFC 2254 定义的 LDAP 搜索过滤器表示法。这种表示法很方便，因为过滤器可以编码为文本字符串。（在 LDAP 协议内部，过滤器实际上使用 **BER** 进行编码，前文已经讨论过这一点。）这种表示法也是使用 `ldapsearch` 命令行工具时所采用的格式，本章后面会介绍该工具。
+下面介绍各种类型的搜索过滤器。这里使用 RFC 4515 定义的 LDAP 过滤器字符串表示法。它是便于阅读、编写和传递的文本形式，例如 ldapsearch 命令行工具接受的过滤器表达式；它并不是网络传输时的实际编码。LDAP 协议内部会将 Filter 按照 RFC 4511 规定的 BER 规则编码后发送。RFC 4515 已取代早期的 RFC 2254。
 
 ####### 等值过滤器
 
@@ -1044,6 +1100,14 @@ attr [":dn"] [":" matchingrule] ":=" value
 | `\`    | 反斜杠本身 | `\5C`    |
 | `\00`  | NUL 空字符 | `\00`    |
 
+**过滤器转义与 DN 转义必须分开处理**
+
+RFC 4515 的过滤器值转义与 RFC 4514 的 DN 字符串转义是两套不同语法。过滤器断言值中的 `*`、`(`、`)`、反斜杠和 NUL 必须按 RFC 4515 对相应 UTF-8 字节进行转义，例如字面值 `A*Star` 应表示为 `(cn=A\2aStar)`。若把用户输入直接拼接到过滤器字符串中，用户输入中的通配符或括号就可能改变过滤器结构，形成 LDAP 注入。
+
+开发客户端时，应使用 LDAP SDK 提供的过滤器构造或断言值转义功能；属性名称、匹配规则和过滤器结构应由程序控制，不能把转义断言值误当成对整个过滤器字符串的安全处理。若要构造 DN，则使用 RFC 4514 的 DN 转义规则，不能复用过滤器转义函数。
+
+参考：[RFC 4515 §3 String Search Filter Definition](https://www.rfc-editor.org/rfc/rfc4515.html#section-3)、[RFC 4514 Distinguished Names](https://www.rfc-editor.org/rfc/rfc4514.html)。
+
 ####### 表 2.3. LDAP 搜索过滤器类型
 
 | **Filter Type**          | **Format**                          | **Example**                          | **Matches**                                           |
@@ -1052,14 +1116,14 @@ attr [":dn"] [":" matchingrule] ":=" value
 | Substring                | `(attr=[leading]*[any]*[trailing])` | `(sn=*jensen*)`                      | 姓氏包含字符串 jensen                                 |
 |                          |                                     | `(sn=jensen*)`                       | 姓氏以 jensen 开头                                    |
 |                          |                                     | `(sn=*jensen)`                       | 姓氏以 jensen 结尾                                    |
-|                          |                                     | `(sn=jen*s*en)`                      | 姓氏以 jen 开头、中间包含s、以en结尾                  |
-| Approximate              | `(attr~=value)`                     | `(sn~=jensin)`                       | 姓氏近似匹配 jensin（发音近似，允许拼写差异）         |
-| Greater than or equal to | `(attr>=value)`                     | `(sn>=Jensen)`                       | 姓氏字典序大于或等于 Jensen                           |
-| Less than or equal to    | `(attr<=value)`                     | `(sn<=Jensen)`                       | 姓氏字典序小于或等于 Jensen                           |
+|                          |                                     | `(sn=jen*s*en)`                      | 姓氏以 jen 开头、中间包含 s、以 en 结尾               |
+| Approximate              | `(attr~=value)`                     | `(sn~=jensin)`                       | 近似匹配行为由服务器实现及匹配规则决定                 |
+| Greater than or equal to | `(attr>=value)`                     | `(sn>=Jensen)`                       | 姓氏按相应排序匹配规则大于或等于 Jensen                |
+| Less than or equal to    | `(attr<=value)`                     | `(sn<=Jensen)`                       | 姓氏按相应排序匹配规则小于或等于 Jensen                |
 | Presence                 | `(attr=*)`                          | `(sn=*)`                             | **拥有 sn 属性**的所有条目                            |
-| AND                      | `(&(filter1)(filter2)...))`         | `(&(sn=Jensen)(objectclass=person))` | 对象类为 person，并且姓氏等于 Jensen 的条目           |
-| OR                       | `(|(filter1)(filter2)...))`         | `(|(sn~=Jensin)(sn=*jensin))`        | 姓氏近似匹配 Jensin，**或者姓氏以 jensin 结尾**的条目 |
-| NOT                      | `(!(filter)`                        | `(!(mail=*))`                        | 所有**不具备 mail 属性**的条目                        |
+| AND                      | `(&(<filter1>)(<filter2>)...)`      | `(&(sn=Jensen)(objectClass=person))` | 对象类为 person，并且姓氏等于 Jensen 的条目           |
+| OR                       | `(|(<filter1>)(<filter2>)...)`      | `(|(sn~=Jensin)(sn=*jensin))`        | 满足任一子过滤器的条目                                |
+| NOT                      | `(!(<filter>))`                    | `(!(mail=*))`                        | 所有**不具备 mail 属性**的条目                        |
 
 ##### LDAP 更新操作
 
@@ -1135,55 +1199,67 @@ LDAPv2 没有修改 DN 操作，只有修改 RDN 操作。顾名思义，修改 
 
 最后一点引出了关于 LDAP 更新操作的另一个重要主题：每个操作都是*原子性的* ，这意味着整个操作作为一个单独的工作单元来处理。要么该单元完全成功，要么不执行任何修改。例如，一个影响条目中多个属性的修改请求不可能只成功一部分，即某些属性被更新而其他属性未被更新。如果客户端从服务器收到成功结果，则表示所有修改都已应用到该条目。如果服务器向客户端返回错误，则表示所有修改均未应用。
 
+**补充原理：Modify 的原子性范围**
+
+LDAP ModifyRequest 针对一个目标 DN 携带一组按顺序排列的修改。服务器必须将这一组修改作为单个原子操作处理：要么整组成功，要么整组失败。这里的原子性只针对这一次 Modify 操作及其目标条目，不意味着一个 LDIF 文件中的多个记录、多个 LDAP 请求或多个目标对象构成跨条目事务。
+
+如果客户端收到成功的 ModifyResponse，表示该请求列出的修改全部完成；收到错误响应时，按协议语义可认为该组修改没有生效。但如果连接在响应返回前中断，客户端就无法仅凭连接断开判断服务器是否已经提交修改。此时应重新读取目标属性确认状态，而不是不加判断地重复执行可能非幂等的操作。
+
+修改条目的 RDN 或将条目移动到另一个父容器，应使用 Modify DN（ModifyDN）操作，而不是普通 Modify。服务器还会检查模式约束、RDN 属性以及执行者对目标对象的访问权限。
+
+参考：[RFC 4511 §4.6 Modify Operation](https://www.rfc-editor.org/rfc/rfc4511.html#section-4.6)、[RFC 4511 §4.9 Modify DN Operation](https://www.rfc-editor.org/rfc/rfc4511.html#section-4.9)。
+
 ##### LDAP 身份验证和控制操作
 
 LDAP 包含两种身份认证操作（绑定(bind)与解绑(unbind)），以及一种控制操作（放弃(abandon)）。
 
 ###### 绑定操作
 
-客户端通过提供 DN 和一组凭据，可以使用绑定操作向目录进行身份验证。服务器会检查凭据是否与给定的DN 匹配，如果匹配，则记录客户端已通过身份验证，只要连接保持打开状态或客户端重新进行身份验证，该身份验证就一直有效。服务器可以根据客户端的身份授予其相应的权限。
+Bind 操作用于在 LDAP 会话中建立或改变认证状态及授权身份。客户端提交 BindRequest，服务器根据请求选择的认证方法处理凭据，并通过 BindResponse 返回结果。成功 Bind 后，服务器按其访问控制策略为该会话确定授权身份；Bind 成功只表示认证交换成功，并不代表客户端自动获得目录的读取或修改权限。
 
-绑定方法有多种类型。在简单绑定中，客户端以明文形式向 LDAP 服务器提供 DN 和密码。服务器验证该密码是否与条目 userPassword 属性中存储的密码值匹配，如果匹配，则向客户端返回成功代码。
+简单绑定（Simple Bind）使用 name/password 认证方法，客户端在 BindRequest 中提供名称和密码。若连接没有 TLS 等适当的机密性保护，密码会以可被网络观察者读取的形式通过连接传输。LDAP 标准并不要求服务器一定把密码存储在名为 userPassword 的属性中；密码的存储和验证方式由目录服务器实现决定。
 
-简单的绑定操作会将密码以明文形式通过网络发送到服务器。但是，您可以使用安全套接字层 ( SSL ) 或传输层安全协议 (TLS) 对连接进行加密，以防止窃听者拦截密码。下一节 “LDAP 安全模型”将讨论 SSL 或 TLS 。
+不要把“使用 Simple Bind”误解为“密码一定以明文通过网络传输”：Simple Bind 本身不提供加密，是否暴露密码取决于底层连接是否受到 TLS 等机密性保护。生产环境应先建立并验证 TLS，再发送名称和密码。现代部署应使用 TLS，而不是已淘汰的 SSL。
 
 LDAPv3 还包含一种新的绑定操作类型： SASL 绑定。SASL 是一个可扩展的、协议无关的框架，用于执行身份验证和安全参数协商。使用 SASL 时，客户端指定要使用的身份验证协议类型。如果服务器支持该身份验证协议，则客户端和服务器将执行约定的协议。
 
-例如，客户端可以指定使用 DIGEST-MD5 SASL 机制进行身份验证。如果服务器实现了 DIGEST-MD5（所有符合 LDAPv3 标准的服务器都必须实现），它会构建一个质询并将其发送给客户端。客户端计算对该质询的响应并将其发送给服务器，服务器验证该响应并将最终结果返回给客户端。如果正确实现，DIGEST-MD5 身份验证可以防止窃听。
+SASL 机制由客户端和服务器协商，认证过程可能包含多轮 BindRequest 与 BindResponse。服务器若返回 `saslBindInProgress`，客户端应使用同一 SASL 机制继续发送下一轮 BindRequest；多轮协商尚未完成时，不应在同一会话中插入 Search 或 Modify 等其他操作。LDAP 常见 SASL 机制包括基于 Kerberos/GSS-API 的机制以及 EXTERNAL；具体可用机制由服务器公布并受实现和配置影响。DIGEST-MD5 仅作为历史示例：RFC 4513 已不再要求 LDAP 实现它，RFC 6331 后来将该机制标记为过时（Historic），不应将其作为现代部署建议。
 
 将 SASL 合并到 LDAPv3 中意味着可以轻松地为 LDAP 实现新的身份验证方法，例如智能卡或生物特征身份验证，而无需修改协议。
 
-客户端完全可以先执行一次绑定（bind），执行一些操作，然后再次执行绑定，再执行更多操作。如果这样做，那么客户端在重新绑定之后执行的所有操作，都会以**新的绑定身份**进行。如果一次绑定操作失败，那么该客户端会被视为处于**匿名绑定（anonymous bind）**状态。
+客户端可以在同一个 LDAP 会话中再次执行 Bind，以改变后续操作使用的认证与授权状态。收到新的 BindRequest 后，服务器先将会话转入匿名授权状态；若该次 Bind 成功，再切换到新建立的状态；若失败，会话仍保持匿名状态。SASL 多轮 Bind 也是通过多次 BindRequest/BindResponse 完成的。
 
 在 Active Directory 服务接口（Active Directory Services Interface，ADSI）SDK 中，bind 一词的含义略有不同。使用 ADSI 绑定到某个目录条目时，你不仅是在向目录进行身份验证，同时还会将该条目设置为后续目录搜索的**基准对象（base object）**。
 
 ###### 解绑操作
 
-第二个身份验证操作是解除绑定操作。解除绑定操作没有参数。当客户端发出解除绑定操作时，服务器会丢弃与客户端连接关联的所有身份验证信息，终止所有未完成的 LDAP 操作，并断开与客户端的连接，从而关闭 TCP 连接。
-
-虽然客户端在断开连接前发出 unbind 操作被认为是一种良好的做法，但如果客户端在未解除绑定的情况下断开连接，服务器实现必须表现得正确。
+Unbind 操作用于结束 LDAP 会话。它不携带参数，也没有对应的普通响应消息；客户端发送 UnbindRequest 后，不应继续在该会话上发送 LDAP 操作。服务器据此结束会话并关闭相应传输连接。客户端若直接断开 TCP 而未发送 Unbind，服务器也必须能够处理连接异常终止。
 
 ###### 放弃操作
 
-放弃操作只有一个参数：要放弃的 LDAP 操作的消息 ID。当客户端不再需要获取先前启动的操作的结果时，它会发出放弃操作。服务器收到放弃请求后，会终止处理与该消息 ID 对应的操作。放弃请求通常由 GUI 客户端使用，在用户取消长时间运行的搜索请求时发送。
+Abandon 操作用于请求服务器停止处理某个尚未完成的 LDAP 操作。请求中包含目标操作的 messageID；AbandonRequest 本身也有自己的 messageID。Abandon 不返回普通成功响应，且服务器可能已经发出部分结果，因此客户端仍需处理可能迟到的响应消息。该操作常用于用户取消长时间运行的搜索。
 
 请注意，客户端发出的放弃请求和服务器发送给客户端的已放弃操作的结果可能会在传输过程中相互干扰。客户端需要做好准备，接收（并丢弃）服务器仍然发送的、客户端已放弃的操作结果。但是，如果您使用的是 LDAP SDK ，则无需担心这个问题； SDK 会自动处理这些繁琐的工作。
 
 #### LDAP 安全模型
 
-我们目前已经讨论了四种 LDAP 模型中的三种。我们有一组目录条目，它们排列成一个层级结构，还有一组协议操作，允许我们对目录进行身份验证、搜索和更新。剩下的就是提供一个框架，用于保护目录中的信息免受未经授权的访问。这就是 LDAP 安全模型的目的。
+我们已经介绍了 LDAP 数据模型、协议操作和目录安全。LDAP 会话建立在面向连接的传输之上，客户端可以在同一会话中进行 Bind、Search、Modify 等操作。Bind 改变的是该会话的认证状态和授权身份；服务器再依据自身的访问控制策略决定该身份可以读取哪些条目、属性或执行哪些操作。不能把“Bind 成功”理解为自动获得目录的全部读写权限。
 
-该安全模型基于 LDAP 是一种面向连接的协议这一特性。换句话说， LDAP 客户端会打开与 LDAP 服务器的连接，并在同一连接上执行各种协议操作。在连接生命周期内的某个时刻， LDAP 客户端可能会向目录服务器进行身份验证，此时可能会被授予额外的（或更少的）权限。例如，客户端可能以特定身份进行身份验证，该身份已被授予对目录中所有条目的读/写访问权限。在进行身份验证之前，客户端的权限集是有限的（通常是目录所有用户都拥有的默认权限集）。但是，在进行身份验证之后，只要连接保持打开状态，客户端就会被授予扩展的权限。
+LDAP 协议本身没有规定所有目录服务器都必须采用同一种 ACL 数据模型。目录服务器可以使用自己的访问控制机制。Active Directory Domain Services 使用 Windows 安全描述符、DACL 和 ACE 等机制实施目录对象访问控制；其他 LDAP 服务器可能采用不同的访问控制模型。
 
 *身份验证*究竟是什么？从客户端的角度来看，它是向服务器证明客户端是特定实体的过程。换句话说，客户端声明其拥有某种身份，并提供一些凭证来证明这一声明。从服务器的角度来看，身份验证过程包括接受客户端提供的身份和凭证，并检查它们是否能够证明客户端就是其所声称的那个人。
 
-为了用具体的例子来说明这个抽象概念，我们来看看 LDAP 简单身份验证的工作原理。在*简单身份验证*中， LDAP 客户端向 LDAP 服务器提供一个 DN 和一个密码，这些信息以明文形式（未经过任何哈希或加密处理）发送给服务器。服务器会在目录中找到与客户端提供的 DN 对应的条目，并检查客户端提供的密码是否与该条目的 userPassword 属性中存储的值匹配。如果匹配，则客户端通过身份验证；如果不匹配，则身份验证操作失败，并向客户端返回一个错误代码。
+在 Simple Bind 中，LDAP 客户端提交名称和密码。若底层连接没有 TLS 等机密性保护，这些凭据会以未加密的形式传输；服务器如何将名称映射到目录账户，以及如何验证密码，由服务器实现决定。认证成功后，服务器为会话建立相应的授权身份；实际可读写的对象与属性仍由目录服务器的访问控制策略决定。
 
-对目录进行身份验证的过程称为*绑定* 。当绑定操作成功完成身份验证时，身份就会绑定到连接上。如果客户端未进行身份验证，或者在未提供任何凭据的情况下进行身份验证，则客户端将以匿名方式绑定。换句话说，服务器不知道客户端是谁，因此会授予客户端一组默认权限。通常，这组默认权限非常有限。在某些情况下，默认权限集会完全限制权限：不允许读取或搜索目录的任何部分。如何处理匿名绑定的客户端取决于目录管理员，并取决于适用于您组织的安全策略。
+还必须区分三种容易混淆的 Simple Bind 情形：
 
-许多不同类型的身份验证系统都独立于 LDAP。LDAPv2 仅支持简单身份验证，其中 DN 和密码以明文形式从客户端传输到服务器。
+- **匿名认证（Anonymous Authentication）**：名称与密码字段均为空，客户端明确请求匿名授权状态。
+- **未认证绑定（Unauthenticated Bind）**：名称非空、密码为空。RFC 4513 规定该名称仅用于跟踪或日志，不代表该名称对应的账户已经通过身份验证；服务器默认应拒绝此类请求。
+- **名称/密码认证（Name/Password Authentication）**：名称和密码均按认证方法提供，服务器验证凭据后建立相应授权状态。
 
-为了支持多种不同的身份验证方法， LDAPv3 采用了 SASL 框架。SASL 为 LDAPv3 支持多种身份验证协议提供了一种标准方法。每种身份验证系统都对应一个特定的 SASL 机制。SASL 机制是一个标识符，用于描述所支持的身份验证协议类型。
+因此，用户界面中将空密码传给 Simple Bind，可能导致客户端意外发起未认证绑定，而不是“使用该用户名进行匿名登录”。客户端应避免将空密码误当成有效密码提交。匿名会话最终能访问哪些目录内容，仍由服务器的匿名访问策略决定。
+
+LDAPv2 的认证能力较为有限，主要使用 Simple Bind。LDAPv3 则通过 Bind 操作支持 SASL，使客户端可以选择服务器支持的认证机制。SASL 机制名称只是标识认证交换方式；是否同时提供消息完整性或机密性，还取决于该机制是否协商了相应的 SASL 安全层，或连接是否使用 TLS。
 
 服务器验证客户端身份后，可以根据站点特定的策略授予额外的权限。例如，您可以制定一项策略，允许用户在通过身份验证后搜索目录，但不允许他们修改自己的目录条目。或者，您可以制定一项更宽松的策略，允许某些已通过身份验证的用户修改其条目的某些属性，而其他用户（例如您的管理人员）则可以修改任何条目的任何属性。您对访问权限的描述、授予这些权限的实体以及这些权限适用的目录条目统称为*访问控制* 。
 
@@ -1199,9 +1275,83 @@ LDAPv3 还包含一种新的绑定操作类型： SASL 绑定。SASL 是一个�
 
 当然，任何服务器都可以使用比严格要求更安全的身份验证方法。例如，支持基于密码的身份验证的服务器也可能支持 StartTLS。RFC 2829 的目的是确保任何符合 LDAPv3 标准的客户端都能以安全的方式向任何符合 LDAPv3 标准的服务器进行身份验证，而无需以明文形式发送密码。
 
+##### LDAPv3 身份验证方法：现代规范说明
+
+本书原版出版时引用的 RFC 2829 和 RFC 2830 已经被后续 LDAP 技术规范取代。阅读现代 LDAPv3 实现时，应以 RFC 4511（LDAP 协议）和 RFC 4513（认证方法与安全机制）为主要依据。
+
+RFC 4513 定义了 Simple Bind 的匿名、未认证和名称/密码认证机制，也定义了 SASL Bind 与 StartTLS 的使用方式。它不再要求所有 LDAP 服务器都实现 DIGEST-MD5。RFC 6331 后来将 DIGEST-MD5 标记为 Historic，因此旧版资料中“所有符合 LDAPv3 的服务器都必须实现 DIGEST-MD5”的说法已不适用于现代规范。
+
+在 Active Directory 环境中，客户端常通过 SASL Negotiate/GSS-SPNEGO 使用 Kerberos 或其他受支持的协商机制；也可在适当配置下使用 SASL EXTERNAL，将 TLS 客户端证书映射为授权身份。具体机制取决于 DC、客户端和安全策略。可以查询 RootDSE 的 supportedSASLMechanisms 属性了解服务器公布的 SASL 机制，但公布某种机制并不代表当前客户端一定能够成功使用它。
+
+SASL 认证交换可能需要多轮 Bind。服务器以 `saslBindInProgress` 表示协商尚未结束，后续的 BindResponse 可通过 serverSaslCreds 携带挑战，客户端再通过 BindRequest 的 credentials 字段返回响应。LDAP 消息层把这些字段视为不透明的二进制数据，不会像某些文本协议那样自动进行 Base64 转换。
+
+参考：[RFC 4513](https://www.rfc-editor.org/rfc/rfc4513.html)、[RFC 6331：Moving DIGEST-MD5 to Historic](https://www.rfc-editor.org/rfc/rfc6331.html)、[RFC 4422：Simple Authentication and Security Layer](https://www.rfc-editor.org/rfc/rfc4422.html)。
+
 ##### 访问控制模型
 
 得知 LDAP 目前尚未定义标准访问控制模型，可能会令人有些失望。但这并不意味着各个 LDAP 服务器实现都没有访问控制模型。事实上，任何商业上成功的服务器软件都必须具备这样的模型。
+
+#### 补充原理：Active Directory 的 LDAP Signing、TLS 与 Channel Binding
+
+在 AD DS 中，LDAP 的传输加密、消息完整性和认证通道绑定是不同的安全机制。它们解决的威胁不同，不能把“启用了 LDAP Signing”“使用 LDAPS”或“启用了 CBT”当成同一件事。
+
+| 连接与认证方式 | 机密性 | 消息完整性 | Channel Binding |
+| --- | --- | --- | --- |
+| TCP 389 + Simple Bind（无 TLS） | 无，密码可被读取 | 无 | 不适用 |
+| TCP 389 + SASL + Signing | 不提供加密 | 提供完整性保护 | 不适用 |
+| TCP 389 + SASL + Sealing | 提供加密 | 提供完整性保护 | 不适用 |
+| StartTLS / LDAPS + Simple Bind | TLS 提供 | TLS 提供 | 不适用 |
+| StartTLS / LDAPS + SASL（无 CBT） | TLS 提供 | TLS 提供 | 未绑定认证与 TLS 会话 |
+| StartTLS / LDAPS + SASL + CBT | TLS 提供 | TLS 提供 | 将 SASL 认证绑定到当前 TLS 会话 |
+
+**LDAP Signing 与 SASL Sealing**
+
+LDAP Signing 用于保护非 TLS SASL 会话中的消息完整性，帮助发现传输中的篡改和伪造；它本身不加密 LDAP 数据。SASL Sealing 在适用机制支持并协商后，除完整性保护外还提供机密性。二者都依赖 SASL 认证机制建立的安全材料。
+
+在 AD DS 中，若域控制器要求 LDAP Signing，会拒绝未请求签名的 SASL Bind，也会拒绝未通过 SSL/TLS 保护的 Simple Bind。对已使用 TLS 的 LDAP 会话，TLS 层本身提供完整性保护；AD DS 不允许再在该 TLS 连接上叠加 SASL 层的消息完整性或机密性保护。
+
+**StartTLS 与 LDAPS**
+
+两者都使用 TLS 保护 LDAP 流量，但 TLS 建立时机不同：
+
+- **StartTLS**：客户端先连接普通 LDAP 端口 TCP 389，再发送 ExtendedRequest，OID 为 `1.3.6.1.4.1.1466.20037`。服务器成功响应后，双方执行 TLS 握手，之后才在受保护的连接上继续 Bind、Search 和 Modify。发送 StartTLS 请求后，在收到成功响应并完成 TLS 握手前，客户端不能继续发送普通 LDAP PDU。
+- **LDAPS**：客户端直接连接 TCP 636，先完成 TLS 握手，再在 TLS 隧道中交换 LDAP 消息。全局编录对应的 LDAP/LDAPS 端口分别为 TCP 3268 和 TCP 3269。
+
+如果客户端既要建立 TLS 又要进行 Bind，RFC 4513 建议先建立 TLS，再发送 Bind，这样凭据与认证交换也能受到 TLS 保护。客户端还必须验证服务器证书链、有效期及名称是否与实际连接的 DC 主机名相符。TLS 握手成功只建立了受保护的传输层；除非使用了适用的客户端证书认证等机制，否则它不自动代表 LDAP 用户身份已经通过认证。
+
+![StartTLS 与 LDAPS 的建立顺序及安全层](./image/diagrams/ldap-security-layers.svg)
+
+**Channel Binding Token（CBT）**
+
+CBT 是 LDAP 对 Extended Protection for Authentication（EPA）的实现。它用于 TLS + SASL 会话：客户端与服务器先建立 TLS 连接，再分别根据该 TLS 会话计算 Channel Binding Token；客户端在 SASL 认证交换中提交 CBT，服务器验证它是否与当前 TLS 会话匹配。这样，攻击者即使把截获的 NTLM SASL 认证交换转发到另一条 TLS 连接，也无法通过 CBT 校验，因为两条 TLS 会话对应的绑定信息不同。
+
+CBT 只适用于 TLS 保护下的 SASL 认证。Simple Bind over TLS 不使用 CBT；使用客户端证书进行的适用证书认证也不依靠 CBT。非 TLS SASL 会话没有 TLS 通道可供绑定，应通过 LDAP Signing 或 SASL Sealing 等适用机制保护。
+
+**Windows Server 版本与默认策略**
+
+LDAP Signing 和 CBT 的默认值取决于 Windows Server 版本、部署方式及已有策略，不能把某个版本的默认值套用到所有域：
+
+| 环境 | LDAP Signing | Channel Binding |
+| --- | --- | --- |
+| Windows Server 2022 及更早版本 | 默认通常不强制服务器拒绝未签名绑定 | 默认 Never |
+| Windows Server 2025 或更高版本的新建 AD 部署 | 默认要求 LDAP Signing | 默认 When supported |
+
+Windows Server 2025 原位升级会保留已有的相关策略设置，因此应检查实际生效的 GPO 和注册表状态，而不能只根据操作系统版本推断。Channel Binding 策略值分别为 0（Never）、1（When supported）和 2（Always）；Always 会拒绝缺少有效 CBT 的适用 TLS + SASL 认证。对旧客户端启用强制要求前，应先审计兼容性。
+
+**常见审计事件**
+
+| 事件 ID | 用途 |
+| --- | --- |
+| 2886 | 提醒管理员检查域控制器 LDAP Signing 配置 |
+| 2887 | 汇总报告未签名 SASL Bind 或明文 Simple Bind |
+| 2888 | 汇总报告被服务器拒绝的不安全 Bind |
+| 2889 | 记录具体未签名 Bind 的客户端地址及身份信息 |
+| 3039 / 3074 / 3075 | 记录 CBT 校验失败、可能失败或未提供 CBT 的适用连接 |
+| 3040 / 3041 | 汇总或提醒 CBT 审计与强制策略状态 |
+
+这些事件用于识别依赖旧式连接的客户端。启用强制策略前，应先找到并修正不支持 TLS、签名或 CBT 的应用配置，而不是直接关闭域控制器的安全要求。
+
+参考：[Microsoft：LDAP Signing Overview](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/ldap-signing)、[Microsoft：LDAP Channel Binding](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/ldap-channel-binding)、[Microsoft：LDAP Session Security Settings after ADV190023](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/ldap-session-security-settings-requirements-adv190023)、[MS-ADTS：Using SSL/TLS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/2c3ea153-eff9-46a7-8614-19b677efa4e0)。
 
 ### LDIF
 
@@ -1301,7 +1451,73 @@ jpegPhoto:: /9j/4AAQSkZJRgABAAAAAQABAAD/2wBDABALDA4MChAODQ4
 
 #### LDIF 更新声明
 
-<todo>
+#### LDIF 更新声明
+
+LDIF 更新记录（Change Record）用于描述要对已有目录条目执行的操作。它不是 LDAP 网络报文本身，而是可由 ldapmodify 等工具读取的文本输入；工具解析后，会向目录服务器发送相应的 Add、Delete、Modify 或 ModifyDN 操作。
+
+一条更新记录通常以目标条目的 DN 开始，随后用 `changetype` 指明变更类型。RFC 2849 定义了四种主要类型：
+
+| changetype | 对应 LDAP 操作 | 作用 |
+| --- | --- | --- |
+| `add` | Add | 创建新的目录条目，并提供其对象类和属性 |
+| `delete` | Delete | 删除指定 DN 的条目 |
+| `modify` | Modify | 对一个已有条目的属性值执行添加、删除或替换 |
+| `modrdn` / `moddn` | ModifyDN | 修改 RDN，必要时同时移动条目到新的父条目 |
+
+**修改属性值**
+
+例如，下面的更新将电话号码替换为新值，添加一条 description，并删除整个 mobile 属性：
+
+~~~ldif
+version: 1
+dn: uid=bjensen,ou=people,dc=example,dc=com
+changetype: modify
+replace: telephoneNumber
+telephoneNumber: +1 408 555 0100
+-
+add: description
+description: On-call engineer
+-
+delete: mobile
+-
+~~~
+
+在 `changetype: modify` 记录中，每个修改块由操作名称和属性类型开始，后面列出适用的属性值。单独一行的连字符 `-` 用来结束当前修改块。多个修改块按文件中的顺序应用于同一个条目，并遵循 LDAP Modify 操作的原子性规则。
+
+- `add`：向属性增加指定值；属性尚不存在时创建该属性。
+- `delete`：删除列出的值；如果没有列出具体值，则删除整个属性。
+- `replace`：用列出的新值替换该属性原有的全部值；若没有列出新值，则删除整个属性。
+
+**删除条目**
+
+删除记录只需要 DN 和 changetype：
+
+~~~ldif
+dn: uid=olduser,ou=people,dc=example,dc=com
+changetype: delete
+~~~
+
+**重命名或移动条目**
+
+ModifyDN 更新使用 `newrdn` 指定新的相对可分辨名称，`deleteoldrdn` 决定是否删除旧 RDN 中的命名属性值；若需要移动到另一个父容器，可提供 `newsuperior`：
+
+~~~ldif
+dn: uid=bjensen,ou=people,dc=example,dc=com
+changetype: modrdn
+newrdn: uid=barbara
+deleteoldrdn: 1
+newsuperior: ou=staff,dc=example,dc=com
+~~~
+
+这条记录会将条目重命名为 `uid=barbara`，删除旧 RDN 所对应的命名属性值，并把条目移动到 `ou=staff,dc=example,dc=com`。是否允许移动、重命名及删除旧值，仍受服务器模式约束和访问控制检查。
+
+**记录与文件边界**
+
+LDIF 文件可以包含多条目录条目记录，也可以包含多条更新记录；按照 RFC 2849 的格式定义，同一个 LDIF 文件不能把条目内容记录与更新记录混合在一起。多个更新记录依次表示多个 LDAP 操作，并不意味着整个文件作为一个跨条目事务提交。某一条记录失败，也不能假设之前已经成功执行的其他记录会自动回滚。
+
+更新记录还可以使用 `control:` 行为对应的 LDAP 操作附加控制 OID、criticality 和控制值。该控制仍然是 LDAPMessage 的可选控制信息，不会改变 LDIF 文件本身是文本交换格式的性质。
+
+参考：[RFC 2849：The LDAP Data Interchange Format](https://www.rfc-editor.org/rfc/rfc2849.html)、[RFC 4511：Add、Delete、Modify 与 ModifyDN](https://www.rfc-editor.org/rfc/rfc4511.html)。
 
 
 
