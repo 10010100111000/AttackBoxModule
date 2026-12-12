@@ -40,14 +40,7 @@ HTTP/1.1 200 OK
 Server: Apache
 ~~~
 
-首页是 Apache 默认页面，没有直接链接到业务应用。结合 SNMP 返回的产品名称，检查常见的部署目录：
-
-~~~bash
-$ curl -i "http://$TARGET_IP/daloradius/"
-HTTP/1.1 403 Forbidden
-~~~
-
-403 表示服务器拒绝列出该目录，并不等同于目录不存在。继续访问应用中的 Operator 登录页面：
+首页是 Apache 默认页面，没有直接链接到业务应用。结合 SNMP 返回的产品名称，检查 daloRADIUS 的常见部署路径，并直接访问 Operator 登录页面：
 
 ~~~bash
 $ TARGET="http://$TARGET_IP"
