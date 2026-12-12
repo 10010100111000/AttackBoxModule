@@ -1,5 +1,8 @@
 ---
-summary: "运维人员使用网络诊断功能检查连通性，请核对该业务的实际运行权限。"
+category: Web Security
+tags:
+  - Command Injection
+summary: 运维人员使用网络诊断功能检查连通性，请核对该业务的实际运行权限。
 level: medium
 lab: cronos
 ---

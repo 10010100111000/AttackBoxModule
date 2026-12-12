@@ -1,20 +1,16 @@
 ---
-summary: 从网络服务侦察出发，完成真实 DNS、Web 安全和 Linux 定时任务的综合渗透测试。
+category: Linux Privilege Escalation
+tags:
+  - DNS
+  - Cron
+summary: Cronos 的业务站点、后台管理和定期维护共用一套基础设施。
 level: medium
 lab: cronos
 ---
 
-# Cronos
+Cronos 准备梳理对外业务和内部管理职责。请从分配的目标主机开始，评估业务资产、后台认证、应用运行权限与系统维护权限。
 
-## 场景
-
-一台 Linux 服务器运行着对外网络服务与业务站点。请从目标 IP 和开放端口开始，调查其对外资产、应用程序与系统权限。
-
-使用 DNS 获得的域名需要解析到实验目标 IP；如果你的环境没有自动 DNS 解析，请自行配置临时 DNS 或在 hosts 文件中添加发现的主机名。请勿直接使用其他平台的 `.htb` 域名。
-
-## 考察目标
-
-综合 Lab 有四个可独立提交的 Flag。不要求按提交顺序解锁；同一靶机也用于四道专项 Challenge。
+四项结果可以分别提交。
 
 ~~~quiz
 title: DNS Discovery

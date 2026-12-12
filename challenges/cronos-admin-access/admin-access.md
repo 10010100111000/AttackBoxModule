@@ -1,18 +1,13 @@
 ---
-summary: 测试真实 PHP/MySQL 后台的身份验证流程，获取授权页面内的目标数据。
+category: Web Security
+tags:
+  - Authentication Bypass
+summary: 管理后台的业务资料是否只向授权人员开放？
 level: medium
 lab: cronos
 ---
 
-# Admin Access
-
-## 场景
-
-通过网络服务枚举发现了一个内部管理站点。该页面使用传统 PHP 后端及数据库账户认证。
-
-## 任务
-
-调查认证边界，访问后台的业务数据并提交 Web Authentication Flag。
+Cronos 的工作人员在管理后台处理日常业务。请评估登录流程对业务资料的保护，提交 Web Authentication Flag。
 
 ~~~quiz
 title: Web Authentication Flag
