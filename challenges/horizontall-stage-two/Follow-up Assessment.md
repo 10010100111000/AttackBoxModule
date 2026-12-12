@@ -2,14 +2,12 @@
 category: Linux Privilege Escalation
 tags:
   - Insecure Deserialization
-summary: 已取得的用户级访问权限只覆盖了主机的一部分；请继续评估内部服务与本地权限边界。
+summary: Horizontall 希望核对内部应用与系统管理权限。
 level: easy
 lab: horizontall
 ---
 
-# Follow-up Assessment
-
-上一阶段的评估已经建立了用户级访问。请在同一目标实例中继续检查内部服务与本地权限边界，并保留已有的实例状态。
+Horizontall 在同一台主机上运行对外业务和内部应用。请独立评估两类应用涉及的主机权限，分别提交用户和系统管理员的 Flag。
 
 ~~~quiz
 title: 确认内部 Web 应用的监听端口
@@ -26,7 +24,7 @@ match: trim
 title: 获取 Horizontall 用户账户的 Flag
 kind: flag
 prompt: |
-  提交上一阶段取得的完整用户级 Flag。
+  提交 Horizontall 普通用户的完整 Flag。
 answer: "TTP{o7hj2vairvcsl52q}"
 match: trim
 ~~~
