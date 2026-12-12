@@ -76,13 +76,18 @@ jobs:
           assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
           assert (root / "labs/alert/flags/user.txt").read_text().strip() == flag
           challenge = (root / "challenges/alert/Blind-Review.md").read_text()
-          quiz_blocks = re.findall(r"(?ms)^~~~quiz[ \\t]*\\n.*?^~~~[ \\t]*$", challenge)
+          quiz_blocks = re.findall(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$", challenge)
           flag_blocks = [
               block for block in quiz_blocks
-              if re.search(r"(?m)^kind:[ \\t]*flag[ \\t]*$", block)
+              if re.search(r"(?m)^kind:[ \t]*flag[ \t]*$", block)
           ]
           assert len(flag_blocks) == 1, f"expected one Flag Quiz, found {len(flag_blocks)}"
-          assert re.findall(r'(?m)^answer: "([^"]+)"
+          flag_answers = [
+              answer
+              for block in flag_blocks
+              for answer in re.findall(r'(?m)^answer: "([^"]+)"$', block)
+          ]
+          assert flag_answers == [flag], f"Flag Quiz answer does not match Manifest: {flag_answers}"
           print("::add-mask::" + flag)
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               output.write(f"flag={flag}\n")
