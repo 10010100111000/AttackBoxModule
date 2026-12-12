@@ -63,3 +63,11 @@ Funnel 0.1.0；保留一台 Lab、一道 Challenge 和一枚既有 Flag。前两
 - 保持现有 0.1.0 Flag、种子、Manifest、核心服务和数据库权限不变。
 - 仅为本 review 分支启用既有隔离网络 E2E 的 push 触发，保留手动入口和只读仓库权限。既有 E2E 使用预选训练账户，能够检查已知身份的完整连接链，但不能证明从候选名单独立发现有效身份或覆盖 Password Spraying。以新运行实际结论为准，不将提交当作运行通过。
 - 当前人工验收仍为 not_reviewed；完整玩家路径中账户发现与完整教学操作证据尚未闭环。没有新增隧道排他性要求。
+
+## 第六次修订：核对现有网络验收与补充教学检查
+
+- 提交 `7341c3f829bf8a9d8ec580b8ab90ad9b13d0fd73` 的 [工程 CI #48905459029](https://github.com/10010100111000/AttackBoxModule/actions/runs/48905459029) 与 [网络 E2E #48905459064](https://github.com/10010100111000/AttackBoxModule/actions/runs/48905459064) 均为 success。已读取 Job 日志：匿名 FTP、邮件/PDF、已知训练身份 SSH 登录、本地转发、真实 PostgreSQL 查询、提交 Manifest 与实际 Flag 精确比较均通过。
+- 本轮使验收脚本真实解析邮件 To 字段的五个训练账户和 PDF 策略，不再在验收脚本中硬编码默认密码；对预期训练身份增加错误凭据的负向控制、真实登录身份、普通用户监听状态、直接连接拒绝、PostgreSQL 版本及数据表检查。固定测试目标容器别名，并确认 CI Docker 网络为 internal；测试容器以非 root、移除 capabilities、禁止提权的方式运行。
+- 预期身份仍作为固定 fixture 的正向断言使用。因此，本轮不是独立选择有效身份的验收，不将其描述为 Password Spraying 实测通过。
+- 增加登录身份的客观 Question；Writeup 补齐 FTP 下载和身份核对步骤、数据库元命令与机制解释。Flag、版本 Manifest、运行服务和权限均未修改。
+- catalog 的历史网络证据更新为已实际成功的 7341c3f，人工状态保持 not_reviewed。本轮新增断言以本提交触发的 CI 结果为准。

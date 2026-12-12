@@ -72,6 +72,7 @@ jobs:
             sleep 2
           done
           test "$ready" = 1
+          test "$(docker network inspect -f '{{.Internal}}' funnel-e2e)" = true
           docker stats --no-stream funnel-target
 
       - name: Run a disposable non-root network attacker
@@ -81,6 +82,7 @@ jobs:
           set -euo pipefail
           docker build --pull --progress=plain -t ttp-funnel-attacker:e2e -f labs/funnel/tests/Dockerfile.attacker labs/funnel/tests
           docker run --rm --network funnel-e2e --user 65534:65534 \
+            --cap-drop ALL --security-opt no-new-privileges \
             --memory 192m --cpus 0.75 --pids-limit 96 \
             -e TARGET=funnel-target -e EXPECTED_FLAG \
             ttp-funnel-attacker:e2e
@@ -93,7 +95,7 @@ jobs:
           docker network rm funnel-e2e 2>/dev/null || true
           docker image rm ttp-funnel:e2e ttp-funnel-attacker:e2e 2>/dev/null || true
 
-      - name: Record legacy acceptance scope
+      - name: Record network acceptance scope
         if: success()
         run: |
-          echo "Legacy network acceptance completed. This does not validate account discovery or establish an exclusive access path. See reports/funnel/review.md." >> "$GITHUB_STEP_SUMMARY"
+          echo "Document parsing, the expected fixture identity, loopback listener, authenticated database access and committed Flag were checked. Independent identity selection and tunnel exclusivity are not asserted. See reports/funnel/review.md." >> "$GITHUB_STEP_SUMMARY"

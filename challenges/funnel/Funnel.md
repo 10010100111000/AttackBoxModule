@@ -33,6 +33,17 @@ hint: |
 ~~~
 
 ~~~quiz
+title: 确认登录账户
+kind: question
+prompt: |
+  成功登录本题 SSH 服务后，当前 Linux 账户名是什么？
+answer: "christine"
+match: trim
+hint: |
+  公开资料中的收件人不等于成功认证的用户，登录后检查当前身份。
+~~~
+
+~~~quiz
 title: 识别数据库服务
 kind: question
 prompt: |
