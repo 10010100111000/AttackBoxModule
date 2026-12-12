@@ -1625,7 +1625,7 @@ OID 的编号方式与类的继承关系无关。为一组对象分配编号，�
 
 ### 5.2. 属性（attributeSchema 对象）
 
-类信息作为名为 `classSchema` 的类的实例存储在 Active Directory 中,同样,属性由名为 `attributeSchema` 的类的实例来表示。与所有对象一样,`attributeSchema` 类包含若干属性,在指定新实例时可以设置这些属性。`attributeSchema` 类从名为 `top` 的类继承属性。不过,`top` 的大多数属性在此并不相关。`attributeSchema` 类的所有属性均已在此[站点](http://bit.ly/Y1LQie)中记录。
+Active Directory 使用 `classSchema` 类的实例表示对象类，使用 `attributeSchema` 类的实例表示属性定义。与其他目录对象一样，每个 `attributeSchema` 实例本身也包含一组属性，用于描述该属性的名称、语法和其他特性。`attributeSchema` 类继承自 `top` 类，但 `top` 中的大多数属性与这里的讨论无关。`attributeSchema` 类的完整属性列表可参阅[相关文档](http://bit.ly/Y1LQie)。
 
 #### 剖析一个 Active Directory 属性示例
 
@@ -1691,7 +1691,7 @@ systemFlags 是按位组合的标志。原表中的十进制 18 等于十六进�
 
 ### 5.3. 属性特性
 
-属性的若干特性对属性的使用和功能具有重大且多样的影响。在此，我们将对修改schema( Schema )时需要理解的几个属性提供更为详尽的信息。
+属性的若干特性会直接影响其存储方式、查询行为和安全处理。本节将介绍设计或修改架构（Schema）时需要理解的几个重要属性。
 
 #### 属性语法
 
@@ -1727,6 +1727,8 @@ systemFlags 是按位组合的标志。原表中的十进制 18 等于十六进�
 | UTC 时间（UTC-Time） | 2.5.5.11 | 23 | ASN.1 UTCTime 格式的时间字符串，年份使用两位数字表示。 |
 
 多数语法都可以对应到常见的编程数据类型。如果不确定新属性应该使用哪种语法，可以参考用途相近的现有属性。例如，`userPrincipalName` 的 `attributeSyntax` 为 `2.5.5.12`，`oMSyntax` 为 `64`，因此它保存的是 Unicode 字符串。
+
+`UTC-Time`（OM 语法 23）和 `Generalized-Time`（OM 语法 24）都是 ASN.1 时间字符串格式：前者使用两位数年份，后者使用四位数年份。Microsoft 对新建的时间属性建议使用 `Generalized-Time`。参见 [Microsoft Learn：ADSI Attribute Syntax](https://learn.microsoft.com/en-us/windows/win32/adsi/adsi-attribute-syntax) 和 [String(Generalized-Time) syntax](https://learn.microsoft.com/en-us/windows/win32/adschema/s-string-generalized-time)。
 
 #### systemFlags
 
@@ -1779,20 +1781,20 @@ systemFlags 是按位组合的标志。原表中的十进制 18 等于十六进�
 
 ##### 构造属性( Constructed Attributes )
 
-大多数属性直接存储在 Active Directory 数据库中。构造属性则例外，它们由目录服务( Directory Service )处理，以提供特殊功能。这种功能涵盖的范围很广，从大致告知某容器类型对象下直接包含多少对象（`msDS-Approx-Immed-Subordinates`），到告知在给定对象下可实例化的对象类型（`possibleInferiors`），再到告知对给定对象拥有写入访问权限的属性（`allowedAttributesEffective`），以及许多其他内容。这些属性因其特殊性，有一些规则需要了解：
+大多数 Active Directory 属性的值直接存储在目录数据库中。构造属性（Constructed Attribute）则不同：目录服务会根据目录状态和查询上下文动态计算其值，以提供特定功能。例如，`msDS-Approx-Immed-Subordinates` 用于估算容器对象的直接子对象数量；`possibleInferiors` 列出给定对象下允许创建的对象类型；`allowedAttributesEffective` 则反映当前主体对对象具有写入权限的属性。使用构造属性时，需要注意以下限制：
 
-- 构造属性不会被复制。它们由每个目录实例分别构造。
+- 构造属性的值不会作为普通属性值复制；每台域控制器会根据本地目录状态分别计算。
 - 构造属性不能用于服务器端排序( Server-Side Sorting )。
-- 构造属性通常不能用于查询。`aNR` 属性在此是例外，因为它用于构造特殊的模糊名称解析( Ambiguous Name Resolution ,ANR )查询。ANR 在模糊名称解析一节中有所介绍。
-- 在某些情况下，由于构造属性的计算开销，可能需要使用基本范围查询( Base Scope Query )来检索某些构造属性；例如，`tokenGroups` 只能通过基本范围查询返回。
+- 通常不能在 LDAP 搜索过滤器中直接使用构造属性。`anr` 是一个特殊例外，它会触发模糊名称解析（Ambiguous Name Resolution，ANR）查询；本章后文将进一步介绍 ANR。
+- 某些构造属性的计算开销较高，或只在特定查询范围内返回，因此必须使用基本范围查询（Base Scope Query）读取。例如，`tokenGroups` 需要通过针对单个对象的基本范围查询获取。
 
 ##### 类别 1 对象( Category 1 Objects )
 
-类别 1 对象是活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS )或 Active Directory 附带的属性和类的子集。它们使用特殊的位标志进行标记，以便 Microsoft 可以跟踪它们，并防止它们受到某些类型的修改。
+类别 1 对象（Category 1 Object）是随 Active Directory 或 Active Directory Lightweight Directory Services（AD LDS）默认架构提供的一组类和属性。它们通过特定的架构标志进行标记，使 Microsoft 能够识别这些基础架构定义，并限制某些类型的修改。
 
 #### schemaFlagsEx
 
-`schemaFlagsEx` 属性自 Windows 2000 起便已存在，但直至 Windows Server 2008 才得以启用。该属性旨在容纳用于进一步定义属性特性的标志位。目前该位掩码中仅实现了一个标志，详情见表 5-5。
+`schemaFlagsEx` 属性从 Windows 2000 起便已存在，但直到 Windows Server 2008 才开始实际使用。该属性用于保存进一步描述架构属性特性的标志位。目前，此位掩码只定义了一个标志，见表 5-5。
 
 表 5-5. schemaFlagsEx 的值
 
@@ -1802,7 +1804,7 @@ systemFlags 是按位组合的标志。原表中的十进制 18 等于十六进�
 
 #### searchFlags
 
-`searchFlags` 属性是另一个位掩码，它最广为人知的用途是控制索引，但其作用远不止于此。顾名思义，`searchFlags` 与 `systemFlags` 类似，都是一系列位，表示应如何处理属性。与 `systemFlags` 不同，`searchFlags` 仅在schema属性定义上设置。有关所有值，请参见 表 5-6。
+`searchFlags` 是另一个位掩码。它最常见的用途是控制属性索引，但还可以指定其他属性处理行为。与 `systemFlags` 一样，`searchFlags` 由多个标志位组成；不同之处在于，它设置在 `attributeSchema` 定义上，用于描述相应属性的处理方式。各标志位见表 5-6。
 
 
 
@@ -1823,29 +1825,29 @@ systemFlags 是按位组合的标志。原表中的十进制 18 等于十六进�
 
 ##### 索引属性( Indexed Attributes )
 
-属性索引( Attribute Indexing )可用于提升查询性能。当对属性编制索引时，其值会按排序顺序放入一个特殊表中，这样使用该属性的查询只需查看目录中所有信息的一个子集即可完成。所创建索引的类型可以通过在 `searchFlags` 属性中配置的其他位标志进行修改。关于索引，有几点需要了解：
+属性索引（Attribute Indexing）可以提高 LDAP 查询性能。启用索引后，目录服务会为属性值维护专门的索引结构，使查询能够缩小需要检查的对象范围，而不必扫描整个目录。索引类型还可以通过 `searchFlags` 中的其他标志位进行调整。使用索引时，需要注意以下几点：
 
-- 对索引属性执行按位操作的查询会降低索引的效用。按位操作无法直接在索引表中查找，必须枚举并测试索引中的整个值集。按位查询是指查询位掩码的查询（例如 `systemFlags` 或 `userAccountControl` 属性）。
+- 对索引属性执行按位匹配的查询，通常无法直接利用普通属性值索引。目录服务需要检查候选值中的标志位，因此可能仍需枚举大量对象。例如，针对 `systemFlags` 或 `userAccountControl` 等位掩码属性进行按位 LDAP 匹配时，就可能出现这种情况。
 
-- 包含对索引属性进行逻辑非（NOT）的查询会使索引无法用于该部分查询。对属性进行逻辑非操作需要枚举搜索范围内的所有对象，以确定哪些对象不具有该属性，或者哪些对象应用了不允许受信者查看属性值的权限。
+- 对索引属性使用逻辑非（NOT）条件，通常会使该条件无法有效利用索引。为了确定哪些对象不满足指定条件，目录服务可能需要检查搜索范围内的大量对象。
 
-- 链接属性( Linked Attribute )是隐式索引的。如果修改该标志，由于隐式索引行为，将不会产生任何效果。
+- 链接属性（Linked Attribute）具有隐式索引行为，因此单独修改该标志通常不会改变其索引方式。
 
 - 人们常认为，对于具有多值或非唯一值的属性，无法构建索引或索引无法很好地工作。这种观点是错误的。在最初的 Active Directory 测试版中，曾对多值和非唯一值存在顾虑，但围绕这些问题已经得到解决。这个话题最常针对 `objectClass` 属性提出，并被说成是 Microsoft 在 Windows Server 2008 之前默认不对该属性编制索引的原因。
 
   如果在林( Forest )中安装了 Exchange Server 2007 schema扩展( Schema Extension )，则 `objectClass` 会作为此schema扩展的一部分编制索引。
 
-Windows Server 2008 及更高版本的域控制器( Domain Controller ,DC)会实现一种特殊行为：无论 Active Directory 中的 `searchFlags` 设置如何，默认都会为 `objectClass` 建立索引。请注意，这被视为一种特殊行为，因为一旦导入 Windows Server 2008 或更高版本的schema扩展( Schema Extension )，该属性在 Windows 2000 或 Windows Server 2003 域控制器上不会建立索引；但是，在任何更高版本的 DC 上，该属性都会建立索引。这可能会导致随机选择域控制器使用的应用程序出现性能差异。你可以考虑在应用 Windows Server 2008 或更高版本的schema更新时为 `objectClass` 建立索引，这样在引入更高版本的域控制器后，整个企业中就会获得一致的 LDAP 查询体验。
+Windows Server 2008 及更高版本的域控制器（Domain Controller，DC）对 `objectClass` 采用了特殊的索引处理方式。即使 `searchFlags` 中没有显式设置普通索引标志，这些版本的 DC 也会为 `objectClass` 建立索引。较旧的 Windows 2000 或 Windows Server 2003 DC 不一定具有相同的行为，因此在混合版本环境中，应用程序连接到不同 DC 时，查询性能可能出现差异。规划架构更新和 DC 升级时，应考虑这种版本差异。
 
-虽然为属性建立索引通常可以显著提高 LDAP 查询性能，但务必认识到索引也会占用磁盘空间。为目录对象中很大比例都填充了值的属性添加索引，可能会占用大量磁盘空间。
+为属性建立索引通常可以提高 LDAP 查询性能，但索引也会占用额外的磁盘空间。尤其是当某个属性在大量目录对象上都有值时，其索引可能显著增加数据库体积。
 
-生成索引期间，域控制器性能也会受到影响。索引数据不会复制，因此林( Forest )中的每个域控制器在检测到必须创建新的属性索引时，都必须构建自己的索引副本。创建索引的速度取决于必须建立索引的数据量，以及域控制器运行所在的硬件。
+生成索引也会消耗域控制器的 CPU、磁盘 I/O 和内存资源。索引本身不会作为普通目录数据进行复制，因此林中的每台 DC 都需要根据本地数据库独立构建相应索引。构建时间取决于待索引的数据量以及域控制器的硬件性能。
 
-Windows Server 2012 DC 支持*延迟索引( Deferred Indexing )*这一概念。启用延迟索引后，DC 不会立即开始索引生成过程，而是直到其重新启动或发出 `UpdateSchemaNow` LDAP 请求时才会生成索引。若要启用延迟索引，必须修改林的 `dsHeuristics` 值，使第 19 个字节等于 `1`。有关编辑 `dsHeuristics` 属性的更多信息，请参阅第 16 章。
+Windows Server 2012 的 DC 支持*延迟索引（Deferred Indexing）*。启用该功能后，DC 不会立即构建新索引，而是在重新启动或收到 `UpdateSchemaNow` LDAP 请求时再执行索引生成。要启用延迟索引，需要修改林范围的 `dsHeuristics` 值，将第 19 个字符设置为 `1`。有关 `dsHeuristics` 的修改方法，请参阅第 16 章。
 
 ##### 模糊名称解析( Ambiguous name resolution ,ANR )
 
-*模糊名称解析*(ANR) 用于通讯簿查找。它允许将单个小型查询扩展为搜索管理员希望搜索的任意多个字段，这样用户只需输入一条信息，就有望找到与其感兴趣的值相关的所有可能“命中项”。当提交诸如 `(anr=Joe Richards)` 这样的 ANR 查询时，活动目录查询处理器( Active Directory Query Processor ) 会将这个简单筛选器扩展为更复杂的 OR 通配符筛选器，其中包含所有标记为 ANR 集的一部分的属性。在安装了 Exchange Server 2010 的 Windows Server 2012 Active Directory 上，指定的筛选器会将这个简单查询扩展为：
+*模糊名称解析*（Ambiguous Name Resolution，ANR）常用于通讯簿搜索。它允许客户端提交一个较简单的查询，由 Active Directory 将其扩展为针对多个属性的组合搜索。这样，用户只需输入姓名或其他部分信息，就可能找到与该信息匹配的目录对象。例如，提交 `(anr=Joe Richards)` 时，目录查询处理器会将该条件扩展为包含多个 ANR 属性的 OR 查询，并在适用字段上使用前缀匹配。在安装了 Exchange Server 2010 的 Windows Server 2012 Active Directory 环境中，该查询可能扩展为：
 
 
 
@@ -1880,51 +1882,51 @@ Windows Server 2012 DC 支持*延迟索引( Deferred Indexing )*这一概念。�
 ```
 
 
-如你所见，一个非常简单的查询可以迅速扩展成一个非常大的查询。因此，应避免添加额外的 ANR 属性。
+由此可见，一个简短的 ANR 查询可能被扩展为包含许多条件的 LDAP 过滤器。因此，向 ANR 属性集添加自定义属性前，应评估查询规模和对通讯簿搜索性能的影响。
 
 
 
 ##### 在墓碑( tombstone )中保留属性
 
-对象被删除（亦称*墓碑化*( tombstoned )）时保留的属性，是通过 `searchFlags` 设置与一些硬编码的内部功能共同配置的。*保留在墓碑中*( preserve on tombstone ) 的 `searchFlags` 设置可由管理员配置，因此他们可以选择向墓碑对象上保留的内容中添加更多属性。允许目录在墓碑对象上保留的属性越多，在对象重新激活后必须通过其他方式恢复的属性就越少。但是，如果你的林启用了活动目录回收站( Active Directory Recycle Bin )，则在墓碑上保留额外值就没有意义，因为一旦启用回收站，就无法重新激活墓碑。
+对象删除并转换为墓碑（Tombstone）时，哪些属性值会被保留，取决于 `searchFlags` 中的相应设置以及目录服务内部定义的保留规则。管理员可以通过“在墓碑中保留”（Preserve on Tombstone）标志，指定额外需要保留的属性。墓碑中保留的属性越多，后续恢复对象时需要从其他来源重建的数据就越少。不过，启用 Active Directory 回收站后，对象会先进入可恢复的已删除对象状态；此时不应将回收站对象与传统墓碑的属性保留机制混为一谈。
 
-遗憾的是，即使设置了正确的 `searchFlags` 位，也并非所有属性都能成功添加到墓碑中。最明显的例子是链接属性( linked attributes )，例如组成员身份。目录对链接属性的处理方式不同，因此无法强制保留它们。如果将链接属性配置为要保留，Active Directory 将直接忽略该设置。
+即使设置了正确的 `searchFlags` 标志，也并非所有属性都能保留在墓碑中。链接属性（Linked Attribute），例如组成员关系，具有不同的存储和复制机制，不能通过该标志强制保留。如果对链接属性设置了墓碑保留标志，Active Directory 会忽略这一设置。
 
 有关墓碑和活动目录回收站的详细信息，请参阅第 18 章。
 
 ##### 子树索引( Subtree Index )
 
-创建此索引可以显著提高使用特定属性作为排序键的任何虚拟列表视图( Virtual List View ,VLV )操作的效率。它还能防止一个常见故障，该故障会导致 VLV 查询在较大的目录中因“关键扩展不可用”错误而终止。默认情况下，处理 VLV 查询时，目录会执行查询并将结果集存储在一个称为“临时表”的特殊内部表中，以便进行排序。该表的大小可变，但不得超过默认查询策略中`MaxTempTableSize`设置所指定的值。默认情况下，该设置的值为10,000条记录。如果查询结果集超出当前临时表的大小，您将收到“关键扩展不可用”错误，而不是结果。启用子树容器索引可使 AD 避免使用临时表，从而显著提高性能并避免超出临时表大小的问题。
+子树索引可以提高以特定属性排序的虚拟列表视图（Virtual List View，VLV）查询效率，也有助于避免大型目录中常见的“关键扩展不可用”（Critical Extension Unavailable）错误。默认情况下，目录服务执行 VLV 查询后，会将结果集放入内部临时表，再进行排序。临时表的大小受查询策略中的 `MaxTempTableSize` 限制，默认值为 10,000 条记录。如果结果集超过该限制，查询就可能失败并返回上述错误。启用子树索引后，AD 可以减少对临时表的依赖，从而改善性能并降低触发该限制的可能性。
 
 ##### 元组索引( Tuple Index )
 
-创建索引时，它会针对直接查找以及(如果属性语法支持)尾部通配符(例如`(name=joe*)`)进行优化。如果使用中间查询——即在字符串末尾以外的任何位置使用通配符的查询，例如`(name=*oe)`——性能往往不太理想。通常情况下，这没有问题，但在某些重要应用程序因中间查询性能不佳而受到严重影响的情况下，您可以考虑为该属性启用元组索引。这与启用普通索引类似；您只需在属性的`searchFlags`掩码上启用另一位，以指定应创建元组索引。
+普通属性索引主要针对精确匹配以及属性语法支持的尾部通配符查询进行优化，例如 `(name=joe*)`。如果通配符出现在字符串开头或中间，例如 `(name=*oe)`，查询性能可能较差。若关键应用程序频繁执行此类中间匹配查询，可以考虑为该属性启用元组索引（Tuple Index）。配置方法与普通索引类似，只需在属性的 `searchFlags` 位掩码中设置相应标志。
 
-元组索引被视为一种开销较大的索引，它会使 Active Directory 数据库( *ntds.dit* )的大小比“普通”索引增加更多。此外，新属性插入性能也会受到轻微影响。对于单个属性插入，这种性能影响不会很明显，但如果一次性更新大量属性，性能影响可能会更加明显。
+元组索引的开销通常高于普通索引，会使 Active Directory 数据库（`ntds.dit`）增长更多。此外，写入或更新属性值时也需要维护相应索引，因此会带来一定的性能成本。单次更新的影响可能不明显，但批量写入大量属性时，额外开销会更加突出。
 
 ##### 机密性
 
-Windows Server 2003 Service Pack 1 为 `searchFlags` 属性定义了一个新位：机密属性( Confidential Attribute )标志。任何启用了此标志的属性，若要由受信者( Trustee )查看，都需要两项权限（*受信者*是被授予权限的安全主体( Security Principal )）：受信者需要对该属性具有读取属性( Read Property )和控制访问( Control Access )权限。此功能主要用于保护敏感的用户属性，例如社会安全号码( Social Security Number ,SSN)和其他个人信息。默认情况下，只有管理员( Administrators )和帐户操作员( Account Operators )对所有用户对象拥有完全控制权限，这意味着他们能够查看任何机密属性。任何其他对用户对象拥有完全控制权限的人也将能够查看机密数据，因此，这是不应在目录中授予不必要权限的又一个原因。如果域中的域控制器( Domain Controller ,DC )（或者林中的全局编录( Global Catalog ,GC )，如果你处理的是部分属性集( Partial Attribute Set ,PAS )中的属性）未运行 Windows Server 2003 Service Pack 1 或更高版本，那么任何标记为机密的属性在这些域控制器或全局编录上仍可在没有特殊访问权限的情况下查看。
+Windows Server 2003 Service Pack 1 为 `searchFlags` 增加了机密属性（Confidential Attribute）标志。启用该标志后，主体若要读取该属性，除了需要读取属性（Read Property）权限，还必须拥有相应的控制访问（Control Access）权限。此功能主要用于保护敏感用户信息，例如社会安全号码（Social Security Number，SSN）及其他个人数据。默认情况下，Administrators 和 Account Operators 等高权限组对用户对象具有广泛权限，因此仍可能读取机密属性。任何其他拥有相应完全控制权限的主体也可能读取这些数据，这再次说明不应随意授予目录对象过宽的权限。还需注意，未运行 Windows Server 2003 SP1 或更高版本的 DC，以及林中处理部分属性集（Partial Attribute Set，PAS）的旧版 GC，可能不会按预期执行机密属性访问检查。
 
-机密属性功能是作为针对 Active Directory 当前安全模型中存在的问题的一种变通方法而添加的。遗憾的是，Active Directory 中的对象上存在大量显式的读取属性授予权限，这些权限极难覆盖。借助这个新标志，即使存在所有默认授予权限，你也可以介入并快速拒绝对某个属性的访问。
+机密属性功能是为弥补 Active Directory 原有访问控制模型中的某些限制而引入的。目录对象上可能存在大量显式的读取属性授予 ACE，逐一调整这些权限既困难又容易出错。通过机密属性标志，管理员可以在保留现有 ACL 结构的同时，为特定属性增加额外的读取条件。
 
-这项新功能在 Active Directory 社区中受到热烈欢迎，直到管理员开始意识到，Microsoft 有意限制了该功能的适用范围，不允许将类别 1 属性( Category 1 Attribute )设置为机密。类别 1 属性是默认 AD schema( Schema )中定义的许多属性，而该属性列表中包含许多你可能希望设为机密的属性，例如电话号码、地址、员工 ID 等。其意图似乎只是为 AD 管理员提供一种方法，以便更好地保护他们通过schema扩展( Schema Extension )添加到目录中的自定义属性。对于坚持使用默认schema的公司来说，这一限制极大地降低了此功能的实用性。
+机密属性功能受到一项重要限制：类别 1 属性（Category 1 Attribute）不能通过该标志设置为机密。类别 1 属性属于默认 AD 架构中的基础属性，其中也包括电话号码、地址和员工 ID 等组织可能希望保护的信息。该功能主要用于保护通过架构扩展添加的自定义属性，因此对于只使用默认架构的组织，其适用范围会受到限制。
 
 > **警告**：严禁修改 `searchFlags` 以在 Category 1 属性上启用机密性。如果尝试更改这些属性之一的 `searchFlags` 以设置机密标志，将收到错误消息。
 
-所有活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS) 基本schema对象上的默认安全描述符配置为没有显式访问控制项( Access Control Entries ,ACEs)。结果是，在对象实例化时，对象上几乎没有显式的读取属性( Read Property ) 授予权限，这意味着您可以更轻松地使用继承的拒绝权限来保护属性，而无需依赖机密属性功能。
+AD LDS 默认架构对象的安全描述符通常不包含大量显式的读取属性授予 ACE。因此，实例化对象后，属性访问更多依赖继承的权限设置。管理员可以利用这一特点，通过适当的继承拒绝 ACE 保护属性，而不必完全依赖机密属性标志。
 
-接下来，我们需要讨论 Microsoft 从 Windows Server 2003 Service Pack 1 开始提供的用于管理对机密属性访问的工具。答案很简单：*无*。为了授予受信者查看对象上特定机密属性的能力，需要将具有针对该特定属性的控制访问( Control Access ) 权限的授予 ACE 添加到对象的访问控制列表( Access Control List ,ACL) 中。
+接下来需要讨论如何管理对机密属性的访问。遗憾的是，Microsoft 并未提供专门用于配置这类权限的独立管理工具。若要允许某个主体读取对象上的特定机密属性，需要在对象的访问控制列表（Access Control List，ACL）中添加相应的授予 ACE，并为该主体授予针对该属性的控制访问（Control Access）权限。
 
-可用于分配权限的图形用户界面( Graphical User Interface ,GUI) 工具不仅无法分配此类型的权限，而且即使其他工具授予了该权限，它们也无法显示该权限。命令行工具 *dsacls.exe* 只是稍好一些；它可以显示权限，但无法授予权限。GUI 和 *dsacls.exe* 工具能做到的最好的事情是为对象分配完全控制，或者为对象分配 *所有* 控制访问权限，但如果您希望仅授予完成工作所需的最小权限，那么这两种方法都不是最佳选择。
+常见的图形用户界面（Graphical User Interface，GUI）工具既不能直接授予这种细粒度权限，也无法完整显示由其他工具设置的权限。命令行工具 `dsacls.exe` 稍有不同：它可以显示部分权限信息，但不能方便地创建所需的属性级控制访问 ACE。通过 GUI 或 `dsacls.exe` 授予对象完全控制或所有控制访问权限，虽然可以绕过配置困难，却违反最小权限原则，并不适合作为常规方案。
 
-Windows Server 2008（及更高版本）的远程服务器管理工具( Remote Server Administration Tools ,RSAT) 附带的 LDP 版本能够正确修改 ACL，是管理对机密属性访问的最佳方式。即使您的林未运行 Windows Server 2008 或更高版本，您也可以使用此版本的 LDP。有关修改对象 ACL 的详细信息，请参阅 第 16 章。
+Windows Server 2008 及更高版本的远程服务器管理工具（Remote Server Administration Tools，RSAT）所附带的 LDP 版本能够正确修改 ACL，因此可用于配置机密属性的访问权限。即使林中的 DC 运行较旧版本的 Windows Server，也可以从管理工作站使用相应版本的 LDP。有关修改对象 ACL 的详细信息，请参阅第 16 章。
 
 ##### 属性更改审核
 
-从 Windows Server 2008 开始,相较于其早期版本,审核基础结构已进行了大幅更新。在 Windows 2000 和 Windows Server 2003 中,只有一项域范围的目录服务审核设置,称为“审核目录服务访问”。启用此设置后,所有目录服务审核事件都将被启用。在繁忙环境中,这样做的后果是事件日志中产生大量安全审核流量,以至于很容易变得难以管理,因此启用该设置并不切实际。
+从 Windows Server 2008 开始，目录服务审核机制相较早期版本有了较大改进。在 Windows 2000 和 Windows Server 2003 中，目录服务审核主要由一项域范围的策略“审核目录服务访问”控制。启用后，系统会记录大量目录服务访问事件。在繁忙环境中，这可能导致安全日志迅速增长，使审计结果难以管理，因此很难有选择地启用所需事件。
 
-Windows Server 2008 及更高版本的域控制器( Domain Controller ,DC)将目录服务审核划分为四个子类别:
+Windows Server 2008 及更高版本的域控制器（Domain Controller，DC）将目录服务审核细分为四个子类别：
 
 - 目录服务访问( Directory Service Access )
 - 目录服务更改( Directory Service Changes )
@@ -1933,7 +1935,7 @@ Windows Server 2008 及更高版本的域控制器( Domain Controller ,DC)将目
 
 我们目前特别关注的是目录服务更改子类别。我们将在第 16 章中更详细地讨论新的审核基础结构。
 
-默认情况下,所有属性更改都会继续按*系统访问控制列表*( System Access Control List ,SACL)的要求接受审核。不过,为控制噪音,您可以在属性的 `searchFlags` 掩码上设置位 9,以禁用该属性的所有更改审核。Windows Server 2008 GUI 工具并未提供一种便于设置此位的交互式方法。有关设置此位的说明,请参阅紧接着的侧栏。
+默认情况下，属性更改是否生成审核事件仍取决于系统访问控制列表（System Access Control List，SACL）中的审核规则。为了减少日志噪声，可以在属性的 `searchFlags` 位掩码中设置第 9 位，禁用该属性的更改审核。Windows Server 2008 的图形管理工具没有提供便捷的交互方式来设置这一标志；具体方法见下文侧栏。
 
 控制属性更改审核
 
@@ -1965,7 +1967,7 @@ searchFlags::{{searchFlags:CLR:0x0100}}
 
 ##### 筛选属性集( Filtered Attribute Set )
 
-筛选属性集是 Windows Server 2008 Active Directory 中新增的只读域控制器( Read-Only Domain Controller ,RODC )功能的一部分。RODC 可以配置为不复制 Active Directory schema( Schema )中的某些属性。第 9 章对 RODC 进行了深入讨论;不过,我们将在此处结合筛选属性集简要讨论 RODC。
+筛选属性集（Filtered Attribute Set）是 Windows Server 2008 引入的只读域控制器（Read-Only Domain Controller，RODC）安全机制之一。管理员可以配置 RODC，使其不复制 Active Directory 架构中指定的某些属性。第 9 章将详细介绍 RODC；这里先结合筛选属性集说明相关概念。
 
 RODC 的设计理念是:默认情况下,运行 RODC 的服务器被视为已遭入侵。因此,有些属性我们可能不希望存储在 RODC 上,因为它们可能包含敏感信息。例如,包含应用程序特定机密的schema扩展、社会安全号码等机密数据,等等。
 
@@ -1975,9 +1977,9 @@ RODC 的设计理念是:默认情况下,运行 RODC 的服务器被视为已遭�
 
 #### 属性集与 attributeSecurityGUID
 
-属性集( Property Set )将在第 16 章讨论 Active Directory 安全性时介绍。这里之所以提及,是因为属性集的创建、修改和标识都涉及schema分区( Schema Partition )。属性集的部分信息保存在配置容器( Configuration Container )的 `cn=extended-rights` 子容器中,其余信息则保存在schema中。
+属性集（Property Set）将在第 16 章讨论 Active Directory 权限时详细介绍。这里先说明，它的定义和成员关系涉及配置命名上下文与架构命名上下文。属性集的部分信息保存在配置容器（Configuration Container）的 `cn=extended-rights` 子容器中，其他关联信息则保存在架构中。
 
-属性集在 `cn=extended-rights` 子容器中定义为 `controlAccessRight` 对象。`controlAccessRight` 对象有两个属性将其与schema关联起来。第一个是 `appliesTo` 属性,第二个是 `rightsGuid`。`appliesTo` 属性是属性集所适用的 `classSchema` 对象的 `schemaIDGUID` 属性的字符串表示形式。`rightsGuid` 则是标记在 `attributeSchema` 对象的 `attributeSecurityGUID` 属性上的二进制 GUID 的字符串表示形式,用于将这些对象标识为该属性集的成员。
+属性集在 `cn=extended-rights` 容器中以 `controlAccessRight` 对象表示。该对象通过两个属性与架构定义建立关联：`appliesTo` 和 `rightsGuid`。`appliesTo` 保存适用对象类的 `schemaIDGUID` 字符串；`rightsGuid` 则对应属性集的 GUID。属于该属性集的 `attributeSchema` 对象，会在 `attributeSecurityGUID` 属性中保存相应的 GUID，以标识其成员身份。
 
 #### 链接属性
 
@@ -1985,7 +1987,7 @@ RODC 的设计理念是:默认情况下,运行 RODC 的服务器被视为已遭�
 
 两个 `attributeSchema` 对象通过各自的 `linkID` 建立配对关系。链接 ID 在架构中必须唯一。正向链接使用正偶数，反向链接使用该正向链接 ID 加一所得的正奇数。链接关系必须在首次定义属性时建立。
 
-虽然理论上可以自行分配一对不冲突的 `linkID`，但强烈建议让目录服务自动分配。自动分配方式不适用于需要兼容 Windows 2000 的架构扩展；原书给出的历史做法是通过 [schemreg@microsoft.com](mailto:schemreg@microsoft.com) 申请唯一的链接 ID。
+虽然理论上可以自行分配一对不冲突的 `linkID`，但更稳妥的做法是让目录服务自动分配。需要兼容 Windows 2000 的旧式架构扩展时，自动分配方式可能不适用；原书记录的历史流程是通过 [schemreg@microsoft.com](mailto:schemreg@microsoft.com) 申请唯一的链接 ID。该邮箱属于原书出版时期的联系信息，实际操作前应确认当前申请流程是否仍然有效。
 
 为了自动生成链接 ID 对，您必须遵循以下四个步骤：
 
