@@ -27,7 +27,7 @@ hint: 登录目标主机后检查 sudo 允许执行的命令，留意程序的�
 title: Root Flag
 kind: flag
 prompt: |
-  取得系统管理员权限，读取 \`/root/root.txt\` 并提交其中的完整 Flag。
+  取得系统管理员权限，读取 `/root/root.txt` 并提交其中的完整 Flag。
 answer: "TTP{347kuig7xm626qdx}"
 match: trim
 hint: 检查授权程序的启动参数、连接信息，以及客户端建立会话所需的数据。
