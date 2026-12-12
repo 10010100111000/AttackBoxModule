@@ -3707,9 +3707,9 @@ Windows 还支持在线身份验证协议，例如用于 Microsoft 账户和 Azu
 
 #### 登录会话与控制台会话
 
-`LsaLogonUser` 验证用户凭据后，就可以为用户创建初始令牌。但在调用 `NtCreateToken` 之前，LSA 还必须先设置与该身份验证相关的登录会话（Logon Session）。
+`LsaLogonUser` 请求本地安全机构执行登录操作。身份验证成功后，相关身份验证包和 LSA 建立登录会话（Logon Session），并构造与该会话相关的安全上下文及访问令牌。本节讨论这一过程所涉及的会话信息，而不是某一种认证协议的所有实现细节。
 
-第 4 章在介绍令牌身份验证 ID 时已经提到过登录会话。这里进一步分析登录会话包含的信息，以及它与控制台会话之间的关系。
+第 4 章介绍过访问令牌的 Authentication ID。这个局部唯一标识符（Locally Unique Identifier，LUID）用于关联令牌所代表的登录会话。一个登录会话可以对应多个令牌实例；令牌自身的 Token ID 则用于区分具体令牌对象。
 
 首先，使用 PowerShell 的 `Get-NtLogonSession` 命令查询 LSA 中当前存在的登录会话，如代码清单 12-2 所示。若要查看系统上的全部登录会话，应以管理员身份运行该命令。
 
@@ -3735,11 +3735,15 @@ LogonId           UserName                     LogonType          SessionId
 
 其余会话对应交互式账户❸。其中只有一个账户是实际通过身份验证登录的用户❹；其他账户属于系统进程，例如用户模式字体驱动程序（User-Mode Font Driver Host，UMFD）和桌面窗口管理器（Desktop Window Manager，DWM）。这里不再深入讨论这些系统进程。
 
-还要注意，当前用户对应两个登录会话。这是用户账户控制（User Account Control，UAC）令牌拆分行为造成的，第 4 章已经介绍过这一机制。稍后在“令牌创建”一节中会进一步解释，为什么 UAC 会为同一个用户创建两个登录会话。
+本例中同一个用户对应两个登录会话，与示例所展示的 UAC 登录及令牌拆分行为有关。第 4 章已介绍过 UAC；后面的令牌创建部分将结合此处输出进一步解释相关登录会话与令牌之间的关系。
 
-输出中除了标识账户的身份验证标识符（LogonId）之外，还包含一个 `SessionId`。该值表示控制台会话 ID。不要将登录会话与控制台会话混为一谈：从输出可以看出，一个控制台会话可以包含多个独立的登录会话；同一个登录会话也可能被多个控制台会话使用。
+输出同时包含 `LogonId` 与 `SessionId`。前者是认证会话的 LUID，后者表示与该登录会话记录关联的 Windows 会话编号。两者分别描述身份验证上下文和会话环境，不存在固定的一一对应关系。例如，同一交互式 Windows 会话可以包含普通用户、DWM 及其他系统组件的不同登录会话；访问令牌也具有自己的 Session ID。
 
-LSA 会记录登录会话最初关联的控制台会话 ID。代码清单 12-3 使用 `Get-NtConsoleSession` 查询当前控制台会话。
+![Logon ID、Token ID 与 Session ID](./image/diagrams/logon-id-session-id.svg)
+
+*补充示意图：示意同一交互会话中多个登录安全上下文，以及多个令牌可引用同一登录会话。编号仅用于区分关系。*
+
+LSA 登录会话信息包含与其关联的 Windows 会话编号，而不意味着所有引用该登录会话的令牌都必须处在同一个交互环境中。代码清单 12-3 使用 `Get-NtConsoleSession` 查看 Windows 会话信息。
 
 ~~~
 PS> Get-NtConsoleSession
@@ -6599,15 +6603,19 @@ Decrypted ticket with password: DBPassw0rd
 
 ## 15. 协商身份验证及其他安全包
 
-前两章介绍了 Windows 中两种主要的网络身份验证协议：NTLM 和 Kerberos。除此之外，Windows 还提供了其他安全包，用于实现不同的身份验证机制。本章将介绍其中几种安全包。
+前两章分别讨论 NTLM 和 Kerberos。Windows 还提供其他安全支持提供程序（Security Support Provider，SSP）及安全包，以支持不同的身份验证协议和安全服务。本章介绍其中几种机制，以及应用程序如何通过统一接口使用这些机制。
 
-首先，我们将详细介绍应用程序与安全包如何通过安全支持提供程序接口（Security Support Provider Interface，SSPI），利用缓冲区交换数据。了解这些机制，有助于理解不同安全包的特殊行为。随后，我们将讨论 Negotiate 安全包，以及相对较少直接使用的 Schannel 和 CredSSP 安全包。本章还会简要介绍建立网络身份验证上下文时可以使用的其他配置选项，并讨论持有低盒令牌（Lowbox Token）的进程如何进行网络身份验证。
+首先讨论安全支持提供程序接口（Security Support Provider Interface，SSPI）与安全缓冲区的使用方式，再介绍用于选择身份验证机制的 Negotiate 安全包，以及 Schannel、CredSSP 等安全包。后续还将讨论建立网络安全上下文时的其他选项，以及 AppContainer（LowBox）令牌相关的网络身份验证限制。
 
 ### 安全缓冲区
 
-在前面的示例中，SSPI API 的使用过程看起来比较简单：客户端生成身份验证令牌并将其发送给服务器，服务器更新自己的身份验证上下文，再将响应令牌返回给客户端。双方不断重复这一过程，直至身份验证完成。然而，SSPI 所支持的网络身份验证协议较为复杂，因此这些 API 接收和返回的数据并不局限于身份验证令牌。
+SSPI 将应用程序与具体安全协议的实现分离。客户端可以调用 `InitializeSecurityContext`，服务器调用 `AcceptSecurityContext`，根据各自返回的状态及输出缓冲区继续交换协议数据，直到建立安全上下文或发生错误。应用程序负责通过相应传输协议发送需要交换的数据；SSPI 本身不是网络传输协议。不同安全包的交换次数和返回状态可能不同。
 
-用于处理身份验证上下文、加密和签名的 API，都可以接收由通用*安全缓冲区（Security Buffer）*结构组成的数组。原生 SDK 将这种结构命名为 `SecBuffer`，而 PowerShell 模块则通过 `SecurityBuffer` 类对其进行封装。每个安全缓冲区都包含用于标识数据类型的字段，以及一块具有指定大小的内存缓冲区，用来保存实际数据。可以使用 PowerShell 的 `New-LsaSecurityBuffer` 命令创建安全缓冲区，并指定其类型和内容：
+![SSPI：客户端与服务端的安全上下文交换](./image/diagrams/sspi-context-exchange.svg)
+
+*补充示意图：示意一般的 SSPI 令牌交换；应用负责传输，安全包决定所需消息和返回状态，协议轮数并不固定。*
+
+用于建立安全上下文、加密或签名的 SSPI 接口可以接收 `SecBuffer` 结构组成的数组，并通过 `SecBufferDesc` 描述这些缓冲区。每个 `SecBuffer` 包含缓冲区类型、长度以及指向数据的指针。原书使用的 PowerShell 模块将其封装为 `SecurityBuffer` 对象，可以通过 `New-LsaSecurityBuffer` 创建用于实验的缓冲区。
 
 
 ```
