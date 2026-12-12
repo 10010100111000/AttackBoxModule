@@ -4,7 +4,7 @@
 
 ## 开始之前
 
-1. 阅读 [Lab 制作流程](docs/LAB_PRODUCTION_PLAYBOOK.md)。进入正式题面阶段再阅读 [Challenge 编写规范](docs/CHALLENGE_AUTHORING.md)、[分类与 Tag 规范](docs/CHALLENGE_TAXONOMY.md)。复审 main 中的既有 Lab 时，使用可复制的 [既有 Lab 单台复审与修订提示词](docs/EXISTING_LAB_REVIEW_PROMPT.md)。平台 Markdown 字段以 [AttackBox 内容指南](https://github.com/10010100111000/attackbox/blob/main/docs/content-authoring.md) 与实际解析器为准。
+1. 阅读 [Lab 制作流程](docs/LAB_PRODUCTION_PLAYBOOK.md)。进入正式题面阶段再阅读 [Challenge 编写规范](docs/CHALLENGE_AUTHORING.md)、[分类与 Tag 规范](docs/CHALLENGE_TAXONOMY.md)。复审 main 中的既有 Lab 时，使用可复制的 [既有 Lab 单台自动检查与修订提示词](docs/EXISTING_LAB_REVIEW_PROMPT.md)。平台 Markdown 字段以 [AttackBox 内容指南](https://github.com/10010100111000/attackbox/blob/main/docs/content-authoring.md) 与实际解析器为准。
 2. 核对当前 `main`、本任务目标 Lab 目录、相关 PR 和 `catalog/web-curriculum.json`；历史计划不代表当前进度。每台靶机使用独立分支和独立 PR。只修改当前任务明确授权的文件；不得改动其他分支或无关靶机。
 3. **每台 Lab 开始前必须做 Source First 检索**：先找原题应用/后端项目及其准确版本，再找可复用的前端模板、组件和静态资源。分别判断哪些代码能直接复用、哪些只是 UI 模板、哪些目标特定漏洞逻辑必须自己实现；核对许可证、版本兼容和维护状态。禁止未检索就从空白开始手写整套页面。
 4. 如果文档互相矛盾：**用户当前明确要求 > 实际平台解析器/发布机制 > 本文件 > Lab 制作流程 > Challenge 编写规范 > 历史研究或规划**。冲突影响漏洞真实性、发布或资源边界时说明并求证，不私自扩大范围。
