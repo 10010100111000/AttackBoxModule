@@ -1145,7 +1145,7 @@ Active Directory 一直以来的重要卖点之一就是组策略( Group Policy 
 
 ## 第 12 章 细粒度密码策略
 
-Windows Server 2008 的 AD DS 引入了细粒度密码策略（Fine-Grained Password Policies，FGPP）。在此之前，域账户的密码策略和账户锁定策略通常只能按域统一定义。如果不同用户群体需要不同的密码要求，管理员可能需要部署自定义密码筛选器或使用额外的域。FGPP 允许在一个域内为不同用户或全局安全组设置不同的密码及锁定策略。该功能最初要求域功能级别达到 Windows Server 2008 或更高版本。
+Windows Server 2008 的 AD DS 引入了细粒度密码策略（Fine-Grained Password Policies，FGPP）。此前，域账户的密码和锁定策略通常只能按域统一配置；如果需要针对不同用户群体实施差异化要求，管理员往往需要借助自定义密码筛选器或额外的域。FGPP 允许一个域内的不同用户或全局安全组采用不同的密码与账户锁定策略。协议层面的最低域功能级别为 Windows Server 2008；现代受支持 Windows Server 环境还应满足相应部署和管理工具的要求。
 
 ### 12.1. 了解密码设置对象
 
@@ -1159,7 +1159,7 @@ FGPP 由支持相应功能的域控制器计算并实施。Windows Server 2008 �
 
 ### 12.2. 细粒度密码策略的应用场景
 
-在没有 FGPP 的环境中，域密码和账户锁定策略由域级配置统一确定。PSO 可以为指定用户群体覆盖其中的密码及锁定设置。Kerberos 策略并不包含在 PSO 中，仍需要通过域级配置进行管理。
+在没有 FGPP 的环境中，域密码和账户锁定策略由域级配置统一确定。PSO 可以为符合条件的域用户覆盖域默认密码与锁定策略。PSO 不包含 Kerberos 策略；票据有效期等域级 Kerberos 策略需要独立管理，不能通过为某个用户分配 PSO 改变。
 
 > **注意**：如果您的域中使用了一个或多个自定义密码筛选器，您可以在细粒度密码策略之外继续使用这些筛选器。
 
@@ -1175,11 +1175,30 @@ PSO 的各项设置对应 `msDS-PasswordSettings` 架构类的属性，该类随
 | `msDS-PasswordHistoryLength`               | 活动目录( Active Directory )中存储的历史密码数量            |
 | `msDS-PasswordComplexityEnabled`           | 切换密码复杂性检查                                           |
 | `msDS-MinimumPasswordLength`               | 密码的最小长度                                               |
-| `msDS-MinimumPasswordAge`                  | 密码可以重置之前的最小时间间隔                               |
-| `msDS-MaximumPasswordAge`                  | 密码必须重置之前的最大有效期                                 |
+| `msDS-MinimumPasswordAge`                  | 普通密码变更前必须满足的最短使用期限 |
+| `msDS-MaximumPasswordAge`                  | 密码允许使用的最长有效期；适用账户例外另行判断 |
 | `msDS-LockoutThreshold`                    | 触发锁定所需的失败登录尝试次数                               |
-| `msDS-LockoutDuration`                     | 锁定账户的分钟数                                             |
-| `msDS-LockoutObservationWindow`            | 维持锁定阈值的时间窗口                                       |
+| `msDS-LockoutDuration`                     | 锁定持续时间（管理工具常以分钟显示） |
+| `msDS-LockoutObservationWindow`            | 失败计数的观察及重置间隔 |
+
+#### 补充原理：域默认策略、PSO 与本地账户策略
+
+域账户与成员计算机的本地账户分别由 AD DS 和本地 SAM 管理。二者虽然可以使用同一组策略管理界面配置安全设置，却不是同一个密码策略作用域。
+
+| 策略或数据 | 主要职责 |
+| --- | --- |
+| 链接于域根的有效账户策略 GPO | 配置域范围的默认密码、锁定及 Kerberos 策略 |
+| 域 NC 根对象的 minPwdLength、maxPwdAge、lockoutThreshold 等属性 | 表达域默认密码和锁定策略的实际目录状态 |
+| msDS-PasswordSettings（PSO） | 为符合条件的域用户提供一套完整的密码及锁定策略 |
+| 成员机的本地账户策略 | 约束本机 SAM 账户，包括由适用计算机 GPO 配置的本地设置 |
+
+Default Domain Policy 是常用的域默认账户策略管理位置，但有效的域级策略不等于这个固定名称的 GPO 文件。其他链接至域根且具有适当优先级的账户策略也可能参与配置。对域控制器而言，真正执行密码更新约束的是目录服务及其适用的有效策略。下级 OU 中的账户策略可以影响其成员计算机的本地账户，但不会因此为该 OU 中的域用户创建独立的域密码策略。
+
+例如，Alice 的域账户属于 HR OU，而 PC01 位于 Workstations OU。PC01 上的本地账户 Alice 与域账户 Alice 即使同名，也具有不同的安全主体身份。Workstations OU 中配置的本地密码要求不能代替域 DC 对域 Alice 执行的密码策略。需要为域 Alice 定义例外时，应使用适用的 PSO，而不是把账户密码策略 GPO 链接到用户 OU。
+
+原书的 PSO 示例值仅用于演示配置方式，不代表现代生产环境的推荐密码长度、过期周期或锁定策略。选择安全策略时应结合实际身份验证方式、组织安全要求和恢复流程，不应直接照搬历史教学参数。
+
+参考：[Microsoft：Account Policies](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/account-policies)、[MS-SAMR：Password Settings Attributes for Originating Update Constraints](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-samr/6da47028-e678-475e-b015-a5a15ee98212)。
 
 #### 定义密码设置对象
 
@@ -1193,7 +1212,7 @@ PSO 的各项设置对应 `msDS-PasswordSettings` 架构类的属性，该类随
 
 PSO 可以直接应用于用户对象，也可以通过全局安全组间接应用于用户。`msDS-PSOAppliesTo` 是 PSO 上的多值正向链接属性，用于记录策略的目标用户或组。目标对象的 `msDS-PSOApplied` 反向链接属性则反映指向自身的 PSO。用户可能同时与多个 PSO 关联，因此域控制器需要计算最终生效的策略。
 
-每个 PSO 必须设置整数属性 `msDS-PasswordSettingsPrecedence`。在同一候选层级内，该数值越小，策略优先级越高。有效取值范围为 1 至 2,147,483,646，通常建议为各 PSO 分配不同的优先级。需要注意，直接应用于用户的 PSO 与通过组关联的 PSO 并不是放在同一候选集合中比较。
+每个 PSO 必须设置整数属性 msDS-PasswordSettingsPrecedence。在同一候选集合内，该值越小，优先级越高。通常为不同 PSO 分配不同的正整数，以使管理意图明确。直接关联与组关联并不是放进同一个集合后统一排序；应先确定候选集合，再比较优先级和对象 GUID。
 
 对于符合适用条件的用户，域控制器可以通过构造属性 `msDS-ResultantPSO` 返回最终生效的 PSO 的 DN。管理员也可以使用 `Get-ADUserResultantPasswordPolicy` 查询该结果。如果没有适用的 PSO，该构造属性可以不存在。
 
@@ -1203,7 +1222,7 @@ PSO 可以直接应用于用户对象，也可以通过全局安全组间接应�
 
 1. 首先检查直接链接到用户对象的 PSO。如果存在，忽略通过组关联的 PSO，并在直接关联的候选集合中选择优先级数值最小的策略；如果数值相同，则根据对象 GUID 的比较结果选取较小者。
 
-2. 如果没有直接关联的 PSO，再检查通过用户所属的全局安全组关联的 PSO，并从这些候选项中选取优先级数值最小的策略。
+2. 如果没有适用的直接关联 PSO，再根据协议规定的账户组成员关系计算取得适用的全局安全组，收集这些组关联的 PSO，并在候选集合中选择优先级数值最小的策略。不能只读取用户的直接 memberOf 值来代替完整计算。
 
    > **注意**：当候选集合中有多个 PSO 的优先级值相同时，域控制器使用 `objectGUID` 的比较结果进行最终排序，较小者优先。这一规则也适用于步骤 1。
 
@@ -1212,6 +1231,24 @@ PSO 可以直接应用于用户对象，也可以通过全局安全组间接应�
 ![Resultant PSO 计算流程](./image/diagrams/resultant-pso.svg)
 
 *补充示意图：直接关联优先于组关联；仅在同一候选集合中比较 Precedence 和 objectGUID。*
+
+##### 补充原理：有效密码策略并非多个 PSO 的合并结果
+
+假设域中存在三个教学用 PSO，Alice 的账户状态满足 FGPP 的适用条件：
+
+| PSO | 关联方式 | Precedence |
+| --- | --- | ---: |
+| HR-Policy | 通过全局安全组 | 10 |
+| Staff-Policy | 通过另一个全局安全组 | 20 |
+| Alice-Exception | 直接关联 Alice | 100 |
+
+如果三项关联均有效，域控制器先检查直接关联集合，选择 Alice-Exception。尽管数值 100 大于组关联的 10，二者不在同一个比较集合内。若不存在直接关联，则 HR-Policy 优先于 Staff-Policy；若也不存在适用的组关联，则退回域默认密码与锁定策略。结果始终是一套策略，不会从一个 PSO 取最小长度、另一个 PSO 取锁定期限。
+
+msDS-ResultantPSO 是 DC 根据该对象和本地目录副本构造的单值 DN，而非用户对象上持久保存并随每次登录更新的普通属性。协议还规定了账户类型与功能级别等适用条件。例如普通用户账户与计算机信任账户不同，现代实现对 krbtgt 及 RODC 的对应账户存在专门排除规则。没有返回此构造属性时，不能未经检查便把该对象视为普通用户并套用所有 FGPP 规则。
+
+变更 PSO、其关联或组成员关系后，适用计算取决于 DC 所掌握的目录状态。复制期间不同 DC 的结果可能暂时不同。PSO 不需要像用户 GPO 那样下载 GPT，也不是等客户端执行 gpupdate 后才获得新的目录策略。
+
+参考：[MS-ADTS：msDS-ResultantPSO 的构造算法](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/ad735d45-ba6a-42fc-a41c-e91ced8e72d9)、[Microsoft：Get-ADUserResultantPasswordPolicy](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-aduserresultantpasswordpolicy)。
 
 ### 12.3. 创建密码设置对象
 
@@ -1366,7 +1403,7 @@ ADAC 提供了管理 PSO 的图形界面，可以配置密码与锁定设置、�
 
 ##### 混合组应用和用户应用
 
-混合方式可以将标准密码策略关联到专用全局安全组，再通过直接关联 PSO 处理少量特殊用户。即使组策略对象的优先级数值更小，只要存在适用的直接关联 PSO，仍然先从直接关联的候选集合中选择最终策略。
+混合方式可以将标准密码策略关联到专用全局安全组，再通过直接关联 PSO 处理少量特殊用户。即使通过组关联的 PSO 具有更小的 Precedence 值，只要存在适用的直接关联 PSO，仍然先从直接关联的候选集合中选择最终策略。这里讨论的是密码设置对象，不是组策略对象（GPO）。
 
 #### 管理 PSO 的关联关系
 
@@ -1444,7 +1481,7 @@ psomgr -unapplyto "Presidential Policy PSO Group" -pso "Presidential Policy"
 
 查看特定用户的有效 PSO 最简单的方法是使用 ADAC 和 PSOMgr。由于 `msDS-ResultantPso` 属性是计算得出的，因此在用户所有属性的标准列表中不会显示。只有当在搜索中明确请求时，Active Directory 才会返回计算属性的值。此外，您无法构建基于构造属性值进行筛选的 LDAP 筛选器，因此无法搜索 Active Directory 以找出 `msDS-ResultantPso` 属性为某个特定 PSO 的所有用户。
 
-要使用 ADAC 显示特定用户的有效 PSO，请找到该用户，然后右键单击并选择“查看生成的密码设置”。这将打开应用于该用户且有效的 PSO。如果某个 PSO 未应用于特定用户，您将收到类似于图 12-5的错误，表明默认域策略 GPO 中的密码和锁定策略设置对该用户生效。
+在 ADAC 中找到目标用户，选择“查看结果密码设置”（View resultant password settings），即可查看最终适用的 PSO。如果不存在适用 PSO，原书版本的管理工具会显示类似图 12-5 的提示。此时应检查域当前有效的默认密码与锁定策略，而不是仅依据名为 Default Domain Policy 的 GPO 推断其配置值。
 
 
 
@@ -1527,6 +1564,31 @@ The command completed successfully.
 如果你打算使用身份管理系统( Identity Management System )或预配工具( Provisioning Tool )来管理 PSO，就需要向该工具运行所用的账户授予管理 PSO 应用程序所需的权限。这种委派可能涉及允许该工具直接编辑 `msDS-PSOAppliesTo` 属性，和/或允许该工具管理各 PSO 对应的应用程序组成员身份。
 
 > **注意**：有关实施 Active Directory 权限和委派的详细信息,请参阅第 16 章。
+
+#### 补充原理：密码期限、账户锁定及认证状态
+
+策略描述系统在特定条件下应采取什么行为，账户属性则记录相应状态。二者不是同一个数据集合。理解账户能否进行新的认证时，需要综合有效密码策略、账户属性、身份验证协议和当前 DC 的状态。
+
+| 属性 | 所表示的内容 |
+| --- | --- |
+| pwdLastSet | 最近设置密码的时间；0 具有要求在适用的下次登录时更改密码的特殊语义 |
+| msDS-UserPasswordExpiryTimeComputed | DC 根据密码设置时间、有效最大期限及账户例外计算的过期时间 |
+| userAccountControl | 账户类型、禁用、密码不过期等配置位 |
+| msDS-User-Account-Control-Computed | DC 计算得到的锁定、密码过期等状态位 |
+| badPwdCount | DC 本地维护的失败密码计数 |
+| badPasswordTime | DC 本地维护的最近错误密码时间 |
+| lockoutTime | 账户锁定时间；实际锁定状态还需结合有效持续时间计算 |
+| accountExpires | 账户本身的到期时间，与密码过期不同 |
+
+原始 LDAP 时间值可能使用 64 位 FILETIME 或相对时间间隔表示，管理工具通常转换为日期或易读的 TimeSpan。不能将所有字段中的 0 当成相同状态，也不能把相对时间间隔当成 Unix 时间戳。
+
+账户锁定策略包含阈值、失败计数观察窗口与锁定持续时间。这三项解决不同问题：失败计数是否达到触发条件、何时重置计数、账户进入锁定后如何解除。常规配置中，阈值为 0 表示不按该机制触发锁定；持续时间为 0 则表示已锁定账户需要管理员解除。对于启用锁定的适用普通用户，还应满足对应参数之间的约束。
+
+badPwdCount 和 badPasswordTime 是各 DC 独立维护的非复制属性。不同 DC 上的值可以不同，不能把一个 DC 的本地计数视为全域实时计数。lockoutTime 属于可复制的账户状态，PDC Emulator 在错误密码验证与账户锁定处理中承担特定职责。因为锁定持续时间可能已经结束，lockoutTime 非零也不一定表示当前仍处于锁定；应检查有效锁定状态、有关 DC 的认证记录及复制状态。
+
+密码过期、账户到期、账户被禁用与账户被锁定是不同条件。即使用户提供正确密码，也可能因某项状态或其他登录限制无法完成新的认证。相反，已经建立的 Windows 登录会话、服务安全上下文和 Kerberos 票据拥有各自的生命周期，密码修改或账户状态变化不会立即重写所有现有令牌，也不保证立刻终止每一个已经建立的应用连接。
+
+参考：[Microsoft：User Security Attributes](https://learn.microsoft.com/en-us/windows/win32/ad/security-properties)、[MS-ADTS：msDS-User-Account-Control-Computed](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/b80798ae-1f8c-4d30-9d80-a1f3281e96e2)、[msDS-UserPasswordExpiryTimeComputed](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f9e9b7e2-c7ac-4db6-ba38-71d9696981e9)、[Account lockout duration](https://learn.microsoft.com/windows/security/threat-protection/security-policy-settings/account-lockout-duration)。
 
 ### 12.6. 小结
 

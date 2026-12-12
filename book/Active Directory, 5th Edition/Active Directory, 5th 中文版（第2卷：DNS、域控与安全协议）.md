@@ -1615,7 +1615,7 @@ RODC 包含大量专门的逻辑，用于处理从客户端收到的写入请求
 
 ##### 用户密码更改
 
-用户更改密码时，RODC 的处理方式取决于所使用的密码更改机制（例如 Kerberos 或 LDAP）以及客户端操作系统版本。
+RODC 不作为普通密码修改的可写目录端点。用户密码变更或管理性重置需要由适用的可写 DC 处理；RODC 的转发、引用和密码缓存刷新方式取决于所用协议、客户端版本及密码复制策略（PRP）。下文保留原书的历史客户端场景。
 
 先看最常见的场景：用户在工作站上按下 Ctrl-Alt-Delete，然后选择“更改密码”。
 
@@ -1625,31 +1625,49 @@ RODC 包含大量专门的逻辑，用于处理从客户端收到的写入请求
 
 > **注意**：如果安装了先决条件部分介绍的 RODC 热修复程序包，客户端会联系 RODC 更改密码，RODC 再将请求转发给 RWDC。不过，这种方式仍不会请求立即复制新密码。
 
-如果密码更改请求通过 LDAP 发出，例如通过 Outlook Web Access 的更改密码页面提交，那么密码会直接在可写域控制器上修改。RODC 不会立即获知这一更改；下一次与 RWDC 复制时，它会删除本地缓存的旧密码。用户下次登录时，RODC 会在 PRP 允许的情况下重新缓存该密码。
+通过 LDAP 进行的密码修改应由适用的可写 DC 执行，例如原书讨论的 Outlook Web Access 密码修改场景。只读副本可能通过后续复制获知相应变化，并按照其缓存失效及密码复制策略处理本地旧凭据。是否取得新的缓存取决于 PRP 和适用的复制请求；不能仅凭客户端的修改成功响应认为所有 RODC 的密码缓存已经更新。
 
 > **注意**：RODC 删除密码的本地副本时，旧密码数据仍可能物理保留在 Active Directory 数据库中。但用户的复制元数据会更新，因此查询数据库时，该密码字段会被报告为 Null。
+
+##### 补充原理：密码变更、密码重置与 PDC Emulator
+
+密码变更（Password Change）和管理性密码重置（Password Reset）是两类不同的操作。普通密码变更需要验证当前密码以及用户的变更权限，并执行适用的密码更新约束，例如最短使用期限。管理性重置则需要执行者具备 Reset Password 等相应授权，不以知道用户旧密码为前提；它也具有相应的密码设置约束与账户状态处理。二者都不是简单写入一个普通字符串属性。
+
+以 AD DS 的 LDAP 密码修改语义为例，unicodePwd 的变更与重置由服务端根据请求类型区分，并检查相应的扩展权利（User-Change-Password 或 User-Force-Change-Password）及受保护连接等条件。这个属性不能通过普通 LDAP 搜索读取密码值。LDAP 修改、Windows 密码界面、Kerberos 密码修改协议等可以为密码操作提供不同接口，最终仍由适用的权威账户服务实施验证和更新。
+
+密码更新影响账户的密码验证材料及相关长期密钥。NTLM 与 Kerberos 在网络中使用这些材料的方式不同：NTLM 依靠质询—响应证明，Kerberos 利用相应密钥和票据建立认证状态。密码的更新时间、票据的有效期、现有安全上下文是否仍可使用，需要分别判断。
+
+![密码更新通知及 PDC 的辅助验证](./image/diagrams/ad-password-pdc-validation.svg)
+
+*补充示意图：普通域用户在可写 DC A 上成功修改密码；PDC 接收优先通知，而 DC B 尚未取得新状态。后续出现密码不匹配时，DC B 可在默认条件下咨询 PDC。图中不表示所有认证都会经过 PDC，也不表示通知一定成功。*
+
+在默认的常见处理模式下，可写 DC 可以在本地完成密码变更或重置，并通过 Netlogon RPC 向域的 PDC Emulator 发送更新通知。正常 AD 复制继续将变更传播给其他适用副本。若另一台 DC 因本地密码状态不匹配而无法验证用户，可以咨询 PDC 以减少因复制延迟造成的正常登录失败。PDC 不可达或存在适用的跨站点策略限制时，优先通知及辅助验证可能无法完成，密码状态仍须依赖正常复制收敛。
+
+因此，“修改密码必须联系 PDC”和“修改成功后每台 DC 立即使用新密码”均不准确。PDC 的辅助验证是一种处理分布式状态差异的机制，而不是域中每次密码认证的唯一入口。实际行为还需考虑账户类型；例如计算机账户的密码处理与普通用户账户有不同规则。
+
+参考：[MS-ADTS：Password Modify Operations](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/3983110d-4d24-4a59-baeb-db5b863a92c6)、[unicodePwd](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/6e803168-f140-4d23-b2d3-c3a8ab5917d2)、[Microsoft：Password change processing and conflict resolution](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/password-change-processing-conflict-resolution-function)、[MS-ADTS：PDC Emulator FSMO Role](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f96ff8ec-c660-4d6c-924f-c0dbbcac1527)。
 
 ##### 计算机账户密码更改
 
 计算机更改密码时，会通过安全通道（Secure Channel）联系 RODC。RODC 会将密码更改请求转发给可写域控制器，并请求 RWDC 将新密码复制到 RODC。之后，RWDC 按照常规流程处理密码复制。
 
-##### `lastLogonTimeStampAttribute` 属性
+##### `lastLogonTimestamp` 属性
 
-`lastLogonTimeStampAttribute` 的处理方式与前面介绍的许多属性不同。
+`lastLogonTimestamp` 是具有自身更新与复制规则的目录属性，与非复制的 lastLogon 不同。它不用于精确记录每一次登录的时间。
 
-如果用户或计算机的密码已经缓存在 RODC 上，并且 RODC 判断需要更新 `lastLogonTimeStampAttribute`，RODC 会先在本地写入新的时间戳，同时将该更新转发给可写域控制器。由于转发到 RWDC 的时间戳稍晚，后续常规复制可能会将 RODC 上的值更新为 RWDC 上的较新值。
+在原书讨论的 RODC 实现中，如果适用的用户或计算机密码已缓存，而且达到 lastLogonTimestamp 的更新条件，RODC 可以处理本地更新时间并向可写 DC 转发相应更新。可写副本随后按目录复制规则传播其更新。该属性的更新频率受登录时间戳机制控制，因此不能将它作为完整的实时认证日志。
 
-> **注意**：如果 WAN 不可用，或者 RODC 无法联系运行 Windows Server 2008 或更高版本的可写域控制器，`lastLogonTimeStampAttribute` 更新就不会被转发。
+> **注意**：WAN 不可用或适用的可写 DC 无法联系时，相应的 lastLogonTimestamp 转发无法正常完成。
 
 ##### 上次登录统计信息
 
-如果按照第 16 章介绍的方法启用了上次登录统计信息跟踪，RODC 会在本地写入这些属性的更新。但与 `lastLogonTimeStampAttribute` 不同，RODC 不会将这些更新转发给可写域控制器。
+如果按照第 16 章介绍的方法启用了上次登录统计信息跟踪，RODC 会在本地写入这些属性的更新。但与 lastLogonTimestamp 的适用转发行为不同，这些统计信息按原书所述机制在 RODC 本地处理。
 
 ##### 登录成功与失败信息
 
 RODC 成功处理登录时，会在本地更新用户或计算机对象的 `lastLogon`、`logonCount` 和 `badPwdCount` 属性。这些属性的更改不会复制，也不会通过链式转发发送到 RWDC。
 
-如果 RODC 处理登录失败，则会更新 `badPwdTime` 和 `badPwdCount`。这些更改同样不会通过复制或链式转发离开 RODC。
+如果适用的认证处理需要记录错误密码，RODC 可以更新本机的 badPasswordTime 和 badPwdCount。这里说的是 LDAP 架构属性的本地计数与时间状态；认证请求本身仍可能需要转发至可写 DC。不能把本地计数不复制解释为认证过程不会涉及其他 DC。
 
 ##### Netlogon 安全通道更新
 
