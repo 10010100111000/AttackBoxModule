@@ -1967,7 +1967,7 @@ SPN 查找可能产生以下结果：
 | `dns` | `netlogon` | `rsvp` | `ups` |
 | `dnscache` | `netman` | `samss` | `w3svc` |
 | `eventlog` | `nmagent` | `scardsvr` | `wins` |
-| `eventsystem` | `oakley` | `scesrv` | `w3svc` |
+| `eventsystem` | `oakley` | `scesrv` | `www` |
 
 如果 TGS-REQ 中的服务名称通过了检查，域控制器就会验证 TGT，例如确认它没有过期，然后继续为客户端签发服务票据。服务票据通过票据授予服务响应（Ticket-Granting Service Reply，TGS-REP）消息返回，如图 10-4 所示。
 
