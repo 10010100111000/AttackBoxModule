@@ -60,37 +60,37 @@ Active Directory 中最常用的容器类型是组织单位（Organizational Uni
 
 ##### 补充原理：同一个账户的不同标识
 
-以 example.test 中的人事用户 Alice 为例。以下值均为教学示例，不是某个实际目录的查询结果。
+以 `example.test` 域中的人事用户 Alice 为例。下表中的值仅用于说明各属性的用途，并非来自实际目录查询。
 
-| 字段 | 示例或含义 | 主要用途 |
+| 属性 | 示例或含义 | 主要用途 |
 | --- | --- | --- |
-| distinguishedName | CN=Alice,OU=HR,DC=example,DC=test | 标识目录中的当前层次位置 |
-| objectGUID | 系统分配的 128 位 GUID | 持久引用该对象 |
-| objectSid | 域 SID 加上该账户 RID | Windows 安全主体标识、ACL 匹配 |
-| sAMAccountName | alice | 域内账户名及兼容旧式登录 |
-| userPrincipalName | alice@example.test | 用户登录名 |
-| servicePrincipalName | 服务账户上注册的服务名称 | Kerberos 服务主体定位 |
-| mail | 邮件地址（若已配置） | 应用及邮件服务 |
+| `distinguishedName` | `CN=Alice,OU=HR,DC=example,DC=test` | 表示对象在目录中的当前位置 |
+| `objectGUID` | 系统分配的 128 位 GUID | 在对象生命周期内稳定标识该对象 |
+| `objectSid` | 域 SID 与账户 RID 的组合 | 标识 Windows 安全主体，供访问控制使用 |
+| `sAMAccountName` | `alice` | 域账户名称，也用于兼容旧式登录方式 |
+| `userPrincipalName` | `alice@example.test` | 用户主体名称，常用作登录名 |
+| `servicePrincipalName` | 注册在服务账户上的服务名称 | 定位 Kerberos 服务主体 |
+| `mail` | 邮件地址（如果已配置） | 供应用程序和邮件服务使用 |
 
-移动或重命名对象可能改变 DN，不必然改变 objectGUID。安全主体跨域移动时可能获得新的 objectSid，因此还应区分对象标识的连续性与安全主体标识的变化。SID 是授权中的主体标识，而不是 LDAP 路径；GUID 也有不同用途，objectGUID 标识实例，schemaIDGUID 标识架构定义，不能相互替代。
+移动或重命名对象可能改变其 DN，但通常不会改变 `objectGUID`。安全主体跨域移动时则可能获得新的 `objectSid`。因此，需要区分目录对象标识是否延续，以及安全主体的 SID 是否发生变化。SID 用于标识授权主体，并不是 LDAP 路径；不同 GUID 属性也各有用途：`objectGUID` 标识目录对象实例，`schemaIDGUID` 标识架构定义，二者不能互相替代。
 
-LDAP DN 由相对可分辨名称（RDN）组成，RDN 在父级命名范围内必须满足唯一性约束。DN 的字符串表示需要遵守转义规则：不能简单地按每个逗号拆分任意 DN。参考 [RFC 4514](https://www.rfc-editor.org/rfc/rfc4514.html) 及 [User Naming Attributes](https://learn.microsoft.com/en-us/windows/win32/ad/naming-properties)。
+LDAP DN 由一个或多个相对可分辨名称（Relative Distinguished Name，RDN）组成。RDN 必须在其父对象的命名范围内保持唯一。DN 的字符串表示还需要遵守 LDAP 定义的转义规则，因此不能简单地按逗号拆分任意 DN。相关规范可参阅 [RFC 4514](https://www.rfc-editor.org/rfc/rfc4514.html)；Active Directory 常见命名属性见 [User Naming Attributes](https://learn.microsoft.com/en-us/windows/win32/ad/naming-properties)。
 
-Active Directory 可能需要存储数百万个对象，因此必须能够唯一定位和识别每个对象。为此，系统会在创建对象时为其分配一个全局唯一标识符（Globally Unique Identifier，GUID）。GUID 是一个 128 位数值，是 Microsoft 对 Digital Equipment Corporation 提出的通用唯一标识符（Universally Unique Identifier，UUID）概念的具体实现。
+Active Directory 可能需要存储数百万个对象，因此必须能够可靠地区分和定位每个对象。创建对象时，系统会为其分配一个全局唯一标识符（Globally Unique Identifier，GUID）。GUID 是一个 128 位值，是 Windows 中对通用唯一标识符（Universally Unique Identifier，UUID）概念的一种实现形式。
 
-尽管名称中包含“唯一”，UUID/GUID 并不能从数学上保证绝不重复。更准确地说，在公元 3400 年之前，出现重复值的概率在统计意义上微乎其微。Microsoft 在 GUID 创建 API 的文档中也采用了谨慎的表述：“To a very high degree of certainty, this function returns a unique value.”（该函数以极高的确定性返回一个唯一值。）
+尽管名称中包含“唯一”，UUID/GUID 也不能从数学上保证绝不重复。更准确地说，在公元 3400 年之前，生成重复值的概率在统计意义上极低。Microsoft 在 GUID 创建 API 的文档中同样采用了谨慎的措辞：“To a very high degree of certainty, this function returns a unique value.”（该函数以极高的确定性返回一个唯一值。）
 
-对象在目录信息树（DIT）中被重命名或移动时，其 GUID 都会保持不变，直到对象被删除。在同一林中的不同域之间移动对象时，GUID 也会保留。
+对象在目录信息树（Directory Information Tree，DIT）中被重命名或移动时，其 `objectGUID` 会保持不变，并在对象被删除前持续标识该对象。即使对象在同一林内从一个域移动到另一个域，`objectGUID` 通常也会保留。
 
-如果使用 Microsoft Active Directory Migration Tool（ADMT）等工具将安全主体从一个林迁移到另一个林，则不会保留原对象的 GUID。
+如果使用 Microsoft Active Directory Migration Tool（ADMT）等工具，将安全主体从一个林迁移到另一个林，目标林中会创建新的目录对象，因此不会沿用原对象的 `objectGUID`。
 
-objectGUID 提供相对稳定的对象标识，但不体现对象在目录中的位置，也不便于人工阅读。因此，LDAP 还使用可分辨名称（Distinguished Name，DN）引用目录中的条目。对象的身份、命名和位置应分别理解。
+`objectGUID` 提供稳定的对象标识，但不包含对象在目录树中的位置信息，也不便于人工阅读。因此，LDAP 还使用可分辨名称（Distinguished Name，DN）表示对象在目录中的层次位置。理解 Active Directory 对象时，应将对象标识、名称和目录位置区分开来。
 
 ##### 可分辨名称
 
-Active Directory 中用于表示对象层次位置的路径称为可分辨名称（DN）。DN 按照 LDAP 标准定义，可用于唯一引用目录中的对象。
+在 Active Directory 中，用于表示对象在目录层次结构中位置的名称称为可分辨名称（Distinguished Name，DN）。DN 遵循 LDAP 标准定义的语法，可用于唯一引用目录条目。
 
-Active Directory 对象的 DN 遵循 LDAP 标准规定的语法。先来看图 2-1 中域根的 DN：
+Active Directory 对象的 DN 遵循 LDAP 标准规定的语法。先看图 2-1 所示域根对象的 DN：
 
 ```
 dc=mycorp,dc=com
@@ -102,7 +102,7 @@ dc=mycorp,dc=com
 dc=mydomain,dc=mycorp,dc=com
 ```
 
-`dc` 代表*域组件*（domain component），用于指定域或应用程序分区对象。应用程序分区将在第 4 章中介绍。
+`dc` 是*域组件*（domain component）的缩写，用于表示域名中的各个组件，也可用于应用程序分区对象的命名。应用程序分区将在第 4 章中介绍。
 
 *相对可分辨名称*（Relative Distinguished Name，RDN）用于在父容器范围内唯一引用其中的对象。例如，*mycorp.com* 域的 Users 容器中，默认 Administrator 账户的 DN 是：
 
@@ -116,7 +116,7 @@ cn=Administrator,cn=Users,dc=mycorp,dc=com
 cn=Administrator
 ```
 
-RDN 只需在其父容器中保持唯一即可。目录中可以存在多个 `cn=Administrator` 对象，但它们必须位于不同的父容器中；同一个 Users 容器内不能存在两个 RDN 都为 `cn=Administrator` 的对象。
+`RDN` 只需在其父对象范围内保持唯一。因此，目录中可以存在多个 `cn=Administrator` 对象，但它们必须位于不同的父容器中；同一个 Users 容器内则不能存在两个相同的 `cn=Administrator` RDN。
 
 DN 中的名称与前缀通过等号（`=`）分隔。另一个常见前缀是 `ou`，代表组织单位。下面是一个示例：
 
@@ -124,7 +124,7 @@ DN 中的名称与前缀通过等号（`=`）分隔。另一个常见前缀是 `
 cn=Keith Cooper,ou=Northlight IT Ltd,dc=mycorp,dc=com
 ```
 
-RDN 使用前缀表示所引用对象的属性类型。对于没有专用字母代码的对象类，通常使用默认前缀 `cn`，即通用名称（Common Name）。表 2-1 列出了目录服务实现中最常见的属性类型。该列表来自 RFC 2253《轻量级目录访问协议（v3）：可分辨名称的 UTF-8 字符串表示》，完整内容可参阅 http://www.ietf.org/rfc/rfc2253.txt。
+RDN 的属性类型由前缀表示。对于没有专用缩写的名称属性，常见的表示方式是使用 `cn`，即通用名称（Common Name）。表 2-1 列出了一些目录服务实现中常见的属性类型缩写。该表依据 RFC 2253《轻量级目录访问协议（v3）：可分辨名称的 UTF-8 字符串表示》整理；完整规范可参阅 http://www.ietf.org/rfc/rfc2253.txt。
 
 表 2-1. RFC 2253 中的属性类型
 
@@ -144,14 +144,14 @@ Active Directory 支持使用 `CN`、`L`、`O`、`OU`、`C` 和 `DC`。在实际
 
 ##### 示例
 
-再次来看图 2-1。假设图中的所有容器都是组织单位（OU），那么 Pre-Sales 和 Post-Sales 的 DN 分别如下：
+回到图 2-1。假设图中的所有容器均为组织单位（OU），那么 Pre-Sales 和 Post-Sales 的 DN 分别为：
 
 ```
 ou=Pre-Sales,ou=Sales,dc=mycorp,dc=com
 ou=Post-Sales,ou=Sales,dc=mycorp,dc=com
 ```
 
-如果要在 Pre-Sales OU 中分别引用名为 Richard Lang 的用户、名为 My Group 的组，以及名为 PC1 的计算机，则可以使用以下 DN：
+如果要引用 Pre-Sales OU 中名为 Richard Lang 的用户、名为 My Group 的组，以及名为 PC1 的计算机，可以使用以下 DN：
 
 ```
 cn=Richard Lang,ou=Pre-Sales,ou=Sales,dc=mycorp,dc=com
@@ -188,7 +188,7 @@ mycorp.com
 
 图 2-2. mycorp.com 域树
 
-域树中的域通过*传递信任（Transitive Trust）*建立信任关系，这使跨域身份验证和资源访问成为可能。例如，若域 A 信任域 B，域 B 又信任域 C，则域 A 可以沿信任路径接受来自域 C 的身份验证。图 2-3 展示了这种关系。以 `asia.mycorp.com` 为例，该域的管理员可以向同一域树中其他域的用户授予资源访问权限；用户与资源不必位于同一个域中。
+域树中的域通过*传递信任（Transitive Trust）*建立信任关系，使跨域身份验证和资源访问成为可能。例如，域 A 信任域 B，而域 B 又信任域 C 时，域 A 可以沿信任路径接受来自域 C 的身份验证。图 2-3 展示了这一关系。以 `asia.mycorp.com` 为例，该域的管理员可以向同一域树中其他域的用户授予资源访问权限，因此用户和资源不必位于同一个域中。
 
 
 
@@ -208,13 +208,13 @@ mycorp.com
 
 理解域树（Domain Tree）之后，还需要了解 Active Directory 更高一层的组织结构：林（Forest）。域树由一个或多个具有连续 DNS 命名空间的域组成；林则可以包含一棵或多棵域树。同一林中的所有域共享架构（Schema）和配置命名上下文（Configuration Naming Context），并通过林内信任关系连接。创建第一个域时，系统也就创建了一个林。此后，无论是在现有域树中添加子域，还是在林中创建新的域树，只要新域加入该林，它就仍属于同一个林。
 
-林通常以最初创建的域命名，该域称为*林根域（Forest Root Domain）*。林根域承担若干特殊职责，因此在林的设计与管理中具有重要地位。
+林的 DNS 名称由林根域（Forest Root Domain）的 DNS 名称确定。林根域是创建林时首先建立的域，在林的命名和管理中具有特殊地位。
 
 > [!WARNING]
 >
 > 在 Active Directory 中，永远不能删除林根域。如果尝试删除，林将被彻底破坏且无法恢复。在 Windows Server 2003 及更新版本的 Active Directory 中，可以重命名林根域，但不能更改其作为林根域的状态，也不能让其他域成为根域。
 
-继续使用 Mycorp 的例子。假设 Mycorp 还有一家名为 Othercorp 的子公司，使用独立的 DNS 域名 `othercorp.com`。可以在现有林中创建以 `othercorp.com` 为根的新域树，使 `othercorp.com` 与 `mycorp.com` 两棵域树共存于同一个林，并在权限允许的情况下共享资源，如图 2-4 所示。这个包含两棵域树的林仍称为 `mycorp.com` 林，其中 `mycorp.com` 是林根域。
+继续以 Mycorp 为例。假设 Mycorp 还有一家名为 Othercorp 的子公司，其 DNS 域名为 `othercorp.com`。可以在现有林中创建一棵以 `othercorp.com` 为根的新域树，使 `othercorp.com` 与 `mycorp.com` 两棵域树共存于同一个林，并在信任关系和权限配置允许的范围内共享资源，如图 2-4 所示。由于 `mycorp.com` 是林根域，这个林仍称为 `mycorp.com` 林。
 
 
 
@@ -226,7 +226,7 @@ mycorp.com
 
 > [!WARNING]
 >
-> 虽然可以在一个林( Forest )中配置多个域树( Domain Tree )，但在实施此类配置之前，应认真考虑其所有影响。在进行故障排除时，如果正在处理域( Domain ) *othercorp.com* 中的问题，而该林的配置信息却保存在分区 `cn=configuration,dc=mycorp,dc=com` 中，就可能会造成混乱。当引入不熟悉该实现方式的外部资源时，尤其如此。
+> 虽然一个林（Forest）可以包含多棵域树（Domain Tree），但在采用这种设计之前，应充分评估其管理和运维影响。例如，排查 `othercorp.com` 域的问题时，可能需要同时检查存储在 `cn=configuration,dc=mycorp,dc=com` 中的林级配置。对于不熟悉这种部署结构的外部团队或服务提供商而言，这种安排尤其容易增加理解和排障成本。
 
 某些场景确实需要在同一个林中部署多棵域树（Multitree Forest），但作者建议尽量简化 Active Directory 设计：优先采用单棵域树，并尽可能减少域的数量。
 
@@ -236,7 +236,7 @@ mycorp.com
 
 林信任允许管理员在两个林的林根域之间建立可传递的单向或双向信任。该信任关系可以延伸至两个林中的各个域；具体哪些方向的身份验证可以通过信任路径，取决于信任的方向设置。
 
-如果各业务部门（Business Unit）彼此独立，并且需要真正的安全隔离，就不应仅通过在同一个林中划分多个域来实现。为各部门分别创建域可以提供一定程度的管理自主性，但不能形成独立林所提供的安全边界。组织在满足法规或法律规定的隔离要求时，也应考虑这一差异。此外，一些组织会将 Microsoft Exchange 部署在独立的资源林（Resource Forest）中，以满足隔离管理和资源部署方面的需求。
+如果各业务部门（Business Unit）彼此独立，并且需要真正的安全隔离，就不应仅依靠在同一个林中划分多个域来实现。为各部门分别创建域可以提供一定程度的管理自主权，但不能形成独立林所提供的安全边界。组织在满足法规或法律规定的隔离要求时，也应充分考虑这一差异。此外，一些组织会将 Microsoft Exchange 部署在独立的资源林（Resource Forest）中，以满足资源与管理架构隔离方面的需求。
 
 #### 组织单位（OU）
 
@@ -246,15 +246,15 @@ mycorp.com
 
 例如，假设你负责管理图 2-2 所示的 `asia.mycorp.com` 域，其中包含 500 个用户账户和 500 个计算机账户。日常的用户与计算机管理原本并不复杂，但制造部门正在重组并大量招聘，员工不断从其他部门调入，也有新员工加入。你希望赋予该部门一定的管理自主权，让一名高级管理员能够自行管理部门对应的目录对象。
 
-制造部门既不需要独立的安全边界，规模也不足以支持单独建立一个域并维护相应的域控制器，因此可以直接在现有域中创建一个名为 `Manufacturing` 的 OU。然后，将管理该 OU 所需的权限委派给这名高级管理员，使其能够在 `Manufacturing` OU 中创建和删除账户、重置密码，以及创建下级 OU。委派时必须限定权限的适用范围，确保该管理员只能管理指定 OU，而不能管理整个 `asia.mycorp.com` 域。管理员可以手动配置这些权限，也可以使用控制委派向导（Delegation of Control Wizard）。第 16 章将进一步介绍权限委派。
+制造部门既不需要独立的安全边界，规模也不足以支持单独建立一个域并维护相应的域控制器，因此可以在现有域中创建名为 `Manufacturing` 的 OU。随后，将管理该 OU 所需的权限委派给这名高级管理员，使其能够在 `Manufacturing` OU 中创建和删除账户、重置密码，以及创建下级 OU。委派时应明确限定权限的作用范围，确保该管理员只能管理指定 OU，而不能管理整个 `asia.mycorp.com` 域。管理员可以手动配置这些权限，也可以使用控制委派向导（Delegation of Control Wizard）。第 16 章将进一步介绍权限委派。
 
 安装 Active Directory 域时，系统会自动创建许多默认容器( Container )和组织单位( Organizational Unit ,OU)，包括 Users 和 Computers 容器以及 Domain Controllers OU。如果尝试新建容器，你会发现，在 Active Directory 用户和计算机( Active Directory Users and Computers ,ADUC) MMC 管理单元中并没有相应的选项。对于组织( Organization )、位置( Locality )和国家/地区( Country )容器对象也是如此。这是有意设计的；在几乎所有情况下，你都应创建组织单位，而不是容器。可以通过脚本和其他 LDAP 工具创建其他类型的容器，但通常并无必要。因此，本书通篇在建议于域内创建层次结构时，始终推荐使用组织单位。毕竟，组织单位只是容器的超集。容器能做的任何事情，组织单位都能做。
 
 #### 全局编录
 
-全局编录（Global Catalog，GC）是 Active Directory 支持全林范围搜索的重要机制。它保存林中各域目录对象的部分属性副本，使客户端能够在尚不清楚对象所属域时进行搜索。客户端可以通过 TCP 端口 3268 使用 LDAP 查询 GC，也可以通过 TCP 端口 3269 使用 TLS 保护的 LDAP 连接。GC 查询接口用于读取目录信息，不能通过该接口直接修改目录对象。
+全局编录（Global Catalog，GC）是 Active Directory 支持林范围搜索的重要机制。GC 保存林中各域目录对象的部分属性副本，使客户端即使不知道目标对象所属的域，也可以先进行搜索。客户端可以通过 TCP 端口 3268 使用 LDAP 查询 GC，也可以通过 TCP 端口 3269 使用 TLS 保护的 LDAP 连接。GC 查询接口用于读取目录信息，不能通过该接口直接修改目录对象。
 
-在多域林中，如果尚不清楚目标对象位于哪个域，可以先查询 GC，找到对象及其所属域。若还需要读取未包含在 GC 部分属性集中的属性，则应进一步向对象所属域的域控制器查询。
+在多域林中，如果事先不知道目标对象位于哪个域，可以先查询 GC，确定对象及其所属域。若还需要读取 GC 部分属性集中未包含的属性，则应进一步向对象所属域的域控制器发起 LDAP 查询。
 
 GC 中保存的这组属性称为*部分属性集（Partial Attribute Set，PAS）*。管理员可以使用 Active Directory 架构管理工具，或修改相应的 `attributeSchema` 对象，将属性加入 PAS 或从中移除。
 
@@ -295,7 +295,7 @@ PDC 仿真器（PDC Emulator）最初用于兼容 Windows NT 的主域控制器�
 
 > [!NOTE]
 >
-> 通过将 `AvoidPdcOnWan` 注册表值设置为 `1`,可以禁用 PDC 链接,以及跨 Active Directory 站点边界向 PDC 转发密码的相应行为。该值位于注册表项 `HKLM\SYSTEM\CurrentControlSet\Services\Netlogon\Parameters` 中。如果怀疑 PDC 链接未正常工作,请确认未配置此注册表值。有关该注册表设置的详细信息,请参阅[此链接](http://support.microsoft.com/kb/225511)。
+> 将注册表值 `AvoidPdcOnWan` 设置为 `1`，可以禁用 PDC 密码验证请求跨 Active Directory 站点边界转发的相关行为。该值位于 `HKLM\SYSTEM\CurrentControlSet\Services\Netlogon\Parameters` 注册表项下。如果怀疑 PDC 仿真器未按预期参与密码验证，应检查是否配置了该值。有关这一设置的详细信息，请参阅[Microsoft 支持文档](http://support.microsoft.com/kb/225511)。
 
 许多组策略管理工具默认连接 PDC 仿真器，以降低管理员在不同 DC 上并发修改同一 GPO 所导致的冲突。PDC 仿真器还承担域时间同步层次结构中的重要职责，其中林根域的 PDC 仿真器通常位于整个林的时间同步层次结构顶端。受保护账户的 AdminSDHolder 权限维护过程及 Windows Server 2012 引入的域控制器克隆机制也涉及 PDC 仿真器，分别见第 16 章和第 9 章。
 
@@ -312,7 +312,7 @@ PDC 仿真器（PDC Emulator）最初用于兼容 Windows NT 的主域控制器�
 > RID 池的大小可以通过在 RID 主机 FSMO 角色持有者上设置注册表项 `HKLM\SYSTEM\CurrentControlSet\``Services\NTDS\RID` 中的 `RID Block Size` 值来配置。可能需要使用此注册表设置的常见场景是:您的环境为分布式环境,域控制器与 RID 主机之间可能出现长时间的连接问题。
 > 如果您决定使用此注册表设置,建议在*任何*可能成为 RID 主机的域控制器上设置该值,这样在发生 RID 主机 FSMO 转移后,就不会出现 RID 池大小不一致的情况。
 
-##### 安全标识符( SID )中包含哪些内容?
+##### 安全标识符（SID）包含哪些内容？
 
 SID 是用于标识安全主体或受托人的可变长度标识符。了解 SID 的字段结构，有助于理解 Windows 如何表示身份，以及系统如何在访问控制过程中匹配这些身份。
 
@@ -326,21 +326,21 @@ SID 的字符串表示由版本号、标识符颁发机构以及最多 15 个子
 
 `s1` 至 `s15` 表示可变数量的子颁发机构（Subauthority）。对于常见的域账户 SID，最后一个子颁发机构值就是相对标识符（RID），用于在同一域 SID 所表示的范围内区分不同安全主体。并非所有 SID 都具有域账户 SID 的结构。
 
-掌握这些信息后,您就可以查看诸如 `S-1-5-10` 这样的 SID,并判断出它是由 NT Authority 颁发的版本 1 SID。该 SID 很特殊,称为*已知安全标识符*( Well-Known SID ),表示 *NT Authority\Self*。另一个已知 SID 是 `S-1-1-0`,它是版本 1 的 World SID,表示 *Everyone*。
+掌握这些信息后，就可以分析诸如 `S-1-5-10` 这样的 SID：它是版本 1 的 SID，由 NT Authority 颁发。这个特殊的 SID 称为*众所周知的 SID*（Well-Known SID），表示 `NT AUTHORITY\SELF`。另一个常见示例是 `S-1-1-0`，它属于 World Authority，表示 `Everyone`。
 
-此外还有若干其他已知 SID,取值各不相同。这些 SID 很容易识别,因为它们不符合普通计算机 SID 和域 SID 的格式。普通 SID 通常如下所示:**`S-1-5-21`**-*`xxx-yyy-zzz`*-**`r`**,其中 *`xxx`*、*`yyy`* 和 *`zzz`* 的值是在创建计算机或域时随机生成的。RID 值 `r` 既可以是 RID 生成例程颁发的连续编号,也可以是为每个域中都存在的某些安全主体分配的已知 RID。已知 RID 的一个示例是 500,它对应内置管理员账户。
+此外还有许多其他众所周知的 SID，它们各自对应特定的安全主体或身份范围。这些 SID 通常不同于普通计算机账户或域账户的 SID。普通域账户 SID 通常采用以下结构：`S-1-5-21-xxx-yyy-zzz-r`。其中，`xxx`、`yyy` 和 `zzz` 构成域或计算机的标识部分；末尾的 `r` 是 RID，用于区分该域中的安全主体。RID 可以由 RID 分配机制动态分配，也可以是为内置安全主体预留的固定值。例如，RID `500` 对应内置 Administrator 账户。
 
 - **基础结构主机( Infrastructure Master ,域范围)**
 
-基础结构主机( Infrastructure Master )用于维护对其他域中对象的引用，这些引用称为*幻影*( Phantom )。如果域 B 的三个用户是域 A 中某个组的成员，则域 A 上的基础结构主机将用于维护对幻影域 B 用户成员的引用。这些幻影无法通过常规方式进行管理，甚至不可见；它们是为保持一致性而采用的一种实现构造。基础结构主机的灵活单主机操作( Flexible Single Master Operations ,FSMO)角色所有者用于在幻影所引用的对象在其所属域中发生更改或移动时，持续维护这些幻影。当一个域中的对象引用另一个域中的对象时，它会通过全局唯一标识符( Globally Unique Identifier ,GUID)、安全标识符( Security Identifier ,SID)（用于引用安全主体( Security Principal )）以及被引用对象的可分辨名称( Distinguished Name ,DN)来表示该引用。基础结构主机 FSMO 角色持有者是负责在跨域对象引用中更新对象 SID 和可分辨名称的域控制器( Domain Controller ,DC)。
+基础结构主机（Infrastructure Master）负责维护本域中指向其他域对象的跨域引用。这类引用在 Active Directory 的内部实现中称为*幻影*（Phantom）。例如，域 A 中的某个组包含域 B 的用户时，域 A 的目录副本需要保存对这些用户对象的引用。幻影并不是供管理员直接管理的普通目录对象，而是系统用于维护跨域引用的一种内部结构。引用信息包含全局唯一标识符（Globally Unique Identifier，GUID）、安全标识符（Security Identifier，SID；适用于安全主体）以及被引用对象的可分辨名称（Distinguished Name，DN）等信息。
 
-基础结构主机（Infrastructure Master）在传统的多域部署中负责维护本域对其他域对象的跨域引用。当被引用对象移动或重命名时，保存该引用的本地信息可能过期。基础结构主机可以利用全局编录（GC）获得其他域的对象信息，并将需要更新的引用同步到本域的其他 DC。如果基础结构主机本身也是 GC，它通常已经持有这些对象的部分副本，因而可能无法按传统方式发现需要更新的引用。在未启用回收站且并非所有 DC 都是 GC 的多域环境中，这就是通常建议不要将该角色放在 GC 上的原因。
+在传统的多域部署中，基础结构主机负责检查本域保存的跨域引用是否仍然有效。当被引用对象在所属域中移动或重命名时，本域中的引用信息可能随之过期。基础结构主机会利用全局编录（Global Catalog，GC）获取相关对象信息，并协调更新本域其他 DC 上的引用。如果基础结构主机本身也是 GC，它通常已经持有其他域对象的部分属性副本，因而可能无法按照传统机制发现需要更新的引用。在未启用 Active Directory 回收站、且本域并非所有 DC 都是 GC 的多域环境中，这也是通常建议不要将基础结构主机放在 GC 上的原因。
 
-启用 Active Directory 回收站后，各 DC 可以自行维护相关跨域引用，因此上述基础结构主机的传统职责不再依赖单一角色持有者；但这并不意味着应删除 FSMO 角色。
+启用 Active Directory 回收站后，相关跨域引用的维护机制会发生变化，不再完全依赖基础结构主机执行传统的更新工作。不过，这并不意味着可以删除或忽略该 FSMO 角色。
 
-在本书讨论的 Windows Server 升级流程中，域准备操作也涉及基础结构主机，例如在相应角色持有者上运行 *adprep /domainprep*。第 19 章将进一步讨论 ADPrep。
+在本书介绍的 Windows Server 升级流程中，域准备（Domain Preparation）也涉及基础结构主机。例如，运行 `adprep /domainprep` 时，需要按照相应版本的升级要求在指定的角色持有者上执行。第 19 章将进一步讨论 ADPrep。
 
-基础结构主机的放置需要结合林中的域数量、GC 部署方式以及是否启用 AD 回收站来判断。单域林不涉及跨域引用更新；如果所有 DC 都是 GC，或者已经启用回收站，也不必遵循传统的 GC 放置限制。表 2-2 用于说明未启用回收站时的角色放置情形。
+基础结构主机的放置应结合林中的域数量、GC 的部署方式，以及是否启用 Active Directory 回收站综合判断。单域林不涉及跨域对象引用更新；在本域所有 DC 都是 GC，或已启用回收站的环境中，也不必遵循传统的 GC 放置限制。表 2-2 概括了未启用回收站时的典型角色放置规则。
 
 表 2-2. 基础结构主机（Infrastructure Master）放置规则（未启用 AD 回收站）
 
@@ -360,7 +360,7 @@ FSMO 角色可以在符合条件的域控制器之间正常转移（Transfer）�
 
 ##### 补充原理：FSMO 不可用究竟影响什么
 
-FSMO 是用于协调特定目录操作的角色，不是普通 LDAP 查询、Kerberos 票据签发或每一次目录写入的中央入口。理解某个角色暂时不可用时的影响，应先判断当前操作是否依赖该角色、是否已有可用的本地状态，以及其他 DC 是否仍然健康。
+FSMO 角色用于协调特定的目录操作，并不是普通 LDAP 查询、Kerberos 票据签发或所有目录写入操作的中央入口。判断某个角色暂时不可用会造成什么影响，应先确认当前操作是否依赖该角色、相关 DC 是否已有可用的本地资源，以及目录复制和其他 DC 是否正常。
 
 | 角色 | 暂时不可用时的主要影响 |
 | --- | --- |
@@ -444,9 +444,9 @@ CN=Sites, CN=Configuration, DC=mycorp, DC=com
 
 #### Active Directory 中的时间同步
 
-Active Directory 高度依赖所有域控制器( Domain Controller ,DC)和域成员拥有同步的时钟。Kerberos(它是 Active Directory 客户端的底层身份验证协议)使用系统时钟来验证 Kerberos 数据包的真实性。默认情况下，Active Directory 允许时钟存在正负五分钟的容差。如果时间偏差超过此设置，客户端可能无法进行身份验证；对于域控制器，复制将不会发生。较新版本的 Windows 可以处理时间偏移而不影响 Kerberos，如[这篇文章](http://bit.ly/Yb6bnr)所述。
+Active Directory 要求域控制器（Domain Controller，DC）和域成员的系统时钟保持同步。Kerberos 是 Active Directory 客户端常用的身份验证协议，它会检查认证数据中的时间信息，以降低重放攻击风险。默认情况下，Kerberos 允许客户端与服务端之间存在一定的时钟偏差，通常为正负五分钟。若时间偏差超过允许范围，客户端可能无法完成身份验证；域控制器之间的复制也可能受到影响。部分较新版本的 Windows 对时间偏差的处理有所改进，具体情况可参阅[相关说明](http://bit.ly/Yb6bnr)。
 
-幸运的是，Active Directory 和 Windows 共同实现了一个基于*网络时间*协议( Network Time Protocol ,NTP)的时间同步系统，该系统确保林中的每台计算机都具有同步时钟。*w32time* 服务在林中每台 Windows 2000 或更高版本的计算机上实现时间同步。以下列表概述了时间同步层次结构，一种可能有效的层次结构如图 2-5所示：
+Active Directory 和 Windows 提供了基于*网络时间协议*（Network Time Protocol，NTP）的时间同步机制，用于保持林内计算机的时钟一致。Windows Time（`w32time`）服务负责实现这一机制，并运行在 Windows 2000 及更高版本的域成员计算机上。下面列出了典型的域时间同步层次结构，图 2-5 展示了其中一种配置：
 
 1. 林根域的 PDC 仿真器( PDC Emulator )将其时钟与可靠的外部时间源(例如硬件时钟、政府时间源或其他可靠的 NTP 服务器)同步。
 2. 每个子域的 PDC 仿真器将其时钟与其域或父域中的可靠时间源同步。
@@ -457,11 +457,11 @@ Active Directory 高度依赖所有域控制器( Domain Controller ,DC)和域成
 >
 > 网络时间协议( Network Time Protocol ,NTP)定义于 RFC 1305，可通过[此链接](http://www.faqs.org/rfcs/rfc1305.html)获取。
 
-除根域的 PDC 模拟器之外，不应在加入域的任何计算机上配置 *w32time* 服务。虽然这样做也是允许的，但根据我们的经验，许多选择使用不同时间同步层次结构(例如使用本地路由器或专用 NTP 服务器)的组织最终都会遇到 Kerberos 问题。有关如何在 PDC 模拟器上配置 *w32time* 服务的信息，请参阅即将介绍的侧栏在 PDC 模拟器上配置 W32Time。
+除林根域的 PDC 仿真器外，不应将其他域成员计算机单独配置为使用外部时间源。域成员和其他域控制器通常应遵循 Active Directory 的域时间层次结构，而不是各自直接向本地路由器或专用 NTP 服务器同步时间。擅自改变这一层次结构，可能导致域内时钟不一致，进而引发 Kerberos 身份验证问题。有关如何在 PDC 仿真器上配置 `w32time` 服务，请参阅下文“在 PDC 仿真器上配置 W32Time”。
 
-##### 在 PDC 模拟器上配置 W32Time
+##### 在 PDC 仿真器上配置 W32Time
 
-要配置 PDC 模拟器，需要确定一个或多个权威外部时间源。在本示例中，我们将使用 NTP Pool Project([http://www.pool.ntp.org](http://www.pool.ntp.org/))的 NTP 服务器：
+配置 PDC 仿真器时，需要先确定一个或多个可靠的外部时间源。本例使用 NTP Pool Project（[www.pool.ntp.org](https://www.pool.ntp.org/)）提供的 NTP 服务器：
 
 
 ```
@@ -472,9 +472,9 @@ w32tm /resync /rediscover /nowait
 ```
 
 
-有些组织选择使用路由器或交换机之类的本地网络设备，而不是外部 NTP 服务器。只要该路由器或交换机与权威时间源同步，这就是完全有效的配置。
+有些组织会使用路由器或交换机等本地网络设备作为时间源，而不是让 PDC 仿真器直接连接外部 NTP 服务器。只要这些网络设备本身与可靠的权威时间源保持同步，这种配置同样有效。
 
-有关在此场景中配置 *w32time* 服务的详细信息，请参阅[此链接](http://support.microsoft.com/kb/816042)。您也可以订阅 [msdn.com](http://blogs.msdn.com/w32time/) 上的博客。
+有关在此场景中配置 `w32time` 服务的详细信息，请参阅 [Microsoft 支持文档](http://support.microsoft.com/kb/816042)。更多时间服务相关信息可参考 [Windows Time 博客](http://blogs.msdn.com/w32time/)。
 
 若要排查时间同步问题，*w32time* 服务会将事件记录到系统事件日志中。
 
@@ -497,15 +497,15 @@ w32tm /resync /rediscover /nowait
 
 > [!WARNING]
 >
-> 务必记住，在根域中转移 PDC 模拟器 FSMO 角色时，无论是移入还是移出，都要在相关域控制器上重新配置 *w32time* 服务。
+> 请注意，在林根域中转移 PDC 仿真器 FSMO 角色时，无论角色转入还是转出某台域控制器，都应检查并相应调整相关 DC 的 `w32time` 配置。
 >
-> 我们建议您考虑主动将所有可能持有 PDC 模拟器 FSMO 角色的候选服务器提前配置为与可靠的外部时间源同步。这样，在转移该角色时就无需再记住执行手动配置步骤。
+> 我们建议您考虑主动将所有可能持有 PDC 仿真器 FSMO 角色的候选服务器提前配置为与可靠的外部时间源同步。这样，在转移该角色时就无需再记住执行手动配置步骤。
 
 #### 域和林功能级别
 
-在 Windows Server 2003 版本的 Active Directory 中，Microsoft 通过引入*功能级别*扩展了域模式概念。域模式仅适用于域，而功能级别同时适用于林和域。与域模式类似，功能级别决定了哪些类型的操作系统可在域或林中充当域控制器( Domain Controller ,DC)角色。每个功能级别还关联了一组功能，当域或林达到该特定功能级别时，这些功能即可使用。我们将在附录 A中介绍各功能级别可用的许多功能。
+在 Windows Server 2003 版 Active Directory 中，Microsoft 引入了*功能级别*，扩展了早期的域模式概念。域模式只适用于域，而功能级别分别作用于域和林。与域模式类似，功能级别规定了哪些版本的 Windows Server 可以在相应域或林中充当域控制器。每个功能级别还对应一组可用功能；只有当域或林达到相应级别后，才能启用这些功能。附录 A 将进一步介绍不同功能级别所支持的功能。
 
-与域模式类似，功能级别可通过 Active Directory 域和信任关系管理单元设置。对于 Windows Server 2003 和 Windows Server 2008 域功能级别( Domain Functional Level ,DFL)，一旦功能级别“提升”到更高状态，便无法回滚。Windows Server 2008 R2 通过引入可独立于功能级别启用的可选功能，实现了回滚功能级别的能力。
+功能级别可以通过“Active Directory 域和信任关系”管理单元进行设置。对于 Windows Server 2003 和 Windows Server 2008 域功能级别（Domain Functional Level，DFL），一旦将级别提升到更高状态，就无法回退。Windows Server 2008 R2 引入了可独立于功能级别启用的可选功能，从而在特定条件下支持回退功能级别。
 
 表 2-3和表 2-4列出了各种域功能级别和林功能级别( Forest Functional Level ,FFL)支持的操作系统。
 
@@ -540,7 +540,9 @@ w32tm /resync /rediscover /nowait
 
 ##### Windows 2000 域模式
 
-每个 Windows 2000 Active Directory 域都运行在两种模式之一：混合模式（默认）或本机模式。混合模式域允许运行早期版本 Windows NT 的服务器作为域控制器存在于该域中。本机模式域仅支持 Windows 2000 或更高版本的域控制器。支持混合模式域是管理员将 Windows NT 域更新到 Active Directory 所必需的。混合模式 Active Directory 域模拟 Windows NT 域的某些行为。请记住，在早期版本的 Windows NT 中，网络通常有一个主域控制器( Primary Domain Controller ,PDC )，用于保存账户数据库的可写副本，以及零个或多个备份域控制器( Backup Domain Controller ,BDC )，用于保存从 PDC 复制的只读账户数据库。为了让 Active Directory 网络支持较旧的 Windows NT 域控制器，其中一台（且仅有一台）Active Directory 服务器必须充当 PDC。Windows NT PDC 在发生更改时通知 BDC，随后 BDC 从 PDC 请求账户数据库的副本，以从 Active Directory 获取相关的用户、组和计算机账户。虽然所有账户都会被复制出去，但每个对象的总属性数量远少于 Active Directory 现在为这些类型的对象所保存的全部属性。
+Windows 2000 Active Directory 域有两种模式：默认的混合模式（Mixed Mode）和本机模式（Native Mode）。混合模式允许早期版本的 Windows NT 服务器继续作为域控制器运行；本机模式则只支持 Windows 2000 或更高版本的域控制器。混合模式是从 Windows NT 域升级到 Active Directory 后，为兼容旧版域控制器而保留的过渡机制。
+
+在早期 Windows NT 域中，通常由一台主域控制器（Primary Domain Controller，PDC）保存可写的账户数据库副本，并由零台或多台备份域控制器（Backup Domain Controller，BDC）保存从 PDC 复制而来的只读副本。为了兼容这些旧版域控制器，混合模式的 Active Directory 域需要指定一台且仅有一台 AD DC 承担 PDC 角色。Windows NT PDC 发生账户数据库更改时，会通知 BDC；随后 BDC 再向 PDC 请求数据库副本。通过这一机制，旧版 BDC 可以获取 Active Directory 中的用户、组和计算机账户信息。不过，复制给旧版 BDC 的对象属性数量，远少于 Active Directory 本身所维护的完整属性集。
 
 从混合模式切换到本机模式是一个简单但单向的更改。由于这是单向更改，您应在实验室中进行测试并做好相应规划。一旦决定继续执行此过程，只需使用 Active Directory 域和信任关系管理单元连接到 DC，然后在“常规”选项卡下将模式更改为本机模式。完成此操作后，唯一的回退方法是重新安装该域的所有域控制器，并从升级前所做的备份进行还原。
 
@@ -643,7 +645,7 @@ member 是常见的组正向成员链接，memberOf 表达对应的直接反向�
 
 ##### 组的转换
 
-组能否转换受到限制，具体取决于组的现有成员以及组的当前类型和作用域。前者应当相当明显，这基于 表 2-6 中所示的现有限制。如果转换完成后，现有组成员不是新组类型的有效成员，则转换过程将无法进行。组间转换的能力取决于以下限制：
+组转换受到现有成员资格、组类型和组作用域的限制。转换后，组中的成员仍必须符合新类型和新作用域的成员资格规则；如果现有成员不符合这些规则，转换就无法完成。具体限制如下：
 
 - 安全组( Security Group )可以转换为分发组( Distribution Group )。
 - 分发组可以转换为安全组。
@@ -658,9 +660,9 @@ member 是常见的组正向成员链接，memberOf 表达对应的直接反向�
 
 ### 2.3. 本章小结
 
-本章介绍了 Active Directory 部分主要内部机制的基础知识,涵盖域( Domain )、树( Tree )、林( Forest )、组织单位( Organizational Unit ,OU )、全局编录( Global Catalog ,GC )、FSMO 角色,以及林和域功能级别等概念。随后深入探讨了 Active Directory 中组的工作方式,以及不同域模式和功能级别下可用的各项功能。
+本章介绍了 Active Directory 的主要结构和部分内部机制，包括域（Domain）、域树（Domain Tree）、林（Forest）、组织单位（Organizational Unit，OU）、全局编录（Global Catalog，GC）、FSMO 角色，以及域和林功能级别。随后，本章进一步说明了组的类型、作用域、成员资格和嵌套规则，以及不同域模式和功能级别下可用的功能。
 
-掌握这些内容后,接下来我们将介绍可用于管理 Active Directory 的各类管理工具。
+掌握这些基础概念后，下一章将介绍管理 Active Directory 时常用的工具及其用途。
 
 ---
 
