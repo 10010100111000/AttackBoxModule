@@ -3007,7 +3007,7 @@ sMSA 随 Windows Server 2008 R2 引入，适合只在一台服务器上运行的
 
 #### 准备组托管服务账户
 
-使用 gMSA 前，需要确保林和域的功能级别至少为 Windows Server 2012，并且相关域控制器和服务主机支持 gMSA。管理 gMSA 的 PowerShell 命令属于 Active Directory 模块；如果从非域控制器管理，可以安装相应的远程服务器管理工具（Remote Server Administration Tools，RSAT）。
+使用 gMSA 前，需要确保林和域的功能级别至少为 Windows Server 2012，并且相关域控制器和服务主机支持 gMSA。域中还必须至少有一台运行 Windows Server 2012 或更高版本的域控制器，以提供 KDS 密码管理功能。gMSA 可以向域内其他受支持版本的域控制器完成身份验证；Windows Server 2012 或更高版本的域控制器主要负责密码生成与分发。管理 gMSA 的 PowerShell 命令属于 Active Directory 模块；如果从非域控制器管理，可以安装相应的远程服务器管理工具（Remote Server Administration Tools，RSAT）。
 
 gMSA 的密码由密钥分发服务（Key Distribution Service，KDS）根据林中的 KDS 根密钥和账户信息派生。KDS 根密钥存储在林的 Configuration 命名上下文中，通常每个林只需创建一次，而不是每个 gMSA 或每个域各创建一份。域控制器必须拥有可用的根密钥，才能为 gMSA 生成托管密码。
 
@@ -3080,6 +3080,8 @@ Test-ADServiceAccount -Identity "svc.cohowebsite"
 `Test-ADServiceAccount` 返回 `True`，表示当前主机具备使用该 gMSA 的条件。若返回 `False`，应检查 KDS 根密钥是否可用、计算机账户是否属于授权组、目录复制是否完成，以及主机和域控制器是否支持所需的 Kerberos 加密类型。
 
 #### 在服务、IIS 和计划任务中使用 gMSA
+
+gMSA 可用于普通 Windows 服务、IIS 应用程序池和计划任务。不过，许多应用程序在安装向导中并不提供直接指定 gMSA 的选项。遇到这种情况，可以先按应用的安装要求完成部署，再通过 Windows 服务管理器或应用自身的管理界面更换运行身份。需要注意，部分应用会在安装时记录服务账户的 SID 或用户名，并在后续运行中依赖这些标识；如果安装后更换账户，可能导致应用无法正常工作。因此，切换前应检查应用对服务账户身份的依赖，并在测试环境中验证。
 
 安装成功后，可以将 Windows 服务的登录身份设置为 `COHOVINES\svc.cohowebsite$`，并将密码字段留空。IIS 应用程序池也可以使用同样的账户格式。系统会按 gMSA 机制获取和维护托管密码，管理员不需要在服务配置中保存一份人工设置的静态密码。
 
