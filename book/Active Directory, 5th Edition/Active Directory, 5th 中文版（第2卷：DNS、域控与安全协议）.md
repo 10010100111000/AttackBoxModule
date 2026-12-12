@@ -2522,7 +2522,7 @@ Referral TGT 的服务主体通常形如 `krbtgt/TARGET.REALM`。票据的客户
 - 这种信任不意味着账户域也自动信任资源域中的账户；单向信任不会自动变成双向信任。
 - 双向信任表示双方都接受对方域的身份验证结果，但仍不表示双方用户自动获得彼此资源的访问权限。
 
-在本例中，`SALES.EXAMPLE.TEST` 是资源域，`ENG.EXAMPLE.TEST` 是账户域。资源域接受账户域的身份验证结果，才可能沿相应信任路径为 Alice 签发目标服务票据。域树和林信任的基础概念参见[《Active Directory》第 1 卷：核心概念与架构基础](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC1%E5%8D%B7%EF%BC%9A%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E4%B8%8E%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80%EF%BC%89.md)。
+在本例中，`SALES.EXAMPLE.TEST` 是资源域，`ENG.EXAMPLE.TEST` 是账户域。资源域接受账户域的身份验证结果，才可能沿相应信任路径为 Alice 签发目标服务票据。
 
 **PAC 在跨域过程中并不是原样转发**
 

@@ -38,7 +38,7 @@
 
   <rect x="680" y="95" width="200" height="150" rx="10" fill="#f3effb" class="node"/>
   <text x="780" y="124" text-anchor="middle" class="head">SID Filtering</text>
-  <text x="780" y="154" text-anchor="middle" class="body">按信任边界与 SID 类别</text>
+  <text x="780" y="154" text-anchor="middle" class="body">SID 类别 / Claims Transformation</text>
   <text x="780" y="178" text-anchor="middle" class="body">移除或拒绝不可信身份</text>
   <text x="780" y="213" text-anchor="middle" class="small">不是删除全部外域 SID</text>
 
