@@ -946,17 +946,17 @@ USN 回滚的发生是因为域控制器( Domain Controller ,DC )基于已复制
 
 ##### 系统时钟更改
 
-虚拟机至少在启动期间依赖主机平台提供准确的时间信息。默认情况下，大多数虚拟化平台还配置来宾将其时钟与底层主机的时钟同步。当虚拟化主机的时钟不准确时，这两种情况都会带来挑战。
+虚拟机至少在启动期间依赖主机平台提供时间信息。部分虚拟化平台还会默认启用来宾与主机时钟同步。如果主机时钟不准确，或在运行期间发生大幅跳变，来宾时钟也可能受到影响。
 
-Active Directory 在许多位置包含当前时间。这些位置包括复制元数据以及属性级时间戳，例如 `lastLogonTimeStamp`。如果 DC 的时钟向前跳跃，无效的时间戳将开始出现在 Active Directory 中。对于 `lastLogonTimeStamp`，无效的未来时间戳将保留在原处，直到被取代。例如，如果您的时钟一次向前跳跃数年，那么您的用户和计算机将具有无效的 `lastLogonTimeStamp` 值，以及其他问题。
+Active Directory 在多个位置保存时间信息，包括复制元数据和 `lastLogonTimeStamp` 等属性。如果 DC 的时钟突然向前跳跃，目录中就可能出现不合理的未来时间戳。对于 `lastLogonTimeStamp`，这类值可能一直保留到后续更新覆盖它为止。虚拟化 DC 应继续遵循 Active Directory 的时间同步层次结构，尤其要确保林根域 PDC 仿真器使用可靠的外部时间源，而其他域成员和 DC 不应各自随意依赖 Hypervisor 主机时间。
 
 #### 虚拟化安全还原
 
-随着虚拟化技术日益普及，显然 Active Directory 不能在常见虚拟化场景中面临重大挑战。为了支持虚拟化，Windows Server 2012 域控制器( Domain Controller ,DC)支持*虚拟机生成标识符( virtual machine generation identifier ,VM Gen ID)*的概念。VM Gen ID 是虚拟机状态的唯一标识符，由底层虚拟化主机平台投射到虚拟机中。
+随着虚拟化技术日益普及，显然 Active Directory 不能在常见虚拟化场景中面临重大挑战。为了支持虚拟化，Windows Server 2012 及更高版本的域控制器（Domain Controller，DC）支持*虚拟机生成标识符（Virtual Machine Generation ID，VMGenID）*。VMGenID 是由底层虚拟化平台提供给来宾操作系统的标识符，用于指示虚拟机是否发生了可能影响状态一致性的重大变化。
 
-> **注意**：在撰写本文时，只有 Microsoft 的 Hyper-V 平台支持虚拟机生成 ID( Virtual Machine Generation ID ,VM Gen ID )，但我们预计随着时间的推移，这会扩展到其他主流虚拟化主机平台( virtualization host platform )。
+> **注意**：原书出版时，VMGenID 支持主要由 Windows Server 2012 Hyper-V 提供。此后，其他虚拟化平台也陆续加入相关支持。实际部署时，应确认所使用的 Hypervisor 版本是否向来宾正确提供 VMGenID，以及该功能是否包含在厂商对虚拟化 DC 的支持范围内。
 
-VM Gen ID 的目标是检测域控制器( Domain Controller ,DC )可能在时间上被还原的情况，例如通过应用快照或复制 VHD 文件。一般来说，VM Gen ID 更新时机的底层原理与时间间隔何时会重演有关。如果将 Active Directory 的 USN 视为逻辑时钟( logical clock )——一个始终向前递增的数字——那么在虚拟化层面上，任何可能导致来宾的 USN 向后回退的情况都需要更新 VM Gen ID。每当 Active Directory 检测到 VM Gen ID 已回滚时，AD 将报告以下事件：
+VMGenID 的目标是检测可能使虚拟机状态回退或产生分叉的操作，例如恢复快照、导入或复制虚拟机，以及某些故障转移场景。普通的实时迁移如果保持同一虚拟机状态和标识，通常不会导致 VMGenID 改变。可以将 Active Directory 的 USN 理解为数据库实例的逻辑时钟：如果虚拟化操作可能使来宾回到较早的数据库状态，Hypervisor 就应通过更新 VMGenID 通知来宾。AD DS 检测到 VMGenID 变化时，会记录相关事件，示例如下：
 
 > 事件 ID: 2170
 >
@@ -972,22 +972,22 @@ VM Gen ID 的目标是检测域控制器( Domain Controller ,DC )可能在时间
 >
 > VM 中当前的生成 ID(新值): 10595675270371099562
 >
-> 生成 ID 更改发生在应用虚拟机快照之后、虚拟机导入操作之后或实时迁移操作之后。Active Directory 域服务( Active Directory Domain Services ,AD DS )将创建一个新的调用 ID( invocation ID )以恢复域控制器。不应使用虚拟机快照还原虚拟化域控制器。支持的还原或回滚 AD DS 数据库内容的方法是还原使用可识别 AD DS 的备份应用程序进行的系统状态备份( system state backup )。
+> 生成 ID 更改发生在虚拟机执行了会改变其状态世代的操作之后，例如恢复快照、导入或复制虚拟机，以及某些故障转移操作。检测到变化后，Active Directory 域服务（Active Directory Domain Services，AD DS）会重置 DC 的 Invocation ID，并执行相应的虚拟化保护流程。对于支持 VMGenID 的 Windows Server 2012 及更高版本 DC，受支持的 Hypervisor 快照恢复可以触发这些保护措施，避免传统 USN 回滚；但快照不应取代系统状态备份，也不能替代正式的 AD DS 灾难恢复流程。
 
-Active Directory 将当前 VM Gen ID 保存在内存中(以及 AD 数据库中的非复制属性( nonreplicated attribute ) `msDS-GenerationID` 中)，并在将更改提交到 Active Directory 数据库之前以及启动期间，将该值与虚拟化主机平台报告的当前 VM Gen ID 进行比较。如果 VM Gen ID 已更改，域控制器首先执行以下步骤：
+Active Directory 会在内存中保存当前 VMGenID，并将其记录在数据库中的非复制属性 `msDS-GenerationId` 中。DC 在启动期间以及提交目录数据库更改之前，会将保存的值与 Hypervisor 提供的当前 VMGenID 进行比较。如果检测到值发生变化，域控制器会执行以下保护步骤：
 
-1. 重置域控制器的调用 ID。
-2. 释放域控制器的 RID 池。
-3. 以非权威方式还原域控制器上的 SYSVOL 共享。
-4. 如果域控制器是 FSMO 角色持有者，Active Directory 还会暂停处理与 FSMO 角色相关的功能，直到可以完成一个复制周期( replication cycle )。
+1. 重置域控制器的 Invocation ID，使恢复后的数据库被视为新的复制世代。
+2. 丢弃原有 RID 池，避免恢复后重新分配旧 RID。
+3. 对 SYSVOL 执行非权威同步，使其从其他健康 DC 获取最新内容。
+4. 如果域控制器持有 FSMO 角色，则在满足初始同步要求前，不会恢复相应的操作主机功能。
 
-这些步骤共同确保域控制器将与整个林( forest )保持一致，并且不会出现时间气泡、重复或在整个林中不一致的数据。
+这些步骤旨在让恢复后的 DC 以新的数据库世代重新加入复制拓扑，降低 USN 回滚、RID 重用和 SYSVOL 不一致的风险。保护流程完成后，仍需要确认 DC 已与健康复制伙伴完成必要的初始同步。
 
 #### 克隆域控制器( Domain Controller ,DC )
 
 虚拟化安全还原功能( Virtualization Safe Restore Functionality )引入的一项有趣新场景是，能够快速克隆虚拟域控制器。此场景使您可以根据需求快速横向扩展（例如在云场景中）、部署新的虚拟域控制器（或许作为升级项目的一部分），或者在灾难恢复场景中快速部署域控制器。从根本上说，您可以复制 Windows Server 2012 域控制器的虚拟硬盘文件，并按需创建任意数量的其他唯一域控制器。
 
-若要利用此功能，需要满足两个先决条件。第一个是，域中的 PDC 仿真器 FSMO 角色持有者必须运行 Windows Server 2012。第二个先决条件是，虚拟化主机平台支持 VM Gen ID 功能。满足这两个先决条件后，即可开始创建克隆。
+若要利用此功能，需要满足若干先决条件：域中的 PDC 仿真器 FSMO 角色持有者必须运行 Windows Server 2012 或更高版本；虚拟化平台必须支持 VMGenID；准备克隆的源 DC 必须加入 `Cloneable Domain Controllers` 安全组；此外，还必须确认已安装的应用程序和服务支持克隆，或已被正确列入克隆排除清单。满足这些条件后，才能开始创建克隆配置文件。
 
 克隆域控制器时，Active Directory 需要能够判断您是在创建克隆，而不是（例如）回滚快照。为了向 Active Directory 表明这一点，您需要创建一个包含克隆配置的*克隆配置文件( Cloning Configuration File )*，并使其在启动时可供克隆的 VHD 使用。创建克隆配置文件最简单的方法是使用 *New-ADDCCloneConfigFile* PowerShell cmdlet。
 
