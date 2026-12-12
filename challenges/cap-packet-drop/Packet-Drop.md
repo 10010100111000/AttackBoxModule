@@ -1,5 +1,8 @@
 ---
-summary: "安全仪表板为运维人员保留网络快照，这些资料是否只对合适的身份开放？"
+category: Linux Fundamentals
+tags:
+  - IDOR
+summary: 安全仪表板为运维人员保留网络快照，这些资料是否只对合适的身份开放？
 level: medium
 lab: cap
 ---

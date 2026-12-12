@@ -1,18 +1,16 @@
 ---
-summary: 综合复习网络快照 IDOR 与凭据复用，并利用 Python 文件 capability 完成权限边界突破。
+category: Linux Privilege Escalation
+tags:
+  - IDOR
+  - Capabilities
+summary: 网络快照由运维人员保管。请核对普通用户与管理员各自的访问范围。
 level: hard
 lab: cap
 ---
 
-# 场景
+Cap 的运维团队会保存网络快照，供值班人员回查故障。团队想知道这些记录会对主机账户安全产生什么影响。
 
-你已经发现网络快照服务存在对象级访问控制问题。现在需要从外部入口开始，对整台主机进行完整安全评估，追踪从 Web 数据泄露到本地权限边界的整个过程。
-
-# 任务
-
-完成从 Web 快照访问到系统最高权限的完整利用链，提交用户 Flag 和 Root Flag。
-
-本题包含两个阶段。第二阶段会重新考察第一阶段的 Web 与凭据发现过程，作为综合复习。
+请分别提交普通用户的 User Flag 和系统管理员的 Root Flag。
 
 ```quiz
 title: Root of Trust — User
