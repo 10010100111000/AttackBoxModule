@@ -4,14 +4,12 @@ tags:
   - Password Cracking
   - SSH
   - Sudo
-summary: "一份遗留身份材料仍与主机账户相关联。请验证其使用边界，并完成系统权限审计。"
+summary: Facts 的内容团队和运维团队共用一台主机。两组权限是否分开？
 level: easy
 lab: facts
 ---
 
-本题接续 Facts 站点审查。请继续核对应用身份与主机账户之间的边界，验证普通用户的资料访问范围，并审查其承担的系统维护职责。
-
-访问入口：http://facts.trytopwn.test/
+Facts 的编辑维护文章和会员资料，运维人员负责站点所在的主机。请评估两组人员的访问范围，分别提交站点管理、普通用户和系统管理员的 Flag。
 
 ~~~quiz
 title: 获取 Facts 站点管理阶段的 Flag

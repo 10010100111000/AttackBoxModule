@@ -5,14 +5,12 @@ tags:
   - Password Cracking
   - Credential Reuse
   - SSH
-summary: "Facts 的内容站点和主机账户需要完成一次权限审查。"
+summary: 知识站点的管理权限会影响主机用户的个人资料吗？
 level: easy
 lab: facts
 ---
 
-Facts 是一个面向读者的知识网站。内容团队通过站点后台维护文章、用户资料与日常运营设置。请从公开站点开始，确认普通账户的访问范围，并完成主机侧普通用户阶段的验证。
-
-访问入口：http://facts.trytopwn.test/
+Facts 的内容团队在后台维护文章、用户资料和站点设置。请核对站点管理权限与主机账户的关系，分别提交站点管理和普通用户的 Flag。
 
 ~~~quiz
 title: 获取 Facts 站点管理阶段的 Flag
