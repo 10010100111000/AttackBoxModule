@@ -7,7 +7,7 @@ level: easy
 lab: photobomb
 ---
 
-Photobomb 提供在线照片打印服务。请访问靶机的 HTTP 服务：<http://靶机IP:80/>。先确认正常图片转换行为，再验证打印应用的运行边界，并提交应用运行账户对应的 Flag。
+Photobomb 提供在线照片打印服务。请访问靶机的 HTTP 服务：`http://<靶机IP>:80/`。先确认正常图片转换行为，再验证打印应用的运行边界，并提交应用运行账户对应的 Flag。
 
 ~~~quiz
 title: 确认应用执行身份
