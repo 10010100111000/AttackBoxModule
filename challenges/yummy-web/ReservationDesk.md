@@ -4,16 +4,14 @@ tags:
   - Path Traversal
   - JWT
   - SQLi
-summary: The reservation team is reviewing the security of its online service and the records it manages.
+summary: 餐厅需要确认顾客和工作人员可以查看哪些订餐记录。
 level: hard
 lab: yummy
 ---
 
-Yummy is a restaurant reservation application with customer accounts, calendar reminders and a staff reservation dashboard.
+Yummy 为顾客提供预订和日历提醒，员工使用工作台管理订餐记录。请核对两类人员的数据访问范围，分别提交 Web 和数据库的 Flag。
 
-Review the public application and the data boundaries used by its reservation workflows. Complete the web-facing review and submit the associated service-stage Flags.
-
-**Access:** HTTP. Add yummy.trytopwn.test to your hosts file, pointing it to the target IP.
+**访问说明** 将 yummy.trytopwn.test 映射到目标 IP，通过 HTTP 访问。
 
 ~~~quiz
 title: 获取 Web Flag

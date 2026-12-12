@@ -8,16 +8,12 @@ tags:
   - SSH
   - Sudo
   - Cron
-summary: A reservation service and its host-side operations share several trust boundaries. Complete the end-to-end review.
+summary: Yummy 的订餐平台与后台维护流程是否妥善隔离？
 level: hard
 lab: yummy
 ---
 
-Yummy is a restaurant reservation application with customer accounts, calendar reminders and a staff reservation dashboard.
-
-Review the service and its related host-side operations as a single cumulative exercise. Each stage has its own objective and verification value; later stages build on the access established earlier.
-
-**Access:** HTTP and SSH. Add yummy.trytopwn.test to your hosts file, pointing it to the target IP.
+Yummy 提供餐厅预订、日历提醒和员工管理功能。请核对预订服务、数据库、普通用户和系统管理员的权限，分别提交四项 Flag。
 
 ~~~quiz
 title: 获取 Web Flag
