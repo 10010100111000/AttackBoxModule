@@ -1,25 +1,17 @@
 ---
-summary: 从猫咪比赛网站的公开业务开始，贯通管理员审核、员工账户与内部项目审阅流程。
-level: hard
-lab: cat
-category: Web Security
+category: Linux Privilege Escalation
 tags:
-  - Stored XSS
+  - XSS
   - SQLi
   - SSH
+summary: 猫咪摄影大赛的评委和维护人员分别能访问哪些资料？
+level: hard
+lab: cat
 ---
 
-# Cat
+The Best Cat Competition 开放了作品投稿和评审。评委负责审核照片，员工维护网站，系统管理员负责主机。
 
-The Best Cat Competition 邀请你对其网站与内部开发流程进行安全评估。从公开注册和猫咪投稿开始，逐步调查管理员审核、员工账户和内部项目审阅服务。
-
-**访问地址：** http://cat.trytopwn.test/
-
-首次访问前，将靶机 IP 与 \`cat.trytopwn.test\` 添加到本机 hosts 文件。
-
-## 任务
-
-完成从公开 Web 应用到内部代码托管服务的完整攻击链，依次提交 Web、User 和 Root 三个 Flag。
+请评估三类职责的权限划分，分别提交 Web、User 和 Root Flag。
 
 ~~~quiz
 title: Cat — Web Flag

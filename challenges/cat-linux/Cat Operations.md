@@ -1,25 +1,16 @@
 ---
-summary: 从已取得的 Web 服务端访问继续调查员工账户、系统日志与内部项目审核流程。
-level: medium
-lab: cat
 category: Linux Privilege Escalation
 tags:
   - SSH
   - Linux Enumeration
   - Logs
   - Gitea
+summary: 比赛网站的员工和系统管理员各自能接触哪些内部项目资料？
+level: medium
+lab: cat
 ---
 
-# Cat Operations
-
-你已经在比赛网站的服务器上取得 Web 服务账户的命令执行能力。继续调查主机上的员工账户、数据库记录、系统日志和内部开发流程。
-
-内部代码托管服务只监听本机地址；邮件由本机邮件服务处理，并未作为公网端口开放。请结合当前访问权限，调查员工如何提交内部项目供审核。
-
-## 任务
-
-1. 从数据库和系统日志中恢复员工账户凭据，取得 Axel 的 SSH 访问权限并提交 User Flag。
-2. 调查内部项目审核流程，利用真实的 Gitea 漏洞取得 root 权限并提交 Root Flag。
+摄影比赛的工作人员负责管理参赛记录，运维团队还要维护内部项目。请从比赛网站开始，核对员工与管理员各自的权限，提交 User Flag 和 Root Flag。
 
 ~~~quiz
 title: Staff User Flag

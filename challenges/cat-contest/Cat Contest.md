@@ -1,12 +1,11 @@
 ---
+category: Web Security
+tags:
+  - XSS
+  - SQLi
 summary: 从猫咪比赛网站的注册、投稿与管理员审核流程入手，完成 Web 利用并取得服务端权限。
 level: medium
 lab: cat
-category: Web Security
-tags:
-  - Stored XSS
-  - SQLi
-  - SQLite
 ---
 
 # Cat Contest
