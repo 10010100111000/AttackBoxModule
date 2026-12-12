@@ -719,8 +719,6 @@ BER 使用标识符、长度和值等结构表达数据。LDAPMessage 外层是�
 
 因此，LDAP 不是可直接通过 Telnet 输入命令的文本协议。抓包分析工具需要理解 BER 和 LDAP 的 ASN.1 结构，才能正确显示 Bind、Search、Modify 等操作。需要特别区分：ldapsearch 等工具接受的过滤器字符串是人类可读的表示形式，真正通过网络发送的 Search Filter 仍然是 BER 编码的协议数据。
 
-![LDAP 协议消息、SASL、TLS 与 TCP 分层](./image/diagrams/ldap-security-layers.svg)
-
 参考：[RFC 4511 §5.1 Protocol Encoding](https://www.rfc-editor.org/rfc/rfc4511.html#section-5.1)、[RFC 4511 §5.2 TCP](https://www.rfc-editor.org/rfc/rfc4511.html#section-5.2)。
 
 ### LDAP 模型
@@ -1098,7 +1096,7 @@ attr [":dn"] [":" matchingrule] ":=" value
 | `(`    | 左括号     | `\28`    |
 | `)`    | 右括号     | `\29`    |
 | `\`    | 反斜杠本身 | `\5C`    |
-| `\00`  | NUL 空字符 | `\00`    |
+| NUL    | 空字符   | `\00`    |
 
 **过滤器转义与 DN 转义必须分开处理**
 
@@ -1315,7 +1313,7 @@ LDAP Signing 用于保护非 TLS SASL 会话中的消息完整性，帮助发现
 两者都使用 TLS 保护 LDAP 流量，但 TLS 建立时机不同：
 
 - **StartTLS**：客户端先连接普通 LDAP 端口 TCP 389，再发送 ExtendedRequest，OID 为 `1.3.6.1.4.1.1466.20037`。服务器成功响应后，双方执行 TLS 握手，之后才在受保护的连接上继续 Bind、Search 和 Modify。发送 StartTLS 请求后，在收到成功响应并完成 TLS 握手前，客户端不能继续发送普通 LDAP PDU。
-- **LDAPS**：客户端直接连接 TCP 636，先完成 TLS 握手，再在 TLS 隧道中交换 LDAP 消息。全局编录对应的 LDAP/LDAPS 端口分别为 TCP 3268 和 TCP 3269。
+- **LDAPS**：客户端直接连接 TCP 636，先完成 TLS 握手，再在 TLS 隧道中交换 LDAP 消息。全局编录对应的 LDAP/LDAPS 端口分别为 TCP 3268 和 TCP 3269。UDP 389 则常用于 CLDAP/DC Locator 探测，不应与普通 LDAP over TCP 389 混为一谈。
 
 如果客户端既要建立 TLS 又要进行 Bind，RFC 4513 建议先建立 TLS，再发送 Bind，这样凭据与认证交换也能受到 TLS 保护。客户端还必须验证服务器证书链、有效期及名称是否与实际连接的 DC 主机名相符。TLS 握手成功只建立了受保护的传输层；除非使用了适用的客户端证书认证等机制，否则它不自动代表 LDAP 用户身份已经通过认证。
 
@@ -1336,7 +1334,7 @@ LDAP Signing 和 CBT 的默认值取决于 Windows Server 版本、部署方式�
 | Windows Server 2022 及更早版本 | 默认通常不强制服务器拒绝未签名绑定 | 默认 Never |
 | Windows Server 2025 或更高版本的新建 AD 部署 | 默认要求 LDAP Signing | 默认 When supported |
 
-Windows Server 2025 原位升级会保留已有的相关策略设置，因此应检查实际生效的 GPO 和注册表状态，而不能只根据操作系统版本推断。Channel Binding 策略值分别为 0（Never）、1（When supported）和 2（Always）；Always 会拒绝缺少有效 CBT 的适用 TLS + SASL 认证。对旧客户端启用强制要求前，应先审计兼容性。
+Windows Server 2025 原位升级会保留已有的相关策略设置，因此应检查实际生效的 GPO 和注册表状态，而不能只根据操作系统版本推断。Channel Binding 的域控制器策略值由 `LdapEnforceChannelBinding` 控制：0（Never）、1（When supported）和 2（Always）；Always 会拒绝缺少有效 CBT 的适用 TLS + SASL 认证。对旧客户端启用强制要求前，应先审计兼容性。
 
 **常见审计事件**
 
@@ -1448,8 +1446,6 @@ jpegPhoto:: /9j/4AAQSkZJRgABAAAAAQABAAD/2wBDABALDA4MChAODQ4
  KWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6er
  x8vP09fb3+
 ```
-
-#### LDIF 更新声明
 
 #### LDIF 更新声明
 
