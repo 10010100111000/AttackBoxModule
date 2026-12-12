@@ -8,7 +8,7 @@ Single-container Linux Lab based on the original HTB UnderPass service compositi
 - Web server: Apache HTTP Server with PHP.
 - RADIUS management UI: upstream daloRADIUS **2.2 beta**, pinned to commit `2777cb880aa738d0efcc6d4c0b1d6483cdcede6a`.
 - Database: MariaDB with the upstream FreeRADIUS and daloRADIUS schemas.
-- Network management: Net-SNMP with a read-only SNMPv2c community.
+- Network management: Net-SNMP with a read-only SNMPv2c community. Its system-name field contains the daloRADIUS service clue; the HTTP directory and Operator page still need to be discovered.
 - Remote access: OpenSSH.
 - Privileged terminal: Mosh server/client with a restricted sudo rule.
 
