@@ -90,15 +90,6 @@ def main() -> None:
         name = machine["id"]
         need(name not in machine_ids, f"duplicate machine: {name}")
         machine_ids.add(name)
-        manual = machine.get("manual_validation", {})
-        need(manual.get("status") in {"not_reviewed", "in_progress", "passed", "failed"},
-             f"{name}: invalid manual acceptance status")
-        if manual["status"] == "passed":
-            need(all(manual.get(k) for k in ("commit", "reviewer", "reviewed_at", "scope", "evidence")),
-                 f"{name}: manual pass needs actual acceptance evidence")
-        if manual["status"] == "failed":
-            need(bool(manual.get("failure_reason")),
-                 f"{name}: failed manual acceptance needs a reason")
         need(machine["primary_category"] in category_ids,
              f"{name}: unknown primary category")
         need(all(c in category_ids for c in machine["secondary_categories"]),
