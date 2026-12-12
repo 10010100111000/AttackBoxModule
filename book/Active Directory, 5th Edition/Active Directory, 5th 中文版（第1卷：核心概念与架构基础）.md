@@ -1618,41 +1618,47 @@ userPrincipalName（UPN）是用户登录名属性，通常采用 user@suffix �
 
 表 5-2. userPrincipalName 的属性
 
+| 属性的 LDAP 显示名称（lDAPDisplayName） | 属性语法（原表表示） | 属性值 |
+| --- | --- | --- |
+| `adminDescription` | `CASE_IGNORE_STRING` | `User-Principal-Name` |
+| `adminDisplayName` | `CASE_IGNORE_STRING` | `User-Principal-Name` |
+| `attributeID` | `CASE_IGNORE_STRING` | `1.2.840.113556.1.4.656` |
+| `attributeSyntax` | `CASE_IGNORE_STRING` | `2.5.5.12` |
+| `cn` | `CASE_IGNORE_STRING` | `User-Principal-Name` |
+| `isMemberOfPartialAttributeSet` | `BOOLEAN` | `True` |
+| `isSingleValued` | `BOOLEAN` | `True` |
+| `lDAPDisplayName` | `CASE_IGNORE_STRING` | `userPrincipalName` |
+| `name` | `CASE_IGNORE_STRING` | `User-Principal-Name` |
+| `objectCategory` | `DN_STRING` | `CN=Attribute-Schema,CN=Schema,CN=Configuration,DC=mycorp,DC=com` |
+| `objectClass` | `CASE_IGNORE_STRING` | `top`、`attributeSchema`（多值属性中的两个值） |
+| `oMSyntax` | `INTEGER` | `64` |
+| `searchFlags` | `INTEGER` | `1`（建立索引） |
+| `showInAdvancedViewOnly` | `BOOLEAN` | `True` |
+| `systemFlags` | `INTEGER` | `18`（类别 1 基础架构属性，属于 GC 部分属性集） |
+| `systemOnly` | `BOOLEAN` | `False` |
 
+表 5-2 描述的是 Schema NC 中定义 UPN 的 attributeSchema 对象，并不是某个用户实例的实际 UPN。该定义的管理名称为 `User-Principal-Name`（adminDescription、adminDisplayName、cn、name），其 objectCategory 指向 Attribute-Schema 类定义，objectClass 列出 top 与 attributeSchema。表中的 showInAdvancedViewOnly 用于有关管理界面的显示行为，不是 LDAP 访问权限，也不表示用户的 UPN 值不能通过普通目录查询读取。
 
-<!-- TRANSLATION FAILED: API 返回空内容 -->
+根据该定义，可以看出 userPrincipalName 具有以下特征：
 
-| Attribute lDAPDisplayName       | Attribute syntax     | Attribute value                                              |
-| ------------------------------- | -------------------- | ------------------------------------------------------------ |
-| `adminDescription`              | `CASE_IGNORE_STRING` | `User-Principal-Name`                                        |
-| `adminDisplayName`              | `CASE_IGNORE_STRING` | `User-Principal-Name`                                        |
-| `attributeID`                   | `CASE_IGNORE_STRING` | `1.2.840.113556.1.4.656`                                     |
-| `attributeSyntax`               | `CASE_IGNORE_STRING` | `2.5.5.12`                                                   |
-| `cn`                            | `CASE_IGNORE_STRING` | `User-Principal-Name`                                        |
-| `isMemberOfPartialAttributeSet` | `BOOLEAN`            | `True`                                                       |
-| `isSingleValued`                | `BOOLEAN`            | `True`                                                       |
-| `lDAPDisplayName`               | `CASE_IGNORE_STRING` | `userPrincipalName`                                          |
-| `name`                          | `CASE_IGNORE_STRING` | `User-Principal-Name`                                        |
-| `objectCategory`                | `DN_STRING`          | `cn``=``Attribute-Schema`, `cn``=``Schema`,`a``=``Configuration`, `dc``=``mycorp`,`dc``=``com` |
-| `objectClass`                   | `CASE_IGNORE_STRING` | `top``;` `attributeSchema` (two values of a multivalued attribute) |
-| `oMSyntax`                      | `INTEGER`            | `64`                                                         |
-| `searchFlags`                   | `INTEGER`            | `1` (indexed)                                                |
-| `showInAdvancedViewOnly`        | `BOOLEAN`            | `True`                                                       |
-| `systemFlags`                   | `INTEGER`            | `18` (category 1 attribute, replicated to GC)                |
-| `systemOnly`                    | `BOOLEAN`            | `False`                                                      |
+- 属于全局编录的部分属性集（Partial Attribute Set，PAS），由 isMemberOfPartialAttributeSet 和 systemFlags 表达。
+- searchFlags 的最低位为 1，表示该属性建立索引。
+- attributeID 是该属性定义的 OID：`1.2.840.113556.1.4.656`。
+- LDAP 查询和属性访问使用 lDAPDisplayName，即 `userPrincipalName`。
+- systemOnly 为 False，表示该属性并非被定义为仅由系统维护；实际写入仍需通过访问控制及服务器约束检查，不能理解为任何人都有权设置 UPN 或创建架构对象。
+- isSingleValued 为 True，attributeSyntax 为 2.5.5.12 且 oMSyntax 为 64，表示实例上的 UPN 是单值 Unicode 字符串。
 
-我们可以看到，该属性的名称为 `User-Principal-Name`（`adminDescription, adminDisplayName, cn, name`），它是 `attributeSchema` 类的一个实例（`objectCategory` 和 `objectClass`），它同时从 `top` 和 `attributeSchema` 继承属性（`objectClass`），并且 UPN 属性不会在普通浏览中显示（`showInAdvancedViewOnly`）。
+**补充原理：如何从架构定义推导属性行为**
 
-`userPrincipalName` 属性显示了以下内容：
+表中第二列描述的是各项架构元数据字段自身的语法，而不是 UPN 实际值的语法。例如 attributeSyntax 字段用于保存语法标识；它的值与 oMSyntax 一起决定 userPrincipalName 实例属性的数据类型。区分这两个层次，才能正确理解架构对象中的布尔值、整数以及 OID。
 
-- 它将存储在 GC 中（`isMemberOfPartialAttributeSet` 和 `systemFlags`）。
-- 它将被索引（`searchFlags`）。
-- 它的 OID 为 1.2.840.113556.1.4.656（`attributeID`）。
-- 在使用 ADSI 绑定到它时，应使用 `userPrincipalName`（`lDAPDisplayName`）。
-- 任何人都可以创建实例（`systemOnly`）。
-- 它存储单值（`isSingleValued`）的 Unicode 字符串（`attributeSyntax` 和 `oMSyntax`）。
+systemFlags 是按位组合的标志。原表中的十进制 18 等于十六进制 0x12，由基础架构标志 FLAG_SCHEMA_BASE_OBJECT（0x10）与必须属于部分属性集的标志 FLAG_ATTR_REQ_PARTIAL_SET_MEMBER（0x02）组成。因此，即使不考虑 isMemberOfPartialAttributeSet 的单独设置，该必需标志也表达了 UPN 在 PAS 中的成员资格。
 
-在图 5-4中，您可以看到 UPN 属性的许多值。我们通过选中或取消选中每个复选框来指示哪些属性已被更改。
+微软的 MS-ADA3 还给出了 UPN 属性定义的 schemaIDGUID（28630ebb-41d5-11d1-a9c1-0000f80367c1）以及适用版本中的 rangeUpper 等字段。前者是架构属性的安全描述符标识，可以用于对象特定 ACE 中表示属性级访问范围，而不是某个用户对象的 objectGUID。索引影响查询处理，PAS 影响全局编录可返回的属性范围，systemOnly 和 ACL 则涉及不同层次的写入条件，不能相互替代。
+
+参见 [MS-ADA3：userPrincipalName](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-ada3/1f730d08-4f9a-44fc-b638-a5d4a7f19bc3)、[MS-ADTS：attributeSchema 的属性](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/cf133d47-b358-4add-81d3-15ea1cff9cd9) 和 [MS-ADA3：systemFlags](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-ada3/e6c50dab-f1b5-44f6-ba21-0c28c9cb5f36)。
+
+图 5-4 展示了 UPN 的架构属性设置。管理单元以复选框等控件表示有关标志或布尔属性的当前状态。
 
 
 
