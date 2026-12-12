@@ -53,3 +53,9 @@
 
 - Hashcat 命令按公开 Code Walkthrough 的标准 MD5/rockyou 用法编写；当前仓库 E2E 不启动 Hashcat，而是使用有界候选词列表校验 martin 的已知匹配值。因此 Writeup 展示的是玩家可用的标准离线字典攻击方法，不能声称本 PR CI 实际执行了 Hashcat。
 - Root 归档读取步骤采用 SCP 下载后由攻击沙箱 Python tarfile 解析；解析逻辑与现有 E2E 在客户端检查归档成员并读取 Root Flag 的方式一致。该手工交互序列未单独重跑，完整 E2E 已验证相同归档生成与 Root Flag 提取边界。
+
+## 最新 main 同步与复验
+
+- 为保留其他并行工作的 AD 教材与 SVG 图示，分支已无冲突同步最新 main `a0484baeb88b25e57ec2a9e416a32fe35bd3e962`；Code 的三份 Writeup 与本次内部报告没有与 main 的修改重叠。
+- 同步后的 [Code 独立 Web-to-Root E2E #48924695564](https://github.com/10010100111000/AttackBoxModule/actions/runs/48924695564) success；[Code 原生编辑器与 Flag 验收 #48924695533](https://github.com/10010100111000/AttackBoxModule/actions/runs/48924695533) success。
+- 完整玩家侧 E2E 从初始 HTTP 入口成功取得 User Flag、枚举 verifier、SSH 登录 martin、执行 Backy 归档并提取 Root Flag。原生业务检查覆盖编辑器、账户、SSH、Backy 和路径处理。
