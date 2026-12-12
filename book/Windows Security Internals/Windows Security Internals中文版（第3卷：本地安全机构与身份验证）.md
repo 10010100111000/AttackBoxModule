@@ -90,7 +90,7 @@ engineering.mineral.local 与 sales.mineral.local 不需要为彼此建立额外
 
 林提供全局编录（Global Catalog，GC）功能。承担 GC 角色的域控制器保存本域的完整目录副本，以及其他域对象的部分属性副本，因此能够支持林范围的目录查询，而无需客户端逐个查询所有域。全局编录并非独立于域控制器的单一中央数据库。
 
-您可以通过建立林间信任关系来组合多个林，如图10-4所示。这些信任关系也可以是单向或双向的，并且可以根据需要在整个林之间或单个域之间建立。
+不同林可以通过适用的信任建立跨边界认证关系，如图 10-4 所示。它们仍是独立的林，并不会因建立信任而合并目录、架构或账户数据库。管理员可以在林根域之间建立林信任，或在不同林的特定域之间建立外部信任，并选择所需方向。
 
 ![img](./image/03.PART%20III%20THE%20LOCAL%20SECURITY%20AUTHORITY%20AND%20AUTHENTICATION/Figure10-4.webp)
 
@@ -819,7 +819,7 @@ QueryValue  启用查询秘密的值
 
 ##### 受信任域对象
 
-SECURITY 数据库中的最后一种对象类型是 *受信任域对象*。这些对象描述了林中域之间的信任关系。尽管域策略远程服务是为 Active Directory 引入之前的域设计的，但它仍然可以用于查询现代域控制器上的信任关系。
+最后一种策略对象是受信任域对象（Trusted Domain Object，TDO）。它表达本域与其他域或适用 Kerberos Realm 之间的信任信息，并不限于同一林内的关系。原书从 LSA 远程策略接口介绍这类对象；在 AD DS 中，相应信任数据以 trustedDomain 目录对象表示，LSA 接口与目录属性具有对应的数据模型。
 
 代码清单 10-18 展示了如何在域控制器上打开策略，然后查询受信任域列表的示例。
 
@@ -838,11 +838,43 @@ sales.mineral.local       BiDirectional  Uplevel
 
 *代码清单 10-18：枚举域控制器的信任关系*
 
-要检查和配置信任关系，应使用Active Directory命令，而非域策略远程服务的命令。因此，我不再深入探讨这些对象；我们将在下一章回到检查信任关系的主题。
+在现代 AD DS 中，可以通过 AD 管理工具检查信任关系，也可以根据具体接口的用途读取受信任域信息。下面的补充内容说明目录对象与 LSA 信任模型的对应关系；第 11 章还将通过 AD PowerShell 模块查看信任配置。
 
 > 注意
 >
 > *尽管受信任域是可安全保护的对象，但其安全描述符无法通过任何远程服务API进行配置；尝试这样做将产生错误。这是因为安全性由Active Directory实现，而非LSA。*
+
+###### 补充原理：Trusted Domain Object 与信任密钥
+
+TDO 是域命名上下文中的目录对象，通常位于 CN=System 容器下。假设资源域 resource.example.test 与账户域 accounts.example.test 建立单向信任，资源域上的 TDO 记录对账户域的信任配置，账户域也具有对应的信任状态。域间信任不是一个跨两个目录数据库共享的单一对象；两侧状态各自存储、管理和复制。
+
+| 属性 | 主要含义 |
+| --- | --- |
+| trustPartner、flatName | 对端的 DNS 名称及适用的平面名称 |
+| securityIdentifier | 适用 Windows 域对端的 SID |
+| trustDirection | 从当前域观察的信任方向 |
+| trustType | 对端的信任类型，例如基于 AD 的 Windows 域或非 Windows Kerberos Realm |
+| trustAttributes | 传递性、林内或林间范围、隔离及其他信任行为标志 |
+| msDS-TrustForestTrustInfo | 林信任涉及的名称后缀、域名称及域 SID 等信息 |
+| msDS-SupportedEncryptionTypes | 适用信任的加密类型信息 |
+| trustAuthIncoming、trustAuthOutgoing | 方向相关的受保护信任认证材料 |
+
+MS-ADTS 的 trustDirection 采用位标志表示方向：
+
+| 当前域 TDO 的值 | 含义 |
+| --- | --- |
+| 0 | 禁用该信任 |
+| 1（Inbound） | 对端信任当前域 |
+| 2（Outbound） | 当前域信任对端 |
+| 3（Bidirectional） | 双方互相信任 |
+
+因此在前面的单向例子中，资源域的 TDO 方向为 2，账户域的对应方向为 1。双向信任包含两个方向，不意味着必须使用同一份长期认证材料。两端 TDO 中与同一方向对应的信任认证信息使相应认证机构能够建立可验证的跨域凭据关系。
+
+应区分信任认证材料、由其导出或管理的协议密钥以及一次 Kerberos 交换产生的会话密钥。信任密钥用于相应的域间票据保护等认证机制，不是域用户密码、计算机账户密码或任意服务的长期密钥。Netlogon 还承担适用的信任维护和验证职责。信任认证材料具有受保护的秘密属性语义，普通 LDAP 查询不能读取它们；了解 TDO 的字段不等于可以访问这些秘密。
+
+trustAttributes 与 trustDirection 也是不同概念。例如 NON_TRANSITIVE 约束传递性，WITHIN_FOREST 表示林内关系，FOREST_TRANSITIVE 表示相应林信任，QUARANTINED_DOMAIN 和 CROSS_ORGANIZATION 则与不同的安全边界处理规则有关。信任状态的管理显示通常由这些信息共同解释，而不是由单个整数决定所有行为。实际支持的标志和密钥类型取决于信任类型、系统版本及安全配置。
+
+参考：[MS-ADTS：Essential Attributes of a Trusted Domain Object](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/c9efe39c-f5f9-43e9-9479-941c20d0e590)、[trustAuthInfo Attributes](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/c964fca9-c50e-426a-9173-5bf3cb720e2e)、[trustDirection](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/5026a939-44ba-47b2-99cf-386a9e674b04)、[MS-LSAD：Trusted Domain Object Data Model](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-lsad/0228f75e-9725-479c-b4cd-1cacd667343c)。
 
 ##### 名称查找与映射
 
@@ -1730,7 +1762,7 @@ sales.mineral.local        BiDirectional   Uplevel
 
 这种遗留支持的一个典型例子涉及域中用户的命名方式。正式来说，您应使用完全限定名称来引用用户，即*用户主体名称（UPN）*，其形式为*alice@mineral.local*。然而，在您登录计算机时使用的用户界面中，通常不会输入UPN作为用户名；相反，您会输入类似*MINERAL\alice*的内容，我们称之为*下级登录名*。
 
-接下来，我们使用Get-ADDomainController命令❺列出系统所连接域上的域控制器。我们检查的是一个简单域，因此代码清单 11-2中仅包含一个条目PRIMARYDC。但如前所述，林包含多个域。我们可以使用Get-ADTrust命令❻枚举配置的信任关系。输出显示所有信任关系均为双向。第三列标识每个域的类型：Uplevel表示该域同样基于Active Directory，而Downlevel值则代表Windows 2000之前的域。
+接下来使用 Get-ADDomainController 命令❺列出当前示例域的域控制器。代码清单 11-2 中只有 PRIMARYDC 一个条目。林可以包含多个域，因此还可用 Get-ADTrust 命令❻查看当前域配置的信任；本例的信任均为双向。Uplevel 表示对方属于基于 AD 的 Windows 域类型，Downlevel 则是旧式 Windows 域类型。方向字段相对于被查询的本域解释，类型字段不能单独区分父子域、快捷、外部或林信任。直接枚举本域的 TDO 也不等于已经枚举整个林的所有可传递认证路径。
 
 #### 用户
 
@@ -3398,7 +3430,7 @@ BUILTIN\Pre-Windows 2000 Compatible Access Enabled
 
 在目录中，用户和组对象具有一个 `memberOf` 属性，该属性列出了用户或组所属组对象的可分辨名称。我们可以利用此列表递归检查目录，以查找所有组。这就是 `Add-Member` 函数正在执行的操作 ❶。
 
-然后，我们定义一个函数，用于从用户对象获取成员 SID 列表 ❷。我们需要添加根组，包括用户的主组 ❸ 以及 `memberOf` 属性引用的组。我们还需要添加来自域外 SID 的组。这些组以外部安全主体的形式存储。在示例中，我们找到 *Authenticated Users*（所有用户都是其成员）的条目，并添加其组成员身份 ❹。现在，我们有了组对象的可分辨名称列表，将其转换为 SID 列表，以便添加到授权上下文中 ❺。
+然后定义一个函数，从用户对象取得用于本例的组 SID ❷。先收集主组 ❸ 及 memberOf 引用的组，再考虑通过外部安全主体（Foreign Security Principal，FSP）表达的适用成员关系。FSP 是资源域中的外部身份引用，不是被复制到本域的新账户或新组。示例还纳入 Authenticated Users 所代表的认证主体成员关系 ❹；这并不是任何用户对象均无条件具有的普通目录组成员关系。最后将相应的组 DN 转为 SID，加入本例授权上下文 ❺。该示例用于说明构造方法，不能直接视为所有 Windows 认证情形中实际访问令牌的完整计算算法。
 
 接下来，我们构建授权上下文本身。首先查询用户对象 ❻；如果失败，则检查计算机对象并获取该账户所属的 SID 列表。然后，我们创建一个 AuthZ 资源管理器 ❼，正如其名称所示，它用于管理资源。例如，我们可以使用它在上下文之间缓存访问检查结果。
 
@@ -6220,7 +6252,7 @@ Windows 的证书映射规则与安全加固会随系统版本和更新变化；
 
 第 10 章介绍了域与林之间的信任。对于 Kerberos，信任关系可以使源域中的主体通过受支持的跨域票据路径访问目标域服务，但访问仍取决于目标服务及资源的授权规则。本节以同一林内的跨域身份验证为例。
 
-Kerberos 身份验证也可以跨林进行，或与第三方 Kerberos 实现互操作，但这些场景涉及更多复杂机制，本节不作讨论。
+Kerberos 身份验证还可以跨林进行，或与其他符合 Kerberos 规范的实现互操作。原书示例侧重林内认证；下文补充跨信任边界的一般票据处理及授权限制，具体跨平台配置则不在本节展开。
 
 图 14-6 展示了示例 *MINERAL* 域中的客户端访问 *SALES* 域内服务时，跨域 Kerberos 身份验证的基本过程。
 
@@ -6232,15 +6264,15 @@ Kerberos 身份验证也可以跨林进行，或与第三方 Kerberos 实现互�
 
 在本例中，KDC 可以利用目录及全局编录中的服务主体名称信息定位 *SALES* 域。实际的目标领域识别还取决于服务名称、信任关系及具体的 KDC 查找规则。
 
-当存在适用的直接域间信任时，本域 KDC 可以返回面向目标领域票据授予服务的引用 TGT（Referral TGT）❷。它不同于最终面向 `HTTP/WEB.SALES` 的服务票据：引用 TGT 由适用的域间信任密钥保护，供目标域 KDC 使用，而不是由目标 HTTP 服务直接接受。
+当存在适用的直接域间信任时，本域 KDC 可以返回面向目标 Realm 的引用 TGT（Referral TGT）❷。它的服务主体标识目标 Realm 的票据授予服务，而票据由当前 KDC 签发；票据中的客户端身份仍代表原账户域的用户。引用 TGT 由相应域间密钥保护，面向接收域的 KDC，不是最终面向 HTTP/WEB.SALES 的服务票据。
 
-客户端使用引用 TGT 向 *SALES* 域的 TGS 发起新的 TGS 请求❸。目标域 KDC 根据相应信任密钥验证引用票据，并处理后续服务票据请求。若信任路径需要经过其他域，这一过程可以在中间域重复。
+客户端使用引用 TGT 及对应的会话密钥向 *SALES* 域的 TGS 发起新的 TGS 请求❸。目标域 KDC 使用相应域间密钥处理引用票据，验证 TGS 认证交换，并检查适用的信任及授权数据规则。若信任路径还需要经过其他 Realm，客户端可以继续使用下一跳引用 TGT 取得后续票据。它不需要向每个中间域重新提交用户密码，也不会在每个中间域创建新的普通用户账户。
 
 Windows Kerberos 的特权属性证书（Privilege Attribute Certificate，PAC）包含供授权使用的信息，例如账户及组相关 SID。目标域 KDC 在处理跨域请求时，根据适用的信任约束和资源域组规则处理授权信息，并将相应 PAC 放入最终面向目标服务的服务票据❹。该服务票据使用目标服务对应的长期密钥保护，与之前使用域间信任密钥保护的引用 TGT 不同。
 
 > **注意**
 >
-> PAC 中的授权信息必须依据具体的信任类型和安全策略进行验证及处理。SID Filtering（SID 筛选）用于限制跨信任边界传播的某些 SID；其规则并不是对任何目标域 SID 一概删除。理解该机制需要区分林内信任、外部信任、林信任以及配置的其他约束。完整规则超出本节范围。
+> PAC 中的授权信息必须依据具体的信任类型及安全策略进行验证和处理。SID Filtering（SID 筛选）限制跨边界可以采信的 SID；它不是删除所有非账户域 SID 的统一规则。下文将从安全边界和资源授权的角度说明其作用，并区分 SID 筛选与选择性身份验证。
 
 客户端最终将目标服务票据连同相应认证器提交给 *SALES* 域中的服务❺。服务根据协议规则验证票据和认证器，并利用相应授权数据构造安全上下文。随后资源访问仍需经过适用的授权检查；持有有效服务票据本身并不等同于获得该服务上的全部权限。
 
@@ -6252,6 +6284,25 @@ Windows Kerberos 的特权属性证书（Privilege Attribute Certificate，PAC�
 
 *补充示意图：以同一林内具有适用直接信任的两个域为例。原始 TGT、引用 TGT 与最终服务票据面向不同接收方，并由不同类型的长期密钥保护。*
 
+
+#### 补充原理：跨域票据的签发者与接收者
+
+Kerberos 的跨 Realm 服务定位不等同于普通 DNS 解析，也不同于 LDAP Referral。LDAP Referral 表示目录请求应转向其他目录服务端点；Kerberos Referral 则是认证协议中使用的引用机制。对于服务引用，客户端可以根据 KDC 返回的跨 Realm TGT，沿适用认证路径继续请求最终服务票据。RFC 6806 还规定了名称规范化及客户端 Realm 引用机制，应与这里的服务票据引用区分。
+
+以账户域 engineering.example.test 与资源域 sales.example.test 通过林根域 example.test 形成适用路径为例。为方便阅读，以下使用常见的大写 Realm 表示法，省略实际会话密钥、时间字段及其他协议数据。
+
+| 票据 | 签发 KDC | 主要接收者 |
+| --- | --- | --- |
+| 账户域的普通 TGT | ENGINEERING.EXAMPLE.TEST | 账户域 KDC |
+| 第一跳 Referral TGT | ENGINEERING.EXAMPLE.TEST | EXAMPLE.TEST 的 KDC |
+| 第二跳 Referral TGT | EXAMPLE.TEST | SALES.EXAMPLE.TEST 的 KDC |
+| 最终服务票据 | SALES.EXAMPLE.TEST | 目标服务 |
+
+每一跳的票据具有适用的接收者及密钥范围。Kerberos 票据的服务主体名称、签发 Realm、客户端身份所属 Realm 和 transited 字段承担不同职责；其中 transited 表达跨 Realm 认证经过的相关领域信息，不能把目标 Realm 误认为用户账户所属 Realm。信任路径中的中间 KDC 可以按协议规则处理此前的票据和授权信息，但不会仅凭自己位于路径中就自动获得目标服务密钥或授予目标资源访问权。
+
+快捷信任可能减少引用次数。林信任的路径还受对方林名称后缀及域信息的约束。成功发现对端 DC、存在可用的 TDO 与成功完成跨 Realm 的票据交换是不同条件。判断失败原因时，应区别服务名称定位、信任路径、密钥及票据验证、安全边界策略和资源 ACL，不应把所有跨域失败都归因于 DNS。
+
+参考：[RFC 4120，第 1.2 节和第 3.3.3.2 节](https://www.rfc-editor.org/rfc/rfc4120.html)、[RFC 6806，第 8、9 节](https://www.rfc-editor.org/rfc/rfc6806.html)、[MS-KILE：Cross-Domain Trust and Referrals](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/bac4dc69-352d-416c-a9f4-730b81ababb3)。
 
 #### 补充原理：PAC 的结构与域间授权边界
 
@@ -6292,6 +6343,36 @@ AD 账户的安全标识符（SID）通常由域标识部分与相对标识符�
 PAC 携带身份与授权信息，但它不会替代资源服务器上的访问检查。组成员关系变化、旧票据以及已建立的安全上下文也具有不同的更新周期。排查权限问题时应区分目录状态、票据中的授权信息和当前有效访问令牌。
 
 参考：[MS-PAC：Overview](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/54d570b1-fc54-4c54-8218-f770440ec334)、[PAC_INFO_BUFFER](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/3341cfa2-6ef5-42e0-b7bc-4544884bf399)、[SID Filtering and Claims Transformation](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/55fc19f2-55ba-4251-8a6a-103dd7c66280)、[MS-KILE](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/)。
+
+##### SID 筛选、选择性身份验证与资源授权
+
+从其他域接收的 PAC 即使具有符合协议要求的保护，也不能因此将其中所有授权声明视为本域无条件认可的身份。信任建立了可以接受哪些认证机构声明的关系；信任边界的规则进一步决定允许传播哪些身份数据、允许向哪些目标认证。资源授权仍由目标系统根据有效安全上下文执行。
+
+![跨信任边界的认证与授权判断](./image/diagrams/cross-trust-authorization-boundary.svg)
+
+*补充示意图：以跨林访问为例，资源域 KDC 按信任规则处理引用凭据及 PAC，并在适用选择性身份验证策略时检查目标服务账户的认证许可。目标服务取得经认证的安全上下文后，另行执行资源授权。图示为逻辑依赖，不代表每次 TGS 请求固定的内部检查顺序。*
+
+**SID Filtering（SID 筛选）**
+
+SID 筛选约束来自信任边界另一侧的授权数据。MS-PAC 按边界类型和 SID 类别定义处理规则，例如林内、跨林、外部以及具有隔离约束的信任边界。对于普通跨林信任，接收方不能仅凭外部 PAC 声称某个 SID 就将其当作本林的可信安全身份。某些 SID 会被筛除，某些无效授权数据还会导致认证请求被拒绝。并不是简单地按照是否与账户域 SID 前缀相同判断所有字段。
+
+历史 SID（sIDHistory）是支持账户迁移的目录属性，可以让迁移后的主体在适用条件下继续匹配仍引用旧 SID 的访问控制规则。它属于账户数据，而 PAC 的 ExtraSids 是协议授权信息中的额外 SID 集合；二者不是同一个字段。ExtraSids 中还可能有其他来源的 SID。是否接受其中的 SID 仍受实际信任边界规则限制，不能以是否存在 sIDHistory 单独判断某项访问权。
+
+**Selective Authentication（选择性身份验证）**
+
+选择性身份验证进一步限定跨信任主体可以向哪些目标认证。采用普通林范围认证方式时，主体可以在适用信任条件下尝试向资源林服务认证，但并非自动得到资源权限；采用选择性身份验证时，还需满足相应目标账户上的 Allowed to Authenticate（允许进行身份验证）权限等约束。
+
+在 Windows Kerberos 的适用跨组织信任处理中，目标 KDC 会对目标服务对应的 AD 账户安全描述符执行认证许可检查。它是目录对象上的权限，通常涉及承载服务的计算机账户，也可能涉及其他服务账户。这个检查与用户是否能读取文件、连接数据库或访问应用功能不同。如果检查失败，服务票据请求可能被策略拒绝；通过这一检查也仅表示满足相应认证条件，而非拥有目标服务的全部操作权限。
+
+**外部身份如何参与本域的资源授权**
+
+假设账户林的 Alice 需要读取资源林的一份报表。资源林可以通过适用的组成员关系，把外部账户或组关联至本域的域本地安全组。在 AD 目录中，foreignSecurityPrincipal 对象可以用于引用外部安全主体，通常位于 ForeignSecurityPrincipals 容器，并通过其 objectSid 表示外部身份。它不会为 Alice 在资源域创建一个新的本地登录密码，也不表示已经授予资源访问。
+
+资源林在适用认证与授权上下文构造过程中处理外部身份、资源域组成员关系及本地身份属性。最终，文件服务使用适用有效令牌与文件或共享的访问控制规则进行访问判断。即使 Alice 已经通过跨林认证，只要没有适用的读取许可，文件访问仍可失败。反过来，文件 ACL 中存在 Alice 或其组的 SID，也不保证她一定能够通过信任边界的认证条件。
+
+因此管理跨林访问时，需要分别检查信任配置及密钥状态、允许采信的身份数据、目标的认证许可、资源侧组成员关系和最终 ACL。信任不是委派：允许另一个域的用户向服务认证，并不等于该服务获得代表用户访问其他服务的委派权限。
+
+参考：[MS-PAC：SID Filtering and Claims Transformation](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/55fc19f2-55ba-4251-8a6a-103dd7c66280)、[MS-KILE：Cross-Domain Trust and Referrals](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/bac4dc69-352d-416c-a9f4-730b81ababb3)、[User Naming Attributes](https://learn.microsoft.com/en-us/windows/win32/ad/naming-properties)、[Foreign-Security-Principal class](https://learn.microsoft.com/en-us/windows/win32/adschema/c-foreignsecurityprincipal)。
 
 ### Kerberos 委派
 
