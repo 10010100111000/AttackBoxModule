@@ -1028,15 +1028,15 @@ Modified "CN=Brian Desmond,OU=People,DC=cohovines,DC=com".
 
 如果修改失败，LDP 将提供错误代码，你可以重新提交请求。
 
-LDP 工具还提供了许多其他实用功能，包括删除对象或树（Browse→Delete）、重命名对象（Browse→Modify DN）、创建对象（Browse→Add Child）、查看复制元数据（Replication Metadata）（Browse→Replication→Replication Metadata Descriptor，或右键单击该对象并单击 Advanced→Replication Metadata），以及查看对象的 ACL（访问控制列表( Access Control List ,ACL )，即安全描述符( security descriptor )）（Browse→Security→Security Descriptor，或右键单击该对象并单击 Advanced→Security Descriptor）。我们将在第 21 章中更深入地介绍 LDP 的安全描述符功能。
+LDP 还提供许多其他实用功能，例如删除对象或对象树（Browse→Delete）、重命名对象（Browse→Modify DN）、创建子对象（Browse→Add Child）、查看复制元数据（Browse→Replication→Replication Metadata Descriptor，或右键单击对象并选择 Advanced→Replication Metadata），以及查看对象的 ACL（访问控制列表，Access Control List；也称安全描述符，Security Descriptor）（Browse→Security→Security Descriptor，或右键单击对象并选择 Advanced→Security Descriptor）。第 21 章将进一步介绍如何使用 LDP 查看安全描述符。
 
-LDP 是一款功能强大的工具，借助它几乎可以完成 LDAP 目录中的任何任务。要充分发挥 LDP 的威力，有时需要深入理解 LDAP 协议；但当你需要查看原始数据，或希望不经任何抽象层直接在目录上执行操作时，LDP 便是工具箱中一件不可多得的好工具。
+LDP 是一款功能强大的工具，几乎可以用于执行 LDAP 目录中的所有常见操作。要充分发挥它的作用，有时需要对 LDAP 协议有较深入的理解。不过，当你需要查看原始目录数据，或希望绕过图形管理工具提供的抽象层直接操作目录时，LDP 是非常实用的选择。
 
 ### 3.2. 自定义活动目录管理单元
 
-遗憾的是,活动目录管理中心( Active Directory Administrative Center ,ADAC)无法针对控制台中可用的数据进行自定义。不过,诸如活动目录用户和计算机( Active Directory Users and Computers ,ADUC)之类的旧版管理单元则具有高度的可扩展性。扩展 ADUC 最常见的示例之一便是显示其他属性,甚至可能是您自行创建的属性。假设您决定向活动目录架构( Active Directory schema )中添加一个名为 `myCorp-LanguagesSpoken` 的属性。相应地,您希望在 ADUC 中显示 `myCorp-LanguagesSpoken`,以便其他人能够查看该用户所说的语言。幸运的是,旧版活动目录管理单元(例如 ADUC 和活动目录站点和服务)可通过修改活动目录中的一个或多个属性进行自定义。您还可以使用 Windows 脚本宿主( Windows Scripting Host ,WSH)、Visual Basic(VB)或任何其他基于 COM 的语言来扩展管理单元的功能。
+ADAC 不支持以这种方式自定义控制台中显示的数据，而 ADUC 等传统管理单元则具有较强的可扩展性。常见的扩展方式之一，是在界面中显示其他属性，包括管理员自行添加的属性。例如，假设你在 Active Directory 架构（Active Directory Schema）中新增了一个名为 `myCorp-LanguagesSpoken` 的属性，希望在 ADUC 中显示它，以便管理员查看用户掌握的语言。传统管理单元（例如 ADUC 和 Active Directory 站点和服务）可以通过修改 Active Directory 中的相关属性进行自定义。此外，还可以使用 Windows 脚本宿主（Windows Script Host，WSH）、Visual Basic（VB）或其他支持 COM 的语言扩展管理单元功能。
 
-本节专门回顾活动目录管理单元背后的组件,以及如何修改这些组件以满足您的需求。这些组件包括:
+本节将介绍 Active Directory 管理单元使用的相关组件，以及如何修改它们以满足特定需求。这些组件包括：
 
 - **显示说明符( Display specifiers )**
 
@@ -1064,40 +1064,40 @@ LDP 是一款功能强大的工具，借助它几乎可以完成 LDAP 目录中�
 
 #### 显示说明符( Display Specifier )
 
-显示说明符是存储在 Active Directory 中的对象，其中包含有关如何通过 Active Directory 管理单元( snap-in )显示和管理特定对象类的对象的信息。这些显示说明符保存在配置命名上下文( Configuration Naming Context )中的 DisplaySpecifiers 容器下。在 DisplaySpecifiers 容器内，每个支持的区域设置( locale )都有一个容器，路径类似于以下内容：
+显示说明符（Display Specifier）是存储在 Active Directory 中的一类对象，用于定义管理单元如何显示和管理特定对象类。它们保存在配置命名上下文（Configuration Naming Context）的 `DisplaySpecifiers` 容器下。该容器中为每种受支持的区域设置（Locale）分别建立一个子容器，路径示例如下：
 
 ```
 LDAP://cn=409,cn=DisplaySpecifiers,cn=Configuration,dc=mycorp,dc=com
 ```
 
-前面的容器包含 409 的美国/英语区域设置的显示说明符。如果要为其他区域设置创建或管理显示说明符，只需使用该区域设置的相关十六进制代码创建一个新容器，并向其中填充相关显示说明符对象。例如，十六进制的 409 表示十进制的 1,033，而 1,033 是美国/英语区域设置。如果创建 809（十进制 2,057），则会得到英国/英语区域设置；如果创建 40C（十进制 1,036），则会得到法语区域设置。当前安装的区域设置值可在注册表中的 `HKLM\SYSTEM\CurrentControlSet\Control\ContentIndex\Language` 找到。按区域设置提供显示说明符，可让你为地理上分散的客户端群体支持多种语言。
+上面的路径指向美国英语区域设置（LCID `0x0409`）对应的显示说明符容器。若要为其他区域设置创建或管理显示说明符，需要使用相应的十六进制 LCID 创建子容器，并在其中放置对应的显示说明符对象。例如，英国英语的 LCID 为 `0x0809`（十进制 2057），法语（法国）的 LCID 为 `0x040C`（十进制 1036）。当前计算机的区域设置值可在注册表项 `HKLM\SYSTEM\CurrentControlSet\Control\ContentIndex\Language` 中查看。按区域设置分别提供显示说明符，可以让不同地区的客户端使用本地化界面。
 
-每个特定区域设置的容器都有一系列 `displaySpecifier` 类的对象。对象名称采用 `ObjectClass-Display` 形式。`user` 类有一个名为 `User-Display` 的对象，`computer` 类有一个名为 `Computer-Display` 的对象，依此类推。若要为特定语言扩展特定对象类的界面，只需修改该容器中表示该类的 `displaySpecifier` 对象上的相应属性。
+每个区域设置容器中都包含一组 `displaySpecifier` 对象，其名称通常采用 `ObjectClass-Display` 的形式。例如，`user` 类对应 `User-Display` 对象，`computer` 类对应 `Computer-Display` 对象。若要为某种语言自定义特定对象类的界面，只需修改相应区域设置容器中该 `displaySpecifier` 对象的相关属性。
 
-下面是一个简单示例。所有 `displaySpecifier` 对象上都存在 `classDisplayName` 属性。假设我们使用 Support Tools 中的 ADSI Edit 工具打开 `Group-Display` 对象，并将此属性从 `Group` 更改为 `Moose`。如果在 ADUC 工具中右键单击任何容器，通常会显示一个上下文菜单，允许我们新建用户、组或组织单位( Organizational Unit ,OU )（以及其他对象）。进行编辑并重新打开 ADUC 后，它允许我们新建用户、*moose* 或组织单位。`group` 类在界面中的显示方式已更改。如果我们想为法语区域设置更改显示说明符，无论同时更改美国/英语区域设置还是只更改法语区域设置，都应转到（或创建）40C 容器，并将更改应用到 `Group-Display` 对象。
+来看一个简单示例。每个 `displaySpecifier` 对象都包含 `classDisplayName` 属性。假设我们使用 Support Tools 中的 ADSI Edit 打开 `Group-Display` 对象，并将该属性的值从 `Group` 改为 `Moose`。在 ADUC 中右键单击容器时，上下文菜单通常会提供创建用户、组和 OU 等对象的选项。修改并重新打开 ADUC 后，菜单中的“组”便会显示为 *Moose*。这说明 `group` 类在管理界面中的显示名称已经改变。若要为法语界面应用相同的修改，则需要在法语区域设置对应的 `40C` 容器中修改 `Group-Display` 对象；也可以只修改法语区域设置，而保留美国英语界面的原有名称。
 
 现在，我们来看看你还可以进行哪些其他自定义设置。
 
 #### 属性页( Property Pages )
 
-在 Active Directory 用户和计算机( Active Directory Users and Computers ,ADUC) 中打开任意对象的属性，即可看到现有属性页的数组。你可以向其中添加属性页，并在此显示自己的属性页。不过，要实现这一点，属性页必须作为支持 `IShellExitInit` 和 `IShellPropSheetExt` 接口的组件对象模型( Component Object Model ,COM) 对象存在。这意味着必须先在 Visual Basic、Visual C++ 或类似环境中创建属性页。
+在 ADUC 中打开任意对象的属性窗口，都可以看到一组现有的属性页。你也可以添加自定义属性页。不过，自定义属性页必须实现为组件对象模型（Component Object Model，COM）对象，并支持 `IShellExtInit` 和 `IShellPropSheetExt` 接口。因此，需要先使用 Visual Basic、Visual C++ 或类似开发环境创建相应的属性页组件。
 
-创建对象是最困难的部分。而实际上，让系统使用它却很容易。一旦属性页 COM 对象存在，它就会有一个全局唯一标识符( Globally Unique Identifier ,GUID)。然后，你可以使用 ADSI Edit 转到表示要修改的类的显示说明符( Display Specifier )对象，并修改 `adminPropertyPages` 或 `shellPropertyPages` 属性。这些属性是多值的，并按以下形式存储数据：
+创建属性页组件通常是整个过程中的难点；组件完成后，将它注册到 Active Directory 管理界面中则相对简单。每个属性页 COM 对象都有一个全局唯一标识符（Globally Unique Identifier，GUID）。接下来，使用 ADSI Edit 打开要扩展的对象类对应的 `displaySpecifier` 对象，并修改 `adminPropertyPages` 或 `shellPropertyPages` 多值属性。属性值采用以下格式：
 
 ```
 2, {AB4909C2-6BEA-11D2-B1B6-00C04F9914BD}
 1, {AB123CDE-ABCD-1124-ABAB-00CC4DD11223}
 ```
 
-第一项表示属性页应出现顺序的序号。第二项表示 UUID。第三个可选参数可用于存储扩展信息，例如在显示属性页时传递给它的数据。
+第一项是属性页的显示顺序编号，第二项是属性页 COM 对象的 GUID。第三项为可选参数，可用于保存扩展信息，例如在打开属性页时传递给组件的数据。
 
-要将自己的属性页添加到某个类，可以编辑 `Shell` 或 `Admin` 属性页属性，具体取决于希望修改默认（shell）UI 还是管理员 UI，然后按上述格式添加一行。确实就这么简单。你甚至可以修改现有属性页（如果有的话），并按自己的喜好重新排列它们的顺序。
+若要为某个对象类添加自定义属性页，需要根据目标界面修改相应属性：默认用户界面使用 `shellPropertyPages`，管理界面使用 `adminPropertyPages`。按上述格式添加一项即可。你也可以调整已有属性页的顺序，或在允许的情况下替换现有配置。
 
 #### 上下文菜单( Context Menus )
 
-在 ADUC 中右键单击某个对象时，会弹出一个上下文菜单。您可以向此上下文菜单添加自己的项。上下文菜单项保存在每个 `displaySpecifier` 对象的 `shellContextMenu` 属性（用于默认 UI）和 `adminContextMenu` 属性（用于管理 UI）中。若某项需同时出现在两者中，则将其放入 `contextMenu` 属性。
+在 ADUC 中右键单击对象时，会显示相应的上下文菜单。你可以向其中添加自定义菜单项。这些菜单项保存在对象类对应的 `displaySpecifier` 对象中：默认界面使用 `shellContextMenu`，管理界面使用 `adminContextMenu`。如果某个菜单项需要同时出现在两种界面中，则可以将其添加到 `contextMenu` 属性。
 
-添加到上下文菜单的项可以启动应用程序或创建 COM 对象实例。这些数据在相关属性中采用以下形式：
+上下文菜单项可以用于启动应用程序，也可以用于创建 COM 对象实例。相关属性中的数据格式如下：
 
 
 
@@ -1109,9 +1109,9 @@ LDAP://cn=409,cn=DisplaySpecifiers,cn=Configuration,dc=mycorp,dc=com
 ```
 
 
-请注意，最后一项是 COM 对象，由其 GUID 表示。该 COM 对象必须支持 `IShellExtInit` 和 `IContextMenu` 接口。可以通过将其作为行中的第三个参数包含进来，向 COM 对象传递额外数据。前两项对管理员来说重要得多。可以看到，我们向菜单中添加了两个额外项。这两项分别是一个可执行程序和一个 VBScript 脚本。任何类型的应用程序都可以。第二个参数是希望在上下文菜单中显示的字符串。在字母前使用 & 字符可将该字母指定为加速键( accelerator )。因此，使用前面的代码示例显示菜单时，键入“d”会选择第一个选项，键入“e”会选择第二个选项。
+最后一项表示 COM 对象，其 GUID 用于标识该对象。该 COM 对象必须支持 `IShellExtInit` 和 `IContextMenu` 接口。若要向 COM 对象传递额外数据，可以将数据作为该行的第三个参数提供。前两项更直观：它们分别向菜单中添加一个可执行程序和一个 VBScript 脚本，当然也可以指定其他类型的应用程序。第二个参数是菜单中显示的文本；在某个字母前添加 `&`，即可将该字母设为快捷键。因此，按照示例中的菜单项，按 D 可以选择第一项，按 E 可以选择第二项。
 
-能够将脚本和程序添加到上下文菜单是一项非常强大的功能。将这些脚本和程序与 ADSI 结合使用，即可扩展 Microsoft 提供的管理单元( snap-in )，根据业务或组织需求提供完全自定义的功能。例如，假设您想扩展架构( schema )，并为 `user` 类包含一个新的可选 `myCorp-LanguagesSpoken` 属性。您可以转到相应区域设置( locale )的 `User-Display` 对象，修改 `contextMenu` 属性（使其对用户和管理员均可用），以包含一个在消息框( message box )中显示该属性的 ADSI 脚本。所需的全部代码如下：
+能够在上下文菜单中调用脚本和程序，为管理单元提供了很大的扩展空间。结合 ADSI 使用这些脚本，可以根据组织的实际需求为 Microsoft 管理工具添加自定义操作。例如，假设你扩展了架构，为 `user` 类添加了一个名为 `myCorp-LanguagesSpoken` 的可选属性。可以打开相应区域设置下的 `User-Display` 对象，并修改 `contextMenu` 属性，使用户界面和管理界面都能显示该菜单项。菜单项可以调用一个 ADSI 脚本，在消息框（Message Box）中显示该属性。示例代码如下：
 
 
 
@@ -1125,7 +1125,7 @@ MsgBox objUser.Get("myCorp-LanguagesSpoken"),,"Languages Spoken"
 ```
 
 
-该脚本只是绑定到作为参数传递给程序的对象可分辨名称( distinguished name )，并在 `MsgBox` 中输出该属性，同时显示适当的标题，如图 3-22 所示。
+该脚本根据传入的对象可分辨名称（Distinguished Name，DN）绑定到相应的目录对象，然后通过 `MsgBox` 显示 `myCorp-LanguagesSpoken` 属性，并设置对话框标题，如图 3-22 所示。
 
 
 
@@ -1135,13 +1135,13 @@ MsgBox objUser.Get("myCorp-LanguagesSpoken"),,"Languages Spoken"
 
 图 3-22. 查看用户所使用的语言
 
-在此图中，右键单击了 `guest` 用户对象，弹出一个包含 Languages Spoken 的上下文菜单。如果查看窗口左下角的文本，您可以看到实际显示的是字符串“&Languages Spoken...”。当我们单击该项或按 L 键时，脚本生成的对话框将显示在屏幕上。通常，对话框和上下文菜单不会同时显示，但在此屏幕中我们这样做了，以便向您展示该过程。
+图中右键单击了 `guest` 用户对象，弹出的上下文菜单中包含 “Languages Spoken” 项。窗口左下角显示的实际菜单文本为 `&Languages Spoken...`。单击该菜单项或按 L 键后，脚本就会打开相应的对话框。通常，对话框和上下文菜单不会同时显示；此处同时展示它们，是为了说明整个操作过程。
 
-您还可以编写一个脚本或程序，允许您修改 `mycorp-LanguagesSpoken` 属性，并使其仅出现在管理员的上下文菜单中。然后，您可以使用 Active Directory 用户和计算机( Active Directory Users and Computers ,ADUC)工具来管理您的用户和此额外属性，如果您不想，就无需实际开发一个全新的界面。
+你还可以编写另一个脚本或程序，用于修改 `mycorp-LanguagesSpoken` 属性，并将其仅添加到管理界面的上下文菜单中。这样，管理员就可以继续使用 ADUC 管理用户及这一自定义属性，而不必专门开发一套全新的管理界面。
 
 #### 图标
 
-在 Active Directory 用户和计算机( Active Directory Users and Computers ,ADUC)中查看对象容器时，它会为每个对象显示一个适合该对象特定对象类( Object Class )的图标。例如，组织单位( Organizational Unit ,OU)的图标看起来与容器( Container )、用户( User )和打印机( Printer )的图标不同。图标实际上可用于表示该对象的不同状态。例如，如果禁用用户或计算机对象( Computer Object )，图标将更改以指示该对象已禁用。总而言之，可以为任何对象类定义 16 种不同的状态图标( State Icon )。前三种表示关闭（默认状态）、打开和已禁用状态；后 13 种当前未定义，留作自用。
+在 ADUC 中浏览对象容器时，每个对象都会显示与其对象类（Object Class）相对应的图标。例如，OU、普通容器、用户和打印机对象使用不同的图标。图标还可以表示对象的状态：例如，用户或计算机账户被禁用后，界面会显示相应的禁用图标。每个对象类最多可以定义 16 种状态图标（State Icon）。其中前三种分别表示关闭（默认状态）、打开和已禁用；其余 13 种在该版本中尚未定义，可供自定义使用。
 
 要修改对象类的图标，只需使用 `iconPath` 属性存储以下形式的多值数据：
 
@@ -1156,11 +1156,11 @@ MsgBox objUser.Get("myCorp-LanguagesSpoken"),,"Languages Spoken"
 ```
 
 
-这会设置前四个图标值。请记住，0 表示关闭，1 表示打开，2 表示已禁用；3 到 15 未定义。第一行使用带 ICO 扩展名的正确图标文件，因此不需要第三个参数。最后三行分别使用 *myicons.dll* 中的第一个(0)、第三个(2)和第八个(7)图标，使用 DLL 中图标集的索引，从 0 开始。任何客户端要正确显示图标，图标路径必须存在于本地计算机上。请记住要考虑这一点，因为如果企业中的所有客户端要正确显示图标，可能需要将图标文件部署到这些客户端。
+上述配置设置了前四种图标状态。请记住，`0` 表示关闭（默认状态），`1` 表示打开，`2` 表示已禁用；`3` 至 `15` 尚未定义。第一行直接引用 `.ico` 文件，因此不需要第三个参数。其余三行引用 `myicons.dll` 中的图标，索引分别为 `0`、`2` 和 `7`；DLL 图标索引从 `0` 开始计算。客户端只有在本地能够访问指定的图标文件时，才能正确显示这些图标。因此，如果希望企业中的所有客户端都能看到自定义图标，就需要将相应文件部署到这些计算机上。
 
 #### 显示名称
 
-如前所述，您可以控制类和属性名称在图形用户界面( GUI )中的显示方式。若要更改类名，请修改相关 `displaySpecifier` 对象的 `classDisplayName` 属性中的文本。若要更改属性名称的显示形式，您需要修改多值属性 `attributeDisplayNames`。属性值采用逗号分隔的字符串形式，如下所示：
+如前所述，可以自定义类和属性在图形用户界面（GUI）中的显示名称。若要更改对象类的名称，修改相应 `displaySpecifier` 对象的 `classDisplayName` 属性即可。若要更改属性的显示名称，则需要修改多值属性 `attributeDisplayNames`。其值采用逗号分隔的字符串格式，例如：
 
 
 
@@ -1172,73 +1172,75 @@ extensionAttribute1,My First Extended Attribute
 ```
 
 
-第一个值是对应于架构中属性的 LDAP 名称，第二个值是希望显示的名称。请注意，除非您希望在名称前添加空格，否则不要在逗号和第二个值之间插入空格。
+第一个值是该属性在架构中的 LDAP 显示名称，第二个值是希望在管理界面中显示的文本。注意，除非确实需要在显示名称前保留空格，否则不要在逗号与第二个值之间添加空格。
 
 
 
 叶子对象或容器对象
 
-在 ADUC 中查看对象时，有些对象显示为容器，有些则显示为叶子对象。您所关注的大多数对象实际上都充当容器的角色，即使它们在界面上显示为叶子对象。以计算机上的打印机为例，如果该打印机作为 `printQueue` 对象发布到 Active Directory，则该对象将在其发布所在的计算机对象中显示为叶子对象。计算机对象充当其发布的任何打印队列的容器，但默认情况下，用户、计算机和组对象不会显示为容器。实际上，ADUC 的“查看”菜单中有一个选项可以更改此行为，称为“将用户、组和计算机视为容器”。然而，这样做会将所有对象都按此方式处理。您也可以通过修改特定 `displaySpecifier` 对象中 `treatAsLeaf` 的布尔值，将其按要求设为 `True` 或 `False`，从而更改该对象的默认设置。
+在 ADUC 中浏览目录时，有些对象显示为容器，有些则显示为叶节点。需要注意，部分在界面中显示为叶节点的对象，实际上仍可以包含其他对象。例如，如果计算机上的打印机以 `printQueue` 对象的形式发布到 Active Directory，该打印机对象就会显示在发布它的计算机对象之下；此时，计算机对象充当打印队列对象的容器。默认情况下，用户、计算机和组对象不会在界面中显示为容器。你可以在 ADUC 的“查看”菜单中启用“将用户、组和计算机视为容器”，改变这一显示方式；但该选项会统一影响所有这些对象。若只想调整特定对象类的默认行为，也可以修改对应 `displaySpecifier` 对象中的布尔属性 `treatAsLeaf`，将其设置为 `TRUE` 或 `FALSE`。
 
 #### 对象创建向导( Object Creation Wizard )
 
-创建用户、组或组织单位( Organizational Unit ,OU )时,Active Directory 用户和计算机( Active Directory Users and Computers ,ADUC )会提供一个简单的向导,允许您为该对象指定相关数据。管理员可以通过以下两种方式之一修改默认行为:如果存在现有向导,可以完全替换它;也可以仅向该向导添加额外页面。向导只能存在一个,因此您要么创建新向导,要么修改现有向导。假设您希望向导请求 `user` 类的 `myCorp-LanguagesSpoken` 属性值。由于现有的用户创建向导不允许为该属性输入数据,因此您可以将整个向导替换为您自己的新向导,也可以在该向导中放置一个新页面来接收该属性的数据。对于属性页( property pages ),我们需要将新向导或创建向导扩展( creation wizard extensions ,即现有向导的额外页面)创建为支持 `IDsAdminNewObjExt` 接口的 COM 对象。替换系统正在使用的默认向导的新向导称为*主扩展( primary extensions )*,它们会替换用于创建对象的核心页面集。主扩展支持创建向导扩展;例如,您可以为所有用户定义一个主扩展,如果之后需要,还可以使用创建向导扩展添加几个额外页面。
+创建用户、组或 OU 时，ADUC 会启动相应的向导，供管理员填写对象所需的信息。管理员可以通过两种方式自定义该向导：完全替换现有向导，或仅向现有向导添加额外页面。对于同一对象类，只能使用一个主向导；因此，你需要选择创建新的向导，或扩展现有向导。
 
-如果要用主扩展完全替换该向导,请修改相关 `displaySpecifier` 对象的 `creationWizard` 属性,使其包含该 COM 对象的 GUID。如果仅提供创建向导扩展,则您需要在 `createWizardExt` 多值属性中指定页面应显示的顺序,随后指定 UUID。格式与属性页相同。
+例如，假设你希望在创建 `user` 对象时，同时要求填写 `myCorp-LanguagesSpoken` 属性。默认的用户创建向导不包含该字段，因此可以用自定义向导替换原有向导，也可以为现有向导添加一个新页面。与属性页类似，新向导或创建向导扩展（Creation Wizard Extension，即现有向导中的附加页面）都必须实现为支持 `IDsAdminNewObjExt` 接口的 COM 对象。用于替换默认向导的组件称为*主扩展（Primary Extension）*，它负责提供创建对象所需的核心页面。主扩展也支持创建向导扩展，因此可以先定义一个适用于所有用户的主扩展，再按需添加额外页面。
+
+如果要通过主扩展替换默认向导，需要修改相应 `displaySpecifier` 对象的 `creationWizard` 属性，并将自定义 COM 对象的 GUID 写入其中。如果只想添加创建向导扩展，则应在多值属性 `createWizardExt` 中指定每个页面的显示顺序及其 UUID，格式与前面介绍的属性页配置相同。
 
 ### 3.3. Active Directory PowerShell 模块
 
-Active Directory PowerShell 模块首次出现在 Windows Server 2008 R2 中，并在 Windows Server 2012 中得到增强。虽然该模块目前已是第二代迭代版本，但仍有一些任务无法通过它完成。ADAC 的所有任务都使用 AD PowerShell 模块，因此，如果你能在 ADAC 中完成某项操作，那么该任务也能通过 AD PowerShell 模块完成。此外，正如我们在第 6 章中所讨论的，Windows Server 2012 引入了大量用于管理复制( Replication )的 cmdlet。
+Active Directory PowerShell 模块最初随 Windows Server 2008 R2 提供，并在 Windows Server 2012 中得到增强。尽管该模块已经历多次迭代，仍有部分管理任务无法通过它完成。ADAC 本身依赖该模块执行管理操作，因此，通常可以通过相应的 AD PowerShell cmdlet 完成 ADAC 中提供的操作。此外，正如第 6 章所述，Windows Server 2012 还新增了许多用于管理 Active Directory 复制（Replication）的 cmdlet。
 
-在本书中，你会发现一些使用 AD PowerShell 模块完成各种任务的小示例；我们鼓励你阅读这些示例，并在此基础上加以扩展，利用 PowerShell 这类脚本语言来更高效地完成日常 Active Directory 任务。Microsoft 已在 PowerShell 上投入了大量资源，尤其是在 Windows Server 2012 中，这显然是未来的发展方向。
+本书会通过一些示例展示如何使用 AD PowerShell 模块完成常见管理任务。建议你仔细阅读这些示例，并尝试在此基础上扩展脚本，以便更高效地完成日常 Active Directory 管理工作。Microsoft 持续投入资源发展 PowerShell，尤其是在 Windows Server 2012 中进一步强化了相关能力，这表明 PowerShell 已成为 Windows 管理自动化的重要方向。
 
-即便你从未涉足脚本编写，我们也强烈建议你尝试一下。ADAC 中的 PowerShell 历史记录窗格使发现 AD PowerShell cmdlet 变得极其容易；PowerShell 在过去几年中已大幅成熟，如今在互联网上也有完善的文档。
+即使你此前没有编写脚本的经验，也值得尝试使用 PowerShell。ADAC 的 PowerShell 历史记录窗格可以帮助你发现相应的 AD PowerShell cmdlet；同时，PowerShell 已经相当成熟，网上也有丰富的文档和学习资源。
 
-如果你想寻找一些与学习 PowerShell 相关的资源，我们强烈推荐 Lee Holmes 所著的 [*Windows PowerShell Cookbook, Second Edition*](http://oreil.ly/Win_PowerShell_CB2)(O’Reilly)。
+如果你希望进一步学习 PowerShell，可以参考 Lee Holmes 所著的 [*Windows PowerShell Cookbook, Second Edition*](http://oreil.ly/Win_PowerShell_CB2)（O’Reilly）。
 
 ### 3.4. 最佳实践分析器( Best Practices Analyzer ,BPA)
 
-保持 Active Directory 健康是任何管理员都关心的问题，而健康的域控制器( Domain Controller ,DC)或林( Forest )的定义在互联网上是一个众说纷纭的话题。一直以来，Microsoft 在 Windows 中附带了一个名为 *dcdiag* 的工具：*dcdiag* 支持的众多测试可以帮助管理员主动检查域控制器、域( Domain )或林的健康状况，并在出现问题时进行故障排除。
+Active Directory 的运行状况是管理员持续关注的问题。不过，对于怎样才算健康的域控制器（Domain Controller，DC）或林（Forest），不同资料可能有不同的判断标准。Microsoft 长期在 Windows 中提供 `dcdiag` 工具，其中包含多项测试，可帮助管理员主动检查域控制器、域和林的运行状况，并在发现问题时辅助排障。
 
-*dcdiag* 的不足之处在于其输出难以阅读，测试预期目标所需的开关列表很长，并且发现问题时通常没有可操作的建议。从 Windows Server 2008 R2 开始，Microsoft 着手解决这些问题，为 Active Directory 创建了最佳实践分析器( BPA )，并将其作为操作系统的一部分。Windows Server 2012 包含 41 项测试，用于分析管理员通常会遇到的许多最常见问题和错误配置。
+`dcdiag` 的不足在于输出不够直观，运行特定测试时往往需要记住较多参数，而且发现问题后通常不会提供足够具体的修复建议。为改善这一情况，Microsoft 从 Windows Server 2008 R2 开始为 Active Directory 提供最佳实践分析器（Best Practices Analyzer，BPA），并将其作为操作系统功能的一部分。Windows Server 2012 中包含 41 项测试，用于检查管理员常见的配置问题和运行状况问题。
 
-要访问 BPA，请在左侧的 AD DS 节点下找到服务器管理器( Server Manager )，然后向下滚动到最佳实践分析器。要运行 BPA 扫描，请在右侧单击“任务”→“启动 BPA 扫描”。您可以选择一台或多台域控制器来运行 BPA 扫描，如图 3-23所示。
+要打开 BPA，在服务器管理器（Server Manager）左侧选择 AD DS 节点，然后向下滚动到“最佳实践分析器”。若要启动扫描，在右侧选择“任务”→“启动 BPA 扫描”。如图 3-23 所示，可以选择一台或多台域控制器作为扫描目标。
 
 ![Selecting BPA target servers](./image/3.%20Active%20Directory%20Management%20Tools/httpatomoreillycomsourceoreillyimages1663354.webp)
 
 图 3-23. 选择 BPA 目标服务器
 
-扫描完成后，您将看到结果（图 3-24）。每个结果都会显示出现问题的服务器、严重级别、问题名称以及总体类别。如果参考图 3-24，您会看到，当您选择一个问题时，其下方会显示该问题的描述，以及指向更多信息和修正步骤的链接。例如，图 3-24 中选择的问题在服务器管理器中有以下指导：
+扫描完成后，BPA 会显示检查结果（图 3-24）。每条结果都包含相关服务器、严重性级别、问题名称和类别。选中某个问题后，窗口下方会显示问题说明，以及指向详细信息和修复步骤的链接。图 3-24 中选中的问题提供了以下指导：
 
 > **问题：**
 >
-> 此域( Domain )中的某些组织单位( Organizational Unit ,OU)未启用意外删除保护。
+> 此域中的部分组织单位（Organizational Unit，OU）尚未启用“防止意外删除”保护。
 >
 > **影响：**
 >
-> 如果 Active Directory 域中的所有 OU 均未启用意外删除保护，则 Active Directory 环境可能会因意外批量删除对象而中断。
+> 如果域中的 OU 未启用“防止意外删除”保护，管理员就可能因误操作而删除重要目录对象，进而影响 Active Directory 环境的正常运行。
 >
 > **解决方法：**
 >
-> 确保此域中的所有 OU 均启用意外删除保护。
+> 为该域中需要保护的 OU 启用“防止意外删除”选项。
 
 ![BPA results](./image/3.%20Active%20Directory%20Management%20Tools/httpatomoreillycomsourceoreillyimages1663355.webp)
 
 图 3-24. 最佳实践分析器( Best Practices Analyzer ,BPA)结果
 
-虽然可以在服务器管理器( Server Manager )中按需运行 BPA，但也可以通过 Windows PowerShell 调用 BPA。这对于一次性检查多台服务器，或计划对林( Forest )进行定期 BPA 扫描可能很有用。若要使用 Windows PowerShell 调用 Active Directory BPA，请使用 *Invoke-BpaModel* cmdlet：
+除了通过服务器管理器手动运行 BPA，也可以使用 Windows PowerShell 调用 BPA。这种方式适合批量检查多台服务器，或定期扫描林中的域控制器。调用 Active Directory BPA 时，可以使用 `Invoke-BpaModel` cmdlet：
 
 ```
 Invoke-BpaModel "Microsoft/Windows/DirectoryServices"
 ```
 
-扫描完成后，请使用 *Get-BpaResult* 查看扫描结果：
+扫描完成后，使用 `Get-BpaResult` 查看结果：
 
 ```
 Get-BpaResult "Microsoft/Windows/DirectoryServices"
 ```
 
-使用 BPA PowerShell cmdlet，可以计划一个任务，用于检查结果中是否存在任何警告或错误，并在发现问题时发送电子邮件警报。除 Active Directory 之外，Windows Server 的许多其他组件也包含 BPA。可以使用 *Get-BpaModel* cmdlet 获取可用 BPA 的完整列表：
+利用 BPA 的 PowerShell cmdlet，可以创建计划任务，定期检查扫描结果中是否存在警告或错误，并在发现问题时发送电子邮件通知。除 Active Directory 外，Windows Server 的许多其他组件也提供 BPA 模型。可以使用 `Get-BpaModel` 列出当前可用的 BPA 模型：
 
 ```
 Get-BpaModel | ft Id,Name
@@ -1246,21 +1248,21 @@ Get-BpaModel | ft Id,Name
 
 ### 3.5. 基于活动目录的计算机激活
 
-当微软发布 Windows Vista 和 Windows Server 2008 时，它改变了在企业环境中安装授权 Windows 副本的范式。在此变革之前，企业会收到特殊的“批量许可”安装介质和密钥，无需在线激活。随着密钥管理服务器( Key Management Server ,KMS)的引入，这种情况发生了改变，KMS 通过一个特殊许可证密钥进行激活。随后，网络上的计算机会被引导至 KMS 进行激活。
+Windows Vista 和 Windows Server 2008 发布时，Microsoft 改变了企业环境中 Windows 批量许可的激活方式。此前，企业通常使用专门的批量许可安装介质和密钥，无需逐台计算机进行在线激活。引入密钥管理服务（Key Management Service，KMS）后，企业需要部署 KMS 主机，并使用相应的批量许可密钥激活该主机；网络中的客户端随后连接 KMS 完成激活。
 
-KMS 模式面临的一些挑战包括缺乏身份验证或安全性——任何具有网络访问权限的计算机都可以针对 KMS 自行激活。此外，企业现在被迫仅为 Windows 和 Microsoft Office 的许可维护额外的服务器和基础设施。
+KMS 模式也存在一些局限。例如，客户端与 KMS 主机之间的激活请求缺少强身份验证机制，能够访问 KMS 的计算机可能尝试发起激活。此外，企业还需要为 Windows 和 Microsoft Office 的批量激活维护额外的服务器及相关基础设施。
 
-Windows 8 和 Windows Server 2012 客户端支持从存储在活动目录中的数据激活。由于激活数据存储在活动目录中，因此不再依赖专用基础设施，并且客户端还必须加入域(因此隐式通过身份验证)才能激活其 Windows 安装。
+Windows 8 和 Windows Server 2012 开始支持基于 Active Directory 的激活（Active Directory-Based Activation）。激活信息存储在 Active Directory 中，因此不再需要专用的 KMS 基础设施。客户端必须加入域，才能通过域环境获取相应的激活信息。
 
-您可以使用批量激活管理工具 3.0( Volume Activation Management Tool 3.0 ,VAMT)将激活信息发布到林。VAMT 作为 Windows 自动部署工具包( Windows Automated Deployment Kit ,ADK)的一部分提供，可从[此链接](http://bit.ly/WX8xW2)下载。
+可以使用批量激活管理工具 3.0（Volume Activation Management Tool 3.0，VAMT）将激活信息发布到林中。VAMT 随 Windows 评估和部署工具包（Windows Assessment and Deployment Kit，ADK）提供，可通过[Microsoft 下载页面](http://bit.ly/WX8xW2)获取。
 
 ### 3.6. 总结
 
-本章的目标是介绍作为活动目录( Active Directory ,AD)管理员可用的各种管理工具，以及这些工具的一些优点和局限性。如果您已经使用活动目录一段时间了，那么您很可能用过活动目录用户和计算机( Active Directory Users and Computers ,ADUC)，但您可能还没有看过新的活动目录管理中心( Active Directory Administrative Center ,ADAC)。如果您觉得 Windows Server 2008 R2 中的 ADAC 令人失望，请查看 Windows Server 2012 版本——它已经得到了大幅改进。
+本章介绍了 Active Directory 管理员可以使用的主要工具，以及这些工具各自的优势和局限。如果你已经使用 Active Directory 一段时间，很可能熟悉 ADUC，但未必尝试过较新的 ADAC。如果你对 Windows Server 2008 R2 中的 ADAC 不满意，可以了解 Windows Server 2012 中的版本；后者已经进行了大幅改进。
 
-除了基本的用户、组和计算机管理工具( ADUC 和 ADAC)之外，我们还介绍了 LDP 和 ADSI Edit，这两个更深入的工具让您可以在更少抽象的层面上操作目录。没有任何 GUI 工具能比 LDP 提供更原始的目录视图。我们还讨论了利用脚本语言(如 Windows PowerShell)的重要性，以及 Microsoft 在活动目录的 PowerShell 功能方面所做的投资。
+除了 ADUC 和 ADAC 这两种常用的用户、组及计算机管理工具外，本章还介绍了 LDP 和 ADSI Edit。这两种工具能够以更接近底层目录数据的方式执行操作，其中 LDP 尤其适合查看原始 LDAP 数据。我们还讨论了使用脚本语言（例如 Windows PowerShell）自动化管理任务的价值，以及 Microsoft 在 Active Directory PowerShell 功能方面的持续投入。
 
-最后，我们了解了几个重要的外围可管理性投资，即最佳实践分析器( Best Practices Analyzer ,BPA)，它可以分析您的活动目录环境的健康状况，以及基于 AD 的计算机激活，它可以让您在不使用 KMS 服务器的情况下保持加入域的计算机处于激活状态。
+最后，本章介绍了两项与 Active Directory 运维相关的功能：最佳实践分析器（Best Practices Analyzer，BPA）可用于检查目录环境中的常见配置问题；基于 Active Directory 的计算机激活则允许已加入域的计算机通过目录获取激活信息，而不必依赖专用 KMS 服务器。
 
 ---
 
