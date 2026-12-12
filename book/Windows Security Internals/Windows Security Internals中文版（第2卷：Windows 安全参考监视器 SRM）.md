@@ -552,13 +552,13 @@ SeTakeOwnershipPrivilege 和 SeRelabelPrivilege  这两个特权具有相同
 
 #### 受限令牌
 
-**受限令牌（restricted token）** 是 Windows 中历史最久的沙盒令牌。它作为一项功能在 Windows 2000 中被引入，但直到谷歌 Chrome 浏览器问世之后，才被广泛用作沙盒机制。此后 Firefox 等其他浏览器，以及 Adobe Reader 这类文档阅读器，都复刻了 Chrome 的这套沙盒实现方案。
+受限令牌（Restricted Token）是 Windows 早期提供的一种权限限制机制，自 Windows 2000 起即可使用。它后来成为 Chrome 等应用程序构建沙盒的重要基础，其他浏览器和文档阅读器也采用过类似的设计。
 
-你可以通过 `NtFilterToken` 系统调用，或是 Win32 API `CreateRestrictedToken` 创建受限令牌。二者都允许指定一组**受限 SID**，以此限制该令牌能够访问的资源。这些 SID 不必预先存在于令牌之中。例如：Chrome 限制等级最高的沙盒，仅指定**NULL SID（S-1-0-0）**作为唯一受限 SID；NULL SID 本身不会作为普通组，被授予任何令牌。
+可以使用 `NtFilterToken` 系统调用或 Win32 API `CreateRestrictedToken` 创建受限令牌。其中一种限制方式是为令牌添加限制 SID（Restricting SID），这些 SID 不必预先存在于原令牌的普通组列表中。原书举出的 Chrome 沙盒示例使用 NULL SID（S-1-0-0）作为限制 SID，以展示如何构造访问能力极为有限的令牌。
 
-任何访问检查都必须同时允许正常组列表和受限SID列表；否则，系统将拒绝用户访问，我们将在第7章中详细讨论。`NtFilterToken` 系统调用还可以将正常组标记为 `UseForDenyOnly` 属性标志，并删除特权。我们可以将过滤令牌的能力与受限SID结合使用，或单独使用，以创建权限较低的令牌，而无需更全面的沙盒化。
+对于具有适用限制 SID 列表的令牌，普通自主访问检查之外还需要执行限制 SID 检查；两次检查均满足要求才能获得对应权限。过滤令牌时，还可以将普通组设置为仅拒绝（`UseForDenyOnly`），或删除特权。删除特权、禁用组和添加限制 SID 是不同的权限限制手段，可以组合使用。
 
-构建一个无法访问任何资源的受限令牌很容易。这种限制能产生良好的沙盒效果，但也使得该令牌无法作为进程的主令牌使用，因为进程将无法启动。这对受限令牌沙盒的有效性构成了严重限制。代码清单 4-18演示了如何创建受限令牌并提取结果。
+如果将令牌限制得过于严格，进程启动过程中所需的资源也可能无法访问。因此，沙盒设计需要在隔离能力与应用程序正常运行所需的权限之间取得平衡。代码清单 4-18 演示了受限令牌的创建及相关属性。
 
 ```
 PS> $token = Get-NtToken -Filtered -RestrictedSids RC -SidsToDisable WD
@@ -584,11 +584,11 @@ True
 
 *代码清单 4-18：创建受限令牌并显示组和特权*
 
-我们首先使用 `Get-NtToken` 命令创建一个受限令牌。我们指定一个受限SID，即 `RC`，它映射到一个特殊的 `NT AUTHORITY\RESTRICTED` SID，通常配置为允许系统资源的读取访问。我们还指定要将 *Everyone* 组（WD）转换为 `UseForDenyOnly`。最后，我们指定一个标志以禁用最大数量的特权。
+首先使用 `Get-NtToken` 创建受限令牌。示例将 `RC`（对应 `NT AUTHORITY\RESTRICTED` SID）加入限制 SID 列表，再将 Everyone 组（`WD`）标记为仅拒绝，最后通过相应标志尽可能减少可用特权。
 
-接下来，我们显示令牌的属性，从所有正常组开始，使用 `UseForDenyOnly` 属性。输出显示只有 *Everyone* 组设置了该标志。然后我们显示受限SID列表，其中显示了 `NT AUTHORITY\RESTRICTED` SID。
+接下来查看令牌中的普通组属性。输出显示 Everyone 组具有 `UseForDenyOnly` 标志。随后查看限制 SID 列表，可以看到 `NT AUTHORITY\RESTRICTED`。
 
-之后，我们显示特权。请注意，即使我们要求禁用最大特权，`SeChangeNotifyPrivilege` 仍然存在。该特权不会被删除，因为没有它，访问资源可能会变得非常困难。如果你确实想移除它，可以显式地将其指定给 `NtFilterToken`，或在令牌创建后将其删除。
+随后查看令牌特权。即使指定了禁用大部分特权的标志，`SeChangeNotifyPrivilege` 仍然保留，这是相关过滤行为的特殊规则。该特权与遍历目录时的检查有关；如确有必要，可以在过滤时显式删除该特权。
 
 最后，我们查询令牌属性，以指示它是否为受限令牌。
 
@@ -598,7 +598,7 @@ Windows上第一个沙盒化的网页浏览器是Internet Explorer 7，随Window
 
 #### 写受限令牌
 
-*写受限令牌* 阻止对资源的写入访问，但允许读取和执行访问。你可以通过向 `NtFilterToken` 传递 `WRITE_RESTRICTED` 标志来创建写受限令牌。
+写受限令牌（Write-restricted Token）将额外的限制 SID 检查应用于写访问相关请求，而不是对所有读取和执行请求一律执行这一额外检查。其他访问控制规则仍然适用。可以通过向 `NtFilterToken` 传入 `WRITE_RESTRICTED` 标志构造此类令牌。
 
 Windows XP SP2 引入了这种令牌类型以强化系统服务。与受限令牌相比，将其用作沙箱要容易得多，因为您无需担心令牌无法读取关键资源（如DLL）。然而，它创建的沙箱功能较弱。例如，如果您能读取某个用户的文件，您可能无需逃逸沙箱就能窃取其私人信息，如网页浏览器存储的密码。
 
@@ -4725,7 +4725,7 @@ PS> Get-NtGrantedAccess $sd
 
 #### 执行自主访问检查
 
-前面的示例已经涉及 DACL 的行为。本节将深入分析 DACL 检查的具体过程。乍看之下，检查 DACL 似乎很简单，但其中有不少细节需要注意。代码清单 7-17 展示了该算法的实现。
+前面的示例已经介绍过 DACL 的基本作用。本节进一步说明系统如何依次处理 ACE，以及如何根据尚未授予的访问掩码决定何时继续或结束检查。代码清单 7-17 给出了本书用于说明原理的实现。
 
 ~~~
 function Get-DiscretionaryAccess {
@@ -4819,9 +4819,9 @@ function Get-AceSid {
 
 取得 SID 后，算法根据 ACE 类型执行不同的处理。
 
-对于最常见的允许（Allowed）ACE，系统检查其 SID 是否属于令牌中的已启用组。如果匹配，就从剩余访问掩码中移除该 ACE 的访问掩码，表示这些访问权限已被授予❺。
+对于允许 ACE，算法检查其 SID 是否与令牌中能够用于允许检查的安全身份匹配。如果匹配，就从 `RemainingAccess` 中清除已由该 ACE 满足的权限位❺。这表示该 ACE 满足了相应的请求权限，而不是修改对象本身的 DACL。
 
-对于拒绝（Denied）ACE，系统也会检查 SID 是否匹配，但检查范围还包括仅拒绝（Deny Only）组，因此这里使用 `DenyOnly` 参数❻。`Test-NtTokenGroup` 也会考虑被设置为仅拒绝的用户 SID。拒绝 ACE 不会直接修改剩余访问掩码；相反，算法会检查当前仍未授予的访问权限是否与拒绝 ACE 的掩码重叠。如果存在重叠，就停止继续检查，并保留尚未授予的访问权限。
+对于拒绝 ACE，除了普通启用身份，还要考虑标记为仅拒绝（Deny Only）的 SID，因此示例使用 `DenyOnly` 参数❻。若匹配的拒绝 ACE 覆盖仍未满足的请求权限，检查可以立即失败。已经由先前处理的允许 ACE 满足的权限位，不再出现在当前剩余掩码中。
 
 接下来是允许复合（AllowedCompound）ACE。它还包含一个服务器 SID。算法会同时检查普通 SID 和服务器 SID 是否满足条件❼。两个 SID 都必须与相应的安全主体匹配，ACE 才能授予访问权限。如果使用了 *OWNER RIGHTS* SID，服务器 SID 也会映射到所有者 SID。
 
@@ -4829,20 +4829,20 @@ function Get-AceSid {
 
 请注意，这里没有处理拒绝回调（DenyCallback）ACE。原因是 Windows 内核访问检查并不支持这种 ACE 类型，尽管仅用户模式的 `AuthzAccessCheck` API 可以处理它。
 
-处理完一个 ACE 后，算法会检查是否还存在未授予的访问权限❾。如果剩余访问掩码已经为空，就表示请求的访问权限全部得到授予，可以停止遍历。正因如此，ACL 需要按照规范顺序排列，正如第 5 章所述。如果拒绝 ACE 被放在允许 ACE 之后，剩余访问掩码可能已经为空，循环就会在处理拒绝 ACE 之前结束。
+每次处理 ACE 后，检查是否仍存在未满足的请求权限❾。对于本例这种显式请求访问权的检查，如果剩余掩码已经清零，即可结束遍历。这正是 ACE 顺序会影响检查结果的原因。规范顺序需要同时考虑显式 ACE 与继承 ACE 等因素，而不是无条件将所有拒绝 ACE 移到最前面。
 
-最后，将剩余访问掩码写回上下文中的 `RemainingAccess`❿。如果该值不为空，访问检查就会失败，并返回 `STATUS_ACCESS_DENIED`。因此，空 DACL 会拒绝所有访问：由于其中没有 ACE，算法无法从剩余访问掩码中移除任何位，函数结束时剩余访问掩码仍然非空。
+最后，将未满足的访问权限写回上下文中的 `RemainingAccess`❿。若仍存在必须由 DACL 授予的权限位，访问检查将失败。空 DACL 本身不会通过 ACE 授予任何权限，但此前由所有者规则或适用特权满足的权限仍应根据相应检查结果处理。因此，不能将空 DACL 简化为对所有主体、所有访问请求一律拒绝。
 
 至此，访问检查过程中的三个主要阶段都已介绍完毕。不过，访问检查还有其他应用场景。下一节将讨论它如何支持 Windows 沙箱机制。
 
 
 ### 沙箱化
 
-在第4章中，我们介绍了两种类型的沙箱令牌：受限令牌（restricted）和lowbox令牌。这些沙箱令牌通过增加额外的检查来修改访问检查过程。让我们更详细地讨论每种令牌类型，首先从受限令牌开始。
+第 4 章介绍了受限令牌和 LowBox 令牌。这两类令牌通过额外的身份及权限检查限制进程的资源访问能力。下面先讨论受限令牌，再介绍 LowBox 令牌。
 
 #### 受限令牌
 
-使用受限令牌会影响访问检查过程，因为它引入了第二个所有者，并针对受限SID列表执行一次 discretionary 访问检查。在代码清单 7-19中，我们修改了`Resolve-TokenOwnerAccess`函数中的所有者SID检查，以考虑这一点。
+受限令牌在普通身份检查之外引入限制 SID 列表，并在适用情况下增加一轮自主访问检查。所有者隐含权限的处理也需要考虑令牌受到的限制。代码清单 7-19 对 `Resolve-TokenOwnerAccess` 中的所有者 SID 检查进行了相应调整。
 
 
 
@@ -4861,9 +4861,9 @@ if ($token.Restricted -and
 
 *代码清单 7-19：针对受限令牌修改的Get-TokenOwner访问检查*
 
-我们首先执行现有的SID检查❶。如果所有者SID不在令牌组列表中，那么我们不会授予`ReadControl`或`WriteDac`访问权限。接下来是额外的检查❷：如果令牌是受限的，那么我们会检查受限SID列表中的所有者SID，并且仅当所有者SID同时存在于主组列表和受限SID列表中时，才授予令牌`ReadControl`和`WriteDac`访问权限。
+示例首先执行原有的所有者身份检查❶。如果令牌不满足所有者匹配条件，就不会根据所有者身份授予 `ReadControl` 或 `WriteDac`。随后对受限令牌执行额外检查❷：在本例的实现中，所有者 SID 还必须满足限制 SID 列表的匹配条件，才能获得相应的隐含权限。
 
-我们将对 discretionary 访问检查采用相同的模式，但为了简化，我们会向`Get-DiscretionaryAccess`函数添加一个布尔类型的`Restricted`开关参数，并将其传递给任何对`Test-NtTokenGroup`的调用。例如，我们可以修改在代码清单 7-17中实现的允许ACE检查，使其看起来如代码清单 7-20所示。
+自主访问检查也采用两阶段的处理方式。为了复用原有算法，本例为 `Get-DiscretionaryAccess` 增加布尔型 `Restricted` 开关，并将该参数传递给 `Test-NtTokenGroup`，使同一套 ACE 处理逻辑能够针对普通身份或限制 SID 列表执行检查。代码清单 7-20 演示了允许 ACE 的处理。
 
 
 
@@ -4879,7 +4879,7 @@ if ($token.Restricted -and
 
 *代码清单 7-20：针对受限令牌修改的允许ACE类型*
 
-在代码清单 7-20中，我们将`Restricted`参数设置为传入`Get-DiscretionaryAccess`的参数值。现在我们需要修改在代码清单 7-2中定义的`Get-PSGrantedAccess`函数，使其对受限令牌调用两次`Get-DiscretionaryAccess`（代码清单 7-21）。
+代码清单 7-20 将 `Restricted` 参数传入 SID 匹配函数。接下来修改代码清单 7-2 中的 `Get-PSGrantedAccess`，使其在普通自主访问检查通过且满足限制条件时执行第二轮检查（见代码清单 7-21）。
 
 
 
@@ -4907,11 +4907,11 @@ return Get-AccessResult STATUS_ACCESS_DENIED
 
 *代码清单 7-21：修改后的Get-PSGrantedAccess函数以考虑受限令牌*
 
-我们首先捕获现有的`RemainingAccess`值❶，因为 discretionary 访问检查会修改它，而我们希望重复执行该检查第二次。然后我们运行 discretionary 访问检查并将结果保存在一个变量中❷。如果第一次检查成功且令牌是受限的，我们必须执行第二次检查❸。我们还需要考虑令牌是否具有写受限属性，以及剩余的访问权限是否包含写访问❹。我们通过检查传入的通用映射来寻找写访问权限。（请注意，所有者检查不执行写检查，因此理论上它可能授予令牌`WriteDac`访问权限，这被视为一种写访问形式。）
+首先保存 `RemainingAccess` 的初始值❶，因为第一次自主访问检查会修改该掩码。随后执行普通身份的检查，并记录结果❷。如果第一次检查成功且令牌包含适用的限制 SID，则需要考虑第二次检查❸。对于写受限令牌，还应根据通用权限映射确定待检查的权限是否属于写访问❹。本例特别指出，所有者隐含权限的处理与此处对剩余掩码的判断是不同的阶段。
 
-接下来我们再次运行检查，这次使用`Restricted`参数来指示应检查受限SID❺。如果第二次检查也通过，我们将`$success`变量设置为`True`并授予对资源的访问权限❻。
+在需要执行第二轮检查时，将剩余掩码恢复到保存的初始状态，并使用 `Restricted` 参数针对限制 SID 列表检查❺。只有适用的两轮检查均成功，才按照该示例返回访问成功❻。
 
-请记住，受限SID检查适用于允许和拒绝两种ACE类型。这意味着如果DACL包含一个引用受限SID列表中SID的拒绝ACE，即使该SID不在普通组列表中，函数也会拒绝访问。
+限制 SID 检查同样需要处理允许 ACE 和拒绝 ACE。即使某个 SID 不在普通组列表中，只要它在限制 SID 列表中并与适用的拒绝 ACE 匹配，也可能导致第二轮检查失败。
 
 #### lowbox令牌
 
@@ -5041,13 +5041,13 @@ Windows 的企业部署通常会执行一些额外的访问检查。在独立安
 
 #### 对象类型访问检查
 
-为简单起见，我在自主访问检查算法中特意省略了对象 ACE 的处理。要支持对象 ACE，您必须使用不同的访问检查 API：内核模式下的 `SeAccessCheckByType` 或系统调用 `NtAccessCheckByType`。这些 API 为访问检查过程引入了两个额外的参数：
+前面用于说明自主访问检查的算法暂未处理对象 ACE。Windows 提供支持对象类型访问检查的接口，例如内核模式的 `SeAccessCheckByType` 和系统调用 `NtAccessCheckByType`。除了常规访问检查所需信息外，这些接口还涉及主体替换 SID 及对象类型列表：
 
-Principal  用于替换 ACE 中 *SELF* SID 的 SID
+Principal：用于在访问检查中替换 ACE 内的 PRINCIPAL SELF SID。
 
-ObjectTypes  对检查有效的 GUID 列表
+ObjectTypes：描述此次访问检查所涉及的对象类型 GUID 及其层次关系。
 
-Principal 很容易定义：当处理 DACL 时，如果遇到 ACE 的 SID 设置为 *SELF* SID（S-1-5-10），我们会用 Principal 参数中的值替换该 SID。（Microsoft 引入 *SELF* SID 用于 Active Directory；我们将在第 11 章中更详细地讨论其用途。）代码清单 7-25 展示了考虑此情况的 `Get-AceSid` 函数的调整版本。您还需要修改 `Get-PSGrantedAccess` 函数，通过将 Principal 参数添加到 `$Context` 值中来接收它。
+处理 DACL 时，如果 ACE 使用 SELF SID（S-1-5-10），可以按照接口提供的 Principal SID 执行相应的身份替换。这一机制在 Active Directory 的访问控制中尤其重要，因为 SELF ACE 可以表示被保护对象自身所对应的安全主体。第 11 章将进一步介绍其用途。代码清单 7-25 对 `Get-AceSid` 进行调整，并通过 `$Context` 传递 Principal 参数。
 
 
 
