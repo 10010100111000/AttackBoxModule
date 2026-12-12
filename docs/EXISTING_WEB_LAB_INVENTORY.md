@@ -11,9 +11,9 @@
 
 - **72 台 Lab**
 - **29 台统一 E2E 通过**
-- **36 台专用完整攻击链 CI 通过**
+- **37 台专用完整攻击链 CI 通过**
 - **3 台专用分段利用 E2E 通过**
-- **4 台待完成**
+- **3 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
 - 旧字段 `lab_ci_status`：66 台 `full_chain_ci`、6 台 `partial`、0 台 `unverified`
@@ -24,7 +24,7 @@
 - **66 / 70 台 Web Lab** 已声明细分技能；4 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **91 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **202 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 26 / 31 个主题。
+- **205 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 26 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -47,6 +47,7 @@
 | Cronos | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46963748238) | 一台 Ubuntu 24.04 目标、真实 BIND9 DNS AXFR、Apache 多 VHost、PHP mysqli/MariaDB 注入、真实 ping 命令执行、Laravel 13.45.0 Artisan 与 root Cron 提权；四枚版本化 Flag、五道 Challenge 均通过独立加严 E2E。镜像 145,685,786 bytes，内存 146.3 MiB，32 PIDs。PR #134 未合并或发布。 |
 | Cursed Stale Policy | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46173478010) |
 | Delivery | [单目标三阶段完整 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47203717412)、[最终 PR-head E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47203155375) | 单一 Debian 10/Buster 容器，真实 osTicket / Postfix / Mattermost / MariaDB / OpenSSH。工单别名邮件验证 -> Internal Web Flag（TryToPwn 教学扩展）-> SSH maildeliverer User Flag -> bcrypt 离线恢复与真实 su Root Flag；错误工单邮箱和无效验证 Token 均被拒绝，容器重启后工单线程、验证账户和 SSH 账户持久。镜像 849,055,778 bytes，运行内存 198.4 MiB，67 PIDs。原始 HTB 目标为 User/Root；osTicket 精确补丁版本未确认；ticket-alias adapter 属于已披露的集成重建。PR #203 待合并。 |
+| Devvortex | [IP-only full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/48934520447) |
 | Django Debug Xss | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46239409374) | 单靶机完整 E2E 通过：PostgreSQL duplicate-key -> Django 1.11.4 DEBUG XSS -> 编辑部 Chromium 会话 -> 受保护 Flag -> 独立非 root 攻击端回调。镜像 180482005 bytes，运行内存 155.1 MiB，71 PIDs。Worker 部署不在本次验收范围。 |
 | Dog | [分阶段 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46993663461)、[Mailpit 原生密码重置业务验收](https://github.com/10010100111000/AttackBoxModule/actions/runs/47574027184)、[分阶段 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/47574027091)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47575374564) | PR #236 已合并。真实 Backdrop 原生密码重置邮件通过本地 Mailpit v1.34.1 捕获，完成一次性链接、密码更新和新会话登录。原有 Web/User/Root 分阶段攻击验证继续通过。GHCR 已更新 `dog-latest` 与 `dog-sha-f0cb0bc81c15`，digest `sha256:34ca6634895beed34c2e9866f8d1848269237627eb90e8d2bf81b3595fecd569`。 |
 | Down | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46957566005) | 0.3.0 单靶机四枚独立版本化 Flag、五道 Challenge 完整 E2E 通过：curl file:// 本地文件读 → netcat www-data 执行 → PSWM 1.5 密文恢复和 aleks SSH → sudo Root。权限检查通过；目标镜像 92,433,014 bytes、14.66 MiB 内存、9 PIDs。PR #129 尚未合并，GHCR 未发布。 |
@@ -109,7 +110,7 @@
 | Lab | PR / CI | 状态 | 说明 |
 |---|---|---|---|
 | Horizontall | [PR #270](https://github.com/10010100111000/AttackBoxModule/pull/270) / [post-foothold player CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/48520312075) | configured | Strapi 3 + Laravel/Ignition 单容器重建；工程构建、Chromium、独立攻击端 SSH User Flag 与 Laravel 本机转发已通过。Strapi 正向密码重置、插件安装 foothold、Ignition PHAR 到 Root Flag 仍待人工验证；课程状态保持 partial。 |
-| Devvortex | [PR #273](https://github.com/10010100111000/AttackBoxModule/pull/273) / [此前完整链 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/48675086424) | configured | 新版黑盒验收只向攻击端提供目标 IP：先请求默认公开站点，从 Contact 邮箱提取基础域名，再通过 HTTP Host 枚举发现 Joomla；IP-only 入口至 Web Flag 的当前 PR-head E2E 待复验。此前从已知公开主机名开始的完整攻击链 E2E 已通过。 |
+
 | Underpass | [PR #135](https://github.com/10010100111000/AttackBoxModule/pull/135)、[分阶段 Flag E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988291072)、[subscriber CRUD 验收](https://github.com/10010100111000/AttackBoxModule/actions/runs/47574027186)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47575374564) | configured | 原生 daloRADIUS + SNMP/MariaDB/SSH/Mosh；User（SSH）和 Root（Mosh UDP/PTY）两枚 Flag 的分阶段验证通过。PR #236 补充 subscriber 创建、编辑、删除表单与服务 smoke。完整 SNMP 凭据发现链仍未重跑，因此全链状态保持 configured。GHCR 已更新 `underpass-latest` 和 `underpass-sha-f0cb0bc81c15`，digest `sha256:f21ff6c0c924909309521771193c3d647b561765930b9de120dfa00936eb0a97`。 |
 
 
@@ -134,7 +135,7 @@
 
 ## 下一步
 
-**当前 catalog 共 72 台 Lab，68 台具备相应 E2E 通过证据（29 台统一、36 台专用完整链、3 台专用分阶段），其余 4 台待完成：Devvortex（IP-only 入口 E2E 复验）、Horizontall（Strapi/Ignition 完整链）、Underpass（SNMP 凭据发现链）与 Strutted（连续攻击链）。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 已合并，main 合并后 E2E 复验通过。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
+**当前 catalog 共 72 台 Lab，69 台具备相应 E2E 通过证据（29 台统一、37 台专用完整链、3 台专用分阶段），其余 3 台待完成：Horizontall（Strapi/Ignition 完整链）、Underpass（SNMP 凭据发现链）与 Strutted（连续攻击链）。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 已合并，main 合并后 E2E 复验通过。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
 
 ## Race 发布门槛
 
