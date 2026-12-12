@@ -1,6 +1,6 @@
 # Disposable, unprivileged player. It is never pushed to GHCR.
 FROM ubuntu:22.04
-ENV DEBIAN_FRONTEND=noninteractive TERM=xterm LANG=C.UTF-8
+ENV DEBIAN_FRONTEND=noninteractive TERM=xterm LANG=C.UTF-8 HOME=/tmp
 RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 snmp openssh-client sshpass mosh ca-certificates \
  && rm -rf /var/lib/apt/lists/*
