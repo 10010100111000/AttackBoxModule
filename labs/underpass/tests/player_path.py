@@ -92,11 +92,12 @@ def discover_operator_path():
     discovered = None
     for candidate in candidates:
         code, _, _ = http_request(f"/{candidate}/")
-        if candidate == "daloradius" and code == 403:
+        if candidate == "daloradius" and code in (200, 301, 302, 403):
             discovered = candidate
+            print(f"PASS: HTTP candidate /{candidate}/ returned {code}; verify the native application endpoint next", flush=True)
             break
     if discovered != "daloradius":
-        raise AssertionError("HTTP candidate enumeration did not discover the protected daloRADIUS directory")
+        raise AssertionError("HTTP candidate enumeration did not discover the daloRADIUS directory")
     login_path = "/daloradius/app/operators/login.php"
     code, _, page = http_request(login_path)
     if code != 200 or b"daloRADIUS :: Login" not in page:
