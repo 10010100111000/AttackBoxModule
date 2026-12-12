@@ -2601,7 +2601,7 @@ KDC 不会仅因为前端提交了证据票据就签发后端票据。它还要�
 
 理解 S4U2Proxy 时，不能只记住“证据票据必须可转发”，还要区分传统 KCD 和 RBCD 的处理规则。
 
-在传统约束委派（KCD）中，S4U2Proxy 通常要求附加的证据票据带有 `FORWARDABLE` 标志。如果前端需要通过 S4U2Self 取得可用于传统 KCD 的证据票据，通常还需要在前端服务账户上启用“信任此用户进行委派”（Trusted to Authenticate for Delegation）设置。该设置对应 `userAccountControl` 中的 `TRUSTED_TO_AUTH_FOR_DELEGATION` 标志。它控制 KDC 是否为该服务签发带有 `FORWARDABLE` 标志的 S4U2Self 服务票据。
+在传统约束委派（KCD）中，S4U2Proxy 在传统 KCD 路径下要求附加的证据票据带有 `FORWARDABLE` 标志。如果前端需要通过 S4U2Self 取得可用于传统 KCD 的证据票据，通常还需要在前端服务账户上启用“信任此用户进行委派”（Trusted to Authenticate for Delegation）设置。该设置对应 `userAccountControl` 中的 `TRUSTED_TO_AUTH_FOR_DELEGATION` 标志。它控制 KDC 是否为该服务签发带有 `FORWARDABLE` 标志的 S4U2Self 服务票据。
 
 RBCD 有一项重要例外：在资源型约束委派请求中，KDC 可以接受**由 S4U2Self 生成、但没有 `FORWARDABLE` 标志的用户证据票据**，前提是该用户不是禁止委派的敏感用户。协议中的“非敏感用户”判断包括检查 PAC 的 `KERB_VALIDATION_INFO` 中是否设置了 `USER_NOT_DELEGATED` 标志。普通的非可转发票据并不会因此自动变成可用于 RBCD 的证据票据；该例外针对的是符合条件的 S4U2Self 票据，并且请求必须采用 RBCD 协议路径。
 
@@ -2614,7 +2614,7 @@ RBCD 有一项重要例外：在资源型约束委派请求中，KDC 可以接�
 | 委派方式 | 策略配置位置 | KDC 的主要检查 | 协议转换与证据票据 |
 | --- | --- | --- | --- |
 | 无约束委派（Unconstrained Delegation） | 前端账户的委派控制设置 | 前端服务是否被允许使用可转发的用户 TGT | 范围最宽，前端可能代表用户访问网络上的其他服务 |
-| 传统约束委派（KCD） | 前端账户的 `msDS-AllowedToDelegateTo` 属性 | 目标 SPN 是否位于前端允许委派的服务列表中 | S4U2Proxy 通常要求可转发证据票据；协议转换通常需要 `TRUSTED_TO_AUTH_FOR_DELEGATION` |
+| 传统约束委派（KCD） | 前端账户的 `msDS-AllowedToDelegateTo` 属性 | 目标 SPN 是否位于前端允许委派的服务列表中 | S4U2Proxy 要求可转发证据票据；协议转换通常需要 `TRUSTED_TO_AUTH_FOR_DELEGATION` |
 | 基于资源的约束委派（RBCD） | 后端资源账户的 `msDS-AllowedToActOnBehalfOfOtherIdentity` 安全描述符 | 后端资源账户的安全描述符是否允许前端服务主体 | KDC 按 RBCD 规则允许协议转换；特定的非可转发 S4U2Self 票据可用于非敏感用户 |
 
 传统 KCD 由前端服务账户记录它可以代表用户访问的后端服务。其目标 SPN 列表存储在前端账户的 `msDS-AllowedToDelegateTo` 属性中。该模式通常要求前端与后端服务处于适用的同一域配置范围内。

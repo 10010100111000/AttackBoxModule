@@ -51,7 +51,7 @@
   <text x="70" y="482" class="head">传统约束委派（KCD）</text>
   <text x="70" y="510" class="body">策略位置：前端账户的 msDS-AllowedToDelegateTo</text>
   <text x="70" y="534" class="body">KDC 检查目标 SPN 是否位于前端允许委派的列表中。</text>
-  <text x="70" y="558" class="body">S4U2Proxy 通常要求 Evidence Ticket 带 FORWARDABLE 标志。</text>
+  <text x="70" y="558" class="body">S4U2Proxy 要求 Evidence Ticket 带 FORWARDABLE 标志。</text>
   <text x="70" y="582" class="small">协议转换场景通常还需要 TRUSTED_TO_AUTH_FOR_DELEGATION。</text>
   <rect x="870" y="455" width="785" height="142" rx="10" class="rbcd"/>
   <text x="895" y="482" class="head">基于资源的约束委派（RBCD）</text>
