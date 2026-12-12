@@ -1,5 +1,10 @@
 ---
-summary: "社区网站、文件协作与系统维护由不同身份负责，请检查这些业务之间的权限边界。"
+category: Linux Privilege Escalation
+tags:
+  - Authentication Bypass
+  - File Upload
+  - SSH
+summary: 社区网站、文件协作与系统维护由不同身份负责，请检查这些业务之间的权限边界。
 level: medium
 lab: soulmate
 ---

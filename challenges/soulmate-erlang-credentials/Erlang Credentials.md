@@ -7,9 +7,7 @@ level: medium
 lab: soulmate
 ---
 
-本题接续 Soulmate 的社区应用服务阶段。请审查当前服务身份能够接触的主机资料，核对运维账户资料的保管范围。
-
-提交服务身份资料阶段的 Flag。
+Soulmate 的社区应用需要维护服务身份资料。请核对这些资料的可见范围，提交服务身份资料中的 Flag。
 
 ~~~quiz
 title: 获取服务身份资料中的 Flag

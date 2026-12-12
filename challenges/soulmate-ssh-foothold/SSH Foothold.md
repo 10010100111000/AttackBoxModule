@@ -8,9 +8,7 @@ level: easy
 lab: soulmate
 ---
 
-本题接续 Soulmate 的服务身份资料审查。请确认调查中发现的账户信息是否影响主机普通用户的安全，并验证实际身份与权限范围。
-
-提交主机普通用户阶段的 Flag。
+Soulmate 将业务服务和个人账户分开管理。请核对普通主机账户的访问范围，提交 User Flag。
 
 ~~~quiz
 title: 获取主机普通用户的 Flag

@@ -2,14 +2,12 @@
 category: Linux Privilege Escalation
 tags:
   - SSH
-summary: "普通用户的主机访问已经建立，系统服务之间是否仍保持独立的权限边界？"
+summary: Soulmate 的日常维护工作是否会影响系统管理员的权限？
 level: medium
 lab: soulmate
 ---
 
-本题接续 Soulmate 的主机普通用户阶段。请审查主机上的服务及其访问条件，验证普通用户与系统管理员之间的权限边界。
-
-本阶段可以复用同一靶机前序练习的普通用户访问。提交系统管理员阶段的 Flag。
+Soulmate 的运维团队使用远程管理功能处理日常事务。请核对维护职责与管理员权限，提交系统管理员的 Flag。
 
 ~~~quiz
 title: 获取系统管理员的 Flag
