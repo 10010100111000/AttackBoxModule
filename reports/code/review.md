@@ -40,14 +40,13 @@
 - 每份题解都从初始状态开始；Root-only 题解不要求先取得或提交 User Flag，但仍完整包含 Web → ORM → MD5 → SSH → Backy → Root 的路径。
 - 展示真实 HTTP 表单请求、Python payload、关键输出、离线密码恢复、SSH、sudo 授权、jq 变换、Backy JSON 任务和归档中的 Root Flag 读取。
 - Flag 值均使用占位符；不改 Challenge 正文、Quiz、Flag Manifest、镜像、应用或 E2E。
-- 本次仅文档改动，按复审规则无需主动重跑完整 E2E；但现有 workflow 的路径过滤会在 Challenge Writeup 变化时自动触发工程和玩家侧完整验证，因此本 PR 自动运行了两条工作流。
+- 本次仅文档改动，按复审规则无需主动重跑完整 E2E；Challenge Writeup 变更会触发工程和玩家侧完整验证工作流。
 
 ## PR 实际验证结果
 
-- [Code 独立 Web-to-Root 玩家侧 E2E #48924130941](https://github.com/10010100111000/AttackBoxModule/actions/runs/48924130941) success：版本/Challenge 一致性检查、真实镜像构建、目标启动健康、HTTP User Flag、SQLite verifier、SSH martin、真实 sudo Backy 归档及 Root Flag 全部通过。
-- [Code 原生编辑器与 Flag 验收 #48924130965](https://github.com/10010100111000/AttackBoxModule/actions/runs/48924130965) success：正常编辑器业务、用户账户、服务端口、Backy CLI、普通归档与路径处理 fixture 检查均通过。
-- 以上是本 PR 实际触发的 CI 结果；没有修改核心实现、Flag、镜像或 E2E 测试代码。
-
+- 初次重写及同步后的 [Code 独立 Web-to-Root 玩家侧 E2E #48924695564](https://github.com/10010100111000/AttackBoxModule/actions/runs/48924695564) success：真实 HTTP User Flag、SQLite verifier、SSH martin、sudo Backy 归档及 Root Flag 全链通过。
+- 初次重写及同步后的 [Code 原生编辑器与 Flag 验收 #48924695533](https://github.com/10010100111000/AttackBoxModule/actions/runs/48924695533) success：正常编辑器业务、账户、端口、Backy CLI、归档及路径处理检查通过。
+- 上述记录是之前代码版本的 CI 结果；本次再次同步 main 后，需要以最新 PR head 上的 Actions 结果作为最终合并依据。
 
 ## 操作示例与验收对应关系
 
@@ -56,6 +55,6 @@
 
 ## 最新 main 同步与复验
 
-- 为保留其他并行工作的 AD 教材与 SVG 图示，分支已无冲突同步最新 main `a0484baeb88b25e57ec2a9e416a32fe35bd3e962`；Code 的三份 Writeup 与本次内部报告没有与 main 的修改重叠。
-- 同步后的 [Code 独立 Web-to-Root E2E #48924695564](https://github.com/10010100111000/AttackBoxModule/actions/runs/48924695564) success；[Code 原生编辑器与 Flag 验收 #48924695533](https://github.com/10010100111000/AttackBoxModule/actions/runs/48924695533) success。
-- 完整玩家侧 E2E 从初始 HTTP 入口成功取得 User Flag、枚举 verifier、SSH 登录 martin、执行 Backy 归档并提取 Root Flag。原生业务检查覆盖编辑器、账户、SSH、Backy 和路径处理。
+- PR 分支已同步到最新 main：`05e57997a4ace29a9b4211b2013cc2a7c356ae48`。本次保留了 main 在先前同步后新增的 Active Directory 教材修改，以及之前同步的组策略、SYSVOL 和 FGPP 更新。
+- 合并树以最新 main 为基底，仅叠加本 PR 的三份 Code Writeup 与本复审报告；没有覆盖 main 的 AD 教材内容。
+- 本次同步后应以最新 PR head 的 Actions 结果作为最终验证。初次重写版本的 E2E 和原生业务验收记录保留作历史证据，不替代本次复验。
