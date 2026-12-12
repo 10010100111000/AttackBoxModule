@@ -1,5 +1,9 @@
 ---
-summary: 资格赛开放注册和参赛者查询，请调查普通业务操作与主机权限的边界。
+category: Linux Privilege Escalation
+tags:
+  - SQLi
+  - Credential Reuse
+summary: 核对资格赛报名系统中的参赛者资料和主机账户权限。
 level: medium
 lab: validation
 ---
