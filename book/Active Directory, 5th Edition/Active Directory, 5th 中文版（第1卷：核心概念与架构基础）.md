@@ -309,7 +309,7 @@ PDC 仿真器（PDC Emulator）最初用于兼容 Windows NT 的主域控制器�
 
 > [!NOTE]
 >
-> RID 池的大小可以通过在 RID 主机 FSMO 角色持有者上设置注册表项 `HKLM\SYSTEM\CurrentControlSet\``Services\NTDS\RID` 中的 `RID Block Size` 值来配置。可能需要使用此注册表设置的常见场景是:您的环境为分布式环境,域控制器与 RID 主机之间可能出现长时间的连接问题。
+> 可以在 RID 主机 FSMO 角色持有者上，通过注册表项 `HKLM\SYSTEM\CurrentControlSet\Services\NTDS\RID` 中的 `RID Block Size` 值调整 RID 池分配块的大小。对于域控制器分布较广、与 RID 主机之间可能出现长时间网络中断的环境，这项设置可能具有一定用途。
 > 如果您决定使用此注册表设置,建议在*任何*可能成为 RID 主机的域控制器上设置该值,这样在发生 RID 主机 FSMO 转移后,就不会出现 RID 池大小不一致的情况。
 
 ##### 安全标识符（SID）包含哪些内容？
@@ -668,23 +668,23 @@ member 是常见的组正向成员链接，memberOf 表达对应的直接反向�
 
 ## 第 3 章 Active Directory 管理工具
 
-Windows 开箱即用,内置了大量用于管理 Active Directory 的工具。遗憾的是,除非你知道哪种工具适合手头任务,否则不翻遍各种控制台,就很难弄清楚该如何完成某项工作。更糟糕的是,有时执行任务根本没有图形用户界面( Graphical User Interface ,GUI),只能由你自行找出合适的命令行实用工具或 PowerShell 命令。
+Windows 已内置大量用于管理 Active Directory 的工具。不过，如果不了解每种工具的适用场景，就很难判断应该使用哪个控制台完成具体任务。更复杂的是，有些管理操作根本没有图形用户界面（Graphical User Interface，GUI），需要管理员自行找到合适的命令行工具或 PowerShell 命令。
 
-本章旨在带你概览 Active Directory 附带的各类管理工具,让你对如何完成任务有总体认识。在本书中,你会看到对各种管理工具——包括 GUI 和命令行工具——的引用,以及使用这些工具执行特定任务的说明。对于本书其他章节已充分讲解的工具,本章不再介绍,而会指引你查阅相应章节,以获取所需信息。
+本章将概述 Active Directory 提供的各类管理工具，帮助你了解不同任务通常应使用哪些工具。后续章节会根据具体操作介绍相应的图形界面工具和命令行工具。本章不再重复讲解其他章节已经详细介绍过的工具，而会在需要时指向相应章节。
 
 ### 3.1. 管理工具
 
-Windows 2000 中最初发布的 Active Directory 附带了一系列微软管理控制台( Microsoft Management Console ,MMC)管理单元,支持对目录的大部分内容进行基于 GUI 的管理。随着时间的推移,这些管理单元不断改进,但 Windows 2000 附带的 Active Directory GUI 并未发生重大演变。Windows Server 2008 R2 引入了用于管理 Active Directory 的新一代 GUI 工具的第一个版本:Active Directory 管理中心( Active Directory Administrative Center ,ADAC)。随后在 Windows Server 2012 中,ADAC 得到了进一步改进,增加了更多功能并提升了性能。
+Windows 2000 首次提供了多种 Microsoft 管理控制台（Microsoft Management Console，MMC）管理单元，可通过图形界面管理 Active Directory 的大部分内容。此后，这些管理单元不断改进，但传统的 Active Directory 管理界面整体变化不大。Windows Server 2008 R2 引入了新一代管理工具——Active Directory 管理中心（Active Directory Administrative Center，ADAC）。Windows Server 2012 又对 ADAC 进行了改进，增加了功能并提升了性能。
 
-我们知道,并非所有人都会在短期内运行 Windows Server 2012,因此本章同时涵盖旧版 MMC 管理单元(如 Active Directory 用户和计算机)和新的 ADAC 控制台。在 ADAC 能够完全取代所有旧版管理单元之前,你很可能会在较长一段时间内同时使用这两套工具。
+考虑到并非所有组织都会立即部署 Windows Server 2012，本章将同时介绍传统 MMC 管理单元（例如 Active Directory 用户和计算机）以及新推出的 ADAC。在 ADAC 完全取代旧版管理工具之前，管理员很可能需要在相当长的一段时间内同时使用这两套工具。
 
 #### Active Directory 管理中心( Active Directory Administrative Center ,ADAC)
 
-Active Directory 管理中心是 Microsoft 的新 GUI 工具。ADAC 的第一个版本随 Windows Server 2008 R2 和 Windows 7 远程服务器管理工具( Remote Server Administration Tools ,RSAT)一起提供。ADAC 初始版本存在许多不足之处，Microsoft 在 Windows Server 2012 和 Windows 8 RSAT 工具中修正了其中的许多问题。
+Active Directory 管理中心是 Microsoft 提供的新一代图形管理工具。首个版本随 Windows Server 2008 R2 发布，也包含在 Windows 7 的远程服务器管理工具（Remote Server Administration Tools，RSAT）中。初始版本存在一些功能和体验方面的不足，Microsoft 在 Windows Server 2012 以及 Windows 8 的 RSAT 中修正了其中许多问题。
 
-与旧版 GUI 相比，ADAC 的独特之处在于它构建在 Windows PowerShell 之上。每当在 ADAC 中执行操作时，ADAC 都会调用适用于 Windows PowerShell 的 Active Directory 模块中的 PowerShell cmdlet。这些 Windows PowerShell cmdlet 转而连接到 Windows Server 2008 R2 中引入的 Active Directory Web 服务( Active Directory Web Service ,ADWS)。如果要将 ADAC 用于某个域( domain )，而该域中没有任何 Windows Server 2008 R2 或更高版本的域控制器( Domain Controller ,DC)，则需要下载并安装适用于 Windows Server 2003 或 Windows Server 2008 的 ADWS。我们将在第 9 章中更详细地讨论 ADWS，包括如何将其添加到较旧域控制器的详细信息。
+ADAC 与传统图形管理工具的一个重要区别在于，它建立在 Windows PowerShell 之上。在 ADAC 中执行管理操作时，控制台会调用 Windows PowerShell Active Directory 模块中的相应 cmdlet；这些 cmdlet 再通过 Windows Server 2008 R2 引入的 Active Directory Web Services（ADWS）与目录服务通信。如果要管理的域中没有运行 Windows Server 2008 R2 或更高版本的域控制器（Domain Controller，DC），则需要为 Windows Server 2003 或 Windows Server 2008 安装相应版本的 ADWS。第 9 章将进一步介绍 ADWS，以及如何在较旧版本的域控制器上部署它。
 
-图 3-1 显示了带标注的 ADAC 界面示意图，可帮助你熟悉本节中使用的术语（例如，导航窗格( navigation pane )、任务窗格( task pane )等）。任务窗格中直观的右键菜单和上下文选项可让你轻松快速熟悉该界面，因此我们不会花太多时间介绍使用 ADAC 管理对象( object )的基础知识。相反，我们将重点介绍 ADAC 中一些可能并非显而易见的功能。
+图 3-1 标注了 ADAC 界面的主要区域，包括导航窗格（Navigation Pane）和任务窗格（Task Pane）等。本节不再逐项介绍如何通过右键菜单和上下文操作管理对象，而是重点说明 ADAC 中一些不太直观、但值得了解的功能。
 
 
 
@@ -696,7 +696,7 @@ Active Directory 管理中心是 Microsoft 的新 GUI 工具。ADAC 的第一个
 
 ##### PowerShell 历史记录
 
-Windows Server 2012 中 ADAC 的新增功能之一是能够查看在使用控制台时 ADAC 执行的 Windows PowerShell 命令。这对于学习 PowerShell 极为有用，因为您可以先通过图形界面执行一次任务，然后便可掌握基础，进而高效地将其编写为脚本。
+Windows Server 2012 版 ADAC 新增了 PowerShell 历史记录功能，可以显示你在控制台中执行操作时实际调用的 PowerShell 命令。这对学习 PowerShell 很有帮助：你可以先通过图形界面完成任务，再查看对应的命令，并以此为基础编写自动化脚本。
 
 
 
@@ -706,15 +706,15 @@ Windows Server 2012 中 ADAC 的新增功能之一是能够查看在使用控制
 
 图 3-2. PowerShell 历史记录窗格
 
-图 3-2 中的 Windows PowerShell 历史记录窗格反映了创建一个名为 North America 的新组织单位( Organizational Unit ,OU),然后将一个用户对象移入 North America OU 的操作。您可以使用左侧的加号/减号按钮展开或折叠某个 cmdlet,以便于阅读。工具栏上的“复制”按钮会将命令复制到剪贴板,方便您稍后在脚本中重用。
+图 3-2 展示了 PowerShell 历史记录窗格，其中记录了创建 `North America` OU，并将一个用户对象移动到该 OU 的操作。你可以使用左侧的加号和减号按钮展开或折叠 cmdlet 的详细信息。工具栏中的“复制”按钮可以将命令复制到剪贴板，方便后续在脚本中重用。
 
-如果您想查看 ADAC 执行的所有只读 PowerShell 调用,请勾选“显示全部”(如图 3-2 右上角所示)。例如,这将显示为搜索而执行的命令。该选项默认处于禁用状态,因为呈现的数据量会非常大。
+如果要查看 ADAC 执行的所有只读 PowerShell 调用，可以勾选“显示全部”（见图 3-2 右上角）。例如，搜索操作所调用的命令也会显示出来。该选项默认关闭，因为启用后可能产生大量记录。
 
 ##### 全局搜索
 
-ADAC 中的搜索功能为您提供了一种便捷的方式，让您在搜索活动目录( Active Directory )的同时，还能学习 LDAP 搜索语法。从导航窗格中的“全局搜索”节点进入，您可以选择图形化构建查询，或直接输入 LDAP 过滤器。
+ADAC 的全局搜索功能既可以用于查找 Active Directory 对象，也可以帮助你理解 LDAP 搜索过滤器。打开导航窗格中的“全局搜索”节点后，可以通过图形界面构建查询条件，也可以直接输入 LDAP 过滤器。
 
-若要以图形化方式添加条件，您需要点击搜索文本框最右侧的下箭头以展开搜索区域，如图 3-3 所示。“添加条件”按钮提供了多种常见查询供您选择，继续向下滚动列表还能看到常用的 AD 属性。
+要通过图形界面添加查询条件，单击搜索框右侧的下拉箭头，展开搜索条件区域，如图 3-3 所示。“添加条件”按钮会列出多种常见条件；继续向下滚动，还可以选择其他常用的 Active Directory 属性。
 
 
 
@@ -724,7 +724,7 @@ ADAC 中的搜索功能为您提供了一种便捷的方式，让您在搜索活
 
 图 3-3. 全局搜索过滤器生成器
 
-构建完搜索后，您可以点击“转换为 LDAP”单选按钮（见图 3-3 左上角），查看构成查询的传统 LDAP 语法。在图 3-4 中，ADAC 正在搜索已启用但同时被锁定的用户账户列表。您可以将过滤器复制到剪贴板，然后对其进行修改，或在其他 LDAP 搜索程序中使用。
+构建查询后，可以单击“转换为 LDAP”选项（见图 3-3 左上角），查看对应的 LDAP 过滤器。图 3-4 展示了一个示例：搜索已启用但当前处于锁定状态的用户账户。你可以将生成的过滤器复制到剪贴板，稍作修改后再次使用，也可以将其用于其他 LDAP 搜索工具。
 
 
 
@@ -734,7 +734,7 @@ ADAC 中的搜索功能为您提供了一种便捷的方式，让您在搜索活
 
 图 3-4. 全局搜索 LDAP 过滤器视图
 
-全局搜索视图中还有几个值得关注的额外选项，特别是在图 3-3 中。第一个选项是右上角的“范围”下拉菜单。通过“范围”下拉菜单，您可以选择要搜索的域，或者以全局编录( Global Catalog ,GC)为目标搜索整个林。使用带有软盘图标的按钮，您可以保存查询。这些查询将在 ADAC 中供后续使用，无需重新构建。
+全局搜索界面还提供了几个值得注意的选项。首先是右上角的“范围”下拉菜单，你可以在其中选择要搜索的域，或将全局编录（Global Catalog，GC）作为搜索目标，以查询整个林。带有软盘图标的按钮用于保存查询，之后可以直接在 ADAC 中重新使用，无需再次构建。
 
 > [!NOTE]
 >
@@ -742,9 +742,9 @@ ADAC 中的搜索功能为您提供了一种便捷的方式，让您在搜索活
 
 ##### 多域支持
 
-与活动目录用户和计算机( Active Directory Users and Computers ,ADUC)相比，活动目录管理中心( Active Directory Administrative Center ,ADAC)的优势之一是支持同时处理林中的多个域。如何将域添加到 ADAC 可能并非一目了然。要添加域，请在导航窗格的空白处右键单击，然后单击“添加导航节点”。
+与 Active Directory 用户和计算机（Active Directory Users and Computers，ADUC）相比，ADAC 的一个优势是能够在同一控制台中管理林内的多个域。不过，添加域的入口并不十分明显：在导航窗格的空白处单击右键，然后选择“添加导航节点”。
 
-在“添加导航节点”屏幕的右下角（如图 3-5 所示），有一个“连接到其他域”的链接。单击此链接，然后输入要管理的域的完全限定域名( Fully Qualified Domain Name ,FQDN)。
+在“添加导航节点”对话框的右下角（见图 3-5），单击“连接到其他域”，然后输入要管理域的完全限定域名（Fully Qualified Domain Name，FQDN）。
 
 
 
@@ -760,7 +760,7 @@ ADAC 中的搜索功能为您提供了一种便捷的方式，让您在搜索活
 
 ##### 可扩展性
 
-如果您以前使用过活动目录用户和计算机( Active Directory Users and Computers ,ADUC)，您可能知道 ADUC 可以扩展以包含其他列和选项卡。遗憾的是，ADAC 并未公开相应的功能。为与 ADUC 一起使用而注册的任何其他选项卡都会有些笨拙地显示在对象属性页的“扩展”部分中，如图 3-6 所示。这里特别令人感兴趣的是“安全性”和“属性编辑器”选项卡，它们在 ADAC 的其他位置没有提供。
+如果你使用过 Active Directory 用户和计算机（ADUC），可能已经了解如何为其添加列或扩展属性选项卡。ADAC 并未提供同样的扩展机制。为 ADUC 注册的扩展属性页会显示在 ADAC 对象属性窗口的“扩展”区域中，如图 3-6 所示。其中尤其值得关注的是“安全性”和“属性编辑器”选项卡，因为 ADAC 的其他位置没有提供完全相同的入口。
 
 
 
@@ -772,15 +772,15 @@ ADAC 中的搜索功能为您提供了一种便捷的方式，让您在搜索活
 
 #### Active Directory 用户和计算机( Active Directory Users and Computers ,ADUC )
 
-ADUC 自 Windows 2000 以来就已存在。图 3-7 展示了 Windows Server 2012 版本。如果您是资深的 Active Directory 管理员，您可能已经注意到，十多年来 ADUC 的变化并不大。尽管如此，尽管引入了 Active Directory 管理中心( Active Directory Administrative Center ,ADAC )，ADUC 仍然是大多数管理员的首选工具。您可以从控制面板或开始菜单的“管理工具”部分启动 ADUC，或者，为了快速启动，只需运行 *dsa.msc*。
+ADUC 自 Windows 2000 起便已提供。图 3-7 展示的是 Windows Server 2012 中的版本。对于有经验的 Active Directory 管理员而言，ADUC 的界面可能已经非常熟悉，因为它在十多年间并未发生太大变化。即使 Microsoft 引入了 ADAC，ADUC 仍然是许多管理员日常使用的主要工具。你可以从控制面板或开始菜单的“管理工具”中启动 ADUC，也可以直接运行 `dsa.msc`。
 
 ![Active Directory Users and Computers (Windows Server 2012 version)](./image/3.%20Active%20Directory%20Management%20Tools/httpatomoreillycomsourceoreillyimages1663338.webp)
 
 图 3-7. Active Directory 用户和计算机（Windows Server 2012 版本）
 
-作为目录管理工具，ADUC 擅长为管理用户和组提供前端，以及搜索和浏览目录、管理层次结构（组织单位( Organizational Unit ,OU )结构）。尽管 ADUC 还有一些其他有用的功能，但一般而言，对于超出此范围的任务，它并不是最佳工具。在本节中，我们不会花太多时间解释如何创建或编辑对象，但会指出一些提示和技巧，帮助您充分利用 ADUC 中的所有功能。
+ADUC 主要用于管理用户和组，也适合搜索、浏览目录以及维护 OU 等目录层次结构。它还提供了一些其他实用功能，但对于超出这些范围的管理任务，通常有更合适的工具。本节不会逐步讲解对象的创建和编辑过程，而是介绍一些有助于充分利用 ADUC 的功能和技巧。
 
-通常，使用 ADUC 查找目录中任何给定部分可用功能的最佳位置是通过右键单击菜单。ADUC 会根据您在目录中的位置以及您在该位置拥有的权限，动态筛选对象创建和管理的选项。当您查看对象的属性时，如果您的权限不允许编辑给定属性，ADUC 也足够智能，会将文本框和其他控件设为只读。例如，在图 3-8中，管理员没有足够的访问权限来修改用户帐户的电子邮件属性，因此 ADUC 已将该字段标记为只读。
+在 ADUC 中查找某项对象管理功能时，通常可以先查看右键菜单。ADUC 会根据当前选中的目录位置以及你的权限，动态显示可用的创建和管理操作。查看对象属性时，如果你没有权限修改某个属性，ADUC 也会将相应文本框或控件设为只读。例如，图 3-8 中的管理员无权修改用户账户的电子邮件属性，因此该字段被显示为只读。
 
 ![Dynamically disabling fields based on permissions](./image/3.%20Active%20Directory%20Management%20Tools/httpatomoreillycomsourceoreillyimages1663339.webp)
 
@@ -788,13 +788,13 @@ ADUC 自 Windows 2000 以来就已存在。图 3-7 展示了 Windows Server 2012
 
 ##### 高级功能
 
-默认情况下，Active Directory 用户和计算机( Active Directory Users and Computers ,ADUC )不会显示其提供的全部功能。要查看全部功能，需要确保已勾选“查看→高级功能”。启用此选项后，你会在域中看到许多额外的容器，并且在对象属性中看到大量额外的选项卡。如果比较图 3-8和图 3-9，你会看到在启用高级功能后，用户帐户上会显示多少额外的选项卡。
+默认情况下，ADUC 不会显示全部管理功能。要查看这些功能，需要在“查看”菜单中启用“高级功能”。启用后，目录中会显示更多容器，对象属性窗口也会出现额外的选项卡。比较图 3-8 和图 3-9，可以看到启用高级功能后，用户账户属性中增加了哪些选项。
 
 ![User properties with Advanced Features enabled](./image/3.%20Active%20Directory%20Management%20Tools/httpatomoreillycomsourceoreillyimages1663340.webp)
 
 图 3-9. 启用高级功能后的用户属性
 
-尤其值得关注的是安全( Security )选项卡和属性编辑器( Attribute Editor )选项卡。如图 3-10所示，安全选项卡允许你通过友好的界面编辑给定对象的权限（例如，类似于管理文件系统上的权限）。我们将在第 16 章深入讨论 Active Directory 中的权限管理。属性编辑器选项卡让你可以查看对象的全部属性，无论 ADUC 是否在某个属性页中原生公开它们。我们将在本章的 ADSI Edit 一节中更详细地探讨属性编辑器。
+其中尤其值得关注的是“安全性”（Security）和“属性编辑器”（Attribute Editor）选项卡。图 3-10 展示了安全性选项卡中的权限编辑界面，其操作方式与管理文件系统权限的界面类似。第 16 章将详细介绍 Active Directory 权限管理。属性编辑器选项卡则允许你查看对象的全部属性，包括那些没有显示在常规属性页中的属性。本章后面的 ADSI Edit 小节还会进一步介绍属性编辑器。
 
 ![The ACL editor on the Security tab](./image/3.%20Active%20Directory%20Management%20Tools/httpatomoreillycomsourceoreillyimages1663341.webp)
 
@@ -802,27 +802,27 @@ ADUC 自 Windows 2000 以来就已存在。图 3-7 展示了 Windows Server 2012
 
 ##### 保存的查询
 
-如果你需要在目录中处理特定的对象集，或者经常搜索相同的内容，你可能会发现保存的查询功能非常方便。借助保存的查询，你可以创建目录的自定义“视图”，而 Active Directory 用户和计算机( Active Directory Users and Computers ,ADUC )会在不同会话之间记住这些视图。要创建查询，请右键单击“保存的查询”节点（如图 3-7左上角所示），然后单击“新建”→“查询”。
+如果你经常需要查找同一类目录对象，保存的查询功能会很有用。它可以创建目录的自定义“视图”，并由 ADUC 在不同会话之间保留。要创建查询，右键单击“保存的查询”节点（见图 3-7 左上角），然后选择“新建”→“查询”。
 
 ![New Query dialog](./image/3.%20Active%20Directory%20Management%20Tools/httpatomoreillycomsourceoreillyimages1663342.webp)
 
 图 3-11. 新建查询对话框
 
-在新建查询窗口（图 3-11）中，你可以提供名称、查询根( Query Root )以及用于查找所需对象的实际 LDAP 筛选器。查询根仅允许你定义搜索应从目录中的何处开始。默认情况下，查询将搜索整个域，但例如，你可以使用“浏览”按钮将查询范围限定到特定组织单位( Organizational Unit ,OU )。
+在“新建查询”窗口（图 3-11）中，需要指定查询名称、查询根（Query Root）以及用于筛选目标对象的 LDAP 过滤器。查询根用于确定搜索的起点。默认情况下，搜索范围是整个域；你也可以单击“浏览”，将查询限定在某个 OU 内。
 
-要构建搜索，请单击“定义查询”。如图 3-12所示，ADUC 提供了一个方便的筛选器生成器，以图形方式定义搜索，因此你无需熟悉手动构建 LDAP 筛选器。如果某个预定义模板不适用，你可以从屏幕顶部的“查找”下拉列表中切换到你要查找的对象类型，或者可以使用该下拉列表中的“自定义搜索”选项直接输入 LDAP 筛选器。我们将在第 7 章中深入讨论构建 LDAP 筛选器。
+要构建搜索条件，单击“定义查询”。如图 3-12 所示，ADUC 提供了图形化过滤器生成器，因此即使不熟悉 LDAP 过滤器语法，也可以构建常见查询。如果预定义模板不符合需求，可以在窗口顶部的“查找”下拉列表中切换对象类型，或选择“自定义搜索”并直接输入 LDAP 过滤器。第 7 章将详细介绍 LDAP 过滤器的构建方法。
 
 ![LDAP filter builder](./image/3.%20Active%20Directory%20Management%20Tools/httpatomoreillycomsourceoreillyimages1663343.webp)
 
 图 3-12. LDAP 筛选器生成器
 
-保存的查询的定义存储在本地，因此如果你在另一台计算机上打开 ADUC，将看不到你的查询。幸运的是，你可以右键单击任何保存的查询，并使用“导出查询定义”选项将查询保存到 XML 文件。然后，你可以在另一台计算机上导入该 XML 文件，或与同事共享。
+保存的查询定义保存在本地计算机上，因此在另一台计算机上打开 ADUC 时，不会自动看到这些查询。你可以右键单击某个已保存的查询，选择“导出查询定义”，将其保存为 XML 文件；之后便可在其他计算机上导入该文件，或与同事共享。
 
 ##### 控制拖放移动
 
-Active Directory 用户和计算机( Active Directory Users and Computers ,ADUC)中另一个便捷功能，是能够将对象或整个对象层次结构拖放到目录中的新位置。在底层，ADUC 会负责处理实际移动对象或树所需的 LDAP 命令。遗憾的是，此功能的缺点是管理员极容易意外移动对象。为解决此问题，Microsoft 在后续版本的 ADUC 中做了一些更改。
+ADUC 还支持通过拖放操作，将对象或整个对象层次结构移动到目录中的新位置。底层的 LDAP 操作由 ADUC 自动完成。不过，这项功能也有风险：管理员可能在无意中移动对象。为降低误操作的概率，Microsoft 在后续版本的 ADUC 中加入了一些防护措施。
 
-第一项更改是警告消息，它要求管理员确认移动，并告知移动对象可能带来的一些潜在风险（图 3-13）。遗憾的是，许多管理员并不会特别认真地先阅读对话框再单击“确定”。为解决这个问题，可以在 Active Directory 中设置一个选项，从而完全禁用 ADUC 中的拖放移动。
+其中一项防护措施是在移动对象前显示确认对话框，提醒管理员注意移动操作可能带来的风险（图 3-13）。但如果管理员习惯性地直接单击“确定”，警告本身就很难发挥作用。为避免误操作，还可以在 Active Directory 中设置相应选项，完全禁用 ADUC 的拖放移动功能。
 
 
 
@@ -836,9 +836,9 @@ Active Directory 用户和计算机( Active Directory Users and Computers ,ADUC)
 
 ##### 任务板
 
-Active Directory 用户和计算机( Active Directory Users and Computers ,ADUC )源自 Microsoft 管理控制台( Microsoft Management Console ,MMC )管理单元( Snap-in )，它继承的特性之一是能够创建任务板( Taskpad )。任务板允许您创建具有自定义任务子集的 ADUC 自定义视图。这是一种为帮助台技术人员或委派的组织单位( Organizational Unit ,OU )管理员创建 ADUC 控制台的好方法。
+ADUC 是 Microsoft 管理控制台（Microsoft Management Console，MMC）的一个管理单元（Snap-in），因此也支持 MMC 的任务板（Taskpad）功能。任务板可以为 ADUC 创建自定义视图，只显示一组经过筛选的管理任务。这种方式适合为帮助台人员或负责特定 OU 的受委派管理员提供简化的管理控制台。
 
-要创建任务板，您需要启动一个新的 MMC 控制台(开始→运行→**`mmc.exe`**)，然后添加 ADUC 管理单元。要添加管理单元，请转到文件→添加/删除管理单元。在左侧找到 Active Directory 用户和计算机，然后单击添加 >。一旦有了新的 MMC 设置，右键单击要启动任务板的位置，然后单击新建任务板视图，如图 图 3-14 所示。
+要创建任务板，先启动一个新的 MMC 控制台（“开始”→“运行”→`mmc.exe`），然后添加 ADUC 管理单元。选择“文件”→“添加/删除管理单元”，在左侧列表中找到“Active Directory 用户和计算机”，再单击“添加”。完成后，在希望作为任务板起点的位置单击右键，选择“新建任务板视图”（见图 3-14）。
 
 
 
@@ -848,15 +848,15 @@ Active Directory 用户和计算机( Active Directory Users and Computers ,ADUC 
 
 图 3-14. ADUC 中的上下文菜单
 
-使用向导完成自定义后，请务必通过文件→保存菜单保存控制台。如果您正在寻找一个简单控制台，它从给定的 OU 启动，并且在其他方面与 ADUC 相同，请使用“从这里新建窗口”选项，如图 图 3-14 所示。保存生成的 MMC，每次打开时，ADUC 都将从您指定的位置启动。后一个选项特别有用，可以快速为初级管理员和技术人员提供筛选后的控制台。
+完成向导中的自定义后，记得通过“文件”→“保存”保存 MMC 控制台。如果只希望创建一个从指定 OU 开始、其他功能与普通 ADUC 相同的简化控制台，可以使用“从这里新建窗口”选项（见图 3-14）。保存生成的 MMC 文件后，每次打开它，ADUC 都会从指定位置开始显示。对于需要为初级管理员或技术人员提供受限视图的场景，这种方式尤其方便。
 
 #### ADSI Edit
 
-ADSI Edit 是一个管理工具，其历史可追溯到早期用于 Active Directory 的资源工具包( Resource Kit )工具。与许多资源工具包工具一样，ADSI Edit 现在包含在用于 Active Directory 的远程服务器管理工具( Remote Server Administration Tools ,RSAT)中；可通过控制面板的“管理工具”部分访问，或通过启动 *adsiedit.msc* 来打开。
+ADSI Edit 是一款历史较久的 Active Directory 管理工具，最初属于早期 Windows 资源工具包（Resource Kit）。如今，它已包含在 Active Directory 相关的远程服务器管理工具（Remote Server Administration Tools，RSAT）中。你可以从控制面板的“管理工具”中启动它，也可以直接运行 `adsiedit.msc`。
 
-ADSI Edit 的主要优势在于，它允许您以友好（有时是解码后）的方式浏览对象的所有属性，并通过浏览来查找对象，就像使用活动目录用户和计算机( Active Directory Users and Computers ,ADUC)或活动目录管理中心( Active Directory Administrative Center ,ADAC)一样。 ADSI Edit 还允许您通过简单的图形用户界面( Graphical User Interface ,GUI)查看和编辑配置命名上下文( Configuration Naming Context )中的数据。
+ADSI Edit 的主要优势在于，它能够以较为直观、可读的形式显示目录对象的属性，并允许你像使用 ADUC 或 ADAC 一样浏览目录、定位对象。它还提供图形界面，可用于查看和编辑配置命名上下文（Configuration Naming Context）中的数据。
 
-如果您是第一次启动 ADSI Edit，首先需要做的是转到“操作”→“连接到”。在 图 3-15 所示的“连接设置”对话框中，您可以从“选择已知命名上下文”下拉列表中选择一个命名上下文( Naming Context )，或者如果要连接到活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)实例，则改为输入该命名上下文的可分辨名称( Distinguished Name ,DN)。同样，您可以指定特定的域控制器( Domain Controller ,DC)或 AD LDS 服务器，或者也可以选择让 ADSI Edit 为您选择一个。“高级”按钮允许您连接到全局编录( Global Catalog ,GC)或指定用于绑定的备用凭据。
+首次启动 ADSI Edit 时，需要先选择“操作”→“连接到”。在图 3-15 所示的“连接设置”对话框中，可以从“选择已知命名上下文”下拉列表中选择要连接的命名上下文（Naming Context）。如果要连接 AD LDS 实例，也可以直接输入该实例中命名上下文的可分辨名称（Distinguished Name，DN）。此外，还可以指定要连接的域控制器（Domain Controller，DC）或 AD LDS 服务器，或者让 ADSI Edit 自动选择服务器。“高级”按钮则允许你连接到全局编录（Global Catalog，GC），或指定用于绑定的其他凭据。
 
 
 
@@ -880,7 +880,7 @@ ADSI Edit 的主要优势在于，它允许您以友好（有时是解码后）�
 >
 > 从技术上讲，你应该能够使用 ADSI Edit 连接到第三方 LDAP 服务器并对其进行管理，但根据我们的经验，这通常效果不佳。
 
-请注意“筛选”按钮的菜单，该菜单也显示在 图 3-16 中。你可以使用此菜单限制显示的属性，使 ADSI Edit 的输出更有用。以下是“筛选”菜单中的选项：
+图 3-16 中还显示了“筛选”按钮的菜单。通过这些选项，可以限制属性列表的显示范围，使 ADSI Edit 的输出更易于查看。各选项的含义如下：
 
 - **仅显示有值的属性**
 
@@ -888,7 +888,7 @@ ADSI Edit 的主要优势在于，它允许您以友好（有时是解码后）�
 
 - **仅显示可写属性**
 
-  筛选列表，仅显示 Active Directory 报告当前用户可写的属性。
+  仅显示 Active Directory 根据当前用户的权限判断为可写的属性。
 
 - **显示属性：必需**
 
@@ -900,23 +900,23 @@ ADSI Edit 的主要优势在于，它允许您以友好（有时是解码后）�
 
 - **显示只读属性：构造**
 
-  显示由 Active Directory 内部即时计算值的属性。
+  显示由 Active Directory 在查询时动态计算的属性。
 
 - **显示只读属性：反向链接**
 
-  显示链接属性关系的反向链接组件。反向链接属性是构造的，不可更改。例如，在组成员关系中，组上的 `member` 属性是可更改的，而反向链接属性——用户上的 `memberOf` 属性——则不可更改。
+  显示链接属性关系中的反向链接。反向链接属性由 Active Directory 根据正向链接构造，不能直接修改。例如，在组成员关系中，组对象上的 `member` 属性可以修改，而用户对象上的反向链接属性 `memberOf` 则不能直接更改。
 
-你还可以通过单击“安全”选项卡来编辑对象的 ACL。ADSI Edit 中的 ACL 编辑器与 ADUC 和 ADAC 中的界面相同。如果右键单击用户，会出现一个用于重置用户密码的上下文界面，这在管理 AD LDS 实例时特别有用。你还可以右键单击并删除对象、移动对象（ADSI Edit 中没有拖放功能）或创建对象。
+你也可以通过“安全性”选项卡编辑对象的 ACL。ADSI Edit 使用的 ACL 编辑器与 ADUC 和 ADAC 中的界面相同。右键单击用户对象时，还可以选择重置密码；在管理 AD LDS 实例时，这一操作尤其方便。此外，你还可以通过上下文菜单删除、移动或创建对象。与 ADUC 不同，ADSI Edit 不支持通过拖放来移动对象。
 
-使用 ADSI Edit 创建对象可能比使用其他原始 LDAP 编辑工具更容易，但也并非特别直观。单击“创建”时，ADSI Edit 首先会向你显示一个列表，其中包含架构中可在所选位置创建的所有对象类。接下来，ADSI Edit 会显示一个页面，用于为架构中所选对象类定义的每个必需属性指定值。最后，你可以选择在最后一页使用“更多属性”按钮指定可选属性。
+与直接使用 LDAP 命令相比，通过 ADSI Edit 创建对象可能更方便，但整个过程仍不算直观。单击“创建”后，ADSI Edit 会列出根据当前架构和所选位置允许创建的对象类。选择对象类后，需要为该类定义的必需属性填写值；在最后一步，还可以通过“更多属性”按钮设置可选属性。
 
-ADSI Edit 还包含一个 LDAP 查询功能,只需右键单击并依次选择"新建"→"查询"即可访问。你既可以输入原始 LDAP 查询,也可以使用 Windows LDAP 查询生成器以图形化方式构建搜索条件。
+ADSI Edit 还提供 LDAP 查询功能。右键单击相应节点，选择“新建”→“查询”即可打开查询界面。你既可以输入原始 LDAP 查询，也可以使用 Windows LDAP 查询生成器，通过图形界面构建搜索条件。
 
 #### LDP
 
-有时，深入排查问题最简单的方法就是以原始格式查看支撑数据，而无需借助 GUI 工具通常提供的任何抽象层。自 Windows 2000 起，Microsoft 就在 Active Directory 中内置了一个名为 LDP 的工具。LDP 最初包含在 Windows Resource Kit Tools 中，后来演变为安装 Active Directory RSAT 工具时一并安装的工具。你可以使用 LDP 连接到任何 LDAP 服务器（甚至非 Microsoft 平台），执行搜索、查看数据以及进行修改。
+有时，排查目录问题最直接的方法是查看底层数据本身，而不是依赖图形工具提供的抽象界面。Microsoft 从 Windows 2000 起便提供了名为 LDP 的工具。LDP 最初包含在 Windows Resource Kit Tools 中，后来成为 Active Directory RSAT 工具的一部分。你可以使用 LDP 连接到 LDAP 服务器，包括非 Microsoft 平台上的 LDAP 服务，并执行搜索、查看和修改操作。
 
-你无法在“开始”菜单中找到 LDP，但可以在命令提示符或“运行”对话框中直接输入 **`ldp`** 来启动它。LDP 启动后，你需要连接到一个域控制器(Domain Controller，DC)（或 AD 轻型目录服务实例，或另一台 LDAP 服务器）。为此，请依次点击 Connection→Connect 打开 Connect 对话框，如图 3-17 所示。如果你想使用 SSL 加密会话，请勾选 SSL 复选框并将端口改为 636。
+开始菜单中可能没有 LDP 的快捷方式，但可以在命令提示符或“运行”对话框中输入 `ldp` 启动它。启动后，需要先连接到域控制器（Domain Controller，DC）、AD LDS 实例或其他 LDAP 服务器。依次选择 Connection→Connect，打开图 3-17 所示的 Connect 对话框。如果要建立受 TLS 保护的 LDAP 连接，请勾选 SSL 选项，并将端口设置为 636。
 
 
 
@@ -926,7 +926,7 @@ ADSI Edit 还包含一个 LDAP 查询功能,只需右键单击并依次选择"�
 
 图 3-17. LDP Connect 对话框
 
-连接成功后，你会看到一些可匿名访问的目录数据，称为 *RootDSE*。如果你想查看目录中存储的任何数据，通常需要先对连接进行身份验证。为此，请依次点击 Connection→Bind 打开 Bind 对话框，如图 3-18 所示。
+连接成功后，LDP 会显示 RootDSE 中可匿名读取的目录服务信息。若要读取目录中的其他数据，通常需要先进行身份验证。选择 Connection→Bind，即可打开图 3-18 所示的 Bind 对话框。
 
 
 
@@ -944,13 +944,13 @@ Bind 对话框中提供了多个选项可供选择。具体而言，绑定类型
 
 - **Bind with credentials**
 
-  该选项允许你指定一组域凭据来绑定到服务器。如果你当前登录的账户权限不足，需要提升连接权限，该选项会非常有用。
+  该选项允许你指定另一组账户凭据来绑定到服务器。如果当前登录账户没有足够的权限，可以使用具备相应访问权限的账户进行连接。
 
 - **Simple bind**
 
-简单绑定( Simple Bind )是许多应用程序使用的方式，如果要连接到第三方轻型目录访问协议( Lightweight Directory Access Protocol ,LDAP )服务器，你很可能会选择这种方式。请记住，简单绑定没有保护凭据的机制——除非使用基于 SSL 的 LDAP，否则在简单绑定中指定的凭据将以明文形式在网络上传输。
+简单绑定（Simple Bind）是许多 LDAP 应用程序支持的认证方式。连接第三方 LDAP 服务器时，你可能需要使用这种方式。需要注意，简单绑定本身不提供凭据保护；如果连接未使用 TLS（例如 LDAPS），绑定时提交的用户名和密码就可能以明文形式在网络上传输。
 
-就本讨论而言，我们建议你使用默认选项“以当前登录用户身份绑定( Bind as currently logged on user )”。绑定到目录后，LDP 会在右下角的信息窗格中显示绑定尝试的结果。成功的绑定尝试可能会生成类似于以下内容的输出：
+在本节的示例中，使用默认选项“以当前登录用户身份绑定”（Bind as currently logged on user）即可。绑定完成后，LDP 会在右下角的信息窗格中显示结果。成功的绑定操作可能产生如下输出：
 
 
 
