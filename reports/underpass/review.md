@@ -58,19 +58,37 @@
 - 新增网络侧玩家路径测试：从 SNMPv2c 开始，发现 daloRADIUS、通过原生 Operator 表单登录、提取 svcMosh 哈希、离线 MD5 字典恢复、SSH 登录，并按当前 Challenge 目标读取 User Flag 或建立 Mosh root 会话。
 - 新 E2E 对 User-only、Root-only 和综合路径分别启动全新目标实例；攻击端为 UID 65534，不使用 `docker exec` 读取 Flag，不修改目标文件。
 
-## 自动化验收
+## 自动化验收结果
 
-CI 结果待本分支工作流完成后补录。合并门槛：
-- Flag 生成器单元测试与 Manifest/Flag Quiz 一致性。
-- Docker 目标和非特权玩家镜像构建。
-- 原生 daloRADIUS Operator 登录与实际 HTTP 用户 CRUD。
-- SNMP-only Challenge：全新实例 → SNMP → daloRADIUS → 哈希恢复 → SSH → 精确 User Flag。
-- Mosh Challenge：全新实例 → 同样的初始访问路径 → SSH → sudo Mosh UDP → UID 0 → 精确 Root Flag；不读取或依赖 User Flag。
-- 综合 Challenge：另一全新实例中取得两枚精确 Flag。
+All PR CI checks passed
+
+- **Flag 同步回归测试：PASS** — 四项测试覆盖只更新 Flag Quiz、保留 Question 答案、Flag 数量校验、Lab 绑定和 Flag 格式/唯一性。
+- **Challenge 内容结构：PASS** — 三道 Challenge 的 category、tags、summary、level、lab、Question/Flag Quiz 数量和三份独立 Writeup 均通过检查。
+- **目标与玩家镜像构建：PASS** — 目标镜像 158,661,061 bytes；非特权玩家镜像 57,683,754 bytes。
+- **原生 daloRADIUS 业务验收：PASS** — Operator 登录、错误密码拒绝、用户列表与 MD5 字段、用户详情、未经认证无法读取 Operator 列表，以及真实 subscriber 创建/编辑/删除表单均通过。
+- **服务和权限边界：PASS** — SSH、SNMP、Mosh 版本与授权检查通过；svcMosh 可读取自己的 User Flag，但不能读取 Root Flag。
+- **SNMP Service Discovery：PASS** — 全新实例中读取 SNMPv2c 系统树，发现 daloRADIUS 线索，枚举到实际 Operator 页面，登录、读取 svcMosh MD5 记录、离线恢复口令、SSH 登录，并通过 SSH 读取精确 User Flag。
+- **Operations Terminal：PASS** — 独立全新实例中重放完整 SNMP → daloRADIUS → MD5 恢复 → SSH 路径，再通过 sudo Mosh UDP 会话取得 UID 0 和精确 Root Flag；不读取或依赖 User Flag。
+- **Underpass 综合 Challenge：PASS** — 第三个全新实例从初始状态完成完整链，分别读取两枚精确 Flag。
+- **资源观测：PASS** — 目标容器内存约 112.4–121.3 MiB，进程数 22–25；测试限制为 768 MiB / 180 PIDs。玩家容器限制为 256 MiB / 96 PIDs。
+- **完整 Challenge E2E：PASS** — [Actions #49015945120](https://github.com/10010100111000/AttackBoxModule/actions/runs/49015945120)。
+- **Lab 镜像构建与健康检查：PASS** — [Actions #49015945194](https://github.com/10010100111000/AttackBoxModule/actions/runs/49015945194)。这是 PR 构建与启动验收；发布步骤按 PR 规则跳过，没有发布新的 GHCR 镜像。
+
+### CI 发现并修复的问题
+
+第一次 E2E [#49015384973](https://github.com/10010100111000/AttackBoxModule/actions/runs/49015384973) 失败，是因为测试错误地假设 `/daloradius/` 必须直接返回 403。当前镜像在跟随 HTTP 响应后返回 200；这与原题参考环境不同。已修正测试为接受实际目录响应并继续验证原生 Operator 登录页面，同时移除三份 Writeup 中未经当前镜像验证的 403 输出。随后完整 E2E #49015945120 全部通过。
+
+### 验收边界
+
+玩家 E2E 的三个场景都通过独立网络客户端（UID 65534）访问目标；测试端没有通过 `docker exec`、目标文件挂载或数据库直读来获取 Flag。工作流中的 `docker exec` 仅用于独立的镜像权限、数据库初始化和服务健康检查。
 
 ## 已知限制
 
 - 没有 FreeRADIUS NAS 认证守护进程；不声称已验证 NAS 认证、实时 accounting、billing 交易、运营商管理和完整 Subscriber Portal 工作流。
 - CI 使用小型固定字典验证真实 MD5 摘要可被离线恢复；玩家 Writeup 使用常见 RockYou 字典示例。
 - Mosh 端口固定为 UDP 60002 是容器测试适配，不是对原题动态端口行为的逐字节复刻。
-- Worker 部署不属于本次 Lab 审查范围。
+- 本 PR 未发布 GHCR 镜像；当前已发布的 `underpass-latest` 仍是此前版本，合并后需按发布流程更新镜像。
+
+## 结论
+
+**Underpass 后审查与三道 Challenge 的独立初始状态 E2E 均已通过。** 三份玩家 Writeup、Challenge 元数据、Flag 同步、真实 daloRADIUS 业务和 SNMP → SSH → Mosh Root 完整链已完成复核。PR #290 已准备好供审阅，当前保持未合并状态。
