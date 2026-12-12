@@ -35,7 +35,7 @@ Three learner-facing Challenges share this one Lab image and the same Sinatra / 
 - [Image Conversion](../../challenges/photobomb-image-conversion/image-conversion.md): focused command-injection objective.
 - [Maintenance Path](../../challenges/photobomb-path-hijack/path-hijack.md): focused sudo PATH-hijack objective.
 
-Each Challenge must be solvable from a clean target instance. In particular, Maintenance Path includes the initial service discovery and Web foothold; it does not assume that the learner already has a wizard shell. The three Challenges reuse the corresponding User or Root Flag from the same image; no additional target image is created.
+Each Challenge must be solvable from a clean target instance. In particular, Maintenance Path includes the initial service discovery and Web foothold; it does not assume that the learner already has a wizard shell. The three Challenges reuse the corresponding User or Root Flag from the same image; no additional target image is created. The dedicated E2E workflow starts a separate fresh target for User-only, Root-only and integrated paths.
 
 ## Versioned Flags
 
@@ -51,6 +51,6 @@ Release 0.1.0 is already committed in `main`: its Manifest, image-baked User/Roo
 
 \`.github/workflows/photobomb-e2e.yml\` builds one target image, one temporary desktop Chromium browser and one separate non-root attacker, then exercises one clean target instance over an internal-only Docker network. The browser runs at a fixed 1440×1000 desktop viewport and clicks through Home → Products & prices → estimate → Photo gallery → full-size image preview → Help → authenticated printer. It verifies all twelve local images, the real server-side quote calculation, Basic Auth, accessible photo choices and an actual ImageMagick PNG download. The browser print uses 30x20 dimensions, distinct from the attacker's dimensions so the target's real \`resized_images\` cache cannot suppress a later exploit request. Screenshots are retained as a CI artifact. Mobile viewport/device testing is intentionally out of scope.
 
-The independent attacker verifies reconnaissance, normal ImageMagick conversion, the real system() command injection as wizard, the native sudo SETENV rule, PATH hijacking through /opt/cleanup.sh, UID 0 and the exact versioned User/Root Flags. The existing E2E proves the complete User-to-Root chain from one clean target instance; separate clean-instance runs for each Challenge are still pending. No docker exec, target filesystem mount or runtime Worker Flag injection is used.
+The independent attacker verifies reconnaissance, normal ImageMagick conversion, the real system() command injection as wizard, the native sudo SETENV rule, PATH hijacking through /opt/cleanup.sh, UID 0 and the exact versioned User/Root Flags. The CI runs three separate fresh-instance scenarios: User-only, Root-only without depending on User Flag completion, and integrated User-to-Root. No docker exec, target filesystem mount or runtime Worker Flag injection is used.
 
 Resource target: **<= 140 MiB image, <= 192 MiB memory, <= 128 PIDs**. CI reports measured values; do not treat these targets as measurements.
