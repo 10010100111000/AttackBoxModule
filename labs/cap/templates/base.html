@@ -10,15 +10,14 @@
   <aside class="sidebar">
     <div class="brand"><span class="brand-mark">C</span><span>Security Dashboard</span></div>
     <nav>
-      <a href="/dashboard" class="{% if active == 'dashboard' %}active{% endif %}">Dashboard</a>
-      <a href="/capture">Security Snapshot</a>
-      <a href="/ip" class="{% if active == 'ip' %}active{% endif %}">IP Config</a>
-      <a href="/netstat" class="{% if active == 'netstat' %}active{% endif %}">Network Status</a>
+      {% for key, label in [('dashboard', 'Dashboard'), ('capture', 'Security Snapshot'), ('ip', 'IP Config'), ('netstat', 'Network Status')] %}
+      <a href="/{{ key }}"{% if active == key %} class="active" aria-current="{{ 'location' if key == 'capture' else 'page' }}"{% endif %}>{{ label }}</a>
+      {% endfor %}
     </nav>
     <div class="sidebar-foot">Network monitoring</div>
   </aside>
   <main class="main">
-    <header class="topbar"><span>Security Overview</span><span class="user">Nathan <b>⌄</b></span></header>
+    <header class="topbar"><span>Security Overview</span><span class="user">Nathan</span></header>
     <section class="content">{% block content %}{% endblock %}</section>
   </main>
 </body>
