@@ -71,3 +71,11 @@ Funnel 0.1.0；保留一台 Lab、一道 Challenge 和一枚既有 Flag。前两
 - 预期身份仍作为固定 fixture 的正向断言使用。因此，本轮不是独立选择有效身份的验收，不将其描述为 Password Spraying 实测通过。
 - 增加登录身份的客观 Question；Writeup 补齐 FTP 下载和身份核对步骤、数据库元命令与机制解释。Flag、版本 Manifest、运行服务和权限均未修改。
 - catalog 的历史网络证据更新为已实际成功的 7341c3f，人工状态保持 not_reviewed。本轮新增断言以本提交触发的 CI 结果为准。
+
+
+## 第七次修订：教学题解与公开资料对照
+
+- 已核对提交 `9b4e0fb13be468807eb9197e11a505928206e2a8` 的[工程检查 #48907548440](https://github.com/10010100111000/AttackBoxModule/actions/runs/48907548440) 和[网络验收 #48907548426](https://github.com/10010100111000/AttackBoxModule/actions/runs/48907548426)，均为 success。网络日志确认真实文件读取、邮件与 PDF 解析、预期身份认证及负向控制、数据库监听范围、转发连接、数据库及数据表检查、发布 Flag 比较。
+- 公开资料对照：[zkrnvkf, HTB - Funnel](https://dev.to/zkrnvkf/htb-funnel-4bmn)；[WillSec, HTB Notes: Funnel](https://willsec.hashnode.dev/htb-notes-funnel)（2024-09-07）。参考其教学顺序，不复制正文，不沿用原题地址、版本、终端截图或 Flag。玩家文档不包含第三方平台名称或链接。
+- 提交 `ff076f96306a8745a5bb38df14568d6806756d8b` 补齐关键服务、文件、身份、监听范围及数据库层级的教学叙事；根据当前测试源码和运行断言确认关键事实。用户明确不要求完整交互终端输出；未虚构完整日志。
+- 本轮仅修改文档，不改变运行服务、Flag、Quiz 或权限。独立候选身份发现仍不属于已运行验收范围；人工验收状态不改为 reviewed，不宣称新一轮完整玩家 E2E。
