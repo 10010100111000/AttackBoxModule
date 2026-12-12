@@ -2068,9 +2068,9 @@ setspn -s MSSQLSvc/DB01:1433 svc.DB01SQL
 setspn -s MSSQLSvc/DB01.cohovines.com:1433 svc.DB01SQL
 ~~~
 
-此外，`setspn.exe` 还可以删除 SPN、搜索现有 SPN，或检查整个林中是否存在重复的 SPN。完整参数列表请参阅 http://bit.ly/WRjA0A。
+此外，`setspn.exe` 还可以删除 SPN、搜索现有 SPN，或检查整个林中是否存在重复的 SPN。完整参数列表请参阅 https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/setspn。
 
-> **注意**：有关如何查找重复 SPN，以及重复 SPN 会导致什么问题，请参阅 http://bit.ly/X4KlA9。
+> **注意**：有关如何查找重复 SPN，以及重复 SPN 会导致什么问题，请参阅 https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/component-updates/spn-and-upn-uniqueness。
 
 ##### 服务票据
 
@@ -2616,129 +2616,252 @@ S4U 允许服务以用户身份取得票据，因此获准使用 S4U2Proxy 的�
 
 ### 10.2. 身份验证机制保证
 
-身份验证机制保证（Authentication Mechanism Assurance，AMA）是 Windows Server 2008 R2 域功能级别引入的一项机制，使资源访问可以根据用户在证书身份验证中所达到的身份保证级别进行控制。例如，一种证书颁发策略可能只要求在入职时核验政府签发的带照片证件，另一种策略则可能要求核验两种证件并完成背景调查。这些差异可以通过证书颁发策略体现出来。
+身份验证机制保证（Authentication Mechanism Assurance，AMA）是一项将证书身份验证所采用的颁发策略与 Active Directory 授权数据关联起来的机制。它从 Windows Server 2008 R2 域功能级别开始受支持。管理员可以将证书颁发策略（Certificate Issuance Policy）的对象标识符（Object Identifier，OID）映射到 Active Directory 中的通用安全组，使用户在使用符合该策略的证书完成受支持的 Kerberos 证书登录后，获得与该组关联的授权身份。
 
-颁发智能卡证书时，证书可包含表示颁发策略（Issuance Policy）的对象标识符（OID）。不同的策略 OID 可以对应不同的身份核验要求与保证级别。
+AMA 的用途不是改变用户的永久组成员关系，而是让资源能够区分用户本次登录所采用的认证方式及证书策略。例如，组织可以要求访问某类管理资源的用户必须使用经过特定身份核验流程签发的智能卡证书。资源访问检查可以据此识别用户是否通过了指定的证书登录路径。
 
-AMA 可以将证书颁发策略 OID 与 AD 中的通用安全组关联。当用户使用包含相应策略的证书完成受支持的 Kerberos 身份验证时，域控制器可以将映射组的 SID 纳入该次登录的授权数据，进而影响用户安全上下文中的组身份。管理员可以在 ACL 或应用授权规则中使用这些组，实现基于身份验证方式的访问控制。这并不等同于永久修改用户在目录中的组成员关系。
+#### 工作机制
 
-由于此功能不常实施,如果你要使用该功能,我们建议你参考 Microsoft 的 AMA 分步实施指南。该指南位于 http://bit.ly/YDlBev。
+AMA 的映射对象是证书中的**颁发策略 OID**，而不是证书模板自身的模板 OID。证书模板可以配置一个或多个颁发策略；CA 签发证书时，会将相应策略写入证书的 `Certificate Policies` 扩展。只有当证书随后用于受支持的 Kerberos 证书身份验证时，KDC 才会依据其中的策略 OID 执行 AMA 映射。普通 TLS 客户端证书认证并不会仅因证书含有该 OID，就自动触发 Kerberos AMA。
+
+1. **CA 配置颁发策略**：企业 CA 定义证书颁发策略，并在相应证书模板中配置该策略。CA 的注册、审批和模板权限决定了谁能够取得包含该策略的证书。
+2. **用户使用证书登录**：用户通过智能卡或其他受支持的证书凭据执行 Kerberos 公钥初始身份验证（Public Key Cryptography for Initial Authentication，PKINIT）。客户端向 KDC 提交证书及协议要求的证明数据。
+3. **KDC 验证证书并读取策略**：KDC 完成证书链、用途、账户映射等必要检查，然后读取证书 `Certificate Policies` 扩展中的颁发策略 OID。
+4. **KDC 查询目录映射**：KDC 在林的 Configuration 命名上下文中查找相应的 `msPKI-Enterprise-Oid` 对象，并读取其 `msDS-OIDToGroupLink` 属性。该属性指向一个通用安全组（Universal Security Group）。
+5. **组 SID 进入 PAC**：如果证书中的颁发策略 OID 与目录映射匹配，KDC 会将关联组的 SID 纳入本次 Kerberos 登录的特权属性证书（Privilege Attribute Certificate，PAC）。随后，Windows 根据 PAC 等授权数据建立相应的安全上下文和访问令牌。
+6. **资源执行访问检查**：文件服务器、应用程序或其他资源可以在 ACL 或应用授权规则中引用该组 SID，从而允许或拒绝本次登录会话访问资源。
+
+![AMA certificate issuance policy OID mapping to PAC group SID](./image/diagrams/kerberos-ama-policy-group.svg)
+
+*图 10-11. 证书颁发策略 OID 经由 Active Directory 映射后进入 Kerberos PAC。*
+
+#### 部署要求与安全边界
+
+- 映射目标必须是**空的通用安全组（Universal Security Group）**，并且该组必须启用安全属性。Microsoft 提供的 AMA 辅助脚本会检查组的作用域、类型和成员列表；不要向该组添加普通用户或计算机成员。
+- AMA 不会把用户写入该组的 `member` 属性，也不会因此永久改变用户对象的 `memberOf`。关联组 SID 是在符合条件的证书登录上下文中动态加入 PAC 的。
+- Windows Server 2012 域控制器还可以在支持声明（Claims）的场景中将颁发策略映射为声明。传统的通用安全组 SID 映射与基于声明的处理方式应当区分，不能把二者视为同一种 PAC 字段。
+- AMA 本身不会判断 CA 的身份核验流程是否足够严格。所谓“高保证”来自组织对证书模板、注册审批、身份核验、CA 私钥和证书生命周期的管理。若低权限主体可以申请高保证策略证书，或者能够修改 OID 映射对象，就可能获得本不应授予的授权 SID。
+- 应保护证书模板的注册权限、颁发策略 OID 对象及其 `msDS-OIDToGroupLink` 属性，并定期审计映射组的权限。AMA 是认证上下文到授权条件的桥梁，不是独立的多因素身份验证机制。
+
+Microsoft 提供了用于枚举颁发策略和建立策略到通用安全组映射的 PowerShell 辅助脚本。部署前应在测试环境检查脚本行为，并确认映射组为空且权限范围符合预期。
+
+参考：[Microsoft Learn：Additional mitigations — How a certificate issuance policy can be used for access control](https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/additional-mitigations)、[Authentication Mechanism Assurance for AD DS in Windows Server 2008 R2 Step-by-Step Guide](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/dd378897(v=ws.10))、[msDS-OIDToGroupLink schema](https://learn.microsoft.com/en-us/windows/win32/adschema/a-msds-oidtogrouplink)、[msPKI-Enterprise-Oid schema](https://learn.microsoft.com/en-us/windows/win32/adschema/c-mspki-enterprise-oid)。
 
 ### 10.3. 托管服务账户
 
-服务账户是企业身份安全管理中容易被忽视的一类账户。普通用户账户通常具有明确的密码策略及离职停用流程，而传统服务账户可能没有纳入同等严格的生命周期管理。实际环境中还可能出现多个应用共用账户，或不同账户使用相同密码的情况。
+服务账户用于让 Windows 服务、应用程序池和计划任务以独立的安全主体运行。传统做法通常使用普通域用户账户，并由管理员负责创建强密码、保存密码、安排轮换以及同步更新所有服务实例。若多个服务共用一个账户，密码泄露或权限配置不当就可能同时影响多个应用。
 
-如果服务账户密码长期不变，曾经掌握该密码的人员在离开组织后仍可能知道有效凭据。考虑到某些服务账户具有较高权限，长期有效的共享密码会扩大凭据泄露的影响范围。因此，服务账户也需要明确的权限范围、凭据管理与生命周期控制。
+托管服务账户（Managed Service Account，MSA）通过将密码管理交给 Active Directory，降低人工维护密码的负担。需要区分三种主要类型：
 
-托管服务账户（Managed Service Account，MSA）最早随 Windows Server 2008 R2 引入；Windows Server 2012 又增加了组托管服务账户（Group Managed Service Account，gMSA）。这两类账户都是 AD 中的安全主体，可以用于支持它们的 Windows 服务、IIS 应用程序池及计划任务。与需要管理员手动管理密码的传统服务账户不同，系统能够自动管理托管账户的密码。gMSA 的默认密码轮换周期为 30 天，可以在创建账户时指定其他周期；其密码由域控制器计算，并由获授权的主机自动获取。
+| 类型 | 适用主机 | 凭据管理方式 |
+| --- | --- | --- |
+| 独立托管服务账户（Standalone Managed Service Account，sMSA） | 一台已加入域的计算机 | 系统自动生成并轮换密码 |
+| 组托管服务账户（Group Managed Service Account，gMSA） | 多台获授权的域成员计算机 | 域控制器管理密码，获授权主机自动检索 |
+| 委派托管服务账户（Delegated Managed Service Account，dMSA） | 与指定机器身份关联的服务主机 | Windows Server 2025 引入；认证与机器身份绑定 |
 
-最初的独立托管服务账户（Standalone Managed Service Account，sMSA）只能供一台计算机使用，因此不适合需要在多台服务器上共享同一服务身份的集群或负载均衡场景。Windows Server 2012 引入的 gMSA 支持多台获授权主机使用同一个托管服务身份，解决了这一限制。
+sMSA 随 Windows Server 2008 R2 引入，适合只在一台服务器上运行的服务。Windows Server 2012 引入的 gMSA 扩展了这一模型，使同一服务身份可以供多台获授权主机使用，因此适用于负载均衡或服务器场。dMSA 则是 Windows Server 2025 引入的另一种身份模型，不能简单视为 gMSA 的新版本；具体机制和迁移限制见本节后文。
+
+> **注意**：Windows Failover Cluster 本身不支持将 gMSA 用作集群服务账户。不过，运行在 Cluster Service 之上的独立 Windows 服务、IIS 应用程序池或计划任务，在相应服务类型支持 MSA 的前提下，可以使用 gMSA 或 sMSA。
 
 #### 准备组托管服务账户
 
-使用 gMSA 之前，需要确保目录环境具备相应的架构、域控制器和密钥分发服务支持。Windows Server 2012 引入的 Microsoft Key Distribution Service（KDS）负责为 gMSA 计算密码，并使具备相应权限的主机能够获取这些密码。
+使用 gMSA 前，需要确保林和域的功能级别至少为 Windows Server 2012，并且相关域控制器和服务主机支持 gMSA。管理 gMSA 的 PowerShell 命令属于 Active Directory 模块；如果从非域控制器管理，可以安装相应的远程服务器管理工具（Remote Server Administration Tools，RSAT）。
 
-> **注意**：应区分使用现有服务账户凭据进行常规域身份验证，与向域控制器请求 gMSA 的托管密码这两种操作。后者需要支持 gMSA 密码管理机制的域控制器。
+gMSA 的密码由密钥分发服务（Key Distribution Service，KDS）根据林中的 KDS 根密钥和账户信息派生。KDS 根密钥存储在林的 Configuration 命名上下文中，通常每个林只需创建一次，而不是每个 gMSA 或每个域各创建一份。域控制器必须拥有可用的根密钥，才能为 gMSA 生成托管密码。
 
-首次部署 gMSA 前，需要在林中创建 KDS 根密钥。通常每个林只需完成一次此初始化操作，可以使用 *Add-KdsRootKey* PowerShell cmdlet。根据该 cmdlet 的文档，如果没有指定生效时间，默认生效日期为当前日期之后 10 天。还应区分这一参数默认值与 KDS 为目录复制预留的最多 10 小时等待期。
+首先使用以下命令检查林中是否已有 KDS 根密钥：
 
-使用 `Add-KdsRootKey -EffectiveImmediately` 可以请求立即生效，但在具有多台 DC 的生产环境中，仍应为密钥复制和 KDS 安全等待期预留至少 10 小时；若目录复制延迟或存在站点间复制问题，还应等待实际复制完成。也可以通过 `-EffectiveTime` 指定未来的生效时间。下面示例将生效时间设为 10 小时之后；这只是最低等待窗口的示例，不替代对复制状态的检查：
+~~~powershell
+Get-KdsRootKey
+~~~
 
-```
-$effectiveDate = (Get-Date).AddHours(10)
-Add-KdsRootKey -EffectiveTime $effectiveDate
-```
+如果尚未创建，则在域控制器上运行：
 
-当 KDS 根密钥已经达到生效条件，并且相关域控制器之间的目录复制正常时，就可以开始创建并使用 gMSA。
+~~~powershell
+Add-KdsRootKey -EffectiveImmediately
+~~~
 
-#### 使用组托管服务账户
+`-EffectiveImmediately` 表示创建该根密钥的域控制器可以立即使用它；其他域控制器仍需等待目录复制完成。KDS 最多会等待 10 小时，以便林中的域控制器完成复制收敛，然后才允许使用该根密钥生成 gMSA 密码。若站点复制计划受限或目录复制存在故障，实际等待时间可能更长。创建后，应检查 KDS Operational 日志中的事件 ID 4004，并确认相关域控制器均已具备使用该根密钥的条件。
 
-原书所述的客户端支持始于 Windows 8 和 Windows Server 2012。gMSA 可以供支持托管账户的传统 Windows 服务、IIS 应用程序池和计划任务使用。某些应用程序的安装程序不支持直接指定 gMSA，因此可能需要在安装后按照应用程序支持的方式调整服务运行身份。
+> **实验环境说明**：Microsoft 文档提供了将生效时间设置为过去 10 小时的做法，用于只有一台域控制器的测试环境：
+>
+> ~~~powershell
+> Add-KdsRootKey -EffectiveTime ((Get-Date).AddHours(-10))
+> ~~~
+>
+> 该方式不应直接用于多 DC 生产林，因为它绕过了等待其他域控制器复制根密钥的保护窗口。生产环境应等待实际复制收敛，而不是仅根据命令返回成功就立即部署 gMSA。
 
-> **警告**：虽然此技巧对大多数应用程序都应有效，但有些应用程序可能依赖于安装期间指定的服务账户的 SID 或用户名。在这种情况下，使用服务管理单元更改服务账户会导致应用程序无法正常工作。
+不要把删除并重新创建 KDS 根密钥当作常规故障排除手段。根密钥可能仍被域控制器缓存；如果确实需要重新创建，Microsoft 建议在所有域控制器上重启 KDC 服务，以避免继续使用旧的缓存密钥。
 
-作为示例，我们将配置一个 Internet 信息服务( Internet Information Services ,IIS)应用程序池以使用新的组托管服务账户( Group Managed Service Account ,gMSA)。第一步是预配 gMSA。目前没有可用的图形用户界面( Graphical User Interface ,GUI)选项，因此必须通过 Windows PowerShell 完成此任务。要创建 gMSA，请运行以下命令：
+![gMSA KDS root key and managed password lifecycle](./image/diagrams/gmsa-password-lifecycle.svg)
 
+*图 10-12. KDS 根密钥、gMSA 对象、主机授权和托管密码轮换之间的关系。*
 
+#### 创建与配置 gMSA
 
+创建 gMSA 前，应先规划服务身份、SPN 和允许使用该账户的主机。下面的示例假设：
 
-```
+- Web 服务以 `HTTP/www.cohovines.com` 作为客户端访问时使用的 SPN。
+- `GG-gMSA-CohoWeb-Hosts` 是一个安全组，其中只包含允许运行该 Web 服务的计算机账户。
+- `svc.cohowebsite.cohovines.com` 是 gMSA 对象自身使用的 DNS 主机名，与 Web 应用对外使用的 `www.cohovines.com` 不同。
+
+创建 gMSA：
+
+~~~powershell
 New-ADServiceAccount `
--SamAccountName svc.cohowebsite `
--Name svc.cohowebsite `
--DisplayName "Coho Vines Website" `
--DNSHostName "www.cohovines.com" `
--PrincipalsAllowedToRetrieveManagedPassword `
-@("COHO-CHI-WEB01$", "COHO-CHI-WEB02$")
-```
+    -Name "svc.cohowebsite" `
+    -DNSHostName "svc.cohowebsite.cohovines.com" `
+    -ServicePrincipalNames "HTTP/www.cohovines.com" `
+    -KerberosEncryptionType AES128,AES256 `
+    -ManagedPasswordIntervalInDays 30 `
+    -PrincipalsAllowedToRetrieveManagedPassword "GG-gMSA-CohoWeb-Hosts"
+~~~
 
+这里的参数分别表示：
 
-在此命令中，我们指定以下参数：
+- **Name**：Active Directory 对象名称。
+- **DNSHostName**：gMSA 对象自身的 DNS 主机名。它不是客户端访问 Web 应用时使用的 SPN。
+- **ServicePrincipalNames**：注册到 gMSA 的 SPN。客户端请求 `HTTP/www.cohovines.com` 服务票据时，KDC 根据该 SPN 定位到 gMSA。
+- **KerberosEncryptionType**：设置账户声明支持的 Kerberos 加密类型。本例选择 AES128 和 AES256。该属性是加密能力标志，不等于实际密钥；客户端、服务端和域控制器仍须支持相应加密类型。
+- **ManagedPasswordIntervalInDays**：指定托管密码的轮换周期。本例设为 30 天，也是默认值。该参数只能在创建账户时设置，创建后不能直接修改；若要改变轮换周期，需要创建新的 gMSA。
+- **PrincipalsAllowedToRetrieveManagedPassword**：设置允许使用该 gMSA 的主机成员资格策略，对应目录中的 `msDS-GroupMSAMembership` 属性。通常应指定包含计算机账户的安全组，而不是把它当作服务访问资源的 ACL。只有获授权的主机才能取得托管密码并以该服务身份运行。
 
-- **SamAccountName**
+gMSA 名称在林范围内必须唯一。若显式指定 `SamAccountName`，托管服务账户的 SAM 登录名称以美元符号（`$`）结尾；当指定值未包含 `$` 时，cmdlet 会在需要时自动追加。
 
-  要分配给服务账户的用户名。Windows 会自动在账户末尾追加美元符号(*$*)。注意：您可能想知道为什么 Windows 会在您指定的 *SamAccountName* 值末尾追加 *$*。一个可能有助于进一步理解托管服务账户( Managed Service Account ,MSA)(以及 gMSA)的小知识是：它们派生自架构中的 `computer` 对象类。这意味着除了 MSA 对象类特有的属性之外，它们还继承 `computer` 类的所有属性。
+将计算机账户加入允许使用 gMSA 的安全组后，应等待 AD 复制完成，并让目标主机刷新其计算机账户的 Kerberos 票据。之后在每台获授权的主机上安装并验证 gMSA：
 
-- **Name**
+~~~powershell
+Install-ADServiceAccount -Identity "svc.cohowebsite"
+Test-ADServiceAccount -Identity "svc.cohowebsite"
+~~~
 
-  这对应于 Active Directory 中对象的 `name` 属性。对于此字段，我们通常使用与 *SamAccountName* 相同的值。
+`Test-ADServiceAccount` 返回 `True`，表示当前主机具备使用该 gMSA 的条件。若返回 `False`，应检查 KDS 根密钥是否可用、计算机账户是否属于授权组、目录复制是否完成，以及主机和域控制器是否支持所需的 Kerberos 加密类型。
 
-- **DisplayName**
+#### 在服务、IIS 和计划任务中使用 gMSA
 
-  在管理工具中显示的友好名称。
-
-- **DNSHostName**
-
-  对应于服务的 DNS FQDN。注意：如果此参数不适用于您的场景，您可以输入一个虚假值。
-
-- **PrincipalsAllowedToRetrieveManagedPassword**
-
-  AD 中获准检索该 gMSA 托管密码的安全主体列表。该参数对应的不是普通登录权限；只有获准的计算机或安全主体才能取得托管密码。这通常是一个包含运行该服务的计算机的组，或者一个计算机对象列表。在本示例中，我们指定了该服务将在其上运行的计算机。
-
-> **注意**：如果使用组控制对组托管服务账户( Group Managed Service Account ,gMSA)的访问，则需要先重新启动组成员，然后这些成员才能开始使用 gMSA。
-
-除此处列出的参数外，*New-ADServiceAccount* cmdlet 还有许多其他有用的参数。可访问 http://bit.ly/ZQjFll 查看完整列表，或运行 `Get-Help New-ADServiceAccount -Detailed` 查看。
-
-创建托管服务账户( Managed Service Account ,MSA)后，必须将其安装到将使用该 MSA 的服务器上。此过程很简单，可通过 *Install-ADServiceAccount* cmdlet 完成。*Install-ADServiceAccount* cmdlet 是 Active Directory PowerShell 模块的一部分。如果尚未在要安装 MSA 的服务器上安装此模块，请运行 `Install-WindowsFeature RSAT-AD-PowerShell` 进行安装。
-
-若要安装前面创建的 gMSA，请运行 `Install-ADServiceAccount svc.cohowebsite`。接下来，配置 IIS 应用程序池( IIS Application Pool )。为了表明这是 MSA，需要在用户名后追加美元符号( *$* )，并将密码字段留空，如图 10-11所示。
-
-
-
+安装成功后，可以将 Windows 服务的登录身份设置为 `COHOVINES\svc.cohowebsite$`，并将密码字段留空。IIS 应用程序池也可以使用同样的账户格式。系统会按 gMSA 机制获取和维护托管密码，管理员不需要在服务配置中保存一份人工设置的静态密码。
 
 ![IIS application pool credential configuration](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663444.png.webp)
 
+图 10-14. IIS 应用程序池凭据配置
 
-图 10-11. IIS 应用程序池凭据配置
+gMSA 也支持用于计划任务（Scheduled Task）。原有资料中“任务计划程序图形界面不支持 MSA”的说法过于绝对；Microsoft 当前文档明确将 Task Scheduler 列为支持 gMSA 的服务类型。若目标系统的图形界面无法正确保存托管账户，可以使用 PowerShell 配置任务主体：
 
-对于服务，也应采用相同方法：指定用户名时在其后附加 *$*，并将密码字段留空。计划任务( Scheduled Task )则略为复杂，因为任务计划程序图形界面( Task Scheduler GUI )不支持 MSA。因此，需要改用命令行创建该计划任务。以下示例创建一个任务，该任务使用 *svc.BatchJob* gMSA 每天凌晨 3 点运行名为 *C:\Scripts\ScheduledBatch.bat* 的虚构批处理脚本（每条命令应位于单行）：
-
-
-```
+~~~powershell
 $taskAction = New-ScheduledTaskAction -Execute "C:\Scripts\ScheduledBatch.bat"
 $taskSchedule = New-ScheduledTaskTrigger -Daily -At 3AM
-$taskIdentity = New-ScheduledTaskPrincipal -UserId COHOVINES\svc.BatchJob$ `
--LogonType Password
+$taskIdentity = New-ScheduledTaskPrincipal `
+    -UserId 'COHOVINES\svc.BatchJob$' `
+    -LogonType Password
 
-Register-ScheduledTask -TaskName "Scheduled Batch" -Action $taskAction `
--Trigger $taskSchedule -Principal $taskIdentity
-```
+Register-ScheduledTask -TaskName "Scheduled Batch" `
+    -Action $taskAction `
+    -Trigger $taskSchedule `
+    -Principal $taskIdentity
+~~~
 
+此处的 `-LogonType Password` 是 Task Scheduler 主体的登录类型配置。在 gMSA 场景中，不应为账户设置或保存人工管理的静态密码；应由系统使用托管服务账户机制处理凭据。任务还需要目标主机授予“作为批处理作业登录”（Log on as a batch job）用户权限。如果该权限由组策略管理，应在相应 GPO 中配置，而不是只修改某台服务器的本地策略。
 
-有关本示例中使用的每个 cmdlet 的详细信息，请参阅以下链接：
+相关 cmdlet 参考：[New-ScheduledTaskAction](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtaskaction?view=windowsserver2025-ps)、[New-ScheduledTaskTrigger](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtasktrigger?view=windowsserver2025-ps)、[New-ScheduledTaskPrincipal](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtaskprincipal?view=windowsserver2025-ps) 和 [Register-ScheduledTask](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/register-scheduledtask?view=windowsserver2025-ps)。
 
-- [New-ScheduledTaskAction](http://bit.ly/16TPLAS)
-- [New-ScheduledTaskTrigger](http://bit.ly/108qTid)
-- [New-ScheduledTaskPrincipal](http://bit.ly/YaOO3K)
-- [Register-ScheduledTask](http://bit.ly/11DMXYq)
-
-在计划任务开始生效之前,你还需要为托管服务账户( Managed Service Account ,MSA)授予"作为批处理作业登录"这一 Windows 权限。可通过组策略或服务器的本地安全策略完成此操作。要在本地服务器上完成更改,请启动本地安全策略编辑器(依次单击"开始"→"运行"→`**`secpol.msc`**`),然后浏览至*本地策略\用户权限分配*,如图 10-12所示。将 MSA 添加到"作为批处理作业登录"权限中。
-
+如果需要在本地服务器上授予“作为批处理作业登录”权限，可以打开本地安全策略编辑器（`secpol.msc`），依次进入“本地策略”→“用户权限分配”，如图 10-15 所示。若该用户权限由域 GPO 定义，则应在 GPO 中维护，避免本地设置被策略刷新覆盖。
 
 ![Local Security Policy Editor](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663445.png.webp)
 
+图 10-15. 本地安全策略编辑器
 
-图 10-12. 本地安全策略编辑器
+#### Windows Server 2025：委派托管服务账户（dMSA）
+
+委派托管服务账户（Delegated Managed Service Account，dMSA）是 Windows Server 2025 引入的托管服务账户类型。名称中的“委派”不表示它是 Kerberos 约束委派（KCD）或基于资源的约束委派（RBCD）；dMSA 解决的是服务身份与凭据管理问题。
+
+gMSA 的托管密码由 KDS 管理，并允许多台获授权主机检索。dMSA 则将服务身份与指定的计算机身份关联：域控制器根据机器账户凭据派生随机化秘密，并在域控制器侧持有该秘密。服务票据的认证与指定设备身份绑定，秘密不会像 gMSA 密码那样由主机直接检索并导出。dMSA 可作为独立账户创建，也可以用于替换传统用户服务账户。
+
+| 比较项 | gMSA | dMSA |
+| --- | --- | --- |
+| 主要适用范围 | 多台获授权的域成员主机 | 与指定机器身份绑定的服务主机 |
+| 凭据来源 | KDS 管理的托管密码 | 基于机器账户凭据派生的随机化秘密 |
+| 主机身份约束 | 通过 `PrincipalsAllowedToRetrieveManagedPassword` 控制检索资格 | 认证与指定机器身份绑定 |
+| 典型用途 | 服务场、负载均衡、多实例服务 | 单台服务器上的高安全服务身份 |
+| 迁移关系 | 可从传统服务账户迁移为 gMSA | 可替换传统服务账户；不能直接从 sMSA 或 gMSA 迁移 |
+
+**部署前提**
+
+- 环境中必须至少有一台 Windows Server 2025 域控制器，并且客户端或服务主机能够发现并使用该域控制器。仅升级 AD 架构、但没有可发现的 Windows Server 2025 域控制器，并不足以启用 dMSA。
+- 创建或迁移 dMSA 需要 Domain Admins、Enterprise Admins 或等效的目录权限。
+- 创建 dMSA 前必须已有 KDS 根密钥。
+- 跨林使用 dMSA 时，相关林之间需要建立双向林信任（Two-way Forest Trust）。
+- 使用 dMSA 的客户端或服务主机需要启用 dMSA 支持。Microsoft 当前部署指南使用以下注册表值：
+
+~~~powershell
+$path = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\Kerberos\Parameters"
+New-Item -Path $path -Force | Out-Null
+New-ItemProperty -Path $path -Name "DelegatedMSAEnabled" -Value 1 -PropertyType DWORD -Force
+~~~
+
+**创建独立 dMSA**
+
+如果不迁移传统服务账户，也可以直接创建一个独立 dMSA：
+
+~~~powershell
+$params = @{
+    Name = "svc.CohoWebsite"
+    DNSHostName = "svc.CohoWebsite.cohovines.com"
+    Enabled = $True
+    CreateDelegatedServiceAccount = $True
+    KerberosEncryptionType = "AES256"
+}
+New-ADServiceAccount @params
+~~~
+
+随后，将允许使用该 dMSA 的计算机账户加入其主机成员资格策略，并将独立 dMSA 的状态属性设为 `3`：
+
+~~~powershell
+Set-ADServiceAccount -Identity "svc.CohoWebsite" -PrincipalsAllowedToRetrieveManagedPassword "WEB01$"
+Set-ADServiceAccount -Identity "svc.CohoWebsite" -Replace @{"msDS-DelegatedMSAState" = 3}
+Get-ADServiceAccount -Identity "svc.CohoWebsite" -Properties msDS-DelegatedMSAState | Select-Object Name, msDS-DelegatedMSAState
+~~~
+
+这里的 `WEB01$` 表示获授权的计算机账户。不要将 dMSA 的主机授权理解为应用程序访问资源的授权；后端文件、数据库和其他服务仍需通过自己的 ACL 或应用权限控制访问。
+
+**将传统服务账户迁移到 dMSA**
+
+迁移目标是传统用户服务账户。不能直接将 sMSA 或 gMSA 迁移为 dMSA；每个传统服务账户也需要单独对应一个 dMSA。迁移前必须盘点所有使用旧账户的服务实例，并确认这些主机均支持 dMSA。若旧账户被多台服务器共用，还必须检查每台服务器的操作系统、目录复制和身份刷新行为。
+
+创建 dMSA 后，使用 `Start-ADServiceAccountMigration` 启动迁移。下面的示例假设旧服务账户的 DN 为 `CN=svc.CohoWebsiteLegacy,OU=Service Accounts,DC=cohovines,DC=com`：
+
+~~~powershell
+$params = @{
+    Identity = "svc.CohoWebsite"
+    SupersededAccount = "CN=svc.CohoWebsiteLegacy,OU=Service Accounts,DC=cohovines,DC=com"
+}
+Start-ADServiceAccountMigration @params
+~~~
+
+迁移开始后，原服务账户在后续登录和票据更新过程中会帮助 dMSA 识别实际运行服务的机器身份，并将这些机器身份加入 dMSA 的成员资格数据。若服务账户在多台服务器上使用，应按 Microsoft 指南为所有相关主机启用 dMSA 支持；迁移完成后，还需要检查并按实际部署更新 `PrincipalsAllowedToRetrieveManagedPassword`。
+
+迁移过程不能只根据命令是否成功返回来判断是否可以完成。修改服务账户安全描述符（Security Descriptor，SD）后，至少应等待两个票据生命周期（约 14 天）；Microsoft 建议让服务保持在迁移开始状态四个票据生命周期（约 28 天）。如果域控制器分区、目录复制中断，或站点间复制延迟超过默认的 TGT 续订周期（10 小时），应推迟完成迁移，避免机器成员资格信息在复制期间丢失。
+
+确认所有主机都已完成迁移准备并且目录复制稳定后，运行：
+
+~~~powershell
+Complete-ADServiceAccountMigration @params
+~~~
+
+完成迁移后，原服务账户的密码认证会被禁用。迁移会将原账户的 SPN、适用的委派配置和相关身份验证策略信息转移到 dMSA。若旧账户曾使用无约束委派，迁移完成后该无约束委派行为不再继续工作；必须在迁移前审查服务的委派依赖。
+
+> **重要**：迁移完成后不要删除原服务账户对象。旧服务仍可能保留原来的服务登录配置，LSA 会按 dMSA 迁移机制将认证请求转向 dMSA；删除旧账户可能导致服务无法正常启动。保留旧对象也有助于维护新旧账户之间的目录关联，并支持必要的回退处理。
+
+如果迁移对象选错或迁移过程需要撤销，可以使用 `Undo-ADServiceAccountMigration` 或 `Reset-ADServiceAccountMigration`。具体回退方式应根据当前迁移状态选择，并在执行前核对 dMSA 与旧账户的关联。
+
+![dMSA standalone creation and legacy account migration lifecycle](./image/diagrams/dmsa-migration-lifecycle.svg)
+
+*图 10-13. dMSA 的独立创建与传统服务账户迁移生命周期。*
+
+**Credential Guard 相关注意事项**
+
+dMSA 的设备身份绑定可以与 Credential Guard 的机器身份保护能力结合，但这两者不是同一个功能。Microsoft 当前文档仍注明：从 2025 年 4 月安全更新 KB5055523 开始，Credential Guard protected machine accounts 功能在 Windows Server 2025 和 Windows 11 24H2 中暂时禁用，原因是 Kerberos 机器密码轮换问题。因此，不应把这一可选增强功能描述为所有 Windows Server 2025 环境中默认可用；这也不等于 Windows Credential Guard 整体被禁用，更不代表 dMSA 本身不可用。
+
+参考：[Delegated Managed Service Accounts overview](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-overview)、[Setting up delegated Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-set-up-dmsa)、[Delegated Managed Service Accounts FAQ](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-faq)、[Credential Guard protected machine accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/credential-guard-protected-machine-accounts)。
 
 ### 10.4. 小结
 

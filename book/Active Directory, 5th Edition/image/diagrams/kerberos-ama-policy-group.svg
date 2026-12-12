@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="430" viewBox="0 0 1700 430" role="img" aria-labelledby="title desc">
+  <title id="title">AMA：证书颁发策略 OID 到 PAC 组 SID 的映射</title>
+  <desc id="desc">企业 CA 在证书模板中配置颁发策略 OID。证书包含 Certificate Policies 扩展。用户通过 PKINIT 执行 Kerberos 证书登录。KDC 验证证书并查询 Configuration 命名上下文中的 msPKI-Enterprise-Oid 对象和 msDS-OIDToGroupLink 属性。映射的通用安全组 SID 被加入 PAC，Windows 随后构建访问令牌并执行资源 ACL 检查。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#52677c"/></marker>
+    <style>
+      text{font-family:system-ui,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#203247}
+      .title{font-size:26px;font-weight:700}
+      .head{font-size:17px;font-weight:700}
+      .body{font-size:14px}
+      .small{font-size:12.5px;fill:#536579}
+      .node{stroke:#aebfce;stroke-width:1.4}
+      .line{fill:none;stroke:#52677c;stroke-width:2.2;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1698" height="428" rx="14" fill="#fff" stroke="#dce4ec"/>
+  <text x="850" y="42" text-anchor="middle" class="title">Authentication Mechanism Assurance：从证书策略到资源授权</text>
+  <rect x="24" y="105" width="185" height="158" rx="10" fill="#eaf2fb" class="node"/>
+  <text x="116" y="139" text-anchor="middle" class="head">企业 CA</text>
+  <text x="116" y="171" text-anchor="middle" class="body">证书模板 / 颁发策略</text>
+  <text x="116" y="201" text-anchor="middle" class="small">配置 Issuance Policy</text>
+  <text x="116" y="225" text-anchor="middle" class="small">策略 OID</text>
+  <rect x="229" y="105" width="185" height="158" rx="10" fill="#edf6ed" class="node"/>
+  <text x="321" y="139" text-anchor="middle" class="head">用户证书</text>
+  <text x="321" y="171" text-anchor="middle" class="body">Certificate Policies</text>
+  <text x="321" y="201" text-anchor="middle" class="small">携带颁发策略 OID</text>
+  <text x="321" y="225" text-anchor="middle" class="small">由受信任 CA 签发</text>
+  <rect x="434" y="105" width="185" height="158" rx="10" fill="#fff3df" class="node"/>
+  <text x="526" y="139" text-anchor="middle" class="head">客户端</text>
+  <text x="526" y="171" text-anchor="middle" class="body">Kerberos PKINIT</text>
+  <text x="526" y="201" text-anchor="middle" class="small">证书初始身份验证</text>
+  <text x="526" y="225" text-anchor="middle" class="small">向 KDC 提交证书</text>
+  <rect x="639" y="105" width="185" height="158" rx="10" fill="#eaf2fb" class="node"/>
+  <text x="731" y="139" text-anchor="middle" class="head">域 KDC</text>
+  <text x="731" y="171" text-anchor="middle" class="body">验证证书与账户映射</text>
+  <text x="731" y="201" text-anchor="middle" class="small">读取颁发策略 OID</text>
+  <text x="731" y="225" text-anchor="middle" class="small">构建登录授权数据</text>
+  <rect x="844" y="105" width="205" height="158" rx="10" fill="#f3effb" class="node"/>
+  <text x="946" y="139" text-anchor="middle" class="head">AD Configuration NC</text>
+  <text x="946" y="171" text-anchor="middle" class="body">msPKI-Enterprise-Oid</text>
+  <text x="946" y="201" text-anchor="middle" class="small">msDS-OIDToGroupLink</text>
+  <text x="946" y="225" text-anchor="middle" class="small">指向空的 Universal Group</text>
+  <rect x="1069" y="105" width="185" height="158" rx="10" fill="#edf6ed" class="node"/>
+  <text x="1161" y="139" text-anchor="middle" class="head">PAC</text>
+  <text x="1161" y="171" text-anchor="middle" class="body">加入映射组 SID</text>
+  <text x="1161" y="201" text-anchor="middle" class="small">只属于本次登录上下文</text>
+  <text x="1161" y="225" text-anchor="middle" class="small">不是永久组成员变更</text>
+  <rect x="1274" y="105" width="185" height="158" rx="10" fill="#fff3df" class="node"/>
+  <text x="1366" y="139" text-anchor="middle" class="head">Windows LSA</text>
+  <text x="1366" y="171" text-anchor="middle" class="body">建立安全上下文</text>
+  <text x="1366" y="201" text-anchor="middle" class="small">构建 Access Token</text>
+  <text x="1366" y="225" text-anchor="middle" class="small">包含相应组 SID</text>
+  <rect x="1479" y="105" width="195" height="158" rx="10" fill="#eaf2fb" class="node"/>
+  <text x="1576" y="139" text-anchor="middle" class="head">资源 / ACL</text>
+  <text x="1576" y="171" text-anchor="middle" class="body">访问检查</text>
+  <text x="1576" y="201" text-anchor="middle" class="small">按 SID 和策略授权</text>
+  <text x="1576" y="225" text-anchor="middle" class="small">允许或拒绝访问</text>
+  <path d="M209 184H229" class="line"/>
+  <path d="M414 184H434" class="line"/>
+  <path d="M619 184H639" class="line"/>
+  <path d="M824 184H844" class="line"/>
+  <path d="M1049 184H1069" class="line"/>
+  <path d="M1254 184H1274" class="line"/>
+  <path d="M1459 184H1479" class="line"/>
+  <rect x="105" y="310" width="1490" height="70" rx="9" fill="#f7f9fb" stroke="#dce4ec"/>
+  <text x="850" y="338" text-anchor="middle" class="body">认证链：CA 颁发策略 → 证书策略 OID → PKINIT → KDC 映射 → PAC SID → Access Token → ACL</text>
+  <text x="850" y="361" text-anchor="middle" class="small">OID 映射组必须是空的通用安全组；不要把用户永久加入该组。Windows Server 2012 域控制器还可在支持声明的场景中映射为 Claims。</text>
+</svg>
