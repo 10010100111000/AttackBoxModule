@@ -1883,9 +1883,9 @@ Active Directory 是企业网络中重要的安全基础设施。Kerberos 是其
 
 Kerberos 是 Active Directory 网络中最基础的安全协议之一。它提供身份验证机制，支持用户登录、应用程序访问以及域控制器（Domain Controller，DC）之间的通信等场景。
 
-独立实现 Kerberos 并不容易，而 Microsoft 通过 Active Directory 将协议的大部分复杂性隐藏在底层。默认情况下，管理员几乎不需要进行额外配置，就可以开始使用 Kerberos。事实上，如果你从未遇到需要专门调整 Kerberos 设置的应用程序，可能根本不需要了解它在底层如何工作。
+Microsoft 将 Kerberos 的实现与 AD DS 紧密集成。在正常配置的域环境中，Windows 客户端可以自动发现 KDC、获取票据并使用 Kerberos 访问域服务，无需管理员逐一配置协议交换过程。不过，在排查身份验证失败、服务账户配置及委派问题时，理解 Kerberos 的底层机制仍然十分重要。
 
-Kerberos 的一个重要优势是：用户可以安全地证明自己的身份，并在完成登录后通过单点登录（Single Sign-On，SSO）访问其他服务。密码不会以明文或加密后的密码形式在网络中传输。相反，系统使用票据（Ticket）和会话密钥，在限定的有效期内保护客户端与服务之间的通信。本节将介绍 Kerberos 在几个关键场景中的工作方式。
+Kerberos 的重要优势之一是提供基于票据的身份验证，并支持单点登录（Single Sign-On，SSO）。在常规密码身份验证过程中，客户端使用由密码派生的密钥证明自己掌握相应凭据，而不是直接发送密码。完成初始身份验证后，可以利用获得的票据和会话密钥访问其他服务。Kerberos 还能够为支持相关功能的应用协议提供完整性保护和机密性保护，但是否保护后续应用数据取决于应用协议及其配置。本节将介绍几个典型场景中的 Kerberos 工作机制。
 
 #### 用户登录
 
@@ -2202,50 +2202,50 @@ Set-ADUser svc.DB01Service -PrincipalsAllowedToDelegateToAccount COHO-CHI-WEB01$
 
 ##### 协议转换（Protocol Transition）
 
-协议转换（Protocol Transition）是受约束的 Kerberos 委派（Kerberos Constrained Delegation，KCD）中一种高度敏感的变体，它允许在不向域控制器（Domain Controller，DC）出示用户服务票证以证明用户已通过前端服务身份验证的情况下执行委派。此功能通常被具有友好的基于表单身份验证功能的基于 Web 的单一登录（Single Sign-On，SSO）应用程序所使用。用户无需向应用程序出示服务票证，而是直接向应用程序进行身份验证，例如输入其 Active Directory 凭据或应用程序可识别的另一组凭据。
+协议转换（Protocol Transition）使前端服务能够在用户并未通过 Kerberos 向该服务进行身份验证时，仍然以该用户的身份访问允许委派的后端服务。典型场景是提供表单登录的 Web 应用：用户可能通过 AD 凭据或应用支持的其他机制完成登录，而不是向前端提交 Kerberos 服务票据。此时，前端服务需要将自己已经确认的用户身份转换为后续 Kerberos 委派所需的票据信息。
 
-接下来，应用程序以用户的名义向 Active Directory 请求特定服务的服务票证。由于此操作要求前端服务受信任，以便在不证明用户已通过身份验证的情况下为用户请求服务票证，因此必须授予额外的访问权限。配置 KCD 时，通过在图 10-9中选择“Any Protocol”选项即可授予此访问权限。
+在 Kerberos 的 Service for User（S4U）扩展中，前端服务可通过 S4U2self 获得一张代表该用户、面向自身的服务票据，再在满足委派策略的情况下通过 S4U2proxy 请求面向后端服务的票据。对于传统约束委派（Kerberos Constrained Delegation，KCD），图 10-9 中的“Use any authentication protocol”选项用于允许协议转换；后端服务仍受配置的委派目标及账户限制约束。基于资源的约束委派具有不同的配置和信任模型，不能直接套用传统 KCD 的选项。
 
-### 10.2. 身份验证机制保证(Authentication Mechanism Assurance,AMA)
+### 10.2. 身份验证机制保证
 
-*身份验证机制保证* (Authentication Mechanism Assurance,AMA)是 Windows Server 2008 R2 中引入的一项功能,用于根据用户访问网络时所使用的智能卡证书,为其提供对资源的条件访问。通常,当依据已确认的用户身份保证级别向用户颁发不同类型的证书时,会使用此功能。例如,一种保证级别可能仅与用户入职时验证其政府签发的带照片身份证件相关联,而另一种保证级别则可能涉及两种形式的身份证件以及一次背景调查。
+身份验证机制保证（Authentication Mechanism Assurance，AMA）是 Windows Server 2008 R2 域功能级别引入的一项机制，使资源访问可以根据用户在证书身份验证中所达到的身份保证级别进行控制。例如，一种证书颁发策略可能只要求在入职时核验政府签发的带照片证件，另一种策略则可能要求核验两种证件并完成背景调查。这些差异可以通过证书颁发策略体现出来。
 
-颁发智能卡证书时,证书会包含标识其各种属性的对象标识符(Object Identifier,OID)。其中一项属性可能就是与证书颁发对象用户相对应的保证级别。
+颁发智能卡证书时，证书可包含表示颁发策略（Issuance Policy）的对象标识符（OID）。不同的策略 OID 可以对应不同的身份核验要求与保证级别。
 
-借助 AMA,Active Directory 可以在登录时,根据用户智能卡证书中是否存在某个 OID,动态地将组的 SID 注入到用户的访问令牌中。这样便可动态地保护资源,使其只有在用户使用具有特定属性的证书访问网络时才可被访问。随后,你可以在访问控制列表(Access Control List,ACL)、应用程序等中检查该组是否存在。
+AMA 可以将证书颁发策略 OID 与 AD 中的通用安全组关联。当用户使用包含相应策略的证书完成受支持的 Kerberos 身份验证时，域控制器可以将映射组的 SID 纳入该次登录的授权数据，进而影响用户安全上下文中的组身份。管理员可以在 ACL 或应用授权规则中使用这些组，实现基于身份验证方式的访问控制。这并不等同于永久修改用户在目录中的组成员关系。
 
 由于此功能不常实施,如果你要使用该功能,我们建议你参考 Microsoft 的 AMA 分步实施指南。该指南位于 http://bit.ly/YDlBev。
 
-### 10.3. 托管服务帐户( Managed Service Accounts ,MSA)
+### 10.3. 托管服务账户
 
-服务帐户代表许多组织安全计划中的一个缺口。普通用户帐户通常有定义完善的密码策略以及与之关联的取消预配过程。而服务帐户通常这两项关键安全策略都未应用。IT 组织采取捷径也并非罕见，例如在应用程序之间共享服务帐户，或在多个服务帐户中使用同一密码。
+服务账户是企业身份安全管理中容易被忽视的一类账户。普通用户账户通常具有明确的密码策略及离职停用流程，而传统服务账户可能没有纳入同等严格的生命周期管理。实际环境中还可能出现多个应用共用账户，或不同账户使用相同密码的情况。
 
-所有这些问题都会导致服务帐户领域出现安全缺口。当 IT 人员离开组织时，关于服务帐户及其密码的知识也随之离开。由于这些密码通常设置为永不过期，而且极少（如果有过）更改，加之服务帐户通常拥有提升的访问权限，因此存在一个明显的安全漏洞：前员工可能仍能访问这些帐户。鉴于服务帐户在组织 IT 基础设施中的角色，它们对攻击者而言也是极具吸引力的目标。
+如果服务账户密码长期不变，曾经掌握该密码的人员在离开组织后仍可能知道有效凭据。考虑到某些服务账户具有较高权限，长期有效的共享密码会扩大凭据泄露的影响范围。因此，服务账户也需要明确的权限范围、凭据管理与生命周期控制。
 
-*托管服务帐户( Managed Service Accounts ,MSA)* 是 Microsoft 在 Windows Server 2008 R2 中首次引入的功能，用于帮助缓解此风险。Windows Server 2012 引入了大幅改进的 MSA 版本，称为 *组托管服务帐户( Group Managed Service Accounts ,gMSA)*。在这两种情况下，MSA 都是一种特殊类型的安全主体( Security Principal )，服务、IIS 应用程序池，有时还有计划任务，可以以其身份运行。MSA（和 gMSA）不使用常规密码，而是与目录建立机密，然后默认每 90 天轮换该密码。这缓解了服务帐户涉及的风险。
+托管服务账户（Managed Service Account，MSA）最早随 Windows Server 2008 R2 引入；Windows Server 2012 又增加了组托管服务账户（Group Managed Service Account，gMSA）。这两类账户都是 AD 中的安全主体，可以用于支持它们的 Windows 服务、IIS 应用程序池及计划任务。与需要管理员手动管理密码的传统服务账户不同，系统能够自动管理托管账户的密码。gMSA 的默认密码轮换周期为 30 天，可以在创建账户时指定其他周期；其密码由域控制器计算，并由获授权的主机自动获取。
 
-遗憾的是，Windows Server 2008 R2 中第一版 MSA 有一个关键限制：服务在给定时间只能在一台服务器上运行，因为当时没有在服务器之间传递密码的机制。这限制了 MSA 的实用性，尤其是在群集和负载均衡方案中。幸运的是，Windows Server 2012 中引入的 gMSA 解决了此问题。
+最初的独立托管服务账户（Standalone Managed Service Account，sMSA）只能供一台计算机使用，因此不适合需要在多台服务器上共享同一服务身份的集群或负载均衡场景。Windows Server 2012 引入的 gMSA 支持多台获授权主机使用同一个托管服务身份，解决了这一限制。
 
-#### 为组托管服务帐户做好准备
+#### 准备组托管服务账户
 
-在开始使用 gMSA 之前，需要准备 Active Directory。要在其中创建 gMSA 的域中，至少需要一台 Windows Server 2012 域控制器( Domain Controller ,DC)。Windows Server 2012 DC 运行新的组密钥分发服务( Group Key Distribution Service ,GKDS)。KDS 负责计算 gMSA 密码，并将这些密码提供给已授权的客户端。
+使用 gMSA 之前，需要确保目录环境具备相应的架构、域控制器和密钥分发服务支持。Windows Server 2012 引入的 Microsoft Key Distribution Service（KDS）负责为 gMSA 计算密码，并使具备相应权限的主机能够获取这些密码。
 
-> **注意**：gMSA 可以认证到任意域控制器( Domain Controller ,DC )。密码管理操作仅要求使用 Windows Server 2012 域控制器。
+> **注意**：应区分使用现有服务账户凭据进行常规域身份验证，与向域控制器请求 gMSA 的托管密码这两种操作。后者需要支持 gMSA 密码管理机制的域控制器。
 
-在域中开始使用 gMSA 之前,必须为该域创建密钥分发服务( Key Distribution Service ,KDS )根密钥。可以使用 *Add-KdsRootKey* PowerShell cmdlet 完成此操作。默认情况下,仅运行 *Add-KdsRootKey* 生成的 KDS 根密钥在 10 天内不会生效。这样设计是为了让密钥在生效之前传播到所有 Windows Server 2012 域控制器。
+首次部署 gMSA 前，需要在林中创建 KDS 根密钥。通常每个林只需完成一次此初始化操作，可以使用 *Add-KdsRootKey* PowerShell cmdlet。根据该 cmdlet 的文档，如果没有指定生效时间，默认生效日期为当前日期之后 10 天。还应区分这一参数默认值与 KDS 为目录复制预留的最多 10 小时等待期。
 
-如果希望密钥立即生效,请运行 *Add-KdsRootKey* *-EffectiveImmediately*。您也可以在创建时修改生效日期。例如,如果您知道域将在 8 小时内收敛,可以运行以下命令创建 8 小时后生效的密钥:
+使用 *Add-KdsRootKey -EffectiveImmediately* 可以请求立即生效，但在具有多台 DC 的环境中，仍应为密钥复制和安全等待期预留最多 10 小时，并确认复制正常。也可以通过 `-EffectiveTime` 指定未来的生效时间。下面沿用原书的示例，将指定生效时间设置在 8 小时之后；该时间并不保证所有 DC 都已经具备提供 gMSA 密码的条件：
 
 ```
 $effectiveDate = (Get-Date).AddHours(8)
-Add-KdsRootKey -EffectiveDate $effectiveDate
+Add-KdsRootKey -EffectiveTime $effectiveDate
 ```
 
-生成根密钥并使其生效后,即可开始使用 gMSA。
+当 KDS 根密钥已经达到生效条件，并且相关域控制器之间的目录复制正常时，就可以开始创建并使用 gMSA。
 
 #### 使用组托管服务账户
 
-要使用 gMSA,客户端必须是 Windows 8 或 Windows Server 2012。gMSA 支持传统 Windows 服务、IIS 应用程序池和计划任务。很少有应用程序支持在安装过程中原生指定 gMSA,因此很可能需要使用传统服务账户安装应用程序,然后稍后通过服务 MMC 管理单元更改应用程序的身份。
+原书所述的客户端支持始于 Windows 8 和 Windows Server 2012。gMSA 可以供支持托管账户的传统 Windows 服务、IIS 应用程序池和计划任务使用。某些应用程序的安装程序不支持直接指定 gMSA，因此可能需要在安装后按照应用程序支持的方式调整服务运行身份。
 
 > **警告**：虽然此技巧对大多数应用程序都应有效，但有些应用程序可能依赖于安装期间指定的服务账户的 SID 或用户名。在这种情况下，使用服务管理单元更改服务账户会导致应用程序无法正常工作。
 
