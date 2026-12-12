@@ -1,5 +1,8 @@
 ---
-summary: "网络资产平台帮助运维人员检查设备状态，请核对它与主机账户之间的访问边界。"
+category: Linux Fundamentals
+tags:
+  - Credential Access
+summary: 网络资产平台帮助运维人员检查设备状态，请核对它与主机账户之间的访问边界。
 level: medium
 lab: openadmin
 ---

@@ -1,5 +1,8 @@
 ---
-summary: "网络资产管理平台和内部运维应用共享一台主机，请核对不同职责的账户权限。"
+category: Linux Privilege Escalation
+tags:
+  - Sudo
+summary: 网络资产管理平台和内部运维应用共享一台主机，请核对不同职责的账户权限。
 level: medium
 lab: openadmin
 ---
