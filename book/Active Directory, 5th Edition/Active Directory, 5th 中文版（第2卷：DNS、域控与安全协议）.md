@@ -1081,10 +1081,10 @@ Active Directory 会在内存中保存当前 VMGenID，并将其记录在数据�
 | --------------------- | ---------------------- |
 | 名称                  | COHO-PAR-ADC01         |
 | Active Directory 站点 | Paris                  |
-| IPv4 地址          | 172.16.4.1             |
+| IPv4 地址 | 172.16.4.21 |
 | IPv4 子网掩码      | 255.255.255.0          |
 | IPv4 默认网关  | 172.16.4.1             |
-| IPv4 DNS 服务器      | 172.16.1.21172.16.1.22 |
+| IPv4 DNS 服务器 | 172.16.1.21、172.16.1.22 |
 
 以下是完成此操作所需执行的步骤：
 
@@ -1100,18 +1100,18 @@ Active Directory 会在内存中保存当前 VMGenID，并将其记录在数据�
 
 4. 关闭 *COHO-SFO-ADC01* 并复制该虚拟机，为 *COHO-PAR-ADC01* 创建虚拟机。
 
-5. 为 *COHO-PAR-ADC01* 创建克隆配置文件。您可以在任何安装了 Active Directory RSAT 工具的计算机上，通过运行以下 PowerShell 命令来完成此操作：
+5. 为 `COHO-PAR-ADC01` 创建克隆配置文件。可以在安装了 Active Directory RSAT 工具的管理计算机上运行以下 PowerShell 命令。注意，克隆配置中的 IP 地址必须与目标站点的实际网络规划一致：
 
 ```
    New-ADDCCloneConfigFile -CloneComputerName COHO-PAR-ADC01 `
-   -SiteName Paris `
-   -IPv4Address 172.16.4.21 `
-   -IPv4SubnetMask 255.255.255.0 `
-   -IPv4DefaultGateway 172.16.4.1 `
-   -IPv4DNSResolver @("172.16.1.21", "172.16.1.22") `
-   -Static `
-   -Offline `
-   -Path .\
+       -SiteName Paris `
+       -IPv4Address 172.16.4.21 `
+       -IPv4SubnetMask 255.255.255.0 `
+       -IPv4DefaultGateway 172.16.4.1 `
+       -IPv4DNSResolver @("172.16.1.21", "172.16.1.22") `
+       -Static `
+       -Offline `
+       -Path .\
 ```
 
 6. 挂载虚拟硬盘文件，并将新的 *DCCloneConfig.xml* 文件复制到已挂载虚拟硬盘中的 *%windir%\ntds* 目录下。要使用 Hyper-V 完成此操作，请按照以下步骤执行：
