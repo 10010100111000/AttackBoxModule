@@ -46,28 +46,27 @@ def sync_answers(path: Path, expected_count: int, values: list[str]) -> None:
     if len(values) != expected_count:
         raise SystemExit(f"{label}: expected {expected_count} Flag values, received {len(values)}")
 
+    quiz_re = re.compile(r"(?ms)^~~~quiz\s*\n.*?^~~~\s*$")
+    answer_re = re.compile(r'(?m)^answer: "([^"]+)"$')
     found = 0
 
-    def update_block(match: re.Match[str]) -> str:
+    def update_block(match):
         nonlocal found
         block = match.group(0)
         if not re.search(r"(?m)^kind:\s*flag\s*$", block):
             return block
-        answers = list(ANSWER_RE.finditer(block))
-        if len(answers) != 1:
-            raise SystemExit(f"{label}: each Flag quiz must contain exactly one answer")
-        if found >= expected_count:
-            raise SystemExit(f"{label}: found more Flag quizzes than expected")
+        answers = list(answer_re.finditer(block))
+        if len(answers) != 1 or found >= expected_count:
+            raise SystemExit(f"{label}: invalid number of Flag quiz answers")
+        answer = answers[0]
         value = values[found]
         found += 1
-        answer = answers[0]
         return block[:answer.start(1)] + value + block[answer.end(1):]
 
-    updated = QUIZ_BLOCK_RE.sub(update_block, content)
+    updated = quiz_re.sub(update_block, content)
     if found != expected_count:
         raise SystemExit(f"{label}: expected {expected_count} Flag quizzes, found {found}")
     path.write_text(updated, encoding="utf-8")
-
 
 def main() -> None:
     parser = argparse.ArgumentParser()
