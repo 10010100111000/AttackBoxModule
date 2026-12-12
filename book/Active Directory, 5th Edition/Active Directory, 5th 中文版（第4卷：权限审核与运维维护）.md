@@ -1414,7 +1414,7 @@ PS C:\> Install-WindowsFeature AD-Domain-Services -IncludeManagementTools
 PS C:\> Install-ADDSDomainController -DomainName "corp.example" -InstallDns -SiteName "Branch-Site"
 ~~~
 
-执行提升前，必须确认服务器名称、静态 IP、DNS 客户端配置、站点与子网映射、时间同步和复制源都正确。提升完成后，验证 AD DS、DNS、SYSVOL 和目录复制状态，而不是只根据向导显示成功就认定恢复完成。
+执行提升前，必须确认服务器名称、静态 IP、DNS 客户端配置、站点与子网映射、时间同步和复制源都正确。提升过程中会要求设置 DSRM 密码；该密码用于目录服务还原模式下的本地维护登录，不是域用户密码。提升完成后，验证 AD DS、DNS、SYSVOL 和目录复制状态，而不是只根据向导显示成功就认定恢复完成。
 
 #### 使用 IFM 减少新 DC 的初始复制流量
 
@@ -1643,7 +1643,7 @@ Microsoft 协议规范对这些状态和期限有明确区分，可参阅 [MS-AD
 
 #### 启用回收站
 
-启用 Active Directory Recycle Bin 前，需要确认林功能级别至少达到 Windows Server 2008 R2。这个版本是该功能的最低兼容性要求，不代表需要使用旧版 Windows Server 的管理界面。当前环境可以通过 Active Directory PowerShell 模块管理该功能。
+启用 Active Directory Recycle Bin 前，需要确认林和域功能级别至少达到 Windows Server 2008 R2，并使用持有 Domain Naming Master FSMO 角色的域控制器执行操作。Windows Server 2008 R2 是该功能的最低兼容性要求；现代环境可以直接通过 Active Directory PowerShell 模块管理该功能。
 
 下面的示例为 `corp.example` 林启用回收站：
 
@@ -1651,14 +1651,14 @@ Microsoft 协议规范对这些状态和期限有明确区分，可参阅 [MS-AD
 PS C:\> Enable-ADOptionalFeature -Identity 'Recycle Bin Feature' -Scope ForestOrConfigurationSet -Target 'corp.example'
 ~~~
 
-启用操作是林范围的变更，且不可逆。执行前应确认功能级别、复制健康状况和应用程序兼容性；执行后应等待相关配置复制到林中的域控制器。
+启用操作是林范围的变更，且不可逆。执行前应确认功能级别、复制健康状况和应用程序兼容性；执行后应等待相关配置复制到林中的域控制器。还要注意：启用回收站之前已经存在的 Tombstone 会转换为 Recycled Object，不能再通过回收站恢复；如果确实需要找回这些旧对象，只能评估使用启用回收站之前创建的 AD DS 备份执行权威还原。
 
 #### 查找并恢复已删除对象
 
 使用 `Get-ADObject` 时，需要指定 `-IncludeDeletedObjects`，才能查询已删除对象。下面先查找被删除的用户，再检查其对象标识和原父容器：
 
 ~~~powershell
-PS C:\> $deleted = Get-ADObject -LDAPFilter '(&(objectClass=user)(sAMAccountName=jsmith))' -IncludeDeletedObjects -Properties lastKnownParent,isDeleted,isRecycled
+PS C:\> $deleted = Get-ADObject -LDAPFilter '(&(isDeleted=TRUE)(objectClass=user)(sAMAccountName=jsmith)(!(isRecycled=TRUE)))' -IncludeDeletedObjects -Properties lastKnownParent,isDeleted,isRecycled
 
 PS C:\> $deleted | Select-Object Name,ObjectGUID,LastKnownParent,isDeleted,isRecycled
 ~~~
