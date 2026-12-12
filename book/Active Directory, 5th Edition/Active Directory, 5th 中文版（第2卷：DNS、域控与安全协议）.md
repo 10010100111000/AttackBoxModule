@@ -716,16 +716,16 @@ Windows DNS 通过老化（Aging）与清理（Scavenging）两个相互配合�
 
 ### 8.9. 使用 Windows PowerShell 管理 DNS
 
-传统上,若没有一堆复杂的工具搭配使用,想要通过脚本完成涉及 Windows 域名系统( Domain Name System ,DNS)服务器的常见任务一直十分困难。DNS 服务通过 Windows 管理规范( Windows Management Instrumentation ,WMI)公开了多种 API,可从 VBScript 及其他脚本语言中加以访问。而有些任务只能借助 *dnscmd* 命令行工具实现自动化,这就需要进行繁琐的文本抓取与处理。
+过去，若要通过脚本管理 Windows 域名系统（Domain Name System，DNS），通常需要组合使用 WMI、VBScript 和 `dnscmd` 等工具；部分任务还需要解析命令行输出，自动化过程较为繁琐。
 
-Windows Server 2012 引入了大量 Windows PowerShell cmdlet,用于管理 Windows Server 2008 及更高版本 DNS 服务器上的 DNS。事实上,有了 Windows Server 2012,你几乎可以用 Windows PowerShell 完成 *dnscmd* 所支持的任何任务。要使 DNS 服务器 cmdlet 可用,并获取用于管理 DNS 的 cmdlet 完整列表,可以使用以下命令:
+Windows Server 2012 引入了 `DnsServer` PowerShell 模块，提供用于管理 DNS 区域、资源记录、服务器设置和 DNSSEC 等功能的 cmdlet。具体可用命令取决于管理工作站和目标 DNS 服务器的版本。导入模块并列出相关命令，可以使用：
 
 ```
 Import-Module DnsServer
 Get-Command -Module DnsServer
 ```
 
-此外,*DnsClient* 和 *DnsConfig* PowerShell 模块提供了管理计算机上的 DNS 配置以及解析名称所需的 cmdlet。*Resolve-DnsName* cmdlet 所具备的功能,以往必须使用 *nslookup* 命令行工具才能实现。
+此外，`DnsClient` 模块提供用于管理本机 DNS 客户端设置、查看缓存和执行名称查询的 cmdlet。`Resolve-DnsName` 可查询 A、AAAA、SRV、MX、DNSKEY、RRSIG 等记录类型，其功能与 `nslookup` 有重叠，但返回的是结构化的 PowerShell 对象，便于后续筛选和处理。参见 [Microsoft Learn：DnsServer Module](https://learn.microsoft.com/en-us/powershell/module/dnsserver/) 和 [DnsClient Module](https://learn.microsoft.com/en-us/powershell/module/dnsclient/)。
 
 ### 8.10. 小结
 
