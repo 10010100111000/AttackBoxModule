@@ -2,24 +2,18 @@
 category: Linux Privilege Escalation
 tags:
   - Virtual Host
-  - CMS
   - Code Injection
   - Credential Reuse
   - SSH
   - SUID
-  - Linux Privesc
-summary: 公司的宣传页只是门面。更深入的调查将逐步带你从企业业务系统走进 Linux 主机内部。
+summary: BoardLight 委托你核对客户管理系统、员工账户和系统管理权限。
 level: easy
 lab: boardlight
 ---
 
-# BoardLight
+BoardLight 通过官网介绍咨询业务，由客户管理系统跟进客户需求。网站运营和主机维护由不同人员负责。
 
-BoardLight 的官网提供安全服务介绍和咨询功能。你接受委托，从其公开服务开始检查应用安全与主机权限边界，最终评估普通用户与系统管理权限之间的隔离程度。
-
-**起点：** `http://boardlight.trytopwn.test/`。将此域名映射到当前靶机 IP；实验环境不提供公共 DNS。需要访问后来发现的其他业务域名时，也请在本地 `hosts` 中添加解析。不要使用第三方靶场的原始域名。
-
-提交每个阶段的 Flag。三个阶段共用**同一台机器**，不需要重新启动不同镜像。
+请分别提交客户管理服务、普通系统用户和系统管理员的 Flag。
 
 ~~~quiz
 title: 取得 CRM 服务账户的 Flag
