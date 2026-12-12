@@ -1402,7 +1402,7 @@ C:\> repadmin /replsummary
 
 在当前 Windows Server 管理工具中，可以使用 Active Directory 用户和计算机（ADUC）或 Active Directory 管理中心（ADAC）执行元数据清理。删除域控制器对象时，应明确确认该 DC 已永久脱机、不能再正常降级。受支持的 RSAT 管理工具会自动清理相关元数据。Active Directory 站点和服务中对应的 NTDS Settings 对象及服务器对象也需要检查。
 
-只有在图形管理工具不可用或需要脚本化操作时，才考虑使用 `ntdsutil metadata cleanup`。 不需要把旧版 Windows Server 2003 的逐级菜单操作当作现代环境的默认流程。
+只有在图形管理工具不可用或需要脚本化操作时，才考虑使用 `ntdsutil metadata cleanup`。 不需要把旧版逐级菜单操作当作现代环境的默认流程。
 
 元数据清理完成后，确认旧 DC 不再出现在域控制器列表和站点拓扑中，并检查相关 DNS 记录。若故障 DC 持有 FSMO 角色，还必须按实际情况转移或夺取这些角色。随后重新安装服务器、配置 DNS 客户端指向健康的域 DNS，并将其提升为域控制器。
 
@@ -1612,11 +1612,11 @@ Microsoft 协议规范对这些状态和期限有明确区分，可参阅 [MS-AD
 
 ![Deleted object lifecycle (without Active Directory Recycle Bin)](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663551.webp)
 
-图 18-19. 未启用 Active Directory 回收站时已删除对象的生命周期
+图 18-2. 未启用 Active Directory 回收站时已删除对象的生命周期
 
 ![Deleted object lifecycle with Active Directory Recycle Bin enabled](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663552.webp)
 
-图 18-20. 启用 Active Directory 回收站后的已删除对象生命周期
+图 18-3. 启用 Active Directory 回收站后的已删除对象生命周期
 
 > **注意**：垃圾回收会定期检查达到保留期限的对象并将其清理。它不是对象删除时立即执行的操作。
 
@@ -1792,8 +1792,6 @@ ntdsutil: quit
 恢复时，关键是区分不同目标：单台 DC 故障且其他 DC 健康时，可以重建并重新提升；恢复 DC 本地状态时，通常使用非权威还原，让其重新跟上健康复制伙伴；需要找回已传播删除的对象时，则优先考虑 Active Directory Recycle Bin，必要时才使用权威还原。IFM 是新 DC 部署时减少初始复制流量的方式，不是数据恢复模式。
 
 最后，本章介绍了 FSMO 角色的转移与夺取、可重启的 AD DS、DIT 的在线与脱机维护，以及 DSRM 凭据管理。贯穿这些操作的原则是：先确认恢复目标和数据可信度，再选择范围最小、影响可控的操作，并在完成后验证复制、DNS、SYSVOL 和目录服务状态。
-
----
 
 ---
 
