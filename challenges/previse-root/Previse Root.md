@@ -3,18 +3,14 @@ category: Linux Privilege Escalation
 tags:
   - Sudo
   - PATH Hijacking
-summary: "你已经取得 Previse 的普通主机账户。维护团队希望确认备份操作是否真正受到权限边界保护。"
+summary: Previse 的备份工作由值班人员执行，系统管理权限是否仍受限制？
 level: easy
 lab: previse
 ---
 
-# Previse Root
+Previse 通过文件门户处理账户资料和备份档案。值班人员需要维护服务，但不负责所有系统管理工作。
 
-你已经取得 Previse 的普通主机账户。运维团队允许该账户执行一项系统维护操作，但需要确认维护流程是否会意外扩大账户权限。
-
-请从已有的普通账户开始，完成本机维护功能与权限配置的安全审查。
-
-**目标主机：** 已分配的 Previse Lab 实例
+请按下方五个目标，分别提交账户资料、备份档案、应用服务、普通用户和系统管理员的 Flag。
 
 ~~~quiz
 title: HTTP response status

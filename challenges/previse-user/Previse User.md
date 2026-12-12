@@ -4,18 +4,12 @@ tags:
   - SSH
   - Password Cracking
   - Credential Reuse
-summary: "Previse 的 Web 审查已经完成。现在需要确认站点账户与主机身份之间是否存在不安全的信任关系。"
+summary: 文件门户如何区分站点账户和主机账户？
 level: easy
 lab: previse
 ---
 
-# Previse User
-
-Previse 的文件门户和日志服务已经完成初步审查。请继续检查应用保存的账户信息，以及这些身份在主机服务中的使用方式。
-
-本题包含前置 Web 阶段。请按顺序完成前置 Quiz，再提交主机普通账户阶段的 Flag。
-
-**访问入口：** \`http://previse.trytopwn.test/\`
+Previse 的文件门户提供账户管理和备份服务。请核对账户资料、备份档案、应用处理服务和普通主机用户的权限，分别提交四项 Flag。
 
 ~~~quiz
 title: HTTP response status
