@@ -1,4 +1,4 @@
-name: Photobomb versioned Flags and single-instance command injection E2E
+name: Photobomb versioned Flags and independent Challenge E2E
 
 on:
   pull_request:
@@ -26,7 +26,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  photobomb-single-instance-e2e:
+  photobomb-independent-challenge-e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -127,8 +127,8 @@ jobs:
 
       - name: Run browser acceptance and each Challenge from a fresh target instance
         env:
-          EXPECTED_USER_FLAG: \${{ steps.flags.outputs.user }}
-          EXPECTED_ROOT_FLAG: \${{ steps.flags.outputs.root }}
+          EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
+          EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
         shell: bash
         run: |
           set -euo pipefail
