@@ -1650,7 +1650,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48907548426",
-      "note": "Funnel 0.1.0：提交 9b4e0fb 的工程 CI #48907548440 与网络 E2E #48907548426 已通过，固定发布 Flag、服务启动、网络边界、预期账户认证及数据库取旗均有运行证据。独立候选身份发现仍未覆盖；SSH 隧道为推荐教学路径，不要求排他性。人工验收保持 not_reviewed；后续仅文档修订。详见 reports/funnel/review.md。",
+      "note": "Funnel 0.1.0：提交 9b4e0fb 的工程 CI #48907548440 与网络 E2E #48907548426 已通过，固定发布 Flag、服务启动、网络边界、预期账户认证及数据库取旗均有运行证据。独立候选身份发现仍未覆盖；SSH 隧道为推荐教学路径，不要求排他性。后续仅文档修订。详见 reports/funnel/review.md。",
       "variant_profile": {
         "technology": "vsftpd, OpenSSH, PostgreSQL",
         "initial_discovery": "FTP 邮件/策略",
@@ -2175,7 +2175,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48882541998",
-      "note": "Nibbles 0.1.0 versioned User/Root Flags remain baked into the image and match the Manifest and all four Flag Quiz answers across the three Challenge files. Latest PR #276 read-only E2E #28 passed: genuine Nibbleblog 4.0.3 login, CVE-2015-6967 My Image upload as nibbler, exact User Flag, writable sudo-authorized monitor.sh, UID 0 execution and exact Root Flag. Manual desktop-browser validation remains not_reviewed.",
+      "note": "Nibbles 0.1.0 versioned User/Root Flags remain baked into the image and match the Manifest and all four Flag Quiz answers across the three Challenge files. Latest PR #276 read-only E2E #28 passed: genuine Nibbleblog 4.0.3 login, CVE-2015-6967 My Image upload as nibbler, exact User Flag, writable sudo-authorized monitor.sh, UID 0 execution and exact Root Flag.",
       "variant_profile": {
         "technology": "Apache/PHP, Nibbleblog",
         "initial_discovery": "CMS 插件后台文件上传",
@@ -4669,14 +4669,8 @@
     "automation": "build_startup_health_structure_and_lab_specific_e2e",
     "full_flow": "per_lab_automated_acceptance",
     "automated_exploitation": true,
-    "historical_ci": "retain_original_evidence_without_promoting_manual_status",
-    "manual_statuses": [
-      "not_reviewed",
-      "in_progress",
-      "passed",
-      "failed"
-    ],
-    "release": "manual_acceptance_and_platform_checks_separate_from_ci",
+    "historical_ci": "retain_original_evidence_without_claiming_unrun_checks",
+    "release": "platform_checks_separate_from_ci",
     "pr_approval": "show_exact_diff_and_actual_checks_then_explicit_user_approval",
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
