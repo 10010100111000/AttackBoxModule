@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1250" height="425" viewBox="0 0 1250 425" role="img" aria-labelledby="title desc">
+  <title id="title">Windows 身份验证架构：登录接口、SSPI、LSA 与内核授权</title>
+  <desc id="desc">登录组件和网络应用分别经 LSA 登录接口及 SSPI 使用认证包和安全支持提供程序。安全包与本地 SAM、域认证服务及本地策略协作。登录会话关联访问令牌；资源访问检查需要有效令牌、访问掩码和资源安全描述符。SSPI 安全上下文不等同于内核令牌。</desc>
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#637488"/></marker>
+    <style>
+      text{font-family:system-ui,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#203447}
+      .head{font-size:16px;font-weight:650}.name{font-size:17px;font-weight:650}
+      .detail{font-size:14px;fill:#50657a}.edge{font-size:12.5px;fill:#50657a}
+      .wire{stroke:#637488;stroke-width:1.7;fill:none;stroke-linejoin:round;marker-end:url(#arr)}
+      .assoc{stroke:#8a9bad;stroke-width:1.5;fill:none;stroke-dasharray:5 4}
+      .node{stroke:#b0c1d1;stroke-width:1.2}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1248" height="423" rx="12" fill="#fff" stroke="#dce4eb"/>
+  <rect x="19" y="19" width="1212" height="264" rx="10" fill="#f6f9fc" stroke="#d5e0e9"/>
+  <text x="34" y="43" class="head">用户态 · 登录组件、应用与身份验证服务</text>
+  <rect x="390" y="57" width="479" height="211" rx="9" fill="#eef4fa" stroke="#afc3d8"/>
+  <text x="404" y="80" class="head">LSASS / LSA 及安全包的逻辑职责</text>
+
+  <rect x="34" y="94" width="148" height="60" rx="7" fill="#fff" class="node"/>
+  <text x="108" y="118" class="name" text-anchor="middle">Winlogon</text>
+  <text x="108" y="139" class="detail" text-anchor="middle">LogonUI / 凭据</text>
+  <rect x="231" y="94" width="134" height="60" rx="7" fill="#fff" class="node"/>
+  <text x="298" y="118" class="name" text-anchor="middle">LSA 登录接口</text>
+  <text x="298" y="139" class="detail" text-anchor="middle">LsaLogonUser</text>
+  <path d="M182 124H231" class="wire"/>
+  <path d="M365 124H405" class="wire"/>
+  <rect x="405" y="94" width="225" height="60" rx="7" fill="#e6f0ff" class="node"/>
+  <text x="517.5" y="118" class="name" text-anchor="middle">Authentication Package</text>
+  <text x="517.5" y="139" class="detail" text-anchor="middle">认证数据 / 登录处理</text>
+  <rect x="655" y="94" width="195" height="60" rx="7" fill="#e7f4ed" class="node"/>
+  <text x="752.5" y="118" class="name" text-anchor="middle">Logon Session</text>
+  <text x="752.5" y="139" class="detail" text-anchor="middle">LUID / 登录状态</text>
+  <path d="M630 124H655" class="wire"/>
+
+  <rect x="34" y="193" width="148" height="60" rx="7" fill="#fff" class="node"/>
+  <text x="108" y="217" class="name" text-anchor="middle">网络应用</text>
+  <text x="108" y="238" class="detail" text-anchor="middle">SMB / HTTP 等</text>
+  <rect x="231" y="193" width="134" height="60" rx="7" fill="#fff" class="node"/>
+  <text x="298" y="217" class="name" text-anchor="middle">SSPI</text>
+  <text x="298" y="238" class="detail" text-anchor="middle">安全上下文接口</text>
+  <path d="M182 223H231" class="wire"/>
+  <path d="M365 223H405" class="wire"/>
+  <rect x="405" y="193" width="225" height="60" rx="7" fill="#e6f0ff" class="node"/>
+  <text x="517.5" y="217" class="name" text-anchor="middle">SSP</text>
+  <text x="517.5" y="238" class="detail" text-anchor="middle">Kerberos / NTLM 等</text>
+  <rect x="655" y="193" width="195" height="60" rx="7" fill="#fff" class="node"/>
+  <text x="752.5" y="217" class="name" text-anchor="middle">Security Context</text>
+  <text x="752.5" y="238" class="detail" text-anchor="middle">协议安全状态</text>
+  <path d="M630 223H655" class="wire"/>
+  <path d="M517 154V193" class="assoc"/>
+  <text x="527" y="178" class="edge">可由 SSP/AP 同时实现</text>
+
+  <rect x="906" y="72" width="305" height="86" rx="7" fill="#fff" class="node"/>
+  <text x="1058.5" y="94" class="head" text-anchor="middle">适用的认证依据</text>
+  <text x="1058.5" y="116" class="detail" text-anchor="middle">本地 SAM / 域控制器（KDC 等）</text>
+  <text x="1058.5" y="137" class="detail" text-anchor="middle">本地登录策略</text>
+  <path d="M906 114H880V88H638V105" class="wire"/>
+  <path d="M1000 158V184H638V205" class="wire"/>
+  <rect x="906" y="193" width="305" height="60" rx="7" fill="#fff" class="node"/>
+  <text x="1058.5" y="217" class="name" text-anchor="middle">远端安全服务</text>
+  <text x="1058.5" y="238" class="detail" text-anchor="middle">经应用协议交换认证数据</text>
+  <path d="M850 223H906" class="wire"/>
+
+  <rect x="19" y="295" width="1212" height="111" rx="10" fill="#faf8f2" stroke="#e2d8bb"/>
+  <text x="34" y="319" class="head">内核授权 · 受保护资源</text>
+  <rect x="35" y="337" width="260" height="55" rx="7" fill="#fff" class="node"/>
+  <text x="165" y="359" class="head" text-anchor="middle">请求访问掩码 + 资源安全描述符</text>
+  <text x="165" y="379" class="detail" text-anchor="middle">本次访问 / DACL 等</text>
+  <rect x="405" y="337" width="225" height="55" rx="7" fill="#e7f4ed" class="node"/>
+  <text x="517.5" y="359" class="name" text-anchor="middle">Access Token</text>
+  <text x="517.5" y="379" class="detail" text-anchor="middle">SID / 组属性 / 特权等</text>
+  <rect x="713" y="337" width="228" height="55" rx="7" fill="#fff2d9" class="node"/>
+  <text x="827" y="359" class="name" text-anchor="middle">SRM / Access Check</text>
+  <text x="827" y="379" class="detail" text-anchor="middle">根据有效安全上下文检查</text>
+  <rect x="1011" y="337" width="200" height="55" rx="7" fill="#fff" class="node"/>
+  <text x="1111" y="370" class="name" text-anchor="middle">Granted / Denied</text>
+  <path d="M752 154V165H872V289H570V337" class="wire"/>
+  <text x="689" y="285" class="edge">LSA 构造关联令牌</text>
+  <path d="M752 253V312H600V337" class="wire"/>
+  <text x="624" y="309" class="edge">适用的服务端上下文</text>
+  <path d="M295 364H315V329H695V350H713" class="wire"/>
+  <path d="M630 364H713" class="wire"/>
+  <path d="M941 364H1011" class="wire"/>
+</svg>
