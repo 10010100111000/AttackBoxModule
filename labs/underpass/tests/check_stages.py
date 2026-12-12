@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Underpass stage checks from an isolated, unprivileged network client.
+"""Diagnostic-only post-foothold checks for Underpass.
 
-Each stage starts at the privilege it needs; the tests do not repeat earlier
-reconnaissance or use docker exec, local target files, or runtime Flag injection.
+These helpers isolate SSH User Flag and Mosh Root Flag reachability after the
+foothold is already known. They are not full-chain player acceptance. The
+stage-zero network path is exercised by player_path.py.
 """
 import argparse
 import fcntl
