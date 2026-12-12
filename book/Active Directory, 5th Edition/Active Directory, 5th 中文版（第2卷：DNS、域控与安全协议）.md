@@ -1153,7 +1153,7 @@ RODC 常见的部署场景主要有两种。
 
 在部署 RODC 之前，需要满足几项主要条件。
 
-首先，林功能级别（Forest Functional Level，FFL）至少必须达到 Windows Server 2003。其次，根据 Active Directory 站点链接（Site Link）拓扑，RODC 所在站点需要能够连接到运行 Windows Server 2008 或更高版本的可写域控制器。
+首先，林功能级别（Forest Functional Level，FFL）至少必须达到 Windows Server 2003。部署第一台 RODC 前，还需要完成适用的 `adprep /rodcprep` 准备工作；该操作需要 Enterprise Admins 权限，并且必须能够联系林中相关应用程序分区的 Infrastructure Master。其次，根据 Active Directory 站点链接（Site Link）拓扑，RODC 所在站点需要能够连接到运行 Windows Server 2008 或更高版本的可写域控制器。参见 [Microsoft Learn：AD DS 配置向导 — Preparation Options](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-ds-installation-and-removal-wizard-page-descriptions)。
 
 图 9-18 展示了一个示例拓扑。如果在 Active Directory 站点和服务中启用了“桥接所有站点链接（Bridge all site links）”，RODC 与可写域控制器之间就可以经过多个站点链接。例如，站点 A 中的 RODC 可以连接到站点 C 中的 Windows Server 2008 或更高版本 RWDC。
 
@@ -1163,7 +1163,7 @@ RODC 常见的部署场景主要有两种。
 
 图 9-18. RODC 部署拓扑示例
 
-除了 Active Directory 本身的要求，还应考虑为客户端部署 RODC 兼容性包（RODC Compatibility Pack）。该程序包可以通过 Microsoft 知识库文章 [944043](http://bit.ly/16fQxa1) 下载，文章中也介绍了相关问题。Windows XP、Windows Server 2003 等较早版本的客户端和域控制器可能存在兼容性问题，该程序包可以解决其中一部分问题。本章会在相关位置说明何时可能需要它。
+对于 Windows XP、Windows Server 2003 等旧版客户端或服务器，还可能需要评估历史上的 RODC 兼容性更新（KB 944043）。该更新针对特定旧版系统与 RODC 之间的兼容问题，并不是当前 Windows 客户端部署 RODC 的通用先决条件。只有在仍需支持这些旧平台时，才应根据 Microsoft 知识库文章 [944043](https://support.microsoft.com/help/944043) 判断是否适用。
 
 > **注意**：本章会多次提到 RODC 请求复制某个特定对象的情况。这项功能称为*单对象复制（Replicate Single Object，RSO）*。可以通过修改 RootDSE LDAP 条目的 `replicateSingleObject` 操作属性来启动单对象复制。有关该属性的详细信息，请参阅[此处](http://bit.ly/WUdAEp)。
 
@@ -1346,9 +1346,9 @@ KDC 使用 `krbtgt` 账户派生的密钥加密票据授予票据（TGT）。如
 
 **使用 repadmin 管理缓存密码**
 
-Windows Server 2008 及更高版本附带的 `repadmin` 工具提供了多个开关，用于管理 RODC 的密码缓存。
+Windows Server 2008 及更高版本附带的 `repadmin` 工具提供了多个开关，用于管理 RODC 的密码缓存和 PRP。`repadmin /prp` 应针对可写域控制器运行，而不是直接对 RODC 执行。
 
-可以使用 `/rodcpwdrepl` 开关，指定一个或多个用户或计算机，让 RODC 立即请求复制相应密码。命令语法如下：
+可以使用 `/rodcpwdrepl` 开关，指定一个或多个用户或计算机，让 RODC 向指定的可写 Hub DC 请求复制相应密码。最终是否允许复制，仍由可写 DC 按照 PRP 检查。命令语法如下：
 
 ~~~
 repadmin /rodcpwdrepl <RODC> <Hub DC> <user/computer distinguished name 1> <[user/computer distinguished name 2]...>
@@ -1360,7 +1360,7 @@ repadmin /rodcpwdrepl <RODC> <Hub DC> <user/computer distinguished name 1> <[use
 repadmin /rodcpwdrepl K8DEVRODC01 K8DEVDC01 cn=bdesmond,cn=users,dc=k8dev01,dc=brianlab,dc=local
 ~~~
 
-还可以使用 `repadmin`，将 `msDS-AuthenticatedAtDC` 中的用户和/或计算机移动到 `msDS-RevealOnDemandGroup` 指定的组中。命令语法如下：
+`repadmin /prp move` 可以将 RODC 的 Auth-2 列表（`msDS-AuthenticatedToAccountlist`）中的用户和/或计算机账户移动到指定组，并将该组加入允许列表（`msDS-RevealOnDemandGroup`）。命令语法如下：
 
 ~~~
 repadmin /prp move <RODC> <Group Name>
@@ -1374,7 +1374,7 @@ repadmin /prp move <RODC> <Group Name>
 repadmin /prp move K8DEVRODC01 RODC01-Allow
 ~~~
 
-如果只希望移动用户或计算机，可以分别追加 `/users_only` 或 `/comps_only`。
+如果只希望移动用户或计算机，可以分别追加 `/users_only` 或 `/comps_only`。默认情况下，移动操作完成后会清理 Auth-2 列表；如需保留该列表，可以使用 `/noauth2cleanup`。
 
 本章介绍的其他大多数 PRP 管理任务也可以通过 `repadmin` 完成。运行以下命令可以查看完整的 PRP 参数列表：
 
@@ -1458,7 +1458,7 @@ RODC 收到这些更新后，会将其链式转发给可写域控制器，并请
 
 ##### 复制连接对象
 
-RODC 上的知识一致性检查器（Knowledge Consistency Checker，KCC）会在本地创建连接对象，以满足向 RODC 复制目录数据的需要。这些更改只对该 RODC 本身有用，因此不会从 RODC 复制到其他域控制器。
+RODC 上的知识一致性检查器（Knowledge Consistency Checker，KCC）会在本地创建连接对象，以满足从可写 DC 向 RODC 复制目录数据的需要。这些连接对象属于 RODC 自身的入站复制拓扑，不会作为普通目录更改从 RODC 复制到其他域控制器。
 
 ##### DNS 更新
 
@@ -1702,7 +1702,7 @@ Add-ADDSReadOnlyDomainControllerAccount `
  "COHOVINES\Denied RODC Password Replication Group")
 ```
 
-预创建 RODC 的账户后,作为 Delegated Admins 组的成员,您可以运行带有 -UseExistingAccount 开关的 *Install-ADDSDomainController* cmdlet(或服务器管理器向导)来完成 RODC 的提升。
+预创建 RODC 账户后，`DelegatedAdministratorAccountName` 指定的委派管理员或组成员即可使用 `-UseExistingAccount` 参数运行 `Install-ADDSDomainController`（或使用服务器管理器向导）完成提升。该账户必须具备使用预创建 RODC 账户的相应权限；预暂存并不会让任意域用户都能提升该服务器。
 
 > **注意**：若要在 Windows Server 2012 之前的 Windows 版本中预暂存 RODC 帐户，应改用 Active Directory 用户和计算机。要预暂存该帐户，请在 ADUC 中右键单击 Domain Controllers OU，然后单击“预创建只读域控制器帐户”。
 
