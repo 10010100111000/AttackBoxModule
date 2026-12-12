@@ -1,88 +1,93 @@
 ---
-summary: Active Directory（第5版·第5卷），全面介绍活动目录轻型目录服务（AD LDS）的应用与部署，以及活动目录联合身份验证服务（AD FS）的企业级单点登录、声明式身份与外部信任体系构建。
+summary: 《Active Directory》第5卷介绍 Active Directory 轻型目录服务（AD LDS）和 Active Directory 联合身份验证服务（AD FS），涵盖实例与分区、架构和管理工具、身份联合、SAML、WS-Federation、信赖方信任与声明规则。
 ---
 
-## 第 20 章 活动目录轻型目录服务
+## 第 20 章 Active Directory 轻型目录服务
 
-在微软发布 Windows 2000 Active Directory 后不久，开发人员和管理员便开始寻求一种独立的 Microsoft LDAP 服务，该服务应类似于 Active Directory，但无需承担其额外开销（例如 DNS 和 FRS 要求、组策略( Group Policy )，以及 Kerberos 和旧版 SAM 互操作性等其他域组件）——基本上，就是一种轻量级、易于设置、可随意使用并在需要时轻松拆除的服务。虽然使用 Active Directory 也能实现这一目的，但往往需要额外的清理和配置工作，而且与 LDAP 功能无关的组件可能会受到干扰，导致整个系统出现故障。
+在 Windows 2000 引入 Active Directory 后不久，开发人员和管理员就开始寻找一种独立的 Microsoft LDAP 目录服务。它需要提供与 Active Directory 类似的目录能力，但不必依赖 DNS、FRS、组策略、Kerberos 和旧版 SAM 互操作等域服务组件。换句话说，他们需要的是一种轻量级服务：部署简单，可以按需使用，并且在不再需要时能够轻松移除。
 
-2003 年 11 月，在 Windows Server 2003 Active Directory 发布后不久，微软在 Web 上发布了活动目录应用程序模式( Active Directory Application Mode ,ADAM )V1.0。这正是开发人员和管理员一直期待的产品：Active Directory Lite。ADAM 允许开发人员和管理员在 Windows XP 或 Windows Server 2003 及更高版本的服务器上使用 Active Directory，而无需将本地主机提升为完整的域控制器( Domain Controller ,DC)。唯一的 DNS 要求是解析主机名。没有 FRS，没有 Kerberos，没有组策略，也没有额外的域组件。事实上，ADAM 可以像普通 Windows 应用程序一样良好运行，既能利用任何可用的 Windows 域身份验证或本地计算机身份验证，也能提供完全特定于应用程序的自身身份验证机制。它在域环境中和独立计算机上同样表现出色。
+虽然也可以使用完整的 Active Directory 实现类似用途，但这通常会带来额外的配置和清理工作。更重要的是，与 LDAP 目录功能无关的域组件可能产生干扰，甚至影响整个系统的正常运行。
 
-ADAM 发布后，微软继续对该产品进行投入，从 Windows Server 2003 R2 起，ADAM 开始随 Windows 捆绑提供。在 Windows Server 2008 中，ADAM 被更名为活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS )，并作为服务器角色可从服务器管理器中安装。这一变化显著提升了 AD LDS 作为管理员可用解决方案的可见性。
+2003 年 11 月，也就是 Windows Server 2003 Active Directory 发布后不久，Microsoft 在网上发布了 Active Directory Application Mode（ADAM）V1.0。这正是开发人员和管理员所需要的产品：一个轻量级的 Active Directory。ADAM 允许在 Windows XP、Windows Server 2003 及更高版本的系统上使用 Active Directory 目录服务，而不必将本地主机提升为完整的域控制器（Domain Controller，DC）。它只要求 DNS 能够解析主机名，不需要 FRS、Kerberos、组策略或其他域组件。
 
-由于这种增强的可见性，大小公司(包括微软)都在构建和部署基于 AD LDS 的应用程序。由于 AD LDS 除了在编程上与 Active Directory 兼容之外，没有任何历史遗留要求的包袱，因此默认情况下，它的开箱即用锁定程度要高得多。Active Directory 遵循“默认开启/启用/开放”的理念，而 AD LDS 则遵循“默认关闭/禁用/封闭”的方法。从安全角度来看，这很棒。另一个巨大的好处是，由于它们的相似性，许多经验丰富的 Active Directory 管理员和开发人员将能够快速熟悉 AD LDS，从而促进管理、管理和监控以及应用程序开发。
+实际上，ADAM 可以像普通 Windows 应用程序一样运行。它既可以使用现有的 Windows 域身份验证或本地计算机身份验证，也可以提供完全独立于应用程序的身份验证机制。无论部署在域环境中还是独立计算机上，ADAM 都可以正常工作。
 
-AD LDS 可以适应无数场景，我们可以用一本小书来讨论这些场景。但是，本章仅旨在介绍 AD LDS 工具集。在整个讨论中，我们通常将 Active Directory 轻型目录服务称为 AD LDS，但有时您可能会看到对 ADAM 的引用，即以前的首字母缩略词。
+ADAM 发布后，Microsoft 继续投入资源改进该产品。从 Windows Server 2003 R2 开始，ADAM 随 Windows 一同提供。到了 Windows Server 2008，ADAM 更名为 Active Directory Lightweight Directory Services（AD LDS），并成为可以通过服务器管理器安装的服务器角色。这一变化让管理员更容易发现和采用 AD LDS。
 
-### 20.1. AD LDS 的常见用途
+随着 AD LDS 的普及，越来越多的组织（包括 Microsoft 自身）开始构建和部署基于 AD LDS 的应用程序。AD LDS 在编程接口上与 Active Directory 兼容，但不需要承担传统域环境中的许多历史包袱。因此，它的默认安全配置更加严格：Active Directory 的许多功能默认处于启用或开放状态，而 AD LDS 则倾向于默认关闭或禁用。从安全角度看，这是一项优势。由于两者的目录模型和接口相似，熟悉 Active Directory 的管理员和开发人员也能够较快掌握 AD LDS，从而开展日常管理、监控和应用程序开发工作。
 
-阅读本章时，您会发现 AD LDS 极其灵活。它引入了许多新功能，使您能够实现传统林可能无法完成的用例。为了让您思考 AD LDS 如何帮助您的组织，让我们花点时间讨论几个常见的部署场景。
+AD LDS 的适用场景非常广泛。本章不会逐一讨论所有可能的应用，而是重点介绍 AD LDS 的工具集及其基本用法。下文通常使用 AD LDS 这一名称；在介绍早期版本或历史功能时，也可能会使用它以前的名称 ADAM。
 
-我们经常看到的第一个场景是将 AD LDS 用作管理员和软件开发人员的测试与开发 LDAP 服务器。AD LDS 可以安装在 Windows 7 上，并以与在服务器上相同的方式使用。管理员通常使用 AD LDS 在模拟 Active Directory 的隔离、可丢弃环境中开发和测试架构扩展。您可以从 [microsoft.com](http://bit.ly/10ePC4z) 下载适用于 Windows 7 的 AD LDS。下载并执行该包后，您可以从控制面板访问“程序和功能”，然后单击“打开或关闭 Windows 功能”来安装 AD LDS，并使本章讨论的管理工具在您的工作站上可用。
+### 20.1 AD LDS 的常见用途
 
-您还可以使用 AD LDS 提供一个统一的虚拟目录，将多个受信任域和林中的用户对象抽象为单一视图，供期望所有用户都位于同一位置的应用程序使用。通过使用本章后面讨论的用户代理，您可以为组织中的每个用户创建用户对象，但依赖现有的 Active Directory 域来存储用户密码。由于 AD LDS 可以在单台服务器上安装多次（尽管每个实例侦听不同的端口），您可能可以为每个具有自定义 LDAP 目录需求的应用程序运行一个 AD LDS 实例，而无需大量服务器或昂贵的第三方虚拟目录产品。
+AD LDS 的灵活性使其能够支持许多传统 Active Directory 林不适合承担的场景。下面介绍几种常见的部署方式。
 
-最后，一些应用程序开始利用 AD LDS 作为轻量级、可复制的多主机配置存储/目录。我们知道许多第三方正在这样做，此外还有各种 Microsoft 产品，例如 Exchange Server 和 Forefront Threat Management Gateway。
+一种常见用途是为管理员和软件开发人员提供测试、开发用的 LDAP 服务器。AD LDS 可以安装在 Windows 7 上，其使用方式与安装在 Windows Server 上基本相同。管理员可以在隔离、可随时丢弃的环境中使用 AD LDS，开发和测试 Active Directory 架构扩展，而不必修改生产目录。适用于 Windows 7 的 AD LDS 可以从 [Microsoft 网站](http://bit.ly/10ePC4z) 下载。下载安装包后，可以通过“控制面板”中的“程序和功能”打开“启用或关闭 Windows 功能”，安装 AD LDS，并启用本章将要介绍的管理工具。
+
+另一个用途是构建统一的虚拟目录，将多个受信任域或林中的用户对象整合为一个视图，供希望从单一目录位置查询用户的应用程序使用。借助本章后面介绍的用户代理（User Proxy），可以在 AD LDS 中为组织内的每个用户创建对应对象，同时继续使用现有 Active Directory 域存储用户密码。由于一台服务器可以安装多个 AD LDS 实例（每个实例监听不同的端口），因此可以为具有自定义 LDAP 目录需求的不同应用分别部署实例，而不必为每个应用准备独立服务器，也无需购买昂贵的第三方虚拟目录产品。
+
+此外，一些应用程序还会使用 AD LDS 作为轻量级、支持多主机复制的配置存储或目录服务。采用这种方式的产品既包括第三方应用，也包括 Exchange Server 和 Forefront Threat Management Gateway 等 Microsoft 产品。
+
 
 ### 20.2. AD LDS 术语
 
-本章通篇会用到若干术语。以下是一些简要定义,帮助你理解相关概念:
+本章会反复使用以下术语。先了解它们的含义，有助于理解 AD LDS 的架构及其与 AD DS 的区别。
 
-- **实例( Instance )**
+- **实例（Instance）**
 
-  实例是 AD LDS 在服务器上的单次安装。每台服务器可以安装多个 AD LDS 实例;这些实例将各自独立管理,并使用不同的 LDAP 和 LDAPS 端口。
+  实例是 AD LDS 在服务器上一次独立部署所形成的目录服务。一台服务器可以运行多个 AD LDS 实例，每个实例独立管理，并使用各自的 LDAP 和 LDAPS 监听端口。
 
-- **配置集( Configuration set )**
+- **配置集（Configuration Set）**
 
-  一组相互复制、共享同一架构( Schema )和配置容器( Configuration container )的 AD LDS 实例。组成配置集的各实例之间也可以共享应用程序分区。
+  配置集（Configuration Set）由共享配置命名上下文和架构命名上下文的一组 AD LDS 实例构成。这些实例通过目录复制保持共享配置及架构的一致性；应用程序分区则可以根据需要配置副本集合，并非每个实例都必须保存所有应用程序分区。
 
-- **副本( Replica )**
+- **副本（Replica）**
 
-  属于某个配置集、并与其他 AD LDS 实例进行复制的 AD LDS 实例。
+  副本是配置集内承载相应目录分区并参与复制的实例。配置集中的实例可以分别承载不同的应用程序分区；共享的配置与架构命名上下文仍在配置集内复制。
 
-- **分区/命名上下文( Partition/naming context )**
+- **分区或命名上下文（Partition / Naming Context）**
 
-  以根 DN 命名的唯一命名空间。每个 AD LDS 实例至少有两个分区:配置分区和架构分区。AD LDS 还可以有多个应用程序分区。
+  命名上下文是具有独立根对象 DN 的目录树及复制单位。每个 AD LDS 实例均承载配置命名上下文和架构命名上下文，并可承载零个或多个应用程序命名上下文。
 
-- **应用程序分区( Application partition )**
+- **应用程序分区（Application Partition）**
 
-  一种包含应用程序数据的分区。每个 AD LDS 实例可以有多个应用程序分区。
+  用于存储应用程序数据的目录分区。一个 AD LDS 实例可以包含多个应用程序分区。
 
-- **配置分区( Configuration partition )**
+- **配置分区（Configuration Partition）**
 
-  一种包含实例或配置集配置数据的分区。
+  用于保存实例或配置集的配置数据。
 
-- **架构分区( Schema partition )**
+- **架构分区（Schema Partition）**
 
-  一种包含类和属性定义的分区。
+  用于保存目录对象的类定义和属性定义。
 
-- **可绑定对象( Bindable object )**
+- **可绑定对象（Bindable Object）**
 
-  从某个 `objectClass` 实例化而来的对象,该 `objectClass` 的架构定义中将 `msDS-BindableObject` 列为静态辅助类。最常见的可绑定对象是 `user` 类。此类型的对象由 AD LDS 直接进行身份验证。
+  可绑定对象是其对象类包含 `msDS-BindableObject` 静态辅助类的目录对象，例如导入相应架构后创建的 `user` 对象。AD LDS 可以使用该对象自身的凭据对其进行身份验证，具体还需满足账户状态及密码等要求。
 
-- **可绑定代理对象( Bindable proxy object )**
+- **可绑定代理对象（Bindable Proxy Object）**
 
-  从某个 `objectClass` 实例化而来的对象,该 `objectClass` 的架构定义中将 `msDS-BindProxy` 列为静态辅助类。最常见的可绑定代理对象是 `userProxy` 类。此类型的对象由 AD LDS 通过将身份验证请求代理到 Windows 来进行身份验证。
+  可绑定代理对象的对象类包含 `msDS-BindProxy` 静态辅助类，例如 `userProxy`。此类对象关联一个 Windows 安全主体，并由 Windows 验证相应凭据。AD LDS 仍通过目录中的代理对象和权限配置管理应用目录内的访问。
 
 ### 20.3. AD 与 AD LDS 的区别
 
-AD LDS 与 AD 颇为相似，但显然也存在差异，否则就没有讨论的必要了。本节并非旨在全面罗列所有差异，而是试图提炼出其中的重大变化与常见陷阱。
+AD LDS 与 Active Directory 在许多方面采用了相似的目录服务机制，但二者的用途和实现方式也存在差异。本节不试图穷尽所有差异，而是重点介绍重要的架构区别，以及使用 AD LDS 时容易遇到的问题。
 
 #### 独立应用程序服务
 
-最显著的区别在于，AD LDS 被设置为以独立应用程序服务的形式运行；它并非关键的系统级服务。这意味着 LDAP 功能不再由 *lsass.exe* 进程处理，而是从 *dsamain.exe* 进程运行。其不太明显的优势在于，AD LDS 可以按需停止或启动，而无需重启计算机。这也意味着 AD LDS 可以根据需要进行更新（同样无需重启计算机）。
+AD LDS 的目录服务在独立的 `dsamain.exe` 进程中运行，而不是作为域控制器上的 AD DS 服务在 `lsass.exe` 中运行。因此，可以分别启动和停止各 AD LDS 实例，通常不需要为了重启某个实例而重新启动整台计算机。具体更新是否要求重启仍取决于更新内容。
 
-除了可按命令停止和启动这一优势外，新的服务实现方式还允许你在单台计算机上设置多个 AD LDS 实例，每个实例运行在不同的服务之下。因此，与一台计算机上仅有一个 Active Directory 实例在端口 389 上响应请求不同，你可以在单台计算机上运行多个 AD LDS 实例，监听不同的端口，且每个实例拥有完全不同的架构。
+一台计算机可以运行多个 AD LDS 实例，各实例具有自己的服务、数据文件及 LDAP/LDAPS 端口。独立配置集之间可以使用不同的架构；同一配置集的实例则共享架构。相比之下，一台 AD DS 域控制器只承载一个域的完整域命名上下文，并在标准 LDAP 服务端口上提供相应服务。
 
 #### 可配置的 LDAP 端口
 
-另一个区别是，借助 AD LDS，你实际上可以控制 LDAP 服务所监听的端口。Active Directory 似乎有一些注册表项可供修改以指定端口，但遗憾的是，这不过是个幌子：端口实际上硬编码在二进制文件中，因此你虽然可以在注册表中修改它们，却不会产生任何实际效果。
+AD LDS 还允许管理员实际配置 LDAP 服务的监听端口。传统 Active Directory 中虽然存在看似可用于指定端口的注册表项，但相应的端口在程序中是固定的，修改这些注册表项并不能改变实际监听的端口。
 
 #### 没有 SRV 记录
 
-活动目录轻型目录服务(Active Directory Lightweight Directory Services, AD LDS)不会像 Active Directory 那样在域名系统(Domain Name System, DNS)中注册 SRV 记录；遗憾的是，即使你代表 AD LDS 注册自己的 SRV 记录，也无法让域控制器(Domain Controller, DC)定位 API 调用找到 AD LDS 实例。网络跟踪显示有两个原因。第一个原因是 DC 定位器服务不会查看 SRV 记录的端口字段，所以如果 AD LDS 运行在不同的端口上，DC 定位器服务就无法连接到它。第二个原因是 DC 定位器服务会向主机发送特殊的 用户数据报协议(User Datagram Protocol, UDP) 轻量目录访问协议(Lightweight Directory Access Protocol, LDAP) ping，而 AD LDS 不知道如何响应该请求。当然，这一切都合情合理，因为 AD LDS 不是域控制器，但如果具备该功能，使应用程序利用 AD LDS 更加无缝，那就更好了。
+AD LDS 不属于 AD DS 的域控制器集合，因此不能像域控制器一样通过 DC Locator 完成发现。即使为 AD LDS 手动注册类似的 DNS SRV 记录，也不能使它成为可供 DC Locator 选择的域控制器。原书的网络跟踪指出，域控制器定位涉及针对标准 LDAP 端口的探测及用于判断 DC 属性的 LDAP Ping，而 AD LDS 并不提供完整的域控制器定位功能。应用程序需要配置 AD LDS 实例的服务器地址和端口，或使用适合该服务的发现机制。
 
-AD LDS 可以在 Active Directory 中发布 `serviceConnectionPoint` (服务连接点(Service Connection Point, SCP)) 对象以进行资源定位，而不是使用 SRV 记录。这些对象位于 Active Directory 中，通常发布在安装了该服务的计算机对象下（这是可配置的）。`serviceConnectionPoint` 对象在 `keywords` 和 `serviceBindingInformation` 属性中维护有关 AD LDS 安装的关键信息。这些信息的示例在 示例 20-1 中列出。
+AD LDS 可以在 AD DS 中发布服务连接点（Service Connection Point，SCP）对象，用于提供实例发现信息。SCP 通常位于承载相应服务的计算机对象下，实际位置与发布行为取决于配置。`keywords` 和 `serviceBindingInformation` 等属性可以保存用于识别及连接实例的信息。示例 20-1 展示了相关属性。
 
 
 
@@ -264,13 +269,13 @@ S-v-id1-id2-r1-r2-r3-r4
 
 #### 架构( Schema )
 
-与默认的 Active Directory (AD) 架构相比，默认的活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)架构非常轻量。最初，它仅包含 44 个类和 268 个属性，相当稀疏。Microsoft 随 AD LDS 提供了几个 LDIF 文件，以便你可以扩充架构，从而实例化一些 Microsoft 标准对象，例如 `inetOrgPerson` 和 `user` 对象。进一步扩展架构完全受支持，其过程与扩展 AD 架构类似。
+与 Active Directory 的默认架构相比，AD LDS 的初始架构非常精简，在本书所述版本中仅包含 44 个类和 268 个属性。Microsoft 随 AD LDS 提供了若干 LDIF 文件，用于扩展架构，使其能够创建 `inetOrgPerson`、`user` 等标准对象。AD LDS 也支持进一步自定义架构，扩展过程与 Active Directory 类似。
 
-另一个区别是，使用 AD LDS 时，你可以在单台计算机上拥有多个架构。每个 AD LDS 实例都可以有自己的架构，并且你可以安装多个实例。
+不同配置集的 AD LDS 实例可以使用各自的架构，即使它们运行在同一台物理计算机上。属于同一配置集的实例则共享并复制架构分区，因此不能将其架构视为完全独立。
 
 #### 服务帐户( Service Account )
 
-AD 在域控制器( Domain Controller ,DC)上以 Local System 身份在 LSASS 进程中运行。AD LDS 服务以 *NT Authority\Network Service* 身份运行，或者你可以指定任何普通的 Windows 用户 ID。
+AD DS 在域控制器上的 LSASS 进程中运行，使用 Local System 安全上下文。AD LDS 实例则以独立 Windows 服务运行，通常可以使用 Network Service 或安装时指定的 Windows 服务账户。服务账户必须满足实例运行、复制及资源访问所需的权限条件。
 
 #### 配置/架构分区名称( Configuration/Schema Partition Names )
 
@@ -282,21 +287,25 @@ CN=Configuration,CN={E28AE3C2-1228-4F6B-917C-56B9757DB796}
 
 #### 默认目录安全设置( Default Directory Security )
 
-Active Directory 中的默认安全设置极为开放。默认情况下，来自该域或任何受信任域的任何用户都可以查看大多数对象的大多数属性。对 AD 进行锁定加固的尝试可能会令人沮丧、困惑，并导致应用程序无法正常工作。AD LDS 则完全相反。默认情况下，除架构外，普通用户没有任何读取权限。应用程序分区上定义的唯一访问控制项( Access Control Entry ,ACE)是：Readers 组的读取权限、Administrators 组的完全控制权限，以及用于副本的 Instances 组执行复制所需的最低权限。
+AD DS 为正常的域服务和应用兼容性提供了较广泛的默认目录读取权限，但机密属性及受保护对象仍具有相应的权限限制。AD LDS 的应用程序分区通常采用更明确的默认授权模型：Readers 组获得读取权限，Administrators 组获得管理权限，Instances 组具有实例复制所需权限。实际访问范围仍由对象安全描述符、所属角色及具体架构的默认权限决定。
 
 #### 用户主体名称( User Principal Name ,UPN )
 
-Active Directory 的用户主体名称遵循 RFC 822 电子邮件地址格式规则。AD LDS 没有这种限制；不必使用 *joe@mycorp.com*，只需使用 *joe* 作为 UPN 即可。虽然 Active Directory 不强制 `userPrincipalName` 值的唯一性，但 AD LDS 实际上会强制实施这种唯一性。
+AD DS 中的用户主体名称（UPN）通常采用 `user@suffix` 的形式；AD LDS 的 UPN 可以采用更灵活的名称，例如 `joe`。原书指出 AD LDS 已经具有 UPN 唯一性检查。需要区分版本：Windows Server 2012 R2 及后续受支持的 AD DS 实现也引入了林范围的 UPN/SPN 唯一性约束，具体行为还受版本、复制及目录配置影响。参见 [Microsoft 的 UPN 和 SPN 唯一性说明](https://learn.microsoft.com/windows-server/identity/ad-ds/manage/component-updates/spn-and-upn-uniqueness)。
 
 #### 身份验证
 
-在身份验证方面，有几处差异必须说明。首先是好消息：您不再受限于可绑定的对象类型。只要对象派生自架构定义中包含 `msDS-BindableObject` 辅助类的类，并且为 `unicodePwd` 设置了有效密码值，任何对象都可用于绑定。
+AD LDS 支持自身的目录安全主体及 Windows 安全主体。对于 AD LDS 自身的可绑定对象，只要架构类具有相应的可绑定辅助类，并满足有效密码与账户状态等条件，就可以通过受支持的 LDAP Bind 机制验证其身份。
 
-下一处差异是，活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)可绑定对象只能使用简单绑定或摘要身份验证。这意味着，如果要对 AD LDS 用户或其他 AD LDS 可绑定对象进行安全绑定，而又不使用摘要身份验证，则必须设置证书并使用 SSL 加密通信通道。若要在没有 SSL 的情况下使用安全身份验证，必须对 Windows 本地用户或域用户使用简单身份验证和安全层( Simple Authentication and Security Layer ,SASL)绑定。默认情况下，AD LDS 用户可以通过标准 LDAP 端口，使用明文简单绑定进行身份验证。您可以在配置分区中对象 `CN=Directory Service,CN=Windows NT,CN=Services,CN=`*<Instance GUID>* 的 `msDS-Other-Settings` 属性中设置 `RequireSecureSimpleBind=1`，以覆盖此默认行为并强制要求 SSL。
+AD LDS 自身的可绑定对象可使用 LDAP 简单绑定以及原书所述版本支持的摘要身份验证机制。简单绑定携带的密码需要由 TLS 等保密机制保护，不能因为连接的是目录服务就认为凭据天然受到加密。Windows 本地或域账户则可以通过受支持的 SASL 机制进行认证。AD LDS 的 `RequireSecureSimpleBind` 设置用于限制自身安全主体的非保密简单绑定；根据 MS-ADTS，未显式设置时默认为 0，生产环境应要求保密连接。此设置与代理绑定的安全要求相互独立。
 
-这里要说明的最后一处差异是绑定重定向。AD LDS 允许您配置一个可绑定代理对象，将其链接到 Windows 用户。用户可以对 AD LDS 使用简单绑定，随后 AD LDS 会以安全方式将身份验证请求代理到 Windows。当应用程序无法直接使用 Windows 安全主体，或者您希望伪装后端 Windows 帐户时，可以使用此方式。可绑定代理还会将密码更改代理回 AD。
+绑定重定向（Bind Redirection）允许可绑定代理对象关联 Windows 用户的安全身份。客户端使用 AD LDS 中代理对象的名称及相应 Windows 凭据进行简单绑定，AD LDS 将凭据验证交给 Windows；验证成功后，再按照代理对象的目录身份及配置决定访问权限。原书同时介绍了代理密码更改的相关能力。
 
-与 AD LDS 用户简单绑定身份验证不同，对 `userProxy` 对象使用简单绑定时，默认要求 SSL 连接。可以通过在前面所述的 CN=`Directory Service` 对象的 `msDS-Other-Settings` 属性中设置 `RequireSecureProxyBind=0` 来覆盖此默认行为。
+代理绑定与 AD LDS 自身账户的简单绑定采用独立的保密要求。根据 MS-ADTS，`RequireSecureProxyBind` 未显式设置时默认为 1，即代理简单绑定必须使用满足要求的保密连接。实际部署应保持这一安全要求，不应为解决证书或客户端兼容性问题而直接关闭保护。参见 [MS-ADTS：LDAP 可配置设置](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/41cbdb2c-eab1-45b0-8236-ae777b1c5406)。
+
+![AD LDS：三种身份来源](./image/diagrams/ad-lds-bind-identities.svg)
+
+*补充示意图：区分自身目录账户、Windows 安全主体和 Bind Proxy。凭据验证与目录对象授权属于不同阶段；实际绑定机制依配置而定。*
 
 #### 配置分区中的用户
 
@@ -661,21 +670,21 @@ LDP 是一款图形用户界面( Graphical User Interface ,GUI)工具,用于浏�
 
 ### 20.6. AD LDS 架构
 
-如前所述，初始的活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)架构只是完整 Active Directory 架构的一小部分。不过，你可以像在 Active Directory 中一样扩展架构，因此如果需要，可以完全扩展架构，使其与 AD 架构相同。因此，AD LDS 是测试你希望在 Active Directory 中进行的架构修改的理想场所。由于扩展的工作方式完全相同，并且你可以快速销毁和重新创建 AD LDS 实例，这意味着你可以快速测试新的扩展，不断更改定义，直到获得完全符合需求的结果。你甚至可以在同一台计算机上同时运行多个实例，每个实例使用不同版本的架构，以便轻松进行比较和对比。有关使用架构、AD 和 AD LDS 的详细信息，请参阅第 5 章和第 17 章。
+前面已经介绍过，AD LDS 的初始架构只包含完整 Active Directory 架构中的一小部分内容。不过，AD LDS 支持与 Active Directory 类似的架构扩展机制，因此可以根据需要扩充类和属性的定义，使其接近所需的 AD 架构。这也使 AD LDS 成为测试 Active Directory 架构变更的理想环境。由于架构扩展的工作方式相似，而且可以快速删除并重新创建 AD LDS 实例，管理员便能反复测试新的定义，直到它们满足实际需求。还可以在一台计算机上同时运行多个实例，让它们使用不同版本的架构，以便直接比较测试结果。有关 AD 和 AD LDS 架构的更多内容，请参阅第 5 章和第 17 章。
 
 #### 默认安全描述符
 
-与 Active Directory 架构中的情况截然不同，基础 AD LDS 架构的 `classSchema` 对象没有在其 `defaultSecurityDescriptor` 属性中定义任何访问控制项( Access Control Entries ,ACE)。这会导致创建的对象没有任何显式 ACE，除非在创建对象时指定了包含显式 ACE 的安全描述符。这样做的明显好处是，你的所有默认安全设置都基于继承的 ACE。正如你在第 16 章讨论 Active Directory 安全性时会回想起的那样，这使得配置委派变得容易得多。尽管对于添加到 AD LDS 的任何类，并不要求你遵循此模型，但*强烈*建议你这样做。除非有非常充分的理由，否则不应偏离此做法。
+与 Active Directory 的默认架构不同，AD LDS 基础架构中的 `classSchema` 对象不会在 `defaultSecurityDescriptor` 属性中预先定义访问控制项（Access Control Entry，ACE）。因此，除非创建目录对象时显式提供了包含 ACE 的安全描述符，否则新对象不会具有来自类默认安全描述符的显式 ACE。这样，默认访问控制主要依赖继承的 ACE。如第 16 章介绍 Active Directory 安全机制时所述，采用这种方式可以简化权限委派的设计与管理。虽然 AD LDS 不要求新增类必须遵循这一模型，但作者强烈建议沿用这种方式，除非存在充分理由需要采用其他设计。
 
 #### 可绑定对象与可绑定代理对象
 
-如前所述,导入到 AD LDS 中的任何 `objectClass` 都可以配置为允许在 AD LDS 中执行绑定功能。绑定功能分为两种类型,分别由可绑定对象和可绑定代理对象实现。*可绑定对象*( bindable object )是由 AD LDS 直接进行身份验证的对象。可绑定对象(例如用户)会在 AD LDS 数据库中存储密码。*可绑定代理对象*( bindable proxy object )实际上是由 Windows 进行身份验证的对象。AD LDS 只是将身份验证请求代理到 Windows;`userProxy` 即为一例。
+如前所述，可以为导入 AD LDS 的对象类定义相应的绑定功能。支持绑定的对象分为两类：可绑定对象和可绑定代理对象。*可绑定对象（Bindable Object）*由 AD LDS 直接进行身份验证，其凭据数据存储在 AD LDS 数据库中，例如 `user` 对象。*可绑定代理对象（Bindable Proxy Object）*则由 Windows 实际验证身份，AD LDS 仅负责代理身份验证请求，`userProxy` 对象就是一个例子。
 
 若要实例化给定 `objectClass` 的可绑定对象或可绑定代理对象,必须将 `msDS-BindableObject` 或 `msDS-BindProxy` 类静态关联为给定 `objectClass` 的辅助类。如果同时将这两个类关联到给定 `objectClass`,则 `msDS-BindableObject` 优先。
 
 
 
-> **注意**：无法将现有的 `classSchema` 对象配置为具有其中任一辅助类;必须在 AD LDS 架构中最初定义该类时指定这些类。此限制是由于无法向现有的类定义添加强制属性。
+> **注意**：不能在已有的 `classSchema` 对象上事后添加上述辅助类；必须在最初定义对象类时指定。这一限制是因为不能向已有的类定义添加此处所需的必需属性。
 
 ### 20.7. 使用 AD LDS
 
@@ -1213,21 +1222,23 @@ AD LDS 是一款极为出色的产品，无疑将在企业环境中为微软及�
 
 ---
 
-## 第 21 章 活动目录联合身份验证服务
+## 第 21 章 Active Directory 联合身份验证服务
 
-随着服务从企业数据中心迁移到“云”中托管的外部平台，对扩展身份验证机制的需求已发生重大演变。微软对此的解决方案是活动目录联合身份验证服务( Active Directory Federation Services ,ADFS )。ADFS 是一项带有 Active Directory 品牌的独立服务，因此自然期望 Active Directory 管理员能够部署和管理 ADFS。
+随着应用程序由企业内部数据中心扩展到合作伙伴及外部托管平台，传统域登录不再适用于所有访问场景。Active Directory Federation Services（AD FS）是 Microsoft 提供的联合身份验证服务，可以在预先配置的信任关系下向其他应用或组织提供身份声明。AD FS 是独立的服务器角色，不等同于 AD DS。本章讨论的是原书出版时的产品版本与部署方式。
 
 实际上，ADFS 本身就是一个独立的专业技能领域，因此我们将在本章中借此机会介绍该服务，并讨论部署和配置的基本知识。如果你曾经做过任何 Web 开发，你可能会发现 ADFS 及身份联合的许多概念对你来说远比那些纯粹基础设施背景的人更为熟悉。
 
 毫无疑问，无论哪种情况，你都会发现身份联合的许多基本概念与 Active Directory 早期（甚至更早的 NT 域时期）就已存在的概念惊人地相似。如果你探索联合身份领域，你会发现这个领域非常拥挤，众多供应商都有解决此问题的方案。从根本上说，其中许多方案在功能上非常相似。我们将在本章中仅讨论 ADFS，但所讨论的许多概念广泛适用于整个市场。
 
-### 21.1. 联合身份简介
+### 21.1 联合身份简介
 
-从根本上说，身份联合的核心思想是，一方（*身份提供方* ( Identity Provider ,IdP)，或 IdP）能够向另一方（*信赖方* ( Relying Party ,RP)，或 RP）断言用户就是她所声称的那个人，而双方之间仅需建立一种轻量级的信任关系。在此描述中，“信任”一词非常重要，因为 RP 无法真正知晓 IdP 提供的答案是否完全属实。
+身份联合（Identity Federation）的核心思想是：一方（*身份提供方*，Identity Provider，IdP）能够向另一方（*信赖方*，Relying Party，RP）证明用户的身份，而双方只需要建立一种相对简单的信任关系。
 
-为了让这个例子不那么抽象，请考虑这样一个场景：某组织（Coho Vineyard）将其员工薪资处理外包给第三方（Fabrikam Payroll）。为了让员工能够在线访问其薪资和税务信息，他们需要一种登录 Fabrikam Payroll 网站的方式，该网站托管在 Fabrikam 的数据中心。
+信任是身份联合的基础。信赖方需要建立对身份提供方的信任配置，并在接收令牌时验证签名、签发者、预期接收方、有效期以及协议要求的其他约束。签名正确只说明令牌在相关密钥下可以得到验证，并不单独保证该令牌适用于当前应用或当前请求。
 
-图 21-1 概述了此场景。在 图 21-1 中，用户存在于 Coho Vineyard 的 Active Directory 中。Coho Vineyard 部署了 ADFS 环境，并且在此案例中是身份提供方。Coho Vineyard 和 Fabrikam Payroll 共同建立了一个*联合信任* ( Federation Trust )。在此案例中，Fabrikam Payroll 网站是信赖方。
+为了让这个概念更具体，可以考虑以下场景：某组织 Coho Vineyard 将员工薪资处理外包给第三方 Fabrikam Payroll。员工需要通过 Web 网站查看自己的薪资和税务信息，而该网站由 Fabrikam 托管。
+
+图 21-1 展示了这一场景。用户账户保存在 Coho Vineyard 的 Active Directory 中。Coho Vineyard 部署了 ADFS 环境，并在本例中充当身份提供方。Coho Vineyard 与 Fabrikam Payroll 建立了*联合信任（Federation Trust）*；Fabrikam Payroll 网站则是信赖方。
 
 ![Federation overview](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663582.webp)
 
@@ -1235,69 +1246,65 @@ AD LDS 是一款极为出色的产品，无疑将在企业环境中为微软及�
 
 #### 工作原理
 
-归根结底，在身份联合( Identity Federation )场景中，合作伙伴之间交互时会用到几种协议。无论走到哪里，你遇到的很可能都是安全断言标记语言( Security Assertion Markup Language ,SAML，读作“sam-il”)或 WS-Federation(通常缩写为 WS-Fed)。
+在联合身份验证场景中，合作伙伴之间需要通过协议交换身份信息。最常见的两种协议是安全断言标记语言（Security Assertion Markup Language，SAML，读作“sam-il”）和 WS-Federation（通常简称 WS-Fed）。
 
-对于 SAML 和 WS-Fed 而言，其工作原理在概念语义上是相同的，区别只在于数据的格式。在两种情况下，身份提供程序( Identity Provider ,IdP )都会生成一段可扩展标记语言( Extensible Markup Language ,XML)片段，其中包含一系列关于该用户的*声明*( Claim )。声明本质上就是属性/值对，常见的示例包括用户名、电子邮件地址、员工编号等数据点。这一组声明连同 XML 中的辅助数据，共同构成了用户用于访问依赖方( Relying Party ,RP )的*令牌*( Token )。RP 使用令牌中的声明对用户进行授权，并在应用程序中提供必要的功能。
+SAML 和 WS-Federation 都可用于基于令牌的联合身份验证，但协议职责、消息封装及交互方式并不完全相同。SAML 定义断言及相应协议和绑定；WS-Federation 定义联合交互机制，并可使用 SAML 等形式的安全令牌。因此不能简单将两者区分为两种互不相关的令牌数据格式。原书以下以 XML 安全令牌为例解释声明的处理过程。
 
-为了保证令牌确由 IdP 签发且未被篡改，IdP 会使用其*令牌签名证书*( token signing certificate )对 XML 进行数字签名。RP 持有 IdP 令牌签名证书公钥的副本。当 RP 收到来自 IdP 的令牌时，会使用该公钥确认令牌是否有效。
+声明（Claim）是关于安全主体或认证上下文的一项陈述，例如账户标识、电子邮件地址、员工编号或认证方式。声明与签发者、有效期、接收方限制等信息一起构成安全令牌中的内容。应用程序在接受令牌后，可以依据其中可信的声明及本地授权规则决定用户能够使用哪些功能。
 
-讨论了 IdP 签发的令牌之后，下面来看一个端到端示例：用户希望访问 Fabrikam Payroll 网站，如图 21-2 所示。
+令牌签名用于保护令牌内容的完整性，并使信赖方验证签发者是否掌握受信任的签名密钥。IdP 使用令牌签名证书对应的私钥签署令牌，RP 使用受信任的公钥进行验证。实际令牌验证还包括签发者、接收方、时效等约束检查。数字签名不等于加密令牌内容，也不等于 TLS 传输保护。
 
-
-
+下面通过一个完整流程说明用户如何访问 Fabrikam Payroll 网站，流程如图 21-2 所示。
 
 ![Federated application access workflow](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663583.webp)
 
-
 图 21-2. 联合应用程序访问工作流
 
-在此场景中，用户访问 Fabrikam Payroll 网站需要经过以下步骤：
+在这个场景中，用户需要经过以下步骤才能访问 Fabrikam Payroll：
 
-1. 用户使用自己的 Web 浏览器访问 Fabrikam Payroll 网站，将浏览器指向该站点。在 Fabrikam Payroll 网站上，用户尝试登录，应用程序发现该用户必须通过联合身份验证方式登录。
+1. 用户通过 Web 浏览器访问 Fabrikam Payroll 网站，并尝试登录。应用程序发现该用户需要通过联合身份验证登录。
+2. 网站向浏览器返回 HTTP 重定向，要求浏览器访问 Fabrikam Federation 服务的 URL，以启动身份验证。
+3. 浏览器访问 Fabrikam Federation 服务。
+   
+   > **注意**：Fabrikam Federation 服务可以是 ADFS，也可以是市场上其他联合身份验证产品。
 
-2. 网站向用户的浏览器发出 HTTP 重定向，指示其访问 Fabrikam Federation 服务 URL 进行身份验证。
+4. Fabrikam Federation 服务查找 Coho Vineyard 身份提供方的 URL，并再次向浏览器返回 HTTP 重定向。
+5. 浏览器访问 Coho Vineyard 的 ADFS 服务器。
+6. 用户向 Coho Vineyard 的 ADFS 服务器完成身份验证。ADFS 服务器生成一个由自身令牌签名证书签名的令牌，然后向浏览器返回 HTTP 重定向，将其引导回 Fabrikam Federation 服务。
+7. 浏览器将 Coho Vineyard ADFS 签发的令牌提交给 Fabrikam Federation 服务。
+8. Fabrikam Federation 服务验证该令牌，并为用户签发一个新的令牌。新令牌使用 Fabrikam 自己的令牌签名证书签名。随后，Fabrikam Federation 服务再次向浏览器返回 HTTP 重定向，将其引导回 Fabrikam Payroll 网站。
+9. 浏览器访问 Fabrikam Payroll，并提交由 Fabrikam Federation 服务签发的新令牌。网站验证令牌、完成授权，然后允许用户访问应用程序。
 
-3. 用户的浏览器访问 Fabrikam Federation 服务。
+看到这里，你可能会疑惑：为什么流程中需要这么多次重定向和往返？这种设计是否会影响效率？实际上，这一流程运行得相当顺畅，也不会像表面看起来那样低效。关键在于理解其中的信任关系。
 
-   > **注意**：Fabrikam Federation 服务可以是 ADFS 环境，也可以是市面上众多其他联合产品中的任意一种。
+首先，为什么在步骤 2 中，Fabrikam Payroll 网站不直接将用户重定向到 Coho Vineyard 的 ADFS，而是先重定向到 Fabrikam Federation 服务？
 
-4. Fabrikam Federation 服务查找 Coho Vineyard IdP 的 URL，并向用户的浏览器发出 HTTP 重定向。
+原因在于联合身份验证的信任模型。一个网站或普通应用程序通常只与一个联合身份验证服务建立信任；而联合身份验证服务本身则可以信任多个身份提供方。由于 Fabrikam Payroll 服务于许多客户，它只需要信任 Fabrikam 自己的 Federation 服务。Fabrikam Federation 服务再分别与每个客户的身份提供方建立信任，例如 Coho Vineyard 的 ADFS。
 
-5. 用户的浏览器访问 Coho Vineyard ADFS 服务器。
+> **注意**：在某些场景中，网站或应用程序本身也可以充当联合身份验证服务。此时，客户的 AD FS 与 RP 网站之间会直接建立信任关系。这样可以减少重定向次数，流程也会更简单，但基本工作原理相同。
 
-6. 用户向 Active Directory 联合身份验证服务( Active Directory Federation Services ,ADFS )服务器进行身份验证,并收到一个由 ADFS 服务器令牌签名证书签名的令牌。ADFS 服务器向用户浏览器发出 HTTP 重定向,将其引导回 Fabrikam 联合身份验证服务。
+理解这一点后，就能解释为什么用户需要与 Fabrikam Federation 服务进行两次交互。在步骤 6 中，用户收到的是由 Coho Vineyard AD FS 签名的令牌。由于 Coho Vineyard 与 Fabrikam Payroll 之间的信任关系建立在两个联合身份验证服务之间，用户必须在步骤 7 中将该令牌提交给 Fabrikam Federation 服务。Fabrikam Federation 服务验证令牌后，在步骤 8 中签发一个由 Fabrikam 自己的证书签名的新令牌。
 
-7. 用户浏览器将该令牌提交给 Fabrikam 联合身份验证服务。
+Fabrikam Payroll 应用程序只信任 Fabrikam Federation 服务。如果用户直接提交由 Coho Vineyard AD FS 签名的令牌，网站就无法根据它所建立的信任关系验证该令牌。
 
-8. Fabrikam 联合身份验证服务验证该令牌,然后为用户签发一个用于 Fabrikam Payroll 网站的新令牌,该令牌由 Fabrikam 的令牌签名证书签名。最后,Fabrikam 联合身份验证服务向用户浏览器发出 HTTP 重定向,将其指回 Fabrikam Payroll 网站。
-
-9. 用户访问 Fabrikam Payroll 网站,并提交由 Fabrikam 联合身份验证服务签发的令牌。网站验证该令牌,对用户进行授权,并授予其访问应用程序的权限。
-
-您可能会想:存在如此多的重定向和往返过程,这一切究竟怎能正常工作?效率又从何谈起?也许出乎意料的是,该流程运行得非常好,而且相当高效。此处描述的流程中,有几点可能不会一眼看明白。
-
-第一点是步骤 2。为什么 Fabrikam Payroll 网站将用户重定向到 Fabrikam 联合身份验证服务,而不是直接重定向到 Coho Vineyard 的 ADFS 服务?答案在于为联合身份构建应用程序的语义。Figure 21-2 中涉及两个信任关系( Trust Relationship )。就网站或一般应用程序而言,应用程序只能信任一个联合身份验证服务。但联合身份验证服务却可以信任许多其他身份提供程序( Identity Provider ,IdP )。由于众多客户都在使用 Fabrikam Payroll 网站,该网站与 Fabrikam 的联合身份验证服务建立了信任,而 Fabrikam 的联合身份验证服务又转而信任每个客户(Coho Vineyard 等)。
-
-> **注意**：在某些情况下，网站或应用程序本身也充当联合身份验证服务( Federation Service )。在这种情况下，信任关系将直接存在于客户的 Active Directory 联合身份验证服务( Active Directory Federation Services ,AD FS )服务器与信赖方( Relying Party ,RP )网站之间。这减少了几次跳转，也稍微简单一些，但在功能上是相同的。
-
-了解这一点后，可能就更容易理解为什么我们需要与 Fabrikam 联合身份验证服务进行两次往返。在第 6 步中，用户会收到一个由 Coho Vineyard 的 AD FS 服务器签名的令牌( Token )。由于 Coho Vineyard 与 Fabrikam Payroll 之间的信任关系建立在联合身份验证服务之间，用户必须将该已签名令牌再出示给 Fabrikam 的联合身份验证服务(第 7 步)。然后，Fabrikam 的联合身份验证服务将验证该令牌；如果一切检查无误，它将颁发一个使用 Fabrikam 证书签名的*新*令牌(第 8 步)。由于 Fabrikam Payroll 应用程序只信任 Fabrikam 的联合身份验证服务，如果该令牌由 Coho Vineyard 的 AD FS 服务器签名，网站将无法验证它。
-
-在继续之前，我们留给你一个可供对比的思考素材。如果你是 Active Directory 管理员，无疑熟悉 Kerberos(第 10 章)。正如我们刚才所讨论的，身份联合( Identity Federation )的工作原理与 Kerberos 非常相似。从功能上讲，你可以将身份提供程序( Identity Provider ,IdP )视为域控制器( Domain Controller ,DC )，将 RP 视为应用程序或服务器(例如，文件服务器)。当用户访问该文件服务器时，她必须向文件服务器出示服务票证( Service Ticket )，也就是联合令牌，才能访问该服务。服务票证使用服务的密钥加密，以确保其不被篡改(类似于对来自联合身份验证服务的令牌进行签名)。
+在继续之前，可以将身份联合与 Kerberos（第 10 章）进行对比。对于 Active Directory 管理员来说，这种类比可能更容易理解。从功能上看，可以将 IdP 理解为域控制器（Domain Controller，DC），将 RP 理解为应用程序或服务器，例如文件服务器。用户访问文件服务器时，需要向服务器出示服务票据（Service Ticket）；在联合身份验证中，与之对应的就是联合令牌。服务票据使用服务密钥加密，而联合令牌则由 IdP 的令牌签名证书签名。两者都用于让服务验证用户身份及相关信息。
 
 #### SAML
 
-安全断言标记语言( Security Assertion Markup Language ,SAML )2.0 是在不同环境间传递联合令牌的两大主要竞争标准之一。在美国,你会发现 SAML 在教育和政府部门中极为普遍;它也被许多第三方应用程序和云服务所采用。对于外部云服务而言,支持 SAML 是与潜在客户实现广泛兼容性的合乎逻辑的选择。
+安全断言标记语言（Security Assertion Markup Language，SAML）2.0 是用于在不同环境之间传递联合令牌的两大主要标准之一。
 
-你可以在 [Wikipedia](http://bit.ly/10BZpD0) 上了解到不少关于 SAML 的知识,这或许出乎你的意料。我们还发现白皮书[《How to Study and Learn SAML》](http://bit.ly/10BZt5M)也非常有帮助。最后,SAML 的规范也[可以在线获取](http://bit.ly/YY7zra)。
+在美国，SAML 在教育和政府部门中较为常见；许多第三方应用程序和云服务也支持 SAML。对于面向外部客户的云服务来说，支持 SAML 有助于兼容不同客户的身份提供方。
 
-在阅读 SAML 相关文档时,你可能会注意到这些文档会大篇幅讨论*断言*( assertion )这一术语。在 SAML 中,断言在功能上等同于本章所使用的“令牌”( token )一词。
+可以通过 [Wikipedia](http://bit.ly/10BZpD0) 了解 SAML 的基本概念。白皮书 [How to Study and Learn SAML](http://bit.ly/10BZt5M) 也提供了有帮助的介绍。SAML 规范可以[在线查阅](http://bit.ly/YY7zra)。
 
-
+阅读 SAML 文档时，你会经常遇到*断言（Assertion）*这个术语。在 SAML 中，断言在功能上对应本章使用的“令牌”概念。
 
 #### WS-Federation
 
-WS-Federation 是微软在其应用程序和软件开发工具包( Software Development Kit ,SDK )中选择采用的协议。事实上,第一版 ADFS 只会使用 WS-Federation。这一问题极大地影响了 ADFS 的采用,因为如果没有能够在 SAML 和 WS-Fed 之间进行转换的服务,大部分市场都将无法触及。
+WS-Federation 是 Microsoft 在其应用程序和软件开发工具包（Software Development Kit，SDK）中采用的协议。第一版 ADFS 只支持 WS-Federation。这在一定程度上限制了 ADFS 的普及，因为如果没有能够在 SAML 和 WS-Fed 之间转换的服务，就无法覆盖许多采用 SAML 的应用程序和服务。
 
-如果你与使用 Windows 标识基础( Windows Identity Foundation ,WIF )或 .NET 4.5 Framework 中包含的类来构建 .NET 应用程序的开发人员合作,那么这些应用程序在与标识提供者( Identity Provider ,IdP )交互时通常会使用 WS-Fed。
+如果你与使用 Windows Identity Foundation（WIF）或 .NET Framework 4.5 中相关类库的开发人员合作，会发现他们构建的 .NET 应用程序通常会使用 WS-Fed 与身份提供方交互。
+
 
 ### 21.2. 了解活动目录联合身份验证服务( Active Directory Federation Services ,ADFS)组件
 
@@ -1305,25 +1312,25 @@ WS-Federation 是微软在其应用程序和软件开发工具包( Software Deve
 
 #### 配置数据库
 
-开始部署活动目录联合身份验证服务( Active Directory Federation Services ,ADFS)之前，首先需要决定将 ADFS 配置存储在何处。ADFS 可以将配置存储在两个位置：复制到每个联合服务器( Federation Server )的 Windows 内部数据库( Windows Internal Database ,WID)实例，或共享的 SQL Server 环境。
+AD FS 联合服务需要配置数据库保存信任关系、规则和服务配置。可以选择 Windows Internal Database（WID），在联合服务器之间复制配置；也可以选择由各联合服务器共享的 SQL Server 数据库。两种方式在写入模型、容量、可用性设计及协议功能支持方面存在差异。
 
-两种选项各有优缺点。WID 数据库部署极其简单(WID 随 Windows 一起提供)，且没有额外的许可成本。WID 还消除了分布式 ADFS 环境中的单点故障。使用 WID 时，每个联合服务器都包含配置数据库( Configuration Database )的副本。其中一个联合服务器(通常是部署的第一个联合服务器)被指定为“主”服务器。所有配置更改都在主服务器上进行，并且每五分钟将这些更改复制到所有“辅助”联合服务器。
+WID 随 Windows 提供，部署时通常不需要单独购买 SQL Server 许可。在 WID 服务器场中，各联合服务器拥有本地配置数据库副本，其中主联合服务器负责配置写入，其余服务器定期拉取配置更新。这样可以使辅助服务器在主服务器暂时不可用时继续根据现有配置提供相应服务，但配置写入和整体服务可用性仍需要单独规划，不能认为 WID 自动消除了所有单点故障。
 
-WID 数据库也有一些限制。首先，在极大规模的 ADFS 部署中，它在性能和容量方面存在限制。此外，将配置数据库存储在 WID 上会移除对安全断言标记语言( Security Assertion Markup Language ,SAML)项目解析和令牌重放检测的支持。
+WID 适用于满足其规模和功能限制的部署。根据 Microsoft 的 AD FS 配置数据库说明，SAML Artifact Resolution（工件解析）以及相关 SAML/WS-Federation 令牌重放检测功能需要 SQL Server 配置数据库。具体服务器场容量上限及支持矩阵应以所使用的 Windows Server 版本为准。
 
-SAML 项目是 SAML 特有的协议功能，而非 WS 联合身份验证( WS-Federation ,WS-Fed )的功能。SAML 项目允许 SAML 令牌(断言)提供指向可独立检索的数据的指针，而不是将该数据嵌入 SAML 断言中。由于检索该项目的请求会在稍后到达，并且该请求可能会
+SAML 工件（Artifact）是用于引用相应协议消息的短标识，而不是将完整断言直接放入经浏览器传输的数据中。在使用工件绑定时，接收方获得工件后，需要通过后端工件解析请求取得对应的 SAML 消息。由于工件可能由服务器场中的一台联合服务器生成，却由另一台服务器处理解析请求，相关状态需要能够在服务器之间共享。AD FS 使用 SQL Server 支持这一功能。令牌重放检测也需要保存已处理令牌的相关状态，以便识别重复提交。这解释了为什么这些功能需要共享数据库，而不仅是复制静态配置。参见 [Microsoft：AD FS 配置数据库的作用](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/technical-reference/the-role-of-the-ad-fs-configuration-database)。
 
 #### 联合服务器( Federation Server )
 
-联合服务器是 Active Directory 联合身份验证服务( Active Directory Federation Services ,ADFS)环境的核心与灵魂。根据具体场景的不同,联合服务器既可充当标识提供者( Identity Provider ,IdP),也可充当信赖方( Relying Party ,RP)。ADFS 所支持的各种协议(例如 SAML 和 WS-Fed)同样由联合服务器发出。
+联合服务器（Federation Server）负责处理信任关系、身份验证、声明规则和安全令牌。根据部署中的信任模型，它可以作为应用程序的身份提供方，也可以接受其他可信声明提供方的令牌，再向下游信赖方签发新的令牌。SAML 和 WS-Federation 的相应协议交互由联合服务处理。
 
-对联合服务器实施妥善的安全防护(包括物理层面和逻辑层面)十分重要。联合服务器与域控制器( Domain Controller ,DC)类似,都控制着对应用程序和服务的访问。任何能够访问联合服务器的人,都可以用联合服务器的令牌签名证书( token signing certificate )签署一个伪造的令牌,从而冒充组织中的任意用户。对信赖方而言,该令牌看上去真实有效,会被当作合法签发的令牌一样处理。
+联合服务器属于企业身份基础设施中的敏感组件。必须保护其管理权限、服务账户、配置数据库及令牌签名私钥。若签名密钥失去控制，依赖该密钥建立信任的应用程序可能接受非预期签发的令牌，因此应根据受影响的信任关系执行密钥更换、信任更新和事件响应。仅能够访问联合服务的普通网络端点，并不意味着具有使用签名私钥的权限。
 
 
 
 #### 联合服务器代理( Federation Server Proxy )
 
-联合服务器代理是一项可选功能,用于在联合服务器与 Internet 之间提供一层隔离。从功能上说,即使不部署代理,使用 ADFS 也没有做不了的事,但在某些场景中,借助代理会容易处理得多。
+在本书所讨论的版本中，联合服务器代理（Federation Server Proxy）用于在外部网络与内部联合服务之间提供发布和隔离层。较新的 Windows Server 版本使用 Web Application Proxy 等组件承担相应的外部发布职责。部署外部访问时，应根据实际 AD FS 版本选择受支持的代理拓扑。
 
 联合服务器代理开箱即用即可支持的主要场景,是能够为内部用户和外部用户采用不同的身份验证机制。在内部,当用户在企业网络上连接到联合服务器以获取令牌时,可以依靠 Windows 集成身份验证( Windows Integrated Authentication )(Kerberos 和 NTLM),让用户无需任何额外提示即可通过 ADFS 的身份验证。而在外部,用户可能正在使用家用电脑,或在咖啡店之类的地方连接。此时,你很可能希望显示一个友好的 HTML 表单来进行身份验证。
 
@@ -1443,7 +1450,11 @@ Active Directory 联合身份验证服务( Active Directory Federation Services 
 
 图 21-7. DigiCert 证书
 
-联合身份验证服务器上还有两种其他类型的证书——令牌签名证书( Token Signing Certificate )和令牌加密证书( Token Encryption Certificate )。安装联合身份验证服务器时，ADFS 将为此目的生成自签名证书。我们将在服务配置一节中更详细地讨论这些内容。
+除用于 HTTPS 传输保护的 TLS 证书外，联合服务还使用令牌签名证书（Token-Signing Certificate）和令牌解密证书（Token-Decrypting Certificate，也称 Token-Encryption Certificate）。前者的私钥用于签署本服务发出的令牌；后者用于解密其他可信声明提供方加密后发给本服务的令牌。AD FS 默认可以自动生成相应的自签名证书并在适用配置下进行轮换。三类证书的信任对象及密钥用途不同，后续服务配置章节会进一步介绍。参见 [Microsoft：令牌签名和解密证书](https://learn.microsoft.com/windows-server/identity/ad-fs/operations/configure-ts-td-certs-ad-fs)。
+
+![AD FS 的三类证书](./image/diagrams/adfs-certificate-roles.svg)
+
+*补充示意图：区分 HTTPS 通道、令牌签名与入站令牌解密；证书信任和用途必须分别配置。*
 
 ##### 配置活动目录联合身份验证服务( Active Directory Federation Services ,ADFS )
 
@@ -1637,7 +1648,7 @@ Figure 21-21 展示了"配置 URL"屏幕。在此处,你需要指定 ADFS 在颁
 
 上一节中，我们使用示例应用程序创建了一个信赖方( Relying Party ,RP )信任。在该过程结束时，我们建立了一个信任，但未配置 ADFS 向应用程序发送任何声明( Claims )。如果不发送任何声明，RP 信任的价值就相当有限。
 
-在本节中，我们将讨论两个极其重要的概念：声明管道和声明规则。声明管道是 ADFS 处理的每个声明都要经过的过程。声明规则用于在声明通过管道前往信赖方的过程中，对声明进行注入和筛选。
+声明管道（Claims Pipeline）是 AD FS 对传入声明进行接受、授权判断及输出转换的处理模型。声明规则（Claim Rule）在各阶段执行指定的筛选、转换、补充或授权逻辑。需要区分用于决定是否可以签发令牌的规则与用于确定令牌中包含哪些声明的规则。
 
 #### 管道
 
@@ -1661,9 +1672,9 @@ Figure 21-21 展示了"配置 URL"屏幕。在此处,你需要指定 ADFS 在颁
 
 图 21-24. Active Directory 声明提供程序信任的接受转换规则
 
-或许有些反直觉的是,AD 声明提供程序并不会提供用户的所有属性——它只提供一些特殊属性,例如组成员身份、SID 和身份验证信息。特定属性必须从 Active Directory 属性存储中请求。稍后我们会进一步讨论这一点。
+AD 声明提供方并不默认把用户对象的全部 LDAP 属性交给应用程序。它可以提供与认证及账户身份相关的声明，例如 SID、组成员身份和认证信息。对于需要从目录获取的其他属性，可以通过相应声明规则访问配置好的属性存储，并仅向需要这些信息的信赖方签发相关声明。
 
-声明通过声明提供程序的接受转换规则之后,会被提交给相应的依赖方信任。第一步是确认该用户是否有权对给定依赖方进行身份验证。这一授权步骤在 RP 的颁发授权规则( Issuance Authorization Rules )中执行。默认情况下,所有用户都有权使用某个 RP,图 21-25 所示的“Permit Access to All Users”规则便是明证。你可以访问来自声明提供程序信任的任意声明,也可以从属性存储向管道中注入更多声明,以做出授权决策。ADFS 会根据管道中是否存在一个名为 Permit、值为 `true` 的声明来判定用户是否已获授权。
+经过接受转换规则的声明可供目标信赖方的授权阶段使用。在原书讨论的 AD FS 规则模型中，颁发授权规则（Issuance Authorization Rules）用于判断请求者是否可以获得发给该信赖方的令牌，规则可以根据受信任的声明及属性产生 Permit 或 Deny 授权声明。不能只检查是否存在 Permit 而忽略 Deny 等约束。图 21-25 展示了示例信赖方的 Permit Access to All Users 规则；实际环境应根据应用的访问策略配置。较新版本还支持访问控制策略等管理方式。
 
 
 
@@ -1673,7 +1684,7 @@ Figure 21-21 展示了"配置 URL"屏幕。在此处,你需要指定 ADFS 在颁
 
 图 21-25. 颁发授权规则
 
-最后，可以使用信赖方( Relying Party ,RP)信任的颁发转换规则( Issuance Transform Rules )进一步修改或转换声明集( Claims Set )。在颁发转换规则处理结束时存在的声明，就是将发送给 RP 的声明。默认情况下，信赖方信任没有颁发转换规则。这实际上意味着 RP 将不会收到任何有关用户的声明。下面让我们看看如何更改这一点。
+颁发转换规则（Issuance Transform Rules）决定向指定信赖方签发哪些业务声明以及如何转换其值。接受转换阶段的结果可分别作为授权规则和颁发转换规则的输入，不应把授权阶段产生的 Permit/Deny 声明直接理解为最终业务声明。系统只有在授权条件满足时才会将最终声明封装进令牌并签发。没有配置相应的输出规则时，信赖方可能无法获得应用需要的身份属性。
 
 #### 通过管道创建和发送声明
 

@@ -2,7 +2,8 @@
 
 ## Lab 基线
 
-- 首次引入 Lab 的提交：`59e0f56fb18c51f59a0ffff35902061d80f977ea`（2026-11-15 17:57:37 UTC）。
+- 首次引入 Devvortex 实际靶机实现：`7fad2dccbbc773212939d997b41415ccb02d30cc`（2026-11-15 12:57:23 UTC），当时位于 `challenges/startpoint/devvortex/`。
+- 目录迁移至当前 `labs/devvortex/`：`59e0f56fb18c51f59a0ffff35902061d80f977ea`（2026-11-15 17:57:37 UTC）；这是路径迁移，不是 Lab 首次引入。
 - Web-only 完整攻击链最初完成提交：`cf2c1f9d12fec0b59205ee8583a477e311401a00`（2026-11-27）。
 - 公开企业网站恢复与表单验收：PR #176。
 - TTP 域名替换与五个公开页面的导航/表单验收：PR #187。
@@ -62,7 +63,7 @@ Joomla 官方 4.2.6 包含 `robots.txt.dist`，其标准规则列出 `/administr
 
 ## 玩家侧 E2E 的侦察起点
 
-E2E 从公开虚拟主机 `devvortex.test` 开始：独立攻击容器读取 Contact 页面中的 `hello@devvortex.test`，据此确认基础域名，再使用候选 Host 名称请求 Joomla 标准版本清单，发现 `dev.devvortex.test`。该发现步骤由 `labs/devvortex/tests/vhost-discovery.py` 执行，结果作为下一阶段 HTTP 攻击客户端的入口；不通过目标容器内部查询获取隐藏主机名。
+E2E 从目标 IP 开始，不预先配置公开或隐藏主机名，也不为目标容器添加 DNS network alias。独立攻击容器首先向目标 IP 发起普通 HTTP 请求，由默认公开虚拟主机返回 Contact 页面；攻击端从 `hello@devvortex.test` 提取基础域名，再对同一个 IP 发送不同 HTTP Host 请求，发现 `dev.devvortex.test`。该发现步骤由 `labs/devvortex/tests/vhost-discovery.py` 执行，结果传给后续攻击客户端；不通过目标容器内部查询获取隐藏主机名。
 
 ## Flag 与攻击者边界
 

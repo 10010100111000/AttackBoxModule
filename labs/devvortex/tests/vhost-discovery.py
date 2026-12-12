@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import ipaddress
 import re
 import sys
 import urllib.error
@@ -22,14 +23,18 @@ def fetch(base: str, path: str, host: str) -> tuple[int, str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--url", required=True, help="Public website URL, e.g. http://devvortex.test")
+    parser.add_argument("--url", required=True, help="Target IP URL, e.g. http://172.20.0.2")
     args = parser.parse_args()
     base = args.url.rstrip("/")
-    public_host = urllib.parse.urlsplit(base).hostname
-    if not public_host:
-        raise SystemExit("Public URL must include a hostname")
+    target_ip = urllib.parse.urlsplit(base).hostname
+    if not target_ip:
+        raise SystemExit("Target URL must include an IP address")
+    try:
+        ipaddress.ip_address(target_ip)
+    except ValueError as error:
+        raise SystemExit("The initial locator must be the target IP, not a hostname") from error
 
-    status, contact = fetch(base, "/contact.html", public_host)
+    status, contact = fetch(base, "/contact.html", target_ip)
     if status != 200:
         raise SystemExit(f"Public contact page returned HTTP {status}")
 
@@ -37,9 +42,10 @@ def main() -> None:
     if not email:
         raise SystemExit("No public company email address found")
     domain = email.group(1).lower()
-    if domain != public_host.lower():
-        raise SystemExit(f"Contact email domain {domain} does not match public host {public_host}")
-    print("[PASS] Public contact information identifies the base domain", file=sys.stderr)
+    if not domain or "." not in domain:
+        raise SystemExit(f"Contact email contains an invalid base domain: {domain!r}")
+    print(f"[PASS] Target IP {target_ip} returned the public Contact page", file=sys.stderr)
+    print(f"[PASS] Contact email revealed the base domain: {domain}", file=sys.stderr)
 
     candidates = ("www", "admin", "api", "dev", "mail", "staging")
     for label in candidates:

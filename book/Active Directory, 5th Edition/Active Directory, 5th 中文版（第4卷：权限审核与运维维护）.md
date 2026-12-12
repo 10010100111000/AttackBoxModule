@@ -1,110 +1,122 @@
 ---
-summary: Active Directory（第5版·第4卷），深度讲解Active Directory安全权限体系、动态访问控制（DAC）与安全审核、Schema架构自定义扩展实施、目录备份灾难恢复与维护，以及域环境版本升级。
+summary: 《Active Directory》第4卷围绕目录安全与运维展开，涵盖权限和审核、动态访问控制、Schema 扩展、备份与恢复、目录维护，以及 Active Directory 版本和功能级别升级。
 ---
 
-## 第 16 章. Active Directory 安全:权限与审核
+## 第 16 章 Active Directory 安全：权限与审核
 
-在 Active Directory 中设置权限与为文件设置权限非常相似。尽管您可能并不在意目录中的每个用户都能读取所有用户的电话号码，但您可能需要存储更敏感的信息并限制对这些信息的访问。当然，读取并不是唯一的问题。您还需要考虑创建、修改和删除权限，而最不希望发生的事情就是心怀不满或聪明的员工找到方法删除某个组织单位中的所有用户。
+在 Active Directory 中配置权限，与为文件系统对象设置权限有相似之处。普通用户能够读取其他用户的电话号码，通常不是什么问题；但目录中也可能保存敏感信息，因此必须限制对这些信息的访问。除了读取权限，还需要考虑创建、修改和删除等操作。管理员尤其需要防止权限配置不当，导致心怀不满或权限过高的员工删除某个组织单位中的大量用户对象。
 
-管理 Active Directory 中的权限并不一定是件令人头疼的事。您可以利用关于继承和复杂性的指导原则设计合理的权限方案，从而使系统管理员的工作轻松许多。Microsoft 提供的图形用户界面( GUI )对于简单任务很有效，但在管理复杂权限时就显得较为繁琐。Active Directory 服务接口( Active Directory Service Interfaces ,ADSI )也支持对 Active Directory 权限的管理，这为您打开了大量机会，使您能够使用脚本来跟踪问题并简单有效地操控访问权限。最后，如果您更倾向于使用图形界面之外的替代方案，Windows PowerShell 和 *DSACLS* 实用工具允许管理员从命令行管理权限。
+Active Directory 权限管理并不一定复杂。只要遵循有关继承和复杂度的基本原则，就可以设计出易于维护的权限方案。Microsoft 提供的图形用户界面（GUI）适合执行简单任务，但处理复杂权限时可能显得繁琐。Active Directory 服务接口（Active Directory Service Interfaces，ADSI）也支持权限管理，因此可以编写脚本来检查问题并调整访问权限。此外，Windows PowerShell 和 `DSACLS` 实用工具也允许管理员通过命令行管理权限。
 
-然而，权限只是故事的一半。如果您允许某个用户修改特定组织单位下某个分支中每个用户的详细信息，您可以使用审核条目来监视该分支内对象和属性的创建、删除和更改。事实上，您可以使用审核来监视 Active Directory 中任何方面的修改。系统会跟踪审核事件的日志记录，然后您可以定期检查这些记录，或使用脚本或第三方工具在出现任何问题时快速向您发出警报。
+不过，权限只是安全管理的一部分。如果允许某个用户修改特定 OU 分支中所有用户的详细信息，还可以配置审核条目，监视该分支内对象和属性的创建、删除及修改。实际上，审核机制可以监视 Active Directory 中的各种更改。系统会将审核事件写入日志，管理员可以定期检查这些记录，也可以使用脚本或第三方工具，在发生异常更改时及时收到警报。
 
-动态访问控制( Dynamic Access Control ,DAC )是 Windows Server 中的一项重要新功能，Active Directory 有助于将其付诸实现。将您的林配置为支持对资源的基于声明的授权以及复合身份和中央访问策略等新功能，这项任务需要 Active Directory 管理员与 IT 组织其他成员以及整个业务部门密切协调。
+动态访问控制（Dynamic Access Control，DAC）是 Windows Server 引入的重要功能，Active Directory 为其提供了必要支持。要让林支持基于声明的资源授权、复合身份和中央访问策略等功能，Active Directory 管理员需要与 IT 组织中的其他团队以及业务部门密切协作。
 
-### 16.1. 权限基础
+### 16.1 权限基础
 
-图 16-1展示了基本架构。每个对象都会在 `nTSecurityDescriptor` 属性中存储一个名为安全描述符( Security Descriptor ,SD)的值。该属性包含描述该对象安全性所需的全部信息,其中包括一个指示安全描述符是否受继承保护的标志,以及两个称为访问控制列表( Access Control List ,ACL)的重要集合,用于存储相关权限。
-
-
-
+图 16-1 展示了 AD 对象的基本安全结构。每个目录对象通过 `nTSecurityDescriptor` 属性关联一个安全描述符（Security Descriptor，SD）。安全描述符包含所有者 SID、主要组 SID、控制标志，以及自主访问控制列表（DACL）和系统访问控制列表（SACL）等信息。控制标志可以表示 ACL 是否存在、是否受到继承保护等状态。
 
 ![Active Directory security architecture](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663503.webp)
 
-
 图 16-1. Active Directory 安全架构
 
-第一个 ACL 称为系统访问控制列表( System Access Control List ,SACL),用于定义将触发成功和失败审核消息的权限事件。第二个称为自由访问控制列表( Discretionary Access Control List ,DACL),用于定义用户对该对象、其属性及其子对象所拥有的权限。这两个 ACL 各自包含一组访问控制项( Access Control Entry ,ACE),分别对应单独的审核条目或权限条目。
+DACL（Discretionary Access Control List）描述对目录对象及其相关操作的允许和拒绝规则。SACL（System Access Control List）可包含用于记录成功或失败访问的审核 ACE；实际是否产生审核事件还取决于审核策略。两类 ACL 都由 ACE（Access Control Entry，访问控制项）组成，但各自支持的 ACE 类型及用途并不相同。
 
-审核 ACE 和权限 ACE 既可以应用于整个对象,也可以应用于对象的各个属性。这样一来,管理员便可全面控制访问和审核的各个方面。审核 ACE 将在本章后文进一步讨论,但为了便于理解前文所述的其他权限相关主题,我们将在下一节中简要说明权限 ACE。
-
-#### 权限访问控制条目( ACE )
-
-每个权限访问控制条目( Access Control Entry ,ACE )由以下几部分组成：
-
-- **受信者( Trustee )**
-
-  该 ACE 适用的用户或组的 SID，例如组 *COHOVINES\Domain Admins* 的 SID。
-
-- **ACE 类型( ACE Type )**
-
-  确定该 ACE 是*允许*还是*拒绝*。
-
-- **对象类型( Object Type )**
-
-  该 ACE 适用的属性或对象类的 `schemaIDGUID`，或者该 ACE 适用的属性集、验证写入或扩展权限的 `rightsGuid`（例如 `member` 属性、`Personal Information` 属性集、`Change Password` 扩展权限或 `user` 对象）。对于“删除”或“创建子对象”权限，`objectType` 应配置为所委派对象类的 `schemaIDGUID`。
-
-- **继承对象类型( Inherited Object Type )**
-
-  当指定了属性、属性集或验证权限时，或者当该 ACE 被继承时，该 ACE 所适用对象类型的 `schemaIDGUID`——例如 `user` 对象。
-
-- **访问掩码( Access Mask )**
-
-  一个位标志，用于描述访问类型，例如读取( Read )、写入( Write )、列出( List )、创建( Create )、删除( Delete )、控制访问( Control Access )等。有关更多详细信息，请参阅表 16-1。
-
-- **标志( Flags )**
-
-  标志实际上有两个不同的字段。这些标志用于指定继承设置，例如 ACE 已被继承、允许继承 ACE、ACE 不可继承等。
+AD 支持对象特定 ACE（Object-specific ACE），因此可以将权限或审核条件限定到特定属性、属性集、子对象类型或者特定目录操作。本节先介绍 DACL 中常见的权限 ACE，后文再讨论审核机制。
 
 
+#### 权限访问控制项（ACE）
+
+每个权限访问控制项（Access Control Entry，ACE）由以下几个部分组成：
+
+- **受托主体（Trustee）**
+
+ACE 中的受托主体（Trustee）使用 SID 表示，可以是用户、组或其他适用的安全主体，例如 *COHOVINES\Domain Admins* 对应的 SID。访问检查依据安全上下文中的 SID 进行匹配，而不是直接比较账户显示名称。
+
+- **ACE 类型（ACE Type）**
+
+  指定该 ACE 是授予访问权限，还是拒绝访问权限。
+
+- **对象类型（Object Type）**
+
+`ObjectType` 是对象特定 ACE 中的可选 GUID 字段。其含义由 Access Mask 中的权限位决定：对于 Read Property 或 Write Property，可以指向属性或属性集；对于 Create Child 或 Delete Child，可以指向子对象类；对于 SELF 或 Control Access，可以分别指向验证写入或扩展权限。属性与对象类通常通过 `schemaIDGUID` 标识，属性集、验证写入和扩展权限则使用相应的 `rightsGuid`。Delete Child 与直接删除对象自身的 Delete 权限不能混为一谈。
+
+- **继承对象类型（Inherited Object Type）**
+
+`InheritedObjectType` 是另一个可选 GUID 字段，用于限制哪些对象类能够继承相应的 ACE。它通常引用目标类的 `schemaIDGUID`，例如 `user` 类。是否实际发生继承还取决于 ACE 的继承标志和目标对象是否禁止继承。该字段不是用于限定当前 ACE 所授予的属性权限的 `ObjectType`。
+
+- **访问掩码（Access Mask）**
+
+访问掩码（Access Mask）由一组权限位组成，指定允许或拒绝的操作，例如读取属性、写入属性、列出子对象、创建或删除子对象，以及控制访问。对象特定 ACE 的 GUID 必须结合相应的权限位解释，不能仅根据 GUID 名称判断它授予的权限。
+
+- **标志（Flags）**
+
+ACE 头部中的 `AceFlags` 用于描述继承、仅继承、已继承等行为；对象特定 ACE 自身还包含 `Flags` 字段，用于表示 `ObjectType` 和 `InheritedObjectType` GUID 是否存在。这两组标志承担不同职责。
+
+![对象特定 ACE：两个 GUID 的区别](./image/diagrams/ad-object-ace-fields.svg)
+
+*补充示意图：以向指定用户类对象委派属性权限为例，ObjectType 说明权限针对什么，InheritedObjectType 限定继承目标类型；还必须满足继承标志。*
 
 表 16-1. ACE 属性的内容
 
-| 属性名称              | 要存储的示例值                                               |
-| --------------------- | ------------------------------------------------------------ |
-| `Trustee`             | 指定要授予权限的安全主体。                                   |
-| `AccessMask`          | 授予对特定属性的写入访问权限。                               |
-| `AceType`             | 这是一个允许权限。                                           |
-| `AceFlags`            | 该权限仅为继承所得，不适用于此对象。子对象会继承此 ACE。     |
-| `Flags`               | 同时设置了 `ObjectType` 和 `InheritedObjectType`。           |
-| `ObjectType`          | 这是 `description` 属性的 `schemaIDGUID`。                    |
-| `InheritedObjectType` | 这是 `User` 类的 `schemaIDGUID`。                             |
+| 属性名称 | 示例值及含义 |
+| --- | --- |
+| `Trustee` | 指定获得或被拒绝访问权限的安全主体。 |
+| `AccessMask` | 指定授予的访问权限，例如对特定属性的写入权限。 |
+| `AceType` | 指定这是一个允许访问的 ACE。 |
+| `AceFlags` | 指示该 ACE 仅通过继承应用于对象；子对象可以继续继承此 ACE。 |
+| `Flags` | 指示同时设置了 `ObjectType` 和 `InheritedObjectType`。 |
+| `ObjectType` | `description` 属性的 `schemaIDGUID`。 |
+| `InheritedObjectType` | `User` 类的 `schemaIDGUID`。 |
 
-活动目录( Active Directory )中授予的每一项权限都基于这些访问控制条目( Access Control Entry ,ACE )结构。只有对对象拥有相应权限的用户才能看到这些对象和属性。任何属性如果没有一个 ACE 明确授予某个受托者所请求的访问权限,就会被隐式拒绝。安全描述符还允许管理员通过拒绝 ACE 来明确拒绝访问,但除非你试图覆盖另一个授予访问权限的更通用 ACE ,否则并不需要这样做。
+目录权限通常由 DACL 中的 ACE 与调用主体的安全上下文共同决定。如果普通访问检查结束后仍有请求权限未满足，访问就会失败。显式拒绝 ACE 可以用于排除本来可能由较宽泛的允许规则授予的权限，但最终结果取决于 ACE 顺序、请求掩码、对象类型等因素，以及适用的其他安全规则。
 
-这种权限机制允许不同用户或用户组对某个对象拥有完全不同且非常细粒度的访问权限。例如,所有用户可能都被授予对电话号码和电子邮件属性的读取权限,但只有一部分用户拥有修改描述的权限。
+这种权限模型允许不同用户或组对同一个对象拥有不同且非常细粒度的权限。例如，可以允许所有用户读取电话号码和电子邮件地址，但只允许特定用户修改描述属性。
 
-#### 属性集( Property Sets )、验证写入( Validated Writes )与扩展权限( Extended Rights )
+#### 属性集、验证写入与扩展权限
 
-微软引入了若干 NTFS 访问控制列表( Access Control List ,ACL )中并不存在的全新“工具”。这些工具称为属性集、验证写入和扩展权限。无需将 `schemaIDGUID` 插入访问控制项( Access Control Entry ,ACE )的“对象类型”( Object Type )字段,而是可以插入属性集、验证写入或扩展权限对象的 `rightsGuid` 属性。这些对象全部存储在配置容器( Configuration container )的 cn=`extended-rights` 子容器中。
+AD 通过属性集（Property Set）、验证写入（Validated Write）与扩展权限（Extended Right）支持更加细粒度的目录访问控制。三者虽然都可通过对象特定 ACE 引用，却代表不同类型的操作。
 
-> **注意**：属性集( Property Sets )、验证写入( Validated Writes )和扩展权限( Extended Rights )都存储为 `controlAccessRight` 对象。通过任何可查看对象所有属性值的实用工具（例如 LDP 或 ADSI Edit），查看该对象的 `validAccesses` 属性，即可确定它们具体属于哪种 `controlAccessRight` 类型。
+这些权限定义以 `controlAccessRight` 对象保存在配置命名上下文的 `CN=Extended-Rights` 容器中。ACE 可以通过相应的 `rightsGuid` 引用这些定义，同时通过访问掩码表达实际请求的操作类型。
 
-*属性集* 的值为 `48`，验证写入的值为 `8`，扩展权限的值为 `256`。有关详细信息，请参阅[此网站](http://bit.ly/YEGdJg)。
+> **注意**：属性集、验证写入和扩展权限都以 `controlAccessRight` 对象的形式存储。可以使用 LDP 或 ADSI Edit 等能够查看对象全部属性值的工具，检查对象的 `validAccesses` 属性，从而判断它属于哪一种 `controlAccessRight` 类型。
 
-*属性集* 是可在单个权限访问控制项( Access Control Entry ,ACE )中引用的属性集合。其最大优势在于，你可以将一个 ACE 分配给一个安全描述符( Security Descriptor ,SD )，并让它授予对 5 个、10 个、20 个或更多属性的访问权限。SD 大小的节省应显而易见：一个可替代 20 个不同 ACE 的 ACE 就是很好的数据缩减比。默认林中包含若干预定义属性集；其中一些包括个人信息( Personal Information )、公共信息( Public Information )、Web 信息( Web Information )和账户限制( Account Restrictions )。你也可以根据需要添加自己的属性集。Exchange 会添加若干属性集以简化委派，包括 Exchange-Personal-Information 和 Exchange-Information。
+三种类型对应的 `validAccesses` 值分别为：
 
-尽管属性集在保护目录方面是一大助力，且其方式比原本可实现的更简单，但这种实现存在一个重大缺陷。*一个属性只能属于单个属性集*。遗憾的是，许多基础架构属性已包含在现有属性集中；虽然其中大多数可以成功地从这些属性集中删除，或移动到其他属性集，但你永远无法确定这样做不会破坏某个应用程序。通常，更安全的做法是坚持管理由你添加到目录中的自定义属性所组成的属性集。
+- 属性集：`48`
+- 验证写入：`8`
+- 扩展权限：`256`
 
-*验证写入* 是经过额外验证的写入。你无法修改验证写入，也无法创建自己的验证写入；随 AD 提供的验证写入就是可用内容。目前定义的验证写入仅有：
+更多信息请参阅[此网站](http://bit.ly/YEGdJg)。
 
-- 对服务主体名称( Service Principal Name ,SPN )的验证写入
-- 对 DNS 主机名( DNS Host Name )的验证写入
-- 添加/移除自身作为成员
+属性集将多个目录属性组织在一个权限集合中。通过引用属性集的 GUID，一条 Read Property 或 Write Property ACE 可以控制该集合中相应属性的访问权限，从而减少逐项为属性设置权限的管理开销。属性与属性集的关联由属性架构定义中的 `attributeSecurityGUID` 表示。
 
-*扩展权限( Extended Rights )*是用于委派特殊操作(如更改密码或重置密码)的机制。虽然可以向目录添加其他扩展权限,但无法创建由目录强制实施的扩展权限。你创建的任何新扩展权限都只是附加权限,可用于控制你编写的、知道如何使用这些权限的应用程序。这些扩展权限的主要用途通常是:借助“重置密码( Reset Password )”扩展权限,将针对用户对象设置密码的权限委派给管理员。
+默认林中包含多个预定义属性集，例如个人信息（Personal Information）、公共信息（Public Information）、Web 信息（Web Information）和账户限制（Account Restrictions）。管理员也可以根据需要创建自己的属性集。Exchange 还会添加若干属性集，以简化权限委派，例如 Exchange-Personal-Information 和 Exchange-Information。
 
-#### 继承权限( Inherited Permissions )与显式权限( Explicit Permissions )
+属性集虽然简化了目录权限管理，但也存在一个重要限制：**一个属性只能属于一个属性集**。许多基础架构属性已经被分配到现有属性集中。虽然其中大部分属性可以从原属性集中移除，或移动到其他属性集，但无法保证这种调整不会影响依赖这些属性的应用程序。因此，通常更安全的做法是：只为自己添加到目录中的自定义属性创建并管理属性集。
 
-许多 Windows 管理员习惯引用这句箴言:“拒绝优先于一切。”幸运的是(或者说不幸的是,具体取决于你想实现的目标),Active Directory 中的访问控制列表( Access Control List ,ACL)要比这稍复杂一些。你需要特别了解继承权限与显式权限之间的区别。*显式权限*是直接应用到对象上的权限。*继承权限*是在对象上方的目录树某一级别应用,并“向下流动”到该对象及其子对象的权限。在处理对象上的继承权限和显式权限时,*拒绝并不一定优先于允许*。
+验证写入允许主体在满足服务端额外验证规则时修改属性值。它不同于一般的 Write Property 权限：拥有验证写入权限不意味着可以写入该属性的任意值。验证逻辑由目录服务实现，管理员仅创建一个权限定义对象并不会使 AD 自动支持新的验证逻辑。原书列举了以下常见验证写入：
 
-要理解一组继承和显式访问控制项( Access Control Entry ,ACE)会产生何种访问权限,按步骤来看这些规则最容易:
+- 服务主体名称（Service Principal Name，SPN）的验证写入；
+- DNS 主机名（DNS Host Name）的验证写入；
+- 将自身添加为某个组的成员或从组中移除自身。
 
-1. 拒绝 ACE 会覆盖与之类型相同(同为继承或同为显式)且在目录树中应用点相同的允许 ACE。
-2. 显式 ACE 会覆盖继承 ACE。
-3. 继承 ACE 具有层次性(例如,应用于某容器的继承拒绝 ACE,会被同一树中应用于嵌套在该容器下方的容器的继承允许 ACE 覆盖)。
+扩展权限表示目录服务或应用程序定义的特定操作。例如 Change Password 和 Reset Password 是不同的权限：前者用于密码更改，后者用于设置新密码时相应的重置操作。自定义 `controlAccessRight` 对象只定义用于标识该权限的信息，不会自动实现新的服务端操作；需要由使用该权限的组件执行相关检查。
 
-最简单地说,最靠近对象的 ACE 将决定该对象的访问权限。如果你使用继承拒绝来阻止访问某个组织单位( Organizational Unit ,OU)中对象的某些属性,而该拒绝未生效,请查找在该分支更靠下位置应用的继承允许权限,或在对象自身上应用的显式允许权限。
+#### 继承权限与显式权限
+
+“拒绝优先于允许”并不是可以脱离 ACE 顺序理解的绝对规则。AD 的对象访问检查会结合 DACL 中 ACE 的实际顺序、适用范围和请求权限进行判断。理解规范顺序（Canonical Order）时，尤其需要区分显式 ACE 与继承 ACE。
+
+显式 ACE 是直接配置在目标对象 DACL 上的条目；继承 ACE 则来自上级容器，并依据继承标志、目标对象类型和继承保护等条件传播。继承 ACE 并不是简单复制父容器上的所有权限。
+
+对于常见的规范排序 DACL，可以按以下方式理解不同 ACE 的处理关系：
+
+1. 在同一相应的显式或继承层级内，通常先排列拒绝 ACE，再排列允许 ACE。
+2. 显式 ACE 位于继承 ACE 之前。
+3. 继承 ACE 通常按继承来源组织，来自较近祖先的条目先于较远祖先的条目；同一来源仍需考虑 ACE 类型及相关排序规则。
+
+访问检查按 DACL 实际顺序处理适用 ACE。如果允许 ACE 已满足请求中的某些权限位，后续拒绝 ACE 对这些已满足权限位的影响不能简单按“拒绝覆盖允许”理解。排查继承效果时，应同时查看目标对象实际 DACL、ACE 继承来源、SID、GUID 和访问掩码，而不能只根据权限在目录树中配置的位置推断结果。
+
 
 #### 默认安全描述符
 
@@ -666,83 +678,83 @@ Active Directory 支持一系列属性,在启用这些属性后,可将用户上�
 
 以后,如果有人决定还要保护该属性免受域管理员的访问,则需要逐一为每个对象应用针对该组的显式拒绝访问控制项。然而,试图拒绝对域管理员访问目录中数据的做法实际上并不具备可执行性。无论何时,只要域管理员想要再次访问该属性,她自己就可以直接修改 ACL。如果您绝对不能允许域管理员访问这些数据,则需要寻找其他方式来保护数据,例如使用第三方加密,或将数据放置在不属于该域、因而不受域管理员控制的计算机上。
 
-### 16.7. AdminSDHolder 进程
+### 16.7 AdminSDHolder 进程
 
-自 Windows 2000 以来，Active Directory 中有一个后台进程一直令管理员感到困惑，它就是 *AdminSDHolder*。该名称源自 Active Directory 中的一个对象，该对象存储了用于保护敏感对象的安全描述符。敏感对象是指属于以下组的成员的用户、组和计算机：
+AdminSDHolder 是 AD 域 System 容器中的一个特殊对象，用于保存受保护账户和组的权限模板。负责周期性维护这些对象权限的是安全描述符传播过程（SDProp）。理解这一机制时，应将作为权限模板的 AdminSDHolder 对象与实际执行检查的 SDProp 过程区分开来。
 
-- 账户操作员( Account Operators )
-- 管理员( Administrators )
-- 备份操作员( Backup Operators )
-- 域管理员( Domain Admins )
-- 域控制器( Domain Controllers )
-- 企业管理员( Enterprise Admins )
-- 打印操作员( Print Operators )
-- 只读域控制器( Read-Only Domain Controllers )
-- 复制器( Replicator )
-- 服务器操作员( Server Operators )
-- 架构管理员( Schema Admins )
+受保护范围包括特定内置账户、组以及相关组的直接或传递成员。具体范围还取决于 Windows Server 版本和域配置。原书所列的受保护组包括：
 
-此外，以下对象无论组成员身份如何，均被显式保护：
+- 账户操作员（Account Operators）
+- 管理员（Administrators）
+- 备份操作员（Backup Operators）
+- 域管理员（Domain Admins）
+- 域控制器（Domain Controllers）
+- 企业管理员（Enterprise Admins）
+- 打印操作员（Print Operators）
+- 只读域控制器（Read-Only Domain Controllers）
+- 复制器（Replicator）
+- 服务器操作员（Server Operators）
+- 架构管理员（Schema Admins）
 
-- Administrator
-- krbtgt
+此外，以下两个对象无论属于哪个组，都会被显式保护：
 
-Active Directory 保护这些对象，是为了防止被委派了这些组成员管理权限的用户借此提升特权。这类用户通常是委派管理员，例如帮助台人员。举例来说，如果允许帮助台用户重置 Domain Admins 或 Account Operators 组成员的密码，他就可以重置该用户的密码，然后以该用户身份登录——从而大幅提升帮助台管理员自身的权限。
+- `Administrator`
+- `krbtgt`
 
-*AdminSDHolder* 进程默认每 60 分钟在 PDC 模拟器 FSMO 角色持有者上后台运行一次，并向范围内每个对象应用一个不继承权限的特殊 ACL。该 ACL 存储在域根下 `CN=AdminSDHolder,CN=System` 对象的 `ntSecurityDescriptor` 属性中。
+这一保护机制旨在避免普通 OU 管理委派意外影响高权限账户和组。例如，帮助台管理员可能被授予普通用户账户的密码重置权限，但这类委派不应自动扩展到域级管理账户。对受保护对象采用单独的权限模板，可以降低一般管理任务与高权限身份管理之间的冲突。
 
-> **注意**：如果要修改 *AdminSDHolder* 进程的运行频率，可以将 `HKLM\SYSTEM\CurrentControlSet\Services\NTDS\Parameters` 中的 `AdminSDProtectFrequency` 注册表设置（`REG_DWORD`）设置为 `60` 到 `7200`（秒）之间的值。建议保留默认值 `3600` 不变。
+SDProp 默认每隔 60 分钟在持有 PDC Emulator FSMO 角色的域控制器上执行。它检查受保护对象的权限，并根据 `CN=AdminSDHolder,CN=System` 对象的 `nTSecurityDescriptor` 中的权限模板维护这些对象的 ACL，同时禁用其常规权限继承。受保护对象通常会设置 `adminCount=1`。该属性可以作为历史保护状态的线索，但不是判定当前保护范围的唯一依据。
 
-管理员通常在几种场景中首次遇到此过程。第一种情况是，某用户曾经是管理员，但后来这些权限被撤销。第二种常见场景出现在 Exchange 2010 及更高版本中。如果用户使用日常用户账户执行管理任务（不推荐），则当他们首次尝试为 ActiveSync 连接移动设备时，连接将失败，因为 Exchange 需要额外访问权限，才能在该用户账户下创建一个特殊对象来跟踪该移动设备。
+![AdminSDHolder 与 SDProp 的关系](./image/diagrams/adminsdholder-sdprop.svg)
 
-当对象不再被视为受保护时，并不存在自动“撤销”过程来移除 *AdminSDHolder* 添加的保护。相反，必须手动配置该对象，使其再次继承权限。此外，应将 `adminCount` 属性的值重置为 `0`。
+*补充示意图：AdminSDHolder 是模板对象，SDProp 是执行维护的过程；adminCount=1 并不能单独证明当前仍属于受保护范围。*
 
-通过实施以下最佳实践，可以避免这里讨论的两种场景：为所有管理任务使用第二个用户账户，并将管理员的标准账户视为最小特权账户，就像普通员工账户一样。您也可以修改 *AdminSDHolder* 对象的 ACL，但这样做只会回避糟糕的安全设计。
+> **注意**：如果确实需要调整 *AdminSDHolder* 的运行频率，可以修改注册表项 `HKLM\SYSTEM\CurrentControlSet\Services\NTDS\Parameters` 下的 `AdminSDProtectFrequency`（`REG_DWORD`）。该值可设置为 60 至 7200 秒。建议保留默认值 3600 秒。
 
-在某些情况下，您可能希望从 *AdminSDHolder* 中排除前面列出的一些组。Active Directory 允许您将以下组（及其成员）排除在保护之外。一般而言，我们*不*建议您使用这些组，但如果您选择使用它们，并且需要将其成员排除在保护之外，也可以这样做。这些组包括：
+管理员通常会在以下场景中注意到这一机制。第一种情况是：某个用户曾经属于受保护的管理员组，后来被移出了该组，但对象上的特殊 ACL 仍然存在。第二种情况常见于 Exchange 2010 及更高版本。如果管理员使用日常用户账户执行管理任务（这并不推荐），那么该账户首次尝试通过 ActiveSync 连接移动设备时，可能会遇到失败。原因是 Exchange 需要额外的访问权限，才能在该用户账户下创建用于跟踪移动设备的特殊对象。
 
-- 账户操作员( Account Operators )
-- 服务器操作员( Server Operators )
-- 打印操作员( Print Operators )
-- 备份操作员( Backup Operators )
+对象不再属于受保护范围后，系统不会自动将其 ACL 恢复到原先的 OU 继承状态，`adminCount` 也可能继续保留为 1。管理员需要先确认该对象已经不存在其他直接或传递的受保护成员关系，再按组织的权限基线恢复正常继承并清理过期的 `adminCount` 标记。仅修改 `adminCount` 并不能取消仍然适用的 SDProp 保护。
 
-> **注意**：如果某个用户是这些组之一的成员，同时也是另一个受保护组( Protected Group )的成员，则该用户将继续受 *AdminSDHolder* 保护。
+按照最小特权原则，将日常使用的账户与高权限管理账户分离，可以减少受保护对象机制与普通应用授权之间的冲突。修改 AdminSDHolder 的权限模板可能影响域内大量高权限对象，因此必须作为域级安全配置变更审慎评估，而不应仅为解决某个普通应用的权限问题随意调整。
 
-若要排除这些组中的任何一组，需要按照以下步骤使用 ADSI Edit 修改 `dsHeuristics` 属性：
+在某些环境中，管理员可能确实需要将部分组排除在 AdminSDHolder 保护范围之外。Active Directory 允许排除以下组及其成员，但一般不建议采用这种做法：
 
-1. 启动 ADSI Edit（开始→运行→**`adsiedit.msc`**），然后打开配置命名上下文( Configuration Naming Context ,NC )。
+- 账户操作员（Account Operators）
+- 服务器操作员（Server Operators）
+- 打印操作员（Print Operators）
+- 备份操作员（Backup Operators）
 
-2. 浏览至 `CN=Windows NT,CN=Services`。
+> **注意**：如果某个用户既属于上述可排除的组，又属于其他受保护组，那么该用户仍然会受到 *AdminSDHolder* 保护。
 
+若要排除其中某个组，需要通过 ADSI Edit 修改 `dsHeuristics` 属性：
+
+1. 启动 ADSI Edit（“开始”→“运行”→`adsiedit.msc`），然后连接到配置命名上下文（Configuration Naming Context，NC）。
+2. 浏览到 `CN=Windows NT,CN=Services`。
 3. 打开 `CN=Directory Service` 对象的属性。
+4. 如果尚未设置 `dsHeuristics` 属性，则将其设置为 `000000000100000f`；如果该属性已经有值，则保留现有值并继续下一步。
 
-4. 如果 `dsHeuristics` 属性未设置，请将其设置为 `000000000100000f`。如果该属性已设置，则继续下一步。
+   > **警告**：如果 `dsHeuristics` 已经设置了值，切勿直接用上面的默认值覆盖。该属性还会控制其他多项行为。
 
-   > **警告**：如果已设置了值，请勿用步骤 4 中的默认值覆盖 `dsHeuristics` 属性。`dsHeuristics` 还控制着许多其他行为！
+5. `dsHeuristics` 属性的前四个字符分别用于控制是否排除前面列出的四个组。将对应位置设置为 `1` 即可：
 
-5. `dsHeuristics` 属性中的前四个字符分别控制着对先前列出的四个组之一的排除：
+   1. 排除账户操作员（Account Operators）：将第一个字符设为 `1`，例如 `100000000100000f`。
+   2. 排除服务器操作员（Server Operators）：将第二个字符设为 `1`，例如 `010000000100000f`。
+   3. 排除打印操作员（Print Operators）：将第三个字符设为 `1`，例如 `001000000100000f`。
+   4. 排除备份操作员（Backup Operators）：将第四个字符设为 `1`，例如 `000100000100000f`。
 
-   1. 若要排除账户操作员( Account Operators )，请将 `dsHeuristics` 的第一个字符设置为 `1`（例如 `100000000100000f`）。
-   2. 若要排除服务器操作员( Server Operators )，请将 `dsHeuristics` 的第二个字符设置为 `1`（例如 `010000000100000f`）。
-   3. 若要排除打印操作员( Print Operators )，请将 `dsHeuristics` 的第三个字符设置为 `1`（例如 `001000000100000f`）。
-   4. 若要排除备份操作员( Backup Operators )，请将 `dsHeuristics` 的第四个字符设置为 `1`（例如 `000100000100000f`）。
+修改完成后，可能需要手动触发 *AdminSDHolder* 进程，才能立即验证设置是否生效。可以使用 LDP，通过一个*操作属性（Operational Attribute）*触发该后台任务：
 
-完成更改后，您可能需要强制运行 *AdminSDHolder* 进程，以便测试更改。您可以使用 LDP，通过一个 *操作属性( Operational Attribute )* 来调用后台进程：
-
-1. 启动 LDP，然后绑定到主域控制器( Primary Domain Controller ,PDC )模拟器灵活单主机操作( Flexible Single Master Operation ,FSMO )角色持有者。
-2. 打开浏览→修改对话框。
-3. 在“属性”框中输入 `RunProtectAdminGroupsTask`，如图 16-19 所示。
-4. 在“值”框中输入 `1`，然后按 Enter 键。
-5. 将操作改为“替换”。
+1. 启动 LDP，并绑定到持有 PDC 模拟器 FSMO 角色的域控制器。
+2. 打开“浏览”→“修改”对话框。
+3. 在“属性”字段中输入 `RunProtectAdminGroupsTask`，如图 16-19 所示。
+4. 在“值”字段中输入 `1`，然后按 Enter。
+5. 将操作类型改为“替换”。
 6. 单击“运行”。
-
-
-
 
 ![LDP attribute Modify dialog](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663521.webp)
 
-
 图 16-19. LDP 属性修改对话框
+
 
 ### 16.8. 动态访问控制
 
@@ -908,218 +920,258 @@ DAC 旨在通过为文件系统引入基于表达式的 ACL 结构来解决上�
 
 ---
 
-## 第17章 设计和实现架构扩展
+## 第 17 章 设计和实现架构扩展
 
-为了让 Active Directory 能够保存任何对象(如用户),它必须知道该对象具有哪些属性和特征。换言之,它需要该对象的蓝图。Active Directory 架构是所有可潜在存储在 Active Directory 中的类( Class )、属性( Attribute )和语法( Syntax )的蓝图。
+在考虑扩展 Active Directory 架构时，需要牢记几项重要原则：
 
-在考虑扩展架构时,应牢记以下注意事项:
+- Microsoft 设计 Active Directory 时，已经包含了大多数组织通常需要的对象和属性。但 Microsoft 无法预先知道每家公司需要保存的所有对象类型和业务属性，因此架构本身被设计为可以扩展。如果某些数据需要在日常工作中使用，那么对相应对象和属性的设计就不应草率处理。管理员需要理解架构的作用，以及如何安全地扩展架构。扩展架构是一种解决实际问题的有效方式；如果不了解这种可能性，就可能无法意识到它正是某个问题的合适解决方案。
+- 架构扩展必须经过认真设计，因为新建的类或属性会成为架构中的永久组成部分。在 Windows Server 2003 及更高版本的林中，可以禁用或重新定义架构对象，但不能将其彻底删除。
+- 尽管扩展 Active Directory 并不困难，许多组织仍然担心架构扩展会影响现有环境。Windows 2000 中一个较大的障碍是：每次扩展部分属性集（Partial Attribute Set，即向全局编录添加属性）时，都需要对所有全局编录（Global Catalog，GC）服务器执行完整重新同步。Microsoft 在 Windows Server 2003 中解决了这个问题，不再要求执行完整重新同步。
 
-- Microsoft 设计 Active Directory 是为了保存您将需要的最常见对象和属性。由于它永远无法预见公司所需的每一类对象或每一个特定属性,因此 Active Directory 被设计为可扩展的。毕竟,如果这些对象和属性将日常使用,那么其设计就不应被轻视。管理员需要了解架构的重要性以及如何扩展它。扩展架构是解决各种问题的有用且简单的方案,而不了解这种潜力意味着您将很难将其识别为可能遇到的问题的解决方案。
-- 设计架构扩展非常重要,部分原因在于您在架构中创建的任何新类或属性都是永久性添加。在 Windows Server 2003 及更高版本的林中,您可以禁用或重新定义架构扩展,但永远无法将其完全删除。
-- 尽管扩展 Active Directory 很容易,但令人惊讶的是,许多公司由于担心对 Active Directory 的影响而不愿实施架构扩展。Windows 2000 中最大的障碍之一是,每当扩展部分属性集( Partial Attribute Set ,即向全局编录添加属性)时,都必须对所有全局编录( Global Catalog ,GC)服务器执行完全重新同步。幸运的是,Microsoft 在 Windows Server 2003 中解决了此问题,不再执行完全重新同步。
+本章将介绍从设计到实施架构扩展的完整过程，并讨论如何避免常见问题。我们会先分析如何决定是否需要修改架构，再介绍类和属性的设计方式，最后说明如何实际创建架构扩展，以及管理过程中需要注意的事项。
 
-本章将引导您完成扩展架构的整个过程,从更改的初始设计到实现,并讨论如何避免可能出现的陷阱。接着,我们讨论如何分析可用的选择,以及是否可以通过其他方式获得所需的设计结果。我们显然会介绍如何从基本原理实现架构更改,但在此之前,我们会确定设计和修改类或属性的步骤。最后,我们介绍管理架构时需要注意的一些陷阱。
+本章不会尝试列举所有可能的架构扩展示例，因为组织需要的数据类型各不相同。示例主要使用一个新的通用类，以及对默认用户对象添加少量属性。涉及修改现有类时，我们将以扩展用户对象类为例。
 
-我们不会花太多时间介绍大量具体示例。这主要是因为，我们无法设想你可能需要的每一种架构扩展( Schema Extension )。因此，在示例中，我们只使用一个新的通用类( Generic Class )，以及对默认用户对象( Default User Object )的少量属性扩展( Attribute Extension )。在给出修改类的示例时，我们会扩展用户对象类( User Object Class )。
+> **注意**：如果尚未阅读第 5 章，建议先阅读该章，以充分理解 Active Directory 架构。本章将直接使用第 5 章介绍的相关概念。
 
-首先，我们来看看如何设计你可能希望在企业环境( Enterprise Environment )中进行的更改。
+### 17.1 在组织中指定负责人
 
-> **注意**：如果您尚未阅读过，我们强烈建议您参阅第 5 章，以深入了解活动目录架构( Active Directory Schema )。本章内容依赖于该章所讨论的概念。
+如果组织尚未指定专人集中管理对象标识符（Object Identifier，OID）命名空间，就应当明确这一职责。负责 OID 的管理员需要完成以下工作：
 
-### 17.1. 在组织中指定负责人
+- 获取组织可用的 OID 命名空间；
+- 为该命名空间设计适合组织使用的层次结构；
+- 维护命名空间结构图和已经分配的 OID 清单；
+- 根据需要为新的架构类和属性分配唯一 OID；
+- 记录每个 OID 的用途、申请原因，以及对应架构扩展的目标。
 
-如果所在组织尚未有一位集中负责对象标识符( Object Identifier ,OID )命名空间的专人，就应确定这样一位负责人。该 OID 管理员负责获取 OID 命名空间，为该命名空间设计一套适合本组织的结构，通过维护结构图和已分配 OID 清单来管理该命名空间，并按需从该结构中为新类( Class )和属性( Attribute )颁发适当的 OID。每当需要向组织的架构( Schema )中添加新类或属性时，OID 管理员都会为该新增项提供一个唯一 OID。随后，OID 管理员会记录该 OID，并附上一组详细信息，说明请求原因以及该架构扩展将用于何种用途。请记住，除 Active Directory 外，IT 组织中的其他成员也可能需要 OID。其他 LDAP 目录和简单网络管理协议( Simple Network Management Protocol ,SNMP )应用程序，就是同样会使用 OID 的两类应用示例。
+每当组织需要在架构中添加新的类或属性时，OID 管理员都应为其分配唯一 OID，并将相关信息记录在案。请记住，除了 Active Directory，组织中的其他团队也可能需要使用 OID。例如，其他 LDAP 目录和简单网络管理协议（Simple Network Management Protocol，SNMP）应用程序同样会使用 OID。
 
-相比之下，Active Directory 管理员负责为林( Forest )设计和创建架构中的适当类，并负责实现第三方应用程序所需的架构扩展。他们负责根据来自组织内部的请求实际更改架构，并确保不会创建执行相同功能的冗余对象、确保以最佳方式利用继承( Inheritance )、确保为相应对象建立索引，以及确保部分属性集( Partial Attribute Set )包含正确的属性。
+Active Directory 管理员则负责为林设计和创建适当的架构类，并实施第三方应用程序所需的架构扩展。其职责包括：根据组织内部的需求实际修改架构；避免创建功能重复的对象；合理利用继承；为需要高效查询的属性建立索引；以及确保部分属性集包含正确的属性。
 
-> **注意**：如果你正在设计将修改其他组织架构的代码，例如为某个软件产品设计代码，那么伴随该代码的文档应当明确说明到底创建了哪些类与属性以及为什么。文档还应说明，该代码需以“架构管理员”组成员的权限运行，因为在许多组织中，“架构管理员”AD 组为空。
+> **注意**：如果你正在开发会修改其他组织架构的代码，例如某个软件产品的安装程序，随附文档应明确列出将创建的类和属性，并解释创建它们的原因。执行架构修改的代码需要使用具有“架构管理员（Schema Admins）”组权限的账户运行，因为许多组织默认不会将任何用户加入该组。
 
-通过编程方式处理架构变更的更好方案，是向组织提供用于架构修改的 LDIF 文件。这样组织可以审查实际变更，并将其与其他架构修改合并到批量更新流程中，从而更易于测试和生产实施。一些大型组织有严格的架构变更控制流程，要求提供描述所有变更的 LDIF 格式文件。在这些组织中未能提供所需 LDIF 文件将导致更新被拒绝。
+更好的做法是向组织提供用于架构修改的 LDIF 文件。这样，组织可以先审查实际变更，再将其与其他架构修改合并到批量更新流程中，从而更容易完成测试和生产部署。一些大型组织有严格的架构变更控制流程，要求所有变更都必须以 LDIF 文件形式提交。在这种组织中，如果没有提供所要求的 LDIF 文件，架构更新可能会被拒绝。
 
-请注意，虽然 OID 管理员的职责不一定与 Active Directory 管理员一致，但完全可能是同一人或同一批人。
+OID 管理员与 Active Directory 管理员不一定由不同人员担任；在实际组织中，两项职责完全可能由同一个人或同一团队负责。
 
-### 17.2. 更改架构的考量
+### 17.2 更改架构前的考量
 
-在考虑更改架构之前，不仅需要审视命名空间，还需充分考虑到您的 Active Directory 部署将要承载的数据。毕竟，只有了解数据，才能决定需要做出哪些更改以及这些更改可能影响哪些方面。
+在决定修改架构之前，不仅要检查命名空间，还要充分了解计划存储在 Active Directory 中的数据。只有先明确数据的内容和用途，才能判断需要做出哪些架构更改，以及这些更改可能产生什么影响。
 
 #### 设计数据
 
-无论采用何种方式迁移至 Active Directory，最终都需要明确将为 Active Directory 中的对象存储哪些具体数据。您是否会使用用户对象的 `physicalDeliveryOfficeName` 属性？`telephonePager` 属性呢？迁移过程中，您是否打算合并内部员工办公地点列表与电话数据库？假如您确实需要了解每位员工掌握的语言或持有的资质，又该如何？还有他们的鞋码、衬衫尺码、子女数量，以及是否喜爱动物呢？
+无论组织采用哪种方式将数据迁移到 Active Directory，最终都必须明确需要在目录对象中保存哪些数据。
 
-关键在于，其中一些属性已存在于 Active Directory 架构中，而另一些则不然。在某个阶段，您必须确定实际想要包含的数据。这是一个重要决定，因为并非所有数据都适宜加入 Active Directory。虽然在目录中记录鞋码数据或许无伤大雅，但从业务角度可能并无太大意义。您需要自问：“这些数据是否需要在给定域的所有域控制器( Domain Controller ,DC )或林中的所有全局编录( Global Catalog ,GC )上存在？”对于这类信息，应用分区( Application Partition )、Active Directory 轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS )，甚至 SQL Server 数据库可能是更合适的存储方案。当涉及的数据具有敏感性或保密性时，AD 林之外的解决方案往往尤为适用。
+例如，是否可以使用用户对象现有的 `physicalDeliveryOfficeName` 属性？是否需要使用 `telephonePager`？在迁移过程中，是否要合并办公地点清单和电话数据库？如果还需要记录员工掌握的语言、持有的资质、鞋码、衬衫尺码、子女数量或其他信息，又应该如何处理？
 
-请记住，添加到目录中的每项数据都需要进行复制。这可能会对网络流量、存储需求以及构建新域控制器所需时间产生显著影响。如果数据频繁变更，还需考虑增加的复制负载。若复制已成为网络负担，由于额外的开销，整体复制可能会遭遇更多延迟。
+其中一部分属性已经存在于 Active Directory 架构中，另一部分则没有。你必须决定哪些数据确实需要加入目录。并不是所有数据都适合保存在 Active Directory 中。即使在目录中保存鞋码数据在技术上没有问题，也未必具有业务价值。
 
-#### 改，还是不改
+应当考虑这样一个问题：这些数据是否需要在某个域的所有域控制器（Domain Controller，DC）或林中的所有全局编录服务器上复制和保存？
 
-当你在 Active Directory 架构( Active Directory Schema )中发现缺陷时，必须考虑修改该架构是否是继续处理的正确方式。发现架构缺少一整套对象( object )及多个属性( attribute )，与发现打印机对象( printer object )的 `person-who-needs-to-refill-the-printer-with-toner` 属性在架构中缺失，完全是两回事。也没有任何规则规定，一旦你希望在现有对象上创建三个额外属性，就应该修改架构。这完全取决于选择。
+对于某些数据，应用程序分区（Application Partition）、Active Directory 轻型目录服务（Active Directory Lightweight Directory Services，AD LDS），甚至 SQL Server 数据库可能是更合适的存储位置。当数据具有敏感性或保密性时，尤其应考虑将其存储在 Active Directory 林之外。
 
-为帮助你做出选择，你应问自己，是否还有其他对象或属性可用来解决问题。
+还要记住，添加到目录中的每项数据都需要参与复制。这会增加网络流量和存储需求，也可能延长新域控制器的部署时间。如果数据经常发生变化，还必须考虑额外的复制负载。复制负载过高时，额外开销可能导致整个目录的复制延迟增加。
 
-假设你正在寻找用户对象( user object )的某个属性，用来保存用户的员工标识号( staff identification number )。你需要问：用户对象是否已有某个现有属性可用来保存该员工 ID 号，而你原本并不打算使用它。这样，如果并非必须修改架构，就能避免修改。以莱斯特大学( Leicester University )为例：我们当时有一个庞大的用户群需要注册，并且需要为每位学生保存一个特殊 ID 号。在英国，每位大学生都有一个大学与学院招生服务系统编号( University and Colleges Administration System number ,UCAS number )，更常见的叫法是 UCAS 编号；这是 UCAS 分配的唯一字母数字字符串，独立于学生所属的具体大学。学生在最初开始了解大学时会收到 UCAS 编号。这些编号用于向潜在大学标识学生，贯穿学生的整个本科阶段，并且是检查学生详细信息有效性的良好标识符。默认情况下，架构中没有名为 `UCAS-Number` 的属性，因此我们有两种选择：找到某个名称合适但原本不打算使用的属性并加以利用，或者修改架构。
+#### 是否真的需要修改架构
 
-由于我们最初只是想除了默认用户信息之外再存储这一条信息，所以无论如何都谈不上是巨大的变更。我们只是查看是否可以使用其他任何架构属性来容纳该数据。我们很快找到了原本从未打算使用的 `employeeID` 用户属性，它似乎正好符合要求，因此我们决定使用它。虽然它的命名不像名为 `UCAS-Number` 的属性那样贴切，但这确实意味着在此情形下我们无需修改基础架构( base schema )。
+当发现 Active Directory 架构缺少某个属性时，首先要判断修改架构是否确实是解决问题的最佳方式。
 
-这里的关键点在于，我们选择不修改架构( Schema )，因为已经找到了一个令我们满意的空闲属性( Spare Attribute )。我们同样有可能找不到合适的属性，于是决定着手使用自己定制的属性来完成架构更改。
+例如，发现架构缺少一整套对象和多个属性，与发现打印机对象缺少一个用于记录“需要为打印机补充碳粉的人员”的属性，是完全不同的情况。即使只是希望在现有对象上增加三个属性，也没有规定必须立即修改架构。这取决于实际需求和可用方案。
 
-> **警告**：这个将 `employeeID` 属性挪作他用的示例中，该属性被改用来保存的数据与 `employeeID` 这一名称所隐含的原始意图高度吻合。绝对不建议将基础架构( base schema )中包含的属性改变用途，用于与其原始意图毫不相关的目的。Active Directory 的后续版本完全有可能开始将基础架构中的某个属性用于其原始意图，或者第三方应用程序可能会做出这种假设。如果您已选择改变该属性的用途，那么您将需要从该属性中迁出数据，并更新所有依赖它的应用程序。
+在做出决定之前，应先检查现有对象和属性，看看是否已经有可以满足需求的字段。
 
-如果您已将 Microsoft Exchange 安装到林( forest )中，还有一组属性可供您随意使用，满足您的任何需求。这些属性称为扩展( `extension` )或自定义属性( `custom attributes` )，名称如 `extensionAttribute1`、`extensionAttribute2` 等。操作系统通常不使用这些属性，它们被保留下来供您随意使用。Exchange Server 2013 默认会创建 50 个此类属性，因此 Active Directory 中直接内置了备用属性容量。因此，如果我们想存储用户会说的语言数量，只要愿意，就可以将该值直接存储在 `extensionAttribute1` 中。
+假设需要在用户对象中保存员工识别编号（Staff Identification Number）。此时应先检查用户对象是否已有某个尚未使用、且适合保存该编号的属性。如果存在合适的属性，就可以避免修改架构。
 
-在少数情况下，利用扩展属性和未使用的属性效果很好。然而，如果有 20 个、30 个或更多复杂属性，每个属性都有特定语法，或者如果我们需要存储 20 个对象，每个对象有 30 个属性，我们就会遇到更多困难。当您拥有类似这样的数据时，就需要考虑全局。
+例如，莱斯特大学（Leicester University）曾需要为大量学生保存一个特殊编号。在英国，每位大学生都会获得一个由大学与学院招生服务系统（University and Colleges Administration Service，UCAS）分配的唯一字母数字编号，通常称为 UCAS 编号。学生在最初申请大学时就会获得该编号；它独立于学生最终就读的大学，并贯穿其本科阶段。学校可以使用它识别学生，并验证相关学生信息。
 
-#### 全局概览
+默认架构中没有名为 `UCAS-Number` 的属性，因此当时有两种选择：寻找一个名称和用途合适、但尚未使用的现有属性，或者修改架构创建新属性。
 
-那么，你已经有了所有数据的清单，并且怀疑架构( Schema )要么无法保存你的数据，要么无法以令你满意的方式保存。你现在需要考虑你组织的架构的未来，并据此进行设计。以下问题应有助于你确定如何针对每个新类( Class )或属性( Attribute )进行设计：
+由于最初只需要在默认用户信息之外保存这一项数据，因此这并不是一项大规模变更。经过检查，发现用户对象中有一个原本没有使用的 `employeeID` 属性，而且它的语义与 UCAS 编号比较接近。因此，最终决定直接使用该属性，而不是修改基础架构。
 
-- 此类或属性是否已以某种形式存在于架构中？换言之，该属性是否已默认存在，或者是否已有人创建了它？如果不存在，你可以创建它。如果它已以某种形式存在，你能利用该现有属性吗？如果可以，你应考虑这样做。
+这个例子说明：如果现有属性能够满足需求，就没有必要仅仅为了获得一个更贴切的属性名称而修改架构。当然，也可能找不到合适的现有属性，此时才需要考虑创建自定义属性。
 
-  如果不能，你需要考虑修改现有属性以满足你的需求，或创建第二个实质上保存相似或相同数据的属性，而这会造成浪费。如果现有属性无用，你能否创建新属性，将现有属性的值迁移到新属性，并禁用旧属性？这些就是你需要考虑的问题类型。
+> **警告**：上面的示例中，`employeeID` 被用于保存的数据与该属性名称所表达的原始含义高度吻合。绝对不要将基础架构中的属性改作与其原始用途完全无关的用途。Windows 后续版本可能会开始使用该属性原本预留的功能，第三方应用程序也可能基于其原始语义作出假设。如果你已经改变了某个属性的用途，日后就可能需要迁移其中的数据，并更新所有依赖该属性的应用程序。
 
-- 此类或属性是仅用于非常特定用途，还是该对象( Object )可能被组织中的其他人使用（即创建、更改、修改）？如果该类或属性仅用于特定用途，提出更改的人应知道所需内容。如果该类或属性可能影响其他人，则应谨慎确保其设计能满足所有潜在用户的需求——例如，日后如有必要可以扩展它，而不会在更新架构对象时影响现有对象实例( Object Instance )。
+如果林中已经安装 Microsoft Exchange，还可能有一组可供自定义使用的属性。这些属性通常称为扩展属性（Extension Attributes）或自定义属性（Custom Attributes），名称包括 `extensionAttribute1`、`extensionAttribute2` 等。操作系统通常不会使用这些属性，它们被保留供组织自行使用。Exchange Server 2013 默认会创建 50 个此类属性，因此 Active Directory 中会有一组现成的备用属性。例如，如果只需要保存用户掌握的语言数量，就可以将该值存储在 `extensionAttribute1` 中。
 
-  例如，对于属性，你应询问该属性的语法( Syntax )以及最大值/最小值（对于字符串或整数）是否有效，或者是否应使其更适用于许多人的需求。具体而言，如果你现在创建了长度介于 5 到 20 个字符之间的 `CASE_INSENSITIVE_STRING`，而日后要求该属性为长度介于 5 到 20 个字符之间的 `CASE_SENSITIVE_STRING`，则你需要创建新属性并迁移数据，因为属性一旦创建，其语法就无法更改。
+在少数情况下，使用扩展属性或未使用的现有属性确实很方便。但如果需要保存 20 或 30 个复杂属性，而且每个属性都有特定语法；或者需要创建 20 种对象类型，每种对象又包含 30 个属性，那么继续使用这些备用属性就会变得困难。这时就需要从整体上重新设计数据模型。
 
-- 你是否正在通过添加属性来修改现有类？如果是，那么如果不直接将该属性应用于对象，而是将其添加到辅助类( Auxiliary Class )中的一组属性，是否更好？
+#### 从全局角度进行设计
 
-- 你是否要向通常通过标准 GUI 工具(如 Active Directory Users and Computers)管理的现有类( Class )添加属性( Attribute )？新属性不会自动显示在 GUI 中，并且需要更改所用的工具或扩展该工具(如果可能)。你必须意识到你的更改可能对现有工具以及你自己设计的工具产生的影响。
+在列出所有数据后，如果发现现有架构无法保存这些数据，或者无法以合适的方式保存，就需要考虑组织架构的长期设计。对于每个准备新增的类或属性，都应考虑以下问题：
 
-基本上，这些问题可归结为四个简单得多的问题：
+- **该类或属性是否已经以某种形式存在？**
 
-- 需要做出的更改对此对象( Object )的所有潜在用途和用户而言是否有效且合理？
-- 该更改是否会影响将来可能需要对此对象和其他对象做出的任何其他更改？
-- 该更改现在或将来是否会影响其他任何人？
-- 该更改是否会影响公司内部或外部人员正在开发的任何应用程序( Application )？
+  先检查该属性是否已经包含在默认架构中，或者是否已经由其他管理员创建。如果已经存在，应先判断能否直接使用。如果无法满足需求，则需要进一步考虑修改现有属性，还是创建新的属性。
 
-> **注意**：与创建有效的对象标识符( Object Identifier ,OID)命名空间时一样,请确保使用合理的名称创建类( Class )和属性( Attribute )。这些名称应具有唯一的公司前缀( Prefix ),以便于识别,并应由以连字符分隔的首字母大写单词组成。有关为名称选择前缀的详细信息,请参阅侧边栏“选择合理的命名前缀”。
+  如果现有属性已经没有用途，也可以考虑创建新属性、迁移现有数据，再将旧属性标记为失效。以上都是需要事先评估的方案。
 
+- **该类或属性只服务于某个特定用途，还是可能被组织中的其他团队使用？**
 
+  如果它只用于一个特定应用，提出变更的一方应清楚自己需要什么。如果其他团队也可能使用该类或属性，就应当考虑更广泛的需求，确保其设计能够适应未来的扩展，并且不会因为更新架构对象而影响现有对象实例。
 
-选择合理的命名前缀
+  例如，设计属性时应考虑语法（Syntax）以及字符串或整数的最大值和最小值是否合适。假设现在创建了一个长度为 5 至 20 个字符的 `CASE_INSENSITIVE_STRING` 属性，日后却需要将其改为长度相同的 `CASE_SENSITIVE_STRING`。由于属性创建后无法直接更改语法，因此只能创建新属性并迁移数据。
 
-乍看之下,为架构扩展( Schema Extension )使用唯一前缀似乎并不重要。唯一前缀的益处会在某家公司发现另一家公司也在使用相同前缀时体现出来。如果另一家公司是应用程序供应商( Application Vendor ),这可能会变得极其棘手。
+- **是否正在通过新增属性扩展现有类？**
 
-例如,假设 MyCorp Financial Services 使用“myCorp”前缀作为其架构扩展的前缀。MyCorp Financial 已使用两个新属性扩展其架构:`myCorpAttrib1` 和 `myCorpAttrib2`。现在假设 MyCorp Financial 从另一家公司 MyCorp Software Solutions 购买了一个软件包,而该公司也选择使用 `myCorpAttrib1` 和 `myCorpAttrib2` 作为属性名称。
+  如果是，应该考虑将这些属性放入一个辅助类（Auxiliary Class），再将辅助类添加到目标对象，而不是直接把每个属性都加入现有类。
 
-在这种情况下,MyCorp Financial Services 将处于非常不利的境地。MyCorp Financial 唯一的选择将是更改其属性以前的所有使用方式,以便应用程序可以重用这些名称。如果 MyCorp Financial 不重命名其属性,就将无法使用已购买的应用程序。
+- **是否要为通常通过标准 GUI 工具管理的类增加属性？**
 
-一条重要的经验法则是:切勿修改默认系统属性。这可以确保你不会与操作系统视为默认的任何内容发生冲突,否则最终可能会在升级期间或与其他应用程序(如 Exchange)一起使用时导致问题。向类添加额外属性没有问题,但应避免修改现有属性。
+  例如，管理员可能使用 Active Directory 用户和计算机（Active Directory Users and Computers，ADUC）管理用户对象。新添加的属性不会自动显示在现有 GUI 中，因此可能需要修改管理工具，或者扩展工具（如果支持）。在设计扩展时，必须考虑这些变更对现有工具和自定义管理工具的影响。
 
-### 17.3. 创建架构扩展
+归纳起来，架构设计需要回答四个问题：
 
-可通过三种方式修改架构：使用活动目录架构( Active Directory Schema )MMC 管理单元、使用 LDIF 文件，或通过 ADSI 或 LDAP 以编程方式实现。此处不会过多介绍活动目录架构管理单元，因为其使用相当直观，不过会在管理架构主机( Schema Master )FSMO 角色时涉及。通常，不建议使用活动目录架构管理单元来扩展架构。相反，应使用 LDIF 文件。LDIF 文件更易于审阅和记录，因为它们只是特殊格式的文本文件。大多数供应商都会提供 LDIF 文件，其中包含可供审阅并随后在方便时导入的架构扩展。
+- 这项更改是否适用于该对象的所有潜在用途和使用者？
+- 这项更改是否会影响将来对该对象或其他对象进行的扩展？
+- 这项更改现在或将来是否会影响其他团队或人员？
+- 这项更改是否会影响组织内部或外部人员正在开发的应用程序？
 
-通过 LDIF 文件手工创建自定义架构扩展可能极为繁琐。相反，可以利用开发林( Development Forest )(或 AD LDS 实例)中的活动目录架构 MMC 管理单元来创建架构扩展。使用 MMC 创建扩展后，可通过 *ldifde* 或 AD 架构分析器将其导出为 LDIF 文件，并发布该 LDIF 文件。有关 AD LDS 和 AD 架构分析器的更多信息，请参阅第 20 章。
+> **注意**：与规划 OID 命名空间一样，类和属性也应使用合理的名称。建议使用能够唯一标识组织的前缀，并采用由连字符分隔、单词首字母大写的命名方式。有关前缀选择的更多说明，请参阅下面的侧栏。
 
-#### 首次运行 AD 架构管理 MMC 管理单元
+#### 选择合理的命名前缀
 
-架构管理 MMC 管理单元不像其他 Active Directory 管理单元那样可以从“管理工具”菜单中直接使用。要使用它，您需要先在命令提示符下键入以下命令，注册该管理单元的动态链接库( Dynamic Link Library ,DLL)文件：
+乍看之下，为架构扩展使用唯一前缀似乎并不重要。但如果另一家公司使用了相同的前缀，问题就可能变得十分棘手，尤其是在该公司是应用程序供应商的情况下。
 
+例如，假设 MyCorp Financial Services 使用 `myCorp` 作为架构扩展前缀，并创建了两个属性：`myCorpAttrib1` 和 `myCorpAttrib2`。后来，MyCorp Financial Services 从另一家公司 MyCorp Software Solutions 购买了一套软件，而该软件也使用了相同的属性名称。
 
+此时，MyCorp Financial Services 就会陷入困境。它只能考虑修改自己原有属性的名称及其所有引用，才能让新购买的软件正常使用。如果不重命名原有属性，就无法在目录中再次创建同名属性。
 
+还有一条重要原则：不要修改默认系统属性。这样可以避免与操作系统预期使用的属性发生冲突，降低系统升级或与 Exchange 等其他应用程序配合使用时出现问题的风险。向现有类添加额外属性通常没有问题，但应避免改变已有属性的定义或原始用途。
 
-```
-regsvr32.exe schmmgmt.dll
-```
+### 17.3 创建架构扩展
 
+可以通过三种方式修改 Active Directory 架构：
 
-然后，您可以通过创建一个自定义 MMC 并向其中添加 Active Directory 架构管理单元，来启动 Active Directory 架构控制台。要创建控制台，请依次单击“开始”→“运行”，键入 **`mmc.exe`**，然后单击“确定”。接着，在空白的 MMC 中，依次单击“文件”→“添加/删除管理单元”。在这里，您可以单击“添加”按钮，然后选择“Active Directory 架构”作为要添加的项。随后依次单击“添加”按钮、“关闭”按钮，再单击“确定”按钮，这样您就拥有了一个承载 Active Directory 架构管理单元的 MMC，可供使用，日后也可以根据需要将其保存。
+- 使用 Active Directory Schema MMC 管理单元；
+- 使用 LDIF 文件；
+- 通过 ADSI 或 LDAP 以编程方式修改架构。
 
-允许在 Windows 2000 上修改架构
+Active Directory Schema MMC 管理单元的使用方式比较直观，本章不会花太多篇幅介绍其基本操作；后面会在讨论 Schema Master FSMO 角色时再次涉及。通常不建议直接使用该管理单元在生产环境中实施架构扩展。更推荐使用 LDIF 文件，因为 LDIF 是一种特殊格式的文本文件，易于审阅、记录和归档。大多数供应商也会提供包含架构扩展内容的 LDIF 文件，供管理员检查并在合适的时间导入。
 
-在 Windows 2000 下，您必须绕过一项保护措施，架构主机( Schema Master ) FSMO 角色持有者才允许您修改架构。首先，进行更改的用户必须是 Schema Admins 组的成员，该组位于林根域( Forest Root Domain )中。其次，您需要在希望进行更改的域控制器( Domain Controller ,DC)上修改注册表。
+手工编写完整的 LDIF 架构扩展文件可能比较繁琐。一个更方便的方式是先在开发林（Development Forest）或 AD LDS 实例中，使用 Active Directory Schema MMC 管理单元创建架构扩展。完成后，再通过 `ldifde` 或 AD Schema Analyzer 将更改导出为 LDIF 文件，并将该文件交付给生产环境管理员。有关 AD LDS 和 AD Schema Analyzer 的更多信息，请参阅第 20 章。
 
-在架构主机本身上，使用 *regedt32.exe* 或 *regedit.exe* 打开注册表，然后找到以下项：`HKLM\SYSTEM\CurrentControlSet\Services\NTDS\Parameters`。
+#### 首次运行 AD Schema MMC 管理单元
 
-现在，创建一个名为 `Schema Update Allowed` 的新 `REG_DWORD` 值，并将其设置为 1。您需要做的就这些。这样您就可以在该域控制器上编辑架构了。
+Active Directory Schema MMC 管理单元不像其他 Active Directory 管理工具那样，默认出现在“管理工具”菜单中。使用前需要先注册它所依赖的 DLL。在命令提示符中运行：
 
-另一种进行更改的方法是将以下三行内容复制到一个扩展名为 *.reg* 的文本文件中，然后在您希望启用架构更新的 DC 上打开它(即运行该文件)：
+~~~
+C:\> regsvr32.exe schmmgmt.dll
+~~~
 
+注册完成后，可以创建一个自定义 MMC 控制台，并将 Active Directory Schema 管理单元添加进去。具体步骤如下：
 
+1. 打开“开始”→“运行”，输入 `mmc.exe` 并确认。
+2. 在空白 MMC 控制台中，选择“文件”→“添加/删除管理单元”。
+3. 单击“添加”，选择“Active Directory Schema”。
+4. 依次单击“添加”“关闭”和“确定”。
 
+完成后，MMC 控制台中就会包含 Active Directory Schema 管理单元。可以将该控制台保存下来，以便以后继续使用。
 
-```
+##### 允许在 Windows 2000 上修改架构
+
+在 Windows 2000 中，还需要解除一项额外限制，Schema Master FSMO 角色持有者才会允许修改架构。
+
+首先，执行架构修改的用户必须属于位于林根域中的 Schema Admins 组。其次，还需要在准备执行修改的域控制器上调整注册表。
+
+在 Schema Master 本身上，使用 `regedt32.exe` 或 `regedit.exe` 打开注册表，定位到：
+
+~~~
+HKLM\SYSTEM\CurrentControlSet\Services\NTDS\Parameters
+~~~
+
+创建一个名为 `Schema Update Allowed` 的 `REG_DWORD` 值，并将其设置为 `1`。完成后，该域控制器就允许执行架构修改。
+
+也可以将以下内容保存为扩展名为 `.reg` 的文件，然后在需要启用架构更新的域控制器上运行：
+
+~~~
 REGEDIT4
 [HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\NTDS\Parameters]
 "Schema Update Allowed"=dword:00000001
-```
+~~~
 
-
-这会自动为您修改注册表，因此您无需手动操作。一旦您在某个特定域控制器上修改了注册表，并将要进行更改的用户帐户加入 Schema Admins 组，那么您在该域控制器上对架构所做的任何更改都将被接受。
+在目标域控制器上完成注册表设置，并确保执行修改的账户属于 Schema Admins 组后，就可以在该域控制器上执行架构更改。
 
 #### 架构缓存
 
-每个域控制器( Domain Controller ,DC )都在内存中保留一份完整的架构副本。这就是所谓的*架构缓存*。它的用途是在根据名称请求架构对象 OID 时提供非常快速的响应。
+每台域控制器都会在内存中保存一份完整的 Active Directory 架构副本，这份副本称为*架构缓存（Schema Cache）*。其主要用途是在系统根据名称查询架构对象 OID 时，提供快速响应。
 
-架构缓存实际上是一组哈希表，包含系统已知的所有 `classSchema` 和 `attributeSchema` 对象，以及用于快速搜索的特定索引(`attributeSchema` 对象的 `attributeID`、`mAPIId` 和 `lDAPDisplayName`，以及 `classSchema` 对象的 `governsID` 和 `lDAPDisplayName`)。
+架构缓存实际上由一组哈希表构成，其中包含系统已知的所有 `classSchema` 和 `attributeSchema` 对象，以及用于快速查找的索引。例如，`attributeSchema` 对象会根据 `attributeID`、`mAPIId` 和 `lDAPDisplayName` 建立索引；`classSchema` 对象则会根据 `governsID` 和 `lDAPDisplayName` 建立索引。
 
-这些对象在域控制器启动时加载到架构缓存中，并在更新后五分钟再次加载。然而，如果出于某些原因需要立即更新架构缓存，例如在创建新对象或属性类之后，可以强制立即重新加载缓存。
+域控制器启动时会加载架构缓存。架构发生更新后，系统还会在后续的五分钟更新周期中重新加载缓存。如果刚刚创建了新的类或属性，并且需要立即使用它们，也可以手动触发缓存刷新。
 
-如前所述，系统在内存中保留一份副本，纯粹是为了帮助需要快速、频繁访问架构的搜索。如果系统要保持缓存与实际 Active Directory 架构同步，在性能方面代价可能很高；对架构进行更改是一个密集的过程，因为系统在创建新对象时需要进行大量检查并设置对象默认值。因此，对底层架构所做的更改与缓存副本之间存在时间延迟。通常，架构倾向于成批更新。这很可能是因为应用程序在安装甚至正常操作期间为其自身目的创建了多个类。如果五分钟之后仍在创建类，系统会在第一次五分钟更新完成后，以五分钟为增量更新缓存。只要架构类更新持续进行，这一过程就会继续。
+将架构缓存在内存中，是为了让需要频繁访问架构的操作能够快速完成。如果每次创建对象时都直接访问并解析完整架构，系统需要执行大量检查，并设置对象的默认值，性能开销会很高。因此，底层架构发生变化后，缓存不会立即同步，而是存在一定延迟。实际环境中，架构通常也是批量更新的。如果在一次五分钟更新完成后仍持续创建架构对象，系统会在后续周期继续按五分钟间隔刷新缓存。
 
-在中间的五分钟时间段内，当底层架构已被修改但缓存尚未更新时，无法创建新类的对象或属性实例。如果尝试创建对象，系统将返回错误。这是因为对象创建引用的是缓存，而不是底层架构。要解决这个问题，可以通过更新*RootDSE*上的一个特殊操作属性来强制立即重新加载缓存。稍后我们在考虑如何使用架构管理( Schema Management )MMC 管理单元创建和删除类时，会对此进行介绍。同理，如果将对象标记为失效，这不会生效，直到缓存被重新加载。
+在底层架构已经更新、但缓存尚未刷新这段时间内，系统无法根据新类或新属性创建对象实例。原因是对象创建过程使用的是缓存，而不是直接查询底层架构。此时尝试创建对象可能会失败。
 
-尽管在架构( Schema )缓存刷新之前，您无法为您已创建的新对象类型创建新实例，但可以将已创建的新属性或类添加到正在创建的其他类中。为什么？因为属性或类是通过对象标识符( Object Identifier ,OID)添加的，因此系统无需在架构缓存中执行任何查找。虽然 Active Directory 为确认数据有效而执行的所有系统检查——如“修改架构时系统执行的检查”（第 508 页）一节所述——仍会执行，但这些检查针对的是 Active Directory 中的架构，而不是缓存。若非如此，则您必须至少等待五分钟，才能将创建的任何新属性添加到新类中，这将是不可接受的。
+如果需要立即刷新架构缓存，可以修改 RootDSE 上的特殊操作属性。后面介绍如何使用 Schema MMC 管理单元创建和禁用类时，还会再次涉及这一操作。类似地，将架构对象标记为失效后，变更也要等到缓存刷新才会完全生效。
 
-#### 架构主机 FSMO
+虽然缓存刷新之前不能使用新类或新属性创建对象实例，但仍然可以将刚创建的属性或类添加到其他正在创建的类中。原因是这类操作可以通过 OID 引用属性或类，无需根据名称在架构缓存中查找。Active Directory 仍然会执行验证数据有效性的系统检查，但这些检查针对的是底层架构，而不是缓存。
 
-架构主机（Schema Master）是灵活单主机操作（Flexible Single Master Operations，FSMO）角色之一，也就是负责执行架构（Schema）更改的域控制器（Domain Controller，DC），这样多个用户或应用程序就无法同时在两台或多台不同的域控制器上修改架构。在企业中安装 Active Directory 时，林中的第一个域——即林根域（Forest Root Domain）——中的第一台服务器会被指定为架构主机 FSMO。之后，如果需要更改架构，可以在当前主机上进行。
+因此，如果在类定义中使用 `lDAPDisplayName` 引用新属性，就需要先刷新架构缓存，以便系统查找该属性对应的 OID；如果直接使用 OID，则可以跳过这一步。
 
-可以通过三种方式从现有架构主机转移该角色：通过 Microsoft 管理控制台（Microsoft Management Console，MMC）中的 Active Directory 架构管理单元（Snap-in）、通过 *NTDSUTIL* 工具，或通过使用 Active Directory 服务接口（Active Directory Service Interfaces，ADSI）或轻型目录访问协议（Lightweight Directory Access Protocol，LDAP）的代码。
+#### Schema Master FSMO
 
-使用 Active Directory 架构 MMC 管理单元转移该角色很简单。首先，需要连接到将成为新主机的服务器，然后强制将该角色更改为当前已连接的服务器。要开始此过程，只需运行 MMC，然后在左侧作用域窗格（Scope Pane）中右键单击 Active Directory 架构。在出现的上下文菜单（Context Menu）中，选择“更改 Active Directory 域控制器”。
+Schema Master 是五个灵活单主机操作（Flexible Single Master Operations，FSMO）角色之一，负责协调架构更改。通过将架构修改集中到一台域控制器，可以避免多个管理员或应用程序同时在不同域控制器上修改架构。
 
-现在可以选择要连接的新服务器。在因维护等原因长时间关闭某台服务器之前，应将所有 FSMO 角色（不仅是架构主机）转移到新服务器。连接到架构主机 FSMO 角色的目标服务器后，在作用域窗格中右键单击 Active Directory 架构，然后从上下文菜单中选择“操作主机（Operations Master）”。此时将出现一个对话框，其中显示当前持有架构主机 FSMO 角色的 DC，以及将该角色更改为当前所连接服务器的选项。图 17-1 显示了此对话框。单击“更改”按钮即可转移架构主机角色。
+部署 Active Directory 时，林根域中的第一台域控制器会自动成为 Schema Master。之后，所有架构修改都需要由当前 Schema Master 协调。
 
+可以通过以下三种方式转移 Schema Master 角色：
 
+- 使用 Microsoft 管理控制台（MMC）中的 Active Directory Schema 管理单元；
+- 使用 `ntdsutil` 工具；
+- 使用 ADSI 或 LDAP 编写代码进行转移。
 
+使用 Active Directory Schema MMC 管理单元转移角色的过程比较简单。首先，连接到准备成为新 Schema Master 的域控制器，然后在管理单元中选择更改操作主机。
+
+具体步骤如下：
+
+1. 启动 MMC，并打开 Active Directory Schema 管理单元。
+2. 在左侧作用域窗格中右键单击“Active Directory Schema”。
+3. 选择“更改 Active Directory 域控制器”，连接到准备接管角色的服务器。
+4. 再次右键单击“Active Directory Schema”，选择“操作主机（Operations Master）”。
+5. 在弹出的对话框中确认当前角色持有者，并单击“更改”，将角色转移到当前连接的服务器。
+
+图 17-1 展示了操作主机对话框。
 
 ![Transferring the schema master FSMO](./image/17.%20Designing%20and%20Implementing%20Schema%20Extensions/httpatomoreillycomsourceoreillyimages1663532.webp)
 
+图 17-1. 转移 Schema Master FSMO 角色
 
-图 17-1. 转移架构主机 FSMO
-
-如果架构主机角色的持有者永久不可用（例如硬件故障、操作系统损坏等），则需要在另一台域控制器上夺取（Seize）架构主机角色。要夺取 FSMO，必须使用 *ntdsutil* 命令行实用工具。有关夺取 FSMO 角色的详细信息，请参阅第 18 章。
+如果 Schema Master 永久不可用，例如硬件故障或操作系统损坏，就需要在另一台域控制器上*夺取（Seize）*该角色。夺取 FSMO 角色需要使用 `ntdsutil`。有关 FSMO 角色夺取的详细说明，请参阅第 18 章。
 
 #### 使用 LDIF 扩展架构
 
-扩展架构( Schema )最常用的方法之一是使用 LDAP 数据交换格式( LDAP Data Interchange Format ,LDIF)。LDIF 在 RFC [2849](http://www.ietf.org/rfc/rfc2849.txt) 中定义，提供了一种通过人类可读的文本文件表示目录数据的方式。你可以采用 LDIF 格式从 Active Directory 导出数据，也可以使用 LDIF 添加、修改和删除数据。*ldifde* 程序随任何 Windows Server 一起安装，可用于导入和导出 LDIF 数据。若要导入 LDIF 文件的内容，请运行以下命令：
+扩展 Active Directory 架构最常用的方法之一是使用 LDAP 数据交换格式（LDAP Data Interchange Format，LDIF）。LDIF 在 RFC 2849 中定义，使用人类可读的文本文件表示目录数据。管理员既可以使用 LDIF 导出 Active Directory 中的数据，也可以通过 LDIF 添加、修改或删除目录数据。
 
+Windows Server 自带的 `ldifde` 程序可以导入和导出 LDIF 文件。要导入 LDIF 文件，可以运行：
 
+~~~
+C:\> ldifde -v -i -f import.ldf
+~~~
 
+其中，`import.ldf` 是要导入的 LDIF 文件名。
 
-```
-c:> ldifde -v -i -f import.ldf
-```
+LDIF 文件由一个或多个条目组成，每个条目描述需要添加、替换或删除的属性。格式比较简单，但语法要求严格。下面的示例展示了如何在 Users 容器中创建一个组对象：
 
-
-将 *import.ldf* 替换为要导入的 LDIF 文件的名称。
-
-LDIF 文件包含一个或多个条目，每个条目包含一个或多个应添加、替换或删除的属性。该格式简单明了，但非常严格。以下示例展示了一个将组对象添加到 Users 容器中的 LDIF 文件：
-
-
-
-
-```
+~~~
 dn: cn=mygroup,cn=users,dc=mycorp,dc=com
 changetype: add
 objectclass: group
 description: My Group
 member: cn=administrator,cn=users,dc=mycorp,dc=com
 member: cn=guest,cn=users,dc=mycorp,dc=com
-```
+~~~
 
+第一行必须指定对象的 DN。第二行是 `changetype`，可使用 `add`、`modify`、`modrdn` 或 `delete`。如果使用 `add`，就必须提供创建该对象所需的全部必需属性。本例中的组对象只需要指定 `objectClass`；`cn` 已经包含在 DN 中，因此不需要单独指定。
 
-第一行必须是对象的 DN。第二行是 `changetype`，其取值为 `add`、`modify`、`modrdn` 或 `delete` 之一。使用 `add` 时（如本例所示），必须指定该对象的所有必需属性。对于组对象，只需要指定 `objectClass`。`cn` 属性不是必需的，因为它已在 DN 中指定。
+> **注意**：Windows 2000 Active Directory 还要求在创建新用户和组时指定 `sAMAccountName` 属性。
 
-> **注意**：Windows 2000 Active Directory 还要求为新用户和组指定 `sAMAccountName` 属性。
+使用 LDIF 创建可移植的架构扩展也很方便。只需在 LDIF 文件中添加或修改所需的 `classSchema` 和 `attributeSchema` 对象，管理员就可以使用 Windows 自带的 `ldifde` 或其他 LDIF 客户端将其导入 Active Directory。
 
-使用 LDIF 文件创建可移植的架构扩展非常简单。只需创建一个包含所有必要的 `classSchema` 或 `attributeSchema` 对象添加或修改的 LDIF 文件，使用任何基于 LDIF 的客户端(例如 Windows 自带的 *ldifde*)的管理员即可轻松将其导入 Active Directory。以下 LDIF 文件展示了如何创建一个属性以及一个包含该新属性的辅助类：
+下面的 LDIF 示例会创建一个属性，以及一个包含该属性的辅助类：
 
-
-
-
-```
+~~~
 dn: cn=myCorp-ITUserBuilding,cn=schema,cn=configuration,dc=X
 changetype: add
 attributeID: 1.2.3.4.111.1
@@ -1150,96 +1202,91 @@ changetype: modify
 add: schemaUpdateNow
 schemaUpdateNow: 1
 -
-```
+~~~
 
+导入这个示例前，需要将占位符 DN 替换为实际的架构命名上下文（Schema Naming Context，Schema NC）的 DN。可以使用 `ldifde` 的 `-c` 开关和宏扩展功能完成替换：
 
-要导入此示例，你需要将占位符 DN 替换为架构命名上下文( Schema Naming Context ,Schema NC )的 DN。你可以使用 *-c* 开关和 *ldifde* 的宏扩展功能轻松完成此操作：
+~~~
+C:\> ldifde -i -f schema-extension.ldf -c "cn=schema,cn=configuration,dc=x" "#schemaNamingContext"
+~~~
 
+前面已经提到，创建 `attributeSchema` 和 `classSchema` 对象时，必须提供所有必需属性，而且创建顺序也很重要。由于新类需要引用新属性，因此必须先创建属性。
 
+此外，在通过 `lDAPDisplayName` 引用新属性之前，还需要刷新架构缓存。否则，系统可能无法根据名称查找到新属性。为此，需要对 RootDSE（空 DN）执行修改操作，并写入 `schemaUpdateNow` 属性。
 
+> **注意**：如果在 `myCorp-ITUser` 类的 `mayContain` 属性中直接使用属性 OID `1.2.3.4.111.1`，而不是使用 `lDAPDisplayName` 值 `myCorp-ITUserBuilding`，就可以跳过创建属性后的架构缓存刷新。因为使用 OID 时，系统不需要通过名称查找属性。
 
-```
->ldifde -i -f schema-extension.ldf -c "cn=schema,cn=configuration,dc=x" 
-"#schemaNamingContext"
-```
-
-
-如前所述，`attributeSchema` 和 `classSchema` 对象的所有必需属性都必须指定。添加的顺序也很重要。由于我们希望将新属性添加到类中，因此需要先创建它。此外，在尝试通过 `lDAPDisplayName` 引用新属性之前，还需要重新加载架构缓存，否则操作将失败。为此，我们对 `RootDSE`(即空白 DN)执行修改操作，并写入 `schemaUpdateNow` 属性。
-
-
-
-> **注意**：如果在 `myCorp-ITUser` 类的 `mayContain` 属性中使用 `attributeID` OID 1.2.3.4.111.1 来代替 `lDAPDisplayName myCorp-ITUserBuilding`，我们就可以跳过属性创建后的架构缓存刷新。由于在本示例中使用了 `lDAPDisplayName`，因此需要重新加载架构缓存，因为必须执行查找以检索正确的 OID。
-
-使用 LDIF 实现架构扩展有双重好处。首先，由于 LDIF 具有人类可读且语法定义良好的特点，需要实施扩展的人员可以轻松了解将要执行的操作。如果使用管理员无法查看源代码的程序，他对所做更改的可见性就会大打折扣。同样地，LDIF 文件为架构扩展提供了一种简易的文档机制。由于 LDIF 文件只是基于文本的文件，架构管理员可以将其归档到服务器上，并随时准确地查看针对某些应用程序所做更改的具体内容。
+使用 LDIF 实施架构扩展有两个主要优势。首先，LDIF 是人类可读且语法明确的格式，管理员可以审查实际将要执行的操作。如果使用管理员无法查看源代码的程序进行修改，就很难了解其具体变更。其次，LDIF 文件本身也可以作为架构扩展的文档。由于它只是文本文件，架构管理员可以将其归档，以便以后准确查看某个应用程序曾经实施过哪些修改。
 
 #### 修改架构时系统执行的检查
 
-创建新类或属性时，除了您提供的检查外，系统还会在 Active Directory 中执行一些基本检查以验证数据是否有效。属性的检查项见表 17-1，新类的检查项见表 17-2。
-
-
+创建新的类或属性时，Active Directory 会执行一系列检查，以确认架构数据有效。表 17-1 列出了创建属性时系统执行的检查，表 17-2 列出了创建类时执行的检查。
 
 表 17-1. 创建新属性时系统执行的检查
 
 | 属性 | 系统执行的检查 |
-| ----------------- | ------------------------------------------------------------ |
+| --- | --- |
 | `lDAPDisplayName` | 在 Active Directory 中必须唯一。 |
 | `attributeId` | 在 Active Directory 中必须唯一。 |
 | `mapiId` | 如果存在，在 Active Directory 中必须唯一。 |
 | `schemaIDGUID` | 在 Active Directory 中必须唯一。 |
-| `attributeSyntax` | 必须与 `oMSyntax` 相关联。 |
-| `oMSyntax` | 必须与 `attributeSyntax` 相关联。 |
-| `rangeLower` | 如果同时存在 `rangeUpper`，则应满足以下条件：`rangeUpper > rangeLower`。 |
-| `rangeUpper` | 如果同时存在 `rangeLower`，则应满足以下条件：`rangeUpper > rangeLower`。 |
-| `linkID` | 在 Active Directory 中必须唯一。反向链接必须有对应的正向链接。 |
-| `searchFlags` | 模糊名称解析（ Ambiguous Name Resolution ，ANR ）属性必须是 Unicode 或 Teletex。 |
-
-
+| `attributeSyntax` | 必须与 `oMSyntax` 相匹配。 |
+| `oMSyntax` | 必须与 `attributeSyntax` 相匹配。 |
+| `rangeLower` | 如果同时设置了 `rangeUpper`，则必须满足 `rangeUpper > rangeLower`。 |
+| `rangeUpper` | 如果同时设置了 `rangeLower`，则必须满足 `rangeUpper > rangeLower`。 |
+| `linkID` | 在 Active Directory 中必须唯一；反向链接必须有对应的正向链接。 |
+| `searchFlags` | 如果属性用于模糊名称解析（Ambiguous Name Resolution，ANR），其语法必须是 Unicode 或 Teletex。 |
 
 表 17-2. 创建新类时系统执行的检查
 
-| 属性                   | 执行的系统检查                                               |
-| ---------------------- | ------------------------------------------------------------ |
-| `lDAPDisplayName`      | 在 Active Directory 中必须唯一。                             |
-| `governsId`            | 在 Active Directory 中必须唯一。                             |
-| `schemaIDGUID`         | 在 Active Directory 中必须唯一。                             |
-| `subClassOf`           | 检查以确保不违反 X.500 规范（即辅助类不能从结构类继承，而抽象类只能从另一个抽象类继承）。此属性中定义的所有类必须已存在。 |
-| `rDNAttID`             | 其语法必须为 Unicode 字符串。                                |
-| `mayContain`           | 在 `mayContain` 属性中指定类之前，该类必须已在架构中定义。   |
-| `systemMayContain`     | 此属性中定义的所有类必须已存在。                             |
-| `mustContain`          | 此属性中定义的所有类必须已存在。                             |
-| `systemMustContain`    | 此属性中定义的所有类必须已存在。                             |
-| `auxiliaryClass`       | 此属性中定义的所有类必须已存在，并且其 `objectClassCategory` 必须指示为 `88-Class` 或 `Auxiliary`。 |
-| `systemAuxiliaryClass` | 此属性中定义的所有类必须已存在，并且其 `objectClassCategory` 必须指示为 `88-Class` 或 `Auxiliary`。 |
-| `possSuperiors`        | 此属性中定义的所有类必须已存在，并且其 `objectClassCategory` 必须指示为 `88-Class` 或 `Structural Class`。 |
-| `systemPossSuperiors`  | 此属性中定义的所有类必须已存在，并且其 `objectClassCategory` 必须指示为 `88-Class` 或 `Structural Class`。 |
+| 属性 | 系统执行的检查 |
+| --- | --- |
+| `lDAPDisplayName` | 在 Active Directory 中必须唯一。 |
+| `governsID` | 在 Active Directory 中必须唯一。 |
+| `schemaIDGUID` | 在 Active Directory 中必须唯一。 |
+| `subClassOf` | 必须符合 X.500 规范。例如，辅助类不能继承结构类，抽象类只能继承其他抽象类。该属性引用的类必须已经存在。 |
+| `rDNAttID` | 对应属性的语法必须是 Unicode 字符串。 |
+| `mayContain` | 引用的类必须已经在架构中定义。 |
+| `systemMayContain` | 所引用的类必须已经存在。 |
+| `mustContain` | 所引用的类必须已经存在。 |
+| `systemMustContain` | 所引用的类必须已经存在。 |
+| `auxiliaryClass` | 所引用的类必须已经存在，并且其 `objectClassCategory` 必须为 `88-Class` 或 `Auxiliary`。 |
+| `systemAuxiliaryClass` | 所引用的类必须已经存在，并且其 `objectClassCategory` 必须为 `88-Class` 或 `Auxiliary`。 |
+| `possSuperiors` | 所引用的类必须已经存在，并且其 `objectClassCategory` 必须为 `88-Class` 或 `Structural Class`。 |
+| `systemPossSuperiors` | 所引用的类必须已经存在，并且其 `objectClassCategory` 必须为 `88-Class` 或 `Structural Class`。 |
 
-#### 使类和属性废弃
+#### 使类和属性失效
 
-Active Directory 不允许从架构中删除对象。然而，如果您的林运行在 Windows Server 2003 或更高版本的功能级别上，您可以重新定义或禁用类和属性。这使您能够纠正可能犯下的错误，或者重新利用不再使用的类或属性。
+Active Directory 不允许从架构中删除对象。不过，如果林运行在 Windows Server 2003 或更高版本的功能级别上，就可以重新定义或禁用类和属性。这使管理员能够纠正设计错误，或者停用已经不再使用的类和属性。
 
-如果您创建了某种类或属性，后来决定不再需要它，可以简单地将其禁用，这通常被称为使其“废弃”。这可以通过将架构对象上的 `isDefunct` 属性设置为 TRUE，或在 Active Directory 架构 MMC 管理单元中取消勾选“属性处于活动状态”或“类处于活动状态”复选框来实现。
+如果某个类或属性已经不再需要，可以将其禁用，这通常称为将架构对象标记为*失效（Defunct）*。可以将架构对象的 `isDefunct` 属性设置为 `TRUE`，也可以在 Active Directory Schema MMC 管理单元中取消选中“属性处于活动状态”或“类处于活动状态”选项。
 
-要使属性成功废弃，系统会确保该属性不是任何非废弃类的强制属性或可选属性，也不是任何类的 RDN 属性(`rDNAttID`)。要使类成功废弃，系统会确保该类不是任何其他非废弃类的父类，不是任何其他非废弃类的辅助类，也不是任何其他非废弃类的可能上级。如果您后来决定再次使用该架构对象，请将 `isDefunct` 的值设置为 FALSE。执行此操作时进行的检查与最初创建相应类型的新架构对象时相同。
+要使属性成功失效，系统会检查该属性是否仍被任何未失效类用作必需属性或可选属性，以及它是否仍被用作某个类的 RDN 属性（`rDNAttID`）。
 
-> **注意**：若要查看 Active Directory 架构( Schema )MMC 管理单元中的失效( defunct )属性( attribute )和类( class )，必须启用这些属性和类的显示。若要显示失效的架构对象( schema object )，请单击“视图”→“失效对象”。
+要使类成功失效，系统会检查该类是否仍被其他未失效类用作父类、辅助类或可能的上级类。如果以后需要重新启用该架构对象，可以将 `isDefunct` 设置为 `FALSE`。重新启用时，系统会执行与创建相应类型架构对象时相同的检查。
 
-当属性或类被标记为失效时，Active Directory 中存储的相应数据不会被删除。考虑到这一点，在将某个类标记为失效之前，应从目录中删除该类的所有实例。同样，在将某个属性标记为失效之前，应清除所有对象上的该属性。
+> **注意**：若要在 Active Directory Schema MMC 管理单元中查看已经失效的属性和类，需要启用失效对象的显示。可以通过“视图”→“失效对象”完成。
 
-当架构对象失效时，尝试创建其实例会失败，就像它不存在一样。修改现有实例也是如此，无论修改的是对象上的属性还是对象本身，都会表现为它们不存在。不过，可以删除作为失效类实例的对象。搜索作为失效类实例的对象会成功，搜索包含失效属性的未失效类也会成功。所有属性，无论是否失效，都可以读取。这些都是必需的，以便管理员或应用程序作者能够清理并删除现已失效的对象实例，以及从现已失效的属性中删除所有值。
+将架构对象标记为失效，不会删除 Active Directory 中已经保存的相关数据。因此，在使类失效之前，应先从目录中删除该类的所有实例；在使属性失效之前，也应清除所有对象上该属性的值。
 
-> **注意**：即使某个架构对象已失效，就其 `distinguishedName`、对象标识符( Object Identifier ,OID )和 `lDAPDisplayName` 而言，它仍然存在。不能创建具有这些值的第二个架构对象，但在大多数情况下，可以更改这些值。例外情况是，对于用作 `objectClass` 的相对可分辨名称( Relative Distinguished Name ,RDN )属性，不能重用其 OID。
+架构对象失效后，系统会将其视为不可用于创建新实例。尝试创建该类的对象，或向现有对象写入该失效属性，都会失败。不过，作为失效类实例的对象仍然可以删除；搜索失效类的实例也仍然有效。搜索包含失效属性的未失效类同样可以成功，而且所有属性（无论是否失效）仍然可以读取。
 
-#### 缓解架构冲突( Schema Conflict )
+保留这些行为，是为了让管理员和应用程序能够找到并清理失效对象实例，以及删除失效属性中遗留的值。
 
-某些扩展 Active Directory 架构( Active Directory Schema )的应用程序，其扩展方式不符合本章讨论的最佳实践。在最严重的情况下，第三方使用了任意对象标识符( Object Identifier ,OID )，而这些标识符来自 Microsoft 的 OID 空间。管理员导入这些架构扩展时，导入成功，而且一切看起来都很正常。但不幸的是，Microsoft 后来使用了相同的 OID（因为这些 OID 本来就属于 Microsoft），导致升级林( Forest )时在 *adprep* 期间执行 Active Directory 架构升级等步骤失败。
+> **注意**：架构对象失效后，其 `distinguishedName`、OID 和 `lDAPDisplayName` 仍然存在。不能创建另一个使用这些相同值的架构对象，不过在大多数情况下，可以修改失效对象的这些值。一个例外是：如果某个 OID 曾用于 `objectClass` 的 RDN 属性，则不能重新使用该 OID。
 
-在 Windows Server 2008 之前，可以编辑 *adprep* 使用的 LDIF 文件，以缓解因冲突导致的失败。虽然这缓解了眼前的问题，但会导致林的基础架构( Base Schema )偏离 Microsoft 随每个 Active Directory 版本提供的架构。为解决此问题，Microsoft 在 Windows Server 2008 中更改了 *adprep* 过程，要求对 LDIF 文件进行数字签名( Digital Signature )。数字签名可确保文件未被更改或篡改。
+#### 缓解架构冲突
 
+有些扩展 Active Directory 架构的应用程序并没有遵循本章介绍的最佳实践。最严重的情况之一是：第三方使用了 Microsoft OID 命名空间中的任意 OID。管理员导入这些架构扩展时，操作可能成功，表面上也没有任何问题。但如果 Microsoft 后来在自己的架构更新中使用了相同 OID，就可能导致林升级失败，例如在运行 `adprep` 时无法完成架构升级。
 
+在 Windows Server 2008 之前，可以直接编辑 `adprep` 使用的 LDIF 文件，绕过冲突。但这样做会使林中的基础架构偏离 Microsoft 随各版本 Active Directory 提供的标准架构。
 
-> **注意**：Active Directory 架构 LDIF 文件的签名通过随附的编录文件( Catalog File )进行验证。*ldifde* 包含一个 *-$* 参数，用于指定验证 LDIF 文件签名时要使用的编录文件。
+为避免这种情况，Microsoft 从 Windows Server 2008 开始修改了 `adprep` 过程，要求 LDIF 文件必须经过数字签名。数字签名用于确保文件内容没有被修改或篡改。
 
-由于基础 Active Directory 架构的 LDIF 文件现在已签名，因此无法在运行 *adprep* 之前直接修改这些文件来确保该过程成功。相反，你需要先将冲突的类( Class )或属性( Attribute )标记为失效( Defunct )，使用有效的 OID 重新创建它们，然后重新填充属性或重新创建对象。完成此过程后，即可成功完成 *adprep* 过程。
+> **注意**：Active Directory 架构 LDIF 文件的签名通过随附的编录文件（Catalog File）进行验证。`ldifde` 提供了 `-$` 参数，用于指定验证 LDIF 文件签名时使用的编录文件。
+
+由于基础架构 LDIF 文件现在具有数字签名，因此不能再通过直接修改这些文件来绕过升级冲突。正确的处理方式是：先将发生冲突的类或属性标记为失效，再使用有效 OID 重新创建它们，最后迁移属性值或重新创建相应对象。完成这些工作后，便可以继续执行 `adprep`。
+
 
 ### 17.4. 总结
 
@@ -1401,93 +1448,86 @@ Windows Server 备份必须备份到不包含系统状态备份任何组件的�
 
 有关 Windows Server Backup 和 Active Directory 的详细信息,请参阅[此链接](http://bit.ly/13yca7R)中的“AD DS Backup and Recovery Step-by-Step Guide”。
 
-### 18.2. 还原域控制器
+### 18.2 还原域控制器
 
-Active Directory 的优势之一是内置冗余(Redundancy)。当丢失单个域控制器(Domain Controller,DC)时，其影响通常应该微不足道。但对于许多服务（如 DHCP），其架构决定了依赖于特定服务器。当该服务器不可用时，客户端会受到影响。多年来，大多数这些服务（包括 DHCP）都已内置故障转移(Failover)或冗余。对于 Active Directory，其架构就是围绕冗余构建的。客户端不依赖于单个 DC；如果发生故障，它们可以无缝故障转移到另一个 DC。
+当域控制器发生故障时，首先需要评估故障对整个域环境的影响。可以先回答以下问题：
 
-当故障确实发生时，你应该问自己几个问题来评估影响：
+- **该域控制器是否是域中唯一的一台域控制器？**
 
-- **域控制器是该域(Domain)中的唯一一个吗？**
+  这是最严重的情况。只有当一个域中部署了多台域控制器时，Active Directory 的冗余机制才能发挥作用。如果域中只有一台域控制器，就存在单点故障。除非能够让这台服务器重新上线，或者从备份中恢复，否则整个域都可能无法挽回地丢失。
 
-  这是最坏的情况。Active Directory 中的冗余仅当域中有一个以上的域控制器时才适用。如果只有一个，则存在单点故障(Single Point of Failure)。除非你能让该域控制器重新上线或从备份(Backup)还原，否则可能会不可挽回地丢失该域。
+- **该域控制器是否持有 FSMO 角色？**
 
-- **域控制器是否拥有 FSMO 角色？**
+  第 2 章介绍的五个 FSMO 角色在 Active Directory 中承担重要职责。这些角色本身并不提供自动冗余。如果角色持有者不可用，可能需要在另一台域控制器上夺取相应角色。更多信息请参阅本章第 18.6 节。
 
-  第 2 章中概述的五个 FSMO 角色在 Active Directory 中起着重要作用。FSMO 角色不是冗余的，因此如果 FSMO 角色所有者变为不可用，你可能需要在另一个域控制器上夺取该角色。有关更多信息，请查看 Recipe 18.6。
+- **该域控制器是否是全局编录（Global Catalog，GC）服务器？**
 
-- **域控制器是全局编录(Global Catalog,GC)服务器吗？**
+  全局编录可以部署在任意域控制器上。如果某个站点只有一台 GC，而该服务器不可用，就可能影响用户登录。只要客户端能够访问其他位置的 GC，通常仍然可以登录；但如果一个没有 GC 的站点与网络其余部分断开连接，用户登录就可能受到影响。
 
-  全局编录功能可以添加到任何域控制器。但是，如果站点(Site)中只有一个全局编录服务器，并且它变得不可用，则可能影响用户的登录能力。只要客户端能够访问全局编录，即使它不在最佳位置，它们也能登录。如果某个没有全局编录的站点因某种原因与网络其余部分失去连接，这将影响用户的登录能力。在 Windows Server 2003 及更高版本中，你可以基于每个站点启用通用组缓存(Universal Group Caching)，以限制此潜在问题，但前提是用户未使用 `userPrincipalName` 进行身份验证(Authentication)。
+  Windows Server 2003 及更高版本支持按站点启用通用组缓存（Universal Group Caching），以降低这种风险。不过，如果用户使用 `userPrincipalName` 进行身份验证，这项机制可能无法解决相应问题。
 
-- **从容量角度看，该域控制器是否必要？**
+- **从容量角度看，该域控制器是否不可或缺？**
 
-如果您的域控制器( Domain Controller ,DC)运行已接近容量上限,并且其中一台发生故障,就可能使其余服务器不堪重负。此时,客户端在身份验证时可能开始出现登录失败或极度缓慢的情况。
+  如果现有域控制器已经接近容量上限，其中一台发生故障后，其余服务器可能无法承受额外负载。客户端身份验证可能因此变得缓慢，甚至出现登录失败。
 
-- **是否有其他服务(如 Exchange)依赖该特定域控制器?**
+- **是否有其他服务依赖这台特定域控制器？**
 
-  Exchange 会大量使用 Active Directory,尤其是全局编录( Global Catalog ,GC)。Exchange 正在使用的域控制器发生故障时,可能会在邮件环境中造成大量问题,具体取决于所使用的 Outlook 和 Exchange 版本。较新版本的 Exchange 和 Outlook(2003 及更高版本)比旧版本更能应对中断。在中断期间,邮件传递以及客户端查找都可能受到影响。Exchange 只是一个示例,但它说明了在环境中引入启用 Active Directory 的服务时,你必须注意的一个问题。
+  Exchange 会大量使用 Active Directory，尤其是全局编录。Exchange 所依赖的域控制器发生故障时，可能对邮件环境造成较大影响，具体程度取决于 Outlook 和 Exchange 的版本。较新版本（2003 及更高版本）比旧版本更能应对这类中断，但邮件传递和客户端查找仍可能受到影响。Exchange 只是一个例子；部署任何依赖 Active Directory 的服务时，都应考虑其对特定域控制器的依赖关系。
 
-这些问题可以帮助你评估还原域控制器的紧迫性。如果对所有问题的回答均为“否”,则域控制器可以保持停机一段时间而不会产生重大影响。
+这些问题有助于判断是否必须立即恢复域控制器。如果所有问题的答案都是“否”，那么该域控制器暂时停机，可能不会造成严重影响。
 
-当你确定需要还原域控制器时,有两种选择:通过复制还原,或从备份还原。
+确定需要恢复域控制器后，通常有两种选择：通过复制恢复，或者从备份恢复。
 
 #### 从复制恢复
 
-恢复域控制器的一种方法是启动一台新安装或修复的机器，并将其提升为 Active Directory 中的域控制器。当你因硬件故障导致单个域控制器失效，且没有该机器的近期备份，或不想通过备份来恢复域控制器时，可以选择此方法。此方法允许你通过在 AD 中提升新安装的机器来替换服务器，并让复制将所有数据复制到该域控制器。以下是执行此类恢复的步骤：
+一种恢复方式是重新安装或修复服务器，然后将其重新提升为 Active Directory 域控制器。当单台域控制器因硬件故障而失效、又没有近期备份，或者不希望通过备份恢复时，可以采用这种方式。
 
-1. 从 AD 中移除故障域控制器。在提升新安装的服务器之前，必须从 Active Directory 中移除旧域控制器的残留信息。我们将在稍后详细描述具体步骤。
-2. 重建操作系统。重新安装操作系统及域控制器上支持的任何其他应用程序。
-3. 提升服务器。在留出足够时间让域控制器移除操作在整个林内复制后，你可以将新服务器提升为 AD 中的域控制器。
-4. 配置任何必要的角色。如果故障服务器曾担任任何 FSMO 角色，或是全局编录服务器或 DNS 服务器，你可以配置新服务器来承担这些角色。
+整个过程包括以下步骤：
 
-> **注意**：一种可能的最佳实践是保留一台备用服务器，该服务器已安装操作系统和其他所需软件，可随时发货，或在所有位置现场备用。这样一来，如果你的一台域控制器( Domain Controller ,DC)发生重大故障，就可以直接使用该备用服务器，而无需为立即更换故障机器中的硬件而焦头烂额。另一种做法是，在故障影响最严重的主要站点( Primary Site )中额外配置域控制器容量，尤其是对 Exchange 而言。这种替代策略通常比在每个位置都保留备用硬件要常见得多。
+1. **从 Active Directory 中移除故障域控制器。** 在重新提升新服务器之前，必须清理旧域控制器在目录中留下的对象和元数据。
+2. **重建操作系统。** 重新安装操作系统，以及该域控制器上需要运行的其他应用程序。
+3. **提升服务器。** 等待移除旧域控制器的操作复制到整个林之后，再将新服务器提升为域控制器。
+4. **配置必要角色。** 如果故障服务器原本持有 FSMO 角色，或者承担全局编录、DNS 等角色，需要在新服务器上重新配置相应功能。
 
-这种方法最大的潜在缺点是还原时间。根据目录信息树( Directory Information Tree ,DIT )文件的大小，以及新 DC 与其将进行复制的服务器之间的网络连接速度，还原时间可能长达数小时甚至数天。使用媒体安装( Install from Media ,IFM)选项可以大幅缩短还原时间，该选项允许你从一个域控制器的系统状态备份( System State Backup )中提取文件，并使用这些文件快速将另一台服务器提升为域控制器。与尝试通过 WAN 复制整个 DIT 相比，压缩这些备份文件，然后通过网络将其复制到远程站点，或通过其他介质将其运送到该站点，可能会更快。有关此方法的详细信息，请参阅本章后面的 从媒体安装 一节。
+> **注意**：一种可行的做法是准备一台已经安装操作系统和所需软件的备用服务器。发生严重故障时，可以直接使用备用服务器，而不必等待故障硬件维修完成。另一种常见做法是在影响最大的主要站点预留额外的域控制器容量，尤其是在运行 Exchange 的站点。与在每个地点都准备备用硬件相比，后一种方式通常更常见。
+
+这种恢复方式的主要缺点是恢复时间。根据目录信息树（Directory Information Tree，DIT）的大小，以及新域控制器与复制伙伴之间的网络带宽，复制整个目录可能需要数小时甚至数天。
+
+使用从媒体安装（Install from Media，IFM）可以显著缩短这一过程。IFM 允许从另一台域控制器的系统状态备份中提取数据库文件，用这些文件快速提升新的域控制器。与通过 WAN 复制整个 DIT 相比，先压缩备份文件，再通过网络传输或其他介质运送到远程站点，可能会快得多。后面会详细介绍 IFM。
 
 ##### 手动从 Active Directory 中移除域控制器
 
-从复制恢复方法的关键步骤之一是在域控制器再次添加到 AD 之前，移除与其关联的对象。Windows Server 2008 允许您使用“Active Directory 用户和计算机”MMC 管理单元移除故障域控制器。选择代表故障域控制器的计算机对象并将其删除。您将收到类似 图 18-6 的提示，要求您确认该域控制器确实已永久离线。确认后，元数据清理步骤将自动执行。
+从复制恢复时，一个关键步骤是在重新加入新域控制器之前，清理旧域控制器在 Active Directory 中留下的对象。
 
-
-
+Windows Server 2008 允许通过 Active Directory 用户和计算机 MMC 管理单元删除故障域控制器。选择代表故障域控制器的计算机对象并将其删除。系统会显示类似图 18-6 的确认对话框，要求确认该域控制器已经永久离线。确认后，系统会自动执行元数据清理。
 
 ![Windows Server 2008 removing a failed domain controller](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663538.webp)
 
-
 图 18-6. Windows Server 2008 移除故障域控制器
 
-在 Windows Server 2003 下，这是一个三步过程。第一步是使用 *ntdsutil* 实用工具移除关联的元数据。以下示例显示了从 *emea.mycorp.com* 域中移除 RTP 站点中的 *DC3* 域控制器所需的命令：
+在 Windows Server 2003 中，这一过程需要使用 `ntdsutil` 分多个步骤完成。下面以从 `emea.mycorp.com` 域中移除 RTP 站点的 `DC3` 为例。
 
+首先启动 `ntdsutil`，进入元数据清理模式，再进入连接菜单：
 
-
-
-```
+~~~
 C:\> ntdsutil
 ntdsutil: metadata cleanup
 metadata cleanup: connections
-```
+~~~
 
+接下来连接到域中一台仍然正常运行的域控制器。本例连接到 `DC2`：
 
-接下来，我们需要连接到域中包含我们要移除的 DC 的现有域控制器。在本例中，我们连接到 *DC2*：
-
-
-
-
-```
+~~~
 server connections: connect to server dc2
 Binding to dc2 ...
 Connected to dc2 using credentials of locally logged on user.
 server connections: quit
 metadata cleanup: select operation target
-```
+~~~
 
+然后选择目标域。本例中的目标域是 `emea.mycorp.com`：
 
-现在我们需要选择域控制器所在的域。在本例中，它是 *emea.mycorp.com*：
-
-
-
-
-```
+~~~
 select operation target: list domains
 Found 2 domain(s)
 0 - DC=mycorp,DC=com
@@ -1497,15 +1537,11 @@ No current site
 Domain - DC=emea,DC=mycorp,DC=com
 No current server
 No current Naming Context
-```
+~~~
 
+接下来选择域控制器所在的站点。本例是 RTP：
 
-接下来，我们必须选择域控制器所在的站点。在本例中，它是 RTP 站点：
-
-
-
-
-```
+~~~
 select operation target: list sites
 Found 4 site(s)
 0 - CN=Default-First-Site-Name,CN=Sites,CN=Configuration,DC=mycorp,DC=com
@@ -1517,22 +1553,18 @@ Site - CN=RTP,CN=Sites,CN=Configuration,DC=mycorp,DC=com
 Domain - DC=emea,DC=mycorp,DC=com
 No current server
 No current Naming Context
-```
+~~~
 
+列出该站点中的服务器，并选择要移除的域控制器。本例选择 `DC3`：
 
-列出站点中的服务器后，我们必须选择要移除的服务器。在本例中，它是 *DC3*：
-
-
-
-
-```
+~~~
 select operation target: list servers in site
 Found 3 server(s)
 0 - CN=DC1,CN=Servers,CN=RTP,CN=Sites,CN=Configuration,DC=mycorp,DC=com
 1 - CN=DC2,CN=Servers,CN=RTP,CN=Sites,CN=Configuration,DC=mycorp,DC=com
 2 - CN=DC3,CN=Servers,CN=RTP,CN=Sites,CN=Configuration,DC=mycorp,DC=com
 select operation target: select server 2
-Site - CN=RTP,CN=Sites,CN=Configuration, DC=mycorp,DC=com
+Site - CN=RTP,CN=Servers,CN=RTP,CN=Sites,CN=Configuration,DC=mycorp,DC=com
 Domain - DC=emea,DC=mycorp,DC=com
 Server - CN=DC3,CN=Servers,CN=RTP,CN=Sites,CN=Configuration,DC=mycorp,DC=com
    DSA object - CN=NTDS Settings,CN=DC3,CN=Servers,CN=RTP,CN=Sites,
@@ -1540,85 +1572,81 @@ Server - CN=DC3,CN=Servers,CN=RTP,CN=Sites,CN=Configuration,DC=mycorp,DC=com
    Computer object - CN=DC3,OU=Domain Controllers,DC=emea,DC=mycorp,DC=com
 No current Naming Context
 select operation target: quit
-```
+~~~
 
-> **注意**：在 Windows Server 2003 Service Pack 1 中，此过程已大大简化；但是，您需要知道配置容器中域控制器( Domain Controller ,DC )`server` 对象的 `distinguishedName`。建议您直接遵循前面的指导删除失效的域控制器，因为这样出错的可能性更小。
+> **注意**：Windows Server 2003 Service Pack 1 简化了这一过程，但仍需要知道配置容器中该域控制器 `server` 对象的 `distinguishedName`。通常建议遵循前面介绍的完整选择流程，以降低误操作的风险。
 
-最后一步将删除所选域控制器的元数据：
+最后，删除所选域控制器的元数据：
 
-
-
-
-```
+~~~
 metadata cleanup: remove selected server
-```
+~~~
 
+如果操作成功，系统会显示域控制器已被删除的确认信息。如果收到“找不到对象”的错误，可能是因为之前已经尝试使用 `dcpromo` 降级该服务器，并且相关对象已经被删除。
 
-此时，您应收到 DC 已成功删除的确认信息。如果收到“找不到对象”的错误，可能是因为您曾尝试用 *dcpromo* 降级该服务器，而它已被删除。
+如果执行操作的域控制器运行的是 Windows Server 2003 SP1 之前的版本，还需要手动删除 Active Directory 中的少量其他对象。详细步骤请参阅 Microsoft 知识库文章 [216498](http://support.microsoft.com/kb/216498)。
 
-如果您在运行 Windows Server 2003 SP1 之前版本的域控制器上执行此过程，则还需要从 Active Directory 中手动删除少量对象。有关详细信息，请参阅 MS 知识库文章 [216498](http://support.microsoft.com/kb/216498)。无论您运行的是哪个 Windows 版本，都需要手动删除配置分区中站点下的服务器对象。
+无论使用哪个 Windows 版本，都需要检查配置分区中对应站点下的服务器对象，并在必要时手动删除。
 
 #### 从备份还原
 
-重建发生故障的域控制器( Domain Controller ,DC )的另一个方法是使用备份还原该计算机。这种方法称为非授权还原( Nonauthoritative Restore )，不需要从 Active Directory( AD ) 中删除任何对象。当你从备份还原 DC 时，最新更改会复制过来，使其保持最新。如果时间紧迫且备份文件立即可用，这将是更快的方法，因为只需通过网络复制最新更改（自上次备份以来所做的更改），而不是整个目录树。
+另一种恢复故障域控制器的方式，是使用备份还原该计算机。这种方式称为*非权威还原（Nonauthoritative Restore）*，不需要先从 Active Directory 中删除该域控制器的对象。
 
-以下是从备份还原的步骤：
+从备份还原域控制器后，系统会通过复制获取最新更改，使目录数据重新同步。如果备份文件已经可用，而且恢复时间比较紧迫，这种方式可能更快，因为只需要复制自备份以来发生的更改，而不必重新复制整个目录树。
 
-1. 重新构建操作系统。重新安装操作系统以及你在域控制器上支持的任何其他应用程序。将该服务器保留为独立服务器或成员服务器。
-2. 从备份还原。使用你的备份软件包至少将系统状态( System State )还原到该计算机上。在下一节配方 18.3 中，我们将逐步介绍 NT Backup 和 Windows Server Backup 实用工具，说明如何完成此操作。
-3. 重新启动服务器并允许复制完成。如果发生故障的服务器拥有任何灵活单主机操作( Flexible Single Master Operation ,FSMO )角色，或曾是全局编录( Global Catalog ,GC )服务器，你可以配置新服务器来拥有这些角色。
+恢复步骤如下：
 
-也可以将某台计算机的备份还原到硬件不同的计算机上。这样做时，需要注意以下问题：
+1. **重建操作系统。** 重新安装操作系统，以及该域控制器上需要运行的其他应用程序。此时先将服务器保留为独立服务器或成员服务器。
+2. **从备份还原。** 使用备份软件至少还原系统状态（System State）。下一节将分别介绍如何使用 NT Backup 和 Windows Server Backup 完成此操作。
+3. **重新启动并等待复制完成。** 服务器重新启动后，允许其与复制伙伴同步。如果故障服务器原本持有 FSMO 角色，或者承担全局编录功能，可以在恢复后重新配置相应角色和功能。
 
-- 驱动器的数量和驱动器号应相同。
-- 磁盘驱动器控制器和配置应相同。
-- 所附加的卡，例如网卡、视频适配器和处理器，应相同。还原后，你可以安装新卡，它们应能被即插即用( Plug and Play )识别。
-- 故障计算机的 *boot.ini* 将被还原，但它可能不兼容新硬件，因此你需要进行任何必要的更改。
-- 如果计算机之间的硬件抽象层( Hardware Abstraction Layer ,HAL )不同，你可能会遇到问题。例如，如果故障计算机是单处理器，而新计算机是多处理器，则会出现兼容性问题。唯一的变通方法是从旧计算机复制 *Hal.dll*（它不作为系统状态的一部分包含在内），并将其放到新计算机上。这样做有一个明显缺点：它会使新的多处理器计算机表现得像单处理器计算机。
+也可以将一台计算机的备份还原到硬件配置不同的计算机上，但需要留意以下问题：
 
-由于恢复到不同硬件时可能会出现许多问题，我们强烈建议你彻底测试并记录整个流程；请参阅微软知识库文章 [263532](http://support.microsoft.com/kb/263532)。在你试图恢复关键域控制器时，最不希望遇到的就是还要排查硬件兼容性问题。
+- 驱动器数量和驱动器号应保持一致。
+- 磁盘控制器及其配置应保持一致。
+- 附加硬件，例如网卡、视频适配器和处理器，应尽可能相同。还原后可以再安装新硬件，并由即插即用机制识别。
+- 故障计算机的 `boot.ini` 也会被还原，但它可能不适用于新硬件，因此可能需要手动修改。
+- 如果两台计算机的硬件抽象层（Hardware Abstraction Layer，HAL）不同，可能出现兼容性问题。例如，将单处理器计算机的备份还原到多处理器计算机时，可能需要从旧计算机复制未包含在系统状态备份中的 `Hal.dll`。但这样做会使新计算机继续表现为单处理器系统。
 
-#### 从媒体安装( Install from Media ,IFM )
+由于跨硬件恢复涉及许多潜在问题，强烈建议先在测试环境中完整演练并记录流程。相关信息可参阅 Microsoft 知识库文章 [263532](http://support.microsoft.com/kb/263532)。恢复关键域控制器时，最不希望遇到的就是还要临时排查硬件兼容性问题。
 
-在高度分布式环境中使用 Active Directory 时，一项常见挑战是：当提升新域控制器( Domain Controller ,DC)时，复制数据库初始副本所造成的影响。若数据库很大，在缓慢的广域网( Wide Area Network ,WAN )链路上执行此操作很容易耗时数天甚至数周。此过程运行期间，还可能会给 WAN 链路带来难以承受的负载，而这些链路原本可能已经满负荷运行，根本无力再承受复制整个 Active Directory 数据库的重担。
+#### 从媒体安装（Install from Media，IFM）
 
-Windows Server 2003 引入了一项名为*从媒体安装*(IFM)的新功能，允许使用域中另一台域控制器的备份来提升域控制器。为完成提升而需要进行的唯一复制，是自获取该备份以来所发生的更改。备份映像既可以通过服务器消息块( Server Message Block ,SMB )或其他协议复制到域控制器，也可以使用商业快递以带外方式运送。以这种方式运送备份可大幅减轻为提升域控制器而对 WAN 造成的负担，在某些场景中还可显著加快提升过程。
+在大型分布式环境中部署 Active Directory 时，提升新域控制器所需的初始数据库复制可能带来很大负担。如果 DIT 很大，而且站点之间使用速度较慢的 WAN 链路，初始复制可能持续数天甚至数周。整个过程还可能占用大量 WAN 带宽，而这些链路可能已经接近容量上限。
 
-从 IFM 媒体提升域控制器的过程在 Windows Server 2003 与 Windows Server 2008 域控制器之间存在很大差异。在 Windows Server 2008 上，必须使用 *ntdsutil* 创建 IFM 媒体，然后将 dcpromo 向导指向 *ntdsutil* 创建的文件夹。Windows Server 2003 域控制器要求将以 NT Backup 创建的系统状态备份( System State Backup )还原到“备用位置”，然后将 dcpromo 向导指向此文件夹。
+Windows Server 2003 引入了从媒体安装（Install from Media，IFM）功能。它允许使用域中另一台域控制器的备份来提升新域控制器。这样，网络上只需要复制备份创建后发生的更改。备份映像可以通过 SMB 或其他协议传输，也可以使用物理介质带外运送到目标站点。与直接通过 WAN 复制整个 Active Directory 数据库相比，这种方式可能大幅减少网络负载并缩短提升时间。
 
+Windows Server 2003 与 Windows Server 2008 及更高版本使用 IFM 的方式存在明显差异：
 
+- 在 Windows Server 2008 及更高版本中，需要使用 `ntdsutil` 创建 IFM 媒体，然后让提升向导使用该目录。
+- 在 Windows Server 2003 中，需要使用 NT Backup 创建系统状态备份，将其还原到备用位置，再让 `dcpromo` 向导使用该目录。
 
 ##### 在 Windows Server 2003 上创建和使用 IFM 媒体
 
-在 Windows Server 2003 上使用 IFM 与在较新版本的 Windows 上使用非常相似，但有几个关键区别：
+在 Windows Server 2003 中，使用 IFM 需要注意三个区别：
 
-- 必须使用由 NT Backup 创建的系统状态备份来创建 IFM 媒体。
-- 要使用该备份，必须使用图 18-7中所示的“将文件还原到：备用位置”选项，将其还原到目标系统上。
-- 必须通过运行 *dcpromo /adv* 直接以高级模式启动 *dcpromo*。
-
-
-
+- 必须使用 NT Backup 创建系统状态备份。
+- 必须通过“将文件还原到：备用位置”选项，将备份还原到目标系统。
+- 必须通过运行 `dcpromo /adv`，以高级模式启动提升向导。
 
 ![Restoring to an alternate location](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663539.webp)
 
-
 图 18-7. 还原到备用位置
 
-##### 在 Windows Server 2008 及更高版本上创建并使用 IFM 媒体
+##### 在 Windows Server 2008 及更高版本上创建和使用 IFM 媒体
 
-创建安装媒体( Install From Media ,IFM )是一个简单直接的过程,如下例所示。系统会提示您选择要创建的媒体类型:
+在 Windows Server 2008 及更高版本中，创建 IFM 媒体的过程比较直接。系统会要求选择要创建的媒体类型：
 
-- 完全可写域控制器(不含 Sysvol)
-- 完全可写域控制器(含 Sysvol)
-- 只读域控制器(不含 Sysvol)
-- 只读域控制器(含 Sysvol)
+- 完整可写域控制器媒体（不包含 SYSVOL）；
+- 完整可写域控制器媒体（包含 SYSVOL）；
+- 只读域控制器媒体（不包含 SYSVOL）；
+- 只读域控制器媒体（包含 SYSVOL）。
 
-完全域控制器媒体与只读域控制器媒体的区别在于,后者不包含任何密码或其他机密信息。虽然您可以包含 Sysvol 的内容,但 dcpromo 向导在升级过程中不会使用这些内容来填充本地 Sysvol 共享:
+完整域控制器媒体与 RODC 媒体的主要区别在于：RODC 媒体不包含密码或其他机密信息。虽然可以选择将 SYSVOL 内容包含在媒体中，但提升向导不会使用这些内容来填充本地 SYSVOL 共享。
 
+下面的示例展示了如何使用 `ntdsutil` 创建完整可写域控制器的 IFM 媒体：
 
-
-
-```
+~~~
 ntdsutil: activate instance ntds
 Active instance set to "ntds".
 ifm: create full c:\ifmmedia
@@ -1642,146 +1670,122 @@ Copying c:\ifmmedia\registry\SYSTEM
 Copying c:\ifmmedia\registry\SECURITY
 Snapshot {b1681552-114b-44b9-b547-9a1b15104907} unmounted.
 IFM media created successfully in c:\ifmmedia
-```
+~~~
 
-> **注意**：你还可以使用 Windows Server 2008 R2 及更新版本的 Windows Server Backup，通过图 18-16中所示的“备用位置”选项,从系统状态备份创建 IFM 介质。
+> **注意**：Windows Server 2008 R2 及更高版本的 Windows Server Backup 也可以通过“备用位置”选项，从系统状态备份创建 IFM 媒体。
 
-在前面的示例中,我们创建了用于提升完整可写域控制器( Domain Controller ,DC)的 IFM 介质,其中不包含 Sysvol 的内容。图 18-8 显示了 *c:\ifmmedia* 的内容。
-
-
-
+上面的示例创建了不包含 SYSVOL 内容的完整可写域控制器媒体。图 18-8 展示了 `C:\ifmmedia` 目录中的内容。
 
 ![Contents of IFM media](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663540.webp)
 
+图 18-8. IFM 媒体的内容
 
-图 18-8. IFM 介质的内容
+> **注意**：可以使用在 32 位域控制器上创建的 IFM 媒体提升 64 位域控制器，反过来也可以。但不能使用 RODC 媒体提升完整可写域控制器。
 
-
-
-> **注意**：你可以使用在 32 位域控制器上创建的 IFM 介质来提升 64 位域控制器,反之亦然。但是,你不能使用只读域控制器( Read-Only Domain Controller ,RODC)介质来提升完整域控制器。
-
-创建 IFM 介质后,你可以采用最便捷的方式将其复制到新的/目标域控制器。为了使用该介质,你需要以高级模式启动 dcpromo。在向导的第一页勾选“使用高级模式安装”复选框即可进入高级模式,如图 18-9所示。你也可以运行 *dcpromo /adv*。
-
-
-
+创建 IFM 媒体后，可以通过网络或其他方式将其复制到目标域控制器。要使用该媒体，需要以高级模式启动 `dcpromo`。可以在向导第一页选中“使用高级模式安装”，如图 18-9 所示；也可以直接运行 `dcpromo /adv`。
 
 ![Starting dcpromo in advanced mode](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663541.webp)
 
-
 图 18-9. 以高级模式启动 dcpromo
 
-继续向导操作时,你将看到一个类似于图 18-10的页面,其中提供了使用 IFM 介质的选项。
-
-
-
+继续向导时，会看到类似图 18-10 的页面，其中提供了使用 IFM 媒体的选项。
 
 ![Using Install from Media](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663542.webp)
 
+图 18-10. 使用从媒体安装
 
-图 18-10. 使用从介质安装
+向导完成后，系统会使用 IFM 媒体中的数据库文件初始化目标域控制器，再复制自创建备份以来发生的更改。
 
-向导完成后,它将修改源域控制器上 *ntds.dit* 数据库的备份,然后复制自创建数据库备份以来所做的任何更改。
+### 18.3 还原 Active Directory
 
-### 18.3. 还原 Active Directory
+没有人希望必须还原 Active Directory，但仍然需要为这种情况做好准备。充分的规划和准备，可以减少灾难发生时遇到的意外情况。
 
-没有人希望自己处于必须还原 Active Directory 的境地，但即便如此，你仍应为这种可能性做好准备。良好的规划和准备有助于确保：在需要执行还原的灾难场景中，你遇到的意外情况尽可能少。Active Directory 还原有几种不同的类型，下面我们逐一介绍。
+Active Directory 还原有几种不同类型，下面分别介绍。
 
-#### 非权威还原( Nonauthoritative Restore )
+#### 非权威还原（Nonauthoritative Restore）
 
-非权威还原( Nonauthoritative Restore )是一种使用备份将域控制器( Domain Controller ,DC )恢复到已知良好状态的还原。随后，让复制( Replication )重新同步内容，以反映自备份以来 Active Directory 中的最新更改。我们之前描述用于处理 DC 故障的从备份还原方法，就是非权威还原的一个示例。该场景与这里要描述的场景的唯一区别在于，此过程针对的是当前作为域控制器正常运行的计算机；无需从头重建。在某些情况下，你可能希望执行类似的还原，但服务器已配置为域控制器。一个例子是，你希望撤销在某台特定域控制器上所做的某些更改。如果你能在域控制器复制之前及时将其从网络断开，就可以执行非权威还原，将其恢复到更改发生之前的已知状态。只要这些更改尚未复制到另一台服务器，这实际上就会使这些更改失效。
+非权威还原是指使用备份将域控制器恢复到一个已知良好的状态，然后通过复制重新同步目录数据，使其反映备份创建后发生的更改。
 
-非权威还原只是还原 Active Directory，而不将任何数据标记为权威。这意味着，自备份以来发生的任何更改都将复制到已还原的服务器。此外，服务器上尚未复制的任何更改都将丢失。
+前面介绍的从备份恢复故障域控制器，就是非权威还原的一个例子。这里讨论的场景有所不同：目标计算机仍然是域控制器，并且能够正常启动，但管理员希望撤销该服务器上的某些更改。
 
-要执行域控制器的非权威还原，需要将 DC 启动到目录服务还原模式( Directory Services Restore Mode ,DSRM )。必须这样做的原因是，域控制器处于活动状态时，会以独占模式锁定 Active Directory 数据库( *ntds.dit* )。这意味着其他进程无法修改其内容。若要通过覆盖 *ntds.dit* 文件进行还原，必须启动到 DS 还原模式( DS Restore Mode )，这是域控制器的安全模式版本。如果尝试还原正在运行的域控制器，将收到错误并且无法继续。
+例如，如果你能够在某些更改复制到其他域控制器之前，及时将目标域控制器从网络中断开，就可以通过非权威还原将其恢复到更改发生之前的状态。只要这些更改尚未复制到其他服务器，就可以使它们失效。
 
-可以在系统初始启动期间按 F8 键进入 DS 还原模式。这样做之后，将看到 图 18-11 所示的屏幕。
+非权威还原只负责恢复 Active Directory 数据，不会将任何对象或属性标记为权威。因此，自备份以来其他域控制器上发生的更改会重新复制到已还原的服务器；而该服务器上尚未复制出去的更改则会丢失。
 
+执行非权威还原时，需要先将域控制器启动到目录服务还原模式（Directory Services Restore Mode，DSRM）。原因是，域控制器正常运行时会以独占方式锁定 Active Directory 数据库 `ntds.dit`，其他进程无法直接修改其内容。若要通过覆盖数据库文件进行还原，就必须让 Active Directory 保持离线。
 
-
+可以在系统启动期间按 F8，进入 DSRM。随后会看到图 18-11 所示的启动选项。
 
 ![Directory Services Restore Mode](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663543.webp)
 
-
 图 18-11. 目录服务还原模式
 
-一旦收到登录提示，必须使用目录服务还原模式( Directory Services Restore Mode ,DSRM )管理员账户和密码登录。该账户的密码是在最初使用 *dcpromo* 将计算机提升到 Active Directory 时设置的。由于在 DSRM 下 Active Directory 处于离线状态，因此必须使用存储在本地安全账户管理器( Security Account Manager ,SAM )中的本地管理员账户登录，并且该账户只能在此模式下使用。如果不知道 DSRM 密码，请参阅 Microsoft 知识库文章 [322672](http://support.microsoft.com/kb/322672) 以获取重置密码的步骤。
+出现登录提示后，需要使用 DSRM 管理员账户及其密码登录。该密码是在最初通过 `dcpromo` 将计算机提升为域控制器时设置的。
+
+由于 DSRM 下的 Active Directory 处于离线状态，登录时使用的是保存在本地 SAM 中的管理员账户，而不是域账户。如果不知道 DSRM 密码，可以参阅 Microsoft 知识库文章 [322672](http://support.microsoft.com/kb/322672)，了解重置密码的方法。
 
 ##### 使用 NT Backup 进行还原
 
-登录系统后，你需要启动 NT Backup 实用程序或其他备份软件。我们将逐步介绍如何使用 NT Backup 进行还原。在初始向导界面点击“下一步”后，你将看到如图 18-12所示的界面。
+登录 DSRM 后，启动 NT Backup 或其他备份软件。下面以 NT Backup 为例说明恢复过程。
 
-
-
+在向导的初始界面单击“下一步”，然后选择“还原文件和设置”，如图 18-12 所示。
 
 ![Backup or restore options](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663544.webp)
 
-
 图 18-12. 备份或还原选项
 
-选择“还原文件和设置”，然后点击“下一步”。此时将进入选择还原内容的界面。你至少应还原系统状态，如有必要，也可以还原系统驱动器及其他驱动器。图 18-13展示了选择界面。
-
-
-
+接下来选择需要还原的内容。至少应还原系统状态；如果有需要，也可以同时还原系统驱动器和其他驱动器。图 18-13 展示了内容选择界面。
 
 ![Restore selection](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663545.webp)
 
-
 图 18-13. 还原选择
 
-完成选择并点击“下一步”后，将显示摘要界面，列出将要还原的内容。在完成之前，你需要点击“高级”按钮并浏览高级设置界面，确保交接点将被还原，如图 18-14所示。
-
-
-
+完成选择并继续后，向导会显示还原摘要。单击“高级”并检查高级设置，确保选中了还原交接点（Junction Points），如图 18-14 所示。
 
 ![Restore junction points](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663546.webp)
 
-
 图 18-14. 还原交接点
 
-点击“完成”以启动还原过程。还原完成后，你需要重启进入正常模式。此时，域控制器( Domain Controller ,DC )将与其复制伙伴进行最新更改的复制。留出足够时间让复制完成，然后监控服务器并检查事件日志，以确保其正常运行。
+单击“完成”启动还原。还原结束后，重新启动计算机并进入正常模式。域控制器随后会与复制伙伴同步最新更改。应留出足够时间让复制完成，并检查服务器状态及事件日志，确认其运行正常。
 
 ##### 使用 Windows Server Backup 进行还原
 
-可以通过任务窗格中的"恢复"( Recover )选项从系统状态备份( System State Backup )执行还原。首先,在恢复向导( Recovery Wizard )中,找到包含要用于还原的备份的驱动器或网络共享。接下来,在日历中选择备份的创建日期,并在右侧的下拉列表中选择时间,如图 18-15 所示。
+也可以使用 Windows Server Backup 从系统状态备份执行还原。
 
-
-
+在任务窗格中选择“恢复（Recover）”，启动恢复向导。首先选择包含目标备份的驱动器或网络共享，然后在日历中选择备份日期，并在右侧下拉列表中选择备份时间，如图 18-15 所示。
 
 ![Selecting a backup to restore from with Windows Server Backup](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663547.webp)
 
+图 18-15. 选择用于 Windows Server Backup 还原的备份
 
-图 18-15. 选择要用于 Windows Server Backup 还原的备份
-
-**如果需要对 Sysvol 执行权威还原( Authoritative Restore ),请选中"执行 Active Directory 文件的权威还原"( Perform an authoritative restore of Active Directory files )选项。与屏幕上显示的文本不同,该选项实际上只会对 Sysvol 执行权威还原,如图 18-16 所示。**
-
-
-
+**如果需要对 SYSVOL 执行权威还原，应选中“执行 Active Directory 文件的权威还原（Perform an authoritative restore of Active Directory files）”选项。需要注意，尽管界面文字如此描述，该选项实际上只会对 SYSVOL 执行权威还原。**图 18-16 展示了系统状态恢复位置的设置。
 
 ![System State Recovery location](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663548.webp)
 
-
 图 18-16. 系统状态恢复位置
 
-完成向导后,需要重新启动并进入正常模式。此时,域控制器( Domain Controller ,DC )将与其复制伙伴一起复制最新更改。请留出足够时间等待复制完成,然后监视服务器并检查事件日志,以确认其运行正常。如果需要执行权威还原,请在重新启动之前继续阅读本章的后续内容。
+完成向导后，重新启动并进入正常模式。域控制器会与复制伙伴同步最新更改。应等待复制完成，并检查服务器和事件日志，确认运行正常。如果需要执行权威还原，则应在重新启动之前继续阅读后面的步骤。
 
-#### 部分权威还原( Partial Authoritative Restore )
+#### 部分权威还原（Partial Authoritative Restore）
 
-在某些情况下,你可能需要还原 Active Directory 中的数据。到目前为止,我们展示的还原域控制器( Domain Controller ,DC )和执行非权威还原( Nonauthoritative Restore )的示例,其目的都只是让域控制器重新启动并运行。不过,在某些特定情况下,你可能需要执行权威还原( Authoritative Restore )。以下是几个示例:
+在某些情况下，需要恢复 Active Directory 中的特定数据，而不仅仅是让域控制器重新上线。常见场景包括：
 
-- 意外删除了重要对象
-- 意外删除了整个子树( Subtree )
-- 对象或整个目录损坏
-- 撤销某些对象的添加或修改
+- 意外删除了重要对象；
+- 意外删除了整个子树（Subtree）；
+- 对象或整个目录发生损坏；
+- 需要撤销某些对象的添加或修改。
 
-在所有这些场景中,你都可以通过部分权威还原( Partial Authoritative Restore )来撤销更改。如果整个目录损坏,则需要执行完整权威还原( Complete Authoritative Restore ),我们稍后将简要介绍。
+这些情况可以通过部分权威还原处理。如果整个目录都已损坏，则可能需要执行完整权威还原，后面会简要介绍。
 
-> **警告**：无法对架构命名上下文( Schema Naming Context )执行授权还原( Authoritative Restore )。若要回滚架构，必须从头开始重建整个林( Forest )，或者使用早于架构修改的一组系统状态备份( System State Backup )来重建整个林。在几乎所有环境中，此选项的可行性都很低。
+> **警告**：不能对架构命名上下文（Schema Naming Context）执行权威还原。如果需要回滚架构更改，必须从头重建整个林，或者使用早于架构修改的一组系统状态备份重建整个林。在大多数环境中，这种方式都很难实际采用。
 
-执行授权还原有两种选择。您可以找到一台具有所需数据的域控制器( Domain Controller ,DC )——这可能是因为更改尚未复制到该 DC——或者从备份还原数据。无论哪种情况，都需要按 非授权还原( Nonauthoritative Restore ) 一节所述，启动进入 DS 还原模式( DS Restore Mode )。同样，这是必要的，因为当 DC 处于运行状态时，Active Directory 数据库会被锁定，无法进行任何修改。进入 DS 还原模式后，如有必要，可按前文所述从备份还原。
+执行权威还原有两种数据来源：可以从仍然保留所需数据的域控制器中恢复，例如某项更改尚未复制到该域控制器；也可以从备份中恢复。无论使用哪种方式，都需要按照前面非权威还原一节介绍的方法，先启动到 DSRM。原因仍然是：域控制器正常运行时，Active Directory 数据库处于锁定状态，无法直接修改。
 
-此时，您需要在离线 Active Directory 数据库中将希望还原的数据标记为权威。这可通过 ntdsutil 实用工具完成。如下所示的 `authoritative restore` 菜单下有几个选项可供选择：
+进入 DSRM 后，如果需要，可以先按照前面的步骤从备份还原。随后使用 `ntdsutil`，将需要恢复的对象标记为权威。
 
-```
+在 `ntdsutil` 的 `authoritative restore` 菜单中，可以使用以下命令：
+
+~~~
 ntdsutil: authoritative restore
 authoritative restore: ?
  ?                             - Show this help information
@@ -1798,13 +1802,13 @@ authoritative restore: ?
  Restore object %s             - Authoritatively restore an object
  Restore object %s verinc %d   - ... and override version increase
  Restore subtree %s            - Authoritatively restore a subtree
- Restore subtree %s verinc %d  - ... and override version increase
- authoritative restore:
-```
+ Restore subtree %s verinc %d   - ... and override version increase
+authoritative restore:
+~~~
 
-执行部分还原( Partial Restore )时，可以使用 *restore object %s* 子命令还原单个对象，或使用 *restore subtree %s* 子命令还原整个对象子树。在以下示例中，我们将还原 *jsmith* 用户对象：
+执行部分还原时，可以使用 `restore object %s` 恢复单个对象，或者使用 `restore subtree %s` 恢复整个对象子树。下面的示例将恢复用户对象 *jsmith*：
 
-```
+~~~
 authoritative restore: restore object cn=jsmith,ou=sales,dc=mycorp,dc=com
 Opening DIT database... Done.
  The current time is 08-10-05 00:15.25.
@@ -1821,32 +1825,31 @@ Successfully updated 1 records.
  The following text file with a list of authoritatively restored
 objects has been created in the current working directory:
         ar_20050810-001525_objects.txt
- One or mofre specified objects have back-links in this domain.
+ One or more specified objects have back-links in this domain.
 The following LDIF files with link restore operations have
  been created in the current working directory:
         ar_20050810-001525_links_ad.loc.ldf
- Authoritative Restore completed successfully.
+Authoritative Restore completed successfully.
 authoritative restore: quit
-```
+~~~
 
-如您所见，*ntdsutil* 会将对象的版本号增加 100,000。这就是在数据库中将其标记为权威的方式。重新启动进入正常模式后，域控制器会与其复制伙伴( Replication Partner )进行核对，并确定 *jsmith* 用户对象的版本高于其伙伴上的版本。然后，它会将该对象复制到这些伙伴；同样，伙伴上已更新的所有其他对象也会复制到该服务器。
+可以看到，`ntdsutil` 会将对象的版本号增加 100,000，以便将其标记为权威数据。
 
-> **注意**：如果出于某种原因，100,000 的自动增量不足以满足对象需求，你可以使用备用子命令 *restoreobject %s verinc %d*，其中 *%d* 表示版本递增的量（此数值乘以自备份以来的天数）。
+重新启动并进入正常模式后，该域控制器会与复制伙伴比较对象版本。由于恢复对象的版本号高于复制伙伴上的版本，因此该对象会从恢复后的域控制器复制到其他伙伴。与此同时，复制伙伴上已经更新的其他对象也会正常复制到这台域控制器。
 
-根据 *ntdsutil* 版本的不同，你可能会看到与此处不同的结果。该实用程序在 Windows Server 2003 SP1 版本中进行了重大更改；例如，它现在会创建一个 LDF 文件，该文件将包含同一域中附加到对象的所有链接属性值，这允许恢复组成员资格和其他链接属性。
+> **注意**：如果某种特殊情况需要的版本增量超过默认的 100,000，可以使用 `restore object %s verinc %d` 子命令指定增量值。原文建议根据自备份以来经过的天数计算所需的版本增量。
 
-
+不同版本的 `ntdsutil` 可能显示不同的输出。Windows Server 2003 SP1 对该工具进行了重要改进，例如会创建 LDF 文件，其中包含同一域中与恢复对象关联的链接属性值。这样可以恢复组成员资格及其他链接属性。
 
 #### 完整权威还原
 
-还原整个 Active Directory 数据库在概念上类似于还原单个对象或子树，不同之处在于你要还原所有对象，但架构除外。应谨慎执行此操作，并且仅在极端情况下进行。我们强烈建议你在实验室环境中进行测试，以确保你正确记录了过程，并且你确实具有执行还原的经验。
+完整权威还原在概念上与恢复单个对象或子树相同，但它会将整个 Active Directory 数据库（架构除外）中的对象标记为权威。
 
-同样，要运行还原命令，你必须处于目录服务还原模式(Directory Services Restore Mode, DSRM)，并且需要如前所述从备份中还原系统。以下是 *restore database* 子命令的示例输出：
+这项操作风险很高，只应在极端情况下执行。强烈建议先在实验室环境中完整测试，并确保已经记录恢复流程，且执行人员具备实际操作经验。
 
+与其他权威还原一样，必须先启动到 DSRM，并按照前面介绍的方法恢复系统状态。然后使用 `restore database` 子命令执行完整权威还原。下面是一个示例：
 
-
-
-```
+~~~
 authoritative restore: restore database
 Opening DIT database... Done.
   The current time is 08-10-05 00:39.46.
@@ -1868,30 +1871,32 @@ The following LDIF files with link restore operations have
  been created in the current working directory:
         ar_20050810-003946_links_ad.loc-Configuration.ldf
         ar_20050810-003946_links_ad.loc.ldf
- Authoritative Restore completed successfully.
- authoritative restore: quit
-```
+Authoritative Restore completed successfully.
+authoritative restore: quit
+~~~
 
+如果必须执行完整权威还原，通常意味着域控制器遭遇了灾难性故障，导致 Active Directory 出现全局性且无法修复的损坏。在这种情况下，较安全的做法可能是为每个域恢复一台域控制器，再重建其余域控制器。
 
-如果你必须执行完整的权威还原，那么假设域控制器上发生了灾难性事件，导致某种形式的全局、不可修复的 Active Directory 损坏。最安全的做法可能是为每个域还原一个域控制器并重建其余部分。你需要手动从 Active Directory 中删除每个重建的域控制器，然后重新提升每个域控制器。再次强调，这只是一个建议，在采取如此极端的措施之前，必须彻底考虑每种情况。如果你完全理解所涉及的过程和程序并加以实践，你肯定会更好地准备应对这种可能发生的情况。有关 Active Directory 林恢复最佳实践的 Microsoft 文档，请参阅[此网站](http://bit.ly/Yg3M8U)。
+重建其他域控制器时，需要先从 Active Directory 中手动删除原有域控制器对象，再重新提升服务器。以上只是建议方案；采取如此大规模的恢复措施之前，必须充分评估实际情况，并确保已经理解和演练相关流程。
 
-### 18.4. 使用快照
+有关 Active Directory 林恢复最佳实践，可参阅 Microsoft 文档：[林恢复指南](http://bit.ly/Yg3M8U)。
 
-Windows Server 2008 引入的一项 Active Directory 功能便是*快照*( Snapshot )的概念。借助快照,你可以创建 Active Directory 数据库的时间点副本。此功能使用卷影复制( Volume Shadow Copy ,VSS)服务来创建快照。创建快照后,你可以使用 *dsamain* 命令行实用工具挂载它,并使用 *ldp*、活动目录用户和计算机( Active Directory Users and Computers ,ADUC)或任何其他支持 LDAP 协议的工具,像浏览实时 Active Directory 数据库一样浏览它。
+### 18.4 使用快照
 
-这项新功能的好处数不胜数,以下仅列举一些思路:
+Windows Server 2008 引入了 Active Directory 数据库快照（Snapshot）功能。快照可以创建某一时间点的 Active Directory 数据库副本。
 
-- 在修改前查看权限或其他设置,以备需要回滚
-- 导出被误修改的对象或值,然后将其重新导入生产目录
-- 确定从哪个备份执行还原
-- 使用第三方工具还原完整对象
+该功能使用卷影复制服务（Volume Shadow Copy Service，VSS）创建快照。创建完成后，可以使用 `dsamain` 命令行工具挂载快照，再通过 `ldp`、Active Directory 用户和计算机（ADUC）或其他支持 LDAP 的工具访问其中的数据，就像浏览实时 Active Directory 一样。
 
-使用 *ntdsutil* 命令行实用工具创建快照是一个简单的过程:
+快照可以用于多种场景，例如：
 
+- 在修改权限或其他设置之前保存一个时间点副本，以便需要时进行比较或回滚；
+- 导出被错误修改的对象或属性值，再将其重新导入生产目录；
+- 比较不同时间点的目录状态，以判断应该从哪个备份恢复；
+- 配合第三方工具恢复完整对象。
 
+使用 `ntdsutil` 创建快照的过程比较简单：
 
-
-```
+~~~
 C:\> ntdsutil
 ntdsutil: snapshot
 snapshot: activate instance ntds
@@ -1899,15 +1904,13 @@ Active instance set to "ntds".
 snapshot: create
 Creating snapshot...
 Snapshot set {e73b71cd-7e2b-40ee-8871-69575f4b1e66} generated successfully.
-```
+~~~
 
+创建快照后，可以将其挂载到文件系统中，再通过 LDAP 客户端访问。挂载时可以直接指定前一步生成的 GUID，也可以先列出快照，再按列表中的编号选择。
 
-创建快照后,你可以挂载它并使其可供 LDAP 客户端使用。挂载快照可以通过指定上一步生成的 GUID,或者从列表中选择快照来完成。在本示例中,我们从列表中选择快照:
+下面的示例通过列表选择快照：
 
-
-
-
-```
+~~~
 snapshot: list all
  1: 2008/06/30:22:44 {e73b71cd-7e2b-40ee-8871-69575f4b1e66}
  2:   C: {c8bc59c0-f20b-4bac-a12a-ab6eab737f0c}
@@ -1915,46 +1918,42 @@ snapshot: list all
 snapshot: mount 1
 Snapshot {c8bc59c0-f20b-4bac-a12a-ab6eab737f0c} mounted as
 C:\$SNAP_200806302244_VOLUMEC$\
-```
+~~~
 
+快照挂载到文件系统后，还需要使用 `dsamain` 将快照中的 Active Directory 数据库挂载为 LDAP 服务。该工具需要指定数据库路径和监听端口。
 
-将快照挂载到文件系统后,你可以使用 *dsamain* 实用工具挂载 Active Directory 数据库的快照版本,并使其可通过 LDAP 访问。*dsamain* 要求你提供要挂载的数据库路径以及侦听端口号。如果仅指定 LDAP 端口,*dsamain* 将自动使用后续三个端口用于 LDAP over SSL (LDAPS)、全局编录( Global Catalog ,GC)以及全局编录 SSL 连接。因此,如果为 LDAP 指定端口 10389,则端口 10390、10391 和 10392 也将被使用。在此场景中挂载数据库的命令为:
+如果只指定 LDAP 端口，`dsamain` 会自动使用后续三个端口，分别用于 LDAPS、全局编录以及全局编录 SSL 连接。例如，如果 LDAP 端口指定为 10389，那么 10390、10391 和 10392 也会被占用。
 
+本例中的命令如下：
 
+~~~
+C:\> dsamain -dbpath C:\$SNAP_200806302244_VOLUMEC$\Windows\NTDS\ntds.dit
+-ldapport 10389
+~~~
 
-
-```
- dsamain -dbpath C:\$SNAP_200806302244_VOLUMEC$\Windows\NTDS\ntds.dit
- -ldapport 10389
-```
-
-
-然后,你可以使用 LDP 或任何 LDAP 客户端连接到端口 10389,如图 18-17所示。
-
-
-
+之后，可以使用 LDP 或其他 LDAP 客户端连接到 10389 端口，如图 18-17 所示。
 
 ![Connecting to a mounted snapshot](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663549.webp)
 
-
 图 18-17. 连接到已挂载的快照
 
-你也可以使用活动目录用户和计算机连接到已挂载的快照:
+也可以使用 Active Directory 用户和计算机连接到已挂载的快照：
 
 1. 启动 ADUC。
-2. 右键单击该域,然后选择"更改域控制器"。
-3. 选择"此域控制器或 AD LDS 实例"。
-4. 单击"<在此处键入目录服务器名称[:端口]>"。
-
-5. 输入域控制器名称或本地主机名，如图 18-18 所示，然后单击“确定”。
+2. 右键单击域，选择“更改域控制器”。
+3. 选择“此域控制器或 AD LDS 实例”。
+4. 单击“在此处键入目录服务器名称[:端口]”。
+5. 输入域控制器名称或本地主机名，并指定 LDAP 端口，如图 18-18 所示，然后单击“确定”。
 
 ![Connecting to a mounted snapshot with ADUC](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663550.webp)
 
-图 18-18. 使用 ADUC 连接到已装载的快照
+图 18-18. 使用 ADUC 连接到已挂载的快照
 
-完成快照操作后，需停止 *dsamain* 实例并卸载快照。要停止 *dsamain* 实例，只需在命令窗口中按 Ctrl-C，它就会退出。卸载快照与装载它的过程相似：
+完成快照操作后，应停止 `dsamain` 实例并卸载快照。停止 `dsamain` 的方法是在其命令窗口中按 Ctrl-C。
 
-```
+卸载快照的步骤与挂载类似：
+
+~~~
 C:\> ntdsutil
 ntdsutil: snapshot
 snapshot: list all
@@ -1963,19 +1962,20 @@ snapshot: list all
 
 snapshot: unmount 1
 Snapshot {c8bc59c0-f20b-4bac-a12a-ab6eab737f0c} unmounted.
-```
+~~~
 
-总之，活动目录快照允许您在域控制器上创建活动目录数据库的时间点副本，并通过 LDAP 装载以便并行访问。有关此功能的更多信息，请参阅[此网站](http://bit.ly/15VP7PR)上的指南。
+总之，Active Directory 快照可以在域控制器上保存数据库的时间点副本，并通过 LDAP 挂载，使管理员能够在不影响实时目录的情况下访问历史数据。有关该功能的更多信息，可参阅[此处的指南](http://bit.ly/15VP7PR)。
 
-### 18.5. Active Directory 回收站( Active Directory Recycle Bin )
 
-管理员面临的最常见 Active Directory 灾难之一，就是意外删除对象，或者更常见的是意外删除多个对象。尽管这类灾难完全可以预防，但它仍屡屡发生。长期以来，众多第三方厂商一直提供可供购买的工具，使您无需通过传统的系统状态备份( System State Backup )进行恢复，即可将对象或属性值还原到目录中。Windows Server 2008 R2 引入了 Active Directory 回收站，这是 Microsoft 针对已删除对象恢复提供的解决方案。
+### 18.5. Active Directory 回收站
 
-在 Active Directory 回收站出现之前，删除对象的一个副作用是，该对象的大部分属性都会被删除，因此对墓碑对象( tombstone object )执行取消删除或重新激活时，对象被删除时设置的多数属性都会缺失。只有那些在架构( schema )中标记为在墓碑上保留的属性才会被保留下来。虽然大多数属性值可以保留，但链接属性( linked attributes )（例如组成员身份( group membership )）无法保留在墓碑上。
+Active Directory 管理员最常遇到的灾难之一，是意外删除目录对象。有时被误删的不只是单个对象，而是多个对象。虽然这类事故本可以避免，却仍时有发生。长期以来，不少第三方厂商提供商业恢复工具，管理员可以借助这些工具直接恢复目录对象及其属性值，而不必执行传统的系统状态备份（System State Backup）还原。Windows Server 2008 R2 引入了 Active Directory 回收站（Active Directory Recycle Bin），为已删除对象的恢复提供了 Microsoft 自身的解决方案。
 
-#### 已删除对象生命周期
+在 Active Directory 回收站出现之前，删除对象时，系统也会移除该对象的大部分属性。因此，撤销删除或重新激活墓碑对象（Tombstone Object）时，原对象的许多属性值已经不存在。只有架构（Schema）中明确标记为应在墓碑上保留的属性才会留下。原有属性值即使能够通过相应设置保留，链接属性（Linked Attributes），例如组成员资格（Group Membership），也不能保留在墓碑对象中。
 
-当从 Active Directory 中删除某个对象时,会发生一系列变化。最关键的一点是,为了确保删除操作在整个林( Forest )内完成复制,该对象在相当长的时间内并不会真正从 Active Directory 数据库中清除。处于这种状态的对象称为*墓碑( Tombstone )*。如果未启用 Active Directory 回收站( Active Directory Recycle Bin ),对象被删除后在数据库中保留的这段时间称为*墓碑生存时间( Tombstone Lifetime )*。一旦超过墓碑生存时间,每个域控制器( Domain Controller ,DC )上的垃圾收集( Garbage Collection )进程就会从数据库中删除这些记录。图 18-19 展示了未启用回收站时,从 Active Directory 中删除的对象的生命周期。
+#### 已删除对象的生命周期
+
+从 Active Directory 中删除对象时，目录会发生一系列变化。其中最重要的一点是：为了让删除操作能够复制到整个林，被删除的对象不会立即从数据库中彻底清除，而是会继续保留相当长的一段时间。未启用回收站时，处于这种状态的对象称为*墓碑（Tombstone）*。对象在删除后仍保留于数据库中的期限，称为*墓碑生存时间（Tombstone Lifetime）*。超过这一期限后，各域控制器上的垃圾回收（Garbage Collection）进程会清除相应的数据库记录。图 18-19 展示了未启用回收站时已删除对象的生命周期。
 
 
 
@@ -1983,9 +1983,9 @@ Snapshot {c8bc59c0-f20b-4bac-a12a-ab6eab737f0c} unmounted.
 ![Deleted object lifecycle (without Active Directory Recycle Bin)](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663551.webp)
 
 
-图 18-19. 已删除对象的生命周期(未启用 Active Directory 回收站)
+图 18-19. 未启用 Active Directory 回收站时已删除对象的生命周期
 
-启用 Active Directory 回收站后,已删除对象在成为墓碑之前,会先进入*已删除对象状态( Deleted Object State )*,如图 18-20 所示。对象处于已删除状态时,其所有属性以及与对象之间的所有链接都会保留。与启用回收站之前删除对象的情形类似,`isDeleted` 属性会被设置为 `TRUE`,并且对象会被移动到 Deleted Objects 容器。
+启用 Active Directory 回收站后，对象被删除时会先进入*已删除对象状态（Deleted Object State）*，而不会立即丢失大部分属性和链接，如图 18-20 所示。在这一阶段，对象的所有属性以及与其他对象的链接都会得到保留。与未启用回收站时类似，对象的 `isDeleted` 属性会被设置为 `TRUE`，对象也会被移动到 Deleted Objects 容器中。
 
 > **注意**：默认情况下，垃圾回收( Garbage Collection )每隔 12 小时在每个域控制器( Domain Controller ,DC)上运行。垃圾回收期间，会检查墓碑( Tombstone )，以确定其删除时间是否超过墓碑生存时间( Tombstone Lifetime )。如果超过，则删除这些记录。
 
@@ -2007,7 +2007,7 @@ admod -h dc01 -sc gc
 
 图 18-20. 启用 Active Directory 回收站( Active Directory Recycle Bin )后的已删除对象生命周期
 
-已删除对象生存时间( Deleted Object Lifetime )过后，垃圾回收会将该对象转换为已回收对象( Recycled Object )，剥离所有未在墓碑上标记为保留的属性，并将 `isRecycled` 属性设置为 `TRUE`。已回收对象状态就是以前所谓的墓碑。最后，一旦已回收对象生存时间( Recycled Object Lifetime )（以前称为墓碑生存时间）过后，垃圾回收就会从数据库中物理删除该记录。
+超过已删除对象生存时间（Deleted Object Lifetime）后，垃圾回收进程会将该对象转换为*已回收对象（Recycled Object）*。在这一过程中，系统会移除未标记为应在墓碑上保留的属性，并将 `isRecycled` 设置为 `TRUE`。这一状态相当于此前所说的墓碑状态。最后，已回收对象生存时间（Recycled Object Lifetime，即此前所说的墓碑生存时间）结束后，垃圾回收进程才会从数据库中物理删除这条记录。
 
 
 
@@ -2017,11 +2017,11 @@ admod -h dc01 -sc gc
 
 #### 启用回收站
 
-Active Directory 回收站需要 Windows Server 2008 R2 林功能级别( Forest Functional Level ,FFL )（级别 4）或更高。满足林功能级别要求后，即可启用回收站可选功能( Optional Feature )。启用 Active Directory 回收站最简单的方法是使用 PowerShell。
+Active Directory 回收站要求林功能级别（Forest Functional Level，FFL）至少达到 Windows Server 2008 R2（级别 4）。满足这一条件后，就可以启用回收站这一可选功能（Optional Feature）。使用 PowerShell 是启用该功能最简单的方式。
 
 
 
-> **警告**：启用 Active Directory 回收站后，便无法将其禁用。请确保已在测试环境中测试启用回收站的影响，包括与 Active Directory 集成的工具。通常受启用回收站影响的工具包括使用 LDAP DirSync 将 AD 中的更改与本地数据库同步的工具。
+> **警告**：启用 Active Directory 回收站是一项不可逆的操作，之后不能再将其禁用。因此，应先在测试环境中评估启用回收站的影响，包括对所有与 Active Directory 集成的工具的影响。例如，使用 LDAP DirSync 将目录变更同步到本地数据库的工具，就可能受到这一变更的影响。
 
 Microsoft Identity Lifecycle Manager (ILM) 和某些版本的 Office365 DirSync 是受回收站影响的两个应用程序示例。
 
@@ -2060,13 +2060,13 @@ if you proceed.
 
 #### 恢复已删除对象
 
-从回收站中恢复对象，即取消删除对象，可能是一个棘手的过程。如果您要恢复整个对象树，例如某个组织单位( Organizational Unit ,OU )被删除的情况，您需要按照正确的顺序取消删除对象。也就是说，在父对象恢复之前，无法恢复子对象。
+从回收站恢复对象，也称为撤销对象删除。这项操作在某些情况下并不简单。例如，某个组织单位（Organizational Unit，OU）被误删时，可能需要恢复整棵对象树。此时必须按照正确的层次顺序恢复对象：先恢复父对象，才能恢复其下的子对象。
 
-幸运的是，微软提供了多种工具来简化这一过程。如果您使用的是 Windows 8 远程服务器管理工具( Remote Server Administration Tools ,RSAT )，可以使用活动目录管理中心( Active Directory Administrative Center ,ADAC )进行恢复。如果您使用的是 Windows Server 2008 R2 RSAT 工具，或者需要更精细的操作，可以使用 PowerShell。
+Microsoft 提供了多种工具来简化这一过程。在 Windows 8 远程服务器管理工具（Remote Server Administration Tools，RSAT）中，可以使用 Active Directory 管理中心（Active Directory Administrative Center，ADAC）恢复对象。如果使用的是 Windows Server 2008 R2 版本的 RSAT，或者需要更细致地控制恢复过程，则可以使用 PowerShell。
 
 ##### 使用 ADAC
 
-使用 ADAC 从回收站中恢复单个对象是一个非常直接的过程。一旦启用了回收站，您将在 ADAC 中域的根目录下看到一个“已删除对象”容器。找到您想要恢复的对象并右键单击它。您可以选择“还原”将对象恢复到其原始位置，或者，如果您想将对象恢复到不同的 OU，请选择“还原到”。使用 ADAC 的缺点在于它不支持树恢复的概念。如果您需要恢复 OU 层次结构，您将需要使用 PowerShell 和下一节中讨论的特殊树恢复脚本。
+使用 ADAC 恢复单个对象比较简单。启用回收站后，可以在 ADAC 的域根节点下看到“已删除对象”容器。找到需要恢复的对象并右键单击，选择“还原”，即可将对象恢复到原来的位置；如果需要将对象恢复到另一个 OU，则选择“还原到”。不过，ADAC 不支持直接恢复整棵对象树。要恢复完整的 OU 层次结构，需要使用 PowerShell，以及下一节介绍的对象树恢复脚本。
 
 ##### 使用 PowerShell
 
@@ -2170,9 +2170,9 @@ Set-ExecutionPolicy -ExecutionPolicy:RemoteSigned
 
 ### 18.6. FSMO 恢复
 
-FSMO 角色已在第 2 章中描述。这些角色在 Active Directory 中被视为特殊角色，因为它们由林或域内的单个域控制器( Domain Controller ，DC )承载。Active Directory 的架构具有高度冗余性，FSMO 角色除外。正因如此，你需要制定一项计划，以应对 FSMO 故障。
+第 2 章已经介绍了灵活单主机操作（Flexible Single Master Operations，FSMO）角色。与 Active Directory 的一般多主机复制机制不同，每个 FSMO 角色在其所属的林或域范围内，都只由一台域控制器持有。虽然 Active Directory 本身具有较高的冗余性，但 FSMO 角色并不会自动由另一台域控制器接管。因此，管理员需要事先制定 FSMO 角色的故障恢复计划。
 
-如果域控制器能够检测到自身即将关闭，并优雅地将其持有的任何 FSMO 角色转移到其他域控制器，那将是一项非常出色的功能，但现实中并非如此运作。在无法优雅转移 FSMO 角色的情况下，你必须执行手动转移。要手动转移 FSMO 角色，你需要打开相应的 Active Directory 管理单元，打开 FSMO 属性页，选择新的角色所有者，然后执行转移。以下是 FSMO 角色列表以及可用于将每个角色转移到另一台域控制器的相应管理单元：
+理想情况下，域控制器在即将关闭时，应能自动将自己持有的 FSMO 角色转移给其他域控制器，但 Active Directory 并不会自动完成这一过程。当需要转移角色时，管理员必须手动操作。在相应的 Active Directory 管理单元中打开 FSMO 属性页，选择新的角色持有者，再执行角色转移。下面列出了五种 FSMO 角色及其对应的管理单元：
 
 - 架构主控( Schema Master )：Active Directory 架构
 - 域命名主控( Domain Naming Master )：Active Directory 域和信任关系
@@ -2284,7 +2284,7 @@ C:\> ntdsutil roles conn "connect to server dc1" q "seize schema master" q q
 
 ### 18.7. 可重启的目录服务
 
-Windows Server 2008 引入了像普通 Windows 服务一样启动和停止 Active Directory 的功能。这允许您在不重启域控制器的情况下执行大多数离线操作。当 Active Directory 停止时，它将不会响应登录请求。如果域控制器承载了 Active Directory 集成 DNS 区域，它也将不会响应对这些区域的查询。当 Active Directory 服务停止时，您可以执行本章中概述的所有离线任务，但从备份还原除外。还原仍然需要引导进入目录服务还原模式。
+从 Windows Server 2008 开始，管理员可以像管理普通 Windows 服务一样启动和停止 Active Directory 域服务（Active Directory Domain Services，AD DS）。这样一来，大多数需要目录离线的操作都可以在不重新启动域控制器的情况下完成。AD DS 停止期间，该域控制器不会处理登录请求；如果它还承载了 Active Directory 集成的 DNS 区域，对这些区域的查询也将受到影响。本章介绍的离线维护任务大多可以在服务停止后执行，但从备份还原仍然需要进入目录服务还原模式（Directory Services Restore Mode，DSRM）。
 
 一旦您停止了 Active Directory 服务，如果另一个域控制器可用于处理请求，您可以使用域凭据登录到该域控制器。如果没有其他域控制器可用于处理请求，您将无法登录。如果您希望可以选择使用目录服务还原模式密码，则必须修改注册表。此配置更改在接下来的侧边栏“修改 DSRM 登录行为”中概述。
 
@@ -2318,7 +2318,7 @@ Windows Server 2008 引入了像普通 Windows 服务一样启动和停止 Activ
 
 ### 18.8. DIT 维护
 
-使用 *ntdsutil* 实用工具，可以检查 Active Directory 数据库的完整性和语义，并回收空白空间，这能大幅减小目录信息树( Directory Information Tree ,DIT)的大小。此外，就像应轮换林( Forest )中的管理员帐户密码一样，也应定期更改目录服务还原模式( Directory Services Restore Mode ,DSRM)的管理员密码。你甚至可能需要更频繁地执行此操作，具体取决于是否有人员离开团队后不应再知道该密码。
+使用 `ntdsutil` 可以检查 Active Directory 数据库的完整性及语义一致性，并回收数据库中的空闲空间，从而减小目录信息树（Directory Information Tree，DIT）文件的大小。此外，除了林中管理员账户的密码，还应当妥善管理目录服务还原模式（DSRM）的管理员密码。例如，当有人员离开管理团队、不应再掌握该密码时，就需要考虑及时更改密码。
 
 遗憾的是，在 Windows Server 2003 及更早版本的域控制器( Domain Controller ,DC)上完成所有这些任务（更改 DSRM 管理员密码除外）时，必须将域控制器启动到 DSRM。这意味着必须为计算机安排停机时间。此外，要使用 DSRM，需要控制台访问权限，可以是通过物理方式在计算机旁，也可以通过带外访问，例如使用 HP Integrated Lights-Out (iLO) 连接。
 
@@ -2344,13 +2344,15 @@ bcdedit /default *`{49fa7976-5065-11dd-ae21-000c291a8e6c}`*
 
 **`bcdedit /default`** *`<guid of normal Windows instance>`*
 
-#### 检查目录信息树( Directory Information Tree ,DIT)的完整性
+#### 检查 DIT 的完整性
 
-您可以对 DIT 文件执行多种检查，以确定其是否健康。我们将展示的第一项检查会验证 DIT 文件的完整性。完整性检查( Integrity Check )会在低级别检查数据库，以确定是否存在任何二进制损坏。它会扫描整个文件，因此根据 DIT 文件的大小，完成检查可能需要一段时间。虽然速度会因多种因素而有很大差异，但我们看到一些估计表明它每小时可以检查大约 
+可以通过多种检查评估 DIT 文件的健康状况。首先是数据库完整性检查（Integrity Check），它检查 ESE 数据库的底层结构，包括数据库头部、表结构及其一致性，以发现文件损坏。由于检查过程需要读取整个数据库文件，所需时间取决于 DIT 文件的大小、磁盘性能及服务器硬件配置。《Active Directory Cookbook》记录的早期 Windows 2000 环境估计值为每小时约 2 GB；这一数字仅具有历史参考意义，不能作为现代服务器上的固定性能指标。
+
+完整性检查和语义数据库分析（Semantic Database Analysis）是两个不同层次的检查。前者关注 ESE 数据库结构是否一致，后者按照 Active Directory 的目录语义检查数据库内容，例如对象记录、引用关系及复制元数据等。底层数据库结构完好，并不代表目录中的逻辑关系一定正确，因此两项检查不能互相替代。执行数据库维护时，需要使 AD DS 数据库处于脱机状态；在支持可重启目录服务的 Windows Server 版本中，可以停止 AD DS 服务，而不必仅为了执行检查而重新启动整个服务器。
 
 #### 回收空间
 
-如果域控制器( Domain Controller ,DC)的磁盘空间即将耗尽,或者自提升域控制器以来删除了大量对象,您可能需要对该目录信息树( Directory Information Tree ,DIT )文件执行脱机碎片整理。您可能见过记录到目录服务( Directory Services )事件日志中的联机碎片整理事件,其中包括事件 700(表示联机碎片整理即将开始)和事件 701(表示联机碎片整理已完成)。默认情况下,联机碎片整理进程每天运行两次,用于合并 DIT 文件内的空闲空间,但它不会回收 DIT 文件占用的任何磁盘空间。若要回收磁盘空间,必须执行脱机碎片整理。有关如何确定 DIT 中可用空闲空间量的信息,请参阅下文即将介绍的侧栏配置可用数据库空间的日志记录。
+如果域控制器的磁盘空间即将耗尽，或者自服务器提升为域控制器以来，目录中已经删除了大量对象，就可能需要对 DIT 文件执行脱机碎片整理（Offline Defragmentation）。在目录服务事件日志中，管理员可能见过与联机碎片整理（Online Defragmentation）有关的事件：事件 700 表示联机碎片整理即将开始，事件 701 表示整理已经完成。默认情况下，联机碎片整理每天运行两次，用于整理和合并 DIT 文件内部的空闲空间，但不会缩小 DIT 文件在磁盘上所占用的空间。要将这些空间归还给文件系统，需要执行脱机碎片整理。有关如何查看 DIT 文件中可用空间的说明，请参阅后面的“配置可用数据库空间的日志记录”部分。
 
 > **注意**：如果将 Windows 2000 域控制器就地升级到 Windows Server 2003，*ntds.dit* 中可能会产生大量可用空间。这是因为 Windows Server 2003 的一项改进：在整个数据库中只存储一次唯一的安全描述符，而不是每次使用时都存储。部分 Active Directory 管理员在此升级后，发现其 Active Directory 数据库文件的大小缩减了多达 40%。如果希望回收磁盘上的这部分空间，需要对 *ntds.dit* 文件执行脱机碎片整理。
 
@@ -2476,35 +2478,35 @@ Reset DSRM Administrator Password: quit
 
 ### 18.9. 本章小结
 
-在本章中,我们回顾了制定灾难恢复计划所需的全部要素。我们介绍了如何备份 Active Directory,以及逻辑删除生存时间( Tombstone Lifetime )和密码更改周期相关的一些注意事项。随后,我们讨论了还原 Active Directory 的多种方案,包括通过复制进行还原、权威还原( Authoritative Restore )、非权威还原( Nonauthoritative Restore )以及 Active Directory 回收站( Active Directory Recycle Bin )。我们还探讨了 FSMO 角色转移流程,以及夺取 FSMO 角色所需的操作。最后,我们深入介绍了一些可针对 Active Directory 目录信息树( Directory Information Tree ,DIT )文件执行的维护任务。
+本章介绍了制定 Active Directory 灾难恢复计划时需要考虑的各项因素，包括 Active Directory 的备份方式、墓碑生存时间（Tombstone Lifetime）以及密码更改周期。随后，我们讨论了多种目录恢复方案，包括通过复制恢复、权威还原、非权威还原，以及利用 Active Directory 回收站恢复已删除对象。本章还介绍了 FSMO 角色的转移与夺取，最后讨论了针对 DIT 文件的相关维护任务。
 
 ---
 
 ## 第 19 章 升级 Active Directory
 
-与其他任何服务或应用程序一样,随着 Active Directory 在 Windows 各个版本中不断演进,以及组织内信息技术团队持续向前推进,你必须为升级 Active Directory 做好准备。鉴于 Active Directory 作为核心 IT 服务的基础性地位,一旦提及升级,人们无疑会心生忐忑。
+与其他服务和应用程序一样，Active Directory 也会随着 Windows 的版本更新和组织信息技术环境的变化而不断演进。因此，管理员需要提前为目录服务的升级做好准备。由于 Active Directory 是许多核心 IT 服务赖以运行的基础，升级这套系统往往会让管理员格外谨慎。
 
-不过,只要做好规划并开展尽职调查,你就能成功升级组织的 Active Directory 环境,从而利用新功能,并持续在受支持的平台上运行。
+不过，只要事先做好规划和必要的调查工作，就可以顺利升级组织的 Active Directory 环境，在使用新功能的同时，确保目录服务继续运行于受支持的平台上。
 
-在本章中,我们将探讨 Active Directory 各版本带来的新功能、启动升级规划所需的若干步骤,以及如何发起升级过程。最后,我们还将介绍一些已知问题,供你在规划组织内 Active Directory 升级时参考。
+本章将介绍不同版本的 Active Directory 所引入的新功能、制定升级计划时需要完成的准备工作，以及如何启动升级流程。最后还会讨论一些已知问题，供组织制定 Active Directory 升级方案时参考。
 
 ### 19.1. Active Directory 版本
 
-在深入之前，有必要了解 Active Directory 每个后续版本新增的特性和功能。Active Directory 已有十多年历史，而每个版本持续创新，不断提高标准，为 Active Directory 客户带来更多价值。
+在讨论升级流程之前，需要先了解 Active Directory 各版本引入的功能和改进。截至本书编写时，Active Directory 已发展了十多年，历次版本更新都带来了新的功能和改进，为使用 Active Directory 的组织提供了更多选择。
 
-阅读本节时，请查看后续各版本 Windows 附带的功能和特性。你可以利用这些信息着手为升级构建业务论证（business case）。反之，查看较新版本 Windows 中可用的功能可能会让你发现，某项变更并不会真正为你的组织带来收益，升级不值得付出成本和精力。如果是这种情况，请等待下一个 Windows 版本并重新评估。
+阅读本节时，可以结合组织的实际需求，评估后续 Windows 版本提供的新功能，并据此分析升级的业务价值（Business Case）。另一方面，在了解新版本的功能之后，也可能发现这些变化并不能为组织带来足够的收益，不值得投入相应的成本和人力。在这种情况下，可以等到下一个 Windows 版本发布时再进行评估。
 
-如果你确实决定等待下一个版本，需要牢记一个考虑因素：当前运行的 Windows 版本的 Microsoft 产品支持生命周期（Product Support Lifecycle），以及下一个 Windows 版本发布时你的版本将处于生命周期中的哪个位置。产品支持生命周期定义了 Microsoft 会在多长时间内接听有关给定产品的来电、为该产品生成安全补丁，以及修复缺陷并发布修补程序（hotfix）。如果你的 Windows 版本已不再受支持，或者在下一个版本发布之前将超出支持期限，那么你应计划升级，仅仅是为了确保能够持续获得支持。
+如果决定等待下一个版本，还需要考虑当前 Windows 版本的 Microsoft 产品支持生命周期（Product Support Lifecycle），以及下一版本发布时，当前版本将处于生命周期的哪个阶段。产品支持生命周期规定了 Microsoft 在多长时间内为产品提供技术支持、发布安全补丁，以及修复软件缺陷并提供修补程序（Hotfix）。如果正在使用的 Windows 版本已经结束支持，或者将在下一个版本发布之前结束支持，那么即使没有使用新功能的需求，也应为维持产品支持而制定升级计划。
 
 你可以在 http://support.microsoft.com/lifecycle/ 在线查找 Microsoft 的支持生命周期策略。
 
-查看以下各节时，你会发现我们将变更分为了新特性和功能变更。我们建议你查看所有适用于本次升级的新特性，然后将它们归入以下类别：
+下面各节将版本变更分为两类：新增功能和现有功能的行为差异。评估本次升级时，建议将所有相关的新增功能划分为以下类别：
 
 - 我会立即使用该功能。
 - 我最终会使用该功能。
 - 我永远不会使用该功能，或者该功能并不重要。
 
-> **注意**：我们所说的“功能”是指新功能，而不仅仅是对 Active Directory 在以前版本的 Windows 中工作方式的修改。从这个意义上说，功能是必须显式使用或实现的内容。
+> **注意**：这里所说的“功能”是指新增的功能，而不是仅仅改变早期 Windows 版本中 Active Directory 的工作方式。换言之，这些新功能通常需要管理员主动采用或部署。
 
 评估每个功能将有助于确定你可以从升级中获得多少好处。与新功能一样，建议你仔细查看每个差异，并将其归入以下类别：
 
@@ -2512,7 +2514,7 @@ Reset DSRM Administrator Password: quit
 - 对我的环境有较小程度的积极影响。
 - 对我的环境有负面影响。
 
-绝大多数差异实际上是改进，应该会为你带来积极的影响，但在某些情况下，例如与安全相关的更改，其影响可能会在初期给你带来额外的工作。
+绝大多数行为差异实际上是对原有功能的改进，通常会带来积极影响。不过，一些变更（例如安全机制方面的调整）也可能在升级初期增加管理员的工作量。
 
 #### Windows Server 2003
 
@@ -2842,11 +2844,13 @@ Windows Server 2012 为 Active Directory 提供了大量新功能，并针对长
 
 ### 19.2. 功能级别
 
-既然您已对 Active Directory 各版本引入的新功能充满期待，接下来我们将探讨如何实际启用这些功能。*功能级别* 决定了哪些操作系统能够运行域控制器。通过确保域或整个林中的最低操作系统版本，您可以控制哪些 Active Directory 功能可用或可被启用。
+了解各版本引入的新功能之后，接下来需要讨论如何启用这些功能。*功能级别（Functional Level）*决定了域控制器可以运行哪些版本的操作系统。通过规定域内或整个林内域控制器必须满足的最低操作系统版本，Active Directory 可以确定哪些目录功能能够使用或启用。
 
-为了说明为何需要功能级别，让我们看两个示例。首先，考虑 Windows Server 2003 中新增的“最后登录时间戳属性”功能。借助此功能，当用户或计算机登录到域时，会填充一个名为 `lastLogonTimeStamp` 的新属性，并将其复制到域中的所有域控制器。与未复制的 `lastLogon` 属性相比，该属性提供了一种更简便的方法来识别用户或计算机最近是否登录过，因为 `lastLogon` 属性必须在域中的每个域控制器上查询。要使 `lastLogonTimeStamp` 发挥作用，域中的所有域控制器在接收到用户或计算机的登录请求时，都需要知道更新该属性。来自其他域的域控制器只需关注其所在域内的对象，因此此功能具有域范围。Windows 2000 域控制器不了解 `lastLogonTimeStamp`，也不会更新它。因此，为了使该属性能够一致地更新并真正发挥作用，域中的所有域控制器都必须运行 Windows Server 2003。所有域控制器必须知道其他所有域控制器都在运行 Windows Server 2003，它们可以通过查询域的功能级别来确定这一点。一旦发现域处于特定的功能级别，它们就可以开始利用该功能级别特有的功能。
+下面通过两个例子说明为什么需要功能级别。第一个例子是 Windows Server 2003 引入的上次登录时间戳功能。用户或计算机登录域时，系统可以更新 `lastLogonTimeStamp` 属性，并将其复制到域内的所有域控制器。与不参与复制的 `lastLogon` 不同，`lastLogonTimeStamp` 使管理员能够更方便地判断用户或计算机近期是否登录过域，而无需逐台查询域控制器上的 `lastLogon` 属性。
 
-同样，有时必须先让林( Forest )中的所有域控制器( Domain Controller ,DC)运行特定的操作系统，然后才能使用某一功能。Active Directory 回收站( Active Directory Recycle Bin )就是一个很好的例子。由于启用回收站后，对象的删除方式会发生变化，并且一个对象(例如组)可能引用另一个域中的对象，因此必须保证每个域控制器都以相同方式处理删除操作。为确保这一点，林中的每个域控制器必须至少运行 Windows Server 2008 R2，Active Directory 回收站才可用。一旦所有域控制器都运行 Windows Server 2008 R2，就可以提升林功能级别( Forest Functional Level ,FFL)并启用回收站。
+要使该机制正常工作，域中的所有域控制器都必须知道如何在处理登录请求时更新 `lastLogonTimeStamp`。其他域的域控制器只需要处理各自域内的对象，因此这项功能的作用范围是单个域。Windows 2000 域控制器不认识 `lastLogonTimeStamp`，也不会更新它。为了使该属性能够得到一致的更新，域内所有域控制器都必须至少运行 Windows Server 2003。域控制器可以通过查询域功能级别，确认其他域控制器已经满足这一要求，从而开始使用相应功能级别提供的功能。
+
+有些功能则要求整个林中的域控制器都达到特定操作系统版本。Active Directory 回收站（Active Directory Recycle Bin）就是一个例子。启用回收站会改变目录对象的删除方式，而一个对象（例如组）可能引用其他域中的对象，因此必须确保林中的所有域控制器以一致的方式处理删除操作。为此，林中的每台域控制器都必须至少运行 Windows Server 2008 R2，才能使用回收站功能。当所有域控制器满足这一要求后，便可以提升林功能级别（Forest Functional Level，FFL），随后启用回收站。
 
 与以前版本的 Windows 不同，Windows Server 2012 功能级别几乎没有任何益处。在 Windows Server 2012 中，Microsoft 致力于(且相当成功地)使所有新的 Active Directory 功能无需提升域或林功能级别即可使用。提升域功能级别( Domain Functional Level ,DFL)只会启用两个通过组策略( Group Policy )配置的 Kerberos 功能(“始终提供声明”(Always provide claims)[位于“KDC 支持声明、复合身份验证和 Kerberos 强化”(KDC support for claims, compound authentication and Kerberos armoring)内]以及“当 Kerberos 强化不可用时使身份验证请求失败”(Fail authentication requests when Kerberos armoring is not available))。提升林功能级别不会增加任何附加功能。
 
@@ -2920,9 +2924,9 @@ Windows Server 2012 为 Active Directory 提供了大量新功能，并针对长
 
 #### 功能级别回滚
 
-对于实施变更控制流程的组织而言,管理员面临的挑战之一是:提升功能级别通常无法回退,除非对整个域或林( Forest )进行完整还原。这使得变更难以获得批准,因为变更申请文档中的回退计划部分基本上是空白的。
+对于实施变更控制流程的组织来说，提升功能级别面临的一个问题是：过去，这项操作通常无法直接回退，除非完整恢复整个域或林。由于变更申请中难以提供切实可行的回退计划，相关操作也就很难获得批准。
 
-幸运的是,从 Windows Server 2008 R2 功能级别开始,如有必要,你可以回滚到上一功能级别。不过,你只能回滚到 Windows Server 2008(或更高)功能级别,并且前提是尚未启用活动目录回收站( Active Directory Recycle Bin )。
+从 Windows Server 2008 R2 功能级别开始，在满足一定条件时，可以回退到较低的功能级别。按照本书所讨论的版本范围，只能回退至 Windows Server 2008 或更高的功能级别，并且不能已经启用 Active Directory 回收站。
 
 要回滚域或林功能级别,可以使用 *Set-ADDomainMode* 和 *Set-ADForestMode* PowerShell cmdlet。例如,如果要将 *cohovines.com* 域回滚到 Windows Server 2008 域功能级别,请运行以下命令:
 
@@ -2932,17 +2936,17 @@ Set-ADDomainMode cohovines.com -DomainMode Windows2008Domain
 
 ### 19.3. 开始升级
 
-当你准备在环境中引入第一台新的域控制器( Domain Controller ,DC)时,需要先执行一些更新。这些更新包括对 Active Directory 架构的修改以及各种操作层面的调整,例如添加必要的权限以确保 Active Directory 正常运行。
+在环境中部署第一台运行新版本 Windows 的域控制器之前，需要先完成一系列更新。其中既包括对 Active Directory 架构的修改，也包括其他运行机制方面的调整，例如添加目录服务正常运行所需的权限。
 
-如果你以前曾将 Active Directory 升级到 Windows 2000 之后的任何版本,那你一定对 Windows 安装介质上的 *adprep* 工具不陌生。首先运行 *adprep /forestprep* 升级架构,然后依次执行 *adprep /domainprep* 和 *adprep /rodcprep*。这些步骤每一步都有可能失败,而且一开始找到这个工具本身就很困难。
+如果曾经将 Active Directory 从 Windows 2000 升级至后续版本，可能已经熟悉 Windows 安装介质中的 `adprep` 工具。管理员首先运行 `adprep /forestprep` 升级架构，之后执行 `adprep /domainprep` 和 `adprep /rodcprep` 等准备步骤。这些操作都有可能失败，而且在早期版本的安装介质中，找到该工具本身也并不容易。
 
-幸运的是,现在引入第一台 Windows Server 2012 域控制器时,升级过程会自动帮你处理好一切。
+从 Windows Server 2012 开始，部署第一台运行该版本的域控制器时，安装流程会自动完成上述准备工作。
 
 > **注意**：如果你希望手动执行 Windows Server 2012 准备步骤，或者在引入第一台 Windows Server 2012 域控制器( Domain Controller ,DC)之前提前执行这些步骤，*adprep* 仍然可用。
 
-*adprep* 实用工具以及新的 Windows Server 2012 过程的巧妙之处之一在于，它将进度存储在 Active Directory 中。这很有用，因为这意味着它可以在执行过程中从失败中优雅地恢复。它还提供了一种快速方法来确定所有必需操作是否已完成以及 *adprep* 是否成功。将操作存储在 Active Directory 中的另一个好处是，如果你遇到问题并需要致电 Microsoft 产品支持服务( Microsoft Product Support Services ,PSS)，你可以查看此容器并列出所有已成功完成的操作。然后 PSS 将能够查找哪个操作失败。
+`adprep` 以及 Windows Server 2012 新增的准备流程有一个重要特点：操作进度会记录在 Active Directory 中。因此，如果准备工作在执行过程中失败，就可以根据已保存的进度恢复操作。这些记录也便于快速确认所有必需的操作是否已经完成，以及 `adprep` 是否执行成功。如果遇到问题并需要联系 Microsoft 产品支持服务（Microsoft Product Support Services，PSS），管理员还可以查看相应的容器，列出已经成功完成的操作，帮助支持人员定位发生故障的步骤。
 
-在配置容器( Configuration container )下直接创建一个林更新容器( Forest Updates container )。在林更新容器内还有另外两个容器，一个名为 Operations，另一个名为 ActiveDirectoryUpdate。操作容器( Operations container )包含其他容器，每个容器代表 *adprep* 已完成的一项特定任务。例如，一个操作可能是创建新的 `displaySpecifier` 对象。操作容器的名称是 GUID，而这些对象本身不包含任何有意义的信息。
+在配置容器（Configuration Container）下会直接创建 Forest Updates 容器，其中又包含 Operations 和 ActiveDirectoryUpdate 两个容器。Operations 容器下的每个子容器都代表 `adprep` 已完成的一项具体任务，例如创建新的 `displaySpecifier` 对象。这些子容器以 GUID 命名，其对象本身并不包含其他有意义的信息。
 
 Forest Updates 容器内的另一个容器称为 ActiveDirectoryUpdate。此容器在林升级准备过程完成后创建和/或更新。图 19-5 显示了使用 ADSI Edit 管理单元查看时这些容器的外观。除了 ActiveDirectoryUpdate 和 Operations 容器之外，还有当你运行 Windows 2003 版本的 *adprep* 时创建的 Windows2003Update 容器，以及由 RODC 准备步骤产生的 ActiveDirectoryRodcUpdate 容器。
 
@@ -2958,7 +2962,7 @@ Forest Updates 容器内的另一个容器称为 ActiveDirectoryUpdate。此容�
 
 ### 19.4. 已知问题
 
-尽管大多数 Active Directory 升级都会顺利进行，但道路上总难免会有颠簸。在您的环境中进行妥善的规划、测试和沟通，是升级项目成功的关键。自 Windows Server 2003 问世以来，我们参与了无数 Active Directory 升级项目，每次看到项目失败，都是因为遗漏了这三个要素(规划、测试或沟通)之一。
+虽然大多数 Active Directory 升级都能顺利完成，但仍可能遇到问题。结合自身环境进行充分的规划、测试和沟通，是升级项目成功的关键。自 Windows Server 2003 发布以来，作者参与过许多 Active Directory 升级项目。在这些项目中，失败案例往往都与规划、测试或沟通这三个环节中的某一项缺失有关。
 
 Microsoft 在 TechNet 上维护了一份出色的文档，随着 Microsoft 支持团队处理客户在升级林时遇到的问题，该文档会频繁更新。此文档可在 [microsoft.com](http://bit.ly/11NrA73) 找到，我们强烈建议您在着手升级项目之前先行查阅。
 

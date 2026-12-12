@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "updated_on": "2026-12-11",
-  "main_snapshot_commit": "94e0bcd7b6a312bc512871b404b85434a13910dd",
+  "updated_on": "2026-12-12",
+  "main_snapshot_commit": "aa83e5c58c22c725d6e6ceb87631534909b97de4",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -608,13 +608,13 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "",
-      "note": "Handlebars 4.1.1（GHSA-q42p-pg8m-cqh6）真实 SSTI/RCE；独立 HTTP 攻击端完成命令执行并读取随机 Flag。PR E2E 与 main 版本化 Flag 发布 E2E 均通过；Web-only 单 Flag。",
+      "note": "Bike 保留一道 Web Security / SSTI Challenge，直接提供 HTTP 入口，仅保留一枚版本化 Flag，不要求端口枚举。单题验收提交及 CI 证据见 e2e_ci_commit 和 e2e_ci_evidence。",
       "variant_profile": {
         "technology": "Node.js, Handlebars",
         "initial_discovery": "POST email",
         "key_constraint_or_mechanism": "模板上下文",
         "attack_path": "表达式→服务端能力",
-        "incremental_learning_value": "需要补原版 Handlebars 利用的独立验收",
+        "incremental_learning_value": "理解服务端模板与用户输入的边界，识别不安全的模板渲染及其安全影响。",
         "confidence": "from_repository_readme_or_existing_tests"
       },
       "skill_mapping_stage": "real_handlebars_object_access_rce_e2e_verified",
@@ -629,8 +629,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/bike.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45899322346; https://github.com/10010100111000/AttackBoxModule/actions/runs/45899503806",
-      "e2e_ci_commit": "05f5c1048a297961e0ff42745e8fae2fbc39bfe2"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48716516173",
+      "e2e_ci_commit": "d70b8b97232ae00fd20e0af88b33fc3d95246bea"
     },
     {
       "id": "boardlight",
@@ -1345,19 +1345,19 @@
         "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48673589045",
-      "note": "官方 Joomla 4.2.6 / CVE-2023-23752 Web-only 复现。独立攻击端从公开联系邮箱推断基础域名，经 HTTP Host 枚举发现 Joomla 虚拟主机，再通过 robots.txt 与版本清单识别攻击面；Joomla API Router 的查询参数覆盖路由 public=false 默认值，导致匿名配置泄露；数据库凭据复用登录真实 Super User，使用 Cassiopeia 模板编辑器写入 PHP，以 www-data 身份读取唯一 Web Flag。8 道 Guided Questions 与 1 个 Flag；完整公开入口至 Flag E2E #48673589045 通过。无 SSH、Apport 或 Root 阶段。",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48675086424",
+      "note": "官方 Joomla 4.2.6 / CVE-2023-23752 Web-only 复现。真实攻击链包括匿名配置泄露、数据库/CMS 凭据复用、Super User 登录、Cassiopeia 模板编辑与 www-data Web Flag。此前完整链 E2E #48675086424 已通过，但其发现脚本从已解析的公开主机名开始；当前 PR 修正为攻击端只获得目标 IP，从 Contact 邮箱提取基础域名后再执行 HTTP Host 枚举。IP-only 入口至 Web Flag 的当前 PR-head E2E 待复验。无 SSH、Apport 或 Root 阶段。",
       "variant_profile": {
         "technology": "Ubuntu 22.04, nginx, PHP 8.1-FPM, MariaDB, official Joomla 4.2.6",
         "initial_discovery": "Public contact email reveals the base domain; HTTP Host enumeration discovers the Joomla vhost; robots.txt exposes standard administrator and API paths",
-        "key_constraint_or_mechanism": "Joomla 4.2.7 ApiRouter merges client query parameters over route defaults; public=true overrides the config route's public=false and skips ApiApplication login; Joomla 4.2.8 removes the client-supplied public key",
+        "key_constraint_or_mechanism": "Joomla 4.2.6 ApiRouter merges client query parameters over route defaults; public=true overrides the config route's public=false and skips ApiApplication login; Joomla 4.2.8 removes the client-supplied public key",
         "attack_path": "Public contact email -> base-domain discovery -> HTTP Host vhost enumeration -> Joomla robots/version -> CVE-2023-23752 public-parameter override -> configuration credential disclosure -> CMS credential reuse -> Super User login -> Cassiopeia error.php editor -> PHP-FPM www-data Web Flag",
         "incremental_learning_value": "HTTP Host vs DNS, robots.txt semantics, CMS version fingerprinting, API route access-control logic, JSON:API content negotiation, configuration disclosure, credential reuse, Joomla template editing and PHP-FPM execution identity",
-        "confidence": "joomla_4_2_7_source_diff_and_4_2_8_fix_verified; independent_public_to_vhost_to_web_flag_e2e_passed"
+        "confidence": "joomla_4_2_6_source_diff_and_4_2_8_fix_verified; prior_full_chain_e2e_passed; ip_only_discovery_e2e_pending"
       },
-      "skill_mapping_stage": "real_joomla_cve_2023_23752_public_to_vhost_to_template_editor_web_flag_e2e_passed",
+      "skill_mapping_stage": "real_joomla_cve_2023_23752_ip_to_vhost_to_template_editor_web_flag_e2e_pending",
       "manual_validation": {
-        "status": "not_reviewed",
+        "status": "in_progress",
         "commit": null,
         "reviewer": null,
         "reviewed_at": null,
@@ -1365,10 +1365,8 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "passed",
+      "e2e_ci_status": "configured",
       "e2e_ci_workflow": ".github/workflows/devvortex-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48673589045",
-      "e2e_ci_commit": "9eb7bdc165df9b48264b2d821e34712377ddb2e3",
       "release_version": "0.1.0",
       "release_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46018450388",
       "release_manifest": "labs/devvortex/flags/releases/0.1.0.json",
@@ -1910,8 +1908,8 @@
         "service_pivot.db-service"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46305308041",
-      "note": "Funnel 0.1.0 已通过 main 分支单实例独立攻击端 E2E：匿名 FTP 枚举并下载邮件/PDF -> 恢复 christine 默认凭据 -> 真实 OpenSSH 登录 -> SSH -L 转发仅监听 127.0.0.1 的 PostgreSQL 15 -> 通过 secrets.public.flag 取得与 Manifest/镜像种子/Challenge 答案完全一致的唯一 Flag。目标镜像 142,418,142 bytes；CI 运行内存约 47.71 MiB / 768 MiB、10 PIDs。无提权阶段，不添加 User/Root Flag。",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48907548426",
+      "note": "Funnel 0.1.0：提交 9b4e0fb 的工程 CI #48907548440 与网络 E2E #48907548426 已通过，固定发布 Flag、服务启动、网络边界、预期账户认证及数据库取旗均有运行证据。独立候选身份发现仍未覆盖；SSH 隧道为推荐教学路径，不要求排他性。人工验收保持 not_reviewed；后续仅文档修订。详见 reports/funnel/review.md。",
       "variant_profile": {
         "technology": "vsftpd, OpenSSH, PostgreSQL",
         "initial_discovery": "FTP 邮件/策略",
@@ -1932,8 +1930,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/funnel-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46305308041",
-      "e2e_ci_commit": "2948369efc144b8ae53275a1f6e64c50b22ad6f6"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48907548426",
+      "e2e_ci_commit": "9b4e0fb13be468807eb9197e11a505928206e2a8"
     },
     {
       "id": "gavel",
@@ -2543,8 +2541,8 @@
         "cms_vulnerability.plugin-rce"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46061441923",
-      "note": "Nibbles 0.1.0 versioned Flag release and single-instance independent network E2E passed. Distinct User/Root Flags are baked into the image and match the Manifest and all three Challenge answer mappings. Verified genuine Nibbleblog 4.0.3 login, CVE-2015-6967 My Image upload executing as nibbler, exact User Flag, real sudo-authorized writable monitor.sh, UID 0 execution and exact Root Flag disclosure.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48882541998",
+      "note": "Nibbles 0.1.0 versioned User/Root Flags remain baked into the image and match the Manifest and all four Flag Quiz answers across the three Challenge files. Latest PR #276 read-only E2E #28 passed: genuine Nibbleblog 4.0.3 login, CVE-2015-6967 My Image upload as nibbler, exact User Flag, writable sudo-authorized monitor.sh, UID 0 execution and exact Root Flag. Manual desktop-browser validation remains not_reviewed.",
       "variant_profile": {
         "technology": "Apache/PHP, Nibbleblog",
         "initial_discovery": "CMS 插件后台文件上传",
@@ -2565,8 +2563,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/nibbles-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46172765294",
-      "e2e_ci_commit": "0e331a7f39b0d11e1b08c931a77c9087c04fc370"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48882541998",
+      "e2e_ci_commit": "c81a6d4990f09dc7f9199c30dcc6cc0fe572e0aa"
     },
     {
       "id": "nocturnal",

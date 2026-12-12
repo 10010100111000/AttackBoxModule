@@ -29,9 +29,12 @@ $ curl -sS http://<TARGET>/contact.html | grep -Eo '[[:alnum:]._%+-]+@[[:alnum:]
 hello@devvortex.test
 ~~~
 
-联系邮箱给出了公司使用的域名。将该名称映射到目标 IP，方便后续使用浏览器和工具访问：
+联系邮箱给出了公司使用的域名。先在攻击沙箱中将公开站点映射到目标 IP，并验证解析结果：
 
-~~~text
+~~~bash
+$ printf '%s %s\\n' '<TARGET_IP>' 'devvortex.test' | sudo tee -a /etc/hosts
+<TARGET_IP> devvortex.test
+$ getent hosts devvortex.test
 <TARGET_IP> devvortex.test
 ~~~
 
@@ -61,7 +64,13 @@ $ curl -i -H 'Host: dev.devvortex.test' http://<TARGET>/
 
 响应来自 Joomla 站点，而不是公开的企业展示页面。这说明两个站点共用 HTTP 服务，但由不同的虚拟主机配置提供内容。
 
-如果使用浏览器直接访问新发现的主机名，需要在 hosts 文件中补充该名称；如果使用 curl、Burp 或其他代理直接连接目标 IP，则可以继续通过 Host 请求头选择站点，不必提前添加隐藏站点名称。
+如果使用浏览器直接访问新发现的主机名，需要在攻击沙箱的 hosts 文件中补充该名称：
+
+~~~bash
+$ printf '%s %s\\n' '<TARGET_IP>' 'dev.devvortex.test' | sudo tee -a /etc/hosts
+~~~
+
+如果使用 curl、Burp 或其他代理直接连接目标 IP，则可以继续通过 Host 请求头选择站点，不必添加隐藏站点名称。
 
 ## 2. 从 robots.txt 发现 Joomla 管理与 API 路径
 

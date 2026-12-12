@@ -43,13 +43,13 @@ Do not publish this intentionally vulnerable service to a public interface. Use 
 
 ## Flag lifecycle
 
-`scripts/generate_devvortex_release.py --version 0.1.0` creates a random Flag and synchronizes it across:
+`scripts/generate_devvortex_release.py --version 0.1.0` generates a random Flag and synchronizes it across:
 
 - `labs/devvortex/flags/user.txt`
 - `labs/devvortex/flags/releases/0.1.0.json`
 - `challenges/devvortex/Devvortex.md`
 
-Re-running the same version reuses its manifest Flag. A new version creates a new Flag. Merging `labs/devvortex/release.json` to `main` automatically starts the release workflow; it commits the versioned Flag and Challenge answer only after the real HTTP exploit retrieves the exact Flag. The workflow can also be started manually with another version. The Dockerfile copies the generated file to `/home/www-data/user.txt`, owned by `www-data` with mode `0400`.
+Run the generator on the Lab's PR branch and commit all three artifacts together. Re-running the same version reuses its manifest Flag; a new version creates a new Flag and manifest. The PR checks that the target seed, version Manifest and Challenge answer match. Merging to `main` does not generate or modify Flags or Challenge content; the shared `lab-images.yml` workflow only builds and publishes the already-validated image. The Dockerfile copies the committed Flag seed to `/home/www-data/user.txt`, owned by `www-data` with mode `0400`.
 
 ## Checks
 
@@ -58,7 +58,7 @@ docker inspect --format '{{json .State.Health}}' devvortex-lab
 bash tests/smoke.sh http://127.0.0.1:8080
 ```
 
-The Lab-specific workflow `.github/workflows/devvortex-e2e.yml` uses independent attacker containers on an internal Docker network. It first derives the base domain from the public contact page and discovers the Joomla vhost through HTTP Host requests, then performs the actual configuration disclosure, Joomla administrator login, template-editor save, command execution identity check and exact Flag retrieval. The attacker does not mount the target filesystem, use the Docker socket or call `docker exec`.
+The Lab-specific workflow `.github/workflows/devvortex-e2e.yml` uses independent attacker containers on an internal Docker network. The attacker receives only the target IP, requests the default public site, derives the base domain from its Contact email, and discovers the Joomla vhost through HTTP Host requests. It then performs the actual configuration disclosure, Joomla administrator login, template-editor save, command execution identity check and exact Flag retrieval. No target DNS alias is preconfigured. The attacker does not mount the target filesystem, use the Docker socket or call `docker exec`.
 
 A successful image build, healthcheck or ordinary smoke test alone is not a full E2E pass.
 

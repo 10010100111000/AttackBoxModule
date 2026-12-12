@@ -18,11 +18,14 @@ $ curl -sS http://<TARGET>/contact.html | grep -Eo '[[:alnum:]._%+-]+@[[:alnum:]
 hello@devvortex.test
 ```
 
-联系邮箱给出了公司使用的基础域名。将公开站点映射到目标 IP：
+联系邮箱给出了公司使用的基础域名。先在攻击沙箱中将公开站点映射到目标 IP，并验证解析结果：
 
-```text
+~~~bash
+$ printf '%s %s\\n' '<TARGET_IP>' 'devvortex.test' | sudo tee -a /etc/hosts
 <TARGET_IP> devvortex.test
-```
+$ getent hosts devvortex.test
+<TARGET_IP> devvortex.test
+~~~
 
 hosts 文件只负责名称解析。Nginx 可以让多个站点共用同一个 IP 和 TCP 端口，再根据 HTTP 请求中的 `Host` 请求头选择对应的虚拟主机。因此，发现隐藏站点时不需要预先把它写入 hosts 文件；枚举器只需对同一个目标发送不同的 Host 值。
 
@@ -68,7 +71,7 @@ $routes = [
 ];
 ~~~
 
-然而，4.2.7 的 `libraries/src/Router/ApiRouter.php::parseApiRoute()` 在匹配路由后，会将 URL 查询参数合并进路由变量：
+然而，4.2.6 的 `libraries/src/Router/ApiRouter.php::parseApiRoute()` 在匹配路由后，会将 URL 查询参数合并进路由变量：
 
 ~~~php
 $vars = $route->getDefaults();

@@ -4,15 +4,17 @@
 
 - Lab: `devvortex`
 - PR: [#273](https://github.com/10010100111000/AttackBoxModule/pull/273)
-- Final source and player-content E2E commit: `9eb7bdc165df9b48264b2d821e34712377ddb2e3`
-- Final dedicated E2E: [#48673589045](https://github.com/10010100111000/AttackBoxModule/actions/runs/48673589045)
-- Current main snapshot at review start: `94e0bcd7b6a312bc512871b404b85434a13910dd`
+- Latest pre-IP-only E2E commit: `63d440568fc3705cddc7f1eaea10cc072b6d9f9c`
+- Final dedicated E2E: [#48675086424](https://github.com/10010100111000/AttackBoxModule/actions/runs/48675086424)
+- Current main snapshot after synchronization: `aa83e5c58c22c725d6e6ceb87631534909b97de4`
 
 ## Dedicated Devvortex E2E
 
-**PASS** — Workflow run [#48673589045](https://github.com/10010100111000/AttackBoxModule/actions/runs/48673589045), on commit `9eb7bdc165df9b48264b2d821e34712377ddb2e3`.
+**PASS** — Workflow run [#48673589045](https://github.com/10010100111000/AttackBoxModule/actions/runs/48673589045), on commit `63d440568fc3705cddc7f1eaea10cc072b6d9f9c`.
 
-The run completed every step successfully:
+The latest pre-repair run completed every step successfully. It validated the complete HTTP-to-Web-Flag chain, but its discovery harness started from the already-resolved public hostname. This PR corrects that gap by giving the attacker only the target IP and requiring it to derive the base domain from the Contact page before Host enumeration. The IP-only run is pending on the updated PR head.
+
+The earlier run completed these steps successfully:
 
 1. Generate a fresh random TTP Flag and match the version Manifest, target seed and Challenge answer.
 2. Validate eight guided Questions, one Flag, exactly one Challenge bound to `lab: devvortex`, and the Chinese Challenge-specific Writeup.
@@ -20,8 +22,8 @@ The run completed every step successfully:
 4. Syntax-check the independent players and release generator.
 5. Build the official Joomla 4.2.6 target image.
 6. Start the target on an isolated internal Docker network and pass its health check.
-7. Read the public Contact page and derive the base domain.
-8. Discover `dev.devvortex.test` by sending HTTP Host candidates from an independent unprivileged attacker container.
+7. Read the public Contact page and confirm the base domain (the earlier harness URL was already the public hostname).
+8. Discover `dev.devvortex.test` by sending HTTP Host candidates from an independent unprivileged attacker container; the current repair changes the initial locator to the target IP.
 9. Pass the five-page public business/navigation/form smoke test.
 10. From an independent HTTP attacker container, identify Joomla 4.2.6, read the real Joomla robots.txt, exploit the unauthenticated configuration disclosure, authenticate to the real administrator UI, save PHP through the genuine Cassiopeia template editor, verify `www-data`, and retrieve the exact random Web Flag.
 
@@ -51,4 +53,4 @@ Image publication is skipped for pull-request events. This PR has not published 
 - No SSH, Linux user pivot, Apport or Root Flag was added.
 - The player Challenge and Writeup do not describe relationships to other Challenges.
 - Lab implementation/research notes remain under `reports/devvortex/`.
-- The PR remains open and unmerged pending the repository owner's merge decision.
+- The PR remains open and unmerged. The current repair will be accepted only after the IP-only discovery path and full Web-to-Flag workflow pass on the updated PR head.

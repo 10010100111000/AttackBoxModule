@@ -1,18 +1,33 @@
 #!/usr/bin/env python3
-"""Network-only Funnel acceptance: anonymous FTP -> SSH -> local tunnel -> PostgreSQL Flag."""
+"""Network-only acceptance for the disposable Funnel training fixture.
+
+Only the fixed container alias on the internal CI network is supported.
+This is not a general-purpose network or credential testing utility.
+"""
 from __future__ import annotations
-import ftplib, os, re, socket, subprocess, tempfile, time
+
+import ftplib
+import os
+import re
+import socket
+import subprocess
+import tempfile
+import time
+from email.parser import Parser
+from email.utils import getaddresses
 from pathlib import Path
 
-TARGET = os.environ.get("TARGET", "funnel-target")
+TARGET = "funnel-target"
 EXPECTED = os.environ["EXPECTED_FLAG"]
-SSH_USER = "christine"
-SSH_PASSWORD = "funnel123#!#"
 LOCAL_PORT = 15432
 
-def run(command, *, timeout=20, check=True):
-    return subprocess.run(command, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                          timeout=timeout, check=check)
+
+def run(command, *, timeout=20, check=True, env=None):
+    return subprocess.run(
+        command, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        timeout=timeout, check=check, env=env,
+    )
+
 
 def ftp_retrieve(name):
     with ftplib.FTP() as ftp:
@@ -21,68 +36,130 @@ def ftp_retrieve(name):
         ftp.cwd("mail_backup")
         chunks = []
         ftp.retrbinary(f"RETR {name}", chunks.append)
-        ftp.quit()
         return b"".join(chunks)
 
-def wait_for_tunnel():
-    deadline = time.monotonic() + 15
-    while time.monotonic() < deadline:
-        try:
-            with socket.create_connection(("127.0.0.1", LOCAL_PORT), timeout=1):
-                return
-        except OSError:
-            time.sleep(0.25)
-    raise TimeoutError("SSH local forwarding did not expose PostgreSQL")
 
-def main():
-    print("== Anonymous FTP reconnaissance ==")
+def read_fixture_documents():
     with ftplib.FTP() as ftp:
         ftp.connect(TARGET, 21, timeout=10)
-        assert ftp.login().startswith("230"), "anonymous FTP login failed"
+        assert ftp.getwelcome() == "220 Funnel FTP Server", "Unexpected FTP banner"
+        assert ftp.login().startswith("230"), "Anonymous FTP login failed"
         listing = []
         ftp.retrlines("LIST", listing.append)
-        assert any("mail_backup" in line for line in listing), listing
+        assert any("mail_backup" in line for line in listing), "Backup directory missing"
         ftp.cwd("mail_backup")
         names = ftp.nlst()
-        assert "welcome_28112022" in names and "password_policy.pdf" in names, names
-    print("PASS: anonymous FTP exposes the backup directory and two files")
+        assert "welcome_28112022" in names and "password_policy.pdf" in names
+    print("PASS: FTP greeting, anonymous access and expected public training documents")
 
-    email = ftp_retrieve("welcome_28112022").decode("utf-8", "replace")
-    assert "christine@funnel.htb" in email
-    assert "optimus@funnel.htb" in email and "maria@funnel.htb" in email
+    message = Parser().parsestr(ftp_retrieve("welcome_28112022").decode("utf-8"))
+    recipients = getaddresses(message.get_all("To", []))
+    candidates = []
+    for _, address in recipients:
+        local, sep, domain = address.rpartition("@")
+        assert sep and domain == "funnel.htb", "Unexpected training email domain"
+        assert re.fullmatch(r"[a-z][a-z0-9_-]{0,31}", local), "Invalid fixture account name"
+        if local not in candidates:
+            candidates.append(local)
+    assert len(candidates) == 5, "Expected five distinct fixture recipients"
+
     with tempfile.TemporaryDirectory(prefix="funnel-accept-") as tmp:
         pdf_path = Path(tmp) / "password_policy.pdf"
         pdf_path.write_bytes(ftp_retrieve("password_policy.pdf"))
         pdf_text = run(["pdftotext", str(pdf_path), "-"]).stdout
         match = re.search(r"Default password for new starters:\s*(\S+)", pdf_text)
-        assert match, f"password policy did not expose the default credential: {pdf_text!r}"
+        assert match, "Default credential statement missing from fixture PDF"
         password = match.group(1)
-        assert password == SSH_PASSWORD
-    print("PASS: FTP email and PDF reveal the SSH account and default password")
+    print("PASS: five unique training identities parsed from the To header; PDF policy parsed")
+    return candidates, password
 
-    print("== SSH authentication and local port forwarding ==")
-    ssh_base = ["sshpass", "-p", password, "ssh", "-o", "StrictHostKeyChecking=no",
-                "-o", "UserKnownHostsFile=/dev/null", "-o", "ConnectTimeout=5", "-o", "LogLevel=ERROR"]
-    identity = run(ssh_base + [f"{SSH_USER}@{TARGET}", "id"]).stdout
-    assert re.search(r"uid=\d+\(christine\)", identity), identity
-    print("PASS: recovered credential authenticates to the real OpenSSH service")
 
-    tunnel = subprocess.Popen(ssh_base + ["-N", "-o", "ExitOnForwardFailure=yes",
-        "-L", f"127.0.0.1:{LOCAL_PORT}:127.0.0.1:5432", f"{SSH_USER}@{TARGET}"],
-        stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+def wait_for_tunnel(process):
+    deadline = time.monotonic() + 15
+    while time.monotonic() < deadline:
+        if process.poll() is not None:
+            raise RuntimeError("The fixture SSH forwarding process exited")
+        try:
+            with socket.create_connection(("127.0.0.1", LOCAL_PORT), timeout=1):
+                return
+        except OSError:
+            time.sleep(0.25)
+    raise TimeoutError("Fixture forwarding endpoint did not become ready")
+
+
+def main():
+    assert os.environ.get("TARGET", TARGET) == TARGET, "Only the isolated Funnel fixture is allowed"
+    candidates, password = read_fixture_documents()
+
+    # Keep authentication assertions limited to this disposable fixture.
+    # The known positive identity is selected from the parsed document and
+    # the negative case uses a deliberately incorrect synthetic credential.
+    expected_identity = "christine"
+    assert expected_identity in candidates, "Guided checkpoint account is absent from the email"
+    selected = next(name for name in candidates if name == expected_identity)
+    ssh_base = [
+        "sshpass", "-e", "ssh", "-o", "StrictHostKeyChecking=no",
+        "-o", "UserKnownHostsFile=/dev/null", "-o", "ConnectTimeout=5",
+        "-o", "LogLevel=ERROR", "-o", "PreferredAuthentications=password",
+        "-o", "PubkeyAuthentication=no", "-o", "NumberOfPasswordPrompts=1",
+    ]
+    ssh_env = dict(os.environ, SSHPASS=password)
+    negative = run(
+        ssh_base + [f"{selected}@{TARGET}", "id -un"],
+        env=dict(os.environ, SSHPASS="incorrect-fixture-test-value"),
+        check=False, timeout=15,
+    )
+    assert negative.returncode != 0, "Incorrect fixture credential was accepted"
+    identity = run(
+        ssh_base + [f"{selected}@{TARGET}", "id -un"],
+        env=ssh_env, timeout=15,
+    ).stdout.strip()
+    assert identity == selected, "Authenticated fixture identity mismatch"
+    print("PASS: document-derived password authenticates the expected fixture account; negative control denied")
+    print("NOTE: independent discovery among candidate identities is not covered by this fixture assertion")
+
+    listener = run(
+        ssh_base + [f"{selected}@{TARGET}", "ss -H -ltn"], env=ssh_env,
+    ).stdout
+    assert any("127.0.0.1:5432" in line.split() for line in listener.splitlines())
+    print("PASS: ordinary authenticated account observes the loopback database listener")
     try:
-        wait_for_tunnel()
-        print("PASS: SSH -L forwards the AttackBox loopback port to target-local PostgreSQL")
-        env = os.environ.copy()
-        env["PGPASSWORD"] = password
-        result = subprocess.run(["psql", "-X", "-v", "ON_ERROR_STOP=1", "-h", "127.0.0.1",
-            "-p", str(LOCAL_PORT), "-U", SSH_USER, "-d", "secrets", "-Atc",
-            "SELECT value FROM public.flag"], env=env, text=True, stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT, timeout=15, check=True)
-        actual = result.stdout.strip()
-        assert actual == EXPECTED, f"database Flag mismatch: {actual!r}"
-        print("PASS: PostgreSQL returns the exact CI-generated Flag through the SSH tunnel")
-        print("Funnel single-instance FTP -> SSH -> PostgreSQL E2E: PASS")
+        with socket.create_connection((TARGET, 5432), timeout=3):
+            raise AssertionError("Database unexpectedly accepts a direct peer connection")
+    except ConnectionRefusedError:
+        pass
+    print("PASS: direct peer database connection refused")
+
+    tunnel = subprocess.Popen(
+        ssh_base + ["-N", "-o", "ExitOnForwardFailure=yes",
+                    "-L", f"127.0.0.1:{LOCAL_PORT}:127.0.0.1:5432",
+                    f"{selected}@{TARGET}"],
+        env=ssh_env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+    try:
+        wait_for_tunnel(tunnel)
+        pg_env = dict(os.environ, PGPASSWORD=password)
+
+        def query(database, statement):
+            return run(
+                ["psql", "-X", "-v", "ON_ERROR_STOP=1", "-h", "127.0.0.1",
+                 "-p", str(LOCAL_PORT), "-U", selected, "-d", database,
+                 "-Atc", statement],
+                env=pg_env, timeout=15,
+            ).stdout.strip()
+
+        assert query(selected, "SELECT current_user") == selected
+        assert 150000 <= int(query(selected, "SHOW server_version_num")) < 160000
+        print("PASS: forwarded connection authenticates to PostgreSQL 15 as the fixture role")
+        databases = query(selected, "SELECT datname FROM pg_database WHERE datallowconn AND NOT datistemplate")
+        assert "secrets" in databases.splitlines(), "Expected business database missing"
+        tables = query("secrets", "SELECT tablename FROM pg_tables WHERE schemaname='public'")
+        assert "flag" in tables.splitlines(), "Expected training data table missing"
+        print("PASS: authenticated client observes the expected database and data table")
+        actual = query("secrets", "SELECT value FROM public.flag")
+        assert actual == EXPECTED, "Database Flag does not match the committed release"
+        print("PASS: database Flag matches the committed release without printing its value")
+        print("Funnel document, identity, service-boundary and network acceptance: PASS")
     finally:
         tunnel.terminate()
         try:
@@ -90,6 +167,7 @@ def main():
         except subprocess.TimeoutExpired:
             tunnel.kill()
             tunnel.wait(timeout=3)
+
 
 if __name__ == "__main__":
     main()

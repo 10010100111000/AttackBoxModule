@@ -7,7 +7,6 @@ on:
       - "challenges/devvortex/**"
       - "scripts/generate_devvortex_release.py"
       - ".github/workflows/devvortex-e2e.yml"
-      - ".github/workflows/devvortex-release.yml"
 
 permissions:
   contents: read
@@ -95,7 +94,6 @@ jobs:
           set -euo pipefail
           docker network create --internal devvortex-e2e
           docker run -d --name devvortex-target --network devvortex-e2e \
-            --network-alias devvortex.test --network-alias dev.devvortex.test \
             --memory 1100m --cpus 2 --pids-limit 220 \
             --security-opt no-new-privileges ttp-devvortex:e2e
           ready=0
@@ -113,8 +111,19 @@ jobs:
           docker image inspect ttp-devvortex:e2e --format 'IMAGE_SIZE_BYTES={{.Size}}'
           docker stats --no-stream devvortex-target
 
-      - name: Discover the Joomla vhost from the public site
+      - name: Capture the target IP as the only initial locator
+        id: target
+        shell: bash
+        run: |
+          set -euo pipefail
+          target_ip=$(docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' devvortex-target)
+          python3 -c 'import ipaddress,sys; ipaddress.ip_address(sys.argv[1])' "$target_ip"
+          echo "ip=$target_ip" >> "$GITHUB_OUTPUT"
+
+      - name: Discover the Joomla vhost from the target IP
         id: vhost
+        env:
+          TARGET_IP: ${{ steps.target.outputs.ip }}
         shell: bash
         run: |
           set -euo pipefail
@@ -123,7 +132,7 @@ jobs:
             --network devvortex-e2e \
             -e PYTHONDONTWRITEBYTECODE=1 \
             -v "$GITHUB_WORKSPACE/labs/devvortex/tests/vhost-discovery.py:/vhost-discovery.py:ro" \
-            python:3.12-alpine python /vhost-discovery.py --url http://devvortex.test)
+            python:3.12-alpine python /vhost-discovery.py --url "http://$TARGET_IP")
           test "$host" = "dev.devvortex.test"
           echo "host=$host" >> "$GITHUB_OUTPUT"
 
@@ -136,6 +145,7 @@ jobs:
       - name: Run independent HTTP attacker through disclosure, Joomla editor and exact Flag
         env:
           EXPECTED_FLAG: ${{ steps.flag.outputs.expected }}
+          TARGET_IP: ${{ steps.target.outputs.ip }}
           DISCOVERED_HOST: ${{ steps.vhost.outputs.host }}
         run: |
           set -euo pipefail
@@ -144,14 +154,16 @@ jobs:
             --network devvortex-e2e \
             -e PYTHONDONTWRITEBYTECODE=1 \
             -v "$GITHUB_WORKSPACE/labs/devvortex/exploit.py:/exploit.py:ro" \
-            -e EXPECTED_FLAG -e DISCOVERED_HOST \
+            -e EXPECTED_FLAG -e TARGET_IP -e DISCOVERED_HOST \
             python:3.12-alpine python /exploit.py \
-              --url "http://$DISCOVERED_HOST" \
+              --url "http://$TARGET_IP" \
+              --public-host "devvortex.test" \
+              --discovered-host "$DISCOVERED_HOST" \
               --expected-flag "$EXPECTED_FLAG"
 
       - name: Record acceptance scope
         run: |
-          echo "PASS: public contact information and HTTP Host enumeration discovered the Joomla vhost." >> "$GITHUB_STEP_SUMMARY"
+          echo "PASS: the attacker received only the target IP, derived the base domain from the public contact email, and discovered the Joomla vhost through HTTP Host enumeration." >> "$GITHUB_STEP_SUMMARY"
           echo "PASS: Joomla 4.2.6 CVE-2023-23752 disclosed configuration data; the disclosed credential authenticated to the real administrator UI." >> "$GITHUB_STEP_SUMMARY"
           echo "PASS: the real Cassiopeia template editor saved PHP; HTTP execution ran as www-data and returned the exact random Web Flag." >> "$GITHUB_STEP_SUMMARY"
           echo "Web-only scope: no SSH, Apport, Root Flag, target mount, Docker socket or docker exec." >> "$GITHUB_STEP_SUMMARY"

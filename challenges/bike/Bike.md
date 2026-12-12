@@ -1,24 +1,23 @@
 ---
-summary: 某自行车租赁服务正在准备上线。检查它公开的 Web 应用，找出订阅流程中隐藏的问题并取得 Flag。
+category: Web Security
+tags:
+  - SSTI
+summary: 分析 Bike 网站的邮箱表单及其服务端处理方式。
 level: easy
 lab: bike
 ---
 
-# 场景
+Bike 网站仍处于建设阶段，首页提供一个邮箱填写表单。
 
-一家自行车租赁服务正在准备上线。网站目前只开放了一个简单的订阅页面，要求访客留下联系方式。
+请观察表单提交后的页面响应，分析网站的安全问题，并完成挑战。
 
-在服务正式上线前，你受委托检查这个 Web 应用是否存在可被远程利用的问题。
+**访问入口：** `http://<靶机IP>:80/`
 
-# 任务
-
-检查目标 Web 应用，利用你发现的问题取得 Flag。
-
-```quiz
-title: 获取 Flag
+~~~quiz
+title: Root Flag
 kind: flag
 prompt: |
-  对目标 Web 应用进行安全评估，利用实际存在的漏洞取得 Flag 并提交。
+  提交 Root Flag。
 answer: "TTP{bywwm5ytdnyo7ztr}"
 match: trim
-```
+~~~

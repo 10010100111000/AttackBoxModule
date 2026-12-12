@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="315" viewBox="0 0 1280 315" role="img" aria-labelledby="title desc">
+  <title id="title">Windows Kerberos：从服务认证到资源授权</title>
+  <desc id="desc">KDC 将服务票据和客户端回复发给客户端，客户端向目标服务器提交 AP-REQ。服务端 Kerberos 安全包与 LSA 验证身份、处理 PAC 并构造安全上下文。访问检查结合有效令牌、请求访问掩码与资源安全描述符，决定允许或拒绝。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#536579"/></marker>
+    <style>
+      text{font-family:system-ui,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#203247}
+      .heading{font-size:15px;font-weight:650;letter-spacing:.3px}
+      .name{font-size:17px;font-weight:650}
+      .detail{font-size:14px;fill:#536579}
+      .edge{font-size:12.5px;fill:#536579}
+      .wire{fill:none;stroke:#536579;stroke-width:1.8;stroke-linejoin:round;marker-end:url(#arrow)}
+      .node{stroke:#aebfd0;stroke-width:1.2}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1278" height="313" rx="12" fill="#ffffff" stroke="#dce3ea"/>
+  <rect x="18" y="24" width="376" height="176" rx="12" fill="#f4f8fc" stroke="#d6e1eb"/>
+  <rect x="406" y="24" width="856" height="273" rx="12" fill="#f7f9fb" stroke="#d6e1eb"/>
+  <text x="33" y="47" class="heading">域 KDC 与客户端</text>
+  <text x="421" y="47" class="heading">目标 Windows 服务器</text>
+  <text x="502" y="78" class="edge" text-anchor="middle">服务认证 / LSA</text>
+  <text x="1010" y="78" class="edge" text-anchor="middle">资源授权 / SRM</text>
+  <!-- Main horizontal flow -->
+  <rect x="32" y="105" width="143" height="78" rx="8" fill="#e8f4ec" class="node"/>
+  <text x="103.5" y="132" class="name" text-anchor="middle">KDC</text>
+  <text x="103.5" y="154" class="detail" text-anchor="middle">签发服务票据</text>
+  <text x="103.5" y="172" class="detail" text-anchor="middle">含 PAC</text>
+  <rect x="237" y="105" width="140" height="78" rx="8" fill="#edf3ff" class="node"/>
+  <text x="307" y="132" class="name" text-anchor="middle">Client</text>
+  <text x="307" y="154" class="detail" text-anchor="middle">票据 + 认证器</text>
+  <rect x="426" y="105" width="180" height="78" rx="8" fill="#e9f1fb" class="node"/>
+  <text x="516" y="130" class="name" text-anchor="middle">Kerberos / LSA</text>
+  <text x="516" y="152" class="detail" text-anchor="middle">验证票据与认证器</text>
+  <text x="516" y="171" class="detail" text-anchor="middle">处理 PAC 与本地策略</text>
+  <rect x="665" y="105" width="150" height="78" rx="8" fill="#e9f1fb" class="node"/>
+  <text x="740" y="132" class="name" text-anchor="middle">Access Token</text>
+  <text x="740" y="154" class="detail" text-anchor="middle">SID / 组 / 特权</text>
+  <rect x="870" y="105" width="160" height="78" rx="8" fill="#fff3dd" stroke="#d8bd85" stroke-width="1.2"/>
+  <text x="950" y="132" class="name" text-anchor="middle">访问检查</text>
+  <text x="950" y="154" class="detail" text-anchor="middle">Access Check</text>
+  <rect x="1085" y="105" width="160" height="78" rx="8" fill="#ffffff" class="node"/>
+  <path d="M1085 144H1245" stroke="#d5dee6"/>
+  <text x="1165" y="129" font-size="15" font-weight="650" text-anchor="middle" fill="#236b48">Granted</text>
+  <text x="1165" y="168" font-size="15" font-weight="650" text-anchor="middle" fill="#a23d43">Denied</text>
+  <path d="M175 144H237" class="wire"/>
+  <path d="M377 144H426" class="wire"/>
+  <path d="M606 144H665" class="wire"/>
+  <path d="M815 144H870" class="wire"/>
+  <path d="M1030 144H1085" class="wire"/>
+  <text x="206" y="99" class="edge" text-anchor="middle">TGS-REP</text>
+  <text x="401.5" y="99" class="edge" text-anchor="middle">AP-REQ</text>
+  <text x="635.5" y="99" class="edge" text-anchor="middle">构建</text>
+  <text x="842.5" y="99" class="edge" text-anchor="middle">有效令牌</text>
+  <!-- Independent authorization inputs -->
+  <rect x="717" y="232" width="180" height="49" rx="7" fill="#ffffff" class="node"/>
+  <text x="807" y="252" class="detail" text-anchor="middle">应用的访问请求</text>
+  <text x="807" y="270" class="edge" text-anchor="middle">Desired Access Mask</text>
+  <rect x="980" y="232" width="265" height="49" rx="7" fill="#ffffff" class="node"/>
+  <text x="1112.5" y="252" class="detail" text-anchor="middle">资源安全描述符</text>
+  <text x="1112.5" y="270" class="edge" text-anchor="middle">DACL / Mandatory Label 等</text>
+  <path d="M807 232V210H918V183" class="wire"/>
+  <path d="M1112.5 232V210H982V183" class="wire"/>
+  <text x="426" y="252" class="detail">PAC 是授权数据，</text>
+  <text x="426" y="273" class="detail">不是 Windows Access Token。</text>
+</svg>

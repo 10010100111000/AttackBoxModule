@@ -408,23 +408,30 @@ jobs:
       - name: Check Funnel versioned Flag generator and Challenge answer consistency
         run: |
           set -euo pipefail
-          python3 scripts/generate_funnel_release.py --version 0.0.0-ci
+          python3 -B scripts/test_generate_funnel_release.py
+          python3 -B scripts/generate_funnel_release.py --version 0.1.0 --check
+          original=$(mktemp)
+          trap 'rm -f "$original"' EXIT
+          cp challenges/funnel/Funnel.md "$original"
+          python3 -B scripts/generate_funnel_release.py --version 0.0.0-ci
           manifest=labs/funnel/flags/releases/0.0.0-ci.json
           before=$(sha256sum "$manifest" | cut -d' ' -f1)
-          python3 scripts/generate_funnel_release.py --version 0.0.0-ci
+          python3 -B scripts/generate_funnel_release.py --version 0.0.0-ci
           after=$(sha256sum "$manifest" | cut -d' ' -f1)
           test "$before" = "$after"
-          python3 - <<'PY'
-          import json, pathlib, re
-          root = pathlib.Path(".")
-          manifest = json.loads((root / "labs/funnel/flags/releases/0.0.0-ci.json").read_text())
-          flag = manifest["flag"]
-          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
-          assert (root / "labs/funnel/flags/flag.txt").read_text().strip() == flag
-          challenge = (root / "challenges/funnel/Funnel.md").read_text()
-          assert re.findall(r'(?m)^answer: "([^"]+)"$', challenge) == [flag]
-          assert "lab: funnel" in challenge
-          print("Funnel generator: stable Manifest, PostgreSQL seed and Challenge answer: PASS")
+          python3 -B scripts/generate_funnel_release.py --version 0.0.0-ci --check
+          ORIGINAL_CHALLENGE="$original" python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from scripts.generate_funnel_release import flag_answer_span
+
+          original = Path(os.environ["ORIGINAL_CHALLENGE"]).read_text(encoding="utf-8")
+          current = Path("challenges/funnel/Funnel.md").read_text(encoding="utf-8")
+          a, b = flag_answer_span(original)
+          c, d = flag_answer_span(current)
+          assert original[:a] == current[:c], "Content before Flag answer changed"
+          assert original[b:] == current[d:], "Content after Flag answer changed"
+          print("Funnel generator: committed release, stable generated Manifest, seed, unique Flag Quiz and all Question text: PASS")
           PY
 
       - name: Commit refreshed coverage reports on push

@@ -105,16 +105,25 @@ def main():
         ports = [port for port in (21, 22, 80, 3305, 8080) if reachable(port)]
         if ports != [21, 22, 80, 3305, 8080]:
             raise RuntimeError(f"unexpected exposed service set: {ports}")
+
         status, home = fetch(80)
         if status != 200 or b"Pebbles" not in home or b"ZoneMinder" in home:
             raise RuntimeError("normal landing page does not match the reconnaissance path")
+
         status, default = fetch(3305)
         if status != 200 or b"Apache2 Ubuntu Default Page" not in default:
             raise RuntimeError("port 3305 default Apache page is missing")
-        status, zm = fetch(3305, "/zm/index.php")
-        if status != 200 or b"ZoneMinder" not in zm:
-            raise RuntimeError("unlinked original ZoneMinder 1.29.0 console was not discovered")
-        print("PASS: attacker-side service enumeration and hidden ZoneMinder discovery", flush=True)
+
+        status, tomcat = fetch(8080)
+        if status != 200 or b"Tomcat" not in tomcat:
+            raise RuntimeError("genuine Tomcat homepage is missing behind Apache on port 8080")
+
+        for port in (80, 3305, 8080):
+            status, zm = fetch(port, "/zm/index.php")
+            if status != 200 or b"ZoneMinder" not in zm:
+                raise RuntimeError(f"unlinked ZoneMinder route is missing from port {port}")
+
+        print("PASS: five exposed services, three distinct HTTP surfaces, ZoneMinder discovery on 80/3305/8080", flush=True)
 
         webshell = write_php_webshell()
         denied = run_as_www_data(webshell, "id -un; test -r /root/proof.txt && echo ROOT_FLAG_READABLE || echo ROOT_FLAG_DENIED")
