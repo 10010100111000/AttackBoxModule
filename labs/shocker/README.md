@@ -30,4 +30,4 @@ For read-only metadata validation:
 python3 scripts/generate_shocker_release.py --version 0.1.0 --check
 ~~~
 
-For historical runtime acceptance and review scope, see ../../reports/shocker/review.md. Worker deployment is outside this repository.
+For source verification, post-review findings and current CI evidence, see ../../reports/shocker/review.md.
