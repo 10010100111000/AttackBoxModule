@@ -3041,21 +3041,21 @@
         "command_injection.shellshock"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46062735563",
-      "note": "Shocker 0.1.0 versioned Flag release and single-instance independent network E2E passed. Distinct User/Root Flags are baked into the image and match the Manifest and all three Challenge answer mappings. Verified normal CGI discovery, genuine GNU Bash 4.3 CVE-2014-6271 execution as shelly, exact User Flag retrieval, native sudoers NOPASSWD Perl and exact Root Flag disclosure.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48996166806",
+      "note": "Shocker 0.1.0 versioned User/Root Flags are baked into the image and match the Manifest, seeds and all three Challenge Flag Quiz mappings. Three Challenge-specific E2E scenarios each start a clean target: Uptime Monitor discovers the native CGI route and retrieves User; Maintenance Audit independently discovers CGI and retrieves Root through the real sudo NOPASSWD Perl rule without requiring User Flag completion; integrated Shocker retrieves both. The target uses genuine GNU Bash 4.3 and Apache mod_cgi; the independent attacker is non-root.",
       "variant_profile": {
         "technology": "Bash 4.3, Apache CGI",
         "initial_discovery": "cgi-bin 用户脚本",
         "key_constraint_or_mechanism": "旧 Bash 环境函数解析",
         "attack_path": "Shellshock→User→sudo Perl Root",
         "incremental_learning_value": "与 CGI 之外的命令参数注入不同",
-        "confidence": "from_repository_readme_or_existing_tests"
+        "confidence": "three_fresh_instance_challenge_e2e_passed"
       },
-      "skill_mapping_stage": "ci_baked_versioned_user_root_flags_shellshock_and_sudo_perl_full_chain_e2e_passed",
+      "skill_mapping_stage": "versioned_user_root_flags_and_three_fresh_instance_challenge_e2e_passed",
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/shocker-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46171387248",
-      "e2e_ci_commit": "f6b3d0eb94a8aa956121ed75cbbf14acbab3bce3"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48996166806",
+      "e2e_ci_commit": "a0c0a130161b29a408710cffe332421374fb85ce"
     },
     {
       "id": "soccer",
