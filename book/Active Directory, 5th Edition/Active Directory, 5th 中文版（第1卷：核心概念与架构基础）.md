@@ -3482,9 +3482,9 @@ adfind -f "(objectClass=user)" -b "OU=USA,OU=People,DC=cohovines,DC=com"
 
 #### 使用 LDAP 控件修改行为
 
-除了筛选器、搜索基点和范围，LDAP 请求还可以携带 LDAP 控件（LDAP Control），用于请求服务器采用特定的操作或返回结果方式。每种控件由唯一的 OID 标识，可附带相应的参数。常见用途包括分页返回、服务器端排序等。
+除了筛选器、搜索基点和范围，LDAP 请求还可以携带 LDAP 控件（LDAP Control），用于请求服务器采用特定的操作或返回结果方式。控件通常由唯一的 OID 标识，并可附带相应参数。常见用途包括分页返回、服务器端排序和增量同步等。
 
-有些查询工具会自动附加控件，因此使用者未必能直接察觉。例如，AdFind 通常会为搜索添加分页控件。下面列出 AD 支持的部分搜索相关控件，并说明其中一些控件在 AdFind 中的用法。
+有些查询工具会自动附加控件，因此使用者未必能直接察觉。例如，AdFind 通常会为搜索添加分页控件。下面列出 AD 支持的部分搜索相关控件，并说明其中一些控件在 AdFind 中的用法。需要注意，RootDSE 的 `supportedControl` 属性除了列出可附加到请求的扩展控件，也可能包含用于声明服务器支持某项能力的 OID；例如，范围检索 OID 并不是一个需要直接附加的请求控件。
 
 - **`LDAP_PAGED_RESULT_OID_STRING` (1.2.840.113556.1.4.319)**
 
@@ -3496,7 +3496,7 @@ adfind -f "(objectClass=user)" -b "OU=USA,OU=People,DC=cohovines,DC=com"
 
 - **`LDAP_SERVER_DOMAIN_SCOPE_OID` (1.2.840.113556.1.4.1339)**
 
-  `LDAP_SERVER_DOMAIN_SCOPE_OID` 用于要求 DC 不生成 LDAP Referral，并将搜索限制在单个命名上下文内。它适用于应用程序希望自行处理跨域查询、而不希望服务器返回 Referral 的场景。
+  `LDAP_SERVER_DOMAIN_SCOPE_OID` 用于要求 DC 在响应搜索请求时不生成 LDAP Referral。它适用于应用程序希望自行处理跨域查询、不希望服务器返回续接引用的场景。该控件本身并不等同于将搜索基点或搜索范围改成某个单独的目录分区。
 
 - **`LDAP_SERVER_EXTENDED_DN_OID` (1.2.840.113556.1.4.529)**
 
