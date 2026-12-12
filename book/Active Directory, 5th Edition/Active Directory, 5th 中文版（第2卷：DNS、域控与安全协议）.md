@@ -3023,7 +3023,7 @@ Get-KdsRootKey
 Add-KdsRootKey -EffectiveImmediately
 ~~~
 
-`-EffectiveImmediately` 表示创建该根密钥的域控制器可以立即使用它；其他域控制器仍需等待目录复制完成。KDS 最多会等待 10 小时，以便林中的域控制器完成复制收敛，然后才允许使用该根密钥生成 gMSA 密码。若站点复制计划受限或目录复制存在故障，实际等待时间可能更长。创建后，应检查 KDS Operational 日志中的事件 ID 4004，并确认相关域控制器均已具备使用该根密钥的条件。
+如果省略 `-EffectiveImmediately` 和 `-EffectiveTime`，`Add-KdsRootKey` 默认将根密钥的生效时间设为 10 天后，以留出目录复制时间。使用 `-EffectiveImmediately` 时，创建该根密钥的域控制器可以立即使用它；其他域控制器仍需等待目录复制完成。Microsoft 建议在多 DC 环境中等待最多 10 小时，让林内域控制器完成复制收敛，再使用该根密钥生成 gMSA 密码。若站点复制计划受限或目录复制存在故障，实际等待时间可能更长。创建后，应检查 KDS Operational 日志中的事件 ID 4004，并确认相关域控制器均已具备使用该根密钥的条件。
 
 > **实验环境说明**：Microsoft 文档提供了将生效时间设置为过去 10 小时的做法，用于只有一台域控制器的测试环境：
 >
