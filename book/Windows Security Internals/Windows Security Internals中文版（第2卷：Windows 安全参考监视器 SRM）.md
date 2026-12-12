@@ -12,7 +12,7 @@ summary: 《Windows Security Internals》第2卷介绍 Windows 安全参考监�
 
 ### 主令牌
 
-每个进程都有一个与之关联的令牌，用来表示该进程访问资源时所使用的安全身份。SRM 执行访问检查时，会检查进程的令牌，并据此决定授予哪些访问权限。分配给进程、用于表示其默认安全身份的令牌称为*主令牌*（Primary Token）。
+每个进程都具有关联的主令牌（Primary Token），用于表示进程的默认安全身份。对于通常的资源访问，如果请求线程没有使用模拟令牌，系统会依据进程的主令牌进行访问检查；如果线程正在执行适用的身份模拟，则应结合其模拟令牌及模拟级别判断实际使用的安全上下文。因此，进程所有者与某次访问请求所代表的身份不一定相同。
 
 可以通过调用 `NtOpenProcessToken` 系统调用打开进程的令牌。该调用会返回一个句柄，之后可以通过这个句柄查询令牌信息。令牌对象受到访问控制保护，因此调用者必须先通过访问检查，才能获得所需的句柄。此外，调用者还需要拥有一个具备 `QueryLimitedInformation` 访问权限的进程句柄，才能查询该进程的令牌。
 
@@ -52,7 +52,7 @@ summary: 《Windows Security Internals》第2卷介绍 Windows 安全参考监�
 
 **修改 ID（Modified ID）**：令牌的某些属性发生变化时更新的唯一值。
 
-用户向 Windows 计算机进行身份验证时，LSASS 会创建一个*登录会话（Logon Session）*，用于管理与该次身份验证相关的资源，例如供后续身份验证使用的凭据。创建登录会话时，SRM 会生成唯一的身份验证 ID（Authentication ID）。因此，关联到同一登录会话的用户令牌具有相同的身份验证 ID；即使是同一个用户，在同一台计算机上分别完成两次独立的身份验证，也会产生两个具有不同身份验证 ID 的登录会话。
+常规登录操作中，LSA 与身份验证包协作建立登录会话（Logon Session），以 LUID 标识相应的安全上下文，并管理适用的认证状态和凭据。令牌的 Authentication ID 引用其所属的登录会话。同一登录会话可以对应多个令牌；同一账户也可以拥有多个登录会话。Authentication ID 是本机的登录上下文标识，不是用户的 SID，也不是令牌自身的 Token ID。
 
 来源登录 ID 用于标识创建当前登录会话的主体。如果你在桌面上使用另一个用户的凭据进行身份验证（例如，调用 `LogonUser` API 并提供用户名和密码），那么来源登录 ID 就是调用者令牌的认证 ID。请注意，图 4-2 中该字段显示的值为 `00000000-000003E7`。这是 SRM 定义的四个固定认证 ID 之一，在此表示 *SYSTEM* 登录会话。表 4-1 列出了这四个固定值，以及与每个会话关联的用户账户 SID。
 
@@ -122,7 +122,7 @@ Everyone              Mandatory, EnabledByDefault
 
 ### 模拟令牌
 
-你将会遇到的另一种令牌类型是*模拟令牌*。模拟令牌对于系统服务最为重要，因为它们允许一个具有某种身份的进程为了访问检查的目的，临时模拟另一个身份。例如，某个服务在执行某些操作时，可能需要打开属于另一个用户的文件。通过允许该服务模拟调用用户，系统授予它访问该文件的权限，即使该服务无法直接打开该文件。
+你将会遇到的另一种令牌类型是*模拟令牌*。模拟令牌对于系统服务最为重要，因为它们允许一个具有某种身份的进程为了访问检查的目的，临时模拟另一个身份。例如，某个服务在执行某些操作时，可能需要打开属于另一个用户的文件。通过适当的身份模拟，服务可以代表调用用户提出文件访问请求。系统仍需检查用户对应的有效安全上下文是否满足该文件的访问要求；模拟本身不是对文件权限的直接授予。
 
 模拟令牌分配给线程，而非进程。这意味着只有在该线程中运行的代码才会采用被模拟的身份。有三种方式可以将模拟令牌分配给线程：
 
@@ -332,11 +332,11 @@ NT AUTHORITY\INTERACTIVE                 Mandatory, EnabledByDefault, Enabled
 
 `Enabled` 是组属性中的重要标志，表示该组处于启用状态，可以参与访问检查。未启用的普通组不会参与权限判定；对于带有 `UseForDenyOnly` 等特殊属性的组，系统另有处理规则。带有 `EnabledByDefault` 标志的组在创建令牌时默认处于启用状态。
 
-只要对令牌句柄拥有 TOKEN_ADJUST_GROUPS（AdjustGroups）访问权限，就可以通过 `NtAdjust0GroupsToken` 系统调用来禁用某个组（使其不参与后续的访问检查）；PowerShell 命令 `Set-NtTokenGroup` 正是封装了该系统调用。不过，你无法禁用标记了 `Mandatory`（强制）标志的组。在普通用户令牌中，所有组默认都会被标记为 `Mandatory`，只有某些特定的系统令牌才包含非强制组。值得注意的是，如果通过 RPC 传递模拟令牌，且在安全服务质量结构（SQoS）中设置了仅有效令牌模式标志（`EffectiveOnly`），那么若某个组处于禁用状态，服务端生成的模拟令牌将会直接剔除该组。
+对于允许调整的普通组属性，调用者需要具备 TOKEN_ADJUST_GROUPS 访问权限，可通过 NtAdjustGroupsToken 等相应接口调整组状态。PowerShell 的 Set-NtTokenGroup 封装了这一操作。带 SE_GROUP_MANDATORY 属性的组不能通过普通组调整接口禁用；带 SE_GROUP_USE_FOR_DENY_ONLY 属性的 SID 也不能重新启用为普通允许组。组属性的实际组合应以具体令牌为准。值得注意的是，如果通过 RPC 传递模拟令牌，且在安全服务质量结构（SQoS）中设置了仅有效令牌模式标志（`EffectiveOnly`），那么若某个组处于禁用状态，服务端生成的模拟令牌将会直接剔除该组。
 
 #### LogonId 标志
 
-`LogonId` 标志用于标明令牌中的“登录 SID（Logon SID）”，该 SID 会赋予同一登录会话（桌面环境）下的所有令牌。例如，即使使用 `runas` 工具以另一个用户的身份启动新进程，新进程的令牌虽然属于不同的用户标识，但依然具有与调用者相同的 Logon SID。这一机制使 SRM 能够将访问权限统一授予特定会话范围内的私有资源（例如会话对象目录 `\Sessions\X\BaseNamedObjects`）。Logon SID 采用标准格式 `S-1-5-5-X-Y`（*注：原书此处误印为 S-1-4-4-X-Y*），其中 X 和 Y 分别对应创建该身份验证登录会话时所分配 LUID 的两个 32 位数值。我们将在下一章详细分析 Logon SID 的实际应用场景。
+LogonId 组属性用于标记登录 SID（Logon SID）。登录 SID 可用于保护与特定登录环境相关的资源，例如交互式会话中的私有对象。其常见形式为 S-1-5-5-X-Y（原书此处的 SID 格式存在误印）。其中 X 和 Y 来源于构造该 SID 时使用的 LUID，但这个 LUID 不保证等于令牌 Authentication ID 所引用的登录会话标识。是否共享登录 SID 取决于具体登录及令牌创建方式，不能仅凭位于同一桌面或使用 runas 就推断所有令牌具有相同值。第 12 章将进一步讨论登录 SID 的构造与使用。
 
 #### Owner 标志
 
@@ -456,7 +456,7 @@ SeTimeZonePrivilege            00000000-00000022    False
 
 输出分为三列：特权名称、局部唯一标识符（LUID）及启用状态。与用户或组 SID 不同，SRM 使用 LUID 标识特权，而不是直接使用便于阅读的名称。令牌中的特权可以处于启用或禁用状态。
 
-在需要某项已启用特权的安全检查中，仅确认该特权存在于令牌内并不充分，还必须检查其启用状态。受限环境也可能影响令牌所包含的特权及其可用性。`Enabled` 是特权属性标志之一。代码清单 4-14 通过列表格式显示特权的详细属性。
+在需要某项已启用特权的检查中，应区分特权已经由策略分配给账户、该特权实际存在于当前令牌，以及该特权处于启用状态这三个条件。UAC、受限令牌等机制可能进一步影响最终令牌包含的特权及其可用性。`Enabled` 是特权属性标志之一。代码清单 4-14 通过列表格式显示特权的详细属性。
 
 ```
 PS> Get-NtTokenPrivilege $token -Privileges SeChangeNotifyPrivilege | Format-List
@@ -471,7 +471,7 @@ DisplayName : Bypass traverse checking
 
 在输出中，我们现在可以看到属性，包括 `Enabled` 和 `EnabledByDefault`。`EnabledByDefault` 属性指定特权的默认状态是否为启用。我们还看到了一个额外的 `DisplayName` 属性，用于向用户提供附加信息。
 
-要修改令牌特权的状态，你需要在令牌句柄上拥有 `AdjustPrivileges` 访问权限；然后可以使用 `NtAdjustPrivilegesToken` 系统调用来调整属性并启用或禁用特权。`Enable-NtTokenPrivilege` 和 `Disable-NtTokenPrivilege` PowerShell 命令封装了此系统调用，如 代码清单 4-15 所示。
+调整令牌中的特权状态要求令牌句柄具有 TOKEN_ADJUST_PRIVILEGES 等适用访问权限。相关接口可以启用、禁用或移除令牌已经包含的特权，却不能为现有令牌增加原本不存在的特权。账户层面的特权分配与现有令牌的状态调整属于不同操作。`Enable-NtTokenPrivilege` 和 `Disable-NtTokenPrivilege` PowerShell 命令封装了此系统调用，如 代码清单 4-15 所示。
 
 ```
 PS> Enable-NtTokenPrivilege SeTimeZonePrivilege -Token $token -PassThru
@@ -1404,11 +1404,11 @@ NULL ACL 不同于空 ACL（Empty ACL）。空 ACL 指向一个有效的 ACL 结
 
 **修订版本（Revision）**：始终为 1，因为目前没有定义其他版本号。
 
-**子授权机构数量（SubAuthority Count）**：SID 中 RID 的数量。
+**子授权数量（SubAuthority Count）**：SID 中 32 位子授权值（SubAuthority）的数量。
 
 **标识机构（Identifier Authority）**：用于标识颁发该 SID 的机构。
 
-**相对标识符（Relative Identifier，RID）**：一个或多个 32 位数值，用于标识具体的用户或组。
+**子授权值（SubAuthority）**：零个或多个 32 位值。对于常见的本地账户与 AD 域账户 SID，末尾子授权值通常作为相对标识符（Relative Identifier，RID），前面的部分标识账户所属的安全主体命名空间。不能将所有 SID 的每个子授权值都称为账户 RID。
 
 标识机构可以使用任意值，但 Windows 预定义了一些常见机构。所有知名机构的 SID 都以五个零字节开头，后面再跟表 5-2 中列出的最终值。
 
@@ -4044,9 +4044,57 @@ PS> $new_dir.Close()
 
 ## 7. 访问检查过程
 
-前面两章介绍了安全参考监视器（SRM）的两个组成部分：安全访问令牌和安全描述符。本章将介绍最后一个组成部分——访问检查过程。访问检查接收一个令牌和一个安全描述符，并按照一组固定规则，判断应用程序是否可以访问相应资源。
+前面两章分别介绍了访问令牌和安全描述符。本章讨论安全参考监视器（SRM）如何使用这些数据进行访问检查（Access Check）。访问令牌描述请求主体及相关安全属性，安全描述符描述资源的保护规则，请求访问掩码则表示本次操作需要的权利。系统结合这些输入及对象类型、访问模式和其他适用条件，决定是否授予访问及相应的访问掩码。
 
 我们会先介绍执行访问检查时可以使用的 API，再深入分析 Windows 内核中的访问检查实现，说明系统如何结合安全描述符和令牌对象中的不同信息，计算出最终授予的访问权限。在此过程中，我们还会使用 PowerShell 编写一个基本的访问检查实现，以便观察整个过程。
+
+### 补充原理：从访问请求到授予访问掩码
+
+一次资源访问涉及至少三个独立的输入：主体的有效安全上下文、资源的安全描述符和本次操作请求的访问掩码。把访问检查理解为“查看用户是否是管理员”会忽略其中的大部分条件。
+
+![有效令牌的选择与对象访问检查](./image/diagrams/effective-token-access-check.svg)
+
+*补充示意图：通常根据请求线程是否进行适用的身份模拟确定有效安全上下文，再结合资源的安全规则与请求访问掩码进行访问检查。图中为常规用户态资源访问的逻辑模型，特殊 API、对象类型和内核路径可能具有其他约束。*
+
+**有效令牌（Effective Token）**
+
+在典型场景中，没有模拟上下文的线程以进程主令牌作为访问身份；正在进行适用模拟的线程则可以使用相应模拟令牌。服务进程的账户身份与某个请求线程所代表的客户端身份可能不同。模拟级别也会限制能够执行的操作，不能只判断线程是否存在一个令牌句柄。
+
+令牌中的组 SID 还带有属性。某个组的 SID 出现在令牌中，不代表所有相关允许 ACE 都会生效。例如：
+
+| SID 属性状态 | 对普通 DACL 检查的影响 |
+| --- | --- |
+| Enabled | 参与适用的允许与拒绝 ACE 匹配 |
+| Disabled（普通禁用组） | 通常不参与普通组的 ACE 匹配 |
+| Deny-only | 可以匹配拒绝 ACE，但不能用于匹配允许 ACE |
+
+令牌还可能具有特权、完整性级别、限制 SID 或其他安全属性。组成员身份只是授权判断的一部分。
+
+**访问掩码（Access Mask）**
+
+访问掩码以位标志表示请求或授予的访问权。对象类型决定低位的具体含义，例如文件与注册表键支持的操作并不相同。标准访问权描述删除对象、读取部分安全描述符等通用操作；GENERIC_READ 等通用访问权则需要按照对象类型映射到实际访问权组合。
+
+因此，“能读取文件”与“能读取文件的安全描述符”不是同一个权限。打开资源时所请求的操作范围，也是为什么同一个用户对同一个文件提出只读请求可能成功，而要求同时读取和写入的请求可能失败。
+
+**一次普通 DACL 判断的例子**
+
+假设某个文件的 DACL 依次包含以下 ACE，且不存在其他影响本次请求的访问限制、所有者授权或特权例外。Alice 的有效令牌包含已启用的 Readers 和 Interns 两个组。
+
+| ACE 顺序 | 规则 |
+| --- | --- |
+| 1 | 拒绝 Interns 写入文件数据 |
+| 2 | 允许 Readers 读取文件数据 |
+| 3 | 允许 Editors 写入文件数据 |
+
+当 Alice 仅请求读取文件数据时，第一条 ACE 所拒绝的权利不属于本次请求；第二条 ACE 可以满足读取请求。当 Alice 同时请求读取和写入时，第一条 ACE 涉及尚未授予的写入权限，因此此次普通访问检查失败。访问检查的结果取决于请求掩码以及 ACE 的顺序和适用性，而不是简单将所有组权限相加。
+
+这也是为什么不能将“拒绝永远比允许优先”当成任意 DACL 排列都成立的规则。系统依照实际 ACE 顺序处理；规范排序的 DACL 会使适用的显式拒绝 ACE 优先于相应显式允许 ACE，而继承 ACE 也有自身的排序规则。
+
+**句柄授权与后续操作**
+
+对象打开时，适用的访问检查决定获授的访问掩码。随后使用该句柄执行操作时，系统通常检查句柄是否具备所需的已授权权利，并执行操作本身要求的其他检查。修改账户组或对象 DACL 不意味着所有既有句柄会自动按照新配置重新授权。实际对象实现可能施加额外检查，因此不能将这一概念性模型理解为所有资源都只有一次检查。
+
+参考：[How AccessCheck Works](https://learn.microsoft.com/en-us/windows/win32/secauthz/how-dacls-control-access-to-an-object)、[SID Attributes in an Access Token](https://learn.microsoft.com/en-us/windows/win32/secauthz/sid-attributes-in-an-access-token)、[Access Mask](https://learn.microsoft.com/en-us/windows/win32/secauthz/access-mask)、[Mandatory Integrity Control](https://learn.microsoft.com/en-us/windows/win32/secauthz/mandatory-integrity-control)、[Impersonation Tokens](https://learn.microsoft.com/en-us/windows/win32/secauthz/impersonation-tokens)。
 
 ### 执行访问检查
 
