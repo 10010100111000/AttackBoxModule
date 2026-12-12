@@ -1244,12 +1244,12 @@ Active Directory 用户和计算机（Active Directory Users and Computers，ADU
 
 图 9-20. 向密码复制策略列表添加对象
 
-单击图 9-19 中的“高级”按钮，可以查看 `msDS-RevealedList` 和 `msDS-AuthenticatedAtDC` 属性。
+单击图 9-19 中的“高级”按钮，可以查看 `msDS-RevealedList` 和 `msDS-AuthenticatedToAccountlist` 列表。
 
 高级对话框顶部的下拉列表用于切换显示的属性：
 
 - “其密码存储在此只读域控制器上的帐户”对应 `msDS-RevealedList`。
-- “已通过此只读域控制器身份验证的帐户”对应 `msDS-AuthenticatedAtDC`。
+- “已通过此只读域控制器身份验证的帐户”对应 RODC 对象上的反向链接 `msDS-AuthenticatedToAccountlist`；相应的正向链接 `msDS-AuthenticatedAtDC` 则保存在用户或计算机对象上。
 
 还可以单击图 9-21 左下角的“导出”按钮，将当前列表保存为逗号分隔值（Comma-Separated Values，CSV）文件。
 
