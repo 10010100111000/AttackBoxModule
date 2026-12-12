@@ -5,18 +5,12 @@ tags:
   - OAuth
   - SSH
   - Command Injection
-summary: 从社区门户取得初始访问后，继续审计应用进程、进程间通信和本机特权服务之间的信任边界。
+summary: Oouch 需要核对会员、站点管理员与主机管理员的权限。
 level: hard
 lab: oouch
 ---
 
-# Oouch Root
-
-Oouch 将成员门户、身份授权服务和主机管理功能部署在同一目标环境中。前两个阶段的访问权限并不意味着已经掌握了整台主机。
-
-从公开服务开始，逐步建立用户访问，再调查应用服务与本机管理组件之间的调用关系，最终取得目标环境的最高权限。
-
-**访问入口：** FTP（21/tcp）、Web（5000/tcp、8000/tcp）和 SSH（22/tcp）。请将 `consumer.oouch.trytopwn.test` 与 `authorization.oouch.trytopwn.test` 映射到靶机 IP。
+Oouch 的会员门户与授权服务共用一套运行环境。请核对业务管理和主机维护的权限分工，分别提交管理员资料区、普通主机用户和系统管理员的 Flag。
 
 ~~~quiz
 title: 获取管理员资料区的 Flag

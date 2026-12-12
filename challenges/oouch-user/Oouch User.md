@@ -9,13 +9,7 @@ level: hard
 lab: oouch
 ---
 
-# Oouch User
-
-Oouch 的两个 Web 应用分别负责成员账户和身份授权。授权服务还保存着用户连接主机所需的资料。
-
-从公开服务开始，完成身份关联与授权流程，取得能够访问目标主机的用户凭据，并通过正常的 SSH 服务验证访问权限。
-
-**访问入口：** FTP（21/tcp）、Web（5000/tcp、8000/tcp）和 SSH（22/tcp）。请将 `consumer.oouch.trytopwn.test` 与 `authorization.oouch.trytopwn.test` 映射到靶机 IP。
+Oouch 的会员门户依赖独立的身份授权服务。请核对站点管理资料与主机用户资料的访问范围，分别提交两项 Flag。
 
 ~~~quiz
 title: 获取管理员资料区的 Flag
