@@ -40,4 +40,10 @@
 - 每份题解都从初始状态开始；Root-only 题解不要求先取得或提交 User Flag，但仍完整包含 Web → ORM → MD5 → SSH → Backy → Root 的路径。
 - 展示真实 HTTP 表单请求、Python payload、关键输出、离线密码恢复、SSH、sudo 授权、jq 变换、Backy JSON 任务和归档中的 Root Flag 读取。
 - Flag 值均使用占位符；不改 Challenge 正文、Quiz、Flag Manifest、镜像、应用或 E2E。
-- 仅文档改动，不重跑完整 E2E；执行 scripts/verify_code_challenges.py 及 Code 内容一致性 CI。
+- 本次仅文档改动，按复审规则无需主动重跑完整 E2E；但现有 workflow 的路径过滤会在 Challenge Writeup 变化时自动触发工程和玩家侧完整验证，因此本 PR 自动运行了两条工作流。
+
+## PR 实际验证结果
+
+- [Code 独立 Web-to-Root 玩家侧 E2E #48924130941](https://github.com/10010100111000/AttackBoxModule/actions/runs/48924130941) success：版本/Challenge 一致性检查、真实镜像构建、目标启动健康、HTTP User Flag、SQLite verifier、SSH martin、真实 sudo Backy 归档及 Root Flag 全部通过。
+- [Code 原生编辑器与 Flag 验收 #48924130965](https://github.com/10010100111000/AttackBoxModule/actions/runs/48924130965) success：正常编辑器业务、用户账户、服务端口、Backy CLI、普通归档与路径处理 fixture 检查均通过。
+- 以上是本 PR 实际触发的 CI 结果；没有修改核心实现、Flag、镜像或 E2E 测试代码。
