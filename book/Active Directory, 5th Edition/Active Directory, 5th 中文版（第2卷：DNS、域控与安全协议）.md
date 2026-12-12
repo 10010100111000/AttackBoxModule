@@ -8,7 +8,7 @@ summary: 《Active Directory》第2卷介绍 Active Directory 与 DNS 的集成�
 
 与 Windows NT 相比，Active Directory 的一项重要变化是使用域名系统（Domain Name System，DNS）进行名称解析，而不再依赖 Windows Internet Naming Service（WINS）。DNS 是一种基于开放标准、在互联网上广泛部署的命名服务；WINS 则没有获得广泛的行业支持，许多企业网络已经开始考虑淘汰它。
 
-Active Directory 减少了对 WINS 的依赖，但这并不意味着名称解析基础设施变得简单。Active Directory 本身对 DNS 有多项依赖。现有 DNS 环境是否容易适配，取决于组织的 DNS 架构和管理方式。许多组织分别由不同团队负责 DNS 和 Active Directory。团队之间的职责边界、技术选择或协调问题，都可能使双方难以就实施方案达成一致。
+现代 AD DS 的主要服务定位依赖 DNS，而不是 WINS。这并不意味着名称解析基础设施变得简单。Windows Server 2025 的 DC Locator 默认阻止基于 NetBIOS 的旧式定位；旧环境仍可能存在相关兼容机制。Active Directory 本身对 DNS 有多项依赖。现有 DNS 环境是否容易适配，取决于组织的 DNS 架构和管理方式。许多组织分别由不同团队负责 DNS 和 Active Directory。团队之间的职责边界、技术选择或协调问题，都可能使双方难以就实施方案达成一致。
 
 > **警告**：Active Directory 本身不需要 WINS；更准确地说，它不依赖 NetBIOS 名称解析。不过，其他系统和技术可能仍然需要 WINS。管理员有时会急于从环境中移除 WINS，但通常而言，继续维护现有 WINS 基础设施的成本，远低于实施整个 WINS 移除项目所需的成本。
 
@@ -58,7 +58,7 @@ DNS 区域（Zone）是 DNS 命名空间中由一组权威名称服务器负责�
 
 SRV 是 AD 环境中特别重要的一类记录。域控制器和客户端通过 SRV 记录发现提供 LDAP、Kerberos 等服务的服务器。本章后续内容将进一步解释这些记录的用途。
 
-SRV 记录包含服务目标主机名、端口、优先级与权重等信息，而不是直接存储服务端的 IP 地址。客户端还需要解析目标主机名对应的 A 或 AAAA 记录，以获得实际的网络地址。
+SRV（Service Location）记录包含 Priority（优先级）、Weight（权重）、Port（端口）及 Target（目标主机名）。按照 RFC 2782，较小的 Priority 优先；Weight 用于同一优先级候选之间的选择，而非越大就一定越先连接。客户端还需要取得目标的 A 或 AAAA 记录，且实际应用必须遵循自身协议规定的服务定位规则。SRV 记录描述服务公布的位置，不保证相应服务当前可用。
 
 #### 客户端查找过程
 
@@ -378,9 +378,40 @@ RRSIG 记录不会存储在 Active Directory 中，因为这会带来大量额�
    2. 候选 DC 未响应，例如服务器已停机，此时客户端尝试其他为站点 B 提供服务的 DC。
    3. 如果无法找到可用的站点专用 DC，客户端可扩大搜索范围，通过域级 DNS 记录发现其他候选 DC。具体回退顺序取决于 Windows 版本和配置。
 
-高效的 DC 定位机制依赖两个基础条件：正确配置 AD 站点拓扑，以及在 DNS 中注册必要的 AD 资源记录。DNS 用于发现候选域控制器，定位过程本身并不等同于身份验证。下一节将介绍这些资源记录的用途。
+高效的 DC 定位依赖准确的 DNS 服务记录、AD 站点与子网配置，以及客户端到候选 DC 的网络可达性。DNS 仅提供候选服务位置；DC Locator 还要进行相应的服务探测和能力判断。成功发现 DC 不等于完成机器账户认证、用户认证或建立域信任。下一节将介绍这些资源记录的用途。
 
 > **注意**：有关 DC 定位器进程工作原理的更详细说明，包括该过程中查询的具体资源记录，请参阅 Microsoft 知识库( Microsoft Knowledge Base ,KB)文章 247811“How Domain Controllers Are Located in Windows”和 Microsoft 知识库文章 314861“How Domain Controllers Are Located in Windows XP”，网址为 [http://support.microsoft.com](http://support.microsoft.com/)。
+
+#### 补充原理：DNS 候选发现与 LDAP Ping
+
+Windows 应用需要定位 DC 时，可以通过 DsGetDcName 等接口请求本机 Netlogon 服务选择合适的服务器。请求可以包含域名、站点、所需服务及能力条件，例如需要可写 DC、KDC 或 GC。在缓存有效且符合条件的情况下，定位器可以复用已有结果。
+
+当需要重新发现时，Netlogon 根据适用的域名与站点信息查询 DNS 服务记录、解析候选目标地址，再对候选 DC 进行基于 LDAP 的服务探测。Windows 的 DNS 型 DC Locator 通常使用 UDP 389 上的 LDAP Ping，有时也称为 CLDAP 探测。它不是 ICMP Echo，也不同于建立 TCP LDAP 连接后执行带身份验证的目录查询。
+
+![DC Locator 的发现、探测与认证边界](./image/diagrams/ad-dc-locator-discovery.svg)
+
+*补充示意图：缓存未命中时的典型 DNS 型定位过程。图中将 DNS 发现、LDAP Ping 与后续认证分开；实际查询名称、重试、站点回退及缓存选择随请求和系统版本变化。*
+
+LDAP Ping 使用特定搜索条件请求特殊的 Netlogon 属性。MS-ADTS 规定 DC 可以返回 NETLOGON_SAM_LOGON_RESPONSE_EX 等形式的数据。现代扩展响应中常见的逻辑字段如下：
+
+| 字段 | 在定位过程中的含义 |
+| --- | --- |
+| OperationCode | 表示响应类型及适用状态，例如正常响应或暂停状态 |
+| Flags | 表示 DC 公布的能力与状态，如 LDAP、KDC、GC、可写性及站点相关信息 |
+| DomainGuid | 被定位的域 NC 的 GUID；不是该 DC 的计算机账户 GUID |
+| DnsDomainName / DnsForestName | 响应对应的域和林名称 |
+| DnsHostName | 候选 DC 公布的 DNS 主机名 |
+| DcSiteName | DC 所在站点 |
+| ClientSiteName | DC 根据客户端网络位置确定的站点 |
+| NextClosestSiteName | 请求和版本条件满足时，可提供其他站点信息 |
+
+例如，请求可写 DC 时，应关注响应中相应的可写能力标志，而不是只要 DNS 找到一台注册了 LDAP 服务的服务器就返回成功。GC 能力也涉及服务器是否已经准备好提供该服务。定位器使用响应中的站点信息评估是否需要寻找更合适的候选，并可缓存符合条件的结果。
+
+这些字段用于发现与选择服务器。它们本身并不是经过独立认证的域身份凭据，DomainGuid 一致也不能代替后续认证。定位成功只能说明候选符合相应发现条件；后续 LDAP、Kerberos、Netlogon RPC 等操作仍需执行各自的身份验证及安全检查。不要将 LDAP Ping 的成功解释为已建立安全通道、已经加入域或已经取得 TGT。
+
+从运维角度看，能解析域名但找不到 DC、能收到 LDAP Ping 但无法建立安全通道、能建立安全通道但用户无法取得 Kerberos 票据，是不同层面的故障。排查应根据失败发生在哪个阶段，分别检查 DNS、站点、网络可达性、机器凭据及认证服务。
+
+参考：[Microsoft：DC Locator](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/dc-locator)、[MS-ADTS：LDAP Ping](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/895a7744-aff3-4f64-bcfa-f8c05915d2e9)、[Domain Controller Response to an LDAP Ping](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/3d71aefb-787e-4d14-9a8a-a70def9e1f6c)。
 
 ### 8.4. Active Directory 使用的资源记录
 
@@ -436,7 +467,7 @@ mycorp.com. 600 IN A 10.1.1.1
 ```
 
 
-每个 DC 都会尝试为其所在域注册一条指向自身 IP 地址的 A 记录,与前述记录类似。
+在原书所述默认注册配置下，适用的 DC 会尝试发布指向自身地址的域级 A 记录。域级地址记录并非完整的 DC 清单，也不包含服务能力信息；具体记录取决于 DNS 注册策略及环境。
 
 接下来是以下记录:
 
@@ -447,7 +478,7 @@ ec4caf62-31b2-4773-bcce-7b1e31c04d25._msdcs.mycorp.com. 600 IN CNAME
 ```
 
 
-这是一条别名或规范名称( Canonical Name ,CNAME )记录。它位于 *_msdcs* 子域下,该子域用于域控制器之间的相互通信。该记录由服务器的 DSA GUID 组成,是服务器本身的别名。当 DC 知道某台服务器的 DSA GUID 并希望确定其 IP 地址时,就会使用此记录。
+这是位于 _msdcs 林级 DNS 命名空间中的 CNAME 记录，名称包含该 DC 的 DSA GUID，目标为 DC 的 DNS 主机名。目录复制等操作可借助它定位已知 DSA 对象所对应的服务器，再解析目标主机的地址。DSA GUID 来源于 NTDS Settings 对象的 objectGUID，与 Invocation ID、域对象 GUID 和计算机账户的 GUID 不同。
 
 > **注意**：别名记录( Canonical Name Record ,CNAME)是其他记录的别名。一个 CNAME 可以指向另一个 A 记录( Address Record )，甚至另一个 CNAME。使用 CNAME 的好处在于，当您需要用多个名称指向同一台主机时。
 
@@ -463,7 +494,7 @@ gc._msdcs.mycorp.com. 600 IN A 10.1.1.1
 ```
 
 
-仅当域控制器( Domain Controller ,DC)同时也是全局编录( Global Catalog ,GC)服务器时，才会注册此记录。您可以使用 *nslookup* 查询 *gc._msdcs.mycorp.com*，以获取林( Forest )中所有全局编录服务器的列表。
+这类记录用于公布 GC 服务的位置。通过查询 gc._msdcs.mycorp.com，可以获得 DNS 中已公布的 GC 地址；DNS 中的记录可能过期、缺失或受注册配置影响，因此查询结果并不是林内所有 GC 的权威清单，也不能证明这些 GC 已准备好提供服务。
 
 其余的资源记录( Resource Record )均为 SRV 记录( Service Record ,SRV)类型。SRV 记录类型定义于 RFC 2782“A DNS RR for Specifying the Location of Services (DNS SRV)”。完整文本可在 http://tools.ietf.org/html/rfc2782 找到。简而言之，SRV 记录允许您指定网络上用于特定协议的一台或多台服务器。这些记录还允许您为各个协议重新映射端口号，或设置服务器的优先级，从而确定某些服务器的使用顺序。
 
@@ -538,12 +569,34 @@ _ldap._tcp.Default-First-Site-Name._sites.dc._msdcs.mycorp.com. 600 IN SRV 0 100
 
 需要注意的一条记录是 *_ldap._tcp.pdc._msdcs.mycorp.com*。该条目由充当域 PDC 仿真器的域控制器注册。DNS 中不会注册其他 FSMO 角色。
 
-基于所有这些记录，只需执行简单的 DNS 查询，即可获取 Active Directory 环境的诸多信息。可检索到的信息包括：
+通过这些记录可以发现 AD 环境公布的服务候选位置。下列信息表示 DNS 注册结果，而不是从目录中读取的完整角色清单；是否满足请求条件仍需进一步确认：
 
 - 林( Forest )或特定站点( Site )中的全部全局编录服务器( Global Catalog Server )
 - 域( Domain )或特定站点中的全部 Kerberos 服务器
 - 域或特定站点中的全部域控制器( Domain Controller ,DC)
 - 域中的 PDC 仿真器( PDC Emulator )
+
+#### 补充原理：服务记录、地址记录与目录复制
+
+以下使用保留的示例域 example.test，说明 DNS 记录的不同用途。名称及地址只是教学示例，并非真实查询结果。
+
+| 查询名称或记录类型 | 用途 |
+| --- | --- |
+| _ldap._tcp.dc._msdcs.example.test（SRV） | 公布域 DC 的 LDAP 服务候选 |
+| _ldap._tcp.Branch._sites.dc._msdcs.example.test（SRV） | 公布为 Branch 站点提供服务的 DC 候选 |
+| _kerberos._tcp.example.test（SRV） | 公布 Kerberos 服务候选 |
+| _ldap._tcp.pdc._msdcs.example.test（SRV） | 公布域 PDC 仿真器 |
+| _ldap._tcp.gc._msdcs.example.test（SRV） | 在示例林根名称下公布 GC 的 LDAP 服务候选 |
+| DSA GUID 对应的 _msdcs CNAME | 将目录服务代理标识映射到 DC 主机名 |
+| dc01.example.test 的 A / AAAA | 提供目标主机的网络地址 |
+
+假设 SRV 查询返回 dc01.example.test，客户端还需要获得该主机的地址，才能发送实际请求。DNS 名称空间、域的目录命名上下文、Kerberos Realm 与 SPN 各有自身语义：常见环境中它们采用相似名称，但不能据此认为所有字段可以互相替代。
+
+在 AD 集成 DNS 中，还需要分开理解 DNS 缓存与 AD 复制。一个 DNS 客户端可能缓存了仍处于 TTL 有效期内的旧记录；另一台权威 DNS 服务器可能因应用分区复制尚未完成而暂时保存旧值；本机 Netlogon 又可能缓存此前选定的 DC。三者的更新时间和失效条件不同。清除某一种缓存不会自动修复其他层面的状态。
+
+安全动态更新用于验证更新请求并检查区域或记录的授权条件；DNSSEC 关注 DNS 响应数据的真实性与完整性；Kerberos 或其他适用认证机制验证应用交互中的安全主体。三者承担不同任务，不应将成功更新一条 SRV 记录视为获得域控制器身份。
+
+参考：[RFC 2782](https://datatracker.ietf.org/doc/html/rfc2782)、[Microsoft：Dynamic DNS Update](https://learn.microsoft.com/en-us/windows-server/networking/dns/dynamic-update)、[AD 集成 DNS 自定义应用分区](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/create-apply-custom-application-directory-partition)。
 
 #### 覆盖 SRV 记录注册
 
@@ -663,7 +716,7 @@ Windows Server 2008 通过支持以活动目录复制条件转发器定义的方
 
 两种类型的服务器都能解析针对其所承载区域的名称查询。但是，如果需要更改 DNS 文件的底层内容，则必须在该区域的主要名称服务器上进行。辅助名称服务器无法接受更新。
 
-Active Directory 和 Windows DNS Server 还提供另一种选择：将 DNS 数据集成到 Active Directory 中。实际上，这意味着可以将区域文件的内容以层次结构的形式存储在 Active Directory 中。将 DNS 与 Active Directory 集成意味着 DNS 结构会在域内的所有域控制器( Domain Controller ,DC)之间复制；每个 DC 都保存一份可写的 DNS 数据副本。存储在 Active Directory 中的 DNS 对象可以在任意 DC 上通过 LDAP 操作更新，也可以通过针对充当 DNS 服务器的 DC 使用动态 DNS( Dynamic DNS ,DDNS)进行更新。这实际上使所有 DC 都如同主要名称服务器一样工作：每个 DC 都可以写入区域，并为该区域给出权威解答。这与"一台主要名称服务器加一台或多台辅助名称服务器"的标准模型相去甚远，后者存在一个明显的缺陷：DNS 更新存在单点故障( Single Point of Failure )。
+AD 集成 DNS 将区域记录保存为目录数据，并利用相应 NC 的 AD 复制机制分发变化。能够接收更新并提供权威 DNS 服务的，是托管该区域、具有适用可写副本且运行 DNS 服务的服务器，而不是林中任意 DC。只读 DC 即使承载相关目录数据，也不能将其视为可写区域的普通更新入口。对目录数据和动态 DNS 更新的访问仍受服务语义和权限约束。与传统单一可写主区域和辅助区域的模型相比，这种设计允许多个适用的 DNS 服务器接收更新，并通过 AD 复制实现数据分发；它也因此依赖目录复制的健康状态。
 
 在 Windows 2000 域控制器( Domain Controller ,DC)上使用集成 DNS( Integrated DNS )时，可能会遇到一个称为“DNS 孤岛( DNS Island )”的问题。Active Directory 需要正确的 DNS 解析才能复制更改，而使用集成 DNS 时，域控制器通过 Active Directory 复制来复制 DNS 更改。这是经典的先有鸡还是先有蛋问题；通过正确配置即可避免。当一台配置为名称服务器( Name Server )的林根域控制器( Forest Root Domain Controller )将其 DNS 解析指向自身时，就会出现此问题。如果该 DC 更改了其 IP 地址，DNS 记录会在本地成功更新。但是，除非其他 DC 将其 DNS 解析指向同一个 DC，否则它们无法解析该 DC 的 IP 地址，因此复制会失败，其他 DC 也不会获得该 IP 地址更改。该林根域控制器实际上已被从林中的其余部分隔离出来，并成为自己的复制孤岛。若要避免此问题，配置为名称服务器的林根域控制器应将其 DNS 解析指向除自身以外的根服务器( Root Server )。
 
@@ -1263,11 +1316,11 @@ Active Directory 将当前 VM Gen ID 保存在内存中(以及 AD 数据库中�
 
 Windows Server 2008 引入的一个重要 Active Directory 功能是只读域控制器（Read-Only Domain Controller，RODC）。在安全性无法得到充分保障的位置部署域控制器，一直是 Active Directory 部署中的风险之一。例如，攻击者可能直接接触服务器硬件、窃取域密码哈希，或者离线修改目录数据库（`ntds.dit`），再将修改后的数据库重新放回网络。RODC 的设计就是为了降低这类风险。
 
-默认情况下，RODC 不会在本地数据库中缓存任何密码。如果用户向 RODC 进行身份验证，RODC 需要联系上游的可写域控制器（Read-Write Domain Controller，RWDC），由 RWDC 验证用户凭据。计算机账户和信任账户等其他包含密码的对象也遵循这一原则。
+默认密码复制策略不允许将普通域用户及成员计算机的密码普遍复制到 RODC。当适用账户的凭据尚未缓存时，RODC 通常需要联系可写域控制器（Read-Write Domain Controller，RWDC）处理相关认证请求。应当区分普通账户的密码缓存与 RODC 自身运行必需的账户密钥；RODC 拥有其独立的 krbtgt 账户及相应密钥，并非完全不持有秘密。
 
 管理员可以通过本节后面介绍的密码复制策略（Password Replication Policy，PRP），指定哪些账户的密码允许缓存在 RODC 上。还可以查看某台 RODC 当前已经缓存了哪些账户的密码。
 
-为了避免 RODC 上的更改影响 Active Directory 林的完整性，复制到 RODC 的数据是单向的。也就是说，即使有人在 RODC 上修改了目录数据，这些更改也不会从 RODC 复制到其他域控制器。图 9-17 展示了部署 RODC 后的复制方向。
+在正常 AD 目录复制模型中，RODC 接收可写 DC 的目录更新，不作为普通可写目录变更的发起复制源。这个限制与 RODC 转发或引用合法写入请求是不同机制：适用请求可由可写 DC 执行，再将结果复制回 RODC。RODC 本地维护的某些非复制状态也不等同于对可写目录副本的修改。图 9-17 展示了部署 RODC 后的复制方向。
 
 ![RODC replication](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663422.webp)
 
