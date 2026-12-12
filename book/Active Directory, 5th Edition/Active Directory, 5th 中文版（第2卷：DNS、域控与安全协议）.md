@@ -2071,9 +2071,9 @@ PAC 由多个带类型标识的缓冲区（PAC_INFO_BUFFER）组成。不同 Win
 | `PAC_DEVICE_INFO` | `0x0000000E` | 与设备身份和设备组有关的授权数据。 |
 | `PAC_SERVER_CHECKSUM` | `0x00000006` | Server Signature；在 Kerberos TGS 与 AP 场景中必须存在。 |
 | `PAC_PRIVSVR_CHECKSUM` | `0x00000007` | KDC Signature，即对 Server Signature 的反签名；在 TGS 与 AP 场景中必须存在。 |
-| Ticket Checksum | `0x00000010` | Ticket Signature；校验排除 PAC 后的票据部分，TGS 请求 PAC 必须包含。 |
+| `PAC_TICKET_CHECKSUM` | `0x00000010` | Ticket Signature；校验排除 PAC 后的票据部分，TGS 请求 PAC 必须包含。 |
 | `PAC_ATTRIBUTES_INFO` | `0x00000011` | PAC 属性标志，例如 `PAC_WAS_REQUESTED` 与 `PAC_WAS_GIVEN_IMPLICITLY`；通常出现在 TGT 中。 |
-| `PAC_REQUESTOR_SID` | `0x00000012` | 发起票据请求的安全主体 SID；Windows KILE 将其用于 TGT 请求者与后续票据账户的绑定检查。 |
+| `PAC_REQUESTOR_SID` | `0x00000012` | TGT 中的请求者 SID；Windows KILE 在后续 TGS 交换中用它检查 TGT 请求者与账户身份是否匹配。 |
 | Extended KDC Checksum | `0x00000013` | Extended KDC Signature；对整个 PAC 计算校验值，TGS 请求 PAC 必须包含。 |
 | `PAC_REQUESTOR_GUID` | `0x00000014` | 发起 PAC 请求的安全主体 GUID；是否出现取决于相应实现和票据场景。 |
 
@@ -2082,7 +2082,7 @@ PAC 由多个带类型标识的缓冲区（PAC_INFO_BUFFER）组成。不同 Win
 PAC 中还可能包含请求者身份及其他扩展缓冲区。需要特别区分 `PAC_REQUESTOR_SID` 与普通用户 SID：
 
 - `PAC_REQUESTOR_SID` 保存的是**发起该票据请求的安全主体 SID**。普通 AS 登录中，它通常与 TGT 的 `cname` 所对应账户 SID 相同；在委派场景中，请求者可能是代表用户请求票据的委派服务，因此它可以不同于票据中表示的客户端身份。
-- Windows KILE 规范规定，KDC 应将 `PAC_REQUESTOR_SID` 放在 TGT 中，包括 Referral TGT 和发给 RODC 的 TGT。收到后续 TGS 请求时，如果客户端属于当前 KDC 所在 Realm，KDC 会解析票据中的 `cname`，并检查对应账户 SID 是否与 `PAC_REQUESTOR_SID` 相同；不匹配时，KDC 会拒绝该 TGS 请求；具体协议错误状态应以相应 Windows 版本和 KDC 处理路径为准。
+- Windows KILE 规范规定，KDC 应将 `PAC_REQUESTOR_SID` 放在 TGT 中，包括 Referral TGT 和发给 RODC 的 TGT。收到后续 TGS 请求时，如果客户端属于当前 KDC 所在 Realm，KDC 会检查**请求中用于证明客户端身份的 TGT**：解析该 TGT 的 `cname`，并确认对应账户 SID 与 TGT PAC 中的 `PAC_REQUESTOR_SID` 相同；不匹配时返回 `KDC_ERR_TGT_REVOKED`。这里检查的是 TGS 请求所携带的 TGT，而不是把 S4U2Self/S4U2Proxy 中用户的 evidence ticket `cname` 与委派服务的请求者 SID 直接比较。参见 [MS-KILE：TGS Exchange](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/2e5dcf34-4b51-44a0-b45a-277ed616ca39) 和 [MS-PAC：PAC_REQUESTOR_SID](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/c34adc61-80e1-4920-8923-22ef5054c4b2)。
 - `PAC_REQUESTOR_SID` **不是组成员关系清单，也不负责逐项验证 `GroupIds` 或 `ExtraSids` 是否真实**。它绑定的是票据请求者与账户身份，不能替代 PAC 签名，也不能证明 PAC 中每个授权 SID 都来自当前目录组成员关系。
 - KDC 在处理包含资源域 Domain Local Group Membership 的服务票据时，会从新 PAC 中移除 `PAC_REQUESTOR` 和 `PAC_ATTRIBUTES_INFO` 结构。因此，不能要求普通 Service Ticket 与 TGT 具有完全相同的 PAC 缓冲区。
 - `PAC_REQUESTOR_GUID` 是请求者的 GUID 标识，不是 SPN，也不是 SID。它与 `PAC_REQUESTOR_SID` 属于不同数据类型；不要把它解释为额外的组授权信息。
@@ -2436,7 +2436,7 @@ Kerberos 并不是在一次身份验证过程中只选择一种算法，然后�
 
 - **RC4-HMAC**：历史 Windows Kerberos 中的 RC4 密钥与账户的 NT 密码哈希存在直接关系。这使得 NT 哈希在某些旧式 Kerberos 场景中也能充当长期密钥材料。
 - **AES128 / AES256**：AES Kerberos 密钥通过密码到密钥（String-to-Key）派生过程产生，涉及密码、盐值和派生参数；它们不是把 NT 哈希简单改名为 AES 密钥。
-- **AES-SHA2**：较新的 Kerberos 实现还支持 RFC 8009 定义的 AES128-CTS-HMAC-SHA256-128 和 AES256-CTS-HMAC-SHA384-192。是否实际使用取决于客户端、KDC、账户密钥和系统策略。
+- **AES-SHA2**：RFC 8009 定义了 AES128-CTS-HMAC-SHA256-128 和 AES256-CTS-HMAC-SHA384-192。Windows KILE 在 Windows 11 24H2 和 Windows Server 2025 及更高版本中支持这两种类型，但默认禁用；实际使用还取决于客户端、KDC、服务账户密钥及加密类型配置。对应 `msDS-SupportedEncryptionTypes` 位掩码分别为 `0x400` 和 `0x800`。这与 `0x18` 不同：`0x18` 仅表示 AES128/AES256 CTS-HMAC-SHA1。参见 [MS-KILE：Encryption Types](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/b3fa11e2-a878-4734-a9e2-2d77a5a06108)、[Supported Encryption Types Bit Flags](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/6cfc7b50-11ed-4b4d-846d-6f08f0812919) 和 [MS-KILE：Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/1163bb03-7035-433e-b5a4-802247262d18)。
 
 账户对象上的 `msDS-SupportedEncryptionTypes` 是加密能力标志位，不是实际密钥，也不代表 KDC 一定会选择其中某个 Etype。KDC 还需要考虑账户是否真正拥有对应密钥、客户端和服务支持的类型、域控制器版本及生效策略。对于很早创建、从未重置密码的旧账户，可能缺少 AES 密钥；在支持 AES 的环境中，按计划更新这类账户的密码有助于生成相应密钥。不要只修改标志位，就假设缺失的 AES 密钥已经存在。
 
