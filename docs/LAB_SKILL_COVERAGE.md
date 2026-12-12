@@ -13,7 +13,7 @@
 - **66 / 70** Web Labs declare `validated_skills`; **4** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **91 / 222** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
-- **205** passing Lab-to-skill mappings across those 91 skills.
+- **206** passing Lab-to-skill mappings across those 91 skills.
 - **26 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared scope, which may be a complete chain or independently verified stages. It does not prove every possible skill variant or Worker deployment.
@@ -23,7 +23,7 @@
 | Topic | Verified skills | Labs containing verified skills |
 |---|---:|---|
 | SQL injection (`sqli`) | 12 / 15 | `cat`、`cronos`、`gavel`、`goodgames`、`health`、`intense`、`pebbles`、`shared`、`soccer`、`trick`、`union`、`usage`、`validation`、`yummy`、`zipping` |
-| Authentication vulnerabilities (`auth_session`) | 5 / 10 | `base`、`environment`、`facts`、`intense`、`nocturnal`、`previous`、`previse`、`race`、`soulmate` |
+| Authentication vulnerabilities (`auth_session`) | 5 / 10 | `base`、`devvortex`、`environment`、`facts`、`intense`、`nocturnal`、`previous`、`previse`、`race`、`soulmate` |
 | Path traversal (`file_read`) | 7 / 9 | `alert`、`caption`、`code`、`forge`、`guardian`、`imagery`、`inject`、`intense`、`overgraph`、`pollution`、`previous`、`titanic`、`trick`、`variatype`、`yummy`、`zipping` |
 | OS command injection (`command_injection`) | 5 / 7 | `caption`、`cronos`、`down`、`environment`、`htb-headless`、`imagery`、`inject`、`nocturnal`、`oouch`、`openadmin`、`photobomb`、`precious`、`previse`、`sau`、`shocker`、`union`、`variatype` |
 | Business logic vulnerabilities (`business_logic`) | 1 / 6 | `delivery` |
@@ -78,7 +78,7 @@
 | **cronos** | sqli, command_injection, service_pivot | Real DNS/VHost reconnaissance, PHP/MySQL authentication injection, network diagnostic execution, and root cron writable-script privilege escalation in a single Linux container; four independent Flag checkpoints and five reusable Challenges. | `sqli.auth-bypass`<br>`command_injection.basic-rce` | `command_injection.argument-injection` | E2E 通过 |
 | **cursed-stale-policy** | xss, http_protocol | 不将存在 CSP 代码当成功绕过 | `xss.stored`<br>`xss.csp-bypass`<br>`xss.blind`<br>`xss.cross-user-action` | — | E2E 通过 |
 | **delivery** | business_logic, information_disclosure, service_pivot, auth_session | 以真实业务邮件投递和工单线程暴露为核心，而非单一 CVE；练习身份信任、邮件与 Linux 凭据边界 | `business_logic.workflow-bypass`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
-| **devvortex** | cms_vulnerability, http_host, information_disclosure, auth_session | HTTP Host vs DNS, robots.txt semantics, CMS version fingerprinting, API route access-control logic, JSON:API content negotiation, configuration disclosure, credential reuse, Joomla template editing and PHP-FPM execution identity | `http_host.host-recon`<br>`information_disclosure.config-leak`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
+| **devvortex** | cms_vulnerability, http_host, information_disclosure, auth_session | HTTP Host vs DNS, robots.txt semantics, CMS version fingerprinting, API route access-control logic, JSON:API content negotiation, configuration disclosure, credential reuse, Joomla template editing and PHP-FPM execution identity | `http_host.host-recon`<br>`auth_session.login-bypass`<br>`information_disclosure.config-leak`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
 | **django-debug-xss** | xss | Contrasts WonderCMS attribute-context admin-session XSS by exercising a framework technical-500 error-page XSS inside an authenticated editorial browser | `xss.reflected` | — | E2E 通过 |
 | **dog** | cms_vulnerability, information_disclosure, service_pivot | Real Backdrop CMS pet blog with native content, search and account management; historical HTTP Git configuration disclosure, native CMS administrator module installation, Linux SSH user and sudo Bee privilege boundary validated. | `information_disclosure.config-leak`<br>`cms_vulnerability.plugin-rce`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
 | **down** | ssrf, information_disclosure, command_injection, service_pivot | Single original Down Web-to-root chain with four distinct graded objectives: curl local-file read (Flag01), www-data native netcat argument injection (Flag02), upstream PSWM credential recovery and real SSH aleks (User), then native sudo root (Root). One Lab image is reused by five Challenges; Web flags share UID and are not artificially locked; SSH and Root Flags enforce real Unix access boundaries. | `ssrf.basic`<br>`ssrf.blacklist-bypass`<br>`command_injection.argument-injection`<br>`service_pivot.ssh-credential` | — | E2E 通过 |

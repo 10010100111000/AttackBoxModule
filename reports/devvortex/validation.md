@@ -4,12 +4,12 @@
 
 - Lab: `devvortex`
 - PR: [#273](https://github.com/10010100111000/AttackBoxModule/pull/273)
-- Main snapshot synchronized: `aa83e5c58c22c725d6e6ceb87631534909b97de4`
-- PR head used for final E2E: `12d7113f5d8257a9937c3f6d399a6ac3157037d2`
+- Main snapshot synchronized: `621979e3d768858fd924edacb6d0f4cfac12c11a`
+- Runtime implementation E2E commit: `05875951f418f86f604ce69d00e9cf607d9fe3e5`
 
 ## Dedicated Devvortex E2E
 
-**PASS** — [workflow run #48935419528](https://github.com/10010100111000/AttackBoxModule/actions/runs/48935419528), on commit `12d7113f5d8257a9937c3f6d399a6ac3157037d2`.
+**PASS** — [workflow run #48935655795](https://github.com/10010100111000/AttackBoxModule/actions/runs/48935655795), on commit `05875951f418f86f604ce69d00e9cf607d9fe3e5`.
 
 The complete workflow passed:
 
@@ -27,13 +27,24 @@ Both attacker containers run as UID 65534 with all Linux capabilities dropped, `
 
 The E2E image size was **155,945,805 bytes** (approximately 148.7 MiB).
 
+## Challenge metadata and Guided Mode review
+
+**PASS** — one independent Web Security Challenge is bound to `lab: devvortex`.
+
+- Tags: `Authentication Bypass` and `Credential Reuse`.
+- `Authentication Bypass` identifies the actual CVE behavior: the client-controlled `public` query value overrides the server-side route default and causes the API authentication check to be skipped.
+- `Credential Reuse` identifies the second independently observable link: the disclosed database credential is reused by the Joomla Super User account.
+- The former `Information Disclosure` tag described the result of the exploit rather than its root vulnerability, so it was replaced. Configuration disclosure remains explicitly mapped in the Lab skill catalog.
+- Eight Guided Questions have exact, player-discoverable answers and concrete hints; one separate Web Flag is retained. The Challenge does not disclose the hidden hostname, API route, credentials, payload or Flag location.
+- The Challenge-specific Chinese Writeup starts from the initial target IP and includes the complete HTTP Host discovery, Joomla version identification, API request, source-level CVE explanation, credential reuse, administrator UI steps, template edit, execution identity check and exact Flag-read operation.
+
 ## Curriculum consistency
 
-**PASS** — [workflow run #48934520470](https://github.com/10010100111000/AttackBoxModule/actions/runs/48934520470), on the synchronized PR branch. The validator accepted the merged catalog, Lab inventory, generated Lab-to-Skill coverage report, Challenge metadata, and curriculum consistency rules.
+**PASS** — [workflow run #48935655807](https://github.com/10010100111000/AttackBoxModule/actions/runs/48935655807), on the synchronized PR branch. The validator accepted the merged catalog, Lab inventory, generated Lab-to-Skill coverage report, Challenge metadata, and curriculum consistency rules.
 
 ## Image build and publication boundary
 
-**PASS** — [Lab image build/startup run #48934520456](https://github.com/10010100111000/AttackBoxModule/actions/runs/48934520456). The shared image workflow built and started `labs/devvortex` successfully on the PR.
+**PASS** — [Lab image build/startup run #48935655799](https://github.com/10010100111000/AttackBoxModule/actions/runs/48935655799). The shared image workflow built and started `labs/devvortex` successfully on the PR.
 
 Image publication is skipped for pull-request events. No GHCR image was published, no Worker deployment was performed, and no production rollout was attempted.
 
@@ -41,7 +52,7 @@ Image publication is skipped for pull-request events. No GHCR image was publishe
 
 - The main-branch `.github/workflows/devvortex-release.yml` auto-write workflow was removed. `labs/devvortex/release.json` remains only as the current version pointer; it no longer triggers any main-branch Flag mutation.
 - `scripts/generate_devvortex_release.py` remains a PR-stage generator. The pointer, version Manifest, target seed and Challenge answer are committed together.
-- The PR E2E first verifies the committed release set, then creates a separate ephemeral `0.0.0-ci.*` Flag for isolated runtime testing. The final check passed on #48935419528. CI does not commit or rewrite Flags on `main`.
+- The PR E2E first verifies the committed release set, then creates a separate ephemeral `0.0.0-ci.*` Flag for isolated runtime testing. The final check passed on #48935655795. CI does not commit or rewrite Flags on `main`.
 - The shared `lab-images.yml` workflow only builds/publishes the already-validated image.
 
 ## Scope and remaining repository-wide checks

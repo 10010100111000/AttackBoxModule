@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-12",
-  "main_snapshot_commit": "aa83e5c58c22c725d6e6ceb87631534909b97de4",
+  "main_snapshot_commit": "621979e3d768858fd924edacb6d0f4cfac12c11a",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -1336,17 +1336,19 @@
       ],
       "validated_skills": [
         "http_host.host-recon",
+        "auth_session.login-bypass",
         "information_disclosure.config-leak",
         "information_disclosure.chain-credential"
       ],
       "implemented_skills": [
         "http_host.host-recon",
+        "auth_session.login-bypass",
         "information_disclosure.config-leak",
         "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48935419528",
-      "note": "官方 Joomla 4.2.6 / CVE-2023-23752 Web-only 复现。独立非特权攻击端从唯一初始信息——目标 IP——访问默认公开站点，从 Contact 邮箱提取 devvortex.test，再通过 HTTP Host 枚举发现 dev.devvortex.test；随后完成匿名配置泄露、数据库/CMS 凭据复用、Super User 登录、Cassiopeia 模板编辑、www-data 命令执行并读取唯一 Web Flag。PR E2E #48935419528 同时验证已提交 release.json、版本 Manifest、目标 Flag seed 和 Challenge 答案一致，并从 IP 起点完成完整攻击链。无 SSH、Apport 或 Root 阶段。",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48935655795",
+      "note": "官方 Joomla 4.2.6 / CVE-2023-23752 Web-only 复现。独立非特权攻击端从唯一初始信息——目标 IP——访问默认公开站点，从 Contact 邮箱提取 devvortex.test，再通过 HTTP Host 枚举发现 dev.devvortex.test；随后完成匿名 API 身份验证绕过与配置泄露、数据库/CMS 凭据复用、Super User 登录、Cassiopeia 模板编辑、www-data 命令执行并读取唯一 Web Flag。PR E2E #48935655795 验证已提交 release.json、版本 Manifest、目标 Flag seed 和 Challenge 答案一致，并从 IP 起点完成完整攻击链。无 SSH、Apport 或 Root 阶段。",
       "variant_profile": {
         "technology": "Ubuntu 22.04, nginx, PHP 8.1-FPM, MariaDB, official Joomla 4.2.6",
         "initial_discovery": "Public contact email reveals the base domain; HTTP Host enumeration discovers the Joomla vhost; robots.txt exposes standard administrator and API paths",
@@ -1355,7 +1357,7 @@
         "incremental_learning_value": "HTTP Host vs DNS, robots.txt semantics, CMS version fingerprinting, API route access-control logic, JSON:API content negotiation, configuration disclosure, credential reuse, Joomla template editing and PHP-FPM execution identity",
         "confidence": "joomla_4_2_6_source_diff_and_4_2_8_fix_verified; committed_release_manifest_seed_answer_consistent; independent_ip_only_discovery_and_full_web_flag_e2e_passed"
       },
-      "skill_mapping_stage": "real_joomla_cve_2023_23752_ip_to_vhost_to_template_editor_web_flag_e2e_passed",
+      "skill_mapping_stage": "real_joomla_cve_2023_23752_ip_to_vhost_to_authentication_bypass_to_template_editor_web_flag_e2e_passed",
       "manual_validation": {
         "status": "in_progress",
         "commit": null,
@@ -1381,8 +1383,8 @@
       "challenge_paths": [
         "challenges/devvortex/Devvortex.md"
       ],
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48935419528",
-      "e2e_ci_commit": "12d7113f5d8257a9937c3f6d399a6ac3157037d2"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48935655795",
+      "e2e_ci_commit": "05875951f418f86f604ce69d00e9cf607d9fe3e5"
     },
     {
       "id": "django-debug-xss",

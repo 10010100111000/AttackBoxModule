@@ -1,7 +1,7 @@
 ---
 category: Web Security
 tags:
-  - Information Disclosure
+  - Authentication Bypass
   - Credential Reuse
 summary: Devvortex 的企业网站看似普通，后台服务却可能暴露了不该公开的信息。请从外部视角评估它的安全边界。
 level: medium
