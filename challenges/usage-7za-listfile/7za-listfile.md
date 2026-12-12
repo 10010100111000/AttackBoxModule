@@ -7,23 +7,7 @@ level: medium
 lab: usage
 ---
 
-目标主机提供了一个用于日常维护的账户。本题从该账户已经建立的 SSH 会话开始。
-
-**前置条件**
-
-请先完成同一 Usage 靶机的前置访问阶段，取得维护账户的 SSH 会话后再继续。本题不会预置该会话或提供额外凭据。
-
-**访问准备**
-
-SSH 服务开放在 TCP 22。将目标 IP 添加到本机 hosts 文件：
-
-```text
-<TARGET_IP> usage.trytopwn.test
-```
-
-**任务**
-
-检查主机上的日常维护功能与权限配置，突破不合理的权限边界，并提交系统最高权限账户持有的完整 Flag。
+Daily Blogs 将资料归档工作交给值班人员。请检查日常维护操作的授权范围，提交系统管理员的 Root Flag。
 
 ```quiz
 title: Archive Maintenance
