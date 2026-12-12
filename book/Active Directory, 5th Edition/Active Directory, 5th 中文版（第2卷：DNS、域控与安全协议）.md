@@ -237,23 +237,23 @@ Enforcing DNSSEC Validation
 
 若要使用 Windows Server 2012 提供的 AD 集成 DNSSEC 区域签名和信任锚分发工作流，负责签名及密钥管理的 DNS 服务器需要运行 Windows Server 2012 或更高版本。Windows Server 2008 R2 DNS 服务器能够执行部分 DNSSEC 验证任务，但不支持 Windows Server 2012 中提供的 AD 集成区域签名和信任锚管理功能。其他递归解析器或权威服务器则应根据其实际角色，确认是否支持所需的 DNSSEC 记录和验证能力。
 
-RRSIG 记录不会存储在 Active Directory 中，因为这会带来大量额外的 Active Directory 复制流量。相反，这些记录会在服务器启动时(以及在记录更新/注册期间)计算，然后存储在内存中。当 DNS 服务器服务启动时，区域中的所有记录都需要进行签名以创建 RRSIG 记录。在大型区域中，这可能需要几分钟时间。根据你选择的哈希算法和密钥长度，速度会有很大差异。这两个因素也会影响 DNS 服务器服务在内存中存储 RRSIG 记录所使用的内存量。
+在 Windows Server 2012 的 AD 集成 DNSSEC 实现中，RRSIG 等签名数据不会像普通区域记录那样作为独立目录对象复制到每台 DC；DNS 服务器会根据区域数据和密钥生成签名，并在运行期间缓存相关结果。DNS 服务启动或区域记录发生变化时，服务器需要重新计算受影响的签名。大型区域的初次签名可能耗时较长，所需时间和内存会受到区域规模、签名算法及密钥长度影响。
 
 要开始 DNSSEC 签名过程，请右键单击要签名的区域，然后单击 DNSSEC→对区域进行签名。系统首先会询问你是要创建自定义签名参数、复制其他区域的签名参数，还是使用默认值。我们将创建自定义签名参数。
 
-你需要选择一台 DNS 服务器作为该区域的密钥主控服务器( Key Master )，如图 8-3所示。密钥主控服务器负责在请求生成新密钥时或密钥过期时生成新的签名密钥。
+你需要选择一台 DNS 服务器作为该区域的密钥主控服务器（Key Master），如图 8-3 所示。密钥主控服务器负责协调该区域的 DNSSEC 密钥生命周期，包括按计划生成新密钥以及处理密钥轮换。该角色应部署在可用性和安全性都得到充分保障的 DNS 服务器上。
 
 ![Nominating the DNSSEC key master for the zone](./image/8.%20Active%20Directory%20and%20DNS/httpatomoreillycomsourceoreillyimages1663392.webp)
 
 图 8-3. 为该区域指定 DNSSEC 密钥主控服务器
 
-接下来，系统会提示你生成一个密钥签名密钥( Key Signing Key ,KSK)，如 图 8-4 所示。KSK 用于对其他类型的签名密钥进行签名。一般来说，除非你有特定的安全要求必须更改默认值，否则你应该能够接受默认值。请记住，使用更长的密钥或更强的加密算法会因数学运算量增加而提高 CPU 要求并延长 DNS 服务器服务的启动时间。
+接下来，系统会提示你生成密钥签名密钥（Key Signing Key，KSK），如图 8-4 所示。KSK 通常用于签署 DNSKEY RRset，从而保护区域公布的 DNSSEC 公钥。除非组织有明确的密码学或合规要求，否则可以先评估向导提供的默认参数。更长的密钥或计算成本更高的签名算法，通常会增加签名和验证时的 CPU 开销，并可能延长 DNS 服务启动或区域签名所需的时间。
 
 图 8-4 中显示的参数如下：
 
 - **加密算法( Cryptographic Algorithm )**
 
-  这是用于为签名计算的哈希类型。如果需要支持多种算法，你可以定义多个使用不同算法的密钥签名密钥。
+  这是用于生成 DNSSEC 签名的密码学算法，例如 RSA/SHA-256。它不只是选择哈希函数；算法还决定签名和验证所使用的密钥类型及运算方式。
 
 - **密钥长度( Key Length )**
 
@@ -261,7 +261,7 @@ RRSIG 记录不会存储在 Active Directory 中，因为这会带来大量额�
 
 - **密钥存储提供程序( Key Storage Provider )**
 
-  这是将存储密钥的位置。对于 Active Directory DNS，你必须使用 Microsoft Software Key Storage Provider。如果你要对静态独立区域进行签名，则可以使用例如硬件安全模块( Hardware Security Module ,HSM)来保护私钥。
+  这是用于保存和调用私钥的密钥存储提供程序（Key Storage Provider，KSP）。原书所述的 AD 集成 DNSSEC 工作流使用 Microsoft Software Key Storage Provider。对于独立区域及支持相应 CNG 提供程序的部署，也可以考虑使用硬件安全模块（Hardware Security Module，HSM）保护私钥。
 
 - **DNSKEY RRSET 签名有效期( DNSKEY RRSET Signature Validity Period )**
 
@@ -269,25 +269,25 @@ RRSIG 记录不会存储在 Active Directory 中，因为这会带来大量额�
 
 - **密钥滚动( Key Rollover )**
 
-  随着时间的推移，你会希望更改用于签名的密钥，以确保它不会被暴力破解攻破。如果要求这样做，Windows Server 2012 将定期自动发布新密钥。如果你滚动更新 KSK，则可能需要协调委派签名者( Delegated Signer ,DS)记录的发布和更新。
+  密钥轮换（Key Rollover）用于按计划替换正在使用的密钥，以降低长期使用同一密钥所带来的风险。Windows Server 2012 可以根据配置自动执行密钥轮换。轮换 ZSK 通常不需要修改父区域；轮换 KSK 时，如果新的 DNSKEY 摘要发生变化，则必须协调更新父区域中的 DS 记录。
 
 ![Generating a new key signing key](./image/8.%20Active%20Directory%20and%20DNS/httpatomoreillycomsourceoreillyimages1663393.webp)
 
 图 8-4. 生成新的密钥签名密钥
 
-您需要配置的下一个密钥是区域签名密钥( Zone Signing Key ,ZSK),如图 8-5 所示。区域签名密钥用于为区域中的 DNS 记录计算数字签名(RRSIG 记录)。图 8-5 中所示的参数与图 8-4 中的参数大致相同。不同之处在于,默认推荐的密钥长度更短,且自动滚动更频繁。默认密钥长度更短是因为 ZSK 的使用频率要高得多(每当创建或更新记录时,或在服务启动时为每条记录)。较短的密钥长度可以减轻 CPU 的影响。较短的密钥长度通过更频繁的滚动来弥补。ZSK 无需在区域之外的任何地方发布,因此 ZSK 滚动涉及的开销要少得多。
+接下来需要配置区域签名密钥（Zone Signing Key，ZSK），如图 8-5 所示。ZSK 用于签署区域中的普通资源记录集，并生成相应的 RRSIG。它与 KSK 的参数类型相似，但在传统的 KSK/ZSK 分工中，ZSK 通常采用更频繁的轮换策略。轮换 ZSK 时不需要修改父区域中的 DS 记录，因此其操作协调成本通常低于 KSK 轮换。密钥长度和轮换频率应结合签名算法、区域更新频率、性能和安全要求确定，不应只依据默认值作出决定。
 
 ![Creating a new zone signing key](./image/8.%20Active%20Directory%20and%20DNS/httpatomoreillycomsourceoreillyimages1663394.webp)
 
 图 8-5. 创建新的区域签名密钥
 
-接下来,系统将提示您在 NSEC 和 NSEC3 记录之间进行选择,如图 8-6 所示。NSEC 记录用于提供一种真实响应,以否认记录的存在。更具体地说,如果您请求一条记录(例如 *some-record.contoso.com*),但不存在名为 *some-record* 的记录,服务器不会返回错误(错误可能被欺骗),而是以 NSEC 或 NSEC3 记录的形式返回签名响应。一般来说,我们建议使用 NSEC3 而非 NSEC。NSEC 记录的缺点之一是,它们可能引发字典攻击,从而泄露 DNS 区域中的每一条记录。
+接下来，系统会提示你在 NSEC 和 NSEC3 之间进行选择，如图 8-6 所示。两者都用于提供经过 DNSSEC 验证的否定响应：当查询的名称或记录类型不存在时，服务器会返回相应的证明记录，而不是仅依赖一条未经验证的错误消息。NSEC 记录会公开区域中名称的排序关系，攻击者可能利用它枚举区域名称，这种行为通常称为 Zone Walking。NSEC3 使用经过哈希处理的名称来降低直接枚举的便利性，但并不能保证名称完全不可猜测；低熵名称仍可能遭受字典猜测。选择哪种方式应结合兼容性和安全要求。
 
 ![Next Secure record configuration](./image/8.%20Active%20Directory%20and%20DNS/httpatomoreillycomsourceoreillyimages1663395.webp)
 
 图 8-6. NSEC 记录配置
 
-最后,您需要决定是否将区域的信任锚点( Trust Anchor )发布到 Active Directory,如图 8-7 所示。一旦发布信任锚点,所有 DNS 服务器都将开始验证该区域的响应。默认情况下,信任锚点分发处于禁用状态。
+最后，需要决定是否将该区域的信任锚（Trust Anchor）发布到 Active Directory，如图 8-7 所示。启用信任锚分发后，相关 DNS 服务器可以通过 AD 复制获得该信任信息，并据此验证该区域的 DNSSEC 响应。默认情况下，信任锚分发处于禁用状态。发布前应先确认相关解析器和客户端的验证策略，避免尚未准备好的系统因验证失败而拒绝解析结果。
 
 > **警告**：除非您对所完成的配置以及环境中客户端和其他 DNS 服务器的配置有充分信心，否则在部署信任锚点之前，建议先在一组有限的 DNS 服务器和客户端上进行测试。
 
@@ -295,7 +295,7 @@ RRSIG 记录不会存储在 Active Directory 中，因为这会带来大量额�
 
 图 8-7. 配置信任锚点分发
 
-向导将在后续屏幕上提供一份需要存储在父区域 DS 记录中的信息副本。如果您不拥有父区域，且此区域为公共 DNS 区域，则需要将 DS 记录数据提供给父区域的所有者（通常是您的域名注册商）。
+向导会提供需要发布到父区域中的 DS 记录数据。如果你不管理父区域，而该区域属于公共 DNS 命名空间，就需要将 DS 数据提交给父区域的管理员；在常见的公共域名部署中，这通常通过域名注册商或注册局提供的管理流程完成。只有当父区域发布了正确的 DS 记录后，外部验证者才能沿着父子区域之间的信任链验证该区域。
 
 最后，向导将在区域首次签名时提供一个进度屏幕。向导完成后，刷新控制台，您将看到类似图 8-8 所示的新记录。DNS 控制台还会在左侧树中该区域上叠加一个锁图标，以指示该区域已签名。
 
