@@ -1,1 +1,100 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1420" height="390" viewBox="0 0 1420 390" role="img" aria-labelledby="title desc"><title id="title">PAC 与 Windows 访问令牌处理关系</title><desc id="desc">Active Directory KDC 根据账户与组信息构建 PAC，将其放入服务票据；目标服务解密并验证票据，必要时通过 Netlogon/APDS 请求域控制器验证 PAC；Windows LSA 建立安全上下文与访问令牌，SRM 再依据资源 ACL 执行访问检查。</desc><defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#64788b"/></marker><marker id="red" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#a85a4a"/></marker></defs><rect x="1" y="1" width="1418" height="388" rx="12" fill="#fff" stroke="#dce4ec"/><g font-family="system-ui, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><text x="26" y="35" font-size="22" font-weight="650" text-anchor="start" fill="#26394d">PAC：从 KDC 授权数据到 Windows 资源访问检查</text><rect x="22" y="112" width="172" height="118" rx="8" fill="#e8f2fc" stroke="#bac9d8" stroke-width="1.3"/><text x="108" y="142" font-size="16" font-weight="650" text-anchor="middle" fill="#26394d">AD DS / KDC</text><text x="108" y="165" font-size="12.5" font-weight="400" text-anchor="middle" fill="#26394d">账户、组与策略</text><path d="M194 171H222" fill="none" stroke="#64788b" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arr)"/><rect x="222" y="112" width="172" height="118" rx="8" fill="#e8f5ec" stroke="#bac9d8" stroke-width="1.3"/><text x="308" y="142" font-size="16" font-weight="650" text-anchor="middle" fill="#26394d">PAC</text><text x="308" y="165" font-size="12.5" font-weight="400" text-anchor="middle" fill="#26394d">LOGON_INFO / claims</text><path d="M394 171H422" fill="none" stroke="#64788b" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arr)"/><rect x="422" y="112" width="172" height="118" rx="8" fill="#fff3df" stroke="#bac9d8" stroke-width="1.3"/><text x="508" y="142" font-size="16" font-weight="650" text-anchor="middle" fill="#26394d">Service Ticket</text><text x="508" y="165" font-size="12.5" font-weight="400" text-anchor="middle" fill="#26394d">PAC + 会话密钥</text><path d="M594 171H622" fill="none" stroke="#64788b" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arr)"/><rect x="622" y="112" width="172" height="118" rx="8" fill="#e8f2fc" stroke="#bac9d8" stroke-width="1.3"/><text x="708" y="142" font-size="16" font-weight="650" text-anchor="middle" fill="#26394d">目标服务</text><text x="708" y="165" font-size="12.5" font-weight="400" text-anchor="middle" fill="#26394d">用服务密钥解密</text><path d="M794 171H822" fill="none" stroke="#64788b" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arr)"/><rect x="822" y="112" width="172" height="118" rx="8" fill="#fff3df" stroke="#bac9d8" stroke-width="1.3"/><text x="908" y="142" font-size="16" font-weight="650" text-anchor="middle" fill="#26394d">PAC 验证</text><text x="908" y="165" font-size="12.5" font-weight="400" text-anchor="middle" fill="#26394d">签名与策略检查</text><path d="M994 171H1022" fill="none" stroke="#64788b" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arr)"/><rect x="1022" y="112" width="172" height="118" rx="8" fill="#e8f5ec" stroke="#bac9d8" stroke-width="1.3"/><text x="1108" y="142" font-size="16" font-weight="650" text-anchor="middle" fill="#26394d">LSA / Token</text><text x="1108" y="165" font-size="12.5" font-weight="400" text-anchor="middle" fill="#26394d">用户/组 SID、权限</text><path d="M1194 171H1222" fill="none" stroke="#64788b" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arr)"/><rect x="1222" y="112" width="172" height="118" rx="8" fill="#f2f4f6" stroke="#bac9d8" stroke-width="1.3"/><text x="1308" y="142" font-size="16" font-weight="650" text-anchor="middle" fill="#26394d">SRM / ACL</text><text x="1308" y="165" font-size="12.5" font-weight="400" text-anchor="middle" fill="#26394d">DACL 访问检查</text><text x="320" y="88" font-size="12.5" font-weight="650" text-anchor="middle" fill="#26394d">构建 PAC</text><text x="720" y="88" font-size="12.5" font-weight="650" text-anchor="middle" fill="#26394d">K_service 保护票据</text><text x="1120" y="88" font-size="12.5" font-weight="650" text-anchor="middle" fill="#26394d">建立本机安全上下文</text><rect x="390" y="260" width="630" height="62" rx="7" fill="#fdf4f1" stroke="#d8a99d" stroke-width="1.3"/><text x="705" y="285" font-size="14" font-weight="650" text-anchor="middle" fill="#26394d">按需：通过 Netlogon / APDS 请求 DC 验证 PAC</text><text x="705" y="307" font-size="12.5" font-weight="400" text-anchor="middle" fill="#26394d">并非每次 AP 认证都必然产生一次 DC 往返</text><path d="M908 230V260" fill="none" stroke="#a85a4a" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arr)"/><path d="M390 291H108V230" fill="none" stroke="#a85a4a" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="5 5" marker-end="url(#arr)"/><text x="705" y="365" font-size="14" font-weight="650" text-anchor="middle" fill="#26394d">票据加密、PAC 签名、Access Token 构建与资源授权是不同的处理层次。</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="620" viewBox="0 0 1800 620" role="img" aria-labelledby="title desc">
+  <title id="title">PAC 到 Windows Access Token 与 SRM 访问检查</title>
+  <desc id="desc">KDC 根据 Active Directory 账户与组关系构建 PAC，将 PAC 放入由服务密钥加密的服务票据。客户端通过 SSPI 取得票据并构造包含票据和认证器的 AP-REQ。目标服务器的 Kerberos 安全包和 LSA 解密票据并验证认证器。适用时，服务器操作系统通过 Netlogon 和 APDS 请求域控制器验证 PAC；这不是每次 AP-REQ 都必须发生的往返。LSA 根据验证后的身份授权数据和本机策略构造登录安全上下文及 Access Token。服务根据是否模拟客户端选择有效令牌。SRM 最终结合有效令牌、资源安全描述符和请求访问掩码执行访问检查。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#53697d"/></marker>
+    <marker id="dashArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#9a6a57"/></marker>
+    <style>
+      text{font-family:system-ui,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#203247}
+      .title{font-size:25px;font-weight:700}
+      .head{font-size:16px;font-weight:700}
+      .body{font-size:13px}
+      .small{font-size:11.5px;fill:#536579}
+      .node{stroke:#aebfce;stroke-width:1.4}
+      .line{fill:none;stroke:#53697d;stroke-width:2;marker-end:url(#arrow)}
+      .optional{fill:none;stroke:#9a6a57;stroke-width:1.8;stroke-dasharray:6 5;marker-end:url(#dashArrow)}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1798" height="618" rx="14" fill="#fff" stroke="#dce4ec"/>
+  <text x="900" y="38" text-anchor="middle" class="title">从 Kerberos 认证到资源授权：PAC 不是 Access Token</text>
+
+  <rect x="20" y="94" width="194" height="142" rx="10" fill="#eaf2fb" class="node"/>
+  <text x="117" y="124" text-anchor="middle" class="head">KDC / AD DS</text>
+  <text x="117" y="154" text-anchor="middle" class="body">查询账户与组关系</text>
+  <text x="117" y="178" text-anchor="middle" class="body">构建 PAC 授权数据</text>
+  <text x="117" y="208" text-anchor="middle" class="small">按票据类型加入适用缓冲区</text>
+
+  <rect x="238" y="94" width="194" height="142" rx="10" fill="#edf6ed" class="node"/>
+  <text x="335" y="124" text-anchor="middle" class="head">Service Ticket</text>
+  <text x="335" y="154" text-anchor="middle" class="body">PAC 位于 AuthorizationData</text>
+  <text x="335" y="178" text-anchor="middle" class="body">票据由 K_service 加密</text>
+  <text x="335" y="208" text-anchor="middle" class="small">客户端不能直接解密票据</text>
+
+  <rect x="456" y="94" width="194" height="142" rx="10" fill="#fff3df" class="node"/>
+  <text x="553" y="124" text-anchor="middle" class="head">Client / SSPI</text>
+  <text x="553" y="154" text-anchor="middle" class="body">取得 TGS-REP</text>
+  <text x="553" y="178" text-anchor="middle" class="body">构造 AP-REQ</text>
+  <text x="553" y="208" text-anchor="middle" class="small">Ticket + Authenticator</text>
+
+  <rect x="674" y="94" width="194" height="142" rx="10" fill="#eaf2fb" class="node"/>
+  <text x="771" y="124" text-anchor="middle" class="head">Target Server</text>
+  <text x="771" y="154" text-anchor="middle" class="body">Kerberos SSP / LSA</text>
+  <text x="771" y="178" text-anchor="middle" class="body">解密票据并验证认证器</text>
+  <text x="771" y="208" text-anchor="middle" class="small">AcceptSecurityContext</text>
+
+  <rect x="892" y="94" width="194" height="142" rx="10" fill="#fff3df" class="node"/>
+  <text x="989" y="124" text-anchor="middle" class="head">PAC Validation</text>
+  <text x="989" y="154" text-anchor="middle" class="body">仅在适用条件下执行</text>
+  <text x="989" y="178" text-anchor="middle" class="body">Netlogon / APDS</text>
+  <text x="989" y="208" text-anchor="middle" class="small">不是每次 AP-REQ 都必需</text>
+
+  <rect x="1110" y="94" width="194" height="142" rx="10" fill="#edf6ed" class="node"/>
+  <text x="1207" y="124" text-anchor="middle" class="head">LSA</text>
+  <text x="1207" y="154" text-anchor="middle" class="body">建立登录安全上下文</text>
+  <text x="1207" y="178" text-anchor="middle" class="body">构造 Access Token</text>
+  <text x="1207" y="208" text-anchor="middle" class="small">不是 PAC 的字节级复制</text>
+
+  <rect x="1328" y="94" width="194" height="142" rx="10" fill="#f3effb" class="node"/>
+  <text x="1425" y="124" text-anchor="middle" class="head">Effective Token</text>
+  <text x="1425" y="154" text-anchor="middle" class="body">线程模拟令牌（如适用）</text>
+  <text x="1425" y="178" text-anchor="middle" class="body">否则使用进程主令牌</text>
+  <text x="1425" y="208" text-anchor="middle" class="small">由服务决定是否模拟客户端</text>
+
+  <rect x="1546" y="94" width="234" height="142" rx="10" fill="#eaf2fb" class="node"/>
+  <text x="1663" y="124" text-anchor="middle" class="head">SRM Access Check</text>
+  <text x="1663" y="154" text-anchor="middle" class="body">检查有效令牌与资源规则</text>
+  <text x="1663" y="178" text-anchor="middle" class="body">Granted / Denied</text>
+  <text x="1663" y="208" text-anchor="middle" class="small">身份验证成功不保证授权成功</text>
+
+  <path d="M214 165H238" class="line"/>
+  <path d="M432 165H456" class="line"/>
+  <path d="M650 165H674" class="line"/>
+  <path d="M868 165H892" class="line"/>
+  <path d="M1086 165H1110" class="line"/>
+  <path d="M1304 165H1328" class="line"/>
+  <path d="M1522 165H1546" class="line"/>
+
+  <rect x="780" y="330" width="418" height="94" rx="10" fill="#fdf5f1" stroke="#d8b0a3" stroke-width="1.4"/>
+  <text x="989" y="359" text-anchor="middle" class="head">按需：域控制器参与 PAC 验证</text>
+  <text x="989" y="386" text-anchor="middle" class="body">KERB_VERIFY_PAC 或 Network Ticket Logon</text>
+  <text x="989" y="408" text-anchor="middle" class="small">DC 验证适用签名；Network Ticket Logon 还可返回组与声明等验证信息</text>
+  <path d="M989 236V330" class="optional"/>
+  <path d="M1008 330V252H1025V236" class="optional"/>
+  <text x="1040" y="286" class="small">请求 / 结果</text>
+
+  <path d="M771 236V278H553V236" class="optional"/>
+  <text x="662" y="270" text-anchor="middle" class="small">可选 AP-REP：相互身份验证；不等于 PAC 验证</text>
+
+  <rect x="1315" y="330" width="205" height="72" rx="9" fill="#fff" stroke="#aebfce" stroke-width="1.3"/>
+  <text x="1417" y="358" text-anchor="middle" class="head">Security Descriptor</text>
+  <text x="1417" y="383" text-anchor="middle" class="small">DACL / 适用完整性标签</text>
+  <rect x="1540" y="330" width="220" height="72" rx="9" fill="#fff" stroke="#aebfce" stroke-width="1.3"/>
+  <text x="1650" y="358" text-anchor="middle" class="head">Desired Access</text>
+  <text x="1650" y="383" text-anchor="middle" class="small">本次操作请求的访问掩码</text>
+  <path d="M1417 330V282H1628V236" class="line"/>
+  <path d="M1650 330V236" class="line"/>
+
+  <rect x="70" y="500" width="1660" height="76" rx="10" fill="#f7f9fb" stroke="#dce4ec"/>
+  <text x="900" y="529" text-anchor="middle" class="body">PAC 提供域身份与授权数据；LSA 构造本机 Access Token；SRM 再结合资源 Security Descriptor 和 Desired Access 执行访问检查。</text>
+  <text x="900" y="554" text-anchor="middle" class="small">Kerberos Ticket、PAC、Access Token、Security Descriptor 属于不同层次。AP-REP、PAC Validation 和资源 ACL 检查也不是同一项操作。</text>
+</svg>
