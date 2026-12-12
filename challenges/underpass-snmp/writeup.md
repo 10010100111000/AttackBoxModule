@@ -2,7 +2,7 @@
 
 ## 1. 从初始状态枚举服务
 
-以下命令在 AttackBox 攻击沙箱中执行。将 \`TARGET_IP\` 替换为当前实例的靶机 IP：
+以下命令在 AttackBox 攻击沙箱中执行。将 `TARGET_IP` 替换为当前实例的靶机 IP：
 
 ~~~bash
 $ TARGET_IP=10.10.10.10
@@ -28,7 +28,7 @@ SNMPv2-MIB::sysContact.0 = STRING: operations@underpass.test
 SNMPv2-MIB::sysName.0 = STRING: UnDerPass.internal is the only daloRADIUS server in the basin!
 ~~~
 
-\`sysName\` 指向 daloRADIUS。SNMP 在这里不是登录入口，而是帮助我们确定需要继续调查的业务应用。
+`sysName` 指向 daloRADIUS。SNMP 在这里不是登录入口，而是帮助我们确定需要继续调查的业务应用。
 
 ## 2. 发现并访问 daloRADIUS
 
@@ -80,13 +80,13 @@ $ curl -sS -b cookies.txt "$BASE/mng-list-all.php" -o users.html
 $ grep -oE '.{0,120}svcMosh.{0,300}' users.html
 ~~~
 
-用户列表包含 \`svcMosh\`，其 \`MD5-Password\` 字段显示一个 32 位十六进制摘要：
+用户列表包含 `svcMosh`，其 `MD5-Password` 字段显示一个 32 位十六进制摘要：
 
 ~~~text
 412DD4759978ACFCC81DEAB01B382403
 ~~~
 
-这条记录是 RADIUS 用户信息。它与刚才使用的 daloRADIUS Operator 账户不同，不能直接把 \`administrator\` 当作 Linux 登录用户。
+这条记录是 RADIUS 用户信息。它与刚才使用的 daloRADIUS Operator 账户不同，不能直接把 `administrator` 当作 Linux 登录用户。
 
 ## 4. 离线恢复口令
 
@@ -116,11 +116,11 @@ $ cat /home/svcMosh/user.txt
 TTP{...}
 ~~~
 
-\`TTP{...}\` 是当前实例的 User Flag 占位符。提交时使用本次靶机实际返回的完整值。
+`TTP{...}` 是当前实例的 User Flag 占位符。提交时使用本次靶机实际返回的完整值。
 
 ## 6. 关键原理与修复
 
-SNMPv2c 的 community string 类似共享口令；如果使用公开的默认值 \`public\` 并允许任意来源读取，攻击者可能从系统描述、联系信息和名称字段获得内部业务线索。生产环境应限制 SNMP 来源、使用 SNMPv3，并只暴露必要的 OID。
+SNMPv2c 的 community string 类似共享口令；如果使用公开的默认值 `public` 并允许任意来源读取，攻击者可能从系统描述、联系信息和名称字段获得内部业务线索。生产环境应限制 SNMP 来源、使用 SNMPv3，并只暴露必要的 OID。
 
 daloRADIUS 的 Operator 默认账户不应在部署后继续保留。RADIUS 用户密码若以可离线验证的 MD5 摘要形式存储，弱口令可能被字典攻击恢复。应使用高熵凭据，并避免在多个身份体系之间复用口令。
 
