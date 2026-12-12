@@ -3,7 +3,7 @@ category: Web Security
 tags:
   - Command Injection
 summary: 检查公开网站及其后台维护功能的执行边界。
-level: hard
+level: easy
 lab: shocker
 ---
 
@@ -45,7 +45,7 @@ hint: |
 ~~~
 
 ~~~quiz
-title: CGI Environment
+title: CGI User Access
 kind: flag
 prompt: |
   提交从目标普通用户权限边界取得的完整 User Flag。
