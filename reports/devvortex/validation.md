@@ -74,3 +74,8 @@ This source/content check is part of the repository task, not an additional sign
 ## Latest-main synchronization rerun
 
 After synchronizing the review branch with main `9dceb11c3cf5fbd8d1b4a2720e09d483dbd32539`, the dedicated Devvortex E2E was rerun on merge commit `27862e60a36bf8d18656698dbd2dd2a0127673ca` and completed successfully: [workflow run #48986834470](https://github.com/10010100111000/AttackBoxModule/actions/runs/48986834470). The intervening main changes were limited to Active Directory book text and SVG diagrams; no Devvortex runtime source was changed by the synchronization.
+
+
+## Automated acceptance-policy synchronization
+
+The branch now includes the current main snapshot `d69686098922beaf6b1acba47a2defcbcb2e3f4f`; compare reports `behind_by: 0`. The curriculum validator no longer checks any manual reviewer/status fields, and the catalog no longer contains `manual_validation`. The post-sync curriculum CI passed: [#48989964866](https://github.com/10010100111000/AttackBoxModule/actions/runs/48989964866). The dedicated Devvortex E2E was queued on merge commit `eca316a62b54c1dedf3b1a46bbb4199cd98071ba`: [#48989964868](https://github.com/10010100111000/AttackBoxModule/actions/runs/48989964868).
