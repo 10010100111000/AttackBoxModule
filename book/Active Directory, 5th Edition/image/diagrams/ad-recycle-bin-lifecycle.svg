@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="660" viewBox="0 0 1160 660" role="img" aria-labelledby="title desc">
+<title id="title">Active Directory 对象删除后的两种生命周期</title>
+<desc id="desc">未启用回收站时对象成为 Tombstone；启用回收站时先成为 Deleted Object，可在保留期内恢复，之后转为 Recycled Object，最后垃圾回收。</desc>
+<defs><marker id="arr" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#52667a"/></marker></defs>
+<rect width="1160" height="660" rx="18" fill="#fff"/>
+<g font-family="'Noto Sans CJK SC','Microsoft YaHei',Arial,sans-serif" fill="#182b3d">
+<text x="34" y="42" font-size="27" font-weight="700">删除对象后，AD 不会马上把它从数据库中清掉</text>
+<text x="34" y="72" font-size="17" fill="#52667a">保留删除记录，是为了让删除状态有时间复制到其他域控制器。</text>
+<path d="M34 92H1126" stroke="#dce5ed" stroke-width="2"/>
+<!-- lane 1 -->
+<rect x="30" y="112" width="1100" height="174" rx="14" fill="#f7fafc" stroke="#8b9eaf" stroke-width="1.5"/>
+<text x="52" y="145" font-size="20" font-weight="700">A. 没有启用 Recycle Bin</text>
+<rect x="52" y="164" width="205" height="86" rx="10" fill="#e8f0f8" stroke="#557ca5" stroke-width="2"/>
+<text x="154" y="197" text-anchor="middle" font-size="20" font-weight="700">活动对象</text><text x="154" y="226" text-anchor="middle" font-size="16">正常存在于目录</text>
+<path d="M257 207H316" stroke="#52667a" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="318" y="164" width="330" height="86" rx="10" fill="#fff3dc" stroke="#a97730" stroke-width="2"/>
+<text x="483" y="197" text-anchor="middle" font-size="20" font-weight="700">Tombstone（墓碑）</text><text x="483" y="226" text-anchor="middle" font-size="16">大部分原始属性已被移除</text>
+<path d="M648 207H707" stroke="#52667a" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="709" y="164" width="390" height="86" rx="10" fill="#f8e8e8" stroke="#a65b5b" stroke-width="2"/>
+<text x="904" y="197" text-anchor="middle" font-size="20" font-weight="700">Garbage Collection（垃圾回收）</text><text x="904" y="226" text-anchor="middle" font-size="16">Tombstone Lifetime 到期后物理清理</text>
+<!-- lane 2 -->
+<rect x="30" y="306" width="1100" height="260" rx="14" fill="#f7fafc" stroke="#8b9eaf" stroke-width="1.5"/>
+<text x="52" y="339" font-size="20" font-weight="700">B. 已启用 Recycle Bin</text>
+<rect x="52" y="358" width="175" height="86" rx="10" fill="#e8f0f8" stroke="#557ca5" stroke-width="2"/>
+<text x="139" y="391" text-anchor="middle" font-size="20" font-weight="700">活动对象</text><text x="139" y="420" text-anchor="middle" font-size="16">正常存在于目录</text>
+<path d="M227 401H264" stroke="#52667a" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="266" y="358" width="235" height="86" rx="10" fill="#e5f2ec" stroke="#398267" stroke-width="2"/>
+<text x="383" y="389" text-anchor="middle" font-size="20" font-weight="700">Deleted Object</text><text x="383" y="416" text-anchor="middle" font-size="16">保留几乎全部原始属性</text><text x="383" y="436" text-anchor="middle" font-size="14" fill="#52667a">isDeleted = TRUE</text>
+<path d="M501 401H538" stroke="#52667a" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="540" y="358" width="235" height="86" rx="10" fill="#fff3dc" stroke="#a97730" stroke-width="2"/>
+<text x="657" y="389" text-anchor="middle" font-size="20" font-weight="700">Recycled Object</text><text x="657" y="416" text-anchor="middle" font-size="16">大部分原始属性已清理</text><text x="657" y="436" text-anchor="middle" font-size="14" fill="#52667a">isRecycled = TRUE</text>
+<path d="M775 401H812" stroke="#52667a" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="814" y="358" width="285" height="86" rx="10" fill="#f8e8e8" stroke="#a65b5b" stroke-width="2"/>
+<text x="956" y="389" text-anchor="middle" font-size="20" font-weight="700">Garbage Collection</text><text x="956" y="416" text-anchor="middle" font-size="16">Tombstone Lifetime 到期后清理</text>
+<!-- restore branch -->
+<path d="M383 444V486" stroke="#398267" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="266" y="488" width="235" height="58" rx="10" fill="#e5f2ec" stroke="#398267" stroke-width="2"/>
+<text x="383" y="513" text-anchor="middle" font-size="18" font-weight="700">Restore-ADObject</text><text x="383" y="535" text-anchor="middle" font-size="15">仅在此阶段走回收站恢复</text>
+<text x="657" y="508" text-anchor="middle" font-size="16" fill="#a97730">进入此阶段后，</text><text x="657" y="531" text-anchor="middle" font-size="16" fill="#a97730">不能再用普通回收站恢复</text>
+<!-- footer -->
+<rect x="30" y="584" width="1100" height="54" rx="10" fill="#e8f0f8" stroke="#557ca5" stroke-width="1.5"/>
+<text x="580" y="607" text-anchor="middle" font-size="17" font-weight="700">记住这两个计时器</text>
+<text x="580" y="629" text-anchor="middle" font-size="16">Deleted Object Lifetime：Deleted → Recycled　　|　　tombstoneLifetime：Tombstone / Recycled → 清理</text>
+</g></svg>
