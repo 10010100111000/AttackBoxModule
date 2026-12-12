@@ -50,3 +50,10 @@
 - 重新读取历史 [E2E #46171387248 的 Job 日志](https://github.com/10010100111000/AttackBoxModule/actions/runs/46171387248/job/141060364214)，核实五项真实网络断言：正常业务及 CGI、真实执行身份、精确 User Flag、真实 sudo 授权、精确 Root Flag。历史镜像大小 17,181,401 bytes；当次内存 3.699 MiB / 96 MiB，7 个进程。这些仅为历史测量结果，不是当前提交的运行数据。
 - 本轮题解明确区分正常响应、解释器边界、身份、管理授权列表和最终文件访问验证；避免把 HTTP 500、沙箱身份、已有 SSH 会话或管理者直接读取文件误当成玩家完成目标。三个 Writeup 均保留必要前置内容，Root 专项不要求提交 User Flag，综合题在自身文档内承接两个目标。
 - 本轮未重写现有操作型利用请求或提权 Payload；完整可操作步骤仍需补齐，历史 E2E 不替代三道 Challenge 的逐项人工验收。核心实现、题面、Quiz、Flag、发布数据及既有测试保持不变，未执行新的完整 E2E。
+
+## 公开题解参考与交付范围（用户确认）
+
+- 用户确认已有公开 Writeup 可以作为题解依据，无需重复研究或将新实测作为仅文档复审的阻塞项。本次参考 [Hackethical 的 Shocker Writeup](https://writeups.hackethical.be/writeups/shocker/)（2025-11-21 发布；搜索索引和正文缓存的更新日期不一致，不断言绝对最新）及 [D23R 的 Shocker Walkthrough](https://dua2z3rr.github.io/posts/Shocker-Walkthrough/)（2025-10-22 发布）。两份资料的主路径均为 CGI 发现、Shellshock、shelly、sudo Perl 与 root 验证。来源记录在内部报告，并按用户本轮允许公开题解参考的要求，在三个 Writeup 末尾增加独立博客的参考链接和对应阅读范围；不加入原平台域名、原题地址、旧版本终端输出或 Flag。
+- 当前 TTP 环境与原题存在区别：Alpine、独立构建的 Bash 4.3、UID 1001，以及现有 E2E 采用直接 HTTP 请求验证身份和 Flag，不依赖反向连接。现有 [attack_path.py](../../labs/shocker/tests/attack_path.py) 和历史成功 [E2E #46171387248](https://github.com/10010100111000/AttackBoxModule/actions/runs/46171387248) 是本环境的操作型实现参考。三份玩家题解按实际路径解释目标与结果，没有新增利用脚本或修改测试。
+- 提交 1f3ef3aa479b467f0b0e46a2b79a071d514c6013 的 [push 内容检查 #48919622063](https://github.com/10010100111000/AttackBoxModule/actions/runs/48919622063)、[PR 内容检查 #48919627650](https://github.com/10010100111000/AttackBoxModule/actions/runs/48919627650) 和 [工程工作流 #48919627813](https://github.com/10010100111000/AttackBoxModule/actions/runs/48919627813) 均已完成且为 success。
+- 依用户确认，公开操作型参考与既有网络 E2E 可作为详细操作的参考，不要求重新制作一套利用程序或重跑 E2E。独立题解的正文已按目标整理，具体操作以文末公开题解和仓库现有测试为参考，不重复复制全部利用请求；本次按用户接受公开操作参考的范围完成文档交付，不将重复编写利用示例作为复审阻塞项。人工验收状态保持 not_reviewed。此次仅修改三份 Writeup 与内部记录。
