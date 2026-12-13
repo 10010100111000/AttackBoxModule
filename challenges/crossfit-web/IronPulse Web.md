@@ -18,10 +18,10 @@ IronPulse Performance Club 正在整理会员网站的安全问题。公开页�
 如实验环境未自动解析该域名，请将它映射到靶机 IP。
 
 ~~~quiz
-title: 网站服务账户
+title: IronPulse 网站运行账户
 kind: flag
 prompt: |
-  提交通过 IronPulse 网站业务流程取得的完整 Flag。
+  请提交俱乐部网站服务账户持有的完整 Flag。
 answer: "TTP{de2cdyy2sj5wop4g}"
 match: trim
 ~~~
