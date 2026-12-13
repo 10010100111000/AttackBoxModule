@@ -11,10 +11,10 @@ lab: soulmate
 Soulmate 将业务服务和个人账户分开管理。请核对普通主机账户的访问范围，提交 User Flag。
 
 ~~~quiz
-title: 获取主机普通用户的 Flag
+title: 社区主机的普通用户
 kind: flag
 prompt: |
-  提交主机普通用户阶段对应的完整 Flag。
+  请提交 Soulmate 主机上普通用户个人账户持有的完整 User Flag。
 answer: "TTP{bajia2thwfgp473x}"
 match: trim
 hint: 比较业务身份与主机账户的访问条件。
