@@ -18,7 +18,6 @@ VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 CHALLENGES = {
     "web": (ROOT / "challenges/health-web/HTTP Monitoring.md", ["web"]),
-    "user": (ROOT / "challenges/health-user/SSH Access.md", ["web", "user"]),
     "root": (ROOT / "challenges/health-root/Root Access.md", ["web", "user", "root"]),
 }
 
@@ -104,7 +103,7 @@ def main() -> None:
     for _stage, (challenge_path, names) in CHALLENGES.items():
         sync_answers(challenge_path, [flags[name] for name in names], args.check)
 
-    print(f"Health release {version}: {action}; three image seeds and all cumulative Challenge answers synchronized")
+    print(f"Health release {version}: {action}; three image seeds and both retained Challenge answer sets synchronized")
     print("Flag values are intentionally not printed.")
 
 
