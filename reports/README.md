@@ -1,31 +1,9 @@
-# Internal Lab Reports
+# Optional Technical Notes
 
-本目录是 AttackBoxModule 的**内部资料区**，用于保存单台 Lab 的研究、实现和验证记录。它不属于 AttackBox 内容导入目录，不会作为玩家 Challenge 发布。
+reports/ is not a required deliverable for every Lab.
 
-## 目录结构
+Use this directory only when a technical finding has lasting reuse value and cannot be recorded clearly in labs/<slug>/README.md or catalog/web-curriculum.json. Do not create routine research.md, implementation.md, validation.md, review.md, audit logs, or progress reports.
 
-每台 Lab 使用独立子目录：
+Operational facts belong in the Lab README. Lab status, skill mapping, CI evidence, and outstanding scope belong in catalog/web-curriculum.json. Player-facing Challenge content and Writeups belong in challenges/.
 
-`reports/<lab-slug>/`
-
-建议文件：
-
-- `research.md`：原题研究、第三方 Writeup 分析、来源与版本核对、漏洞条件和复现可行性。
-- `implementation.md`：本仓库的实现方案、组件复用/重建范围、业务差异、Flag 设计和技术决策。
-- `validation.md`：正常业务、浏览器检查、构建/启动、真实玩家侧 E2E、Flag 一致性、CI 链接和未验证项。
-- 其他内部记录：可按需要增加，但必须留在该 Lab 的 reports 子目录中。
-
-## 强制边界
-
-1. Lab 专属研究报告、实现报告、源码审计、测试报告和验收报告只放在本目录。
-2. 不得将报告放进 `challenges/`，不得将报告内容合并进 Challenge 正文或 Challenge Writeup。
-3. Challenge 目录必须有玩家可见的正文和对应的 `writeup.md`；Writeup 是教学内容，不属于内部报告。
-4. `labs/<slug>/README.md` 只保留简明运行与维护事实；`labs/<slug>/writeup.md` 可选，保存整机级中文 Walkthrough 或第三方参考资料。
-5. 报告中可以链接 GitHub PR、CI、源码和外部参考，但不得把未经验证的推测写成事实，也不得将 CI 工程检查冒充玩家侧真实利用。
-
-## 与其他目录的区别
-
-- `docs/`：全局规范、课程设计、分类词表和跨 Lab 的通用资料。
-- `reports/`：单台 Lab 的内部研究、实现和验收报告。
-- `labs/`：靶机源码、运行说明、配置与可选的整机级 Writeup。
-- `challenges/`：AttackBox 前端会导入的玩家可见 Challenge 正文和对应专项 Writeup。
+Keep reports concise, evidence-backed, and free of duplicated status information.

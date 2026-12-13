@@ -6,7 +6,7 @@
 
 - `labs/<lab-slug>/README.md`：靶机运行与维护所需的简明事实，例如组件版本、端口、启动方式、环境变量、Flag 初始化方式和运行限制。
 - `labs/<lab-slug>/writeup.md`：可选的 Lab 级整机 Writeup/概览或第三方参考链接；优先提供中文内容。它不替代每道 Challenge 的独立 Writeup。
-- `reports/<lab-slug>/`：内部专用目录，保存研究报告、实现报告、源码审计、测试/验收报告和内部技术记录。
+- `reports/<lab-slug>/`：可选技术资料目录；仅保存有长期复用价值且无法合理放入 Lab README/catalog 的独特研究，不作为每台 Lab 的必需交付，不存放例行审查报告。
 - `challenges/<challenge-slug>/<自定义挑战名称>.md`：玩家可见的 Challenge 正文，直接位于 `challenges/` 下。
 - **`challenges/<challenge-slug>/writeup.md`：每道 Challenge 必须提供的独立玩家可见 Writeup。** 必须针对当前 Challenge，从靶机初始状态讲清到达本题目标的完整路径；不得由 Lab 级 Writeup 自动截取，也不得依赖其他 Challenge 的完成状态。
 - Challenge 目录不得放置研究报告、实现报告、源码审计或测试/验收报告。Challenge Writeup 是教学内容，不属于内部报告。
@@ -58,6 +58,11 @@ Quiz 必须处于 Challenge 正文顶层并正确闭合，不得嵌套在代码�
 - 不得使用“字符串拼接”“权限过高”“输入未过滤”“后端处理不安全”等主观或模糊的中文描述作为标准答案；也不得询问“采用了哪种不安全方式”“这说明什么”等需要玩家猜测作者意图的问题。
 - 技术概念必须采用权威资料中通用的英文标准名称，并且有玩家可见的行为证据支持；不得只依赖不可访问的源码、Dockerfile 或内部报告。
 - 每个答案必须客观、唯一、简短、可自动匹配。若无法给出精确可观察值或唯一标准术语，就删除该 Question，不要为了数量凑题。
+
+
+## 内容质量规范
+
+本文件只定义平台导入路径、YAML/Quiz 字段和解析格式。玩家可见语言、Summary、正文、入口、Question、Hint、Flag、Tag 与 Writeup 的内容质量，统一以 [CHALLENGE_AUTHORING.md](CHALLENGE_AUTHORING.md) 为准；不得在本文件复制维护第二套文案规则。
 
 ## 发布前校验
 
