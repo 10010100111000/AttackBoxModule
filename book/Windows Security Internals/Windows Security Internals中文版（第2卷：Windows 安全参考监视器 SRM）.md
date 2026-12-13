@@ -5704,7 +5704,9 @@ Status               Privileges                 GrantedAccess
 
 然后，我们将所需访问权限更改为仅 `WriteOwner` 访问权限 ❹。根据限制性安全描述符，只有安全描述符的所有者（设置为 *SYSTEM* 用户）应获得此访问权限。当我们重新运行访问检查时，得到 `STATUS_ACCESS_DENIED` 且未授予任何访问权限 ❺。
 
-为了展示如何绕过这些限制，我们查询调用者的链接令牌 ❻。如 第 4 章 所述，UAC 使用链接令牌来暴露完整的管理员令牌。除非你以拆分令牌管理员身份运行脚本，否则此命令将无法工作。然而，我们可以在链接令牌上启用 `SeTakeOwnershipPrivilege` 特权 ❼，这应能绕过 `WriteOwner` 的所有者检查。访问检查现在应返回 `STATUS_SUCCESS` 并授予所需访问权限 ❽。`Privileges` 列显示 `SeTakeOwnershipPrivilege` 被用于授予访问权限。
+为了说明特权检查如何影响访问结果，我们查询调用者的链接令牌 ❻。如第 4 章所述，UAC 会为拆分令牌管理员关联一个受限令牌和一个完整管理员令牌。只有当前账户确实是拆分令牌管理员，并且当前上下文有权查询该链接令牌时，`Get-NtToken -Linked` 才能取得完整令牌；普通标准用户不会因此获得一个管理员令牌。
+
+接着，我们只在这个链接令牌对象上启用 `SeTakeOwnershipPrivilege` ❼，再把该令牌显式传给 `Get-PSGrantedAccess`。这会改变本次模拟访问检查所使用的令牌，并让特权检查满足 `WriteOwner`；它不会提升当前 PowerShell 进程，也不会修改当前进程的主令牌。访问检查因此返回 `STATUS_SUCCESS` 并授予所需访问权限 ❽。`Privileges` 列显示 `SeTakeOwnershipPrivilege` 被用于满足该访问位。
 
 如前所述，建议在调试器中运行此脚本并单步进入 `Get-PSGrantedAccess`，以跟随访问检查过程，从而更好地理解它。我还建议尝试在安全描述符中使用不同的值组合。
 
@@ -5758,7 +5760,7 @@ SyncRootManagerRegistryUpdateEvent Event       QueryState, ModifyState, ...
 
 *代码清单 7-34：枚举对象并获取其授予访问权限*
 
-在此修改版的脚本中（基于 代码清单 6-37 创建），我们不再仅仅检查所有者 SID，而是调用带有安全描述符的 `Get-NtGrantedAccess` ❶。这应能检索调用者的授予访问权限。另一种策略是检查任何模拟令牌在标识级别（Identification level）的授予访问权限，并在句柄上具有 `Query` 访问权限，然后将其作为 `Token` 参数传递。在下一章中，我们将探讨一种更简单的方法来进行大规模访问检查，而无需编写自己的脚本。
+在此修改版的脚本中（基于 代码清单 6-37 创建），我们不再仅仅检查所有者 SID，而是调用带有安全描述符的 `Get-NtGrantedAccess` ❶。这应能检索调用者的授予访问权限。另一种策略是使用处于标识级别（Identification level）的模拟令牌进行授权计算，并确保令牌句柄具有 `Query` 访问权限，再将其作为 `Token` 参数传递。标识级别令牌可以用于查询身份并执行访问检查，但不能像 `Impersonation` 级别令牌那样让线程真正以客户端身份访问资源。不要把“能够计算该身份的访问权限”误解为“当前线程已经模拟了该用户”。在下一章中，我们将探讨一种更简单的方法来进行大规模访问检查，而无需编写自己的脚本。
 
 ### 总结
 
@@ -5774,7 +5776,7 @@ SyncRootManagerRegistryUpdateEvent Event       QueryState, ModifyState, ...
 
 ### 遍历检查
 
-在访问层级资源集（如对象目录树）时，用户必须遍历层级结构直至到达目标资源。对于层级中的每个目录或容器，系统都会执行一次访问检查，以确定调用者是否可以继续进入下一个容器。此检查称为*遍历检查*，每当代码在I/O管理器或对象管理器中查找路径时都会执行。例如，图8-1展示了使用路径*ABC\QRS\XYZ\OBJ*访问OMNS对象所需的遍历检查。
+在访问层级资源集（如对象目录树）时，用户必须沿路径遍历父目录或容器，才能到达目标资源。系统可能会对路径中的每个父容器执行遍历检查，以确认调用者是否有权继续向下查找。此检查称为*遍历检查*。它与目标对象自身的访问检查是两个不同阶段：能够穿过父目录，不代表可以列出该目录内容；能够到达目标对象，也不代表已经获得读取或修改目标对象的权限。图 8-1 展示了使用路径 *ABC\QRS\XYZ\OBJ* 访问 OMNS 对象时涉及的遍历检查。
 
 ![img](./image/02.PART%20II%20THE%20WINDOWS%20SECURITY%20REFERENCE%20MONITOR/Figure8-1.webp)
 
@@ -5788,11 +5790,27 @@ SyncRootManagerRegistryUpdateEvent Event       QueryState, ModifyState, ...
 
 即使调用者能通过*XYZ*和*OBJ*的访问检查，由于*QRS*现在通过遍历检查拒绝访问，他们也无法再通过*ABC\QRS\XYZ\OBJ*路径访问*OBJ*。
 
-如果任何父容器拒绝遍历访问，遍历检查将阻止用户访问其资源。这是出乎意料的行为——为什么用户不能访问自己的资源？这也带来了性能问题。如果用户必须访问每个父容器才能访问其文件，那么内核必须花费时间和精力对每个容器执行访问检查，而安全方面真正重要的只是用户是否有权访问他们想要打开的资源。
+如果任何父容器拒绝遍历访问，路径查找就会在该处失败，即使目标对象自己的 DACL 允许访问也是如此。这容易让人误以为“没有权限查看父目录，就一定不能访问其子对象”；但遍历权限与列出目录内容是不同的权限。Windows 通过 §SeChangeNotifyPrivilege§ 为常见场景提供了跳过遍历检查的机制，从而减少逐级检查的开销，同时仍然保留对目标对象本身的访问控制。
+
+#### 补充原理：遍历、列目录与访问目标
+
+对目录而言，以下权限需要区分：
+
+| 权限 | 作用 |
+| --- | --- |
+| `FILE_TRAVERSE` | 允许沿目录路径继续访问下级对象 |
+| `FILE_LIST_DIRECTORY` | 允许列出目录中的条目 |
+| `FILE_READ_DATA` | 对文件而言，允许读取文件数据 |
+
+`SeChangeNotifyPrivilege` 允许系统跳过适用的遍历访问检查，但不会自动授予 `FILE_LIST_DIRECTORY`、`FILE_READ_DATA` 或写入权限。即使调用者可以穿过一个目录，也不代表它能枚举目录内容；即使能够到达文件，仍须通过文件对象自身的访问检查。
+
+![遍历检查与 SeChangeNotifyPrivilege](./image/diagrams/traverse-check-flow.svg)
+
+*补充示意图：未启用该特权时，路径中的父目录需要满足遍历检查；启用后可跳过这些检查，但目标对象的访问检查仍然执行。*
 
 #### SeChangeNotifyPrivilege特权
 
-为了使遍历检查行为更接近您的预期，并减少性能影响，SRM定义了SeChangeNotifyPrivilege特权，几乎所有令牌对象默认都启用了此特权。当此特权启用时，系统会完全跳过遍历检查，允许用户访问原本会被不可访问的父容器阻止的资源。在代码清单 8-1中，我们使用OMNS目录对象验证该特权的行为。
+`SeChangeNotifyPrivilege`（Bypass traverse checking）是一项安全特权。Windows 默认将它授予并启用给普通用户和许多服务账户；启用后，系统会跳过适用的遍历访问检查，使调用者可以穿过自己没有目录遍历权限的父目录。它**不会**授予列出目录内容或读取、写入目标文件的权限。该特权也与接收文件或目录变更通知有关。Microsoft 的用户权利文档重点说明了 NTFS 和注册表路径遍历；本节继续使用 OMNS 目录对象作为实验示例，具体行为仍应结合对应资源管理器理解。
 
 
 
@@ -5849,7 +5867,7 @@ function Get-FastTraverseCheck {
     }
     $sid = Get-Ntsid -KnownSid World
     foreach($ace in $SecurityDescriptor.Dacl) {
-      ❹ if ($ace.IsInheritedOnly -or !$ace.IsAccessGranted($AccessMask)) {
+      ❹ if ($ace.IsInheritOnly -or !$ace.IsAccessGranted($AccessMask)) {
             continue
         }
       ❺ if ($ace.IsDeniedAce) {
@@ -5864,7 +5882,9 @@ function Get-FastTraverseCheck {
 ```
 
 
-*代码清单 8-2：SeFastTraverseCheck的PowerShell实现*
+*代码清单 8-2：SeFastTraverseCheck 的 PowerShell 重建示例*
+
+**实现细节提示：** `SeFastTraverseCheck` 是对内核快速遍历路径的研究性重建，不是供应用程序调用的公开 API。示例中的 ACE 属性名已按 NtCoreLib 实际类型更正为 `IsInheritOnly`。快速路径属于实现细节，可能随 Windows 版本和资源管理器变化；不要把这段 PowerShell 代码当作跨版本安全策略的完整规范。
 
 首先，我们定义函数所需的三个参数：令牌的标志、目录对象的安全描述符，以及要检查的遍历访问权限❶。我们指定访问权限是因为对象管理器和I/O管理器对目录和文件对象使用此函数，而遍历访问权限的值在这两种对象类型之间有所不同；将访问权限作为参数指定，使得检查函数能够处理这两种情况。
 
@@ -5891,9 +5911,13 @@ Limited
 
 ### 句柄复制访问检查
 
-系统在创建或打开返回句柄的内核资源时，始终会执行访问检查。但当该句柄被复制时情况又如何呢？在最简单的情况下，如果新句柄与原始句柄具有相同的授予访问掩码，系统将不会执行任何检查。同样，如果降低授予访问掩码的部分权限，也不会触发额外的访问检查。然而，如果你想为复制的句柄增加额外的访问权限，内核将从对象中查询安全描述符，并执行新的访问检查以决定是否允许该访问。
+系统在创建或打开返回句柄的内核资源时，通常会执行访问检查。句柄复制则需要区分新句柄请求的权限是否超过源句柄已有的授予权限：复制相同权限，或只减少权限，通常不需要重新授予更多访问；如果请求增加权限，内核就需要依据对象的安全描述符执行新的访问检查。换句话说，**复制句柄不会自动把源进程的全部身份权限带给目标进程，也不会自动允许提升句柄权限。**
 
-当你复制句柄时，必须同时指定源进程和目标进程的句柄，并且访问检查是在目标进程的上下文中进行的。这意味着访问检查考虑的是目标进程的主令牌，而非源进程的令牌。如果特权进程尝试将句柄复制到权限较低的进程并附带额外访问权限，这可能会成为问题。此类操作将因拒绝访问而失败。
+![句柄复制时的访问检查](./image/diagrams/handle-duplication-access-check.svg)
+
+*补充示意图：相同权限或降低权限通常直接复制；请求高于源句柄的权限时，需要额外访问检查。目标进程句柄表与调用线程的有效安全上下文都可能影响结果。*
+
+复制操作需要对源进程和目标进程的句柄表进行访问，并将新句柄写入目标进程的句柄表。对于需要重新执行的访问检查，不能简单地认为系统总是使用源进程的令牌；通常要考虑目标进程的安全上下文。不过，调用线程如果正在模拟客户端，捕获到的模拟令牌也可能参与检查，因此具体结果还取决于调用线程的有效主体上下文。不要把“复制到哪个进程”与“访问检查使用哪个令牌”视为完全相同的问题。
 
 代码清单 8-4 演示了这种句柄复制访问检查行为。
 
@@ -5928,7 +5952,9 @@ A process has requested access to an object, ...
 
 接下来，我们仅请求`ModifyState`访问权限❸。由于Mutant的DACL为空，在访问检查期间不会授予此访问权限，而我们在新句柄上获得了`ModifyState`，因此我们知道没有执行访问检查。最后，我们尝试通过请求`GenericAll`访问权限来增加我们的访问权限❹。由于我们请求的访问权限高于句柄当前拥有的权限，现在必须执行访问检查。此检查导致拒绝访问错误。
 
-如果在创建Mutant时未设置安全描述符，则对象将没有关联的安全属性，最后一次检查将成功，授予完全访问权限。如第2章所述，在将未命名句柄复制到权限较低的进程时，如果降低访问权限，需要格外小心；目标进程可能能够将句柄重新复制为具有更多访问权限的句柄。在代码清单 8-5中，我们测试`NtDuplicateObject`的`NoRightsUpgrade`标志，以了解它如何影响句柄复制访问检查。
+如果在创建 Mutant 时未设置安全描述符，对象可能使用默认安全属性，因此最后一次检查可能成功并授予更高访问权限。跨进程传递未命名句柄时，必须注意目标进程能否再次复制并请求更多权限。代码清单 8-5 测试 `NoRightsUpgrade` 选项：它会阻止复制操作将新句柄提升到高于源句柄的访问权限。
+
+**版本与接口提示：** `NoRightsUpgrade` 是 NtObjectManager/NtCoreLib 暴露的 Native API 复制选项，不属于 Win32 `DuplicateHandle` 文档列出的标准选项。Microsoft 对外文档列出的常见选项包括 `DUPLICATE_SAME_ACCESS`、`DUPLICATE_CLOSE_SOURCE` 等；使用 `NoRightsUpgrade` 时应将其视为特定 Native API 实现能力，而不是通用 Win32 参数。
 
 
 
@@ -5970,7 +5996,7 @@ A process has requested access to an object, ...
 
 自Windows 8起，微软一直致力于通过规避沙箱令牌限制来增强系统安全性。这对于处理来自互联网不可信内容的软件（如网页浏览器和文档阅读器）尤为重要。
 
-内核实现了两个API，通过访问检查来确定调用者是否处于沙箱中：`ExIsRestrictedCaller`（Windows 8引入）和`RtlIsSandboxToken`（Windows 10引入）。这两个API产生的结果相同；区别在于`ExIsRestrictedCaller`检查调用者的令牌，而`RtlIsSandboxToken`检查指定的令牌对象，该对象不一定是调用者的。
+内核实现了两个用于判断调用者是否处于沙箱中的机制：`ExIsRestrictedCaller`（Windows 8 引入）和 `RtlIsSandboxToken`（Windows 10 引入）。两者的判断目标相近：前者检查当前调用者，后者检查显式提供的令牌对象，该令牌不一定属于当前调用者。需要注意，`ExIsRestrictedCaller` 是内核内部例程，`RtlIsSandboxToken` 虽然可从 NTDLL 中找到导出，但并不是面向普通应用开发者的稳定 Win32 公共 API。这里介绍它们是为了理解内核如何识别沙箱令牌，不建议业务程序依赖这些内部接口。
 
 在内部，这些API对令牌执行访问检查，仅当令牌不在沙箱中时才授予访问权限。代码清单 8-6展示了在PowerShell中重新实现此访问检查的过程。
 
@@ -6010,13 +6036,15 @@ STATUS_ACCESS_DENIED None           NONE
 
 在幕后，内核API调用`SeAccessCheck` API，如果调用者具有标识级模拟令牌，该API将返回错误。因此，即使代码清单 8-6中的实现可能表明相反，内核也会将某些模拟令牌视为沙箱令牌。
 
-当任一API指示调用者处于沙箱中时，内核会改变其行为，执行以下操作：
+当这些机制判断调用者处于沙箱中时，内核会对若干信息查询和对象操作施加额外限制或过滤。相关行为包括：
 
-- 仅列出可直接访问的进程和线程。
-- 阻止访问已加载的内核模块。
-- 枚举打开的句柄及其内核对象地址。
-- 创建任意文件和对象管理器符号链接。
-- 创建具有更多访问权限的新受限令牌。
+- 进程和线程枚举只返回调用者能够直接访问的对象。
+- 限制对已加载内核模块信息的访问。
+- 限制枚举打开的句柄及其内核对象地址，减少内核地址信息泄露。
+- 限制创建任意文件和对象管理器符号链接等可能影响系统命名空间的操作。
+- 限制创建权限高于当前沙箱的新受限令牌。
+
+这些是内核针对沙箱调用者实施的限制，不是授予沙箱进程的额外能力。具体限制及其覆盖范围可能随 Windows 版本和调用路径变化。
 
 例如，在代码清单 8-7中，我们在模拟低完整性级别令牌时查询句柄，但被拒绝访问。
 
@@ -6034,7 +6062,7 @@ A process has requested access to an object, ...
 
 *代码清单 8-7：模拟低完整性级别令牌时查询句柄信息*
 
-虽然只有内核模式代码可以访问`ExIsRestrictedCaller`，但您可以在用户模式下访问`RtlIsSandboxToken`，因为它也在*NTDLL*中导出。这允许您使用令牌句柄查询内核，以了解内核是否认为它是沙箱令牌。`RtlIsSandboxToken` API将其结果暴露在令牌对象的`IsSandbox`属性中，如代码清单 8-8所示。
+虽然只有内核模式代码可以访问 `ExIsRestrictedCaller`，但用户模式可以通过 NTDLL 中的 `RtlIsSandboxToken` 导出查询指定令牌是否被内核视为沙箱令牌。请记住，这仍然是内部接口；本书中的 `IsSandbox` 属性是 NtObjectManager 对该查询的封装，并不意味着 Microsoft 承诺该接口在所有 Windows 版本中保持稳定。`RtlIsSandboxToken` API将其结果暴露在令牌对象的`IsSandbox`属性中，如代码清单 8-8所示。
 
 
 
@@ -6273,6 +6301,8 @@ Out-Host
 接下来，我们探讨了如何使用访问检查来确定调用者的令牌是否被沙箱化。内核这样做是为了限制对信息或某些操作的访问，从而使利用特定类别的安全漏洞变得更加困难。最后，我们看到了如何使用 `Get-Accessible` 命令自动化对各种资源类型的访问检查。我们研究了所有命令共有的基本参数，以及如何使用它们来枚举可访问的命名内核对象。
 
 这就是我们对访问检查过程的全部探讨。在下一章中，我们将介绍 SRM 的最后一项职责：安全审计。
+
+参考：[Privilege Constants – SeChangeNotifyPrivilege](https://learn.microsoft.com/en-us/windows/win32/secauthz/privilege-constants)、[Bypass traverse checking](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/bypass-traverse-checking)、[ZwDuplicateObject](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ntifs/nf-ntifs-zwduplicateobject)、[DuplicateHandle](https://learn.microsoft.com/en-us/windows/win32/api/handleapi/nf-handleapi-duplicatehandle)、[NtCoreLib DuplicateObjectOptions](https://github.com/googleprojectzero/sandbox-attacksurface-analysis-tools/blob/main/NtCoreLib/NtObjectNative.cs)。
 
 ## 9. 安全审计
 
