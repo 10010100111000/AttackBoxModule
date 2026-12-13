@@ -7,8 +7,8 @@ import requests
 from app import app, db, ContactMessage
 
 URL_PATTERN = re.compile(r"https?://[^\s<>\"']+", re.I)
-CONSUMER_BASE = os.environ.get("OOUCH_CONSUMER_BASE", "http://127.0.0.1:5000")
-AUTH_BASE = os.environ.get("OOUCH_AUTH_BASE", "http://127.0.0.1:8000")
+CONSUMER_BASE = os.environ.get("OOUCH_CONSUMER_BASE", "http://consumer.oouch.test:5000")
+AUTH_BASE = os.environ.get("OOUCH_AUTH_BASE", "http://auth.oouch.test:8000")
 USERNAME = os.environ.get("OOUCH_ADMIN_USERNAME", "qtc")
 CONSUMER_PASSWORD = os.environ.get("OOUCH_ADMIN_PASSWORD", "qtc-consumer-password")
 AUTH_PASSWORD = os.environ.get("OOUCH_AUTH_ADMIN_PASSWORD", "qtc-authorization-password")
