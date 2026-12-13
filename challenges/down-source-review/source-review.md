@@ -18,10 +18,10 @@ lab: down
 判断工具能否访问服务器本地资源，通过文件读取找到对应的 File Read Flag。
 
 ~~~quiz
-title: File Read Flag
+title: 网址检测服务读取的文件
 kind: flag
 prompt: |
-  利用公开的 URL 检测功能读取目标上的 File Read Flag。
+  请提交网址检测服务返回的目标文件中的完整 File Read Flag。
 answer: "TTP{ucbewcjjwwqxedu3}"
 match: trim
 hint: 比较正常链接预览与其他输入情况下的业务反馈。

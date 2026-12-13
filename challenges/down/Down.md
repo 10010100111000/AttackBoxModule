@@ -20,40 +20,40 @@ lab: down
 同一台靶机包含四个可单独提交的 Flag。它们对应不同的学习目标，但不采用人为解锁；按自身发现顺序完成即可。
 
 ~~~quiz
-title: 文件读取 (File Read Flag)
+title: 网址检测服务读取的文件
 kind: flag
 prompt: |
-  分析公开的 URL 检测功能，读取目标本地文件并提交对应 Flag。
+  请提交网址检测服务返回的目标文件中的完整 File Read Flag。
 answer: "TTP{ucbewcjjwwqxedu3}"
 match: trim
 hint: 留意链接预览功能如何处理不同的正常业务输入。
 ~~~
 
 ~~~quiz
-title: Web Shell (Web Execution Flag)
+title: 网络诊断服务的运行账户
 kind: flag
 prompt: |
-  进一步调查诊断功能，在 www-data 执行身份下获取 Web 执行阶段 Flag。
+  请提交运行诊断功能的 Web 服务账户持有的完整 Web Execution Flag。
 answer: "TTP{fcrpzxqpqgvqpu33}"
 match: trim
 hint: 比较页面上提供的不同功能及其实际处理结果。
 ~~~
 
 ~~~quiz
-title: SSH 用户 (User Flag)
+title: 监测服务器的普通用户
 kind: flag
 prompt: |
-  调查主机上的本地账户与凭据，完成普通用户 SSH 登录并提交 User Flag。
+  请提交 Down 主机上普通用户个人目录中的完整 User Flag。
 answer: "TTP{6fkqvye4g46znicf}"
 match: trim
 hint: 不要将系统上的每个配置或凭据文件都当作明文。
 ~~~
 
 ~~~quiz
-title: Root 提权 (Root Flag)
+title: 监测服务器的系统管理员
 kind: flag
 prompt: |
-  继续审计已获得用户的系统授权，取得 root 权限并提交 Root Flag。
+  请提交 Down 主机系统管理员持有的完整 Root Flag。
 answer: "TTP{kf6rorl2vavezogv}"
 match: trim
 hint: 登录后检查当前用户被允许执行的管理命令。

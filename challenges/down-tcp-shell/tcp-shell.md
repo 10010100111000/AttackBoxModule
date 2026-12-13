@@ -18,10 +18,10 @@ lab: down
 取得 Web 服务账户的执行权限，提交 Web Execution Flag。
 
 ~~~quiz
-title: Web Execution Flag
+title: 网络诊断服务的运行账户
 kind: flag
 prompt: |
-  利用 TCP 诊断工具的参数处理问题，取得应用服务账户执行阶段 Flag。
+  请提交运行诊断功能的 Web 服务账户持有的完整 Web Execution Flag。
 answer: "TTP{fcrpzxqpqgvqpu33}"
 match: trim
 hint: 留意输入值验证前后是否保持相同的形式。
