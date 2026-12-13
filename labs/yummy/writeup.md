@@ -23,7 +23,7 @@ The disclosed Flask source reveals an RS256 JWT. Its public modulus contains a d
 
 The administrator reservation listing concatenates its sort parameter into an ORDER BY clause. The PyMySQL connection enables multi-statement execution, and the database account has the MySQL FILE privilege. The database is initialized with representative reservation rows and staff-only notes; one note contains the database Flag.
 
-For the Web-only Challenge, use the SQL injection to export the staff note with `SELECT note FROM staff_notes WHERE note_id = 9003 INTO OUTFILE ...`, then retrieve the exported file through the calendar-export Path Traversal. The Web Challenge ends after this database Flag is submitted.
+For the Web-only Challenge, use the SQL injection to export the staff note with `SELECT note FROM staff_notes WHERE note_id = 9003 INTO OUTFILE '/data/web-exports/<unique>.txt'`, then retrieve the exported file through the calendar-export Path Traversal. The Web Challenge ends after this database Flag is submitted.
 
 For the comprehensive Linux Challenge, continue using the same SQL injection and MySQL FILE capability to write a status file and fixer script into the world-writable scheduled-script directory. The database monitor consumes the status file and executes the newest fixer script as the `mysql` service account, establishing the host-side foothold for the QA and local privilege-escalation stages.
 <!-- TTP-WRITEUP:STAGE:END mysql -->
