@@ -25,8 +25,6 @@ prompt: |
   Oouch Consumer 的 OAuth 客户端使用哪一种授权类型？
 answer: "Authorization Code"
 match: trim
-hint: |
-  查看 Authorization 中已注册的 Consumer 应用详情，确认其配置的授权类型。
 ~~~
 
 ~~~quiz
@@ -36,8 +34,6 @@ prompt: |
   哪个 API 路径会返回当前授权用户的 SSH 连接资料？
 answer: "/api/get_ssh/"
 match: trim
-hint: |
-  对比普通用户资料接口与需要返回主机连接信息的资源接口。
 ~~~
 
 ~~~quiz
@@ -47,6 +43,4 @@ prompt: |
   使用从 Authorization 资源接口取得的 SSH 凭据登录 qtc，提交其个人目录中 user.txt 的完整内容。
 answer: "TTP{4d6f8a0c2e5b7d91}"
 match: trim
-hint: |
-  检查 OAuth 访问令牌实际允许读取的资源，以及返回资料中是否包含可用于 SSH 身份验证的内容。
 ~~~
