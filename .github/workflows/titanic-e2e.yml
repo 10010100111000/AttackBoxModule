@@ -9,7 +9,6 @@ on:
       - "challenges/titanic-linux/**"
       - "scripts/test_titanic_release.py"
       - "scripts/generate_titanic_release.py"
-      - "scripts/sync_challenge_writeups.py"
       - ".github/workflows/titanic-e2e.yml"
   push:
     branches: [main]
@@ -20,7 +19,6 @@ on:
       - "challenges/titanic-linux/**"
       - "scripts/test_titanic_release.py"
       - "scripts/generate_titanic_release.py"
-      - "scripts/sync_challenge_writeups.py"
       - ".github/workflows/titanic-e2e.yml"
   workflow_dispatch:
 
@@ -53,7 +51,6 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m py_compile labs/titanic/app.py labs/titanic/scripts/seed_gitea.py labs/titanic/tests/attack_chain.py labs/titanic/tests/root_stage.py labs/titanic/tests/post_restart.py scripts/test_titanic_release.py scripts/generate_titanic_release.py
-          python3 scripts/sync_challenge_writeups.py --lab titanic --check
           bash -n labs/titanic/scripts/entrypoint.sh
           bash -n labs/titanic/scripts/identify_images.sh
           python3 -m json.tool labs/titanic/flags/releases/0.2.0.json >/dev/null

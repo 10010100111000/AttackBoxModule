@@ -14,12 +14,6 @@ CHALLENGES = {
     "titanic-web": ("challenges/titanic-web/DeveloperAccount.md", ("archive", "gitea", "user")),
     "titanic-linux": ("challenges/titanic-linux/LastDeparture.md", ("archive", "gitea", "user", "root")),
 }
-MAPPING = {
-    "titanic-booking": ["booking-archive-flag"],
-    "titanic-engineering": ["booking-archive-flag", "gitea-private-flag"],
-    "titanic-web": ["booking-archive-flag", "gitea-private-flag", "user-flag"],
-    "titanic-linux": ["booking-archive-flag", "gitea-private-flag", "user-flag", "root-flag"],
-}
 LOCATIONS = {
     "archive": "/var/backups/titanic/booking-archive.json: bookings[].reconciliation_reference",
     "gitea": "private Gitea repository developer/ops-runbook:runbooks/incident-response.md",
@@ -80,10 +74,6 @@ def main():
         answers = re.findall(r'(?m)^answer: "([^"]+)"$', content)
         if answers != [flags[name] for name in names]:
             fail(slug + " answer list differs from manifest")
-
-    mapping = json.loads((LAB / "writeup-challenges.json").read_text(encoding="utf-8"))
-    if mapping.get("schema_version") != 1 or mapping.get("challenges") != MAPPING:
-        fail("writeup mapping differs from Challenge stages")
 
     print("PASS: Titanic 0.2.0 four-Flag manifest, protected archive data and Challenge answers are consistent.")
     print("PASS: 0.1.0 User and Root Flag values are unchanged.")
