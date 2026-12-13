@@ -243,7 +243,12 @@ GPO 中未配置的设置会被忽略，只有实际配置的设置才会参与�
 
 > **警告**：即便勾选了“阻止继承”，本地策略仍会被处理。
 
-请回顾图 11-4。若我们决定在 Databases 组织单位( Organizational Unit ,OU)层面阻止继承，用户 *PaulBurke* 将仅接收直接定义于 Databases 组织单位上的组策略对象( Group Policy Object ,GPO)。若在 Gurus 组织单位层面阻止继承，*PaulBurke* 将接收 Databases 组织单位上的 GPO 以及从 Gurus 组织单位继承而来的 GPO。阻止继承的组织单位会阻断任何更高级别的 GPO 应用于以该被阻止的组织单位为起点的分支。事实上，我们可以对 *mycorp.com* 域内任何组织单位阻止继承。例如，若想阻止域及站点级别的 GPO 应用，对 Financial Sector 组织单位阻止继承是合理的。
+请回顾图 11-4。假设用户 *PaulBurke* 位于 Gurus OU 下的 Databases OU：
+
+- 如果在 Databases OU 上阻止继承，来自 Gurus OU 及更高层级的普通 GPO 链接将不再适用。PaulBurke 仍会接收直接链接到 Databases OU 的 GPO，以及任何适用的上级强制（Enforced）链接。
+- 如果在 Gurus OU 上阻止继承，来自 Gurus 上级的普通 GPO 链接将被阻断；但直接链接到 Gurus OU 和其下级 Databases OU 的 GPO 仍会应用，适用的上级强制链接也仍然有效。
+
+阻止继承会影响从该 OU 开始的整个下级分支。实际上，可以在 *mycorp.com* 域内的任何 OU 上启用这一设置。例如，如果希望阻止普通域级和站点级 GPO 进入 Financial Sector OU 分支，可以在该 OU 上阻止继承；但必须同时检查是否存在仍会生效的强制链接。
 
 若不谨慎管理，此举可能引发问题。例如，假设您已将某组织单位分支的控制权委派给一组管理员，并允许他们操作该分支上的 GPO。您可能正将 GPO 应用于层级中更上层的组织单位，并希望此委派分支接收这些策略。然而，分支管理员有能力阻止继承您这些父组织单位的策略。他们亦能够配置与您在父 GPO 中设置的某项设置相冲突的设置；在冲突时，分支管理员的子级设置将优先。
 
