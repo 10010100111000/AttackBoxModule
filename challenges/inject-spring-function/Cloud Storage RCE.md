@@ -10,9 +10,10 @@ lab: inject
 Zodd Cloud 允许用户上传图片并分享预览。请评估图片处理服务能访问的资源，提交应用服务账户的 Flag。
 
 ```quiz
-title: Cloud Storage RCE
+title: 云端图片服务的运行账户
 kind: flag
-prompt: 通过图片查看功能枚举服务端文件，识别真实易受攻击的 Spring Cloud Function 版本，并利用其路由表达式处理缺陷取得代码执行，提交 Web Flag。
+prompt: |
+  请提交 Zodd Cloud 图片服务运行账户持有的完整 Web Flag。
 answer: "TTP{aaaaaaaaaaaaaaaa}"
 match: trim
 hint: 留意上传完成后的查看流程，以及应用提供的信息。
