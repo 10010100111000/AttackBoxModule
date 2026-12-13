@@ -22,20 +22,20 @@ lab: artificial
 从公开应用开始，调查模型上传、推理和应用数据。完成两个独立学习目标并提交对应 Flag。
 
 ```quiz
-title: 获取模型服务的会话密钥 Flag
+title: 模型托管平台的会话密钥
 kind: flag
 prompt: |
-  提交模型平台 Web 服务阶段对应的完整 Flag。
+  请提交模型托管服务会话密钥中的完整 Flag。
 answer: "TTP{6wpa7ep77c3236an}"
 match: trim
 hint: 先熟悉模型上传、推理和账户管理的正常流程，留意用户提交内容在服务端如何被处理。
 ```
 
 ```quiz
-title: 获取应用数据库记录中的 Flag
+title: 模型平台的应用记录
 kind: flag
 prompt: |
-  提交应用数据访问阶段对应的完整 Flag。
+  请提交 Artificial 应用数据库记录中的完整 Flag。
 answer: "TTP{e7mkutjzyfgj5ugv}"
 match: trim
 hint: 从正常业务中观察应用保存的账户和模型资料，留意不同数据之间的关联。
