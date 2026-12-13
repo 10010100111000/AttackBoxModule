@@ -59,16 +59,19 @@ def database_signal(lab: str) -> bool:
 def validate_registry(data: dict) -> tuple[dict[str, dict], dict[str, str]]:
     contracts = data.get("contracts")
     pending = data.get("legacy_pending")
-    if not isinstance(contracts, list) or not isinstance(pending, list):
-        raise SystemExit("Registry must contain contracts and legacy_pending arrays")
+    not_database_backed = data.get("not_database_backed", [])
+    if (not isinstance(contracts, list) or not isinstance(pending, list)
+            or not isinstance(not_database_backed, list)):
+        raise SystemExit("Registry must contain contracts, legacy_pending and not_database_backed arrays")
 
     by_lab: dict[str, dict] = {}
     pending_by_lab: dict[str, str] = {}
+    not_database_by_lab: dict[str, str] = {}
     for contract in contracts:
         lab = contract.get("lab")
         if not isinstance(lab, str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", lab):
             raise SystemExit(f"Invalid contract Lab slug: {lab!r}")
-        if lab in by_lab or lab in pending_by_lab:
+        if lab in by_lab or lab in pending_by_lab or lab in not_database_by_lab:
             raise SystemExit(f"Duplicate database inventory entry: {lab}")
         lab_dir = ROOT / "labs" / lab
         if not (lab_dir / "Dockerfile").is_file():
@@ -117,6 +120,19 @@ def validate_registry(data: dict) -> tuple[dict[str, dict], dict[str, str]]:
             raise SystemExit(f"{lab}: pending inventory entry requires an explicit reason")
         pending_by_lab[lab] = reason
 
+    for item in not_database_backed:
+        lab = item.get("lab")
+        reason = item.get("reason")
+        if not isinstance(lab, str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", lab):
+            raise SystemExit(f"Invalid not_database_backed Lab slug: {lab!r}")
+        if lab in by_lab or lab in pending_by_lab or lab in not_database_by_lab:
+            raise SystemExit(f"Duplicate database inventory entry: {lab}")
+        if not (ROOT / "labs" / lab / "Dockerfile").is_file():
+            raise SystemExit(f"not_database_backed references a missing Lab: {lab}")
+        if not isinstance(reason, str) or not reason.strip():
+            raise SystemExit(f"{lab}: not_database_backed requires an explicit evidence-based reason")
+        not_database_by_lab[lab] = reason
+
     # Every Lab with a detectable database dependency must be explicitly covered
     # or tracked as pending. This prevents new database-backed Labs from silently
     # escaping the inventory when only another Lab's files are changed.
@@ -126,7 +142,7 @@ def validate_registry(data: dict) -> tuple[dict[str, dict], dict[str, str]]:
         if not (lab_dir / "Dockerfile").is_file():
             continue
         lab = lab_dir.name
-        if lab not in by_lab and lab not in pending_by_lab and database_signal(lab):
+        if lab not in by_lab and lab not in pending_by_lab and lab not in not_database_by_lab and database_signal(lab):
             missing_inventory.append(lab)
     if missing_inventory:
         joined = ", ".join(missing_inventory)
@@ -137,7 +153,8 @@ def validate_registry(data: dict) -> tuple[dict[str, dict], dict[str, str]]:
 
     print(
         f"Database integrity registry: {len(by_lab)} runtime contracts, "
-        f"{len(pending_by_lab)} legacy/pending Labs."
+        f"{len(pending_by_lab)} legacy/pending Labs, "
+        f"{len(not_database_by_lab)} explicit non-database Labs."
     )
     return by_lab, pending_by_lab
 
