@@ -3519,7 +3519,9 @@ adfind -f "(objectClass=user)" -b "OU=USA,OU=People,DC=cohovines,DC=com" -s onel
 
 - **`LDAP_SERVER_SEARCH_OPTIONS_OID` (1.2.840.113556.1.4.1340)**
 
-  此控件提供的一个重要功能称为*虚拟根（Phantom Root）*。在搜索基点覆盖相应命名空间时，它允许客户端跨服务器承载的多个命名上下文执行搜索；用于查询整个林时，通常结合全局编录（Global Catalog，GC）使用。该功能可以跨越多个域的命名上下文，但不包括应用程序分区。对于具有不连续 DNS 命名空间的多域林，可以使用它一次搜索多个域。在 AdFind 中，可通过 `-pr` 开关启用此功能。
+  此控件提供的一个重要功能标志称为*虚拟根（Phantom Root）*。启用后，DC 会在搜索基点之下，对自己承载的多个命名上下文副本执行搜索；即使搜索基点本身不是该 DC 上某个 NC 的根，也可以跨越其下属的 NC 副本。是否包含某个应用程序分区，取决于该分区的 DN 是否位于搜索基点之下，以及当前 DC 是否承载该分区副本；不能笼统地认为 Phantom Root 一定排除应用程序分区。
+
+Phantom Root 不等同于林范围的全局编录搜索，也不会自动联系其他 DC。若要跨域查找，通常应连接到 GC，并注意 GC 对其他域只保存部分属性集（PAS）。对于具有不连续 DNS 命名空间的多域林，应根据实际 NC 命名空间和 DC 承载的副本选择搜索基点。AdFind 可通过 `-pr` 开关启用 Phantom Root。该控件的协议行为见 [MS-ADTS：LDAP Extended Controls](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/3c5e87db-4728-4f29-b164-01dd7d7391ea)。
 
 - **`LDAP_SERVER_SHOW_DELETED_OID` (1.2.840.113556.1.4.417)**
 
@@ -3538,7 +3540,7 @@ adfind -f "(objectClass=user)" -b "OU=USA,OU=People,DC=cohovines,DC=com" -s onel
   属性范围查询（Attribute Scoped Query，ASQ）适用于沿着某个对象的链接属性值继续查询。例如，要返回名为 `All Users` 的组中符合条件的用户对象，可以将该组 DN 作为搜索基点，并指定 `member` 属性作为 ASQ 属性。AdFind 示例：
 
 ```shell
-adfind -asq member -b "cn=All Users,ou=Groups,dc=cohovines,dc=com" -f "objectClass=user"
+adfind -asq member -b "cn=All Users,ou=Groups,dc=cohovines,dc=com" -f "(&(objectCategory=person)(objectClass=user))"
 ```
 
 对于前文没有通过 AdFind 演示的 LDAP 控件，可以使用 LDP 测试其中许多功能。通常依次选择“Browse”→“Search”，再单击“Options”，并在对话框中打开“Controls”页面，如图 7-5 所示。配置所需控件后，单击“Check In”将其加入当前搜索请求。虚拟列表视图（Virtual List View，VLV）搜索则可通过“Browse”→“Virtual List View”下的专用选项执行。
