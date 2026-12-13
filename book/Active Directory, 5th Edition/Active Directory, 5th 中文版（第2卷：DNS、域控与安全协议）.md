@@ -740,6 +740,8 @@ Windows Server 2012 引入了针对虚拟化域控制器的保护机制，并在
 >
 > 另外，Windows Server 2025 域控制器所在的域必须使用 DFSR 复制 SYSVOL。Windows Server 2016 是最后一个支持 FRS 的 Windows Server 版本；如果旧域仍使用 FRS，必须先完成 SYSVOL 从 FRS 到 DFSR 的迁移，再部署 Windows Server 2025 域控制器。参见 [Microsoft Learn：AD DS 功能级别](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/active-directory-functional-levels) 和 [升级域控制器](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/upgrade-domain-controllers)。
 
+> **ADPrep 准备说明**：通过服务器管理器或 `ADDSDeployment` PowerShell 模块提升新域控制器时，向导会检测是否需要扩展架构或准备域，并可在当前凭据具备相应权限时自动执行所需的 `adprep` 操作。若组织采用分阶段变更流程，也可以先使用新版本安装介质中的 `adprep.exe` 手动准备架构和域。不要将这些常规准备操作与首次部署 RODC 前单独执行的 `adprep /rodcprep` 混为一谈。参见 [Microsoft Learn：AD DS 安装和删除向导页面说明](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-ds-installation-and-removal-wizard-page-descriptions)。
+
 #### 使用服务器管理器进行部署
 
 首先在计划提升为域控制器的服务器上安装 AD DS 角色。在服务器管理器（Server Manager）的仪表板中选择“添加角色和功能”（见图 9-1），按照向导选择目标服务器（见图 9-2）。
@@ -1075,7 +1077,7 @@ Active Directory 会在内存中保存当前 VMGenID，并将其记录在数据�
 7. 克隆使用从介质安装( Install from Media ,IFM)提升过程将自己提升为域控制器。这样，克隆即可完成提升，而无需复制除自虚拟硬盘被克隆以来对 AD 或 Sysvol 所做的更改以外的任何内容。
 8. 克隆运行 *sysprep* 并自行重启。在 `HKLM\System\CurrentControlSet\Services\NTDS\Parameters\VdcCloningDone` 中设置注册表标志，以指示该 DC 是克隆的域控制器。
 
-如果要克隆的源 DC 是 PDC 模拟器，则在步骤 6 和步骤 7 之间会额外进行一次重启。尽管上述列表对克隆的域控制器上线所涉及的关键步骤提供了高层概述，但还可以参阅 [Microsoft Learn：虚拟化域控制器克隆要求与流程](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-deployment-and-configuration)，了解更完整的先决条件、配置文件和克隆步骤。
+无论源 DC 是否持有 PDC Emulator 角色，克隆开始时都必须有一台运行 Windows Server 2012 或更高版本的 PDC Emulator 在线，并且克隆虚拟机能够通过 RPC 联系它。如果源 DC 本身就是 PDC Emulator，必须在复制虚拟磁盘后重新启动源 DC，并确认它已恢复在线，再启动克隆虚拟机；不能让唯一的 PDC Emulator 在克隆开始时仍处于关闭状态。若域中只有一台 DC，这一点尤其重要。参见 [Microsoft Learn：虚拟化域控制器克隆要求与流程](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-deployment-and-configuration)。
 
 ##### 克隆域控制器
 
@@ -1110,7 +1112,7 @@ Active Directory 会在内存中保存当前 VMGenID，并将其记录在数据�
    Add-ADGroupMember "Cloneable Domain Controllers" -Members COHO-SFO-ADC01$
 ```
 
-4. 关闭 *COHO-SFO-ADC01* 并复制该虚拟机，为 *COHO-PAR-ADC01* 创建虚拟机。
+4. 正常关闭 *COHO-SFO-ADC01* 并复制该虚拟机，为 *COHO-PAR-ADC01* 创建虚拟机。不要使用非正常断电或崩溃后的磁盘状态制作克隆。
 
 5. 为 `COHO-PAR-ADC01` 创建克隆配置文件。可以在安装了 Active Directory RSAT 工具的管理计算机上运行以下 PowerShell 命令。注意，克隆配置中的 IP 地址必须与目标站点的实际网络规划一致：
 
@@ -1587,7 +1589,7 @@ Microsoft 当前的 Windows Time Service 文档明确规定：`ChainDisable=0` �
 
 如果将某些属性加入筛选属性集（Filtered Attribute Set，FAS），应用程序就不能从 RODC 的目录副本读取这些属性；需要这些属性的应用程序必须联系承载可写副本的 DC。FAS 的过滤发生在复制源端，而不是在 RODC 收到数据后再删除属性。因此，所有可能向 RODC 提供复制数据的源 DC 都必须支持并遵循相应的 FAS 规则。对于包含旧版 DC 的多域林，还应确认林功能级别及复制源版本满足 FAS 的实施要求。有关 FAS 的设计与约束，请参阅第 5 章及 [Microsoft Open Specifications：FAS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/46683629-4da3-4f0d-b5f9-4950d87f54d8)。
 
-最重要的工作是测试环境中所有可能与 RODC 通信的应用程序。某些应用程序可能无法追踪 LDAP 写入引用，或假定写入后可以立即从同一 DC 读取结果，因此需要更新代码或升级版本。Exchange 是一个需要特别注意的例子：Exchange 不会将 RODC 当作可用的可写目录服务器或全局编录使用，也不能部署在只包含只读目录服务器的站点中；但 Exchange 可以存在于包含 RODC 的环境中，前提是站点和组织中仍有足够的可写 DC 与可写 GC 供其使用。参见 [Microsoft Learn：Planning Global Catalog Server Placement](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/planning-global-catalog-server-placement) 和 [Exchange Server：Access to Active Directory](https://learn.microsoft.com/en-us/exchange/plan-and-deploy/active-directory/ad-access)。
+最重要的工作是测试环境中所有可能与 RODC 通信的应用程序。某些应用程序可能无法追踪 LDAP 写入引用，或假定写入后可以立即从同一 DC 读取结果，因此需要更新代码或升级版本。Exchange 是一个需要特别注意的例子：Exchange 不会将 RODC 当作可用的可写目录服务器或全局编录使用，也不能部署在只包含只读目录服务器的站点中。Exchange 默认会从其所在 AD 站点选择可写 DC 和 GC，因此部署 Exchange 的站点必须能够访问受支持的可写目录服务器与全局编录；不能仅凭林中其他站点存在可写 DC，就认为本地 RODC-only 站点满足要求。Exchange 可以与 RODC 共存，但必须按 Exchange 版本的 AD 访问和 DC/GC 选择规则规划站点与网络连通性。参见 [Microsoft Learn：Planning Global Catalog Server Placement](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/planning-global-catalog-server-placement) 和 [Exchange Server：Access to Active Directory](https://learn.microsoft.com/en-us/exchange/plan-and-deploy/active-directory/ad-access)。
 
 #### 只读域控制器( Read-Only Domain Controller ,RODC)放置注意事项
 
