@@ -2,14 +2,14 @@
 category: Linux Privilege Escalation
 tags:
   - Command Injection
-summary: Oouch 是一个面向社区成员的在线平台。请独立评估目标主机，寻找取得系统最高权限的途径。
+summary: 独立评估 Oouch 目标主机的安全性，确认是否能够取得系统最高权限。
 level: hard
 lab: oouch
 ---
 
 # Oouch Root
 
-Oouch 是一个面向社区成员的在线平台。请从目标主机的初始状态开始独立进行安全评估，寻找取得系统最高权限的途径，并提交 Root Flag。
+Oouch 社区平台希望确认，其主机在遭受外部攻击时是否会进一步失守。请独立调查目标主机，尝试取得系统最高权限。
 
 ~~~quiz
 title: 确认内部 SSH 服务端口
