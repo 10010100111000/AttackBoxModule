@@ -81,26 +81,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-, block)
-            if not kind_match or not title_match or not prompt_match or not answer_match:
-                fail(f"{slug} Quiz {index} is missing a supported kind, title, prompt or answer")
-            if re.search(r"(?m)^hint:", block):
-                fail(slug + " Quiz items must not define a hint")
-            if kind_match.group(1) == "flag":
-                flag_answers.append(answer_match.group(1))
-
-        expected = [flags[name] for name in names]
-        if flag_answers != expected:
-            fail(slug + " Flag Quiz answers do not match the ordered release Flags")
-
-    mapping_path = LAB / "writeup-challenges.json"
-    mapping = json.loads(mapping_path.read_text(encoding="utf-8"))
-    if mapping.get("schema_version") != 1 or mapping.get("challenges") != WRITEUP_MAPPING:
-        fail("writeup stage mapping does not match the Challenge layout")
-
-    print("PASS: Oouch 0.1.0 manifest, three baked Flags, three Challenge answer sets and writeup mapping are consistent.")
-    print("Flag values are intentionally not printed.")
-
-
-if __name__ == "__main__":
-    main()
