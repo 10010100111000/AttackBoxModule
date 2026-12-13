@@ -3,14 +3,14 @@ category: Web Security
 tags:
   - CSRF
   - OAuth
-summary: Oouch 是一个面向社区成员的在线平台。请独立评估目标主机，寻找获取普通系统用户权限的途径。
+summary: Oouch 社区平台提供成员账户与在线服务。请独立评估目标主机，确认能否取得普通系统用户权限。
 level: hard
 lab: oouch
 ---
 
 # Oouch User
 
-Oouch 是一个面向社区成员的在线平台。请从目标主机的初始状态开始独立进行安全评估，寻找获取普通系统用户权限的途径，并提交 User Flag。
+Oouch 社区平台希望确认，外部攻击者能否通过其在线服务取得普通系统用户的访问权限。请独立调查目标主机，验证是否能够达到这一目标。
 
 ~~~quiz
 title: 确认 OAuth 客户端类型
