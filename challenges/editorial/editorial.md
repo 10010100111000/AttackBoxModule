@@ -23,20 +23,20 @@ Editorial Tiempo Arriba 是一家面向新作者的独立出版社。网站开�
 3. 审计生产账户的受限管理操作，完成本地提权并取得 Root Flag。
 
 ~~~quiz
-title: 获取用户权限 (User Flag)
+title: 出版社的开发人员账户
 kind: flag
 prompt: |
-  从公开的封面预览功能入手，调查内部 API 与开发账户，取得主机上的普通用户权限并提交 User Flag。
+  请提交 Editorial 主机上开发人员账户持有的完整 User Flag。
 answer: "TTP{editorial_user_default}"
 match: trim
 hint: 留意封面预览请求由哪一端发起，以及内部服务是否只对本机开放。
 ~~~
 
 ~~~quiz
-title: 系统特权提升 (Root Flag)
+title: 出版社的服务器管理员
 kind: flag
 prompt: |
-  从开发账户继续调查项目历史与生产部署流程，利用实际存在的权限配置问题取得 root 权限并提交 Root Flag。
+  请提交 Editorial 主机系统管理员持有的完整 Root Flag。
 answer: "TTP{editorial_root_default}"
 match: trim
 hint: 当前部署文件不一定保留所有历史信息；同时检查生产账户允许执行的管理操作。
