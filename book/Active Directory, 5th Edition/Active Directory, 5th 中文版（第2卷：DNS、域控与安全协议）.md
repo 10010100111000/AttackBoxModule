@@ -136,8 +136,6 @@ Windows Server 2008 引入了称为*全局名称区域（GlobalNames Zone，GNZ�
 
 Windows Server 2008 R2 的 DNSSEC 能力仅支持对静态区域进行离线签名，不支持后续的 NSEC3、RSA/SHA-2 和在线动态区域签名工作流。Windows Server 2012 显著扩展了 DNSSEC 能力，包括在线签名、动态更新、自动密钥轮换和信任锚分发。当前 Microsoft DNS Server 的区域签名与验证文档适用于 Windows Server 2016、2019、2022 和 2025；因此，原书中的 Windows Server 2012 向导应作为历史操作示例，当前部署则应以受支持版本的文档为准。参见 [Microsoft：Sign DNS zones with DNSSEC](https://learn.microsoft.com/en-us/windows-server/networking/dns/sign-dnssec-zone)、[Validate DNSSEC responses](https://learn.microsoft.com/en-us/windows-server/networking/dns/validate-dnssec-responses) 和 [DNSSEC overview](https://learn.microsoft.com/en-us/windows-server/networking/dns/dnssec-overview)。
 
-> **注意**：如需了解 Windows DNS Server 的 DNSSEC 验证流程，参见 [Microsoft Learn：Validate and secure DNS responses using DNSSEC](https://learn.microsoft.com/en-us/windows-server/networking/dns/validate-dnssec-responses)。
-
 #### DNSSEC 的验证机制
 
 DNSSEC 的验证依赖信任锚（Trust Anchor）及数字签名形成的信任链。公共 DNS 通常以根区域的可信密钥为起点；独立的内部 DNS 基础设施也可以配置自己的信任锚。区域中的资源记录集（RRset）由相应私钥签名，验证者利用 DNSKEY 等记录及父区域的 DS 记录建立信任链，从而检查数据是否由可信区域发布且未被篡改。
@@ -198,7 +196,7 @@ Resolve-DnsName www.whitehouse.gov -DnssecOk
 
 到目前为止，我们讨论 DNSSEC 都是在解析互联网名称的语境下进行的。虽然我们讨论的原理完全相同，但 Active Directory DNS 的实现方式略有不同。也就是说，我们将对动态区域进行签名，并将信任锚( Trust Anchor )部署到 Active Directory，而不是依赖前面描述的通过联系父名称服务器进行递归解析的过程。
 
-区域签名前需要确认以下部署条件：DNS 服务器必须是要签名区域的主权威服务器；辅助服务器可以接收签名后的 DNSSEC 记录，但不能对辅助区域进行签名、查看或编辑 DNSSEC 属性。若区域为 AD 集成区域，执行签名的管理员还必须具有 Domain Admin 或等效权限。混合版本环境中，所有承载该区域的 DNS 服务器都必须支持所使用的签名算法和 DNSSEC 记录类型；否则，旧版服务器可能无法正确验证或提供签名数据。当前 Windows Server DNSSEC 签名文档适用于 Windows Server 2016、2019、2022 和 2025。参见 [Microsoft：DNSSEC Requirements](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/dn593657%28v%3Dws.11%29) 和 [Sign DNS zones with DNSSEC](https://learn.microsoft.com/en-us/windows-server/networking/dns/sign-dnssec-zone)。
+区域签名前需要确认以下部署条件：DNS 服务器必须是要签名区域的主权威服务器；辅助服务器可以接收签名后的 DNSSEC 记录，但不能对辅助区域进行签名、查看或编辑 DNSSEC 属性。若区域为 AD 集成区域，执行签名的管理员还必须具有 Domain Admin 或等效权限。混合版本环境中，所有承载该区域的 DNS 服务器都必须支持所使用的签名算法和 DNSSEC 记录类型；否则，旧版服务器可能无法正确验证或提供签名数据。参见 [Microsoft：Sign DNS zones with DNSSEC](https://learn.microsoft.com/en-us/windows-server/networking/dns/sign-dnssec-zone)。
 
 对于 AD 集成区域，私有签名密钥可以通过 AD DS 复制分发给承载该区域的主要 DNS 服务器；参与签名的服务器收到密钥后，会为自己的区域副本生成签名。为避免签名后的区域数据显著扩大 `ntds.dit`，AD 集成区域的签名副本保留在 DNS 服务内存中，而不是把整份签名区域作为普通目录对象写入 AD 数据库。文件支持的区域则会将签名后的区域写入磁盘。区域初次签名、重新签名及记录变更后的签名计算都会消耗 CPU 和内存，成本取决于区域规模、算法和密钥长度。若要通过 AD DS 复制分发私有密钥，必须使用 Microsoft Software Key Storage Provider；不能把需要本地硬件密钥存储的部署方式直接等同于 AD 自动密钥分发。
 
@@ -484,7 +482,7 @@ _ldap._tcp.Default-First-Site-Name._sites.dc._msdcs.mycorp.com. 600 IN SRV 0 100
 
 参考：[RFC 2782](https://datatracker.ietf.org/doc/html/rfc2782)、[Microsoft：Dynamic DNS Update](https://learn.microsoft.com/en-us/windows-server/networking/dns/dynamic-update)、[AD 集成 DNS 自定义应用分区](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/create-apply-custom-application-directory-partition)。
 
-#### 覆盖 SRV 记录注册
+#### 控制 Netlogon DNS 记录注册
 
 有时，您可能不希望域控制器( Domain Controller ,DC)或全局编录( Global Catalog ,GC)将其部分或全部记录发布到它们所在的站点( Site )之外，或者可能希望它们完全不发布任何记录。例如，您可能有一些域控制器专用于在域控制器所在站点中运行的应用程序（如 Microsoft Exchange），或者有分支机构的域控制器，或者有专用于仅为备份复制 Active Directory 的域控制器。
 
@@ -495,7 +493,7 @@ _ldap._tcp.Default-First-Site-Name._sites.dc._msdcs.mycorp.com. 600 IN SRV 0 100
 
 > **注意**：`DnsAvoidRegisterRecords` 用于选择性控制 DC Locator 记录；`UseDynamicDns=0` 则会关闭 Netlogon 的全部动态 DNS 注册，范围更广，之后必须人工或通过脚本维护 `netlogon.dns` 中列出的记录。`RegisterDnsARecords` 另外控制域级 A 记录及 GC A 记录的注册。不要把这三个设置当成同一个开关。
 
-无论您选择哪种机制，两者都为您提供了指定哪些记录应注册和哪些记录不应注册的选项。在确定采用哪种方式时，请务必考虑可管理性方面，以防以后需要更改设置。
+无论选择注册表还是组策略，二者都通过同一个助记符列表指定 Netlogon 不应注册的记录；未列出的记录仍按默认注册规则处理。修改前应保存原始配置，并在变更后核对 `netlogon.dns`、DNS 区域中的实际记录及 DC Locator 查询结果。
 
 ### 8.5. 委派选项
 
@@ -520,7 +518,7 @@ _ldap._tcp.Default-First-Site-Name._sites.dc._msdcs.mycorp.com. 600 IN SRV 0 100
 
 AD 资源记录的初始填充可能相当繁琐，具体取决于现有 DNS 平台和记录管理流程。域控制器会通过动态 DNS（Dynamic DNS，DDNS）注册和更新其资源记录。出于安全考虑，组织通常不允许任意客户端更新 DNS 区域，因此必须在现有 DNS 服务器上配置受控的更新权限，确保授权 DC 能够注册所需记录，同时阻止未授权客户端修改区域数据。
 
-部分非 Windows DNS 实现会使用源 IP 地址限制允许发起动态更新的客户端。若采用这种方式，DNS 管理员应将更新范围限制在指定区域，并只允许受管理的 DC 地址发起更新。不过，基于 IP 地址的限制不等同于 Kerberos 身份验证和基于 ACL 的安全动态更新；还应评估伪造源地址、网络分段和地址变更等风险。添加新 DC 或更改 DC 的 IP 地址时，也必须及时更新允许列表和相关 DNS 配置。
+非 Windows DNS 实现的能力并不完全相同：部分产品支持基于 Kerberos 的 GSS-TSIG 安全动态更新，另一些产品则只提供基于源 IP 地址的更新限制。不能仅根据 DNS 服务器是否运行 Windows 来判断其是否支持安全动态更新，应核对具体产品、版本和配置。若采用源 IP 地址限制，DNS 管理员应将更新范围限制在指定区域，并只允许受管理的 DC 地址发起更新。不过，基于 IP 地址的限制不等同于 Kerberos 身份验证和基于 ACL 的安全动态更新；还应评估伪造源地址、网络分段和地址变更等风险。添加新 DC 或更改 DC 的 IP 地址时，也必须及时更新允许列表和相关 DNS 配置。
 
 ##### 支持与维护
 
