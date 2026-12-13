@@ -734,6 +734,12 @@ Windows Server 2012 引入了针对虚拟化域控制器的保护机制，并在
 
 部署 AD 时，需要根据所需的域控制器类型和网络条件选择相应的安装方式。可以部署可写域控制器或 RODC，也可以采用从介质安装（Install from Media，IFM），利用已有目录数据减少初始复制的网络流量。安装 AD DS 角色与将服务器配置为域控制器是两个阶段，后一过程称为提升（Promotion）。
 
+> **当前版本补充：Windows Server 2025 域控制器部署要求**
+>
+> Windows Server 2025 域控制器可以加入 Windows Server 2016 功能级别的现有域，但现有林和域的功能级别都必须至少达到 Windows Server 2016。新建林时，域和林功能级别的最低可选值也是 Windows Server 2016；如果林中所有域控制器都运行 Windows Server 2025，也可以选择 Windows Server 2025 功能级别。Windows Server 2019 和 2022 使用的最高功能级别仍是 Windows Server 2016。
+>
+> 另外，Windows Server 2025 域控制器所在的域必须使用 DFSR 复制 SYSVOL。Windows Server 2016 是最后一个支持 FRS 的 Windows Server 版本；如果旧域仍使用 FRS，必须先完成 SYSVOL 从 FRS 到 DFSR 的迁移，再部署 Windows Server 2025 域控制器。参见 [Microsoft Learn：AD DS 功能级别](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/active-directory-functional-levels) 和 [升级域控制器](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/upgrade-domain-controllers)。
+
 #### 使用服务器管理器进行部署
 
 首先在计划提升为域控制器的服务器上安装 AD DS 角色。在服务器管理器（Server Manager）的仪表板中选择“添加角色和功能”（见图 9-1），按照向导选择目标服务器（见图 9-2）。
@@ -845,7 +851,23 @@ Install-ADDSDomainController `
     -SafeModeAdministratorPassword $DSRMPassword
 ```
 
-执行前应确认目标站点 `Paris` 已存在、DNS 解析和网络连接正常，并确认当前账户具有提升权限。也可以先运行 `Test-ADDSDomainControllerInstallation` 检查安装先决条件。默认情况下，提升成功后服务器会重新启动；不要为了自动化而随意关闭这一行为。DSRM 密码应通过安全方式输入或从受保护的秘密管理系统读取，不要以明文写入脚本。参见 [Microsoft Learn：Install-ADDSDomainController](https://learn.microsoft.com/en-us/powershell/module/addsdeployment/install-addsdomaincontroller)。
+执行前应确认目标站点 `Paris` 已存在、DNS 解析和网络连接正常，并确认当前账户具有提升权限。`Install-ADDSDomainController` 本身会自动执行先决条件检查；如果希望将检查与实际安装分开，也可以先运行 `Test-ADDSDomainControllerInstallation`。例如，使用与提升命令相同的参数进行预检：
+
+```powershell
+Test-ADDSDomainControllerInstallation `
+    -DomainName "cohovines.com" `
+    -Credential $Credential `
+    -SiteName "Paris" `
+    -InstallDns `
+    -NoGlobalCatalog:$false `
+    -CreateDnsDelegation:$false `
+    -DatabasePath "C:\Windows\NTDS" `
+    -LogPath "C:\Windows\NTDS" `
+    -SysvolPath "C:\Windows\SYSVOL" `
+    -SafeModeAdministratorPassword $DSRMPassword
+```
+
+预检成功并不代表部署后无需验证；提升完成后仍应检查 DNS 注册、SYSVOL/NETLOGON 共享、复制状态和事件日志。默认情况下，提升成功后服务器会重新启动；不要为了自动化而随意关闭这一行为。DSRM 密码应通过安全方式输入或从受保护的秘密管理系统读取，不要以明文写入脚本。参见 [Microsoft Learn：Test-ADDSDomainControllerInstallation](https://learn.microsoft.com/en-us/powershell/module/addsdeployment/test-addsdomaincontrollerinstallation) 和 [Install-ADDSDomainController](https://learn.microsoft.com/en-us/powershell/module/addsdeployment/install-addsdomaincontroller)。
 
 若需使用 PowerShell 降级域控制器，可以运行 `Uninstall-ADDSDomainController`。交互式执行时，cmdlet 会提示设置降级后本地 Administrator 账户的密码。命令使用当前 PowerShell 会话的身份；如果需要使用其他域账户，可显式提供 `-Credential`：
 
@@ -858,7 +880,7 @@ Uninstall-ADDSDomainController -Credential (Get-Credential)
 
 正常降级与强制删除不是同一操作。只有在 DC 无法联系域中其他 DC、且已评估元数据清理等后续工作时，才考虑 `-ForceRemoval`。降级前还必须处理该 DC 持有的 FSMO 角色、DNS、GC 和最后一台 DC 等情况。参见 [Microsoft Learn：Uninstall-ADDSDomainController](https://learn.microsoft.com/en-us/powershell/module/addsdeployment/uninstall-addsdomaincontroller)。
 
-若运行的是早期版本的 Windows（Windows Server 2012 之前），则自动化 DC 构建过程更为复杂。你可以使用无人参与应答文件或 *dcpromo* 的命令行界面。我们通常建议采用应答文件方式，因为 *dcpromo* 的命令行界面并不特别友好。有关应答文件格式的详细信息，请参阅 Microsoft 知识库文章 [947034](http://bit.ly/14mhYAv)。有关从命令行使用 *dcpromo* 的更多信息，请查看[此链接](http://bit.ly/YS3Hng)。
+若运行的是早期版本的 Windows（Windows Server 2012 之前），则自动化 DC 构建过程更为复杂。你可以使用无人参与应答文件或 *dcpromo* 的命令行界面。我们通常建议采用应答文件方式，因为 *dcpromo* 的命令行界面并不特别友好。有关历史版本的 DCPromo 无人参与应答文件格式，请参阅 [Microsoft Learn：DCPromo answer file syntax](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/dcpromo)。该工具适用于 Windows Server 2012 之前的旧版本；现代 Windows Server 应使用 ADDSDeployment PowerShell 模块或服务器管理器。
 
 ### 9.2. 虚拟化
 
@@ -882,15 +904,15 @@ Windows Server 2012 引入了虚拟机生成标识符（VM-Generation ID，VMGen
 
 ##### USN 回滚
 
-USN 回滚的关键，是复制伙伴将发起数据库实例的 Invocation ID 与该实例产生的 USN 关联起来。如果 DC 的数据库被恢复到较早状态，却继续沿用原来的 Invocation ID，那么它可能重新使用已经发出过的 USN。复制伙伴会根据高水位向量（High-Watermark，HWM）跟踪直接复制源的续传位置，并通过最新性向量（Up-to-Dateness Vector，UTDV）记录自己已经接收过哪些发起实例的更新。两种状态共同帮助复制引擎避免重复传输；如果同一 Invocation ID 下的旧 USN 被重新分配给新更改，伙伴就可能将新更改误认为已经接收过。有关 HWM、UTDV 和 Invocation ID 的区别，请参阅第 6 章。
+USN 回滚的关键，是复制伙伴将发起数据库实例的 Invocation ID 与该实例产生的 USN 关联起来。如果 DC 的数据库被恢复到较早状态，却继续沿用原来的 Invocation ID，那么它可能重新使用已经发出过的 USN。高水位向量（High-Watermark，HWM）记录某个命名上下文中，直接复制源已成功复制到目标 DC 的进度，用于控制后续增量复制；最新性向量（Up-to-Dateness Vector，UTDV）则按 Invocation ID 记录目标 DC 已经见过的最高发起 USN，用于识别经由不同复制路径传播过的发起更新。二者职责不同，不能把 HWM 理解为 UTDV 的另一种表示。如果同一 Invocation ID 下的旧 USN 被重新分配给新更改，复制伙伴可能依据 UTDV 将这些更新识别为已经接收过的内容，从而跳过真正的新更改。有关 HWM、UTDV 和 Invocation ID 的区别，请参阅第 6 章。
 
-以图 9-13中的场景为例。在此场景中，我们有两台域控制器：DC-A 和 DC-B。DC-A 是虚拟化的。考虑以下时间线中的事件：
+以图 9-13 中的场景为例。在此场景中，我们有两台域控制器：DC-A 和 DC-B，DC-A 是虚拟化的。为便于说明，以下假设每次示例目录更新各消耗一个 USN；实际创建或修改一个对象时，可能产生多项属性更新，因此不能根据对象数量直接推算 USN 增量。考虑以下时间线中的事件：
 
 1. 在 T1，DC-A 的 `highestCommittedUSN` 为 `100`，其调用 ID 为 `{P}`。DC-B 在其 UTDV 中有一个针对 DC-A 的条目，反映了此数据。此时两台域控制器均已同步。
 2. 在 T2，虚拟化管理员创建了 DC-A 的快照。
-3. 接下来，在 T3，Active Directory 管理员在 DC-A 上创建了 75 个用户。DC-A 的 `highestCommittedUSN` 现在为 175（因为已对数据库进行了 75 处更改）。
+3. 接下来，在 T3，Active Directory 管理员在 DC-A 上执行了 75 次目录更新。DC-A 的 `highestCommittedUSN` 现在为 175。
 4. 在 T4，虚拟化管理员还原了 DC-A 的快照。DC-A 现在回到了 T2 状态。
-5. 在 T5，管理员在 DC-A 上创建了 15 个用户。由于 DC-A 已恢复到 T2 的状态，其 `highestCommittedUSN` 从 `100` 增加到 `115`。但 DC-B 仍保留着 DC-A 原 Invocation ID 下已接收至 USN `175` 的复制进度。DC-B 的 HWM 不会再次请求 `175` 之前的更新；它提供的 UTDV 也会使 DC-A 将相应发起更新视为目标已经拥有。因此，DC-A 回滚后重新使用 USN `101` 至 `115` 产生的新更改，不会按正常复制流程传播到 DC-B。
+5. 在 T5，管理员在 DC-A 上又执行了 15 次目录更新。由于 DC-A 已恢复到 T2 的状态，其 `highestCommittedUSN` 从 `100` 增加到 `115`。但 DC-B 的 UTDV 仍记录着 DC-A 原 Invocation ID 下最高已接收至 USN `175` 的发起更新。因此，DC-A 回滚后重新使用 USN `101` 至 `115` 产生的新更改，可能被 DC-B 识别为已经接收过的更新而跳过，无法按正常复制流程传播到 DC-B。HWM 仍用于跟踪直接复制源的增量复制进度，但识别重复发起更新的关键是 UTDV。
 
 这里描述的场景正是构成 USN 回滚的情况。现在 DC-A 上存在一个至少包含 15 处更改的孤岛，这些更改永远不会复制到林( forest )的其余部分。
 
@@ -906,7 +928,7 @@ Windows Server 2003 SP1 及更高版本的 AD DS 包含 USN 回滚检测机制�
 >
 > 如果不立即解决，此场景将导致此源 DC 以及一个或多个直接和传递复制伙伴的 Active Directory 域服务数据库出现不一致。具体而言，用户、计算机和信任关系及其密码、安全组、安全组成员身份以及其他 Active Directory 域服务配置数据的一致性可能会有所差异，从而影响登录、查找目标对象以及执行其他关键操作的能力。
 >
-> 要确定是否存在此错误配置，请使用 [http://support.microsoft.com](http://support.microsoft.com/) 查询此事件 ID，或联系 Microsoft 产品支持人员。
+> 如需判断是否发生 USN 回滚，请结合事件 ID 2095、`Dsa Not Writable` 状态及复制伙伴报告的 Invocation ID/USN 信息进行诊断，并按照 [Microsoft Learn：检测和恢复 USN 回滚](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/detect-and-recover-from-usn-rollback) 执行恢复。不要通过手动清除保护标志恢复复制。
 >
 > 此情况最可能的原因是本地域控制器上的 Active Directory 域服务还原方式不当。
 >
@@ -922,7 +944,7 @@ Windows Server 2003 SP1 及更高版本的 AD DS 包含 USN 回滚检测机制�
 >
 > 本地 DC 报告的 USN：900
 
-有关 AD 中 USN 回滚检测机制的更多信息，请参阅 Microsoft 知识库文章 [875495](http://support.microsoft.com/kb/875495)。
+有关 AD 中 USN 回滚检测机制的更多信息，请参阅 [Microsoft Learn：检测和恢复 USN 回滚](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/detect-and-recover-from-usn-rollback)。
 
 ##### 相对标识符( Relative Identifier ,RID)池重用
 
@@ -954,7 +976,7 @@ VMGenID 的目标是检测可能使虚拟机状态回退或产生分叉的操作
 >
 > VM 中当前的生成 ID(新值): 10595675270371099562
 >
-> 生成 ID 更改发生在虚拟机执行了会改变其状态世代的操作之后，例如恢复快照、导入或复制虚拟机，以及某些故障转移操作。检测到变化后，Active Directory 域服务（Active Directory Domain Services，AD DS）会重置 DC 的 Invocation ID，并执行相应的虚拟化保护流程。对于支持 VMGenID 的 Windows Server 2012 及更高版本 DC，受支持的 Hypervisor 快照恢复可以触发这些保护措施，避免传统 USN 回滚；但快照不应取代系统状态备份，也不能替代正式的 AD DS 灾难恢复流程。
+> 生成 ID 更改发生在虚拟机执行了会改变其状态世代的操作之后，例如恢复快照、导入或复制虚拟机，以及某些故障转移操作。检测到变化后，Active Directory 域服务（Active Directory Domain Services，AD DS）会重置 DC 的 Invocation ID，并执行相应的虚拟化保护流程。对于支持 VMGenID 的 Windows Server 2012 及更高版本 DC，受支持的 Hypervisor 快照恢复可以触发这些保护措施，避免传统 USN 回滚；但这不会恢复快照创建后仅保存在该 DC、尚未复制到其他 DC 的目录更改，这些未复制更改会随旧状态回退而丢失。快照不应取代系统状态备份，也不能替代正式的 AD DS 灾难恢复流程。
 
 Active Directory 会在内存中保存当前 VMGenID，并将其记录在数据库中的非复制属性 `msDS-GenerationID` 中。DC 在启动期间以及提交目录数据库更改之前，会将保存的值与 Hypervisor 提供的当前 VMGenID 进行比较。如果检测到值发生变化，域控制器会执行以下保护步骤：
 
@@ -1053,7 +1075,7 @@ Active Directory 会在内存中保存当前 VMGenID，并将其记录在数据�
 7. 克隆使用从介质安装( Install from Media ,IFM)提升过程将自己提升为域控制器。这样，克隆即可完成提升，而无需复制除自虚拟硬盘被克隆以来对 AD 或 Sysvol 所做的更改以外的任何内容。
 8. 克隆运行 *sysprep* 并自行重启。在 `HKLM\System\CurrentControlSet\Services\NTDS\Parameters\VdcCloningDone` 中设置注册表标志，以指示该 DC 是克隆的域控制器。
 
-如果要克隆的源 DC 是 PDC 模拟器，则在步骤 6 和步骤 7 之间会额外进行一次重启。尽管上述列表对克隆的域控制器上线所涉及的关键步骤提供了高层概述，但还有一份内容远为[详尽描述](http://bit.ly/106wB5y)的资料，其中包含所有细节。
+如果要克隆的源 DC 是 PDC 模拟器，则在步骤 6 和步骤 7 之间会额外进行一次重启。尽管上述列表对克隆的域控制器上线所涉及的关键步骤提供了高层概述，但还可以参阅 [Microsoft Learn：虚拟化域控制器克隆要求与流程](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-deployment-and-configuration)，了解更完整的先决条件、配置文件和克隆步骤。
 
 ##### 克隆域控制器
 
@@ -1141,7 +1163,7 @@ Windows Server 2008 引入的一个重要 Active Directory 功能是只读域控
 
 管理员可以通过本节后面介绍的密码复制策略（Password Replication Policy，PRP），指定哪些账户的密码允许缓存在 RODC 上。还可以查看某台 RODC 当前已经缓存了哪些账户的密码。
 
-在正常 AD 目录复制模型中，RODC 接收可写 DC 的目录更新，不作为普通可写目录变更的发起复制源。这个限制与 RODC 转发或引用合法写入请求是不同机制：适用请求可由可写 DC 执行，再将结果复制回 RODC。RODC 本地维护的某些非复制状态也不等同于对可写目录副本的修改。图 9-17 展示了部署 RODC 后的复制方向。
+在正常 AD 目录复制模型中，RODC 接收可写 DC 的目录更新，不作为普通可写目录变更的发起复制源；RODC 也不会把目录更新或密码缓存从另一台 RODC 复制过来。这个复制限制不表示两台 RODC 之间绝不会发生网络通信：它们仍可能通过 DNS、客户端服务发现或其他网络服务交互。RODC 转发或引用合法写入请求是另一种机制：适用请求可由可写 DC 执行，再将结果复制回 RODC。RODC 本地维护的某些非复制状态也不等同于对可写目录副本的修改。图 9-17 展示了部署 RODC 后的目录复制方向。
 
 ![RODC replication](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663422.webp)
 
@@ -1173,7 +1195,7 @@ RODC 常见的部署场景主要有两种。
 
 对于 Windows XP、Windows Server 2003 等旧版客户端或服务器，还可能需要评估历史上的 RODC 兼容性更新（KB 944043）。该更新针对特定旧版系统与 RODC 之间的兼容问题，并不是当前 Windows 客户端部署 RODC 的通用先决条件。只有在仍需支持这些旧平台时，才应根据 Microsoft 知识库文章 [944043](https://support.microsoft.com/help/944043) 判断是否适用。
 
-> **注意**：本章会多次提到 RODC 请求复制某个特定对象的情况。这项功能称为*单对象复制（Replicate Single Object，RSO）*。可以通过修改 RootDSE LDAP 条目的 `replicateSingleObject` 操作属性来启动单对象复制。有关该属性的详细信息，请参阅[此处](http://bit.ly/WUdAEp)。
+> **注意**：本章会多次提到 RODC 请求复制某个特定对象的情况。这项功能称为*单对象复制（Replicate Single Object，RSO）*。它通过对 RootDSE 执行 LDAP Modify 操作，写入只写属性 `replicateSingleObject` 来触发；属性值包含源 DC 的 DSA 对象 DN 和待复制对象的 DN，RODC 还可以在值末尾指定 `SECRETS_ONLY`，请求复制该对象的秘密属性。参见 [MS-ADTS：replicateSingleObject](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/d3d19d15-8427-4d4d-8256-d5fb11333292)。
 
 #### 密码复制策略
 
@@ -1512,7 +1534,7 @@ HKLM\System\CurrentControlSet\Services\DNS\Parameters
 
 #### W32Time 服务
 
-通常，只读域控制器( Read-Only Domain Controller ,RODC )会与可写的 Windows Server 2008 及更高版本的域控制器( Domain Controller ,DC )同步时间。RODC 不会与另一个 RODC 同步时间。
+在 W32Time 的上游时间同步关系中，只读域控制器（RODC）应从可写域控制器获取时间，而不是把另一台 RODC 当作上游时间源。这里讨论的是时间同步伙伴选择，不代表 RODC 之间不会发生其他网络通信。
 
 当 RODC 收到来自客户端的时间同步请求时，其处理方式会因 RODC 是否缓存了该客户端的密码而有很大差异。如果 RODC 在本地缓存了客户端计算机的密码，则 RODC 能够像标准可写域控制器一样处理并签署时间同步请求。然而，如果 RODC 没有缓存客户端的密码，则必须有可写域控制器参与。
 
@@ -1543,7 +1565,7 @@ HKLM\System\CurrentControlSet\Services\DNS\Parameters
 | 注册表值              | 描述                                                         | 单位   | 默认值 | 最小值              | 最大值                 |
 | --------------------- | ------------------------------------------------------------ | ------ | ------ | ------------------- | ---------------------- |
 | `ChainDisable`        | 控制是否启用 RODC 对时间请求的链接。                         | 布尔值 | `0`    | `0`(启用链接)      | `1`(禁用链接)          |
-| `ChainEntryTimeout`   | 控制链接表中条目的最长生存时间。                             | 秒     | `4`    | `4`                 | `16`                   |
+| `ChainEntryTimeout`   | 控制链接表中条目的最长生存时间。                             | 秒     | `16`   | `4`                 | `16`                   |
 | `ChainMaxEntries`     | 控制链接表中的最大条目数。                                   | 条目   | `128`  | `128`               | `1024`                 |
 | `ChainMaxHostEntries` | 指定任何给定主机可在链接表中拥有的条目数。                   | 条目   | `4`    | `4`                 | `16`                   |
 
@@ -1575,11 +1597,11 @@ HKLM\System\CurrentControlSet\Services\DNS\Parameters
 
 当在一组给定域之间创建信任( trust )时，Active Directory 中会创建一个称为 `trustedDomain` 的特殊类型对象，以表示该信任。`trustedDomain` 对象包含一个密码，用于与信任中的远程域通信。RODC 永远不会缓存信任密码，这意味着，只要由 RODC 提供服务的站点中的用户希望与受信任域中的资源通信，该 RODC 就必须转到可写域控制器以获取所需的 Kerberos 票据。即使用户希望访问的资源与用户位于同一站点，也是如此。如果广域网中断，用户将无法访问这些资源，因为无法联系到用户所在域的可写域控制器。
 
-如果你将只读域控制器( Read-Only Domain Controller ,RODC )放置在外围网络( Perimeter Network )中,则需要特别留意需要写入 Active Directory 的应用程序,因为此类写入操作通常都会失败。此场景中的假设是,你将关闭防火墙( Firewall ),使外围网络中的成员服务器( Member Server )无法与受信任网络( Trusted Network )中的可写域控制器( Domain Controller ,DC)通信,因为如果不这样做,一开始在外围网络中部署 RODC 就毫无意义。应用程序将无法写入 Active Directory,因为 RODC 会向客户端无法联系的可写域控制器发出写入引用( Write Referral )。在此场景中,我们建议将之前讨论的 `RODCMode` 注册表设置设为 `1`。
+如果将 RODC 放置在外围网络中，必须在设计阶段明确哪些应用程序需要写入 Active Directory。RODC 会将适用的 LDAP 写入请求引用到可写 DC；如果外围网络中的应用程序无法联系该可写 DC，写入就会失败。不要将 `RODCMode=1` 当作解决方案：该兼容性设置会抑制写入引用，并不会使 RODC 获得写入能力，反而可能让应用程序无法找到可写目标。正确做法是让外围网络中的应用保持只读，或通过经过严格防火墙和身份验证控制的专用服务路径访问可写 DC；如果安全边界不允许任何此类路径，就不能假定该应用能够在 RODC 上完成目录写入。
 
 若要使外围网络中的成员服务器完成动态 DNS 注册，需要允许其通过 TCP 和 UDP 端口 53 联系相应的权威 DNS 服务器。域加入则是另一项操作，除了 DNS，还依赖域加入流程所需的身份验证、LDAP、SMB、RPC 等网络通信；开放 53 端口本身并不足以完成域加入。如果防火墙策略不允许成员服务器联系内部可写 DC，可以考虑在可写 DC 上预先创建计算机账户，确认该账户符合 RODC 的密码复制策略，并预先将其计算机密码复制到 RODC。具体端口与流程应按所采用的域加入方式和安全边界单独规划。
 
-> **注意**：为了使计算机账户( Computer Account )密码的预填充成功，你需要在尝试预填充缓存之前将其设置为非标准值。为此，你可以运行 *net user* *<ComputerName>$ <Password>*，在适当的位置替换计算机名称和密码。请确保在计算机名称中包含末尾的 *$*。
+> **注意**：计算机账户的预填充不仅要求账户出现在 RODC 的允许列表中，还要求 RWDC 上的计算机账户已经具有需要复制的机器密码。对于预创建账户，应先为其设置非默认的强随机密码，再通过 `repadmin /rodcpwdrepl` 将秘密复制到目标 RODC；否则，仅创建计算机对象并不会自动使其机器密码出现在 RODC 缓存中。若使用 `net user` 修改域计算机账户密码，应在可写 DC 上执行并显式指定 `/domain`，例如 `net user <ComputerName>$ * /domain`，随后通过受控的域加入流程确保客户端使用同一机器密码。对于较新 Windows 客户端，也可以采用离线域加入（Offline Domain Join，`djoin /provision` 与 `djoin /requestODJ`）；但离线加入不会绕过 RODC 的 PRP，若客户端只能联系 RODC，仍须事先将其计算机账户秘密复制到该 RODC。参见 [Microsoft：Repadmin /rodcpwdrepl](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-R2-and-2012/cc742095%28v%3Dws.11%29) 和 [NetJoinDomain：NETSETUP_JOIN_READONLY](https://learn.microsoft.com/en-us/windows/win32/api/lmjoin/nf-lmjoin-netjoindomain)。
 
 #### 管理员角色分离
 
@@ -1629,7 +1651,7 @@ HKLM\System\CurrentControlSet\Services\DNS\Parameters
 
 > **注意**：作为本地管理员( Administrators )角色成员的用户，可以修改此角色以及其他本地角色的成员。
 
-我们强烈建议你定义一个域组，使其对环境中的每个只读域控制器( Read-Only Domain Controller ,RODC )都具有本地管理员级别的访问权限。此组应仅包含在你的环境中不具备任何提升权限的帐户(即普通用户帐户)。你应使用这些帐户在 RODC 上执行所有管理功能。如果需要执行某项要求域级管理权限的管理任务，请以远程方式执行该任务，因为任何尝试以交互方式登录到 RODC 的行为(无论是在控制台还是通过终端服务)都可能导致系统被攻陷。
+我们强烈建议定义一个专用域组，使其对环境中的 RODC 具有委派的本地管理员权限。该组只应包含没有域级或林级提升权限的专用管理账户。使用这些账户在 RODC 上执行本地操作；需要 Domain Admins、Enterprise Admins 或其他域级权限的任务，应从受保护的管理工作站远程完成。风险并不是“任何交互式登录都会导致系统被攻陷”，而是如果 RODC 已被入侵，管理员在其上输入高权限域凭据，就可能泄露这些凭据并进一步危及整个域或林。
 
 #### 提升只读域控制器
 
@@ -1706,7 +1728,7 @@ Add-ADDSReadOnlyDomainControllerAccount `
  "COHOVINES\Denied RODC Password Replication Group")
 ```
 
-预创建 RODC 账户后，`DelegatedAdministratorAccountName` 指定的委派管理员或组成员即可使用 `-UseExistingAccount` 参数运行 `Install-ADDSDomainController`（或使用服务器管理器向导）完成提升。该账户必须具备使用预创建 RODC 账户的相应权限；预暂存并不会让任意域用户都能提升该服务器。
+预创建 RODC 账户后，`DelegatedAdministratorAccountName` 指定的委派管理员或组成员即可在目标服务器上使用 `-UseExistingAccount` 参数运行 `Install-ADDSDomainController`（或使用服务器管理器向导）完成提升。目标服务器此时应处于工作组状态，而不是已经加入该域；安装者还必须具备使用预创建 RODC 账户的相应权限。预暂存并不会让任意域用户都能提升该服务器。参见 [Microsoft Learn：Install-ADDSDomainController](https://learn.microsoft.com/en-us/powershell/module/addsdeployment/install-addsdomaincontroller)。
 
 > **注意**：若要在 Windows Server 2012 之前的 Windows 版本中预暂存 RODC 帐户，应改用 Active Directory 用户和计算机。要预暂存该帐户，请在 ADUC 中右键单击 Domain Controllers OU，然后单击“预创建只读域控制器帐户”。
 
