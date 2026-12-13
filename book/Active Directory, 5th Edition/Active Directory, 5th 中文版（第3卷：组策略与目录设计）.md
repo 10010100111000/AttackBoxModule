@@ -3007,7 +3007,9 @@ Tailspin Toys 对最终用户办公工作站的桌面体验只有较为有限的
 
 图 15-2 展示了 Tailspin Toys 针对制造环境采用的方案。设计中有一个全局计算机策略（Global Computer Policy），链接到 Manufacturing OU，并通过替换模式（Replace Mode）启用环回处理（Loopback Processing）。在替换模式下，用户配置依据计算机所在位置的 GPO 进行处理，而不再使用用户账户所在 OU 的用户策略。这样，无论员工来自哪个部门，只要登录制造计算机，就会获得适用于该计算机的用户设置。
 
-对于只需要一套策略的站点，只需将一个以站点代码命名的 GPO 链接到相应站点的 OU。对于 SFO01 这类需要多套策略的站点，则分别使用安全筛选（Security Filtering）限制每个 GPO 的适用计算机。在所有情况下，制造策略都以 *Manufacturing* 为前缀，后接受影响站点的代码，以便与面向最终用户工作站（End User Workstations）的策略区分开来。
+对于只需要一套策略的站点，只需将一个以站点代码命名的 GPO 链接到相应站点的 OU。对于 SFO01 这类需要多套策略的站点，可以使用安全筛选（Security Filtering）将计算机配置限定到相应的计算机组。需要注意，制造环境启用了 Loopback Replace，用户配置的筛选权限不能简单地只限定为计算机组：用户账户仍需拥有该用户 GPO 的 Read 和 Apply Group Policy 权限。若要按计算机类型区分用户配置，可以使用基于目标计算机属性的 WMI 筛选器，或采用其他经过验证的用户与计算机权限组合；若同一个 GPO 同时包含用户和计算机设置，则必须同时检查两类安全主体的读取和应用权限。相关权限要求见上方“安全筛选与环回处理的权限要求”。
+
+在所有情况下，制造策略都以 *Manufacturing* 为前缀，后接受影响站点的代码，以便与面向最终用户工作站（End User Workstations）的策略区分开来。
 
 > **安全筛选与环回处理的权限要求**：安全筛选作用于整个 GPO，不会分别筛选其中的 Computer Configuration 和 User Configuration。启用环回处理后，用户配置由计算机所在位置的 GPO 提供，但仍需检查用户账户和计算机账户对 GPO 的实际权限。对于同时包含计算机和用户设置的 GPO，计算机账户和用户账户都必须拥有相应的读取及应用权限；对于仅包含用户设置的 GPO，Merge 模式下用户需要 Read 和 Apply Group Policy，计算机至少需要 Read；Replace 模式下用户仍需要 Read 和 Apply Group Policy，而计算机账户不需要该用户专用 GPO 的权限。因此，不能仅把 GPO 的安全筛选限制到计算机组，就假设所有登录该计算机的用户都会自动应用其中的用户设置。必要时应拆分计算机策略与用户策略，并按实际环回模式配置权限。参见 [Microsoft：Loopback processing of Group Policy](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/loopback-processing-of-group-policy) 和 [Microsoft：Back to the Loopback—Troubleshooting Group Policy loopback processing, Part 2](https://techcommunity.microsoft.com/blog/askds/back-to-the-loopback-troubleshooting-group-policy-loopback-processing-part-2/400218)。
 
@@ -3027,7 +3029,9 @@ Contoso College 是一所高等教育机构，拥有约 3,500 名员工、30,000
 
 > **设计说明**：Enforced 可以阻止较低层级的 GPO 覆盖该链接中的冲突设置，也可以使该链接不受较低层级 Block Inheritance 的影响；但它不会绕过 GPO 的安全筛选或 WMI 筛选，也不会自动赋予用户或计算机读取 SYSVOL 的能力。中心 IT 仍需确保目标用户和计算机具有正确的读取与应用权限。
 
-各部门管理员被加入组策略创建者所有者（Group Policy Creator Owners）组，因此可以创建 GPO，并管理自己创建的 GPO。OU 结构中的安全委派则限制了他们能够链接策略的位置：只能在各自负责的 OU 范围内建立 GPO 链接。由于所有用户账户都集中放在中心 People OU，各部门管理员通过环回处理（Loopback Processing），根据用户实际登录的计算机位置应用相应的用户设置。
+各部门管理员被加入组策略创建者所有者（Group Policy Creator Owners）组，因此可以在域中创建 GPO，并管理自己创建的 GPO。该组成员资格本身并不会授予他们将 GPO 链接到任意站点、域或 OU 的权限；OU 结构中的安全委派还会单独授予他们在各自负责的 OU 范围内创建或管理 GPO 链接的权限。这样既允许部门管理员维护自己的策略，也避免他们将策略链接到其他部门或全局范围。
+
+由于所有用户账户都集中放在中心 People OU，各部门管理员通过环回处理（Loopback Processing），根据用户实际登录的计算机位置应用相应的用户设置。
 
 > **设计说明**：原案例只说明使用了 Loopback Processing，并未指定采用 Merge（合并）还是 Replace（替换）模式，因此不应把两者视为同一种配置。若部门计算机上的用户策略需要在中心 People OU 用户策略基础上追加并覆盖冲突项，应选择 Merge；若希望完全忽略用户账户所在 OU 的用户 GPO，只使用计算机所在位置的用户 GPO，则应选择 Replace。实际部署前必须根据全局用户策略是否需要保留来确定模式。
 
