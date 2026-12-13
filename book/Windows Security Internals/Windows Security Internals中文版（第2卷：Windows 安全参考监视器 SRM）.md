@@ -596,9 +596,9 @@ True
 
 最后，我们查询令牌属性，以指示它是否为受限令牌。
 
-INTERNET EXPLORER 保护模式
+#### 历史示例：浏览器保护模式
 
-Windows上第一个沙盒化的网页浏览器是Internet Explorer 7，随Windows Vista引入。Internet Explorer 7利用降低进程令牌完整性级别的方法，来限制浏览器可写入的资源。Windows 8最终用新型令牌——lowbox令牌（我们将在本章稍后的“AppContainer 与 LowBox 令牌”一节中讨论）取代了这种简单的沙盒（称为保护模式）。lowbox令牌提供了更强的隔离性（称为增强保护模式）。有趣的是，尽管受限令牌自Windows 2000起就已可用，但微软并未使用它们。
+Internet Explorer 保护模式是较早将低完整性令牌用于应用隔离的实例。它说明完整性级别可以限制进程对高完整性资源的写入，但这种机制本身并不等于完整的应用沙盒。现代 Windows 应用隔离还会使用 AppContainer/LowBox 令牌及能力 SID；理解这些令牌如何参与访问检查，比记住旧版浏览器的部署细节更重要。
 
 #### 写受限令牌
 
