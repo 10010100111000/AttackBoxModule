@@ -25,7 +25,7 @@ Authorization： `http://auth.oouch.test:8000/`
 title: 管理员 Documents 中的安全审查资料
 kind: flag
 prompt: |
-  请提交管理员 Documents 页面中 security_review.txt 保存的完整 Flag。
+  取得管理员 Documents 的访问权限后，请提交页面中显示的完整 Flag。
 answer: "TTP{2b5d7f901a3c6e8f}"
 match: trim
 ~~~
