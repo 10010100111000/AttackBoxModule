@@ -49,13 +49,16 @@ The web-stage file is intentionally outside normal HTTP routes. It is not served
 
 ## Player-facing Challenge scope
 
-| Challenge | Category | Graded objectives |
-|---|---|---|
-| `yummy` | Linux Privilege Escalation | User Flag and Root Flag |
+| Challenge | Category | Graded objectives | Required environment |
+|---|---|---|---|
+| `yummy-web` | Web Security | Web Flag from the calendar-export path traversal | HTTP only; no SSH or Linux shell |
+| `yummy` | Linux Privilege Escalation | User Flag and Root Flag | Full attack path from the initial target state |
 
-The player-facing assessment follows the original HTB machine objectives: obtain the ordinary Linux user Flag, then obtain the Root Flag. Web enumeration, JWT analysis, SQL injection, scheduled-task abuse, credential recovery, SSH access and local privilege escalation are parts of the same attack path, not separate graded stages.
+Both Challenges start independently from the initial state of the same Lab; neither requires the learner to complete the other Challenge first.
 
-The Web and MySQL marker files remain implementation-level verification artifacts in this reconstruction. They are not player-facing Flag objectives and are not included in the Challenge grading flow.
+The Web Challenge isolates the authenticated calendar-export path traversal so learners can practice the Web security objective without needing Linux knowledge. The comprehensive Challenge follows the original HTB machine objectives: obtain the ordinary Linux user Flag, then obtain the Root Flag. It includes its own Web foothold and subsequent host-side attack path; it does not depend on progress or credentials from the Web Challenge.
+
+The MySQL marker file remains an implementation-level verification artifact. It is not a separate player-facing Flag objective.
 
 ## Reconstruction differences and limits
 
