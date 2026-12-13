@@ -11,7 +11,7 @@ fi
 
 install -o mysql -g mysql -m 0400 /usr/share/yummy-seed/mysql.txt /var/lib/mysql/mysql.txt
 
-/usr/sbin/mysqld \
+UMASK=0644 /usr/sbin/mysqld \
   --user=mysql \
   --datadir=/var/lib/mysql \
   --socket=/run/mysqld/mysqld.sock \
