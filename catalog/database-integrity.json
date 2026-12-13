@@ -1,0 +1,466 @@
+{
+  "schema_version": 1,
+  "contracts": [
+    {
+      "lab": "caption",
+      "engine": "sqlite",
+      "script": "labs/caption/tests/database-integrity.sh",
+      "tables": [
+        {
+          "name": "firewalls",
+          "state": "seeded",
+          "minimum_rows": 5,
+          "reason": "The portal's firewall inventory is required for its normal inventory and filter workflow."
+        },
+        {
+          "name": "routers",
+          "state": "seeded",
+          "minimum_rows": 4,
+          "reason": "The portal's router inventory is required for its normal inventory and search workflow."
+        },
+        {
+          "name": "audit_events",
+          "state": "seeded",
+          "minimum_rows": 4,
+          "reason": "Three operational audit events and one TTP review checkpoint are initialized."
+        },
+        {
+          "name": "support_tickets",
+          "state": "intentionally_empty",
+          "reason": "Tickets are created by an authenticated operator through the support form.",
+          "created_by": "POST /support"
+        }
+      ]
+    },
+    {
+      "lab": "cat",
+      "engine": "sqlite",
+      "script": "labs/cat/tests/database-integrity.sh",
+      "tables": [
+        {
+          "name": "users",
+          "state": "seeded",
+          "minimum_rows": 11,
+          "reason": "The original-style member accounts are needed for the account and credential-discovery workflow."
+        },
+        {
+          "name": "accepted_cats",
+          "state": "seeded",
+          "minimum_rows": 3,
+          "reason": "The reviewer uses the accepted-cat list in the ordinary review workflow."
+        },
+        {
+          "name": "cats",
+          "state": "intentionally_empty",
+          "reason": "Cat submissions are created by the player through the contest form.",
+          "created_by": "POST /contest.php"
+        }
+      ]
+    },
+    {
+      "lab": "chemistry",
+      "engine": "sqlite",
+      "script": "labs/chemistry/tests/database-integrity.sh",
+      "tables": [
+        {
+          "name": "user",
+          "state": "seeded",
+          "minimum_rows": 15,
+          "reason": "Pre-existing application accounts are part of the credential-recovery exercise."
+        },
+        {
+          "name": "structure",
+          "state": "intentionally_empty",
+          "reason": "Structure records are created when a signed-in user uploads a CIF file.",
+          "created_by": "POST /upload"
+        }
+      ]
+    },
+    {
+      "lab": "funnel",
+      "engine": "postgresql",
+      "script": "labs/funnel/tests/database-integrity.sh",
+      "tables": [
+        {
+          "name": "secrets.public.flag",
+          "state": "seeded",
+          "minimum_rows": 1,
+          "reason": "The challenge Flag is stored in the real PostgreSQL table."
+        },
+        {
+          "name": "christine.public.*",
+          "state": "intentionally_empty",
+          "reason": "The christine database is an authentication and forwarding target; the Flag is deliberately stored in the separate secrets database.",
+          "created_by": "PostgreSQL connection through the SSH tunnel"
+        }
+      ]
+    },
+    {
+      "lab": "goodgames",
+      "engine": "sqlite",
+      "script": "labs/goodgames/tests/database-integrity.sh",
+      "tables": [
+        {
+          "name": "user",
+          "state": "seeded",
+          "minimum_rows": 2,
+          "reason": "The admin and james accounts are required by the original-style login and account flows."
+        },
+        {
+          "name": "contact_requests",
+          "state": "intentionally_empty",
+          "reason": "Contact requests are created by visitors through the public contact form.",
+          "created_by": "POST /contact"
+        },
+        {
+          "name": "blog_comments",
+          "state": "intentionally_empty",
+          "reason": "Comments are created by visitors through the public comment form.",
+          "created_by": "POST /blog/comments"
+        }
+      ]
+    },
+    {
+      "lab": "health",
+      "engine": "mariadb+sqlite",
+      "script": "labs/health/tests/database-integrity.sh",
+      "tables": [
+        {
+          "name": "gogs.user",
+          "state": "seeded",
+          "minimum_rows": 1,
+          "reason": "The real Gogs account and its profile data are part of the SQL injection path."
+        },
+        {
+          "name": "laravel.tasks",
+          "state": "intentionally_empty",
+          "reason": "Monitoring tasks are created by the player through the normal webhook form before the persisted row is modified.",
+          "created_by": "POST /webhook with action=Create"
+        }
+      ]
+    },
+    {
+      "lab": "horizontall",
+      "engine": "mariadb",
+      "script": "labs/horizontall/tests/database-integrity.sh",
+      "tables": [
+        {
+          "name": "review",
+          "state": "seeded",
+          "minimum_rows": 3,
+          "reason": "The public Vue page must render the three review records from the real Strapi API."
+        },
+        {
+          "name": "administrator",
+          "state": "seeded",
+          "minimum_rows": 1,
+          "reason": "The Strapi administration interface must have its initial administrator account."
+        }
+      ]
+    },
+    {
+      "lab": "strutted",
+      "engine": "sqlite",
+      "script": "labs/strutted/tests/database-integrity.sh",
+      "tables": [
+        {
+          "name": "APP_CONFIG.web_flag",
+          "state": "seeded",
+          "minimum_rows": 1,
+          "reason": "The Web Flag is stored in the real application configuration table."
+        },
+        {
+          "name": "URL_MAPPING",
+          "state": "intentionally_empty",
+          "reason": "Mappings are created by player image uploads; a fresh target has no uploaded images.",
+          "created_by": "POST /upload.action"
+        }
+      ]
+    },
+    {
+      "lab": "trick",
+      "engine": "mariadb",
+      "script": "labs/trick/tests/database-integrity.sh",
+      "tables": [
+        {
+          "name": "challenge_flags",
+          "state": "seeded",
+          "minimum_rows": 1,
+          "reason": "The SQL injection stage reads its Flag from the real payroll database."
+        },
+        {
+          "name": "employee",
+          "state": "seeded",
+          "minimum_rows": 12,
+          "reason": "The employee directory and search operate on real seeded records."
+        },
+        {
+          "name": "payroll",
+          "state": "seeded",
+          "minimum_rows": 12,
+          "reason": "The payroll dashboard and review list operate on real seeded records."
+        },
+        {
+          "name": "payroll_items",
+          "state": "seeded",
+          "minimum_rows": 12,
+          "reason": "Payroll detail data must be linked to the seeded payroll records."
+        },
+        {
+          "name": "department",
+          "state": "seeded",
+          "minimum_rows": 3,
+          "reason": "Department labels are used by the employee directory."
+        },
+        {
+          "name": "position",
+          "state": "seeded",
+          "minimum_rows": 3,
+          "reason": "Position records are part of the normal employee schema."
+        }
+      ]
+    },
+    {
+      "lab": "union",
+      "engine": "mariadb",
+      "script": "labs/union/tests/database-integrity.sh",
+      "tables": [
+        {
+          "name": "november.players",
+          "state": "seeded",
+          "minimum_rows": 5,
+          "reason": "The eligibility check must compare against the existing qualifier list."
+        },
+        {
+          "name": "november.flag",
+          "state": "seeded",
+          "minimum_rows": 1,
+          "reason": "The qualifier is stored in the real one-column Flag table."
+        }
+      ]
+    },
+    {
+      "lab": "underpass",
+      "engine": "mariadb",
+      "script": "labs/underpass/tests/database-integrity.sh",
+      "tables": [
+        {
+          "name": "raddb.radcheck",
+          "state": "seeded",
+          "minimum_rows": 9,
+          "reason": "One service account and eight subscriber records are required for the account-enumeration exercise."
+        },
+        {
+          "name": "raddb.userinfo",
+          "state": "seeded",
+          "minimum_rows": 9,
+          "reason": "The operator UI must display the same nine account profiles."
+        }
+      ]
+    },
+    {
+      "lab": "usage",
+      "engine": "mysql",
+      "script": "labs/usage/tests/database-integrity.sh",
+      "tables": [
+        {
+          "name": "usage_blog.admin_users",
+          "state": "seeded",
+          "minimum_rows": 1,
+          "reason": "The administrator login and database Flag checkpoint depend on the seeded admin record."
+        },
+        {
+          "name": "usage_blog.users",
+          "state": "seeded",
+          "minimum_rows": 1,
+          "reason": "The public Daily Blogs site has a seeded community member."
+        },
+        {
+          "name": "usage_blog.blog_posts",
+          "state": "seeded",
+          "minimum_rows": 4,
+          "reason": "The article list, search and detail pages must return real seeded content."
+        }
+      ]
+    },
+    {
+      "lab": "validation",
+      "engine": "mariadb",
+      "script": "labs/validation/tests/database-integrity.sh",
+      "tables": [
+        {
+          "name": "registration.registration",
+          "state": "intentionally_empty",
+          "reason": "The second-order SQL injection is reached only after a player creates a registration; the fresh database must start with no player rows.",
+          "created_by": "POST /"
+        }
+      ]
+    }
+  ],
+  "legacy_pending": [
+    {
+      "lab": "artificial",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "boardlight",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "bountyhunter",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "code",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "codeparttwo",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "codify",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "conversor",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "crossfit",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "delivery",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "django-debug-xss",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "dog",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "editorial",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "environment",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "era",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "facts",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "forgot",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "gavel",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "guardian",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "hacknet",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "htb-headless",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "imagery",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "intense",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "ledger",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "nocturnal",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "nodeblog",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "oouch",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "outbound",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "overgraph",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "perfection",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "pollution",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "previse",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "principal",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "previous",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "race",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "shared",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "soccer",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "soulmate",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "titanic",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "wondercms-xss",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "yummy",
+      "reason": "Known Yummy database issue is intentionally not classified as an expected-empty state; investigate and fix it separately."
+    },
+    {
+      "lab": "zipping",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    }
+  ]
+}

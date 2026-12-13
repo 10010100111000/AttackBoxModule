@@ -5,11 +5,17 @@ on:
   pull_request:
     paths:
       - "labs/**"
+      - "catalog/database-integrity.json"
+      - "scripts/validate_database_integrity.py"
+      - "docs/DATABASE_INTEGRITY.md"
       - ".github/workflows/lab-images.yml"
   push:
     branches: [main]
     paths:
       - "labs/**"
+      - "catalog/database-integrity.json"
+      - "scripts/validate_database_integrity.py"
+      - "docs/DATABASE_INTEGRITY.md"
       - ".github/workflows/lab-images.yml"
   workflow_dispatch:
     inputs:
@@ -30,6 +36,15 @@ env:
   IMAGE_ROOT: labs
 
 jobs:
+  database-contracts:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate database integrity registry
+        run: python3 scripts/validate_database_integrity.py --check
+
   plan:
     runs-on: ubuntu-latest
     outputs:
@@ -467,6 +482,7 @@ jobs:
             '
             docker stats --no-stream --format="Environment runtime memory: {{.MemUsage}}" "$test_container"
           fi
+          python3 scripts/validate_database_integrity.py --lab "$LAB_SLUG" --container "$test_container"
       - name: Publish built image
         if: (github.event_name == 'push' && matrix.slug != 'race' && matrix.slug != 'previse' && matrix.slug != 'horizontall') || github.event_name == 'workflow_dispatch'
         env:
