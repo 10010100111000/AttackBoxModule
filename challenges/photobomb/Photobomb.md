@@ -25,5 +25,4 @@ prompt: |
   提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{eyulrmsymzel4f2j}"
 match: trim
-hint: 比较维护操作的授权范围与实际运行环境。
 ~~~

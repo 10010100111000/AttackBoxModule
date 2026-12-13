@@ -15,7 +15,6 @@ prompt: |
   提交主机上普通用户账户的完整 Flag。
 answer: "TTP{bountyhunter_user_default}"
 match: trim
-hint: 检查浏览器实际提交的数据格式，以及服务端解析 XML 时会访问哪些外部资源。
 ~~~
 
 ~~~quiz
@@ -25,5 +24,4 @@ prompt: |
   提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{bountyhunter_root_default}"
 match: trim
-hint: 留意主机上的日常管理任务与普通账户的权限范围。
 ~~~

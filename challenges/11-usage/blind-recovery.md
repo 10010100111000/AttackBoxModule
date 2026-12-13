@@ -17,7 +17,7 @@ Daily Blogs 的读者可以申请找回账户，编辑则在后台维护自己�
 title: 博客账户记录
 kind: flag
 prompt: |
-  提交博客数据库中账户记录里的完整 Flag。
+  提交博客数据库中账户记录所含的完整 Flag。
 answer: "TTP{e5m776ewghhlzoen}"
 match: trim
 ```

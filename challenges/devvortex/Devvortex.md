@@ -15,47 +15,36 @@ Devvortex 把服务介绍和客户案例放在官网。内容团队负责更新�
 网站使用 HTTP，端口为 `80`。
 
 ~~~quiz
-title: 识别隐藏虚拟主机
+title: 内容管理系统
 kind: question
 prompt: |
-  通过 HTTP Host 枚举发现的 Joomla 站点主机名是什么？
-answer: "dev.devvortex.test"
-hint: |
-  从公开页面获得基础域名后，比较同一 IP 对不同 Host 请求的响应差异。
-match: trim
-~~~
-
-~~~quiz
-title: 识别内容管理系统
-kind: question
-prompt: |
-  发现的站点使用什么内容管理系统？
+  内容团队使用的 CMS 叫什么？请按产品名的原始拼写作答。
 answer: "Joomla"
 hint: |
-  检查站点公开的系统文件、页面资源与产品标识。
-match: trim
+  网站品牌与发布文章所用的软件可能不同。
+match: ignore-case
 ~~~
 
 ~~~quiz
-title: 确认应用版本
+title: 内容管理系统版本
 kind: question
 prompt: |
-  内容管理系统的具体版本号是什么？
+  这套 CMS 的完整版本号是多少？只填版本号。
 answer: "4.2.6"
 hint: |
-  检查应用公开的版本元数据，不要仅凭页面外观判断版本。
+  请区分核心程序、主题和扩展各自的版本。
 match: trim
 ~~~
 
 ~~~quiz
-title: 识别 API 媒体类型
+title: 响应的媒体类型
 kind: question
 prompt: |
-  Joomla Web Services API 使用什么媒体类型表示 JSON:API 响应？
+  按照 JSON:API 规范，响应的媒体类型是什么？只填类型和子类型。
 answer: "application/vnd.api+json"
 hint: |
-  留意 API 的响应格式，并区分普通 JSON 与 JSON:API 使用的媒体类型。
-match: trim
+  媒体类型包含一个斜杠。不要附带响应头名称或字符集参数。
+match: ignore-case
 ~~~
 
 ~~~quiz
@@ -70,35 +59,13 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 识别数据库账户
+title: 网站服务账户
 kind: question
 prompt: |
-  应用配置中用于连接数据库的用户名是什么？
-answer: "lewis"
-hint: |
-  检查配置数据中的连接身份字段，并区分用户名与数据库名称。
-match: trim
-~~~
-
-~~~quiz
-title: 识别站点模板
-kind: question
-prompt: |
-  Joomla 站点使用的前端模板名称是什么？
-answer: "Cassiopeia"
-hint: |
-  在管理界面的 Site Templates 中确认当前站点使用的模板。
-match: trim
-~~~
-
-~~~quiz
-title: 验证 Web 执行身份
-kind: question
-prompt: |
-  在验证 Web 端代码执行时，命令以哪个 Linux 用户身份运行？
+  运行内容管理系统的 Web 进程属于哪个 Linux 账户？
 answer: "www-data"
 hint: |
-  使用无副作用的身份查询确认 Web 请求的实际执行账户。
+  网站编辑是应用角色。处理页面请求的进程另有系统身份。
 match: trim
 ~~~
 
@@ -106,9 +73,9 @@ match: trim
 title: 最终提交 · 网站服务账户
 kind: flag
 prompt: |
-  提交网站服务账户的 Flag 文件内容。
+  提交网站服务账户的完整 Flag。
 answer: "TTP{ijxgfqrlht3dvvgu}"
 hint: |
-  确认执行上下文后，检查该账户能够访问的目标文件。
+  本题需要提交该服务账户的 Flag，用户名本身不能作为答案。
 match: trim
 ~~~

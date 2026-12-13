@@ -29,7 +29,6 @@ prompt: |
   提交主机上普通用户账户的完整 Flag。
 answer: "TTP{m5q2x7v7k4p6r3az}"
 match: trim
-hint: 从已经取得的应用访问继续向主机侧调查，留意应用运行环境与本地账户之间可能存在的联系。
 ```
 
 ```quiz
@@ -39,5 +38,4 @@ prompt: |
   提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{p4x7m2q7v5k3r6az}"
 match: trim
-hint: 以普通用户身份检查系统授权和维护任务，关注程序执行时实际继承的权限与环境。
 ```

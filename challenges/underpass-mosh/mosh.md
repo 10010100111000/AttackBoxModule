@@ -15,5 +15,4 @@ prompt: |
   提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{347kuig7xm626qdx}"
 match: trim
-hint: 从 sudo 的允许命令入手，研究被授权程序的工作模式与网络行为。
 ~~~

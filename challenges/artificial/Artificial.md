@@ -20,7 +20,8 @@ prompt: |
   提交模型平台登录会话配置中的完整 Flag。
 answer: "TTP{6wpa7ep77c3236an}"
 match: trim
-hint: 先熟悉模型上传、推理和账户管理的正常流程，留意用户提交内容在服务端如何被处理。
+hint: |
+  这里要求的是会话配置对应的 Flag，不要提交浏览器中的会话值。
 ```
 
 ```quiz
@@ -30,7 +31,8 @@ prompt: |
   请核对应用数据库中的模型审核账户记录，提交其中的完整 Flag。
 answer: "TTP{e7mkutjzyfgj5ugv}"
 match: trim
-hint: 从正常业务中观察应用保存的账户和模型资料，留意不同数据之间的关联。
+hint: |
+  模型的提交者和负责审核模型的账户承担不同职责。
 ```
 
 ```quiz
@@ -40,7 +42,8 @@ prompt: |
   提交主机上普通用户账户的完整 Flag。
 answer: "TTP{u3uetsczviatmbas}"
 match: trim
-hint: 从已取得的应用访问继续向主机侧调查，留意服务进程与本地账户之间的联系。
+hint: |
+  应用中的审核账户与主机上的个人账户是两个不同的身份。
 ```
 
 ```quiz
@@ -50,17 +53,19 @@ prompt: |
   提交备份服务认证配置中的完整 Flag。
 answer: "TTP{lamlmne6tfxromsz}"
 match: trim
-hint: 普通用户立足后，检查主机上的维护工具及其所依赖的身份配置。
+hint: |
+  提交目标是配置中的 Flag，不是服务的登录凭据。
 ```
 
 ```quiz
 title: 快照中的配置副本
 kind: flag
 prompt: |
-  提交备份快照中那份配置副本里的完整 Flag。
+  提交备份快照中配置文件副本所含的完整 Flag。
 answer: "TTP{xiu4uog7m2tgwsp4}"
 match: trim
-hint: 留意维护服务提供的常规计划、历史记录和恢复功能，以及不同身份可访问的内容。
+hint: |
+  快照保存的是某个时间点的副本，当前配置可能已经变化。
 ```
 
 ```quiz
@@ -70,5 +75,4 @@ prompt: |
   提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{q2r5q7okmbukhbgi}"
 match: trim
-hint: 继续审计维护任务的执行权限与输入边界，判断普通用户是否能影响高权限操作。
 ```

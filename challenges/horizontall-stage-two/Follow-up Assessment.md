@@ -15,7 +15,7 @@ Horizontall 在官网展示团队提供的数字服务和客户评价。访客�
 title: 确认内部 Web 应用的监听端口
 kind: question
 prompt: |
-  提交通过现有服务访问内部 Web 应用时对应的 TCP 端口号。
+  内部 Web 应用使用哪个 TCP 端口？只填端口号。
 answer: "8000"
 match: trim
 ~~~

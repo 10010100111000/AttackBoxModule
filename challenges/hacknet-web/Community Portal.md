@@ -20,5 +20,6 @@ prompt: |
   提交社区成员账户记录中的完整 Flag。
 answer: "TTP{y7rlhudjleadxyfk}"
 match: trim
-hint: Start with the public community workflows and observe how member-provided content is handled.
+hint: |
+  区分成员自己填写的资料和其他人在社区里看到的公开信息。
 ~~~

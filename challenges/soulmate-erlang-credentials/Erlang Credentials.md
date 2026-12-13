@@ -15,8 +15,9 @@ Soulmate 的成员可以在个人主页上更新资料、更换头像。社区�
 title: 服务身份资料
 kind: flag
 prompt: |
-  提交服务身份资料中保存的完整 Flag。
+  提交服务身份资料中的完整 Flag。
 answer: "TTP{elxwzxrwwkvpafjq}"
 match: trim
-hint: 观察服务运行资料由谁维护、哪些账户能够读取。
+hint: |
+  服务身份资料中有独立的 Flag。不要提交实际的登录信息。
 ~~~

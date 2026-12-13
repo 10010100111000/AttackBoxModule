@@ -24,10 +24,10 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 示例下载服务
+title: 示例下载服务的标记文件
 kind: flag
 prompt: |
-  提交示例下载服务的标记文件内容。
+  提交示例下载服务的标记文件中保存的完整 Flag。
 answer: "TTP{6vmfoel4dhdxijrn}"
 match: trim
 ~~~

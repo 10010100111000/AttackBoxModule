@@ -15,33 +15,34 @@ lab: alert
 网站使用 HTTP，端口为 `8080`。
 
 ~~~quiz
-title: "文档分享链接"
+title: 分享链接中的文档标识
 kind: question
 prompt: |
-  生成 Markdown 分享链接时，应用使用哪个 HTTP 查询参数标识已上传的文档？
+  分享链接中，哪个查询参数用来指定文档？只填参数名。
 answer: "link_share"
 match: trim
 hint: |
-  比较上传后的预览页面与可复制的分享地址，关注 URL 中用于定位文档的参数。
+  同一份文档有预览地址和分享地址。请以分享地址为准。
 ~~~
 
 ~~~quiz
-title: "消息读取状态"
+title: 消息页面的响应
 kind: question
 prompt: |
-  从攻击沙箱直接请求消息读取页面时，服务器返回的 HTTP 状态码是多少？
+  普通访客直接打开消息页面时，服务器返回哪个三位数状态码？
 answer: "403"
 match: trim
 hint: |
-  先不经过站点审阅流程，直接访问消息读取页面并记录响应状态。
+  区分浏览器显示的错误文字和服务器实际返回的状态码。
 ~~~
 
 ~~~quiz
 title: 最终提交 · 文档审阅
 kind: flag
 prompt: |
-  提交审阅方保存的完整 Flag。
+  提交文档审阅方保存的完整 Flag。
 answer: "TTP{dz24le62mjkjr7jc}"
 match: trim
-hint: 关注上传内容如何被渲染、分享链接由谁打开，以及服务器本地资源与普通访客可访问资源之间的区别。
+hint: |
+  上传者看到的是文档预览，审阅者看到的是收到的分享内容。请区分这两个视角。
 ~~~

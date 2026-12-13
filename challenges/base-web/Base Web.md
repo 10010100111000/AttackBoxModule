@@ -21,29 +21,7 @@ prompt: |
   登录处理程序使用哪个 PHP 函数比较用户名和密码？
 answer: "strcmp"
 hint: |
-  检查登录目录中公开的编辑器备份文件，关注凭据比较逻辑。
-match: trim
-~~~
-
-~~~quiz
-title: 识别编辑器备份文件
-kind: question
-prompt: |
-  暴露的 Vim 交换文件使用什么扩展名？
-answer: ".swp"
-hint: |
-  查看 /login/ 目录中的文件名。
-match: trim
-~~~
-
-~~~quiz
-title: 判断参数类型错误的返回值
-kind: question
-prompt: |
-  在 PHP 7.2 中，strcmp() 收到数组参数而不是字符串时返回什么值？
-answer: "NULL"
-hint: |
-  注意该版本对参数类型不匹配的处理，以及调用方使用的比较运算符。
+  题目问的是函数名。请省略括号、参数和返回值。
 match: trim
 ~~~
 
@@ -54,7 +32,7 @@ prompt: |
   上传处理程序将文件保存到哪个 Web 路径？
 answer: "/_uploaded/"
 hint: |
-  检查 upload.php 中构造目标文件路径的代码。
+  请按目录路径作答，保留首尾斜杠，不附带主机名。
 match: trim
 ~~~
 
@@ -65,7 +43,7 @@ prompt: |
   通过上传的 PHP 文件执行命令时，Web 服务使用哪个系统账户？
 answer: "www-data"
 hint: |
-  使用上传文件执行身份查询命令，并检查 Apache worker 的运行用户。
+  区分文件的上传者与运行网站程序的系统账户。
 match: trim
 ~~~
 
@@ -77,5 +55,5 @@ prompt: |
 answer: "TTP{hnssssicuympcbde}"
 match: trim
 hint: |
-  取得 Web 执行上下文后，继续检查当前主机上可访问的用户文件。
+  本题要求主机用户的 Flag，网站登录名不作为提交结果。
 ~~~

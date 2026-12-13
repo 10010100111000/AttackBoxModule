@@ -25,7 +25,6 @@ prompt: |
   提交主机上普通用户账户的完整 Flag。
 answer: "TTP{lpbakw25gsygmukl}"
 match: trim
-hint: 有些口令可能被复用于不同服务。
 ~~~
 
 ~~~quiz
@@ -35,5 +34,4 @@ prompt: |
   提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{sfb7bixnizrr7xl2}"
 match: trim
-hint: 检查具有高权限的日常管理程序。
 ~~~

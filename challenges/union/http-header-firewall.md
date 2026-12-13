@@ -15,5 +15,4 @@ prompt: |
   提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{xjnnz7atrypene5w}"
 match: trim
-hint: 比较网络管理功能收到的业务信息与实际执行结果。
 ~~~

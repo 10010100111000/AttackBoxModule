@@ -13,7 +13,6 @@ title: Linux root 账户
 kind: flag
 prompt: |
   提交 Linux 主机上 `root` 账户的完整 Flag。
-answer: "TTP{dddddddddddddddd}"
+answer: "TTP{bbbbbbbbbbbbbbbb}"
 match: trim
-hint: 比较维护功能在正常和异常情况下的处理行为。
 ~~~

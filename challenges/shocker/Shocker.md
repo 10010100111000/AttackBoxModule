@@ -13,17 +13,6 @@ lab: shocker
 这台服务器的首页很简单。为了方便日常值班，维护人员还保留了一项查看服务器状态的功能。
 
 ~~~quiz
-title: 识别公开服务
-kind: question
-prompt: |
-  目标对外提供 HTTP 服务的 TCP 端口是多少？
-answer: "80"
-match: trim
-hint: |
-  从目标开放的 TCP 服务入手，结合协议响应确认 Web 服务。
-~~~
-
-~~~quiz
 title: 发现维护脚本
 kind: question
 prompt: |
@@ -31,7 +20,7 @@ prompt: |
 answer: "user.sh"
 match: trim
 hint: |
-  首页没有列出维护入口；观察 Web 服务器中未链接的资源及正常响应内容。
+  题目要求文件名和扩展名，不含目录或查询字符串。
 ~~~
 
 ~~~quiz
@@ -53,7 +42,7 @@ prompt: |
 answer: "TTP{g3fqu7mopyf6k3fl}"
 match: trim
 hint: |
-  先确认实际执行身份，再检查该用户可访问的文件。
+  提交用户的完整 Flag，不要只填运行脚本的账户名。
 ~~~
 
 ~~~quiz
@@ -75,7 +64,7 @@ prompt: |
 answer: "/usr/bin/perl"
 match: trim
 hint: |
-  检查本机实际列出的管理授权，提交完整路径而非程序简称。
+  请填写绝对路径，不含命令行选项。
 ~~~
 
 ~~~quiz
@@ -85,6 +74,4 @@ prompt: |
   提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{52pixevt4yc2rhwz}"
 match: trim
-hint: |
-  核对当前账户的系统管理授权范围，以及获准执行的程序具有什么能力。
 ~~~

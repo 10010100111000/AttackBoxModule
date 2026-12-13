@@ -19,7 +19,7 @@ lab: ledger
 title: 归档发票的客户资料
 kind: flag
 prompt: |
-  请核对归档发票上的客户资料，提交其中的完整 Flag。
+  提交归档发票中客户资料栏的完整 Flag。
 answer: "TTP{owjzi6bww373wfuq}"
 match: trim
 ~~~

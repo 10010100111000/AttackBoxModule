@@ -15,5 +15,4 @@ prompt: |
   提交主机上普通用户账户的完整 Flag。
 answer: "TTP{hgbqh6etktab5ixl}"
 match: trim
-hint: 完整枚举 UDP 服务提供的系统描述信息，结合实际 Web 入口进行判断。
 ~~~

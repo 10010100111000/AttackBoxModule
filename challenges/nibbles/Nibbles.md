@@ -13,58 +13,47 @@ lab: nibbles
 打开 Nibbles，最先看到的只有一句问候。站长还在这台服务器上维护着自己的小博客。
 
 ~~~quiz
-title: 定位博客应用目录
+title: 博客目录
 kind: question
 prompt: |
-  首页 HTML 源码中的注释指向了哪个应用目录？
+  首页注释中的博客目录路径是什么？保留开头和结尾的斜杠。
 answer: "/nibbleblog/"
 match: trim
 hint: |
-  查看首页的原始 HTML，而不只是浏览器渲染后的文字；留意页面中不可见的注释内容。
+  请按目录路径作答，不附带协议和主机名。
 ~~~
 
 ~~~quiz
-title: 确认 CMS 版本
+title: 博客版本
 kind: question
 prompt: |
-  Nibbleblog 公开版本文件显示的版本号是什么？提交版本号，不包含前缀 v。
+  博客的版本说明中列出的完整版本号是什么？省略开头的 v。
 answer: "4.0.3"
 match: trim
 hint: |
-  在发现的应用目录中查看公开的版本说明文件，区分 CMS 版本与操作系统版本。
+  请填写博客软件的版本，保留各段数字之间的点。
 ~~~
 
 ~~~quiz
-title: 识别后台账户
+title: 博客配图
 kind: question
 prompt: |
-  Nibbleblog 用户资料中登记的管理员用户名是什么？
-answer: "admin"
-match: trim
-hint: |
-  检查应用公开的用户资料文件，确认其中记录的账户标识；不要把站点名称当作用户名。
-~~~
-
-~~~quiz
-title: 识别图片管理插件
-kind: question
-prompt: |
-  登录管理后台后，用于管理博客图片的插件名称是什么？
+  博客后台用于设置站点配图的插件叫什么？请保留原名中的空格。
 answer: "My Image"
 match: trim
 hint: |
-  查看后台的 Plugins 页面，关注负责博客图片展示和配置的插件。
+  区分站点配图与单篇文章中插入的图片。
 ~~~
 
 ~~~quiz
-title: 确认 PHP 执行用户
+title: 博客服务的系统账户
 kind: question
 prompt: |
-  通过博客应用执行系统命令后，命令实际以哪个 Linux 用户身份运行？
+  处理博客 PHP 请求的进程属于哪个 Linux 账户？
 answer: "nibbler"
 match: trim
 hint: |
-  使用只读取当前身份的命令确认执行上下文；区分 CMS 管理员账户与操作系统账户。
+  博客管理员是应用角色，运行 PHP 的进程另有系统身份。
 ~~~
 
 ~~~quiz
@@ -75,29 +64,18 @@ prompt: |
 answer: "TTP{pfvw6nihaxd4vizn}"
 match: trim
 hint: |
-  确认当前命令执行身份后，检查该用户 home 目录中可直接读取的目标文件。
-~~~
-
-~~~quiz
-title: 定位维护归档
-kind: question
-prompt: |
-  nibbler 用户的 home 目录中，包含维护脚本的压缩归档文件名是什么？
-answer: "personal.zip"
-match: trim
-hint: |
-  检查用户 home 目录中的普通文件，留意尚未展开的压缩归档。
+  请区分管理博客内容的账户和运行博客程序的系统账户。
 ~~~
 
 ~~~quiz
 title: 确认 sudo 授权脚本
 kind: question
 prompt: |
-  sudo 规则允许 nibbler 以 root 身份执行的脚本，其完整绝对路径是什么？
+  本题维护策略列出的脚本绝对路径是什么？
 answer: "/home/nibbler/personal/stuff/monitor.sh"
 match: trim
 hint: |
-  展开用户目录中的归档，再将其中的脚本与 sudo -l 显示的命令路径进行核对。
+  请填写脚本的绝对路径，保留扩展名，不附带参数。
 ~~~
 
 ~~~quiz
@@ -107,6 +85,4 @@ prompt: |
   提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{yd32cufqisf4bai6}"
 match: trim
-hint: |
-  不要只检查 sudo 允许执行的命令路径；还要确认该路径指向的脚本由谁拥有，以及当前账户能否修改脚本内容。
 ~~~

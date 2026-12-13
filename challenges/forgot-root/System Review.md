@@ -21,11 +21,11 @@ lab: forgot
 title: 工单的内部审阅记录
 kind: flag
 prompt: |
-  提交工单中管理员审阅记录里的完整 Flag。
+  提交管理员在工单内部审阅记录中留下的完整 Flag。
 answer: "TTP{q7m4n2v8c5p3x6kd}"
 match: trim
 hint: |
-  注意区分客户可见的回复和支持团队的内部备注。
+  客户看到的是工单回复，支持团队另有内部备注。
 ~~~
 
 ~~~quiz
@@ -35,8 +35,6 @@ prompt: |
   提交 Diego 主目录中 `user.txt` 的完整内容。
 answer: "TTP{d76xr4m2k3uzddvj}"
 match: trim
-hint: |
-  从支持门户的账户恢复与工单审阅流程开始，留意访客能够观察到的响应和员工账户信息。
 ~~~
 
 ~~~quiz
@@ -46,6 +44,4 @@ prompt: |
   提交 `root` 账户主目录中 `root.txt` 的完整内容。
 answer: "TTP{3k0pe5iqnm8mxv1a}"
 match: trim
-hint: |
-  取得 Diego 的访问权限后，检查其 sudo 授权范围，以及被授权工具如何解析和处理用户提交的数据。
 ~~~

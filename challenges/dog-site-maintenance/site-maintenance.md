@@ -15,5 +15,4 @@ prompt: |
   提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{sfb7bixnizrr7xl2}"
 match: trim
-hint: 调查用户被允许以更高权限启动的已有程序。
 ~~~

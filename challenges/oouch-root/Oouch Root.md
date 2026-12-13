@@ -21,6 +21,8 @@ prompt: |
   提交社区管理员资料区中显示的完整 Flag。
 answer: "TTP{2b5d7f901a3c6e8f}"
 match: trim
+hint: |
+  提交社区资料区中的 Flag。管理员的显示名称并非提交内容。
 ~~~
 
 ~~~quiz

@@ -14,17 +14,6 @@ lab: shocker
 访问入口为 `http://<靶机IP>/`。
 
 ~~~quiz
-title: 识别公开服务
-kind: question
-prompt: |
-  目标对外提供 HTTP 服务的 TCP 端口是多少？
-answer: "80"
-match: trim
-hint: |
-  从目标开放的 TCP 服务入手，结合协议响应确认 Web 服务。
-~~~
-
-~~~quiz
 title: 发现维护脚本
 kind: question
 prompt: |
@@ -32,7 +21,7 @@ prompt: |
 answer: "user.sh"
 match: trim
 hint: |
-  首页没有列出维护入口；观察 Web 服务器中未链接的资源及正常响应内容。
+  题目要求文件名和扩展名，不含目录或查询字符串。
 ~~~
 
 ~~~quiz
@@ -54,5 +43,5 @@ prompt: |
 answer: "TTP{g3fqu7mopyf6k3fl}"
 match: trim
 hint: |
-  先确认实际执行身份，再检查该用户可访问的文件。
+  提交用户的完整 Flag，不要只填运行脚本的账户名。
 ~~~

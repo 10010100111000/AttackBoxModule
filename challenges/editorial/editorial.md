@@ -25,5 +25,4 @@ prompt: |
   提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{editorial_root_default}"
 match: trim
-hint: 当前部署文件不一定保留所有历史信息；同时检查生产账户允许执行的管理操作。
 ~~~

@@ -15,5 +15,4 @@ prompt: |
   提交主机上普通用户账户的完整 Flag。
 answer: "TTP{4t5ieypauufs2rbt}"
 match: trim
-hint: 留意文件平台功能和主机访问之间的关系。
 ~~~

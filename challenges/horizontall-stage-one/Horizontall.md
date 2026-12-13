@@ -15,21 +15,14 @@ Horizontall 在官网展示团队提供的数字服务和客户评价。访客�
 网站使用 HTTP，端口为 `80`。
 
 ~~~quiz
-title: 识别公开评价数据的来源
+title: 评价数据的来源
 kind: question
 prompt: |
-  提交首页加载评价数据时使用的主机名。
+  首页显示的客户评价来自哪个主机？只填主机名，不含协议、端口或路径。
 answer: "api-prod.horizontall.test"
 match: trim
-~~~
-
-~~~quiz
-title: 确认管理端版本
-kind: question
-prompt: |
-  提交管理初始化信息报告的版本号。
-answer: "3.0.0-beta.17.4"
-match: trim
+hint: |
+  页面本身和页面显示的数据可能来自不同来源。
 ~~~
 
 ~~~quiz

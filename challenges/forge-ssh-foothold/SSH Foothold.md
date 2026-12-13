@@ -13,7 +13,6 @@ title: 主机普通用户
 kind: flag
 prompt: |
   提交主机上普通用户账户的完整 Flag。
-answer: "TTP{cccccccccccccccc}"
+answer: "TTP{aaaaaaaaaaaaaaaa}"
 match: trim
-hint: 留意业务资料与账户访问之间是否存在关联。
 ~~~

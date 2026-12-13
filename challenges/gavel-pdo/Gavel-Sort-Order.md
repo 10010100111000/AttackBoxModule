@@ -15,5 +15,4 @@ prompt: |
   提交竞拍库存审计记录中的完整 Flag。
 answer: "TTP{gavelasqli2m4p7x}"
 match: trim
-hint: 比较正常库存浏览时各项功能的业务表现。
 ```

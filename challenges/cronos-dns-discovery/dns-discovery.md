@@ -15,5 +15,4 @@ prompt: |
   提交域名记录中保存的完整 Flag。
 answer: "TTP{cctbjjzdoohnkagq}"
 match: trim
-hint: 首先识别目标的 DNS 区域名称，再研究区域数据暴露方式。
 ~~~

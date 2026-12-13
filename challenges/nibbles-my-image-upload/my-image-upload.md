@@ -14,58 +14,36 @@ lab: nibbles
 网站使用 HTTP，端口为 `80`。
 
 ~~~quiz
-title: 确认 CMS 版本
+title: 博客版本
 kind: question
 prompt: |
-  Nibbleblog 公开版本文件显示的版本号是什么？提交版本号，不包含前缀 v。
+  博客的版本说明中列出的完整版本号是什么？省略开头的 v。
 answer: "4.0.3"
 match: trim
 hint: |
-  先找到博客应用目录，再查看其中公开提供的版本说明文件。
+  请填写博客软件的版本，保留各段数字之间的点。
 ~~~
 
 ~~~quiz
-title: 识别后台账户
+title: 博客配图
 kind: question
 prompt: |
-  Nibbleblog 用户资料中登记的管理员用户名是什么？
-answer: "admin"
-match: trim
-hint: |
-  查看应用公开的用户资料，确认实际登记的用户名，而不是根据登录页面猜测。
-~~~
-
-~~~quiz
-title: 确认漏洞公告编号
-kind: question
-prompt: |
-  与 Nibbleblog 4.0.3 My Image 插件认证后任意文件上传问题对应的 CVE 编号是什么？
-answer: "CVE-2015-6967"
-match: trim
-hint: |
-  使用公开漏洞数据库或厂商安全公告，按产品名称、版本和插件功能核对漏洞记录。
-~~~
-
-~~~quiz
-title: 识别图片管理插件
-kind: question
-prompt: |
-  管理后台中负责博客图片配置的插件名称是什么？
+  博客后台用于设置站点配图的插件叫什么？请保留原名中的空格。
 answer: "My Image"
 match: trim
 hint: |
-  登录后检查 Plugins 列表，并打开与博客图片展示有关的插件配置。
+  区分站点配图与单篇文章中插入的图片。
 ~~~
 
 ~~~quiz
-title: 确认 PHP 执行用户
+title: 博客服务的系统账户
 kind: question
 prompt: |
-  通过上传的 PHP 文件执行系统命令后，命令实际以哪个 Linux 用户身份运行？
+  处理博客 PHP 请求的进程属于哪个 Linux 账户？
 answer: "nibbler"
 match: trim
 hint: |
-  上传后调用文件中的无害身份查询命令，观察操作系统返回的用户名。
+  博客管理员是应用角色，运行 PHP 的进程另有系统身份。
 ~~~
 
 ~~~quiz
@@ -76,5 +54,5 @@ prompt: |
 answer: "TTP{pfvw6nihaxd4vizn}"
 match: trim
 hint: |
-  重点观察管理后台如何接收图片文件、服务端如何保存文件，以及保存后的文件能否通过 Web 路径访问。
+  请区分管理博客内容的账户和运行博客程序的系统账户。
 ~~~

@@ -15,5 +15,4 @@ prompt: |
   提交主机上普通用户账户的完整 Flag。
 answer: "TTP{6fkqvye4g46znicf}"
 match: trim
-hint: 调查目标上真实密码管理工具使用的数据文件格式。
 ~~~

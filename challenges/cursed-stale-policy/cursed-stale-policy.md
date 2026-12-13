@@ -14,36 +14,25 @@ lab: cursed-stale-policy
 网站使用 HTTP，端口为 `8000`。
 
 ~~~quiz
-title: 识别脚本策略指令
+title: 脚本来源策略
 kind: question
 prompt: |
-  CSP 中用于控制脚本执行来源的指令是什么？
+  测试页的 CSP 中，哪条指令规定了允许加载脚本的来源？只填指令名。
 answer: "script-src"
 hint: |
-  检查 Content-Security-Policy 中与脚本相关的 Directive。
-match: trim
+  先区分适用于多种资源的默认指令和只针对脚本的指令。
+match: ignore-case
 ~~~
 
 ~~~quiz
-title: 识别脚本授权机制
+title: 内联脚本的授权
 kind: question
 prompt: |
-  CSP 中用于授权特定内联脚本的随机值叫什么？
+  测试页通过一个随机值授权内联脚本。脚本标签上保存这个值的 HTML 属性叫什么？
 answer: "nonce"
 hint: |
-  关注策略如何授权特定内联脚本，而不是允许所有内联脚本。
-match: trim
-~~~
-
-~~~quiz
-title: 分析跨响应策略
-kind: question
-prompt: |
-  同一个 CSP nonce 被多个 HTTP 响应重复使用，形成了什么安全问题？
-answer: "Nonce Reuse"
-hint: |
-  从随机授权值应具备的生命周期和唯一性要求入手。
-match: trim
+  请填写属性名，不要复制每次响应中的随机值。
+match: ignore-case
 ~~~
 
 ~~~quiz

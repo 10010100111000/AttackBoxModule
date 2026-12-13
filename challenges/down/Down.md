@@ -9,13 +9,14 @@ lab: down
 网站打不开时，Down 可以帮你从另一处检查。输入网址，页面会显示服务是否可用。
 
 ~~~quiz
-title: 文件内容
+title: 链接预览中的文件
 kind: flag
 prompt: |
-  提交文件正文中的完整 Flag。
+  提交链接预览所显示的文件正文中的完整 Flag。
 answer: "TTP{ucbewcjjwwqxedu3}"
 match: trim
-hint: 留意链接预览功能如何处理不同的正常业务输入。
+hint: |
+  区分预览页面的标题和被预览文件的正文。
 ~~~
 
 ~~~quiz
@@ -35,7 +36,6 @@ prompt: |
   提交主机上普通用户账户的完整 Flag。
 answer: "TTP{6fkqvye4g46znicf}"
 match: trim
-hint: 不要将系统上的每个配置或凭据文件都当作明文。
 ~~~
 
 ~~~quiz
@@ -45,5 +45,4 @@ prompt: |
   提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{kf6rorl2vavezogv}"
 match: trim
-hint: 登录后检查当前用户被允许执行的管理命令。
 ~~~

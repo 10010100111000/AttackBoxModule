@@ -15,5 +15,4 @@ prompt: |
   提交运行 Dog Blog 的服务账户的完整 Flag。
 answer: "TTP{giem5zadfcb5gg7a}"
 match: trim
-hint: 站点开发资料中可能保存了与登录相关的信息。
 ~~~

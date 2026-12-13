@@ -21,7 +21,9 @@ BoardLight 在官网介绍安全咨询服务。访客可以浏览服务项目，
 title: 客户管理系统
 kind: flag
 prompt: |
-  提交运行 CRM 系统的服务账户的完整 Flag。
+  提交运行客户管理系统的服务账户所对应的完整 Flag。
 answer: "TTP{zpiaxxbtwbg62g4g}"
 match: trim
+hint: |
+  客户管理系统中的员工和运行这个系统的服务账户属于不同的身份体系。
 ~~~

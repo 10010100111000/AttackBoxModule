@@ -15,5 +15,4 @@ prompt: |
   提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{46896c3fa0e8f3bb}"
 match: trim
-hint: 查看系统维护功能使用了哪些权限，以及它处理的数据来自哪里。
 ~~~

@@ -15,7 +15,6 @@ prompt: |
   提交主机上普通用户账户的完整 Flag。
 answer: "TTP{m4wmvwiyzucaj6ip}"
 match: trim
-hint: 先了解实际组件和公开功能，再检查不同业务的访问条件。
 ~~~
 
 ~~~quiz
@@ -25,5 +24,4 @@ prompt: |
   提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{5yrchfoclauxso4m}"
 match: trim
-hint: 检查普通用户参与系统维护时被授予的权限。
 ~~~

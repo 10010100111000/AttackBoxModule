@@ -32,29 +32,22 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 文件读取权限
+title: 文件权限的适用范围
 kind: question
 prompt: |
-  对 mode 0644 的文件，既非属主也非属组的用户依靠哪一类权限位读取？
+  普通文件的权限为 0644。用户既不是文件所有者，也不属于文件所属组。按传统 Unix 权限模型，该用户适用哪一类权限？请填写英文单数。
 answer: "other"
-match: trim
+match: ignore-case
+hint: |
+  三个权限位组分别对应所有者、所属组和其余用户。
 ~~~
 
 ~~~quiz
-title: 确认系统维护授权的程序
+title: 维护程序路径
 kind: question
 prompt: |
-  提交该账户在系统特权执行策略中获准调用的程序路径。
+  维护策略中列出的程序绝对路径是什么？只填路径，不含参数。
 answer: "/usr/bin/facter"
-match: trim
-~~~
-
-~~~quiz
-title: 识别维护程序的扩展方式
-kind: question
-prompt: |
-  根据已完成的维护程序审查，提交该程序允许加载自定义功能的机制名称。
-answer: "custom facts"
 match: trim
 ~~~
 

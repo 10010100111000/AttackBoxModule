@@ -17,100 +17,45 @@ GoodGames 把游戏资讯和玩家社区放在同一个门户里。会员可以�
 网站使用 HTTP，端口为 `5000`。
 
 ~~~quiz
-title: 确认登录请求路径
+title: 登录表单的提交地址
 kind: question
 prompt: |
-  捕获公开门户的登录请求后，表单提交使用的 HTTP 路径是什么？
+  社区登录表单提交到哪个 URL 路径？保留开头的斜杠。
 answer: "/login"
 match: trim
 hint: |
-  使用浏览器开发者工具或 HTTP 代理捕获登录表单提交，查看请求行中的路径，而不是根据按钮文字推断。
+  登录页面的地址和表单提交地址可以不同。只填后者的路径部分。
 ~~~
 
 ~~~quiz
-title: 定位登录输入参数
+title: 查询结果的合并
 kind: question
 prompt: |
-  登录请求中，哪个参数值会影响服务端用于查找账户的 SQL 条件？
-answer: "email"
-match: trim
-hint: |
-  检查捕获请求中的表单字段，逐个观察输入值变化对登录响应的影响。
-~~~
-
-~~~quiz
-title: 确认 SQL 查询合并操作
-kind: question
-prompt: |
-  将第二个 SELECT 的结果合并到原查询结果时，使用的 SQL 集合运算符是什么？
+  SQL 中，哪个集合运算符将两个查询结果按行合并，并默认去除重复行？请用大写字母作答。
 answer: "UNION"
 match: trim
 hint: |
-  在确认输入能够影响查询后，观察第二个 SELECT 的结果如何并入原有结果集；注意 SQL 的集合运算符。
+  按行合并结果与按关联条件拼接两张表的列是两种不同的操作。
 ~~~
 
 ~~~quiz
-title: 识别管理员账户
+title: 个人资料服务的系统账户
 kind: question
 prompt: |
-  通过登录 SQLi 查询返回的用户记录，管理员账户的用户名是什么？
-answer: "admin"
-match: trim
-hint: |
-  检查查询返回记录中的 username 字段，确认实际账户名，而不是根据页面外观猜测。
-~~~
-
-~~~quiz
-title: 取得管理员密码摘要
-kind: question
-prompt: |
-  通过 SQLi 返回的管理员记录中，password 字段的完整摘要值是什么？
-answer: "2b22337f218b2d82dfc3b6f77e7cb8ec"
-match: trim
-hint: |
-  检查 SQL 查询返回记录中的 password 字段，并确认普通账户页面实际显示了哪个返回字段。
-~~~
-
-~~~quiz
-title: 恢复管理员口令
-kind: question
-prompt: |
-  对管理员密码摘要进行离线恢复后，得到的明文口令是什么？
-answer: "superadministrator"
-match: trim
-hint: |
-  使用离线字典对已取得的摘要进行恢复；不要把在线密码尝试当作密码审计的替代方式。
-~~~
-
-~~~quiz
-title: 发现内部管理站点
-kind: question
-prompt: |
-  HTTP Host 枚举发现的内部管理站点，其完整主机名是什么？
-answer: "internal-administration.goodgames.trytopwn.test"
-match: trim
-hint: |
-  对同一目标 IP 发送不同的 Host 值，比较响应状态、页面标题和正文；留意与公开门户明显不同的登录页面。
-~~~
-
-~~~quiz
-title: 确认模板命令执行身份
-kind: question
-prompt: |
-  通过个人资料字段执行系统命令后，命令实际以哪个 Linux 用户身份运行？
+  处理个人资料页面的服务进程属于哪个 Linux 账户？
 answer: "augustus"
 match: trim
 hint: |
-  确认个人资料内容会被服务端求值后，使用无害的身份查询命令检查执行上下文；不要把 Web 管理员账户与 Linux 用户混为一谈。
+  个人资料上的显示名属于社区用户，此处询问的是操作系统账户。
 ~~~
 
 ~~~quiz
 title: 最终提交 · 社区网站服务账户
 kind: flag
 prompt: |
-  提交社区网站服务账户的 Flag 文件内容。
+  提交运行社区网站的服务账户所对应的完整 Flag。
 answer: "TTP{xzwq356ff42cladb}"
 match: trim
 hint: |
-  确认命令执行的 Linux 身份后，检查该服务账户能够读取的目标文件，并提交其中的完整 Flag。
+  社区管理员是网站角色，本题要求的是运行网站的服务账户所对应的 Flag。
 ~~~

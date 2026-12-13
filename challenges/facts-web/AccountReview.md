@@ -24,39 +24,36 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 确认账户身份属性
+title: 账户角色
 kind: question
 prompt: |
-  根据已完成的账户权限审查，提交决定账户业务身份的属性名。
+  账户资料中，哪个字段表示用户在网站中的业务角色？只填字段名。
 answer: "role"
 match: trim
+hint: |
+  区分显示名称和决定用户职责的字段。
 ~~~
 
 ~~~quiz
-title: 识别站点文件存储接口
+title: 对象存储接口
 kind: question
 prompt: |
-  根据已完成的文件服务审查，提交该服务采用的接口标准名称。
+  站点使用的对象存储服务兼容哪种 Amazon 存储接口？请填写常用缩写。
 answer: "S3"
-match: trim
+match: ignore-case
+hint: |
+  兼容的接口名称与实际部署的软件名称可能不同。
 ~~~
 
 ~~~quiz
-title: 确认内部资料的存储分区
+title: 内部资料的存储桶
 kind: question
 prompt: |
-  提交你在对象存储审查中确认的内部容器标识。
+  保存内部资料的存储桶叫什么？只填桶名。
 answer: "internal"
 match: trim
-~~~
-
-~~~quiz
-title: 确认 SSH 登录身份
-kind: question
-prompt: |
-  提交你在主机侧访问验证中观察到的普通 Linux 账户名。
-answer: "trivia"
-match: trim
+hint: |
+  存储桶中可以包含多个对象。对象名称和桶名是两个层级。
 ~~~
 
 ~~~quiz

@@ -14,7 +14,7 @@ Northbound Press 是一家独立出版网站。除了阅读文章，读者还可
 title: 编辑工作区
 kind: flag
 prompt: |
-  提交编辑团队的完整 Web Flag。
+  提交编辑工作区中显示的完整 Flag。
 answer: "TTP{glisdlnxtrr63pom}"
 match: trim
 hint: 观察投稿信息如何在访客和编辑之间流转。

@@ -15,5 +15,4 @@ prompt: |
   提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{q7ffyssqih7xosbr}"
 match: trim
-hint: 比较维护功能的检查结果与其信任的内容。
 ~~~

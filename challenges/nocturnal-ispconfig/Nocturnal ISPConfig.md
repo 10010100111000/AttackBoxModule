@@ -15,5 +15,4 @@ prompt: |
   提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{wargz3fx4rtsbav6}"
 match: trim
-hint: 比较对外业务和内部维护功能的访问条件。
 ```

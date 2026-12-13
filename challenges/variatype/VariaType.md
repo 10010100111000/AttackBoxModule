@@ -23,7 +23,7 @@ prompt: |
 answer: "TTP{vty4m6q2p7k3d5wx}"
 match: trim
 hint: |
-  确认 Web 服务的执行身份后，继续调查负责处理客户提交内容的自动化流程，留意它实际使用的系统账户。
+  提交字体的客户和负责处理任务的操作员是不同角色。
 ~~~
 
 ~~~quiz
@@ -33,6 +33,4 @@ prompt: |
   提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{r7d2k5m9x4q6v3pz}"
 match: trim
-hint: |
-  获得操作员账户后，审查该账户能够使用的高权限维护功能，关注下载与安装操作的权限边界。
 ~~~

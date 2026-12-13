@@ -17,5 +17,4 @@ prompt: |
   提交薪资业务记录中的完整 Flag。
 answer: "TTP{xorlezclchqfamyw}"
 match: trim
-hint: 先了解对外服务和业务入口，再比较正常登录的处理结果。
 ```

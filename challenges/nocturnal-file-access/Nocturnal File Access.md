@@ -12,8 +12,9 @@ Nocturnal 为用户提供私人文档空间。登录后，用户可以上传文�
 title: 团队文档
 kind: flag
 prompt: |
-  提交从越权可访问的团队文档中确认的完整 Flag。
+  提交团队文档正文中的完整 Flag。
 answer: "TTP{w5mphsxgy24woo6k}"
 match: trim
-hint: 比较正常文档浏览时的身份与资料归属。
+hint: |
+  对照文档所属团队和当前用户所属团队，分清资料的归属。
 ```

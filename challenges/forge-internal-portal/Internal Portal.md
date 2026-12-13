@@ -14,8 +14,8 @@ Forge 是一个社区图库。投稿时，你可以从电脑选择一张照片�
 title: 内部图库
 kind: flag
 prompt: |
-  提交内部管理门户页面中的完整 Flag。
-answer: "TTP{aaaaaaaaaaaaaaaa}"
+  提交图库内部管理页面显示的完整 Flag。
+answer: "TTP{eeeeeeeeeeeeeeee}"
 match: trim
 hint: 比较客户端直接访问与业务服务访问资源时的条件。
 ~~~

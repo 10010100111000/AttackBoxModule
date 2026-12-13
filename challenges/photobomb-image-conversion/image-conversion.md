@@ -15,5 +15,4 @@ prompt: |
   提交负责生成打印文件的服务账户的完整 Flag。
 answer: "TTP{izpcsw254hd7jyco}"
 match: trim
-hint: 比较不同正常选项的处理结果。
 ~~~

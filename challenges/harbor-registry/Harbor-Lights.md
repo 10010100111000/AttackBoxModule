@@ -15,5 +15,4 @@ prompt: |
   提交编辑审核区中的完整 Flag。
 answer: "TTP{h3e54cpfnybnemfn}"
 match: trim
-hint: 比较正常业务与异常反馈中的资料可见范围。
 ```

@@ -14,17 +14,6 @@ lab: funnel
 团队把日常工作资料放在文件服务器上，方便同事远程工作时查阅。部分业务记录由内部系统单独保管。
 
 ~~~quiz
-title: 识别文件传输服务
-kind: question
-prompt: |
-  文件传输服务建立控制连接后返回的欢迎文本是什么？不包含三位 FTP 状态码。
-answer: "Funnel FTP Server"
-match: trim
-hint: |
-  观察服务建立连接时返回的第一条响应，而不是目录内容。
-~~~
-
-~~~quiz
 title: 检查公开资料
 kind: question
 prompt: |
@@ -36,25 +25,14 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 确认登录账户
+title: 数据库产品
 kind: question
 prompt: |
-  成功登录本题 SSH 服务后，当前 Linux 账户名是什么？
-answer: "christine"
-match: trim
-hint: |
-  公开资料中的收件人不等于成功认证的用户，登录后检查当前身份。
-~~~
-
-~~~quiz
-title: 识别数据库服务
-kind: question
-prompt: |
-  内部关系型数据库服务使用什么数据库管理系统？提交标准英文名称。
+  业务记录使用哪种关系型数据库管理系统？请填写产品的完整英文名称。
 answer: "PostgreSQL"
 match: ignore-case
 hint: |
-  监听端口可以提供初步线索；随后通过数据库客户端返回的服务信息确认产品名称。
+  数据库管理系统的名称和团队创建的业务数据库名称不同。
 ~~~
 
 ~~~quiz
@@ -69,17 +47,6 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 理解 SSH 转发模式
-kind: question
-prompt: |
-  在 SSH 客户端一侧建立本地监听端点的转发模式叫什么？提交标准英文术语。
-answer: "Local Port Forwarding"
-match: ignore-case
-hint: |
-  参考 OpenSSH 客户端手册中不同 TCP 转发方式的监听位置。
-~~~
-
-~~~quiz
 title: 最终提交 · 业务数据库
 kind: flag
 prompt: |
@@ -87,5 +54,5 @@ prompt: |
 answer: "TTP{4jqp6sz6nw6hi2kk}"
 match: trim
 hint: |
-  成功建立数据库连接后，区分当前数据库、数据表和其中的业务记录。
+  数据库名称、表名和记录内容属于不同层级。提交记录中的完整 Flag。
 ~~~

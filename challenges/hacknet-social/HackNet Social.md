@@ -20,7 +20,8 @@ prompt: |
   提交社区成员账户记录中的完整 Flag。
 answer: "TTP{y7rlhudjleadxyfk}"
 match: trim
-hint: Start with the public community workflows and observe how member-provided content is handled.
+hint: |
+  区分成员自己填写的资料和其他人在社区里看到的公开信息。
 ~~~
 
 ~~~quiz
@@ -30,5 +31,6 @@ prompt: |
   提交主机上普通用户账户的完整 Flag。
 answer: "TTP{m7x4q2k6v5n3p7ra}"
 match: trim
-hint: After understanding the application data, follow how that identity relates to the host's ordinary account access.
+hint: |
+  社区成员的昵称与 Linux 登录名不一定相同。
 ~~~

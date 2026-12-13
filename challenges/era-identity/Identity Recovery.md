@@ -14,8 +14,9 @@ Era 工作室的设计师在官网展示作品，通过文件平台交付设计�
 title: 文件平台管理员
 kind: flag
 prompt: |
-  提交文件平台管理区内的完整 Flag。
+  提交文件平台管理区显示的完整 Flag。
 answer: "TTP{v474xfgkr6kn7sou}"
 match: trim
-hint: 观察账户维护操作与身份之间的关联。
+hint: |
+  这里的管理员负责文件平台，和 Linux 主机的 root 账户是两个角色。
 ~~~

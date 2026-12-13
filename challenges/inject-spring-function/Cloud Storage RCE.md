@@ -14,7 +14,7 @@ Zodd Cloud 让用户上传和分享图片。上传完成后，网站会提供一
 title: 图片服务账户
 kind: flag
 prompt: |
-  提交图片服务账户的 Flag 文件内容。
+  提交图片服务账户的完整 Flag。
 answer: "TTP{aaaaaaaaaaaaaaaa}"
 match: trim
 hint: 留意上传完成后的查看流程，以及应用提供的信息。

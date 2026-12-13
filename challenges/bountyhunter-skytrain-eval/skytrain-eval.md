@@ -15,5 +15,4 @@ prompt: |
   提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{bountyhunter_root_default}"
 match: trim
-hint: 不要只检查票据编号的格式；继续追踪验证器如何计算票据总额。
 ~~~

@@ -18,7 +18,6 @@ prompt: |
   提交主机上普通用户账户的完整 Flag。
 answer: "TTP{rgusffnyyueeiuan}"
 match: trim
-hint: 获得应用侧访问后，继续观察主机上与站点相关的服务和账户信息。
 ~~~
 
 ~~~quiz

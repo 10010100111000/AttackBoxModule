@@ -21,7 +21,8 @@ prompt: |
   提交社区成员账户记录中的完整 Flag。
 answer: "TTP{y7rlhudjleadxyfk}"
 match: trim
-hint: Start with the public community workflows and observe how the application handles member-provided content.
+hint: |
+  区分成员自己填写的资料和其他人在社区里看到的公开信息。
 ~~~
 
 ~~~quiz
@@ -31,7 +32,8 @@ prompt: |
   提交主机上普通用户账户的完整 Flag。
 answer: "TTP{m7x4q2k6v5n3p7ra}"
 match: trim
-hint: After establishing application access, examine the relationship between account records and normal host identities.
+hint: |
+  社区成员的昵称与 Linux 登录名不一定相同。
 ~~~
 
 ~~~quiz
@@ -41,17 +43,19 @@ prompt: |
   提交运行 HackNet 网站的服务账户的完整 Flag。
 answer: "TTP{bd5arylrndjvuvj2}"
 match: trim
-hint: Focus on the Web process identity and the local resources available to that service.
+hint: |
+  网站服务账户代表正在运行的程序，和登录社区的成员身份不同。
 ~~~
 
 ~~~quiz
 title: 历史消息
 kind: flag
 prompt: |
-  提交历史消息备份中保存的完整 Flag。
+  提交社区历史消息备份中的完整 Flag。
 answer: "TTP{aoj3hggcpgi4p5r6}"
 match: trim
-hint: Review how historical backups are protected and restored, including the role of encryption material.
+hint: |
+  历史备份保留的是归档时的消息，当前会话列表可能已经改变。
 ~~~
 
 ~~~quiz
@@ -61,5 +65,6 @@ prompt: |
   提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{r5n2k7v4m6q3xapb}"
 match: trim
-hint: Finish by examining the trust boundaries around privileged services and their configuration.
+hint: |
+  这里要求的是主机的 root Flag，社区管理员的身份只适用于网站。
 ~~~

@@ -14,69 +14,58 @@ lab: pebbles
 访问入口为 `http://<靶机IP>/`。
 
 ~~~quiz
-title: 识别监控管理应用
+title: 监控软件名称
 kind: question
 prompt: |
-  目标主机实际运行的监控管理应用叫什么？
+  监控界面显示的应用名称是什么？请按产品名称的原始拼写作答。
 answer: "ZoneMinder"
 match: trim
 hint: |
-  不要只根据 80 端口的登录页判断整台主机；检查其他 Web 服务的页面和可枚举目录。
+  区分摄像头的设备型号与管理这些设备的软件名称。
 ~~~
 
 ~~~quiz
-title: 确认监控应用版本
+title: 监控软件版本
 kind: question
 prompt: |
-  当前监控管理应用运行的版本号是多少？
+  这套监控软件的完整版本号是多少？只填版本号。
 answer: "1.29.0"
 match: trim
 hint: |
-  先确认应用，再从应用本身展示的版本信息核对；不要用 Ubuntu 的系统版本代替应用版本。
+  软件版本和主机操作系统版本是两个不同的值。
 ~~~
 
 ~~~quiz
-title: 定位日志查询字段
+title: 每页记录数
 kind: question
 prompt: |
-  在监控应用的日志查询请求中，哪个 POST 字段控制返回记录的数量？
+  查看监控日志时，哪个表单字段表示一次请求最多返回多少条记录？只填字段名。
 answer: "limit"
 match: trim
 hint: |
-  在浏览器开发者工具的 Network 面板中查看加载日志时的 POST 表单数据，关注与结果条数有关的字段。
+  每页条数决定一次显示多少条，起始位置决定从哪条开始。
 ~~~
 
 ~~~quiz
-title: 确认 Web 命令执行身份
+title: 监控网站的系统账户
 kind: question
 prompt: |
-  通过 Web 服务执行系统命令时，命令实际以哪个 Linux 用户身份运行？
+  处理监控网站请求的进程属于哪个 Linux 账户？
 answer: "www-data"
 match: trim
 hint: |
-  使用只显示当前身份的无害命令确认；不要把文件写入者或数据库账户误当作 PHP 命令执行身份。
+  网页中的登录名、数据库用户名和 Linux 进程所属账户可能各不相同。
 ~~~
 
 ~~~quiz
-title: 查明 MySQL 的 UDF 插件目录变量
+title: 数据库服务身份
 kind: question
 prompt: |
-  MySQL 用哪个系统变量返回 UDF 插件目录？
-answer: "@@plugin_dir"
-match: trim
-hint: |
-  UDF 是由数据库服务器加载的共享库。检查 MySQL 服务器变量中与插件目录有关的设置。
-~~~
-
-~~~quiz
-title: 确认 MySQL 服务进程身份
-kind: question
-prompt: |
-  当前靶机的 MySQL 服务进程以哪个 Linux 用户运行？
+  数据库服务进程属于哪个 Linux 账户？只填账户名。
 answer: "root"
 match: trim
 hint: |
-  这里问的是 mysqld 进程的操作系统用户，不是 ZoneMinder 连接数据库时使用的 zmuser。
+  应用连接数据库时使用的身份与系统运行数据库进程的身份可以不同。
 ~~~
 
 ~~~quiz
@@ -87,5 +76,5 @@ prompt: |
 answer: "TTP{6iecahkppv6yo7pd}"
 match: trim
 hint: |
-  当 Web 命令执行身份无法读取最终目标时，继续分析数据库服务进程本身的操作系统权限，以及它能够加载和执行什么扩展。
+  服务进程的账户名称与该账户的 Flag 是两种不同的提交内容。
 ~~~

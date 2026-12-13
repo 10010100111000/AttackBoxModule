@@ -15,7 +15,6 @@ prompt: |
   提交竞拍库存审计记录中的完整 Flag。
 answer: "TTP{gavelasqli2m4p7x}"
 match: trim
-hint: 比较正常库存浏览时各项功能的业务表现。
 ```
 
 ```quiz
@@ -25,7 +24,6 @@ prompt: |
   提交竞拍网站运行账户持有的完整 Flag。
 answer: "TTP{gavelbweb2m4p7xy}"
 match: trim
-hint: 留意竞拍管理操作何时影响实际业务结果。
 ```
 
 ```quiz
@@ -45,5 +43,4 @@ prompt: |
   提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{gaveldroot2m4p7x}"
 match: trim
-hint: 检查日常维护功能的授权范围与处理结果。
 ```

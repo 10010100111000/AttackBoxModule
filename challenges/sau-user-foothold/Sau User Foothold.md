@@ -18,7 +18,7 @@ lab: sau
 title: 监控服务账户
 kind: flag
 prompt: |
-  提交监控服务账户的 Flag 文件内容。
+  提交监控服务账户的完整 Flag。
 answer: "TTP{o3st4smc3ylmg5la}"
 match: trim
 ~~~

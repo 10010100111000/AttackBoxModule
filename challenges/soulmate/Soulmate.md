@@ -32,10 +32,11 @@ hint: 比较文件业务与社区业务对同一主机资源的访问范围。
 title: 服务身份资料
 kind: flag
 prompt: |
-  提交服务身份资料中保存的完整 Flag。
+  提交服务身份资料中的完整 Flag。
 answer: "TTP{elxwzxrwwkvpafjq}"
 match: trim
-hint: 留意服务运行资料的可见范围。
+hint: |
+  服务身份资料中有独立的 Flag。不要提交实际的登录信息。
 ~~~
 
 ~~~quiz
@@ -55,5 +56,4 @@ prompt: |
   提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{5nvwfhwqc2yebnnu}"
 match: trim
-hint: 普通用户立足后，继续审查本地服务的身份与授权。
 ~~~

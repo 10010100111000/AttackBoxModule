@@ -25,7 +25,6 @@ prompt: |
   提交网站管理后台显示的完整 Flag。
 answer: "TTP{nkgjrsn2mk2rq72z}"
 match: trim
-hint: 观察登录流程的真实数据库行为。
 ~~~
 
 ~~~quiz
@@ -45,5 +44,4 @@ prompt: |
   提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{qqjt5bi3jefgdrnm}"
 match: trim
-hint: 从低权限账户开始查看定时执行的程序及文件所有者。
 ~~~

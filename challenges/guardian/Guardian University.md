@@ -58,7 +58,8 @@ title: 门户服务账户
 kind: flag
 prompt: |
   提交门户服务账户持有的完整 Flag。
-hint: 应用访问能力建立后，继续检查服务进程的运行身份及其可访问的本地资源。
+hint: |
+  门户中的教职工身份与运行门户程序的系统账户不同。
 answer: "TTP{guardian_web_2d7f5a9c3e1b6048}"
 match: trim
 ~~~
@@ -68,7 +69,8 @@ title: 主机普通用户
 kind: flag
 prompt: |
   提交主机上普通用户账户的完整 Flag。
-hint: 区分应用账户和操作系统账户，检查内部服务是否复用了身份信息。
+hint: |
+  学生、教师和校务管理员都是门户角色。这里要求的是主机上的个人账户。
 answer: "TTP{guardian_user_8f4c1d7a2b6e9c03}"
 match: trim
 ~~~
@@ -88,7 +90,6 @@ title: 最终提交 · Linux root 账户
 kind: flag
 prompt: |
   提交 Linux 主机上 `root` 账户的完整 Flag。
-hint: 最后审查高权限服务管理工具对配置与加载行为的校验边界。
 answer: "TTP{guardian_root_3b7e1a9d5c2f8046}"
 match: trim
 ~~~

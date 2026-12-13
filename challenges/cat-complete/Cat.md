@@ -21,8 +21,6 @@ prompt: |
   提交比赛网站中 `web.txt` 的完整内容。
 answer: "TTP{zdoqnd5u67fgsr2q}"
 match: trim
-hint: |
-  从普通会员注册和猫咪投稿开始，观察评委如何查看作品，以及接受投稿时服务端如何处理提交的资料。
 ~~~
 
 ~~~quiz
@@ -33,7 +31,7 @@ prompt: |
 answer: "TTP{55k3a2mg5vpikime}"
 match: trim
 hint: |
-  网站阶段之后，继续调查主机上的员工身份与运行记录，区分应用服务账户和个人账户。
+  Axel 是员工的个人账户，区别于运行比赛网站的服务账户。
 ~~~
 
 ~~~quiz
@@ -43,6 +41,4 @@ prompt: |
   提交 `root` 账户主目录中 `root.txt` 的完整内容。
 answer: "TTP{43ivlruzw2q2m6uw}"
 match: trim
-hint: |
-  取得员工账户后，检查其可访问的内部项目审阅流程，以及该流程与主机上 `root` 权限之间的关系。
 ~~~

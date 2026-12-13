@@ -26,7 +26,7 @@ match: trim
 title: 运营审核
 kind: flag
 prompt: |
-  提交运营团队的 Operations Review 记录中的完整 Flag。
+  提交运营审核记录（Operations Review）中的完整 Flag。
 answer: "TTP{c4r7n2w6h5s3k7yp}"
 match: trim
 ~~~
