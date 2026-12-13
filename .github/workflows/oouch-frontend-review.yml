@@ -38,7 +38,7 @@ jobs:
       - name: Create isolated target network
         run: docker network create --internal oouch-frontend-net
 
-      - name: Start target with both real application hostnames
+      - name: Start target with IP and port-based application access
         run: |
           docker run -d --name oouch-target \
             --network oouch-frontend-net \
@@ -79,8 +79,8 @@ jobs:
           docker run --rm --shm-size=1g \
             --network oouch-frontend-net \
             --memory 1g --cpus 2 --pids-limit 256 \
-            -e OOUCH_CONSUMER_URL=http://consumer.oouch.trytopwn.test:5000 \
-            -e OOUCH_AUTH_URL=http://authorization.oouch.trytopwn.test:8000 \
+            -e OOUCH_CONSUMER_URL=http://oouch-target:5000 \
+            -e OOUCH_AUTH_URL=http://oouch-target:8000 \
             -v "$PWD/artifacts:/home/pwuser/oouch/artifacts" \
             ttp-oouch-browser
 
