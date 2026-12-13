@@ -37,8 +37,8 @@ Application.objects.get_or_create(
         "client_type": Application.CLIENT_CONFIDENTIAL,
         "authorization_grant_type": Application.GRANT_AUTHORIZATION_CODE,
         "redirect_uris": (
-            "http://127.0.0.1:5000/oauth/connect/token\n"
-            "http://127.0.0.1:5000/oauth/login/token"
+            "http://consumer.oouch.test:5000/oauth/connect/token\n"
+            "http://consumer.oouch.test:5000/oauth/login/token"
         ),
     },
 )
