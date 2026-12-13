@@ -6,7 +6,6 @@ on:
     paths:
       - 'labs/health/**'
       - 'challenges/health-web/**'
-      - 'challenges/health-user/**'
       - 'challenges/health-root/**'
       - 'scripts/generate_health_release.py'
       - '.github/workflows/health-e2e.yml'
@@ -14,7 +13,6 @@ on:
     paths:
       - 'labs/health/**'
       - 'challenges/health-web/**'
-      - 'challenges/health-user/**'
       - 'challenges/health-root/**'
       - 'scripts/generate_health_release.py'
       - '.github/workflows/health-e2e.yml'
