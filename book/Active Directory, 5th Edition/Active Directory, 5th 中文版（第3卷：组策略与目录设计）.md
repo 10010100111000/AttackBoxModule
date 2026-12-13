@@ -1942,25 +1942,29 @@ Windows 计算机名（主机名）不能超过 15 个字符。这一限制与 W
 
 ##### 用户的命名与放置
 
-在规划用户帐户时，唯一真正需要关注的是客户端登录时使用的用户名或用户标识符。每个用户名(用户对象的 `sAMAccountName` 属性)都必须在每个域中唯一。如果你已决定在组织内委派管理，并允许委派管理员创建用户帐户，则需要创建每个管理员都将遵守的命名约定( Naming Convention )，以便为整个林( Forest )中的所有用户生成唯一的用户名。
+在规划用户帐户时，唯一真正需要关注的是客户端登录时使用的用户名或用户标识符。每个用户的登录名（用户对象的 `sAMAccountName` 属性）都必须在所属域内唯一。为兼容旧版 Windows 和依赖 SAM 登录名的应用程序，通常应将 `sAMAccountName` 控制在 20 个字符以内。如果你已决定在组织内委派管理，并允许委派管理员创建用户帐户，则需要创建每个管理员都将遵守的命名约定( Naming Convention )，以便为整个林( Forest )中的所有用户生成唯一的用户名。
 
 > **警告**：若您选择允许委派管理员创建用户账户，请务必仔细考虑其安全影响。当用户账户以分散方式创建时，通常缺乏审计跟踪、明确的归属链路或针对该账户的账号生命周期管理。我们强烈建议您通过请求流程或自动化工具集来集中管理用户创建，以建立并维护此类安全控制措施。
 
-您为所有 Active Directory 用户指定的另一个名称是用户主体名称（即用户对象的`userPrincipalName`属性）。这一属性形式上类似于 RFC 2822 电子邮件地址，例如 *username@cohovines.com*。实际上，该属性并非电子邮件地址，而是用户在整个林中的唯一标识符。其值必须唯一，因为它唯一标识了林内的用户。因此，尽管在 *cohovines.com* 和 *executives.cohovines.com* 中拥有` sAMAccountName `值为 *George.Washington* 的用户是完全可行的，但每个用户账户的用户主体名称（UPN）必须是唯一的。
+除了 `sAMAccountName`，用户对象还可以设置用户主体名称（User Principal Name，UPN），其属性为 `userPrincipalName`。UPN 的格式为“用户名部分@后缀”，例如 *username@cohovines.com*。它是一种用于登录的 Internet 风格标识符，外观类似电子邮件地址，但本身并不是邮箱地址，也不要求与用户的邮件地址相同。
 
-通常，用户主体名称（UPN）的创建方式是在用户名后直接附加@符号及域名。这样做确保了唯一性，因为用户名在域内已属唯一，而附加域名则强制形成了林范围内唯一的UPN。于是，前例中的两个用户账户的UPN分别为 *George.Washington@cohovines.com* 和 George.Washington@executives.cohovines.com。
+UPN 必须在整个林的安全主体对象中保持唯一。因此，*cohovines.com* 和 *executives.cohovines.com* 两个域中可以同时存在 `sAMAccountName` 为 *George.Washington* 的用户，但这两个用户不能使用相同的 UPN。
 
-然而，尽管按此方式构建UPN是惯例，实际上您可以将用户的UPN设置为任意值，只要遵循RFC 2822规定的格式即可。例如，我们可以为所有用户附加 *@cohovines.com*，完全不必依赖域。但若采取这种做法，则需确保所有用户名（`sAMAccountName`）在林范围内独一无二。在此前示例中，就不能有两个用户使用相同的用户名 *George.Washington*。为了使此类方案可行，需要建立一个中心数据库或分配机构，以唯一生成并分配名称。如果该数据库或机构能通过可靠算法生成唯一用户名，那么您就可以采用更为简洁的UPN。
+通常，UPN 会在用户名后附加 @ 符号和域名。例如，前述两个用户可以分别使用 *George.Washington@cohovines.com* 和 *George.Washington@executives.cohovines.com*。这种方式便于根据域名区分用户，但并不是唯一的命名方案。
 
-> **注意**：我们选择 *@cohovines.com* 作为后缀，并不意味着我们受限于林( Forest )或域( Domain )名称。我们同样可以轻松选择 *@contoso.com*，它与域或林没有任何关系。用户主体名称( User Principal Name ,UPN)只需在林中的每个用户之间保持唯一即可。
+UPN 后缀不必与用户账户所在域的 DNS 名称相同，但不能随意填写任意后缀。后缀必须是林中某个域的 DNS 名称，或已在林的配置命名上下文中注册的备用 UPN 后缀（由 Partitions 容器的 `upnSuffixes` 属性维护）。例如，组织可以注册并使用 *@cohovines.com* 作为多个域中用户的统一 UPN 后缀；如果采用这种方式，就必须确保整个林中的 UPN 不重复。不能仅凭 `sAMAccountName` 在各域内唯一，就推断统一后缀下的 UPN 也一定唯一。
 
-正如后缀不必与林或域名匹配一样，用户名部分也不必与 `sAMAccountName` 匹配。事实上，你可以在不指定 `sAMAccountName` 的情况下创建用户。这将自动生成一个类似于 `$KJK000-H4GJL6AQOV1I,` 的 `sAMAccountName`，这实际上并不是一个友好的登录名。但是，你可以随后将 UPN 设置为 *George.Washington@cohovines.com*，并将其用于登录。
+UPN 的唯一性不仅是命名约定。由 Windows Server 2012 R2 或更高域功能级别的 DC 处理的相关写入操作，会执行林范围的 UPN 唯一性检查；在混合版本环境中，如果写入由较旧 DC 处理，仍可能产生重复 UPN。因此，部署或升级环境时应核对 DC 版本和域功能级别，并定期检查历史重复值。参见 [Microsoft：User Naming Attributes](https://learn.microsoft.com/en-us/windows/win32/ad/naming-properties) 和 [SPN and UPN uniqueness](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/component-updates/spn-and-upn-uniqueness)。
+
+UPN 后缀可以不同于林根域或用户所属域的 DNS 名称，但它必须符合 AD DS 对 UPN 后缀的要求。使用统一后缀可以简化用户登录体验；是否采用电子邮件地址作为 UPN，则应取决于组织的邮件地址唯一性、变更流程和身份管理策略。
+
+UPN 的用户名部分也不必与 `sAMAccountName` 相同。在某些 LDAP 接口或目录对象创建流程中，如果创建用户时没有提供 `sAMAccountName`，AD DS 可以自动生成一个随机值，例如 `$KJK000-H4GJL6AQOV1I`。这种值通常不适合作为用户日常记忆和输入的登录名。需要注意，具体管理工具的要求并不相同：例如，Active Directory PowerShell 的 `New-ADUser` cmdlet 要求显式提供 `-SamAccountName` 参数。实际部署时应在身份预配流程中明确生成并管理登录名，再根据需要设置独立的 UPN。
 
 UPN 非常重要。设想用户坐在林内任意位置的客户端前，面对登录对话框。此时，用户可以输入其用户名(`sAMAccountName`)、密码和域，然后通过林进行身份验证。然而，使用 UPN 进行身份验证也是完全可行的。如果用户面对同一个登录对话框，在用户名字段中改为键入 UPN，则不再需要指定域。
 
-换句话说，向 Active Directory 进行身份验证只需要 UPN 和密码。这是合理的，因为 UPN 在整个林内是唯一的；除了密码之外，不应需要其他任何内容。你现在应该能够看到，即使林中的域集合非常庞大且复杂，你也可以使用不包含域组件( Domain Component )的简化 UPN 形式，然后只需指示用户使用 UPN 和密码登录。这意味着用户永远无需关心自己位于哪个域中。
+在满足相应身份验证条件时，用户可以使用 UPN 和密码登录，而不必在登录界面中另外选择域。域控制器会根据 UPN 定位用户所在的域；UPN 的林范围唯一性使这种登录方式适用于多域林。实际查找过程依赖目录中的 UPN 值、全局编录和 DC Locator 等机制，因此还必须保证 GC、DNS 和域控制器定位服务正常工作。使用 UPN 可以简化用户登录体验，但不意味着身份验证过程不再依赖域控制器或林内目录服务。
 
-许多组织选择使用用户的电子邮件地址作为 UPN。这种策略的好处有两个方面。第一个好处是可以指示用户使用其电子邮件地址登录，因此他们需要记住的信息少了一项。第二个好处是电子邮件地址是唯一标识符，因此 UPN 也将是唯一的。
+许多组织选择使用用户的电子邮件地址作为 UPN。这样，用户只需记住一个标识符即可登录和收发邮件。不过，只有在组织能够保证邮件地址在林范围内唯一，并且邮件地址变更时同步更新 UPN 的情况下，这种做法才能保持一致。邮件地址与 UPN 是两个独立属性，不能假设其中一个发生变化时另一个会自动更新。
 
 你选择将用户帐户放置在每个域层次结构中的哪个位置，实际上只受谁将管理这些帐户以及帐户所在组织单位( Organizational Unit ,OU)上将应用哪些组策略对象( Group Policy Object ,GPO)的影响。除此之外，几乎没有区别。
 
@@ -1968,7 +1972,7 @@ UPN 非常重要。设想用户坐在林内任意位置的客户端前，面对�
 
 组( Group )也需要唯一名称，因此，还应在设计中规划组的命名方案。将组放在何处不那么重要。实际上，组几乎可以放在层次结构中的任何位置。例如，决定用户( User )放置位置的组策略对象( Group Policy Object ,GPO)并不适用于组。
 
-与用户非常相似，组也有一个 `sAMAccountName` 字段，该字段在域( Domain )内必须唯一。如果你委派管理，使被委派的管理员能够创建组，我们建议你设计一种命名约定，在名称中体现拥有该组的部门或组织。例如，你可以为所有组名添加一个两字母或三字母代码作为前缀，用以指明组的所有者。
+组对象同样具有 `sAMAccountName` 属性，该值必须在所属域内唯一。若允许委派管理员创建组，应制定统一的命名约定，在组名中体现其用途或所有者。例如，可以为组名添加两到三个字符的部门代码作为前缀。需要注意，组的 `sAMAccountName` 与对象的通用名称（CN）是不同属性；实际管理时应同时考虑域内登录名唯一性、容器内名称冲突和命名长度限制。
 
 如果可能，并且如果你打算委派创建和管理组的能力，我们强烈建议你考虑使用外部工具来管理组对象( Group Object )。这样，你就可以为组确立用途、所有权、审核跟踪和生命周期。这有助于限制目录( Directory )中用途或所有者未知的组无序蔓延。Microsoft Forefront Identity Manager (FIM) 就是有助于满足此建议的一种工具示例。
 
@@ -1978,10 +1982,12 @@ UPN 非常重要。设想用户坐在林内任意位置的客户端前，面对�
 
 一旦有了基本设计，你完全可以将其暂时搁置一旁，转而着手为 Active Directory 网络确定一个“完美”设计——一个你希望在组织中实施、且忽略所有由 Active Directory 施加的设计约束的设计。然后，你可以评估从前述步骤得出的实用设计迁移到该完美设计会有多困难。你可以考察从一种设计迁移到另一种设计的可行性，随后进行合理化调整，将已列出的因素纳入最终设计。之后，你可以将其作为迭代工具，使最终设计更接近理想目标。
 
-除了 GPO 之外（我们已在第 11 章和第 15 章中介绍），Active Directory 设计中还有其他方面，我们尚未、也不会在本书中介绍。例如，你很可能希望将打印机发布到 Active Directory 中，以便通过简单搜索 Active Directory 就能轻松访问。你可能还想使用分布式文件系统( Distributed File System ,DFS)，它允许你将分散且分布式的共享组织成单一连续的层次结构。当你引用 DFS 持有的共享时，DFS 会使用 Active Directory 站点拓扑( Site Topology )自动将你的请求重定向到最近的共享副本。此外，还涉及设计你希望包含的自定义对象和属性。如果你正在考虑这一点，应关注以下两点：
+除了 GPO（第 11 章和第 15 章）之外，AD DS 设计还涉及其他方面。例如，可以将打印机发布到目录中，以便用户通过搜索 AD DS 查找可用打印机；也可以使用分布式文件系统命名空间（DFS Namespaces），将分散在不同服务器上的共享组织成统一的逻辑路径。DFS 命名空间可以结合 AD DS 站点信息，为客户端提供适合其网络位置的命名空间目标引用。需要注意，DFS 命名空间引用和实际文件复制是不同的功能；是否能访问最近的副本，取决于命名空间目标配置、站点成本及 DFS 复制部署情况。
 
-- 通常而言,Active Directory 应仅保存静态数据或相对静态的数据。最起码,数据的生存期必须长于其复制到组织中所有域控制器( Domain Controller ,DC)所需的时间。在考虑要添加哪些对象时,应排除生存期极短的对象。动态数据——即生存期相对较短的数据——更适合存储在应用程序分区( application partition )或 AD LDS 实例中,或者也可通过使用动态对象功能( dynamic objects feature )来实现。
-- 你添加的任何对象,其属性都会保存在全局编录( Global Catalog ,GC)中。对于计划存储在 Active Directory 中的每一种对象类型,都应查看该对象的架构定义( schema definition ),以了解哪些属性会存储在全局编录中。
+设计还可能涉及自定义对象类和属性。若考虑将应用数据存储在 AD DS 中，应关注以下两点：
+
+- AD DS 通常适合保存相对稳定、需要作为目录信息长期查询的数据。数据变更频率如果高于复制延迟所能接受的范围，频繁写入可能造成复制开销，并使不同副本在一段时间内呈现不同状态。对于变化频繁、生命周期较短的数据，应评估应用程序分区（Application Directory Partition）、AD LDS 或动态对象等方案。应用程序分区允许管理员控制副本放置范围；动态对象则通过 TTL 控制对象的有效期。两者解决的问题不同，不能把动态对象本身理解为复制范围控制机制。
+- GC 并不会保存林中每个对象的全部属性。它包含林中各域的对象条目，但通常只复制架构中标记为属于部分属性集（Partial Attribute Set，PAS）的属性。扩展架构或将自定义属性加入 GC 前，应评估其搜索价值、复制成本和数据敏感性。对于计划存储在 AD DS 中的每种对象类型，应查看架构定义，确认哪些属性会复制到 GC。参见 [Microsoft：Including Attributes in the Global Catalog](https://learn.microsoft.com/en-us/windows/win32/ad/attributes-included-in-the-global-catalog) 和 [About Application Directory Partitions](https://learn.microsoft.com/en-us/windows/win32/ad/about-application-directory-partitions)。
 
 ### 13.7. 设计示例
 
