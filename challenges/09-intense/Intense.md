@@ -18,10 +18,10 @@ lab: intense
 评估该 Web 应用的安全性，最终读取应用主机上的目标文件并提交 Flag。
 
 ```quiz
-title: Intense
+title: 社区消息服务的受保护文件
 kind: flag
 prompt: |
-  从社区消息服务的正常功能开始调查，利用真实的应用缺陷取得管理区域访问能力，并读取目标文件中的 Web Flag。
+  请提交 Intense 消息服务目标文件中保存的完整 Web Flag。
 answer: "TTP{aaaaaaaaaaaaaaaa}"
 match: trim
 ```
