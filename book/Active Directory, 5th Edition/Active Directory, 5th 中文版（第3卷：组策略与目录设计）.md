@@ -515,7 +515,13 @@ PS C:\> Measure-Command {
 
 **安全筛选、WMI 筛选与读取权限**
 
-安全筛选判断目标主体的有效权限，通常涉及 Read 与 Apply Group Policy。用户策略的读取身份与适用对象应分开：在普通用户 GPO 处理过程中，MS16-072 之后由计算机上下文获取适用的用户 GPO，因此计算机本身需要相应读取权限；用户仍需要满足用户策略的适用权限。这里存在环回替换模式的特殊情况：如果 GPO 仅包含 User Configuration，Replace 模式下用户仍需 Read 和 Apply Group Policy，而计算机账户通常不需要该用户专用 GPO 的权限；如果 GPO 同时包含 Computer Configuration，则计算机账户仍需满足计算机策略部分的权限。WMI 筛选器在目标计算机上求值，用于添加环境条件，并不取代 ACL。具体环回权限要求参见第 15 章的制造环境示例及 [Microsoft：Loopback processing of Group Policy](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/loopback-processing-of-group-policy)。
+安全筛选判断用于构建 GPO 列表的策略主体是否具有相应权限，但环回处理会改变用于构建列表的主体。需要把 **GPO 列表来源** 与 **最终接收用户配置的登录用户** 区分开来：
+
+- **普通模式**：用户 GPO 列表根据用户账户计算。用户需要对目标 GPO 具有 Read 和 Apply Group Policy 权限。MS16-072 之后，客户端使用计算机账户的安全上下文读取用户 GPO，因此计算机账户还必须具有 Read 权限；这并不意味着计算机也必须具有 Apply Group Policy 权限。
+- **环回合并模式（Merge）**：客户端分别计算用户账户和计算机账户的 GPO 列表，再将计算机列表追加到用户列表。用户来源的列表仍按用户账户的安全筛选结果确定，计算机账户需要 Read 权限以读取用户 GPO；计算机来源的列表则按计算机账户筛选，计算机账户必须具有 Read 和 Apply Group Policy 权限。计算机来源列表中的 User Configuration 设置会应用于当前登录用户。
+- **环回替换模式（Replace）**：客户端只根据计算机账户计算 GPO 列表，再将其中的 User Configuration 设置应用于当前登录用户。因此，计算机账户必须对这些 GPO 具有 Read 和 Apply Group Policy 权限；不能再套用普通用户 GPO 的安全筛选规则，要求登录用户必须属于同一个筛选组。
+
+如果 GPO 同时包含 Computer Configuration 和 User Configuration，还应确保计算机账户具有应用计算机设置所需的权限。WMI 筛选器在目标计算机上求值，用于补充环境条件，并不取代 GPO 的安全描述符。显式拒绝权限始终优先于允许权限。参见 [Microsoft：Loopback processing of Group Policy](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/loopback-processing-of-group-policy)、[MS-GPOL：Policy Source Mode](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/b5141776-8bf0-4cba-b3b9-0355b5983ab8)、[MS16-072 后的用户 GPO 读取权限](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/cannot-apply-user-gpo-when-computer-objects-dont-have-read-permissions) 和 [Microsoft：将 GPO 应用于 RDS 服务器](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/apply-group-policy-objects-rds)。
 
 环回处理改变用户策略列表的构建方式。Merge 在通常的用户范围之后纳入计算机位置对应的用户配置列表，Replace 则采用计算机位置的用户配置列表。环回并不表示把 Computer Configuration 当作 User Configuration，也不是让用户继承计算机账户的访问令牌。
 
@@ -1517,7 +1523,14 @@ PS C:\> Get-ADFineGrainedPasswordPolicy -Identity "Presidential Policy" | Format
 
 这些属性中的时间戳通常以 64 位 FILETIME 表示；PSO 中的密码期限、锁定持续时间和观察窗口则以相对时间间隔表示。管理工具通常会将它们转换为日期或易读的 TimeSpan。不能将所有字段中的 `0` 视为相同含义，也不能把相对时间间隔当成 Unix 时间戳。
 
-`msDS-UserPasswordExpiryTimeComputed` 是由 DC 构造的属性。若 `pwdLastSet` 未设置或为 `0`，该属性返回 `0`；若账户启用了密码永不过期、要求智能卡登录，或属于适用规则排除的信任账户，或者有效最大密码期限表示永不过期，则返回 `0x7FFFFFFFFFFFFFFF`。其他情况下，DC 根据 `pwdLastSet` 与有效最大密码期限计算密码过期时间。因此，不能只根据密码上次设置时间推断密码何时过期，还要考虑最终适用的 PSO 或域默认策略，以及账户标志。
+`msDS-UserPasswordExpiryTimeComputed` 是由 DC 构造的属性。协议按规定顺序检查账户状态：
+
+1. 如果 `userAccountControl` 包含以下任一标志：`ADS_UF_SMARTCARD_REQUIRED`、`ADS_UF_DONT_EXPIRE_PASSWD`、`ADS_UF_WORKSTATION_TRUST_ACCOUNT`、`ADS_UF_SERVER_TRUST_ACCOUNT` 或 `ADS_UF_INTERDOMAIN_TRUST_ACCOUNT`，属性返回 `0x7FFFFFFFFFFFFFFF`，表示密码在该计算规则下不会过期。
+2. 如果前一条件不成立，而 `pwdLastSet` 未设置或为 `0`，属性返回 `0`，表示密码必须在下次登录时设置或更改。
+3. 如果前两项均不适用，而有效最大密码期限表示永不过期，属性返回 `0x7FFFFFFFFFFFFFFF`。
+4. 其他情况下，DC 将 `pwdLastSet` 与有效最大密码期限相加，得到密码过期时间。
+
+这些判断具有先后顺序。例如，若账户同时设置了密码永不过期标志和 `pwdLastSet=0`，第一项规则优先，返回的是 `0x7FFFFFFFFFFFFFFF`，而不是 `0`。因此，不能只根据密码上次设置时间推断密码何时过期，还要考虑最终适用的 PSO 或域默认策略、账户标志以及协议规定的判断顺序。参见 [MS-ADTS：msDS-UserPasswordExpiryTimeComputed](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f9e9b7e2-c7ac-4db6-ba38-71d9696981e9)。
 
 `msDS-User-Account-Control-Computed` 同样是构造属性。其中的 `UF_LOCKOUT` 和 `UF_PASSWORD_EXPIRED` 等状态位由 DC 根据账户属性、有效策略和当前时间计算得出。例如，`UF_LOCKOUT` 并不是简单地检查 `lockoutTime` 是否非零，而是还要考虑有效锁定持续时间是否已经结束；`UF_PASSWORD_EXPIRED` 则需要结合 `pwdLastSet`、有效最大密码期限和相关账户标志判断。
 
@@ -3007,11 +3020,17 @@ Tailspin Toys 对最终用户办公工作站的桌面体验只有较为有限的
 
 图 15-2 展示了 Tailspin Toys 针对制造环境采用的方案。设计中有一个全局计算机策略（Global Computer Policy），链接到 Manufacturing OU，并通过替换模式（Replace Mode）启用环回处理（Loopback Processing）。在替换模式下，用户配置依据计算机所在位置的 GPO 进行处理，而不再使用用户账户所在 OU 的用户策略。这样，无论员工来自哪个部门，只要登录制造计算机，就会获得适用于该计算机的用户设置。
 
-对于只需要一套策略的站点，只需将一个以站点代码命名的 GPO 链接到相应站点的 OU。对于 SFO01 这类需要多套策略的站点，可以使用安全筛选（Security Filtering）将计算机配置限定到相应的计算机组。需要注意，制造环境启用了 Loopback Replace，用户配置的筛选权限不能简单地只限定为计算机组：用户账户仍需拥有该用户 GPO 的 Read 和 Apply Group Policy 权限。若要按计算机类型区分用户配置，可以使用基于目标计算机属性的 WMI 筛选器，或采用其他经过验证的用户与计算机权限组合；若同一个 GPO 同时包含用户和计算机设置，则必须同时检查两类安全主体的读取和应用权限。相关权限要求见上方“安全筛选与环回处理的权限要求”。
+对于只需要一套策略的站点，只需将一个以站点代码命名的 GPO 链接到相应站点的 OU。对于 SFO01 这类需要多套策略的站点，可以使用安全筛选（Security Filtering）将计算机来源的 GPO 列表限定到相应的计算机组。由于制造环境启用了 Loopback Replace，客户端只根据计算机账户构建用户 GPO 列表：只要计算机账户属于相应安全筛选组，并对 GPO 具有 Read 和 Apply Group Policy 权限，该 GPO 中的 User Configuration 就会应用于登录这台计算机的用户。用户不必同时属于计算机安全筛选组。若要按计算机类型区分策略，也可以使用在目标计算机上求值的 WMI 筛选器。
 
 在所有情况下，制造策略都以 *Manufacturing* 为前缀，后接受影响站点的代码，以便与面向最终用户工作站（End User Workstations）的策略区分开来。
 
-> **安全筛选与环回处理的权限要求**：安全筛选作用于整个 GPO，不会分别筛选其中的 Computer Configuration 和 User Configuration。启用环回处理后，用户配置由计算机所在位置的 GPO 提供，但仍需检查用户账户和计算机账户对 GPO 的实际权限。对于同时包含计算机和用户设置的 GPO，计算机账户和用户账户都必须拥有相应的读取及应用权限；对于仅包含用户设置的 GPO，Merge 模式下用户需要 Read 和 Apply Group Policy，计算机至少需要 Read；Replace 模式下用户仍需要 Read 和 Apply Group Policy，而计算机账户不需要该用户专用 GPO 的权限。因此，不能仅把 GPO 的安全筛选限制到计算机组，就假设所有登录该计算机的用户都会自动应用其中的用户设置。必要时应拆分计算机策略与用户策略，并按实际环回模式配置权限。参见 [Microsoft：Loopback processing of Group Policy](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/loopback-processing-of-group-policy) 和 [Microsoft：Back to the Loopback—Troubleshooting Group Policy loopback processing, Part 2](https://techcommunity.microsoft.com/blog/askds/back-to-the-loopback-troubleshooting-group-policy-loopback-processing-part-2/400218)。
+> **安全筛选与环回处理的权限要求**：安全筛选作用于整个 GPO，不会分别筛选其中的 Computer Configuration 和 User Configuration。环回模式下，必须根据 GPO 列表的来源判断安全筛选主体：
+
+- 普通用户 GPO 列表由用户账户确定：用户需要 Read 和 Apply Group Policy；MS16-072 之后，计算机账户还需要 Read 权限，以便读取用户 GPO。
+- Merge 模式同时使用用户来源列表和计算机来源列表。前者按用户账户筛选，后者按计算机账户筛选；计算机来源列表中的 GPO 必须允许计算机账户 Read 和 Apply Group Policy。
+- Replace 模式只使用计算机来源列表。计算机账户必须对目标 GPO 具有 Read 和 Apply Group Policy 权限；其中的 User Configuration 设置随后应用于登录该计算机的用户。因此，在 Replace 模式下，可以通过计算机安全组筛选用户配置的适用计算机，无需要求登录用户也属于该计算机组。
+
+如果 GPO 同时包含 Computer Configuration，计算机账户还必须具有应用计算机设置所需的权限。WMI 筛选器在目标计算机上求值，不能替代安全描述符权限；显式拒绝权限始终优先于允许权限。参见 [Microsoft：Loopback processing of Group Policy](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/loopback-processing-of-group-policy)、[MS-GPOL：Policy Source Mode](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/b5141776-8bf0-4cba-b3b9-0355b5983ab8)、[MS16-072 后的用户 GPO 读取权限](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/cannot-apply-user-gpo-when-computer-objects-dont-have-read-permissions) 和 [Microsoft：将 GPO 应用于 RDS 服务器](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/apply-group-policy-objects-rds)。
 
 
 
