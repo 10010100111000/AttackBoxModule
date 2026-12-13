@@ -1250,7 +1250,7 @@ PRP 的允许与拒绝规则保存在 RODC 计算机对象的两个多值属性�
 
 规划 RODC 部署时，必须仔细考虑 PRP 的管理方式。根据选择的策略，可能需要修改用户预配流程，以便持续维护密码复制策略。常见的策略大致有三种：
 
-- **不缓存密码**
+- **不缓存普通用户或计算机账户的秘密属性**：
 
   RODC 不缓存任何密码，只提供只读目录访问，并在身份验证过程中充当代理。如果在外围网络中部署 RODC，这通常是更合适的选择。它是最安全的配置，也是默认配置，无需额外维护允许列表或拒绝列表。
 
@@ -1524,13 +1524,15 @@ HKLM\System\CurrentControlSet\Services\DNS\Parameters
 | --- | --- | --- | --- | --- | --- |
 | `DsPollingInterval` | 控制轮询线程查询 Active Directory 中 AD 集成 DNS 配置的频率。 | 秒 | `180` | `30` | `3600` |
 | `EnableRsoForRodc` | 控制是否启用特殊的 DNS 记录复制行为。 | 布尔值 | `TRUE` | `FALSE` | `TRUE` |
-| `MaximumRodcRsoQueueLength` | 指定复制队列允许包含的最大条目数。 | 条目 | `300` | `1` | `1000000` |
-| `MaximumRodcRsoAttemptsPerCycle` | 指定每次处理队列时，RODC 最多尝试复制的记录数。 | 条目 | `100` | `1` | `1000000` |
+| `MaximumRodcRsoQueueLength` | `0` | `1000000` | `300` | RSO 队列最大长度；`0` 表示不设置队列长度上限。 |
+| `MaximumRodcRsoAttemptsPerCycle` | `0` | `1000000` | `100` | 每个五分钟运行区间内最多尝试的单对象复制操作数；`0` 表示不设置尝试次数上限。 |
+
+需要区分两个时间参数：`DsPollingInterval` 控制 DNS 服务轮询 AD 集成区域和相关状态的频率；`MaximumRodcRsoAttemptsPerCycle` 则按五分钟运行区间限制 RSO 尝试次数。二者不是同一个周期。`MaximumRodcRsoQueueLength=0` 表示不设置队列长度上限，`MaximumRodcRsoAttemptsPerCycle=0` 表示不设置五分钟区间内的尝试次数上限；这两个值虽被协议规范允许，但会取消相应保护限制，不应在没有容量评估时随意设置。参见 [MS-DNSP：DNS Server RODC RSO settings](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dnsp/8903e50a-9183-4a7d-9640-53f6f5a91481)。
 | `DsRemoteReplicationDelay` | 指定 DNS 记录进入复制队列后，至少需要等待多长时间才会被处理。 | 秒 | `30` | `5` | `3600` |
 
 > **警告**：`MaximumRodcRsoAttemptsPerCycle` 的一个重要用途，是限制攻击者通过一次性向可写域控制器发送大量复制请求而实施拒绝服务（Denial-of-Service，DoS）攻击的可能性。如果增大该值，应当测量其对域控制器负载的影响。
 
-当队列达到默认上限 300 条记录时，RODC 会在 DNS 服务器事件日志中记录事件 ID 4400，说明 DNS 服务器正承受较高的 SOA 查询负载，单对象复制请求因此受到限制。这会延迟 RODC DNS 服务器的更新，但不会影响计划复制。
+l=>"旧版 Windows Server DNS 资料记录了队列达到上限时可能出现事件 ID 4400。该事件编号及其 24 小时记录节流行为属于旧版产品资料中的实现细节；当前 MS-DNSP 协议规范定义了队列和尝试次数限制，但不保证所有 Windows Server 版本都以相同事件编号或频率报告。排障时应核对目标服务器实际 DNS Server 事件提供程序和事件正文。"
 
 队列处理并使深度降到上限以下之前，新的复制请求不会加入队列。如果频繁出现这种情况，可以考虑调整 `MaximumRodcRsoQueueLength`，提高队列允许的最大条目数。
 
