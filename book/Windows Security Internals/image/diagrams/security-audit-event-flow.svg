@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="520" viewBox="0 0 1400 520" role="img" aria-labelledby="title desc">
+<title id="title">Windows 对象访问审计事件生成流程</title>
+<desc id="desc">审计策略决定是否收集对象访问成功或失败事件，资源 SACL 的 Audit ACE 决定哪些主体和访问权被记录。访问活动同时匹配策略与 SACL 后才生成事件并写入 Security 日志。</desc>
+<defs><marker id="arr" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#52667a"/></marker></defs>
+<rect width="1400" height="520" rx="16" fill="#fff"/>
+<g font-family="'Noto Sans CJK SC','Microsoft YaHei',Arial,sans-serif" fill="#182b3d">
+<text x="28" y="38" font-size="26" font-weight="700">Windows 对象访问审计：策略与 SACL 必须同时匹配</text>
+<text x="28" y="66" font-size="16" fill="#52667a">访问检查不会自动生成审计事件；审计策略决定收集范围，资源 SACL 决定具体记录条件。</text>
+<path d="M28 82H1372" stroke="#dce5ed" stroke-width="2"/>
+<rect x="28" y="118" width="270" height="118" rx="11" fill="#e8f0f8" stroke="#557ca5" stroke-width="1.5"/>
+<text x="163" y="153" text-anchor="middle" font-size="19" font-weight="700">系统审计策略</text>
+<text x="163" y="183" text-anchor="middle" font-size="16">Object Access 子类别</text>
+<text x="163" y="209" text-anchor="middle" font-size="14">Success / Failure</text>
+<rect x="28" y="270" width="270" height="118" rx="11" fill="#fff3dc" stroke="#a97730" stroke-width="1.5"/>
+<text x="163" y="305" text-anchor="middle" font-size="19" font-weight="700">资源 SACL</text>
+<text x="163" y="335" text-anchor="middle" font-size="16">Audit ACE：SID + Access Mask</text>
+<text x="163" y="361" text-anchor="middle" font-size="14">SuccessfulAccess / FailedAccess</text>
+<rect x="365" y="190" width="250" height="140" rx="11" fill="#f5f8fc" stroke="#b9c9d8" stroke-width="1.5"/>
+<text x="490" y="227" text-anchor="middle" font-size="19" font-weight="700">访问活动</text>
+<text x="490" y="259" text-anchor="middle" font-size="16">主体 Token</text>
+<text x="490" y="285" text-anchor="middle" font-size="16">Desired Access / Result</text>
+<path d="M298 177H330V230H365M298 329H330V290H365" stroke="#52667a" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+<rect x="690" y="190" width="270" height="140" rx="11" fill="#fff3dc" stroke="#a97730" stroke-width="1.5"/>
+<text x="825" y="227" text-anchor="middle" font-size="19" font-weight="700">审计匹配</text>
+<text x="825" y="259" text-anchor="middle" font-size="16">策略已启用？</text>
+<text x="825" y="285" text-anchor="middle" font-size="16">SID / Access Mask / 结果匹配？</text>
+<path d="M615 260H690" stroke="#52667a" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+<rect x="1035" y="118" width="330" height="118" rx="11" fill="#e5f2ec" stroke="#398267" stroke-width="1.5"/>
+<text x="1200" y="153" text-anchor="middle" font-size="19" font-weight="700">生成审计事件</text>
+<text x="1200" y="183" text-anchor="middle" font-size="16">写入 Security Event Log</text>
+<text x="1200" y="209" text-anchor="middle" font-size="14">Subject · Object · Process · Access</text>
+<path d="M960 225H1000V177H1035" stroke="#398267" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+<rect x="1035" y="270" width="330" height="118" rx="11" fill="#f4f6f8" stroke="#9aa8b5" stroke-width="1.5"/>
+<text x="1200" y="305" text-anchor="middle" font-size="19" font-weight="700">不生成访问审计事件</text>
+<text x="1200" y="335" text-anchor="middle" font-size="15">策略未启用或 SACL 不匹配</text>
+<text x="1200" y="361" text-anchor="middle" font-size="14">没有事件 ≠ 没有访问尝试</text>
+<path d="M960 295H1000V329H1035" stroke="#52667a" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+<rect x="28" y="420" width="1340" height="70" rx="10" fill="#faf8f2" stroke="#e2d8bb" stroke-width="1.4"/>
+<text x="48" y="447" font-size="15" font-weight="700">常见事件 ID：</text>
+<text x="190" y="447" font-size="15">4656 = 请求句柄；4663 = 实际使用访问权；4658 = 关闭句柄；4660 = 删除对象；4690 = 复制句柄。</text>
+<text x="48" y="474" font-size="14" fill="#52667a">4907 = 对象审计设置更改；4715 = 本地审计策略安全描述符更改。4656 记录请求，4663 才表明相应访问权已被使用。</text>
+</g></svg>
