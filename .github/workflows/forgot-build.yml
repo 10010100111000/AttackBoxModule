@@ -48,7 +48,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: Verify Flag, Challenge and generated Writeup consistency
+      - name: Verify Flag and Challenge consistency
         run: |
           set -euo pipefail
           python labs/forgot/tests/manifest_check.py
