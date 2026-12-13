@@ -13,10 +13,10 @@ Headless 支持团队会处理访客请求，并使用内部功能开展日常�
 完成主机普通用户阶段的验证，提交对应的 Flag。
 
 ~~~quiz
-title: 获取主机普通用户的 Flag
+title: 支持门户的主机用户
 kind: flag
 prompt: |
-  提交主机普通用户阶段对应的完整 Flag。
+  请提交 Headless 服务器上普通系统用户持有的完整 User Flag。
 answer: "TTP{aaaaaaaaaaaaaaaa}"
 match: trim
 hint: 观察请求资料在不同身份之间的流转与使用方式。
