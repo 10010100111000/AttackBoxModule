@@ -12,19 +12,19 @@ lab: facts
 Facts 的编辑维护文章和会员资料，运维人员负责站点所在的主机。请评估两组人员的访问范围，分别提交站点管理、普通用户和系统管理员的 Flag。
 
 ~~~quiz
-title: 获取 Facts 站点管理阶段的 Flag
+title: 知识网站管理区
 kind: flag
 prompt: |
-  提交站点管理阶段对应的完整 Flag。
+  请提交 Facts 内容管理后台中保存的完整 Flag。
 answer: "TTP{v3k7m2q6r5x4n2pa}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 获取 Facts 主机普通用户的 Flag
+title: 知识网站的主机用户
 kind: flag
 prompt: |
-  提交主机普通用户阶段对应的完整 Flag。
+  请提交 Facts 服务器上普通系统用户持有的完整 Flag。此项与站点管理资料中的标记分开判定。
 answer: "TTP{m7rrvtli7lemsgj2}"
 match: trim
 ~~~
@@ -57,10 +57,10 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 获取 Facts 主机系统管理员的 Flag
+title: 知识网站的系统管理员
 kind: flag
 prompt: |
-  提交系统最高权限阶段的完整 Flag。
+  请提交 Facts 服务器上系统管理员持有的完整 Flag。
 answer: "TTP{aveh3v5kt4iqqatx}"
 match: trim
 ~~~

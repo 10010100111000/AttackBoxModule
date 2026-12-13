@@ -12,10 +12,10 @@ Facts 是一个面向读者的知识网站。内容团队通过站点后台维�
 访问入口：http://facts.trytopwn.test/
 
 ~~~quiz
-title: 获取 Facts 站点管理阶段的 Flag
+title: 知识网站管理区
 kind: flag
 prompt: |
-  提交站点管理阶段对应的完整 Flag。
+  请提交 Facts 内容管理后台中保存的完整 Flag。
 answer: "TTP{v3k7m2q6r5x4n2pa}"
 match: trim
 ~~~
