@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="570" viewBox="0 0 1400 570" role="img" aria-labelledby="title desc">
+<title id="title">句柄复制时的访问检查</title>
+<desc id="desc">复制句柄时，相同访问或减少访问通常无需新的访问检查；请求增加权限时需要基于对象安全描述符和有效安全上下文执行检查。NoRightsUpgrade 选项阻止复制出的句柄超过源句柄已有权限。</desc>
+<defs><marker id="arr" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#52667a"/></marker></defs>
+<rect width="1400" height="570" rx="16" fill="#fff"/>
+<g font-family="'Noto Sans CJK SC','Microsoft YaHei',Arial,sans-serif" fill="#182b3d">
+<text x="28" y="38" font-size="26" font-weight="700">句柄复制：复制已有权限与请求额外权限是两回事</text>
+<text x="28" y="66" font-size="16" fill="#52667a">源句柄的 GrantedAccess 是上限参考；复制操作不会自动授予源句柄没有的权限。</text>
+<path d="M28 82H1372" stroke="#dce5ed" stroke-width="2"/>
+<rect x="28" y="112" width="260" height="110" rx="11" fill="#e8f0f8" stroke="#557ca5" stroke-width="1.5"/>
+<text x="158" y="146" text-anchor="middle" font-size="18" font-weight="700">源进程</text>
+<text x="158" y="178" text-anchor="middle" font-size="16">源句柄</text>
+<text x="158" y="202" text-anchor="middle" font-size="15">ModifyState | ReadControl</text>
+<path d="M288 167H340" stroke="#52667a" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+<rect x="340" y="112" width="280" height="110" rx="11" fill="#f5f8fc" stroke="#b9c9d8" stroke-width="1.5"/>
+<text x="480" y="146" text-anchor="middle" font-size="18" font-weight="700">Copy-NtObject / NtDuplicateObject</text>
+<text x="480" y="178" text-anchor="middle" font-size="15">选择 DesiredAccess</text>
+<text x="480" y="202" text-anchor="middle" font-size="14" fill="#52667a">源进程与目标进程句柄表</text>
+<path d="M620 167H680V125H730M680 167V275H730M680 275V425H730" stroke="#52667a" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+<rect x="730" y="94" width="290" height="86" rx="10" fill="#e5f2ec" stroke="#398267" stroke-width="1.5"/>
+<text x="875" y="126" text-anchor="middle" font-size="18" font-weight="700">相同访问权限</text>
+<text x="875" y="154" text-anchor="middle" font-size="15">复制相同 GrantedAccess</text>
+<rect x="730" y="232" width="290" height="86" rx="10" fill="#e8f0f8" stroke="#557ca5" stroke-width="1.5"/>
+<text x="875" y="264" text-anchor="middle" font-size="18" font-weight="700">减少访问权限</text>
+<text x="875" y="292" text-anchor="middle" font-size="15">例如只保留 ModifyState</text>
+<rect x="730" y="382" width="290" height="86" rx="10" fill="#fff3dc" stroke="#a97730" stroke-width="1.5"/>
+<text x="875" y="414" text-anchor="middle" font-size="18" font-weight="700">增加访问权限</text>
+<text x="875" y="442" text-anchor="middle" font-size="15">例如请求 GenericAll</text>
+<path d="M1020 137H1080M1020 275H1080" stroke="#398267" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+<rect x="1080" y="94" width="285" height="224" rx="10" fill="#f5faf7" stroke="#c8dfd2" stroke-width="1.5"/>
+<text x="1222.5" y="132" text-anchor="middle" font-size="18" font-weight="700">目标进程句柄表</text>
+<text x="1222.5" y="170" text-anchor="middle" font-size="15">复制成功</text>
+<text x="1222.5" y="204" text-anchor="middle" font-size="15">新句柄权限 = 源权限</text>
+<text x="1222.5" y="238" text-anchor="middle" font-size="15">或源权限的子集</text>
+<text x="1222.5" y="280" text-anchor="middle" font-size="14" fill="#28714f">无需授予额外访问位</text>
+<path d="M1020 425H1050V384H1080" stroke="#a97730" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+<rect x="1080" y="350" width="285" height="118" rx="10" fill="#fff8f7" stroke="#e6caca" stroke-width="1.5"/>
+<text x="1222.5" y="382" text-anchor="middle" font-size="18" font-weight="700">重新执行访问检查</text>
+<text x="1222.5" y="412" text-anchor="middle" font-size="15">对象安全描述符 + 有效主体</text>
+<text x="1222.5" y="442" text-anchor="middle" font-size="15">Granted / Access Denied</text>
+<rect x="28" y="494" width="1340" height="56" rx="9" fill="#faf8f2" stroke="#e2d8bb" stroke-width="1.4"/>
+<text x="48" y="518" font-size="15" font-weight="700">NoRightsUpgrade：</text>
+<text x="205" y="518" font-size="15">Native API / NtCoreLib 的实现选项，用于阻止复制出的句柄超过源句柄的授予权限。</text>
+<text x="48" y="540" font-size="13" fill="#52667a">目标句柄写入目标进程的句柄表；调用线程若正在模拟，模拟令牌也可能影响访问检查，不能只根据目标进程账户推断结果。</text>
+</g></svg>
