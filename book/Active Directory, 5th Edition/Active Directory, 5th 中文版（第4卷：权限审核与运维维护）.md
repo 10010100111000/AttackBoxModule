@@ -1869,7 +1869,7 @@ Active Directory 架构（Schema）定义目录中可以存储哪些对象类和
 | Windows Server 2022 | Windows Server 2016 | 没有单独的 Windows Server 2022 功能级别 |
 | Windows Server 2025 | Windows Server 2025 | 可加入 Windows Server 2016 或 Windows Server 2025 功能级别环境；要使用 2025 功能级别，林和域中的 DC 都必须满足相应版本要求 |
 
-新建林的最低域和林功能级别为 Windows Server 2016。向现有域添加 Windows Server 2025 DC 时，现有域的功能级别也必须至少达到 Windows Server 2016。若要将域和林功能级别提升到 Windows Server 2025，则相关域和林中的所有 DC 都必须运行 Windows Server 2025。
+新建林的最低域和林功能级别为 Windows Server 2016。向现有林添加 Windows Server 2025 DC 时，现有域和林的功能级别都必须至少达到 Windows Server 2016。若要将域和林功能级别提升到 Windows Server 2025，则相关域和林中的所有 DC 都必须运行 Windows Server 2025。
 
 Windows Server 2003、2008、2008 R2、2012 和 2012 R2 的功能级别仍可能出现在旧环境中。实际升级时，只需要确认当前环境是否仍有这些旧级别，以及它们是否阻碍目标 DC 加入；不需要记忆每个旧版本曾经增加的全部功能。某些历史功能仍可能构成兼容性边界，例如 Active Directory Recycle Bin 的最低功能级别要求。
 
