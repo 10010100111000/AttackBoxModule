@@ -14,10 +14,10 @@ HackNet Social 允许成员发表研究笔记、关注作者和交换消息。�
 访问前，请在 hosts 文件中将该域名映射到目标 IP。
 
 ~~~quiz
-title: 社区业务
+title: 社区网站的业务资料
 kind: flag
 prompt: |
-  提交社区业务对应的完整 Flag。
+  请提交 HackNet 社区网站业务资料中的完整 Web Flag。
 answer: "TTP{y7rlhudjleadxyfk}"
 match: trim
 hint: Start with the public community workflows and observe how member-provided content is handled.
