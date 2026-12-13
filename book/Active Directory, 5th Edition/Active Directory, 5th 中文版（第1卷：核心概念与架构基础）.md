@@ -695,17 +695,23 @@ Windows 已内置大量用于管理 Active Directory 的工具。不过，如果
 
 本章将概述 Active Directory 提供的各类管理工具，帮助你了解不同任务通常应使用哪些工具。后续章节会根据具体操作介绍相应的图形界面工具和命令行工具。本章不再重复讲解其他章节已经详细介绍过的工具，而会在需要时指向相应章节。
 
+> [!NOTE]
+>
+> **版本说明：** 本章的界面截图、菜单名称和操作路径主要来自 Windows Server 2012/2012 R2 时代。ADAC、ADUC、ADSI Edit 和 LDP 等管理工具在后续 Windows Server 版本中仍可通过相应 RSAT/AD DS 管理工具组件使用，但界面细节、安装方式和可用功能会随客户端及服务器版本变化。涉及具体版本的功能、命令和限制均以文中标注的版本为准；不要将旧版截图或旧版 BPA 检查项当作当前版本的完整说明。
+
 ### 3.1. 管理工具
 
 Windows 2000 首次提供了多种 Microsoft 管理控制台（Microsoft Management Console，MMC）管理单元，可通过图形界面管理 Active Directory 的大部分内容。此后，这些管理单元不断改进，但传统的 Active Directory 管理界面整体变化不大。Windows Server 2008 R2 引入了新一代管理工具——Active Directory 管理中心（Active Directory Administrative Center，ADAC）。Windows Server 2012 又对 ADAC 进行了改进，增加了功能并提升了性能。
 
-考虑到并非所有组织都会立即部署 Windows Server 2012，本章将同时介绍传统 MMC 管理单元（例如 Active Directory 用户和计算机）以及新推出的 ADAC。在 ADAC 完全取代旧版管理工具之前，管理员很可能需要在相当长的一段时间内同时使用这两套工具。
+对于当前受支持的 Windows 管理工作站，AD DS 管理工具通过远程服务器管理工具（Remote Server Administration Tools，RSAT）提供。在 Windows Server 上，可使用 `Install-WindowsFeature RSAT-AD-Tools -IncludeAllSubFeature` 安装；在 Windows 10/11 客户端，可通过“设置”中的“可选功能”安装，也可运行 `Add-WindowsCapability -Online -Name Rsat.ActiveDirectory.DS-LDS.Tools~~~~0.0.1.0`。安装后，ADAC、ADUC、ADSI Edit 和 LDP 等工具是否出现，取决于所安装的组件和系统版本。具体安装方式参见 Microsoft 的 [RSAT 安装说明](https://learn.microsoft.com/en-us/windows-server/administration/install-remote-server-administration-tools)。
+
+ADAC 首次随 Windows Server 2008 R2 引入，Windows Server 2012 对其进行了明显增强。考虑到不同环境中的服务器和管理工作站版本并不一致，本章仍会同时介绍传统 MMC 管理单元（例如 Active Directory 用户和计算机）和 ADAC。需要强调的是，ADAC 并未完全取代 ADUC；两者至今仍并存，且功能覆盖并不完全相同，管理员应根据具体任务选择工具。
 
 #### Active Directory 管理中心( Active Directory Administrative Center ,ADAC)
 
 Active Directory 管理中心是 Microsoft 提供的新一代图形管理工具。首个版本随 Windows Server 2008 R2 发布，也包含在 Windows 7 的远程服务器管理工具（Remote Server Administration Tools，RSAT）中。初始版本存在一些功能和体验方面的不足，Microsoft 在 Windows Server 2012 以及 Windows 8 的 RSAT 中修正了其中许多问题。
 
-ADAC 与传统图形管理工具的一个重要区别在于，它建立在 Windows PowerShell 之上。在 ADAC 中执行管理操作时，控制台会调用 Windows PowerShell Active Directory 模块中的相应 cmdlet；这些 cmdlet 再通过 Windows Server 2008 R2 引入的 Active Directory Web Services（ADWS）与目录服务通信。如果要管理的域中没有运行 Windows Server 2008 R2 或更高版本的域控制器（Domain Controller，DC），则需要为 Windows Server 2003 或 Windows Server 2008 安装相应版本的 ADWS。第 9 章将进一步介绍 ADWS，以及如何在较旧版本的域控制器上部署它。
+ADAC 与传统图形管理工具的一个重要区别在于，它建立在 Windows PowerShell 之上。在 ADAC 中执行管理操作时，控制台会调用 Windows PowerShell Active Directory 模块中的相应 cmdlet；这些 cmdlet 再通过目标服务器上的 Active Directory Web Services（ADWS）与目录服务通信。ADWS 随 Windows Server 2008 R2 及更高版本的 AD DS/AD LDS 角色安装，默认使用 TCP 9389。若需管理 Windows Server 2003 SP2、Windows Server 2003 R2 SP2 或 Windows Server 2008 SP1/SP2 上的目录实例，当时可在目标服务器安装独立的 Active Directory Management Gateway Service（KB968934），由它提供与 ADWS 兼容的服务接口。该网关服务是面向旧版系统的兼容组件，不会把 ADAC 或 Active Directory PowerShell 模块安装到旧服务器上；管理端仍需安装相应 RSAT。第 9 章将进一步介绍 ADWS 及其在目录管理中的作用。
 
 图 3-1 标注了 ADAC 界面的主要区域，包括导航窗格（Navigation Pane）和任务窗格（Task Pane）等。本节不再逐项介绍如何通过右键菜单和上下文操作管理对象，而是重点说明 ADAC 中一些不太直观、但值得了解的功能。
 
@@ -757,7 +763,7 @@ ADAC 的全局搜索功能既可以用于查找 Active Directory 对象，也可
 
 图 3-4. 全局搜索 LDAP 过滤器视图
 
-全局搜索界面还提供了几个值得注意的选项。首先是右上角的“范围”下拉菜单，你可以在其中选择要搜索的域，或将全局编录（Global Catalog，GC）作为搜索目标，以查询整个林。带有软盘图标的按钮用于保存查询，之后可以直接在 ADAC 中重新使用，无需再次构建。
+全局搜索界面还提供了几个值得注意的选项。首先是右上角的“范围”下拉菜单，你可以在其中选择要搜索的域，或将全局编录（Global Catalog，GC）作为搜索目标，以查询整个林。需要注意，对于其他域中的对象，全局编录只保存部分属性集（Partial Attribute Set，PAS）中的属性副本；它适合林范围内的对象定位和基于 PAS 属性的查询，但不能据此假定对象的所有属性都可在 GC 中读取。若要读取其他域对象的完整属性，应连接到该对象所属域的域控制器。带有软盘图标的按钮用于保存查询，之后可以直接在 ADAC 中重新使用，无需再次构建。
 
 > [!NOTE]
 >
@@ -871,13 +877,15 @@ ADUC 是 Microsoft 管理控制台（Microsoft Management Console，MMC）的一
 
 图 3-14. ADUC 中的上下文菜单
 
-完成向导中的自定义后，记得通过“文件”→“保存”保存 MMC 控制台。如果只希望创建一个从指定 OU 开始、其他功能与普通 ADUC 相同的简化控制台，可以使用“从这里新建窗口”选项（见图 3-14）。保存生成的 MMC 文件后，每次打开它，ADUC 都会从指定位置开始显示。对于需要为初级管理员或技术人员提供受限视图的场景，这种方式尤其方便。
+完成向导中的自定义后，记得通过“文件”→“保存”保存 MMC 控制台。如果只希望创建一个从指定 OU 开始、其他功能与普通 ADUC 相同的简化控制台，可以使用“从这里新建窗口”选项（见图 3-14）。保存生成的 MMC 文件后，每次打开它，ADUC 都会从指定位置开始显示。对于需要为初级管理员或技术人员提供简化视图的场景，这种方式尤其方便。不过，任务板只改变 MMC 的界面呈现，不会创建新的安全边界，也不会限制用户通过其他工具访问目录。实际授权仍由目录对象和容器上的 ACL 及委派权限决定；不能只依赖保存的 MMC 控制台文件限制管理员的操作范围。
 
 #### ADSI Edit
 
 ADSI Edit 是一款历史较久的 Active Directory 管理工具，最初属于早期 Windows 资源工具包（Resource Kit）。如今，它已包含在 Active Directory 相关的远程服务器管理工具（Remote Server Administration Tools，RSAT）中。你可以从控制面板的“管理工具”中启动它，也可以直接运行 `adsiedit.msc`。
 
 ADSI Edit 的主要优势在于，它能够以较为直观、可读的形式显示目录对象的属性，并允许你像使用 ADUC 或 ADAC 一样浏览目录、定位对象。它还提供图形界面，可用于查看和编辑配置命名上下文（Configuration Naming Context）中的数据。
+
+需要注意，ADSI Edit 是直接操作目录数据的低层工具，不会像某些管理向导那样替管理员完成业务规则检查。错误地修改对象属性、命名上下文或安全描述符，可能影响目录服务的正常运行。执行写入前，应确认连接的服务器和目标对象 DN，了解目标属性的语义及约束，并准备好相应的恢复方案；日常用户、组和 OU 管理应优先使用适合该任务的标准管理工具。
 
 首次启动 ADSI Edit 时，需要先选择“操作”→“连接到”。在图 3-15 所示的“连接设置”对话框中，可以从“选择已知命名上下文”下拉列表中选择要连接的命名上下文（Naming Context）。如果要连接 AD LDS 实例，也可以直接输入该实例中命名上下文的可分辨名称（Distinguished Name，DN）。此外，还可以指定要连接的域控制器（Domain Controller，DC）或 AD LDS 服务器，或者让 ADSI Edit 自动选择服务器。“高级”按钮则允许你连接到全局编录（Global Catalog，GC），或指定用于绑定的其他凭据。
 
@@ -971,7 +979,7 @@ Bind 对话框中提供了多个选项可供选择。具体而言，绑定类型
 
 - **Simple bind**
 
-简单绑定（Simple Bind）是许多 LDAP 应用程序支持的认证方式。连接第三方 LDAP 服务器时，你可能需要使用这种方式。需要注意，简单绑定本身不提供凭据保护；如果连接未使用 TLS（例如 LDAPS），绑定时提交的用户名和密码就可能以明文形式在网络上传输。
+简单绑定（Simple Bind）是许多 LDAP 应用程序支持的认证方式，但它本身不提供凭据保护。如果连接未使用 TLS（例如 LDAPS），绑定时提交的用户名和密码就可能以未加密形式在网络上传输。现代 AD DS 环境还可能要求 LDAP signing；当域控制器拒绝未签名的简单绑定时，LDP 会返回 `Strong Authentication Required`。需要区分：LDAP signing 用于保护 LDAP 消息完整性，并不等同于加密；要保护简单绑定中的凭据，应使用 TLS 保护的连接。AD DS 的 LDAPS 使用 TCP 636，全局编录的 LDAPS 使用 TCP 3269。LDP 对话框中的 SSL 选项沿用旧称，现代协议应称为 TLS。有关签名要求，参见 Microsoft 的 [LDAP signing 配置说明](https://learn.microsoft.com/en-us/windows-server/identity/manage-ldap-signing-group-policy)。
 
 在本节的示例中，使用默认选项“以当前登录用户身份绑定”（Bind as currently logged on user）即可。绑定完成后，LDP 会在右下角的信息窗格中显示结果。成功的绑定操作可能产生如下输出：
 
@@ -1093,7 +1101,7 @@ ADAC 不支持以这种方式自定义控制台中显示的数据，而 ADUC 等
 LDAP://cn=409,cn=DisplaySpecifiers,cn=Configuration,dc=mycorp,dc=com
 ```
 
-上面的路径指向美国英语区域设置（LCID `0x0409`）对应的显示说明符容器。若要为其他区域设置创建或管理显示说明符，需要使用相应的十六进制 LCID 创建子容器，并在其中放置对应的显示说明符对象。例如，英国英语的 LCID 为 `0x0809`（十进制 2057），法语（法国）的 LCID 为 `0x040C`（十进制 1036）。当前计算机的区域设置值可在注册表项 `HKLM\SYSTEM\CurrentControlSet\Control\ContentIndex\Language` 中查看。按区域设置分别提供显示说明符，可以让不同地区的客户端使用本地化界面。
+上面的路径指向美国英语区域设置（LCID `0x0409`）对应的显示说明符容器。若要为其他区域设置创建或管理显示说明符，需要使用相应的十六进制 LCID 创建子容器，并在其中放置对应的显示说明符对象。例如，英国英语的 LCID 为 `0x0809`（十进制 2057），法语（法国）的 LCID 为 `0x040C`（十进制 1036）。管理应用选择哪个显示说明符容器，取决于其使用的界面语言和相应的 LCID。不要将注册表路径 `HKLM\SYSTEM\CurrentControlSet\Control\ContentIndex\Language` 当作 Active Directory 管理界面的区域设置来源；该路径属于 Windows Search 的语言组件配置，与 Display Specifiers 的 LCID 选择不是同一机制。定位实际显示说明符时，应先通过 RootDSE 读取 `configurationNamingContext`，再按目标 LCID 的十六进制表示选择相应容器。按区域设置分别提供显示说明符，可以让不同地区的客户端使用本地化界面。
 
 每个区域设置容器中都包含一组 `displaySpecifier` 对象，其名称通常采用 `ObjectClass-Display` 的形式。例如，`user` 类对应 `User-Display` 对象，`computer` 类对应 `Computer-Display` 对象。若要为某种语言自定义特定对象类的界面，只需修改相应区域设置容器中该 `displaySpecifier` 对象的相关属性。
 
@@ -1118,7 +1126,7 @@ LDAP://cn=409,cn=DisplaySpecifiers,cn=Configuration,dc=mycorp,dc=com
 
 #### 上下文菜单( Context Menus )
 
-在 ADUC 中右键单击对象时，会显示相应的上下文菜单。你可以向其中添加自定义菜单项。这些菜单项保存在对象类对应的 `displaySpecifier` 对象中：默认界面使用 `shellContextMenu`，管理界面使用 `adminContextMenu`。如果某个菜单项需要同时出现在两种界面中，则可以将其添加到 `contextMenu` 属性。
+在 ADUC 中右键单击对象时，会显示相应的上下文菜单。你可以向其中添加自定义菜单项。这些菜单项保存在对象类对应的 `displaySpecifier` 对象中：默认界面使用 `shellContextMenu`，管理界面使用 `adminContextMenu`。`contextMenu` 也是 `displaySpecifier` 的可用属性，但其具体使用取决于调用它的管理应用。若要分别为管理应用和 Windows shell 定义菜单，应根据目标客户端支持情况使用 `adminContextMenu` 和 `shellContextMenu`；不要假定不同管理工具都会以完全相同的方式解释或合并这些属性。
 
 上下文菜单项可以用于启动应用程序，也可以用于创建 COM 对象实例。相关属性中的数据格式如下：
 
@@ -1164,7 +1172,7 @@ MsgBox objUser.Get("myCorp-LanguagesSpoken"),,"Languages Spoken"
 
 #### 图标
 
-在 ADUC 中浏览对象容器时，每个对象都会显示与其对象类（Object Class）相对应的图标。例如，OU、普通容器、用户和打印机对象使用不同的图标。图标还可以表示对象的状态：例如，用户或计算机账户被禁用后，界面会显示相应的禁用图标。每个对象类最多可以定义 16 种状态图标（State Icon）。其中前三种分别表示关闭（默认状态）、打开和已禁用；其余 13 种在该版本中尚未定义，可供自定义使用。
+在 ADUC 中浏览对象容器时，每个对象都会显示与其对象类（Object Class）相对应的图标。例如，OU、普通容器、用户和打印机对象使用不同的图标。图标还可以表示对象的状态：例如，用户或计算机账户被禁用后，界面会显示相应的禁用图标。每个对象类最多可以定义 16 种状态图标（State Icon）。其中前三种分别表示关闭（默认状态）、打开和已禁用；其余状态值（3–15）由具体应用程序定义；不能在没有客户端支持的情况下自行赋予它们含义。
 
 要修改对象类的图标，只需使用 `iconPath` 属性存储以下形式的多值数据：
 
@@ -1201,7 +1209,7 @@ extensionAttribute1,My First Extended Attribute
 
 叶子对象或容器对象
 
-在 ADUC 中浏览目录时，有些对象显示为容器，有些则显示为叶节点。需要注意，部分在界面中显示为叶节点的对象，实际上仍可以包含其他对象。例如，如果计算机上的打印机以 `printQueue` 对象的形式发布到 Active Directory，该打印机对象就会显示在发布它的计算机对象之下；此时，计算机对象充当打印队列对象的容器。默认情况下，用户、计算机和组对象不会在界面中显示为容器。你可以在 ADUC 的“查看”菜单中启用“将用户、组和计算机视为容器”，改变这一显示方式；但该选项会统一影响所有这些对象。若只想调整特定对象类的默认行为，也可以修改对应 `displaySpecifier` 对象中的布尔属性 `treatAsLeaf`，将其设置为 `TRUE` 或 `FALSE`。
+在 ADUC 中浏览目录时，有些对象显示为容器，有些则显示为叶节点。需要注意，部分在界面中显示为叶节点的对象，实际上仍可以包含其他对象。例如，如果计算机上的打印机以 `printQueue` 对象的形式发布到 Active Directory，该打印机对象就会显示在发布它的计算机对象之下；此时，计算机对象充当打印队列对象的容器。默认情况下，用户、计算机和组对象不会在界面中显示为容器。你可以在 ADUC 的“查看”菜单中启用“将用户、组和计算机视为容器”，改变这一显示方式；但该选项会统一影响所有这些对象。若只想调整特定对象类的默认行为，也可以修改对应 `displaySpecifier` 对象中的布尔属性 `treatAsLeaf`，将其设置为 `TRUE` 或 `FALSE`。需要注意，`treatAsLeaf` 只控制管理应用如何显示对象，并不会改变对象的目录结构或 Schema。`TRUE` 强制按叶节点显示；`FALSE` 则允许应用根据对象是否包含子对象决定是否将其显示为容器。
 
 #### 对象创建向导( Object Creation Wizard )
 
@@ -1213,7 +1221,7 @@ extensionAttribute1,My First Extended Attribute
 
 ### 3.3. Active Directory PowerShell 模块
 
-Active Directory PowerShell 模块最初随 Windows Server 2008 R2 提供，并在 Windows Server 2012 中得到增强。尽管该模块已经历多次迭代，仍有部分管理任务无法通过它完成。ADAC 本身依赖该模块执行管理操作，因此，通常可以通过相应的 AD PowerShell cmdlet 完成 ADAC 中提供的操作。此外，正如第 6 章所述，Windows Server 2012 还新增了许多用于管理 Active Directory 复制（Replication）的 cmdlet。
+Active Directory PowerShell 模块最初随 Windows Server 2008 R2 提供，并在 Windows Server 2012 中增加了多项功能，包括用于管理 AD DS 复制拓扑的 cmdlet。该模块此后持续维护，仍是管理 AD DS 域、AD LDS 配置集以及 AD DS 数据库挂载工具实例的重要接口。ADAC 本身建立在该模块之上，因此，通常可以通过相应的 Active Directory cmdlet 完成 ADAC 中提供的管理操作；不过，模块并未覆盖所有目录管理场景，仍需结合 LDAP 工具和其他管理组件使用。模块安装后，可以在 PowerShell 会话中运行 `Import-Module ActiveDirectory` 显式加载它。当前命令列表和适用性见 Microsoft 的 [ActiveDirectory 模块参考](https://learn.microsoft.com/en-us/powershell/module/activedirectory/?view=windowsserver2025-ps)。
 
 本书会通过一些示例展示如何使用 AD PowerShell 模块完成常见管理任务。建议你仔细阅读这些示例，并尝试在此基础上扩展脚本，以便更高效地完成日常 Active Directory 管理工作。Microsoft 持续投入资源发展 PowerShell，尤其是在 Windows Server 2012 中进一步强化了相关能力，这表明 PowerShell 已成为 Windows 管理自动化的重要方向。
 
@@ -1225,7 +1233,7 @@ Active Directory PowerShell 模块最初随 Windows Server 2008 R2 提供，并�
 
 Active Directory 的运行状况是管理员持续关注的问题。不过，对于怎样才算健康的域控制器（Domain Controller，DC）或林（Forest），不同资料可能有不同的判断标准。Microsoft 长期在 Windows 中提供 `dcdiag` 工具，其中包含多项测试，可帮助管理员主动检查域控制器、域和林的运行状况，并在发现问题时辅助排障。
 
-`dcdiag` 的不足在于输出不够直观，运行特定测试时往往需要记住较多参数，而且发现问题后通常不会提供足够具体的修复建议。为改善这一情况，Microsoft 从 Windows Server 2008 R2 开始为 Active Directory 提供最佳实践分析器（Best Practices Analyzer，BPA），并将其作为操作系统功能的一部分。Windows Server 2012 中包含 41 项测试，用于检查管理员常见的配置问题和运行状况问题。
+dcdiag 的不足在于输出不够直观，运行特定测试时往往需要记住较多参数，而且发现问题后通常不会提供足够具体的修复建议。为改善这一情况，Microsoft 从 Windows Server 2008 R2 开始为多个服务器角色提供最佳实践分析器（Best Practices Analyzer，BPA）。Windows Server 2012 的 AD DS BPA 模型包含 41 项测试；这个数量只代表该版本的规则集，不能当作所有系统版本的固定数量。Microsoft 当前的 BPA 使用说明正文列出的可用服务器版本包括 Windows Server 2008 R2、2012、2012 R2、2016 和 2019，未将 Windows Server 2022/2025 列入该可用版本清单。因此，在较新的系统上不要假定 `Microsoft/Windows/DirectoryServices` 模型一定存在；在支持 BPA 的系统上，可先用 `Get-BpaModel` 检查本机安装的模型。BPA 结果是最佳实践建议，不等于功能故障判定；某项偏离是否需要修复，仍应结合业务需求、风险和版本条件评估。有关 BPA 的适用版本和使用方式，参见 Microsoft 的 [BPA 扫描与结果管理说明](https://learn.microsoft.com/en-us/windows-server/administration/server-manager/run-best-practices-analyzer-scans-and-manage-scan-results)。
 
 要打开 BPA，在服务器管理器（Server Manager）左侧选择 AD DS 节点，然后向下滚动到“最佳实践分析器”。若要启动扫描，在右侧选择“任务”→“启动 BPA 扫描”。如图 3-23 所示，可以选择一台或多台域控制器作为扫描目标。
 
@@ -1254,13 +1262,13 @@ Active Directory 的运行状况是管理员持续关注的问题。不过，对
 除了通过服务器管理器手动运行 BPA，也可以使用 Windows PowerShell 调用 BPA。这种方式适合批量检查多台服务器，或定期扫描林中的域控制器。调用 Active Directory BPA 时，可以使用 `Invoke-BpaModel` cmdlet：
 
 ```
-Invoke-BpaModel "Microsoft/Windows/DirectoryServices"
+Invoke-BpaModel -ModelId 'Microsoft/Windows/DirectoryServices'
 ```
 
 扫描完成后，使用 `Get-BpaResult` 查看结果：
 
 ```
-Get-BpaResult "Microsoft/Windows/DirectoryServices"
+Get-BpaResult -ModelId 'Microsoft/Windows/DirectoryServices'
 ```
 
 利用 BPA 的 PowerShell cmdlet，可以创建计划任务，定期检查扫描结果中是否存在警告或错误，并在发现问题时发送电子邮件通知。除 Active Directory 外，Windows Server 的许多其他组件也提供 BPA 模型。可以使用 `Get-BpaModel` 列出当前可用的 BPA 模型：
@@ -1273,19 +1281,21 @@ Get-BpaModel | ft Id,Name
 
 Windows Vista 和 Windows Server 2008 发布时，Microsoft 改变了企业环境中 Windows 批量许可的激活方式。此前，企业通常使用专门的批量许可安装介质和密钥，无需逐台计算机进行在线激活。引入密钥管理服务（Key Management Service，KMS）后，企业需要部署 KMS 主机，并使用相应的批量许可密钥激活该主机；网络中的客户端随后连接 KMS 完成激活。
 
-KMS 模式也存在一些局限。例如，客户端与 KMS 主机之间的激活请求缺少强身份验证机制，能够访问 KMS 的计算机可能尝试发起激活。此外，企业还需要为 Windows 和 Microsoft Office 的批量激活维护额外的服务器及相关基础设施。
+KMS 的设计目标是为批量许可设备提供集中激活服务，而不是对每台设备执行与 AD DS 域成员身份等价的身份认证和授权。客户端通过网络联系 KMS 主机，KMS 主机根据请求信息、产品类型和激活阈值等规则处理请求。因此，KMS 可以为域成员和工作组设备提供服务，但组织必须部署并维护 KMS 主机及相关 DNS/网络配置。能够连接 KMS 主机不等于设备已经通过 AD DS 身份验证，KMS 的激活结果也不代表设备获得了目录资源访问权限。
 
-Windows 8 和 Windows Server 2012 开始支持基于 Active Directory 的激活（Active Directory-Based Activation）。激活信息存储在 Active Directory 中，因此不再需要专用的 KMS 基础设施。客户端必须加入域，才能通过域环境获取相应的激活信息。
+Windows 8 和 Windows Server 2012 开始支持基于 Active Directory 的激活（Active Directory-Based Activation，ADBA）。ADBA 将激活对象存储在 Active Directory 域服务（AD DS）林中。首次配置 ADBA 需要根据目标系统版本更新林架构并在林中创建激活对象。加入域、运行受支持版本且配置了通用批量许可密钥（Generic Volume License Key，GVLK）的客户端，可以在许可服务启动后自动从域控制器获取匹配的激活对象并完成激活。ADBA 因而适合主要由域成员计算机组成的环境，但它并不意味着 KMS 已经失去用途：工作组计算机、较旧的批量许可系统或不受 ADBA 支持的产品，仍可能需要 KMS。
 
-可以使用批量激活管理工具 3.0（Volume Activation Management Tool 3.0，VAMT）将激活信息发布到林中。VAMT 随 Windows 评估和部署工具包（Windows Assessment and Deployment Kit，ADK）提供，可通过[Microsoft 下载页面](http://bit.ly/WX8xW2)获取。
+在当前 Microsoft 文档列出的适用范围内，ADBA 可用于 Windows 10、Windows 11、Windows Server 2016、2019、2022 及受支持的 Microsoft Office 批量许可版本；具体仍须核对产品版本、许可渠道和 GVLK。客户端在最近一次成功联系域后可保持激活状态最长 180 天，并会定期尝试重新获取激活对象。如果无法从 AD DS 获取激活对象，且环境中配置了 KMS，客户端可以尝试回退到 KMS。
+
+在当前受支持的 Windows Server 上，推荐通过“批量激活服务”（Volume Activation Services）角色提供的“批量激活工具”（Volume Activation Tools）向导配置 ADBA：选择 Active Directory-Based Activation，提交组织的 KMS 主机密钥（CSVLK），完成密钥激活并创建林级激活对象。较早版本的 Windows Server 曾使用 VAMT 完成此类配置；VAMT 仍可用于批量管理激活，但不应再把旧版 VAMT 3.0 和历史下载链接当作当前部署步骤。参见 Microsoft 的 [ADBA 配置说明](https://learn.microsoft.com/en-us/windows/deployment/volume-activation/activate-using-active-directory-based-activation-client)和 [VAMT 安装说明](https://learn.microsoft.com/en-us/windows/deployment/volume-activation/install-vamt)。
 
 ### 3.6. 总结
 
-本章介绍了 Active Directory 管理员可以使用的主要工具，以及这些工具各自的优势和局限。如果你已经使用 Active Directory 一段时间，很可能熟悉 ADUC，但未必尝试过较新的 ADAC。如果你对 Windows Server 2008 R2 中的 ADAC 不满意，可以了解 Windows Server 2012 中的版本；后者已经进行了大幅改进。
+本章介绍了 Active Directory 管理员可以使用的主要工具，以及这些工具各自的优势和局限。ADUC 与 ADAC 并未形成简单的替代关系：两者在对象管理、搜索和扩展能力方面各有侧重，管理员应根据具体任务选择工具。LDP 和 ADSI Edit 更接近底层 LDAP 数据，适合诊断和执行特定的目录操作，但也要求操作者准确理解目标对象、属性和权限边界。
 
-除了 ADUC 和 ADAC 这两种常用的用户、组及计算机管理工具外，本章还介绍了 LDP 和 ADSI Edit。这两种工具能够以更接近底层目录数据的方式执行操作，其中 LDP 尤其适合查看原始 LDAP 数据。我们还讨论了使用脚本语言（例如 Windows PowerShell）自动化管理任务的价值，以及 Microsoft 在 Active Directory PowerShell 功能方面的持续投入。
+本章还介绍了传统 MMC 管理单元使用的显示说明符扩展机制，以及 Active Directory PowerShell 模块在自动化管理中的作用。显示说明符主要影响支持该机制的传统管理界面，不能假定 ADAC 会自动呈现相同的自定义内容。PowerShell 模块、RSAT 组件和 ADWS 共同构成了现代 AD DS 管理工作流的重要部分。
 
-最后，本章介绍了两项与 Active Directory 运维相关的功能：最佳实践分析器（Best Practices Analyzer，BPA）可用于检查目录环境中的常见配置问题；基于 Active Directory 的计算机激活则允许已加入域的计算机通过目录获取激活信息，而不必依赖专用 KMS 服务器。
+最后，本章介绍了 BPA 和基于 Active Directory 的激活。BPA 的可用性及规则集受 Windows Server 版本影响，扫描结果应作为评估依据，而不是无条件执行的修复清单。ADBA 则通过 AD DS 中的激活对象为受支持的域成员设备提供批量激活；在混合环境中，KMS 仍可能承担工作组设备或旧版产品的激活需求。
 
 ---
 
