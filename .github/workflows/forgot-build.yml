@@ -57,7 +57,8 @@ jobs:
           python scripts/sync_challenge_writeups.py --lab forgot --check
       - uses: docker/setup-buildx-action@v3
       - name: Build single-container target
-        run: web_flag="$(python -c 'import json; print(json.load(open("labs/forgot/flags/releases/0.1.0.json"))["flags"]["web"])')"
+        run: |
+          web_flag="$(python -c 'import json; print(json.load(open("labs/forgot/flags/releases/0.1.0.json"))["flags"]["web"])')"
           docker buildx build --load --pull --build-arg "FORGOT_WEB_FLAG=$web_flag" -f labs/forgot/Dockerfile -t ttp-forgot:ci labs/forgot
       - name: Start target
         run: |
