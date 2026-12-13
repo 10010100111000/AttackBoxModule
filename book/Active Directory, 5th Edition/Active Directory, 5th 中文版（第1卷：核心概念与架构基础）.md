@@ -505,7 +505,7 @@ w32tm /resync /rediscover /nowait
 
 在 Windows Server 2003 版 Active Directory 中，Microsoft 引入了*功能级别*，扩展了早期的域模式概念。域模式只适用于域，而功能级别分别作用于域和林。与域模式类似，功能级别规定了哪些版本的 Windows Server 可以在相应域或林中充当域控制器。每个功能级别还对应一组可用功能；只有当域或林达到相应级别后，才能启用这些功能。附录 A 将进一步介绍不同功能级别所支持的功能。
 
-功能级别可以通过“Active Directory 域和信任关系”管理单元进行设置。对于 Windows Server 2003 和 Windows Server 2008 域功能级别（Domain Functional Level，DFL），一旦将级别提升到更高状态，就无法回退。Windows Server 2008 R2 引入了可独立于功能级别启用的可选功能，从而在特定条件下支持回退功能级别。
+功能级别可以通过“Active Directory 域和信任关系”管理单元或 Active Directory PowerShell 模块进行设置。提升功能级别前，应先确认所有 DC 的操作系统版本、复制健康状况和依赖功能。功能级别提升并非在所有版本中都绝对不可回退，但可降级的目标受到 DC 版本和已启用功能的限制：如果林或域中仍有 Windows Server 2025 DC，当前支持的最低回退级别为 Windows Server 2016；如果 DC 运行 Windows Server 2022 或更早版本，最低回退级别为 Windows Server 2008。已启用的目录功能也可能进一步限制回退，因此不能把降级视为常规配置调整。参见 [Microsoft：Lower AD DS Domain and Forest Functional Levels](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/lower-domain-forest-functional-levels)。
 
 表 2-3和表 2-4列出了各种域功能级别和林功能级别( Forest Functional Level ,FFL)支持的操作系统。
 
