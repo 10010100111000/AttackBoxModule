@@ -1,0 +1,6 @@
+<%- include('partials/header', {title,user}) %>
+<div class="page-title"><div><p class="eyebrow">SECURITY OPERATIONS</p><h1>审计日志</h1><p class="muted">记录用户登录、项目操作与请求来源。</p></div></div>
+<section class="card table-wrap"><table><thead><tr><th>时间</th><th>用户</th><th>操作</th><th>客户端 IP</th><th>User-Agent</th></tr></thead><tbody>
+<% events.forEach(event => { %><tr><td><%= event.created_at %></td><td><%= event.username || '匿名' %></td><td><strong><%= event.action %></strong><p class="muted"><%= event.details %></p></td><td><code><%= event.client_ip %></code></td><td><%- event.user_agent %></td></tr><% }) %>
+</tbody></table></section>
+<%- include('partials/footer') %>
