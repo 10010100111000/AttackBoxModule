@@ -4166,7 +4166,7 @@ PS> $new_dir.Close()
 
 `RemainingAccess` 一开始等于本次请求的权限。匹配的 Allow ACE 会从中移除已经满足的权限位；匹配的 Deny ACE 如果命中仍未满足的请求位，就会立即拒绝整个请求。
 
-| 处理步骤 | 只请求读取：初始 `R` | 同时请求读取和写入：初始 `R | W` |
+| 处理步骤 | 只请求读取：初始 `R` | 同时请求读取和写入：初始 `R`、`W` |
 | --- | --- | --- |
 | ACE 1：Deny Interns / `W` | Alice 属于 Interns，但请求中没有 `W`；不触发拒绝，剩余 `R` | Alice 属于 Interns，且剩余请求包含 `W`；立即拒绝 |
 | ACE 2：Allow Readers / `R` | Alice 属于 Readers；移除 `R`，剩余掩码变为空 | 不会执行，检查已在 ACE 1 结束 |
@@ -4428,11 +4428,11 @@ Windows Vista 引入了强制完整性控制（Mandatory Integrity Control，MIC
 
 | 请求主体与资源 | 强制标签策略 | MIC 结果 | 后续 DACL |
 | --- | --- | --- | --- |
-| Medium 令牌访问 High 完整性对象 | §NoWriteUp§ | 写入请求被阻止，即使 DACL 允许完全访问 | 不再执行该请求的 DACL 授权 |
-| High 令牌访问 Medium 完整性对象 | §NoWriteUp§ | 不因完整性级别而阻止写入 | 仍须通过 DACL |
-| Low 令牌访问 Medium 完整性对象 | §NoReadUp§ + §NoWriteUp§ | 读取和写入请求均被阻止 | 不再执行被 MIC 拒绝的请求 |
+| Medium 令牌访问 High 完整性对象 | `NoWriteUp` | 写入请求被阻止，即使 DACL 允许完全访问 | 不再执行该请求的 DACL 授权 |
+| High 令牌访问 Medium 完整性对象 | `NoWriteUp` | 不因完整性级别而阻止写入 | 仍须通过 DACL |
+| Low 令牌访问 Medium 完整性对象 | `NoReadUp` + `NoWriteUp` | 读取和写入请求均被阻止 | 不再执行被 MIC 拒绝的请求 |
 
-§NoWriteUp§ 是常见的默认策略；§NoReadUp§ 和 §NoExecuteUp§ 可以进一步限制低完整性主体的读取或执行行为。若对象没有显式强制标签，Windows 通常按 Medium 完整性级别及 §NoWriteUp§ 的默认策略处理。
+`NoWriteUp` 是常见的默认策略；`NoReadUp` 和 `NoExecuteUp` 可以进一步限制低完整性主体的读取或执行行为。若对象没有显式强制标签，Windows 通常按 Medium 完整性级别及 `NoWriteUp` 的默认策略处理。
 
 因此，**管理员身份不等于 High 完整性级别**。UAC 下，管理员的普通桌面进程通常使用 Medium 令牌；提升后的进程才通常使用 High 令牌。即使某个 Medium 进程在 DACL 中获得了完全访问权限，也仍可能因对象的 High 完整性标签而无法写入。
 
