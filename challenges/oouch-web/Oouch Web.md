@@ -12,8 +12,10 @@ Oouch Community Services 由成员门户和独立身份服务组成。成员可�
 
 请注册自己的 Consumer 和 Authorization 账户，检查账户关联与管理员消息处理流程。最终取得管理员 Documents 页面中的 security_review.txt 内容，并提交其中的完整 Flag。
 
-Consumer： http://<TARGET_IP>:5000/
-Authorization： http://<TARGET_IP>:8000/
+先将靶机 IP 分别映射到 `consumer.oouch.test` 和 `auth.oouch.test`。
+
+Consumer： `http://consumer.oouch.test:5000/`
+Authorization： `http://auth.oouch.test:8000/`
 
 ~~~quiz
 title: Consumer 账户关联请求中的状态参数
