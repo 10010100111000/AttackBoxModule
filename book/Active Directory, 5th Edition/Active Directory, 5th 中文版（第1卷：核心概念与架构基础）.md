@@ -2466,7 +2466,7 @@ SMTP 站点链接使用简单邮件传输协议（Simple Mail Transfer Protocol�
 
 图 6-7 展示了站点 A、B 和 C 的示例拓扑。站点 A 同时部署了 Dom1 和 Dom2 的域控制器；站点 B 只有 Dom1 的 DC；站点 C 只有 Dom2 的 DC。当客户端位于站点 C，却需要向 Dom1 进行身份验证时，本地站点没有 Dom1 的 DC，客户端就需要定位其他站点中的合适服务器。自动站点覆盖机制会结合站点链接及其开销，确定哪些 DC 可以为缺少本地域控制器的站点提供服务，并据此发布相应的 DNS 记录。
 
-Active Directory 可以根据站点拓扑，为没有特定域控制器的站点注册相应的站点覆盖 DNS SRV 记录，使客户端能够定位到其他站点中合适的 DC。DNS 与 DC Locator 的关系将在第 8 章中详细介绍。是否调整自动站点覆盖，应结合实际站点拓扑和资源部署进行评估；相关配置说明见[Microsoft 文档](http://bit.ly/14arpCV)。
+可写 DC 可以根据站点链接和网络拓扑，为没有相应同域 DC 或 GC 的站点注册站点专用的 DC Locator DNS SRV 记录，使客户端能够定位到其他站点中合适的服务端点。RODC 默认只为自身所在站点注册站点专用记录，不会像可写 DC 那样自动覆盖其他站点。自动站点覆盖只影响服务定位记录，不会改变 DC 的实际站点归属或复制拓扑。DNS 与 DC Locator 的关系将在第 8 章详细介绍，自动站点覆盖的设置与限制也会在第 14 章进一步讨论。是否调整覆盖行为，应结合实际站点拓扑和资源部署进行评估；相关配置说明见 [Microsoft 文档](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/optimize-dc-location-global)。
 
 
 
