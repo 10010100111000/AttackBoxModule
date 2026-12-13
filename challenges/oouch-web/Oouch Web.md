@@ -26,3 +26,12 @@ lab: oouch
 ```
 
 本题仅考察 Web 应用，不需要通过 FTP 或 SSH 获取初始访问权限。
+
+~~~quiz
+title: 获取管理员专属区域的 Flag
+kind: flag
+prompt: |
+  提交管理员专属区域中显示的完整 Flag。
+answer: "TTP{2b5d7f901a3c6e8f}"
+match: trim
+~~~
