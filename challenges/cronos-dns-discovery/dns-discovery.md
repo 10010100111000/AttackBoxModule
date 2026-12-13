@@ -10,10 +10,10 @@ lab: cronos
 Cronos 正在核对对外发布的业务资产清单。请独立完成资产审查，提交 DNS Discovery Flag。
 
 ~~~quiz
-title: DNS Discovery Flag
+title: Cronos 的域名记录
 kind: flag
 prompt: |
-  调查 DNS 服务并提交其意外公开的 DNS Discovery Flag。
+  请提交 Cronos 域名记录中包含的完整 DNS Discovery Flag。
 answer: "TTP{cctbjjzdoohnkagq}"
 match: trim
 hint: 首先识别目标的 DNS 区域名称，再研究区域数据暴露方式。

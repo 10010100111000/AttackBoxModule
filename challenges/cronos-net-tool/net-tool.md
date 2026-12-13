@@ -12,10 +12,10 @@ Cronos 的运维页面提供网络连通性诊断。请通过正常操作了解�
 提交服务执行阶段对应的 User Flag。
 
 ~~~quiz
-title: 获取服务执行阶段的 User Flag
+title: 网络诊断服务的运行账户
 kind: flag
 prompt: |
-  提交服务执行阶段对应的完整 User Flag。
+  请提交运行 Cronos 网络诊断功能的服务账户持有的完整 User Flag。
 answer: "TTP{qadsvj5r3akpj4yq}"
 match: trim
 hint: 比较正常诊断操作与实际处理结果。
