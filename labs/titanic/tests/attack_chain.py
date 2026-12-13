@@ -49,7 +49,7 @@ def read_gitea_content(http, dev_headers, path, auth=None):
 
 def main():
     http = requests.Session()
-    public = {"Host": "titanic.trytopwn.test"}
+    public = {"Host": "titanic-target"}
     dev = {"Host": "dev.titanic.trytopwn.test"}
 
     home = http.get(TARGET + "/", headers=public, timeout=10)
