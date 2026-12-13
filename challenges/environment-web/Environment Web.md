@@ -12,11 +12,7 @@ lab: environment
 
 一个环境保护倡议组织运营着公开网站和会员服务。近期，组织希望对账户管理与资料维护流程进行独立检查。请从对外开放的业务开始，评估应用在不同访问状态下如何处理账户资料，并提交 Web 阶段的验证结果。
 
-目标主机使用训练域名 `environment.test`。请先将目标 IP 映射到该域名：
-
-```text
-<TARGET_IP> environment.test
-```
+网站使用 HTTP，端口为 `80`。
 
 ~~~quiz
 title: Web Foothold
