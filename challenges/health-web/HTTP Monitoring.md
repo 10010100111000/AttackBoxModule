@@ -10,13 +10,7 @@ lab: health
 
 Health Monitoring Tool 为运维人员提供 URL 检查和 Webhook 通知。请以外部测试人员身份使用监控页面的检查功能，确认服务端实际能够读取哪些响应内容，并取得内部用户资料中 `description` 字段保存的完整内容。
 
-**访问地址：** `http://health.test/`
-
-在 AttackBox 的 hosts 文件中添加靶机映射：
-
-```text
-TARGET_IP health.test
-```
+**访问地址：** `http://<TARGET_IP>:80/`
 
 ~~~quiz
 title: 内部用户资料的描述内容
