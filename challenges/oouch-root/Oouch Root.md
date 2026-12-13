@@ -28,8 +28,6 @@ prompt: |
   请提交管理员 Documents 页面中 security_review.txt 保存的完整 Flag。
 answer: "TTP{2b5d7f901a3c6e8f}"
 match: trim
-hint: |
-  从 Consumer 的外部账户关联流程开始，检查管理员专用资料区。
 ~~~
 
 ~~~quiz
@@ -39,8 +37,6 @@ prompt: |
   请提交通过 Authorization 资源接口取得 SSH 访问权限后，qtc 个人目录中 user.txt 的完整内容。
 answer: "TTP{4d6f8a0c2e5b7d91}"
 match: trim
-hint: |
-  继续检查 Authorization 的授权确认流程，以及授权令牌可以读取的主机连接资料。
 ~~~
 
 ~~~quiz
@@ -50,6 +46,4 @@ prompt: |
   请提交在目标容器内取得最高权限后，从 /root/root.txt 读取的完整 Flag。
 answer: "TTP{6f8a0c2e4b7d9f13}"
 match: trim
-hint: |
-  取得 qtc 的 SSH 会话后，继续检查第二个本地账户、应用通信接口，以及该接口调用的特权服务。
 ~~~
