@@ -1,0 +1,7 @@
+<%- include('partials/header', {title,user}) %>
+<div class="page-title"><div><p class="eyebrow">ADMINISTRATION</p><h1>平台管理</h1><p class="muted">查看运行状态、账号恢复请求和审计活动。</p></div></div>
+<div class="grid two">
+<a class="card card-link" href="/admin/audit"><p class="eyebrow">SECURITY</p><h2>审计日志</h2><p>查看登录、项目变更和客户端请求记录。</p><span class="text-link">打开日志 →</span></a>
+<a class="card card-link" href="/admin/outbox"><p class="eyebrow">ACCOUNT SUPPORT</p><h2>恢复邮件队列</h2><p>查看账号恢复流程生成的站内邮件记录。</p><span class="text-link">查看队列 →</span></a>
+</div>
+<%- include('partials/footer') %>
