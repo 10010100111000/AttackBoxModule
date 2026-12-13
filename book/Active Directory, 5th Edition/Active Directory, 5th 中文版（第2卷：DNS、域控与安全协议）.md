@@ -1428,7 +1428,7 @@ RODC 不作为普通密码修改的可写目录端点。用户密码变更或管
 
 先看最常见的场景：用户在工作站上按下 Ctrl-Alt-Delete，然后选择“更改密码”。
 
-运行 Windows Vista 或更高版本，以及 Windows Server 2008 或更高版本的客户端，可以通过 Kerberos 密码更改协议发起密码修改。RODC 收到请求后，会将其转发给可写域控制器，由 RWDC 实际执行密码更改。密码变更随后按照可写 DC 的正常机制通知 PDC，并通过 AD 复制传播。**不要假定 RODC 会在密码修改完成后立即获得新密码**：RODC 上的密码副本通常要等正常目录复制到达后才更新。在复制收敛前，RODC 可能仍持有旧密码；相关身份验证需要依靠 Hub DC/PDC 的密码冲突处理机制，具体结果取决于网络连通性和密码复制策略。参见 [MS-ADOD：Change User Account Password Against an RODC](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adod/84f88bd0-ba4d-4d27-83ec-5d6149e3390b) 和 [Microsoft：Password change processing and conflict resolution](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/password-change-processing-conflict-resolution-function)。
+运行 Windows Vista 或更高版本，以及 Windows Server 2008 或更高版本的客户端，可以通过 Kerberos 密码更改协议发起密码修改。RODC 收到请求后，会将其转发给可写域控制器，由 RWDC 实际执行密码更改。默认情况下，可写 DC 会通过 Netlogon 将用户密码变更通知 PDC，再由 PDC 和执行变更的 DC 通过 AD 复制向伙伴传播。如果启用了 `AvoidPdcOnWan`，且 PDC 位于其他站点，则密码变更可能不立即通知 PDC，而是通过正常 AD 复制到达。此通知机制针对用户账户；计算机账户的机器密码更改不使用相同的 PDC 通知流程。**不要假定 RODC 会在密码修改完成后立即获得新密码**：RODC 上的密码副本通常要等正常目录复制到达后才更新。在复制收敛前，RODC 可能仍持有旧密码；相关身份验证需要依靠 Hub DC/PDC 的密码冲突处理机制，具体结果取决于网络连通性和密码复制策略。参见 [MS-ADOD：Change User Account Password Against an RODC](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adod/84f88bd0-ba4d-4d27-83ec-5d6149e3390b) 和 [Microsoft：Password change processing and conflict resolution](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/password-change-processing-conflict-resolution-function)。
 
 如果客户端运行的是 Windows XP 或更早版本，或者 Windows Server 2003 或更早版本，客户端会直接联系可写域控制器更改密码，RODC 不会收到此次密码更改的通知。下一次 RODC 与 RWDC 进行复制时，RODC 会删除该用户密码的本地副本。等用户下次尝试登录时，前面介绍的身份验证流程会再次尝试缓存密码，前提是 PRP 允许缓存。
 
@@ -1532,7 +1532,7 @@ HKLM\System\CurrentControlSet\Services\DNS\Parameters
 
 #### W32Time 服务
 
-RODC 的时间服务涉及两个方向：RODC 自身作为客户端选择上游时间源；分支客户端则可能把 RODC 作为 NTP 时间服务器。RODC 自身通常按照 Windows 域时间层次从可写 DC 获取时间。客户端能否通过 RODC 同步，则取决于本地是否缓存客户端计算机账户密码，以及 W32Time 的时间请求链接（chaining）是否可用。不要把上游时间源选择与客户端请求代理混为一谈。
+RODC 的时间服务涉及两个方向：RODC 自身作为客户端选择上游时间源；分支客户端则可能把 RODC 作为 NTP 时间服务器。RODC 自身作为域成员遵循 Windows 域时间层次，可以根据时间层次和网络可达性与合适的 DC 同步；它并不因为是只读 DC 就只能使用某一台固定的可写 DC。客户端能否通过 RODC 同步，则取决于本地是否缓存客户端计算机账户密码，以及 W32Time 的时间请求链接（chaining）是否可用。不要把上游时间源选择与客户端请求代理混为一谈。
 
 当 RODC 收到来自客户端的时间同步请求时，其处理方式会因 RODC 是否缓存了该客户端计算机账户的密码而有很大差异。如果 RODC 在本地缓存了该密码，就可以在本地验证并处理该客户端的时间同步请求。如果没有缓存该密码，只有在 W32Time 链接机制启用且能够联系合适的可写 DC 时，RODC 才能代理该请求；如果链接机制被禁用，未缓存密码的客户端就不能通过这台 RODC 完成时间同步。
 
@@ -1562,14 +1562,14 @@ RODC 的时间服务涉及两个方向：RODC 自身作为客户端选择上游�
 
 | 注册表值              | 描述                                                         | 单位   | 默认值 | 最小值              | 最大值                 |
 | --------------------- | ------------------------------------------------------------ | ------ | ------ | ------------------- | ---------------------- |
-| `ChainDisable`        | 控制是否禁用 RODC 对客户端时间请求的链接。                    | 布尔值 | `0`    | `0`                 | `1`                    |
+| `ChainDisable`        | 控制是否禁用 RODC 对客户端时间请求的链接。当前 Microsoft 文档定义 `0` 为禁用、`1` 为启用。 | 布尔值 | `0`    | `0`（禁用）         | `1`（启用）             |
 | `ChainEntryTimeout`   | 控制链接表中条目的最长生存时间。                             | 秒     | `16`   | `4`                 | `16`                   |
 | `ChainMaxEntries`     | 控制链接表中的最大条目数。                                   | 条目   | `128`  | `128`               | `1024`                 |
 | `ChainMaxHostEntries` | 指定任何给定主机可在链接表中拥有的条目数。                   | 条目   | `4`    | `4`                 | `16`                   |
 
 > **警告**：控制链接表大小的目的是确保链接表不会耗尽只读域控制器( Read-Only Domain Controller ,RODC )上的内存资源。如果增加 `ChainMaxEntries` 的值,请将此警告纳入考量。
 
-**关于 `ChainDisable` 的取值，需要特别谨慎。** Microsoft 当前的 Windows Time Service 文档将默认值列为 `0`，但其文字说明对“禁用链接”与数值 `0` 的关系，与早期 Windows Server RODC 配置资料中的取值说明存在冲突。不要仅凭旧表格或注册表项名称推断 `0/1` 的行为；修改前应在目标 Windows Server 版本上进行受控验证，并确认客户端时间请求、RODC 上游同步和事件日志均符合预期。无论采用何种配置，禁用链接都会使没有缓存密码的客户端无法通过 RODC 代理时间请求；允许链接则要求 RODC 能联系受支持的可写 DC。参见 [Microsoft Learn：Windows Time Service Tools and Settings](https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings)。
+Microsoft 当前的 Windows Time Service 文档明确规定：`ChainDisable=0` 表示禁用时间请求链接，也是默认值；`ChainDisable=1` 表示启用链接。部分早期 RODC 资料将这两个值的含义写反，阅读旧版资料时应特别注意。链接禁用时，RODC 自身仍可按域时间层次与 DC 同步，但没有在 RODC 缓存密码的客户端不能通过它完成时间同步；链接启用时，RODC 可以将这类客户端请求转发给可写 DC。修改前应在目标 Windows Server 版本上进行受控验证，并确认客户端时间请求、RODC 上游同步和事件日志均符合预期。参见 [Microsoft Learn：Windows Time Service Tools and Settings](https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings)。
 
 #### 应用程序兼容性
 
@@ -1595,7 +1595,7 @@ RODC 的时间服务涉及两个方向：RODC 自身作为客户端选择上游�
 
 当在一组给定域之间创建信任( trust )时，Active Directory 中会创建一个称为 `trustedDomain` 的特殊类型对象，以表示该信任。`trustedDomain` 对象包含一个密码，用于与信任中的远程域通信。RODC 永远不会缓存信任密码，这意味着，只要由 RODC 提供服务的站点中的用户希望与受信任域中的资源通信，该 RODC 就必须转到可写域控制器以获取所需的 Kerberos 票据。即使用户希望访问的资源与用户位于同一站点，也是如此。如果广域网中断，用户将无法访问这些资源，因为无法联系到用户所在域的可写域控制器。
 
-如果将 RODC 放置在外围网络中，必须在设计阶段明确哪些应用程序需要写入 Active Directory。RODC 会将适用的 LDAP 写入请求引用到可写 DC；如果外围网络中的应用程序无法联系该可写 DC，写入就会失败。`RODCMode=1` 可以在特定兼容性或隔离设计中抑制 LDAP 写入引用，避免向外围客户端公布内部可写 DC 的目标，但它不会使 RODC 获得写入能力，也不会让写入成功。只有在明确接受写入失败、且确实需要抑制引用时，才应考虑这一设置。需要写入目录的应用应保持只读，或通过经过严格防火墙和身份验证控制的专用服务路径访问可写 DC；如果安全边界不允许任何此类路径，就不能假定该应用能够在 RODC 上完成目录写入。
+如果将 RODC 放置在外围网络中，必须在设计阶段明确哪些应用程序需要写入 Active Directory。RODC 会将适用的 LDAP 写入请求引用到可写 DC；如果外围网络中的应用程序无法联系该可写 DC，写入就会失败。`RODCMode=1` 可以在特定兼容性或隔离设计中抑制 LDAP 写入引用，避免应用程序通过该 LDAP 写入响应收到内部可写 DC 的引用目标；它不会隐藏 DNS 或其他服务发现中公布的 DC 信息，也不会使 RODC 获得写入能力或让写入成功。只有在明确接受写入失败、且确实需要抑制引用时，才应考虑这一设置。需要写入目录的应用应保持只读，或通过经过严格防火墙和身份验证控制的专用服务路径访问可写 DC；如果安全边界不允许任何此类路径，就不能假定该应用能够在 RODC 上完成目录写入。
 
 若要使外围网络中的成员服务器完成动态 DNS 注册，需要允许其通过 TCP 和 UDP 端口 53 联系相应的权威 DNS 服务器。域加入则是另一项操作，除了 DNS，还依赖域加入流程所需的身份验证、LDAP、SMB、RPC 等网络通信；开放 53 端口本身并不足以完成域加入。如果防火墙策略不允许成员服务器联系内部可写 DC，可以考虑在可写 DC 上预先创建计算机账户，确认该账户符合 RODC 的密码复制策略，并预先将其计算机密码复制到 RODC。具体端口与流程应按所采用的域加入方式和安全边界单独规划。
 
