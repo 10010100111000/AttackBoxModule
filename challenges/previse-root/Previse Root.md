@@ -22,7 +22,7 @@ match: trim
 ~~~
 
 ~~~quiz
-title: Account review reference
+title: 账户管理页面的响应记录
 kind: flag
 prompt: |
   提交账户管理页面原始响应中保存的完整 Flag。
@@ -40,7 +40,7 @@ match: ignore-case
 ~~~
 
 ~~~quiz
-title: Backup archive review
+title: 站点备份归档
 kind: flag
 prompt: |
   提交站点备份归档中保存的完整 Flag。
@@ -76,10 +76,10 @@ match: ignore-case
 ~~~
 
 ~~~quiz
-title: Web processing service reference
+title: 网站处理服务的内部记录
 kind: flag
 prompt: |
-  提交 Web 处理服务身份可读取的内部记录中保存的完整 Flag。
+  请提交 Previse 网站处理服务可读取的内部记录中保存的完整 Flag。
 answer: "TTP{previse_www_data_9k3p5x7b}"
 match: trim
 ~~~
@@ -94,7 +94,7 @@ match: ignore-case
 ~~~
 
 ~~~quiz
-title: SSH account access
+title: 客户支持人员的主机账户
 kind: flag
 prompt: |
   提交 Previse 主机普通支持账户持有的完整 Flag。
@@ -112,10 +112,10 @@ match: ignore-case
 ~~~
 
 ~~~quiz
-title: System administrator access
+title: Previse 系统管理员
 kind: flag
 prompt: |
-  提交 Previse 系统最高权限账户持有的完整 Flag。
+  请提交 Previse 主机系统管理员持有的完整 Root Flag。
 answer: "TTP{previse_root_4p6r1s8d2h5w}"
 match: trim
 ~~~

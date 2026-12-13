@@ -27,7 +27,7 @@ match: trim
 ~~~
 
 ~~~quiz
-title: Account review reference
+title: 账户管理页面的响应记录
 kind: flag
 prompt: |
   提交账户管理页面原始响应中保存的完整 Flag。
@@ -45,7 +45,7 @@ match: ignore-case
 ~~~
 
 ~~~quiz
-title: Backup archive review
+title: 站点备份归档
 kind: flag
 prompt: |
   提交站点备份归档中保存的完整 Flag。
@@ -81,10 +81,10 @@ match: ignore-case
 ~~~
 
 ~~~quiz
-title: Web processing service reference
+title: 网站处理服务的内部记录
 kind: flag
 prompt: |
-  提交 Web 处理服务身份可读取的内部记录中保存的完整 Flag。
+  请提交 Previse 网站处理服务可读取的内部记录中保存的完整 Flag。
 answer: "TTP{previse_www_data_9k3p5x7b}"
 match: trim
 ~~~
