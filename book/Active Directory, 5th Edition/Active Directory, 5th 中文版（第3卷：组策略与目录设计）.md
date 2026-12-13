@@ -2467,7 +2467,7 @@ SMTP 复制消息使用证书进行签名和加密。每台参与复制的域控
 
 #### 站点链接桥:站点间拓扑的第二大构建块
 
-站点链接桥( Site Link Bridge )仅在已禁用 Active Directory 中“桥接所有站点链接”选项的场景下才需要。我们已在第 6 章中讨论了可能需要站点链接桥的示例。概括而言,当您希望告知 KCC 可以在两个域控制器( Domain Controller ,DC )之间创建直接复制连接时(根据 Active Directory 中的拓扑信息,这两个域控制器并非直接相连),站点链接桥即成为必要。
+站点链接桥（Site Link Bridge）仅在禁用 Active Directory 中的“桥接所有站点链接”（Bridge All Site Links）选项时才需要。第 6 章已经介绍过需要显式创建站点链接桥的情形。站点链接桥本身不会建立物理网络连接，也不会强制指定某两台域控制器（Domain Controller，DC）直接复制；它向 KCC 声明，桥接中的站点链接可以按网络可达性进行传递组合。这样，KCC 就能在满足目录分区、副本位置和链路开销等条件时，为桥接区域内的站点计算跨站点复制连接。
 
 考虑图 14-4中的示例拓扑,并就本次讨论而言,假设示例拓扑中已禁用“桥接所有站点链接”,且底层网络允许 Chicago 与 New York 之间通信。基于此信息,Chicago 与 New York 无法直接相互复制。相反,Chicago 必须与 Denver 复制,New York 也必须与 Denver 复制。如果 Denver 域控制器( *DC02* )发生故障,则 Chicago 与 New York 之间将不存在复制。但是,如果您定义一个包含 Chicago-Denver 与 New York-Denver 站点链接的站点链接桥,那么当 Denver 域控制器不可用时,Active Directory 将能够在 Chicago 与 New York 之间直接创建复制连接。
 
