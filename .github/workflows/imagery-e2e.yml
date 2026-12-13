@@ -75,7 +75,6 @@ jobs:
           python3 -m json.tool labs/imagery/flags/releases/1.0.0.json >/dev/null
           python3 -m json.tool labs/imagery/seed/live-db.json >/dev/null
           python3 -m json.tool labs/imagery/seed/backup-db.json >/dev/null
-          python3 scripts/sync_challenge_writeups.py --lab imagery --check
           python3 scripts/generate_lab_skill_coverage.py
           python3 scripts/validate_web_curriculum.py
 

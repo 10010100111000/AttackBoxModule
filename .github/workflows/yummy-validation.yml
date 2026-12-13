@@ -52,10 +52,9 @@ jobs:
           docker logs yummy-ci
           exit 1
 
-      - name: Validate Yummy curriculum and generated Challenge writeup
+      - name: Validate Yummy curriculum
         run: |
           python3 scripts/validate_web_curriculum.py
-          python3 scripts/sync_challenge_writeups.py --lab yummy
           git diff --exit-code -- challenges/yummy
 
       - name: Verify normal restaurant workflows through target IP

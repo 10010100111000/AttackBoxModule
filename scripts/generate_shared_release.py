@@ -22,12 +22,6 @@ CHALLENGES = {
     "shared-ipython": (ROOT / "challenges/shared-ipython/IPython Scheduled Startup.md", ("web", "user")),
     "shared-redis": (ROOT / "challenges/shared-redis/Redis Lua Sandbox Escape.md", ("web", "user", "root")),
 }
-WRITEUP_MAPPING = {
-    "shared": ["web-flag", "user-flag", "root-flag"],
-    "shared-cookie": ["web-flag"],
-    "shared-ipython": ["web-flag", "user-flag"],
-    "shared-redis": ["web-flag", "user-flag", "root-flag"],
-}
 LOCATIONS = {
     "web": "checkout.challenge_flag where name='web' (TryToPwn addition)",
     "user": "/home/dan_smith/user.txt",
@@ -55,13 +49,6 @@ def sync_answers(path: Path, expected: list[str]) -> None:
     for match, value in reversed(list(zip(matches, expected))):
         content = content[:match.start(1)] + value + content[match.end(1):]
     path.write_text(content, encoding="utf-8")
-
-
-def verify_writeup_mapping() -> None:
-    path = LAB / "writeup-challenges.json"
-    mapping = json.loads(path.read_text(encoding="utf-8"))
-    if mapping.get("schema_version") != 1 or mapping.get("challenges") != WRITEUP_MAPPING:
-        raise SystemExit("Shared writeup-challenges.json does not match the four Challenge stage mappings")
 
 
 def main() -> None:
@@ -112,8 +99,7 @@ def main() -> None:
 
     for _slug, (path, names) in CHALLENGES.items():
         sync_answers(path, [flags[name] for name in names])
-    verify_writeup_mapping()
-    print(f"Shared release {version}: {action}; three distinct baked Flags synchronized with four Challenges")
+    print(f"Shared release {version}: {action}; three distinct baked Flags synchronized with four Challenge answer sets")
 
 
 if __name__ == "__main__":

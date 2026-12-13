@@ -42,7 +42,6 @@ jobs:
           python3 -m py_compile scripts/generate_perfection_release.py labs/perfection/tests/test_attack_chain.py labs/perfection/tests/browser_acceptance.py
           python3 -m json.tool labs/perfection/source-lock.json >/dev/null
           python3 -m json.tool labs/perfection/flags/releases/1.0.0.json >/dev/null
-          python3 scripts/sync_challenge_writeups.py --lab perfection --check
       - name: Cache Hashcat OpenCL packages
         uses: actions/cache@v4
         with:

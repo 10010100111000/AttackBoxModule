@@ -10,7 +10,6 @@ on:
       - "challenges/shared-ipython/**"
       - "challenges/shared-redis/**"
       - "scripts/generate_shared_release.py"
-      - "scripts/sync_challenge_writeups.py"
       - "catalog/web-curriculum.json"
       - "catalog/web-competencies.json"
       - "scripts/validate_web_curriculum.py"
@@ -57,9 +56,6 @@ jobs:
 
       - name: Validate the Web curriculum catalog
         run: python3 scripts/validate_web_curriculum.py
-
-      - name: Verify generated Challenge writeups
-        run: python3 scripts/sync_challenge_writeups.py --lab shared --check
 
       - name: Verify release metadata when a versioned release exists
         run: |

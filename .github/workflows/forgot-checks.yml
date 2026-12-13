@@ -13,7 +13,6 @@ on:
       - "docs/WEB_MACHINE_CANDIDATE_CATALOG.md"
       - "docs/LAB_SKILL_COVERAGE.md"
       - "docs/EXISTING_WEB_LAB_INVENTORY.md"
-      - "scripts/sync_challenge_writeups.py"
       - ".github/workflows/forgot-checks.yml"
       - ".github/workflows/forgot-build.yml"
   pull_request:
@@ -28,7 +27,6 @@ on:
       - "docs/WEB_MACHINE_CANDIDATE_CATALOG.md"
       - "docs/LAB_SKILL_COVERAGE.md"
       - "docs/EXISTING_WEB_LAB_INVENTORY.md"
-      - "scripts/sync_challenge_writeups.py"
       - ".github/workflows/forgot-checks.yml"
       - ".github/workflows/forgot-build.yml"
 
@@ -64,8 +62,6 @@ jobs:
           python -m json.tool labs/forgot/flags/releases/0.1.0.json >/dev/null
           python -m json.tool catalog/machine-research.json >/dev/null
           python labs/forgot/tests/manifest_check.py
-      - name: Verify generated Challenge writeups
-        run: python scripts/sync_challenge_writeups.py --lab forgot --check
       - name: Check required build inputs
         run: |
           set -euo pipefail

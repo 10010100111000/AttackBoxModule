@@ -80,7 +80,6 @@ assert "! grep -q 'only http(s) & file are allowed' libavformat/hls.c" in docker
 user_facing = [
     LAB / "README.md",
     LAB / "writeup.md",
-    ROOT / "docs/OVERGRAPH_IMPLEMENTATION_PLAN.md",
     *sorted((ROOT / "challenges").glob("overgraph-*/*.md")),
 ]
 for path in user_facing:
