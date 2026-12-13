@@ -1380,7 +1380,7 @@ KDC 使用 `krbtgt` 账户派生的密钥加密票据授予票据（TGT）。如
 
 **使用 repadmin 管理缓存密码**
 
-Windows Server 2008 及更高版本附带的 `repadmin` 工具提供了多个开关，用于管理 RODC 的密码缓存和 PRP。`repadmin /prp` 的目录读取或修改必须通过可写 DC 完成；命令中的 RODC 参数用于指定要查询或管理哪一台 RODC。可以从管理工作站运行命令，但不要尝试把 PRP 修改写入 RODC 的只读目录副本。
+Windows Server 2008 及更高版本附带的 `repadmin` 工具提供了多个开关，用于管理 RODC 的密码缓存和 PRP。`repadmin /prp` 可以从管理工作站或可写 DC 运行；命令中的 RODC 参数用于指定要查询或管理哪一台 RODC。`view` 等只读操作用于检查策略和缓存状态；`add`、`delete`、`move` 等修改操作必须写入可写 DC，不能尝试将 PRP 变更写入 RODC 的只读目录副本。
 
 可以使用 `/rodcpwdrepl` 开关，指定一个或多个用户或计算机，让 RODC 向指定的可写 Hub DC 请求复制相应密码。最终是否允许复制，仍由可写 DC 按照 PRP 检查。命令语法如下：
 
