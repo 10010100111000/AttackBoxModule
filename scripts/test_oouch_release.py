@@ -52,13 +52,24 @@ def main():
         text = path.read_text(encoding="utf-8")
         if not re.search(r"(?m)^lab: oouch$", text):
             fail(slug + " is not bound to lab: oouch")
-        quiz_blocks = re.findall(r"(?ms)^~~~quiz\\s*\\n(.*?)^~~~\\s*$", text)
+        quiz_blocks = re.findall(r"(?ms)^~~~quiz\s*\n(.*?)^~~~\s*$", text)
         flag_answers = []
         for index, block in enumerate(quiz_blocks, start=1):
             kind_match = re.search(r"(?m)^kind: (question|flag)$", block)
             title_match = re.search(r"(?m)^title: .+$", block)
-            prompt_match = re.search(r"(?m)^prompt: \\|$", block)
-            answer_match = re.search(r'(?m)^answer: "([^"]+)"
+            prompt_match = re.search(r"(?m)^prompt: \|$", block)
+            answer_match = re.search(r'(?m)^answer: "([^"]+)"$', block)
+            if not kind_match or not title_match or not prompt_match or not answer_match:
+                fail(f"{slug} Quiz {index} is missing a supported kind, title, prompt or answer")
+            if re.search(r"(?m)^hint:", block):
+                fail(slug + " Quiz items must not define a hint")
+            if kind_match.group(1) == "flag":
+                flag_answers.append(answer_match.group(1))
+
+        expected = [flags[name] for name in names]
+        if flag_answers != expected:
+            fail(slug + " Flag Quiz answers do not match the ordered release Flags")
+
     mapping_path = LAB / "writeup-challenges.json"
     mapping = json.loads(mapping_path.read_text(encoding="utf-8"))
     if mapping.get("schema_version") != 1 or mapping.get("challenges") != WRITEUP_MAPPING:
