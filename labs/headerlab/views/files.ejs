@@ -1,0 +1,4 @@
+<%- include('partials/header', {title,user}) %>
+<div class="page-title"><div><p class="eyebrow">TEAM FILES</p><h1>文件</h1><p class="muted">团队共享的参考资料与操作说明。</p></div></div>
+<div class="grid"><% files.forEach(f => { %><article class="card"><p class="eyebrow">文件记录 · <%= f.visibility %></p><h3><%= f.name %></h3><p><%= f.description %></p><p class="muted">所有者：<%= f.owner_name %></p></article><% }) %></div>
+<%- include('partials/footer') %>
