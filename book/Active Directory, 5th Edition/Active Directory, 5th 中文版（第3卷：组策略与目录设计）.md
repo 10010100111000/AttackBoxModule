@@ -188,6 +188,8 @@ GPO 最初是在 Active Directory 中创建的独立对象。创建后，可以�
 
 GPO 按照一个固定顺序应用，通常称为 *LSDOU*：首先应用本地策略（Local），然后依次应用站点（Site）、域（Domain）和组织单位（OU）策略。图 11-3 展示了这一顺序。
 
+> **注意**：Active Directory 站点是根据 IP 子网和网络拓扑划分的对象，并不是用户账户的目录位置。计算机通过其 IP 地址所属的子网确定站点；用户配置中的站点级 GPO，也根据用户实际登录的计算机所在站点确定。因此，同一用户在不同站点的计算机上登录时，可能接收不同的站点级用户策略。
+
 ![Order of policy application](./image/11.%20Group%20Policy%20Primer/httpatomoreillycomsourceoreillyimages1663448.webp)
 
 图 11-3. 策略应用顺序
