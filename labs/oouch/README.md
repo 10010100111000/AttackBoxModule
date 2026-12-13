@@ -76,15 +76,17 @@ The single MariaDB daemon has separate `Consumer` and `Authorization` schemas an
 
 The Contact form stores ordinary messages and the administrator URL visitor processes submitted links. CI covers registration, login, profile, OAuth, contact, access control and logout flows. The Authorization application list remains protected by the administrator-only Basic Authentication gate.
 
-## Challenge and Flag stages
+## Challenge goals and writeups
 
-| Challenge | Stage | Flag progression |
+| Challenge | Primary focus | Required Flag |
 |---|---|---|
 | Oouch Web | Consumer OAuth account-link CSRF | Web |
-| Oouch User | Authorization GET CSRF, SSH key disclosure and qtc SSH | Web → User |
-| Oouch Root | qtc-app pivot, uWSGI session forgery and D-Bus command injection | Web → User → Root |
+| Oouch User | Authorization CSRF, SSH key disclosure and qtc SSH | User |
+| Oouch Root | qtc-app pivot, uWSGI session forgery and D-Bus command injection | Root |
 
-The master writeup is `labs/oouch/writeup.md`. Challenge writeups are generated from the master with `scripts/sync_challenge_writeups.py`; the CI `--check` step verifies that the generated files remain synchronized.
+Each Challenge is a standalone entry point from the public target and requires only its own Flag submission. The underlying Oouch attack path is naturally sequential: reaching the User or Root objective still involves the earlier vulnerabilities, but players do not need to complete or submit another Challenge first.
+
+The generated User and Root Writeups retain all prerequisite attack-chain sections so either document is complete when followed from a fresh target. The master writeup is `labs/oouch/writeup.md`. Challenge writeups are generated from the master with `scripts/sync_challenge_writeups.py`; the CI `--check` step verifies that the generated files remain synchronized.
 
 ## Isolation boundary
 
