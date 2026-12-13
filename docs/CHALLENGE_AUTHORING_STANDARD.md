@@ -6,7 +6,7 @@
 
 - `labs/<lab-slug>/README.md`：靶机运行与维护所需的简明事实，例如组件版本、端口、启动方式、环境变量、Flag 初始化方式和运行限制。
 - `labs/<lab-slug>/writeup.md`：可选的 Lab 级整机 Writeup/概览或第三方参考链接；优先提供中文内容。它不替代每道 Challenge 的独立 Writeup。
-- `reports/<lab-slug>/`：内部专用目录，保存研究报告、实现报告、源码审计、测试/验收报告和内部技术记录。
+- `reports/<lab-slug>/`：可选技术资料目录；仅保存有长期复用价值且无法合理放入 Lab README/catalog 的独特研究，不作为每台 Lab 的必需交付，不存放例行审查报告。
 - `challenges/<challenge-slug>/<自定义挑战名称>.md`：玩家可见的 Challenge 正文，直接位于 `challenges/` 下。
 - **`challenges/<challenge-slug>/writeup.md`：每道 Challenge 必须提供的独立玩家可见 Writeup。** 必须针对当前 Challenge，从靶机初始状态讲清到达本题目标的完整路径；不得由 Lab 级 Writeup 自动截取，也不得依赖其他 Challenge 的完成状态。
 - Challenge 目录不得放置研究报告、实现报告、源码审计或测试/验收报告。Challenge Writeup 是教学内容，不属于内部报告。
