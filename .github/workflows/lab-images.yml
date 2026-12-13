@@ -228,6 +228,20 @@ jobs:
           echo "Pinned CrushFTP archive SHA-256: $CRUSHFTP_SHA256"
           cleanup_source
           trap - EXIT
+      - name: Prepare Forgot Web Flag build argument
+        id: forgot-flag
+        if: matrix.slug == 'forgot'
+        run: |
+          python3 <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path("labs/forgot/flags/releases/0.1.0.json").read_text())
+          value = manifest["flags"]["web"]
+          if not value.startswith("TTP{") or not value.endswith("}"):
+              raise SystemExit("Invalid Forgot Web Flag in release manifest")
+          with open(__import__("os").environ["GITHUB_OUTPUT"], "a") as output:
+              output.write("build_arg=FORGOT_WEB_FLAG=" + value + "\\n")
+          PY
       - name: Build
         uses: docker/build-push-action@v6
         with:
@@ -237,6 +251,7 @@ jobs:
           build-args: |
             ${{ matrix.slug == 'soulmate' && format('CRUSHFTP_SHA256={0}', env.CRUSHFTP_SHA256) || '' }}
             ${{ matrix.slug == 'soulmate' && 'FLAG_RELEASE=0.1.0' || '' }}
+            ${{ matrix.slug == 'forgot' && steps.forgot-flag.outputs.build_arg || '' }}
           load: true
           push: false
           platforms: linux/amd64
