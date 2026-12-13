@@ -1,0 +1,4 @@
+<%- include('partials/header', {title,user}) %>
+<div class="page-title"><div><p class="eyebrow">DELIVERY</p><h1>项目</h1><p class="muted">查看团队正在推进的工作。</p></div></div>
+<div class="grid"><% projects.forEach(p => { %><article class="card"><span class="status"><%= p.status %></span><h2><a href="/projects/<%= p.id %>"><%= p.name %></a></h2><p><%= p.description %></p><p class="muted"><%= p.team_name %></p></article><% }) %></div>
+<%- include('partials/footer') %>
