@@ -37,9 +37,9 @@ const seed = db.transaction(() => {
     .run("proxy-guidance", "代理配置指引", "请在接入新服务前确认 Host、Forwarded 和客户端 IP 的信任边界。", "public");
 
   db.prepare("INSERT OR IGNORE INTO private_notes(id,user_id,note) VALUES(1,?,?)")
-    .run(1, "Release security review", "仅供平台管理员查看的安全评审记录。");
-  db.prepare("INSERT OR IGNORE INTO private_notes(id,user_id,note) VALUES(2,?,?,?)")
-    .run(3, "Internal API access review", `Integration review reference: ${release.flags.cors_origin}`);
+    .run(1, "仅供平台管理员查看的安全评审记录。");
+  db.prepare("INSERT OR IGNORE INTO private_notes(id,user_id,note) VALUES(2,?,?)")
+    .run(3, `Integration review reference: ${release.flags.cors_origin}`);
 
   db.prepare("INSERT OR IGNORE INTO notifications(id,user_id,title,body) VALUES(1,?,?,?)")
     .run(3, "项目分配", "你已加入 Gateway Modernization 项目。");
