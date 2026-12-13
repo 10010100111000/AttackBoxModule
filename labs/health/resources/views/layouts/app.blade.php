@@ -8,7 +8,7 @@
 </head>
 <body>
 <header class="site-header"><div class="container header-inner">
-    <a class="brand" href="/">health.test</a>
+    <a class="brand" href="/">Health Monitor</a>
     <span class="header-caption">HTTP Monitoring Tool</span>
 </div></header>
 <main class="container main-content">

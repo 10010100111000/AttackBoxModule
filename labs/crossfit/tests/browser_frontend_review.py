@@ -5,7 +5,7 @@ import uuid
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
-BASE = os.environ.get("CROSSFIT_BASE_URL", "http://gym.trytopwn.test:8080").rstrip("/")
+BASE = os.environ.get("CROSSFIT_BASE_URL", "http://127.0.0.1:8080").rstrip("/")
 OUT = Path(os.environ.get("ARTIFACT_DIR", "artifacts"))
 OUT.mkdir(parents=True, exist_ok=True)
 checks = []
@@ -129,10 +129,8 @@ def main():
         expect(page.locator(".comment-list")).to_contain_text("The warm-up notes were clear and useful.")
         capture(page, "journal-comment-submitted")
 
-        ftp_url = BASE.replace("gym.trytopwn.test", "ftp.trytopwn.test") + "/accounts/"
-        development_url = BASE.replace("gym.trytopwn.test", "development-test.trytopwn.test") + "/"
-        ftp_response = page.request.get(ftp_url)
-        development_response = page.request.get(development_url)
+        ftp_response = page.request.get(BASE + "/accounts/", headers={"Host": "ftp.trytopwn.test"})
+        development_response = page.request.get(BASE + "/", headers={"Host": "development-test.trytopwn.test"})
         passed(ftp_response.status == 403, "Internal FTP account portal denies external desktop access")
         passed(development_response.status == 403, "Development test vhost denies external desktop access")
 
