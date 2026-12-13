@@ -6,8 +6,8 @@ from urllib.parse import parse_qs, urlparse
 
 from playwright.sync_api import sync_playwright
 
-CONSUMER = os.environ.get("OOUCH_CONSUMER_URL", "http://consumer.oouch.trytopwn.test:5000").rstrip("/")
-AUTH = os.environ.get("OOUCH_AUTH_URL", "http://authorization.oouch.trytopwn.test:8000").rstrip("/")
+CONSUMER = os.environ.get("OOUCH_CONSUMER_URL", "http://127.0.0.1:5000").rstrip("/")
+AUTH = os.environ.get("OOUCH_AUTH_URL", "http://127.0.0.1:8000").rstrip("/")
 OUT = Path("artifacts")
 OUT.mkdir(parents=True, exist_ok=True)
 CHECKS = []
