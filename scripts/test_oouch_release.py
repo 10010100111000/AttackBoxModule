@@ -11,8 +11,8 @@ NAMES = ("web", "user", "root")
 FLAG_RE = re.compile(r"^TTP\{[0-9a-f]{16}\}$")
 CHALLENGES = {
     "oouch-web": ("challenges/oouch-web/Oouch Web.md", ("web",)),
-    "oouch-user": ("challenges/oouch-user/Oouch User.md", ("web", "user")),
-    "oouch-root": ("challenges/oouch-root/Oouch Root.md", NAMES),
+    "oouch-user": ("challenges/oouch-user/Oouch User.md", ("user",)),
+    "oouch-root": ("challenges/oouch-root/Oouch Root.md", ("root",)),
 }
 WRITEUP_MAPPING = {
     "oouch-web": ["web-flag"],
