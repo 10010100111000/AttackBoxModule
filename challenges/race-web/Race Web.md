@@ -19,10 +19,10 @@ lab: race
 从公开网站开始，检查可正常访问的业务功能与应用边界，完成 Web 阶段的安全评估并提交对应 Flag。
 
 ~~~quiz
-title: Web Flag
+title: 内容管理网站
 kind: flag
 prompt: |
-  提交 Race Web 阶段对应的完整 Flag。
+  请提交 Race 内容管理应用中的完整 Web Flag。
 answer: "TTP{c7phakkr35x7pi3i}"
 match: trim
 hint: 除了主页，也可以留意站点公开的状态信息、内容管理功能和它们之间的数据流。

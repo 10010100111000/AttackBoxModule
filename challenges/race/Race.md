@@ -18,20 +18,20 @@ lab: race
 在同一台靶机上完成两个递进目标：取得普通 Linux 用户阶段的访问证明，并进一步完成系统管理员权限阶段的验证。
 
 ~~~quiz
-title: User Flag
+title: 内容管理服务器的普通用户
 kind: flag
 prompt: |
-  提交 Race 主机普通 Linux 用户阶段对应的完整 Flag。
+  请提交 Race 主机上普通 Linux 用户持有的完整 User Flag。
 answer: "TTP{rgusffnyyueeiuan}"
 match: trim
 hint: 获得应用侧访问后，继续观察主机上与站点相关的服务和账户信息。
 ~~~
 
 ~~~quiz
-title: Root Flag
+title: 内容管理服务器的系统管理员
 kind: flag
 prompt: |
-  提交 Race 主机系统管理员阶段对应的完整 Flag。
+  请提交 Race 主机系统管理员持有的完整 Root Flag。
 answer: "TTP{2fzmyk7kplrknl4l}"
 match: trim
 hint: 关注系统维护任务对文件的检查与后续使用是否始终针对同一个对象。
