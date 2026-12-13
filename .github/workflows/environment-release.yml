@@ -60,7 +60,8 @@ jobs:
         working-directory: labs/environment/app
         run: |
           set -euo pipefail
-          composer validate --strict
+          # Exact PHP and application versions are deliberate lab compatibility pins.
+          composer validate
           composer install --no-dev --no-scripts --no-interaction --prefer-dist --no-progress --optimize-autoloader
           git diff --exit-code -- composer.lock
 
