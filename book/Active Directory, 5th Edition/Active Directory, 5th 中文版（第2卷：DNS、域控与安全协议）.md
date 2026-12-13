@@ -832,12 +832,26 @@ SYSVOL 保存组策略模板（GPT）、登录脚本及其他需要在域控制�
 Install-WindowsFeature -Name AD-Domain-Services -IncludeManagementTools
 ```
 
-随后使用 `Install-ADDSDomainController` 将服务器提升为目标域中的额外 DC。下面的示例保留上一节中的部署参数，并将域管理员凭据与 DSRM 密码分别安全地收集：
+随后使用 `Install-ADDSDomainController` 将服务器提升为目标域中的额外 DC。下面的示例先收集域管理员凭据和 DSRM 密码，再执行可选的先决条件预检，最后运行实际提升命令：
 
 ```powershell
 $Credential = Get-Credential
 $DSRMPassword = Read-Host "Enter the DSRM password" -AsSecureString
 
+# 可选：在正式提升前单独检查先决条件
+Test-ADDSDomainControllerInstallation `
+    -DomainName "cohovines.com" `
+    -Credential $Credential `
+    -SiteName "Paris" `
+    -InstallDns `
+    -NoGlobalCatalog:$false `
+    -CreateDnsDelegation:$false `
+    -DatabasePath "C:\Windows\NTDS" `
+    -LogPath "C:\Windows\NTDS" `
+    -SysvolPath "C:\Windows\SYSVOL" `
+    -SafeModeAdministratorPassword $DSRMPassword
+
+# 预检通过后执行提升
 Install-ADDSDomainController `
     -DomainName "cohovines.com" `
     -Credential $Credential `
@@ -851,23 +865,7 @@ Install-ADDSDomainController `
     -SafeModeAdministratorPassword $DSRMPassword
 ```
 
-执行前应确认目标站点 `Paris` 已存在、DNS 解析和网络连接正常，并确认当前账户具有提升权限。`Install-ADDSDomainController` 本身会自动执行先决条件检查；如果希望将检查与实际安装分开，也可以先运行 `Test-ADDSDomainControllerInstallation`。例如，使用与提升命令相同的参数进行预检：
-
-```powershell
-Test-ADDSDomainControllerInstallation `
-    -DomainName "cohovines.com" `
-    -Credential $Credential `
-    -SiteName "Paris" `
-    -InstallDns `
-    -NoGlobalCatalog:$false `
-    -CreateDnsDelegation:$false `
-    -DatabasePath "C:\Windows\NTDS" `
-    -LogPath "C:\Windows\NTDS" `
-    -SysvolPath "C:\Windows\SYSVOL" `
-    -SafeModeAdministratorPassword $DSRMPassword
-```
-
-预检成功并不代表部署后无需验证；提升完成后仍应检查 DNS 注册、SYSVOL/NETLOGON 共享、复制状态和事件日志。默认情况下，提升成功后服务器会重新启动；不要为了自动化而随意关闭这一行为。DSRM 密码应通过安全方式输入或从受保护的秘密管理系统读取，不要以明文写入脚本。参见 [Microsoft Learn：Test-ADDSDomainControllerInstallation](https://learn.microsoft.com/en-us/powershell/module/addsdeployment/test-addsdomaincontrollerinstallation) 和 [Install-ADDSDomainController](https://learn.microsoft.com/en-us/powershell/module/addsdeployment/install-addsdomaincontroller)。
+执行前应确认目标站点 `Paris` 已存在、DNS 解析和网络连接正常，并确认当前账户具有提升权限。`Install-ADDSDomainController` 本身也会自动执行先决条件检查，因此单独运行 `Test-ADDSDomainControllerInstallation` 是可选步骤。预检成功并不代表部署后无需验证；提升完成后仍应检查 DNS 注册、SYSVOL/NETLOGON 共享、复制状态和事件日志。默认情况下，提升成功后服务器会重新启动；不要为了自动化而随意关闭这一行为。DSRM 密码应通过安全方式输入或从受保护的秘密管理系统读取，不要以明文写入脚本。参见 [Microsoft Learn：Test-ADDSDomainControllerInstallation](https://learn.microsoft.com/en-us/powershell/module/addsdeployment/test-addsdomaincontrollerinstallation) 和 [Install-ADDSDomainController](https://learn.microsoft.com/en-us/powershell/module/addsdeployment/install-addsdomaincontroller)。
 
 若需使用 PowerShell 降级域控制器，可以运行 `Uninstall-ADDSDomainController`。交互式执行时，cmdlet 会提示设置降级后本地 Administrator 账户的密码。命令使用当前 PowerShell 会话的身份；如果需要使用其他域账户，可显式提供 `-Credential`：
 
@@ -1024,7 +1022,7 @@ Active Directory 会在内存中保存当前 VMGenID，并将其记录在数据�
 | `AlternateWINSServer` | 分配给克隆的辅助 WINS 服务器。            |
 | `IPv6DNSResolver`     | 分配给克隆的 IPv6 DNS 服务器。使用数组语法(如 `IPv4DNSResolver` 示例所示)可指定多个。 |
 | `Static`              | 如果要指定静态 IP 地址或 DNS 服务器信息,则必须包含此开关。 |
-| `Offline`             | 包含此开关可在创建克隆配置文件之前跳过验证检查。 |
+| `Offline`             | 指示 cmdlet 针对离线克隆介质或离线源生成配置文件。此模式不会在当前管理机上执行源 DC 的在线先决条件检查；不能将其理解为跳过克隆所需的所有安全检查。 |
 
 > **注意**：在域控制器( Domain Controller ,DC)克隆配置文件中，无法指定静态 IPv6 地址。
 
@@ -1430,13 +1428,13 @@ RODC 不作为普通密码修改的可写目录端点。用户密码变更或管
 
 先看最常见的场景：用户在工作站上按下 Ctrl-Alt-Delete，然后选择“更改密码”。
 
-运行 Windows Vista 或更高版本，以及 Windows Server 2008 或更高版本的客户端，会尝试通过 Kerberos 更改密码。RODC 收到 Kerberos 密码更改请求后，会将请求转发给可写域控制器。同时，RODC 还会请求 RWDC 立即将该用户的新密码复制到本地。之后，RWDC 会按照前面介绍的常规密码复制流程处理该请求。
+运行 Windows Vista 或更高版本，以及 Windows Server 2008 或更高版本的客户端，可以通过 Kerberos 密码更改协议发起密码修改。RODC 收到请求后，会将其转发给可写域控制器，由 RWDC 实际执行密码更改。密码变更随后按照可写 DC 的正常机制通知 PDC，并通过 AD 复制传播。**不要假定 RODC 会在密码修改完成后立即获得新密码**：RODC 上的密码副本通常要等正常目录复制到达后才更新。在复制收敛前，RODC 可能仍持有旧密码；相关身份验证需要依靠 Hub DC/PDC 的密码冲突处理机制，具体结果取决于网络连通性和密码复制策略。参见 [MS-ADOD：Change User Account Password Against an RODC](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adod/84f88bd0-ba4d-4d27-83ec-5d6149e3390b) 和 [Microsoft：Password change processing and conflict resolution](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/password-change-processing-conflict-resolution-function)。
 
 如果客户端运行的是 Windows XP 或更早版本，或者 Windows Server 2003 或更早版本，客户端会直接联系可写域控制器更改密码，RODC 不会收到此次密码更改的通知。下一次 RODC 与 RWDC 进行复制时，RODC 会删除该用户密码的本地副本。等用户下次尝试登录时，前面介绍的身份验证流程会再次尝试缓存密码，前提是 PRP 允许缓存。
 
 > **注意**：如果安装了先决条件部分介绍的 RODC 热修复程序包，客户端会联系 RODC 更改密码，RODC 再将请求转发给 RWDC。不过，这种方式仍不会请求立即复制新密码。
 
-通过 LDAP 进行的密码修改应由适用的可写 DC 执行，例如原书讨论的 Outlook Web Access 密码修改场景。只读副本可能通过后续复制获知相应变化，并按照其缓存失效及密码复制策略处理本地旧凭据。是否取得新的缓存取决于 PRP 和适用的复制请求；不能仅凭客户端的修改成功响应认为所有 RODC 的密码缓存已经更新。
+通过 LDAP 进行的密码修改同样必须由适用的可写 DC 执行，例如原书讨论的 Outlook Web Access 密码修改场景。只读副本会通过正常复制获知相应变化，并按照其缓存失效及密码复制策略处理本地旧凭据；不能仅凭客户端的修改成功响应，就认为所有 RODC 的密码缓存已经更新。
 
 > **注意**：RODC 删除密码的本地副本时，旧密码数据仍可能物理保留在 Active Directory 数据库中。但用户的复制元数据会更新，因此查询数据库时，该密码字段会被报告为 Null。
 
@@ -1460,7 +1458,7 @@ RODC 不作为普通密码修改的可写目录端点。用户密码变更或管
 
 ##### 计算机账户密码更改
 
-计算机更改密码时，会通过安全通道（Secure Channel）联系 RODC。RODC 会将密码更改请求转发给可写域控制器，并请求 RWDC 将新密码复制到 RODC。之后，RWDC 按照常规流程处理密码复制。
+计算机账户的机器密码通常通过 Netlogon 安全通道定期更改。如果计算机已经与 RODC 建立了安全通道（这意味着 RODC 已拥有可验证该通道的现有机器密码），RODC 会将 `NetrServerPasswordSet` 或 `NetrServerPasswordSet2` 请求转发给其 Hub RWDC。密码更新成功后，Windows 实现会尝试通过 `replicateSingleObject` 提前将计算机账户对象复制回 RODC；该优化失败时不会撤销已完成的密码更改，后续仍由正常 AD 复制收敛。如果计算机尚未与 RODC 建立安全通道，就不能假设请求会先到达 RODC；客户端可能需要直接联系可写 DC，或先完成账户预暂存与密码预填充。参见 [MS-SAMS：PasswordUpdateForward Request](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/6ac9099e-406d-4cc2-8341-2869fa4ffb2c) 和 [MS-SAMS：产品行为说明](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/8c9b0a00-52f7-43d7-ad0c-724fcec00d98)。
 
 ##### `lastLogonTimestamp` 属性
 
@@ -1534,11 +1532,11 @@ HKLM\System\CurrentControlSet\Services\DNS\Parameters
 
 #### W32Time 服务
 
-在 W32Time 的上游时间同步关系中，只读域控制器（RODC）应从可写域控制器获取时间，而不是把另一台 RODC 当作上游时间源。这里讨论的是时间同步伙伴选择，不代表 RODC 之间不会发生其他网络通信。
+RODC 的时间服务涉及两个方向：RODC 自身作为客户端选择上游时间源；分支客户端则可能把 RODC 作为 NTP 时间服务器。RODC 自身通常按照 Windows 域时间层次从可写 DC 获取时间。客户端能否通过 RODC 同步，则取决于本地是否缓存客户端计算机账户密码，以及 W32Time 的时间请求链接（chaining）是否可用。不要把上游时间源选择与客户端请求代理混为一谈。
 
-当 RODC 收到来自客户端的时间同步请求时，其处理方式会因 RODC 是否缓存了该客户端的密码而有很大差异。如果 RODC 在本地缓存了客户端计算机的密码，则 RODC 能够像标准可写域控制器一样处理并签署时间同步请求。然而，如果 RODC 没有缓存客户端的密码，则必须有可写域控制器参与。
+当 RODC 收到来自客户端的时间同步请求时，其处理方式会因 RODC 是否缓存了该客户端计算机账户的密码而有很大差异。如果 RODC 在本地缓存了该密码，就可以在本地验证并处理该客户端的时间同步请求。如果没有缓存该密码，只有在 W32Time 链接机制启用且能够联系合适的可写 DC 时，RODC 才能代理该请求；如果链接机制被禁用，未缓存密码的客户端就不能通过这台 RODC 完成时间同步。
 
-当 RODC 收到无法处理的时间同步请求时，涉及以下多个步骤:
+当 RODC 收到无法自行处理的客户端请求，且时间请求链接机制已启用时，涉及以下多个步骤：
 
 1. RODC 将请求转发到 Windows Server 2008 或更高版本的可写域控制器。
 2. 可写域控制器处理该请求，使用客户端计算机的密码对其进行签署，然后将响应返回给 RODC。
@@ -1554,7 +1552,7 @@ HKLM\System\CurrentControlSet\Services\DNS\Parameters
 
 > **注意**：如果 RODC 在表中找不到匹配项,则 RODC 假定该请求由其自身发起。如果请求使用 RODC 的计算机账户密码进行签名,则 RODC 会根据需要更新其本地时钟。否则,RODC 将丢弃该响应。
 
-默认情况下,RODC 链接表中的任何条目的最长生存时间最长为 4 秒,并且任何给定客户端(由客户端 IP 地址定义)在任何给定时间最多可在链接表中拥有 4 个条目。默认情况下,链接表总共最多可包含 128 个条目。如果超出上述任一上限,新请求将被直接丢弃,直到链接表有额外空间为止。
+当前 Windows Time Service 文档将 `ChainEntryTimeout` 的默认值列为 16 秒；较早版本资料中出现过 4 秒的默认值。部署时应以目标 Windows Server 版本的实际配置为准。任何给定客户端（由客户端 IP 地址定义）在任何给定时间最多可在链接表中拥有 4 个条目。默认情况下,链接表总共最多可包含 128 个条目。如果超出上述任一上限,新请求将被直接丢弃,直到链接表有额外空间为止。
 
 每次向链接表中添加新条目时,RODC 都会检查链接表并确定是否应删除任何条目。如果已使用的条目数超过最大条目数的 75%(默认情况下为 96 个条目),RODC 将检查链接表中是否存在过期条目。任何早于最长生存时间的条目都将被删除。
 
@@ -1564,14 +1562,14 @@ HKLM\System\CurrentControlSet\Services\DNS\Parameters
 
 | 注册表值              | 描述                                                         | 单位   | 默认值 | 最小值              | 最大值                 |
 | --------------------- | ------------------------------------------------------------ | ------ | ------ | ------------------- | ---------------------- |
-| `ChainDisable`        | 控制是否启用 RODC 对时间请求的链接。                         | 布尔值 | `0`    | `0`(启用链接)      | `1`(禁用链接)          |
+| `ChainDisable`        | 控制是否禁用 RODC 对客户端时间请求的链接。                    | 布尔值 | `0`    | `0`                 | `1`                    |
 | `ChainEntryTimeout`   | 控制链接表中条目的最长生存时间。                             | 秒     | `16`   | `4`                 | `16`                   |
 | `ChainMaxEntries`     | 控制链接表中的最大条目数。                                   | 条目   | `128`  | `128`               | `1024`                 |
 | `ChainMaxHostEntries` | 指定任何给定主机可在链接表中拥有的条目数。                   | 条目   | `4`    | `4`                 | `16`                   |
 
 > **警告**：控制链接表大小的目的是确保链接表不会耗尽只读域控制器( Read-Only Domain Controller ,RODC )上的内存资源。如果增加 `ChainMaxEntries` 的值,请将此警告纳入考量。
 
-如果在 RODC 上禁用密码链接行为(通过将 `ChainDisable` 设置为 `1`),则 RODC 除了能够与可写的 Windows Server 2008 及更新版本的域控制器通信外,还能够与下层域控制器(例如 Windows Server 2003)通信。如果进行此配置更改,RODC 将无法再处理客户端时间同步请求。
+**关于 `ChainDisable` 的取值，需要特别谨慎。** Microsoft 当前的 Windows Time Service 文档将默认值列为 `0`，但其文字说明对“禁用链接”与数值 `0` 的关系，与早期 Windows Server RODC 配置资料中的取值说明存在冲突。不要仅凭旧表格或注册表项名称推断 `0/1` 的行为；修改前应在目标 Windows Server 版本上进行受控验证，并确认客户端时间请求、RODC 上游同步和事件日志均符合预期。无论采用何种配置，禁用链接都会使没有缓存密码的客户端无法通过 RODC 代理时间请求；允许链接则要求 RODC 能联系受支持的可写 DC。参见 [Microsoft Learn：Windows Time Service Tools and Settings](https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings)。
 
 #### 应用程序兼容性
 
@@ -1591,13 +1589,13 @@ HKLM\System\CurrentControlSet\Services\DNS\Parameters
 
 #### 只读域控制器( Read-Only Domain Controller ,RODC)放置注意事项
 
-在网络中放置 RODC 时，设计过程中需要遵循一些规则并考虑若干事项。首先要记住的一条规则是：RODC 永远不会与其他 RODC 通信。
+在网络中放置 RODC 时，设计过程中需要遵循一些规则并考虑若干事项。首先要记住的是：RODC 不会从其他 RODC 获取目录复制数据，也不会在 RODC 之间共享密码缓存。它们仍可能通过 DNS、客户端服务发现或其他网络服务发生通信，因此不能将复制限制误写成“RODC 之间永远不会通信”。
 
 如果你打算在给定站点( site )中放置多台 RODC，就必须牢记这条重要规则。设想这样一种情况：某个分支机构为同一域( domain )部署了两台 RODC。我们称它们为 *RODC01* 和 *RODC02*。再假设有一名用户 *Brian* 在该站点工作。在 *RODC01* 上，Brian 的密码已缓存；但在 *RODC02* 上，Brian 的密码未缓存。当该站点的广域网（Wide Area Network，WAN）不可用，且无法联系可写域控制器时，Brian 尝试登录工作站。假设 DC Locator 选择了 *RODC02*，但 Brian 的密码只缓存在 *RODC01* 上，那么 *RODC02* 无法从另一台 RODC 获取该密码，也无法通过 WAN 向 RWDC 转发请求，身份验证就会失败。客户端是否会重新定位并尝试其他 DC，取决于 DC Locator 缓存、重试和故障转移行为，不能将这种回退视为可靠的离线保障。在同一站点部署多台 RODC 可以提供服务器层面的冗余，但各 RODC 的密码缓存彼此独立。如果需要在 WAN 中断时保证用户能够登录，应预先将必要的用户和计算机凭据复制到每一台可能被客户端选中的 RODC，并通过自动化流程持续维护。
 
 当在一组给定域之间创建信任( trust )时，Active Directory 中会创建一个称为 `trustedDomain` 的特殊类型对象，以表示该信任。`trustedDomain` 对象包含一个密码，用于与信任中的远程域通信。RODC 永远不会缓存信任密码，这意味着，只要由 RODC 提供服务的站点中的用户希望与受信任域中的资源通信，该 RODC 就必须转到可写域控制器以获取所需的 Kerberos 票据。即使用户希望访问的资源与用户位于同一站点，也是如此。如果广域网中断，用户将无法访问这些资源，因为无法联系到用户所在域的可写域控制器。
 
-如果将 RODC 放置在外围网络中，必须在设计阶段明确哪些应用程序需要写入 Active Directory。RODC 会将适用的 LDAP 写入请求引用到可写 DC；如果外围网络中的应用程序无法联系该可写 DC，写入就会失败。不要将 `RODCMode=1` 当作解决方案：该兼容性设置会抑制写入引用，并不会使 RODC 获得写入能力，反而可能让应用程序无法找到可写目标。正确做法是让外围网络中的应用保持只读，或通过经过严格防火墙和身份验证控制的专用服务路径访问可写 DC；如果安全边界不允许任何此类路径，就不能假定该应用能够在 RODC 上完成目录写入。
+如果将 RODC 放置在外围网络中，必须在设计阶段明确哪些应用程序需要写入 Active Directory。RODC 会将适用的 LDAP 写入请求引用到可写 DC；如果外围网络中的应用程序无法联系该可写 DC，写入就会失败。`RODCMode=1` 可以在特定兼容性或隔离设计中抑制 LDAP 写入引用，避免向外围客户端公布内部可写 DC 的目标，但它不会使 RODC 获得写入能力，也不会让写入成功。只有在明确接受写入失败、且确实需要抑制引用时，才应考虑这一设置。需要写入目录的应用应保持只读，或通过经过严格防火墙和身份验证控制的专用服务路径访问可写 DC；如果安全边界不允许任何此类路径，就不能假定该应用能够在 RODC 上完成目录写入。
 
 若要使外围网络中的成员服务器完成动态 DNS 注册，需要允许其通过 TCP 和 UDP 端口 53 联系相应的权威 DNS 服务器。域加入则是另一项操作，除了 DNS，还依赖域加入流程所需的身份验证、LDAP、SMB、RPC 等网络通信；开放 53 端口本身并不足以完成域加入。如果防火墙策略不允许成员服务器联系内部可写 DC，可以考虑在可写 DC 上预先创建计算机账户，确认该账户符合 RODC 的密码复制策略，并预先将其计算机密码复制到 RODC。具体端口与流程应按所采用的域加入方式和安全边界单独规划。
 
