@@ -12,10 +12,10 @@ lab: precious
 本题只考察应用服务阶段，提交对应的 Web Flag。
 
 ```quiz
-title: 获取应用服务阶段的 Flag
+title: 网页转 PDF 服务的运行账户
 kind: flag
 prompt: |
-  提交网页转换应用服务阶段对应的完整 Flag。
+  请提交运行网页转 PDF 服务的账户持有的完整 Flag。
 answer: "TTP{aaaaaaaaaaaaaaaa}"
 match: trim
 hint: 留意正常生成文件中能够观察到的应用信息。
