@@ -959,7 +959,7 @@ GPMC 是满足您所有组策略对象( Group Policy Object ,GPO )管理需求�
 | `Set-GPPrefRegistryValue` | 配置 GPO 中计算机配置或用户配置下的注册表首选项。 |
 | `Set-GPRegistryValue` | 配置 GPO 中计算机配置或用户配置下的基于注册表的策略设置。 |
 
-除 Windows 附带的 cmdlet 外，还有第三方组策略管理工具可用于补充报告、变更管理和故障排查。选择此类工具时，应确认其支持的 Windows Server 版本、GroupPolicy 模块版本及其具体管理范围。
+除 Windows 内置工具外，还有第三方工具可以补充 GPO 报告、健康检查、变更管理和故障排查。例如，SDM Software 提供 WMI Filter Validation、Group Policy Health Reporter、Registry.pol Viewer，以及扩展 GPMC 功能的 PowerShell cmdlet。此类工具属于可选的第三方辅助产品，并非 Windows GroupPolicy 模块的依赖；部署前应检查系统要求、版本兼容性和具体功能范围。参见 [SDM Software：Free Tools for Group Policy and Intune](https://sdmsoftware.com/free-tools/)。
 
 ### 11.4. 组策略故障排除
 
@@ -1144,9 +1144,9 @@ Windows Server 2012 附带的组策略管理控制台( Group Policy Management C
 
 #### 第三方故障排除工具
 
-独立软件供应商SDM Software开发了一套组策略故障排除工具集，可以直观地报告客户端上的组策略处理健康状况，并直观地分析本章前面讨论的许多日志记录选项。有关更多信息，请访问http://www.sdmsoftware.com/products/freeware/。
+独立软件供应商SDM Software 持续提供面向组策略管理员的免费工具，包括 Group Policy Health Reporter、WMI Filter Validation 和 Registry.pol Viewer，可分别用于检查客户端策略处理状态、验证 WMI 筛选器，以及查看 SYSVOL 中的注册表策略文件。工具的适用系统和功能范围可能不同，使用前应查看各工具的要求与说明。参见 [SDM Software：Free Tools for Group Policy and Intune](https://sdmsoftware.com/free-tools/)。
 
-[The GPO Guy](http://www.gpoguy.com/)社区网站也是获取组策略信息的绝佳资源。该网站提供免费工具，并托管了一个关于组策略主题的电子邮件讨论列表。
+Darren Mar-Elia（常用称呼为 GPOGuy）及 SDM Software 团队也持续发布组策略相关技术文章和工具。可从 [SDM Software 官方网站](https://sdmsoftware.com/)及其博客获取最新资料。
 
 ### 11.5. 小结
 
@@ -2102,7 +2102,9 @@ Contoso 在规划 OU 结构时，需要满足若干有时相互冲突的需求�
 
 - **Users**
 
-  与学生和员工对应的用户帐户置于 图 13-9 所示的顶层 People OU 中。委派管理员可以为需要临时
+  与学生和员工对应的用户帐户置于图 13-9 所示的顶层 People OU 中。委派管理员可以为需要临时访问权限的来宾创建账户，也可以为运行在本部门管理的服务器上的应用程序创建服务账户。Contoso 的安全策略规定，OU 所有者负责管理这些账户的整个生命周期，并对这些用户在网络上执行的操作承担责任。
+
+  Users OU 下设置了两个子 OU，并分别委派账户管理权限。名为 *<Department Name> - Guest Managers*（来宾管理员）的组可以在 Guests OU 中创建、删除和管理用户对象；名为 *<Department Name> - Service Account Managers*（服务账户管理员）的组则可以在 Service Accounts OU 中创建、删除和管理用户账户。
 
 - **Servers**
 
@@ -2441,18 +2443,18 @@ repadmin /istg coho-chi-adc01.cohovines.com
 
 ##### 传输
 
-站点链接当前可以使用两种传输机制进行复制:
+站点链接对象可以指定两种传输类型：
 
-- 目录服务远程过程调用( Directory Service Remote Procedure Call ,DS-RPC)
-- 站点间消息传递简单邮件传输协议( Inter-Site Messaging Simple Mail Transport Protocol ,ISM-SMTP)
+- **IP（RPC over IP）**：通过 IP 网络使用远程过程调用（Remote Procedure Call，RPC）进行目录复制。早期资料有时将其称为 DS-RPC。
+- **SMTP（ISM-SMTP）**：站点间消息传递（Inter-Site Messaging）使用简单邮件传输协议（Simple Mail Transfer Protocol，SMTP）承载目录复制消息。
 
-使用 DS-RPC 的站点链接意味着，希望通过该站点链接进行复制的服务器可以使用 RPC 跨链接建立直接的同步连接。由于传输协议是同步的，连接上的复制由两个伙伴实时进行并协商。这是实时链接的常规连接类型。原书所述的历史部署还考虑了连接不稳定或延迟较高时的 SMTP 传输方案。现代 AD DS 规划应以 RPC 复制为基础；Microsoft 已不建议新建 SMTP 站点链接，并提示未来版本将不再支持这种传输。下文保留历史机制以便理解旧环境，不作为新部署的推荐方案。
+使用 IP 站点链接时，希望通过该链接复制的域控制器可以使用 RPC 建立直接的同步连接。复制由两个伙伴实时协商，这是现代 AD DS 环境中最常见、也是推荐使用的传输方式。原书所述的历史部署还考虑了连接不稳定或延迟较高时的 SMTP 传输方案。Microsoft 已不建议新建 SMTP 站点链接，并提示未来版本将不再支持这种传输。下文保留 SMTP 机制，以帮助理解旧环境，不应将其作为新部署的推荐方案。
 
-SMTP 连接器( SMTP Connector )是使用 ISM-SMTP 传输的站点链接的称呼，它允许伙伴域控制器( Domain Controller ,DC)将各自更新加密后以电子邮件形式互相发送。在此场景中，Active Directory 假定这两个站点之间已具备底层的基于 SMTP 的连接机制。如果没有，则必须自行搭建一个，该功能才能正常工作。如果连接已就绪，SMTP 连接器会假定现有的底层邮件路由结构将负责处理邮件的传输方式。为此，使用 SMTP 连接器的站点链接会忽略计划选项卡，因为它会通过底层系统自动发送和接收更新，只要电子邮件系统自身发送和接收邮件即可。
+SMTP 站点链接（原书也称 SMTP Connector）使用 ISM-SMTP 传输，允许伙伴域控制器（Domain Controller，DC）将目录复制消息封装后，通过电子邮件形式相互发送。在此场景中，Active Directory 假定两个站点之间已经具备底层 SMTP 邮件传输机制；如果没有，就必须先建立该机制。邮件路由由现有的邮件基础设施负责。由于 SMTP 传输依赖底层邮件系统进行异步投递，站点链接上的复制计划并不直接控制邮件何时送达；实际传输时间还取决于邮件系统自身的队列和投递策略。
 
-SMTP 连接器消息使用证书进行加密，因此要加密消息，需要在将参与 SMTP 复制的域控制器上安装专用证书。如果你的组织中在 Windows 上运行有企业证书颁发机构( Enterprise Certification Authority ,CA)，则可以自动请求并安装这些证书。否则，请参阅 Microsoft 知识库文章 [321051](http://bit.ly/Y8htDl)，了解如何从第三方 CA 请求并安装证书。
+SMTP 复制消息使用证书进行签名和加密。每台参与复制的域控制器都必须在本地拥有唯一的 X.509 证书及其私钥，并且证书必须由参与复制的 DC 共同信任的根 CA 签发。证书类型必须是 **Domain Controller Replication** 或 **Directory Email Replication**。如果组织部署了企业证书颁发机构，并已发布相应证书模板及配置自动注册，则可以通过证书自动注册获取证书。否则，应按照证书要求从受信任的 CA 申请并安装。参见 [Microsoft Open Specifications：[MS-SRPL] Certificate Formats](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-srpl/b35a98df-3a5e-43e0-9cdb-d35eb927e80c)。
 
-> **注意**：SMTP 复制协议不能用于域命名上下文( Domain Naming Context ,NC )复制。但它可用于复制全局编录( Global Catalog ,GC )、架构和配置信息。这意味着,使用慢速链路的多站点域必须使用 RPC 进行域复制。
+> **注意**：SMTP 不是通用的目录复制传输机制，只能承载 DRS 协议规定的部分消息。它可以用于复制配置命名上下文、架构命名上下文和应用程序目录分区；对于域命名上下文，只支持有限的部分副本复制场景，例如在该域的可写 DC 与全局编录（Global Catalog，GC）之间，或两个 GC 之间复制相应数据。它不能用于同一站点内的 DC 复制，也不能用于两个该域的完整主副本（可写 DC）之间的域分区复制。因此，普通域分区复制仍必须使用 RPC over IP。具体适用条件参见 [Microsoft Open Specifications：[MS-SRPL] Applicability Statement](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-srpl/9b72f83c-5674-4552-99a0-01381ce69fe9) 和 [Creating a Site Link Design](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/creating-a-site-link-design)。
 
 ##### ISTG 何时介入
 
@@ -2543,7 +2545,9 @@ KCC 的拓扑计算周期、站点内变更通知延迟、站点间复制间隔�
 
 你提升的每台域控制器都只能属于一个站点。但在某些情况下，你可能希望将一台域控制器配置为覆盖多个站点。例如，你可能希望确保来自多个站点的工作站都使用一台 DC 进行身份验证。域控制器默认会执行一种称为*自动站点覆盖( automatic site coverage )*的行为，该行为会注册必要的 DNS 记录，以便一台域控制器为多个站点提供服务。
 
-当站点中没有域控制器时，自动站点覆盖很重要，因为这些站点中的客户端仍然需要进行身份验证并访问 Active Directory。在分支机构场景中，通常最好修改此行为，使分支机构的域控制器不覆盖其他站点。你可以在 Windows 2003 分支机构 [部署指南](http://bit.ly/WWNO2n) 的 第 4 章 中找到有关配置此行为的详细信息。对于 Windows Server 2008 R2 及更高版本的域控制器，不再需要配置此行为。
+当站点中没有域控制器时，自动站点覆盖（Automatic Site Coverage）十分重要，因为该站点中的客户端仍然需要进行身份验证并访问 Active Directory。默认情况下，域控制器可以为其他没有同域 DC 或同林 GC 的站点注册站点专用的 DC Locator DNS SRV 记录。某些分支机构拓扑可能需要限制这种覆盖行为，避免分支机构 DC 被自动选为其他站点的服务端点。
+
+Windows Server 2008 及更高版本继续支持自动站点覆盖；通常无需沿用 Windows Server 2003 分支机构指南中的旧式配置步骤，但在有特殊拓扑要求时仍可通过 Netlogon 的 `AutoSiteCoverage`、`SiteCoverage` 等设置调整行为。参见 [Microsoft Learn：ADMX_Netlogon—AutoSiteCoverage](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-netlogon) 和 [MS-ADTS：DNSRegistrationSettings](https://learn.microsoft.com/en-us/openspecs/windows_protocols/MS-ADTS/76bc11f0-8bc2-4d6c-a643-328f479aae1b)。
 
 > **注意**：你可以通过修改注册表值，手动将域控制器( Domain Controller ,DC)配置为服务多个站点( Site )。为此，请在将覆盖多个站点的服务器上编辑注册表，并在 `HKLM\SYSTEM\CurrentControlSet\Services\Netlogon\Parameters` 项下添加一个名为 `SiteCoverage` 的 `REG_MULTI_SZ` 值。将要让该服务器覆盖的站点名称添加到此值中。
 
@@ -2577,7 +2581,7 @@ KCC 的拓扑计算周期、站点内变更通知延迟、站点间复制间隔�
 
 站点链接开销应使用统一的相对尺度。例如，可以根据中心站点与分支站点的网络等级设定开销，也可以根据底层链路质量制定一致的成本模型。开销用于比较可选的拓扑路径，并不会直接改变 IP 路由。如果两个站点之间只有唯一可用的复制路径，调整其开销通常不会产生新的可选路径。
 
-> **注意**：关于利用广域网速度来填充站点链接开销值的讨论，请参阅[此网站](http://bit.ly/ZZX99C)。该博客文章还包含一个电子表格，提供了许多常见广域网链路速度的开销。
+> **注意**：站点链接开销是相对权重，不是对实际网络延迟的直接测量。Microsoft 建议综合考虑链路带宽、可用性、延迟和费用来设置开销，并提供了基于 WAN 带宽的参考值。原书随后介绍的 Method C 是一种估算方法，不是 AD DS 协议规定的唯一算法。参见 [Microsoft Learn：Determining the Cost](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/determining-the-cost)。
 
 复制间隔以分钟为单位定义，常见配置范围为 15 分钟至一周。选择间隔时，应结合允许的目录更新延迟与 WAN 负载。如果实际更新量很小，延长间隔未必能够显著降低流量，却可能增加目录副本之间的不一致时间。
 
@@ -2712,7 +2716,7 @@ Fabrikam 在整个企业中部署了大量可感知 Active Directory 的应用�
 
 站点链路( Site Link )拓扑将与 图 14-7 所示的广域网( Wide Area Network ,WAN)拓扑保持一致。数据中心之间的站点链路将启用更改通知( Change Notification )。其余所有 WAN 链路将根据可靠性和需求,以不同的频率进行复制。
 
-开销属性( Cost Attribute )将与站点链路速度直接关联,以便反映部分位置之间的多条路径。[方法 C](http://bit.ly/ZZX99C) 将用于计算站点链路开销。具体而言,图 14-8 所示公式中将使用 38 400 000 000 位/秒( bit per second ,bps)的参考带宽。
+开销属性（Cost Attribute）将与站点链路速度关联，以反映部分位置之间存在的多条路径。原书采用 Method C 计算站点链接开销；图 14-8 中的公式使用 38 400 000 000 bit per second（bps，约 38.4 Gbps）作为参考带宽。这个数值是该估算方法的参考参数，并不是 AD DS 协议规定的固定带宽或默认开销。实际部署时，应使用真实链路的带宽、可用性、延迟和费用检查计算结果，确保开销排序符合预期。Microsoft 当前的参考方法见 [Determining the Cost](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/determining-the-cost)。
 
 
 
@@ -2724,7 +2728,7 @@ Fabrikam 在整个企业中部署了大量可感知 Active Directory 的应用�
 
 ### 14.4. 其他资源
 
-微软为需要部署分支机构环境的客户编写了一份出色的指南。分支机构部署是指拥有大量 WAN 站点、且各站点均需托管活动目录( Active Directory )本地副本的部署场景。例如,大型零售连锁企业设有一个总部和数百家零售门店,所有门店都连接到同一个林。如果你必须部署此类基础架构,那么绝对有必要查阅《Windows Server 2003 Active Directory 分支机构指南》,可在微软[网站](http://bit.ly/WWNO2n)上找到。尽管该指南是针对 Windows Server 2003 编写的,但仍然值得一读。
+Microsoft 曾发布《Windows Server 2003 Active Directory Branch Office Guide》，用于指导拥有大量 WAN 站点、且需要在各站点部署 Active Directory 本地副本的组织规划分支机构环境。例如，大型零售连锁企业可能设有一个总部和数百家门店，所有门店都连接到同一个林。该指南包含当时针对 DC、复制拓扑和分支机构运维的设计经验，可作为理解历史架构的参考；但其中的操作步骤、工具和 Windows Server 2003 特定建议不能直接套用到现代 AD DS 环境。历史下载入口：[Windows Server 2003 Active Directory Branch Office Guide](https://www.microsoft.com/download/details.aspx?id=5838)。现代部署应优先参考 Microsoft 当前的 [Creating a Site Link Design](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/creating-a-site-link-design) 和 [Determining the Cost](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/determining-the-cost)。
 
 ### 14.5. 总结
 
@@ -2811,7 +2815,7 @@ Fabrikam 在整个企业中部署了大量可感知 Active Directory 的应用�
 
 - **全面测试 Windows 管理规范( Windows Management Instrumentation ,WMI) 筛选器。**
 
-  如果使用 WMI 筛选器，请务必在将其发布到生产环境之前全面测试查询。如果使用低效查询或资源消耗非常大的查询，可能会导致 GPO 处理期间出现显著延迟。请考虑使用可从[此网站](http://bit.ly/11HCSG1)获取的免费 WMI 筛选器验证实用工具，以衡量 WMI 筛选器的影响。
+  如果使用 WMI 筛选器，请务必在将其发布到生产环境之前全面测试查询。如果使用低效查询或资源消耗非常大的查询，可能会导致 GPO 处理期间出现显著延迟。可以使用 [SDM Software 的 WMI Filter Validation Utility](https://sdmsoftware.com/free-tools/wmi-filter-validation-utility/) 在目标计算机上执行筛选器查询，检查其结果是否符合预期。
 
 - **使用测试环境验证 GPO 变更。**
 
