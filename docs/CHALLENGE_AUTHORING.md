@@ -331,7 +331,7 @@ Flag 是玩家通过本题真实漏洞或权限边界取得的**业务目标标�
 ### 4.1 必须针对当前 Challenge
 
 - 只讲当前 Challenge 的考察范围和目标，不要把整台 Lab 的通用 Walkthrough 原样复制过来。
-- 必须从靶机初始状态讲起，并给出从初始状态到当前 Challenge 目标的完整可行路径。
+- 必须从平台为当前 Challenge 提供的实际练习起点讲起，并给出在本题范围内到达目标的完整可行路径。
 - 不得假设玩家完成过其他 Challenge，不得写“先完成 Web Challenge”“取得上一题 Flag 后继续”等跨题前提。
 - Web-only Challenge 只写本题 Web 路径，不额外加入 SSH、User 或 Root 阶段。
 - Writeup 必须从当前 Challenge 实际提供的起点讲解本题完整路径。不得依赖兄弟 Challenge 的进度；但也不应把与本题学习目标无关、且平台不要求玩家完成的其他技能链强行加入。
