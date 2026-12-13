@@ -55,11 +55,48 @@ def sync_answers(path: Path, names: tuple[str, ...], flags: dict[str, str]) -> N
     if not path.is_file():
         raise SystemExit("Missing Challenge file: " + str(path.relative_to(ROOT)))
     content = path.read_text(encoding="utf-8")
-    if not re.search(r"(?m)^lab: oouch$", content):
+    if not re.search(r"(?m)^lab: oouch", content):
         raise SystemExit(str(path.relative_to(ROOT)) + ": missing lab: oouch")
 
-    quiz_block_re = re.compile(r"(?ms)^~~~quiz[ \\t]*\\n(.*?)^~~~[ \\t]*$")
-    answer_re = re.compile(r'(?m)^answer: "([^"]+)"
+    matches = []
+    in_quiz = False
+    body_lines = []
+    body_start = 0
+    offset = 0
+    for line in content.splitlines(keepends=True):
+        if not in_quiz and line.strip() == "~~~quiz":
+            in_quiz = True
+            body_lines = []
+            body_start = offset + len(line)
+        elif in_quiz and line.strip() == "~~~":
+            body = "".join(body_lines)
+            if any(item.strip() == "kind: flag" for item in body_lines):
+                answers = list(re.finditer(r'(?m)^answer: "([^"]+)"', body))
+                if len(answers) != 1:
+                    raise SystemExit(
+                        str(path.relative_to(ROOT)) + ": each Flag quiz must contain exactly one answer"
+                    )
+                answer = answers[0]
+                matches.append((body_start + answer.start(1), body_start + answer.end(1)))
+            in_quiz = False
+            body_lines = []
+        elif in_quiz:
+            body_lines.append(line)
+        offset += len(line)
+
+    if in_quiz:
+        raise SystemExit(str(path.relative_to(ROOT)) + ": unterminated quiz block")
+    if len(matches) != len(names):
+        raise SystemExit(
+            str(path.relative_to(ROOT)) + ": expected " + str(len(names))
+            + " Flag quiz answer(s), found " + str(len(matches))
+        )
+
+    values = [flags[name] for name in names]
+    for (start, end), value in reversed(list(zip(matches, values))):
+        content = content[:start] + value + content[end:]
+    path.write_text(content, encoding="utf-8")
+
 
 def verify_writeup_mapping() -> None:
     path = LAB / "writeup-challenges.json"
