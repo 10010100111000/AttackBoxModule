@@ -33,7 +33,7 @@ jobs:
         run: |
           python3 scripts/generate_perfection_release.py --version 1.0.0
           git diff --exit-code -- labs/perfection/flags/ challenges/perfection-web/ challenges/perfection-linux/
-      - name: Check source syntax, JSON and generated Challenge writeups
+      - name: Check source syntax and release JSON
         run: |
           ruby -c labs/perfection/app/main.rb
           bash -n labs/perfection/scripts/entrypoint.sh
@@ -42,7 +42,6 @@ jobs:
           python3 -m py_compile scripts/generate_perfection_release.py labs/perfection/tests/test_attack_chain.py labs/perfection/tests/browser_acceptance.py
           python3 -m json.tool labs/perfection/source-lock.json >/dev/null
           python3 -m json.tool labs/perfection/flags/releases/1.0.0.json >/dev/null
-          python3 -m json.tool labs/perfection/writeup-challenges.json >/dev/null
           python3 scripts/sync_challenge_writeups.py --lab perfection --check
       - name: Cache Hashcat OpenCL packages
         uses: actions/cache@v4

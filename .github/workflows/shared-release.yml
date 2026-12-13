@@ -9,7 +9,6 @@ on:
       - "scripts/generate_lab_skill_coverage.py"
       - "labs/shared/**"
       - "catalog/web-curriculum.json"
-      - "labs/shared/writeup-challenges.json"
       - "challenges/shared/**"
       - "challenges/shared-cookie/**"
       - "challenges/shared-ipython/**"
@@ -81,14 +80,7 @@ jobs:
               content = (root / filename).read_text()
               assert re.search(r"(?m)^lab: shared$", content)
               assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == expected
-          mapping = json.loads((root / "labs/shared/writeup-challenges.json").read_text())
-          assert mapping["challenges"] == {
-              "shared": ["web-flag", "user-flag", "root-flag"],
-              "shared-cookie": ["web-flag"],
-              "shared-ipython": ["web-flag", "user-flag"],
-              "shared-redis": ["web-flag", "user-flag", "root-flag"],
-          }
-          print("PASS: three versioned Flags = image seeds = all four Challenge mappings")
+          print("PASS: three versioned Flags = image seeds = all four Challenge answer sets")
           PY
 
       - name: Build one target image

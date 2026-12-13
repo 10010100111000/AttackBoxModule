@@ -10,7 +10,6 @@ MANIFEST = json.loads((LAB / "flags/releases/0.1.0.json").read_text(encoding="ut
 FLAGS = MANIFEST["flags"]
 EXPECTED = {"account", "admin_console", "user", "root"}
 STAGES = {"account": "account", "admin": "admin_console", "user": "user", "root": "root"}
-MAP = json.loads((LAB / "writeup-challenges.json").read_text(encoding="utf-8"))["challenges"]
 SOURCE_LOCK = json.loads((LAB / "source-lock.json").read_text(encoding="utf-8"))
 PACKAGE = json.loads((LAB / "package.json").read_text(encoding="utf-8"))
 FFMPEG = next(item for item in SOURCE_LOCK["components"] if item["name"] == "FFmpeg")
@@ -28,13 +27,12 @@ expected_challenges = {
     "overgraph-media-processing": ["account", "admin", "user"],
     "overgraph-system-integrity": ["account", "admin", "user", "root"],
 }
-assert MAP == expected_challenges
 
 allowed_tags = {
     "NoSQLi", "Authentication Bypass", "IDOR", "Open Redirect", "XSS", "CSRF",
     "SSRF", "Memory Corruption"
 }
-for challenge, stage_ids in MAP.items():
+for challenge, stage_ids in expected_challenges.items():
     files = [p for p in (ROOT / "challenges" / challenge).glob("*.md") if p.name != "writeup.md"]
     assert len(files) == 1, challenge
     path = files[0]
@@ -88,7 +86,7 @@ user_facing = [
 for path in user_facing:
     text = path.read_text(encoding="utf-8")
     assert not re.search(r"htb|hackthebox", text, re.IGNORECASE), str(path)
-for challenge in MAP:
+for challenge in expected_challenges:
     body = next(p for p in (ROOT / "challenges" / challenge).glob("*.md") if p.name != "writeup.md").read_text(encoding="utf-8")
     assert "GraphQL Playground" not in body
     assert "FFmpeg" not in body

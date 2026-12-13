@@ -37,7 +37,6 @@ jobs:
           python3 scripts/verify_codeparttwo_challenges.py
           python3 scripts/sync_challenge_writeups.py --lab codeparttwo --check
           python3 -m json.tool labs/codeparttwo/source-lock.json >/dev/null
-          python3 -m json.tool labs/codeparttwo/writeup-challenges.json >/dev/null
           python3 -m py_compile labs/codeparttwo/app/app.py
           python3 -m py_compile labs/codeparttwo/scripts/seed_db.py
           python3 -m py_compile labs/codeparttwo/scripts/build_source_zip.py

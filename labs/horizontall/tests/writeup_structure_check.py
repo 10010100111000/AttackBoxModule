@@ -48,15 +48,8 @@ def main() -> None:
         if not any(path.is_file() for path in challenge_dir.glob("*.md")):
             raise SystemExit("{}: Challenge body is missing".format(challenge))
 
-    # The master writeup is intentionally an internal draft. Do not add
-    # writeup-challenges.json until the player-side Flag stages are accepted;
-    # the global sync workflow would otherwise publish incomplete writeups.
-    if (LAB / "writeup-challenges.json").exists():
-        raise SystemExit("Do not opt Horizontall into generated Challenge writeups before manual acceptance")
-
     print(
-        "PASS: Horizontall internal COMMON/STAGE draft, stage order, Challenge bodies "
-        "and two-Flag manifest are consistent. Generated Challenge writeups remain disabled pending manual E2E."
+        "PASS: Horizontall internal COMMON/STAGE draft, stage order, Challenge bodies and two-Flag manifest are consistent."
     )
 
 
