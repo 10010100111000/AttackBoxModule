@@ -17,15 +17,6 @@ Oouch 是一个提供成员账户和外部身份登录功能的社区平台。�
 **入口：** `http://<靶机IP>:5000/`
 
 ~~~quiz
-title: 识别成员门户使用的 Web 框架
-kind: question
-prompt: |
-  FTP 公共说明文件指出，负责成员门户的 Web 框架是什么？提交标准产品名称。
-answer: "Flask"
-match: ignore-case
-~~~
-
-~~~quiz
 title: 确认身份连接回调
 kind: question
 prompt: |
