@@ -117,6 +117,21 @@ def validate_registry(data: dict) -> tuple[dict[str, dict], dict[str, str]]:
             raise SystemExit(f"{lab}: pending inventory entry requires an explicit reason")
         pending_by_lab[lab] = reason
 
+    # Every Lab with a detectable database dependency must be explicitly covered
+    # or tracked as pending. This prevents new database-backed Labs from silently
+    # escaping the inventory when only another Lab's files are changed.
+    labs_root = ROOT / "labs"
+    for lab_dir in sorted(path for path in labs_root.iterdir() if path.is_dir()):
+        if not (lab_dir / "Dockerfile").is_file():
+            continue
+        lab = lab_dir.name
+        if lab not in by_lab and lab not in pending_by_lab and database_signal(lab):
+            raise SystemExit(
+                f"{lab}: database use detected but the Lab is missing from "
+                "catalog/database-integrity.json. Add a runtime contract or "
+                "an explicit legacy_pending migration entry."
+            )
+
     print(
         f"Database integrity registry: {len(by_lab)} runtime contracts, "
         f"{len(pending_by_lab)} legacy/pending Labs."
