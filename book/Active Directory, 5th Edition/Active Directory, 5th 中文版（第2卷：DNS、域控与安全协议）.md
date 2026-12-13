@@ -1465,7 +1465,7 @@ RODC 不作为普通密码修改的可写目录端点。用户密码变更或管
 
 ##### 登录成功与失败信息
 
-RODC 成功处理登录时，会在本地更新用户或计算机对象的 `lastLogon`、`logonCount` 和 `badPwdCount` 属性。这些属性的更改不会复制，也不会通过链式转发发送到 RWDC。
+RODC 成功处理登录时，会在本地更新用户或计算机对象的 `lastLogon`、`logonCount` 和 `badPwdCount` 属性。这些属性的更改不会作为目录属性复制，也不会通过链式转发发送到 RWDC。不过，如果成功的 Kerberos 或 Netlogon 登录使 RODC 本地非零的 `badPwdCount` 重置为零，RODC 仍会按照非 PDC DC 的通用规则，尽力向 PDC Emulator 发送专门的 `ResetBadPwdCount` 请求。该请求是独立的状态通知，不是复制或转发 `badPwdCount`、`badPasswordTime` 属性本身；如果 PDC 不可达或请求失败，错误会被忽略。
 
 如果适用的认证处理需要记录错误密码，RODC 可以更新本机的 badPasswordTime 和 badPwdCount。这里说的是 LDAP 架构属性的本地计数与时间状态；身份验证请求本身仍可能需要转发至可写 DC。不能把本地计数不复制解释为身份验证过程不会涉及其他 DC。
 
