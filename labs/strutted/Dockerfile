@@ -7,7 +7,7 @@ COPY src ./src
 COPY download ./download
 COPY flags/web.txt ./flags/web.txt
 COPY README.md .
-RUN mvn -B -DskipTests clean package \
+RUN mvn -B -DskipTests package \
  && mkdir -p /out /bundle \
  && cp target/strutted-1.0.0.war /out/ROOT.war \
  && cp flags/web.txt /out/web.flag \
