@@ -515,7 +515,7 @@ PS C:\> Measure-Command {
 
 **安全筛选、WMI 筛选与读取权限**
 
-安全筛选判断目标主体的有效权限，通常涉及 Read 与 Apply Group Policy。用户策略的读取身份与适用对象应分开：MS16-072 之后，计算机上下文负责获取适用的用户 GPO，因此计算机本身需要相应读取权限；用户仍需要满足用户策略的适用权限。WMI 筛选器在目标计算机上求值，用于添加环境条件，并不取代 ACL。
+安全筛选判断目标主体的有效权限，通常涉及 Read 与 Apply Group Policy。用户策略的读取身份与适用对象应分开：在普通用户 GPO 处理过程中，MS16-072 之后由计算机上下文获取适用的用户 GPO，因此计算机本身需要相应读取权限；用户仍需要满足用户策略的适用权限。这里存在环回替换模式的特殊情况：如果 GPO 仅包含 User Configuration，Replace 模式下用户仍需 Read 和 Apply Group Policy，而计算机账户通常不需要该用户专用 GPO 的权限；如果 GPO 同时包含 Computer Configuration，则计算机账户仍需满足计算机策略部分的权限。WMI 筛选器在目标计算机上求值，用于添加环境条件，并不取代 ACL。具体环回权限要求参见第 15 章的制造环境示例及 [Microsoft：Loopback processing of Group Policy](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/loopback-processing-of-group-policy)。
 
 环回处理改变用户策略列表的构建方式。Merge 在通常的用户范围之后纳入计算机位置对应的用户配置列表，Replace 则采用计算机位置的用户配置列表。环回并不表示把 Computer Configuration 当作 User Configuration，也不是让用户继承计算机账户的访问令牌。
 
