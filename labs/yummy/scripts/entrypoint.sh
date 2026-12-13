@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-mkdir -p /run/mysqld /run/sshd /run/caddy /var/log/mysql /data/scripts
-chown mysql:mysql /run/mysqld /var/log/mysql
+mkdir -p /run/mysqld /run/sshd /run/caddy /var/log/mysql /data/scripts /data/web-exports
+chown mysql:mysql /run/mysqld /var/log/mysql /data/web-exports
 chmod 0777 /data/scripts
+chmod 0700 /data/web-exports
+setfacl -m u:www-data:--x /data/web-exports
+setfacl -d -m u::rwx,u:www-data:r--,g::---,m::r--,o::--- /data/web-exports
 
 if [ ! -d /var/lib/mysql/mysql ]; then
   mysqld --initialize-insecure --user=mysql --datadir=/var/lib/mysql
@@ -11,7 +14,7 @@ fi
 
 install -o mysql -g mysql -m 0400 /usr/share/yummy-seed/mysql.txt /var/lib/mysql/mysql.txt
 
-UMASK=0644 /usr/sbin/mysqld \
+/usr/sbin/mysqld \
   --user=mysql \
   --datadir=/var/lib/mysql \
   --socket=/run/mysqld/mysqld.sock \
