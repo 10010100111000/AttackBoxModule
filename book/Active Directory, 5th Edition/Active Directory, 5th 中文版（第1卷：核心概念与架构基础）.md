@@ -1372,7 +1372,7 @@ GC 可以帮助客户端定位林中的目录对象，但对其他域对象通�
 
 | 相对可分辨名称 | 描述 |
 | ------------------------------ | ------------------------------------------------------------ |
-| `cn=Builtin` | 预定义内置本地安全组的容器。例如，Administrators、Domain Users 和 Account Operators。 |
+| `cn=Builtin` | 预定义内置本地安全组的容器。例如，Administrators、Account Operators 和 Backup Operators。`Domain Users` 是域全局组，位于 `CN=Users` 容器中，而不是 `CN=Builtin`。 |
 | `cn=Computers` | 代表成员服务器和工作站的计算机对象的默认容器。您可以使用 *redircmp.exe* 实用工具更改默认容器。 |
 | `ou=Domain Controllers` | 代表域控制器的计算机对象的默认组织单位。 |
 | `cn=ForeignSecurityPrincipals` | 用于存放外部安全主体占位符对象，表示被添加到本域组中的外部域安全主体。 |
@@ -1417,7 +1417,7 @@ GC 可以帮助客户端定位林中的目录对象，但对其他域对象通�
 
 图 4-3. ADSI Edit 中配置与架构命名上下文的视图
 
-为什么不直接将架构数据存储在 Configuration NC 中？如第 2 章所述，架构主机（Schema Master）负责协调架构对象的修改。架构定义会影响整个目录的数据结构，因此必须对其变更进行集中协调。依赖新架构定义的目录更新，需要在相应架构变更复制到位后才能正确处理。将 Schema NC 设计为独立的命名上下文，有助于使架构数据按照自己的复制范围和顺序进行复制。
+为什么不直接将架构数据存储在 Configuration NC 中？如第 2 章所述，架构主机（Schema Master）负责协调架构对象的修改。架构定义会影响整个目录的数据结构，因此必须对其变更进行集中协调。依赖新架构定义的目录更新，需要在相应架构变更复制到位后才能正确处理。将 Schema NC 设计为独立的命名上下文，使架构数据拥有独立的命名上下文标识和复制状态。它的副本范围是整个林，与 Configuration NC 一样分发到林中的所有 DC；KCC 通常为这两个 NC 使用相同的连接拓扑，但它们的目录更新和复制状态仍分别维护。
 
 与 Domain NC 和 Configuration NC 不同，Schema NC 不用于组织常规目录对象的层次结构。它主要包含 `classSchema`、`attributeSchema` 和 `subSchema` 等架构对象。`classSchema` 对象定义目录中的对象类及其相关特性；`attributeSchema` 对象定义可供这些对象类使用的属性。此外，Schema NC 中还包含一个 `subSchema` 对象，用于表示 LDAP 目录服务所支持的抽象架构。
 
