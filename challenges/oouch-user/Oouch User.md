@@ -4,14 +4,14 @@ tags:
   - OAuth
   - CSRF
   - SSH
-summary: Oouch 的身份服务向已授权客户端提供用户资源，其中包含用于连接主机的账户资料。检查 OAuth 授权与资源访问的边界，取得目标 Linux 用户的访问权限。
+summary: Oouch 将成员门户与身份授权服务分开部署，已注册的应用可以访问 Authorization 提供的用户资源。调查身份服务的访问边界，取得目标 Linux 用户的 SSH 权限。
 level: hard
 lab: oouch
 ---
 
-Oouch Community Services 将成员账户和身份授权分别交由两个 Web 应用管理。身份服务允许已注册的客户端访问用户资源，平台同时开放 SSH 服务供维护人员远程管理系统。
+Oouch 将成员门户与身份授权服务分开部署。成员可以使用外部身份登录，已注册的应用也可以访问 Authorization 提供的用户资源。目标环境同时开放 SSH 服务，供维护人员远程管理系统。
 
-请从公开服务开始，调查身份授权与用户资源之间的访问边界，取得目标 Linux 用户的 SSH 访问权限，并提交管理员资料区域与该用户目录中的 Flag。
+请从公开服务开始，调查身份服务提供的账户资源，取得目标 Linux 用户的 SSH 访问权限，并提交管理员资料区域与目标用户目录中的 Flag。
 
 **访问入口：** FTP（21/tcp）、Consumer（5000/tcp）、Authorization（8000/tcp）和 SSH（22/tcp）。
 
