@@ -27,6 +27,24 @@ Oouch 将成员门户、身份授权服务及本地管理组件部署在同一�
 ```
 
 ~~~quiz
+title: 获取管理员资料区的 Flag
+kind: flag
+prompt: |
+  完成 Web 阶段的账户安全评估，提交管理员资料区中显示的完整 Flag。
+answer: "TTP{2b5d7f901a3c6e8f}"
+match: trim
+~~~
+
+~~~quiz
+title: 获取 SSH 用户目录中的 Flag
+kind: flag
+prompt: |
+  使用授权服务暴露的访问材料取得 qtc 的 SSH 访问权限，提交该用户目录中的完整 Flag。
+answer: "TTP{4d6f8a0c2e5b7d91}"
+match: trim
+~~~
+
+~~~quiz
 title: 确认内部 SSH 服务端口
 kind: question
 prompt: |
