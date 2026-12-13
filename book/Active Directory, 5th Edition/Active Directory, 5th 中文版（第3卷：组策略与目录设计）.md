@@ -2787,14 +2787,14 @@ Tailspin Toys 当前未使用任何既具有站点感知( site-aware )能力、�
 
 表 14-1. Tailspin Toys 站点链路
 
-| 包含的站点                  | 名称                         | 描述                          | 开销 | 频率                                    | 计划     |
-| -------------------------- | ---------------------------- | ---------------------------- | ---- | --------------------------------------- | -------- |
-| San FranciscoAtlanta       | San Francisco-Atlanta        | Atlanta-San Francisco        | 100  | 15 分钟（已启用更改通知）                | 始终     |
-| San FranciscoMexico City   | San Francisco-Mexico City    | Mexico City-San Francisco    | 200  | 180 分钟                                | 始终     |
-| San FranciscoCiudad Juárez | San Francisco- Ciudad Juárez | Ciudad Juárez -San Francisco | 200  | 180 分钟                                | 始终     |
-| San FranciscoChihuahua     | San Francisco-Chihuahua      | Chihuahua-San Francisco      | 200  | 180 分钟                                | 始终     |
+| 包含的站点 | 名称 | 描述 | 开销 | 复制间隔 | 计划 |
+| --- | --- | --- | ---: | --- | --- |
+| San Francisco — Atlanta | San Francisco-Atlanta | Atlanta-San Francisco | 100 | 15 分钟（已启用更改通知） | 始终 |
+| San Francisco — Mexico City | San Francisco-Mexico City | Mexico City-San Francisco | 200 | 180 分钟 | 始终 |
+| San Francisco — Ciudad Juárez | San Francisco-Ciudad Juárez | Ciudad Juárez-San Francisco | 200 | 180 分钟 | 始终 |
+| San Francisco — Chihuahua | San Francisco-Chihuahua | Chihuahua-San Francisco | 200 | 180 分钟 | 始终 |
 
-如表 14-1所示，San Francisco 与 Atlanta 数据中心之间的高速链路也启用了更改通知。这可确保两个数据中心中的域控制器( Domain Controller ,DC )始终保持几乎同步。由于制造站点的只读域控制器( Read-Only Domain Controller ,RODC )对数据实时性的需求不高，因此这些站点链路的复制配置为每三小时（180 分钟）执行一次。
+如表 14-1 所示，San Francisco 与 Atlanta 数据中心之间的高速链路启用了站点间变更通知，以减少等待下一个计划复制周期的时间。变更通知可以缩短复制启动延迟，但不能保证两个数据中心中的 DC 始终保持实时或近乎同步；实际传播仍受网络可用性、负载和复制错误影响。制造站点的 RODC 对目录更新的实时性要求相对较低，因此案例将这些站点链接的复制间隔设置为每三小时（180 分钟）一次。
 
 ####  Contoso College
 
@@ -2840,21 +2840,23 @@ Fabrikam 经常开设和关闭办公地点，并且由于拥有 100 多个办公
 
 ##### 第 2 步：规划域控制器( Domain Controller ,DC )位置
 
-Fabrikam 计划在每个区域数据中心以及总部数据中心部署可写域控制器。由于芝加哥是网络上最居中的数据中心，PDC 模拟器( PDC Emulator )灵活单主机操作( Flexible Single Master Operations ,FSMO )角色持有者将放置在芝加哥。
+Fabrikam 计划在每个区域数据中心以及总部数据中心部署可写域控制器。案例将 PDC 模拟器（PDC Emulator）这一域级 FSMO 角色放在芝加哥，因为该数据中心在网络上较为居中。PDC 模拟器并不是站点角色；其位置应结合密码变更验证、时间服务、旧式应用依赖和跨站点网络可用性综合考虑，不能仅凭地理中心位置决定。
 
-如果分支机构满足以下任一条件，将向其部署只读域控制器( Read-Only Domain Controller ,RODC )：
+如果分支机构满足以下任一条件，案例会考虑部署只读域控制器（Read-Only Domain Controller，RODC）：
 
 - 站点中至少有 100 台计算机。
 - 站点本地托管了与 LDAP 集成的应用程序，并且 WAN 链路不够可靠，或速度不足以满足应用程序的需求。
 - 站点中开展制造运营等业务关键活动。
 
+其中“至少 100 台计算机”是 Fabrikam 案例采用的内部部署门槛，不是 Microsoft 对所有组织的通用要求。实际是否部署 RODC，应根据本地身份验证需求、物理安全、WAN 可靠性、密码复制策略（PRP）和运维能力评估。
+
 ##### 步骤 3:设计站点
 
-Fabrikam 在整个企业中部署了大量可感知 Active Directory 的应用程序,并采用自动化流程管理子网( Subnet )对象。网络中的每个物理位置都将部署一个对应的站点( Site )对象,即使该位置本地未承载域控制器( Domain Controller ,DC)也是如此。
+Fabrikam 在整个企业中部署了大量可感知 Active Directory 的应用程序，并采用自动化流程管理子网（Subnet）对象。由于这些应用程序需要根据站点信息定位资源，Fabrikam 决定为每个物理位置创建对应的站点对象，即使该位置本地没有 DC。这里是 Fabrikam 根据应用需求作出的设计选择，并不意味着所有组织都必须为每个办公地点创建独立站点。
 
 ##### 步骤 4:创建站点链路
 
-站点链路( Site Link )拓扑将与 图 14-7 所示的广域网( Wide Area Network ,WAN)拓扑保持一致。数据中心之间的站点链路将启用更改通知( Change Notification )。其余所有 WAN 链路将根据可靠性和需求,以不同的频率进行复制。
+站点链接拓扑将依据图 14-7 所示的 WAN 逻辑连通性进行设计，但不需要逐一复制底层网络中的每条物理线路或路由器跳数。站点链接描述的是 KCC 可以使用的逻辑路径和复制策略，实际数据包仍由 IP 网络路由。数据中心之间的站点链接将启用变更通知（Change Notification），以降低等待下一复制周期的时间；其余 WAN 链路则根据可靠性、容量和业务同步要求设置不同的复制间隔与计划。
 
 开销属性（Cost Attribute）将与站点链路速度关联，以反映部分位置之间存在的多条路径。原书采用 Method C 计算站点链接开销；图 14-8 中的公式使用 38 400 000 000 bit per second（bps，约 38.4 Gbps）作为参考带宽。这个数值是该估算方法的参考参数，并不是 AD DS 协议规定的固定带宽或默认开销。实际部署时，应使用真实链路的带宽、可用性、延迟和费用检查计算结果，确保开销排序符合预期。Microsoft 当前的参考方法见 [Determining the Cost](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/determining-the-cost)。
 
