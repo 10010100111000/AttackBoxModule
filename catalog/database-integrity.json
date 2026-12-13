@@ -165,9 +165,10 @@
       "tables": [
         {
           "name": "APP_CONFIG.web_flag",
-          "state": "seeded",
+          "state": "runtime_created",
           "minimum_rows": 1,
-          "reason": "The Web Flag is stored in the real application configuration table."
+          "reason": "The application lazily initializes its SQLite database on the first successful image upload and copies the immutable Web Flag seed into APP_CONFIG.",
+          "created_by": "First successful POST /upload.action triggers DatabaseUtil initialization"
         },
         {
           "name": "URL_MAPPING",
