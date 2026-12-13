@@ -34,18 +34,18 @@ No Docker socket, privileged mode, host bind mount, nested virtualization, multi
 
 The cron jobs are scheduled execution, not a Web request race condition. This Lab must not claim Race Conditions coverage.
 
-## Flags and Challenge stages
+## Flag marker files and grading
 
 Release manifest: flags/releases/0.1.0.json
 
-| Stage | Storage boundary | Flag |
-|---|---|---|
-| Web | /opt/app/flags/web.txt, readable by www-data | Web |
-| MySQL | /var/lib/mysql/mysql.txt, readable by mysql | MySQL |
-| User | /home/qa/user.txt, readable by qa | User |
-| Root | /root/root.txt, readable by root | Root |
+| Marker | Storage location | Readable identity | Player-facing use |
+|---|---|---|---|
+| Web | `/opt/app/flags/web.txt` | `www-data` | Graded by the independent Web Challenge |
+| MySQL | `/var/lib/mysql/mysql.txt` | `mysql` | Internal acceptance marker; not a separate graded objective |
+| User | `/home/qa/user.txt` | `qa` | User Flag in the comprehensive Linux Challenge |
+| Root | `/root/root.txt` | `root` | Root Flag in the comprehensive Linux Challenge |
 
-The web-stage file is intentionally outside normal HTTP routes. It is not served as a static asset.
+The Web marker is intentionally outside normal HTTP routes and is not served as a static asset. Its exact path is not disclosed in the Web Challenge because discovering an unintended file through the calendar-export traversal is the learning objective.
 
 ## Player-facing Challenge scope
 
