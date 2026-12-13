@@ -3,7 +3,7 @@
 <!-- TTP-WRITEUP:COMMON:BEGIN -->
 ## 环境、入口与复现边界
 
-Oouch 的公开入口由匿名 FTP、SSH 和两个 Web 应用组成。FTP 的项目说明把应用分成 Flask Consumer 与 Django Authorization Server；两个 Web 应用分别使用独立主机名：
+Oouch 的公开入口由匿名 FTP、SSH 和两个 Web 应用组成。FTP 的项目说明把应用分成 Flask Consumer 与 Django Authorization Server；两个 Web 应用分别通过独立端口提供服务：
 
 | 服务 | 端口 | 用途 |
 |---|---:|---|
