@@ -30,8 +30,6 @@ prompt: |
   FTP 公共说明文件指出，负责成员门户的 Web 框架是什么？提交标准产品名称。
 answer: "Flask"
 match: ignore-case
-hint: |
-  检查公开文件传输服务提供的项目说明。
 ~~~
 
 ~~~quiz
@@ -41,8 +39,6 @@ prompt: |
   成员门户处理外部身份连接结果的 HTTP 路径是什么？提交完整路径。
 answer: "/oauth/connect/token"
 match: trim
-hint: |
-  启动外部账户连接，并检查授权服务返回到成员门户的请求 URL。
 ~~~
 
 ~~~quiz
@@ -52,8 +48,6 @@ prompt: |
   OAuth 授权请求中，用于关联授权请求与回调、防止跨站请求伪造的标准参数是什么？
 answer: "state"
 match: trim
-hint: |
-  检查授权请求的查询参数，并结合 OAuth 2.0 的 CSRF 防护机制。
 ~~~
 
 ~~~quiz
