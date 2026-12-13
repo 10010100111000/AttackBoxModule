@@ -1,3 +1,4 @@
+import os
 import mysql.connector
 from werkzeug.security import generate_password_hash
 
@@ -83,7 +84,7 @@ for username, subject, body, status in seed_tickets:
         (username, subject, body, status, username, subject),
     )
 
-web_flag = open("/opt/forgot/seed/web.txt", encoding="utf-8").read().strip()
+web_flag = os.environ.get("FORGOT_WEB_FLAG", "").strip()
 if not web_flag.startswith("TTP{") or not web_flag.endswith("}"):
     raise SystemExit("Invalid Web Flag seed")
 
