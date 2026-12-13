@@ -12,10 +12,10 @@ lab: cap
 完成普通系统用户阶段的验证，提交对应的 Flag。
 
 ```quiz
-title: 获取主机普通用户的 Flag
+title: 网络快照服务器的普通用户
 kind: flag
 prompt: |
-  提交主机普通用户阶段对应的完整 Flag。
+  请提交 Cap 主机上普通用户持有的完整 User Flag。
 answer: "TTP{ocg7a5dd5zdd7hnq}"
 match: trim
 hint: 比较快照的业务归属与实际可访问范围。
