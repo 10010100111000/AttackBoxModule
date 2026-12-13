@@ -28,8 +28,8 @@ PERMISSIONS = {
 }
 CHALLENGES = {
     "oouch-web": (ROOT / "challenges/oouch-web/Oouch Web.md", ("web",)),
-    "oouch-user": (ROOT / "challenges/oouch-user/Oouch User.md", ("web", "user")),
-    "oouch-root": (ROOT / "challenges/oouch-root/Oouch Root.md", NAMES),
+    "oouch-user": (ROOT / "challenges/oouch-user/Oouch User.md", ("user",)),
+    "oouch-root": (ROOT / "challenges/oouch-root/Oouch Root.md", ("root",)),
 }
 WRITEUP_MAPPING = {
     "oouch-web": ["web-flag"],
