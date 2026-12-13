@@ -10,28 +10,28 @@ lab: overgraph
 员工提交的媒体资料迟迟没有处理结果。请检查账户开通、运营复核和媒体处理三项业务，分别提交对应的记录标识。
 
 ~~~quiz
-title: Onboarding Reference
+title: 新员工入职消息
 kind: flag
 prompt: |
-  提交当前账户入职消息中的完整 Flag。
+  请提交当前工作区账户收到的入职消息中保存的完整 Flag。
 answer: "TTP{a7m2k5q3p6x4v2zc}"
 match: trim
 ~~~
 
 ~~~quiz
-title: Operations Review
+title: 运营团队的内部复核记录
 kind: flag
 prompt: |
-  提交私有 Operations Review 业务记录中的完整 Flag。
+  请提交私有 Operations Review 记录中的完整 Flag。
 answer: "TTP{c4r7n2w6h5s3k7yp}"
 match: trim
 ~~~
 
 ~~~quiz
-title: Media Processing
+title: 媒体处理账户
 kind: flag
 prompt: |
-  通过媒体提交流程取得下一阶段的账户访问权限，并提交该账户保存的完整 Flag。
+  请提交与媒体处理记录关联的账户所持有的完整 Flag。
 answer: "TTP{u7p3m6d2q5v4x7ka}"
 match: trim
 ~~~
