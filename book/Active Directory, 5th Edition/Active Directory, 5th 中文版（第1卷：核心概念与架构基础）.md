@@ -2513,7 +2513,9 @@ New-ADReplicationSiteLink -Name "Chicago-Paris" -Description "Paris-Chicago" `
 
 这里有一处语法您可能还不熟悉。在 *SitesIncluded* 参数中，必须向 PowerShell 提供一个*数组*( array )。数组使您能够将列表传递给特定实参。PowerShell 提供了一种创建数组的快捷方式，即如本例所示，将列表包裹在 *@()* 语法中。
 
-创建站点链接( Site Link )之后,你很可能需要设置该站点链接的一些属性,例如开销、复制频率,或者计划。图 6-10 显示了 Chicago-Paris 站点链接的属性。在本场景中,我们将开销设置为 100,将复制间隔设置为 15 分钟。你可以使用图 6-10 中所示的"更改计划( Change Schedule )"按钮来管理计划。请记住,站点链接的计划定义的是复制可以*开始*的时间。一旦复制开始,就会一直持续到完成为止。
+创建站点链接( Site Link )之后,你很可能需要设置该站点链接的一些属性,例如开销、复制频率,或者计划。图 6-10 显示了 Chicago-Paris 站点链接的属性。在本场景中，我们将开销设置为 100，将复制间隔设置为 15 分钟。你可以使用图 6-10 中所示的“更改计划（Change Schedule）”按钮管理计划。需要区分两个属性：**复制间隔**决定站点间复制按多长时间间隔进行一次；**复制计划**决定站点链接在哪些时间段允许承载复制流量。新建站点链接的默认复制间隔为 180 分钟，默认计划为每天 24 小时、每周 7 天开放；本例通过参数显式将间隔设置为 15 分钟。
+
+如果复制路径需要经过多条站点链接，则这些链接计划的重叠时间段决定了端到端连接可用的时间窗口。计划窗口不是复制完成时间的保证：当窗口过短、更新量过大或网络性能不足时，复制队列可能无法在可用窗口内清空，进而造成持续延迟。站点内复制则主要依赖变化通知等机制，不应把站点链接计划套用到站点内复制。有关计划与可用窗口的说明，参见 [Microsoft Learn：Determining the Schedule](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/determining-the-schedule)。
 
 
 
@@ -2549,15 +2551,25 @@ New-ADReplicationSiteLink -Name "Chicago-Paris" -Description "Paris-Chicago" `
 
 #### 知识一致性检查器
 
-除小型单站点部署等简单环境外，管理员应建立与实际网络状况相符的 AD 站点拓扑。AD 无法自行从底层网络推断完整的企业拓扑，因此需要管理员提供站点、子网以及站点之间的连接信息，以便优化目录复制和资源定位。第 14 章将详细介绍站点拓扑的设计。
+配置好站点、子网和站点链接后，知识一致性检查器（Knowledge Consistency Checker，KCC）会根据这些信息自动生成并维护复制拓扑。KCC 是运行在每台域控制器（DC）上的内置进程，会分别计算站点内（Intrasite）和站点间（Intersite）复制拓扑，并在 DC 加入、移除或移动站点，站点链接成本或计划发生变化，以及复制伙伴暂时不可用时调整连接。
 
-配置好站点、子网和站点链接后，知识一致性检查器（Knowledge Consistency Checker，KCC）会根据这些信息自动生成并维护复制拓扑。KCC 分别计算站点内（Intrasite）和站点间（Intersite）复制连接，并在 DC、站点、站点链接或目录分区承载情况发生变化时调整拓扑。
+需要特别区分 **KCC 与 ISTG**：
 
-站点内拓扑以双向环形结构为基础，并在较大的站点中按需增加快捷连接，以减少复制延迟。KCC 会根据站点内可写 DC 的数量和状态调整连接。不要将其理解为固定的三跳上限；实际连接结构会随 DC 数量、可用性和目录分区承载情况变化。
+- **KCC** 是运行在每台 DC 上的拓扑生成进程。它负责根据目录中的拓扑配置生成复制连接，并在环境变化时重新计算。
+- **站点间拓扑生成器（Inter-Site Topology Generator，ISTG）** 是每个 AD 站点中被指定的一台 DC。它不是独立的 Windows 服务，也不是 FSMO 角色，而是由站点配置指定的站点级职责。ISTG 负责为该站点内承载的各个命名上下文（NC）副本计算站点间复制图，并创建、更新或删除从其他站点指向本地 NC 副本的入站连接对象。
+- 每台 DC 上的 KCC 仍会参与站点内连接的生成；负责站点间拓扑的工作则由该站点当前指定的 ISTG 承担。ISTG 不可用时，站点会通过选举机制确定新的 ISTG。
 
-站点间拓扑通常按目录分区构建生成树（Spanning Tree），依据站点链接的开销和计划选择复制路径，而不是单纯追求最少跳数。某些站点之间可能需要经过中间站点才能形成逻辑路径，这不一定表示 KCC 出错。如果生成的连接与实际网络不符，应先检查站点链接、开销、桥接设置和网络可达性，而不是立即手动重建连接对象。
+可以在“Active Directory 站点和服务”中打开站点下的“NTDS Site Settings”，查看“Inter-Site Topology Generator”属性。底层对应的是 `interSiteTopologyGenerator` 属性；也可以使用 `repadmin /istg` 查看林中各站点的 ISTG。排查站点间复制问题时，应同时检查 ISTG 是否可用、它能否联系远端站点的桥头服务器，以及相关站点链接和网络路径是否正确。
 
+站点内拓扑以双向环形结构为基础，并在较大的站点中按需增加快捷连接，以降低复制延迟。这里的环形结构描述的是 KCC 生成连接的逻辑形态，不意味着每个更新都必须沿固定环路逐台转发；KCC 会根据 DC 数量、状态和目录分区承载情况调整连接。RODC 的复制具有单向性：可写 DC 向 RODC 复制，RODC 不会把本地目录更改反向复制给可写 DC。
 
+站点间拓扑通常按目录分区构建分层生成树（Spanning Tree），ISTG 根据站点链接成本、计划、目录分区承载情况和可达性计算复制路径。KCC 的目标不是单纯追求最少跳数，而是在拓扑约束下建立可用且成本合理的复制连接。某些站点之间可能需要经过中间站点才能形成逻辑路径，这不一定表示 KCC 出错。如果生成的连接与实际网络不符，应先检查站点链接、开销、桥接设置、桥头服务器和网络可达性，而不是立即手动重建连接对象。
+
+> **Windows Server 2025 补充：复制优先级提升**
+>
+> 较新的 AD DS 版本提供了 Replication Priority Boost，用于在特定命名上下文（NC）中提高某个复制伙伴的系统计算优先级。它调整的是目标 DC 处理入站复制任务时的优先顺序，不会改变站点链接成本、KCC 生成的拓扑，也不会替代 HWM 或 UTDV。该功能适用于需要优先使用特定复制伙伴的特殊场景；常规环境通常应先采用系统默认的优先级规则。Microsoft 文档说明，目标端使用 Windows Server 2025 时，可以与运行 Windows Server 2022 的源 DC 配合使用。配置入口涉及 RootDSE 修改器 `setPriorityBoost` 和读取属性 `msDS-PriorityBoost`，不应在不了解复制队列和拓扑的情况下随意调整。参见 [Microsoft Learn：Active Directory Domain Services Replication Priority Boost](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/replication-priority-boost)。
+
+第 14 章将进一步介绍站点内外拓扑的计算过程、ISTG、桥头服务器和站点链接设计。
 
 ### 6.2. 复制的工作原理
 
@@ -2647,35 +2659,38 @@ DSA GUID（Directory Service Agent GUID）标识目录服务代理对象，对�
 
 高水位向量（High-Watermark Vector，HWMV）用于记录目标 DC 从某个直接复制源获取 NC 更新的进度。MS-DRSR 的 `repsFrom` 状态会关联源 DSA GUID、源 Invocation ID 和 `USN_VECTOR`。其中的 USN 属于该源数据库实例的本地序列空间，不能与其他 DC 的 USN 直接比较。
 
-DC 会针对每个 NC 副本及其直接入站复制源维护相应的进度状态。架构、配置、本地域分区、应用程序分区以及 GC 部分副本，都有各自适用的复制状态。后续复制周期会使用对应源的进度信息确定候选更新范围，而不会将其他源的 USN 当作当前源的续传位置。
+##### 高水位向量（High-Watermark Vector）
 
-当一台 DC 准备从某个复制源拉取 NC 更新时，会在请求中携带该源对应的续传进度。源 DC 会结合请求中的 `USN_VECTOR` 与自身的更新状态，确定本轮需要检查和返回的候选更改。为便于理解，示例通常将 HWM 简化为一个最高 USN；实际协议中的 `USN_VECTOR` 包含多个进度字段。下一节将介绍 UTDV 如何进一步筛选这些候选更新。
+高水位向量（High-Watermark Vector，HWMV）用于记录目标 DC 从某个**直接复制源**获取某个命名上下文（NC）更新的进度。它按 NC 和直接入站复制源分别维护，不是整个林共享的一张全局表。
 
-继续前面的示例，DC A 和 DC B 的 HWMV 表如表 6-3 和表 6-4 所示。
+在协议实现中，与直接复制源相关的状态保存在 NC 根对象的非复制多值属性 `repsFrom` 中。每个条目包含源 DC 的 DSA GUID、源 Invocation ID、网络地址、传输方式、复制计划以及 USN 进度状态等信息。其中的 `usnVec` 保存上一次 `IDL_DRSGetNCChanges` 请求响应中的 `usnvecTo` 值，作为后续从同一源 DC 继续复制时使用的进度状态。
 
-表 6-3. DC A 的高水位向量表
-
-| 命名上下文 | 直接复制源（Invocation ID） | 已接收更新的进度值（示意 USN） |
-| --- | --- | --- |
-| 域命名上下文 | DC B 的 Invocation ID | 2506 |
-| 域命名上下文 | DC C 的 Invocation ID | 3606 |
-
-表 6-4. DC B 的高水位向量表
-
-| 命名上下文 | 直接复制源（Invocation ID） | 已接收更新的进度值（示意 USN） |
-| --- | --- | --- |
-| 域命名上下文（Domain NC） | DC A 的 Invocation ID | 1006 |
-| 域命名上下文 | DC C 的 Invocation ID | 3606 |
+`USN_VECTOR` 不是一个普通的单一整数。其结构包含 `usnHighObjUpdate`、`usnReserved` 和 `usnHighPropUpdate` 三个 USN 字段；不过，MS-DRSR 规范明确指出，为了互操作性，标准化的是该结构的总长度和空值表示，不能将三个字段简单解释成通用的业务进度计数器。实际分析应将它视为与复制周期关联的续传状态，而不是把不同 DC 的 USN 直接比较。参见 [MS-DRSR：repsFrom](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/3ef27d3c-b9c9-4404-8e53-ebf3a64a9a10) 和 [MS-DRSR：USN_VECTOR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/595d11b8-6ca7-4a61-bd56-3e6a2b99b76b)。
 
 ##### 最新性向量（Up-to-Dateness Vector）
 
-最新性向量（Up-to-Dateness Vector，UTDV）是每个 NC 副本独立维护的更新覆盖记录，用于提高复制效率。它的主要作用是执行复制抑制（Replication Dampening）：让 DC 知道自己已经从哪些数据库实例接收过哪些发起更新，从而减少同一更新经不同路径反复传播造成的冗余流量。
+最新性向量（Up-to-Dateness Vector，UTDV）记录一个 NC 副本已经应用过哪些**发起数据库实例**产生的更新。它同样按 NC 分别维护，但与 HWM 不同，UTDV 不以直接复制伙伴为索引，而是以发起更新时的 Invocation ID 为索引。
 
-每个 NC 副本都可以在 NC 根对象的非复制属性 `replUpToDateVector` 中保存 UTDV 条目。每个条目由发起数据库实例的 Invocation ID、已覆盖的发起更新 USN 上界，以及最近一次成功复制时间组成；其中时间字段仅用于复制延迟报告。若某条目为 `(I, N)`，表示该 NC 副本已经应用了由 Invocation ID `I` 发起、USN 不大于 `N` 的更新。这里的 `N` 是已覆盖的进度上界，不一定恰好等于最近一次实际发起写入的 USN。由于数据库恢复后可能产生新的 Invocation ID，同一台物理 DC 在不同复制世代中的更新可能对应不同条目。
+UTDV 保存在 NC 根对象的非复制属性 `replUpToDateVector` 中。每个条目主要包含：
 
-UTDV 与 HWM 配合使用，以减少复制流量。目标 DC 发起 NC 复制请求时，会将自己已知的最新性向量提供给源 DC。源 DC 据此判断候选更新是否已经由目标 DC 从其他复制路径接收过；如果目标已经覆盖某个发起 Invocation ID 的相应 USN 范围，就不必再次发送这些更新。这种根据目标已知状态抑制冗余传播的机制称为*传播抑制（Propagation Dampening）*。
+- 发起更新的 DC 数据库实例 Invocation ID；
+- 该实例的发起更新 USN 上界（`usnHighPropUpdate`）；
+- 最近一次从该实例成功复制的时间（`timeLastSyncSuccess`），该时间仅用于复制延迟报告。
 
-现在重新查看示例复制场景，并加入第三台域控制器 DC C。表 6-5 列出了各个步骤之后的 USN 值。
+如果某个 NC 副本中的 UTDV 条目为 `(I, N)`，表示该副本已经应用了由 Invocation ID `I` 发起、USN 不大于 `N` 的更新。这里的 `N` 是已覆盖的发起更新上界，不是接收 DC 上的本地 USN。数据库恢复后可能产生新的 Invocation ID，因此同一台物理 DC 在不同复制世代中的更新可以对应不同的 UTDV 条目。参见 [MS-DRSR：replUpToDateVector](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/8cb40d62-a51d-47e3-9b4e-0837edffd61c)。
+
+##### HWM 与 UTDV 的区别
+
+HWM 和 UTDV 解决的是两个不同的问题：
+
+| 比较维度 | HWM | UTDV |
+| --- | --- | --- |
+| 记录对象 | 直接复制源 | 发起更新的数据库实例 |
+| 主要作用 | 记录从某个直接伙伴取得更新的续传进度 | 记录本副本已经应用的发起更新范围 |
+| 关键标识 | 源 DSA GUID、源 Invocation ID 及 USN_VECTOR | 发起更新的 Invocation ID 与发起 USN 上界 |
+| 典型用途 | 确定下一次从同一复制源继续检查的位置 | 过滤经其他路线已经收到的更新，减少重复传播 |
+
+下面继续使用 DC A、DC B 和 DC C 的例子。假设三台 DC 最初的本地 USN 分别为 1000、2500 和 3750。DC A 创建五个用户，A 的本地 USN 推进到 1005；DC B 和 DC C 分别接收这些更新后，本地 USN 推进到 2505 和 3755。随后，DC B 修改一个用户的描述属性，B 的本地 USN 推进到 2506；DC A 和 DC C 接收该更改后，本地 USN 分别推进到 1006 和 3756。具体过程见表 6-5。
 
 表 6-5. 包含 DC C 的 USN 值
 
@@ -2691,81 +2706,37 @@ UTDV 与 HWM 配合使用，以减少复制流量。目标 DC 发起 NC 复制�
 | 接收已修改的用户描述属性（复制更新） | 域 NC | DC B | DC A | 1006 |
 | 接收已修改的用户描述属性（复制更新） | 域 NC | DC B | DC C | 3756 |
 
-DC C 接收到由 DC A 发起的更新后，后续也可能成为 DC B 的复制源；但 DC B 可能已经直接从 DC A 接收过这些更改。DC C 会利用 DC B 提供的 UTDV 判断相应发起更新是否已被目标覆盖，从而避免重复发送。
+如果 DC A 已经分别从 DC B 和 DC C 完成复制，那么它的 HWM 状态会分别记录从 B 和 C 获取更新的进度。与此同时，A 的 UTDV 会记录发起更新的来源：A 发起的更新覆盖到 A/1005，B 发起的更新覆盖到 B/2506。假设 DC C 在这个示例中只转发了 A 和 B 的更新，没有发起自己的目录更改，那么 A 的 UTDV 不需要仅因为 C 的本地 USN 已推进到 3756，就增加一个 C/3756 条目。
 
-加入 DC C 后，再来看三台域控制器的向量表。表 6-6、表 6-7 和表 6-8 分别展示了 DC A、DC B 和 DC C 的 HWMV 与 UTDV。
-
-以下三张表将 HWM 与 UTDV 并排展示，仅用于说明示例中的更新进度。两种向量的索引维度不同：HWM 以直接复制源为依据，UTDV 则按发起数据库实例的 Invocation ID 记录更新覆盖范围。实际环境中，两者的条目不一定一一对应，也不能仅凭同一行的示意数字推断完整复制状态。
-
-表 6-6. DC A 的高水位向量和最新性向量表
-
-| 命名上下文 | 来源标识（示意） | HWM 进度（示意 USN） | UTDV 覆盖上界（示意 USN） |
+| DC A 上的复制状态 | 标识维度 | 示例进度 | 含义 |
 | --- | --- | --- | --- |
-| 域 NC | DC B 的 Invocation ID | 2506 | 2506 |
-| 域 NC | DC C 的 Invocation ID | 3756 | 3756 |
+| HWM：来自 DC B | B 的 DSA GUID 与 Invocation ID | 源端进度约至 2506 | A 已从直接复制源 B 处理到相应源端进度 |
+| HWM：来自 DC C | C 的 DSA GUID 与 Invocation ID | 源端进度约至 3756 | A 已从直接复制源 C 处理到相应源端进度 |
+| UTDV：DC A 发起的更新 | A 的 Invocation ID | 1005 | A 已应用 A 发起、USN 不大于 1005 的更新 |
+| UTDV：DC B 发起的更新 | B 的 Invocation ID | 2506 | A 已应用 B 发起、USN 不大于 2506 的更新 |
+| UTDV：DC C 发起的更新 | — | 本例无条目 | 本例假设 C 没有发起目录更新 |
 
-表 6-7. DC B 的高水位向量和最新性向量表
-
-| 命名上下文 | 来源标识（示意） | HWM 进度（示意 USN） | UTDV 覆盖上界（示意 USN） |
-| --- | --- | --- | --- |
-| 域 NC | DC A 的 Invocation ID | 1006 | 1006 |
-| 域 NC | DC C 的 Invocation ID | 3756 | 3756 |
-
-表 6-8. DC C 的高水位向量和最新性向量表
-
-| 命名上下文 | 来源标识（示意） | HWM 进度（示意 USN） | UTDV 覆盖上界（示意 USN） |
-| --- | --- | --- | --- |
-| 域 NC | DC A 的 Invocation ID | 1006 | 1006 |
-| 域 NC | DC B 的 Invocation ID | 2506 | 2506 |
-
-请注意，UTDV 并不是一张只记录直接复制伙伴的表，而是按发起数据库实例的 Invocation ID 记录已覆盖的更新范围。当 DC B 从 DC C 拉取更改时，会在请求中提供自己的 UTDV。DC C 检查该向量后，就能识别哪些更新已经由 DC B 从其他路径接收过，从而减少重复传输。
+表中的 HWM 进度值是为了说明来源不同而采用的简化数字，不代表实际 `USN_VECTOR` 只有一个字段。尤其要注意：DC C 的本地 USN 3756 与发起更新 A/1005、B/2506 处于不同的序列空间，不能把 3756 当作 C 发起的更新上界。
 
 ##### 补充原理：为什么同时需要 HWM 与 UTDV？
-
-HWM 与 UTDV 分别回答两个问题。假设同一个 Domain NC 由 A、B、C 三台可写 DC 承载，且三个数据库实例均未发生恢复或重置。
 
 ![发起更新、本地 USN 与两个复制向量](./image/diagrams/ad-replication-usn-vectors.svg)
 
 *补充示意图：一项在 A 上发起的更新经过不同路径传播；B 向 C 请求增量时，HWM 允许该更新成为候选，但 UTDV 表明 B 已拥有它。图中箭头表示更新传播或增量请求的方向，不代表固定站点拓扑。*
 
-| 状态 | 示例 | 解释 |
-| --- | --- | --- |
-| 发起更新标识 | (Invocation ID A, USN 101) | 更新最初产生于 A 的当前数据库实例 |
-| B 上的本地 USN | 501 | B 接收并应用该更新时的本地序列值 |
-| C 上的本地 USN | 901 | C 接收并应用同一更新时的本地序列值 |
-| B 对 C 的 HWM | 900 | B 尚未扫描 C 的本地更新序列 901 |
-| B 的 UTDV 对 A 的条目 | 101 或更高 | B 已覆盖 A 发起的该更新 |
+假设 A 发起一项更新，其来源标识为 A/101。B 和 C 分别复制这项变化，并以自己的本地 USN 记录应用过程，例如 B 的本地 USN 为 501，C 的本地 USN 为 901。属性的发起更新元数据仍然指向 A/101，而不会因为被 B、C 接收就变成 B/501 或 C/901。
 
-A 修改某个对象的 description 属性，赋予本次更新发起身份 A/101。B 与 C 分别复制这项变化，并以自己的本地 USN 记录应用过程。虽然两个副本的本地 USN 不相同，属性的发起更新元数据仍然指向 A/101。
+随后 B 向 C 请求增量复制。B 的 HWM 表示它从 C 这个直接伙伴处理到的源端进度，例如 C 的本地 USN 进度为 900；因此 C 上本地 USN 为 901 的更新可能进入候选范围。但 C 还会利用 B 提供的 UTDV 判断目标是否已经通过其他路径获得相同的发起更新。既然 B 的 UTDV 已记录 A/101，就没有必要再次发送这项更新。
 
-随后 B 向 C 请求增量复制。C 根据 B 提供的高水位进度筛选本地候选更新：901 大于 900，因此这项变化进入候选范围。但 C 还需要考虑 B 提供的 UTDV；既然 B 已覆盖 A/101，就没有必要再次发送这一属性变化。HWM 减少对直接源旧状态的扫描，UTDV 避免由不同路径传播同一发起更新造成的冗余。
-
-这也解释了为什么不能将 HWM 与 UTDV 的数值机械地设为相同：前者处于直接复制源的本地序列空间，后者以发起数据库实例为维度描述已知更新的范围。原表 6-6 至 6-8 保留其示意数值；实际记录值取决于完成的复制周期、源向量及各 NC 的更新历史，不可仅根据表 6-5 的本地 USN 推算。
-
-**复制协议与属性元数据的衔接**
-
-目标 DC 通常通过目录复制协议（Directory Replication Service Remote Protocol，MS-DRSR）的 IDL_DRSGetNCChanges 请求取得某个 NC 的更新。请求关联 NC、源 Invocation ID、续传 USN 状态和目标的最新性向量。源 DC 按请求的范围与已知更新状态生成回复；当数据不能一次返回时，复制周期可以包含多次请求和回复。
-
-属性的发起更新元数据（Attribute Stamp）则记录版本、发起变更时间、发起数据库 Invocation ID 与发起 USN。接收副本保留适用的来源元数据，并维护自己的本地更新进度。属性版本与发起时间用于相应的冲突比较，USN 与向量用于更新跟踪；两种机制不能相互替代。对于组成员等链接属性，还要考虑链接值复制的独立元数据。
-
-目录数据库恢复时，如果受支持的恢复过程改变 Invocation ID，复制伙伴便可以区分新的数据库世代与旧世代，避免错误地复用旧更新范围。虚拟化 DC 的保护依赖实际支持的 VM-Generation ID 机制和恢复流程；不能将任意快照回滚视为安全的 AD 恢复方式。
-
-参考：[MS-DRSR：repsFrom](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/3ef27d3c-b9c9-4404-8e53-ebf3a64a9a10)、[ReplUpToDateVector](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/8cb40d62-a51d-47e3-9b4e-0837edffd61c)、[AttributeStamp](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/2973bb80-c8ed-450d-a981-59639e09820b)、[Microsoft：虚拟化域控制器与 USN 回滚](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controllers-hyper-v)。
+这就是两种向量需要同时存在的原因：HWM 帮助复制双方维护直接源的续传进度；UTDV 则帮助判断目标是否已经通过任何复制路径获得某项发起更新。二者索引维度不同，不能把同一行的数值机械地设为相同。
 
 ##### 回顾
 
-本节的关键内容如下：
-
-- Active Directory 被划分为多个相互独立的命名上下文（NC），每个 NC 分别进行复制。
-- 每个 NC 都保存多种复制元数据。
-- 对于每台域控制器上的每个 NC，系统都会维护一张高水位向量表，其中为每个直接复制伙伴保留一个条目。该表中的值会在复制周期中更新。
-- 对于每台域控制器上的每个 NC，系统还会维护一张最新性向量表，其中按发起数据库实例的 Invocation ID 保存已覆盖的更新范围。每个条目包含：
-  - 发起数据库实例的 Invocation ID（不是 DSA 对象的 objectGUID）；
-  - 已覆盖的发起更新 USN 上界；
-  - 用于复制延迟报告的最近同步时间。
-
-这些值也会在复制周期中更新。
-
+- Active Directory 按命名上下文分别维护复制状态。
+- HWM 以直接复制源为维度，保存与上次复制响应关联的 USN_VECTOR 进度。
+- UTDV 以发起更新的 Invocation ID 为维度，保存已经应用的发起 USN 上界。
+- 接收 DC 会为复制更新分配自己的本地 USN，但不会因此改变属性更新的原始 Invocation ID 和发起 USN。
+- 通过 UTDV 进行传播抑制，可以避免同一发起更新经不同复制路径反复传输。
 
 #### 复制过程中对象元数据的修改方式
 
@@ -2917,35 +2888,26 @@ Version, AttributeName | ft
 
 以上就是复制期间对象和属性元数据的修改方式。现在让我们来看看复制究竟是如何发生的。
 
-#### 两个服务器之间命名上下文( Naming Context ,NC)的复制
+#### 两个服务器之间命名上下文（Naming Context，NC）的复制
 
-在以下示例中,一个域中有五台服务器:服务器 A、服务器 B、服务器 C、服务器 D 和服务器 E。它们复制的是哪个 NC、哪些服务器与哪些其他服务器进行复制都无关紧要(因为它们不必都彼此直接复制),因为任意两个服务器的复制过程仍然相同。复制过程分为五个步骤:
+Active Directory 复制按 NC 分别进行。一次复制连接表示一个方向上的入站复制：目标 DC 向源 DC 请求更新，由源 DC 返回目标尚未获得的更改。即使两台 DC 彼此都是复制伙伴，也需要分别建立两个方向的入站复制关系；一次从 B 到 A 的复制周期不会自动把 A 的新更改反向发送给 B。
 
-1. 启动与伙伴的复制。
-2. 伙伴确定要发送哪些更新。
-3. 伙伴将更新发送到发起服务器。
-4. 发起服务器处理这些更新。
-5. 发起服务器检查自身是否已是最新。
+站点内复制通常会结合变化通知触发后续拉取；站点间复制则受站点链接计划和复制间隔控制。无论触发方式如何，实际的数据传输仍由目标 DC 发起复制请求并从源 DC 拉取更新。下面以目标 DC A 从源 DC B 获取某个 NC 的更新为例，说明一个复制周期的主要阶段。
 
-##### 步骤 1:启动与复制伙伴( Replication Partner )的复制
+##### 步骤 1：目标 DC 发起复制请求
 
-复制在任何时候都只在两台服务器之间进行。因此,我们以服务器 A 和服务器 B 为例,它们是复制伙伴。
+当复制计划或变化通知触发复制时，目标 DC A 针对某个 NC 向源 DC B 发起请求。请求通过目录复制服务远程协议（Directory Replication Service Remote Protocol，MS-DRSR）的 `IDL_DRSGetNCChanges` 方法发送。请求中包含的关键信息包括：
 
-在服务器 A 上的复制计划( Replication Schedule )所指示的某个时间点,服务器 A 针对特定命名上下文( Naming Context ,NC )启动与服务器 B 的复制,并请求其尚未拥有的任何更新。这是一次从服务器 B 到服务器 A 的单向更新传输。在此复制周期( Replication Cycle )中,不会向服务器 B 传递任何新更新,因为若要进行此类传递,需要由服务器 B 发起复制。
+- 要复制的 NC；
+- 目标 DSA 的 GUID，以及源 DC 当前的 Invocation ID；
+- 目标 DC 上次从该源获取更新时保存的 `usnvecFrom` 续传状态；
+- 目标 DC 的 UTDV，用于说明它已经应用过哪些发起更新；
+- 本次响应可返回的最大对象数（`cMaxObjects`）和最大字节数（`cMaxBytes`）；
+- 与复制方式、初始化同步及其他行为有关的标志。
 
-服务器 A 通过向服务器 B 发送复制请求以及五条重要的复制元数据( Replication Metadata )(即与复制过程本身相关的数据),来启动复制。这五条元数据如下:
+这里的 `usnvecFrom` 不是“目标 DC 的全局最高 USN”，而是与这个 NC 和直接复制源相关联的复制状态。目标 DC 会把先前响应中的 `usnvecTo` 作为后续请求的续传依据。请求结构可参见 [MS-DRSR：Appendix A Full IDL](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/3f5d9495-9563-44de-876a-ce6f880e3fb2)。
 
-- 服务器 A 希望接收其更新的 NC 的名称
-- 在此复制周期中,服务器 A 希望接收的最大对象更新数
-- 在此复制周期中,服务器 A 希望接收的最大值数量
-- 服务器 B 的更新序列号( Update Sequence Number ,USN ),该值来自服务器 A 针对此 NC 的高水位矢量( High-Watermark Vector )
-- 服务器 A 针对此 NC 的最新性矢量( Up-to-Dateness Vector )
-
-指定最大对象更新数和属性值数对于限制网络带宽消耗非常重要。如果某台服务器自上一个复制周期以来产生了大量更新,则限制单个复制数据包( Replication Packet )中复制出的对象数量,意味着不会因在一个巨型数据包中复制这些对象而过度占用网络带宽。相反,复制会在整个复制周期内分解为更小的数据包。一旦某个命名上下文的复制周期已启动,它就会复制所有更改,无论需要多少个数据包或花费多长时间,除非域控制器( Domain Controller ,DC )之间的连接彻底失败。
-
-> **警告**：上一段中关于复制计划行为的表述看似微妙，实则至关重要。计划仅定义复制可以*开始*的时间。一旦复制周期开始，它就不会停止，直至完成（或连接中断）。即使计划时间已过，情况依然如此。
-
-此步骤如图 6-13所示，图中表明：虽然复制的发起发生在服务器 A 上名为 xxxx 的命名上下文（ NC ）（其中 xxxx 可表示架构 NC、配置 NC、应用程序分区或任何域 NC），但实际复制稍后将从服务器 B 到服务器 A 进行。
+此步骤如图 6-13 所示。图中表示 A 为命名上下文 `xxxx` 向 B 发起复制请求；实际更新数据随后由 B 返回给 A。
 
 
 
@@ -2955,89 +2917,81 @@ Version, AttributeName | ft
 
 图 6-13. 为 NC xxxx 发起与服务器 B 的复制
 
-##### 步骤 2:复制伙伴( Replication Partner )确定要发送哪些更新
+##### 步骤 2：源 DC 确定需要返回的更新
 
-服务器 B 接收所有这些元数据，并确定需要针对此命名上下文( Naming Context ,NC)发回哪些更新。首先，服务器 B 确定其 NC 副本自身的最高已提交更新序列号( Update Sequence Number ,USN)，并将其与服务器 A 从其高水位标记向量表( High-Watermark Vector Table ,HWMV)提交的 USN 进行比较。假设已有一些更新发生，服务器 B 就能立即知道自服务器 A 上次与服务器 B 复制以来发生了多少更新。这必然成立，因为在上一复制周期中，服务器 A 的 HWMV 已使用服务器 B 针对该 NC 的最高已提交 USN 进行了更新。因此，两个 USN
+源 DC B 接收请求后，会结合目标提供的续传状态和 UTDV，确定本轮需要返回的对象更新。HWM 用于限定从 B 这个直接源继续检查的范围；UTDV 则用于识别目标是否已经从其他复制路径获得某项发起更新。
 
-假设服务器 B 有四项要发送给服务器 A 的更新：一项原始写入( originating write )（服务器 B 的更新序列号( Update Sequence Number ,USN) 为 1111），以及三项复制写入( replicated writes )（服务器 B 的 USN 分别为 1109、1110 和 1112）。之所以是四项，是因为在此示例中，1112 是服务器 B 上最后一次更新，而 图 6-13 中服务器 A 针对服务器 B 上 xxxx 的高水位标记向量( High-Watermark Vector ,HWMV) 中的 USN 为 1108。因此，我们从 1109 开始查找更新，一直到服务器 B 上的最后一次更新，即 1112。前两项复制写入（服务器 B 的 USN 1109 和 1110）源自服务器 E（服务器 E 的 USN 567 和 788），还有一项（服务器 B 的 USN 1112）源自服务器 D（服务器 D 的 USN 2345）。如 表 6-9 所示。
+例如，假设 A 从 B 保存的高水位进度约为 1108，而 B 的本地更新序列已经推进到 1112。B 在该范围内有以下候选更新：
 
 表 6-9. 可能要发送的更新
 
 | 服务器 B 的本地 USN | 发起数据库实例的 Invocation ID | 发起 USN |
-| ------------ | ---------------------------------------------------------------------------------------------- | ------------------ |
-| 1109         | 服务器 E 的 Invocation ID                                                                               | 567                |
-| 1110         | 服务器 E 的 Invocation ID                                                                               | 788                |
-| 1111         | 服务器 B 的 Invocation ID                                                                               | 1111               |
-| 1112         | 服务器 D 的 Invocation ID                                                                               | 2345               |
+| --- | --- | --- |
+| 1109 | 服务器 E 的 Invocation ID | 567 |
+| 1110 | 服务器 E 的 Invocation ID | 788 |
+| 1111 | 服务器 B 的 Invocation ID | 1111 |
+| 1112 | 服务器 D 的 Invocation ID | 2345 |
 
-根据图 6-13，服务器 A 的 UTDV 中，服务器 D 对应的 Invocation ID 条目已覆盖到 USN 2350。因此，A 已经应用了由 D 发起、USN 为 2345 的更新。服务器 B 不必再次将这项更新发送给 A，从而避免浪费带宽。这种根据目标已知更新范围过滤冗余更新的做法称为“传播抑制（Propagation Dampening）”。
+假设 A 的 UTDV 已记录服务器 D 的 Invocation ID，覆盖到发起 USN 2350；但 A 对服务器 E 的条目只覆盖到 540。于是，B/1109 对应的 E/567、B/1110 对应的 E/788，以及 B/1111 对应的 B/1111，都是 A 尚未覆盖的发起更新，需要返回。B/1112 对应的 D/2345 已被 A 的 UTDV 覆盖，不必重复传输。
 
-既然你已经了解高水位标记向量和最新性向量如何帮助服务器 B 确定需要发送哪些更新，下面来看看服务器 B 用于确定所需数据的确切过程。
+这就是传播抑制（Propagation Dampening）：即使某项更新出现在源 DC 的本地候选范围内，只要目标已经通过其他复制路径获得该发起更新，源端就可以避免再次发送相同的更新。这里比较的是发起 Invocation ID 和发起 USN，而不是直接比较两台 DC 的本地 USN。
 
-当服务器 B 收到来自服务器 A 的更新请求时，将发生以下步骤：
+##### 步骤 3：源 DC 返回更新和复制状态
 
-1. 服务器 B 复制其针对服务器 A 的最新性向量( up-to-dateness vector )。
-2. 可以这么说,服务器 B 将该表暂时搁置一旁,并在整个命名上下文( naming context )中搜索 `uSNChanged` 值大于服务器 A 的高水位向量( high-watermark vector )条目中针对服务器 B 的 USN 值的所有对象。随后,将该列表按 `uSNChanged` 升序排序。
-3. 服务器 B 初始化一个空的输出缓冲区,用于添加要发送给服务器 A 的更新条目。它还初始化一个名为 Last-Object-USN-Changed 的值,用于表示此特定复制会话中发送的最后一个对象的 USN。该值并非任何特定对象的属性,只是一段简单的复制元数据。
-4. 服务器 B 按 `uSNChanged` 升序枚举对象列表,并对每个对象使用以下算法:
-   - 如果该对象已被添加到输出缓冲区,服务器 B 将 Last-Object-USN-Changed 设置为当前对象的 `uSNChanged` 属性值,并继续枚举下一个对象。
-   - 如果该对象尚未被添加到输出缓冲区,服务器 B 将测试该对象是否包含需要发送到目标端的更改。对于当前对象的每个属性，服务器 B 获取其发起数据库实例的 Invocation ID，并在服务器 A 的 UTDV 中查找对应条目。随后，服务器 B 比较该属性的发起 USN（Originating USN）与 A 对应的 UTDV 覆盖上界。如果发起 USN 大于 A 已记录的上界，则说明 A 尚未确认拥有这项发起更新，该属性更新需要发送。
-   - 如果需要发送更改,则将更新条目添加到输出缓冲区。服务器 B 将 Last-Object-USN-Changed 设置为当前对象的 `uSNChanged` 属性值,并继续枚举下一个对象。
-   - 如果不需要发送更改,服务器 B 将 Last-Object-USN-Changed 设置为当前对象的 `uSNChanged` 值,并继续枚举下一个对象。
+B 将需要发送的对象更新放入响应，并返回复制状态信息。协议响应中的重要字段包括：
 
-> **注意**：枚举过程中，如果达到所请求的对象更新条目或值的限制，枚举将提前终止，并将名为 `More-Data` 的标志设置为 `True`。如果枚举完成时未触及任一限制，则 `More-Data` 设置为 `False`。
+- `pObjects`：本次返回的对象更新；
+- `usnvecFrom` 与 `usnvecTo`：用于关联和推进本次复制周期的 USN_VECTOR 状态；
+- `pUpToDateVecSrc`：源 DC 的最新性向量信息；
+- `fMoreData`：布尔值，表示当前响应是否为本次复制周期的最后一批数据。
 
-##### 步骤 3：伙伴服务器向发起服务器发送更新
+`cMaxObjects` 和 `cMaxBytes` 用于限制单次响应的大小。当本次响应达到限制、但仍有更新需要返回时，源 DC 会将 `fMoreData` 设为 `TRUE`；目标 DC 随后使用返回的续传状态继续请求下一批数据。只有在复制周期完成后，目标才会将该源端进度作为后续复制的续传依据。不要将 `usnvecTo` 简化成“最后一个实际传输对象的 uSNChanged”：即使某个候选更新因目标 UTDV 已覆盖而被过滤，源端进度仍可能推进到该更新之后。
 
-服务器 B 根据服务器 A 尚未从其他来源看到的更新，确定应发回的更新列表。然后，服务器 B 将此数据发送到服务器 A。此外，如果 `More-Data` 设置为 `False`，还会返回一项额外的元数据。服务器 B 返回的信息包括：
+响应结构可参见 [MS-DRSR：DRS_MSG_GETCHGREPLY_V1](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/bd70a9c3-c1d3-48cf-9c24-503a5567d09c)。
 
-- 来自服务器 B 的输出缓冲区更新
-- 服务器 B 的 Last-Object-USN-Changed 值（即服务器 A 要为服务器 B 的命名上下文( Naming Context ,NC )插入到高水位标记向量( High-Watermark Vector ,HWMV )中的值）
-- `More-Data` 标志
-- 服务器 B 针对此 NC 的最新性向量( Up-to-Dateness Vector )（仅在 `More-Data` 设置为 `False` 时发送）
+如图 6-14 所示，B 将本批对象更新和复制状态返回给 A。
 
-如图 6-14所示。
+
+
 
 ![Server B sends the updates to Server A for NC xxxx](./image/6.%20Site%20Topology%20and%20Active%20Directory%20Replication/httpatomoreillycomsourceoreillyimages1663382.webp)
 
+
 图 6-14. 服务器 B 向服务器 A 发送 NC xxxx 的更新
 
-如果服务器 B 计算出服务器 A 已是最新状态且不需要更新，则仅向服务器 A 返回最后两项元数据。这种情况可能在以下情形下发生：服务器 B 上该 NC 的最高已提交更新序列号( Update Sequence Number ,USN )与服务器 A 传递的 HWMV 条目相同（即自上次复制周期以来未发生更新），
+##### 步骤 4：目标 DC 应用更新
 
-##### 步骤 4：发起服务器处理更新
+A 接收响应后，将其中的对象和属性更新应用到自己的 NC 副本。复制更新在 A 上提交时，会分配 A 自己的本地 USN，并更新相应对象的本地 `uSNChanged` 等属性。与此同时，属性复制元数据会保留原始发起更新的信息，例如属性版本、发起时间、发起 Invocation ID 和发起 USN。
 
-服务器 A 接收数据。对于接收到的每个更新条目，服务器 A 分配一个更新序列号( Update Sequence Number ,USN )，并启动一个数据库事务，以更新其自身副本的活动目录( Active Directory ,AD )数据库中的相关对象。该对象的 `uSNChanged` 属性设置为该事务的 USN。然后提交数据库事务。对接收到的每个更新条目重复此过程。
+因此，同一项更新在 A、B 和 C 上可以分别对应不同的本地 USN，但其发起更新元数据仍然指向同一个 Invocation ID 和发起 USN。接收端本地 USN 用于跟踪本地数据库状态；发起 USN 用于识别更新最初来自哪个数据库实例。两者不能互换。
 
-处理完所有更新条目后，服务器 A 针对服务器 B 的高水位矢量( high-watermark vector )中的 USN 设置为从服务器 B 收到的最后更改对象的 USN（Last-Object-USN-Changed）。换句话说，服务器 A 现在知道，它与服务器 B 保持同步，直到刚刚发送过来的最后一个更改。
+##### 步骤 5：完成复制周期并更新向量
 
-服务器 A 收到的 Last-Object-USN-Changed 使其能够知道服务器 B 所做的最后更新。这将在下一个复制周期( replication cycle )中使用。在前面的示例中，发送到服务器 A 的最高更新是 USN 1111。服务器 B 的 USN 1112 更新实际上并未发送，因为服务器 A 已经看到它。但是，服务器 B 随数据返回的 Last-Object-USN-Changed 仍然是 1112，而不是 1111。
+如果响应中的 `fMoreData` 为 `TRUE`，A 会继续向 B 请求下一批更新，直到源端表示本轮数据已经返回完毕。完成复制周期后，A 保存源端返回的续传状态，并将其用于更新 `repsFrom` 中与 B 对应的 `usnVec`。这就是 HWM 记录的直接源复制进度。
 
-##### 步骤 5:发起方服务器检查自身是否已是最新
+A 还会根据 B 返回的 UTDV 信息更新自己的 `replUpToDateVector`。它不会用 B 的向量简单覆盖自己的向量，而是合并各个发起 Invocation ID 的已知进度：如果 B 已经掌握某个发起实例更高的 USN 上界，A 在完成复制后也可以记录这个已知范围。
 
-服务器 A 现在检查 `More-Data` 标志。如果 `More-Data` 设置为 `True`,服务器 A 返回步骤 1,再次与服务器 B 开始复制并请求更多更新。如果 `More-Data` 设置为 `False`,则说明所有更新都已从服务器 B 接收完毕,最后服务器 A 的最新性矢量( Up-to-Dateness Vector ,UTDV )本身也会被更新。
+表 6-10 展示了 A 完成与 B 的复制周期前后，A 所记录的示意状态。这里的 UTDV 列表示 A 对各个发起实例的了解程度，不是“B 自己的 UTDV 表”：
 
-最新性矢量使服务器 A 能够识别服务器 B 已见到哪些原始更新( Originating Update ),从而通过复制得知它自己现在已见到哪些原始更新。服务器 A 不会用收到的矢量直接替换自身的最新性矢量,而是逐项检查接收到的表中的条目,并执行以下两种操作之一。如果某台服务器的条目未出现在自己的 UTDV 中,就将其添加到表中,这样服务器 A 便知道,对于一台新服务器而言,它现在已经更新到了某个特定层级;如果某台服务器的条目已列在服务器 A 的 UTDV 中,而收到的值更高,就用该更高的值修改自己保存的表副本——毕竟它现在已经由那台服务器更新到了这个新层级,所以最好把这一事实记录下来。
+表 6-10. 复制前后 DC A 的 HWM 与 UTDV 状态
 
-表 6-10 展示了步骤 1 之前和步骤 5 之后,服务器 A 在 xxxx 命名上下文( Naming Context )中的最新性矢量和高水印矢量( High-Watermark Vector ,HWMV )。
+| DC A 上的记录 | 步骤 1 之前 | 步骤 5 之后 |
+| --- | --- | --- |
+| HWM：来自服务器 B 的源端进度 | 1108 | 1112 |
+| UTDV：服务器 B 发起的更新 | 1108 | 1111 |
+| UTDV：服务器 C 发起的更新 | 100 | 100 |
+| UTDV：服务器 D 发起的更新 | 2350 | 2350 |
+| UTDV：服务器 E 发起的更新 | 540 | 788 |
 
-表 6-10. 更新前后服务器 A 的 UTDV 与 HWMV 状态
-
-|               | 服务器 B 的 HWMV | 服务器 B UTDV | 服务器 C UTDV | 服务器 D UTDV | 服务器 E UTDV |
-| ------------- | ----------------- | ------------- | ------------- | ------------- | ------------- |
-| 步骤 1 之前 | 1108              | 1108          | 100           | 2350          | 540           |
-| 步骤 5 之后  | 1112              | 1111          | 100           | 2350          | 790           |
+在这个例子中，A 的 HWM 从 B 的源端进度推进到 1112；但 A 的 UTDV 对 B 发起的更新只推进到 1111，因为 B/1112 实际上是由 D/2345 发起、且 A 早已掌握的更新。与此同时，A 从 B 的 UTDV 获知 B 已经掌握 E/788，因此也可以将自己对 E 的发起更新覆盖范围推进到 788。HWM 和 UTDV 的数值不同，正是因为它们分别描述直接源端进度和发起更新覆盖范围。
 
 ##### 小结
 
-以下要点总结了命名上下文之间的复制:
-
-- 高水印矢量用于检测需要在复制伙伴之间发送的更新。
-- 最新性矢量用于传播抑制( Propagation Dampening ),对更新进行筛选,使伙伴只传输发起方服务器尚未见到的更新。
-- 每个对象上的 `uSNChanged` 属性用于确定哪些对象可能需要作为更新发送给发起方服务器。
-
-> **注意**：如果需要，您可以使用 Active Directory 站点和服务管理单元强制手动复制域控制器( Domain Controller ,DC) 上的特定命名上下文( Naming Context ,NC)。浏览到要通过其进行复制的连接对象，右键单击该对象，然后选择“立即复制”。也可以使用 *repadmin* 实用工具从命令行执行此操作。
-
-使用 Windows PowerShell，您可以使用 *Sync-ADObject* cmdlet 强制复制特定对象。不过，没有可一次性同步整个分区的 cmdlet。
+- HWM 用于记录从某个直接复制伙伴获取 NC 更新的续传进度。
+- UTDV 用于识别目标已经通过任意复制路径应用过哪些发起更新，减少重复传输。
+- 每个 NC 都独立维护复制状态；不同 NC 的 HWM 和 UTDV 不能混为一谈。
+- 目标 DC 会为复制更新分配本地 USN，但保留属性的原始发起元数据。
+- 一次入站复制连接只描述一个方向；反方向的更新需要由另一端发起自己的入站复制请求。
 
 #### 复制冲突的解决机制
 
@@ -3065,7 +3019,7 @@ Version, AttributeName | ft
 
 ##### 补充原理：链接值复制（Linked Value Replication，LVR）
 
-普通单值属性的并发修改可能需要选出一个最终值，但多值属性的复制粒度并不总是整个属性。对于适用的链接属性，AD DS 支持以单个链接值为单位维护复制元数据。这种机制称为链接值复制（LVR），从 Windows Server 2003 林功能级别开始支持。旧版环境及未转换的历史链接值需要结合具体版本理解。
+普通单值属性的并发修改可能需要选出一个最终值，但多值属性的复制粒度并不总是整个属性。对于适用的链接属性，AD DS 支持以单个链接值为单位维护复制元数据。这种机制称为链接值复制（LVR），从 Windows Server 2003 interim 林功能级别或 Windows Server 2003 林功能级别开始支持。需要注意，提高林功能级别不会自动把组中所有既有成员值转换为 LVR；在升级前已经存在的成员值仍可能保留旧的整属性复制形式。若要将这些历史成员值转换为链接值复制，需要按 Microsoft 的说明将相应成员移除后再重新添加。参见 [Microsoft Learn：Active Directory 最大限制与可伸缩性](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/active-directory-domain-services-maximum-limits)。
 
 例如，一个组的 member 属性已经包含 Alice。DC A 上的管理员添加 Bob；与此同时，DC B 上的另一位管理员添加 Carol。两次操作都涉及同一个组的 member 属性，但操作的是两个不同的成员链接。启用适用的 LVR 后，不需要在“包含 Bob 的整组列表”和“包含 Carol 的整组列表”之间选出一个胜者；不同链接值可以分别传播并保留下来。
 
@@ -3126,18 +3080,15 @@ CN=PC04\0ACNF:41968ad2-717e-4ffc-a876-04798d288ede,CN=Computers,DC=contoso,DC=co
 
 
 
-Active Directory 如何处理重复的帐户值
+##### 重复的 sAMAccountName 与 objectSID
 
-虽然复制引擎通过使用对象的 GUID 篡改 RDN 来处理重复的 RDN，但 Active Directory 处理重复 `sAMAccountName` 和 `objectSID` 安全标识符( Security Identifier ,SID)值的过程是完全独立的。这些类型重复项的检测发生在各种操作（如登录或对象名称解析）期间，当域控制器搜索对象并发现多个匹配项时。
+重复的 `sAMAccountName` 和 `objectSID` 属于安全账户管理（SAM）层面的异常，不应与对象 RDN 冲突混为一谈。正常情况下，AD DS 会在账户创建和名称解析过程中执行相应的唯一性检查；如果因多主并发、异常恢复或目录数据不一致出现重复值，管理员应先确认对象的 DN、SID、所属域和实际使用情况，再决定如何修复。
 
-首先，让我们看看重复的 `sAMAccountName` 值。当发现重复的用户或计算机 `sAMAccountName` 时，最新的对象保持原样。其他对象的 `sAMAccountName` 值将更改为模式 `$DUPLICATE-`*`<RID>`*，其中 *`<RID>`* 是对象 SID 的相对标识符( Relative Identifier ,RID)组件。
+对于同一域内重复的 `sAMAccountName`，SAM 在检测到冲突时可能将其中一个账户的名称改写为 `$DUPLICATE-<RID>`，其中 RID 是该对象 SID 的相对标识符部分。不要将这一自动处理行为当作账户命名策略，也不要只凭前缀推断哪个对象应该保留。应结合事件日志、对象 DN、SID、组成员关系和服务依赖关系核查，并为需要保留的账户设置明确且唯一的登录名。
 
-第二种情况是重复的 `objectSID` 值。这不应该发生，因为系统会生成 SID，但域控制器回滚场景可能会导致重复的 SID，因为 RID 会被重用。当域控制器遇到重复的 SID 时，具有该 SID 的所有用户或计算机将立即从域中删除。
+重复的 `objectSID` 更为严重。每个安全主体都应具有唯一 SID。RID 池由 RID 主控（RID Master）分配给各 DC；在极少数异常情况下，例如管理员在原 RID 主控仍在线但暂时隔离时强行夺取 RID 主控角色，可能造成同一 RID 池被分配给不同 DC，进而产生重复 SID。不能把这种情况描述为“域控制器一发现重复 SID 就自动删除所有相关账户”。
 
-在这两种情况下，都会在发现并解决重复项的域控制器的系统事件日志中记录一个事件。有关这些事件的信息，请参阅以下链接：
-
-- http://technet.microsoft.com/en-us/library/ee410964(v=ws.10).aspx
-- http://technet.microsoft.com/en-us/library/ee410964(v=ws.10).aspx
+Microsoft 提供 `ntdsutil` 用于检查和清理重复 SID。清理操作可能删除具有重复 SID 的账户对象，因此具有破坏性；执行前必须先识别重复账户、确认业务影响并准备恢复方案。不要在未确认根因和对象归属时直接执行清理。具体步骤见 [Microsoft Learn：使用 Ntdsutil 查找和清理重复安全标识符](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/ntdsutil-find-clean-duplicate-security-identifiers)。
 
 ##### 复制冲突解决方案
 
