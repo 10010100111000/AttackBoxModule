@@ -18,10 +18,10 @@ Forgot Helpdesk 为员工提供账户恢复、问题跟踪和内部支持服务�
 **访问入口：** `http://forgot.trytopwn.test/`
 
 ~~~quiz
-title: 获取 Forgot 主机用户阶段的 Flag
+title: 支持工程师的个人账户
 kind: flag
 prompt: |
-  提交 Forgot 主机 User 阶段对应的完整 Flag。
+  请提交 Forgot Helpdesk 支持工程师在主机上的个人账户持有的完整 User Flag。
 answer: "TTP{d76xr4m2k3uzddvj}"
 match: trim
 ~~~
