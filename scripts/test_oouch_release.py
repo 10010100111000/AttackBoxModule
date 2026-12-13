@@ -25,6 +25,27 @@ def fail(message):
     raise SystemExit("Oouch release validation failed: " + message)
 
 
+def validate_standalone_brief(slug, text):
+    parts = text.split("---", 2)
+    if len(parts) != 3:
+        fail(slug + " has invalid YAML frontmatter")
+    frontmatter, body = parts[1], parts[2]
+    summary_match = re.search(r"(?m)^summary:\\s*(.+)$", frontmatter)
+    if summary_match is None:
+        fail(slug + " is missing summary")
+    brief = body.split("~~~quiz", 1)[0]
+    hidden_details = re.compile(
+        r"https?://|\\.oouch\\.test|\\b(?:5000|8000|2222)\\b|"
+        r"\\b(?:OAuth|SSH|uWSGI|D-Bus|Flask|Django)\\b|"
+        r"/etc/hosts|hosts(?:\\s|文件)|前一阶段|上一题|先完成",
+        re.IGNORECASE,
+    )
+    if hidden_details.search(summary_match.group(1) + "\\n" + brief):
+        fail(slug + " exposes reconnaissance results or a prior-Challenge dependency")
+    if "独立" not in brief:
+        fail(slug + " must state that the player investigates this target independently")
+
+
 def main():
     manifest_path = LAB / "flags" / "releases" / (VERSION + ".json")
     if not manifest_path.is_file():
@@ -54,6 +75,8 @@ def main():
             fail(slug + " is not bound to lab: oouch")
         if re.search(r"(?m)^hint:", text):
             fail(slug + " must not define a hint")
+        if slug in ("oouch-user", "oouch-root"):
+            validate_standalone_brief(slug, text)
         flag_answers = []
         in_quiz = False
         body_lines = []
