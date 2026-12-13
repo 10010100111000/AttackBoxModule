@@ -3,24 +3,69 @@ category: Web Security
 tags:
   - CSRF
   - OAuth
-summary: Oouch 的社区门户允许成员连接外部身份，管理员也会处理站内提交的消息。检查这套身份关联流程是否真的只会影响发起操作的用户。
+summary: Oouch 社区允许成员把外部身份关联到本地账户，管理员也会处理成员提交的消息。一次账户关联操作可能影响并非由提交者控制的账户。
 level: hard
 lab: oouch
 ---
 
-# Oouch Web
+Oouch Community Services 由成员门户和独立身份服务组成。成员可以在 Consumer 管理个人资料，并连接 Authorization 中的外部账户；管理员会处理成员通过 Contact 提交的消息。
 
-Oouch Community Services 为成员提供账户管理和外部身份连接功能。站点管理员会审阅成员提交的消息，并维护一组内部资料。
+请注册自己的 Consumer 和 Authorization 账户，检查账户关联与管理员消息处理流程。最终取得管理员 Documents 页面中的 security_review.txt 内容，并提交其中的完整 Flag。
 
-从公开服务开始调查，理解普通账户与外部身份之间的关联方式。最终目标是取得管理员资料区中保存的 Flag。
-
-两个应用分别通过 `http://<靶机IP>:5000/`（Consumer）和 `http://<靶机IP>:8000/`（Authorization）访问。
+Consumer： http://<TARGET_IP>:5000/
+Authorization： http://<TARGET_IP>:8000/
 
 ~~~quiz
-title: 获取管理员资料区的 Flag
+title: Consumer 账户关联请求中的状态参数
+kind: question
+prompt: |
+  Consumer 发起 OAuth 账户关联时，授权请求使用哪个参数携带随机状态值？
+answer: "state"
+match: trim
+hint: |
+  在 Consumer 的账户关联页面启动授权，检查跳转到 Authorization 时的完整查询参数。
+~~~
+
+~~~quiz
+title: Consumer 接收账户关联结果的回调路径
+kind: question
+prompt: |
+  Authorization 完成授权后，Consumer 用于接收账户关联结果的回调路径是什么？
+answer: "/oauth/connect/token"
+match: trim
+hint: |
+  检查授权请求中的 redirect_uri，区分账户关联回调与 OAuth 登录回调。
+~~~
+
+~~~quiz
+title: 管理员处理成员消息的入口
+kind: question
+prompt: |
+  Consumer 中哪个功能会把成员提交的消息交由管理员处理？
+answer: "Contact"
+match: trim
+hint: |
+  浏览已登录成员可以使用的消息提交功能，观察提交后的处理说明。
+~~~
+
+~~~quiz
+title: OAuth 账户关联缺少的会话绑定防护
+kind: question
+prompt: |
+  账户关联回调没有验证随机状态值与原始浏览器会话之间的对应关系，这类跨站请求伪造防护机制的参数名称是什么？
+answer: "state"
+match: trim
+hint: |
+  对照发起授权时生成的随机值与回调处理时实际验证的内容。
+~~~
+
+~~~quiz
+title: 管理员 Documents 中的安全审查资料
 kind: flag
 prompt: |
-  提交管理员资料区中显示的完整 Flag。
+  请提交管理员 Documents 页面中 security_review.txt 保存的完整 Flag。
 answer: "TTP{2b5d7f901a3c6e8f}"
 match: trim
+hint: |
+  关注外部身份与 Consumer 本地账户的关联结果，再检查管理员专用的 Documents 页面。
 ~~~
