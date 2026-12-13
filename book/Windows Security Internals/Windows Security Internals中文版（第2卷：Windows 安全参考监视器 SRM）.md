@@ -4115,17 +4115,25 @@ PS> $new_dir.Close()
 
 *补充示意图：通常根据请求线程是否进行适用的身份模拟确定有效安全上下文，再结合资源的安全规则与请求访问掩码进行访问检查。图中为常规用户态资源访问的逻辑模型，特殊 API、对象类型和内核路径可能具有其他约束。*
 
+![Windows Access Check 的主要阶段](./image/diagrams/access-check-stages.svg)
+
+*补充示意图：把强制检查、令牌特权与所有者检查、DACL 检查，以及受限令牌和 AppContainer 等适用的附加检查放在同一条横向流程中。图示是教学模型，具体 API 可能有额外参数和分支。*
+
 **有效令牌（Effective Token）**
 
 在典型场景中，没有模拟上下文的线程以进程主令牌作为访问身份；正在进行适用模拟的线程则可以使用相应模拟令牌。服务进程的账户身份与某个请求线程所代表的客户端身份可能不同。模拟级别也会限制能够执行的操作，不能只判断线程是否存在一个令牌句柄。
 
-令牌中的组 SID 还带有属性。某个组的 SID 出现在令牌中，不代表所有相关允许 ACE 都会生效。例如：
+令牌中的组 SID 还带有属性。**SID 出现在令牌中，不代表它一定能用于授予访问权限。** 系统会根据 SID 的属性决定它能匹配哪一种 ACE。
 
-| SID 属性状态 | 对普通 DACL 检查的影响 |
-| --- | --- |
-| Enabled | 参与适用的允许与拒绝 ACE 匹配 |
-| Disabled（普通禁用组） | 通常不参与普通组的 ACE 匹配 |
-| Deny-only | 可以匹配拒绝 ACE，但不能用于匹配允许 ACE |
+| 令牌中的 SID 状态 | 匹配 Allow ACE | 匹配 Deny ACE | 含义 |
+| --- | --- | --- | --- |
+| Enabled（已启用） | 是 | 是 | 正常参与允许和拒绝检查 |
+| Disabled（普通禁用组） | 否 | 否 | 普通访问检查会忽略该 SID |
+| Deny-only（仅拒绝） | 否 | 是 | 只能用于拒绝检查，不能用于授予权限 |
+
+`SE_GROUP_USE_FOR_DENY_ONLY` 与普通的 Disabled 状态不同：仅拒绝 SID 不会被当成普通启用组使用，但仍会匹配适用的 Deny ACE，而且不能再通过普通组调整接口重新启用。
+
+这在 UAC 的筛选令牌中很重要。管理员的普通运行令牌可能仍包含 `BUILTIN\Administrators` SID，但该 SID 被标记为 Deny-only。此时，DACL 中的 `Allow Administrators` 不会因为该 SID 而授予权限；如果 DACL 中存在适用的 `Deny Administrators`，它仍然可以拒绝访问。**不要把“SID 仍在令牌中”误解为“管理员权限仍然有效”。**
 
 令牌还可能具有特权、完整性级别、限制 SID 或其他安全属性。组成员身份只是授权判断的一部分。
 
@@ -4145,15 +4153,37 @@ PS> $new_dir.Close()
 | 2 | 允许 Readers 读取文件数据 |
 | 3 | 允许 Editors 写入文件数据 |
 
-当 Alice 仅请求读取文件数据时，第一条 ACE 所拒绝的权利不属于本次请求；第二条 ACE 可以满足读取请求。当 Alice 同时请求读取和写入时，第一条 ACE 涉及尚未授予的写入权限，因此此次普通访问检查失败。访问检查的结果取决于请求掩码以及 ACE 的顺序和适用性，而不是简单将所有组权限相加。
+当 Alice 仅请求读取文件数据时，第一条 ACE 所拒绝的权利不属于本次请求；第二条 ACE 可以满足读取请求。当 Alice 同时请求读取和写入时，第一条 ACE 涉及尚未满足的写入权限，因此此次普通访问检查失败。访问检查的结果取决于请求掩码以及 ACE 的顺序和适用性，而不是简单将所有组权限相加。
 
-这也是为什么不能将“拒绝永远比允许优先”当成任意 DACL 排列都成立的规则。系统依照实际 ACE 顺序处理；规范排序的 DACL 会使适用的显式拒绝 ACE 优先于相应显式允许 ACE，而继承 ACE 也有自身的排序规则。
+这也是为什么不能将“拒绝永远比允许优先”当成任意 DACL 排列都成立的规则。系统依照实际 ACE 顺序处理；规范排序的 DACL 会使适用的显式拒绝 ACE 优先于相应显式允许 ACE，而继承 ACE 还要考虑继承来源和层级。第 5 章“ACE 的规范顺序”介绍了 Windows 推荐的 DACL 排列方式。**SRM 按 DACL 中实际保存的顺序处理 ACE，不会在每次访问检查时替调用者重新排序。**
+
+#### RemainingAccess 如何逐步变化
+
+下面把同一组 ACE 展开，观察访问检查如何处理请求掩码。为了便于阅读，使用两个符号：
+
+- `R`：读取文件数据（`FILE_READ_DATA`）。
+- `W`：写入文件数据（`FILE_WRITE_DATA`）。
+
+`RemainingAccess` 一开始等于本次请求的权限。匹配的 Allow ACE 会从中移除已经满足的权限位；匹配的 Deny ACE 如果命中仍未满足的请求位，就会立即拒绝整个请求。
+
+| 处理步骤 | 只请求读取：初始 `R` | 同时请求读取和写入：初始 `R | W` |
+| --- | --- | --- |
+| ACE 1：Deny Interns / `W` | Alice 属于 Interns，但请求中没有 `W`；不触发拒绝，剩余 `R` | Alice 属于 Interns，且剩余请求包含 `W`；立即拒绝 |
+| ACE 2：Allow Readers / `R` | Alice 属于 Readers；移除 `R`，剩余掩码变为空 | 不会执行，检查已在 ACE 1 结束 |
+| ACE 3：Allow Editors / `W` | 不会执行，所需权限已全部满足 | 不会执行，检查已被拒绝 |
+| 结果 | 授予 `R` | `STATUS_ACCESS_DENIED` |
+
+因此，Deny ACE 并不是把某个用户永久标记为“不能访问此对象”。它检查的是**当前尚未满足的请求权限**。已经由前面的 Allow ACE 满足的位，不会被后面的 Deny ACE 追溯撤销。
+
+这也解释了非规范 DACL 的风险：假设 Alice 同时属于 Editors 和 Interns，如果错误地把 `Allow Editors / W` 放在 `Deny Interns / W` 前面，`W` 可能先被 Allow ACE 满足，后续 Deny ACE 就无法再拒绝这个已满足的请求位。规范顺序的意义，正是让应优先生效的显式拒绝规则先被处理。
+
+> **注意：** 上面的过程针对明确指定的 `DesiredAccess`，例如只请求 `R` 或请求 `R | W`。`MAXIMUM_ALLOWED` 是另一种处理模式：系统需要遍历适用 ACE，累计允许和拒绝的权限，再计算最大可授予掩码，不能直接套用“剩余掩码清零就立即结束”的简化流程。本章后面的 `Get-NtGrantedAccess` 示例在未指定 `-Access` 时会使用这一模式。
 
 **句柄授权与后续操作**
 
 对象打开时，适用的访问检查决定获授的访问掩码。随后使用该句柄执行操作时，系统通常检查句柄是否具备所需的已授权权利，并执行操作本身要求的其他检查。修改账户组或对象 DACL 不意味着所有既有句柄会自动按照新配置重新授权。实际对象实现可能施加额外检查，因此不能将这一概念性模型理解为所有资源都只有一次检查。
 
-参考：[How AccessCheck Works](https://learn.microsoft.com/en-us/windows/win32/secauthz/how-dacls-control-access-to-an-object)、[SID Attributes in an Access Token](https://learn.microsoft.com/en-us/windows/win32/secauthz/sid-attributes-in-an-access-token)、[Access Mask](https://learn.microsoft.com/en-us/windows/win32/secauthz/access-mask)、[Mandatory Integrity Control](https://learn.microsoft.com/en-us/windows/win32/secauthz/mandatory-integrity-control)、[Impersonation Tokens](https://learn.microsoft.com/en-us/windows/win32/secauthz/impersonation-tokens)。
+参考：[How AccessCheck Works](https://learn.microsoft.com/en-us/windows/win32/secauthz/how-dacls-control-access-to-an-object)、[SID Attributes in an Access Token](https://learn.microsoft.com/en-us/windows/win32/secauthz/sid-attributes-in-an-access-token)、[Order of ACEs in a DACL](https://learn.microsoft.com/en-us/windows/desktop/SecAuthZ/order-of-aces-in-a-dacl)、[MS-DTYP Access Check Algorithm](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/4f1bbcbb-814a-4c70-a11e-2a5b8779a6f9)、[Access Mask](https://learn.microsoft.com/en-us/windows/win32/secauthz/access-mask)、[Mandatory Integrity Control](https://learn.microsoft.com/en-us/windows/win32/secauthz/mandatory-integrity-control)、[Restricted Tokens](https://learn.microsoft.com/en-us/windows/win32/secauthz/restricted-tokens)、[CreateRestrictedToken](https://learn.microsoft.com/en-us/windows/desktop/api/securitybaseapi/nf-securitybaseapi-createrestrictedtoken)、[Privilege Constants](https://learn.microsoft.com/en-us/windows/win32/secauthz/privilege-constants)、[Impersonation Tokens](https://learn.microsoft.com/en-us/windows/win32/secauthz/impersonation-tokens)。
 
 ### 执行访问检查
 
@@ -4390,7 +4420,21 @@ function Get-AccessResult {
 
 #### 执行强制访问检查
 
-Windows Vista 引入了一项名为 *强制完整性控制 (MIC)* 的功能，它利用令牌的完整性级别和强制标签 ACE，基于通用策略来控制资源访问。MIC 是一种强制访问检查 (MAC)。MAC 的关键行为是它不能授予对资源的访问权限；它只能拒绝访问。如果调用者请求的访问权限超出策略允许的范围，访问检查将立即拒绝访问，并且如果 MAC 拒绝访问，则永远不会检查 DACL。由于非特权用户无法绕过此检查，因此它被视为强制性的。
+Windows Vista 引入了强制完整性控制（Mandatory Integrity Control，MIC）。它利用令牌的完整性级别和安全描述符 SACL 中的强制标签 ACE，对资源访问施加系统级限制。MIC 属于强制访问控制（Mandatory Access Control，MAC）：它可以进一步限制访问，但不能替 DACL 授予权限。MIC 在 DACL 自主访问检查之前执行；如果请求违反强制策略，访问检查会立即失败，不会再靠后续 Allow ACE 补回权限。
+
+#### MIC 与 DACL：两个不同的判断
+
+可以把 MIC 理解为资源访问的“完整性门槛”，把 DACL 理解为资源所有者配置的“具体授权名单”。两者必须同时满足：
+
+| 请求主体与资源 | 强制标签策略 | MIC 结果 | 后续 DACL |
+| --- | --- | --- | --- |
+| Medium 令牌访问 High 完整性对象 | §NoWriteUp§ | 写入请求被阻止，即使 DACL 允许完全访问 | 不再执行该请求的 DACL 授权 |
+| High 令牌访问 Medium 完整性对象 | §NoWriteUp§ | 不因完整性级别而阻止写入 | 仍须通过 DACL |
+| Low 令牌访问 Medium 完整性对象 | §NoReadUp§ + §NoWriteUp§ | 读取和写入请求均被阻止 | 不再执行被 MIC 拒绝的请求 |
+
+§NoWriteUp§ 是常见的默认策略；§NoReadUp§ 和 §NoExecuteUp§ 可以进一步限制低完整性主体的读取或执行行为。若对象没有显式强制标签，Windows 通常按 Medium 完整性级别及 §NoWriteUp§ 的默认策略处理。
+
+因此，**管理员身份不等于 High 完整性级别**。UAC 下，管理员的普通桌面进程通常使用 Medium 令牌；提升后的进程才通常使用 High 令牌。即使某个 Medium 进程在 DACL 中获得了完全访问权限，也仍可能因对象的 High 完整性标签而无法写入。
 
 在最新版本的Windows中，访问检查过程除了MIC外还会执行两项额外的强制检查。这些检查实现了类似的行为，因此我们将它们归为一组。代码清单 7-4定义了我们在代码清单 7-2中调用的Test-MandatoryAccess函数。
 
@@ -4707,7 +4751,17 @@ Function Result-TokenAccess {
 
 *代码清单 7-12：令牌访问检查算法*
 
-该检查分为两个步骤。首先，调用接下来要定义的 `Resolve-TokenPrivilegeAccess`，检查令牌中的特权，并根据检查结果更新当前上下文。如果某项特权已启用，该函数就会从剩余访问掩码中移除对应的访问位。如果剩余访问掩码已经为空，就表示没有其他访问权限需要处理，可以立即返回。否则，继续调用 `Resolve-TokenOwnerAccess`，检查令牌是否拥有该资源。该函数同样可能修改 `RemainingAccess`。下面分别介绍这两个检查。
+该检查分为两个步骤。首先，调用接下来要定义的 `Resolve-TokenPrivilegeAccess`，检查令牌中的特权，并根据检查结果更新当前上下文。如果某项适用特权已启用，该函数就会从剩余访问掩码中移除对应的访问位。如果剩余访问掩码已经为空，就表示没有其他访问权限需要处理，可以立即返回。否则，继续调用 `Resolve-TokenOwnerAccess`，检查令牌是否拥有该资源。该函数同样可能修改 `RemainingAccess`。下面分别介绍这两个检查。
+
+本章重点涉及三种会影响访问检查结果的特权：
+
+| 特权 | 在本章访问检查中的作用 | 不代表什么 |
+| --- | --- | --- |
+| `SeSecurityPrivilege` | 满足 `ACCESS_SYSTEM_SECURITY` 请求，用于读取或修改 SACL 等系统安全信息 | 不会因此自动获得文件数据的读取或写入权限 |
+| `SeTakeOwnershipPrivilege` | 在适用条件下满足 `WRITE_OWNER`，允许取得对象所有权 | 不等于直接获得对象的完全访问权限；可设置的 Owner 仍受令牌身份规则约束 |
+| `SeRelabelPrivilege` | 在 MIC 检查中提供 `WRITE_OWNER` 例外，以便修改对象的强制完整性标签 | 不是通用的 DACL 绕过权限，也不是任意修改所有者的许可 |
+
+这些检查针对令牌中已启用的特权，而不是只看账户是否被分配了相应用户权利。特权与 DACL ACE 是两套不同机制：DACL 通过主体 SID 匹配授予访问，特权检查则可在特定范围内直接满足某些访问位。
 
 ##### 特权检查
 
@@ -4777,9 +4831,9 @@ Status               Granted Access Privileges
 
 ##### 所有者检查
 
-所有者检查的目的是确保资源所有者始终能够读取和修改该资源的安全描述符。即使 DACL 没有授予所有者其他访问权限，系统也会为所有者提供 `ReadControl` 和 `WriteDac` 权限。
+所有者检查的目的是确保资源所有者通常能够读取和修改该资源的安全描述符。即使 DACL 没有显式授予所有者其他访问权限，系统也会默认向符合条件的所有者提供 `ReadControl` 和 `WriteDac`。
 
-这样可以避免用户因为错误修改 DACL，而将自己永久锁在资源之外。如果用户意外删除了自己原本拥有的访问权限，仍然可以使用 `WriteDac` 修改 DACL，将访问权限恢复。
+这样可以避免用户因为错误修改 DACL，而将自己永久锁在资源之外。如果用户意外删除了自己原本拥有的访问权限，仍然可以使用 `WriteDac` 修改 DACL，将访问权限恢复。但这不是“所有者拥有完全控制权”：默认隐含权限只有读取安全描述符和修改 DACL，而且如果 DACL 中存在适用的 `OWNER RIGHTS` ACE（S-1-3-4），系统就不再自动授予这两项隐含权限，而改由该 ACE 决定所有者能做什么。对于受限令牌，所有者隐含权限还必须满足适用的限制 SID 检查。
 
 该检查会将安全描述符中的所有者 SID 与令牌中所有已启用的组进行比较，而不只是检查令牌的用户 SID。如果找到匹配项，就会授予相应访问权限。第 7 章开头的代码清单 7-1 已经演示过这一行为。代码清单 7-15 展示了 `Resolve-TokenOwnerAccess` 的实现。
 
@@ -4944,9 +4998,9 @@ function Get-AceSid {
 
 最后，将未满足的访问权限写回上下文中的 `RemainingAccess`❿。若仍存在必须由 DACL 授予的权限位，访问检查将失败。空 DACL 本身不会通过 ACE 授予任何权限，但此前由所有者规则或适用特权满足的权限仍应根据相应检查结果处理。因此，不能将空 DACL 简化为对所有主体、所有访问请求一律拒绝。
 
-![DACL 检查中的 Remaining Access](./image/diagrams/dacl-access-check.svg)
+![DACL ACE 顺序与 RemainingAccess 的逐步变化](./image/diagrams/dacl-access-check.svg)
 
-*补充示意图：普通显式权限请求的简化示意；前置强制检查、所有者与特权处理、对象 ACE、MAXIMUM_ALLOWED 等情况需结合正文。*
+*补充示意图：使用 Alice 的 Readers 与 Interns 组，比较只读请求和读写组合请求；图中展示的是明确 DesiredAccess 的普通 DACL 检查，不包含 MAXIMUM_ALLOWED、对象 ACE 或其他前置检查。*
 
 至此，访问检查过程中的三个主要阶段都已介绍完毕。不过，访问检查还有其他应用场景。下一节将讨论它如何支持 Windows 沙箱机制。
 
@@ -4957,7 +5011,9 @@ function Get-AceSid {
 
 #### 受限令牌
 
-受限令牌在普通身份检查之外引入限制 SID 列表，并在适用情况下增加一轮自主访问检查。所有者隐含权限的处理也需要考虑令牌受到的限制。代码清单 7-19 对 `Resolve-TokenOwnerAccess` 中的所有者 SID 检查进行了相应调整。
+受限令牌在普通身份检查之外引入限制 SID（Restricting SID）列表。对受保护对象执行访问检查时，系统需要分别进行两轮检查：第一轮使用令牌中正常启用的用户和组 SID；第二轮使用限制 SID 列表。**两轮不是把权限相加，而是要求同一请求同时通过两轮检查。** 对明确的访问请求，只要任意一轮没有满足全部请求权限，整个请求就会被拒绝。对于 `MAXIMUM_ALLOWED`，最终可授予的权限则受两轮结果共同限制。
+
+所有者隐含权限也必须考虑限制 SID：不能仅因为普通令牌身份匹配了对象所有者，就绕过第二轮检查。代码清单 7-19 对 `Resolve-TokenOwnerAccess` 中的所有者 SID 检查进行了相应调整。
 
 
 
@@ -5028,9 +5084,11 @@ return Get-AccessResult STATUS_ACCESS_DENIED
 
 限制 SID 检查同样需要处理允许 ACE 和拒绝 ACE。即使某个 SID 不在普通组列表中，只要它在限制 SID 列表中并与适用的拒绝 ACE 匹配，也可能导致第二轮检查失败。
 
+**写受限令牌（Write-restricted Token）**是受限令牌的一种特殊模式：限制 SID 的第二轮检查只针对写访问相关请求执行，而不是对所有读取、写入和执行请求都执行。哪些访问位属于写访问，需要结合目标对象类型的通用映射判断，不能只搜索请求中是否出现字面上的 `GENERIC_WRITE`。即使某次读取请求不触发第二轮限制 SID 检查，它仍然必须通过普通 DACL 检查及其他适用的强制访问检查。
+
 ![受限令牌的双重访问检查](./image/diagrams/restricted-token.svg)
 
-*补充示意图：适用于存在限制 SID 且需要进行第二轮检查的情形；Write-restricted Token 仅在适用写访问时执行额外限制。*
+*补充示意图：普通受限令牌要求普通 SID 与限制 SID 两轮检查都满足同一请求；Write-restricted Token 仅对适用的写访问请求执行限制 SID 检查。对于 MAXIMUM_ALLOWED，最终授予掩码受两轮结果的交集限制。*
 
 #### LowBox 令牌
 
