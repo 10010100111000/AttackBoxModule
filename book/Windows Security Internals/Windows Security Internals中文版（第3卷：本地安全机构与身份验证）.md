@@ -36,6 +36,8 @@ Windows 身份验证涉及多个层次。本章及下一章介绍身份验证基
 
 例如 Alice 完成域登录后，可以在自己的桌面环境启动进程；进程通过访问令牌表达当前安全主体。随后她访问文件服务器时，应用借助 SSPI 和 Kerberos 建立远端安全上下文，文件服务器据此处理身份信息，并使用适用的有效令牌进行资源访问检查。客户端的本地内核令牌并没有作为网络数据原样传递到服务器。
 
+服务端的 SSPI 安全上下文也不会自动变成访问令牌。如果服务需要以客户端身份访问本地资源，通常必须显式调用 `ImpersonateSecurityContext` 开始模拟，并在操作完成后调用 `RevertSecurityContext` 恢复原身份；服务也可以在适用场景中通过 `QuerySecurityContextToken` 获取与安全上下文关联的令牌句柄。是否执行模拟由服务的代码和安全策略决定，不能假设每次 `AcceptSecurityContext` 成功后，服务的所有代码都会自动以客户端身份运行。
+
 参考：[Windows Authentication Architecture](https://learn.microsoft.com/en-us/windows-server/security/windows-authentication/windows-authentication-architecture)、[LSA Authentication Model](https://learn.microsoft.com/en-us/windows/win32/secauthn/lsa-authentication-model)、[SSP/AP](https://learn.microsoft.com/en-us/windows/win32/secauthn/security-support-provider-authentication-packages)、[SSPI Architecture](https://learn.microsoft.com/en-us/windows-server/security/windows-authentication/security-support-provider-interface-architecture)。
 
 ### 域身份验证
