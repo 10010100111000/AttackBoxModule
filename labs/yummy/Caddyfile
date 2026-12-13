@@ -4,11 +4,5 @@
 }
 
 :80 {
-    @yummy host yummy.trytopwn.test
-    handle @yummy {
-        reverse_proxy 127.0.0.1:3000
-    }
-    handle {
-        redir http://yummy.trytopwn.test{uri} 302
-    }
+    reverse_proxy 127.0.0.1:3000
 }

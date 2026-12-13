@@ -3,8 +3,12 @@ set -euo pipefail
 
 BASE_URL="${BASE_URL:-http://127.0.0.1:18080}"
 COOKIE_JAR="$(mktemp)"
-curl_yummy() { curl -H 'Host: yummy.trytopwn.test' "$@"; }
+curl_yummy() { curl "$@"; }
 trap 'rm -f "$COOKIE_JAR"' EXIT
+
+# The target must work through its assigned IP without a custom Host mapping.
+direct_code="$(curl -sS -o /dev/null -w '%{http_code}' "$BASE_URL/")"
+test "$direct_code" = "200"
 
 for path in / /about /menu /reservation /blog /blog/story /contact /healthz; do
   curl_yummy -fsS "$BASE_URL$path" >/dev/null
