@@ -296,6 +296,45 @@
           "created_by": "POST /"
         }
       ]
+    },
+    {
+      "lab": "editorial",
+      "engine": "sqlite",
+      "script": "labs/editorial/tests/database-integrity.sh",
+      "tables": [
+        {
+          "name": "submissions",
+          "state": "runtime_created",
+          "reason": "The SQLite submissions store is created lazily by the first valid public submission. A fresh target has no submissions.",
+          "created_by": "POST /upload"
+        }
+      ]
+    },
+    {
+      "lab": "htb-headless",
+      "engine": "sqlite",
+      "script": "labs/htb-headless/tests/database-integrity.sh",
+      "tables": [
+        {
+          "name": "support_requests",
+          "state": "runtime_created",
+          "reason": "The support-request SQLite store is created lazily when a visitor submits the normal support form. A fresh target has no tickets.",
+          "created_by": "POST /support"
+        }
+      ]
+    },
+    {
+      "lab": "django-debug-xss",
+      "engine": "postgresql",
+      "script": "labs/django-debug-xss/tests/database-integrity.sh",
+      "tables": [
+        {
+          "name": "xss_user",
+          "state": "intentionally_empty",
+          "reason": "The profile table is migrated but starts without users; the learner creates the first profile before testing the duplicate-username error path.",
+          "created_by": "GET /create_user?username=<unique>"
+        }
+      ]
     }
   ],
   "legacy_pending": [
@@ -332,15 +371,7 @@
       "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
     },
     {
-      "lab": "django-debug-xss",
-      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
-    },
-    {
       "lab": "dog",
-      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
-    },
-    {
-      "lab": "editorial",
       "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
     },
     {
@@ -369,10 +400,6 @@
     },
     {
       "lab": "hacknet",
-      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
-    },
-    {
-      "lab": "htb-headless",
       "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
     },
     {

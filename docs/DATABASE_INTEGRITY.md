@@ -26,6 +26,6 @@ A database-backed Lab not yet migrated is explicitly listed under `legacy_pendin
 
 ## Current coverage
 
-The first runtime-contract batch covers Caption, Cat, Chemistry, Funnel, GoodGames, Health, Horizontall, Strutted, Trick, Union, Underpass, Usage and Validation. Other database-backed Labs remain listed as pending and must be migrated in subsequent batches.
+The first runtime-contract batch covers Caption, Cat, Chemistry, Django Debug XSS, Editorial, Funnel, GoodGames, Health, Headless, Horizontall, Strutted, Trick, Union, Underpass, Usage and Validation. Other database-backed Labs remain listed as pending and must be migrated in subsequent batches.
 
 Yummy is deliberately left pending: its initial empty business tables must not be silently reclassified as expected behavior while the known database concern is still unresolved.
