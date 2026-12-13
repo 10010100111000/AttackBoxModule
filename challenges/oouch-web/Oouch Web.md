@@ -3,21 +3,20 @@ category: Web Security
 tags:
   - OAuth
   - CSRF
-  - Account Linking
-summary: Oouch 社区平台允许成员连接外部身份服务。评估这项集成功能，确认账户关联操作是否始终由正确的用户会话发起。
+summary: Oouch 社区平台支持成员连接外部身份服务。检查账户连接流程是否存在安全问题，并确认它是否可能影响其他用户的账户。
 level: hard
 lab: oouch
 ---
 
 # Oouch Web
 
-Oouch Community Services 为成员提供账户管理、外部身份连接和消息反馈功能。平台近期希望确认，外部身份集成是否会让一个账户的操作影响其他成员的账户安全。
+Oouch 是一个提供成员账户和外部身份登录功能的社区平台。平台允许用户将第三方身份关联到现有账户，管理员也会处理成员提交的反馈。
 
-请从公开服务开始调查，评估身份连接流程及其相关的用户交互。最终目标是访问平台受保护的管理资料，并取得其中的 Flag。
+请从公开站点开始调查，评估账户关联功能的安全性，并尝试访问受保护的管理资料。
 
-**访问入口：** `http://<靶机IP>:5000/`
+**访问：** `http://<靶机IP>:5000/`
 
-为正常使用站点，请在攻击机的 hosts 文件中将靶机 IP 映射到以下两个名称：
+将靶机 IP 映射到以下主机名，以确保两个应用之间的 OAuth 跳转正常工作：
 
 ```text
 <TARGET_IP> consumer.oouch.trytopwn.test
@@ -25,36 +24,36 @@ Oouch Community Services 为成员提供账户管理、外部身份连接和消�
 ```
 
 ~~~quiz
-title: 识别公开应用组件
+title: 识别成员门户使用的 Web 框架
 kind: question
 prompt: |
   FTP 公共说明文件指出，负责成员门户的 Web 框架是什么？提交标准产品名称。
 answer: "Flask"
 match: ignore-case
 hint: |
-  先检查公开文件传输服务提供的项目说明，区分成员门户与身份授权服务。
+  检查公开文件传输服务提供的项目说明。
 ~~~
 
 ~~~quiz
 title: 确认身份连接回调
 kind: question
 prompt: |
-  成员门户处理外部身份连接结果的 HTTP 路径是什么？提交以斜杠开头的路径。
+  成员门户处理外部身份连接结果的 HTTP 路径是什么？提交完整路径。
 answer: "/oauth/connect/token"
 match: trim
 hint: |
-  在浏览器中启动外部账户连接，并检查授权服务返回到成员门户的请求 URL。
+  启动外部账户连接，并检查授权服务返回到成员门户的请求 URL。
 ~~~
 
 ~~~quiz
 title: 识别 OAuth 请求状态参数
 kind: question
 prompt: |
-  OAuth 授权请求中，用于将授权响应与最初发起请求的用户会话关联、并防止跨站请求伪造的标准参数是什么？
+  OAuth 授权请求中，用于关联授权请求与回调、防止跨站请求伪造的标准参数是什么？
 answer: "state"
 match: trim
 hint: |
-  检查授权请求的查询参数，并结合 OAuth 2.0 中用于请求关联与 CSRF 防护的参数定义。
+  检查授权请求的查询参数，并结合 OAuth 2.0 的 CSRF 防护机制。
 ~~~
 
 ~~~quiz
