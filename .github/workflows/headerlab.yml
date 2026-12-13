@@ -1,0 +1,84 @@
+name: HeaderLab single-container acceptance
+
+on:
+  pull_request:
+    paths:
+      - "labs/headerlab/**"
+      - ".github/workflows/headerlab.yml"
+  push:
+    branches: [main]
+    paths:
+      - "labs/headerlab/**"
+      - ".github/workflows/headerlab.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  headerlab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Add local training hostnames
+        run: |
+          echo "127.0.0.1 headerlab.test attacker.headerlab.test" | sudo tee -a /etc/hosts
+
+      - name: Build target image
+        run: docker build --pull -t headerlab:ci labs/headerlab
+
+      - name: Start a fresh target
+        run: docker run -d --name headerlab -p 80:80 headerlab:ci
+
+      - name: Wait for target health
+        run: |
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://headerlab.test/health | grep -qx ok; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs headerlab
+          exit 1
+
+      - name: Verify initial database and seed relationships
+        run: docker exec headerlab node /opt/headerlab/tests/seed-acceptance.js
+
+      - name: Verify normal business and HTTP header behavior
+        run: sh labs/headerlab/tests/smoke.sh
+
+      - name: Install browser test dependencies
+        run: |
+          python3 -m pip install --break-system-packages playwright==1.56.0
+          python3 -m playwright install --with-deps chromium
+
+      - name: Verify stored header XSS and credentialed CORS in Chromium
+        run: python3 labs/headerlab/tests/browser_acceptance.py
+
+      - name: Verify seed idempotency after container restart
+        run: |
+          docker restart headerlab
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://headerlab.test/health | grep -qx ok; then
+              break
+            fi
+            sleep 2
+          done
+          docker exec headerlab node /opt/headerlab/tests/seed-acceptance.js
+
+      - name: Record immutable image identity
+        run: docker image inspect headerlab:ci --format 'Image ID: {{.Id}}'
+
+      - name: Collect target logs on failure
+        if: failure()
+        run: |
+          docker logs headerlab || true
+          docker exec headerlab ps -ef || true
+          docker exec headerlab ss -lntup || true
+
+      - name: Cleanup
+        if: always()
+        run: docker rm -f headerlab || true
