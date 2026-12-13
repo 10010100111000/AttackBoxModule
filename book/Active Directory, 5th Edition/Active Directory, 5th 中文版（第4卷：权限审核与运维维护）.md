@@ -120,9 +120,11 @@ AD 通过属性集（Property Set）、验证写入（Validated Write）与扩�
 
 #### 默认安全描述符
 
-架构中定义的每个对象都具有`defaultSecurityDescriptor`属性。此属性以*安全描述符定义语言*（SDDL）格式定义了对象的默认安全描述符（SD）。当创建对象时未指定SD，系统将应用此默认值。在Active Directory中，这些默认权限相当广泛，且完全由显式访问控制条目（ACEs）组成，因此它们会覆盖任何继承的拒绝权限（这使得拒绝对特定属性的访问比预期更具挑战性）。用户对象的默认安全描述符定义的DACL列于表16-2。
+每个对象类的默认安全描述符保存在架构分区中对应 `classSchema` 对象的 `defaultSecurityDescriptor` 属性内，格式为安全描述符定义语言（Security Descriptor Definition Language，SDDL）。它不是每个目录对象实例自身都具有的普通属性。创建对象时，如果调用方没有提供安全描述符，AD DS 会根据该对象类的默认安全描述符创建初始安全描述符；随后，父容器中适用的继承 ACE 也会作用于新对象。因此，新建对象最终呈现的 DACL 可能同时包含显式 ACE 和继承 ACE。
 
-表16-2. 用户对象类默认安全描述符的DACL
+用户对象的默认安全描述符以及默认域和父容器的继承权限共同决定其初始 DACL。表 16-2 列出的是默认域中常见的新建用户对象 DACL 条目，而不是 `user` 类的 `defaultSecurityDescriptor` 属性的逐字展开。具体 ACE 及其继承标志会因域版本、父容器和组织自定义权限而不同。
+
+表 16-2. 默认域中新建用户对象常见的 DACL 条目
 
 | 受托人                                      | 权限                                                         |
 | ------------------------------------------ | ------------------------------------------------------------ |
@@ -136,6 +138,8 @@ AD 通过属性集（Property Set）、验证写入（Validated Write）与扩�
 | Builtin\Windows Authorization Access Group | 读取tokenGroupsGlobalAndUniversal                            |
 | Builtin\Terminal Server License Servers    | 读取/写入terminalServer                                      |
 | Everyone                                   | 更改密码                                                     |
+
+> **注意**：来自对象类默认安全描述符的 ACE 会作为显式 ACE 进入对象 DACL，并按规范顺序排在继承 ACE 之前。因此，某些显式允许 ACE 可能先于父容器继承下来的拒绝 ACE 满足访问请求。但这不意味着表 16-2 中的所有条目都是显式 ACE，也不意味着默认 DACL 在所有环境中完全相同。排查权限时，应检查对象的实际 DACL、ACE 的继承标志和来源，而不能只依据该表推断。
 
 #### 权限锁定( Permission Lockdown )
 
@@ -159,7 +163,7 @@ AD 通过属性集（Property Set）、验证写入（Validated Write）与扩�
 
 #### 机密性位( Confidentiality Bit )
 
-在客户与前面概述的目录锁定难题周旋了五年之后，Microsoft 添加了一项称为“机密属性( Confidential Attributes )”的功能。作为该功能的一部分，新增了一个名为*机密性位*的 `searchFlags` 位。它是位 `7`，值为 `128`。启用该位后，该属性会被视为机密属性。只有对对象上的该属性同时拥有读取属性( Read Property )权限*和*控制访问( Control Access )权限的用户才能查看该属性。这意味着，任何拥有完全控制( Full Control )、所有扩展权限( All Extended Rights )（对象的控制访问），或针对该特定属性的控制访问的用户都可以查看。假设采用默认权限，这意味着访问权限将授予：
+在客户与前面概述的目录锁定难题周旋了五年之后，Microsoft 添加了一项称为“机密属性( Confidential Attributes )”的功能。作为该功能的一部分，新增了一个名为*机密性位*的 `searchFlags` 位。它是位 `7`，值为 `128`。启用该位后，该属性会被视为机密属性。只有对该属性同时拥有读取属性（Read Property）和控制访问（Control Access）权限的主体才能读取机密属性。完全控制（Full Control）通常同时包含这两类权限；所有扩展权限（All Extended Rights）或针对该属性的 Control Access ACE 只满足控制访问这一项，主体仍必须另外拥有 Read Property 权限。假设采用默认权限，这意味着访问权限将授予：
 
 - Builtin\Administrators（继承的完全控制）
 - Builtin\Account Operators（显式完全控制）
@@ -168,13 +172,15 @@ AD 通过属性集（Property Set）、验证写入（Validated Write）与扩�
 - Domain\Enterprise Admins（继承的控制访问）
 - Object Creator\Owner（显式的控制访问）
 
-如你所见，对于前面提到的带显式权限的问题，这似乎提供了一个很棒的新解决方案。理论上，你只需将任何有问题的属性标记为机密，普通用户便无法再看到它们。这是一个很好的方案，但仍有一个挑战：你不能对类别 1 属性( Category 1 Attributes )（更通用的叫法是*基础架构属性( Base-Schema Attributes )*）设置机密性位。因此，公司可能试图锁定的许多属性无法通过此功能进行锁定。
+如你所见，机密性位为限制特定属性的读取提供了一种比逐个对象添加拒绝 ACE 更集中的方法。不过，它不能对类别 1 属性（Category 1 Attributes，也称基础架构属性，Base-Schema Attributes）设置，因此并非所有内置属性都能使用这一机制。还要注意，拥有相应目录权限并不意味着可以通过未加密的 LDAP 连接读取这些属性：从 Windows Server 2025 开始，域控制器和 AD LDS 对涉及机密属性的 LDAP 添加、搜索和修改操作要求使用加密连接。客户端应使用 LDAPS、StartTLS 或支持加密封装的 SASL 连接；升级前应验证旧版 LDAP 客户端的兼容性。
 
 遗憾的是，目前没有一种简单的机制可通过 GUI 工具授予控制访问权限。可用的最佳工具是 LDP。ADUC 和 ADSI Edit 中的 ACL 编辑器仅支持授予对某个对象所有属性的控制访问（通过“所有扩展权限”权限），而不支持仅针对单个属性。有关使用 LDP 管理 ACL 的详细信息，请参阅第 20 章。
 
 #### 防止对象被意外删除
 
-Active Directory 管理员经常面临的一个问题是，某个对象或整个组织单位(Organizational Unit, OU)树被意外删除。这通常是因为在使用 Active Directory 用户和计算机(Active Directory Users and Computers, ADUC)工具时犯下的疏忽所致。随后的恢复过程通常涉及权威还原和业务停机。较新版本的 ADUC 在微软管理控制台(Microsoft Management Console, MMC)中包含一个名为“防止对象被意外删除”的复选框。实际上，该复选框只是添加一个访问控制项(Access Control Entry, ACE)到应用该复选框的对象的访问控制列表(Access Control List, ACL)，并阻止删除。因此，由于无法删除其父对象，这也会阻止删除整个树。要删除该对象或树，管理员必须先取消选中该复选框，或手动删除该 ACE。
+Active Directory 管理员经常面临的一个问题是，某个对象或整个组织单位(Organizational Unit, OU)树被意外删除。这通常是因为在使用 Active Directory 用户和计算机(Active Directory Users and Computers, ADUC)工具时犯下的疏忽所致。随后的恢复过程通常涉及权威还原和业务停机。较新版本的 Active Directory 用户和计算机（ADUC）在对象属性的“对象”选项卡中提供“防止对象被意外删除”复选框。启用该选项并不只是向对象自身添加一条 ACE：通常会在受保护对象上为 Everyone 添加拒绝 Delete 和 Delete Tree 的 ACE，并在其父容器上添加拒绝 Delete Child 的 ACE。AD DS 删除对象时会同时检查对象本身和父容器的安全描述符，因此这三条拒绝 ACE 分别阻止直接删除对象、对对象执行树删除，以及通过父容器删除该子对象。
+
+这项保护是防止误操作的安全护栏，而不是绝对的安全边界。拥有祖先容器 Delete Tree 权限的主体仍可能删除整个子树，即使子对象受到保护；因此还应限制高层容器上的 Delete Tree 权限。取消复选框时，管理工具会移除相应的保护 ACE；如果手动维护 ACL，则必须同时检查对象及其父容器上的条目。
 
 要看到“防止对象被意外删除”复选框，必须先在 ADUC 中选择“查看” → “高级功能”。完成此操作后，可以右键单击目录中的对象，选择“属性”，然后访问“对象”选项卡。图 16-2 显示了在 ADUC 中保护 People OU 的情况，图 16-3 显示了使用 Active Directory 管理中心(Active Directory Administrative Center, ADAC)保护 People OU 的情况。
 
@@ -496,7 +502,7 @@ Active Directory 管理员经常面临的一个问题是，某个对象或整个
 - Active Directory 层次结构已更改，但您并未收到通知。
 - 您怀疑存在安全问题。
 
-尽管上述原因都是启用审核的充分理由，但它们更是移除对目录的原生更新访问权限并通过某种配置系统( Provisioning System )推送更新的更好理由，例如 Microsoft 的 Forefront Identity Manager 产品( FIM ，前身为 ILM 和 MIIS)、Quest 的 Active Roles Directory Management 工具，甚至自研的基于 Web 的工具。借助这类工具，您可以实现 Active Directory 中严重缺失的良好、可靠的功能，例如以下各项：
+尽管上述原因都是启用审核的充分理由，但它们也说明了为什么组织可以考虑减少直接修改目录的入口，并通过受控的身份预配系统（Provisioning System）推送变更。例如，可以评估 Microsoft Forefront Identity Manager（FIM，其产品线后来发展为 Microsoft Identity Manager，MIM）、Quest Active Roles Directory Management，或组织自行开发的 Web 管理工具。FIM 是历史产品名称，不应直接作为新部署的产品建议；选择具体平台前，应核对其当前支持生命周期、版本和与目标 AD DS 环境的兼容性。借助受控预配系统，可以集中实现以下功能：
 
 - **集中式日志记录**
 
@@ -731,16 +737,28 @@ SDProp 默认每隔 60 分钟在持有 PDC Emulator FSMO 角色的域控制器�
 1. 启动 ADSI Edit（“开始”→“运行”→`adsiedit.msc`），然后连接到配置命名上下文（Configuration Naming Context，NC）。
 2. 浏览到 `CN=Windows NT,CN=Services`。
 3. 打开 `CN=Directory Service` 对象的属性。
-4. 如果尚未设置 `dsHeuristics` 属性，则将其设置为 `000000000100000f`；如果该属性已经有值，则保留现有值并继续下一步。
+4. 检查 `dsHeuristics` 当前值。该属性是林范围配置，可能还包含其他目录服务设置，修改时必须保留已有内容。如果属性尚未设置，且只需要排除一个组，可使用下面示例中的完整 16 字符值；如果属性已有值，则只修改第 16 个字符，保留其他所有字符。
 
-   > **警告**：如果 `dsHeuristics` 已经设置了值，切勿直接用上面的默认值覆盖。该属性还会控制其他多项行为。
+   > **警告**：不要将已有的 `dsHeuristics` 字符串直接替换为示例值。第 10 个字符是字符串长度标记，第 16 个字符才是 AdminSDHolder 排除掩码；前四个字符控制其他目录服务行为。
 
-5. `dsHeuristics` 属性的前四个字符分别用于控制是否排除前面列出的四个组。将对应位置设置为 `1` 即可：
+5. `dsHeuristics` 的第 16 个字符（从 1 开始计数）是十六进制排除掩码 `dwAdminSDExMask`。对应关系如下：
 
-   1. 排除账户操作员（Account Operators）：将第一个字符设为 `1`，例如 `100000000100000f`。
-   2. 排除服务器操作员（Server Operators）：将第二个字符设为 `1`，例如 `010000000100000f`。
-   3. 排除打印操作员（Print Operators）：将第三个字符设为 `1`，例如 `001000000100000f`。
-   4. 排除备份操作员（Backup Operators）：将第四个字符设为 `1`，例如 `000100000100000f`。
+   | 第 16 个字符 | 排除的组 |
+   | --- | --- |
+   | `1` | Account Operators |
+   | `2` | Server Operators |
+   | `4` | Print Operators |
+   | `8` | Backup Operators |
+   | `f` | 上述四个组全部排除 |
+
+   如果属性原先不存在，单独排除各组时可使用以下完整值：
+
+   - Account Operators：`0000000001000001`
+   - Server Operators：`0000000001000002`
+   - Print Operators：`0000000001000004`
+   - Backup Operators：`0000000001000008`
+
+   若要同时排除多个组，应按位组合掩码，例如 `3` 表示 Account Operators 与 Server Operators，`c` 表示 Print Operators 与 Backup Operators。只有确实希望排除全部四组时，才使用 `000000000100000f`。参见 [MS-ADTS：dSHeuristics AdminSDExMask](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/) 和 [Microsoft：AdminSDHolder and protected groups](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/adminsdholder-protected-groups)。
 
 修改完成后，可能需要手动触发 *AdminSDHolder* 进程，才能立即验证设置是否生效。可以使用 LDP，通过一个*操作属性（Operational Attribute）*触发该后台任务：
 
