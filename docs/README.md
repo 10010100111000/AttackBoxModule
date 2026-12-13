@@ -6,7 +6,9 @@
 
 | 想了解什么 | 优先入口 |
 |---|---|
-| Lab 列表、候选、状态、CI 证据与下一步 | [web-curriculum.json](../catalog/web-curriculum.json) |
+| Lab 状态、候选、CI 证据与下一步（结构化真值） | [web-curriculum.json](../catalog/web-curriculum.json) |
+| 已完成靶机清单（自动生成的阅读视图） | [EXISTING_WEB_LAB_INVENTORY.md](EXISTING_WEB_LAB_INVENTORY.md) |
+| Lab 技能映射（自动生成的阅读视图） | [LAB_SKILL_COVERAGE.md](LAB_SKILL_COVERAGE.md) |
 | Web 技能结构及完整知识点 ID | [web-competencies.json](../catalog/web-competencies.json) |
 | AI 全局执行入口与硬性约束 | [AGENTS.md](../AGENTS.md) |
 
