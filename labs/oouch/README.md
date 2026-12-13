@@ -122,7 +122,7 @@ docker run --rm \
   ttp-oouch
 ~~~
 
-For local testing, access Consumer at `http://<TARGET_IP>:5000/` and Authorization at `http://<TARGET_IP>:8000/`.
+For local testing, map `consumer.oouch.test` and `auth.oouch.test` to the target IP, then access Consumer at `http://consumer.oouch.test:5000/` and Authorization at `http://auth.oouch.test:8000/`.
 
 ## Credentials seeded for the Lab
 
