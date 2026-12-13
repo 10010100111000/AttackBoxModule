@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-BASE = os.environ.get("HEALTH_BASE_URL", "http://health.test:18000").rstrip("/")
+BASE = os.environ.get("HEALTH_BASE_URL", "http://127.0.0.1:18000").rstrip("/")
 WEBHOOK_URL = os.environ.get("HEALTH_WEBHOOK_URL", "http://host.docker.internal:18080/webhook")
 MONITORED_URL = os.environ.get("HEALTH_MONITORED_URL", "http://host.docker.internal:18080/monitored")
 ARTIFACTS = Path("artifacts")
@@ -32,7 +32,7 @@ with sync_playwright() as playwright:
         require(page.get_by_role("heading", name="About").is_visible(), "About section is missing")
         require(page.get_by_role("heading", name="For Developers").is_visible(),
                 "For Developers section is missing")
-        require(page.get_by_role("link", name="health.test", exact=True).get_attribute("href") == "/",
+        require(page.get_by_role("link", name="HTTP Monitoring Tool", exact=True).get_attribute("href") == "/",
                 "Brand home navigation is incorrect")
         require(page.locator('a[href="#"]').count() == 0, "Homepage contains a dead placeholder link")
 

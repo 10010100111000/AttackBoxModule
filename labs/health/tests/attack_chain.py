@@ -21,7 +21,6 @@ BASE = os.environ.get("HEALTH_BASE_URL", "http://127.0.0.1:18000")
 RECEIVER_LOG = Path(os.environ.get("HEALTH_RECEIVER_LOG", "/tmp/health-receiver.jsonl"))
 MANIFEST = json.loads((ROOT / "labs/health/flags/releases/0.1.0.json").read_text())
 EXPECTED = MANIFEST["flags"]
-HEADERS = {"Host": "health.test"}
 SSH_PORT = os.environ.get("HEALTH_SSH_PORT", "12222")
 
 class NoRedirect(HTTPRedirectHandler):
@@ -34,7 +33,7 @@ class Client:
 
     def request(self, path: str, data: dict | None = None):
         body = urlencode(data).encode() if data is not None else None
-        headers = dict(HEADERS)
+        headers = {}
         if body is not None:
             headers["Content-Type"] = "application/x-www-form-urlencoded"
         req = Request(BASE + path, data=body, headers=headers)
@@ -44,7 +43,7 @@ class Client:
         except HTTPError as error:
             if error.code in (301, 302, 303, 307, 308):
                 parsed = urlsplit(error.headers.get("Location", ""))
-                if parsed.hostname in ("health.test", "127.0.0.1", None):
+                if parsed.hostname in ("localhost", "127.0.0.1", None):
                     next_path = parsed.path or "/"
                     if parsed.query:
                         next_path += "?" + parsed.query
