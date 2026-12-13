@@ -11,11 +11,22 @@ lab: yummy
 
 Yummy 是一家餐厅的在线预订平台。顾客可以注册账户、预约座位并查看自己的预约记录，员工则通过后台维护预订信息。
 
-请从公开站点开始，检查顾客会话与员工预订管理功能的安全边界，取得网站服务和 MySQL 服务对应的两项 Flag。
+请从公开站点开始，检查顾客会话与员工预订管理功能的安全边界，完成日历文件下载与预订管理流程的安全评估，并取得对应的 Flag。
 
 **访问入口：** http://yummy.trytopwn.test/
 
 请将靶机 IP 映射到 yummy.trytopwn.test。
+
+~~~quiz
+title: 确认日历文件下载路径
+kind: question
+prompt: |
+  请求下载日历提醒文件时，服务器重定向到哪个 URL 路径前缀？只提交路径前缀。
+answer: "/export/"
+match: trim
+hint: |
+  观察日历提醒请求的 HTTP 响应，检查 Location 头指向的下载路径。
+~~~
 
 ~~~quiz
 title: 确认会话令牌的签名算法
@@ -26,6 +37,28 @@ answer: "RS256"
 match: trim
 hint: |
   检查登录后收到的会话令牌，解码 Header 并查看 alg 字段。
+~~~
+
+~~~quiz
+title: 识别日历文件的临时目录变量
+kind: question
+prompt: |
+  阅读日历文件下载处理逻辑，服务器将请求的文件名与哪个变量保存的临时目录进行拼接？
+answer: "temp_dir"
+match: trim
+hint: |
+  查看文件下载处理逻辑中用于拼接请求文件名的路径变量。
+~~~
+
+~~~quiz
+title: 获取日历导出流程中的 Flag
+kind: flag
+prompt: |
+  完成对日历文件生成与下载流程的安全评估，读取应用内部文件中保存的完整 Flag。
+answer: "TTP{0f74e091d09bb951}"
+match: trim
+hint: |
+  比较日历文件下载请求与正常生成流程的路径处理，确认下载功能是否将访问范围限制在预期目录内。
 ~~~
 
 ~~~quiz
@@ -40,45 +73,34 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 读取 Web Flag 文件
-kind: flag
-prompt: |
-  取得 Web 服务的命令执行权限后，读取 /opt/app/flags/web.txt，并提交文件中的完整 Flag。
-answer: "TTP{0f74e091d09bb951}"
-match: trim
-hint: |
-  检查日历导出功能如何处理用户请求的文件名，以及服务进程能够访问的文件范围。
-~~~
-
-~~~quiz
-title: 确认 MySQL 数据目录
+title: 确认数据库监控脚本目录
 kind: question
 prompt: |
-  查询 MySQL 的 @@datadir 系统变量，返回的目录路径是什么？
-answer: "/var/lib/mysql/"
+  MySQL 监控任务从哪个绝对路径查找待执行的 fixer 脚本？
+answer: "/data/scripts"
 match: trim
 hint: |
-  使用数据库支持的系统变量检查数据目录，不要根据发行版习惯猜测路径。
+  检查数据库服务的本地维护任务，关注它如何定位并选择待执行的脚本。
 ~~~
 
 ~~~quiz
 title: 确认 MySQL 服务的 Linux 用户
 kind: question
 prompt: |
-  MySQL 服务进程在 Linux 系统中以哪个用户身份运行？
+  MySQL 监控任务执行 fixer 脚本时，实际使用的 Linux 用户名是什么？
 answer: "mysql"
 match: trim
 hint: |
-  区分连接数据库时使用的 SQL 用户与运行数据库进程的 Linux 用户。
+  区分数据库连接使用的 SQL 用户与监控任务执行脚本时的操作系统身份。
 ~~~
 
 ~~~quiz
-title: 读取 MySQL Flag 文件
+title: 获取 MySQL Flag
 kind: flag
 prompt: |
-  取得 MySQL 服务进程对应的 Linux 用户权限后，读取 /var/lib/mysql/mysql.txt，并提交文件中的完整 Flag。
+  取得 mysql Linux 用户的执行权限后，读取 /var/lib/mysql/mysql.txt，并提交文件中的完整 Flag。
 answer: "TTP{a5eeba8d3ca26057}"
 match: trim
 hint: |
-  检查数据库服务的文件访问能力，以及主机上以数据库服务身份运行的维护任务。
+  结合监控任务的执行身份与数据库目录的文件权限，确认该用户能够读取的目标文件。
 ~~~
