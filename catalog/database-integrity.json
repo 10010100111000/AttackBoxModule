@@ -469,6 +469,10 @@
     {
       "lab": "devvortex",
       "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "openadmin",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
     }
   ]
 }
