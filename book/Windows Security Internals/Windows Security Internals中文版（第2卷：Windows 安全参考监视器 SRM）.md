@@ -5573,7 +5573,7 @@ foreach($rule in $policy.Rules) {
         }
     }
     $new_sd = Copy-NtSecurityDescriptor $SecurityDescriptor
-  ❻ Set-NtSecurityDescriptorDacl $new_sd $rule.Sd.Dacl
+  ❻ Set-NtSecurityDescriptorDacl -SecurityDescriptor $new_sd -Ace $rule.Sd.Dacl
 
     $Context.SecurityDescriptor = $new_sd
     $Context.RemainingAccess = $DesiredAccess
@@ -5590,7 +5590,7 @@ foreach($rule in $policy.Rules) {
 
 *代码清单 7-31：中央访问策略检查*
 
-**命令参数更正：** `Set-NtSecurityDescriptorDacl` 的第一个参数是要修改的安全描述符，第二个参数才是新的 ACE 列表。因此这里必须将复制出的 `$new_sd` 传入第一个参数；只传 `$rule.Sd.Dacl` 会把 ACL 对象误当成安全描述符，无法正确修改副本。
+**命令参数更正：** `Set-NtSecurityDescriptorDacl` 的 `-SecurityDescriptor` 参数指定要修改的安全描述符，`-Ace` 参数指定新的 ACE 列表。因此这里必须把复制出的 `$new_sd` 传给 `-SecurityDescriptor`；原文只传 `$rule.Sd.Dacl` 会把 ACL 对象误当成安全描述符，无法正确修改副本。
 
 代码清单 7-31 是用于教学的简化实现。它假设调用者请求的是明确的 `DesiredAccess`，并且只展示适用性判断、规则 DACL 检查和有效权限的组合过程；它没有完整实现 Windows 的所有 CAP 规则语义，例如规则例外、对象类型访问检查以及 `MAXIMUM_ALLOWED` 模式。
 
@@ -5639,7 +5639,7 @@ Control: SaclPresent
 -Type RegistryKey -SecurityInformation Scope, Attribute
 ```
 
-*代码清单 7-32：为注册表项启用 Secure Room Policy*
+*代码清单 7-32：在注册表项安全描述符中写入 CAP 相关 ACE（结构示例）*
 
 首先，我们需要添加一个资源属性ACE，以满足安全规则的AppliesTo条件。我们创建一个名为EnableSecure的安全属性对象，其值为单个Int64类型的1 ❶。我们将此安全属性添加到安全描述符SACL中类型为ResourceAttribute的ACE中 ❷。然后，我们需要设置中央访问策略的SID，这可以从Get-CentralAccessPolicy命令的输出中获取，并将其放入ScopedPolicyId ACE中 ❸。我们可以格式化安全描述符以检查ACE是否正确。
 
@@ -5649,7 +5649,7 @@ Control: SaclPresent
 
 最后，CAP 规则可以同时包含有效安全描述符和暂存安全描述符。暂存策略用于在正式部署前评估即将进行的访问控制变更：系统会计算暂存结果，并与当前有效结果比较；若两者不同，会生成相应的审计记录。**暂存策略只用于评估和审计，不会取代当前有效策略，也不会改变这次访问请求的实际授权结果。**
 
-参考：[Launch an AppContainer](https://learn.microsoft.com/en-us/windows/win32/secauthz/implementing-an-appcontainer)、[Central Access Policy scenario](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/scenario--central-access-policy)、[Dynamic Access Control overview](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/dynamic-access-control-overview)、[Central Authorization Policy Rule](https://learn.microsoft.com/en-us/windows/win32/secauthz/central-authorization-policy-rule)、[MS-DTYP Access Check Algorithm](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/4f1bbcbb-814a-4c70-a11e-2a5b8779a6f9)、[NtCreateLowBoxToken](https://learn.microsoft.com/en-us/windows/win32/secauthz/ntcreatelowboxtoken)。
+参考：[Launch an AppContainer](https://learn.microsoft.com/en-us/windows/win32/secauthz/implementing-an-appcontainer)、[Central Access Policy scenario](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/scenario--central-access-policy)、[Dynamic Access Control overview](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/dynamic-access-control-overview)、[Central Authorization Policy Rule](https://learn.microsoft.com/en-us/windows/win32/secauthz/central-authorization-policy-rule)、[MS-DTYP Access Check Algorithm](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/4f1bbcbb-814a-4c70-a11e-2a5b8779a6f9)、[NtCreateLowBoxToken](https://learn.microsoft.com/en-us/windows/win32/secauthz/ntcreatelowboxtoken)、[NtObjectManager 安全描述符命令实现](https://github.com/googleprojectzero/sandbox-attacksurface-analysis-tools/blob/main/NtObjectManager/NtSecurityFunctions.ps1)。
 
 ### 实际示例
 
