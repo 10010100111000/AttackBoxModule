@@ -9,9 +9,17 @@ level: hard
 lab: oouch
 ---
 
-Oouch 将社区成员门户与独立的身份授权服务分开部署。成员可以使用外部身份登录社区，已注册的应用也可以通过授权流程访问身份服务提供的用户资源。平台同时开放 SSH 服务，用于维护目标系统中的用户账户。
+Oouch Community Services 将成员账户和身份授权分别交由两个 Web 应用管理。身份服务允许已注册的客户端访问用户资源，平台同时开放 SSH 服务供维护人员远程管理系统。
 
-请从公开服务开始，检查应用之间的授权关系和用户资源的访问范围，取得目标 Linux 用户的 SSH 访问权限，并提交管理员资料区域与该用户目录中的 Flag。
+请从公开服务开始，调查身份授权与用户资源之间的访问边界，取得目标 Linux 用户的 SSH 访问权限，并提交管理员资料区域与该用户目录中的 Flag。
+
+**访问入口：** FTP（21/tcp）、Consumer（5000/tcp）、Authorization（8000/tcp）和 SSH（22/tcp）。
+
+请在攻击机的 hosts 文件中将靶机 IP 分别映射到以下两个主机名：
+
+```text
+<TARGET_IP> consumer.oouch.test auth.oouch.test
+```
 
 ~~~quiz
 title: OAuth 应用使用的授权类型
