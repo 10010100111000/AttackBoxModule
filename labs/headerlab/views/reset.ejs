@@ -1,0 +1,5 @@
+<%- include('partials/header', {title,user}) %>
+<section class="auth-card"><p class="eyebrow">ACCOUNT SUPPORT</p><h1>账号恢复</h1><p class="muted">输入内部邮箱，系统会创建账号恢复请求。</p>
+<% if (message) { %><div class="success"><%= message %></div><% } %>
+<form method="post" action="/reset-password" class="form"><label>工作邮箱<input name="email" type="email" placeholder="alex@headerlab.test" required></label><button class="button primary">提交恢复请求</button></form>
+</section><%- include('partials/footer') %>
