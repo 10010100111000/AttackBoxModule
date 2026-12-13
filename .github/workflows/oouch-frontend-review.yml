@@ -42,8 +42,8 @@ jobs:
         run: |
           docker run -d --name oouch-target \
             --network oouch-frontend-net \
-            --network-alias consumer.oouch.trytopwn.test \
-            --network-alias authorization.oouch.trytopwn.test \
+            --network-alias consumer.oouch.test \
+            --network-alias auth.oouch.test \
             --memory 2g --cpus 2 --pids-limit 512 \
             ttp-oouch:frontend
 
@@ -79,8 +79,8 @@ jobs:
           docker run --rm --shm-size=1g \
             --network oouch-frontend-net \
             --memory 1g --cpus 2 --pids-limit 256 \
-            -e OOUCH_CONSUMER_URL=http://oouch-target:5000 \
-            -e OOUCH_AUTH_URL=http://oouch-target:8000 \
+            -e OOUCH_CONSUMER_URL=http://consumer.oouch.test:5000 \
+            -e OOUCH_AUTH_URL=http://auth.oouch.test:8000 \
             -v "$PWD/artifacts:/home/pwuser/oouch/artifacts" \
             ttp-oouch-browser
 
