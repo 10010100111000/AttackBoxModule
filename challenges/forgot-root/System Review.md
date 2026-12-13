@@ -6,7 +6,8 @@ tags:
   - Credential Reuse
   - SSH
   - Sudo
-  - Insecure Deserialization
+  - Password Cracking
+  - Python
 summary: Forgot 的安全审查工具会处理员工提交的分析理由，并以受限的管理权限运行；输入处理与权限边界需要一并核查。
 level: medium
 lab: forgot
