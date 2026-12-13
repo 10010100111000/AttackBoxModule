@@ -6453,7 +6453,7 @@ Central Policy Staging         Success, Failure
 
 *代码清单 9-4：设置策略并查看生成的 ObjectAccess 审核策略列表*
 
-在这里，我们为 ObjectAccess 下的所有子类别启用了成功和失败审核策略。要进行此修改，我们需要 SeSecurityPrivilege 特权。我们可以通过使用 `SubCategoryName` 参数或使用 `SubCategoryGuid` 指定 GUID，按名称设置单个子类别，而不是整个类别。
+在这里，我们为 ObjectAccess 下的所有子类别启用了成功和失败审核策略。要进行此修改，我们需要启用 `SeSecurityPrivilege`。我们也可以使用 `SubCategoryName` 或 `SubCategoryGuid` 只设置单个子类别，而不是整个类别。**注意：一次启用整个 Object Access 类别的成功和失败审计，可能产生大量事件并快速占用 Security 日志空间。** 实际监控应只启用所需子类别，并为 SACL 选择明确的主体和访问掩码。
 
 我们通过指定 `PassThru` 参数来确认审核策略已正确配置，该参数列出了修改后的 `SubCategory` 对象。输出显示了一些重要的审核策略，包括文件系统、注册表和内核对象，这些分别对文件、注册表键和其他内核对象启用审核。
 
@@ -6572,7 +6572,7 @@ NT AUTHORITY\SYSTEM: (Allowed)(None)(GenericRead)
 
 *代码清单 9-7：查询并显示审计安全描述符*
 
-我们将查询到的安全描述符传递给 `Format-NtSecurityDescriptor` 以显示 DACL。请注意，只有 *Administrators* 和 *SYSTEM* 可以访问该策略 ❶。此外，它们仅限于 `GenericRead` 访问权限，这允许用户查询策略但不能修改它。因此，即使是管理员也需要启用 `SeSecurityPrivilege` 来修改审计策略，因为该特权会绕过任何访问检查。
+我们将查询到的安全描述符传递给 `Format-NtSecurityDescriptor` 以显示 DACL。请注意，只有 *Administrators* 和 *SYSTEM* 可以访问该策略 ❶。此外，它们仅限于 `GenericRead` 访问权限，这允许用户查询策略但不能修改它。因此，即使是管理员也需要启用 `SeSecurityPrivilege` 才能修改审计策略。该特权用于访问审计安全信息（例如请求 `ACCESS_SYSTEM_SECURITY`），并在相应的审计管理路径中绕过策略对象的普通访问限制；它不是可以绕过任意文件、注册表或内核对象 DACL 的通用权限。
 
 > 注意
 >
