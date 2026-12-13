@@ -313,7 +313,7 @@ Windows Server 2012 和 Windows 8 时代的组策略管理工具增加了 Invoke
 | `GroupPolicyRefreshTime`       | *说明:* 用户的刷新间隔*数据类型:* `REG_DWORD`*有效范围:* 0 – 64,800 分钟 |
 | `GroupPolicyRefreshTimeOffset` | *说明:* 用户的偏移间隔*数据类型:* `REG_DWORD`*有效范围:* 0 – 1,440 分钟。 |
 
-> **注意**：刷新间隔设为 0 并不表示关闭后台刷新。Windows 会将刷新尝试间隔缩短为约 7 秒，这会明显增加网络流量和客户端处理负担，只适合短期测试环境。此行为同样适用于计算机、域控制器和用户的组策略刷新间隔。参见 [Microsoft：Changing the Group Policy Refresh Interval](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc782994(v=ws.10))。
+> **注意**：将刷新间隔设为 0 并不表示关闭后台刷新。Windows 会将刷新尝试间隔缩短为约 7 秒，这会明显增加网络流量和客户端处理负担，只适合短期测试环境。参见 [Microsoft：Changing the Group Policy Refresh Interval](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc782994(v=ws.10))。
 
 > **警告**：尽管我们在此提供了组策略( Group Policy )将使用的注册表值,但我们不建议手动编辑这些注册表值。请始终使用组策略对象( Group Policy Object ,GPO)来配置这些设置。
 
@@ -416,7 +416,7 @@ Kbps-value = 32000 / Difference-in-milliseconds
 
 在现代 Windows 中，不能简单地认为慢速链路只处理安全设置和管理模板。每个 CSE 的实际行为取决于操作系统版本、扩展实现和相应策略。当前的“配置组策略慢速链路检测”（Configure Group Policy slow link detection）策略仍以 Kbps 为单位，默认阈值为 500 Kbps；当设置为 0 时，所有连接都视为快速连接。参见 [Microsoft：ADMX_GroupPolicy Policy CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-grouppolicy)。
 
-还需要区分慢速链路处理与前台/后台处理。软件安装和文件夹重定向等扩展需要在计算机启动或用户登录等前台处理阶段运行；如果策略使慢速连接上的处理改为异步后台执行，这些扩展不会因此立即完成。Windows 还提供“检测到慢速网络连接时将组策略处理改为异步”的设置（SlowlinkDefaultToAsync），启用后会影响需要同步处理的扩展。参见 [Microsoft：Group Policy processing](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing) 和 [ADMX_GroupPolicy Policy CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-grouppolicy)。
+还需要区分慢速链路处理与前台/后台处理。软件安装和文件夹重定向等扩展需要在计算机启动或用户登录等前台处理阶段运行；如果策略使慢速连接上的处理改为异步后台执行，这些扩展不会在本次异步后台刷新中应用，通常要等到下一次满足条件的前台处理阶段。Windows 还提供“检测到慢速网络连接时将组策略处理改为异步”的设置（SlowlinkDefaultToAsync），启用后会影响需要同步处理的扩展。参见 [Microsoft：Group Policy processing](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing) 和 [ADMX_GroupPolicy Policy CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-grouppolicy)。
 
 ##### 远程访问连接与组策略
 
@@ -1707,6 +1707,8 @@ DNS 标签除字符集合外，还必须遵守标签格式限制：单个标签�
 
 AD 的 DNS 命名可以使用组织已拥有的根命名空间，也可以使用该命名空间下的专用子域。例如，Coho Vines 可以将 AD 根域命名为 *cohovines.com*，也可以采用 *ad.cohovines.com*，将后者作为独立的 AD DNS 区域。
 
+> **现代部署补充**：Microsoft 建议在 AD 命名空间中使用已注册的 DNS 名称，并避免单标签域名及未注册后缀（例如 `.local`）。`.local` 已被 RFC 6762 指定用于多播 DNS（Multicast DNS，mDNS）；在混合 Windows、macOS、移动设备和 Bonjour 环境中使用该后缀，可能造成名称解析冲突。新建域时，优先选择组织已注册域名下的专用子域，例如 `ad.example.com`。参见 [Microsoft：Selecting the Forest Root Domain](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/selecting-the-forest-root-domain) 和 [RFC 6762：Multicast DNS](https://www.rfc-editor.org/rfc/rfc6762)。
+
 如果你选择根区域方法，并希望在根位置使用非 Windows DNS 服务器，则需要启用动态更新( dynamic updates )，或在 DNS 服务器中手动注册若干条记录，如第 8 章所述。如果你选择根区域方法，并希望在根位置使用 Windows DNS 服务器，则需要将现有条目（如果有）迁移到新的 DNS 服务器。两种方法都可以，但都需要在根位置进行配置或迁移。
 
 侵入性更低的方案是，为 Active Directory 网络选择一个新的子区域，并基于该子区域运行网络。采用此设置时，你仍有两种选择，但它们对任何现有结构的干扰更小，也不会影响主根区域。可以说，最简单的解决方案是让网络中的两台服务器运行 Windows DNS Server，并管理此 DNS 区域。这样，你可以拥有一个不允许动态更新的根区域，以及一个允许动态更新的子域。在这种情况下，你现有的主根区域 DNS 服务器会包含针对该子区域的 DNS 委派( DNS delegation )。该子区域将委派给 Active Directory DNS 服务器。另一种方案则允许由非 Windows DNS 服务器管理该区域。
@@ -2904,6 +2906,8 @@ Contoso College 是一所高等教育机构，拥有约 3,500 名员工、30,000
 规划 OU 结构时，Contoso 必须兼顾几项有时相互冲突的需求。首先，域仍需由中心 IT 统一管理，同时又要为学院各部门的委派管理员保留足够的自主空间。基于这种分散式管理模式，Contoso College 选择了相对宽松的组策略管理方式：只有为满足全校统一要求、安全审计和合规性要求而必须强制执行的设置，才会作为全局策略下发。为防止部门委派管理员覆盖这些全局要求，中心 IT 会在相应 GPO 链接上启用强制（Enforced）标志。
 
 各部门管理员被加入组策略创建者所有者（Group Policy Creator Owners）组，因此可以创建 GPO，并管理自己创建的 GPO。OU 结构中的安全委派则限制了他们能够链接策略的位置：只能在各自负责的 OU 范围内建立 GPO 链接。由于所有用户账户都集中放在中心 People OU，各部门管理员通过环回处理（Loopback Processing），根据用户实际登录的计算机位置应用相应的用户设置。
+
+> **设计说明**：原案例只说明使用了 Loopback Processing，并未指定采用 Merge（合并）还是 Replace（替换）模式，因此不应把两者视为同一种配置。若部门计算机上的用户策略需要在中心 People OU 用户策略基础上追加并覆盖冲突项，应选择 Merge；若希望完全忽略用户账户所在 OU 的用户 GPO，只使用计算机所在位置的用户 GPO，则应选择 Replace。实际部署前必须根据全局用户策略是否需要保留来确定模式。
 
 #### Fabrikam
 
