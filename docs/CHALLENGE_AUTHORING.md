@@ -9,7 +9,7 @@
 - **每道 Challenge 从靶机初始状态独立开始**：不得依赖其他 Challenge 的完成记录、Flag、账户、凭据、Shell、Session、Token、数据库状态或其他运行时成果。User/Root 专项题也必须从初始状态提供完整可行路径；单道 Challenge 内部可以有多步攻击链，并在本题内自然复用已经建立的立足点。
 - **Flag 标记真实、可独立验证的业务或权限边界**。若某个知识节点没有自然、可信的独立取旗位置，不要为了凑阶段植入假 Flag，改用 `kind: question` 的 Guided Mode 问题检查理解。Flag 和 Question 都应服务于学习过程，而不是单纯增加数量。
 - **Challenge 的目录与名称独立于 Lab**：新题采用 `challenges/<challenge-slug>/<有辨识度的自定义显示名称>.md` 平铺路径。Challenge slug 是唯一目录标识，显示名称来自文件名；不得使用 `01-`、`02-`、`Challenge 1`、`Stage 2` 等数字序号，也避免 `Web Challenge`、`User Flag`、`Root Access` 等无法区分内容的泛化名称。实际靶机关联以 YAML `lab` 为准。
-- Challenge 正文只提供**业务场景、任务目标和必要的初始入口信息**，不在正文泄露完整利用过程。每道 Challenge 必须在同目录提供独立的 `writeup.md`，作为玩家可见的完整教学解答；具体要求见本规范第 4 节。内部研究、实现和验收报告放在 `reports/<lab-slug>/`，不得混入 Challenge 正文或 Writeup。Lab 级 `labs/<lab-slug>/writeup.md` 是可选的整机总览/参考材料，不替代各 Challenge Writeup。
+- Challenge 正文只提供**业务场景、任务目标和必要的初始入口信息**，不在正文泄露完整利用过程。每道 Challenge 必须在同目录提供独立的 `writeup.md`，作为玩家可见的完整教学解答；具体要求见本规范第 4 节。不为每台 Lab 默认生成内部研究、实现和验收报告；必要运行事实放在 Lab README，技能映射和 CI 证据放在 catalog。只有长期复用价值明确的独特技术资料才可放入 reports/，不得混入 Challenge 正文或 Writeup。Lab 级 `labs/<lab-slug>/writeup.md` 是可选的整机总览/参考材料，不替代各 Challenge Writeup。
 - 可以有奇怪、鼓励、挑战、轻微嘲讽等不同文风，但应符合该业务背景；**不要所有题都照搬“这是一个网站，请你寻找漏洞”的模板**。
 
 ## 2. 各字段只负责一件事
