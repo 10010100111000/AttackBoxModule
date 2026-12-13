@@ -1954,7 +1954,7 @@ UPN 必须在整个林的安全主体对象中保持唯一。因此，*cohovines
 
 UPN 后缀不必与用户账户所在域的 DNS 名称相同，但不能随意填写任意后缀。后缀必须是林中某个域的 DNS 名称，或已在林的配置命名上下文中注册的备用 UPN 后缀（由 Partitions 容器的 `upnSuffixes` 属性维护）。例如，组织可以注册并使用 *@cohovines.com* 作为多个域中用户的统一 UPN 后缀；如果采用这种方式，就必须确保整个林中的 UPN 不重复。不能仅凭 `sAMAccountName` 在各域内唯一，就推断统一后缀下的 UPN 也一定唯一。
 
-UPN 的唯一性不仅是命名约定。由 Windows Server 2012 R2 或更高域功能级别的 DC 处理的相关写入操作，会执行林范围的 UPN 唯一性检查；在混合版本环境中，如果写入由较旧 DC 处理，仍可能产生重复 UPN。因此，部署或升级环境时应核对 DC 版本和域功能级别，并定期检查历史重复值。参见 [Microsoft：User Naming Attributes](https://learn.microsoft.com/en-us/windows/win32/ad/naming-properties) 和 [SPN and UPN uniqueness](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/component-updates/spn-and-upn-uniqueness)。
+UPN 的唯一性不仅是命名约定。Windows Server 2012 R2 引入了林范围的 UPN 唯一性检查：当写入请求由运行 Windows Server 2012 R2 或更高版本的 DC 处理时，DC 会检查拟写入的 UPN 是否已在林中使用。这里的关键条件是处理写入的 DC 版本，而不是管理工具运行在哪个版本的计算机上，也不能简单地用域功能级别代替这一判断。在混合版本环境中，如果写入由较旧版本的 DC 处理，仍可能产生重复 UPN。若处理写入的 DC 不是 GC，它会尝试联系 GC 完成林范围检查；无法定位 GC 时，检查可能退化为本地范围的尽力而为检查。因此，升级环境后仍应检查历史重复值，并定期审查相关目录服务事件。参见 [Microsoft：User Naming Attributes](https://learn.microsoft.com/en-us/windows/win32/ad/naming-properties) 和 [SPN and UPN uniqueness](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/component-updates/spn-and-upn-uniqueness)。
 
 UPN 后缀可以不同于林根域或用户所属域的 DNS 名称，但它必须符合 AD DS 对 UPN 后缀的要求。使用统一后缀可以简化用户登录体验；是否采用电子邮件地址作为 UPN，则应取决于组织的邮件地址唯一性、变更流程和身份管理策略。
 
