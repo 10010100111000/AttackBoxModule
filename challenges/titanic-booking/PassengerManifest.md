@@ -12,10 +12,10 @@ Titanic Ocean Lines 的预订平台会生成航程票据，开发团队也维护
 **访问入口：** http://titanic.trytopwn.test/
 
 ~~~quiz
-title: 获取预订运营档案的 Flag
+title: 船票预订运营档案
 kind: flag
 prompt: |
-  提交预订运营档案阶段的完整 Flag。
+  请提交 Titanic Ocean Lines 预订运营档案中保存的完整 Flag。
 answer: "TTP{a7m4q2x5k6n3p7v2}"
 match: trim
 ~~~

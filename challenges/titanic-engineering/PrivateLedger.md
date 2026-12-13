@@ -12,19 +12,19 @@ Titanic Ocean Lines 运营着一个预订服务和独立的工程工作空间。
 **访问入口：** http://titanic.trytopwn.test/
 
 ~~~quiz
-title: 获取预订运营档案的 Flag
+title: 船票预订运营档案
 kind: flag
 prompt: |
-  提交预订运营档案阶段的完整 Flag。
+  请提交 Titanic Ocean Lines 预订运营档案中保存的完整 Flag。
 answer: "TTP{a7m4q2x5k6n3p7v2}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 获取私有运维仓库的 Flag
+title: 私有工程仓库
 kind: flag
 prompt: |
-  提交受保护工程资料阶段的完整 Flag。
+  请提交工程团队私有仓库中保存的完整 Flag。预订档案中的标记属于另一项记录。
 answer: "TTP{c3r6t2w7h4j5m2p6}"
 match: trim
 ~~~
