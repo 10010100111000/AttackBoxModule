@@ -18,10 +18,10 @@ UHC November Qualifiers 正在接受选手资格检查。网站会根据提交�
 调查资格检查功能，找到数据库中用于完成资格验证的 UHC Token，并提交 Flag。
 
 ~~~quiz
-title: UHC Qualifier
+title: 选手资格记录
 kind: flag
 prompt: |
-  从公开的选手资格查询开始调查，取得数据库中的 UHC Token 并提交。
+  请提交资格赛数据库中保存的完整 UHC Token。
 answer: "UHC{a22c70eda421a5a85a717e713de61e91}"
 match: trim
 hint: 比较正常资格查询在不同业务状态下的反馈。
