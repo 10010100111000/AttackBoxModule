@@ -115,7 +115,7 @@ def admin_tickets(path):
  c=db()
  try: cur=c.cursor(dictionary=True); cur.execute("SELECT * FROM admin_tickets ORDER BY id DESC"); rows=cur.fetchall()
  finally: c.close()
- items="".join(f"<div class='row'><b>ADMIN-{r['id']:04d} · {r['subject']}</b><p>{r['message']}</p></div>" for r in rows)
+ items="".join(f"<div class='row'><b>ADMIN-{r['id']:04d} · {r['subject']}</b><p>{r['message']}</p><details><summary>Internal review notes</summary><p>{r['internal_note']}</p></details></div>" for r in rows)
  return page("Administrator Review",f"<section class='panel'><div class='eyebrow'>ADMINISTRATOR WORKSPACE</div><h1>Escalated support tickets</h1>{items}</section>")
 @app.errorhandler(404)
 def not_found(_e): return page("404","<section class='panel'><h1>404</h1><p>The requested helpdesk page could not be found.</p><a href='/'>Return home</a></section>"),404
