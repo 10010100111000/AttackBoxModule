@@ -8,13 +8,13 @@ level: hard
 lab: oouch
 ---
 
-Oouch Community Services 为社区成员提供账户管理和外部身份登录。成员可以注册账户、维护个人资料，并通过 Contact 功能向站点团队提交消息。
+你正在对 Oouch Community Services 开展一次 Web 应用安全测试。该平台由 Consumer 社区门户和 Authorization 身份授权服务组成，用户可以将外部身份关联到自己的社区账户。平台还提供 Contact 功能，供用户向站点管理员提交消息。
 
-请从公开的两个 Web 应用开始，检查账户关联与站点管理功能的访问边界，取得管理员专属资料区中的 Flag。
+请从公开服务入手，检查两个应用之间的 OAuth 账户关联流程，以及管理员处理用户提交内容时的访问行为。评估普通用户是否能够利用这些功能影响其他用户的账户，并尝试取得管理员专属区域的访问权限。
 
 **访问入口：** FTP（21/tcp）、Consumer（5000/tcp）和 Authorization（8000/tcp）。
 
-请在攻击机的 hosts 文件中将靶机 IP 映射到以下两个主机名：
+请在攻击机的 hosts 文件中将靶机 IP 分别映射到以下两个主机名：
 
 ```text
 <TARGET_IP> consumer.oouch.test auth.oouch.test
