@@ -11,19 +11,19 @@ lab: perfection
 Perfection 的评分服务由工作人员日常维护。请评估普通用户和系统管理员能访问的资料，分别提交 User Flag 和 Root Flag。
 
 ~~~quiz
-title: 取得普通 Linux 用户的 Flag
+title: 评分服务器的普通用户
 kind: flag
 prompt: |
-  取得普通用户的主机访问权限后，提交该用户的完整 Flag。
+  请提交 Perfection 主机上普通用户持有的完整 User Flag。
 answer: "TTP{p4n6d2f7k3m5qvta}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 取得系统管理员的 Flag
+title: 评分服务器的系统管理员
 kind: flag
 prompt: |
-  完成主机权限提升并取得系统管理员权限，提交 Root Flag。
+  请提交 Perfection 主机系统管理员持有的完整 Root Flag。
 answer: "TTP{c5r7h2m4w6k3nqpa}"
 match: trim
 ~~~

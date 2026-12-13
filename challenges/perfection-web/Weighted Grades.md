@@ -16,10 +16,10 @@ Perfection Learning Services 提供一个加权成绩计算工具，供学生整
 取得计算服务执行账户可访问的 User Flag。
 
 ~~~quiz
-title: 取得计算服务账户的 Flag
+title: 评分服务器的普通用户
 kind: flag
 prompt: |
-  找到计算服务执行账户可读取的完整 Flag，并提交答案。
+  请提交 Perfection 主机上普通用户持有的完整 User Flag。
 answer: "TTP{p4n6d2f7k3m5qvta}"
 match: trim
 ~~~
