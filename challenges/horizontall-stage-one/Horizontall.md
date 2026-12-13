@@ -33,10 +33,10 @@ match: trim
 完成本阶段评估后，提交取得的用户级 Flag。
 
 ~~~quiz
-title: 获取 Horizontall 用户账户的 Flag
+title: Horizontall 主机用户
 kind: flag
 prompt: |
-  提交本阶段取得的完整用户级 Flag。
+  请提交 Horizontall 服务器上普通用户持有的完整 User Flag。
 answer: "TTP{o7hj2vairvcsl52q}"
 match: trim
 ~~~
