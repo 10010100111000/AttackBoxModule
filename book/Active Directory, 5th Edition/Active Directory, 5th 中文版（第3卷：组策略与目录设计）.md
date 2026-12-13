@@ -412,7 +412,7 @@ Kbps-value = 32000 / Difference-in-milliseconds
 | 文件夹重定向（Folder Redirection） | 禁用 |
 | Internet Explorer Maintenance | 启用 |
 
-这些默认值来自 Microsoft《Windows Server 2003 Deployment Kit》的慢速链路处理说明。管理员可以针对支持相关设置的客户端扩展，配置是否允许其跨慢速网络连接处理策略。参见 [Microsoft Windows Server 2003 Deployment Kit：Designing a Managed Environment](https://www.worldcolleges.info/sites/default/files/Microsoft_Windows_Server_2003_Deployment_Kit_-_Designing_a_Managed_Environment.pdf) 中的 “Group Policy and Slow Links” 一节。
+这些默认值来自 Microsoft《Windows Server 2003 Deployment Kit》的慢速链路处理说明。管理员可以针对支持相关设置的客户端扩展，配置是否允许其跨慢速网络连接处理策略。参见 [Microsoft Download Center：Windows Server 2003 Deployment Kit—Designing a Managed Environment](https://www.microsoft.com/en-us/download/details.aspx?id=13750) 中的 “Group Policy and Slow Links” 一节。
 
 在现代 Windows 中，不能简单地认为慢速链路只处理安全设置和管理模板。每个 CSE 的实际行为取决于操作系统版本、扩展实现和相应策略。当前的“配置组策略慢速链路检测”（Configure Group Policy slow link detection）策略仍以 Kbps 为单位，默认阈值为 500 Kbps；当设置为 0 时，所有连接都视为快速连接。参见 [Microsoft：ADMX_GroupPolicy Policy CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-grouppolicy)。
 
