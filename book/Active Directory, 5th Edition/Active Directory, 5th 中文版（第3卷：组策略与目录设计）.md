@@ -965,7 +965,7 @@ GPP 由目标计算机上的客户端扩展（Client-Side Extension，CSE）负�
 
   需要注意，GPO 备份与域控制器系统状态备份不是同一种备份。GPO 的策略数据分布在 Active Directory 和 SYSVOL 中；GPO 的链接则保存在站点、域或 OU 对象上。单独备份并还原 GPO，不等于备份或恢复了这些容器上的链接关系。因此，生产环境的恢复方案还应保护目录服务、SYSVOL/DFSR 以及链接配置，并定期实际演练恢复过程。
 
-除了 GPMC 图形界面外，也可以使用 GroupPolicy PowerShell 模块进行批量备份和还原。备份目录必须预先创建；例如，`Backup-GPO -All -Domain contoso.com -Path C:\GPOBackup` 可以备份 contoso.com 域中的全部 GPO。若要批量还原，可运行 `Restore-GPO -All -Domain contoso.com -Path C:\GPOBackup`，它会将备份目录中对应的 GPO 还原到原始域，并使用每个 GPO 最近一次的备份。也可以通过 `-Name` 或 `-Guid` 选择单个 GPO，并通过 `-BackupId` 指定某一次备份。注意，`Restore-GPO` 要求目标域就是创建备份的原始域；若要把策略迁移到其他域，应使用 Copy 或 Import，而不是 Restore。旧版 GPMC 示例脚本（例如 `BackupAllGPOs.wsf` 和 `RestoreAllGPOs.wsf`）属于历史自动化方式；在当前 Windows Server 环境中，优先使用受支持的 GroupPolicy cmdlet。参见 [Backup-GPO](https://learn.microsoft.com/en-us/powershell/module/grouppolicy/backup-gpo) 和 [Restore-GPO](https://learn.microsoft.com/en-us/powershell/module/grouppolicy/restore-gpo)。
+除了 GPMC 图形界面外，也可以使用 GroupPolicy PowerShell 模块进行批量备份和还原。备份目录必须预先创建；例如，`Backup-GPO -All -Domain contoso.com -Path C:\GPOBackup` 可以备份 contoso.com 域中的全部 GPO。若要批量还原原域中仍存在、且备份目录中有对应备份的 GPO，可运行 `Restore-GPO -All -Domain contoso.com -Path C:\GPOBackup`；它会使用每个 GPO 最近一次的备份。若 GPO 已被删除，应通过 GPMC 的“管理备份”（Manage Backups）恢复已删除对象，而不要假设 `Restore-GPO -All` 会自动重建所有已删除的 GPO。也可以通过 `-Name` 或 `-Guid` 选择单个 GPO，并通过 `-BackupId` 指定某一次备份。注意，`Restore-GPO` 要求目标域就是创建备份的原始域；若要把策略迁移到其他域，应使用 Copy 或 Import，而不是 Restore。旧版 GPMC 示例脚本（例如 `BackupAllGPOs.wsf` 和 `RestoreAllGPOs.wsf`）属于历史自动化方式；在当前 Windows Server 环境中，优先使用受支持的 GroupPolicy cmdlet。参见 [Backup-GPO](https://learn.microsoft.com/en-us/powershell/module/grouppolicy/backup-gpo) 和 [Restore-GPO](https://learn.microsoft.com/en-us/powershell/module/grouppolicy/restore-gpo)。
 
 跨域迁移时，需要区分“复制 GPO”和“导入设置”：
 
