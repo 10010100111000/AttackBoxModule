@@ -849,7 +849,9 @@ GPMC 是满足您所有组策略对象( Group Policy Object ,GPO )管理需求�
 
 
 
-> **注意**：有关修改默认 GPO 权限的信息，请参阅 Microsoft 知识库文章 321476，网址为 http://support.microsoft.com/kb/321476。
+> **注意**：有关修改默认 GPO 权限的信息，请参阅 [Microsoft 知识库文章 321476：How to change the default permissions on GPOs](https://support.microsoft.com/help/321476)。
+
+> **补充说明**：该文章讨论的是修改架构中 `groupPolicyContainer` 类的 `defaultSecurityDescriptor` 属性。此类修改会影响之后新建的 GPO 默认 ACL，不会自动更新现有 GPO 的安全描述符；现有 GPO 仍需通过 GPMC 或受控脚本单独调整。修改架构默认安全描述符属于林级架构变更，应先在测试环境验证，并确认变更已复制到相关域控制器。
 
 如果组策略创建者所有者( Group Policy Creator Owners )的成员创建了 GPO，该用户将被设置为该 GPO 的创建者所有者( Creator Owner )[3]，并可继续管理该 GPO。即使该用户被从所有授予 GPO 管理权限的组中移除，GPO 的创建者所有者仍可管理该 GPO。
 
