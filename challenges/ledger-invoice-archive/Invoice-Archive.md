@@ -12,10 +12,10 @@ Ledger 的卖家可以查阅自己的发票。财务团队接到反馈，有些�
 **访问入口**　目标主机的 HTTP 服务（端口 8000）。
 
 ~~~quiz
-title: 财务发票
+title: 财务发票档案
 kind: flag
 prompt: |
-  提交财务发票对应的完整 Flag。
+  请提交 Ledger 财务发票档案中保存的完整 Flag。
 answer: "TTP{owjzi6bww373wfuq}"
 match: trim
 ~~~
