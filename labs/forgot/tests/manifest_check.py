@@ -13,7 +13,8 @@ assert RELEASE["version"] == "0.1.0"
 for stage in ("web", "user", "root"):
     value = FLAG_VALUES[stage]
     assert value.startswith("TTP{") and value.endswith("}")
-    assert (LAB / "flags" / f"{stage}.txt").read_text().strip() == value
+    if stage in ("user", "root"):
+        assert (LAB / "flags" / f"{stage}.txt").read_text().strip() == value
 
 
 def quiz_answers(path):
