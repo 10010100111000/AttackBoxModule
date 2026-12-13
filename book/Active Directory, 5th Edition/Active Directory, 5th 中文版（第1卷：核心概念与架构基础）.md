@@ -550,7 +550,7 @@ w32tm /resync /rediscover /nowait
 | Windows Server 2016 | 支持 | 支持 | 不支持 |
 | Windows Server 2012 R2 | 支持 | 不支持 | 不支持 |
 
-Windows Server 2019 和 Windows Server 2022 使用 Windows Server 2016 功能级别。Windows Server 2025 功能级别只支持 Windows Server 2025 DC；Windows Server 2016 功能级别则支持 Windows Server 2016、2019、2022 和 2025 DC。Windows Server 2025 DC 只能加入功能级别至少为 Windows Server 2016 的现有域。新建 AD DS 林或 AD LDS 配置集时，最低功能级别也为 Windows Server 2016。域功能级别可以高于林功能级别，但不能低于林功能级别。
+Windows Server 2019 和 Windows Server 2022 使用 Windows Server 2016 功能级别。Windows Server 2025 功能级别只支持 Windows Server 2025 DC；Windows Server 2016 功能级别则支持 Windows Server 2016、2019、2022 和 2025 DC。要将 Windows Server 2025 DC 提升到现有林中，域功能级别和林功能级别都必须至少达到 Windows Server 2016。新建 AD DS 林或 AD LDS 配置集时，最低功能级别也为 Windows Server 2016。域功能级别可以高于林功能级别，但不能低于林功能级别。
 
 参考：[Microsoft：Active Directory Domain Services Functional Levels](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/active-directory-functional-levels)、[Raise Domain and Forest Functional Levels](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/raise-domain-forest-functional-levels)、[MS-ADTS：DC Functional Level Values](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/8f0d9838-d9f2-44b8-b018-b41b62c0580c)。
 
