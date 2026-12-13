@@ -9,11 +9,9 @@ lab: overgraph
 
 # 媒体处理
 
-OverGraph 已经为新员工预留了账户，入职手续却还没有办完。运营团队在等一份迟迟没有出现在工作区里的审核记录。
+OverGraph 的运营人员在工作区提交媒体素材，等待系统处理。一份素材迟迟没有处理完，请查明这份任务的处理情况。
 
-访问入口为 `http://graph.trytopwn.test/`。请在本机 `hosts` 文件中将以下域名映射到靶机 IP。
-
-`graph.trytopwn.test`、`internal.graph.trytopwn.test`、`internal-api.graph.trytopwn.test`
+请在 `hosts` 中将 `internal.graph.trytopwn.test` 和 `internal-api.graph.trytopwn.test` 指向靶机 IP，然后打开 `http://internal.graph.trytopwn.test/`。
 
 ~~~quiz
 title: 入职消息

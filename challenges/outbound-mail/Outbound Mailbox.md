@@ -11,7 +11,7 @@ lab: outbound
 
 Outbound 的员工通过网页邮箱处理日常往来。邮件里既有同事间的工作交接，也有发给支持团队的请求。
 
-访问入口为 `http://mail.outbound.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
+请在 `hosts` 中将 `mail.outbound.test` 指向靶机 IP，然后打开 `http://mail.outbound.test/`。
 
 ~~~quiz
 title: 邮件审计记录

@@ -12,7 +12,7 @@ lab: conversor
 
 Conversor 把 XML 格式的扫描结果整理成便于阅读的 HTML 报告。用户可以上传自己的样式表，决定报告的版式。
 
-访问入口为 `http://<靶机IP>/`。
+网站使用 HTTP，端口为 `80`。
 
 ```quiz
 title: 报告转换账户

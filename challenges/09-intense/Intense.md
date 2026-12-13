@@ -8,6 +8,8 @@ lab: intense
 
 Intense 的留言板允许访客登录、发布短消息。网站还提供一份应用源码，供读者了解留言板的工作方式。
 
+网站使用 HTTP，端口为 `8080`。
+
 ```quiz
 title: 社区管理区
 kind: flag

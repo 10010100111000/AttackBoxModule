@@ -10,11 +10,9 @@ lab: overgraph
 
 # 入职登记
 
-OverGraph 已经为新员工预留了账户，入职手续却还没有办完。运营团队在等一份迟迟没有出现在工作区里的审核记录。
+OverGraph 为新员工预留了账户。入职时，员工需要完成登记，才能进入工作区。请核对登记流程如何确认账户归属。
 
-访问入口为 `http://graph.trytopwn.test/`。请在本机 `hosts` 文件中将以下域名映射到靶机 IP。
-
-`graph.trytopwn.test`、`internal.graph.trytopwn.test`、`internal-api.graph.trytopwn.test`
+请在 `hosts` 中将 `internal.graph.trytopwn.test` 和 `internal-api.graph.trytopwn.test` 指向靶机 IP，然后打开 `http://internal.graph.trytopwn.test/`。
 
 ~~~quiz
 title: 入职消息

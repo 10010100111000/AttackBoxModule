@@ -11,7 +11,7 @@ lab: titanic
 
 Titanic Ocean Lines 在官网介绍船舱和航程。旅客选好舱位、填完乘客资料后，就能下载自己的船票。
 
-访问入口为 `http://titanic.trytopwn.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
+网站使用 HTTP，端口为 `80`。
 
 ~~~quiz
 title: 预订档案

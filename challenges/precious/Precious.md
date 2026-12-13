@@ -8,6 +8,8 @@ lab: precious
 
 想把网页留作离线资料时，可以把网址交给 Precious。它会生成一份 PDF，供你打开或下载。
 
+网站使用 HTTP，端口为 `8080`。
+
 ```quiz
 title: 网页转换账户
 kind: flag

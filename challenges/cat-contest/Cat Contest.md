@@ -12,7 +12,7 @@ lab: cat
 
 The Best Cat Competition 正在征集猫咪照片。会员提交作品后，评委会从投稿中选出入围选手。
 
-访问入口为 `http://<靶机IP>/`。
+网站使用 HTTP，端口为 `80`。
 
 ~~~quiz
 title: 比赛网站的服务器文件

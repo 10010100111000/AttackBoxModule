@@ -11,7 +11,7 @@ lab: usage
 
 Daily Blogs 的读者可以申请找回账户，编辑则在后台维护自己的个人资料和博客内容。
 
-访问入口为 `http://usage.trytopwn.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
+请在 `hosts` 中将 `usage.trytopwn.test` 指向靶机 IP，然后打开 `http://usage.trytopwn.test/`。
 
 ```quiz
 title: 博客服务账户

@@ -8,6 +8,8 @@ lab: htb-headless
 
 Headless 的新网站还在建设中，联系表单已经开放。支持团队通过后台查看访客反馈和站点运行情况。
 
+网站使用 HTTP，端口为 `5000`。
+
 ~~~quiz
 title: 主机普通用户
 kind: flag

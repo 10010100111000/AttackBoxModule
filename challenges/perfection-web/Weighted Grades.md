@@ -11,7 +11,7 @@ lab: perfection
 
 Perfection 为学生提供加权成绩计算器。填好各科成绩和对应权重后，页面会显示计算结果。
 
-访问入口为 `http://<靶机IP>/`。
+网站使用 HTTP，端口为 `80`。
 
 ~~~quiz
 title: 主机普通用户

@@ -11,7 +11,7 @@ lab: hacknet
 
 HackNet 的成员可以发布动态、浏览其他人的主页，也可以给感兴趣的帖子点赞。
 
-访问入口为 `http://hacknet.trytopwn.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
+请在 `hosts` 中将 `hacknet.trytopwn.test` 指向靶机 IP，然后打开 `http://hacknet.trytopwn.test/`。
 
 ~~~quiz
 title: 社区成员资料

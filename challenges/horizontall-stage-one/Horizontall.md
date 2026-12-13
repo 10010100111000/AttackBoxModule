@@ -12,7 +12,7 @@ lab: horizontall
 
 Horizontall 在官网展示团队提供的数字服务和客户评价。访客可以浏览项目介绍，联系团队洽谈合作。
 
-访问入口为 `http://<靶机IP>/`。
+网站使用 HTTP，端口为 `80`。
 
 ~~~quiz
 title: 识别公开评价数据的来源

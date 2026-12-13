@@ -8,7 +8,7 @@ lab: forge
 
 Forge 是一个社区图库。投稿时，你可以从电脑选择一张照片，也可以直接填入图片的网址。
 
-访问入口为 `http://forge.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
+网站使用 HTTP，端口为 `80`。
 
 ~~~quiz
 title: 内部文件

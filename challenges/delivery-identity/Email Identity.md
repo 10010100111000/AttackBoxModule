@@ -11,9 +11,7 @@ lab: delivery
 
 客户提交工单后，凭工单信息就能查询进度。Delivery 的支持人员会在团队频道里讨论处理方案，再向客户回复。
 
-访问入口为 `http://delivery.trytopwn.test/`。请在本机 `hosts` 文件中将以下域名映射到靶机 IP。
-
-`delivery.trytopwn.test`、`helpdesk.delivery.trytopwn.test`
+网站使用 HTTP，端口为 `80`。
 
 ~~~quiz
 title: 内部频道消息

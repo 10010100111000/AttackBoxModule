@@ -11,7 +11,7 @@ lab: facts
 
 Facts 是一个分享趣味知识的网站。读者可以浏览文章、注册账户和编辑个人资料。编辑负责整理文章，管理站点内容。
 
-访问入口为 `http://facts.trytopwn.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
+网站使用 HTTP，端口为 `80`。
 
 ~~~quiz
 title: 内容管理后台

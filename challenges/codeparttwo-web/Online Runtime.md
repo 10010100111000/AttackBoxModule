@@ -11,7 +11,7 @@ lab: codeparttwo
 
 CodePartTwo 是一个在线 JavaScript 编辑器。开发者可以把代码片段保存在自己的工作区，下次登录时接着编辑。
 
-访问入口为 `http://<靶机IP>:8000/`。
+网站使用 HTTP，端口为 `8000`。
 
 ~~~quiz
 title: 代码运行账户

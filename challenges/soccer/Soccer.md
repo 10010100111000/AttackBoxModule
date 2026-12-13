@@ -12,7 +12,7 @@ lab: soccer
 
 City League 的新赛季就要开始了。球迷可以在官网了解赛事、注册支持者账户，或查询手中球票是否有效。
 
-访问入口为 `http://soccer.trytopwn.test:8080/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
+网站使用 HTTP，端口为 `8080`。
 
 ```quiz
 title: 票务账户记录

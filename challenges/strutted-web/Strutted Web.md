@@ -14,7 +14,7 @@ lab: strutted
 
 设计师把产品预览图上传到 Strutted，就能看到图片和分享按钮。把链接发给同事，对方也能查看这张图。
 
-访问入口为 `http://strutted.trytopwn.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
+网站使用 HTTP，端口为 `80`。
 
 ~~~quiz
 title: 网站服务账户

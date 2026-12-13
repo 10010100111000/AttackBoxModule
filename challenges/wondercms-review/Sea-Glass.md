@@ -8,6 +8,8 @@ lab: wondercms-xss
 
 Northbound Press 是一家独立出版网站。除了阅读文章，读者还可以把值得推荐的网站发给编辑。
 
+网站使用 HTTP，端口为 `8080`。
+
 ```quiz
 title: 编辑工作区
 kind: flag

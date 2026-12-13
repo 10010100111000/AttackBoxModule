@@ -12,7 +12,7 @@ lab: health
 
 运维人员用 Health Monitoring Tool 检查网站是否正常。配置好 Webhook 后，每次检查的结果就会发到指定的通知地址。
 
-访问入口为 `http://health.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
+网站使用 HTTP，端口为 `80`。
 
 ~~~quiz
 title: 内部应用的账户资料

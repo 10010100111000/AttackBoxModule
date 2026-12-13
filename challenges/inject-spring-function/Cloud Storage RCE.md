@@ -8,6 +8,8 @@ lab: inject
 
 Zodd Cloud 让用户上传和分享图片。上传完成后，网站会提供一个链接，方便用户再次查看图片。
 
+网站使用 HTTP，端口为 `8080`。
+
 ```quiz
 title: 图片服务账户
 kind: flag

@@ -11,7 +11,7 @@ lab: cursed-stale-policy
 
 开发者用 CSP Analyser 检查网页的内容安全策略。网站提供策略说明和测试区，方便开发者对照查看效果。
 
-访问入口为 `http://<靶机IP>:8000/`。
+网站使用 HTTP，端口为 `8000`。
 
 ~~~quiz
 title: 识别脚本策略指令

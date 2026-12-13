@@ -12,7 +12,7 @@ lab: environment
 
 环保组织在官网介绍近期倡议。访客可以订阅消息，会员则有自己的登录入口。
 
-访问入口为 `http://environment.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
+网站使用 HTTP，端口为 `80`。
 
 ~~~quiz
 title: 网站服务账户

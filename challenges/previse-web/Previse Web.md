@@ -13,7 +13,7 @@ lab: previse
 
 Previse 供团队成员共享文件。成员登录后可以查看文件列表、上传资料，管理员还可以查看使用记录。
 
-访问入口为 `http://previse.trytopwn.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
+网站使用 HTTP，端口为 `80`。
 
 ~~~quiz
 title: "HTTP 响应状态"

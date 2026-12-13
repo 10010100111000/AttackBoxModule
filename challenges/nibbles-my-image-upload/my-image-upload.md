@@ -11,7 +11,7 @@ lab: nibbles
 
 打开 Nibbles，最先看到的只有一句问候。站长还在这台服务器上维护着自己的小博客。
 
-访问入口为 `http://<靶机IP>/`。
+网站使用 HTTP，端口为 `80`。
 
 ~~~quiz
 title: 确认 CMS 版本

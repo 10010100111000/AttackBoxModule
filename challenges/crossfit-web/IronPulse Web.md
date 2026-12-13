@@ -13,7 +13,7 @@ lab: crossfit
 
 IronPulse 通过官网介绍健身课程，接收访客咨询。会员和工作人员还会用它处理日常训练事务。
 
-访问入口为 `http://gym.trytopwn.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
+网站使用 HTTP，端口为 `80`。
 
 ~~~quiz
 title: 网站服务账户

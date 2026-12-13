@@ -12,7 +12,7 @@ lab: caption
 
 Caption Networks 为客户维护防火墙和路由器。工程师通过工作台查看设备记录，跟进客户提交的问题。
 
-访问入口为 `http://caption.ttp/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
+请在 `hosts` 中将 `caption.ttp` 指向靶机 IP，然后打开 `http://caption.ttp/`。
 
 ~~~quiz
 title: 运维账户

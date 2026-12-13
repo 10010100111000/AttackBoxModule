@@ -14,7 +14,7 @@ lab: goodgames
 
 GoodGames 把游戏资讯和玩家社区放在同一个门户里。会员可以登录、参与讨论，也可以更新自己的资料。
 
-访问入口为 `http://goodgames.trytopwn.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
+网站使用 HTTP，端口为 `5000`。
 
 ~~~quiz
 title: 确认登录请求路径
