@@ -17,7 +17,7 @@ lab: cursed-stale-policy
 title: 脚本来源策略
 kind: question
 prompt: |
-  测试页的 CSP 中，哪条指令规定了允许加载脚本的来源？只填指令名。
+  在 CSP Analyser 的指令说明中，哪条通用指令规定 JavaScript 的有效来源？请填写不带元素或属性限定后缀的指令名。
 answer: "script-src"
 hint: |
   先区分适用于多种资源的默认指令和只针对脚本的指令。
@@ -25,13 +25,13 @@ match: ignore-case
 ~~~
 
 ~~~quiz
-title: 内联脚本的授权
+title: 脚本标签的授权属性
 kind: question
 prompt: |
-  测试页通过一个随机值授权内联脚本。脚本标签上保存这个值的 HTML 属性叫什么？
+  首页加载 JavaScript 模块的脚本标签上，哪个 HTML 属性保存了 CSP 授权值？只填属性名。
 answer: "nonce"
 hint: |
-  请填写属性名，不要复制每次响应中的随机值。
+  请区分模块文件的地址、脚本类型和用于授权的属性。
 match: ignore-case
 ~~~
 

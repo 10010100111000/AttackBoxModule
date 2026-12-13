@@ -12,8 +12,8 @@ assert (root / "flags/root.txt").read_text().strip() == expected["root"]
 full_challenge = repo / "challenges/variatype/VariaType.md"
 full_text = full_challenge.read_text()
 assert "category: Linux Privilege Escalation" in full_text
-assert full_text.count("title: 获取字体处理操作员的 Flag") == 1
-assert full_text.count("title: 获取系统管理员的 Flag") == 1
+assert full_text.count("title: 字体处理操作员") == 1
+assert full_text.count("title: 最终提交 · Linux root 账户") == 1
 for value in expected.values():
     assert full_text.count(value) == 1
 

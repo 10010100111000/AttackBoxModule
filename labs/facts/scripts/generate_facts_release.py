@@ -69,11 +69,11 @@ def main() -> None:
         },
         "web": {
             "flags": [flags["cms_admin"], flags["user"]],
-            "questions": ["role", "S3", "internal", "trivia"],
+            "questions": ["role", "S3", "internal"],
         },
         "linux": {
             "flags": [flags["cms_admin"], flags["user"], flags["root"]],
-            "questions": ["other", "/usr/bin/facter", "custom facts"],
+            "questions": ["other", "/usr/bin/facter"],
         },
     }
     for name, path in CHALLENGES.items():

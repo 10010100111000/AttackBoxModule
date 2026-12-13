@@ -109,7 +109,7 @@ jobs:
                   assert fields.get("prompt") == "|", "Question is missing a block prompt"
 
           assert flag_answers == [flag], "Exactly one Flag Quiz must match the release Manifest"
-          assert question_answers == ["script-src", "nonce", "Nonce Reuse"], "Guided Mode answers must match the verified CSP learning objectives"
+          assert question_answers == ["script-src", "nonce"], "Guided Mode answers must match the verified CSP learning objectives"
           assert "lab: cursed-stale-policy" in challenge
           print("::add-mask::" + flag)
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:

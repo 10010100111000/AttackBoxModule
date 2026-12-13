@@ -62,9 +62,9 @@ jobs:
           linux = quizzes(root / "challenges/facts-linux/QuietLedger.md")
           assert [a for k, a in cms if k == "flag"] == [flags["cms_admin"]]
           assert [a for k, a in web if k == "flag"] == [flags["cms_admin"], flags["user"]]
-          assert [a for k, a in web if k == "question"] == ["role", "S3", "internal", "trivia"]
+          assert [a for k, a in web if k == "question"] == ["role", "S3", "internal"]
           assert [a for k, a in linux if k == "flag"] == [flags["cms_admin"], flags["user"], flags["root"]]
-          assert [a for k, a in linux if k == "question"] == ["other", "/usr/bin/facter", "custom facts"]
+          assert [a for k, a in linux if k == "question"] == ["other", "/usr/bin/facter"]
           for value in flags.values():
               print(f"::add-mask::{value}")
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as output:

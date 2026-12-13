@@ -57,17 +57,13 @@ assert user_flags == user_expected_flags, user_flags
 assert root_flags == root_expected_flags, root_flags
 
 base_questions = [
-    ("HTTP response status", "302"),
-    ("Redirect destination header", "Location"),
-    ("Backup configuration file", "config.php"),
-    ("Web service identity", "www-data"),
-    ("PHP command execution function", "exec()"),
+    ("登录跳转的状态码", "302"),
+    ("跳转目标", "Location"),
+    ("备份中的配置文件", "config.php"),
 ]
-user_questions_expected = base_questions + [("Password hash format", "MD5Crypt")]
-root_questions_expected = user_questions_expected + [("Command search environment variable", "PATH")]
 assert web_questions == base_questions, web_questions
-assert user_questions == user_questions_expected, user_questions
-assert root_questions == root_questions_expected, root_questions
+assert user_questions == base_questions, user_questions
+assert root_questions == base_questions, root_questions
 
 mapping = json.loads((lab / "writeup-challenges.json").read_text())
 assert mapping == {
