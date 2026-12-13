@@ -13,7 +13,7 @@ lab: era
 请按归档资料、平台管理区、部署资料、普通用户和系统管理员五个目标分别提交 Flag。
 
 ~~~quiz
-title: Archive Access Flag
+title: 工作室的归档材料
 kind: flag
 prompt: |
   提交文件平台归档材料中的完整 Archive Flag。
@@ -24,7 +24,7 @@ hint: 比较文件展示的业务范围与实际可访问范围。
 
 
 ~~~quiz
-title: Identity Recovery Flag
+title: 文件平台管理区
 kind: flag
 prompt: |
   提交文件平台管理员业务区域中的完整 Identity Flag。
@@ -35,7 +35,7 @@ hint: 观察账户维护操作与身份之间的关联。
 
 
 ~~~quiz
-title: Credential Discovery Flag
+title: 文件传输服务的部署资料
 kind: flag
 prompt: |
   提交文件传输服务部署资料中的完整 FTP Flag。
@@ -46,7 +46,7 @@ hint: 比较不同业务服务的账户使用范围。
 
 
 ~~~quiz
-title: Local Access Flag
+title: 工作室的主机用户
 kind: flag
 prompt: |
   提交主机普通系统用户持有的完整 User Flag。
@@ -57,7 +57,7 @@ hint: 留意文件平台功能和主机访问之间的关系。
 
 
 ~~~quiz
-title: Signature Audit Flag
+title: 工作室的系统管理员
 kind: flag
 prompt: |
   提交主机系统管理员持有的完整 Root Flag。

@@ -12,7 +12,7 @@ lab: era
 将平台分配的目标 IP 映射到本地实验域名 `era.test` 和 `file.era.test`。公开网站入口为 `http://era.test/`。
 
 ~~~quiz
-title: Archive Access Flag
+title: 工作室的归档材料
 kind: flag
 prompt: |
   提交文件平台归档材料中的完整 Archive Flag。

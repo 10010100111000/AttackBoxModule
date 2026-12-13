@@ -10,7 +10,7 @@ lab: era
 设计人员日常使用文件平台协作，运维人员负责管理主机。请核对普通系统账户的访问范围，提交 User Flag。
 
 ~~~quiz
-title: Local Access Flag
+title: 工作室的主机用户
 kind: flag
 prompt: |
   提交主机普通系统用户持有的完整 User Flag。

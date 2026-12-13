@@ -10,7 +10,7 @@ lab: era
 设计工作室在发布前要核验交付文件的签名。请核对该流程涉及的系统权限，提交管理员的 Root Flag。
 
 ~~~quiz
-title: Signature Audit Flag
+title: 工作室的系统管理员
 kind: flag
 prompt: |
   提交主机系统管理员持有的完整 Root Flag。

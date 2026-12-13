@@ -10,7 +10,7 @@ lab: era
 工作室通过文件传输服务保存部署资料。请核对这些资料的访问权限，提交其中的 FTP Flag。
 
 ~~~quiz
-title: Credential Discovery Flag
+title: 文件传输服务的部署资料
 kind: flag
 prompt: |
   提交文件传输服务部署资料中的完整 FTP Flag。
