@@ -214,9 +214,9 @@ Paul 登录计算机时，首先处理其所在站点的 GPO，然后处理 *myc
 
 之后，用户登录时，系统会以相同的顺序处理适用于用户的 GPO；这一阶段会应用用户配置，而忽略计算机配置。[2]
 
-> **警告**：有几类策略只能通过链接到域的 GPO 设置。这些策略会影响域用户账户本身，例如 Kerberos 策略、账户锁定策略、密码有效期和密码复杂性策略。无论如何调整 OU 层次结构，都不能通过 OU 级别的 GPO 为不同 OU 中的域用户设置不同的域密码和锁定策略。在 OU 级别配置这些设置，只会影响应用该策略的计算机上的本地用户账户。
+> **警告**：域账户的密码策略、账户锁定策略和 Kerberos 策略属于域级账户策略，必须通过链接到域根的 GPO 统一定义，不能仅靠 OU 层次结构为不同 OU 中的域用户配置不同的域密码或锁定策略。将密码策略或账户锁定策略配置在 OU 级别的 GPO 中，只会影响该 OU 内计算机的本地账户；Kerberos 策略不适用于本地 SAM 账户，因为本地账户并不使用 Kerberos 进行身份验证。
 
-如果需要将不同的密码或账户锁定策略应用于不同用户群组，请参阅第 12 章，其中将介绍细粒度密码策略。
+如果需要为不同用户群组设置不同的域密码或账户锁定要求，应使用细粒度密码策略（Fine-Grained Password Policy，FGPP），通过密码设置对象（Password Settings Object，PSO）将策略应用于用户或全局安全组，而不是直接应用于 OU。第 12 章将详细介绍这一机制。参见 [Microsoft Learn：Account Policies](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/account-policies) 和 [Group Policy Settings Used in Windows Authentication](https://learn.microsoft.com/en-us/windows-server/security/windows-authentication/group-policy-settings-used-in-windows-authentication)。
 
 #### 组织单位中的标准 GPO 继承规则
 
@@ -906,7 +906,9 @@ GPMC 是满足您所有组策略对象( Group Policy Object ,GPO )管理需求�
 
 一直以来，在 Active Directory 中高效管理组策略对象( Group Policy Object ,GPO)的障碍之一就是缺乏脚本支持。组策略管理控制台( Group Policy Management Console ,GPMC)通过基于 COM 的对象提供了大量脚本编写功能，这些对象可以从 VB 脚本、PowerShell 等中访问。Windows Server 2008 R2 引入了许多可用于组策略的 PowerShell cmdlet，而 Windows Server 2012 则进一步扩展了这一选择。
 
-早期 GPMC 版本曾提供一组示例脚本，主要用于演示如何调用 GPMC 的脚本接口；这些脚本适合作为历史参考。现代自动化可优先使用 RSAT 附带的 GroupPolicy PowerShell 模块，例如 `Get-GPO`、`Get-GPOReport`、`Get-GPPermission`、`Backup-GPO`、`Restore-GPO` 和 `Copy-GPO`。需要注意，GPMC 的脚本接口和 PowerShell cmdlet 可以管理 GPO 对象、链接、权限、备份及报告，但不能通过这些接口直接编辑每一项管理模板策略值。参见 [Microsoft：GroupPolicy Module](https://learn.microsoft.com/en-us/powershell/module/grouppolicy/)。
+早期 GPMC 版本曾提供一组示例脚本，主要用于演示如何调用 GPMC 的脚本接口；这些脚本适合作为历史参考。现代自动化可优先使用 RSAT 附带的 GroupPolicy PowerShell 模块，例如 `Get-GPO`、`Get-GPOReport`、`Get-GPPermission`、`Backup-GPO`、`Restore-GPO` 和 `Copy-GPO`。
+
+需要区分 GPMC 的 COM 脚本接口与 GroupPolicy PowerShell 模块：前者主要用于自动化 GPO 的创建、链接、权限、备份和报告等管理操作，并不提供逐项编辑策略设置的通用接口；后者除管理 GPO 对象外，还提供 `Get-GPRegistryValue`、`Set-GPRegistryValue` 等 cmdlet，用于读取和配置基于注册表的策略设置，并提供 `Get/Set/Remove-GPPrefRegistryValue` 管理注册表首选项。它们不能替代所有客户端扩展（Client-Side Extension，CSE）的专用配置接口，例如 Windows Defender Firewall 和 Restricted Groups 的完整配置。参见 [Microsoft Learn：GroupPolicy Module](https://learn.microsoft.com/en-us/powershell/module/grouppolicy/?view=windowsserver2025-ps) 和 [Group Policy Management Console](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-management-console)。
 
 以下是可以通过 GPMC 对象使用脚本执行的部分任务列表：
 
@@ -922,7 +924,7 @@ GPMC 是满足您所有组策略对象( Group Policy Object ,GPO )管理需求�
 - 还原 GPO。
 - 为 GPO 生成 RSoP 报告。
 
-Windows Server 2008 R2 和 Windows Server 2012 附带的 PowerShell cmdlet 使您能够通过脚本创建和管理 GPO，以及报告和编写通过管理模板设置的设置。您无法编写通过客户端扩展设置的设置，例如 Windows 防火墙或受限组。表 11-5 列出了用于组策略的 PowerShell cmdlet 及其用途。
+当前 Windows Server 和安装了远程服务器管理工具（Remote Server Administration Tools，RSAT）的 Windows 客户端均可使用 GroupPolicy 模块。该模块支持创建和管理 GPO、链接、权限、备份与报告，也能读取和修改基于注册表的策略设置及注册表首选项。对于 Windows Defender Firewall、Restricted Groups 等其他客户端扩展，不能假设这些 cmdlet 提供了完整的设置编辑能力。表 11-5 汇总了该模块的主要 cmdlet。
 
 
 
@@ -930,37 +932,34 @@ Windows Server 2008 R2 和 Windows Server 2012 附带的 PowerShell cmdlet 使�
 
 | PowerShell cmdlet | 用途 |
 | ---------------------------- | ------------------------------------------------------------ |
-| *Backup-GPO* | 将组策略对象( Group Policy Object ,GPO)或域( Domain )中的所有 GPO 导出到本地文件系统。 |
-| *Block-GPInheritance* | 将组织单位( Organizational Unit ,OU)配置为不继承组策略( Group Policy )设置。 |
-| *Copy-GPO* | 使用新名称复制 GPO。此 cmdlet 还可用于跨域复制 GPO。 |
-| *Get-GPInheritance* | 显示 OU 的组策略继承设置。 |
-| *Get-GPO* | 显示有关组策略对象的信息。 |
-| *Get-GPOReport* | 生成 HTML 或 XML 格式的报告，详细说明 GPO 的内容。 |
-| *Get-GPPermission* | 列出 GPO 上访问控制列表( Access Control List ,ACL)中的权限条目。 |
-| *Get-GPPermissions* | 列出 GPO 上指定的权限（例如，用于安全筛选或编辑委派）。 |
-| *Get-GPPrefRegistryValue* | 显示 GPO 中指定的组策略首选项( Group Policy Preferences ,GPP)注册表设置。 |
-| *Get-GPRegistryValue* | 显示基于注册表的组策略设置。实际上，这等同于 GPO 中管理模板( Administrative Templates )部分的所有设置。 |
-| *Get-GPResultantSetOfPolicy* | 运行策略结果集( Resultant Set of Policy ,RSoP)，并显示用户和/或计算机的结果。 |
-| *Get-GPStarterGPO* | 显示有关起始 GPO( Starter GPO )的信息。 |
-| *Import-GPO* | 将一个或多个已导出的 GPO 从文件系统导入到现有 GPO 中。这些已导出的 GPO 可通过 *Backup-GPO* cmdlet 或组策略管理控制台( Group Policy Management Console ,GPMC)中相应的“备份”选项创建。 |
-| *Invoke-GPUpdate* | 在本地计算机上或远程目标计算机上刷新组策略。 |
-| *New-GPLink* | 将组策略链接到 OU、域或站点( Site )。 |
-| *New-GPO* | 创建新 GPO。 |
-| *New-GPStarterGPO* | 创建新的起始 GPO。 |
-| *Remove-GPLink* | 从 OU、域或站点中删除组策略链接。 |
-| *Remove-GPO* | 从 Active Directory 中删除 GPO。 |
-| Remove-GPPrefRegistryValue | 从 GPO 中删除一个或多个组策略首选项注册表设置。 |
-| *Remove-GPRegistryValue* | 从组策略中删除一个或多个注册表设置。实际上，这等同于 GPO 中管理模板部分中的任何设置。 |
-| *Rename-GPO* | 在 Active Directory 中重命名 GPO。 |
-| *Restore-GPO* | 还原使用 *Backup-GPO* 备份的一个或多个 GPO。 |
-| *Set-GPInheritance* | 切换 OU 的组策略继承设置。 |
-| *Set-GPLink* | 修改 OU、域或站点上组策略链接的链接顺序（优先级）、“强制”标志或链接状态（启用/禁用）。 |
-| *Set-GPPermission* | 修改 GPO 上的权限（例如，用于安全筛选或编辑委派）。 |
-| *Set-GPPermissions* | 修改 GPO 上指定的权限（例如，用于安全筛选或编辑委派）。 |
-| *Set-GPPrefRegistryValue* | 修改 GPO 中的一个或多个组策略首选项注册表设置。 |
-| *Set-GPRegistryValue* | 修改组策略中的一个或多个注册表设置。实际上，这等同于 GPO 中管理模板部分中的任何设置。 |
+| `Backup-GPO` | 将一个 GPO 或指定域中的所有 GPO 备份到文件系统。 |
+| `Copy-GPO` | 复制 GPO；可将源域中的 GPO 复制到目标域。 |
+| `Get-GPInheritance` | 获取指定域或 OU 的组策略继承信息。 |
+| `Get-GPO` | 获取指定 GPO，或获取域中的 GPO。 |
+| `Get-GPOReport` | 生成指定 GPO 或域中 GPO 的 HTML 或 XML 报告。 |
+| `Get-GPPermission` | 查询一个或多个安全主体在指定 GPO 上的权限级别。 |
+| `Get-GPPrefRegistryValue` | 获取 GPO 中计算机配置或用户配置下的注册表首选项。 |
+| `Get-GPRegistryValue` | 获取 GPO 中计算机配置或用户配置下的基于注册表的策略设置。 |
+| `Get-GPResultantSetOfPolicy` | 获取指定用户、计算机或两者的策略结果集（Resultant Set of Policy，RSoP）信息，并将结果写入文件。 |
+| `Get-GPStarterGPO` | 获取指定的起始 GPO，或获取域中的起始 GPO。 |
+| `Import-GPO` | 将备份 GPO 中的策略设置导入指定的 GPO。 |
+| `Invoke-GPUpdate` | 为指定计算机安排组策略刷新，可用于远程触发刷新。 |
+| `New-GPLink` | 将 GPO 链接到站点、域或 OU。 |
+| `New-GPO` | 创建 GPO。 |
+| `New-GPStarterGPO` | 创建起始 GPO。 |
+| `Remove-GPLink` | 删除站点、域或 OU 上的 GPO 链接，但不删除 GPO 本身。 |
+| `Remove-GPO` | 删除指定的 GPO。 |
+| `Remove-GPPrefRegistryValue` | 从 GPO 中删除一个或多个注册表首选项。 |
+| `Remove-GPRegistryValue` | 从 GPO 中删除一个或多个基于注册表的策略设置。 |
+| `Rename-GPO` | 修改 GPO 的显示名称。 |
+| `Restore-GPO` | 从一个或多个备份文件还原 GPO。 |
+| `Set-GPInheritance` | 阻止或取消阻止指定域或 OU 的组策略继承。 |
+| `Set-GPLink` | 设置 GPO 链接的属性，包括链接顺序、强制标志和启用状态。 |
+| `Set-GPPermission` | 为指定 GPO 上的用户、组或计算机授予权限级别。 |
+| `Set-GPPrefRegistryValue` | 配置 GPO 中计算机配置或用户配置下的注册表首选项。 |
+| `Set-GPRegistryValue` | 配置 GPO 中计算机配置或用户配置下的基于注册表的策略设置。 |
 
-除 Windows 附带的 cmdlet 外，还有大量第三方组策略（ Group Policy ）管理扩展，能带来极大的价值。SDM Software 就是提供多种基于 PowerShell 的解决方案的公司之一，其网址为 [http://www.sdmsoftware.com](http://www.sdmsoftware.com/)。
+除 Windows 附带的 cmdlet 外，还有第三方组策略管理工具可用于补充报告、变更管理和故障排查。选择此类工具时，应确认其支持的 Windows Server 版本、GroupPolicy 模块版本及其具体管理范围。
 
 ### 11.4. 组策略故障排除
 
@@ -1151,11 +1150,11 @@ Windows Server 2012 附带的组策略管理控制台( Group Policy Management C
 
 ### 11.5. 小结
 
-Active Directory 一直以来的重要卖点之一就是组策略( Group Policy )。本章详细介绍了组策略在 Active Directory 中的存储方式、客户端处理组策略对象( Group Policy Object ,GPO)的流程、GPO 的优先级顺序、继承机制的影响,以及访问控制列表( Access Control List ,ACL)在其中所起的作用。
+组策略（Group Policy）是 Active Directory 管理的重要组成部分。本章介绍了 GPO 在 Active Directory 与 SYSVOL 中的存储方式，以及客户端如何发现、筛选和处理适用的 GPO；同时说明了 LSDOU 处理顺序、链接优先级、继承、阻止继承、强制链接和安全筛选对最终策略结果的影响。
 
-可用于管理组策略的工具多种多样。其中最重要的或许当数组策略管理控制台( Group Policy Management Console ,GPMC),它可谓满足全部 GPO 管理需求的一站式工具。借助 GPMC,几乎所有必要的操作都能在单一界面中完成。GPMC 的另一大优势是它会安装若干 COM 对象,让你能够通过脚本实现许多 GPO 管理功能。
+在管理方面，组策略管理控制台（Group Policy Management Console，GPMC）提供了统一的图形化入口，可用于创建和编辑 GPO、管理链接与权限、执行备份和还原，以及生成策略报告。对于批量操作和自动化任务，可以使用 GroupPolicy PowerShell 模块；其中的注册表策略和首选项 cmdlet 还可用于管理相应的注册表设置。
 
-本章还介绍了一系列故障排查与诊断工具,用于在出现问题时查明究竟发生了什么。
+最后，本章介绍了组策略建模、策略结果集、`gpresult`、远程刷新和 Group Policy Operational 事件日志等诊断手段。排查时应区分“策略是否进入适用范围”“客户端是否成功读取策略文件”“客户端扩展是否完成处理”以及“目标设置是否实际生效”这几个不同阶段。
 
 ------
 
