@@ -26,6 +26,15 @@ Oouch 的成员门户与身份授权服务由不同的应用维护。平台管�
 ```
 
 ~~~quiz
+title: 获取管理员资料区的 Flag
+kind: flag
+prompt: |
+  完成前一阶段的账户安全评估，提交管理员资料区中显示的完整 Flag。
+answer: "TTP{2b5d7f901a3c6e8f}"
+match: trim
+~~~
+
+~~~quiz
 title: 确认 OAuth 客户端类型
 kind: question
 prompt: |
