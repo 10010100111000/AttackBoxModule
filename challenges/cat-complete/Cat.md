@@ -1,49 +1,47 @@
 ---
-summary: 从猫咪比赛网站的公开业务开始，贯通管理员审核、员工账户与内部项目审阅流程。
-level: hard
-lab: cat
-category: Web Security
+category: Linux Privilege Escalation
 tags:
-  - Stored XSS
+  - XSS
   - SQLi
   - SSH
+summary: 猫咪比赛网站、工作人员账户与主机维护流程之间的权限边界需要一次完整复核。
+level: hard
+lab: cat
 ---
 
-# Cat
+The Best Cat Competition 正在征集猫咪参赛作品。请从公开业务开始，评估参赛资料审核、工作人员账户和主机维护流程之间的信任边界。
 
-The Best Cat Competition 邀请你对其网站与内部开发流程进行安全评估。从公开注册和猫咪投稿开始，逐步调查管理员审核、员工账户和内部项目审阅服务。
-
-**访问地址：** http://cat.trytopwn.test/
-
-首次访问前，将靶机 IP 与 \`cat.trytopwn.test\` 添加到本机 hosts 文件。
-
-## 任务
-
-完成从公开 Web 应用到内部代码托管服务的完整攻击链，依次提交 Web、User 和 Root 三个 Flag。
+从靶机初始状态开始完成完整安全评估，依次提交网站、普通主机用户和系统管理员三个阶段的 Flag。
 
 ~~~quiz
-title: Cat — Web Flag
+title: 网站服务账户
 kind: flag
 prompt: |
-  完成公开网站的管理员审核与 Web 服务端利用，提交 Web Flag。
+  请提交 Cat 网站服务账户持有的完整 Web Flag。
 answer: "TTP{zdoqnd5u67fgsr2q}"
 match: trim
+hint: |
+  从公开参赛和内容审核流程入手，比较普通用户提交的资料与评审流程中的处理结果。
 ~~~
 
 ~~~quiz
-title: Cat — User Flag
+title: 赛事工作人员账户
 kind: flag
 prompt: |
-  继续调查数据库凭据与 Apache 日志，取得员工 SSH 访问权限并提交 User Flag。
+  请提交 Cat 主机上赛事工作人员个人账户持有的完整 User Flag。
 answer: "TTP{55k3a2mg5vpikime}"
 match: trim
+hint: |
+  关注网站与主机之间的身份边界，区分应用运行身份和工作人员的个人账户。
 ~~~
 
 ~~~quiz
-title: Cat — Root Flag
+title: 主机系统管理员
 kind: flag
 prompt: |
-  完成内部 Gitea 项目审阅链，取得 root 权限并提交 Root Flag。
+  请提交 Cat 主机系统管理员持有的完整 Root Flag。
 answer: "TTP{43ivlruzw2q2m6uw}"
 match: trim
+hint: |
+  在普通用户阶段建立主机立足点后，继续检查内部维护流程及其授权范围。
 ~~~
