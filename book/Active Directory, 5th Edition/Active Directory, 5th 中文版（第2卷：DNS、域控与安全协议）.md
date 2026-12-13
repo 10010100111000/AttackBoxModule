@@ -918,7 +918,7 @@ USN 回滚的关键，是复制伙伴将发起数据库实例的 Invocation ID �
 
 图 9-13. USN 回滚时间线
 
-Windows Server 2003 SP1 及更高版本的 AD DS 包含 USN 回滚检测机制。当 DC 检测到复制伙伴在同一 Invocation ID 下再次报告已确认过的 USN 时，会在 Directory Service 事件日志中记录事件 ID 2095。为避免该 DC 继续产生无法正确复制的更新，系统会暂停 Netlogon，并禁用入站和出站目录复制；注册表中的 `Dsa Not Writable` 值也会被设置为非零状态。USN 回滚检测后的 DC 不能通过手动删除或修改该注册表值来“解封”，否则会使目录副本处于不受支持且可能永久不一致的状态。应按 Microsoft 的恢复流程评估降级、重新提升或从受支持备份恢复等措施。参见 [Microsoft Learn：检测和恢复 USN 回滚](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/detect-and-recover-from-usn-rollback)。事件 2095 的来源为 `Microsoft-Windows-ActiveDirectory_DomainService`，而不是笼统的“NTDS Replication”。
+Windows Server 2003 SP1 及更高版本的 AD DS 包含 USN 回滚检测机制。当 DC 检测到复制伙伴在同一 Invocation ID 下再次报告已确认过的 USN 时，会在 Directory Service 事件日志中记录事件 ID 2095。为避免该 DC 继续产生无法正确复制的更新，系统会暂停 Netlogon，并禁用入站和出站目录复制；注册表中的 `Dsa Not Writable` 值也会被设置为非零状态。USN 回滚检测后的 DC 不能通过手动删除或修改该注册表值来“解封”，否则会使目录副本处于不受支持且可能永久不一致的状态。应先将该 DC 从网络隔离，避免其继续参与目录复制，再按 Microsoft 的恢复流程评估强制降级、重新提升或从受支持备份恢复等措施。参见 [Microsoft Learn：检测和恢复 USN 回滚](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/detect-and-recover-from-usn-rollback)。事件 2095 的来源为 `Microsoft-Windows-ActiveDirectory_DomainService`，而不是笼统的“NTDS Replication”。
 
 > 在一次 Active Directory 域服务复制请求期间，本地域控制器( DC )识别出一个远程 DC，该远程 DC 曾使用已被确认的 USN 跟踪号从本地 DC 接收复制数据。
 >
@@ -989,7 +989,7 @@ Active Directory 会在内存中保存当前 VMGenID，并将其记录在数据�
 
 虚拟化域控制器克隆（Virtualized DC Cloning）允许管理员在满足严格先决条件时，以一台已准备好的虚拟 DC 为源，创建具有独立计算机身份和目录对象的新 DC。它适用于需要快速扩展数据中心 DC 数量或加速特定恢复流程的场景。克隆并不是简单复制 VHD/VHDX 后直接启动：必须使用 VM-Generation ID 兼容的 Hypervisor、`Cloneable Domain Controllers` 授权、`DCCloneConfig.xml` 配置文件及应用程序兼容性检查，并让克隆流程完成必要的身份重建。
 
-克隆前必须满足以下条件：域的 PDC Emulator 角色持有者运行 Windows Server 2012 或更高版本，并且在克隆开始时可用且可被克隆源直接联系；Hypervisor 支持 VM-Generation ID；源 DC 已加入 `Cloneable Domain Controllers` 组；安装在源 DC 上的应用程序和服务已通过兼容性检查，或按要求写入 `CustomDCCloneAllowList.xml`。随后才可以生成克隆配置文件并执行克隆。参见 [Microsoft Learn：虚拟化域控制器克隆要求](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-deployment-and-configuration)。
+克隆前必须满足以下条件：域的 PDC Emulator 角色持有者运行 Windows Server 2012 或更高版本，并且在克隆开始时可用且可被克隆源直接联系；Hypervisor 支持 VM-Generation ID；源 DC 已加入 `Cloneable Domain Controllers` 组；安装在源 DC 上的应用程序和服务已通过兼容性检查，或按要求写入 `CustomDCCloneAllowList.xml`。可写 DC 和 RODC 都支持虚拟化 DC 克隆及安全还原，但克隆源与目标应保持相同的 DC 类型，并分别验证其应用程序兼容性、密码复制策略和服务依赖。随后才可以生成克隆配置文件并执行克隆。参见 [Microsoft Learn：虚拟化域控制器克隆要求](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-deployment-and-configuration)。
 
 克隆域控制器时，AD DS 必须能够区分“创建新 DC”与“恢复现有 DC 的旧状态”。管理员需要创建 `DCCloneConfig.xml`，其中包含新 DC 的计算机名、站点和网络配置等信息，并确保克隆虚拟机首次启动时能够读取该文件。建议使用 `New-ADDCCloneConfigFile` cmdlet 生成配置文件，而不是手工编辑 XML。该 cmdlet 在源 DC 本机运行时会执行克隆先决条件检查；若使用 `-Offline` 从管理计算机为离线介质生成文件，则不会执行这些本机先决条件检查。参见 [Microsoft Learn：New-ADDCCloneConfigFile](https://learn.microsoft.com/en-us/powershell/module/activedirectory/new-addccloneconfigfile)。
 
@@ -1240,7 +1240,7 @@ PRP 的允许与拒绝规则保存在 RODC 计算机对象的两个多值属性�
 
 这几项默认拒绝设置与 *Denied RODC Password Replication Group* 的成员列表是两个层次，不应混为一谈。评估有效策略时，应同时检查允许列表、拒绝列表及其嵌套组成员关系。**拒绝规则优先于允许规则**：即使某个账户通过组嵌套进入允许列表，只要它也属于拒绝列表，就不能将其密码复制到 RODC。不要为了方便而移除这些默认拒绝项。参见 [Microsoft Learn：Install a Windows Server RODC](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/rodc/install-a-windows-server-2012-active-directory-read-only-domain-controller--rodc---level-200-)。
 
-还需要注意，RODC 为客户端签发 Kerberos 服务票据时，可能需要在本地缓存相关用户和计算机账户的密码。因此，规划密码缓存时不能只考虑用户账户，还要考虑计算机账户，以及 RODC 所在站点中的服务器和其他计算机上使用的服务账户。
+还需要区分 Kerberos 的两类票据操作：RODC 要在本地验证客户端并签发 TGT，需要缓存相应用户或计算机账户的秘密；若要在本地签发服务票据（TGS），还需要能够取得目标 SPN 所属服务账户的密钥。服务账户或目标计算机账户的密钥未缓存在 RODC 时，相关 TGS 请求仍需转发给可写 DC。因此，规划 PRP 时不仅要考虑用户和工作站账户，也要考虑分支机构服务器及其承载的服务账户。
 
 规划 RODC 部署时，必须仔细考虑 PRP 的管理方式。根据选择的策略，可能需要修改用户预配流程，以便持续维护密码复制策略。常见的策略大致有三种：
 
@@ -1358,7 +1358,7 @@ KDC 使用 `krbtgt` 账户派生的密钥加密票据授予票据（TGT）。如
 
 此时，Brian 已经获得由域级别 `krbtgt` 密钥加密的 TGT。由于 RODC01 不持有域级别 `krbtgt` 密钥，因此无法自行解密这张 TGT。随后，当客户端发送包含该 TGT 的 `KRB_TGS_REQ` 请求服务票据时，RODC01 会识别出这张票据并非由自己的 `krbtgt` 账户签发，于是将 TGS 请求转发给 RWDC01。RWDC01 处理请求、生成 `KRB_TGS_REP`，再由 RODC01 转发给客户端。**RODC 不会因为刚刚缓存了 Brian 的密码，就把已经签发的域级别 TGT 改写成由本机 `krbtgt` 密钥加密的票据；它也不需要通过返回错误来强迫客户端重新执行 AS 交换。**
 
-在后续身份验证中，如果 Brian 的密码仍然缓存在 RODC01 上，RODC01 就可以直接验证其凭据，并使用自己的专属 `krbtgt` 密钥签发新的 TGT。客户端之后提交这张由 RODC01 签发的 TGT 时，RODC01 能够在本地解密并处理后续 TGS 请求。若可写 DC 收到由 RODC 签发的 TGT，也可以根据票据中的 RODC 标识选择相应的 `krbtgt_<编号>` 密钥进行验证，因为这些 RODC 专属账户的信息会复制到可写 DC。
+在后续身份验证中，如果 Brian 的密码仍然缓存在 RODC01 上，RODC01 就可以直接验证其凭据，并使用自己的专属 `krbtgt` 密钥签发新的 TGT。客户端之后提交这张由 RODC01 签发的 TGT 时，RODC01 能够在本地解密并验证它；但能否在本地生成服务票据，还取决于目标 SPN 所属服务账户的密钥是否也缓存在 RODC01 上。如果服务账户密钥未缓存，RODC01 仍需将 TGS 请求转发给可写 DC。若可写 DC 收到由 RODC 签发的 TGT，也可以根据票据中的 RODC 标识选择相应的 `krbtgt_<编号>` 密钥进行验证，因为这些 RODC 专属账户的信息会复制到可写 DC。
 
 这个过程说明了为什么必须同时规划用户密码和计算机密码的缓存。若希望 WAN 中断时，分支机构用户仍能完成本地身份验证，RODC 必须已经缓存用户账户以及该用户所使用工作站的计算机账户凭据。只缓存其中一方，并不能保证完整的登录流程在断网时仍可用。
 
@@ -1374,7 +1374,7 @@ KDC 使用 `krbtgt` 账户派生的密钥加密票据授予票据（TGT）。如
 
 **使用 repadmin 管理缓存密码**
 
-Windows Server 2008 及更高版本附带的 `repadmin` 工具提供了多个开关，用于管理 RODC 的密码缓存和 PRP。`repadmin /prp` 应针对可写域控制器运行，而不是直接对 RODC 执行。
+Windows Server 2008 及更高版本附带的 `repadmin` 工具提供了多个开关，用于管理 RODC 的密码缓存和 PRP。`repadmin /prp` 的目录读取或修改必须通过可写 DC 完成；命令中的 RODC 参数用于指定要查询或管理哪一台 RODC。可以从管理工作站运行命令，但不要尝试把 PRP 修改写入 RODC 的只读目录副本。
 
 可以使用 `/rodcpwdrepl` 开关，指定一个或多个用户或计算机，让 RODC 向指定的可写 Hub DC 请求复制相应密码。最终是否允许复制，仍由可写 DC 按照 PRP 检查。命令语法如下：
 
