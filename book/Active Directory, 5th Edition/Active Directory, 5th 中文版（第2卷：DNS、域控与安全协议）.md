@@ -86,12 +86,12 @@ AD 使用动态更新维护目录服务所需的 DNS 记录。根据站点拓扑
 
 动态更新的安全性
 
-RFC 2136 定义了 DNS 动态更新消息及其处理规则，但本身不提供完整的身份验证和授权机制。RFC 2137 曾提出早期的安全动态更新方案，随后由 RFC 3007 取代。RFC 2535 是早期 DNSSEC 规范，现行 DNSSEC 核心规范由 RFC 4033、RFC 4034 和 RFC 4035 等文档定义。需要区分两类安全目标：DNSSEC 用于验证已发布 DNS 数据的来源和完整性；安全动态更新则用于验证更新请求的身份，并判断请求者是否有权修改区域数据。以下是本书引用的历史 RFC：
+RFC 2136 定义了 DNS 动态更新消息及其处理规则，但本身不提供完整的身份验证和授权机制。RFC 2137 曾提出早期的安全动态更新方案，随后由 RFC 3007 取代。RFC 2535 是早期 DNSSEC 规范，现行 DNSSEC 核心规范由 [RFC 4033](https://www.rfc-editor.org/rfc/rfc4033)、[RFC 4034](https://www.rfc-editor.org/rfc/rfc4034) 和 [RFC 4035](https://www.rfc-editor.org/rfc/rfc4035) 等文档定义。需要区分两类安全目标：DNSSEC 用于验证已发布 DNS 数据的来源和完整性；安全动态更新则用于验证更新请求的身份，并判断请求者是否有权修改区域数据。以下 RFC 2136、RFC 3007 和 RFC 2535 链接用于追溯原书讨论的历史规范；实际实现应以当前 RFC 4033—4035 和相关更新规范为准：
 
 - https://www.rfc-editor.org/rfc/rfc2535
 - https://www.rfc-editor.org/rfc/rfc3007
 
-Windows Server 2008 时代的 DNS 实现只支持早期 DNSSEC 规范中的部分记录类型和能力，不能与后续完整的区域签名、信任锚分发及验证工作流混为一谈。当前 Microsoft DNS Server 的区域签名文档适用于 Windows Server 2016、2019、2022 和 2025；因此，阅读本节时应将原书中的 Windows Server 2012 向导界面视为历史操作示例，而将密钥复制、签名存储和验证要求与当前版本文档对照。
+Windows Server 2008 R2 的 DNSSEC 能力主要面向特定的离线签名静态区域；它不具备 Windows Server 2012 引入的完整在线区域签名、AD 集成密钥管理和自动轮换工作流。Windows Server 2012 扩展了 DNSSEC 签名、验证和密钥管理能力。当前 Microsoft DNS Server 的区域签名文档适用于 Windows Server 2016、2019、2022 和 2025；因此，阅读本节时应将原书中的 Windows Server 2012 向导界面视为历史操作示例，而将密钥复制、签名存储和验证要求与当前版本文档对照。
 
 在 AD 集成 DNS 区域中，DNS 数据保存为目录对象，管理员可以利用 ACL 控制哪些安全主体有权创建或修改相应记录。Windows 安全动态更新通常通过 Kerberos 身份验证及 GSS-TSIG 保护更新请求，再依据区域和记录对象的权限判断操作是否允许。默认记录创建和修改行为还会受到区域 ACL、记录所有者及 DHCP 代理注册方式等因素影响，并不是所有记录都只能由最初创建它的计算机修改。参见 [Microsoft 的动态 DNS 更新说明](https://learn.microsoft.com/windows-server/networking/dns/dynamic-update)。
 
@@ -116,7 +116,7 @@ Windows Server 2008 引入了称为*全局名称区域（GlobalNames Zone，GNZ�
 
 部署全局名称区域需分三步进行：
 
-1. 在名为 *GlobalNames* 的 DNS 服务器上创建一个正向查找区域。
+1. 在承载该区域的 DNS 服务器上创建一个名为 *GlobalNames* 的正向查找区域。
 
 2. 对每一台需要使用 GNZ 解析单标签名称的权威 DNS 服务器启用全局名称区域支持；这不只限于实际存储该区域的服务器：
 
@@ -172,7 +172,7 @@ DNSSEC 验证不仅要检查目标 RRset 的签名，还必须确认用于验证
 5. 解析器取得 `whitehouse.gov` 的 DNSKEY RRset，验证其中的 DNSKEY 与父区域 DS 摘要匹配，再验证该区域 DNSKEY RRset 的 RRSIG。
 6. 最后，解析器使用已验证的 `whitehouse.gov` DNSKEY 检查 `www.whitehouse.gov` 对应 A 或 CNAME RRset 的 RRSIG。若响应包含 CNAME，别名 RRset 和最终目标名称对应的 RRset 都需要按照各自所属区域的 DNSSEC 信任链验证。
 
-在常见的 KSK/ZSK 分工中，KSK 通常用于签署 DNSKEY RRset，ZSK 通常用于签署区域内其他 RRset；这是一种密钥管理角色划分，不代表 DNSKEY 公钥本身可以在尚未验证时作为信任依据。DNSSEC 使用公钥验证数字签名，而不是使用公钥“解密”RRSIG。验证者还会检查签名算法、签名覆盖的 RRset 内容、签名有效期以及否定响应证明。
+在常见的 KSK/ZSK 分工中，KSK 通常用于签署 DNSKEY RRset，ZSK 通常用于签署区域内其他 RRset；这是一种密钥管理角色划分，不代表 DNSKEY 公钥本身可以在尚未验证时作为信任依据。DNSSEC 使用公钥验证数字签名，而不是使用公钥“解密”RRSIG。验证者还会检查签名算法、签名覆盖的 RRset 内容、签名有效期以及否定响应证明。若 CNAME 指向的目标位于未签名区域，且父区域通过已验证的否定证明确认该委派没有 DS 记录，解析器会将该目标区域视为 insecure delegation，而不是已验证的 secure 区域；普通 DNS 查询仍可能返回数据，但不能声称整条 CNAME 链都通过了 DNSSEC 身份验证。若策略要求所有结果必须经过验证，则这类未签名目标不能满足该策略。
 
 DS 记录由父区域发布，用于建立父区域与子区域之间的信任关系。子区域管理员需要将生成 DS 记录所需的信息提供给父区域管理员；公共 DNS 中，这通常通过域名注册商或注册局的管理流程完成。
 
@@ -287,11 +287,13 @@ Resolve-DnsName www.whitehouse.gov -DnssecOk
 
 因此，DNS 记录只公布候选服务位置，不保证目标服务器当前可用；LDAP Ping 用于探测候选 DC 是否在线并符合请求条件；用户登录、计算机加入域和建立安全通道则属于后续独立步骤。不要把这三个阶段混为一谈。
 
-如果客户端从站点 A 移动到站点 B，而 Netlogon 仍缓存着站点 A 的 DC，它可能在缓存失效或重新定位时先联系旧站点的 DC。该 DC 可根据客户端来源 IP 和子网映射返回新的 `ClientSiteName`，客户端随后重新查询站点 B 的专用 SRV 记录。若站点子网映射不完整，DC 可能无法正确计算客户端站点，导致客户端继续使用较远站点的 DC。
+如果客户端从站点 A 移动到站点 B，而 Netlogon 仍缓存着站点 A 的 DC，它可能在缓存失效或重新定位时先联系旧站点的 DC。该 DC 可根据客户端来源 IP 和子网映射返回新的 `ClientSiteName`，客户端随后重新查询站点 B 的专用 SRV 记录。若所选 DC 不在最优站点，Windows 客户端可能暂时缓存该结果；Microsoft 文档指出，非最优 DC 的缓存会在约 15 分钟后被刷新，客户端再尝试定位本地站点的 DC。若站点子网映射不完整，DC 可能无法正确计算客户端站点，导致客户端继续使用较远站点的 DC。
 
-> **Windows Server 2025 补充：NetBIOS 定位默认阻止**
+> **Windows Server 2025 补充：NetBIOS 定位默认阻止及域名映射**
 >
-> 从 Windows Server 2025 开始，DC Locator 默认启用 Netlogon 策略 `BlockNetBIOSDiscovery`，阻止使用 WINS 或 mailslot 进行 NetBIOS 型 DC 发现。策略路径为“计算机配置\策略\管理模板\系统\Net Logon\DC Locator DNS Records\Block NetBIOS-based discovery for domain controller location”。默认值为 `TRUE`，Microsoft 建议保持该值。客户端仍可以把短 NetBIOS 域名映射为 DNS 域名，再执行 DNS 型定位；这与允许回退到 WINS/mailslot 发现不同。参见 [Microsoft：DC Locator](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/dc-locator)。
+> 从 Windows Server 2025 开始，DC Locator 默认启用 Netlogon 策略 `BlockNetBIOSDiscovery`，阻止使用 WINS 或 mailslot 进行 NetBIOS 型 DC 发现。策略路径为“计算机配置\策略\管理模板\系统\Net Logon\DC Locator DNS Records\Block NetBIOS-based discovery for domain controller location”。默认值为 `TRUE`，Microsoft 建议保持该值。客户端仍可以把短 NetBIOS 域名映射为 DNS 域名，再执行 DNS 型定位；这与允许回退到 WINS/mailslot 发现不同。若要使用 mailslot 发现，还必须单独启用 SMB 的 `EnableMailslots` 设置。
+>
+> Windows Server 2025 还允许在林级别配置 DNS 域名与 NetBIOS 域名的自定义映射。映射存储在配置命名上下文中的 `serviceConnectionPoint` 对象 `CN=DCLocatorDomainNameMappings,CN=Windows NT,CN=Services,CN=Configuration,<ConfigurationNC DN>`，由 `msDS-Setting` 属性保存，值的形式为 `contoso.com:fabrikam`。客户端 Netlogon 大约每 12 小时下载并缓存这些映射。只有当现有林域名、信任关系和登录会话映射都无法满足应用需求时，才应考虑配置自定义映射；它解决的是短域名到 DNS 域名的映射问题，不会重新启用被阻止的 NetBIOS 发现。参见 [Microsoft：DC Locator](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/dc-locator)。
 
 #### 补充原理：DNS 候选发现与 LDAP Ping
 
@@ -303,18 +305,18 @@ LDAP Ping 不是 ICMP Echo，也不是建立 TCP LDAP 连接后执行带身份�
 
 *补充示意图：典型 DNS 型定位过程。图中将缓存检查、DNS 候选发现、LDAP Ping 与后续身份验证分开；实际查询名称、重试、站点回退及缓存选择会随请求和 Windows 版本变化。*
 
-LDAP Ping 请求筛选器可以包含域 DNS 名称、客户端 NetBIOS 名称、客户端 FQDN、账户名、账户控制标志、域 SID、域 GUID 和协议版本等信息。服务器返回的 `NETLOGON_SAM_LOGON_RESPONSE_EX` 结构包含下列字段：
+LDAP Ping 请求筛选器可以包含域 DNS 名称、客户端 NetBIOS 名称、客户端 FQDN、账户名、账户控制标志、域 SID、域 GUID 和协议版本等信息。服务器返回的 `NETLOGON_SAM_LOGON_RESPONSE_EX` 结构包含多个字段；下表只列出与 DC 定位、能力判断和站点选择最相关的字段：
 
 | 字段 | 在定位过程中的含义 |
 | --- | --- |
 | `Opcode` | 响应类型，例如正常定位响应、暂停响应或用户未知响应。 |
-| `Flags` | DC 的能力与角色标志，例如 LDAP、KDC、GC、PDC 仿真器和可写性；站点名称由独立字段提供。 |
+| `Flags` | DC 的能力与角色标志，例如 LDAP、KDC、GC、PDC 仿真器、可写性，以及请求所需的站点邻近标志；具体站点名称由独立字段提供。 |
 | `DomainGuid` | 请求所指定命名上下文（NC）的 GUID；普通域 DC 定位通常对应域 NC，不是 DC 计算机账户 GUID。 |
-| `DnsDomainName` / `DnsForestName` | 响应对应的域和林 DNS 名称。 |
+| `DnsDomainName` / `DnsForestName` | 响应对应的 NC DNS 名称和林 DNS 名称；普通域定位时，`DnsDomainName` 通常就是域 DNS 名称。 |
 | `DnsHostName` | 候选 DC 公布的 DNS 主机名。 |
 | `DcSiteName` | DC 所属站点。 |
 | `ClientSiteName` | DC 根据客户端来源 IP 地址和 AD 子网映射计算出的客户端站点。 |
-| `NextClosestSiteName` | 客户端请求相应协议标志且服务器满足版本条件时，返回按站点链接成本计算的下一个最近站点。 |
+| `NextClosestSiteName` | 客户端请求 `NETLOGON_NT_VERSION_WITH_CLOSEST_SITE`，且 DC 功能级别达到 Windows Server 2008 或更高版本时，响应可以返回按站点链接成本计算的下一个最近站点。 |
 | `DcSockAddr` | 在客户端请求相应扩展时，响应中可以包含 DC 的 IPv4 地址。 |
 
 `Flags` 反映服务器公布的能力与角色；`DcSiteName` 和 `ClientSiteName` 则分别表示服务器站点与客户端站点，不能把站点信息误认为能力标志的一部分。服务器通常根据 LDAP Ping 的网络来源地址计算客户端站点；若无法从套接字地址判断，协议还允许在特定请求条件下使用客户端 FQDN 或 NetBIOS 名称辅助确定位置。
@@ -431,7 +433,7 @@ _kpasswd._udp.mycorp.com. 600 IN SRV 0 100 464 moose.mycorp.com.
 c:\> nltest /dsgetsitecov /server:dc01
 ```
 
-管理员可以根据实际资源定位需求调整覆盖行为。Netlogon 的 `AutoSiteCoverage` 可用于启用或禁用自动站点覆盖；`SiteCoverage` 可为指定可写 DC 显式列出需要覆盖的站点；如果要控制 GC 的站点覆盖范围，应使用独立的 `GcSiteCoverage` 设置。它们分别影响相应的 DC Locator 或 GC 服务记录，不能视为同一个开关。这些设置位于 `HKLM\SYSTEM\CurrentControlSet\Services\Netlogon\Parameters`，也可通过相应 Netlogon 组策略管理。手动配置前，应确认目标站点与该 DC 之间的网络可达性、服务角色和故障切换路径。第 14 章将进一步讨论站点、子网和复制拓扑的规划。
+管理员可以根据实际资源定位需求调整覆盖行为。Netlogon 的 `AutoSiteCoverage` 可用于启用或禁用自动站点覆盖；`SiteCoverage` 可为指定可写 DC 显式列出需要覆盖的站点；`GcSiteCoverage` 用于控制 GC 的站点覆盖范围；`NdncSiteCoverage` 则用于控制应用程序目录分区（NDNC）相关记录的站点覆盖范围。它们分别影响不同的 DC Locator、GC 或应用程序分区记录，不能视为同一个开关。这些设置位于 `HKLM\SYSTEM\CurrentControlSet\Services\Netlogon\Parameters`，也可通过相应 Netlogon 组策略管理。手动配置前，应确认目标站点与该 DC 之间的网络可达性、服务角色和故障切换路径。第 14 章将进一步讨论站点、子网和复制拓扑的规划。
 
 被覆盖站点的 DC Locator 记录可能包括 LDAP、Kerberos 等服务记录；GC 的站点专用记录则取决于该 DC 是否承担 GC 角色及相应的覆盖设置。
 
@@ -487,8 +489,8 @@ _ldap._tcp.Default-First-Site-Name._sites.dc._msdcs.mycorp.com. 600 IN SRV 0 100
 
 您有两个选项可用于配置 SRV 记录注册行为：
 
-- 使用 `DnsAvoidRegisterRecords` 选择性抑制 Netlogon 注册的 DC Locator DNS 记录。该设置位于 `HKLM\SYSTEM\CurrentControlSet\Services\Netlogon\Parameters`，列表应使用 Microsoft 文档规定的助记符（例如 `Ldap`、`Dc`、`Kdc`、`Gc`、`Pdc`、`DsaCname`），而不是直接填写完整 DNS 名称。修改前必须确认被抑制的记录不会影响 DC Locator、Kerberos、GC 或复制伙伴发现。
-- 使用应用于域控制器的 Netlogon 组策略“DC locator DNS records not registered by the DCs”，配置相同的记录抑制列表。策略路径位于“计算机配置\策略\管理模板\系统\Net Logon\DC Locator DNS Records”。参见 [Microsoft：Optimize DC Location and Global Catalog Location](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/optimize-dc-location-global)。
+- 使用 `DnsAvoidRegisterRecords` 选择性抑制 Netlogon 注册的 DC Locator DNS 记录。手动注册表设置位于 `HKLM\SYSTEM\CurrentControlSet\Services\Netlogon\Parameters`，类型为 `REG_MULTI_SZ`，各助记符分别占一行；常见值包括 `LdapIpAddress`、`Ldap`、`LdapAtSite`、`DcByGuid`、`Dc`、`DcAtSite`、`Pdc`、`Kdc`、`KdcAtSite`、`Rfc1510Kdc`、`Rfc1510KdcAtSite`、`Rfc1510UdpKdc`、`Rfc1510Kpwd`、`Rfc1510UdpKpwd`、`Gc`、`GcAtSite`、`GcIpAddress`、`GenericGc`、`GenericGcAtSite` 和 `DsaCname`。这些助记符对应不同类型的 A、SRV 或 CNAME 记录，不应直接填写完整 DNS 名称。
+- 使用应用于域控制器的 Netlogon 组策略“Specify DC Locator DNS records not registered by the DCs”，配置相同的记录抑制列表。策略路径位于“计算机配置\策略\管理模板\系统\Net Logon\DC Locator DNS Records”；策略值写入 `HKLM\SOFTWARE\Policies\Microsoft\Netlogon\Parameters`，类型为 `REG_SZ`，使用空格分隔助记符。策略配置优先于本地实现特定的注册表设置。参见 [Microsoft：Optimize DC Location and Global Catalog Location](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/optimize-dc-location-global)。
 
 > **注意**：`DnsAvoidRegisterRecords` 用于选择性控制 DC Locator 记录；`UseDynamicDns=0` 则会关闭 Netlogon 的全部动态 DNS 注册，范围更广，之后必须人工或通过脚本维护 `netlogon.dns` 中列出的记录。`RegisterDnsARecords` 另外控制域级 A 记录及 GC A 记录的注册。不要把这三个设置当成同一个开关。
 
@@ -567,7 +569,7 @@ AD DNS 区域的日常支持与维护工作量极小,尤其是在使用 AD 集�
 
 如果您决定将 AD DNS 区域托管在域控制器( Domain Controller ,DC)上,就应该使用 AD 集成区域。本节将介绍使用 AD 集成 DNS 相较于标准主要区域的一些优势。
 
-条件转发( Conditional Forwarding )
+#### 条件转发（Conditional Forwarding）
 
 条件转发是 Windows Server 2003 及更高版本中提供的一项功能,相比于 Windows 2000 中的转发处理方式,它为管理员提供了更大的灵活性。图 8-12展示了 Windows Server 2003 DNS MMC 管理单元中的转发器配置界面。借助该界面,您可以将本地 DNS 服务器无法处理的所有请求设置为转发至一个或多个 IP 地址。如您所见,我们根据所查询的域名来配置转发:
 
@@ -597,7 +599,7 @@ AD 集成 DNS 将区域记录保存为目录数据，并利用相应 NC 的 AD �
 
 Windows 2000 时代曾出现过称为“DNS 孤岛（DNS Island）”的故障。它并不是“域控制器只要把 DNS 指向自己就一定会出错”，而是与林级 `_msdcs.<ForestName>` 区域的权威副本及其记录分发方式有关。典型场景是多台 DC 各自承载了互不完整的标准主区域副本：每台 DC 的 Netlogon 将自己的 DSA GUID CNAME 注册到本地 DNS，但本地权威区域中缺少其他 DC 的 CNAME。这样，DC 在尝试通过 DSA GUID 定位复制伙伴时，可能只能解析自己的记录，无法解析对端记录，最终造成复制失败。该问题在使用独立文件区域或配置不当的旧式 DNS 环境中尤其容易出现。
 
-现代 AD DS 部署应确保 `_msdcs.<ForestName>` 区域采用适当的 AD 集成复制范围（通常为 `ForestDnsZones`），使林中承载该分区且运行 DNS 服务的服务器能够获得一致的 DSA GUID CNAME 数据。DNS 客户端设置也必须遵循 DC 部署顺序：林中第一台且唯一的 DC/DNS 服务器可以将 DNS 客户端指向自身；新增 DC 在提升及初始复制期间，应先使用同一域和站点内另一台健康的 DNS/DC，待入站和出站 AD 复制均确认正常后，再按 Microsoft 的建议调整首选和备用 DNS。不要把 ISP DNS 配置为 DC 的 DNS 客户端解析器。参见 [Microsoft：DNS Server becomes an island](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/dns-server-becomes-island) 和 [DNS client settings best practices](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/best-practices-for-dns-client-settings)。
+现代 AD DS 部署应确保 `_msdcs.<ForestName>` 区域采用适当的 AD 集成复制范围（通常为 `ForestDnsZones`），使林中承载该分区且运行 DNS 服务的服务器能够获得一致的 DSA GUID CNAME 数据。DNS 客户端设置也必须遵循 DC 部署顺序：林中第一台且唯一的 DC/DNS 服务器可以将 DNS 客户端指向自身；新增 DC 在提升及初始复制期间，应先使用同一域和站点内另一台健康的 DNS/DC，待入站和出站 AD 复制均确认正常后，再按环境要求选择 DNS 客户端配置。此后可以让每台 DC 优先使用自身 DNS，也可以让 DC 优先使用集中式 DNS；若同时配置本地和远端 DNS，应理解 Windows DNS Client 以首选服务器为主，仅在其无响应时才切换到备用服务器，并不在两者之间做负载均衡。收到错误但有效的权威响应，不会触发自动切换。不要把 ISP DNS 配置为 DC 的 DNS 客户端解析器；外部名称解析应通过内部 DNS 服务器的转发器或根提示完成。参见 [Microsoft：DNS Server becomes an island](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/dns-server-becomes-island) 和 [DNS client settings best practices](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/best-practices-for-dns-client-settings)。
 
 #### 复制影响
 
