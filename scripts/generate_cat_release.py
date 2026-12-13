@@ -19,7 +19,6 @@ FLAG_FILES = {
 }
 CHALLENGES = {
     ROOT / "challenges/cat-contest/Cat Contest.md": ("web",),
-    ROOT / "challenges/cat-linux/Cat Operations.md": ("user", "root"),
     ROOT / "challenges/cat-complete/Cat.md": ("web", "user", "root"),
 }
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")

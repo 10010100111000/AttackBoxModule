@@ -10,7 +10,6 @@ on:
     paths:
       - "labs/cat/**"
       - "challenges/cat-contest/**"
-      - "challenges/cat-linux/**"
       - "challenges/cat-complete/**"
       - "scripts/generate_cat_release.py"
       - "catalog/machine-research.json"
@@ -22,7 +21,6 @@ on:
     paths:
       - "labs/cat/**"
       - "challenges/cat-contest/**"
-      - "challenges/cat-linux/**"
       - "challenges/cat-complete/**"
       - "scripts/generate_cat_release.py"
       - ".github/workflows/cat-lab.yml"
@@ -75,14 +73,13 @@ jobs:
               assert (lab / "flags" / (name + ".txt")).read_text().strip() == value
           expected = {
               "challenges/cat-contest/Cat Contest.md": [flags["web"]],
-              "challenges/cat-linux/Cat Operations.md": [flags["user"], flags["root"]],
               "challenges/cat-complete/Cat.md": [flags["web"], flags["user"], flags["root"]],
           }
           for filename, answers in expected.items():
               content = (root / filename).read_text()
               assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == answers, filename
               assert "lab: cat" in content
-          print("PASS: three unique versioned Flags, target seeds and all Challenge answer mappings")
+          print("PASS: three unique versioned Flags, target seeds and both Challenge answer mappings")
           PY
 
       - name: Syntax-check initialization and release scripts
@@ -250,7 +247,6 @@ jobs:
             "labs/cat/flags/releases/${RELEASE_VERSION}.json" \
             labs/cat/flags/web.txt labs/cat/flags/user.txt labs/cat/flags/root.txt \
             "challenges/cat-contest/Cat Contest.md" \
-            "challenges/cat-linux/Cat Operations.md" \
             "challenges/cat-complete/Cat.md"
           if ! git diff --cached --quiet; then
             git commit -m "chore(cat): publish immutable release ${RELEASE_VERSION}"
