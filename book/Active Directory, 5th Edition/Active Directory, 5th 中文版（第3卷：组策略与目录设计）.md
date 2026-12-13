@@ -2886,6 +2886,8 @@ Tailspin Toys 对最终用户办公工作站的桌面体验只有较为有限的
 
 对于只需要一套策略的站点，只需将一个以站点代码命名的 GPO 链接到相应站点的 OU。对于 SFO01 这类需要多套策略的站点，则分别使用安全筛选（Security Filtering）限制每个 GPO 的适用计算机。在所有情况下，制造策略都以 *Manufacturing* 为前缀，后接受影响站点的代码，以便与面向最终用户工作站（End User Workstations）的策略区分开来。
 
+> **安全筛选与环回处理的权限要求**：安全筛选作用于整个 GPO，不会分别筛选其中的 Computer Configuration 和 User Configuration。启用环回处理后，用户配置由计算机所在位置的 GPO 提供，但仍需检查用户账户和计算机账户对 GPO 的实际权限。对于同时包含计算机和用户设置的 GPO，计算机账户和用户账户都必须拥有相应的读取及应用权限；对于仅包含用户设置的 GPO，Merge 模式下用户需要 Read 和 Apply Group Policy，计算机至少需要 Read；Replace 模式下用户仍需要 Read 和 Apply Group Policy，而计算机账户不需要该用户专用 GPO 的权限。因此，不能仅把 GPO 的安全筛选限制到计算机组，就假设所有登录该计算机的用户都会自动应用其中的用户设置。必要时应拆分计算机策略与用户策略，并按实际环回模式配置权限。参见 [Microsoft：Loopback processing of Group Policy](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/loopback-processing-of-group-policy) 和 [Microsoft：Back to the Loopback—Troubleshooting Group Policy loopback processing, Part 2](https://techcommunity.microsoft.com/blog/askds/back-to-the-loopback-troubleshooting-group-policy-loopback-processing-part-2/400218)。
+
 
 
 
