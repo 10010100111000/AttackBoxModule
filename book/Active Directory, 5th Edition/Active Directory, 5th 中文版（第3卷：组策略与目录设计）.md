@@ -2311,48 +2311,37 @@ KCC 默认在每台 DC 上每 15 分钟运行一次，也可以根据需要手�
 
 
 
-触发 KCC 和 ISTG
+触发 KCC 并查询 ISTG
 
-KCC 和 ISTG 都可以使用 *repadmin* 命令行工具按需强制运行。
+KCC 可以使用 *repadmin* 命令行工具按需触发。每个站点选出的 ISTG 是承担站点间拓扑生成职责的 DC；它运行的仍然是该 DC 上的 KCC，而不是一个可以单独启动的服务。因此，如果需要立即重新计算某个站点的站点间拓扑，应先确定该站点当前的 ISTG，再在该 DC 上触发 KCC。
 
-要强制 KCC 在本地域控制器上运行，请运行以下命令：
-
-
-
+要强制 KCC 在本地域控制器上重新计算入站复制拓扑，请运行：
 
 ```
 repadmin /kcc
 ```
 
-
-要强制 KCC 在远程域控制器 *coho-chi-adc01.cohovines.com* 上运行，请运行以下命令：
-
-
-
+要强制 KCC 在远程域控制器 *coho-chi-adc01.cohovines.com* 上运行，请运行：
 
 ```
 repadmin /kcc coho-chi-adc01.cohovines.com
 ```
 
+如果远程 DC 是其所在站点的 ISTG，那么在该 DC 上执行 `repadmin /kcc` 也会触发它重新计算负责的站点间拓扑。若它不是 ISTG，则该命令只会触发该 DC 自身的 KCC 计算，不会替代该站点 ISTG 的工作。
 
-要强制 ISTG 在本地域控制器上运行，请运行以下命令：
-
-
-
+`repadmin /istg` 用于查询站点间拓扑生成器，并不会强制运行 ISTG。要列出林中各站点的 ISTG，可以运行：
 
 ```
 repadmin /istg
 ```
 
-
-要强制 ISTG 在远程域控制器 *coho-chi-adc01.cohovines.com* 上运行，请运行以下命令：
-
-
-
+要查询指定域控制器所在站点的 ISTG，可以运行：
 
 ```
 repadmin /istg coho-chi-adc01.cohovines.com
 ```
+
+该命令返回的是指定 DC 所在站点当前选出的 ISTG，而不是在指定 DC 上启动 ISTG。
 
 知识一致性检查器( Knowledge Consistency Checker ,KCC)不会为所有命名上下文( Naming Context ,NC)创建一个拓扑,也不会为每个 NC 分别创建一个拓扑。配置命名上下文( Configuration Naming Context )和架构命名上下文( Schema Naming Context )共享一个复制拓扑,因此 KCC 会为这两者一起创建一个拓扑。KCC 还会按每个域/命名上下文分别创建另一个拓扑。由于架构和配置 NC 的作用域为全林,KCC 需要跨站点链接( Site Link )复制对这些项的更改。KCC 需要为这两个 NC 一起维护一个跨越所有域的全林拓扑。但是,除非某个域设置为跨越多个站点,否则特定域的拓扑将仅由站点内连接( intrasite connection )组成。如果该域确实跨越多个站点,KCC 就需要跨这些站点创建复制拓扑。
 
