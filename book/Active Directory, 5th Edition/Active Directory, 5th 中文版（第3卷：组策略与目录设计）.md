@@ -1536,7 +1536,7 @@ PS C:\> Get-ADFineGrainedPasswordPolicy -Identity "Presidential Policy" | Format
 
 账户锁定策略由三个相互关联的参数组成：`msDS-LockoutThreshold` 决定达到多少次失败登录后触发锁定；`msDS-LockoutObservationWindow` 决定失败计数的观察窗口；`msDS-LockoutDuration` 决定账户被锁定后保持锁定的时间。阈值为 `0` 时，不会按该策略触发账户锁定；锁定持续时间为 `0` 时，已锁定账户需要管理员手动解除。当锁定阈值大于零时，锁定持续时间必须大于或等于失败计数观察窗口。观察窗口和锁定持续时间解决的是不同问题，不能混为一谈。
 
-`badPwdCount` 和 `badPasswordTime` 是非复制属性，由每台 DC 分别维护。`badPwdCount` 为 `0` 时，Microsoft 文档将其定义为该值未知；不能仅凭某台 DC 返回 `0` 就断定域内没有失败登录记录。如果要汇总域内的错误密码尝试次数，需要逐台查询域内 DC 并汇总各自的计数；如果要确定最近一次错误密码时间，则应逐台查询并取最大的 `badPasswordTime` 值。因此，单台 DC 上的计数不能代表整个域的实时总量。
+`badPwdCount` 和 `badPasswordTime` 是非复制属性，由每台 DC 分别维护。`badPwdCount` 为 `0` 时，Microsoft 文档将其定义为该值未知；不能仅凭某台 DC 返回 `0` 就断定域内没有失败登录记录。用户成功登录某台 DC 后，该 DC 维护的 `badPwdCount` 会重置；这不会直接重置其他 DC 上分别维护的计数。如果要了解域内当前记录的错误密码尝试情况，需要逐台查询域内 DC 并汇总各自的非零计数。这个结果只是查询期间各 DC 本地计数的汇总，不是一个强一致的全域计数快照；遇到值为 `0` 的 DC 时，还必须记住该值表示未知，汇总结果可能不完整。如果要确定最近一次错误密码时间，则应逐台查询并取最大的 `badPasswordTime` 值。因此，单台 DC 上的计数不能代表整个域的实时总量。
 
 `lockoutTime` 是可复制的账户状态属性，其更新属于 AD DS 的紧急复制范围。PDC Emulator 会优先接收域内其他 DC 上发生的密码更改；当某台 DC 因密码不匹配而拒绝登录时，会向 PDC Emulator 核对最新的密码信息，账户锁定也由 PDC Emulator 处理。紧急复制仍然需要传播时间，不能将其理解为所有 DC 在同一瞬间完成更新。由于锁定持续时间可能已经结束，`lockoutTime` 非零也不一定表示账户此刻仍处于锁定状态；应结合有效锁定状态、相关 DC 的认证记录和复制状态进行判断。
 
