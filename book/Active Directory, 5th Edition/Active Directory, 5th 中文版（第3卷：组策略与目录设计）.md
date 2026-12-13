@@ -1314,7 +1314,7 @@ PS C:\> $policyParams = @{
 PS C:\> New-ADFineGrainedPasswordPolicy @policyParams
 ~~~
 
-创建 PSO 时，`Name` 和 `Precedence` 是必需参数。PowerShell cmdlet 会检查优先级值是否已被其他 PSO 使用；如果已经占用，会返回终止错误。目录协议本身可以确定性处理同优先级 PSO，但在日常管理中仍建议为每个 PSO 分配唯一的优先级值，避免不必要的并列情况。
+创建 PSO 时，`Name` 和 `Precedence` 是必需参数。PowerShell 的 `New-ADFineGrainedPasswordPolicy` 和 `Set-ADFineGrainedPasswordPolicy` cmdlet 都会检查优先级值是否已被其他 PSO 使用；如果已经占用，会返回终止错误。目录协议本身可以通过 `objectGUID` 对同优先级 PSO 进行确定性排序，但在日常管理中仍建议为每个 PSO 分配唯一的优先级值，避免不必要的并列情况。参见 [New-ADFineGrainedPasswordPolicy](https://learn.microsoft.com/en-us/powershell/module/activedirectory/new-adfinegrainedpasswordpolicy) 和 [Set-ADFineGrainedPasswordPolicy](https://learn.microsoft.com/en-us/powershell/module/activedirectory/set-adfinegrainedpasswordpolicy)。
 
 创建 PSO 只完成对象定义，还没有指定它适用于哪些用户或组。下一节会介绍如何通过 ADAC 或 PowerShell 管理关联关系。
 
