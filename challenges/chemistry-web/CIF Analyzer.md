@@ -10,10 +10,10 @@ lab: chemistry
 Chemistry 的研究人员通过 CIF Analyzer 上传和分析晶体结构文件。请核对文件处理服务的权限，提交应用主机用户阶段的 Flag。
 
 ~~~quiz
-title: CIF Analyzer Web Foothold
+title: 晶体分析服务器的用户账户
 kind: flag
 prompt: |
-  完成 CIF Analyzer 的安全评估，取得应用主机上的用户阶段 Flag。
+  请提交 CIF Analyzer 所在主机上普通用户持有的完整 User Flag。
 answer: "TTP{zjwn4c7n6jic7uk2}"
 match: trim
 ~~~
