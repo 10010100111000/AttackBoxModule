@@ -2378,7 +2378,9 @@ KCC 负责计算和维护拓扑，不负责传输目录数据。站点内复制�
 
 KCC 自动生成的复制连接在目录中以 nTDSConnection 对象表示。连接对象是目标 DC 的 NTDS Settings 对象的子对象，描述从源 DC 到目标 DC 的单向入站复制关系，并记录源服务器、复制计划和传输方式。例如，若 B 向 A 复制，则代表该方向的连接对象位于 A 的 NTDS Settings 对象下。若要形成双向复制，通常需要分别建立两个方向的入站连接对象。
 
-每个站点会自动选出一台可写 DC 担任站点间拓扑生成器（Intersite Topology Generator，ISTG）。ISTG 不是独立服务，也不是五种 FSMO 角色之一；它是由该 DC 上运行的 KCC 承担的站点间拓扑协调职责。站点内每台 DC 的 KCC 都负责本机的站点内连接，而 ISTG 负责协调本地站点与其他站点之间的复制拓扑。
+对于包含可写 DC 的站点，KCC 会在可写 DC 中自动选出一台担任站点间拓扑生成器（Intersite Topology Generator，ISTG）。ISTG 不是独立服务，也不是五种 FSMO 角色之一；它是由该 DC 上运行的 KCC 承担的站点间拓扑协调职责。站点内每台 DC 的 KCC 都负责本机的站点内连接，而被选中的可写 DC 还负责协调本地站点与其他站点之间的复制拓扑。
+
+如果某个站点只有 RODC，RODC 上的 KCC 仍会为自身执行 ISTG 相关处理；这不属于可写 DC 的 ISTG 候选选举，也不意味着 RODC 可以像可写 DC 一样接受目录更新。若站点同时存在可写 DC 和 RODC，应区分可写 DC 的站点级 ISTG 选举与 RODC 为自身执行的 KCC 行为。
 
 ISTG 根据管理员配置的站点链接（Site Link）、开销、计划、传输方式及目录分区副本位置计算跨站点连接。它不会中转所有复制数据，也无法仅凭 IP 网络自动推断企业希望采用的复制拓扑，因此必须提供准确的站点链接和网络连通性信息。
 
@@ -2972,11 +2974,7 @@ KCC 根据目录分区的副本位置自动生成和维护复制拓扑：站点�
 
 - **确定 GPO 的优先级。**
 
-  在同一个站点、域或 OU 上链接多个 GPO 时，可以调整链接顺序，以控制冲突设置的优先级。链接顺序（Link Order）数字越小，优先级越高；同一容器中链接顺序为 1 的 GPO 最后应用，因此其冲突设置通常会覆盖其他普通链接的设置。链接顺序只比较同一容器中的 GPO，不会取代站点、域和 OU 之间的继承顺序；强制链接则有单独的优先级规则。
-
-  例如，如果某个用户组需要采用不同于通用策略的设置，可以为该组创建单独的 GPO，通过安全筛选（Security Filtering）限定其适用范围，并将链接顺序调整为更高优先级。这样，无需为所有用户维护一份通用 GPO，再复制一份几乎相同的 GPO 供该组使用。以后向通用 GPO 添加设置时，这些设置仍会应用于所有人，而无需重复添加到组专用 GPO 中。
-
-  > **补充说明**：要覆盖其他 GPO 的设置，应在具有更高优先级的 GPO 中为相同设置指定所需值；不要把“未配置”理解为显式撤销先前设置。Enforced 链接还会影响较低层级 GPO 的覆盖能力。客户端最终状态取决于 GPO 处理顺序、筛选权限和具体客户端扩展。参见 [Microsoft Learn：Group Policy processing](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing) 和 [Set-GPLink](https://learn.microsoft.com/en-us/powershell/module/grouppolicy/set-gplink)。
+  设计时，应先按策略对象的用途划分 GPO，再使用安全筛选将其限定到需要的用户或计算机。不要为了少量例外而复制整套通用策略，否则后续维护时容易出现设置漂移。若多个 GPO 链接到同一站点、域或 OU，应按第 11 章介绍的 Link Order 和 LSDOU 规则检查冲突；Link Order 只在同一链接位置内比较，强制链接另有优先级规则。
 
 - **请谨慎使用环回模式（Loopback Mode）。**
 
@@ -3024,16 +3022,7 @@ Tailspin Toys 对最终用户办公工作站的桌面体验只有较为有限的
 
 在所有情况下，制造策略都以 *Manufacturing* 为前缀，后接受影响站点的代码，以便与面向最终用户工作站（End User Workstations）的策略区分开来。
 
-> **安全筛选与环回处理的权限要求**：安全筛选作用于整个 GPO，不会分别筛选其中的 Computer Configuration 和 User Configuration。环回模式下，必须根据 GPO 列表的来源判断安全筛选主体：
-
-- 普通用户 GPO 列表由用户账户确定：用户需要 Read 和 Apply Group Policy；MS16-072 之后，计算机账户还需要 Read 权限，以便读取用户 GPO。
-- Merge 模式同时使用用户来源列表和计算机来源列表。前者按用户账户筛选，后者按计算机账户筛选；计算机来源列表中的 GPO 必须允许计算机账户 Read 和 Apply Group Policy。
-- Replace 模式只使用计算机来源列表。计算机账户必须对目标 GPO 具有 Read 和 Apply Group Policy 权限；其中的 User Configuration 设置随后应用于登录该计算机的用户。因此，在 Replace 模式下，可以通过计算机安全组筛选用户配置的适用计算机，无需要求登录用户也属于该计算机组。
-
-如果 GPO 同时包含 Computer Configuration，计算机账户还必须具有应用计算机设置所需的权限。WMI 筛选器在目标计算机上求值，不能替代安全描述符权限；显式拒绝权限始终优先于允许权限。参见 [Microsoft：Loopback processing of Group Policy](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/loopback-processing-of-group-policy)、[MS-GPOL：Policy Source Mode](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/b5141776-8bf0-4cba-b3b9-0355b5983ab8)、[MS16-072 后的用户 GPO 读取权限](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/cannot-apply-user-gpo-when-computer-objects-dont-have-read-permissions) 和 [Microsoft：将 GPO 应用于 RDS 服务器](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/apply-group-policy-objects-rds)。
-
-
-
+> **权限核对**：本案例采用 Loopback Replace，因此由计算机账户决定用户 GPO 列表。应确保计算机账户对目标 GPO 具有 Read 和 Apply Group Policy 权限；登录用户不必属于计算机安全筛选组。若同一 GPO 还包含计算机配置，也应检查计算机账户的相应处理权限。普通模式、Merge 和 Replace 的完整权限矩阵见第 11 章“安全筛选、WMI 筛选与读取权限”。
 
 ![Tailspin Toys manufacturing GPO design](./image/15.%20Planning%20for%20Group%20Policy/httpatomoreillycomsourceoreillyimages1663501.webp)
 
