@@ -50,8 +50,6 @@ prompt: |
   qtc 连接本地 qtc-app 账户时，内部 SSH 服务监听的回环端口是多少？
 answer: "2222"
 match: trim
-hint: |
-  检查本机监听套接字，区分公开 SSH 服务与仅绑定回环地址的服务。
 ~~~
 
 ~~~quiz
@@ -61,8 +59,6 @@ prompt: |
   Flask 应用的 uWSGI Worker 使用哪个 Unix Socket 接收本地请求？提交完整路径。
 answer: "/tmp/uwsgi.socket"
 match: trim
-hint: |
-  检查 uWSGI 配置和本地 Unix Socket 文件。
 ~~~
 
 ~~~quiz
@@ -72,8 +68,6 @@ prompt: |
   Oouch 特权 D-Bus 服务注册的 well-known bus name 是什么？
 answer: "htb.oouch.Block"
 match: trim
-hint: |
-  枚举 D-Bus 服务名称。注意区分 bus name、object path 和 interface。
 ~~~
 
 ~~~quiz
