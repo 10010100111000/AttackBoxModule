@@ -50,7 +50,7 @@ Django -> Authorization Server
 
 ### 侦察与发现
 
-先用匿名 FTP 确认两套应用的职责。通过 `http://<靶机IP>:5000/` 访问 Consumer，注册并登录一个普通账户。
+通过 `http://<靶机IP>:5000/` 访问 Consumer，注册并登录一个普通账户。Web 阶段直接从已提供的站点入口开始，不需要先枚举其他服务。
 
 在个人资料页打开 OAuth Connections，点击 Connect account。浏览器会收到来自 Consumer 的重定向响应。检查该响应的 `Location` Header：授权服务的主机名会出现在目标 URL 中，`redirect_uri` 参数则会暴露 Consumer 的回调主机名。当前重建环境使用 `auth.oouch.test:8000` 和 `consumer.oouch.test:5000`。这些名称应由玩家从实际请求中发现，而不是在初始 Challenge 正文中预先给出。
 
