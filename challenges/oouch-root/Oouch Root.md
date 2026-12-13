@@ -16,8 +16,10 @@ Oouch Community Services 由 Consumer 和 Authorization 两个 Web 应用组成�
 
 依次取得管理员 Documents 中的安全审查 Flag、qtc 的 SSH 用户 Flag，最后通过应用进程与特权服务之间的调用链取得目标容器内的最高权限，并提交 Root Flag。
 
-Consumer： http://<TARGET_IP>:5000/
-Authorization： http://<TARGET_IP>:8000/
+先将靶机 IP 分别映射到 `consumer.oouch.test` 和 `auth.oouch.test`。
+
+Consumer： `http://consumer.oouch.test:5000/`
+Authorization： `http://auth.oouch.test:8000/`
 
 ~~~quiz
 title: 管理员 Documents 中的安全审查资料
