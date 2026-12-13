@@ -1,6 +1,6 @@
 # AttackBoxModule 文档入口
 
-本页说明规范、实时课程数据和内部报告的存放位置。
+本页说明制作规范与课程数据入口。仓库只保留当前有效的制作规范、课程规划资料和必要的技术研究；不维护独立的既有靶机后审查提示词或例行审查报告。
 
 ## 实时数据与执行规范
 
@@ -9,14 +9,14 @@
 | Lab 列表、候选、状态、CI 证据与下一步 | [web-curriculum.json](../catalog/web-curriculum.json) |
 | Web 技能结构及完整知识点 ID | [web-competencies.json](../catalog/web-competencies.json) |
 | AI 全局执行入口与硬性约束 | [AGENTS.md](../AGENTS.md) |
-| **既有 Lab 单台复审与修订的可复制提示词** | [EXISTING_LAB_REVIEW_PROMPT.md](EXISTING_LAB_REVIEW_PROMPT.md) |
+
 | Lab 制作、业务、Flag、CI 与交付流程 | [LAB_PRODUCTION_PLAYBOOK.md](LAB_PRODUCTION_PLAYBOOK.md) |
 | Challenge 正文、Guided Mode Question/Hint、入口、命名、元数据与写作规范 | [CHALLENGE_AUTHORING.md](CHALLENGE_AUTHORING.md) |
 | Challenge 文件和 Quiz 格式合约 | [CHALLENGE_AUTHORING_STANDARD.md](CHALLENGE_AUTHORING_STANDARD.md) |
 | Lab/Challenge Writeup 写作边界 | [LAB_WRITEUP_STANDARD.md](LAB_WRITEUP_STANDARD.md) |
 | Challenge 主分类与标签 | [CHALLENGE_TAXONOMY.md](CHALLENGE_TAXONOMY.md) |
 | 课程设计与覆盖逻辑 | [WEB_LAB_DESIGN.md](WEB_LAB_DESIGN.md) |
-| **所有 Lab 内部研究、实现和验收报告** | [../reports/README.md](../reports/README.md) |
+
 
 ## 一台 Lab 的材料分别放在哪里
 
@@ -26,11 +26,14 @@
 - `labs/<slug>/writeup.md`：可选的整机级中文概览/Walkthrough，或第三方公开 Writeup 参考；不替代 Challenge 专项题解。
 - `challenges/<challenge-slug>/<显示名称>.md`：唯一玩家可见的 Challenge 正文，包含背景、必要入口、Guided Mode Question/Hint、Flag Quiz、元数据和 Tag。
 - `challenges/<challenge-slug>/writeup.md`：每道 Challenge 必须提供的、针对当前题目的完整 Writeup，默认中文，前端会展示。
-- `reports/<lab-slug>/`：该 Lab 的内部研究报告、实现报告、源码审计、正常业务/浏览器测试、真实利用 E2E 和 CI 验收记录；不进入玩家内容。
+- `reports/<lab-slug>/`：仅在存在长期复用价值、且无法合理放入 Lab README 或 catalog 的独特技术资料时使用；不是每台 Lab 的必需目录，不存放例行审查记录。
 
-## 内部报告规则
+## 文档维护原则
 
-所有 Lab 专属研究、实现和验收报告只放在仓库根目录的 `reports/<lab-slug>/`。不要把报告放在 `challenges/`，也不要将报告合并进 Challenge 正文或 Writeup。全局课程规划、分类词表和通用规范仍放在 `docs/`；单台 Lab 的研究和实现记录放在 `reports/`。
+- 新靶机制作以 AGENTS.md 和 LAB_PRODUCTION_PLAYBOOK.md 为唯一流程入口。
+- 新旧题面内容规则统一由 CHALLENGE_AUTHORING.md 管理；不维护单独的后审查提示词。
+- 不为每台 Lab 默认创建研究、实现、验收或 review 报告。运行事实写入 Lab README，机器状态/技能映射/CI 证据写入 catalog。
+- 已完成 Lab 清单和技能覆盖表是有用的课程索引，保留并从 catalog 生成/核对，不再创建重复清单。
 
 ## Writeup 规则
 
