@@ -20,6 +20,17 @@ Forgot Helpdesk 使用自动化流程处理密码恢复、管理员工单和内�
 按顺序提交以下两个文件的完整内容：
 
 ~~~quiz
+title: 管理员工单中的内部审阅标记
+kind: flag
+prompt: |
+  请提交从管理员工单内部审阅信息中取得的完整 Flag。
+answer: "TTP{q7m4n2v8c5p3x6kd}"
+match: trim
+hint: |
+  完成 Web 阶段后，检查管理员工单中面向内部人员的备注信息。
+~~~
+
+~~~quiz
 title: 员工 Diego 的个人文件
 kind: flag
 prompt: |
