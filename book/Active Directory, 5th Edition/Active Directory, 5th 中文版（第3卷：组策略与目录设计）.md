@@ -1141,7 +1141,9 @@ Windows Server 2012 增强了 RSoP 报告功能,新增了若干数据点,包括�
 
 #### 强制更新组策略( Group Policy )
 
-有时在排查问题时，您可能不想等待策略在正常时间段内刷新。幸运的是，有一个名为 *gpupdate* 的命令行工具可用于强制更新。只需运行 `gpupdate` 即可更新组策略设置；不过，如果运行 `gpupdate /?`，还会看到其他可用选项的文档。Windows 8 和 Windows Server 2012 客户端还包含 *Invoke-GPUpdate* PowerShell cmdlet，其功能与 *gpupdate* 相同。
+有时在排查问题时，你可能不想等待策略按正常计划刷新。可以在目标计算机本地运行 `gpupdate`，立即触发该计算机的组策略刷新；运行 `gpupdate /?` 可以查看可用参数，例如只刷新用户或计算机策略、强制重新应用设置，以及在需要时安排注销或重启。
+
+Windows Server 2012 和 Windows 8 对应的 GroupPolicy PowerShell 模块引入了 `Invoke-GPUpdate`。它并不是另一套策略处理引擎，而是通过计划任务，在指定计算机上安排执行 `gpupdate`；既可以刷新本机，也可以远程触发目标计算机，并可指定刷新用户策略或计算机策略、随机延迟，以及是否安排注销或重启。远程调用需要目标计算机开放远程计划任务管理和 WMI 所需的防火墙规则，并具备相应管理权限。参见 [Microsoft：Invoke-GPUpdate](https://learn.microsoft.com/en-us/powershell/module/grouppolicy/invoke-gpupdate) 和 [Force a Remote Group Policy Refresh](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/jj134201(v=ws.11))。
 
 Windows Server 2012 附带的组策略管理控制台( Group Policy Management Console ,GPMC)（以及随附的 PowerShell cmdlet）引入了在一台或多台计算机上远程刷新组策略的功能。此功能的工作原理是：在目标计算机上远程创建计划任务，由该任务在本地刷新组策略。此功能可用于运行 Windows Vista 或更高版本的客户端，以及运行 Windows Server 2008 或更高版本的服务器。为了安排该任务，运行 GPMC 的计算机必须能够通过网络（例如穿过防火墙）访问目标计算机，以便向其发出远程过程调用( Remote Procedure Call ,RPC)。如果使用 Windows 防火墙，则需要提前部署“组策略远程更新防火墙端口 Starter GPO”，或者在各客户端上打开该 Starter GPO 中列出的端口和服务。
 
