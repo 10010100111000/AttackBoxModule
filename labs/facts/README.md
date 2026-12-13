@@ -19,7 +19,7 @@
 
 许可证文本和上游来源见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 与 `licenses/`。准确版本、提交和证据见 [source-lock.json](source-lock.json)。
 
-Player hostname: `facts.trytopwn.test`. Map this name to the target IP.
+The CMS is the default HTTP VirtualHost and is available directly at the target IP on TCP/80. No player-side hostname mapping is required.
 
 ## 服务与端口
 
