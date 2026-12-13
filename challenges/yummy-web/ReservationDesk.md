@@ -11,17 +11,17 @@ lab: yummy
 
 Yummy 是一家餐厅的在线预订平台。顾客可以注册账户、预约座位并查看自己的预约记录，员工则通过后台维护预订信息。
 
-请从公开站点开始，检查顾客会话与员工预订管理功能的安全边界，并取得 Web 应用及数据库服务阶段的验证结果。
+请从公开站点开始，检查顾客会话与员工预订管理功能的安全边界，分别找到网站服务器和预订数据库中保存的 Flag。
 
 **访问入口：** http://yummy.trytopwn.test/
 
 请将靶机 IP 映射到 yummy.trytopwn.test。
 
 ~~~quiz
-title: Web 服务账户 Flag
+title: 网站服务器上的 Flag
 kind: flag
 prompt: |
-  提交 Yummy Web 应用服务账户可读取的完整 Flag。
+  通过预订网站开展安全评估，找到并提交运行该网站的服务器上保存的完整 Flag。
 answer: "TTP{0f74e091d09bb951}"
 match: trim
 hint: |
@@ -51,10 +51,10 @@ hint: |
 ~~~
 
 ~~~quiz
-title: MySQL 数据库服务 Flag
+title: 预订数据库中的 Flag
 kind: flag
 prompt: |
-  提交 Yummy MySQL 数据库服务账户持有的完整 Flag。
+  找到并提交 Yummy 预订业务所使用的数据库中保存的完整 Flag。
 answer: "TTP{a5eeba8d3ca26057}"
 match: trim
 hint: |

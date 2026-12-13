@@ -15,13 +15,13 @@ lab: yummy
 
 Yummy 是一家提供在线预约和日历提醒的餐厅平台。顾客可以注册账户、预约座位并查看自己的预约记录，员工则通过管理界面维护预订。
 
-请从靶机初始状态开始，调查对外服务与业务入口，逐步检查应用、数据库和主机维护功能的权限边界，最终取得系统管理员权限。请自行发现目标对外提供的服务和必要的访问名称。
+请从靶机初始状态开始，调查对外服务与业务入口，逐步检查应用、数据库和主机维护功能的权限边界。完成评估后，分别提交网站服务器、预订数据库、普通 Linux 用户和系统管理员对应的 Flag。请自行发现目标对外提供的服务和必要的访问名称。
 
 ~~~quiz
-title: Web 服务账户 Flag
+title: 网站服务器上的 Flag
 kind: flag
 prompt: |
-  提交 Yummy Web 应用服务账户可读取的完整 Flag。
+  通过预订网站开展安全评估，找到并提交运行该网站的服务器上保存的完整 Flag。
 answer: "TTP{0f74e091d09bb951}"
 match: trim
 hint: |
@@ -51,10 +51,10 @@ hint: |
 ~~~
 
 ~~~quiz
-title: MySQL 数据库服务 Flag
+title: 预订数据库中的 Flag
 kind: flag
 prompt: |
-  提交 Yummy MySQL 数据库服务账户持有的完整 Flag。
+  找到并提交 Yummy 预订业务所使用的数据库中保存的完整 Flag。
 answer: "TTP{a5eeba8d3ca26057}"
 match: trim
 hint: |
