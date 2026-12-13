@@ -56,7 +56,7 @@ def database_signal(lab: str) -> bool:
     return False
 
 
-def validate_registry(data: dict) -> tuple[dict[str, dict], dict[str, str]]:
+def validate_registry(data: dict) -> tuple[dict[str, dict], dict[str, str], dict[str, str]]:
     contracts = data.get("contracts")
     pending = data.get("legacy_pending")
     not_database_backed = data.get("not_database_backed", [])
@@ -112,7 +112,7 @@ def validate_registry(data: dict) -> tuple[dict[str, dict], dict[str, str]]:
         reason = item.get("reason")
         if not isinstance(lab, str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", lab):
             raise SystemExit(f"Invalid pending Lab slug: {lab!r}")
-        if lab in by_lab or lab in pending_by_lab:
+        if lab in by_lab or lab in pending_by_lab or lab in not_database_by_lab:
             raise SystemExit(f"Duplicate database inventory entry: {lab}")
         if not (ROOT / "labs" / lab / "Dockerfile").is_file():
             raise SystemExit(f"Pending database inventory references a missing Lab: {lab}")
@@ -156,7 +156,7 @@ def validate_registry(data: dict) -> tuple[dict[str, dict], dict[str, str]]:
         f"{len(pending_by_lab)} legacy/pending Labs, "
         f"{len(not_database_by_lab)} explicit non-database Labs."
     )
-    return by_lab, pending_by_lab
+    return by_lab, pending_by_lab, not_database_by_lab
 
 
 def main() -> int:
@@ -167,7 +167,7 @@ def main() -> int:
     args = parser.parse_args()
 
     data = load_registry()
-    contracts, pending = validate_registry(data)
+    contracts, pending, not_database = validate_registry(data)
 
     if args.check:
         return 0
@@ -183,6 +183,9 @@ def main() -> int:
         return 0
     if args.lab in pending:
         print(f"WARNING: {args.lab} is a legacy database Lab without a runtime contract: {pending[args.lab]}")
+        return 0
+    if args.lab in not_database:
+        print(f"{args.lab}: no active database backend: {not_database[args.lab]}")
         return 0
     if database_signal(args.lab):
         raise SystemExit(
