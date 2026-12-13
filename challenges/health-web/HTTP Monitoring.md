@@ -23,10 +23,10 @@ TARGET_IP health.test
 将 `TARGET_IP` 替换为当前靶机实例的 IP。
 
 ~~~quiz
-title: Retrieve the internal application's Flag
+title: 监控平台的内部应用资料
 kind: flag
 prompt: |
-  提交从内部应用数据中取得的完整 Flag。
+  请提交 Health 内部应用数据中保存的完整 Flag。
 answer: "TTP{j6jijotrg24frqx2}"
 match: trim
 ~~~
