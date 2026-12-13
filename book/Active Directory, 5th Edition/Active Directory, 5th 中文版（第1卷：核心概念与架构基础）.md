@@ -3335,7 +3335,7 @@ LDAP Bind 用于建立认证状态，Search 用于读取目录条目。使用 Ke
 
 客户端通常通过 LDAP 搜索操作查询 AD。LDAP 筛选器（LDAP Filter）用于描述目标对象必须满足的条件。域控制器上的查询处理器会结合搜索基点、搜索范围、筛选器和请求属性，确定需要检查哪些目录对象以及返回哪些数据。本节将介绍常见筛选器运算符及其组合方式。
 
-你可以使用任意数量的工具来实际执行搜索。我们推荐 [AdFind](http://bit.ly/10zCBE7) 以及 Windows 附带的 LDP。我们在第 3 章中介绍了 LDP，因此这里假定你在使用 LDP 之前已花几分钟复习了第 3 章。
+你可以使用任意数量的工具来实际执行搜索。我们推荐 [AdFind](https://www.joeware.net/freetools/tools/adfind/usage.htm) 以及 Windows 附带的 LDP。我们在第 3 章中介绍了 LDP，因此这里假定你在使用 LDP 之前已花几分钟复习了第 3 章。
 
 #### 筛选器运算符
 
@@ -3497,7 +3497,7 @@ adfind -f "(objectClass=user)" -b "OU=USA,OU=People,DC=cohovines,DC=com" -s onel
 
 - **`LDAP_SERVER_EXTENDED_DN_OID` (1.2.840.113556.1.4.529)**
 
-  启用此控件后，Active Directory 会以扩展 DN 格式返回对象的可分辨名称，并在 DN 前附加该对象的 `objectGUID` 和 `objectSid` 信息。客户端可以据此在处理查询结果时获得更稳定的对象标识。有关格式和用法，请参阅[相关文档](http://bit.ly/ZZKTUa)。
+  启用此控件后，Active Directory 会以扩展 DN 格式返回对象的可分辨名称，并在 DN 前附加该对象的 `objectGUID` 和 `objectSid` 信息。客户端可以据此在处理查询结果时获得更稳定的对象标识。有关格式和用法，请参阅[相关文档](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/57056773-932c-4e55-9491-e13f49ba580c)。
 
 - **`LDAP_SERVER_GET_STATS_OID` (1.2.840.113556.1.4.970)**
 
@@ -3527,11 +3527,11 @@ adfind -f "(objectClass=user)" -b "OU=USA,OU=People,DC=cohovines,DC=com" -s onel
 
 - **`LDAP_SERVER_SORT_OID` (1.2.840.113556.1.4.473)**
 
-  此控件要求服务器在返回结果前，按指定属性对结果集排序。AdFind 可以使用 `-sort` 和 `-rsort`（反向排序）参数请求服务器端排序。[相关文档](http://bit.ly/Y49LNX)还介绍了语言相关的排序规则，以及日语域控制器上的语音排序行为。**注意：**如果排序属性未建立索引，服务器端排序可能需要在 AD 数据库中创建临时结果表。临时表受到查询策略限制，因此对大型结果集按未索引属性排序，可能因临时表容量不足而失败。
+  此控件要求服务器在返回结果前，按指定属性对结果集排序。AdFind 可以使用 `-sort` 和 `-rsort`（反向排序）参数请求服务器端排序。[相关文档](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/6b7b93f1-7c1a-45c2-9544-c067b94bba20)还介绍了语言相关的排序规则，以及日语域控制器上的语音排序行为。**注意：**如果排序属性未建立索引，服务器端排序可能需要在 AD 数据库中创建临时结果表。临时表受到查询策略限制，因此对大型结果集按未索引属性排序，可能因临时表容量不足而失败。
 
 - **`LDAP_CONTROL_VLVREQUEST` (2.16.840.1.113730.3.4.9)**
 
-  虚拟列表视图（Virtual List View，VLV）适用于大型有序结果集的窗口化浏览。客户端可以请求排序结果中的某一位置附近的一段记录，而不必一次性接收整个结果集。某些版本的 Microsoft Exchange 曾使用 VLV 为邮件客户端提供通讯簿浏览功能。有关详细信息，请参阅[此链接](http://bit.ly/Z7Y1sw)。
+  虚拟列表视图（Virtual List View，VLV）适用于大型有序结果集的窗口化浏览。客户端可以请求排序结果中的某一位置附近的一段记录，而不必一次性接收整个结果集。**VLV 必须与服务器端排序控件 `LDAP_SERVER_SORT_OID` 一起使用**；如果请求中缺少排序控件，DC 会在 VLV 响应中返回 `sortControlMissing`。VLV 请求还可以使用偏移量或排序键值定位目标记录；返回的 `contextID` 是不透明状态，只能用于同一 DC 上、同一 LDAP 连接中的同一结果列表，不能当作可跨服务器或断线续传的通用 Cookie。某些版本的 Microsoft Exchange 曾使用 VLV 为邮件客户端提供通讯簿浏览功能。参见 [MS-ADTS：LDAP_CONTROL_VLVREQUEST 和 LDAP_CONTROL_VLVRESPONSE](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/2667823e-dfd3-422b-b055-40e5b8779b0b)。
 
 - **`LDAP_SERVER_ASQ_OID` (1.2.840.113556.1.4.1504)**
 
