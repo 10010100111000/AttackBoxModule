@@ -2576,7 +2576,7 @@ KCC 的拓扑计算周期、站点内变更通知延迟、站点间复制间隔�
 
 当站点中没有域控制器时，自动站点覆盖（Automatic Site Coverage）十分重要，因为该站点中的客户端仍然需要进行身份验证并访问 Active Directory。默认情况下，域控制器可以为其他没有同域 DC 或同林 GC 的站点注册站点专用的 DC Locator DNS SRV 记录。某些分支机构拓扑可能需要限制这种覆盖行为，避免分支机构 DC 被自动选为其他站点的服务端点。
 
-Windows Server 2008 R2 及更高版本继续支持自动站点覆盖；通常无需沿用 Windows Server 2003 分支机构指南中的旧式配置步骤，但在有特殊拓扑要求时仍可通过 Netlogon 的 `AutoSiteCoverage`、`SiteCoverage` 等设置调整行为。需要注意，RODC 默认只为其所在站点注册站点专用 DNS SRV 记录，不会像可写 DC 那样自动覆盖其他站点；如果确实需要额外覆盖，应单独规划并验证相应配置。参见 [Microsoft Learn：ADMX_Netlogon—AutoSiteCoverage](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-netlogon)、[MS-ADTS：DNSRegistrationSettings](https://learn.microsoft.com/en-us/openspecs/windows_protocols/MS-ADTS/76bc11f0-8bc2-4d6c-a643-328f479aae1b) 和 [DsGetDcNext function](https://learn.microsoft.com/en-us/windows/win32/api/dsgetdc/nf-dsgetdc-dsgetdcnextw)。
+Windows Server 2008 R2 及更高版本继续支持自动站点覆盖；通常无需沿用 Windows Server 2003 分支机构指南中的旧式配置步骤，但在有特殊拓扑要求时仍可通过 Netlogon 的 `AutoSiteCoverage`、`SiteCoverage` 等设置调整行为。需要注意，RODC 默认只为其所在站点注册站点专用 DNS SRV 记录，不会像可写 DC 那样自动覆盖其他站点；如果确实需要额外覆盖，应单独规划并验证相应配置。参见 [Microsoft Learn：ADMX_Netlogon—AutoSiteCoverage](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-netlogon)、[MS-ADTS：DNSRegistrationSettings](https://learn.microsoft.com/en-us/openspecs/windows_protocols/MS-ADTS/76bc11f0-8bc2-4d6c-a643-328f479aae1b) 和 [MS-ADTS：SRV Records](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/c1987d42-1847-4cc9-acf7-aab2136d6952)。
 
 > **注意**：你可以通过修改注册表值，手动将域控制器( Domain Controller ,DC)配置为服务多个站点( Site )。为此，请在将覆盖多个站点的服务器上编辑注册表，并在 `HKLM\SYSTEM\CurrentControlSet\Services\Netlogon\Parameters` 项下添加一个名为 `SiteCoverage` 的 `REG_MULTI_SZ` 值。将要让该服务器覆盖的站点名称添加到此值中。
 
