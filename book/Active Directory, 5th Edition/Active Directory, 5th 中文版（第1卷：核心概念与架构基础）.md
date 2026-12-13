@@ -24,7 +24,9 @@ Microsoft 清楚地认识到这些局限，也意识到必须重新设计 NOS �
 
 轻型目录访问协议（Lightweight Directory Access Protocol，LDAP）的第一个版本于 1993 年以 RFC 1487 的形式发布。由于当时的 LDAP 尚未提供 X.500 的许多功能，因此最初并未广泛普及。1995 年发布的 RFC 1777 定义了 LDAPv2，此后 LDAP 才逐渐得到广泛采用。在 LDAPv2 之前，LDAP 主要作为访问 X.500 目录服务器的网关协议：客户端向 LDAP 网关发送请求，由网关将请求转换为 X.500 服务器能够处理的形式，再转发给服务器。密歇根大学团队认为，如果 LDAP 本身能够提供大多数客户端实际需要的功能，就可以省去这一中间网关，直接开发支持 LDAP 的目录服务器。这样的服务器仍可沿用 X.500 的许多概念（包括其数据模型），同时避免实现大量客户端并不需要的复杂功能。1995 年末，密歇根大学团队发布了第一个 LDAP 目录服务器，为后来的许多目录服务器奠定了基础。
 
-1997 年发布的 RFC 2251 定义了 LDAPv3，并引入了多项新功能，使 LDAP 更加健壮、可扩展，也更适合不同厂商实现。此后，Netscape、Sun、Novell、IBM、OpenLDAP 基金会和 Microsoft 等组织陆续开发了基于 LDAP 的目录服务器。随后发布的 RFC 3377 汇总了当时 LDAPv3 的主要规范。有关 Microsoft LDAPv3 实现及其符合性白皮书的信息，可参阅[Microsoft 的相关白皮书](http://bit.ly/11k4B38)。
+1997 年发布的 RFC 2251 定义了 LDAPv3，并引入了多项新功能，使 LDAP 更加健壮、可扩展，也更适合不同厂商实现。此后，Netscape、Sun、Novell、IBM、OpenLDAP 基金会和 Microsoft 等组织陆续开发了基于 LDAP 的目录服务器。随后发布的 RFC 3377 汇总了当时 LDAPv3 的主要规范。
+
+> **当前规范说明**：上面列出的 RFC 2251 和 RFC 3377 用于说明 LDAPv3 的历史发展。RFC 2251 已由 RFC 4511 取代，RFC 3377 也已由 RFC 4510 系列取代。阅读当前 LDAPv3 协议时，应以 [RFC 4511：LDAPv3](https://www.rfc-editor.org/rfc/rfc4511.html) 及 [RFC 4510：LDAP 技术规范路线图](https://www.rfc-editor.org/rfc/rfc4510.html) 为准。
 
 ### 1.2. 总结
 
