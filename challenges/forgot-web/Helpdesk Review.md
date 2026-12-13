@@ -15,6 +15,8 @@ lab: forgot
 
 网站使用 HTTP，端口为 `80`。
 
+将靶机 IP 映射到 `forgot.trytopwn.test`，并通过该主机名访问站点。密码重置流程会使用请求中的 Host。
+
 ~~~quiz
 title: 密码恢复链接使用的请求头
 kind: question

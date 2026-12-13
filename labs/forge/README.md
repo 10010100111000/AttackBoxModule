@@ -28,11 +28,15 @@ The integrated Forge Challenge contains all four stages. Each focused Challenge 
 - The root stage uses the actual Python pdb.post_mortem debugger in a sudo-authorized process. No fake command endpoint or simulated debugger is used.
 - The original application source is not published as a complete repository. Route behavior and the remote-manage.py script are reconstructed from public source excerpts and independent writeups. Page styling is independently authored.
 
-## Host routing
+## Host mapping
 
-The public gallery is the first/default Apache VirtualHost and is reachable directly through the target IP on TCP/80; players do not need a `forge.test` hosts entry.
+The player must add the target instance address to the AttackBox hosts file:
 
-`admin.forge.test` is intentionally internal-only. The target container resolves it to loopback so the SSRF request originates from the target and reaches the local-only admin VirtualHost. Adding it to the player's hosts file is unnecessary and does not make it directly accessible.
+~~~text
+TARGET_IP forge.test admin.forge.test
+~~~
+
+Replace TARGET_IP with the target instance IP. Use forge.test for the public gallery. admin.forge.test is intentionally internal-only; adding it to the player's hosts file does not make it directly accessible. The SSRF originates from the target itself.
 
 ## Flags and release lifecycle
 

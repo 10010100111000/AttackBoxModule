@@ -10,6 +10,12 @@ Era 工作室的设计师在官网展示作品，通过文件平台交付设计�
 
 网站使用 HTTP，端口为 `80`。
 
+将靶机 IP 同时映射到 `era.test` 和 `file.era.test`：前者是工作室官网，后者是文件平台。
+
+```text
+<TARGET_IP> era.test file.era.test
+```
+
 ~~~quiz
 title: 项目归档
 kind: flag

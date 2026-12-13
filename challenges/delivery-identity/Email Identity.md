@@ -11,7 +11,13 @@ lab: delivery
 
 客户提交工单后，凭工单信息就能查询进度。Delivery 的支持人员会在团队频道里讨论处理方案，再向客户回复。
 
-网站使用 HTTP，端口为 `80`。
+网站使用 HTTP，端口为 `80`；团队工作区使用 TCP/8065。
+
+将靶机 IP 映射到以下两个主机名，以访问官网、工单系统和团队工作区：
+
+```text
+<TARGET_IP> delivery.trytopwn.test helpdesk.delivery.trytopwn.test
+```
 
 ~~~quiz
 title: 内部频道消息
