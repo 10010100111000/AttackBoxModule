@@ -12,9 +12,17 @@ level: hard
 lab: oouch
 ---
 
-Oouch 将社区门户、身份授权和主机管理功能部署在同一目标环境中。不同服务分别以受限账户运行，并通过本机接口完成必要的管理操作。
+Oouch Community Services 将成员门户、身份授权和主机管理组件部署在同一目标环境中。不同组件以受限的系统账户运行，并通过本机服务完成必要的管理操作。
 
-请从公开服务开始，完成 Web 与 Linux 用户阶段的访问，再检查应用进程和本机特权服务之间的权限边界，取得目标容器内的最高权限，并提交管理员资料区域、普通用户和 Root 阶段的 Flag。
+请从公开服务开始，取得普通用户访问权限，再检查应用服务与主机管理组件之间的信任边界，最终取得目标容器内的 Root 权限。提交管理员资料区域、普通用户和 Root 三个阶段的 Flag。
+
+**访问入口：** FTP（21/tcp）、Consumer（5000/tcp）、Authorization（8000/tcp）和 SSH（22/tcp）。
+
+请在攻击机的 hosts 文件中将靶机 IP 分别映射到以下两个主机名：
+
+```text
+<TARGET_IP> consumer.oouch.test auth.oouch.test
+```
 
 ~~~quiz
 title: 管理员 Documents 中的安全审查资料
