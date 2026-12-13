@@ -137,15 +137,17 @@ Windows 会持续更新。本书中的示例均在成书时可用的较新 Windo
 
 ### 配置 PowerShell
 
-PowerShell 的*脚本执行策略*用于控制当前环境是否执行脚本，以及如何处理带有来源标记的脚本。它是一项防止意外执行脚本的安全措施，**不是安全边界**，不能替代文件权限、应用程序控制或端点防护。Windows 客户端和服务器的默认策略可能不同，组织也可以通过组策略强制设置策略。先运行 §Get-ExecutionPolicy -List§ 查看各作用域的有效配置。若当前用户的策略为 Restricted，且本书实验需要运行本地未签名脚本，可以仅为当前用户设置 RemoteSigned：
+PowerShell 的*脚本执行策略*用于控制当前环境是否执行脚本，以及如何处理带有来源标记的脚本。它是一项防止意外执行脚本的安全措施，**不是安全边界**，不能替代文件权限、应用程序控制或端点防护。Windows 客户端和服务器的默认策略可能不同，组织也可以通过组策略强制设置策略。先运行 `Get-ExecutionPolicy -List` 查看各作用域的有效配置。若当前用户的策略为 Restricted，且本书实验需要运行本地未签名脚本，可以仅为当前用户设置 RemoteSigned：
 
 ```
 PS> Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force
 ```
 
+`RemoteSigned` 通常允许运行本地创建的未签名脚本；对于保留了互联网来源标记（Mark of the Web）的下载脚本，通常要求其具有受信任的签名。具体行为取决于文件是否保留来源标记及更高优先级的策略设置。执行策略可以被有意绕过，因此不能将它视为安全边界。
+
 该命令仅更改当前用户的执行策略，而非整个系统。如果你想为所有用户更改它，则需要以管理员身份启动 PowerShell，然后重新运行该命令，并移除 Scope 参数。
 
-不要仅根据操作系统名称推断执行策略。应以 §Get-ExecutionPolicy -List§ 的实际输出为准；如果 MachinePolicy 或 UserPolicy 由组策略设置，当前用户作用域的设置可能无法覆盖它。
+不要仅根据操作系统名称推断执行策略。应以 `Get-ExecutionPolicy -List` 的实际输出为准；如果 MachinePolicy 或 UserPolicy 由组策略设置，当前用户作用域的设置可能无法覆盖它。
 
 现在我们可以运行未签名脚本了，接下来可以安装本书将使用的 PowerShell 模块。PowerShell *模块* 是脚本和 .NET 二进制文件的包，用于导出 PowerShell 命令。每个 PowerShell 安装都预装了几个模块，用于从配置应用程序到设置 Windows Update 等任务。你可以通过复制文件手动安装模块，但最简单的方法是使用 PowerShell Gallery（*[https://www.powershellgallery.com](https://www.powershellgallery.com/)*），这是一个在线模块仓库。
 
