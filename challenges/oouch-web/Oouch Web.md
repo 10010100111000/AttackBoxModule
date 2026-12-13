@@ -14,14 +14,7 @@ Oouch 是一个提供成员账户和外部身份登录功能的社区平台。�
 
 调查公开站点及其身份连接流程，判断账户关联操作是否可能被滥用，并尝试访问受保护的管理资料。
 
-**入口：** `http://consumer.oouch.trytopwn.test:5000/`
-
-将靶机 IP 添加到攻击机的 hosts 文件，使两个应用域名都解析到目标：
-
-```text
-<TARGET_IP> consumer.oouch.trytopwn.test
-<TARGET_IP> authorization.oouch.trytopwn.test
-```
+**入口：** `http://<靶机IP>:5000/`
 
 ~~~quiz
 title: 识别成员门户使用的 Web 框架
