@@ -3,7 +3,7 @@
 > This writeup documents the TryToPwn reconstruction. The target is a single Linux container; all stages were independently exercised from a separate HTTP/SSH player process in CI #47872733620.
 
 <!-- TTP-WRITEUP:COMMON:BEGIN -->
-Yummy is a restaurant reservation service. Start with the public web application, map the hostname `yummy.trytopwn.test` to the target IP, and inspect its reservation, account and calendar-export workflows.
+Yummy is a restaurant reservation service. Access the HTTP service through the platform-assigned target IP, then inspect its reservation, account and calendar-export workflows. No custom hostname mapping is required.
 
 The intended route is cumulative: authenticated file disclosure, JWT signing-key recovery, administrator SQL injection, database file writes, scheduled service execution, credential recovery, SSH access and a final local privilege boundary. Do not mistake cron scheduling for a Web request race condition.
 <!-- TTP-WRITEUP:COMMON:END -->
@@ -21,9 +21,11 @@ The disclosed Flask source reveals an RS256 JWT. Its public modulus contains a d
 <!-- TTP-WRITEUP:STAGE:BEGIN mysql -->
 ## Stage 2 — Administrator SQL injection and MySQL service execution
 
-The administrator reservation listing concatenates its sort parameter into an ORDER BY clause. The PyMySQL connection enables multi-statement execution, and the database account has the MySQL FILE privilege.
+The administrator reservation listing concatenates its sort parameter into an ORDER BY clause. The PyMySQL connection enables multi-statement execution, and the database account has the MySQL FILE privilege. The database is initialized with representative reservation rows and staff-only notes; one note contains the database Flag.
 
-Use the SQL injection to perform a real SELECT ... INTO OUTFILE write in the world-writable scheduled-script directory. The database monitor consumes the status file and executes the newest fixer script as the mysql service account. This establishes execution in the MySQL service account's Linux context and retrieves the MySQL Flag. The Web-only Challenge ends here; the comprehensive Linux Challenge continues from this foothold into the QA and local privilege-escalation stages.
+For the Web-only Challenge, use the SQL injection to export the staff note with `SELECT note FROM staff_notes WHERE note_id = 9003 INTO OUTFILE ...`, then retrieve the exported file through the calendar-export Path Traversal. The Web Challenge ends after this database Flag is submitted.
+
+For the comprehensive Linux Challenge, continue using the same SQL injection and MySQL FILE capability to write a status file and fixer script into the world-writable scheduled-script directory. The database monitor consumes the status file and executes the newest fixer script as the `mysql` service account, establishing the host-side foothold for the QA and local privilege-escalation stages.
 <!-- TTP-WRITEUP:STAGE:END mysql -->
 
 <!-- TTP-WRITEUP:STAGE:BEGIN user -->
