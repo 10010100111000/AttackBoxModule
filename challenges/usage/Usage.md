@@ -12,19 +12,19 @@ lab: usage
 Daily Blogs 为读者提供文章阅读和账户服务，由维护人员管理服务器。请核对应用运行账户和主机管理员的权限，分别提交 User Flag 和 Root Flag。
 
 ```quiz
-title: Web foothold (User Flag)
+title: 博客应用的运行账户
 kind: flag
 prompt: |
-  从 Daily Blogs 的公开业务开始调查，取得 Web 应用运行账户的权限，并提交该账户持有的完整 Flag。
+  请提交运行 Daily Blogs 网站的服务账户持有的完整 User Flag。
 answer: "TTP{ylvdllgpxmtr72a5}"
 match: trim
 ```
 
 ```quiz
-title: System privilege (Root Flag)
+title: 博客主机的系统管理员
 kind: flag
 prompt: |
-  继续调查主机上的维护任务与权限配置，取得系统最高权限并提交对应的完整 Flag。
+  请提交 Daily Blogs 主机系统管理员持有的完整 Root Flag。
 answer: "TTP{xwzjtwluo47hecaf}"
 match: trim
 ```

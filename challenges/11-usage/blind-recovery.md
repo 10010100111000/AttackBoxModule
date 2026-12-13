@@ -24,10 +24,10 @@ Daily Blogs 允许访客提交账户邮箱以申请恢复服务。系统会根�
 完成对账户恢复功能的安全评估，取得与受保护账户记录相关的数据库 Flag。
 
 ```quiz
-title: Blind Recovery
+title: 博客账户资料
 kind: flag
 prompt: |
-  提交账户记录中保存的完整数据库 Flag。
+  请提交 Daily Blogs 账户记录中保存的完整数据库 Flag。
 answer: "TTP{e5m776ewghhlzoen}"
 match: trim
 ```

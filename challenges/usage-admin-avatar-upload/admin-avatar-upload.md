@@ -10,10 +10,10 @@ lab: usage
 Daily Blogs 的管理员可以更新个人资料。请核对头像处理功能的权限，提交应用运行账户的 Flag。
 
 ```quiz
-title: Admin Avatar Upload
+title: 博客应用的运行账户
 kind: flag
 prompt: |
-  提交 Web 应用运行账户持有的完整 Flag。
+  请提交运行 Daily Blogs 网站的服务账户持有的完整 User Flag。
 answer: "TTP{ylvdllgpxmtr72a5}"
 match: trim
 ```

@@ -10,10 +10,10 @@ lab: usage
 Daily Blogs 将资料归档工作交给值班人员。请检查日常维护操作的授权范围，提交系统管理员的 Root Flag。
 
 ```quiz
-title: Archive Maintenance
+title: 博客主机的系统管理员
 kind: flag
 prompt: |
-  提交系统最高权限账户持有的完整 Flag。
+  请提交 Daily Blogs 主机系统管理员持有的完整 Root Flag。
 answer: "TTP{xwzjtwluo47hecaf}"
 match: trim
 ```
