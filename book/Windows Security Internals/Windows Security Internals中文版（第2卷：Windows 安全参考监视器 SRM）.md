@@ -5120,7 +5120,7 @@ PS> Get-NtTokenSid $token -Package -ToSddl
 PS> Get-NtTokenGroup $token -Capabilities
 ```
 
-能力 SID 必须以启用状态存在于令牌中，才能作为有效能力参与检查。本章所示的简化实现会分别维护普通身份与 AppContainer 身份的剩余访问掩码；普通身份检查仍负责处理适用的拒绝 ACE。NULL DACL 也不应被理解为必然绕过 AppContainer 的其他隔离检查。
+能力 SID 必须以启用状态存在于令牌中，才能作为有效能力参与检查。本章所示的简化实现会分别维护普通身份与 AppContainer 身份的剩余访问掩码；其中能力 SID 的匹配在示例的允许 ACE 分支中处理，普通身份检查仍负责处理适用的拒绝 ACE。NULL DACL 也不应被理解为必然绕过 AppContainer 的其他隔离检查。
 
 包 SID 相关的常见特殊 SID 包括：
 
@@ -5129,7 +5129,7 @@ PS> Get-NtTokenGroup $token -Capabilities
 
 **LPAC（Less-Privileged AppContainer，低特权 AppContainer）**是比普通 AppContainer 更严格的隔离模式。它的关键区别不是完整性级别更低——普通 AppContainer 本身通常已经运行在 Low Integrity Level——而是 LPAC 不会因 `ALL APPLICATION PACKAGES` SID 而获得普通 AppContainer 默认可访问的资源。它必须通过显式能力获得所需访问，例如访问注册表需要相应的 `registryRead` 能力，使用 COM 则可能需要 `lpacCom`。
 
-创建 LPAC 时，不应通过手工修改令牌中的内部安全属性来实现。Microsoft 文档给出的进程创建方式是使用 `STARTUPINFOEX` 和 `PROC_THREAD_ATTRIBUTE_SECURITY_CAPABILITIES` 配置 AppContainer，再额外设置 `PROC_THREAD_ATTRIBUTE_ALL_APPLICATION_PACKAGES_POLICY`，其值为 `PROCESS_CREATION_ALL_APPLICATION_PACKAGES_OPT_OUT`。这表示新进程退出 `ALL APPLICATION PACKAGES` 的默认授权范围。LPAC 需要通过 API 显式创建，不能仅靠 AppX Manifest 声明出来。
+创建 LPAC 时，不应通过手工修改令牌中的内部安全属性来实现。旧资料中出现的 `WIN://NOALLAPPPKG` 是与退出 ALL APPLICATION PACKAGES 默认授权范围相关的内部安全属性；实际创建进程时应使用公开的进程创建属性接口，而不是直接改写令牌属性。Microsoft 文档给出的进程创建方式是使用 `STARTUPINFOEX` 和 `PROC_THREAD_ATTRIBUTE_SECURITY_CAPABILITIES` 配置 AppContainer，再额外设置 `PROC_THREAD_ATTRIBUTE_ALL_APPLICATION_PACKAGES_POLICY`，其值为 `PROCESS_CREATION_ALL_APPLICATION_PACKAGES_OPT_OUT`。这表示新进程退出 `ALL APPLICATION PACKAGES` 的默认授权范围。LPAC 需要通过 API 显式创建，不能仅靠 AppX Manifest 声明出来。
 
 ![LowBox 令牌的双重访问检查](./image/diagrams/lowbox-token-access-check.svg)
 
@@ -5573,7 +5573,7 @@ foreach($rule in $policy.Rules) {
         }
     }
     $new_sd = Copy-NtSecurityDescriptor $SecurityDescriptor
-  ❻ Set-NtSecurityDescriptorDacl $rule.Sd.Dacl
+  ❻ Set-NtSecurityDescriptorDacl $new_sd $rule.Sd.Dacl
 
     $Context.SecurityDescriptor = $new_sd
     $Context.RemainingAccess = $DesiredAccess
@@ -5589,6 +5589,8 @@ foreach($rule in $policy.Rules) {
 ```
 
 *代码清单 7-31：中央访问策略检查*
+
+**命令参数更正：** `Set-NtSecurityDescriptorDacl` 的第一个参数是要修改的安全描述符，第二个参数才是新的 ACE 列表。因此这里必须将复制出的 `$new_sd` 传入第一个参数；只传 `$rule.Sd.Dacl` 会把 ACL 对象误当成安全描述符，无法正确修改副本。
 
 代码清单 7-31 是用于教学的简化实现。它假设调用者请求的是明确的 `DesiredAccess`，并且只展示适用性判断、规则 DACL 检查和有效权限的组合过程；它没有完整实现 Windows 的所有 CAP 规则语义，例如规则例外、对象类型访问检查以及 `MAXIMUM_ALLOWED` 模式。
 
