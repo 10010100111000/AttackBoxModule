@@ -313,6 +313,8 @@ Windows Server 2012 和 Windows 8 时代的组策略管理工具增加了 Invoke
 | `GroupPolicyRefreshTime`       | *说明:* 用户的刷新间隔*数据类型:* `REG_DWORD`*有效范围:* 0 – 64,800 分钟 |
 | `GroupPolicyRefreshTimeOffset` | *说明:* 用户的偏移间隔*数据类型:* `REG_DWORD`*有效范围:* 0 – 1,440 分钟。 |
 
+> **注意**：刷新间隔设为 0 并不表示关闭后台刷新。Windows 会将刷新尝试间隔缩短为约 7 秒，这会明显增加网络流量和客户端处理负担，只适合短期测试环境。此行为同样适用于计算机、域控制器和用户的组策略刷新间隔。参见 [Microsoft：Changing the Group Policy Refresh Interval](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc782994(v=ws.10))。
+
 > **警告**：尽管我们在此提供了组策略( Group Policy )将使用的注册表值,但我们不建议手动编辑这些注册表值。请始终使用组策略对象( Group Policy Object ,GPO)来配置这些设置。
 
 #### 应对组策略导致的性能下降
@@ -430,7 +432,7 @@ Kbps-value = 32000 / Difference-in-milliseconds
 
 组策略慢速链路检测与漫游用户配置文件（Roaming User Profile）的慢速连接检测是两个不同的机制。后者由用户配置文件服务（User Profile Service）负责，用来决定登录时是否从服务器下载漫游配置文件。它也会使用 NLA 采集的网络统计信息，但还具有独立的 `PingBufferSize`、响应延迟和用户配置文件策略设置。
 
-现代用户配置文件服务的检测算法也经历过版本变化：Windows Server 2016 及更早版本使用较早的文件传输测量方式；Windows Server 2019 以及 Windows 10 1809 及更高版本采用新的读写模式，先写入 `PingBufferSize + 8 KB` 的数据，再读取四次，以提高对延迟和吞吐量的估算准确度。该机制的默认带宽阈值为 500 Kbps，并同时考虑响应时间；它决定漫游配置文件是否从服务器下载，不代表 Group Policy 的 CSE 是否会跨慢速链路处理。
+现代用户配置文件服务的检测算法也经历过版本变化：Windows Server 2016 及更早版本使用较早的文件传输测量方式；Windows Server 2019 以及 Windows 10 1809 及更高版本采用新的读写模式，先写入 `PingBufferSize + 8 KB` 的数据，再读取四次，以提高对延迟和吞吐量的估算准确度。该机制默认以低于 500 Kbps 或响应时间超过 120 ms 作为慢速连接条件；它决定漫游配置文件是否从服务器下载，不代表 Group Policy 的 CSE 是否会跨慢速链路处理。
 
 有关用户配置文件服务的独立检测机制、注册表配置及版本差异，请参阅 [Microsoft：Managing User Profile Service slow link detection](https://learn.microsoft.com/en-us/troubleshoot/windows-server/user-profiles-and-logon/manage-profile-service-slow-link-detection)。
 
@@ -1735,7 +1737,9 @@ AD 的 DNS 命名可以使用组织已拥有的根命名空间，也可以使用
 
 某些目录数据具有林级作用范围，例如架构与配置命名上下文。如果需要使用相互独立的架构或林级配置，就必须使用不同的林。
 
-第四个原因正变得越来越常见,即需要为 Microsoft Exchange 使用单独的林。Exchange 与 Active Directory 紧密集成,并且并不总是允许通过委派( Delegation )实现清晰的职责分离。此外,在单个林中进行多域部署( Multidomain Deployment )时,Exchange 可能面临管理挑战。这两个考虑因素通常会导致为 Exchange 实施单域资源林( Single-Domain Resource Forest ),并将信任( Trust )配置到主林( Primary Forest )中的相应域或主林本身。
+另一个可能采用独立林的场景是需要将 Microsoft Exchange 的管理与用户账户管理分开。Exchange 与 Active Directory 紧密集成，某些组织会使用单域资源林（Single-Domain Resource Forest），将 Exchange 服务和关联的禁用邮箱账户放在资源林中，而将启用的用户账户保留在一个或多个账户林（Account Forest）中，再通过林信任建立跨林身份验证。这种方式可以实现邮件服务与账户管理职责的分离，但会增加信任、全局地址列表同步、目录同步和跨林运维的复杂度。
+
+资源林是 Exchange 支持的一种多林拓扑，并不是部署 Exchange 的必备条件，也不应仅因组织使用 Exchange 就默认增加一片林。Exchange Server 2013 及更高版本支持多林部署；当前混合部署也支持特定的多林场景。是否采用资源林，应结合管理员职责隔离、账户来源、邮箱迁移路径、信任关系及 Microsoft 365 混合部署要求评估。参见 [Microsoft：Understanding multiple-forest permissions](https://learn.microsoft.com/en-us/exchange/understanding-multiple-forest-permissions-exchange-2013-help)、[Hybrid deployments with multiple forests](https://learn.microsoft.com/en-us/exchange/hybrid-deployment/hybrid-with-multiple-forests) 和 [Linked mailboxes](https://learn.microsoft.com/en-us/exchange/recipients/linked-mailboxes)。
 
 另一个场景是在外围网络（Perimeter Network）中部署独立的资源林，将外围应用服务器加入该资源林，而内部账户保留在主林中。如果资源林信任主林，主林中的账户可以在获得适当权限后访问资源林中的应用；反方向的访问不会仅凭这一单向信任自动获得授权。外部合作伙伴或客户账户也可以根据隔离需求放在专用林中。
 
@@ -2482,7 +2486,7 @@ SMTP 站点链接（原书也称 SMTP Connector）使用 ISM-SMTP 传输，允�
 
 SMTP 复制消息使用证书进行签名和加密。每台参与复制的域控制器都必须在本地拥有唯一的 X.509 证书及其私钥，并且证书必须由参与复制的 DC 共同信任的根 CA 签发。证书类型必须是 **Domain Controller Replication** 或 **Directory Email Replication**。如果组织部署了企业证书颁发机构，并已发布相应证书模板及配置自动注册，则可以通过证书自动注册获取证书。否则，应按照证书要求从受信任的 CA 申请并安装。参见 [Microsoft Open Specifications：[MS-SRPL] Certificate Formats](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-srpl/b35a98df-3a5e-43e0-9cdb-d35eb927e80c)。
 
-> **注意**：SMTP 不是通用的目录复制传输机制；[MS-SRPL] 将其限定为传输 DRS Remote Protocol 中的 `IDL_DRSGetNcChanges` 请求和响应消息，不能承载任意 DRS RPC 调用。它可以用于复制配置命名上下文、架构命名上下文和应用程序目录分区；对于域命名上下文，只支持有限的部分副本复制场景，例如在该域的可写 DC 与全局编录（Global Catalog，GC）之间，或两个 GC 之间复制相应数据。它不能用于同一站点内的 DC 复制，也不能用于两个都持有该域完整可写副本的 DC 之间的域分区复制。因此，普通域分区复制仍必须使用 RPC over IP。具体适用条件参见 [Microsoft Open Specifications：[MS-SRPL] Applicability Statement](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-srpl/9b72f83c-5674-4552-99a0-01381ce69fe9) 和 [Creating a Site Link Design](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/creating-a-site-link-design)。
+> **注意**：SMTP 不是通用的目录复制传输机制；[MS-SRPL] 将其限定为传输 DRS Remote Protocol 中的 `IDL_DRSGetNcChanges` 请求和响应消息，不能承载任意 DRS RPC 调用。它适用于配置命名上下文、架构命名上下文和全局编录（Global Catalog，GC）等林级副本的复制。对于域命名上下文，只支持有限的部分副本复制场景，例如在该域的可写 DC 与 GC 之间，或两个 GC 之间复制相应数据；不能用于同一站点内的 DC 复制，也不能用于两个都持有该域完整可写副本的 DC 之间的域分区复制。MS-SRPL 的适用性说明并未将应用程序目录分区列为 SMTP 传输的明确支持范围，因此不应据此假设自定义应用程序 NC 也能通过 SMTP 复制。普通域分区复制仍必须使用 RPC over IP。具体适用条件参见 [Microsoft Open Specifications：[MS-SRPL] Applicability Statement](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-srpl/9b72f83c-5674-4552-99a0-01381ce69fe9) 和 [Creating a Site Link Design](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/creating-a-site-link-design)。
 
 ##### ISTG 何时介入
 
