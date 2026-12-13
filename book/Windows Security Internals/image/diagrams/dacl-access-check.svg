@@ -21,14 +21,14 @@
 <text x="650" y="187" text-anchor="middle" font-size="17" font-weight="700">ACE 2 · Allow Readers</text>
 <text x="650" y="213" text-anchor="middle" font-size="16">允许 R（ReadData）</text>
 <text x="650" y="236" text-anchor="middle" font-size="14" fill="#28714f">移除 R，Remaining = 0</text>
-<rect x="815" y="158" width="210" height="92" rx="9" fill="#f4f6f8" stroke="#b9c9d8" stroke-width="1.5"/>
+<rect x="815" y="158" width="210" height="92" rx="9" fill="#f4f6f8" stroke="#b9c9d8" stroke-width="1.5" stroke-dasharray="5 4"/>
 <text x="920" y="187" text-anchor="middle" font-size="17" font-weight="700">ACE 3 · Allow Editors</text>
 <text x="920" y="213" text-anchor="middle" font-size="16">允许 W</text>
 <text x="920" y="236" text-anchor="middle" font-size="14" fill="#52667a">请求已满足，不再处理</text>
 <rect x="1070" y="158" width="270" height="92" rx="9" fill="#e5f2ec" stroke="#398267" stroke-width="1.5"/>
 <text x="1205" y="190" text-anchor="middle" font-size="18" font-weight="700">Granted · R</text>
 <text x="1205" y="220" text-anchor="middle" font-size="15">读取请求通过</text>
-<path d="M204 204H245M485 204H530M770 204H815M1025 204H1070" stroke="#52667a" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+<path d="M204 204H245M485 204H530M770 204V270H1050V204H1070" stroke="#52667a" stroke-width="2" fill="none" marker-end="url(#arr)"/><text x="910" y="282" text-anchor="middle" font-size="13" fill="#28714f">Remaining = 0，结束遍历</text>
 <rect x="24" y="316" width="1352" height="190" rx="12" fill="#fff8f7" stroke="#e6caca" stroke-width="1.5"/>
 <text x="44" y="344" font-size="18" font-weight="700" fill="#a33e45">场景 B · 同时请求读取和写入（R | W）</text>
 <rect x="34" y="370" width="170" height="92" rx="9" fill="#e8f0f8" stroke="#557ca5" stroke-width="1.5"/>
@@ -47,7 +47,7 @@
 <rect x="1070" y="370" width="270" height="92" rx="9" fill="#fcebec" stroke="#b85a61" stroke-width="1.5"/>
 <text x="1205" y="402" text-anchor="middle" font-size="18" font-weight="700">Denied</text>
 <text x="1205" y="432" text-anchor="middle" font-size="15">整个读写请求失败</text>
-<path d="M204 416H245M485 416H530M770 416H815M1025 416H1070" stroke="#52667a" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+<path d="M204 416H245M485 416V480H1050V416H1070" stroke="#b85a61" stroke-width="2" fill="none" marker-end="url(#arr)"/><text x="770" y="494" text-anchor="middle" font-size="13" fill="#a33e45">Deny 命中后立即终止，跳过后续 ACE</text>
 <rect x="24" y="520" width="1352" height="28" rx="6" fill="#faf8f2" stroke="#e2d8bb"/>
 <text x="700" y="540" text-anchor="middle" font-size="13" fill="#52667a">Deny ACE 只会拒绝尚未满足的请求位；Allow ACE 先满足某位后，后续 Deny 不会追溯撤销。实际 DACL 应遵循规范顺序。</text>
 </g></svg>
