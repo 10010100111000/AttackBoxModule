@@ -15,18 +15,7 @@ lab: yummy
 
 Yummy 是一家提供在线预约和日历提醒的餐厅平台。顾客可以注册账户、预约座位并查看自己的预约记录，员工则通过管理界面维护预订。
 
-请从靶机初始状态开始，调查对外服务与业务入口，逐步检查应用、数据库和主机维护功能的权限边界。完成评估后，分别提交网站服务器、预订数据库、普通 Linux 用户和系统管理员对应的 Flag。请自行发现目标对外提供的服务和必要的访问名称。
-
-~~~quiz
-title: 网站服务器上的 Flag
-kind: flag
-prompt: |
-  通过预订网站开展安全评估，找到并提交运行该网站的服务器上保存的完整 Flag。
-answer: "TTP{0f74e091d09bb951}"
-match: trim
-hint: |
-  检查日历导出功能如何处理用户请求的文件名，以及返回内容是否超出正常预订业务范围。
-~~~
+请从靶机初始状态开始，调查对外服务与业务入口，逐步检查应用、数据库和主机维护功能的权限边界。完成评估后，分别读取网站服务、MySQL 服务、质量保障人员和系统管理员对应的 Flag。请自行发现目标对外提供的服务和必要的访问名称。
 
 ~~~quiz
 title: 确认会话令牌的签名算法
@@ -43,22 +32,55 @@ hint: |
 title: 识别预订排序参数
 kind: question
 prompt: |
-  员工预订后台的排序请求中，控制排序方式的 HTTP 参数名称是什么？
-answer: "sort"
+  员工预订管理页面通过哪个 GET 参数指定预订日期的排序方向？
+answer: "o"
 match: trim
 hint: |
-  捕获切换预订列表排序方式时发出的请求，比较请求中的参数名称。
+  捕获切换预订列表排序方式时发出的请求，查看 URL 查询字符串中的参数名称。
 ~~~
 
 ~~~quiz
-title: 预订数据库中的 Flag
+title: 读取 Web Flag 文件
 kind: flag
 prompt: |
-  找到并提交 Yummy 预订业务所使用的数据库中保存的完整 Flag。
+  取得 Web 服务的命令执行权限后，读取 /opt/app/flags/web.txt，并提交文件中的完整 Flag。
+answer: "TTP{0f74e091d09bb951}"
+match: trim
+hint: |
+  检查日历导出功能如何处理用户请求的文件名，以及服务进程能够访问的文件范围。
+~~~
+
+~~~quiz
+title: 确认 MySQL 数据目录
+kind: question
+prompt: |
+  查询 MySQL 的 @@datadir 系统变量，返回的目录路径是什么？
+answer: "/var/lib/mysql/"
+match: trim
+hint: |
+  使用数据库支持的系统变量检查数据目录，不要根据发行版习惯猜测路径。
+~~~
+
+~~~quiz
+title: 确认 MySQL 服务的 Linux 用户
+kind: question
+prompt: |
+  MySQL 服务进程在 Linux 系统中以哪个用户身份运行？
+answer: "mysql"
+match: trim
+hint: |
+  区分连接数据库时使用的 SQL 用户与运行数据库进程的 Linux 用户。
+~~~
+
+~~~quiz
+title: 读取 MySQL Flag 文件
+kind: flag
+prompt: |
+  取得 MySQL 服务进程对应的 Linux 用户权限后，读取 /var/lib/mysql/mysql.txt，并提交文件中的完整 Flag。
 answer: "TTP{a5eeba8d3ca26057}"
 match: trim
 hint: |
-  检查员工预订管理功能如何查询和返回数据，留意正常页面之外是否还存在可访问的业务记录。
+  检查数据库服务的文件访问能力，以及主机上以数据库服务身份运行的维护任务。
 ~~~
 
 ~~~quiz
@@ -73,10 +95,10 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 质量保障人员的个人账户
+title: 读取 QA 用户的 Flag 文件
 kind: flag
 prompt: |
-  请提交 Yummy 主机上质量保障人员的普通 Linux 账户所持有的完整 User Flag。
+  取得 qa 用户的 SSH 登录权限后，读取 /home/qa/user.txt，并提交文件中的完整 Flag。
 answer: "TTP{422f0d97dbf9fb1a}"
 match: trim
 hint: |
@@ -87,29 +109,29 @@ hint: |
 title: 确认维护操作的目标账户
 kind: question
 prompt: |
-  质量保障人员的 sudo 规则允许将 hg pull 操作以哪个 Linux 用户身份执行？
+  qa 用户的 sudo 规则允许将 hg pull 操作以哪个 Linux 用户身份执行？
 answer: "dev"
 match: trim
 hint: |
-  查看质量保障人员账户的 sudo 授权项，确认该操作指定的目标用户。
+  查看 qa 账户的 sudo 授权项，确认该操作指定的目标用户。
 ~~~
 
 ~~~quiz
 title: 识别系统维护程序
 kind: question
 prompt: |
-  dev 账户获准以 root 身份运行的文件同步程序是什么？请提交程序名称。
+  dev 用户获准以 root 身份运行的文件同步程序是什么？请提交程序名称。
 answer: "rsync"
 match: trim
 hint: |
-  检查 dev 账户的 sudo 授权列表，关注获准以 root 身份运行的文件同步工具。
+  检查 dev 用户的 sudo 授权列表，关注获准以 root 身份运行的文件同步工具。
 ~~~
 
 ~~~quiz
-title: 系统管理员 Flag
+title: 读取 Root Flag 文件
 kind: flag
 prompt: |
-  提交 Yummy 主机系统管理员权限下的完整 Root Flag。
+  取得 root 权限后，读取 /root/root.txt，并提交文件中的完整 Flag。
 answer: "TTP{9d5a3f4c4831e805}"
 match: trim
 hint: |
