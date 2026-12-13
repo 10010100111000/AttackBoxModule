@@ -1512,7 +1512,7 @@ PS C:\> Get-ADFineGrainedPasswordPolicy -Identity "Presidential Policy" | Format
 
 | 属性 | 含义 |
 | --- | --- |
-| `pwdLastSet` | 最近一次设置密码的时间；值为 `0` 表示用户必须在下次登录时更改密码 |
+| `pwdLastSet` | 最近一次设置密码的时间；对于未设置密码永不过期等排除标志的普通用户账户，值为 `0` 表示用户必须在下次登录时更改密码 |
 | `msDS-UserPasswordExpiryTimeComputed` | DC 构造的密码过期时间；值为 `0` 表示必须更改密码，`0x7FFFFFFFFFFFFFFF` 表示在适用规则下不会过期 |
 | `userAccountControl` | 持久保存的账户配置标志，例如账户禁用、账户类型和密码永不过期 |
 | `msDS-User-Account-Control-Computed` | DC 构造的状态标志，例如 `UF_LOCKOUT` 和 `UF_PASSWORD_EXPIRED`；这些计算位不会作为普通配置位持久保存 |
