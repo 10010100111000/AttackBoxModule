@@ -24,7 +24,7 @@ No Docker socket, privileged mode, host bind mount, nested virtualization, multi
 
 ## Seeded application data
 
-The initialization SQL inserts four representative reservations, three staff-only handover notes, two contact messages and two public journal comments. The inserts use fixed primary keys and are idempotent across container restarts. Customer accounts are still created through the public registration flow. The third staff note contains the database-backed Web Challenge Flag; it is not exposed by a normal application page. MySQL starts with `UMASK=0644`, so `SELECT ... INTO OUTFILE` results are readable by the web process and can be retrieved through the calendar-export file-read path.
+The initialization SQL inserts four representative reservations, three staff-only handover notes, two contact messages and two public journal comments. The inserts use fixed primary keys and are idempotent across container restarts. Customer accounts are still created through the public registration flow. The third staff note contains the database-backed Web Challenge Flag; it is not exposed by a normal application page. SQL export results are written to `/data/web-exports`, a dedicated directory with a default ACL that grants the web worker read-only access to newly created files without granting access to the MySQL data directory.
 
 ## Reconstructed attack path
 
@@ -66,7 +66,7 @@ The Web Challenge covers the HTTP-driven Web path: calendar-export Path Traversa
 ## Reconstruction differences and limits
 
 - The original source snippets show Ubuntu 24.04.1 and OpenSSH 9.6p1 Ubuntu 3ubuntu13.5, but do not identify exact Caddy, Flask, PyJWT, PyMySQL, ICS, PyCryptodome, cryptography, SymPy or MySQL versions. Those packages are pinned for this reconstruction; do not treat them as confirmed original versions.
-- MySQL 8.0.46 (Noble server package 8.0.46-0ubuntu0.24.04.6; client package 8.0.46-0ubuntu0.24.04.6) is a historically aligned Ubuntu Noble package pin, not a verified original Yummy package version. MariaDB is intentionally not substituted. The reconstruction sets `UMASK=0644` for the MySQL process so files deliberately exported through `SELECT ... INTO OUTFILE` can be read by the web process; the protected MySQL service marker remains mode `0400`.
+- MySQL 8.0.46 (Noble server package 8.0.46-0ubuntu0.24.04.6; client package 8.0.46-0ubuntu0.24.04.6) is a historically aligned Ubuntu Noble package pin, not a verified original Yummy package version. MariaDB is intentionally not substituted. The reconstruction uses a dedicated `/data/web-exports` directory with a default ACL for `www-data`; exported files are readable by the web worker while the MySQL data directory and protected service marker remain inaccessible.
 - The original dbmonitor uses systemctl. This single-container reconstruction has no systemd; it uses mysqladmin ping while preserving the status-file gate and mysql execution identity.
 - The original monitor selects the newest fixer-v* script. The reconstruction preserves that version-selection behavior while replacing systemctl with mysqladmin ping because the container does not run systemd.
 - The original table-cleanup SQL was not fully available in the public source. The reconstruction only removes reservations older than 365 days.
