@@ -67,7 +67,7 @@ jobs:
           print("PASS: Manifest, baked seed and all Challenge answers match")
           PY
 
-      - name: Validate source, generated writeups and curriculum
+      - name: Validate source, release artifacts and curriculum
         run: |
           set -euo pipefail
           python3 -m py_compile labs/imagery/*.py labs/imagery/charcol.py labs/imagery/bot/review.py labs/imagery/scripts/*.py labs/imagery/tests/test_attack_chain.py labs/imagery/tests/browser_acceptance.py scripts/generate_imagery_release.py
@@ -75,8 +75,6 @@ jobs:
           python3 -m json.tool labs/imagery/flags/releases/1.0.0.json >/dev/null
           python3 -m json.tool labs/imagery/seed/live-db.json >/dev/null
           python3 -m json.tool labs/imagery/seed/backup-db.json >/dev/null
-          python3 -m json.tool labs/imagery/writeup-challenges.json >/dev/null
-          python3 scripts/sync_challenge_writeups.py --lab imagery --check
           python3 scripts/generate_lab_skill_coverage.py
           python3 scripts/validate_web_curriculum.py
 

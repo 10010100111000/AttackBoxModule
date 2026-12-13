@@ -29,12 +29,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Verify generated Lab skill coverage reports
         run: python3 scripts/generate_lab_skill_coverage.py --check
-      - name: Verify Lab writeup derivation
-        run: python3 scripts/sync_challenge_writeups.py --lab strutted --check
       - name: Verify immutable release and Quiz answers
         run: |
           python3 scripts/generate_strutted_release.py --version 1.0.0 --check
-          python3 scripts/sync_challenge_writeups.py --lab strutted --check
           git diff --exit-code -- labs/strutted/flags challenges/strutted-web challenges/strutted-linux
       - name: Build target image
         run: docker build --pull -t strutted:ci ./labs/strutted

@@ -6,8 +6,6 @@ on:
     paths:
       - 'labs/overgraph/**'
       - 'challenges/overgraph-*/**'
-      - 'docs/OVERGRAPH_IMPLEMENTATION_PLAN.md'
-      - 'scripts/sync_challenge_writeups.py'
       - 'catalog/web-curriculum.json'
       - 'docs/EXISTING_WEB_LAB_INVENTORY.md'
       - 'docs/LAB_SKILL_COVERAGE.md'
@@ -19,10 +17,8 @@ on:
       - 'labs/overgraph/**'
       - 'challenges/overgraph-*/**'
       - 'catalog/web-curriculum.json'
-      - 'docs/OVERGRAPH_IMPLEMENTATION_PLAN.md'
       - 'docs/EXISTING_WEB_LAB_INVENTORY.md'
       - 'docs/LAB_SKILL_COVERAGE.md'
-      - 'scripts/sync_challenge_writeups.py'
       - 'scripts/validate_web_curriculum.py'
       - 'scripts/generate_lab_skill_coverage.py'
       - '.github/workflows/overgraph.yml'
@@ -42,12 +38,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Validate versioned Flags and Challenge writeups
+      - name: Validate versioned Flags and Challenge answers
         run: |
           python3 labs/overgraph/tests/validate_release.py
           python3 -m py_compile labs/overgraph/tests/player_e2e.py labs/overgraph/tests/ui_smoke.py
-          python3 -m unittest discover -s scripts/tests -p 'test_sync_challenge_writeups.py' -v
-          python3 scripts/sync_challenge_writeups.py --lab overgraph --check
           python3 scripts/validate_web_curriculum.py
 
       - name: Build target image

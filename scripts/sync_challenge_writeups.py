@@ -1,15 +1,8 @@
 #!/usr/bin/env python3
-"""Compatibility shim for legacy Lab workflows.
-
-Challenge-specific generated writeups are no longer produced from this script.
-The repository-level lab-writeup-consistency workflow validates master writeups.
-This shim keeps older per-Lab CI jobs working while they migrate to that
-workflow, and exposes the small parsing helpers used by Lab-local checks.
-"""
+"""Shared parsers for Lab-authored writeup drafts; this module never generates Challenge files."""
 from __future__ import annotations
 
 import argparse
-import json
 import re
 from collections import OrderedDict
 from pathlib import Path
@@ -40,14 +33,6 @@ def parse_sections(text: str) -> tuple[str, OrderedDict[str, str]]:
     if not stages:
         raise ValueError("Missing TTP-WRITEUP STAGE markers")
     return common_match.group(1).strip(), stages
-
-
-def parse_mapping(path: Path) -> dict[str, list[str]]:
-    payload = json.loads(path.read_text(encoding="utf-8"))
-    mapping = payload.get("challenges", payload)
-    if not isinstance(mapping, dict):
-        raise ValueError("Challenge mapping must be an object")
-    return mapping
 
 
 def challenge_title(challenge_dir: Path, expected_lab: str) -> str:

@@ -25,7 +25,6 @@ on:
       - "catalog/machine-research.json"
       - "catalog/web-curriculum.json"
       - "catalog/web-competencies.json"
-      - "scripts/sync_challenge_writeups.py"
       - "scripts/generate_lab_skill_coverage.py"
       - "docs/LAB_SKILL_COVERAGE.md"
       - "docs/EXISTING_WEB_LAB_INVENTORY.md"
@@ -52,7 +51,6 @@ on:
       - "catalog/machine-research.json"
       - "catalog/web-curriculum.json"
       - "catalog/web-competencies.json"
-      - "scripts/sync_challenge_writeups.py"
       - "scripts/generate_lab_skill_coverage.py"
       - "docs/LAB_SKILL_COVERAGE.md"
       - "docs/EXISTING_WEB_LAB_INVENTORY.md"
@@ -85,9 +83,6 @@ jobs:
           python -m pip install --disable-pip-version-check -r labs/principal/tests/requirements.txt
           python -m pip install --disable-pip-version-check playwright==1.56.0
           python -m playwright install --with-deps chromium
-
-      - name: Verify generated Challenge writeups
-        run: python scripts/sync_challenge_writeups.py --lab principal --check
 
       - name: Verify generated Web coverage reports
         run: python scripts/generate_lab_skill_coverage.py --check

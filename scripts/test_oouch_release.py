@@ -14,11 +14,6 @@ CHALLENGES = {
     "oouch-user": ("challenges/oouch-user/Oouch User.md", ("user",)),
     "oouch-root": ("challenges/oouch-root/Oouch Root.md", ("root",)),
 }
-WRITEUP_MAPPING = {
-    "oouch-web": ["web-flag"],
-    "oouch-user": ["web-flag", "user-flag"],
-    "oouch-root": ["web-flag", "user-flag", "root-flag"],
-}
 
 
 def fail(message):
@@ -108,12 +103,7 @@ def main():
         if flag_answers != expected:
             fail(slug + " Flag answers do not match the ordered release Flags")
 
-    mapping_path = LAB / "writeup-challenges.json"
-    mapping = json.loads(mapping_path.read_text(encoding="utf-8"))
-    if mapping.get("schema_version") != 1 or mapping.get("challenges") != WRITEUP_MAPPING:
-        fail("writeup stage mapping does not match the Challenge layout")
-
-    print("PASS: Oouch 0.1.0 manifest, three baked Flags, three Challenge answer sets and writeup mapping are consistent.")
+    print("PASS: Oouch 0.1.0 manifest, three baked Flags and three Challenge answer sets are consistent.")
     print("Flag values are intentionally not printed.")
 
 

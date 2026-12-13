@@ -48,9 +48,6 @@ jobs:
       - name: Validate versioned Flags
         run: python3 labs/previse/tests/manifest_check.py
 
-      - name: Validate generated Challenge writeups
-        run: python3 scripts/sync_challenge_writeups.py --lab previse --check
-
       - name: Build the single-container target
         run: docker build --pull -t trytopwn/previse:e2e -f labs/previse/Dockerfile labs/previse
 

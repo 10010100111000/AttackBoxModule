@@ -11,7 +11,6 @@ on:
       - "challenges/oouch-root/**"
       - "scripts/generate_oouch_release.py"
       - "scripts/test_oouch_release.py"
-      - "scripts/sync_challenge_writeups.py"
       - "scripts/validate_web_curriculum.py"
       - "scripts/generate_lab_skill_coverage.py"
       - "catalog/web-curriculum.json"
@@ -28,7 +27,6 @@ on:
       - "challenges/oouch-root/**"
       - "scripts/generate_oouch_release.py"
       - "scripts/test_oouch_release.py"
-      - "scripts/sync_challenge_writeups.py"
       - "scripts/validate_web_curriculum.py"
       - "scripts/generate_lab_skill_coverage.py"
       - "catalog/web-curriculum.json"
@@ -51,9 +49,6 @@ jobs:
 
       - name: Validate immutable Flags and Challenge bindings
         run: python3 scripts/test_oouch_release.py
-
-      - name: Verify generated Challenge writeups
-        run: python3 scripts/sync_challenge_writeups.py --lab oouch --check
 
       - name: Validate the Web curriculum catalog and generated reports
         run: |

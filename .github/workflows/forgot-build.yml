@@ -16,7 +16,6 @@ on:
       - "docs/WEB_MACHINE_CANDIDATE_CATALOG.md"
       - "docs/LAB_SKILL_COVERAGE.md"
       - "docs/EXISTING_WEB_LAB_INVENTORY.md"
-      - "scripts/sync_challenge_writeups.py"
       - "scripts/generate_lab_skill_coverage.py"
   pull_request:
     branches: [main]
@@ -33,7 +32,6 @@ on:
       - "docs/WEB_MACHINE_CANDIDATE_CATALOG.md"
       - "docs/LAB_SKILL_COVERAGE.md"
       - "docs/EXISTING_WEB_LAB_INVENTORY.md"
-      - "scripts/sync_challenge_writeups.py"
       - "scripts/generate_lab_skill_coverage.py"
   workflow_dispatch:
 
@@ -50,11 +48,10 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: Verify Flag, Challenge and generated Writeup consistency
+      - name: Verify Flag and Challenge consistency
         run: |
           set -euo pipefail
           python labs/forgot/tests/manifest_check.py
-          python scripts/sync_challenge_writeups.py --lab forgot --check
       - uses: docker/setup-buildx-action@v3
       - name: Build single-container target
         run: |

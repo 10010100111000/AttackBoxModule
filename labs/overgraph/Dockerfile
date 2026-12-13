@@ -70,7 +70,7 @@ RUN set -eux; \
       ca-certificates=20250419~deb12u2 curl=7.88.1-10+deb12u15 \
       openssl=3.0.22-1~deb12u2 tini=0.19.0-1+b3 procps=2:4.0.2-3 util-linux \
       nginx=1.22.1-9+deb12u12 openssh-server=1:9.2p1-2+deb12u10 \
-      socat=1.7.4.4-2 chromium=156.0.8078.129-1~deb12u1 \
+      socat=1.7.4.4-2 chromium=156.0.8078.149-1~deb12u1 \
       libcurl4=7.88.1-10+deb12u15 libgssapi-krb5-2=1.20.1-2+deb12u5 \
       liblzma5=5.4.1-1+deb12u2 libssl3=3.0.22-1~deb12u2 \
       libldap-2.5-0=2.5.13+dfsg-5 libsasl2-2=2.1.28+dfsg-10+deb12u1 \

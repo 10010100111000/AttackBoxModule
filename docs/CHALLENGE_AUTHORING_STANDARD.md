@@ -1,15 +1,15 @@
 # TryToPwn Challenge 文件与 Quiz 格式规范
 
-本文件记录平台导入路径与 Quiz 格式合约。Challenge 的玩家视角、Guided Mode Question/Hint、入口披露、命名、元数据、Tag 和 Writeup 内容规范以 [CHALLENGE_AUTHORING.md](CHALLENGE_AUTHORING.md) 为准；平台语法仍以 AttackBox 的实际解析器和内容指南为准。
+本文件记录平台导入路径与 Quiz 格式合约。Challenge 的玩家视角、Guided Mode Question/Hint、入口披露、命名、元数据和 Tag 规范以 [CHALLENGE_AUTHORING.md](CHALLENGE_AUTHORING.md) 为准；平台语法仍以 AttackBox 的实际解析器和内容指南为准。
 
 ## 路径与文件职责
 
 - `labs/<lab-slug>/README.md`：靶机运行与维护所需的简明事实，例如组件版本、端口、启动方式、环境变量、Flag 初始化方式和运行限制。
-- `labs/<lab-slug>/writeup.md`：可选的 Lab 级整机 Writeup/概览或第三方参考链接；优先提供中文内容。它不替代每道 Challenge 的独立 Writeup。
+- `labs/<lab-slug>/writeup.md`：可选参考材料；不是 Lab 或 Challenge 的默认交付项。
 - `reports/<lab-slug>/`：可选技术资料目录；仅保存有长期复用价值且无法合理放入 Lab README/catalog 的独特研究，不作为每台 Lab 的必需交付，不存放例行审查报告。
 - `challenges/<challenge-slug>/<自定义挑战名称>.md`：玩家可见的 Challenge 正文，直接位于 `challenges/` 下。
-- **`challenges/<challenge-slug>/writeup.md`：每道 Challenge 必须提供的独立玩家可见 Writeup。** 必须针对当前 Challenge，从靶机初始状态讲清到达本题目标的完整路径；不得由 Lab 级 Writeup 自动截取，也不得依赖其他 Challenge 的完成状态。
-- Challenge 目录不得放置研究报告、实现报告、源码审计或测试/验收报告。Challenge Writeup 是教学内容，不属于内部报告。
+- `challenges/<challenge-slug>/writeup.md`：可选题解文件；不要求创建，不作为发布、PR 或 CI 的前置条件。
+- Challenge 目录不得放置研究报告、实现报告、源码审计或测试/验收报告。
 - Challenge 目录不按类别或 Lab 增加中间层级。分类由 YAML `category` 表达，Lab 通过 YAML `lab` 绑定。
 
 ## YAML 头部
@@ -62,15 +62,13 @@ Quiz 必须处于 Challenge 正文顶层并正确闭合，不得嵌套在代码�
 
 ## 内容质量规范
 
-本文件只定义平台导入路径、YAML/Quiz 字段和解析格式。玩家可见语言、Summary、正文、入口、Question、Hint、Flag、Tag 与 Writeup 的内容质量，统一以 [CHALLENGE_AUTHORING.md](CHALLENGE_AUTHORING.md) 为准；不得在本文件复制维护第二套文案规则。
+本文件只定义平台导入路径、YAML/Quiz 字段和解析格式。玩家可见语言、Summary、正文、入口、Question、Hint、Flag 与 Tag 的内容质量，统一以 [CHALLENGE_AUTHORING.md](CHALLENGE_AUTHORING.md) 为准；不得在本文件复制维护第二套文案规则。
 
 ## 发布前校验
 
 1. Challenge 路径为 `challenges/<唯一 slug>/<自定义显示名称>.md`，每个目录恰好有一份玩家可见的 Challenge 正文。
-2. 每个 Challenge 目录必须同时有 `writeup.md`；Writeup 必须与当前题目范围一致、中文优先、从靶机初始状态讲清完整路径。
-3. Challenge Writeup 不得假设其他 Challenge 已完成，也不得由 Lab 级 Writeup 机械截取；专项题只写当前专项的完整路径。
-4. Challenge 目录不得存在研究报告、实现报告、源码审计或测试/验收报告。
-5. YAML 的 `category`、`level`、`lab`、`summary`、`tags` 完整且准确。
-6. Question 的答案必须是玩家可发现的精确事实值或规范英文技术术语，客观、唯一、可自动判题；不得使用模糊中文解释或要求猜测的概念题。源码/配置仅用于交叉核验，不能替代玩家可见证据。Flag 答案必须与版本 Manifest 和靶机初始化数据一致。
-7. Lab 级 `labs/<slug>/writeup.md` 可以保留一份整机中文 Walkthrough 或第三方 Writeup 参考，不得代替各 Challenge Writeup。
-8. 研究、实现和验收报告只放在 `reports/<slug>/`。
+2. Challenge 目录不得存在研究报告、实现报告、源码审计或测试/验收报告。
+3. YAML 的 `category`、`level`、`lab`、`summary`、`tags` 完整且准确。
+4. Question 的答案必须是玩家可发现的精确事实值或规范英文技术术语，客观、唯一、可自动判题；不得使用模糊中文解释或要求猜测的概念题。源码/配置仅用于交叉核验，不能替代玩家可见证据。Flag 答案必须与版本 Manifest 和靶机初始化数据一致。
+5. Writeup 仅在用户明确要求时编写，不是默认交付项。
+6. 研究、实现和验收报告只放在 `reports/<slug>/`。

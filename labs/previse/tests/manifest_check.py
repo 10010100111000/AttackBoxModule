@@ -69,16 +69,6 @@ assert web_questions == base_questions, web_questions
 assert user_questions == user_questions_expected, user_questions
 assert root_questions == root_questions_expected, root_questions
 
-mapping = json.loads((lab / "writeup-challenges.json").read_text())
-assert mapping == {
-    "schema_version": 1,
-    "challenges": {
-        "previse-web": ["http-response", "backup-disclosure", "www-data"],
-        "previse-user": ["http-response", "backup-disclosure", "www-data", "user-flag"],
-        "previse-root": ["http-response", "backup-disclosure", "www-data", "user-flag", "root-flag"],
-    },
-}
-
 training_password = "ilovecody112235!"
 dockerignore = (lab / ".dockerignore").read_text(encoding="utf-8")
 assert "tests" in dockerignore.splitlines(), "test fixtures must stay out of the target build context"
@@ -90,4 +80,4 @@ for path in runtime_paths:
         f"SSH training password must not be present in target runtime source: {path}"
     )
 
-print("Previse five-Flag Manifest, Challenge progression, knowledge Quizzes and writeup mapping are consistent.")
+print("Previse five-Flag Manifest, Challenge progression and knowledge Quizzes are consistent.")

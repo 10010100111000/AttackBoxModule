@@ -7,7 +7,6 @@ on:
     paths:
       - "labs/outbound/**"
       - "challenges/outbound-*/**"
-      - "scripts/sync_challenge_writeups.py"
       - ".github/workflows/outbound-lab.yml"
   pull_request:
     paths:
@@ -34,7 +33,6 @@ jobs:
       - name: Validate immutable Flag release and scripts
         run: |
           python3 labs/outbound/scripts/generate_outbound_release.py --version 0.1.0 --check
-          python3 scripts/sync_challenge_writeups.py --lab outbound --check
           bash -n labs/outbound/scripts/entrypoint.sh
           bash -n labs/outbound/scripts/seed_jacob_session.sh
           bash -n labs/outbound/scripts/healthcheck.sh
