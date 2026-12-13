@@ -11,19 +11,19 @@ lab: shared
 Shared 团队定期审核员工提交的工作资料。请核对结算服务和审核任务涉及的账户权限，分别提交两项 Flag。
 
 ~~~quiz
-title: 获取结算系统的 Flag
+title: 网店结算记录
 kind: flag
 prompt: |
-  检查商店的正常结算流程，提交从结算数据中取得的完整 Web Flag。
+  请提交 Shared 商店结算数据中保存的完整 Web Flag。
 answer: "TTP{xn2ydwrsgbycvbcf}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 获取定期任务账户的 Flag
+title: 定期审核任务的运行账户
 kind: flag
 prompt: |
-  审计定期任务及其执行上下文，提交该任务所使用账户持有的完整 User Flag。
+  请提交负责运行定期审核任务的系统账户所持有的完整 User Flag。
 answer: "TTP{5aktycwuwfiycvdf}"
 match: trim
 ~~~

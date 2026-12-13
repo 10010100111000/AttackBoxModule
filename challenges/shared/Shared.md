@@ -15,28 +15,28 @@ lab: shared
 Shared 通过在线商店处理日常订单，内部人员负责结算和维护。请分别提交结算系统、第二个系统账户和系统管理员的 Flag。
 
 ~~~quiz
-title: 获取结算系统的 Flag
+title: 网店结算记录
 kind: flag
 prompt: |
-  检查商店的正常结算流程，提交从结算数据中取得的完整 Web Flag。
+  请提交 Shared 商店结算数据中保存的完整 Web Flag。
 answer: "TTP{xn2ydwrsgbycvbcf}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 获取第二个系统账户的 Flag
+title: 定期审核任务的运行账户
 kind: flag
 prompt: |
-  从初始系统账户继续检查定期任务与执行上下文，提交更高权限账户持有的完整 User Flag。
+  请提交负责运行定期审核任务的系统账户所持有的完整 User Flag。
 answer: "TTP{5aktycwuwfiycvdf}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 获取系统 Root Flag
+title: 网店服务器的系统管理员
 kind: flag
 prompt: |
-  从已取得的系统账户继续审计内部服务的认证与运行权限，提交完整 Root Flag。
+  请提交 Shared 主机系统管理员持有的完整 Root Flag。
 answer: "TTP{hnkroet2otiiupii}"
 match: trim
 ~~~

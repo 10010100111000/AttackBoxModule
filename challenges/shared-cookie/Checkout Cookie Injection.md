@@ -14,10 +14,10 @@ Shared Market 提供商品浏览、购物车和测试结算功能。请从公开
 请先将靶机 IP 与 `shared.trytopwn.test` 建立 hosts 映射。
 
 ~~~quiz
-title: 获取结算系统的 Flag
+title: 网店结算记录
 kind: flag
 prompt: |
-  检查商店的正常结算流程，提交从结算数据中取得的完整 Web Flag。
+  请提交 Shared 商店结算数据中保存的完整 Web Flag。
 answer: "TTP{xn2ydwrsgbycvbcf}"
 match: trim
 ~~~
