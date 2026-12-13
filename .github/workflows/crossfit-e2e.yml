@@ -142,7 +142,6 @@ jobs:
             --memory 1024m --cpus 2 --pids-limit 256 \
             -p 127.0.0.1:8080:80 \
             ttp-crossfit:desktop >/dev/null
-          echo "127.0.0.1 gym.trytopwn.test ftp.trytopwn.test development-test.trytopwn.test" | sudo tee -a /etc/hosts >/dev/null
           ready=0
           for attempt in $(seq 1 120); do
             state=$(docker inspect -f '{{.State.Status}}' crossfit-desktop)
@@ -152,7 +151,7 @@ jobs:
               echo "CrossFit desktop target failed before becoming healthy"
               exit 1
             fi
-            if [ "$health" = "healthy" ] && curl -fsS http://gym.trytopwn.test:8080/ >/dev/null; then
+            if [ "$health" = "healthy" ] && curl -fsS http://127.0.0.1:8080/ >/dev/null; then
               ready=1
               break
             fi
@@ -163,7 +162,7 @@ jobs:
 
       - name: Run desktop browser review and capture screenshots
         env:
-          CROSSFIT_BASE_URL: http://gym.trytopwn.test:8080
+          CROSSFIT_BASE_URL: http://127.0.0.1:8080
           ARTIFACT_DIR: artifacts/crossfit
         run: python labs/crossfit/tests/browser_frontend_review.py
 

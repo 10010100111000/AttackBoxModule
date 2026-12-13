@@ -1,6 +1,10 @@
 name: Codify desktop frontend review
 
 on:
+  pull_request:
+    paths:
+      - "labs/codify/**"
+      - ".github/workflows/codify-frontend-review.yml"
   push:
     branches: [audit/main-frontend-review]
     paths:
@@ -27,7 +31,7 @@ jobs:
         run: docker network create --internal codify-frontend-net
       - name: Start target
         run: |
-          docker run -d --name codify-target --network codify-frontend-net --network-alias codify.test --memory 1g --cpus 1.5 --pids-limit 256 --security-opt no-new-privileges ttp-codify:frontend
+          docker run -d --name codify-target --network codify-frontend-net --memory 1g --cpus 1.5 --pids-limit 256 --security-opt no-new-privileges ttp-codify:frontend
       - name: Wait for target health
         run: |
           set -euo pipefail
@@ -46,7 +50,7 @@ jobs:
         run: |
           mkdir -p artifacts
           chmod 0777 artifacts
-          docker run --rm --shm-size=1g --network codify-frontend-net -e CODIFY_BASE_URL=http://codify.test -e CODIFY_DIRECT_URL=http://codify.test:3000 -v "$PWD/artifacts:/home/pwuser/codify/artifacts" ttp-codify-browser
+          docker run --rm --shm-size=1g --network codify-frontend-net -e CODIFY_BASE_URL=http://codify-target -e CODIFY_DIRECT_URL=http://codify-target:3000 -v "$PWD/artifacts:/home/pwuser/codify/artifacts" ttp-codify-browser
       - name: Upload screenshots and report
         if: always()
         uses: actions/upload-artifact@v4

@@ -6,7 +6,7 @@ lab: forge
 
 Forge Gallery 提供图片上传和远程导入功能。请通过正常业务了解其处理方式，审查内部管理门户的访问边界。
 
-访问公开站点前，将 `forge.test` 映射到当前目标 IP，然后打开 `http://forge.test/`。后续实际发现的本地主机名也应映射到同一个目标 IP。
+网站使用 HTTP，端口为 `80`。
 
 ~~~quiz
 title: 获取内部管理门户的 Flag

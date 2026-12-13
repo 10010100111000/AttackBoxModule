@@ -14,7 +14,7 @@ import requests
 from bs4 import BeautifulSoup
 from botocore.config import Config
 
-TARGET = os.environ.get("TARGET_URL", "http://facts.trytopwn.test")
+TARGET = os.environ.get("TARGET_URL", "http://facts-target")
 EXPECTED_CMS_ADMIN = os.environ["EXPECTED_CMS_ADMIN_FLAG"]
 EXPECTED_USER = os.environ["EXPECTED_USER_FLAG"]
 EXPECTED_ROOT = os.environ["EXPECTED_ROOT_FLAG"]
@@ -46,7 +46,7 @@ def ssh(command: str, key_path: pathlib.Path) -> subprocess.CompletedProcess[str
             "-o", "UserKnownHostsFile=/dev/null",
             "-o", "LogLevel=ERROR",
             "-o", "ConnectTimeout=8",
-            "trivia@facts.trytopwn.test",
+            "trivia@facts-target",
             command,
         ],
         check=True,
@@ -186,7 +186,7 @@ def main() -> None:
 
     s3 = boto3.client(
         "s3",
-        endpoint_url="http://facts.trytopwn.test:54321",
+        endpoint_url="http://facts-target:54321",
         region_name="us-east-1",
         aws_access_key_id=access_key,
         aws_secret_access_key=secret_key,

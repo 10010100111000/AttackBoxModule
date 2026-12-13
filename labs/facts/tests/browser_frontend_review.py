@@ -5,7 +5,7 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 from playwright.sync_api import sync_playwright
 
-BASE = os.environ.get("FACTS_BASE_URL", "http://facts.trytopwn.test").rstrip("/")
+BASE = os.environ.get("FACTS_BASE_URL", "http://127.0.0.1").rstrip("/")
 OUT = Path(os.environ.get("ARTIFACT_DIR", "artifacts"))
 OUT.mkdir(parents=True, exist_ok=True)
 

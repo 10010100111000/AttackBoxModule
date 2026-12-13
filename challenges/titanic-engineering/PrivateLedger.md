@@ -9,7 +9,7 @@ lab: titanic
 
 Titanic Ocean Lines 运营着一个预订服务和独立的工程工作空间。请检查普通业务流程能够访问的信息，并确认内部运营与工程资料是否受到适当保护。
 
-**访问入口：** http://titanic.trytopwn.test/
+网站使用 HTTP，端口为 `80`。
 
 ~~~quiz
 title: 获取预订运营档案的 Flag
