@@ -2461,7 +2461,7 @@ SMTP 站点链接（原书也称 SMTP Connector）使用 ISM-SMTP 传输，允�
 
 SMTP 复制消息使用证书进行签名和加密。每台参与复制的域控制器都必须在本地拥有唯一的 X.509 证书及其私钥，并且证书必须由参与复制的 DC 共同信任的根 CA 签发。证书类型必须是 **Domain Controller Replication** 或 **Directory Email Replication**。如果组织部署了企业证书颁发机构，并已发布相应证书模板及配置自动注册，则可以通过证书自动注册获取证书。否则，应按照证书要求从受信任的 CA 申请并安装。参见 [Microsoft Open Specifications：[MS-SRPL] Certificate Formats](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-srpl/b35a98df-3a5e-43e0-9cdb-d35eb927e80c)。
 
-> **注意**：SMTP 不是通用的目录复制传输机制，只能承载 DRS 协议规定的部分消息。它可以用于复制配置命名上下文、架构命名上下文和应用程序目录分区；对于域命名上下文，只支持有限的部分副本复制场景，例如在该域的可写 DC 与全局编录（Global Catalog，GC）之间，或两个 GC 之间复制相应数据。它不能用于同一站点内的 DC 复制，也不能用于两个都持有该域完整可写副本的 DC 之间的域分区复制。因此，普通域分区复制仍必须使用 RPC over IP。具体适用条件参见 [Microsoft Open Specifications：[MS-SRPL] Applicability Statement](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-srpl/9b72f83c-5674-4552-99a0-01381ce69fe9) 和 [Creating a Site Link Design](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/creating-a-site-link-design)。
+> **注意**：SMTP 不是通用的目录复制传输机制；[MS-SRPL] 将其限定为传输 DRS Remote Protocol 中的 `IDL_DRSGetNcChanges` 请求和响应消息，不能承载任意 DRS RPC 调用。它可以用于复制配置命名上下文、架构命名上下文和应用程序目录分区；对于域命名上下文，只支持有限的部分副本复制场景，例如在该域的可写 DC 与全局编录（Global Catalog，GC）之间，或两个 GC 之间复制相应数据。它不能用于同一站点内的 DC 复制，也不能用于两个都持有该域完整可写副本的 DC 之间的域分区复制。因此，普通域分区复制仍必须使用 RPC over IP。具体适用条件参见 [Microsoft Open Specifications：[MS-SRPL] Applicability Statement](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-srpl/9b72f83c-5674-4552-99a0-01381ce69fe9) 和 [Creating a Site Link Design](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/creating-a-site-link-design)。
 
 ##### ISTG 何时介入
 
