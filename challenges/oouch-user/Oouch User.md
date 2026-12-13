@@ -37,6 +37,15 @@ match: trim
 ~~~
 
 ~~~quiz
+title: 管理员专属资料区中的 Flag
+kind: flag
+prompt: |
+  取得管理员专属资料区的访问权限后，提交页面中显示的完整 Flag。
+answer: "TTP{2b5d7f901a3c6e8f}"
+match: trim
+~~~
+
+~~~quiz
 title: 取得 SSH 用户 Flag
 kind: flag
 prompt: |
