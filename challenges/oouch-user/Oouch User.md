@@ -25,15 +25,6 @@ Oouch 是一个提供成员账户与第三方身份授权的社区平台。独�
 ```
 
 ~~~quiz
-title: 获取管理员资料区的 Flag
-kind: flag
-prompt: |
-  提交管理员资料区中显示的完整 Flag。
-answer: "TTP{2b5d7f901a3c6e8f}"
-match: trim
-~~~
-
-~~~quiz
 title: 确认 OAuth 客户端类型
 kind: question
 prompt: |
