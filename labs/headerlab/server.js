@@ -22,8 +22,12 @@ app.use(session({
   secret: sessionSecret,
   resave: false,
   saveUninitialized: false,
-  cookie: { domain: ".headerlab.test", httpOnly: true, sameSite: "lax", secure: false, maxAge: 4 * 60 * 60 * 1000 }
+  cookie: { httpOnly: true, sameSite: "lax", secure: false, maxAge: 4 * 60 * 60 * 1000 }
 }));
+app.use((req, res, next) => {
+  if (req.hostname === "headerlab.test" || req.hostname.endsWith(".headerlab.test")) req.session.cookie.domain = ".headerlab.test";
+  next();
+});
 app.use("/assets", express.static(path.join(__dirname, "public")));
 
 function currentUser(req) {
@@ -141,6 +145,7 @@ app.post("/reset-password", (req, res) => {
     const proto = req.get("X-Forwarded-Proto") || req.protocol;
     const resetUrl = `${proto}://${host}/reset/${token}`;
     db.prepare("INSERT INTO password_resets(user_id,token,reset_url) VALUES(?,?,?)").run(user.id, token, resetUrl);
+    db.prepare("INSERT INTO notifications(user_id,title,body) VALUES(?,?,?)").run(user.id, "账号恢复请求已创建", "平台支持已收到你的账号恢复请求。请联系支持团队完成身份核验。");
     recordAudit(req, "password_reset_requested", `为用户 #${user.id} 创建账号恢复链接`);
   }
   page(req, res, "账号恢复", "reset", { message: "如果该邮箱对应有效账号，恢复说明将发送到站内通知。" });
