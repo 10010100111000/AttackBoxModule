@@ -4135,6 +4135,8 @@ PS> $new_dir.Close()
 
 这在 UAC 的筛选令牌中很重要。管理员的普通运行令牌可能仍包含 `BUILTIN\Administrators` SID，但该 SID 被标记为 Deny-only。此时，DACL 中的 `Allow Administrators` 不会因为该 SID 而授予权限；如果 DACL 中存在适用的 `Deny Administrators`，它仍然可以拒绝访问。**不要把“SID 仍在令牌中”误解为“管理员权限仍然有效”。**
 
+可以使用 `Get-NtTokenGroup $token -Attributes UseForDenyOnly` 检查当前令牌中哪些组 SID 被标记为仅拒绝。
+
 令牌还可能具有特权、完整性级别、限制 SID 或其他安全属性。组成员身份只是授权判断的一部分。
 
 **访问掩码（Access Mask）**
