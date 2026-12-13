@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS admin_tickets (
     id INT AUTO_INCREMENT PRIMARY KEY,
     subject VARCHAR(180) NOT NULL,
     message TEXT NOT NULL,
-    internal_note TEXT NOT NULL DEFAULT '',
+    internal_note VARCHAR(1024) NOT NULL DEFAULT '',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB
 """)
