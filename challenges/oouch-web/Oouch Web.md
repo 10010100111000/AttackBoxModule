@@ -29,8 +29,6 @@ prompt: |
   Consumer 发起 OAuth 账户关联时，授权请求使用哪个参数携带随机状态值？
 answer: "state"
 match: trim
-hint: |
-  在 Consumer 的账户关联页面启动授权，检查跳转到 Authorization 时的查询参数。
 ~~~
 
 ~~~quiz
@@ -40,8 +38,6 @@ prompt: |
   Authorization 完成授权后，Consumer 用于接收账户关联结果的回调路径是什么？
 answer: "/oauth/connect/token"
 match: trim
-hint: |
-  检查授权请求中的 redirect_uri。注意区分账户关联回调与 OAuth 登录回调。
 ~~~
 
 ~~~quiz
@@ -51,8 +47,6 @@ prompt: |
   Consumer 中哪个功能会将成员提交的消息交由管理员处理？
 answer: "Contact"
 match: trim
-hint: |
-  登录 Consumer，浏览成员可以使用的消息提交功能，并观察提交后的页面说明。
 ~~~
 
 ~~~quiz
@@ -62,8 +56,6 @@ prompt: |
   如果攻击者能够诱导管理员浏览器在管理员已登录的状态下执行攻击者准备的账户关联请求，这类漏洞属于哪一种 Web 攻击？
 answer: "CSRF"
 match: trim
-hint: |
-  关注请求由谁准备、由谁的会话执行，以及操作是否改变了账户关联状态。
 ~~~
 
 ~~~quiz
@@ -73,6 +65,4 @@ prompt: |
   取得管理员专属资料区的访问权限后，提交页面中显示的完整 Flag。
 answer: "TTP{2b5d7f901a3c6e8f}"
 match: trim
-hint: |
-  普通成员无法直接访问该区域。先理解 Consumer 如何处理外部身份关联，再检查管理员可访问的资料页面。
 ~~~
