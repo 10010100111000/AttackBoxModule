@@ -465,6 +465,10 @@
     {
       "lab": "cronos",
       "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "devvortex",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
     }
   ]
 }
