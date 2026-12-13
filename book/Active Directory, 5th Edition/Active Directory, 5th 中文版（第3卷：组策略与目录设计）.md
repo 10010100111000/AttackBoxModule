@@ -841,7 +841,11 @@ GPMC 是满足您所有组策略对象( Group Policy Object ,GPO )管理需求�
 - 允许一组用户创建 GPO 的权限
 - 允许一组用户更改 GPO 本身的权限
 
-链接委派可以轻松地通过控制委派向导( Delegation of Control Wizard )完成，你可以在 Active Directory MMC 中右键单击组织单位、域或站点，然后选择“委派控制”来访问该向导。你将需要使用“管理组策略链接”任务。在此，你实际上是在委派对对象的 `gPLink` 和 `gPOptions` 属性的读写访问权限。如果你有兴趣了解这些属性的工作原理，请在 Active Directory 环境中设置几个 GPO，并使用 ADSI Edit 检查你向其链接 GPO 的 OU 的属性。
+对于域和 OU，可以使用 Active Directory 用户和计算机（Active Directory Users and Computers，ADUC）中的控制委派向导（Delegation of Control Wizard）：右键单击目标域或 OU，选择“委派控制”，然后在任务列表中选择“管理组策略链接”（Manage Group Policy Links）。这一委派主要涉及对目标对象 `gPLink` 属性的管理权限；对于支持阻止继承的域或 OU，还涉及 `gPOptions` 属性。
+
+站点对象的 GPO 链接委派应在组策略管理控制台（Group Policy Management Console，GPMC）中完成：选择目标站点，在“委派”（Delegation）选项卡中授予指定用户或组“链接 GPO”（Link GPOs）权限。站点对象不使用 OU/域的阻止继承机制，因此不能将站点委派与域、OU 的 `gPOptions` 权限混为一谈。
+
+如果你有兴趣了解这些属性的工作原理，可以在 Active Directory 环境中设置几个 GPO，并使用 ADSI Edit 检查站点、域和 OU 上的 `gPLink` 及相关属性。参见 [Microsoft：Delegation of control in Active Directory Domain Services](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegation-control-wizard) 和 [Delegate Permissions for Group Policy](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/dn789195(v=ws.11))。
 
 > **注意**：我们将在第 16 章中详细讨论委派控制向导( Delegation Control Wizard )。
 
