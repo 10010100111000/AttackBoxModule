@@ -183,7 +183,7 @@ def main() -> int:
     for name in ("Amelia Chen", "Noah Patel", "Grace Lin", "Oliver Brooks"):
         require(name in admin.text, f"seeded reservation {name!r} is missing from the staff dashboard")
 
-    output_path = f"/tmp/yummy-database-flag-{uuid.uuid4().hex}.txt"
+    output_path = f"/data/web-exports/yummy-database-flag-{uuid.uuid4().hex}.txt"
     order_parameter = (
         "DESC; "
         "SELECT note FROM staff_notes WHERE note_id = 9003 "
