@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="620" viewBox="0 0 1400 620" role="img" aria-labelledby="title desc">
+<title id="title">Central Access Policy 的组合授权流程</title>
+<desc id="desc">资源 SACL 中的 Scoped Policy ID 指向 CAP。用户声明、设备声明和资源属性参与条件判断。先执行本地 DACL，再对每一条适用 CAP 规则计算有效权限并按位 AND。暂存策略仅比较和审计，不参与实际授权。</desc>
+<defs><marker id="arr" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#52667a"/></marker></defs>
+<rect width="1400" height="620" rx="16" fill="#fff"/>
+<g font-family="'Noto Sans CJK SC','Microsoft YaHei',Arial,sans-serif" fill="#182b3d">
+<text x="28" y="38" font-size="26" font-weight="700">Central Access Policy：本地 DACL 与适用规则共同决定权限</text>
+<text x="28" y="66" font-size="16" fill="#52667a">CAP 是额外约束，不替代资源 DACL；所有适用规则都必须满足。</text>
+<path d="M28 82H1372" stroke="#dce5ed" stroke-width="2"/>
+<rect x="28" y="108" width="280" height="170" rx="11" fill="#f5f8fc" stroke="#b9c9d8" stroke-width="1.5"/>
+<text x="168" y="138" text-anchor="middle" font-size="18" font-weight="700">授权输入</text>
+<rect x="48" y="154" width="240" height="48" rx="8" fill="#e8f0f8" stroke="#557ca5"/>
+<text x="168" y="184" text-anchor="middle" font-size="16">Token：User / Device Claims</text>
+<rect x="48" y="214" width="240" height="48" rx="8" fill="#fff3dc" stroke="#a97730"/>
+<text x="168" y="244" text-anchor="middle" font-size="16">Resource Attributes / SACL</text>
+<rect x="360" y="108" width="260" height="170" rx="11" fill="#f5f8fc" stroke="#b9c9d8" stroke-width="1.5"/>
+<text x="490" y="138" text-anchor="middle" font-size="18" font-weight="700">资源安全描述符</text>
+<rect x="380" y="154" width="220" height="48" rx="8" fill="#e5f2ec" stroke="#398267"/>
+<text x="490" y="184" text-anchor="middle" font-size="16">DACL：本地权限</text>
+<rect x="380" y="214" width="220" height="48" rx="8" fill="#fff3dc" stroke="#a97730"/>
+<text x="490" y="244" text-anchor="middle" font-size="16">SACL：CAP ID / 属性 ACE</text>
+<path d="M308 193H360" stroke="#52667a" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+<rect x="675" y="108" width="250" height="170" rx="11" fill="#e8f0f8" stroke="#557ca5" stroke-width="1.5"/>
+<text x="800" y="138" text-anchor="middle" font-size="18" font-weight="700">定位 CAP</text>
+<text x="800" y="177" text-anchor="middle" font-size="15">Scoped Policy ID ACE</text>
+<text x="800" y="202" text-anchor="middle" font-size="15">CAP ID → 已部署策略</text>
+<text x="800" y="240" text-anchor="middle" font-size="14" fill="#52667a">AppliesTo 判断每条规则是否适用</text>
+<path d="M620 193H675" stroke="#52667a" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+<rect x="975" y="108" width="397" height="170" rx="11" fill="#faf8f2" stroke="#d8cba9" stroke-width="1.5"/>
+<text x="1173.5" y="138" text-anchor="middle" font-size="18" font-weight="700">规则集合</text>
+<rect x="995" y="154" width="170" height="48" rx="8" fill="#e5f2ec" stroke="#398267"/>
+<text x="1080" y="184" text-anchor="middle" font-size="16">CAP Rule 1</text>
+<rect x="1182" y="154" width="170" height="48" rx="8" fill="#e5f2ec" stroke="#398267"/>
+<text x="1267" y="184" text-anchor="middle" font-size="16">CAP Rule 2</text>
+<text x="1173.5" y="238" text-anchor="middle" font-size="14" fill="#52667a">只评估 AppliesTo 为 True 的规则</text>
+<path d="M925 193H975" stroke="#52667a" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+<rect x="28" y="330" width="255" height="104" rx="10" fill="#e8f0f8" stroke="#557ca5" stroke-width="1.5"/>
+<text x="155.5" y="365" text-anchor="middle" font-size="18" font-weight="700">本地 DACL 结果</text>
+<text x="155.5" y="395" text-anchor="middle" font-size="16">GrantedAccess A</text>
+<rect x="350" y="330" width="255" height="104" rx="10" fill="#e5f2ec" stroke="#398267" stroke-width="1.5"/>
+<text x="477.5" y="365" text-anchor="middle" font-size="18" font-weight="700">适用规则 1</text>
+<text x="477.5" y="395" text-anchor="middle" font-size="16">有效 DACL → Access B</text>
+<rect x="672" y="330" width="255" height="104" rx="10" fill="#e5f2ec" stroke="#398267" stroke-width="1.5"/>
+<text x="799.5" y="365" text-anchor="middle" font-size="18" font-weight="700">适用规则 2</text>
+<text x="799.5" y="395" text-anchor="middle" font-size="16">有效 DACL → Access C</text>
+<path d="M155 278V305H155V330M800 278V305H478V330M1174 278V305H800V330" stroke="#52667a" stroke-width="1.8" fill="none" marker-end="url(#arr)"/>
+<rect x="995" y="330" width="377" height="104" rx="10" fill="#fff3dc" stroke="#a97730" stroke-width="1.5"/>
+<text x="1183.5" y="365" text-anchor="middle" font-size="18" font-weight="700">按位 AND</text>
+<text x="1183.5" y="397" text-anchor="middle" font-size="16">A ∩ B ∩ C</text>
+<path d="M283 382H995M605 382H995M927 382H995" stroke="#52667a" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+<rect x="995" y="466" width="377" height="72" rx="10" fill="#e5f2ec" stroke="#398267" stroke-width="1.5"/>
+<text x="1183.5" y="494" text-anchor="middle" font-size="18" font-weight="700">最终有效权限</text>
+<text x="1183.5" y="520" text-anchor="middle" font-size="16">只有交集中的访问位</text>
+<path d="M1183 434V466" stroke="#52667a" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+<rect x="28" y="466" width="900" height="72" rx="10" fill="#f4f6f8" stroke="#9aa8b5" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="478" y="494" text-anchor="middle" font-size="17" font-weight="700">Staging Policy（暂存策略）</text>
+<text x="478" y="520" text-anchor="middle" font-size="14" fill="#52667a">单独计算候选结果，与有效结果比较并记录差异；不参与本次实际授权。</text>
+<rect x="28" y="558" width="1344" height="42" rx="8" fill="#faf8f2" stroke="#e2d8bb"/>
+<text x="700" y="585" text-anchor="middle" font-size="14" fill="#52667a">Applicability 决定规则是否适用；规则 DACL 的条件 ACE 决定主体能否获得权限；Exception Expression 是明确的例外路径，不等于普通 Allow ACE。</text>
+</g></svg>
