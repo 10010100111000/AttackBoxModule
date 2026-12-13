@@ -22,17 +22,17 @@ docker exec -e EXPECTED_WEB_FLAG="$expected_web_flag" "$container" sh -ec '
   test -n "$share_id"
   curl -fsS "http://127.0.0.1/s/$share_id" | grep -q "Shared image"
 
-  actual_flag="$(sqlite3 "$db" "SELECT CONFIG_VALUE FROM APP_CONFIG WHERE CONFIG_KEY='\''web_flag'\\''")"
+  actual_flag="$(sqlite3 "$db" "SELECT CONFIG_VALUE FROM APP_CONFIG WHERE CONFIG_KEY='\''web_flag'\''")"
   test "$actual_flag" = "$EXPECTED_WEB_FLAG"
-  test "$(sqlite3 "$db" "SELECT COUNT(*) FROM APP_CONFIG WHERE CONFIG_KEY='\''web_flag'\\''")" = "1"
-  test "$(sqlite3 "$db" "SELECT COUNT(*) FROM URL_MAPPING WHERE SHORT_ID='\''$share_id'\\''")" = "1"
-  image_path="$(sqlite3 "$db" "SELECT IMAGE_PATH FROM URL_MAPPING WHERE SHORT_ID='\''$share_id'\\''")"
+  test "$(sqlite3 "$db" "SELECT COUNT(*) FROM APP_CONFIG WHERE CONFIG_KEY='\''web_flag'\''")" = "1"
+  test "$(sqlite3 "$db" "SELECT COUNT(*) FROM URL_MAPPING WHERE SHORT_ID='\''$share_id'\''")" = "1"
+  image_path="$(sqlite3 "$db" "SELECT IMAGE_PATH FROM URL_MAPPING WHERE SHORT_ID='\''$share_id'\''")"
   curl -fsS "http://127.0.0.1/$image_path" | cmp - /tmp/strutted-db-contract.png
 
-  sqlite3 "$db" "DELETE FROM URL_MAPPING WHERE SHORT_ID='\''$share_id'\\''"
+  sqlite3 "$db" "DELETE FROM URL_MAPPING WHERE SHORT_ID='\''$share_id'\''"
   rm -f "/var/lib/tomcat9/webapps/ROOT/$image_path"
   test "$(sqlite3 "$db" "SELECT COUNT(*) FROM URL_MAPPING")" = "0"
-  test "$(sqlite3 "$db" "SELECT COUNT(*) FROM APP_CONFIG WHERE CONFIG_KEY='\''web_flag'\\''")" = "1"
+  test "$(sqlite3 "$db" "SELECT COUNT(*) FROM APP_CONFIG WHERE CONFIG_KEY='\''web_flag'\''")" = "1"
   test ! -e /etc/strutted/web.flag
   rm -f /tmp/strutted-db-contract.png /tmp/strutted-db-contract.html
 '
