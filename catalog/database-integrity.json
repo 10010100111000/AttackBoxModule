@@ -307,10 +307,6 @@
       "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
     },
     {
-      "lab": "bountyhunter",
-      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
-    },
-    {
       "lab": "code",
       "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
     },
@@ -477,6 +473,12 @@
     {
       "lab": "pebbles",
       "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    }
+  ],
+  "not_database_backed": [
+    {
+      "lab": "bountyhunter",
+      "reason": "The only DB reference is an intentionally unfinished db.php placeholder disclosed by the XXE path. The runtime entrypoint starts Apache, PHP-FPM and SSH only; the tracker parses XML and explicitly returns an unfinished-integration message without connecting to a database."
     }
   ]
 }
