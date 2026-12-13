@@ -1172,7 +1172,7 @@ RODC 常见的部署场景主要有两种。
 
 在部署 RODC 之前，需要满足几项主要条件。
 
-首先，林功能级别（Forest Functional Level，FFL）至少必须达到 Windows Server 2003。部署第一台 RODC 前，还需要完成适用的 `adprep /rodcprep` 准备工作；该操作需要 Enterprise Admins 权限，并且必须能够联系林中相关应用程序分区的 Infrastructure Master。其次，根据 Active Directory 站点链接（Site Link）拓扑，RODC 所在站点需要能够连接到运行 Windows Server 2008 或更高版本的可写域控制器。参见 [Microsoft Learn：AD DS 配置向导 — Preparation Options](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-ds-installation-and-removal-wizard-page-descriptions)。
+首先，RODC 功能最初要求林功能级别（Forest Functional Level，FFL）至少达到 Windows Server 2003。部署第一台 RODC 前，还需要完成适用的 `adprep /rodcprep` 准备工作；该操作需要 Enterprise Admins 权限，并且必须能够联系林中相关应用程序分区的 Infrastructure Master。需要区分功能本身的历史最低要求与当前 DC 操作系统的兼容性要求：如果 RODC 本身运行 Windows Server 2025，域功能级别和林功能级别都必须至少达到 Windows Server 2016。其次，根据 Active Directory 站点链接（Site Link）拓扑，RODC 所在站点需要能够连接到运行 Windows Server 2008 或更高版本的可写域控制器。参见 [Microsoft Learn：AD DS 配置向导 — Preparation Options](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-ds-installation-and-removal-wizard-page-descriptions)。
 
 图 9-18 展示了一个示例拓扑。如果在 Active Directory 站点和服务中启用了“桥接所有站点链接（Bridge all site links）”，RODC 与可写域控制器之间就可以经过多个站点链接。例如，站点 A 中的 RODC 可以连接到站点 C 中的 Windows Server 2008 或更高版本 RWDC。
 
