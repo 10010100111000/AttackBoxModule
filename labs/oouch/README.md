@@ -124,7 +124,7 @@ docker run --rm \
   ttp-oouch
 ~~~
 
-For local testing, map `consumer.oouch.test` and `auth.oouch.test` to the target address in the attacker's hosts file.
+For local testing, map `consumer.oouch.test` and `auth.oouch.test` to the target address in the attacker's hosts file. Player-facing Challenge briefs intentionally start from the target IP and do not disclose these names; the OAuth redirect reveals them during enumeration.
 
 ## Credentials seeded for the Lab
 
