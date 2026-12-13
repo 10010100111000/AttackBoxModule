@@ -1669,7 +1669,7 @@ Windows 2000 引入 AD 时，不少企业为了迁移原有的 Windows NT 4.0 �
 - 0–9
 - \- (短横线字符)
 
-DNS 标签除字符集合外，还必须遵守标签格式限制：单个标签长度不能超过 63 个八位组，且不能以连字符开头或结尾。Windows DNS 管理工具可以显示国际化域名，但跨平台使用时应优先采用符合 IDNA 规则的 ASCII A-label（通常以 Punycode 表示），并确认客户端、DNS 服务器及相关应用对名称编码的处理一致。
+DNS 标签除字符集合外，还必须遵守标签格式限制：单个标签长度不能超过 63 个八位组，且不能以连字符开头或结尾。Windows DNS 管理工具可以显示国际化域名，但跨平台使用时应优先采用符合 IDNA 规则的 ASCII A-label（通常以 Punycode 表示），并确认客户端、DNS 服务器及相关应用对名称编码的处理一致。相关规范参见 [RFC 1035](https://www.rfc-editor.org/rfc/rfc1035)、[RFC 1123](https://www.rfc-editor.org/rfc/rfc1123) 和 [RFC 5890](https://www.rfc-editor.org/rfc/rfc5890)。
 
 AD 的 DNS 命名可以使用组织已拥有的根命名空间，也可以使用该命名空间下的专用子域。例如，Coho Vines 可以将 AD 根域命名为 *cohovines.com*，也可以采用 *ad.cohovines.com*，将后者作为独立的 AD DNS 区域。
 
