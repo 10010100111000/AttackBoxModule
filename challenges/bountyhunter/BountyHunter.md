@@ -20,20 +20,20 @@ lab: bountyhunter
 2. 审计 development 账户被授予的 Skytrain 票据验证工具，取得 root 权限并提交 Root Flag。
 
 ~~~quiz
-title: 获取用户权限 (User Flag)
+title: 漏洞报告平台的开发人员
 kind: flag
 prompt: |
-  从公开的报告门户开始调查，利用 XML 处理流程取得 development 账户权限，并提交 User Flag。
+  请提交 BountyHunter 主机上开发人员账户持有的完整 User Flag。
 answer: "TTP{bountyhunter_user_default}"
 match: trim
 hint: 检查浏览器实际提交的数据格式，以及服务端解析 XML 时会访问哪些外部资源。
 ~~~
 
 ~~~quiz
-title: 系统特权提升 (Root Flag)
+title: 票据验证主机的系统管理员
 kind: flag
 prompt: |
-  从 development 账户继续检查系统授权与 Skytrain 票据验证流程，取得 root 权限并提交 Root Flag。
+  请提交运行 Skytrain 票据验证工具的主机上由系统管理员保管的完整 Root Flag。
 answer: "TTP{bountyhunter_root_default}"
 match: trim
 hint: 留意主机上的日常管理任务与普通账户的权限范围。

@@ -12,10 +12,10 @@ lab: bountyhunter
 目标是主机普通用户阶段的 Flag。
 
 ~~~quiz
-title: 获取主机普通用户的 Flag
+title: 漏洞报告平台的开发人员
 kind: flag
 prompt: |
-  提交主机普通用户阶段对应的完整 Flag。
+  请提交 BountyHunter 主机上开发人员账户持有的完整 User Flag。
 answer: "TTP{bountyhunter_user_default}"
 match: trim
 hint: 观察浏览器提交的报告内容与后台处理结果之间的关系。
