@@ -2679,39 +2679,37 @@ KCC 的拓扑计算周期、站点内变更通知延迟、站点间复制间隔�
 
 ##### 将域控制器放置在多个站点中
 
-你提升的每台域控制器都只能属于一个站点。但在某些情况下，你可能希望将一台域控制器配置为覆盖多个站点。例如，你可能希望确保来自多个站点的工作站都使用一台 DC 进行身份验证。域控制器默认会执行一种称为*自动站点覆盖( automatic site coverage )*的行为，该行为会注册必要的 DNS 记录，以便一台域控制器为多个站点提供服务。
+每台 DC 在 AD DS 中只能属于一个站点，但它可以为其他站点的客户端提供 DC Locator 服务。DC Locator 优先选择客户端所在站点中、承担相应服务角色的 DC 或 GC。如果客户端所在站点没有同域 DC 或 GC，其他站点中距离该客户端网络位置较近、且提供相同角色的服务器可以注册该站点专用的 DNS SRV 记录。这种机制称为自动站点覆盖（Automatic Site Coverage）。
 
-当站点中没有域控制器时，自动站点覆盖（Automatic Site Coverage）十分重要，因为该站点中的客户端仍然需要进行身份验证并访问 Active Directory。默认情况下，域控制器可以为其他没有同域 DC 或同林 GC 的站点注册站点专用的 DC Locator DNS SRV 记录。某些分支机构拓扑可能需要限制这种覆盖行为，避免分支机构 DC 被自动选为其他站点的服务端点。
+自动站点覆盖影响的是 DC Locator 使用的 DNS 注册记录，不会把 DC 对象移动到另一个站点，也不会改变其实际复制站点。可写 DC 可以根据网络拓扑为没有相同服务角色 DC 或 GC 的站点注册站点专用记录；RODC 默认只为自身所在站点注册站点专用记录，不会自动覆盖其他站点。若组织需要控制覆盖范围，可通过 Netlogon 的 `AutoSiteCoverage`、`SiteCoverage`、`GcSiteCoverage` 等设置调整。需要注意，域控制器记录、GC 记录和应用程序目录分区记录有各自的覆盖设置，不能把它们当成同一个开关。
 
-Windows Server 2008 R2 及更高版本继续支持自动站点覆盖；通常无需沿用 Windows Server 2003 分支机构指南中的旧式配置步骤，但在有特殊拓扑要求时仍可通过 Netlogon 的 `AutoSiteCoverage`、`SiteCoverage` 等设置调整行为。需要注意，RODC 默认只为其所在站点注册站点专用 DNS SRV 记录，不会像可写 DC 那样自动覆盖其他站点；如果确实需要额外覆盖，应单独规划并验证相应配置。参见 [Microsoft Learn：ADMX_Netlogon—AutoSiteCoverage](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-netlogon)、[MS-ADTS：DNSRegistrationSettings](https://learn.microsoft.com/en-us/openspecs/windows_protocols/MS-ADTS/76bc11f0-8bc2-4d6c-a643-328f479aae1b) 和 [MS-ADTS：SRV Records](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/c1987d42-1847-4cc9-acf7-aab2136d6952)。
+> **注意**：可以在需要覆盖其他站点的可写 DC 上设置 `HKLM\SYSTEM\CurrentControlSet\Services\Netlogon\Parameters` 下的 `SiteCoverage`（`REG_MULTI_SZ`）值，列出该 DC 应为其注册站点专用 DC Locator 记录的站点名称。若要配置 GC 覆盖范围，应使用相应的 `GcSiteCoverage` 设置。手动配置前，应确认目标站点与该 DC 之间的网络连通性、优先级和故障切换行为。
 
-> **注意**：你可以通过修改注册表值，手动将域控制器( Domain Controller ,DC)配置为服务多个站点( Site )。为此，请在将覆盖多个站点的服务器上编辑注册表，并在 `HKLM\SYSTEM\CurrentControlSet\Services\Netlogon\Parameters` 项下添加一个名为 `SiteCoverage` 的 `REG_MULTI_SZ` 值。将要让该服务器覆盖的站点名称添加到此值中。
-
-一般来说，应计划依赖自动站点覆盖；不过，此手动功能用于需要例外处理的情况。
+通常应优先使用自动站点覆盖，并仅在存在明确的资源定位或故障切换要求时才手动配置覆盖范围。参见 [Microsoft：Optimize domain controller location](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/optimize-dc-location-global) 和 [MS-ADTS：DNSRegistrationSettings](https://learn.microsoft.com/en-us/openspecs/windows_protocols/MS-ADTS/76bc11f0-8bc2-4d6c-a643-328f479aae1b)。
 
 
 
 #### 步骤 3:设计站点
 
-可以从现有网络图出发，为各个物理位置绘制初步站点结构并命名。例如，50 个 WAN 位置可以先表示为 50 个候选站点，再根据网络连接质量、客户端分布及服务需求决定是否合并。即使某些地点目前没有 DC，也可以通过站点和子网配置为其中的客户端提供资源定位信息。
+可以从现有网络图出发，为各个物理位置绘制初步站点结构并命名。例如，50 个 WAN 位置可以先列为候选站点，再根据网络连接质量、客户端分布、DC 部署计划和站点感知应用的需求决定是否合并。并非每个办公地点都必须建立独立站点：如果某个地点不需要本地 DC，也没有应用依赖独立站点对象，可以将其子网关联到网络连接质量和带宽最合适的现有站点。
 
 
 
 > **注意**：绘制 Active Directory 拓扑时，站点通常用椭圆形表示。
 
-站点代表一组网络连接良好的 IP 子网，并不要求其中一定存在 DC。原书以约 10 Mbps 的局域网连接为例说明连接质量；实际规划应结合当前网络的带宽、延迟、丢包率及服务要求，而不应把这一历史数值作为固定边界。多个连接良好的建筑物或园区子网可以归入同一个站点。
+AD DS 站点由一个或多个 TCP/IP 子网组成，这些子网之间应具有快速、可靠的网络连接。一个站点可以包含多个子网，也可以承载来自多个域的 DC；同一个域也可以分布在多个站点中。每台 DC 在林中只属于一个站点，客户端则根据其 IP 地址与 AD 子网对象的关联关系确定站点归属。
 
-通过较慢或不稳定链路连接的地点，通常更适合划分为独立站点。如果将这些地点归入同一个站点，站点内复制的通知和拓扑机制可能产生不符合 WAN 设计目标的流量。划分为不同站点后，可以使用站点链接的开销、计划及桥头服务器选择等机制控制跨站点复制。实际桥头服务器和连接数量由各目录分区的拓扑需求决定，并不固定为两台服务器。
+原书以约 10 Mbps 的局域网连接作为历史示例；当前 Microsoft 站点设计指南则以子网之间的往返网络延迟作为参考：往返延迟约 10 毫秒或更低时，可以考虑将这些子网放在同一站点；延迟更高时，通常应考虑划分不同站点。这个数值是设计参考，不是协议硬性阈值；即使网络延迟较低，组织也可以为了控制站点感知应用的流量而选择分开建站点。实际规划还应结合带宽、丢包率、可靠性和业务需求。参见 [Microsoft Learn：Creating a Site Design](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/creating-a-site-design)。
 
-可以将物理位置作为初始规划依据，再根据是否需要隔离复制和资源定位决定哪些位置应形成独立站点。
+通过较慢或不稳定链路连接的地点，通常更适合划分为独立站点。如果将这些地点归入同一个站点，站点内复制的变更通知和拓扑机制可能产生不符合 WAN 设计目标的流量。划分为不同站点后，可以使用站点链接的开销、计划及桥头服务器选择等机制控制跨站点复制。实际桥头服务器和连接数量由各目录分区的拓扑需求决定，并不固定为两台服务器。
 
+可以将物理位置作为初始规划依据，再根据是否需要隔离复制、资源定位和站点感知应用的流量决定哪些位置应形成独立站点。
 
-
-> **注意**：此一般建议的一个反例是数据中心( Data Center )之间的高速链路。有些组织部署了多个物理上独立的数据中心，这些数据中心在网络上是同一个逻辑位置。在这种情况下，将这些数据中心表示为单个站点可能是有意义的。
+> **注意**：数据中心之间的高速链路是一个常见例外。有些组织部署了多个物理上独立的数据中心，但这些数据中心在网络上属于同一个逻辑位置。在这种情况下，将它们表示为同一个 AD DS 站点可能更合适。
 
 #### 步骤 4：创建站点链接
 
-完成站点规划后，需要确定站点之间的逻辑连接关系。站点链接应体现实际网络可达性及复制需求，并根据链路容量、允许的同步延迟和业务时间窗口配置复制开销、间隔与计划。
+完成站点规划后，需要确定站点之间的逻辑连接关系。每个需要参与站点间复制的站点都必须包含在适用的站点链接中，而且站点链接图必须连通，不能留下孤立站点。站点链接应体现实际网络可达性及复制需求，并根据链路容量、允许的同步延迟和业务时间窗口配置复制开销、间隔与计划。创建自定义站点链接后，还应检查该站点是否仍然属于默认的 Default-First-Site-Link；如果不再需要默认链接，应将其移除，避免 KCC 同时依据默认链接和新链接计算出非预期路径。参见 [Microsoft Learn：Creating a Site Link Design](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/creating-a-site-link-design)。
 
 一个站点链接可以包含两个或多个站点；只有当这些站点确实具有相同的传输方式、相对开销、复制计划和复制间隔时，才适合放在同一个链接中。若各站点的链路质量或复制策略不同，应拆分为不同站点链接。将每个链接限制为两个站点通常更容易阅读和维护，但这是一种管理选择，不是 AD DS 的技术限制。
 
