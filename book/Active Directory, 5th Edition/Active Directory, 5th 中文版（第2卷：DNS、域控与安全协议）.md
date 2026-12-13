@@ -291,7 +291,7 @@ Resolve-DnsName www.whitehouse.gov -DnssecOk
 
 > **Windows Server 2025 补充：NetBIOS 定位默认阻止及域名映射**
 >
-> 从 Windows Server 2025 开始，DC Locator 默认启用 Netlogon 策略 `BlockNetBIOSDiscovery`，阻止使用 WINS 或 mailslot 进行 NetBIOS 型 DC 发现。策略路径为“计算机配置\策略\管理模板\系统\Net Logon\DC Locator DNS Records\Block NetBIOS-based discovery for domain controller location”。默认值为 `TRUE`，Microsoft 建议保持该值。客户端仍可以把短 NetBIOS 域名映射为 DNS 域名，再执行 DNS 型定位；这与允许回退到 WINS/mailslot 发现不同。若要使用 mailslot 发现，还必须单独启用 SMB 的 `EnableMailslots` 设置。
+> 从 Windows Server 2025 开始，DC Locator 默认启用 Netlogon 策略 `BlockNetBIOSDiscovery`，阻止使用 WINS 或 mailslot 进行 NetBIOS 型 DC 发现。策略路径为“计算机配置 > 管理模板 > 系统 > Net Logon > DC Locator DNS Records > Block NetBIOS-based discovery for domain controller location”。默认值为 `TRUE`，Microsoft 建议保持该值。客户端仍可以把短 NetBIOS 域名映射为 DNS 域名，再执行 DNS 型定位；映射顺序依次考虑先前缓存、当前林中的域、受信任林或外部信任的顶级名称（TLN）、Windows Server 2025 新增的管理员自定义映射及受信任林域名映射，最后考虑客户端登录会话。只有这些来源都无法映射时，定位器才会尝试 NetBIOS 型发现；这与 DNS 型定位不同。若要使用 mailslot 发现，还必须单独启用 SMB 的 `EnableMailslots` 设置。
 >
 > Windows Server 2025 还允许在林级别配置 DNS 域名与 NetBIOS 域名的自定义映射。映射存储在配置命名上下文中的 `serviceConnectionPoint` 对象 `CN=DCLocatorDomainNameMappings,CN=Windows NT,CN=Services,CN=Configuration,<ConfigurationNC DN>`，由 `msDS-Setting` 属性保存，值的形式为 `contoso.com:fabrikam`。客户端 Netlogon 大约每 12 小时下载并缓存这些映射。只有当现有林域名、信任关系和登录会话映射都无法满足应用需求时，才应考虑配置自定义映射；它解决的是短域名到 DNS 域名的映射问题，不会重新启用被阻止的 NetBIOS 发现。参见 [Microsoft：DC Locator](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/dc-locator)。
 
@@ -310,14 +310,15 @@ LDAP Ping 请求筛选器可以包含域 DNS 名称、客户端 NetBIOS 名称�
 | 字段 | 在定位过程中的含义 |
 | --- | --- |
 | `Opcode` | 响应类型，例如正常定位响应、暂停响应或用户未知响应。 |
-| `Flags` | DC 的能力与角色标志，例如 LDAP、KDC、GC、PDC 仿真器、可写性，以及请求所需的站点邻近标志；具体站点名称由独立字段提供。 |
+| `Flags` | `DS_FLAG` 能力与角色位，例如 LDAP、KDC、GC、PDC 仿真器、可写 DC，以及 `DS_CLOSEST_FLAG` 所表示的“DC 与客户端位于同一站点”提示；具体站点名称由独立字段提供。 |
 | `DomainGuid` | 请求所指定命名上下文（NC）的 GUID；普通域 DC 定位通常对应域 NC，不是 DC 计算机账户 GUID。 |
-| `DnsDomainName` / `DnsForestName` | 响应对应的 NC DNS 名称和林 DNS 名称；普通域定位时，`DnsDomainName` 通常就是域 DNS 名称。 |
+| `DnsDomainName` / `DnsForestName` | 分别表示响应对应的 NC DNS 名称和林 DNS 名称；普通域定位时，`DnsDomainName` 通常就是域 DNS 名称。 |
 | `DnsHostName` | 候选 DC 公布的 DNS 主机名。 |
+| `NetbiosDomainName` / `NetbiosComputerName` | NC 的 NetBIOS 名称，以及 DC 的 NetBIOS 计算机名称。 |
 | `DcSiteName` | DC 所属站点。 |
 | `ClientSiteName` | DC 根据客户端来源 IP 地址和 AD 子网映射计算出的客户端站点。 |
 | `NextClosestSiteName` | 客户端请求 `NETLOGON_NT_VERSION_WITH_CLOSEST_SITE`，且 DC 功能级别达到 Windows Server 2008 或更高版本时，响应可以返回按站点链接成本计算的下一个最近站点。 |
-| `DcSockAddr` | 在客户端请求相应扩展时，响应中可以包含 DC 的 IPv4 地址。 |
+| `DcSockAddrSize` / `DcSockAddr` | 仅当客户端在请求中设置 `NETLOGON_NT_VERSION_5EX_WITH_IP` 时出现；字段包含 DC 的 IPv4 地址及地址长度。 |
 
 `Flags` 反映服务器公布的能力与角色；`DcSiteName` 和 `ClientSiteName` 则分别表示服务器站点与客户端站点，不能把站点信息误认为能力标志的一部分。服务器通常根据 LDAP Ping 的网络来源地址计算客户端站点；若无法从套接字地址判断，协议还允许在特定请求条件下使用客户端 FQDN 或 NetBIOS 名称辅助确定位置。
 
@@ -490,7 +491,7 @@ _ldap._tcp.Default-First-Site-Name._sites.dc._msdcs.mycorp.com. 600 IN SRV 0 100
 您有两个选项可用于配置 SRV 记录注册行为：
 
 - 使用 `DnsAvoidRegisterRecords` 选择性抑制 Netlogon 注册的 DC Locator DNS 记录。手动注册表设置位于 `HKLM\SYSTEM\CurrentControlSet\Services\Netlogon\Parameters`，类型为 `REG_MULTI_SZ`，各助记符分别占一行；常见值包括 `LdapIpAddress`、`Ldap`、`LdapAtSite`、`DcByGuid`、`Dc`、`DcAtSite`、`Pdc`、`Kdc`、`KdcAtSite`、`Rfc1510Kdc`、`Rfc1510KdcAtSite`、`Rfc1510UdpKdc`、`Rfc1510Kpwd`、`Rfc1510UdpKpwd`、`Gc`、`GcAtSite`、`GcIpAddress`、`GenericGc`、`GenericGcAtSite` 和 `DsaCname`。这些助记符对应不同类型的 A、SRV 或 CNAME 记录，不应直接填写完整 DNS 名称。
-- 使用应用于域控制器的 Netlogon 组策略“Specify DC Locator DNS records not registered by the DCs”，配置相同的记录抑制列表。策略路径位于“计算机配置\策略\管理模板\系统\Net Logon\DC Locator DNS Records”；策略值写入 `HKLM\SOFTWARE\Policies\Microsoft\Netlogon\Parameters`，类型为 `REG_SZ`，使用空格分隔助记符。策略配置优先于本地实现特定的注册表设置。参见 [Microsoft：Optimize DC Location and Global Catalog Location](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/optimize-dc-location-global)。
+- 使用应用于域控制器的 Netlogon 组策略“DC locator DNS records not registered by the DCs”，配置相同的记录抑制列表。策略路径位于“计算机配置 > 管理模板 > 系统 > Net Logon > DC Locator DNS Records”；策略值写入 `HKLM\SOFTWARE\Policies\Microsoft\Netlogon\Parameters`，类型为 `REG_SZ`，使用空格分隔助记符。策略配置优先于本地实现特定的注册表设置。参见 [Microsoft：Optimize DC Location and Global Catalog Location](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/optimize-dc-location-global)。
 
 > **注意**：`DnsAvoidRegisterRecords` 用于选择性控制 DC Locator 记录；`UseDynamicDns=0` 则会关闭 Netlogon 的全部动态 DNS 注册，范围更广，之后必须人工或通过脚本维护 `netlogon.dns` 中列出的记录。`RegisterDnsARecords` 另外控制域级 A 记录及 GC A 记录的注册。不要把这三个设置当成同一个开关。
 
