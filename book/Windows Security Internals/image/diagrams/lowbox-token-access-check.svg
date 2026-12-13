@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="560" viewBox="0 0 1400 560" role="img" aria-labelledby="title desc">
+<title id="title">AppContainer 双主体授权模型</title>
+<desc id="desc">AppContainer 访问受保护资源时，普通用户和组 SID 的授权结果，与 AppContainer Package SID 或 Capability SID 的授权结果取交集。MIC 是独立的强制检查。LPAC 不依赖 ALL APPLICATION PACKAGES 的默认授权。</desc>
+<defs><marker id="arr" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#52667a"/></marker></defs>
+<rect width="1400" height="560" rx="16" fill="#fff"/>
+<g font-family="'Noto Sans CJK SC','Microsoft YaHei',Arial,sans-serif" fill="#182b3d">
+<text x="28" y="38" font-size="26" font-weight="700">AppContainer：普通身份与应用容器身份必须同时获得授权</text>
+<text x="28" y="66" font-size="16" fill="#52667a">两侧权限取交集；Capability SID 与 Package SID 属于 AppContainer 一侧，不与用户组权限相加。</text>
+<path d="M28 82H1372" stroke="#dce5ed" stroke-width="2"/>
+<rect x="28" y="112" width="280" height="250" rx="12" fill="#f5f8fc" stroke="#b9c9d8" stroke-width="1.5"/>
+<text x="168" y="144" text-anchor="middle" font-size="19" font-weight="700">访问令牌</text>
+<rect x="48" y="164" width="240" height="78" rx="9" fill="#e8f0f8" stroke="#557ca5" stroke-width="1.5"/>
+<text x="168" y="193" text-anchor="middle" font-size="18" font-weight="700">普通身份</text>
+<text x="168" y="219" text-anchor="middle" font-size="15">User SID · Enabled Group SID</text>
+<rect x="48" y="258" width="240" height="86" rx="9" fill="#e5f2ec" stroke="#398267" stroke-width="1.5"/>
+<text x="168" y="287" text-anchor="middle" font-size="18" font-weight="700">AppContainer 身份</text>
+<text x="168" y="313" text-anchor="middle" font-size="15">Package SID · Capability SID</text>
+<text x="168" y="333" text-anchor="middle" font-size="13" fill="#52667a">包标识 / 已授予能力</text>
+<rect x="360" y="164" width="260" height="78" rx="10" fill="#e8f0f8" stroke="#557ca5" stroke-width="1.5"/>
+<text x="490" y="193" text-anchor="middle" font-size="18" font-weight="700">普通 DACL 检查</text>
+<text x="490" y="219" text-anchor="middle" font-size="16">用户与普通组 SID 匹配</text>
+<rect x="360" y="258" width="260" height="86" rx="10" fill="#e5f2ec" stroke="#398267" stroke-width="1.5"/>
+<text x="490" y="287" text-anchor="middle" font-size="18" font-weight="700">AppContainer DACL 检查</text>
+<text x="490" y="313" text-anchor="middle" font-size="15">Package SID 或 Capability SID</text>
+<text x="490" y="333" text-anchor="middle" font-size="13" fill="#52667a">命中适用的允许 ACE</text>
+<path d="M308 203H360M308 301H360" stroke="#52667a" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+<rect x="680" y="164" width="250" height="78" rx="10" fill="#fff" stroke="#557ca5" stroke-width="1.5"/>
+<text x="805" y="193" text-anchor="middle" font-size="18" font-weight="700">普通侧获准权限</text>
+<text x="805" y="220" text-anchor="middle" font-size="17">ReadData | WriteData</text>
+<rect x="680" y="258" width="250" height="86" rx="10" fill="#fff" stroke="#398267" stroke-width="1.5"/>
+<text x="805" y="287" text-anchor="middle" font-size="18" font-weight="700">容器侧获准权限</text>
+<text x="805" y="315" text-anchor="middle" font-size="17">ReadData</text>
+<path d="M620 203H680M620 301H680" stroke="#52667a" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+<path d="M930 203H980V252H1010M930 301H980V252" stroke="#52667a" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+<rect x="1010" y="204" width="140" height="96" rx="12" fill="#fff3dc" stroke="#a97730" stroke-width="1.6"/>
+<text x="1080" y="241" text-anchor="middle" font-size="21" font-weight="700">AND</text>
+<text x="1080" y="270" text-anchor="middle" font-size="15">取交集</text>
+<path d="M1150 252H1180" stroke="#52667a" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+<rect x="1180" y="204" width="190" height="96" rx="12" fill="#e5f2ec" stroke="#398267" stroke-width="1.6"/>
+<text x="1275" y="241" text-anchor="middle" font-size="19" font-weight="700">最终授权</text>
+<text x="1275" y="270" text-anchor="middle" font-size="17">ReadData</text>
+<rect x="28" y="390" width="1342" height="62" rx="10" fill="#faf8f2" stroke="#e2d8bb" stroke-width="1.4"/>
+<text x="48" y="416" font-size="16" font-weight="700">MIC 是另一道独立检查：</text>
+<text x="260" y="416" font-size="15">AppContainer 通常为 Low IL；Medium 或更低完整性对象仍需通过双主体 DACL 授权，高完整性对象及其他强制策略仍会限制访问。</text>
+<text x="48" y="440" font-size="14" fill="#52667a">低完整性并不等于“永远不能写入”；也不代表 AppContainer 可以绕过 MIC。</text>
+<rect x="28" y="472" width="1342" height="64" rx="10" fill="#f5f8fc" stroke="#b9c9d8" stroke-width="1.4"/>
+<text x="48" y="498" font-size="16" font-weight="700">LPAC 的区别：</text>
+<text x="190" y="498" font-size="15">普通 AppContainer 可通过 ALL APPLICATION PACKAGES 获得某些默认资源访问；LPAC 会退出该默认授权范围。</text>
+<text x="48" y="523" font-size="14" fill="#52667a">LPAC 需要显式能力，例如 registryRead 或 lpacCom；它不是“更低的完整性级别”，而是更严格的 AppContainer 授权配置。</text>
+</g></svg>
