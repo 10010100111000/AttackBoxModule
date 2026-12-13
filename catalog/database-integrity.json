@@ -473,6 +473,10 @@
     {
       "lab": "openadmin",
       "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "pebbles",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
     }
   ]
 }
