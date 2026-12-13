@@ -58,7 +58,7 @@ jobs:
           python3 scripts/sync_challenge_writeups.py --lab yummy
           git diff --exit-code -- challenges/yummy
 
-      - name: Verify normal restaurant workflows
+      - name: Verify normal restaurant workflows through target IP
         env:
           BASE_URL: http://127.0.0.1:18080
         run: bash labs/yummy/tests/smoke.sh
@@ -68,6 +68,11 @@ jobs:
           python3 -m venv /tmp/yummy-web-path
           /tmp/yummy-web-path/bin/pip install --disable-pip-version-check -r labs/yummy/tests/requirements-web-path.txt
 
+      - name: Verify the independent Web Challenge
+        env:
+          BASE_URL: http://127.0.0.1:18080
+        run: /tmp/yummy-web-path/bin/python labs/yummy/tests/web_challenge.py
+
       - name: Verify MySQL FILE capability
         shell: bash
         run: |
@@ -75,17 +80,20 @@ jobs:
           docker exec --user mysql yummy-ci test -s /data/scripts/ci-file-write.txt
           docker exec yummy-ci rm -f /data/scripts/ci-file-write.txt
 
-      - name: Verify player-side Web path
+      - name: Verify full Linux player path
         env:
           BASE_URL: http://127.0.0.1:18080
-          TARGET_HOST: yummy.trytopwn.test
+          TARGET_HOST: 127.0.0.1
         run: /tmp/yummy-web-path/bin/python labs/yummy/tests/web_path.py
 
-      - name: Verify service and permission boundaries
+      - name: Verify service, seeded data and permission boundaries
         shell: bash
         run: |
           docker exec yummy-ci mysql --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse "SELECT VERSION()" | grep -q '^8\.0\.46'
           docker exec yummy-ci mysql --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse "SELECT @@secure_file_priv" | grep -qx ''
+          test "$(docker exec yummy-ci mysql --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse 'SELECT COUNT(*) FROM yummy_db.appointments')" -ge 4
+          test "$(docker exec yummy-ci mysql --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse 'SELECT COUNT(*) FROM yummy_db.staff_notes')" -ge 3
+          test "$(docker exec yummy-ci mysql --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse 'SELECT note FROM yummy_db.staff_notes WHERE note_id=9003')" = 'TTP{b6e1d7c9a4f20385}'
           docker exec --user www-data yummy-ci test -r /opt/app/flags/web.txt
           docker exec --user mysql yummy-ci test -r /var/lib/mysql/mysql.txt
           docker exec --user qa yummy-ci test -r /home/qa/user.txt
