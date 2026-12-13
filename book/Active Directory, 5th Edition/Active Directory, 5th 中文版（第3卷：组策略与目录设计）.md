@@ -733,17 +733,19 @@ GPMC 是满足您所有组策略对象( Group Policy Object ,GPO )管理需求�
 
   这将从客户端计算机上删除匹配的设置。
 
-> **注意**：通常,如果要确保客户端计算机上的设置与首选项项目( Preference Item )中配置的内容完全一致,我们建议使用替换( Replace )选项。
+> **注意**：不要把“替换（Replace）”视为所有首选项项目的通用最佳选择。Replace 会先删除匹配的现有项目，再按当前配置重新创建；例如映射驱动器可能会先断开再重新映射。若只需创建缺失项目或更新现有值，通常应根据实际需求选择 Create 或 Update。只有在确实需要重新创建项目，或需要配合“未再应用时删除”行为时，才使用 Replace，并评估其对用户会话和现有资源的影响。
 
 ##### 部署组策略首选项
 
 GPP 由目标计算机上的客户端扩展（Client-Side Extension，CSE）负责处理。现代 Windows 客户端和 Windows Server 已内置相应组件；只有旧版操作系统需要额外安装历史更新。下表列出早期版本的兼容性要求。它用于解释旧环境，不代表这些已停止支持的操作系统仍适合部署。
 
+表 11-4. GPP 客户端扩展兼容性
+
 | 客户端操作系统 | GPP 客户端扩展要求 | 说明 |
 | --- | --- | --- |
 | Windows XP SP2 及更高版本 | 需要安装 GPP CSE 更新（KB943729） | 仅适用于旧版兼容环境；相关下载已从 Microsoft 下载中心归档。 |
 | Windows Server 2003 SP1 及更高版本 | 需要安装对应版本的 GPP CSE 更新（KB943729） | 需要匹配 x86/x64 等系统架构，并满足 XmlLite 等先决条件。 |
-| Windows Vista | 需要安装相应的 GPP CSE 更新 | 该更新用于让 Vista 客户端处理 Windows Server 2008 引入的首选项扩展。 |
+| Windows Vista | 需要安装对应的 GPP CSE 更新（KB943729 系列） | 该更新用于让 Vista 客户端处理 Windows Server 2008 引入的首选项扩展。 |
 | Windows Server 2008 及更高版本 | 已包含 GPP CSE | 无需为 GPP 单独安装 KB943729。 |
 | Windows 7 及更高版本 | 已包含 GPP CSE | 可处理相应版本支持的首选项扩展。 |
 
