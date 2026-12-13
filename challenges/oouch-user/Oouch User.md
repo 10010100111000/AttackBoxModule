@@ -40,8 +40,6 @@ prompt: |
   能够安全保存客户端凭据的 OAuth 客户端类型是什么？提交标准英文名称。
 answer: "Confidential"
 match: ignore-case
-hint: |
-  对照 OAuth 客户端类型定义，区分能够保密客户端密钥与无法安全保存密钥的客户端。
 ~~~
 
 ~~~quiz
@@ -51,8 +49,6 @@ prompt: |
   本题用于获取访问令牌的 OAuth 授权流程，其标准名称是什么？
 answer: "Authorization Code"
 match: ignore-case
-hint: |
-  检查客户端注册配置，以及授权服务返回的一次性授权凭据。
 ~~~
 
 ~~~quiz
@@ -62,8 +58,6 @@ prompt: |
   授权服务中返回 SSH 账户资源的 API 路径是什么？提交完整路径。
 answer: "/api/get_ssh/"
 match: trim
-hint: |
-  检查授权服务的资源接口，并观察携带 Bearer Token 的请求路径。
 ~~~
 
 ~~~quiz
