@@ -30,8 +30,8 @@ grep -qi "^Location: /dashboard" /tmp/headerlab-admin-login.headers
 curl -fsS -b "$ADMIN_JAR" "$BASE_URL/admin/outbox" | grep -q "reset-attacker.example"
 
 curl -fsS -H "X-Forwarded-Host: cache-attacker.example" \
-  "$BASE_URL/announcements/gateway-maintenance" >/tmp/headerlab-cache-poison.html
-curl -fsS "$BASE_URL/announcements/gateway-maintenance" >/tmp/headerlab-cache-hit.html
+  "$BASE_URL/announcements/gateway-maintenance?scenario=cache-check" >/tmp/headerlab-cache-poison.html
+curl -fsS "$BASE_URL/announcements/gateway-maintenance?scenario=cache-check" >/tmp/headerlab-cache-hit.html
 grep -q "cache-attacker.example" /tmp/headerlab-cache-hit.html
 
 echo "HeaderLab HTTP smoke acceptance passed."
