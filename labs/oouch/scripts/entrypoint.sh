@@ -54,8 +54,8 @@ export OOUCH_DEVELOPER_PASSWORD='OouchDeveloper!2026'
 export OOUCH_QTC_SSH_PRIVATE_KEY=/run/oouch/qtc-host-key
 export OOUCH_CONSUMER_CLIENT_ID=oouch-consumer-client
 export OOUCH_CONSUMER_CLIENT_SECRET='oouch-consumer-client-secret'
-export OOUCH_CONSUMER_BASE='http://127.0.0.1:5000'
-export OOUCH_AUTH_BASE='http://127.0.0.1:8000'
+export OOUCH_CONSUMER_BASE='http://consumer.oouch.test:5000'
+export OOUCH_AUTH_BASE='http://auth.oouch.test:8000'
 export OOUCH_DOCUMENTS=/opt/oouch/documents
 
 # Public SSH key returned by /api/get_ssh authenticates to the public qtc
@@ -95,6 +95,11 @@ printf 'Flask -> Consumer\nDjango -> Authorization Server\n' > /srv/ftp/project.
 chown -R root:root /srv/ftp
 chmod 0755 /srv/ftp
 chmod 0644 /srv/ftp/project.txt
+
+# Internal short hostnames resolve to loopback; players map the same names to the target IP.
+if ! grep -q 'consumer.oouch.test' /etc/hosts; then
+    echo '127.0.0.1 consumer.oouch.test auth.oouch.test' >> /etc/hosts
+fi
 
 # Seed the two application databases and the OAuth consumer.
 # Apply built-in auth and OAuth migrations first so auth_user exists before
