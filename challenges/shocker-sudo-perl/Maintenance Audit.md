@@ -71,7 +71,7 @@ hint: |
 title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  提交系统管理员持有的完整 Flag。
+  提交系统管理员的 Flag 文件内容。
 answer: "TTP{52pixevt4yc2rhwz}"
 match: trim
 hint: |

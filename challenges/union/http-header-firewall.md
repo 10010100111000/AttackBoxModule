@@ -12,7 +12,7 @@ UHC 十一月资格赛开放查询。输入选手名，网站就会告诉你这�
 title: 系统管理员
 kind: flag
 prompt: |
-  提交系统管理员持有的完整 Flag。
+  提交系统管理员的 Flag 文件内容。
 answer: "TTP{xjnnz7atrypene5w}"
 match: trim
 hint: 比较网络管理功能收到的业务信息与实际执行结果。

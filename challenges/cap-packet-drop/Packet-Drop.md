@@ -6,13 +6,13 @@ lab: cap
 
 # 历史快照
 
-值班人员用 Cap 查看网络连接。遇到异常时，他们可以保存当时的流量快照，稍后再下载分析。
+值班人员在 Cap 的仪表板上查看网络连接。需要保留现场记录时，他们可以保存一份流量快照，稍后再下载。
 
 ```quiz
-title: 普通用户
+title: 主机普通用户
 kind: flag
 prompt: |
-  提交普通用户持有的完整 Flag。
+  提交主机上普通用户的 Flag 文件内容。
 answer: "TTP{ocg7a5dd5zdd7hnq}"
 match: trim
 hint: 比较快照的业务归属与实际可访问范围。

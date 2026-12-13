@@ -5,29 +5,29 @@ tags:
   - Password Cracking
   - Credential Reuse
   - SSH
-summary: "开发者保存的代码片段，也需要有人负责备份。"
+summary: "工作区里积攒了许多代码片段，平台需要定期为这些资料备份。"
 level: easy
 lab: codeparttwo
 ---
 
 # 工作区备份
 
-CodePartTwo 为开发者提供在线 JavaScript 工作区。登录后，开发者可以保存代码片段，随时回来修改和运行。
+CodePartTwo 是一个在线 JavaScript 编辑器。开发者可以把代码片段保存在自己的工作区，下次登录时接着编辑。
 
 ~~~quiz
-title: 代码运行服务
+title: 代码运行账户
 kind: flag
 prompt: |
-  提交与代码运行服务对应的完整 Flag。
+  提交负责运行 JavaScript 代码的服务账户的完整 Flag。
 answer: "TTP{cxcqrb24cfk4jikh}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 普通用户
+title: 主机普通用户
 kind: flag
 prompt: |
-  提交 CodePartTwo 主机普通系统用户所持有的完整 Flag。
+  提交主机上普通用户的 Flag 文件内容。
 answer: "TTP{yjrylkugtt6nbb7o}"
 match: trim
 ~~~
@@ -36,7 +36,7 @@ match: trim
 title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  提交系统管理员持有的完整 Flag。
+  提交系统管理员的 Flag 文件内容。
 answer: "TTP{adkhtqmgy7bfo3v7}"
 match: trim
 ~~~

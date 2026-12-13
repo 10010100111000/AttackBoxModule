@@ -12,7 +12,7 @@ lab: down
 title: 系统管理员
 kind: flag
 prompt: |
-  提交系统管理员持有的完整 Flag。
+  提交系统管理员的 Flag 文件内容。
 answer: "TTP{kf6rorl2vavezogv}"
 match: trim
 hint: 先用当前账户检查 sudo 权限及其认证要求。

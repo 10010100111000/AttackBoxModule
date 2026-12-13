@@ -9,26 +9,22 @@ lab: overgraph
 
 # 系统维护
 
-新员工的入职手续还没办完。OverGraph 已经为他预留了账户，运营团队还在等工作区里的审核记录。
-
-访问入口为 `http://graph.trytopwn.test/`。请在本机 `hosts` 文件中将以下域名映射到靶机 IP。
-
-`graph.trytopwn.test`、`internal.graph.trytopwn.test`、`internal-api.graph.trytopwn.test`
+OverGraph 已经为新员工预留了账户，入职手续却还没有办完。运营团队在等一份迟迟没有出现在工作区里的审核记录。
 
 ~~~quiz
 title: 入职消息
 kind: flag
 prompt: |
-  提交当前账户入职消息中的完整 Flag。
+  提交新员工收到的入职消息中的完整 Flag。
 answer: "TTP{a7m2k5q3p6x4v2zc}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 运营审核记录
+title: 运营审核
 kind: flag
 prompt: |
-  提交私有 Operations Review 业务记录中的完整 Flag。
+  提交运营团队的 Operations Review 记录中的完整 Flag。
 answer: "TTP{c4r7n2w6h5s3k7yp}"
 match: trim
 ~~~
@@ -37,7 +33,7 @@ match: trim
 title: 媒体处理账户
 kind: flag
 prompt: |
-  提交媒体处理账户持有的完整 Flag。
+  提交负责处理媒体素材的账户的完整 Flag。
 answer: "TTP{u7p3m6d2q5v4x7ka}"
 match: trim
 ~~~
@@ -46,7 +42,7 @@ match: trim
 title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  提交系统管理员持有的完整 Flag。
+  提交系统管理员的 Flag 文件内容。
 answer: "TTP{r5z2b7n4t6c3m2qx}"
 match: trim
 ~~~

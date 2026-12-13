@@ -37,10 +37,10 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 最终提交 · 文档审阅记录
+title: 最终提交 · 文档审阅
 kind: flag
 prompt: |
-  提交文档审阅记录中的完整 Flag。
+  提交审阅方保存的完整 Flag。
 answer: "TTP{dz24le62mjkjr7jc}"
 match: trim
 hint: 关注上传内容如何被渲染、分享链接由谁打开，以及服务器本地资源与普通访客可访问资源之间的区别。

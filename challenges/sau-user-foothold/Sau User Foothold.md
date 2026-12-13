@@ -15,10 +15,10 @@ lab: sau
 访问入口为 `http://<靶机IP>:55555/`。
 
 ~~~quiz
-title: 监控服务运行账户
+title: 监控服务账户
 kind: flag
 prompt: |
-  提交监控服务运行账户持有的完整 Flag。
+  提交监控服务账户的 Flag 文件内容。
 answer: "TTP{o3st4smc3ylmg5la}"
 match: trim
 ~~~

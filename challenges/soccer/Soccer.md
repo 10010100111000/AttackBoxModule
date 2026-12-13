@@ -15,10 +15,10 @@ City League 的新赛季就要开始了。球迷可以在官网了解赛事、�
 访问入口为 `http://soccer.trytopwn.test:8080/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ```quiz
-title: 票务账户
+title: 票务账户记录
 kind: flag
 prompt: |
-  提交票务系统目标账户中保存的完整 Flag。
+  提交票务系统数据库中账户记录里的完整 Flag。
 answer: "TTP{n6x3k5v2p7q4wzya}"
 match: trim
 ```

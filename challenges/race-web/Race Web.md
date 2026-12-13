@@ -15,10 +15,10 @@ Race 的编辑在后台维护网站内容。读者看到的是已经发布的页
 访问入口为 `http://<靶机IP>/`。
 
 ~~~quiz
-title: 网站服务
+title: 网站服务账户
 kind: flag
 prompt: |
-  提交网站服务对应的完整 Flag。
+  提交内容管理系统运行账户的完整 Flag。
 answer: "TTP{c7phakkr35x7pi3i}"
 match: trim
 hint: 除了主页，也可以留意站点公开的状态信息、内容管理功能和它们之间的数据流。

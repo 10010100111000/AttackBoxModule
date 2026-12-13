@@ -47,10 +47,10 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 最终提交 · 网站运行账户
+title: 最终提交 · 普通用户
 kind: flag
 prompt: |
-  提交网站运行账户持有的完整 Flag。
+  提交主机上普通用户的 Flag 文件内容。
 answer: "TTP{g3fqu7mopyf6k3fl}"
 match: trim
 hint: |

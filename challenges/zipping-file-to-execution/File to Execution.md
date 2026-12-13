@@ -8,17 +8,17 @@ level: hard
 lab: zipping
 ---
 
-# 招聘网站
+# 商城服务
 
-Zipping Watches 一边在网上销售腕表，一边为团队招聘新成员。应聘者可以通过招聘页递交简历。
+Zipping Watches 的顾客可以在商城浏览腕表、查看商品详情。网站另设招聘页，接受应聘者投递的简历。
 
 访问入口为 `http://<靶机IP>:8080/`。
 
 ```quiz
-title: 网站服务账户
+title: 商城服务账户
 kind: flag
 prompt: |
-  提交 Web 服务运行账户持有的完整 Flag。
+  提交运行商城网站的服务账户的完整 Flag。
 answer: "TTP{m7q2v5k3n6p4x2az}"
 match: trim
 ```

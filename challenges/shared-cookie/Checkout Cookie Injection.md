@@ -14,10 +14,10 @@ Shared 是一家日用品网店。顾客把商品加入购物车后，可以到�
 访问入口为 `https://shared.trytopwn.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ~~~quiz
-title: 结算记录
+title: 订单结算
 kind: flag
 prompt: |
-  提交结算记录中的完整 Flag。
+  提交结算数据中保存的完整 Flag。
 answer: "TTP{xn2ydwrsgbycvbcf}"
 match: trim
 ~~~

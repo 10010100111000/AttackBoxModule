@@ -105,10 +105,10 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 最终提交 · 网站运行账户
+title: 最终提交 · 社区网站服务账户
 kind: flag
 prompt: |
-  提交网站运行账户持有的完整 Flag。
+  提交社区网站服务账户的 Flag 文件内容。
 answer: "TTP{xzwq356ff42cladb}"
 match: trim
 hint: |

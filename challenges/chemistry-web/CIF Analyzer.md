@@ -14,10 +14,10 @@ lab: chemistry
 访问入口为 `http://<靶机IP>:5000/`。
 
 ~~~quiz
-title: 普通用户
+title: 主机普通用户
 kind: flag
 prompt: |
-  提交普通用户持有的完整 Flag。
+  提交主机上普通用户的 Flag 文件内容。
 answer: "TTP{zjwn4c7n6jic7uk2}"
 match: trim
 ~~~

@@ -2,22 +2,24 @@
 category: Web Security
 tags:
   - IDOR
-summary: "归档的发票应当只对所属商户可见。"
+summary: "财务在复核旧发票时，发现其中有一位并不属于这家商户的客户。"
 level: easy
 lab: ledger
 ---
 
 # 发票归档
 
-Ledger 的商户从自己的商品目录里选货、开票，再把开好的发票存入档案。财务人员发现，几张发票上的记录似乎对不上。你在平台上的身份是普通商户。
+商户在 Ledger 里维护客户和商品资料。开票时，商户选定客户，再从商品目录中添加明细。开过的发票可以随时调出来核对。
+
+你使用的是普通商户账户。
 
 访问入口为 `http://<靶机IP>:8000/`。
 
 ~~~quiz
-title: 财务发票
+title: 归档发票的客户资料
 kind: flag
 prompt: |
-  提交财务发票对应的完整 Flag。
+  请核对归档发票上的客户资料，提交其中的完整 Flag。
 answer: "TTP{owjzi6bww373wfuq}"
 match: trim
 ~~~

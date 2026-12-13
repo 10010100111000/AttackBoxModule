@@ -4,14 +4,14 @@ tags:
   - Path Traversal
   - JWT
   - SQLi
-summary: "客人想在到店前确认自己的预约详情。"
+summary: "客人手里有一份订位确认，餐厅也要为这桌客人安排接待。"
 level: hard
 lab: yummy
 ---
 
 # 餐桌预订
 
-Yummy 的客人可以在线预订餐桌，登录后查看预约详情。餐厅员工根据这些记录安排接待。
+在 Yummy 订好餐桌后，客人可以回到个人页面查看预约。餐厅员工根据当天的预约安排座位，并给下一班同事留下交接备注。
 
 访问入口为 `http://<靶机IP>/`。
 
@@ -19,7 +19,7 @@ Yummy 的客人可以在线预订餐桌，登录后查看预约详情。餐厅�
 title: 预订网站
 kind: flag
 prompt: |
-  提交与预订网站对应的完整 Flag。
+  提交预订网站的 Web 标记文件中的完整 Flag。
 answer: "TTP{0f74e091d09bb951}"
 match: trim
 hint: |
@@ -27,10 +27,10 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 最终提交 · 业务数据库
+title: 最终提交 · 员工交接备注
 kind: flag
 prompt: |
-  提交业务数据库中的完整 Flag。
+  请核对餐厅数据库中的员工交接备注，提交其中的完整 Flag。
 answer: "TTP{b6e1d7c9a4f20385}"
 match: trim
 hint: |

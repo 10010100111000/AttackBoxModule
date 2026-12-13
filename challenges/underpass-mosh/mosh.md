@@ -12,7 +12,7 @@ Underpass 的运维人员在同一台服务器上管理网络接入和日常监�
 title: 系统管理员
 kind: flag
 prompt: |
-  提交系统管理员持有的完整 Flag。
+  提交系统管理员的 Flag 文件内容。
 answer: "TTP{347kuig7xm626qdx}"
 match: trim
 hint: 从 sudo 的允许命令入手，研究被授权程序的工作模式与网络行为。

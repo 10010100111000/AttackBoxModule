@@ -11,13 +11,11 @@ lab: usage
 
 Daily Blogs 的读者可以申请找回账户，编辑则在后台维护自己的个人资料和博客内容。
 
-访问入口为 `http://usage.trytopwn.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
-
 ```quiz
 title: 系统管理员
 kind: flag
 prompt: |
-  提交系统最高权限账户持有的完整 Flag。
+  提交系统管理员的 Flag 文件内容。
 answer: "TTP{xwzjtwluo47hecaf}"
 match: trim
 ```

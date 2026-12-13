@@ -13,13 +13,11 @@ lab: outbound
 
 Outbound 的员工通过网页邮箱处理日常往来。邮件里既有同事间的工作交接，也有发给支持团队的请求。
 
-访问入口为 `http://mail.outbound.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
-
 ~~~quiz
 title: 邮件审计记录
 kind: flag
 prompt: |
-  提交邮件审计记录中的完整 Flag。
+  提交邮件系统内部审计记录中的完整 Flag。
 answer: "TTP{4uckdd2bwoek2h67}"
 match: trim
 ~~~
@@ -28,16 +26,16 @@ match: trim
 title: 邮箱迁移记录
 kind: flag
 prompt: |
-  提交邮箱迁移记录中的完整 Flag。
+  提交员工邮箱迁移记录中的完整 Flag。
 answer: "TTP{ukazt5koihnwrw3v}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 普通用户
+title: 主机普通用户
 kind: flag
 prompt: |
-  提交普通用户持有的完整 Flag。
+  提交主机上普通用户的 Flag 文件内容。
 answer: "TTP{ie36nxbueaxhz7he}"
 match: trim
 ~~~
@@ -46,7 +44,7 @@ match: trim
 title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  提交系统管理员持有的完整 Flag。
+  提交系统管理员的 Flag 文件内容。
 answer: "TTP{r6336uwggg6ciwgr}"
 match: trim
 ~~~

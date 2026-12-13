@@ -13,10 +13,10 @@ lab: perfection
 Perfection 为学生提供加权成绩计算器。填好各科成绩和对应权重后，页面会显示计算结果。
 
 ~~~quiz
-title: 普通用户
+title: 主机普通用户
 kind: flag
 prompt: |
-  提交普通用户持有的完整 Flag。
+  提交主机上普通用户的 Flag 文件内容。
 answer: "TTP{p4n6d2f7k3m5qvta}"
 match: trim
 ~~~
@@ -25,7 +25,7 @@ match: trim
 title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  提交系统管理员持有的完整 Flag。
+  提交系统管理员的 Flag 文件内容。
 answer: "TTP{c5r7h2m4w6k3nqpa}"
 match: trim
 ~~~

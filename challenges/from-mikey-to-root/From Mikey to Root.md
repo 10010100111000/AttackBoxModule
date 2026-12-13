@@ -14,23 +14,21 @@ lab: hacknet
 
 HackNet 的成员可以发布动态、浏览其他人的主页，也可以给感兴趣的帖子点赞。
 
-访问入口为 `http://hacknet.trytopwn.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
-
 ~~~quiz
-title: 社区网站
+title: 社区成员资料
 kind: flag
 prompt: |
-  提交社区网站对应的完整 Flag。
+  提交社区成员账户记录中的完整 Flag。
 answer: "TTP{y7rlhudjleadxyfk}"
 match: trim
 hint: Start with the public community workflows and observe how the application handles member-provided content.
 ~~~
 
 ~~~quiz
-title: 普通用户
+title: 主机普通用户
 kind: flag
 prompt: |
-  提交普通用户对应的完整 Flag。
+  提交主机上普通用户的 Flag 文件内容。
 answer: "TTP{m7x4q2k6v5n3p7ra}"
 match: trim
 hint: After establishing application access, examine the relationship between account records and normal host identities.
@@ -40,17 +38,17 @@ hint: After establishing application access, examine the relationship between ac
 title: 网站服务账户
 kind: flag
 prompt: |
-  提交网站服务账户对应的完整 Flag。
+  提交运行 HackNet 网站的服务账户的完整 Flag。
 answer: "TTP{bd5arylrndjvuvj2}"
 match: trim
 hint: Focus on the Web process identity and the local resources available to that service.
 ~~~
 
 ~~~quiz
-title: 历史备份
+title: 历史消息
 kind: flag
 prompt: |
-  提交历史备份对应的完整 Flag。
+  提交历史消息备份中保存的完整 Flag。
 answer: "TTP{aoj3hggcpgi4p5r6}"
 match: trim
 hint: Review how historical backups are protected and restored, including the role of encryption material.
@@ -60,7 +58,7 @@ hint: Review how historical backups are protected and restored, including the ro
 title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  提交系统管理员对应的完整 Flag。
+  提交系统管理员的 Flag 文件内容。
 answer: "TTP{r5n2k7v4m6q3xapb}"
 match: trim
 hint: Finish by examining the trust boundaries around privileged services and their configuration.

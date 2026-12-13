@@ -29,10 +29,10 @@ hint: 留意竞拍管理操作何时影响实际业务结果。
 ```
 
 ```quiz
-title: 普通用户
+title: 主机普通用户
 kind: flag
 prompt: |
-  提交竞拍系统普通用户账户持有的完整 Flag。
+  提交主机上普通用户的 Flag 文件内容。
 answer: "TTP{gavelcusr2m4p7xy}"
 match: trim
 hint: 区分应用中的身份和主机上的身份。
@@ -42,7 +42,7 @@ hint: 区分应用中的身份和主机上的身份。
 title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  提交竞拍主机系统管理员持有的完整 Flag。
+  提交系统管理员的 Flag 文件内容。
 answer: "TTP{gaveldroot2m4p7x}"
 match: trim
 hint: 检查日常维护功能的授权范围与处理结果。

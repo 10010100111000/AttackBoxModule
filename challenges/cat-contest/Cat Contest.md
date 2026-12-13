@@ -18,7 +18,7 @@ The Best Cat Competition 正在征集猫咪照片。会员提交作品后，评�
 title: 比赛网站的服务器文件
 kind: flag
 prompt: |
-  请提交从比赛网站服务器取得的 `web.txt` 文件中的完整内容。
+  提交比赛网站的 `web.txt` 文件内容。
 answer: "TTP{zdoqnd5u67fgsr2q}"
 match: trim
 hint: |

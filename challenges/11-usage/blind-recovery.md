@@ -14,10 +14,10 @@ Daily Blogs 的读者可以申请找回账户，编辑则在后台维护自己�
 访问入口为 `http://usage.trytopwn.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ```quiz
-title: 账户数据库
+title: 博客账户记录
 kind: flag
 prompt: |
-  提交账户记录中保存的完整数据库 Flag。
+  提交博客数据库中账户记录里的完整 Flag。
 answer: "TTP{e5m776ewghhlzoen}"
 match: trim
 ```

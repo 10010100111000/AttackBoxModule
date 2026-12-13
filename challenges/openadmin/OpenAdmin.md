@@ -9,10 +9,10 @@ lab: openadmin
 运维团队用 OpenNetAdmin 管理网络设备。除了设备资料，团队还需要照看这台服务器上托管的几个网站。
 
 ~~~quiz
-title: 普通用户
+title: 主机普通用户
 kind: flag
 prompt: |
-  提交普通用户持有的完整 Flag。
+  提交主机上普通用户的 Flag 文件内容。
 answer: "TTP{m4wmvwiyzucaj6ip}"
 match: trim
 hint: 先了解实际组件和公开功能，再检查不同业务的访问条件。
@@ -22,7 +22,7 @@ hint: 先了解实际组件和公开功能，再检查不同业务的访问条�
 title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  提交系统管理员持有的完整 Flag。
+  提交系统管理员的 Flag 文件内容。
 answer: "TTP{5yrchfoclauxso4m}"
 match: trim
 hint: 检查普通用户参与系统维护时被授予的权限。

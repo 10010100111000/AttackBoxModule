@@ -17,7 +17,7 @@ NodeBlog 的读者可以浏览公开文章。作者登录后，既可以在线�
 title: 员工笔记
 kind: flag
 prompt: |
-  提交员工笔记中的完整 Flag。
+  提交编辑区员工笔记正文中的完整 Flag。
 answer: "TTP{y6txbhboebhld66l}"
 match: trim
 ```

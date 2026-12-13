@@ -17,8 +17,6 @@ lab: forgot
 
 员工忘记密码或遇到登录问题时，可以在 Forgot Helpdesk 申请重置密码，也可以提交工单请支持团队处理。
 
-访问入口为 `http://forgot.trytopwn.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
-
 ~~~quiz
 title: 管理员工单中的内部审阅标记
 kind: flag

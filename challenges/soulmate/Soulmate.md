@@ -9,10 +9,10 @@ lab: soulmate
 Soulmate 的成员可以在个人主页上更新资料、更换头像。社区团队负责管理上传的文件和日常维护工作。
 
 ~~~quiz
-title: 文件管理区
+title: 文件服务管理区
 kind: flag
 prompt: |
-  提交文件服务管理区对应的完整 Flag。
+  提交文件管理后台中的完整 Flag。
 answer: "TTP{hxafczydee5rsvgd}"
 match: trim
 hint: 比较文件门户的普通访问与管理功能的授权条件。
@@ -39,10 +39,10 @@ hint: 留意服务运行资料的可见范围。
 ~~~
 
 ~~~quiz
-title: 普通用户
+title: 主机普通用户
 kind: flag
 prompt: |
-  提交普通用户持有的完整 Flag。
+  提交主机上普通用户的 Flag 文件内容。
 answer: "TTP{bajia2thwfgp473x}"
 match: trim
 hint: 区分业务服务账户与主机账户的身份边界。
@@ -52,7 +52,7 @@ hint: 区分业务服务账户与主机账户的身份边界。
 title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  提交系统管理员持有的完整 Flag。
+  提交系统管理员的 Flag 文件内容。
 answer: "TTP{5nvwfhwqc2yebnnu}"
 match: trim
 hint: 普通用户立足后，继续审查本地服务的身份与授权。

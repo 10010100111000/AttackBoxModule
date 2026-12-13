@@ -12,7 +12,7 @@ lab: openadmin
 title: 系统管理员
 kind: flag
 prompt: |
-  提交系统管理员持有的完整 Flag。
+  提交系统管理员的 Flag 文件内容。
 answer: "TTP{5yrchfoclauxso4m}"
 match: trim
 hint: 了解被授权程序的完整用途与交互方式。

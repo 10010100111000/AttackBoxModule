@@ -83,7 +83,7 @@ hint: |
 title: 最终提交 · 监控主机管理员
 kind: flag
 prompt: |
-  提交监控主机管理员持有的完整 Flag。
+  提交系统管理员的 Flag 文件内容。
 answer: "TTP{6iecahkppv6yo7pd}"
 match: trim
 hint: |

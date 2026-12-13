@@ -12,7 +12,7 @@ Headless 的新网站还在建设中，联系表单已经开放。支持团队�
 title: 系统管理员
 kind: flag
 prompt: |
-  提交系统管理员持有的完整 Flag。
+  提交系统管理员的 Flag 文件内容。
 answer: "TTP{bbbbbbbbbbbbbbbb}"
 match: trim
 hint: 比较维护程序的运行身份与它所使用资料的管理权限。

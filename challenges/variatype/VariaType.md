@@ -15,10 +15,6 @@ tags:
 
 VariaType 为客户制作可变字体。客户提交字体素材后，可以在交付前查看处理结果，确认字体是否符合要求。
 
-访问入口为 `http://variatype.test/`。请在本机 `hosts` 文件中将以下域名映射到靶机 IP。
-
-`variatype.test`、`portal.variatype.test`
-
 ~~~quiz
 title: 字体处理操作员
 kind: flag
@@ -34,7 +30,7 @@ hint: |
 title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  提交系统管理员账户持有的完整 Flag。
+  提交系统管理员的 Flag 文件内容。
 answer: "TTP{r7d2k5m9x4q6v3pz}"
 match: trim
 hint: |

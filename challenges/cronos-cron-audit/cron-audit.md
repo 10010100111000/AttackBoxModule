@@ -12,7 +12,7 @@ Cronos 在同一台服务器上托管了几项业务。访客看到的是网站�
 title: 系统管理员
 kind: flag
 prompt: |
-  提交系统管理员持有的完整 Flag。
+  提交系统管理员的 Flag 文件内容。
 answer: "TTP{qqjt5bi3jefgdrnm}"
 match: trim
 hint: 对照定时任务的执行身份和被执行程序的文件权限。

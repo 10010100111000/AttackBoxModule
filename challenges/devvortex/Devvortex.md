@@ -103,10 +103,10 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 最终提交 · 网站运行账户
+title: 最终提交 · 网站服务账户
 kind: flag
 prompt: |
-  提交网站运行账户持有的完整 Flag。
+  提交网站服务账户的 Flag 文件内容。
 answer: "TTP{ijxgfqrlht3dvvgu}"
 hint: |
   确认执行上下文后，检查该账户能够访问的目标文件。

@@ -8,22 +8,20 @@ tags:
   - SSH
   - Credential Reuse
   - Sudo
-summary: "从客人订位到员工安排接待，餐厅如何管理预约？"
+summary: "餐厅准备交班，接班的员工要核对当天的预约和同事留下的备注。"
 level: hard
 lab: yummy
 ---
 
 # 餐厅运营
 
-Yummy 的客人可以在线预订餐桌，登录后查看预约详情。餐厅员工根据这些记录安排接待。
-
-访问入口为 `http://<靶机IP>/`。
+在 Yummy 订好餐桌后，客人可以回到个人页面查看预约。餐厅员工根据当天的预约安排座位，并给下一班同事留下交接备注。
 
 ~~~quiz
-title: 普通用户
+title: 主机普通用户
 kind: flag
 prompt: |
-  提交普通用户持有的完整 Flag。
+  提交主机上普通用户的 Flag 文件内容。
 answer: "TTP{422f0d97dbf9fb1a}"
 match: trim
 ~~~
@@ -32,7 +30,7 @@ match: trim
 title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  提交系统管理员持有的完整 Flag。
+  提交系统管理员的 Flag 文件内容。
 answer: "TTP{9d5a3f4c4831e805}"
 match: trim
 ~~~

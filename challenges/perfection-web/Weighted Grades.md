@@ -14,10 +14,10 @@ Perfection 为学生提供加权成绩计算器。填好各科成绩和对应权
 访问入口为 `http://<靶机IP>/`。
 
 ~~~quiz
-title: 普通用户
+title: 主机普通用户
 kind: flag
 prompt: |
-  提交普通用户持有的完整 Flag。
+  提交主机上普通用户的 Flag 文件内容。
 answer: "TTP{p4n6d2f7k3m5qvta}"
 match: trim
 ~~~

@@ -15,10 +15,10 @@ lab: environment
 访问入口为 `http://environment.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ~~~quiz
-title: 网站服务
+title: 网站服务账户
 kind: flag
 prompt: |
-  提交网站服务对应的完整 Flag。
+  提交运行公益网站的服务账户的完整 Flag。
 answer: "TTP{r7m2k7q4v6x3p5az}"
 match: trim
 hint: 先熟悉公开页面与账户功能，再比较登录前后可见内容的变化。

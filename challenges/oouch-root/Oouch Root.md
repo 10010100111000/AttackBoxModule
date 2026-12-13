@@ -5,31 +5,29 @@ tags:
   - OAuth
   - SSH
   - Command Injection
-summary: "社区的登录和留言功能背后，谁在维护这些服务？"
+summary: "成员登录、账户关联和站内留言，都依赖社区日常运行的几项服务。"
 level: hard
 lab: oouch
 ---
 
 # 社区系统维护
 
-Oouch 的成员可以用本站账户登录，也可以关联外部身份。遇到账户问题时，成员可以给社区管理员留言。
-
-访问入口为 `http://<靶机IP>:5000/`。
+Oouch 是一个社区网站。成员可以给已有账户关联外部身份，也可以通过站内表单给管理员留言。
 
 ~~~quiz
-title: 管理员资料区
+title: 社区管理员资料
 kind: flag
 prompt: |
-  提交管理员资料区中显示的完整 Flag。
+  提交社区管理员资料区中显示的完整 Flag。
 answer: "TTP{2b5d7f901a3c6e8f}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 普通用户
+title: 主机普通用户
 kind: flag
 prompt: |
-  提交普通用户持有的完整 Flag。
+  提交主机上普通用户的 Flag 文件内容。
 answer: "TTP{4d6f8a0c2e5b7d91}"
 match: trim
 ~~~
@@ -38,7 +36,7 @@ match: trim
 title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  提交系统管理员持有的完整 Flag。
+  提交系统管理员的 Flag 文件内容。
 answer: "TTP{6f8a0c2e4b7d9f13}"
 match: trim
 ~~~

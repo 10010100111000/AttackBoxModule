@@ -14,10 +14,10 @@ Principal 正在进行季度权限复核。员工门户已经恢复使用，信�
 访问入口为 `http://<靶机IP>:8080/`。
 
 ~~~quiz
-title: 身份审计记录
+title: 身份审计
 kind: flag
 prompt: |
-  提交身份审计记录中的完整 Flag。
+  提交员工门户身份审核记录中的完整 Flag。
 answer: "TTP{principal_jwe_plainjwt_admin_2026}"
 match: trim
 ~~~

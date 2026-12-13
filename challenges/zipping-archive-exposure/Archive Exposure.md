@@ -7,17 +7,17 @@ level: medium
 lab: zipping
 ---
 
-# 简历归档
+# 简历投递
 
-Zipping Watches 一边在网上销售腕表，一边为团队招聘新成员。应聘者可以通过招聘页递交简历。
+Zipping Watches 的顾客可以在商城浏览腕表、查看商品详情。网站另设招聘页，接受应聘者投递的简历。
 
 访问入口为 `http://<靶机IP>:8080/`。
 
 ```quiz
-title: 简历归档
+title: 招聘应用配置
 kind: flag
 prompt: |
-  提交简历归档处理过程中可读取的完整 Flag。
+  提交招聘应用配置中保存的完整 Flag。
 answer: "TTP{mp7ztqv52tvhweu6}"
 match: trim
 ```

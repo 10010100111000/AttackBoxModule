@@ -9,10 +9,10 @@ lab: union
 UHC 十一月资格赛开放查询。输入选手名，网站就会告诉你这名选手能否参加比赛。
 
 ~~~quiz
-title: 参赛资格记录
+title: 参赛资格凭证
 kind: flag
 prompt: |
-  提交参赛资格记录中的完整 UHC Token。
+  提交资格查询业务中的完整 UHC Token。
 answer: "UHC{a22c70eda421a5a85a717e713de61e91}"
 match: trim
 hint: 比较正常资格查询在不同业务状态下的反馈。

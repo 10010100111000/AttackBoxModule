@@ -14,7 +14,7 @@ Trick 的网站面向不同的使用者。访客浏览宣传页面，员工则�
 title: 审计资料
 kind: flag
 prompt: |
-  提交审计资料中的完整 Flag。
+  提交薪资系统审计材料中的完整 Flag。
 answer: "TTP{rkauwb2tx4wdmj6p}"
 match: trim
 hint: 比较不同服务访问业务数据和运营资料时的权限范围。

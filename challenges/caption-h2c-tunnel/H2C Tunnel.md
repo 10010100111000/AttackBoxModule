@@ -18,7 +18,7 @@ Caption Networks 为客户维护防火墙和路由器。工程师通过工作台
 title: 内部连接日志
 kind: flag
 prompt: |
-  提交内部连接日志中的完整 Flag。
+  提交内部连接审计日志中的完整 Flag。
 answer: "TTP{r7p3d6k2x5m7c4va}"
 match: trim
 ~~~

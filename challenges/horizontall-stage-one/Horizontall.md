@@ -3,7 +3,7 @@ category: Web Security
 tags:
   - Authentication Bypass
   - Command Injection
-summary: "官网上的项目和客户评价由谁维护？"
+summary: "Horizontall 在官网展示项目案例，还刊登了客户的评价。"
 level: easy
 lab: horizontall
 ---
@@ -11,6 +11,8 @@ lab: horizontall
 # 网站账户
 
 Horizontall 在官网展示团队提供的数字服务和客户评价。访客可以浏览项目介绍，联系团队洽谈合作。
+
+访问入口为 `http://<靶机IP>/`。
 
 ~~~quiz
 title: 识别公开评价数据的来源
@@ -31,10 +33,10 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 最终提交 · 普通用户
+title: 最终提交 · 主机普通用户
 kind: flag
 prompt: |
-  提交普通用户持有的完整 Flag。
+  提交主机上普通用户的 Flag 文件内容。
 answer: "TTP{o7hj2vairvcsl52q}"
 match: trim
 ~~~

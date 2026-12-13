@@ -12,7 +12,7 @@ Cronos 在同一台服务器上托管了几项业务。访客看到的是网站�
 title: 域名记录
 kind: flag
 prompt: |
-  提交域名记录中的完整 Flag。
+  提交域名记录中保存的完整 Flag。
 answer: "TTP{cctbjjzdoohnkagq}"
 match: trim
 hint: 检查正向或反向区域中的信息公开范围。
@@ -22,7 +22,7 @@ hint: 检查正向或反向区域中的信息公开范围。
 title: 网站管理区
 kind: flag
 prompt: |
-  提交网站管理区中的完整 Flag。
+  提交网站管理后台显示的完整 Flag。
 answer: "TTP{nkgjrsn2mk2rq72z}"
 match: trim
 hint: 观察登录流程的真实数据库行为。
@@ -42,7 +42,7 @@ hint: 分析已登录页面的正常网络诊断请求。
 title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  提交系统管理员持有的完整 Flag。
+  提交系统管理员的 Flag 文件内容。
 answer: "TTP{qqjt5bi3jefgdrnm}"
 match: trim
 hint: 从低权限账户开始查看定时执行的程序及文件所有者。

@@ -80,7 +80,7 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 最终提交 · 数据库中
+title: 最终提交 · 业务数据库
 kind: flag
 prompt: |
   提交内部业务数据库中保存的完整 Flag。

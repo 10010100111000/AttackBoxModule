@@ -14,7 +14,7 @@ Forge 是一个社区图库。投稿时，你可以从电脑选择一张照片�
 title: 内部文件
 kind: flag
 prompt: |
-  提交内部文件资料中保存的完整 Flag。
+  提交内部文件正文中的完整 Flag。
 answer: "TTP{bbbbbbbbbbbbbbbb}"
 match: trim
 hint: 比较不同业务功能能够接触的资料范围。

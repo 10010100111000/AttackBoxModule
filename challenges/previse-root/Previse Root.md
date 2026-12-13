@@ -12,8 +12,6 @@ lab: previse
 
 Previse 供团队成员共享文件。成员登录后可以查看文件列表、上传资料，管理员还可以查看使用记录。
 
-访问入口为 `http://previse.trytopwn.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
-
 ~~~quiz
 title: "HTTP 响应状态"
 kind: question
@@ -117,7 +115,7 @@ match: ignore-case
 title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  提交 Previse 系统最高权限账户持有的完整 Flag。
+  提交系统管理员的 Flag 文件内容。
 answer: "TTP{previse_root_4p6r1s8d2h5w}"
 match: trim
 ~~~

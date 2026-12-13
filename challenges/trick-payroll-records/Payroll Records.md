@@ -14,7 +14,7 @@ Trick 的网站面向不同的使用者。访客浏览宣传页面，员工则�
 title: 薪资记录
 kind: flag
 prompt: |
-  提交薪资业务记录中保存的完整 Flag。
+  提交薪资业务记录中的完整 Flag。
 answer: "TTP{xorlezclchqfamyw}"
 match: trim
 hint: 先了解对外服务和业务入口，再比较正常登录的处理结果。

@@ -70,10 +70,10 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 最终提交 · 普通用户
+title: 最终提交 · 主机普通用户
 kind: flag
 prompt: |
-  提交普通用户的完整 Flag。
+  提交主机上普通用户的 Flag 文件内容。
 answer: "TTP{hnssssicuympcbde}"
 match: trim
 hint: |

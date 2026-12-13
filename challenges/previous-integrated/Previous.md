@@ -5,40 +5,38 @@ tags:
   - Path Traversal
   - SSH
   - Sudo
-summary: "从发布文档到维护服务器，项目团队如何分工？"
+summary: "开发者关心示例能否正常运行，项目团队还要保证文档站持续可用。"
 level: medium
 lab: previous
 ---
 
 # 项目运营
 
-PreviousJS 为开发者整理了项目文档。公开首页介绍项目，登录后的文档区提供更详细的开发资料。
-
-访问入口为 `http://previous.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
+PreviousJS 是一个 JavaScript 框架。首页向访客介绍项目，开发者登录后可以查阅文档、下载配套示例。
 
 ~~~quiz
-title: 文档门户
+title: 开发文档
 kind: flag
 prompt: |
-  提交受保护文档门户展示的完整 Flag。
+  提交开发文档页面上显示的完整 Flag。
 answer: "TTP{gm2sdquxjthdr77i}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 下载服务
+title: 示例下载服务
 kind: flag
 prompt: |
-  提交与下载服务对应的完整 Flag。
+  提交示例下载服务的标记文件内容。
 answer: "TTP{6vmfoel4dhdxijrn}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 普通用户
+title: 主机普通用户
 kind: flag
 prompt: |
-  提交普通用户持有的完整 Flag。
+  提交主机上普通用户的 Flag 文件内容。
 answer: "TTP{ybwoppvfwgcv5ey3}"
 match: trim
 ~~~
@@ -47,7 +45,7 @@ match: trim
 title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  提交系统管理员持有的完整 Flag。
+  提交系统管理员的 Flag 文件内容。
 answer: "TTP{rqrnzllygn5hbnzn}"
 match: trim
 ~~~

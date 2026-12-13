@@ -4,31 +4,29 @@ tags:
   - Password Cracking
   - SSH
   - Sudo
-summary: "知识网站的日常维护由谁负责？"
+summary: "编辑负责发布趣味知识，运维人员负责照看整套出版系统。"
 level: easy
 lab: facts
 ---
 
 # 网站运维
 
-Facts 的读者可以浏览知识文章，也可以注册账户维护个人资料。编辑在后台管理文章和站点设置。
-
-访问入口为 `http://facts.trytopwn.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
+Facts 是一个分享趣味知识的网站。读者可以浏览文章、注册账户和编辑个人资料。编辑负责整理文章，管理站点内容。
 
 ~~~quiz
-title: 站点管理区
+title: 内容管理后台
 kind: flag
 prompt: |
-  提交站点管理区中的完整 Flag。
+  提交内容管理后台中的完整 Flag。
 answer: "TTP{v3k7m2q6r5x4n2pa}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 普通用户
+title: 主机普通用户
 kind: flag
 prompt: |
-  提交普通用户持有的完整 Flag。
+  提交主机上普通用户的 Flag 文件内容。
 answer: "TTP{m7rrvtli7lemsgj2}"
 match: trim
 ~~~
@@ -64,7 +62,7 @@ match: trim
 title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  提交系统管理员持有的完整 Flag。
+  提交系统管理员的 Flag 文件内容。
 answer: "TTP{aveh3v5kt4iqqatx}"
 match: trim
 ~~~

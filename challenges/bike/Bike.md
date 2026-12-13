@@ -17,7 +17,7 @@ Bike 的网站还没上线。首页只留了一个表单，想收到开站通知
 title: 系统管理员
 kind: flag
 prompt: |
-  提交系统管理员持有的完整 Flag。
+  提交系统管理员的 Flag 文件内容。
 answer: "TTP{bywwm5ytdnyo7ztr}"
 match: trim
 ~~~

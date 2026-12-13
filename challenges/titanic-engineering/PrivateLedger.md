@@ -17,16 +17,16 @@ Titanic Ocean Lines 在官网介绍船舱和航程。旅客选好舱位、填完
 title: 预订档案
 kind: flag
 prompt: |
-  提交预订档案中的完整 Flag。
+  提交预订运营档案中的完整 Flag。
 answer: "TTP{a7m4q2x5k6n3p7v2}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 最终提交 · 运维仓库
+title: 最终提交 · 工程资料
 kind: flag
 prompt: |
-  提交运维仓库中的完整 Flag。
+  提交工程团队私有运维仓库中保存的完整 Flag。
 answer: "TTP{c3r6t2w7h4j5m2p6}"
 match: trim
 ~~~

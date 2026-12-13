@@ -19,7 +19,7 @@ IronPulse 通过官网介绍健身课程，接收访客咨询。会员和工作�
 title: 网站服务账户
 kind: flag
 prompt: |
-  提交网站服务账户持有的完整 Flag。
+  提交 IronPulse 网站服务账户持有的完整 Flag。
 answer: "TTP{de2cdyy2sj5wop4g}"
 match: trim
 ~~~

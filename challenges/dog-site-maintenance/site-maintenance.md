@@ -12,7 +12,7 @@ Dog Blog 是一个养犬经验分享站。读者可以按关键词查找文章�
 title: 系统管理员
 kind: flag
 prompt: |
-  提交系统管理员持有的完整 Flag。
+  提交系统管理员的 Flag 文件内容。
 answer: "TTP{sfb7bixnizrr7xl2}"
 match: trim
 hint: 调查用户被允许以更高权限启动的已有程序。

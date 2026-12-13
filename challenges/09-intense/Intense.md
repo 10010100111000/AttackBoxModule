@@ -12,7 +12,7 @@ Intense 的留言板允许访客登录、发布短消息。网站还提供一份
 title: 社区管理区
 kind: flag
 prompt: |
-  提交社区管理区中的完整 Flag。
+  提交社区管理区内的完整 Flag。
 answer: "TTP{aaaaaaaaaaaaaaaa}"
 match: trim
 ```

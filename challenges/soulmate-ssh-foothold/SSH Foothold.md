@@ -13,10 +13,10 @@ lab: soulmate
 Soulmate 的成员可以在个人主页上更新资料、更换头像。社区团队负责管理上传的文件和日常维护工作。
 
 ~~~quiz
-title: 普通用户
+title: 主机普通用户
 kind: flag
 prompt: |
-  提交普通用户持有的完整 Flag。
+  提交主机上普通用户的 Flag 文件内容。
 answer: "TTP{bajia2thwfgp473x}"
 match: trim
 hint: 比较业务身份与主机账户的访问条件。

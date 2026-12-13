@@ -14,10 +14,10 @@ Soulmate 的成员可以在个人主页上更新资料、更换头像。社区�
 访问入口为 `http://<靶机IP>/`。
 
 ~~~quiz
-title: 文件管理区
+title: 文件服务管理区
 kind: flag
 prompt: |
-  提交文件服务管理区对应的完整 Flag。
+  提交文件管理后台中的完整 Flag。
 answer: "TTP{hxafczydee5rsvgd}"
 match: trim
 hint: 比较普通访问与管理功能的授权条件。

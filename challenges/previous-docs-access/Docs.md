@@ -9,15 +9,15 @@ lab: previous
 
 # 开发文档
 
-PreviousJS 为开发者整理了项目文档。公开首页介绍项目，登录后的文档区提供更详细的开发资料。
+PreviousJS 是一个 JavaScript 框架。首页向访客介绍项目，开发者登录后可以查阅文档、下载配套示例。
 
 访问入口为 `http://previous.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ~~~quiz
-title: 文档门户
+title: 开发文档
 kind: flag
 prompt: |
-  提交受保护文档门户展示的完整 Flag。
+  提交开发文档页面上显示的完整 Flag。
 answer: "TTP{gm2sdquxjthdr77i}"
 match: trim
 ~~~

@@ -4,22 +4,20 @@ tags:
   - Sudo
   - SSH
   - Linux Privesc
-summary: "团队分享预览图的服务由谁维护？"
+summary: "设计团队每天都要分享预览图，维护人员还要照看存放这些图片的服务器。"
 level: medium
 lab: strutted
 ---
 
 # 图片服务维护
 
-设计团队用 Strutted 交换产品预览图。设计师上传图片后，把生成的链接发给同事，对方就可以直接查看。
-
-访问入口为 `http://strutted.trytopwn.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
+设计师把产品预览图上传到 Strutted，就能看到图片和分享按钮。把链接发给同事，对方也能查看这张图。
 
 ~~~quiz
-title: 普通用户
+title: 主机普通用户
 kind: flag
 prompt: |
-  提交普通用户持有的完整 Flag。
+  提交主机上普通用户的 Flag 文件内容。
 answer: "TTP{m2q7r5c4d6p3t7ab}"
 match: trim
 ~~~
@@ -28,7 +26,7 @@ match: trim
 title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  提交系统管理员持有的完整 Flag。
+  提交系统管理员的 Flag 文件内容。
 answer: "TTP{n4v6s2h5k7c3p6rd}"
 match: trim
 ~~~

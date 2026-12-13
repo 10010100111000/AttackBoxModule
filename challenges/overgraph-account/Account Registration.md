@@ -10,7 +10,7 @@ lab: overgraph
 
 # 入职登记
 
-新员工的入职手续还没办完。OverGraph 已经为他预留了账户，运营团队还在等工作区里的审核记录。
+OverGraph 已经为新员工预留了账户，入职手续却还没有办完。运营团队在等一份迟迟没有出现在工作区里的审核记录。
 
 访问入口为 `http://graph.trytopwn.test/`。请在本机 `hosts` 文件中将以下域名映射到靶机 IP。
 
@@ -20,7 +20,7 @@ lab: overgraph
 title: 入职消息
 kind: flag
 prompt: |
-  提交入职消息中的完整 Flag。
+  提交新员工收到的入职消息中的完整 Flag。
 answer: "TTP{a7m2k5q3p6x4v2zc}"
 match: trim
 ~~~

@@ -18,10 +18,10 @@ BoardLight 在官网介绍安全咨询服务。访客可以浏览服务项目，
 访问入口为 `http://boardlight.trytopwn.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ~~~quiz
-title: CRM 服务账户
+title: 客户管理系统
 kind: flag
 prompt: |
-  提交CRM 服务账户持有的完整 Flag。
+  提交运行 CRM 系统的服务账户的完整 Flag。
 answer: "TTP{zpiaxxbtwbg62g4g}"
 match: trim
 ~~~

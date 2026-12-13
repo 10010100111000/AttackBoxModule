@@ -2,7 +2,7 @@
 category: Linux Privilege Escalation
 tags:
   - Insecure Deserialization
-summary: "展示页面背后还有需要日常维护的应用服务。"
+summary: "客户看到的公司首页和团队维护的业务服务共用一台主机。"
 level: easy
 lab: horizontall
 ---
@@ -21,10 +21,10 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 普通用户
+title: 主机普通用户
 kind: flag
 prompt: |
-  提交 Horizontall 普通用户账户对应的完整 Flag。
+  提交主机上普通用户的 Flag 文件内容。
 answer: "TTP{o7hj2vairvcsl52q}"
 match: trim
 ~~~
@@ -33,7 +33,7 @@ match: trim
 title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  提交系统管理员持有的完整 Flag。
+  提交系统管理员的 Flag 文件内容。
 answer: "TTP{ybgllcito7riarc5}"
 match: trim
 ~~~
