@@ -38,8 +38,8 @@ assert set(root_answers.values()) == {FLAG_VALUES["web"], FLAG_VALUES["user"], F
 
 mapping = json.loads((LAB / "writeup-challenges.json").read_text())
 assert mapping["schema_version"] == 1
-assert mapping["challenges"]["forgot-web"] == ["user-flag"]
-assert mapping["challenges"]["forgot-root"] == ["user-flag", "root-flag"]
+assert mapping["challenges"]["forgot-web"] == ["web-flag"]
+assert mapping["challenges"]["forgot-root"] == ["web-flag", "user-flag", "root-flag"]
 
 REPO = LAB.parents[1]
 catalog = json.loads((REPO / "catalog/machine-research.json").read_text())
