@@ -1,22 +1,15 @@
 ---
 category: Linux Privilege Escalation
 tags:
-  - SSH
-  - uWSGI
-  - D-Bus
   - Command Injection
-summary: Oouch 的 Web 应用依赖本地服务处理部分请求。检查应用进程与特权服务之间的权限边界，判断低权限访问是否可能影响系统级操作。
+summary: Oouch 是一个面向社区成员的在线平台。请独立评估目标主机，寻找取得系统最高权限的途径。
 level: hard
 lab: oouch
 ---
 
 # Oouch Root
 
-Oouch 的社区门户通过本地服务处理部分用户请求，并依赖特权组件执行系统操作。应用进程与这些组件之间的通信应当受到严格限制。
-
-从公开服务开始调查目标环境，检查本地进程通信、服务权限及参数处理方式。尝试突破应用与系统服务之间的权限边界，最终取得 Root 权限并读取 Root Flag。
-
-**入口：** `http://<靶机IP>:5000/`
+Oouch 是一个面向社区成员的在线平台。请从目标主机的初始状态开始独立进行安全评估，寻找取得系统最高权限的途径，并提交 Root Flag。
 
 ~~~quiz
 title: 确认内部 SSH 服务端口
