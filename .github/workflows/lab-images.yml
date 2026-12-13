@@ -240,7 +240,7 @@ jobs:
           if not value.startswith("TTP{") or not value.endswith("}"):
               raise SystemExit("Invalid Forgot Web Flag in release manifest")
           with open(__import__("os").environ["GITHUB_OUTPUT"], "a") as output:
-              output.write("build_arg=FORGOT_WEB_FLAG=" + value + "\\n")
+              output.write("build_arg=FORGOT_WEB_FLAG=" + value + "\n")
           PY
       - name: Build
         uses: docker/build-push-action@v6
