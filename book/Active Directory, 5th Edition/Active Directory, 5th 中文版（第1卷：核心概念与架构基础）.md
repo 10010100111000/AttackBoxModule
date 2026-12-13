@@ -3287,7 +3287,15 @@ LDAP Bind 用于建立认证状态，Search 用于读取目录条目。使用 Ke
 
 除了 SID、`objectGUID` 等目录对象标识符外，数据表还会为每条记录分配一个数据库内部标识符，称为*可分辨名称标记（Distinguished Name Tag，DNT）*，如图 7-1 第一列所示。创建对象时，当前数据库实例会分配一个可用的 DNT。DNT 属于本地数据库实现细节，不会随目录对象复制，因此同一对象在不同 DC 上通常具有不同的 DNT。对象删除后，该 DNT 也不会重新分配给其他对象。
 
-> **注意**：在单个数据库实例中，DNT 的可用范围受到 32 位标识空间及 Active Directory 内部保留值的限制。原书给出的上限为 2,147,483,393（`2^31 - 255`）。这是数据库内部实现上限，不代表一个域或林在正常部署中可以达到的实际对象容量。
+> **注意**：在单个数据库实例中，DNT 的可用范围受到 32 位标识空间及 Active Directory 内部保留值的限制。DNT 值范围为 0 至 2,147,483,393（`2^31 - 255`）。该上限按单台 DC 的整个数据库累计计算，包括它承载的 Domain NC、Configuration NC、Schema NC 和应用程序目录分区中的对象，也包括本地创建和从其他 DC 复制而来的对象。这是数据库内部实现上限，不代表一个域或林在正常部署中可以达到的实际对象容量。参见 [Microsoft Learn：Active Directory Domain Services 最大限制和可伸缩性](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/active-directory-domain-services-maximum-limits)。
+
+> **当前版本补充**：Windows Server 2012 及更高版本的 DC 在 RootDSE 中提供操作属性 `approximateHighestInternalObjectID`，用于查看当前数据库已提交的最高 DNT 近似值。它不是精确的对象总数，也不能在不检查 DC 版本的情况下假定所有旧版 DC 都支持。可通过 ADSI 读取：
+
+> ```powershell
+> $root = [ADSI]"LDAP://RootDSE"
+> $root.RefreshCache("approximateHighestInternalObjectID")
+> $root.approximateHighestInternalObjectID[0]
+> ```
 
 除 DNT 列之外，图 7-1 中还显示了若干引用。父 DNT（Parent DNT，PDNT）列保存父对象的 DNT，也就是指向该对象直接父记录的内部引用。对象在目录树中移动时，其 PDNT 会更新为新的父对象 DNT。命名上下文 DNT（Naming Context DNT，NCDNT）则指向该对象所属命名上下文的根对象（NC Head）的 DNT。NCDNT 也说明了命名上下文是逻辑复制分区：同一台 DC 的 `ntds.dit` 中可以同时保存 Domain NC、Configuration NC 和 Schema NC 等多个分区的副本。
 
@@ -3497,7 +3505,9 @@ adfind -f "(objectClass=user)" -b "OU=USA,OU=People,DC=cohovines,DC=com" -s onel
 
 - **`LDAP_SERVER_NOTIFICATION_OID` (1.2.840.113556.1.4.528)**
 
-  此控件用于注册异步目录更改通知。请求提交后，DC 不会立即返回最终结果；当搜索范围内的对象发生修改时，服务器会向客户端发送该对象的 SearchEntry 响应。需要注意，该控件的搜索筛选器受到限制，必须使用 `(objectClass=*)`；返回的属性是原请求指定的属性，不一定都是实际发生变化的属性。客户端不再需要通知时，应发送 LDAP Abandon 终止请求。参见 [Microsoft Learn：LDAP_SERVER_NOTIFICATION_OID](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f14f3610-ee22-4d07-8a24-1bf1466cba5f)。
+  此控件用于注册异步目录更改通知。请求提交后，DC 不会立即返回最终结果；当搜索范围内的对象发生修改时，服务器会向客户端发送该对象的 SearchEntry 响应。需要注意，该控件的搜索筛选器受到限制，必须使用 `(objectClass=*)`；返回的属性是原请求指定的属性，不一定都是实际发生变化的属性。客户端不再需要通知时，应发送 LDAP Abandon 终止请求。
+
+这种通知是依赖当前 LDAP 连接的实时通知机制，不是持久化变更日志，也不提供可在断线后继续使用的同步 Cookie。连接中断期间发生的更改不会通过该通知自动补发。需要可靠地追踪断线期间的目录变更时，应使用 DirSync 等具有 Cookie 续传机制的同步方式，而不是仅依赖 Notification 控件。参见 [Microsoft Learn：LDAP_SERVER_NOTIFICATION_OID](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f14f3610-ee22-4d07-8a24-1bf1466cba5f)。
 
 - **`LDAP_SERVER_RANGE_OPTION_OID` (1.2.840.113556.1.4.802)**
 
@@ -3559,7 +3569,7 @@ adfind -asq member -b "cn=All Users,ou=Groups,dc=cohovines,dc=com" -f "objectCla
 
 
 ```
-adfind -f "(&(objectClass=computer)(pwdLastSet<={{LOCAL:2012/10/01-12:00:00}}))" -binenc
+adfind -f "(&(objectClass=computer)(pwdLastSet<={{UTC:2012/10/01-12:00:00}}))" -binenc
 ```
 
 
@@ -3575,24 +3585,24 @@ $cutoff = [datetime]::SpecifyKind($cutoff, [DateTimeKind]::Utc)
 $cutoff.ToFileTimeUtc()
 ```
 
-本例得到 `129935412000000000`。随后可以按如下方式构造筛选条件：
+本例得到 `129935664000000000`。由于这里使用的是 `UTC` 转换，结果不受执行命令的计算机时区影响。若改用 AdFind 的 `LOCAL` 转换标记，得到的 FILETIME 会随本地时区变化。随后可以按如下方式构造筛选条件：
 
 
 
 
 ```
-(&(objectClass=computer)(pwdLastSet<=129935412000000000))
+(&(objectClass=computer)(pwdLastSet<=129935664000000000))
 ```
 
 
 对于 `whenCreated` 和 `whenChanged` 等采用 Generalized Time 语法的属性，应按照前面介绍的四位年份时间格式构造筛选条件。
 
-返回结果时，所用的格式将与活动目录要求提供值的格式相同。使用 AdFind 时，可以用 *-tdcs* 参数解码 `FILETIME` 字段（例如 `pwdLastSet`），用 *-tdcgts* 参数解码通用时间字段（例如 `whenChanged` 和 `whenCreated`）。
+返回结果时，所用的格式将与活动目录要求提供值的格式相同。使用 AdFind 时，可以用 *-tdcs* 参数解码 `FILETIME` 字段（例如 `pwdLastSet`），用 *-tdcgts* 参数解码通用时间字段（例如 `whenChanged` 和 `whenCreated`）。默认输出会采用本地时间；若要统一显示为 UTC，可同时使用 `-utc` 参数。
 
 要将 FILETIME 转换回可读时间，可以使用 PowerShell：
 
 ```powershell
-[datetime]::FromFileTimeUtc(129935412000000000)
+[datetime]::FromFileTimeUtc(129935664000000000)
 ```
 
 使用 `FromFileTimeUtc()` 可以明确按 UTC 解释结果，避免将其转换为当前计算机的本地时区。
@@ -3641,8 +3651,7 @@ $cutoff.ToFileTimeUtc()
 
 
 ```
- adfind -f
-  "(&(objectCategory=person)(objectClass=user)(userAccountControl:AND:=2))" -bit
+adfind -f "(&(objectCategory=person)(objectClass=user)(userAccountControl:AND:=2))" -bit
 ```
 
 
@@ -3690,10 +3699,10 @@ AdFind 中的 `INCHAIN` 是该匹配规则的快捷写法；对应的 LDAP 匹�
 | ---------- | ----------- | ------------------------------------------------------------ |
 | 1          | 1 (0x0001)  | 为该属性创建索引。所有其他基于索引的标志也需要启用此标志。将链接属性( Linked Attribute )标记为要编制索引不会产生任何效果。 |
 | 2          | 2 (0x0002)  | 在每个容器( Container )中为该属性创建索引。这仅对单级 LDAP 查询有用。 |
-| 6          | 32 (0x0020) | 创建元组索引( Tuple Index )。元组索引对中间搜索( Medial Search )有用。中间搜索的通配符位于搜索字符串的开头或中间。例如，中间搜索 (`drink=*coke`) 将匹配 Cherry Coke、Diet Coke 等。 |
+| 6          | 32 (0x0020) | 创建元组索引( Tuple Index )。元组索引对中间搜索( Medial Search )有用。中间搜索的通配符位于搜索字符串的开头或中间。例如，中间搜索 (`drink=*coke*`) 将匹配属性值中任意位置包含 `coke` 的条目，例如 `Cherry Coke` 和 `Diet Coke`。 |
 | 7          | 64 (0x0040) | 创建子树索引( Subtree Index )。此索引旨在提高虚拟列表视图( Virtual List View ,VLV )查询的性能。 |
 
-一般来说，最常添加的索引类型是表 7-3 中列出的第一种标准索引。如果要执行中间搜索，应考虑添加元组索引(第 6 位)。诸如 `(title=``*vice*)` 的中间搜索会查找职务名称中包含 *vice* 一词的任何对象(例如副总裁)。
+一般来说，最常添加的索引类型是表 7-3 中列出的第一种标准索引。如果要执行中间搜索，应考虑添加元组索引(第 6 位)。诸如 `(title=*vice*)` 的中间搜索会查找职务名称中包含 *vice* 一词的任何对象(例如副总裁)。
 
 若要查看域控制器处理 LDAP 搜索时使用的统计信息，可以使用 `LDAP_SERVER_GET_STATS_OID` 控件。AdFind 提供了 `-stats+` 开关来请求这些数据。是否能够获得完整统计信息，取决于目标 DC 的版本、请求方式和调用账户的权限；在生产环境中，应使用具备相应管理权限的账户进行测试。
 
