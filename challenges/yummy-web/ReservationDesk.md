@@ -4,31 +4,59 @@ tags:
   - Path Traversal
   - JWT
   - SQLi
-summary: The reservation team is reviewing the security of its online service and the records it manages.
+summary: 餐厅预订平台允许顾客管理预约，员工通过后台维护预订记录。请检查会话与预订数据处理的安全边界。
 level: hard
 lab: yummy
 ---
 
-Yummy is a restaurant reservation application with customer accounts, calendar reminders and a staff reservation dashboard.
+Yummy 是一家餐厅的在线预订平台。顾客可以注册账户、预约座位并查看自己的预约记录，员工则通过后台维护预订信息。
 
-Review the public application and the data boundaries used by its reservation workflows. Complete the web-facing review and submit the associated service-stage Flags.
+请从公开站点开始，检查顾客会话与员工预订管理功能的安全边界，并取得 Web 应用及数据库服务阶段的验证结果。
 
-**Access:** HTTP. Add yummy.trytopwn.test to your hosts file, pointing it to the target IP.
+**访问入口：** http://yummy.trytopwn.test/
+
+请将靶机 IP 映射到 yummy.trytopwn.test。
 
 ~~~quiz
-title: 获取 Web Flag
+title: Web 服务账户 Flag
 kind: flag
 prompt: |
-  提交预订服务 Web 阶段的完整 Flag。
+  提交 Yummy Web 应用服务账户可读取的完整 Flag。
 answer: "TTP{0f74e091d09bb951}"
 match: trim
+hint: |
+  关注日历导出功能对请求路径的处理，以及应用服务实际能够读取的资源范围。
 ~~~
 
 ~~~quiz
-title: 获取 MySQL Flag
+title: 确认会话令牌的签名算法
+kind: question
+prompt: |
+  登录后签发的会话 JWT 在 Header 中声明的签名算法是什么？请提交标准算法名称。
+answer: "RS256"
+match: trim
+hint: |
+  检查登录后收到的会话令牌，解码 Header 并查看 alg 字段。
+~~~
+
+~~~quiz
+title: 识别预订排序参数
+kind: question
+prompt: |
+  员工预订后台的排序请求中，控制排序方式的 HTTP 参数名称是什么？
+answer: "sort"
+match: trim
+hint: |
+  捕获切换预订列表排序方式时发出的请求，比较请求中的参数名称。
+~~~
+
+~~~quiz
+title: MySQL 数据库服务 Flag
 kind: flag
 prompt: |
-  提交数据库服务阶段的完整 Flag。
+  提交 Yummy MySQL 数据库服务账户持有的完整 Flag。
 answer: "TTP{a5eeba8d3ca26057}"
 match: trim
+hint: |
+  关注后台数据处理与数据库服务之间的权限边界，确认数据库服务身份能够读取的目标记录。
 ~~~
