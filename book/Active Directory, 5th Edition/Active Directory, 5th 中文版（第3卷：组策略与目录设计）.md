@@ -216,9 +216,9 @@ Paul 登录计算机时，首先处理其所在站点的 GPO，然后处理 *myc
 
 之后，用户登录时，系统会以相同的顺序处理适用于用户的 GPO；这一阶段会应用用户配置，而忽略计算机配置。[2]
 
-> **警告**：域账户的密码策略、账户锁定策略和 Kerberos 策略属于域级账户策略，必须通过链接到域根的 GPO 统一定义，不能仅靠 OU 层次结构为不同 OU 中的域用户配置不同的域密码或锁定策略。将密码策略或账户锁定策略配置在 OU 级别的 GPO 中，只会影响该 OU 内计算机的本地账户；Kerberos 策略不适用于本地 SAM 账户，因为本地账户并不使用 Kerberos 进行身份验证。
+> **警告**：这里讨论的是域账户的**默认账户策略**。密码策略、账户锁定策略和 Kerberos 策略的默认值必须通过链接到域根的 GPO 定义，并由该域的域控制器执行。不能仅靠 OU 层次结构为不同 OU 中的域用户配置不同的域密码或锁定策略。将密码策略或账户锁定策略配置在 OU 级别的 GPO 中，只会影响该 OU 内成员计算机的本地 SAM 账户；Kerberos 策略不适用于本地 SAM 账户，因为本地账户并不使用 Kerberos 进行身份验证。
 
-如果需要为不同用户群组设置不同的域密码或账户锁定要求，应使用细粒度密码策略（Fine-Grained Password Policy，FGPP），通过密码设置对象（Password Settings Object，PSO）将策略应用于用户或全局安全组，而不是直接应用于 OU。第 12 章将详细介绍这一机制。参见 [Microsoft Learn：Account Policies](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/account-policies) 和 [Group Policy Settings Used in Windows Authentication](https://learn.microsoft.com/en-us/windows-server/security/windows-authentication/group-policy-settings-used-in-windows-authentication)。
+如果需要为不同用户群体设置不同的域密码或账户锁定要求，应使用细粒度密码策略（Fine-Grained Password Policy，FGPP），通过密码设置对象（Password Settings Object，PSO）将策略应用于用户或全局安全组，而不是直接应用于 OU。PSO 可以覆盖适用用户的密码和账户锁定设置，但不包含 Kerberos 策略。第 12 章将详细介绍这一机制。参见 [Microsoft Learn：Account Policies](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/account-policies) 和 [Group Policy Settings Used in Windows Authentication](https://learn.microsoft.com/en-us/windows-server/security/windows-authentication/group-policy-settings-used-in-windows-authentication)。
 
 #### 组织单位中的标准 GPO 继承规则
 
@@ -1536,9 +1536,9 @@ PS C:\> Get-ADFineGrainedPasswordPolicy -Identity "Presidential Policy" | Format
 
 账户锁定策略由三个相互关联的参数组成：`msDS-LockoutThreshold` 决定达到多少次失败登录后触发锁定；`msDS-LockoutObservationWindow` 决定失败计数的观察窗口；`msDS-LockoutDuration` 决定账户被锁定后保持锁定的时间。阈值为 `0` 时，不会按该策略触发账户锁定；锁定持续时间为 `0` 时，账户一旦锁定，就不会按计时自动解除，通常需要管理员手动解锁。当锁定阈值大于零时，锁定持续时间必须大于或等于失败计数观察窗口。观察窗口和锁定持续时间解决的是不同问题，不能混为一谈。
 
-`badPwdCount` 和 `badPasswordTime` 是非复制属性，由各 DC 分别维护。它们不是全域共享的实时计数器，也不能简单相加后当作某个时刻的准确全域失败次数。用户成功登录某台 DC 后，该 DC 维护的 `badPwdCount` 会重置；非 PDC 的 DC 在成功登录使本地计数从非零变为零时，还会尽力通知 PDC Emulator 重置其对应计数。这个通知是尽力而为的，不应将其理解为各 DC 的计数始终同步。如果要排查账户锁定，需要逐台查询域内 DC 的本地计数和最近失败时间，并同时检查 PDC Emulator 上的相关状态和安全事件。汇总结果只是查询期间各 DC 本地状态的快照，不是一个强一致的全域失败次数统计。
+`badPwdCount` 和 `badPasswordTime` 是非复制属性，由各 DC 分别维护。`badPwdCount` 为 `0` 时表示该 DC 上的计数值未知，不能简单理解为“没有发生过错误密码尝试”；`badPasswordTime` 为 `0` 时也表示最近一次错误密码时间未知。若要统计域内记录的错误密码尝试次数，应查询域中每台 DC 并汇总各自的 `badPwdCount`；若要确定最近一次错误密码时间，则应逐台查询并取最大的 `badPasswordTime`。这些属性不会在 DC 之间复制，因此逐台查询得到的是一个随时间变化的观测结果，而不是同一时刻生成的全域原子快照；当某台 DC 返回 `0` 时，统计结果还可能不完整。
 
-`lockoutTime` 是可复制的账户状态属性，其更新属于 AD DS 的紧急复制范围。PDC Emulator 在域账户锁定处理中承担关键角色：其他 DC 上发生的密码更改会优先复制到 PDC Emulator；当某台 DC 因密码不匹配而拒绝登录时，通常会向 PDC Emulator 核对密码，以避免用户刚修改密码后仍因其他 DC 尚未收到更新而持续遭遇失败。账户锁定由 PDC Emulator 处理。需要注意，`badPwdCount` 和 `badPasswordTime` 仍是各 DC 分别维护的非复制属性，而 `lockoutTime` 的更新会紧急复制到其他 DC。紧急复制可以缩短状态传播时间，但不能将其理解为所有 DC 在同一瞬间完成更新。由于锁定持续时间可能已经结束，`lockoutTime` 非零也不一定表示账户此刻仍处于锁定状态；应结合有效锁定状态、相关 DC 的认证记录和复制状态进行判断。
+用户成功登录某台 DC 后，该 DC 维护的 `badPwdCount` 会重置。若非 PDC 的 DC 因成功登录而将本地计数从非零重置为零，它必须尽力向 PDC Emulator 发送 `ResetBadPwdCount` 请求；如果无法联系 PDC 或请求失败，该错误会被忽略。这是尽力而为的状态通知，并不意味着各 DC 的本地计数会实时同步。排查账户锁定时，应结合各 DC 的本地计数、最近失败时间、PDC Emulator 状态及安全事件进行分析，不能只依赖某一台 DC 的返回值。`lockoutTime` 是可复制的账户状态属性，其更新属于 AD DS 的紧急复制范围。PDC Emulator 在域账户锁定处理中承担关键角色：其他 DC 上发生的密码更改会优先复制到 PDC Emulator；当某台 DC 因密码不匹配而拒绝登录时，通常会向 PDC Emulator 核对密码，以避免用户刚修改密码后仍因其他 DC 尚未收到更新而持续遭遇失败。账户锁定由 PDC Emulator 处理。需要注意，`badPwdCount` 和 `badPasswordTime` 仍是各 DC 分别维护的非复制属性，而 `lockoutTime` 的更新会紧急复制到其他 DC。紧急复制可以缩短状态传播时间，但不能将其理解为所有 DC 在同一瞬间完成更新。由于锁定持续时间可能已经结束，`lockoutTime` 非零也不一定表示账户此刻仍处于锁定状态；应结合有效锁定状态、相关 DC 的认证记录和复制状态进行判断。
 
 密码过期、账户到期、账户被禁用和账户被锁定是彼此独立的状态。即使用户提供了正确密码，也可能因为其中某项限制或其他身份验证条件而无法完成新的认证。还应区分“新认证失败”和“现有会话被终止”：Windows 登录会话、访问令牌、服务安全上下文、Kerberos 票据和应用连接都有各自的生命周期。密码修改、账户禁用或账户锁定不会自动重写所有已签发的令牌和票据，也不保证立即断开每一个已经建立的连接。需要立即撤销访问时，应针对实际资源和协议执行相应的会话终止、票据失效或凭据轮换措施，而不能只依赖账户状态变化。
 
