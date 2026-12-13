@@ -26,6 +26,7 @@ COPY package.json db.js seed.js server.js healthcheck.js ./
 COPY flags/ ./flags/
 COPY views/ ./views/
 COPY public/ ./public/
+COPY tests/ ./tests/
 COPY config/nginx.conf /etc/nginx/conf.d/default.conf
 COPY config/supervisord.conf /etc/supervisor/conf.d/headerlab.conf
 COPY scripts/entrypoint.sh /usr/local/bin/headerlab-entrypoint
