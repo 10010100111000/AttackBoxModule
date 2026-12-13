@@ -11,28 +11,28 @@ lab: delivery
 Delivery 的客服人员与主机管理员使用不同账户。请核对邮件投递业务、团队资料与系统管理权限，分别提交下方三个目标的 Flag。
 
 ~~~quiz
-title: 获取内部团队的 Flag
+title: 内部团队的消息记录
 kind: flag
 prompt: |
-  提交 Delivery Web 业务阶段对应的完整 Flag。
+  请提交 Delivery 内部团队消息中保存的完整 Flag。
 answer: "TTP{m5h7g3k2v6q7d4ra}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 获取普通用户的 Flag
+title: 邮件服务器的普通用户
 kind: flag
 prompt: |
-  提交普通 Linux 用户对应的完整 Flag。
+  请提交 Delivery 主机上普通用户个人账户持有的完整 Flag。
 answer: "TTP{p3c7n5b2x4k6m7qd}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 获取 Root Flag
+title: 邮件服务器的系统管理员
 kind: flag
 prompt: |
-  提交目标 Linux 管理员主目录中的完整 Flag。
+  请提交 Delivery 服务器的系统管理员保管的完整 Root Flag。
 answer: "TTP{r4t6w2j7c5n3q7ps}"
 match: trim
 ~~~

@@ -22,10 +22,10 @@ TARGET_IP delivery.trytopwn.test helpdesk.delivery.trytopwn.test
 > 本题的 Web Flag 是 TryToPwn 教学扩展，不属于原始 HTB Delivery 的 User / Root Flag 集合；它用于单独标记邮件身份信任边界的 Web 学习目标。
 
 ~~~quiz
-title: 获取内部团队的 Flag
+title: 内部团队的消息记录
 kind: flag
 prompt: |
-  提交 Delivery 内部团队消息中保存的完整 Flag。
+  请提交 Delivery 内部团队消息中保存的完整 Flag。
 answer: "TTP{m5h7g3k2v6q7d4ra}"
 match: trim
 ~~~
