@@ -112,6 +112,11 @@ jobs:
               root_rel = root.relative_to(repo)
               for name in changed:
                   path = Path(name)
+                  # Database contract scripts live under labs/<slug>/tests/.
+                  # They need the PR target image for runtime checks, but changing
+                  # tests alone must not republish unchanged target images on main.
+                  if event == 'push' and len(path.parts) >= 3 and path.parts[0] == 'labs' and path.parts[2] in {'tests', 'reports'}:
+                      continue
                   try:
                       rel = path.relative_to(root_rel)
                   except ValueError:
