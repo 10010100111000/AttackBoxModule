@@ -4,29 +4,33 @@ tags:
   - Path Traversal
   - JWT
   - SQLi
-summary: 餐厅需要确认顾客和工作人员可以查看哪些订餐记录。
+summary: 一笔订座从顾客提交到餐厅确认，会经过网站和数据库两个服务。
 level: hard
 lab: yummy
 ---
 
-Yummy 为顾客提供预订和日历提醒，员工使用工作台管理订餐记录。请核对两类人员的数据访问范围，分别提交 Web 和数据库的 Flag。
+顾客在 Yummy 预订餐位，餐厅员工在工作台核对订单。网站负责处理预订请求，数据库负责保存记录。
 
-**访问说明** 将 yummy.trytopwn.test 映射到目标 IP，通过 HTTP 访问。
+请分别提交网站运行账户和数据库服务账户保管的 Flag。
 
 ~~~quiz
-title: 获取 Web Flag
+title: 预订网站的运行账户
 kind: flag
 prompt: |
-  提交预订服务 Web 阶段的完整 Flag。
+  请提交负责运行 Yummy 预订网站的服务账户所持有的完整 Web Flag。
 answer: "TTP{0f74e091d09bb951}"
 match: trim
+hint: |
+  顾客和餐厅员工都能登录网站，这两类业务账户都不属于网站运行账户。
 ~~~
 
 ~~~quiz
-title: 获取 MySQL Flag
+title: MySQL 服务账户
 kind: flag
 prompt: |
-  提交数据库服务阶段的完整 Flag。
+  请提交由 Yummy 的 MySQL 服务账户保管的完整 Flag。
 answer: "TTP{a5eeba8d3ca26057}"
 match: trim
+hint: |
+  这枚 Flag 属于运行数据库的系统账户。订单号、顾客编号等业务数据不符合要求。
 ~~~
