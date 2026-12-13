@@ -13,8 +13,8 @@ import sys
 sys.path.insert(0, "/opt/oouch/consumer")
 from app import User, app, db
 
-CONSUMER = "http://127.0.0.1:5000"
-AUTH = "http://127.0.0.1:8000"
+CONSUMER = "http://consumer.oouch.test:5000"
+AUTH = "http://auth.oouch.test:8000"
 CALLBACK = "http://callback.oouch.test:9001/callback"
 CALLBACK_LOG = "/tmp/oouch-callback-code.json"
 
