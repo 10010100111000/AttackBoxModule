@@ -1617,15 +1617,15 @@ Windows 2000 引入 AD 时，不少企业为了迁移原有的 Windows NT 4.0 �
 
 第 11 章和第 15 章将分别介绍组策略的机制与设计方法。GPO 用于定义适用于用户和计算机的配置，并可链接到站点、域或 OU。例如，可以为 Finance OU 链接包含特定桌面配置或应用程序设置的 GPO。实际应用范围还需要考虑用户与计算机配置、继承、安全筛选等条件。
 
-某些策略与域的身份验证或安全配置有关，不应仅根据普通 OU 策略的应用方式来理解。原书列举了以下需要在域设计中考虑的策略类别：
+设计域时，需要区分真正的域级账户策略与可以通过 GPO 定向到特定计算机或用户范围的安全策略。原书列举了以下需要评估的策略类别，但它们并非都必须在整个域范围内统一应用：
 
-- Kerberos策略
-- 加密文件系统（EFS）恢复策略
-- 公钥加密策略
+- **Kerberos 策略（Kerberos Policy）**：属于域级账户策略，由域控制器对域账户统一执行。不能像普通 GPO 设置那样，仅通过链接到某个 OU 为其中的域账户配置另一套 Kerberos 票据策略。如果业务确实要求不同域采用不同的域级 Kerberos 策略，就需要将这一要求纳入域设计评估。
+- **加密文件系统（Encrypting File System，EFS）恢复策略**：通过 EFS 组策略扩展配置，属于计算机策略。可以将相应 GPO 链接到站点、域或 OU，并根据计算机范围进行筛选，不应将它误认为只能在域根统一配置的域级账户策略。
+- **公钥与证书策略（Public Key Policies）**：证书存储、受信任根、证书路径验证和自动注册等配置可以通过 GPO 分发到相应的站点、域或 OU。设计时应同时考虑证书颁发机构（CA）、证书模板、信任链、密钥保护及更新流程。
 
-如果某个部门或地理区域具有不同的认证、安全或加密要求，应先确认现有域内的组策略、细粒度密码策略和其他安全配置是否能够满足需求，再判断是否确实需要独立的域。
+因此，如果某个部门或地理区域需要不同的 EFS 恢复代理或证书配置，应先评估 GPO 的链接范围、安全筛选和 PKI 设计。只有当需求涉及无法通过 GPO、细粒度密码策略或其他身份验证控制满足的域级策略差异时，才应考虑增加域。参见 [Microsoft Learn：Account Policies](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/account-policies)、[MS-GPEF：EFS Group Policy Extension Overview](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpef/07431794-db1c-42f5-b198-77a9e603d86c) 和 [Distribute certificates to Windows devices by using Group Policy](https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/distribute-certificates-group-policy)。
 
-> **注意**：Windows Server 2008 域功能级别引入了细粒度密码策略，使同一域中不同用户或全局安全组可以应用不同的密码及账户锁定策略。详情参见第 12 章。
+> **注意**：Windows Server 2008 域功能级别引入了细粒度密码策略（Fine-Grained Password Policy，FGPP），使同一域中不同用户或全局安全组可以应用不同的密码及账户锁定策略。FGPP 不会为用户提供独立的 Kerberos 域策略。详情参见第 12 章。
 
 ##### 最后说明
 
