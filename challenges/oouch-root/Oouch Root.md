@@ -5,16 +5,25 @@ tags:
   - uWSGI
   - D-Bus
   - Command Injection
-summary: Oouch 的 Web 应用依赖本地服务执行部分系统操作。检查这些服务之间的权限边界，确认低权限进程是否能够影响特权操作。
+summary: Oouch 的 Web 应用依赖本地服务处理部分请求。检查应用进程与特权服务之间的权限边界，判断低权限访问是否可能影响系统级操作。
 level: hard
 lab: oouch
 ---
 
 # Oouch Root
 
-Oouch 的成员门户需要调用本地服务处理部分请求。取得系统用户访问权限后，继续检查应用进程的运行环境及其可访问的本地接口。
+Oouch 的社区门户通过本地服务处理部分用户请求，并依赖特权组件执行系统操作。应用进程与这些组件之间的通信应当受到严格限制。
 
-调查进程间通信和特权服务的实现，寻找从普通用户权限进一步控制目标系统的途径，并取得 Root Flag。
+从公开服务开始调查目标环境，检查本地进程通信、服务权限及参数处理方式。尝试突破应用与系统服务之间的权限边界，最终取得 Root 权限并读取 Root Flag。
+
+**入口：** `http://consumer.oouch.trytopwn.test:5000/`
+
+将靶机 IP 添加到攻击机的 hosts 文件，使两个应用域名都解析到目标：
+
+```text
+<TARGET_IP> consumer.oouch.trytopwn.test
+<TARGET_IP> authorization.oouch.trytopwn.test
+```
 
 ~~~quiz
 title: 获取管理员资料区的 Flag
