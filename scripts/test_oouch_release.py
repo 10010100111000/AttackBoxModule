@@ -54,10 +54,36 @@ def main():
             fail(slug + " is not bound to lab: oouch")
         if re.search(r"(?m)^hint:", text):
             fail(slug + " must not define a hint")
-        answers = re.findall(r'(?m)^answer: "([^"]+)"$', text)
+        flag_answers = []
+        in_quiz = False
+        body_lines = []
+        for line in text.splitlines():
+            if not in_quiz and line.strip() == "~~~quiz":
+                in_quiz = True
+                body_lines = []
+            elif in_quiz and line.strip() == "~~~":
+                body = "\\n".join(body_lines)
+                kinds = [item.strip() for item in body_lines if item.strip().startswith("kind:")]
+                answers = re.findall(r'(?m)^answer: "([^"]+)"', body)
+                if kinds == ["kind: flag"]:
+                    if len(answers) != 1:
+                        fail(slug + " Flag quiz must contain exactly one answer")
+                    flag_answers.append(answers[0])
+                elif kinds == ["kind: question"]:
+                    if len(answers) != 1:
+                        fail(slug + " question quiz must contain exactly one answer")
+                else:
+                    fail(slug + " contains a quiz with an unsupported or missing kind")
+                in_quiz = False
+                body_lines = []
+            elif in_quiz:
+                body_lines.append(line)
+        if in_quiz:
+            fail(slug + " contains an unterminated quiz block")
+
         expected = [flags[name] for name in names]
-        if answers != expected:
-            fail(slug + " answers do not match the ordered release Flags")
+        if flag_answers != expected:
+            fail(slug + " Flag answers do not match the ordered release Flags")
 
     mapping_path = LAB / "writeup-challenges.json"
     mapping = json.loads(mapping_path.read_text(encoding="utf-8"))
