@@ -26,24 +26,6 @@ Oouch 的社区门户依赖本地后台组件处理部分请求。应用服务�
 ```
 
 ~~~quiz
-title: 获取管理员资料区的 Flag
-kind: flag
-prompt: |
-  提交管理员资料区中显示的完整 Flag。
-answer: "TTP{2b5d7f901a3c6e8f}"
-match: trim
-~~~
-
-~~~quiz
-title: 获取 SSH 用户目录中的 Flag
-kind: flag
-prompt: |
-  提交 qtc 用户目录中的完整 Flag。
-answer: "TTP{4d6f8a0c2e5b7d91}"
-match: trim
-~~~
-
-~~~quiz
 title: 确认内部 SSH 服务端口
 kind: question
 prompt: |
