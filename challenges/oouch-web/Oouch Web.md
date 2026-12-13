@@ -3,31 +3,24 @@ category: Web Security
 tags:
   - CSRF
   - OAuth
-summary: Oouch 的成员可以把外部 Authorization 身份关联到 Consumer 账户。管理员会打开成员提交的消息链接；调查这两个流程之间的信任关系，确认能否让管理员替你完成账户关联。
+summary: Oouch 的社区门户支持外部身份登录，管理员也会处理成员提交的站内消息。检查普通成员能否借助这些功能访问管理员专属资料。
 level: hard
 lab: oouch
 ---
 
-## 任务：审查 Oouch 的外部账户关联流程
+# Oouch Web
 
-Oouch Community Services 正在测试新的外部身份登录功能。成员可以在 Consumer 中连接 Authorization 账户，之后使用该身份登录 Consumer。与此同时，管理员会定期处理 Contact 收到的成员消息，并打开消息中提交的链接。
+Oouch Community Services 为成员提供账户管理和外部身份登录功能。成员可以将 Authorization 中的身份连接到 Consumer 账户，也可以通过社区门户向管理员提交消息。
 
-你受委托对这套流程进行安全评估。请使用自己注册的 Consumer 和 Authorization 账户完成测试，不要依赖预置的管理员凭据。
+请从公开服务开始，了解 Oouch 的账户与身份服务如何协作，并取得管理员专属资料区的访问权限，提交其中显示的 Flag。
 
-**任务目标**
+**访问入口：** Consumer（5000/tcp）和 Authorization（8000/tcp）。
 
-1. 分别注册并登录两个应用，梳理 Consumer 发起外部账户关联时的授权与回调流程。
-2. 检查账户关联结果是否确实绑定到发起操作的成员会话。
-3. 评估 Contact 消息处理流程是否会让管理员在自己的登录状态下访问成员提交的链接。
-4. 验证上述流程能否影响管理员的 Consumer 账户。
-5. 在取得管理员访问权限后，打开 Documents，找到内部安全审查记录，并提交其中的 Flag。
+为使两个 Web 应用之间的跳转正常工作，请在攻击机的 hosts 文件中将靶机 IP 分别映射到 `consumer.oouch.test` 和 `auth.oouch.test`。
 
-本题到取得管理员 Documents 中的 Flag 为止，不要求进行 SSH 登录或主机权限提升。
-
-先将靶机 IP 分别映射到 `consumer.oouch.test` 和 `auth.oouch.test`。
-
-- Consumer：`http://consumer.oouch.test:5000/`
-- Authorization：`http://auth.oouch.test:8000/`
+~~~text
+<TARGET_IP> consumer.oouch.test auth.oouch.test
+~~~
 
 ~~~quiz
 title: Consumer 账户关联请求的状态参数
@@ -74,12 +67,12 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 管理员内部安全审查记录
+title: 管理员专属资料区中的 Flag
 kind: flag
 prompt: |
-  取得管理员 Documents 访问权限后，打开内部安全审查记录，提交页面中显示的完整 Flag。
+  取得管理员专属资料区的访问权限后，提交页面中显示的完整 Flag。
 answer: "TTP{2b5d7f901a3c6e8f}"
 match: trim
 hint: |
-  Documents 仅对管理员开放。先验证账户关联流程是否能改变管理员当前关联的外部身份，再检查该页面中的内部记录。
+  普通成员无法直接访问该区域。先理解 Consumer 如何处理外部身份关联，再检查管理员可访问的资料页面。
 ~~~
