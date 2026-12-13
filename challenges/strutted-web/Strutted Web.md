@@ -12,9 +12,7 @@ lab: strutted
 
 Strutted is a small image-hosting service used by a design team to exchange product previews. You have been asked to assess the public service and determine whether its application access is properly separated from the host account.
 
-**Access:** http://strutted.trytopwn.test/
-
-Map this hostname to the target IP in your AttackBox hosts file. The lab uses a private training domain and does not provide public DNS.
+**Access:** HTTP on TCP port 80.
 
 ~~~quiz
 title: 取得 Strutted Web 服务账户的 Flag

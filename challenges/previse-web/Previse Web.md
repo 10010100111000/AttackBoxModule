@@ -15,7 +15,7 @@ Previse 为内部用户提供文件托管与访问记录服务。维护团队希
 
 请从公开服务入口开始，完成一次 Web 安全审查。除了正常浏览页面，也要注意服务器对请求的实际响应，以及业务数据在不同处理环节中的流转。
 
-**访问入口：** \`http://previse.trytopwn.test/\`
+网站使用 HTTP，端口为 `80`。
 
 ~~~quiz
 title: HTTP response status
