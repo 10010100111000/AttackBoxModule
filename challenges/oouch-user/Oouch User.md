@@ -15,7 +15,7 @@ Oouch 的两个 Web 应用分别负责成员账户和身份授权。授权服务
 
 从公开服务开始，完成身份关联与授权流程，取得能够访问目标主机的用户凭据，并通过正常的 SSH 服务验证访问权限。
 
-**访问入口：** FTP（21/tcp）、Web（5000/tcp、8000/tcp）和 SSH（22/tcp）。请将 `consumer.oouch.trytopwn.test` 与 `authorization.oouch.trytopwn.test` 映射到靶机 IP。
+公开服务包括 FTP（21/tcp）、Consumer（5000/tcp）、Authorization（8000/tcp）和 SSH（22/tcp）。两个 Web 应用分别通过靶机 IP 与对应端口访问。
 
 ~~~quiz
 title: 获取管理员资料区的 Flag
