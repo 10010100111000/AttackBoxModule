@@ -13,10 +13,10 @@ Conversor 将 Nmap XML 扫描结果转换为 HTML 报告。注册登录后，用
 请熟悉报告转换的正常流程，审查用户提交的资料是否会影响应用服务的权限。提交应用服务阶段的 Flag。
 
 ```quiz
-title: 获取应用服务阶段的 Flag
+title: 报告转换服务的运行账户
 kind: flag
 prompt: |
-  提交应用服务阶段对应的完整 Flag。
+  请提交运行 Conversor 报告转换服务的账户持有的完整 Flag。
 answer: "TTP{8ed9639b8ffe90ce}"
 match: trim
 hint: 结合站点公开的项目资料，观察输入文件与生成报告之间的关系。
