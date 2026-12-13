@@ -33,7 +33,7 @@ class Client:
 
     def request(self, path: str, data: dict | None = None):
         body = urlencode(data).encode() if data is not None else None
-        headers = dict(HEADERS)
+        headers = {}
         if body is not None:
             headers["Content-Type"] = "application/x-www-form-urlencoded"
         req = Request(BASE + path, data=body, headers=headers)
