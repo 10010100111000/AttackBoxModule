@@ -3,8 +3,8 @@ from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 import os
 
-BASE=os.environ.get("CODIFY_BASE_URL","http://codify.test").rstrip("/")
-DIRECT=os.environ.get("CODIFY_DIRECT_URL","http://codify.test:3000").rstrip("/")
+BASE=os.environ.get("CODIFY_BASE_URL","http://codify-target").rstrip("/")
+DIRECT=os.environ.get("CODIFY_DIRECT_URL","http://codify-target:3000").rstrip("/")
 OUT=Path("artifacts"); OUT.mkdir(exist_ok=True)
 CHECKS=[]; ERRORS=[]
 PAGES={
