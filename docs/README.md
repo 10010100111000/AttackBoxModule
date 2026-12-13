@@ -41,7 +41,7 @@
 2. Challenge Writeup 默认中文，引用英文第三方资料时保留原作者、标题和链接，并用自己的中文讲解当前靶机的实际行为。
 3. Lab 级 `labs/<slug>/writeup.md` 可选，优先有中文整机概览或 Walkthrough；也可以保存第三方参考链接。
 4. Challenge Writeup 不能由 Lab Writeup 自动截取，不能假设完成其他 Challenge。
-5. 内部研究、实现和验收报告只放在 `reports/<slug>/`。
+5. reports/ 仅用于长期可复用、无法放入 Lab README 或 catalog 的独特技术资料；不是每台 Lab 的必需交付。
 
 ## CI 与交付范围
 
