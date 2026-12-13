@@ -1241,64 +1241,66 @@ Darren Mar-Elia（常用称呼为 GPOGuy）及 SDM Software 团队也持续发�
 
 ## 第 12 章 细粒度密码策略
 
-Windows Server 2008 的 AD DS 引入了细粒度密码策略（Fine-Grained Password Policies，FGPP）。此前，域账户的密码和锁定策略通常只能按域统一配置；如果需要针对不同用户群体实施差异化要求，管理员往往需要借助自定义密码筛选器或额外的域。FGPP 允许一个域内的不同用户或全局安全组采用不同的密码与账户锁定策略。协议层面的最低域功能级别为 Windows Server 2008；现代受支持 Windows Server 环境还应满足相应部署和管理工具的要求。
+Windows Server 2008 的 Active Directory 域服务（AD DS）引入了细粒度密码策略（Fine-Grained Password Policies，FGPP）。在此之前，一个域中的域账户通常共用同一套密码和账户锁定策略；如果需要对不同用户群体实施差异化要求，管理员往往只能借助自定义密码筛选器或拆分为多个域。FGPP 允许管理员在同一个域内，为不同用户或全局安全组指定不同的密码和账户锁定策略。
 
 ### 12.1. 了解密码设置对象
 
-在 AD 中，细粒度密码策略由密码设置对象（Password Settings Object，PSO）表示。这类对象位于域命名上下文的 `CN=Password Settings Container,CN=System` 容器中，其架构类为 `msDS-PasswordSettings`。
+在 AD DS 中，细粒度密码策略由密码设置对象（Password Settings Object，PSO）表示。PSO 存储在域命名上下文的 `CN=Password Settings Container,CN=System` 容器中，对应的架构对象类为 `msDS-PasswordSettings`。
 
-FGPP 由支持相应功能的域控制器计算并实施。该功能随 Windows Server 2008 引入，底层协议要求域功能级别至少为 Windows Server 2008；Windows Server 2012 则首次在 ADAC 中提供专用的图形管理界面。需要区分协议功能的最低要求与当前管理工具的支持要求：Microsoft 当前的 ADAC 操作指南列出了 Windows Server 2012 或更高版本的部署前提，而 MS-ADTS 的 `msDS-ResultantPSO` 构造规则仍以 `DS_BEHAVIOR_WIN2008` 作为功能级别门槛。规划旧域升级或管理工作站时，应分别核对域功能级别、域控制器版本和管理工具版本。仅扩展架构或创建 PSO 并不代表策略已经生效。
+FGPP 由域控制器根据目录中的 PSO、对象关联关系和组成员关系计算并实施。该功能随 Windows Server 2008 引入。MS-ADTS 对 `msDS-ResultantPSO` 的构造规则规定，域功能级别低于 Windows Server 2008 时不会返回该属性。另一方面，Microsoft 当前的 FGPP 配置指南将 Windows Server 2012 或更高版本的域功能级别列为创建策略的前提。两者描述的层面不同：前者是协议属性的构造门槛，后者是当前受支持管理指南中的部署要求。规划旧域升级或管理工具时，应以目标 Windows Server 版本对应的 Microsoft 文档为准，分别核对域功能级别、域控制器版本和管理工具版本。仅扩展架构或创建 PSO，并不意味着策略已经适用于某个用户。
 
-可以通过 Active Directory 管理中心（ADAC）、ActiveDirectory PowerShell 模块或其他目录管理工具创建和维护 PSO。本章以 ADAC 和 Microsoft 提供的 PowerShell cmdlet 为主要操作方式。
+可以通过 Active Directory 管理中心（ADAC）、Active Directory PowerShell 模块或其他目录管理工具创建和维护 PSO。本章以 ADAC 和 Microsoft 提供的 PowerShell cmdlet 为主要操作方式。
 
-> **注意**：如果您不熟悉 ADAC,请参阅第 3 章。
+> **注意**：如果您不熟悉 ADAC，请参阅第 3 章。
 
 ### 12.2. 细粒度密码策略的应用场景
 
-在没有 FGPP 的环境中，域密码和账户锁定策略由域级配置统一确定。PSO 可以为符合条件的域用户覆盖域默认密码与锁定策略。PSO 不包含 Kerberos 策略；票据有效期等域级 Kerberos 策略需要独立管理，不能通过为某个用户分配 PSO 改变。
+在未部署 FGPP 的情况下，域用户的密码和账户锁定策略由域级账户策略统一控制。PSO 可以为符合适用条件的域用户覆盖域默认密码和账户锁定策略。PSO 不包含 Kerberos 策略；例如，Kerberos 票据的有效期等设置仍由域级 Kerberos 策略控制，不能通过为单个用户分配 PSO 来修改。
 
 > **注意**：如果您的域中使用了一个或多个自定义密码筛选器，您可以在细粒度密码策略之外继续使用这些筛选器。
 
 PSO 的各项设置对应 `msDS-PasswordSettings` 架构类的属性，该类随 Windows Server 2008 的架构更新引入。表 12-1 列出了创建密码设置对象所涉及的属性。
 
-表 12-1. 必需的密码设置对象属性
+表 12-1. 创建密码设置对象所需的属性
 
-| 属性                                       | 描述                                                         |
-| ------------------------------------------ | ------------------------------------------------------------ |
-| `cn`                                       | 密码设置对象( Password Settings Object ,PSO)的名称           |
-| `msDS-PasswordSettingsPrecedence`          | 当多个 PSO 应用于同一用户时，PSO 的优先级顺序                |
-| `msDS-PasswordReversibleEncryptionEnabled` | 切换是否使用可逆加密存储密码                                 |
-| `msDS-PasswordHistoryLength`               | 活动目录( Active Directory )中存储的历史密码数量            |
-| `msDS-PasswordComplexityEnabled`           | 切换密码复杂性检查                                           |
-| `msDS-MinimumPasswordLength`               | 密码的最小长度                                               |
-| `msDS-MinimumPasswordAge`                  | 普通密码变更前必须满足的最短使用期限 |
-| `msDS-MaximumPasswordAge`                  | 密码允许使用的最长有效期；适用账户例外另行判断 |
-| `msDS-LockoutThreshold`                    | 触发锁定所需的失败登录尝试次数                               |
-| `msDS-LockoutDuration`                     | 锁定持续时间（管理工具常以分钟显示） |
-| `msDS-LockoutObservationWindow`            | 失败计数的观察及重置间隔 |
+| 属性 | 描述 |
+| --- | --- |
+| `cn` | 密码设置对象（PSO）的名称 |
+| `msDS-PasswordSettingsPrecedence` | PSO 的优先级；数值越小，优先级越高 |
+| `msDS-PasswordReversibleEncryptionEnabled` | 是否启用可逆密码加密 |
+| `msDS-PasswordHistoryLength` | 密码历史记录中保留的旧密码数量 |
+| `msDS-PasswordComplexityEnabled` | 是否启用密码复杂性要求 |
+| `msDS-MinimumPasswordLength` | 密码的最小长度 |
+| `msDS-MinimumPasswordAge` | 用户再次更改密码前，当前密码必须至少使用的时间 |
+| `msDS-MaximumPasswordAge` | 密码允许使用的最长时间 |
+| `msDS-LockoutThreshold` | 触发账户锁定所需的错误密码次数 |
+| `msDS-LockoutDuration` | 账户被锁定后保持锁定的时间 |
+| `msDS-LockoutObservationWindow` | 统计失败登录次数的观察窗口；超过该窗口后，失败计数会重置 |
 
 #### 补充原理：域默认策略、PSO 与本地账户策略
 
-域账户与成员计算机的本地账户分别由 AD DS 和本地 SAM 管理。二者虽然可以使用同一组策略管理界面配置安全设置，却不是同一个密码策略作用域。
+域账户与成员计算机的本地账户由不同的安全主体数据库管理：域账户存储在 AD DS 中，本地账户存储在计算机的安全账户管理器（Security Accounts Manager，SAM）数据库中。两者可以使用相似的策略设置，但作用范围不同。
 
-| 策略或数据 | 主要职责 |
+| 策略或数据 | 作用 |
 | --- | --- |
-| 链接于域根的有效账户策略 GPO | 配置域范围的默认密码、锁定及 Kerberos 策略 |
-| 域 NC 根对象的 minPwdLength、maxPwdAge、lockoutThreshold 等属性 | 表达域默认密码和锁定策略的实际目录状态 |
-| msDS-PasswordSettings（PSO） | 为符合条件的域用户提供一套完整的密码及锁定策略 |
-| 成员机的本地账户策略 | 约束本机 SAM 账户，包括由适用计算机 GPO 配置的本地设置 |
+| 域根 GPO 中最终生效的账户策略 | 为域账户配置默认密码、账户锁定和 Kerberos 策略 |
+| 域命名上下文根对象上的 `minPwdLength`、`maxPwdAge`、`lockoutThreshold` 等属性 | 保存域默认密码和账户锁定策略的有效值 |
+| `msDS-PasswordSettings`（PSO） | 为符合条件的域用户指定一套独立的密码和账户锁定策略 |
+| 成员计算机的本地账户策略 | 约束该计算机的本地 SAM 账户，可由适用的计算机 GPO 配置 |
 
-Default Domain Policy 是常用的域默认账户策略管理位置，但有效的域级策略不等于这个固定名称的 GPO 文件。其他链接至域根且具有适当优先级的账户策略也可能参与配置。对域控制器而言，真正执行密码更新约束的是目录服务及其适用的有效策略。下级 OU 中的账户策略可以影响其成员计算机的本地账户，但不会因此为该 OU 中的域用户创建独立的域密码策略。
+`Default Domain Policy` 是常见的域默认账户策略配置位置，但它并不是具有特殊优先级的唯一 GPO。真正生效的是链接到域根并按 GPO 优先级和继承规则处理后的账户策略设置；若域根链接了多个 GPO，应确认最终生效的设置，而不能仅凭 GPO 名称判断。域默认密码和锁定策略会反映在域命名上下文根对象的相应属性中，并由 AD DS 在域控制器上执行。
 
-例如，Alice 的域账户属于 HR OU，而 PC01 位于 Workstations OU。PC01 上的本地账户 Alice 与域账户 Alice 即使同名，也具有不同的安全主体身份。Workstations OU 中配置的本地密码要求不能代替域 DC 对域 Alice 执行的密码策略。需要为域 Alice 定义例外时，应使用适用的 PSO，而不是把账户密码策略 GPO 链接到用户 OU。
+链接到 OU 的 GPO 不会为该 OU 中的域用户创建独立的域密码策略。它可以配置 OU 中成员计算机的本地账户策略，但该设置约束的是这些计算机的本地 SAM 账户，而不是域用户账户。
 
-原书的 PSO 示例值仅用于演示配置方式，不代表现代生产环境的推荐密码长度、过期周期或锁定策略。选择安全策略时应结合实际身份验证方式、组织安全要求和恢复流程，不应直接照搬历史教学参数。
+例如，Alice 的域账户位于 HR OU，而 PC01 位于 Workstations OU。PC01 上的本地账户 Alice 与域账户 Alice 即使同名，也属于不同的安全主体。Workstations OU 中配置的本地密码要求不能代替域控制器对域账户 Alice 执行的密码策略。若要为域账户 Alice 设置例外，应使用适用的 PSO，而不是把账户策略 GPO 链接到用户 OU。
+
+原书中的 PSO 参数仅用于演示配置方式，不代表现代生产环境的推荐密码长度、过期周期或锁定策略。制定策略时，应结合组织的身份验证方式、安全要求和账户恢复流程，不应直接照搬历史示例值。
 
 参考：[Microsoft：Account Policies](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/account-policies)、[MS-SAMR：Password Settings Attributes for Originating Update Constraints](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-samr/6da47028-e678-475e-b015-a5a15ee98212)。
 
 #### 定义密码设置对象
 
-规划 FGPP 时，应先确定组织需要多少种不同的密码和账户锁定策略，再为每种策略定义独立 PSO。对于某个用户，最终生效的 PSO 只有一个，各 PSO 中的设置不会逐项合并。因此，不同策略共有的设置也需要在各自 PSO 中完整定义。
+规划 FGPP 时，应先确定组织实际需要多少种不同的密码和账户锁定策略，再为每种策略定义独立的 PSO。对于一个用户，最终最多只有一个 PSO 生效；多个 PSO 不会逐项合并。因此，每个 PSO 都必须完整定义自身的密码和账户锁定设置，不能依赖其他 PSO 补齐缺少的设置。
 
 应尽量减少不必要的 PSO 数量，以降低管理及故障排查成本。除了维护策略的域管理团队，负责用户支持的人员也需要了解不同账户适用的密码规则。根据组织职责划分，也可以将相关管理权限委派给信息安全团队。
 
@@ -1308,7 +1310,7 @@ Default Domain Policy 是常用的域默认账户策略管理位置，但有效�
 
 PSO 可以直接应用于用户对象，也可以通过全局安全组间接应用于用户。`msDS-PSOAppliesTo` 是 PSO 上的多值正向链接属性，用于记录策略的目标用户或组。目标对象的 `msDS-PSOApplied` 反向链接属性则反映指向自身的 PSO。用户可能同时与多个 PSO 关联，因此域控制器需要计算最终生效的策略。
 
-每个 PSO 必须设置整数属性 msDS-PasswordSettingsPrecedence。在同一候选集合内，该值越小，优先级越高。通常为不同 PSO 分配不同的正整数，以使管理意图明确。直接关联与组关联并不是放进同一个集合后统一排序；应先确定候选集合，再比较优先级和对象 GUID。
+每个 PSO 都必须设置整数属性 `msDS-PasswordSettingsPrecedence`。数值越小，优先级越高。协议在同一候选集合中先按该值排序；若值相同，再按 `objectGUID` 排序，较小者优先。实际管理时应为各 PSO 分配唯一的优先级值。Active Directory PowerShell 的 `New-ADFineGrainedPasswordPolicy` 和 `Set-ADFineGrainedPasswordPolicy` cmdlet 会拒绝已被其他 PSO 使用的优先级值；协议层仍定义了同值时的 GUID 比较规则，以处理通过其他方式写入的对象。直接关联与组关联不会放在同一个集合中统一排序，必须先确定候选集合，再比较优先级和对象 GUID。
 
 对于符合适用条件的用户，域控制器可以通过构造属性 `msDS-ResultantPSO` 返回最终生效的 PSO 的 DN。管理员也可以使用 `Get-ADUserResultantPasswordPolicy` 查询该结果。如果没有适用的 PSO，该构造属性可以不存在。
 
@@ -1318,7 +1320,7 @@ PSO 可以直接应用于用户对象，也可以通过全局安全组间接应�
 
 1. 首先检查直接链接到用户对象的 PSO。如果存在，忽略通过组关联的 PSO，并在直接关联的候选集合中选择优先级数值最小的策略；如果数值相同，则根据对象 GUID 的比较结果选取较小者。
 
-2. 如果没有适用的直接关联 PSO，再根据协议规定的账户组成员关系计算取得适用的全局安全组，收集这些组关联的 PSO，并在候选集合中选择优先级数值最小的策略。不能只读取用户的直接 memberOf 值来代替完整计算。
+2. 如果没有适用的直接关联 PSO，再按照协议规定的账户组成员关系算法，确定该用户所属的适用全局安全组，并收集这些组关联的 PSO；随后在该候选集合中选择优先级数值最小的策略。不能仅凭用户的直接 `memberOf` 值代替这一计算：该属性只列出直接成员关系，不包含主组，也不会列出完整的嵌套组关系。
 
    > **注意**：当候选集合中有多个 PSO 的优先级值相同时，域控制器使用 `objectGUID` 的比较结果进行最终排序，较小者优先。这一规则也适用于步骤 1。
 
@@ -1340,7 +1342,7 @@ PSO 可以直接应用于用户对象，也可以通过全局安全组间接应�
 
 如果三项关联均有效，域控制器先检查直接关联集合，选择 Alice-Exception。尽管数值 100 大于组关联的 10，二者不在同一个比较集合内。若不存在直接关联，则 HR-Policy 优先于 Staff-Policy；若也不存在适用的组关联，则退回域默认密码与锁定策略。结果始终是一套策略，不会从一个 PSO 取最小长度、另一个 PSO 取锁定期限。
 
-msDS-ResultantPSO 是 DC 根据该对象和本地目录副本构造的单值 DN，而非用户对象上持久保存并随每次登录更新的普通属性。协议还规定了账户类型与功能级别等适用条件。例如普通用户账户与计算机信任账户不同，现代实现对 krbtgt 及 RODC 的对应账户存在专门排除规则。没有返回此构造属性时，不能未经检查便把该对象视为普通用户并套用所有 FGPP 规则。
+`msDS-ResultantPSO` 是 DC 根据目录对象和本地目录副本构造的单值 DN，并不是持久存储在用户对象上、每次登录时才更新的普通属性。MS-ADTS 规定，只有满足相应条件的对象才会返回该属性：对象必须属于 `user` 类，且 `userAccountControl` 中设置了普通用户账户标志；计算机信任账户不满足这一条件。协议还排除了 `krbtgt` 账户，以及具有 `msDS-SecondaryKrbTgtNumber` 属性值的 RODC 相关账户。若未返回该构造属性，不能未经检查便将其解释为“已选中域默认 PSO”，还应先确认对象类型、账户标志和域功能级别是否满足计算条件。
 
 变更 PSO、其关联或组成员关系后，适用计算取决于 DC 所掌握的目录状态。复制期间不同 DC 的结果可能暂时不同。PSO 不需要像用户 GPO 那样下载 GPT，也不是等客户端执行 gpupdate 后才获得新的目录策略。
 
@@ -1389,13 +1391,13 @@ PS C:\> $policyParams = @{
 PS C:\> New-ADFineGrainedPasswordPolicy @policyParams
 ~~~
 
-创建 PSO 时，`Name` 和 `Precedence` 是必需参数。PowerShell 的 `New-ADFineGrainedPasswordPolicy` 和 `Set-ADFineGrainedPasswordPolicy` cmdlet 都会检查优先级值是否已被其他 PSO 使用；如果已经占用，会返回终止错误。目录协议本身可以通过 `objectGUID` 对同优先级 PSO 进行确定性排序，但在日常管理中仍建议为每个 PSO 分配唯一的优先级值，避免不必要的并列情况。参见 [New-ADFineGrainedPasswordPolicy](https://learn.microsoft.com/en-us/powershell/module/activedirectory/new-adfinegrainedpasswordpolicy) 和 [Set-ADFineGrainedPasswordPolicy](https://learn.microsoft.com/en-us/powershell/module/activedirectory/set-adfinegrainedpasswordpolicy)。
+创建 PSO 时，`Name` 和 `Precedence` 是必需参数。`New-ADFineGrainedPasswordPolicy` 与 `Set-ADFineGrainedPasswordPolicy` 都会检查优先级值是否已被其他 PSO 使用；如果已占用，cmdlet 会返回终止错误。这与协议定义的同值排序规则并不矛盾：PowerShell cmdlet 主动避免重复值，而协议仍为通过其他工具或 LDAP 操作写入的同优先级对象提供基于 `objectGUID` 的确定性排序。日常管理中应尽量为每个 PSO 分配唯一的优先级值。参见 [New-ADFineGrainedPasswordPolicy](https://learn.microsoft.com/en-us/powershell/module/activedirectory/new-adfinegrainedpasswordpolicy) 和 [Set-ADFineGrainedPasswordPolicy](https://learn.microsoft.com/en-us/powershell/module/activedirectory/set-adfinegrainedpasswordpolicy)。
 
 创建 PSO 只完成对象定义，还没有指定它适用于哪些用户或组。下一节会介绍如何通过 ADAC 或 PowerShell 管理关联关系。
 
 ### 12.4. 管理密码设置对象
 
-ADAC 提供管理 PSO 的图形界面，可以配置密码与锁定设置、关联用户和全局安全组，以及查看指定用户最终生效的策略。对于批量或自动化管理场景，ActiveDirectory PowerShell 模块提供了对应的 cmdlet。
+ADAC 提供管理 PSO 的图形界面，可用于配置密码和账户锁定设置、关联用户与全局安全组，以及查看指定用户最终生效的策略。对于批量管理和自动化场景，可以使用 Active Directory PowerShell 模块提供的相应 cmdlet。
 
 #### 规划 PSO 的应用范围
 
@@ -1419,7 +1421,7 @@ ADAC 提供管理 PSO 的图形界面，可以配置密码与锁定设置、关�
 
 #### 管理 PSO 的关联关系
 
-可以通过 ADAC 或 PowerShell 管理 PSO 与用户或组的关联。这些工具最终都会维护 PSO 的 `msDS-PSOAppliesTo` 正向链接属性。对象的 `msDS-PSOApplied` 是对应的反向链接属性。
+可以通过 ADAC 或 PowerShell 管理 PSO 与用户或组之间的关联。这些工具最终都会维护 PSO 对象上的 `msDS-PSOAppliesTo` 正向链接属性；目标用户或组上的 `msDS-PSOApplied` 则是对应的反向链接属性。
 
 ##### 使用 ADAC 应用 PSO
 
@@ -1493,64 +1495,67 @@ PS C:\> Get-ADFineGrainedPasswordPolicySubject -Identity "Presidential Policy"
 PS C:\> Get-ADFineGrainedPasswordPolicy -Identity "Presidential Policy" | Format-List *
 ~~~
 
-`Get-ADUserResultantPasswordPolicy` 返回的是域控制器根据用户直接关联、组关联、Precedence 和对象 GUID 计算出的有效策略。它比仅检查某个组的 `msDS-PSOApplied` 更可靠，因为用户可能通过多个组关联 PSO，也可能存在直接应用于用户的例外策略。
+`Get-ADUserResultantPasswordPolicy` 返回的是域控制器根据用户的直接关联、组关联、优先级和对象 GUID 计算出的有效策略。它比只检查某个组的 `msDS-PSOApplied` 更可靠，因为用户可能通过多个组关联 PSO，也可能存在直接应用于用户的例外策略。
 
 参考：[Microsoft：Configure Fine-Grained Password Policies](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/adac/fine-grained-password-policies)、[New-ADFineGrainedPasswordPolicy](https://learn.microsoft.com/en-us/powershell/module/activedirectory/new-adfinegrainedpasswordpolicy)、[Get-ADUserResultantPasswordPolicy](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-aduserresultantpasswordpolicy)。
 
-### 12.5. 委派 PSO 的管理权限
-
-在规划细粒度密码策略实施时，您很可能需要做出的一项决定是：由谁管理密码设置对象（ Password Settings Object ，PSO）。根据组织情况的不同，这项职责很可能落到几个不同的团队或工具手中。一种可能是由 Active Directory 团队管理 PSO，那样的话本节内容就有些不相关了。另一种可能是 PSO 由信息安全团队控制。第三种可能是 PSO 由身份管理/配置系统间接管理。
-
-如果由 Active Directory 团队端到端地拥有 PSO，那么您很可能无需执行任何安全权限委派即可完成 PSO 的管理。如果由信息安全组之类的独立团队控制 PSO，那么您需要委派必要的权限。在这种情况下，处理委派的方式通常有以下三种：
-
-- **仅委派 PSO 应用组的成员管理权限**
-
-  在此场景中，所有 PSO 都通过全局安全组关联用户，不为个别用户设置直接关联。信息安全团队只负责管理这些 PSO 应用组的成员身份；如果需要创建新的 PSO 或修改现有 PSO 的设置，则必须联系 Active Directory 团队。这种模式形成了职责分离和相互制衡，有助于控制 PSO 数量及策略内容的变更。
-
-- **委派修改 PSO 和管理 PSO 应用组成员身份的权限**
-
-  在这种模式下，信息安全团队可以修改现有 PSO 的设置，并管理 PSO 应用组的成员身份，从而控制策略内容及其适用范围。如果确实需要为少数用户设置直接关联的 PSO，也可以将相应的用户对象管理权限纳入委派范围。创建新 PSO 的权限仍由 Active Directory 团队保留，因此仍然存在对 PSO 数量增长的制衡。
-
-- **委派创建和修改 PSO，以及管理 PSO 应用组成员身份的权限**
-
-这里我们将前一个模型再推进一步，把修改和新建密码设置对象( Password Settings Object ,PSO )的权限委派给信息安全团队。如果你需要频繁创建 PSO，这或许是最理想的途径。但请记住，这种做法去掉了其他方案中的相互制衡机制，因此 PSO 的数量可能会无限制地增长。
-
-如果使用身份管理系统（Identity Management System）或预配工具（Provisioning Tool）管理 PSO，就需要向该工具运行所用的服务账户授予维护 PSO 关联关系所需的权限。具体可以是允许该账户修改 PSO 的 `msDS-PSOAppliesTo` 属性，和/或管理各 PSO 对应的全局安全组成员身份。应遵循最小权限原则，只委派自动化流程实际需要的对象和属性权限。
-
-> **注意**：有关实施 Active Directory 权限和委派的详细信息,请参阅第 16 章。
 
 #### 补充原理：密码期限、账户锁定及认证状态
 
-策略描述系统在特定条件下应采取什么行为，账户属性则记录相应状态。二者不是同一个数据集合。理解账户能否进行新的认证时，需要综合有效密码策略、账户属性、身份验证协议和当前 DC 的状态。
+密码策略描述 AD DS 在特定条件下应如何处理密码和账户锁定；账户属性则记录相关的配置和运行状态。判断一次新的域身份验证能否成功，不能只看用户输入的密码，还要结合该用户最终适用的密码策略、账户属性、身份验证协议，以及实际处理请求的域控制器（DC）。
 
-| 属性 | 所表示的内容 |
+| 属性 | 含义 |
 | --- | --- |
-| pwdLastSet | 最近设置密码的时间；0 具有要求在适用的下次登录时更改密码的特殊语义 |
-| msDS-UserPasswordExpiryTimeComputed | DC 根据密码设置时间、有效最大期限及账户例外计算的过期时间 |
-| userAccountControl | 账户类型、禁用、密码不过期等配置位 |
-| msDS-User-Account-Control-Computed | DC 计算得到的锁定、密码过期等状态位 |
-| badPwdCount | DC 本地维护的失败密码计数 |
-| badPasswordTime | DC 本地维护的最近错误密码时间 |
-| lockoutTime | 账户锁定时间；实际锁定状态还需结合有效持续时间计算 |
-| accountExpires | 账户本身的到期时间，与密码过期不同 |
+| `pwdLastSet` | 最近一次设置密码的时间；值为 `0` 表示用户必须在下次登录时更改密码 |
+| `msDS-UserPasswordExpiryTimeComputed` | DC 构造的密码过期时间；值为 `0` 表示必须更改密码，`0x7FFFFFFFFFFFFFFF` 表示在适用规则下不会过期 |
+| `userAccountControl` | 持久保存的账户配置标志，例如账户禁用、账户类型和密码永不过期 |
+| `msDS-User-Account-Control-Computed` | DC 构造的状态标志，例如 `UF_LOCKOUT` 和 `UF_PASSWORD_EXPIRED`；这些计算位不会作为普通配置位持久保存 |
+| `badPwdCount` | 当前 DC 记录的错误密码尝试计数；不复制到其他 DC |
+| `badPasswordTime` | 当前 DC 记录的最近一次错误密码时间；不复制到其他 DC |
+| `lockoutTime` | 账户锁定时记录的时间；属性更新会触发紧急复制，但当前是否仍处于锁定状态还要结合有效锁定持续时间判断 |
+| `accountExpires` | 账户到期时间；与密码到期时间是不同的条件 |
 
-原始 LDAP 时间值可能使用 64 位 FILETIME 或相对时间间隔表示，管理工具通常转换为日期或易读的 TimeSpan。不能将所有字段中的 0 当成相同状态，也不能把相对时间间隔当成 Unix 时间戳。
+这些属性中的时间戳通常以 64 位 FILETIME 表示；PSO 中的密码期限、锁定持续时间和观察窗口则以相对时间间隔表示。管理工具通常会将它们转换为日期或易读的 TimeSpan。不能将所有字段中的 `0` 视为相同含义，也不能把相对时间间隔当成 Unix 时间戳。
 
-账户锁定策略包含阈值、失败计数观察窗口与锁定持续时间。这三项解决不同问题：失败计数是否达到触发条件、何时重置计数、账户进入锁定后如何解除。常规配置中，阈值为 0 表示不按该机制触发锁定；持续时间为 0 则表示已锁定账户需要管理员解除。对于启用锁定的适用普通用户，还应满足对应参数之间的约束。
+`msDS-UserPasswordExpiryTimeComputed` 是由 DC 构造的属性。若 `pwdLastSet` 未设置或为 `0`，该属性返回 `0`；若账户启用了密码永不过期、要求智能卡登录，或属于适用规则排除的信任账户，或者有效最大密码期限表示永不过期，则返回 `0x7FFFFFFFFFFFFFFF`。其他情况下，DC 根据 `pwdLastSet` 与有效最大密码期限计算密码过期时间。因此，不能只根据密码上次设置时间推断密码何时过期，还要考虑最终适用的 PSO 或域默认策略，以及账户标志。
 
-badPwdCount 和 badPasswordTime 是各 DC 独立维护的非复制属性。不同 DC 上的值可以不同，不能把一个 DC 的本地计数视为全域实时计数。lockoutTime 属于可复制的账户状态，PDC Emulator 在错误密码验证与账户锁定处理中承担特定职责。因为锁定持续时间可能已经结束，lockoutTime 非零也不一定表示当前仍处于锁定；应检查有效锁定状态、有关 DC 的认证记录及复制状态。
+`msDS-User-Account-Control-Computed` 同样是构造属性。其中的 `UF_LOCKOUT` 和 `UF_PASSWORD_EXPIRED` 等状态位由 DC 根据账户属性、有效策略和当前时间计算得出。例如，`UF_LOCKOUT` 并不是简单地检查 `lockoutTime` 是否非零，而是还要考虑有效锁定持续时间是否已经结束；`UF_PASSWORD_EXPIRED` 则需要结合 `pwdLastSet`、有效最大密码期限和相关账户标志判断。
 
-密码过期、账户到期、账户被禁用与账户被锁定是不同条件。即使用户提供正确密码，也可能因某项状态或其他登录限制无法完成新的认证。相反，已经建立的 Windows 登录会话、服务安全上下文和 Kerberos 票据拥有各自的生命周期，密码修改或账户状态变化不会立即重写所有现有令牌，也不保证立刻终止每一个已经建立的应用连接。
+账户锁定策略由三个相互关联的参数组成：`msDS-LockoutThreshold` 决定达到多少次失败登录后触发锁定；`msDS-LockoutObservationWindow` 决定失败计数的观察窗口；`msDS-LockoutDuration` 决定账户被锁定后保持锁定的时间。阈值为 `0` 时，不会按该策略触发账户锁定；锁定持续时间为 `0` 时，已锁定账户需要管理员手动解除。当锁定阈值大于零时，锁定持续时间必须大于或等于失败计数观察窗口。观察窗口和锁定持续时间解决的是不同问题，不能混为一谈。
 
-参考：[Microsoft：User Security Attributes](https://learn.microsoft.com/en-us/windows/win32/ad/security-properties)、[MS-ADTS：msDS-User-Account-Control-Computed](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/b80798ae-1f8c-4d30-9d80-a1f3281e96e2)、[msDS-UserPasswordExpiryTimeComputed](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f9e9b7e2-c7ac-4db6-ba38-71d9696981e9)、[Account lockout duration](https://learn.microsoft.com/windows/security/threat-protection/security-policy-settings/account-lockout-duration)。
+`badPwdCount` 和 `badPasswordTime` 是非复制属性，由每台 DC 分别维护。`badPwdCount` 为 `0` 时，Microsoft 文档将其定义为该值未知；不能仅凭某台 DC 返回 `0` 就断定域内没有失败登录记录。如果要汇总域内的错误密码尝试次数，需要逐台查询域内 DC 并汇总各自的计数；如果要确定最近一次错误密码时间，则应逐台查询并取最大的 `badPasswordTime` 值。因此，单台 DC 上的计数不能代表整个域的实时总量。
 
+`lockoutTime` 是可复制的账户状态属性，其更新属于 AD DS 的紧急复制范围。PDC Emulator 会优先接收域内其他 DC 上发生的密码更改；当某台 DC 因密码不匹配而拒绝登录时，会向 PDC Emulator 核对最新的密码信息，账户锁定也由 PDC Emulator 处理。紧急复制仍然需要传播时间，不能将其理解为所有 DC 在同一瞬间完成更新。由于锁定持续时间可能已经结束，`lockoutTime` 非零也不一定表示账户此刻仍处于锁定状态；应结合有效锁定状态、相关 DC 的认证记录和复制状态进行判断。
+
+密码过期、账户到期、账户被禁用和账户被锁定是彼此独立的状态。即使用户提供了正确密码，也可能因为其中某项限制或其他身份验证条件而无法完成新的认证。反过来，账户状态发生变化也不一定会立即终止已经建立的会话：Windows 登录会话、访问令牌、服务安全上下文、Kerberos 票据和应用连接都有各自的生命周期。密码修改、账户禁用或账户锁定不会自动重写所有已签发的令牌和票据，也不保证立即断开每一个已经建立的连接。
+
+参考：[Microsoft：User Security Attributes](https://learn.microsoft.com/en-us/windows/win32/ad/security-properties)、[MS-ADTS：msDS-User-Account-Control-Computed](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/b80798ae-1f8c-4d30-9d80-a1f3281e96e2)、[MS-ADTS：msDS-UserPasswordExpiryTimeComputed](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f9e9b7e2-c7ac-4db6-ba38-71d9696981e9)、[MS-ADTS：Urgent Replication](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/2613d001-9c92-4190-8493-70748d33c2c0)、[Microsoft：PDC Emulator FSMO Role](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-fsmo-roles)、[Microsoft：Account lockout duration](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/account-lockout-duration)。
+### 12.5. 委派 PSO 的管理权限
+
+规划 FGPP 时，需要明确由哪个团队或系统负责创建、配置和关联 PSO。常见的责任主体包括 Active Directory 管理团队、信息安全团队，以及负责账户预配的身份管理系统。
+
+如果由 Active Directory 团队全权管理 PSO，通常无需额外委派相关权限。如果由其他团队或自动化系统承担部分管理职责，则应根据其实际工作范围授予必要权限。常见的委派方式包括：
+
+- **仅委派 PSO 应用组的成员管理权限**
+
+  在这种模式下，所有 PSO 都通过全局安全组关联用户，不为个别用户设置直接关联。信息安全团队只负责管理这些 PSO 应用组的成员身份；如果需要创建新的 PSO 或修改现有 PSO 的设置，则必须联系 Active Directory 团队。这种方式形成职责分离和相互制衡，有助于控制 PSO 数量及策略内容的变更。
+
+- **委派修改现有 PSO 和管理 PSO 应用组成员身份的权限**
+
+  在这种模式下，信息安全团队可以修改现有 PSO 的设置，并管理 PSO 应用组的成员身份，从而控制策略内容及其适用范围。如果需要将 PSO 直接关联到个别用户，委派权限时还应明确包含在相应 PSO 对象上维护 `msDS-PSOAppliesTo` 属性的权限。该操作不要求授予对用户对象的通用管理权限。创建新 PSO 的权限仍由 Active Directory 团队保留，因此可以继续控制 PSO 数量的增长。
+
+- **委派创建和修改 PSO，以及管理 PSO 应用组成员身份的权限**
+
+  这种模式进一步将创建和修改 PSO 的权限交给信息安全团队。如果组织需要频繁调整策略或创建新的 PSO，这种方式可以减少跨团队协调成本。但它也削弱了对 PSO 数量和策略内容的集中制衡，因此必须建立明确的命名、优先级、适用范围和变更审查规则，避免 PSO 无序增长。
+
+如果使用身份管理系统（Identity Management System）或预配工具（Provisioning Tool）管理 PSO，应向该工具运行所用的服务账户授予维护关联关系所需的权限。具体而言，可以按实际流程授予其修改 PSO 的 `msDS-PSOAppliesTo` 属性，和/或管理相应全局安全组成员身份的权限。应遵循最小权限原则，只委派自动化流程实际需要的对象和属性权限，不要因此授予不必要的域管理权限。
+
+> **注意**：有关 Active Directory 权限和委派的详细信息，请参阅第 16 章。
 ### 12.6. 小结
 
-细粒度密码策略( Fine-Grained Password Policy ,FGPP)是一项重要且期盼已久的功能。FGPP 允许管理员定义密码设置对象( Password Settings Object ,PSO),并将不同的密码策略与账户锁定策略应用于域中的不同用户集合。PSO 既可应用于用户所属的全局安全组( Global Security Group ),也可直接应用于用户。
+细粒度密码策略（Fine-Grained Password Policies，FGPP）允许管理员通过密码设置对象（Password Settings Object，PSO），在同一个域内为不同用户群体设置不同的密码和账户锁定策略。PSO 可以直接关联到用户，也可以关联到全局安全组。当多个 PSO 可能适用于同一用户时，域控制器会先根据直接关联或组关联确定候选集合，再按优先级和 `objectGUID` 选择唯一的有效 PSO；不同 PSO 的设置不会逐项合并。如果没有适用的 PSO，则使用域默认密码和账户锁定策略。
 
-管理 PSO 可通过 Active Directory 管理中心（ADAC）或 ActiveDirectory PowerShell 模块实现。对于现代 Windows Server 环境，优先使用受支持的原生管理工具，以便将策略创建、关联、查询和变更审计纳入统一的管理流程。
-
-由于 PSO 在 Active Directory 中的实现方式,你需要结合本组织的实际情况,考虑这些 PSO 的管理与委派模型。将 PSO 应用于组,可为委派此项职责提供更大的灵活性。
+可以通过 Active Directory 管理中心（ADAC）或 Active Directory PowerShell 模块创建和管理 PSO，并使用 `Get-ADUserResultantPasswordPolicy` 查询用户最终适用的策略。规划 FGPP 时，还应明确 PSO 的管理责任、关联关系和权限委派边界，避免不必要地增加 PSO 数量或授予过宽的目录权限。
 
 ---
 
