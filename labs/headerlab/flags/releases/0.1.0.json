@@ -1,0 +1,12 @@
+{
+  "version": "0.1.0",
+  "lab": "headerlab",
+  "flags": {
+    "web_host_reset": "TTP{headerlab_host_reset_0_1_0}",
+    "xff_audit": "TTP{headerlab_xff_audit_0_1_0}",
+    "cors_origin": "TTP{headerlab_cors_origin_0_1_0}",
+    "audit_ua": "TTP{headerlab_audit_ua_0_1_0}",
+    "cache_host": "TTP{headerlab_cache_host_0_1_0}",
+    "method_override": "TTP{headerlab_method_override_0_1_0}"
+  }
+}
