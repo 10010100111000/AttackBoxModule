@@ -17,7 +17,7 @@
 - 玩家可见正文、Summary、Quiz、Hint、入口披露和内容质量：docs/CHALLENGE_AUTHORING.md
 - Challenge YAML/Quiz 解析格式：docs/CHALLENGE_AUTHORING_STANDARD.md
 - 分类和 Tag：docs/CHALLENGE_TAXONOMY.md
-- Writeup：docs/LAB_WRITEUP_STANDARD.md
+- Writeup：不作为 Lab/Challenge 的默认交付项；只有用户明确要求时才编写。
 - 平台实际支持的 Markdown 字段：AttackBox content authoring 与 AttackBox 当前解析器/测试。
 
 冲突处理：用户本轮明确要求 > 平台实际解析器和发布行为 > 本文件 > Lab Production Playbook > 各专项规范 > 历史计划/报告。发现影响正确性、数据安全、漏洞真实性或发布的冲突时，先核实，不猜测。
@@ -44,4 +44,4 @@
 
 ## 完成定义
 
-Lab 只有在最终 PR 提交上完成真实业务、数据库初始数据、权限边界、容器启动/重启、Flag/Manifest/Quiz 一致性、玩家侧 E2E、Challenge 与 Writeup、必要的浏览器体验和发布产物核对后，才能声明完成。任何未验证项必须明确列出；不得以缩小测试范围、删业务、放宽断言或补造测试数据来制造 PASS。
+Lab 只有在最终 PR 提交上完成真实业务、数据库初始数据、权限边界、容器启动/重启、Flag/Manifest/Quiz 一致性、玩家侧 E2E、Challenge 内容、必要的浏览器体验和发布产物核对后，才能声明完成。任何未验证项必须明确列出；不得以缩小测试范围、删业务、放宽断言或补造测试数据来制造 PASS。
