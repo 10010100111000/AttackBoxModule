@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>合作伙伴支持门户</title><link rel="stylesheet" href="/assets/style.css"></head>
+<body><header class="topbar"><a class="brand" href="/">Northstar Support <span>合作伙伴服务</span></a><nav><a href="/">服务首页</a><a href="#requests">支持请求</a></nav></header>
+<main class="container"><section class="hero"><div><p class="eyebrow">PARTNER PORTAL</p><h1>合作伙伴支持中心</h1><p class="lead">在此查看与 HeaderLab 团队共享的集成状态和支持信息。</p></div><div class="card"><h2>集成状态</h2><p>HeaderLab 员工资料同步：待确认</p><p class="muted">此页面来自独立的合作伙伴子域。</p></div></section>
+<section class="card" id="requests"><p class="eyebrow">ACCOUNT INTEGRATION</p><h2>员工资料同步状态</h2><p class="muted">门户正在加载当前员工可访问的集成资料。</p><pre id="result">正在获取状态…</pre></section></main>
+<script>
+fetch("http://headerlab.test/api/profile/private-note",{credentials:"include"})
+  .then(r=>r.json()).then(data=>{document.getElementById("result").textContent=JSON.stringify(data,null,2);})
+  .catch(()=>{document.getElementById("result").textContent="无法获取集成状态。";});
+</script></body></html>
