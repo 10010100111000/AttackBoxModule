@@ -18,7 +18,7 @@ qtc.set_password(os.environ["OOUCH_AUTH_ADMIN_PASSWORD"])
 qtc.save()
 
 profile, _ = Profile.objects.get_or_create(user=qtc)
-profile.ssh_host = "consumer.oouch.trytopwn.test"
+profile.ssh_host = "consumer.oouch.test"
 profile.ssh_username = "qtc"
 with open(os.environ["OOUCH_QTC_SSH_PRIVATE_KEY"], "r") as key_file:
     profile.ssh_private_key = key_file.read()
@@ -37,8 +37,8 @@ Application.objects.get_or_create(
         "client_type": Application.CLIENT_CONFIDENTIAL,
         "authorization_grant_type": Application.GRANT_AUTHORIZATION_CODE,
         "redirect_uris": (
-            "http://consumer.oouch.trytopwn.test:5000/oauth/connect/token\n"
-            "http://consumer.oouch.trytopwn.test:5000/oauth/login/token"
+            "http://consumer.oouch.test:5000/oauth/connect/token\n"
+            "http://consumer.oouch.test:5000/oauth/login/token"
         ),
     },
 )
