@@ -2454,7 +2454,7 @@ SMTP 站点链接（原书也称 SMTP Connector）使用 ISM-SMTP 传输，允�
 
 SMTP 复制消息使用证书进行签名和加密。每台参与复制的域控制器都必须在本地拥有唯一的 X.509 证书及其私钥，并且证书必须由参与复制的 DC 共同信任的根 CA 签发。证书类型必须是 **Domain Controller Replication** 或 **Directory Email Replication**。如果组织部署了企业证书颁发机构，并已发布相应证书模板及配置自动注册，则可以通过证书自动注册获取证书。否则，应按照证书要求从受信任的 CA 申请并安装。参见 [Microsoft Open Specifications：[MS-SRPL] Certificate Formats](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-srpl/b35a98df-3a5e-43e0-9cdb-d35eb927e80c)。
 
-> **注意**：SMTP 不是通用的目录复制传输机制，只能承载 DRS 协议规定的部分消息。它可以用于复制配置命名上下文、架构命名上下文和应用程序目录分区；对于域命名上下文，只支持有限的部分副本复制场景，例如在该域的可写 DC 与全局编录（Global Catalog，GC）之间，或两个 GC 之间复制相应数据。它不能用于同一站点内的 DC 复制，也不能用于两个该域的完整主副本（可写 DC）之间的域分区复制。因此，普通域分区复制仍必须使用 RPC over IP。具体适用条件参见 [Microsoft Open Specifications：[MS-SRPL] Applicability Statement](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-srpl/9b72f83c-5674-4552-99a0-01381ce69fe9) 和 [Creating a Site Link Design](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/creating-a-site-link-design)。
+> **注意**：SMTP 不是通用的目录复制传输机制，只能承载 DRS 协议规定的部分消息。它可以用于复制配置命名上下文、架构命名上下文和应用程序目录分区；对于域命名上下文，只支持有限的部分副本复制场景，例如在该域的可写 DC 与全局编录（Global Catalog，GC）之间，或两个 GC 之间复制相应数据。它不能用于同一站点内的 DC 复制，也不能用于两个都持有该域完整可写副本的 DC 之间的域分区复制。因此，普通域分区复制仍必须使用 RPC over IP。具体适用条件参见 [Microsoft Open Specifications：[MS-SRPL] Applicability Statement](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-srpl/9b72f83c-5674-4552-99a0-01381ce69fe9) 和 [Creating a Site Link Design](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/creating-a-site-link-design)。
 
 ##### ISTG 何时介入
 
@@ -2547,7 +2547,7 @@ KCC 的拓扑计算周期、站点内变更通知延迟、站点间复制间隔�
 
 当站点中没有域控制器时，自动站点覆盖（Automatic Site Coverage）十分重要，因为该站点中的客户端仍然需要进行身份验证并访问 Active Directory。默认情况下，域控制器可以为其他没有同域 DC 或同林 GC 的站点注册站点专用的 DC Locator DNS SRV 记录。某些分支机构拓扑可能需要限制这种覆盖行为，避免分支机构 DC 被自动选为其他站点的服务端点。
 
-Windows Server 2008 及更高版本继续支持自动站点覆盖；通常无需沿用 Windows Server 2003 分支机构指南中的旧式配置步骤，但在有特殊拓扑要求时仍可通过 Netlogon 的 `AutoSiteCoverage`、`SiteCoverage` 等设置调整行为。参见 [Microsoft Learn：ADMX_Netlogon—AutoSiteCoverage](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-netlogon) 和 [MS-ADTS：DNSRegistrationSettings](https://learn.microsoft.com/en-us/openspecs/windows_protocols/MS-ADTS/76bc11f0-8bc2-4d6c-a643-328f479aae1b)。
+Windows Server 2008 R2 及更高版本继续支持自动站点覆盖；通常无需沿用 Windows Server 2003 分支机构指南中的旧式配置步骤，但在有特殊拓扑要求时仍可通过 Netlogon 的 `AutoSiteCoverage`、`SiteCoverage` 等设置调整行为。需要注意，RODC 默认只为其所在站点注册站点专用 DNS SRV 记录，不会像可写 DC 那样自动覆盖其他站点；如果确实需要额外覆盖，应单独规划并验证相应配置。参见 [Microsoft Learn：ADMX_Netlogon—AutoSiteCoverage](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-netlogon)、[MS-ADTS：DNSRegistrationSettings](https://learn.microsoft.com/en-us/openspecs/windows_protocols/MS-ADTS/76bc11f0-8bc2-4d6c-a643-328f479aae1b) 和 [Optimize domain controller location](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/optimize-dc-location-global-catalog)。
 
 > **注意**：你可以通过修改注册表值，手动将域控制器( Domain Controller ,DC)配置为服务多个站点( Site )。为此，请在将覆盖多个站点的服务器上编辑注册表，并在 `HKLM\SYSTEM\CurrentControlSet\Services\Netlogon\Parameters` 项下添加一个名为 `SiteCoverage` 的 `REG_MULTI_SZ` 值。将要让该服务器覆盖的站点名称添加到此值中。
 
@@ -2728,7 +2728,7 @@ Fabrikam 在整个企业中部署了大量可感知 Active Directory 的应用�
 
 ### 14.4. 其他资源
 
-Microsoft 曾发布《Windows Server 2003 Active Directory Branch Office Guide》，用于指导拥有大量 WAN 站点、且需要在各站点部署 Active Directory 本地副本的组织规划分支机构环境。例如，大型零售连锁企业可能设有一个总部和数百家门店，所有门店都连接到同一个林。该指南包含当时针对 DC、复制拓扑和分支机构运维的设计经验，可作为理解历史架构的参考；但其中的操作步骤、工具和 Windows Server 2003 特定建议不能直接套用到现代 AD DS 环境。历史下载入口：[Windows Server 2003 Active Directory Branch Office Guide](https://www.microsoft.com/download/details.aspx?id=5838)。现代部署应优先参考 Microsoft 当前的 [Creating a Site Link Design](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/creating-a-site-link-design) 和 [Determining the Cost](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/determining-the-cost)。
+Microsoft 曾发布《Windows Server 2003 Active Directory Branch Office Guide》，用于指导拥有大量 WAN 站点、且需要在各站点部署 Active Directory 本地副本的组织规划分支机构环境。例如，大型零售连锁企业可能设有一个总部和数百家门店，所有门店都连接到同一个林。该指南包含当时针对 DC、复制拓扑和分支机构运维的设计经验，可作为理解历史架构的参考；但其中的操作步骤、工具和 Windows Server 2003 特定建议不能直接套用到现代 AD DS 环境。该指南属于历史资料，原 Microsoft Download Center 下载入口可能已归档。现代部署应优先参考 Microsoft 当前的 [Creating a Site Link Design](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/creating-a-site-link-design) 和 [Determining the Cost](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/determining-the-cost)。
 
 ### 14.5. 总结
 
