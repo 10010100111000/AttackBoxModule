@@ -18,10 +18,10 @@ lab: bashed
 通过网站实际提供的功能取得 Web 服务账户的命令执行权限，并提交 User Flag。
 
 ~~~quiz
-title: Developer Console
+title: 开发工具的运行账户
 kind: flag
 prompt: |
-  发现并调查开发工具的实际执行能力，取得 Web 服务账户的命令执行权限并提交 Flag。
+  请提交运行网站开发工具的 Web 服务账户持有的完整 User Flag。
 answer: "TTP{wwbukzq7xisxgmmf}"
 match: trim
 hint: 不要只检查首页链接；留意 Web 服务器上未公开链接的开发资源。

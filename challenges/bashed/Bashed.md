@@ -20,20 +20,20 @@ lab: bashed
 2. 调查该账户可用的系统权限与后台维护任务，取得 root 权限并提交 Root Flag。
 
 ~~~quiz
-title: 获取用户权限 (User Flag)
+title: 开发工具的运行账户
 kind: flag
 prompt: |
-  从公开网站开始侦察，发现开发团队留下的工具并取得 Web 服务账户的执行权限，提交 User Flag。
+  请提交运行网站开发工具的 Web 服务账户持有的完整 User Flag。
 answer: "TTP{wwbukzq7xisxgmmf}"
 match: trim
 hint: 检查未被首页直接链接的开发资源，以及它们提供的交互能力。
 ~~~
 
 ~~~quiz
-title: 系统特权提升 (Root Flag)
+title: 网站服务器的系统管理员
 kind: flag
 prompt: |
-  从 Web 服务账户继续调查系统账户、脚本目录和后台任务，取得 root 权限并提交 Root Flag。
+  请提交 Bashed 主机系统管理员持有的完整 Root Flag。
 answer: "TTP{paki4ivaoqs5rej6}"
 match: trim
 hint: 留意由高权限账户定期执行的脚本，以及低权限账户能否修改这些脚本。
