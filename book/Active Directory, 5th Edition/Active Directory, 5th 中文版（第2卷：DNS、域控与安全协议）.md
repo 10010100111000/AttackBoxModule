@@ -832,13 +832,12 @@ SYSVOL 保存组策略模板（GPT）、登录脚本及其他需要在域控制�
 Install-WindowsFeature -Name AD-Domain-Services -IncludeManagementTools
 ```
 
-随后使用 `Install-ADDSDomainController` 将服务器提升为目标域中的额外 DC。下面的示例先收集域管理员凭据和 DSRM 密码，再执行可选的先决条件预检，最后运行实际提升命令：
+随后使用 `Install-ADDSDomainController` 将服务器提升为目标域中的额外 DC。下面的示例先收集域管理员凭据和 DSRM 密码，再运行可选的先决条件预检：
 
 ```powershell
 $Credential = Get-Credential
 $DSRMPassword = Read-Host "Enter the DSRM password" -AsSecureString
 
-# 可选：在正式提升前单独检查先决条件
 Test-ADDSDomainControllerInstallation `
     -DomainName "cohovines.com" `
     -Credential $Credential `
@@ -850,8 +849,11 @@ Test-ADDSDomainControllerInstallation `
     -LogPath "C:\Windows\NTDS" `
     -SysvolPath "C:\Windows\SYSVOL" `
     -SafeModeAdministratorPassword $DSRMPassword
+```
 
-# 预检通过后执行提升
+只有在预检通过并确认目标站点 `Paris` 已存在、DNS 解析和网络连接正常后，才运行实际提升命令：
+
+```powershell
 Install-ADDSDomainController `
     -DomainName "cohovines.com" `
     -Credential $Credential `
@@ -865,7 +867,7 @@ Install-ADDSDomainController `
     -SafeModeAdministratorPassword $DSRMPassword
 ```
 
-执行前应确认目标站点 `Paris` 已存在、DNS 解析和网络连接正常，并确认当前账户具有提升权限。`Install-ADDSDomainController` 本身也会自动执行先决条件检查，因此单独运行 `Test-ADDSDomainControllerInstallation` 是可选步骤。预检成功并不代表部署后无需验证；提升完成后仍应检查 DNS 注册、SYSVOL/NETLOGON 共享、复制状态和事件日志。默认情况下，提升成功后服务器会重新启动；不要为了自动化而随意关闭这一行为。DSRM 密码应通过安全方式输入或从受保护的秘密管理系统读取，不要以明文写入脚本。参见 [Microsoft Learn：Test-ADDSDomainControllerInstallation](https://learn.microsoft.com/en-us/powershell/module/addsdeployment/test-addsdomaincontrollerinstallation) 和 [Install-ADDSDomainController](https://learn.microsoft.com/en-us/powershell/module/addsdeployment/install-addsdomaincontroller)。
+`Install-ADDSDomainController` 本身也会自动执行先决条件检查，因此单独运行 `Test-ADDSDomainControllerInstallation` 是可选步骤。预检成功并不代表部署后无需验证；提升完成后仍应检查 DNS 注册、SYSVOL/NETLOGON 共享、复制状态和事件日志。默认情况下，提升成功后服务器会重新启动；不要为了自动化而随意关闭这一行为。DSRM 密码应通过安全方式输入或从受保护的秘密管理系统读取，不要以明文写入脚本。参见 [Microsoft Learn：Test-ADDSDomainControllerInstallation](https://learn.microsoft.com/en-us/powershell/module/addsdeployment/test-addsdomaincontrollerinstallation) 和 [Install-ADDSDomainController](https://learn.microsoft.com/en-us/powershell/module/addsdeployment/install-addsdomaincontroller)。
 
 若需使用 PowerShell 降级域控制器，可以运行 `Uninstall-ADDSDomainController`。交互式执行时，cmdlet 会提示设置降级后本地 Administrator 账户的密码。命令使用当前 PowerShell 会话的身份；如果需要使用其他域账户，可显式提供 `-Credential`：
 
@@ -1428,7 +1430,7 @@ RODC 不作为普通密码修改的可写目录端点。用户密码变更或管
 
 先看最常见的场景：用户在工作站上按下 Ctrl-Alt-Delete，然后选择“更改密码”。
 
-运行 Windows Vista 或更高版本，以及 Windows Server 2008 或更高版本的客户端，可以通过 Kerberos 密码更改协议发起密码修改。RODC 收到请求后，会将其转发给可写域控制器，由 RWDC 实际执行密码更改。默认情况下，可写 DC 会通过 Netlogon 将用户密码变更通知 PDC，再由 PDC 和执行变更的 DC 通过 AD 复制向伙伴传播。如果启用了 `AvoidPdcOnWan`，且 PDC 位于其他站点，则密码变更可能不立即通知 PDC，而是通过正常 AD 复制到达。此通知机制针对用户账户；计算机账户的机器密码更改不使用相同的 PDC 通知流程。**不要假定 RODC 会在密码修改完成后立即获得新密码**：RODC 上的密码副本通常要等正常目录复制到达后才更新。在复制收敛前，RODC 可能仍持有旧密码；相关身份验证需要依靠 Hub DC/PDC 的密码冲突处理机制，具体结果取决于网络连通性和密码复制策略。参见 [MS-ADOD：Change User Account Password Against an RODC](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adod/84f88bd0-ba4d-4d27-83ec-5d6149e3390b) 和 [Microsoft：Password change processing and conflict resolution](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/password-change-processing-conflict-resolution-function)。
+运行 Windows Vista 或更高版本，以及 Windows Server 2008 或更高版本的客户端，可以通过 Kerberos 密码更改协议发起密码修改。RODC 收到请求后，会将其转发给可写域控制器，由 RWDC 实际执行密码更改。默认情况下，可写 DC 会通过 Netlogon 将用户密码变更通知 PDC，再由 PDC 和执行变更的 DC 通过 AD 复制向伙伴传播。如果启用了 `AvoidPdcOnWan`，且 PDC 位于其他站点，则密码变更可能不立即通知 PDC，而是通过正常 AD 复制到达。该设置还会影响密码冲突处理：当用户在远端站点使用刚修改的新密码登录，而本地 DC 尚未收到复制更新时，DC 可能不再向远端 PDC 查询，而是直接拒绝本次身份验证。因此，启用它虽然能减少 WAN 通信，也可能延长密码变更后的登录失败窗口。此通知机制针对用户账户；计算机账户的机器密码更改不使用相同的 PDC 通知流程。参见 [Microsoft：Password change processing and conflict resolution](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/password-change-processing-conflict-resolution-function)。**不要假定 RODC 会在密码修改完成后立即获得新密码**：RODC 上的密码副本通常要等正常目录复制到达后才更新。在复制收敛前，RODC 可能仍持有旧密码；相关身份验证需要依靠 Hub DC/PDC 的密码冲突处理机制，具体结果取决于网络连通性和密码复制策略。参见 [MS-ADOD：Change User Account Password Against an RODC](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adod/84f88bd0-ba4d-4d27-83ec-5d6149e3390b) 和 [Microsoft：Password change processing and conflict resolution](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/password-change-processing-conflict-resolution-function)。
 
 如果客户端运行的是 Windows XP 或更早版本，或者 Windows Server 2003 或更早版本，客户端会直接联系可写域控制器更改密码，RODC 不会收到此次密码更改的通知。下一次 RODC 与 RWDC 进行复制时，RODC 会删除该用户密码的本地副本。等用户下次尝试登录时，前面介绍的身份验证流程会再次尝试缓存密码，前提是 PRP 允许缓存。
 
@@ -1458,7 +1460,7 @@ RODC 不作为普通密码修改的可写目录端点。用户密码变更或管
 
 ##### 计算机账户密码更改
 
-计算机账户的机器密码通常通过 Netlogon 安全通道定期更改。如果计算机已经与 RODC 建立了安全通道（这意味着 RODC 已拥有可验证该通道的现有机器密码），RODC 会将 `NetrServerPasswordSet` 或 `NetrServerPasswordSet2` 请求转发给其 Hub RWDC。密码更新成功后，Windows 实现会尝试通过 `replicateSingleObject` 提前将计算机账户对象复制回 RODC；该优化失败时不会撤销已完成的密码更改，后续仍由正常 AD 复制收敛。如果计算机尚未与 RODC 建立安全通道，就不能假设请求会先到达 RODC；客户端可能需要直接联系可写 DC，或先完成账户预暂存与密码预填充。参见 [MS-SAMS：PasswordUpdateForward Request](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/6ac9099e-406d-4cc2-8341-2869fa4ffb2c) 和 [MS-SAMS：产品行为说明](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/8c9b0a00-52f7-43d7-ad0c-724fcec00d98)。
+计算机账户的机器密码通常通过 Netlogon 安全通道定期更改。如果计算机已经与 RODC 建立了安全通道（这意味着 RODC 已拥有可验证该通道的现有机器密码），RODC 会将 `NetrServerPasswordSet` 或 `NetrServerPasswordSet2` 请求转发给其 Hub RWDC。密码更新成功后，如果该计算机账户符合 RODC 的密码复制策略，Windows 实现会尝试通过 `replicateSingleObject` 提前将该对象的秘密属性复制回 RODC；该优化失败时不会撤销已完成的密码更改，后续仍由正常 AD 复制收敛。如果计算机尚未与 RODC 建立安全通道，就不能假设请求会先到达 RODC；客户端可能需要直接联系可写 DC，或先完成账户预暂存与密码预填充。参见 [MS-SAMS：PasswordUpdateForward Request](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/6ac9099e-406d-4cc2-8341-2869fa4ffb2c) 和 [MS-SAMS：产品行为说明](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/8c9b0a00-52f7-43d7-ad0c-724fcec00d98)。
 
 ##### `lastLogonTimestamp` 属性
 
