@@ -461,6 +461,10 @@
     {
       "lab": "zipping",
       "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
+    },
+    {
+      "lab": "cronos",
+      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
     }
   ]
 }
