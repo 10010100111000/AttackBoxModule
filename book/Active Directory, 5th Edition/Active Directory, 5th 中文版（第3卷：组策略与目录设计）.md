@@ -2248,11 +2248,11 @@ Fabrikam 的管理结构按地区划分，每个地理单元作为全球组织�
 
 Trey Research 是 Fabrikam 旗下的一家独立子公司，Fabrikam 希望保留其品牌，并认为它未来可能被剥离。Trey Research 与 Fabrikam 的竞争对手签有合同，因此管理层希望将其目录服务管理与 Fabrikam 主林分开。基于这些要求，Trey Research 继续维护独立林。案例采用双向林信任，但这只是一个设计选择，并非“独立林”必然要求双向信任。如果只需要一个方向的资源访问，应评估单向林信任；无论信任方向如何，都应考虑选择性身份验证、SID 过滤和最小化跨林授权范围。
 
-##### 步骤 2:设计并命名树结构
+##### 步骤 2：设计并命名树结构
 
-Fabrikam 已有现成的 DNS 基础结构,而要针对 *fabrikam.com* 区域改用拆分式 DNS( split-brain DNS )模型,其成本高得令人望而却步。目前,Fabrikam 拥有 *fabrikam.net* 域名,但该命名空间尚未用于任何用途。因此,Fabrikam 决定将其林根域( forest root domain )部署为 *fabrikam.net* ,NetBIOS 名称为 *FABRIKAM* 。
+Fabrikam 已有现成的 DNS 基础设施，而将 *fabrikam.com* 区域改为拆分 DNS（Split DNS）模型的成本过高。Fabrikam 已注册 *fabrikam.net*，且该命名空间尚未用于其他用途，因此决定将林根域命名为 *fabrikam.net*，NetBIOS 名称为 *FABRIKAM*。
 
-林投入运行后,将与 *treyresearch.com* 域建立双向林信任( forest trust )。
+林投入运行后，将根据实际跨林资源访问需求，与 *treyresearch.com* 建立相应方向的林信任。
 
 ##### 第 3 步：设计组织单位( Organizational Unit ,OU)的层次结构
 
