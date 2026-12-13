@@ -1,3 +1,53 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="570" viewBox="0 0 760 570" role="img" aria-labelledby="title desc">
-<title id="title">DACL 检查中的 Remaining Access</title><desc id="desc">遍历适用 ACE，允许项满足相应权限，拒绝项命中未满足权限时失败，剩余掩码清零时通过。</desc><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#52667a"/></marker></defs><rect width="760" height="570" rx="16" fill="#ffffff"/><g font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',Arial,sans-serif"><text x="26" y="34" text-anchor="start" font-size="23" font-weight="700" fill="#182b3d">DACL 检查中的 Remaining Access</text><path d="M26 48H734" stroke="#dce5ed" stroke-width="1.5"/><rect x="216" y="66" width="328" height="55" rx="10" fill="#e8f0f8" stroke="#557ca5" stroke-width="1.6"/><text x="380" y="100.5" text-anchor="middle" font-size="20" font-weight="600" fill="#182b3d">输入待满足的权限掩码</text><path d="M380 121V144" fill="none" stroke="#52667a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/><polygon points="380,144 490,194 380,244 270,194" fill="#ffffff" stroke="#557ca5" stroke-width="1.8"/><text x="380" y="189" text-anchor="middle" font-size="19" font-weight="600" fill="#182b3d">RemainingAccess</text><text x="380" y="213" text-anchor="middle" font-size="19" font-weight="600" fill="#182b3d">为空？</text><path d="M490 194H622V231" fill="none" stroke="#52667a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/><text x="552" y="180" text-anchor="middle" font-size="17" font-weight="500" fill="#52667a">是</text><rect x="524" y="231" width="208" height="64" rx="10" fill="#e5f2ec" stroke="#398267" stroke-width="1.6"/><text x="628" y="257" text-anchor="middle" font-size="20" font-weight="600" fill="#182b3d">成功</text><text x="628" y="283" text-anchor="middle" font-size="18" font-weight="400" fill="#182b3d">DACL 检查通过</text><path d="M380 244V267" fill="none" stroke="#52667a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/><text x="399" y="259" text-anchor="middle" font-size="17" font-weight="500" fill="#52667a">否</text><polygon points="380,267 490,318 380,369 270,318" fill="#ffffff" stroke="#557ca5" stroke-width="1.8"/><text x="380" y="325" text-anchor="middle" font-size="19" font-weight="600" fill="#182b3d">还有适用 ACE？</text><path d="M490 318H622V352" fill="none" stroke="#52667a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/><text x="552" y="305" text-anchor="middle" font-size="17" font-weight="500" fill="#52667a">否</text><rect x="524" y="352" width="208" height="66" rx="10" fill="#fcebec" stroke="#b85a61" stroke-width="1.6"/><text x="628" y="379" text-anchor="middle" font-size="20" font-weight="600" fill="#182b3d">失败</text><text x="628" y="405" text-anchor="middle" font-size="18" font-weight="400" fill="#182b3d">仍有权限未满足</text><path d="M380 369V395" fill="none" stroke="#52667a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/><text x="399" y="385" text-anchor="middle" font-size="17" font-weight="500" fill="#52667a">是</text><rect x="216" y="395" width="328" height="62" rx="10" fill="#e8f0f8" stroke="#557ca5" stroke-width="1.6"/><text x="380" y="420" text-anchor="middle" font-size="20" font-weight="600" fill="#182b3d">按实际顺序处理 ACE</text><text x="380" y="446" text-anchor="middle" font-size="18" font-weight="400" fill="#182b3d">跳过不适用的条目</text><path d="M216 426H120V475" fill="none" stroke="#52667a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/><rect x="28" y="475" width="292" height="68" rx="10" fill="#e5f2ec" stroke="#398267" stroke-width="1.6"/><text x="174" y="503" text-anchor="middle" font-size="19" font-weight="600" fill="#182b3d">允许：移除已满足的权限位</text><text x="174" y="529" text-anchor="middle" font-size="18" font-weight="400" fill="#182b3d">继续检查剩余掩码</text><path d="M544 426H648V475" fill="none" stroke="#52667a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/><rect x="440" y="475" width="292" height="68" rx="10" fill="#fcebec" stroke="#b85a61" stroke-width="1.6"/><text x="586" y="503" text-anchor="middle" font-size="19" font-weight="600" fill="#182b3d">拒绝：命中未满足的权限</text><text x="586" y="529" text-anchor="middle" font-size="18" font-weight="400" fill="#182b3d">检查失败</text><path d="M28 509H14V194H270" fill="none" stroke="#52667a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/><text x="113" y="181" text-anchor="middle" font-size="17" font-weight="500" fill="#52667a">继续</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="560" viewBox="0 0 1400 560" role="img" aria-labelledby="title desc">
+<title id="title">DACL ACE 顺序与 RemainingAccess 的逐步变化</title>
+<desc id="desc">同一个 DACL 包含拒绝 Interns 写入、允许 Readers 读取、允许 Editors 写入。只请求读取时，拒绝 ACE 不命中剩余掩码，后续允许 ACE 满足请求；同时请求读写时，第一条拒绝 ACE 立即拒绝。</desc>
+<defs><marker id="arr" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#52667a"/></marker></defs>
+<rect width="1400" height="560" rx="16" fill="#fff"/>
+<g font-family="'Noto Sans CJK SC','Microsoft YaHei',Arial,sans-serif" fill="#182b3d">
+<text x="28" y="38" font-size="26" font-weight="700">DACL：同一组 ACE，为什么不同请求会得到不同结果？</text>
+<text x="28" y="66" font-size="16" fill="#52667a">Alice 的令牌包含已启用的 Readers 和 Interns；DACL 按从左到右的实际顺序处理。</text>
+<path d="M28 82H1372" stroke="#dce5ed" stroke-width="2"/>
+<rect x="24" y="104" width="1352" height="190" rx="12" fill="#f5faf7" stroke="#c8dfd2" stroke-width="1.5"/>
+<text x="44" y="132" font-size="18" font-weight="700" fill="#28714f">场景 A · 只请求读取文件数据（R）</text>
+<rect x="34" y="158" width="170" height="92" rx="9" fill="#e8f0f8" stroke="#557ca5" stroke-width="1.5"/>
+<text x="119" y="190" text-anchor="middle" font-size="17" font-weight="700">初始请求</text>
+<text x="119" y="220" text-anchor="middle" font-size="19">Remaining = R</text>
+<rect x="245" y="158" width="240" height="92" rx="9" fill="#fff3dc" stroke="#a97730" stroke-width="1.5"/>
+<text x="365" y="187" text-anchor="middle" font-size="17" font-weight="700">ACE 1 · Deny Interns</text>
+<text x="365" y="213" text-anchor="middle" font-size="16">拒绝 W（WriteData）</text>
+<text x="365" y="236" text-anchor="middle" font-size="14" fill="#52667a">W 与 R 不重叠，继续</text>
+<rect x="530" y="158" width="240" height="92" rx="9" fill="#e5f2ec" stroke="#398267" stroke-width="1.5"/>
+<text x="650" y="187" text-anchor="middle" font-size="17" font-weight="700">ACE 2 · Allow Readers</text>
+<text x="650" y="213" text-anchor="middle" font-size="16">允许 R（ReadData）</text>
+<text x="650" y="236" text-anchor="middle" font-size="14" fill="#28714f">移除 R，Remaining = 0</text>
+<rect x="815" y="158" width="210" height="92" rx="9" fill="#f4f6f8" stroke="#b9c9d8" stroke-width="1.5"/>
+<text x="920" y="187" text-anchor="middle" font-size="17" font-weight="700">ACE 3 · Allow Editors</text>
+<text x="920" y="213" text-anchor="middle" font-size="16">允许 W</text>
+<text x="920" y="236" text-anchor="middle" font-size="14" fill="#52667a">请求已满足，不再处理</text>
+<rect x="1070" y="158" width="270" height="92" rx="9" fill="#e5f2ec" stroke="#398267" stroke-width="1.5"/>
+<text x="1205" y="190" text-anchor="middle" font-size="18" font-weight="700">Granted · R</text>
+<text x="1205" y="220" text-anchor="middle" font-size="15">读取请求通过</text>
+<path d="M204 204H245M485 204H530M770 204H815M1025 204H1070" stroke="#52667a" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+<rect x="24" y="316" width="1352" height="190" rx="12" fill="#fff8f7" stroke="#e6caca" stroke-width="1.5"/>
+<text x="44" y="344" font-size="18" font-weight="700" fill="#a33e45">场景 B · 同时请求读取和写入（R | W）</text>
+<rect x="34" y="370" width="170" height="92" rx="9" fill="#e8f0f8" stroke="#557ca5" stroke-width="1.5"/>
+<text x="119" y="402" text-anchor="middle" font-size="17" font-weight="700">初始请求</text>
+<text x="119" y="432" text-anchor="middle" font-size="19">Remaining = R | W</text>
+<rect x="245" y="370" width="240" height="92" rx="9" fill="#fcebec" stroke="#b85a61" stroke-width="1.5"/>
+<text x="365" y="399" text-anchor="middle" font-size="17" font-weight="700">ACE 1 · Deny Interns</text>
+<text x="365" y="425" text-anchor="middle" font-size="16">拒绝 W（WriteData）</text>
+<text x="365" y="448" text-anchor="middle" font-size="14" fill="#a33e45">W 仍未满足，立即拒绝</text>
+<rect x="530" y="370" width="240" height="92" rx="9" fill="#f4f6f8" stroke="#b9c9d8" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="650" y="407" text-anchor="middle" font-size="17" font-weight="700">ACE 2 · 未执行</text>
+<text x="650" y="435" text-anchor="middle" font-size="14" fill="#52667a">后续 Allow 不会运行</text>
+<rect x="815" y="370" width="210" height="92" rx="9" fill="#f4f6f8" stroke="#b9c9d8" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="920" y="407" text-anchor="middle" font-size="17" font-weight="700">ACE 3 · 未执行</text>
+<text x="920" y="435" text-anchor="middle" font-size="14" fill="#52667a">后续 Allow 不会运行</text>
+<rect x="1070" y="370" width="270" height="92" rx="9" fill="#fcebec" stroke="#b85a61" stroke-width="1.5"/>
+<text x="1205" y="402" text-anchor="middle" font-size="18" font-weight="700">Denied</text>
+<text x="1205" y="432" text-anchor="middle" font-size="15">整个读写请求失败</text>
+<path d="M204 416H245M485 416H530M770 416H815M1025 416H1070" stroke="#52667a" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+<rect x="24" y="520" width="1352" height="28" rx="6" fill="#faf8f2" stroke="#e2d8bb"/>
+<text x="700" y="540" text-anchor="middle" font-size="13" fill="#52667a">Deny ACE 只会拒绝尚未满足的请求位；Allow ACE 先满足某位后，后续 Deny 不会追溯撤销。实际 DACL 应遵循规范顺序。</text>
+</g></svg>
