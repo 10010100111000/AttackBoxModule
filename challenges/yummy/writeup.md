@@ -10,7 +10,7 @@ The intended route is cumulative: authenticated file disclosure, JWT signing-key
 
 Create an account, book a reservation and open its calendar reminder. The reminder endpoint creates an ICS file and redirects to the export endpoint. Inspect the second request: the export handler joins the supplied path to a process-global temporary directory without canonicalizing the resulting path.
 
-Use the path traversal in that second request to read the application source. The Web-only Challenge separately grades retrieval of the Web marker; this comprehensive Challenge continues through the full attack path. Re-trigger the reminder before each file read because the export handler removes its temporary directory after handling the request.
+Use the path traversal in that second request to read the application source. The independent Web Challenge covers the Web and MySQL service markers through the HTTP-only path. This comprehensive Challenge follows the same initial attack path but grades only the original User and Root objectives. Re-trigger the reminder before each file read because the export handler removes its temporary directory after handling the request.
 
 The disclosed Flask source reveals an RS256 JWT. Its public modulus contains a deliberately tiny prime factor. Recover the factor, reconstruct the private RSA key and create a correctly signed administrator token. Verify access to the real reservation-management page.
 
@@ -18,7 +18,7 @@ The disclosed Flask source reveals an RS256 JWT. Its public modulus contains a d
 
 The administrator reservation listing concatenates its sort parameter into an ORDER BY clause. The PyMySQL connection enables multi-statement execution, and the database account has the MySQL FILE privilege.
 
-Use the SQL injection to perform a real SELECT ... INTO OUTFILE write in the world-writable scheduled-script directory. The database monitor consumes the status file and executes the newest fixer script as the mysql service account. This establishes execution in the MySQL service account's Linux context; continue from this foothold to the subsequent host-side stages.
+Use the SQL injection to perform a real SELECT ... INTO OUTFILE write in the world-writable scheduled-script directory. The database monitor consumes the status file and executes the newest fixer script as the mysql service account. This establishes execution in the MySQL service account's Linux context. The Web Challenge grades this service-boundary result; the comprehensive Linux Challenge continues from the same foothold into the QA SSH and local privilege-escalation stages.
 
 ## Stage 3 — Scheduled backup, Mercurial history and QA
 

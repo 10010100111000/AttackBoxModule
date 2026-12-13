@@ -41,7 +41,7 @@ Release manifest: flags/releases/0.1.0.json
 | Marker | Storage location | Readable identity | Player-facing use |
 |---|---|---|---|
 | Web | `/opt/app/flags/web.txt` | `www-data` | Graded by the independent Web Challenge |
-| MySQL | `/var/lib/mysql/mysql.txt` | `mysql` | Internal acceptance marker; not a separate graded objective |
+| MySQL | `/var/lib/mysql/mysql.txt` | `mysql` | Graded by the Web Challenge after SQLi-triggered scheduled execution |
 | User | `/home/qa/user.txt` | `qa` | User Flag in the comprehensive Linux Challenge |
 | Root | `/root/root.txt` | `root` | Root Flag in the comprehensive Linux Challenge |
 
@@ -51,14 +51,14 @@ The Web marker is intentionally outside normal HTTP routes and is not served as 
 
 | Challenge | Category | Graded objectives | Required environment |
 |---|---|---|---|
-| `yummy-web` | Web Security | Web Flag from the calendar-export path traversal | HTTP only; no SSH or Linux shell |
+| `yummy-web` | Web Security | Web Flag and MySQL service-execution Flag | HTTP requests and local analysis tools; no SSH or target shell |
 | `yummy` | Linux Privilege Escalation | User Flag and Root Flag | Full attack path from the initial target state |
 
 Both Challenges start independently from the initial state of the same Lab; neither requires the learner to complete the other Challenge first.
 
-The Web Challenge isolates the authenticated calendar-export path traversal so learners can practice the Web security objective without needing Linux knowledge. The comprehensive Challenge follows the original HTB machine objectives: obtain the ordinary Linux user Flag, then obtain the Root Flag. It includes its own Web foothold and subsequent host-side attack path; it does not depend on progress or credentials from the Web Challenge.
+The Web Challenge covers the complete HTTP-driven attack chain: calendar-export Path Traversal, JWT signing-key recovery, administrator SQL injection, MySQL FILE writes and scheduled execution as the mysql service user. Learners do not need SSH access or an interactive Linux shell. The comprehensive Challenge follows the original HTB machine objectives: obtain the ordinary Linux user Flag, then obtain the Root Flag. It includes its own Web foothold and subsequent host-side attack path; it does not depend on progress or credentials from the Web Challenge.
 
-The MySQL marker file remains an implementation-level verification artifact. It is not a separate player-facing Flag objective.
+The Web Challenge grades both the Web file-disclosure result and the MySQL service-execution result. The comprehensive Linux Challenge uses the same initial Web foothold but grades only User and Root Flags.
 
 ## Reconstruction differences and limits
 
