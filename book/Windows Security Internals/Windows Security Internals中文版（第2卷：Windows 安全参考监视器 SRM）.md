@@ -5790,7 +5790,7 @@ SyncRootManagerRegistryUpdateEvent Event       QueryState, ModifyState, ...
 
 即使调用者能通过*XYZ*和*OBJ*的访问检查，由于*QRS*现在通过遍历检查拒绝访问，他们也无法再通过*ABC\QRS\XYZ\OBJ*路径访问*OBJ*。
 
-如果任何父容器拒绝遍历访问，路径查找就会在该处失败，即使目标对象自己的 DACL 允许访问也是如此。这容易让人误以为“没有权限查看父目录，就一定不能访问其子对象”；但遍历权限与列出目录内容是不同的权限。Windows 通过 §SeChangeNotifyPrivilege§ 为常见场景提供了跳过遍历检查的机制，从而减少逐级检查的开销，同时仍然保留对目标对象本身的访问控制。
+如果任何父容器拒绝遍历访问，路径查找就会在该处失败，即使目标对象自己的 DACL 允许访问也是如此。这容易让人误以为“没有权限查看父目录，就一定不能访问其子对象”；但遍历权限与列出目录内容是不同的权限。Windows 通过 `SeChangeNotifyPrivilege` 为常见场景提供了跳过遍历检查的机制，从而减少逐级检查的开销，同时仍然保留对目标对象本身的访问控制。
 
 #### 补充原理：遍历、列目录与访问目标
 
@@ -5802,6 +5802,8 @@ SyncRootManagerRegistryUpdateEvent Event       QueryState, ModifyState, ...
 | `FILE_LIST_DIRECTORY` | 允许列出目录中的条目 |
 | `FILE_READ_DATA` | 对文件而言，允许读取文件数据 |
 
+注意：`FILE_LIST_DIRECTORY` 与 `FILE_READ_DATA` 在访问掩码中使用同一位值，但会根据对象类型解释：目录对象上的该位表示列出目录，文件对象上的该位表示读取文件数据。
+
 `SeChangeNotifyPrivilege` 允许系统跳过适用的遍历访问检查，但不会自动授予 `FILE_LIST_DIRECTORY`、`FILE_READ_DATA` 或写入权限。即使调用者可以穿过一个目录，也不代表它能枚举目录内容；即使能够到达文件，仍须通过文件对象自身的访问检查。
 
 ![遍历检查与 SeChangeNotifyPrivilege](./image/diagrams/traverse-check-flow.svg)
@@ -5810,7 +5812,7 @@ SyncRootManagerRegistryUpdateEvent Event       QueryState, ModifyState, ...
 
 #### SeChangeNotifyPrivilege特权
 
-`SeChangeNotifyPrivilege`（Bypass traverse checking）是一项安全特权。Windows 默认将它授予并启用给普通用户和许多服务账户；启用后，系统会跳过适用的遍历访问检查，使调用者可以穿过自己没有目录遍历权限的父目录。它**不会**授予列出目录内容或读取、写入目标文件的权限。该特权也与接收文件或目录变更通知有关。Microsoft 的用户权利文档重点说明了 NTFS 和注册表路径遍历；本节继续使用 OMNS 目录对象作为实验示例，具体行为仍应结合对应资源管理器理解。
+`SeChangeNotifyPrivilege`（Bypass traverse checking）是一项安全特权。Windows 默认将它授予所有用户并默认启用；具体账户分配仍可能受到本地安全策略或组策略调整。启用后，系统会跳过适用的遍历访问检查，使调用者可以穿过自己没有目录遍历权限的父目录。它**不会**授予列出目录内容或读取、写入目标文件的权限。该特权也与接收文件或目录变更通知有关。Microsoft 的用户权利文档重点说明了 NTFS 和注册表路径遍历；本节继续使用 OMNS 目录对象作为实验示例，具体行为仍应结合对应资源管理器理解。
 
 
 
