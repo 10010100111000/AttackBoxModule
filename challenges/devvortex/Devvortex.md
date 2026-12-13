@@ -3,14 +3,16 @@ category: Web Security
 tags:
   - Authentication Bypass
   - Credential Reuse
-summary: Devvortex 的企业网站看似普通，后台服务却可能暴露了不该公开的信息。请从外部视角评估它的安全边界。
+summary: "客户看到的是项目案例，内容团队负责让它们保持更新。"
 level: medium
 lab: devvortex
 ---
 
-Devvortex 是一家数字服务公司。对外网站展示业务、项目与联系方式，站点内容由内容管理系统维护。你受邀对其对外 Web 服务开展一次黑盒安全评估，目前只掌握目标主机的 IP 地址，没有任何有效账户凭据。
+# 官网运营
 
-请从公开服务开始，检查站点结构、应用行为及其暴露的信息，逐步评估身份验证与服务器端执行边界。
+Devvortex 把服务介绍和客户案例放在官网。内容团队负责更新页面，访客可以通过联系表单咨询项目。
+
+访问入口为 `http://<靶机IP>/`。
 
 ~~~quiz
 title: 识别隐藏虚拟主机
@@ -101,10 +103,10 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 获取 Web Flag
+title: 最终提交 · 网站运行账户
 kind: flag
 prompt: |
-  完成目标 Web 应用的安全评估，取得 Web 服务运行账户的执行上下文，并提交从目标中读取的完整 Flag。
+  提交网站运行账户持有的完整 Flag。
 answer: "TTP{ijxgfqrlht3dvvgu}"
 hint: |
   确认执行上下文后，检查该账户能够访问的目标文件。

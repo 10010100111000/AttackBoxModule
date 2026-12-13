@@ -3,14 +3,14 @@ category: Web Security
 tags:
   - Authentication Bypass
   - Command Injection
-summary: 一次面向 Horizontall 对外服务的黑盒评估，重点确认管理功能是否正确隔离。
+summary: "官网上的项目和客户评价由谁维护？"
 level: easy
 lab: horizontall
 ---
 
-# Horizontall
+# 网站账户
 
-Horizontall 的运维团队委托你检查其公开服务。评估范围仅限提供的目标实例。请从公开业务入口开始，记录外部可访问的功能，并验证管理功能的身份边界。
+Horizontall 在官网展示团队提供的数字服务和客户评价。访客可以浏览项目介绍，联系团队洽谈合作。
 
 ~~~quiz
 title: 识别公开评价数据的来源
@@ -30,13 +30,11 @@ answer: "3.0.0-beta.17.4"
 match: trim
 ~~~
 
-完成本阶段评估后，提交取得的用户级 Flag。
-
 ~~~quiz
-title: 获取 Horizontall 用户账户的 Flag
+title: 最终提交 · 普通用户
 kind: flag
 prompt: |
-  提交本阶段取得的完整用户级 Flag。
+  提交普通用户持有的完整 Flag。
 answer: "TTP{o7hj2vairvcsl52q}"
 match: trim
 ~~~

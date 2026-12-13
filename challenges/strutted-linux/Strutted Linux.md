@@ -4,29 +4,31 @@ tags:
   - Sudo
   - SSH
   - Linux Privesc
-summary: A working foothold is only the beginning. Review the local privilege boundary and establish what the system permits.
+summary: "团队分享预览图的服务由谁维护？"
 level: medium
 lab: strutted
 ---
 
-You have already obtained an ordinary account on the Strutted host. Continue the local security assessment and determine whether the account's permitted administrative operations are safely constrained.
+# 图片服务维护
 
-**Access:** SSH to the same target used by the Strutted Web challenge. Use the ordinary account you recovered during that stage.
+设计团队用 Strutted 交换产品预览图。设计师上传图片后，把生成的链接发给同事，对方就可以直接查看。
+
+访问入口为 `http://strutted.trytopwn.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ~~~quiz
-title: 取得 Strutted 系统管理员的 Flag
+title: 普通用户
 kind: flag
 prompt: |
-  在普通用户立足点上完成本地权限审计，提交系统管理员权限范围内的完整 Flag。
+  提交普通用户持有的完整 Flag。
 answer: "TTP{m2q7r5c4d6p3t7ab}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 取得 Strutted Root Flag
+title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  取得该主机的 root 权限，并提交 root 权限范围内的完整 Flag。
+  提交系统管理员持有的完整 Flag。
 answer: "TTP{n4v6s2h5k7c3p6rd}"
 match: trim
 ~~~

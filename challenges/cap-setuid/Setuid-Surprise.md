@@ -1,34 +1,28 @@
 ---
-summary: 综合复习网络快照 IDOR 与凭据复用，并利用 Python 文件 capability 完成权限边界突破。
+summary: "仪表板上的连接记录来自一台持续运行的监控主机。"
 level: hard
 lab: cap
 ---
 
-# 场景
+# 监控主机
 
-你已经发现网络快照服务存在对象级访问控制问题。现在需要从外部入口开始，对整台主机进行完整安全评估，追踪从 Web 数据泄露到本地权限边界的整个过程。
-
-# 任务
-
-完成从 Web 快照访问到系统最高权限的完整利用链，提交用户 Flag 和 Root Flag。
-
-本题包含两个阶段。第二阶段会重新考察第一阶段的 Web 与凭据发现过程，作为综合复习。
+值班人员用 Cap 查看网络连接。遇到异常时，他们可以保存当时的流量快照，稍后再下载分析。
 
 ```quiz
-title: Root of Trust — User
+title: 普通用户
 kind: flag
 prompt: |
-  从网络快照 IDOR 开始，恢复 FTP 凭据并取得 Nathan 的用户级访问，提交 user Flag。
+  提交普通用户持有的完整 Flag。
 answer: "TTP{ocg7a5dd5zdd7hnq}"
 match: trim
 hint: 留意业务记录中的账户信息与不同服务身份之间的关系。
 ```
 
 ```quiz
-title: Root of Trust — Root
+title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  在取得 Nathan 的访问权限后，检查系统文件 capability，利用实际配置的 Python capability 完成权限提升并提交 root Flag。
+  提交系统管理员持有的完整 Flag。
 answer: "TTP{ki5nhkgxjbsvxm7m}"
 match: trim
 hint: 比较程序实际获得的权限与当前账户的日常职责。

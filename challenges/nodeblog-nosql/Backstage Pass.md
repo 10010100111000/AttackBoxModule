@@ -2,19 +2,19 @@
 category: Web Security
 tags:
   - NoSQLi
-summary: 一篇对外开放的社区博客，将部分编辑内容留给作者查看。
+summary: "读者可以直接看文章，作者写稿前需要先登录。"
 level: easy
 lab: nodeblog
 ---
 
-NodeBlog 是一个开放浏览的社区博客。访客可以阅读公开文章，作者登录后则能进入编辑区域。
+# 作者登录
 
-请从公开首页开始，检查作者访问流程，并取得受限内容中保存的 Flag。
+NodeBlog 的读者可以浏览公开文章。作者登录后，既可以在线撰稿，也可以把已有文章导入博客。
 
-**访问入口：** http://<TARGET_IP>:5000/
+访问入口为 `http://<靶机IP>:5000/`。
 
 ```quiz
-title: Flag 01 — Staff Notes
+title: 员工笔记
 kind: flag
 prompt: |
   提交受限编辑内容中保存的完整 Flag。

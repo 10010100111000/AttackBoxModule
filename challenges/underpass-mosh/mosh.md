@@ -1,18 +1,18 @@
 ---
-summary: 调查普通用户的本地权限配置并取得 Linux 管理员权限。
+summary: "网络服务所在的主机由谁维护？"
 level: easy
 lab: underpass
 ---
 
-# Underpass — Linux 权限审计
+# 主机维护
 
-本题复用 Underpass 综合题所在的同一台 Linux 主机。以前一阶段自行获得的普通用户访问权限为起点，调查本地授权和程序行为，寻找有效的管理员权限提升途径；不会额外提供新的登录凭据或第二个实例。
+Underpass 的运维人员在同一台服务器上管理网络接入和日常监控。值班时，他们需要了解设备状态和服务运行情况。
 
 ~~~quiz
-title: Root Flag
+title: 系统管理员
 kind: flag
 prompt: |
-  在同一台目标主机中，从普通用户访问继续审查系统授权，提交系统最高权限阶段的完整 Flag。
+  提交系统管理员持有的完整 Flag。
 answer: "TTP{347kuig7xm626qdx}"
 match: trim
 hint: 从 sudo 的允许命令入手，研究被授权程序的工作模式与网络行为。

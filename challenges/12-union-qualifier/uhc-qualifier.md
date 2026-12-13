@@ -1,24 +1,18 @@
 ---
-summary: 资格赛正在核对选手资料，请确认报名业务的访问范围。
+summary: "同一个名字能否再次参加 UHC 资格赛？"
 level: medium
 lab: union
 ---
 
-# 场景
+# 参赛资格
 
-UHC November Qualifiers 正在接受选手资格检查。网站会根据提交的选手名称返回不同结果，只有已经登记的选手会被识别为重复报名。
-
-请从公开页面和正常查询开始，分析资格检查服务如何获取选手记录。
-
-# 任务
-
-调查资格检查功能，找到数据库中用于完成资格验证的 UHC Token，并提交 Flag。
+UHC 十一月资格赛开放查询。输入选手名，网站就会告诉你这名选手能否参加比赛。
 
 ~~~quiz
-title: UHC Qualifier
+title: 参赛资格记录
 kind: flag
 prompt: |
-  从公开的选手资格查询开始调查，取得数据库中的 UHC Token 并提交。
+  提交参赛资格记录中的完整 UHC Token。
 answer: "UHC{a22c70eda421a5a85a717e713de61e91}"
 match: trim
 hint: 比较正常资格查询在不同业务状态下的反馈。

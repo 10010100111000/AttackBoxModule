@@ -3,16 +3,16 @@ category: Web Security
 tags:
   - Authentication Bypass
   - File Upload
-summary: 企业门户的文件管理功能仅向登录用户开放。评估公开 Web 应用的访问控制与文件处理边界。
+summary: "公司官网上有一块专供工作人员使用的文件区。"
 level: easy
 lab: base
 ---
 
-BASE 企业门户提供公开业务页面和一个需要身份验证的文件管理功能。你受邀对网站进行一次外部 Web 安全评估，目前没有有效的应用账户。
+# 文件管理
 
-从公开网站及其 Web 功能入手，检查登录处理和文件上传流程，取得 Web 服务执行上下文，并完成本题目标。
+BASE 的公开网站介绍公司业务。需要交付文件时，工作人员会登录同一站点的文件管理区。
 
-**访问入口：** `http://<靶机IP>/`
+访问入口为 `http://<靶机IP>/`。
 
 ~~~quiz
 title: 识别登录比较函数
@@ -70,10 +70,10 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 获取 Web 阶段 Flag
+title: 最终提交 · 普通用户
 kind: flag
 prompt: |
-  通过 Web 应用的安全缺陷取得 Web 服务执行上下文，并读取本题对应的 User Flag。
+  提交普通用户的完整 Flag。
 answer: "TTP{hnssssicuympcbde}"
 match: trim
 hint: |

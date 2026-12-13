@@ -1,17 +1,15 @@
 ---
-summary: 竞拍平台正在开放库存浏览和在线出价，请审查业务操作与账户权限之间的边界。
+summary: "从出价到成交，谁在维护拍卖平台的日常运转？"
 level: hard
 lab: gavel
 ---
 
-# Gavel — Complete
+# 拍卖平台
 
-Gavel 的访客可以注册账户、浏览库存并参与竞拍。运营团队希望了解，普通业务操作能够接触到哪些记录和权限。
-
-从公开站点开始调查。完成库存、网站运行身份、普通系统用户和系统管理员四个目标。各提交框对应不同业务区域或账户身份，请按其要求提交。
+Gavel 的会员可以浏览拍品、出价竞拍，并在个人库存中查看自己拍下的物品。
 
 ```quiz
-title: 获取库存业务记录的 Flag
+title: 库存记录
 kind: flag
 prompt: |
   提交竞拍库存审计记录中的完整 Flag。
@@ -20,9 +18,8 @@ match: trim
 hint: 比较正常库存浏览时各项功能的业务表现。
 ```
 
-
 ```quiz
-title: 获取竞拍应用服务的 Flag
+title: 竞拍服务账户
 kind: flag
 prompt: |
   提交竞拍网站运行账户持有的完整 Flag。
@@ -31,9 +28,8 @@ match: trim
 hint: 留意竞拍管理操作何时影响实际业务结果。
 ```
 
-
 ```quiz
-title: 获取主机普通用户的 Flag
+title: 普通用户
 kind: flag
 prompt: |
   提交竞拍系统普通用户账户持有的完整 Flag。
@@ -42,9 +38,8 @@ match: trim
 hint: 区分应用中的身份和主机上的身份。
 ```
 
-
 ```quiz
-title: 获取系统管理员的 Flag
+title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
   提交竞拍主机系统管理员持有的完整 Flag。

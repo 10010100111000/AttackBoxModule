@@ -7,42 +7,40 @@ tags:
   - Cron
   - Sandbox Escape
   - SSH
-summary: 一家网店的结算系统与几项内部服务，共同构成了这台主机的信任边界。
+summary: "一笔订单从购物车走到后台，会留下哪些业务记录？"
 level: medium
 lab: shared
 ---
 
-Shared 是一家提供日常用品的在线商店。访客可以浏览商品、维护购物车并提交测试订单。网站还依赖独立的结算服务和若干内部系统。
+# 商城运营
 
-请从公开业务入口开始检查。你需要分别验证 Web 数据边界、主机账户之间的执行边界，以及内部服务的运行权限。
+Shared 是一家日用品网店。顾客把商品加入购物车后，可以到结算页核对品名、数量和价格，再提交订单。
 
-**访问入口：** https://shared.trytopwn.test/
-
-请将靶机 IP 映射到 `shared.trytopwn.test`。靶机提供 HTTPS、HTTP 与 SSH 服务。
+访问入口为 `https://shared.trytopwn.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ~~~quiz
-title: 获取结算系统的 Flag
+title: 结算记录
 kind: flag
 prompt: |
-  检查商店的正常结算流程，提交从结算数据中取得的完整 Web Flag。
+  提交结算记录中的完整 Flag。
 answer: "TTP{xn2ydwrsgbycvbcf}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 获取第二个系统账户的 Flag
+title: 定期任务账户
 kind: flag
 prompt: |
-  从初始系统账户继续检查定期任务与执行上下文，提交更高权限账户持有的完整 User Flag。
+  提交定期任务账户持有的完整 Flag。
 answer: "TTP{5aktycwuwfiycvdf}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 获取系统 Root Flag
+title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  从已取得的系统账户继续审计内部服务的认证与运行权限，提交完整 Root Flag。
+  提交系统管理员持有的完整 Flag。
 answer: "TTP{hnkroet2otiiupii}"
 match: trim
 ~~~

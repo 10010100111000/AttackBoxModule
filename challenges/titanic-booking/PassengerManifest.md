@@ -2,20 +2,22 @@
 category: Web Security
 tags:
   - Path Traversal
-summary: 一份普通的邮轮预订记录，意外关联着仅供运营人员使用的对账档案。
+summary: "选好舱位之后，乘客就可以领取自己的船票。"
 level: easy
 lab: titanic
 ---
 
-Titanic Ocean Lines 的预订平台会生成航程票据，开发团队也维护着公开的部署资料。请从这些正常业务资料入手，确认内部运营记录是否真正与公开下载服务隔离。
+# 船票预订
 
-**访问入口：** http://titanic.trytopwn.test/
+Titanic Ocean Lines 在官网介绍船舱和航程。旅客选好舱位、填完乘客资料后，就能下载自己的船票。
+
+访问入口为 `http://titanic.trytopwn.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ~~~quiz
-title: 获取预订运营档案的 Flag
+title: 预订档案
 kind: flag
 prompt: |
-  提交预订运营档案阶段的完整 Flag。
+  提交预订档案中的完整 Flag。
 answer: "TTP{a7m4q2x5k6n3p7v2}"
 match: trim
 ~~~

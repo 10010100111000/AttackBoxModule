@@ -5,17 +5,21 @@ tags:
   - Open Redirect
   - XSS
   - CSRF
-summary: The operations team is waiting for a review record that is not visible in the shared workspace.
+summary: "运营团队在等一份迟迟没有出现的审核记录。"
 level: hard
 lab: overgraph
 ---
 
-The operations team is waiting on a review record that has not appeared in the shared workspace. Continue from the account you established earlier. Investigate the application's employee workflows and retrieve the private Operations Review record.
+# 运营审核
 
-**Access:** Continue using the same target and the account established in the previous stage.
+新员工的入职手续还没办完。OverGraph 已经为他预留了账户，运营团队还在等工作区里的审核记录。
+
+访问入口为 `http://graph.trytopwn.test/`。请在本机 `hosts` 文件中将以下域名映射到靶机 IP。
+
+`graph.trytopwn.test`、`internal.graph.trytopwn.test`、`internal-api.graph.trytopwn.test`
 
 ~~~quiz
-title: Onboarding Reference
+title: 入职消息
 kind: flag
 prompt: |
   提交当前账户入职消息中的完整 Flag。
@@ -24,10 +28,10 @@ match: trim
 ~~~
 
 ~~~quiz
-title: Operations Review
+title: 最终提交 · 运营审核记录
 kind: flag
 prompt: |
-  找到私有 Operations Review 业务记录，并提交其中的完整 Flag。
+  提交运营审核记录中的完整 Flag。
 answer: "TTP{c4r7n2w6h5s3k7yp}"
 match: trim
 ~~~

@@ -3,23 +3,19 @@ category: Web Security
 tags:
   - SQLi
   - File Upload
-summary: 一家城市足球俱乐部正在开放新赛季的球迷服务。票务系统中的记录是否都值得信任？
+summary: "新赛季开场前，球迷想确认手里的票能否入场。"
 level: medium
 lab: soccer
 ---
 
-City League 正在为新赛季开放球迷服务。访客可以浏览赛事信息、注册支持者账户并使用票务验证服务。
+# 球迷票务
 
-请从俱乐部公开网站开始，检查正常业务流程及其背后的服务交互，完成一次 Web 安全评估，并取得票务系统目标账户中保存的完整 Flag。
+City League 的新赛季就要开始了。球迷可以在官网了解赛事、注册支持者账户，或查询手中球票是否有效。
 
-将靶机 IP 映射到 `soccer.trytopwn.test`，从以下地址开始：
-
-**访问入口：** http://soccer.trytopwn.test:8080/
-
-本挑战只要求完成 Web 层目标，不需要 SSH 或 Linux Root 权限。
+访问入口为 `http://soccer.trytopwn.test:8080/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ```quiz
-title: 获取票务账户的 Flag
+title: 票务账户
 kind: flag
 prompt: |
   提交票务系统目标账户中保存的完整 Flag。

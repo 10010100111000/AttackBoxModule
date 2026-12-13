@@ -3,19 +3,19 @@ category: Web Security
 tags:
   - XSS
   - SQLi
-summary: 比赛网站接收会员上传的猫咪作品，评委会在后台查看投稿并决定是否接受。
+summary: "哪只猫能入围？评委得先看到参赛者提交的照片。"
 level: medium
 lab: cat
 ---
 
-The Best Cat Competition 正在举办新一轮猫咪比赛。会员可以注册账户、上传猫咪照片并填写参赛资料；评委会会在后台查看每份投稿，决定接受或拒绝。
+# 作品评选
 
-请以普通会员身份注册并提交一份作品。沿着投稿、评审和接受处理的业务流程，检查网站如何处理会员提交的资料。最终取得比赛网站服务器保存的 `web.txt` 文件，并提交文件中的完整内容。
+The Best Cat Competition 正在征集猫咪照片。会员提交作品后，评委会从投稿中选出入围选手。
 
-**访问地址：** `http://<TARGET_IP>:80/`
+访问入口为 `http://<靶机IP>/`。
 
 ~~~quiz
-title: 比赛网站的服务器验证文件
+title: 比赛网站的服务器文件
 kind: flag
 prompt: |
   请提交从比赛网站服务器取得的 `web.txt` 文件中的完整内容。

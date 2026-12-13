@@ -8,16 +8,16 @@ tags:
   - Sudo
   - Password Cracking
   - Python
-summary: Forgot 的安全审查工具会处理员工提交的分析理由，并以受限的管理权限运行；输入处理与权限边界需要一并核查。
+summary: "员工找回账户后，支持团队还需要完成内部复核。"
 level: medium
 lab: forgot
 ---
 
-Forgot Helpdesk 使用自动化流程处理密码恢复、管理员工单和内部安全审查。请从靶机初始状态开始，沿着支持门户、员工账户和主机安全审查工具完成完整评估。
+# 支持系统运维
 
-取得员工 Diego 的主机访问权限后，继续检查其可调用的管理工具及工具处理分析数据的方式，最终取得系统管理员权限。
+员工忘记密码或遇到登录问题时，可以在 Forgot Helpdesk 申请重置密码，也可以提交工单请支持团队处理。
 
-按顺序提交以下两个文件的完整内容：
+访问入口为 `http://forgot.trytopwn.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ~~~quiz
 title: 管理员工单中的内部审阅标记
@@ -42,7 +42,7 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 系统管理员的个人文件
+title: 最终提交 · 系统管理员的个人文件
 kind: flag
 prompt: |
   请提交系统管理员个人目录中 `root.txt` 文件保存的完整内容。

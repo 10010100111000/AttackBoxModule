@@ -3,14 +3,14 @@ category: Linux Privilege Escalation
 tags:
   - File Upload
   - Sudo
-summary: 主机维护任务被限制为执行指定脚本。检查这项限制是否真正保护了 root 权限。
+summary: "小博客也有自己的日常维护工作。"
 level: easy
 lab: nibbles
 ---
 
-一台博客服务器保留着用于检查主机状态的维护脚本。系统管理员认为，这项任务已经被限制在指定的执行入口中。
+# 站点维护
 
-请从公开服务开始，独立调查这台主机的应用和本地权限配置。确认维护脚本的实际存储方式、文件权限与执行身份，最终验证系统的最高权限边界。
+打开 Nibbles，最先看到的只有一句问候。站长还在这台服务器上维护着自己的小博客。
 
 ~~~quiz
 title: 定位博客应用目录
@@ -79,10 +79,10 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 提交 Root Flag
+title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  利用主机维护任务的权限配置问题取得 root 权限，并提交完整 Flag。
+  提交系统管理员持有的完整 Flag。
 answer: "TTP{yd32cufqisf4bai6}"
 match: trim
 hint: |

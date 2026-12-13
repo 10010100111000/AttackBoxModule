@@ -5,19 +5,19 @@ tags:
   - Path Traversal
   - SSH
   - Sudo
-summary: PreviousJS is a small framework with a protected documentation portal and a host maintained by its developer. Trace the trust boundaries from the public site to the system administrator.
+summary: "从发布文档到维护服务器，项目团队如何分工？"
 level: medium
 lab: previous
 ---
 
-PreviousJS provides a public product site, developer documentation and downloadable examples. Its host is maintained by a developer account, while infrastructure tasks are delegated through a restricted administrative workflow.
+# 项目运营
 
-There are four independently graded stages on this single target. Complete the objectives you discover; no artificial unlock sequence is imposed.
+PreviousJS 为开发者整理了项目文档。公开首页介绍项目，登录后的文档区提供更详细的开发资料。
 
-**Access:** HTTP and SSH on the target. Add the hostname `previous.test` to your hosts file, pointing it to the target IP.
+访问入口为 `http://previous.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ~~~quiz
-title: 获取文档门户的 Flag
+title: 文档门户
 kind: flag
 prompt: |
   提交受保护文档门户展示的完整 Flag。
@@ -26,28 +26,28 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 获取下载服务的 Flag
+title: 下载服务
 kind: flag
 prompt: |
-  提交通过下载功能读取到的完整 Flag。
+  提交与下载服务对应的完整 Flag。
 answer: "TTP{6vmfoel4dhdxijrn}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 获取 Linux 普通用户的 Flag
+title: 普通用户
 kind: flag
 prompt: |
-  通过真实 SSH 登录取得普通 Linux 用户的完整 Flag。
+  提交普通用户持有的完整 Flag。
 answer: "TTP{ybwoppvfwgcv5ey3}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 获取系统管理员的 Flag
+title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  利用 Terraform 的权限边界获得 Root 权限，并提交 Root Flag。
+  提交系统管理员持有的完整 Flag。
 answer: "TTP{rqrnzllygn5hbnzn}"
 match: trim
 ~~~

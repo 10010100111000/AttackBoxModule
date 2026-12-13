@@ -3,26 +3,22 @@ category: Web Security
 tags:
   - Auth Bypass
   - File Upload
-summary: 从一个环境保护倡议网站开始，检查公开业务与会员资料管理之间的访问边界。
+summary: "访客想在下一次活动开始时收到通知。"
 level: medium
 lab: environment
 ---
 
-# 场景
+# 网站订阅
 
-一个环境保护倡议组织运营着公开网站和会员服务。近期，组织希望对账户管理与资料维护流程进行独立检查。请从对外开放的业务开始，评估应用在不同访问状态下如何处理账户资料，并提交 Web 阶段的验证结果。
+环保组织在官网介绍近期倡议。访客可以订阅消息，会员则有自己的登录入口。
 
-目标主机使用训练域名 `environment.test`。请先将目标 IP 映射到该域名：
-
-```text
-<TARGET_IP> environment.test
-```
+访问入口为 `http://environment.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ~~~quiz
-title: Web Foothold
+title: 网站服务
 kind: flag
 prompt: |
-  提交公开应用阶段对应的完整 Flag。
+  提交网站服务对应的完整 Flag。
 answer: "TTP{r7m2k7q4v6x3p5az}"
 match: trim
 hint: 先熟悉公开页面与账户功能，再比较登录前后可见内容的变化。

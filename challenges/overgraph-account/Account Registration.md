@@ -3,20 +3,24 @@ category: Web Security
 tags:
   - NoSQLi
   - Authentication Bypass
-summary: A new employee needs to complete onboarding and access the private reference associated with their account.
+summary: "新员工的账户已经预留，入职登记却还没有完成。"
 level: hard
 lab: overgraph
 ---
 
-A new employee's account is ready for onboarding, but the normal process has not completed. Review the company portal and complete the account setup. Retrieve the private reference associated with the newly created workspace account.
+# 入职登记
 
-**Access:** HTTP on TCP/80. Add graph.trytopwn.test, internal.graph.trytopwn.test and internal-api.graph.trytopwn.test to your hosts file, all pointing to the target IP.
+新员工的入职手续还没办完。OverGraph 已经为他预留了账户，运营团队还在等工作区里的审核记录。
+
+访问入口为 `http://graph.trytopwn.test/`。请在本机 `hosts` 文件中将以下域名映射到靶机 IP。
+
+`graph.trytopwn.test`、`internal.graph.trytopwn.test`、`internal-api.graph.trytopwn.test`
 
 ~~~quiz
-title: Onboarding Reference
+title: 入职消息
 kind: flag
 prompt: |
-  完成当前账户的注册，并从该账户收到的业务消息中取得完整 Flag。
+  提交入职消息中的完整 Flag。
 answer: "TTP{a7m2k5q3p6x4v2zc}"
 match: trim
 ~~~

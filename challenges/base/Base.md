@@ -5,16 +5,16 @@ tags:
   - File Upload
   - Credential Reuse
   - Sudo
-summary: 从企业门户的公开服务开始，调查访问控制、账户边界与主机权限配置，完成一次完整的系统安全评估。
+summary: "BASE 的工作人员如何保管客户交付的文件？"
 level: easy
 lab: base
 ---
 
-BASE 是一家企业对外提供业务展示和文件服务的门户。网站包含公开业务页面及需要身份验证的文件管理功能。
+# 文件服务运维
 
-你受邀对该系统进行一次安全评估。目前只掌握目标主机的网络访问权限。
+BASE 的公开网站介绍公司业务。需要交付文件时，工作人员会登录同一站点的文件管理区。
 
-请调查目标暴露的服务及其业务功能，检查访问控制和主机安全边界，并分别取得普通用户与系统最高权限阶段的 Flag。
+访问入口为 `http://<靶机IP>/`。
 
 ~~~quiz
 title: 识别登录比较函数
@@ -72,10 +72,10 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 获取用户权限 Flag
+title: 普通用户
 kind: flag
 prompt: |
-  完成 Web 初始访问并取得普通用户阶段的 Flag，提交完整值。
+  提交普通用户的完整 Flag。
 answer: "TTP{hnssssicuympcbde}"
 match: trim
 hint: |
@@ -116,10 +116,10 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 获取系统最高权限 Flag
+title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  完成主机本地权限提升，提交系统最高权限阶段的完整 Flag。
+  提交系统管理员持有的完整 Flag。
 answer: "TTP{zo3rnievhwviea3c}"
 match: trim
 hint: |

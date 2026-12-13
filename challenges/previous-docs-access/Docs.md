@@ -2,19 +2,19 @@
 category: Web Security
 tags:
   - Authentication Bypass
-summary: The documentation portal is reserved for signed-in developers. Verify whether the boundary is as reliable as the team believes.
+summary: "项目简介人人可读，完整开发文档只向登录用户开放。"
 level: medium
 lab: previous
 ---
 
-PreviousJS keeps its developer documentation behind an account sign-in. The public site is available, but the guides and examples are intended for registered project members.
+# 开发文档
 
-Review the documentation portal and submit the verification value displayed there.
+PreviousJS 为开发者整理了项目文档。公开首页介绍项目，登录后的文档区提供更详细的开发资料。
 
-**Access:** HTTP on the target. Add the hostname `previous.test` to your hosts file, pointing it to the target IP.
+访问入口为 `http://previous.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ~~~quiz
-title: 获取文档门户的 Flag
+title: 文档门户
 kind: flag
 prompt: |
   提交受保护文档门户展示的完整 Flag。

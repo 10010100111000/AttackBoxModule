@@ -2,14 +2,16 @@
 category: Web Security
 tags:
   - Command Injection
-summary: 检查公开网站及其后台维护功能的执行边界。
+summary: "首页之外，值班人员还有查看网站状态的需求。"
 level: easy
 lab: shocker
 ---
 
-目标是一台提供简单网站的 Linux 服务器。除了公开页面，站点还保留着供维护人员检查系统状态的功能。
+# 网站服务
 
-你受委托从外部调查这个服务，确认后台功能是否会受到不可信请求的影响，并取得普通用户权限范围内的目标 Flag。从初始靶机开始，不提供预置账户。
+这台服务器的首页很简单。为了方便日常值班，维护人员还保留了一项查看服务器状态的功能。
+
+访问入口为 `http://<靶机IP>/`。
 
 ~~~quiz
 title: 识别公开服务
@@ -45,10 +47,10 @@ hint: |
 ~~~
 
 ~~~quiz
-title: CGI User Access
+title: 最终提交 · 网站运行账户
 kind: flag
 prompt: |
-  提交从目标普通用户权限边界取得的完整 User Flag。
+  提交网站运行账户持有的完整 Flag。
 answer: "TTP{g3fqu7mopyf6k3fl}"
 match: trim
 hint: |

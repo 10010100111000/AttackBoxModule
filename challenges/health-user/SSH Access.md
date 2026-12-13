@@ -2,36 +2,28 @@
 category: Linux Fundamentals
 tags:
   - SSH
-summary: 从 Web 服务中发现的线索，是否能帮助你取得这台 Linux 主机的普通用户访问权限？
+summary: "团队成员需要登录自己的工作环境处理监控事务。"
 level: medium
 lab: health
 ---
 
-# SSH Access
+# 运维账户
 
-你已经掌握 Health Monitoring Tool 的公开入口。继续调查主机上运行的服务与账户之间的关系，取得普通 Linux 用户的访问权限。
+Health Monitoring Tool 定期检查指定网址。运维人员可以配置 Webhook，让检查结果直接送到团队使用的系统里。
 
-**访问入口：** `http://health.test/`，SSH 服务位于 TCP 22。
-
-在 AttackBox 的 hosts 文件中添加目标映射：
-
-```text
-TARGET_IP health.test
-```
-
-将 `TARGET_IP` 替换为当前靶机实例的 IP。
+访问入口为 `http://health.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ~~~quiz
-title: Retrieve the internal application's Flag
+title: 内部应用
 kind: flag
 prompt: |
-  提交从内部应用数据中取得的完整 Flag。
+  提交与内部应用对应的完整 Flag。
 answer: "TTP{j6jijotrg24frqx2}"
 match: trim
 ~~~
 
 ~~~quiz
-title: Retrieve the Linux user's Flag
+title: 最终提交 · 普通用户
 kind: flag
 prompt: |
   提交普通 Linux 用户对应的完整 Flag。

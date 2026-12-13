@@ -1,24 +1,18 @@
 ---
-summary: 调查真实 PSWM 密码库并通过 SSH 取得普通 Linux 用户权限。
+summary: "值班人员需要自己的账户来处理监控事务。"
 level: medium
 lab: down
 ---
 
-# Credential Recovery
+# 运维账户
 
-## 场景
-
-你已发现目标运行 SSH，并存在其他本地用户的资料。请继续调查目标主机的密码存储方式。
-
-## 任务
-
-恢复本地用户的登录凭据，利用 SSH 登录并提交普通用户阶段的 User Flag。
+网站打不开时，Down 可以帮你从另一处检查。输入网址，页面会显示服务是否可用。
 
 ~~~quiz
-title: SSH User Flag
+title: 普通用户
 kind: flag
 prompt: |
-  取得普通 Linux 用户的 SSH 登录权限，从该账户目录中提交 User Flag。
+  提交普通用户持有的完整 Flag。
 answer: "TTP{6fkqvye4g46znicf}"
 match: trim
 hint: 调查目标上真实密码管理工具使用的数据文件格式。

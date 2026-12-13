@@ -2,22 +2,22 @@
 category: Linux Privilege Escalation
 tags:
   - Sudo
-summary: 一份遗留的授权策略看似限制了普通账户的权限，实际边界却需要重新审计。
+summary: "远程接入服务本身也需要管理员照看。"
 level: easy
 lab: expressway
 ---
 
-你已经取得目标主机上的普通 Linux 用户会话。请检查本地管理程序和授权规则，确认当前账户能够执行的操作，突破不应被授予的权限边界，并读取系统管理员的 Flag。
+# 接入服务维护
 
-**访问入口：** `<TARGET_IP>`
+Expressway 为异地办公的员工提供远程接入服务。员工通过这项服务连接公司的办公网络。
 
-目标名称为 `expressway.trytopwn.test`。如果攻击机无法解析该名称，请在本地 hosts 文件中将它映射到目标 IP。
+若无法解析 `expressway.trytopwn.test`，请将它映射到靶机 IP。
 
 ~~~quiz
-title: 获取系统管理员的 Flag
+title: 系统管理员
 kind: flag
 prompt: |
-  提交以系统管理员身份读取的完整 Root Flag。
+  提交系统管理员持有的完整 Flag。
 answer: "TTP{bduc3ysepy6mnxdw}"
 match: trim
 ~~~

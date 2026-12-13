@@ -2,22 +2,22 @@
 category: Linux Privilege Escalation
 tags:
   - Sudo
-summary: The host delegates an infrastructure-management task to Terraform. Audit the trust boundary before running it as root.
+summary: "谁负责维护文档平台所在的主机？"
 level: medium
 lab: previous
 ---
 
-You have obtained access to the ordinary Linux account. The host allows that account to run a restricted Terraform command with elevated privileges.
+# 主机维护
 
-Review the sudo permission, Terraform CLI configuration and provider loading behavior. Obtain the final verification value from the administrator's protected file.
+PreviousJS 为开发者整理了项目文档。公开首页介绍项目，登录后的文档区提供更详细的开发资料。
 
-**Access:** SSH on the target. Add the hostname `previous.test` to your hosts file, pointing it to the target IP.
+访问入口为 `http://previous.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ~~~quiz
-title: 获取系统管理员的 Flag
+title: 系统管理员
 kind: flag
 prompt: |
-  利用 Terraform 的权限边界获得 Root 权限，并提交 Root Flag。
+  提交系统管理员持有的完整 Flag。
 answer: "TTP{rqrnzllygn5hbnzn}"
 match: trim
 ~~~

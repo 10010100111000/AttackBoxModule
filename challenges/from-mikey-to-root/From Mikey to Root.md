@@ -5,66 +5,62 @@ tags:
   - Insecure Deserialization
   - SSH
   - GPG
-summary: An integrated Linux target built around a community application and several connected host services. Review its security boundaries and retrieve each assessment checkpoint.
+summary: "社区成员在前台互动，平台团队在后台维护服务。"
 level: medium
 lab: hacknet
 ---
 
-This is the integrated HackNet challenge. Start at the public community application and assess the target's application and host-service boundaries. Each assessment milestone has its own Flag, and the complete exercise remains on a single target instance.
+# 社区运维
 
-**Access:** `http://hacknet.trytopwn.test/`
+HackNet 的成员可以发布动态、浏览其他人的主页，也可以给感兴趣的帖子点赞。
 
-Before browsing, add the target IP and hostname to the AttackBox `/etc/hosts` file:
-
-```text
-<TARGET_IP> hacknet.trytopwn.test
-```
+访问入口为 `http://hacknet.trytopwn.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ~~~quiz
-title: Recover the Web assessment marker
+title: 社区网站
 kind: flag
 prompt: |
-  Submit the complete Flag from the public Web application stage.
+  提交社区网站对应的完整 Flag。
 answer: "TTP{y7rlhudjleadxyfk}"
 match: trim
 hint: Start with the public community workflows and observe how the application handles member-provided content.
 ~~~
 
 ~~~quiz
-title: Retrieve the initial Linux user's Flag
+title: 普通用户
 kind: flag
 prompt: |
-  Submit the complete Flag from the initial Linux user stage.
+  提交普通用户对应的完整 Flag。
 answer: "TTP{m7x4q2k6v5n3p7ra}"
 match: trim
 hint: After establishing application access, examine the relationship between account records and normal host identities.
 ~~~
 
 ~~~quiz
-title: Reach the web service identity
+title: 网站服务账户
 kind: flag
 prompt: |
-  Submit the complete Flag from the web-service identity stage.
+  提交网站服务账户对应的完整 Flag。
 answer: "TTP{bd5arylrndjvuvj2}"
 match: trim
 hint: Focus on the Web process identity and the local resources available to that service.
 ~~~
 
 ~~~quiz
-title: Analyze the encrypted historical backups
+title: 历史备份
 kind: flag
 prompt: |
-  Submit the complete Flag from the historical backup review stage.
+  提交历史备份对应的完整 Flag。
 answer: "TTP{aoj3hggcpgi4p5r6}"
 match: trim
 hint: Review how historical backups are protected and restored, including the role of encryption material.
 ~~~
 
 ~~~quiz
-title: Retrieve the system administrator's Flag
+title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  Submit the complete Flag from the system administrator stage.
+  提交系统管理员对应的完整 Flag。
 answer: "TTP{r5n2k7v4m6q3xapb}"
 match: trim
 hint: Finish by examining the trust boundaries around privileged services and their configuration.

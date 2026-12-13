@@ -5,16 +5,16 @@ tags:
   - Cron
   - FTP
   - SSH
-summary: 俱乐部的自动化维护任务持续处理会员消息，但它们的执行身份与文件权限是否匹配？
+summary: "场馆打烊后，会员和员工的资料仍要妥善保管。"
 level: hard
 lab: crossfit
 ---
 
-你已经取得 IronPulse 的普通系统账户。接下来请审计自动化维护任务、文件传输服务与归档流程，确认这些组件之间的权限边界是否可靠。
+# 场馆运维
 
-完成前置的网站与普通账户阶段，最终取得系统管理员的 Flag。
+IronPulse 通过官网介绍健身课程，接收访客咨询。会员和工作人员还会用它处理日常训练事务。
 
-**初始入口：** http://gym.trytopwn.test/
+访问入口为 `http://gym.trytopwn.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ~~~quiz
 title: 网站服务账户
@@ -26,19 +26,19 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 普通系统账户
+title: 普通用户
 kind: flag
 prompt: |
-  提交普通系统账户持有的完整 User Flag。
+  提交普通用户持有的完整 Flag。
 answer: "TTP{4tcd7akkxxm7c2pq}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 系统管理员
+title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  提交系统管理员持有的完整 Root Flag。
+  提交系统管理员持有的完整 Flag。
 answer: "TTP{dpnvk674ehot4lra}"
 match: trim
 ~~~

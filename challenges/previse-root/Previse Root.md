@@ -3,21 +3,19 @@ category: Linux Privilege Escalation
 tags:
   - Sudo
   - PATH Hijacking
-summary: "你已经取得 Previse 的普通主机账户。维护团队希望确认备份操作是否真正受到权限边界保护。"
+summary: "文件共享平台由谁负责日常维护？"
 level: easy
 lab: previse
 ---
 
-# Previse Root
+# 共享服务维护
 
-你已经取得 Previse 的普通主机账户。运维团队允许该账户执行一项系统维护操作，但需要确认维护流程是否会意外扩大账户权限。
+Previse 供团队成员共享文件。成员登录后可以查看文件列表、上传资料，管理员还可以查看使用记录。
 
-请从已有的普通账户开始，完成本机维护功能与权限配置的安全审查。
-
-**目标主机：** 已分配的 Previse Lab 实例
+访问入口为 `http://previse.trytopwn.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ~~~quiz
-title: HTTP response status
+title: "HTTP 响应状态"
 kind: question
 prompt: |
   HTTP 响应使用哪个状态码表示临时重定向？
@@ -26,7 +24,7 @@ match: trim
 ~~~
 
 ~~~quiz
-title: Account review reference
+title: 账户审核记录
 kind: flag
 prompt: |
   提交账户管理页面原始响应中保存的完整 Flag。
@@ -35,7 +33,7 @@ match: trim
 ~~~
 
 ~~~quiz
-title: Redirect destination header
+title: "跳转地址字段"
 kind: question
 prompt: |
   HTTP 响应中用于指定重定向目标的头部字段是什么？
@@ -44,7 +42,7 @@ match: ignore-case
 ~~~
 
 ~~~quiz
-title: Backup archive review
+title: 备份归档
 kind: flag
 prompt: |
   提交站点备份归档中保存的完整 Flag。
@@ -53,7 +51,7 @@ match: trim
 ~~~
 
 ~~~quiz
-title: Backup configuration file
+title: "备份配置文件"
 kind: question
 prompt: |
   备份中用于配置数据库连接的 PHP 文件叫什么？
@@ -62,7 +60,7 @@ match: ignore-case
 ~~~
 
 ~~~quiz
-title: Web service identity
+title: "网站服务身份"
 kind: question
 prompt: |
   在 Ubuntu Apache 默认配置中，Web 工作进程通常以哪个低权限服务账户运行？
@@ -71,7 +69,7 @@ match: ignore-case
 ~~~
 
 ~~~quiz
-title: PHP command execution function
+title: "PHP 函数名称"
 kind: question
 prompt: |
   该站点在 PHP 中使用哪个函数启动外部命令？
@@ -80,7 +78,7 @@ match: ignore-case
 ~~~
 
 ~~~quiz
-title: Web processing service reference
+title: 网站处理记录
 kind: flag
 prompt: |
   提交 Web 处理服务身份可读取的内部记录中保存的完整 Flag。
@@ -89,7 +87,7 @@ match: trim
 ~~~
 
 ~~~quiz
-title: Password hash format
+title: "密码散列格式"
 kind: question
 prompt: |
   本题账户密码使用哪一种 Unix crypt 哈希方案？
@@ -98,7 +96,7 @@ match: ignore-case
 ~~~
 
 ~~~quiz
-title: SSH account access
+title: 主机账户
 kind: flag
 prompt: |
   提交 Previse 主机普通支持账户持有的完整 Flag。
@@ -107,7 +105,7 @@ match: trim
 ~~~
 
 ~~~quiz
-title: Command search environment variable
+title: "命令搜索环境变量"
 kind: question
 prompt: |
   Linux Shell 通过哪个环境变量按顺序查找外部命令？
@@ -116,7 +114,7 @@ match: ignore-case
 ~~~
 
 ~~~quiz
-title: System administrator access
+title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
   提交 Previse 系统最高权限账户持有的完整 Flag。

@@ -2,19 +2,19 @@
 category: Web Security
 tags:
   - SQLi
-summary: 商品详情页根据商品编号展示信息。检查查询结果是否始终处于预期范围。
+summary: "顾客想从腕表目录中查看一款商品的详细资料。"
 level: medium
 lab: zipping
 ---
 
-Zipping Watches 的商品详情页会根据请求中的商品编号展示商品信息。商城还保存着一些不会直接展示在公开目录中的业务记录。
+# 商品详情
 
-请从正常商品详情开始，评估应用如何处理查询条件，以及它是否会返回当前商品之外的数据。
+Zipping Watches 一边在网上销售腕表，一边为团队招聘新成员。应聘者可以通过招聘页递交简历。
 
-**访问入口：** http://<TARGET_IP>:8080/
+访问入口为 `http://<靶机IP>:8080/`。
 
 ```quiz
-title: Broken Query
+title: 商品记录
 kind: flag
 prompt: |
   提交商城数据库中受保护记录保存的完整 Flag。

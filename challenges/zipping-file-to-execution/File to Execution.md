@@ -3,19 +3,19 @@ category: Web Security
 tags:
   - SQLi
   - LFI
-summary: 从商品详情与页面内容加载流程开始，评估服务端数据和文件处理之间的边界。
+summary: "招聘页面收到新简历后，网站怎样处理这些文件？"
 level: hard
 lab: zipping
 ---
 
-请从 Zipping Watches 的公开商城开始，完成一次完整的 Web 安全评估。关注商品数据如何被读取，以及应用如何加载并处理页面内容。
+# 招聘网站
 
-**访问入口：** http://<TARGET_IP>:8080/
+Zipping Watches 一边在网上销售腕表，一边为团队招聘新成员。应聘者可以通过招聘页递交简历。
 
-本题包含连续的服务端处理环节。最终目标是取得 Web 服务运行账户持有的 Flag。所有步骤均通过 TCP 8080 的 Web 服务完成，不包含 SSH 或 Linux Root 阶段。
+访问入口为 `http://<靶机IP>:8080/`。
 
 ```quiz
-title: File to Execution
+title: 网站服务账户
 kind: flag
 prompt: |
   提交 Web 服务运行账户持有的完整 Flag。

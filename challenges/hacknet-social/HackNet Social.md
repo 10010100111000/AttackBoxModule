@@ -4,38 +4,33 @@ tags:
   - SSTI
   - Credential Reuse
   - SSH
-summary: A community platform for security researchers invites you to review its public and member-facing workflows.
+summary: "一条动态收到了几个赞，谁能看到这些互动？"
 level: medium
 lab: hacknet
 ---
 
-HackNet Social is a small community for people who publish research notes, follow other practitioners and exchange messages. Review how the application handles user-generated content and member information, and determine whether the normal community workflows preserve the intended access boundaries.
+# 成员动态
 
-**Access:** `http://hacknet.trytopwn.test/`
+HackNet 的成员可以发布动态、浏览其他人的主页，也可以给感兴趣的帖子点赞。
 
-Before browsing, add the target IP and hostname to the AttackBox `/etc/hosts` file:
-
-```text
-<TARGET_IP> hacknet.trytopwn.test
-```
+访问入口为 `http://hacknet.trytopwn.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ~~~quiz
-title: Recover the Web assessment marker
+title: 社区网站
 kind: flag
 prompt: |
-  Submit the complete Flag associated with the Web application assessment.
+  提交社区网站对应的完整 Flag。
 answer: "TTP{y7rlhudjleadxyfk}"
 match: trim
 hint: Start with the public community workflows and observe how member-provided content is handled.
 ~~~
+
 ~~~quiz
-title: Retrieve the initial Linux user's Flag
+title: 最终提交 · 普通用户
 kind: flag
 prompt: |
-  Submit the complete Flag associated with the ordinary Linux user stage.
+  提交普通用户对应的完整 Flag。
 answer: "TTP{m7x4q2k6v5n3p7ra}"
 match: trim
 hint: After understanding the application data, follow how that identity relates to the host's ordinary account access.
 ~~~
-
-

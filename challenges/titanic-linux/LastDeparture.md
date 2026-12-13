@@ -5,47 +5,49 @@ tags:
   - Credential Reuse
   - SSH
   - Cron
-summary: 开发环境仍有一项尚未完成的主机维护审查。
+summary: "谁在照看每天生成船票的服务器？"
 level: easy
 lab: titanic
 ---
 
-Titanic Ocean Lines 的开发环境包含预订服务、工程工作空间和一项定期执行的维护任务。请从已有的开发账户访问开始，检查账户、可写工作区与系统维护流程之间的信任边界，完成整条主机权限审查。
+# 订票系统维护
 
-**访问入口：** http://titanic.trytopwn.test/
+Titanic Ocean Lines 在官网介绍船舱和航程。旅客选好舱位、填完乘客资料后，就能下载自己的船票。
+
+访问入口为 `http://titanic.trytopwn.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ~~~quiz
-title: 获取预订运营档案的 Flag
+title: 预订档案
 kind: flag
 prompt: |
-  提交预订运营档案阶段的完整 Flag。
+  提交预订档案中的完整 Flag。
 answer: "TTP{a7m4q2x5k6n3p7v2}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 获取私有运维仓库的 Flag
+title: 运维仓库
 kind: flag
 prompt: |
-  提交受保护工程资料阶段的完整 Flag。
+  提交运维仓库中的完整 Flag。
 answer: "TTP{c3r6t2w7h4j5m2p6}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 获取 Developer 账户的 Flag
+title: 开发者账户
 kind: flag
 prompt: |
-  提交开发账户阶段的完整 User Flag。
+  提交开发者账户持有的完整 Flag。
 answer: "TTP{m6q2r7v4k3p5t2a6}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 获取目标系统 Root Flag
+title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  提交系统最高权限阶段的完整 Root Flag。
+  提交系统管理员持有的完整 Flag。
 answer: "TTP{z5b3n7w2c4f6h2k5}"
 match: trim
 ~~~

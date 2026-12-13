@@ -3,21 +3,19 @@ category: Web Security
 tags:
   - SSRF
   - Path Traversal
-summary: "服务台提供了一个统一的日志下载入口。运维人员认为，内部文件服务只能返回公开的日志目录。"
+summary: "设备记录是运维人员日常排查问题的依据。"
 level: hard
 lab: caption
 ---
 
-# Internal File Service
+# 设备资料
 
-Caption Networks 将部分运维文件交由内部文件服务保存。客户门户提供统一的日志下载功能，方便主管在不登录服务器的情况下查看审计资料。
+Caption Networks 为客户维护防火墙和路由器。工程师通过工作台查看设备记录，跟进客户提交的问题。
 
-请从公开门户开始调查文件下载流程，验证内部文件服务的访问边界，并取得运维账户持有的证明。
-
-**访问入口：** `http://caption.ttp/`
+访问入口为 `http://caption.ttp/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ~~~quiz
-title: 获取运维账户的 Flag
+title: 运维账户
 kind: flag
 prompt: |
   提交 Caption Networks 运维账户持有的完整 Flag。

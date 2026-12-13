@@ -3,48 +3,42 @@ category: Linux Privilege Escalation
 tags:
   - Credential Access
   - Sudo
-summary: 对 Environment 的安全评估从公开业务开始，并逐步检查应用与主机之间的权限边界。
+summary: "公益网站既要发布倡议，也要维护会员服务。"
 level: medium
 lab: environment
 ---
 
-# 场景
+# 会员服务运维
 
-一个环境保护倡议组织运营着公开网站和会员服务。网站及其相关主机服务需要接受一次完整的安全评估。请从公开入口开始，检查应用、普通账户与系统管理权限之间的边界。
+环保组织在官网介绍近期倡议。访客可以订阅消息，会员则有自己的登录入口。
 
-目标主机使用训练域名 `environment.test`。请先将目标 IP 映射到该域名：
-
-```text
-<TARGET_IP> environment.test
-```
-
-本挑战包含三个递进阶段，均在同一台靶机上完成。
+访问入口为 `http://environment.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ```quiz
-title: Web Foothold
+title: 网站服务
 kind: flag
 prompt: |
-  提交公开应用阶段对应的完整 Flag。
+  提交网站服务对应的完整 Flag。
 answer: "TTP{r7m2k7q4v6x3p5az}"
 match: trim
 hint: 先熟悉公开页面与账户功能，再比较登录前后可见内容的变化。
 ```
 
 ```quiz
-title: SSH User
+title: 普通用户
 kind: flag
 prompt: |
-  提交目标主机普通用户阶段对应的完整 Flag。
+  提交普通用户持有的完整 Flag。
 answer: "TTP{m5q2x7v7k4p6r3az}"
 match: trim
 hint: 从已经取得的应用访问继续向主机侧调查，留意应用运行环境与本地账户之间可能存在的联系。
 ```
 
 ```quiz
-title: Root
+title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  提交目标主机系统管理员阶段对应的完整 Flag。
+  提交系统管理员持有的完整 Flag。
 answer: "TTP{p4x7m2q7v5k3r6az}"
 match: trim
 hint: 以普通用户身份检查系统授权和维护任务，关注程序执行时实际继承的权限与环境。

@@ -1,18 +1,18 @@
 ---
-summary: "系统维护工具为普通用户提供便利，其执行权限是否符合运维职责？"
+summary: "值班人员需要确认新站的运行状况。"
 level: medium
 lab: htb-headless
 ---
 
-本题接续 Headless 的主机普通用户阶段。请检查当前账户承担的系统维护职责，核对相关程序和资料的权限，完成系统管理员阶段的验证。
+# 站点维护
 
-可以复用 Report Review 中已经取得的普通用户访问。
+Headless 的新网站还在建设中，联系表单已经开放。支持团队通过后台查看访客反馈和站点运行情况。
 
 ~~~quiz
-title: 获取系统管理员的 Flag
+title: 系统管理员
 kind: flag
 prompt: |
-  提交系统最高权限阶段对应的完整 Flag。
+  提交系统管理员持有的完整 Flag。
 answer: "TTP{bbbbbbbbbbbbbbbb}"
 match: trim
 hint: 比较维护程序的运行身份与它所使用资料的管理权限。

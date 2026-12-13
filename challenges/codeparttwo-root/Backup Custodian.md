@@ -5,28 +5,26 @@ tags:
   - Password Cracking
   - Credential Reuse
   - SSH
-summary: "负责备份的账户可以调用一项高权限维护工具，而最终审计证明被保存在它原本无权访问的位置。"
+summary: "开发者保存的代码片段，也需要有人负责备份。"
 level: easy
 lab: codeparttwo
 ---
 
-# Backup Custodian
+# 工作区备份
 
-CodePartTwo 主机设有独立的维护流程，用于保护重要文件。维护账户可以请求执行高权限备份操作，但系统管理员认为，受保护的数据仍然不会被它直接读取。
-
-请从公开服务开始完成整条评估路径，跨越本地账户边界，最后从管理员保护的数据中取回证明。
+CodePartTwo 为开发者提供在线 JavaScript 工作区。登录后，开发者可以保存代码片段，随时回来修改和运行。
 
 ~~~quiz
-title: 获取 CodePartTwo 在线执行服务的 Flag
+title: 代码运行服务
 kind: flag
 prompt: |
-  提交运行 CodePartTwo 在线 JavaScript 代码的服务账户所持有的完整 Flag。
+  提交与代码运行服务对应的完整 Flag。
 answer: "TTP{cxcqrb24cfk4jikh}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 获取 CodePartTwo 普通系统用户的 Flag
+title: 普通用户
 kind: flag
 prompt: |
   提交 CodePartTwo 主机普通系统用户所持有的完整 Flag。
@@ -35,10 +33,10 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 获取 CodePartTwo 系统管理员的 Flag
+title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  提交 CodePartTwo 主机系统管理员保护的数据中所含的完整 Flag。
+  提交系统管理员持有的完整 Flag。
 answer: "TTP{adkhtqmgy7bfo3v7}"
 match: trim
 ~~~

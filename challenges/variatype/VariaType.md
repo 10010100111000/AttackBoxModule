@@ -1,5 +1,5 @@
 ---
-summary: "字体工作室的生成、交付与后台验证流程相互关联。完成整条安全审查，验证操作员与系统管理员账户的安全边界。"
+summary: "客户验收之前，一套字体要经过制作和交付两个环节。"
 level: medium
 lab: variatype
 category: Linux Privilege Escalation
@@ -11,12 +11,16 @@ tags:
   - Sudo
 ---
 
-VariaType 的公开字体服务、客户门户和内部验证流程共同支撑日常交付。工作室希望确认，外部提交的字体资料进入后台处理后，是否会越过预期的账户与权限边界。
+# 字体交付
 
-请从初始网络环境开始完成整条安全审查，最终提交字体验证操作员与系统管理员各自持有的 Flag。
+VariaType 为客户制作可变字体。客户提交字体素材后，可以在交付前查看处理结果，确认字体是否符合要求。
+
+访问入口为 `http://variatype.test/`。请在本机 `hosts` 文件中将以下域名映射到靶机 IP。
+
+`variatype.test`、`portal.variatype.test`
 
 ~~~quiz
-title: 获取字体处理操作员的 Flag
+title: 字体处理操作员
 kind: flag
 prompt: |
   提交字体处理操作员账户持有的完整 Flag。
@@ -27,7 +31,7 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 获取系统管理员的 Flag
+title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
   提交系统管理员账户持有的完整 Flag。

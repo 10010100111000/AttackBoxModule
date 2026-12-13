@@ -2,17 +2,21 @@
 category: Web Security
 tags:
   - SSRF
-summary: A media submission has not produced the expected result, and the operations team is waiting for the next reference.
+summary: "一份媒体素材一直处于待处理状态。"
 level: hard
 lab: overgraph
 ---
 
-A media submission is still pending, and the operations team needs the account reference associated with the next stage. Continue from the previous stage and investigate the media workflow to retrieve the next business record.
+# 媒体处理
 
-**Access:** Continue using the same target and the access established in the previous stage.
+新员工的入职手续还没办完。OverGraph 已经为他预留了账户，运营团队还在等工作区里的审核记录。
+
+访问入口为 `http://graph.trytopwn.test/`。请在本机 `hosts` 文件中将以下域名映射到靶机 IP。
+
+`graph.trytopwn.test`、`internal.graph.trytopwn.test`、`internal-api.graph.trytopwn.test`
 
 ~~~quiz
-title: Onboarding Reference
+title: 入职消息
 kind: flag
 prompt: |
   提交当前账户入职消息中的完整 Flag。
@@ -21,7 +25,7 @@ match: trim
 ~~~
 
 ~~~quiz
-title: Operations Review
+title: 运营审核记录
 kind: flag
 prompt: |
   提交私有 Operations Review 业务记录中的完整 Flag。
@@ -30,10 +34,10 @@ match: trim
 ~~~
 
 ~~~quiz
-title: Media Processing
+title: 最终提交 · 媒体处理账户
 kind: flag
 prompt: |
-  通过媒体提交流程取得下一阶段的账户访问权限，并提交该账户保存的完整 Flag。
+  提交媒体处理账户持有的完整 Flag。
 answer: "TTP{u7p3m6d2q5v4x7ka}"
 match: trim
 ~~~

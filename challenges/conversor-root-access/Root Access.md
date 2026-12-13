@@ -1,24 +1,18 @@
 ---
-summary: 已经通过 Web 文件写入与凭据恢复取得 labuser 访问权限。继续审计该账户被授予的系统维护程序。
+summary: "转换任务结束后，这台服务器还要进行日常维护。"
 level: easy
 lab: conversor
 ---
 
-# Conversor Root
+# 服务维护
 
-你已经通过 SSH 登录为普通用户 `labuser`。主机允许该账户执行一项免密系统维护程序。
-
-检查实际安装的程序版本、sudo 授权范围，以及它在检查运行中解释器进程时所信任的环境。
-
-## 任务
-
-利用真实的本地权限边界问题取得 root 权限，并提交 Root Flag。
+Conversor 把 XML 格式的扫描结果整理成便于阅读的 HTML 报告。用户可以上传自己的样式表，决定报告的版式。
 
 ~~~quiz
-title: Root Flag
+title: 系统管理员
 kind: flag
 prompt: |
-  取得 Conversor 主机的 root 权限，读取并提交 Root Flag。
+  提交系统管理员持有的完整 Flag。
 answer: "TTP{46896c3fa0e8f3bb}"
 match: trim
 hint: 查看系统维护功能使用了哪些权限，以及它处理的数据来自哪里。

@@ -1,18 +1,20 @@
 ---
-summary: "普通用户获准参与远程维护，其操作是否始终保持在授权范围内？"
+summary: "图库上线后，谁负责管理图片服务？"
 level: medium
 lab: forge
 ---
 
-本题接续 Forge 的主机普通用户阶段。请审查系统维护功能及其实际运行权限，验证普通用户与系统管理员之间的边界。
+# 服务维护
 
-可以复用 SSH Foothold 中已经取得的普通用户访问。
+Forge 是一个社区图库。投稿时，你可以从电脑选择一张照片，也可以直接填入图片的网址。
+
+访问入口为 `http://forge.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ~~~quiz
-title: 获取系统管理员的 Flag
+title: 系统管理员
 kind: flag
 prompt: |
-  提交系统最高权限阶段对应的完整 Flag。
+  提交系统管理员持有的完整 Flag。
 answer: "TTP{dddddddddddddddd}"
 match: trim
 hint: 比较维护功能在正常和异常情况下的处理行为。

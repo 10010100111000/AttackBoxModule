@@ -2,22 +2,22 @@
 category: Web Security
 tags:
   - Path Traversal
-summary: The example service offers downloads for developers. Review how it handles the requested file.
+summary: "开发者需要查阅项目文档所附的资料。"
 level: medium
 lab: previous
 ---
 
-The PreviousJS documentation includes downloadable project examples. The service team expects the download feature to return only the requested example.
+# 文档资料
 
-Review the download behavior and submit the file-reading verification value.
+PreviousJS 为开发者整理了项目文档。公开首页介绍项目，登录后的文档区提供更详细的开发资料。
 
-**Access:** HTTP on the target. Add the hostname previous.test to your hosts file, pointing it to the target IP.
+访问入口为 `http://previous.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ~~~quiz
-title: 获取下载服务的 Flag
+title: 下载服务
 kind: flag
 prompt: |
-  提交通过下载功能读取到的完整 Flag。
+  提交与下载服务对应的完整 Flag。
 answer: "TTP{6vmfoel4dhdxijrn}"
 match: trim
 ~~~

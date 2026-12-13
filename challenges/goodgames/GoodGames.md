@@ -5,22 +5,16 @@ tags:
   - SSTI
   - Password Cracking
   - Credential Reuse
-summary: 一家游戏门户的会员登录和个人资料功能出现异常。检查请求处理、账户数据和服务之间的信任边界，最终取得 Web 服务账户权限范围内的 Flag。
+summary: "玩家想用同一个账户浏览游戏资讯、参与社区讨论。"
 level: medium
 lab: goodgames
 ---
 
-一家游戏门户提供公开的游戏资讯、社区讨论和会员服务。近期的安全检查发现，部分账户功能的行为与预期不一致。
+# 玩家社区
 
-请从公开门户开始评估登录与账户管理流程，确认应用如何处理用户数据，以及不同服务之间是否正确隔离。完成评估后，取得 Web 服务账户权限范围内的 Flag。
+GoodGames 把游戏资讯和玩家社区放在同一个门户里。会员可以登录、参与讨论，也可以更新自己的资料。
 
-将目标 IP 映射到本机 hosts 文件中的公开站点名称：
-
-~~~text
-<TARGET_IP> goodgames.trytopwn.test
-~~~
-
-从公开站点开始调查。其他访问名称和服务关系应通过目标本身的响应确认，不要预先添加未经发现的主机名。
+访问入口为 `http://goodgames.trytopwn.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ~~~quiz
 title: 确认登录请求路径
@@ -55,7 +49,6 @@ hint: |
   在确认输入能够影响查询后，观察第二个 SELECT 的结果如何并入原有结果集；注意 SQL 的集合运算符。
 ~~~
 
-
 ~~~quiz
 title: 识别管理员账户
 kind: question
@@ -66,6 +59,7 @@ match: trim
 hint: |
   检查查询返回记录中的 username 字段，确认实际账户名，而不是根据页面外观猜测。
 ~~~
+
 ~~~quiz
 title: 取得管理员密码摘要
 kind: question
@@ -111,10 +105,10 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 提交 Web Flag
+title: 最终提交 · 网站运行账户
 kind: flag
 prompt: |
-  利用应用中的安全缺陷取得 Web 服务账户的命令执行能力，并提交该账户可读取的完整 Flag。
+  提交网站运行账户持有的完整 Flag。
 answer: "TTP{xzwq356ff42cladb}"
 match: trim
 hint: |

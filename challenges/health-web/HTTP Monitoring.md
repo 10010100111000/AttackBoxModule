@@ -3,30 +3,22 @@ category: Web Security
 tags:
   - SSRF
   - SQLi
-summary: 一项看似普通的服务监控功能，可能触及主机上不该被外部访问的数据。
+summary: "一次网址检查结束后，团队如何收到结果？"
 level: medium
 lab: health
 ---
 
-# HTTP Monitoring
+# 检查通知
 
-Health Monitoring Tool 为运维人员提供 URL 检查和 Webhook 通知功能。请从公开业务入口开始，调查服务实际能够访问的数据，并取得内部应用保存的第一枚 Flag。
+Health Monitoring Tool 定期检查指定网址。运维人员可以配置 Webhook，让检查结果直接送到团队使用的系统里。
 
-**访问入口：** `http://health.test/`
-
-在 AttackBox 的 hosts 文件中添加目标映射：
-
-```text
-TARGET_IP health.test
-```
-
-将 `TARGET_IP` 替换为当前靶机实例的 IP。
+访问入口为 `http://health.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ~~~quiz
-title: Retrieve the internal application's Flag
+title: 内部应用
 kind: flag
 prompt: |
-  提交从内部应用数据中取得的完整 Flag。
+  提交与内部应用对应的完整 Flag。
 answer: "TTP{j6jijotrg24frqx2}"
 match: trim
 ~~~

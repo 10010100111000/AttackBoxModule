@@ -1,15 +1,15 @@
 ---
-summary: "社区资料登记和编辑审核同时面向访客开放，请核对两条流程的权限。"
+summary: "编辑收到了一条新的个人主页推荐。"
 level: medium
 lab: django-debug-xss
 ---
 
-Harbor Registry 为社区成员登记公开资料，也允许访客提交个人主页供编辑部审核。请从正常注册和投稿开始，核对资料处理与编辑工作会话之间的权限边界。
+# 主页审核
 
-取得编辑部可访问的 Web Flag。本题考察网站阶段。
+Harbor Registry 为社区成员登记公开资料。想让自己的主页出现在名录里，可以把链接交给编辑审核。
 
 ```quiz
-title: 获取编辑部的 Web Flag
+title: 编辑部的 Web
 kind: flag
 prompt: |
   提交编辑部可访问的完整 Web Flag。

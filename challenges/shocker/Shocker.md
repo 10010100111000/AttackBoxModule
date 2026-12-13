@@ -3,14 +3,14 @@ category: Linux Privilege Escalation
 tags:
   - Sudo
   - Command Injection
-summary: 从公开服务开始调查 Web 执行环境及 Linux 管理权限的安全边界。
+summary: "一张简单的首页和一项日常检查共用这台主机。"
 level: medium
 lab: shocker
 ---
 
-一台 Linux 服务器提供简单的公开网站，并保留后台状态检查功能。你受委托对这台主机开展外部安全评估。
+# 网站与主机
 
-请从初始靶机的公开服务开始，确定后台功能的执行身份，再检查系统管理权限是否符合最小权限原则。依次提交 User Flag 和 Root Flag。
+这台服务器的首页很简单。为了方便日常值班，维护人员还保留了一项查看服务器状态的功能。
 
 ~~~quiz
 title: 识别公开服务
@@ -46,10 +46,10 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 获取用户权限 (User Flag)
+title: 网站运行账户
 kind: flag
 prompt: |
-  提交从目标普通用户权限边界取得的完整 User Flag。
+  提交网站运行账户持有的完整 Flag。
 answer: "TTP{g3fqu7mopyf6k3fl}"
 match: trim
 hint: |
@@ -79,10 +79,10 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 系统特权提升 (Root Flag)
+title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  提交目标主机的完整 Root Flag。
+  提交系统管理员持有的完整 Flag。
 answer: "TTP{52pixevt4yc2rhwz}"
 match: trim
 hint: |

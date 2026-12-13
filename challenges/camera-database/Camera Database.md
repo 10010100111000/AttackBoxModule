@@ -2,12 +2,16 @@
 category: Web Security
 tags:
   - SQLi
-summary: 监控服务器承载多项业务，请辨认真实管理应用并检查其系统权限。
+summary: "监控室每天都在使用的管理平台，还保存着哪些设备资料？"
 level: hard
 lab: pebbles
 ---
 
-一台视频监控服务器对外提供多项服务。维护人员希望确认监控平台的管理功能是否严格遵守系统权限边界。请从可访问的业务入口开始，完成对这台主机最终权限的验证。
+# 监控平台
+
+监控室的工作人员每天都要查看摄像头画面。设备配置和监控记录由同一套管理平台维护。
+
+访问入口为 `http://<靶机IP>/`。
 
 ~~~quiz
 title: 识别监控管理应用
@@ -76,10 +80,10 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 监控主机最终权限
+title: 最终提交 · 监控主机管理员
 kind: flag
 prompt: |
-  提交从监控主机最高权限下取得的完整 Flag。
+  提交监控主机管理员持有的完整 Flag。
 answer: "TTP{6iecahkppv6yo7pd}"
 match: trim
 hint: |

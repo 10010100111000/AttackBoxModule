@@ -3,14 +3,14 @@ category: Linux Privilege Escalation
 tags:
   - File Upload
   - Sudo
-summary: 从一条简单的博客欢迎信息开始，发现旧版 CMS，并审查主机维护任务的权限边界。
+summary: "一句问候背后，还有一个需要长期打理的博客。"
 level: easy
 lab: nibbles
 ---
 
-一台小型博客服务器只展示着一条简单的欢迎信息。站点看起来没有多少内容，但它仍在运行一套完整的博客管理系统。维护人员还在主机上保留了一项用于日常检查的维护任务。
+# 博客与主机
 
-请从公开服务开始调查，确认博客系统的实际用途与运行身份，并判断主机上的维护权限是否存在边界问题。最终目标是取得这台主机的最高权限。
+打开 Nibbles，最先看到的只有一句问候。站长还在这台服务器上维护着自己的小博客。
 
 ~~~quiz
 title: 定位博客应用目录
@@ -68,10 +68,10 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 提交 User Flag
+title: 博客运行账户
 kind: flag
 prompt: |
-  取得 nibbler 用户的命令执行权限，并提交该用户目录中的完整 Flag。
+  提交博客运行账户持有的完整 Flag。
 answer: "TTP{pfvw6nihaxd4vizn}"
 match: trim
 hint: |
@@ -101,10 +101,10 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 提交 Root Flag
+title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  取得主机最高权限，并提交从 root 权限下读取的完整 Flag。
+  提交系统管理员持有的完整 Flag。
 answer: "TTP{yd32cufqisf4bai6}"
 match: trim
 hint: |

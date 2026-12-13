@@ -2,17 +2,21 @@
 category: Linux Privilege Escalation
 tags:
   - Memory Corruption
-summary: An internal component has raised an unexpected integrity warning.
+summary: "平台的内部组件发出了一条完整性告警。"
 level: hard
 lab: overgraph
 ---
 
-An integrity alert has been raised against one of the platform's internal components. Continue from the previous stage and determine whether the affected process respects the privilege boundary it was designed to enforce. Retrieve the final validation value.
+# 系统维护
 
-**Access:** Continue using the same target and the access established in the previous stage.
+新员工的入职手续还没办完。OverGraph 已经为他预留了账户，运营团队还在等工作区里的审核记录。
+
+访问入口为 `http://graph.trytopwn.test/`。请在本机 `hosts` 文件中将以下域名映射到靶机 IP。
+
+`graph.trytopwn.test`、`internal.graph.trytopwn.test`、`internal-api.graph.trytopwn.test`
 
 ~~~quiz
-title: Onboarding Reference
+title: 入职消息
 kind: flag
 prompt: |
   提交当前账户入职消息中的完整 Flag。
@@ -21,7 +25,7 @@ match: trim
 ~~~
 
 ~~~quiz
-title: Operations Review
+title: 运营审核记录
 kind: flag
 prompt: |
   提交私有 Operations Review 业务记录中的完整 Flag。
@@ -30,19 +34,19 @@ match: trim
 ~~~
 
 ~~~quiz
-title: Media Processing
+title: 媒体处理账户
 kind: flag
 prompt: |
-  提交通过媒体提交流程取得的账户 Flag。
+  提交媒体处理账户持有的完整 Flag。
 answer: "TTP{u7p3m6d2q5v4x7ka}"
 match: trim
 ~~~
 
 ~~~quiz
-title: System Integrity
+title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  取得目标的最终系统级权限，并提交完整 Flag。
+  提交系统管理员持有的完整 Flag。
 answer: "TTP{r5z2b7n4t6c3m2qx}"
 match: trim
 ~~~

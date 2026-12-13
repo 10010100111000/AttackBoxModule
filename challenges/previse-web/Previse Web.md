@@ -4,21 +4,19 @@ tags:
   - Authentication Bypass
   - Information Disclosure
   - Command Injection
-summary: "Previse 是一个内部文件托管门户。请从公开入口开始，检查账户管理、文件归档和日志处理业务。"
+summary: "团队想把一份文件分享给其他成员。"
 level: easy
 lab: previse
 ---
 
-# Previse Web
+# 文件共享
 
-Previse 为内部用户提供文件托管与访问记录服务。维护团队希望确认账户管理、文件归档和日志处理流程是否正确限制了用户权限。
+Previse 供团队成员共享文件。成员登录后可以查看文件列表、上传资料，管理员还可以查看使用记录。
 
-请从公开服务入口开始，完成一次 Web 安全审查。除了正常浏览页面，也要注意服务器对请求的实际响应，以及业务数据在不同处理环节中的流转。
-
-**访问入口：** \`http://previse.trytopwn.test/\`
+访问入口为 `http://previse.trytopwn.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ~~~quiz
-title: HTTP response status
+title: "HTTP 响应状态"
 kind: question
 prompt: |
   HTTP 响应使用哪个状态码表示临时重定向？
@@ -27,7 +25,7 @@ match: trim
 ~~~
 
 ~~~quiz
-title: Account review reference
+title: 账户审核记录
 kind: flag
 prompt: |
   提交账户管理页面原始响应中保存的完整 Flag。
@@ -36,7 +34,7 @@ match: trim
 ~~~
 
 ~~~quiz
-title: Redirect destination header
+title: "跳转地址字段"
 kind: question
 prompt: |
   HTTP 响应中用于指定重定向目标的头部字段是什么？
@@ -45,7 +43,7 @@ match: ignore-case
 ~~~
 
 ~~~quiz
-title: Backup archive review
+title: 备份归档
 kind: flag
 prompt: |
   提交站点备份归档中保存的完整 Flag。
@@ -54,7 +52,7 @@ match: trim
 ~~~
 
 ~~~quiz
-title: Backup configuration file
+title: "备份配置文件"
 kind: question
 prompt: |
   备份中用于配置数据库连接的 PHP 文件叫什么？
@@ -63,7 +61,7 @@ match: ignore-case
 ~~~
 
 ~~~quiz
-title: Web service identity
+title: "网站服务身份"
 kind: question
 prompt: |
   在 Ubuntu Apache 默认配置中，Web 工作进程通常以哪个低权限服务账户运行？
@@ -72,7 +70,7 @@ match: ignore-case
 ~~~
 
 ~~~quiz
-title: PHP command execution function
+title: "PHP 函数名称"
 kind: question
 prompt: |
   该站点在 PHP 中使用哪个函数启动外部命令？
@@ -81,7 +79,7 @@ match: ignore-case
 ~~~
 
 ~~~quiz
-title: Web processing service reference
+title: 最终提交 · 网站处理记录
 kind: flag
 prompt: |
   提交 Web 处理服务身份可读取的内部记录中保存的完整 Flag。

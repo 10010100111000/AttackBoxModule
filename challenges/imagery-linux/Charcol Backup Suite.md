@@ -6,29 +6,31 @@ tags:
   - Path Traversal
   - Sudo
   - Cron
-summary: 一套图片处理与备份工具，连接着 Web 服务和本地系统账户。
+summary: "相册里的内容由用户管理，整套图库又由谁负责？"
 level: medium
 lab: imagery
 ---
 
-Image Gallery 的图片处理与备份任务由同一台 Linux 主机承载。请从公开服务开始，检查应用账户、历史备份与本地管理工具之间的信任边界，完成主机安全评估。
+# 图库维护
 
-提交普通用户与系统管理员两个阶段的完整 Flag。两个阶段共用同一台靶机。
+Image Gallery 为每位用户提供个人相册。上传照片后，用户可以在线调整图片，再把处理好的版本保存下来。
+
+访问入口为 `http://<靶机IP>:8000/`。
 
 ~~~quiz
-title: 取得本地普通用户的 Flag
+title: 普通用户
 kind: flag
 prompt: |
-  取得主机上的普通用户访问权限后，提交该用户的完整 Flag。
+  提交普通用户持有的完整 Flag。
 answer: "TTP{f46lfaxuu6ixli6d}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 取得系统管理员的 Flag
+title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  完成 Linux 本地权限提升并取得系统管理员权限，提交 Root Flag。
+  提交系统管理员持有的完整 Flag。
 answer: "TTP{fnucmoxulklmboxa}"
 match: trim
 ~~~

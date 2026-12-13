@@ -2,16 +2,16 @@
 category: Web Security
 tags:
   - CSP
-summary: 一套面向开发团队的安全策略分析服务，其浏览器内容审阅流程需要接受外部安全评估。
+summary: "开发者想知道浏览器会如何处理页面里的内容。"
 level: hard
 lab: cursed-stale-policy
 ---
 
-CSP Analyser 是一套面向开发团队的网站安全策略分析服务。访客可以浏览策略说明、提交测试内容，并查看平台返回的分析结果。
+# 策略测试
 
-你受邀以普通访客身份对该服务进行一次安全评估。请从网站公开页面和正常功能入手，检查内容安全策略对脚本执行的限制，并调查管理员审阅流程中可能存在的安全问题。
+开发者用 CSP Analyser 检查网页的内容安全策略。网站提供策略说明和测试区，方便开发者对照查看效果。
 
-**访问入口：** `http://<靶机IP>:8000/`
+访问入口为 `http://<靶机IP>:8000/`。
 
 ~~~quiz
 title: 识别脚本策略指令
@@ -47,10 +47,10 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 获取审阅后台的 Flag
+title: 最终提交 · 审阅后台
 kind: flag
 prompt: |
-  利用 CSP Analyser 的公开功能，获取管理员审阅流程中的完整 Flag。
+  提交审阅后台中的完整 Flag。
 answer: "TTP{kayfdix6nweaay5l}"
 match: trim
 ~~~

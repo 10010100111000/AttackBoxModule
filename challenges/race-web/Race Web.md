@@ -3,26 +3,22 @@ category: Web Security
 tags:
   - Info Disclosure
   - SSTI
-summary: 一个内容管理站点同时提供公开页面和内部业务功能。请检查不同功能之间的信息与访问边界。
+summary: "一篇文章发布前，编辑需要进入内容管理区。"
 level: hard
 lab: race
 ---
 
-# Race Web
+# 内容发布
 
-## 场景
+Race 的编辑在后台维护网站内容。读者看到的是已经发布的页面，更新和发布工作由编辑团队负责。
 
-一个内容管理站点向访客开放公开页面，同时为内部人员提供内容维护与系统管理功能。站点团队希望确认这些功能是否正确隔离，以及公开信息是否会影响内部业务安全。
-
-## 任务
-
-从公开网站开始，检查可正常访问的业务功能与应用边界，完成 Web 阶段的安全评估并提交对应 Flag。
+访问入口为 `http://<靶机IP>/`。
 
 ~~~quiz
-title: Web Flag
+title: 网站服务
 kind: flag
 prompt: |
-  提交 Race Web 阶段对应的完整 Flag。
+  提交网站服务对应的完整 Flag。
 answer: "TTP{c7phakkr35x7pi3i}"
 match: trim
 hint: 除了主页，也可以留意站点公开的状态信息、内容管理功能和它们之间的数据流。

@@ -2,22 +2,22 @@
 category: Web Security
 tags:
   - SSTI
-summary: 分析 Bike 网站的邮箱表单及其服务端处理方式。
+summary: "网站还在施工，开站通知已经开始接受订阅。"
 level: easy
 lab: bike
 ---
 
-Bike 网站仍处于建设阶段，首页提供一个邮箱填写表单。
+# 开站通知
 
-请观察表单提交后的页面响应，分析网站的安全问题，并完成挑战。
+Bike 的网站还没上线。首页只留了一个表单，想收到开站通知的访客可以填上邮箱。
 
-**访问入口：** `http://<靶机IP>:80/`
+访问入口为 `http://<靶机IP>/`。
 
 ~~~quiz
-title: Root Flag
+title: 系统管理员
 kind: flag
 prompt: |
-  提交 Root Flag。
+  提交系统管理员持有的完整 Flag。
 answer: "TTP{bywwm5ytdnyo7ztr}"
 match: trim
 ~~~

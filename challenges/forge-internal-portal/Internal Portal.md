@@ -1,15 +1,17 @@
 ---
-summary: "画廊支持远程图片导入，这项公开业务是否能够接触内部运营资源？"
+summary: "团队在哪里处理尚未公开的图库资料？"
 level: medium
 lab: forge
 ---
 
-Forge Gallery 提供图片上传和远程导入功能。请通过正常业务了解其处理方式，审查内部管理门户的访问边界。
+# 内部图库
 
-访问公开站点前，将 `forge.test` 映射到当前目标 IP，然后打开 `http://forge.test/`。后续实际发现的本地主机名也应映射到同一个目标 IP。
+Forge 是一个社区图库。投稿时，你可以从电脑选择一张照片，也可以直接填入图片的网址。
+
+访问入口为 `http://forge.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ~~~quiz
-title: 获取内部管理门户的 Flag
+title: 内部管理门户
 kind: flag
 prompt: |
   提交内部管理门户中保存的完整 Flag。

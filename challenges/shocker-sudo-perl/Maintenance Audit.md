@@ -3,14 +3,14 @@ category: Linux Privilege Escalation
 tags:
   - Sudo
   - Command Injection
-summary: 从公开服务开始，核查普通用户与系统管理权限之间的边界。
+summary: "值班人员负责哪些主机维护工作？"
 level: easy
 lab: shocker
 ---
 
-某台 Linux 服务器为维护工作配置了本地管理授权。管理员希望了解普通账户的权限是否真的受到限制。
+# 主机维护
 
-请从靶机初始状态开始调查公开服务，建立普通用户的立足点，并核查本机管理权限。最终提交 Root Flag。
+这台服务器的首页很简单。为了方便日常值班，维护人员还保留了一项查看服务器状态的功能。
 
 ~~~quiz
 title: 识别公开服务
@@ -68,10 +68,10 @@ hint: |
 ~~~
 
 ~~~quiz
-title: Maintenance Access
+title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  提交目标主机的完整 Root Flag。
+  提交系统管理员持有的完整 Flag。
 answer: "TTP{52pixevt4yc2rhwz}"
 match: trim
 hint: |

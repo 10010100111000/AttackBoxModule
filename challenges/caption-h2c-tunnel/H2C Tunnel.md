@@ -3,24 +3,22 @@ category: Web Security
 tags:
   - HTTP Request Smuggling
   - SSRF
-summary: "网络运维团队将内部日志归档放在边缘代理之后。常规入口会拒绝访问，但这不代表后端服务也执行了相同的限制。"
+summary: "工程师在内部工作台核对客户的连接记录。"
 level: hard
 lab: caption
 ---
 
-# H2C Tunnel
+# 内部工作台
 
-Caption Networks 的网络主管需要定期查看 SSH 网关和边缘设备的运行日志。日志归档只应通过受保护的运维界面访问，普通客户门户不会直接提供这些文件。
+Caption Networks 为客户维护防火墙和路由器。工程师通过工作台查看设备记录，跟进客户提交的问题。
 
-请检查门户与后端服务之间的访问边界，取得内部连接审计记录中的证明。
-
-**访问入口：** `http://caption.ttp/`
+访问入口为 `http://caption.ttp/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ~~~quiz
-title: 获取内部连接审计日志中的 Flag
+title: 内部连接日志
 kind: flag
 prompt: |
-  提交 Caption Networks 内部连接审计日志中保存的完整 Flag。
+  提交内部连接日志中的完整 Flag。
 answer: "TTP{r7p3d6k2x5m7c4va}"
 match: trim
 ~~~

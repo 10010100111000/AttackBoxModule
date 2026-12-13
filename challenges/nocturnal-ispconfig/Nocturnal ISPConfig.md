@@ -1,20 +1,18 @@
 ---
-summary: Nocturnal 的主机承载日常运维功能，请审查普通系统用户与管理员之间的权限边界。
+summary: "谁负责维护私人文档服务所在的站点？"
 level: medium
 lab: nocturnal
 ---
 
-# Nocturnal ISPConfig
+# 站点管理
 
-这是同一台 Nocturnal 主机上的系统权限练习，需要先取得普通系统用户访问权限。
-
-运营团队将部分维护功能保留在主机内部。请审查这些功能及其授权，取得系统管理员对应的 Flag。
+Nocturnal 为用户提供私人文档空间。登录后，用户可以上传文件，从自己的文档列表中重新打开或下载。
 
 ```quiz
-title: Nocturnal ISPConfig
+title: 系统管理员
 kind: flag
 prompt: |
-  提交 Nocturnal 主机系统管理员持有的完整 Root Flag。
+  提交系统管理员持有的完整 Flag。
 answer: "TTP{wargz3fx4rtsbav6}"
 match: trim
 hint: 比较对外业务和内部维护功能的访问条件。

@@ -4,27 +4,25 @@ tags:
   - Password Cracking
   - Credential Reuse
   - SSH
-summary: "应用中的账户记录与主机本地账户之间，似乎存在不该出现的关联。"
+summary: "工作区怎样区分不同开发者保存的内容？"
 lab: codeparttwo
 ---
 
-# Local Account
+# 开发者账户
 
-CodePartTwo 会在本地数据存储中保存用户账户和代码片段。应用团队授权你检查这些数据的保护情况，并验证恢复出的账户凭据是否只能用于网站，还是也能访问主机上的其他服务。
-
-从在线服务的立足点继续调查，找到对应本地账户保存的证明。
+CodePartTwo 为开发者提供在线 JavaScript 工作区。登录后，开发者可以保存代码片段，随时回来修改和运行。
 
 ~~~quiz
-title: 获取 CodePartTwo 在线执行服务的 Flag
+title: 代码运行服务
 kind: flag
 prompt: |
-  提交运行 CodePartTwo 在线 JavaScript 代码的服务账户所持有的完整 Flag。
+  提交与代码运行服务对应的完整 Flag。
 answer: "TTP{cxcqrb24cfk4jikh}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 获取 CodePartTwo 普通系统用户的 Flag
+title: 最终提交 · 普通用户
 kind: flag
 prompt: |
   提交 CodePartTwo 主机普通系统用户所持有的完整 Flag。

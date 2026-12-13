@@ -1,30 +1,28 @@
 ---
-summary: 调查一台 Linux 主机的实际运行环境，取得普通用户权限并完成系统提权。
+summary: "值班人员需要同时照看网络接入和监控服务。"
 level: easy
 lab: underpass
 ---
 
-# Underpass
+# 网络服务
 
-目标是一台负责内部业务的 Linux 主机。你的任务是独立识别暴露的服务、理解业务系统与本地账户之间的关系，最终取得普通用户与管理员权限。
-
-请从常规信息收集开始。目标地址以当前实验实例为准；题目不会预先给出技术栈、后台路径或完整利用顺序。两项 Flag 使用**同一台主机**，可以分别提交，不需要启动第二个靶机。
+Underpass 的运维人员在同一台服务器上管理网络接入和日常监控。值班时，他们需要了解设备状态和服务运行情况。
 
 ~~~quiz
-title: User Flag
+title: 普通用户
 kind: flag
 prompt: |
-  调查目标主机，取得普通 Linux 用户权限，读取该用户主目录下的 `user.txt`，提交其中的 Flag。
+  提交普通用户持有的完整 Flag。
 answer: "TTP{hgbqh6etktab5ixl}"
 match: trim
 hint: 不要仅凭最初的 TCP 扫描结果判断目标运行了哪些服务。
 ~~~
 
 ~~~quiz
-title: Root Flag
+title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  在普通用户访问建立后，审查主机配置与授权，提交系统最高权限阶段的完整 Flag。
+  提交系统管理员持有的完整 Flag。
 answer: "TTP{347kuig7xm626qdx}"
 match: trim
 hint: 检查普通用户能够以更高权限调用哪些程序，以及这些程序的实际用途。

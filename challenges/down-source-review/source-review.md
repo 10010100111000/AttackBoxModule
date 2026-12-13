@@ -1,24 +1,18 @@
 ---
-summary: 分析网站检测服务的 URL 处理行为，通过本地文件读取取得独立 Flag。
+summary: "Down 给出的检查结果能说明什么？"
 level: easy
 lab: down
 ---
 
-# Source Review
+# 检查结果
 
-## 场景
-
-网络监控网站允许用户提交 URL，服务器通过真实网络工具检查站点状态。
-
-## 任务
-
-判断工具能否访问服务器本地资源，通过文件读取找到对应的 File Read Flag。
+网站打不开时，Down 可以帮你从另一处检查。输入网址，页面会显示服务是否可用。
 
 ~~~quiz
-title: File Read Flag
+title: 本地文件
 kind: flag
 prompt: |
-  利用公开的 URL 检测功能读取目标上的 File Read Flag。
+  提交本地文件中的完整 Flag。
 answer: "TTP{ucbewcjjwwqxedu3}"
 match: trim
 hint: 比较正常链接预览与其他输入情况下的业务反馈。

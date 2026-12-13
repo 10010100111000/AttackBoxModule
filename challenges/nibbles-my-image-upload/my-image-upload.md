@@ -2,12 +2,16 @@
 category: Web Security
 tags:
   - File Upload
-summary: 博客后台提供图片管理功能。检查媒体配置流程如何处理上传文件，以及应用服务账户实际拥有的权限。
+summary: "站长准备给博客换一张配图。"
 level: easy
 lab: nibbles
 ---
 
-一套博客系统允许管理员维护站点图片。你受托检查这项媒体管理功能：从公开站点开始，识别实际运行的 CMS，调查图片配置流程，并确认应用服务账户是否会执行不可信上传内容。
+# 博客配图
+
+打开 Nibbles，最先看到的只有一句问候。站长还在这台服务器上维护着自己的小博客。
+
+访问入口为 `http://<靶机IP>/`。
 
 ~~~quiz
 title: 确认 CMS 版本
@@ -65,10 +69,10 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 提交应用服务账户 Flag
+title: 最终提交 · 博客运行账户
 kind: flag
 prompt: |
-  利用博客媒体管理功能取得应用服务账户的命令执行权限，并提交该账户可读取的完整 Flag。
+  提交博客运行账户持有的完整 Flag。
 answer: "TTP{pfvw6nihaxd4vizn}"
 match: trim
 hint: |

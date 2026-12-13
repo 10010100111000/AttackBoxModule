@@ -1,20 +1,18 @@
 ---
-summary: 通过真实网站的部署信息和身份验证流程获取 Web 服务权限。
+summary: "读者想在 Dog Blog 找到一篇写给新手的文章。"
 level: easy
 lab: dog
 ---
 
-# Blog Access
+# 博客内容
 
-## 场景
-
-Dog Blog 是一个正常运营的小型内容管理网站。请调查其公开信息与管理功能，取得 Web 服务账户可读取的 Flag。
+Dog Blog 是一个养犬经验分享站。读者可以按关键词查找文章，编辑负责整理和发布内容。
 
 ~~~quiz
-title: Web Flag
+title: 博客服务
 kind: flag
 prompt: |
-  获取 Web 服务执行权限，提交 Web Flag。
+  提交与博客服务对应的完整 Flag。
 answer: "TTP{giem5zadfcb5gg7a}"
 match: trim
 hint: 站点开发资料中可能保存了与登录相关的信息。

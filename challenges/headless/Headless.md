@@ -1,28 +1,28 @@
 ---
-summary: "支持门户和内部运维功能处理着不同来源的信息，请检查其跨身份业务边界。"
+summary: "网站还未发布，客服和值班人员已经开始工作。"
 level: medium
 lab: htb-headless
 ---
 
-Headless 的公开网站仍在建设中，支持团队已开放联系表单。请从公开业务开始，核对客服和运维人员处理资料时的权限边界。
+# 客服平台
 
-本题包含主机普通用户和系统管理员两个目标，可复用同一靶机的专项练习成果。
+Headless 的新网站还在建设中，联系表单已经开放。支持团队通过后台查看访客反馈和站点运行情况。
 
 ~~~quiz
-title: 获取主机普通用户的 Flag
+title: 普通用户
 kind: flag
 prompt: |
-  提交主机普通用户阶段对应的完整 Flag。
+  提交普通用户持有的完整 Flag。
 answer: "TTP{aaaaaaaaaaaaaaaa}"
 match: trim
 hint: 观察支持请求如何被处理，以及哪些身份会接触相关资料。
 ~~~
 
 ~~~quiz
-title: 获取系统管理员的 Flag
+title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  提交系统最高权限阶段对应的完整 Flag。
+  提交系统管理员持有的完整 Flag。
 answer: "TTP{bbbbbbbbbbbbbbbb}"
 match: trim
 hint: 比较系统维护工作的授权范围与实际运行环境。

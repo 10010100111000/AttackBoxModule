@@ -2,20 +2,22 @@
 category: Linux Privilege Escalation
 tags:
   - SSH
-summary: The platform's deployment access still needs its final security review.
+summary: "还差最后一份系统记录，本季度的复核才能结束。"
 level: medium
 lab: principal
 ---
 
-You have an established shell on the Principal deployment host. The quarterly review is still incomplete, and the platform's highest-level system record remains inaccessible. Review the permissions and trust boundaries available to the current account and determine whether its access is appropriately constrained.
+# 系统审计
 
-**Access:** Existing shell on the deployment host.
+Principal 正在进行季度权限复核。员工门户已经恢复使用，信息技术部门还在等这次复核的审计记录。
+
+访问入口为 `http://<靶机IP>:8080/`。
 
 ~~~quiz
-title: Principal Root Flag
+title: 系统管理员
 kind: flag
 prompt: |
-  Submit the complete Flag associated with the system administrator stage.
+  提交系统管理员对应的完整 Flag。
 answer: "TTP{r6n3q7v2m5c4p7x2}"
 match: trim
 ~~~

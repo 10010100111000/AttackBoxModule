@@ -1,16 +1,18 @@
 ---
-summary: "赛事平台在资格确认后提供网络管理功能，请检查这些业务职责之间的权限边界。"
+summary: "从选手报名到资格确认，UHC 如何管理参赛记录？"
 level: hard
 lab: union
 ---
 
-本题接续 UHC 资格验证阶段。请审查已开放的赛事网络管理功能，核对其运行身份与管理权限，完成系统管理员阶段的验证。
+# 赛事平台
+
+UHC 十一月资格赛开放查询。输入选手名，网站就会告诉你这名选手能否参加比赛。
 
 ~~~quiz
-title: 获取系统管理员的 Flag
+title: 系统管理员
 kind: flag
 prompt: |
-  提交系统最高权限阶段对应的完整 Flag。
+  提交系统管理员持有的完整 Flag。
 answer: "TTP{xjnnz7atrypene5w}"
 match: trim
 hint: 比较网络管理功能收到的业务信息与实际执行结果。

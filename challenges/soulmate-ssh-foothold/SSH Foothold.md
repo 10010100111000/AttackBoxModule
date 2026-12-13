@@ -3,20 +3,20 @@ category: Linux Fundamentals
 tags:
   - Credential Reuse
   - SSH
-summary: "服务身份资料的暴露是否会影响普通系统账户的访问边界？"
+summary: "社区工作人员也有独立的主机账户。"
 level: easy
 lab: soulmate
 ---
 
-本题接续 Soulmate 的服务身份资料审查。请确认调查中发现的账户信息是否影响主机普通用户的安全，并验证实际身份与权限范围。
+# 社区账户
 
-提交主机普通用户阶段的 Flag。
+Soulmate 的成员可以在个人主页上更新资料、更换头像。社区团队负责管理上传的文件和日常维护工作。
 
 ~~~quiz
-title: 获取主机普通用户的 Flag
+title: 普通用户
 kind: flag
 prompt: |
-  提交主机普通用户阶段对应的完整 Flag。
+  提交普通用户持有的完整 Flag。
 answer: "TTP{bajia2thwfgp473x}"
 match: trim
 hint: 比较业务身份与主机账户的访问条件。

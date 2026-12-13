@@ -4,35 +4,37 @@ tags:
   - Password Cracking
   - SSH
   - Sudo
-summary: "一份遗留身份材料仍与主机账户相关联。请验证其使用边界，并完成系统权限审计。"
+summary: "知识网站的日常维护由谁负责？"
 level: easy
 lab: facts
 ---
 
-本题接续 Facts 站点审查。请继续核对应用身份与主机账户之间的边界，验证普通用户的资料访问范围，并审查其承担的系统维护职责。
+# 网站运维
 
-访问入口：http://facts.trytopwn.test/
+Facts 的读者可以浏览知识文章，也可以注册账户维护个人资料。编辑在后台管理文章和站点设置。
+
+访问入口为 `http://facts.trytopwn.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ~~~quiz
-title: 获取 Facts 站点管理阶段的 Flag
+title: 站点管理区
 kind: flag
 prompt: |
-  提交站点管理阶段对应的完整 Flag。
+  提交站点管理区中的完整 Flag。
 answer: "TTP{v3k7m2q6r5x4n2pa}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 获取 Facts 主机普通用户的 Flag
+title: 普通用户
 kind: flag
 prompt: |
-  提交主机普通用户阶段对应的完整 Flag。
+  提交普通用户持有的完整 Flag。
 answer: "TTP{m7rrvtli7lemsgj2}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 理解 User Flag 文件的读取权限
+title: 文件读取权限
 kind: question
 prompt: |
   对 mode 0644 的文件，既非属主也非属组的用户依靠哪一类权限位读取？
@@ -59,10 +61,10 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 获取 Facts 主机系统管理员的 Flag
+title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  提交系统最高权限阶段的完整 Flag。
+  提交系统管理员持有的完整 Flag。
 answer: "TTP{aveh3v5kt4iqqatx}"
 match: trim
 ~~~

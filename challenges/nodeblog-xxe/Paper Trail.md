@@ -2,33 +2,31 @@
 category: Web Security
 tags:
   - XXE
-summary: 编辑团队通过文章导入流程整理外部草稿。导入内容会经过哪些处理？
+summary: "作者想把过去写的文章搬进新博客。"
 level: medium
 lab: nodeblog
 ---
 
-NodeBlog 的编辑团队会通过文章导入流程整理外部草稿。
+# 文章导入
 
-请先完成作者访问阶段，再评估导入功能对文章内容的处理方式，并确认是否有超出预期的信息被带入编辑页面。
+NodeBlog 的读者可以浏览公开文章。作者登录后，既可以在线撰稿，也可以把已有文章导入博客。
 
-**访问入口：** http://<TARGET_IP>:5000/
-
-本挑战会重新考核作者访问阶段，并在此基础上继续检查文章导入流程。
+访问入口为 `http://<靶机IP>:5000/`。
 
 ```quiz
-title: Flag 01 — Staff Notes Review
+title: 员工笔记
 kind: flag
 prompt: |
-  重新完成作者访问阶段，提交受限内容中保存的完整 Flag。
+  提交员工笔记中的完整 Flag。
 answer: "TTP{y6txbhboebhld66l}"
 match: trim
 ```
 
 ```quiz
-title: Flag 02 — Import Result
+title: 最终提交 · 文章导入结果
 kind: flag
 prompt: |
-  完成文章导入流程的评估，提交其中保存的第二枚完整 Flag。
+  提交文章导入结果中的完整 Flag。
 answer: "TTP{fdfh3urqvpj35dcd}"
 match: trim
 ```

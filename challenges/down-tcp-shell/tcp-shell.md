@@ -1,24 +1,18 @@
 ---
-summary: 调查 TCP 诊断功能中的参数处理问题，取得 Web 服务账户执行权限。
+summary: "网站访问异常，值班人员需要进一步了解网络状态。"
 level: medium
 lab: down
 ---
 
-# TCP Diagnostics
+# 网络诊断
 
-## 场景
-
-网络监控平台还提供 TCP 端口检测功能。请检查输入验证与底层工具执行之间是否存在差异。
-
-## 任务
-
-取得 Web 服务账户的执行权限，提交 Web Execution Flag。
+网站打不开时，Down 可以帮你从另一处检查。输入网址，页面会显示服务是否可用。
 
 ~~~quiz
-title: Web Execution Flag
+title: 诊断服务账户
 kind: flag
 prompt: |
-  利用 TCP 诊断工具的参数处理问题，取得应用服务账户执行阶段 Flag。
+  提交诊断服务账户持有的完整 Flag。
 answer: "TTP{fcrpzxqpqgvqpu33}"
 match: trim
 hint: 留意输入值验证前后是否保持相同的形式。

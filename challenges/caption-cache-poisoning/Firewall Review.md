@@ -3,24 +3,22 @@ category: Web Security
 tags:
   - Web Cache Poisoning
   - XSS
-summary: "Caption Networks 的防火墙清单一直由主管定期复核。一次看似普通的维护请求，可能让不同访问者看到完全不同的内容。"
+summary: "一张客户工单交到了网络主管手中。"
 level: hard
 lab: caption
 ---
 
-# Firewall Review
+# 工单审阅
 
-Caption Networks 为分布在不同地区的客户维护防火墙和路由设备。运营团队会定期检查设备清单，并将审计结果保存在主管可访问的业务记录中。
+Caption Networks 为客户维护防火墙和路由器。工程师通过工作台查看设备记录，跟进客户提交的问题。
 
-请从公开的客户门户开始，完成一次独立的安全审查，并提交主管审计记录中的证明。
-
-**访问入口：** `http://caption.ttp/`
+访问入口为 `http://caption.ttp/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ~~~quiz
-title: 获取网络主管审计记录中的 Flag
+title: 网络主管的审计记录
 kind: flag
 prompt: |
-  提交 Caption Networks 网络主管审计记录中保存的完整 Flag。
+  提交网络主管的审计记录中的完整 Flag。
 answer: "TTP{m4k7q2v6c3x5b7nd}"
 match: trim
 ~~~

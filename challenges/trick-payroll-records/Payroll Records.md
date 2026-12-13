@@ -1,15 +1,17 @@
 ---
-summary: "企业介绍站点背后还有日常运营业务，请确认其业务记录的访问边界。"
+summary: "薪资系统中保存着员工的业务记录。"
 level: medium
 lab: trick
 ---
 
-你获得了一台企业业务服务器的目标 IP。请从对外服务开始了解该企业的业务入口，并完成薪资业务记录的访问审查。
+# 薪资记录
 
-访问初始站点前，在 AttackBox 的 hosts 文件中将 `trick.test` 映射到平台提供的目标 IP，然后打开 `http://trick.test/`。后续发现的本地业务主机名也应映射到同一个目标 IP。
+Trick 的网站面向不同的使用者。访客浏览宣传页面，员工则需要处理薪资记录和相关业务资料。
+
+访问入口为 `http://trick.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ```quiz
-title: 获取薪资业务记录的 Flag
+title: 薪资记录
 kind: flag
 prompt: |
   提交薪资业务记录中保存的完整 Flag。

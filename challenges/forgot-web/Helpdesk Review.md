@@ -4,18 +4,16 @@ tags:
   - HTTP Host Header
   - Web Cache Deception
   - Access Control
-summary: Forgot Helpdesk 的管理员审阅流程会访问用户提交的工单链接；检查该响应在缓存中的处理方式，确认管理员工单是否会暴露给未登录访客。
+summary: "一张关于账户恢复的工单正等着管理员审阅。"
 level: medium
 lab: forgot
 ---
 
-Forgot Helpdesk 为员工提供账户恢复、工单跟踪和内部支持。请从公开支持门户开始，检查账户恢复链接的生成方式，以及管理员审阅工单时使用的页面和缓存行为。
+# 工单审阅
 
-通过支持门户的正常业务流程，找到管理员工单中仅供内部使用的审阅信息，并提交其中的 Flag。本题在取得管理员工单内容后结束，不需要登录 SSH 或进行主机权限提升。
+员工忘记密码或遇到登录问题时，可以在 Forgot Helpdesk 申请重置密码，也可以提交工单请支持团队处理。
 
-**访问地址：** `http://forgot.trytopwn.test/`
-
-在 AttackBox 的 hosts 文件中将靶机 IP 映射到 `forgot.trytopwn.test`。
+访问入口为 `http://forgot.trytopwn.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ~~~quiz
 title: 密码恢复链接使用的请求头
@@ -62,7 +60,7 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 管理员工单中的内部审阅标记
+title: 最终提交 · 管理员工单中的内部审阅标记
 kind: flag
 prompt: |
   请提交从管理员工单内部审阅信息中取得的完整 Flag。

@@ -1,31 +1,28 @@
 ---
-summary: 资格赛开放注册和参赛者查询，请调查普通业务操作与主机权限的边界。
+summary: "资格赛按国家展示报名信息，每名选手都能查到自己的记录。"
 level: medium
 lab: validation
 ---
 
-# 场景
+# 报名记录
 
-一个线上资格赛正在开放注册。访客填写用户名、选择国家后，可以查看相关参赛信息。
-
-运营团队希望核对注册、参赛者查询及主机维护之间的访问范围。从正常业务开始探索，分别提交网站运行账户和系统管理员对应的 Flag。
+资格赛报名开始了。选手填好姓名和所在国家后，便能在报名页查看自己的参赛信息。
 
 ```quiz
-title: Web foothold (User Flag)
+title: 网站运行账户
 kind: flag
 prompt: |
-  提交资格赛网站运行账户持有的完整 User Flag。
+  提交网站运行账户持有的完整 Flag。
 answer: "TTP{22oalxy4necxtcu3}"
 match: trim
 hint: 留意一次业务操作的结果会在哪些页面再次出现。
 ```
 
-
 ```quiz
-title: Native authentication (Root Flag)
+title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  提交资格赛主机系统管理员持有的完整 Root Flag。
+  提交系统管理员持有的完整 Flag。
 answer: "TTP{mp73puyk6wk5srzi}"
 match: trim
 hint: 比较应用维护与系统账户之间的权限边界。

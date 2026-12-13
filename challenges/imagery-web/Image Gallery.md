@@ -2,22 +2,22 @@
 category: Web Security
 tags:
   - XSS
-summary: 图片工作区的审核团队会打开用户提交的问题报告。
+summary: "上传一张照片，看看在线相册能做哪些调整。"
 level: medium
 lab: imagery
 ---
 
-Image Gallery 为用户提供图片上传、整理与问题反馈功能。近期，审核团队收到了一批需要进一步检查的报告。请从公开的图片管理服务开始，完成对审核流程的安全评估。
+# 图片处理
 
-**访问入口：** http://靶机IP:8000/
+Image Gallery 为每位用户提供个人相册。上传照片后，用户可以在线调整图片，再把处理好的版本保存下来。
 
-提交管理员审阅流程中保存的完整 Flag。
+访问入口为 `http://<靶机IP>:8000/`。
 
 ~~~quiz
-title: 取得管理员审阅记录中的 Flag
+title: 管理员审阅记录
 kind: flag
 prompt: |
-  找到管理员审阅记录所包含的完整 Flag，并提交答案。
+  提交管理员审阅记录中的完整 Flag。
 answer: "TTP{c5e4z3nfgwi6oa2y}"
 match: trim
 ~~~

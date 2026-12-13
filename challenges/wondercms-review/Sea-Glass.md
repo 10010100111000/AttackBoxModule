@@ -1,15 +1,15 @@
 ---
-summary: "编辑团队会打开读者投稿的链接，请核对投稿与编辑身份之间的访问边界。"
+summary: "编辑收到了一位读者推荐的网站，正在考虑是否收录。"
 level: medium
 lab: wondercms-xss
 ---
 
-Northbound Press 是一个独立出版网站。读者可以浏览文章，并向编辑团队推荐网站。编辑人员使用自己的工作会话查看收到的链接。
+# 编辑推荐
 
-请审查公开投稿流程与编辑身份之间的权限边界，取得编辑团队可访问的 Web Flag。本题考察网站阶段。
+Northbound Press 是一家独立出版网站。除了阅读文章，读者还可以把值得推荐的网站发给编辑。
 
 ```quiz
-title: 获取编辑团队的 Web Flag
+title: 编辑团队的 Web
 kind: flag
 prompt: |
   提交编辑团队可访问的完整 Web Flag。

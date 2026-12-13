@@ -3,34 +3,30 @@ category: Linux Privilege Escalation
 tags:
   - Password Cracking
   - Credential Reuse
-summary: 一条看似普通的协作账户配置，可能连接着应用数据库与主机身份。
+summary: "一张工单背后，还有一套供支持人员使用的工作环境。"
 level: medium
 lab: delivery
 ---
 
-你已取得 Delivery 主机上的普通用户访问权限。继续检查本地应用配置、身份数据与系统账户之间的关系，完成最后的权限边界验证。
+# 支持系统运维
 
-**访问入口：** `http://delivery.trytopwn.test/`
+Delivery 的客户不必注册就能提交工单，凭工单信息便可查询进度。支持人员在团队工作区里讨论处理方案。
 
-在 AttackBox 的 hosts 文件中添加目标映射：
+访问入口为 `http://delivery.trytopwn.test/`。请在本机 `hosts` 文件中将以下域名映射到靶机 IP。
 
-```text
-TARGET_IP delivery.trytopwn.test helpdesk.delivery.trytopwn.test
-```
-
-SSH 服务位于 TCP 22。
+`delivery.trytopwn.test`、`helpdesk.delivery.trytopwn.test`
 
 ~~~quiz
-title: 获取系统管理员的 Flag
+title: 团队工作区
 kind: flag
 prompt: |
-  提交 Delivery Web 业务阶段对应的完整 Flag。
+  提交团队工作区中的完整 Flag。
 answer: "TTP{m5h7g3k2v6q7d4ra}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 获取普通用户的 Flag
+title: 普通用户
 kind: flag
 prompt: |
   提交普通 Linux 用户对应的完整 Flag。
@@ -39,7 +35,7 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 获取 Root Flag
+title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
   提交目标 Linux 管理员主目录中的完整 Flag。

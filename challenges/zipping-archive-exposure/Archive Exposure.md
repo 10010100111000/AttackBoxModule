@@ -2,19 +2,19 @@
 category: Web Security
 tags:
   - File Upload
-summary: 求职者可以通过 Careers 页面提交简历。检查服务器如何处理收到的档案。
+summary: "招聘团队需要从应聘材料中取出一份简历。"
 level: medium
 lab: zipping
 ---
 
-Zipping Watches 正在通过 Careers 页面招聘新成员。应聘者需要提交包含单份 PDF 简历的 ZIP 档案。
+# 简历归档
 
-请从正常的简历提交流程开始，评估服务器处理档案的方式，并提交受影响业务数据中保存的 Flag。
+Zipping Watches 一边在网上销售腕表，一边为团队招聘新成员。应聘者可以通过招聘页递交简历。
 
-**访问入口：** http://<TARGET_IP>:8080/
+访问入口为 `http://<靶机IP>:8080/`。
 
 ```quiz
-title: Archive Exposure
+title: 简历归档
 kind: flag
 prompt: |
   提交简历归档处理过程中可读取的完整 Flag。

@@ -2,24 +2,22 @@
 category: Web Security
 tags:
   - SSTI
-summary: 一款看似普通的加权成绩工具，正在处理来自不同课程的输入数据。
+summary: "课程权重各不相同，最终成绩该怎么算？"
 level: easy
 lab: perfection
 ---
 
-# Weighted Grades
+# 成绩计算
 
-Perfection Learning Services 提供一个加权成绩计算工具，供学生整理不同课程项目的成绩与占比。请从公开网站开始，检查计算结果是否始终可信。
+Perfection 为学生提供加权成绩计算器。填好各科成绩和对应权重后，页面会显示计算结果。
 
-**起点：** 靶机 HTTP 服务。网站不需要额外的虚拟主机或本地 hosts 设置。
-
-取得计算服务执行账户可访问的 User Flag。
+访问入口为 `http://<靶机IP>/`。
 
 ~~~quiz
-title: 取得计算服务账户的 Flag
+title: 普通用户
 kind: flag
 prompt: |
-  找到计算服务执行账户可读取的完整 Flag，并提交答案。
+  提交普通用户持有的完整 Flag。
 answer: "TTP{p4n6d2f7k3m5qvta}"
 match: trim
 ~~~

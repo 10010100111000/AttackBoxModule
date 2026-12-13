@@ -2,22 +2,22 @@
 category: Web Security
 tags:
   - Sandbox Escape
-summary: "CodePartTwo 为开发者提供在线 JavaScript 工作区。平台团队希望有人独立评估运行环境的安全边界。"
+summary: "这次不用安装开发工具，在网页上就能试一段 JavaScript。"
 level: easy
 lab: codeparttwo
 ---
 
-# Online Runtime
+# 代码运行
 
-CodePartTwo 提供了一个在线 JavaScript 工作区。用户可以注册账户、运行代码片段，并在个人工作区保存和管理代码。
+CodePartTwo 为开发者提供在线 JavaScript 工作区。登录后，开发者可以保存代码片段，随时回来修改和运行。
 
-运营团队希望你从公开站点开始检查这项服务。请调查可访问的功能和运行环境，寻找能够证明问题的线索，并提交相应的证明。
+访问入口为 `http://<靶机IP>:8000/`。
 
 ~~~quiz
-title: 获取 CodePartTwo 在线执行服务的 Flag
+title: 代码运行服务
 kind: flag
 prompt: |
-  提交运行 CodePartTwo 在线 JavaScript 代码的服务账户所持有的完整 Flag。
+  提交与代码运行服务对应的完整 Flag。
 answer: "TTP{cxcqrb24cfk4jikh}"
 match: trim
 ~~~

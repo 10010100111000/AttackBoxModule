@@ -1,24 +1,18 @@
 ---
-summary: 检查系统定时任务和执行文件的权限关系，获得 Linux Root Flag。
+summary: "网站需要定期维护，哪些工作会按时执行？"
 level: medium
 lab: cronos
 ---
 
-# Cron Audit
+# 例行维护
 
-## 场景
-
-你已经取得 Linux Web 服务账户的执行权限。系统定时运行某些应用维护任务，但任务与程序文件的所有权配置并不一致。
-
-## 任务
-
-通过真实 Linux 定时任务的权限关系，获得目标容器内部 root 权限并提交 Root Flag。
+Cronos 在同一台服务器上托管了几项业务。访客看到的是网站，管理员还需要处理日常的网络诊断和维护工作。
 
 ~~~quiz
-title: Cron Root Flag
+title: 系统管理员
 kind: flag
 prompt: |
-  调查本机定时任务与可写文件，获得 Root Flag。
+  提交系统管理员持有的完整 Flag。
 answer: "TTP{qqjt5bi3jefgdrnm}"
 match: trim
 hint: 对照定时任务的执行身份和被执行程序的文件权限。

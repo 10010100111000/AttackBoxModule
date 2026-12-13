@@ -2,22 +2,22 @@
 category: Linux Fundamentals
 tags:
   - SSH
-summary: A developer account is also used for maintaining the application host. Determine whether the information exposed by the site helps you reach that account.
+summary: "项目成员用自己的账户管理开发资料。"
 level: medium
 lab: previous
 ---
 
-The PreviousJS service is maintained on a Linux host. Continue from the public application and determine whether the available application artifacts reveal a credential that is also valid for the host.
+# 开发者账户
 
-Submit the verification value belonging to the ordinary Linux account.
+PreviousJS 为开发者整理了项目文档。公开首页介绍项目，登录后的文档区提供更详细的开发资料。
 
-**Access:** HTTP and SSH on the target. Add the hostname previous.test to your hosts file, pointing it to the target IP.
+访问入口为 `http://previous.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ~~~quiz
-title: 获取 Linux 普通用户的 Flag
+title: 普通用户
 kind: flag
 prompt: |
-  通过真实 SSH 登录取得普通 Linux 用户的完整 Flag。
+  提交普通用户持有的完整 Flag。
 answer: "TTP{ybwoppvfwgcv5ey3}"
 match: trim
 ~~~

@@ -1,15 +1,15 @@
 ---
-summary: "照片打印服务同时承担图片处理与日常维护，请核对这两项职责的权限。"
+summary: "客户选好照片后，打印服务如何准备交付文件？"
 level: medium
 lab: photobomb
 ---
 
-Photobomb 为客户提供在线照片打印服务。用户可以选择图片、设置尺寸并下载处理后的文件。请先了解正常打印流程，再审查应用账户和维护工作之间的权限边界。
+# 照片打印服务
 
-本题包含应用运行用户和系统管理员两个目标。
+Photobomb 的客户可以在线挑选照片，指定尺寸和格式，再下载适合打印的文件。
 
 ~~~quiz
-title: 获取应用运行用户的 Flag
+title: 打印服务账户
 kind: flag
 prompt: |
   提交照片打印应用运行用户对应的完整 Flag。
@@ -19,10 +19,10 @@ hint: 比较正常图片处理的输入与结果。
 ~~~
 
 ~~~quiz
-title: 获取系统管理员的 Flag
+title: 最终提交 · 系统管理员
 kind: flag
 prompt: |
-  提交系统最高权限阶段对应的完整 Flag。
+  提交系统管理员持有的完整 Flag。
 answer: "TTP{eyulrmsymzel4f2j}"
 match: trim
 hint: 比较维护操作的授权范围与实际运行环境。

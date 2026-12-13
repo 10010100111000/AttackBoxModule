@@ -4,21 +4,19 @@ tags:
   - SSH
   - Password Cracking
   - Credential Reuse
-summary: "Previse 的 Web 审查已经完成。现在需要确认站点账户与主机身份之间是否存在不安全的信任关系。"
+summary: "团队文件与成员账户之间有什么联系？"
 level: easy
 lab: previse
 ---
 
-# Previse User
+# 团队账户
 
-Previse 的文件门户和日志服务已经完成初步审查。请继续检查应用保存的账户信息，以及这些身份在主机服务中的使用方式。
+Previse 供团队成员共享文件。成员登录后可以查看文件列表、上传资料，管理员还可以查看使用记录。
 
-本题包含前置 Web 阶段。请按顺序完成前置 Quiz，再提交主机普通账户阶段的 Flag。
-
-**访问入口：** \`http://previse.trytopwn.test/\`
+访问入口为 `http://previse.trytopwn.test/`。请在本机 `hosts` 文件中将该域名映射到靶机 IP。
 
 ~~~quiz
-title: HTTP response status
+title: "HTTP 响应状态"
 kind: question
 prompt: |
   HTTP 响应使用哪个状态码表示临时重定向？
@@ -27,7 +25,7 @@ match: trim
 ~~~
 
 ~~~quiz
-title: Account review reference
+title: 账户审核记录
 kind: flag
 prompt: |
   提交账户管理页面原始响应中保存的完整 Flag。
@@ -36,7 +34,7 @@ match: trim
 ~~~
 
 ~~~quiz
-title: Redirect destination header
+title: "跳转地址字段"
 kind: question
 prompt: |
   HTTP 响应中用于指定重定向目标的头部字段是什么？
@@ -45,7 +43,7 @@ match: ignore-case
 ~~~
 
 ~~~quiz
-title: Backup archive review
+title: 备份归档
 kind: flag
 prompt: |
   提交站点备份归档中保存的完整 Flag。
@@ -54,7 +52,7 @@ match: trim
 ~~~
 
 ~~~quiz
-title: Backup configuration file
+title: "备份配置文件"
 kind: question
 prompt: |
   备份中用于配置数据库连接的 PHP 文件叫什么？
@@ -63,7 +61,7 @@ match: ignore-case
 ~~~
 
 ~~~quiz
-title: Web service identity
+title: "网站服务身份"
 kind: question
 prompt: |
   在 Ubuntu Apache 默认配置中，Web 工作进程通常以哪个低权限服务账户运行？
@@ -72,7 +70,7 @@ match: ignore-case
 ~~~
 
 ~~~quiz
-title: PHP command execution function
+title: "PHP 函数名称"
 kind: question
 prompt: |
   该站点在 PHP 中使用哪个函数启动外部命令？
@@ -81,7 +79,7 @@ match: ignore-case
 ~~~
 
 ~~~quiz
-title: Web processing service reference
+title: 网站处理记录
 kind: flag
 prompt: |
   提交 Web 处理服务身份可读取的内部记录中保存的完整 Flag。
@@ -90,7 +88,7 @@ match: trim
 ~~~
 
 ~~~quiz
-title: Password hash format
+title: "密码散列格式"
 kind: question
 prompt: |
   本题账户密码使用哪一种 Unix crypt 哈希方案？
@@ -99,7 +97,7 @@ match: ignore-case
 ~~~
 
 ~~~quiz
-title: SSH account access
+title: 最终提交 · 主机账户
 kind: flag
 prompt: |
   提交 Previse 主机普通支持账户持有的完整 Flag。

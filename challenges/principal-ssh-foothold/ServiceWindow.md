@@ -3,20 +3,22 @@ category: Linux Fundamentals
 tags:
   - SSH
   - Credential Reuse
-summary: The deployment service account still needs its quarterly access review.
+summary: "谁负责把员工门户部署到服务器上？"
 level: medium
 lab: principal
 ---
 
-The Principal employee portal contains information about the people and services that keep the platform running. Continue from the earlier assessment and determine whether the information available to you is sufficient to access the deployment host.
+# 部署账户
 
-**Access:** HTTP on TCP/8080 and SSH on TCP/22.
+Principal 正在进行季度权限复核。员工门户已经恢复使用，信息技术部门还在等这次复核的审计记录。
+
+访问入口为 `http://<靶机IP>:8080/`。
 
 ~~~quiz
-title: Principal User Flag
+title: 部署主机普通用户
 kind: flag
 prompt: |
-  Submit the complete Flag associated with the ordinary deployment-host user stage.
+  提交部署主机普通用户对应的完整 Flag。
 answer: "TTP{p7m4k2r6v5c3x2n7}"
 match: trim
 ~~~
