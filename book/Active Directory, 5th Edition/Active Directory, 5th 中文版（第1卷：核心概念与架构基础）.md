@@ -2553,7 +2553,7 @@ New-ADReplicationSiteLink -Name "Chicago-Paris" -Description "Paris-Chicago" `
 
 #### 知识一致性检查器
 
-配置好站点、子网和站点链接后，知识一致性检查器（Knowledge Consistency Checker，KCC）会根据这些信息自动生成并维护复制拓扑。KCC 是运行在每台域控制器（DC）上的内置进程，会分别计算站点内（Intrasite）和站点间（Intersite）复制拓扑，并在 DC 加入、移除或移动站点，站点链接成本或计划发生变化，以及复制伙伴暂时不可用时调整连接。
+配置好站点、子网和站点链接后，知识一致性检查器（Knowledge Consistency Checker，KCC）会根据这些信息自动生成并维护复制拓扑。KCC 是运行在每台域控制器（DC）上的内置进程，会分别计算站点内（Intrasite）和站点间（Intersite）复制拓扑，并在 DC 加入、移除或移动站点，站点链接成本或计划发生变化，以及复制伙伴暂时不可用时调整连接。 KCC 维护的是每个命名上下文（NC）的副本图及其复制连接；有关 NC 副本图和 KCC 算法的正式定义，参见 [MS-ADTS：NC Replica Graph](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/27231c40-91cc-4883-803e-757ba1ee31c5) 和 [MS-ADTS：KCC Overview](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/5bb30944-0b70-42b5-a014-ce9cd385617f)。
 
 需要特别区分 **KCC 与 ISTG**：
 
