@@ -33,19 +33,19 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 获取 Linux 普通用户的 Flag
+title: 文档服务器的普通用户
 kind: flag
 prompt: |
-  通过真实 SSH 登录取得普通 Linux 用户的完整 Flag。
+  请提交 PreviousJS 主机上普通用户持有的完整 User Flag。
 answer: "TTP{ybwoppvfwgcv5ey3}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 获取系统管理员的 Flag
+title: 文档服务器的系统管理员
 kind: flag
 prompt: |
-  利用 Terraform 的权限边界获得 Root 权限，并提交 Root Flag。
+  请提交 PreviousJS 主机系统管理员持有的完整 Root Flag。
 answer: "TTP{rqrnzllygn5hbnzn}"
 match: trim
 ~~~
