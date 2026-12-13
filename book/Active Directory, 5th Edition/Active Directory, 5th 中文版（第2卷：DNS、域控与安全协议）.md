@@ -1912,7 +1912,7 @@ SPN 查找可能产生以下结果：
 - 找到多个匹配项，即林中存在重复的 `servicePrincipalName` 值。此时会返回错误，因为 Active Directory 无法确定应使用哪个对象。
 - 没有找到匹配项。此时同样会返回错误。
 
-默认情况下，隐式映射到 `HOST` 的 SPN 列表见表 10-1。表中保留《Active Directory》第五版原书列出的 52 项。`sPNMappings` 是 Configuration 命名上下文中可修改的属性；不同 Windows 版本或经过自定义的林可能包含不同映射项，例如某些环境还会出现 `msdtc`。因此，表格用于说明原书所述的默认映射集合，实际排查时应读取目标林的 `sPNMappings` 属性，并按 Microsoft 定义的映射规则判断，而不应假定所有环境完全相同。参见 [Microsoft：sPNMappings 属性](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-ada3/9e3f418e-9b1b-4a31-a88a-71336d811f65) 和 [MS-DRSR：MapSPN](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/77063286-8864-438e-9a71-74e1efac2a9e)。
+默认情况下，隐式映射到 `HOST` 的 SPN 列表见表 10-1。表中实际列出 44 项；原文“52 项”的数量与表格内容不符，本版按当前表格逐项计数修正为 44 项。`sPNMappings` 是 Configuration 命名上下文中可修改的属性；不同 Windows 版本或经过自定义的林可能包含不同映射项，例如某些环境还会出现 `msdtc`。因此，表格用于说明原书所述的默认映射集合，实际排查时应读取目标林的 `sPNMappings` 属性，并按 Microsoft 定义的映射规则判断，而不应假定所有环境完全相同。`sPNMappings` 是 Configuration 命名上下文中可修改的属性；不同 Windows 版本或经过自定义的林可能包含不同映射项，例如某些环境还会出现 `msdtc`。因此，表格用于说明原书所述的默认映射集合，实际排查时应读取目标林的 `sPNMappings` 属性，并按 Microsoft 定义的映射规则判断，而不应假定所有环境完全相同。参见 [Microsoft：sPNMappings 属性](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-ada3/9e3f418e-9b1b-4a31-a88a-71336d811f65) 和 [MS-DRSR：MapSPN](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/77063286-8864-438e-9a71-74e1efac2a9e)。
 
 表 10-1. 隐式 HOST SPN 映射
 
