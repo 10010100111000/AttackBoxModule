@@ -4,19 +4,14 @@ tags:
   - OAuth
   - CSRF
   - SSH
-summary: Authorization 不仅负责登录，还向已授权应用提供账户资源。检查授权范围与资源接口返回的数据，确认身份资料是否包含不该交给普通客户端的主机访问凭据。
+summary: Oouch 的身份服务向已授权客户端提供用户资源，其中包含用于连接主机的账户资料。检查 OAuth 授权与资源访问的边界，取得目标 Linux 用户的访问权限。
 level: hard
 lab: oouch
 ---
 
-Oouch 的 Authorization 服务保存用户资料，并通过 OAuth 资源接口向已授权应用提供数据。请从靶机初始状态开始，调查管理员授权流程、应用注册与资源访问之间的关系。
+Oouch 将社区成员门户与独立的身份授权服务分开部署。成员可以使用外部身份登录社区，已注册的应用也可以通过授权流程访问身份服务提供的用户资源。平台同时开放 SSH 服务，用于维护目标系统中的用户账户。
 
-最终取得 qtc 的 SSH 私钥，通过公开 SSH 服务登录目标账户，并提交其个人目录中的 user.txt 内容。
-
-先将靶机 IP 分别映射到 `consumer.oouch.test` 和 `auth.oouch.test`。
-
-Consumer： `http://consumer.oouch.test:5000/`
-Authorization： `http://auth.oouch.test:8000/`
+请从公开服务开始，检查应用之间的授权关系和用户资源的访问范围，取得目标 Linux 用户的 SSH 访问权限，并提交管理员资料区域与该用户目录中的 Flag。
 
 ~~~quiz
 title: OAuth 应用使用的授权类型
