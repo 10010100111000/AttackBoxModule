@@ -337,7 +337,7 @@ Microsoft 对于为 GPO 设计 Active Directory 基础结构有自己的看法�
 
 在多域环境中使用站点链接 GPO 时，需要特别关注 GPO 的存储域和目标客户端所在域。GPO 是按域存储的目录对象：GPC 位于创建该 GPO 的域中，配套 GPT 位于该域的 SYSVOL 中；将 GPO 链接到站点，并不会把 GPO 本身存储到站点对象中。站点链接 GPO 的存储位置取决于创建它时所选择的域，而不是固定在林根域。GPMC 不提供直接在站点上“创建并链接”GPO 的操作；管理员需要先在某个域中创建 GPO，再使用“链接现有 GPO”将其关联到站点。
 
-站点链接 GPO 可以应用于该站点内不同域的用户和计算机，但实际应用仍受安全筛选、WMI 筛选和 GPO 权限限制。如果 GPO 存储在与目标客户端不同的域中，客户端就需要访问该源域的域控制器和 SYSVOL，并满足 DNS、信任和权限要求。将站点 GPO 集中存放在林根域是一种可选的管理设计，并非系统默认行为；如果目标客户端需要跨 WAN 访问源域，可能增加策略获取时间和故障排查复杂度。参见 [Microsoft：Group Policy Management Console](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-management-console) 和 [Linking GPOs to Active Directory Containers](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/policy/linking-gpos-to-active-directory-containers)。
+站点链接 GPO 可以应用于该站点内不同域的用户和计算机，但实际应用仍受安全筛选、WMI 筛选和 GPO 权限限制。如果 GPO 存储在与目标客户端不同的域中，客户端就需要访问该源域的域控制器和 SYSVOL，并满足 DNS、信任和权限要求。将站点 GPO 集中存放在林根域是一种可选的管理设计，并非系统默认行为；如果目标客户端需要跨 WAN 访问源域，可能增加策略获取时间和故障排查复杂度。参见 [Microsoft：Group Policy Management Console](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-management-console) 和 [Working with Group Policy Objects using GPMC](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/dn789193(v=ws.11))。
 
 我们通常建议组织谨慎使用站点级 GPO。基于站点的策略可能增加管理和故障排查的复杂度，因为管理员除了检查域和组织单位（Organizational Unit，OU）之外，还必须检查站点上的 GPO 链接。此外，如果站点 GPO 存储在远离目标客户端的域中，客户端可能需要通过一条或多条广域网（Wide Area Network，WAN）链路访问源域的目录服务和 SYSVOL。
 
@@ -2342,7 +2342,7 @@ repadmin /istg
 repadmin /istg coho-chi-adc01.cohovines.com
 ```
 
-该命令返回的是指定 DC 所在站点当前选出的 ISTG，而不是在指定 DC 上启动 ISTG。
+该命令返回的是指定 DC 所在站点当前选出的 ISTG，而不是在指定 DC 上启动 ISTG。命令语法与 KCC 的触发行为参见 [Microsoft：Repadmin /kcc](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/cc742173(v=ws.11)) 和 [Repadmin command reference](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/cc770963(v=ws.11))。
 
 知识一致性检查器( Knowledge Consistency Checker ,KCC)不会为所有命名上下文( Naming Context ,NC)创建一个拓扑,也不会为每个 NC 分别创建一个拓扑。配置命名上下文( Configuration Naming Context )和架构命名上下文( Schema Naming Context )共享一个复制拓扑,因此 KCC 会为这两者一起创建一个拓扑。KCC 还会按每个域/命名上下文分别创建另一个拓扑。由于架构和配置 NC 的作用域为全林,KCC 需要跨站点链接( Site Link )复制对这些项的更改。KCC 需要为这两个 NC 一起维护一个跨越所有域的全林拓扑。但是,除非某个域设置为跨越多个站点,否则特定域的拓扑将仅由站点内连接( intrasite connection )组成。如果该域确实跨越多个站点,KCC 就需要跨这些站点创建复制拓扑。
 
