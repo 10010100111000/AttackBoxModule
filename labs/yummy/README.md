@@ -47,14 +47,15 @@ Release manifest: flags/releases/0.1.0.json
 
 The web-stage file is intentionally outside normal HTTP routes. It is not served as a static asset.
 
-## Challenge scope
+## Player-facing Challenge scope
 
-| Challenge | Category | Stages |
+| Challenge | Category | Graded objectives |
 |---|---|---|
-| `yummy-web` | Web Security | Web and MySQL service Flags |
-| `yummy` | Linux Privilege Escalation | Cumulative Web, MySQL, User and Root Flags |
+| `yummy` | Linux Privilege Escalation | User Flag and Root Flag |
 
-The Web Challenge is limited to the application and database trust boundaries. The comprehensive Challenge continues through the host account and system privilege boundaries.
+The player-facing assessment follows the original HTB machine objectives: obtain the ordinary Linux user Flag, then obtain the Root Flag. Web enumeration, JWT analysis, SQL injection, scheduled-task abuse, credential recovery, SSH access and local privilege escalation are parts of the same attack path, not separate graded stages.
+
+The Web and MySQL marker files remain implementation-level verification artifacts in this reconstruction. They are not player-facing Flag objectives and are not included in the Challenge grading flow.
 
 ## Reconstruction differences and limits
 
