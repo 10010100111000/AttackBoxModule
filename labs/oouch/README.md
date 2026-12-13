@@ -124,7 +124,7 @@ docker run --rm \
   ttp-oouch
 ~~~
 
-For local testing, map `consumer.oouch.trytopwn.test` and `authorization.oouch.trytopwn.test` to the target address in the attacker's hosts file.
+For local testing, map `consumer.oouch.test` and `auth.oouch.test` to the target address in the attacker's hosts file.
 
 ## Credentials seeded for the Lab
 
@@ -132,6 +132,6 @@ Developer credentials are deliberately disclosed in the administrator's `dev_acc
 
 ## Project lab hostnames and normal identity flow
 
-The reconstructed Consumer uses `consumer.oouch.trytopwn.test:5000` and Authorization uses `authorization.oouch.trytopwn.test:8000`. Nginx, in-container host resolution, application defaults/environment, the seeded OAuth client callback URIs, browser-service allowlists, normal clients and CI aliases use those names together. Internal D-Bus service identifiers are unchanged because they are not DNS names or Web links.
+The reconstructed Consumer uses `consumer.oouch.test:5000` and Authorization uses `auth.oouch.test:8000`. Nginx, in-container host resolution, application defaults/environment, the seeded OAuth client callback URIs, browser-service allowlists, normal clients and CI aliases use those names together. Internal D-Bus service identifiers are unchanged because they are not DNS names or Web links.
 
 The normal desktop review additionally connects its own two synthetic member accounts through the real consent screen, checks the Consumer callback URI, and signs in through the linked identity after Consumer logout. No administrator session, forged token or authentication bypass is used in that normal flow. The workflow runs on scoped PRs and main changes.
