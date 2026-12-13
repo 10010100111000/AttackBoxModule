@@ -1729,13 +1729,13 @@ Windows 2000 引入 AD 时，不少企业为了迁移原有的 Windows NT 4.0 �
 
 ##### 选择林根域
 
-林根域有两种常见的部署方式。第一种是专用林根域（通常称为空根域，Empty Root Domain），仅保留必要的目录服务基础设施和管理账户，而将普通业务账户放在其他域。许多较早部署 AD 的大型组织使用过这一设计。
+林根域有两种常见的部署方式。第一种是专用林根域（通常称为空根域，Empty Root Domain），仅保留必要的目录服务基础设施和林服务管理员账户，而将普通业务账户放在其他域。许多较早部署 AD 的大型组织使用过这一设计。
 
-> **注意**：专用林根域并不构成独立的安全边界。即使 Enterprise Admins、Schema Admins 等林级管理组位于专用根域，也不能因此认为同一林内其他域的服务管理员与根域完全隔离。不过，专用根域仍有运营层面的价值：它可以作为不隶属于某个地区的中立命名空间，并降低区域域重命名或组织重组对林根域的影响；区域域的 Domain Admins 也不能仅通过常规管理工具将自己加入林级服务管理员组。这些优势属于管理和变更控制层面的隔离，不应被当作独立的安全边界。参见 [Microsoft Learn：Selecting the Forest Root Domain](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/selecting-the-forest-root-domain)。
+> **注意**：专用林根域并不构成独立的安全边界。它的价值在于运营层面的职责划分：林级服务管理员账户集中放在根域，区域域管理员不能仅通过常规管理工具将自己加入林级服务管理员组；同时，根域不代表某个地区，可以减少区域组织调整对林根域命名的影响。但专用根域仍然属于同一林，林级服务管理员仍能管理整个林。部署专用根域还会增加域控制器、监控和维护成本。参见 [Microsoft Learn：Selecting the Forest Root Domain](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/selecting-the-forest-root-domain)。
 
-第二种方式是将长期承担业务职责的域直接作为林根域。林根域在林的整个生命周期中都承担基础作用，不能在保留其他域的情况下单独删除。对于单域林，这一选择十分直接；对于多域林，则需要同时考虑命名空间及未来的业务调整。
+第二种方式是将一个长期稳定的业务域直接作为林根域。林根域是创建林时部署的第一个域，在林的整个生命周期中都承担基础作用；不能在保留同一林其他域的情况下，将其像普通子域一样单独删除。对于单域林，唯一的域自然就是林根域；对于多域林，则需要同时考虑命名空间、组织变化和长期管理职责。
 
-如果采用单域林模型，就可以直接将唯一的域作为林根域，无需额外部署专用根域。
+对于多数没有特殊隔离需求的新部署，单域林通常不需要额外创建专用空根域。只有在确实需要林级管理职责分离或中立命名空间时，才值得承担专用根域带来的额外运营成本。
 
 ##### 设计命名空间命名方案
 
@@ -1762,13 +1762,13 @@ AD 的 DNS 命名可以使用组织已拥有的根命名空间，也可以使用
 
 ##### 创建其他树
 
-创建林根域后，如果其他业务部门需要不同的 DNS 命名空间，可以考虑在同一个林内建立额外的域树。但是，多域树会增加目录管理和应用程序集成的复杂性。不同的电子邮件地址、UPN 后缀或日常资源管理职责，并不必然要求创建独立域树；而真正的安全隔离也不能仅通过创建域树获得。
+创建林根域后，如果其他业务部门需要保留不同的 DNS 命名空间，可以考虑在同一个林内建立额外的域树。域树中的域共享连续的 DNS 命名空间；不同树根域则使用彼此不连续的 DNS 命名空间。多个域树仍属于同一个林，共享架构、配置、全局编录和林级安全边界，因此创建新树不会提供独立林所具有的安全隔离。
 
-如果确实需要多个域树，应分别为各树根域分配有效的 DNS 名称，并在拓扑图中将它们表示为独立的根节点。一个林可以包含多个树根域，但只有最初创建林的域称为林根域（Forest Root Domain）。
+如果确实需要多个域树，应为每个树根域分配有效的 DNS 名称，并在拓扑图中将它们表示为独立的根节点。一个林可以包含多个域树，但只有最初创建林的域称为林根域（Forest Root Domain）。
 
-此场景的一个真实示例是 Microsoft 品牌名称和 MSN 品牌名称（Microsoft 拥有 MSN）。 *msn.com* 和 *microsoft.com* 都可以作为同一林中的独立树。如果不为它们建立层次链接（即 *msn.microsoft.com*），它们就无法位于同一棵树中。然而，在林中拥有 *msn.com* 和 *microsoft.com*，而不是 *msn.microsoft.com*，唯一真正的好处就是它们在 PowerPoint 演示文稿中的呈现效果。
+例如，`msn.com` 和 `microsoft.com` 可以作为同一林中的两个独立树根域，因为它们使用不同且不连续的 DNS 命名空间。与其将其中一个域强行命名为另一个域的子域（例如 `msn.microsoft.com`），这种设计可以保留各自已有的命名空间和品牌名称。不过，两个树仍共享同一林的架构、配置和信任边界；它们之间的差异主要是 DNS 命名空间，而不是安全隔离。
 
-> **注意**：如果我们认为 Coho Vines 的财务部门需要一个单独的域( Domain )，我们会创建一个子域( Subdomain )，并将其命名为 *finance.cohovines.com*。在 Active Directory 中，我们完全可以让 *finance.cohovines.com* 本身成为一棵单独的树( Tree )，但由于整个林( Forest )中都存在分层且可传递的信任( Trust )关系，这样做根本不会带来任何好处。唯一的区别在于，是将 Finance 设为新域（我们就是这样做的），还是将其设为一个新林。把它设为一棵新树同样毫无益处。
+> **注意**：如果 Coho Vines 的财务部门需要一个单独的域，并将其命名为 `finance.cohovines.com`，那么它就是 `cohovines.com` 域树中的子域，而不是另一棵树。若要在同一林内创建独立树根域，必须使用不连续的 DNS 命名空间，例如一个组织已拥有并可管理的其他 DNS 域名。子域与另一棵树的区别在于 DNS 命名空间是否连续；二者都仍属于同一个林，均不能提供独立的林级安全边界。若真正需要独立的目录服务安全边界，应创建另一个林。
 
 ##### 创建其他林
 
@@ -1782,9 +1782,9 @@ AD 的 DNS 命名可以使用组织已拥有的根命名空间，也可以使用
 
 某些目录数据具有林级作用范围，例如架构与配置命名上下文。如果需要使用相互独立的架构或林级配置，就必须使用不同的林。
 
-另一个可能采用独立林的场景是需要将 Microsoft Exchange 的管理与用户账户管理分开。Exchange 与 Active Directory 紧密集成，某些组织会使用单域资源林（Single-Domain Resource Forest），将 Exchange 服务和关联的禁用邮箱账户放在资源林中，而将启用的用户账户保留在一个或多个账户林（Account Forest）中，再通过林信任建立跨林身份验证。这种方式可以实现邮件服务与账户管理职责的分离，但会增加信任、全局地址列表同步、目录同步和跨林运维的复杂度。
+另一个可能采用独立林的场景是需要将 Exchange 管理与用户账户管理分开。Exchange 与 Active Directory 紧密集成。历史上，某些组织会使用单域资源林（Single-Domain Resource Forest），将 Exchange 服务和关联的禁用邮箱账户放在资源林中，而将启用的用户账户保留在一个或多个账户林（Account Forest）中，再通过林信任建立跨林身份验证。这种方式可以分离邮件服务与账户管理职责，但会增加信任、全局地址列表同步、目录同步和跨林运维的复杂度。
 
-资源林是 Exchange 支持的一种多林拓扑，并不是部署 Exchange 的必备条件，也不应仅因组织使用 Exchange 就默认增加一片林。Exchange Server 2013 及更高版本支持多林部署；当前混合部署也支持特定的多林场景。是否采用资源林，应结合管理员职责隔离、账户来源、邮箱迁移路径、信任关系及 Microsoft 365 混合部署要求评估。参见 [Microsoft：Understanding multiple-forest permissions](https://learn.microsoft.com/en-us/exchange/understanding-multiple-forest-permissions-exchange-2013-help)、[Hybrid deployments with multiple forests](https://learn.microsoft.com/en-us/exchange/hybrid-deployment/hybrid-with-multiple-forests) 和 [Linked mailboxes](https://learn.microsoft.com/en-us/exchange/recipients/linked-mailboxes)。
+资源林是特定 Exchange 部署场景下使用的一种多林拓扑，并不是部署 Exchange 的必备条件，也不应仅因组织使用 Exchange 就默认增加一个林。是否采用资源林，应根据当前 Exchange Server 或 Exchange Online 混合部署的版本要求，结合管理员职责隔离、账户来源、邮箱迁移路径、信任关系及目录同步要求评估。参见 [Microsoft：Understanding multiple-forest permissions](https://learn.microsoft.com/en-us/exchange/understanding-multiple-forest-permissions-exchange-2013-help)、[Hybrid deployments with multiple forests](https://learn.microsoft.com/en-us/exchange/hybrid-deployment/hybrid-with-multiple-forests) 和 [Linked mailboxes](https://learn.microsoft.com/en-us/exchange/recipients/linked-mailboxes)。
 
 另一个场景是在外围网络（Perimeter Network）中部署独立的资源林，将外围应用服务器加入该资源林，而内部账户保留在主林中。如果资源林信任主林，主林中的账户可以在获得适当权限后访问资源林中的应用；反方向的访问不会仅凭这一单向信任自动获得授权。外部合作伙伴或客户账户也可以根据隔离需求放在专用林中。
 
