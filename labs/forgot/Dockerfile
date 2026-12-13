@@ -34,6 +34,7 @@ COPY config/default.vcl /etc/varnish/default.vcl
 COPY config/sshd_config /etc/ssh/sshd_config
 COPY config/supervisord.conf /etc/supervisor/supervisord.conf
 COPY scripts/ /opt/forgot/scripts/
+COPY flags/web.txt /opt/forgot/seed/web.txt
 COPY flags/user.txt /opt/forgot/seed/user.txt
 COPY flags/root.txt /opt/forgot/seed/root.txt
 RUN /opt/forgot/venv/bin/python /opt/forgot/scripts/train_models.py && install -d -o root -g root -m 0755 /opt/security/lib && install -o root -g root -m 0755 /opt/forgot/scripts/ml_security.py /opt/security/ml_security.py && install -o diego -g diego -m 0400 /opt/forgot/seed/user.txt /home/diego/user.txt && install -o root -g root -m 0600 /opt/forgot/seed/root.txt /root/root.txt && rm -rf /opt/forgot/seed && printf '%s\n' 'diego ALL=(root) NOPASSWD: /opt/security/ml_security.py' > /etc/sudoers.d/forgot-diego && chmod 0440 /etc/sudoers.d/forgot-diego && visudo -cf /etc/sudoers.d/forgot-diego && chown -R root:root /opt/forgot /opt/security && chmod 0755 /opt/security/ml_security.py && chmod +x /opt/forgot/scripts/*.sh && ssh-keygen -A
