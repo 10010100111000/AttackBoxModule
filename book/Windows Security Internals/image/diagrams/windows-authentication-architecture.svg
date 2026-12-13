@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="590" viewBox="0 0 1280 590" role="img" aria-labelledby="title desc">
 <title id="title">Windows 身份验证组件与内核访问控制的关系</title>
-<desc id="desc">交互式登录通过 Winlogon、LSA 和身份验证包建立登录会话及主令牌。网络身份验证通过 SSPI 和 SSP 建立协议安全上下文；服务可在需要时取得模拟令牌。SRM 使用有效令牌、请求访问掩码和资源安全描述符执行访问检查。</desc>
+<desc id="desc">交互式登录通过 Winlogon、LSA 和身份验证包建立登录会话及主令牌。网络身份验证通过 SSPI 和 SSP 建立协议安全上下文；服务可在需要时显式取得模拟令牌。SRM 使用有效令牌、请求访问掩码和资源安全描述符执行访问检查。</desc>
 <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#52667a"/></marker></defs>
 <rect width="1280" height="590" rx="16" fill="#ffffff"/>
 <g font-family="'Noto Sans CJK SC','Microsoft YaHei',Arial,sans-serif" fill="#182b3d">
@@ -23,10 +23,11 @@
 <text x="850" y="179" text-anchor="middle" font-size="18" font-weight="700">身份验证依据</text>
 <text x="850" y="200" text-anchor="middle" font-size="14">本机 SAM / 域控制器 KDC 等</text>
 <rect x="1000" y="151" width="220" height="72" rx="9" fill="#e5f2ec" stroke="#398267" stroke-width="1.5"/>
-<text x="1110" y="179" text-anchor="middle" font-size="18" font-weight="700">Logon Session + Token</text>
-<text x="1110" y="200" text-anchor="middle" font-size="14">LUID / 内核 Primary Token</text>
+<text x="1110" y="179" text-anchor="middle" font-size="18" font-weight="700">LSA 建立登录会话</text>
+<text x="1110" y="200" text-anchor="middle" font-size="14">LUID + Primary Token</text>
 <path d="M220 187H260M440 187H480M700 187H740M960 187H1000" stroke="#52667a" stroke-width="2" fill="none" marker-end="url(#arr)"/>
-<text x="590" y="247" text-anchor="middle" font-size="14" fill="#52667a">LSA 根据认证包返回的信息和本地策略建立登录会话，并通过内核接口创建访问令牌</text>
+<path d="M850 223V242H590V223" stroke="#52667a" stroke-width="1.5" stroke-dasharray="5 4" fill="none" marker-end="url(#arr)"/>
+<text x="720" y="260" text-anchor="middle" font-size="13" fill="#52667a">认证包与 SAM / KDC 交换验证信息；LSA 根据返回信息和本地策略构造会话及令牌</text>
 <rect x="30" y="292" width="1220" height="146" rx="12" fill="#f7fafc" stroke="#b9c9d8" stroke-width="1.5"/>
 <text x="48" y="318" font-size="18" font-weight="700">网络身份验证 · 建立协议安全上下文</text>
 <rect x="50" y="344" width="175" height="68" rx="9" fill="#ffffff" stroke="#557ca5" stroke-width="1.5"/>
@@ -61,5 +62,5 @@
 <path d="M300 522H855M545 522H855M810 522H855M1045 522H1090" stroke="#52667a" stroke-width="1.8" fill="none" marker-end="url(#arr)"/>
 <path d="M1110 223V285H175V500" stroke="#398267" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/>
 <path d="M1092 412V444H175V500" stroke="#a97730" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/>
-<text x="640" y="580" text-anchor="middle" font-size="14" fill="#52667a">SSPI Security Context 不等同于 Access Token；服务仅在需要并具备相应条件时才取得或使用模拟令牌。</text>
+<text x="640" y="580" text-anchor="middle" font-size="14" fill="#52667a">虚线表示可选关系：服务可调用 ImpersonateSecurityContext 或 QuerySecurityContextToken 获取/使用模拟令牌；并非每个 SSPI 上下文都会自动生成令牌。</text>
 </g></svg>
