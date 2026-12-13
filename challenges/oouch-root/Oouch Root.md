@@ -12,18 +12,11 @@ lab: oouch
 
 # Oouch Root
 
-Oouch 的社区门户依赖本地后台组件处理部分请求。应用服务与系统管理功能之间应当具有明确的权限边界，避免低权限服务影响系统级操作。
+Oouch 的社区门户通过本地服务处理部分用户请求，并依赖特权组件执行系统操作。应用进程与这些组件之间的通信应当受到严格限制。
 
-从公开入口开始评估目标环境，检查应用进程、本地服务及其权限边界，寻找取得系统最高权限的途径，并读取 Root Flag。
+从公开服务开始调查目标环境，检查本地进程通信、服务权限及参数处理方式。尝试突破应用与系统服务之间的权限边界，最终取得 Root 权限并读取 Root Flag。
 
-**入口：** `http://consumer.oouch.trytopwn.test:5000/`
-
-将靶机 IP 添加到攻击机的 hosts 文件，使两个应用域名都解析到目标：
-
-```text
-<TARGET_IP> consumer.oouch.trytopwn.test
-<TARGET_IP> authorization.oouch.trytopwn.test
-```
+**入口：** `http://<靶机IP>:5000/`
 
 ~~~quiz
 title: 确认内部 SSH 服务端口
