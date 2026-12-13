@@ -1670,19 +1670,19 @@ $Credential = Get-Credential
 $DSRMPassword = Read-Host "Enter the DSRM password" -AsSecureString
 
 Install-ADDSDomainController `
-    -AllowPasswordReplicationAccountName @("COHOVINES\\Allowed RODC Password Replication Group") `
+    -AllowPasswordReplicationAccountName @("COHOVINES\Allowed RODC Password Replication Group") `
     -NoGlobalCatalog:$false `
     -CreateDnsDelegation:$false `
     -CriticalReplicationOnly:$false `
-    -DatabasePath "C:\\Windows\\NTDS" `
-    -DelegatedAdministratorAccountName "COHOVINES\\COHO-TOK-ADC01 Delegated Admins" `
-    -DenyPasswordReplicationAccountName @("BUILTIN\\Administrators", "BUILTIN\\Server Operators", "BUILTIN\\Backup Operators", "BUILTIN\\Account Operators", "COHOVINES\\Denied RODC Password Replication Group") `
+    -DatabasePath "C:\Windows\NTDS" `
+    -DelegatedAdministratorAccountName "COHOVINES\COHO-TOK-ADC01 Delegated Admins" `
+    -DenyPasswordReplicationAccountName @("BUILTIN\Administrators", "BUILTIN\Server Operators", "BUILTIN\Backup Operators", "BUILTIN\Account Operators", "COHOVINES\Denied RODC Password Replication Group") `
     -DomainName "cohovines.com" `
     -InstallDns `
-    -LogPath "C:\\Windows\\NTDS" `
+    -LogPath "C:\Windows\NTDS" `
     -ReadOnlyReplica:$true `
     -SiteName "Tokyo" `
-    -SysvolPath "C:\\Windows\\SYSVOL" `
+    -SysvolPath "C:\Windows\SYSVOL" `
     -SafeModeAdministratorPassword $DSRMPassword `
     -Credential $Credential
 ```
