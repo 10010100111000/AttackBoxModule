@@ -10,7 +10,7 @@ summary: 《Active Directory》第2卷介绍 Active Directory 与 DNS 的集成�
 
 > **警告**：Active Directory 本身不需要 WINS；更准确地说，它不依赖 NetBIOS 名称解析。不过，其他系统和技术可能仍然需要 WINS。管理员有时会急于从环境中移除 WINS，但通常而言，继续维护现有 WINS 基础设施的成本，远低于实施整个 WINS 移除项目所需的成本。
 
-本章将介绍 Active Directory 如何使用 DNS，以及组织可以采用哪些 DNS 部署方式。我们会回顾理解这些机制所需的 DNS 基础知识，但不会详细讲解 Windows DNS Server 的配置和管理。若要深入了解这些主题，可以参考 Matt Larson、Cricket Liu 和 Robbie Allen 合著的 *DNS on Windows 2003*（O'Reilly）：[DNS on Windows 2003](http://oreil.ly/DNS_WinServer_2003)。
+本章将介绍 Active Directory 如何使用 DNS，以及组织可以采用哪些 DNS 部署方式。我们会回顾理解这些机制所需的 DNS 基础知识，但不会详细讲解 Windows DNS Server 的配置和管理。若要了解 Windows Server 2003 时代的 DNS 实现，可参考 Matt Larson、Cricket Liu 和 Robbie Allen 合著的 *DNS on Windows Server 2003, Third Edition*（O'Reilly Media，2003，ISBN 978-0-596-00562-7）。该书是历史资料，不应直接作为现代 Windows Server 的配置指南。
 
 ### 8.1 DNS 基础知识
 
@@ -84,14 +84,12 @@ SRV（Service Location）记录包含 Priority（优先级）、Weight（权重�
 
 AD 使用动态更新维护目录服务所需的 DNS 记录。根据站点拓扑和服务配置，每台 DC 可能需要注册数十甚至数百条记录。拓扑变化后，DC 还需要相应更新这些记录。对于大型企业来说，动态更新避免了持续手动维护大量服务定位记录的工作。有关安全动态更新，请参见下面的说明。
 
-动态更新的安全性
+##### 动态更新的安全性
 
 RFC 2136 定义了 DNS 动态更新消息及其处理规则，但本身不提供完整的身份验证和授权机制。RFC 2137 曾提出早期的安全动态更新方案，随后由 RFC 3007 取代。RFC 2535 是早期 DNSSEC 规范，现行 DNSSEC 核心规范由 [RFC 4033](https://www.rfc-editor.org/rfc/rfc4033)、[RFC 4034](https://www.rfc-editor.org/rfc/rfc4034) 和 [RFC 4035](https://www.rfc-editor.org/rfc/rfc4035) 等文档定义。需要区分两类安全目标：DNSSEC 用于验证已发布 DNS 数据的来源和完整性；安全动态更新则用于验证更新请求的身份，并判断请求者是否有权修改区域数据。以下 RFC 2136、RFC 3007 和 RFC 2535 链接用于追溯原书讨论的历史规范；实际实现应以当前 RFC 4033—4035 和相关更新规范为准：
 
-- https://www.rfc-editor.org/rfc/rfc2535
-- https://www.rfc-editor.org/rfc/rfc3007
-
-Windows Server 2008 R2 的 DNSSEC 能力主要面向特定的离线签名静态区域；它不具备 Windows Server 2012 引入的完整在线区域签名、AD 集成密钥管理和自动轮换工作流。Windows Server 2012 扩展了 DNSSEC 签名、验证和密钥管理能力。当前 Microsoft DNS Server 的区域签名文档适用于 Windows Server 2016、2019、2022 和 2025；因此，阅读本节时应将原书中的 Windows Server 2012 向导界面视为历史操作示例，而将密钥复制、签名存储和验证要求与当前版本文档对照。
+- [RFC 2535：早期 DNS Security Extensions 规范](https://www.rfc-editor.org/rfc/rfc2535)
+- [RFC 3007：Secure Domain Name System Dynamic Update](https://www.rfc-editor.org/rfc/rfc3007)
 
 在 AD 集成 DNS 区域中，DNS 数据保存为目录对象，管理员可以利用 ACL 控制哪些安全主体有权创建或修改相应记录。Windows 安全动态更新通常通过 Kerberos 身份验证及 GSS-TSIG 保护更新请求，再依据区域和记录对象的权限判断操作是否允许。默认记录创建和修改行为还会受到区域 ACL、记录所有者及 DHCP 代理注册方式等因素影响，并不是所有记录都只能由最初创建它的计算机修改。参见 [Microsoft 的动态 DNS 更新说明](https://learn.microsoft.com/windows-server/networking/dns/dynamic-update)。
 
@@ -135,6 +133,8 @@ Windows Server 2008 引入了称为*全局名称区域（GlobalNames Zone，GNZ�
 传统 DNS 协议本身没有提供验证 DNS 数据来源与完整性的加密机制。客户端往往需要依赖一个或多个递归解析器获得查询结果。例如，家庭计算机访问 *www.whitehouse.gov* 时，通常会向配置的递归 DNS 服务器提交请求，由它负责获取并返回结果。
 
 如果递归解析器的缓存受到污染，客户端可能收到并非由权威区域正确发布的地址。DNSSEC（Domain Name System Security Extensions）通过数字签名和信任链为 DNS 数据提供来源认证及完整性验证。它不提供查询内容加密，也不能保证服务始终可用。
+
+Windows Server 2008 R2 的 DNSSEC 能力仅支持对静态区域进行离线签名，不支持后续的 NSEC3、RSA/SHA-2 和在线动态区域签名工作流。Windows Server 2012 显著扩展了 DNSSEC 能力，包括在线签名、动态更新、自动密钥轮换和信任锚分发。当前 Microsoft DNS Server 的区域签名与验证文档适用于 Windows Server 2016、2019、2022 和 2025；因此，原书中的 Windows Server 2012 向导应作为历史操作示例，当前部署则应以受支持版本的文档为准。参见 [Microsoft：Sign DNS zones with DNSSEC](https://learn.microsoft.com/en-us/windows-server/networking/dns/sign-dnssec-zone)、[Validate DNSSEC responses](https://learn.microsoft.com/en-us/windows-server/networking/dns/validate-dnssec-responses) 和 [DNSSEC overview](https://learn.microsoft.com/en-us/windows-server/networking/dns/dnssec-overview)。
 
 > **注意**：如需了解 Windows DNS Server 的 DNSSEC 验证流程，参见 [Microsoft Learn：Validate and secure DNS responses using DNSSEC](https://learn.microsoft.com/en-us/windows-server/networking/dns/validate-dnssec-responses)。
 
@@ -188,7 +188,7 @@ Resolve-DnsName www.whitehouse.gov -DnssecOk
 
 在原书讨论的 Windows 客户端模型中，DNSSEC 的密码学验证主要由递归 DNS 服务器执行，客户端则通过名称解析策略表（Name Resolution Policy Table，NRPT）要求特定命名空间的查询必须得到已验证的响应。配置时，首先需要在客户端所使用的 DNS 服务器上启用 DNSSEC 验证；随后可以通过组策略配置 NRPT。
 
-在组策略中，可通过“计算机配置\策略\Windows 设置\名称解析策略”打开 NRPT。图 8-2 展示了一条针对 `whitehouse.gov` 的规则，要求相关 DNS 响应必须通过 DNSSEC 验证。启用该要求后，DNSSEC 感知客户端会在查询中设置 DO 位，并要求递归 DNS 服务器在响应中设置 AD（Authenticated Data）位；若响应未通过验证或未提供经过验证的结果，客户端会拒绝该响应。可通过 `Get-DnsClientNrptPolicy -NameSpace whitehouse.gov` 检查规则的 `DnsSecValidationRequired` 属性。NRPT 要求客户端验证，与 `Resolve-DnsName -DnssecOk` 请求 DNSSEC 附加记录，是两个不同的操作。
+在组策略中，可通过“计算机配置\策略\Windows 设置\名称解析策略”打开 NRPT。图 8-2 展示了一条针对 `whitehouse.gov` 的规则，要求相关 DNS 响应必须通过 DNSSEC 验证。启用该要求后，DNSSEC 感知客户端会在查询中设置 DO 位，并要求递归 DNS 服务器在响应中设置 AD（Authenticated Data）位；若响应未通过验证或未提供经过验证的结果，客户端会拒绝该响应。可通过 `Get-DnsClientNrptPolicy -NameSpace whitehouse.gov` 检查规则的 `DnsSecValidationRequired` 属性。需要注意，Windows 的该验证要求主要针对递归、非权威 DNS 响应；客户端直接查询权威 DNS 服务器时，Windows 会将权威服务器返回的数据视为可信响应，即使该区域没有 DNSSEC 签名。这种行为不等于该未签名区域已经通过了 DNSSEC 密码学验证。NRPT 要求客户端验证，与 `Resolve-DnsName -DnssecOk` 请求 DNSSEC 附加记录，是两个不同的操作。
 
 ![Name Resolution Policy Table configuration with Group Policy](./image/8.%20Active%20Directory%20and%20DNS/httpatomoreillycomsourceoreillyimages1663391.webp)
 
@@ -198,7 +198,7 @@ Resolve-DnsName www.whitehouse.gov -DnssecOk
 
 到目前为止，我们讨论 DNSSEC 都是在解析互联网名称的语境下进行的。虽然我们讨论的原理完全相同，但 Active Directory DNS 的实现方式略有不同。也就是说，我们将对动态区域进行签名，并将信任锚( Trust Anchor )部署到 Active Directory，而不是依赖前面描述的通过联系父名称服务器进行递归解析的过程。
 
-在 Windows Server 2012 的 DNSSEC 部署模型中，执行区域签名或 DNSSEC 验证的 DNS 服务器需要运行 Windows Server 2012 或更高版本。Windows Server 2008 R2 可以承载某些离线签名的静态区域，但不能完成 Windows Server 2012 提供的区域签名和验证工作流；混合版本环境可以分阶段迁移，但存在功能限制。对于 AD 集成区域，承载该区域的主 DNS 服务器需要支持相应的 DNSSEC 功能，且密钥和签名数据的复制方式与标准文件区域不同。具体兼容性要求参见 [Microsoft Learn：DNSSEC Requirements](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/dn593657%28v%3Dws.11%29)。
+Windows Server 2012 引入了在线区域签名、动态更新区域签名和自动密钥管理；Windows Server 2008 R2 只能承载离线签名的静态区域，且不支持 NSEC3 和 RSA/SHA-2。混合版本环境可以分阶段迁移，但旧版 DNS 服务器可能把较新版本签名的区域当作未签名区域加载，因此在启用验证之前，必须确认所有承载区域的 DNS 服务器都支持所使用的算法和记录类型。当前受支持的 Windows Server DNSSEC 签名与验证文档适用于 Windows Server 2016、2019、2022 和 2025。要签名区域，DNS 服务器必须是该区域的主权威服务器；辅助服务器可以接收签名后的记录，但不能签名或编辑 DNSSEC 属性。AD 集成区域还需要相应的 AD DS 权限；执行签名通常需要 Domain Admin 或等效权限。参见 [Microsoft：DNSSEC Requirements](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/dn593657%28v%3Dws.11%29) 和 [Sign DNS zones with DNSSEC](https://learn.microsoft.com/en-us/windows-server/networking/dns/sign-dnssec-zone)。
 
 对于 AD 集成区域，私有签名密钥可以通过 AD DS 复制分发给承载该区域的主要 DNS 服务器；参与签名的服务器收到密钥后，会为自己的区域副本生成签名。为避免签名后的区域数据显著扩大 `ntds.dit`，AD 集成区域的签名副本保留在 DNS 服务内存中，而不是把整份签名区域作为普通目录对象写入 AD 数据库。文件支持的区域则会将签名后的区域写入磁盘。区域初次签名、重新签名及记录变更后的签名计算都会消耗 CPU 和内存，成本取决于区域规模、算法和密钥长度。若要通过 AD DS 复制分发私有密钥，必须使用 Microsoft Software Key Storage Provider；不能把需要本地硬件密钥存储的部署方式直接等同于 AD 自动密钥分发。
 
