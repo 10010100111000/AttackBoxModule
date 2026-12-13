@@ -4,11 +4,9 @@
 
 ## Player-facing entry
 
-The only initial hostname given to players is:
+The public IronPulse site is the default HTTP VirtualHost and can be opened directly at `http://<TARGET_IP>/` (TCP/80); players do not need to map a hostname for the initial entry.
 
-- http://gym.trytopwn.test/
-
-Map that hostname to the target IP in the player's hosts file. The remaining virtual hosts are internal to the lab and are intended to be reached through the target-local browser review flow. No player page, redirect, certificate or Challenge uses an original machine hostname.
+The target-local Chromium reviewer uses `gym.trytopwn.test` as its browser origin and resolves `gym.trytopwn.test`, `ftp.trytopwn.test` and `development-test.trytopwn.test` to loopback inside the container. Those internal mappings are required for the CORS/CSRF and local-only VirtualHost stages; they are not player-side hosts entries.
 
 ## Services
 
@@ -34,7 +32,7 @@ docker run -d --name ttp-crossfit --memory 768m --cpus 2 --pids-limit 256 \
 docker inspect -f '{{.State.Health.Status}}' ttp-crossfit
 ~~~
 
-Add gym.trytopwn.test to the player's hosts file, pointing to the target IP. Internal hostnames resolve to loopback inside the target so the real Chromium review process can reach the local-only virtual hosts.
+No player-side hosts mapping is required for the initial public site. The target entrypoint adds the three lab hostnames to the container's `/etc/hosts` for the local Chromium reviewer; do not add the internal-only virtual hosts to the player's hosts file.
 
 ## Challenge progression
 

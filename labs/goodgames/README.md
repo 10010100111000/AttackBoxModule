@@ -23,8 +23,6 @@ $ docker build --pull -t goodgames-lab -f labs/goodgames/Dockerfile labs/goodgam
 $ docker network create --internal goodgames-lab
 $ docker run -d --name goodgames-lab \
   --network goodgames-lab \
-  --network-alias goodgames.trytopwn.test \
-  --network-alias internal-administration.goodgames.trytopwn.test \
   --read-only \
   --tmpfs /tmp:rw,size=32m \
   --tmpfs /data:rw,uid=1000,gid=1000,mode=0750,size=32m \
@@ -37,13 +35,7 @@ $ docker inspect --format '{{.State.Health.Status}}' goodgames-lab
 
 The container is not privileged and does not receive the Docker socket or host filesystem mounts. Do not publish the vulnerable service directly to the public Internet.
 
-For local browser access, add the following line to the workstation hosts file:
-
-~~~text
-127.0.0.1 goodgames.trytopwn.test internal-administration.goodgames.trytopwn.test
-~~~
-
-Browse the public portal at `http://goodgames.trytopwn.test:8080/`. The internal administration hostname is used only after it has been discovered during the exercise.
+The public portal is available directly through the published port (for example, `http://127.0.0.1:8080/`); no public hostname mapping is required. If the exercise reveals the internal administration hostname, map that discovered name to the target IP (or set the corresponding HTTP `Host` header) before opening the host-routed administration surface. It is intentionally not disclosed in advance.
 
 ## Health and diagnostics
 

@@ -6,7 +6,7 @@
 
 The target is one Ubuntu 22.04 Docker image and one target container. Apache, Flask, Gitea, OpenSSH, cron and ImageMagick run inside the same target.
 
-Player hostnames: `titanic.trytopwn.test` for the booking application and `dev.titanic.trytopwn.test` for the development workspace. Map both names to the target IP. No privileged container, Docker socket, host mount, nested Docker or host escape is part of the exercise.
+The booking application is the first/default Apache VirtualHost and is reachable directly through the target IP on TCP/80; no public hostname mapping is required. The development workspace uses the hidden `dev.titanic.trytopwn.test` VirtualHost. After discovering that hostname during the exercise, map it to the target IP to access the workspace. No privileged container, Docker socket, host mount, nested Docker or host escape is part of the exercise.
 
 ## Implementation and component evidence
 

@@ -27,7 +27,7 @@ Debian 12-slim Docker target
 - 不启用 privileged，不挂载 Docker socket，不共享宿主机 namespace。
 - 不涉及容器逃逸；vm2 逃逸后的身份是容器内的低权限 `svc`。
 - Docker 只发布 22、80、3000 端口；3306 不发布。
-- 原题主机名 `codify.htb` 在 TryToPwn 中替换为 `codify.test`，题目会提示 hosts 映射。
+- HTTP 入口只有一个 Apache VirtualHost，可直接通过靶机 IP 的 TCP/80 访问；不需要为 `codify.test` 配置 hosts 映射。
 
 ## 攻击路径与 Flag
 
