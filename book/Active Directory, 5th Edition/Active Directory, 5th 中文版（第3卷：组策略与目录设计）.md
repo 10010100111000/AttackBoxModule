@@ -697,11 +697,11 @@ GPMC 是满足您所有组策略对象( Group Policy Object ,GPO )管理需求�
 
 
 
-> **历史安全说明（补充）**：原版 GPP 的部分设置支持在 SYSVOL 的首选项数据中保存密码，此机制不提供可靠的凭据保密性。Microsoft 在 2014 年通过 MS14-025 移除了相关密码保存功能；升级管理工具并不会自动清除既有首选项中的历史凭据。维护旧环境时，应清理受影响的配置并按安全运维流程轮换相关凭据。现代部署不应使用组策略文件分发共享账户密码。参见 [MS14-025](https://support.microsoft.com/en-us/servicing/os/windows/2014/05/ms14-025-vulnerability-in-group-policy-preferences-could-allow-elevation-of-privilege-may-13-2014)。
+> **历史安全说明：GPP 中的明文等效凭据风险（MS14-025）**：早期版本的组策略首选项允许在驱动器映射、本地用户和组、计划任务、服务及数据源等项目中保存用户名和密码。凭据会以可逆形式写入 SYSVOL 中的 XML 文件，通常表现为 `cpassword` 属性；由于用于解密的 AES 密钥是公开的，能够读取 SYSVOL 的域用户可能恢复这些密码。Microsoft 在 2014 年通过 MS14-025 移除了相关密码保存功能，但该更新不会自动清理此前已经写入的凭据。审计旧环境时，应检查 GPO 及其备份中的相关 XML 文件，使用 GPMC 清除受影响的首选项配置，确认变更已复制并传播到客户端，再轮换所有曾经暴露的账户密码。不要只删除配置而忽略凭据轮换，也不要在新部署中通过 GPP 分发共享账户密码。参见 [MS14-025](https://support.microsoft.com/en-us/servicing/os/windows/2014/05/ms14-025-vulnerability-in-group-policy-preferences-could-allow-elevation-of-privilege-may-13-2014) 和 [Microsoft Defender for Identity：Group policy security assessments](https://learn.microsoft.com/en-us/defender-for-identity/security-posture-assessments/group-policy)。
 
 可以在 GPME 的“首选项”节点下查看并探索组策略首选项支持配置的各种选项。有关组策略首选项的当前功能、客户端扩展、常见配置及项目级目标筛选，请参阅 [Microsoft：Group Policy Preferences](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-preferences)。
 
-> **注意**：尽管组策略首选项( Group Policy Preferences ,GPP)最初随 Windows Server 2008 提供，但它并不依赖于您所使用的 Active Directory 版本。只要使用 Windows Server 2008 或更高版本中的组策略( Group Policy )工具，就可以利用组策略首选项。
+> **注意**：GPP 不要求域功能级别升级到 Windows Server 2008，也不是由域控制器版本直接决定客户端能否处理。需要区分两个条件：管理员使用支持 GPP 的 GPMC/RSAT 创建和编辑首选项；目标客户端安装了能够识别相应首选项类型的客户端扩展（Client-Side Extension，CSE）。Windows Server 2008 及更高版本包含相应的管理工具和服务端组件；较早的 Windows 客户端需要安装对应的 GPP CSE 更新。
 
 组策略首选项（GPP）与普通策略的区别并不是是否参与后台刷新。GPP 由对应的客户端扩展处理，可以在适用的组策略刷新周期中重新应用。首选项通常不阻止用户修改相关设置；但后续刷新可能按照配置的动作重新设置该值。是否再次应用还受到 Apply once and do not reapply、项级目标设置、扩展处理规则及实际权限等条件影响。
 
@@ -737,9 +737,17 @@ GPMC 是满足您所有组策略对象( Group Policy Object ,GPO )管理需求�
 
 ##### 部署组策略首选项
 
-在开始使用组策略首选项( Group Policy Preferences ,GPP )之前,可能需要向客户端工作站部署一个或多个更新。组策略首选项使用一个名为客户端扩展( Client-Side Extension ,CSE )的特殊组件来处理这些设置。某些版本的 Windows 已包含该客户端扩展,而另一些版本则没有。表 11-4列出了哪些版本的 Windows 需要安装客户端扩展。
+GPP 由目标计算机上的客户端扩展（Client-Side Extension，CSE）负责处理。现代 Windows 客户端和 Windows Server 已内置相应组件；只有旧版操作系统需要额外安装历史更新。下表列出早期版本的兼容性要求。它用于解释旧环境，不代表这些已停止支持的操作系统仍适合部署。
 
-> **警告**：如果你当前正在使用 DesktopStandard ProfileMaker 产品，安装组策略首选项( Group Policy Preferences ,GPP)将卸载 ProfileMaker
+| 客户端操作系统 | GPP 客户端扩展要求 | 说明 |
+| --- | --- | --- |
+| Windows XP SP2 及更高版本 | 需要安装 GPP CSE 更新（KB943729） | 仅适用于旧版兼容环境；相关下载已从 Microsoft 下载中心归档。 |
+| Windows Server 2003 SP1 及更高版本 | 需要安装对应版本的 GPP CSE 更新（KB943729） | 需要匹配 x86/x64 等系统架构，并满足 XmlLite 等先决条件。 |
+| Windows Vista | 需要安装相应的 GPP CSE 更新 | 该更新用于让 Vista 客户端处理 Windows Server 2008 引入的首选项扩展。 |
+| Windows Server 2008 及更高版本 | 已包含 GPP CSE | 无需为 GPP 单独安装 KB943729。 |
+| Windows 7 及更高版本 | 已包含 GPP CSE | 可处理相应版本支持的首选项扩展。 |
+
+> **历史兼容性警告**：如果仍在维护 DesktopStandard ProfileMaker，安装 GPP CSE 可能会移除其旧客户端扩展。应先完成 ProfileMaker 设置迁移，再安装 GPP CSE。Windows XP、Windows Server 2003 和 Windows Vista 均已停止支持，不应将其作为新部署的客户端平台。参见 [Microsoft：Information about new Group Policy preferences in Windows Server 2008](https://support.microsoft.com/en-us/topic/information-about-new-group-policy-preferences-in-windows-server-2008-4d8ed1e5-0b5d-3eca-259d-9585b2d1fa8b)。
 
 ##### 项级目标
 
@@ -831,7 +839,9 @@ GPMC 是满足您所有组策略对象( Group Policy Object ,GPO )管理需求�
 
 ##### 更改控制流程的重要性
 
-在组织中跟踪 GPO 的最佳方式是通过一系列更改控制流程。无论 GPO 管理员是否为域管理员，这些流程都很有效。用于组策略的更改控制系统的复杂性因组织而异。有些组织选择在配置管理数据库( Configuration Management Database ,CMDB)中管理其所有组策略；其他组织则实施更简单的系统，如 Word 文档或 Excel 电子表格。由于应用有问题的策略更改可能会导致服务中断，因此在将任何组策略更改应用到生产环境之前，务必先在实验室中测试这些更改。Microsoft 提供了一款名为高级组策略管理( Advanced Group Policy Management ,AGPM)的工具，它是 Microsoft 桌面优化包( Microsoft Desktop Optimization Pack ,MDOP)的组成部分，可帮助实施组策略管理权限和更改控制流程。
+在组织中跟踪 GPO 的最佳方式是通过一系列更改控制流程。无论 GPO 管理员是否为域管理员，这些流程都很有效。用于组策略的更改控制系统，其复杂程度因组织而异。有些组织在配置管理数据库（Configuration Management Database，CMDB）中记录所有 GPO 变更；另一些组织则使用经过审批的变更单、文档或电子表格。无论采用哪种方式，都应记录变更原因、影响范围、审批人、测试结果、实施时间和回退方案。由于错误的策略可能影响整个域，任何 GPO 变更都应先在隔离的测试环境中验证，再按变更流程部署到生产环境。
+
+  Microsoft 曾提供高级组策略管理（Advanced Group Policy Management，AGPM），作为 Microsoft Desktop Optimization Pack（MDOP）的一部分，用于为 GPO 提供签入/签出、版本历史和审批工作流。不过，AGPM 4.0 SP3 的扩展支持已于 2026 年 4 月 14 日（美国太平洋时间）结束。它仍可作为既有环境的历史管理工具来理解，但不应再作为新部署中受支持的 Microsoft 变更控制方案。若组织仍在使用 AGPM，应评估迁移计划，并以当前受支持的 GPMC 备份/还原能力和组织自身的变更管理流程维持控制。参见 [Microsoft Lifecycle：Advanced Group Policy Management 4.0](https://learn.microsoft.com/en-us/lifecycle/products/microsoft-advanced-group-policy-management-40) 和 [Microsoft：Advanced Group Policy Management](https://learn.microsoft.com/en-us/microsoft-desktop-optimization-pack/agpm/)。
 
 ##### 设计 GPO 管理的委派
 
@@ -949,11 +959,19 @@ GPMC 是满足您所有组策略对象( Group Policy Object ,GPO )管理需求�
 
 图 11-22. 组策略备份
 
-如果您想备份单个策略,只需在组策略对象容器下右键单击该策略,然后选择"备份"即可。GPMC 仅支持基于单个策略的还原操作。若要还原某个策略,请在组策略对象容器下右键单击该策略,然后选择"从备份还原"。向导将提示您输入备份的路径。您必须将向导指向备份的*父*文件夹。因此,如果您要从图 11-22中创建的备份进行还原,则应将还原向导指向 *C:\GPOBackup*。
+如果只需备份一个 GPO，可以在“组策略对象”容器中右键单击该 GPO，然后选择“备份”。若要将备份还原到原域中的现有 GPO，可以右键单击该 GPO 并选择“从备份还原”；若要恢复已经删除的 GPO，则应打开“管理备份”（Manage Backups），选择对应备份并执行还原。还原向导要求选择备份所在的父目录，而不是某个 GPO 的内部文件夹。
 
-如果您需要一次性还原备份中的所有 GPO,可以使用 *RestoreAllGPOs.wsf* 脚本,该脚本包含在本章编写组策略脚本一节所讨论的 GPMC 示例脚本中。同样,您可以使用 *BackupAllGPOs.wsf* 脚本备份域中的所有 GPO。此外,还有分别用于单个组策略备份和还原的脚本,名为 *BackupGPO.wsf* 和 *RestoreGPO.wsf*。除了这些脚本之外,您还可以利用 Windows Server 2008 R2 及更高版本中附带的 *Backup-GPO* 和 *Restore-GPO* cmdlet。
+  需要注意，GPO 备份与域控制器系统状态备份不是同一种备份。GPO 的策略数据分布在 Active Directory 和 SYSVOL 中；GPO 的链接则保存在站点、域或 OU 对象上。单独备份并还原 GPO，不等于备份或恢复了这些容器上的链接关系。因此，生产环境的恢复方案还应保护目录服务、SYSVOL/DFSR 以及链接配置，并定期实际演练恢复过程。
 
-还可以使用组策略管理控制台( Group Policy Management Console ,GPMC)的备份与还原功能，在域之间复制组策略( Group Policy )，或者也可以在测试环境与生产环境之间复制。GPMC 包含一个迁移表编辑器( Migration Table Editor )工具，当您需要修改对源域中安全主体( security principal )的引用，使策略在目标域中仍能正常工作时，将会调用该工具。有关备份、还原、导入、复制 GPO 以及使用迁移表将源域中的安全主体和 UNC 路径映射到目标域的详细信息，请参阅 [Microsoft：Back Up and Restore Group Policy](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-backup-restore)。
+除了 GPMC 图形界面外，也可以使用 GroupPolicy PowerShell 模块进行批量备份和还原。例如，`Backup-GPO -All -Path C:\GPOBackup` 可以备份指定域中的全部 GPO；`Restore-GPO -All -Path C:\GPOBackup` 可以将备份中的 GPO 还原到其原始域。也可以通过 `-Name` 或 `-Guid` 选择单个 GPO，并通过 `-BackupId` 指定某一次备份。旧版 GPMC 示例脚本（例如 `BackupAllGPOs.wsf` 和 `RestoreAllGPOs.wsf`）属于历史自动化方式；在当前 Windows Server 环境中，优先使用受支持的 GroupPolicy cmdlet。参见 [Backup-GPO](https://learn.microsoft.com/en-us/powershell/module/grouppolicy/backup-gpo) 和 [Restore-GPO](https://learn.microsoft.com/en-us/powershell/module/grouppolicy/restore-gpo)。
+
+跨域迁移时，需要区分“复制 GPO”和“导入设置”：
+
+  - **复制（Copy）**：从源域的现有 GPO 创建一个新的目标 GPO。目标域必须允许创建 GPO；复制时可以选择使用目标域默认 ACL，或保留源 GPO 的 DACL。
+  - **导入设置（Import Settings）**：把备份 GPO 中的策略设置写入目标域中已经存在的 GPO。导入只迁移策略设置，不会替换目标 GPO 的安全筛选、委派 ACL 或链接关系；即使源域与目标域之间没有信任关系，也可以通过可访问的备份文件完成导入。
+  - **还原（Restore）**：将 GPO 备份恢复到创建该备份的原始域，不能把 Restore 操作用作跨域迁移工具。
+
+  如果源 GPO 包含域特定的安全主体或 UNC 路径，可以使用迁移表编辑器（Migration Table Editor，MTE）将源值映射为目标域中的值。还要检查登录脚本、启动脚本等外部文件：只有存放在源 GPO 自身 GPT 目录中的脚本文件，才会随 GPO 复制或导入；引用外部共享路径的脚本不会因为迁移 GPO 而自动复制。GPO 的备份目录应通过 GPMC 或受支持的 cmdlet 管理，不要直接编辑或手工重组其中的归档文件。详细说明参见 [Microsoft：Back Up and Restore Group Policy](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-backup-restore)。
 
 #### 组策略脚本编写
 
