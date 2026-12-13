@@ -12,7 +12,6 @@ from urllib.request import Request, build_opener, HTTPCookieProcessor, HTTPRedir
 
 BASE = os.environ.get("HEALTH_BASE_URL", "http://127.0.0.1:18000")
 RECEIVER_LOG = os.environ.get("HEALTH_RECEIVER_LOG", "/tmp/health-receiver.jsonl")
-HEADERS = {"Host": "health.test"}
 
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
@@ -27,7 +26,7 @@ class Client:
 
     def request(self, path, data=None):
         body = urlencode(data).encode() if data is not None else None
-        headers = dict(HEADERS)
+        headers = {}
         if body is not None:
             headers["Content-Type"] = "application/x-www-form-urlencoded"
         req = Request(BASE + path, data=body, headers=headers)
@@ -38,7 +37,7 @@ class Client:
             if error.code in (301, 302, 303, 307, 308):
                 location = error.headers.get("Location", "")
                 parsed = urlsplit(location)
-                if parsed.hostname in ("health.test", "127.0.0.1", None):
+                if parsed.hostname in ("localhost", "127.0.0.1", None):
                     next_path = parsed.path or "/"
                     if parsed.query:
                         next_path += "?" + parsed.query
