@@ -7,8 +7,8 @@ import requests
 from app import app, db, ContactMessage
 
 URL_PATTERN = re.compile(r"https?://[^\s<>\"']+", re.I)
-CONSUMER_BASE = os.environ.get("OOUCH_CONSUMER_BASE", "http://consumer.oouch.trytopwn.test:5000")
-AUTH_BASE = os.environ.get("OOUCH_AUTH_BASE", "http://authorization.oouch.trytopwn.test:8000")
+CONSUMER_BASE = os.environ.get("OOUCH_CONSUMER_BASE", "http://127.0.0.1:5000")
+AUTH_BASE = os.environ.get("OOUCH_AUTH_BASE", "http://127.0.0.1:8000")
 USERNAME = os.environ.get("OOUCH_ADMIN_USERNAME", "qtc")
 CONSUMER_PASSWORD = os.environ.get("OOUCH_ADMIN_PASSWORD", "qtc-consumer-password")
 AUTH_PASSWORD = os.environ.get("OOUCH_AUTH_ADMIN_PASSWORD", "qtc-authorization-password")
@@ -56,9 +56,9 @@ def visit_message(message, consumer_session, auth_session):
         parsed = urlsplit(url)
         if parsed.scheme not in ("http", "https"):
             continue
-        if parsed.hostname == "authorization.oouch.trytopwn.test":
+        if parsed.port == 8000:
             session = auth_session
-        elif parsed.hostname == "consumer.oouch.trytopwn.test":
+        elif parsed.port == 5000:
             session = consumer_session
         else:
             # External redirect targets receive no local application cookies.
