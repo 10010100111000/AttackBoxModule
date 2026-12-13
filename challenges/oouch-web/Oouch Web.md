@@ -3,24 +3,22 @@ category: Web Security
 tags:
   - CSRF
   - OAuth
-summary: Oouch 的社区门户支持外部身份登录，管理员也会处理成员提交的站内消息。检查普通成员能否借助这些功能访问管理员专属资料。
+summary: Oouch 的成员门户支持外部身份关联，站点管理员会处理成员提交的请求。检查账户关联流程的访问边界，取得管理员专属区域中的 Flag。
 level: hard
 lab: oouch
 ---
 
-# Oouch Web
+Oouch Community Services 为成员提供账户注册、个人资料管理和外部身份登录。成员可以将外部身份连接到自己的社区账户，也可以通过站内 Contact 功能向站点团队提交请求。管理员负责处理这些请求，并维护仅供内部使用的资料。
 
-Oouch Community Services 为成员提供账户管理和外部身份登录功能。成员可以将 Authorization 中的身份连接到 Consumer 账户，也可以通过社区门户向管理员提交消息。
+请从公开服务开始，了解 Consumer 与 Authorization 两个应用如何协作，检查成员账户与外部身份之间的关联是否受到正确保护，最终取得管理员专属资料区域的访问权限并提交其中的 Flag。
 
-请从公开服务开始，了解 Oouch 的账户与身份服务如何协作，并取得管理员专属资料区的访问权限，提交其中显示的 Flag。
+**访问入口：** FTP（21/tcp）、Consumer（5000/tcp）和 Authorization（8000/tcp）。
 
-**访问入口：** Consumer（5000/tcp）和 Authorization（8000/tcp）。
+请在攻击机的 hosts 文件中将靶机 IP 映射到以下两个主机名：
 
-为使两个 Web 应用之间的跳转正常工作，请在攻击机的 hosts 文件中将靶机 IP 分别映射到 `consumer.oouch.test` 和 `auth.oouch.test`。
-
-~~~text
+```text
 <TARGET_IP> consumer.oouch.test auth.oouch.test
-~~~
+```
 
 ~~~quiz
 title: Consumer 账户关联请求的状态参数
