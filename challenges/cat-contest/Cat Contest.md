@@ -21,10 +21,10 @@ The Best Cat Competition 正在接受新的猫咪参赛作品。请注册账号�
 从公开网站与正常业务流程开始，调查投稿和审核功能，利用应用中的真实业务缺陷取得 Web 服务端命令执行，并提交 Web Flag。
 
 ~~~quiz
-title: Competition Web Flag
+title: 摄影比赛网站的运行账户
 kind: flag
 prompt: |
-  从公开比赛网站开始，完成管理员审核与 Web 服务端利用，提交 Web Flag。
+  请提交运行摄影比赛网站的服务账户持有的完整 Web Flag。
 answer: "TTP{zdoqnd5u67fgsr2q}"
 match: trim
 ~~~
