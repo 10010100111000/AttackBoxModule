@@ -13,5 +13,6 @@ fi
 
 cd /opt/headerlab
 node seed.js
+chown -R headerlab:headerlab /var/lib/headerlab
 nginx -t
 exec /usr/bin/supervisord -n -c /etc/supervisor/conf.d/headerlab.conf
