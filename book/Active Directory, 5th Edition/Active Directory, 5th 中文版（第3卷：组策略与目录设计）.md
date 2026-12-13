@@ -1647,7 +1647,7 @@ Windows 2000 引入 AD 时，不少企业为了迁移原有的 Windows NT 4.0 �
 
 林根域有两种常见的部署方式。第一种是专用林根域（通常称为空根域，Empty Root Domain），仅保留必要的目录服务基础设施和管理账户，而将普通业务账户放在其他域。许多较早部署 AD 的大型组织使用过这一设计。
 
-> **注意**：专用林根域并不构成独立的安全边界。即使 Enterprise Admins、Schema Admins 等林级管理组位于专用根域，也不能因此认为同一林内其他域的服务管理员与根域完全隔离。
+> **注意**：专用林根域并不构成独立的安全边界。即使 Enterprise Admins、Schema Admins 等林级管理组位于专用根域，也不能因此认为同一林内其他域的服务管理员与根域完全隔离。不过，专用根域仍有运营层面的价值：它可以作为不隶属于某个地区的中立命名空间，并降低区域域重命名或组织重组对林根域的影响；区域域的 Domain Admins 也不能仅通过常规管理工具将自己加入林级服务管理员组。这些优势属于管理和变更控制层面的隔离，不应被当作独立的安全边界。参见 [Microsoft Learn：Selecting the Forest Root Domain](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/selecting-the-forest-root-domain)。
 
 第二种方式是将长期承担业务职责的域直接作为林根域。林根域在林的整个生命周期中都承担基础作用，不能在保留其他域的情况下单独删除。对于单域林，这一选择十分直接；对于多域林，则需要同时考虑命名空间及未来的业务调整。
 
@@ -1662,7 +1662,7 @@ Windows 2000 引入 AD 时，不少企业为了迁移原有的 Windows NT 4.0 �
 - 0–9
 - \- (短横线字符)
 
-Microsoft 的 DNS 服务器实现支持更广泛的字符，例如 Unicode 字符集，但如果你需要与其他 DNS 实现兼容，允许这些字符时要非常谨慎。
+DNS 标签除字符集合外，还必须遵守标签格式限制：单个标签长度不能超过 63 个八位组，且不能以连字符开头或结尾。Windows DNS 管理工具可以显示国际化域名，但跨平台使用时应优先采用符合 IDNA 规则的 ASCII A-label（通常以 Punycode 表示），并确认客户端、DNS 服务器及相关应用对名称编码的处理一致。
 
 AD 的 DNS 命名可以使用组织已拥有的根命名空间，也可以使用该命名空间下的专用子域。例如，Coho Vines 可以将 AD 根域命名为 *cohovines.com*，也可以采用 *ad.cohovines.com*，将后者作为独立的 AD DNS 区域。
 
@@ -1670,7 +1670,7 @@ AD 的 DNS 命名可以使用组织已拥有的根命名空间，也可以使用
 
 侵入性更低的方案是，为 Active Directory 网络选择一个新的子区域，并基于该子区域运行网络。采用此设置时，你仍有两种选择，但它们对任何现有结构的干扰更小，也不会影响主根区域。可以说，最简单的解决方案是让网络中的两台服务器运行 Windows DNS Server，并管理此 DNS 区域。这样，你可以拥有一个不允许动态更新的根区域，以及一个允许动态更新的子域。在这种情况下，你现有的主根区域 DNS 服务器会包含针对该子区域的 DNS 委派( DNS delegation )。该子区域将委派给 Active Directory DNS 服务器。另一种方案则允许由非 Windows DNS 服务器管理该区域。
 
-根区域方法的另一种常见扩展做法是，为 Active Directory 网络选择一个并行命名空间( parallel namespace )，例如 *cohovines.net,*。这样，你可以拥有根级命名空间，并且如果 *cohovines.com* 也是你的外部命名空间( external namespace )，则无需迁移现有 DNS 条目或管理拆分 DNS 模型( split-DNS model )。
+根区域方法的另一种常见扩展做法是，为 Active Directory 网络选择一个并行命名空间（parallel namespace），例如 *cohovines.net*。这样，你可以拥有独立的根级命名空间；如果 *cohovines.com* 同时也是组织的外部命名空间（external namespace），就可以减少迁移现有 DNS 条目或维护拆分 DNS（split-DNS）模型的需求。
 
 确定林根域的 DNS 名称时应慎重考虑命名权、已有 DNS 基础设施以及应用程序兼容性。从 Windows Server 2003 开始，AD 在满足条件时支持域重命名，但这一过程可能涉及大量基础设施及应用配置调整，并非所有部署均支持。因此，应尽量在初始规划阶段确定稳定的名称；林根域不能简单通过删除并重建来更换名称。
 
