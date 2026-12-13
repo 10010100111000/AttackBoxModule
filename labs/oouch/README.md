@@ -76,15 +76,17 @@ The single MariaDB daemon has separate `Consumer` and `Authorization` schemas an
 
 The Contact form stores ordinary messages and the administrator URL visitor processes submitted links. CI covers registration, login, profile, OAuth, contact, access control and logout flows. The Authorization application list remains protected by the administrator-only Basic Authentication gate.
 
-## Challenge and Flag stages
+## Challenge goals and writeups
 
-| Challenge | Stage | Flag progression |
+| Challenge | Primary focus | Required Flag |
 |---|---|---|
 | Oouch Web | Consumer OAuth account-link CSRF | Web |
-| Oouch User | Authorization GET CSRF, SSH key disclosure and qtc SSH | Web → User |
-| Oouch Root | qtc-app pivot, uWSGI session forgery and D-Bus command injection | Web → User → Root |
+| Oouch User | Authorization CSRF, SSH key disclosure and qtc SSH | User |
+| Oouch Root | qtc-app pivot, uWSGI session forgery and D-Bus command injection | Root |
 
-The master writeup is `labs/oouch/writeup.md`. Challenge writeups are generated from the master with `scripts/sync_challenge_writeups.py`; the CI `--check` step verifies that the generated files remain synchronized.
+Each Challenge is a standalone entry point from the public target and requires only its own Flag submission. The underlying Oouch attack path is naturally sequential: reaching the User or Root objective still involves the earlier vulnerabilities, but players do not need to complete or submit another Challenge first.
+
+The generated User and Root Writeups retain all prerequisite attack-chain sections so either document is complete when followed from a fresh target. The master writeup is `labs/oouch/writeup.md`. Challenge writeups are generated from the master with `scripts/sync_challenge_writeups.py`; the CI `--check` step verifies that the generated files remain synchronized.
 
 ## Isolation boundary
 
@@ -122,7 +124,7 @@ docker run --rm \
   ttp-oouch
 ~~~
 
-For local testing, map `consumer.oouch.trytopwn.test` and `authorization.oouch.trytopwn.test` to the target address in the attacker's hosts file.
+For local testing, map `consumer.oouch.test` and `auth.oouch.test` to the target address in the attacker's hosts file. Player-facing Challenge briefs intentionally start from the target IP and do not disclose these names; the OAuth redirect reveals them during enumeration.
 
 ## Credentials seeded for the Lab
 
@@ -130,6 +132,6 @@ Developer credentials are deliberately disclosed in the administrator's `dev_acc
 
 ## Project lab hostnames and normal identity flow
 
-The reconstructed Consumer uses `consumer.oouch.trytopwn.test:5000` and Authorization uses `authorization.oouch.trytopwn.test:8000`. Nginx, in-container host resolution, application defaults/environment, the seeded OAuth client callback URIs, browser-service allowlists, normal clients and CI aliases use those names together. Internal D-Bus service identifiers are unchanged because they are not DNS names or Web links.
+The reconstructed Consumer uses `consumer.oouch.test:5000` and Authorization uses `auth.oouch.test:8000`. Nginx, in-container host resolution, application defaults/environment, the seeded OAuth client callback URIs, browser-service allowlists, normal clients and CI aliases use those names together. Internal D-Bus service identifiers are unchanged because they are not DNS names or Web links.
 
 The normal desktop review additionally connects its own two synthetic member accounts through the real consent screen, checks the Consumer callback URI, and signs in through the linked identity after Consumer logout. No administrator session, forged token or authentication bypass is used in that normal flow. The workflow runs on scoped PRs and main changes.

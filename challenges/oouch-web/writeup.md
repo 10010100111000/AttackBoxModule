@@ -4,7 +4,7 @@
 
 ## 环境、入口与复现边界
 
-Oouch 的公开入口由匿名 FTP、SSH 和两个 Web 应用组成。FTP 的项目说明把应用分成 Flask Consumer 与 Django Authorization Server；两个 Web 应用分别使用独立主机名：
+Oouch 的公开入口由匿名 FTP、SSH 和两个 Web 应用组成。FTP 的项目说明把应用分成 Flask Consumer 与 Django Authorization Server。两个 Web 应用分别监听 5000/tcp 和 8000/tcp。
 
 | 服务 | 端口 | 用途 |
 |---|---:|---|
@@ -14,13 +14,7 @@ Oouch 的公开入口由匿名 FTP、SSH 和两个 Web 应用组成。FTP 的项
 | Authorization | 8000/tcp | Django OAuth2 授权服务 |
 | 内部 SSH | 127.0.0.1:2222 | 重建环境中的 qtc-app |
 
-先把两个主机名解析到靶机 IP。Linux 攻击机可执行：
-
-~~~bash
-$ printf '%s consumer.oouch.trytopwn.test authorization.oouch.trytopwn.test\n' '<靶机IP>' | sudo tee -a /etc/hosts
-~~~
-
-随后访问 `http://consumer.oouch.trytopwn.test:5000/` 和 `http://authorization.oouch.trytopwn.test:8000/`。不要只用 IP 访问：OAuth 的回调地址包含主机名和端口，主机名不匹配会导致回调与已注册的 redirect URI 不一致。
+先通过目标 IP 访问 Consumer：`http://<靶机IP>:5000/`。此时不需要预先配置虚拟主机名；后续在 OAuth 账户连接流程中，浏览器的重定向响应会暴露实际使用的主机名，发现后再添加本地解析。
 
 匿名 FTP 只提供架构线索，不直接给出凭据。用 curl 读取项目说明：
 
@@ -55,12 +49,20 @@ Django -> Authorization Server
 
 ### 侦察与发现
 
-先用匿名 FTP 确认两套应用的职责，再分别浏览 Consumer 和 Authorization。注册一个普通 Consumer 账户，以及一个自己控制的 Authorization 账户。
+通过 `http://<靶机IP>:5000/` 访问 Consumer，注册并登录一个普通账户。Web 阶段直接从已提供的站点入口开始，不需要先枚举其他服务。
 
-在 Consumer 的个人资料页启动外部账户连接。浏览器会跳转到 Authorization 的授权页面；完成授权后，Consumer 会收到类似下面的回调：
+在个人资料页打开 OAuth Connections，点击 Connect account。浏览器会收到来自 Consumer 的重定向响应。检查该响应的 `Location` Header：授权服务的主机名会出现在目标 URL 中，`redirect_uri` 参数则会暴露 Consumer 的回调主机名。当前重建环境使用 `auth.oouch.test:8000` 和 `consumer.oouch.test:5000`。
+
+将发现的两个名称映射到靶机 IP：
+
+~~~bash
+$ printf '%s consumer.oouch.test auth.oouch.test\n' '<靶机IP>' | sudo tee -a /etc/hosts
+~~~
+
+配置完成后，使用对应主机名重新访问两个应用，并注册一个自己控制的 Authorization 账户。随后再次启动 Consumer 的外部账户连接流程；浏览器会跳转到 Authorization 的授权页面。完成授权后，Consumer 会收到类似下面的回调：
 
 ~~~text
-http://consumer.oouch.trytopwn.test:5000/oauth/connect/token?code=<一次性授权码>&state=<随机状态>
+http://consumer.oouch.test:5000/oauth/connect/token?code=<一次性授权码>&state=<随机状态>
 ~~~
 
 不要让自己的浏览器先完成这个回调。授权码应当保持未使用，因为它稍后要由管理员访问器在 qtc 的 Consumer 会话中提交。

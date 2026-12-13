@@ -1,28 +1,41 @@
 ---
-category: Linux Fundamentals
+category: Web Security
 tags:
   - CSRF
   - OAuth
-  - SSH
-summary: 社区门户与独立身份服务共享账户资料。继续调查授权流程，确认外部身份服务究竟向已注册应用开放了哪些账户资源。
+summary: Oouch 社区平台提供成员账户与在线服务。请独立评估目标主机，确认能否取得普通系统用户权限。
 level: hard
 lab: oouch
 ---
 
 # Oouch User
 
-Oouch 的两个 Web 应用分别负责成员账户和身份授权。授权服务还保存着用户连接主机所需的资料。
-
-从公开服务开始，完成身份关联与授权流程，取得能够访问目标主机的用户凭据，并通过正常的 SSH 服务验证访问权限。
-
-**访问入口：** FTP（21/tcp）、Web（5000/tcp、8000/tcp）和 SSH（22/tcp）。请将 `consumer.oouch.trytopwn.test` 与 `authorization.oouch.trytopwn.test` 映射到靶机 IP。
+Oouch 社区平台希望确认，外部攻击者能否通过其在线服务取得普通系统用户的访问权限。请独立调查目标主机，验证是否能够达到这一目标。
 
 ~~~quiz
-title: 获取管理员资料区的 Flag
-kind: flag
+title: 确认 OAuth 客户端类型
+kind: question
 prompt: |
-  提交管理员资料区中显示的完整 Flag。
-answer: "TTP{2b5d7f901a3c6e8f}"
+  能够安全保存客户端凭据的 OAuth 客户端类型是什么？提交标准英文名称。
+answer: "Confidential"
+match: ignore-case
+~~~
+
+~~~quiz
+title: 识别授权码授权类型
+kind: question
+prompt: |
+  本题用于获取访问令牌的 OAuth 授权流程，其标准名称是什么？
+answer: "Authorization Code"
+match: ignore-case
+~~~
+
+~~~quiz
+title: 定位 SSH 资源接口
+kind: question
+prompt: |
+  授权服务中返回 SSH 账户资源的 API 路径是什么？提交完整路径。
+answer: "/api/get_ssh/"
 match: trim
 ~~~
 
@@ -30,7 +43,7 @@ match: trim
 title: 获取 SSH 用户目录中的 Flag
 kind: flag
 prompt: |
-  使用获得的正常 SSH 用户访问权限，提交该用户目录中的完整 Flag。
+  使用取得的 SSH 访问凭据登录目标系统，提交 qtc 用户目录中的完整 Flag。
 answer: "TTP{4d6f8a0c2e5b7d91}"
 match: trim
 ~~~

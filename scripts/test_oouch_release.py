@@ -11,8 +11,8 @@ NAMES = ("web", "user", "root")
 FLAG_RE = re.compile(r"^TTP\{[0-9a-f]{16}\}$")
 CHALLENGES = {
     "oouch-web": ("challenges/oouch-web/Oouch Web.md", ("web",)),
-    "oouch-user": ("challenges/oouch-user/Oouch User.md", ("web", "user")),
-    "oouch-root": ("challenges/oouch-root/Oouch Root.md", NAMES),
+    "oouch-user": ("challenges/oouch-user/Oouch User.md", ("user",)),
+    "oouch-root": ("challenges/oouch-root/Oouch Root.md", ("root",)),
 }
 WRITEUP_MAPPING = {
     "oouch-web": ["web-flag"],
@@ -23,6 +23,27 @@ WRITEUP_MAPPING = {
 
 def fail(message):
     raise SystemExit("Oouch release validation failed: " + message)
+
+
+def validate_standalone_brief(slug, text):
+    parts = text.split("---", 2)
+    if len(parts) != 3:
+        fail(slug + " has invalid YAML frontmatter")
+    frontmatter, body = parts[1], parts[2]
+    summary_match = re.search(r"(?m)^summary:\s*(.+)$", frontmatter)
+    if summary_match is None:
+        fail(slug + " is missing summary")
+    brief = body.split("~~~quiz", 1)[0]
+    hidden_details = re.compile(
+        r"https?://|\.oouch\.test|\b(?:5000|8000|2222)\b|"
+        r"\b(?:OAuth|SSH|uWSGI|D-Bus|Flask|Django)\b|"
+        r"/etc/hosts|hosts(?:\s|文件)|前一阶段|上一题|先完成",
+        re.IGNORECASE,
+    )
+    if hidden_details.search(summary_match.group(1) + "\n" + brief):
+        fail(slug + " exposes reconnaissance results or a prior-Challenge dependency")
+    if "独立" not in brief:
+        fail(slug + " must state that the player investigates this target independently")
 
 
 def main():
@@ -54,10 +75,38 @@ def main():
             fail(slug + " is not bound to lab: oouch")
         if re.search(r"(?m)^hint:", text):
             fail(slug + " must not define a hint")
-        answers = re.findall(r'(?m)^answer: "([^"]+)"$', text)
+        if slug in ("oouch-user", "oouch-root"):
+            validate_standalone_brief(slug, text)
+        flag_answers = []
+        in_quiz = False
+        body_lines = []
+        for line in text.splitlines():
+            if not in_quiz and line.strip() == "~~~quiz":
+                in_quiz = True
+                body_lines = []
+            elif in_quiz and line.strip() == "~~~":
+                body = "\n".join(body_lines)
+                kinds = [item.strip() for item in body_lines if item.strip().startswith("kind:")]
+                answers = re.findall(r'(?m)^answer: "([^"]+)"', body)
+                if kinds == ["kind: flag"]:
+                    if len(answers) != 1:
+                        fail(slug + " Flag quiz must contain exactly one answer")
+                    flag_answers.append(answers[0])
+                elif kinds == ["kind: question"]:
+                    if len(answers) != 1:
+                        fail(slug + " question quiz must contain exactly one answer")
+                else:
+                    fail(slug + " contains a quiz with an unsupported or missing kind")
+                in_quiz = False
+                body_lines = []
+            elif in_quiz:
+                body_lines.append(line)
+        if in_quiz:
+            fail(slug + " contains an unterminated quiz block")
+
         expected = [flags[name] for name in names]
-        if answers != expected:
-            fail(slug + " answers do not match the ordered release Flags")
+        if flag_answers != expected:
+            fail(slug + " Flag answers do not match the ordered release Flags")
 
     mapping_path = LAB / "writeup-challenges.json"
     mapping = json.loads(mapping_path.read_text(encoding="utf-8"))
