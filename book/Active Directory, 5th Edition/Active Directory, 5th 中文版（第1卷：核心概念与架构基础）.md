@@ -10,7 +10,7 @@ summary: Active Directory（第5版·第1卷），系统阐述Active Directory�
 
 *网络操作系统*（Network Operating System，NOS）是指一种网络化的运行环境：用户、组和计算机账户等资源集中存储在由管理员管理、供终端用户访问的中央存储库中。典型的 NOS 环境由一台或多台服务器组成，负责提供身份验证、授权和账户管理等服务；终端用户通过这些服务访问网络资源。
 
-Microsoft 的首个集成式 NOS 环境于 1990 年随 Windows NT 3.0 发布，其中融合了 LAN Manager 协议和 OS/2 操作系统的多项特性。此后，NT NOS 在接下来的八年中逐步演进，直到 Active Directory 于 1997 年首次以 Beta 版形式发布。
+Microsoft 的早期网络操作系统产品包括约于 1990 年推出的 LAN Manager 2.0，它以 OS/2 为基础，提供文件和打印等网络服务。1993 年，Microsoft 发布 Windows NT Advanced Server 3.1，将 NT 操作系统与服务器网络服务结合起来，并逐步发展为后续 Windows Server 产品线的基础。此后，基于 NT 的网络操作系统持续演进，直到 Active Directory 于 1997 年首次以 Beta 版形式发布。
 
 Windows NT 引入了“域（domain）”这一概念，用于按照管理边界和安全边界对资源进行分组。NT 域采用扁平结构，对象数量上限约为 40,000 个，包括用户、组和计算机。对于大型组织，这一限制会迫使管理员在域结构设计中划分出一些人为边界。域的范围也常受到地理位置限制：域控制器（Domain Controller，DC）负责向终端用户提供 NOS 服务，而域控制器之间的数据复制在高延迟或低带宽链路上表现不佳。NT NOS 还存在一个重要问题：域级别的管理委派通常是“全有或全无”的，难以精细地分配管理权限。
 
