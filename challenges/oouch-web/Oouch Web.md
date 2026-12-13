@@ -14,9 +14,7 @@ Oouch Community Services 为成员提供账户管理和外部身份连接功能�
 
 从公开服务开始调查，理解普通账户与外部身份之间的关联方式。最终目标是取得管理员资料区中保存的 Flag。
 
-**访问入口：** `http://<靶机IP>:5000/`
-
-为使两个 Web 应用之间的跳转正常工作，请在攻击机的 hosts 文件中将靶机 IP 分别映射到 `consumer.oouch.trytopwn.test` 和 `authorization.oouch.trytopwn.test`。
+两个应用分别通过 `http://<靶机IP>:5000/`（Consumer）和 `http://<靶机IP>:8000/`（Authorization）访问。
 
 ~~~quiz
 title: 获取管理员资料区的 Flag
