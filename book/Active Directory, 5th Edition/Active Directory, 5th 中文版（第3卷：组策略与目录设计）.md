@@ -333,74 +333,106 @@ Microsoft 对于为 GPO 设计 Active Directory 基础结构有自己的看法�
 
 ##### 限制站点策略( Site Policies )的使用
 
-在多域环境中运行时，应用站点策略与跨域链接( Cross-Domain Linking )具有相同的限制。默认情况下，基于站点的策略( Site-Based Policies )存储在林根域( Forest Root Domain )的域控制器( Domain Controller ,DC)上。客户端要应用这些策略，必须联系根域中的域控制器以检索策略。
+在多域环境中使用站点链接 GPO 时，需要特别关注 GPO 的存储域和目标客户端所在域。GPO 是按域存储的目录对象：GPC 位于创建该 GPO 的域中，配套 GPT 位于该域的 SYSVOL 中；将 GPO 链接到站点，并不会把 GPO 本身存储到站点对象中。站点链接 GPO 的存储位置取决于创建它时所选择的域，而不是固定在林根域。GPMC 不提供直接在站点上“创建并链接”GPO 的操作；管理员需要先在某个域中创建 GPO，再使用“链接现有 GPO”将其关联到站点。
 
-我们通常建议组织寻求基于站点的策略的替代方案。基于站点的策略往往会让管理员在管理和故障排除时感到困惑，因为管理员除了检查域和组织单位( Organizational Unit ,OU)之外，还必须记得检查站点以查找策略。此外，基于站点的策略通常需要遍历一条或多条广域网( Wide Area Network ,WAN)链路才能检索策略。
+站点链接 GPO 可以应用于该站点内不同域的用户和计算机，但实际应用仍受安全筛选、WMI 筛选和 GPO 权限限制。如果 GPO 存储在与目标客户端不同的域中，客户端就需要访问该源域的域控制器和 SYSVOL，并满足 DNS、信任和权限要求。将站点 GPO 集中存放在林根域是一种可选的管理设计，并非系统默认行为；如果目标客户端需要跨 WAN 访问源域，可能增加策略获取时间和故障排查复杂度。参见 [Microsoft：Group Policy Management Console](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-management-console) 和 [Linking GPOs to Active Directory Containers](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/policy/linking-gpos-to-active-directory-containers)。
 
-组策略对象( Group Policy Object ,GPO)如何跨慢速链路( Slow Link )工作
+我们通常建议组织谨慎使用站点级 GPO。基于站点的策略可能增加管理和故障排查的复杂度，因为管理员除了检查域和组织单位（Organizational Unit，OU）之外，还必须检查站点上的 GPO 链接。此外，如果站点 GPO 存储在远离目标客户端的域中，客户端可能需要通过一条或多条广域网（Wide Area Network，WAN）链路访问源域的目录服务和 SYSVOL。
 
-GPO 甚至用户配置文件( User Profile )仍然可以跨慢速链路工作，而且许多配置都交由管理员掌控。管理员可以指定慢速链路定义中使用的速度。对于计算机和用户，需要关注以下策略区域：
+组策略对象（Group Policy Object，GPO）如何跨慢速链路（Slow Link）工作
 
-- 策略→计算机配置→管理模板→系统→组策略→组策略慢速链接检测
-- 策略→用户配置→管理模板→系统→组策略→组策略慢速链接检测
+慢速链路检测用于判断客户端与为其提供策略的域控制器（Domain Controller，DC）之间的连接速度。默认阈值为 500 Kbps（千比特每秒），而不是 500 KB/s（千字节每秒）。计算机配置和用户配置分别具有慢速链路检测设置；管理员可以分别调整两者的阈值。将阈值设为 0 时，系统会把所有连接都视为快速连接。
 
-在原书讨论的默认配置中，慢速链接阈值为 500 Kbps（千比特每秒），而不是 500 KB/s（千字节每秒）。管理员可在支持的范围内配置阈值。具体判定算法及扩展在慢速链接上的处理行为，应结合客户端 Windows 版本与实际策略设置理解。
+慢速链路并不意味着整个 GPO 一律应用或一律跳过。组策略由多个客户端扩展（Client-Side Extension，CSE）负责处理；扩展可以定义自己在慢速链路上的行为，管理员也可以通过相应策略控制是否允许扩展跨慢速连接处理。因此，应区分链路判定、扩展是否允许跨慢速链路处理，以及扩展是否需要前台同步处理这三个问题。
 
-以下是 Windows Vista/Windows Server 2008 之前的伪代码算法：
+##### Windows 2000、Windows XP 和 Windows Server 2003 的历史检测算法
+
+在 Windows 2000、Windows XP 和 Windows Server 2003 中，Group Policy 使用 ICMP Echo 请求检测 DC 的可达性并估算链路速度。以下伪代码展示了该时期使用的检测思路：
 
 ```
-Ping server with 0KB of data :
+Ping server with 0 bytes of data :
    Receive response#1 as a time in milliseconds (ms)
 If response#1 < 10ms Then
    Exit as this is a fast link
 Else
-   Ping server with 2KB of data :
+   Ping server with 2KB of uncompressible data :
       Receive response#2 as a time in milliseconds
    Calculate Total-speed as response#2-response#1
 End If
-Ping server with 0KB of data :
+
+Ping server with 0 bytes of data :
    Receive response#1 as a time in milliseconds
 If response#1 < 10ms Then
    Exit as this is a fast link
 Else
-   Ping server with 2KB of data :
+   Ping server with 2KB of uncompressible data :
       Receive response#2 as a time in milliseconds
    Calculate Total-speed as Total-speed + (response#2-response#1)
 End If
-Ping server with 0KB of data :
+
+Ping server with 0 bytes of data :
    Receive response#1 as a time in milliseconds
 If response#1 < 10ms Then
    Exit as this is a fast link
 Else
-   Ping server with 2KB of data :
+   Ping server with 2KB of uncompressible data :
       Receive response#2 as a time in milliseconds
    Calculate Total-speed as Total-speed + (response#2-response#1)
 End If
- 'Average the total speed of (response#2-response#1)
-Difference-in-milliseconds = Total-Speed/3
-'If we know 2KB (16,384 bits) was moved in a certain number
-'of milliseconds, then we need to calculate the number
-'of bits moved per second (not per ms)
-Bits-per-second-value = (16384 * 1000/Difference-in-milliseconds)
-'Eight bits is a byte, so calculate bytes/second
-bps-value = (Bits-per-second-value * 8)
-'Calculate kilobytes/second to compare against GPO value
-Kbps-value = bps-value / 1024
+
+'Average the total time difference across the three measurements
+Difference-in-milliseconds = Total-speed / 3
+
+'The historical algorithm accounts for 2 KB transferred in each direction:
+'2 * 2 KB * 1000 ms/sec = 4000 KB/sec (decimal units)
+'Convert bytes to bits: 4000 * 8 = 32000 Kbps
+Kbps-value = 32000 / Difference-in-milliseconds
 ```
 
-Windows Vista/Windows Server 2008 及更高版本的客户端依赖网络位置感知( Network Location Awareness ,NLA)服务来确定链路是否缓慢。
+原算法会重复测量三次，并取每次大数据包与基准探测之间的时间差平均值。它将每次探测视为两个方向各传输 2 KB，再换算为 Kbps。按该算法，平均时间差为 64 ms 时，估算值约为 500 Kbps。原稿中将已经以 bit 表示的 16,384 再乘以 8，并将结果除以 1,024 的换算方式不正确，会产生错误的带宽估算。该 ICMP 算法只用于理解旧版 Windows 行为，不应套用于现代客户端。
 
-以下 GPO 会跨慢速链路应用：
+从 Windows Vista 和 Windows Server 2008 开始，Group Policy 改用网络位置感知（Network Location Awareness，NLA）服务，根据客户端与 DC 之间的正常网络流量估算链路速度，不再依赖旧版 ICMP 探测算法。微软的 [MS-GPOL 产品行为说明](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/464c123c-a6f3-4c90-8194-9a58c96d6b41)明确区分了旧版系统使用 ICMP，以及较新系统通过 NLA 估算链路速度的行为。
 
-- 当用户在登录屏幕上使用“使用拨号连接登录”复选框登录时，会应用用户策略。
-- 当计算机是与远程访问服务器( Remote Access Server ,RAS)属于同一域的成员，或者位于与 RAS 服务器所在域有信任关系( Trust Relationship )的域中时，这两组策略都会应用。
+##### 慢速链路上的客户端扩展处理
 
-GPO 不会应用于：
+以下是 Windows Server 2003 时代的慢速链路处理默认值。该表用于说明历史版本中各扩展的默认行为，不应直接视为所有现代 Windows 版本的统一配置：
 
-- 使用缓存凭据( Cached Credentials )完成登录时
-- 对于属于不同域的计算机
+| 客户端扩展或策略区域 | 历史默认行为 |
+| --- | --- |
+| 安全设置（Security Settings） | 启用，不能关闭 |
+| IP 安全策略（IP Security） | 启用 |
+| EFS 恢复策略（EFS Recovery） | 启用 |
+| 软件限制策略（Software Restriction Policies） | 启用 |
+| 无线网络策略（Wireless） | 启用 |
+| 管理模板（Administrative Templates） | 启用，不能关闭 |
+| 软件安装（Software Installation） | 禁用 |
+| 脚本（Scripts） | 禁用 |
+| 文件夹重定向（Folder Redirection） | 禁用 |
+| Internet Explorer Maintenance | 启用 |
 
-在所有这些情况下，默认只应用安全设置( Security Settings )（即 IP 安全( IP Security )、加密文件系统( Encrypting File System ,EFS)恢复等）和管理模板( Administrative Template )设置；而文件夹重定向( Folder Redirection )、磁盘配额( Disk Quota )、脚本( Script )及软件安装策略( Software Installation Policy )不会应用。无法关闭必须应用的注册表设置( Registry Settings )。不过，可以使用这些组策略对象( Group Policy Object ,GPO)中的相关节，更改其他任何设置的默认状态，包括安全设置。
+这些默认值来自 Microsoft《Windows Server 2003 Deployment Kit》的慢速链路处理说明。管理员可以针对支持相关设置的客户端扩展，配置是否允许其跨慢速网络连接处理策略。参见 [Microsoft Windows Server 2003 Deployment Kit：Designing a Managed Environment](https://www.worldcolleges.info/sites/default/files/Microsoft_Windows_Server_2003_Deployment_Kit_-_Designing_a_Managed_Environment.pdf) 中的 “Group Policy and Slow Links” 一节。
+
+在现代 Windows 中，不能简单地认为慢速链路只处理安全设置和管理模板。每个 CSE 的实际行为取决于操作系统版本、扩展实现和相应策略。当前的“配置组策略慢速链路检测”（Configure Group Policy slow link detection）策略仍以 Kbps 为单位，默认阈值为 500 Kbps；当设置为 0 时，所有连接都视为快速连接。参见 [Microsoft：ADMX_GroupPolicy Policy CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-grouppolicy)。
+
+还需要区分慢速链路处理与前台/后台处理。软件安装和文件夹重定向等扩展需要在计算机启动或用户登录等前台处理阶段运行；如果策略使慢速连接上的处理改为异步后台执行，这些扩展不会因此立即完成。Windows 还提供“检测到慢速网络连接时将组策略处理改为异步”的设置（SlowlinkDefaultToAsync），启用后会影响需要同步处理的扩展。参见 [Microsoft：Group Policy processing](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing) 和 [ADMX_GroupPolicy Policy CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-grouppolicy)。
+
+##### 远程访问连接与组策略
+
+慢速链路和远程访问（Remote Access）相关，但两者不是同一概念。对于拨号或远程访问场景，应区分以下情况：
+
+- 如果用户在登录屏幕上选中“使用拨号连接登录”（Logon using dial-up connection），并且计算机属于远程访问服务器（Remote Access Server，RAS）所在的域，或属于该服务器所在域信任的域，则用户策略和计算机策略都可以应用。不过，计算机级软件安装设置和启动脚本不会在此时执行，因为它们通常应在用户登录屏幕出现之前处理；拨号登录场景下，计算机策略是在登录过程中通过后台刷新处理的。
+- 如果用户先使用缓存凭据（Cached Credentials）完成登录，然后才建立远程访问连接，组策略不会因为连接刚刚建立就立即重新处理；后续仍会按照正常的后台刷新机制处理。
+- 工作组计算机不会接收域 GPO。计算机没有加入域，因此不会应用域级计算机策略。
+
+以上是远程访问场景的处理规则，不能据此推断“使用缓存凭据登录”或“计算机属于另一个域”就会永久阻止组策略应用。跨域环境中的 GPO 是否适用，还需要检查域信任、链接位置、权限及客户端是否能够访问 GPO 所在域的目录服务和 SYSVOL。
+
+##### 组策略慢速链路与漫游用户配置文件的区别
+
+组策略慢速链路检测与漫游用户配置文件（Roaming User Profile）的慢速连接检测是两个不同的机制。后者由用户配置文件服务（User Profile Service）负责，用来决定登录时是否从服务器下载漫游配置文件。它也会使用 NLA 采集的网络统计信息，但还具有独立的 `PingBufferSize`、响应延迟和用户配置文件策略设置。
+
+现代用户配置文件服务的检测算法也经历过版本变化：Windows Server 2016 及更早版本使用较早的文件传输测量方式；Windows Server 2019 以及 Windows 10 1809 及更高版本采用新的读写模式，先写入 `PingBufferSize + 8 KB` 的数据，再读取四次，以提高对延迟和吞吐量的估算准确度。该机制的默认带宽阈值为 500 Kbps，并同时考虑响应时间；它决定漫游配置文件是否从服务器下载，不代表 Group Policy 的 CSE 是否会跨慢速链路处理。
+
+有关用户配置文件服务的独立检测机制、注册表配置及版本差异，请参阅 [Microsoft：Managing User Profile Service slow link detection](https://learn.microsoft.com/en-us/troubleshoot/windows-server/user-profiles-and-logon/manage-profile-service-slow-link-detection)。
 
 ##### 在 WMI 筛选器中使用简单查询
 
@@ -1133,7 +1165,7 @@ Windows Server 2012 附带的组策略管理控制台( Group Policy Management C
 > - `RunDiagnosticLoggingAppDeploy`
 > - `RunDiagnosticLoggingGlobal`
 
-如果事件日志中的详细日志记录无法提供足够的信息，另一个选择是启用策略和配置文件处理的调试日志记录。为此，在`HKLM\Software\Microsoft\WindowsNT\CurrentVersion\Winlogon`项下创建一个名为`UserEnvDebugLevel`的`REG_DWORD`类型值，并赋予十六进制格式的值10002。重启计算机后，从此将在计算机上以*%SystemRoot%\Debug\UserMode\Userenv.log*文件记录大量日志信息。有关更多信息，请参阅微软知识库文章221833，网址为http://support.microsoft.com/kb/221833。
+如果事件日志中的详细日志记录无法提供足够的信息，另一个选择是启用策略和配置文件处理的调试日志记录。为此，在 `HKLM\Software\Microsoft\Windows NT\CurrentVersion\Winlogon` 项下创建一个名为 `UserEnvDebugLevel` 的 `REG_DWORD` 类型值，并将其设为十六进制值 `0x00010002`。在下一次用户登录或发生用户环境处理时，系统会开始向 *%SystemRoot%\Debug\UserMode\Userenv.log* 写入详细日志，无需为了使该设置生效而重启整台计算机。该注册表值属于 Windows 2000、Windows XP 和 Windows Server 2003 时代的诊断方式；在较新版本中，应优先使用 Group Policy Operational 日志及 ETW 诊断。有关历史设置的说明，请参阅 [Microsoft KB 221833](https://support.microsoft.com/help/221833)。
 
 *UserEnv*调试日志文件内容极为密集，因此，如果您不习惯阅读此类日志，很可能需要搜索“error”等关键词。请注意，有些错误即使被标记为错误，也可能是正常的。完成排查后，请务必禁用`UserEnvDebugLevel`设置。
 
@@ -2109,9 +2141,9 @@ Contoso 在规划 OU 结构时，需要满足若干有时相互冲突的需求�
 
 - **Users**
 
-  与学生和员工对应的用户帐户置于图 13-9 所示的顶层 People OU 中。委派管理员可以为需要临时访问权限的来宾创建账户，也可以为运行在本部门管理的服务器上的应用程序创建服务账户。Contoso 的安全策略规定，OU 所有者负责管理这些账户的整个生命周期，并对这些用户在网络上执行的操作承担责任。
+  与学生和员工对应的用户帐户置于图 13-9 所示的顶层 People OU 中。
 
-  Users OU 下设置了两个子 OU，并分别委派账户管理权限。名为 *<Department Name> - Guest Managers*（来宾管理员）的组可以在 Guests OU 中创建、删除和管理用户对象；名为 *<Department Name> - Service Account Managers*（服务账户管理员）的组则可以在 Service Accounts OU 中创建、删除和管理用户账户。
+  > **原文缺失说明**：当前仓库中的原始稿件在下一句“委派管理员可以为需要临时……”处截断，未包含该段剩余内容。尚未找到可核对的原始英文文本，因此不根据上下文推测来宾账户、服务账户或其委派组的具体 OU 结构。
 
 - **Servers**
 
