@@ -42,17 +42,17 @@ hint: 比较不同业务服务的账户使用范围。
 title: 主机普通用户
 kind: flag
 prompt: |
-  提交主机上普通用户的 Flag 文件内容。
+  提交主机上普通用户账户的完整 Flag。
 answer: "TTP{4t5ieypauufs2rbt}"
 match: trim
 hint: 留意文件平台功能和主机访问之间的关系。
 ~~~
 
 ~~~quiz
-title: 最终提交 · 系统管理员
+title: 最终提交 · Linux root 账户
 kind: flag
 prompt: |
-  提交系统管理员的 Flag 文件内容。
+  提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{q7ffyssqih7xosbr}"
 match: trim
 hint: 比较维护功能的检查结果与其信任的内容。

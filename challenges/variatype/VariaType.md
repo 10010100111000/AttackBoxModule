@@ -27,10 +27,10 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 最终提交 · 系统管理员
+title: 最终提交 · Linux root 账户
 kind: flag
 prompt: |
-  提交系统管理员的 Flag 文件内容。
+  提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{r7d2k5m9x4q6v3pz}"
 match: trim
 hint: |

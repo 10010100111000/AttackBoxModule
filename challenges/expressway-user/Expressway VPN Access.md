@@ -17,7 +17,7 @@ Expressway 为异地办公的员工提供远程接入服务。员工通过这项
 title: 主机普通用户
 kind: flag
 prompt: |
-  提交主机上普通用户的 Flag 文件内容。
+  提交主机上普通用户账户的完整 Flag。
 answer: "TTP{h26ibitfcz26y2np}"
 match: trim
 ~~~

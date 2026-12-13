@@ -8,7 +8,7 @@ level: easy
 lab: base
 ---
 
-# 文件管理
+# 员工文件区
 
 BASE 的公开网站介绍公司业务。需要交付文件时，工作人员会登录同一站点的文件管理区。
 
@@ -73,7 +73,7 @@ match: trim
 title: 最终提交 · 主机普通用户
 kind: flag
 prompt: |
-  提交主机上普通用户的 Flag 文件内容。
+  提交主机上普通用户账户的完整 Flag。
 answer: "TTP{hnssssicuympcbde}"
 match: trim
 hint: |

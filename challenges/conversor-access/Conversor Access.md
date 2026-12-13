@@ -16,7 +16,7 @@ Conversor 把 XML 格式的扫描结果整理成便于阅读的 HTML 报告。�
 title: 主机普通用户
 kind: flag
 prompt: |
-  提交主机上普通用户的 Flag 文件内容。
+  提交主机上普通用户账户的完整 Flag。
 answer: "TTP{92280af41d90110f}"
 match: trim
 hint: 区分应用账户资料与主机账户的访问条件。

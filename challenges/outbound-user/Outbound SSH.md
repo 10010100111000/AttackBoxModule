@@ -7,7 +7,7 @@ level: easy
 lab: outbound
 ---
 
-# 员工账户
+# 员工邮件往来
 
 Outbound 的员工通过网页邮箱处理日常往来。邮件里既有同事间的工作交接，也有发给支持团队的请求。
 
@@ -33,7 +33,7 @@ match: trim
 title: 最终提交 · 主机普通用户
 kind: flag
 prompt: |
-  提交主机上普通用户的 Flag 文件内容。
+  提交主机上普通用户账户的完整 Flag。
 answer: "TTP{ie36nxbueaxhz7he}"
 match: trim
 ~~~

@@ -12,7 +12,7 @@ Nocturnal 为用户提供私人文档空间。登录后，用户可以上传文�
 title: 主机普通用户
 kind: flag
 prompt: |
-  提交主机上普通用户的 Flag 文件内容。
+  提交主机上普通用户账户的完整 Flag。
 answer: "TTP{azxwrmwta65iiez3}"
 match: trim
 hint: 区分应用身份与系统身份，留意相关账户资料的保护方式。

@@ -12,10 +12,10 @@ lab: usage
 Daily Blogs 的读者可以申请找回账户，编辑则在后台维护自己的个人资料和博客内容。
 
 ```quiz
-title: 系统管理员
+title: Linux root 账户
 kind: flag
 prompt: |
-  提交系统管理员的 Flag 文件内容。
+  提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{xwzjtwluo47hecaf}"
 match: trim
 ```

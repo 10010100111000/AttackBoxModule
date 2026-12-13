@@ -18,7 +18,7 @@ The Best Cat Competition 正在征集猫咪照片。会员提交作品后，评�
 title: 比赛网站的服务器文件
 kind: flag
 prompt: |
-  提交比赛网站的 `web.txt` 文件内容。
+  提交比赛网站中 `web.txt` 的完整内容。
 answer: "TTP{zdoqnd5u67fgsr2q}"
 match: trim
 hint: |
@@ -29,7 +29,7 @@ hint: |
 title: 员工 Axel 的个人文件
 kind: flag
 prompt: |
-  请提交主机用户 Axel 个人目录中 `user.txt` 文件保存的完整内容。
+  提交 Axel 主目录中 `user.txt` 的完整内容。
 answer: "TTP{55k3a2mg5vpikime}"
 match: trim
 hint: |
@@ -37,12 +37,12 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 最终提交 · 比赛主机的系统管理员文件
+title: 最终提交 · Linux root 账户
 kind: flag
 prompt: |
-  请提交系统管理员个人目录中 `root.txt` 文件保存的完整内容。
+  提交 `root` 账户主目录中 `root.txt` 的完整内容。
 answer: "TTP{43ivlruzw2q2m6uw}"
 match: trim
 hint: |
-  取得员工账户后，检查其可访问的内部项目审阅流程，以及该流程与系统管理权限之间的关系。
+  取得员工账户后，检查其可访问的内部项目审阅流程，以及该流程与主机上 `root` 权限之间的关系。
 ~~~

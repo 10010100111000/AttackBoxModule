@@ -16,7 +16,7 @@ Previse 供团队成员共享文件。成员登录后可以查看文件列表、
 title: "HTTP 响应状态"
 kind: question
 prompt: |
-  HTTP 响应使用哪个状态码表示临时重定向？
+  HTTP 响应中的 `Found` 对应哪个三位数状态码？
 answer: "302"
 match: trim
 ~~~
@@ -112,10 +112,10 @@ match: ignore-case
 ~~~
 
 ~~~quiz
-title: 最终提交 · 系统管理员
+title: 最终提交 · Linux root 账户
 kind: flag
 prompt: |
-  提交系统管理员的 Flag 文件内容。
+  提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{previse_root_4p6r1s8d2h5w}"
 match: trim
 ~~~

@@ -32,17 +32,17 @@ hint: 留意运营业务的资料来源与可见范围。
 title: 主机普通用户
 kind: flag
 prompt: |
-  提交主机上普通用户的 Flag 文件内容。
+  提交主机上普通用户账户的完整 Flag。
 answer: "TTP{cccccccccccccccc}"
 match: trim
 hint: 区分业务资料访问与主机账户访问。
 ~~~
 
 ~~~quiz
-title: 最终提交 · 系统管理员
+title: 最终提交 · Linux root 账户
 kind: flag
 prompt: |
-  提交系统管理员的 Flag 文件内容。
+  提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{dddddddddddddddd}"
 match: trim
 hint: 检查维护功能在正常和异常情况下的权限边界。

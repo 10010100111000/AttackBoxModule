@@ -8,7 +8,7 @@ level: easy
 lab: nibbles
 ---
 
-# 站点维护
+# 博客日常维护
 
 打开 Nibbles，最先看到的只有一句问候。站长还在这台服务器上维护着自己的小博客。
 
@@ -79,10 +79,10 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 最终提交 · 系统管理员
+title: 最终提交 · Linux root 账户
 kind: flag
 prompt: |
-  提交系统管理员的 Flag 文件内容。
+  提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{yd32cufqisf4bai6}"
 match: trim
 hint: |

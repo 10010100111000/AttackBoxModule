@@ -16,7 +16,7 @@ Soulmate 的成员可以在个人主页上更新资料、更换头像。社区�
 title: 主机普通用户
 kind: flag
 prompt: |
-  提交主机上普通用户的 Flag 文件内容。
+  提交主机上普通用户账户的完整 Flag。
 answer: "TTP{bajia2thwfgp473x}"
 match: trim
 hint: 比较业务身份与主机账户的访问条件。

@@ -19,10 +19,10 @@ hint: 比较正常图片处理的输入与结果。
 ~~~
 
 ~~~quiz
-title: 最终提交 · 系统管理员
+title: 最终提交 · Linux root 账户
 kind: flag
 prompt: |
-  提交系统管理员的 Flag 文件内容。
+  提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{eyulrmsymzel4f2j}"
 match: trim
 hint: 比较维护操作的授权范围与实际运行环境。

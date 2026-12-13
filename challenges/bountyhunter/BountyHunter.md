@@ -12,17 +12,17 @@ Bounty Hunters 的新报告系统还在测试。提交前，研究员可以预�
 title: 主机普通用户
 kind: flag
 prompt: |
-  提交主机上普通用户的 Flag 文件内容。
+  提交主机上普通用户账户的完整 Flag。
 answer: "TTP{bountyhunter_user_default}"
 match: trim
 hint: 检查浏览器实际提交的数据格式，以及服务端解析 XML 时会访问哪些外部资源。
 ~~~
 
 ~~~quiz
-title: 最终提交 · 系统管理员
+title: 最终提交 · Linux root 账户
 kind: flag
 prompt: |
-  提交系统管理员的 Flag 文件内容。
+  提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{bountyhunter_root_default}"
 match: trim
 hint: 留意主机上的日常管理任务与普通账户的权限范围。

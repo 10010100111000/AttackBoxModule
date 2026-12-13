@@ -12,10 +12,10 @@ lab: expressway
 Expressway 为异地办公的员工提供远程接入服务。员工通过这项服务连接公司的办公网络。
 
 ~~~quiz
-title: 系统管理员
+title: Linux root 账户
 kind: flag
 prompt: |
-  提交系统管理员的 Flag 文件内容。
+  提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{bduc3ysepy6mnxdw}"
 match: trim
 ~~~

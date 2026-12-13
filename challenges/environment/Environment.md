@@ -26,17 +26,17 @@ hint: 先熟悉公开页面与账户功能，再比较登录前后可见内容�
 title: 主机普通用户
 kind: flag
 prompt: |
-  提交主机上普通用户的 Flag 文件内容。
+  提交主机上普通用户账户的完整 Flag。
 answer: "TTP{m5q2x7v7k4p6r3az}"
 match: trim
 hint: 从已经取得的应用访问继续向主机侧调查，留意应用运行环境与本地账户之间可能存在的联系。
 ```
 
 ```quiz
-title: 最终提交 · 系统管理员
+title: 最终提交 · Linux root 账户
 kind: flag
 prompt: |
-  提交系统管理员的 Flag 文件内容。
+  提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{p4x7m2q7v5k3r6az}"
 match: trim
 hint: 以普通用户身份检查系统授权和维护任务，关注程序执行时实际继承的权限与环境。

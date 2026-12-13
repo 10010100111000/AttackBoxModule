@@ -13,37 +13,37 @@ level: medium
 lab: forgot
 ---
 
-# 支持系统运维
+# 账户恢复与内部复核
 
 员工忘记密码或遇到登录问题时，可以在 Forgot Helpdesk 申请重置密码，也可以提交工单请支持团队处理。
 
 ~~~quiz
-title: 管理员工单中的内部审阅标记
+title: 工单的内部审阅记录
 kind: flag
 prompt: |
-  请提交从管理员工单内部审阅信息中取得的完整 Flag。
+  提交工单中管理员审阅记录里的完整 Flag。
 answer: "TTP{q7m4n2v8c5p3x6kd}"
 match: trim
 hint: |
-  完成 Web 阶段后，检查管理员工单中面向内部人员的备注信息。
+  注意区分客户可见的回复和支持团队的内部备注。
 ~~~
 
 ~~~quiz
 title: 员工 Diego 的个人文件
 kind: flag
 prompt: |
-  请提交 Diego 账户个人目录中 `user.txt` 文件保存的完整内容。
+  提交 Diego 主目录中 `user.txt` 的完整内容。
 answer: "TTP{d76xr4m2k3uzddvj}"
 match: trim
 hint: |
-  从支持门户的账户恢复与管理员工单流程开始，留意访客能够观察到的响应和员工账户信息。
+  从支持门户的账户恢复与工单审阅流程开始，留意访客能够观察到的响应和员工账户信息。
 ~~~
 
 ~~~quiz
-title: 最终提交 · 系统管理员的个人文件
+title: 最终提交 · Linux root 账户
 kind: flag
 prompt: |
-  请提交系统管理员个人目录中 `root.txt` 文件保存的完整内容。
+  提交 `root` 账户主目录中 `root.txt` 的完整内容。
 answer: "TTP{3k0pe5iqnm8mxv1a}"
 match: trim
 hint: |

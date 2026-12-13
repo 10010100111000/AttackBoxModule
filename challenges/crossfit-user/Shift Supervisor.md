@@ -8,7 +8,7 @@ level: hard
 lab: crossfit
 ---
 
-# 员工账户
+# 场馆员工账户
 
 IronPulse 通过官网介绍健身课程，接收访客咨询。会员和工作人员还会用它处理日常训练事务。
 
@@ -25,7 +25,7 @@ match: trim
 title: 最终提交 · 主机普通用户
 kind: flag
 prompt: |
-  提交主机上普通用户的 Flag 文件内容。
+  提交主机上普通用户账户的完整 Flag。
 answer: "TTP{4tcd7akkxxm7c2pq}"
 match: trim
 ~~~

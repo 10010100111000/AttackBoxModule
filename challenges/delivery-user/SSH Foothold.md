@@ -24,7 +24,7 @@ match: trim
 title: 最终提交 · 主机普通用户
 kind: flag
 prompt: |
-  提交主机上普通用户的 Flag 文件内容。
+  提交主机上普通用户账户的完整 Flag。
 answer: "TTP{p3c7n5b2x4k6m7qd}"
 match: trim
 ~~~

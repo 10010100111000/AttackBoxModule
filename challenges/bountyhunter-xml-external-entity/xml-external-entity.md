@@ -12,7 +12,7 @@ Bounty Hunters 的新报告系统还在测试。提交前，研究员可以预�
 title: 主机普通用户
 kind: flag
 prompt: |
-  提交主机上普通用户的 Flag 文件内容。
+  提交主机上普通用户账户的完整 Flag。
 answer: "TTP{bountyhunter_user_default}"
 match: trim
 hint: 观察浏览器提交的报告内容与后台处理结果之间的关系。

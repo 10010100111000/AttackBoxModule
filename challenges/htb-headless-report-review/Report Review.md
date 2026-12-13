@@ -14,7 +14,7 @@ Headless 的新网站还在建设中，联系表单已经开放。支持团队�
 title: 主机普通用户
 kind: flag
 prompt: |
-  提交主机上普通用户的 Flag 文件内容。
+  提交主机上普通用户账户的完整 Flag。
 answer: "TTP{aaaaaaaaaaaaaaaa}"
 match: trim
 hint: 观察请求资料在不同身份之间的流转与使用方式。

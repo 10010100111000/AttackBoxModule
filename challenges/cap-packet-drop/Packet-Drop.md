@@ -12,7 +12,7 @@ lab: cap
 title: 主机普通用户
 kind: flag
 prompt: |
-  提交主机上普通用户的 Flag 文件内容。
+  提交主机上普通用户账户的完整 Flag。
 answer: "TTP{ocg7a5dd5zdd7hnq}"
 match: trim
 hint: 比较快照的业务归属与实际可访问范围。

@@ -37,7 +37,7 @@ hint: 从正常业务中观察应用保存的账户和模型资料，留意不�
 title: 主机普通用户
 kind: flag
 prompt: |
-  提交主机上普通用户的 Flag 文件内容。
+  提交主机上普通用户账户的完整 Flag。
 answer: "TTP{u3uetsczviatmbas}"
 match: trim
 hint: 从已取得的应用访问继续向主机侧调查，留意服务进程与本地账户之间的联系。
@@ -64,10 +64,10 @@ hint: 留意维护服务提供的常规计划、历史记录和恢复功能，�
 ```
 
 ```quiz
-title: 最终提交 · 系统管理员
+title: 最终提交 · Linux root 账户
 kind: flag
 prompt: |
-  提交系统管理员的 Flag 文件内容。
+  提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{q2r5q7okmbukhbgi}"
 match: trim
 hint: 继续审计维护任务的执行权限与输入边界，判断普通用户是否能影响高权限操作。

@@ -12,17 +12,17 @@ lab: validation
 title: 普通用户
 kind: flag
 prompt: |
-  提交主机上普通用户的 Flag 文件内容。
+  提交主机上普通用户账户的完整 Flag。
 answer: "TTP{22oalxy4necxtcu3}"
 match: trim
 hint: 留意一次业务操作的结果会在哪些页面再次出现。
 ```
 
 ```quiz
-title: 最终提交 · 系统管理员
+title: 最终提交 · Linux root 账户
 kind: flag
 prompt: |
-  提交系统管理员的 Flag 文件内容。
+  提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{mp73puyk6wk5srzi}"
 match: trim
 hint: 比较应用维护与系统账户之间的权限边界。

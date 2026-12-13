@@ -50,7 +50,7 @@ hint: |
 title: 最终提交 · 普通用户
 kind: flag
 prompt: |
-  提交主机上普通用户的 Flag 文件内容。
+  提交主机上普通用户账户的完整 Flag。
 answer: "TTP{g3fqu7mopyf6k3fl}"
 match: trim
 hint: |

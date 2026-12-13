@@ -12,7 +12,7 @@ lab: openadmin
 title: 主机普通用户
 kind: flag
 prompt: |
-  提交主机上普通用户的 Flag 文件内容。
+  提交主机上普通用户账户的完整 Flag。
 answer: "TTP{m4wmvwiyzucaj6ip}"
 match: trim
 hint: 先识别实际组件，再观察日常诊断功能的处理方式。

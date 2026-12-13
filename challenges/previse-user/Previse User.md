@@ -17,7 +17,7 @@ Previse 供团队成员共享文件。成员登录后可以查看文件列表、
 title: "HTTP 响应状态"
 kind: question
 prompt: |
-  HTTP 响应使用哪个状态码表示临时重定向？
+  HTTP 响应中的 `Found` 对应哪个三位数状态码？
 answer: "302"
 match: trim
 ~~~

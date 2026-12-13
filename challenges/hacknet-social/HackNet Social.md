@@ -27,7 +27,7 @@ hint: Start with the public community workflows and observe how member-provided 
 title: 最终提交 · 主机普通用户
 kind: flag
 prompt: |
-  提交主机上普通用户的 Flag 文件内容。
+  提交主机上普通用户账户的完整 Flag。
 answer: "TTP{m7x4q2k6v5n3p7ra}"
 match: trim
 hint: After understanding the application data, follow how that identity relates to the host's ordinary account access.

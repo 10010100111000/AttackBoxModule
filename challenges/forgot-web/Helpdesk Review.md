@@ -9,7 +9,7 @@ level: medium
 lab: forgot
 ---
 
-# 工单审阅
+# 账户恢复工单
 
 员工忘记密码或遇到登录问题时，可以在 Forgot Helpdesk 申请重置密码，也可以提交工单请支持团队处理。
 
@@ -60,10 +60,10 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 最终提交 · 管理员工单中的内部审阅标记
+title: 最终提交 · 工单的内部审阅记录
 kind: flag
 prompt: |
-  请提交从管理员工单内部审阅信息中取得的完整 Flag。
+  提交工单中管理员审阅记录里的完整 Flag。
 answer: "TTP{q7m4n2v8c5p3x6kd}"
 match: trim
 hint: |

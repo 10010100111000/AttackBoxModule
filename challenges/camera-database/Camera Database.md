@@ -7,7 +7,7 @@ level: hard
 lab: pebbles
 ---
 
-# 监控平台
+# 摄像头管理平台
 
 监控室的工作人员每天都要查看摄像头画面。设备配置和监控记录由同一套管理平台维护。
 
@@ -80,10 +80,10 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 最终提交 · 监控主机管理员
+title: 最终提交 · Linux root 账户
 kind: flag
 prompt: |
-  提交系统管理员的 Flag 文件内容。
+  提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{6iecahkppv6yo7pd}"
 match: trim
 hint: |

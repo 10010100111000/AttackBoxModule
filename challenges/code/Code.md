@@ -27,10 +27,10 @@ match: trim
 ## 最终提交
 
 ~~~quiz
-title: 获取 Code 系统管理员的 Flag
+title: Linux root 账户
 kind: flag
 prompt: |
-  提交 Code 主机管理员持有的完整 Flag。
+  提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{c7ow6nftgyqsxhmw}"
 match: trim
 ~~~

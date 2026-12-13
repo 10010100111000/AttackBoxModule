@@ -32,17 +32,17 @@ hint: 留意竞拍管理操作何时影响实际业务结果。
 title: 主机普通用户
 kind: flag
 prompt: |
-  提交主机上普通用户的 Flag 文件内容。
+  提交主机上普通用户账户的完整 Flag。
 answer: "TTP{gavelcusr2m4p7xy}"
 match: trim
 hint: 区分应用中的身份和主机上的身份。
 ```
 
 ```quiz
-title: 最终提交 · 系统管理员
+title: 最终提交 · Linux root 账户
 kind: flag
 prompt: |
-  提交系统管理员的 Flag 文件内容。
+  提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{gaveldroot2m4p7x}"
 match: trim
 hint: 检查日常维护功能的授权范围与处理结果。

@@ -39,10 +39,10 @@ hint: 分析已登录页面的正常网络诊断请求。
 ~~~
 
 ~~~quiz
-title: 最终提交 · 系统管理员
+title: 最终提交 · Linux root 账户
 kind: flag
 prompt: |
-  提交系统管理员的 Flag 文件内容。
+  提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{qqjt5bi3jefgdrnm}"
 match: trim
 hint: 从低权限账户开始查看定时执行的程序及文件所有者。

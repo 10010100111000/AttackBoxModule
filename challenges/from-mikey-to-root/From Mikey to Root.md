@@ -28,7 +28,7 @@ hint: Start with the public community workflows and observe how the application 
 title: 主机普通用户
 kind: flag
 prompt: |
-  提交主机上普通用户的 Flag 文件内容。
+  提交主机上普通用户账户的完整 Flag。
 answer: "TTP{m7x4q2k6v5n3p7ra}"
 match: trim
 hint: After establishing application access, examine the relationship between account records and normal host identities.
@@ -55,10 +55,10 @@ hint: Review how historical backups are protected and restored, including the ro
 ~~~
 
 ~~~quiz
-title: 最终提交 · 系统管理员
+title: 最终提交 · Linux root 账户
 kind: flag
 prompt: |
-  提交系统管理员的 Flag 文件内容。
+  提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{r5n2k7v4m6q3xapb}"
 match: trim
 hint: Finish by examining the trust boundaries around privileged services and their configuration.

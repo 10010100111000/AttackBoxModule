@@ -7,7 +7,7 @@ level: medium
 lab: health
 ---
 
-# 运维账户
+# 监控团队账户
 
 运维人员用 Health Monitoring Tool 检查网站是否正常。配置好 Webhook 后，每次检查的结果就会发到指定的通知地址。
 
@@ -24,7 +24,7 @@ match: trim
 title: 最终提交 · 主机普通用户
 kind: flag
 prompt: |
-  提交主机上普通用户的 Flag 文件内容。
+  提交主机上普通用户账户的完整 Flag。
 answer: "TTP{pp6pe5nie54g4cpa}"
 match: trim
 ~~~

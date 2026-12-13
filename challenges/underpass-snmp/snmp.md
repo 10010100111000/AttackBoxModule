@@ -12,7 +12,7 @@ Underpass 的运维人员在同一台服务器上管理网络接入和日常监�
 title: 主机普通用户
 kind: flag
 prompt: |
-  提交主机上普通用户的 Flag 文件内容。
+  提交主机上普通用户账户的完整 Flag。
 answer: "TTP{hgbqh6etktab5ixl}"
 match: trim
 hint: 完整枚举 UDP 服务提供的系统描述信息，结合实际 Web 入口进行判断。

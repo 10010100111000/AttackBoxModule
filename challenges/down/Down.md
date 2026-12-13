@@ -4,7 +4,7 @@ level: medium
 lab: down
 ---
 
-# 监控平台
+# 网站可用性监控
 
 网站打不开时，Down 可以帮你从另一处检查。输入网址，页面会显示服务是否可用。
 
@@ -32,17 +32,17 @@ hint: 比较页面上提供的不同功能及其实际处理结果。
 title: 主机普通用户
 kind: flag
 prompt: |
-  提交主机上普通用户的 Flag 文件内容。
+  提交主机上普通用户账户的完整 Flag。
 answer: "TTP{6fkqvye4g46znicf}"
 match: trim
 hint: 不要将系统上的每个配置或凭据文件都当作明文。
 ~~~
 
 ~~~quiz
-title: 最终提交 · 系统管理员
+title: 最终提交 · Linux root 账户
 kind: flag
 prompt: |
-  提交系统管理员的 Flag 文件内容。
+  提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{kf6rorl2vavezogv}"
 match: trim
 hint: 登录后检查当前用户被允许执行的管理命令。

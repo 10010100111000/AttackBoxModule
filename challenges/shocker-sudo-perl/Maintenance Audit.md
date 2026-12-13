@@ -8,7 +8,7 @@ level: easy
 lab: shocker
 ---
 
-# 主机维护
+# 值班人员的维护任务
 
 这台服务器的首页很简单。为了方便日常值班，维护人员还保留了一项查看服务器状态的功能。
 
@@ -68,10 +68,10 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 最终提交 · 系统管理员
+title: 最终提交 · Linux root 账户
 kind: flag
 prompt: |
-  提交系统管理员的 Flag 文件内容。
+  提交 Linux 主机上 `root` 账户的完整 Flag。
 answer: "TTP{52pixevt4yc2rhwz}"
 match: trim
 hint: |
