@@ -10,7 +10,7 @@ FLAG_VALUES = RELEASE["flags"]
 assert RELEASE["lab"] == "forgot"
 assert RELEASE["version"] == "0.1.0"
 
-for stage in ("user", "root"):
+for stage in ("web", "user", "root"):
     value = FLAG_VALUES[stage]
     assert value.startswith("TTP{") and value.endswith("}")
     assert (LAB / "flags" / f"{stage}.txt").read_text().strip() == value
@@ -31,10 +31,10 @@ def quiz_answers(path):
 web_answers = quiz_answers(Path("challenges/forgot-web/Helpdesk Review.md"))
 root_answers = quiz_answers(Path("challenges/forgot-root/System Review.md"))
 
-assert len(web_answers) == 1
-assert list(web_answers.values()) == [FLAG_VALUES["user"]]
-assert len(root_answers) == 2
-assert set(root_answers.values()) == {FLAG_VALUES["user"], FLAG_VALUES["root"]}
+assert len(web_answers) == 5
+assert list(web_answers.values())[-1] == FLAG_VALUES["web"]
+assert len(root_answers) == 3
+assert set(root_answers.values()) == {FLAG_VALUES["web"], FLAG_VALUES["user"], FLAG_VALUES["root"]}
 
 mapping = json.loads((LAB / "writeup-challenges.json").read_text())
 assert mapping["schema_version"] == 1
