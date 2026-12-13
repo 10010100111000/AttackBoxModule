@@ -513,28 +513,46 @@ w32tm /resync /rediscover /nowait
 
 表 2-3. 域功能级别
 
-| 功能级别                    | 功能级别编号            | 支持的域控制器操作系统                                       |
-| --------------------------- | ----------------------- | ------------------------------------------------------------ |
-| Windows 2000 混合模式       | 不适用                  | Windows NT 4.0Windows 2000Windows Server 2003                |
-| Windows 2000 本机模式       | 0                       | Windows 2000Windows Server 2003Windows Server 2008Windows Server 2008 R2 |
-| Windows Server 2003 过渡模式 | 1                       | Windows NT 4.0Windows Server 2003                            |
-| Windows Server 2003         | 2                       | Windows Server 2003Windows Server 2008Windows Server 2008 R2Windows Server 2012 |
-| Windows Server 2008         | 3                       | Windows Server 2008Windows Server 2008 R2Windows Server 2012 |
-| Windows Server 2008 R2      | 4                       | Windows Server 2008 R2Windows Server 2012                    |
-| Windows Server 2012         | 5                       | Windows Server 2012                                          |
-
-
+| 域模式或功能级别 | 功能级别编号 | 说明 |
+| --- | ---: | --- |
+| Windows 2000 混合模式 | 不适用 | 旧式兼容模式，允许 Windows NT 4.0 BDC 继续参与域环境。 |
+| Windows 2000 本机模式 | 0 | Windows 2000 原生域功能级别。 |
+| Windows Server 2003 过渡模式 | 1 | 用于从 Windows NT 域迁移的过渡级别。 |
+| Windows Server 2003 | 2 | Windows Server 2003 域功能级别。 |
+| Windows Server 2008 | 3 | Windows Server 2008 域功能级别。 |
+| Windows Server 2008 R2 | 4 | Windows Server 2008 R2 域功能级别。 |
+| Windows Server 2012 | 5 | Windows Server 2012 域功能级别。 |
+| Windows Server 2012 R2 | 6 | Windows Server 2012 R2 域功能级别。 |
+| Windows Server 2016 | 7 | Windows Server 2016 功能级别；Windows Server 2019 和 2022 没有各自独立的新功能级别，仍使用此级别。 |
+| Windows Server 2025 | 10 | Windows Server 2025 域功能级别。 |
 
 表 2-4. 林功能级别
 
-| 功能级别                    | 功能级别编号            | 支持的域控制器操作系统                                     |
-| --------------------------- | ----------------------- | ---------------------------------------------------------- |
-| Windows 2000                | 0                       | Windows NT 4.0Windows 2000Windows Server 2003Windows Server 2008Windows Server 2008 R2 |
-| Windows Server 2003 过渡模式 | 1                       | Windows NT 4.0Windows Server 2003                          |
-| Windows Server 2003         | 2                       | Windows Server 2003Windows Server 2008Windows Server 2008 R2Windows Server 2012 |
-| Windows Server 2008         | 3                       | Windows Server 2008Windows Server 2008 R2Windows Server 2012 |
-| Windows Server 2008 R2      | 4                       | Windows Server 2008 R2Windows Server 2012                  |
-| Windows Server 2012         | 5                       | Windows Server 2012                                        |
+| 林功能级别 | 功能级别编号 | 说明 |
+| --- | ---: | --- |
+| Windows 2000 | 0 | Windows 2000 林功能级别。 |
+| Windows Server 2003 过渡模式 | 1 | 用于从 Windows NT 林迁移的过渡级别。 |
+| Windows Server 2003 | 2 | Windows Server 2003 林功能级别。 |
+| Windows Server 2008 | 3 | Windows Server 2008 林功能级别。 |
+| Windows Server 2008 R2 | 4 | Windows Server 2008 R2 林功能级别。 |
+| Windows Server 2012 | 5 | Windows Server 2012 林功能级别。 |
+| Windows Server 2012 R2 | 6 | Windows Server 2012 R2 林功能级别。 |
+| Windows Server 2016 | 7 | Windows Server 2016 林功能级别；Windows Server 2019 和 2022 仍使用此级别。 |
+| Windows Server 2025 | 10 | Windows Server 2025 林功能级别。 |
+
+> **当前版本兼容性说明**：不要将旧版资料中按当时 Windows Server 版本列出的兼容范围，当作当前完整的 DC 互操作性矩阵。Microsoft 当前支持的主要组合如下：
+
+| 域控制器操作系统 | Windows Server 2012 R2 功能级别 | Windows Server 2016 功能级别 | Windows Server 2025 功能级别 |
+| --- | --- | --- | --- |
+| Windows Server 2025 | 不支持 | 支持 | 支持 |
+| Windows Server 2022 | 支持 | 支持 | 不支持 |
+| Windows Server 2019 | 支持 | 支持 | 不支持 |
+| Windows Server 2016 | 支持 | 支持 | 不支持 |
+| Windows Server 2012 R2 | 支持 | 不支持 | 不支持 |
+
+Windows Server 2019 和 Windows Server 2022 使用 Windows Server 2016 功能级别。Windows Server 2025 功能级别只支持 Windows Server 2025 DC；Windows Server 2016 功能级别则支持 Windows Server 2016、2019、2022 和 2025 DC。Windows Server 2025 DC 只能加入功能级别至少为 Windows Server 2016 的现有域。新建 AD DS 林或 AD LDS 配置集时，最低功能级别也为 Windows Server 2016。域功能级别可以高于林功能级别，但不能低于林功能级别。
+
+参考：[Microsoft：Active Directory Domain Services Functional Levels](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/active-directory-functional-levels)、[Raise Domain and Forest Functional Levels](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/raise-domain-forest-functional-levels)、[MS-ADTS：DC Functional Level Values](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/8f0d9838-d9f2-44b8-b018-b41b62c0580c)。
 
 > **注意**：有关升级 Active Directory 的更多信息，请参阅第 19 章。
 
