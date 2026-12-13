@@ -2657,10 +2657,6 @@ DSA GUID（Directory Service Agent GUID）标识目录服务代理对象，对�
 
 ##### 高水位向量（High-Watermark Vector）
 
-高水位向量（High-Watermark Vector，HWMV）用于记录目标 DC 从某个直接复制源获取 NC 更新的进度。MS-DRSR 的 `repsFrom` 状态会关联源 DSA GUID、源 Invocation ID 和 `USN_VECTOR`。其中的 USN 属于该源数据库实例的本地序列空间，不能与其他 DC 的 USN 直接比较。
-
-##### 高水位向量（High-Watermark Vector）
-
 高水位向量（High-Watermark Vector，HWMV）用于记录目标 DC 从某个**直接复制源**获取某个命名上下文（NC）更新的进度。它按 NC 和直接入站复制源分别维护，不是整个林共享的一张全局表。
 
 在协议实现中，与直接复制源相关的状态保存在 NC 根对象的非复制多值属性 `repsFrom` 中。每个条目包含源 DC 的 DSA GUID、源 Invocation ID、网络地址、传输方式、复制计划以及 USN 进度状态等信息。其中的 `usnVec` 保存上一次 `IDL_DRSGetNCChanges` 请求响应中的 `usnvecTo` 值，作为后续从同一源 DC 继续复制时使用的进度状态。
@@ -2690,9 +2686,9 @@ HWM 和 UTDV 解决的是两个不同的问题：
 | 关键标识 | 源 DSA GUID、源 Invocation ID 及 USN_VECTOR | 发起更新的 Invocation ID 与发起 USN 上界 |
 | 典型用途 | 确定下一次从同一复制源继续检查的位置 | 过滤经其他路线已经收到的更新，减少重复传播 |
 
-下面继续使用 DC A、DC B 和 DC C 的例子。假设三台 DC 最初的本地 USN 分别为 1000、2500 和 3750。DC A 创建五个用户，A 的本地 USN 推进到 1005；DC B 和 DC C 分别接收这些更新后，本地 USN 推进到 2505 和 3755。随后，DC B 修改一个用户的描述属性，B 的本地 USN 推进到 2506；DC A 和 DC C 接收该更改后，本地 USN 分别推进到 1006 和 3756。具体过程见表 6-5。
+下面继续使用 DC A、DC B 和 DC C 的例子。假设三台 DC 最初的本地 USN 分别为 1000、2500 和 3750。DC A 创建五个用户，A 的本地 USN 推进到 1005；DC B 和 DC C 分别接收这些更新后，本地 USN 推进到 2505 和 3755。随后，DC B 修改一个用户的描述属性，B 的本地 USN 推进到 2506；DC A 和 DC C 接收该更改后，本地 USN 分别推进到 1006 和 3756。具体过程见表 6-3。
 
-表 6-5. 包含 DC C 的 USN 值
+表 6-3. 包含 DC C 的 USN 值
 
 | 操作 | 命名上下文 | 发起域控制器 | 域控制器 | USN |
 | --- | --- | --- | --- | --- |
@@ -2902,7 +2898,7 @@ Active Directory 复制按 NC 分别进行。一次复制连接表示一个方�
 - 目标 DSA 的 GUID，以及源 DC 当前的 Invocation ID；
 - 目标 DC 上次从该源获取更新时保存的 `usnvecFrom` 续传状态；
 - 目标 DC 的 UTDV，用于说明它已经应用过哪些发起更新；
-- 本次响应可返回的最大对象数（`cMaxObjects`）和最大字节数（`cMaxBytes`）；
+- 本次响应的对象数近似上限（`cMaxObjects`）和字节数近似上限（`cMaxBytes`）；
 - 与复制方式、初始化同步及其他行为有关的标志。
 
 这里的 `usnvecFrom` 不是“目标 DC 的全局最高 USN”，而是与这个 NC 和直接复制源相关联的复制状态。目标 DC 会把先前响应中的 `usnvecTo` 作为后续请求的续传依据。请求结构可参见 [MS-DRSR：Appendix A Full IDL](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/3f5d9495-9563-44de-876a-ce6f880e3fb2)。
@@ -2923,7 +2919,7 @@ Active Directory 复制按 NC 分别进行。一次复制连接表示一个方�
 
 例如，假设 A 从 B 保存的高水位进度约为 1108，而 B 的本地更新序列已经推进到 1112。B 在该范围内有以下候选更新：
 
-表 6-9. 可能要发送的更新
+表 6-4. 可能要发送的更新
 
 | 服务器 B 的本地 USN | 发起数据库实例的 Invocation ID | 发起 USN |
 | --- | --- | --- |
@@ -2971,9 +2967,9 @@ A 接收响应后，将其中的对象和属性更新应用到自己的 NC 副�
 
 A 还会根据 B 返回的 UTDV 信息更新自己的 `replUpToDateVector`。它不会用 B 的向量简单覆盖自己的向量，而是合并各个发起 Invocation ID 的已知进度：如果 B 已经掌握某个发起实例更高的 USN 上界，A 在完成复制后也可以记录这个已知范围。
 
-表 6-10 展示了 A 完成与 B 的复制周期前后，A 所记录的示意状态。这里的 UTDV 列表示 A 对各个发起实例的了解程度，不是“B 自己的 UTDV 表”：
+表 6-5 展示了 A 完成与 B 的复制周期前后，A 所记录的示意状态。这里的 UTDV 列表示 A 对各个发起实例的了解程度，不是“B 自己的 UTDV 表”：
 
-表 6-10. 复制前后 DC A 的 HWM 与 UTDV 状态
+表 6-5. 复制前后 DC A 的 HWM 与 UTDV 状态
 
 | DC A 上的记录 | 步骤 1 之前 | 步骤 5 之后 |
 | --- | --- | --- |
