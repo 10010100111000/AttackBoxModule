@@ -62,7 +62,7 @@ def main():
                 in_quiz = True
                 body_lines = []
             elif in_quiz and line.strip() == "~~~":
-                body = "\\n".join(body_lines)
+                body = "\n".join(body_lines)
                 kinds = [item.strip() for item in body_lines if item.strip().startswith("kind:")]
                 answers = re.findall(r'(?m)^answer: "([^"]+)"', body)
                 if kinds == ["kind: flag"]:
