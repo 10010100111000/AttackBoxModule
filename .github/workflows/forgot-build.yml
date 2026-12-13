@@ -57,7 +57,9 @@ jobs:
           python scripts/sync_challenge_writeups.py --lab forgot --check
       - uses: docker/setup-buildx-action@v3
       - name: Build single-container target
-        run: docker buildx build --load --pull -f labs/forgot/Dockerfile -t ttp-forgot:ci labs/forgot
+        run: |
+          web_flag="$(python -c 'import json; print(json.load(open("labs/forgot/flags/releases/0.1.0.json"))["flags"]["web"])')"
+          docker buildx build --load --pull --build-arg "FORGOT_WEB_FLAG=$web_flag" -f labs/forgot/Dockerfile -t ttp-forgot:ci labs/forgot
       - name: Start target
         run: |
           docker run -d --name forgot-ci --add-host=forgot.trytopwn.test:127.0.0.1 -p 127.0.0.1:18080:80 -p 127.0.0.1:12222:22 ttp-forgot:ci
@@ -82,6 +84,7 @@ jobs:
           docker exec forgot-ci mysql --protocol=socket -N -e "SELECT COUNT(*) FROM app.users" | grep -qx "2"
           docker exec forgot-ci mysql --protocol=socket -N -e "SELECT COUNT(*) FROM app.tickets" | grep -qx "4"
           docker exec forgot-ci mysql --protocol=socket -N -e "SELECT COUNT(*) FROM app.admin_tickets" | grep -qx "1"
+          docker exec forgot-ci mysql --protocol=socket -N -e "SHOW COLUMNS FROM app.admin_tickets LIKE 'internal_note'" | grep -q '^internal_note'
           docker exec forgot-ci mysql --protocol=socket -N -e "SHOW COLUMNS FROM app.escalate LIKE 'user'" | grep -q '^user'
           docker exec forgot-ci test -x /opt/security/ml_security.py
           docker exec forgot-ci test -r /home/diego/user.txt
@@ -144,6 +147,9 @@ jobs:
             -H 'Host: forgot.trytopwn.test' http://127.0.0.1:18080/admin_tickets/static/ci-cache-proof
           grep -q 'Logged In As admin' /tmp/forgot-cache-body
           grep -q 'Infrastructure access review' /tmp/forgot-cache-body
+          expected_web_flag="$(python -c 'import json; print(json.load(open("labs/forgot/flags/releases/0.1.0.json"))["flags"]["web"])')"
+          grep -Fq "$expected_web_flag" /tmp/forgot-cache-body
+          grep -q 'Internal review notes' /tmp/forgot-cache-body
           grep -qi '^Via:.*varnish' /tmp/forgot-cache-headers
           grep -qi '^X-Varnish:' /tmp/forgot-cache-headers
           admin_cookie="$(grep -i '^Set-Cookie: session=' /tmp/forgot-cache-headers | head -n 1 | cut -d= -f2- | cut -d';' -f1 | tr -d '\r')"

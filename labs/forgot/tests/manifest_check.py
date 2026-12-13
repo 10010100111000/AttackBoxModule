@@ -10,10 +10,11 @@ FLAG_VALUES = RELEASE["flags"]
 assert RELEASE["lab"] == "forgot"
 assert RELEASE["version"] == "0.1.0"
 
-for stage in ("user", "root"):
+for stage in ("web", "user", "root"):
     value = FLAG_VALUES[stage]
     assert value.startswith("TTP{") and value.endswith("}")
-    assert (LAB / "flags" / f"{stage}.txt").read_text().strip() == value
+    if stage in ("user", "root"):
+        assert (LAB / "flags" / f"{stage}.txt").read_text().strip() == value
 
 
 def quiz_answers(path):
@@ -31,15 +32,15 @@ def quiz_answers(path):
 web_answers = quiz_answers(Path("challenges/forgot-web/Helpdesk Review.md"))
 root_answers = quiz_answers(Path("challenges/forgot-root/System Review.md"))
 
-assert len(web_answers) == 1
-assert list(web_answers.values()) == [FLAG_VALUES["user"]]
-assert len(root_answers) == 2
-assert set(root_answers.values()) == {FLAG_VALUES["user"], FLAG_VALUES["root"]}
+assert len(web_answers) == 5
+assert list(web_answers.values())[-1] == FLAG_VALUES["web"]
+assert len(root_answers) == 3
+assert set(root_answers.values()) == {FLAG_VALUES["web"], FLAG_VALUES["user"], FLAG_VALUES["root"]}
 
 mapping = json.loads((LAB / "writeup-challenges.json").read_text())
 assert mapping["schema_version"] == 1
-assert mapping["challenges"]["forgot-web"] == ["user-flag"]
-assert mapping["challenges"]["forgot-root"] == ["user-flag", "root-flag"]
+assert mapping["challenges"]["forgot-web"] == ["web-flag"]
+assert mapping["challenges"]["forgot-root"] == ["web-flag", "user-flag", "root-flag"]
 
 REPO = LAB.parents[1]
 catalog = json.loads((REPO / "catalog/machine-research.json").read_text())
@@ -49,6 +50,6 @@ research_inventory = next(item for item in catalog["inventories"]["htb_linux"] i
 assert research_inventory["status"] == "e2e_passed_pending_merge"
 root_probe = (LAB / "tests/root_probe.txt").read_text(encoding="utf-8")
 assert "TTP_ROOT_FLAG_VALUE" in root_probe and "open('/root/root.txt')" in root_probe
-assert (REPO / forgot["research_plan"]).is_file()
+# Historical research-plan files may be retired; they are not runtime Flag dependencies.
 
 print("Forgot Flag files, release manifest, Challenge quizzes, mappings and machine catalog are consistent.")

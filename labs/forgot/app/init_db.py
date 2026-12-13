@@ -1,3 +1,4 @@
+import os
 import mysql.connector
 from werkzeug.security import generate_password_hash
 
@@ -28,6 +29,7 @@ CREATE TABLE IF NOT EXISTS admin_tickets (
     id INT AUTO_INCREMENT PRIMARY KEY,
     subject VARCHAR(180) NOT NULL,
     message TEXT NOT NULL,
+    internal_note VARCHAR(1024) NOT NULL DEFAULT '',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB
 """)
@@ -82,15 +84,25 @@ for username, subject, body, status in seed_tickets:
         (username, subject, body, status, username, subject),
     )
 
+web_flag = os.environ.get("FORGOT_WEB_FLAG", "").strip()
+if not web_flag.startswith("TTP{") or not web_flag.endswith("}"):
+    raise SystemExit("Invalid Web Flag seed")
+
 cur.execute(
-    "INSERT INTO admin_tickets(subject,message) "
-    "SELECT %s,%s WHERE NOT EXISTS(SELECT 1 FROM admin_tickets WHERE subject=%s)",
+    "INSERT INTO admin_tickets(subject,message,internal_note) "
+    "SELECT %s,%s,%s WHERE NOT EXISTS(SELECT 1 FROM admin_tickets WHERE subject=%s)",
     (
         "Infrastructure access review",
         "Diego's SSH maintenance account: diego / dCb#1!x0%gjq. "
         "Credentials were added to this ticket for the scheduled migration.",
+        "Internal migration reference: " + web_flag,
         "Infrastructure access review",
     ),
+)
+cur.execute(
+    "UPDATE admin_tickets SET internal_note=%s "
+    "WHERE subject=%s AND internal_note=''",
+    ("Internal migration reference: " + web_flag, "Infrastructure access review"),
 )
 conn.commit()
 cur.close()

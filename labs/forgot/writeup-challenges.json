@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "challenges": {
+    "forgot-web": ["web-flag"],
+    "forgot-root": ["web-flag", "user-flag", "root-flag"]
+  }
+}
