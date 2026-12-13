@@ -11,10 +11,10 @@ lab: boardlight
 BoardLight 为企业提供安全咨询服务。请评估客户管理系统的访问权限，提交 CRM 服务账户对应的 Flag。
 
 ~~~quiz
-title: 取得 CRM 服务账户的 Flag
+title: 客户管理系统的运行账户
 kind: flag
 prompt: |
-  取得 Web 应用服务账户权限后，提交对应的完整 Flag。
+  请提交运行 BoardLight 客户管理系统的服务账户持有的完整 Flag。
 answer: "TTP{zpiaxxbtwbg62g4g}"
 match: trim
 ~~~
