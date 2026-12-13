@@ -21,10 +21,10 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 获取 SSH 用户目录中的 Flag
+title: Oouch 主机用户的个人目录
 kind: flag
 prompt: |
-  使用获得的正常 SSH 用户访问权限，提交该用户目录中的完整 Flag。
+  请提交 Oouch 普通系统用户个人目录中保存的完整 Flag。
 answer: "TTP{4d6f8a0c2e5b7d91}"
 match: trim
 ~~~
