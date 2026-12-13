@@ -10,10 +10,10 @@ lab: nocturnal
 Nocturnal 的运维团队将部分维护功能保留在主机内部。请核对这些功能的授权范围，提交系统管理员的 Flag。
 
 ```quiz
-title: Nocturnal ISPConfig
+title: 文档服务器的系统管理员
 kind: flag
 prompt: |
-  提交 Nocturnal 主机系统管理员持有的完整 Root Flag。
+  请提交 Nocturnal 主机系统管理员持有的完整 Root Flag。
 answer: "TTP{wargz3fx4rtsbav6}"
 match: trim
 hint: 比较对外业务和内部维护功能的访问条件。

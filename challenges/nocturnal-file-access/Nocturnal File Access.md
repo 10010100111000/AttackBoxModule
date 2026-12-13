@@ -12,10 +12,10 @@ Nocturnal 为团队提供文档上传和查阅服务。请从普通成员的正�
 本题目标是文档审查阶段的 Flag。
 
 ```quiz
-title: 获取团队文档中的 Flag
+title: 团队归档文档
 kind: flag
 prompt: |
-  提交从越权可访问的团队文档中确认的完整 Flag。
+  请提交 Nocturnal 受限团队文档中保存的完整 Flag。
 answer: "TTP{w5mphsxgy24woo6k}"
 match: trim
 hint: 比较正常文档浏览时的身份与资料归属。
