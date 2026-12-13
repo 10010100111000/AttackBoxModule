@@ -29,6 +29,12 @@ curl -sS -c "$ADMIN_JAR" -b "$ADMIN_JAR" -o /dev/null -D /tmp/headerlab-admin-lo
 grep -qi "^Location: /dashboard" /tmp/headerlab-admin-login.headers
 curl -fsS -b "$ADMIN_JAR" "$BASE_URL/admin/outbox" | grep -q "reset-attacker.example"
 
+curl -sS -o /dev/null -w "%{http_code}" -b "$ADMIN_JAR" \\
+  -H "X-Forwarded-For: 198.51.100.77" -H "User-Agent: HeaderLab-XFF-Smoke" \\
+  -H "Content-Type: application/x-www-form-urlencoded" \\
+  --data "username=invalid-user&password=invalid-password" "$BASE_URL/login" | grep -qx "401"
+curl -fsS -b "$ADMIN_JAR" "$BASE_URL/admin/audit" | grep -q "198.51.100.77"
+
 curl -fsS -H "X-Forwarded-Host: cache-attacker.example" \
   "$BASE_URL/announcements/gateway-maintenance?scenario=cache-check" >/tmp/headerlab-cache-poison.html
 curl -fsS "$BASE_URL/announcements/gateway-maintenance?scenario=cache-check" >/tmp/headerlab-cache-hit.html
