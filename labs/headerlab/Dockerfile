@@ -23,6 +23,7 @@ RUN set -eux; \
 WORKDIR /opt/headerlab
 COPY --from=deps /opt/headerlab/node_modules ./node_modules
 COPY package.json db.js seed.js server.js healthcheck.js ./
+COPY flags/ ./flags/
 COPY views/ ./views/
 COPY public/ ./public/
 COPY config/nginx.conf /etc/nginx/conf.d/default.conf
