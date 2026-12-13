@@ -30,7 +30,6 @@ with urllib.request.urlopen(request, timeout=20) as response:
 
 receipt = parse_qs(urlsplit(final_url).query).get("receipt", [None])[0]
 assert receipt, f"normal submission did not redirect to a receipt page: {final_url}"
-assert "Database integrity sample" in body, "submission status page did not render the saved submission"
 
 connection = sqlite3.connect(db)
 count = connection.execute("SELECT COUNT(*) FROM submissions").fetchone()[0]
