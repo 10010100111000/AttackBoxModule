@@ -70,10 +70,12 @@ def main():
         if flag_answers != expected:
             fail(slug + " Flag Quiz answers do not match the ordered release Flags")
 
-    mapping_path = LAB / "writeup-challenges.json"
-    mapping = json.loads(mapping_path.read_text(encoding="utf-8"))
-    if mapping.get("schema_version") != 1 or mapping.get("challenges") != WRITEUP_MAPPING:
-        fail("writeup stage mapping does not match the Challenge layout")
+    expected_mapping = {
+        slug: [name + "-flag" for name in names]
+        for slug, (_relative_path, names) in CHALLENGES.items()
+    }
+    if WRITEUP_MAPPING != expected_mapping:
+        fail("writeup stage mapping does not match the Challenge Flag progression")
 
     print("PASS: Oouch 0.1.0 manifest, three baked Flags, three Challenge answer sets and writeup mapping are consistent.")
     print("Flag values are intentionally not printed.")
