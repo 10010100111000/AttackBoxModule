@@ -849,7 +849,7 @@ GPMC 是满足您所有组策略对象( Group Policy Object ,GPO )管理需求�
 
 > **注意**：我们将在第 16 章中详细讨论委派控制向导( Delegation Control Wizard )。
 
-默认情况下，创建 GPO 的权限仅限于后续侧边栏默认 GPO 权限中所指明的那些账户。不过，你可以将用户添加到组策略创建者所有者( Group Policy Creator Owners )安全组，该组的成员可以创建新的 GPO。
+创建 GPO 的权限按域单独管理。默认情况下，域管理员（Domain Admins）、企业管理员（Enterprise Admins）、组策略创建者所有者（Group Policy Creator Owners）成员以及 SYSTEM 可以在该域创建 GPO。也可以在 GPMC 的“组策略对象（Group Policy Objects）→ 委派（Delegation）”选项卡中，将“在此域中创建 GPO”（Create GPOs）权限显式授予其他用户或组。请注意，创建 GPO 的权限与将 GPO 链接到站点、域或 OU 的权限彼此独立；非管理员即使可以创建未链接的 GPO，也必须另外获得目标容器上的 Link GPOs 权限，才能将其链接到该位置。参见 [Microsoft：Working with Group Policy Objects using GPMC](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-R2-and-2012/dn789193(v=ws.11)) 和 [New-GPO](https://learn.microsoft.com/en-us/powershell/module/grouppolicy/new-gpo)。
 
 
 
@@ -898,16 +898,22 @@ GPMC 是满足您所有组策略对象( Group Policy Object ,GPO )管理需求�
 
 默认 GPO 权限
 
-任何用户、计算机或组都需要同时具有读取( Read )和应用组策略( Apply Group Policy )权限，才能应用策略。Active Directory 已为 GPO 预置了某些权限。这些权限包括：
+要让某个用户或计算机应用 GPO，相关安全主体必须具有读取（Read）和应用组策略（Apply Group Policy）权限。新建 GPO 通常具有以下默认安全权限：
 
-- 经过身份验证的用户( Authenticated Users )组具有读取和应用组策略权限。
-- 创建者所有者( Creator Owner )具有完全控制( Full Control )权限，但没有显式的应用组策略权限。
-- 本地系统( Local System )组具有完全控制权限，但没有显式的应用组策略权限。
-- 域管理员( Domain Admins )组具有完全控制权限，但没有显式的应用组策略权限。
-- 企业管理员( Enterprise Admins )组具有完全控制权限，但没有显式的应用组策略权限。
-- 组策略创建者所有者( Group Policy Creator Owners )组具有完全控制权限，但没有显式的应用组策略权限。
+| 安全主体 | 默认权限 |
+| --- | --- |
+| Authenticated Users（经过身份验证的用户） | Read（读取）和 Apply Group Policy（应用组策略）；GPMC 通常显示为“Read (from Security Filtering)” |
+| ENTERPRISE DOMAIN CONTROLLERS | Read（读取） |
+| Domain Admins（域管理员） | Edit settings, delete, modify security（编辑设置、删除、修改安全性） |
+| Enterprise Admins（企业管理员） | Edit settings, delete, modify security（编辑设置、删除、修改安全性） |
+| Creator Owner（创建者所有者） | Edit settings, delete, modify security（编辑设置、删除、修改安全性） |
+| SYSTEM（本地系统） | Edit settings, delete, modify security（编辑设置、删除、修改安全性） |
 
-后三个组中的管理员也属于经过身份验证的用户，因此他们从该组继承读取权限。如果不希望管理员的用户部分在登录时应用 GPO，请为域管理员、企业管理员，可能还有创建者所有者，将应用组策略权限设置为拒绝( Deny )。
+这里的 **Creator Owner** 是 ACL 中的特殊安全主体，用于把对象所有者权限授予实际创建该 GPO 的用户；它不是 **Group Policy Creator Owners** 组。后者是一个按域管理的安全组，成员获得创建 GPO 的权限；非管理员成员创建 GPO 后，创建者本人会成为该 GPO 的 Creator Owner，只能因此管理自己创建的 GPO，并不会自动获得其他 GPO 的编辑权限。Group Policy Creator Owners 组也不会因为其成员身份而自动获得站点、域或 OU 上的 Link GPOs 权限。
+
+还要注意，默认 ACL 中 Authenticated Users 的 Read 与 Apply 权限意味着管理员账户也会通过该组获得应用权限。若组织希望排除专用管理账户的用户策略，可以针对明确的管理账户安全组调整 Apply Group Policy 权限；不要把 Creator Owner 特殊主体与 Group Policy Creator Owners 组混为一谈，也不要随意对通用管理员组设置拒绝权限，因为显式 Deny 会覆盖其他允许 ACE。
+
+**现代 Windows 的额外要求：**自 2016 年 MS16-072 安全更新起，客户端检索用户 GPO 时使用计算机账户的安全上下文，而不是用户账户的安全上下文。因此，用户被安全筛选为 GPO 的适用对象时，用户仍需具备 Read 和 Apply Group Policy；与此同时，登录计算机的计算机账户也必须至少具有该 GPO 的 Read 权限。如果为了限制用户范围而从 GPO 中移除 Authenticated Users，必须另行给适用的计算机账户或 Domain Computers 组授予 Read（不要授予 Apply Group Policy），否则用户策略可能无法读取或应用。使用环回合并模式时，还要根据目标用户和计算机的实际筛选范围检查双方权限。参见 [Microsoft：Can't apply user Group Policy settings if computer objects don't have GPO Read permissions](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/cannot-apply-user-gpo-when-computer-objects-dont-have-read-permissions) 和 [MS16-072](https://support.microsoft.com/en-gb/servicing/os/windows-server/2016/06/ms16-072-security-update-for-group-policy-june-14-2016)。
 
 #### 使用入门 GPO( Starter GPO )
 
