@@ -22,7 +22,7 @@ app.use(session({
   secret: sessionSecret,
   resave: false,
   saveUninitialized: false,
-  cookie: { httpOnly: true, sameSite: "lax", secure: false, maxAge: 4 * 60 * 60 * 1000 }
+  cookie: { domain: ".headerlab.test", httpOnly: true, sameSite: "lax", secure: false, maxAge: 4 * 60 * 60 * 1000 }
 }));
 app.use("/assets", express.static(path.join(__dirname, "public")));
 
@@ -55,6 +55,7 @@ function page(req, res, title, view, data = {}) {
 app.get("/health", (req, res) => res.type("text").send("ok"));
 
 app.get("/", (req, res) => {
+  if (req.hostname === "attacker.headerlab.test") return page(req, res, "供应商支持门户", "attacker");
   const announcements = db.prepare("SELECT slug,title,body,created_at FROM announcements WHERE visibility='public' ORDER BY id DESC").all();
   page(req, res, "工作空间", "home", { announcements });
 });
@@ -112,7 +113,7 @@ app.post("/tasks/:id/status", requireLogin, (req, res) => {
 });
 
 app.get("/files", requireLogin, (req, res) => {
-  const files = db.prepare("SELECT files.*,users.display_name AS owner_name FROM files JOIN users ON users.id=files.owner_id WHERE files.visibility='public' OR files.owner_id=? OR files.id IN (SELECT 1 WHERE ? IN (SELECT id FROM users WHERE role='admin')) ORDER BY files.id").all(req.user.id, req.user.id);
+  const files = db.prepare("SELECT files.*,users.display_name AS owner_name FROM files JOIN users ON users.id=files.owner_id WHERE files.visibility='public' OR files.owner_id=? OR ?='admin' ORDER BY files.id").all(req.user.id, req.user.role);
   page(req, res, "文件", "files", { files });
 });
 
