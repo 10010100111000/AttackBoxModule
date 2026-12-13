@@ -11,10 +11,10 @@ lab: trick
 Trick 通过宣传网站发布业务资讯。请核对站点功能与主机个人账户的权限划分，提交普通系统用户的 Flag。
 
 ```quiz
-title: 获取主机普通用户的 Flag
+title: 宣传站点的主机用户
 kind: flag
 prompt: |
-  提交主机普通用户阶段对应的完整 Flag。
+  请提交 Trick 主机上普通用户持有的完整 User Flag。
 answer: "TTP{x4onlgicwazpqipo}"
 match: trim
 hint: 观察正常页面内容的加载方式，以及站点服务的访问范围。
