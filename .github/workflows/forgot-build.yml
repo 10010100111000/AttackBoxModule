@@ -82,6 +82,9 @@ jobs:
           docker exec forgot-ci mysql --protocol=socket -N -e "SELECT COUNT(*) FROM app.users" | grep -qx "2"
           docker exec forgot-ci mysql --protocol=socket -N -e "SELECT COUNT(*) FROM app.tickets" | grep -qx "4"
           docker exec forgot-ci mysql --protocol=socket -N -e "SELECT COUNT(*) FROM app.admin_tickets" | grep -qx "1"
+          docker exec forgot-ci mysql --protocol=socket -N -e "SHOW COLUMNS FROM app.admin_tickets LIKE 'internal_note'" | grep -q '^internal_note'
+          docker exec forgot-ci stat -c '%U:%G:%a' /opt/forgot/seed/web.txt | grep -qx 'root:root:400'
+          docker exec --user diego forgot-ci sh -c 'test ! -r /opt/forgot/seed/web.txt'
           docker exec forgot-ci mysql --protocol=socket -N -e "SHOW COLUMNS FROM app.escalate LIKE 'user'" | grep -q '^user'
           docker exec forgot-ci test -x /opt/security/ml_security.py
           docker exec forgot-ci test -r /home/diego/user.txt
