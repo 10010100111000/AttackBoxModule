@@ -94,7 +94,7 @@
     },
     {
       "name": "Chromium",
-      "version": "156.0.8078.129-1~deb12u1",
+      "version": "156.0.8078.149-1~deb12u1",
       "source": "https://packages.debian.org/bookworm/chromium",
       "license": "BSD-style and third-party notices",
       "use": "Real target-local administrator review browser."
