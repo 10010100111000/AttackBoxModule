@@ -1527,8 +1527,8 @@ adfind -schema -s base objectVersion
 
 表 5-1. Active Directory 默认架构版本
 
-| 架构版本 | 发布版本 |
-| --- | --- |
+| 架构版本（objectVersion） | 发布版本 |
+| ---: | --- |
 | 13 | Windows 2000 |
 | 30 | Windows Server 2003 |
 | 31 | Windows Server 2003 R2 |
@@ -1536,6 +1536,10 @@ adfind -schema -s base objectVersion
 | 44 | Windows Server 2008 |
 | 47 | Windows Server 2008 R2 |
 | 56 | Windows Server 2012 |
+| 69 | Windows Server 2012 R2 |
+| 87 | Windows Server 2016 |
+| 88 | Windows Server 2019、Windows Server 2022 |
+| 91 | Windows Server 2025 |
 
 [a] 有关此架构版本的更多信息，请参阅[此链接](http://bit.ly/Y1K9kT)。
 
