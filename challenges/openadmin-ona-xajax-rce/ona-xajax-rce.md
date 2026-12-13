@@ -12,10 +12,10 @@ OpenNetAdmin 提供网络资产管理与设备诊断功能。请熟悉平台的�
 完成主机普通用户阶段的验证，提交对应的 Flag。
 
 ~~~quiz
-title: 获取主机普通用户的 Flag
+title: 资产管理服务器的普通用户
 kind: flag
 prompt: |
-  提交主机普通用户阶段对应的完整 Flag。
+  请提交 OpenAdmin 主机上普通用户持有的完整 User Flag。
 answer: "TTP{m4wmvwiyzucaj6ip}"
 match: trim
 hint: 先识别实际组件，再观察日常诊断功能的处理方式。
