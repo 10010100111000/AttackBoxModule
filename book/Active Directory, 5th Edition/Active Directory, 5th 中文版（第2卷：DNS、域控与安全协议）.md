@@ -878,7 +878,7 @@ Uninstall-ADDSDomainController -Credential (Get-Credential)
 
 正常降级与强制删除不是同一操作。只有在 DC 无法联系域中其他 DC、且已评估元数据清理等后续工作时，才考虑 `-ForceRemoval`。降级前还必须处理该 DC 持有的 FSMO 角色、DNS、GC 和最后一台 DC 等情况。参见 [Microsoft Learn：Uninstall-ADDSDomainController](https://learn.microsoft.com/en-us/powershell/module/addsdeployment/uninstall-addsdomaincontroller)。
 
-若运行的是早期版本的 Windows（Windows Server 2012 之前），则自动化 DC 构建过程更为复杂。你可以使用无人参与应答文件或 *dcpromo* 的命令行界面。我们通常建议采用应答文件方式，因为 *dcpromo* 的命令行界面并不特别友好。有关历史版本的 DCPromo 无人参与应答文件格式，请参阅 [Microsoft Learn：DCPromo answer file syntax](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/dcpromo)。该工具适用于 Windows Server 2012 之前的旧版本；现代 Windows Server 应使用 ADDSDeployment PowerShell 模块或服务器管理器。
+若运行的是早期版本的 Windows（Windows Server 2012 之前），则自动化 DC 构建过程更为复杂。你可以使用无人参与应答文件或 *dcpromo* 的命令行界面。我们通常建议采用应答文件方式，因为 *dcpromo* 的命令行界面并不特别友好。有关 DCPromo 无人参与应答文件的字段语法，请参阅 [Microsoft Learn：DCPromo answer file syntax](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/dcpromo)。Windows Server 2012 及更高版本仍保留这套应答文件语法的兼容说明，但已用 PowerShell cmdlet 取代 `dcpromo.exe`；新部署应使用 ADDSDeployment PowerShell 模块或服务器管理器。
 
 ### 9.2. 虚拟化
 
