@@ -2474,7 +2474,7 @@ New-ADReplicationSite -Name "Paris"
 
 站点链接支持两种传输类型：IP 和 SMTP。IP 站点链接使用基于 IP 的远程过程调用（Remote Procedure Call，RPC）复制，是现代 AD DS 环境中的标准方式。新建林时，Active Directory 通常会创建名为 `DEFAULTIPSITELINK` 的默认 IP 站点链接。另一种类型是 SMTP 站点链接，但它属于旧式复制机制。
 
-SMTP 站点链接使用简单邮件传输协议（Simple Mail Transfer Protocol，SMTP）传输目录复制数据。历史上，它曾用于无法建立可靠 RPC over IP 连接的站点，但功能受到严格限制，并且需要企业证书颁发机构（Enterprise CA）支持。SMTP 复制可用于配置命名上下文（Configuration NC）、架构命名上下文（Schema NC）和应用程序目录分区。它不能在两个持有完整可写副本的 DC 之间复制域命名上下文（Domain NC）；但在受限场景下，可以在该域的可写主副本 DC 与 GC 部分副本之间，或两个 GC 部分副本之间复制域 NC 的部分属性。SMTP 不能替代常规域分区的 RPC over IP 复制，具体适用范围和限制见第 14 章。Microsoft 已明确表示，未来版本的 AD DS 将不再支持 SMTP 复制，因此不建议在新环境中创建 SMTP 站点链接。现代部署应优先使用受 Kerberos 身份验证和加密保护的 RPC over IP 复制。
+SMTP 站点链接使用简单邮件传输协议（Simple Mail Transfer Protocol，SMTP）传输目录复制数据。历史上，它曾用于无法建立可靠 RPC over IP 连接的站点，但功能受到严格限制，并且需要企业证书颁发机构（Enterprise CA）支持。SMTP 复制可用于配置命名上下文（Configuration NC）、架构命名上下文（Schema NC）和应用程序目录分区。它不能在两个持有完整可写副本的 DC 之间复制域命名上下文（Domain NC）；但在受限场景下，可以在该域的可写主副本 DC 与 GC 部分副本之间，或两个 GC 部分副本之间复制域 NC 的部分属性。SMTP 不能替代常规域分区的 RPC over IP 复制。上述域 NC 例外仅限于完整副本与该域 GC 部分副本之间，或两个 GC 部分副本之间；它不表示 SMTP 可以在两个完整可写域副本之间复制。具体适用范围见 [MS-SRPL 适用性声明](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-srpl/9b72f83c-5674-4552-99a0-01381ce69fe9)，其他部署限制见第 14 章。Microsoft 已明确表示，未来版本的 AD DS 将不再支持 SMTP 复制，因此不建议在新环境中创建 SMTP 站点链接。现代部署应优先使用受 Kerberos 身份验证和加密保护的 RPC over IP 复制。
 
 站点链接除了描述站点间复制路径和传输方式，还会影响 DC Locator 对远端站点的覆盖判断。若某个站点没有承载特定域的 DC，客户端仍可能通过自动站点覆盖（Automatic Site Coverage）定位到其他站点中合适的 DC 或 GC。该机制会结合站点链接拓扑和开销，为没有本地 DC 或 GC 的站点确定可用的服务位置。
 
@@ -2561,7 +2561,7 @@ New-ADReplicationSiteLink -Name "Chicago-Paris" -Description "Paris-Chicago" `
 
 可以在“Active Directory 站点和服务”中打开站点下的“NTDS Site Settings”，查看“Inter-Site Topology Generator”属性。底层对应的是 `interSiteTopologyGenerator` 属性；也可以使用 `repadmin /istg` 查看林中各站点的 ISTG。排查站点间复制问题时，应同时检查 ISTG 是否可用、它能否联系远端站点的桥头服务器，以及相关站点链接和网络路径是否正确。
 
-站点内拓扑以双向环形结构为基础，并在较大的站点中按需增加快捷连接，以降低复制延迟。这里的环形结构描述的是 KCC 生成连接的逻辑形态，不意味着每个更新都必须沿固定环路逐台转发；KCC 会根据 DC 数量、状态和目录分区承载情况调整连接。RODC 的复制具有单向性：可写 DC 向 RODC 复制，RODC 不会把本地目录更改反向复制给可写 DC。
+可写 DC 之间的站点内连接始终以双向环形结构为基础，并在较大的站点中按需增加快捷连接，以降低复制延迟。这里的环形结构描述的是 KCC 生成连接的逻辑形态，不意味着每个更新都必须沿固定环路逐台转发；KCC 会根据 DC 数量、状态和目录分区承载情况调整连接。RODC 的复制具有单向性：可写 DC 向 RODC 复制，RODC 不会把本地目录更改反向复制给可写 DC。
 
 站点间拓扑通常按目录分区构建分层生成树（Spanning Tree），ISTG 根据站点链接成本、计划、目录分区承载情况和可达性计算复制路径。KCC 的目标不是单纯追求最少跳数，而是在拓扑约束下建立可用且成本合理的复制连接。某些站点之间可能需要经过中间站点才能形成逻辑路径，这不一定表示 KCC 出错。如果生成的连接与实际网络不符，应先检查站点链接、开销、桥接设置、桥头服务器和网络可达性，而不是立即手动重建连接对象。
 
@@ -3229,7 +3229,7 @@ VM-Generation ID、DSA GUID 与 Invocation ID 是三种不同标识：前者来�
 
 ### 6.4. 小结
 
-本章介绍了站点拓扑（Site Topology）及其与底层网络之间的关系，包括站点、子网、站点链接、站点链接桥、连接对象和 KCC。随后，本章说明了 Active Directory 复制所使用的元数据与进度机制，解释 USN、DSA GUID、Invocation ID、高水位向量（HWM）和最新性向量（UTDV）如何共同跟踪更新，并介绍属性元数据、链接值复制、冲突解决、残留对象和 USN 回滚等问题。
+本章介绍了站点拓扑（Site Topology）及其与底层网络之间的关系，包括站点、子网、站点链接、站点链接桥、连接对象、KCC 和 ISTG。随后，本章说明了 Active Directory 复制所使用的元数据与进度机制，解释 USN、DSA GUID、Invocation ID、高水位向量（HWM）和最新性向量（UTDV）如何共同跟踪更新，并介绍属性元数据、链接值复制、冲突解决、残留对象和 USN 回滚等问题。
 
 第 14 章将在此基础上进一步介绍站点拓扑设计，以及 Active Directory 如何管理和自动生成站点内、站点间的复制连接。
 
