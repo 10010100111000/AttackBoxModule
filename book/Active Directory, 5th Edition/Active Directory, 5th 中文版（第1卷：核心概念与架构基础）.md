@@ -2474,7 +2474,9 @@ New-ADReplicationSite -Name "Paris"
 
 站点链接支持两种传输类型：IP 和 SMTP。IP 站点链接使用基于 IP 的远程过程调用（Remote Procedure Call，RPC）复制，是现代 AD DS 环境中的标准方式。新建林时，Active Directory 通常会创建名为 `DEFAULTIPSITELINK` 的默认 IP 站点链接。另一种类型是 SMTP 站点链接，但它属于旧式复制机制。
 
-SMTP 站点链接使用简单邮件传输协议（Simple Mail Transfer Protocol，SMTP）传输目录复制数据。历史上，它曾用于无法建立可靠 RPC over IP 连接的站点，但功能受到严格限制，并且需要企业证书颁发机构（Enterprise CA）支持。SMTP 复制可用于配置命名上下文（Configuration NC）、架构命名上下文（Schema NC）和应用程序目录分区。它不能在两个持有完整可写副本的 DC 之间复制域命名上下文（Domain NC）；但在受限场景下，可以在该域的可写主副本 DC 与 GC 部分副本之间，或两个 GC 部分副本之间复制域 NC 的部分属性。SMTP 不能替代常规域分区的 RPC over IP 复制。上述域 NC 例外仅限于完整副本与该域 GC 部分副本之间，或两个 GC 部分副本之间；它不表示 SMTP 可以在两个完整可写域副本之间复制。具体适用范围见 [MS-SRPL 适用性声明](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-srpl/9b72f83c-5674-4552-99a0-01381ce69fe9)，其他部署限制见第 14 章。Microsoft 已明确表示，未来版本的 AD DS 将不再支持 SMTP 复制，因此不建议在新环境中创建 SMTP 站点链接。现代部署应优先使用受 Kerberos 身份验证和加密保护的 RPC over IP 复制。
+SMTP 站点链接使用简单邮件传输协议（Simple Mail Transfer Protocol，SMTP）传输目录复制数据。历史上，它曾用于无法建立可靠 RPC over IP 连接的站点，但功能受到严格限制。每台参与复制的 DC 都必须具备适用的目录复制证书、私钥，并且证书必须由共同信任的根 CA 签发；在典型 Windows 企业环境中，这通常需要企业证书颁发机构（Enterprise CA）支持。
+
+SMTP 复制可以用于配置命名上下文（Configuration NC）、架构命名上下文（Schema NC）和应用程序目录分区。域命名上下文（Domain NC）的限制更严格：SMTP 不能用于同一站点内的 DC 之间，也不能用于两个持有完整可写域副本的 DC 之间；它只适用于该域的完整副本与 GC 部分副本之间，或两个 GC 部分副本之间。GC 只接收该域的只读部分副本，而不是完整域分区。此限制由 [MS-SRPL 适用性声明](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-srpl/9b72f83c-5674-4552-99a0-01381ce69fe9)明确规定。SMTP 不是通用的邮件传输替代方案，而是仅承载部分 DRS 复制消息的旧式传输机制。Microsoft 已明确表示，未来版本的 AD DS 将不再支持 SMTP 复制，因此不建议在新环境中创建 SMTP 站点链接。现代部署应优先使用受 Kerberos 身份验证和加密保护的 RPC over IP 复制。
 
 站点链接除了描述站点间复制路径和传输方式，还会影响 DC Locator 对远端站点的覆盖判断。若某个站点没有承载特定域的 DC，客户端仍可能通过自动站点覆盖（Automatic Site Coverage）定位到其他站点中合适的 DC 或 GC。该机制会结合站点链接拓扑和开销，为没有本地 DC 或 GC 的站点确定可用的服务位置。
 
