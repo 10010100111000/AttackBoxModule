@@ -14,19 +14,19 @@ Outbound 的邮件服务保存着员工往来记录。请核对员工资料的�
 请将靶机 IP 映射到 `mail.outbound.test`。
 
 ~~~quiz
-title: 获取邮件服务的内部审计 Flag
+title: 邮件服务的内部审计记录
 kind: flag
 prompt: |
-  提交邮件服务阶段对应的完整 Flag。
+  请提交 Outbound 邮件服务内部审计记录中的完整 Flag。
 answer: "TTP{4uckdd2bwoek2h67}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 获取 Jacob 邮箱迁移记录中的 Flag
+title: Jacob 的邮箱迁移记录
 kind: flag
 prompt: |
-  提交员工邮箱记录阶段对应的完整 Flag。
+  请提交 Jacob 邮箱迁移记录中的完整 Flag。邮件服务的内部审计记录有单独的提交项。
 answer: "TTP{ukazt5koihnwrw3v}"
 match: trim
 ~~~

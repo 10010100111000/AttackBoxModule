@@ -14,10 +14,10 @@ Outbound 为员工提供内部 Webmail 服务。请从公开入口开始检查�
 请将靶机 IP 映射到 `mail.outbound.test`。
 
 ~~~quiz
-title: 获取邮件服务的内部审计 Flag
+title: 邮件服务的内部审计记录
 kind: flag
 prompt: |
-  提交邮件服务阶段对应的完整 Flag。
+  请提交 Outbound 邮件服务内部审计记录中的完整 Flag。
 answer: "TTP{4uckdd2bwoek2h67}"
 match: trim
 ~~~
