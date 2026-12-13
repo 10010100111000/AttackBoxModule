@@ -1,3 +1,43 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="350" viewBox="0 0 760 350" role="img" aria-labelledby="title desc">
-<title id="title">受限令牌的双重访问检查</title><desc id="desc">普通身份和限制 SID 的自主访问检查都必须满足相应的访问权限。</desc><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#52667a"/></marker></defs><rect width="760" height="350" rx="16" fill="#ffffff"/><g font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',Arial,sans-serif"><text x="26" y="34" text-anchor="start" font-size="23" font-weight="700" fill="#182b3d">受限令牌的双重访问检查</text><path d="M26 48H734" stroke="#dce5ed" stroke-width="1.5"/><rect x="28" y="74" width="704" height="52" rx="10" fill="#e8f0f8" stroke="#557ca5" stroke-width="1.6"/><text x="380" y="107" text-anchor="middle" font-size="20" font-weight="600" fill="#182b3d">待检查的访问权限 · 同一资源 DACL</text><path d="M380 126V145H204V164" fill="none" stroke="#52667a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/><path d="M380 145H556V164" fill="none" stroke="#52667a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/><rect x="28" y="164" width="352" height="76" rx="10" fill="#e8f0f8" stroke="#557ca5" stroke-width="1.6"/><text x="204" y="196" text-anchor="middle" font-size="20" font-weight="600" fill="#182b3d">第 1 轮：普通身份</text><text x="204" y="222" text-anchor="middle" font-size="18" font-weight="400" fill="#182b3d">用户 SID、普通组 SID</text><rect x="400" y="164" width="332" height="76" rx="10" fill="#fff3dc" stroke="#a97730" stroke-width="1.6"/><text x="566" y="196" text-anchor="middle" font-size="20" font-weight="600" fill="#182b3d">第 2 轮：限制 SID</text><text x="566" y="222" text-anchor="middle" font-size="18" font-weight="400" fill="#182b3d">Restricting SID 列表</text><path d="M204 240V266H380V282" fill="none" stroke="#52667a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/><path d="M566 240V266H380V282" fill="none" stroke="#52667a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/><rect x="130" y="282" width="500" height="48" rx="10" fill="#e5f2ec" stroke="#398267" stroke-width="1.6"/><text x="380" y="313" text-anchor="middle" font-size="20" font-weight="600" fill="#182b3d">两轮均满足 → 允许对应权限</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="430" viewBox="0 0 1280 430" role="img" aria-labelledby="title desc">
+<title id="title">受限令牌的双重访问检查</title>
+<desc id="desc">受限令牌对同一访问请求执行两轮检查，一轮使用普通启用 SID，一轮使用限制 SID。明确请求必须两轮都完全满足；MAXIMUM_ALLOWED 的最终授予权限受两轮结果的交集限制。写受限令牌只对写访问执行第二轮限制 SID 检查。</desc>
+<defs><marker id="arr" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#52667a"/></marker></defs>
+<rect width="1280" height="430" rx="16" fill="#fff"/>
+<g font-family="'Noto Sans CJK SC','Microsoft YaHei',Arial,sans-serif" fill="#182b3d">
+<text x="28" y="38" font-size="26" font-weight="700">Restricted Token：同一访问请求必须通过两轮检查</text>
+<text x="28" y="66" font-size="16" fill="#52667a">两轮检查使用同一资源 DACL，但匹配的 SID 集合不同；它们不是把两份权限相加。</text>
+<path d="M28 82H1252" stroke="#dce5ed" stroke-width="2"/>
+<rect x="28" y="145" width="180" height="120" rx="10" fill="#e8f0f8" stroke="#557ca5" stroke-width="1.5"/>
+<text x="118" y="178" text-anchor="middle" font-size="18" font-weight="700">同一访问请求</text>
+<text x="118" y="207" text-anchor="middle" font-size="15">Desired Access</text>
+<text x="118" y="231" text-anchor="middle" font-size="15">同一 Security Descriptor</text>
+<path d="M208 205H236V145H270M236 205V285H270" fill="none" stroke="#52667a" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="270" y="105" width="220" height="82" rx="10" fill="#e8f0f8" stroke="#557ca5" stroke-width="1.5"/>
+<text x="380" y="137" text-anchor="middle" font-size="18" font-weight="700">第 1 轮</text>
+<text x="380" y="165" text-anchor="middle" font-size="15">普通启用用户 / 组 SID</text>
+<rect x="540" y="105" width="220" height="82" rx="10" fill="#fff" stroke="#557ca5" stroke-width="1.5"/>
+<text x="650" y="137" text-anchor="middle" font-size="18" font-weight="700">普通 DACL 检查</text>
+<text x="650" y="165" text-anchor="middle" font-size="15">Allow / Deny / Remaining</text>
+<rect x="810" y="105" width="180" height="82" rx="10" fill="#e5f2ec" stroke="#398267" stroke-width="1.5"/>
+<text x="900" y="137" text-anchor="middle" font-size="17" font-weight="700">普通检查结果</text>
+<text x="900" y="165" text-anchor="middle" font-size="15">必须满足请求</text>
+<path d="M490 146H540M760 146H810" stroke="#52667a" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+<rect x="270" y="245" width="220" height="82" rx="10" fill="#fff3dc" stroke="#a97730" stroke-width="1.5"/>
+<text x="380" y="277" text-anchor="middle" font-size="18" font-weight="700">第 2 轮</text>
+<text x="380" y="305" text-anchor="middle" font-size="15">Restricting SID 列表</text>
+<rect x="540" y="245" width="220" height="82" rx="10" fill="#fff" stroke="#a97730" stroke-width="1.5"/>
+<text x="650" y="277" text-anchor="middle" font-size="18" font-weight="700">限制 SID 检查</text>
+<text x="650" y="305" text-anchor="middle" font-size="15">同一 DACL / 剩余权限</text>
+<rect x="810" y="245" width="180" height="82" rx="10" fill="#fff3dc" stroke="#a97730" stroke-width="1.5"/>
+<text x="900" y="277" text-anchor="middle" font-size="17" font-weight="700">限制检查结果</text>
+<text x="900" y="305" text-anchor="middle" font-size="15">必须满足请求</text>
+<path d="M490 286H540M760 286H810" stroke="#52667a" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+<path d="M990 146H1020V205H1050M990 286H1020V205" fill="none" stroke="#52667a" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="1050" y="160" width="200" height="90" rx="10" fill="#e5f2ec" stroke="#398267" stroke-width="1.5"/>
+<text x="1150" y="193" text-anchor="middle" font-size="18" font-weight="700">AND</text>
+<text x="1150" y="220" text-anchor="middle" font-size="15">两轮都通过才允许</text>
+<text x="640" y="367" text-anchor="middle" font-size="15" fill="#52667a">明确 DesiredAccess：任意一轮未满足全部请求位，整个请求失败。</text>
+<text x="640" y="390" text-anchor="middle" font-size="15" fill="#52667a">MAXIMUM_ALLOWED：最终授予掩码受两轮结果的交集限制。</text>
+<text x="640" y="413" text-anchor="middle" font-size="14" fill="#a97730">Write-restricted Token 只对写访问相关请求执行第 2 轮；读/执行仍受普通 DACL 和其他规则约束。</text>
+</g></svg>
