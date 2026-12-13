@@ -3685,6 +3685,8 @@ adfind -f "(member:1.2.840.113556.1.4.1941:=(cn=Brian,OU=People,DC=cohovines,DC=
 
 AdFind 中的 `INCHAIN` 是该匹配规则的快捷写法；对应的 LDAP 匹配规则 OID 为 `1.2.840.113556.1.4.1941`。该规则只适用于支持链接语义的 DN 属性，不能用于任意字符串属性。
 
+> **主要组（Primary Group）的限制：** Active Directory 使用 `primaryGroupID` 保存用户的主要组 RID，而不是通过 `member`/`memberOf` 链接属性表示。因此，基于组的 `member` 属性执行 ASQ 查询，或使用链内匹配规则遍历 `member`/`memberOf`，都不会自动包含仅通过 `primaryGroupID` 建立的主要组关系。若需要完整计算用户的组成员关系，必须另外读取 `primaryGroupID`，并与目标组 SID 的 RID 部分进行比较。
+
 ### 7.4. 优化搜索
 
 前面介绍了 LDAP 查询的多种构造方法，接下来需要考虑查询性能。即使查询返回了正确结果，如果它让域控制器承受过重负载，也不是理想的实现。实际环境中，低效的应用程序查询可能消耗大量 CPU 资源，严重时甚至会影响其他目录服务请求。
