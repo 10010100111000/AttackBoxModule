@@ -15,7 +15,7 @@ docker exec -e EXPECTED_WEB_FLAG="$expected_web_flag" "$container" sh -ec '
   printf "%s" "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jX3sAAAAASUVORK5CYII=" |
     base64 -d > /tmp/strutted-db-contract.png
 
-  curl -fsS -F "upload=@/tmp/strutted-db-contract.png;type=image/png" \
+  curl -fsSL -F "upload=@/tmp/strutted-db-contract.png;type=image/png" \
     http://127.0.0.1/upload.action -o /tmp/strutted-db-contract.html
   grep -q "Shareable link" /tmp/strutted-db-contract.html
   share_id="$(grep -oE "/s/[a-f0-9]{8}" /tmp/strutted-db-contract.html | head -n 1 | cut -d/ -f3)"
