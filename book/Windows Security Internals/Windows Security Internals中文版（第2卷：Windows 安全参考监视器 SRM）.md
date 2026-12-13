@@ -6316,23 +6316,33 @@ Out-Host
 
 ### 安全事件日志
 
-每当访问检查成功或失败时，Windows 都会生成日志事件。内核将这些日志事件写入*安全事件日志*，该日志仅管理员可访问。
+访问检查本身不会自动产生审计日志。只有当相应的系统审计策略已启用，并且资源 SACL 中存在与主体、访问类型及成功/失败结果相匹配的 Audit ACE 时，系统才会生成相应事件。内核审计记录最终写入 *Security（安全）事件日志*；该日志默认受到严格 ACL 保护，通常由 Administrators 和 SYSTEM 等主体读取。不同事件记录的字段并不完全相同，并非每种事件都包含成功/失败状态或完整的对象路径。
 
-在对内核资源执行访问检查时，Windows 将生成以下类型的审计事件。安全事件日志通过括号中的事件 ID 来表示这些事件：
+在启用了相应审计策略且资源 SACL 匹配的前提下，对内核资源执行访问操作可能生成以下事件：
 
-- 对象句柄已打开 (4656)
-- 对象句柄已关闭 (4658)
-- 对象已删除 (4660)
-- 对象句柄已复制 (4690)
-- SACL 已更改 (4717)
+| 事件 ID | 含义 | 应如何理解 |
+| --- | --- | --- |
+| 4656 | 请求对象句柄 | 记录请求的访问权限及请求结果；请求成功不代表后续操作真的使用了这些权限 |
+| 4663 | 尝试访问对象 | 记录某项访问权已被实际使用；该事件用于确认操作发生，不提供失败事件 |
+| 4658 | 对象句柄已关闭 | 可与先前的 4656 通过 Handle ID 关联 |
+| 4660 | 对象已删除 | 记录实际删除；事件本身通常不包含对象名称，需结合 Handle ID 等信息关联 |
+| 4690 | 尝试复制对象句柄 | 用于跟踪句柄复制操作 |
+| 4907 | 对象的审计设置已更改 | 对象 SACL 等审计设置发生变化 |
+| 4715 | 本地审计策略安全描述符已更改 | 指本地审计策略对象的 SACL 变化，不是通用的资源 SACL 修改事件 |
+
+其中最重要的区别是：**4656 表示请求了哪些访问权限；4663 表示哪些访问权限确实被使用。** 如果你需要确认某个进程实际读取或写入了资源，不能只依赖 4656。
 
 当我们通过内核系统调用（如 `NtCreateMutant`）访问资源时，审计机制会自动生成这些事件。但对于与对象相关的审计事件，我们必须首先配置系统的两个方面：设置系统策略以生成审计事件，并在资源的 SACL 中启用审计 ACE。让我们依次讨论这些配置要求。
+
+![Windows 对象访问审计事件生成流程](./image/diagrams/security-audit-event-flow.svg)
+
+*补充示意图：系统审计策略决定是否收集某类事件，资源 SACL 决定哪些主体和访问权需要记录；两者匹配后才会生成审计记录。*
 
 #### 配置系统审计策略
 
 大多数 Windows 用户不需要捕获内核资源的审计信息，因此审计策略默认是禁用的。企业环境通常通过*域安全策略*来配置审计策略，该策略由企业网络分发到各个设备。
 
-不在企业网络中的用户可以手动启用审计策略。一种方法是编辑*本地安全策略*，其界面与域安全策略相同，但仅适用于当前系统。审计策略有两种类型：Windows 7 之前使用的旧版策略和高级审计策略。建议使用高级审计策略，因为它提供更细粒度的配置；我们不再讨论旧版策略。
+不在企业网络中的用户可以手动启用审计策略。一种方法是编辑*本地安全策略*，其界面与域安全策略相同，但仅适用于当前系统。Windows 提供基本审计策略和高级审计策略。高级审计策略按类别和子类别进行配置，粒度更细，也更适合现代 Windows 环境。本章只讨论高级审计策略，不展开旧版策略。
 
 如果在 PowerShell 中运行 `secpol.msc` 命令打开本地安全策略编辑器，可以查看高级审计策略的当前配置，如 图 9-1 所示。
 
@@ -6342,7 +6352,7 @@ Out-Host
 
 图 9-1：显示高级审计策略的安全策略编辑器
 
-如您所见，审计策略中的类别当前未配置。为了探索审计事件是如何生成的，我们将使用 PowerShell 临时启用所需的审计策略并运行一些示例代码。您使用 PowerShell 所做的任何更改都不会反映在本地安全策略中，该策略将在下次同步时恢复（例如，在重启或企业网络上更新组策略时）。您可以通过在 PowerShell 或命令提示符中以管理员身份运行 `gpupdate.exe /force` 命令来强制同步设置。
+如您所见，审计策略中的类别当前未配置。为了探索审计事件是如何生成的，我们将使用 PowerShell 临时启用所需的审计策略并运行一些示例代码。通过 NtObjectManager 修改当前生效的审计策略，不等于已经将配置写入域组策略。若该计算机受域 GPO 或其他管理策略控制，本地设置可能在下一次策略刷新时被覆盖。需要长期生效的配置，应在相应的本地或域策略管理位置进行维护；可以使用 `gpupdate.exe /force` 主动触发组策略刷新。
 
 高级审计策略有两个层级：顶层类别和多个子类别。您可以使用 `Get-NtAuditPolicy` 查询顶层类别，如 代码清单 9-1 所示。
 
@@ -6588,7 +6598,7 @@ PS> Set-NtAuditSecurity $sd
 
 #### 配置资源 SACL
 
-仅启用审计策略不足以开始生成审计事件。我们还需要配置对象的 SACL 以指定要使用的审计规则。要在对象上设置 SACL，我们再次需要启用 `SeSecurityPrivilege`，这只能由管理员完成。代码清单 9-9 演示了创建带有 SACL 的 Mutant 对象的过程。
+仅启用审计策略不足以开始生成审计事件。我们还需要配置对象的 SACL 以指定要使用的审计规则。要在对象上读取或设置 SACL，通常需要启用 `SeSecurityPrivilege`。默认情况下，该特权主要授予 Administrators 和 SYSTEM；管理员可以通过用户权利分配将它授予其他受信任主体，因此不能把它理解为只有管理员账户才可能拥有的特权。代码清单 9-9 演示了创建带有 SACL 的 Mutant 对象的过程。
 
 
 
@@ -6597,7 +6607,7 @@ PS> $sd = New-NtSecurityDescriptor -Type Mutant
 PS> Add-NtSecurityDescriptorAce $sd -Type Audit -Access GenericAll
 -Flags SuccessfulAccess, FailedAccess -KnownSid World -MapGeneric
 PS> Enable-NtTokenPrivilege SeSecurityPrivilege
-PS> Clear-EventLog -LogName "Security"
+PS> $startTime = Get-Date
 PS> Use-NtObject($m = New-NtMutant "ABC" -Win32Path -SecurityDescriptor $sd) {
     Use-NtObject($m2 = Get-NtMutant "ABC" -Win32Path) {
     }
@@ -6613,15 +6623,15 @@ Audit ACE 的处理过程看起来很像 第 7 章 中描述的自由访问检�
 
 除了任何常见的继承 ACE 标志（如 `InheritOnly`）之外，Audit ACE 必须指定 `SuccessfulAccess` 和 `FailedAccess` 标志中的一个或两个，这些标志为审计代码提供了生成审计条目的条件。
 
-我们将创建一个带有包含SACL的安全描述符的Mutant对象。在创建对象之前，我们需要启用SeSecurityPrivilege特权。如果不这样做，创建将失败。为了更容易看到生成的审计事件，我们还会清空安全事件日志。接下来，我们创建对象，传入我们构建的SACL，然后重新打开它以触发审计日志的生成。
+我们将创建一个带有包含SACL的安全描述符的Mutant对象。在创建对象之前，我们需要启用SeSecurityPrivilege特权。如果不这样做，创建将失败。为了只查看本次实验产生的事件，我们在操作前记录开始时间，并在查询时按 StartTime 过滤。**不要为了实验方便清空真实系统的 Security 日志**：这会删除已有审计证据，并可能触发事件 1102（审计日志已清除）。接下来，我们创建对象，传入我们构建的SACL，然后重新打开它以触发审计日志的生成。
 
-现在，我们可以使用Get-WinEvent查询安全事件日志，传入事件ID 4656以查找生成的审计事件（代码清单 9-10）。
+现在，我们可以使用 Get-WinEvent 查询安全事件日志，传入事件 ID 4656 和实验开始时间，筛选本次实验产生的句柄请求事件（代码清单 9-10）。
 
 
 
 
 ```
-PS> $filter = @{logname = 'Security'; id = @(4656)}
+PS> $filter = @{logname = 'Security'; id = @(4656); StartTime = $startTime}
 PS> Get-WinEvent -FilterHashtable $filter | Select-Object -ExpandProperty Message
 A handle to an object was requested.
 Subject:
@@ -6661,7 +6671,7 @@ Access Request Information:
 
 我们首先为安全事件日志和事件ID 4656设置过滤器，该事件ID对应于句柄的打开。然后，我们使用Get-WinEvent配合过滤器，并选择事件的文本消息。
 
-输出以事件的文本描述开始，这确认了它是在句柄被打开时生成的。之后是主题（Subject），包括用户信息，如SID和用户名。为了查找用户名，内核会将审计事件发送到LSASS进程。
+输出以事件的文本描述开始。4656 的准确含义是“请求对象句柄”，并不保证句柄之后真的用于读取或写入；如果要确认访问权实际被使用，应同时查看符合 SACL 条件的 4663 事件。之后是主题（Subject），包括用户信息，如SID和用户名。为了查找用户名，内核会将审计事件发送到LSASS进程。
 
 接下来是所打开对象的详细信息。这些包括对象服务器（Security，代表SRM）、对象类型（Mutant）、对象的本地路径，以及句柄ID（对象的句柄编号）。如果您查询从NtCreateMutant系统调用返回的句柄值，它应该与此值匹配。然后我们获得一些基本的进程信息，最后是关于授予句柄的访问权限的信息。
 
@@ -6747,17 +6757,13 @@ PS> Add-NtSecurityDescriptorAce $sd -KnownSid World -Access GenericAll
 
 如果在运行 代码清单 9-13 中的命令时没有收到任何审计事件，请确保您已启用对象审计，如我们在 代码清单 9-4 中所做的那样。
 
-神秘的警报 ACE
+#### 关于 Alarm ACE
 
-在 表 5-3 的 ACE 类型列表中，您可能注意到与审计相关的 Alarm 类型。我在表中提到内核不使用此类型，如果您阅读 Microsoft 关于 Alarm ACE 类型的技术文档，您会看到“SYSTEM_ALARM_ACE 结构保留供将来使用”的表述。如果它一直被保留，那它的用途是什么？
-
-很难说。从 Windows NT 3.1 开始，内核代码检查 Alarm ACE 类型，直到 Microsoft 在 Windows XP 中移除了该检查。Windows 开发者甚至定义了 `AlarmCallback`、`AlarmObject` 和 `AlarmObjectCallback` 变体，尽管在 Windows 2000 内核（引入对象 ACE 的地方）中似乎没有代码检查这些变体。从旧内核中可以清楚地看出 Alarm ACE 类型是被处理的；不太清楚的是 Alarm ACE 是否能生成要监控的事件。即使在处理 Alarm ACE 类型的 Windows 版本文档中，它也被标记为不支持。
-
-至于 Alarm ACE 可能做了什么，它很可能是 Windows NT 源自 VMS 的遗留物。VMS 有类似 Windows NT 的安全模型，包括使用 ACL 和 ACE。在 VMS 中，审计 ACE 被写入审计日志文件，就像在 Windows 上一样，而警报 ACE 会在用户使用 `REPLY/ENABLE=SECURITY` 命令启用警报后，在系统控制台或操作员终端上生成实时临时安全事件。很可能 Microsoft 在 Windows 内核中添加了对这种 ACE 类型的支持，但从未实现发送这些实时事件的能力。随着现代日志记录替代方案（如 Windows 事件跟踪（ETW））的出现，它提供了更全面的实时安全信息，Microsoft 未来重新引入 Alarm ACE（或实现其变体）的可能性很小。
+`SYSTEM_ALARM_ACE` 及其对象、回调变体属于历史遗留的 ACE 类型。现代 Windows 安全审计不应依赖 Alarm ACE；相关结构在 Microsoft 文档中被标记为保留或不支持。实际审计应使用 Audit、AuditObject 或 AuditCallback 等受支持的审计 ACE，并结合高级审计策略。旧版 Alarm ACE 的历史实现不影响本章的访问审计流程，因此不再展开。
 
 #### 配置全局 SACL
 
-为每个资源正确配置 SACL 可能既困难又耗时。因此，高级审计策略允许您为文件或注册表项配置全局 SACL。如果资源没有 SACL，系统将使用此全局 SACL；对于已有 SACL 的资源，系统将合并全局 SACL 和资源 SACL。由于这些广泛的审计配置可能会淹没您的日志输出并妨碍您监控事件的能力，我建议您谨慎使用全局 SACL。
+为每个资源单独配置 SACL 可能既困难又耗时。高级审计策略因此提供全局对象访问审计（Global Object Access Auditing），允许管理员分别为文件系统和注册表配置全局 SACL。全局 SACL 会与对象自身的 SACL 合并：当访问活动匹配任一适用 SACL 时，都可能生成审计事件。它不是任意内核对象都能使用的通用全局 SACL；标准策略主要覆盖文件系统和注册表。由于全局规则可能产生大量事件，部署前应明确监控目标并控制审计范围。
 
 您可以通过指定 `File` 或 `Key` 值到 `Get-NtAuditSecurity` PowerShell 命令的 `GlobalSacl` 参数来查询全局 SACL。您也可以使用 `Set-NtAuditSecurity` 命令修改全局 SACL，指定相同的 `GlobalSacl` 参数。要测试此行为，请以管理员身份运行 代码清单 9-14 中的命令。
 
@@ -6870,6 +6876,8 @@ PS> $ps.Close()
 这是Windows上的默认审计配置，用于检测对`LSASS`进程的访问。`VmRead`访问权限允许调用者读取进程的虚拟内存，此ACE旨在检测对`LSASS`内存内容的提取，其中可能包含密码和其他身份验证凭据。如果进程以任何其他访问权限打开，则不会生成审计日志条目。
 
 
+
+参考：[Audit Object Access](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/basic-audit-object-access)、[Advanced Audit Policy Configuration](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/advanced-audit-policy-configuration)、[Event 4656](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4656)、[Event 4663](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4663)、[Event 4907](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4907)、[Event 4715](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4715)、[File System Global Object Access Auditing](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/file-system-global-object-access-auditing)、[Registry Global Object Access Auditing](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/registry-global-object-access-auditing)。
 
 ### 总结
 
