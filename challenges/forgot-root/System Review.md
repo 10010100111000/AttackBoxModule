@@ -1,36 +1,41 @@
 ---
 category: Linux Privilege Escalation
 tags:
-  - Linux
-  - Python
-  - Machine Learning
-summary: "支持工程师账户已可用。请继续复核主机上的安全审查工具与管理权限边界。"
+  - HTTP Host Header
+  - Web Cache Poisoning
+  - Credential Reuse
+  - SSH
+  - Sudo
+  - Insecure Deserialization
+summary: Forgot 的安全审查工具会处理员工提交的分析理由，并以受限的管理权限运行；输入处理与权限边界需要一并核查。
 level: medium
 lab: forgot
 ---
 
-# System Review
+Forgot Helpdesk 使用自动化流程处理密码恢复、管理员工单和内部安全审查。请从靶机初始状态开始，沿着支持门户、员工账户和主机安全审查工具完成完整评估。
 
-你已经获得 Forgot Helpdesk 的支持工程师账户。系统运维团队要求进一步审查主机上的内部安全工具，确认普通运维身份是否能够越过既定的管理权限边界。
+取得员工 Diego 的主机访问权限后，继续检查其可调用的管理工具及工具处理分析数据的方式，最终取得系统管理员权限。
 
-从已有的支持工程师账户开始，完成主机安全审查，并提交 Root 阶段的证明。
-
-**目标主机：** 已分配的 Forgot Lab 实例
+按顺序提交以下两个文件的完整内容：
 
 ~~~quiz
-title: 获取 Forgot 主机用户阶段的 Flag
+title: 员工 Diego 的个人文件
 kind: flag
 prompt: |
-  建立支持工程师账户立足点，提交该用户阶段的完整 Flag。
+  请提交 Diego 账户个人目录中 `user.txt` 文件保存的完整内容。
 answer: "TTP{d76xr4m2k3uzddvj}"
 match: trim
+hint: |
+  从支持门户的账户恢复与管理员工单流程开始，留意访客能够观察到的响应和员工账户信息。
 ~~~
 
 ~~~quiz
-title: 获取 Forgot 主机 Root 阶段的 Flag
+title: 系统管理员的个人文件
 kind: flag
 prompt: |
-  提交 Forgot 主机 Root 阶段对应的完整 Flag。
+  请提交系统管理员个人目录中 `root.txt` 文件保存的完整内容。
 answer: "TTP{3k0pe5iqnm8mxv1a}"
 match: trim
+hint: |
+  取得 Diego 的访问权限后，检查其 sudo 授权范围，以及被授权工具如何解析和处理用户提交的数据。
 ~~~
