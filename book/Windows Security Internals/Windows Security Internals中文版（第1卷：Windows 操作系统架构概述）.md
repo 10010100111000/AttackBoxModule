@@ -1309,7 +1309,7 @@ API 会检查句柄已获授的访问权限是否包含本次操作所需的权�
 
 在此之前是*保留*和*特殊访问*位。这些位大多为保留位，但包含两个访问值：
 
-- AccessSystemSecurity  读取或写入对象的审计信息
+- AccessSystemSecurity  请求访问对象安全描述符中的 SACL。该权限用于读取或修改审计及其他系统访问控制信息，通常需要 `SeSecurityPrivilege` 才能成功打开相应对象。
 
 - MaximumAllowed  在执行访问检查时请求对对象的最大访问权限
 
