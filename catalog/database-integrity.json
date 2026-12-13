@@ -423,10 +423,6 @@
       "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
     },
     {
-      "lab": "previous",
-      "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
-    },
-    {
       "lab": "race",
       "reason": "Legacy database-backed Lab; runtime contract not yet migrated."
     },
@@ -479,6 +475,10 @@
     {
       "lab": "bountyhunter",
       "reason": "The only DB reference is an intentionally unfinished db.php placeholder disclosed by the XXE path. The runtime entrypoint starts Apache, PHP-FPM and SSH only; the tracker parses XML and explicitly returns an unfinished-integration message without connecting to a database."
+    },
+    {
+      "lab": "previous",
+      "reason": "The Next.js app uses NextAuth CredentialsProvider with JWT sessions and a hard-coded training account; its runtime starts only Node.js, Nginx and OpenSSH, with no database server, database driver or NextAuth adapter."
     }
   ]
 }
