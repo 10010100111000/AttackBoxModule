@@ -1,36 +1,50 @@
 ---
 category: Linux Fundamentals
 tags:
-  - CSRF
   - OAuth
+  - CSRF
   - SSH
-summary: 社区门户与独立身份服务共享账户资料。继续调查授权流程，确认外部身份服务究竟向已注册应用开放了哪些账户资源。
+summary: Authorization 不仅负责登录，还向已授权应用提供账户资源。检查授权范围与资源接口返回的数据，确认身份资料是否包含不该交给普通客户端的主机访问凭据。
 level: hard
 lab: oouch
 ---
 
-# Oouch User
+Oouch 的 Authorization 服务保存用户资料，并通过 OAuth 资源接口向已授权应用提供数据。请从靶机初始状态开始，调查管理员授权流程、应用注册与资源访问之间的关系。
 
-Oouch 的两个 Web 应用分别负责成员账户和身份授权。授权服务还保存着用户连接主机所需的资料。
+最终取得 qtc 的 SSH 私钥，通过公开 SSH 服务登录目标账户，并提交其个人目录中的 user.txt 内容。
 
-从公开服务开始，完成身份关联与授权流程，取得能够访问目标主机的用户凭据，并通过正常的 SSH 服务验证访问权限。
-
-公开服务包括 FTP（21/tcp）、Consumer（5000/tcp）、Authorization（8000/tcp）和 SSH（22/tcp）。两个 Web 应用分别通过靶机 IP 与对应端口访问。
+Consumer： http://<TARGET_IP>:5000/
+Authorization： http://<TARGET_IP>:8000/
 
 ~~~quiz
-title: 获取管理员资料区的 Flag
-kind: flag
+title: OAuth 应用使用的授权类型
+kind: question
 prompt: |
-  提交管理员资料区中显示的完整 Flag。
-answer: "TTP{2b5d7f901a3c6e8f}"
+  Oouch Consumer 的 OAuth 客户端使用哪一种授权类型？
+answer: "Authorization Code"
 match: trim
+hint: |
+  查看 Authorization 中已注册的 Consumer 应用详情，确认其配置的授权类型。
 ~~~
 
 ~~~quiz
-title: 获取 SSH 用户目录中的 Flag
+title: Authorization 提供 SSH 资料的资源接口
+kind: question
+prompt: |
+  哪个 API 路径会返回当前授权用户的 SSH 连接资料？
+answer: "/api/get_ssh/"
+match: trim
+hint: |
+  对比普通用户资料接口与需要返回主机连接信息的资源接口。
+~~~
+
+~~~quiz
+title: 取得 SSH 用户 Flag
 kind: flag
 prompt: |
-  使用获得的正常 SSH 用户访问权限，提交该用户目录中的完整 Flag。
+  使用从 Authorization 资源接口取得的 SSH 凭据登录 qtc，提交其个人目录中 user.txt 的完整内容。
 answer: "TTP{4d6f8a0c2e5b7d91}"
 match: trim
+hint: |
+  检查 OAuth 访问令牌实际允许读取的资源，以及返回资料中是否包含可用于 SSH 身份验证的内容。
 ~~~
