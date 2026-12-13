@@ -13,8 +13,10 @@ Oouch 的 Authorization 服务保存用户资料，并通过 OAuth 资源接口�
 
 最终取得 qtc 的 SSH 私钥，通过公开 SSH 服务登录目标账户，并提交其个人目录中的 user.txt 内容。
 
-Consumer： http://<TARGET_IP>:5000/
-Authorization： http://<TARGET_IP>:8000/
+先将靶机 IP 分别映射到 `consumer.oouch.test` 和 `auth.oouch.test`。
+
+Consumer： `http://consumer.oouch.test:5000/`
+Authorization： `http://auth.oouch.test:8000/`
 
 ~~~quiz
 title: OAuth 应用使用的授权类型
