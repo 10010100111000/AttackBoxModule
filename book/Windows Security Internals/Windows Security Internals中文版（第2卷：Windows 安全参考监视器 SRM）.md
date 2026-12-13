@@ -5094,21 +5094,48 @@ return Get-AccessResult STATUS_ACCESS_DENIED
 
 #### LowBox 令牌
 
-LowBox 令牌的访问检查与受限令牌存在相似之处，但使用的是应用容器身份及能力 SID。对于受 DACL 保护的资源，通常既要满足普通用户及组 SID 的授权条件，也要满足应用容器相关身份的授权条件，最终允许的权限受到两者的共同限制。原书还指出 LowBox 检查具有以下特点：
+LowBox 令牌是 AppContainer 使用的安全令牌。它不是普通的受限令牌：除了用户和普通组 SID，还包含应用容器身份及能力信息。理解它最重要的是区分两组授权身份。
 
-- 除了能力 SID，还考虑应用容器的包 SID。
-- 能力 SID 需要具有相应的启用属性，才能作为有效能力参与检查。
-- 本节所示的额外能力授权检查针对允许 ACE；普通身份检查仍需处理适用的拒绝 ACE。
-- NULL DACL 不应被理解为必然绕过应用容器的其他限制。
+| 身份类别 | 令牌中的内容 | 在访问检查中的作用 |
+| --- | --- | --- |
+| 普通身份 | 用户 SID、普通组 SID | 判断用户本人及其组是否有权访问资源 |
+| AppContainer 身份 | Package SID、Capability SID | 判断该应用容器是否被明确允许访问资源 |
 
-包 SID 检查还涉及以下两个特殊的应用程序包组 SID：
+**Package SID（包 SID）**唯一标识一个 AppContainer。它回答的是“这是哪个应用容器”。**Capability SID（能力 SID）**表示该应用被授予的某种能力，例如网络访问、位置或摄像头相关能力。它回答的是“这个应用被允许使用哪类资源”。两者不是同一个 SID，也不能互相替代。
 
-- *ALL APPLICATION PACKAGES*（所有应用程序包，S-1-15-2-1）
-- *ALL RESTRICTED APPLICATION PACKAGES*（所有受限应用程序包，S-1-15-2-2）
+对于受 DACL 保护的资源，访问权限受到两组身份授权结果的共同限制：普通用户/组 SID 必须满足相应权限，AppContainer 一侧也必须通过匹配的 Package SID 或 Capability SID ACE 获得相应权限。**最终权限是两侧可授予权限的交集，而不是把两侧权限相加。** 例如：
 
-`WIN://NOALLAPPPKG` 安全属性可用于进一步限制应用容器的访问。如果该属性的值为 1，应用容器不能仅依赖 ALL APPLICATION PACKAGES 的通用授权访问资源。Microsoft 将这种隔离级别更高的应用容器称为较低特权应用容器（Less Privileged AppContainer，LPAC）。对于具体资源，仍需检查其 DACL、包 SID、能力 SID 和适用的其他访问控制条件。
+| 授权来源 | 获准权限 |
+| --- | --- |
+| 普通用户/组 SID | ReadData、WriteData |
+| AppContainer 的 Package SID 或适用 Capability SID | ReadData |
+| 最终可授予权限 | ReadData |
 
-直接设置令牌安全属性涉及相应的特权要求。Windows 的进程创建机制提供了用于配置 LPAC 的选项。代码清单 7-22 展示了本书访问检查模型中允许 ACE 的 LowBox 处理方式，并标明了应将该处理逻辑加入代码清单 7-17 的位置。
+即使用户本人对文件拥有完全控制权，AppContainer 一侧只获准读取时，应用也只能读取。反过来，即使 AppContainer 的能力 ACE 授予完全控制，普通用户身份没有写权限时，应用仍不能写入。
+
+可以使用 NtObjectManager 查看令牌中的包 SID 和能力 SID：
+
+```
+PS> Get-NtTokenSid $token -Package -ToSddl
+PS> Get-NtTokenGroup $token -Capabilities
+```
+
+能力 SID 必须以启用状态存在于令牌中，才能作为有效能力参与检查。本章所示的简化实现会分别维护普通身份与 AppContainer 身份的剩余访问掩码；普通身份检查仍负责处理适用的拒绝 ACE。NULL DACL 也不应被理解为必然绕过 AppContainer 的其他隔离检查。
+
+包 SID 相关的常见特殊 SID 包括：
+
+- *ALL APPLICATION PACKAGES*（所有应用程序包，`S-1-15-2-1`）：可用于向普通 AppContainer 应用统一授予某些资源访问权限。
+- *ALL RESTRICTED APPLICATION PACKAGES*（所有受限应用程序包，`S-1-15-2-2`）：用于面向受限应用程序包的授权。
+
+**LPAC（Less-Privileged AppContainer，低特权 AppContainer）**是比普通 AppContainer 更严格的隔离模式。它的关键区别不是完整性级别更低——普通 AppContainer 本身通常已经运行在 Low Integrity Level——而是 LPAC 不会因 `ALL APPLICATION PACKAGES` SID 而获得普通 AppContainer 默认可访问的资源。它必须通过显式能力获得所需访问，例如访问注册表需要相应的 `registryRead` 能力，使用 COM 则可能需要 `lpacCom`。
+
+创建 LPAC 时，不应通过手工修改令牌中的内部安全属性来实现。Microsoft 文档给出的进程创建方式是使用 `STARTUPINFOEX` 和 `PROC_THREAD_ATTRIBUTE_SECURITY_CAPABILITIES` 配置 AppContainer，再额外设置 `PROC_THREAD_ATTRIBUTE_ALL_APPLICATION_PACKAGES_POLICY`，其值为 `PROCESS_CREATION_ALL_APPLICATION_PACKAGES_OPT_OUT`。这表示新进程退出 `ALL APPLICATION PACKAGES` 的默认授权范围。LPAC 需要通过 API 显式创建，不能仅靠 AppX Manifest 声明出来。
+
+![LowBox 令牌的双重访问检查](./image/diagrams/lowbox-token-access-check.svg)
+
+*补充示意图：普通用户/组身份与 AppContainer 身份分别计算授权结果，最终权限取两侧授权的交集；Capability SID 与 Package SID 属于 AppContainer 一侧的身份。*
+
+下面的代码清单 7-22 展示本书访问检查模型中允许 ACE 的 LowBox 处理方式。它是用于解释双主体授权的简化实现，并非完整复刻 Windows 内核的所有 AppContainer 检查。
 
 
 
@@ -5146,7 +5173,9 @@ if (!$token.AppContainer) {
 
 我们对能力SID的检查包括包SID和*ALL APPLICATION PACKAGES* SID❸。如果找到匹配项，我们从剩余的访问中移除该掩码❹。然而，我们需要为普通SID和AppContainer SID维护单独的剩余访问值。因此，我们创建两个变量：`$access`和`$ac_access`。我们将`$ac_access`变量初始化为原始DesiredAccess的值，而不是当前剩余的访问值，因为除非SID同时匹配允许的包或能力SID ACE，否则我们不会授予所有者权限（如WriteDac）。我们还修改了循环的退出条件，以同时考虑两个剩余访问值❺；两者都必须为空才能退出。
 
-接下来，我们将添加一些额外的检查，以更好地将AppContainer进程与现有的低完整性级别沙箱（如Internet Explorer的保护模式）隔离。我们实施的第一个更改影响强制访问检查。如果对lowbox令牌的检查失败，我们再次检查安全描述符的完整性级别。如果完整性级别低于或等于Medium，我们假定检查成功。尽管lowbox令牌具有Low完整性级别（如第4章所示），这通常会阻止对资源的写入访问，但此行为允许更特权的应用程序授予lowbox令牌对资源的访问权限，同时阻止低完整性级别沙箱。
+AppContainer 通常使用 Low 完整性级别令牌，但不能把它等同于一个普通的 Low IL 进程。普通 Low IL 令牌访问 Medium 完整性对象时，通常会受到 `NoWriteUp` 限制；AppContainer 则存在专门的访问路径：当资源的强制标签为 Medium 或更低，并且 DACL 同时通过普通用户/组身份与 Package SID 或 Capability SID 授予相应权限时，AppContainer 可以按获准的权限读取、写入或执行。
+
+这并不表示 AppContainer 全局绕过 MIC，也不表示它可以写入 High 完整性对象。完整性级别高于 Medium 的对象仍受强制标签约束；DACL、AppContainer 双主体授权以及其他适用检查也仍然有效。下面的示例用于对比普通 Low IL 令牌和 AppContainer 令牌在同一安全描述符上的访问结果。
 
 代码清单 7-23演示了此行为。
 
@@ -5178,7 +5207,9 @@ PS> Use-NtObject($token = Get-NtToken -LowBox -PackageSid $sid) {
 
 我们首先构建一个安全描述符，为*Everyone*和*ALL APPLICATION PACKAGES*组授予GenericAll访问权限❶。我们还设置了显式的Medium完整性级别❷，尽管这不是必需的，因为Medium是未包含强制标签ACE的安全描述符的默认值。然后，我们使用Low完整性级别令牌执行访问检查，仅获得对安全描述符的读取访问权限❸。接下来，我们使用lowbox令牌再次尝试访问检查；尽管令牌的完整性级别仍为Low，但令牌获得完全访问权限❹。
 
-我们实施的第二个更改是，如果DACL包含包SID，则无论安全描述符的完整性级别或DACL如何，我们都拒绝Low完整性级别令牌的访问。此机制阻止对分配了默认DACL的资源的访问，因为在创建lowbox令牌时，包SID会被添加到默认DACL中。代码清单 7-24测试了此行为。
+第二个示例考察包含 AppContainer Package SID ACE 的对象。普通 Low IL 令牌并不是 AppContainer 令牌，因此不能把自己当成该 Package SID 所代表的应用容器；即使它的普通用户 SID 匹配了对象 DACL 中的允许 ACE，也不能因此获得 AppContainer 专用授权路径所授予的权限。代码清单 7-24 展示了本书实验模型中的这一结果。
+
+**不要把这个例子简化成“只要 DACL 出现 Package SID，就会拒绝所有非 AppContainer 主体”。** 真实结果仍取决于对象类型、DACL 中其他适用 ACE、完整性标签和调用路径。这里要理解的是：普通用户 SID 与 AppContainer 身份是两套独立的授权条件，普通 Low IL 令牌不能冒充 Package SID。
 
 
 
@@ -5434,36 +5465,48 @@ STATUS_ACCESS_DENIED               ReadControl  Property Z
 
 #### 中央访问策略
 
-中央访问策略（Central Access Policy，CAP）是 Windows Server 2012 与 Windows 8 时代引入的动态访问控制（Dynamic Access Control，DAC）机制之一，用于集中管理企业资源的授权条件。它可以利用用户声明、设备声明和资源属性等信息。
+中央访问策略（Central Access Policy，CAP）是动态访问控制（Dynamic Access Control，DAC）的一部分，主要用于在企业文件服务器上集中管理文件和文件夹的授权要求。CAP 与相关规则存储在 Active Directory Domain Services（AD DS）中，再通过组策略部署到支持 DAC 的文件服务器。资源通过安全描述符中的作用域策略 ID ACE 指向需要应用的 CAP。
 
-用户声明（User Claim）描述与用户身份相关的属性，例如所属国家或部门。AD 可以将目录属性映射为声明，并在支持声明的身份验证过程中提供相应信息。目录属性发生变化后，已有安全上下文中的声明不会立即自动改变，通常需要通过新的身份验证或安全上下文更新获得新的值。
+CAP 使用声明（Claim）和资源属性构建条件授权：
 
-设备声明（Device Claim）描述用于访问资源的设备属性，例如设备所属类别或管理状态。声明的可信程度取决于其来源、配置及认证过程。图 7-7 以文件服务器为例，说明如何利用中央访问策略限制企业资源访问。
+| 信息类型 | 描述 | 常见来源 |
+| --- | --- | --- |
+| User Claim（用户声明） | 描述用户属性，例如部门、雇员类型或国家/地区 | AD DS 用户对象属性，并在支持的身份验证流程中进入用户安全上下文 |
+| Device Claim（设备声明） | 描述发起访问的计算机属性，例如设备所属部门或管理状态 | AD DS 计算机对象属性；网络访问时需要相应的域身份验证与设备声明支持 |
+| Resource Attribute（资源属性） | 描述被访问资源的属性，例如机密级别、业务影响或所属部门 | 文件/文件夹上的资源属性 ACE，通常由分类规则或管理员配置 |
+
+条件表达式使用 `@USER`、`@DEVICE` 和 `@RESOURCE` 引用这些信息。例如，`@USER.EmployeeType == "FTE"` 表示检查用户声明，`@RESOURCE.BusinessImpact == "High"` 表示检查资源属性。声明不是任意客户端自行提交的字符串；其可信度取决于属性来源、域配置及身份验证过程。用户或设备属性变更后，已经建立的安全上下文不会保证立即更新；新的身份验证或相应的上下文刷新可能是必要的。
+
+设备声明尤其不能被理解为“只要客户端加入域就一定会出现在每个访问令牌中”。它依赖支持声明的域身份验证流程及相应的 KDC/Kerberos 配置。若条件引用的声明没有出现在授权上下文中，条件表达式可能无法得到 True，不能假定缺失属性会自动按允许处理。
+
+图 7-7 以文件服务器为例，说明如何利用中央访问策略限制企业资源访问。
 
 ![img](./image/02.PART%20II%20THE%20WINDOWS%20SECURITY%20REFERENCE%20MONITOR/Figure7-7.webp)
 
 图7-7：文件服务器上的中央访问策略
 
-中央访问策略由一条或多条中央访问规则构成。对应用了策略的资源执行访问检查时，系统除了考虑资源自身的安全描述符，还会考虑适用的中央规则。中央规则可以利用条件 ACE，根据用户声明、设备声明及资源属性判断访问是否满足要求。中央策略是额外的限制条件，不能仅凭其允许规则授予本地 DACL 原本未授权的访问。通过网络使用声明时，还需要相应的 Kerberos 和域配置支持。
+中央访问策略不会替代资源本身的 DACL，而是在 DACL 之外增加企业级授权条件。访问检查必须同时满足资源本地 DACL 和所有适用的中央访问策略规则：
 
-与在每个文件的安全描述符中分别配置条件 ACE 相比，中央访问策略的重要优势是可以集中定义和管理规则，再通过组策略将相应策略部署到文件服务器。实际资源仍需要关联并应用相应的策略。
+- 本地 DACL 不允许：CAP 不能替它授予访问。
+- 本地 DACL 允许，但某条适用的 CAP 规则不允许：最终仍然拒绝。
+- 本地 DACL 与所有适用的 CAP 规则都允许：请求才可能通过；其他强制访问检查仍然有效。
 
-中央访问策略还使企业能够在资源本地权限之外实施统一的授权约束。例如，即使用户能够修改文件 DACL，只要中央规则仍适用于该资源，用户也不能仅通过放宽 DACL 消除这些附加限制。
+![中央访问策略与本地 DACL 的组合检查](./image/diagrams/central-access-policy-evaluation.svg)
 
-本节不展开中央访问策略的部署步骤，而是讨论访问检查过程如何使用相关策略。组策略更新后，系统可以在注册表的 *HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Lsa\CentralizedAccessPolicies* 位置保存本书所讨论的中央策略信息。
+*补充示意图：资源本地 DACL 与每条适用 CAP 规则按位 AND；暂存策略只用于比较并审计。*
 
-可以配置多个策略，每个策略包含以下信息：
+CAP 由一个策略 ID 和一组中央访问策略规则组成。资源的 SACL 中可以包含 `SYSTEM_SCOPED_POLICY_ID_ACE`，其 SID 指向已部署的 CAP；资源属性则通过 `SYSTEM_RESOURCE_ATTRIBUTE_ACE` 等资源属性 ACE 表达。CAP 规则通常包含以下部分：
 
-- 策略的名称和描述
-- 唯一标识策略的SID
-- 一个或多个策略规则
+- **Applicability Expression（适用性表达式）**：判断这条规则是否适用于当前资源，例如资源的业务影响级别是否为 High。
+- **Effective Access Policy（有效访问策略）**：一个安全描述符，其 DACL 定义这条规则实际允许的主体和访问权限。
+- **Exception Expression（例外表达式）**：为明确指定的主体或情形定义策略例外；它是规则模型的一部分，不应被误认为普通 DACL 的通用 Allow ACE。
+- **Staging Policy（暂存策略）**：可选的候选安全描述符，用于在正式执行前评估新规则。系统比较暂存结果与当前有效结果，并将差异写入审计日志；暂存策略本身不会替代当前有效策略。
 
-相应地，每个策略规则包含以下信息：
+一条 CAP 可以包含多条规则。每条规则先根据 Applicability Expression 判断是否适用；适用时，再评估其有效访问策略。多个适用规则的结果与本地 DACL 以 AND 关系组合，而不是任选一条允许规则即可通过。因此，增加一条适用的 CAP 规则通常只会进一步收紧访问范围。例外表达式是规则定义中明确的覆盖机制，应按规则语义单独理解。
 
-- 规则的名称和描述
-- 确定何时执行规则的条件表达式
-- 用于执行中央访问规则的当前权限安全描述符。
-- 用于评估候选规则效果的可选暂存安全描述符；暂存权限用于审计和评估，不直接替代当前强制执行的权限。
+CAP 的优势在于集中定义和管理授权要求，再通过组策略将策略部署到文件服务器，并将策略 ID 关联到目标资源。仅仅把 CAP 发布到域中，并不意味着所有文件都会自动套用该策略；资源仍需通过其安全描述符关联相应的 CAP。
+
+本节不展开完整部署流程，而是关注访问检查如何使用 CAP。CAP 对象保存在 AD DS 中，策略可通过组策略部署到文件服务器；本机在应用策略时会解析相应策略 ID，并将策略信息用于访问检查。
 
 您可以使用 `Get-CentralAccessPolicy` PowerShell 命令来显示策略和规则的列表。对于大多数 Windows 系统，该命令不会返回任何信息。要查看如 代码清单 7-30 所示的结果，您需要加入一个配置了中央访问策略的域。
 
@@ -5496,9 +5539,9 @@ PS> Format-NtSecurityDescriptor $sd -Type File -SecurityInformation Dacl
 
 *代码清单 7-30：显示中央访问策略*
 
-在这里，当我们运行 `Get-CentralAccessPolicy` 时，会看到两个策略：Secure Room Policy 和 Main Policy。每个策略都有一个 CapId SID 和一个 Rules 属性，我们可以展开该属性以查看各个规则。输出表包含以下字段：Name、Description 和 AppliesTo，其中 AppliesTo 是用于选择是否应执行该规则的条件表达式。如果 AppliesTo 字段为空，则该规则将始终执行。Secure Rule 的 AppliesTo 字段选择了一个资源属性，我们将在 代码清单 7-32 中回到这一点。
+在这里，`Get-CentralAccessPolicy` 返回域中已部署的策略。每个策略包含一个 CAP ID 和一组规则。`AppliesTo` 是资源适用性表达式：它决定是否需要评估这条规则，而不是直接决定用户是否有权限。如果为空，表示没有额外的适用性条件，规则会进入访问条件评估阶段。
 
-让我们显示此规则的安全描述符。DACL 包含一个 AllowedCallback ACE，如果条件匹配，则授予 *Everyone* 组完全访问权限。在这种情况下，用户声明 clearance 必须设置为 TS/ST3，设备声明 location 必须设置为 Secure。
+规则安全描述符的 DACL 包含一个 `AllowedCallback` ACE。只有当 ACE 的条件表达式计算为 True，且令牌中的 SID 与 ACE 主体匹配时，才会授予相应访问位。本例还要求用户声明 `clearance` 为 `TS/ST3`，设备声明 `location` 为 `Secure`。这两个条件属于访问条件，不要与规则的 `AppliesTo` 混为一谈。
 
 我们将逐步实现中央访问策略访问检查的基本实现，以更好地理解该策略的用途。将 代码清单 7-31 中的代码添加到 代码清单 7-2 中 Get-PSGrantedAccess 函数的末尾。
 
@@ -5547,15 +5590,19 @@ foreach($rule in $policy.Rules) {
 
 *代码清单 7-31：中央访问策略检查*
 
-代码清单 7-31 在自由访问检查之后立即开始。如果此检查失败，$success 变量将为 False，我们应该返回 STATUS_ACCESS_DENIED ❶。要开始执行中央访问策略，我们需要从 SACL 中查询 ScopedPolicyId ACE ❷。如果没有 ScopedPolicyId ACE，我们可以返回成功。如果不存在 CapId 与 ACE 的 SID 匹配的中央访问策略，我们也返回成功 ❸。
+代码清单 7-31 是用于教学的简化实现。它假设调用者请求的是明确的 `DesiredAccess`，并且只展示适用性判断、规则 DACL 检查和有效权限的组合过程；它没有完整实现 Windows 的所有 CAP 规则语义，例如规则例外、对象类型访问检查以及 `MAXIMUM_ALLOWED` 模式。
 
-在中央访问策略检查中，我们首先将有效访问设置为原始的 DesiredAccess ❹。我们将使用有效访问来确定在处理所有策略规则后可以授予多少 DesiredAccess。接下来，我们检查每个规则的 AppliesTo 条件表达式。如果没有值，则该规则适用于所有资源和令牌。如果有条件表达式，我们必须使用 Test-NtAceCondition 检查它，并传递安全描述符中的任何资源属性 ❺。如果测试未通过，检查应跳到下一个规则。
+❶ 如果本地 DACL 检查失败，请求立即失败。CAP 不能把本地 DACL 已经拒绝的权限重新授予。接下来，代码从资源 SACL 中读取 `ScopedPolicyId`，并根据该 ID 查找本机已部署的 CAP ❷❸。没有关联的 CAP 时，不会额外应用 CAP 规则。
 
-我们使用原始安全描述符中的所有者、组和 SACL 构建新的安全描述符，但使用规则安全描述符中的 DACL ❻。如果规则适用，我们再次对 DesiredAccess 进行自由访问检查 ❼。在此检查之后，我们从 effective_access 变量中移除未授予的任何位 ❽。
+对于已找到的 CAP，`$effective_access` 从本地 DACL 已授予的访问掩码开始。每条规则先检查 `AppliesTo`；不适用的规则跳过 ❺。适用时，将规则的有效 DACL 应用于同一令牌和同一资源安全描述符，再计算该规则能够授予的访问掩码 ❻❼。随后执行按位 AND：
 
-一旦我们检查了所有适用的规则，我们测试有效访问是否为空。如果为空，则中央访问策略未授予令牌任何访问权限，因此我们返回 STATUS_ACCESS_DENIED ❾。否则，我们返回成功，但仅返回剩余的有效访问，该访问授予的权限少于第一次访问检查的结果 ❿。
+`$effective_access = $effective_access -band $rule_granted_access`
 
-虽然大多数中央访问策略设计用于检查文件，但我们可以修改任何资源类型以执行策略。要为其他资源启用它，我们需要做两件事：设置一个带有要启用策略的 SID 的作用域策略 ID ACE，并添加任何资源属性 ACE 以匹配 AppliesTo 条件（如果有）。我们在 代码清单 7-32 中执行这些任务。
+这一步非常关键：每条适用规则都必须允许最终请求的相应访问位。它不是把多条规则的允许权限合并成一个更大的集合。若任一适用规则没有授予某个请求位，该位就会从有效访问掩码中消失。处理完所有适用规则后，如果有效访问掩码为空，访问检查失败；否则，只能返回交集中的权限 ❾❿。
+
+原书代码中的 `$effective_access = $effective_access -band (-bnot $Context.RemainingAccess)`，就是通过“原始请求掩码减去本轮剩余未满足位”计算当前规则实际授予的权限，再与前面累计的有效权限取交集。
+
+中央访问策略的标准企业部署场景是文件服务器上的文件和文件夹。代码清单 7-32 使用注册表项演示如何在安全描述符中编码 Resource Attribute 与 Scoped Policy ID ACE，以便理解这些 ACE 的结构和访问检查模型；**不要把这个演示当成 Windows 文件服务器 CAP 的通用部署步骤，也不要据此假设任意资源管理器都完整支持 CAP。** 其他资源类型是否支持相同的策略解析和强制执行，取决于对应资源管理器与系统实现。
 
 ```
 PS> $sd = New-NtSecurityDescriptor
@@ -5596,9 +5643,11 @@ Control: SaclPresent
 
 接下来，我们将这两个ACE设置到资源上。在本例中，我们选择的资源是一个注册表键 ❺。请注意，您必须事先创建此注册表键，操作才能成功。SecurityInformation参数必须设置为Scope和Attribute。正如我们在第5章中观察到的，要设置ScopedPolicyId ACE，我们需要AccessSystemSecurity访问权限，这意味着我们需要先启用SeSecurityPrivilege特权 ❹。
 
-如果您访问该注册表键，应该会发现策略已被强制执行。请注意，由于中央访问策略是为文件系统配置的，安全描述符中的访问掩码可能无法与其他资源（如注册表键）正确配合使用。如果您确实希望支持此行为，可以手动在Active Directory中配置属性。
+这个示例的重点是观察注册表安全描述符中 Resource Attribute 和 Scoped Policy ID ACE 的存储方式。注册表项的访问掩码映射与 NTFS 文件不同，而且 Microsoft 的标准 CAP 部署场景针对文件和文件夹；因此，不要仅凭成功写入这两个 ACE 就断言注册表资源已经获得与文件服务器相同的受支持 CAP 强制执行行为。
 
-最后要提到的一点是，中央访问策略规则支持指定暂存安全描述符以及正常的安全描述符。我们可以使用此暂存安全描述符在广泛部署之前测试即将进行的安全更改。暂存安全描述符的检查方式与正常安全描述符相同，但检查结果仅用于与实际授予的访问权限进行比较，如果两个访问掩码不同，则会生成审计日志。
+最后，CAP 规则可以同时包含有效安全描述符和暂存安全描述符。暂存策略用于在正式部署前评估即将进行的访问控制变更：系统会计算暂存结果，并与当前有效结果比较；若两者不同，会生成相应的审计记录。**暂存策略只用于评估和审计，不会取代当前有效策略，也不会改变这次访问请求的实际授权结果。**
+
+参考：[Launch an AppContainer](https://learn.microsoft.com/en-us/windows/win32/secauthz/implementing-an-appcontainer)、[Central Access Policy scenario](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/scenario--central-access-policy)、[Dynamic Access Control overview](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/dynamic-access-control-overview)、[Central Authorization Policy Rule](https://learn.microsoft.com/en-us/windows/win32/secauthz/central-authorization-policy-rule)、[MS-DTYP Access Check Algorithm](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/4f1bbcbb-814a-4c70-a11e-2a5b8779a6f9)、[NtCreateLowBoxToken](https://learn.microsoft.com/en-us/windows/win32/secauthz/ntcreatelowboxtoken)。
 
 ### 实际示例
 
