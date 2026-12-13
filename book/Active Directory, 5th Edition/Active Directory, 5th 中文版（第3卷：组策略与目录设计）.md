@@ -313,7 +313,7 @@ Windows Server 2012 和 Windows 8 时代的组策略管理工具增加了 Invoke
 | `GroupPolicyRefreshTime`       | *说明:* 用户的刷新间隔*数据类型:* `REG_DWORD`*有效范围:* 0 – 64,800 分钟 |
 | `GroupPolicyRefreshTimeOffset` | *说明:* 用户的偏移间隔*数据类型:* `REG_DWORD`*有效范围:* 0 – 1,440 分钟。 |
 
-> **注意**：将刷新间隔设为 0 并不表示关闭后台刷新。Windows 会将刷新尝试间隔缩短为约 7 秒，这会明显增加网络流量和客户端处理负担，只适合短期测试环境。参见 [Microsoft：Changing the Group Policy Refresh Interval](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc782994(v=ws.10))。
+> **注意**：将刷新间隔设为 0 并不表示关闭后台刷新。Windows 会将刷新尝试间隔缩短为约 7 秒，这会明显增加网络流量和客户端处理负担，只适合短期测试环境。参见 [MS-GPOL：Appendix A—Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/464c123c-a6f3-4c90-8194-9a58c96d6b41)。
 
 > **警告**：尽管我们在此提供了组策略( Group Policy )将使用的注册表值,但我们不建议手动编辑这些注册表值。请始终使用组策略对象( Group Policy Object ,GPO)来配置这些设置。
 
