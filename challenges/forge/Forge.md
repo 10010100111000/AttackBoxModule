@@ -34,20 +34,20 @@ hint: 留意运营业务的资料来源与可见范围。
 ~~~
 
 ~~~quiz
-title: 获取主机普通用户的 Flag
+title: 画廊服务器的普通用户
 kind: flag
 prompt: |
-  提交主机普通用户阶段对应的完整 Flag。
+  请提交 Forge 主机上普通用户持有的完整 Flag。
 answer: "TTP{cccccccccccccccc}"
 match: trim
 hint: 区分业务资料访问与主机账户访问。
 ~~~
 
 ~~~quiz
-title: 获取系统管理员的 Flag
+title: 画廊服务器的系统管理员
 kind: flag
 prompt: |
-  提交系统最高权限阶段对应的完整 Flag。
+  请提交 Forge 服务器上负责系统维护的管理员持有的完整 Flag，区别于画廊内部管理门户的标记。
 answer: "TTP{dddddddddddddddd}"
 match: trim
 hint: 检查维护功能在正常和异常情况下的权限边界。
