@@ -51,7 +51,7 @@ RUN printf '%s\n' '#!/bin/sh' 'exit 101' > /usr/sbin/policy-rc.d \
       python3 python3-venv python3-pip \
       mysql-server-8.0=8.0.46-0ubuntu0.24.04.6 \
       mysql-client-8.0=8.0.46-0ubuntu0.24.04.6 \
-      cron openssh-server mercurial rsync zip sudo netcat-openbsd passwd util-linux login \
+      acl cron openssh-server mercurial rsync zip sudo netcat-openbsd passwd util-linux login \
     && rm -f /usr/sbin/policy-rc.d \
     && rm -rf /var/lib/apt/lists/*
 
