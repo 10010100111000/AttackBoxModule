@@ -101,10 +101,6 @@ chmod 0755 /srv/ftp
 chmod 0644 /srv/ftp/project.txt
 
 # Internal short hostnames resolve to loopback; players map the same names to the target IP.
-if ! grep -q 'consumer.oouch.test' /etc/hosts; then
-    echo '127.0.0.1 consumer.oouch.test auth.oouch.test' >> /etc/hosts
-fi
-
 # Seed the two application databases and the OAuth consumer.
 # Apply built-in auth and OAuth migrations first so auth_user exists before
 # the unmigrated Oouch Profile table adds its foreign-key constraint.
