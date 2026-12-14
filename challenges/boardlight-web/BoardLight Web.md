@@ -25,7 +25,7 @@ kind: question
 prompt: |
   通过 HTTP Virtual Host 枚举发现的 CRM 完整主机名是什么？提交完整主机名。
 answer: "crm.boardlight.trytopwn.test"
-match: trim
+match: ignore-case
 hint: |
   先从公开网站的联系信息确认基础域名，再对同一个目标 IP 发送不同的 HTTP Host 值并比较响应。注意：DNS 解析成功不等于对应的虚拟主机真实存在。
 ~~~
