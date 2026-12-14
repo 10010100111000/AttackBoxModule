@@ -134,9 +134,13 @@ def main() -> None:
     )
     root_proof = ssh(
         "set -eu; "
-        "sudo -n /usr/sbin/tcpdump -ln -i lo -w /dev/null -W 1 -G 1 "
+        "rm -f /tmp/ttp-strutted-*.pcap /home/james/.ttp-strutted-root-proof; "
+        "sudo -n /usr/sbin/tcpdump -ln -i lo -w /tmp/ttp-strutted-%S.pcap -G 1 -W 2 "
         "-z /home/james/.ttp-strutted-root-helper.sh -Z root >/tmp/ttp-strutted-tcpdump.log 2>&1 & "
-        "capture=$!; sleep 0.2; curl -fsS http://127.0.0.1/ >/dev/null; wait $capture; "
+        "capture=$!; "
+        "for attempt in 1 2 3 4; do curl -fsS http://127.0.0.1/ >/dev/null; sleep 1; done; "
+        "wait $capture; "
+        "test -s /home/james/.ttp-strutted-root-proof; "
         "cat /home/james/.ttp-strutted-root-proof",
         password,
     ).splitlines()
