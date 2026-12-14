@@ -238,6 +238,8 @@ IDP 保存全校身份主数据和客户端注册信息。业务应用保存自�
 - `DATABASE_RELATIONSHIP_DESIGN.md`：身份、教务、迎新、校园卡、办事大厅、后勤和图书馆的关系设计及旧数据映射。
 - `DEPLOYMENT_AND_SERVICE_BOUNDARIES.md`：第一期容器拓扑、Origin、网络信任边界和 OIDC 请求路径。
 - `../campus-idp/README.md`：Campus IDP 当前工程实现、运行配置与未完成验收项。
+- `php-rp/README.md`：第一个独立 PHP OIDC RP 的实现与联调说明。
+- `compose.yaml`：Campus IDP 与 PHP RP 的本地联合部署。
 - `SSO_PROTOCOL_AND_FLOWS.md`：Campus IDP 与跨技术栈 OIDC 流程。
 - `CHINESE_UNIVERSITY_REFERENCE.md`：中国高校参考资料与页面结构。
 
