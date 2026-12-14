@@ -2108,12 +2108,12 @@ PAC 由多个带类型标识的缓冲区（PAC_INFO_BUFFER）组成。不同 Win
 | `PAC_UPN_DNS_INFO` | `0x0000000C` | UPN、DNS 域名及相关标志。 |
 | `PAC_CLIENT_CLAIMS_INFO` / `PAC_DEVICE_CLAIMS_INFO` | `0x0000000D` / `0x0000000F` | 适用动态访问控制场景中的用户声明或设备声明。 |
 | `PAC_DEVICE_INFO` | `0x0000000E` | 与设备身份和设备组有关的授权数据。 |
-| `PAC_SERVER_CHECKSUM` | `0x00000006` | Server Signature；在 Kerberos TGS 与 AP 场景中必须存在。 |
-| `PAC_PRIVSVR_CHECKSUM` | `0x00000007` | KDC Signature，即对 Server Signature 的反签名；在 TGS 与 AP 场景中必须存在。 |
-| `PAC_TICKET_CHECKSUM` | `0x00000010` | Ticket Signature；校验排除 PAC 授权数据后的票据部分。MS-PAC 的 PAC_INFO_BUFFER 结构规定，TGS 请求所涉及的 PAC 必须包含一个该类型缓冲区，非 TGS 请求的 PAC 不包含该缓冲区；签名生成章节另以 **SHOULD** 说明未使用 `krbtgt` 或信任账户密钥加密的票据应包含该签名。 |
+| `PAC_SERVER_CHECKSUM` | `0x00000006` | Server Signature；在 TGS 交换签发的服务票据 PAC，以及 AP-REQ 所使用的服务票据 PAC 中必须存在；其他 PAC 不包含。 |
+| `PAC_PRIVSVR_CHECKSUM` | `0x00000007` | KDC Signature，即对 Server Signature 的反签名；在 TGS 交换签发的服务票据 PAC，以及 AP-REQ 所使用的服务票据 PAC 中必须存在；其他 PAC 不包含。 |
+| `PAC_TICKET_CHECKSUM` | `0x00000010` | Ticket Signature；校验排除 PAC 授权数据后的票据部分。MS-PAC 的 PAC_INFO_BUFFER 结构规定，TGS 交换签发的服务票据 PAC 必须包含一个该类型缓冲区，非 TGS 场景的 PAC 不包含该缓冲区；签名生成章节另以 **SHOULD** 说明未使用 `krbtgt` 或信任账户密钥加密的票据应包含该签名。 |
 | `PAC_ATTRIBUTES_INFO` | `0x00000011` | PAC 属性标志，例如 `PAC_WAS_REQUESTED` 与 `PAC_WAS_GIVEN_IMPLICITLY`；通常出现在 TGT 中。 |
 | `PAC_REQUESTOR_SID` | `0x00000012` | TGT 中的请求者 SID；Windows KILE 在后续 TGS 交换中用它检查 TGT 请求者与账户身份是否匹配。 |
-| Extended KDC Checksum | `0x00000013` | Extended KDC Signature；对整个 PAC 计算校验值。PAC_INFO_BUFFER 结构规定，TGS 请求所涉及的 PAC 必须包含一个该类型缓冲区，非 TGS 请求的 PAC 不包含该缓冲区；签名生成章节另以 **SHOULD** 说明未使用 `krbtgt` 或信任账户密钥加密的票据应包含该签名。 |
+| Extended KDC Checksum | `0x00000013` | Extended KDC Signature；对整个 PAC 计算校验值。PAC_INFO_BUFFER 结构规定，TGS 交换签发的服务票据 PAC 必须包含一个该类型缓冲区，非 TGS 场景的 PAC 不包含该缓冲区；签名生成章节另以 **SHOULD** 说明未使用 `krbtgt` 或信任账户密钥加密的票据应包含该签名。 |
 | `PAC_REQUESTOR_GUID` | `0x00000014` | 发起 PAC 请求的安全主体 GUID；是否出现取决于相应实现和票据场景。 |
 
 这里的 `ulType` 是 `PAC_INFO_BUFFER` 用来标识缓冲区类型的字段。它与签名缓冲区内部 `PAC_SIGNATURE_DATA.SignatureType` 的含义不同：前者说明“这是哪一种 PAC 缓冲区”，后者说明“使用哪一种校验算法”。两者即使出现相同数值，也不能互相替代。
@@ -2142,6 +2142,18 @@ Kerberos 服务票据的加密部分由目标服务账户长期密钥保护。�
 | Extended KDC Signature | 签发 KDC | 签发 KDC 的 `krbtgt` 主体密钥 | 整个 PAC | 其他 KDC / 域支持的验证流程 |
 | Server Signature | 签发 KDC | KDC 与目标服务共享的长期密钥 | 整个 PAC；按规范将 Server 与 KDC Signature 字段置零后计算 | 目标服务 |
 | KDC Signature | 签发 KDC | 签发 KDC 的 `krbtgt` 主体密钥 | 仅对 Server Signature 字段计算反签名 | KDC / 域支持的验证流程 |
+
+四种签名的 Key Usage Number 均为 `KERB_NON_KERB_CKSUM_SALT`（17）。`Ticket Signature` 与 `Extended KDC Signature` 使用签发 KDC 的 `krbtgt` 密钥，其 `SignatureType` 必须与 KDC Signature 的 `SignatureType` 一致；`Server Signature` 使用保护服务票据加密部分的服务密钥，校验算法类型与该密钥相对应（DES 场景按规范使用 HMAC-MD5）；`KDC Signature` 则由 KDC 使用 `krbtgt` 密钥对 Server Signature 字段生成反签名。
+
+MS-PAC 的 `PAC_SIGNATURE_DATA.SignatureType` 定义了以下校验算法标识：
+
+| `SignatureType` | 数值 | 签名长度 |
+| --- | ---: | ---: |
+| `KERB_CHECKSUM_HMAC_MD5` | `0xFFFFFF76` | 16 字节 |
+| `HMAC_SHA1_96_AES128` | `0x0000000F` | 12 字节 |
+| `HMAC_SHA1_96_AES256` | `0x00000010` | 12 字节 |
+
+KDC Signature 的校验算法选择取决于 KDC 支持的算法：支持 RC4-HMAC 时使用 HMAC-MD5；否则在支持 AES256 时使用 HMAC-SHA1-96-AES256；否则在支持 AES128 时使用 HMAC-SHA1-96-AES128；若没有可用算法，校验操作失败。这里的 `SignatureType` 是 PAC 签名算法标识，不是 Kerberos 票据的加密类型，也不是外层 `PAC_INFO_BUFFER.ulType`。即使数值相同，也属于不同字段和编号空间。
 
 **Ticket Signature** 不覆盖 PAC 本身。KDC 先构造最终票据，将 PAC 授权数据替换为一个零字节，再对编码后的 `EncTicketPart` 计算 keyed hash。它用于检测票据中除 PAC 外的内容是否被非 KDC 主体修改。由于该签名使用 `krbtgt` 密钥，普通应用服务不能仅凭自己的服务密钥验证它。按照 MS-PAC 规范，Ticket Signature 应包含在未使用 `krbtgt` 账户密钥或信任账户密钥加密的票据中；这也是它主要出现在服务票据中的原因。
 
@@ -2569,7 +2581,7 @@ Referral TGT 的服务主体通常形如 `krbtgt/TARGET.REALM`。票据的客户
 
 这是跨域授权中非常重要的一步。用户可能属于账户域中的全局组，而目标文件服务器通过资源域的域本地组授予访问权限。账户域 KDC 并不知道目标资源域中所有适用的域本地组成员关系，因此这些信息需要在目标服务票据签发阶段由资源域 KDC 处理。
 
-对于不是跨 Realm TGT 的普通服务票据，KILE 规定 KDC 应为 PAC 填充资源域的域本地组成员关系。使用 Active Directory 作为账户数据库时，KDC 会调用 `GetResourceDomainInfo`，以用户 SID 及 PAC 中已有的组 SID 为输入，查询目标资源域中与这些主体相关的域本地组。
+对于 TGS 请求签发的每张服务票据，除跨 Realm TGT 外，MS-KILE 要求 KDC 必须在 PAC 中填充用户在资源域的 Domain Local Group 成员关系。使用 Active Directory 作为账户数据库时，KDC 必须调用 `GetResourceDomainInfo`，以用户 SID、账户域 `GroupIds` 中的组 SID，以及 `ExtraSids` 中来自其他域的组 SID 为输入，查询目标资源域中与这些主体相关的域本地组。
 
 例如：
 
@@ -2579,7 +2591,7 @@ Referral TGT 的服务主体通常形如 `krbtgt/TARGET.REALM`。票据的客户
 4. 当 SALES 域 KDC 为文件服务签发最终服务票据时，会根据相应的跨域 SID 和资源域成员关系解析资源组。
 5. 这些资源域组信息进入新 PAC 的 `ResourceGroupDomainSid` 与 `ResourceGroupIds` 字段；目标服务器随后可以在访问令牌构建和资源访问检查中使用相应身份。
 
-在某些加密类型配置下，如果资源 SID 压缩被禁用，KDC 会将资源域组 SID 放入 `ExtraSids`，而不是使用 `ResourceGroupDomainSid` 与 `ResourceGroupIds` 的压缩表示。因此，分析 PAC 时不能只搜索 `ExtraSids`，也不能假设所有资源域组都一定出现在该字段中。
+资源组采用哪种 PAC 表示方式，取决于资源 SID 压缩禁用位：只有当应用服务器服务账户和 `krbtgt` 账户的 `KerbSupportedEncryptionTypes` 都未设置该位时，KDC 才使用 `ResourceGroupDomainSid` 与 `ResourceGroupIds` 的压缩表示；只要其中任一账户设置了该位，资源域组 SID 就会加入 `ExtraSids`。该标志对应 `msDS-SupportedEncryptionTypes` 中的 Resource-SID-compression-disabled（I）位，数值为 `0x00000100`。因此，分析 PAC 时不能只搜索 `ExtraSids`，也不能假设所有资源域组都一定出现在该字段中。
 
 **Foreign Security Principal 与资源域组**
 
@@ -2623,7 +2635,7 @@ SID 筛选用于限制跨越信任边界时可以被接收方采信的 SID。它
 | 林信任（CrossForest） | 允许来自受信任林域的适用 SID 通过，但不会允许将资源林本地的 SID 冒充为来自另一林的授权身份。 |
 | 外部域信任（External） | 允许受信任域的适用 SID 通过，同时过滤资源林本地身份及其他不符合边界规则的 SID。 |
 | 隔离的外部信任（QuarantinedExternal） | 只允许来自受信任域的 SID 通过，边界限制比普通外部信任更严格。 |
-| 特权身份管理信任（PrivilegedIdentityManagement，PIM） | 一种特殊的外部管理信任；信任方允许来自受信任 PIM 域的 PAC 携带本地林 SID，但仍会过滤 EDC SID，并要求对入站声明执行转换。它不是普通的跨林信任，不应套用普通 CrossForest 的 SID 处理结论。 |
+| 特权身份管理信任（PrivilegedIdentityManagement，PIM） | 一种特殊的外部管理信任；信任方允许来自受信任 PIM 域的 PAC 携带本地林 SID，但仍会过滤 EDC SID，并要求对入站声明执行转换。这里的 PIM 是 MS-PAC 定义的信任边界类型，不是 Microsoft Entra Privileged Identity Management 产品，也不是普通跨林信任。 |
 | 成员服务器边界（Member） | 除始终需要过滤的 SID 外，还会过滤带有本机 SID 前缀的 SID，防止远程 PAC 冒充本机身份。 |
 
 MS-PAC 进一步将 SID 分为不同处理类别：
@@ -2631,9 +2643,9 @@ MS-PAC 进一步将 SID 分为不同处理类别：
 | 类别 | 含义 |
 | --- | --- |
 | `AlwaysFilter` | 不允许通过任何信任边界的 SID。 |
-| `ForestSpecific` | 与特定林相关的特殊 SID；在 `QuarantinedWithinForest`、`CrossForest`、`External` 和 `QuarantinedExternal` 边界中会被过滤，但如果 SID 属于建立该信任边界的受信任来源域本身，则按协议例外处理。 |
+| `ForestSpecific` | 与特定林相关的特殊 SID；在 `QuarantinedWithinForest`、`CrossForest`、`External` 和 `QuarantinedExternal` 边界中会被过滤。规范中的“除非属于该域”例外，是针对 PAC 来源于被标记为 `QuarantinedWithinForest` 的域时，该 SID 属于该被隔离域本身的情况；不能把这一例外扩展到普通跨林或外部信任。 |
 | `EDC` | 企业域控制器 SID（`S-1-5-9`）；在 `CrossForest`、`External`、`QuarantinedExternal` 和 `PIM` 边界中被过滤，在适用的林内边界中保留。 |
-| `DomainSpecific` | 与正在处理 PAC 的本地域有关的特殊 SID；接收方会过滤 PAC 中冒充本地域主体的这类 SID。对于 `CrossForest` 和 `External` 边界，如果 PAC 的 `LogonDomainId` 指向本地林中的域，跨越该信任边界的身份验证还可能因授权数据无效而被拒绝。 |
+| `DomainSpecific` | 与正在处理 PAC 的本地域有关、格式为 `S-1-5-21-<Domain>-<ConstantRid>` 的特殊 SID；当 SID 的域部分匹配本地域且 RID 属于该类别的常量 RID，或 PAC 中的 SID 不匹配 `LogonDomainId` 时，会按规范被过滤。对于 `CrossForest` 和 `External` 边界，如果 PAC 的 `LogonDomainId` 指向本地林中的域，跨越该信任边界的身份验证会因授权数据无效而失败。 |
 | `NeverFilter` | SID Filtering 不会删除该类别的 SID；这并不表示该 SID 自动获得授权。 |
 
 例如，`Domain Admins`、`Enterprise Admins` 等具有特殊含义的域组 SID，属于需要结合来源域和信任边界判断的身份。不能只根据 SID 的文本前缀，就断言它一定会通过或一定会被删除。
