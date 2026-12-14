@@ -6,6 +6,15 @@
 - 最终目标：确认每道 Challenge 的正文、Quiz、Hint、入口与实际靶机实现一致；结合公开 Writeup 校验真实利用路径；确认 E2E 能完成完整玩家利用流程。
 - 处理原则：只修复确认的问题；不重复此前已经完成且仍然有效的审查；每项结论记录证据、文件路径、提交 SHA 和测试结果。
 
+
+## 基线差异与历史证据复用
+
+- 当前 main 有 74 个 labs 目录和 74 个顶层 Dockerfile；以 Git tree 为完整范围。
+- `catalog/web-curriculum.json` 标记快照日期为 2026-12-12，其记录的 72 台机器不等于当前 main 的完整目录。当前目录中未被 catalog 收录的 Lab：`crossfit`, `expressway`。
+- Catalog 历史状态计数：{"full_chain_ci":66,"partial":6}。这些仅是复用历史证据的索引，不能自动视为当前 HEAD 已通过；只有对应源码、Challenge、Flag 和 E2E 文件相对证据提交未变，才可复用原结论。
+- 当前 main 的 Challenge 候选文件按 Git tree 统计；排除 `writeup.md` 和 `README.md`，本清单逐文件列出。不要把 catalog 的旧数量或历史审查摘要当成当前完整清单。
+- 历史审查证据优先从 `catalog/web-curriculum.json`、`docs/EXISTING_WEB_LAB_INVENTORY.md`、`.github/workflows/` 和 GitHub Actions 原始 Run 取证；若来源报告、代码或 Challenge 文件缺失/变化，标记待复核，不重复从零重做无变化且证据充分的项目。
+
 ## 审查状态定义
 
 - [ ] 未审查
