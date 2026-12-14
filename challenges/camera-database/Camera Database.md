@@ -1,4 +1,6 @@
 ---
+
+**访问入口：** `http://<靶机IP>:3305/zm/`。这是 ZoneMinder 管理应用的直接入口，无需先进行端口扫描。
 category: Web Security
 tags:
   - SQLi
