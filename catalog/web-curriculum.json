@@ -1594,21 +1594,21 @@
         "service_pivot.ssh-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48474124125",
-      "note": "Forgot 0.1.0 passed independent non-root player full-chain acceptance in Full CI #92. Host-header reset callback, authenticated Varnish Web Cache Deception, SSH User Flag, sudo-authorized TensorFlow 2.6.3 Root Flag read, exact Root Flag/Manifest comparison, TensorFlow 2.6.4 patched-source negative control, normal business and restart persistence all passed. Image 614,384,547 bytes; steady-state 430.0 MiB / 262 PIDs. Original custom Flask source was not publicly available; reconstruction boundaries are in README and SOURCE-LOCK. PR #263 is open; all 19 PR-triggered checks passed; GHCR is not published.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49417148284",
+      "note": "Forgot is merged into main via PR #263; PR #354 added the focused Web-only Challenge and cumulative Web/User/Root Challenge. The main image was published as forgot-latest and forgot-sha-20afce0cd486 (digest sha256:1bf2421e136ae38664c60fa249e82cfbf4c1deb62ca32b1b929977a8a9440e1b). Audit-branch Full CI #278 verifies one continuous fresh-target player path: random initial account password -> Host-header reset callback -> same-session login -> Varnish Web Cache Deception -> exact Web Flag -> SSH credential and exact User Flag -> sudo TensorFlow 2.6.3 Root Flag. The fixed placeholder password is rejected; the TensorFlow 2.6.4 patched-source negative control and restart persistence pass. Target image 614,330,338 bytes; memory 430.5 MiB; 263 PIDs. The audit-only changes remain unmerged and are not in the published image. Original custom Flask source was not publicly available; reconstruction boundaries are in README and SOURCE-LOCK.",
       "variant_profile": {
         "technology": "Ubuntu 20.04, Python 3.8.10, Flask/Werkzeug 2.1.2, Varnish 6.2.0, MySQL 8.0.31, OpenSSH 8.2p1 package series, TensorFlow CPU 2.6.3, Gensim 4.3.2, NLTK 3.8.1, scikit-learn 0.24.2",
         "initial_discovery": "Public Helpdesk portal and account-recovery workflow; inspect page source for the migration account, then trace the Host-derived reset URL and support review workflow.",
         "key_constraint_or_mechanism": "The reset URL trusts the incoming Host header and is visited by a background worker. A separate authenticated administrator review session requests a wildcard Flask route whose /static path segment makes Varnish cache the authenticated response, including its session cookie. A leaked ticket reveals a real SSH credential. Diego's sole sudo allowance runs the ML review script as root; a classifier-approved reason reaches TensorFlow 2.6.3's unsafe expression parser.",
         "attack_path": "Host-header password-reset poisoning -> private callback captures the real reset token -> account password reset -> administrator review request -> Varnish Web Cache Deception leaks administrator response/session -> SSH Diego/User Flag -> sudo ML review -> TensorFlow 2.6.3 expression execution -> Root Flag.",
         "incremental_learning_value": "A connected Host-header and password-reset flow leading to Web Cache Deception, cross-user authenticated response disclosure, credential reuse and a genuine Web-to-SSH-to-root chain. This is cache deception, not Caption's unkeyed-header cache poisoning.",
-        "confidence": "Full CI #92 passed on the synchronized PR head: independent non-root player E2E retrieves both exact Flags, the Root Flag value matches the immutable Manifest, the TensorFlow 2.6.4 patched-source negative control passes, and normal business plus restart persistence pass. Original custom Flask source remains a disclosed reconstruction boundary."
+        "confidence": "Audit-branch Full CI #278 passes the independent non-root three-Flag player chain in strict order, with the Host-header reset callback preceding login and all exact Flags matching the immutable Manifest. Fast checks #213 also pass. The main GHCR image remains the PR #354 release; audit-only fixes are not yet published. Original custom Flask source remains a disclosed reconstruction boundary."
       },
       "skill_mapping_stage": "host_header_reset_poisoning_admin_cache_deception_ssh_credential_chain_tensorflow_root_full_chain_player_e2e_passed",
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/forgot-build.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48474124125",
-      "e2e_ci_commit": "544cb20c30d50f7e08b15da06a1e840f9ed81328",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49417148284",
+      "e2e_ci_commit": "e8e492389bf7d70d998c6c049a2fe34f6bfd1985",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "ci_smoke_workflow": ".github/workflows/forgot-checks.yml",
       "challenge_slugs": [
