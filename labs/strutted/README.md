@@ -28,7 +28,7 @@ One Lab, two Challenge definitions, one immutable image release, three distinct 
 2. **James — User Flag:** inspect the real Tomcat configuration exposed by the Web foothold, identify the credential reused by the `james` SSH account, log in over OpenSSH and retrieve the User Flag.
 3. **Root — Root Flag:** from james, audit sudo and the real tcpdump post-rotation helper boundary; the second Challenge reuses the User Flag and adds Root.
 
-The Web Challenge asks for Web + User Flags. The Linux Privilege Escalation Challenge reuses User + Root Flags. The additional Web Flag is a TryToPwn learning stage, not an assertion about the original HTB scoring objectives.
+The Web Challenge asks for Web + User Flags. The Linux Privilege Escalation Challenge starts from the target's initial state, independently repeats the Web-to-User path, and assesses User + Root Flags; it does not require the Web Challenge to have been completed first. The additional Web Flag is a TryToPwn learning stage, not an assertion about the original HTB scoring objectives.
 
 ## Normal business acceptance
 
