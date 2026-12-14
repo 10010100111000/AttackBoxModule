@@ -1763,7 +1763,7 @@ Add-ADDSReadOnlyDomainControllerAccount `
 
 在本章中，我们重点介绍了如何部署域控制器( Domain Controller ，DC)、域控制器的虚拟化，以及只读域控制器( Read-Only Domain Controller ，RODC)。部署域控制器是构建 Active Directory 安装环境以及林( Forest )迭代生命周期中的关键步骤，因为随着 Windows 新版本的发布，组织会将 Active Directory 升级到最新版本。
 
-多年来，域控制器虚拟化一直是 AD 管理中的重要议题。Windows Server 2012 引入 VM-Generation ID 后，运行在兼容 Hypervisor 上的 DC 可以识别受支持的虚拟机状态世代变化，并通过重置 Invocation ID、丢弃旧 RID 池等机制降低快照恢复造成 USN 回滚的风险。这并不代表所有快照都可以不受限制地恢复，也不能替代系统状态备份和正式的 AD DS 恢复流程。在满足先决条件时，还可以使用受支持的 DC 克隆流程扩展虚拟化 AD 基础设施。
+多年来，域控制器虚拟化一直是 AD 管理中的重要议题。Windows Server 2012 引入 VM-Generation ID 后，运行在兼容 Hypervisor 上的 DC 可以识别受支持的虚拟机状态世代变化，并通过重置 Invocation ID、丢弃旧 RID 池等机制降低 USN 回滚风险。这是意外状态变化时的保护机制，不代表可以使用 VM 快照作为域控制器的常规备份或恢复方式；Microsoft 建议使用支持 AD DS 的备份应用创建系统状态备份。满足先决条件时，还可以使用受支持的 DC 克隆流程扩展虚拟化 AD 基础设施。
 
 RODC 是 Active Directory 的一项重要功能，在许多组织的 Active Directory 部署中发挥着关键作用。对于位于物理位置不安全（例如分支机构）的域控制器，RODC 可缓解 Active Directory 所面临的关键安全风险。在本章中，我们探讨了 RODC 与可写域控制器之间的行为差异。
 
