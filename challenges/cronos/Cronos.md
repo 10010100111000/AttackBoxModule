@@ -23,7 +23,7 @@ prompt: |
   使用目标提供的真实 DNS 服务完成信息收集，提交 DNS Discovery Flag。
 answer: "TTP{cctbjjzdoohnkagq}"
 match: trim
-hint: 检查正向或反向区域中的信息公开范围。
+hint: 识别目标的权威 DNS 区域，并检查服务器是否允许未授权客户端传送完整区域数据。
 ~~~
 
 ~~~quiz
