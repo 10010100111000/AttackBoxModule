@@ -1,4 +1,4 @@
-name: Photobomb versioned Flags and single-instance command injection E2E
+name: Photobomb versioned Flags and independent Challenge E2E
 
 on:
   pull_request:
@@ -8,6 +8,7 @@ on:
       - "challenges/photobomb-image-conversion/**"
       - "challenges/photobomb-path-hijack/**"
       - "scripts/generate_photobomb_release.py"
+      - "scripts/test_generate_photobomb_release.py"
       - ".github/workflows/photobomb-e2e.yml"
   workflow_dispatch:
     inputs:
@@ -25,7 +26,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  photobomb-single-instance-e2e:
+  photobomb-independent-challenge-e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -46,13 +47,14 @@ jobs:
           else
             RELEASE_VERSION="${INPUT_VERSION:-0.1.0}"
           fi
+          python3 -m unittest discover -s scripts -p 'test_generate_photobomb_release.py'
           python3 scripts/generate_photobomb_release.py --version "$RELEASE_VERSION"
           manifest="labs/photobomb/flags/releases/$RELEASE_VERSION.json"
           before=$(sha256sum "$manifest" | cut -d' ' -f1)
           python3 scripts/generate_photobomb_release.py --version "$RELEASE_VERSION"
           after=$(sha256sum "$manifest" | cut -d' ' -f1)
           test "$before" = "$after"
-          python3 -m py_compile scripts/generate_photobomb_release.py labs/photobomb/tests/attack_path.py
+          python3 -m py_compile scripts/generate_photobomb_release.py scripts/test_generate_photobomb_release.py labs/photobomb/tests/attack_path.py
           echo "version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
           echo "Photobomb versioned Flag generation and same-version idempotency: PASS"
 
@@ -81,12 +83,37 @@ jobs:
           }
           for filename, expected in checks.items():
               content = (root / filename).read_text()
-              answers = re.findall(r'(?m)^answer: "([^"]+)"$', content)
-              assert answers == expected, (filename, answers)
-              assert re.search(r"(?m)^lab: photobomb$", content)
+              flag_answers = []
+              for block in content.split("~~~quiz")[1:]:
+                  block_lines = block.splitlines()
+                  if any(line.strip() == "kind: flag" for line in block_lines):
+                      values = [
+                          line[len('answer: "'): -1]
+                          for line in block_lines
+                          if line.startswith('answer: "') and line.endswith('"')
+                      ]
+                      assert len(values) == 1, (filename, values)
+                      flag_answers.extend(values)
+              assert flag_answers == expected, (filename, flag_answers)
+              lines = content.splitlines()
+              assert "lab: photobomb" in lines
+              assert any(line.startswith("category: ") for line in lines)
+              tag_index = lines.index("tags:")
+              assert tag_index + 1 < len(lines) and lines[tag_index + 1].startswith("  - ")
+
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               output.write(f"user={flags['user']}\n")
               output.write(f"root={flags['root']}\n")
+
+          writeups = [
+              "challenges/photobomb/writeup.md",
+              "challenges/photobomb-image-conversion/writeup.md",
+              "challenges/photobomb-path-hijack/writeup.md",
+          ]
+          for filename in writeups:
+              writeup = (root / filename).read_text()
+              assert len(writeup.splitlines()) >= 60, (filename, len(writeup.splitlines()))
+              assert "## " in writeup, filename
           print("Manifest = image-baked seeds = all three Challenge mappings: PASS")
           PY
 
@@ -102,7 +129,7 @@ jobs:
           docker build --pull --progress=plain -t ttp-photobomb-browser:e2e \
             -f labs/photobomb/tests/Dockerfile.browser labs/photobomb/tests
 
-      - name: Run the complete network-only attack path on one clean instance
+      - name: Run browser acceptance and each Challenge from a fresh target instance
         env:
           EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
           EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
@@ -121,36 +148,52 @@ jobs:
           trap cleanup EXIT
           docker network create --internal photobomb-e2e
 
-          docker run -d --name photobomb-target --network photobomb-e2e \
-            --network-alias photobomb-target --memory 192m --cpus 1 --pids-limit 128 \
-            ttp-photobomb:ci >/dev/null
+          start_target() {
+            docker rm -f photobomb-target >/dev/null 2>&1 || true
+            docker run -d --name photobomb-target --network photobomb-e2e \
+              --network-alias photobomb-target --memory 192m --cpus 1 --pids-limit 128 \
+              ttp-photobomb:ci >/dev/null
+            ready=0
+            for attempt in $(seq 1 60); do
+              state=$(docker inspect -f '{{.State.Status}}' photobomb-target)
+              health=$(docker inspect -f '{{.State.Health.Status}}' photobomb-target)
+              if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+                docker logs photobomb-target
+                echo "Photobomb failed before becoming healthy"
+                exit 1
+              fi
+              if [ "$health" = "healthy" ]; then ready=1; break; fi
+              sleep 2
+            done
+            test "$ready" = 1
+          }
 
-          ready=0
-          for attempt in $(seq 1 60); do
-            state=$(docker inspect -f '{{.State.Status}}' photobomb-target)
-            health=$(docker inspect -f '{{.State.Health.Status}}' photobomb-target)
-            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
-              docker logs photobomb-target
-              echo "Photobomb failed before becoming healthy"
-              exit 1
-            fi
-            if [ "$health" = "healthy" ]; then ready=1; break; fi
-            sleep 2
-          done
-          test "$ready" = 1
-
+          start_target
           docker run --name photobomb-browser --network photobomb-e2e \
             -e TARGET_URL=http://photobomb-target \
             ttp-photobomb-browser:e2e
+          mkdir -p artifacts
+          docker cp photobomb-browser:/home/pwuser/photobomb/artifacts/. artifacts/ 2>/dev/null || true
+          docker rm -f photobomb-browser >/dev/null
 
-          docker run --rm --name photobomb-attacker --network photobomb-e2e \
-            -e TARGET_URL=http://photobomb-target \
-            -e EXPECTED_USER_FLAG="$EXPECTED_USER_FLAG" \
-            -e EXPECTED_ROOT_FLAG="$EXPECTED_ROOT_FLAG" \
-            ttp-photobomb-attacker:ci
+          run_scenario() {
+            local scenario="$1"
+            echo "=== Fresh Photobomb target: $scenario ==="
+            start_target
+            docker run --rm --name photobomb-attacker --network photobomb-e2e \
+              -e TARGET_URL=http://photobomb-target \
+              -e SCENARIO="$scenario" \
+              -e EXPECTED_USER_FLAG="$EXPECTED_USER_FLAG" \
+              -e EXPECTED_ROOT_FLAG="$EXPECTED_ROOT_FLAG" \
+              ttp-photobomb-attacker:ci
+            docker stats --no-stream photobomb-target --format "Photobomb memory={{.MemUsage}} pids={{.PIDs}}"
+            docker rm -f photobomb-target >/dev/null
+          }
 
-          docker stats --no-stream photobomb-target --format "Photobomb memory={{.MemUsage}} pids={{.PIDs}}"
-          echo "PASS: one baked Flag set completed recon -> real ImageMagick command injection -> wizard User Flag -> sudo PATH hijack -> UID 0 Root Flag"
+          run_scenario user
+          run_scenario root
+          run_scenario integrated
+          echo "PASS: browser acceptance plus User-only, Root-only and integrated Challenges all passed on clean target instances"
 
       - name: Upload desktop browser evidence
         if: always()
@@ -185,5 +228,5 @@ jobs:
 
       - name: Summarize
         run: |
-          echo "Two versioned Flags were baked into one target image and retrieved through the real ImageMagick command injection and sudo PATH hijack chain." >> "$GITHUB_STEP_SUMMARY"
-          echo "No runtime Worker Flag injection is used. One target instance and one independent attacker are used."
+          echo "Three independent Challenge paths (User-only, Root-only and integrated) each started from a fresh target instance." >> "$GITHUB_STEP_SUMMARY"
+          echo "The desktop browser acceptance ran separately. No runtime Worker Flag injection is used."
