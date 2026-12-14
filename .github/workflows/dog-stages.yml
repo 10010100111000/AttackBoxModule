@@ -60,6 +60,7 @@ jobs:
           echo "Native HTTP, Git exposure and Linux account permissions: PASS"
           python3 -m pip install --target /tmp/dog-client-packages -q requests==2.32.5 beautifulsoup4==4.13.4
           chmod -R a+rX /tmp/dog-client-packages
+          sudo apt-get update -qq && sudo apt-get install -y -qq sshpass >/dev/null
           cp labs/dog/tests/recon_stage.py /tmp/dog-recon-stage.py
           cp labs/dog/tests/web_stage.py /tmp/dog-web-stage.py
           chmod 0644 /tmp/dog-recon-stage.py /tmp/dog-web-stage.py
