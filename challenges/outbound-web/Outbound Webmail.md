@@ -9,9 +9,7 @@ lab: outbound
 
 Outbound 为员工提供内部 Webmail 服务。请从公开入口开始检查应用，了解正常的账户设置、邮件与会话流程，并评估服务端如何处理用户提交的数据。
 
-**访问入口：** `http://mail.outbound.test/`
-
-请将靶机 IP 映射到 `mail.outbound.test`。
+**访问入口：** `http://<靶机IP>:80/`。检查 HTTP 响应；如果服务重定向到主机名，请从响应中识别该名称，再自行配置本地解析。
 
 ~~~quiz
 title: 获取邮件服务的内部审计 Flag
