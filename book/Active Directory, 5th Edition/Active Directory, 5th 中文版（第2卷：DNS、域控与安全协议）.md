@@ -1066,7 +1066,7 @@ AD DS 会在内存中保存当前 VMGenID，并将其记录在该域控制器计
 
 最后一步是,你必须将源 DC 的计算机帐户添加到 Active Directory 中的可克隆域控制器组。这将授予源 DC 克隆自身的权限。
 
-此外，克隆前还应检查源 DC 是否安装了独立托管服务账户（Standalone Managed Service Account，sMSA）。sMSA 不支持随虚拟 DC 克隆；如果源 DC 正在使用 sMSA，应先通过 `Get-ADComputerServiceAccount` 确认，再卸载该服务账户。组托管服务账户（Group Managed Service Account，gMSA）支持虚拟 DC 克隆。参见 [Microsoft Learn：Virtualized Domain Controller Deployment and Configuration](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-deployment-and-configuration)。
+此外，克隆前还应检查源 DC 是否安装了独立托管服务账户（Standalone Managed Service Account，sMSA）。sMSA 不支持随虚拟 DC 克隆；如果源 DC 正在使用 sMSA，应先通过 `Get-ADComputerServiceAccount` 确认，再卸载该服务账户。组托管服务账户（Group Managed Service Account，gMSA）支持虚拟 DC 克隆。需要注意，Windows Server 2025 引入的委派托管服务账户（dMSA）比现有克隆指南中的 sMSA/gMSA 说明更新；当前 Microsoft 虚拟化 DC 克隆文档明确说明了 sMSA 不支持、gMSA 支持，但没有明确给出 dMSA 的克隆兼容性结论。dMSA 又与指定机器身份绑定，因此不能直接把 gMSA 的克隆支持结论外推到 dMSA。若源 DC 上运行依赖 dMSA 的服务，应先在隔离实验环境中验证克隆后的服务身份、主机授权及 Kerberos 行为，再决定是否将该 DC 用作克隆源；这不是断言 dMSA 一定不支持克隆，而是当前公开文档尚未明确规定。参见 [Microsoft Learn：Virtualized Domain Controller Deployment and Configuration](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-deployment-and-configuration) 和本卷第 10.3 节的 dMSA 说明。
 
 ##### DC 克隆过程
 
@@ -1257,6 +1257,8 @@ PRP 的允许与拒绝规则保存在 RODC 计算机对象的两个多值属性�
 - Server Operators
 
 这几项默认拒绝设置与 *Denied RODC Password Replication Group* 的成员列表是两个层次，不应混为一谈。评估有效策略时，应同时检查允许列表、拒绝列表及其嵌套组成员关系。**拒绝规则优先于允许规则**：即使某个账户通过组嵌套进入允许列表，只要它也属于拒绝列表，就不能将其密码复制到 RODC。不要为了方便而移除这些默认拒绝项。参见 [Microsoft Learn：Install a Windows Server RODC](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/rodc/install-a-windows-server-2012-active-directory-read-only-domain-controller--rodc---level-200-)。
+
+> **微软文档列表差异**：截至本轮核对，Microsoft 的 `Add-ADDSReadOnlyDomainControllerAccount` PowerShell 参考页列出的默认拒绝组成员为 `Cert Publishers`、`Domain Admins`、`Enterprise Admins`、`Enterprise Domain Controllers`、`Enterprise Read-Only Domain Controllers`、`Group Policy Creator Owners`、域级 `krbtgt` 和 `Schema Admins`；但 Microsoft 的另一篇 [Active Directory security groups](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups) 页面列出的默认成员是 `Cert Publishers`、`Domain Admins`、`Domain Controllers`、`Enterprise Admins`、`Group Policy Creator Owners`、`Read-only Domain Controllers` 和 `Schema Admins`，两份资料并不完全一致。本节按 Server 2025 的 [Add-ADDSReadOnlyDomainControllerAccount 参数说明](https://learn.microsoft.com/en-us/powershell/module/addsdeployment/add-addsreadonlydomaincontrolleraccount?view=windowsserver2025-ps)描述创建 RODC 时的默认 PRP 配置；实际运维时不要只依赖静态清单，应在目标域检查 `Denied RODC Password Replication Group` 的实际成员，并读取每台 RODC 计算机对象上的 `msDS-NeverRevealGroup` 与 `msDS-RevealOnDemandGroup`。可使用 `Get-ADGroupMember -Recursive` 检查嵌套成员，并使用 `Get-ADComputer` 的 `-Properties` 参数查看 RODC 对象上的策略属性。
 
 还需要区分 Kerberos 的两类票据操作：RODC 要在本地验证客户端并签发 TGT，需要缓存相应用户或计算机账户的秘密；若要在本地签发服务票据（TGS），还需要能够取得目标 SPN 所属服务账户的密钥。服务账户或目标计算机账户的密钥未缓存在 RODC 时，相关 TGS 请求仍需转发给可写 DC。因此，规划 PRP 时不仅要考虑用户和工作站账户，也要考虑分支机构服务器及其承载的服务账户。
 
