@@ -2,15 +2,16 @@
 
 > 本题复用 `lab: race`，只覆盖 Web 初始访问与 Web 服务端执行。Linux SSH / FIFO / TOCTOU 完整提权链见同 Lab 的 [Race 综合题解](../race/writeup.md)。
 
-## 1. 侦察与 Web 服务发现
+## 1. 访问公开 Web 入口
 
-先枚举开放端口和服务：
+本题的 HTTP 入口已在 Challenge 中给出，直接访问目标首页即可，不需要先扫描端口。
 
 ```bash
-nmap -sC -sV -p- "$TARGET"
+TARGET="<靶机IP>"
+curl -i "http://$TARGET/"
 ```
 
-访问网站首页，检查公开页面、跳转、Cookie 和站点目录。对 Web 根目录进行常规内容发现，留意独立的系统信息页面。
+检查公开页面、跳转、Cookie 和站点目录。对 Web 根目录进行常规内容发现，留意独立的系统信息页面。
 
 ## 2. phpSysInfo 进程列表信息泄露
 
