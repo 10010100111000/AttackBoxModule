@@ -1,0 +1,6 @@
+<%- include('partials/header', {title,user}) %>
+<div class="page-title"><div><p class="eyebrow">OVERVIEW</p><h1>你好，<%= user.display_name %></h1><p class="muted">这里汇总你所在团队的项目和最新通知。</p></div><span class="role-pill"><%= user.role %></span></div>
+<section class="grid two">
+<article class="card"><h2>我的项目</h2><% projects.forEach(p => { %><div class="list-row"><div><strong><a href="/projects/<%= p.id %>"><%= p.name %></a></strong><p class="muted"><%= p.team_name %> · <%= p.status %></p></div><span>→</span></div><% }) %><a class="text-link" href="/projects">查看全部项目</a></article>
+<article class="card"><h2>通知</h2><% if (!notifications.length) { %><p class="muted">暂时没有新通知。</p><% } %><% notifications.forEach(n => { %><div class="list-row"><div><strong><%= n.title %></strong><p class="muted"><%= n.body %></p></div></div><% }) %></article>
+</section><%- include('partials/footer') %>

@@ -1,0 +1,11 @@
+<%- include('partials/header', {title,user}) %>
+<section class="auth-card"><p class="eyebrow">EMPLOYEE ACCESS</p><h1>登录工作空间</h1><p class="muted">使用你的内部账号继续工作。</p>
+<% if (error) { %><div class="alert"><%= error %></div><% } %>
+<form method="post" action="/login" class="form">
+<label>用户名<input name="username" autocomplete="username" required></label>
+<label>密码<input name="password" type="password" autocomplete="current-password" required></label>
+<button class="button primary" type="submit">登录</button>
+</form><p class="small muted">需要帮助？<a href="/reset-password">恢复账号</a></p>
+<div class="demo-box"><strong>教学账号</strong><br>员工：alex / Alex-Employee-26!<br>经理：morgan / Morgan-Project-26!<br>管理员：admin / HeaderLab-Admin-26!</div>
+</section>
+<%- include('partials/footer') %>

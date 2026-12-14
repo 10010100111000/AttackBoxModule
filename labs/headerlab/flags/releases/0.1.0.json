@@ -1,0 +1,7 @@
+{
+  "version": "0.1.0",
+  "lab": "headerlab",
+  "flags": {
+    "cors_origin": "TTP{headerlab_cors_origin_0_1_0}"
+  }
+}
