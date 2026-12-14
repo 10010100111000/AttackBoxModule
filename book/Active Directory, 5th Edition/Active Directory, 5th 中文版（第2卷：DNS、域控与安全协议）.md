@@ -2153,7 +2153,7 @@ MS-PAC 的 `PAC_SIGNATURE_DATA.SignatureType` 定义了以下校验算法标识�
 | `HMAC_SHA1_96_AES128` | `0x0000000F` | 12 字节 |
 | `HMAC_SHA1_96_AES256` | `0x00000010` | 12 字节 |
 
-KDC Signature 的校验算法选择取决于 KDC 支持的算法：支持 RC4-HMAC 时使用 HMAC-MD5；否则在支持 AES256 时使用 HMAC-SHA1-96-AES256；否则在支持 AES128 时使用 HMAC-SHA1-96-AES128；若没有可用算法，校验操作失败。这里的 `SignatureType` 是 PAC 签名算法标识，不是 Kerberos 票据的加密类型，也不是外层 `PAC_INFO_BUFFER.ulType`。即使数值相同，也属于不同字段和编号空间。
+KDC Signature 的校验算法选择取决于 KDC 支持的算法：支持 RC4-HMAC 时使用 HMAC-MD5；否则在支持 AES256 时使用 HMAC-SHA1-96-AES256；否则在支持 AES128 时使用 HMAC-SHA1-96-AES128；若没有可用算法，校验操作失败。这里的 `SignatureType` 是 PAC 签名算法标识，不是 Kerberos 票据的加密类型，也不是外层 `PAC_INFO_BUFFER.ulType`。即使数值相同，也属于不同字段和编号空间。 当前 MS-PAC 的 `PAC_SIGNATURE_DATA.SignatureType` 表只定义上述三种校验类型；即使 KILE 支持 AES-SHA2 票据加密类型，也不能据此推断 PAC 签名自动采用 AES-SHA2 校验类型。票据加密 Etype 与 PAC 签名算法必须分别核对。
 
 **Ticket Signature** 不覆盖 PAC 本身。KDC 先构造最终票据，将 PAC 授权数据替换为一个零字节，再对编码后的 `EncTicketPart` 计算 keyed hash。它用于检测票据中除 PAC 外的内容是否被非 KDC 主体修改。由于该签名使用 `krbtgt` 密钥，普通应用服务不能仅凭自己的服务密钥验证它。按照 MS-PAC 规范，Ticket Signature 应包含在未使用 `krbtgt` 账户密钥或信任账户密钥加密的票据中；这也是它主要出现在服务票据中的原因。
 
@@ -2581,7 +2581,7 @@ Referral TGT 的服务主体通常形如 `krbtgt/TARGET.REALM`。票据的客户
 
 这是跨域授权中非常重要的一步。用户可能属于账户域中的全局组，而目标文件服务器通过资源域的域本地组授予访问权限。账户域 KDC 并不知道目标资源域中所有适用的域本地组成员关系，因此这些信息需要在目标服务票据签发阶段由资源域 KDC 处理。
 
-对于 TGS 请求签发的每张服务票据，除跨 Realm TGT 外，MS-KILE 要求 KDC 必须在 PAC 中填充用户在资源域的 Domain Local Group 成员关系。使用 Active Directory 作为账户数据库时，KDC 必须调用 `GetResourceDomainInfo`，以用户 SID、账户域 `GroupIds` 中的组 SID，以及 `ExtraSids` 中来自其他域的组 SID 为输入，查询目标资源域中与这些主体相关的域本地组。
+对于 TGS 请求签发的每张服务票据，除跨 Realm TGT 外，MS-KILE 要求 KDC 必须在 PAC 中填充用户在资源域的 Domain Local Group 成员关系。使用 Active Directory 作为账户数据库时，KDC 必须调用 `GetResourceDomainInfo`，以用户 SID、账户域 `GroupIds` 中的组 SID，以及 `ExtraSids` 中来自其他域的组 SID 为输入，查询目标资源域中与这些主体相关的域本地组。 查询完成后，KDC 必须将 TGT PAC 中已经填充的字段复制到新 PAC，再把返回的资源域组成员关系追加到相应字段。新加入的资源组记录，其 `Attributes` 按规范将 A、B、C、E 位设为 1，其余位清零。
 
 例如：
 
