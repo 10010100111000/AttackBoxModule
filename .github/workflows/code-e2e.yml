@@ -8,7 +8,7 @@ on:
       - "challenges/code-night-shift/**"
       - ".github/workflows/code-e2e.yml"
   push:
-    branches: [main]
+    branches: [main, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/code/**"
       - "challenges/code/**"
