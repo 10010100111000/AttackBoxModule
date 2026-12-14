@@ -25,7 +25,7 @@ The original Caption Portal and Go Logservice application repositories were not 
 3. Poison the shared 120-second Varnish `/firewalls` response through the unkeyed `X-Forwarded-Host` header; the internal admin browser visits the same URL and exposes its JWT.
 4. Use H2C Upgrade tunneling through HAProxy to reach the protected Logs and Download routes.
 5. Use the server-side download feature to reach Copyparty 1.8.1; CVE-2023-37474 exposes Margo's ECDSA private key.
-6. SSH as Margo, forward loopback TCP/9090, and exploit the root-owned Apache Thrift log parser to create a root-owned SUID Bash copy.
+6. SSH as Margo, forward loopback TCP/9090, and exploit the root-owned Apache Thrift log parser to create a root-owned SUID Bash copy. The Root Challenge repeats this complete path from the public portal; it does not require the player to complete another Challenge first.
 
 The internal admin browser is a TTP reconstruction of the original target-side admin visit. Web and Proxy are additional TTP checkpoint Flags stored in the portal audit record and SSH audit log; they are not original HTB flags. User and Root are the normal Linux account boundaries.
 
