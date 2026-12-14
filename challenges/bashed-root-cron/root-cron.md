@@ -1,5 +1,5 @@
 ---
-summary: 已取得 www-data 的命令执行权限。继续检查 sudo 配置、其他系统账户与定期执行的维护任务。
+summary: 从公开网站开始，独立完成 Web 执行、账户切换和定期任务审计，取得 Root Flag。
 level: medium
 lab: bashed
 ---
