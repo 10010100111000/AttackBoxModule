@@ -9,9 +9,6 @@
 ~~~bash
 $ read -r -p 'Target IP: ' TARGET_IP
 $ curl -i "http://$TARGET_IP/"
-
-~~~bash
-$ curl -i "http://$TARGET_IP/"
 ~~~
 
 首页返回 HTTP 200，页面只有简短提示：
