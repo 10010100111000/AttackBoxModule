@@ -2550,7 +2550,7 @@ Referral TGT 的服务主体通常形如 `krbtgt/TARGET.REALM`。票据的客户
 | `ResourceGroupDomainSid` | 资源域的 SID | 目标资源域 |
 | `ResourceGroupIds` | 资源域中适用于该用户的域本地组 RID 及其属性 | 资源域本地组 |
 
-`GroupIds` 中保存的是相对于 `LogonDomainId` 的组 RID，因此不能把它直接当成完整 SID。`ExtraSids` 使用完整 SID 表示额外身份，适用于账户域以外的组等情况。`ResourceGroupDomainSid` 与 `ResourceGroupIds` 则专门用于表达目标资源域中的资源组成员关系。`KERB_VALIDATION_INFO` 的 `UserFlags` 中，D 位表示 `ExtraSids` 已填充，H 位表示 `ResourceGroupIds` 已填充。
+`KERB_VALIDATION_INFO` 的 `UserFlags` 使用 `LOGON_EXTRA_SIDS` 标志表示 `ExtraSids` 中包含额外 SID，使用 `LOGON_RESOURCE_GROUPS` 标志表示 `ResourceGroupIds` 中包含资源域组成员关系。分析 PAC 时应结合这些语义标志和相应字段判断，不要只根据 `ExtraSids` 是否为空推断资源组是否存在。
 
 **资源域的 Domain Local Groups 如何进入 PAC？**
 
@@ -2604,11 +2604,13 @@ SID 筛选用于限制跨越信任边界时可以被接收方采信的 SID。它
 
 | 信任边界 | 主要处理原则 |
 | --- | --- |
-| 同一林中的普通域信任 | 域间通常通过林内信任接受适用的域 SID；不应将其与跨林筛选规则混为一谈。 |
+| 同一域内信任（WithinDomain） | 同一域中的域控制器相互信任；这不是跨域信任边界。 |
+| 同一林中的普通域信任（WithinForest） | 林内父子域和快捷信任属于同一林边界；林内域控制器相互信任，SID 筛选规则与跨林信任不同。 |
 | 隔离的林内信任（QuarantinedWithinForest） | 对来自被隔离域的 SID 采用更严格限制，仅允许协议规定的企业域控制器 SID 和受信任域对象所描述的 SID 等。 |
 | 林信任（CrossForest） | 允许来自受信任林域的适用 SID 通过，但不会允许将资源林本地的 SID 冒充为来自另一林的授权身份。 |
 | 外部域信任（External） | 允许受信任域的适用 SID 通过，同时过滤资源林本地身份及其他不符合边界规则的 SID。 |
 | 隔离的外部信任（QuarantinedExternal） | 只允许来自受信任域的 SID 通过，边界限制比普通外部信任更严格。 |
+| 特权身份管理信任（PrivilegedIdentityManagement，PIM） | 一种特殊的外部管理信任；信任方允许来自受信任 PIM 域的 PAC 携带本地林 SID，但仍会过滤 EDC SID，并要求对入站声明执行转换。它不是普通的跨林信任，不应套用普通 CrossForest 的 SID 处理结论。 |
 | 成员服务器边界（Member） | 除始终需要过滤的 SID 外，还会过滤带有本机 SID 前缀的 SID，防止远程 PAC 冒充本机身份。 |
 
 MS-PAC 进一步将 SID 分为不同处理类别：
@@ -2616,8 +2618,8 @@ MS-PAC 进一步将 SID 分为不同处理类别：
 | 类别 | 含义 |
 | --- | --- |
 | `AlwaysFilter` | 不允许通过任何信任边界的 SID。 |
-| `ForestSpecific` | 与特定林相关的特殊 SID；在规定的跨林或隔离边界中会被过滤，除非满足相应来源条件。 |
-| `EDC` | 企业域控制器 SID（`S-1-5-9`），只在规定的信任边界条件下允许通过。 |
+| `ForestSpecific` | 与特定林相关的特殊 SID；在 `QuarantinedWithinForest`、`CrossForest`、`External` 和 `QuarantinedExternal` 边界中会被过滤，除非该 SID 属于受信任来源域本身。 |
+| `EDC` | 企业域控制器 SID（`S-1-5-9`）；在 `CrossForest`、`External`、`QuarantinedExternal` 和 `PIM` 边界中被过滤，在适用的林内边界中保留。 |
 | `DomainSpecific` | 与正在处理 PAC 的本地域有关的特殊 SID；不应允许外部 PAC 冒充本地域的相应主体。 |
 | `NeverFilter` | SID Filtering 不会删除该类别的 SID；这并不表示该 SID 自动获得授权。 |
 
@@ -2638,7 +2640,7 @@ SID Filtering 主要根据 SID 的来源、类别和信任边界决定哪些 SID
 - 将账户林的声明类型映射到资源林能够识别的声明类型。
 - 根据输入声明生成资源林认可的新声明。
 
-Microsoft 的跨林声明转换文档指出，默认情况下，账户侧林允许适用的出站声明通过，而资源侧的信任林会丢弃收到的入站声明。若要让资源林使用外部声明，需要明确配置相应的转换策略。声明转换策略对象位于 Configuration 命名上下文，并通过相应链接指定适用的信任关系。
+Microsoft 的跨林声明转换规范进一步明确：如果信任关系没有关联声明转换策略，出站方向（账户林向外发送）会原样保留输入声明；入站方向（资源林接收外部声明）则会丢弃这些声明。配置了策略后，才按照策略规则执行允许、拒绝或转换。换言之，账户侧林默认允许适用的出站声明通过，而资源侧信任林默认不会采信未经过策略处理的入站声明。参见 [MS-ADTS：TransformClaimsOnTrustTraversal](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/ad56132d-3f53-494e-93c6-4899e828c7ef)。
 
 因此，SID Filtering 解决的是 SID 授权身份跨边界的问题；Claims Transformation 解决的是声明类型和值如何跨边界被认可的问题。二者都不能替代最终资源 ACL 检查。
 
@@ -2650,7 +2652,7 @@ Microsoft 的跨林声明转换文档指出，默认情况下，账户侧林允�
 
 `68b1d179-0d15-4d4f-ab71-46152e79a7bc`
 
-目标对象通常是承载服务 SPN 的计算机账户；如果服务以域用户或托管服务账户身份运行，也需要检查对应的服务账户对象。权限可以通过适用的继承 ACE 授予，但必须确认继承范围覆盖实际的目标对象。
+KDC 会针对目标服务票据所对应的 Active Directory 账户对象检查 `Allowed to Authenticate` 权限；如果 SPN 注册在计算机账户上，目标对象通常就是该计算机账户；如果 SPN 注册在域用户或托管服务账户上，则应检查实际承载该 SPN 的服务账户对象。不要把“服务运行在哪台主机上”与“SPN 注册在哪个目录对象上”混为一谈。
 
 这里要区分三种权限：
 
