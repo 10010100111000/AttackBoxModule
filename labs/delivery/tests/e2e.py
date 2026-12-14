@@ -401,7 +401,7 @@ def main():
     verify_mattermost_email(thread)
     base_phrase, ssh_password = mattermost_channel_flag(user_id, flags["web"])
     print("PASS: Web stage — Flag retrieved from the real Mattermost Internal channel")
-    root_password = ssh_stages(flags["user"], flags["root"], base_phrase)
+    root_password = ssh_stages(flags["user"], flags["root"], base_phrase, ssh_password)
     STATE.write_text(json.dumps({
         "ticket_number": ticket_number,
         "ticket_email": TICKET_EMAIL,
