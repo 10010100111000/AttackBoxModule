@@ -3183,7 +3183,7 @@ Add-KdsRootKey -EffectiveImmediately
 
 不要把删除并重新创建 KDS 根密钥当作常规故障排除手段。根密钥可能仍被域控制器缓存；如果确实需要重新创建，Microsoft 建议在所有域控制器上重启 KDC 服务，以避免继续使用旧的缓存密钥。
 
-> **2026 年更新注意**：Microsoft 在 2026 年 4 月的 Windows Server 2022 及更高版本累积更新中调整了 KDS 根密钥的内部排序方式。在存在多个根密钥、且域控制器混合运行 Windows Server 2022 及更高版本与 Windows Server 2019 及更早版本，或域控制器的 2026 年 4 月累积更新安装状态不一致时，部分 DC 可能以不同顺序选择根密钥，导致依赖相关密钥的 gMSA 在密码轮换后无法正常身份验证。只有一个 KDS 根密钥的林不会遇到该问题；所有 DC 均运行 Windows Server 2022 或更高版本的环境也不受该特定问题影响。若确认环境符合该问题条件，Microsoft 的指定缓解方法不是删除旧密钥，而是在一台 DC 上额外运行一次不带参数的 `Add-KdsRootKey`，创建第三把根密钥，并保留所有现有根密钥，以确保混合版本 DC 正确排序。执行前应先盘点根密钥、创建时间、有效时间及 DC 版本和更新状态；不要在未确认受影响时将创建第三把密钥当作通用操作。参见 [Microsoft：Troubleshoot gMSA authentication failures with multiple KDS root keys](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/gmsa-auth-failures-multiple-keys)。
+> **2026 年更新注意**：Microsoft 在 2026 年 4 月的 Windows Server 2022 及更高版本累积更新中调整了 KDS 根密钥的内部排序方式。在存在多个根密钥、且域控制器混合运行 Windows Server 2022 及更高版本与 Windows Server 2019 及更早版本，或域控制器的 2026 年 4 月累积更新安装状态不一致时，部分 DC 可能以不同顺序选择根密钥，导致依赖相关密钥的 gMSA 在密码轮换后无法正常身份验证。只有一个 KDS 根密钥的林不会遇到该问题。**适用范围需要谨慎解释**：Microsoft 故障排查文档一方面称所有 DC 均运行 Windows Server 2022 或更高版本的环境不会遇到该问题，另一方面又将 2026 年 4 月累积更新安装状态不一致列为可能受影响的情况，却没有进一步说明这项更新状态条件是否也适用于全部 DC 均为 Server 2022 及更高版本的环境。这两处表述的边界并不完全清楚，因此不能仅凭操作系统版本就排除风险；存在多个根密钥时，应同时核对每台 DC 的版本、更新状态、根密钥创建时间和有效时间，并检查实际选择顺序。若确认环境符合该问题条件，Microsoft 的指定缓解方法不是删除旧密钥，而是在一台 DC 上额外运行一次不带参数的 `Add-KdsRootKey`，创建第三把根密钥，并保留所有现有根密钥，以确保混合版本 DC 正确排序。不要在未确认受影响时将创建第三把密钥当作通用操作。参见 [Microsoft：Troubleshoot gMSA authentication failures with multiple KDS root keys](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/gmsa-auth-failures-multiple-keys)。
 
 ![gMSA KDS 根密钥与托管密码生命周期](./image/diagrams/gmsa-password-lifecycle.svg)
 
