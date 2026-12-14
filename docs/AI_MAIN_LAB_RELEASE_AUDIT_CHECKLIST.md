@@ -49,12 +49,12 @@
 - [~] `cap` — 公开路径 PCAP IDOR→FTP 凭据→SSH→Python cap_setuid 与真实实现一致；已补两题 IP:80 入口并明确 Setuid 题从新实例独立走完整链；CI E2E 是网络侧真实完整链，当前分支待复验。
 - [ ] `caption` — `labs/caption/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [~] `cat` — 公开路径与 PHP/XSS/SQLite/SSH/Gitea 1.22.0 CVE-2024-6886 实现一致；两题初始入口为 IP:80，已修正 README 的 hosts 强制要求为可选别名，并增加 CI 直接 IP 检查；完整链 E2E 已存在，当前分支待复验。
-- [ ] `chemistry` — `labs/chemistry/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [~] `chemistry` — CIF Analyzer TCP/5000 入口与真实 pymatgen/aiohttp 组件一致；Linux Root 题原先接续 Web 题，已改为全新实例从 CIF Analyzer 独立完成 User→Root。完整 E2E 已从 HTTP 上传走到 root SSH，待分支 CI 复验。
 - [ ] `code` — `labs/code/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `codeparttwo` — `labs/codeparttwo/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [ ] `codify` — `labs/codify/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [!] `codify` — 已修正 Root 题从 IP:80 独立起步并拆为 Root-only；新增连续 Web→Hashcat→SSH→sudo backup→进程参数恢复 root 凭据→Root E2E。但旧 CI 只分段使用已知凭据，现有连续 E2E 尚未在 CI 执行，且进程 argv 观察存在时序风险，复验通过前阻断上线。
 - [ ] `conversor` — `labs/conversor/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [ ] `cronos` — `labs/cronos/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [~] `cronos` — 真实 DNS/Apache/PHP/MariaDB/cron 链与公开 Writeup 一致；四道专项题均已补全从目标 IP 独立起步的 DNS/HTTP 发现路径，Root 不再要求预先取得 Web 权限。完整 DNS→SQLi→www-data→root cron E2E 已存在，待分支 CI 复验。
 - [~] `crossfit` — 已对照 0xdf/JustAhmed/zweilosec 公共路径；三道题已改为 IP:80 初始入口、Web/User/Root 各自只提交对应 Flag，User/Root 不再依赖上一题；E2E 已改为默认虚拟主机直达，历史完整链 Run 通过，但本分支修改需 CI 复验。
 - [ ] `cursed-stale-policy` — `labs/cursed-stale-policy/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `delivery` — `labs/delivery/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -770,6 +770,42 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - Quiz：Cat Contest 仅 Web Flag；Cat integrated 对应 Web/User/Root 三个独立 Flag，答案与 versioned release Manifest 同步。
 - E2E：`labs/cat/tests/attack.py` 以外部 attacker 从注册、投稿、管理员 XSS、SQLite 文件写入、Rosa/Axel SSH、Apache 日志、sendmail、Gitea 存储型 XSS 一直走到 root；workflow 在单一目标容器中验证全部 Flag。该链使用真实服务和浏览器行为，不直接读取目标文件。已在 workflow 增加直接访问 `127.0.0.1:8080` 的 public vhost 检查，验证 IP Host 路径。
 - 判定：正文 / 入口 / 独立起步 FIXED；完整链已有充分 E2E 设计，等待本分支 PR CI 复验。
+
+
+## Chemistry 审查记录（2026-12-14）
+
+- Lab / Challenge：`chemistry`；CIF Analyzer（Web/User）、Monitoring Dashboard（Linux User/Root）。
+- 公开 Writeups：0xdf https://0xdf.gitlab.io/2025/03/08/htb-chemistry.html；wangw115 https://wangw115.github.io/2025/01/07/HTB-Chemistry/；pymatgen GHSA https://github.com/advisories/GHSA-vgv8-5cpj-qj2f；aiohttp GHSA https://github.com/advisories/GHSA-5h86-8mv2-jq9f。
+- 公开路径：HTTP 5000 CIF Analyzer → 上传并查看恶意 CIF → 真实 pymatgen CVE-2024-23346（JonesFaithfulTransformation 解析路径）RCE as app → 读取 SQLite user hash → 离线恢复 rosa 密码 → SSH rosa/User Flag → SSH local forward 到 loopback aiohttp monitor → CVE-2024-23334 静态路径遍历读取 root SSH key → SSH root/Root Flag。
+- 实现证据：Dockerfile 使用 Python 3.9.5、pymatgen 2023.12.18（漏洞影响版本）、aiohttp 3.9.1；monitor 只监听 loopback 8080；iptables 对 app UID 1001 阻断访问；真实 SQLite 和 OpenSSH；Root Flag 仅 root 可读。
+- 入口：Web Challenge 明确 `http://靶机IP:5000/`，与 Flask 实际监听端口一致。Root Challenge 同样从新实例 5000 开始，已移除“接续应用阶段”的前置依赖描述。
+- Quiz：Web Challenge 提交 User Flag；Root Challenge 含 User + Root 两阶段，分别与 release Manifest 对应。Root Challenge 仍保留 User 阶段 Flag 作为该综合挑战第一阶段，不依赖前一道 Challenge 的状态。
+- E2E：`labs/chemistry/tests/e2e.py` 从普通注册/登录和正常 CIF 上传开始，再提交恶意 CIF、通过 HTTP callback 获取 live SQLite 数据库、离线恢复 rosa 密码、SSH 取 User Flag、SSH 隧道到 monitor、路径遍历取得 root 私钥并 SSH root 取 Root Flag。没有直接 docker exec 读 Flag。
+- 判定：正文独立起步 FIXED；E2E 完整，待当前分支 PR CI 复验。
+
+## Cronos 审查记录（2026-12-14）
+
+- Lab / Challenge：`cronos`；综合 Cronos + DNS Discovery、Admin Access、Net Tool、Cron Audit 四道专项题。
+- 公开 Writeups：0xdf https://0xdf.gitlab.io/2020/04/14/htb-cronos.html；David Hamann https://davidhamann.de/2020/02/02/htb-writeup-cronos/。
+- 公开路径：目标 IP → BIND9 TCP/UDP 53 区域传输/PTR → 发现 `admin.cronos.test` → Apache PHP 登录页面 → 真实 mysqli SQL 注入绕过 → Net Tool ping/traceroute 命令注入为 www-data → root cron 每分钟运行真实 Laravel Artisan，www-data 可写 artisan → Root。
+- 实现证据：真实 BIND9 动态 zone、Apache 三个虚拟主机、MariaDB/mysqli、PHP shell execution、Laravel 13 + artisan、root cron；README 明确原题 Laravel 精确版本未知，使用 Laravel 13 作为真实兼容实现，不冒充原版本。
+- Challenge 原问题：Cron Audit 题面明确“已经取得 Linux Web 服务账户权限”，属于前置依赖；Admin Access / Net Tool 也默认已经发现内部管理站点或运维页。已全部改为从新实例目标 IP 的 DNS TCP/UDP 53 + HTTP TCP/80 开始，独立完成所需的 DNS/虚拟主机发现；Root 题不再依赖前一题。
+- Quiz：四枚 Flag 与 0.1.0 Manifest、seed 和五份 Challenge answer 的生成映射一致。DNS Flag 在真实 BIND TXT 记录，SQL Flag 在真实 MariaDB notice row，User Flag 在 /home/noulis/user.txt，Root Flag 在 /root/root.txt。
+- E2E：`labs/cronos/tests/attacker.py` 从 DNS PTR/AXFR 开始，访问真实 Laravel/admin vhost、SQLi 取得 SQL Flag、正常 ping/traceroute、命令注入取得 User Flag、篡改 artisan 等待真实 root cron 写出 Root Flag，并验证 logout。没有 docker exec 读取目标 Flag。
+- 判定：Challenge 独立起步 FIXED；完整链 E2E 有效，待本分支 PR CI 复验。
+
+## Codify 审查记录（2026-12-14）
+
+- Lab / Challenge：`codify`；在线代码实验（Web/User）、备份任务（Root）。
+- 公开资料：0xdf https://0xdf.gitlab.io/2024/04/06/htb-codify.html；vm2 官方 GHSA https://github.com/patriksimek/vm2/security/advisories/GHSA-ch3r-j5x3-6q2m（CVE-2023-30547）。
+- 公开路径：HTTP 80 Playground → vm2 3.9.16 真实 CVE-2023-30547 sandbox escape as svc → 读取未运行 Contact SQLite / bcrypt hash → Hashcat mode 3200 恢复 Joshua SSH 密码 → SSH User → sudo mysql-backup.sh 的 Bash glob comparison 绕过 → 观察 mysql/mysqldump 进程参数中的 -p 数据库密码 → 该密码复用于 root → Root。
+- 实现证据：Apache 80 default vhost、Express 3000、真实上游 vm2 3.9.16；未运行的 Contact SQLite 文件；真实 OpenSSH、MariaDB、sudo backup script；版本化 credential manifest。README 明确原题 Contact 不运行，未伪造对外服务。
+- 入口：Web Challenge 仅写 HTTP/80；Root Challenge 原来要求“已经取得普通用户权限”，现已改为从新实例 `http://<靶机IP>:80/` 起步并独立完成 Web/User 再到 Root。
+- Quiz：Web Challenge 仅 User Flag；Root Challenge 已移除重复 User Flag，只提交 Root Flag。生成器映射已同步为 Web/User、Root/Root。
+- E2E 原问题：`codify-e2e.yml` 之前先跑 user_stage.py，再由 root_stage.py 用 credential manifest 中已知的 Joshua/root 密码验证 sudo；没有从同一个公开入口连续完成整个链，也没有通过玩家可见的进程参数恢复 Root 凭据。
+- 修复：新增 `labs/codify/tests/full_chain.py`，连续执行真实 vm2 PoC、SQLite hash 提取、Hashcat、使用 Hashcat 实际输出 SSH 登录、User Flag、sudo backup、从 /proc cmdline 观察 mysql/mysqldump 的 -p 参数、再用恢复出的密码 su root 并取得 Root Flag；workflow 改为执行此完整链。
+- 风险：进程参数窗口短，监控循环需要 CI 真实运行验证稳定性；目前仅有代码检查，尚未在本分支 CI 复验。
+- 判定：题面/入口/Quiz FIXED；连续 E2E 待 CI，当前 BLOCK 上线直到验证过程稳定、没有使用已知凭据替代恢复步骤。
 
 ## 完成条件
 
