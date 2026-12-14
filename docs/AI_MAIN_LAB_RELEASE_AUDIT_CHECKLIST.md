@@ -75,7 +75,7 @@
 - [ ] `guardian` — `labs/guardian/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `hacknet` — `labs/hacknet/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `health` — `labs/health/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [~] `horizontall` — Web→Strapi reset/RCE→SSH User→SSH 隧道→Laravel 内部服务均已通过；Root PHAR 转换仍 HTTP 500，Ignition 报 `convert.quoted-printable-decode: invalid byte sequence`。日志保留及诊断已确认 Laravel 日志 37,340 bytes、无非打印字节；新增 QP 格式扫描发现 1 个不合法 `=` 序列，附近上下文为 `P=00D=009=00w=0...`。当前可确认问题是日志中存在不符合 quoted-printable 编码规则的序列，尚未确认该序列来自哪个请求/日志写入阶段，也未完成真实 PHAR 反序列化、UID 0 与 Root Flag 回读。CI #49267836966 仍在 Root 阶段失败，不能判定完整 E2E 通过。
+- [~] `horizontall` — Web→Strapi reset/RCE→SSH User→SSH 隧道→Laravel 内部服务均已通过；Root PHAR 转换曾因 `convert.quoted-printable-decode: invalid byte sequence` 失败。日志扫描确认只有一个非法 `=` 序列，来源是 Ignition 异常记录中的长 `viewFile` 参数被截断到前 15 字符，导致 QP 编码序列从中间断开。已对照公开 CVE-2021-3129 复现资料，修正固定版本 PoC：在编码 PHAR payload 前加入 16 个 ASCII `A`，使被截断的异常上下文不再截断 `=XX` 序列；转换失败时保留日志，转换成功才清理。新 CI 尚待验证 PHAR 生成、反序列化、UID 0 和 Root Flag 回读，不能提前标记通过。
 - [ ] `htb-headless` — `labs/htb-headless/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `imagery` — `labs/imagery/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `inject` — `labs/inject/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
