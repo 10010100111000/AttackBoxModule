@@ -68,7 +68,7 @@
 - [~] `expressway` — 已对照 0xdf 与多份公开 Writeup。两道题均从目标 IP 开始，无虚构 Web/HTTP 入口；User 只提交 User Flag，Root-only Challenge 从全新网络入口重做 IKE/SSH 凭据链，只提交 Root Flag。Quiz 不含额外知识题。历史玩家 E2E #49240415880 验证 IKEv1 Aggressive Mode 捕获、Hashcat 离线恢复、SSH User、TFTP/Squid 线索、两套 sudo 的 CVE-2025-32462 及 sudo 1.9.17 的 CVE-2025-32463 Root 路径，两条 Root 路径均读取同一 Root Flag。发现 README 已明确无需攻击机 hosts，但母稿 Writeup 原先仍要求映射 `expressway.trytopwn.test`；已修正为直接使用 IP，并解释主机名仅是 IKE/策略线索。当前分支写作修正后等待 CI 复验；Lab 仍未收录 catalog，未做正式发布。
 - [x] `facts` — 已对照 Camaleon CMS 2.9.0、MinIO S3、OpenSSH trivia 和 Facter 4.10.0 真实实现与 CVE-2025-2304 路径。三枚 Flag 分别对应 CMS S3 Secret、User 文件、Root 文件；Quiz 中 role、S3、internal bucket、trivia、other 权限、sudo Facter 与 custom facts 均可在相应阶段观察。发现 README 明确 CMS 默认 VHost 可直接 IP:80 访问且无需 hosts，但 AccountReview/QuietLedger 题面和母稿 Writeup 原先要求 `facts.trytopwn.test`；已统一为 HTTP IP:80，QuietLedger 改为全新实例独立起步，母稿同步更正。当前分支 CI #49277161033 通过：真实 Camaleon 注册/登录与角色 Mass Assignment、普通用户被拒绝读取文件系统设置、MinIO Bucket 与加密 SSH key、ssh2john/John 离线恢复、OpenSSH trivia/User Flag、sudo Facter custom fact/root Flag 全部通过。
 - [~] `forge` — 已对照公开 HTB Forge Writeup 与真实 Flask URL importer/redirect SSRF、localhost-only admin portal、urllib FTP handler、vsftpd chroot、OpenSSH 和 Python pdb root helper。五份 Challenge 均从全新实例 HTTP IP:80 开始；FTP/SSH/Root 专项独立重做前置路径，不依赖其他 Challenge 会话或 Flag；Integrated 题也不要求先完成其他专项。CI #49277740993 完整验证四枚 Flag：真实 redirect SSRF 进入内部门户、urllib FTP 读取 FTP Flag/SSH key、OpenSSH User Flag、sudo remote-manage 异常进入 root pdb 并取得 Root Flag。**正式 release 尚未执行**：当前答案是生成器占位值，尚无不可变 release Manifest；需在内容验收后单独 dispatch `forge-release.yml` 生成并提交固定 Flags/答案、发布 GHCR。
-- [ ] `forgot` — `labs/forgot/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [x] `forgot` — 已对照 0xdf https://0xdf.gitlab.io/2023/03/04/htb-forgot.html 与独立源代码分析 https://github.com/0xh7ml/htb-wiki/blob/38e5d0d0abc6bf85a52586b4221219b0e4b4eb2b/raw/htb-forgot.md；PR #263/#354 已合并 main，Web-only Challenge 与累计 Web/User/Root Challenge 均已落地，主分支 GHCR 镜像已发布。入口域名 `forgot.trytopwn.test` 与 Host 依赖一致，两道 Challenge 均有独立初始入口及 hosts 映射说明。Web Quiz 五题依次对应 Host、后台重置链接访问行为、`/static`、Web Cache Deception、管理员内部备注 Flag；Root Challenge 三枚 Flag 顺序为 Web/User/Root。删除误导性 `Password Cracking` 标签，修正 Web Cache Deception 分类和 User Hint。原 E2E 的固定初始密码绕过了 Host Header 恢复链，已改为随机未知初始密码，并要求 Host Header callback 先重置账户，再用新密码进入同一玩家会话；同时断言固定旧密码不能登录、User Flag 精确匹配 Manifest。Full CI #286 https://github.com/10010100111000/AttackBoxModule/actions/runs/49418891325 与 Fast checks #221 https://github.com/10010100111000/AttackBoxModule/actions/runs/49418891264 全绿：三枚精确 Flag、真实 Varnish/SSH/TensorFlow 链、2.6.4 负向对照、重启持久性均通过。目标镜像 614,382,431 bytes，稳态 430.4 MiB，262 PIDs。修正 machine/web curriculum 的合并状态、E2E 证据、inventory 行及失效 research-plan 链接。审查分支改动尚未合并/发布；主分支 GHCR 仍是 PR #354 发布的旧版本。
 - [ ] `funnel` — `labs/funnel/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `gavel` — `labs/gavel/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `goodgames` — `labs/goodgames/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -693,6 +693,18 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - 工程修订：`source-lock.json` 原先称 CI 不应包含 full-chain attacker worker，与实际 `.github/workflows/environment-e2e.yml` 矛盾；现已改为记录当前网络型 E2E 验收要求。没有改变靶机漏洞链。
 - 限制：README 对 Laravel/UniSharp 的精确上游 patch 版本仍保留“未完全确认”的说明；此 Lab 是真实组件与漏洞路径的独立重建，不宣称逐字节复刻原 HTB 镜像。
 - 判定：两份 Challenge 的入口、阶段定位、Quiz、Hint 和真实利用路径一致；完整 E2E 有效，PASS。
+
+## Forgot 审查记录（2026-12-15）
+
+- Lab / Challenge：`forgot`；`Helpdesk Review`（Web-only，Web Flag 后结束）与 `System Review`（从全新实例重新完成 Web → SSH User → Root）。
+- 公开依据：0xdf https://0xdf.gitlab.io/2023/03/04/htb-forgot.html；独立分析 https://github.com/0xh7ml/htb-wiki/blob/38e5d0d0abc6bf85a52586b4221219b0e4b4eb2b/raw/htb-forgot.md。原自定义 Flask 源码未完整公开，重建边界记录在 `labs/forgot/README.md` 和 `labs/forgot/SOURCE-LOCK.md`。
+- 入口：两道 Challenge 都从 `http://forgot.trytopwn.test/` 起步，并明确要求将靶机 IP 映射到该域名。Host 映射是密码重置链接由 Host 生成、管理员 bot 校验 Helpdesk host 的真实前置条件，不是多余要求。
+- 真实路径：随机未知初始密码 → Host Header 密码重置链接指向玩家可接收的私有回调 → 后台 reset-link visitor 请求该链接 → 玩家使用捕获的 Token 重置账户 → 同一会话登录 → 提交管理员审阅 → Varnish 缓存动态管理员 wildcard 页面并泄露管理员 session → 管理员工单内部备注 Web Flag 与 Diego SSH 凭据 → SSH User Flag → sudo 允许的 ML review script → TensorFlow 2.6.3 unsafe expression parser → Root Flag。
+- Quiz / Hint：Web 五题覆盖 Host 请求头、后台访问重置链接的可观察行为、Varnish `/static` 路径、Web Cache Deception 类型和管理员内部备注 Flag；第二题不再要求猜测代码中的内部组件名称。Root Challenge 三枚 Flag 按 Web/User/Root 顺序，并补齐独立初始访问域名/hosts 指引。删除不适用的 Password Cracking 标签；User Hint 指向管理员工单中的基础设施凭据；Root Hint 指向 sudo 与输入解析边界。
+- E2E 缺陷与修复：原 E2E 先用固定 `not-known-to-player` 密码登录，再在 Root 阶段之后单独测试 Host reset callback，未证明 reset 是玩家登录的前置步骤。现在 `init_db.py` 使用 `os.urandom(32).hex()` 生成未知初始密码；E2E 先捕获 Host Header reset callback、重置密码，再用该新密码登录。固定旧占位密码负向检查、同一玩家会话、管理员缓存泄露、Web Flag、SSH User Flag 精确比较、Root Flag 精确输出和 Manifest 对照均纳入连续路径。
+- CI：Full target acceptance #286 https://github.com/10010100111000/AttackBoxModule/actions/runs/49418891325 全绿；Fast checks #221 https://github.com/10010100111000/AttackBoxModule/actions/runs/49418891264 全绿。TensorFlow 2.6.4 patched-source negative control、服务/数据库重启持久性也通过。修复 full/fast workflows 并发组冲突，避免同一分支 push 时两个工作流互相取消。
+- Catalog / 发布：PR #263 与 PR #354 已合并 main；主分支 GHCR tag `forgot-latest` 与 `forgot-sha-20afce0cd486` 指向 digest `sha256:1bf2421e136ae38664c60fa249e82cfbf4c1deb62ca32b1b929977a8a9440e1b`。machine-research、web-curriculum、候选清单和 E2E inventory 的状态/证据已同步；失效的 HTB_FORGOT_RESEARCH.md 引用改为实际存在的 SOURCE-LOCK。
+- 判定：Challenge 入口、阶段边界、Quiz、Hint 与真实实现一致；完整三 Flag 玩家链 PASS。审查分支的随机密码与 CI 修复尚未合并，也未重新发布 GHCR；不把审查分支的结果冒充为当前 main 镜像行为。
 
 ## Ledger 审查记录（2026-12-14）
 
