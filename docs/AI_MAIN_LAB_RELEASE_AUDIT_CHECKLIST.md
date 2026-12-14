@@ -114,6 +114,23 @@
 - [ ] `yummy` — `labs/yummy/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `zipping` — `labs/zipping/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 
+
+
+## 优先审查队列（先处理已有明确缺口，避免重复审查已通过项目）
+
+以下顺序来自 main 当前 catalog 与实际 labs 树，不代表自动判定失败；先读取已有 Run、报告和提交证据，再只补齐缺失验证：
+
+1. [ ] `dog` — 现有记录为分阶段 E2E；确认玩家可否从公开入口连续完成 Web → User → Root，尤其 CMS 凭据恢复到真实 SSH/Root 是否一条可复现链。
+2. [ ] `era` — 现有记录为分段验证；确认各 Challenge 的独立入口与完整玩家利用链，重点核对 HTTP 文件预览、SSH 身份和 Root cron 阶段是否按题面连贯。
+3. [ ] `horizontall` — 当前记录明确缺少 Strapi 密码重置正向利用、插件安装 RCE 和 Ignition PHAR 到 Root 的独立玩家链；属于明确上线阻断候选。
+4. [ ] `ledger` — 已有三道独立 Challenge 的专项 HTTP E2E；核对最新 main 的三份正文/Quiz 与真实 Flask 业务路径，确认各自新账号独立起步。
+5. [ ] `strutted` — 现有记录只有独立阶段验收，没有连续 Web RCE → 凭据发现 → SSH → sudo tcpdump Root 完整链；需要真实玩家 E2E。
+6. [ ] `underpass` — 现有记录验证 SNMP/SSH/Mosh 阶段和 daloRADIUS 部分 CRUD，但尚未验证从初始 SNMP 枚举到凭据恢复的完整路径；检查三道 Challenge 与正文入口。
+7. [ ] `crossfit` — 当前 main 有 Dockerfile，但 catalog（2026-12-12）未收录；核实原始公开 Writeup、所有 Challenge、Quiz 和 E2E。
+8. [ ] `expressway` — 当前 main 有 Dockerfile，但 catalog（2026-12-12）未收录；核实 VPN/网络服务入口、Challenge、Quiz 与真实利用 E2E。
+
+随后按历史 E2E 证据与文件变化审查其余 Lab：若证据提交以来 Docker、Challenge、Flag、入口或测试未变，复用已有结论并记录 SHA；若任何相关文件变化，针对变化重新审查。不得因为 catalog 写着 `full_chain_ci` 就跳过 Quiz/Hint/入口与公开 Writeup 对照。
+
 ## Challenge 文件清单
 
 当前发现 210 份非 Writeup 的 Markdown 候选玩家内容。README.md 也保留在清单内，因为部分模块以 README 承载实际玩家任务；只排除明确命名为 `writeup.md` 的文件。逐份核验正文与 Quiz；先确认 front matter 的 `lab:` 映射，再关联相应 Docker 实现。
