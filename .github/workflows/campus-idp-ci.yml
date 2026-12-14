@@ -30,8 +30,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22.24.0
-          cache: npm
-          cache-dependency-path: labs/campus-idp/package-lock.json
 
       - name: Resolve and verify dependency lock
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
