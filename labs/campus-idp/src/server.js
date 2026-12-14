@@ -6,7 +6,7 @@ import serve from 'koa-static';
 import { resolve } from 'node:path';
 import { createHash, randomBytes } from 'node:crypto';
 import { db, findAccountByUsername, findPasswordCredential, writeAudit } from './db.js';
-import { clearLoginFailures, isLoginRateLimited, recordLoginFailure, verifyPassword } from './password.js';
+import { clearLoginFailures, DUMMY_PASSWORD_HASH, isLoginRateLimited, recordLoginFailure, verifyPassword } from './password.js';
 import { issuer, provider } from './provider.js';
 
 const app = new Koa();
@@ -132,7 +132,7 @@ async function renderConsent(ctx, details) {
     <input type="hidden" name="_csrf" value="${csrf}">
     <button type="submit">同意并继续</button>
   </form>
-  <a class="cancel-link" href="/interaction/${encodeURIComponent(uid)}/abort">拒绝本次授权</a>
+  <form method="post" action="/interaction/${encodeURIComponent(uid)}/abort" class="cancel-form"><input type="hidden" name="_csrf" value="${csrf}"><button type="submit" class="secondary-button">拒绝本次授权</button></form>
 </section>`);
 }
 
@@ -170,7 +170,8 @@ router.post('/interaction/:uid/login', bodyParser({
 
   const account = findAccountByUsername(username);
   const credential = account?.status === 'active' ? findPasswordCredential(account.id) : null;
-  const valid = Boolean(credential && verifyPassword(password, credential.secret_hash));
+  const passwordMatches = verifyPassword(password, credential?.secret_hash || DUMMY_PASSWORD_HASH);
+  const valid = Boolean(account && account.status === 'active' && credential && passwordMatches);
 
   if (!valid) {
     recordLoginFailure(username, ipAddress);
@@ -231,9 +232,11 @@ router.post('/interaction/:uid/confirm', bodyParser({
   });
 });
 
-router.get('/interaction/:uid/abort', async (ctx) => {
+router.post('/interaction/:uid/abort', bodyParser({ enableTypes: ['form'], formLimit: '16kb' }), async (ctx) => {
   const details = await provider.interactionDetails(ctx.req, ctx.res);
   if (details.prompt.name !== 'consent') ctx.throw(400, '当前交互不是授权请求');
+  assertSameOrigin(ctx);
+  if (!consumeInteractionCsrf(ctx.params.uid, ctx.request.body?._csrf)) ctx.throw(403, '页面已过期，请重新发起授权');
   const result = { error: 'access_denied', error_description: '用户拒绝本次授权' };
   return provider.interactionFinished(ctx.req, ctx.res, result, {
     mergeWithLastSubmission: false,
