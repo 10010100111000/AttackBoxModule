@@ -8,13 +8,7 @@
 
 ## 1. 发现博客应用
 
-扫描目标主机：
-
-~~~bash
-$ nmap -sC -sV -oN my-image.nmap <TARGET_IP>
-~~~
-
-访问 HTTP 首页并查看源码：
+本题的 HTTP 入口已在 Challenge 中给出，直接访问公开首页即可，不需要先扫描端口。
 
 ~~~bash
 $ curl -i http://<TARGET_IP>/
@@ -36,7 +30,7 @@ Release date: 2014-04-01
 
 ~~~bash
 $ TARGET_IP='<TARGET_IP>'
-$ printf '%s nibbles.trytopwn.test\n' "$TARGET_IP" | sudo tee -a /etc/hosts
+$ printf '%s nibbles.trytopwn.test\\n' "$TARGET_IP" | sudo tee -a /etc/hosts
 ~~~
 
 ## 2. 找到后台账户与登录线索
