@@ -25,5 +25,5 @@ prompt: |
   提交文件传输服务部署资料中的完整 FTP Flag。
 answer: "TTP{37ccqul6fhuaste7}"
 match: trim
-hint: 比较不同业务服务的账户使用范围。
+hint: 从备份中的账户资料恢复凭据后，检查 FTP 暴露的部署审计文件及其中的账户引用。
 ~~~
