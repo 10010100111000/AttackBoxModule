@@ -31,7 +31,7 @@ jobs:
           set -euo pipefail
           python3 scripts/generate_underpass_release.py --version 0.1.0
           git diff --exit-code -- labs/underpass/flags challenges/underpass challenges/underpass-snmp challenges/underpass-mosh
-          python3 -m py_compile scripts/generate_underpass_release.py labs/underpass/tests/check_operator.py labs/underpass/tests/check_stages.py
+          python3 -m py_compile scripts/generate_underpass_release.py labs/underpass/tests/check_operator.py labs/underpass/tests/check_stages.py labs/underpass/tests/full_chain_e2e.py
       - name: Build actual historical target
         run: |
           docker build --pull -t ttp-underpass:ci labs/underpass
@@ -74,6 +74,14 @@ jobs:
             -e TARGET_URL=http://underpass-target \
             -v "$PWD/labs/underpass/tests:/tests:ro" \
             python:3-alpine python /tests/check_operator.py
+          # One continuous, unprivileged player starts only with the target IP.
+          # SNMP metadata -> native daloRADIUS operator session -> visible MD5
+          # record -> offline dictionary -> SSH User -> real Mosh UDP Root.
+          docker run --rm --network underpass-ci --memory 256m --pids-limit 96 \
+            --entrypoint python3 \
+            -e TARGET_URL=http://underpass-target -e TARGET_HOST=underpass-target \
+            -v "$PWD/labs/underpass/flags/releases/0.1.0.json:/opt/staged-tests/manifest.json:ro" \
+            ttp-underpass-e2e-client:ci /opt/staged-tests/full_chain_e2e.py
           # Independent client starts from a known foothold for each Flag;
           # neither stage reads target files via docker exec or repeats initial recon.
           # The manifest is mounted into the throwaway client ONLY to verify
