@@ -5,6 +5,7 @@ on:
     paths:
       - 'labs/boardlight/**'
       - 'challenges/boardlight/**'
+      - 'challenges/boardlight-user/**'
       - 'challenges/boardlight-web/**'
       - 'scripts/generate_boardlight_release.py'
       - 'catalog/web-curriculum.json'
@@ -33,7 +34,7 @@ jobs:
       - name: Verify release metadata
         run: |
           python3 scripts/generate_boardlight_release.py --version 1.0.0
-          git diff --exit-code -- labs/boardlight/flags/ challenges/boardlight/ challenges/boardlight-web/
+          git diff --exit-code -- labs/boardlight/flags/ challenges/boardlight/ challenges/boardlight-user/ challenges/boardlight-web/
           bash -n labs/boardlight/scripts/entrypoint.sh
           bash -n labs/boardlight/scripts/healthcheck.sh
       - name: Regenerate and validate curriculum reports
