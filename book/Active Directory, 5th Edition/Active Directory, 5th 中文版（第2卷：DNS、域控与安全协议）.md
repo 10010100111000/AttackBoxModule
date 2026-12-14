@@ -2985,6 +2985,8 @@ RBCD 的资源端授权本身不依赖前端账户上的 `TRUSTED_TO_AUTH_FOR_DE
 > 4. 在启用强制模式前，先更新所有 DC，并等待至少一天，使此前签发的 S4U2Self 服务票据过期。不要在林或域内只更新部分 DC，否则不同 KDC 的处理差异可能造成间歇性委派失败。
 > 5. Windows Server 2008 SP2 和 Windows Server 2008 R2 SP1 的部署方式另有兼容说明，应按 KB4577252 对应版本部分处理，不能直接套用 Server 2012 及以后版本的默认行为。
 >
+> **兼容性影响**：强制检查不仅会拒绝非 `FORWARDABLE` 的证据票据，还会统一传统 KCD 与 RBCD 在协议转换方面的处理逻辑。Microsoft 特别指出，如果同一个服务一方面对某个目标使用“不带协议转换的传统 KCD”，另一方面又对另一个目标使用“带协议转换的 RBCD”，启用该保护后，协议转换限制可能同时影响这两种委派配置。部署前应盘点同一前端服务的全部委派目标和组合方式，在测试环境验证，不能只检查 RBCD 目标是否正常。
+>
 > 参见 [Microsoft KB4577252：管理 CVE-2020-16996 的 RBCD / Protected Users 保护部署](https://support.microsoft.com/en-us/servicing/os/windows-server/2020/12/kb4577252-managing-deployment-of-rbcd-protected-user-changes-for-cve-2020-16996) 和 [MS-SFU：Appendix A Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/a47e0084-d6c3-40ba-8c3c-f1eeb3d85ecf)。
 
 ###### 传统 KCD 与 RBCD 的区别
