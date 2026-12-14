@@ -75,7 +75,7 @@
 - [ ] `guardian` — `labs/guardian/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `hacknet` — `labs/hacknet/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `health` — `labs/health/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [~] `horizontall` — Web→Strapi reset/RCE→SSH User→SSH 隧道→Laravel 内部服务均已通过；Root PHAR 转换曾因 `convert.quoted-printable-decode: invalid byte sequence` 失败。日志扫描确认只有一个非法 `=` 序列，来源是 Ignition 异常记录中的长 `viewFile` 参数被截断到前 15 字符，导致 QP 编码序列从中间断开。已对照公开 CVE-2021-3129 复现资料，修正固定版本 PoC：在编码 PHAR payload 前加入 16 个 ASCII `A`，使被截断的异常上下文不再截断 `=XX` 序列；转换失败时保留日志，转换成功才清理。新 CI 尚待验证 PHAR 生成、反序列化、UID 0 和 Root Flag 回读，不能提前标记通过。
+- [x] `horizontall` — 已对照 0xfd、HHousen、IppSec 公开路径与 Strapi 3.0.0-beta.17.4、Laravel Ignition 2.5.1 真实实现。Stage One 从 HTTP IP:80 发现 API Host、Strapi reset flaw、plugin-install RCE、SSH User；Stage Two 从全新实例重走完整前置链，经 SSH 隧道访问 loopback Laravel，再完成 CVE-2021-3129 Root。发现 PHAR 转换失败来自 Ignition 异常日志把长 `viewFile` 参数截断到前 15 字符，破坏 QP 序列；已按公开复现方式在 PHAR payload 前加 16 个 ASCII `A`，转换失败保留日志。当前分支 CI #49276017685 通过，明确输出 `HORIZONTALL_CONTINUOUS_PLAYER_FULL_CHAIN=PASS`，验证真实 UID 0 与 Root Flag。
 - [ ] `htb-headless` — `labs/htb-headless/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `imagery` — `labs/imagery/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `inject` — `labs/inject/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -121,11 +121,11 @@
 以下顺序来自 main 当前 catalog 与实际 labs 树，不代表自动判定失败；先读取已有 Run、报告和提交证据，再只补齐缺失验证：
 
 1. [x] `dog` — 连续玩家 E2E 已通过 Run #49242010941。
-2. [ ] `era` — 现有记录为分段验证；确认各 Challenge 的独立入口与完整玩家利用链，重点核对 HTTP 文件预览、SSH 身份和 Root cron 阶段是否按题面连贯。
-3. [ ] `horizontall` — 当前记录明确缺少 Strapi 密码重置正向利用、插件安装 RCE 和 Ignition PHAR 到 Root 的独立玩家链；属于明确上线阻断候选。
-4. [ ] `ledger` — 已有三道独立 Challenge 的专项 HTTP E2E；核对最新 main 的三份正文/Quiz 与真实 Flask 业务路径，确认各自新账号独立起步。
-5. [ ] `strutted` — 现有记录只有独立阶段验收，没有连续 Web RCE → 凭据发现 → SSH → sudo tcpdump Root 完整链；需要真实玩家 E2E。
-6. [ ] `underpass` — 现有记录验证 SNMP/SSH/Mosh 阶段和 daloRADIUS 部分 CRUD，但尚未验证从初始 SNMP 枚举到凭据恢复的完整路径；检查三道 Challenge 与正文入口。
+2. [ ] `era` — 仍只有分段验证；需要完整新实例玩家链，尤其是文件门户身份恢复、SSH2 User 和签名监控 Root。
+3. [x] `horizontall` — 当前分支连续 Strapi → SSH → Laravel Ignition PHAR → Root 玩家 E2E 已通过 Run #49276017685。
+4. [ ] `ledger` — 已有三道独立 Challenge 的专项 HTTP E2E；继续核对最新正文/Quiz 与真实 Flask 业务路径。
+5. [x] `strutted` — 当前分支连续 Web RCE → 凭据发现 → SSH → sudo tcpdump Root 已通过 Run #49260157350 与 #49260173132。
+6. [x] `underpass` — 当前分支连续 SNMP → daloRADIUS → MD5 恢复 → SSH → Mosh Root 已通过 Run #49274115857。
 7. [ ] `crossfit` — 当前 main 有 Dockerfile，但 catalog（2026-12-12）未收录；核实原始公开 Writeup、所有 Challenge、Quiz 和 E2E。
 8. [ ] `expressway` — 当前 main 有 Dockerfile，但 catalog（2026-12-12）未收录；核实 VPN/网络服务入口、Challenge、Quiz 与真实利用 E2E。
 
@@ -338,9 +338,9 @@
 ### health-web
 - [ ] `challenges/health-web/HTTP Monitoring.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### horizontall-stage-one
-- [ ] `challenges/horizontall-stage-one/Horizontall.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/horizontall-stage-one/Horizontall.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### horizontall-stage-two
-- [ ] `challenges/horizontall-stage-two/Follow-up Assessment.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/horizontall-stage-two/Follow-up Assessment.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### htb-headless-report-review
 - [ ] `challenges/htb-headless-report-review/Report Review.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### htb-headless-syscheck
