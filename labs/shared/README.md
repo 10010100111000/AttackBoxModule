@@ -1,6 +1,6 @@
 # HTB Shared — released Lab
 
-Merged into `main` via PR #237 (`e5017890`). Versioned release 0.1.0 contains three distinct baked Flags synchronized with four cumulative/focused Challenges. Per-Challenge writeups are generated from the stage-marked Lab master via `scripts/sync_challenge_writeups.py`. The GHCR image is published.
+Merged into `main` via PR #237 (`e5017890`). Versioned release 0.1.0 contains three distinct baked Flags synchronized with four Challenge documents. The integrated Challenge covers the complete path; each focused Web, User or Root Challenge begins at the target's initial state and independently repeats the prerequisites needed for its own objective. A learner never needs a previously completed Challenge or an inherited shell/session. Per-Challenge writeups are generated from the stage-marked Lab master via `scripts/sync_challenge_writeups.py`. The GHCR image is published.
 
 ## Current acceptance
 
