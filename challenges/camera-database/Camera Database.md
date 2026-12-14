@@ -1,5 +1,4 @@
 ---
-
 category: Web Security
 tags:
   - SQLi
