@@ -25,5 +25,5 @@ prompt: |
   提交文件平台管理员业务区域中的完整 Identity Flag。
 answer: "TTP{v474xfgkr6kn7sou}"
 match: trim
-hint: 观察账户维护操作与身份之间的关联。
+hint: 检查安全问题更新功能是否验证被修改账户的归属，再观察恢复登录后可访问的管理区域。
 ~~~
