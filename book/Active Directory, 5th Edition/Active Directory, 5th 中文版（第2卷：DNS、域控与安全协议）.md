@@ -2636,7 +2636,7 @@ Event 201、202、206 和 207 是审计阶段的警告事件；进入相应强�
 | Referral TGT | 下一跳 Realm 的 TGS | 对应的域间信任密钥 |
 | 最终 Service Ticket | 指定的应用服务 | 目标 SPN 对应的服务账户长期密钥 |
 
-Referral TGT 的服务主体通常形如 `krbtgt/TARGET.REALM`。票据的客户端身份仍然是 Alice；它不会因为跨越 Realm 就变成中间域的普通用户账户。Kerberos 票据中的 `transited` 信息用于表达跨 Realm 路径，便于接收方按协议和信任策略判断票据经过的领域。
+Referral TGT 的服务主体通常形如 `krbtgt/TARGET.REALM`。票据的客户端身份仍然是 Alice；它不会因为跨越 Realm 就变成中间域的普通用户账户。Kerberos 票据中的 `transited` 字段可以记录跨 Realm 路径，但不能据此推断 Windows 已经完成 RFC 4120 定义的转介路径策略检查：MS-KILE 明确规定，Windows KDC 和应用服务器不检查 `transited` 域，应用服务器还必须忽略 `TRANSITED-POLICY-CHECKED` 标志。实际信任判断应结合 TDO、适用的域间信任密钥、Referral 处理及 PAC 的 SID Filtering 等规则，不能把 `transited` 字段或该标志当作信任验证结果。参见 [MS-KILE：Ticket Flag Details](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/de260077-1955-447c-a120-af834afe45c2) 和 [MS-KILE：Cross-Domain Trust and Referrals](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/bac4dc69-352d-416c-a9f4-730b81ababb3)。
 
 **域间信任方向如何理解？**
 
@@ -2903,16 +2903,32 @@ S4U2Self 允许服务使用自己的 TGT 向 KDC 发起 TGS 请求，取得一�
 - 前端已经通过表单、证书或其他可信机制验证用户，希望取得该用户的 PAC 和组身份，以便在本机执行授权检查。
 - 前端需要先取得一张代表用户、面向自身的证据票据（Evidence Ticket），再将其用于后续 S4U2Proxy 请求。
 
-在使用用户名和领域标识用户时，请求会包含 `PA-FOR-USER` 数据结构，主要字段包括：
+S4U2Self 使用的身份断言数据有两种格式：`PA-FOR-USER`（padata type `129`）和 `PA-S4U-X509-USER`（padata type `130`）。二者都用于告诉 KDC 服务希望代表哪位用户取得面向自身的服务票据，但它们的字段布局、校验方式和现代 Windows 客户端的优先顺序不同。**不要再把 `PA-S4U-X509-USER` 简化成“只有拿到用户证书时才使用的格式”。**
+
+**`PA-FOR-USER`（129，旧式兼容格式）**
+
+该结构以用户名和 Realm 标识用户，主要字段包括：
 
 - `userName`：用户主体名称。
 - `userRealm`：用户所属 Kerberos Realm。
 - `auth-package`：认证包名称，必须为 `Kerberos`。
-- `cksum`：对上述身份标识字段计算的带密钥校验值。按照 MS-SFU 的规范定义，使用 `KERB_CHECKSUM_HMAC_MD5`，密钥为发起 S4U2Self 请求的服务 TGT 会话密钥，Kerberos Key Usage Number 为 `17`（`KERB_NON_KERB_CKSUM_SALT`）。校验输入不是整段 ASN.1 DER，而是按协议构造的 `S4UByteArray`：先将 `userName.name-type` 编码为 4 字节小端整数，再依次连接 `userName.name-string` 中按 KerberosString 编码的字符串、`userRealm` 和 `auth-package` 字符串；字符串连接时不包含结尾的空字符。这保护服务提交的身份断言，不能将其理解为用户凭据的证明。
+- `cksum`：对身份标识字段计算的带密钥校验值。MS-SFU 对这一旧式结构定义 `KERB_CHECKSUM_HMAC_MD5`，密钥为发起 S4U2Self 请求的服务 TGT 会话密钥，Kerberos Key Usage Number 为 `17`（`KERB_NON_KERB_CKSUM_SALT`）。校验输入不是整段 ASN.1 DER，而是按协议构造的 `S4UByteArray`：先将 `userName.name-type` 编码为 4 字节小端整数，再依次连接 `userName.name-string` 中按 KerberosString 编码的字符串、`userRealm` 和 `auth-package` 字符串；字符串连接时不包含结尾的空字符。这保护服务提交的身份断言，不能将其理解为用户凭据的证明。
 
-> **互操作注意**：MS-SFU 的规范文本定义了 HMAC-MD5，但 2026 年 5 月提交、目前仍处于 Open 状态的 Impacket PR #2192 记录了部分 Windows Server 2025 KDC 在服务 TGT 使用 AES 会话密钥时，对 HMAC-MD5 `cksumtype` 的兼容性问题，并提出按会话密钥加密类型选择相应 AES 校验类型的修正。Key Usage 仍为 `17`。这是一项来自特定 KDC 环境的互操作报告和工具修正提案，不是 Microsoft 对 MS-SFU 规范的修改；在真实 Windows 环境中测试 S4U2Self 时，应同时检查 TGT 会话密钥的 enctype、PA-FOR-USER 的 `cksumtype` 和 KDC 返回的错误。参见 [MS-SFU：PA-FOR-USER](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/aceb70de-40f0-4409-87fa-df00ca145f5a) 和 [Impacket PR #2192：PA-FOR-USER checksum interoperability fix](https://github.com/fortra/impacket/pull/2192)。
+**`PA-S4U-X509-USER`（130，当前优先格式）**
 
-如果通过用户证书标识用户，则可以使用 `PA-S4U-X509-USER`。这两种结构用于向 KDC 表达被代表用户的身份，不代表 KDC 已经通过用户密码、智能卡私钥或其他用户凭据重新验证了该用户。
+该结构的 `S4UUserID` 包含 `nonce`、可选的 `cname`、`crealm`、可选的 `subject-certificate` 和可选的 `options`。其中，用户身份可以由**用户名与 Realm** 表示，也可以由用户证书表示；`subject-certificate` 是可选字段，存在时装载的是**用户证书**，不是服务证书。因此，即使服务没有用户证书，也可以通过 `cname` 和 `crealm` 使用这一结构。名称中的 X509 不表示每次 S4U2Self 都必须提供 X.509 证书。
+
+它的校验值覆盖 `S4UUserID` 的 DER 编码，使用服务 TGT 的会话密钥及与该会话密钥加密类型相匹配的 Kerberos checksum，默认 Key Usage 为 `26`。如果请求设置 `KERB_S4U_OPTIONS_use_reply_key_usage`，且 KDC 支持该选项，KDC 会使用 Key Usage `27` 对响应签名，并在响应中返回相同选项；否则响应继续使用 `26`。这与旧式 `PA-FOR-USER` 的 HMAC-MD5 / Key Usage `17` 算法不是同一套校验规则。参见 [MS-SFU：PA-S4U-X509-USER](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/cd9d5ca7-ce20-4693-872b-2f5dd41cbff6)。
+
+**2026 年客户端行为与旧式 S4U 兼容性**
+
+Microsoft 在 2026 年 1 月 13 日更新 MS-SFU 客户端行为：Windows 客户端默认在 `KRB_TGS_REQ` 中发送 `PA-S4U-X509-USER`，只有在确有兼容性需要时才发送 `PA-FOR-USER`。当 KDC 支持 type `130` 时，会在 `KRB_TGS_REP` 中返回相应 padata，并提供规范化后的用户 `cname`；服务在继续追逐跨 Realm Referral 时，必须使用响应中的规范化 `cname` 更新后续 S4U 请求中的身份字段。若服务只发送 `PA-S4U-X509-USER`，却没有在响应中收到该 padata，协议要求服务登录失败，而不能把响应默认为成功。参见 [MS-WINPROTLP：What’s New and Changed](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-winprotlp/e168a474-7de2-421c-b460-91adf87692a3)、[MS-SFU：Service Sends S4U2Self KRB_TGS_REQ](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/169d1301-0a0b-430e-9f01-628870a0dc8a) 和 [MS-SFU：Service Receives S4U2Self KRB_TGS_REP](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/e0bd7475-d420-466b-9e6d-a8321297fc96)。
+
+MS-SFU 的 2026 年 12 月 8 日发布版本为 26.0。其产品行为附录还记录了 `PhaseOutOldStyleS4U`：未安装 [CVE-2026-20849](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-20849) 更新的 Windows 10 及以后版本、Windows Server 2008 及以后版本，将该开关设为 `FALSE`。因此，旧式 `PA-FOR-USER` 是否仍可用，不能只根据 Windows Server 的主版本号推断；应核对 KDC 更新状态、该兼容开关及客户端实际发送的 padata。这里不应把“客户端默认改用 type 130”误解为“所有 KDC 已无条件拒绝 type 129”。参见 [MS-SFU：Published Versions and Appendix A — Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/)。
+
+> **旧式 `PA-FOR-USER` 互操作注意**：截至 2026 年 12 月 10 日，Impacket PR #2192 仍处于 Open 状态。该报告指出，部分 Windows Server 2025 KDC 在服务 TGT 使用 AES 会话密钥时，会拒绝使用 HMAC-MD5 `cksumtype` 的旧式 `PA-FOR-USER` 请求，并要求 checksum 类型与会话密钥加密类型匹配。这是针对旧式 type `129` 的特定实现互操作报告和工具修正提案，不是 Microsoft 对 MS-SFU 规范的修改；不能将它套用到 type `130`，因为 `PA-S4U-X509-USER` 本来就按 TGT 会话密钥加密类型选择 checksum。排查旧式请求时，应同时检查 TGT 会话密钥的 enctype、`PA-FOR-USER` 的 `cksumtype` 和 KDC 返回的错误。参见 [MS-SFU：PA-FOR-USER](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/aceb70de-40f0-4409-87fa-df00ca145f5a) 和 [Impacket PR #2192：PA-FOR-USER checksum interoperability fix](https://github.com/fortra/impacket/pull/2192)。
+
+当被代表用户位于另一个 Realm 时，服务还需要定位用户账户所在 Realm，并沿适用信任路径取得面向该 Realm 的 TGT。S4U2Self 数据会随沿途的 TGS 请求继续传递；现代客户端默认使用 `PA-S4U-X509-USER`，并依据 KDC 响应返回的规范化 `cname` 构造后续 Referral 请求。旧式 `PA-FOR-USER` 只在兼容路径需要时使用。不要把普通 Kerberos Referral TGT 流程与 S4U 的用户身份断言混为一谈。参见 [MS-SFU：Sending the S4USelf KRB_TGT_REQ](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/36a72c74-7995-4cba-a2d2-6c9471a2a6af)。
 
 因此，**S4U2Self 不负责证明用户已经通过身份验证**。它证明的是请求由持有相应服务 TGT 的服务主体发起，并由该服务声明要代表哪个用户。前端应用必须在发起 S4U2Self 之前，通过自己的可信身份验证流程确认用户身份。若攻击者能够控制前端服务或绕过其身份验证逻辑，就可能滥用该服务的 S4U 权限。
 
@@ -3024,7 +3040,7 @@ S4U2Self 和 S4U2Proxy 不是普通的服务登录功能。允许某个服务调
 
 还应注意，S4U 委派通常对客户端是透明的：客户端不需要把 TGT 交给前端，也不一定能够从自身流程中判断前端是否执行了委派。是否允许委派主要由服务端实现和 KDC 本地策略决定。因此，不能把客户端是否请求委派当作服务端授权的唯一依据。
 
-参考：[MS-SFU：Service for User Protocol Specification（2026-03-30 发布版本）](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/3bff5864-8135-400e-bdd9-33b552051d94)、[S4U Overview](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/36d103d2-61a6-42d5-a725-74de3205cdaf)、[S4U2Self](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/02636893-7a1f-4357-af9a-b672e3e3de13)、[S4U2Proxy](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/bde93b0e-f3c9-4ddf-9f44-e1453be7af5a)、[S4U2Proxy 请求与非可转发票据](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/ddb2cafd-1f01-4834-b52a-d4a5b34cd960)、[KDC 的 RBCD 策略检查](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/6d76bf10-3c48-4e14-9992-df1bd456455e)、[资源端 RBCD 安全描述符检查](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/dd1b47f9-580c-4c4e-8f34-4485b9728331)、[PA-FOR-USER](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/aceb70de-40f0-4409-87fa-df00ca145f5a)、[PA-PAC-OPTIONS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/aeecfd82-a5e4-474c-92ab-8df9022cf955)、[S4U_DELEGATION_INFO](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/fce87259-b958-4617-9758-c4cd5ed47e5a)、[Kerberos Constrained Delegation Overview](https://learn.microsoft.com/en-us/windows-server/security/kerberos/kerberos-constrained-delegation-overview)。
+参考：[MS-SFU：Service for User Protocol Specification（2026-03-30 发布版本）](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/3bff5864-8135-400e-bdd9-33b552051d94)、[S4U Overview](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/36d103d2-61a6-42d5-a725-74de3205cdaf)、[S4U2Self](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/02636893-7a1f-4357-af9a-b672e3e3de13)、[S4U2Proxy](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/bde93b0e-f3c9-4ddf-9f44-e1453be7af5a)、[S4U2Proxy 请求与非可转发票据](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/ddb2cafd-1f01-4834-b52a-d4a5b34cd960)、[KDC 的传统 KCD 检查](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/6d76bf10-3c48-4e14-9992-df1bd456455e)、[资源端 RBCD 安全描述符检查](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/dd1b47f9-580c-4c4e-8f34-4485b9728331)、[PA-FOR-USER](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/aceb70de-40f0-4409-87fa-df00ca145f5a)、[PA-S4U-X509-USER](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/cd9d5ca7-ce20-4693-872b-2f5dd41cbff6)、[MS-WINPROTLP：2026 年 S4U 请求行为更新](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-winprotlp/e168a474-7de2-421c-b460-91adf87692a3)、[MS-SFU：Service Receives S4U2Self KRB_TGS_REP](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/e0bd7475-d420-466b-9e6d-a8321297fc96)、[S4U_DELEGATION_INFO](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/fce87259-b958-4617-9758-c4cd5ed47e5a)、[Kerberos Constrained Delegation Overview](https://learn.microsoft.com/en-us/windows-server/security/kerberos/kerberos-constrained-delegation-overview)、[LsaLogonUser](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/nf-ntsecapi-lsalogonuser)、[KERB_S4U_LOGON](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/ns-ntsecapi-kerb_s4u_logon)。MS-SFU 的 2026 年 12 月 8 日发布版本为 26.0；其产品行为附录记录了 `PhaseOutOldStyleS4U` 与 CVE-2026-20849 的兼容性差异。
 
 ##### 补充原理：双跳问题与后端身份
 
