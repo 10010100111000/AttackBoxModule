@@ -2,7 +2,7 @@
 
 ## 目标与范围
 
-本题从公开的 Game Warrior 游戏门户开始，依次分析登录请求、SQL 查询行为、管理员密码摘要、HTTP Host 路由和内部管理页面，最终利用个人资料字段中的存储型 Jinja2 SSTI，以 Web 服务账户 `augustus` 身份读取 Flag。
+本题从公开的 Game Warrior 游戏门户开始，依次分析登录请求、SQL 查询行为、管理员密码摘要，以及管理员页面公开的内部管理站点链接，最终利用个人资料字段中的存储型 Jinja2 SSTI，以 Web 服务账户 `augustus` 身份读取 Flag。
 
 当前 TTP 重建只考察 Web 服务账户的权限范围，不包含原始 HTB GoodGames 后续的 Docker 容器逃逸或宿主机 Root 阶段。当前镜像没有 Root Flag。
 
