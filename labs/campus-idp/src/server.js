@@ -98,7 +98,7 @@ async function renderLogin(ctx, details, message = '') {
   ctx.type = 'html';
   ctx.body = pageShell('用户登录', `
 <section class="login-card">
-  <div class="eyebrow">CAMPUS IDENTITY</div>
+  <div class="eyebrow">校园统一身份认证</div>
   <h1>统一身份认证</h1>
   <p class="muted">请使用校园统一身份账号登录</p>
   ${message ? `<div class="error" role="alert">${escapeHtml(message)}</div>` : ''}
@@ -122,11 +122,16 @@ async function renderConsent(ctx, details) {
   const client = await provider.Client.find(params.client_id);
   const scopes = (prompt.details.missingOIDCScope || []).filter((scope) => scope !== 'openid');
   const claims = prompt.details.missingOIDCClaims || [];
-  const items = [...scopes.map((scope) => `访问范围：${escapeHtml(scope)}`), ...claims.map((claim) => `用户信息：${escapeHtml(claim)}`)];
+  const scopeLabels = { profile: '基本个人资料', email: '电子邮箱信息' };
+  const claimLabels = { name: '姓名', preferred_username: '校园账号', email: '电子邮箱', email_verified: '邮箱验证状态' };
+  const items = [
+    ...scopes.map((scope) => scopeLabels[scope] || `其他访问范围：${escapeHtml(scope)}`),
+    ...claims.map((claim) => claimLabels[claim] || `个人信息：${escapeHtml(claim)}`),
+  ];
   ctx.type = 'html';
   ctx.body = pageShell('授权确认', `
 <section class="login-card">
-  <div class="eyebrow">APPLICATION AUTHORIZATION</div>
+  <div class="eyebrow">校园应用授权确认</div>
   <h1>授权确认</h1>
   <p class="muted"><strong>${escapeHtml(client?.clientName || client?.clientId || params.client_id)}</strong> 请求访问以下信息：</p>
   <ul class="scope-list">${items.length ? items.map((item) => `<li>${item}</li>`).join('') : '<li>基本身份标识</li>'}</ul>
