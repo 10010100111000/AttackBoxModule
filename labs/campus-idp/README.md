@@ -29,7 +29,7 @@
 3. 安装依赖：
 
 ```sh
-npm install
+npm install\n\n首次安装后将生成 `package-lock.json`；请将锁文件提交，并在 CI/镜像构建中改用 `npm ci`。
 ```
 
 4. 创建两个仅供本地使用的测试账号：
