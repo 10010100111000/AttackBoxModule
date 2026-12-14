@@ -13,8 +13,6 @@ lab: shocker
 
 访问入口为 `http://<靶机IP>/`。
 
-
-
 ~~~quiz
 title: 发现维护脚本
 kind: question
