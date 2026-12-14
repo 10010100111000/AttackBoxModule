@@ -2,6 +2,8 @@ import Koa from 'koa';
 import Router from '@koa/router';
 import bodyParser from 'koa-bodyparser';
 import mount from 'koa-mount';
+import serve from 'koa-static';
+import { resolve } from 'node:path';
 import { createHash, randomBytes } from 'node:crypto';
 import { db, findAccountByUsername, findPasswordCredential, writeAudit } from './db.js';
 import { clearLoginFailures, isLoginRateLimited, recordLoginFailure, verifyPassword } from './password.js';
@@ -13,12 +15,20 @@ const timestamp = () => Math.floor(Date.now() / 1000);
 const sha256 = (value) => createHash('sha256').update(value).digest('hex');
 
 app.proxy = process.env.TRUST_PROXY === 'true';
+if (process.env.NODE_ENV === 'production' && !app.proxy) {
+  throw new Error('Production deployment must use a trusted TLS-terminating reverse proxy (TRUST_PROXY=true)');
+}
 app.use(async (ctx, next) => {
   ctx.set('cache-control', 'no-store');
   ctx.set('x-content-type-options', 'nosniff');
   ctx.set('referrer-policy', 'no-referrer');
   ctx.set('x-frame-options', 'DENY');
   ctx.set('content-security-policy', "default-src 'self'; style-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
+  if (process.env.NODE_ENV === 'production' && !ctx.secure) {
+    ctx.status = 400;
+    ctx.body = 'HTTPS is required';
+    return;
+  }
   await next();
 });
 
@@ -44,6 +54,11 @@ function createInteractionCsrf(uid) {
       consumed_at = NULL
   `).run(uid, sha256(token), timestamp() + 10 * 60);
   return token;
+}
+
+function assertSameOrigin(ctx) {
+  const origin = ctx.get('origin');
+  if (!origin || origin !== new URL(issuer).origin) ctx.throw(403, '请求来源校验失败');
 }
 
 function consumeInteractionCsrf(uid, token) {
@@ -136,6 +151,7 @@ router.post('/interaction/:uid/login', bodyParser({
   if (details.prompt.name !== 'login') ctx.throw(400, '当前交互不是登录请求');
 
   const uid = ctx.params.uid;
+  assertSameOrigin(ctx);
   const body = ctx.request.body || {};
   if (!consumeInteractionCsrf(uid, body._csrf)) ctx.throw(403, '页面已过期，请重新发起登录');
 
@@ -184,6 +200,7 @@ router.post('/interaction/:uid/confirm', bodyParser({
 }), async (ctx) => {
   const details = await provider.interactionDetails(ctx.req, ctx.res);
   if (details.prompt.name !== 'consent') ctx.throw(400, '当前交互不是授权请求');
+  assertSameOrigin(ctx);
   if (!consumeInteractionCsrf(ctx.params.uid, ctx.request.body?._csrf)) {
     ctx.throw(403, '页面已过期，请重新发起授权');
   }
@@ -233,6 +250,7 @@ router.get('/', (ctx) => {
   ctx.body = pageShell('认证中心', '<section class="login-card"><h1>统一身份认证中心</h1><p class="muted">TTP大学校园统一身份认证服务。</p><p>请从学校门户或已接入的校园应用发起登录。</p></section>');
 });
 
+app.use(serve(resolve('public')));
 app.use(router.routes());
 app.use(router.allowedMethods());
 app.use(mount(provider));
