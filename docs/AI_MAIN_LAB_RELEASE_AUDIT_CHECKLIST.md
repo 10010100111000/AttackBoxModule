@@ -55,7 +55,7 @@
 - [!] `codify` — 已修正 Root 题从 IP:80 独立起步并拆为 Root-only；新增连续 Web→Hashcat→SSH→sudo backup→进程参数恢复 root 凭据→Root E2E。但旧 CI 只分段使用已知凭据，现有连续 E2E 尚未在 CI 执行，且进程 argv 观察存在时序风险，复验通过前阻断上线。
 - [ ] `conversor` — `labs/conversor/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [~] `cronos` — 真实 DNS/Apache/PHP/MariaDB/cron 链与公开 Writeup 一致；四道专项题均已补全从目标 IP 独立起步的 DNS/HTTP 发现路径，Root 不再要求预先取得 Web 权限。完整 DNS→SQLi→www-data→root cron E2E 已存在，待分支 CI 复验。
-- [~] `crossfit` — 已对照 0xdf/JustAhmed/zweilosec 公共路径；三道题已改为 IP:80 初始入口、Web/User/Root 各自只提交对应 Flag，User/Root 不再依赖上一题；E2E 已改为默认虚拟主机直达，历史完整链 Run 通过，但本分支修改需 CI 复验。
+- [x] `crossfit` — 已对照 zweilosec、JustAhmed 等公开路径及本地真实实现。Web/User/Root 三题均从 HTTP IP:80 起步、只提交各自 Flag；User/Root 正文描述的独立路径与同一新实例的真实玩家链一致。Quiz 仅保留对应 Flag 提交，没有强行添加无实际教学价值的知识题；E2E #49240406183 从公开业务入口连续完成浏览器复核、CORS/CSRF、FTPS、PHP Web Flag、离线凭据恢复、SSH User、cron 归档 Root，非 root 客户端真实取旗通过。
 - [ ] `cursed-stale-policy` — `labs/cursed-stale-policy/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [~] `delivery` — 已拆成 Email Identity/Web、SSH Foothold/User、Root Access/Root 三道独立题，生成器映射改为单题单 Flag；Root 从公开门户独立起步。发现 E2E 原先使用代码常量作为 SSH 密码，已改为从 Mattermost Internal 消息恢复后再 SSH；待分支 CI 复验。
 - [~] `devvortex` — Web-only Joomla 4.2.6 / CVE-2023-23752 路径与实现及网络 E2E 相符；已将初始入口改为 IP:80，隐藏 Joomla vhost 由 Contact 信息和 HTTP Host 枚举发现，待分支 CI 复验。
@@ -65,7 +65,7 @@
 - [ ] `editorial` — `labs/editorial/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `environment` — `labs/environment/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [~] `era` — 六份 Challenge 的 IP:80 入口与阶段目标已复核；本轮按公开 Writeup 和实际 PHP/FTP/SSH2/cron 实现细化五枚 Flag Quiz 的 Hint（归档 IDOR、账户恢复、FTP 部署资料、SSH2 预览、签名校验）。Run #49260001201、#49260007469、#49260019036、#49260029844、#49260039452、#49260045988 的分段/业务/Root 漏洞 smoke 均通过；仍缺从全新实例连续完成备份 IDOR→密码恢复→FTP→SSH2 User→签名监控 Root 的玩家侧 E2E，不能判定完整链通过。
-- [~] `expressway` — 已对照 0xdf 原始 Writeup；User/Root 均从目标 IP 独立起步，Root 只提交 Root Flag，去除不必要 hosts 前置；完整 IKE→SSH→sudo 两条 Root 路径 E2E 历史通过，当前 Challenge 变更待共享 CI 复验。
+- [x] `expressway` — 已对照 0xdf 及多份公开 Writeup。两道题均从目标 IP 开始，无虚构 Web/HTTP 入口；User 只提交 User Flag，Root-only Challenge 从全新网络入口重做 IKE/SSH 凭据链，只提交 Root Flag。Quiz 不含额外知识题，避免重复考查题面已明确的目标。玩家 E2E #49240415880 真实完成 IKEv1 Aggressive Mode 捕获、Hashcat 离线恢复、SSH User、TFTP/Squid 线索、两套 sudo 的 CVE-2025-32462 及 sudo 1.9.17 的 CVE-2025-32463 Root 路径，验证两条 Root 路径均读取同一 Root Flag。
 - [ ] `facts` — `labs/facts/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `forge` — `labs/forge/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `forgot` — `labs/forgot/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -105,7 +105,7 @@
 - [~] `strutted` — 修复 Docker build stage shell 续行错误后，Run #49259583772 的连续玩家链 Web→SSH User→tcpdump post-rotation Root 已通过。进一步发现全链测试启动 tcpdump 后等待时间不足，已增加真实轮转等待；同时修复测试清理 root-owned pcap 时的权限错误。Run #49260157350 与 #49260173132 已通过完整玩家链、权限边界和 tcpdump helper 检查，正在完成重启验收。
 - [ ] `titanic` — `labs/titanic/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `trick` — `labs/trick/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [~] `underpass` — Root Challenge 独立起步正文已修复；当前分支 Run #49241460103 的镜像、真实 daloRADIUS、SNMP、SSH/Mosh 分段 Flag 验收通过，但仍未从全新网络入口连续完成 SNMP→daloRADIUS→凭据→SSH→Mosh Root。
+- [~] `underpass` — 已逐份复核综合题、SNMP 专项和 Mosh Root 专项：目标入口与真实服务一致，User/Root Flag 对应正确；Hint 已细化为 UDP 系统描述/公开管理页面关联，以及 sudo 授权的 Mosh 服务端与 UDP 终端行为。Run #49262630945/#49262641668 正在复验文案和现有阶段测试。但当前 `check_stages.py` 仍以已知 SSH 密码作为 User 起点、以已知 svcMosh 会话作为 Root 起点；尚未实现 SNMP→daloRADIUS 管理员登录→读取 MD5-Password→离线恢复→SSH→Mosh Root 的连续玩家 E2E，因此运行质量仍阻断上线。
 - [ ] `union` — `labs/union/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `usage` — `labs/usage/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `validation` — `labs/validation/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
