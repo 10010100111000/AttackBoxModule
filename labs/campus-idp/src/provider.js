@@ -49,7 +49,7 @@ function loadOrCreateJwks() {
 
 function requiredSecret(name) {
   const value = process.env[name];
-  if (!value || value.length < 32) {
+  if (!value || value.length < 32 || value.startsWith('replace-with-')) {
     throw new Error(`${name} must be set to a random value of at least 32 characters`);
   }
   return value;
