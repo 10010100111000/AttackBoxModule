@@ -52,8 +52,8 @@ assert "info@boardlight.trytopwn.test" in public_contact, (
 assert "BoardLight" in unknown_page and 'id="login"' not in unknown_page, (
     "Unknown Host did not fall back to the public/default virtual host"
 )
-assert 'id="login"' in crm_page and "Dolibarr" in crm_page, (
-    "The CRM virtual host did not expose the native Dolibarr login page"
+assert 'id="login"' in crm_page and "17.0.0" in crm_page, (
+    "The CRM virtual host did not expose the native Dolibarr 17.0.0 login page"
 )
 assert crm_page != unknown_page, "CRM VHost was not distinguishable from the default vhost"
 print("PASS: HTTP Host comparison discovers the hidden Dolibarr CRM virtual host")
