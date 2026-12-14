@@ -25,6 +25,11 @@
 - `progress.html`：我的申请、办理状态和流程时间线；
 - `approval-detail.html`：工作人员审批详情和办理意见；
 - `staff-workbench.html`：部门待办、办理中和已办工作台；
+- `academic.html`：本科教务，课表、成绩、选课、考试和学籍；
+- `student-affairs.html`：学生工作，请假、奖助学金、宿舍和辅导员服务；
+- `campus-card.html`：校园卡余额、充值、消费明细和卡片服务；
+- `library.html`：馆藏检索、借阅、续借与预约；
+- `oa.html`：教职工协同办公、公文流转、会议和待办。
 - `academic.html`：本科教务服务，包括课表、成绩、选课、考试和学籍；
 - `student-affairs.html`：学工服务，包括请假、奖助学金、宿舍及辅导员服务；
 - `campus-card.html`：校园卡余额、充值、消费明细和卡片服务；
@@ -38,7 +43,7 @@
 python3 -m http.server 8088 --directory labs/campus-hub/prototype
 ```
 
-访问 `http://127.0.0.1:8088/`。静态原型页面之间可以导航，但未接入真实后端。
+访问 `http://127.0.0.1:8088/`。静态原型页面之间可以导航，但未接入真实后端。学校门户、学生/教师信息门户、网上办事大厅、服务事项申请/审批，以及教务、学工、校园卡、图书馆和 OA 页面均为虚构业务展示。
 
 ## 办事流程预览
 
