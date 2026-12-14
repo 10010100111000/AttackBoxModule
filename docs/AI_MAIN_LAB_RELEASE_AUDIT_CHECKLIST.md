@@ -12,7 +12,7 @@
 - 当前 main 有 74 个 labs 目录和 74 个顶层 Dockerfile；以 Git tree 为完整范围。
 - `catalog/web-curriculum.json` 标记快照日期为 2026-12-12，其记录的 72 台机器不等于当前 main 的完整目录。当前目录中未被 catalog 收录的 Lab：`crossfit`, `expressway`。
 - Catalog 历史状态计数：{"full_chain_ci":66,"partial":6}。这些仅是复用历史证据的索引，不能自动视为当前 HEAD 已通过；只有对应源码、Challenge、Flag 和 E2E 文件相对证据提交未变，才可复用原结论。
-- 当前 main 的 Challenge 候选文件按 Git tree 统计；排除 `writeup.md` 和 `README.md`，本清单逐文件列出。不要把 catalog 的旧数量或历史审查摘要当成当前完整清单。
+- 当前 main 的 Challenge 候选文件按 Git tree 统计；只排除 `writeup.md`，保留可能承载实际任务的 README.md，本清单逐文件列出。不要把 catalog 的旧数量或历史审查摘要当成当前完整清单。
 - 历史审查证据优先从 `catalog/web-curriculum.json`、`docs/EXISTING_WEB_LAB_INVENTORY.md`、`.github/workflows/` 和 GitHub Actions 原始 Run 取证；若来源报告、代码或 Challenge 文件缺失/变化，标记待复核，不重复从零重做无变化且证据充分的项目。
 
 ## 审查状态定义
@@ -116,10 +116,11 @@
 
 ## Challenge 文件清单
 
-当前发现 194 份非 Writeup、非 README 的 Markdown 候选 Challenge 文件。逐份核验正文与 Quiz；先确认 front matter 的 `lab:` 映射，再关联相应 Docker 实现。
+当前发现 210 份非 Writeup 的 Markdown 候选玩家内容。README.md 也保留在清单内，因为部分模块以 README 承载实际玩家任务；只排除明确命名为 `writeup.md` 的文件。逐份核验正文与 Quiz；先确认 front matter 的 `lab:` 映射，再关联相应 Docker 实现。
 
 ### 09-intense
 - [ ] `challenges/09-intense/Intense.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/09-intense/README.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### 10-validation
 - [ ] `challenges/10-validation/Validation.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### 11-usage
@@ -132,6 +133,8 @@
 - [ ] `challenges/artificial/Artificial.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### artificial-web
 - [ ] `challenges/artificial-web/Artificial Web.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### authentication
+- [ ] `challenges/authentication/README.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### base
 - [ ] `challenges/base/Base.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### base-web
@@ -180,6 +183,8 @@
 - [ ] `challenges/code/Code.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### code-editor
 - [ ] `challenges/code-editor/一行不差.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### code-execution
+- [ ] `challenges/code-execution/README.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### code-night-shift
 - [ ] `challenges/code-night-shift/夜班守则.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### codeparttwo-root
@@ -268,6 +273,8 @@
 - [ ] `challenges/facts-linux/QuietLedger.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### facts-web
 - [ ] `challenges/facts-web/AccountReview.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### file-security
+- [ ] `challenges/file-security/README.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### forge
 - [ ] `challenges/forge/Forge.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### forge-ftp-file-read
@@ -326,12 +333,18 @@
 - [ ] `challenges/imagery-web/Image Gallery.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### inject-spring-function
 - [ ] `challenges/inject-spring-function/Cloud Storage RCE.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### integrated
+- [ ] `challenges/integrated/README.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### ledger-invoice-archive
 - [ ] `challenges/ledger-invoice-archive/Invoice-Archive.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### ledger-office-directory
 - [ ] `challenges/ledger-office-directory/Office-Directory.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### ledger-stock-transfer
 - [ ] `challenges/ledger-stock-transfer/Stock-Transfer.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### linux-privilege-escalation
+- [ ] `challenges/linux-privilege-escalation/README.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### network-services
+- [ ] `challenges/network-services/README.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### nibbles
 - [ ] `challenges/nibbles/Nibbles.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### nibbles-my-image-upload
@@ -454,6 +467,17 @@
 - [ ] `challenges/soulmate-php-webshell-upload/PHP Webshell Upload.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### soulmate-ssh-foothold
 - [ ] `challenges/soulmate-ssh-foothold/SSH Foothold.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### sql-injection
+- [ ] `challenges/sql-injection/01-credential-gate/README.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/sql-injection/02-union-ledger/README.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/sql-injection/03-blind-recovery/README.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/sql-injection/04-asset-gallery/README.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/sql-injection/05-source-trail/README.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/sql-injection/06-socket-ledger/README.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/sql-injection/07-monitor-console/README.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/sql-injection/README.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### ssrf-internal
+- [ ] `challenges/ssrf-internal/README.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### strutted-linux
 - [ ] `challenges/strutted-linux/Strutted Linux.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### strutted-web
