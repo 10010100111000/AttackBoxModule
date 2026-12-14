@@ -19,7 +19,7 @@ title: Skytrain Ticket Validation
 kind: flag
 prompt: |
   审计 sudo 授权的 Python 票据验证器，利用其真实表达式求值行为取得 root 权限并提交 Flag。
-answer: "TTP{bountyhunter_root_default}"
+answer: "TTP{lqrjy5uigkw5svgi}"
 match: trim
 hint: 不要只检查票据编号的格式；继续追踪验证器如何计算票据总额。
 ~~~
