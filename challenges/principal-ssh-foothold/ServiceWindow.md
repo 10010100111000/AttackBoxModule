@@ -10,8 +10,6 @@ lab: principal
 
 The Principal employee portal contains information about the people and services that keep the platform running. Continue from the earlier assessment and determine whether the information available to you is sufficient to access the deployment host.
 
-**Access:** HTTP on TCP/8080 and SSH on TCP/22.
-
 ~~~quiz
 title: Principal User Flag
 kind: flag
