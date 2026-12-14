@@ -2969,7 +2969,23 @@ AMA 的映射对象是证书中的**颁发策略 OID**，而不是证书模板�
 - AMA 本身不会判断 CA 的身份核验流程是否足够严格。所谓“高保证”来自组织对证书模板、注册审批、身份核验、CA 私钥和证书生命周期的管理。若低权限主体可以申请高保证策略证书，或者能够修改 OID 映射对象，就可能获得本不应授予的授权 SID。
 - 应保护证书模板的注册权限、颁发策略 OID 对象及其 `msDS-OIDToGroupLink` 属性，并定期审计映射组的权限。AMA 是身份验证上下文到授权条件的桥梁，不是独立的多因素身份验证机制。
 
-Microsoft 提供了用于枚举颁发策略和建立策略到通用安全组映射的 PowerShell 辅助脚本。部署前应在测试环境检查脚本行为，并确认映射组为空且权限范围符合预期。
+Microsoft 提供了用于枚举颁发策略和建立策略到通用安全组映射的 PowerShell 辅助脚本。实际部署时，先从 Microsoft 的官方文档附录取得 `get-IssuancePolicy.ps1` 与 `set-IssuancePolicyToGroupLink.ps1`，在具备相应 AD CS/AD DS 管理权限的管理主机上检查林中可用的颁发策略：
+
+~~~powershell
+.\\get-IssuancePolicy.ps1 -LinkedToGroup:All
+.\\get-IssuancePolicy.ps1 -LinkedToGroup:No
+~~~
+
+确认目标颁发策略名称或显示名称唯一，并确认它确实是要用于 Kerberos 证书登录的策略后，再建立映射。例如：
+
+~~~powershell
+.\\set-IssuancePolicyToGroupLink.ps1 `
+    -IssuancePolicyName "High Assurance" `
+    -groupOU "OU_FOR_IPol_linked_groups" `
+    -groupName "HighAssuranceGroup"
+~~~
+
+该脚本会在指定 OU 中创建（或按脚本逻辑复用）通用安全组，并将颁发策略 OID 对象的 `msDS-OIDToGroupLink` 指向该组。配置后，应重新枚举策略映射，确认目标策略只关联预期组；同时检查组的 `GroupScope` 为 `Universal`、`GroupCategory` 为 `Security`，并且成员列表为空。**不要把普通用户或计算机直接加入 AMA 映射组**；组 SID 是在符合条件的证书登录时由 KDC 动态加入 PAC，而不是通过目录 `member` 链接授予永久成员资格。还应保护证书模板的注册/自动注册权限、颁发策略 OID 对象及映射属性的写入权限，并通过实际 PKINIT 登录验证 PAC/令牌中的组 SID。该映射本身不会保证策略证书只签发给可信用户，证书模板和 CA 的审批流程仍是核心安全边界。
 
 参考：[Microsoft Learn：Additional mitigations — How a certificate issuance policy can be used for access control](https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/additional-mitigations)、[Authentication Mechanism Assurance for AD DS in Windows Server 2008 R2 Step-by-Step Guide](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/dd378897%28v%3Dws.10%29)、[msDS-OIDToGroupLink schema](https://learn.microsoft.com/en-us/windows/win32/adschema/a-msds-oidtogrouplink)、[msPKI-Enterprise-Oid schema](https://learn.microsoft.com/en-us/windows/win32/adschema/c-mspki-enterprise-oid)。
 
