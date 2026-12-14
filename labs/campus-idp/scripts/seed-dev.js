@@ -44,7 +44,7 @@ try {
     const accountId = randomUUID();
     insertPerson.run(personId, demo.displayName, demo.email, now);
     insertAccount.run(accountId, personId, demo.username, now, now);
-    insertCredential.run(randomUUID(), accountId, hashPassword(password), now);
+    insertCredential.run(randomUUID(), accountId, await hashPassword(password), now);
     insertRole.run(randomUUID(), accountId, demo.role, now);
     console.log(`Created development account: ${demo.username} (${accountId})`);
   }
