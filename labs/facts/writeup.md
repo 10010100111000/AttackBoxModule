@@ -5,11 +5,13 @@
 
 Facts 是一个基于 Ruby on Rails 和 Camaleon CMS 的内容网站。站点后台负责用户资料、站点设置和文件存储配置；公开媒体通过 S3 兼容对象存储提供。靶机将 Camaleon CMS、MinIO、OpenSSH 与 Facter 放在同一台 Linux 主机中，保留各组件真实的处理逻辑和权限边界。
 
-将靶机地址加入攻击机的 hosts 文件：
+直接访问目标 IP 的 HTTP/80 入口：
 
 ```text
-<靶机IP> facts.trytopwn.test
+http://<靶机IP>:80/
 ```
+
+Facts CMS 是 Nginx 默认 HTTP VirtualHost，不需要额外 hosts 映射。
 
 主要服务如下：
 
