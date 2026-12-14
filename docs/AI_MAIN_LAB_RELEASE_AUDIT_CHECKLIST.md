@@ -55,7 +55,7 @@
 - [ ] `codify` — `labs/codify/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `conversor` — `labs/conversor/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `cronos` — `labs/cronos/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [ ] `crossfit` — `labs/crossfit/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [~] `crossfit` — 已对照 0xdf/JustAhmed/zweilosec 公共路径；三道题已改为 IP:80 初始入口、Web/User/Root 各自只提交对应 Flag，User/Root 不再依赖上一题；E2E 已改为默认虚拟主机直达，历史完整链 Run 通过，但本分支修改需 CI 复验。
 - [ ] `cursed-stale-policy` — `labs/cursed-stale-policy/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `delivery` — `labs/delivery/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `devvortex` — `labs/devvortex/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -65,7 +65,7 @@
 - [ ] `editorial` — `labs/editorial/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `environment` — `labs/environment/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [!] `era` — 已核对 0xdf 原始路径与五枚 Flag；六份 Challenge 已改为 IP:80 初始入口，Root 题已移除前置依赖。现有测试仍使用预置凭据/阶段性 Flag 验收，没有从新实例连续完成备份 IDOR→凭据发现→FTP/SSH2→Root 的完整链，暂缓上线。
-- [ ] `expressway` — `labs/expressway/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [~] `expressway` — 已对照 0xdf 原始 Writeup；User/Root 均从目标 IP 独立起步，Root 只提交 Root Flag，去除不必要 hosts 前置；完整 IKE→SSH→sudo 两条 Root 路径 E2E 历史通过，当前 Challenge 变更待共享 CI 复验。
 - [ ] `facts` — `labs/facts/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `forge` — `labs/forge/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `forgot` — `labs/forgot/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -666,6 +666,28 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - E2E：使用真实 HTTP/Flask session 和业务路由，未使用 docker exec、直接读目标文件或改数据库。当前改动尚未在 CI 实际执行，需在分支 PR/工作流验证通过后才能标记 PASS。
 - 修复提交：`ef2df09e0ea54f58598c84152c5d3b2b6be0f8c3`。
 - 判定：正文 / Quiz / 入口 PASS；E2E 逻辑已修复，等待 CI 复验。
+
+
+## CrossFit 审查记录（2026-12-14）
+
+- Lab / Challenge：`crossfit`；IronPulse Web、Shift Supervisor User、Archive Duty Root。
+- 原始公开资料：0xdf https://0xdf.gitlab.io/2021/03/20/htb-crossfit.html；JustAhmed https://justahmed.github.io/htb/CrossFit/；zweilosec https://zweilosec.gitbook.io/htb-writeups/linux-machines/insane/crossfit。该 Lab 是行为重建，不复制原始应用/模板；真实上游 PHP ShellCommand 1.6.0 及 GHSA-c7fv-wv9f-cgjw/CVE-2019-10774 作为实际漏洞组件。
+- 公开利用路径：HTTP 80 → 存储型 User-Agent XSS 触发本地 Chromium reviewer → credentialed CORS/CSRF 创建虚拟 FTPS 账户 → FTPS 上传 PHP 到 local-only development vhost → www-data Web Flag → Ansible provisioning SHA-512-crypt hash → 离线恢复 hank 密码 → SSH User Flag → newsletter worker 真实 php-shellcommand 1.6.0 参数注入 → root cron 调用 dbmsg archive utility → symlink/PRNG/ZIP 归档写入 root authorized_keys → SSH root / Root Flag。
+- 正文 / 入口：Web 题原来只写 HTTP TCP/80，现已明确 `http://<靶机IP>:80/`；README 和 Apache 配置确认 public site 是第一个默认 VirtualHost，不需要 player-side hosts。User/Root 原先要求 gym.trytopwn.test hosts 并明确依赖前一阶段权限；现已改为各自从全新实例的 HTTP IP:80 起步，不依赖其他 Challenge 的 Flag/会话/权限。Web/User/Root 分别只提交 Web/User/Root 对应 Flag。
+- Quiz：三枚答案与 release Manifest 一致；Hint/任务目标与真实 User-Agent、CORS/CSRF、FTPS、SSH、cron/archive 利用阶段对应。
+- E2E：`labs/crossfit/tests/e2e.py` 是独立非 root 玩家，完整执行公开业务、浏览器审核、credentialed CORS、FTPS 上传、www-data PHP、离线 SHA-512-crypt、SSH、php-shellcommand 参数注入、root cron archive symlink、root SSH Flag。历史 Run #48164735877 和 #48163950912 通过；本分支已将最初 HTTP 请求改为不带 Host header，验证 default VirtualHost 的 IP-first 入口，需 CI 复验。
+- 判定：正文/入口/Quiz FIXED；历史完整链 E2E 证据充分，当前分支复验待完成。
+
+
+## Expressway 审查记录（2026-12-14）
+
+- Lab / Challenge：`expressway`；VPN User、Root。
+- 原始公开 Writeup：0xdf https://0xdf.gitlab.io/2026/03/07/htb-expressway.html；HTB 官方页 https://www.hackthebox.com/machines/expressway。
+- 公开利用路径：UDP/500 IKEv1 Aggressive Mode → 捕获 PSK hash → 离线 Hashcat → 密码复用 SSH `ike` / User Flag → TFTP 读取 Cisco config（辅助枚举）→ 从 inactive Squid log 发现 `offramp.expressway.trytopwn.test` → 两个真实 sudo 版本的 CVE-2025-32462 host option 路径；sudo 1.9.17 另可走 CVE-2025-32463 chroot/NSS 路径。两条 Root 路径取得同一 Root Flag。
+- 正文 / 入口：User 题原先提示映射 expressway.trytopwn.test，Root 题原先要求先取得普通用户并配置 hosts；现已改为仅使用平台分配的目标 IP，自行枚举 IKE/TFTP/SSH；Root 题从全新实例重新完成 IKE/SSH foothold，不依赖 User Challenge，并且只提交 Root Flag。攻击机 hosts 映射不是实际利用所需。
+- Quiz：User/Root 答案与 release Manifest、`/home/ike/user.txt`、`/root/root.txt` 一致；不再在 Root Challenge 重复 User Flag。
+- E2E：`labs/expressway/tests/player-path.sh` 从 IKE Aggressive Mode 开始，实际 Hashcat 解密、SSH 取 User Flag、TFTP 读取配置、从 Squid log 发现 sudo host alias、分别验证两版 sudo CVE-2025-32462，并用 1.9.17 验证 CVE-2025-32463；sudo 1.9.13p3 对 chroot 漏洞作负向控制。README 记录历史 player-path Run #47683010661 通过，当前 Challenge 文本变更需共享 CI 复验。
+- 判定：Challenge 独立起步 / hosts 规则 FIXED；完整玩家路径历史 E2E 证据充分，当前分支复验待完成。
 
 ## 完成条件
 
