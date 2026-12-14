@@ -7,17 +7,7 @@ level: medium
 lab: delivery
 ---
 
-Delivery 的运维人员需要通过 SSH 维护邮件投递服务。你已经了解客户支持系统与内部团队之间的联系，请继续调查主机公开的服务和运维线索，取得普通 Linux 用户的访问权限。
-
-**访问入口：** `http://delivery.trytopwn.test/`
-
-在 AttackBox 的 hosts 文件中添加目标映射：
-
-```text
-TARGET_IP delivery.trytopwn.test helpdesk.delivery.trytopwn.test
-```
-
-SSH 服务位于 TCP 22。
+Delivery 的运维人员需要维护邮件投递服务。请从分配的靶机初始状态开始，自行侦察公开业务与主机服务，调查客户支持系统和内部团队之间的联系，取得普通 Linux 用户的访问权限。题面不预先提供域名、端口清单、SSH 服务信息或内部主机名。
 
 ~~~quiz
 title: 获取运维账户的 Flag
