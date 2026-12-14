@@ -37,7 +37,7 @@ cp .env.example .env
 npm install
 ```
 
-首次安装后会生成 `package-lock.json`。请将它提交，后续安装和镜像构建使用 `npm ci`。
+仓库已提交 `package-lock.json`。常规安装使用 `npm ci`；只有主动修改依赖版本时才运行 `npm install` 并重新审查锁文件。
 
 4. 启动本地容器：
 
