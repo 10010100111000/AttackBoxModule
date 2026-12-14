@@ -1108,7 +1108,7 @@ AD DS 会在内存中保存当前 VMGenID，并将其记录在该域控制器计
 
 1. 在 *COHO-SFO-ADC01* 上，运行 *Get-ADDCCloningExcludedApplicationList*。如果列出了任何不支持克隆的应用程序，请将其卸载。
 
-2. 在 *COHO-SFO-ADC01* 上，先确认输出中列出的程序和服务都已完成兼容性评估，然后运行以下命令，在 DSA 工作目录中生成自定义克隆允许列表：
+2. 在 *COHO-SFO-ADC01* 上，先确认输出中列出的程序和服务都已完成兼容性评估，然后运行以下命令，在默认的 `%windir%\NTDS` 目录中生成自定义克隆允许列表；如果已将 DSA 工作目录迁移到其他位置，应将 `-Path` 改为实际目录：
 
    ```powershell
    Get-ADDCCloningExcludedApplicationList -GenerateXml -Path "$env:windir\NTDS" -Force
@@ -1118,8 +1118,8 @@ AD DS 会在内存中保存当前 VMGenID，并将其记录在该域控制器计
 
 3. 将 *COHO-SFO-ADC01* 添加到可克隆域控制器（ Cloneable Domain Controllers ）组。您可以通过运行以下命令使用 PowerShell 完成此操作：
 
-```
-   Add-ADGroupMember "Cloneable Domain Controllers" -Members 'COHO-SFO-ADC01
+```powershell
+   Add-ADGroupMember "Cloneable Domain Controllers" -Members 'COHO-SFO-ADC01$'
 ```
 
 4. 正常关闭 *COHO-SFO-ADC01* 并复制该虚拟机，为 *COHO-PAR-ADC01* 创建虚拟机。不要使用非正常断电或崩溃后的磁盘状态制作克隆。
@@ -2494,7 +2494,7 @@ PAC（Privilege Attribute Certificate，特权属性证书）是 Microsoft Kerbe
 
 更深入的令牌结构、组属性、模拟令牌及 SRM 访问检查过程，参见[《Windows Security Internals》第 2 卷：Windows 安全参考监视器 SRM](../Windows%20Security%20Internals/Windows%20Security%20Internals%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC2%E5%8D%B7%EF%BC%9AWindows%20%E5%AE%89%E5%85%A8%E5%8F%82%E8%80%83%E7%9B%91%E8%A7%86%E5%99%A8%20SRM%EF%BC%89.md)第 4、7 章；SSPI、登录会话、LSA 令牌构造和 Kerberos 服务身份验证的实现背景，参见[《Windows Security Internals》第 3 卷：本地安全机构与身份验证](../Windows%20Security%20Internals/Windows%20Security%20Internals%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC3%E5%8D%B7%EF%BC%9A%E6%9C%AC%E5%9C%B0%E5%AE%89%E5%85%A8%E6%9C%BA%E6%9E%84%E4%B8%8E%E8%BA%AB%E4%BB%BD%E9%AA%8C%E8%AF%81%EF%BC%89.md)第 12、14 章。
 
-Active Directory 五卷之间的相关主题也应结合阅读：用户、组、SID、目录对象标识及其属性基础，参见[《Active Directory》第 1 卷第 2 章：Active Directory 基础](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC1%E5%8D%B7%EF%BC%9A%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E4%B8%8E%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80%EF%BC%89.md)；域密码与 Kerberos 策略的 GPO 配置及细粒度密码策略，参见[《Active Directory》第 3 卷第 11、12 章](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC3%E5%8D%B7%EF%BC%9A%E7%BB%84%E7%AD%96%E7%95%A5%E4%B8%8E%E7%9B%AE%E5%BD%95%E8%AE%BE%E8%AE%A1%EF%BC%89.md)；林与域信任的对象模型、方向和传递性，参见[《Active Directory》第 3 卷第 13 章](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88第3卷：组策略与目录设计）.md)；目录对象 ACL、权限委派与审核，参见[《Active Directory》第 4 卷第 16 章：权限与审核](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC4%E5%8D%B7%EF%BC%9A%E6%9D%83%E9%99%90%E5%AE%A1%E6%A0%B8%E4%B8%8E%E8%BF%90%E7%BB%B4%E7%BB%B4%E6%8A%A4%EF%BC%89.md)；AD FS 的联合身份验证、令牌签发和信任关系属于另一套身份联合机制，参见[《Active Directory》第 5 卷第 21 章：Active Directory 联合身份验证服务](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC5%E5%8D%B7%EF%BC%9AAD%20LDS%20%E4%B8%8E%20AD%20FS%EF%BC%89.md)。
+Active Directory 五卷之间的相关主题也应结合阅读：用户、组、SID、目录对象标识及其属性基础，参见[《Active Directory》第 1 卷第 2 章：Active Directory 基础](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC1%E5%8D%B7%EF%BC%9A%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E4%B8%8E%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80%EF%BC%89.md)；域密码与 Kerberos 策略的 GPO 配置及细粒度密码策略，参见[《Active Directory》第 3 卷第 11、12 章](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC3%E5%8D%B7%EF%BC%9A%E7%BB%84%E7%AD%96%E7%95%A5%E4%B8%8E%E7%9B%AE%E5%BD%95%E8%AE%BE%E8%AE%A1%EF%BC%89.md)；林与域信任的对象模型、方向和传递性，参见[《Active Directory》第 3 卷第 13 章](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC3%E5%8D%B7%EF%BC%9A%E7%BB%84%E7%AD%96%E7%95%A5%E4%B8%8E%E7%9B%AE%E5%BD%95%E8%AE%BE%E8%AE%A1%EF%BC%89.md)；目录对象 ACL、权限委派与审核，参见[《Active Directory》第 4 卷第 16 章：权限与审核](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC4%E5%8D%B7%EF%BC%9A%E6%9D%83%E9%99%90%E5%AE%A1%E6%A0%B8%E4%B8%8E%E8%BF%90%E7%BB%B4%E7%BB%B4%E6%8A%A4%EF%BC%89.md)；AD FS 的联合身份验证、令牌签发和信任关系属于另一套身份联合机制，参见[《Active Directory》第 5 卷第 21 章：Active Directory 联合身份验证服务](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC5%E5%8D%B7%EF%BC%9AAD%20LDS%20%E4%B8%8E%20AD%20FS%EF%BC%89.md)。
 
 
 参考：[MS-PAC：PAC_INFO_BUFFER](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/3341cfa2-6ef5-42e0-b7bc-4544884bf399)、[MS-APDS：Kerberos PAC Validation](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-apds/01fd531a-2d73-4d4b-b102-9d337d32be68)、[MS-APDS：PAC Validation Flow](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-apds/1d1f2b0c-8e8a-4d2a-8665-508d04976f84)、[MS-APDS：KERB_VERIFY_PAC_REQUEST](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-apds/b27be921-39b3-4dff-af4a-b7b74deb33b5)、[MS-NRPC：Network Ticket Logon](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nrpc/6e6a6d1b-465a-458a-9f37-ccf2b2cdddb7)、[MS-APDS：NETLOGON_TICKET_LOGON_INFO](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-apds/c496d33c-2828-4702-8267-5b40f9b26047)、[MS-APDS：PAC Validation 适用范围](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-apds/e578677f-9a02-4f70-a03b-ee345c47ac7a)、[Credentials Processes in Windows Authentication](https://learn.microsoft.com/en-us/windows-server/security/windows-authentication/credentials-processes-in-windows-authentication)、[How AccessCheck Works](https://learn.microsoft.com/en-us/windows/win32/SecAuthZ/how-dacls-control-access-to-an-object)。
