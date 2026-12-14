@@ -15,7 +15,7 @@ One target image backs five Challenges. The four Flags are deliberately separate
 3. **SSH Foothold — User Flag:** retrieve the SSH private-key backup from the FTP chroot, authenticate to the real SSH service and read /home/user/user.txt.
 4. **Remote Manage — Root Flag:** inspect sudo -l and /opt/remote-manage.py, trigger its exception path and use the real pdb.post_mortem debugger running as root.
 
-The integrated Forge Challenge contains all four stages. Each focused Challenge has only the Flag for its own learning objective; completing Root is not required to finish the SSRF, FTP or SSH Challenge.
+The integrated Forge Challenge contains all four stages. Each focused Challenge has only the Flag for its own learning objective, starts from the target's initial state, and independently repeats the necessary discovery and access path. Completing another Challenge first is never required; completing Root is not required to finish the SSRF, FTP or SSH Challenge.
 
 ## Real components and source fidelity
 
