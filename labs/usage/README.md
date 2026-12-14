@@ -47,18 +47,18 @@ This Lab is shared by four learner-facing Challenges; they all use the same vers
 - [Admin Avatar Upload](../../challenges/usage-admin-avatar-upload/admin-avatar-upload.md): focused Laravel-admin upload objective.
 - [7za Listfile](../../challenges/usage-7za-listfile/7za-listfile.md): focused xander-to-root privilege objective.
 
-The focused Admin Avatar Upload and 7za Listfile Challenges reuse the integrated Lab's User and Root Flags. Blind Recovery has its own Flag in the genuine Laravel-admin admin_users.remember_token field, which the player extracts through the vulnerable password-recovery SQLi. All four Challenges use one image and one target.
+The focused Admin Avatar Upload and 7za Listfile Challenges reuse the integrated Lab's User and Root Flags, but each starts from the target's initial state and independently repeats the required account-recovery and application path. Blind Recovery has its own Flag in the genuine Laravel-admin admin_users.remember_token field, which the player extracts through the vulnerable password-recovery SQLi. All four Challenges use one image and one target.
 
 Detailed discovery-led solution: [writeup.md](writeup.md).
 
 ## Player discovery path
 
-1. Add the target IP to `/etc/hosts` as `usage.trytopwn.test` and `admin.usage.trytopwn.test`.
+1. Start with the assigned target IP and inspect the public HTTP response. Map `usage.trytopwn.test` only if it is revealed by the site's redirect or normal response.
 2. Browse the normal Daily Blogs site; register a normal user.
 3. Discover the password recovery form and submit an email address.
 4. Compare true/false responses and use the real `POST /forget-password` `email` parameter for blind extraction. The form has Laravel's genuine CSRF token.
 5. Extract and crack the `admin_users.password` bcrypt hash.
-6. Visit `http://admin.usage.trytopwn.test/auth/login` and authenticate to the actual Laravel-admin package.
+6. Discover the administration virtual host through normal HTTP asset/host enumeration, then authenticate to the actual Laravel-admin package.
 7. Use the built-in `/auth/setting` avatar Image field. The vulnerable upstream package accepts the image/PHP polyglot under the original filename and stores it below the public uploads directory.
 8. Obtain a shell as the real `dash` PHP-FPM user, retrieve its SSH key and User Flag.
 9. Read `/home/dash/.monitrc`; the Monit password is reused by the real `xander` system account.
