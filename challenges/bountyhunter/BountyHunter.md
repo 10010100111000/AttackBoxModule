@@ -20,7 +20,7 @@ title: 获取用户权限 (User Flag)
 kind: flag
 prompt: |
   从公开的报告门户开始调查，利用 XML 处理流程取得 development 账户权限，并提交 User Flag。
-answer: "TTP{bountyhunter_user_default}"
+answer: "TTP{qq2b7vuuf66szniw}"
 match: trim
 hint: 检查浏览器实际提交的数据格式，以及服务端解析 XML 时会访问哪些外部资源。
 ~~~
@@ -30,7 +30,7 @@ title: 系统特权提升 (Root Flag)
 kind: flag
 prompt: |
   从 development 账户继续检查系统授权与 Skytrain 票据验证流程，取得 root 权限并提交 Root Flag。
-answer: "TTP{bountyhunter_root_default}"
+answer: "TTP{lqrjy5uigkw5svgi}"
 match: trim
 hint: 留意主机上的日常管理任务与普通账户的权限范围。
 ~~~
