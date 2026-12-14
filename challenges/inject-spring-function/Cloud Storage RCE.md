@@ -14,6 +14,8 @@ Zodd Cloud 提供图片上传和云端分享服务。站点看起来功能简单
 
 本题只考察 Web 初始访问，不要求 SSH 凭据复用、切换 Linux 用户或 Root 提权。
 
+**访问入口：** `http://<靶机IP>:8080/`。
+
 ```quiz
 title: Cloud Storage RCE
 kind: flag
