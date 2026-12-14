@@ -13,55 +13,18 @@ $ TARGET='<TARGET_IP>'
 $ ATTACKER='<ATTACKER_IP>'
 ```
 
-## 1. 识别对外服务
+## 1. 访问 ZoneMinder 管理入口
 
-先扫描完整 TCP 端口范围。不要只依赖 Nmap 根据常见端口号推断出的服务名称，尤其要留意非标准 HTTP 端口。
-
-```bash
-$ nmap -Pn -p- -sC -sV -oN pebbles.nmap "$TARGET"
-```
-
-当前靶机对外提供的服务如下：
-
-| 端口 | 服务 | 初始观察 |
-|---|---|---|
-| 21/tcp | vsftpd | FTP 服务，匿名登录不可用 |
-| 22/tcp | OpenSSH | SSH 服务，当前没有可直接使用的凭据 |
-| 80/tcp | Apache / PHP | Pebbles 登录页面 |
-| 3305/tcp | Apache / PHP | Ubuntu Apache 默认页面 |
-| 8080/tcp | Apache | 根路径反向代理到 Tomcat 页面 |
-
-MySQL 的 3306 端口、Tomcat AJP 的 8009 端口以及 Tomcat 实际监听的 18080 端口都只绑定在靶机容器内部，不应从攻击端直接访问。
-
-浏览三个 HTTP 入口，确认它们不是同一个站点的简单副本：
+本题的 Web 入口已在 Challenge 中给出。直接访问指定的 ZoneMinder 路径即可，不需要先扫描端口或自行发现服务端口：
 
 ```bash
-$ curl -i "http://$TARGET/"
-$ curl -i "http://$TARGET:3305/"
-$ curl -i "http://$TARGET:8080/"
-```
-
-80 端口展示 Pebbles 登录页面；3305 端口展示 Apache 默认页面；8080 端口的根路径显示 Tomcat 页面。它们都没有直接链接到真正存在漏洞的 ZoneMinder 管理界面。
-
-## 2. 发现 ZoneMinder
-
-3305 端口的默认页面没有提供明显的业务入口，因此需要检查站点目录，而不是把默认页面当作目标应用本身。
-
-```bash
-$ dirb "http://$TARGET:3305/" /usr/share/dirb/wordlists/common.txt
-
-==> DIRECTORY: http://<TARGET_IP>:3305/zm/
-```
-
-访问发现的目录：
-
-```bash
-$ curl -sS "http://$TARGET:3305/zm/index.php" | grep -i -m 1 'ZoneMinder'
+$ TARGET='<TARGET_IP>'
+$ curl -i "http://$TARGET:3305/zm/"
 ```
 
 页面显示 ZoneMinder Console，版本为 **1.29.0**。当前重建镜像中的 ZoneMinder 是从 Ubuntu 16.04 历史软件包安装的真实上游程序，并非仿制页面或模拟接口。
 
-当前 Apache 配置还使同一 `/zm/` 别名可从 80、3305 和 8080 访问；8080 的根路径仍由真实 Tomcat 提供。不同公开 Writeup 对原机各监听端口上的 `/zm/` 可见性记录并不完全一致，因此应以当前靶机实际响应为准。
+当前靶机还保留了 FTP、SSH、其他 HTTP 入口及内部数据库等服务，但它们不是本 Web Challenge 的起始任务。这里直接从 ZoneMinder 的日志查询功能开始，学习应用版本识别、请求参数分析和 SQL 注入。
 
 ## 3. 理解请求如何进入存在漏洞的查询
 
