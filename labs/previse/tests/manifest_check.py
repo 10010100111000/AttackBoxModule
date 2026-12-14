@@ -28,6 +28,8 @@ def parse_quizzes(path):
         answer = re.search(r'^answer:\s*"([^"]+)"$', block, flags=re.M)
         assert title and kind and answer, f"Incomplete Quiz in {path}"
         assert kind.group(1) in {"flag", "question"}, (path, kind.group(1))
+        if kind.group(1) == "question":
+            assert re.search(r"^hint:\s*\|$", block, flags=re.M), f"Question has no Hint in {path}"
         quizzes.append((kind.group(1), title.group(1).strip(), answer.group(1)))
     assert quizzes, f"No Quiz blocks in {path}"
     return quizzes
@@ -60,7 +62,7 @@ base_questions = [
     ("HTTP response status", "302"),
     ("Redirect destination header", "Location"),
     ("Backup configuration file", "config.php"),
-    ("Web service identity", "www-data"),
+    ("Web 服务执行身份", "www-data"),
     ("PHP command execution function", "exec()"),
 ]
 user_questions_expected = base_questions + [("Password hash format", "MD5Crypt")]
