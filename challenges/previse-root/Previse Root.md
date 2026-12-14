@@ -62,12 +62,14 @@ match: ignore-case
 ~~~
 
 ~~~quiz
-title: Web service identity
+title: Web 服务执行身份
 kind: question
 prompt: |
-  在 Ubuntu Apache 默认配置中，Web 工作进程通常以哪个低权限服务账户运行？
+  通过日志导出功能执行系统命令时，命令实际以哪个 Linux 用户身份运行？
 answer: "www-data"
 match: ignore-case
+hint: |
+  从日志导出功能触发无副作用的身份查询，依据实际命令输出确认执行账户；不要根据发行版默认配置猜测。
 ~~~
 
 ~~~quiz
@@ -95,6 +97,8 @@ prompt: |
   本题账户密码使用哪一种 Unix crypt 哈希方案？
 answer: "MD5Crypt"
 match: ignore-case
+hint: |
+  检查数据库用户记录中的 password 字段，识别哈希字符串使用的 Unix crypt 格式；注意它不是普通 MD5。
 ~~~
 
 ~~~quiz
@@ -113,6 +117,8 @@ prompt: |
   Linux Shell 通过哪个环境变量按顺序查找外部命令？
 answer: "PATH"
 match: ignore-case
+hint: |
+  查看 sudo 允许执行的备份脚本，关注 gzip、date 等命令以什么形式调用，以及 Shell 通过哪个环境变量查找它们。
 ~~~
 
 ~~~quiz
