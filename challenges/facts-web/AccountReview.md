@@ -27,7 +27,7 @@ match: trim
 title: 确认账户身份属性
 kind: question
 prompt: |
-  根据已完成的账户权限审查，提交决定账户业务身份的属性名。
+  密码更新请求中，哪个用户模型属性允许将当前账户的业务角色改为管理员？
 answer: "role"
 match: trim
 hint: |
@@ -38,7 +38,7 @@ hint: |
 title: 识别站点文件存储接口
 kind: question
 prompt: |
-  根据已完成的文件服务审查，提交该服务采用的接口标准名称。
+  站点文件系统设置中的对象存储配置采用什么兼容 API 标准？
 answer: "S3"
 match: trim
 hint: |
@@ -60,7 +60,7 @@ hint: |
 title: 确认 SSH 登录身份
 kind: question
 prompt: |
-  提交你在主机侧访问验证中观察到的普通 Linux 账户名。
+  使用恢复的 SSH 私钥登录后，执行 id -un 显示的 Linux 用户名是什么？
 answer: "trivia"
 match: trim
 hint: |
