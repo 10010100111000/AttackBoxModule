@@ -6,11 +6,7 @@ lab: era
 
 # Era
 
-设计工作室使用网站和文件平台处理日常资料，并维护文件传输与主机运维服务。本练习要求核对这些业务与账户的权限范围。
-
-## 实验访问
-
-将平台分配的目标 IP 映射到本地实验域名 `era.test` 和 `file.era.test`。公开网站入口为 `http://era.test/`。
+设计工作室使用网站和文件平台处理日常资料，并维护文件传输与主机运维服务。本练习要求从靶机初始状态开始，自行侦察对外服务与业务入口，核对这些业务与账户的权限范围。题面不预先提供域名、端口清单或内部服务入口。
 
 ## 提交范围
 
@@ -22,7 +18,7 @@ lab: era
 
 每个提交框对应独立的业务区域或账户身份，请按实际取得的标记归属提交。
 
-~~~quiz
+~~~
 title: Archive Access Flag
 kind: flag
 prompt: |
@@ -32,8 +28,7 @@ match: trim
 hint: 比较文件展示的业务范围与实际可访问范围。
 ~~~
 
-
-~~~quiz
+~~~
 title: Identity Recovery Flag
 kind: flag
 prompt: |
@@ -43,8 +38,7 @@ match: trim
 hint: 观察账户维护操作与身份之间的关联。
 ~~~
 
-
-~~~quiz
+~~~
 title: Credential Discovery Flag
 kind: flag
 prompt: |
@@ -54,8 +48,7 @@ match: trim
 hint: 比较不同业务服务的账户使用范围。
 ~~~
 
-
-~~~quiz
+~~~
 title: Local Access Flag
 kind: flag
 prompt: |
@@ -65,8 +58,7 @@ match: trim
 hint: 留意文件平台功能和主机访问之间的关系。
 ~~~
 
-
-~~~quiz
+~~~
 title: Signature Audit Flag
 kind: flag
 prompt: |
