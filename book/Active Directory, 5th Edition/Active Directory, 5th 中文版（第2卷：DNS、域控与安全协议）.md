@@ -1434,7 +1434,7 @@ RODC 不作为普通密码修改的可写目录端点。用户密码变更或管
 
 先看最常见的场景：用户在工作站上按下 Ctrl-Alt-Delete，然后选择“更改密码”。
 
-运行 Windows Vista 或更高版本，以及 Windows Server 2008 或更高版本的客户端，可以通过 Kerberos 密码更改协议发起密码修改。RODC 收到请求后，会将其转发给可写域控制器，由 RWDC 实际执行密码更改；Windows 实现还会立即请求 RWDC 将更新后的用户密码单对象复制回该 RODC，以缩短缓存收敛时间。该即时复制请求仍受 PRP 约束：如果策略不允许该用户的秘密缓存在 RODC 上，密码更改仍在可写 DC 上完成，但 RODC 不会获得该用户的新密码；若 PRP 允许而即时复制因暂时性故障失败，后续常规复制仍可完成同步。默认情况下，可写 DC 会通过 Netlogon 将用户密码变更通知 PDC，再由 PDC 和执行变更的 DC 通过 AD 复制向伙伴传播。如果启用了 `AvoidPdcOnWan`，且 PDC 位于其他站点，则密码变更可能不立即通知 PDC，而是通过正常 AD 复制到达。该设置还会影响密码冲突处理：当用户在远端站点使用刚修改的新密码登录，而本地 DC 尚未收到复制更新时，DC 可能不再向远端 PDC 查询，而是直接拒绝本次身份验证。因此，启用它虽然能减少 WAN 通信，也可能延长密码变更后的登录失败窗口。此通知机制针对用户账户；计算机账户的机器密码更改不使用相同的 PDC 通知流程。参见 [RFC 3244：Kerberos Change Password Protocol](https://www.rfc-editor.org/rfc/rfc3244) 和 [Microsoft：Password change processing and conflict resolution](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/password-change-processing-conflict-resolution-function)。
+Windows Vista 及更高版本的客户端，在用户通过 Ctrl-Alt-Delete 更改域账户密码时，通常使用 Kerberos change-password protocol；更早版本的 Windows 客户端使用的机制不同。需要注意，这一通用客户端行为不能直接等同于 RODC 的 `PasswordUpdateForward` 路径。Microsoft 的 RODC 专项协议说明明确列出两类由 RODC 转发的请求：Netlogon 的 `NetrServerPasswordSet` / `NetrServerPasswordSet2`，以及 SAMR 的 `SamrOemChangePasswordUser2` / `SamrUnicodeChangePasswordUser2`。前者通过 `PasswordUpdateForward` 转发，后者由 RODC 将相同的 SAMR 请求转发给同域可写 DC。实际排查时，应先确认客户端实际使用的密码修改协议和目标 DC，不能仅凭客户端 Windows 版本就把请求归入其中某条 RODC 转发路径。参见 [Microsoft：Description of password-change protocols in Windows](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/password-change-mechanisms) 和 [MS-ADOD：Change User Account Password Against an RODC](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adod/84f88bd0-ba4d-4d27-83ec-5d6149e3390b)。
 
 如果客户端运行的是 Windows XP 或更早版本，或者 Windows Server 2003 或更早版本，客户端会直接联系可写域控制器更改密码，RODC 不会收到此次密码更改的通知。下一次 RODC 与 RWDC 进行复制时，RODC 会删除该用户密码的本地副本。等用户下次尝试登录时，前面介绍的身份验证流程会再次尝试缓存密码，前提是 PRP 允许缓存。
 
@@ -1466,7 +1466,7 @@ RODC 不作为普通密码修改的可写目录端点。用户密码变更或管
 
 ##### 计算机账户密码更改
 
-计算机账户的机器密码通常通过 Netlogon 安全通道定期更改。如果计算机已经与 RODC 建立安全通道（这意味着 RODC 已有该计算机账户的机器密码），计算机在轮换机器密码时会发送 `NetrServerPasswordSet` 或 `NetrServerPasswordSet2`。RODC 不会直接写入本地目录数据库，而是通过 MS-SAMS 的 `PasswordUpdateForward` 请求，将操作转发给与其建立安全通道的同域可写 DC。可写 DC 必须是同域的 writable NC replica，并且会检查 RODC 是否获准缓存该计算机账户的凭据；若 RODC 不符合 PRP，更新会被拒绝，错误会返回给发起方。Windows 实现还会请求 RWDC 将更新后的机器密码立即复制回该 RODC，以缩短机器账户凭据的缓存收敛时间；若即时复制请求因暂时性故障失败，后续常规 AD 复制仍可在 PRP 允许的前提下完成同步。该操作与 SAMR 用户密码更改路径中的 RSO 请求目的相似，但触发入口不同，不能把两者的 RPC 消息或错误处理混为一谈。如果计算机尚未与 RODC 建立安全通道，就不能假设请求会先到达 RODC；客户端可能需要直接联系可写 DC，或先完成账户预暂存与密码预填充。参见 [MS-SAMS：PasswordUpdateForward Request](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/6ac9099e-406d-4cc2-8341-2869fa4ffb2c) 和 [MS-SAMS：Normative Specification](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/6cc64c4a-166e-454a-959f-9f6241c6fee4)。
+计算机账户的机器密码通常通过 Netlogon 安全通道定期更改。如果计算机已经与 RODC 建立安全通道（这意味着 RODC 已有该计算机账户的机器密码），计算机在轮换机器密码时会发送 `NetrServerPasswordSet` 或 `NetrServerPasswordSet2`。RODC 不会直接写入本地目录数据库，而是通过 MS-SAMS 的 `PasswordUpdateForward` 请求，将操作转发给与其建立安全通道的同域可写 DC。可写 DC 必须是同域的 writable NC replica，并且会检查 RODC 是否获准缓存该计算机账户的凭据；若 RODC 不符合 PRP，更新会被拒绝，错误会返回给发起方。该转发成功后，机器密码的更新由可写 DC 作为 originating update 写入目录，并通过 Active Directory 复制传播；不要把它与 SAMR 用户密码更改路径中有明确产品行为说明的 Replicate Single Object 优化混为一谈。如果计算机尚未与 RODC 建立安全通道，就不能假设请求会先到达 RODC；客户端可能需要直接联系可写 DC，或先完成账户预暂存与密码预填充。参见 [MS-SAMS：PasswordUpdateForward Request](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/6ac9099e-406d-4cc2-8341-2869fa4ffb2c) 和 [MS-SAMS：PasswordUpdateForward 响应端规范](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/6cc64c4a-166e-454a-959f-9f6241c6fee4)。
 
 ##### `lastLogonTimestamp` 属性
 
@@ -1474,7 +1474,7 @@ RODC 不作为普通密码修改的可写目录端点。用户密码变更或管
 
 如果用户或计算机账户的密码已缓存在 RODC 上，并且登录时间戳算法判断需要更新，RODC 会先在本地目录副本中写入新的 `lastLogonTimestamp`，同时向同域可写 NC 副本发送 `LastLogonTimeStampUpdatesForward` 请求。可写 DC 处理转发请求后产生的时间戳略新于 RODC 本地写入的值；该更新随后通过常规 AD 复制传播，并覆盖 RODC 上较早的本地值。这个属性有意采用节流更新机制，不能用来精确记录每一次身份验证，也不能替代安全审计日志。参见 [MS-SAMS：LastLogonTimeStampUpdatesForward Request](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/61916f3d-7843-40cb-a2a5-bb5cdd5367b2)。
 
-> **注意**：WAN 不可用或适用的可写 DC 无法联系时，相应的 lastLogonTimestamp 转发无法正常完成。
+> **注意**：WAN 不可用或适用的可写 DC 无法联系时，`LastLogonTimeStampUpdatesForward` 请求可能无法完成，导致目录中的时间戳暂时滞后。但 MS-SAMS 规定，转发更新返回错误时，不应影响原本的登录尝试；因此不能把这类更新时间戳的失败当作身份验证失败。参见 [MS-SAMS：LastLogonTimeStampUpdatesForward Request](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/61916f3d-7843-40cb-a2a5-bb5cdd5367b2)。
 
 ##### 上次登录统计信息
 
