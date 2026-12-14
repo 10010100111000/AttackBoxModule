@@ -13,17 +13,6 @@ lab: shocker
 请从靶机初始状态开始调查公开服务，建立普通用户的立足点，并核查本机管理权限。最终提交 Root Flag。
 
 ~~~quiz
-title: 识别公开服务
-kind: question
-prompt: |
-  目标对外提供 HTTP 服务的 TCP 端口是多少？
-answer: "80"
-match: trim
-hint: |
-  从目标开放的 TCP 服务入手，结合协议响应确认 Web 服务。
-~~~
-
-~~~quiz
 title: 发现维护脚本
 kind: question
 prompt: |
