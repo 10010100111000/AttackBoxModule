@@ -13,17 +13,6 @@ lab: shocker
 请从初始靶机的公开服务开始，确定后台功能的执行身份，再检查系统管理权限是否符合最小权限原则。依次提交 User Flag 和 Root Flag。
 
 ~~~quiz
-title: 识别公开服务
-kind: question
-prompt: |
-  目标对外提供 HTTP 服务的 TCP 端口是多少？
-answer: "80"
-match: trim
-hint: |
-  从目标开放的 TCP 服务入手，结合协议响应确认 Web 服务。
-~~~
-
-~~~quiz
 title: 发现维护脚本
 kind: question
 prompt: |
