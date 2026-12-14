@@ -61,10 +61,12 @@ jobs:
           python3 -m pip install --target /tmp/dog-client-packages -q requests==2.32.5 beautifulsoup4==4.13.4
           chmod -R a+rX /tmp/dog-client-packages
           sudo apt-get update -qq && sudo apt-get install -y -qq sshpass >/dev/null
-          sudo -u nobody -- env HOME=/tmp PYTHONPATH=/tmp/dog-client-packages DOG_URL=http://127.0.0.1:18080/ DOG_FLAG_WEB="$(cat labs/dog/flags/web.txt)" DOG_FLAG_USER="$(cat labs/dog/flags/user.txt)" DOG_FLAG_ROOT="$(cat labs/dog/flags/root.txt)" DOG_SSH_PORT=12222 python3 labs/dog/tests/full_chain_e2e.py
+          sudo -u nobody -- env HOME=/tmp PYTHONPATH=/tmp:/tmp/dog-client-packages DOG_URL=http://127.0.0.1:18080/ DOG_FLAG_WEB="$(cat labs/dog/flags/web.txt)" DOG_FLAG_USER="$(cat labs/dog/flags/user.txt)" DOG_FLAG_ROOT="$(cat labs/dog/flags/root.txt)" DOG_SSH_PORT=12222 python3 /tmp/full_chain_e2e.py
           cp labs/dog/tests/recon_stage.py /tmp/dog-recon-stage.py
+          cp labs/dog/tests/recon_stage.py /tmp/recon_stage.py
           cp labs/dog/tests/web_stage.py /tmp/dog-web-stage.py
-          chmod 0644 /tmp/dog-recon-stage.py /tmp/dog-web-stage.py
+          cp labs/dog/tests/full_chain_e2e.py /tmp/full_chain_e2e.py
+          chmod 0644 /tmp/dog-recon-stage.py /tmp/recon_stage.py /tmp/dog-web-stage.py /tmp/full_chain_e2e.py
           sudo -u nobody -- env PYTHONPATH=/tmp/dog-client-packages python3 /tmp/dog-recon-stage.py \
             --url http://127.0.0.1:18080/ --output /tmp/dog-recovered-auth
           username="$(sudo sed -n '1p' /tmp/dog-recovered-auth)"
