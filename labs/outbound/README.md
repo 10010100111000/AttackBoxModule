@@ -1,6 +1,6 @@
 # Outbound — HTB single-target reconstruction
 
-**Status:** The complete player-side attack chain is verified and is now a required CI gate. Outbound Lab Acceptance #47417084981 passed the real Roundcube CVE-2025-49113 RCE, Jacob Session password decryption, Jacob mailbox access and Mail Flag, SSH credential recovery and Jacob User Flag, and below CVE-2025-27591 Root Flag. The Lab mother writeup and all four cumulative Challenge writeups are present and synchronized from one source.
+**Status:** The complete player-side attack chain is verified and is now a required CI gate. Outbound Lab Acceptance #47417084981 passed the real Roundcube CVE-2025-49113 RCE, Jacob Session password decryption, Jacob mailbox access and Mail Flag, SSH credential recovery and Jacob User Flag, and below CVE-2025-27591 Root Flag. The Lab mother writeup and four Challenge documents are present and synchronized from one source. The integrated challenge covers the complete path; each focused Web, Mail, User or Root objective starts from the target's initial state and independently repeats the prerequisites it needs. No prior Challenge completion or inherited session is required.
 
 **Latest verified runtime:** image 440,599,247 bytes; startup 7 seconds; memory 127.4 MiB after acceptance; 42 PIDs. Only TCP/22 and TCP/80 are exposed to players.
 
