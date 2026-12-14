@@ -10,6 +10,8 @@ lab: dog
 
 Dog Blog 是一个正常运营的小型内容管理网站。请调查其公开信息与管理功能，取得 Web 服务账户可读取的 Flag。
 
+**访问入口：** `http://<靶机IP>:80/`。
+
 ~~~quiz
 title: Web Flag
 kind: flag
