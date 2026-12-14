@@ -1,6 +1,17 @@
 name: Forge real SSRF redirect, FTP, SSH and PDB E2E
 
 on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "labs/forge/**"
+      - "challenges/forge/**"
+      - "challenges/forge-internal-portal/**"
+      - "challenges/forge-ftp-file-read/**"
+      - "challenges/forge-ssh-foothold/**"
+      - "challenges/forge-remote-manage/**"
+      - "scripts/generate_forge_release.py"
+      - ".github/workflows/forge-e2e.yml"
   pull_request:
     paths:
       - "labs/forge/**"
