@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Continuous non-root Dog player path: public HTTP -> Web -> SSH User -> sudo Bee Root."""
+# Executed before the older segmented acceptance steps on a newly started target.
 from __future__ import annotations
 
 import io
