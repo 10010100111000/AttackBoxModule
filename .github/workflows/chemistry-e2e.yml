@@ -1,4 +1,4 @@
-name: Chemistry two-Flag full-chain E2E
+name: Chemistry three-Flag artifacts and User/Root player E2E
 
 on:
   pull_request:
