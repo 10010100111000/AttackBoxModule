@@ -4,11 +4,13 @@ level: easy
 lab: nocturnal
 ---
 
-本题接续 Nocturnal 的应用服务执行阶段。请从已经取得的应用访问继续审查主机上的账户与资料，验证普通系统用户的访问边界。
+# Nocturnal SSH
+
+Nocturnal 的文档服务和 Linux 主机账户使用不同的身份边界。请从靶机初始状态开始，自行侦察对外服务并完成必要的文档访问与管理流程，再调查应用配置和主机账户之间的关系，取得普通系统用户的访问权限。题面不预先提供域名、端口清单、SSH 服务信息或已有应用立足点。
 
 提交主机普通用户阶段的 Flag。
 
-```quiz
+~~~quiz
 title: 获取主机普通用户的 Flag
 kind: flag
 prompt: |
@@ -16,4 +18,4 @@ prompt: |
 answer: "TTP{azxwrmwta65iiez3}"
 match: trim
 hint: 区分应用身份与系统身份，留意相关账户资料的保护方式。
-```
+~~~
