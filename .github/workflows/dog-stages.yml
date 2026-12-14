@@ -1,7 +1,7 @@
 name: Dog staged security and Flag acceptance
 on:
   push:
-    branches: [lab/dog-security-stages]
+    branches: [lab/dog-security-stages, audit/main-labs-challenge-quality-20261214]
     paths:
       - 'labs/dog/**'
       - 'challenges/dog/**'
