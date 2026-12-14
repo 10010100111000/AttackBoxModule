@@ -1,0 +1,29 @@
+services:
+  campus-idp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: campus-idp:dev
+    container_name: campus-idp
+    env_file:
+      - .env
+    environment:
+      DATA_DIR: /var/lib/campus-idp
+    ports:
+      - "127.0.0.1:8081:8081"
+    volumes:
+      - campus-idp-data:/var/lib/campus-idp
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:8081/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 20s
+      timeout: 3s
+      start_period: 10s
+      retries: 3
+
+volumes:
+  campus-idp-data:
