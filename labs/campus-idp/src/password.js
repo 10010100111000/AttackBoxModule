@@ -18,6 +18,8 @@ export function hashPassword(password) {
   return `scrypt$${salt.toString('base64url')}$${derived.toString('base64url')}`;
 }
 
+export const DUMMY_PASSWORD_HASH = hashPassword(randomBytes(32).toString('hex'));
+
 export function verifyPassword(password, encoded) {
   if (typeof password !== 'string' || typeof encoded !== 'string') return false;
   const [scheme, saltText, hashText] = encoded.split('$');
