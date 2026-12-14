@@ -886,7 +886,7 @@ DAC 旨在通过为文件系统引入基于表达式的 ACL 结构来解决上�
 
 ##### Kerberos 策略
 
-如果你所在林的功能级别不是 Windows Server 2012 林功能级别( Forest Functional Level )，则可能需要调整一个或多个应用于域控制器( Domain Controller ,DC)和/或文件服务器的策略，以确保动态访问控制( Dynamic Access Control ,DAC)在 Windows Server 2012 文件服务器上可用。需要配置的第一个策略是在域控制器上启用声明( Claims )和复合身份( Compound Identity )的颁发。编辑默认域控制器策略( Default Domain Controllers Policy )（或另一个应用于 DC 的组策略对象( Group Policy Object ,GPO)），然后浏览到 *Computer Configuration\Policies\Administrative Templates\System\KDC*。将“KDC 支持声明、复合身份验证和 Kerberos 强化”( KDC support for claims, compound authentication, and Kerberos armoring )策略设置为“支持”。
+如果要在 Windows Server 2012 文件服务器上使用动态访问控制（Dynamic Access Control，DAC），必须先确认域控制器版本、域功能级别和 KDC 策略配置。编辑默认域控制器策略（Default Domain Controllers Policy）或另一个一致应用于相关 DC 的 GPO，进入 *Computer Configuration\Policies\Administrative Templates\System\KDC*，配置“KDC 支持声明、复合身份验证和 Kerberos 强化”（KDC support for claims, compound authentication, and Kerberos armoring）。该策略的 `Supported` 选项允许域声明支持，但仍需有足够数量的 Windows Server 2012 或更高版本 DC 处理使用声明的客户端；只有当所有 DC 都运行受支持版本，并且域功能级别至少为 Windows Server 2012 时，才应选择 `Always provide claims`。同一域中的 DC 必须采用一致的策略设置，否则客户端可能因联系到不同版本或不同配置的 DC 而出现间歇性身份验证问题。参见 [Microsoft：Dynamic Access Control Overview](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/dynamic-access-control-overview)。
 
 如果在文件服务器上的访问控制列表( Access Control List ,ACL)中使用声明，但尚未向该文件服务器部署一个或多个中央访问策略( Central Access Policy )，则需要确保当用户的令牌( Token )不包含声明信息时，文件服务器从 Windows Server 2012 DC 代表用户请求服务票证( Service Ticket )。
 
