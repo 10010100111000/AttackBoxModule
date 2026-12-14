@@ -4,9 +4,9 @@ level: medium
 lab: cronos
 ---
 
-Cronos 的运维页面提供网络连通性诊断。请通过正常操作了解其输入与结果，审查该功能是否超出了业务所需的权限范围。
+请从全新靶机实例开始，不依赖其他 Challenge 的会话、Flag 或已取得的服务账户权限。先从目标 IP 的 DNS 与 HTTP 服务发现运维页面，再通过正常操作了解网络连通性诊断的输入与结果，审查该功能是否超出了业务所需的权限范围。
 
-提交服务执行阶段对应的 User Flag。
+**初始入口：** 目标 IP 的 TCP/UDP 53（DNS）和 TCP/80（HTTP）。\n\n提交服务执行阶段对应的 User Flag。
 
 ~~~quiz
 title: 获取服务执行阶段的 User Flag
