@@ -231,11 +231,11 @@
 ### cronos-net-tool
 - [ ] `challenges/cronos-net-tool/net-tool.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### crossfit-root
-- [ ] `challenges/crossfit-root/Archive Duty.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [x] `challenges/crossfit-root/Archive Duty.md` — Root-only；从 HTTP IP:80 全新实例起步，复现 Web/User 链后完成 Root。
 ### crossfit-user
-- [ ] `challenges/crossfit-user/Shift Supervisor.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [x] `challenges/crossfit-user/Shift Supervisor.md` — User-only；从 HTTP IP:80 全新实例起步，复现 Web 链后完成 SSH User。
 ### crossfit-web
-- [ ] `challenges/crossfit-web/IronPulse Web.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [x] `challenges/crossfit-web/IronPulse Web.md` — Web-only；初始入口为 HTTP IP:80，匹配 Apache 默认 VirtualHost。
 ### cursed-stale-policy
 - [ ] `challenges/cursed-stale-policy/cursed-stale-policy.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### delivery-identity
@@ -281,9 +281,9 @@
 ### era-user
 - [~] `challenges/era-user/Local Access.md` — User Flag 目标与 PHP SSH2 路径一致；入口改为 IP:80，凭据恢复到 SSH2 的完整链仍缺。 — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### expressway-root
-- [ ] `challenges/expressway-root/Expressway Root Access.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [x] `challenges/expressway-root/Expressway Root Access.md` — Root-only；从目标 IP 全新枚举 IKE/SSH，不依赖 User Challenge，不需要 hosts。
 ### expressway-user
-- [ ] `challenges/expressway-user/Expressway VPN Access.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [x] `challenges/expressway-user/Expressway VPN Access.md` — User-only；从目标 IP 枚举 IKE/SSH，不需要 hosts。
 ### facts-cms
 - [ ] `challenges/facts-cms/ReadingRoom.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### facts-linux
@@ -670,30 +670,8 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 
 ## CrossFit 审查记录（2026-12-14）
 
-- Lab / Challenge：`crossfit`；IronPulse Web、Shift Supervisor User、Archive Duty Root。
-- 原始公开资料：0xdf https://0xdf.gitlab.io/2021/03/20/htb-crossfit.html；JustAhmed https://justahmed.github.io/htb/CrossFit/；zweilosec https://zweilosec.gitbook.io/htb-writeups/linux-machines/insane/crossfit。该 Lab 是行为重建，不复制原始应用/模板；真实上游 PHP ShellCommand 1.6.0 及 GHSA-c7fv-wv9f-cgjw/CVE-2019-10774 作为实际漏洞组件。
-- 公开利用路径：HTTP 80 → 存储型 User-Agent XSS 触发本地 Chromium reviewer → credentialed CORS/CSRF 创建虚拟 FTPS 账户 → FTPS 上传 PHP 到 local-only development vhost → www-data Web Flag → Ansible provisioning SHA-512-crypt hash → 离线恢复 hank 密码 → SSH User Flag → newsletter worker 真实 php-shellcommand 1.6.0 参数注入 → root cron 调用 dbmsg archive utility → symlink/PRNG/ZIP 归档写入 root authorized_keys → SSH root / Root Flag。
-- 正文 / 入口：Web 题原来只写 HTTP TCP/80，现已明确 `http://<靶机IP>:80/`；README 和 Apache 配置确认 public site 是第一个默认 VirtualHost，不需要 player-side hosts。User/Root 原先要求 gym.trytopwn.test hosts 并明确依赖前一阶段权限；现已改为各自从全新实例的 HTTP IP:80 起步，不依赖其他 Challenge 的 Flag/会话/权限。Web/User/Root 分别只提交 Web/User/Root 对应 Flag。
-- Quiz：三枚答案与 release Manifest 一致；Hint/任务目标与真实 User-Agent、CORS/CSRF、FTPS、SSH、cron/archive 利用阶段对应。
-- E2E：`labs/crossfit/tests/e2e.py` 是独立非 root 玩家，完整执行公开业务、浏览器审核、credentialed CORS、FTPS 上传、www-data PHP、离线 SHA-512-crypt、SSH、php-shellcommand 参数注入、root cron archive symlink、root SSH Flag。历史 Run #48164735877 和 #48163950912 通过；本分支已将最初 HTTP 请求改为不带 Host header，验证 default VirtualHost 的 IP-first 入口，需 CI 复验。
-- 判定：正文/入口/Quiz FIXED；历史完整链 E2E 证据充分，当前分支复验待完成。
-
-
-## Expressway 审查记录（2026-12-14）
-
-- Lab / Challenge：`expressway`；VPN User、Root。
-- 原始公开 Writeup：0xdf https://0xdf.gitlab.io/2026/03/07/htb-expressway.html；HTB 官方页 https://www.hackthebox.com/machines/expressway。
-- 公开利用路径：UDP/500 IKEv1 Aggressive Mode → 捕获 PSK hash → 离线 Hashcat → 密码复用 SSH `ike` / User Flag → TFTP 读取 Cisco config（辅助枚举）→ 从 inactive Squid log 发现 `offramp.expressway.trytopwn.test` → 两个真实 sudo 版本的 CVE-2025-32462 host option 路径；sudo 1.9.17 另可走 CVE-2025-32463 chroot/NSS 路径。两条 Root 路径取得同一 Root Flag。
-- 正文 / 入口：User 题原先提示映射 expressway.trytopwn.test，Root 题原先要求先取得普通用户并配置 hosts；现已改为仅使用平台分配的目标 IP，自行枚举 IKE/TFTP/SSH；Root 题从全新实例重新完成 IKE/SSH foothold，不依赖 User Challenge，并且只提交 Root Flag。攻击机 hosts 映射不是实际利用所需。
-- Quiz：User/Root 答案与 release Manifest、`/home/ike/user.txt`、`/root/root.txt` 一致；不再在 Root Challenge 重复 User Flag。
-- E2E：`labs/expressway/tests/player-path.sh` 从 IKE Aggressive Mode 开始，实际 Hashcat 解密、SSH 取 User Flag、TFTP 读取配置、从 Squid log 发现 sudo host alias、分别验证两版 sudo CVE-2025-32462，并用 1.9.17 验证 CVE-2025-32463；sudo 1.9.13p3 对 chroot 漏洞作负向控制。README 记录历史 player-path Run #47683010661 通过，当前 Challenge 文本变更需共享 CI 复验。
-- 判定：Challenge 独立起步 / hosts 规则 FIXED；完整玩家路径历史 E2E 证据充分，当前分支复验待完成。
-
-
-## CrossFit 审查记录（2026-12-14）
-
 - Lab / Challenge：`crossfit`；IronPulse Web、Shift Supervisor、Archive Duty。
-- 原始来源边界：README 声明这是围绕公开行为的 TryToPwn 独立重建，不是官方 HTB 镜像；没有可直接对应的公开 HTB 原始 Writeup。实现依据是仓库 Source Lock、真实组件文档与独立玩家 E2E。不能把它描述成某台官方 HTB 机器的忠实复刻。
+- 原始公开资料：zweilosec https://zweilosec.gitbook.io/htb-writeups/linux-machines/insane/crossfit；JustAhmed https://justahmed.github.io/htb/CrossFit/；Eslam Akl https://eslam3kl.medium.com/hack-the-box-crossfit-3e32a3b404f1。README 明确这是围绕公开行为的 TryToPwn 独立重建，不是官方 HTB 镜像；公开 Writeup 用于验证利用阶段，不能据此宣称应用/模板逐字复刻。
 - 入口：Web、User、Root 三题均明确 `http://<靶机IP>:80/`。Apache 首个 VirtualHost 是 public gym，初始 IP 访问不需 hosts；`ftp.trytopwn.test` 与 `development-test.trytopwn.test` 是内部 Host，玩家须通过业务链发现，不应要求初始 hosts 映射。
 - 公开路径 / 实现：公开会员站 → 留言/审核触发目标内 Chromium → 凭证化 CORS/CSRF 账户创建 → explicit FTPS 将内容写入内部开发站 → 第二次浏览器复核 → PHP 执行（www-data）/ Web Flag → Ansible provisioning 文件中的 SHA-512-crypt → 离线恢复 hank 账户密码 / SSH User Flag → Newsletter/DB 邮件流 → mikehaertl/php-shellcommand 1.6.0 参数注入 → root cron 的 dbmsg 归档写入/SSH root → Root Flag。Dockerfile 使用真实 Apache/PHP、MariaDB、vsftpd、OpenSSH、cron、Chromium 和归档工具。
 - Challenge 原问题：User 题原来要求“已取得 Web 服务账户”并重复 Web Flag；Root 题原来要求“已取得普通系统账户”并重复 Web/User Flag，且题面入口给出内部域名。这与每题独立起步和单题 Flag 对应冲突。
@@ -707,9 +685,9 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - 公开 Writeups：shadowcat https://shadowcat.sh/htb/writeups/expressway/；The Open Door https://theopendoor.jaimecarmena.es/en/expressway.html；NedX https://nedx.org/challs/HackTheBox/Machines/Expressway/；pwnarchive https://pwnarchive.github.io/posts/HTB-Expressway-Writeup/。
 - 公开利用路径：TCP/22 与 UDP/500 枚举 → IKEv1 Aggressive Mode 握手暴露 identity/PSK hash → Hashcat/psk-crack 离线恢复 PSK → 凭据复用 SSH `ike` / User Flag → 枚举两套 SUID sudo 版本、TFTP 配置及 Squid 历史记录 → 找到 `offramp.expressway.htb` → sudo `-h` 主机规则路径（CVE-2025-32462）或 sudo 1.9.17 chroot/NSS 路径（CVE-2025-32463）→ Root Flag。
 - 本地实现：strongSwan 真正提供 IKEv1 Aggressive Mode；真实 TFTP daemon 提供 Cisco 配置；两套 sudo 分别从固定 upstream source commit 构建为 1.9.13p3 与 1.9.17；sudoers 规则包含 target/alternate host 差异；Squid log 保留 hostname clue；Root Flag 只对 root 可读。
-- 入口：没有 Web 服务。题面入口是目标 IP，初始重点为 UDP/500 IKE 与 TCP/22 SSH；SSH 时将目标 IP 映射为 `expressway.trytopwn.test` 有帮助。sudo `-h` 的 `offramp` hostname 是后续系统记录线索，不能要求初始映射为第二台主机。
+- 入口：没有 Web 服务。两道题均从目标 IP 开始，初始重点为 UDP/500 IKE 与 TCP/22 SSH；TFTP UDP/69 是辅助枚举。SSH、IKE、TFTP 均可直接使用目标 IP，无需攻击机 hosts 映射。sudo `-h` 的 `offramp.expressway.trytopwn.test` 是后续系统记录线索，不是初始访问域名或第二台主机。
 - Challenge 原问题：Root 题要求“已取得普通 Linux 用户会话”，形成跨题依赖。已改为从全新实例 UDP/500 起步，独立完成 IKE 凭据恢复、SSH 登录和 Root 利用；仅保留 Root Flag。
-- E2E：`labs/expressway/tests/player-path.sh` 从真实 IKEv1 Aggressive Mode 开始，抓取并离线破解 PSK、验证 SSH User Flag、TFTP、Squid hostname、两套 sudo 的 -h root 路径，以及 sudo 1.9.17 CVE-2025-32463 chroot 路径；不是直接读取容器 Flag。PR workflow `expressway-player-path.yml` 构建隔离 attacker/target 并执行完整链。当前尚未在本分支 PR CI 实际复验。
+- E2E：`labs/expressway/tests/player-path.sh` 从真实 IKEv1 Aggressive Mode 开始，抓取并离线破解 PSK、验证 SSH User Flag、TFTP、Squid hostname、两套 sudo 的 -h Root 路径，以及 sudo 1.9.17 CVE-2025-32463 chroot 路径；不是直接读取容器 Flag。PR workflow `expressway-player-path.yml` 构建隔离 attacker/target 并执行完整链。历史 Run #47683010661 通过；当前分支的 Challenge 文本变更尚未由共享 CI 复验。
 - 判定：Root Challenge 独立起步 FIXED；完整链实现与公开 Writeup 一致，等待当前分支 PR CI 复验。
 
 
