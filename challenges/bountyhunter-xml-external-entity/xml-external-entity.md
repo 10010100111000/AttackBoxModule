@@ -9,6 +9,17 @@ lab: bountyhunter
 目标是主机普通用户阶段的 Flag。
 
 ~~~quiz
+title: 识别报告请求的数据格式
+kind: question
+prompt: |
+  解码提交请求中的 `data` 参数后，得到的结构化文档格式是什么？
+answer: "XML"
+match: ignore-case
+hint: |
+  先对请求体做 URL 解码，再对 data 值进行 Base64 解码，查看其中的文档标记。
+~~~
+
+~~~quiz
 title: 获取主机普通用户的 Flag
 kind: flag
 prompt: |
