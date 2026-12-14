@@ -1362,13 +1362,13 @@ KDC 使用 `krbtgt` 账户派生的密钥加密票据授予票据（TGT）。如
 4. *RODC01* 将响应转发给 *PC01*。可写 DC 同时更新 Brian 对象上的 `msDS-AuthenticatedAtDC`，记录该账户通过 RODC01 完成身份验证。
 5. 身份验证成功后，RODC01 请求复制 Brian 的密码。RWDC 根据 PRP 再次判断是否允许缓存；如果允许，就复制相应秘密并更新 RODC 的已透露列表。
 
-此时，Brian 已经获得由域级别 `krbtgt` 密钥加密的 TGT。由于 RODC01 不持有域级别 `krbtgt` 密钥，因此无法自行解密这张 TGT。随后，当客户端发送包含该 TGT 的 `KRB_TGS_REQ` 请求服务票据时，RODC01 会识别出这张票据并非由自己的 `krbtgt` 账户签发，于是将 TGS 请求转发给 RWDC01。RWDC01 处理请求、生成 `KRB_TGS_REP`，再由 RODC01 转发给客户端。**RODC 不会因为刚刚缓存了 Brian 的密码，就把已经签发的域级别 TGT 改写成由本机 `krbtgt` 密钥加密的票据；它也不需要通过返回错误来强迫客户端重新执行 AS 交换。**
+此时，Brian 已经获得由域级别 `krbtgt` 密钥加密的 TGT。由于 RODC01 不持有域级别 `krbtgt` 密钥，因此无法自行解密这张 TGT。客户端随后提交包含该 TGT 的 `KRB_TGS_REQ` 时，RODC01 不能在本地完成票据处理，而会将请求交由可写域控制器 RWDC01 处理。RWDC01 验证 TGT、处理目标 SPN 请求并生成 `KRB_TGS_REP`，再由 RODC01 转发给客户端。**RODC 不会因为刚刚缓存了 Brian 的密码，就把已经签发的域级别 TGT 改写成由本机 `krbtgt` 密钥加密的票据；它也不需要通过返回错误来强迫客户端重新执行 AS 交换。**
 
-在后续身份验证中，如果 Brian 的密码仍然缓存在 RODC01 上，RODC01 就可以直接验证其凭据，并使用自己的专属 `krbtgt` 密钥签发新的 TGT。客户端之后提交这张由 RODC01 签发的 TGT 时，RODC01 能够在本地解密并验证它；但能否在本地生成服务票据，还取决于目标 SPN 所属服务账户的密钥是否也缓存在 RODC01 上。如果服务账户密钥未缓存，RODC01 仍需将 TGS 请求转发给可写 DC。若可写 DC 收到由 RODC 签发的 TGT，也可以根据票据中的 RODC 标识选择相应的 `krbtgt_<编号>` 密钥进行验证，因为这些 RODC 专属账户的信息会复制到可写 DC。
+在后续身份验证中，如果 Brian 的密码仍然缓存在 RODC01 上，RODC01 就可以直接验证其凭据，并使用自己的专属 `krbtgt` 密钥签发新的 TGT。客户端之后提交这张由 RODC01 签发的 TGT 时，RODC01 能够在本地解密并验证它；能否继续在本地签发服务票据，则取决于目标服务主体是否能在该 RODC 的目录副本中解析，以及 KDC 是否具备完成该请求所需的服务密钥。
 
-这个过程说明了为什么必须同时规划用户密码和计算机密码的缓存。若希望 WAN 中断时，分支机构用户仍能完成本地身份验证，RODC 必须已经缓存用户账户以及该用户所使用工作站的计算机账户凭据。只缓存其中一方，并不能保证完整的登录流程在断网时仍可用。
+Windows Kerberos 客户端还会使用 `PA-PAC-OPTIONS` 表达对 RODC 的处理要求。该结构中的 **Branch Aware** 位用于标识分支感知客户端；**Forward to Full DC** 位用于请求完整的可写域控制器处理 AS 请求。对于带有 Branch Aware 位的 TGS-REQ，如果 RODC 无法在本地目录中找到请求的应用程序服务主体（`sname`），RODC 会返回 `KDC_ERR_S_PRINCIPAL_UNKNOWN`，并附带 `STATUS_NO_SECRETS` 子状态。客户端收到这一特定响应后，会向可写 DC 发送设置了 Forward to Full DC 位的 AS-REQ，取得由完整 DC 签发的新 TGT，再使用该 TGT 向可写 DC 重新发送 TGS-REQ。也就是说，现代分支感知客户端在这种情况下并不是让 RODC 把原始 TGS-REQ 原样转发，而是由客户端重新向完整 DC 建立票据请求路径。参见 [MS-KILE：PA-PAC-OPTIONS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/99721a01-c859-48d1-8310-ec1bab9b2838)、[RODC 处理规则](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/14ecbc26-73ed-40f8-b8fd-0140e715e1c8) 和 [TGS Exchange](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/2c42487d-2572-4090-999d-0a2d73d8c946)。
 
-> **警告**：RODC 联系的可写域控制器必须运行 Windows Server 2008 或更高版本。如果环境中只有 Windows Server 2003 域控制器可用，登录请求就会失败。
+> **警告**：RODC 联系的可写域控制器必须运行 Windows Server 2008 或更高版本。若环境中只有 Windows Server 2003 域控制器可用，RODC 的相关请求转发路径将无法正常工作。
 
 ##### 填充密码缓存
 
