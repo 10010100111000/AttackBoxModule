@@ -5,7 +5,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     rm -rf /var/lib/apt/lists/*
 WORKDIR /work
 COPY tests/player-chain-e2e-fixed.py /work/player-chain-e2e.py
-COPY tests/monitor-proof.c /work/monitor-proof.c
+COPY tests/monitor-player-proof.c /work/monitor-proof.c
 COPY tests/era-ci-wordlist.txt /work/era-ci-wordlist.txt
 COPY tests/era-release.json /work/era-release.json
 RUN gcc -static -O2 -Wall -Wextra -o /work/monitor-proof /work/monitor-proof.c && \
