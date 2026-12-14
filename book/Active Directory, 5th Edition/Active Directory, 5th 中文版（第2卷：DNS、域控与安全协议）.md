@@ -922,7 +922,7 @@ USN 回滚的关键，是复制伙伴将发起数据库实例的 Invocation ID �
 
 图 9-13. USN 回滚时间线
 
-Windows Server 2003 SP1 及更高版本的 AD DS 包含 USN 回滚检测机制。当 DC 检测到复制伙伴在同一 Invocation ID 下再次报告已确认过的 USN 时，会在 Directory Service 事件日志中记录事件 ID 2095。为避免该 DC 继续产生无法正确复制的更新，系统会暂停 Netlogon，并将该 DC 标记为不可写，使其拒绝相关复制请求；注册表值 `HKLM\SYSTEM\CurrentControlSet\Services\NTDS\Parameters\Dsa Not Writable`（`REG_DWORD`）会被设置为 `0x4`。不要手动清除或修改这一保护标记。USN 回滚检测后的 DC 不能通过手动删除或修改该注册表值来“解封”，否则会使目录副本处于不受支持且可能永久不一致的状态。应先将该 DC 从网络隔离，避免其继续参与目录复制，再按 Microsoft 的恢复流程评估强制降级、重新提升或从受支持备份恢复等措施。参见 [Microsoft Learn：检测和恢复 USN 回滚](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/detect-and-recover-from-usn-rollback)。事件 2095 的来源为 `Microsoft-Windows-ActiveDirectory_DomainService`，而不是笼统的“NTDS Replication”。
+Windows Server 2003 SP1 及更高版本的 AD DS 包含 USN 回滚检测机制。当 DC 检测到复制伙伴在同一 Invocation ID 下再次报告已确认过的 USN 时，会在 Directory Service 事件日志中记录事件 ID 2095。为避免该 DC 继续产生无法正确复制的更新，系统会暂停 Netlogon，并自动禁用该 DC 的入站和出站 Active Directory 复制；注册表值 `HKLM\SYSTEM\CurrentControlSet\Services\NTDS\Parameters\Dsa Not Writable`（`REG_DWORD`）会被设置为 `0x4`。不要手动清除或修改这一保护标记。USN 回滚检测后的 DC 不能通过手动删除或修改该注册表值来“解封”，否则会使目录副本处于不受支持且可能永久不一致的状态。应先将该 DC 从网络隔离，避免其继续参与目录复制，再按 Microsoft 的恢复流程评估强制降级、重新提升或从受支持备份恢复等措施。参见 [Microsoft Learn：检测和恢复 USN 回滚](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/detect-and-recover-from-usn-rollback)。事件 2095 的来源为 `Microsoft-Windows-ActiveDirectory_DomainService`，而不是笼统的“NTDS Replication”。
 
 > 在一次 Active Directory 域服务复制请求期间，本地域控制器( DC )识别出一个远程 DC，该远程 DC 曾使用已被确认的 USN 跟踪号从本地 DC 接收复制数据。
 >
