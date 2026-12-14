@@ -48,7 +48,7 @@
 - [!] `bountyhunter` — 已修复三个 Challenge 的 IP:80 初始入口和 Skytrain Root 独立起步；完整 XXE→SSH→sudo eval E2E 存在。但 main 没有任何 release manifest，种子和答案仍是 `*_default` 占位符，只有手动 release workflow 会生成固定版本，当前不能作为正式上线 Flag 发布。
 - [~] `cap` — 已逐项对照 0xdf/IppSec 等公开路径与真实实现：Dashboard→未授权 `/download/0` PCAP IDOR→真实 FTP 控制流凭据→FTP 读取 User Flag；Setuid Surprise 从新实例重复 Web/PCAP/FTP/SSH 链，再验证 `/usr/bin/python3.8` 的 `cap_setuid` 并取得 Root Flag。Quiz 只设置必要 Flag 目标，Hint 对应 IDOR 归属差异、凭据复用及 file capabilities。发现 Packet Drop 正文提前写出 FTP/21、SSH/22，与 Web 题直接 HTTP 入口规则不符，已移除具体端口提示；Root Hint 已具体化为检查 file capabilities 与 UID 能力。历史网络完整 E2E #47548410339 通过，当前分支题面修改待 CI 复验。
 - [~] `caption` — 公开入口必须使用 `caption.ttp` + hosts（HAProxy Host ACL）；Web/H2C/File 题入口一致。Thrift Root 题原先依赖已获得 Margo 账户，已改为从公开门户独立重走全链；已有四 Flag 网络 E2E。main tree 与 catalog 状态冲突（catalog 标注未合并/未发布），需核实发布状态并分支 CI 复验。
-- [~] `cat` — 公开路径与 PHP/XSS/SQLite/SSH/Gitea 1.22.0 CVE-2024-6886 实现一致；两题初始入口为 IP:80，已修正 README 的 hosts 强制要求为可选别名，并增加 CI 直接 IP 检查；完整链 E2E 已存在，当前分支待复验。
+- [~] `cat` — 已逐项对照公开 writeup、真实 PHP 投稿/评审、用户名存储型 XSS、SQLite 多语句写入、Rosa/Axel SSH、Apache 日志、内部 Gitea 1.22.0 CVE-2024-6886 和私有仓库 Basic Auth。`Cat Contest` 是 Web-only，只提交 web Flag；综合 `Cat` 从全新 HTTP IP:80 实例连续完成 Web/User/Root 三个阶段，三个 Flag 依次对应 web.txt、Axel user.txt、root.txt。Quiz Hint 分别指向评审如何处理用户资料、员工身份/运行日志、内部仓库审核流程，未把工具名和漏洞链直接写进题面。入口不需要 hosts，后续 Gitea 通过 SSH 隧道访问。README 记录单目标完整玩家 E2E 通过，当前分支 Challenge 文案待 CI 复验。
 - [~] `chemistry` — CIF Analyzer TCP/5000 入口与真实 pymatgen/aiohttp 组件一致；Linux Root 题原先接续 Web 题，已改为全新实例从 CIF Analyzer 独立完成 User→Root。完整 E2E 已从 HTTP 上传走到 root SSH，待分支 CI 复验。
 - [ ] `code` — `labs/code/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `codeparttwo` — `labs/codeparttwo/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
