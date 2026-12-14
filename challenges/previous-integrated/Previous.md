@@ -14,7 +14,7 @@ PreviousJS provides a public product site, developer documentation and downloada
 
 There are four independently graded stages on this single target. Complete the objectives you discover; no artificial unlock sequence is imposed.
 
-**Access:** HTTP and SSH on the target. Add the hostname `previous.test` to your hosts file, pointing it to the target IP.
+**Access:** Start from the assigned target's initial state. Independently discover its exposed services and public application entry. If an HTTP response reveals a hostname, inspect the response and resolve only the hostname actually observed. The Challenge does not provide a hostname, port inventory or SSH service details.
 
 ~~~quiz
 title: 获取文档门户的 Flag
