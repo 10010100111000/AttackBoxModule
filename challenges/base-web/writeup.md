@@ -13,34 +13,28 @@
 
 本题只考察 Web 初始访问链，不要求 SSH 登录，也不涉及 Linux 本地提权。
 
-## 1. 侦察 Web 服务
+## 1. 访问公开 Web 入口
 
-先确认目标 HTTP 服务：
+本题的 HTTP 入口已在 Challenge 中给出，直接访问目标网站即可，不需要先扫描端口。
 
-```bash
-$ nmap -sC -sV -p80 <TARGET>
-```
-
-访问公开站点：
-
-```bash
+~~~bash
 $ curl -i http://<TARGET>/
-```
+~~~
 
 从页面导航找到登录入口。随后检查登录目录：
 
-```bash
+~~~bash
 $ curl -i http://<TARGET>/login/
-```
+~~~
 
 Apache 目录列表暴露了登录处理程序、配置文件以及 Vim 交换文件。交换文件通常以 `.swp` 结尾；它是 Vim 在编辑文件时创建的恢复数据，可能包含尚未保存或可恢复的源代码内容。
 
 下载并检查交换文件：
 
-```bash
+~~~bash
 $ curl -fsS -o login.php.swp http://<TARGET>/login/login.php.swp
 $ strings login.php.swp
-```
+~~~
 
 从恢复内容中可以看到，登录处理程序使用 `strcmp()` 比较配置中的用户名、密码与用户提交的 POST 参数。
 
