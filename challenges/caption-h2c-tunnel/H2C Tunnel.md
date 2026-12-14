@@ -14,7 +14,9 @@ Caption Networks 的网络主管需要定期查看 SSH 网关和边缘设备的�
 
 请检查门户与后端服务之间的访问边界，取得内部连接审计记录中的证明。
 
-**访问入口：** `http://caption.ttp/`
+**访问入口：**
+- Caption Portal：`http://caption.ttp/`
+- GitBucket：`http://caption.ttp:8080/`
 
 ~~~quiz
 title: 获取内部连接审计日志中的 Flag
