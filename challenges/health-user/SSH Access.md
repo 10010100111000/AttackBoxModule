@@ -19,8 +19,6 @@ prompt: |
   提交从内部应用数据中取得的完整 Flag。
 answer: "TTP{j6jijotrg24frqx2}"
 match: trim
-hint: |
-  从实际发现的公开业务入口入手，检查 URL 监控功能能够访问的数据，以及它返回的内容。
 ~~~
 
 ~~~quiz
@@ -30,6 +28,4 @@ prompt: |
   提交普通 Linux 用户对应的完整 Flag。
 answer: "TTP{pp6pe5nie54g4cpa}"
 match: trim
-hint: |
-  取得主机普通用户访问权限后，确认当前账户身份，并检查该账户能够读取的个人文件。
 ~~~
