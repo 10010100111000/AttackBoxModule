@@ -33,5 +33,5 @@ prompt: |
   在取得 Nathan 的访问权限后，检查系统文件 capability，利用实际配置的 Python capability 完成权限提升并提交 root Flag。
 answer: "TTP{ki5nhkgxjbsvxm7m}"
 match: trim
-hint: 比较程序实际获得的权限与当前账户的日常职责。
+hint: 检查常见可执行文件的 file capabilities，留意是否有程序被授予改变进程 UID 的能力。
 ```
