@@ -1627,29 +1627,33 @@
       "full_chain_e2e": {
         "status": "passed",
         "test_type": "independent_nonroot_network_client",
-        "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48474124125",
-        "commit": "544cb20c30d50f7e08b15da06a1e840f9ed81328",
+        "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49417148284",
+        "commit": "e8e492389bf7d70d998c6c049a2fe34f6bfd1985",
         "verified_flags": [
+          "web",
           "user",
           "root"
         ],
         "additional_gates": [
-          "normal_helpdesk_business",
-          "host_header_reset_poisoning",
+          "random_unknown_initial_account_password",
+          "fixed_placeholder_password_rejected",
+          "host_header_reset_poisoning_precedes_player_login",
           "independent_private_reset_token_callback",
+          "same_player_session_after_password_reset",
           "clean_cache_control",
           "authenticated_admin_wildcard_response_cached_cross_user",
           "administrator_session_cookie_disclosure",
-          "real_openssh_user_flag",
+          "exact_web_flag_from_cached_admin_ticket_matches_manifest",
+          "real_openssh_user_flag_matches_manifest",
           "sudo_privilege_boundary",
           "tensorflow_2_6_3_unsafe_expression",
           "exact_root_flag_stdout_matches_release_manifest",
           "tensorflow_2_6_4_patched_source_negative_control",
           "service_and_database_restart_persistence"
         ],
-        "image_bytes": 614384547,
-        "steady_state_memory": "430.0 MiB",
-        "pids": 262
+        "image_bytes": 614330338,
+        "steady_state_memory": "430.5 MiB",
+        "pids": 263
       }
     },
     {
