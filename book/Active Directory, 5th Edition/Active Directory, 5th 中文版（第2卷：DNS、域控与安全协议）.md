@@ -3125,7 +3125,7 @@ Microsoft 提供了用于枚举颁发策略和建立策略到通用安全组映�
     -groupName "HighAssuranceGroup"
 ~~~
 
-该脚本会在指定 OU 中创建（或按脚本逻辑复用）通用安全组，并将颁发策略 OID 对象的 `msDS-OIDToGroupLink` 指向该组。配置后，应重新枚举策略映射，确认目标策略只关联预期组；同时检查组的 `GroupScope` 为 `Universal`、`GroupCategory` 为 `Security`，并且成员列表为空。**不要把普通用户或计算机直接加入 AMA 映射组**；组 SID 是在符合条件的证书登录时由 KDC 动态加入 PAC，而不是通过目录 `member` 链接授予永久成员资格。还应保护证书模板的注册/自动注册权限、颁发策略 OID 对象及映射属性的写入权限，并通过实际 PKINIT 登录验证 PAC/令牌中的组 SID。该映射本身不会保证策略证书只签发给可信用户，证书模板和 CA 的审批流程仍是核心安全边界。
+该脚本会根据 `-groupOU` 参数创建用于存放映射组的 OU，并在其中创建通用安全组，再将颁发策略 OID 对象的 `msDS-OIDToGroupLink` 指向该组。官方脚本会拒绝把颁发策略链接到非空组；如果该策略已经链接到其他组，也会提示管理员确认是否替换。配置后，应重新枚举策略映射，确认目标策略只关联预期组；同时检查组的 `GroupScope` 为 `Universal`、`GroupCategory` 为 `Security`，并且成员列表为空。**不要把普通用户或计算机直接加入 AMA 映射组**；组 SID 是在符合条件的证书登录时由 KDC 动态加入 PAC，而不是通过目录 `member` 链接授予永久成员资格。还应保护证书模板的注册/自动注册权限、颁发策略 OID 对象及映射属性的写入权限，并通过实际 PKINIT 登录验证 PAC/令牌中的组 SID。该映射本身不会保证策略证书只签发给可信用户，证书模板和 CA 的审批流程仍是核心安全边界。
 
 参考：[Microsoft Learn：Additional mitigations — How a certificate issuance policy can be used for access control](https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/additional-mitigations)、[Authentication Mechanism Assurance for AD DS in Windows Server 2008 R2 Step-by-Step Guide](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/dd378897%28v%3Dws.10%29)、[msDS-OIDToGroupLink schema](https://learn.microsoft.com/en-us/windows/win32/adschema/a-msds-oidtogrouplink)、[msPKI-Enterprise-Oid schema](https://learn.microsoft.com/en-us/windows/win32/adschema/c-mspki-enterprise-oid)。
 
@@ -3139,9 +3139,11 @@ Microsoft 提供了用于枚举颁发策略和建立策略到通用安全组映�
 
 | 类型 | 适用主机 | 凭据管理方式 |
 | --- | --- | --- |
-| 独立托管服务账户（Standalone Managed Service Account，sMSA） | 一台已加入域的计算机 | 系统自动生成并轮换密码 |
+| 独立托管服务账户（Standalone Managed Service Account，sMSA） | 一台已加入域的计算机 | 默认由系统生成并管理密码；创建时也可指定密码 |
 | 组托管服务账户（Group Managed Service Account，gMSA） | 多台获授权的域成员计算机 | 域控制器管理密码，获授权主机自动检索 |
 | 委派托管服务账户（Delegated Managed Service Account，dMSA） | 与指定机器身份关联的服务主机 | Windows Server 2025 引入；身份验证与机器身份绑定 |
+
+> **sMSA 密码管理补充**：sMSA 默认由 Windows 生成并管理密码，但 `New-ADServiceAccount` 也允许在创建时通过 `-AccountPassword` 指定密码；在安装该 sMSA 的主机上，可以使用 `Reset-ADServiceAccountPassword` 重置其密码。这个重置 cmdlet 只适用于 sMSA，不适用于 gMSA。gMSA 的密码由域控制器计算和管理，再由获授权主机检索，管理员通常不手动设置或重置其密码。参见 [Microsoft：Service Accounts in Windows Server](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-service-accounts)。
 
 > **版本说明**：原书第五版（2013 年）将 MSA/gMSA 的默认密码轮换周期概括为 90 天。Microsoft 的 Windows Server 2012 gMSA 文档已明确将默认值列为 30 天，当前 Microsoft Learn 也沿用这一默认值。因此，本章按 30 天说明 gMSA 的默认轮换周期；如果创建账户时显式设置 `ManagedPasswordIntervalInDays`，则以该设置为准。
 >
@@ -3237,7 +3239,7 @@ gMSA 可用于普通 Windows 服务、IIS 应用程序池和计划任务。不�
 
 图 10-13. IIS 应用程序池凭据配置
 
-gMSA 也支持用于计划任务（Scheduled Task）。原有资料中“任务计划程序图形界面不支持 MSA”的说法过于绝对；Microsoft 当前文档明确将 Task Scheduler 列为支持 gMSA 的服务类型。若目标系统的图形界面无法正确保存托管账户，可以使用 PowerShell 配置任务主体：
+Microsoft 当前文档明确将 Task Scheduler 列为支持 gMSA 的服务类型。原有资料中“任务计划程序图形界面不支持 MSA”的说法过于绝对；不同 Windows 版本的图形界面在服务账户选择和保存方面可能存在差异。若图形界面无法正确保存托管账户，可以使用 PowerShell 配置任务主体：
 
 ~~~powershell
 $taskAction = New-ScheduledTaskAction -Execute "C:\Scripts\ScheduledBatch.bat"
@@ -3253,6 +3255,8 @@ Register-ScheduledTask -TaskName "Scheduled Batch" `
 ~~~
 
 此处的 `-LogonType Password` 是 Task Scheduler 主体的登录类型配置。在 gMSA 场景中，不应为账户设置或保存人工管理的静态密码；应由系统使用托管服务账户机制处理凭据。任务还需要目标主机授予“作为批处理作业登录”（Log on as a batch job）用户权限。如果该权限由组策略管理，应在相应 GPO 中配置，而不是只修改某台服务器的本地策略。
+
+> **兼容性注意**：Microsoft 将 Task Scheduler 列为 gMSA 支持的服务类型，但 `LogonType` 是 Task Scheduler 自身的登录类型，不能仅凭参数名称推断所有 Windows 版本都能以相同方式完成注册。上面的示例应在目标 Windows Server 版本上实际注册并运行验证；如果注册失败，不要填入虚构或人工维护的静态密码。应先确认 `Test-ADServiceAccount` 为 `True`、主机具备相应的“作为批处理作业登录”（Log on as a batch job）权限，再检查 Task Scheduler 的 Operational 日志。参见 [Microsoft：Manage Group Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/security/group-managed-service-accounts/getting-started-with-group-managed-service-accounts)。
 
 相关 cmdlet 参考：[New-ScheduledTaskAction](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtaskaction?view=windowsserver2025-ps)、[New-ScheduledTaskTrigger](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtasktrigger?view=windowsserver2025-ps)、[New-ScheduledTaskPrincipal](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtaskprincipal?view=windowsserver2025-ps) 和 [Register-ScheduledTask](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/register-scheduledtask?view=windowsserver2025-ps)。
 
@@ -3270,9 +3274,9 @@ Register-ScheduledTask -TaskName "Scheduled Batch" `
 
 > **安全注意：CVE-2025-53779（BadSuccessor）**
 >
-> dMSA 首次随 Windows Server 2025 引入后，曾出现利用 dMSA 迁移链接实施权限提升的漏洞 CVE-2025-53779。Microsoft 于 2025 年 8 月 12 日发布修复；相关域/林中所有可能处理 dMSA Kerberos 请求的 Windows Server 2025 域控制器都应安装包含该修复的安全更新，例如 KB5063878，Azure Edition 热补丁环境则应按适用的 KB5064010 更新路径维护。不要只更新执行 dMSA 管理命令的工作站，也不要将“已安装补丁”理解为可以放宽 dMSA 权限：`msDS-GroupMSAMembership` 决定哪些计算机主体获准使用 dMSA；`msDS-ManagedAccountPrecededByLink` 则记录 dMSA 与迁移前服务账户之间的关联，并不直接授予主机使用权限。两者职责不同，但都属于应严格保护和审计的目录属性。应限制 dMSA 对象和相关 OU 的创建、写入权限，并审计 dMSA 创建及这些链接属性的变更。参见 [Microsoft Security Response Center：CVE-2025-53779](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-53779)、[KB5063878：Windows Server 2025 安全更新](https://support.microsoft.com/en-us/servicing/os/windows-server/2025/08/august-12-2025-kb5063878-os-build-26100-4946) 和 [KB5064010：Windows Server 2025 Hotpatch](https://support.microsoft.com/en-us/servicing/os/hotpatch/windows-server-2025/2025/august-12-2025-hotpatch-kb5064010-os-build-26100-4851)。
+> dMSA 首次随 Windows Server 2025 引入后，曾出现利用 dMSA 迁移链接实施权限提升的漏洞 CVE-2025-53779。Microsoft 于 2025 年 8 月 12 日发布修复；相关域/林中所有可能处理 dMSA Kerberos 请求的 Windows Server 2025 域控制器都应安装包含该修复的安全更新，例如 KB5063878，Azure Edition 热补丁环境则应按适用的 KB5064010 更新路径维护。不要只更新执行 dMSA 管理命令的工作站，也不要将“已安装补丁”理解为可以放宽 dMSA 权限：`msDS-GroupMSAMembership` 决定哪些计算机主体获准使用 dMSA；`msDS-ManagedAccountPrecededByLink` 与旧账户上的 `msDS-SupersededManagedAccountLink` 建立新旧服务账户的迁移关联，`msDS-SupersededServiceAccountState` 记录旧账户的替换状态。这些链接和状态属性并不直接授予主机使用权限，但不当写入可能影响 KDC 对迁移关系的判断。应限制 dMSA 对象和相关 OU 的创建、写入权限，并审计 dMSA 创建、迁移链接及状态属性的变更。参见 [Microsoft Security Response Center：CVE-2025-53779](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-53779)、[KB5063878：Windows Server 2025 安全更新](https://support.microsoft.com/en-us/servicing/os/windows-server/2025/08/august-12-2025-kb5063878-os-build-26100-4946)、[KB5064010：Windows Server 2025 Hotpatch](https://support.microsoft.com/en-us/servicing/os/hotpatch/windows-server-2025/2025/august-12-2025-hotpatch-kb5064010-os-build-26100-4851) 和 [Microsoft：Schema updates in Windows Server](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/schema-updates)。
 
-gMSA 的托管密码由 KDS 管理，并允许多台获授权主机检索。dMSA 则将服务身份与指定的计算机身份关联：域控制器根据机器账户凭据派生随机化秘密，并在域控制器侧持有该秘密。服务票据的身份验证与指定设备身份绑定，秘密不会像 gMSA 密码那样由主机直接检索并导出。dMSA 可作为独立账户创建，也可以用于替换传统用户服务账户。
+gMSA 的托管密码由 KDS 管理，并允许多台获授权主机检索。dMSA 则将服务身份与指定的计算机身份关联：域控制器根据机器账户凭据派生随机化秘密，并在域控制器侧持有该秘密。该秘密会像 gMSA 一样按周期（epoch）更新，但不会以 gMSA 托管密码的方式提供给服务主机检索；dMSA 的 Kerberos 身份验证与指定设备身份绑定。dMSA 可作为独立账户创建，也可以用于替换传统用户服务账户。
 
 | 比较项 | gMSA | dMSA |
 | --- | --- | --- |
@@ -3345,7 +3349,9 @@ $params = @{
 Start-ADServiceAccountMigration @params
 ~~~
 
-迁移状态与目录链接属性：迁移开始后，目录中会建立新旧账户的关联：dMSA 的 `msDS-DelegatedMSAState` 设为 `1`，并通过 `msDS-ManagedAccountPrecededByLink` 指向被替换的旧服务账户；旧账户的 `msDS-SupersededAccountState` 设为 `1`，并通过 `msDS-SupersededManagedServiceAccountLink` 指向 dMSA。迁移流程还会为旧服务账户授予读取 dMSA 相关属性及更新 dMSA 的 `msDS-GroupMSAMembership` 所需的权限。随后，原服务账户在后续登录和 TGT 更新过程中会帮助 dMSA 识别实际运行服务的机器身份，并将这些机器加入 dMSA 的允许主机成员资格。不要手动伪造这些链接或状态属性来代替迁移 cmdlet；这些属性也应纳入 dMSA 权限审计。
+迁移状态与目录链接属性：迁移开始后，目录中会建立新旧账户的关联：dMSA 的 `msDS-DelegatedMSAState` 设为 `1`，并通过 `msDS-ManagedAccountPrecededByLink` 指向被替换的旧服务账户；旧账户的 `msDS-SupersededServiceAccountState` 设为 `1`，并通过 `msDS-SupersededManagedAccountLink` 指向 dMSA。迁移流程还会为旧服务账户授予读取 dMSA 相关属性及更新 dMSA 的 `msDS-GroupMSAMembership` 所需的权限。随后，原服务账户在后续登录和 TGT 更新过程中会帮助 dMSA 识别实际运行服务的机器身份，并将这些机器加入 dMSA 的允许主机成员资格。不要手动伪造这些链接或状态属性来代替迁移 cmdlet；这些属性也应纳入 dMSA 权限审计。
+
+> **Schema 名称核对**：Windows Server 2025 的 Schema 更新定义了旧服务账户状态属性 `msDS-SupersededServiceAccountState`，以及旧账户指向 dMSA 的链接属性 `msDS-SupersededManagedAccountLink`。微软 dMSA 概述页面在 `Start-ADServiceAccountMigration` 的步骤说明中分别写成 `msDS-SupersededAccountState` 和 `msDS-SupersededManagedServiceAccountLink`，与 Schema 中的 LDAP Display Name 不一致；查询目录对象和审计属性时，应以 Schema 定义的名称为准。两个链接的反向属性 `msDS-ManagedAccountPrecededByLinkBL` 与 `msDS-SupersededManagedAccountLinkBL` 由 Active Directory 维护，不应手动写入。参见 [Microsoft：Schema updates in Windows Server](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/schema-updates)、[MS-ADA2：msDS-SupersededServiceAccountState](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-ada2/188941fa-3e05-4d4e-89e7-bb70ad67a737)。
 
 账户关联后，应在所有实际运行该服务的主机上启用 dMSA 支持，并按 Microsoft 部署流程重启相关服务，让它们使用 dMSA 身份完成登录；如果旧服务账户被多台服务器共用，必须确保每台主机都运行受支持的 dMSA 操作系统。迁移完成后，还要检查并按实际部署更新 `PrincipalsAllowedToRetrieveManagedPassword`。
 
@@ -3390,7 +3396,10 @@ dMSA 的设备身份绑定可以与 Credential Guard 的机器身份保护能力
 
 Windows 11 26H1 通过 Machine Identity Isolation（MII）策略控制机器账户隔离。2026 年 9 月 8 日的 KB5124012 使 26H1 开始遵循已有或由策略配置的 MII 强制模式；Windows 11 24H2 和 25H2 则从 KB5124008 及后续更新开始遵循相应设置。更新本身并不会直接启用强制执行；MII 只支持连接到 Windows Server 2025 域功能级别（DFL）或更高环境的设备，其他环境应禁用 MII。对于 Windows 11 24H2、25H2 和 26H2，2026 年 9 月 22 日的 KB5124010 明确通过完全禁用 MII enforcement 来暂时阻止该功能执行，无论策略如何配置。Windows 11 26H1 的更新说明需要单独阅读：KB5124006 记录并修复了不受支持的 MII 配置可能导致域信任关系丢失的问题；不要把它直接描述为与 KB5124010 相同的 MII enforcement 开关。另一个需要留意的细节是，KB5124012 的 26H1 已知问题说明将 MII enforcement 的禁用解决方案指向 KB5124010，但 KB5124010 的独立更新页面列出的适用版本是 24H2、25H2 和 26H2。部署 26H1 时应核对该版本自己的当前服务堆栈与更新说明，不能仅凭相同 KB 编号推断适用范围。也不要据此推断 Windows Server 2025 和 Windows 11 24H2 中因 KB5055523 暂时禁用的 Credential Guard protected machine accounts 功能已自动恢复；部署前应核对操作系统版本、累积更新和域功能级别。参见 [Microsoft：September 8, 2026—KB5124012](https://support.microsoft.com/en-us/servicing/os/windows-11/2026/09/kb5124012-windows-11-26h1-security-update)、[September 8, 2026—KB5124008](https://support.microsoft.com/en-us/servicing/os/windows-11/2026/09/kb5124008-windows-11-24h2-25h2-security-update)、[September 22, 2026—KB5124006](https://support.microsoft.com/en-us/servicing/os/windows-11/2026/09/kb5124006-windows-11-26h1-update)、[September 22, 2026—KB5124010](https://support.microsoft.com/en-us/servicing/os/windows-11/2026/09/kb5124010-windows-11-24h2-25h2-update) 和 [Credential Guard protected machine accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/credential-guard-protected-machine-accounts)。
 
-参考：[Delegated Managed Service Accounts overview](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-overview)、[Setting up delegated Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-set-up-dmsa)、[Delegated Managed Service Accounts FAQ](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-faq)、[Credential Guard protected machine accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/credential-guard-protected-machine-accounts)。
+l=>l.replace(
+  "[Credential Guard protected machine accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/credential-guard-protected-machine-accounts)。",
+  "[Credential Guard protected machine accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/credential-guard-protected-machine-accounts)、[Microsoft：Schema updates in Windows Server](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/schema-updates)。"
+ )
 
 ### 10.4. 小结
 
