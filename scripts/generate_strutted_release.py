@@ -12,8 +12,9 @@ LAB = ROOT / "labs/strutted"
 FLAGS = LAB / "flags"
 RELEASES = FLAGS / "releases"
 CHALLENGES = {
-    "strutted-web": (ROOT / "challenges/strutted-web/Strutted Web.md", ["web", "user"]),
-    "strutted-linux": (ROOT / "challenges/strutted-linux/Strutted Linux.md", ["user", "root"]),
+    "strutted-web": (ROOT / "challenges/strutted-web/Strutted Web.md", ["web"]),
+    "strutted-user": (ROOT / "challenges/strutted-user/SSH Foothold.md", ["user"]),
+    "strutted-linux": (ROOT / "challenges/strutted-linux/Strutted Linux.md", ["root"]),
 }
 NAMES = ("web", "user", "root")
 FLAG_RE = re.compile(r"TTP\{[a-z2-7]{16}\}")
