@@ -14,7 +14,9 @@ Caption Networks 将部分运维文件交由内部文件服务保存。客户门
 
 请从公开门户开始调查文件下载流程，验证内部文件服务的访问边界，并取得运维账户持有的证明。
 
-**访问入口：** `http://caption.ttp/`
+**访问入口：**
+- Caption Portal：`http://caption.ttp/`
+- GitBucket：`http://caption.ttp:8080/`
 
 ~~~quiz
 title: 获取运维账户的 Flag
