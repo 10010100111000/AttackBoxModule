@@ -5,6 +5,9 @@ from urllib.parse import urlencode, urljoin
 from urllib.request import build_opener, HTTPCookieProcessor, Request
 
 BASE = os.environ.get("BOARDLIGHT_BASE", "http://crm.boardlight.trytopwn.test/").rstrip("/") + "/"
+PUBLIC_BASE = os.environ.get("BOARDLIGHT_BASE_PUBLIC", "http://boardlight.trytopwn.test/").rstrip("/") + "/"
+CRM_HOST = "crm.boardlight.trytopwn.test"
+PUBLIC_HOST = "boardlight.trytopwn.test"
 opener = build_opener(HTTPCookieProcessor(CookieJar()))
 
 class LoginForm(HTMLParser):
@@ -27,6 +30,29 @@ class LoginForm(HTMLParser):
 def get(path):
     with opener.open(urljoin(BASE, path), timeout=30) as response:
         return response.read().decode("utf-8", errors="replace")
+
+
+def get_with_host(host):
+    request = Request(PUBLIC_BASE, headers={"Host": host})
+    with opener.open(request, timeout=30) as response:
+        return response.read().decode("utf-8", errors="replace")
+
+
+# Reproduce the player's HTTP VHost discovery against one target IP.
+# The public/default vhost is returned for an unknown Host; the CRM Host
+# returns the native Dolibarr login form. This is not DNS-only discovery.
+public_page = get_with_host(PUBLIC_HOST)
+unknown_page = get_with_host("not-a-real-vhost.boardlight.trytopwn.test")
+crm_page = get_with_host(CRM_HOST)
+assert "BoardLight" in public_page, "Public/default virtual host did not serve the company site"
+assert "BoardLight" in unknown_page and 'id="login"' not in unknown_page, (
+    "Unknown Host did not fall back to the public/default virtual host"
+)
+assert 'id="login"' in crm_page and "Dolibarr" in crm_page, (
+    "The CRM virtual host did not expose the native Dolibarr login page"
+)
+assert crm_page != unknown_page, "CRM VHost was not distinguishable from the default vhost"
+print("PASS: HTTP Host comparison discovers the hidden Dolibarr CRM virtual host")
 
 login = LoginForm()
 login.feed(get(""))
