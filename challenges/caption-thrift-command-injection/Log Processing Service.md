@@ -11,9 +11,9 @@ lab: caption
 
 Caption Networks 的日志处理服务负责将网关记录转换为统一格式。该服务仅供本机运维程序调用，普通用户无法直接从网络访问它。
 
-你已经获得了运维账户的访问权限。请审查本机服务的接口定义与实现，确认日志数据如何被处理，并取得系统管理员保管的最终证明。
+请从全新靶机实例开始，不依赖其他 Challenge 的会话、Flag 或已取得的主机权限。从公开 Caption 门户开始，独立完成 GitBucket 信息收集、共享缓存投毒、H2C 访问内部文件服务和 Margo SSH 凭据恢复，再审查本机 Thrift 服务的接口定义与实现，取得系统管理员保管的最终证明。
 
-**访问入口：** SSH `caption.ttp:22`
+**初始访问入口：** `http://caption.ttp/`。将目标 IP 映射到 `caption.ttp` 后从公开门户开始；SSH TCP/22 只在恢复 Margo 凭据后使用。
 
 ~~~quiz
 title: 获取系统管理员的 Flag
