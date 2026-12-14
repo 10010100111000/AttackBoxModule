@@ -35,7 +35,7 @@ Same target container (HTTP 80, SSH 22)
    └─ SSH larissa, local SUID Enlightenment helper, user/root flags
 ```
 
-The corporate domain is a fictional `.test` domain and intentionally differs from the original HTB domain. It must be resolved on the **player** machine using `hosts`; the second host is meant to be discovered, not announced in Challenge text.
+The public company site is the first/default Apache VirtualHost and responds directly to the target IP on TCP/80; no hosts entry is needed for the initial Web visit. After discovering `boardlight.trytopwn.test` in the public contact information, add that name to the player's hosts file if needed. The CRM host `crm.boardlight.trytopwn.test` is deliberately not linked or pre-announced: discover it by comparing HTTP Host responses against the same target IP, then map only that discovered name. Both names use fictional `.test` domains and intentionally differ from the original HTB domain.
 
 ## Challenge mapping
 
