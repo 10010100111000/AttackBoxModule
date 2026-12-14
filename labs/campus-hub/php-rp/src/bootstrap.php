@@ -14,6 +14,8 @@ if (env_value('APP_ENV', 'development') === 'production' && !$cookieSecure) {
     throw new RuntimeException('APP_COOKIE_SECURE=true is required in production');
 }
 
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
 ini_set('session.use_strict_mode', '1');
 ini_set('session.use_only_cookies', '1');
 ini_set('session.use_trans_sid', '0');
