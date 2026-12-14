@@ -2,9 +2,7 @@
 declare(strict_types=1);
 
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
-$file = __DIR__ . $path;
-
-if ($path !== '/' && is_file($file)) {
+if ($path === '/campus-hub.css') {
     return false;
 }
 
