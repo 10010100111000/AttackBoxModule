@@ -21,11 +21,11 @@ FLAG_IDS = {
 EXPECTED_QUIZZES = {
     "horizontall-stage-one": [
         ("question", "评价数据的来源", "首页显示的客户评价来自哪个主机？只填主机名，不含协议、端口或路径。", "api-prod.horizontall.test"),
-        ("question", "确认管理端版本", "提交管理初始化信息报告的版本号。", "3.0.0-beta.17.4"),
+        ("question", "确认管理端版本", "管理初始化接口的 JSON 响应中，表示应用版本的字段值是什么？", "3.0.0-beta.17.4"),
         ("flag", "获取 Horizontall 用户账户的 Flag", "提交本阶段取得的完整用户级 Flag。", "user-flag"),
     ],
     "horizontall-stage-two": [
-        ("question", "确认内部 Web 应用的监听端口", "提交通过现有服务访问内部 Web 应用时对应的 TCP 端口号。", "8000"),
+        ("question", "确认内部 Web 应用的监听端口", "通过现有服务访问内部 Web 应用时，目标服务监听的 TCP 端口号是多少？", "8000"),
         ("flag", "获取 Horizontall 用户账户的 Flag", "提交上一阶段取得的完整用户级 Flag。", "user-flag"),
         ("flag", "获取 Horizontall 系统级访问的 Flag", "提交本阶段取得的完整系统级 Flag。", "root-flag"),
     ],
@@ -97,9 +97,10 @@ def parse_quiz(block: str, path: Path, index: int) -> tuple[str, str, str, str]:
     prompt_match = re.search(r"(?ms)^prompt:\s*\|\s*\n(.*?)(?=^answer:)", block)
     if prompt_match is None:
         raise SystemExit(f"{path}: quiz {index} has a malformed prompt")
-    if re.search(r"(?m)^hint\s*:", block):
-        raise SystemExit(f"{path}: do not add hints to these Challenge checks")
-    return scalar("kind"), scalar("title"), prompt_match.group(1).strip(), scalar("answer")
+    kind = scalar("kind")
+    if kind == "question" and not re.search(r"(?m)^hint:\s*\|\s*$", block):
+        raise SystemExit(f"{path}: guided Question is missing its Hint")
+    return kind, scalar("title"), prompt_match.group(1).strip(), scalar("answer")
 
 
 def main() -> None:
