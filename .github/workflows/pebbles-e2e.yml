@@ -70,7 +70,7 @@ jobs:
           assert flag_answers == [flag], "Flag Quiz answer does not match the baked Root Flag"
           assert len(flag_blocks) == 1, "expected exactly one Flag Quiz"
           assert len(question_blocks) >= 5, "expected guided Question checkpoints for beginners"
-          assert "http://<靶机IP>:3305/zm/" in challenge, "Web Challenge must provide the ZoneMinder entry directly"
+          assert "端口为 `3305`" in challenge and "路径为 `/zm/`" in challenge, "Web Challenge must provide the ZoneMinder entry directly"
           assert "nmap" not in writeup.lower(), "Web Challenge walkthrough must not require port scanning"
           for index, block in enumerate(question_blocks, start=1):
               assert re.search(r"(?m)^prompt:\s*\|$", block), f"Question {index} has no prompt"
