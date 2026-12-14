@@ -2,24 +2,13 @@
 
 本题从初始靶机开始，目标是通过公开 Web 服务找到 CGI 脚本，验证 Shellshock，并取得普通用户权限范围内的 Flag。
 
-## 端口与 Web 侦察
+## 1. 访问公开 Web 入口
 
-启动靶机后，在攻击沙箱中设置当前实例分配的私网地址：
+本题的 HTTP 入口已在 Challenge 中给出，直接访问目标首页即可，不需要先扫描 TCP 端口。SSH 服务不是本题的起始入口，也不需要 SSH 登录。
 
 ~~~bash
 $ read -r -p 'Target IP: ' TARGET_IP
-$ nmap -sC -sV -p- "$TARGET_IP"
-~~~
-
-扫描结果中的关键端口摘录：
-
-~~~text
-PORT      STATE SERVICE
-80/tcp    open  http
-2222/tcp  open  ssh
-~~~
-
-当前靶机开放 HTTP TCP 80 和 SSH TCP 2222。SSH 禁用密码与键盘交互认证，本题不依赖 SSH 登录。
+$ curl -i "http://$TARGET_IP/"
 
 ~~~bash
 $ curl -i "http://$TARGET_IP/"
