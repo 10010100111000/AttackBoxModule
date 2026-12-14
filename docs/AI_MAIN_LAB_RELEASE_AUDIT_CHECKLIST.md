@@ -42,7 +42,7 @@
 - [~] `alert` — 已逐项核对三道 Quiz：`link_share` 与 visualizer.php 实际查询参数一致；messages.php 从外部请求确实返回 403；Flag 题目标与真实 Markdown 存储、管理员 Chromium 审阅、loopback 路径读取一致。Hint 分别指向分享 URL、直接访问状态码及浏览器信任边界，未泄露利用步骤。入口为 HTTP IP:8080。历史完整浏览器链 CI #46173478010 通过；当前分支题面/Flag 映射仍待复验。
 - [ ] `artificial` — `labs/artificial/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [~] `base` — 已对照真实 PHP 7.2 `strcmp(array,string)`→NULL/宽松比较、Vim `.swp`、`/_uploaded/`、www-data 执行、配置凭据复用 john、SSH 与 sudo find。综合题 Quiz 的 strcmp、.swp、NULL、上传目录、www-data、john、find、-exec 均能在实现/Writeup 中找到依据；Web-only 题只到 www-data 并读取 0644 的共享 User Flag，不要求 SSH/Root。两题均从 HTTP IP:80 起步，Flag 映射正确。Lab README 记录完整网络 E2E 设计，但本分支尚未重跑 CI，保留待复验。
-- [~] `bashed` — 原始 Arrexel/phpbash、www-data→scriptmanager→root cron 真实链与 E2E 一致；Root focused Challenge 原先依赖已取得 www-data，已改为从新实例 IP:80 独立起步；三份题面已补入口，待分支 CI 复验。
+- [~] `bashed` — 已对照原始 Arrexel/phpbash 文件哈希、Apache `/dev/` 目录索引、`shell_exec`、www-data→scriptmanager sudo、root cron 执行 `/scripts/*.py` 的真实实现。综合题从 HTTP IP:80 完整起步；PHPBash 专项只到 www-data/User Flag；Root Cron 专项从全新 IP:80 重走 PHPBash→www-data→scriptmanager→root cron，不依赖上一题状态。三题均只提交对应 Flag，无多余知识 Quiz；Hint 与目录发现、脚本可写权限/执行身份边界一致。README 记录完整独立玩家 E2E，但当前分支仍待 CI 复验。
 - [x] `bike` — IP:80 入口正确；Handlebars 4.1.1 模板源注入与公开 SSTI 利用路径一致；现有 CI 从独立 HTTP attacker 验证 root 上下文并取得精确版本 Flag，完整 E2E 有效，无需改题面。
 - [~] `boardlight` — 公开 Writeup 与真实 Dolibarr/Enlightenment 实现一致；已改为 Web/User/Root 三道独立题，初始 Web 入口为 IP:80，CRM Host 后续发现；生成器和 workflow 已同步，待分支 CI 复验。
 - [!] `bountyhunter` — 已修复三个 Challenge 的 IP:80 初始入口和 Skytrain Root 独立起步；完整 XXE→SSH→sudo eval E2E 存在。但 main 没有任何 release manifest，种子和答案仍是 `*_default` 占位符，只有手动 release workflow 会生成固定版本，当前不能作为正式上线 Flag 发布。
