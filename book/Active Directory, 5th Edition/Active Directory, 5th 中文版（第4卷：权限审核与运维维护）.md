@@ -890,7 +890,13 @@ DAC 旨在通过为文件系统引入基于表达式的 ACL 结构来解决上�
 
 如果在文件服务器上的访问控制列表( Access Control List ,ACL)中使用声明，但尚未向该文件服务器部署一个或多个中央访问策略( Central Access Policy )，则需要确保当用户的令牌( Token )不包含声明信息时，文件服务器从 Windows Server 2012 DC 代表用户请求服务票证( Service Ticket )。
 
-如果有 Windows 8 客户端并且希望利用设备声明( Device Claims )，则需要在应用于所有客户端的 GPO 中启用复合身份。为此，请在组策略管理编辑器( Group Policy Management Editor ,GPME)中浏览到 *Computer Configuration\Policies\Administrative Templates\System\Kerberos*，并将“Kerberos 客户端支持声明、复合身份验证和 Kerberos 强化”( Kerberos client support for claims, compound authentication and Kerberos armoring )策略设置为“已启用”。还必须启用“支持复合身份验证”( Support compound authentication )策略，并使用“始终”选项配置该策略。
+如果希望在资源访问检查中使用设备声明（Device Claims），必须分别配置客户端、资源服务器和域控制器，不能把这几项策略都放在客户端 GPO 中：
+
+1. **客户端设备**：在发起访问的 Windows 8 或更高版本设备上启用 *Computer Configuration\Policies\Administrative Templates\System\Kerberos\Kerberos client support for claims, compound authentication and Kerberos armoring*。该设置使客户端在域支持时请求用户声明、提供复合身份验证所需信息，并支持 Kerberos armoring。
+2. **资源服务器**：在需要接受复合身份验证的文件服务器或服务主机上配置 *Computer Configuration\Policies\Administrative Templates\System\Kerberos\Support compound authentication*。该策略设置的是资源服务器计算机账户是否支持以客户端设备身份参与复合身份验证；`Always` 表示始终提供，`Automatic` 则在有支持 DAC 的应用时提供。它不是要求客户端发送复合身份的策略。若服务使用 gMSA 等托管服务账户，应检查该账户的 `CompoundIdentitySupported` 属性，并在需要时使用 `Set-ADServiceAccount -CompoundIdentitySupported $true` 配置，而不是只改主机策略。
+3. **域控制器**：资源域中的 DC 必须启用前述 KDC claims/compound authentication 支持，并确保有足够的受支持 DC 处理请求。若配置了 *Request compound authentication*，还应在该资源域所有相关 DC 上保持一致；不要将它与客户端的 `Always send compound authentication first` 或资源服务器的 `Support compound authentication` 混为一谈。
+
+这三类设置分别控制客户端是否提供复合请求材料、资源服务器是否声明支持复合身份，以及 KDC 是否支持并按策略处理相关票据。部署前应先确认域功能级别、DC 版本和资源服务器服务身份，再在测试环境验证设备 SID 是否进入目标资源的复合访问令牌。参见 [Microsoft：Dynamic Access Control Overview](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/dynamic-access-control-overview)、[Kerberos Policy CSP：KerberosClientSupportsClaimsCompoundArmor](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-kerberos)、[ADMX_Kerberos：Support compound authentication](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-kerberos) 和 [MS-KILE：Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/1163bb03-7035-433e-b5a4-802247262d18)。
 
 #### 在文件服务器上使用动态访问控制
 
