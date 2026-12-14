@@ -2,7 +2,7 @@ name: CrossFit Player and Desktop Review Acceptance
 
 on:
   push:
-    branches: [lab/crossfit, audit/main-frontend-review]
+    branches: [lab/crossfit, audit/main-frontend-review, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/crossfit/**"
       - "challenges/crossfit-*/**"
