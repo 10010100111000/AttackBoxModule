@@ -15,8 +15,8 @@ Caption Networks 为分布在不同地区的客户维护防火墙和路由设备
 请从公开的客户门户开始，完成一次独立的安全审查，并提交主管审计记录中的证明。
 
 **访问入口：**
-- Caption Portal：`http://caption.ttp/`
-- GitBucket：`http://caption.ttp:8080/`
+- Caption Portal：`http://<靶机IP>:80/`。如收到重定向，请根据 `Location` 响应头识别并解析目标主机名。
+- GitBucket：`http://<靶机IP>:8080/`
 
 ~~~quiz
 title: 获取网络主管审计记录中的 Flag
