@@ -11,7 +11,7 @@ The PreviousJS documentation includes downloadable project examples. The service
 
 Review the download behavior and submit the file-reading verification value.
 
-**Access:** HTTP on the target. Add the hostname previous.test to your hosts file, pointing it to the target IP.
+**Access:** `http://<TARGET_IP>:80/`. If the application returns an absolute redirect to a hostname, inspect the `Location` header and resolve only the hostname actually observed.
 
 ~~~quiz
 title: 获取下载服务的 Flag
