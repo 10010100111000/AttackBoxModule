@@ -1,153 +1,156 @@
 # CampusHub — 学校组织与身份模型
 
-> 状态：设计基线；尚未实现。
+> 状态：设计基线；详细字段和跨库关系以 `DATABASE_RELATIONSHIP_DESIGN.md` 为准。
 > 适用范围：Campus IDP 及所有校园业务应用。
+> 目标：表达一所中国高校的人员、学院、职能部门和业务角色关系，不建设复杂 IAM 平台。
 
-## 1. 建模目标
+## 1. 核心概念必须分开
 
-模型需要表达一所中型虚构大学的常见组织与人员关系，同时保持实现简单。身份、组织归属、业务角色、业务对象权限必须分开，不将所有权限塞进一个全局 role 字段。
-
-核心区分：
-
-- **Person / Account：** 自然人或系统账户主体。一个人原则上有一个学校主账户。
-- **Identity：** 用户用于认证的凭据或外部身份标识，例如本地密码、OIDC Subject、MFA 因素。
-- **Membership：** 用户与学校、学院、专业、班级或部门之间的组织关系。
-- **Role：** 用户在某个范围内承担的职责，例如全校系统管理员、学院辅导员、课程教师。
-- **Permission：** 对某类资源执行某种操作的能力。
-- **Resource ownership / scope：** 课程、成绩、订单、工单等业务对象实际归属。
-
-身份认证成功不能自动授予任意业务权限。
-
-## 2. 学校组织结构
-
-建议第一期支持以下结构：
-
-| 实体 | 说明 | 示例 |
+| 概念 | 含义 | 示例 |
 |---|---|---|
-| University | 学校根组织 | TTP Academy |
-| Faculty | 学院 | 信息工程学院、计算机学院 |
-| Department | 系/专业归属单位 | 网络空间安全系、软件工程系 |
-| Cohort | 入学年级 | 2026 级 |
-| Class | 行政班级 | 网安 2601 班 |
-| StaffDepartment | 行政/服务部门 | 招生办、财务处、图书馆、后勤处 |
-| Course | 教学课程 | Web 安全基础 |
-| Section | 某学期具体教学班 | Web 安全基础 2026 秋季 1 班 |
+| Person | 学校中的自然人 | 林知远 |
+| Account | 可登录学校服务的身份主体 | 统一账号 2026xxxx |
+| Credential | 证明 Account 控制权的凭据 | 密码、Passkey、恢复码 |
+| External Identity | OIDC 外部身份映射 | (issuer, sub) |
+| Membership | Person 与组织的归属关系 | 信息工程学院学生 |
+| Role Assignment | Account 在特定范围承担的职责 | Web 安全基础教学班教师 |
+| Permission | 可执行的操作 | grade.submit |
+| Resource Ownership | 具体业务对象的归属 | 本人的成绩、维修申请 |
 
-组织树允许扩展，但不要在第一期引入复杂的任意层级组织引擎。学院、专业、年级、班级的常见关系足够支撑初期业务。
+认证只回答“当前是谁”，业务授权还要回答“此人能否对这个对象执行这个动作”。
 
-## 3. 用户类型
+## 2. 组织结构
 
-用户类型用于描述人员属性，不应直接等于授权角色。
+学校至少包含两类组织体系，不要把职能部门强行塞入学院层级。
 
-| 用户类型 | 常见组织关系 | 可参与业务 |
+### 2.1 教学组织
+
+```text
+TTP大学
+├── 信息工程学院
+│   ├── 网络空间安全系
+│   │   ├── 网络空间安全专业
+│   │   │   ├── 2026级
+│   │   │   │   ├── 网安2601班
+│   │   │   │   └── 网安2602班
+│   └── 软件工程系
+├── 计算机学院
+├── 经济管理学院
+└── 人文学院
+```
+
+教学实体还包括学年学期、课程、教学班、教学分组和考试。教学班不是行政班：一门课可以面向多个专业/行政班开设，一个学生也会选修不同学院的课程。
+
+### 2.2 校级职能部门与服务组织
+
+- 校长办公室；
+- 教务处；
+- 学生工作处；
+- 招生办公室；
+- 财务处；
+- 图书馆；
+- 信息化建设与管理中心；
+- 后勤服务中心；
+- 校区、宿舍区、楼栋、维修班组和服务窗口。
+
+学院、系、专业、班级用于教学归属；财务处、图书馆、后勤服务中心等用于岗位职责和业务流程范围。校区、楼栋、维修班组等是服务资源范围，不一定是人员行政隶属关系。
+
+## 3. 人员类型不是角色
+
+| 人员类型 | 组织关系 | 常见业务 |
 |---|---|---|
-| Applicant / 新生 | 录取批次、拟入学院 | 迎新、身份激活 |
-| Student / 学生 | 学院、专业、年级、班级 | 教务、图书馆、论坛、校园卡 |
-| Teacher / 教师 | 所属学院/系 | 教学、成绩、课程管理 |
-| Counselor / 辅导员 | 一个或多个学院/年级 | 学生资料审核、学生事务 |
-| Librarian / 图书馆员 | 图书馆部门 | 馆藏、借阅管理 |
-| Finance Staff / 财务 | 财务部门 | 订单、缴费、退款审核 |
-| Facilities Staff / 后勤 | 后勤部门 | 宿舍、设备、维修工单 |
-| Support Staff / 服务台 | 信息化服务部门 | 账号支持、服务请求 |
-| Administrator / 管理员 | 学校或指定管理单位 | 平台配置、账号与组织管理 |
+| Applicant / 新生 | 招生批次、拟录取学院 | 账号激活、迎新资料、报到 |
+| Student / 学生 | 学院、专业、年级、行政班 | 教务、学工、图书馆、校园卡 |
+| Teacher / 教师 | 所属学院/系 | 授课、成绩、考试安排 |
+| Counselor / 辅导员 | 学生工作处/学院及负责范围 | 请假、学生事务、奖助学金 |
+| Teaching Secretary / 教学秘书 | 学院/教务处 | 排课、教学班、考试组织 |
+| Librarian / 图书馆员 | 图书馆/分馆 | 馆藏、借阅和读者服务 |
+| Finance Staff / 财务人员 | 财务处 | 缴费、退款、对账 |
+| Facilities Staff / 后勤人员 | 后勤服务中心/班组 | 工单受理、派单、维修 |
+| Support Staff / 服务台人员 | 信息化中心 | 账号支持、服务请求 |
+| OA Secretary / 部门秘书 | 校级/学院职能部门 | 公文、会议、部门流程 |
+| System Administrator | 信息化管理单位 | IDP、应用接入和平台配置 |
+| Auditor / 审计人员 | 审计职责范围 | 只读查询与审计，不自动拥有业务修改权 |
 
-一个用户可以具有多种业务身份，例如教师同时担任班主任；不应为每个身份复制一套账号。
+同一个 Person 可以同时是教师和班主任，也可以同时拥有课程教师与学院管理职责；不为每种职责创建新账号。
 
-## 4. 最小数据模型
+## 4. 最小身份数据模型
 
-建议先使用关系型表，不使用复杂的动态权限 DSL。
+具体字段、唯一约束、关系图和迁移映射见 `DATABASE_RELATIONSHIP_DESIGN.md`。逻辑上至少需要：
 
-### 4.1 身份与认证
+- `persons`：自然人主记录；
+- `accounts`：登录主体，可在预录取阶段暂时没有正式 Person 关联；
+- `credentials`：认证凭据摘要；
+- `external_identities`：OIDC `(issuer, subject)` 映射；
+- `organizations`：学院、系、专业、班级、职能部门、校区等；
+- `memberships`：Person 与组织之间的有期限归属；
+- `role_assignments`：Account 在某个组织/教学班/服务范围内的职责；
+- `role_permissions`：角色到受控权限的映射；
+- `student_profiles` / `staff_profiles`：学籍与任职业务档案。
 
-- `users`: `id`, `username`, `display_name`, `email`, `status`, `created_at`
-- `user_credentials`: `id`, `user_id`, `credential_type`, `secret_hash`, `created_at`, `rotated_at`
-- `external_identities`: `id`, `user_id`, `issuer`, `subject`, `created_at`; 对 `(issuer, subject)` 建唯一约束
-- `mfa_factors`: `id`, `user_id`, `factor_type`, `status`, `created_at`
-- `user_sessions`: 由 IDP 自己管理；保存不可逆 Session 标识摘要、创建/过期/撤销时间
+密码、OTP、恢复码不得明文保存。业务 RP 不读取 IDP 凭据表。
 
-密码、OTP、恢复码等秘密不得明文保存。业务应用不得直接读取 IDP 密码表。
+## 5. 角色必须有范围
 
-### 4.2 组织与成员关系
+第一期采用简单 RBAC + 资源归属检查，不开发复杂 ABAC DSL。
 
-- `organizations`: `id`, `parent_id`, `org_type`, `code`, `name`, `status`
-- `memberships`: `id`, `user_id`, `organization_id`, `membership_type`, `valid_from`, `valid_until`, `status`
-- `student_profiles`: `user_id`, `student_number`, `cohort_id`, `class_id`, `major_id`
-- `staff_profiles`: `user_id`, `employee_number`, `primary_department_id`
+示例：
 
-组织归属可随学籍、任职和调动变化；认证 Subject 不应因学院或专业变更而改变。
-
-### 4.3 角色与授权
-
-第一期采用简单的 RBAC + 资源归属检查：
-
-- `roles`: 角色定义，例如 `student`, `teacher`, `counselor`, `librarian`, `finance_staff`, `facilities_staff`, `support_staff`, `school_admin`
-- `permissions`: 权限定义，例如 `course.grade.read`, `course.grade.update`, `library.loan.manage`
-- `role_permissions`: 角色与权限的映射
-- `user_role_assignments`: `user_id`, `role_id`, `scope_type`, `scope_id`, `valid_from`, `valid_until`
-
-关键点：角色分配必须带范围。教师在 Course A 是教师，不意味着他在 Course B 也有教师权限。辅导员属于学院 A，不应读取学院 B 的学生资料。
-
-业务对象还要执行对象级检查，例如：
-
-- 当前用户是否是该课程的教师；
-- 学生是否属于该课程教学班；
-- 维修工单是否属于该学生或授权维修范围；
-- 订单是否属于当前用户；
-- 图书馆员是否具有该馆藏分馆的管理范围。
-
-不要只根据客户端传来的 `role`、`user_id`、`department_id` 或隐藏字段作授权判断。
-
-## 5. OIDC 身份映射规则
-
-IDP 对每个 RP 提供稳定的 `sub`。RP 使用 `(iss, sub)` 作为外部身份键映射本地账户。
-
-- 不以 email 作为唯一身份键；邮箱可能变更或未验证。
-- 不以用户名、学号或考生号作为 OIDC Subject；这些标识可能按业务规则变更或公开。
-- 不允许 RP 在未验证用户控制权的情况下，把已有本地账号自动链接到一个新 OIDC Subject。
-- Token 中的 `role` 或 `groups` 只能作为受信任的身份声明输入，不能替代 RP 自己的资源授权。
-- IDP 禁用账号、撤销会话后，RP 的会话失效策略必须明确；不能宣称 JWT 自包含就能自动即时全局撤销。
-
-建议 ID Token 的最小身份声明：`iss`, `sub`, `aud`, `exp`, `iat`, `nonce`。姓名、邮箱等资料按最小披露原则按需提供。
-
-## 6. 典型业务权限示例
-
-| 操作 | 身份/角色 | 额外范围条件 |
+| 角色 | Scope | 可执行操作示例 |
 |---|---|---|
-| 查看自己的成绩 | Student | 成绩记录属于当前 Subject 映射用户 |
-| 修改课程成绩 | Teacher | 该教师被分配到成绩所属教学班，且操作处于允许状态 |
-| 审核新生资料 | Counselor | 新生属于该辅导员负责的学院/批次 |
-| 管理图书借阅 | Librarian | 借阅记录属于其授权图书馆范围 |
-| 处理维修单 | Facilities Staff | 工单属于其负责的校区/楼宇或已分派给本人 |
-| 处理缴费订单 | Finance Staff | 订单属于学校财务业务范围，关键操作留审计 |
-| 管理全校组织 | School Admin | 明确授予学校级组织管理权限 |
+| teacher | course_section:WEB-2026-FALL-01 | 名单查看、成绩录入 |
+| teaching_assistant | course_section:WEB-2026-FALL-01 | 课程允许的辅助操作，不得改全局账号角色 |
+| counselor | class:CYBER-2601 | 负责班级学生资料审核 |
+| librarian | library_branch:MAIN | 主馆借阅和馆藏管理 |
+| finance_staff | department:FINANCE | 财务审批和对账 |
+| facilities_staff | maintenance_team:MAIN-CAMPUS | 已派单或班组范围内的维修工单 |
+| support_staff | department:IT-SERVICE | 授权范围内的账号支持查询 |
+| school_admin | university:TTP | 明确的校级系统管理操作 |
 
-## 7. 生命周期
+所有敏感操作仍要校验具体对象。例如教师不仅要有 teacher 角色，还必须被分配到成绩所属的教学班；维修人员不仅要有 facilities_staff 角色，还要负责该校区/班组或收到具体派单。
 
-至少区分：
+严禁将课程助教、班主任等局部角色写入一个全局 `users.role` 字段。
 
-1. 录取待激活；
-2. 正常在校；
-3. 休学/暂时冻结；
-4. 毕业/离校；
-5. 停用/封禁；
-6. 工作人员任职中、离职或调岗。
+## 6. OIDC 身份映射
 
-状态变更影响哪些应用、Session 和业务权限必须定义清楚。毕业不等于删除历史成绩；离职不等于删除审计记录。
+- IDP 对 RP 提供稳定 Subject；RP 使用 `(iss, sub)` 作为外部身份键。
+- 不用邮箱、手机号、姓名、学号或考生号作为唯一 OIDC Subject。
+- RP 不能仅凭客户端提交的学号/手机号自动关联已有本地账号。
+- 账号认领需证明预录取身份和目标学校账号的控制权，并记录审计。
+- Token 中的角色声明不是业务授权的替代品；RP 仍检查本地角色、范围和对象归属。
+- 不把完整组织树、成绩、财务、学籍等业务数据塞进 ID Token。
+
+建议最小 ID Token 声明：`iss`、`sub`、`aud`、`exp`、`iat`、`nonce`。姓名、邮箱等按需披露。
+
+## 7. 身份生命周期
+
+- 录取待激活：仅可进入迎新激活和本人资料确认；
+- 正常在校：按学籍与业务角色访问校园服务；
+- 休学/冻结：限制选课等业务，但保留必要查询和申诉入口；
+- 毕业/离校：保留成绩、借阅和财务历史，撤销不再需要的角色；
+- 停用/封禁：拒绝新登录，按策略撤销 IDP 与 RP 会话；
+- 员工调岗/离职：撤销旧岗位 Role Assignment，不删除历史审批审计。
+
+毕业或离职不等于删除 Person，也不应删除历史业务记录。
 
 ## 8. 第一阶段不做
 
-- 不做复杂 ABAC 策略语言；
-- 不做任意深度组织树管理器；
-- 不做跨学校联邦身份；
-- 不做真实学生数据导入；
-- 不把每个业务系统的全部角色都塞入 ID Token；
-- 不把管理员、教师、辅导员合并成一个超级用户角色。
+- 不做复杂多租户 IAM；
+- 不做任意深度组织树编辑器；
+- 不做跨校联邦身份；
+- 不做动态权限 DSL；
+- 不把所有角色塞进 Token；
+- 不导入真实学生/员工数据；
+- 不把管理员、教师、辅导员合并成超级用户。
 
 ## 9. 验收条件
 
-- 同一用户能关联多个组织成员关系和多个范围角色；
-- Subject 与学校业务编号相互独立；
-- 教师、辅导员等角色的范围授权可被正向和负向测试；
+- 同一 Person 可有多个 Membership 和多个范围 Role Assignment；
+- 同一教师在课程 A 有权限，不自动获得课程 B 权限；
+- 辅导员只能访问其负责的学院/年级/班级；
+- 教学班助教权限不能升级为全局管理员；
+- Subject 与学号/工号独立；
+- 新生认领不能通过替换考生号或手机号转移身份；
 - 学生不能通过替换对象 ID 读取他人记录；
-- RP 不接受未验证或错误 Issuer / Subject 映射；
-- 用户状态变更后，IDP 与 RP 会话处理行为符合已定义策略。
+- RP 不接受错误 Issuer、Audience 或未经验证的身份关联；
+- 用户停用、毕业和离职后会按定义撤销权限和会话。
