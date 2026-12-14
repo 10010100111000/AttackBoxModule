@@ -1829,7 +1829,7 @@ AS-REP 消息中的字段包括：
 
 - **票据时间字段（Ticket Times）**
 
-  AS-REP 的客户端加密回复部分包含 `authtime`、`starttime`、`endtime`，以及适用时的 `renew-till`。Windows 域默认 TGT 最大生存期为 10 小时、最大续订期限为 7 天，实际取决于策略和票据标志。可续订的有效票据可在允许期限内续订；失效且不能续订时需重新进行 AS 交换。
+  AS-REP 的客户端加密回复部分包含 `flags`、`authtime`、`starttime`、`endtime`，以及适用时的 `renew-till`。Windows 域默认 TGT 最大生存期为 10 小时、最大续订期限为 7 天，实际取决于策略和票据标志。可续订的有效票据可在允许期限内续订；失效且不能续订时需重新进行 AS 交换。
 
 - **票据授予票据（Ticket-Granting Ticket，TGT）**
 
