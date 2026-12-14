@@ -33,7 +33,7 @@ prompt: |
   提交目标主机普通用户阶段对应的完整 Flag。
 answer: "TTP{m5q2x7v7k4p6r3az}"
 match: trim
-hint: 从已经取得的应用访问继续向主机侧调查，留意应用运行环境与本地账户之间可能存在的联系。
+hint: 检查 Web foothold 可读取的应用主目录、密钥环和加密备份；确认它们是否能恢复本地用户的凭据。
 ```
 
 ```quiz
