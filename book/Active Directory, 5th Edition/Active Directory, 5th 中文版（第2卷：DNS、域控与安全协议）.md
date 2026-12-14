@@ -2105,6 +2105,7 @@ PAC 由多个带类型标识的缓冲区（PAC_INFO_BUFFER）组成。不同 Win
 | --- | ---: | --- |
 | `PAC_LOGON_INFO` | `0x00000001` | 核心登录授权信息，包括用户 SID、主组、组 RID、额外 SID、资源组及账户信息。 |
 | `PAC_CLIENT_INFO` | `0x0000000A` | 客户端账户名称与初始身份验证时间，用于将 PAC 身份与票据客户端信息关联。 |
+| `PAC_DELEGATION_INFO` | `0x0000000B` | 承载 `S4U_DELEGATION_INFO`，记录 S4U2Proxy 的目标服务及经过的委派服务；仅在相关委派场景中出现。 |
 | `PAC_UPN_DNS_INFO` | `0x0000000C` | UPN、DNS 域名及相关标志。 |
 | `PAC_CLIENT_CLAIMS_INFO` / `PAC_DEVICE_CLAIMS_INFO` | `0x0000000D` / `0x0000000F` | 适用动态访问控制场景中的用户声明或设备声明。 |
 | `PAC_DEVICE_INFO` | `0x0000000E` | 与设备身份和设备组有关的授权数据。 |
