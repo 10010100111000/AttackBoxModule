@@ -20,7 +20,7 @@ The previous public PHP site exposed only bare, unstyled form pages, and uploadi
 
 ## Challenges and Flags
 
-One target image with four cumulative Challenges and four distinct versioned Flags:
+One target image with four focused Challenge objectives and four distinct versioned Flags. Each focused Challenge begins from the target's initial state and independently repeats the discovery and access path it needs; no earlier Challenge completion or inherited session is required:
 
 - Web 01 — IDOR and username enumeration; Flag is in Amanda's leaked ODT document.
 - Web 02 — backup command injection; Flag is readable as www-data.
