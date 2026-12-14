@@ -105,10 +105,12 @@ jobs:
           echo "::add-mask::$reset_password"
           echo "FORGOT_RESET_PASSWORD=$reset_password" >> "$GITHUB_ENV"
           # The original fixed placeholder must not authenticate this account.
-          curl -fsS -H 'Host: forgot.trytopwn.test' \
+          static_status="$(curl -sS -o /tmp/forgot-static-password.html -w '%{http_code}' \
+            -H 'Host: forgot.trytopwn.test' \
             --data-urlencode 'username=robert-dev-10090' \
             --data-urlencode 'password=not-known-to-player' \
-            -L http://127.0.0.1:18080/login -o /tmp/forgot-static-password.html
+            http://127.0.0.1:18080/login)"
+          test "$static_status" = "200"
           ! grep -q 'Logged In As robert-dev-10090' /tmp/forgot-static-password.html
           nohup python3 -m http.server 18081 --bind 0.0.0.0 --directory /tmp >/tmp/forgot-reset-callback.log 2>&1 &
           callback_pid=$!
