@@ -48,7 +48,7 @@ jobs:
           manifest = json.loads((root / "labs/chemistry/flags/releases/1.0.0.json").read_text())
           flags = manifest["flags"]
           assert manifest["lab"] == "chemistry" and manifest["version"] == "1.0.0"
-          assert set(flags) == {"user", "root"} and len(set(flags.values())) == 2
+          assert set(flags) == {"web", "user", "root"} and len(set(flags.values())) == 3
           for name, value in flags.items():
               assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value)
               assert (root / f"labs/chemistry/flags/{name}.txt").read_text().strip() == value
@@ -56,13 +56,13 @@ jobs:
               with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
                   output.write(f"{name}={value}" + chr(10))
           expected_answers = {
-              "challenges/chemistry-web/CIF Analyzer.md": [flags["user"]],
+              "challenges/chemistry-web/CIF Analyzer.md": [flags["web"]],
               "challenges/chemistry-linux/Monitoring Dashboard.md": [flags["user"], flags["root"]],
           }
           for path, expected in expected_answers.items():
               text = (root / path).read_text()
               assert re.findall(r'(?m)^answer: "([^"]+)"$', text) == expected
-          print("PASS: release manifest, baked flag files and Challenge answers agree")
+          print("PASS: three-Flag release manifest, baked flag files and Challenge answers agree")
           PY
 
       - name: Static validation
@@ -110,6 +110,7 @@ jobs:
           fi
           docker exec chemistry-target curl -fsS http://127.0.0.1:8080/ | grep -q "System Status"
           docker exec chemistry-target sh -c 'test "$(stat -c "%a" /run/chemistry-secrets)" = "700" && test "$(stat -c "%a" /run/chemistry-secrets/user.txt)" = "600" && test "$(stat -c "%a" /run/chemistry-secrets/root.txt)" = "600" && test "$(stat -c "%U:%G %a" /home/rosa/user.txt)" = "root:rosa 640" && test "$(stat -c "%U:%G %a" /root/root.txt)" = "root:root 600"'
+          docker exec --user 1001 chemistry-target sh -c 'test -r /home/app/web.txt && ! test -r /run/chemistry-secrets/user.txt && ! test -r /run/chemistry-secrets/root.txt && ! test -r /home/rosa/user.txt && ! test -r /root/root.txt'
           if docker exec --user 1001 chemistry-target sh -c 'test -r /run/chemistry-secrets/user.txt || test -r /run/chemistry-secrets/root.txt || test -r /home/rosa/user.txt || test -r /root/root.txt'; then
             echo "The app service account can read a protected Flag"
             exit 1
