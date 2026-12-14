@@ -75,7 +75,7 @@
 - [ ] `guardian` — `labs/guardian/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `hacknet` — `labs/hacknet/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `health` — `labs/health/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [~] `horizontall` — 已新增公开 IP:80→Strapi reset/RCE→SSH User→SSH 隧道→Laravel Ignition Root 连续玩家 E2E。复核发现 Challenge 已按 Root-only 映射，但 `challenge_copy_check.py` 仍错误要求 Root Challenge 同时提交 User Flag；已修正检查器，且删除题面中提前披露具体后端产品名称。Run #49259881189 已通过 Challenge copy/multi-Flag mapping 检查，完整运行仍在进行，尚未据此宣称完整 E2E 通过。
+- [~] `horizontall` — 已新增公开 IP:80→Strapi reset/RCE→SSH User→SSH 隧道→Laravel Ignition Root 连续玩家 E2E。已修正 `challenge_copy_check.py` 对 Root-only Flag 映射的过期断言，并删除题面中提前披露的后端产品名称。Run #49259881189 证明 Web→User→Laravel 内部服务路径均可完成，但 Root Flag 断言失败；根因是上游 exploit.py 的贪婪正则会剥掉 `TTP{...}` 花括号内容，并非已证明漏洞利用失败。已改为先验证 `id` 的 UID 0，再通过 Base64 传回 Root Flag，Run #49260954858 待复验。
 - [ ] `htb-headless` — `labs/htb-headless/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `imagery` — `labs/imagery/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `inject` — `labs/inject/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
