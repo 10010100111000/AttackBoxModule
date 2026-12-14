@@ -4,7 +4,7 @@
 
 - Implementation branch: `lab/htb-principal-full-chain`; consolidated PR [#258](https://github.com/10010100111000/AttackBoxModule/pull/258) is merged into `main` as `c6492af8901807155d5f7e606b0932a0a6b0f912`.
 - PR #252 remains the historical Web-only 0.1.0 release. The completed full-chain release is 1.0.0 and adds the real SSH User and SSH CA Root stages.
-- Current scope: one Linux Docker target, real HTTP and OpenSSH services, three distinct progressive Challenge/Flag stages.
+- Current scope: one Linux Docker target, real HTTP and OpenSSH services, three distinct Challenge/Flag objectives. Each focused User or Root Challenge starts from the target's initial state and independently repeats the required application path; no prior Challenge completion or existing shell is required.
 - Original HTB application source has not been located. The employee portal UI/business logic are reconstructed; the vulnerable pac4j-jwt dependency and OpenSSH/SSH CA mechanisms are real.
 - Final PR-head full-chain acceptance: [CI #47932664903](https://github.com/10010100111000/AttackBoxModule/actions/runs/47932664903) passed on `b4676113af94ca5e87661869ae760037f812d7d2`, including desktop Chromium, all three player-side Flags, restart replay and the patched 6.3.3 control.
 - Main-branch GHCR publication: [CI #47978302542](https://github.com/10010100111000/AttackBoxModule/actions/runs/47978302542) passed. Published `ghcr.io/10010100111000/attackbox-labs:principal-latest` and `ghcr.io/10010100111000/attackbox-labs:principal-sha-c6492af89018`; digest `sha256:9ad53f585b907cdfcef1b609f615553ec290926b9d098a9f68e4fb539e0d8476`.
