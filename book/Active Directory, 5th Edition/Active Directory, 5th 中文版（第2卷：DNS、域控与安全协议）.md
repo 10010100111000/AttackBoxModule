@@ -2670,7 +2670,7 @@ KDC 会针对目标服务票据所对应的 Active Directory 账户对象检查 
 
 这三者不是同一个授权检查。允许外部用户向 FILE01 的服务进行身份验证，不等于允许该用户读取 FILE01 上的文件。
 
-完成相应身份验证后，KDC 可以在适用上下文中加入 `This Organization` SID（`S-1-5-15`）。这两个 SID 用于表达组织边界，不是普通域组，也不应被当成文件访问权限。
+这两个 SID 表达互斥的组织边界：`OTHER_ORGANIZATION`（`S-1-5-1000`）表示主体来自其他组织；`THIS_ORGANIZATION`（`S-1-5-15`）表示主体属于当前组织。如果 PAC 中存在 `OTHER_ORGANIZATION`，就不得同时出现 `THIS_ORGANIZATION`。在适用的同组织身份验证上下文中，Windows 可以在访问令牌中加入 `THIS_ORGANIZATION`；这两个 SID 都不是普通域组，也不会单独授予文件或应用访问权限。
 
 **把跨域身份验证与资源授权串起来**
 
@@ -2795,7 +2795,9 @@ S4U2Self 允许服务使用自己的 TGT 向 KDC 发起 TGS 请求，取得一�
 - `userName`：用户主体名称。
 - `userRealm`：用户所属 Kerberos Realm。
 - `auth-package`：认证包名称，必须为 `Kerberos`。
-- `cksum`：对上述身份标识字段计算的带密钥校验值。具体使用 `KERB_CHECKSUM_HMAC_MD5`，密钥为发起 S4U2Self 请求的服务 TGT 会话密钥，Kerberos Key Usage Number 为 `17`（`KERB_NON_KERB_CKSUM_SALT`）。这保护服务提交的身份断言，不能将其理解为用户凭据的证明。
+- `cksum`：对上述身份标识字段计算的带密钥校验值。按照 MS-SFU 的规范定义，使用 `KERB_CHECKSUM_HMAC_MD5`，密钥为发起 S4U2Self 请求的服务 TGT 会话密钥，Kerberos Key Usage Number 为 `17`（`KERB_NON_KERB_CKSUM_SALT`）。校验输入不是整段 ASN.1 DER，而是按协议构造的 `S4UByteArray`：先将 `userName.name-type` 编码为 4 字节小端整数，再依次连接 `userName.name-string` 中的字符串、`userRealm` 和 `auth-package`；字符串连接时不包含结尾的空字符。这保护服务提交的身份断言，不能将其理解为用户凭据的证明。
+
+> **互操作注意**：MS-SFU 的规范文本定义了 HMAC-MD5，但 2026 年的 Impacket 修订记录了部分 Windows Server 2025 KDC 在服务 TGT 使用 AES 会话密钥时，对 HMAC-MD5 `cksumtype` 的兼容性问题，并改为按会话密钥加密类型选择相应的 AES 校验类型。Key Usage 仍为 `17`。这属于具体 KDC 与客户端实现的互操作差异，不应将工具行为误写成协议规范；在真实 Windows 环境中测试 S4U2Self 时，应同时检查 TGT 会话密钥的 enctype、PA-FOR-USER 的 `cksumtype` 和 KDC 返回的错误。参见 [MS-SFU：PA-FOR-USER](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/aceb70de-40f0-4409-87fa-df00ca145f5a) 和 [Impacket：PA-FOR-USER checksum interoperability fix](https://github.com/fortra/impacket/pull/2192)。
 
 如果通过用户证书标识用户，则可以使用 `PA-S4U-X509-USER`。这两种结构用于向 KDC 表达被代表用户的身份，不代表 KDC 已经通过用户密码、智能卡私钥或其他用户凭据重新验证了该用户。
 
@@ -3018,7 +3020,7 @@ Add-KdsRootKey -EffectiveImmediately
 
 不要把删除并重新创建 KDS 根密钥当作常规故障排除手段。根密钥可能仍被域控制器缓存；如果确实需要重新创建，Microsoft 建议在所有域控制器上重启 KDC 服务，以避免继续使用旧的缓存密钥。
 
-> **2026 年更新注意**：Microsoft 在 2026 年 4 月发布了多 KDS 根密钥排序问题的排障说明。在包含不同 Windows Server 版本或不同累积更新级别的混合 DC 环境中，如果创建了多个根密钥，尤其是其中一个使用默认生效时间、另一个使用 `-EffectiveImmediately` 或过去的 `-EffectiveTime`，部分 DC 可能以不一致的顺序选择根密钥，导致依赖相应密钥的 gMSA 在密码轮换后无法正常身份验证。只有一个 KDS 根密钥的林不会遇到该问题；所有 DC 均运行 Windows Server 2022 或更高版本的环境也不受该特定问题影响。若环境中已经存在多个根密钥，应先盘点根密钥及 DC 版本、更新级别，再按 [Microsoft：Troubleshoot gMSA authentication failures with multiple KDS root keys](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/gmsa-auth-failures-multiple-keys) 处理；不要通过随意删除根密钥或再创建一把新密钥来尝试修复。
+> **2026 年更新注意**：Microsoft 在 2026 年 4 月的 Windows Server 2022 及更高版本累积更新中调整了 KDS 根密钥的内部排序方式。在存在多个根密钥、且域控制器混合运行 Windows Server 2022 及更高版本与 Windows Server 2019 及更早版本，或域控制器的 2026 年 4 月累积更新安装状态不一致时，部分 DC 可能以不同顺序选择根密钥，导致依赖相关密钥的 gMSA 在密码轮换后无法正常身份验证。只有一个 KDS 根密钥的林不会遇到该问题；所有 DC 均运行 Windows Server 2022 或更高版本的环境也不受该特定问题影响。若确认环境符合该问题条件，Microsoft 的指定缓解方法不是删除旧密钥，而是在一台 DC 上额外运行一次不带参数的 `Add-KdsRootKey`，创建第三把根密钥，并保留所有现有根密钥，以确保混合版本 DC 正确排序。执行前应先盘点根密钥、创建时间、有效时间及 DC 版本和更新状态；不要在未确认受影响时将创建第三把密钥当作通用操作。参见 [Microsoft：Troubleshoot gMSA authentication failures with multiple KDS root keys](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/gmsa-auth-failures-multiple-keys)。
 
 ![gMSA KDS 根密钥与托管密码生命周期](./image/diagrams/gmsa-password-lifecycle.svg)
 
@@ -3105,6 +3107,10 @@ Register-ScheduledTask -TaskName "Scheduled Batch" `
 
 委派托管服务账户（Delegated Managed Service Account，dMSA）是 Windows Server 2025 引入的托管服务账户类型。名称中的“委派”不表示它是 Kerberos 约束委派（KCD）或基于资源的约束委派（RBCD）；dMSA 解决的是服务身份与凭据管理问题。
 
+> **安全注意：CVE-2025-53779（BadSuccessor）**
+>
+> dMSA 首次随 Windows Server 2025 引入后，曾出现利用 dMSA 迁移链接实施权限提升的漏洞 CVE-2025-53779。Microsoft 于 2025 年 8 月 12 日发布修复；Windows Server 2025 应安装包含该修复的安全更新，例如 KB5063878，Azure Edition 热补丁环境则应按适用的 KB5064010 更新路径维护。不要将“已安装补丁”理解为可以放宽 dMSA 权限：`msDS-GroupMSAMembership` 和 `msDS-ManagedAccountPrecededByLink` 会影响哪些主体可以使用 dMSA、以及 dMSA 与旧账户之间的迁移关联，应视为高敏感目录属性。应限制 dMSA 对象和相关 OU 的创建、写入权限，并审计 dMSA 创建及这些链接属性的变更。参见 [Microsoft Security Response Center：CVE-2025-53779](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-53779)、[KB5063878：Windows Server 2025 安全更新](https://support.microsoft.com/en-us/servicing/os/windows-server/2025/08/august-12-2025-kb5063878-os-build-26100-4946) 和 [KB5064010：Windows Server 2025 Hotpatch](https://support.microsoft.com/en-us/servicing/os/hotpatch/windows-server-2025/2025/august-12-2025-hotpatch-kb5064010-os-build-26100-4851)。
+
 gMSA 的托管密码由 KDS 管理，并允许多台获授权主机检索。dMSA 则将服务身份与指定的计算机身份关联：域控制器根据机器账户凭据派生随机化秘密，并在域控制器侧持有该秘密。服务票据的身份验证与指定设备身份绑定，秘密不会像 gMSA 密码那样由主机直接检索并导出。dMSA 可作为独立账户创建，也可以用于替换传统用户服务账户。
 
 | 比较项 | gMSA | dMSA |
@@ -3118,21 +3124,23 @@ gMSA 的托管密码由 KDS 管理，并允许多台获授权主机检索。dMSA
 **部署前提**
 
 - 环境中必须至少有一台 Windows Server 2025 域控制器，并且客户端或服务主机能够发现并使用该域控制器。仅升级 AD 架构、但没有可发现的 Windows Server 2025 域控制器，并不足以启用 dMSA。
+- 当前 Microsoft 部署指南注明，dMSA 的创建和迁移管理操作只能在运行 Windows Server 2025 的设备上执行。实际运行服务的所有客户端和服务器也必须属于 dMSA 支持的操作系统范围；Microsoft FAQ 明确指出，不能让同一服务账户的部分主机运行 Windows Server 2022、部分主机运行 Windows Server 2025 后直接完成迁移。`DelegatedMSAEnabled` 注册表值只启用相应系统支持的 dMSA 功能，不能把不受支持的旧版操作系统变成兼容主机。部署前应逐台确认操作系统版本和更新状态。
 - 创建或迁移 dMSA 需要 Domain Admins、Enterprise Admins 或等效的目录权限。
 - 创建 dMSA 前必须已有 KDS 根密钥。
 - 跨林使用 dMSA 时，相关林之间需要建立双向林信任（Two-way Forest Trust）。
 - 使用 dMSA 的客户端或服务主机需要启用 dMSA 支持。Microsoft 当前部署指南使用以下注册表值：
+
+
+~~~powershell
+$path = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\Kerberos\Parameters"
+New-Item -Path $path -Force | Out-Null
+New-ItemProperty -Path $path -Name "DelegatedMSAEnabled" -Value 1 -PropertyType DWORD -Force
 
 > **RODC 场景**：服务主机位于只能联系 RODC、无法联系可写 DC 的网络中时，Microsoft 将这种 dMSA 部署列为受支持场景，但有两个额外条件：dMSA 账户必须已缓存到该 RODC；dMSA 的 `PrincipalsAllowedToRetrieveManagedPassword` 必须明确包含服务主机的计算机账户。例如：
 ~~~powershell
 Set-ADServiceAccount -Identity "svc.CohoWebsite" -PrincipalsAllowedToRetrieveManagedPassword "WEB01$"
 ~~~
 这项主机授权与 RODC 的 PRP 是两个不同检查：前者允许 WEB01 使用 dMSA，后者决定 RODC 是否能缓存该账户的秘密。部署前应分别验证。参见 [Microsoft：Delegated Managed Service Accounts FAQ](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-faq)。
-
-~~~powershell
-$path = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\Kerberos\Parameters"
-New-Item -Path $path -Force | Out-Null
-New-ItemProperty -Path $path -Name "DelegatedMSAEnabled" -Value 1 -PropertyType DWORD -Force
 ~~~
 
 **创建独立 dMSA**
@@ -3176,7 +3184,7 @@ Start-ADServiceAccountMigration @params
 
 迁移开始后，原服务账户在后续登录和票据更新过程中会帮助 dMSA 识别实际运行服务的机器身份，并将这些机器身份加入 dMSA 的成员资格数据。若服务账户在多台服务器上使用，应按 Microsoft 指南为所有相关主机启用 dMSA 支持；迁移完成后，还需要检查并按实际部署更新 `PrincipalsAllowedToRetrieveManagedPassword`。
 
-迁移过程不能只根据命令是否成功返回来判断是否可以完成。修改服务账户安全描述符（Security Descriptor，SD）后，至少应等待两个票据生命周期（约 14 天）；Microsoft 建议让服务保持在迁移开始状态四个票据生命周期（约 28 天）。如果域控制器分区、目录复制中断，或站点间复制延迟超过服务账户 TGT 的默认续订间隔（10 小时），应推迟完成迁移，避免机器成员资格信息在复制期间丢失。这里的 10 小时是 dMSA 迁移期间服务账户刷新 TGT 的默认续订间隔，不是 Kerberos Policy 中 TGT 的最长续订期限（默认 7 天）。
+迁移必须能够访问可写域控制器（RWDC），因为迁移流程需要查询并修改旧服务账户的安全描述符；仅能访问 RODC 的环境不能完成这项迁移。迁移过程也不能只根据命令是否成功返回来判断是否可以完成。修改服务账户安全描述符（Security Descriptor，SD）后，至少应等待两个票据生命周期（约 14 天）；Microsoft 建议让服务保持在迁移开始状态四个票据生命周期（约 28 天）。如果域控制器分区、目录复制中断，或站点间复制延迟超过服务账户 TGT 的默认续订间隔（10 小时），应推迟完成迁移，避免机器成员资格信息在复制期间丢失。这里的 10 小时是 dMSA 迁移期间服务账户刷新 TGT 的默认续订间隔，不是 Kerberos Policy 中 TGT 的最长续订期限（默认 7 天）。
 
 确认所有主机都已完成迁移准备并且目录复制稳定后，运行：
 
@@ -3188,9 +3196,20 @@ Complete-ADServiceAccountMigration @params
 
 > **注意**：迁移完成不等于服务管理器中配置的登录账户名称会自动改写为 dMSA。服务实例仍可能保留原服务账户的配置，Windows 会依据新旧账户之间的目录关联，将适用的身份验证请求映射到 dMSA。因此，必须保留原服务账户对象；删除它会破坏关联并可能导致服务停止。完成迁移后，应按 Microsoft 部署流程重新启动相关服务，并逐台验证服务实际使用的 dMSA 身份及资源访问权限。参见 [Microsoft：Delegated Managed Service Accounts FAQ](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-faq) 和 [Setting up dMSA](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-set-up-dmsa)。
 
-> **重要**：迁移完成后不要删除原服务账户对象。旧服务仍可能保留原来的服务登录配置，LSA 会按 dMSA 迁移机制将身份验证请求转向 dMSA；删除旧账户可能导致服务无法正常启动。保留旧对象也有助于维护新旧账户之间的目录关联，并支持必要的回退处理。
 
 如果迁移对象选错或迁移过程需要撤销，可以使用 `Undo-ADServiceAccountMigration` 或 `Reset-ADServiceAccountMigration`。具体回退方式应根据当前迁移状态选择，并在执行前核对 dMSA 与旧账户的关联。
+
+**dMSA 迁移与密钥获取事件**
+
+dMSA 的操作记录位于事件查看器的 `Applications and Services Logs\Microsoft\Windows\Security-Kerberos\Operational`。该日志默认未启用；需要排查迁移、主机授权或密钥获取问题时，应先启用该日志，再检查以下事件：
+
+| 事件 ID | 含义 | 排查用途 |
+| --- | --- | --- |
+| `307` | dMSA Migration | 记录迁移中的 dMSA 和已完成迁移的 dMSA，并包含旧服务账户与新 dMSA 的信息。 |
+| `308` | dMSA Permission Add | 记录机器尝试将自身加入 dMSA 的 `PrincipalsAllowedToRetrieveManagedPassword` 允许列表。 |
+| `309` | dMSA Key Fetch | 记录 Kerberos 客户端尝试从域控制器获取 dMSA 密钥。 |
+
+这些事件可帮助区分迁移是否发生、机器授权是否被添加，以及客户端是否实际向 DC 请求 dMSA 密钥；它们不能替代对目录对象 ACL 和迁移链接属性的审计。
 
 ![dMSA 独立创建与传统服务账户迁移生命周期](./image/diagrams/dmsa-migration-lifecycle.svg)
 
@@ -3200,7 +3219,7 @@ Complete-ADServiceAccountMigration @params
 
 dMSA 的设备身份绑定可以与 Credential Guard 的机器身份保护能力结合，但这两者不是同一个功能。Microsoft 当前文档仍注明：从 2025 年 4 月安全更新 KB5055523 开始，Credential Guard protected machine accounts 功能在 Windows Server 2025 和 Windows 11 24H2 中暂时禁用，原因是 Kerberos 机器密码轮换问题。因此，不应把这一可选增强功能描述为所有 Windows Server 2025 环境中默认可用；这也不等于 Windows Credential Guard 整体被禁用，更不代表 dMSA 本身不可用。
 
-Windows 11 26H1 通过 Machine Identity Isolation（MII）策略控制机器账户隔离。2026 年 9 月 8 日的 KB5124012 使系统开始遵循已有或由策略配置的 MII 强制模式，但该更新本身并不会直接启用强制执行；该功能只支持连接到 Windows Server 2025 域功能级别（DFL）或更高环境的设备，其他环境应禁用 MII。2026 年 9 月 22 日的 KB5124010 为改进该功能而完全禁用了 MII 强制执行，无论设备上如何配置都不会执行；KB5124012 的更新记录随后于 2026 年 10 月 7 日将域信任关系问题标记为已解决。不要据此推断 Windows Server 2025 和 Windows 11 24H2 中因 KB5055523 暂时禁用的 Credential Guard protected machine accounts 功能已在所有版本中自动恢复；部署前应核对操作系统版本、累积更新和域功能级别。参见 [Microsoft：September 8, 2026—KB5124012](https://support.microsoft.com/en-us/servicing/os/windows-11/2026/09/kb5124012-windows-11-26h1-security-update) 和 [Microsoft：September 22, 2026—KB5124010](https://support.microsoft.com/en-us/servicing/os/windows-11/2026/09/kb5124010-windows-11-24h2-25h2-update).
+Windows 11 26H1 通过 Machine Identity Isolation（MII）策略控制机器账户隔离。2026 年 9 月 8 日的 KB5124012 使系统开始遵循已有或由策略配置的 MII 强制模式，但该更新本身并不会直接启用强制执行；该功能只支持连接到 Windows Server 2025 域功能级别（DFL）或更高环境的设备，其他环境应禁用 MII。2026 年 9 月 22 日发布的更新为改进该功能而完全禁用了 MII 强制执行，无论设备上如何配置都不会执行：Windows 11 26H1 对应 KB5124006，Windows 11 24H2、25H2 和 26H2 对应 KB5124010。不要把不同 Windows 11 版本的 KB 编号混用，也不要据此推断 Windows Server 2025 和 Windows 11 24H2 中因 KB5055523 暂时禁用的 Credential Guard protected machine accounts 功能已自动恢复；部署前应核对操作系统版本、累积更新和域功能级别。参见 [Microsoft：September 8, 2026—KB5124012](https://support.microsoft.com/en-us/servicing/os/windows-11/2026/09/kb5124012-windows-11-26h1-security-update)、[September 22, 2026—KB5124006](https://support.microsoft.com/en-us/servicing/os/windows-11/2026/09/kb5124006-windows-11-26h1-update) 和 [September 22, 2026—KB5124010](https://support.microsoft.com/en-us/servicing/os/windows-11/2026/09/kb5124010-windows-11-24h2-25h2-update)。
 
 参考：[Delegated Managed Service Accounts overview](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-overview)、[Setting up delegated Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-set-up-dmsa)、[Delegated Managed Service Accounts FAQ](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-faq)、[Credential Guard protected machine accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/credential-guard-protected-machine-accounts)。
 
