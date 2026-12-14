@@ -7,9 +7,9 @@ level: hard
 lab: overgraph
 ---
 
-An integrity alert has been raised against one of the platform's internal components. Continue from the previous stage and determine whether the affected process respects the privilege boundary it was designed to enforce. Retrieve the final validation value.
+An integrity alert has been raised against one of the platform's internal components. Start from the target's initial state and independently complete the employee onboarding, Operations Review and media-processing workflows. Then investigate whether the internal component respects the privilege boundary it was designed to enforce. No previous Challenge completion or pre-established account session is required.
 
-**Access:** Continue using the same target and the access established in the previous stage.
+**Initial entry:** http://graph.trytopwn.test/. Map only graph.trytopwn.test to the target IP. Follow the public portal's normal links and browser requests to discover any additional service hostnames; do not assume internal portal or API hostnames in advance.
 
 ~~~quiz
 title: Onboarding Reference
