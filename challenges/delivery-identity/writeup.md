@@ -24,11 +24,7 @@ Mattermost 使用真实 MariaDB 数据库和 bcrypt 口令哈希。后续阶段�
 
 ### 从公开业务发现邮件身份关系
 
-先用端口扫描确认主机上不止一个 Web 应用：
-
-```bash
-nmap -sC -sV -p22,80,8065 TARGET_IP
-```
+本题的 Web 入口已在 Challenge 中给出，直接访问公开门户、HelpDesk 和 Team Workspace 即可，不需要先扫描端口。
 
 访问 `http://delivery.trytopwn.test/`，首页提供 Customer HelpDesk 和 Team Workspace 的入口。HelpDesk 使用 osTicket，访客不需要先拥有员工账户即可提交支持请求。浏览普通页面和表单时，应留意工单确认页面返回的联系信息，而不只是记录工单编号。
 
