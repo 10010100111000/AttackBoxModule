@@ -30,12 +30,43 @@ def sync_answers(path: Path, values: list[str]) -> None:
     content = path.read_text(encoding="utf-8")
     if not re.search(r"(?m)^lab: chemistry$", content):
         raise SystemExit(f"Challenge is not mapped to Chemistry: {path}")
-    matches = list(re.finditer(r'(?m)^answer: "([^"]+)"$', content))
-    if len(matches) != len(values):
+    quiz_pattern = re.compile(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$")
+    flag_spans = []
+    for block_match in quiz_pattern.finditer(content):
+        block = block_match.group(1)
+        kind = re.search(r"(?m)^kind:\s*(flag|question)\s*$", block)
+        answer = re.search(r'(?m)^answer:\s*"([^"]+)"\s*$', block)
+        if not kind or not answer:
+            raise SystemExit(f"{path}: malformed Quiz block")
+        if kind.group(1) == "flag":
+            flag_spans.append((
+                block_match.start(1) + answer.start(1),
+                block_match.start(1) + answer.end(1),
+            ))
+    if len(flag_spans) != len(values):
         raise SystemExit(f"{path} must contain exactly {len(values)} Flag answers")
-    for match, value in reversed(list(zip(matches, values))):
-        content = content[:match.start(1)] + value + content[match.end(1):]
+    for (start, end), value in reversed(list(zip(flag_spans, values))):
+        content = content[:start] + value + content[end:]
     path.write_text(content, encoding="utf-8")
+
+
+def validate_cif_trigger_quiz(path: Path) -> None:
+    content = path.read_text(encoding="utf-8")
+    quiz_pattern = re.compile(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$")
+    matches = []
+    for match in quiz_pattern.finditer(content):
+        block = match.group(1)
+        title = re.search(r"(?m)^title:\s*(.+?)\s*$", block)
+        kind = re.search(r"(?m)^kind:\s*(flag|question)\s*$", block)
+        answer = re.search(r'(?m)^answer:\s*"([^"]+)"\s*$', block)
+        if title and kind and answer and kind.group(1) == "question":
+            if (title.group(1), answer.group(1)) == ("确认 CIF 解析触发操作", "View"):
+                matches.append(block)
+    if len(matches) != 1:
+        raise SystemExit(f"{path} must contain exactly one CIF parser trigger Quiz")
+    if not re.search(r"(?m)^hint:\s*\|\s*$", matches[0]):
+        raise SystemExit(f"{path} CIF parser trigger Quiz must include a Hint")
+
 
 def main() -> None:
     parser = argparse.ArgumentParser()
@@ -51,13 +82,18 @@ def main() -> None:
         values = manifest.get("flags", {})
         if manifest.get("lab") != "chemistry" or manifest.get("version") != args.version:
             raise SystemExit("Chemistry release manifest Lab/version mismatch")
-        if set(values) != {"user", "root"} or any(not isinstance(values[k], str) or not FLAG_RE.fullmatch(values[k]) for k in ("user", "root")):
+        if set(values) != {"user", "root"} or any(
+            not isinstance(values[k], str) or not FLAG_RE.fullmatch(values[k])
+            for k in ("user", "root")
+        ):
             raise SystemExit("Chemistry manifest must contain two valid Flags")
         if len(set(values.values())) != 2:
             raise SystemExit("Chemistry release Flags must be distinct")
         action = "reused"
     else:
         values = {"user": new_flag(), "root": new_flag()}
+        while values["user"] == values["root"]:
+            values["root"] = new_flag()
         manifest = {
             "lab": "chemistry",
             "version": args.version,
@@ -76,8 +112,9 @@ def main() -> None:
         (FLAGS / f"{name}.txt").write_text(value + "\n", encoding="utf-8")
     sync_answers(CHALLENGES["user"], [values["user"]])
     sync_answers(CHALLENGES["root"], [values["user"], values["root"]])
+    validate_cif_trigger_quiz(CHALLENGES["user"])
 
-    print(f"Chemistry release {args.version}: {action}; two image goals and Challenge answers synchronized.")
+    print(f"Chemistry release {args.version}: {action}; two image goals and Flag answers synchronized.")
     print("Flag values are intentionally not printed.")
 
 
