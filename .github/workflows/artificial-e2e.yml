@@ -1,6 +1,15 @@
 name: Artificial six-stage independent player E2E
 
 on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "labs/artificial/**"
+      - "challenges/artificial/**"
+      - "challenges/artificial-web/**"
+      - "scripts/generate_artificial_release.py"
+      - "scripts/test_generate_artificial_release.py"
+      - ".github/workflows/artificial-e2e.yml"
   pull_request:
     paths:
       - "labs/artificial/**"
