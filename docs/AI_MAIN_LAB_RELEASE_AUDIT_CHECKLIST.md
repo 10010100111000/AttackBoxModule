@@ -231,11 +231,11 @@
 ### cronos-net-tool
 - [ ] `challenges/cronos-net-tool/net-tool.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### crossfit-root
-- [x] `challenges/crossfit-root/Archive Duty.md` — Root-only；从 HTTP IP:80 全新实例起步，复现 Web/User 链后完成 Root。
+- [x] `challenges/crossfit-root/Archive Duty.md` — Root-only；从 HTTP IP:80 全新实例起步，复现 Web/User 链后完成 Root；Run #49240406183 完整链通过。
 ### crossfit-user
-- [x] `challenges/crossfit-user/Shift Supervisor.md` — User-only；从 HTTP IP:80 全新实例起步，复现 Web 链后完成 SSH User。
+- [x] `challenges/crossfit-user/Shift Supervisor.md` — User-only；从 HTTP IP:80 全新实例起步，复现 Web 链后完成 SSH User；Run #49240406183 完整链通过。
 ### crossfit-web
-- [x] `challenges/crossfit-web/IronPulse Web.md` — Web-only；初始入口为 HTTP IP:80，匹配 Apache 默认 VirtualHost。
+- [x] `challenges/crossfit-web/IronPulse Web.md` — Web-only；初始入口为 HTTP IP:80，匹配 Apache 默认 VirtualHost；Run #49240406183 完整链通过。
 ### cursed-stale-policy
 - [ ] `challenges/cursed-stale-policy/cursed-stale-policy.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### delivery-identity
