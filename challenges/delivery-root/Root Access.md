@@ -8,7 +8,7 @@ level: medium
 lab: delivery
 ---
 
-你已取得 Delivery 主机上的普通用户访问权限。继续检查本地应用配置、身份数据与系统账户之间的关系，完成最后的权限边界验证。
+请从全新靶机实例开始，不依赖其他 Challenge 的会话、Flag 或已取得的主机权限。从公开客户支持门户开始，独立完成工单邮件身份验证、内部协作账户注册、SSH 凭据发现和普通用户登录，再检查本地应用配置、身份数据与系统账户之间的关系，完成 Root 权限验证。
 
 **访问入口：** `http://delivery.trytopwn.test/`
 
@@ -19,24 +19,6 @@ TARGET_IP delivery.trytopwn.test helpdesk.delivery.trytopwn.test
 ```
 
 SSH 服务位于 TCP 22。
-
-~~~quiz
-title: 获取系统管理员的 Flag
-kind: flag
-prompt: |
-  提交 Delivery Web 业务阶段对应的完整 Flag。
-answer: "TTP{m5h7g3k2v6q7d4ra}"
-match: trim
-~~~
-
-~~~quiz
-title: 获取普通用户的 Flag
-kind: flag
-prompt: |
-  提交普通 Linux 用户对应的完整 Flag。
-answer: "TTP{p3c7n5b2x4k6m7qd}"
-match: trim
-~~~
 
 ~~~quiz
 title: 获取 Root Flag
