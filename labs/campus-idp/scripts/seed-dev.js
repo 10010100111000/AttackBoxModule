@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
 import { db } from '../src/db.js';
 import { hashPassword } from '../src/password.js';
