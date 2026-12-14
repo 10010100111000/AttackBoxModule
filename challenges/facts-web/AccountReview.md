@@ -1,6 +1,5 @@
 ---
 
-**访问入口：** `http://<靶机IP>:80/`。Facts 的 CMS 使用默认 Web 虚拟主机，可直接通过靶机 IP 访问，无需配置 hosts 或进行端口扫描。
 category: Linux Fundamentals
 tags:
   - Mass Assignment
@@ -11,6 +10,8 @@ summary: "Facts 的内容站点和主机账户需要完成一次权限审查。"
 level: easy
 lab: facts
 ---
+
+**访问入口：** `http://<靶机IP>:80/`。Facts 的 CMS 使用默认 Web 虚拟主机，可直接通过靶机 IP 访问，无需配置 hosts 或进行端口扫描。
 
 Facts 是一个面向读者的知识网站。内容团队通过站点后台维护文章、用户资料与日常运营设置。请从当前分配的靶机初始状态开始，自行侦察并访问公开站点，确认普通账户的访问范围，再完成主机侧普通用户阶段的验证。题面不预先提供域名、端口清单或服务入口。
 
