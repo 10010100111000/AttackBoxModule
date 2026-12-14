@@ -6,11 +6,9 @@ lab: nocturnal
 
 # Nocturnal ISPConfig
 
-这是同一台 Nocturnal 主机上的系统权限练习，需要先取得普通系统用户访问权限。
+Nocturnal 的文件共享应用、主机账户和内部运维面板共同构成一条完整的安全评估路径。请从靶机初始状态开始，自行侦察对外服务与公开业务入口，完成文档访问、应用服务执行和普通系统用户访问，再检查内部运维功能及其授权，取得系统管理员权限。题面不预先提供域名、端口清单、SSH 服务信息或内部管理面板入口。
 
-运营团队将部分维护功能保留在主机内部。请审查这些功能及其授权，取得系统管理员对应的 Flag。
-
-```quiz
+~~~quiz
 title: Nocturnal ISPConfig
 kind: flag
 prompt: |
@@ -18,4 +16,4 @@ prompt: |
 answer: "TTP{wargz3fx4rtsbav6}"
 match: trim
 hint: 比较对外业务和内部维护功能的访问条件。
-```
+~~~
