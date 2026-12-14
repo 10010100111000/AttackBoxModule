@@ -15,5 +15,5 @@ prompt: |
   提交编辑部可访问的完整 Web Flag。
 answer: "TTP{h3e54cpfnybnemfn}"
 match: trim
-hint: 比较正常业务与异常反馈中的资料可见范围。
+hint: 先比较首次注册与重复提交同一用户名时的响应；留意异常页面是否把输入内容带回 HTML，再观察编辑部如何处理访客提交的链接。
 ```
