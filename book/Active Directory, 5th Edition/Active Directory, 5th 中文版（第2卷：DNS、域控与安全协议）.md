@@ -978,7 +978,7 @@ VMGenID 的目标是检测可能使虚拟机状态回退或产生分叉的操作
 >
 > VM 中当前的生成 ID(新值): 10595675270371099562
 >
-VMGenID 变化后，AD DS 会重置 DC 的 Invocation ID，并执行虚拟化安全还原（Virtualization Safe Restore）流程，以避免沿用旧 Invocation ID 和 USN 造成回滚。因此，在 Hypervisor 正确支持并向来宾提供 VMGenID、且 AD DS 检测到生成 ID 变化的前提下，恢复虚拟机快照可以触发受支持的安全还原流程；不能把这一机制理解为任意虚拟化平台上的快照都可安全恢复。快照恢复也不是 AD DS 备份策略的替代品：它不会恢复快照创建后仅保存在该 DC、尚未复制到其他 DC 的目录更改，也不能替代由支持 AD DS 的备份应用创建的系统状态备份及正式的林恢复流程。若 Hypervisor 不支持 VMGenID，或恢复后生成 ID 没有变化，快照回退仍可能导致 USN 回滚风险。参见 [Microsoft Learn：虚拟化域控制器疑难解答](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/virtual-dc/virtualized-domain-controller-troubleshooting)。
+VMGenID 变化后，AD DS 会检测到虚拟机状态世代发生变化，并启动自动保护流程，包括更换 Invocation ID、使现有 RID 池失效，以及对 AD DS 和 SYSVOL 执行非权威重新同步。需要特别强调：**这项保护机制不是使用虚拟机快照备份或恢复域控制器的许可**。Microsoft 明确建议不要通过恢复 VM 快照来还原虚拟化 DC；受支持的目录恢复方式是使用能够识别 AD DS 的备份应用创建的系统状态备份。VMGenID 安全还原的作用，是在快照回退、导入或实时迁移等意外状态变化发生时，尽量避免 DC 因沿用旧 Invocation ID 和 USN 而被隔离或产生 USN 回滚。它不会找回快照之后、尚未从该 DC 复制到其他 DC 的更改；这些更改会永久丢失。事件 2170 记录检测到 Generation ID 变化，属于预期保护流程的警告事件，并不表示可以把快照恢复作为常规运维方案。参见 [Microsoft Learn：虚拟化域控制器部署与配置](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-deployment-and-configuration) 和 [虚拟化域控制器疑难解答](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/virtual-dc/virtualized-domain-controller-troubleshooting)。
 
 AD DS 会在内存中保存当前 VMGenID，并将其记录在该域控制器计算机对象的本地非复制属性 `msDS-GenerationId` 中。DC 在启动期间以及提交目录数据库更改之前，会将保存的值与 Hypervisor 提供的当前 VMGenID 进行比较。如果检测到值发生变化，域控制器会执行以下保护步骤：
 
@@ -993,7 +993,7 @@ AD DS 会在内存中保存当前 VMGenID，并将其记录在该域控制器计
 
 虚拟化域控制器克隆（Virtualized DC Cloning）允许管理员在满足严格先决条件时，以一台已准备好的虚拟 DC 为源，创建具有独立计算机身份和目录对象的新 DC。它适用于需要快速扩展数据中心 DC 数量或加速特定恢复流程的场景。克隆并不是简单复制 VHD/VHDX 后直接启动：必须使用 VM-Generation ID 兼容的 Hypervisor、`Cloneable Domain Controllers` 授权、`DCCloneConfig.xml` 配置文件及应用程序兼容性检查，并让克隆流程完成必要的身份重建。
 
-克隆前必须满足以下条件：域的 PDC Emulator 角色持有者运行 Windows Server 2012 或更高版本，并且在克隆开始时可用且可被克隆源直接联系；Hypervisor 支持 VM-Generation ID；源 DC 已加入 `Cloneable Domain Controllers` 组；安装在源 DC 上的应用程序和服务已通过兼容性检查，或按要求写入 `CustomDCCloneAllowList.xml`。可写 DC 和 RODC 都支持虚拟化 DC 克隆及安全还原，但克隆源与目标应保持相同的 DC 类型，并分别验证其应用程序兼容性、密码复制策略和服务依赖。随后才可以生成克隆配置文件并执行克隆。参见 [Microsoft Learn：虚拟化域控制器克隆要求](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-deployment-and-configuration)。
+克隆前必须满足以下条件：域的 PDC Emulator 角色持有者运行 Windows Server 2012 或更高版本，并且在克隆开始时可用且可被克隆源直接联系；Hypervisor 支持 VM-Generation ID；源 DC 已加入 `Cloneable Domain Controllers` 组；安装在源 DC 上的应用程序和服务已通过兼容性检查，或按要求写入 `CustomDCCloneAllowList.xml`。可写 DC 和 RODC 都支持虚拟化 DC 克隆及安全还原。克隆应按计划部署的 DC 类型选择相同类型的源 DC：需要可写 DC 时使用可写 DC 作为源，需要 RODC 时使用 RODC 作为源。Microsoft 的应用程序兼容性测试指南也要求，按目标 DC 类型验证克隆行为；不要把虚拟化克隆当作将可写 DC 转换为 RODC、或将 RODC 转换为可写 DC 的升级方式。两种类型都应分别验证应用程序兼容性、密码复制策略和服务依赖。随后才可以生成克隆配置文件并执行克隆。参见 [Microsoft Learn：虚拟化域控制器克隆要求](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-deployment-and-configuration) 和 [克隆测试指南](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/reference/virtual-dc/virtualized-domain-controller-cloning-test-guidance-for-application-vendors)。
 
 克隆域控制器时，AD DS 必须能够区分“创建新 DC”与“恢复现有 DC 的旧状态”。管理员需要创建 `DCCloneConfig.xml`，其中包含新 DC 的计算机名、站点和网络配置等信息，并确保克隆虚拟机首次启动时能够读取该文件。建议使用 `New-ADDCCloneConfigFile` cmdlet 生成配置文件，而不是手工编辑 XML。该 cmdlet 在源 DC 本机运行时会执行克隆先决条件检查；若使用 `-Offline` 从管理计算机为离线介质生成文件，则不会执行这些本机先决条件检查。参见 [Microsoft Learn：New-ADDCCloneConfigFile](https://learn.microsoft.com/en-us/powershell/module/activedirectory/new-addccloneconfigfile)。
 
@@ -1021,7 +1021,7 @@ AD DS 会在内存中保存当前 VMGenID，并将其记录在该域控制器计
 | `IPv4Address`         | 分配给克隆的静态 IPv4 地址。                      |
 | `IPv4SubnetMask`      | 分配给克隆的静态 IPv4 子网掩码。                      |
 | `IPv4DefaultGateway`  | 分配给克隆的静态 IPv4 默认网关。                      |
-| `IPv4DNSResolver`     | 分配给克隆的 IPv4 DNS 服务器。使用数组语法可指定多个 DNS 服务器——例如:`-IPv4DNSResolver @("10.10.10.1", "10.10.10.2")` |
+| `IPv4DNSResolver`     | 分配给克隆的 IPv4 DNS 服务器；最多可指定四个地址。使用数组语法可指定多个 DNS 服务器，例如：`-IPv4DNSResolver @("10.10.10.1", "10.10.10.2")`。 |
 | `PreferredWINSServer` | 分配给克隆的主 WINS 服务器。              |
 | `AlternateWINSServer` | 分配给克隆的辅助 WINS 服务器。            |
 | `IPv6DNSResolver`     | 分配给克隆的 IPv6 DNS 服务器。使用数组语法(如 `IPv4DNSResolver` 示例所示)可指定多个。 |
