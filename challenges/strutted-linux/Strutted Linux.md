@@ -13,14 +13,6 @@ lab: strutted
 
 **访问入口：** `http://<靶机IP>:80/`。
 
-~~~quiz
-title: 取得 Strutted 系统管理员的 Flag
-kind: flag
-prompt: |
-  在普通用户立足点上完成本地权限审计，提交系统管理员权限范围内的完整 Flag。
-answer: "TTP{m2q7r5c4d6p3t7ab}"
-match: trim
-~~~
 
 ~~~quiz
 title: 取得 Strutted Root Flag
