@@ -2648,6 +2648,13 @@ MS-PAC 进一步将 SID 分为不同处理类别：
 | `DomainSpecific` | 与正在处理 PAC 的本地域有关、格式为 `S-1-5-21-<Domain>-<ConstantRid>` 的特殊 SID；当 SID 的域部分匹配本地域且 RID 属于该类别的常量 RID，或 PAC 中的 SID 不匹配 `LogonDomainId` 时，会按规范被过滤。对于 `CrossForest` 和 `External` 边界，如果 PAC 的 `LogonDomainId` 指向本地林中的域，跨越该信任边界的身份验证会因授权数据无效而失败。 |
 | `NeverFilter` | SID Filtering 不会删除该类别的 SID；这并不表示该 SID 自动获得授权。 |
 
+除了上述 SID 类别，MS-PAC 的 SID pattern 表还定义了两种与信任配置有关的附加筛选规则。它们不是新的 SID 语义类别，而是信任方选择更严格筛选模式时使用的匹配规则：
+
+- **All Except on trusted domain object（TDO）**：如果信任方配置为“除 TDO 外全部筛选”，域控制器会筛除所有不属于该受信任域的 SID。
+- **All Except on Forest Trust Information（FtInfo）**：如果信任方配置为“除 FtInfo 外全部筛选”，域控制器会筛除所有不属于受信任林中已信任域 SID 集合的 SID。FtInfo 默认包含受信任林的全部域 SID，也可以配置为其中的子集。
+
+这两种规则应与 `ForestSpecific`、`DomainSpecific` 等 SID 类别区分：前者由信任配置决定筛选范围，后者根据 SID 本身的类别及其与 PAC 来源域的关系决定处理方式。
+
 例如，`Domain Admins`、`Enterprise Admins` 等具有特殊含义的域组 SID，属于需要结合来源域和信任边界判断的身份。不能只根据 SID 的文本前缀，就断言它一定会通过或一定会被删除。
 
 SID 筛选的结果也不一定都是“整个身份验证失败”。某些不允许通过的 SID 会被从授权数据中移除；如果 PAC 中的关键域标识或授权结构违反协议要求，跨域身份验证流程也可能直接被拒绝。具体行为取决于信任边界及相应 SID 的类别。
