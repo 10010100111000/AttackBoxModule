@@ -14,31 +14,25 @@
 6. 通过 Joomla 的 Cassiopeia 模板编辑器修改 PHP 文件；
 7. 通过 HTTP 请求触发 PHP-FPM 执行代码，以 www-data 身份读取 Flag。
 
-## 1. 侦察公开网站与 HTTP 服务
+## 1. 访问公开网站并识别基础域名
 
-先确认目标提供的 Web 服务：
-
-~~~bash
-$ nmap -sC -sV -p80 <TARGET>
-~~~
-
-直接访问目标 IP 的公开网站，检查 Contact 页面中的业务联系信息：
+本题的 Web 入口已在 Challenge 中给出，直接访问公开网站即可，不需要先扫描端口。
 
 ~~~bash
+$ curl -i http://<TARGET>/
 $ curl -sS http://<TARGET>/contact.html | grep -Eo '[[:alnum:]._%+-]+@[[:alnum:].-]+'
 hello@devvortex.test
 ~~~
 
-联系邮箱给出了公司使用的域名。先在攻击沙箱中将公开站点映射到目标 IP，并验证解析结果：
+联系邮箱给出了公司使用的基础域名。先在攻击沙箱中将公开站点映射到目标 IP，并验证解析结果：
 
 ~~~bash
-$ printf '%s %s\n' '<TARGET_IP>' 'devvortex.test' | sudo tee -a /etc/hosts
-<TARGET_IP> devvortex.test
+$ printf '%s devvortex.test\\n' '<TARGET_IP>' | sudo tee -a /etc/hosts
 $ getent hosts devvortex.test
 <TARGET_IP> devvortex.test
 ~~~
 
-这里的域名来自公开业务页面，而不是题目预先提供的网络配置。它只是侦察线索；仍需通过 HTTP Host 请求确认目标是否承载其他虚拟主机。
+这里的域名来自公开业务页面，而不是题目预先提供的网络配置。它只是 Web 线索；下一步仍需通过 HTTP Host 请求确认目标是否承载其他虚拟主机。
 
 这里需要区分 DNS 解析与 HTTP 虚拟主机选择：
 
@@ -53,24 +47,6 @@ $ getent hosts devvortex.test
 ~~~bash
 $ ffuf -ac -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt -u http://devvortex.test/ -H 'Host: FUZZ.devvortex.test'
 ~~~
-
-`-u` 指定固定的目标 URL，`-H` 让 ffuf 在每次请求中替换 Host 请求头里的 `FUZZ`。当某个值匹配到另一个虚拟主机时，页面内容、响应长度或状态通常会与默认站点不同；`-ac` 可以帮助过滤统一的默认响应。
-
-发现候选名称后，使用目标 IP 和显式 Host 请求头确认：
-
-~~~bash
-$ curl -i -H 'Host: dev.devvortex.test' http://<TARGET>/
-~~~
-
-响应来自 Joomla 站点，而不是公开的企业展示页面。这说明两个站点共用 HTTP 服务，但由不同的虚拟主机配置提供内容。
-
-如果使用浏览器直接访问新发现的主机名，需要在攻击沙箱的 hosts 文件中补充该名称：
-
-~~~bash
-$ printf '%s %s\n' '<TARGET_IP>' 'dev.devvortex.test' | sudo tee -a /etc/hosts
-~~~
-
-如果使用 curl、Burp 或其他代理直接连接目标 IP，则可以继续通过 Host 请求头选择站点，不必添加隐藏站点名称。
 
 ## 2. 从 robots.txt 发现 Joomla 管理与 API 路径
 
