@@ -3223,6 +3223,8 @@ New-ADServiceAccount `
 - **ManagedPasswordIntervalInDays**：指定托管密码的轮换周期。本例设为 30 天，也是默认值。该参数只能在创建账户时设置，创建后不能直接修改；若要改变轮换周期，需要创建新的 gMSA。
 - **PrincipalsAllowedToRetrieveManagedPassword**：设置允许使用该 gMSA 的主机成员资格策略，对应目录中的 `msDS-GroupMSAMembership` 属性。通常应指定包含计算机账户的安全组，而不是把它当作服务访问资源的 ACL。只有获授权的主机才能取得托管密码并以该服务身份运行。
 
+> **目录属性说明**：`msDS-GroupMSAMembership` 不是 LDAP 的 `member` 多值链接，也不是把计算机账户逐个写入的组成员列表；它是一个单值的 NT 安全描述符属性，KDC/目录访问检查据此判断请求主机是否有权检索托管密码。`PrincipalsAllowedToRetrieveManagedPassword` 是 PowerShell 对该授权描述符的管理抽象。若指定安全组，组成员资格由该组自身的 `member` 属性维护；若直接指定计算机账户，则授权 ACE 针对该计算机主体。参见 [MS-ADA2：msDS-GroupMSAMembership](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-ada2/c651f64d-5e92-4d12-9011-e6811ed306aa)。
+
 gMSA 名称在林范围内必须唯一。若显式指定 `SamAccountName`，托管服务账户的 SAM 登录名称以美元符号（`$`）结尾；当指定值未包含 `$` 时，cmdlet 会在需要时自动追加。
 
 将计算机账户加入允许使用 gMSA 的安全组后，应等待 AD 复制完成，并让目标主机刷新其计算机账户的 Kerberos 票据。之后在每台获授权的主机上安装并验证 gMSA：
@@ -3330,7 +3332,7 @@ $params = @{
 New-ADServiceAccount @params
 ~~~
 
-随后，将允许使用该 dMSA 的计算机账户加入其主机成员资格策略，并将独立 dMSA 的 `msDS-DelegatedMSAState` 状态属性设为 `3`。注意：`3` 是独立创建 dMSA 时使用的状态值；服务账户迁移流程会将状态设为 `1`（迁移开始），完成后设为 `2`（迁移完成）：
+随后，将允许使用该 dMSA 的计算机账户加入其主机授权范围（由 `msDS-GroupMSAMembership` 安全描述符表达），并将独立 dMSA 的 `msDS-DelegatedMSAState` 状态属性设为 `3`。注意：`3` 是独立创建 dMSA 时使用的状态值；服务账户迁移流程会将状态设为 `1`（迁移开始），完成后设为 `2`（迁移完成）：
 
 ~~~powershell
 Set-ADServiceAccount -Identity "svc.CohoWebsite" -PrincipalsAllowedToRetrieveManagedPassword "WEB01$"
@@ -3354,7 +3356,7 @@ $params = @{
 Start-ADServiceAccountMigration @params
 ~~~
 
-迁移状态与目录链接属性：迁移开始后，目录中会建立新旧账户的关联：dMSA 的 `msDS-DelegatedMSAState` 设为 `1`，并通过 `msDS-ManagedAccountPrecededByLink` 指向被替换的旧服务账户；旧账户的 `msDS-SupersededServiceAccountState` 设为 `1`，并通过 `msDS-SupersededManagedAccountLink` 指向 dMSA。迁移流程还会为旧服务账户授予读取 dMSA 相关属性及更新 dMSA 的 `msDS-GroupMSAMembership` 所需的权限。随后，原服务账户在后续登录和 TGT 更新过程中会帮助 dMSA 识别实际运行服务的机器身份，并将这些机器加入 dMSA 的允许主机成员资格。不要手动伪造这些链接或状态属性来代替迁移 cmdlet；这些属性也应纳入 dMSA 权限审计。
+迁移状态与目录链接属性：迁移开始后，目录中会建立新旧账户的关联：dMSA 的 `msDS-DelegatedMSAState` 设为 `1`，并通过 `msDS-ManagedAccountPrecededByLink` 指向被替换的旧服务账户；旧账户的 `msDS-SupersededServiceAccountState` 设为 `1`，并通过 `msDS-SupersededManagedAccountLink` 指向 dMSA。迁移流程还会为旧服务账户授予读取 dMSA 相关属性及更新 dMSA 的 `msDS-GroupMSAMembership` 所需的权限。该属性是保存授权安全描述符的单值属性，不是普通的 `member` 链接；它定义哪些主体可以检索 dMSA 的秘密。随后，原服务账户在后续登录和 TGT 更新过程中会帮助 dMSA 识别实际运行服务的机器身份，并把相应计算机主体加入该安全描述符允许的检索范围。不要手动伪造这些链接或状态属性来代替迁移 cmdlet；这些属性也应纳入 dMSA 权限审计。
 
 > **Schema 名称核对**：Windows Server 2025 的 Schema 更新定义了旧服务账户状态属性 `msDS-SupersededServiceAccountState`，以及旧账户指向 dMSA 的链接属性 `msDS-SupersededManagedAccountLink`。微软 dMSA 概述页面在 `Start-ADServiceAccountMigration` 的步骤说明中分别写成 `msDS-SupersededAccountState` 和 `msDS-SupersededManagedServiceAccountLink`，与 Schema 中的 LDAP Display Name 不一致；查询目录对象和审计属性时，应以 Schema 定义的名称为准。两个链接的反向属性 `msDS-ManagedAccountPrecededByLinkBL` 与 `msDS-SupersededManagedAccountLinkBL` 由 Active Directory 维护，不应手动写入。参见 [Microsoft：Schema updates in Windows Server](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/schema-updates)、[MS-ADA2：msDS-SupersededServiceAccountState](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-ada2/188941fa-3e05-4d4e-89e7-bb70ad67a737)。
 
