@@ -12,7 +12,7 @@ All three Challenges reuse this one image and one target instance. They have sep
 | Hidden Credentials | MariaDB FILE / LOAD_FILE, config disclosure, credential reuse and SSH | /home/uhc/user.txt |
 | Firewall Header | HTTP Header command injection and sudo privilege boundary | /root/root.txt |
 
-The first Challenge's qualifier is also the intended admission token for the later SSH and firewall stages. The second and third Challenges can each be attempted against a fresh instance without requiring a second target image.
+The qualifier is an intermediate requirement in the real application path to the SSH and firewall stages. Each focused Challenge starts from the target's initial state and independently repeats the necessary SQL injection and firewall-admission steps; none requires a previously completed Challenge or an inherited session.
 
 ## Intended discovery path
 
