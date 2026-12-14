@@ -98,3 +98,17 @@ Client ID、回调 URI 和退出回调 URI固定在服务端配置，不开放�
 ## 验收状态
 
 本目录当前是第一轮可运行实现，不宣称已通过完整 OIDC 互操作或生产安全验收。必须完成 Adapter 原子消费测试、授权码重放负向测试、浏览器 SSO、错误 Issuer/Audience/Nonce/PKCE/Redirect URI 测试后，才能进入下一阶段。
+
+## CI 验收覆盖
+
+Campus IDP CI 当前覆盖：
+
+- SQLite Adapter 的持久化、原子消费、重放拒绝和 Grant 撤销；
+- 异步 scrypt 密码哈希与错误密码验证；
+- 启动真实 HTTP Provider，完成 Authorization Code + PKCE 登录与授权确认；
+- Token Endpoint 兑换、ID Token 核心声明、UserInfo Subject 一致性；
+- 授权码重复兑换拒绝；
+- IDP 重启后签名 JWKS 的 `kid` 保持不变；
+- Docker 镜像构建。
+
+这属于服务端 HTTP 集成测试，不等于真实浏览器的跨 Origin Cookie 验收，也不等于 PHP / Node.js / Python RP 已全部互操作。
