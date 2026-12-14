@@ -144,7 +144,6 @@ export const provider = new Provider(issuer, {
     rpInitiatedLogout: { enabled: true },
   },
   cookies: {
-    keys: cookieKeys,
     short: {
       secure: cookieSecure,
       httpOnly: true,
@@ -172,6 +171,8 @@ export const provider = new Provider(issuer, {
     AccessToken: 60 * 60,
   },
 });
+
+provider.keys = cookieKeys;
 
 if (process.env.TRUST_PROXY === 'true') {
   provider.proxy = true;
