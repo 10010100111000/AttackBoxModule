@@ -56,6 +56,7 @@ jobs:
           writeup_path = root / "challenges/camera-database/writeup.md"
           assert challenge_path.is_file(), "Camera Database Challenge is missing"
           assert writeup_path.is_file(), "Camera Database Challenge Writeup is missing"
+          writeup = writeup_path.read_text(encoding="utf-8")
 
           challenge = challenge_path.read_text(encoding="utf-8")
           quiz_blocks = re.findall(r"(?ms)^~~~quiz\s*\n(.*?)^~~~\s*$", challenge)
@@ -69,6 +70,8 @@ jobs:
           assert flag_answers == [flag], "Flag Quiz answer does not match the baked Root Flag"
           assert len(flag_blocks) == 1, "expected exactly one Flag Quiz"
           assert len(question_blocks) >= 5, "expected guided Question checkpoints for beginners"
+          assert "http://<靶机IP>:3305/zm/" in challenge, "Web Challenge must provide the ZoneMinder entry directly"
+          assert "nmap" not in writeup.lower(), "Web Challenge walkthrough must not require port scanning"
           for index, block in enumerate(question_blocks, start=1):
               assert re.search(r"(?m)^prompt:\s*\|$", block), f"Question {index} has no prompt"
               assert re.search(r'(?m)^answer: ".+"$', block), f"Question {index} has no answer"
