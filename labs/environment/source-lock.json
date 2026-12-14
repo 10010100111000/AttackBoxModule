@@ -180,7 +180,7 @@
   ],
   "runtime": {
     "image_size_bytes": 212852988,
-    "image_size_mib": 203.00,
+    "image_size_mib": 202.99,
     "e2e_target_memory": "65.46 MiB / 768 MiB; pids=66",
     "ci_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46687775032"
   },
