@@ -14,8 +14,8 @@ LAB = ROOT / "labs/chemistry"
 FLAGS = LAB / "flags"
 MANIFESTS = FLAGS / "releases"
 CHALLENGES = {
-    "user": ROOT / "challenges/chemistry-web/CIF Analyzer.md",
-    "root": ROOT / "challenges/chemistry-linux/Monitoring Dashboard.md",
+    "web": ROOT / "challenges/chemistry-web/CIF Analyzer.md",
+    "user_root": ROOT / "challenges/chemistry-linux/Monitoring Dashboard.md",
 }
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
@@ -51,19 +51,20 @@ def main() -> None:
         values = manifest.get("flags", {})
         if manifest.get("lab") != "chemistry" or manifest.get("version") != args.version:
             raise SystemExit("Chemistry release manifest Lab/version mismatch")
-        if set(values) != {"user", "root"} or any(not isinstance(values[k], str) or not FLAG_RE.fullmatch(values[k]) for k in ("user", "root")):
-            raise SystemExit("Chemistry manifest must contain two valid Flags")
-        if len(set(values.values())) != 2:
+        if set(values) != {"web", "user", "root"} or any(not isinstance(values[k], str) or not FLAG_RE.fullmatch(values[k]) for k in ("web", "user", "root")):
+            raise SystemExit("Chemistry manifest must contain three valid Flags")
+        if len(set(values.values())) != 3:
             raise SystemExit("Chemistry release Flags must be distinct")
         action = "reused"
     else:
-        values = {"user": new_flag(), "root": new_flag()}
+        values = {"web": new_flag(), "user": new_flag(), "root": new_flag()}
         manifest = {
             "lab": "chemistry",
             "version": args.version,
             "format": "TTP{16-lowercase-base32}",
             "flags": values,
             "locations": {
+                "web": "/home/app/web.txt",
                 "user": "/home/rosa/user.txt",
                 "root": "/root/root.txt"
             },
@@ -74,10 +75,10 @@ def main() -> None:
 
     for name, value in values.items():
         (FLAGS / f"{name}.txt").write_text(value + "\n", encoding="utf-8")
-    sync_answers(CHALLENGES["user"], [values["user"]])
-    sync_answers(CHALLENGES["root"], [values["user"], values["root"]])
+    sync_answers(CHALLENGES["web"], [values["web"]])
+    sync_answers(CHALLENGES["user_root"], [values["user"], values["root"]])
 
-    print(f"Chemistry release {args.version}: {action}; two image goals and Challenge answers synchronized.")
+    print(f"Chemistry release {args.version}: {action}; three image goals and Challenge answers synchronized.")
     print("Flag values are intentionally not printed.")
 
 
