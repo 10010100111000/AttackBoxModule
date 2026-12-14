@@ -208,3 +208,19 @@ flowchart TB
 - 不提前部署 Python 图书馆、OA、论坛；
 - 不引入真实支付、短信、学校账号或个人身份数据；
 - 不创建 PR、不合并 main。
+
+## 13. 第一只 PHP RP 的实现状态
+
+已新增 `labs/campus-hub/php-rp/`，作为独立 PHP 8.3 OIDC Relying Party 样例：
+
+- 使用 `hvatum/oauth2-openid-connect-client@0.6.0`；
+- 从 Issuer Discovery 获取 Authorization、Token、UserInfo、JWKS 和 End Session 端点；
+- 由客户端库处理 PKCE、Nonce、ID Token 签名/Issuer/Audience 验证；
+- RP 自己验证 State，并在 Token 兑换时传入授权响应的 `iss`；
+- PHP 使用独立 Host-only Session Cookie，登录成功后轮换 Session ID；
+- 仅在服务端 Session 中短期保存 ID Token，以便发起 RP-Initiated Logout；
+- 当前只展示认证身份，不包含教务业务，也不从 IDP 读取角色权限。
+
+本地联调使用 `labs/campus-hub/compose.yaml` 同时启动 IDP 和 PHP RP。Docker 网络将 `id.campus.test` 解析到 IDP 容器；宿主浏览器通过 hosts 文件将相同名称解析到本机端口映射。这样浏览器看到的 Issuer 与容器内 Token 请求使用相同 URL，不需要改写 Issuer 或回调地址。
+
+此 PHP RP 目前仍需 CI Composer 依赖解析、真实浏览器联调和负向授权测试；不得将静态页面或单元测试等同于跨 Origin SSO 已完整验收。
