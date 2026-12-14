@@ -8,6 +8,7 @@ on:
       - "labs/strutted/**"
       - "challenges/strutted-web/**"
       - "challenges/strutted-user/**"
+      - "challenges/strutted-user/**"
       - "challenges/strutted-linux/**"
       - "scripts/generate_strutted_release.py"
       - ".github/workflows/strutted-lab.yml"
@@ -15,6 +16,7 @@ on:
     paths:
       - "labs/strutted/**"
       - "challenges/strutted-web/**"
+      - "challenges/strutted-user/**"
       - "challenges/strutted-linux/**"
       - "scripts/generate_strutted_release.py"
       - ".github/workflows/strutted-lab.yml"
@@ -33,7 +35,7 @@ jobs:
       - name: Verify immutable release and Quiz answers
         run: |
           python3 scripts/generate_strutted_release.py --version 1.0.0 --check
-          git diff --exit-code -- labs/strutted/flags challenges/strutted-web challenges/strutted-linux
+          git diff --exit-code -- labs/strutted/flags challenges/strutted-web challenges/strutted-user challenges/strutted-linux
       - name: Build target image
         run: docker build --pull -t strutted:ci ./labs/strutted
       - name: Start one target container
