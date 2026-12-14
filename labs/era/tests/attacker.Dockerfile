@@ -1,7 +1,7 @@
 FROM debian:12-slim
 ARG DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    python3 john gcc binutils curl ca-certificates && \
+    python3 john gcc libc6-dev binutils curl ca-certificates && \
     rm -rf /var/lib/apt/lists/*
 WORKDIR /work
 COPY tests/player-chain-e2e.py /work/player-chain-e2e.py
