@@ -7,11 +7,9 @@ level: medium
 lab: previous
 ---
 
-The PreviousJS service is maintained on a Linux host. Continue from the public application and determine whether the available application artifacts reveal a credential that is also valid for the host.
+The PreviousJS service is maintained on a Linux host. Start from the assigned target's initial state, independently discover its exposed services and public application, then determine whether the application artifacts reveal a credential that is also valid for the host.
 
-Submit the verification value belonging to the ordinary Linux account.
-
-**Access:** HTTP and SSH on the target. Add the hostname previous.test to your hosts file, pointing it to the target IP.
+Submit the verification value belonging to the ordinary Linux account. The Challenge does not provide hostnames, port inventory or service details.
 
 ~~~quiz
 title: 获取 Linux 普通用户的 Flag
