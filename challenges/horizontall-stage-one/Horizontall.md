@@ -12,6 +12,8 @@ lab: horizontall
 
 Horizontall 的运维团队委托你检查其公开服务。评估范围仅限提供的目标实例。请从公开业务入口开始，记录外部可访问的功能，并验证管理功能的身份边界。
 
+**访问入口：** `http://<靶机IP>/`。
+
 ~~~quiz
 title: 评价数据的来源
 kind: question
