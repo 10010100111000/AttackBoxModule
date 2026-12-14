@@ -1,0 +1,556 @@
+# main 靶机与 Challenge 上线质量审查清单
+
+- 审查基线：`edd5a635170ee57c98651cf8a2e069b27396d355`
+- 审查分支：`audit/main-labs-challenge-quality-20261214`
+- 范围：仅审查从 main 创建的本分支所承载的既有靶机和玩家 Challenge；不审查新靶机 PR，不以 Writeup 整理作为目标。
+- 最终目标：确认每道 Challenge 的正文、Quiz、Hint、入口与实际靶机实现一致；结合公开 Writeup 校验真实利用路径；确认 E2E 能完成完整玩家利用流程。
+- 处理原则：只修复确认的问题；不重复此前已经完成且仍然有效的审查；每项结论记录证据、文件路径、提交 SHA 和测试结果。
+
+## 审查状态定义
+
+- [ ] 未审查
+- [~] 已检查，存在问题待修复
+- [x] 已审查通过（必须附证据）
+- [!] 阻断上线（必须记录原因和复验要求）
+- [N/A] 不适用（说明原因）
+
+## 每道 Challenge 必须完成的核对
+
+1. **正文与真实实现**：背景、任务目标、技术组件、身份/权限边界、Flag 所在位置均与 Docker 实际服务和代码一致；没有虚构服务、凭据、路径或前置条件。
+2. **Quiz 正确性**：题目问的确实是学员可通过该靶机利用路径观察到的事实；答案与当前 Flag Manifest、运行时 Flag、实际数据一致；没有错 Flag、错阶段、静态猜答案或无法从目标取得的答案。
+3. **Hint 引导性**：提示指向真实可观察的枚举/业务/配置/权限线索；不误导、不跳步、不泄露完整利用步骤；没有把猜测当事实。
+4. **Web 题入口**：逐题确认正文给出的协议、IP/域名、端口、路径与容器监听、端口映射、反向代理、Host 路由一致。单站点 Web 默认检查 IP:映射端口是否可直接访问；只有应用确实依赖虚拟主机/Host 路由时才要求 hosts，不能机械添加或删除域名。
+5. **独立起步**：每道题从全新靶机状态开始，不依赖其他 Challenge 已取得的 Flag、会话、数据库改动或容器状态；如同一题本身设计为渐进阶段，必须明确其阶段边界并验证。
+6. **公开 Writeup 交叉验证**：查找原始靶机/漏洞组件的可信公开 Writeup（优先作者原文、HTB/OffSec/VulnHub 原始资料及可信社区资料）；按其真实利用顺序对照当前 Docker 实现。Writeup 是审查证据，不是平台交付内容，不新增、不维护、不要求保留 Writeup。
+7. **E2E 完整性**：测试从玩家可见入口开始，执行真实 HTTP/服务交互、身份获取、漏洞利用、权限转换和 Flag 获取；逐阶段断言 Flag。不得只检查文件存在、直接读取容器内 Flag、直接改数据库/注入状态、调用内部函数代替玩家利用，或仅做健康检查就宣称完整链路通过。
+8. **复现与重置**：确认 E2E 使用全新容器/数据卷或明确重置；多次运行结果稳定；重启持久化测试与全新实例测试分开。
+9. **最终结论**：每道 Challenge 单独给出 PASS / FIX / BLOCK / N/A，记录公开 Writeup URL、实现证据、入口验证、Quiz/Hint 结论、E2E 运行链接及 SHA。
+
+## 总体靶机清单
+
+共发现 74 个 labs 目录、74 个顶层可发布 Dockerfile。逐台审查其运行实现与 Challenge 映射。
+
+- [ ] `alert` — `labs/alert/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `artificial` — `labs/artificial/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `base` — `labs/base/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `bashed` — `labs/bashed/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `bike` — `labs/bike/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `boardlight` — `labs/boardlight/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `bountyhunter` — `labs/bountyhunter/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `cap` — `labs/cap/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `caption` — `labs/caption/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `cat` — `labs/cat/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `chemistry` — `labs/chemistry/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `code` — `labs/code/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `codeparttwo` — `labs/codeparttwo/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `codify` — `labs/codify/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `conversor` — `labs/conversor/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `cronos` — `labs/cronos/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `crossfit` — `labs/crossfit/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `cursed-stale-policy` — `labs/cursed-stale-policy/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `delivery` — `labs/delivery/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `devvortex` — `labs/devvortex/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `django-debug-xss` — `labs/django-debug-xss/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `dog` — `labs/dog/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `down` — `labs/down/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `editorial` — `labs/editorial/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `environment` — `labs/environment/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `era` — `labs/era/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `expressway` — `labs/expressway/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `facts` — `labs/facts/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `forge` — `labs/forge/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `forgot` — `labs/forgot/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `funnel` — `labs/funnel/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `gavel` — `labs/gavel/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `goodgames` — `labs/goodgames/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `guardian` — `labs/guardian/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `hacknet` — `labs/hacknet/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `health` — `labs/health/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `horizontall` — `labs/horizontall/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `htb-headless` — `labs/htb-headless/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `imagery` — `labs/imagery/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `inject` — `labs/inject/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `intense` — `labs/intense/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `ledger` — `labs/ledger/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `nibbles` — `labs/nibbles/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `nocturnal` — `labs/nocturnal/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `nodeblog` — `labs/nodeblog/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `oouch` — `labs/oouch/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `openadmin` — `labs/openadmin/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `outbound` — `labs/outbound/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `overgraph` — `labs/overgraph/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `pebbles` — `labs/pebbles/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `perfection` — `labs/perfection/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `photobomb` — `labs/photobomb/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `pollution` — `labs/pollution/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `precious` — `labs/precious/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `previous` — `labs/previous/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `previse` — `labs/previse/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `principal` — `labs/principal/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `race` — `labs/race/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `sau` — `labs/sau/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `shared` — `labs/shared/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `shocker` — `labs/shocker/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `soccer` — `labs/soccer/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `soulmate` — `labs/soulmate/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `strutted` — `labs/strutted/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `titanic` — `labs/titanic/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `trick` — `labs/trick/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `underpass` — `labs/underpass/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `union` — `labs/union/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `usage` — `labs/usage/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `validation` — `labs/validation/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `variatype` — `labs/variatype/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `wondercms-xss` — `labs/wondercms-xss/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `yummy` — `labs/yummy/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [ ] `zipping` — `labs/zipping/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+
+## Challenge 文件清单
+
+当前发现 194 份非 Writeup、非 README 的 Markdown 候选 Challenge 文件。逐份核验正文与 Quiz；先确认 front matter 的 `lab:` 映射，再关联相应 Docker 实现。
+
+### 09-intense
+- [ ] `challenges/09-intense/Intense.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### 10-validation
+- [ ] `challenges/10-validation/Validation.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### 11-usage
+- [ ] `challenges/11-usage/blind-recovery.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### 12-union-qualifier
+- [ ] `challenges/12-union-qualifier/uhc-qualifier.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### alert
+- [ ] `challenges/alert/Blind-Review.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### artificial
+- [ ] `challenges/artificial/Artificial.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### artificial-web
+- [ ] `challenges/artificial-web/Artificial Web.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### base
+- [ ] `challenges/base/Base.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### base-web
+- [ ] `challenges/base-web/Base Web.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### bashed
+- [ ] `challenges/bashed/Bashed.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### bashed-phpbash-webshell
+- [ ] `challenges/bashed-phpbash-webshell/phpbash-webshell.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### bashed-root-cron
+- [ ] `challenges/bashed-root-cron/root-cron.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### bike
+- [ ] `challenges/bike/Bike.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### boardlight
+- [ ] `challenges/boardlight/BoardLight.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### boardlight-web
+- [ ] `challenges/boardlight-web/BoardLight Web.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### bountyhunter
+- [ ] `challenges/bountyhunter/BountyHunter.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### bountyhunter-skytrain-eval
+- [ ] `challenges/bountyhunter-skytrain-eval/skytrain-eval.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### bountyhunter-xml-external-entity
+- [ ] `challenges/bountyhunter-xml-external-entity/xml-external-entity.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### camera-database
+- [ ] `challenges/camera-database/Camera Database.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### cap-packet-drop
+- [ ] `challenges/cap-packet-drop/Packet-Drop.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### cap-setuid
+- [ ] `challenges/cap-setuid/Setuid-Surprise.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### caption-cache-poisoning
+- [ ] `challenges/caption-cache-poisoning/Firewall Review.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### caption-file-traversal
+- [ ] `challenges/caption-file-traversal/Internal File Service.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### caption-h2c-tunnel
+- [ ] `challenges/caption-h2c-tunnel/H2C Tunnel.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### caption-thrift-command-injection
+- [ ] `challenges/caption-thrift-command-injection/Log Processing Service.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### cat-complete
+- [ ] `challenges/cat-complete/Cat.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### cat-contest
+- [ ] `challenges/cat-contest/Cat Contest.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### chemistry-linux
+- [ ] `challenges/chemistry-linux/Monitoring Dashboard.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### chemistry-web
+- [ ] `challenges/chemistry-web/CIF Analyzer.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### code
+- [ ] `challenges/code/Code.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### code-editor
+- [ ] `challenges/code-editor/一行不差.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### code-night-shift
+- [ ] `challenges/code-night-shift/夜班守则.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### codeparttwo-root
+- [ ] `challenges/codeparttwo-root/Backup Custodian.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### codeparttwo-user
+- [ ] `challenges/codeparttwo-user/Local Account.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### codeparttwo-web
+- [ ] `challenges/codeparttwo-web/Online Runtime.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### codify-root
+- [ ] `challenges/codify-root/备份任务.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### codify-web
+- [ ] `challenges/codify-web/在线代码实验.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### conversor
+- [ ] `challenges/conversor/Conversor Web.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### conversor-access
+- [ ] `challenges/conversor-access/Conversor Access.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### conversor-root-access
+- [ ] `challenges/conversor-root-access/Root Access.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### cronos
+- [ ] `challenges/cronos/Cronos.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### cronos-admin-access
+- [ ] `challenges/cronos-admin-access/admin-access.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### cronos-cron-audit
+- [ ] `challenges/cronos-cron-audit/cron-audit.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### cronos-dns-discovery
+- [ ] `challenges/cronos-dns-discovery/dns-discovery.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### cronos-net-tool
+- [ ] `challenges/cronos-net-tool/net-tool.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### crossfit-root
+- [ ] `challenges/crossfit-root/Archive Duty.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### crossfit-user
+- [ ] `challenges/crossfit-user/Shift Supervisor.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### crossfit-web
+- [ ] `challenges/crossfit-web/IronPulse Web.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### cursed-stale-policy
+- [ ] `challenges/cursed-stale-policy/cursed-stale-policy.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### delivery-identity
+- [ ] `challenges/delivery-identity/Email Identity.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### delivery-root
+- [ ] `challenges/delivery-root/Root Access.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### delivery-user
+- [ ] `challenges/delivery-user/SSH Foothold.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### devvortex
+- [ ] `challenges/devvortex/Devvortex.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### dog
+- [ ] `challenges/dog/Dog.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### dog-blog-access
+- [ ] `challenges/dog-blog-access/blog-access.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### dog-site-maintenance
+- [ ] `challenges/dog-site-maintenance/site-maintenance.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### down
+- [ ] `challenges/down/Down.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### down-source-review
+- [ ] `challenges/down-source-review/source-review.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### down-ssh-credential
+- [ ] `challenges/down-ssh-credential/ssh-credential.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### down-tcp-shell
+- [ ] `challenges/down-tcp-shell/tcp-shell.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### down-vault-recovery
+- [ ] `challenges/down-vault-recovery/vault-recovery.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### editorial
+- [ ] `challenges/editorial/editorial.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### environment
+- [ ] `challenges/environment/Environment.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### environment-web
+- [ ] `challenges/environment-web/Environment Web.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### era
+- [ ] `challenges/era/Era.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### era-archive
+- [ ] `challenges/era-archive/Archive Access.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### era-ftp
+- [ ] `challenges/era-ftp/Credential Discovery.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### era-identity
+- [ ] `challenges/era-identity/Identity Recovery.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### era-signer
+- [ ] `challenges/era-signer/Signature Audit.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### era-user
+- [ ] `challenges/era-user/Local Access.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### expressway-root
+- [ ] `challenges/expressway-root/Expressway Root Access.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### expressway-user
+- [ ] `challenges/expressway-user/Expressway VPN Access.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### facts-cms
+- [ ] `challenges/facts-cms/ReadingRoom.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### facts-linux
+- [ ] `challenges/facts-linux/QuietLedger.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### facts-web
+- [ ] `challenges/facts-web/AccountReview.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### forge
+- [ ] `challenges/forge/Forge.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### forge-ftp-file-read
+- [ ] `challenges/forge-ftp-file-read/FTP File Read.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### forge-internal-portal
+- [ ] `challenges/forge-internal-portal/Internal Portal.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### forge-remote-manage
+- [ ] `challenges/forge-remote-manage/Remote Manage.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### forge-ssh-foothold
+- [ ] `challenges/forge-ssh-foothold/SSH Foothold.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### forgot-root
+- [ ] `challenges/forgot-root/System Review.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### forgot-web
+- [ ] `challenges/forgot-web/Helpdesk Review.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### from-mikey-to-root
+- [ ] `challenges/from-mikey-to-root/From Mikey to Root.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### funnel
+- [ ] `challenges/funnel/Funnel.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### gavel-complete
+- [ ] `challenges/gavel-complete/Gavel-Complete.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### gavel-pdo
+- [ ] `challenges/gavel-pdo/Gavel-Sort-Order.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### gavel-runkit
+- [ ] `challenges/gavel-runkit/Gavel-Rules.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### gavel-user
+- [ ] `challenges/gavel-user/Gavel-User.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### goodgames
+- [ ] `challenges/goodgames/GoodGames.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### guardian
+- [ ] `challenges/guardian/Guardian University.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### hacknet-social
+- [ ] `challenges/hacknet-social/HackNet Social.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### hacknet-web
+- [ ] `challenges/hacknet-web/Community Portal.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### harbor-registry
+- [ ] `challenges/harbor-registry/Harbor-Lights.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### headless
+- [ ] `challenges/headless/Headless.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### health-root
+- [ ] `challenges/health-root/Root Access.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### health-user
+- [ ] `challenges/health-user/SSH Access.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### health-web
+- [ ] `challenges/health-web/HTTP Monitoring.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### horizontall-stage-one
+- [ ] `challenges/horizontall-stage-one/Horizontall.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### horizontall-stage-two
+- [ ] `challenges/horizontall-stage-two/Follow-up Assessment.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### htb-headless-report-review
+- [ ] `challenges/htb-headless-report-review/Report Review.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### htb-headless-syscheck
+- [ ] `challenges/htb-headless-syscheck/Syscheck.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### imagery-linux
+- [ ] `challenges/imagery-linux/Charcol Backup Suite.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### imagery-web
+- [ ] `challenges/imagery-web/Image Gallery.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### inject-spring-function
+- [ ] `challenges/inject-spring-function/Cloud Storage RCE.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### ledger-invoice-archive
+- [ ] `challenges/ledger-invoice-archive/Invoice-Archive.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### ledger-office-directory
+- [ ] `challenges/ledger-office-directory/Office-Directory.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### ledger-stock-transfer
+- [ ] `challenges/ledger-stock-transfer/Stock-Transfer.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### nibbles
+- [ ] `challenges/nibbles/Nibbles.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### nibbles-my-image-upload
+- [ ] `challenges/nibbles-my-image-upload/my-image-upload.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### nibbles-sudo-monitor
+- [ ] `challenges/nibbles-sudo-monitor/sudo-monitor.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### nocturnal-backup
+- [ ] `challenges/nocturnal-backup/Nocturnal Backup.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### nocturnal-file-access
+- [ ] `challenges/nocturnal-file-access/Nocturnal File Access.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### nocturnal-ispconfig
+- [ ] `challenges/nocturnal-ispconfig/Nocturnal ISPConfig.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### nocturnal-ssh
+- [ ] `challenges/nocturnal-ssh/Nocturnal SSH.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### nodeblog-complete
+- [ ] `challenges/nodeblog-complete/Ghost Session.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### nodeblog-nosql
+- [ ] `challenges/nodeblog-nosql/Backstage Pass.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### nodeblog-xxe
+- [ ] `challenges/nodeblog-xxe/Paper Trail.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### oouch-root
+- [ ] `challenges/oouch-root/Oouch Root.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### oouch-user
+- [ ] `challenges/oouch-user/Oouch User.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### oouch-web
+- [ ] `challenges/oouch-web/Oouch Web.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### openadmin
+- [ ] `challenges/openadmin/OpenAdmin.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### openadmin-nano-sudo
+- [ ] `challenges/openadmin-nano-sudo/nano-sudo.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### openadmin-ona-xajax-rce
+- [ ] `challenges/openadmin-ona-xajax-rce/ona-xajax-rce.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### outbound-mail
+- [ ] `challenges/outbound-mail/Outbound Mailbox.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### outbound-root
+- [ ] `challenges/outbound-root/Outbound Root.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### outbound-user
+- [ ] `challenges/outbound-user/Outbound SSH.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### outbound-web
+- [ ] `challenges/outbound-web/Outbound Webmail.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### overgraph-account
+- [ ] `challenges/overgraph-account/Account Registration.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### overgraph-media-processing
+- [ ] `challenges/overgraph-media-processing/Media Processing.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### overgraph-operations-review
+- [ ] `challenges/overgraph-operations-review/Operations Review.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### overgraph-system-integrity
+- [ ] `challenges/overgraph-system-integrity/System Integrity.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### perfection-linux
+- [ ] `challenges/perfection-linux/From Susan to Root.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### perfection-web
+- [ ] `challenges/perfection-web/Weighted Grades.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### photobomb
+- [ ] `challenges/photobomb/Photobomb.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### photobomb-image-conversion
+- [ ] `challenges/photobomb-image-conversion/image-conversion.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### photobomb-path-hijack
+- [ ] `challenges/photobomb-path-hijack/path-hijack.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### pollution
+- [ ] `challenges/pollution/集成平台事故复盘.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### pollution-user
+- [ ] `challenges/pollution-user/开发平台值班.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### pollution-web
+- [ ] `challenges/pollution-web/员工权限复核.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### precious
+- [ ] `challenges/precious/Precious.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### previous-docs-access
+- [ ] `challenges/previous-docs-access/Docs.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### previous-file-read
+- [ ] `challenges/previous-file-read/Download.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### previous-integrated
+- [ ] `challenges/previous-integrated/Previous.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### previous-linux-foothold
+- [ ] `challenges/previous-linux-foothold/SSH.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### previous-linux-root
+- [ ] `challenges/previous-linux-root/Terraform.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### previse-root
+- [ ] `challenges/previse-root/Previse Root.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### previse-user
+- [ ] `challenges/previse-user/Previse User.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### previse-web
+- [ ] `challenges/previse-web/Previse Web.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### principal-jwt-auth
+- [ ] `challenges/principal-jwt-auth/AccessReview.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### principal-ssh-ca-root
+- [ ] `challenges/principal-ssh-ca-root/AfterHours.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### principal-ssh-foothold
+- [ ] `challenges/principal-ssh-foothold/ServiceWindow.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### race
+- [ ] `challenges/race/Race.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### race-web
+- [ ] `challenges/race-web/Race Web.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### sau-user-foothold
+- [ ] `challenges/sau-user-foothold/Sau User Foothold.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### shared
+- [ ] `challenges/shared/Shared.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### shared-cookie
+- [ ] `challenges/shared-cookie/Checkout Cookie Injection.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### shared-ipython
+- [ ] `challenges/shared-ipython/IPython Scheduled Startup.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### shared-redis
+- [ ] `challenges/shared-redis/Redis Lua Sandbox Escape.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### shocker
+- [ ] `challenges/shocker/Shocker.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### shocker-cgi-shellshock
+- [ ] `challenges/shocker-cgi-shellshock/Uptime Monitor.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### shocker-sudo-perl
+- [ ] `challenges/shocker-sudo-perl/Maintenance Audit.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### soccer
+- [ ] `challenges/soccer/Soccer.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### soulmate
+- [ ] `challenges/soulmate/Soulmate.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### soulmate-crushftp-admin-access
+- [ ] `challenges/soulmate-crushftp-admin-access/CrushFTP Admin Access.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### soulmate-erlang-credentials
+- [ ] `challenges/soulmate-erlang-credentials/Erlang Credentials.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### soulmate-erlang-ssh
+- [ ] `challenges/soulmate-erlang-ssh/Erlang SSH.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### soulmate-php-webshell-upload
+- [ ] `challenges/soulmate-php-webshell-upload/PHP Webshell Upload.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### soulmate-ssh-foothold
+- [ ] `challenges/soulmate-ssh-foothold/SSH Foothold.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### strutted-linux
+- [ ] `challenges/strutted-linux/Strutted Linux.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### strutted-web
+- [ ] `challenges/strutted-web/Strutted Web.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### titanic-booking
+- [ ] `challenges/titanic-booking/PassengerManifest.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### titanic-engineering
+- [ ] `challenges/titanic-engineering/PrivateLedger.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### titanic-linux
+- [ ] `challenges/titanic-linux/LastDeparture.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### titanic-web
+- [ ] `challenges/titanic-web/DeveloperAccount.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### trick-file-disclosure
+- [ ] `challenges/trick-file-disclosure/File Disclosure.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### trick-marketing-access
+- [ ] `challenges/trick-marketing-access/Marketing Access.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### trick-payroll-records
+- [ ] `challenges/trick-payroll-records/Payroll Records.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### trick-service-recovery
+- [ ] `challenges/trick-service-recovery/Service Recovery.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### underpass
+- [ ] `challenges/underpass/Underpass.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### underpass-mosh
+- [ ] `challenges/underpass-mosh/mosh.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### underpass-snmp
+- [ ] `challenges/underpass-snmp/snmp.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### union
+- [ ] `challenges/union/http-header-firewall.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### union-ssh-credential-reuse
+- [ ] `challenges/union-ssh-credential-reuse/ssh-credential-reuse.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### usage
+- [ ] `challenges/usage/Usage.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### usage-7za-listfile
+- [ ] `challenges/usage-7za-listfile/7za-listfile.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### usage-admin-avatar-upload
+- [ ] `challenges/usage-admin-avatar-upload/admin-avatar-upload.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### variatype
+- [ ] `challenges/variatype/VariaType.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### variatype-web
+- [ ] `challenges/variatype-web/字体交付.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### wondercms-review
+- [ ] `challenges/wondercms-review/Sea-Glass.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### yummy
+- [ ] `challenges/yummy/Yummy.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### yummy-web
+- [ ] `challenges/yummy-web/Yummy Web.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### zipping-archive-exposure
+- [ ] `challenges/zipping-archive-exposure/Archive Exposure.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### zipping-broken-query
+- [ ] `challenges/zipping-broken-query/Broken Query.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+### zipping-file-to-execution
+- [ ] `challenges/zipping-file-to-execution/File to Execution.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+
+## E2E 总体验收清单
+
+- [ ] 为每台靶机确认当前 main 是否有真实玩家路径 E2E；没有则标记缺失，不得用镜像构建或 healthcheck 代替。
+- [ ] 对每个 Challenge 映射其应覆盖的攻击阶段和 Flag；确认 E2E 不跳过任何阶段。
+- [ ] 检查 E2E 是否直接从容器读取 Flag 或操作内部数据库；如有，区分为 fixture/完整性测试，不能计为玩家路径 E2E。
+- [ ] 检查测试是否验证了 Web 题正文入口（IP/域名/端口/路径），并按真实 Host 路由访问。
+- [ ] 检查测试是否在独立新实例上执行，是否存在跨题共享状态造成假阳性。
+- [ ] 对失败或缺失项修复后，在本分支最新提交上重新运行完整相关工作流。
+
+## 阻断上线的情况
+
+- Quiz 答案与运行时 Flag 不一致，或玩家按题面无法取得答案。
+- 正文入口不可达、端口错误、域名/hosts 要求与实际服务路由矛盾。
+- Hint 将学员引向错误漏洞或不存在的配置/账户/路径。
+- Challenge 依赖另一题的完成状态，但正文未说明且无法独立起步。
+- 公开 Writeup 的关键利用前提在 Docker 实现中不存在，导致攻击链无法成立。
+- E2E 仅检查内部文件/数据库/Flag，未执行实际利用流程，却被标记为完整 E2E。
+- 真实漏洞被伪造接口或模拟逻辑替代，或 Flag 可绕过预期路径直接读取。
+
+## 审查记录
+
+每次审查按以下格式追加记录：
+
+```text
+Lab / Challenge:
+当前分支 HEAD:
+公开 Writeup（URL + 作者/来源）:
+正文问题:
+Quiz 问题（题目 / 当前答案 / 正确答案 / 依据）:
+Hint 问题:
+入口验证（协议 / 主机 / 端口 / 路径 / Host）:
+Docker 实现证据（文件与行号）:
+E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
+判定: PASS | FIX | BLOCK | N/A
+修复提交:
+复验结果:
+```
+
+## 完成条件
+
+- [ ] 所有 74 个顶层靶机目录已完成审查或有明确 N/A 原因。
+- [ ] 所有候选 Challenge 文件均已完成审查或有明确 N/A 原因。
+- [ ] 每个 Web Challenge 的入口均已与容器端口和 Host 路由核对。
+- [ ] 每道 Quiz 的答案和引导均已与实现、Flag 和公开利用路径核对。
+- [ ] 每条标记为完整的 E2E 均确实从玩家入口执行到预期 Flag；缺失项已补齐或列为上线阻断。
+- [ ] 所有修复在本分支最新 HEAD 复验通过。
+- [ ] 删除本清单和 AI 提示词文件。
+- [ ] 最后一次检查分支只包含应进入 main 的靶机/Challenge 修复，不包含审查辅助文件。
+- [ ] 通过 PR 合并到 main；合并后确认 main CI 与镜像发布结果。
+
+## 不在本轮范围
+
+- 不新增或润色 Writeup；不因缺少 Writeup 阻止上线。
+- 不审查新靶机 PR，不把 PR 里尚未进入 main 的实现当作上线内容。
+- 不为了形式重复已经有明确证据且代码未变化的历史审查；若实现或题面自上次审查后变化，则必须重新核对。
+- 不进行无关重构、UI 改版或大范围架构调整。
