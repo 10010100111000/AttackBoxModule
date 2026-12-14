@@ -64,7 +64,7 @@
 - [~] `down` — 已补五份 Challenge 的 HTTP IP:80 入口，并将 Credential Recovery/Privilege Audit 改为从全新实例独立开始；真实 curl file://、netcat 参数注入、PSWM、SSH、sudo 完整 E2E 已存在，待当前分支 CI 复验。
 - [ ] `editorial` — `labs/editorial/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `environment` — `labs/environment/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [!] `era` — 已核对 0xdf 原始路径与五枚 Flag；六份 Challenge 已改为 IP:80 初始入口，Root 题已移除前置依赖。现有测试仍使用预置凭据/阶段性 Flag 验收，没有从新实例连续完成备份 IDOR→凭据发现→FTP/SSH2→Root 的完整链，暂缓上线。
+- [~] `era` — 六份 Challenge 的 IP:80 入口与 Root 独立起步已修复；当前分支 Run #49241450645 的正常业务、五枚 Flag 分段验收、SSH2 preview 与 root cron 测试通过，但仍没有从全新实例连续完成备份 IDOR→凭据发现→FTP/SSH2→Root 的完整玩家链。
 - [~] `expressway` — 已对照 0xdf 原始 Writeup；User/Root 均从目标 IP 独立起步，Root 只提交 Root Flag，去除不必要 hosts 前置；完整 IKE→SSH→sudo 两条 Root 路径 E2E 历史通过，当前 Challenge 变更待共享 CI 复验。
 - [ ] `facts` — `labs/facts/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `forge` — `labs/forge/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -75,12 +75,12 @@
 - [ ] `guardian` — `labs/guardian/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `hacknet` — `labs/hacknet/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `health` — `labs/health/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [~] `horizontall` — 已新增从公开 IP:80 到 Strapi reset/RCE、SSH User、SSH 隧道和 Laravel Ignition PHAR Root 的连续玩家 E2E，并使用第二个全新靶机实例；尚未通过 audit 分支 CI，暂不放行。
+- [~] `horizontall` — 已新增从公开 IP:80 到 Strapi reset/RCE、SSH User、SSH 隧道和 Laravel Ignition PHAR Root 的连续玩家 E2E，并使用第二个全新靶机实例；首次 CI 发现 Root Challenge 已移除 User Flag 后，生成器仍期待两枚答案，已修正为 Root-only，Run #49242534793 正在复验。
 - [ ] `htb-headless` — `labs/htb-headless/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `imagery` — `labs/imagery/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `inject` — `labs/inject/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `intense` — `labs/intense/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [~] `ledger` — 正文/Quiz/Flag 与实现相符，HTTP TCP/8000 入口正确；已把 E2E 改为三个 Challenge 各用独立新卖家账户执行，但本分支 CI 尚未复验。
+- [~] `ledger` — 三道 Challenge 的正文/Quiz/Flag 与实现相符，HTTP TCP/8000 入口正确；新卖家独立 E2E 首次运行发现库存题选择了较旧 invoice ID，已改为选择最新 ID，Run #49242546982 正在复验。
 - [ ] `nibbles` — `labs/nibbles/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `nocturnal` — `labs/nocturnal/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `nodeblog` — `labs/nodeblog/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -102,10 +102,10 @@
 - [ ] `shocker` — `labs/shocker/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `soccer` — `labs/soccer/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `soulmate` — `labs/soulmate/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [~] `strutted` — 已拆为独立 Web/User/Root 三道题并新增连续玩家链 E2E；需在本分支 CI 实际执行通过后才能放行。
+- [~] `strutted` — Web/User/Root 独立题面与连续玩家链 E2E 已完成；当前分支 Run #49241469693 在 Maven Central 取依赖时遇到 HTTP 429，未进入 Docker/玩家测试；已增加 Maven 重试并重新触发 Run #49242568369。
 - [ ] `titanic` — `labs/titanic/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `trick` — `labs/trick/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [!] `underpass` — SNMP/SSH/Mosh 分阶段 Flag 测试存在，但缺初始 SNMP→daloRADIUS→凭据→SSH→Mosh Root 完整玩家链；Root Challenge 原先依赖上一题，已在本分支修复独立起步正文，完整 E2E 仍阻断上线。
+- [~] `underpass` — Root Challenge 独立起步正文已修复；当前分支 Run #49241460103 的镜像、真实 daloRADIUS、SNMP、SSH/Mosh 分段 Flag 验收通过，但仍未从全新网络入口连续完成 SNMP→daloRADIUS→凭据→SSH→Mosh Root。
 - [ ] `union` — `labs/union/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `usage` — `labs/usage/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `validation` — `labs/validation/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -598,7 +598,7 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - 实现证据：`labs/dog/Dockerfile` 固定 Backdrop 1.27.1 与 Bee 1.x-1.1.0；Apache 默认 vhost 监听 80、OpenSSH 22；`recon_stage.py` 通过 HTTP Git objects 恢复身份/凭据；`web_stage.py` 和新增 `full_chain_e2e.py` 通过原生 Backdrop Installer 上传模块，不直接写目标文件。
 - Challenge：Web/User/Root 分别只提交各自 Flag；新增 `challenges/dog-user/User Access.md`；Root 题移除“已取得普通 Linux 用户权限”前置条件；Web/User/Root 均从 IP:80 初始入口独立起步；综合 `Dog.md` 保留三 Flag 目标。生成器已映射四份 Challenge 与 immutable manifest。
 - E2E：新增 `labs/dog/tests/full_chain_e2e.py`，按公开 Git → Backdrop 登录/模块安装 → Web Flag → SSH johncusack/User Flag → sudo Bee/Root Flag 顺序执行，作为非 root 外部客户端；workflow 已安排在同一新容器的其他阶段测试前运行。原历史 Run #46993663461 仍仅证明分阶段路径；新增连续链尚未在本分支 CI 实际执行。
-- 判定：题面 / Quiz / 入口 / 独立起步 FIXED；完整玩家链 E2E 已实现，等待 CI 复验后解除上线阻断。
+- 判定：题面 / Quiz / 入口 / 独立起步 FIXED；连续玩家链首次 CI 发现调用函数名拼写错误，已修复；等待下一次 CI 复验后再决定是否解除阻断。
 
 
 ## Horizontall 审查记录（2026-12-14）
@@ -640,7 +640,7 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - 入口判断：Nginx 使用 `default_server` 和 `server_name _`，Tomcat 8080 仅 loopback；公网玩家入口应为 `http://<靶机IP>:80/`，不需要 hosts 或额外域名。
 - E2E：原 workflow 只分别验证真实 Struts JSP 上传、已知 james 密码 SSH、tcpdump helper UID 0；README 也明确没有连续玩家会话。已新增 `labs/strutted/tests/full_chain_e2e.py`，按 Web 上传 → 从 Tomcat 配置恢复密码 → SSH james/User Flag → tcpdump helper/Root Flag 连续执行，并加入 `.github/workflows/strutted-lab.yml`。当前尚未在 CI 执行，不能标记通过。
 - Flag 同步：已修改 `scripts/generate_strutted_release.py`，使 Web/User/Root 三份 Challenge 各自对应单枚 Flag；workflow 已增加新 User Challenge 的路径触发和 seed/answer diff 检查。
-- 判定：Challenge 结构和入口 FIXED；完整链 E2E 待 CI 通过，当前仍 BLOCK 上线。
+- 判定：Challenge 结构和入口 FIXED；首次 build 遇 Maven Central 429，已加重试并由 Run #49242568369 复验；完整链 E2E 尚未执行。
 
 
 ## Era 审查记录（2026-12-14）
