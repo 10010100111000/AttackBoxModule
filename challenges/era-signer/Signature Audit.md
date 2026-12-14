@@ -27,5 +27,5 @@ prompt: |
   提交主机系统管理员持有的完整 Root Flag。
 answer: "TTP{q7ffyssqih7xosbr}"
 match: trim
-hint: 比较维护功能的检查结果与其信任的内容。
+hint: 检查定时监控程序的组写权限与签名验证逻辑；确认它是否验证了可执行内容，而不只是签名身份。
 ~~~
