@@ -5315,8 +5315,8 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "12 Nov 2022",
-        "status": "e2e_passed_pending_merge",
-        "existing_lab_id": null,
+        "status": "completed",
+        "existing_lab_id": "forgot",
         "priority": "P1",
         "queue_order": null,
         "product_fit": "high",
@@ -5347,7 +5347,7 @@
           "information_disclosure.chain-credential",
           "service_pivot.ssh-credential"
         ],
-        "implementation_gate": "Full-chain implementation and CI #92 acceptance passed on lab/htb-forgot. PR #263 is open; all PR-triggered checks on the current head passed. Await explicit approval before merge. Do not publish GHCR before merge. Worker deployment and production VPN routing/ACL remain outside this CI."
+        "implementation_gate": "Merged into main via PR #263; Web-only and cumulative three-Flag Challenge split merged via PR #354. GHCR publication completed. Current audit branch is strengthening the player E2E to require Host-header reset before login; do not treat that new regression as passed until its audit-branch CI completes. Worker deployment and production VPN routing/ACL remain outside this CI."
       },
       {
         "id": "awkward",
