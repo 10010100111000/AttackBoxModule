@@ -978,7 +978,7 @@ VMGenID 的目标是检测可能使虚拟机状态回退或产生分叉的操作
 >
 > VM 中当前的生成 ID(新值): 10595675270371099562
 >
-VMGenID 变化后，AD DS 会重置 DC 的 Invocation ID，并执行相应的虚拟化安全恢复流程，以避免沿用旧 Invocation ID 和 USN 造成回滚。需要强调的是，VMGenID 是检测状态变化并降低复制风险的保护机制，不是允许管理员用虚拟机快照恢复域控制器的许可。Microsoft 明确建议不要使用虚拟机快照还原虚拟化域控制器；恢复 AD DS 数据库应使用能够识别 AD DS 的备份应用创建的系统状态备份，并按照受支持的 AD DS 恢复流程操作。即使 VMGenID 保护成功，也不会恢复快照创建后仅保存在该 DC、尚未复制到其他 DC 的目录更改，这些未复制更改会随旧状态回退而丢失。参见 [Microsoft Learn：虚拟化域控制器疑难解答](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/virtual-dc/virtualized-domain-controller-troubleshooting)。
+VMGenID 变化后，AD DS 会重置 DC 的 Invocation ID，并执行虚拟化安全还原（Virtualization Safe Restore）流程，以避免沿用旧 Invocation ID 和 USN 造成回滚。因此，在 Hypervisor 正确支持并向来宾提供 VMGenID、且 AD DS 检测到生成 ID 变化的前提下，恢复虚拟机快照可以触发受支持的安全还原流程；不能把这一机制理解为任意虚拟化平台上的快照都可安全恢复。快照恢复也不是 AD DS 备份策略的替代品：它不会恢复快照创建后仅保存在该 DC、尚未复制到其他 DC 的目录更改，也不能替代由支持 AD DS 的备份应用创建的系统状态备份及正式的林恢复流程。若 Hypervisor 不支持 VMGenID，或恢复后生成 ID 没有变化，快照回退仍可能导致 USN 回滚风险。参见 [Microsoft Learn：虚拟化域控制器疑难解答](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/virtual-dc/virtualized-domain-controller-troubleshooting)。
 
 AD DS 会在内存中保存当前 VMGenID，并将其记录在该域控制器计算机对象的本地非复制属性 `msDS-GenerationId` 中。DC 在启动期间以及提交目录数据库更改之前，会将保存的值与 Hypervisor 提供的当前 VMGenID 进行比较。如果检测到值发生变化，域控制器会执行以下保护步骤：
 
