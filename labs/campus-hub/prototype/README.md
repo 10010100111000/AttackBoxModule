@@ -30,12 +30,13 @@
 - `campus-card.html`：校园卡余额、充值、消费明细和卡片服务；
 - `library.html`：馆藏检索、借阅、续借与预约；
 - `oa.html`：教职工协同办公、公文流转、会议和待办。
-- `academic.html`：本科教务服务，包括课表、成绩、选课、考试和学籍；
-- `student-affairs.html`：学工服务，包括请假、奖助学金、宿舍及辅导员服务；
-- `campus-card.html`：校园卡余额、充值、消费明细和卡片服务；
-- `library.html`：图书馆检索、借阅、续借与预约；
-- `oa.html`：教师协同办公、公文、会议和部门待办；
 - `assets/campus.css`：统一中文高校门户视觉样式。
+
+## 业务规划与迁移审查
+
+- `../BUSINESS_DOMAIN_AND_VULNERABILITY_PLAN.md`：全校业务域、数据归属、角色范围和漏洞教学矩阵；
+- `../LEGACY_IMPLEMENTATION_AUDIT.md`：旧 PR #248 中 PHP / Node.js 实现的架构级审查与迁移建议；
+- `../CHINESE_UNIVERSITY_REFERENCE.md`：中国高校参考资料与页面结构依据。
 
 ## 预览
 
