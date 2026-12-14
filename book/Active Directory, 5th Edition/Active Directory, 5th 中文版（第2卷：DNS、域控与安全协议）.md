@@ -3111,6 +3111,7 @@ AMA 的映射对象是证书中的**颁发策略 OID**，而不是证书模板�
 - AMA 不会把用户写入该组的 `member` 属性，也不会因此永久改变用户对象的 `memberOf`。关联组 SID 是在符合条件的证书登录上下文中动态加入 PAC 的。
 - Windows Server 2012 域控制器还可以在支持声明（Claims）的场景中将颁发策略映射为声明。传统的通用安全组 SID 映射与基于声明的处理方式应当区分，不能把二者视为同一种 PAC 字段。
 - AMA 本身不会判断 CA 的身份核验流程是否足够严格。所谓“高保证”来自组织对证书模板、注册审批、身份核验、CA 私钥和证书生命周期的管理。若低权限主体可以申请高保证策略证书，或者能够修改 OID 映射对象，就可能获得本不应授予的授权 SID。
+- **AMA 不等于本机智能卡登录强制策略**：AMA 的组 SID 用于标识本次证书身份验证上下文，主要供网络资源的授权检查使用；它不会阻止用户改用密码登录本机，也不会在锁定/解锁时重新构建已经存在的交互式登录访问令牌。若组织还要求本机交互式登录必须使用智能卡，应另行配置“Interactive logon: Require smart card”等登录策略，并设计好现有会话的注销、重新登录和票据更新流程。不要把 AMA 映射组当作本机登录类型控制。参见 [Microsoft KB3101129：Description of AMA usage in interactive logon scenarios](https://support.microsoft.com/en-us/topic/description-of-authentication-mechanism-assurance-usage-in-interactive-logon-scenarios-in-windows-3101129)。
 - 应保护证书模板的注册权限、颁发策略 OID 对象及其 `msDS-OIDToGroupLink` 属性，并定期审计映射组的权限。AMA 是身份验证上下文到授权条件的桥梁，不是独立的多因素身份验证机制。
 
 Microsoft 提供了用于枚举颁发策略和建立策略到通用安全组映射的 PowerShell 辅助脚本。实际部署时，先从 Microsoft 的官方文档附录取得 `get-IssuancePolicy.ps1` 与 `set-IssuancePolicyToGroupLink.ps1`，在具备相应 AD CS/AD DS 管理权限的管理主机上检查林中可用的颁发策略：
