@@ -11,11 +11,9 @@ lab: previse
 
 # Previse User
 
-Previse 的文件门户和日志服务已经完成初步审查。请继续检查应用保存的账户信息，以及这些身份在主机服务中的使用方式。
+Previse 的文件门户和日志服务需要接受一次完整评估。请从当前分配的靶机初始状态开始，自行侦察对外服务与 Web 业务入口，沿着应用账户、文件归档和主机身份之间的关系，完成普通 Linux 用户阶段的验证。
 
-本题包含前置 Web 阶段。请按顺序完成前置 Quiz，再提交主机普通账户阶段的 Flag。
-
-**访问入口：** \`http://previse.trytopwn.test/\`
+请按 Quiz 顺序完成各阶段目标。题面不预先提供域名、端口清单或服务入口。
 
 ~~~quiz
 title: HTTP response status
