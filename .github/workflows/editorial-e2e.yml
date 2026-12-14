@@ -18,11 +18,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check default Flag answers and compile independent player
+      - name: Check immutable release Flags and compile independent player
         run: |
           python3 -m py_compile labs/editorial/tests/smoke.py scripts/generate_editorial_release.py
           python3 - <<'PY'
-          import json, re
+          import json
           from pathlib import Path
           manifest = json.loads(Path("labs/editorial/flags/releases/0.1.0.json").read_text())
           flags = manifest["flags"]
@@ -30,12 +30,25 @@ jobs:
               raise SystemExit("Editorial Flag release Manifest has the wrong Lab/version")
           if set(flags) != {"user", "root"} or flags["user"] == flags["root"]:
               raise SystemExit("Editorial release must contain two distinct User/Root Flags")
-          if any(not re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value) for value in flags.values()):
-              raise SystemExit("Editorial release contains an invalid Flag")
+          for value in flags.values():
+              if not (value.startswith("TTP{") and value.endswith("}") and len(value) == 21
+                      and all(char in "abcdefghijklmnopqrstuvwxyz234567" for char in value[4:-1])):
+                  raise SystemExit("Editorial release contains an invalid Flag")
+          user = Path("labs/editorial/flags/user.txt").read_text().strip()
+          root = Path("labs/editorial/flags/root.txt").read_text().strip()
           challenge = Path("challenges/editorial/editorial.md").read_text()
-          answers = re.findall(r'(?m)^answer: "([^"]+)"
+          blocks = [block.split("~~~", 1)[0] for block in challenge.split("~~~quiz")[1:]]
+          flag_blocks = [block for block in blocks if "kind: flag" in block]
+          answers = [
+              line.split('"', 2)[1]
+              for block in flag_blocks
+              for line in block.splitlines()
+              if line.startswith('answer: "')
+          ]
+          if flags != {"user": user, "root": root} or answers != [user, root]:
+              raise SystemExit("Editorial Manifest, baked seeds and Challenge answers differ")
+          print("PASS: immutable Editorial release, baked seeds and Challenge answers agree")
           PY
-
       - name: Build target image
         run: docker build --pull --progress=plain -t ttp-editorial:ci -f labs/editorial/Dockerfile labs/editorial
 
