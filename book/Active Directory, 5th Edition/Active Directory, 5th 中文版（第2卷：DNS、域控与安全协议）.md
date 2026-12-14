@@ -2932,7 +2932,7 @@ MS-SFU 的 2026 年 12 月 8 日发布版本为 26.0。其产品行为附录还�
 
 因此，**S4U2Self 不负责证明用户已经通过身份验证**。它证明的是请求由持有相应服务 TGT 的服务主体发起，并由该服务声明要代表哪个用户。前端应用必须在发起 S4U2Self 之前，通过自己的可信身份验证流程确认用户身份。若攻击者能够控制前端服务或绕过其身份验证逻辑，就可能滥用该服务的 S4U 权限。
 
-KDC 返回的服务票据面向前端服务自身，但票据中的客户端名称（cname）、领域（crealm）和授权数据对应被代表的用户。票据通常包含该用户的 PAC。前端可以使用该票据建立本机用户安全上下文，也可以在符合委派策略时将它作为 S4U2Proxy 的证据票据。
+KDC 返回的服务票据面向前端服务自身，但票据中的客户端名称（cname）、领域（crealm）和授权数据对应被代表的用户。票据通常包含该用户的 PAC。**服务票据本身不是 Windows 访问令牌，也不会自动创建本机登录会话。**如果应用需要本机用户令牌，应通过适用的 LSA S4U 登录路径创建，例如使用 `LsaLogonUser` 和 `KERB_S4U_LOGON`；如果要访问后端服务，则可在符合委派策略时将该票据作为 S4U2Proxy 的证据票据。参见 [Microsoft：LsaLogonUser](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/nf-ntsecapi-lsalogonuser) 和 [KERB_S4U_LOGON](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/ns-ntsecapi-kerb_s4u_logon)。
 
 ###### S4U2Proxy：取得代表用户、面向后端服务的票据
 
@@ -2965,7 +2965,7 @@ RBCD 有一项重要例外：在资源型约束委派请求中，KDC 可以接�
 
 如果客户端使用这类非可转发的 S4U2Self 证据票据发起 S4U2Proxy，MS-SFU 还建议客户端定位到支持 Windows Server 2012 域行为（`DS_BEHAVIOR_WIN2012`）的域控制器处理请求。这是协议规定的兼容性建议，不代表任意非可转发服务票据都可以用于 RBCD。
 
-这也是为什么 RBCD 不依赖前端账户上的 `TRUSTED_TO_AUTH_FOR_DELEGATION` 标志来启用协议转换。KDC 在处理 RBCD 时，按协议允许协议转换，效果相当于该标志已设置；但资源端仍可根据身份断言信息限制访问，而且用户本身的禁止委派限制仍然有效。
+RBCD 不要求前端账户设置 `TRUSTED_TO_AUTH_FOR_DELEGATION`，但这不表示 KDC 会把该 UAC 标志视为已设置，也不会因此把 S4U2Self 证据票据改成可转发票据。RBCD 使用 `PA-PAC-OPTIONS` 中的 RBCD 标志进入资源端授权路径，由目标服务账户的 `ServicesAllowedToReceiveForwardedTicketsFrom`（AD 中对应 `msDS-AllowedToActOnBehalfOfOtherIdentity`）安全描述符检查前端服务主体。该路径允许符合条件的、由 S4U2Self 生成的非 `FORWARDABLE` 证据票据用于非敏感用户；`TRUSTED_TO_AUTH_FOR_DELEGATION` 仍只控制 KDC 是否为服务签发带 `FORWARDABLE` 标志的 S4U2Self 票据。资源端授权检查和用户禁止委派限制仍然有效。参见 [MS-SFU：Using ServicesAllowedToSendForwardedTicketsTo](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/6d76bf10-3c48-4e14-9992-df1bd456455e) 和 [MS-SFU：Using ServicesAllowedToReceiveForwardedTicketsFrom](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/dd1b47f9-580c-4c4e-8f34-4485b9728331)。
 
 > **特别注意**：如果用户账户启用了“账户敏感，无法被委派”（Account is sensitive and cannot be delegated），或者用户属于受保护用户（Protected Users）等禁止委派的范围，不能通过改用 RBCD 来绕过这些限制。协议转换、证据票据是否可转发、用户是否允许被委派，是三个相关但不同的判断。
 
@@ -2975,7 +2975,7 @@ RBCD 有一项重要例外：在资源型约束委派请求中，KDC 可以接�
 | --- | --- | --- | --- |
 | 无约束委派（Unconstrained Delegation） | 前端账户的委派控制设置 | 前端服务是否被允许使用可转发的用户 TGT | 范围最宽，前端可能代表用户访问网络上的其他服务 |
 | 传统约束委派（KCD） | 前端账户的 `msDS-AllowedToDelegateTo` 属性 | 目标 SPN 是否位于前端允许委派的服务列表中 | S4U2Proxy 要求可转发证据票据；协议转换通常需要 `TRUSTED_TO_AUTH_FOR_DELEGATION` |
-| 基于资源的约束委派（RBCD） | 后端资源账户的 `msDS-AllowedToActOnBehalfOfOtherIdentity` 安全描述符 | 后端资源账户的安全描述符是否允许前端服务主体 | KDC 按 RBCD 规则允许协议转换；特定的非可转发 S4U2Self 票据可用于非敏感用户 |
+| 基于资源的约束委派（RBCD） | 后端资源账户的 `msDS-AllowedToActOnBehalfOfOtherIdentity` 安全描述符 | 目标服务账户的资源端安全描述符是否允许前端服务主体 | 不要求前端设置 `TRUSTED_TO_AUTH_FOR_DELEGATION`；特定的非 `FORWARDABLE` S4U2Self 票据可用于非敏感用户，但不会因此被改成可转发票据 |
 
 传统 KCD 由前端服务账户记录它可以代表用户访问的后端服务。其目标 SPN 列表存储在前端账户的 `msDS-AllowedToDelegateTo` 属性中。该模式通常要求前端与后端服务处于适用的同一域配置范围内。
 
@@ -3382,4 +3382,4 @@ Windows 11 26H1 通过 Machine Identity Isolation（MII）策略控制机器账�
 
 随后，本章重点讨论 PAC 如何随 Kerberos 票据传递授权数据，以及它与访问令牌（Access Token）、安全描述符（Security Descriptor）之间的区别。通过 PAC 缓冲区、PAC_REQUESTOR_SID、SID Filtering、资源域组扩展和声明转换，理解域内及跨域授权信息的来源；通过 Ticket Signature、Server Signature、KDC Signature 和 Extended KDC Signature，区分票据完整性与 PAC 完整性，并了解 CVE-2020-17049、CVE-2021-42287、CVE-2022-37966、CVE-2022-37967 及 CVE-2024-26248、CVE-2024-29056 的 PAC Validation 更新，以及 2026 年 CVE-2026-20833 RC4 KDC 加固所对应的安全检查和事件日志。
 
-最后，本章介绍了无约束委派、传统 KCD、RBCD、S4U2Self 与 S4U2Proxy，说明前端服务如何在受限策略下代表用户访问后端资源；并进一步介绍身份验证机制保证（AMA）、独立托管服务账户（sMSA）、组托管服务账户（gMSA）和委派托管服务账户（dMSA），包括 dMSA 的迁移状态、主机绑定、RODC 部署限制，以及 CVE-2025-53779（BadSuccessor）所揭示的迁移链接权限风险。
+最后，本章介绍了无约束委派、传统 KCD、RBCD、S4U2Self 与 S4U2Proxy，说明前端服务如何在受限策略下代表用户访问后端资源；并进一步介绍身份验证机制保证（AMA）、独立托管服务账户（sMSA）、组托管服务账户（gMSA）和委派托管服务账户（dMSA），包括 dMSA 的迁移状态、主机绑定、RODC 部署限制，以及 CVE-2025-53779（BadSuccessor）所揭示的迁移链接权限风险。还补充了 2026 年 S4U 请求优先使用 `PA-S4U-X509-USER`、旧式 `PA-FOR-USER` 的兼容性阶段，以及 CVE-2026-20849 对旧式 S4U 行为的影响。
