@@ -1,0 +1,65 @@
+services:
+  campus-idp:
+    build:
+      context: ../campus-idp
+      dockerfile: Dockerfile
+    image: campus-idp:campushub
+    env_file:
+      - ../campus-idp/.env
+    environment:
+      DATA_DIR: /var/lib/campus-idp
+    ports:
+      - "127.0.0.1:8081:8081"
+    volumes:
+      - campus-idp-data:/var/lib/campus-idp
+    networks:
+      campus:
+        aliases:
+          - id.campus.test
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:8081/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 20s
+      timeout: 3s
+      start_period: 10s
+      retries: 3
+
+  campushub-php-rp:
+    build:
+      context: ./php-rp
+      dockerfile: Dockerfile
+    image: campushub-php-rp:dev
+    env_file:
+      - ./php-rp/.env
+    volumes:
+      - campushub-php-rp-data:/var/lib/campus-hub-rp
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks:
+      - campus
+    depends_on:
+      campus-idp:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - php
+        - -r
+        - "exit(@file_get_contents('http://127.0.0.1:8080/health') === false ? 1 : 0);"
+      interval: 20s
+      timeout: 3s
+      start_period: 10s
+      retries: 3
+
+networks:
+  campus:
+    driver: bridge
+
+volumes:
+  campus-idp-data:
+  campushub-php-rp-data:
