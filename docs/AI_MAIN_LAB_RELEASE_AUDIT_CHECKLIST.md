@@ -80,7 +80,7 @@
 - [ ] `imagery` — `labs/imagery/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `inject` — `labs/inject/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `intense` — `labs/intense/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [ ] `ledger` — `labs/ledger/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [~] `ledger` — 正文/Quiz/Flag 与实现相符，HTTP TCP/8000 入口正确；已把 E2E 改为三个 Challenge 各用独立新卖家账户执行，但本分支 CI 尚未复验。
 - [ ] `nibbles` — `labs/nibbles/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `nocturnal` — `labs/nocturnal/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `nodeblog` — `labs/nodeblog/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -653,6 +653,19 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - Quiz / Hint：五枚 Flag 答案与 release Manifest / 目标位置一致；Archive 指向文件访问范围，Identity 指向账户维护身份边界，FTP 指向跨服务凭据，User 指向 SSH2/主机身份，Root 指向签名信任边界，方向与实现一致。
 - E2E：`e2e.sh` 验证普通注册/上传/下载/恢复/FTP/SSH2；`flag-targets.sh` 分别读取五个 Flag，但使用固定文件 ID、预置 yuri/eric 凭据或直接以 root 读取 Root Flag；`web-preview-proof.sh` 只断言 HTTP 页面包含 Opening，未断言命令输出/真实 foothold；`root-exploit-proof.sh` 从预置 eric 用户开始验证 root cron。没有一条从新实例 IP:80 开始、通过备份数据库恢复凭据、FTP/SSH2 获得 foothold、再完成 Root 的完整玩家路径。
 - 判定：Challenge 入口 / Root 独立起步 FIXED；完整利用 E2E BLOCK，上线前必须补齐真实路径测试。
+
+
+## Ledger 审查记录（2026-12-14）
+
+- Lab / Challenge：`ledger`；Invoice Archive、Stock Transfer、Office Directory 三道 Web Challenge。
+- 原始资料：上游真实应用 https://github.com/KushagraJain17/Invoice-Management-System，MIT，固定 commit `0cf5d2dd7058d7a206e8aec4bb24919b133756c9`。该 Lab 是对真实上游应用的定向教学改编，不是 HTB 原始机器复刻；没有对应的原始 HTB Writeup，使用上游源码与本仓库 README 作为实现依据。
+- 正文 / Quiz：三题均从新注册普通卖家开始；Invoice Flag 对应其他卖家的客户发票记录，Inventory Flag 对应跨卖家商品引用，Office Flag 对应 seller role 可读的管理目录。三枚答案与 `labs/ledger/flags/releases/0.1.0.json` 和应用种子一致。Hint 分别指向发票归属、正常开票中的商品归属、卖家与运营人员权限差异，未直接给出漏洞步骤。
+- Web 入口：三题均给出平台分配 IP + HTTP TCP/8000；Dockerfile `EXPOSE 8000`，Gunicorn 监听 `0.0.0.0:8000`，不依赖 hosts/虚拟主机，入口正确。
+- E2E 原问题：原 `tests/e2e.py` 使用预置 `alex@ledger.local` 账户执行全部三个阶段，直到末尾才注册新卖家；与 Challenge “新注册普通卖家独立起步”不一致。
+- 修复：本分支将三个阶段拆成三个独立新注册卖家会话；每个卖家分别执行其对应 Flag 路径。Inventory 阶段先通过正常业务创建自己的 Customer/Product，再用外部商品 ID 创建发票；保留正常 PDF 发票和管理员修改权限负向检查。
+- E2E：使用真实 HTTP/Flask session 和业务路由，未使用 docker exec、直接读目标文件或改数据库。当前改动尚未在 CI 实际执行，需在分支 PR/工作流验证通过后才能标记 PASS。
+- 修复提交：`ef2df09e0ea54f58598c84152c5d3b2b6be0f8c3`。
+- 判定：正文 / Quiz / 入口 PASS；E2E 逻辑已修复，等待 CI 复验。
 
 ## 完成条件
 
