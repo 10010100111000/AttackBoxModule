@@ -995,7 +995,7 @@ AD DS 会在内存中保存当前 VMGenID，并将其记录在该域控制器计
 
 克隆前必须满足以下条件：域的 PDC Emulator 角色持有者运行 Windows Server 2012 或更高版本，并且在克隆开始时可用且可被克隆源直接联系；Hypervisor 支持 VM-Generation ID；源 DC 已加入 `Cloneable Domain Controllers` 组；安装在源 DC 上的应用程序和服务已通过兼容性检查，或按要求写入 `CustomDCCloneAllowList.xml`。可写 DC 和 RODC 都支持虚拟化 DC 克隆及安全还原。克隆应按计划部署的 DC 类型选择相同类型的源 DC：需要可写 DC 时使用可写 DC 作为源，需要 RODC 时使用 RODC 作为源。Microsoft 的应用程序兼容性测试指南也要求，按目标 DC 类型验证克隆行为；不要把虚拟化克隆当作将可写 DC 转换为 RODC、或将 RODC 转换为可写 DC 的升级方式。两种类型都应分别验证应用程序兼容性、密码复制策略和服务依赖。随后才可以生成克隆配置文件并执行克隆。参见 [Microsoft Learn：虚拟化域控制器克隆要求](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-deployment-and-configuration) 和 [克隆测试指南](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/reference/virtual-dc/virtualized-domain-controller-cloning-test-guidance-for-application-vendors)。
 
-> **克隆授权细节**：PDC Emulator 所在 DC 会创建 `Cloneable Domain Controllers` 组，并在域命名上下文根上为该组授予 `DS-Clone-Domain-Controller` 控制访问权限。克隆源 DC 的计算机账户必须属于该组；源 DC 随后通过 DRSUAPI RPC `IDL_DRSAddCloneDC`（Opnum 28）直接联系 PDC Emulator，请求创建克隆 DC 所需的目录对象。若域命名上下文根上的相应 ACE 被删除或修改，仅把源 DC 加回组中仍不足以完成克隆，还必须恢复相应控制访问权限。参见 [MS-DRSR：IDL_DRSAddCloneDC](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/9b8b5527-29c2-4857-ae8a-d689e7577569) 和 [Microsoft Learn：Virtualized Domain Controller Deployment and Configuration](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-deployment-and-configuration)。
+> **克隆授权细节**：当 PDC Emulator 角色由运行 Windows Server 2012 或更高版本的 DC 持有时，系统会创建 `Cloneable Domain Controllers` 组，并在域命名上下文根上为该组授予 `DS-Clone-Domain-Controller` 控制访问权限。克隆源 DC 的计算机账户必须属于该组；源 DC 随后通过 DRSUAPI RPC `IDL_DRSAddCloneDC`（Opnum 28）直接联系 PDC Emulator，请求创建克隆 DC 所需的目录对象。若域命名上下文根上的相应 ACE 被删除或修改，仅把源 DC 加回组中仍不足以完成克隆，还必须恢复相应控制访问权限。参见 [MS-DRSR：IDL_DRSAddCloneDC](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/9b8b5527-29c2-4857-ae8a-d689e7577569) 和 [Microsoft Learn：Virtualized Domain Controller Deployment and Configuration](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-deployment-and-configuration)。
 
 克隆域控制器时，AD DS 必须能够区分“创建新 DC”与“恢复现有 DC 的旧状态”。管理员需要创建 `DCCloneConfig.xml`，其中包含新 DC 的计算机名、站点和网络配置等信息，并确保克隆虚拟机首次启动时能够读取该文件。建议使用 `New-ADDCCloneConfigFile` cmdlet 生成配置文件，而不是手工编辑 XML。该 cmdlet 在源 DC 本机运行时会执行克隆先决条件检查；若使用 `-Offline` 从管理计算机为离线介质生成文件，则不会执行这些本机先决条件检查。参见 [Microsoft Learn：New-ADDCCloneConfigFile](https://learn.microsoft.com/en-us/powershell/module/activedirectory/new-addccloneconfigfile)。
 
@@ -1788,7 +1788,7 @@ Install-ADDSDomainController `
 
 > **注意**：若要在 Windows Server 2012 之前的 Windows 版本中预暂存 RODC 帐户，应改用 Active Directory 用户和计算机。要预暂存该帐户，请在 ADUC 中右键单击 Domain Controllers OU，然后单击“预创建只读域控制器帐户”。
 
-要使用预暂存的帐户，请运行以下命令：*dcpromo /UseExistingAccount:Attach*。
+在 Windows Server 2008 / 2008 R2 的旧版部署流程中，可以使用 `dcpromo /UseExistingAccount:Attach` 附加预暂存账户。Windows Server 2012 及之后版本应使用前面的 `Install-ADDSDomainController -UseExistingAccount` 示例或服务器管理器向导；`dcpromo` 不再是现代 Windows Server 的部署方式。
 
 ### 9.4. 小结
 
