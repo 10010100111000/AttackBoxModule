@@ -1982,6 +1982,35 @@ TGS-REP 包含以下字段：
 
 Kerberos 支持*相互身份验证（Mutual Authentication）*。客户端要求相互身份验证时，服务必须按协议返回 AP-REP，以票据会话密钥保护与认证器相对应的时间信息，并可协商子密钥。客户端据此验证对端。应用是否要求相互身份验证取决于协议和配置。
 
+##### 票据结构：外层字段与加密部分
+
+Kerberos 票据并不是一个完全不透明的二进制块。RFC 4120 将票据定义为外层结构和一个加密的 `EncTicketPart`。理解这两个层次，可以解释为什么客户端能读取目标服务名称，却不能直接读取票据中的客户端身份、会话密钥和 PAC。
+
+**Ticket 外层结构**
+
+| 字段 | 是否可直接读取 | 含义 |
+| --- | --- | --- |
+| `tkt-vno` | 是 | Kerberos 协议版本，当前为版本 5。 |
+| `realm` | 是 | 票据目标服务所属的 Realm。 |
+| `sname` | 是 | 目标服务主体名称（SPN 对应的 Kerberos 主体）。 |
+| `enc-part` | 加密内容不可读；加密类型等封装元数据可见 | 加密后的 `EncTicketPart`。普通 TGT 使用 `krbtgt` 密钥，Referral TGT 使用相应域间信任密钥，服务票据使用目标服务账户密钥。 |
+
+**EncTicketPart 加密内容**
+
+| 字段 | 含义 |
+| --- | --- |
+| `flags` | 票据标志，例如 `FORWARDABLE`、`RENEWABLE`、`INITIAL` 和 `OK-AS-DELEGATE`。 |
+| `key` | KDC 为客户端与票据接收方生成的会话密钥。 |
+| `crealm` / `cname` | 客户端所属 Realm 与客户端主体名称。 |
+| `transited` | 跨 Realm 票据经过的领域路径信息；同 Realm 票据通常不需要跨域路径。 |
+| `authtime` / `starttime` / `endtime` / `renew-till` | 初始身份验证时间、开始生效时间、当前票据过期时间和可续订期限；部分字段按协议条件可省略。 |
+| `caddr` | 可选的客户端网络地址信息。 |
+| `authorization-data` | 可选授权数据；Windows Kerberos 通常在这里承载 PAC。 |
+
+还要区分两个同名但用途不同的加密部分：`AS-REP`/`TGS-REP` 自身的 `enc-part` 是发给客户端的加密回复，负责把会话密钥等信息交给客户端；其中嵌套的 `ticket.enc-part` 则面向 TGS 或目标服务，保护票据本身。客户端能解开 KDC 回复部分，不代表它也能解开 TGT 或服务票据。
+
+参考：[RFC 4120：The Kerberos Network Authentication Service (V5)](https://www.rfc-editor.org/rfc/rfc4120)。
+
 #### 登录和服务访问摘要
 
 图 10-5 总结了前面介绍的 Kerberos 流程。用户登录工作站并访问网络服务时，通常会经历以下步骤：
