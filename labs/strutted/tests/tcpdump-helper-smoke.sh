@@ -11,7 +11,7 @@ cleanup() {
     kill "$capture_pid" 2>/dev/null || true
     wait "$capture_pid" 2>/dev/null || true
   fi
-  rm -f "$helper" "$marker" /tmp/strutted-helper-*.pcap
+  rm -f "$helper" "$marker" /home/james/.strutted-helper-*.pcap
 }
 trap cleanup EXIT
 
@@ -23,7 +23,7 @@ chmod 0644 /home/james/.ttp-tcpdump-helper-uid
 SH
 chmod 0755 "$helper"
 
-sudo -n /usr/sbin/tcpdump -ln -i lo -w /tmp/strutted-helper-%S.pcap -G 1 -W 2 -z "$helper" -Z root >"$capture_log" 2>&1 &
+sudo -n /usr/sbin/tcpdump -ln -i lo -w /home/james/.strutted-helper-%S.pcap -G 1 -W 2 -z "$helper" -Z root >"$capture_log" 2>&1 &
 capture_pid=$!
 sleep 0.2
 curl -fsS --max-time 5 http://127.0.0.1/ >/dev/null
