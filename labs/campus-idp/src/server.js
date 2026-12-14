@@ -171,7 +171,8 @@ router.post('/interaction/:uid/login', bodyParser({
 
   const account = findAccountByUsername(username);
   const credential = account?.status === 'active' ? findPasswordCredential(account.id) : null;
-  const passwordMatches = verifyPassword(password, credential?.secret_hash || DUMMY_PASSWORD_HASH);
+  const dummyHash = await DUMMY_PASSWORD_HASH;
+  const passwordMatches = await verifyPassword(password, credential?.secret_hash || dummyHash);
   const valid = Boolean(account && account.status === 'active' && credential && passwordMatches);
 
   if (!valid) {
