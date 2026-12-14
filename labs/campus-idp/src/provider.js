@@ -73,6 +73,7 @@ if (!production && cookieKeys.length === 0) {
 const clients = [
   {
     client_id: 'campushub-php',
+    client_name: 'TTP大学统一信息门户',
     client_secret: requiredSecret('CAMPUSHUB_CLIENT_SECRET'),
     application_type: 'web',
     grant_types: ['authorization_code'],
@@ -84,6 +85,7 @@ const clients = [
   },
   {
     client_id: 'campus-orientation-node',
+    client_name: 'TTP大学迎新服务系统',
     client_secret: requiredSecret('ORIENTATION_CLIENT_SECRET'),
     application_type: 'web',
     grant_types: ['authorization_code'],
@@ -95,6 +97,9 @@ const clients = [
   },
 ];
 
+if (clients[0].client_secret === clients[1].client_secret) {
+  throw new Error('Each RP must have an independent Client Secret');
+}
 if (production && clients.some((client) => [
   ...client.redirect_uris,
   ...client.post_logout_redirect_uris,
