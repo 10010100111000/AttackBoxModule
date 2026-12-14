@@ -46,10 +46,10 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 确认内部资料的存储分区
+title: 识别内部存储桶
 kind: question
 prompt: |
-  提交你在对象存储审查中确认的内部容器标识。
+  对象存储中用于保存内部资料的 Bucket 名称是什么？
 answer: "internal"
 match: trim
 hint: |
