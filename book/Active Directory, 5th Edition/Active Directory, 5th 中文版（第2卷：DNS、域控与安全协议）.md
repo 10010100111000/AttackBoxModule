@@ -3182,11 +3182,11 @@ $params = @{
     SupersededAccount = "CN=svc.CohoWebsiteLegacy,OU=Service Accounts,DC=cohovines,DC=com"
 }
 Start-ADServiceAccountMigration @params
-
-迁移开始后，目录中会建立新旧账户的关联：dMSA 的 `msDS-DelegatedMSAState` 设为 `1`，并通过 `msDS-ManagedAccountPrecededByLink` 指向被替换的旧服务账户；旧账户的 `msDS-SupersededAccountState` 设为 `1`，并通过 `msDS-SupersededManagedServiceAccountLink` 指向 dMSA。迁移流程还会为旧服务账户授予读取 dMSA 相关属性及更新 dMSA 的 `msDS-GroupMSAMembership` 所需的权限，以便服务在后续身份验证和 TGT 刷新过程中把实际运行主机加入 dMSA 的允许主机成员资格。不要手动伪造这些链接或状态属性来代替迁移 cmdlet；这些属性也应纳入 dMSA 权限审计。
 ~~~
 
-迁移开始后，原服务账户在后续登录和票据更新过程中会帮助 dMSA 识别实际运行服务的机器身份，并将这些机器身份加入 dMSA 的成员资格数据。若服务账户在多台服务器上使用，应按 Microsoft 指南为所有相关主机启用 dMSA 支持；迁移完成后，还需要检查并按实际部署更新 `PrincipalsAllowedToRetrieveManagedPassword`。
+迁移开始后，目录中会建立新旧账户的关联：dMSA 的 `msDS-DelegatedMSAState` 设为 `1`，并通过 `msDS-ManagedAccountPrecededByLink` 指向被替换的旧服务账户；旧账户的 `msDS-SupersededAccountState` 设为 `1`，并通过 `msDS-SupersededManagedServiceAccountLink` 指向 dMSA。迁移流程还会为旧服务账户授予读取 dMSA 相关属性及更新 dMSA 的 `msDS-GroupMSAMembership` 所需的权限。随后，原服务账户在后续登录和 TGT 更新过程中会帮助 dMSA 识别实际运行服务的机器身份，并将这些机器加入 dMSA 的允许主机成员资格。不要手动伪造这些链接或状态属性来代替迁移 cmdlet；这些属性也应纳入 dMSA 权限审计。
+
+如果旧服务账户被多台服务器共用，必须让所有主机都运行受支持的 dMSA 操作系统并启用 dMSA 支持；迁移完成后，还要检查并按实际部署更新 `PrincipalsAllowedToRetrieveManagedPassword`。
 
 迁移必须能够访问可写域控制器（RWDC），因为迁移流程需要查询并修改旧服务账户的安全描述符；仅能访问 RODC 的环境不能完成这项迁移。迁移过程也不能只根据命令是否成功返回来判断是否可以完成。修改服务账户安全描述符（Security Descriptor，SD）后，至少应等待两个票据生命周期（约 14 天）；Microsoft 建议让服务保持在迁移开始状态四个票据生命周期（约 28 天）。如果域控制器分区、目录复制中断，或站点间复制延迟超过服务账户 TGT 的默认续订间隔（10 小时），应推迟完成迁移，避免机器成员资格信息在复制期间丢失。这里的 10 小时是 dMSA 迁移期间服务账户刷新 TGT 的默认续订间隔，不是 Kerberos Policy 中 TGT 的最长续订期限（默认 7 天）。
 
@@ -3194,11 +3194,11 @@ Start-ADServiceAccountMigration @params
 
 ~~~powershell
 Complete-ADServiceAccountMigration @params
-
-完成后，dMSA 的 `msDS-DelegatedMSAState` 变为 `2`，旧账户的 `msDS-SupersededServiceAccountState` 也设为 `2`。迁移流程会将旧账户的 SPN、适用的传统 KCD 目标（`msDS-AllowedToDelegateTo`）、RBCD 安全描述符（`msDS-AllowedToActOnBehalfOfOtherIdentity`）、已分配的身份验证策略及策略孤岛成员关系迁移到 dMSA，并按需复制 `TRUSTED_TO_AUTH_FOR_DELEGATION` UAC 位。旧服务账户随后被禁用，SPN 从旧账户移除。具体迁移项目取决于旧账户原有配置；完成后仍须逐台验证服务和后端访问，不要只以状态值 `2` 判断所有服务已正常切换。
 ~~~
 
-完成迁移后，原服务账户的密码身份验证会被禁用。迁移会将原账户的 SPN、适用的委派配置和相关身份验证策略信息转移到 dMSA。若旧账户曾使用无约束委派，迁移完成后该无约束委派行为不再继续工作；必须在迁移前审查服务的委派依赖。
+完成后，dMSA 的 `msDS-DelegatedMSAState` 变为 `2`，旧账户的 `msDS-SupersededServiceAccountState` 也设为 `2`。迁移流程会将旧账户的 SPN、适用的传统 KCD 目标（`msDS-AllowedToDelegateTo`）、RBCD 安全描述符（`msDS-AllowedToActOnBehalfOfOtherIdentity`）、已分配的身份验证策略及策略孤岛成员关系迁移到 dMSA，并按需复制 `TRUSTED_TO_AUTH_FOR_DELEGATION` UAC 位。旧服务账户随后被禁用，SPN 从旧账户移除。具体迁移项目取决于旧账户原有配置；完成后仍须逐台验证服务和后端访问，不要只以状态值 `2` 判断所有服务已正常切换。
+
+若旧账户曾使用无约束委派，迁移完成后该无约束委派行为不再继续工作；必须在迁移前审查服务的委派依赖。
 
 > **注意**：迁移完成不等于服务管理器中配置的登录账户名称会自动改写为 dMSA。服务实例仍可能保留原服务账户的配置，Windows 会依据新旧账户之间的目录关联，将适用的身份验证请求映射到 dMSA。因此，必须保留原服务账户对象；删除它会破坏关联并可能导致服务停止。完成迁移后，应按 Microsoft 部署流程重新启动相关服务，并逐台验证服务实际使用的 dMSA 身份及资源访问权限。参见 [Microsoft：Delegated Managed Service Accounts FAQ](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-faq) 和 [Setting up dMSA](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-set-up-dmsa)。
 
