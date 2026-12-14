@@ -16,7 +16,7 @@ Horizontall 的运维团队委托你检查其公开服务。评估范围仅限�
 title: 评价数据的来源
 kind: question
 prompt: |
-  首页显示的客户评价由哪个主机提供？只填写主机名，不包含协议、端口或路径。
+  首页显示的客户评价来自哪个主机？只填主机名，不含协议、端口或路径。
 answer: "api-prod.horizontall.test"
 match: trim
 hint: |
