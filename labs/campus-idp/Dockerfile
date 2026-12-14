@@ -1,4 +1,4 @@
-FROM node:22.16.0-bookworm-slim
+FROM node:22.24.0-bookworm-slim
 
 ENV NODE_ENV=production \
     PORT=8081 \
