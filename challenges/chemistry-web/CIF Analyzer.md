@@ -11,7 +11,7 @@ Chemistry CIF Analyzer 用于上传、保存并分析 Crystallographic Informati
 
 请从公开 Web 应用开始，检查 CIF 文件从上传到解析的完整处理流程，取得应用主机上的用户访问权限，并提交对应 Flag。
 
-**访问入口：** http://靶机IP:5000/
+**访问入口：** http://<靶机IP>:5000/
 
 ~~~quiz
 title: 确认 CIF 解析触发操作
