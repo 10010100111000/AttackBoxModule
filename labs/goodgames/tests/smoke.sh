@@ -23,6 +23,7 @@ printf '[5/5] admin login and settings... '
 COOKIE_JAR="$(mktemp)"
 trap 'rm -f "$COOKIE_JAR"' EXIT
 curl -fsS -c "$COOKIE_JAR" -b "$COOKIE_JAR" -H "Host: $ADMIN_HOST" -d 'username=admin&password=superadministrator' "$BASE_URL/login" -o /dev/null
+curl -fsS -c "$COOKIE_JAR" -b "$COOKIE_JAR" -H "Host: goodgames.trytopwn.test" "$BASE_URL/account" | grep -q 'Open administration panel'
 curl -fsS -c "$COOKIE_JAR" -b "$COOKIE_JAR" -H "Host: $ADMIN_HOST" "$BASE_URL/settings" | grep -q 'User Settings'
 echo OK
 
