@@ -20,7 +20,7 @@ lab: previse
 title: HTTP response status
 kind: question
 prompt: |
-  HTTP 响应使用哪个状态码表示临时重定向？
+  访问未认证的账户管理页面时，服务器返回的 HTTP 状态码是什么？
 answer: "302"
 match: trim
 hint: |
@@ -40,7 +40,7 @@ match: trim
 title: Redirect destination header
 kind: question
 prompt: |
-  HTTP 响应中用于指定重定向目标的头部字段是什么？
+  在该账户管理页面的 302 响应中，哪个响应头字段指向登录页面？
 answer: "Location"
 match: ignore-case
 hint: |
