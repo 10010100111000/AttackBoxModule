@@ -7,11 +7,11 @@ CrossFit 是一台基于 Debian 12 的 Linux Docker 靶机。场景围绕 IronPu
 
 玩家最初只获得公开网站入口：
 
-- HTTP：TCP/80，http://gym.trytopwn.test/
+- HTTP：TCP/80，直接访问 http://<靶机IP>:80/
 - Explicit FTPS：TCP/21，数据通道使用 TCP/60000–60010
 - OpenSSH：TCP/22
 
-将 gym.trytopwn.test 映射到靶机 IP。实验内部还存在文件账户门户和开发测试虚拟主机；它们由靶机内部的浏览器审阅流程访问，Apache 对这两个虚拟主机配置了本地访问限制。不要把它们当作初始公开入口。
+公开首页是 Apache 默认 VirtualHost，可直接通过目标 IP 访问，无需玩家配置 hosts。实验内部还存在文件账户门户和开发测试虚拟主机；它们由靶机内部的浏览器审阅流程访问，Apache 对这两个虚拟主机配置了本地访问限制。不要把它们当作初始公开入口，也不要把内部主机名映射作为玩家的前置条件。
 
 靶机内的主要组件包括 Apache/PHP、MariaDB、Chromium/ChromeDriver、vsftpd、OpenSSH、cron，以及一个独立编译的 C 归档程序。Chromium 审阅进程以非特权 reviewbot 身份运行；邮件任务以 isaac 身份运行；归档任务由 root 的 cron 调用。整个实验只有一个 Linux Docker 目标，不涉及 Docker socket、宿主机挂载、容器逃逸或宿主机命名空间。
 
