@@ -69,7 +69,7 @@
 - [x] `facts` — 已对照 Camaleon CMS 2.9.0、MinIO S3、OpenSSH trivia 和 Facter 4.10.0 真实实现与 CVE-2025-2304 路径。三枚 Flag 分别对应 CMS S3 Secret、User 文件、Root 文件；Quiz 中 role、S3、internal bucket、trivia、other 权限、sudo Facter 与 custom facts 均可在相应阶段观察。发现 README 明确 CMS 默认 VHost 可直接 IP:80 访问且无需 hosts，但 AccountReview/QuietLedger 题面和母稿 Writeup 原先要求 `facts.trytopwn.test`；已统一为 HTTP IP:80，QuietLedger 改为全新实例独立起步，母稿同步更正。当前分支 CI #49277161033 通过：真实 Camaleon 注册/登录与角色 Mass Assignment、普通用户被拒绝读取文件系统设置、MinIO Bucket 与加密 SSH key、ssh2john/John 离线恢复、OpenSSH trivia/User Flag、sudo Facter custom fact/root Flag 全部通过。
 - [~] `forge` — 已对照公开 HTB Forge Writeup 与真实 Flask URL importer/redirect SSRF、localhost-only admin portal、urllib FTP handler、vsftpd chroot、OpenSSH 和 Python pdb root helper。五份 Challenge 均从全新实例 HTTP IP:80 开始；FTP/SSH/Root 专项独立重做前置路径，不依赖其他 Challenge 会话或 Flag；Integrated 题也不要求先完成其他专项。CI #49277740993 完整验证四枚 Flag：真实 redirect SSRF 进入内部门户、urllib FTP 读取 FTP Flag/SSH key、OpenSSH User Flag、sudo remote-manage 异常进入 root pdb 并取得 Root Flag。**正式 release 尚未执行**：当前答案是生成器占位值，尚无不可变 release Manifest；需在内容验收后单独 dispatch `forge-release.yml` 生成并提交固定 Flags/答案、发布 GHCR。
 - [x] `forgot` — 已对照 0xdf https://0xdf.gitlab.io/2023/03/04/htb-forgot.html 与独立源代码分析 https://github.com/0xh7ml/htb-wiki/blob/38e5d0d0abc6bf85a52586b4221219b0e4b4eb2b/raw/htb-forgot.md；PR #263/#354 已合并 main，Web-only Challenge 与累计 Web/User/Root Challenge 均已落地，主分支 GHCR 镜像已发布。入口域名 `forgot.trytopwn.test` 与 Host 依赖一致，两道 Challenge 均有独立初始入口及 hosts 映射说明。Web Quiz 五题依次对应 Host、后台重置链接访问行为、`/static`、Web Cache Deception、管理员内部备注 Flag；Root Challenge 三枚 Flag 顺序为 Web/User/Root。删除误导性 `Password Cracking` 标签，修正 Web Cache Deception 分类和 User Hint。原 E2E 的固定初始密码绕过了 Host Header 恢复链，已改为随机未知初始密码，并要求 Host Header callback 先重置账户，再用新密码进入同一玩家会话；同时断言固定旧密码不能登录、User Flag 精确匹配 Manifest。Full CI #286 https://github.com/10010100111000/AttackBoxModule/actions/runs/49418891325 与 Fast checks #221 https://github.com/10010100111000/AttackBoxModule/actions/runs/49418891264 全绿：三枚精确 Flag、真实 Varnish/SSH/TensorFlow 链、2.6.4 负向对照、重启持久性均通过。目标镜像 614,382,431 bytes，稳态 430.4 MiB，262 PIDs。修正 machine/web curriculum 的合并状态、E2E 证据、inventory 行及失效 research-plan 链接。审查分支改动尚未合并/发布；主分支 GHCR 仍是 PR #354 发布的旧版本。
-- [ ] `funnel` — `labs/funnel/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [x] `funnel` — 已对照 HTB Funnel 官方页面与 OneBee 公开 Walkthrough https://onebee.blog/blog/htb/funnel/ 核对真实路径。Challenge 仍为一台 Linux Fundamentals / Network Services 练习、一个数据库 Flag，无虚构 Root 阶段。FTP 默认 Banner 恢复为真实 `220 (vsFTPd 3.0.3)`；Quiz 改为匿名 FTP 目录 `mail_backup`、PDF 默认密码、欢迎邮件中的默认账户、PostgreSQL、127.0.0.1、SSH Local Port Forwarding、`secrets` 数据库与 Flag。E2E 不再硬编码 Christine：从真实邮件解析五个候选账户，逐一使用 PDF 密码尝试 SSH，只有 Christine 成功；同时断言 Christine 无法执行本地 psql、PostgreSQL 仅监听回环、攻击者不能直连 5432，最终通过 SSH 本地转发取得与 Manifest 一致的 Flag。Full E2E #49420946509 通过；镜像 149,818,708 bytes，内存 48.04 MiB，10 PIDs。修复 README 失效 review.md 链接与从仓库根目录构建命令。运行时基于 Debian Bookworm / PostgreSQL 15，与原 HTB Ubuntu 20.04 环境有明确重建差异，已记录；没有宣称字节级复刻。
 - [ ] `gavel` — `labs/gavel/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `goodgames` — `labs/goodgames/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `guardian` — `labs/guardian/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -693,6 +693,19 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - 工程修订：`source-lock.json` 原先称 CI 不应包含 full-chain attacker worker，与实际 `.github/workflows/environment-e2e.yml` 矛盾；现已改为记录当前网络型 E2E 验收要求。没有改变靶机漏洞链。
 - 限制：README 对 Laravel/UniSharp 的精确上游 patch 版本仍保留“未完全确认”的说明；此 Lab 是真实组件与漏洞路径的独立重建，不宣称逐字节复刻原 HTB 镜像。
 - 判定：两份 Challenge 的入口、阶段定位、Quiz、Hint 和真实利用路径一致；完整 E2E 有效，PASS。
+
+## Funnel 审查记录（2026-12-15）
+
+- Lab / Challenge：`funnel`；Linux Fundamentals / Network Services，单一 Flag，不设置不存在的 Linux Root 阶段。
+- 公开依据：HTB Funnel 官方页面；OneBee Walkthrough https://onebee.blog/blog/htb/funnel/。
+- 玩家路径：匿名 FTP → `mail_backup` → `password_policy.pdf` 获取默认密码 + `welcome_28112022` 获取五个候选用户名 → 对五个用户名进行 SSH 密码喷洒，仅 `christine` 成功 → 检查 TCP 监听，发现 PostgreSQL 绑定 `127.0.0.1:5432` → 使用 SSH Local Port Forwarding → 枚举数据库并连接 `secrets` → 读取 `public.flag`。
+- 真实组件：vsftpd 默认 Banner `220 (vsFTPd 3.0.3)`、OpenSSH、PostgreSQL；没有伪造 FTP/SSH/数据库 API。目标本地 psql 可执行文件对 Christine 不可执行，攻击机也无法直接连接目标 TCP/5432。
+- Quiz：七道知识题覆盖 FTP 目录、默认密码、候选账户、数据库服务、监听地址、转发类型和数据库名，最后一题提交唯一 Flag。答案与实际 FTP 文件、SSH 登录结果、socket listener 和 PostgreSQL 数据库/表一致。
+- E2E 缺陷与修复：原 E2E 从候选列表中直接选择 `christine`，没有真实验证身份发现。现在 attacker 从邮件解析全部五个用户名，逐一尝试 PDF 密码，并断言唯一成功身份为 Christine；同时验证本地 psql 权限边界、攻击者直连拒绝、SSH 本地转发与精确 Flag。
+- CI：Full independent non-root network E2E #49420946509 通过。镜像 149,818,708 bytes，运行内存 48.04 MiB，10 PIDs。工作流已加入 audit 分支 push 触发，确保本分支变更会真实执行。
+- 工程 / 文档：移除人为设置的 `Funnel FTP Server` Banner，保留真实 vsftpd 默认版本 Banner；修正 README 中不存在的 `reports/funnel/review.md` 引用与错误的根目录 Docker build 命令。README 明确说明 Debian Bookworm / PostgreSQL 15 与原 HTB Ubuntu 20.04 环境的重建差异。
+- Curriculum：保持 `track: service`，`validated_skills` 为空；这不是 Web Academy 的 31-topic 技能覆盖项。实现技能记录 FTP discovery、SSH tunneling 与 DB service。
+- 判定：公开利用路径、Challenge Quiz、Hint、真实服务行为和独立非 root E2E 对齐，PASS。审查分支未创建 PR、未合并 main。
 
 ## Forgot 审查记录（2026-12-15）
 
