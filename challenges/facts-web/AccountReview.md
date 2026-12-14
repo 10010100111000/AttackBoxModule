@@ -1,4 +1,6 @@
 ---
+
+**访问入口：** `http://<靶机IP>:80/`。Facts 的 CMS 使用默认 Web 虚拟主机，可直接通过靶机 IP 访问，无需配置 hosts 或进行端口扫描。
 category: Linux Fundamentals
 tags:
   - Mass Assignment
