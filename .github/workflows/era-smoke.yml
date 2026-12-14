@@ -48,10 +48,14 @@ jobs:
           for script in labs/era/scripts/entrypoint.sh labs/era/scripts/monitor.sh labs/era/tests/smoke.sh labs/era/tests/e2e.sh labs/era/tests/flag-targets.sh labs/era/tests/web-preview-proof.sh labs/era/tests/root-exploit-proof.sh; do
             bash -n "$script"
           done
-      - name: Build one Era target
-        run: docker build -f labs/era/Dockerfile -t ttp-era:ci labs/era
-      - name: Start one Era target
-        run: docker run -d --name era-ci --network bridge --memory 1g --cpus 2 ttp-era:ci
+      - name: Create isolated Era test network
+        run: docker network create era-e2e
+      - name: Build Era target and external attacker
+        run: |
+          docker build -f labs/era/Dockerfile -t ttp-era:ci labs/era
+          docker build -f labs/era/tests/attacker.Dockerfile -t ttp-era-attacker:ci labs/era
+      - name: Start fresh Era target
+        run: docker run -d --name era-ci --network era-e2e --network-alias target --memory 1g --cpus 2 ttp-era:ci
       - name: Verify services, application and image assets
         run: bash labs/era/tests/smoke.sh era-ci
       - name: Run Era end-to-end normal-service journey
@@ -66,12 +70,8 @@ jobs:
         run: |
           docker cp labs/era/tests/web-preview-proof.sh era-ci:/tmp/era-web-preview-proof.sh
           docker exec era-ci bash /tmp/era-web-preview-proof.sh
-      - name: Prove original signer check accepts devs modification under real cron
-        run: |
-          gcc -static -O2 -Wall -Wextra -o /tmp/era-monitor-proof labs/era/tests/monitor-proof.c
-          docker cp /tmp/era-monitor-proof era-ci:/tmp/era-monitor-proof
-          docker cp labs/era/tests/root-exploit-proof.sh era-ci:/tmp/era-root-exploit-proof.sh
-          docker exec era-ci bash /tmp/era-root-exploit-proof.sh
+      - name: Run complete external player chain from a clean target
+        run: docker run --rm --network era-e2e --name attacker ttp-era-attacker:ci
       - name: Print logs on failure
         if: failure()
         run: |
