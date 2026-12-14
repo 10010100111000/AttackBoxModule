@@ -26,7 +26,8 @@ prompt: |
 answer: "TTP{4rht22etlbor44mu}"
 match: trim
 hint: 比较文件展示的业务范围与实际可访问范围。
-~~~quiz
+~~~
+
 
 ~~~quiz
 title: Identity Recovery Flag
@@ -36,7 +37,8 @@ prompt: |
 answer: "TTP{v474xfgkr6kn7sou}"
 match: trim
 hint: 观察账户维护操作与身份之间的关联。
-~~~quiz
+~~~
+
 
 ~~~quiz
 title: Credential Discovery Flag
@@ -46,7 +48,8 @@ prompt: |
 answer: "TTP{37ccqul6fhuaste7}"
 match: trim
 hint: 比较不同业务服务的账户使用范围。
-~~~quiz
+~~~
+
 
 ~~~quiz
 title: Local Access Flag
@@ -56,7 +59,8 @@ prompt: |
 answer: "TTP{4t5ieypauufs2rbt}"
 match: trim
 hint: 留意文件平台功能和主机访问之间的关系。
-~~~quiz
+~~~
+
 
 ~~~quiz
 title: Signature Audit Flag
@@ -66,4 +70,4 @@ prompt: |
 answer: "TTP{q7ffyssqih7xosbr}"
 match: trim
 hint: 比较维护功能的检查结果与其信任的内容。
-~~~quiz
+~~~
