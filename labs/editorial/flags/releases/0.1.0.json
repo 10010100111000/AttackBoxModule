@@ -1,0 +1,14 @@
+{
+  "lab": "editorial",
+  "version": "0.1.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "user": "TTP{livwedz6g7hk2cti}",
+    "root": "TTP{xgyvh6pcyfocwlyu}"
+  },
+  "locations": {
+    "user": "/home/dev/user.txt",
+    "root": "/root/root.txt"
+  },
+  "notes": "Immutable release values are baked into the image; per-instance overrides are reserved for isolated acceptance tests."
+}
