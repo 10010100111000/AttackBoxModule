@@ -102,7 +102,14 @@ jobs:
           host_gateway="$(docker network inspect bridge --format '{{(index .IPAM.Config 0).Gateway}}')"
           test -n "$host_gateway"
           reset_password="$(python3 -c 'import secrets; print(secrets.token_urlsafe(24))')"
+          echo "::add-mask::$reset_password"
           echo "FORGOT_RESET_PASSWORD=$reset_password" >> "$GITHUB_ENV"
+          # The original fixed placeholder must not authenticate this account.
+          curl -fsS -H 'Host: forgot.trytopwn.test' \
+            --data-urlencode 'username=robert-dev-10090' \
+            --data-urlencode 'password=not-known-to-player' \
+            -L http://127.0.0.1:18080/login -o /tmp/forgot-static-password.html
+          ! grep -q 'Logged In As robert-dev-10090' /tmp/forgot-static-password.html
           nohup python3 -m http.server 18081 --bind 0.0.0.0 --directory /tmp >/tmp/forgot-reset-callback.log 2>&1 &
           callback_pid=$!
           trap 'kill "$callback_pid" 2>/dev/null || true' EXIT
@@ -191,7 +198,9 @@ jobs:
             -o StrictHostKeyChecking=no \
             -o UserKnownHostsFile=/dev/null \
             diego@127.0.0.1 'cat /home/diego/user.txt' > /tmp/forgot-user-flag
-          python3 -c 's=open("/tmp/forgot-user-flag").read().strip(); assert s.startswith("TTP{") and s.endswith("}")'
+          expected_user_flag="$(tr -d '\r\n' < labs/forgot/flags/user.txt)"
+          actual_user_flag="$(tr -d '\r\n' < /tmp/forgot-user-flag)"
+          test "$actual_user_flag" = "$expected_user_flag"
           docker exec forgot-ci sh -c "printf '%s' 'TTP_FORGOT_ROOT_READ_OK' > /tmp/forgot-root-canary && chown root:root /tmp/forgot-root-canary && chmod 0400 /tmp/forgot-root-canary"
           docker exec --user diego forgot-ci sh -c 'test ! -r /tmp/forgot-root-canary'
           root_probe="$(cat <<'PAYLOAD'
