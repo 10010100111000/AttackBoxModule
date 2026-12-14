@@ -2795,7 +2795,7 @@ S4U2Self 允许服务使用自己的 TGT 向 KDC 发起 TGS 请求，取得一�
 - `userName`：用户主体名称。
 - `userRealm`：用户所属 Kerberos Realm。
 - `auth-package`：认证包名称，必须为 `Kerberos`。
-- `cksum`：对上述身份标识字段计算的带密钥校验值。按照 MS-SFU 的规范定义，使用 `KERB_CHECKSUM_HMAC_MD5`，密钥为发起 S4U2Self 请求的服务 TGT 会话密钥，Kerberos Key Usage Number 为 `17`（`KERB_NON_KERB_CKSUM_SALT`）。校验输入不是整段 ASN.1 DER，而是按协议构造的 `S4UByteArray`：先将 `userName.name-type` 编码为 4 字节小端整数，再依次连接 `userName.name-string` 中的字符串、`userRealm` 和 `auth-package`；字符串连接时不包含结尾的空字符。这保护服务提交的身份断言，不能将其理解为用户凭据的证明。
+- `cksum`：对上述身份标识字段计算的带密钥校验值。按照 MS-SFU 的规范定义，使用 `KERB_CHECKSUM_HMAC_MD5`，密钥为发起 S4U2Self 请求的服务 TGT 会话密钥，Kerberos Key Usage Number 为 `17`（`KERB_NON_KERB_CKSUM_SALT`）。校验输入不是整段 ASN.1 DER，而是按协议构造的 `S4UByteArray`：先将 `userName.name-type` 编码为 4 字节小端整数，再依次连接 `userName.name-string` 中按 KerberosString 编码的字符串、`userRealm` 和 `auth-package` 字符串；字符串连接时不包含结尾的空字符。这保护服务提交的身份断言，不能将其理解为用户凭据的证明。
 
 > **互操作注意**：MS-SFU 的规范文本定义了 HMAC-MD5，但 2026 年 5 月提交、目前仍处于 Open 状态的 Impacket PR #2192 记录了部分 Windows Server 2025 KDC 在服务 TGT 使用 AES 会话密钥时，对 HMAC-MD5 `cksumtype` 的兼容性问题，并提出按会话密钥加密类型选择相应 AES 校验类型的修正。Key Usage 仍为 `17`。这是一项来自特定 KDC 环境的互操作报告和工具修正提案，不是 Microsoft 对 MS-SFU 规范的修改；在真实 Windows 环境中测试 S4U2Self 时，应同时检查 TGT 会话密钥的 enctype、PA-FOR-USER 的 `cksumtype` 和 KDC 返回的错误。参见 [MS-SFU：PA-FOR-USER](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/aceb70de-40f0-4409-87fa-df00ca145f5a) 和 [Impacket PR #2192：PA-FOR-USER checksum interoperability fix](https://github.com/fortra/impacket/pull/2192)。
 
@@ -3109,7 +3109,7 @@ Register-ScheduledTask -TaskName "Scheduled Batch" `
 
 > **安全注意：CVE-2025-53779（BadSuccessor）**
 >
-> dMSA 首次随 Windows Server 2025 引入后，曾出现利用 dMSA 迁移链接实施权限提升的漏洞 CVE-2025-53779。Microsoft 于 2025 年 8 月 12 日发布修复；Windows Server 2025 应安装包含该修复的安全更新，例如 KB5063878，Azure Edition 热补丁环境则应按适用的 KB5064010 更新路径维护。不要将“已安装补丁”理解为可以放宽 dMSA 权限：`msDS-GroupMSAMembership` 和 `msDS-ManagedAccountPrecededByLink` 会影响哪些主体可以使用 dMSA、以及 dMSA 与旧账户之间的迁移关联，应视为高敏感目录属性。应限制 dMSA 对象和相关 OU 的创建、写入权限，并审计 dMSA 创建及这些链接属性的变更。参见 [Microsoft Security Response Center：CVE-2025-53779](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-53779)、[KB5063878：Windows Server 2025 安全更新](https://support.microsoft.com/en-us/servicing/os/windows-server/2025/08/august-12-2025-kb5063878-os-build-26100-4946) 和 [KB5064010：Windows Server 2025 Hotpatch](https://support.microsoft.com/en-us/servicing/os/hotpatch/windows-server-2025/2025/august-12-2025-hotpatch-kb5064010-os-build-26100-4851)。
+> dMSA 首次随 Windows Server 2025 引入后，曾出现利用 dMSA 迁移链接实施权限提升的漏洞 CVE-2025-53779。Microsoft 于 2025 年 8 月 12 日发布修复；所有承载 dMSA 的 Windows Server 2025 域控制器都应安装包含该修复的安全更新，例如 KB5063878，Azure Edition 热补丁环境则应按适用的 KB5064010 更新路径维护。不要将“已安装补丁”理解为可以放宽 dMSA 权限：`msDS-GroupMSAMembership` 和 `msDS-ManagedAccountPrecededByLink` 会影响哪些主体可以使用 dMSA、以及 dMSA 与旧账户之间的迁移关联，应视为高敏感目录属性。应限制 dMSA 对象和相关 OU 的创建、写入权限，并审计 dMSA 创建及这些链接属性的变更。参见 [Microsoft Security Response Center：CVE-2025-53779](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-53779)、[KB5063878：Windows Server 2025 安全更新](https://support.microsoft.com/en-us/servicing/os/windows-server/2025/08/august-12-2025-kb5063878-os-build-26100-4946) 和 [KB5064010：Windows Server 2025 Hotpatch](https://support.microsoft.com/en-us/servicing/os/hotpatch/windows-server-2025/2025/august-12-2025-hotpatch-kb5064010-os-build-26100-4851)。
 
 gMSA 的托管密码由 KDS 管理，并允许多台获授权主机检索。dMSA 则将服务身份与指定的计算机身份关联：域控制器根据机器账户凭据派生随机化秘密，并在域控制器侧持有该秘密。服务票据的身份验证与指定设备身份绑定，秘密不会像 gMSA 密码那样由主机直接检索并导出。dMSA 可作为独立账户创建，也可以用于替换传统用户服务账户。
 
@@ -3137,7 +3137,7 @@ New-Item -Path $path -Force | Out-Null
 New-ItemProperty -Path $path -Name "DelegatedMSAEnabled" -Value 1 -PropertyType DWORD -Force
 ~~~
 
-> **RODC 场景**：服务主机位于只能联系 RODC、无法联系可写 DC 的网络中时，Microsoft 将这种 dMSA 部署列为受支持场景，但有两个额外条件：dMSA 账户必须已缓存到该 RODC；dMSA 的 `PrincipalsAllowedToRetrieveManagedPassword` 必须明确包含服务主机的计算机账户。例如：
+> **RODC 场景**：服务主机位于只能联系 RODC、无法联系可写 DC 的网络中时，Microsoft 将这种 dMSA 部署列为受支持场景，但有两个额外条件：dMSA 的秘密必须已按 RODC 的密码复制策略缓存到该 RODC；dMSA 的 `PrincipalsAllowedToRetrieveManagedPassword` 必须明确包含服务主机的计算机账户。例如：
 >
 > ~~~powershell
 > Set-ADServiceAccount -Identity "svc.CohoWebsite" -PrincipalsAllowedToRetrieveManagedPassword "WEB01$"
@@ -3235,4 +3235,4 @@ Windows 11 26H1 通过 Machine Identity Isolation（MII）策略控制机器账�
 
 随后，本章重点讨论 PAC 如何随 Kerberos 票据传递授权数据，以及它与访问令牌（Access Token）、安全描述符（Security Descriptor）之间的区别。通过 PAC 缓冲区、PAC_REQUESTOR_SID、SID Filtering、资源域组扩展和声明转换，理解域内及跨域授权信息的来源；通过 Ticket Signature、Server Signature、KDC Signature 和 Extended KDC Signature，区分票据完整性与 PAC 完整性，并了解 CVE-2020-17049、CVE-2021-42287、CVE-2022-37966、CVE-2022-37967 及 CVE-2024-26248、CVE-2024-29056 的 PAC Validation 更新，以及 2026 年 CVE-2026-20833 RC4 KDC 加固所对应的安全检查和事件日志。
 
-最后，本章介绍了无约束委派、传统 KCD、RBCD、S4U2Self 与 S4U2Proxy，说明前端服务如何在受限策略下代表用户访问后端资源；并进一步介绍身份验证机制保证（AMA）、独立托管服务账户（sMSA）、组托管服务账户（gMSA）和委派托管服务账户（dMSA）。贯穿这些主题的核心原则是：Kerberos 身份验证成功，并不意味着资源访问必然获准；最终授权仍取决于有效安全上下文、信任边界和资源访问控制规则。
+最后，本章介绍了无约束委派、传统 KCD、RBCD、S4U2Self 与 S4U2Proxy，说明前端服务如何在受限策略下代表用户访问后端资源；并进一步介绍身份验证机制保证（AMA）、独立托管服务账户（sMSA）、组托管服务账户（gMSA）和委派托管服务账户（dMSA），包括 dMSA 的迁移状态、主机绑定、RODC 部署限制，以及 CVE-2025-53779（BadSuccessor）所揭示的迁移链接权限风险。
