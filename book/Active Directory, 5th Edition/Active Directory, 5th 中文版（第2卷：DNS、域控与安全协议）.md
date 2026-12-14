@@ -2984,14 +2984,14 @@ AMA 的映射对象是证书中的**颁发策略 OID**，而不是证书模板�
 Microsoft 提供了用于枚举颁发策略和建立策略到通用安全组映射的 PowerShell 辅助脚本。实际部署时，先从 Microsoft 的官方文档附录取得 `get-IssuancePolicy.ps1` 与 `set-IssuancePolicyToGroupLink.ps1`，在具备相应 AD CS/AD DS 管理权限的管理主机上检查林中可用的颁发策略：
 
 ~~~powershell
-.\\get-IssuancePolicy.ps1 -LinkedToGroup:All
-.\\get-IssuancePolicy.ps1 -LinkedToGroup:No
+.\get-IssuancePolicy.ps1 -LinkedToGroup:All
+.\get-IssuancePolicy.ps1 -LinkedToGroup:No
 ~~~
 
 确认目标颁发策略名称或显示名称唯一，并确认它确实是要用于 Kerberos 证书登录的策略后，再建立映射。例如：
 
 ~~~powershell
-.\\set-IssuancePolicyToGroupLink.ps1 `
+.\set-IssuancePolicyToGroupLink.ps1 `
     -IssuancePolicyName "High Assurance" `
     -groupOU "OU_FOR_IPol_linked_groups" `
     -groupName "HighAssuranceGroup"
