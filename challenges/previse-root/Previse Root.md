@@ -3,7 +3,7 @@ category: Linux Privilege Escalation
 tags:
   - Sudo
   - PATH Hijacking
-summary: "你已经取得 Previse 的普通主机账户。维护团队希望确认备份操作是否真正受到权限边界保护。"
+summary: "Previse 的维护团队希望确认备份操作是否真正受到权限边界保护。"
 level: easy
 lab: previse
 ---
