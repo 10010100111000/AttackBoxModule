@@ -59,7 +59,7 @@
 - [x] `cursed-stale-policy` — 已对照 Bug Culture 与 ngaihte 的 HackTheBoo 公开 Writeup、W3C CSP 规范及当前 Fastify/Redis/Puppeteer 实现复核。入口为 `http://<靶机IP>:8000/`，与 Fastify `0.0.0.0:8000`、Docker EXPOSE 和健康检查一致；无 hosts、SSH 或 Linux Root 前置。CSP nonce 在 Redis 中跨响应复用，公开 WebSocket 可读取策略并提交审阅任务，Bull Worker 使用目标内 Chromium 访问 raw EJS XSS 页面，管理员 cookie 非 HttpOnly，回调 JSON 被记录并可从 Request History 读取。当前 Challenge 的三道知识 Quiz（`script-src`、`nonce`、`Nonce Reuse`）及 Hint 均与真实响应头和公开利用路径一致；Flag Quiz 与 `0.1.0` Manifest / `/flag.txt` 完全一致。历史真实浏览器完整链 Run #46173478010（commit `0a66bcafadc02922a75aeed1c61428ebbab57e2c`）通过，精确取回管理员 cookie Flag。与该证据提交比较至本审查基线，`labs/cursed-stale-policy/**` 实现及原 `attack.py` 未变化；Challenge 已迁移目录并增加三道知识 Quiz，已逐题复核。当前新增 `business.py` 主要验证页面导航和静态资源，本轮已审查代码但未在 audit 分支重新运行；它不替代、也不影响已通过的真实浏览器攻击链证据。
 - [x] `delivery` — 已逐题核对 osTicket 工单别名、Mattermost 邮箱验证、Internal 频道 Web Flag、SSH maildeliverer/User、MariaDB bcrypt 离线恢复和 `su` Root 路径。三道 Challenge 均从公开门户开始；User/Root 不依赖其他 Challenge 的会话或 Flag，hosts 映射与真实 Nginx 虚拟主机一致。CI #49272913045 在修复 `main()` 漏传 `ssh_password` 后完整通过：玩家从真实 osTicket 工单创建开始，经 Postfix/SMTP 邮件回流、Mattermost 邮箱验证和 Internal 频道读取 Web Flag；再从同一频道恢复 SSH 凭据、登录 maildeliverer 读取 User Flag，离线恢复数据库 bcrypt 并通过真实 `su` 取得 Root Flag。真实 Chromium 前端和重启后业务持久化也通过。
 - [~] `devvortex` — Web-only Joomla 4.2.6 / CVE-2023-23752 路径与实现及网络 E2E 相符；已将初始入口改为 IP:80，隐藏 Joomla vhost 由 Contact 信息和 HTTP Host 枚举发现，待分支 CI 复验。
-- [ ] `django-debug-xss` — `labs/django-debug-xss/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [x] `django-debug-xss` — 已对照 Vulhub 的 CVE-2017-12794 原始复现、Django 1.11.5 官方安全公告及当前 Django/PostgreSQL/Pyppeteer 实现复核。入口 `http://<靶机IP>:8000/` 与 Docker EXPOSE、Fastify/Django 监听和健康检查一致；无 hosts、SSH 或 Linux Root 阶段。真实利用链从正常注册开始，重复用户名触发 PostgreSQL unique constraint，Django 1.11.4 的原生 DEBUG technical 500 页面未转义异常信息，提交到 Editorial 后由目标内真实 Chromium 的已认证编辑会话访问，XSS 读取受保护 Flag endpoint 并回调外部 attacker。唯一 Flag 与 `0.1.0` Manifest / seed 精确一致。原 Challenge Hint 已细化为首次注册与重复提交同一用户名的响应比较，并引导检查异常 HTML 与编辑部链接处理。审查期间修复 Flag 种子暴露：镜像只复制 `flags/user.txt`，不再把 release Manifest 放进镜像；烘焙种子 root-only，运行时 Flag 为 lab:lab 0600，`start.sh` 验证 reviewbot 无权直接读取。Run #49410132702（workflow run #38）在这些权限修复后全绿，真实独立 attacker + 单目标 E2E 取回精确 Flag；目标镜像 180,487,010 bytes，运行内存约 155.7 MiB / 512 MiB，71 PIDs。README 已澄清当前 CI 只执行易受攻击的 1.11.4，虽保留 `TEST_MODE=patched` 测试分支，但本轮未执行 1.11.5 negative control。上游模型 username 长度 32 被本地改为 512 以承载完整 JS 链，README 已公开说明；漏洞 sink 仍是原生 Django 1.11.4 technical 500，不是自制 XSS endpoint。
 - [x] `dog` — Web/User/Root 独立题面与 IP:80 入口已完成；当前分支 Run #49242010941 连续非 root 玩家链从公开 Git → Backdrop 原生模块安装/Web Flag → SSH User → sudo Bee Root 全部通过。
 - [~] `down` — 已补五份 Challenge 的 HTTP IP:80 入口，并将 Credential Recovery/Privilege Audit 改为从全新实例独立开始；真实 curl file://、netcat 参数注入、PSWM、SSH、sudo 完整 E2E 已存在，待当前分支 CI 复验。
 - [x] `editorial` — 已对照 0xdf、Jacob Krell 公开 Writeup 与真实 Flask SSRF、loopback metadata API、SSH dev、Git 历史凭据、SSH prod、sudo GitPython 3.1.29/CVE-2022-24439。综合题从 HTTP IP:80 开始，不需要 hosts；封面预览是公开业务功能中的真实服务端请求。两枚 Flag 分别对应 dev User 与 root Root，Quiz Hint 指向内网 API/历史提交/生产部署操作，和实际利用路径一致。当前分支双实例完整玩家 E2E #49276260695 通过：两台独立干净容器均从公开封面预览开始，完成 loopback API、SSH dev、历史凭据、prod sudo GitPython UID 0，并分别取回精确 User/Root Flag。
@@ -665,6 +665,20 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - Quiz：`script-src` 对应策略中的脚本来源指令；`nonce` 对应授权特定内联脚本的随机值；`Nonce Reuse` 对应 Redis 缓存导致同一 nonce 在多个响应复用。三个答案均能从 HTTP CSP 响应头及跨响应比较中直接观察，Hint 未泄露 payload。唯一 Flag Quiz 的答案与 `flags/releases/0.1.0.json`、`flag.txt` 一致。
 - E2E：历史 Run #46173478010 通过真实目标内 Chromium、外部 WebSocket/HTTP attacker、完整 nonce-bearing stored XSS 和 callback log 取回精确 Flag；目标镜像约 436 MB，运行时内存约 298 MiB / 1.5 GiB。该证据提交到审查基线之间，Lab 实现与原攻击测试未变化。当前分支新增的 `tests/business.py` 已检查首页/Guidelines 导航、Vite 资源和静态图片，但本轮未在 audit 分支重新运行该附加 smoke；当前工作流只在 PR 或 main push 执行 E2E。
 - 判定：Challenge 文案、Quiz、Hint、IP:8000 入口与真实实现一致；真实浏览器完整攻击链有可复用 CI 证据，PASS。未发现阻断上线的问题。
+
+## Django Debug XSS 审查记录（2026-12-15）
+
+- Lab / Challenge：`django-debug-xss`；Harbor Lights，一道 Web Challenge + 一枚 Web Flag。
+- 公开资料：Vulhub CVE-2017-12794 https://github.com/vulhub/vulhub/tree/master/django/CVE-2017-12794；Django 1.11.5 官方安全公告 https://www.djangoproject.com/weblog/2017/sep/05/security-releases/；GitHub Advisory https://github.com/advisories/GHSA-9r8w-6x8c-6jr9。
+- 漏洞依据：Django 1.11.4 属于受影响版本；1.11.5 修复 technical 500 traceback 区域的 HTML autoescaping 问题。Vulhub 原始复现使用重复用户名触发数据库 unique constraint，再由 DEBUG technical 500 页面将异常信息中的用户输入以未转义 HTML 渲染。
+- 本地实现：保留真实 Django 1.11.4、原生 ORM `User.objects.create(username=...)`、真实 PostgreSQL unique constraint、`DEBUG=True` 和 Django 原生 technical 500 页面；没有自制 XSS echo endpoint。适配点是 PostgreSQL 替代上游示例数据库，以及 User.username `max_length` 从 32 调整到 512 以承载完整 Flag 链 payload；README 已明确记录，前端仍保留 maxlength=32，攻击者需通过原始请求提交。
+- 公开利用链：首次注册 → 重复提交相同 username → PostgreSQL IntegrityError → Django technical 500 reflected XSS → 正常 Editorial 提交队列 → 目标内非 root Chromium 以真实 Django editor session 访问 URL → XSS fetch `/staff/flag` → 回调 attacker listener → 精确 Web Flag。
+- 入口：`http://<靶机IP>:8000/`，与 Dockerfile EXPOSE、Django runserver 监听和健康检查一致；无需 hosts。仅 Web 阶段，无 SSH/User/Root。
+- Quiz / Hint：当前 Challenge 三道知识 Quiz 的答案分别为 `script-src`、`nonce`、`Nonce Reuse`，均可从 CSP/安全上下文观察；Flag Quiz 与 Manifest 一致。Hint 已改为比较首次注册和重复用户名提交的响应，并观察异常页面 HTML 与编辑部链接处理，不泄露 payload。
+- Flag 隔离修复：原 Dockerfile `COPY flags /app/flags` 会把 release Manifest 一并放入镜像，且默认文件权限过宽。已改为只复制 `flags/user.txt`，将 `/app/flags` 设为 root:root 0700、seed 设为 root:root 0600；初始化时再复制到 `/run/django/editorial.flag`，归属 lab:lab 0600。启动脚本断言 lab 可读、reviewbot 不可读，且镜像中不存在 releases Manifest。
+- E2E：Run #49410132702（workflow run #38）在上述 seed 隔离修复后通过。使用单目标和独立 attacker，真实 Chromium、PostgreSQL 和外部回调，最终取得与 Manifest 完全一致的 Flag。目标镜像约 180 MB，运行内存约 156 MiB / 512 MiB。
+- 限制：`attacker_chain.py` 支持 `TEST_MODE=patched`，但当前 workflow 只构建和运行 Django 1.11.4 易受攻击目标；本轮没有实际运行 Django 1.11.5 negative control，不把它算作已验收证据。
+- 判定：正文、入口、Quiz、Hint、真实组件和完整 Web Flag E2E 均 PASS；Flag 种子权限泄露已修复。未发现阻断上线的问题。
 
 ## Ledger 审查记录（2026-12-14）
 
