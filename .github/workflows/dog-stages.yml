@@ -82,5 +82,6 @@ jobs:
             DOG_ADMIN_PASSWORD="$password" \
             DOG_FLAG_WEB="$(cat labs/dog/flags/web.txt)" \
             python3 /tmp/dog-web-stage.py
+          sudo -u nobody -- env HOME=/tmp PYTHONPATH=/tmp/dog-client-packages DOG_URL=http://127.0.0.1:18080/ DOG_FLAG_WEB="$(cat labs/dog/flags/web.txt)" DOG_FLAG_USER="$(cat labs/dog/flags/user.txt)" DOG_FLAG_ROOT="$(cat labs/dog/flags/root.txt)" DOG_SSH_PORT=12222 python3 labs/dog/tests/full_chain_e2e.py
           docker stats --no-stream dog-stage-ci --format 'TARGET_MEMORY={{.MemUsage}} PIDS={{.PIDs}}'
           docker image inspect --format 'IMAGE_BYTES={{.Size}}' dog-stage-ci
