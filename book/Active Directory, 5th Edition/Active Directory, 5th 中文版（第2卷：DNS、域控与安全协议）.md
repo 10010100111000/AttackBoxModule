@@ -2924,7 +2924,7 @@ S4U2Self 使用的身份断言数据有两种格式：`PA-FOR-USER`（padata typ
 
 Microsoft 在 2026 年 1 月 13 日更新 MS-SFU 客户端行为：Windows 客户端默认在 `KRB_TGS_REQ` 中发送 `PA-S4U-X509-USER`，只有在确有兼容性需要时才发送 `PA-FOR-USER`。当 KDC 支持 type `130` 时，会在 `KRB_TGS_REP` 中返回相应 padata，并提供规范化后的用户 `cname`；服务在继续追逐跨 Realm Referral 时，必须使用响应中的规范化 `cname` 更新后续 S4U 请求中的身份字段。若服务只发送 `PA-S4U-X509-USER`，却没有在响应中收到该 padata，协议要求服务登录失败，而不能把响应默认为成功。参见 [MS-WINPROTLP：What’s New and Changed](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-winprotlp/e168a474-7de2-421c-b460-91adf87692a3)、[MS-SFU：Service Sends S4U2Self KRB_TGS_REQ](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/169d1301-0a0b-430e-9f01-628870a0dc8a) 和 [MS-SFU：Service Receives S4U2Self KRB_TGS_REP](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/e0bd7475-d420-466b-9e6d-a8321297fc96)。
 
-MS-SFU 的 2026 年 12 月 8 日发布版本为 26.0。其产品行为附录还记录了 `PhaseOutOldStyleS4U`：未安装 [CVE-2026-20849](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-20849) 更新的 Windows 10 及以后版本、Windows Server 2008 及以后版本，将该开关设为 `FALSE`。因此，旧式 `PA-FOR-USER` 是否仍可用，不能只根据 Windows Server 的主版本号推断；应核对 KDC 更新状态、该兼容开关及客户端实际发送的 padata。这里不应把“客户端默认改用 type 130”误解为“所有 KDC 已无条件拒绝 type 129”。参见 [MS-SFU：Published Versions and Appendix A — Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/)。
+MS-SFU 的 2026 年 12 月 8 日发布版本为 26.0。其产品行为附录在 **3.1.1（SFU 客户端的数据模型）**中记录了 `PhaseOutOldStyleS4U`：未安装 [CVE-2026-20849](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-20849) 更新的 Windows 10 及以后版本、Windows Server 2008 及以后版本，将该开关设为 `FALSE`。这属于发起 S4U 请求的服务端客户端行为，不是 KDC 的注册表策略。判断旧式 `PA-FOR-USER` 是否仍会被发送，应检查服务主机的更新状态、该客户端开关及实际 padata；判断 KDC 是否接受 type `129`，则是另一项服务器端兼容性检查。不要把它与后文 KDC 端的 `NonForwardableDelegation` 强制检查混为一谈。参见 [MS-SFU：Published Versions and Appendix A — Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/)。
 
 > **旧式 `PA-FOR-USER` 互操作注意**：截至 2026 年 12 月 10 日，Impacket PR #2192 仍处于 Open 状态。该报告指出，部分 Windows Server 2025 KDC 在服务 TGT 使用 AES 会话密钥时，会拒绝使用 HMAC-MD5 `cksumtype` 的旧式 `PA-FOR-USER` 请求，并要求 checksum 类型与会话密钥加密类型匹配。这是针对旧式 type `129` 的特定实现互操作报告和工具修正提案，不是 Microsoft 对 MS-SFU 规范的修改；不能将它套用到 type `130`，因为 `PA-S4U-X509-USER` 本来就按 TGT 会话密钥加密类型选择 checksum。排查旧式请求时，应同时检查 TGT 会话密钥的 enctype、`PA-FOR-USER` 的 `cksumtype` 和 KDC 返回的错误。参见 [MS-SFU：PA-FOR-USER](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/aceb70de-40f0-4409-87fa-df00ca145f5a) 和 [Impacket PR #2192：PA-FOR-USER checksum interoperability fix](https://github.com/fortra/impacket/pull/2192)。
 
@@ -2961,13 +2961,24 @@ KDC 不会仅因为前端提交了证据票据就签发后端票据。它还要�
 
 在传统约束委派（KCD）中，S4U2Proxy 在传统 KCD 路径下要求附加的证据票据带有 `FORWARDABLE` 标志。如果前端需要通过 S4U2Self 取得可用于传统 KCD 的证据票据，通常还需要在前端服务账户上启用“信任此用户进行委派”（Trusted to Authenticate for Delegation）设置。该设置对应 `userAccountControl` 中的 `TRUSTED_TO_AUTH_FOR_DELEGATION` 标志。它控制 KDC 是否为该服务签发带有 `FORWARDABLE` 标志的 S4U2Self 服务票据。
 
-RBCD 有一项重要例外：在资源型约束委派请求中，KDC 可以接受**由 S4U2Self 生成、但没有 `FORWARDABLE` 标志的用户证据票据**，前提是该用户不是禁止委派的敏感用户。协议中的“非敏感用户”判断，是检查 PAC 的 `KERB_VALIDATION_INFO.UserAccountControl` 字段中是否未设置 `USER_NOT_DELEGATED` 位。普通的非可转发票据并不会因此自动变成可用于 RBCD 的证据票据；该例外针对的是符合条件的 S4U2Self 票据，并且请求必须采用 RBCD 协议路径。
+RBCD 有一项重要例外：MS-SFU 客户端可以在资源型约束委派请求中使用**由 S4U2Self 生成、但没有 `FORWARDABLE` 标志的用户证据票据**，前提是该用户不是禁止委派的敏感用户。协议中的“非敏感用户”判断，是检查 PAC 的 `KERB_VALIDATION_INFO.UserAccountControl` 字段中是否未设置 `USER_NOT_DELEGATED` 位。注意，这描述的是客户端允许采用的请求路径，并不保证每一台 KDC 都会接受该非可转发票据；KDC 端是否启用了 `NonForwardableDelegation` 强制检查，会进一步决定请求能否成功。
 
-如果客户端使用这类非可转发的 S4U2Self 证据票据发起 S4U2Proxy，MS-SFU 还建议客户端定位到支持 Windows Server 2012 域行为（`DS_BEHAVIOR_WIN2012`）的域控制器处理请求。这是协议规定的兼容性建议，不代表任意非可转发服务票据都可以用于 RBCD。
+如果客户端使用这类非可转发的 S4U2Self 证据票据发起 S4U2Proxy，MS-SFU 还建议客户端定位到支持 Windows Server 2012 域行为（`DS_BEHAVIOR_WIN2012`）的域控制器处理请求。但 `DS_BEHAVIOR_WIN2012` 只说明 KDC 具备相应的 RBCD 协议能力，并不代表它关闭了安全强制检查；如果 KDC 已启用 `NonForwardableDelegation`，仍会拒绝非可转发证据票据。
 
-RBCD 不要求前端账户设置 `TRUSTED_TO_AUTH_FOR_DELEGATION`，但这不表示 KDC 会把该 UAC 标志视为已设置，也不会因此把 S4U2Self 证据票据改成可转发票据。RBCD 使用 `PA-PAC-OPTIONS` 中的 RBCD 标志进入资源端授权路径，由目标服务账户的 `ServicesAllowedToReceiveForwardedTicketsFrom`（AD 中对应 `msDS-AllowedToActOnBehalfOfOtherIdentity`）安全描述符检查前端服务主体。该路径允许符合条件的、由 S4U2Self 生成的非 `FORWARDABLE` 证据票据用于非敏感用户；`TRUSTED_TO_AUTH_FOR_DELEGATION` 仍只控制 KDC 是否为服务签发带 `FORWARDABLE` 标志的 S4U2Self 票据。资源端授权检查和用户禁止委派限制仍然有效。参见 [MS-SFU：Using ServicesAllowedToSendForwardedTicketsTo](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/6d76bf10-3c48-4e14-9992-df1bd456455e) 和 [MS-SFU：Using ServicesAllowedToReceiveForwardedTicketsFrom](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/dd1b47f9-580c-4c4e-8f34-4485b9728331)。
+RBCD 的资源端授权本身不依赖前端账户上的 `TRUSTED_TO_AUTH_FOR_DELEGATION` 标志：KDC 使用 `PA-PAC-OPTIONS` 中的 RBCD 标志进入资源端授权路径，再由目标服务账户的 `ServicesAllowedToReceiveForwardedTicketsFrom`（AD 中对应 `msDS-AllowedToActOnBehalfOfOtherIdentity`）安全描述符检查前端服务主体。但这不意味着非可转发证据票据在所有环境中都能使用。若 KDC 启用了 `NonForwardableDelegation` 强制检查，非 `FORWARDABLE` 的证据票据会被拒绝；此时若采用 S4U2Self 进行协议转换，就必须取得可转发的证据票据，而 `TRUSTED_TO_AUTH_FOR_DELEGATION` 会影响 KDC 是否为服务签发带 `FORWARDABLE` 标志的 S4U2Self 票据。该标志不是 RBCD 的资源端授权清单，也不能覆盖用户本身的禁止委派限制。参见 [MS-SFU：Using ServicesAllowedToSendForwardedTicketsTo](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/6d76bf10-3c48-4e14-9992-df1bd456455e) 和 [MS-SFU：Using ServicesAllowedToReceiveForwardedTicketsFrom](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/dd1b47f9-580c-4c4e-8f34-4485b9728331)。
 
-> **特别注意**：如果用户账户启用了“账户敏感，无法被委派”（Account is sensitive and cannot be delegated），或者用户属于受保护用户（Protected Users）等禁止委派的范围，不能通过改用 RBCD 来绕过这些限制。协议转换、证据票据是否可转发、用户是否允许被委派，是三个相关但不同的判断。
+> **特别注意**：如果用户账户启用了“账户敏感，无法被委派”（Account is sensitive and cannot be delegated），或者用户属于受保护用户（Protected Users）等禁止委派的范围，不能只依赖账户标志推断所有 KDC 都会拒绝 RBCD。CVE-2020-16996 修复前，或 KDC 未启用相应强制检查时，非可转发 S4U2Self 票据的 RBCD 例外可能造成 Protected Users 保护被绕过；必须同时确认所有相关域控制器都已更新并启用 `NonForwardableDelegation` 强制模式。
+
+> **KDC 端的强制检查：CVE-2020-16996**
+>
+> Windows Server 2012 及以后版本的 KDC 在安装相应安全更新后，支持 `NonForwardableDelegation` 强制检查。启用后，KDC 不允许把未标记为 `FORWARDABLE` 的 Kerberos 服务票据继续用于委派；这会关闭旧式 RBCD 非可转发证据票据例外，并保护 Protected Users 等禁止委派账户。Microsoft 的部署指南要求：
+>
+> 1. 在所有承载 AD DS 域控制器角色的服务器上安装 2020 年 12 月 8 日或之后的更新，包括 RODC。
+> 2. 在所有相关 DC 上一致启用强制模式。2021 年 3 月 9 日及之后的更新进入强制阶段；除非注册表值显式设为 `1`（禁用），否则 DC 处于强制模式。
+> 3. 如需手动核对，注册表位置为 `HKLM\System\CurrentControlSet\Services\Kdc`，值名 `NonForwardableDelegation`，类型 `REG_DWORD`：`0` 表示启用强制模式，`1` 表示禁用强制模式。安装更新本身不会创建该值；应结合目标系统的更新阶段和实际注册表配置判断。
+> 4. 在启用强制模式前，先更新所有 DC，并等待至少一天，使此前签发的 S4U2Self 服务票据过期。不要在林或域内只更新部分 DC，否则不同 KDC 的处理差异可能造成间歇性委派失败。
+>
+> 参见 [Microsoft KB4577252：管理 CVE-2020-16996 的 RBCD / Protected Users 保护部署](https://support.microsoft.com/en-us/servicing/os/windows-server/2020/12/kb4577252-managing-deployment-of-rbcd-protected-user-changes-for-cve-2020-16996) 和 [MS-SFU：Appendix A Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/a47e0084-d6c3-40ba-8c3c-f1eeb3d85ecf)。
 
 ###### 传统 KCD 与 RBCD 的区别
 
@@ -2975,7 +2986,7 @@ RBCD 不要求前端账户设置 `TRUSTED_TO_AUTH_FOR_DELEGATION`，但这不表
 | --- | --- | --- | --- |
 | 无约束委派（Unconstrained Delegation） | 前端账户的委派控制设置 | 前端服务是否被允许使用可转发的用户 TGT | 范围最宽，前端可能代表用户访问网络上的其他服务 |
 | 传统约束委派（KCD） | 前端账户的 `msDS-AllowedToDelegateTo` 属性 | 目标 SPN 是否位于前端允许委派的服务列表中 | S4U2Proxy 要求可转发证据票据；协议转换通常需要 `TRUSTED_TO_AUTH_FOR_DELEGATION` |
-| 基于资源的约束委派（RBCD） | 后端资源账户的 `msDS-AllowedToActOnBehalfOfOtherIdentity` 安全描述符 | 目标服务账户的资源端安全描述符是否允许前端服务主体 | 不要求前端设置 `TRUSTED_TO_AUTH_FOR_DELEGATION`；特定的非 `FORWARDABLE` S4U2Self 票据可用于非敏感用户，但不会因此被改成可转发票据 |
+| 基于资源的约束委派（RBCD） | 后端资源账户的 `msDS-AllowedToActOnBehalfOfOtherIdentity` 安全描述符 | 目标服务账户的资源端安全描述符是否允许前端服务主体 | 资源端授权不要求前端 UAC 标志；非可转发 S4U2Self 票据仅在 KDC 未启用 `NonForwardableDelegation` 强制检查时可能被接受 |
 
 传统 KCD 由前端服务账户记录它可以代表用户访问的后端服务。其目标 SPN 列表存储在前端账户的 `msDS-AllowedToDelegateTo` 属性中。该模式通常要求前端与后端服务处于适用的同一域配置范围内。
 
@@ -3040,7 +3051,10 @@ S4U2Self 和 S4U2Proxy 不是普通的服务登录功能。允许某个服务调
 
 还应注意，S4U 委派通常对客户端是透明的：客户端不需要把 TGT 交给前端，也不一定能够从自身流程中判断前端是否执行了委派。是否允许委派主要由服务端实现和 KDC 本地策略决定。因此，不能把客户端是否请求委派当作服务端授权的唯一依据。
 
-参考：[MS-SFU：Service for User Protocol Specification（2026-03-30 发布版本）](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/3bff5864-8135-400e-bdd9-33b552051d94)、[S4U Overview](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/36d103d2-61a6-42d5-a725-74de3205cdaf)、[S4U2Self](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/02636893-7a1f-4357-af9a-b672e3e3de13)、[S4U2Proxy](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/bde93b0e-f3c9-4ddf-9f44-e1453be7af5a)、[S4U2Proxy 请求与非可转发票据](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/ddb2cafd-1f01-4834-b52a-d4a5b34cd960)、[KDC 的传统 KCD 检查](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/6d76bf10-3c48-4e14-9992-df1bd456455e)、[资源端 RBCD 安全描述符检查](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/dd1b47f9-580c-4c4e-8f34-4485b9728331)、[PA-FOR-USER](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/aceb70de-40f0-4409-87fa-df00ca145f5a)、[PA-S4U-X509-USER](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/cd9d5ca7-ce20-4693-872b-2f5dd41cbff6)、[MS-WINPROTLP：2026 年 S4U 请求行为更新](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-winprotlp/e168a474-7de2-421c-b460-91adf87692a3)、[MS-SFU：Service Receives S4U2Self KRB_TGS_REP](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/e0bd7475-d420-466b-9e6d-a8321297fc96)、[S4U_DELEGATION_INFO](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/fce87259-b958-4617-9758-c4cd5ed47e5a)、[Kerberos Constrained Delegation Overview](https://learn.microsoft.com/en-us/windows-server/security/kerberos/kerberos-constrained-delegation-overview)、[LsaLogonUser](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/nf-ntsecapi-lsalogonuser)、[KERB_S4U_LOGON](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/ns-ntsecapi-kerb_s4u_logon)。MS-SFU 的 2026 年 12 月 8 日发布版本为 26.0；其产品行为附录记录了 `PhaseOutOldStyleS4U` 与 CVE-2026-20849 的兼容性差异。
+l=>l.replace(
+  "[KERB_S4U_LOGON](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/ns-ntsecapi-kerb_s4u_logon)。",
+  "[KERB_S4U_LOGON](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/ns-ntsecapi-kerb_s4u_logon)、[KB4577252：CVE-2020-16996 RBCD / Protected Users 强制部署](https://support.microsoft.com/en-us/servicing/os/windows-server/2020/12/kb4577252-managing-deployment-of-rbcd-protected-user-changes-for-cve-2020-16996)。"
+ )
 
 ##### 补充原理：双跳问题与后端身份
 
