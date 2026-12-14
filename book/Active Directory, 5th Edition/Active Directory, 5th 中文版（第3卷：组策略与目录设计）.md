@@ -1257,7 +1257,7 @@ FGPP 由域控制器根据目录中的 PSO、对象关联关系和组成员关�
 
 可以通过 Active Directory 管理中心（ADAC）、Active Directory PowerShell 模块或其他目录管理工具创建和维护 PSO。本章以 ADAC 和 Microsoft 提供的 PowerShell cmdlet 为主要操作方式。
 
-> **注意**：如果您不熟悉 ADAC，请参阅第 3 章。
+> **注意**：如果您不熟悉 ADAC，请参阅《Active Directory》第 1 卷第 3 章。
 
 ### 12.2. 细粒度密码策略的应用场景
 
@@ -1567,7 +1567,7 @@ PS C:\> Get-ADFineGrainedPasswordPolicy -Identity "Presidential Policy" | Format
 
 如果使用身份管理系统（Identity Management System）或预配工具（Provisioning Tool）管理 PSO，应向该工具运行所用的服务账户授予维护关联关系所需的权限。具体而言，可以按实际流程授予其修改 PSO 的 `msDS-PSOAppliesTo` 属性，和/或管理相应全局安全组成员身份的权限。应遵循最小权限原则，只委派自动化流程实际需要的对象和属性权限，不要因此授予不必要的域管理权限。
 
-> **注意**：有关 Active Directory 权限和委派的详细信息，请参阅第 16 章。
+> **注意**：有关 Active Directory 权限和委派的详细信息，请参阅《Active Directory》第 4 卷第 16 章。
 ### 12.6. 小结
 
 细粒度密码策略（Fine-Grained Password Policies，FGPP）允许管理员通过密码设置对象（Password Settings Object，PSO），在同一个域内为不同用户群体设置不同的密码和账户锁定策略。PSO 可以直接关联到用户，也可以关联到全局安全组。当多个 PSO 可能适用于同一用户时，域控制器会先根据直接关联或组关联确定候选集合，再按优先级和 `objectGUID` 选择唯一的有效 PSO；不同 PSO 的设置不会逐项合并。如果没有适用的 PSO，则使用域默认密码和账户锁定策略。
@@ -2675,7 +2675,7 @@ KCC 的拓扑计算周期、站点内变更通知延迟、站点间复制间隔�
 
 ##### 将域控制器放在何处
 
-域成员通过 IP 地址与 AD 子网配置确定所属站点。客户端定位 DC 时，通常优先选择满足条件的本地站点域控制器。如果本地没有可用的 DC，DC Locator 会根据可用的站点及 DNS 信息发现其他合适的服务器。有关具体定位机制，请参阅第 8 章。
+域成员通过 IP 地址与 AD 子网配置确定所属站点。客户端定位 DC 时，通常优先选择满足条件的本地站点域控制器。如果本地没有可用的 DC，DC Locator 会根据可用的站点及 DNS 信息发现其他合适的服务器。有关具体定位机制，请参阅《Active Directory》第 2 卷第 8 章。
 
 是否需要在某个站点为某一域部署本地 DC，可以根据以下条件判断：
 

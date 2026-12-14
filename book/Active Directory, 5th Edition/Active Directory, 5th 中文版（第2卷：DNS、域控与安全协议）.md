@@ -902,11 +902,11 @@ Windows Server 2012 引入了虚拟机生成标识符（VM-Generation ID，VMGen
 
 #### 虚拟化对域控制器的影响
 
-探讨虚拟化对域控制器( Domain Controller ,DC )的影响时，通常会涉及两个关键场景。首先是更新序列号回滚( USN rollback )的概念。在第6章讨论虚拟化时，我们提到了更新序列号( Update Sequence Number ,USN )。USN 是 Active Directory 用来跟踪本地数据库每次更改的机制。第二个场景——相对标识符( Relative Identifier ,RID )重用或重复——虽然不太为人所知，但同样存在风险。每当创建安全主体( security principal )时，都会分配一个唯一的 RID 以构造该安全主体的唯一安全标识符( Security Identifier ,SID )。当虚拟机快照被恢复或回滚导致唯一编号( USN 或 RID )被重用时，这两种场景就会显现出来。
+探讨虚拟化对域控制器( Domain Controller ,DC )的影响时，通常会涉及两个关键场景。首先是更新序列号回滚( USN rollback )的概念。在《Active Directory》第 1 卷第 6 章介绍 AD DS 复制时，已经说明了更新序列号（Update Sequence Number，USN）。USN 是 Active Directory 用来跟踪本地数据库每次更改的机制。第二个场景——相对标识符( Relative Identifier ,RID )重用或重复——虽然不太为人所知，但同样存在风险。每当创建安全主体( security principal )时，都会分配一个唯一的 RID 以构造该安全主体的唯一安全标识符( Security Identifier ,SID )。当虚拟机快照被恢复或回滚导致唯一编号( USN 或 RID )被重用时，这两种场景就会显现出来。
 
 ##### USN 回滚
 
-USN 回滚的关键，是复制伙伴将发起数据库实例的 Invocation ID 与该实例产生的 USN 关联起来。如果 DC 的数据库被恢复到较早状态，却继续沿用原来的 Invocation ID，那么它可能重新使用已经发出过的 USN。高水位向量（High-Watermark，HWM）记录某个命名上下文中，直接复制源已成功复制到目标 DC 的进度，用于控制后续增量复制；最新性向量（Up-to-Dateness Vector，UTDV）则按 Invocation ID 记录目标 DC 已经见过的最高发起 USN，用于识别经由不同复制路径传播过的发起更新。二者职责不同，不能把 HWM 理解为 UTDV 的另一种表示。如果同一 Invocation ID 下的旧 USN 被重新分配给新更改，复制伙伴可能依据 UTDV 将这些更新识别为已经接收过的内容，从而跳过真正的新更改。有关 HWM、UTDV 和 Invocation ID 的区别，请参阅第 6 章。
+USN 回滚的关键，是复制伙伴将发起数据库实例的 Invocation ID 与该实例产生的 USN 关联起来。如果 DC 的数据库被恢复到较早状态，却继续沿用原来的 Invocation ID，那么它可能重新使用已经发出过的 USN。高水位向量（High-Watermark，HWM）记录某个命名上下文中，直接复制源已成功复制到目标 DC 的进度，用于控制后续增量复制；最新性向量（Up-to-Dateness Vector，UTDV）则按 Invocation ID 记录目标 DC 已经见过的最高发起 USN，用于识别经由不同复制路径传播过的发起更新。二者职责不同，不能把 HWM 理解为 UTDV 的另一种表示。如果同一 Invocation ID 下的旧 USN 被重新分配给新更改，复制伙伴可能依据 UTDV 将这些更新识别为已经接收过的内容，从而跳过真正的新更改。有关 HWM、UTDV 和 Invocation ID 的区别，请参阅《Active Directory》第 1 卷第 6 章。
 
 以图 9-13 中的场景为例。在此场景中，我们有两台域控制器：DC-A 和 DC-B，DC-A 是虚拟化的。为便于说明，以下假设每次示例目录更新各消耗一个 USN；实际创建或修改一个对象时，可能产生多项属性更新，因此不能根据对象数量直接推算 USN 增量。考虑以下时间线中的事件：
 

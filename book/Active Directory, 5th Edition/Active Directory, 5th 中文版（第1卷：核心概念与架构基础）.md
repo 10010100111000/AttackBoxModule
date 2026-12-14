@@ -358,7 +358,7 @@ SID 的字符串表示由版本号、标识符颁发机构以及最多 15 个子
 
 FSMO 角色可以在符合条件的域控制器之间正常转移（Transfer）。域命名主机可通过“Active Directory 域和信任关系”管理单元转移，架构主机可通过“Active Directory 架构”管理单元转移，域范围的三个角色可以通过“Active Directory 用户和计算机”管理单元管理。也可使用 Windows PowerShell 或 *ntdsutil* 完成转移。第 18 章将进一步介绍相关操作。
 
-如果原角色持有者无法恢复或正常转移角色，可以在确认有必要的情况下夺取（Seize）FSMO 角色。夺取前应考虑原 DC 的故障状态与恢复方案，避免两个服务器同时按照旧的角色归属执行单主机操作。对于永久故障并被移除的 DC，应进行元数据清理，并在需要时重新部署，而不是直接将其恢复为原有状态。有关角色夺取的详细过程，请参阅第 18 章。
+如果原角色持有者无法恢复或正常转移角色，可以在确认有必要的情况下夺取（Seize）FSMO 角色。夺取前应考虑原 DC 的故障状态与恢复方案，避免两个服务器同时按照旧的角色归属执行单主机操作。对于永久故障并被移除的 DC，应进行元数据清理，并在需要时重新部署，而不是直接将其恢复为原有状态。有关角色夺取的详细过程，请参阅《Active Directory》第 4 卷第 18 章。
 
 ##### 补充原理：FSMO 不可用究竟影响什么
 
@@ -556,7 +556,7 @@ Windows Server 2019 和 Windows Server 2022 使用 Windows Server 2016 功能级
 
 参考：[Microsoft：Active Directory Domain Services Functional Levels](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/active-directory-functional-levels)、[Raise Domain and Forest Functional Levels](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/raise-domain-forest-functional-levels)、[MS-ADTS：DC Functional Level Values](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/8f0d9838-d9f2-44b8-b018-b41b62c0580c)。
 
-> **注意**：有关升级 Active Directory 的更多信息，请参阅第 19 章。
+> **注意**：有关升级 Active Directory 的更多信息，请参阅《Active Directory》第 4 卷第 19 章。
 
 ##### Windows 2000 域模式
 
@@ -1862,8 +1862,8 @@ systemFlags 是按位组合的标志。原表中的十进制 18 等于十六进�
 | 6          | 32 (0x0020)  | 创建元组索引。元组索引对中间搜索很有用。中间搜索的通配符位于搜索字符串的开头或中间。例如,中间搜索(`drink=*coke`)将匹配 Cherry Coke、Diet Coke 等。 |
 | 7          | 64 (0x0040)  | 创建子树索引。此索引旨在提高虚拟列表视图( Virtual List View ,VLV)查询的性能。 |
 | 8          | 128 (0x0080) | 将该属性标记为机密。只有对如此标记的属性同时拥有读取属性( Read Property )和控制访问( Control Access )权限的用户,才能查看它。 |
-| 9          | 256 (0x0100) | 从不审核对此属性的更改。此标志是 Windows Server 2008 中的新增标志。审核相关内容参见第 16 章。 |
-| 10         | 512 (0x0200) | 将此属性包含在只读域控制器( Read-Only Domain Controller ,RODC)筛选属性集中。RODC 和筛选属性集参见第 9 章。 |
+| 9          | 256 (0x0100) | 从不审核对此属性的更改。此标志是 Windows Server 2008 中的新增标志。审核相关内容参见《Active Directory》第 4 卷第 16 章。 |
+| 10         | 512 (0x0200) | 将此属性包含在只读域控制器( Read-Only Domain Controller ,RODC)筛选属性集中。RODC 和筛选属性集参见《Active Directory》第 2 卷第 9 章。 |
 
 ##### 索引属性( Indexed Attributes )
 
@@ -1885,7 +1885,7 @@ Windows Server 2008 及更高版本的域控制器（Domain Controller，DC）�
 
 生成索引也会消耗域控制器的 CPU、磁盘 I/O 和内存资源。索引本身不会作为普通目录数据进行复制，因此林中的每台 DC 都需要根据本地数据库独立构建相应索引。构建时间取决于待索引的数据量以及域控制器的硬件性能。
 
-Windows Server 2012 的 DC 支持*延迟索引（Deferred Indexing）*。启用该功能后，DC 不会立即构建新索引，而是在重新启动或收到 `UpdateSchemaNow` LDAP 请求时再执行索引生成。要启用延迟索引，需要修改林范围的 `dsHeuristics` 值，将第 19 个字符设置为 `1`。有关 `dsHeuristics` 的修改方法，请参阅第 16 章。
+Windows Server 2012 的 DC 支持*延迟索引（Deferred Indexing）*。启用该功能后，DC 不会立即构建新索引，而是在重新启动或收到 `UpdateSchemaNow` LDAP 请求时再执行索引生成。要启用延迟索引，需要修改林范围的 `dsHeuristics` 值，将第 19 个字符设置为 `1`。有关 `dsHeuristics` 的修改方法，请参阅《Active Directory》第 4 卷第 16 章。
 
 ##### 模糊名称解析( Ambiguous name resolution ,ANR )
 
@@ -1934,7 +1934,7 @@ Windows Server 2012 的 DC 支持*延迟索引（Deferred Indexing）*。启用�
 
 即使设置了正确的 `searchFlags` 标志，也并非所有属性都能保留在墓碑中。链接属性（Linked Attribute），例如组成员关系，具有不同的存储和复制机制，不能通过该标志强制保留。如果对链接属性设置了墓碑保留标志，Active Directory 会忽略这一设置。
 
-有关墓碑和活动目录回收站的详细信息，请参阅第 18 章。
+有关墓碑和活动目录回收站的详细信息，请参阅《Active Directory》第 4 卷第 18 章。
 
 ##### 子树索引( Subtree Index )
 
@@ -1962,7 +1962,7 @@ AD LDS 默认架构对象的安全描述符通常不包含大量显式的读取�
 
 常见的图形用户界面（Graphical User Interface，GUI）工具既不能直接授予这种细粒度权限，也无法完整显示由其他工具设置的权限。命令行工具 `dsacls.exe` 稍有不同：它可以显示部分权限信息，但不能方便地创建所需的属性级控制访问 ACE。通过 GUI 或 `dsacls.exe` 授予对象完全控制或所有控制访问权限，虽然可以绕过配置困难，却违反最小权限原则，并不适合作为常规方案。
 
-Windows Server 2008 及更高版本的远程服务器管理工具（Remote Server Administration Tools，RSAT）所附带的 LDP 版本能够正确修改 ACL，因此可用于配置机密属性的访问权限。即使林中的 DC 运行较旧版本的 Windows Server，也可以从管理工作站使用相应版本的 LDP。有关修改对象 ACL 的详细信息，请参阅第 16 章。
+Windows Server 2008 及更高版本的远程服务器管理工具（Remote Server Administration Tools，RSAT）所附带的 LDP 版本能够正确修改 ACL，因此可用于配置机密属性的访问权限。即使林中的 DC 运行较旧版本的 Windows Server，也可以从管理工作站使用相应版本的 LDP。有关修改对象 ACL 的详细信息，请参阅《Active Directory》第 4 卷第 16 章。
 
 ##### 属性更改审核
 
@@ -2644,7 +2644,7 @@ DSA GUID（Directory Service Agent GUID）标识目录服务代理对象，对�
 
 调用 ID（Invocation ID）用于标识目录数据库当前的复制实例或世代，保存在 NTDS Settings 对象的 `invocationId` 属性中。属性复制元数据会记录发起更新时使用的 Invocation ID，使接收方能够将发起 USN 关联到正确的数据库世代，而不是将其误认为服务器永久不变的身份标识。
 
-在受支持的恢复流程中，如果目录数据库从备份还原，或检测到虚拟机生成 ID（VM Generation ID）发生变化，AD DS 可能会重置 Invocation ID，使恢复后的数据库被视为新的复制世代。Invocation ID 与 DSA GUID 是不同标识，不能认为其中一个变化就必然意味着另一个也变化。有关 VM Generation ID 的详细说明，请参阅第 9 章。
+在受支持的恢复流程中，如果目录数据库从备份还原，或检测到虚拟机生成 ID（VM Generation ID）发生变化，AD DS 可能会重置 Invocation ID，使恢复后的数据库被视为新的复制世代。Invocation ID 与 DSA GUID 是不同标识，不能认为其中一个变化就必然意味着另一个也变化。有关 VM Generation ID 的详细说明，请参阅《Active Directory》第 2 卷第 9 章。
 
 > **注意**：重置调用 ID 后，网络中的其他域控制器会将其识别为一个新的数据库实例，并在各自维护的表中为其创建新的高水位向量（High-Watermark Vector）和最新性向量（Up-to-Dateness Vector）条目。
 
