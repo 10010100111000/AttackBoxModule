@@ -74,7 +74,9 @@ jobs:
           docker exec boardlight-ci grep -q "define('DOL_VERSION', '17.0.0')" /var/www/html/filefunc.inc.php
           docker exec boardlight-ci test -u /usr/lib/x86_64-linux-gnu/enlightenment/utils/enlightenment_sys
           docker exec boardlight-ci dpkg-query -W -f='enlightenment ${Version}\\n' enlightenment
-          ADMIN_PASSWORD=admin BOARDLIGHT_BASE=http://crm.boardlight.trytopwn.test:18080 \
+          ADMIN_PASSWORD=admin \
+            BOARDLIGHT_BASE=http://crm.boardlight.trytopwn.test:18080 \
+            BOARDLIGHT_BASE_PUBLIC=http://boardlight.trytopwn.test:18080 \
             python3 labs/boardlight/tests/test_business.py
           for table in societe product commande facture commandedet facturedet; do
             count="$(docker exec boardlight-ci mysql -N -uroot -e "SELECT COUNT(*) FROM dolibarr.llx_$table")"
