@@ -2647,7 +2647,7 @@ MS-PAC 进一步将 SID 分为不同处理类别：
 | 类别 | 含义 |
 | --- | --- |
 | `AlwaysFilter` | 不允许通过任何信任边界的 SID。 |
-| `ForestSpecific` | 与特定林相关的特殊 SID；在 `QuarantinedWithinForest`、`CrossForest`、`External` 和 `QuarantinedExternal` 边界中会被过滤，但 **PAC 来源域自身的 ForestSpecific SID 适用规范例外**。例如，来自受信任外部林的 PAC 可以携带其来源域自己的 Domain Admins SID；不能借此携带其他域（尤其是接收方林）的 ForestSpecific SID。该规则阻止的是跨边界冒充其他域的林级或域级特殊身份，而不是一概删除来源域自身的特殊组 SID。 |
+| `ForestSpecific` | 与特定林相关的特殊 SID；在 `QuarantinedWithinForest`、`CrossForest`、`External` 和 `QuarantinedExternal` 边界中会被过滤，但 **PAC 来源域自身的 ForestSpecific SID 适用规范例外**。例如，在普通 `CrossForest` 或 `External` 信任中，来自受信任外部林的 PAC 可以携带其来源域自己的 Domain Admins SID；不能借此携带该林其他域（尤其是接收方林）的 ForestSpecific SID。`QuarantinedWithinForest` 仍受其更严格的独立允许列表约束，只允许 EDC SID 和 TDO 所描述的 SID。该规则阻止的是跨边界冒充其他域的林级或域级特殊身份，而不是一概删除来源域自身的特殊组 SID。 |
 | `EDC` | 企业域控制器 SID（`S-1-5-9`）；在 `CrossForest`、`External`、`QuarantinedExternal` 和 `PIM` 边界中被过滤，在适用的林内边界中保留。 |
 | `DomainSpecific` | 与正在处理 PAC 的本地域有关、格式为 `S-1-5-21-<Domain>-<ConstantRid>` 的特殊 SID；当 SID 的域部分匹配本地域且 RID 属于该类别的常量 RID，或 PAC 中的 SID 不匹配 `LogonDomainId` 时，会按规范被过滤。对于 `CrossForest` 和 `External` 边界，如果 PAC 的 `LogonDomainId` 指向本地林中的域，跨越该信任边界的身份验证会因授权数据无效而失败。 |
 | `NeverFilter` | SID Filtering 不会删除该类别的 SID；这并不表示该 SID 自动获得授权。 |
