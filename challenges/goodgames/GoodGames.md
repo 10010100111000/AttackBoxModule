@@ -86,11 +86,11 @@ hint: |
 title: 发现内部管理站点
 kind: question
 prompt: |
-  HTTP Host 枚举发现的内部管理站点，其完整主机名是什么？
+  登录公开门户的管理员账户后，页面右上角的管理入口链接指向哪个完整主机名？
 answer: "internal-administration.goodgames.trytopwn.test"
 match: trim
 hint: |
-  对同一目标 IP 发送不同的 Host 值，比较响应状态、页面标题和正文；留意与公开门户明显不同的登录页面。
+  登录后检查管理员页面的设置入口或链接目标。这里要找的是另一个站点的主机名，不是公开门户本身。
 ~~~
 
 ~~~quiz
