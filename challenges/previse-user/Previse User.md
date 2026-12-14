@@ -24,6 +24,8 @@ prompt: |
   HTTP 响应使用哪个状态码表示临时重定向？
 answer: "302"
 match: trim
+hint: |
+  直接检查未认证账户页面的原始 HTTP 响应状态行；不要让浏览器自动跟随重定向后再判断。
 ~~~
 
 ~~~quiz
@@ -42,6 +44,8 @@ prompt: |
   HTTP 响应中用于指定重定向目标的头部字段是什么？
 answer: "Location"
 match: ignore-case
+hint: |
+  查看同一个 302 响应的响应头，找到用于指示客户端下一步访问地址的字段。
 ~~~
 
 ~~~quiz
@@ -60,6 +64,8 @@ prompt: |
   备份中用于配置数据库连接的 PHP 文件叫什么？
 answer: "config.php"
 match: ignore-case
+hint: |
+  下载并解压站点备份，检查其中的 PHP 配置文件；重点寻找数据库连接配置。
 ~~~
 
 ~~~quiz
@@ -80,6 +86,8 @@ prompt: |
   该站点在 PHP 中使用哪个函数启动外部命令？
 answer: "exec()"
 match: ignore-case
+hint: |
+  查看备份中的日志处理 PHP 源码，沿着 delim 参数找到启动外部日志处理程序的 PHP 调用。
 ~~~
 
 ~~~quiz
