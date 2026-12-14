@@ -12,6 +12,8 @@ Conversor 将 Nmap XML 扫描结果转换为 HTML 报告。注册登录后，用
 
 请熟悉报告转换的正常流程，审查用户提交的资料是否会影响应用服务的权限。提交应用服务阶段的 Flag。
 
+**访问入口：** `http://<靶机IP>:80/`。
+
 ```quiz
 title: 获取应用服务阶段的 Flag
 kind: flag
