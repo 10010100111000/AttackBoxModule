@@ -3357,9 +3357,9 @@ Start-ADServiceAccountMigration @params
 
 > **Schema 名称核对**：Windows Server 2025 的 Schema 更新定义了旧服务账户状态属性 `msDS-SupersededServiceAccountState`，以及旧账户指向 dMSA 的链接属性 `msDS-SupersededManagedAccountLink`。微软 dMSA 概述页面在 `Start-ADServiceAccountMigration` 的步骤说明中分别写成 `msDS-SupersededAccountState` 和 `msDS-SupersededManagedServiceAccountLink`，与 Schema 中的 LDAP Display Name 不一致；查询目录对象和审计属性时，应以 Schema 定义的名称为准。两个链接的反向属性 `msDS-ManagedAccountPrecededByLinkBL` 与 `msDS-SupersededManagedAccountLinkBL` 由 Active Directory 维护，不应手动写入。参见 [Microsoft：Schema updates in Windows Server](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/schema-updates)、[MS-ADA2：msDS-SupersededServiceAccountState](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-ada2/188941fa-3e05-4d4e-89e7-bb70ad67a737)。
 
-账户关联后，应在所有实际运行该服务的主机上启用 dMSA 支持，并按 Microsoft 部署流程重启相关服务，让它们使用 dMSA 身份完成登录；如果旧服务账户被多台服务器共用，必须确保每台主机都运行受支持的 dMSA 操作系统。迁移完成后，还要检查并按实际部署更新 `PrincipalsAllowedToRetrieveManagedPassword`。
+账户关联后，应在所有实际运行该服务的主机上启用 dMSA 支持，并按 Microsoft 部署流程重启受影响的服务，以触发原服务账户的登录和 TGT 更新，让迁移流程识别实际运行服务的机器身份并更新 dMSA 的允许主机成员资格。**此时服务尚未切换为使用 dMSA 身份**：服务只有在 `Complete-ADServiceAccountMigration` 完成迁移、旧账户被禁用后，才开始使用新 dMSA。若旧服务账户被多台服务器共用，必须确保每台主机都运行受支持的 dMSA 操作系统。迁移完成后，还要检查并按实际部署更新 `PrincipalsAllowedToRetrieveManagedPassword`，再逐台验证服务身份和资源访问。
 
-**多主机迁移注意**：Microsoft 当前设置指南将旧服务账户被多台服务器共用的情况列为单独迁移场景，要求按其多主机步骤应用注册表策略，并在使用 dMSA 身份登录后确认 `DelegatedMSAEnabled=1`；随后重启每台主机上使用该账户的服务。这个注册表支持必须落实到实际承载服务的主机，不能只在管理工作站或创建 dMSA 的 DC 上设置。官方指南对“确保默认联系 DC”的前置策略描述不够明确，因此不要自行推测或编造另一个注册表键值；部署时应核对当时版本的 Microsoft 指南。无论单机还是多主机，注册表支持都不替代 `PrincipalsAllowedToRetrieveManagedPassword` 的主机授权。
+**多主机迁移注意**：Microsoft 当前设置指南将旧服务账户被多台服务器共用的情况列为单独迁移场景。相关注册表策略必须应用到每台实际承载服务的主机，不能只在管理工作站或创建 dMSA 的 DC 上设置。迁移完成、服务首次以 dMSA 身份登录后，再按指南确认 `DelegatedMSAEnabled=1`，并逐台重启和验证受影响的服务。官方指南对“确保默认联系 DC”的前置策略描述不够明确，因此不要自行推测或编造另一个注册表键值；部署时应核对当时版本的 Microsoft 指南。无论单机还是多主机，注册表支持都不替代 `PrincipalsAllowedToRetrieveManagedPassword` 的主机授权。
 
 迁移必须能够访问可写域控制器（RWDC），因为迁移流程需要查询并修改旧服务账户的安全描述符；仅能访问 RODC 的环境不能完成这项迁移。迁移过程也不能只根据命令是否成功返回来判断是否可以完成。修改服务账户安全描述符（Security Descriptor，SD）后，至少应等待两个票据生命周期（约 14 天）；Microsoft 建议让服务保持在迁移开始状态四个票据生命周期（约 28 天）。如果域控制器分区、目录复制中断，或站点间复制延迟超过服务账户 TGT 的默认续订间隔（10 小时），应推迟完成迁移，避免机器成员资格信息在复制期间丢失。这里的 10 小时是 dMSA 迁移期间服务账户刷新 TGT 的默认续订间隔，不是 Kerberos Policy 中 TGT 的最长续订期限（默认 7 天）。
 
@@ -3378,8 +3378,10 @@ Complete-ADServiceAccountMigration @params
 
 如果迁移对象选错或迁移过程需要回退，应先确认当前迁移阶段，再选择对应 cmdlet；`Undo` 与 `Reset` 不能当作同义命令使用：
 
-- **`Undo-ADServiceAccountMigration`**：撤销上一个迁移阶段。如果当前处于迁移开始阶段，它会解除 dMSA 与旧服务账户之间的迁移关联；如果迁移已经完成，它会把迁移状态回退到开始阶段，而不是直接删除 dMSA 或恢复所有主机上的服务配置。执行后仍须检查旧账户状态、目录链接和权限，并逐台验证服务。
-- **`Reset-ADServiceAccountMigration`**：将迁移关系重置为未活动或未链接状态，适用于需要清除迁移关联并重新开始的场景。执行前应确认当前状态和后续计划；不要在只想撤销最近一步时不加判断地使用 Reset。
+- **`Undo-ADServiceAccountMigration`**：撤销上一个迁移阶段。若迁移仍处于 Start 阶段，Undo 会解除 dMSA 与旧服务账户的关联；若迁移已经处于 Completed 阶段，Undo 只会把迁移退回 Start 阶段，并不会直接解除关联。
+- **`Reset-ADServiceAccountMigration`**：将已建立的迁移关系重置为未链接状态，解除 dMSA 与旧服务账户之间的关联。若迁移已经完成，通常应先使用 Undo 将其退回 Start 阶段，再按实际状态执行 Reset。
+
+两条命令都不会替管理员自动恢复每台主机的服务配置、资源权限或运行状态。执行后应检查旧账户是否需要重新启用、dMSA 与旧账户的链接和状态属性、SPN/委派配置，并逐台验证服务；不要把命令返回成功等同于业务已回滚。
 
 两条命令都要求提供对应的 dMSA `-Identity` 和旧账户 `-SupersededAccount` DN。回退不会替代逐台服务检查，也不能弥补已经删除旧账户所造成的关联丢失。参见 [Microsoft：Setting up delegated Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-set-up-dmsa) 和 [Undo-ADServiceAccountMigration](https://learn.microsoft.com/en-us/powershell/module/activedirectory/undo-adserviceaccountmigration?view=windowsserver2025-ps)。
 
