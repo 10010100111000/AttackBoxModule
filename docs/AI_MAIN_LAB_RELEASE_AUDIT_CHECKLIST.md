@@ -44,7 +44,7 @@
 - [ ] `base` — `labs/base/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `bashed` — `labs/bashed/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `bike` — `labs/bike/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [ ] `boardlight` — `labs/boardlight/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [~] `boardlight` — 公开 Writeup 与真实 Dolibarr/Enlightenment 实现一致；已改为 Web/User/Root 三道独立题，初始 Web 入口为 IP:80，CRM Host 后续发现；生成器和 workflow 已同步，待分支 CI 复验。
 - [ ] `bountyhunter` — `labs/bountyhunter/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `cap` — `labs/cap/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `caption` — `labs/caption/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -711,6 +711,20 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - Challenge 原问题：Root 题要求“已取得普通 Linux 用户会话”，形成跨题依赖。已改为从全新实例 UDP/500 起步，独立完成 IKE 凭据恢复、SSH 登录和 Root 利用；仅保留 Root Flag。
 - E2E：`labs/expressway/tests/player-path.sh` 从真实 IKEv1 Aggressive Mode 开始，抓取并离线破解 PSK、验证 SSH User Flag、TFTP、Squid hostname、两套 sudo 的 -h root 路径，以及 sudo 1.9.17 CVE-2025-32463 chroot 路径；不是直接读取容器 Flag。PR workflow `expressway-player-path.yml` 构建隔离 attacker/target 并执行完整链。当前尚未在本分支 PR CI 实际复验。
 - 判定：Root Challenge 独立起步 FIXED；完整链实现与公开 Writeup 一致，等待当前分支 PR CI 复验。
+
+
+## BoardLight 审查记录（2026-12-14）
+
+- Lab / Challenge：`boardlight`；BoardLight Web、BoardLight User（新增）、BoardLight（Root）。
+- 公开 Writeups：0xdf https://0xdf.gitlab.io/2024/09/28/htb-boardlight.html；shadowcat https://shadowcat.sh/htb/writeups/boardlight/；The Open Door https://theopendoor.jaimecarmena.es/en/boardlight.html；HTB 官方机器页 https://www.hackthebox.com/machines/boardlight。
+- 公开路径：TCP/80 默认企业站 → 虚拟主机枚举发现 CRM → Dolibarr 17.0.0 默认 admin:admin → CVE-2023-30253 Website editor PHP tag case bypass → www-data → Dolibarr conf.php 数据库凭据 → SSH larissa / User Flag → Enlightenment 0.23.1 SUID helper / CVE-2022-37706 → Root Flag。
+- 本地实现：`labs/boardlight/config/apache.conf` 默认 vhost 对未知 Host 提供 public site，CRM 是单独 `crm.boardlight.trytopwn.test` vhost；Dockerfile 使用真实 Dolibarr 17.0.0 与系统 Enlightenment helper；`test_native_website.py` 使用原生 Dolibarr 登录、建站、建页、编辑和 HTTP 取 Web Flag/真实 conf.php 凭据；`test_linux_stages.sh` 使用该凭据通过真实 SSH 取得 User，再经真实 SUID helper 验证 UID 0 和 Root Flag。
+- 入口：原 Challenge 要求玩家预先 hosts 映射 `boardlight.trytopwn.test`，与实际 Apache default vhost 不符。已将 Web/User/Root 初始入口统一改为 `http://<靶机IP>:80/`；初始不需 hosts，CRM 虚拟主机由玩家自行枚举发现并映射。这个差异与公开 Writeup 的 vhost fuzz 路径一致。
+- Challenge 结构：原 Web 题只提交 Web Flag；原综合题同时提交 Web/User/Root 三枚 Flag。已把综合题改成 Root-only，新增 User-only Challenge；User 和 Root 都从新实例 IP:80 独立开始，不能依赖其他题的会话或 Flag。
+- Quiz：三枚 Flag 与 manifest/种子保持一致；Web 题只 Web、User 题只 User、Root 题只 Root。生成器 `scripts/generate_boardlight_release.py` 已改为分别同步三份 Challenge；workflow 加入新增 User 路径和 seed/answer diff 检查。
+- E2E：已有 workflow 从原生 Website RCE 通过 HTTP 获取真实配置凭据，再用同一凭据 SSH 登录 larissa，最后触发真实 Enlightenment SUID helper 获取 Root；不是直接读取目标 Flag。测试流程目前是一个连续完整路径，能证明从初始公开入口贯穿全部阶段；当前审查分支改动尚未在 PR CI 复验。
+- 修复提交：Web 入口 `190c645c8e4449179845a6e5ac22a1dafe6ac10`；Root 题拆分 `3315bcd41007c30ed9dad809d466800a3fa438a5`；User 题新增 `d86b331c9381bf685e41ca61406474ed78bada42`；生成器 `fa4ae8bc1a2db3c8d7e756178b36c3ef8d07d92b`；workflow `d7c0a9630253bf28c3f536b41b1d33a062f7cd25`。
+- 判定：正文/入口/Quiz 映射 FIXED；等待当前分支 CI 复验。
 
 ## 完成条件
 
