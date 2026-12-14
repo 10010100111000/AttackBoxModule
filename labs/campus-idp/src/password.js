@@ -11,7 +11,7 @@ const WINDOW_SECONDS = 15 * 60;
 const MAX_FAILURES = 5;
 const LOCK_SECONDS = 15 * 60;
 const RATE_LIMIT_PEPPER = process.env.RATE_LIMIT_PEPPER || 'development-only-change-this-pepper';
-if (process.env.NODE_ENV === 'production' && !process.env.RATE_LIMIT_PEPPER) {
+if (process.env.NODE_ENV === 'production' && (!process.env.RATE_LIMIT_PEPPER || process.env.RATE_LIMIT_PEPPER.length < 32)) {
   throw new Error('RATE_LIMIT_PEPPER must be set in production');
 }
 
