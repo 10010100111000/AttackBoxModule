@@ -7,7 +7,7 @@ Expressway 是一台以 Linux 网络服务和本地权限边界为核心的靶�
 
 本重建使用 Debian 13 Trixie 容器、真实 strongSwan、tftpd-hpa、OpenSSH，以及从 sudo-project 上游固定提交编译的两份 sudo。原机观察到的是 Debian 14 系列系统和 OpenSSH 10.0p2；容器中的 SSH 包版本略有差异，这一差异不影响本题的凭据复用路径。IKE 守护进程的具体原版实现没有可靠证据，因此靶机使用真实 strongSwan 重建相同的协议行为，而不是伪造 UDP 响应。
 
-目标主机名为 `expressway.trytopwn.test`。如果攻击机没有 DNS 解析，需要将目标 IP 映射到该名称。后续发现的 `offramp.expressway.trytopwn.test` 是 sudo 主机策略中的另一个名称，不是第二台主机，也不需要将它映射到另一个地址。
+目标服务可直接通过靶机 IP 访问 IKE、TFTP 和 SSH，无需攻击机配置 hosts 或 DNS。IKE 身份响应和 sudo 策略中出现的 `expressway.trytopwn.test`、`offramp.expressway.trytopwn.test` 是服务/授权配置中的主机名线索；后者不是第二台主机，也不需要映射到另一个地址。
 
 本题有两个独立 Flag 阶段：普通 Linux 用户 `ike` 的 User Flag，以及容器 root 的 Root Flag。TFTP 中的 Cisco 配置和 Squid 历史日志提供额外枚举线索，不额外设置 Flag。容器 root 与宿主机 root 是不同的权限边界；靶机不依赖 Docker Socket、特权容器或宿主机挂载。
 <!-- TTP-WRITEUP:COMMON:END -->
