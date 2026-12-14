@@ -6,6 +6,7 @@ from urllib.request import build_opener, HTTPCookieProcessor, Request
 
 BASE = os.environ.get("BOARDLIGHT_BASE", "http://crm.boardlight.trytopwn.test/").rstrip("/") + "/"
 PUBLIC_BASE = os.environ.get("BOARDLIGHT_BASE_PUBLIC", "http://boardlight.trytopwn.test/").rstrip("/") + "/"
+IP_BASE = os.environ.get("BOARDLIGHT_IP_BASE", "http://127.0.0.1:18080/").rstrip("/") + "/"
 CRM_HOST = "crm.boardlight.trytopwn.test"
 PUBLIC_HOST = "boardlight.trytopwn.test"
 opener = build_opener(HTTPCookieProcessor(CookieJar()))
@@ -38,10 +39,16 @@ def get_with_host(host, route="/"):
         return response.read().decode("utf-8", errors="replace")
 
 
+def get_ip_entry():
+    request = Request(IP_BASE)
+    with opener.open(request, timeout=30) as response:
+        return response.read().decode("utf-8", errors="replace")
+
+
 # The Web-only Challenge starts at the target IP:80. Apache's first/default
 # virtual host must therefore serve the public site when the Host header is
 # the target IP, before the learner discovers the company's base domain.
-ip_entry_page = get_with_host("127.0.0.1")
+ip_entry_page = get_ip_entry()
 assert "BoardLight" in ip_entry_page and 'id="login"' not in ip_entry_page, (
     "IP:80 initial entry did not serve the public/default company site"
 )
