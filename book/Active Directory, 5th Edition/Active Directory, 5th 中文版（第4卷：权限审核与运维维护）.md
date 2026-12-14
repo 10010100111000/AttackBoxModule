@@ -783,6 +783,8 @@ Windows Server 2012 中最炙手可热的新功能之一便是动态访问控制
 DAC 旨在通过为文件系统引入基于表达式的 ACL 结构来解决上述两个问题,该结构同时基于组成员资格和 AD 中用户对象的属性。这些属性以声明( Claim )的形式表示,并在用户通过 Windows Server 2012 域控制器( Domain Controller ,DC )进行身份验证时添加到用户的安全令牌中。
 
 > **注意**：如果用户由运行 Windows Server 2012 之前版本 Windows 的域控制器( Domain Controller ,DC)进行身份验证，则 Windows Server 2012 文件服务器可以联系该文件服务器所在站点( Site )中的 Windows Server 2012 DC，并获取包含声明数据( Claims Data )的访问令牌( Access Token )。
+>
+> **与 Kerberos PAC 的关系**：这里所说的“获取包含声明的访问令牌”，是指文件服务器通过 S4U2Self 向用户账户域的 Windows Server 2012 或更高版本 DC 请求代表该用户、面向服务自身的服务票据，从票据携带的 PAC 中取得声明数据，再由文件服务器的 Windows 安全组件建立相应的本机安全上下文和访问令牌。不要理解为 DC 将一个已经构建好的 Windows Access Token 作为 Kerberos 票据字段直接发送给文件服务器。服务票据、PAC 与访问令牌是三个不同层次的对象。参见 [Microsoft：Microsoft network server - Attempt S4U2Self to obtain claim information](https://learn.microsoft.com/en-us/windows-server/security/threat-protection/security-policy-settings/microsoft-network-server-attempt-s4u2self-to-obtain-claim-information)、[MS-SFU：S4U2Self](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/02636893-7a1f-4357-af9a-b672e3e3de13)。
 
 除了用户的属性之外，Windows 8 工作站还可以通过一项称为 *复合标识*( Compound Identity )的功能参与动态访问控制( Dynamic Access Control ,DAC)。复合标识使来自用户工作站的声明可以包含在用户的令牌中，从而也包含在资源上的访问控制表达式( Access Control Expression )中。例如，借助此功能，你可以强制要求用户从公司计算机访问文件夹。
 
