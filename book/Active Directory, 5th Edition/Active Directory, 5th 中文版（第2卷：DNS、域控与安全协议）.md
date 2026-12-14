@@ -3383,7 +3383,7 @@ Complete-ADServiceAccountMigration @params
 
 两条命令都不会替管理员自动恢复每台主机的服务配置、资源权限或运行状态。执行后应检查旧账户是否需要重新启用、dMSA 与旧账户的链接和状态属性、SPN/委派配置，并逐台验证服务；不要把命令返回成功等同于业务已回滚。
 
-两条命令都要求提供对应的 dMSA `-Identity` 和旧账户 `-SupersededAccount` DN。回退不会替代逐台服务检查，也不能弥补已经删除旧账户所造成的关联丢失。参见 [Microsoft：Setting up delegated Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-set-up-dmsa) 和 [Undo-ADServiceAccountMigration](https://learn.microsoft.com/en-us/powershell/module/activedirectory/undo-adserviceaccountmigration?view=windowsserver2025-ps)。
+调用这两条命令时，都必须提供 dMSA 的 `-Identity` 和旧服务账户的 `-SupersededAccount` DN。两条命令均不支持通过 RODC 执行；应连接可写 DC，并在操作前核对目标对象和迁移状态。参见 [Microsoft：Setting up delegated Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-set-up-dmsa)、[Undo-ADServiceAccountMigration](https://learn.microsoft.com/en-us/powershell/module/activedirectory/undo-adserviceaccountmigration?view=windowsserver2025-ps) 和 [Reset-ADServiceAccountMigration](https://learn.microsoft.com/en-us/powershell/module/activedirectory/reset-adserviceaccountmigration?view=windowsserver2025-ps)。
 
 **dMSA 迁移与密钥获取事件**
 
