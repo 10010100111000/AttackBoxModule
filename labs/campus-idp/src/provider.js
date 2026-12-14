@@ -177,4 +177,11 @@ if (process.env.TRUST_PROXY === 'true') {
   provider.proxy = true;
 }
 
+provider.on('server_error', (_ctx, error) => {
+  console.error('[oidc-provider server_error]', error?.stack || error?.message || error);
+});
+provider.on('authorization.error', (_ctx, error) => {
+  console.error('[oidc-provider authorization.error]', error?.message || error);
+});
+
 export { issuer };
