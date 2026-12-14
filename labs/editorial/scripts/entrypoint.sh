@@ -2,8 +2,8 @@
 set -eu
 # Immutable release Flags are baked into the image. Runtime never accepts,
 # generates or rotates player Flags.
-grep -Eq '^TTP\\{[a-z2-7]{16}\\}$' /home/dev/user.txt
-grep -Eq '^TTP\\{[a-z2-7]{16}\\}$' /root/root.txt
+grep -Eq '^TTP\{[a-z2-7]{16}\}$' /home/dev/user.txt
+grep -Eq '^TTP\{[a-z2-7]{16}\}$' /root/root.txt
 chown dev:dev /home/dev/user.txt
 chmod 0640 /home/dev/user.txt
 chown root:root /root/root.txt
