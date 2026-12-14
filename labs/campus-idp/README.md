@@ -25,7 +25,11 @@
    - `id.campus.test`
    - `hub.campus.test`
    - `welcome.campus.test`
-2. 复制 `.env.example` 为本地环境变量配置，并替换所有开发密钥。
+2. 复制 `.env.example` 为 `.env`，并替换所有开发密钥：
+
+```sh
+cp .env.example .env
+```
 3. 安装依赖：
 
 ```sh
@@ -35,7 +39,7 @@ npm install\n\n首次安装后将生成 `package-lock.json`；请将锁文件提
 4. 创建两个仅供本地使用的测试账号：
 
 ```sh
-CAMPUS_SEED_PASSWORD='use-a-unique-local-password' npm run seed:dev
+npm run seed:dev
 ```
 
 5. 启动：
