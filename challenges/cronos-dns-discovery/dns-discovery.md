@@ -21,5 +21,5 @@ prompt: |
   调查 DNS 服务并提交其意外公开的 DNS Discovery Flag。
 answer: "TTP{cctbjjzdoohnkagq}"
 match: trim
-hint: 首先识别目标的 DNS 区域名称，再研究区域数据暴露方式。
+hint: 先确认权威 DNS 服务器和区域名称，再验证是否能读取完整区域记录。
 ~~~
