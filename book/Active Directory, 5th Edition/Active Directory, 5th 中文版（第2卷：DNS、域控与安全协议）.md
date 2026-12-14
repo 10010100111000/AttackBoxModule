@@ -3383,6 +3383,8 @@ Complete-ADServiceAccountMigration @params
 
 如果迁移对象选错或迁移过程需要回退，应先确认当前迁移阶段，再选择对应 cmdlet；`Undo` 与 `Reset` 不能当作同义命令使用：
 
+从协议层看，AD DS 的 `migrateADServiceAccount` 操作明确区分四种操作值：`0` 为 Reset Migration state，`1` 为 Start migration，`2` 为 Complete migration，`3` 为 Undo a migration step。这里的数值是目录迁移操作类型，不是 `msDS-DelegatedMSAState` 属性值；不要把两组数字混为一谈。参见 [MS-ADTS：migrateADServiceAccount](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/e3f1ba0e-d5f7-4571-b4a8-2b0c93ced776)。
+
 - **`Undo-ADServiceAccountMigration`**：撤销上一个迁移阶段。若迁移仍处于 Start 阶段，Undo 会解除 dMSA 与旧服务账户的关联；若迁移已经处于 Completed 阶段，Undo 只会把迁移退回 Start 阶段，并不会直接解除关联。
 - **`Reset-ADServiceAccountMigration`**：直接将迁移状态重置为初始状态，并解除 dMSA 与旧服务账户之间的关联。它与 Undo 不同，不是逐阶段回退；如果目标是彻底取消迁移并重新开始，应使用 Reset，而不必先执行 Undo。
 
