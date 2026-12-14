@@ -206,7 +206,7 @@
         "scope": "faithful_single_machine_reconstruction",
         "source_url": "https://www.hackthebox.com/machines/forgot",
         "writeup_url": "https://0xdf.gitlab.io/2023/03/04/htb-forgot.html",
-        "research_plan": "docs/research/HTB_FORGOT_RESEARCH.md",
+        "research_plan": "labs/forgot/SOURCE-LOCK.md",
         "intended_stages": [
           "Flask password-reset flow trusts request Host header and creates poisoned reset link",
           "Admin review bot visits user-submitted reset/ticket links",
@@ -5338,7 +5338,7 @@
           "command-injection"
         ],
         "writeup_url": "https://0xdf.gitlab.io/2023/03/04/htb-forgot.html",
-        "research_plan": "docs/research/HTB_FORGOT_RESEARCH.md",
+        "research_plan": "labs/forgot/SOURCE-LOCK.md",
         "skill_mapping": [
           "http_host.password-reset-poisoning",
           "http_host.cache-interaction",
