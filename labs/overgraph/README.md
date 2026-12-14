@@ -37,7 +37,7 @@ Exact versions, source commits, licenses and reconstruction boundaries are in `s
 
 ## Progressive Challenges
 
-One target backs four cumulative Challenges:
+One target backs four independently startable Challenge objectives. Each begins from the target's initial state and repeats the public onboarding and application workflow needed for its own objective; no previous Challenge submission or inherited session is required. The underlying technical path is naturally progressive, but each Challenge remains independently playable.
 
 1. **Account Registration** — complete onboarding and retrieve the private Inbox Flag.
 2. **Operations Review** — continue from the employee account and retrieve the private Operations Review record; includes the first Flag.
