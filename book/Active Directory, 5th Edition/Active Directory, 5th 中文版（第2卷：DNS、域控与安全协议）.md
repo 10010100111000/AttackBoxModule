@@ -2221,7 +2221,7 @@ Golden Ticket 和 Silver Ticket 是两种不同的 Kerberos 票据伪造场景�
 
 TGT 的加密部分由域的 `krbtgt` 密钥保护。KDC 通过该密钥识别和处理 TGT，因此一旦攻击者取得相应密钥，就可能构造看似由 KDC 签发的 TGT，并在 PAC 中声明不真实的身份或组授权信息。
 
-这里有一个容易忽略的细节：初始 TGT 与后续 Service Ticket 的 PAC 缓冲区要求不同。初始 TGT 的信任主要来自由 `krbtgt` 密钥保护的票据加密；不能把服务票据阶段使用的 Ticket Checksum、Extended KDC Checksum 等缓冲区要求直接套用到初始 TGT。根据 `PAC_INFO_BUFFER` 规范，Ticket Checksum 和 Extended KDC Checksum 是 TGS 阶段签发的服务票据 PAC 的必需缓冲区，不应把它们误写成所有初始 TGT 都必须包含的结构。
+这里有一个容易忽略的细节：初始 TGT 与后续 Service Ticket 的 PAC 缓冲区要求不同。初始 TGT 的信任主要来自由 `krbtgt` 密钥保护的票据加密；不能把服务票据阶段使用的 Ticket Checksum、Extended KDC Checksum 等缓冲区要求直接套用到初始 TGT。根据 MS-PAC 的规范措辞，KDC **SHOULD** 在未使用 `krbtgt` 账户密钥或信任账户密钥加密的票据中包含 Ticket Signature 和 Extended KDC Signature；这通常涉及服务票据，但不能把它们表述为所有 TGS 阶段服务票据无条件必须包含的缓冲区。Windows 针对 CVE-2020-17049 与 CVE-2022-37967 的安全更新，会在各自适用的场景中进一步强制相应签名的生成和验证。因此，必须区分协议基础规范中的 **SHOULD** 与完成安全更新强制阶段后的 Windows 实际要求，也不能把这些结构要求套用到所有初始 TGT。
 
 当 KDC 接受 TGT 并为某个服务签发新的 Service Ticket 时，KDC 会根据目标服务账户密钥重新生成 Server Signature，并使用 `krbtgt` 密钥生成 KDC Signature、Ticket Signature 和 Extended KDC Signature 等适用签名。也就是说，Golden Ticket 的核心信任根是域的 `krbtgt` 密钥，而后续由 KDC 正常签发的服务票据仍会使用目标服务的密钥保护。
 
