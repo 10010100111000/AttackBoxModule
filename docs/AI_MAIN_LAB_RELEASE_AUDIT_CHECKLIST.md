@@ -197,13 +197,13 @@
 ### chemistry-web
 - [x] `challenges/chemistry-web/CIF Analyzer.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### code
-- [x] `challenges/code/Code.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 题面已补直接 HTTP IP:5000 入口，无端口扫描前置； 历史 E2E #47004725557 通过，当前分支 CI 待复验。
+- [x] `challenges/code/Code.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据；两枚 Flag 对应服务账户与 Root；直接 HTTP IP:5000 入口正确，当前分支完整 E2E #49275470325 通过。
 ### code-editor
-- [x] `challenges/code-editor/一行不差.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 题面已补直接 HTTP IP:5000 入口，无端口扫描前置； 历史 E2E #47004725557 通过，当前分支 CI 待复验。
+- [x] `challenges/code-editor/一行不差.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据；Web-only 仅要求编辑器服务账户 Flag；直接 HTTP IP:5000 入口正确，当前分支完整 E2E #49275470325 通过。
 ### code-execution
 - [ ] `challenges/code-execution/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### code-night-shift
-- [x] `challenges/code-night-shift/夜班守则.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 Root-only 目标需从全新实例重走公开 Web/User/SSH 路径； 历史 E2E #47004725557 通过，当前分支 CI 待复验。
+- [x] `challenges/code-night-shift/夜班守则.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据；Root-only 从全新实例独立重走公开 Web/User/SSH 路径；直接 HTTP IP:5000 入口正确，当前分支完整 E2E #49275470325 通过。
 ### codeparttwo-root
 - [x] `challenges/codeparttwo-root/Backup Custodian.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### codeparttwo-user
