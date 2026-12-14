@@ -26,7 +26,6 @@ EXPECTED_QUIZZES = {
     ],
     "horizontall-stage-two": [
         ("question", "确认内部 Web 应用的监听端口", "提交通过现有服务访问内部 Web 应用时对应的 TCP 端口号。", "8000"),
-        ("flag", "获取 Horizontall 用户账户的 Flag", "提交上一阶段取得的完整用户级 Flag。", "user-flag"),
         ("flag", "获取 Horizontall 系统级访问的 Flag", "提交本阶段取得的完整系统级 Flag。", "root-flag"),
     ],
 }
