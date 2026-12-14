@@ -776,7 +776,7 @@ Windows Server 2012 引入了针对虚拟化域控制器的保护机制，并在
 
 图 9-6. 启动 AD DS 配置向导
 
-在现有域中提升额外的可写域控制器，通常需要目标域的 Domain Admins 权限，或经明确委派的等效权限；在现有林中创建新域通常需要 Enterprise Admins 权限。若部署过程需要扩展林架构，则应由具备 Schema Admins 和 Enterprise Admins 权限的账户执行 `adprep /forestprep`；域准备操作还需要相应域级权限。创建全新林的第一台域控制器时，Enterprise Admins 和 Schema Admins 组尚不存在，安装应使用目标服务器的本地管理员凭据。RODC 可以预先创建计算机账户，再由获得相应安装委派权限的账户完成提升；安装人员不必是最初创建该账户的人，但必须具有使用该预创建账户的权限。参见 [Microsoft Learn：AD DS 配置向导页面说明](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-ds-installation-and-removal-wizard-page-descriptions) 和 [AD DS 简化管理](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/ad-ds-simplified-administration)。
+在现有域中提升额外的可写域控制器，通常需要目标域的 Domain Admins 权限，或经明确委派的等效权限；在现有林中创建新域通常需要 Enterprise Admins 权限。向现有林添加首台运行某个新 Windows Server 版本的域控制器时，部署向导可能要求先执行 `adprep /forestprep` 和 `adprep /domainprep`：`forestprep` 需要 Schema Admins、Enterprise Admins，以及架构主机所在域的 Domain Admins 权限；`domainprep` 需要目标域的 Domain Admins 权限。向导可在当前凭据不足时提示提供相应凭据。创建全新林的第一台域控制器时，Enterprise Admins 和 Schema Admins 组尚不存在，安装应使用目标服务器的本地 Administrators 凭据。RODC 可以预先创建计算机账户，再由获得相应安装委派权限的账户完成提升；安装人员不必是最初创建该账户的人，但必须具有使用该预创建账户的权限。参见 [Microsoft Learn：AD DS 配置向导页面说明](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-ds-installation-and-removal-wizard-page-descriptions) 和 [AD DS 简化管理](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/ad-ds-simplified-administration)。
 
 接下来，向导将允许您定义域控制器的关键特征。这些特征包括该 DC 将服务的 Active Directory 站点( Site )，以及目录服务还原模式( Directory Services Restore Mode ,DSRM)密码（在 第 18 章 中讨论）。特别值得关注的是（如 图 9-7 所示），此 DC 是否将承载 DNS、是否将成为全局编录( Global Catalog ,GC)，以及它是否为 RODC。在本示例中，我们将把一台全局编录提升到巴黎站点( Paris Site )中。
 
