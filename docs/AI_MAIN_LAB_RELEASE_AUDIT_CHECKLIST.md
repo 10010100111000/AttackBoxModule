@@ -60,7 +60,7 @@
 - [~] `delivery` — 已拆成 Email Identity/Web、SSH Foothold/User、Root Access/Root 三道独立题，生成器映射改为单题单 Flag；Root 从公开门户独立起步。发现 E2E 原先使用代码常量作为 SSH 密码，已改为从 Mattermost Internal 消息恢复后再 SSH；待分支 CI 复验。
 - [~] `devvortex` — Web-only Joomla 4.2.6 / CVE-2023-23752 路径与实现及网络 E2E 相符；已将初始入口改为 IP:80，隐藏 Joomla vhost 由 Contact 信息和 HTTP Host 枚举发现，待分支 CI 复验。
 - [ ] `django-debug-xss` — `labs/django-debug-xss/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [~] `dog` — 已对照 0xdf 原始 Writeup 与 main 实现；发现独立 User Challenge 缺失、Root Challenge 明示依赖已拿到普通用户、Web Challenge 未提供明确 HTTP/IP:port 入口；现有 E2E 是分阶段测试，Web module upload、SSH User、sudo Bee Root 未按同一条完整路径连续执行。
+- [~] `dog` — 已补齐 Web/User/Root 独立题面与 IP:80 入口；新增从公开 Git 到原生 Backdrop Web RCE、SSH User、sudo Bee Root 的连续非 root 玩家 E2E。历史分阶段 Run 通过；新连续链尚待本分支 CI 复验。
 - [~] `down` — 已补五份 Challenge 的 HTTP IP:80 入口，并将 Credential Recovery/Privilege Audit 改为从全新实例独立开始；真实 curl file://、netcat 参数注入、PSWM、SSH、sudo 完整 E2E 已存在，待当前分支 CI 复验。
 - [ ] `editorial` — `labs/editorial/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `environment` — `labs/environment/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -120,7 +120,7 @@
 
 以下顺序来自 main 当前 catalog 与实际 labs 树，不代表自动判定失败；先读取已有 Run、报告和提交证据，再只补齐缺失验证：
 
-1. [ ] `dog` — 现有记录为分阶段 E2E；确认玩家可否从公开入口连续完成 Web → User → Root，尤其 CMS 凭据恢复到真实 SSH/Root 是否一条可复现链。
+1. [~] `dog` — 已增加连续玩家 E2E，等待当前分支 CI 实际执行。
 2. [ ] `era` — 现有记录为分段验证；确认各 Challenge 的独立入口与完整玩家利用链，重点核对 HTTP 文件预览、SSH 身份和 Root cron 阶段是否按题面连贯。
 3. [ ] `horizontall` — 当前记录明确缺少 Strapi 密码重置正向利用、插件安装 RCE 和 Ignition PHAR 到 Root 的独立玩家链；属于明确上线阻断候选。
 4. [ ] `ledger` — 已有三道独立 Challenge 的专项 HTTP E2E；核对最新 main 的三份正文/Quiz 与真实 Flask 业务路径，确认各自新账号独立起步。
@@ -247,11 +247,12 @@
 ### devvortex
 - [ ] `challenges/devvortex/Devvortex.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### dog
-- [ ] `challenges/dog/Dog.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [x] `challenges/dog/Dog.md` — 保留为三 Flag 综合题，从目标地址独立起步，答案仍与 Manifest 一致。
 ### dog-blog-access
-- [ ] `challenges/dog-blog-access/blog-access.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [x] `challenges/dog-blog-access/blog-access.md` — Web-only；入口明确为 HTTP IP:80，Hint 指向真实公开 Git 部署资料。
+- [x] `challenges/dog-user/User Access.md` — 新增 User-only；从 HTTP IP:80 独立起步，经公开 Git 历史恢复凭据后 SSH 取得 User Flag。
 ### dog-site-maintenance
-- [ ] `challenges/dog-site-maintenance/site-maintenance.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [x] `challenges/dog-site-maintenance/site-maintenance.md` — Root-only；已移除“已取得普通用户”前置依赖，从 HTTP IP:80 独立起步。
 ### down
 - [ ] `challenges/down/Down.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### down-source-review
@@ -589,17 +590,15 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 
 ## Dog 审查记录（2026-12-14）
 
-- Lab / Challenge：`dog`；`dog-blog-access`、`dog-site-maintenance`、`Dog`。
-- 审查基线：`edd5a635170ee57c98651cf8a2e069b27396d355`；本分支审查工作尚未修复。
+- Lab / Challenge：`dog`；综合题 `Dog.md` + 独立 Web / User / Root 三题。
+- 审查基线：`edd5a635170ee57c98651cf8a2e069b27396d355`；修复均在本审查分支。
 - 原始靶机 / 组件 / 版本：HTB Dog；Backdrop CMS 1.27.1；Bee 1.x-1.1.0。
-- 公开 Writeup：0xdf，https://0xdf.gitlab.io/2025/07/12/htb-dog.html （2025-07-12）。
-- 公开利用路径：TCP/80 HTTP + TCP/22 SSH → 公开 `.git` → 取回 settings / Git 元数据 → 识别 tiffany 并使用站点凭据登录 Backdrop → 原生手动安装恶意模块 → Web RCE（www-data）→ 复用密码切换 johncusack → sudo Bee eval → Root。
-- 实现证据：`labs/dog/Dockerfile` 固定 Backdrop 1.27.1 和 Bee commit；生成公开 Git 历史；Apache 默认 vhost 监听 80，SSH 22；`labs/dog/tests/recon_stage.py` 通过 HTTP 读取 Git objects；`labs/dog/tests/web_stage.py` 通过原生 Backdrop installer 上传模块并读取 Web Flag；`labs/dog/tests/business.py` 验证正常 CMS 业务。
-- Quiz：三枚答案与 `labs/dog/flags/releases/0.1.0.json` 和三份 Flag seed 相符；未发现当前答案不一致。
-- 正文问题：Web Challenge 未明确入口；Root Challenge 明确写“已取得普通 Linux 用户权限”；缺少独立 User Challenge 文件（目前只有综合题内含 User Flag）。
-- E2E：现有 `dog-stages.yml` 分别执行 Git credential recovery、直接 SSH User/Root、Web installer module upload；没有按公开链路顺序完成 Web RCE → johncusack 身份转换 → Bee Root 的连续玩家侧 E2E。历史 Run #46993663461 是分阶段验收，不能称为完整连续攻击链。
-- 判定：FIX / 上线前阻断。
-- 修复要求：为 User 增加独立 Challenge（从 HTTP 初始入口经公开 Git 凭据发现到 SSH）；Web 题正文明确 HTTP IP:80 入口；Root 题从可达初始入口独立起步；新增/调整 E2E 按真实顺序从 HTTP 开始完成 Git 枚举、Backdrop 登录/模块安装、Web Flag、凭据复用到 SSH User、sudo Bee Root，并逐阶段断言 Flag。
+- 公开 Writeup：0xdf，https://0xdf.gitlab.io/2025/07/12/htb-dog.html（2025-07-12）。
+- 公开利用路径：HTTP 80 → 公开 `.git` → 还原历史 settings / Git 元数据 → 识别 tiffany 并恢复站点凭据 → 原生 Backdrop 管理登录与 Project Installer 模块上传 → Web RCE（www-data）→ 同一凭据复用至 johncusack SSH → sudo Bee eval → Root。
+- 实现证据：`labs/dog/Dockerfile` 固定 Backdrop 1.27.1 与 Bee 1.x-1.1.0；Apache 默认 vhost 监听 80、OpenSSH 22；`recon_stage.py` 通过 HTTP Git objects 恢复身份/凭据；`web_stage.py` 和新增 `full_chain_e2e.py` 通过原生 Backdrop Installer 上传模块，不直接写目标文件。
+- Challenge：Web/User/Root 分别只提交各自 Flag；新增 `challenges/dog-user/User Access.md`；Root 题移除“已取得普通 Linux 用户权限”前置条件；Web/User/Root 均从 IP:80 初始入口独立起步；综合 `Dog.md` 保留三 Flag 目标。生成器已映射四份 Challenge 与 immutable manifest。
+- E2E：新增 `labs/dog/tests/full_chain_e2e.py`，按公开 Git → Backdrop 登录/模块安装 → Web Flag → SSH johncusack/User Flag → sudo Bee/Root Flag 顺序执行，作为非 root 外部客户端；workflow 已安排在同一新容器的其他阶段测试前运行。原历史 Run #46993663461 仍仅证明分阶段路径；新增连续链尚未在本分支 CI 实际执行。
+- 判定：题面 / Quiz / 入口 / 独立起步 FIXED；完整玩家链 E2E 已实现，等待 CI 复验后解除上线阻断。
 
 
 ## Horizontall 审查记录（2026-12-14）
