@@ -21,24 +21,7 @@ if (process.env.NODE_ENV === 'production' && (!process.env.RATE_LIMIT_PEPPER || 
 export async function hashPassword(password) {
   const salt = randomBytes(16);
   const derived = await scrypt(password, salt, KEY_BYTES);
-  return 'scrypt
-
-export const DUMMY_PASSWORD_HASH = hashPassword(randomBytes(32).toString('hex'));
-
-export async function verifyPassword(password, encoded) {
-  if (typeof password !== 'string' || typeof encoded !== 'string') return false;
-  const [scheme, saltText, hashText] = encoded.split('$');
-  if (scheme !== 'scrypt' || !saltText || !hashText) return false;
-
-  try {
-    const salt = Buffer.from(saltText, 'base64url');
-    const expected = Buffer.from(hashText, 'base64url');
-    if (expected.length !== KEY_BYTES || salt.length !== 16) return false;
-    const actual = await scrypt(password, salt, KEY_BYTES);
-    return timingSafeEqual(actual, expected);
-  } catch {
-    return false;
-  }
+  return ['scrypt', salt.toString('base64url'), derived.toString('base64url')].join(String.fromCharCode(36));
 }
 
 function attemptKey(username, ipAddress) {
