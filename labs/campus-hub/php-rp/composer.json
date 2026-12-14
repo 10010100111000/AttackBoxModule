@@ -13,5 +13,8 @@
     "optimize-autoloader": true,
     "sort-packages": true
   },
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "scripts": {
+    "lint": "php -l src/bootstrap.php && php -l src/oidc.php && php -l public/index.php && php -l public/router.php"
+  }
 }
