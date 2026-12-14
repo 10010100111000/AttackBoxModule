@@ -4,14 +4,14 @@ tags:
   - Sudo
   - SSH
   - Linux Privesc
-summary: A working foothold is only the beginning. Review the local privilege boundary and establish what the system permits.
+summary: 从公开 Web 入口开始，完成主机访问并审查本地权限边界，取得 Root Flag。
 level: medium
 lab: strutted
 ---
 
-You have already obtained an ordinary account on the Strutted host. Continue the local security assessment and determine whether the account's permitted administrative operations are safely constrained.
+请从全新靶机实例开始，不依赖其他 Challenge 的会话、Flag 或已取得的主机权限。从公开 Web 入口开始，完成必要的服务调查、应用利用和凭据发现，建立普通 Linux 账户访问后，再审查本地授权与管理程序，取得 Root Flag。
 
-**Access:** SSH to the same target used by the Strutted Web challenge. Use the ordinary account you recovered during that stage.
+**访问入口：** `http://<靶机IP>:80/`。
 
 ~~~quiz
 title: 取得 Strutted 系统管理员的 Flag
