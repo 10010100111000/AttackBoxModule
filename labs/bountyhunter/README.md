@@ -19,7 +19,7 @@ These three Challenges share this one Lab image and runtime:
 - [XML External Entity](../../challenges/bountyhunter-xml-external-entity/xml-external-entity.md): focused PHP XXE and development foothold.
 - [Skytrain Ticket Validation](../../challenges/bountyhunter-skytrain-eval/skytrain-eval.md): focused sudo/Python eval privilege escalation.
 
-The focused Challenges reuse the corresponding User or Root Flag from the integrated Challenge. They do not create separate Docker images or duplicate the PHP portal, SSH service or Skytrain validator.
+The focused Challenges reuse the corresponding User or Root Flag from the integrated Challenge. Each starts from the target's initial state and independently repeats the report-portal and account-access path required for its objective; the Skytrain challenge does not assume a pre-existing development shell. They do not create separate Docker images or duplicate the PHP portal, SSH service or Skytrain validator.
 
 ## Fidelity and limitations
 
