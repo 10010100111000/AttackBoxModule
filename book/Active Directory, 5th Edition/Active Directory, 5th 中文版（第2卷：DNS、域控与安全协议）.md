@@ -1366,7 +1366,7 @@ KDC 使用 `krbtgt` 账户派生的密钥加密票据授予票据（TGT）。如
 
 在后续身份验证中，如果 Brian 的密码仍然缓存在 RODC01 上，RODC01 就可以直接验证其凭据，并使用自己的专属 `krbtgt` 密钥签发新的 TGT。客户端之后提交这张由 RODC01 签发的 TGT 时，RODC01 能够在本地解密并验证它；能否继续在本地签发服务票据，则取决于目标服务主体是否能在该 RODC 的目录副本中解析，以及 KDC 是否具备完成该请求所需的服务密钥。
 
-Windows Kerberos 客户端还会使用 `PA-PAC-OPTIONS` 表达对 RODC 的处理要求。该结构中的 Claims 位为 bit 0，**Branch Aware** 位为 bit 1，用于标识分支感知客户端；**Forward to Full DC** 位为 bit 2，用于请求完整的可写域控制器处理 AS 请求。
+Windows Kerberos 客户端还会使用 `PA-PAC-OPTIONS` 表达对 RODC 的处理要求。该结构中的 Claims 位为 bit 0，**Branch Aware** 位为 bit 1，用于标识分支感知客户端；**Forward to Full DC** 位为 bit 2，用于请求完整的可写域控制器处理 AS 请求；**Resource-Based Constrained Delegation** 位为 bit 3，在后续 S4U2Proxy 资源型约束委派请求中使用。参见 [MS-KILE：PA-PAC-OPTIONS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/99721a01-c859-48d1-8310-ec1bab9b2838)。
 
 这个过程也说明了为什么必须同时规划用户密码和计算机密码的缓存。若希望 WAN 中断时，分支机构用户仍能完成本地身份验证，RODC 必须已经缓存用户账户以及该用户所使用工作站的计算机账户凭据。只缓存其中一方，并不能保证完整的登录流程在断网时仍可用。
 
@@ -2894,7 +2894,7 @@ S4U2Proxy 允许前端服务代表用户向 KDC 请求另一项服务的服务�
 - `additional-tickets`：前端取得的用户证据票据。
 - `CNAME-IN-ADDL-TKT`：KDC Options 中的标志，表示目标服务票据的客户端身份应从附加票据中取得。
 - `sname` 和领域信息：要访问的后端服务 SPN 及其 Realm。
-- 在使用 RBCD 时，`PA-PAC-OPTIONS` 中还应包含资源型约束委派标志。
+- 在使用 RBCD 时，`PA-PAC-OPTIONS` 中还应包含资源型约束委派标志（Resource-Based Constrained Delegation，bit 3）。
 
 KDC 不会仅因为前端提交了证据票据就签发后端票据。它还要检查前端服务主体、证据票据、目标 SPN、委派策略、用户是否允许被委派，以及跨领域信任路径是否满足要求。
 
