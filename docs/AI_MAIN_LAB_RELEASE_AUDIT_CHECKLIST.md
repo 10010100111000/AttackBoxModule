@@ -46,9 +46,9 @@
 - [x] `bike` — IP:80 入口正确；Handlebars 4.1.1 模板源注入与公开 SSTI 利用路径一致；现有 CI 从独立 HTTP attacker 验证 root 上下文并取得精确版本 Flag，完整 E2E 有效，无需改题面。
 - [~] `boardlight` — 公开 Writeup 与真实 Dolibarr/Enlightenment 实现一致；已改为 Web/User/Root 三道独立题，初始 Web 入口为 IP:80，CRM Host 后续发现；生成器和 workflow 已同步，待分支 CI 复验。
 - [!] `bountyhunter` — 已修复三个 Challenge 的 IP:80 初始入口和 Skytrain Root 独立起步；完整 XXE→SSH→sudo eval E2E 存在。但 main 没有任何 release manifest，种子和答案仍是 `*_default` 占位符，只有手动 release workflow 会生成固定版本，当前不能作为正式上线 Flag 发布。
-- [ ] `cap` — `labs/cap/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [~] `cap` — 公开路径 PCAP IDOR→FTP 凭据→SSH→Python cap_setuid 与真实实现一致；已补两题 IP:80 入口并明确 Setuid 题从新实例独立走完整链；CI E2E 是网络侧真实完整链，当前分支待复验。
 - [ ] `caption` — `labs/caption/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [ ] `cat` — `labs/cat/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [~] `cat` — 公开路径与 PHP/XSS/SQLite/SSH/Gitea 1.22.0 CVE-2024-6886 实现一致；两题初始入口为 IP:80，已修正 README 的 hosts 强制要求为可选别名，并增加 CI 直接 IP 检查；完整链 E2E 已存在，当前分支待复验。
 - [ ] `chemistry` — `labs/chemistry/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `code` — `labs/code/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `codeparttwo` — `labs/codeparttwo/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -747,6 +747,29 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - E2E：`labs/bountyhunter/tests/attack_path.py` 是独立非 root player，从 HTTP 首页开始走门户、正常 XML、XXE 读取配置、SSH User Flag、sudo Skytrain eval、UID 0 和 Root Flag；`bountyhunter-e2e.yml` 在一个干净 target 上执行全链，非容器内直接读取 Flag。
 - **发布阻断：** main 中 `labs/bountyhunter/flags/releases/` 没有任何版本 Manifest；`flags/user.txt`、`flags/root.txt` 和三个 Challenge answer 仍为 `TTP{bountyhunter_user_default}` / `TTP{bountyhunter_root_default}` 占位值。PR E2E 只生成临时 `0.0.0-ci.<run_id>` Flag，不会提交到 main；真正固定发布依赖手动运行 `.github/workflows/bountyhunter-release.yml`。在固定 release manifest、镜像 seed、三份题面答案提交并一致前，不得发布为正式靶机。
 - 判定：正文 / 入口 / Root 独立起步 FIXED；完整 E2E 有效；Flag release BLOCK，必须完成固定版本发布流程。
+
+
+## Cap 审查记录（2026-12-14）
+
+- Lab / Challenge：`cap`；Packet Drop、Setuid Surprise。
+- 公开 Writeups：0xdf https://0xdf.gitlab.io/2021/10/02/htb-cap.html；IppSec https://www.youtube.com/watch?v=O_z6o2xuvlw；Strikoder https://strikoder.com/writeups/cap。
+- 公开利用路径：HTTP 80 Security Dashboard → `/data/<id>` / `/download/<id>` 对象引用缺少授权 → 下载其他会话真实 PCAP → FTP 明文 USER/PASS → FTP/21 验证凭据 → SSH/22 复用登录 nathan → `getcap` 发现 `/usr/bin/python3.8 cap_setuid` → Python `os.setuid(0)` → Root。
+- 实现证据：Docker build stage 启动真实 vsftpd + tcpdump 捕获 USER/PASS 生成 0.pcap；Flask 的 `/data/<id>` 与 `/download/<id>` 保留无授权检查；FTP、OpenSSH 真服务；Python 3.8 文件 capability 真实赋予 cap_setuid；Root Flag 权限限制。
+- Challenge：Packet Drop 只提交 User Flag；Setuid Surprise 是独立完整链，提交 User + Root。原题面缺少明确访问入口，Root 题开头“已经发现 IDOR”与独立起步不够一致；本分支已统一补充 `http://<靶机IP>:80/`，明确 Setuid Surprise 从全新实例开始，不依赖 Packet Drop 的状态。
+- E2E：`.github/workflows/cap-e2e.yml` 构建一个 target + 独立 attacker，从真实 HTTP 首页开始访问 IDOR，解析 PCAP 内 FTP 控制流凭据，FTP 下载 User Flag、SSH 复用、capability 检查、setuid(0) 后读取 Root Flag；不使用 docker exec 读取目标 Flag。还检查真实 tcpdump capture 的正常业务流程。
+- Flag：0.1.0 manifest、User/Root seeds、Challenge 答案一致；CI 运行时另生成一对临时 Flag 并通过环境变量烘焙到该次容器，生产稳定值由版本化 release workflow 负责。
+- 判定：入口 / 独立起步 FIXED；E2E 路径充分，等待本分支 PR CI 复验。
+
+## Cat 审查记录（2026-12-14）
+
+- Lab / Challenge：`cat`；Cat Contest（Web-only）、Cat（Web/User/Root integrated）。
+- 公开资料：HTB 官方机器页 https://www.hackthebox.com/machines/cat；IppSec https://www.youtube.com/watch?v=x3UvO2DDbbA；ryuki https://blog.ryuki.dev/ctf/htb/machines/season-7/cat；CVE-2024-6886 官方记录 https://www.cve.org/CVERecord?id=CVE-2024-6886。
+- 公开路径：PHP 猫咪比赛站公开 `.git` → 用户名 stored XSS 触发评委浏览器 cookie → 管理员接受投稿时 SQLite 注入写 PHP webshell → Web Flag / 数据库 hash → 破解 rosa 密码 / SSH → rosa 属于 adm，可读 Apache access log 中 GET 登录泄露的 axel 密码 → SSH axel → 本机 Gitea 1.22.0 + 本地 SMTP 邮件审核机器人 → CVE-2024-6886 stored XSS 读取私有 Employee Management 仓库源码 → root Basic Auth 凭据 → Root。
+- 实现证据：Docker 使用原始 PHP 页面、SQLite、Apache、OpenSSH、Postfix、本地 Gitea 1.22.0、真实 Chromium 审核机器人；Gitea/SMTP 仅 loopback；员工管理私有仓库的 README/Basic Auth 源文件按公开 writeup 重建，README 明确 dashboard/logout/style 为功能性重建而非原始私有源码。
+- 入口：Apache 只有一个 `*:80` 虚拟主机，`ServerName cat.trytopwn.test`；未知 Host 会落到唯一 vhost，因此直接 IP:80 可访问。原 README 把 hosts 映射写成强制要求，与实际单 vhost 不符。已改为 IP:80 是公开入口，cat.trytopwn.test 仅可选别名；Cat Contest 题面统一为 `http://<靶机IP>:80/`，综合题也明确从新实例 IP:80 起步。
+- Quiz：Cat Contest 仅 Web Flag；Cat integrated 对应 Web/User/Root 三个独立 Flag，答案与 versioned release Manifest 同步。
+- E2E：`labs/cat/tests/attack.py` 以外部 attacker 从注册、投稿、管理员 XSS、SQLite 文件写入、Rosa/Axel SSH、Apache 日志、sendmail、Gitea 存储型 XSS 一直走到 root；workflow 在单一目标容器中验证全部 Flag。该链使用真实服务和浏览器行为，不直接读取目标文件。已在 workflow 增加直接访问 `127.0.0.1:8080` 的 public vhost 检查，验证 IP Host 路径。
+- 判定：正文 / 入口 / 独立起步 FIXED；完整链已有充分 E2E 设计，等待本分支 PR CI 复验。
 
 ## 完成条件
 
