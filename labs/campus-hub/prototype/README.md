@@ -19,7 +19,12 @@
 - `login.html`：中文统一身份认证页，含账号密码、手机验证码、扫码登录入口；
 - `student.html`：学生信息门户，含课表、成绩、选课、图书、财务、宿舍、校园卡和待办；
 - `teacher.html`：教师信息门户，含教学班、考试、成绩、待办、已办；
-- `admin.html`：网上办事大厅管理端，含待办审批、我发起的申请、组织、账号、权限、应用接入和审计；
+- `admin.html`：网上办事大厅服务目录、分类和个人办事入口；
+- `service-detail.html`：服务事项指南、对象、办理方式和流程；
+- `application-form.html`：学生宿舍维修申请表单；
+- `progress.html`：我的申请、办理状态和流程时间线；
+- `approval-detail.html`：工作人员审批详情和办理意见；
+- `staff-workbench.html`：部门待办、办理中和已办工作台；
 - `assets/campus.css`：统一中文高校门户视觉样式。
 
 ## 预览
@@ -29,6 +34,10 @@ python3 -m http.server 8088 --directory labs/campus-hub/prototype
 ```
 
 访问 `http://127.0.0.1:8088/`。静态原型页面之间可以导航，但未接入真实后端。
+
+## 办事流程预览
+
+从 `admin.html` 的“学生宿舍维修申请”进入服务指南，点击“开始办理”进入申请表单；提交后进入 `progress.html`。工作人员可从 `staff-workbench.html` 打开待办并进入 `approval-detail.html`。页面流转仅用于静态演示，尚未持久化表单或执行真实审批。
 
 ## 原型边界
 
