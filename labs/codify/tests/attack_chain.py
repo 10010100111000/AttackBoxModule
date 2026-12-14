@@ -109,4 +109,4 @@ def crack_hash(hash_value: str) -> str:
         require(output_file.is_file(), "Hashcat did not produce a recovered password")
         recovered = output_file.read_text(encoding="utf-8").splitlines()
         require(JOSHUA_PASSWORD in recovered, "Hashcat did not recover the expected password")
-        return JOSHUA_PASSWORD
+        return recovered[0]
