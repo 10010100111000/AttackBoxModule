@@ -102,7 +102,7 @@
 - [ ] `shocker` — `labs/shocker/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `soccer` — `labs/soccer/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `soulmate` — `labs/soulmate/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [ ] `strutted` — `labs/strutted/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [~] `strutted` — 已拆为独立 Web/User/Root 三道题并新增连续玩家链 E2E；需在本分支 CI 实际执行通过后才能放行。
 - [ ] `titanic` — `labs/titanic/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `trick` — `labs/trick/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [!] `underpass` — SNMP/SSH/Mosh 分阶段 Flag 测试存在，但缺初始 SNMP→daloRADIUS→凭据→SSH→Mosh Root 完整玩家链；Root Challenge 原先依赖上一题，已在本分支修复独立起步正文，完整 E2E 仍阻断上线。
@@ -628,6 +628,19 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - E2E：`.github/workflows/underpass-e2e.yml` 对 operator CRUD 使用原生 HTTP；Flag 阶段脚本分别从已知 SSH foothold 验证 User 和 Root，不执行 SNMP 枚举、daloRADIUS 凭据恢复的完整初始链。当前 README 也明确完整 SNMP-to-credential discovery 未测试。因此不能标记完整玩家链通过。
 - 修复提交：`4bc09e3d1e0ea32ef04250ee3d3097a8761c538e`。
 - 判定：Root Challenge 正文 FIXED；完整链 E2E BLOCK，补齐后方可上线。
+
+
+## Strutted 审查记录（2026-12-14）
+
+- Lab / Challenge：`strutted`；原 Web + Linux 两份题面调整为 Web / User / Root 三份独立 Challenge。
+- 原始公开资料：0xdf https://0xdf.gitlab.io/2025/01/28/htb-strutted.html；HTB 官方机器页 https://www.hackthebox.com/machines/strutted；CVE-2024-53677 / S2-067 官方 Apache advisory https://cwiki.apache.org/confluence/display/WW/S2-067。
+- 公开利用路径：HTTP 80 图片上传服务 → Apache Struts 6.3.0.1 的 CVE-2024-53677 legacy FileUploadInterceptor → Tomcat Web 身份 → Tomcat 配置中的 james 凭据 → SSH james / User Flag → sudo tcpdump post-rotation helper → Root。
+- 实现证据：Nginx 80 default_server、Tomcat 8080 loopback、SSH 22；`labs/strutted/tests/test_cve_2024_53677.py` 通过真实 Struts 上传参数绑定上传 JSP 并以 tomcat 身份执行；`config/tomcat-users.xml` 注释样例凭据与 james SSH 密码复用；sudoers 允许真实 `/usr/sbin/tcpdump`。
+- 正文 / Quiz：原 Web 题同时收 Web + User Flag，Linux 题同时收 User + Root Flag，且 Root 明示依赖上一题用户权限。已拆分为三题、每题一枚 Flag；Web/User/Root 入口均从 HTTP IP:80 开始，Root 题不再声明前置状态。新增 User Challenge 文件 `challenges/strutted-user/SSH Foothold.md`。
+- 入口判断：Nginx 使用 `default_server` 和 `server_name _`，Tomcat 8080 仅 loopback；公网玩家入口应为 `http://<靶机IP>:80/`，不需要 hosts 或额外域名。
+- E2E：原 workflow 只分别验证真实 Struts JSP 上传、已知 james 密码 SSH、tcpdump helper UID 0；README 也明确没有连续玩家会话。已新增 `labs/strutted/tests/full_chain_e2e.py`，按 Web 上传 → 从 Tomcat 配置恢复密码 → SSH james/User Flag → tcpdump helper/Root Flag 连续执行，并加入 `.github/workflows/strutted-lab.yml`。当前尚未在 CI 执行，不能标记通过。
+- Flag 同步：已修改 `scripts/generate_strutted_release.py`，使 Web/User/Root 三份 Challenge 各自对应单枚 Flag；workflow 已增加新 User Challenge 的路径触发和 seed/answer diff 检查。
+- 判定：Challenge 结构和入口 FIXED；完整链 E2E 待 CI 通过，当前仍 BLOCK 上线。
 
 ## 完成条件
 
