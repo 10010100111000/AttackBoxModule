@@ -2108,10 +2108,10 @@ PAC 由多个带类型标识的缓冲区（PAC_INFO_BUFFER）组成。不同 Win
 | `PAC_DEVICE_INFO` | `0x0000000E` | 与设备身份和设备组有关的授权数据。 |
 | `PAC_SERVER_CHECKSUM` | `0x00000006` | Server Signature；在 Kerberos TGS 与 AP 场景中必须存在。 |
 | `PAC_PRIVSVR_CHECKSUM` | `0x00000007` | KDC Signature，即对 Server Signature 的反签名；在 TGS 与 AP 场景中必须存在。 |
-| `PAC_TICKET_CHECKSUM` | `0x00000010` | Ticket Signature；校验排除 PAC 授权数据后的票据部分；TGS 阶段签发的服务票据 PAC 必须包含。 |
+| `PAC_TICKET_CHECKSUM` | `0x00000010` | Ticket Signature；校验排除 PAC 授权数据后的票据部分。MS-PAC 规定，对未使用 `krbtgt` 或信任账户密钥加密的票据，KDC **SHOULD** 包含该签名；Windows 安全更新可对适用票据进一步实施强制检查。 |
 | `PAC_ATTRIBUTES_INFO` | `0x00000011` | PAC 属性标志，例如 `PAC_WAS_REQUESTED` 与 `PAC_WAS_GIVEN_IMPLICITLY`；通常出现在 TGT 中。 |
 | `PAC_REQUESTOR_SID` | `0x00000012` | TGT 中的请求者 SID；Windows KILE 在后续 TGS 交换中用它检查 TGT 请求者与账户身份是否匹配。 |
-| Extended KDC Checksum | `0x00000013` | Extended KDC Signature；对整个 PAC 计算校验值；TGS 阶段签发的服务票据 PAC 必须包含。 |
+| Extended KDC Checksum | `0x00000013` | Extended KDC Signature；对整个 PAC 计算校验值。MS-PAC 规定，对未使用 `krbtgt` 或信任账户密钥加密的票据，KDC **SHOULD** 包含该签名；Windows 的 Full PAC Signature 强制阶段会对适用票据执行更严格检查。 |
 | `PAC_REQUESTOR_GUID` | `0x00000014` | 发起 PAC 请求的安全主体 GUID；是否出现取决于相应实现和票据场景。 |
 
 这里的 `ulType` 是 `PAC_INFO_BUFFER` 用来标识缓冲区类型的字段。它与签名缓冲区内部 `PAC_SIGNATURE_DATA.SignatureType` 的含义不同：前者说明“这是哪一种 PAC 缓冲区”，后者说明“使用哪一种校验算法”。两者即使出现相同数值，也不能互相替代。
@@ -2164,7 +2164,7 @@ Microsoft 的 MS-PAC 规范明确规定了处理顺序。不能只记住四个�
 
 *补充示意图：四种签名的生成顺序、密钥来源和覆盖范围。图中将 Ticket Signature 与三种 PAC 签名分开，避免把票据完整性与 PAC 完整性混为一谈。*
 
-还要注意缓冲区的适用范围：`PAC_SERVER_CHECKSUM` 和 `PAC_PRIVSVR_CHECKSUM` 在 Kerberos TGS 阶段签发的服务票据及后续 AP 请求场景中必须存在；`PAC_TICKET_CHECKSUM` 和 Extended KDC Checksum 则必须出现在 TGS 阶段签发的服务票据 PAC 中。这里的 TGS 指 KDC 处理 TGS-REQ 并在 TGS-REP 中返回服务票据的交换，不是客户端发出的请求消息本身。其他票据场景不应机械套用这一要求。因此，不能把服务票据中的四种签名结构直接当成所有 TGT 的固定布局。
+还要注意缓冲区的适用范围：`PAC_SERVER_CHECKSUM` 和 `PAC_PRIVSVR_CHECKSUM` 是 Windows Kerberos 服务票据及 AP 验证所依赖的 Server Signature 与 KDC Signature 结构；`PAC_TICKET_CHECKSUM` 和 Extended KDC Checksum 则由 MS-PAC 规定为对未使用 `krbtgt` 或信任账户密钥加密的票据 **SHOULD** 包含的签名。Windows 针对 CVE-2020-17049 与 CVE-2022-37967 的安全更新，在适用场景中进一步强化了这些签名的生成和验证要求。这里的 TGS 指 KDC 处理 TGS-REQ 并在 TGS-REP 中返回服务票据的交换，不是客户端发出的请求消息本身。其他票据场景不应机械套用这一要求。因此，不能把服务票据中的四种签名结构直接当成所有 TGT 的固定布局。
 
 PAC 中的 `PAC_INFO_BUFFER` 数组本身没有规定固定顺序；但是，一旦 KDC 和服务器签名生成，缓冲区排列顺序就不能再改变，否则签名验证会失败。PAC 签名也只适用于使用 Microsoft Kerberos 协议（MS-KILE）的场景，不能把它当作任意协议都能复用的通用 PAC 校验机制。
 
