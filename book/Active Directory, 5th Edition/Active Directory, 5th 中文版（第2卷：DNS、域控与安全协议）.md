@@ -3109,7 +3109,7 @@ Register-ScheduledTask -TaskName "Scheduled Batch" `
 
 > **安全注意：CVE-2025-53779（BadSuccessor）**
 >
-> dMSA 首次随 Windows Server 2025 引入后，曾出现利用 dMSA 迁移链接实施权限提升的漏洞 CVE-2025-53779。Microsoft 于 2025 年 8 月 12 日发布修复；所有承载 dMSA 的 Windows Server 2025 域控制器都应安装包含该修复的安全更新，例如 KB5063878，Azure Edition 热补丁环境则应按适用的 KB5064010 更新路径维护。不要将“已安装补丁”理解为可以放宽 dMSA 权限：`msDS-GroupMSAMembership` 和 `msDS-ManagedAccountPrecededByLink` 会影响哪些主体可以使用 dMSA、以及 dMSA 与旧账户之间的迁移关联，应视为高敏感目录属性。应限制 dMSA 对象和相关 OU 的创建、写入权限，并审计 dMSA 创建及这些链接属性的变更。参见 [Microsoft Security Response Center：CVE-2025-53779](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-53779)、[KB5063878：Windows Server 2025 安全更新](https://support.microsoft.com/en-us/servicing/os/windows-server/2025/08/august-12-2025-kb5063878-os-build-26100-4946) 和 [KB5064010：Windows Server 2025 Hotpatch](https://support.microsoft.com/en-us/servicing/os/hotpatch/windows-server-2025/2025/august-12-2025-hotpatch-kb5064010-os-build-26100-4851)。
+> dMSA 首次随 Windows Server 2025 引入后，曾出现利用 dMSA 迁移链接实施权限提升的漏洞 CVE-2025-53779。Microsoft 于 2025 年 8 月 12 日发布修复；相关域/林中所有可能处理 dMSA Kerberos 请求的 Windows Server 2025 域控制器都应安装包含该修复的安全更新，例如 KB5063878，Azure Edition 热补丁环境则应按适用的 KB5064010 更新路径维护。不要只更新执行 dMSA 管理命令的工作站，也不要将“已安装补丁”理解为可以放宽 dMSA 权限：`msDS-GroupMSAMembership` 和 `msDS-ManagedAccountPrecededByLink` 会影响哪些主体可以使用 dMSA、以及 dMSA 与旧账户之间的迁移关联，应视为高敏感目录属性。应限制 dMSA 对象和相关 OU 的创建、写入权限，并审计 dMSA 创建及这些链接属性的变更。参见 [Microsoft Security Response Center：CVE-2025-53779](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-53779)、[KB5063878：Windows Server 2025 安全更新](https://support.microsoft.com/en-us/servicing/os/windows-server/2025/08/august-12-2025-kb5063878-os-build-26100-4946) 和 [KB5064010：Windows Server 2025 Hotpatch](https://support.microsoft.com/en-us/servicing/os/hotpatch/windows-server-2025/2025/august-12-2025-hotpatch-kb5064010-os-build-26100-4851)。
 
 gMSA 的托管密码由 KDS 管理，并允许多台获授权主机检索。dMSA 则将服务身份与指定的计算机身份关联：域控制器根据机器账户凭据派生随机化秘密，并在域控制器侧持有该秘密。服务票据的身份验证与指定设备身份绑定，秘密不会像 gMSA 密码那样由主机直接检索并导出。dMSA 可作为独立账户创建，也可以用于替换传统用户服务账户。
 
@@ -3184,7 +3184,7 @@ $params = @{
 Start-ADServiceAccountMigration @params
 ~~~
 
-迁移开始后，目录中会建立新旧账户的关联：dMSA 的 `msDS-DelegatedMSAState` 设为 `1`，并通过 `msDS-ManagedAccountPrecededByLink` 指向被替换的旧服务账户；旧账户的 `msDS-SupersededAccountState` 设为 `1`，并通过 `msDS-SupersededManagedServiceAccountLink` 指向 dMSA。迁移流程还会为旧服务账户授予读取 dMSA 相关属性及更新 dMSA 的 `msDS-GroupMSAMembership` 所需的权限。随后，原服务账户在后续登录和 TGT 更新过程中会帮助 dMSA 识别实际运行服务的机器身份，并将这些机器加入 dMSA 的允许主机成员资格。不要手动伪造这些链接或状态属性来代替迁移 cmdlet；这些属性也应纳入 dMSA 权限审计。
+迁移状态与目录链接属性：迁移开始后，目录中会建立新旧账户的关联：dMSA 的 `msDS-DelegatedMSAState` 设为 `1`，并通过 `msDS-ManagedAccountPrecededByLink` 指向被替换的旧服务账户；旧账户的 `msDS-SupersededAccountState` 设为 `1`，并通过 `msDS-SupersededManagedServiceAccountLink` 指向 dMSA。迁移流程还会为旧服务账户授予读取 dMSA 相关属性及更新 dMSA 的 `msDS-GroupMSAMembership` 所需的权限。随后，原服务账户在后续登录和 TGT 更新过程中会帮助 dMSA 识别实际运行服务的机器身份，并将这些机器加入 dMSA 的允许主机成员资格。不要手动伪造这些链接或状态属性来代替迁移 cmdlet；这些属性也应纳入 dMSA 权限审计。
 
 账户关联后，应在所有实际运行该服务的主机上启用 dMSA 支持，并按 Microsoft 部署流程重启相关服务，让它们使用 dMSA 身份完成登录；如果旧服务账户被多台服务器共用，必须确保每台主机都运行受支持的 dMSA 操作系统。迁移完成后，还要检查并按实际部署更新 `PrincipalsAllowedToRetrieveManagedPassword`。
 
@@ -3211,7 +3211,7 @@ dMSA 的操作记录位于事件查看器的 `Applications and Services Logs\Mic
 
 | 事件 ID | 含义 | 排查用途 |
 | --- | --- | --- |
-| `307` | dMSA Migration | 记录迁移中的 dMSA 和已完成迁移的 dMSA，并包含旧服务账户与新 dMSA 的信息。 |
+| `307` | dMSA Migration | 记录 dMSA 迁移活动及旧服务账户与新 dMSA 之间的关联信息。 |
 | `308` | dMSA Permission Add | 记录机器尝试将自身加入 dMSA 的 `PrincipalsAllowedToRetrieveManagedPassword` 允许列表。 |
 | `309` | dMSA Key Fetch | 记录 Kerberos 客户端尝试从域控制器获取 dMSA 密钥。 |
 
