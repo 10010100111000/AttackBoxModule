@@ -54,6 +54,7 @@ if (seed.status !== 0) {
 }
 
 let child;
+let providerOutput = '';
 let cookieHeader = '';
 
 function updateCookies(headers) {
@@ -83,12 +84,11 @@ async function startProvider() {
     env,
     stdio: ['ignore', 'pipe', 'pipe'],
   });
-  let output = '';
-  child.stdout.on('data', (chunk) => { output += chunk.toString(); });
-  child.stderr.on('data', (chunk) => { output += chunk.toString(); });
+  child.stdout.on('data', (chunk) => { providerOutput += chunk.toString(); });
+  child.stderr.on('data', (chunk) => { providerOutput += chunk.toString(); });
 
   for (let attempt = 0; attempt < 80; attempt += 1) {
-    if (child.exitCode !== null) throw new Error(`Campus IDP exited early: ${output}`);
+    if (child.exitCode !== null) throw new Error(`Campus IDP exited early: ${providerOutput}`);
     try {
       const response = await fetch(`${issuer}/health`);
       if (response.ok) return;
@@ -97,7 +97,7 @@ async function startProvider() {
     }
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
-  throw new Error(`Campus IDP did not become healthy: ${output}`);
+  throw new Error(`Campus IDP did not become healthy: ${providerOutput}`);
 }
 
 async function stopProvider() {
@@ -168,7 +168,10 @@ test('OIDC Authorization Code + PKCE works and signing keys survive restart', as
   }).toString();
 
   const authorizeResponse = await fetch(authorization, { redirect: 'manual' });
-  assert.ok([302, 303].includes(authorizeResponse.status));
+  if (![302, 303].includes(authorizeResponse.status)) {
+    const errorBody = await authorizeResponse.text();
+    assert.fail(`Authorization endpoint returned ${authorizeResponse.status}: ${errorBody}; provider logs: ${providerOutput}`);
+  }
   updateCookies(authorizeResponse.headers);
   let next = new URL(authorizeResponse.headers.get('location'), issuer);
   assert.equal(next.origin, issuer);
