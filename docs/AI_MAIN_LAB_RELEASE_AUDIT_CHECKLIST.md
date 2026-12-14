@@ -62,7 +62,7 @@
 - [ ] `django-debug-xss` — `labs/django-debug-xss/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [x] `dog` — Web/User/Root 独立题面与 IP:80 入口已完成；当前分支 Run #49242010941 连续非 root 玩家链从公开 Git → Backdrop 原生模块安装/Web Flag → SSH User → sudo Bee Root 全部通过。
 - [~] `down` — 已补五份 Challenge 的 HTTP IP:80 入口，并将 Credential Recovery/Privilege Audit 改为从全新实例独立开始；真实 curl file://、netcat 参数注入、PSWM、SSH、sudo 完整 E2E 已存在，待当前分支 CI 复验。
-- [~] `editorial` — 已对照 0xdf、Jacob Krell 公开 Writeup 与真实 Flask SSRF、loopback metadata API、SSH dev、Git 历史凭据、SSH prod、sudo GitPython 3.1.29/CVE-2022-24439。综合题从 HTTP IP:80 开始，不需要 hosts；封面预览是公开业务功能中的真实服务端请求。两枚 Flag 分别对应 dev User 与 root Root，Quiz Hint 指向内网 API/历史提交/生产部署操作，和实际利用路径一致。历史双实例完整玩家 E2E #47544461352 通过；已为当前 audit 分支增加 push 触发，等待本分支复验。
+- [x] `editorial` — 已对照 0xdf、Jacob Krell 公开 Writeup 与真实 Flask SSRF、loopback metadata API、SSH dev、Git 历史凭据、SSH prod、sudo GitPython 3.1.29/CVE-2022-24439。综合题从 HTTP IP:80 开始，不需要 hosts；封面预览是公开业务功能中的真实服务端请求。两枚 Flag 分别对应 dev User 与 root Root，Quiz Hint 指向内网 API/历史提交/生产部署操作，和实际利用路径一致。当前分支双实例完整玩家 E2E #49276260695 通过：两台独立干净容器均从公开封面预览开始，完成 loopback API、SSH dev、历史凭据、prod sudo GitPython UID 0，并分别取回精确 User/Root Flag。
 - [ ] `environment` — `labs/environment/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [~] `era` — 六份 Challenge 的 IP:80 入口与阶段目标已复核；本轮按公开 Writeup 和实际 PHP/FTP/SSH2/cron 实现细化五枚 Flag Quiz 的 Hint（归档 IDOR、账户恢复、FTP 部署资料、SSH2 预览、签名校验）。Run #49260001201、#49260007469、#49260019036、#49260029844、#49260039452、#49260045988 的分段/业务/Root 漏洞 smoke 均通过；仍缺从全新实例连续完成备份 IDOR→密码恢复→FTP→SSH2 User→签名监控 Root 的玩家侧 E2E，不能判定完整链通过。
 - [x] `expressway` — 已对照 0xdf 及多份公开 Writeup。两道题均从目标 IP 开始，无虚构 Web/HTTP 入口；User 只提交 User Flag，Root-only Challenge 从全新网络入口重做 IKE/SSH 凭据链，只提交 Root Flag。Quiz 不含额外知识题，避免重复考查题面已明确的目标。玩家 E2E #49240415880 真实完成 IKEv1 Aggressive Mode 捕获、Hashcat 离线恢复、SSH User、TFTP/Squid 线索、两套 sudo 的 CVE-2025-32462 及 sudo 1.9.17 的 CVE-2025-32463 Root 路径，验证两条 Root 路径均读取同一 Root Flag。
@@ -264,7 +264,7 @@
 ### down-vault-recovery
 - [ ] `challenges/down-vault-recovery/vault-recovery.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### editorial
-- [~] `challenges/editorial/editorial.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 已核对两枚 Flag、HTTP IP:80 入口、SSRF/内部 API/开发账户/部署提权 Hint 与真实实现一致；历史双实例 E2E 通过，当前分支待复验。
+- [x] `challenges/editorial/editorial.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 已核对两枚 Flag、HTTP IP:80 入口、SSRF/内部 API/开发账户/部署提权 Hint 与真实实现一致；当前分支双实例完整 E2E #49276260695 通过。
 ### environment
 - [ ] `challenges/environment/Environment.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### environment-web
