@@ -106,7 +106,7 @@ flowchart TB
 - Provider 版本固定为 `oidc-provider@9.16.1`；
 - 已有中文 Login / Consent 交互、SQLite Adapter、静态 Client 注册、签名 JWKS 持久化和 Docker Compose 本地配置；
 - 已强制 PKCE、禁用开发交互和动态客户端注册；
-- 已有 Adapter 原子消费/重放测试与 scrypt 单元测试。
+- CI 已覆盖 Adapter 原子消费/重放、异步 scrypt、HTTP Authorization Code + PKCE、UserInfo、授权码重放拒绝、JWKS 重启持久化和 Docker 镜像构建。
 
 当前仍是工程初版，不代表完整 OIDC 互操作或生产验收通过。CI 未取得可核验的运行结果，package-lock 仍待生成并提交。
 
