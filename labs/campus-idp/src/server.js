@@ -11,6 +11,7 @@ import { clearLoginFailures, DUMMY_PASSWORD_HASH, isLoginRateLimited, recordLogi
 import { issuer, provider } from './provider.js';
 
 const app = new Koa();
+app.keys = provider.keys;
 const router = new Router();
 const timestamp = () => Math.floor(Date.now() / 1000);
 const sha256 = (value) => createHash('sha256').update(value).digest('hex');
