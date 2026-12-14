@@ -7,7 +7,7 @@
 - OIDC Provider 基础工程；
 - Discovery、JWKS、Authorization、Token、UserInfo（由 Provider 提供）；
 - Authorization Code Flow；
-- PKCE 使用 Provider 默认安全策略；
+- 对所有已注册 Web Client 强制 PKCE；
 - 静态注册两个服务端 RP：PHP CampusHub、Node.js Orientation；
 - SQLite 持久化 Adapter，覆盖 Provider 模型、过期、单次消费和 Grant 撤销；
 - 中文登录与授权确认交互；
