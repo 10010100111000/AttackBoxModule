@@ -9,9 +9,7 @@ lab: shared
 
 Shared Market 提供商品浏览、购物车和测试结算功能。请从公开商店开始，了解购物车数据如何在结算过程中被处理，并检查服务端是否正确区分业务数据与客户端输入。
 
-**访问入口：** https://shared.trytopwn.test/
-
-请先将靶机 IP 与 `shared.trytopwn.test` 建立 hosts 映射。
+**访问入口：** http://<TARGET_IP>:80/。如果请求重定向到 HTTPS，请检查响应与 TLS 证书信息，并从实际页面或浏览器请求中识别所需主机名，再自行配置本地解析。
 
 ~~~quiz
 title: 获取结算系统的 Flag
