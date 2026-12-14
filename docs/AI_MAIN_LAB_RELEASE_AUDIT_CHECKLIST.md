@@ -105,7 +105,7 @@
 - [~] `strutted` — 修复 Docker build stage shell 续行错误后，Run #49259583772 的连续玩家链 Web→SSH User→tcpdump post-rotation Root 已通过。进一步发现全链测试启动 tcpdump 后等待时间不足，已增加真实轮转等待；同时修复测试清理 root-owned pcap 时的权限错误。Run #49260157350 与 #49260173132 已通过完整玩家链、权限边界和 tcpdump helper 检查，正在完成重启验收。
 - [ ] `titanic` — `labs/titanic/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `trick` — `labs/trick/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [~] `underpass` — 已逐份复核综合题、SNMP 专项和 Mosh Root 专项：入口与真实服务一致，User/Root Flag 对应正确；Hint 指向 UDP 系统描述/管理页面关联，以及 sudo 授权的 Mosh 服务端与 UDP 终端行为。旧测试仅从已知 SSH 密码验证 User、从已知 svcMosh 会话验证 Root，不能证明从公开入口可走通。已新增 `full_chain_e2e.py`：从目标 IP 发起 SNMP system walk，使用真实 daloRADIUS CSRF 登录，读取 `svcMosh` 真实 MD5-Password 记录，使用独立字典离线恢复凭据，再复用真实 SSH/Mosh stage checks 读取 User/Root Flag；attacker image 增加 SNMP 客户端和词典，workflow 已要求连续链通过后才运行原有独立阶段测试。当前等待 CI 验证，未提前标记完整链通过。
+- [x] `underpass` — 已逐份复核综合题、SNMP 专项和 Mosh Root 专项：入口与真实服务一致，User/Root Flag 对应正确；Hint 指向 UDP 系统描述/管理页面关联，以及 sudo 授权的 Mosh 服务端与 UDP 终端行为。新增连续玩家 E2E #49274115857 从目标 IP 的 UDP SNMP system walk 开始，使用真实 daloRADIUS CSRF 登录，读取 `svcMosh` 真实 MD5-Password，离线字典恢复凭据，再通过真实 OpenSSH 读取 User Flag，并经 sudo Mosh UDP PTY 以 UID 0 读取 Root Flag；两枚 Flag 均与不可变 Manifest 精确匹配。原有独立 User/Root stage tests 仍各自通过，正常 daloRADIUS 管理 CRUD 与服务边界检查也通过。
 - [ ] `union` — `labs/union/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `usage` — `labs/usage/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `validation` — `labs/validation/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
