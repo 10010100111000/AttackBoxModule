@@ -7,8 +7,13 @@ COPY src ./src
 COPY download ./download
 COPY flags/web.txt ./flags/web.txt
 COPY README.md .
-RUN mvn -B -DskipTests package \
- && mkdir -p /out /bundle \
+RUN set -eu; \
+    attempt=1; \
+    until mvn -B -Dmaven.wagon.http.retryHandler.count=5 -DskipTests package; do \
+      if [ "$attempt" -ge 4 ]; then exit 1; fi; \
+      attempt=$((attempt + 1)); sleep 12; \
+    done; \
+    mkdir -p /out /bundle; \
  && cp target/strutted-1.0.0.war /out/ROOT.war \
  && cp flags/web.txt /out/web.flag \
  && cp -a pom.xml src download README.md /bundle/ \
