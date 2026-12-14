@@ -1472,7 +1472,7 @@ Windows Vista 及更高版本的客户端，在用户通过 Ctrl-Alt-Delete 更�
 
 `lastLogonTimestamp` 是具有自身更新与复制规则的目录属性，与非复制的 lastLogon 不同。它不用于精确记录每一次登录的时间。
 
-如果用户或计算机账户的密码已缓存在 RODC 上，并且登录时间戳算法判断需要更新，RODC 会先在本地目录副本中写入新的 `lastLogonTimestamp`，同时向同域可写 NC 副本发送 `LastLogonTimeStampUpdatesForward` 请求。可写 DC 处理转发请求后产生的时间戳略新于 RODC 本地写入的值；该更新随后通过常规 AD 复制传播，并覆盖 RODC 上较早的本地值。这个属性有意采用节流更新机制，不能用来精确记录每一次身份验证，也不能替代安全审计日志。参见 [MS-SAMS：LastLogonTimeStampUpdatesForward Request](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/61916f3d-7843-40cb-a2a5-bb5cdd5367b2)。
+如果用户或计算机账户通过 RODC 完成身份验证，且登录时间戳算法判断需要更新，RODC 不会直接在本地只读目录副本中写入 `lastLogonTimestamp`，而是向同域可写 NC 副本发送 `LastLogonTimeStampUpdatesForward` 请求。可写 DC 会根据账户 SID 定位对象，并再次检查该 RODC 是否获准缓存该对象的凭据；只有通过检查，才会按属性自身的更新算法将 `lastLogonTimestamp` 写入目录，且该更新必须作为 originating update 产生。之后，该更新通过常规 AD 复制传播到其他副本，包括发起请求的 RODC。这个属性有意采用节流更新机制，不能用来精确记录每一次身份验证，也不能替代安全审计日志。参见 [MS-SAMS：LastLogonTimeStampUpdatesForward Request](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/61916f3d-7843-40cb-a2a5-bb5cdd5367b2) 和 [MS-SAMS：LastLogonTimeStampUpdatesForward 响应端规范](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/33b0c6b1-22e8-497d-9a41-561c80ab7fe2)。
 
 > **注意**：WAN 不可用或适用的可写 DC 无法联系时，`LastLogonTimeStampUpdatesForward` 请求可能无法完成，导致目录中的时间戳暂时滞后。但 MS-SAMS 规定，转发更新返回错误时，不应影响原本的登录尝试；因此不能把这类更新时间戳的失败当作身份验证失败。参见 [MS-SAMS：LastLogonTimeStampUpdatesForward Request](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/61916f3d-7843-40cb-a2a5-bb5cdd5367b2)。
 
