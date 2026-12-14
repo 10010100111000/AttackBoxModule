@@ -106,10 +106,11 @@ inventory_seller.request("/seller/invoices/create", {
 own_invoices = inventory_seller.request("/seller/invoices")
 invoice_ids = re.findall(r'href="/invoice/([0-9]+)"', own_invoices)
 assert invoice_ids, "new seller's ordinary invoice was not created"
+own_invoice_id = invoice_ids[-1]
 own_invoice_page = inventory_seller.request("/invoice/" + invoice_ids[-1])
 assert "Inventory E2E Product" in own_invoice_page
 assert "Inventory E2E Customer" in own_invoice_page
-with inventory_seller.opener.open(BASE + "/invoice/" + invoice_ids[-1] + "/pdf", timeout=8) as response:
+with inventory_seller.opener.open(BASE + "/invoice/" + own_invoice_id + "/pdf", timeout=8) as response:
     pdf = response.read()
     assert response.headers.get_content_type() == "application/pdf"
 assert pdf.startswith(b"%PDF-")
@@ -126,7 +127,7 @@ foreign_invoices = inventory_seller.request("/seller/invoices")
 invoice_ids = re.findall(r'href="/invoice/([0-9]+)"', foreign_invoices)
 assert len(invoice_ids) >= 2, "second seller invoice was not created"
 foreign_invoice_id = max(invoice_ids, key=int)
-assert foreign_invoice_id != invoice_ids[0], "foreign product invoice was not created"
+assert foreign_invoice_id != own_invoice_id, "foreign product invoice was not created"
 foreign_invoice = inventory_seller.request("/invoice/" + foreign_invoice_id)
 assert flags["FLAG_INVENTORY"] in foreign_invoice, "foreign product reference did not render the restricted product record"
 print("Stage inventory: PASS (separate fresh seller accepted a foreign seller product ID)")
