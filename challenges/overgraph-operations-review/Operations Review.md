@@ -10,9 +10,9 @@ level: hard
 lab: overgraph
 ---
 
-The operations team is waiting on a review record that has not appeared in the shared workspace. Continue from the account you established earlier. Investigate the application's employee workflows and retrieve the private Operations Review record.
+The operations team is waiting on a review record that has not appeared in the shared workspace. Start from the target's initial state, complete the employee onboarding flow, and investigate the application's employee workflows to retrieve the private Operations Review record. The account and internal service access from another Challenge are not prerequisites.
 
-**Access:** Continue using the same target and the account established in the previous stage.
+**Initial entry:** http://graph.trytopwn.test/. Map only graph.trytopwn.test to the target IP. Follow the public portal's normal links and browser requests to discover any additional service hostnames; do not assume internal portal or API hostnames in advance.
 
 ~~~quiz
 title: Onboarding Reference
