@@ -2108,10 +2108,10 @@ PAC 由多个带类型标识的缓冲区（PAC_INFO_BUFFER）组成。不同 Win
 | `PAC_DEVICE_INFO` | `0x0000000E` | 与设备身份和设备组有关的授权数据。 |
 | `PAC_SERVER_CHECKSUM` | `0x00000006` | Server Signature；在 Kerberos TGS 与 AP 场景中必须存在。 |
 | `PAC_PRIVSVR_CHECKSUM` | `0x00000007` | KDC Signature，即对 Server Signature 的反签名；在 TGS 与 AP 场景中必须存在。 |
-| `PAC_TICKET_CHECKSUM` | `0x00000010` | Ticket Signature；校验排除 PAC 后的票据部分，TGS 请求 PAC 必须包含。 |
+| `PAC_TICKET_CHECKSUM` | `0x00000010` | Ticket Signature；校验排除 PAC 授权数据后的票据部分；TGS 阶段签发的服务票据 PAC 必须包含。 |
 | `PAC_ATTRIBUTES_INFO` | `0x00000011` | PAC 属性标志，例如 `PAC_WAS_REQUESTED` 与 `PAC_WAS_GIVEN_IMPLICITLY`；通常出现在 TGT 中。 |
 | `PAC_REQUESTOR_SID` | `0x00000012` | TGT 中的请求者 SID；Windows KILE 在后续 TGS 交换中用它检查 TGT 请求者与账户身份是否匹配。 |
-| Extended KDC Checksum | `0x00000013` | Extended KDC Signature；对整个 PAC 计算校验值，TGS 请求 PAC 必须包含。 |
+| Extended KDC Checksum | `0x00000013` | Extended KDC Signature；对整个 PAC 计算校验值；TGS 阶段签发的服务票据 PAC 必须包含。 |
 | `PAC_REQUESTOR_GUID` | `0x00000014` | 发起 PAC 请求的安全主体 GUID；是否出现取决于相应实现和票据场景。 |
 
 这里的 `ulType` 是 `PAC_INFO_BUFFER` 用来标识缓冲区类型的字段。它与签名缓冲区内部 `PAC_SIGNATURE_DATA.SignatureType` 的含义不同：前者说明“这是哪一种 PAC 缓冲区”，后者说明“使用哪一种校验算法”。两者即使出现相同数值，也不能互相替代。
@@ -2121,7 +2121,7 @@ PAC 中还可能包含请求者身份及其他扩展缓冲区。需要特别区�
 - `PAC_REQUESTOR_SID` 保存的是**发起该票据请求的安全主体 SID**。普通 AS 登录中，它通常与 TGT 的 `cname` 所对应账户 SID 相同；在委派场景中，请求者可能是代表用户请求票据的委派服务，因此它可以不同于票据中表示的客户端身份。
 - Windows KILE 规范规定，KDC 应将 `PAC_REQUESTOR_SID` 放在 TGT 中，包括 Referral TGT 和发给 RODC 的 TGT。收到后续 TGS 请求时，如果客户端属于当前 KDC 所在 Realm，KDC 会检查**请求中用于证明客户端身份的 TGT**：解析该 TGT 的 `cname`，并确认对应账户 SID 与 TGT PAC 中的 `PAC_REQUESTOR_SID` 相同；不匹配时返回 `KDC_ERR_TGT_REVOKED`。这里检查的是 TGS 请求所携带的 TGT，而不是把 S4U2Self/S4U2Proxy 中用户的 evidence ticket `cname` 与委派服务的请求者 SID 直接比较。参见 [MS-KILE：TGS Exchange](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/2e5dcf34-4b51-44a0-b45a-277ed616ca39) 和 [MS-PAC：PAC_REQUESTOR_SID](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/c34adc61-80e1-4920-8923-22ef5054c4b2)。
 - `PAC_REQUESTOR_SID` **不是组成员关系清单，也不负责逐项验证 `GroupIds` 或 `ExtraSids` 是否真实**。它绑定的是票据请求者与账户身份，不能替代 PAC 签名，也不能证明 PAC 中每个授权 SID 都来自当前目录组成员关系。
-- KDC 在处理包含资源域 Domain Local Group Membership 的服务票据时，会从新 PAC 中移除 `PAC_REQUESTOR` 和 `PAC_ATTRIBUTES_INFO` 结构。因此，不能要求普通 Service Ticket 与 TGT 具有完全相同的 PAC 缓冲区。
+KILE 要求 KDC 为 TGS 请求签发普通服务票据时（跨 Realm TGT 除外）执行 Domain Local Group Membership 处理。完成该处理后，KDC 必须从新服务票据的 PAC 中移除 `PAC_REQUESTOR_SID` 和 `PAC_ATTRIBUTES_INFO` 结构。因此，不能因为这些缓冲区不出现在最终服务票据中，就推断其源 TGT 从未包含它们。参见 [MS-KILE：PAC Requestor and Attributes Info Structures](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/0cac21f1-ec8a-4d58-9071-92dff376932e)。
 - `PAC_REQUESTOR_GUID` 是请求者的 GUID 标识，不是 SPN，也不是 SID。它与 `PAC_REQUESTOR_SID` 属于不同数据类型；不要把它解释为额外的组授权信息。
 
 `PAC_INFO_BUFFER.ulType` 标识缓冲区类型；而缓冲区是否出现在某种票据中，还要结合 MS-KILE 对 AS、TGS、委派及 RODC 场景的具体规定。不能只看 MS-PAC 的结构定义，就假设所有 PAC 都必须包含同一组缓冲区。
@@ -2164,7 +2164,7 @@ Microsoft 的 MS-PAC 规范明确规定了处理顺序。不能只记住四个�
 
 *补充示意图：四种签名的生成顺序、密钥来源和覆盖范围。图中将 Ticket Signature 与三种 PAC 签名分开，避免把票据完整性与 PAC 完整性混为一谈。*
 
-还要注意缓冲区的适用范围：`PAC_SERVER_CHECKSUM` 和 `PAC_PRIVSVR_CHECKSUM` 在 Kerberos TGS 与 AP 场景中必须存在；`PAC_TICKET_CHECKSUM` 和 Extended KDC Checksum 则是 TGS 请求 PAC 必须包含的缓冲区，其他票据场景不应机械套用这一要求。因此，不能把服务票据中的四种签名结构直接当成所有 TGT 的固定布局。
+还要注意缓冲区的适用范围：`PAC_SERVER_CHECKSUM` 和 `PAC_PRIVSVR_CHECKSUM` 在 Kerberos TGS 阶段签发的服务票据及后续 AP 请求场景中必须存在；`PAC_TICKET_CHECKSUM` 和 Extended KDC Checksum 则必须出现在 TGS 阶段签发的服务票据 PAC 中。这里的 TGS 指 KDC 处理 TGS-REQ 并在 TGS-REP 中返回服务票据的交换，不是客户端发出的请求消息本身。其他票据场景不应机械套用这一要求。因此，不能把服务票据中的四种签名结构直接当成所有 TGT 的固定布局。
 
 PAC 中的 `PAC_INFO_BUFFER` 数组本身没有规定固定顺序；但是，一旦 KDC 和服务器签名生成，缓冲区排列顺序就不能再改变，否则签名验证会失败。PAC 签名也只适用于使用 Microsoft Kerberos 协议（MS-KILE）的场景，不能把它当作任意协议都能复用的通用 PAC 校验机制。
 
@@ -2795,7 +2795,7 @@ S4U2Self 允许服务使用自己的 TGT 向 KDC 发起 TGS 请求，取得一�
 - `userName`：用户主体名称。
 - `userRealm`：用户所属 Kerberos Realm。
 - `auth-package`：认证包名称，必须为 `Kerberos`。
-- `cksum`：对上述身份标识字段计算的带密钥校验值。该校验值使用发起请求的服务 TGT 会话密钥计算，保护服务所提交的身份断言。
+- `cksum`：对上述身份标识字段计算的带密钥校验值。具体使用 `KERB_CHECKSUM_HMAC_MD5`，密钥为发起 S4U2Self 请求的服务 TGT 会话密钥，Kerberos Key Usage Number 为 `17`（`KERB_NON_KERB_CKSUM_SALT`）。这保护服务提交的身份断言，不能将其理解为用户凭据的证明。
 
 如果通过用户证书标识用户，则可以使用 `PA-S4U-X509-USER`。这两种结构用于向 KDC 表达被代表用户的身份，不代表 KDC 已经通过用户密码、智能卡私钥或其他用户凭据重新验证了该用户。
 
@@ -2830,7 +2830,9 @@ KDC 不会仅因为前端提交了证据票据就签发后端票据。它还要�
 
 在传统约束委派（KCD）中，S4U2Proxy 在传统 KCD 路径下要求附加的证据票据带有 `FORWARDABLE` 标志。如果前端需要通过 S4U2Self 取得可用于传统 KCD 的证据票据，通常还需要在前端服务账户上启用“信任此用户进行委派”（Trusted to Authenticate for Delegation）设置。该设置对应 `userAccountControl` 中的 `TRUSTED_TO_AUTH_FOR_DELEGATION` 标志。它控制 KDC 是否为该服务签发带有 `FORWARDABLE` 标志的 S4U2Self 服务票据。
 
-RBCD 有一项重要例外：在资源型约束委派请求中，KDC 可以接受**由 S4U2Self 生成、但没有 `FORWARDABLE` 标志的用户证据票据**，前提是该用户不是禁止委派的敏感用户。协议中的“非敏感用户”判断包括检查 PAC 的 `KERB_VALIDATION_INFO` 中是否设置了 `USER_NOT_DELEGATED` 标志。普通的非可转发票据并不会因此自动变成可用于 RBCD 的证据票据；该例外针对的是符合条件的 S4U2Self 票据，并且请求必须采用 RBCD 协议路径。
+RBCD 有一项重要例外：在资源型约束委派请求中，KDC 可以接受**由 S4U2Self 生成、但没有 `FORWARDABLE` 标志的用户证据票据**，前提是该用户不是禁止委派的敏感用户。协议中的“非敏感用户”判断，是检查 PAC 的 `KERB_VALIDATION_INFO.UserAccountControl` 字段中是否未设置 `USER_NOT_DELEGATED` 位。普通的非可转发票据并不会因此自动变成可用于 RBCD 的证据票据；该例外针对的是符合条件的 S4U2Self 票据，并且请求必须采用 RBCD 协议路径。
+
+如果客户端使用这类非可转发的 S4U2Self 证据票据发起 S4U2Proxy，MS-SFU 还建议客户端定位到支持 Windows Server 2012 域行为（`DS_BEHAVIOR_WIN2012`）的域控制器处理请求。这是协议规定的兼容性建议，不代表任意非可转发服务票据都可以用于 RBCD。
 
 这也是为什么 RBCD 不依赖前端账户上的 `TRUSTED_TO_AUTH_FOR_DELEGATION` 标志来启用协议转换。KDC 在处理 RBCD 时，按协议允许协议转换，效果相当于该标志已设置；但资源端仍可根据身份断言信息限制访问，而且用户本身的禁止委派限制仍然有效。
 
@@ -2883,7 +2885,7 @@ RBCD 的协议转换能力比传统 KCD 更灵活，因此资源所有者还需�
 | `S-1-18-1` | `AUTHENTICATION_AUTHORITY_ASSERTED_IDENTITY` | 用户身份由认证机构基于用户凭据证明进行断言 |
 | `S-1-18-2` | `SERVICE_ASSERTED_IDENTITY` | 用户身份由服务主体代表用户进行断言 |
 
-在 S4U2Self 生成的用户服务票据中，KDC 不应将 `AUTHENTICATION_AUTHORITY_ASSERTED_IDENTITY` 当作该身份的证明，而应在适用实现中加入 `SERVICE_ASSERTED_IDENTITY`。这表示该用户身份由服务主体提出，而不是用户直接向 KDC 证明了自己的凭据。资源所有者可以通过 ACL 或应用授权策略检查这些 SID，决定是否接受服务断言的身份。
+在 S4U2Self 生成的用户服务票据中，KDC **不得**在 `ExtraSids` 中加入 `AUTHENTICATION_AUTHORITY_ASSERTED_IDENTITY`（`S-1-18-1`），并且**应当**加入 `SERVICE_ASSERTED_IDENTITY`（`S-1-18-2`）。这表示用户身份由服务主体提出，而不是用户直接向 KDC 证明了自己的凭据。资源所有者可以通过 ACL 或应用授权策略检查这些 SID，决定是否接受服务断言的身份。
 
 PAC 还可以包含 `S4U_DELEGATION_INFO` 结构，用于记录委派路径。它包含：
 
@@ -3121,6 +3123,12 @@ gMSA 的托管密码由 KDS 管理，并允许多台获授权主机检索。dMSA
 - 跨林使用 dMSA 时，相关林之间需要建立双向林信任（Two-way Forest Trust）。
 - 使用 dMSA 的客户端或服务主机需要启用 dMSA 支持。Microsoft 当前部署指南使用以下注册表值：
 
+> **RODC 场景**：服务主机位于只能联系 RODC、无法联系可写 DC 的网络中时，Microsoft 将这种 dMSA 部署列为受支持场景，但有两个额外条件：dMSA 账户必须已缓存到该 RODC；dMSA 的 `PrincipalsAllowedToRetrieveManagedPassword` 必须明确包含服务主机的计算机账户。例如：
+~~~powershell
+Set-ADServiceAccount -Identity "svc.CohoWebsite" -PrincipalsAllowedToRetrieveManagedPassword "WEB01$"
+~~~
+这项主机授权与 RODC 的 PRP 是两个不同检查：前者允许 WEB01 使用 dMSA，后者决定 RODC 是否能缓存该账户的秘密。部署前应分别验证。参见 [Microsoft：Delegated Managed Service Accounts FAQ](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-faq)。
+
 ~~~powershell
 $path = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\Kerberos\Parameters"
 New-Item -Path $path -Force | Out-Null
@@ -3177,6 +3185,8 @@ Complete-ADServiceAccountMigration @params
 ~~~
 
 完成迁移后，原服务账户的密码身份验证会被禁用。迁移会将原账户的 SPN、适用的委派配置和相关身份验证策略信息转移到 dMSA。若旧账户曾使用无约束委派，迁移完成后该无约束委派行为不再继续工作；必须在迁移前审查服务的委派依赖。
+
+> **注意**：迁移完成不等于服务管理器中配置的登录账户名称会自动改写为 dMSA。服务实例仍可能保留原服务账户的配置，Windows 会依据新旧账户之间的目录关联，将适用的身份验证请求映射到 dMSA。因此，必须保留原服务账户对象；删除它会破坏关联并可能导致服务停止。完成迁移后，应按 Microsoft 部署流程重新启动相关服务，并逐台验证服务实际使用的 dMSA 身份及资源访问权限。参见 [Microsoft：Delegated Managed Service Accounts FAQ](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-faq) 和 [Setting up dMSA](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-set-up-dmsa)。
 
 > **重要**：迁移完成后不要删除原服务账户对象。旧服务仍可能保留原来的服务登录配置，LSA 会按 dMSA 迁移机制将身份验证请求转向 dMSA；删除旧账户可能导致服务无法正常启动。保留旧对象也有助于维护新旧账户之间的目录关联，并支持必要的回退处理。
 
