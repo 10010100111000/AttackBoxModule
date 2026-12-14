@@ -13,7 +13,7 @@ RUN set -eu; \
       if [ "$attempt" -ge 4 ]; then exit 1; fi; \
       attempt=$((attempt + 1)); sleep 12; \
     done; \
-    mkdir -p /out /bundle; \
+    mkdir -p /out /bundle \
  && cp target/strutted-1.0.0.war /out/ROOT.war \
  && cp flags/web.txt /out/web.flag \
  && cp -a pom.xml src download README.md /bundle/ \
