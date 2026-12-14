@@ -60,7 +60,7 @@
 - [ ] `delivery` — `labs/delivery/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `devvortex` — `labs/devvortex/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `django-debug-xss` — `labs/django-debug-xss/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [ ] `dog` — `labs/dog/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [~] `dog` — 已对照 0xdf 原始 Writeup 与 main 实现；发现独立 User Challenge 缺失、Root Challenge 明示依赖已拿到普通用户、Web Challenge 未提供明确 HTTP/IP:port 入口；现有 E2E 是分阶段测试，Web module upload、SSH User、sudo Bee Root 未按同一条完整路径连续执行。
 - [ ] `down` — `labs/down/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `editorial` — `labs/editorial/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `environment` — `labs/environment/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -585,6 +585,21 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 修复提交:
 复验结果:
 ```
+
+
+## Dog 审查记录（2026-12-14）
+
+- Lab / Challenge：`dog`；`dog-blog-access`、`dog-site-maintenance`、`Dog`。
+- 审查基线：`edd5a635170ee57c98651cf8a2e069b27396d355`；本分支审查工作尚未修复。
+- 原始靶机 / 组件 / 版本：HTB Dog；Backdrop CMS 1.27.1；Bee 1.x-1.1.0。
+- 公开 Writeup：0xdf，https://0xdf.gitlab.io/2025/07/12/htb-dog.html （2025-07-12）。
+- 公开利用路径：TCP/80 HTTP + TCP/22 SSH → 公开 `.git` → 取回 settings / Git 元数据 → 识别 tiffany 并使用站点凭据登录 Backdrop → 原生手动安装恶意模块 → Web RCE（www-data）→ 复用密码切换 johncusack → sudo Bee eval → Root。
+- 实现证据：`labs/dog/Dockerfile` 固定 Backdrop 1.27.1 和 Bee commit；生成公开 Git 历史；Apache 默认 vhost 监听 80，SSH 22；`labs/dog/tests/recon_stage.py` 通过 HTTP 读取 Git objects；`labs/dog/tests/web_stage.py` 通过原生 Backdrop installer 上传模块并读取 Web Flag；`labs/dog/tests/business.py` 验证正常 CMS 业务。
+- Quiz：三枚答案与 `labs/dog/flags/releases/0.1.0.json` 和三份 Flag seed 相符；未发现当前答案不一致。
+- 正文问题：Web Challenge 未明确入口；Root Challenge 明确写“已取得普通 Linux 用户权限”；缺少独立 User Challenge 文件（目前只有综合题内含 User Flag）。
+- E2E：现有 `dog-stages.yml` 分别执行 Git credential recovery、直接 SSH User/Root、Web installer module upload；没有按公开链路顺序完成 Web RCE → johncusack 身份转换 → Bee Root 的连续玩家侧 E2E。历史 Run #46993663461 是分阶段验收，不能称为完整连续攻击链。
+- 判定：FIX / 上线前阻断。
+- 修复要求：为 User 增加独立 Challenge（从 HTTP 初始入口经公开 Git 凭据发现到 SSH）；Web 题正文明确 HTTP IP:80 入口；Root 题从可达初始入口独立起步；新增/调整 E2E 按真实顺序从 HTTP 开始完成 Git 枚举、Backdrop 登录/模块安装、Web Flag、凭据复用到 SSH User、sudo Bee Root，并逐阶段断言 Flag。
 
 ## 完成条件
 
