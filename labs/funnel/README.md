@@ -1,5 +1,7 @@
 # Funnel - real-service Docker lab
 
+**Audit status:** the independent non-root player E2E passed on the audit branch in [run #49420946509](https://github.com/10010100111000/AttackBoxModule/actions/runs/49420946509). The test now discovers the SSH identity by password-spraying every name in the FTP welcome email, confirms the real vsftpd 3.0.3 banner, checks the local PostgreSQL client boundary, and retrieves the exact database Flag through SSH local forwarding. Target image: 149,818,708 bytes; runtime: 48.04 MiB and 10 PIDs. These audit-branch changes are not merged into main.
+
 A single-container reconstruction of the service chain in the supplied Funnel walkthrough. It uses real vsftpd, OpenSSH and PostgreSQL 15; no simulated services or mock database endpoints.
 
 Funnel is a Linux networking fundamentals lab with one database Flag. There is no privilege-escalation stage.
