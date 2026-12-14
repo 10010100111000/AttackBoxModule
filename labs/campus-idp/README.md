@@ -19,9 +19,9 @@
 
 ## 本地开发
 
-准备 Node.js 22.16.x。当前使用 Node 内置 `node:sqlite`，Node 22 需要启用 `--experimental-sqlite`。
+准备 Node.js 22.24.0。当前使用 Node 内置 `node:sqlite`，Node 22 需要启用 `--experimental-sqlite`。
 
-1. 配置本地 DNS/hosts，使以下域名指向开发反向代理：
+1. 配置本地 DNS/hosts，使以下域名指向本机；本地开发直接使用各服务端口，不需要先搭反向代理：
    - `id.campus.test`
    - `hub.campus.test`
    - `welcome.campus.test`
@@ -50,7 +50,7 @@ npm start
 curl http://id.campus.test:8081/.well-known/openid-configuration
 ```
 
-实际部署应由反向代理提供 HTTPS，并确保 `ISSUER` 与浏览器可见的外部地址完全一致。若代理终止 TLS，设置 `TRUST_PROXY=true`，并且只允许来自可信代理的转发头。
+本地直接访问 IDP 使用 `http://id.campus.test:8081`。实际部署应由反向代理提供 HTTPS，并确保 `ISSUER` 与浏览器可见的外部地址完全一致。若代理终止 TLS，设置 `TRUST_PROXY=true`，并且只允许来自可信代理的转发头。
 
 ## 测试账号
 
