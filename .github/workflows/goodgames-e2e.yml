@@ -165,7 +165,7 @@ jobs:
       - name: Record acceptance scope
         run: |
           echo "PASS: normal member, contact receipt, article comment, category and community workflows." >> "$GITHUB_STEP_SUMMARY"
-          echo "PASS: independent attacker discovered the internal Host, recovered the weak MD5 credential, authenticated, exploited stored Jinja2 SSTI as augustus and retrieved the exact committed Web Flag." >> "$GITHUB_STEP_SUMMARY"
+          echo "PASS: independent attacker recovered the weak MD5 credential, followed the administrator's internal-site link, authenticated, exploited stored Jinja2 SSTI as augustus and retrieved the exact committed Web Flag." >> "$GITHUB_STEP_SUMMARY"
           echo "This workflow is read-only. It does not generate, rotate, commit or push Flag artifacts." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Capture target diagnostics
