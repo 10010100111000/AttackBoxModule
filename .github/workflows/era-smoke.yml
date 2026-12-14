@@ -49,7 +49,7 @@ jobs:
           for script in labs/era/scripts/entrypoint.sh labs/era/scripts/monitor.sh labs/era/tests/smoke.sh labs/era/tests/e2e.sh labs/era/tests/flag-targets.sh labs/era/tests/web-preview-proof.sh; do
             bash -n "$script"
           done
-          python3 -m py_compile labs/era/tests/player-chain-e2e-fixed.py
+          python3 -m py_compile labs/era/tests/player-chain-e2e-rootflag.py
       - name: Create isolated Era test network
         run: docker network create era-e2e
       - name: Build Era target and external attacker
