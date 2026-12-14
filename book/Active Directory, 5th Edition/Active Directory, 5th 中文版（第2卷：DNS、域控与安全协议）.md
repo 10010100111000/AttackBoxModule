@@ -2975,12 +2975,13 @@ RBCD 的资源端授权本身不依赖前端账户上的 `TRUSTED_TO_AUTH_FOR_DE
 
 > **KDC 端的强制检查：CVE-2020-16996**
 >
-> Windows Server 2012 及以后版本的 KDC 在安装相应安全更新后，支持 `NonForwardableDelegation` 强制检查。启用后，KDC 不允许把未标记为 `FORWARDABLE` 的 Kerberos 服务票据继续用于委派；这会关闭旧式 RBCD 非可转发证据票据例外，并保护 Protected Users 等禁止委派账户。Microsoft 的部署指南要求：
+> Windows Server 2012 及以后版本的 KDC 在安装相应安全更新后，支持 `NonForwardableDelegation` 强制检查。启用后，KDC 不允许把未标记为 `FORWARDABLE` 的 Kerberos 服务票据继续用于委派；对非可转发证据票据，KDC 按 MS-SFU 返回 `KRB-ERR-BADOPTION`，并带有 `STATUS_ACCOUNT_RESTRICTION`。这会关闭旧式 RBCD 非可转发证据票据例外，并保护 Protected Users 等禁止委派账户。Microsoft 的部署指南要求：
 >
 > 1. 在所有承载 AD DS 域控制器角色的服务器上安装 2020 年 12 月 8 日或之后的更新，包括 RODC。
 > 2. 在所有相关 DC 上一致启用强制模式。2021 年 3 月 9 日及之后的更新进入强制阶段；除非注册表值显式设为 `1`（禁用），否则 DC 处于强制模式。
 > 3. 如需手动核对，注册表位置为 `HKLM\System\CurrentControlSet\Services\Kdc`，值名 `NonForwardableDelegation`，类型 `REG_DWORD`：`0` 表示启用强制模式，`1` 表示禁用强制模式。安装更新本身不会创建该值；应结合目标系统的更新阶段和实际注册表配置判断。
 > 4. 在启用强制模式前，先更新所有 DC，并等待至少一天，使此前签发的 S4U2Self 服务票据过期。不要在林或域内只更新部分 DC，否则不同 KDC 的处理差异可能造成间歇性委派失败。
+> 5. Windows Server 2008 SP2 和 Windows Server 2008 R2 SP1 的部署方式另有兼容说明，应按 KB4577252 对应版本部分处理，不能直接套用 Server 2012 及以后版本的默认行为。
 >
 > 参见 [Microsoft KB4577252：管理 CVE-2020-16996 的 RBCD / Protected Users 保护部署](https://support.microsoft.com/en-us/servicing/os/windows-server/2020/12/kb4577252-managing-deployment-of-rbcd-protected-user-changes-for-cve-2020-16996) 和 [MS-SFU：Appendix A Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/a47e0084-d6c3-40ba-8c3c-f1eeb3d85ecf)。
 
