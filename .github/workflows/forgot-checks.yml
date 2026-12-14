@@ -2,7 +2,7 @@ name: Forgot fast checks
 
 on:
   push:
-    branches: [lab/htb-forgot]
+    branches: [lab/htb-forgot, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/forgot/**"
       - "challenges/forgot-web/**"
