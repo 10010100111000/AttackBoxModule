@@ -1,11 +1,13 @@
 import { DatabaseSync } from 'node:sqlite';
-import { mkdirSync } from 'node:fs';
+import { chmodSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
 const databasePath = resolve(process.env.DATA_DIR || './data', 'identity.sqlite');
-mkdirSync(dirname(databasePath), { recursive: true });
+mkdirSync(dirname(databasePath), { recursive: true, mode: 0o700 });
+chmodSync(dirname(databasePath), 0o700);
 
 export const db = new DatabaseSync(databasePath);
+chmodSync(databasePath, 0o600);
 db.exec('PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;');
 
 db.exec(`
