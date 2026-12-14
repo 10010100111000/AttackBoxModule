@@ -66,7 +66,7 @@
 - [ ] `environment` — `labs/environment/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [~] `era` — 六份 Challenge 的 IP:80 入口与阶段目标已复核；本轮按公开 Writeup 和实际 PHP/FTP/SSH2/cron 实现细化五枚 Flag Quiz 的 Hint（归档 IDOR、账户恢复、FTP 部署资料、SSH2 预览、签名校验）。Run #49260001201、#49260007469、#49260019036、#49260029844、#49260039452、#49260045988 的分段/业务/Root 漏洞 smoke 均通过；仍缺从全新实例连续完成备份 IDOR→密码恢复→FTP→SSH2 User→签名监控 Root 的玩家侧 E2E，不能判定完整链通过。
 - [x] `expressway` — 已对照 0xdf 及多份公开 Writeup。两道题均从目标 IP 开始，无虚构 Web/HTTP 入口；User 只提交 User Flag，Root-only Challenge 从全新网络入口重做 IKE/SSH 凭据链，只提交 Root Flag。Quiz 不含额外知识题，避免重复考查题面已明确的目标。玩家 E2E #49240415880 真实完成 IKEv1 Aggressive Mode 捕获、Hashcat 离线恢复、SSH User、TFTP/Squid 线索、两套 sudo 的 CVE-2025-32462 及 sudo 1.9.17 的 CVE-2025-32463 Root 路径，验证两条 Root 路径均读取同一 Root Flag。
-- [ ] `facts` — `labs/facts/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [~] `facts` — 已对照 Camaleon CMS 2.9.0、MinIO S3、OpenSSH trivia 和 Facter 4.10.0 真实实现与公开 CVE/利用路径。三枚 Flag 分别是 CMS S3 Secret、User 文件、Root 文件；Quiz 包含 role、S3、internal bucket、trivia、other 权限、sudo Facter 与 custom facts，均能在对应阶段观察。发现 README 明确 CMS 默认 VHost 可直接 IP:80 访问且无需 hosts，但 AccountReview/QuietLedger 题面要求 `facts.trytopwn.test`；已统一改为 HTTP IP:80，QuietLedger 也改为从全新实例独立起步。Workflow 已加入 audit 分支 push 触发并纳入 CMS Challenge 路径，等待当前分支完整 E2E 复验。
 - [ ] `forge` — `labs/forge/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `forgot` — `labs/forgot/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `funnel` — `labs/funnel/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -286,11 +286,11 @@
 ### expressway-user
 - [x] `challenges/expressway-user/Expressway VPN Access.md` — User-only；从目标 IP 枚举 IKE/SSH，不需要 hosts。
 ### facts-cms
-- [ ] `challenges/facts-cms/ReadingRoom.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/facts-cms/ReadingRoom.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 已核对 Flag 位置/答案和阶段问答；入口统一为 HTTP IP:80，Root 从全新实例独立起步。当前分支 E2E 待复验。
 ### facts-linux
-- [ ] `challenges/facts-linux/QuietLedger.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/facts-linux/QuietLedger.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 已核对 Flag 位置/答案和阶段问答；入口统一为 HTTP IP:80，Root 从全新实例独立起步。当前分支 E2E 待复验。
 ### facts-web
-- [ ] `challenges/facts-web/AccountReview.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/facts-web/AccountReview.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 已核对 Flag 位置/答案和阶段问答；入口统一为 HTTP IP:80，Root 从全新实例独立起步。当前分支 E2E 待复验。
 ### file-security
 - [ ] `challenges/file-security/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### forge
