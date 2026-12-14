@@ -60,10 +60,49 @@ jobs:
               "challenges/bountyhunter-xml-external-entity/xml-external-entity.md": [flags["user"]],
               "challenges/bountyhunter-skytrain-eval/skytrain-eval.md": [flags["root"]],
           }
+          def flag_answers(filename):
+              content = (root / filename).read_text()
+              blocks = re.findall(r"(?ms)^~~~quiz[ \\t]*\\n(.*?)^~~~[ \\t]*$", content)
+              answers = []
+              for block in blocks:
+                  kind = re.search(r"(?m)^kind:\\s*(flag|question)\\s*$", block)
+                  answer = re.search(r'(?m)^answer:\\s*"([^"]+)"\\s*
+          print("PASS: release manifest = baked image seeds = all three Challenge answers")
+          PY
+
+      - name: Commit generated release artifacts
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+          BRANCH_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "labs/bountyhunter/flags/releases/$RELEASE_VERSION.json" \
+            labs/bountyhunter/flags/user.txt labs/bountyhunter/flags/root.txt \
+            "challenges/bountyhunter/BountyHunter.md" \
+            "challenges/bountyhunter-xml-external-entity/xml-external-entity.md" \
+            "challenges/bountyhunter-skytrain-eval/skytrain-eval.md"
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(bountyhunter): generate baked Flags for $RELEASE_VERSION"
+            git push origin "HEAD:$BRANCH_NAME"
+          else
+            echo "Release artifacts already match this version."
+          fi
+
+      - name: Summarize
+        run: |
+          echo "Two versioned Flag seeds are synchronized with three Challenges." >> "$GITHUB_STEP_SUMMARY"
+          echo "The target receives no runtime Flag environment variables. Only the target image is a deliverable." >> "$GITHUB_STEP_SUMMARY"
+, block)
+                  assert kind and answer, filename
+                  if kind.group(1) == "flag":
+                      answers.append(answer.group(1))
+              return answers
           for filename, expected in checks.items():
               content = (root / filename).read_text()
               assert "lab: bountyhunter" in content
-              assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == expected
+              assert flag_answers(filename) == expected
           print("PASS: release manifest = baked image seeds = all three Challenge answers")
           PY
 
