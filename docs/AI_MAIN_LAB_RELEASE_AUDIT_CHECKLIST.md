@@ -75,7 +75,7 @@
 - [ ] `guardian` — `labs/guardian/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `hacknet` — `labs/hacknet/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `health` — `labs/health/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [!] `horizontall` — 已确认公开 Strapi reset/RCE 与 Laravel Ignition Root 链未被玩家侧 E2E 验证；Challenge 独立起步和 IP:80 入口已在本分支修复，但缺完整利用 E2E，暂缓上线。
+- [~] `horizontall` — 已新增从公开 IP:80 到 Strapi reset/RCE、SSH User、SSH 隧道和 Laravel Ignition PHAR Root 的连续玩家 E2E，并使用第二个全新靶机实例；尚未通过 audit 分支 CI，暂不放行。
 - [ ] `htb-headless` — `labs/htb-headless/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `imagery` — `labs/imagery/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `inject` — `labs/inject/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -610,9 +610,10 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - 实现证据：`labs/horizontall/config/nginx.conf`：80 上两个真实 Host 虚拟主机，静态站点 `horizontall.test` 和 Strapi `api-prod.horizontall.test`；`labs/horizontall/Dockerfile` 固定 Strapi、Laravel、Ignition 版本；`labs/horizontall/tests/post_foothold_smoke.py` 明确仅为 post-foothold 验收；`.github/workflows/horizontall-lab.yml` 仅做正常 Strapi 登录、负向密码重置、对象过滤行为、预置 SSH key 后的 Laravel 隧道、Ignition 正常 solution 写入及 Flag 文件权限检查。
 - 正文 / 入口：Stage One 原来没有初始入口；本分支已补 `http://<靶机IP>:80/`，保留 API Host 为从前端资源中发现的 Quiz 目标。Nginx 默认站点可由 IP Host 命中；API Host 需要在发现后映射到目标 IP。Stage Two 原来明确依赖“上一阶段已取得用户级访问”，本分支已改为全新实例从 IP:80 起步，不再依赖前一题状态，并移除重复的 User Flag Quiz。
 - Quiz：API Host `api-prod.horizontall.test` 与 Strapi 版本 `3.0.0-beta.17.4` 与公开路径及本地 JS/服务版本一致；内部 Laravel 端口 `8000` 与 supervisor loopback listener 一致；Flag 答案与 release Manifest 仍需通过当前 HEAD 的完整同步检查确认。
-- E2E：目前没有正向 Strapi reset → plugin-install RCE → SSH key/foothold → Laravel CVE-2021-3129 → Root Flag 的玩家侧完整 E2E。CI 预置 SSH key、直接读 Flag 文件和正常 Ignition solution 写入均不能替代真实漏洞链。
+- E2E：已新增 `labs/horizontall/tests/full_chain_e2e.py`，并在 workflow 中启动第二个干净靶机，由独立 player 容器执行 Strapi reset → plugin-install 命令注入安装临时 SSH key → SSH User Flag → SSH 隧道 → pinned PHPGGC / nth347 CVE-2021-3129 PHAR → Root Flag。旧 CI 中预置 SSH key、直接读 Flag 文件和正常 Ignition solution 写入仍不算完整 E2E；新测试尚待 CI 实际通过。
 - 修复提交：Stage One `a7a108d20853e993805068aa46fa9778e1c1c418`；Stage Two `9a0ec3fcd16cbce881ff69ce1ebfd36af8d138ed`。
-- 判定：Challenge 正文 / 入口 FIXED；Lab 上线判定 BLOCK，直到完整真实攻击链 E2E 通过。
+- 修复提交：full-chain player test `5e633cc33f39a4d682d7df3723b2d4427456cbf4`；attacker image with pinned PHPGGC/PoC `006a41e6380ad228c8c31932937e9a07936fabc5`；fresh-target workflow `307d575809415e1c17f8876e0e3755dd893e9583`；audit push trigger `5d81cf893a912b16ab9d0e5751ff46454726a168`。
+- 判定：Challenge 正文 / 入口 FIXED；完整链 E2E 已实现，待 CI 复验通过后才可放行。
 
 
 ## Underpass 审查记录（2026-12-14）
