@@ -150,7 +150,7 @@ jobs:
           docker exec -i goodgames-target python - < labs/goodgames/tests/test_logic.py
           docker stats --no-stream goodgames-target
 
-      - name: Run independent attacker through SQLi, hash recovery, Host discovery, SSTI and exact Flag
+      - name: Run independent attacker through SQLi, hash recovery, admin-link discovery, SSTI and exact Flag
         env:
           EXPECTED_FLAG: ${{ steps.flag.outputs.expected }}
         run: |
