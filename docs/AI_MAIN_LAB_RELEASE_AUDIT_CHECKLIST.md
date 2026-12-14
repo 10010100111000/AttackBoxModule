@@ -40,7 +40,7 @@
 共发现 74 个 labs 目录、74 个顶层可发布 Dockerfile。逐台审查其运行实现与 Challenge 映射。
 
 - [~] `alert` — 已逐项核对三道 Quiz：`link_share` 与 visualizer.php 实际查询参数一致；messages.php 从外部请求确实返回 403；Flag 题目标与真实 Markdown 存储、管理员 Chromium 审阅、loopback 路径读取一致。Hint 分别指向分享 URL、直接访问状态码及浏览器信任边界，未泄露利用步骤。入口为 HTTP IP:8080。历史完整浏览器链 CI #46173478010 通过；当前分支题面/Flag 映射仍待复验。
-- [ ] `artificial` — `labs/artificial/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [~] `artificial` — 已对照 0xdf/HackPaper 路径及真实 TensorFlow 2.13.1 HDF5 Lambda、Flask/SQLite、SSH、Backrest 1.7.2、Restic 0.17.3。Web-only 两枚 Flag 分别对应实际 Flask session signing key 前缀与现有 SQLite user.username 模型审阅记录；综合题六枚 Flag 依次对应 Web、数据库、gael、Backrest JWT key、真实 Snapshot 恢复配置、Root。Quiz Hint 与模型上传/推理、账户和模型记录、MD5 凭据、备份归档、计划/快照/恢复、Root 任务边界相符。Nginx 对 Host 有真实 ACL/重定向，故两份题面要求映射 `artificial.trytopwn.test`，不是多余的 hosts 前置。历史独立 UID 65534 六阶段 E2E #47383536316 和正常业务重启验收通过；已将 `.github/workflows/artificial-e2e.yml` 增加 audit 分支 push 触发，当前分支完整 E2E 待复验。
 - [~] `base` — 已对照真实 PHP 7.2 `strcmp(array,string)`→NULL/宽松比较、Vim `.swp`、`/_uploaded/`、www-data 执行、配置凭据复用 john、SSH 与 sudo find。综合题 Quiz 的 strcmp、.swp、NULL、上传目录、www-data、john、find、-exec 均能在实现/Writeup 中找到依据；Web-only 题只到 www-data 并读取 0644 的共享 User Flag，不要求 SSH/Root。两题均从 HTTP IP:80 起步，Flag 映射正确。Lab README 记录完整网络 E2E 设计，但本分支尚未重跑 CI，保留待复验。
 - [~] `bashed` — 已对照原始 Arrexel/phpbash 文件哈希、Apache `/dev/` 目录索引、`shell_exec`、www-data→scriptmanager sudo、root cron 执行 `/scripts/*.py` 的真实实现。综合题从 HTTP IP:80 完整起步；PHPBash 专项只到 www-data/User Flag；Root Cron 专项从全新 IP:80 重走 PHPBash→www-data→scriptmanager→root cron，不依赖上一题状态。三题均只提交对应 Flag，无多余知识 Quiz；Hint 与目录发现、脚本可写权限/执行身份边界一致。README 记录完整独立玩家 E2E，但当前分支仍待 CI 复验。
 - [x] `bike` — IP:80 入口正确；Handlebars 4.1.1 模板源注入与公开 SSTI 利用路径一致；现有 CI 从独立 HTTP attacker 验证 root 上下文并取得精确版本 Flag，完整 E2E 有效，无需改题面。
