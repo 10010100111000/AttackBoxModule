@@ -32,7 +32,8 @@ const insertRole = db.prepare(`
   VALUES (?, ?, ?, 'university', 'TTP', ?)
 `);
 
-const transaction = db.transaction(() => {
+db.exec('BEGIN IMMEDIATE');
+try {
   for (const demo of demos) {
     const existing = db.prepare('SELECT id FROM accounts WHERE username = ? COLLATE NOCASE').get(demo.username);
     if (existing) {
@@ -47,6 +48,9 @@ const transaction = db.transaction(() => {
     insertRole.run(randomUUID(), accountId, demo.role, now);
     console.log(`Created development account: ${demo.username} (${accountId})`);
   }
-});
-transaction();
+  db.exec('COMMIT');
+} catch (error) {
+  db.exec('ROLLBACK');
+  throw error;
+}
 db.close();
