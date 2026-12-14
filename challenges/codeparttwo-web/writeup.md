@@ -9,11 +9,11 @@
 - TCP/8000：Gunicorn 提供的 Flask 在线 JavaScript 编辑器。
 - TCP/22：OpenSSH，供本地 Linux 用户登录。
 
-先进行常规枚举：
+本题的 Web 入口已在 Challenge 中给出，直接访问 TCP/8000 上的在线编辑器即可，不需要先扫描端口：
 
-```bash
-nmap -sC -sV -p- <TARGET_IP>
-```
+~~~bash
+$ curl -i http://<TARGET_IP>:8000/
+~~~
 
 首页提供注册、登录、在线编辑器以及源码 ZIP 下载。登录后可以运行 JavaScript、保存代码、加载已有代码和删除代码。源码下载是理解应用实现的重要入口。
 
