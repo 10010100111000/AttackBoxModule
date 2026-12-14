@@ -71,9 +71,10 @@ jobs:
           STRUTTED_BASE_URL: http://127.0.0.1:18080
           STRUTTED_SSH_PORT: "10022"
         run: python3 labs/strutted/tests/full_chain_e2e.py
-      - name: Remove temporary vulnerability probe
+      - name: Remove temporary vulnerability probes
         if: always()
-        run: docker exec strutted-ci rm -f /var/lib/tomcat9/webapps/ROOT/strutted-ci-probe.jsp || true
+        run: |
+          docker exec strutted-ci rm -f /var/lib/tomcat9/webapps/ROOT/strutted-ci-probe.jsp || true
           docker exec strutted-ci rm -f /var/lib/tomcat9/webapps/ROOT/strutted-full-chain-probe.jsp || true
       - name: Verify Flag locations, permissions and privilege boundaries
         run: |
