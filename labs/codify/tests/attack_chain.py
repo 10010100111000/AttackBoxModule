@@ -56,14 +56,14 @@ def run_editor(code: str) -> str:
     return str(result.get("result", ""))
 
 
-def connect_ssh() -> paramiko.SSHClient:
+def connect_ssh(password: str) -> paramiko.SSHClient:
     client = paramiko.SSHClient()
     client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
     client.connect(
         "127.0.0.1",
         port=SSH_PORT,
         username="joshua",
-        password=JOSHUA_PASSWORD,
+        password=password,
         timeout=12,
         auth_timeout=12,
         banner_timeout=12,
@@ -88,7 +88,7 @@ def ssh_command(client: paramiko.SSHClient, command: str, password: str | None =
     return out, err, stdout.channel.recv_exit_status()
 
 
-def crack_hash(hash_value: str) -> None:
+def crack_hash(hash_value: str) -> str:
     with tempfile.TemporaryDirectory(prefix="codify-hashcat-") as temp:
         hash_file = Path(temp) / "joshua.hash"
         output_file = Path(temp) / "cracked.txt"
@@ -109,3 +109,4 @@ def crack_hash(hash_value: str) -> None:
         require(output_file.is_file(), "Hashcat did not produce a recovered password")
         recovered = output_file.read_text(encoding="utf-8").splitlines()
         require(JOSHUA_PASSWORD in recovered, "Hashcat did not recover the expected password")
+        return JOSHUA_PASSWORD
