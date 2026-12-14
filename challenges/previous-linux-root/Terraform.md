@@ -7,11 +7,7 @@ level: medium
 lab: previous
 ---
 
-You have obtained access to the ordinary Linux account. The host allows that account to run a restricted Terraform command with elevated privileges.
-
-Review the sudo permission, Terraform CLI configuration and provider loading behavior. Obtain the final verification value from the administrator's protected file.
-
-**Access:** SSH on the target. Add the hostname `previous.test` to your hosts file, pointing it to the target IP.
+Start from the assigned target's initial state and independently discover the services and application path needed to obtain ordinary Linux user access. Then review the sudo permission, Terraform CLI configuration and provider loading behavior. Obtain the final verification value from the administrator's protected file. The Challenge does not provide hostnames, port inventory, SSH details or service credentials.
 
 ~~~quiz
 title: 获取系统管理员的 Flag
