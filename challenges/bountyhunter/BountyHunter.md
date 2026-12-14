@@ -32,5 +32,5 @@ prompt: |
   从 development 账户继续检查系统授权与 Skytrain 票据验证流程，取得 root 权限并提交 Root Flag。
 answer: "TTP{lqrjy5uigkw5svgi}"
 match: trim
-hint: 留意主机上的日常管理任务与普通账户的权限范围。
+hint: 先检查 sudo -l 确认获准执行的票据验证脚本，再查看脚本如何处理票据编号和总额表达式。
 ~~~
