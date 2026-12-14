@@ -32,18 +32,27 @@ def quiz_answers(path):
 web_answers = quiz_answers(Path("challenges/forgot-web/Helpdesk Review.md"))
 root_answers = quiz_answers(Path("challenges/forgot-root/System Review.md"))
 
-assert len(web_answers) == 5
-assert list(web_answers.values())[-1] == FLAG_VALUES["web"]
-assert len(root_answers) == 3
-assert set(root_answers.values()) == {FLAG_VALUES["web"], FLAG_VALUES["user"], FLAG_VALUES["root"]}
+assert list(web_answers.values()) == [
+    "Host",
+    "访问重置链接",
+    "/static",
+    "Web Cache Deception",
+    FLAG_VALUES["web"],
+]
+assert list(root_answers.values()) == [
+    FLAG_VALUES["web"],
+    FLAG_VALUES["user"],
+    FLAG_VALUES["root"],
+]
 
 
 REPO = LAB.parents[1]
 catalog = json.loads((REPO / "catalog/machine-research.json").read_text())
 forgot = next(item for item in catalog["production_queue"]["items"] if item["id"] == "forgot")
-assert forgot["status"] == "e2e_passed_pending_merge"
+assert forgot["status"] == "completed"
 research_inventory = next(item for item in catalog["inventories"]["htb_linux"] if item["id"] == "forgot")
-assert research_inventory["status"] == "e2e_passed_pending_merge"
+assert research_inventory["status"] == "completed"
+assert research_inventory["existing_lab_id"] == "forgot"
 root_probe = (LAB / "tests/root_probe.txt").read_text(encoding="utf-8")
 assert "TTP_ROOT_FLAG_VALUE" in root_probe and "open('/root/root.txt')" in root_probe
 # Historical research-plan files may be retired; they are not runtime Flag dependencies.
