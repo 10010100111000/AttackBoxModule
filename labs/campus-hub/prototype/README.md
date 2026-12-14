@@ -36,7 +36,9 @@
 
 - `../BUSINESS_DOMAIN_AND_VULNERABILITY_PLAN.md`：全校业务域、数据归属、角色范围和漏洞教学矩阵；
 - `../LEGACY_IMPLEMENTATION_AUDIT.md`：旧 PR #248 中 PHP / Node.js 实现的架构级审查与迁移建议；
-- `../CHINESE_UNIVERSITY_REFERENCE.md`：中国高校参考资料与页面结构依据。
+- `../CHINESE_UNIVERSITY_REFERENCE.md`：中国高校参考资料与页面结构依据；
+- `../DATABASE_RELATIONSHIP_DESIGN.md`：数据库关系与旧数据迁移映射；
+- `../DEPLOYMENT_AND_SERVICE_BOUNDARIES.md`：第一期应用部署拓扑和信任边界。
 
 ## 预览
 
