@@ -11,13 +11,7 @@ lab: hacknet
 
 HackNet Social is a small community for people who publish research notes, follow other practitioners and exchange messages. Review how the application handles user-generated content and member information, and determine whether the normal community workflows preserve the intended access boundaries.
 
-**Access:** `http://hacknet.trytopwn.test/`
-
-Before browsing, add the target IP and hostname to the AttackBox `/etc/hosts` file:
-
-```text
-<TARGET_IP> hacknet.trytopwn.test
-```
+Start from the assigned target's initial state. Discover the exposed services and follow the HTTP response to identify the community portal; the Challenge does not provide a hostname, port inventory or service list.
 
 ~~~quiz
 title: Recover the Web assessment marker
