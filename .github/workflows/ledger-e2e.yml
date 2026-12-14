@@ -12,7 +12,7 @@ on:
       - 'docs/LAB_SKILL_COVERAGE.md'
       - '.github/workflows/ledger-e2e.yml'
   push:
-    branches: [lab/ledger-invoice-boundaries]
+    branches: [lab/ledger-invoice-boundaries, audit/main-labs-challenge-quality-20261214]
     paths:
       - 'labs/ledger/**'
       - 'challenges/ledger-invoice-archive/**'
