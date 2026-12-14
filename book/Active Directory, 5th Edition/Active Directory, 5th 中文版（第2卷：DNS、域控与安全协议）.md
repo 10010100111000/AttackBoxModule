@@ -2612,7 +2612,7 @@ SID 筛选用于限制跨越信任边界时可以被接收方采信的 SID。它
 
 | 信任边界 | 主要处理原则 |
 | --- | --- |
-| 同一域内信任（WithinDomain） | 同一域中的域控制器相互信任；这不是跨域信任边界。 |
+| 同一域内边界（WithinDomain） | 同一域中的域控制器相互信任；这不是跨域信任边界。 |
 | 同一林中的普通域信任（WithinForest） | 林内父子域和快捷信任属于同一林边界；林内域控制器相互信任，SID 筛选规则与跨林信任不同。 |
 | 隔离的林内信任（QuarantinedWithinForest） | 对来自被隔离域的 SID 采用更严格限制，仅允许协议规定的企业域控制器 SID 和受信任域对象所描述的 SID 等。 |
 | 林信任（CrossForest） | 允许来自受信任林域的适用 SID 通过，但不会允许将资源林本地的 SID 冒充为来自另一林的授权身份。 |
@@ -2626,7 +2626,7 @@ MS-PAC 进一步将 SID 分为不同处理类别：
 | 类别 | 含义 |
 | --- | --- |
 | `AlwaysFilter` | 不允许通过任何信任边界的 SID。 |
-| `ForestSpecific` | 与特定林相关的特殊 SID；在 `CrossForest`、`External` 和 `QuarantinedExternal` 边界中会被过滤；在 `QuarantinedWithinForest` 中也会过滤，但属于被隔离来源域自身的 SID 可按该边界规则保留。 |
+| `ForestSpecific` | 与特定林相关的特殊 SID；在 `QuarantinedWithinForest`、`CrossForest`、`External` 和 `QuarantinedExternal` 边界中会被过滤，但如果 SID 属于建立该信任边界的受信任来源域本身，则按协议例外处理。 |
 | `EDC` | 企业域控制器 SID（`S-1-5-9`）；在 `CrossForest`、`External`、`QuarantinedExternal` 和 `PIM` 边界中被过滤，在适用的林内边界中保留。 |
 | `DomainSpecific` | 与正在处理 PAC 的本地域有关的特殊 SID；接收方会过滤 PAC 中冒充本地域主体的这类 SID。对于 `CrossForest` 和 `External` 边界，如果 PAC 的 `LogonDomainId` 指向本地林中的域，跨越该信任边界的身份验证还可能因授权数据无效而被拒绝。 |
 | `NeverFilter` | SID Filtering 不会删除该类别的 SID；这并不表示该 SID 自动获得授权。 |
