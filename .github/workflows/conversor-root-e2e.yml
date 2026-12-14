@@ -2,7 +2,7 @@ name: Conversor Root CVE-2024-48990 full-chain E2E
 
 on:
   push:
-    branches: [main, fix/conversor-root-cve]
+    branches: [main, fix/conversor-root-cve, audit/main-labs-challenge-quality-20261214]
     paths:
       - 'labs/conversor/**'
       - 'challenges/conversor-root-access/**'
