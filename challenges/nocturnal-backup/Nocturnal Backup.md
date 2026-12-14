@@ -10,12 +10,4 @@ Nocturnal 为团队提供文档上传、查阅和管理功能。请从靶机初�
 
 完成应用服务执行阶段的验证，提交对应的 Flag。
 
-~~~quiz
-title: 获取应用服务执行阶段的 Flag
-kind: flag
-prompt: |
-  提交应用服务执行阶段对应的完整 Flag。
-answer: "TTP{n52sjboqoin3oc4k}"
-match: trim
-hint: 观察正常备份操作的输入、处理结果和运行权限。
-~~~
+
