@@ -13,7 +13,7 @@ title: 获取主机普通用户的 Flag
 kind: flag
 prompt: |
   提交主机普通用户阶段对应的完整 Flag。
-answer: "TTP{bountyhunter_user_default}"
+answer: "TTP{qq2b7vuuf66szniw}"
 match: trim
 hint: 观察浏览器提交的报告内容与后台处理结果之间的关系。
 ~~~
