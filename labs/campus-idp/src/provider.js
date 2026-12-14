@@ -95,6 +95,13 @@ const clients = [
   },
 ];
 
+if (production && clients.some((client) => [
+  ...client.redirect_uris,
+  ...client.post_logout_redirect_uris,
+].some((uri) => !uri.startsWith('https://')))) {
+  throw new Error('All production RP redirect and post-logout URIs must use HTTPS');
+}
+
 export const provider = new Provider(issuer, {
   adapter,
   clients,
