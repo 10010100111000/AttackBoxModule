@@ -23,7 +23,7 @@ title: 获取用户权限 (User Flag)
 kind: flag
 prompt: |
   从公开的封面预览功能入手，调查内部 API 与开发账户，取得主机上的普通用户权限并提交 User Flag。
-answer: "TTP{editorial_user_default}"
+answer: "TTP{livwedz6g7hk2cti}"
 match: trim
 hint: 留意封面预览请求由哪一端发起，以及内部服务是否只对本机开放。
 ~~~
@@ -33,7 +33,7 @@ title: 系统特权提升 (Root Flag)
 kind: flag
 prompt: |
   从开发账户继续调查项目历史与生产部署流程，利用实际存在的权限配置问题取得 root 权限并提交 Root Flag。
-answer: "TTP{editorial_root_default}"
+answer: "TTP{xgyvh6pcyfocwlyu}"
 match: trim
 hint: 当前部署文件不一定保留所有历史信息；同时检查生产账户允许执行的管理操作。
 ~~~
