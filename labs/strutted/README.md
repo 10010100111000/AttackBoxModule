@@ -26,7 +26,7 @@ One Lab, three independent Challenge definitions, one immutable image release, t
 
 1. **Web service account — Web Flag (additional TryToPwn stage):** exploit the genuine Struts file-upload parameter-binding flaw to execute as Tomcat; retrieve the Web Flag from the application's SQLite `APP_CONFIG` table. The database directory is accessible to Tomcat but not to james.
 2. **James — User Flag:** inspect the real Tomcat configuration exposed by the Web foothold, identify the credential reused by the `james` SSH account, log in over OpenSSH and retrieve the User Flag.
-3. **Root — Root Flag:** from james, audit sudo and the real tcpdump post-rotation helper boundary; the second Challenge reuses the User Flag and adds Root.
+3. **Root — Root Flag:** start again from the public HTTP entry, independently complete the required foothold and SSH credential discovery, then audit sudo and the real tcpdump post-rotation helper boundary.
 
 The Web Challenge maps only to the Web Flag; the Linux User Challenge maps only to the User Flag; the Linux Privilege Escalation Challenge maps only to the Root Flag. All three start from the public HTTP entry and must not depend on another Challenge's completion state. The additional Web Flag is a TryToPwn learning stage, not an assertion about the original HTB scoring objectives.
 
