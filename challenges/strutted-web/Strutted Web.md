@@ -12,7 +12,7 @@ lab: strutted
 
 Strutted is a small image-hosting service used by a design team to exchange product previews. You have been asked to assess the public service and determine whether its application access is properly separated from the host account.
 
-**Access:** HTTP on TCP port 80.
+**访问入口：** `http://<靶机IP>:80/`。
 
 ~~~quiz
 title: 取得 Strutted Web 服务账户的 Flag
@@ -23,11 +23,3 @@ answer: "TTP{h4n7k2m5q6r3s4vw}"
 match: trim
 ~~~
 
-~~~quiz
-title: 取得 Strutted 主机普通用户的 Flag
-kind: flag
-prompt: |
-  提交你从该主机普通用户权限范围内取得的完整 Flag。
-answer: "TTP{m2q7r5c4d6p3t7ab}"
-match: trim
-~~~
