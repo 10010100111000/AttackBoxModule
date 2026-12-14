@@ -11,16 +11,9 @@ lab: shocker
 
 你受委托从外部调查这个服务，确认后台功能是否会受到不可信请求的影响，并取得普通用户权限范围内的目标 Flag。从初始靶机开始，不提供预置账户。
 
-~~~quiz
-title: 识别公开服务
-kind: question
-prompt: |
-  目标对外提供 HTTP 服务的 TCP 端口是多少？
-answer: "80"
-match: trim
-hint: |
-  从目标开放的 TCP 服务入手，结合协议响应确认 Web 服务。
-~~~
+访问入口为 `http://<靶机IP>/`。
+
+
 
 ~~~quiz
 title: 发现维护脚本
