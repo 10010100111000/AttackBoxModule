@@ -3143,7 +3143,7 @@ New-ItemProperty -Path $path -Name "DelegatedMSAEnabled" -Value 1 -PropertyType 
 > Set-ADServiceAccount -Identity "svc.CohoWebsite" -PrincipalsAllowedToRetrieveManagedPassword "WEB01$"
 > ~~~
 >
-> 这项主机授权与 RODC 的 PRP 是两个不同检查：前者允许 WEB01 使用 dMSA，后者决定 RODC 是否能缓存该账户的秘密。部署前应分别验证。参见 [Microsoft：Delegated Managed Service Accounts FAQ](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-faq)。
+这项主机授权与 RODC 的 PRP 是两个不同检查：前者允许 WEB01 使用 dMSA，后者决定 RODC 是否能缓存该账户的秘密。应在隔离服务主机之前，通过可写 DC 完成 dMSA 主机授权，并确认 RODC 的密码复制策略允许缓存该 dMSA 秘密；不能把 RODC 当作可写目录服务器使用。部署前应分别验证。参见 [Microsoft：Delegated Managed Service Accounts FAQ](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-faq)。
 
 **创建独立 dMSA**
 
