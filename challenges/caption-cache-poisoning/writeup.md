@@ -6,11 +6,13 @@
 
     <TARGET_IP> caption.ttp
 
-对外入口为 SSH 22/tcp、Caption Portal 80/tcp 和 GitBucket 8080/tcp。Varnish、Flask、Copyparty 与 Thrift 仅监听目标本机 loopback。
+Challenge 已直接给出本阶段需要访问的入口，不需要先扫描端口：
 
-先枚举公开服务：
+- Caption Portal：`http://caption.ttp/`（HTTP/80）
+- GitBucket：`http://caption.ttp:8080/`（HTTP/8080）
+- SSH：`caption.ttp:22`，仅供后续 User / Root 阶段使用
 
-    nmap -Pn -sC -sV -p 22,80,8080 caption.ttp
+Varnish、Flask、Copyparty 与 Thrift 仅监听目标本机 loopback。Web 阶段直接从 Portal 和 GitBucket 的业务入口开始；User / Root 阶段则从已给出的 SSH 入口继续。
 
 本 Lab 有四个阶段 Flag。Web 与 Proxy 是 TryToPwn 增加的教学 checkpoint；User 与 Root 对应 Linux 运维账户和容器内系统管理员的权限边界。它们不是 HTB 原题额外的 Flag。
 
