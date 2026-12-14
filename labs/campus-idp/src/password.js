@@ -1,10 +1,13 @@
 import {
   createHmac,
   randomBytes,
-  scryptSync,
+  scrypt as scryptCallback,
   timingSafeEqual,
 } from 'node:crypto';
+import { promisify } from 'node:util';
 import { db } from './db.js';
+
+const scrypt = promisify(scryptCallback);
 
 const KEY_BYTES = 64;
 const WINDOW_SECONDS = 15 * 60;
@@ -15,15 +18,15 @@ if (process.env.NODE_ENV === 'production' && (!process.env.RATE_LIMIT_PEPPER || 
   throw new Error('RATE_LIMIT_PEPPER must be set in production');
 }
 
-export function hashPassword(password) {
+export async function hashPassword(password) {
   const salt = randomBytes(16);
-  const derived = scryptSync(password, salt, KEY_BYTES);
-  return `scrypt$${salt.toString('base64url')}$${derived.toString('base64url')}`;
+  const derived = await scrypt(password, salt, KEY_BYTES);
+  return `scrypt${salt.toString('base64url')}${derived.toString('base64url')}`;
 }
 
 export const DUMMY_PASSWORD_HASH = hashPassword(randomBytes(32).toString('hex'));
 
-export function verifyPassword(password, encoded) {
+export async function verifyPassword(password, encoded) {
   if (typeof password !== 'string' || typeof encoded !== 'string') return false;
   const [scheme, saltText, hashText] = encoded.split('$');
   if (scheme !== 'scrypt' || !saltText || !hashText) return false;
@@ -32,7 +35,7 @@ export function verifyPassword(password, encoded) {
     const salt = Buffer.from(saltText, 'base64url');
     const expected = Buffer.from(hashText, 'base64url');
     if (expected.length !== KEY_BYTES || salt.length !== 16) return false;
-    const actual = scryptSync(password, salt, KEY_BYTES);
+    const actual = await scrypt(password, salt, KEY_BYTES);
     return timingSafeEqual(actual, expected);
   } catch {
     return false;
