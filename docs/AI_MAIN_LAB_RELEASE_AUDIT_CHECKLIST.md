@@ -63,7 +63,7 @@
 - [x] `dog` — Web/User/Root 独立题面与 IP:80 入口已完成；当前分支 Run #49242010941 连续非 root 玩家链从公开 Git → Backdrop 原生模块安装/Web Flag → SSH User → sudo Bee Root 全部通过。
 - [~] `down` — 已补五份 Challenge 的 HTTP IP:80 入口，并将 Credential Recovery/Privilege Audit 改为从全新实例独立开始；真实 curl file://、netcat 参数注入、PSWM、SSH、sudo 完整 E2E 已存在，待当前分支 CI 复验。
 - [x] `editorial` — 已对照 0xdf、Jacob Krell 公开 Writeup 与真实 Flask SSRF、loopback metadata API、SSH dev、Git 历史凭据、SSH prod、sudo GitPython 3.1.29/CVE-2022-24439。综合题从 HTTP IP:80 开始，不需要 hosts；封面预览是公开业务功能中的真实服务端请求。两枚 Flag 分别对应 dev User 与 root Root，Quiz Hint 指向内网 API/历史提交/生产部署操作，和实际利用路径一致。当前分支双实例完整玩家 E2E #49276260695 通过：两台独立干净容器均从公开封面预览开始，完成 loopback API、SSH dev、历史凭据、prod sudo GitPython UID 0，并分别取回精确 User/Root Flag。
-- [ ] `environment` — `labs/environment/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [x] `environment` — 已对照 Axura、wither2rebirth、Foobarto 等公开 HTB Environment Writeup，以及 Laravel 环境参数处理、UniSharp Filemanager 上传实现、GPG 与 sudo/BASH_ENV 实际路径核验。两份 Challenge 均从 HTTP IP:80 独立起步：Web-only 只交 Web Flag；综合题从全新实例完成 Web/User/Root 三阶段。入口与 Nginx/Apache、Laravel 实际监听一致，无需 hosts。三枚 Flag 与 Release Manifest、运行时文件位置和权限一致。历史真实单目标 + 非 root attacker E2E Run #46687775032 全绿，精确取得 Web、User、Root 三枚 Flag；与证据提交 `a4046368897d81e883b53fac9f754282f71f4c29` 比较至审查基线，`labs/environment/**` 与两份 Challenge 文件均未变化。当前审查修订了 Web/User/Root 三个 Hint，使其分别指向环境参数与上传校验、GPG 密钥环/加密凭据、sudo 环境变量保留；并修正 `source-lock.json` 中错误声称“不要添加 full-chain CI”的陈旧约束。E2E target 镜像约 203 MiB，运行内存约 65.46 MiB / 768 MiB，66 PIDs。README 已明确本地重建的调整：Laravel/UniSharp patch 精确版本未完全证实，User Flag 权限改为 hish-only 以保持独立阶段，GPG 凭据按 release 固定；未把这些调整冒充原始镜像逐字节复刻。
 - [x] `era` — 六份 Challenge 的 IP:80 入口、题面和五枚 Flag Quiz 已对照 0xdf / Iven 公开 Writeup 及真实 PHP/FTP/SSH2/cron 实现核对；本地公开首页直接提供 file portal 链接，与原机先通过 Host 枚举发现 file 子域名的步骤不同，题面已明确本地重建的入口差异。历史分段 Run #49275309044 及 #49260001201、#49260007469、#49260019036、#49260029844、#49260039452、#49260045988 通过。新增外部 attacker 容器 E2E，从全新目标容器公开 IP:80 起步，实际完成注册登录、下载 ID 枚举与备份 IDOR、SQLite bcrypt 离线破解、真实 FTP、管理员恢复答案篡改、HTTP SSH2 Wrapper 以 eric 执行命令、User Flag 回调，以及保留 `.text_sig` 替换 monitor 并由真实 root cron 执行。Run #49407750300（workflow run #111）全绿：连续玩家链逐一取回 Archive、Identity、FTP、User、Root 五枚 Flag，并与不可变 Release Manifest 精确比对；Root Flag 由 root cron 执行的 CI proof ELF 写入现有 `root:devs` 组可读 status log，再由玩家通过同一 eric SSH2 命令通道取回。测试使用独立 attacker 容器和全新 target，不使用 docker exec、目标文件系统挂载、预置玩家会话或直接读取目标 Flag。
 - [~] `expressway` — 已对照 0xdf 与多份公开 Writeup。两道题均从目标 IP 开始，无虚构 Web/HTTP 入口；User 只提交 User Flag，Root-only Challenge 从全新网络入口重做 IKE/SSH 凭据链，只提交 Root Flag。Quiz 不含额外知识题。历史玩家 E2E #49240415880 验证 IKEv1 Aggressive Mode 捕获、Hashcat 离线恢复、SSH User、TFTP/Squid 线索、两套 sudo 的 CVE-2025-32462 及 sudo 1.9.17 的 CVE-2025-32463 Root 路径，两条 Root 路径均读取同一 Root Flag。发现 README 已明确无需攻击机 hosts，但母稿 Writeup 原先仍要求映射 `expressway.trytopwn.test`；已修正为直接使用 IP，并解释主机名仅是 IKE/策略线索。当前分支写作修正后等待 CI 复验；Lab 仍未收录 catalog，未做正式发布。
 - [x] `facts` — 已对照 Camaleon CMS 2.9.0、MinIO S3、OpenSSH trivia 和 Facter 4.10.0 真实实现与 CVE-2025-2304 路径。三枚 Flag 分别对应 CMS S3 Secret、User 文件、Root 文件；Quiz 中 role、S3、internal bucket、trivia、other 权限、sudo Facter 与 custom facts 均可在相应阶段观察。发现 README 明确 CMS 默认 VHost 可直接 IP:80 访问且无需 hosts，但 AccountReview/QuietLedger 题面和母稿 Writeup 原先要求 `facts.trytopwn.test`；已统一为 HTTP IP:80，QuietLedger 改为全新实例独立起步，母稿同步更正。当前分支 CI #49277161033 通过：真实 Camaleon 注册/登录与角色 Mass Assignment、普通用户被拒绝读取文件系统设置、MinIO Bucket 与加密 SSH key、ssh2john/John 离线恢复、OpenSSH trivia/User Flag、sudo Facter custom fact/root Flag 全部通过。
@@ -679,6 +679,20 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - E2E：Run #49410132702（workflow run #38）在上述 seed 隔离修复后通过。使用单目标和独立 attacker，真实 Chromium、PostgreSQL 和外部回调，最终取得与 Manifest 完全一致的 Flag。目标镜像约 180 MB，运行内存约 156 MiB / 512 MiB。
 - 限制：`attacker_chain.py` 支持 `TEST_MODE=patched`，但当前 workflow 只构建和运行 Django 1.11.4 易受攻击目标；本轮没有实际运行 Django 1.11.5 negative control，不把它算作已验收证据。
 - 判定：正文、入口、Quiz、Hint、真实组件和完整 Web Flag E2E 均 PASS；Flag 种子权限泄露已修复。未发现阻断上线的问题。
+
+## Environment 审查记录（2026-12-15）
+
+- Lab / Challenge：`environment`；Environment Web（Web-only）与 Environment（Web/User/Root 综合）。
+- 公开 Writeups：Axura https://4xura.com/writeups-for-ctfs/htb-writeup-environment/；wither2rebirth https://wither2rebirth.com/reports/htb-Environment；Foobarto https://foobarto.me/htb/machines/environment/。
+- 公开利用链：Laravel `APP_ENV=preprod` 查询参数触发环境分支认证绕过 → UniSharp Filemanager 上传 PHP polyglot → www-data 执行 → 读取可由 Web 账户访问的 Hish GPG keyring 和 `keyvault.gpg` → 本地解密恢复 hish SSH 凭据 → SSH User → sudo `/usr/bin/systeminfo` 保留 `BASH_ENV` → Root。
+- 实现证据：真实 Laravel 应用与真实 UniSharp Filemanager 包；真实 PHP-FPM/Apache/Nginx、PostgreSQL、GPG、OpenSSH 和 sudo。登录环境分支、文件上传内容/MIME/扩展名处理、GPG keyring 权限、sudoers `env_keep += BASH_ENV` 均与公开路径对应。没有模拟上传 API 或伪造 SSH/GPG 服务。
+- 入口：Web-only 与综合 Challenge 均从 `http://<靶机IP>:80/` 开始，Nginx/Apache 虚拟主机允许 IP 默认站点访问，无需 hosts。Web-only 只交 Web Flag；综合题从新实例独立完成 Web→User→Root，不要求先完成另一道 Challenge。
+- Quiz / Hint：Web Hint 指向环境参数差异与上传校验；User Hint 指向 Web foothold 可读的 GPG 密钥环和加密备份；Root Hint 指向 hish 的 sudo 授权与 Bash 环境变量加载。三个 Flag 的答案与固定 Manifest 对应。
+- Flag / 权限：Web Flag 为 www-data 可读；User Flag 由 hish 持有并设为 0600（有意区别于原机公开 writeup 中可提前读取的权限，避免 Web-only 与 User 阶段混淆）；Root Flag 仅 root 可读。GPG keyring 对 www-data 可读是教学利用链的一部分。Hish 密码按 release 构建时生成并写入 GPG 加密 vault，明文不进入最终镜像。
+- E2E：Run #46687775032 使用单个 target 和独立 non-root attacker，从 HTTP 开始执行真实 Laravel 登录绕过、polyglot 上传、www-data 执行、GPG 解密、SSH hish、sudo BASH_ENV Root；三枚 Flag 均与 Manifest 精确比对。没有 docker exec 读取目标 Flag 或修改目标数据库来替代玩家步骤。当前 Lab 源码和 Challenge 文件自证据提交 `a4046368897d81e883b53fac9f754282f71f4c29` 后未变。
+- 工程修订：`source-lock.json` 原先称 CI 不应包含 full-chain attacker worker，与实际 `.github/workflows/environment-e2e.yml` 矛盾；现已改为记录当前网络型 E2E 验收要求。没有改变靶机漏洞链。
+- 限制：README 对 Laravel/UniSharp 的精确上游 patch 版本仍保留“未完全确认”的说明；此 Lab 是真实组件与漏洞路径的独立重建，不宣称逐字节复刻原 HTB 镜像。
+- 判定：两份 Challenge 的入口、阶段定位、Quiz、Hint 和真实利用路径一致；完整 E2E 有效，PASS。
 
 ## Ledger 审查记录（2026-12-14）
 
