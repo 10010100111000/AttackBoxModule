@@ -1,0 +1,196 @@
+# Oouch Lab Reconstruction Plan
+
+**Status:** source research and architecture plan; full Lab implementation has not started.
+**Selected source:** HTB Oouch (Linux / Hard, released 2020-02-29).
+**Primary source:** https://herolab.usd.de/hack-the-box-oouch-writeup/
+**Official synopsis:** https://www.hackthebox.com/machines/oouch
+
+## User-approved scope
+
+Reconstruct the complete Oouch learning path, not a Web-only cut-down:
+- anonymous FTP discovery;
+- Flask consumer application and Django OAuth2 authorization server;
+- both OAuth/CSRF trust failures;
+- application registration and OAuth token/API access;
+- SSH access as qtc;
+- uWSGI Unix-socket trust boundary;
+- root-owned D-Bus service and command injection;
+- Root Flag inside the isolated TryToPwn target.
+
+The target must remain compatible with the current Linux Docker Lab runtime. No Worker host D-Bus socket, Docker socket, privileged container, host mount, or host-root escape is allowed.
+
+## Source-first findings
+
+The original Oouch application source is not available as a public upstream repository in the sources checked so far. The official author writeup is unusually detailed and supplies the original application behavior, key source snippets, process topology, service names, and exploit conditions. Rebuild only the application code that cannot be recovered; use actual upstream Flask, Django OAuth Toolkit, uWSGI, MariaDB/MySQL, vsftpd, Nginx and D-Bus components.
+
+### Public service surface
+
+The original machine exposes:
+- TCP/21: anonymous FTP, custom banner "qtc's development server", read-only project.txt containing "Flask -> Consumer" and "Django -> Authorization Server".
+- TCP/22: OpenSSH 7.9p1 on Debian 10.
+- TCP/5000: Nginx fronting the Flask consumer.
+- TCP/8000: Nginx fronting the Django OAuth2 authorization server.
+- Hostnames: consumer.oouch.htb and authorization.oouch.htb.
+
+The original author observed four Docker containers: two application containers and two MySQL database containers. The host ran the root-owned D-Bus service. The original consumer stack had a separate MySQL database.
+
+### Consumer application dependency evidence
+
+A public walkthrough reproduces the original consumer requirements.txt:
+- Flask 1.0.2
+- Flask-Bootstrap 3.3.7.1
+- Flask-Login 0.4.1
+- Flask-Migrate 2.5.2
+- Flask-SQLAlchemy 2.4.0
+- Flask-WTF 0.14.2
+- uWSGI 2.0.17.1
+- Werkzeug 0.14.1
+- requests 2.20.1
+- geojson 2.5.0
+- jsonschema 2.6.0
+- simplejson 3.16.0
+- mysqlclient 1.4.4
+
+The public consumer configuration shows:
+- MySQL schema Consumer, database user qtc;
+- Flask session secret klarabubuklarabubuklarabubuklarabubu;
+- uWSGI module oouch:app, running as www-data;
+- 10 uWSGI worker processes;
+- Unix socket /tmp/uwsgi.socket, world-writable in the original configuration;
+- vacuum=true and die-on-term=true.
+
+These are reference facts from the published walkthrough, not proof that the exact original source tree has been recovered. Preserve the published versions where practical; document any unavoidable dependency substitutions.
+
+### Authorization server evidence
+
+The original authorization server is Django with Django OAuth Toolkit. The exact Django and OAuth Toolkit package versions have not yet been confirmed from a primary source. Do not invent them. Pin compatible historical versions during implementation and label those pins as reconstruction choices until verified.
+
+The authorization server stores user profile data including SSH connection details. The public API includes /api/get_user and /api/get_ssh. Application registration is available at /oauth/applications/register/ behind HTTP Basic authentication using the developer credentials exposed through the consumer's administrator documents. The standard /oauth/applications/ listing remains administrator-only.
+
+### Normal consumer business
+
+The Flask consumer should retain the actual user-facing experience:
+- register, login and logout;
+- profile page and connected OAuth accounts;
+- documents page, protected for the local administrator;
+- contact form that forwards messages to the administrator;
+- OAuth connection and OAuth login flows;
+- About and ordinary navigation/content where evidenced by the original screenshots and routes.
+
+The contact form is not a fake XSS page. It has a primitive input filter. Suspicious input triggers an IP-block workflow; ordinary links are queued for the administrator browser to visit. The administrator bot's session context is essential to both OAuth CSRF stages.
+
+## Intended attack path
+
+### 1. Anonymous discovery
+
+FTP anonymous access exposes only project.txt, which identifies the Flask consumer and Django authorization server. The hostnames and two HTTP services are then enumerated.
+
+### 2. Consumer OAuth account-link CSRF
+
+A player registers a normal consumer account and a normal OAuth account. The consumer's account-link callback /oauth/connect/token?code=... accepts a valid authorization code without a CSRF/state binding to the initiating browser session.
+
+The player starts a legitimate connection flow, captures the one-time callback URL, and prevents it from completing for their own account. The URL is then submitted through the contact workflow. The administrator browser visits it while authenticated as local user qtc, linking the administrator's local consumer account to the attacker's OAuth identity. The player can then use the normal OAuth login flow and access the consumer as qtc.
+
+### 3. Administrator documents and OAuth client registration
+
+The protected /documents page exposes:
+- dev_access.txt: developer credentials for application registration;
+- o_auth_notes.txt: /api/get_user and the fact that /oauth/authorize accepts GET;
+- todo.txt: a clue that the administrator's SSH key is exposed through the API.
+
+The player discovers /oauth/applications/register/, authenticates using the developer credentials, and registers a confidential OAuth client with an attacker-controlled redirect URI and authorization-code grant.
+
+### 4. Authorization-server CSRF and SSH key disclosure
+
+The authorization endpoint accepts a GET form of the final authorization request and does not validate its CSRF token. The administrator browser can therefore be induced to authorize the attacker's client while authenticated as qtc. The resulting authorization code is delivered to the player's redirect endpoint.
+
+The player exchanges the code at /oauth/token/, then uses the access token with /api/get_ssh to retrieve the administrator's SSH private key. /api/get_user provides the corresponding account profile. The key grants SSH access as qtc.
+
+### 5. uWSGI Unix-socket boundary
+
+The original consumer uWSGI service runs as www-data and exposes /tmp/uwsgi.socket with overly broad permissions. The qtc shell can connect directly to this Unix socket and submit a raw uWSGI request to the authenticated /contact route, setting REMOTE_ADDR to a crafted value. The Flask route reads this WSGI environment variable and passes it to the D-Bus Block method when the primitive XSS filter is triggered.
+
+The original author also documented an unintended uWSGI UWSGI_FILE=exec:// shortcut. Record it as an alternate route if the pinned uWSGI version retains it; do not let it silently replace the intended REMOTE_ADDR → contact handler → D-Bus path in the primary walkthrough.
+
+### 6. D-Bus command injection
+
+Original D-Bus contract:
+- bus name: htb.oouch.Block
+- object path: /htb/oouch/Block
+- interface: htb.oouch.Block
+- method: Block(string)
+- root owns the service name;
+- www-data is allowed to send to and receive from the service.
+
+The Flask route passes the client address to Block. The root-owned service interpolates that value into a shell command that invokes:
+iptables -A PREROUTING -s <client-address> -t mangle -j DROP
+
+Because the address is not safely validated/escaped, a forged REMOTE_ADDR results in command execution as root.
+
+## TryToPwn runtime adaptation
+
+The original machine places the D-Bus daemon and root service on the Docker host, while the consumer container's www-data process can access that host system bus. TryToPwn must not expose its Worker host D-Bus socket to a player-controlled target.
+
+The approved adaptation is:
+- run a real private system D-Bus inside the target container;
+- run the real root-owned C service inside the same target container;
+- retain the original bus name, object path, interface, method, method argument, and shell command semantics;
+- keep the Flask app as www-data, and authorize only www-data to call the D-Bus service;
+- preserve the world-writable uWSGI socket boundary so the qtc shell can cause the Flask app to make the D-Bus call;
+- obtain UID 0 only inside the isolated target container.
+
+This is a documented topology deviation: the final Root Flag is target-container root, not Worker-host root. The original iptables operation may fail under the container's dropped capabilities; the command-injection primitive is still tested using a marker file confined to the disposable target. Do not claim that host firewall rules were changed.
+
+The current D-Bus prototype is in research/oouch-dbus-prototype/ and its Draft PR is #246. Full acceptance is pending. The prototype is not yet the Oouch Lab.
+
+## Single-container service plan
+
+The original has four containers. The current Worker contract is a single Docker target image, so the initial reconstruction should use one multi-stage image and one init/supervisor process:
+- vsftpd for anonymous FTP;
+- OpenSSH for qtc;
+- Nginx as reverse proxy for both hostnames;
+- Flask + uWSGI consumer on loopback;
+- Django + uWSGI authorization server on loopback;
+- one MariaDB/MySQL process with separate logical schemas and least-privilege DB users for the two apps;
+- private system D-Bus daemon;
+- root-owned Oouch-compatible D-Bus C service.
+
+Using one database daemon instead of two database containers is a deployment consolidation, not a claim about the original topology. Keep the application schemas/users separate. If memory/footprint becomes excessive, measure before removing components or changing the database model.
+
+## Planned Challenge and Flag boundaries
+
+Do not finalize Challenge Markdown or Flag positions before the full player path is implemented and tested. Provisional boundaries:
+1. Web/OAuth: complete both CSRF trust failures and recover the administrator's SSH access material.
+2. User: authenticate as qtc over SSH.
+3. Root: use the uWSGI socket to reach the Flask www-data execution context, call the private system D-Bus, and obtain target-container UID 0.
+
+The Web and integrated Challenges may share earlier versioned Flags according to the repository's existing cumulative Challenge model. Do not create artificial Flags for the intermediate uWSGI identity if it is not a separate meaningful trust boundary.
+
+## Reliability and correctness gates
+
+- Make the administrator URL visitor deterministic. The original author documented an unreliable 0.1-second HTTP request timeout that sometimes prevented CSRF links from being sent. Do not reproduce that accidental timing bug; retain the same browser/session trust behavior with reliable request delivery.
+- Keep OAuth state and CSRF validation flaws at the actual server handlers, not hard-coded payload routes.
+- Preserve one-time authorization codes, redirect URI matching and real token exchange behavior.
+- Preserve normal account registration, login, profile, account-link and document flows.
+- Ensure the authorization code is not consumed by the player's own connection attempt before the admin bot visits it.
+- Ensure the OAuth callback and bot cookie/session scope are faithful to the documented intended path. Do not reproduce the author's unintended session-cookie leakage shortcut as the main solution.
+- Verify the exact SSH key is returned only through the real vulnerable API flow.
+- Verify uWSGI socket ownership/mode and that the Flask worker runs as www-data.
+- Verify the D-Bus service is owned by root, only www-data can call it, and qtc cannot call it directly.
+- Verify the final marker/Root Flag is owned/readable by target UID 0 only.
+- Keep --cap-drop=ALL, no-new-privileges, no host mounts and no Docker socket. Do not add NET_ADMIN merely to make the original iptables side effect appear to work.
+
+## Outstanding source and implementation questions
+
+1. Confirm the Django, Django OAuth Toolkit, Nginx, vsftpd and MySQL versions. The public writeup confirms the architecture but not all package versions.
+2. Confirm whether the original authorization server uses the same database schema/version as the consumer; keep schemas logically separate regardless.
+3. Determine which application pages/assets can be recovered from public screenshots and which must be rebuilt. The original application source is not currently known to be public.
+4. Verify whether the original D-Bus daemon's host socket is shared into the consumer container or accessed by another documented mechanism. The runtime adaptation avoids that host integration entirely.
+5. Build and measure the one-container topology before committing to it. Record compressed image size, runtime memory, PIDs, startup time and all exposed/internal listeners.
+
+## References
+
+- Official HTB machine synopsis: https://www.hackthebox.com/machines/oouch
+- Original author's full writeup: https://herolab.usd.de/hack-the-box-oouch-writeup/
+- Independent walkthrough with original Flask requirements and uWSGI config: https://zweilosec.github.io/posts/oouch/
+- Additional walkthrough and original OAuth flows: https://moisestapia.github.io/htb-writeup-oouch/
