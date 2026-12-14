@@ -4,11 +4,13 @@ level: medium
 lab: nocturnal
 ---
 
-本题接续 Nocturnal 的文档审查阶段。取得管理访问后，请熟悉管理面板提供的日常运维功能，核对应用服务账户的实际权限。
+# Nocturnal Backup
+
+Nocturnal 为团队提供文档上传、查阅和管理功能。请从靶机初始状态开始，自行侦察公开服务并通过正常业务流程了解文档访问与管理功能。进一步检查备份操作如何处理输入，以及相关任务实际使用的应用服务身份。题面不预先提供域名、端口清单、管理入口或已有会话。
 
 完成应用服务执行阶段的验证，提交对应的 Flag。
 
-```quiz
+~~~quiz
 title: 获取应用服务执行阶段的 Flag
 kind: flag
 prompt: |
@@ -16,4 +18,4 @@ prompt: |
 answer: "TTP{n52sjboqoin3oc4k}"
 match: trim
 hint: 观察正常备份操作的输入、处理结果和运行权限。
-```
+~~~
