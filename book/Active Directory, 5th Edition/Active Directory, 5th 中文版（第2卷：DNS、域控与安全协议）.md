@@ -2013,6 +2013,10 @@ TGS-REP 包含以下字段：
 
 客户端取得服务票据及服务会话密钥后，用该密钥生成新的认证器，与票据一起封装进 AP-REQ。服务使用自身长期密钥打开票据，再用票据中的会话密钥验证认证器，从而确认客户端掌握相应凭据。与前面介绍的消息不同，AP-REQ 在不同应用程序中的承载方式可能不同。例如，Web 应用程序通常将它编码在 HTTP 标头中，而 LDAP 则在绑定请求中接收它。
 
+> **Windows KILE 在 AP-REQ 中的附加授权数据**：除了服务票据本身的 `EncTicketPart.authorization-data`（其中可包含 PAC），Windows KILE 还可以在 AP-REQ 的 Authenticator 中携带另一组 `authorization-data`。这两处数据属于不同结构，不能把 Authenticator 中的本机数据误认为 PAC。MS-KILE 的 AP Exchange 规定了若干平台特定条目，例如 `KERB_AUTH_DATA_TOKEN_RESTRICTIONS`（141）、`KERB_AUTH_DATA_LOOPBACK`（142）、`AD-AUTH-DATA-AP-OPTIONS`（143，按需用于 Channel Binding）和 `KERB_AUTH_DATA_CLIENT_TARGET`（144）。
+>
+> MS-KILE 50.0（2026 年 11 月 10 日发布）还记录了 `AD-IF-RELEVANT` 容器中的 `ad-type 145`。该类型保留给只能在客户端与服务端位于**同一台计算机**时解释的实现专用数据；其他实现不得自行填充，服务端在客户端不是本机时必须忽略它。产品行为附录指出，未安装 [CVE-2026-85844](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-85844) 更新的 Windows 8 至 Windows 11 26H2，以及 Windows Server 2012 至 Windows Server 2025，不会设置该条目。因此，分析本机回环身份验证时，需要同时确认客户端/服务端是否在同一主机以及安全更新状态；不要将 `ad-type 145` 当作通用跨主机授权字段，也不要把它与票据中的 PAC 混为一谈。参见 [MS-KILE：AP Exchange](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/b15648e2-439a-4d04-b8a2-2f34c45690f9)、[MS-KILE：Appendix A Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/1163bb03-7035-433e-b5a4-802247262d18) 和 [MS-KILE 50.0 发布记录](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/)。
+
 Kerberos 支持*相互身份验证（Mutual Authentication）*。客户端要求相互身份验证时，服务必须按协议返回 AP-REP，以票据会话密钥保护与认证器相对应的时间信息，并可协商子密钥。客户端据此验证对端。应用是否要求相互身份验证取决于协议和配置。
 
 ##### 票据结构：外层字段与加密部分
@@ -3393,4 +3397,4 @@ Windows 11 26H1 通过 Machine Identity Isolation（MII）策略控制机器账�
 
 随后，本章重点讨论 PAC 如何随 Kerberos 票据传递授权数据，以及它与访问令牌（Access Token）、安全描述符（Security Descriptor）之间的区别。通过 PAC 缓冲区、PAC_REQUESTOR_SID、SID Filtering、资源域组扩展和声明转换，理解域内及跨域授权信息的来源；通过 Ticket Signature、Server Signature、KDC Signature 和 Extended KDC Signature，区分票据完整性与 PAC 完整性，并了解 CVE-2020-17049、CVE-2021-42287、CVE-2022-37966、CVE-2022-37967 及 CVE-2024-26248、CVE-2024-29056 的 PAC Validation 更新，以及 2026 年 CVE-2026-20833 RC4 KDC 加固所对应的安全检查和事件日志。
 
-最后，本章介绍了无约束委派、传统 KCD、RBCD、S4U2Self 与 S4U2Proxy，说明前端服务如何在受限策略下代表用户访问后端资源；并进一步介绍身份验证机制保证（AMA）、独立托管服务账户（sMSA）、组托管服务账户（gMSA）和委派托管服务账户（dMSA），包括 dMSA 的迁移状态、主机绑定、RODC 部署限制，以及 CVE-2025-53779（BadSuccessor）所揭示的迁移链接权限风险。还补充了 2026 年 S4U 请求优先使用 `PA-S4U-X509-USER`、旧式 `PA-FOR-USER` 的兼容性阶段，以及 CVE-2026-20849 对旧式 S4U 行为的影响。
+最后，本章介绍了无约束委派、传统 KCD、RBCD、S4U2Self 与 S4U2Proxy，说明前端服务如何在受限策略下代表用户访问后端资源；并进一步介绍身份验证机制保证（AMA）、独立托管服务账户（sMSA）、组托管服务账户（gMSA）和委派托管服务账户（dMSA），包括 dMSA 的迁移状态、主机绑定、RODC 部署限制，以及 CVE-2025-53779（BadSuccessor）所揭示的迁移链接权限风险。还补充了 2026 年 S4U 请求优先使用 `PA-S4U-X509-USER`、旧式 `PA-FOR-USER` 的兼容性阶段、CVE-2026-20849 对旧式 S4U 行为的影响，以及 CVE-2026-85844 后 AP-REQ Authenticator 本机附加授权数据的变化。
