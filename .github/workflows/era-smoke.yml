@@ -45,7 +45,7 @@ jobs:
             challenges/era-user challenges/era-signer
       - name: Check shell syntax
         run: |
-          for script in labs/era/scripts/entrypoint.sh labs/era/scripts/monitor.sh labs/era/tests/smoke.sh labs/era/tests/e2e.sh labs/era/tests/flag-targets.sh labs/era/tests/web-preview-proof.sh labs/era/tests/root-exploit-proof.sh; do
+          for script in labs/era/scripts/entrypoint.sh labs/era/scripts/monitor.sh labs/era/tests/smoke.sh labs/era/tests/e2e.sh labs/era/tests/flag-targets.sh labs/era/tests/web-preview-proof.sh; do
             bash -n "$script"
           done
       - name: Create isolated Era test network
