@@ -14,6 +14,7 @@ RUN git clone https://github.com/ambionics/phpggc.git /opt/cve/phpggc \
  && git clone https://github.com/nth347/CVE-2021-3129_exploit.git /tmp/cve-2021-3129 \
  && git -C /tmp/cve-2021-3129 checkout 806f54b206b0c583eb3c0707a2149e4f648ff61c \
  && cp /tmp/cve-2021-3129/exploit.py /opt/cve/exploit.py \
+ && python -c "from pathlib import Path; p=Path('/opt/cve/exploit.py'); s=p.read_text(); s=s.replace('print(\'[ -] Fail to convert logs to PHAR\')', 'print(\'[ -] Fail to convert logs to PHAR\')'); s=s.replace('print(\"[-] Fail to convert logs to PHAR\")', 'print(\"[-] Fail to convert logs to PHAR: HTTP %s BODY %s\" % (response.status_code, response.text[:1200]))'); p.write_text(s)" \
  && rm -rf /tmp/cve-2021-3129 \
  && php -r 'if (!in_array("phar", stream_get_wrappers(), true)) { exit(1); }'
 
