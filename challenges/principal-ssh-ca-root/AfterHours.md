@@ -7,9 +7,7 @@ level: medium
 lab: principal
 ---
 
-You have an established shell on the Principal deployment host. The quarterly review is still incomplete, and the platform's highest-level system record remains inaccessible. Review the permissions and trust boundaries available to the current account and determine whether its access is appropriately constrained.
-
-**Access:** Existing shell on the deployment host.
+Start from the assigned target's initial state and independently discover the public employee portal and exposed services. Follow the actual application and credential path to obtain ordinary deployment-host access, then review the SSH Certificate Authority trust boundary and determine whether the resulting privileges are appropriately constrained. The Challenge does not provide hostnames, port inventory, SSH details, credentials or an existing shell.
 
 ~~~quiz
 title: Principal Root Flag
