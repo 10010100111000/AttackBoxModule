@@ -549,7 +549,7 @@
         "key_constraint_or_mechanism": "Web shell",
         "attack_path": "Web shell→低权限用户→root cron",
         "incremental_learning_value": "主要训练 Web 暴露入口，而非普通命令注入表单",
-        "confidence": "from_repository_readme_or_existing_tests"
+        "confidence": "independent_nonroot_e2e_password_spray_loopback_database_and_exact_flag_passed"
       },
       "skill_mapping_stage": "ci_baked_versioned_user_root_flags_phpbash_and_root_cron_full_chain_e2e_passed",
       "e2e_ci_status": "passed",
@@ -1670,8 +1670,8 @@
         "service_pivot.db-service"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48907548426",
-      "note": "Funnel 0.1.0：提交 9b4e0fb 的工程 CI #48907548440 与网络 E2E #48907548426 已通过，固定发布 Flag、服务启动、网络边界、预期账户认证及数据库取旗均有运行证据。独立候选身份发现仍未覆盖；SSH 隧道为推荐教学路径，不要求排他性。后续仅文档修订。详见 reports/funnel/review.md。",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49420946509",
+      "note": "Funnel 0.1.0：审查分支网络 E2E #49420946509 通过。真实 FTP 默认 Banner、匿名 mail_backup 文档获取、PDF 默认密码、欢迎邮件中的五个候选身份、实际 SSH 密码喷洒（仅 christine 成功）、Christine 无法执行本地 psql、PostgreSQL 仅监听 127.0.0.1、攻击机直连被拒绝、SSH Local Port Forwarding 与 secrets.public.flag 精确取回均有运行断言。该 Lab 属于 Network Services / Service Pivot，不纳入 31-topic Web Academy 的 validated_skills。重建边界和测试范围见 labs/funnel/README.md 与 labs/funnel/tests/acceptance.py。",
       "variant_profile": {
         "technology": "vsftpd, OpenSSH, PostgreSQL",
         "initial_discovery": "FTP 邮件/策略",
@@ -1684,7 +1684,7 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/funnel-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48907548426",
-      "e2e_ci_commit": "9b4e0fb13be468807eb9197e11a505928206e2a8"
+      "e2e_ci_commit": "a9e3c8fd31da9ce89e02137b3d3613cbd8bc8353"
     },
     {
       "id": "gavel",
