@@ -4,7 +4,7 @@ import { db } from '../src/db.js';
 import { hashPassword } from '../src/password.js';
 
 const password = process.env.CAMPUS_SEED_PASSWORD;
-if (!password || password.length < 14) {
+if (!password || password.length < 14 || password.startsWith('replace-with-')) {
   console.error('Set CAMPUS_SEED_PASSWORD to a development-only password of at least 14 characters.');
   process.exit(1);
 }
