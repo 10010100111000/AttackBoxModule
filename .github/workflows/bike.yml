@@ -37,9 +37,19 @@ jobs:
 
           flag = pathlib.Path("labs/bike/flags/root.txt").read_text().strip()
           challenge = pathlib.Path("challenges/bike/Bike.md").read_text()
-          matches = re.findall(r'(?m)^answer: "([^"]+)"$', challenge)
+          blocks = [
+              block.split("~~~", 1)[0]
+              for block in challenge.split("~~~quiz")[1:]
+          ]
+          flag_blocks = [block for block in blocks if "kind: flag" in block]
+          answers = [
+              line.split('"', 2)[1]
+              for block in flag_blocks
+              for line in block.splitlines()
+              if line.startswith('answer: "')
+          ]
           assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag), "Bike Flag is not a versioned random TTP Flag"
-          assert matches == [flag], "Bike target Flag and Challenge answer differ"
+          assert answers == [flag], "Bike target Flag and Challenge Flag answer differ"
           print("Bike target seed and Challenge answer match.")
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               output.write(f"expected={flag}\n")
