@@ -80,7 +80,7 @@
 - [ ] `imagery` — `labs/imagery/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `inject` — `labs/inject/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `intense` — `labs/intense/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [~] `ledger` — 三道 Challenge 的正文/Quiz/Flag 与业务实现相符，HTTP TCP/8000 入口正确。修复 E2E 中错误比较发票 ID 的断言后，Run #49258532542 的三个新卖家真实 HTTP 漏洞阶段及角色边界检查全部通过；仍需完成全体 Challenge 的 Quiz/Hint/公开 Writeup 逐题审查。
+- [x] `ledger` — 已对照 MIT 上游 Invoice Management System、Flask/Jinja/SQLAlchemy 真实业务路径和三个明确的 TTP 授权缺陷：跨卖家发票读取、发票创建时外部产品 ID、卖家目录缺少 admin role 检查。三道 Challenge 是累积式设计：Invoice Archive 提交 Flag1；Stock Transfer 从全新卖家账户重做并提交 Flag1+Flag2；Office Directory 从第三个全新卖家账户重做三阶段并提交全部三枚 Flag。Quiz Hint 分别指向发票归属、商品选择/归属、卖家与管理员目录职责，和实际实现/母稿 Writeup 一致；没有额外无关知识题。E2E #49258532542 使用三个独立新卖家账户分别验证三个阶段、真实 HTTP Flag 读取、正常发票/PDF 流程和 admin edit 权限负向控制，当前分支通过。
 - [ ] `nibbles` — `labs/nibbles/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `nocturnal` — `labs/nocturnal/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `nodeblog` — `labs/nodeblog/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -354,11 +354,11 @@
 ### integrated
 - [ ] `challenges/integrated/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### ledger-invoice-archive
-- [ ] `challenges/ledger-invoice-archive/Invoice-Archive.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/ledger-invoice-archive/Invoice-Archive.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### ledger-office-directory
-- [ ] `challenges/ledger-office-directory/Office-Directory.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/ledger-office-directory/Office-Directory.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### ledger-stock-transfer
-- [ ] `challenges/ledger-stock-transfer/Stock-Transfer.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/ledger-stock-transfer/Stock-Transfer.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### linux-privilege-escalation
 - [ ] `challenges/linux-privilege-escalation/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### network-services
