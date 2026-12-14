@@ -75,7 +75,7 @@
 - [ ] `guardian` — `labs/guardian/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `hacknet` — `labs/hacknet/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `health` — `labs/health/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [~] `horizontall` — 已新增公开 IP:80→Strapi reset/RCE→SSH User→SSH 隧道→Laravel Ignition Root 连续玩家 E2E；Root-only Flag 检查器已修正。Run #49263905207 通过 Web/User/内部服务阶段，但 Root PoC 的 PHAR 转换实际返回 HTTP 500：`convert.quoted-printable-decode` 报 `invalid byte sequence`。此前关于 Flag 花括号正则的诊断不是当前阻断根因，已纠正。已在 workflow 失败 trap 中增加 Laravel 日志尾部十六进制诊断，等待下一次 CI 捕获转换前真实日志字节；在确认原因并完成真实 UID 0/Root Flag 读取前不得标记 E2E 通过。
+- [~] `horizontall` — 已新增公开 IP:80→Strapi reset/RCE→SSH User→SSH 隧道→Laravel Ignition Root 连续玩家 E2E；Root-only Flag 检查器已修正。Run #49265638066 证明 Web/User/内部服务阶段可完成，但 Root PHAR 转换仍返回 HTTP 500：`convert.quoted-printable-decode` 报 `invalid byte sequence`。确认失败后上游 PoC 的无条件 `clear(url)` 会抹掉日志，已修正为转换失败时保留原始日志。新诊断捕获到转换失败时 Laravel 日志非空（37,340 bytes），尾部是可打印的 Laravel stack trace；已增加全文件非打印字节偏移扫描，下一次 CI 将定位实际触发 QP 解码失败的字节。当前尚未完成 PHAR 生成、真实 UID 0 和 Root Flag 回读，不能标记完整 E2E 通过。
 - [ ] `htb-headless` — `labs/htb-headless/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `imagery` — `labs/imagery/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `inject` — `labs/inject/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
