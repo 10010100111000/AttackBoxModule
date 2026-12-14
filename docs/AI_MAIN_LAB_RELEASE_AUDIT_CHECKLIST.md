@@ -29,7 +29,7 @@
 2. **Quiz 正确性**：题目问的确实是学员可通过该靶机利用路径观察到的事实；答案与当前 Flag Manifest、运行时 Flag、实际数据一致；没有错 Flag、错阶段、静态猜答案或无法从目标取得的答案。
 3. **Hint 引导性**：提示指向真实可观察的枚举/业务/配置/权限线索；不误导、不跳步、不泄露完整利用步骤；没有把猜测当事实。
 4. **Web 题入口**：逐题确认正文给出的协议、IP/域名、端口、路径与容器监听、端口映射、反向代理、Host 路由一致。单站点 Web 默认检查 IP:映射端口是否可直接访问；只有应用确实依赖虚拟主机/Host 路由时才要求 hosts，不能机械添加或删除域名。
-5. **独立起步**：每道题从全新靶机状态开始，不依赖其他 Challenge 已取得的 Flag、会话、数据库改动或容器状态；如同一题本身设计为渐进阶段，必须明确其阶段边界并验证。
+5. **Challenge 文案与教学引导**：审查正文是否准确表达本题目标和学习范围；Web/User/Root 的阶段定位是否合理；Quiz 的问题、答案和 Hint 是否正确、有效、有依据，能否引导学员观察靶机中的真实线索。检查题面是否错误暗示前置完成状态、是否重复提交不属于本题的 Flag、是否与公开 Writeup 的真实路径脱节。这里评估的是题目编写质量，不以“独立起步”作为文案硬性要求，也不在文案审查中判定攻击链能否运行。
 6. **公开 Writeup 交叉验证**：查找原始靶机/漏洞组件的可信公开 Writeup（优先作者原文、HTB/OffSec/VulnHub 原始资料及可信社区资料）；按其真实利用顺序对照当前 Docker 实现。Writeup 是审查证据，不是平台交付内容，不新增、不维护、不要求保留 Writeup。
 7. **E2E 完整性**：测试从玩家可见入口开始，执行真实 HTTP/服务交互、身份获取、漏洞利用、权限转换和 Flag 获取；逐阶段断言 Flag。不得只检查文件存在、直接读取容器内 Flag、直接改数据库/注入状态、调用内部函数代替玩家利用，或仅做健康检查就宣称完整链路通过。
 8. **复现与重置**：确认 E2E 使用全新容器/数据卷或明确重置；多次运行结果稳定；重启持久化测试与全新实例测试分开。
@@ -136,100 +136,100 @@
 当前发现 210 份非 Writeup 的 Markdown 候选玩家内容。README.md 也保留在清单内，因为部分模块以 README 承载实际玩家任务；只排除明确命名为 `writeup.md` 的文件。逐份核验正文与 Quiz；先确认 front matter 的 `lab:` 映射，再关联相应 Docker 实现。
 
 ### 09-intense
-- [ ] `challenges/09-intense/Intense.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
-- [ ] `challenges/09-intense/README.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/09-intense/Intense.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [ ] `challenges/09-intense/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### 10-validation
-- [ ] `challenges/10-validation/Validation.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/10-validation/Validation.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### 11-usage
-- [ ] `challenges/11-usage/blind-recovery.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/11-usage/blind-recovery.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### 12-union-qualifier
-- [ ] `challenges/12-union-qualifier/uhc-qualifier.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/12-union-qualifier/uhc-qualifier.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### alert
-- [ ] `challenges/alert/Blind-Review.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/alert/Blind-Review.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### artificial
-- [ ] `challenges/artificial/Artificial.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/artificial/Artificial.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### artificial-web
-- [ ] `challenges/artificial-web/Artificial Web.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/artificial-web/Artificial Web.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### authentication
-- [ ] `challenges/authentication/README.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/authentication/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### base
-- [ ] `challenges/base/Base.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/base/Base.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### base-web
-- [ ] `challenges/base-web/Base Web.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/base-web/Base Web.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### bashed
-- [ ] `challenges/bashed/Bashed.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/bashed/Bashed.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### bashed-phpbash-webshell
-- [ ] `challenges/bashed-phpbash-webshell/phpbash-webshell.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/bashed-phpbash-webshell/phpbash-webshell.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### bashed-root-cron
-- [ ] `challenges/bashed-root-cron/root-cron.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/bashed-root-cron/root-cron.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### bike
-- [ ] `challenges/bike/Bike.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/bike/Bike.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### boardlight
-- [ ] `challenges/boardlight/BoardLight.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/boardlight/BoardLight.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### boardlight-web
-- [ ] `challenges/boardlight-web/BoardLight Web.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/boardlight-web/BoardLight Web.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### bountyhunter
-- [ ] `challenges/bountyhunter/BountyHunter.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/bountyhunter/BountyHunter.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### bountyhunter-skytrain-eval
-- [ ] `challenges/bountyhunter-skytrain-eval/skytrain-eval.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/bountyhunter-skytrain-eval/skytrain-eval.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### bountyhunter-xml-external-entity
-- [ ] `challenges/bountyhunter-xml-external-entity/xml-external-entity.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/bountyhunter-xml-external-entity/xml-external-entity.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### camera-database
-- [ ] `challenges/camera-database/Camera Database.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/camera-database/Camera Database.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### cap-packet-drop
-- [ ] `challenges/cap-packet-drop/Packet-Drop.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/cap-packet-drop/Packet-Drop.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### cap-setuid
-- [ ] `challenges/cap-setuid/Setuid-Surprise.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/cap-setuid/Setuid-Surprise.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### caption-cache-poisoning
-- [ ] `challenges/caption-cache-poisoning/Firewall Review.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/caption-cache-poisoning/Firewall Review.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### caption-file-traversal
-- [ ] `challenges/caption-file-traversal/Internal File Service.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/caption-file-traversal/Internal File Service.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### caption-h2c-tunnel
-- [ ] `challenges/caption-h2c-tunnel/H2C Tunnel.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/caption-h2c-tunnel/H2C Tunnel.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### caption-thrift-command-injection
-- [ ] `challenges/caption-thrift-command-injection/Log Processing Service.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/caption-thrift-command-injection/Log Processing Service.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### cat-complete
-- [ ] `challenges/cat-complete/Cat.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/cat-complete/Cat.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### cat-contest
-- [ ] `challenges/cat-contest/Cat Contest.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/cat-contest/Cat Contest.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### chemistry-linux
-- [ ] `challenges/chemistry-linux/Monitoring Dashboard.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/chemistry-linux/Monitoring Dashboard.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### chemistry-web
-- [ ] `challenges/chemistry-web/CIF Analyzer.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/chemistry-web/CIF Analyzer.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### code
-- [ ] `challenges/code/Code.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/code/Code.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### code-editor
-- [ ] `challenges/code-editor/一行不差.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/code-editor/一行不差.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### code-execution
-- [ ] `challenges/code-execution/README.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/code-execution/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### code-night-shift
-- [ ] `challenges/code-night-shift/夜班守则.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/code-night-shift/夜班守则.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### codeparttwo-root
-- [ ] `challenges/codeparttwo-root/Backup Custodian.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/codeparttwo-root/Backup Custodian.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### codeparttwo-user
-- [ ] `challenges/codeparttwo-user/Local Account.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/codeparttwo-user/Local Account.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### codeparttwo-web
-- [ ] `challenges/codeparttwo-web/Online Runtime.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/codeparttwo-web/Online Runtime.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### codify-root
-- [ ] `challenges/codify-root/备份任务.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/codify-root/备份任务.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### codify-web
-- [ ] `challenges/codify-web/在线代码实验.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/codify-web/在线代码实验.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### conversor
-- [ ] `challenges/conversor/Conversor Web.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/conversor/Conversor Web.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### conversor-access
-- [ ] `challenges/conversor-access/Conversor Access.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/conversor-access/Conversor Access.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### conversor-root-access
-- [ ] `challenges/conversor-root-access/Root Access.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/conversor-root-access/Root Access.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### cronos
-- [ ] `challenges/cronos/Cronos.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/cronos/Cronos.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### cronos-admin-access
-- [ ] `challenges/cronos-admin-access/admin-access.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/cronos-admin-access/admin-access.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### cronos-cron-audit
-- [ ] `challenges/cronos-cron-audit/cron-audit.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/cronos-cron-audit/cron-audit.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### cronos-dns-discovery
-- [ ] `challenges/cronos-dns-discovery/dns-discovery.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/cronos-dns-discovery/dns-discovery.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### cronos-net-tool
-- [ ] `challenges/cronos-net-tool/net-tool.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/cronos-net-tool/net-tool.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### crossfit-root
 - [x] `challenges/crossfit-root/Archive Duty.md` — Root-only；从 HTTP IP:80 全新实例起步，复现 Web/User 链后完成 Root；Run #49240406183 完整链通过。
 ### crossfit-user
@@ -237,15 +237,15 @@
 ### crossfit-web
 - [x] `challenges/crossfit-web/IronPulse Web.md` — Web-only；初始入口为 HTTP IP:80，匹配 Apache 默认 VirtualHost；Run #49240406183 完整链通过。
 ### cursed-stale-policy
-- [ ] `challenges/cursed-stale-policy/cursed-stale-policy.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/cursed-stale-policy/cursed-stale-policy.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### delivery-identity
-- [ ] `challenges/delivery-identity/Email Identity.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/delivery-identity/Email Identity.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### delivery-root
-- [ ] `challenges/delivery-root/Root Access.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/delivery-root/Root Access.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### delivery-user
-- [ ] `challenges/delivery-user/SSH Foothold.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/delivery-user/SSH Foothold.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### devvortex
-- [ ] `challenges/devvortex/Devvortex.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/devvortex/Devvortex.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### dog
 - [x] `challenges/dog/Dog.md` — 保留为三 Flag 综合题，从目标地址独立起步，答案仍与 Manifest 一致。
 ### dog-blog-access
@@ -254,300 +254,300 @@
 ### dog-site-maintenance
 - [x] `challenges/dog-site-maintenance/site-maintenance.md` — Root-only；已移除“已取得普通用户”前置依赖，从 HTTP IP:80 独立起步。
 ### down
-- [ ] `challenges/down/Down.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/down/Down.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### down-source-review
-- [ ] `challenges/down-source-review/source-review.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/down-source-review/source-review.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### down-ssh-credential
-- [ ] `challenges/down-ssh-credential/ssh-credential.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/down-ssh-credential/ssh-credential.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### down-tcp-shell
-- [ ] `challenges/down-tcp-shell/tcp-shell.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/down-tcp-shell/tcp-shell.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### down-vault-recovery
-- [ ] `challenges/down-vault-recovery/vault-recovery.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/down-vault-recovery/vault-recovery.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### editorial
-- [ ] `challenges/editorial/editorial.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/editorial/editorial.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### environment
-- [ ] `challenges/environment/Environment.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/environment/Environment.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### environment-web
-- [ ] `challenges/environment-web/Environment Web.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/environment-web/Environment Web.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### era
-- [~] `challenges/era/Era.md` — 五枚 Flag 的综合题；已改为 IP:80 起步，文件门户 Host 由页面链接发现。 — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [~] `challenges/era/Era.md` — 五枚 Flag 的综合题；已改为 IP:80 起步，文件门户 Host 由页面链接发现。 — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### era-archive
-- [~] `challenges/era-archive/Archive Access.md` — Archive Flag 的 IDOR 目标与实现一致；入口改为 IP:80。 — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [~] `challenges/era-archive/Archive Access.md` — Archive Flag 的 IDOR 目标与实现一致；入口改为 IP:80。 — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### era-ftp
-- [~] `challenges/era-ftp/Credential Discovery.md` — FTP 审计资料 Flag 与实际 FTP 文件一致；入口改为 IP:80，凭据发现的完整 E2E 仍缺。 — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [~] `challenges/era-ftp/Credential Discovery.md` — FTP 审计资料 Flag 与实际 FTP 文件一致；入口改为 IP:80，凭据发现的完整 E2E 仍缺。 — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### era-identity
-- [~] `challenges/era-identity/Identity Recovery.md` — 管理员安全问题更新/恢复路径与实现一致；入口改为 IP:80。 — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [~] `challenges/era-identity/Identity Recovery.md` — 管理员安全问题更新/恢复路径与实现一致；入口改为 IP:80。 — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### era-signer
-- [~] `challenges/era-signer/Signature Audit.md` — Root Flag 与真实签名监控路径一致；已移除依赖其他 Challenge 的前置描述，改为从初始入口独立起步。 — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [~] `challenges/era-signer/Signature Audit.md` — Root Flag 与真实签名监控路径一致；已移除依赖其他 Challenge 的前置描述，改为从初始入口独立起步。 — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### era-user
-- [~] `challenges/era-user/Local Access.md` — User Flag 目标与 PHP SSH2 路径一致；入口改为 IP:80，凭据恢复到 SSH2 的完整链仍缺。 — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [~] `challenges/era-user/Local Access.md` — User Flag 目标与 PHP SSH2 路径一致；入口改为 IP:80，凭据恢复到 SSH2 的完整链仍缺。 — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### expressway-root
 - [x] `challenges/expressway-root/Expressway Root Access.md` — Root-only；从目标 IP 全新枚举 IKE/SSH，不依赖 User Challenge，不需要 hosts。
 ### expressway-user
 - [x] `challenges/expressway-user/Expressway VPN Access.md` — User-only；从目标 IP 枚举 IKE/SSH，不需要 hosts。
 ### facts-cms
-- [ ] `challenges/facts-cms/ReadingRoom.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/facts-cms/ReadingRoom.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### facts-linux
-- [ ] `challenges/facts-linux/QuietLedger.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/facts-linux/QuietLedger.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### facts-web
-- [ ] `challenges/facts-web/AccountReview.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/facts-web/AccountReview.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### file-security
-- [ ] `challenges/file-security/README.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/file-security/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### forge
-- [ ] `challenges/forge/Forge.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/forge/Forge.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### forge-ftp-file-read
-- [ ] `challenges/forge-ftp-file-read/FTP File Read.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/forge-ftp-file-read/FTP File Read.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### forge-internal-portal
-- [ ] `challenges/forge-internal-portal/Internal Portal.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/forge-internal-portal/Internal Portal.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### forge-remote-manage
-- [ ] `challenges/forge-remote-manage/Remote Manage.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/forge-remote-manage/Remote Manage.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### forge-ssh-foothold
-- [ ] `challenges/forge-ssh-foothold/SSH Foothold.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/forge-ssh-foothold/SSH Foothold.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### forgot-root
-- [ ] `challenges/forgot-root/System Review.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/forgot-root/System Review.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### forgot-web
-- [ ] `challenges/forgot-web/Helpdesk Review.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/forgot-web/Helpdesk Review.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### from-mikey-to-root
-- [ ] `challenges/from-mikey-to-root/From Mikey to Root.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/from-mikey-to-root/From Mikey to Root.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### funnel
-- [ ] `challenges/funnel/Funnel.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/funnel/Funnel.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### gavel-complete
-- [ ] `challenges/gavel-complete/Gavel-Complete.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/gavel-complete/Gavel-Complete.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### gavel-pdo
-- [ ] `challenges/gavel-pdo/Gavel-Sort-Order.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/gavel-pdo/Gavel-Sort-Order.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### gavel-runkit
-- [ ] `challenges/gavel-runkit/Gavel-Rules.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/gavel-runkit/Gavel-Rules.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### gavel-user
-- [ ] `challenges/gavel-user/Gavel-User.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/gavel-user/Gavel-User.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### goodgames
-- [ ] `challenges/goodgames/GoodGames.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/goodgames/GoodGames.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### guardian
-- [ ] `challenges/guardian/Guardian University.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/guardian/Guardian University.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### hacknet-social
-- [ ] `challenges/hacknet-social/HackNet Social.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/hacknet-social/HackNet Social.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### hacknet-web
-- [ ] `challenges/hacknet-web/Community Portal.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/hacknet-web/Community Portal.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### harbor-registry
-- [ ] `challenges/harbor-registry/Harbor-Lights.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/harbor-registry/Harbor-Lights.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### headless
-- [ ] `challenges/headless/Headless.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/headless/Headless.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### health-root
-- [ ] `challenges/health-root/Root Access.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/health-root/Root Access.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### health-user
-- [ ] `challenges/health-user/SSH Access.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/health-user/SSH Access.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### health-web
-- [ ] `challenges/health-web/HTTP Monitoring.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/health-web/HTTP Monitoring.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### horizontall-stage-one
-- [ ] `challenges/horizontall-stage-one/Horizontall.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/horizontall-stage-one/Horizontall.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### horizontall-stage-two
-- [ ] `challenges/horizontall-stage-two/Follow-up Assessment.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/horizontall-stage-two/Follow-up Assessment.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### htb-headless-report-review
-- [ ] `challenges/htb-headless-report-review/Report Review.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/htb-headless-report-review/Report Review.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### htb-headless-syscheck
-- [ ] `challenges/htb-headless-syscheck/Syscheck.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/htb-headless-syscheck/Syscheck.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### imagery-linux
-- [ ] `challenges/imagery-linux/Charcol Backup Suite.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/imagery-linux/Charcol Backup Suite.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### imagery-web
-- [ ] `challenges/imagery-web/Image Gallery.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/imagery-web/Image Gallery.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### inject-spring-function
-- [ ] `challenges/inject-spring-function/Cloud Storage RCE.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/inject-spring-function/Cloud Storage RCE.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### integrated
-- [ ] `challenges/integrated/README.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/integrated/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### ledger-invoice-archive
-- [ ] `challenges/ledger-invoice-archive/Invoice-Archive.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/ledger-invoice-archive/Invoice-Archive.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### ledger-office-directory
-- [ ] `challenges/ledger-office-directory/Office-Directory.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/ledger-office-directory/Office-Directory.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### ledger-stock-transfer
-- [ ] `challenges/ledger-stock-transfer/Stock-Transfer.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/ledger-stock-transfer/Stock-Transfer.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### linux-privilege-escalation
-- [ ] `challenges/linux-privilege-escalation/README.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/linux-privilege-escalation/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### network-services
-- [ ] `challenges/network-services/README.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/network-services/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### nibbles
-- [ ] `challenges/nibbles/Nibbles.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/nibbles/Nibbles.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### nibbles-my-image-upload
-- [ ] `challenges/nibbles-my-image-upload/my-image-upload.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/nibbles-my-image-upload/my-image-upload.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### nibbles-sudo-monitor
-- [ ] `challenges/nibbles-sudo-monitor/sudo-monitor.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/nibbles-sudo-monitor/sudo-monitor.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### nocturnal-backup
-- [ ] `challenges/nocturnal-backup/Nocturnal Backup.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/nocturnal-backup/Nocturnal Backup.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### nocturnal-file-access
-- [ ] `challenges/nocturnal-file-access/Nocturnal File Access.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/nocturnal-file-access/Nocturnal File Access.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### nocturnal-ispconfig
-- [ ] `challenges/nocturnal-ispconfig/Nocturnal ISPConfig.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/nocturnal-ispconfig/Nocturnal ISPConfig.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### nocturnal-ssh
-- [ ] `challenges/nocturnal-ssh/Nocturnal SSH.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/nocturnal-ssh/Nocturnal SSH.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### nodeblog-complete
-- [ ] `challenges/nodeblog-complete/Ghost Session.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/nodeblog-complete/Ghost Session.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### nodeblog-nosql
-- [ ] `challenges/nodeblog-nosql/Backstage Pass.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/nodeblog-nosql/Backstage Pass.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### nodeblog-xxe
-- [ ] `challenges/nodeblog-xxe/Paper Trail.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/nodeblog-xxe/Paper Trail.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### oouch-root
-- [ ] `challenges/oouch-root/Oouch Root.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/oouch-root/Oouch Root.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### oouch-user
-- [ ] `challenges/oouch-user/Oouch User.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/oouch-user/Oouch User.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### oouch-web
-- [ ] `challenges/oouch-web/Oouch Web.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/oouch-web/Oouch Web.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### openadmin
-- [ ] `challenges/openadmin/OpenAdmin.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/openadmin/OpenAdmin.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### openadmin-nano-sudo
-- [ ] `challenges/openadmin-nano-sudo/nano-sudo.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/openadmin-nano-sudo/nano-sudo.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### openadmin-ona-xajax-rce
-- [ ] `challenges/openadmin-ona-xajax-rce/ona-xajax-rce.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/openadmin-ona-xajax-rce/ona-xajax-rce.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### outbound-mail
-- [ ] `challenges/outbound-mail/Outbound Mailbox.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/outbound-mail/Outbound Mailbox.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### outbound-root
-- [ ] `challenges/outbound-root/Outbound Root.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/outbound-root/Outbound Root.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### outbound-user
-- [ ] `challenges/outbound-user/Outbound SSH.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/outbound-user/Outbound SSH.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### outbound-web
-- [ ] `challenges/outbound-web/Outbound Webmail.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/outbound-web/Outbound Webmail.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### overgraph-account
-- [ ] `challenges/overgraph-account/Account Registration.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/overgraph-account/Account Registration.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### overgraph-media-processing
-- [ ] `challenges/overgraph-media-processing/Media Processing.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/overgraph-media-processing/Media Processing.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### overgraph-operations-review
-- [ ] `challenges/overgraph-operations-review/Operations Review.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/overgraph-operations-review/Operations Review.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### overgraph-system-integrity
-- [ ] `challenges/overgraph-system-integrity/System Integrity.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/overgraph-system-integrity/System Integrity.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### perfection-linux
-- [ ] `challenges/perfection-linux/From Susan to Root.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/perfection-linux/From Susan to Root.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### perfection-web
-- [ ] `challenges/perfection-web/Weighted Grades.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/perfection-web/Weighted Grades.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### photobomb
-- [ ] `challenges/photobomb/Photobomb.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/photobomb/Photobomb.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### photobomb-image-conversion
-- [ ] `challenges/photobomb-image-conversion/image-conversion.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/photobomb-image-conversion/image-conversion.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### photobomb-path-hijack
-- [ ] `challenges/photobomb-path-hijack/path-hijack.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/photobomb-path-hijack/path-hijack.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### pollution
-- [ ] `challenges/pollution/集成平台事故复盘.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/pollution/集成平台事故复盘.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### pollution-user
-- [ ] `challenges/pollution-user/开发平台值班.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/pollution-user/开发平台值班.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### pollution-web
-- [ ] `challenges/pollution-web/员工权限复核.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/pollution-web/员工权限复核.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### precious
-- [ ] `challenges/precious/Precious.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/precious/Precious.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### previous-docs-access
-- [ ] `challenges/previous-docs-access/Docs.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/previous-docs-access/Docs.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### previous-file-read
-- [ ] `challenges/previous-file-read/Download.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/previous-file-read/Download.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### previous-integrated
-- [ ] `challenges/previous-integrated/Previous.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/previous-integrated/Previous.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### previous-linux-foothold
-- [ ] `challenges/previous-linux-foothold/SSH.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/previous-linux-foothold/SSH.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### previous-linux-root
-- [ ] `challenges/previous-linux-root/Terraform.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/previous-linux-root/Terraform.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### previse-root
-- [ ] `challenges/previse-root/Previse Root.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/previse-root/Previse Root.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### previse-user
-- [ ] `challenges/previse-user/Previse User.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/previse-user/Previse User.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### previse-web
-- [ ] `challenges/previse-web/Previse Web.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/previse-web/Previse Web.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### principal-jwt-auth
-- [ ] `challenges/principal-jwt-auth/AccessReview.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/principal-jwt-auth/AccessReview.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### principal-ssh-ca-root
-- [ ] `challenges/principal-ssh-ca-root/AfterHours.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/principal-ssh-ca-root/AfterHours.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### principal-ssh-foothold
-- [ ] `challenges/principal-ssh-foothold/ServiceWindow.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/principal-ssh-foothold/ServiceWindow.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### race
-- [ ] `challenges/race/Race.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/race/Race.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### race-web
-- [ ] `challenges/race-web/Race Web.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/race-web/Race Web.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### sau-user-foothold
-- [ ] `challenges/sau-user-foothold/Sau User Foothold.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/sau-user-foothold/Sau User Foothold.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### shared
-- [ ] `challenges/shared/Shared.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/shared/Shared.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### shared-cookie
-- [ ] `challenges/shared-cookie/Checkout Cookie Injection.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/shared-cookie/Checkout Cookie Injection.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### shared-ipython
-- [ ] `challenges/shared-ipython/IPython Scheduled Startup.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/shared-ipython/IPython Scheduled Startup.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### shared-redis
-- [ ] `challenges/shared-redis/Redis Lua Sandbox Escape.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/shared-redis/Redis Lua Sandbox Escape.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### shocker
-- [ ] `challenges/shocker/Shocker.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/shocker/Shocker.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### shocker-cgi-shellshock
-- [ ] `challenges/shocker-cgi-shellshock/Uptime Monitor.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/shocker-cgi-shellshock/Uptime Monitor.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### shocker-sudo-perl
-- [ ] `challenges/shocker-sudo-perl/Maintenance Audit.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/shocker-sudo-perl/Maintenance Audit.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### soccer
-- [ ] `challenges/soccer/Soccer.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/soccer/Soccer.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### soulmate
-- [ ] `challenges/soulmate/Soulmate.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/soulmate/Soulmate.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### soulmate-crushftp-admin-access
-- [ ] `challenges/soulmate-crushftp-admin-access/CrushFTP Admin Access.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/soulmate-crushftp-admin-access/CrushFTP Admin Access.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### soulmate-erlang-credentials
-- [ ] `challenges/soulmate-erlang-credentials/Erlang Credentials.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/soulmate-erlang-credentials/Erlang Credentials.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### soulmate-erlang-ssh
-- [ ] `challenges/soulmate-erlang-ssh/Erlang SSH.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/soulmate-erlang-ssh/Erlang SSH.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### soulmate-php-webshell-upload
-- [ ] `challenges/soulmate-php-webshell-upload/PHP Webshell Upload.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/soulmate-php-webshell-upload/PHP Webshell Upload.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### soulmate-ssh-foothold
-- [ ] `challenges/soulmate-ssh-foothold/SSH Foothold.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/soulmate-ssh-foothold/SSH Foothold.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### sql-injection
-- [ ] `challenges/sql-injection/01-credential-gate/README.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
-- [ ] `challenges/sql-injection/02-union-ledger/README.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
-- [ ] `challenges/sql-injection/03-blind-recovery/README.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
-- [ ] `challenges/sql-injection/04-asset-gallery/README.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
-- [ ] `challenges/sql-injection/05-source-trail/README.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
-- [ ] `challenges/sql-injection/06-socket-ledger/README.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
-- [ ] `challenges/sql-injection/07-monitor-console/README.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
-- [ ] `challenges/sql-injection/README.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/sql-injection/01-credential-gate/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [ ] `challenges/sql-injection/02-union-ledger/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [ ] `challenges/sql-injection/03-blind-recovery/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [ ] `challenges/sql-injection/04-asset-gallery/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [ ] `challenges/sql-injection/05-source-trail/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [ ] `challenges/sql-injection/06-socket-ledger/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [ ] `challenges/sql-injection/07-monitor-console/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [ ] `challenges/sql-injection/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### ssrf-internal
-- [ ] `challenges/ssrf-internal/README.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/ssrf-internal/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### strutted-linux
-- [ ] `challenges/strutted-linux/Strutted Linux.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/strutted-linux/Strutted Linux.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### strutted-web
-- [ ] `challenges/strutted-web/Strutted Web.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/strutted-web/Strutted Web.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### titanic-booking
-- [ ] `challenges/titanic-booking/PassengerManifest.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/titanic-booking/PassengerManifest.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### titanic-engineering
-- [ ] `challenges/titanic-engineering/PrivateLedger.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/titanic-engineering/PrivateLedger.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### titanic-linux
-- [ ] `challenges/titanic-linux/LastDeparture.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/titanic-linux/LastDeparture.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### titanic-web
-- [ ] `challenges/titanic-web/DeveloperAccount.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/titanic-web/DeveloperAccount.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### trick-file-disclosure
-- [ ] `challenges/trick-file-disclosure/File Disclosure.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/trick-file-disclosure/File Disclosure.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### trick-marketing-access
-- [ ] `challenges/trick-marketing-access/Marketing Access.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/trick-marketing-access/Marketing Access.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### trick-payroll-records
-- [ ] `challenges/trick-payroll-records/Payroll Records.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/trick-payroll-records/Payroll Records.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### trick-service-recovery
-- [ ] `challenges/trick-service-recovery/Service Recovery.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/trick-service-recovery/Service Recovery.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### underpass
-- [ ] `challenges/underpass/Underpass.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/underpass/Underpass.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### underpass-mosh
-- [ ] `challenges/underpass-mosh/mosh.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/underpass-mosh/mosh.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### underpass-snmp
-- [ ] `challenges/underpass-snmp/snmp.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/underpass-snmp/snmp.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### union
-- [ ] `challenges/union/http-header-firewall.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/union/http-header-firewall.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### union-ssh-credential-reuse
-- [ ] `challenges/union-ssh-credential-reuse/ssh-credential-reuse.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/union-ssh-credential-reuse/ssh-credential-reuse.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### usage
-- [ ] `challenges/usage/Usage.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/usage/Usage.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### usage-7za-listfile
-- [ ] `challenges/usage-7za-listfile/7za-listfile.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/usage-7za-listfile/7za-listfile.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### usage-admin-avatar-upload
-- [ ] `challenges/usage-admin-avatar-upload/admin-avatar-upload.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/usage-admin-avatar-upload/admin-avatar-upload.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### variatype
-- [ ] `challenges/variatype/VariaType.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/variatype/VariaType.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### variatype-web
-- [ ] `challenges/variatype-web/字体交付.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/variatype-web/字体交付.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### wondercms-review
-- [ ] `challenges/wondercms-review/Sea-Glass.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/wondercms-review/Sea-Glass.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### yummy
-- [ ] `challenges/yummy/Yummy.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/yummy/Yummy.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### yummy-web
-- [ ] `challenges/yummy-web/Yummy Web.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/yummy-web/Yummy Web.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### zipping-archive-exposure
-- [ ] `challenges/zipping-archive-exposure/Archive Exposure.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/zipping-archive-exposure/Archive Exposure.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### zipping-broken-query
-- [ ] `challenges/zipping-broken-query/Broken Query.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/zipping-broken-query/Broken Query.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### zipping-file-to-execution
-- [ ] `challenges/zipping-file-to-execution/File to Execution.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [ ] `challenges/zipping-file-to-execution/File to Execution.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 
 ## E2E 总体验收清单
 
@@ -563,7 +563,7 @@
 - Quiz 答案与运行时 Flag 不一致，或玩家按题面无法取得答案。
 - 正文入口不可达、端口错误、域名/hosts 要求与实际服务路由矛盾。
 - Hint 将学员引向错误漏洞或不存在的配置/账户/路径。
-- Challenge 依赖另一题的完成状态，但正文未说明且无法独立起步。
+- Challenge 文案错误要求学员先完成另一题，或把前一阶段的会话/Flag/状态当作题面默认条件；记录为题面与教学引导问题。实际是否能从全新实例完成该题目标，单独由 E2E 验证。
 - 公开 Writeup 的关键利用前提在 Docker 实现中不存在，导致攻击链无法成立。
 - E2E 仅检查内部文件/数据库/Flag，未执行实际利用流程，却被标记为完整 E2E。
 - 真实漏洞被伪造接口或模拟逻辑替代，或 Flag 可绕过预期路径直接读取。
