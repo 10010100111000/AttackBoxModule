@@ -1,0 +1,16 @@
+{
+  "name": "ttp/campushub-php-rp",
+  "description": "TTP University PHP CampusHub OIDC relying party",
+  "type": "project",
+  "require": {
+    "php": ">=8.3",
+    "ext-json": "*",
+    "ext-openssl": "*",
+    "hvatum/oauth2-openid-connect-client": "0.6.0"
+  },
+  "config": {
+    "allow-plugins": {},
+    "optimize-autoloader": true,
+    "sort-packages": true
+  }
+}
