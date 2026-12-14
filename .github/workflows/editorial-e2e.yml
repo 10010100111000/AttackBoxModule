@@ -41,7 +41,7 @@ jobs:
               for name in ("user", "root"):
                   value = flags[name]
                   print("::add-mask::" + value)
-                  output.write(name.upper() + "_FLAG=" + value + "\\n")
+                  output.write(name.upper() + "_FLAG=" + value + "\n")
           print("Loaded immutable Editorial 0.1.0 Flags; values are masked.")
           PY
 
