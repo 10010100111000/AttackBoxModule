@@ -6,20 +6,16 @@
 
 当前 TTP 重建只考察 Web 服务账户的权限范围，不包含原始 HTB GoodGames 后续的 Docker 容器逃逸或宿主机 Root 阶段。当前镜像没有 Root Flag。
 
-## 1. 侦察公开站点
+## 1. 访问公开站点
 
-先扫描目标的 TCP 服务：
+本题的 Web 入口已在 Challenge 中给出，直接访问目标的 HTTP 服务即可，不需要先进行端口扫描。
 
-~~~bash
-$ nmap -sC -sV -p- <TARGET_IP>
-~~~
-
-根据扫描结果确认 HTTP 服务端口。当前 Lab 容器内的 Flask 服务监听 TCP/5000。设置目标变量并将公开站点映射到本机 hosts：
+设置目标变量，并将题目给出的公开站点主机名映射到目标 IP：
 
 ~~~bash
 $ TARGET_IP=<TARGET_IP>
 $ TARGET_PORT=5000
-$ printf '%s goodgames.trytopwn.test\n' "$TARGET_IP" | sudo tee -a /etc/hosts
+$ printf '%s goodgames.trytopwn.test\\n' "$TARGET_IP" | sudo tee -a /etc/hosts
 ~~~
 
 访问公开门户：
@@ -87,36 +83,21 @@ $ hashcat -m 0 admin.hash /usr/share/wordlists/rockyou.txt
 
 这里的口令恢复发生在本地离线环境，不需要对在线登录表单进行大量密码尝试。当前 Lab 将这组管理员凭据复用于独立的管理站点。
 
-## 4. 发现内部管理虚拟主机
+## 4. 从管理员页面发现内部管理站点
 
-现在需要确认同一目标 IP 是否根据 HTTP Host 请求头提供不同站点。对公开域名进行虚拟主机枚举，将目标 IP 作为连接地址，并改变请求中的 Host 值。
+成功登录公开门户的管理员账户后，打开账户页面。页面右上角会显示一个设置/齿轮入口，链接指向独立的内部管理站点。
 
-例如，准备一个常见的管理主机名候选列表：
+检查该链接的目标主机名：
 
 ~~~bash
-$ cat > vhosts.txt <<'EOF'
-www
-admin
-internal
-internal-admin
-internal-administration
-management
-EOF
+$ curl -sS -b main-cookies.txt "$BASE_URL/account" | grep -Eo 'href="http://internal-administration.goodgames.trytopwn.test/login"'
+href="http://internal-administration.goodgames.trytopwn.test/login"
 ~~~
 
-使用 ffuf 检查不同 Host 值下的登录页面响应：
+这一步是通过已认证管理员页面中的真实导航链接发现内部站点，不需要对 HTTP Host Header 进行字典枚举。记录主机名，并在攻击端将其映射到目标 IP：
 
 ~~~bash
-$ ffuf -w vhosts.txt \
-  -u "http://$TARGET_IP:$TARGET_PORT/login" \
-  -H "Host: FUZZ.goodgames.trytopwn.test" \
-  -mc 200
-~~~
-
-与公开站点的登录路由不同，内部管理主机返回 Volt 管理界面的登录页。确认主机名后，将它加入本机 hosts：
-
-~~~bash
-$ printf '%s internal-administration.goodgames.trytopwn.test\n' "$TARGET_IP" | sudo tee -a /etc/hosts
+$ printf '%s internal-administration.goodgames.trytopwn.test\\n' "$TARGET_IP" | sudo tee -a /etc/hosts
 $ ADMIN_URL="http://internal-administration.goodgames.trytopwn.test:$TARGET_PORT"
 $ curl -i "$ADMIN_URL/login"
 ~~~
