@@ -12,7 +12,7 @@ lab: strutted
 
 Strutted is a small image-hosting service used by a design team to exchange product previews. You have been asked to assess the public service and determine whether its application access is properly separated from the host account.
 
-**Access:** HTTP on TCP port 80.
+**Access:** `http://<TARGET_IP>:80/`.
 
 ~~~quiz
 title: 取得 Strutted Web 服务账户的 Flag
