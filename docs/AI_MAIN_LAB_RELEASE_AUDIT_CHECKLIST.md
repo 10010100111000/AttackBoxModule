@@ -105,7 +105,7 @@
 - [ ] `strutted` — `labs/strutted/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `titanic` — `labs/titanic/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `trick` — `labs/trick/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [ ] `underpass` — `labs/underpass/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [!] `underpass` — SNMP/SSH/Mosh 分阶段 Flag 测试存在，但缺初始 SNMP→daloRADIUS→凭据→SSH→Mosh Root 完整玩家链；Root Challenge 原先依赖上一题，已在本分支修复独立起步正文，完整 E2E 仍阻断上线。
 - [ ] `union` — `labs/union/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `usage` — `labs/usage/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `validation` — `labs/validation/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -614,6 +614,20 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - E2E：目前没有正向 Strapi reset → plugin-install RCE → SSH key/foothold → Laravel CVE-2021-3129 → Root Flag 的玩家侧完整 E2E。CI 预置 SSH key、直接读 Flag 文件和正常 Ignition solution 写入均不能替代真实漏洞链。
 - 修复提交：Stage One `a7a108d20853e993805068aa46fa9778e1c1c418`；Stage Two `9a0ec3fcd16cbce881ff69ce1ebfd36af8d138ed`。
 - 判定：Challenge 正文 / 入口 FIXED；Lab 上线判定 BLOCK，直到完整真实攻击链 E2E 通过。
+
+
+## Underpass 审查记录（2026-12-14）
+
+- Lab / Challenge：`underpass`；综合题、SNMP 专项、Mosh Root 专项。
+- 审查基线：`edd5a635170ee57c98651cf8a2e069b27396d355`。
+- 公开资料：HTB 官方机器说明 https://www.hackthebox.com/machines/underpass；k41r0s3 walkthrough https://k41r0s3.github.io/Hack-The-Box/Write-ups/UnderPass/；Niklas Heringer https://niklas-heringer.com/penetration-testing/breaking-htb-underpass/。
+- 公开利用路径：UDP SNMP 161（community `public`）→ SNMP 信息和 Web 服务发现 → 原生 daloRADIUS operator 管理入口 → 发现 svcMosh RADIUS 记录/恢复凭据 → SSH svcMosh → sudo NOPASSWD `/usr/bin/mosh-server` → 真实 Mosh UDP/PTY root 会话 → Root Flag。
+- 实现证据：`labs/underpass/Dockerfile` 包含真实上游 daloRADIUS 2.2 beta、MariaDB、snmpd、OpenSSH、Mosh；`config/snmpd.conf` 开放 UDP 161 public；`sudoers` 授权真实 mosh-server；README 明确无 FreeRADIUS NAS daemon。
+- Challenge：综合题和 SNMP 专项都从初始枚举起步；Mosh Root 专项原先要求“以前一阶段取得的普通用户访问权限”为前置。已在本分支改为从全新靶机初始网络入口开始，自行完成普通账户访问后再提权。
+- Quiz / Hint：User Flag、Root Flag 与 release Manifest 需在当前 HEAD 做同步复验；SNMP Hint 指向 UDP 信息发现，Mosh Hint 指向 sudo 授权程序，方向与原题路径一致。
+- E2E：`.github/workflows/underpass-e2e.yml` 对 operator CRUD 使用原生 HTTP；Flag 阶段脚本分别从已知 SSH foothold 验证 User 和 Root，不执行 SNMP 枚举、daloRADIUS 凭据恢复的完整初始链。当前 README 也明确完整 SNMP-to-credential discovery 未测试。因此不能标记完整玩家链通过。
+- 修复提交：`4bc09e3d1e0ea32ef04250ee3d3097a8761c538e`。
+- 判定：Root Challenge 正文 FIXED；完整链 E2E BLOCK，补齐后方可上线。
 
 ## 完成条件
 
