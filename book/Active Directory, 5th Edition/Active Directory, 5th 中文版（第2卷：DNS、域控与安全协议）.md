@@ -2475,14 +2475,14 @@ Windows 的 RC4 默认行为在 2026 年进一步收紧。需要区分几个时�
 
 因此，在当前 Windows 环境中，不能再把“域控制器默认会回退到 RC4”当成普遍假设。实际行为取决于域控制器安装的更新、账户密钥和明确配置。迁移前应审计用户、计算机、服务账户和非 Windows 集成，识别仍然请求或签发 RC4 票据的路径，再更新账户密钥和服务配置。
 
-Kerberos 审计事件 4768（TGT 请求）和 4769（服务票据请求）可帮助识别使用的加密类型。分析时应区分票据加密类型与会话密钥加密类型，并结合事件中的账户、服务名称及客户端信息定位依赖关系。CVE-2026-20833 更新还新增了 System 日志中的 KDCSVC Event ID 201–209；其中 Event 205 用于指出显式 `DefaultDomainSupportedEncTypes` 配置启用了非 AES-SHA1 加密类型（例如 RC4）。排查时应结合域控制器当前安装的更新阶段，判断请求处于审计还是强制执行状态。需要注意，这些 KDCSVC 审计事件只会在 KDC 无法签发 AES-SHA1 服务票据或会话密钥的特定条件下产生；没有出现审计事件，并不能证明所有非 Windows 设备和第三方服务都能顺利完成 AES 互操作。对这类系统仍应在强制执行前进行实际兼容性测试。
+Kerberos 审计事件 4768（TGT 请求）和 4769（服务票据请求）可帮助识别使用的加密类型。分析时应区分票据加密类型与会话密钥加密类型，并结合事件中的账户、服务名称及客户端信息定位依赖关系。CVE-2026-20833 更新还新增了 System 日志中的 KDCSVC Event ID 201–209；其中 Event 205 用于指出显式 `DefaultDomainSupportedEncTypes` 配置启用了非 AES-SHA1 加密类型（例如 RC4）。排查时应结合域控制器当前安装的更新阶段，判断请求处于审计还是强制执行状态。需要区分请求类事件与配置类事件：Event 201–204、206–209 主要反映具体请求中的客户端或服务加密能力、可用密钥及 KDC 配置组合；Event 205 则是例外，当 `DefaultDomainSupportedEncTypes` 被显式配置为包含 AES-SHA1 以外的加密类型时，KDC 服务启动时就会记录警告。Event 205 不会转为强制执行错误。对请求类事件而言，没有出现审计事件也不能证明所有非 Windows 设备和第三方服务都能顺利完成 AES 互操作，因为审计信号只覆盖特定的票据签发失败条件。对这类系统仍应在强制执行前进行实际兼容性测试。
 
 还要区分两个经常被混为一谈的配置项：
 
 - `msDS-SupportedEncryptionTypes` 是账户对象上的属性，表示该账户声明支持的加密类型；它不是实际密钥。
 - `DefaultDomainSupportedEncTypes` 是 KDC 侧的默认配置，用于处理没有显式设置账户加密类型的情况。它不是 `msDS-SupportedEncryptionTypes`，也不是客户端的 `SupportedEncryptionTypes` 策略。
 
-2026 年 4 月 14 日起，受影响 KDC 对未显式设置账户加密类型的默认支持值调整为 AES-SHA1（`0x18`）；2026 年 7 月更新进入最终强制阶段。不要为了让旧服务继续工作而全域恢复 RC4 默认值；如确有兼容需求，应先识别依赖，再按 Microsoft 指南仅对必要账户显式配置 `msDS-SupportedEncryptionTypes`。Windows Server 2025 和 Windows 11 24H2 不再读取旧注册表值 `REG_DWORD SupportedEncryptionTypes`（`HKLM\SYSTEM\CurrentControlSet\Control\Lsa\Kerberos\Parameters`）；应使用组策略“[Network security: Configure encryption types allowed for Kerberos](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/network-security-configure-encryption-types-allowed-for-kerberos)”。这一策略配置与账户属性 `msDS-SupportedEncryptionTypes`、KDC 默认值 `DefaultDomainSupportedEncTypes` 属于不同层次，不能互相替代。
+2026 年 4 月 14 日起，受影响 KDC 对未显式设置账户加密类型的默认支持值调整为 AES-SHA1（`0x18`）；2026 年 7 月更新进入最终强制阶段。不要为了让旧服务继续工作而全域恢复 RC4 默认值；如确有兼容需求，应先识别依赖，再按 Microsoft 指南仅对必要账户显式配置 `msDS-SupportedEncryptionTypes`。Windows Server 2025 不再读取旧注册表值 `REG_DWORD SupportedEncryptionTypes`（`HKLM\SYSTEM\CurrentControlSet\Control\Lsa\Kerberos\Parameters`）；应使用组策略“[Network security: Configure encryption types allowed for Kerberos](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/network-security-configure-encryption-types-allowed-for-kerberos)”。这一策略配置与账户属性 `msDS-SupportedEncryptionTypes`、KDC 默认值 `DefaultDomainSupportedEncTypes` 属于不同层次，不能互相替代。
 
 参考：[MS-KILE：Encryption Types](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/fc59342d-e93c-498c-b030-53bbd6da9a11)、[MS-PAC：Generation of PAC Signatures](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/e64cd395-0177-48cc-9b8f-57b5f55c5afa)、[Extended KDC Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/9cf6f6ad-6b76-44b3-aefa-901aa1ff5a08)、[Server Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/a194aa34-81bd-46a0-a931-2e05b87d1098)、[KDC Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/3122bf00-ea87-4c3f-92a0-91c0a99f5eec)、[Microsoft：Detect and Remediate RC4 Usage](https://learn.microsoft.com/en-us/windows-server/security/kerberos/detect-remediate-rc4-kerberos)、[Kerberos KDC Configuration Keys](https://learn.microsoft.com/en-us/troubleshoot/windows-server/windows-security/kerberos-protocol-registry-kdc-configuration-keys)、[Windows Message Center：July 2026 RC4 Enforcement](https://learn.microsoft.com/en-us/windows/release-health/windows-message-center)、[KB5073381：CVE-2026-20833 Kerberos RC4 KDC 使用变更](https://support.microsoft.com/en-us/servicing/os/windows/2025/11/how-to-manage-kerberos-kdc-usage-of-rc4-for-service-account-ticket-issuance-changes-related-to-cve-2)、[Windows Server 2025：What's new](https://learn.microsoft.com/en-us/windows-server/get-started/whats-new-windows-server-2025)。
 
@@ -3123,7 +3123,7 @@ $params = @{
 New-ADServiceAccount @params
 ~~~
 
-随后，将允许使用该 dMSA 的计算机账户加入其主机成员资格策略，并将独立 dMSA 的状态属性设为 `3`：
+随后，将允许使用该 dMSA 的计算机账户加入其主机成员资格策略，并将独立 dMSA 的 `msDS-DelegatedMSAState` 状态属性设为 `3`。注意：`3` 是独立创建 dMSA 时使用的状态值；服务账户迁移流程会将状态设为 `1`（迁移开始），完成后设为 `2`（迁移完成）：
 
 ~~~powershell
 Set-ADServiceAccount -Identity "svc.CohoWebsite" -PrincipalsAllowedToRetrieveManagedPassword "WEB01$"
@@ -3149,7 +3149,7 @@ Start-ADServiceAccountMigration @params
 
 迁移开始后，原服务账户在后续登录和票据更新过程中会帮助 dMSA 识别实际运行服务的机器身份，并将这些机器身份加入 dMSA 的成员资格数据。若服务账户在多台服务器上使用，应按 Microsoft 指南为所有相关主机启用 dMSA 支持；迁移完成后，还需要检查并按实际部署更新 `PrincipalsAllowedToRetrieveManagedPassword`。
 
-迁移过程不能只根据命令是否成功返回来判断是否可以完成。修改服务账户安全描述符（Security Descriptor，SD）后，至少应等待两个票据生命周期（约 14 天）；Microsoft 建议让服务保持在迁移开始状态四个票据生命周期（约 28 天）。如果域控制器分区、目录复制中断，或站点间复制延迟超过默认的 TGT 刷新间隔（10 小时），应推迟完成迁移，避免机器成员资格信息在复制期间丢失。这里的 10 小时指迁移期间服务账户刷新 TGT 的默认间隔，不是 Kerberos Policy 中 TGT 的最长续订期限（默认 7 天）。
+迁移过程不能只根据命令是否成功返回来判断是否可以完成。修改服务账户安全描述符（Security Descriptor，SD）后，至少应等待两个票据生命周期（约 14 天）；Microsoft 建议让服务保持在迁移开始状态四个票据生命周期（约 28 天）。如果域控制器分区、目录复制中断，或站点间复制延迟超过服务账户 TGT 的默认续订间隔（10 小时），应推迟完成迁移，避免机器成员资格信息在复制期间丢失。这里的 10 小时是 dMSA 迁移期间服务账户刷新 TGT 的默认续订间隔，不是 Kerberos Policy 中 TGT 的最长续订期限（默认 7 天）。
 
 确认所有主机都已完成迁移准备并且目录复制稳定后，运行：
 
@@ -3171,7 +3171,7 @@ Complete-ADServiceAccountMigration @params
 
 dMSA 的设备身份绑定可以与 Credential Guard 的机器身份保护能力结合，但这两者不是同一个功能。Microsoft 当前文档仍注明：从 2025 年 4 月安全更新 KB5055523 开始，Credential Guard protected machine accounts 功能在 Windows Server 2025 和 Windows 11 24H2 中暂时禁用，原因是 Kerberos 机器密码轮换问题。因此，不应把这一可选增强功能描述为所有 Windows Server 2025 环境中默认可用；这也不等于 Windows Credential Guard 整体被禁用，更不代表 dMSA 本身不可用。
 
-Windows 11 26H1 通过 Machine Identity Isolation（MII）策略控制机器账户隔离。2026 年 9 月的 KB5124012 开始使系统遵循已有或由策略配置的 MII 强制模式；该功能仅支持连接到 Windows Server 2025 域功能级别（DFL）或更高环境的设备。KB5124012 引入的部分域信任通道问题已由 2026 年 10 月发布的后续更新修复。不要据此推断 Windows Server 2025 和 Windows 11 24H2 中因 KB5055523 暂时禁用的功能已在所有版本中自动恢复；部署前应核对操作系统版本、累积更新和域功能级别。参见 [Microsoft：September 8, 2026—KB5124012](https://support.microsoft.com/en-us/servicing/os/windows-11/2026/09/kb5124012-windows-11-26h1-security-update)。
+Windows 11 26H1 通过 Machine Identity Isolation（MII）策略控制机器账户隔离。2026 年 9 月的 KB5124012 开始使系统遵循已有或由策略配置的 MII 强制模式；该更新本身不会直接启用强制执行。MII 仅支持连接到 Windows Server 2025 域功能级别（DFL）或更高环境的设备。KB5124012 引入的部分域信任通道问题已由 2026 年 10 月 7 日发布的 KB5124010 修复；该更新在 Microsoft 改进功能期间暂时阻止 MII 强制执行。不要据此推断 Windows Server 2025 和 Windows 11 24H2 中因 KB5055523 暂时禁用的功能已在所有版本中自动恢复；部署前应核对操作系统版本、累积更新和域功能级别。参见 [Microsoft：September 8, 2026—KB5124012](https://support.microsoft.com/en-us/servicing/os/windows-11/2026/09/kb5124012-windows-11-26h1-security-update)。
 
 参考：[Delegated Managed Service Accounts overview](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-overview)、[Setting up delegated Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-set-up-dmsa)、[Delegated Managed Service Accounts FAQ](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-faq)、[Credential Guard protected machine accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/credential-guard-protected-machine-accounts)。
 
