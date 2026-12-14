@@ -15,13 +15,7 @@ lab: guardian
 
 Guardian University 的学生门户提供课程、作业、成绩和站内通信。教职工审阅、学校管理和内部维护流程也依赖同一套环境中的账户与服务。
 
-请使用提供的普通账户探索校园门户及相关校内服务，并完成下列任务。
-
-**访问方式：** HTTP/80 与 SSH/22。将以下主机名解析到靶机 IP：
-
-- `guardian.trytopwn.test`
-- `portal.guardian.trytopwn.test`
-- `gitea.guardian.trytopwn.test`
+请从分配的靶机初始状态开始，自行侦察对外服务与校园业务入口，识别不同角色使用的应用及其信任关系，再完成下列任务。题面不预先提供域名、端口清单、SSH 服务信息或内部主机名。
 
 ~~~quiz
 title: University Record 01
