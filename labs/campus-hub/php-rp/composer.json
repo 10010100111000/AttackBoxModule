@@ -12,5 +12,6 @@
     "allow-plugins": {},
     "optimize-autoloader": true,
     "sort-packages": true
-  }
+  },
+  "license": "UNLICENSED"
 }
