@@ -8,7 +8,7 @@ level: medium
 lab: principal
 ---
 
-The Principal employee portal contains information about the people and services that keep the platform running. Continue from the earlier assessment and determine whether the information available to you is sufficient to access the deployment host.
+The Principal employee portal contains information about the people and services that keep the platform running. Start from the assigned target's initial state, independently discover the public application and exposed services, and determine whether the information available through the normal employee workflows is sufficient to access the deployment host. The Challenge does not provide hostnames, port inventory or SSH details.
 
 ~~~quiz
 title: Principal User Flag
