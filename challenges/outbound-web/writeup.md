@@ -10,11 +10,7 @@ Outbound 是一台 Linux 靶机。原题对玩家开放 HTTP/80 与 SSH/22，Web
 tyler / LhKL1o9Nm3X2
 ```
 
-这组凭据只用于登录 Webmail，不能直接用于 SSH。先扫描目标：
-
-```bash
-nmap -sC -sV -p22,80 TARGET_IP
-```
+这组凭据只用于登录 Webmail，不能直接用于 SSH。本题的 HTTP 入口已在 Challenge 中给出，直接访问即可，不需要先扫描端口。
 
 将目标地址映射到本 Lab 使用的主机名：
 
