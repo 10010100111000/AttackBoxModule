@@ -8,17 +8,7 @@ level: medium
 lab: delivery
 ---
 
-你已取得 Delivery 主机上的普通用户访问权限。继续检查本地应用配置、身份数据与系统账户之间的关系，完成最后的权限边界验证。
-
-**访问入口：** `http://delivery.trytopwn.test/`
-
-在 AttackBox 的 hosts 文件中添加目标映射：
-
-```text
-TARGET_IP delivery.trytopwn.test helpdesk.delivery.trytopwn.test
-```
-
-SSH 服务位于 TCP 22。
+请从分配的靶机初始状态开始，自行侦察并完成 Delivery 邮件协作应用、普通 Linux 用户和系统管理员三个阶段的完整评估。继续检查本地应用配置、身份数据与系统账户之间的关系，完成最后的权限边界验证。题面不预先提供域名、端口清单、SSH 服务信息或内部主机名。
 
 ~~~quiz
 title: 获取系统管理员的 Flag
