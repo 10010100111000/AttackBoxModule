@@ -1506,7 +1506,7 @@ RODC 利用 DNS 协议已有的功能，将客户端引导到能够执行动态 
 
 > **注意**：如果某条记录的复制请求已经在队列中，RODC 就不会为该记录重复排队。
 
-默认情况下，RODC 每隔五分钟处理一次复制队列，每次最多尝试复制 100 条记录。队列中的记录必须至少等待 30 秒才会被处理；如果记录加入队列的时间不足 30 秒，就会被跳过，并留待下一个周期处理。默认队列上限为 300 条记录。达到上限后，RODC 不再接受新的条目，直到队列深度降到 300 以下。
+默认情况下，DNS 服务的 `MaximumRodcRsoAttemptsPerCycle` 为 100，限制每个五分钟运行区间内最多尝试的单对象复制操作数；这不等于队列只在每五分钟时才处理一次。队列条目还受 `DsRemoteReplicationDelay` 的最小等待时间约束（默认 30 秒），实际处理时机取决于 DNS 服务轮询、队列状态和延迟设置。默认队列上限为 300 条记录；达到上限后，RODC 不再接受新的条目，直到队列深度降到上限以下。
 
 > **警告**：`DsPollingInterval` 不仅控制 DNS 复制队列的处理频率，还控制其他活动，例如 DNS 服务查询 Active Directory 以获取 AD 集成 DNS 区域的变更。因此，修改该值时必须谨慎。
 
@@ -1520,21 +1520,21 @@ HKLM\System\CurrentControlSet\Services\DNS\Parameters
 
 表 9-3. RODC DNS 注册表设置
 
-| 注册表值 | 说明 | 单位 | 默认值 | 最小值 | 最大值 |
-| --- | --- | --- | --- | --- | --- |
-| `DsPollingInterval` | 控制轮询线程查询 Active Directory 中 AD 集成 DNS 配置的频率。 | 秒 | `180` | `30` | `3600` |
-| `EnableRsoForRodc` | 控制是否启用特殊的 DNS 记录复制行为。 | 布尔值 | `TRUE` | `FALSE` | `TRUE` |
-| `MaximumRodcRsoQueueLength` | `0` | `1000000` | `300` | RSO 队列最大长度；`0` 表示不设置队列长度上限。 |
-| `MaximumRodcRsoAttemptsPerCycle` | `0` | `1000000` | `100` | 每个五分钟运行区间内最多尝试的单对象复制操作数；`0` 表示不设置尝试次数上限。 |
+| 注册表值 | 说明 | 单位 | 默认值 | 规范范围 |
+| --- | --- | --- | --- | --- |
+| `DsPollingInterval` | 控制 DNS 服务轮询 Active Directory 中 AD 集成 DNS 配置的频率。 | 秒 | `180` | `30–3600` |
+| `EnableRsoForRodc` | 控制 DNS 服务是否在常规目录复制前尝试复制更新的 DNS 对象。 | 布尔值 | `TRUE` | `FALSE` / `TRUE` |
+| `MaximumRodcRsoQueueLength` | RSO 队列允许包含的最大条目数；`0` 表示不限制队列长度。 | 条目 | `300` | `0–1000000` |
+| `MaximumRodcRsoAttemptsPerCycle` | 每个五分钟运行区间内最多尝试的单对象复制操作数；`0` 表示不限制尝试次数。 | 条目 | `100` | `0–1000000` |
+| `DsRemoteReplicationDelay` | DNS 记录进入复制队列后，至少需要等待多长时间才会被处理。 | 秒 | `30` | `5–3600` |
 
-需要区分两个时间参数：`DsPollingInterval` 控制 DNS 服务轮询 AD 集成区域和相关状态的频率；`MaximumRodcRsoAttemptsPerCycle` 则按五分钟运行区间限制 RSO 尝试次数。二者不是同一个周期。`MaximumRodcRsoQueueLength=0` 表示不设置队列长度上限，`MaximumRodcRsoAttemptsPerCycle=0` 表示不设置五分钟区间内的尝试次数上限；这两个值虽被协议规范允许，但会取消相应保护限制，不应在没有容量评估时随意设置。参见 [MS-DNSP：DNS Server RODC RSO settings](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dnsp/8903e50a-9183-4a7d-9640-53f6f5a91481)。
-| `DsRemoteReplicationDelay` | 指定 DNS 记录进入复制队列后，至少需要等待多长时间才会被处理。 | 秒 | `30` | `5` | `3600` |
+需要区分两个时间参数：`DsPollingInterval` 控制 DNS 服务轮询 AD 集成区域和相关状态的频率；`MaximumRodcRsoAttemptsPerCycle` 则按五分钟运行区间限制 RSO 尝试次数。二者不是同一个周期。MS-DNSP 规范允许将 `MaximumRodcRsoQueueLength` 或 `MaximumRodcRsoAttemptsPerCycle` 设为 `0`，分别表示不限制队列长度或尝试次数；这会取消相应保护限制，不应在没有容量评估时随意设置。需要注意，较早的 `DnsServerSetting` WMI 提供程序文档将 `MaximumRodcRsoAttemptsPerCycle` 的最小值列为 `1`，而当前 MS-DNSP 规范明确允许 `0`；若要设置该特殊值，应先在目标 Windows Server 版本上验证 DNS Server 管理提供程序是否接受。参见 [MS-DNSP：DNS Server Integer Properties](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dnsp/8903e50a-9183-4a7d-9640-53f6f5a91481) 和 [DnsServerSetting class](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/dnsserverpsprov/dnsserversetting)。
 
 > **警告**：`MaximumRodcRsoAttemptsPerCycle` 的一个重要用途，是限制攻击者通过一次性向可写域控制器发送大量复制请求而实施拒绝服务（Denial-of-Service，DoS）攻击的可能性。如果增大该值，应当测量其对域控制器负载的影响。
 
-l=>"旧版 Windows Server DNS 资料记录了队列达到上限时可能出现事件 ID 4400。该事件编号及其 24 小时记录节流行为属于旧版产品资料中的实现细节；当前 MS-DNSP 协议规范定义了队列和尝试次数限制，但不保证所有 Windows Server 版本都以相同事件编号或频率报告。排障时应核对目标服务器实际 DNS Server 事件提供程序和事件正文。"
+> **注意**：旧版 Windows Server DNS 资料记录了队列达到上限时可能出现事件 ID 4400，并称该事件默认每 24 小时记录一次；DNS Server 服务重新启动后，若队列再次达到上限，可能立即重新记录。事件编号和节流行为属于版本相关的产品实现细节，不能假定所有受支持版本都完全相同。排障时应核对目标服务器实际 DNS Server 事件提供程序和事件正文。
 
-队列处理并使深度降到上限以下之前，新的复制请求不会加入队列。如果频繁出现这种情况，可以考虑调整 `MaximumRodcRsoQueueLength`，提高队列允许的最大条目数。
+队列深度降到配置上限以下之前，新的复制请求不会加入队列。如果频繁出现这种情况，可以考虑调整 `MaximumRodcRsoQueueLength`，但应先确认队列积压是否源于 WAN 可达性、源 DNS 服务器负载或单对象复制失败，而不是单纯提高上限。
 
 > **注意**：该事件日志默认每 24 小时记录一次。如果 DNS Server 服务重新启动，则在错误情况再次出现后，会立即记录事件。
 
@@ -1562,18 +1562,19 @@ RODC 的时间服务涉及两个方向：RODC 自身作为客户端选择上游�
 
 当前 Windows Time Service 文档将 `ChainEntryTimeout` 的默认值列为 16 秒；较早版本资料中出现过 4 秒的默认值。部署时应以目标 Windows Server 版本的实际配置为准。任何给定客户端（由客户端 IP 地址定义）在任何给定时间最多可在链接表中拥有 4 个条目。默认情况下,链接表总共最多可包含 128 个条目。如果超出上述任一上限,新请求将被直接丢弃,直到链接表有额外空间为止。
 
-每次向链接表中添加新条目时,RODC 都会检查链接表并确定是否应删除任何条目。如果已使用的条目数超过最大条目数的 75%(默认情况下为 96 个条目),RODC 将检查链接表中是否存在过期条目。任何早于最长生存时间的条目都将被删除。
+RODC 在处理新的请求或响应时，可以移除已经超过 `ChainEntryTimeout` 的过期条目。当前 Microsoft 文档没有把“使用量超过 75% 时执行清理”列为跨版本保证，因此不应将 75% 或 96 条记录写成所有 Windows Server 版本都固定采用的清理阈值。
 
 所有这些默认值均可通过多个注册表设置进行配置,如表 9-4所示。这些注册表设置位于 `HKLM\System\CurrentControlSet\Services\W32Time\TimeProviders\NtpServer` 下。
 
 表 9-4. 链接表配置设置
 
-| 注册表值              | 描述                                                         | 单位   | 默认值 | 最小值              | 最大值                 |
-| --------------------- | ------------------------------------------------------------ | ------ | ------ | ------------------- | ---------------------- |
-| `ChainDisable`        | 控制是否禁用 RODC 对客户端时间请求的链接。当前 Microsoft 文档定义 `0` 为禁用、`1` 为启用。 | 布尔值 | `0`    | `0`（禁用）         | `1`（启用）             |
-| `ChainEntryTimeout`   | 控制链接表中条目的最长生存时间。                             | 秒     | `16`   | `4`                 | `16`                   |
-| `ChainMaxEntries`     | 控制链接表中的最大条目数。                                   | 条目   | `128`  | `128`               | `1024`                 |
-| `ChainMaxHostEntries` | 指定任何给定主机可在链接表中拥有的条目数。                   | 条目   | `4`    | `4`                 | `16`                   |
+| 注册表值 | 描述 | 单位 | 默认值 |
+| --- | --- | --- | --- |
+| `ChainDisable` | 控制是否禁用 RODC 对客户端时间请求的链接。`0` 表示禁用，`1` 表示启用。 | 布尔值 | `0` |
+| `ChainEntryTimeout` | 控制链接表中条目的最长生存时间。过期条目可在下一次处理请求或响应时移除。 | 秒 | `16` |
+| `ChainMaxEntries` | 控制链接表中的最大条目数。 | 条目 | `128` |
+| `ChainMaxHostEntries` | 指定任何给定主机可在链接表中拥有的条目数。 | 条目 | `4` |
+| `ChainLoggingRate` | 控制将成功和失败的链接尝试写入系统事件日志的时间间隔。 | 分钟 | `30` |
 
 > **警告**：控制链接表大小的目的是确保链接表不会耗尽只读域控制器( Read-Only Domain Controller ,RODC )上的内存资源。如果增加 `ChainMaxEntries` 的值,请将此警告纳入考量。
 
