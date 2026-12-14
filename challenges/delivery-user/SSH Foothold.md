@@ -7,7 +7,7 @@ level: medium
 lab: delivery
 ---
 
-Delivery 的运维人员需要通过 SSH 维护邮件投递服务。你已经了解客户支持系统与内部团队之间的联系，请继续调查主机公开的服务和运维线索，取得普通 Linux 用户的访问权限。
+请从全新靶机实例开始，不依赖其他 Challenge 的会话、Flag 或已取得的主机权限。先从客户支持系统与内部团队的邮件身份验证流程开始，发现内部协作线索，再通过公开 SSH 服务取得普通 Linux 用户访问权限。
 
 **访问入口：** `http://delivery.trytopwn.test/`
 
@@ -18,15 +18,6 @@ TARGET_IP delivery.trytopwn.test helpdesk.delivery.trytopwn.test
 ```
 
 SSH 服务位于 TCP 22。
-
-~~~quiz
-title: 获取运维账户的 Flag
-kind: flag
-prompt: |
-  提交普通 Linux 运维账户主目录中的完整 Flag。
-answer: "TTP{m5h7g3k2v6q7d4ra}"
-match: trim
-~~~
 
 ~~~quiz
 title: 获取普通用户的 Flag
