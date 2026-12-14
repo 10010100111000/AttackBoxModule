@@ -9,12 +9,7 @@ level: easy
 lab: outbound
 ---
 
-你已经取得 Outbound 主机上的普通用户访问权限。现在需要完成主机权限审查，判断系统维护工具与高权限操作之间的边界是否可靠，并取得最终系统访问证明。
-
-**访问入口：** `http://mail.outbound.test/`
-**SSH：** `mail.outbound.test:22`
-
-请将靶机 IP 映射到 `mail.outbound.test`。
+Outbound 的邮件服务、主机账户与系统监控工具共同构成一条完整的安全评估路径。请从分配的靶机初始状态开始，自行侦察服务和业务入口，完成 Webmail、普通用户与系统管理员三个阶段的审查。题面不预先提供域名、端口清单、SSH 服务信息或账户凭据。
 
 ~~~quiz
 title: 获取邮件服务的内部审计 Flag
