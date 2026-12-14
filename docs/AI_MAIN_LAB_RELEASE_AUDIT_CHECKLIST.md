@@ -64,7 +64,7 @@
 - [~] `down` — 已补五份 Challenge 的 HTTP IP:80 入口，并将 Credential Recovery/Privilege Audit 改为从全新实例独立开始；真实 curl file://、netcat 参数注入、PSWM、SSH、sudo 完整 E2E 已存在，待当前分支 CI 复验。
 - [ ] `editorial` — `labs/editorial/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `environment` — `labs/environment/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [~] `era` — 六份 Challenge 的 IP:80 入口与 Root 独立起步已修复；当前分支 Run #49241450645 的正常业务、五枚 Flag 分段验收、SSH2 preview 与 root cron 测试通过，但仍没有从全新实例连续完成备份 IDOR→凭据发现→FTP/SSH2→Root 的完整玩家链。
+- [~] `era` — 六份 Challenge 的 IP:80 入口与阶段目标已复核；本轮按公开 Writeup 和实际 PHP/FTP/SSH2/cron 实现细化五枚 Flag Quiz 的 Hint（归档 IDOR、账户恢复、FTP 部署资料、SSH2 预览、签名校验）。Run #49260001201、#49260007469、#49260019036、#49260029844、#49260039452、#49260045988 的分段/业务/Root 漏洞 smoke 均通过；仍缺从全新实例连续完成备份 IDOR→密码恢复→FTP→SSH2 User→签名监控 Root 的玩家侧 E2E，不能判定完整链通过。
 - [~] `expressway` — 已对照 0xdf 原始 Writeup；User/Root 均从目标 IP 独立起步，Root 只提交 Root Flag，去除不必要 hosts 前置；完整 IKE→SSH→sudo 两条 Root 路径 E2E 历史通过，当前 Challenge 变更待共享 CI 复验。
 - [ ] `facts` — `labs/facts/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `forge` — `labs/forge/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -75,12 +75,12 @@
 - [ ] `guardian` — `labs/guardian/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `hacknet` — `labs/hacknet/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `health` — `labs/health/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [~] `horizontall` — 已新增从公开 IP:80 到 Strapi reset/RCE、SSH User、SSH 隧道和 Laravel Ignition PHAR Root 的连续玩家 E2E，并使用第二个全新靶机实例；首次 CI 发现 Root Challenge 已移除 User Flag 后，生成器仍期待两枚答案，已修正为 Root-only，Run #49242534793 正在复验。
+- [~] `horizontall` — 已新增公开 IP:80→Strapi reset/RCE→SSH User→SSH 隧道→Laravel Ignition Root 连续玩家 E2E。复核发现 Challenge 已按 Root-only 映射，但 `challenge_copy_check.py` 仍错误要求 Root Challenge 同时提交 User Flag；已修正检查器，且删除题面中提前披露具体后端产品名称。Run #49259881189 已通过 Challenge copy/multi-Flag mapping 检查，完整运行仍在进行，尚未据此宣称完整 E2E 通过。
 - [ ] `htb-headless` — `labs/htb-headless/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `imagery` — `labs/imagery/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `inject` — `labs/inject/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `intense` — `labs/intense/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [~] `ledger` — 三道 Challenge 的正文/Quiz/Flag 与实现相符，HTTP TCP/8000 入口正确；新卖家独立 E2E 首次运行发现库存题选择了较旧 invoice ID，已改为选择最新 ID，Run #49242546982 正在复验。
+- [~] `ledger` — 三道 Challenge 的正文/Quiz/Flag 与业务实现相符，HTTP TCP/8000 入口正确。修复 E2E 中错误比较发票 ID 的断言后，Run #49258532542 的三个新卖家真实 HTTP 漏洞阶段及角色边界检查全部通过；仍需完成全体 Challenge 的 Quiz/Hint/公开 Writeup 逐题审查。
 - [ ] `nibbles` — `labs/nibbles/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `nocturnal` — `labs/nocturnal/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `nodeblog` — `labs/nodeblog/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -102,7 +102,7 @@
 - [ ] `shocker` — `labs/shocker/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `soccer` — `labs/soccer/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `soulmate` — `labs/soulmate/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [~] `strutted` — Web/User/Root 独立题面与连续玩家链 E2E 已完成；当前分支 Run #49241469693 在 Maven Central 取依赖时遇到 HTTP 429，未进入 Docker/玩家测试；已增加 Maven 重试并重新触发 Run #49242568369。
+- [~] `strutted` — 修复 Docker build stage shell 续行错误后，Run #49259583772 的连续玩家链 Web→SSH User→tcpdump post-rotation Root 已通过。进一步发现全链测试启动 tcpdump 后等待时间不足，已增加真实轮转等待；同时修复测试清理 root-owned pcap 时的权限错误。Run #49260157350 与 #49260173132 已通过完整玩家链、权限边界和 tcpdump helper 检查，正在完成重启验收。
 - [ ] `titanic` — `labs/titanic/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `trick` — `labs/trick/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [~] `underpass` — Root Challenge 独立起步正文已修复；当前分支 Run #49241460103 的镜像、真实 daloRADIUS、SNMP、SSH/Mosh 分段 Flag 验收通过，但仍未从全新网络入口连续完成 SNMP→daloRADIUS→凭据→SSH→Mosh Root。
