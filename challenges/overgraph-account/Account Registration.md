@@ -10,7 +10,7 @@ lab: overgraph
 
 A new employee's account is ready for onboarding, but the normal process has not completed. Review the company portal and complete the account setup. Retrieve the private reference associated with the newly created workspace account.
 
-**Access:** HTTP on TCP/80. Add graph.trytopwn.test, internal.graph.trytopwn.test and internal-api.graph.trytopwn.test to your hosts file, all pointing to the target IP.
+**Initial entry:** `http://graph.trytopwn.test/`. Map only `graph.trytopwn.test` to the target IP in your hosts file. Follow the public portal link and inspect the application's normal browser requests to identify any additional service hostnames; do not assume the internal portal and API hostnames in advance.
 
 ~~~quiz
 title: Onboarding Reference
