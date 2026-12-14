@@ -1,6 +1,6 @@
 # CampusHub PHP RP — 统一身份认证接入样例
 
-这是 Campus IDP 的第一个独立 PHP Relying Party。它只验证 OIDC 身份并建立自己的 PHP Session，不读取 IDP 数据库，不共享 IDP Cookie。
+这是 Campus IDP 的第一个独立 PHP Relying Party。它只验证 OIDC 身份并建立自己的 PHP Session，不读取 IDP 数据库，不共享 IDP Cookie。当前只作为跨 Origin 登录样例，不代表教务业务已经迁移，也不授予课程、成绩或管理权限。
 
 ## 技术选型
 
