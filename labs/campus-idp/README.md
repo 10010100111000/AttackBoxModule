@@ -21,31 +21,34 @@
 
 准备 Node.js 22.24.0。当前使用 Node 内置 `node:sqlite`，Node 22 需要启用 `--experimental-sqlite`。
 
-1. 配置本地 DNS/hosts，使以下域名指向本机；本地开发直接使用各服务端口，不需要先搭反向代理：
+1. 配置本地 DNS/hosts，将以下名称指向 `127.0.0.1`：
    - `id.campus.test`
    - `hub.campus.test`
    - `welcome.campus.test`
-2. 复制 `.env.example` 为 `.env`，并替换所有开发密钥：
+2. 复制环境模板并替换本地密钥：
 
 ```sh
 cp .env.example .env
 ```
-3. 安装依赖：
+
+3. 安装依赖并生成锁文件：
 
 ```sh
-npm install\n\n首次安装后将生成 `package-lock.json`；请将锁文件提交，并在 CI/镜像构建中改用 `npm ci`。
+npm install
 ```
 
-4. 创建两个仅供本地使用的测试账号：
+首次安装后会生成 `package-lock.json`。请将它提交，后续安装和镜像构建使用 `npm ci`。
+
+4. 启动本地容器：
 
 ```sh
-npm run seed:dev
+docker compose up --build -d
 ```
 
-5. 启动：
+5. 创建两个仅供本地使用的测试账号：
 
 ```sh
-npm start
+docker compose exec campus-idp npm run seed:dev
 ```
 
 6. 检查 Provider Discovery：
@@ -54,7 +57,7 @@ npm start
 curl http://id.campus.test:8081/.well-known/openid-configuration
 ```
 
-本地直接访问 IDP 使用 `http://id.campus.test:8081`。实际部署应由反向代理提供 HTTPS，并确保 `ISSUER` 与浏览器可见的外部地址完全一致。若代理终止 TLS，设置 `TRUST_PROXY=true`，并且只允许来自可信代理的转发头。
+本地 IDP 地址为 `http://id.campus.test:8081`。Compose 只将端口绑定到本机回环地址。实际部署应由反向代理提供 HTTPS，并确保 `ISSUER` 与浏览器可见的外部地址完全一致。若代理终止 TLS，设置 `TRUST_PROXY=true`，并且只允许来自可信代理的转发头。
 
 ## 测试账号
 
