@@ -32,7 +32,7 @@
 1. 读取本分支 HEAD、main 基线、完整 labs 树、顶层 Dockerfile、Challenge 文件和现有 E2E/workflow。
 2. 读取 `docs/AI_MAIN_LAB_RELEASE_AUDIT_CHECKLIST.md`，逐项更新状态。
 3. 将 Challenge front matter 中的 `lab:` 映射到真实 `labs/<slug>/`。识别错映射、孤儿 Challenge、没有 Challenge 的靶机、重复/综合题和多阶段关系。
-4. 排除 `writeup.md`、`README.md` 等非玩家 Challenge 文件，不把它们当作待交付内容。
+4. 只排除明确命名为 `writeup.md` 的文件；README.md 可能承载真实玩家任务，必须检查其内容并判断是否属于 Challenge，不把它们当作待交付内容。
 
 ### B. 每道 Challenge 交叉审查
 对每道 Challenge：
