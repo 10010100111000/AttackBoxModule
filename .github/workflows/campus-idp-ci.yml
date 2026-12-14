@@ -36,10 +36,10 @@ jobs:
 
       - name: Commit resolved dependency lock
         run: |
-          if [ -n "$(git status --porcelain -- labs/campus-idp/package-lock.json)" ]; then
+          if [ -n "$(git status --porcelain -- package-lock.json)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add labs/campus-idp/package-lock.json
+            git add package-lock.json
             git commit -m "build(campus-idp): commit resolved dependency lock"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
