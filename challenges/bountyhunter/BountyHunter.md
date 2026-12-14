@@ -16,6 +16,17 @@ lab: bountyhunter
 2. 审计 development 账户被授予的 Skytrain 票据验证工具，取得 root 权限并提交 Root Flag。
 
 ~~~quiz
+title: 识别报告请求的数据格式
+kind: question
+prompt: |
+  解码提交请求中的 `data` 参数后，得到的结构化文档格式是什么？
+answer: "XML"
+match: ignore-case
+hint: |
+  先对请求体做 URL 解码，再对 data 值进行 Base64 解码，查看其中的文档标记。
+~~~
+
+~~~quiz
 title: 获取用户权限 (User Flag)
 kind: flag
 prompt: |
