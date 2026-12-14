@@ -71,13 +71,25 @@ jobs:
         run: |
           docker cp labs/era/tests/web-preview-proof.sh era-ci:/tmp/era-web-preview-proof.sh
           docker exec era-ci bash /tmp/era-web-preview-proof.sh
-      - name: Run complete external player chain from a clean target
+      - name: Replace smoke target with a pristine player target
+        run: |
+          docker rm -f era-ci
+          docker run -d --name era-player-target --network era-e2e --network-alias target --memory 1g --cpus 2 ttp-era:ci
+          for i in $(seq 1 45); do
+            status="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}starting{{end}}' era-player-target)"
+            if [ "$status" = healthy ]; then break; fi
+            if [ "$status" = unhealthy ]; then docker logs era-player-target; exit 1; fi
+            sleep 3
+          done
+          test "$(docker inspect --format '{{.State.Health.Status}}' era-player-target)" = healthy
+      - name: Run complete external player chain from a pristine target
         run: docker run --rm --network era-e2e --name attacker ttp-era-attacker:ci
       - name: Print logs on failure
         if: failure()
         run: |
           docker logs era-ci 2>&1 || true
-          docker inspect era-ci --format '{{json .State}}' || true
+          docker logs era-player-target 2>&1 || true
+          docker inspect era-player-target --format '{{json .State}}' || true
       - name: Remove target
         if: always()
         run: docker rm -f era-ci >/dev/null 2>&1 || true
