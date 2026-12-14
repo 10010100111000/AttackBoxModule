@@ -190,19 +190,33 @@ test('OIDC Authorization Code + PKCE works and signing keys survive restart', as
   assert.ok([302, 303].includes(loginResponse.status));
   next = new URL(loginResponse.headers.get('location'), issuer);
 
-  for (let step = 0; step < 3 && next.origin === issuer && next.pathname.startsWith('/interaction/'); step += 1) {
-    const pageResponse = await fetch(next, { headers: { Cookie: cookieHeader } });
-    updateCookies(pageResponse.headers);
-    assert.equal(pageResponse.status, 200);
-    const html = await pageResponse.text();
-    if (html.includes('/confirm')) {
-      const consentCsrf = csrfFrom(html);
-      const consentResponse = await postInteraction(next.pathname + '/confirm', consentCsrf);
-      assert.ok([302, 303].includes(consentResponse.status));
-      next = new URL(consentResponse.headers.get('location'), issuer);
-    } else {
+  for (let step = 0; step < 8 && next.origin === issuer; step += 1) {
+    if (next.pathname.startsWith('/auth/')) {
+      const resumeResponse = await fetch(next, {
+        redirect: 'manual',
+        headers: { Cookie: cookieHeader },
+      });
+      updateCookies(resumeResponse.headers);
+      assert.ok([302, 303].includes(resumeResponse.status));
+      next = new URL(resumeResponse.headers.get('location'), issuer);
+      continue;
+    }
+
+    if (next.pathname.startsWith('/interaction/')) {
+      const pageResponse = await fetch(next, { headers: { Cookie: cookieHeader } });
+      updateCookies(pageResponse.headers);
+      assert.equal(pageResponse.status, 200);
+      const html = await pageResponse.text();
+      if (html.includes('/confirm')) {
+        const consentCsrf = csrfFrom(html);
+        const consentResponse = await postInteraction(next.pathname + '/confirm', consentCsrf);
+        assert.ok([302, 303].includes(consentResponse.status));
+        next = new URL(consentResponse.headers.get('location'), issuer);
+        continue;
+      }
       throw new Error('Unexpected OIDC interaction after login');
     }
+    break;
   }
 
   assert.equal(next.origin, new URL(redirectUri).origin);
