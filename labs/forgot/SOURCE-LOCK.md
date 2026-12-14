@@ -47,6 +47,14 @@ The TensorFlow CPU 2.6.3 CPython 3.8 manylinux wheel is 177.9 MB; the full Tenso
 ## Reconstruction boundaries
 The original custom Flask source was not found as a complete upstream repository. Application routes, templates, MySQL schema, reset-link visitor, administrator review session, Varnish VCL and privileged ML script are reconstructed from independent writeups and source excerpts. The ML-XSS feature pipeline is reconstructed as an 18-dimensional Doc2Vec embedding plus eight count features, followed by the original six-classifier weighted threshold. Six compatible classifiers and the Doc2Vec model are trained locally from lab-authored examples. The public MIT-licensed model repository (https://github.com/Rohith-Reddy-Y/AI-ML_for_Networking) currently targets Python 3.11 and scikit-learn 1.7.0; its serialized model files are not reused in the Python 3.8 / TensorFlow 2.6.3 runtime because that would introduce an unverified pickle compatibility boundary. The real TensorFlow 2.6.3 parser call remains unchanged. The background process implements two separate queues: private callback delivery for password-reset links and authenticated administrator visits for escalation links. This is an evidence-based reconstruction, not a byte-identical copy of the original host.
 
+## Challenge and Flag split (2026-12-13)
+
+- The focused Web Challenge ends at the administrator ticket's `internal_note`; the Web Flag is stored in that database field and appears only in the authenticated administrator page that Varnish incorrectly caches and discloses.
+- The integrated System Challenge starts independently from the initial target state and includes the same Web Flag first, then Diego's SSH User Flag, then the Root Flag from the privileged TensorFlow review path.
+- The Web-only Challenge does not require SSH. The integrated Challenge repeats the Web stage from a clean start; it does not depend on completion state from the Web-only Challenge.
+- The Web Flag is supplied to the target initialization process from the immutable Release Manifest at image build. The database initializer inserts it into the seeded administrator ticket's internal note. It is not a separate public route or a player-readable seed file.
+- PR #263 merged as `587b380cb236fd061ba4e23be15cdfa679812fc1`; PR #354 merged the Challenge split as `20afce0cd4868d9e7aa459093240b59ff51b0a87`. The main image workflow published `forgot-latest` and `forgot-sha-20afce0cd486` with digest `sha256:1bf2421e136ae38664c60fa249e82cfbf4c1deb62ca32b1b929977a8a9440e1b`.
+
 ## Final acceptance evidence
 - Full independent non-root player full-chain E2E: https://github.com/10010100111000/AttackBoxModule/actions/runs/48474124125
 - The test reads the exact Root Flag value through the vulnerable TensorFlow 2.6.3 parser in the sudo-authorized UID 0 process and compares it with the immutable release Manifest.
