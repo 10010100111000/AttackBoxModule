@@ -25,6 +25,11 @@
 - `progress.html`：我的申请、办理状态和流程时间线；
 - `approval-detail.html`：工作人员审批详情和办理意见；
 - `staff-workbench.html`：部门待办、办理中和已办工作台；
+- `academic.html`：本科教务服务，包括课表、成绩、选课、考试和学籍；
+- `student-affairs.html`：学工服务，包括请假、奖助学金、宿舍及辅导员服务；
+- `campus-card.html`：校园卡余额、充值、消费明细和卡片服务；
+- `library.html`：图书馆检索、借阅、续借与预约；
+- `oa.html`：教师协同办公、公文、会议和部门待办；
 - `assets/campus.css`：统一中文高校门户视觉样式。
 
 ## 预览
