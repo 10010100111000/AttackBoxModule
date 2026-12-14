@@ -9,9 +9,9 @@ WORKDIR /app
 COPY --from=vendor /app/vendor ./vendor
 COPY src ./src
 COPY public ./public
-RUN mkdir -p /var/lib/campus-hub-rp/cache \
+RUN mkdir -p /var/lib/campus-hub-rp \
     && chown -R www-data:www-data /app /var/lib/campus-hub-rp \
-    && chmod 0700 /var/lib/campus-hub-rp /var/lib/campus-hub-rp/cache
+    && chmod 0700 /var/lib/campus-hub-rp
 USER www-data
 EXPOSE 8080
 VOLUME ["/var/lib/campus-hub-rp"]
