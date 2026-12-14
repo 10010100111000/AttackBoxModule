@@ -37,7 +37,7 @@ The original reconstruction showed a success banner on POST /upload without stor
 - Native OpenSSH with `dev` and `prod` accounts.
 - Two real Git commits at `/home/dev/apps`; the older commit contains the removed production credential.
 - GitPython 3.1.29, native Git and a narrowly scoped sudo rule for the production clone helper. GitPython 3.1.29 is affected by CVE-2022-24439.
-- Per-instance User and Root Flags injected at startup.
+- Immutable release `0.1.0` User and Root Flags are baked into the target image and match the Challenge answers. The entrypoint also supports explicit per-instance overrides for isolated acceptance tests; those test-only values must not be used for a graded production instance unless its grading answer source is synchronized.
 
 This is a source-based reconstruction from public machine behavior and writeups. It does not claim to recover HTB's private original application source.
 
@@ -47,7 +47,7 @@ This is a source-based reconstruction from public machine behavior and writeups.
 docker build -f labs/editorial/Dockerfile -t ttp-editorial:dev labs/editorial
 ~~~
 
-For local isolated use, create an internal Docker network and provide both instance Flags:
+The default local image uses the immutable `0.1.0` release Flags. For an isolated test that specifically exercises per-instance overrides, create an internal Docker network and provide test-only values:
 
 ~~~sh
 docker network create --internal editorial-lab
@@ -63,7 +63,7 @@ Do not publish the target ports to the public Internet. No privileged mode, host
 
 ## Automated acceptance
 
-`.github/workflows/editorial-e2e.yml` builds the target and a separate attacker image. The independent attacker runs on an internal-only Docker network and verifies the full path from the public cover-preview workflow through the private metadata API, real SSH accounts and historical Git credential to the vulnerable GitPython deployment helper. It checks the exact User and Root Flag values supplied to each instance and repeats the test on two clean instances with different values. [Latest two-instance E2E passed](https://github.com/10010100111000/AttackBoxModule/actions/runs/47544461352). The target image measured 87,780,275 bytes (~83.7 MiB); runtime memory after the attack chain measured 81.64–81.83 MiB with 12 PIDs.
+`labs/editorial/flags/releases/0.1.0.json` is the immutable source for the published User and Root Flag answers. `scripts/generate_editorial_release.py` creates or reuses a release and synchronizes only `kind: flag` answers, preserving any guided knowledge Questions. `.github/workflows/editorial-e2e.yml` separately overrides the baked values with two distinct pairs for isolated acceptance testing; it verifies the real attack path and per-instance isolation, but those ephemeral test values are not the published grading answers. [Latest two-instance E2E passed](https://github.com/10010100111000/AttackBoxModule/actions/runs/47544461352). The target image measured 87,780,275 bytes (~83.7 MiB); runtime memory after the attack chain measured 81.64–81.83 MiB with 12 PIDs.
 
 
 
