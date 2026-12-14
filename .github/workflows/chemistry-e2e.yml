@@ -131,10 +131,11 @@ jobs:
 
       - name: Execute the real CIF to Root player chain
         env:
+          EXPECTED_WEB_FLAG: ${{ steps.flags.outputs.web }}
           EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
           EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
         run: |
-          docker run --rm --name chemistry-attacker --network chemistry-acceptance --network-alias chemistry-attacker --memory 256m --cpus 1 --pids-limit 128 -e TARGET_URL=http://chemistry-target:5000 -e TARGET_HOST=chemistry-target -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG ttp-chemistry-player:ci
+          docker run --rm --name chemistry-attacker --network chemistry-acceptance --network-alias chemistry-attacker --memory 256m --cpus 1 --pids-limit 128 -e TARGET_URL=http://chemistry-target:5000 -e TARGET_HOST=chemistry-target -e EXPECTED_WEB_FLAG -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG ttp-chemistry-player:ci
 
       - name: Verify restart health and target footprint
         run: |
