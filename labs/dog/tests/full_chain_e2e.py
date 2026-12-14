@@ -165,7 +165,7 @@ def main() -> None:
     print("PASS: public Git object reconstruction recovered the CMS identity and credential")
 
     # Follow the intended Web stage before attempting SSH.
-    exploit_backdrop_module(username, password)
+    exploit_backdrop_module_upload(username, password)
 
     # The same recovered credential is reused by the real Linux maintenance
     # account. Retrieve the User Flag over the target's OpenSSH listener.
