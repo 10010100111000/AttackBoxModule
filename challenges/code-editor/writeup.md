@@ -2,25 +2,12 @@
 
 本题从初始靶机开始，目标是调查公开的 Python Code Editor，确认代码执行限制是否构成真正的安全隔离，并取得编辑器服务账户的 User Flag。
 
-## 端口扫描与服务识别
+## 访问公开 Web 入口
 
-启动靶机后，在攻击沙箱中设置本次实例的私网 IP，并扫描 TCP 端口：
+本题的 HTTP 入口已在 Challenge 中给出，直接访问 TCP/5000 上的 Python Code Editor 即可，不需要先扫描端口：
 
 ~~~bash
 $ read -r -p 'Target IP: ' TARGET_IP
-$ nmap -sC -sV -p- "$TARGET_IP"
-~~~
-
-当前镜像对外提供的服务：
-
-~~~text
-22/tcp    open  ssh
-5000/tcp  open  http
-~~~
-
-先访问 Python Code Editor：
-
-~~~bash
 $ curl -i "http://$TARGET_IP:5000/"
 $ curl -i "http://$TARGET_IP:5000/about"
 ~~~
