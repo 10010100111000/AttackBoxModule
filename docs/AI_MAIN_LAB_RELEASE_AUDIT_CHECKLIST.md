@@ -123,7 +123,7 @@
 1. [x] `dog` — 连续玩家 E2E 已通过 Run #49242010941。
 2. [ ] `era` — 仍只有分段验证；需要完整新实例玩家链，尤其是文件门户身份恢复、SSH2 User 和签名监控 Root。
 3. [x] `horizontall` — 当前分支连续 Strapi → SSH → Laravel Ignition PHAR → Root 玩家 E2E 已通过 Run #49276017685。
-4. [ ] `ledger` — 已有三道独立 Challenge 的专项 HTTP E2E；继续核对最新正文/Quiz 与真实 Flask 业务路径。
+4. [x] `ledger` — 三道累积式 Challenge 的 Flag/Hint/入口已对照真实发票读取、跨卖家商品写入和卖家目录角色缺失；三个独立新卖家账户的完整 HTTP E2E #49258532542 通过。
 5. [x] `strutted` — 当前分支连续 Web RCE → 凭据发现 → SSH → sudo tcpdump Root 已通过 Run #49260157350 与 #49260173132。
 6. [x] `underpass` — 当前分支连续 SNMP → daloRADIUS → MD5 恢复 → SSH → Mosh Root 已通过 Run #49274115857。
 7. [ ] `crossfit` — 当前 main 有 Dockerfile，但 catalog（2026-12-12）未收录；核实原始公开 Writeup、所有 Challenge、Quiz 和 E2E。
