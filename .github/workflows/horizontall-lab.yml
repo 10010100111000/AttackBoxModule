@@ -2,7 +2,7 @@ name: Horizontall Lab runtime acceptance
 
 on:
   push:
-    branches: [lab/htb-horizontall]
+    branches: [lab/htb-horizontall, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/horizontall/**"
       - "challenges/horizontall-*/**"
