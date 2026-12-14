@@ -43,9 +43,9 @@
 - [ ] `artificial` — `labs/artificial/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `base` — `labs/base/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `bashed` — `labs/bashed/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [ ] `bike` — `labs/bike/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [x] `bike` — IP:80 入口正确；Handlebars 4.1.1 模板源注入与公开 SSTI 利用路径一致；现有 CI 从独立 HTTP attacker 验证 root 上下文并取得精确版本 Flag，完整 E2E 有效，无需改题面。
 - [~] `boardlight` — 公开 Writeup 与真实 Dolibarr/Enlightenment 实现一致；已改为 Web/User/Root 三道独立题，初始 Web 入口为 IP:80，CRM Host 后续发现；生成器和 workflow 已同步，待分支 CI 复验。
-- [ ] `bountyhunter` — `labs/bountyhunter/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [!] `bountyhunter` — 已修复三个 Challenge 的 IP:80 初始入口和 Skytrain Root 独立起步；完整 XXE→SSH→sudo eval E2E 存在。但 main 没有任何 release manifest，种子和答案仍是 `*_default` 占位符，只有手动 release workflow 会生成固定版本，当前不能作为正式上线 Flag 发布。
 - [ ] `cap` — `labs/cap/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `caption` — `labs/caption/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `cat` — `labs/cat/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -725,6 +725,28 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - E2E：已有 workflow 从原生 Website RCE 通过 HTTP 获取真实配置凭据，再用同一凭据 SSH 登录 larissa，最后触发真实 Enlightenment SUID helper 获取 Root；不是直接读取目标 Flag。测试流程目前是一个连续完整路径，能证明从初始公开入口贯穿全部阶段；当前审查分支改动尚未在 PR CI 复验。
 - 修复提交：Web 入口 `190c645c8e4449179845a6e5ac22a1dafe6ac10`；Root 题拆分 `3315bcd41007c30ed9dad809d466800a3fa438a5`；User 题新增 `d86b331c9381bf685e41ca61406474ed78bada42`；生成器 `fa4ae8bc1a2db3c8d7e756178b36c3ef8d07d92b`；workflow `d7c0a9630253bf28c3f536b41b1d33a062f7cd25`。
 - 判定：正文/入口/Quiz 映射 FIXED；等待当前分支 CI 复验。
+
+
+## Bike 审查记录（2026-12-14）
+
+- Lab / Challenge：`bike`；`challenges/bike/Bike.md`。
+- 公开资料：HTB Starting Point Bike 相关公开 writeup/讨论 https://haunter-actual.github.io/posts/HTB-SP-T1-Bike/、https://forum.hackthebox.com/t/starting-point-bike/257565；公开资料确认 Express/Handlebars SSTI、URL 编码的模板注入和 `process.mainModule.require('child_process')` 命令执行。当前重建的 Node 运行版本为 Node 20，README 明确说明原题 Node 精确版本未确认。
+- 实现证据：`labs/bike/server.js` 将未验证的 email 直接插入模板源，再调用真实 Handlebars 4.1.1 compile；Express 服务监听 0.0.0.0:80，SSH 仅 banner、禁用认证；目标 Web 进程以 root 运行，`/root/flag.txt` 为真实 Flag 位置。
+- 入口：Challenge 给出 `http://<靶机IP>:80/`，与 Docker EXPOSE 80 和监听一致，不需要 hosts。
+- Quiz：题目提交 Root Flag，与原 Bike 的 SSTI 直接在 Web 进程上下文取得 root Flag 的目标相符；答案与 0.1.0 manifest/seed 一致。
+- E2E：`.github/workflows/bike.yml` 创建隔离内部网络，使用独立 Python attacker 运行 `verify_ssti.py` 和 `exploit.py`；通过真实 POST 表单执行 Handlebars payload，先验证 root 执行身份，再读取精确的随机 CI Flag。攻击端没有 Docker socket 或目标文件系统挂载。另有正常业务 Chromium smoke。完整玩家路径已覆盖，无需额外修复。
+- 判定：PASS（以当前 main 的固定 0.1.0 Flag release 为基线；本次未改动）。
+
+## BountyHunter 审查记录（2026-12-14）
+
+- Lab / Challenge：`bountyhunter`；综合 BountyHunter、XML External Entity、Skytrain Ticket Validation。
+- 公开资料：0xdf 原始机器 writeup https://0xdf.gitlab.io/2021/12/11/htb-bountyhunter.html；HackTricks / PHP XXE 与公开 BountyHunter walkthroughs。公开利用路径为 base64 XML 报告 → PHP SimpleXML/libxml 外部实体 → 读取 db.php → SSH development → sudo Skytrain Python eval → root。
+- 本地实现：Apache 单一 vhost 80；PHP 8.3 SimpleXML/libxml；tracker 通过 base64 XML 提交，实体替换开启；真实 OpenSSH development；sudo 限定真实 `/opt/skytrain_inc/ticketValidator.py`；验证器实际使用 `eval`。
+- 入口：Apache 只有一个 HTTP vhost，默认 Host 也能访问；三个 Challenge 均已明确 `http://<靶机IP>:80/`，不需要 hosts。
+- 独立起步：Skytrain Root 题原先 summary 说“已取得 development 账户权限”，现已改为从全新实例公开报告门户开始，独立完成 XXE、凭据恢复、SSH，再利用 sudo eval。README 同步说明。
+- E2E：`labs/bountyhunter/tests/attack_path.py` 是独立非 root player，从 HTTP 首页开始走门户、正常 XML、XXE 读取配置、SSH User Flag、sudo Skytrain eval、UID 0 和 Root Flag；`bountyhunter-e2e.yml` 在一个干净 target 上执行全链，非容器内直接读取 Flag。
+- **发布阻断：** main 中 `labs/bountyhunter/flags/releases/` 没有任何版本 Manifest；`flags/user.txt`、`flags/root.txt` 和三个 Challenge answer 仍为 `TTP{bountyhunter_user_default}` / `TTP{bountyhunter_root_default}` 占位值。PR E2E 只生成临时 `0.0.0-ci.<run_id>` Flag，不会提交到 main；真正固定发布依赖手动运行 `.github/workflows/bountyhunter-release.yml`。在固定 release manifest、镜像 seed、三份题面答案提交并一致前，不得发布为正式靶机。
+- 判定：正文 / 入口 / Root 独立起步 FIXED；完整 E2E 有效；Flag release BLOCK，必须完成固定版本发布流程。
 
 ## 完成条件
 
