@@ -115,7 +115,7 @@ Measured from this run: image **285,143,383 bytes**, memory **110.7 MiB**, **41 
 - [#47006159795](https://github.com/10010100111000/AttackBoxModule/actions/runs/47006159795) proved the cause: `larissa` was missing the `adm` supplementary group, while original `sysactions.conf` permits `adm` and denies unmatched users.
 - [Fix commit `937fea4`](https://github.com/10010100111000/AttackBoxModule/commit/937fea469db83f7a505a7fdcd0faead4be93d663) restores the original group membership. The full-chain run confirms the authorization now succeeds.
 
-**Verification scope:** This is a continuous external-client flow from the CRM admin foothold through Web RCE, credential recovery, SSH and Root escalation on the same container. VHost discovery and the initial default-credential discovery are represented by the documented starting conditions rather than separately automated in this workflow. Worker deployment is out of scope.
+**Verification scope:** This is a continuous external-client flow from the public site through HTTP Host-based CRM VHost discovery, the CRM admin foothold, Web RCE, credential recovery, SSH and Root escalation on the same container. The business smoke test compares the public/default, unknown and CRM Host responses and confirms that only the CRM Host serves the native Dolibarr login page. The initial default-credential discovery is represented by the documented starting condition. Worker deployment is out of scope.
 
 ## Desktop browser acceptance
 
