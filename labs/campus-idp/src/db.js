@@ -68,6 +68,12 @@ db.exec(`
   );
   CREATE INDEX IF NOT EXISTS memberships_person ON memberships(person_id, status);
 
+  CREATE TABLE IF NOT EXISTS role_permissions (
+    role_code TEXT NOT NULL,
+    permission_code TEXT NOT NULL,
+    PRIMARY KEY(role_code, permission_code)
+  );
+
   CREATE TABLE IF NOT EXISTS role_assignments (
     id TEXT PRIMARY KEY,
     account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
