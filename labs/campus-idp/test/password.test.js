@@ -1,6 +1,13 @@
-import test from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { hashPassword, verifyPassword } from '../src/password.js';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+process.env.DATA_DIR = mkdtempSync(join(tmpdir(), 'campus-idp-password-'));
+const { hashPassword, verifyPassword } = await import('../src/password.js');
+const { db } = await import('../src/db.js');
+after(() => db.close());
 
 test('scrypt hashes verify only the original password', async () => {
   const encoded = await hashPassword('a-long-development-password-123');
