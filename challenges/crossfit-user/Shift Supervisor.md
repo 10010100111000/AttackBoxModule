@@ -12,8 +12,6 @@ lab: crossfit
 
 完成前置的网站阶段后，取得该普通系统账户的 Flag。
 
-**初始入口：** http://gym.trytopwn.test/
-
 ~~~quiz
 title: 网站服务账户
 kind: flag
