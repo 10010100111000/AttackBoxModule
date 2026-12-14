@@ -6,7 +6,6 @@ tags:
   - Credential Reuse
   - SSH
   - Sudo
-  - Password Cracking
   - Python
 summary: Forgot 的安全审查工具会处理员工提交的分析理由，并以受限的管理权限运行；输入处理与权限边界需要一并核查。
 level: medium
@@ -14,6 +13,10 @@ lab: forgot
 ---
 
 Forgot Helpdesk 使用自动化流程处理密码恢复、管理员工单和内部安全审查。请从靶机初始状态开始，沿着支持门户、员工账户和主机安全审查工具完成完整评估。
+
+**访问地址：** `http://forgot.trytopwn.test/`。
+
+在 AttackBox 的 hosts 文件中将靶机 IP 映射到 `forgot.trytopwn.test`。
 
 取得员工 Diego 的主机访问权限后，继续检查其可调用的管理工具及工具处理分析数据的方式，最终取得系统管理员权限。
 
@@ -38,7 +41,7 @@ prompt: |
 answer: "TTP{d76xr4m2k3uzddvj}"
 match: trim
 hint: |
-  从支持门户的账户恢复与管理员工单流程开始，留意访客能够观察到的响应和员工账户信息。
+  检查泄露的管理员工单中与基础设施维护相关的账户资料，确认其中的凭据是否可用于 SSH 登录。
 ~~~
 
 ~~~quiz
