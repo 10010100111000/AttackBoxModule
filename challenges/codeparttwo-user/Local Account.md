@@ -18,16 +18,16 @@ CodePartTwo 会在本地数据存储中保存用户账户和代码片段。应�
 title: 获取 CodePartTwo 在线执行服务的 Flag
 kind: flag
 prompt: |
-  提交在线执行服务阶段对应的完整 Flag。
-answer: "TTP{p7q3m5n2v6c4x8ra}"
+  提交运行 CodePartTwo 在线 JavaScript 代码的服务账户所持有的完整 Flag。
+answer: "TTP{cxcqrb24cfk4jikh}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 获取主机普通用户的 Flag
+title: 获取 CodePartTwo 普通系统用户的 Flag
 kind: flag
 prompt: |
-  提交普通 Linux 用户主目录中保存的完整 Flag。
-answer: "TTP{q4v7m2n5c8x3p6ra}"
+  提交 CodePartTwo 主机普通系统用户所持有的完整 Flag。
+answer: "TTP{yjrylkugtt6nbb7o}"
 match: trim
 ~~~
