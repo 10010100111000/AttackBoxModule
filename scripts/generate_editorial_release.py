@@ -15,8 +15,8 @@ FLAGS_DIR = LAB / "flags"
 RELEASES = FLAGS_DIR / "releases"
 CHALLENGE = ROOT / "challenges/editorial/editorial.md"
 NAMES = ("user", "root")
-FLAG_RE = re.compile(r"TTP\\{[a-z2-7]{16}\\}")
-VERSION_RE = re.compile(r"(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)")
+FLAG_RE = re.compile(r"TTP\{[a-z2-7]{16}\}")
+VERSION_RE = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
 LOCATIONS = {"user": "/home/dev/user.txt", "root": "/root/root.txt"}
 PERMISSIONS = {"user": "dev:dev 0640", "root": "root:root 0600"}
 
