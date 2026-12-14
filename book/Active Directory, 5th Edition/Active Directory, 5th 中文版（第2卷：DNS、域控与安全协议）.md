@@ -1347,7 +1347,7 @@ KDC 使用 `krbtgt` 账户派生的密钥加密票据授予票据（TGT）。如
 先看计算机 *PC01* 首次通过 RODC 进行 Kerberos 身份验证的过程。假设 PC01 的计算机账户密码尚未缓存在 RODC01 上：
 
 1. *PC01* 向 *RODC01* 发送 Kerberos 身份验证服务请求（`KRB_AS_REQ`）。
-2. *RODC01* 检查本地目录，发现没有 PC01 的凭据，因此将请求转发给可写域控制器 *RWDC01*。
+2. *RODC01* 检查本地目录，发现没有 PC01 的凭据。在本示例采用的转发路径中，客户端在 `PA-PAC-OPTIONS` 中设置 **Forward to Full DC** 位；RODC01 因此将收到的 AS-REQ 转发给可写域控制器 *RWDC01*。该标志表示应由完整 DC 处理这次初始身份验证，而不是由 RODC 使用本地秘密完成验证。
 3. *RWDC01* 验证计算机账户，并生成 `KRB_AS_REP`。此时签发的 TGT 使用域级别 `krbtgt` 账户对应的密钥加密。
 4. *RODC01* 将 `KRB_AS_REP` 转发给 *PC01*。可写 DC 同时在 PC01 的 `msDS-AuthenticatedAtDC` 属性中记录本次认证所使用的 RODC；相应的 RODC 计算机对象反向链接 `msDS-AuthenticatedToAccountlist` 会反映这一认证关系。
 5. 身份验证成功后，*RODC01* 可以请求将 PC01 的密码复制到本地。*RWDC01* 会在可写端重新检查 PRP；只有策略允许时，才会将相应秘密复制到 RODC，并更新 RODC 的已透露列表。
@@ -1357,7 +1357,7 @@ KDC 使用 `krbtgt` 账户派生的密钥加密票据授予票据（TGT）。如
 接下来，假设计算机 PC01 已经完成上述过程，用户 Brian 在该工作站上登录。此时 Brian 的密码尚未缓存在 RODC01 上：
 
 1. Brian 在 *PC01* 上输入凭据，客户端向 *RODC01* 发送针对 Brian 的 `KRB_AS_REQ`。
-2. *RODC01* 检查本地缓存，发现没有 Brian 的密码，于是将请求转发给 *RWDC01*。
+2. *RODC01* 检查本地缓存，发现没有 Brian 的密码。在本示例采用的转发路径中，客户端在 `PA-PAC-OPTIONS` 中设置 **Forward to Full DC** 位；RODC01 因此将收到的 AS-REQ 转发给 *RWDC01*，由可写 DC 完成初始身份验证。
 3. *RWDC01* 验证 Brian 的凭据，生成 `KRB_AS_REP`，并使用域级别 `krbtgt` 密钥加密 TGT。
 4. *RODC01* 将响应转发给 *PC01*。可写 DC 同时更新 Brian 对象上的 `msDS-AuthenticatedAtDC`，记录该账户通过 RODC01 完成身份验证。
 5. 身份验证成功后，RODC01 请求复制 Brian 的密码。RWDC 根据 PRP 再次判断是否允许缓存；如果允许，就复制相应秘密并更新 RODC 的已透露列表。
@@ -1366,7 +1366,9 @@ KDC 使用 `krbtgt` 账户派生的密钥加密票据授予票据（TGT）。如
 
 在后续身份验证中，如果 Brian 的密码仍然缓存在 RODC01 上，RODC01 就可以直接验证其凭据，并使用自己的专属 `krbtgt` 密钥签发新的 TGT。客户端之后提交这张由 RODC01 签发的 TGT 时，RODC01 能够在本地解密并验证它；能否继续在本地签发服务票据，则取决于目标服务主体是否能在该 RODC 的目录副本中解析，以及 KDC 是否具备完成该请求所需的服务密钥。
 
-Windows Kerberos 客户端还会使用 `PA-PAC-OPTIONS` 表达对 RODC 的处理要求。该结构中的 **Branch Aware** 位用于标识分支感知客户端；**Forward to Full DC** 位用于请求完整的可写域控制器处理 AS 请求。对于带有 Branch Aware 位的 TGS-REQ，如果 RODC 无法在本地目录中找到请求的应用程序服务主体（`sname`），RODC 会返回 `KDC_ERR_S_PRINCIPAL_UNKNOWN`，并附带 `STATUS_NO_SECRETS` 子状态。客户端收到这一特定响应后，会向可写 DC 发送设置了 Forward to Full DC 位的 AS-REQ，取得由完整 DC 签发的新 TGT，再使用该 TGT 向可写 DC 重新发送 TGS-REQ。也就是说，现代分支感知客户端在这种情况下并不是让 RODC 把原始 TGS-REQ 原样转发，而是由客户端重新向完整 DC 建立票据请求路径。参见 [MS-KILE：PA-PAC-OPTIONS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/99721a01-c859-48d1-8310-ec1bab9b2838)、[RODC 处理规则](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/14ecbc26-73ed-40f8-b8fd-0140e715e1c8) 和 [TGS Exchange](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/2c42487d-2572-4090-999d-0a2d73d8c946)。
+Windows Kerberos 客户端还会使用 `PA-PAC-OPTIONS` 表达对 RODC 的处理要求。该结构中的 Claims 位为 bit 0，**Branch Aware** 位为 bit 1，用于标识分支感知客户端；**Forward to Full DC** 位为 bit 2，用于请求完整的可写域控制器处理 AS 请求。
+
+这个过程也说明了为什么必须同时规划用户密码和计算机密码的缓存。若希望 WAN 中断时，分支机构用户仍能完成本地身份验证，RODC 必须已经缓存用户账户以及该用户所使用工作站的计算机账户凭据。只缓存其中一方，并不能保证完整的登录流程在断网时仍可用。
 
 > **警告**：RODC 联系的可写域控制器必须运行 Windows Server 2008 或更高版本。若环境中只有 Windows Server 2003 域控制器可用，RODC 的相关请求转发路径将无法正常工作。
 
