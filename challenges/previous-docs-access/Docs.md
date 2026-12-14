@@ -11,7 +11,7 @@ PreviousJS keeps its developer documentation behind an account sign-in. The publ
 
 Review the documentation portal and submit the verification value displayed there.
 
-**Access:** HTTP on the target. Add the hostname `previous.test` to your hosts file, pointing it to the target IP.
+**Access:** `http://<TARGET_IP>:80/`. If the application returns an absolute redirect to a hostname, inspect the `Location` header and resolve only the hostname actually observed.
 
 ~~~quiz
 title: 获取文档门户的 Flag
