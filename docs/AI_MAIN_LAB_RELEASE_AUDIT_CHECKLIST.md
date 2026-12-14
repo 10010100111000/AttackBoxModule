@@ -50,7 +50,7 @@
 - [~] `caption` — 公开入口必须使用 `caption.ttp` + hosts（HAProxy Host ACL）；Web/H2C/File 题入口一致。Thrift Root 题原先依赖已获得 Margo 账户，已改为从公开门户独立重走全链；已有四 Flag 网络 E2E。main tree 与 catalog 状态冲突（catalog 标注未合并/未发布），需核实发布状态并分支 CI 复验。
 - [~] `cat` — 已逐项对照公开 writeup、真实 PHP 投稿/评审、用户名存储型 XSS、SQLite 多语句写入、Rosa/Axel SSH、Apache 日志、内部 Gitea 1.22.0 CVE-2024-6886 和私有仓库 Basic Auth。`Cat Contest` 是 Web-only，只提交 web Flag；综合 `Cat` 从全新 HTTP IP:80 实例连续完成 Web/User/Root 三个阶段，三个 Flag 依次对应 web.txt、Axel user.txt、root.txt。Quiz Hint 分别指向评审如何处理用户资料、员工身份/运行日志、内部仓库审核流程，未把工具名和漏洞链直接写进题面。入口不需要 hosts，后续 Gitea 通过 SSH 隧道访问。README 记录单目标完整玩家 E2E 通过，当前分支 Challenge 文案待 CI 复验。
 - [x] `chemistry` — 已修复原 Web-only Challenge 将 app RCE 错配到 rosa User Flag 的问题，新增 `/home/app/web.txt` 独立 Web Flag，并同步三 Flag Manifest、生成器、镜像权限、题面和 CI。玩家 E2E 现在由真实恶意 CIF 触发 pymatgen parser RCE，分别向独立 HTTP 回调回传 app Web Flag 和实时 SQLite 数据；Web Flag 与 Manifest 精确匹配后才继续 MD5 离线恢复、SSH rosa/User、SSH 隧道、aiohttp traversal 和 Root SSH。CI #49273706817 明确输出 `PASS: real CIF parser RCE retrieved the exact app-level Web Flag`，Web/User/Root 三枚 Flag 全部与不可变答案一致；重启健康与权限检查通过。此前一次失败原因是把 shell 分号放进 CIF transformation 表达式导致 pymatgen 无法解析，已改用 `&&` 并通过。
-- [ ] `code` — `labs/code/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [~] `code` — 已对照 0xdf 公开 Writeup 与真实 Flask Python 执行、SQLite MD5、SSH martin、Go Backy 1.2 和 sudo 备份 wrapper。综合题提交 app-production User Flag 与 root Root Flag；Web-only 题只到编辑器服务账户；Root-only 题从全新实例重新走公开 Web→User→SSH→Backy，不依赖另一题的会话。发现三份 Challenge 都未明确入口，已统一补充 `http://<靶机IP>:5000/`，并说明直接 HTTP 访问、不要求端口扫描。历史完整玩家 E2E #47004725557 通过；已将 `.github/workflows/code-e2e.yml` 增加 audit 分支 push 触发，等待当前分支复验。
 - [x] `codeparttwo` — 已核对 js2py 0.74/CVE-2024-28397、公开源码 ZIP、未认证 `/run_code`、SQLite MD5、SSH marco、可写 NPBackup 配置及真实 NPBackup/Restic 快照 `--dump`。三道 Challenge 的 Flag 进度正确：Web-only 一枚 Web Flag；Local Account 为 Web→User；Backup Custodian 从公开服务重新走 Web→User→Root。发现 Local Account 原文“从在线服务的立足点继续调查”容易被理解为依赖另一道 Challenge，已改为从公开在线服务开始并明确不要求先完成另一题。独立玩家 E2E #49268655018 从公开 `/run_code` 回读 Web Flag、提取真实 SQLite 并离线恢复 MD5、SSH 验证 marco/User Flag、验证 marco 无法直接读取 Root，再通过真实 NPBackup 创建 Root 快照并 `--dump` Root Flag；真实 Chromium、正常业务、重启持久化和身份/权限边界检查均通过。
 - [!] `codify` — 已修正 Root 题从 IP:80 独立起步并拆为 Root-only；新增连续 Web→Hashcat→SSH→sudo backup→进程参数恢复 root 凭据→Root E2E。但旧 CI 只分段使用已知凭据，现有连续 E2E 尚未在 CI 执行，且进程 argv 观察存在时序风险，复验通过前阻断上线。
 - [x] `conversor` — 已对照 0xdf 公开路径、真实 Flask/lxml/libxslt EXSLT、cron www-data、SQLite MD5、SSH labuser 与上游 needrestart v3.7/CVE-2024-48990。三题 Flag 分别对应 www-data Web、labuser User、root Root；公开入口确实要求 `conversor.htb` Host，因此 Web/User/Root 三题均明确映射 hosts。User/Root 题原先把“已完成上一题/已登录 labuser”写成默认前置，已改为各自从公开站点开始；三个题面均给出正确虚拟主机入口。Quiz Hint 已细化到 XML/XSLT 文件写入边界、数据库密码摘要与 SSH 验证、needrestart 版本及进程环境信任边界。当前分支 Web/User 应用与 Flag smoke #49269270967 通过；独立玩家 Web→User→Root E2E #49269279040 通过，验证两种 Web 文件写入路径、cron www-data 回调、SQLite MD5、SSH User Flag、needrestart 3.7 进程扫描及 Root Flag。
@@ -197,13 +197,13 @@
 ### chemistry-web
 - [x] `challenges/chemistry-web/CIF Analyzer.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### code
-- [ ] `challenges/code/Code.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/code/Code.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 题面已补直接 HTTP IP:5000 入口，无端口扫描前置； 历史 E2E #47004725557 通过，当前分支 CI 待复验。
 ### code-editor
-- [ ] `challenges/code-editor/一行不差.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/code-editor/一行不差.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 题面已补直接 HTTP IP:5000 入口，无端口扫描前置； 历史 E2E #47004725557 通过，当前分支 CI 待复验。
 ### code-execution
 - [ ] `challenges/code-execution/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### code-night-shift
-- [ ] `challenges/code-night-shift/夜班守则.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/code-night-shift/夜班守则.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 Root-only 目标需从全新实例重走公开 Web/User/SSH 路径； 历史 E2E #47004725557 通过，当前分支 CI 待复验。
 ### codeparttwo-root
 - [x] `challenges/codeparttwo-root/Backup Custodian.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### codeparttwo-user
