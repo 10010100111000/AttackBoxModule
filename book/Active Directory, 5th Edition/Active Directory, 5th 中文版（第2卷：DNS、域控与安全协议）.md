@@ -1434,11 +1434,11 @@ RODC 不作为普通密码修改的可写目录端点。用户密码变更或管
 
 先看最常见的场景：用户在工作站上按下 Ctrl-Alt-Delete，然后选择“更改密码”。
 
-运行 Windows Vista 或更高版本，以及 Windows Server 2008 或更高版本的客户端，可以通过 Kerberos 密码更改协议发起密码修改。RODC 收到请求后，会将其转发给可写域控制器，由 RWDC 实际执行密码更改。默认情况下，可写 DC 会通过 Netlogon 将用户密码变更通知 PDC，再由 PDC 和执行变更的 DC 通过 AD 复制向伙伴传播。如果启用了 `AvoidPdcOnWan`，且 PDC 位于其他站点，则密码变更可能不立即通知 PDC，而是通过正常 AD 复制到达。该设置还会影响密码冲突处理：当用户在远端站点使用刚修改的新密码登录，而本地 DC 尚未收到复制更新时，DC 可能不再向远端 PDC 查询，而是直接拒绝本次身份验证。因此，启用它虽然能减少 WAN 通信，也可能延长密码变更后的登录失败窗口。此通知机制针对用户账户；计算机账户的机器密码更改不使用相同的 PDC 通知流程。参见 [Microsoft：Password change processing and conflict resolution](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/password-change-processing-conflict-resolution-function)。**不要假定 RODC 会在密码修改完成后立即获得新密码**：RODC 上的密码副本通常要等正常目录复制到达后才更新。在复制收敛前，RODC 可能仍持有旧密码；相关身份验证需要依靠 Hub DC/PDC 的密码冲突处理机制，具体结果取决于网络连通性和密码复制策略。参见 [RFC 3244：Kerberos Change Password Protocol](https://www.rfc-editor.org/rfc/rfc3244) 和 [Microsoft：Password change processing and conflict resolution](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/password-change-processing-conflict-resolution-function)。
+运行 Windows Vista 或更高版本，以及 Windows Server 2008 或更高版本的客户端，可以通过 Kerberos 密码更改协议发起密码修改。RODC 收到请求后，会将其转发给可写域控制器，由 RWDC 实际执行密码更改；Windows 实现还会立即请求 RWDC 将更新后的用户密码单对象复制回该 RODC，以缩短缓存收敛时间。该即时复制属于优化请求，不应被当作跨网络故障的保证；如果请求失败，后续仍依靠常规 AD 复制传播更新。默认情况下，可写 DC 会通过 Netlogon 将用户密码变更通知 PDC，再由 PDC 和执行变更的 DC 通过 AD 复制向伙伴传播。如果启用了 `AvoidPdcOnWan`，且 PDC 位于其他站点，则密码变更可能不立即通知 PDC，而是通过正常 AD 复制到达。该设置还会影响密码冲突处理：当用户在远端站点使用刚修改的新密码登录，而本地 DC 尚未收到复制更新时，DC 可能不再向远端 PDC 查询，而是直接拒绝本次身份验证。因此，启用它虽然能减少 WAN 通信，也可能延长密码变更后的登录失败窗口。此通知机制针对用户账户；计算机账户的机器密码更改不使用相同的 PDC 通知流程。参见 [RFC 3244：Kerberos Change Password Protocol](https://www.rfc-editor.org/rfc/rfc3244) 和 [Microsoft：Password change processing and conflict resolution](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/password-change-processing-conflict-resolution-function)。
 
 如果客户端运行的是 Windows XP 或更早版本，或者 Windows Server 2003 或更早版本，客户端会直接联系可写域控制器更改密码，RODC 不会收到此次密码更改的通知。下一次 RODC 与 RWDC 进行复制时，RODC 会删除该用户密码的本地副本。等用户下次尝试登录时，前面介绍的身份验证流程会再次尝试缓存密码，前提是 PRP 允许缓存。
 
-> **注意**：历史上的 RODC 兼容性更新允许特定旧版客户端将密码更改请求发送到 RODC，再由 RODC 转发到可写 DC。是否存在立即单对象复制优化，取决于实际使用的协议路径；不能把 Kerberos 密码更改协议、SAMR 密码更改和计算机安全通道密码轮换统一描述为同一种行为。
+> **注意**：安装原书先决条件部分介绍的 RODC 兼容性更新后，特定旧版客户端可以联系 RODC 更改密码，再由 RODC 将请求转发给 RWDC；但在这一旧版兼容路径中，不会另外请求立即复制新密码。不要把它与 Windows Vista / Windows Server 2008 及更高版本常见的 Kerberos 密码更改路径混为一谈。
 
 通过 LDAP 进行的密码修改同样必须由适用的可写 DC 执行，例如原书讨论的 Outlook Web Access 密码修改场景。只读副本会通过正常复制获知相应变化，并按照其缓存失效及密码复制策略处理本地旧凭据；不能仅凭客户端的修改成功响应，就认为所有 RODC 的密码缓存已经更新。
 
@@ -1466,13 +1466,13 @@ RODC 不作为普通密码修改的可写目录端点。用户密码变更或管
 
 ##### 计算机账户密码更改
 
-计算机账户的机器密码通常通过 Netlogon 安全通道定期更改。如果计算机已经与 RODC 建立安全通道（这意味着 RODC 已有该计算机账户的机器密码），计算机在轮换机器密码时会发送 `NetrServerPasswordSet` 或 `NetrServerPasswordSet2`。RODC 不会直接写入本地目录数据库，而是通过 MS-SAMS 的 `PasswordUpdateForward` 请求，将操作转发给与其建立安全通道的同域可写 DC。可写 DC 必须是同域的 writable NC replica，并且会检查 RODC 是否获准缓存该计算机账户的凭据；若 RODC 不符合 PRP，更新会被拒绝，错误会返回给发起方。该流程本身不应与 SAMR 用户密码更改路径中的 RSO 即时复制优化混为一谈；成功更新后，秘密状态按常规目录复制收敛。如果计算机尚未与 RODC 建立安全通道，就不能假设请求会先到达 RODC；客户端可能需要直接联系可写 DC，或先完成账户预暂存与密码预填充。参见 [MS-SAMS：PasswordUpdateForward Request](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/6ac9099e-406d-4cc2-8341-2869fa4ffb2c) 和 [MS-SAMS：Normative Specification](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/6cc64c4a-166e-454a-959f-9f6241c6fee4)。
+计算机账户的机器密码通常通过 Netlogon 安全通道定期更改。如果计算机已经与 RODC 建立安全通道（这意味着 RODC 已有该计算机账户的机器密码），计算机在轮换机器密码时会发送 `NetrServerPasswordSet` 或 `NetrServerPasswordSet2`。RODC 不会直接写入本地目录数据库，而是通过 MS-SAMS 的 `PasswordUpdateForward` 请求，将操作转发给与其建立安全通道的同域可写 DC。可写 DC 必须是同域的 writable NC replica，并且会检查 RODC 是否获准缓存该计算机账户的凭据；若 RODC 不符合 PRP，更新会被拒绝，错误会返回给发起方。Windows 实现还会请求 RWDC 将更新后的机器密码立即复制回该 RODC，以缩短机器账户凭据的缓存收敛时间；若即时复制请求失败，后续仍可依靠常规 AD 复制完成同步。该操作与 SAMR 用户密码更改路径中的 RSO 请求目的相似，但触发入口不同，不能把两者的 RPC 消息或错误处理混为一谈。如果计算机尚未与 RODC 建立安全通道，就不能假设请求会先到达 RODC；客户端可能需要直接联系可写 DC，或先完成账户预暂存与密码预填充。参见 [MS-SAMS：PasswordUpdateForward Request](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/6ac9099e-406d-4cc2-8341-2869fa4ffb2c) 和 [MS-SAMS：Normative Specification](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/6cc64c4a-166e-454a-959f-9f6241c6fee4)。
 
 ##### `lastLogonTimestamp` 属性
 
 `lastLogonTimestamp` 是具有自身更新与复制规则的目录属性，与非复制的 lastLogon 不同。它不用于精确记录每一次登录的时间。
 
-当登录流程触发 `lastLogonTimestamp` 更新时，RODC 不会在本地写入这个复制属性，而是向同域的可写 NC 副本发送 `LastLogonTimeStampUpdatesForward` 请求。该请求由 RODC 上的登录尝试触发；可写副本负责执行属性更新。若更新请求返回错误，登录尝试不应受到影响。成功更新后，属性再通过常规 AD 复制传播。该属性的更新频率受登录时间戳机制控制，因此不能将它作为完整的实时身份验证日志。参见 [MS-SAMS：LastLogonTimeStampUpdatesForward Request](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/61916f3d-7843-40cb-a2a5-bb5cdd5367b2)。
+如果用户或计算机账户的密码已缓存在 RODC 上，并且登录时间戳算法判断需要更新，RODC 会先在本地目录副本中写入新的 `lastLogonTimestamp`，同时向同域可写 NC 副本发送 `LastLogonTimeStampUpdatesForward` 请求。可写 DC 处理转发请求后产生的时间戳略新于 RODC 本地写入的值；该更新随后通过常规 AD 复制传播，并覆盖 RODC 上较早的本地值。这个属性有意采用节流更新机制，不能用来精确记录每一次身份验证，也不能替代安全审计日志。参见 [MS-SAMS：LastLogonTimeStampUpdatesForward Request](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/61916f3d-7843-40cb-a2a5-bb5cdd5367b2)。
 
 > **注意**：WAN 不可用或适用的可写 DC 无法联系时，相应的 lastLogonTimestamp 转发无法正常完成。
 
