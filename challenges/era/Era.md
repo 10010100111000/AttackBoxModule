@@ -29,7 +29,7 @@ prompt: |
   提交文件平台归档材料中的完整 Archive Flag。
 answer: "TTP{4rht22etlbor44mu}"
 match: trim
-hint: 比较文件展示的业务范围与实际可访问范围。
+hint: 登录后观察文件列表和下载请求中的对象标识；比较账户实际拥有的文件与接口允许下载的文件。
 ~~~
 
 
@@ -40,7 +40,7 @@ prompt: |
   提交文件平台管理员业务区域中的完整 Identity Flag。
 answer: "TTP{v474xfgkr6kn7sou}"
 match: trim
-hint: 观察账户维护操作与身份之间的关联。
+hint: 检查安全问题更新功能是否验证被修改账户的归属，再观察恢复登录后可访问的管理区域。
 ~~~
 
 
@@ -51,7 +51,7 @@ prompt: |
   提交文件传输服务部署资料中的完整 FTP Flag。
 answer: "TTP{37ccqul6fhuaste7}"
 match: trim
-hint: 比较不同业务服务的账户使用范围。
+hint: 从备份中的账户资料恢复凭据后，检查 FTP 暴露的部署审计文件及其中的账户引用。
 ~~~
 
 
@@ -62,7 +62,7 @@ prompt: |
   提交主机普通系统用户持有的完整 User Flag。
 answer: "TTP{4t5ieypauufs2rbt}"
 match: trim
-hint: 留意文件平台功能和主机访问之间的关系。
+hint: 关注 FTP 暴露的 PHP 配置与 SSH2 扩展，再回到文件预览功能检查它如何处理流协议。
 ~~~
 
 
@@ -73,5 +73,5 @@ prompt: |
   提交主机系统管理员持有的完整 Root Flag。
 answer: "TTP{q7ffyssqih7xosbr}"
 match: trim
-hint: 比较维护功能的检查结果与其信任的内容。
+hint: 检查定时监控程序的组写权限与签名验证逻辑；确认它是否验证了可执行内容，而不只是签名身份。
 ~~~
