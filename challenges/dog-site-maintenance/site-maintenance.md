@@ -6,9 +6,9 @@ lab: dog
 
 # Site Maintenance
 
-## 前置条件
+请从全新靶机实例开始，不依赖其他 Challenge 的会话、Flag 或已取得的主机权限。从公开 HTTP 入口调查网站部署信息，恢复必要的账户凭据并建立 SSH 访问，再审查本机授权配置与管理工具，完成 Root 阶段评估。
 
-你已在 Dog 靶机上取得普通 Linux 用户权限。请继续从真实系统账户和本机管理工具的权限关系入手。
+**访问入口：** `http://<靶机IP>:80/`。
 
 ~~~quiz
 title: Root Flag
