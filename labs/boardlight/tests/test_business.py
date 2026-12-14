@@ -38,6 +38,14 @@ def get_with_host(host, route="/"):
         return response.read().decode("utf-8", errors="replace")
 
 
+# The Web-only Challenge starts at the target IP:80. Apache's first/default
+# virtual host must therefore serve the public site when the Host header is
+# the target IP, before the learner discovers the company's base domain.
+ip_entry_page = get_with_host("127.0.0.1")
+assert "BoardLight" in ip_entry_page and 'id="login"' not in ip_entry_page, (
+    "IP:80 initial entry did not serve the public/default company site"
+)
+
 # Reproduce the player's HTTP VHost discovery against one target IP.
 # The public/default vhost is returned for an unknown Host; the CRM Host
 # returns the native Dolibarr login form. This is not DNS-only discovery.
@@ -56,7 +64,7 @@ assert 'id="login"' in crm_page and "17.0.0" in crm_page, (
     "The CRM virtual host did not expose the native Dolibarr 17.0.0 login page"
 )
 assert crm_page != unknown_page, "CRM VHost was not distinguishable from the default vhost"
-print("PASS: HTTP Host comparison discovers the hidden Dolibarr CRM virtual host")
+print("PASS: IP:80 entry and HTTP Host comparison discover the hidden Dolibarr CRM virtual host")
 
 login = LoginForm()
 login.feed(get(""))
