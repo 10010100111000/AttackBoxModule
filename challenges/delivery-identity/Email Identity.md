@@ -9,18 +9,7 @@ lab: delivery
 
 Delivery 的客户支持团队通过 HelpDesk 接收访客请求，员工则使用独立的 Team Workspace 进行协作。请从公开服务开始，检查两个系统如何处理客户身份与邮件验证，并取得内部团队保存的第一枚 Flag。
 
-**访问入口：**
-- 公开门户：`http://delivery.trytopwn.test/`
-- 客户 HelpDesk：`http://helpdesk.delivery.trytopwn.test/`
-- Team Workspace：`http://delivery.trytopwn.test:8065/`
-
-在 AttackBox 的 hosts 文件中添加目标映射：
-
-```text
-TARGET_IP delivery.trytopwn.test helpdesk.delivery.trytopwn.test
-```
-
-将 `TARGET_IP` 替换为当前靶机实例的 IP。以上 Web 地址均已直接给出，不需要通过端口扫描发现。
+**访问入口：** `http://<靶机IP>:80/`。从公开门户开始，沿着页面中的正常业务导航进入客户 HelpDesk 和 Team Workspace。若页面链接使用训练域名，请根据实际发现的主机名自行配置本地解析；题面不预先公布内部业务主机名或其他服务端口。
 
 > 本题的 Web Flag 是 TryToPwn 教学扩展，不属于原始 HTB Delivery 的 User / Root Flag 集合；它用于单独标记邮件身份信任边界的 Web 学习目标。
 
