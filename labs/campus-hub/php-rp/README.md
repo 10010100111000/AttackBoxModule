@@ -13,25 +13,21 @@
 
 该客户端库从 Issuer Discovery 自动发现 Authorization、Token、UserInfo 和 JWKS 端点，并负责 ID Token 验证、Nonce 和 PKCE 处理。业务代码仍显式验证 State，并在 Token 交换时传入 `iss`。
 
-## 本地运行
+## 本地运行（推荐使用整套 Lab Compose）
 
-1. 复制 `.env.example` 为 `.env`。
-2. 将 `OIDC_CLIENT_SECRET` 设置为与 Campus IDP 的 `CAMPUSHUB_CLIENT_SECRET` 完全相同的随机值。
-3. 确保 IDP 静态客户端回调地址为：
-   `http://hub.campus.test:8080/oidc/callback`
-4. 安装 Composer 依赖：
-
-```sh
-composer install
-```
-
-5. 启动 PHP 服务：
+1. 在 `labs/campus-idp/` 复制 `.env.example` 为 `.env`；在本目录复制 `.env.example` 为 `.env`。
+2. 生成一个随机 Client Secret，并将同一个值分别填入 IDP 的 `CAMPUSHUB_CLIENT_SECRET` 与本 RP 的 `OIDC_CLIENT_SECRET`。迎新系统使用另一份独立 Client Secret。
+3. 确保本机 hosts/DNS 将 `id.campus.test` 和 `hub.campus.test` 指向 `127.0.0.1`。
+4. 从 `labs/campus-hub/` 目录启动 IDP 与 PHP RP：
 
 ```sh
-php -S 127.0.0.1:8080 -t public public/router.php
+docker compose up --build -d
+docker compose exec campus-idp npm run seed:dev
 ```
 
-6. 访问 `http://hub.campus.test:8080/`，点击统一身份认证登录。
+5. 访问 `http://hub.campus.test:8080/`，点击统一身份认证登录。浏览器会跳转到 `http://id.campus.test:8081/`；容器内部则通过 Docker 网络别名访问同一个 Issuer。
+
+也可以在本目录执行 `composer install`，然后用 PHP 内置服务器独立运行 RP；这种方式要求宿主机能解析 `id.campus.test`。
 
 ## 当前流程
 
