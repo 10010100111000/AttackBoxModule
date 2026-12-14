@@ -1,18 +1,12 @@
 ---
-summary: 从普通用户权限出发，审计 sudo 授权并获取独立 Root Flag。
+summary: 从靶机初始状态开始，审计 sudo 授权并获取独立 Root Flag。
 level: medium
 lab: down
 ---
 
 # Privilege Audit
 
-## 场景
-
-你已通过主机上的真实凭据完成普通用户登录，接下来需要检查该账户被赋予的系统管理权限。
-
-## 任务
-
-以当前普通用户身份调查本地 sudo 规则，取得 root 权限并提交 Root Flag。
+网络监控服务提供 URL 检查和 TCP 诊断功能，主机还使用真实的 PSWM 密码库保存账户凭据。请从靶机初始状态开始，自行侦察公开服务并完成必要的 Web 与本地凭据调查，取得普通 Linux 用户访问权限后，再检查该账户的系统管理授权。题面不预先提供域名、端口清单、SSH 服务信息、账户凭据或已有 Shell。
 
 ~~~quiz
 title: Root Flag
