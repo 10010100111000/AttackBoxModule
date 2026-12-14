@@ -3384,7 +3384,7 @@ Complete-ADServiceAccountMigration @params
 如果迁移对象选错或迁移过程需要回退，应先确认当前迁移阶段，再选择对应 cmdlet；`Undo` 与 `Reset` 不能当作同义命令使用：
 
 - **`Undo-ADServiceAccountMigration`**：撤销上一个迁移阶段。若迁移仍处于 Start 阶段，Undo 会解除 dMSA 与旧服务账户的关联；若迁移已经处于 Completed 阶段，Undo 只会把迁移退回 Start 阶段，并不会直接解除关联。
-- **`Reset-ADServiceAccountMigration`**：将已建立的迁移关系重置为未链接状态，解除 dMSA 与旧服务账户之间的关联。若迁移已经完成，通常应先使用 Undo 将其退回 Start 阶段，再按实际状态执行 Reset。
+- **`Reset-ADServiceAccountMigration`**：直接将迁移状态重置为初始状态，并解除 dMSA 与旧服务账户之间的关联。它与 Undo 不同，不是逐阶段回退；如果目标是彻底取消迁移并重新开始，应使用 Reset，而不必先执行 Undo。
 
 两条命令都不会替管理员自动恢复每台主机的服务配置、资源权限或运行状态。执行后应检查旧账户是否需要重新启用、dMSA 与旧账户的链接和状态属性、SPN/委派配置，并逐台验证服务；不要把命令返回成功等同于业务已回滚。
 
