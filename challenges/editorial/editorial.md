@@ -1,4 +1,6 @@
 ---
+
+**访问入口：** `http://<靶机IP>:80/`。从公开出版社网站的封面预览功能开始，无需先进行端口扫描。
 summary: 从出版社的封面预览功能开始调查，追踪内部 API、开发账户与部署流程中的信任边界，最终取得 User 和 Root Flag。
 level: medium
 lab: editorial
