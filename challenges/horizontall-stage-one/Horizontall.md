@@ -13,12 +13,14 @@ lab: horizontall
 Horizontall 的运维团队委托你检查其公开服务。评估范围仅限提供的目标实例。请从公开业务入口开始，记录外部可访问的功能，并验证管理功能的身份边界。
 
 ~~~quiz
-title: 识别公开评价数据的来源
+title: 评价数据的来源
 kind: question
 prompt: |
-  提交首页加载评价数据时使用的主机名。
+  首页显示的客户评价由哪个主机提供？只填写主机名，不包含协议、端口或路径。
 answer: "api-prod.horizontall.test"
 match: trim
+hint: |
+  检查首页加载的 JavaScript 资源，查找获取评价数据的请求地址；注意请求目标主机可能不同于当前页面主机。
 ~~~
 
 ~~~quiz
