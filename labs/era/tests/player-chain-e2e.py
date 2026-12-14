@@ -32,7 +32,14 @@ MONITOR = b""
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        if self.path == "/monitor" and MONITOR:
+        if self.path.startswith("/root-proof?"):
+            data = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            RESULTS["root_uid"] = data.get("uid", [""])[0]
+            RESULTS["root_readable"] = data.get("readable", [""])[0]
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"OK")
+        elif self.path == "/monitor" and MONITOR:
             self.send_response(200)
             self.send_header("Content-Length", str(len(MONITOR)))
             self.end_headers()
