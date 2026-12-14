@@ -14,6 +14,17 @@ Chemistry CIF Analyzer 用于上传、保存并分析 Crystallographic Informati
 **访问入口：** http://靶机IP:5000/
 
 ~~~quiz
+title: 确认 CIF 解析触发操作
+kind: question
+prompt: |
+  上传 CIF 文件后，哪个操作会触发服务端解析并显示晶体结构信息？
+answer: "View"
+match: ignore-case
+hint: |
+  区分文件上传保存与结构解析两个请求。上传成功后，从 Your Structures 列表打开对应结构，观察详情页的化学式和晶格信息。
+~~~
+
+~~~quiz
 title: CIF Analyzer Web Foothold
 kind: flag
 prompt: |
