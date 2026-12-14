@@ -12,6 +12,8 @@ lab: bountyhunter
 
 # 任务
 
+**访问入口：** `http://<靶机IP>:80/`。从公开门户开始；实验环境使用单一 HTTP 虚拟主机，不需要预先配置 hosts。
+
 1. 调查漏洞报告系统的 XML 处理流程，取得 development 账户的访问权限并提交 User Flag。
 2. 审计 development 账户被授予的 Skytrain 票据验证工具，取得 root 权限并提交 Root Flag。
 
