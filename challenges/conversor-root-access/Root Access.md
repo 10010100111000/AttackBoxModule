@@ -16,7 +16,8 @@ Conversor 提供文件转换服务，主机还配置了受限的系统维护程�
 title: Root Flag
 kind: flag
 prompt: |
-  提交系统管理员个人目录中保存的完整 Root Flag。
-answer: "TTP{r6m2q4v7n5c3x8pa}"
+  取得 Conversor 主机的 root 权限，读取并提交 Root Flag。
+answer: "TTP{46896c3fa0e8f3bb}"
 match: trim
+hint: 查看系统维护功能使用了哪些权限，以及它处理的数据来自哪里。
 ~~~
