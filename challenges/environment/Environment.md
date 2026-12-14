@@ -43,5 +43,5 @@ prompt: |
   提交目标主机系统管理员阶段对应的完整 Flag。
 answer: "TTP{p4x7m2q7v5k3r6az}"
 match: trim
-hint: 以普通用户身份检查系统授权和维护任务，关注程序执行时实际继承的权限与环境。
+hint: 检查 hish 的 sudo 授权和环境变量保留规则；关注 sudo 执行 Bash 脚本时会加载哪些环境配置。
 ```
