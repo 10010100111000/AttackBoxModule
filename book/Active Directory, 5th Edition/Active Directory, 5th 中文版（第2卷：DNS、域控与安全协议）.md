@@ -1474,7 +1474,7 @@ Windows Vista 及更高版本的客户端，在用户通过 Ctrl-Alt-Delete 更�
 
 `lastLogonTimestamp` 是具有自身更新与复制规则的目录属性，与非复制的 lastLogon 不同。它不用于精确记录每一次登录的时间。
 
-如果用户或计算机账户通过 RODC 完成身份验证，且登录时间戳算法判断需要更新，RODC 不会直接在本地只读目录副本中写入 `lastLogonTimestamp`，而是向同域可写 NC 副本发送 `LastLogonTimeStampUpdatesForward` 请求。可写 DC 会根据账户 SID 定位对象，并再次检查该 RODC 是否获准缓存该对象的凭据；只有通过检查，才会按属性自身的更新算法将 `lastLogonTimestamp` 写入目录，且该更新必须作为 originating update 产生。之后，该更新通过常规 AD 复制传播到其他副本，包括发起请求的 RODC。这个属性有意采用节流更新机制，不能用来精确记录每一次身份验证，也不能替代安全审计日志。参见 [MS-SAMS：LastLogonTimeStampUpdatesForward Request](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/61916f3d-7843-40cb-a2a5-bb5cdd5367b2) 和 [MS-SAMS：LastLogonTimeStampUpdatesForward 响应端规范](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/33b0c6b1-22e8-497d-9a41-561c80ab7fe2)。
+当用户或计算机账户的凭据已缓存在 RODC、并由该 RODC 本地完成身份验证时，如果登录时间戳算法判断需要更新，RODC 不会直接在本地只读目录副本中写入 `lastLogonTimestamp`，而是向同域可写 NC 副本发送 `LastLogonTimeStampUpdatesForward` 请求。可写 DC 会根据账户 SID 定位对象，并再次检查该 RODC 是否获准缓存该对象的凭据；只有通过检查，才会按属性自身的更新算法将 `lastLogonTimestamp` 写入目录，且该更新必须作为 originating update 产生。之后，该更新通过常规 AD 复制传播到其他副本，包括发起请求的 RODC。如果凭据未缓存在 RODC、身份验证请求已转发给可写 DC，则由处理身份验证的可写 DC 按自身的登录处理逻辑更新该属性，不走上述 RODC 转发路径。这个属性有意采用节流更新机制，不能用来精确记录每一次身份验证，也不能替代安全审计日志。参见 [MS-SAMS：LastLogonTimeStampUpdatesForward Request](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/61916f3d-7843-40cb-a2a5-bb5cdd5367b2) 和 [MS-SAMS：LastLogonTimeStampUpdatesForward 响应端规范](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/33b0c6b1-22e8-497d-9a41-561c80ab7fe2)。
 
 > **注意**：WAN 不可用或适用的可写 DC 无法联系时，`LastLogonTimeStampUpdatesForward` 请求可能无法完成，导致目录中的时间戳暂时滞后。但 MS-SAMS 规定，转发更新返回错误时，不应影响原本的登录尝试；因此不能把这类更新时间戳的失败当作身份验证失败。参见 [MS-SAMS：LastLogonTimeStampUpdatesForward Request](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/61916f3d-7843-40cb-a2a5-bb5cdd5367b2)。
 
@@ -1542,7 +1542,7 @@ HKLM\System\CurrentControlSet\Services\DNS\Parameters
 
 #### W32Time 服务
 
-RODC 的时间服务涉及两个方向：RODC 自身作为客户端选择上游时间源；分支客户端则可能把 RODC 作为 NTP 时间服务器。RODC 自身作为域成员遵循 Windows 域时间层次，可以根据时间层次和网络可达性与合适的 DC 同步；它并不因为是只读 DC 就只能使用某一台固定的可写 DC。客户端能否通过 RODC 同步，则取决于本地是否缓存客户端计算机账户密码，以及 W32Time 的时间请求链接（chaining）是否可用。不要把上游时间源选择与客户端请求代理混为一谈。
+RODC 的时间服务涉及两个方向：RODC 自身作为客户端选择上游时间源；分支客户端则可能把 RODC 作为 NTP 时间服务器。RODC 自身作为域成员遵循 Windows 域时间层次，其上游时间源应是可写域控制器，而不是另一台 RODC；它可以根据时间层次和网络可达性与合适的可写 DC 同步，并不因为是只读 DC 就只能使用某一台固定的可写 DC。客户端能否通过 RODC 同步，则取决于本地是否缓存客户端计算机账户密码，以及 W32Time 的时间请求链接（chaining）是否可用。不要把上游时间源选择与客户端请求代理混为一谈。
 
 当 RODC 收到来自客户端的时间同步请求时，其处理方式会因 RODC 是否缓存了该客户端计算机账户的密码而有很大差异。如果 RODC 在本地缓存了该密码，就可以在本地验证并处理该客户端的时间同步请求。如果没有缓存该密码，只有在 W32Time 链接机制启用且能够联系合适的可写 DC 时，RODC 才能代理该请求；如果链接机制被禁用，未缓存密码的客户端就不能通过这台 RODC 完成时间同步。
 
