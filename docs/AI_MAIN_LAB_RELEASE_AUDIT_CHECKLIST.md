@@ -39,10 +39,10 @@
 
 共发现 74 个 labs 目录、74 个顶层可发布 Dockerfile。逐台审查其运行实现与 Challenge 映射。
 
-- [ ] `alert` — `labs/alert/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [~] `alert` — Web-only 目标，真实 Markdown/XSS/管理员 Chromium/本地路径读取链和 E2E 存在；已补正确 HTTP IP:8080 初始入口，待分支 CI 复验。
 - [ ] `artificial` — `labs/artificial/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [ ] `base` — `labs/base/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [ ] `bashed` — `labs/bashed/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [~] `base` — PHP 7.2 strcmp 类型错误、上传执行、凭据复用、SSH、sudo find 链与真实实现一致；Web-only User Challenge 和完整 User/Root Challenge 均从 IP:80 起步，已明确入口，完整 E2E 通过设计待分支复验。
+- [~] `bashed` — 原始 Arrexel/phpbash、www-data→scriptmanager→root cron 真实链与 E2E 一致；Root focused Challenge 原先依赖已取得 www-data，已改为从新实例 IP:80 独立起步；三份题面已补入口，待分支 CI 复验。
 - [x] `bike` — IP:80 入口正确；Handlebars 4.1.1 模板源注入与公开 SSTI 利用路径一致；现有 CI 从独立 HTTP attacker 验证 root 上下文并取得精确版本 Flag，完整 E2E 有效，无需改题面。
 - [~] `boardlight` — 公开 Writeup 与真实 Dolibarr/Enlightenment 实现一致；已改为 Web/User/Root 三道独立题，初始 Web 入口为 IP:80，CRM Host 后续发现；生成器和 workflow 已同步，待分支 CI 复验。
 - [!] `bountyhunter` — 已修复三个 Challenge 的 IP:80 初始入口和 Skytrain Root 独立起步；完整 XXE→SSH→sudo eval E2E 存在。但 main 没有任何 release manifest，种子和答案仍是 `*_default` 占位符，只有手动 release workflow 会生成固定版本，当前不能作为正式上线 Flag 发布。
@@ -61,7 +61,7 @@
 - [~] `devvortex` — Web-only Joomla 4.2.6 / CVE-2023-23752 路径与实现及网络 E2E 相符；已将初始入口改为 IP:80，隐藏 Joomla vhost 由 Contact 信息和 HTTP Host 枚举发现，待分支 CI 复验。
 - [ ] `django-debug-xss` — `labs/django-debug-xss/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [~] `dog` — 已对照 0xdf 原始 Writeup 与 main 实现；发现独立 User Challenge 缺失、Root Challenge 明示依赖已拿到普通用户、Web Challenge 未提供明确 HTTP/IP:port 入口；现有 E2E 是分阶段测试，Web module upload、SSH User、sudo Bee Root 未按同一条完整路径连续执行。
-- [ ] `down` — `labs/down/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [~] `down` — 已补五份 Challenge 的 HTTP IP:80 入口，并将 Credential Recovery/Privilege Audit 改为从全新实例独立开始；真实 curl file://、netcat 参数注入、PSWM、SSH、sudo 完整 E2E 已存在，待当前分支 CI 复验。
 - [ ] `editorial` — `labs/editorial/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `environment` — `labs/environment/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [!] `era` — 已核对 0xdf 原始路径与五枚 Flag；六份 Challenge 已改为 IP:80 初始入口，Root 题已移除前置依赖。现有测试仍使用预置凭据/阶段性 Flag 验收，没有从新实例连续完成备份 IDOR→凭据发现→FTP/SSH2→Root 的完整链，暂缓上线。
@@ -841,6 +841,54 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - 入口：Challenge 原来只说“从公开服务开始”，没有明确入口。已补 `http://<靶机IP>:80/`，不需初始 hosts；从 Contact email 发现域名后再进行 HTTP Host 枚举。
 - E2E：`labs/devvortex/tests/vhost-discovery.py` 明确要求初始 locator 是 IP，先取 public Contact 页面，提取 base domain，再枚举 HTTP Host 找 Joomla 4.2.6。README 描述的 exploit attacker 继续执行配置泄露、Super User 登录、template editor PHP execution 和精确 Web Flag 获取；无 SSH 或 root stage。
 - 判定：Web-only 目标 / Quiz / 入口正确，初始入口修复已提交，待本分支 PR CI 复验。
+
+
+## Down 审查记录（2026-12-14）
+
+- Lab / Challenge：`down`；综合 Down + Source Review、TCP Diagnostics、Credential Recovery、Privilege Audit 四道专项题。
+- 公开资料：0xdf https://0xdf.gitlab.io/2025/06/17/htb-down.html；HTB 官方机器页 https://www.hackthebox.com/machines/down；Julynx/pswm v1.5 source https://github.com/Julynx/pswm。
+- 公开路径：HTTP URL checker → PHP source disclosure / `curl file://` 本地文件读取 → `expertmode=tcp` 页面 → 原始端口参数未规范化地传给 netcat → www-data shell → 真 PSWM 1.5 cryptocode vault → 离线恢复 Master Password / aleks SSH 密码 → SSH User → sudo /bin/sh → Root。
+- 本地实现：Ubuntu 22.04 + Apache/PHP、curl、netcat-traditional、OpenSSH、sudo、原始 PSWM v1.5；真实 file:// 参数和 netcat 参数注入，没有模拟 API。User Flag 0400 aleks，Root Flag 0600 root。
+- Challenge 原问题：Credential Recovery 和 Privilege Audit 题面分别以“已发现 SSH/用户登录”为起点，不能独立起步。已改为从新实例 HTTP URL 检测入口开始，分别重走所需的文件读取/凭据恢复路径；Root 题从新实例重走完整 Web→PSWM→SSH→sudo。
+- 入口：所有五份题面已明确 `http://<靶机IP>:80/`；FTP/SSH 是后续自行发现的服务。
+- Quiz：四枚 Flag 与 0.3.0 Manifest/seed 一致。README 特别说明 File Read/Web Execution 两枚 Flag 都可由 www-data 读取，Web Execution Flag 是教学目标而不是技术上强制的阶段解锁；没有人为增加解锁机制。
+- E2E：`labs/down/tests/attacker.py` 从 HTTP 首页开始，通过 curl file:// 读取 File Read Flag、netcat 参数注入取得 www-data 和 Web Flag、读取真实 PSWM vault、离线解密、SSH aleks 取 User Flag、sudo 取得 UID 0 和 Root Flag；验证低权限不能越权读 User/Root 文件，不使用 docker exec。
+- 判定：Challenge 独立起步 FIXED；E2E 完整，待当前分支 PR CI 复验。
+
+## Alert 审查记录（2026-12-14）
+
+- Lab / Challenge：`alert`；Blind Review，Web-only。
+- 公开资料：0xdf https://0xdf.gitlab.io/2025/03/22/htb-alert.html；IppSec https://www.youtube.com/watch?v=zSBEfW46zd0。
+- 公开路径：HTTP 8080 Markdown 服务 → 上传文档/分享链接 → contact submission → 站点管理员 Chromium 访问 share → Markdown raw HTML stored XSS → browser fetch loopback message reader → 读取私有消息文件中的 Web Flag。
+- 实现证据：真实 Python-Markdown parser、raw HTML passthrough、target-local Chromium、真实 contact queue 和 PHP 读取器；读取器对攻击沙箱来源返回 403，管理员浏览器访问才可读取。不是模拟 DOM 或假浏览器。
+- 入口：Dockerfile 明确 EXPOSE 8080，healthcheck 访问 `127.0.0.1:8080/index.php`。Challenge 已补 `http://<靶机IP>:8080/`。
+- Quiz：share 参数 `link_share` 与分享链接实现一致；Local Reader Boundary 403 与应用来源校验一致；Flag 答案与 manifest/seed 一致。没有 Root Flag 或 Linux 阶段，符合 Web-only 目标。
+- E2E：`labs/alert/tests/browser_proof.py` 通过独立 attacker 上传 Markdown、触发管理员浏览器、接收回调并通过 loopback reader 取 Flag；workflow 不依赖目标文件系统直接读取 Flag。
+- 判定：Web-only 目标 / Quiz / 入口 PASS（入口刚修复，待分支 CI 复验）。
+
+## Base 审查记录（2026-12-14）
+
+- Lab / Challenge：`base`；Base Web、Base integrated。
+- 公开资料：0xdf https://0xdf.gitlab.io/2020/04/21/htb-base.html；HTB 官方机器页 https://www.hackthebox.com/machines/base。
+- 公开路径：HTTP 80 → Apache directory listing /login → 暴露 Vim swap `.swp` → PHP 7.2 `strcmp(array,string)` 返回 NULL + loose `==0` 认证绕过 → 上传 PHP → www-data → 应用配置中 lewis/john 密码复用 → SSH john / User → sudo `/usr/bin/find` `-exec` → Root。
+- 本地实现：真实 PHP 7.2、Apache、OpenSSH、GNU find、sudo；Vim swap 内容和登录逻辑对照原始 writeup，上传是实际 PHP 文件执行。
+- Challenge：Base Web 为 Web Security 目标，止于 Web 执行上下文可取得的 User Flag；Base integrated 从初始入口独立完成 Web→SSH→Root，提交 User + Root 两枚 Flag。两题共享同一 User Flag 是综合题复习，不依赖运行状态。
+- 入口：Web 与 integrated 题均已明确 `http://<靶机IP>:80/`；Dockerfile 发布 HTTP 80/SSH 22。
+- Quiz：strcmp、.swp、PHP 7.2 NULL、/_uploaded/、www-data、john、find、-exec 与实际源代码/权限路径一致；Flag 对应版本 Manifest。
+- E2E：README 声明独立 attacker 从 HTTP+SSH 真实利用链取得两枚 Flag；需检查 workflow 当前 HEAD 的执行脚本是否没有直接读取目标 Flag。待分支 CI 复验。
+- 判定：入口 FIXED；Quiz 与路径匹配；E2E 代码需最终 CI 复验。
+
+## Bashed 审查记录（2026-12-14）
+
+- Lab / Challenge：`bashed`；Bashed integrated、Developer Console、Scheduled Maintenance。
+- 公开资料：0xdf https://0xdf.gitlab.io/2018/04/29/htb-bashed.html；HTB 官方机器页 https://www.hackthebox.com/machines/bashed；Arrexel/phpbash upstream source https://github.com/Arrexel/phpbash。
+- 公开路径：HTTP 80 public development site → 目录枚举发现 `/dev/` → 原始 PHPBash → www-data → sudo -u scriptmanager → 修改 `/scripts/test.py` → root cron 每分钟执行 → Root。
+- 实现证据：原始 PHPBash full/minified 文件以 upstream Git blob hash 固定；Apache/PHP 实际运行 shell_exec；sudoers 真实授权 www-data→scriptmanager；root cron 执行真实 Python 文件。
+- Challenge 原问题：Scheduled Maintenance focused Root 题原先直接要求“已取得 www-data”，依赖其他题完成。已改为从全新实例公开 HTTP 网站开始，独立发现 PHPBash、取得 www-data、切换 scriptmanager 并完成 root cron。
+- 入口：Bashed、Developer Console、Scheduled Maintenance 三题均明确 `http://<靶机IP>:80/`，符合 Apache 80 默认站点。
+- Quiz：User Flag / Root Flag 与 versioned release 同步；两道 focused 题分别提交对应阶段 Flag，integrated 题包含 User+Root 两枚 Flag。
+- E2E：`labs/bashed/tests/attack_path.py` 从独立 attacker 的 HTTP 首页开始，执行原 PHPBash、sudo pivot、修改真实 cron 脚本，等待 root cron 执行后验证 UID 0 和 Root Flag；不直接读取目标文件。完整链已在 dedicated workflow 中实现。
+- 判定：Root focused 题独立起步 FIXED；E2E 完整，待本分支 PR CI 复验。
 
 ## 完成条件
 
