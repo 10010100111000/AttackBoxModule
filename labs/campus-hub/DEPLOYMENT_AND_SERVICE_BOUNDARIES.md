@@ -100,7 +100,15 @@ flowchart TB
 - Adapter 持久化要求：https://oidc-provider.dev/configuration/adapter/
 - OpenID Foundation 认证实现目录：https://openid.net/certification/certified-openid-connect-implementations/
 
-该选型是推荐基线，不表示本仓库已经安装或验收该库。正式开始实现前还需验证当前 Node LTS、库版本、SQLite Adapter 兼容性和容器体积。
+该选型已进入第一轮工程实现：
+
+- 代码目录：`labs/campus-idp/`；
+- Provider 版本固定为 `oidc-provider@9.16.1`；
+- 已有中文 Login / Consent 交互、SQLite Adapter、静态 Client 注册、签名 JWKS 持久化和 Docker Compose 本地配置；
+- 已强制 PKCE、禁用开发交互和动态客户端注册；
+- 已有 Adapter 原子消费/重放测试与 scrypt 单元测试。
+
+当前仍是工程初版，不代表完整 OIDC 互操作或生产验收通过。CI 未取得可核验的运行结果，package-lock 仍待生成并提交。
 
 ## 5. 网络信任边界
 
