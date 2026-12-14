@@ -25,5 +25,5 @@ prompt: |
   提交主机普通系统用户持有的完整 User Flag。
 answer: "TTP{4t5ieypauufs2rbt}"
 match: trim
-hint: 留意文件平台功能和主机访问之间的关系。
+hint: 关注 FTP 暴露的 PHP 配置与 SSH2 扩展，再回到文件预览功能检查它如何处理流协议。
 ~~~
