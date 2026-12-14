@@ -64,7 +64,7 @@
 - [ ] `down` — `labs/down/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `editorial` — `labs/editorial/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `environment` — `labs/environment/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [ ] `era` — `labs/era/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [!] `era` — 已核对 0xdf 原始路径与五枚 Flag；六份 Challenge 已改为 IP:80 初始入口，Root 题已移除前置依赖。现有测试仍使用预置凭据/阶段性 Flag 验收，没有从新实例连续完成备份 IDOR→凭据发现→FTP/SSH2→Root 的完整链，暂缓上线。
 - [ ] `expressway` — `labs/expressway/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `facts` — `labs/facts/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `forge` — `labs/forge/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -269,17 +269,17 @@
 ### environment-web
 - [ ] `challenges/environment-web/Environment Web.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### era
-- [ ] `challenges/era/Era.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [~] `challenges/era/Era.md` — 五枚 Flag 的综合题；已改为 IP:80 起步，文件门户 Host 由页面链接发现。 — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### era-archive
-- [ ] `challenges/era-archive/Archive Access.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [~] `challenges/era-archive/Archive Access.md` — Archive Flag 的 IDOR 目标与实现一致；入口改为 IP:80。 — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### era-ftp
-- [ ] `challenges/era-ftp/Credential Discovery.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [~] `challenges/era-ftp/Credential Discovery.md` — FTP 审计资料 Flag 与实际 FTP 文件一致；入口改为 IP:80，凭据发现的完整 E2E 仍缺。 — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### era-identity
-- [ ] `challenges/era-identity/Identity Recovery.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [~] `challenges/era-identity/Identity Recovery.md` — 管理员安全问题更新/恢复路径与实现一致；入口改为 IP:80。 — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### era-signer
-- [ ] `challenges/era-signer/Signature Audit.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [~] `challenges/era-signer/Signature Audit.md` — Root Flag 与真实签名监控路径一致；已移除依赖其他 Challenge 的前置描述，改为从初始入口独立起步。 — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### era-user
-- [ ] `challenges/era-user/Local Access.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
+- [~] `challenges/era-user/Local Access.md` — User Flag 目标与 PHP SSH2 路径一致；入口改为 IP:80，凭据恢复到 SSH2 的完整链仍缺。 — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### expressway-root
 - [ ] `challenges/expressway-root/Expressway Root Access.md` — 正文 / Quiz / Hint / 入口 / 独立起步 / 公开 Writeup 对照 / E2E
 ### expressway-user
@@ -641,6 +641,18 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - E2E：原 workflow 只分别验证真实 Struts JSP 上传、已知 james 密码 SSH、tcpdump helper UID 0；README 也明确没有连续玩家会话。已新增 `labs/strutted/tests/full_chain_e2e.py`，按 Web 上传 → 从 Tomcat 配置恢复密码 → SSH james/User Flag → tcpdump helper/Root Flag 连续执行，并加入 `.github/workflows/strutted-lab.yml`。当前尚未在 CI 执行，不能标记通过。
 - Flag 同步：已修改 `scripts/generate_strutted_release.py`，使 Web/User/Root 三份 Challenge 各自对应单枚 Flag；workflow 已增加新 User Challenge 的路径触发和 seed/answer diff 检查。
 - 判定：Challenge 结构和入口 FIXED；完整链 E2E 待 CI 通过，当前仍 BLOCK 上线。
+
+
+## Era 审查记录（2026-12-14）
+
+- Lab / Challenge：`era`；综合题 + Archive / Identity / FTP / User / Root 五道专项题。
+- 原始公开 Writeup：0xdf https://0xdf.gitlab.io/2025/11/29/htb-era.html（2025-11-29）；Iven https://iven.in/posts/Era/。
+- 公开路径：HTTP 80 → 发现 `file.era.htb` vhost → 注册/登录文件门户 → 枚举 download.php 文件 ID 并通过 IDOR 下载站点备份（含 SQLite）→ 分析数据库/破解密码 → FTP 取部署资料 → 修改管理员安全问题并恢复管理员身份 → 利用管理员文件预览的 PHP SSH2 stream wrapper 执行本机命令 → 以 eric 身份取得 User → 修改 devs 组可写的 monitor ELF，利用 root cron 的签名信任缺陷取得 Root。
+- 本地实现证据：`labs/era/nginx.conf` 中 era.test 是 default_server，file.era.test 是独立 PHP-FPM vhost；`landing.html` 的 Client file portal 链接直接公开 file.era.test，因此本地重建的发现路径与原始 Writeup 的 Host fuzz 有差异（可从 landing link 发现），不需要先盲猜域名；FTP vsftpd、真实 PHP SSH2、SQLite、签名 ELF、root cron 均在 Docker 实现中存在。
+- 正文 / 入口：原六份 Challenge 都要求预先映射 `era.test` 与 `file.era.test`，把文件门户主机名提前告知。已全部改为初始入口 `http://<靶机IP>:80/`；先访问 landing page，从链接发现 file portal，再映射 `file.era.test`。Root Challenge 原先要求先取得普通用户权限并可接续其他题，已改为从全新实例独立起步。
+- Quiz / Hint：五枚 Flag 答案与 release Manifest / 目标位置一致；Archive 指向文件访问范围，Identity 指向账户维护身份边界，FTP 指向跨服务凭据，User 指向 SSH2/主机身份，Root 指向签名信任边界，方向与实现一致。
+- E2E：`e2e.sh` 验证普通注册/上传/下载/恢复/FTP/SSH2；`flag-targets.sh` 分别读取五个 Flag，但使用固定文件 ID、预置 yuri/eric 凭据或直接以 root 读取 Root Flag；`web-preview-proof.sh` 只断言 HTTP 页面包含 Opening，未断言命令输出/真实 foothold；`root-exploit-proof.sh` 从预置 eric 用户开始验证 root cron。没有一条从新实例 IP:80 开始、通过备份数据库恢复凭据、FTP/SSH2 获得 foothold、再完成 Root 的完整玩家路径。
+- 判定：Challenge 入口 / Root 独立起步 FIXED；完整利用 E2E BLOCK，上线前必须补齐真实路径测试。
 
 ## 完成条件
 
