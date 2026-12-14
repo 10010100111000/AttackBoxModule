@@ -15,9 +15,11 @@ lab: horizontall
 title: 确认内部 Web 应用的监听端口
 kind: question
 prompt: |
-  提交通过现有服务访问内部 Web 应用时对应的 TCP 端口号。
+  通过现有服务访问内部 Web 应用时，目标服务监听的 TCP 端口号是多少？
 answer: "8000"
 match: trim
+hint: |
+  在已经获得的服务端会话中查看 TCP 监听列表，找到内部 Web 服务对应的端口；不要把对外网站端口当成内部服务端口。
 ~~~
 
 完成后提交此前取得的用户级 Flag，以及本阶段要求的系统级 Flag。
