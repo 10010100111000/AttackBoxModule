@@ -20,7 +20,7 @@ FLAG_IDS = {
 }
 EXPECTED_QUIZZES = {
     "horizontall-stage-one": [
-        ("question", "识别公开评价数据的来源", "提交首页加载评价数据时使用的主机名。", "api-prod.horizontall.test"),
+        ("question", "评价数据的来源", "首页显示的客户评价来自哪个主机？只填主机名，不含协议、端口或路径。", "api-prod.horizontall.test"),
         ("question", "确认管理端版本", "提交管理初始化信息报告的版本号。", "3.0.0-beta.17.4"),
         ("flag", "获取 Horizontall 用户账户的 Flag", "提交本阶段取得的完整用户级 Flag。", "user-flag"),
     ],
