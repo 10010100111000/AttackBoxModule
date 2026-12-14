@@ -1,5 +1,16 @@
 name: Cronos source-backed DNS to root independent CI
 on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - 'labs/cronos/**'
+      - 'challenges/cronos/**'
+      - 'challenges/cronos-dns-discovery/**'
+      - 'challenges/cronos-admin-access/**'
+      - 'challenges/cronos-net-tool/**'
+      - 'challenges/cronos-cron-audit/**'
+      - 'scripts/generate_cronos_release.py'
+      - '.github/workflows/cronos-e2e.yml'
   pull_request:
     paths:
       - 'labs/cronos/**'
