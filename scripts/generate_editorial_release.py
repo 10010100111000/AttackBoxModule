@@ -65,7 +65,7 @@ def main() -> None:
             "permissions": PERMISSIONS,
             "notes": "Immutable release values baked into the target image; runtime never generates or injects Flags."
         }
-        manifest_path.write_text(json.dumps(manifest, indent=2) + "\\n", encoding="utf-8")
+        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     values = manifest.get("flags", {})
@@ -86,7 +86,7 @@ def main() -> None:
         return
 
     for name in NAMES:
-        (FLAGS_DIR / f"{name}.txt").write_text(values[name] + "\\n", encoding="utf-8")
+        (FLAGS_DIR / f"{name}.txt").write_text(values[name] + "\n", encoding="utf-8")
     write_answers(values)
     print(f"Editorial {args.version}: image seeds and Challenge answers synchronized")
 
