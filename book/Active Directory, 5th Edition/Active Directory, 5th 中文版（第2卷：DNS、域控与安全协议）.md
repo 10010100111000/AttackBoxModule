@@ -3376,7 +3376,12 @@ Complete-ADServiceAccountMigration @params
 > **注意**：迁移完成不等于服务管理器中配置的登录账户名称会自动改写为 dMSA。服务实例仍可能保留原服务账户的配置，Windows 会依据新旧账户之间的目录关联，将适用的身份验证请求映射到 dMSA。因此，必须保留原服务账户对象；删除它会破坏关联并可能导致服务停止。完成迁移后，应逐台验证服务实际使用的 dMSA 身份及资源访问权限。参见 [Microsoft：Delegated Managed Service Accounts FAQ](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-faq) 和 [Setting up dMSA](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-set-up-dmsa)。
 
 
-如果迁移对象选错或迁移过程需要撤销，可以使用 `Undo-ADServiceAccountMigration` 或 `Reset-ADServiceAccountMigration`。具体回退方式应根据当前迁移状态选择，并在执行前核对 dMSA 与旧账户的关联。
+如果迁移对象选错或迁移过程需要回退，应先确认当前迁移阶段，再选择对应 cmdlet；`Undo` 与 `Reset` 不能当作同义命令使用：
+
+- **`Undo-ADServiceAccountMigration`**：撤销上一个迁移阶段。如果当前处于迁移开始阶段，它会解除 dMSA 与旧服务账户之间的迁移关联；如果迁移已经完成，它会把迁移状态回退到开始阶段，而不是直接删除 dMSA 或恢复所有主机上的服务配置。执行后仍须检查旧账户状态、目录链接和权限，并逐台验证服务。
+- **`Reset-ADServiceAccountMigration`**：将迁移关系重置为未活动或未链接状态，适用于需要清除迁移关联并重新开始的场景。执行前应确认当前状态和后续计划；不要在只想撤销最近一步时不加判断地使用 Reset。
+
+两条命令都要求提供对应的 dMSA `-Identity` 和旧账户 `-SupersededAccount` DN。回退不会替代逐台服务检查，也不能弥补已经删除旧账户所造成的关联丢失。参见 [Microsoft：Setting up delegated Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-set-up-dmsa) 和 [Undo-ADServiceAccountMigration](https://learn.microsoft.com/en-us/powershell/module/activedirectory/undo-adserviceaccountmigration?view=windowsserver2025-ps)。
 
 **dMSA 迁移与密钥获取事件**
 
