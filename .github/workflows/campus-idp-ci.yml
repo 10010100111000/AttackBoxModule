@@ -1,0 +1,54 @@
+name: Campus IDP CI
+
+on:
+  push:
+    branches:
+      - campus/campushub-architecture-20261214
+    paths:
+      - "labs/campus-idp/**"
+      - ".github/workflows/campus-idp-ci.yml"
+  pull_request:
+    paths:
+      - "labs/campus-idp/**"
+      - ".github/workflows/campus-idp-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  campus-idp:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: labs/campus-idp
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+          cache: npm
+          cache-dependency-path: labs/campus-idp/package-lock.json
+
+      - name: Resolve and verify dependency lock
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build container image
+        run: docker build --tag campus-idp:ci .
+
+      - name: Preserve generated package lock for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: campus-idp-package-lock
+          path: labs/campus-idp/package-lock.json
+          if-no-files-found: error
+          retention-days: 3
