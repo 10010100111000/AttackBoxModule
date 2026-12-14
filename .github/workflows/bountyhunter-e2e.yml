@@ -51,10 +51,20 @@ jobs:
               "challenges/bountyhunter-xml-external-entity/xml-external-entity.md": [flags["user"]],
               "challenges/bountyhunter-skytrain-eval/skytrain-eval.md": [flags["root"]],
           }
+          def flag_answers(content):
+              answers = []
+              for block in content.split("~~~quiz")[1:]:
+                  block = block.split("~~~", 1)[0]
+                  if "kind: flag" not in block:
+                      continue
+                  for line in block.splitlines():
+                      if line.startswith('answer: "'):
+                          answers.append(line.split('"', 2)[1])
+              return answers
           for filename, answers_expected in expected.items():
               content = (root / filename).read_text()
               assert "lab: bountyhunter" in content
-              assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == answers_expected, filename
+              assert flag_answers(content) == answers_expected, filename
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               for name in ("user", "root"):
                   output.write(f"{name}={flags[name]}\n")
