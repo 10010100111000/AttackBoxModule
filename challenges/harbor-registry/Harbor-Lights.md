@@ -8,6 +8,8 @@ Harbor Registry 为社区成员登记公开资料，也允许访客提交个人�
 
 取得编辑部可访问的 Web Flag。本题考察网站阶段。
 
+**访问入口：** `http://<靶机IP>:8000/`。
+
 ```quiz
 title: 获取编辑部的 Web Flag
 kind: flag
