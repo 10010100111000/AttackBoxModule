@@ -18,6 +18,7 @@
     "koa": "2.16.1",
     "koa-bodyparser": "4.4.1",
     "koa-mount": "4.0.0",
-    "oidc-provider": "9.16.1"
+    "oidc-provider": "9.16.1",
+    "koa-static": "5.0.0"
   }
 }
