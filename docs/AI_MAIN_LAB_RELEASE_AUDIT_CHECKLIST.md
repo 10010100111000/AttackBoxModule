@@ -47,7 +47,7 @@
 - [~] `boardlight` — 公开 Writeup 与真实 Dolibarr/Enlightenment 实现一致；已改为 Web/User/Root 三道独立题，初始 Web 入口为 IP:80，CRM Host 后续发现；生成器和 workflow 已同步，待分支 CI 复验。
 - [!] `bountyhunter` — 已修复三个 Challenge 的 IP:80 初始入口和 Skytrain Root 独立起步；完整 XXE→SSH→sudo eval E2E 存在。但 main 没有任何 release manifest，种子和答案仍是 `*_default` 占位符，只有手动 release workflow 会生成固定版本，当前不能作为正式上线 Flag 发布。
 - [~] `cap` — 公开路径 PCAP IDOR→FTP 凭据→SSH→Python cap_setuid 与真实实现一致；已补两题 IP:80 入口并明确 Setuid 题从新实例独立走完整链；CI E2E 是网络侧真实完整链，当前分支待复验。
-- [ ] `caption` — `labs/caption/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [~] `caption` — 公开入口必须使用 `caption.ttp` + hosts（HAProxy Host ACL）；Web/H2C/File 题入口一致。Thrift Root 题原先依赖已获得 Margo 账户，已改为从公开门户独立重走全链；已有四 Flag 网络 E2E。main tree 与 catalog 状态冲突（catalog 标注未合并/未发布），需核实发布状态并分支 CI 复验。
 - [~] `cat` — 公开路径与 PHP/XSS/SQLite/SSH/Gitea 1.22.0 CVE-2024-6886 实现一致；两题初始入口为 IP:80，已修正 README 的 hosts 强制要求为可选别名，并增加 CI 直接 IP 检查；完整链 E2E 已存在，当前分支待复验。
 - [~] `chemistry` — CIF Analyzer TCP/5000 入口与真实 pymatgen/aiohttp 组件一致；Linux Root 题原先接续 Web 题，已改为全新实例从 CIF Analyzer 独立完成 User→Root。完整 E2E 已从 HTTP 上传走到 root SSH，待分支 CI 复验。
 - [ ] `code` — `labs/code/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -57,8 +57,8 @@
 - [~] `cronos` — 真实 DNS/Apache/PHP/MariaDB/cron 链与公开 Writeup 一致；四道专项题均已补全从目标 IP 独立起步的 DNS/HTTP 发现路径，Root 不再要求预先取得 Web 权限。完整 DNS→SQLi→www-data→root cron E2E 已存在，待分支 CI 复验。
 - [~] `crossfit` — 已对照 0xdf/JustAhmed/zweilosec 公共路径；三道题已改为 IP:80 初始入口、Web/User/Root 各自只提交对应 Flag，User/Root 不再依赖上一题；E2E 已改为默认虚拟主机直达，历史完整链 Run 通过，但本分支修改需 CI 复验。
 - [ ] `cursed-stale-policy` — `labs/cursed-stale-policy/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [ ] `delivery` — `labs/delivery/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [ ] `devvortex` — `labs/devvortex/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [~] `delivery` — 已拆成 Email Identity/Web、SSH Foothold/User、Root Access/Root 三道独立题，生成器映射改为单题单 Flag；Root 从公开门户独立起步。发现 E2E 原先使用代码常量作为 SSH 密码，已改为从 Mattermost Internal 消息恢复后再 SSH；待分支 CI 复验。
+- [~] `devvortex` — Web-only Joomla 4.2.6 / CVE-2023-23752 路径与实现及网络 E2E 相符；已将初始入口改为 IP:80，隐藏 Joomla vhost 由 Contact 信息和 HTTP Host 枚举发现，待分支 CI 复验。
 - [ ] `django-debug-xss` — `labs/django-debug-xss/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [~] `dog` — 已对照 0xdf 原始 Writeup 与 main 实现；发现独立 User Challenge 缺失、Root Challenge 明示依赖已拿到普通用户、Web Challenge 未提供明确 HTTP/IP:port 入口；现有 E2E 是分阶段测试，Web module upload、SSH User、sudo Bee Root 未按同一条完整路径连续执行。
 - [ ] `down` — `labs/down/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -806,6 +806,41 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - 修复：新增 `labs/codify/tests/full_chain.py`，连续执行真实 vm2 PoC、SQLite hash 提取、Hashcat、使用 Hashcat 实际输出 SSH 登录、User Flag、sudo backup、从 /proc cmdline 观察 mysql/mysqldump 的 -p 参数、再用恢复出的密码 su root 并取得 Root Flag；workflow 改为执行此完整链。
 - 风险：进程参数窗口短，监控循环需要 CI 真实运行验证稳定性；目前仅有代码检查，尚未在本分支 CI 复验。
 - 判定：题面/入口/Quiz FIXED；连续 E2E 待 CI，当前 BLOCK 上线直到验证过程稳定、没有使用已知凭据替代恢复步骤。
+
+
+## Caption 审查记录（2026-12-14）
+
+- Lab / Challenge：`caption`；Firewall Review（Web）、Internal File Service（Web）、H2C Tunnel（Web）、Log Processing Service（Root）。
+- 公开资料：0xdf https://0xdf.gitlab.io/2025/01/25/htb-caption.html；HTB 官方机器页 https://www.hackthebox.com/machines/caption；Copyparty CVE-2023-37474 advisory / source release 1.8.1→1.8.2。
+- 初始入口：HAProxy 80 只接受 `caption.ttp` Host，未知 Host 会 301 redirect 到 `http://caption.ttp`；所以题面使用 `http://caption.ttp/` 并要求将目标 IP 映射到该域名是正确的，不应改成纯 IP 作为浏览器主入口。GitBucket 在 8080 端口。
+- 公开路径：GitBucket root:root 默认登录 → 私有 Caption-Portal 初始提交恢复 Margo 门户密码 → Varnish shared 120s `/firewalls` 缓存以 unkeyed X-Forwarded-Host 投毒 → 目标内管理员浏览器触发 stored XSS / JWT 回调 → H2C Upgrade 穿透 HAProxy 受保护路径 → SSRF 下载 Copyparty 1.8.1 的 Margo ECDSA 私钥 → SSH Margo → SSH local forward 到 loopback Thrift 9090 → Go Thrift 日志字段 shell injection → root-owned SUID Bash → Root。
+- Challenge 问题：前三道题都从公开门户开始，分别只提交 Web/Proxy/User 对应的 Flag。Root 题原先写“你已经获得运维账户”，入口只给 SSH 22，构成明显前置依赖。已改为从 `http://caption.ttp/` 开始，独立完成 GitBucket、cache poison、H2C、Copyparty、Margo SSH，再进入 Thrift Root。
+- E2E：`labs/caption/tests/player_e2e.py` 是 network-only attacker，从 GitBucket private history 开始，完成缓存投毒、浏览器 JWT 捕获、H2C 访问、Copyparty key traversal、Margo SSH、Thrift Root；四枚 Flag 都通过 manifest exact match。未通过 docker exec 读取目标文件。
+- 发布状态：main 的 Git tree 中存在 `labs/caption` 和 Challenge 文件，但 catalog entry 仍标记 `not yet merged` / `not GHCR-published`，README 也保留“not yet merged”声明。这是仓库元数据与 main 内容不一致，必须核对最新 main SHA/PR merge 和 GHCR 发布记录，不能把它算作已发布。
+- 判定：Root Challenge 独立起步 FIXED；E2E 有完整链证据；发布状态待核实，分支 CI 待复验。
+
+## Delivery 审查记录（2026-12-14）
+
+- Lab / Challenge：`delivery`；Email Identity（Web）、SSH Foothold（User）、Root Access（Root）。
+- 公开资料：0xdf https://0xdf.gitlab.io/2021/05/22/htb-delivery.html；SnowScan https://snowscan.io/htb-writeup-delivery/；Raw.pm https://blog.raw.pm/en/HackTheBox-Delivery-write-up/；Ilias https://ilias1988.me/writeups/hackthebox/machines/delivery/。
+- 入口：Nginx 两个 vhost `delivery.trytopwn.test`（landing/Mattermost）和 `helpdesk.delivery.trytopwn.test`（osTicket），所以初始 hosts 映射两个名字是正确的；Mattermost TCP/8065、SSH TCP/22。
+- 公开路径：guest osTicket ticket → 获得 ticket-id@delivery.trytopwn.test 邮件 alias → 用该 alias 注册 Mattermost → SMTP 验证邮件进入真实 osTicket ticket thread → 登录公开 Delivery team/Internal channel → 读取 maildeliverer SSH 凭据及 root password pattern → SSH User Flag → Mattermost config DSN → 查询 root bcrypt → 离线候选恢复 → su root/Root Flag。
+- Challenge 原问题：SSH Foothold 重复提交 Web Flag；Root Access 重复提交 Web + User Flag，且正文要求已取得普通用户权限。已改为 Web/User/Root 三道独立题，每道仅对应自己的 Flag；User 和 Root 都从新实例公共 landing/HelpDesk 起步。
+- 生成器：`scripts/generate_delivery_release.py` 已修改为 Email Identity→web、SSH Foothold→user、Root Access→root 单枚映射；版本 manifest/seed 不变。
+- E2E 原问题：`tests/e2e.py` 虽然读取 Mattermost Internal channel 的 root phrase，但 SSH 登录仍直接使用代码常量 `SSH_USER_PASSWORD`，没有验证玩家从频道取得该密码。已删除常量，改为从 Internal channel 实际消息中解析 `maildeliverer:<password>` 后再进行 SSH 登录；Root hash 仍从真实 Mattermost config/DB 提取并离线 bcrypt 恢复。
+- E2E：现有流程从公开 ticket、真实 SMTP/osTicket、Mattermost 验证、Internal channel、SSH、bcrypt、su root 完整执行；当前分支新改动尚未 CI 复验。
+- 判定：题面/单 Flag 映射 FIXED；E2E 逻辑已纠正，待 CI 复验。
+
+## Devvortex 审查记录（2026-12-14）
+
+- Lab / Challenge：`devvortex`；一个 Web-only Challenge，八道知识 Quiz + Web Flag。
+- 公开资料：0xdf https://0xdf.gitlab.io/2024/03/02/htb-devvortex.html；HTB 官方机器页 https://www.hackthebox.com/machines/devvortex；Joomla CVE-2023-23752 advisory。
+- 公开路径：IP:80 public Esigned website → Contact email 提取基础域名 → HTTP Host 枚举发现 `dev.devvortex.test` → Joomla 4.2.6 Web Services API / `application/vnd.api+json` → `public` query parameter override → CVE-2023-23752 config disclosure → 数据库用户 lewis → Super User authentication → Cassiopeia template editor → PHP execution as www-data → Web Flag。
+- 本地实现：真实 Joomla 4.2.6 官方归档、Nginx 两个 Host vhost、MariaDB、Super User、模板编辑器；没有 SSH/Linux Root/容器逃逸，符合 Web-only 课程范围。
+- Quiz：隐藏 vhost、CMS、版本、媒体类型、public 参数、DB username、模板、执行身份和 Web Flag 均对应公开利用路径/实际服务行为；Hint 指向可观察数据，没有把漏洞 payload 直接放进题面。
+- 入口：Challenge 原来只说“从公开服务开始”，没有明确入口。已补 `http://<靶机IP>:80/`，不需初始 hosts；从 Contact email 发现域名后再进行 HTTP Host 枚举。
+- E2E：`labs/devvortex/tests/vhost-discovery.py` 明确要求初始 locator 是 IP，先取 public Contact 页面，提取 base domain，再枚举 HTTP Host 找 Joomla 4.2.6。README 描述的 exploit attacker 继续执行配置泄露、Super User 登录、template editor PHP execution 和精确 Web Flag 获取；无 SSH 或 root stage。
+- 判定：Web-only 目标 / Quiz / 入口正确，初始入口修复已提交，待本分支 PR CI 复验。
 
 ## 完成条件
 
