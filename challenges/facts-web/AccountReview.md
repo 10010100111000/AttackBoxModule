@@ -30,6 +30,8 @@ prompt: |
   根据已完成的账户权限审查，提交决定账户业务身份的属性名。
 answer: "role"
 match: trim
+hint: |
+  检查账户资料更新请求中提交给用户模型的字段，并对照服务端允许批量更新的属性。
 ~~~
 
 ~~~quiz
@@ -39,6 +41,8 @@ prompt: |
   根据已完成的文件服务审查，提交该服务采用的接口标准名称。
 answer: "S3"
 match: trim
+hint: |
+  进入站点文件系统设置，查看媒体存储配置所使用的兼容 API；不要把实际存储服务商名称当作接口标准。
 ~~~
 
 ~~~quiz
@@ -48,6 +52,8 @@ prompt: |
   提交你在对象存储审查中确认的内部容器标识。
 answer: "internal"
 match: trim
+hint: |
+  使用从文件系统设置中取得的凭据列出对象存储 Bucket，并区分公开媒体 Bucket 与内部资料 Bucket。
 ~~~
 
 ~~~quiz
@@ -57,6 +63,8 @@ prompt: |
   提交你在主机侧访问验证中观察到的普通 Linux 账户名。
 answer: "trivia"
 match: trim
+hint: |
+  下载并恢复对象存储中的 SSH 私钥后，使用它登录目标；通过 id -un 确认当前会话的本地账户。
 ~~~
 
 ~~~quiz
