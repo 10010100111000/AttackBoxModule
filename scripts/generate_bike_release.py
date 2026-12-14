@@ -51,48 +51,16 @@ def validate_ssti_probe_quiz(path: Path) -> None:
     matches = []
     for match in QUIZ_RE.finditer(content):
         block = match.group("body")
-        kind = re.search(r"(?m)^kind: question[ \\t]*$", block)
+        kind = re.search(r"(?m)^kind: question[ \t]*$", block)
         title = re.search(r"(?m)^title: (.+)$", block)
-        answer = re.search(r'(?m)^answer: "([^"]+)"
-    parser.add_argument("--version", required=True)
-    version = parser.parse_args().version
-    if not VERSION_RE.fullmatch(version):
-        raise SystemExit("version must be numeric semver, e.g. 0.1.0")
-
-    MANIFEST_DIR.mkdir(parents=True, exist_ok=True)
-    manifest_path = MANIFEST_DIR / f"{version}.json"
-    if manifest_path.exists():
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        flag = manifest.get("flag")
-        if manifest.get("version") != version or not isinstance(flag, str) or not FLAG_RE.fullmatch(flag):
-            raise SystemExit("existing Bike release manifest is invalid")
-        action = "reused"
-    else:
-        flag = new_flag()
-        manifest = {"version": version, "format": "TTP{16-lowercase-base32}", "flag": flag}
-        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-        action = "generated"
-
-    FLAG_FILE.write_text(flag + "\n", encoding="utf-8")
-    for challenge in CHALLENGES:
-        update_flag_answer(challenge, flag)
-        validate_ssti_probe_quiz(challenge)
-
-    print(f"Bike release {version}: {action}; one random 80-bit Flag")
-    print(f"Manifest: {manifest_path.relative_to(ROOT)}")
-    print("Target root Flag and Bike Challenge answer synchronized; value is not printed.")
-
-
-if __name__ == "__main__":
-    main()
-, block)
+        answer = re.search(r'(?m)^answer: "([^"]+)"$', block)
         if kind and title and answer and (
             title.group(1), answer.group(1)
         ) == ("识别服务端模板引擎", "Handlebars"):
             matches.append(block)
     if len(matches) != 1:
         raise SystemExit(f"{path} must contain exactly one Handlebars identification Quiz")
-    if not re.search(r"(?m)^hint: \\|[ \\t]*$", matches[0]):
+    if not re.search(r"(?m)^hint: \|[ \t]*$", matches[0]):
         raise SystemExit(f"{path} Handlebars identification Quiz must include a Hint")
 
 
@@ -120,6 +88,7 @@ def main() -> None:
     FLAG_FILE.write_text(flag + "\n", encoding="utf-8")
     for challenge in CHALLENGES:
         update_flag_answer(challenge, flag)
+        validate_ssti_probe_quiz(challenge)
 
     print(f"Bike release {version}: {action}; one random 80-bit Flag")
     print(f"Manifest: {manifest_path.relative_to(ROOT)}")
