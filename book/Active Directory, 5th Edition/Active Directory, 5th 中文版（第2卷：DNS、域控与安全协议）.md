@@ -1608,7 +1608,13 @@ RODC 本身可以配置为全局编录（GC），但 Exchange 不会将 RODC 当
 
 若要使外围网络中的成员服务器完成动态 DNS 注册，需要允许其通过 TCP 和 UDP 端口 53 联系相应的权威 DNS 服务器。域加入则是另一项操作，除了 DNS，还依赖域加入流程所需的身份验证、LDAP、SMB、RPC 等网络通信；开放 53 端口本身并不足以完成域加入。如果防火墙策略不允许成员服务器联系内部可写 DC，可以考虑在可写 DC 上预先创建计算机账户，确认该账户符合 RODC 的密码复制策略，并预先将其计算机密码复制到 RODC。具体端口与流程应按所采用的域加入方式和安全边界单独规划。
 
-> **注意**：计算机账户的预填充不仅要求账户出现在 RODC 的允许列表中，还要求 RWDC 上的计算机账户已经具有要供客户端使用的机器密码。预创建账户后，应为它设置部署时可安全交付给目标计算机的强随机机器密码，再通过 `repadmin /rodcpwdrepl` 将该秘密预填充到目标 RODC；仅创建计算机对象并不会自动使机器密码出现在 RODC 缓存中。完成预填充后，可以在目标计算机上使用 `netdom join` 的只读加入模式：
+> **注意**：计算机账户的预填充不仅要求账户出现在 RODC 的允许列表中，还要求 RWDC 上的计算机账户已经具有要供客户端使用的机器密码。预创建账户后，应为它设置部署时可安全交付给目标计算机的强随机机器密码，再通过 `repadmin /rodcpwdrepl` 将该秘密预填充到目标 RODC；仅创建计算机对象并不会自动使机器密码出现在 RODC 缓存中。命令语法中的第一个参数是目标 RODC（或 RODC 列表），第二个参数是提供密码的可写 Hub DC，后续参数是计算机账户的 distinguished name，例如：
+
+```cmd
+repadmin /rodcpwdrepl RODC01 RWDC01 "CN=WS01,OU=Workstations,DC=cohovines,DC=com"
+```
+
+源可写 DC 会在执行前检查目标 RODC 的 PRP；若策略不允许缓存该计算机账户的密码，该项预填充操作就会失败。完成预填充后，可以在目标计算机上使用 `netdom join` 的只读加入模式：
 
 ```cmd
 netdom join <ComputerName> /domain:<DomainFQDN> /PasswordM:* /ReadOnly
