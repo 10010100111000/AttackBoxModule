@@ -37,8 +37,8 @@ No player-side hosts mapping is required for the public entry. The target entryp
 ## Challenge progression
 
 - **Web — IronPulse Web:** public membership and comment workflows, target-local browser review, credentialed CORS, explicit FTPS and a locally restricted development site. The Web Flag is a TryToPwn teaching extension, stored as a runtime file and not returned by a dedicated Flag endpoint.
-- **User — Shift Supervisor:** continue from the Web service execution context, inspect provisioning data, recover the ordinary account password offline and retrieve the User Flag over OpenSSH.
-- **Root — Archive Duty:** inspect the scheduled newsletter workflow, the real upstream mikehaertl/php-shellcommand 1.6.0 dependency and the privileged message archiver. The archive utility is independently reconstructed and performs real database, filesystem, PRNG and ZIP operations.
+- **User — Shift Supervisor:** start from the target's initial state, independently rediscover the public service path, inspect provisioning data, recover the ordinary account password offline and retrieve the User Flag over OpenSSH.
+- **Root — Archive Duty:** start from the target's initial state and independently repeat the public-service and ordinary-account path, then inspect the scheduled newsletter workflow, the real upstream mikehaertl/php-shellcommand 1.6.0 dependency and the privileged message archiver. The archive utility is independently reconstructed and performs real database, filesystem, PRNG and ZIP operations.
 
 ## Acceptance evidence
 
