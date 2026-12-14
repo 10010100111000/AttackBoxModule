@@ -7,7 +7,7 @@
 
 第一期采用 **1 个独立身份中心 + 1 个 PHP 校园业务模块化单体 + 1 个 Node.js 迎新 RP**。
 
-- Campus IDP：独立应用、独立数据库、独立 Origin；正式 OIDC Provider，使用成熟 Provider 库，不沿用旧 PHP 内部 SSO 作为标准实现。
+- Campus IDP：独立 Node.js 应用、独立数据库、独立 Origin；Provider 候选采用 `oidc-provider`（Node.js OpenID Certified Provider），由自有 Account Adapter 对接统一身份数据，不沿用旧 PHP 内部 SSO 作为标准实现。
 - CampusHub PHP：先保留旧业务资产，重构成模块化单体，内部模块包括教务、校园卡、后勤/办事大厅、服务台；暂时一个镜像和一个数据库，模块间只能通过明确的服务层调用。
 - Campus Orientation Node.js：独立应用、独立数据库、独立 Origin，接入 IDP 成为 OIDC RP；保留迎新业务和 OTP，不再独立维护长期登录密码。
 - 统一门户：第一期由 PHP 页面承担轻量聚合，不额外部署大型 SPA。
@@ -70,11 +70,37 @@ flowchart TB
 | 容器 | 运行时 | 数据卷 | 对浏览器暴露 | 说明 |
 |---|---|---|---|---|
 | `campus-proxy` | Nginx / Caddy 二选一 | 配置与证书 | 80/443 | 统一入口和 TLS 终止 |
-| `campus-idp` | 经选型确认的 OIDC Provider Runtime | `identity-data` | 仅经代理访问 | 独立认证边界 |
+| `campus-idp` | Node.js LTS + `oidc-provider` | `identity-data` | 仅经代理访问 | 独立认证边界；SQLite 持久化 Adapter，不用默认内存 Adapter |
 | `campus-hub` | PHP 8.3 + SQLite/PDO | `hub-data` | 仅经代理访问 | 先保留模块化单体 |
 | `campus-orientation` | Node.js 22 + SQLite | `orientation-data` | 仅经代理访问 | 独立迎新 RP |
 
 暂不需要 Redis、Kafka、Kubernetes、Service Mesh 或独立数据库服务器。SQLite 适合当前单机教学靶场；如果未来要做真实并发/多副本场景，再单独评估 PostgreSQL。
+
+## 4.1 Campus IDP 技术选型记录
+
+**推荐候选：Node.js + `oidc-provider`，不是自写 OIDC Provider。**
+
+理由：
+
+- OpenID Foundation 的认证实现目录列出 `node oidc-provider`，并列有 OIDC Provider 及相关合规配置；项目官方文档也标注 OpenID Certified。
+- 官方文档提供 Provider 的 Quick Start、Account 集成、Express/Koa 挂载、Adapter、Claims、Client、JWKS、PKCE、Cookie、Logout 等独立章节，适合只实现学校需要的功能，而不是部署完整 IAM 套件。
+- 可将 IDP 认证账号查询接入 `campus_identity.accounts`，通过 Account Adapter 返回规范化 Subject 和最小 claims；Provider 自身授权码、Session、Grant 等状态由持久化 Adapter 管理。
+- 现有迎新已经使用 Node.js 22，能复用运行环境与工程经验；但 IDP 仍是独立服务、独立 Origin、独立数据卷，不与迎新共享 Session 或数据库。
+
+必须注意：
+
+- 官方默认 Adapter 是内存实现，仅适合开发/测试；生产式教学部署必须实现持久化 Adapter。第一期可用 SQLite，需验证并发写、事务、清理过期记录和重启恢复。
+- 不要开启不需要的 Dynamic Client Registration、Device Flow、CIBA、FAPI 等高级功能；第一期只配置 Authorization Code + PKCE S256、Discovery、JWKS、ID Token、UserInfo（按需）和 RP-Initiated Logout。
+- 交互页面由 Campus IDP 自己实现，不能把默认开发交互页面直接暴露为成品登录体验。
+- 版本必须固定，提交锁文件；升级前跑 OIDC conformance 和跨语言 RP 回归。
+
+官方资料：
+- oidc-provider 文档：https://oidc-provider.dev/
+- Quick Start：https://oidc-provider.dev/getting-started/quick-start/
+- Adapter 持久化要求：https://oidc-provider.dev/configuration/adapter/
+- OpenID Foundation 认证实现目录：https://openid.net/certification/certified-openid-connect-implementations/
+
+该选型是推荐基线，不表示本仓库已经安装或验收该库。正式开始实现前还需验证当前 Node LTS、库版本、SQLite Adapter 兼容性和容器体积。
 
 ## 5. 网络信任边界
 
@@ -142,7 +168,7 @@ flowchart TB
 
 ## 10. 开发和验收顺序
 
-1. 确定 IDP 方案与成熟 OIDC Provider 库，建立最小 Discovery/JWKS/Authorization/Token。
+1. 基于 Node.js + `oidc-provider` 建立持久化 Adapter 与最小 Provider 配置，完成 Discovery/JWKS/Authorization/Token。
 2. 建立 Hub 和 Orientation 两个独立 Origin，完成正常 OIDC Code + PKCE。
 3. 用真实浏览器完成跨 Origin 登录、退出和 Cookie 检查。
 4. 先迁移教务正常业务与角色范围授权。
