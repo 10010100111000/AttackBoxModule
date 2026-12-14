@@ -38,6 +38,8 @@ prompt: |
   对 mode 0644 的文件，既非属主也非属组的用户依靠哪一类权限位读取？
 answer: "other"
 match: trim
+hint: |
+  先确认文件权限为 0644，再按属主、属组和其他用户三组权限位判断当前账户使用哪一组。
 ~~~
 
 ~~~quiz
@@ -47,6 +49,8 @@ prompt: |
   提交该账户在系统特权执行策略中获准调用的程序路径。
 answer: "/usr/bin/facter"
 match: trim
+hint: |
+  检查当前用户的 sudo 授权列表，提交其中允许以更高权限运行的完整程序路径。
 ~~~
 
 ~~~quiz
@@ -56,6 +60,8 @@ prompt: |
   根据已完成的维护程序审查，提交该程序允许加载自定义功能的机制名称。
 answer: "custom facts"
 match: trim
+hint: |
+  查看 Facter 的加载机制与扩展目录，确认它如何发现并执行自定义事实定义。
 ~~~
 
 ~~~quiz
