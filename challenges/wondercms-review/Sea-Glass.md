@@ -8,6 +8,8 @@ Northbound Press 是一个独立出版网站。读者可以浏览文章，并向
 
 请审查公开投稿流程与编辑身份之间的权限边界，取得编辑团队可访问的 Web Flag。本题考察网站阶段。
 
+**访问入口：** `http://<靶机IP>:8080/`。
+
 ```quiz
 title: 获取编辑团队的 Web Flag
 kind: flag
