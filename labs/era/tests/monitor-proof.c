@@ -10,9 +10,9 @@ int main(void) {
     if (!uid) return 2;
     fprintf(uid, "%ld\n", (long)geteuid());
     fclose(uid);
-    FILE *access = fopen("/tmp/era-monitor-root-readable", "w");
-    if (!access) return 3;
-    fprintf(access, "%d\n", access("/root/root.txt", R_OK) == 0);
-    fclose(access);
+    FILE *access_result = fopen("/tmp/era-monitor-root-readable", "w");
+    if (!access_result) return 3;
+    fprintf(access_result, "%d\n", access("/root/root.txt", R_OK) == 0);
+    fclose(access_result);
     return 0;
 }
