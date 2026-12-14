@@ -25,5 +25,5 @@ prompt: |
   提交文件平台归档材料中的完整 Archive Flag。
 answer: "TTP{4rht22etlbor44mu}"
 match: trim
-hint: 比较文件展示的业务范围与实际可访问范围。
+hint: 登录后观察文件列表和下载请求中的对象标识；比较账户实际拥有的文件与接口允许下载的文件。
 ~~~
