@@ -64,7 +64,7 @@ def main() -> None:
         _monitor_stdin, monitor_stdout, _monitor_stderr = client.exec_command(
             monitor_command, timeout=40
         )
-        observed: list[str] = []
+        observed: list[bytes] = []
 
         def collect() -> None:
             observed.extend(monitor_stdout.readlines())
@@ -95,8 +95,8 @@ def main() -> None:
         except Exception:
             pass
 
-        arguments = "\n".join(observed)
-        passwords = re.findall(r"(?:^|\\s)-p([^\\s]+)", arguments)
+        arguments = b"\n".join(observed).decode("utf-8", "replace")
+        passwords = re.findall(r"(?:^|\s)-p([^\s]+)", arguments)
         passwords = [value for value in passwords if value and value != "''"]
         require(passwords, "could not observe mysql/mysqldump password argument through process inspection")
         recovered_root = passwords[0]
