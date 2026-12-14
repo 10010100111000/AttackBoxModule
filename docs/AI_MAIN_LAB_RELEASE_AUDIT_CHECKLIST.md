@@ -75,7 +75,7 @@
 - [ ] `guardian` — `labs/guardian/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `hacknet` — `labs/hacknet/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `health` — `labs/health/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [ ] `horizontall` — `labs/horizontall/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [!] `horizontall` — 已确认公开 Strapi reset/RCE 与 Laravel Ignition Root 链未被玩家侧 E2E 验证；Challenge 独立起步和 IP:80 入口已在本分支修复，但缺完整利用 E2E，暂缓上线。
 - [ ] `htb-headless` — `labs/htb-headless/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `imagery` — `labs/imagery/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `inject` — `labs/inject/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -600,6 +600,20 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - E2E：现有 `dog-stages.yml` 分别执行 Git credential recovery、直接 SSH User/Root、Web installer module upload；没有按公开链路顺序完成 Web RCE → johncusack 身份转换 → Bee Root 的连续玩家侧 E2E。历史 Run #46993663461 是分阶段验收，不能称为完整连续攻击链。
 - 判定：FIX / 上线前阻断。
 - 修复要求：为 User 增加独立 Challenge（从 HTTP 初始入口经公开 Git 凭据发现到 SSH）；Web 题正文明确 HTTP IP:80 入口；Root 题从可达初始入口独立起步；新增/调整 E2E 按真实顺序从 HTTP 开始完成 Git 枚举、Backdrop 登录/模块安装、Web Flag、凭据复用到 SSH User、sudo Bee Root，并逐阶段断言 Flag。
+
+
+## Horizontall 审查记录（2026-12-14）
+
+- Lab / Challenge：`horizontall`；`challenges/horizontall-stage-one/Horizontall.md`、`challenges/horizontall-stage-two/Follow-up Assessment.md`。
+- 审查基线：`edd5a635170ee57c98651cf8a2e069b27396d355`。
+- 公开 Writeup：0xfd，https://fdlucifer.github.io/2021/08/30/horizontall/；HHousen，https://htb.haydenhousen.com/machines/horizontall；IppSec 视频 https://www.youtube.com/watch?v=v0OQowfK9Pk。
+- 公开利用路径：HTTP 80 的 Horizontall 静态站点 → 从 Vue bundle 发现 `api-prod.horizontall.htb` → Strapi 3.0.0-beta.17.4 `/admin/init` → CVE-2019-18818 密码重置/管理员访问 → CVE-2019-19609 plugin install RCE → SSH `strapi` / User Flag → SSH 隧道访问 loopback Laravel 8000 → Ignition 2.5.1 / CVE-2021-3129 → Root Flag。
+- 实现证据：`labs/horizontall/config/nginx.conf`：80 上两个真实 Host 虚拟主机，静态站点 `horizontall.test` 和 Strapi `api-prod.horizontall.test`；`labs/horizontall/Dockerfile` 固定 Strapi、Laravel、Ignition 版本；`labs/horizontall/tests/post_foothold_smoke.py` 明确仅为 post-foothold 验收；`.github/workflows/horizontall-lab.yml` 仅做正常 Strapi 登录、负向密码重置、对象过滤行为、预置 SSH key 后的 Laravel 隧道、Ignition 正常 solution 写入及 Flag 文件权限检查。
+- 正文 / 入口：Stage One 原来没有初始入口；本分支已补 `http://<靶机IP>:80/`，保留 API Host 为从前端资源中发现的 Quiz 目标。Nginx 默认站点可由 IP Host 命中；API Host 需要在发现后映射到目标 IP。Stage Two 原来明确依赖“上一阶段已取得用户级访问”，本分支已改为全新实例从 IP:80 起步，不再依赖前一题状态，并移除重复的 User Flag Quiz。
+- Quiz：API Host `api-prod.horizontall.test` 与 Strapi 版本 `3.0.0-beta.17.4` 与公开路径及本地 JS/服务版本一致；内部 Laravel 端口 `8000` 与 supervisor loopback listener 一致；Flag 答案与 release Manifest 仍需通过当前 HEAD 的完整同步检查确认。
+- E2E：目前没有正向 Strapi reset → plugin-install RCE → SSH key/foothold → Laravel CVE-2021-3129 → Root Flag 的玩家侧完整 E2E。CI 预置 SSH key、直接读 Flag 文件和正常 Ignition solution 写入均不能替代真实漏洞链。
+- 修复提交：Stage One `a7a108d20853e993805068aa46fa9778e1c1c418`；Stage Two `9a0ec3fcd16cbce881ff69ce1ebfd36af8d138ed`。
+- 判定：Challenge 正文 / 入口 FIXED；Lab 上线判定 BLOCK，直到完整真实攻击链 E2E 通过。
 
 ## 完成条件
 
