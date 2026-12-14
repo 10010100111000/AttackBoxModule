@@ -995,6 +995,8 @@ AD DS 会在内存中保存当前 VMGenID，并将其记录在该域控制器计
 
 克隆前必须满足以下条件：域的 PDC Emulator 角色持有者运行 Windows Server 2012 或更高版本，并且在克隆开始时可用且可被克隆源直接联系；Hypervisor 支持 VM-Generation ID；源 DC 已加入 `Cloneable Domain Controllers` 组；安装在源 DC 上的应用程序和服务已通过兼容性检查，或按要求写入 `CustomDCCloneAllowList.xml`。可写 DC 和 RODC 都支持虚拟化 DC 克隆及安全还原。克隆应按计划部署的 DC 类型选择相同类型的源 DC：需要可写 DC 时使用可写 DC 作为源，需要 RODC 时使用 RODC 作为源。Microsoft 的应用程序兼容性测试指南也要求，按目标 DC 类型验证克隆行为；不要把虚拟化克隆当作将可写 DC 转换为 RODC、或将 RODC 转换为可写 DC 的升级方式。两种类型都应分别验证应用程序兼容性、密码复制策略和服务依赖。随后才可以生成克隆配置文件并执行克隆。参见 [Microsoft Learn：虚拟化域控制器克隆要求](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-deployment-and-configuration) 和 [克隆测试指南](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/reference/virtual-dc/virtualized-domain-controller-cloning-test-guidance-for-application-vendors)。
 
+> **克隆授权细节**：PDC Emulator 所在 DC 会创建 `Cloneable Domain Controllers` 组，并在域命名上下文根上为该组授予 `DS-Clone-Domain-Controller` 控制访问权限。克隆源 DC 的计算机账户必须属于该组；源 DC 随后通过 DRSUAPI RPC `IDL_DRSAddCloneDC`（Opnum 28）直接联系 PDC Emulator，请求创建克隆 DC 所需的目录对象。若域命名上下文根上的相应 ACE 被删除或修改，仅把源 DC 加回组中仍不足以完成克隆，还必须恢复相应控制访问权限。参见 [MS-DRSR：IDL_DRSAddCloneDC](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/9b8b5527-29c2-4857-ae8a-d689e7577569) 和 [Microsoft Learn：Virtualized Domain Controller Deployment and Configuration](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-deployment-and-configuration)。
+
 克隆域控制器时，AD DS 必须能够区分“创建新 DC”与“恢复现有 DC 的旧状态”。管理员需要创建 `DCCloneConfig.xml`，其中包含新 DC 的计算机名、站点和网络配置等信息，并确保克隆虚拟机首次启动时能够读取该文件。建议使用 `New-ADDCCloneConfigFile` cmdlet 生成配置文件，而不是手工编辑 XML。该 cmdlet 在源 DC 本机运行时会执行克隆先决条件检查；若使用 `-Offline` 从管理计算机为离线介质生成文件，则不会执行这些本机先决条件检查。参见 [Microsoft Learn：New-ADDCCloneConfigFile](https://learn.microsoft.com/en-us/powershell/module/activedirectory/new-addccloneconfigfile)。
 
 克隆配置文件包含将应用于克隆的唯一标识元素，例如计算机名、IP 地址和其他网络信息。配置文件中未提供的任何信息都将在克隆首次启动期间动态生成。例如，如果未指定 IP 信息，将使用 DHCP。如果未指定计算机名，将动态生成一个名称。
@@ -1036,6 +1038,14 @@ AD DS 会在内存中保存当前 VMGenID，并将其记录在该域控制器计
 - *%windir%\ntds* 文件夹
 - 某个已装载可移动介质(例如虚拟软盘)的根目录，按驱动器盘符的字母顺序排列
 
+> **补充说明：自定义允许列表的搜索位置**：`CustomDCCloneAllowList.xml` 使用独立于 `DCCloneConfig.xml` 的搜索顺序。AD DS 依次检查：
+> 1. 注册表 `HKLM\SYSTEM\CurrentControlSet\Services\NTDS\Parameters` 下 `AllowListFolder`（`REG_SZ`）指定的目录；
+> 2. DSA 工作目录；
+> 3. `%windir%\NTDS`；
+> 4. 可移动读写介质的根目录（按驱动器号顺序）。
+>
+> 因此，不能把 `DCCloneConfig.xml` 的三处搜索位置直接套用到自定义允许列表。参见 [Microsoft Learn：Virtualized Domain Controller Deployment and Configuration](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-deployment-and-configuration)。
+
 如果您是按需临时克隆 DC，或者只是想使用空白或通用的克隆配置文件，那么您很可能应选择上面列出的第一个或第二个位置。如果您要从同一源克隆大量 DC，并且希望为每个 DC 使用特定配置，那么您可能需要考虑第三个选项。这样，您可以为每个克隆 DC 创建自定义虚拟软盘( Virtual Floppy Disk ,VFD)文件，其中 *DCCloneConfig.xml* 文件包含该克隆的特定配置设置，然后在首次启动时装载该 VFD 文件。或者，您也可以在首次启动之前装载克隆的 VHD 文件(例如，使用 Hyper-V PowerShell cmdlet *Mount-VHD*)，并将 *DCCloneConfig.xml* 文件注入到第一个或第二个位置。
 
 > **注意**：您也可以在 Windows 资源管理器中手动装载和卸载 VHD 文件。选择该 VHD 文件，然后在“光盘映像工具”上下文功能区选项卡上单击“装载”，如图 9-14所示。完成后，选择已装载的驱动器，然后在功能区上单击“弹出”。
@@ -1075,7 +1085,7 @@ AD DS 会在内存中保存当前 VMGenID，并将其记录在该域控制器计
 5. PDC 模拟器确保允许克隆的源虚拟机( Virtual Machine ,VM)克隆自身。如果必要的权限未到位，则克隆将启动进入目录服务还原模式。
 6. 更改克隆的计算机名，然后在克隆的 Active Directory 站点中创建必要的服务器和 NTDS Settings 对象。
 7. 克隆使用从介质安装( Install from Media ,IFM)提升过程将自己提升为域控制器。这样，克隆即可完成提升，而无需复制除自虚拟硬盘被克隆以来对 AD 或 Sysvol 所做的更改以外的任何内容。
-8. 克隆运行 *sysprep* 并自行重启。在 `HKLM\System\CurrentControlSet\Services\NTDS\Parameters\VdcCloningDone` 中设置注册表标志，以指示该 DC 是克隆的域控制器。
+8. 克隆运行 *sysprep* 并自行重启。在 `HKLM\System\CurrentControlSet\Services\NTDS\Parameters\VdcCloningDone` 中设置注册表标志，用于记录克隆流程已完成；该标记不能替代后续对 AD DS、DNS、SYSVOL 和复制状态的健康检查。
 
 无论源 DC 是否持有 PDC Emulator 角色，克隆开始时都必须有一台运行 Windows Server 2012 或更高版本的 PDC Emulator 在线，并且克隆虚拟机能够通过 RPC 联系它。如果源 DC 本身就是 PDC Emulator，必须在复制虚拟磁盘后重新启动源 DC，并确认它已恢复在线，再启动克隆虚拟机；不能让唯一的 PDC Emulator 在克隆开始时仍处于关闭状态。若域中只有一台 DC，这一点尤其重要。参见 [Microsoft Learn：虚拟化域控制器克隆要求与流程](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-deployment-and-configuration)。
 
@@ -1101,7 +1111,7 @@ AD DS 会在内存中保存当前 VMGenID，并将其记录在该域控制器计
 2. 在 *COHO-SFO-ADC01* 上，先确认输出中列出的程序和服务都已完成兼容性评估，然后运行以下命令，在 DSA 工作目录中生成自定义克隆允许列表：
 
    ```powershell
-   Get-ADDCCloningExcludedApplicationList -GenerateXml -Path C:\Windows\NTDS -Force
+   Get-ADDCCloningExcludedApplicationList -GenerateXml -Path "$env:windir\NTDS" -Force
    ```
 
    该命令会生成 `CustomDCCloneAllowList.xml`。如果有应用程序或服务既未被默认允许列表覆盖，也未列入自定义允许列表，克隆过程会失败。参见 [Microsoft Learn：Get-ADDCCloningExcludedApplicationList](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-addccloningexcludedapplicationlist)。
@@ -1109,7 +1119,7 @@ AD DS 会在内存中保存当前 VMGenID，并将其记录在该域控制器计
 3. 将 *COHO-SFO-ADC01* 添加到可克隆域控制器（ Cloneable Domain Controllers ）组。您可以通过运行以下命令使用 PowerShell 完成此操作：
 
 ```
-   Add-ADGroupMember "Cloneable Domain Controllers" -Members COHO-SFO-ADC01$
+   Add-ADGroupMember "Cloneable Domain Controllers" -Members 'COHO-SFO-ADC01
 ```
 
 4. 正常关闭 *COHO-SFO-ADC01* 并复制该虚拟机，为 *COHO-PAR-ADC01* 创建虚拟机。不要使用非正常断电或崩溃后的磁盘状态制作克隆。
@@ -1189,6 +1199,8 @@ RODC 常见的部署场景主要有两种。
 
 首先，RODC 功能最初要求林功能级别（Forest Functional Level，FFL）至少达到 Windows Server 2003。向现有林部署第一台 RODC 前，必须完成 `adprep /rodcprep` 准备，以便设置相关应用程序目录分区的复制权限。可以在部署前手动运行该命令，也可以在 AD DS 配置向导检测到需要准备时，通过 Preparation Options 页面提供 Enterprise Admins 凭据，让向导执行相应的 `adprep.exe` 操作；不能把这项准备理解为可有可无。手动运行需要 Enterprise Admins 权限，并要求能够联系林中每个应用程序目录分区对应的 Infrastructure Master。需要区分功能本身的历史最低要求与当前 DC 操作系统的兼容性要求：如果 RODC 本身运行 Windows Server 2025，域功能级别和林功能级别都必须至少达到 Windows Server 2016。其次，根据 Active Directory 站点链接（Site Link）拓扑，RODC 所在站点需要能够连接到运行 Windows Server 2008 或更高版本的可写域控制器。参见 [Microsoft Learn：AD DS 配置向导 — Preparation Options](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-ds-installation-and-removal-wizard-page-descriptions) 和 [Install a Windows Server 2012 RODC](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/rodc/install-a-windows-server-2012-active-directory-read-only-domain-controller--rodc---level-200-)。
 
+> **预暂存流程例外**：`adprep /rodcprep` 是林级准备操作，只需在林中成功完成一次。未预暂存 RODC 的首次提升流程可以自动触发 RODCPrep；但如果先使用 `Add-ADDSReadOnlyDomainControllerAccount` 预创建 RODC 账户，再执行两阶段附加安装，预暂存流程本身不会执行该准备。此时必须先手动运行 `adprep /rodcprep`，或者先在该域部署一台非预暂存 RODC，让首次提升流程完成自动准备。`adprep /rodcprep` 需要 Enterprise Admins 权限，并且必须能够联系林中每个应用程序目录分区对应的 Infrastructure Master。参见 [Microsoft Learn：Install a Windows Server 2012 RODC](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/rodc/install-a-windows-server-2012-active-directory-read-only-domain-controller--rodc---level-200-)。
+
 图 9-18 展示了一个示例拓扑。如果在 Active Directory 站点和服务中启用了“桥接所有站点链接（Bridge all site links）”，RODC 与可写域控制器之间就可以经过多个站点链接。例如，站点 A 中的 RODC 可以连接到站点 C 中的 Windows Server 2008 或更高版本 RWDC。
 
 如果没有启用该选项，则需要创建一个包含站点链接 A-B 和 B-C 的站点链接桥（Site Link Bridge），或者直接在站点 B 部署一台 Windows Server 2008 或更高版本的 RWDC。
@@ -1217,7 +1229,7 @@ PRP 的允许与拒绝规则保存在 RODC 计算机对象的两个多值属性�
 此外，RODC 计算机对象还提供用于查看缓存和身份验证历史的列表：
 
 - **`msDS-RevealedList`**：这是构造属性，以更易读取的 DN-String 形式显示该 RODC 当前持有的秘密属性副本。每个值同时标识对象 DN 和被缓存的秘密属性名称；只有当缓存属性的复制元数据仍与源对象当前属性版本匹配时，该条目才会出现在列表中。因此，它反映当前仍有效的缓存秘密，不是记录所有历史密码复制事件的审计日志。底层由系统维护的 `msDS-RevealedUsers` 属性提供数据。参见 [MS-ADTS：msDS-RevealedList](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/4ffbc8e2-4701-492b-a63b-29f76ec62b15)。
-- **`msDS-AuthenticatedToAccountlist`**：显示曾向该 RODC 发起过身份验证的用户或计算机账户，也称为 Authenticated To 列表或 *Auth-2 列表*。
+- **`msDS-AuthenticatedToAccountlist`**：显示曾尝试在该 RODC 上进行身份验证的用户或计算机账户，也称为 Authenticated To 列表或 *Auth-2 列表*。它是反向链接属性，不能单独证明身份验证成功，也不能证明账户秘密已经缓存在该 RODC 上。
 
 需要区分 `msDS-AuthenticatedToAccountlist` 与 `msDS-AuthenticatedAtDC`：后者是用户和计算机对象上的正向链接属性，记录该账户曾经在哪些 RODC 上完成身份验证；前者是 RODC 对象上的反向链接。它们不是两个可以互换的属性。参见 [MS-ADTS：msDS-AuthenticatedAtDC](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/092d1e38-6b1f-4a75-beaf-5e2a2a11dd81)。
 
@@ -1283,7 +1295,7 @@ Active Directory 用户和计算机（Active Directory Users and Computers，ADU
 高级对话框顶部的下拉列表用于切换显示的属性：
 
 - “其密码存储在此只读域控制器上的帐户”对应 `msDS-RevealedList`。
-- “已通过此只读域控制器身份验证的帐户”对应 RODC 对象上的反向链接 `msDS-AuthenticatedToAccountlist`；相应的正向链接 `msDS-AuthenticatedAtDC` 则保存在用户或计算机对象上。
+- “曾尝试通过此只读域控制器进行身份验证的帐户”对应 RODC 对象上的反向链接 `msDS-AuthenticatedToAccountlist`；相应的正向链接 `msDS-AuthenticatedAtDC` 则保存在用户或计算机对象上。
 
 还可以单击图 9-21 左下角的“导出”按钮，将当前列表保存为逗号分隔值（Comma-Separated Values，CSV）文件。
 
@@ -1362,11 +1374,13 @@ KDC 使用 `krbtgt` 账户派生的密钥加密票据授予票据（TGT）。如
 4. *RODC01* 将响应转发给 *PC01*。可写 DC 同时更新 Brian 对象上的 `msDS-AuthenticatedAtDC`，记录该账户通过 RODC01 完成身份验证。
 5. 身份验证成功后，RODC01 请求复制 Brian 的密码。RWDC 根据 PRP 再次判断是否允许缓存；如果允许，就复制相应秘密并更新 RODC 的已透露列表。
 
-此时，Brian 已经获得由域级别 `krbtgt` 密钥加密的 TGT。由于 RODC01 不持有域级别 `krbtgt` 密钥，因此无法自行解密这张 TGT。客户端随后提交包含该 TGT 的 `KRB_TGS_REQ` 时，RODC01 不能在本地完成票据处理，而会将请求交由可写域控制器 RWDC01 处理。RWDC01 验证 TGT、处理目标 SPN 请求并生成 `KRB_TGS_REP`，再由 RODC01 转发给客户端。**RODC 不会因为刚刚缓存了 Brian 的密码，就把已经签发的域级别 TGT 改写成由本机 `krbtgt` 密钥加密的票据；它也不需要通过返回错误来强迫客户端重新执行 AS 交换。**
+此时，Brian 获得的仍是由域级别 `krbtgt` 密钥加密的 TGT。RODC01 不持有域级别 `krbtgt` 密钥，因此不能在本地解密这张 TGT。Microsoft 对 RODC 的说明是：如果 TGT 由其他域控制器签发，RODC 会把相关请求转交给可写域控制器。于是，客户端随后提交包含该 TGT 的 `KRB_TGS_REQ` 时，RWDC01 负责验证 TGT、处理目标 SPN 请求并生成 `KRB_TGS_REP`，响应再沿该转发路径返回客户端。这里要区分两个状态：密码秘密后来被缓存，不会改写已经签发的 TGT；只有在后续新的 AS 交换中，RODC 才能在本地验证已缓存的凭据，并使用自己的 `krbtgt_<编号>` 密钥签发新的 RODC TGT。参见 [Microsoft Learn：Active Directory Accounts — RODC and KRBTGT](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-default-user-accounts)。
 
 在后续身份验证中，如果 Brian 的密码仍然缓存在 RODC01 上，RODC01 就可以直接验证其凭据，并使用自己的专属 `krbtgt` 密钥签发新的 TGT。客户端之后提交这张由 RODC01 签发的 TGT 时，RODC01 能够在本地解密并验证它；能否继续在本地签发服务票据，则取决于目标服务主体是否能在该 RODC 的目录副本中解析，以及 KDC 是否具备完成该请求所需的服务密钥。
 
-Windows Kerberos 客户端还会使用 `PA-PAC-OPTIONS` 表达对 RODC 的处理要求。该结构中的 Claims 位为 bit 0，**Branch Aware** 位为 bit 1，用于标识分支感知客户端；**Forward to Full DC** 位为 bit 2，用于请求完整的可写域控制器处理 AS 请求；**Resource-Based Constrained Delegation** 位为 bit 3，在后续 S4U2Proxy 资源型约束委派请求中使用。参见 [MS-KILE：PA-PAC-OPTIONS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/99721a01-c859-48d1-8310-ec1bab9b2838)。
+Windows Kerberos 客户端还会使用 `PA-PAC-OPTIONS` 表达对 RODC 及 PAC 处理的请求。MS-KILE 定义的三个基础标志为：Claims（bit 0）、**Branch Aware**（bit 1）和 **Forward to Full DC**（bit 2）。Branch Aware 用于标识客户端能够理解 RODC 的分支处理行为；Forward to Full DC 用于请求完整的可写 DC 处理 AS 请求。MS-SFU 在资源型约束委派场景中扩展该结构，定义 **Resource-Based Constrained Delegation**（bit 3），由 S4U2Proxy 请求使用。参见 [MS-KILE：PA-PAC-OPTIONS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/99721a01-c859-48d1-8310-ec1bab9b2838) 和 [MS-SFU：PA-PAC-OPTIONS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/aeecfd82-a5e4-474c-92ab-8df9022cf955)。
+
+在 Branch Aware 路径中，如果 RODC 收到带有 Branch Aware 位的 `KRB_TGS_REQ`，而请求的目标服务主体（`sname`）不在该 RODC 的目录数据库中，RODC 会返回 `KDC_ERR_S_PRINCIPAL_UNKNOWN`，并附带 `STATUS_NO_SECRETS`。客户端随后向完整 DC 发送带有 Forward to Full DC 位的 AS-REQ，取得完整 DC 签发的 TGT，再把新的 TGS-REQ 直接发送给完整 DC。这是由客户端执行的回退路径，不应描述成 RODC 将同一个 TGS-REQ 透明地转发给完整 DC。参见 [MS-KILE：TGS Exchange](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/2c42487d-2572-4090-999d-0a2d73d8c946)。
 
 这个过程也说明了为什么必须同时规划用户密码和计算机密码的缓存。若希望 WAN 中断时，分支机构用户仍能完成本地身份验证，RODC 必须已经缓存用户账户以及该用户所使用工作站的计算机账户凭据。只缓存其中一方，并不能保证完整的登录流程在断网时仍可用。
 
@@ -1397,6 +1411,8 @@ repadmin /rodcpwdrepl K8DEVRODC01 K8DEVDC01 cn=bdesmond,cn=users,dc=k8dev01,dc=b
 ~~~
 
 `repadmin /prp move` 可以将 RODC 的 Auth-2 列表（`msDS-AuthenticatedToAccountlist`）中的用户和/或计算机账户移动到指定组，并将该组加入允许列表（`msDS-RevealOnDemandGroup`）。命令语法如下：
+
+> **操作风险**：Auth-2 列表记录的是曾尝试在该 RODC 上进行身份验证的账户，并不等于这些账户都需要在分支机构缓存密码。执行 `move` 前应先审核列表，只把确有离线登录需求且符合组织策略的账户纳入允许列表。
 
 ~~~
 repadmin /prp move <RODC> <Group Name>
@@ -1753,7 +1769,22 @@ Add-ADDSReadOnlyDomainControllerAccount `
  "COHOVINES\Denied RODC Password Replication Group")
 ```
 
-预创建 RODC 账户后，`DelegatedAdministratorAccountName` 指定的委派管理员或组成员即可在目标服务器上使用 `-UseExistingAccount` 参数运行 `Install-ADDSDomainController`（或使用服务器管理器向导）完成提升。目标服务器此时应处于工作组状态，而不是已经加入该域；安装者还必须具备使用预创建 RODC 账户的相应权限。预暂存并不会让任意域用户都能提升该服务器。参见 [Microsoft Learn：Install-ADDSDomainController](https://learn.microsoft.com/en-us/powershell/module/addsdeployment/install-addsdomaincontroller)。
+预创建 RODC 账户后，`DelegatedAdministratorAccountName` 指定的委派用户或组成员可以在目标服务器上使用 `-UseExistingAccount` 参数运行 `Install-ADDSDomainController`，将服务器附加到预创建账户。该委派使指定用户或组成员获得这台 RODC 的本机管理员权限，并允许其完成附加；不会把他们加入 `Domain Admins` 或域内置 `Administrators` 组。目标服务器必须处于工作组状态，计算机名必须与预创建账户完全一致，不能预先加入目标域。附加时，站点、DNS/GC 选项和 PRP 等设置从预创建账户读取，不能在这一参数集中重新配置。参见 [Microsoft Learn：Install-ADDSDomainController](https://learn.microsoft.com/en-us/powershell/module/addsdeployment/install-addsdomaincontroller)。
+
+例如，在目标服务器上使用被委派的账户执行：
+
+```powershell
+$Credential = Get-Credential
+$DSRMPassword = Read-Host 'Enter the DSRM password' -AsSecureString
+
+Install-ADDSDomainController `
+    -DomainName 'cohovines.com' `
+    -Credential $Credential `
+    -UseExistingAccount `
+    -SafeModeAdministratorPassword $DSRMPassword
+```
+
+`-UseExistingAccount` 使用专用参数集；不要在该命令中再次传入 `-ReadOnlyReplica`、`-SiteName` 或 `-DelegatedAdministratorAccountName`。这些 RODC 属性已在预创建阶段写入账户。参见 [Microsoft Learn：Install-ADDSDomainController](https://learn.microsoft.com/en-us/powershell/module/addsdeployment/install-addsdomaincontroller)。
 
 > **注意**：若要在 Windows Server 2012 之前的 Windows 版本中预暂存 RODC 帐户，应改用 Active Directory 用户和计算机。要预暂存该帐户，请在 ADUC 中右键单击 Domain Controllers OU，然后单击“预创建只读域控制器帐户”。
 
@@ -2378,7 +2409,9 @@ Microsoft 对 CVE-2024-26248 和 CVE-2024-29056 的部署阶段已经结束：
 
 **从 AP-REQ 到 Windows 安全上下文**
 
-PAC（Privilege Attribute Certificate，特权属性证书）是 Microsoft Kerberos 扩展定义的授权数据结构。它通常位于服务票据的授权数据（AuthorizationData）中，而不是票据本身，也不是 Windows 访问令牌。PAC 通过多个类型化缓冲区承载身份与授权信息；常见内容包括用户及组 SID、组属性、资源组信息、额外 SID，以及在适用环境中出现的用户声明、设备组和设备声明。不同票据类型与系统版本可能具有不同的缓冲区组合，不能假设每张 PAC 都具有完全相同的内容。
+PAC（Privilege Attribute Certificate，特权属性证书）是 Microsoft Kerberos 扩展定义的授权数据结构。它作为授权数据（AuthorizationData）嵌入 Kerberos 票据；TGT 和服务票据都可以携带 PAC。PAC 不是票据本身，也不是 Windows 访问令牌。PAC 通过多个类型化缓冲区承载身份与授权信息；常见内容包括用户及组 SID、组属性、资源组信息、额外 SID，以及在适用环境中出现的用户声明、设备组和设备声明。不同票据类型与系统版本可能具有不同的缓冲区组合，不能假设每张 PAC 都具有完全相同的内容。
+
+> **大小限制提示**：Kerberos `MaxTokenSize` 限制的是 Kerberos 身份验证上下文令牌缓冲区；LSA 访问令牌的组 SID 数量限制是另一套机制。两者都可能受组成员数量影响，但故障位置和排查方法不同，参见《Active Directory》第1卷第2章。
 
 ![PAC 从 KDC 到 Windows 访问令牌的处理关系](./image/diagrams/kerberos-pac-token-authorization.svg)
 
@@ -2461,7 +2494,7 @@ PAC（Privilege Attribute Certificate，特权属性证书）是 Microsoft Kerbe
 
 更深入的令牌结构、组属性、模拟令牌及 SRM 访问检查过程，参见[《Windows Security Internals》第 2 卷：Windows 安全参考监视器 SRM](../Windows%20Security%20Internals/Windows%20Security%20Internals%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC2%E5%8D%B7%EF%BC%9AWindows%20%E5%AE%89%E5%85%A8%E5%8F%82%E8%80%83%E7%9B%91%E8%A7%86%E5%99%A8%20SRM%EF%BC%89.md)第 4、7 章；SSPI、登录会话、LSA 令牌构造和 Kerberos 服务身份验证的实现背景，参见[《Windows Security Internals》第 3 卷：本地安全机构与身份验证](../Windows%20Security%20Internals/Windows%20Security%20Internals%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC3%E5%8D%B7%EF%BC%9A%E6%9C%AC%E5%9C%B0%E5%AE%89%E5%85%A8%E6%9C%BA%E6%9E%84%E4%B8%8E%E8%BA%AB%E4%BB%BD%E9%AA%8C%E8%AF%81%EF%BC%89.md)第 12、14 章。
 
-Active Directory 五卷之间的相关主题也应结合阅读：用户、组、SID、目录对象标识及其属性基础，参见[《Active Directory》第 1 卷第 2 章：Active Directory 基础](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC1%E5%8D%B7%EF%BC%9A%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E4%B8%8E%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80%EF%BC%89.md)；域密码与 Kerberos 策略的 GPO 配置及细粒度密码策略，参见[《Active Directory》第 3 卷第 11、12 章](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC3%E5%8D%B7%EF%BC%9A%E7%BB%84%E7%AD%96%E7%95%A5%E4%B8%8E%E7%9B%AE%E5%BD%95%E8%AE%BE%E8%AE%A1%EF%BC%89.md)；目录对象 ACL、权限委派与审核，参见[《Active Directory》第 4 卷第 16 章：权限与审核](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC4%E5%8D%B7%EF%BC%9A%E6%9D%83%E9%99%90%E5%AE%A1%E6%A0%B8%E4%B8%8E%E8%BF%90%E7%BB%B4%E7%BB%B4%E6%8A%A4%EF%BC%89.md)；AD FS 的联合身份验证、令牌签发和信任关系属于另一套身份联合机制，参见[《Active Directory》第 5 卷第 21 章：Active Directory 联合身份验证服务](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC5%E5%8D%B7%EF%BC%9AAD%20LDS%20%E4%B8%8E%20AD%20FS%EF%BC%89.md)。
+Active Directory 五卷之间的相关主题也应结合阅读：用户、组、SID、目录对象标识及其属性基础，参见[《Active Directory》第 1 卷第 2 章：Active Directory 基础](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC1%E5%8D%B7%EF%BC%9A%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E4%B8%8E%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80%EF%BC%89.md)；域密码与 Kerberos 策略的 GPO 配置及细粒度密码策略，参见[《Active Directory》第 3 卷第 11、12 章](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC3%E5%8D%B7%EF%BC%9A%E7%BB%84%E7%AD%96%E7%95%A5%E4%B8%8E%E7%9B%AE%E5%BD%95%E8%AE%BE%E8%AE%A1%EF%BC%89.md)；林与域信任的对象模型、方向和传递性，参见[《Active Directory》第 3 卷第 13 章](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88第3卷：组策略与目录设计）.md)；目录对象 ACL、权限委派与审核，参见[《Active Directory》第 4 卷第 16 章：权限与审核](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC4%E5%8D%B7%EF%BC%9A%E6%9D%83%E9%99%90%E5%AE%A1%E6%A0%B8%E4%B8%8E%E8%BF%90%E7%BB%B4%E7%BB%B4%E6%8A%A4%EF%BC%89.md)；AD FS 的联合身份验证、令牌签发和信任关系属于另一套身份联合机制，参见[《Active Directory》第 5 卷第 21 章：Active Directory 联合身份验证服务](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC5%E5%8D%B7%EF%BC%9AAD%20LDS%20%E4%B8%8E%20AD%20FS%EF%BC%89.md)。
 
 
 参考：[MS-PAC：PAC_INFO_BUFFER](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/3341cfa2-6ef5-42e0-b7bc-4544884bf399)、[MS-APDS：Kerberos PAC Validation](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-apds/01fd531a-2d73-4d4b-b102-9d337d32be68)、[MS-APDS：PAC Validation Flow](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-apds/1d1f2b0c-8e8a-4d2a-8665-508d04976f84)、[MS-APDS：KERB_VERIFY_PAC_REQUEST](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-apds/b27be921-39b3-4dff-af4a-b7b74deb33b5)、[MS-NRPC：Network Ticket Logon](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nrpc/6e6a6d1b-465a-458a-9f37-ccf2b2cdddb7)、[MS-APDS：NETLOGON_TICKET_LOGON_INFO](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-apds/c496d33c-2828-4702-8267-5b40f9b26047)、[MS-APDS：PAC Validation 适用范围](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-apds/e578677f-9a02-4f70-a03b-ee345c47ac7a)、[Credentials Processes in Windows Authentication](https://learn.microsoft.com/en-us/windows-server/security/windows-authentication/credentials-processes-in-windows-authentication)、[How AccessCheck Works](https://learn.microsoft.com/en-us/windows/win32/SecAuthZ/how-dacls-control-access-to-an-object)。

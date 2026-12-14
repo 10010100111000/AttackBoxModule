@@ -587,13 +587,15 @@ Windows 2000 Active Directory 域有两种模式：默认的混合模式（Mixed
 >
 > 将任意域从混合模式转换为本机模式，不会以任何方式影响其他任何域。无论转换的是根域还是子域，都没有关系，因为这样做只是移除该域向域内旧版 Windows NT BDC 复制数据的能力，并不会影响其与其他域中的 Windows 2000 域控制器进行复制和交互的能力。
 
+> **跨卷关联**：`sIDHistory` 用于迁移期间保留旧 SID 的访问兼容性，但它不构成绕过信任边界的机制。Kerberos PAC 可以通过 `ExtraSids` 携带适用的历史 SID；跨域或跨林时，这些 SID 仍受 SID Filtering 规则约束，详见《Active Directory》第2卷第10章。
+
 #### 组
 
 Active Directory 支持三种组作用域（Group Scope）：*域本地（Domain Local）*、*全局（Global）*和*通用（Universal）*。各作用域的具体行为可能随域功能级别和林功能级别有所变化。除了作用域之外，组还具有类型，分为*通讯组（Distribution Group）*和*安全组（Security Group）*。组类型和组作用域是两个不同的概念。
 
 先看组类型。通讯组的 SID 不会在登录过程中加入用户的安全访问令牌，因此不能直接用于 Windows 的标准访问控制机制。通讯组通常用于邮件或消息分发，使发送者能够一次向组内的多个用户发送邮件或即时消息。不过，对于基于 LDAP 或其他不采用标准 Windows 安全模型的应用程序，也可以由应用程序自行使用通讯组来管理访问权限。Microsoft Exchange 使用 Active Directory 通讯组表示邮件分发列表。安全组则不同：登录时，系统会根据用户的安全组成员资格构建访问令牌，将相应的组 SID 加入令牌。Exchange 同样可以将安全组用于邮件分发。
 
-如果安全主体( Security Principal )所属的组过多，所有支持 Kerberos 的 Windows 版本都会遇到问题。问题在于，安全主体的令牌会变得过大，以致 Windows 无法处理，用户可能会遇到身份验证问题或其他 Kerberos 问题。这种现象通常称为*令牌膨胀( Token Bloat )*。有关令牌大小问题的详细信息，请参阅[此链接](http://support.microsoft.com/kb/327825)。通讯列表和安全组的三种不同作用域源自 Windows NT 的历史遗留以及全局编录( Global Catalog ,GC )的引入。全局组和域本地组是 Windows NT 组的直接继承者；这些组的成员身份只能从创建它们的域中的域控制器( Domain Controller ,DC )上获取。通用组的成员身份既可以从创建它们的域中的域控制器上获取，也可以从林中的所有全局编录上获取。通用组和全局组可用于林中或信任域中任何资源的访问控制列表( Access Control List ,ACL )中。域本地组只能用于创建它们的域中的 ACL。
+如果安全主体所属的安全组过多，组 SID 会同时影响 Kerberos 票据中的授权数据和 Windows 登录时构建的访问令牌，但这两个对象不是同一结构，也不受同一个大小限制。Kerberos 的 `MaxTokenSize` 限制 Kerberos 身份验证上下文令牌缓冲区：Windows Server 2008 R2 / Windows 7 及更早版本的默认值为 12,000 字节；Windows Server 2012 / Windows 8 及更高版本的默认值为 48,000 字节。用户的组 SID、`sIDHistory` 以及适用的声明等信息会占用 PAC 和票据空间，导致 Kerberos 票据无法装入传输协议所分配的缓冲区。另一方面，LSA 访问令牌还存在独立的组 SID 数量限制；Microsoft 文档将其列为 1,010 个组 SID。这个问题既可能影响 Kerberos，也可能影响 NTLM，不能通过增大 `MaxTokenSize` 解决。两类故障常被统称为令牌膨胀（Token Bloat），排查时应先判断问题发生在 Kerberos 票据/缓冲区，还是 LSA 创建访问令牌的阶段。参见 [Microsoft Learn：Kerberos authentication problems when a user belongs to many groups](https://learn.microsoft.com/en-us/troubleshoot/windows-server/windows-security/kerberos-authentication-problems-if-user-belongs-to-groups)。通讯列表和安全组的三种不同作用域源自 Windows NT 的历史遗留以及全局编录( Global Catalog ,GC )的引入。全局组和域本地组是 Windows NT 组的直接继承者；这些组的成员身份只能从创建它们的域中的域控制器( Domain Controller ,DC )上获取。通用组的成员身份既可以从创建它们的域中的域控制器上获取，也可以从林中的所有全局编录上获取。通用组和全局组可用于林中或信任域中任何资源的访问控制列表( Access Control List ,ACL )中。域本地组只能用于创建它们的域中的 ACL。
 
 为了帮助你全面了解组在 Active Directory 中的工作方式，本节将说明以下内容：
 
@@ -638,7 +640,7 @@ AGDLP（Accounts → Global groups → Domain Local groups → Permissions）与
 
 例如，财务域中的 Alice 与销售域中的 Bob 可以各自加入本域的报表读取角色组，再通过林内通用组汇集，最后由资源所在域的域本地组承接文件读取规则。目录服务维护这些组的成员关系；KDC 与目标系统在适用阶段根据安全组及资源域规则处理授权信息；实际读取文件时仍由有效令牌和文件的安全描述符决定结果。
 
-member 是常见的组正向成员链接，memberOf 表达对应的直接反向关系；后者不等于递归嵌套组全集，也不包括通过 primaryGroupID 表达的主要组。tokenGroups 等构造属性可以提供展开后的适用安全组 SID 信息，但它不是某台资源服务器上现存的完整访问令牌，不能涵盖所有本地组、登录状态和令牌限制。
+member 是常见的组正向成员链接，memberOf 表达对应的直接反向关系；后者不等于递归嵌套组全集，也不包括通过 primaryGroupID 表达的主要组。`tokenGroups` 等构造属性可以提供展开后的适用安全组 SID 信息，但它既不是某台资源服务器上现存的完整访问令牌，也不是 Kerberos PAC。PAC 是 Kerberos 票据携带的授权数据；Windows 在验证票据并建立登录安全上下文时，再结合账户和本机安全信息构建访问令牌。访问令牌还可能包含本地组、登录 SID、特权及其他限制信息。PAC 与访问令牌的关系见《Active Directory》第2卷第10章。
 
 参考：[Active Directory Security Groups](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups)、[User Security Attributes](https://learn.microsoft.com/en-us/windows/win32/ad/security-properties)。
 

@@ -22,6 +22,8 @@ Active Directory 权限管理并不一定复杂。只要遵循有关继承和复
 
 DACL（Discretionary Access Control List）描述对目录对象及其相关操作的允许和拒绝规则。SACL（System Access Control List）可包含用于记录成功或失败访问的审核 ACE；实际是否产生审核事件还取决于审核策略。两类 ACL 都由 ACE（Access Control Entry，访问控制项）组成，但各自支持的 ACE 类型及用途并不相同。
 
+在域 Kerberos 登录中，经验证的 PAC 提供用户和组等授权数据，但 PAC 本身不是访问令牌。Windows 登录子系统会结合 PAC、账户信息和本机安全信息构建访问令牌；最终访问检查才将令牌中的 SID 与 DACL ACE 的 Trustee SID 匹配。PAC 与票据验证流程参见《Active Directory》第2卷第10章。
+
 AD 支持对象特定 ACE（Object-specific ACE），因此可以将权限或审核条件限定到特定属性、属性集、子对象类型或者特定目录操作。本节先介绍 DACL 中常见的权限 ACE，后文再讨论审核机制。
 
 
