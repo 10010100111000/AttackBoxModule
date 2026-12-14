@@ -18,7 +18,7 @@ FLAG_RE = re.compile(r"^TTP[{][a-z2-7]{16}[}]$")
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$")
 CHALLENGES = (
     (ROOT / "challenges/codify-web/在线代码实验.md", ("user",)),
-    (ROOT / "challenges/codify-root/备份任务.md", ("user", "root")),
+    (ROOT / "challenges/codify-root/备份任务.md", ("root",)),
 )
 
 
