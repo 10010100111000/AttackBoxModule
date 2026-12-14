@@ -10,18 +10,12 @@
 
 本题的 Web 入口已在 Challenge 中给出，直接访问目标的 HTTP 服务即可，不需要先进行端口扫描。
 
-设置目标变量，并将题目给出的公开站点主机名映射到目标 IP：
+设置目标变量，直接通过题目给出的 IP 和端口访问公开门户：
 
 ~~~bash
 $ TARGET_IP=<TARGET_IP>
 $ TARGET_PORT=5000
-$ printf '%s goodgames.trytopwn.test\n' "$TARGET_IP" | sudo tee -a /etc/hosts
-~~~
-
-访问公开门户：
-
-~~~bash
-$ BASE_URL="http://goodgames.trytopwn.test:$TARGET_PORT"
+$ BASE_URL="http://$TARGET_IP:$TARGET_PORT"
 $ curl -i "$BASE_URL/"
 ~~~
 
