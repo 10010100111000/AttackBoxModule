@@ -4,11 +4,13 @@
   "format": "TTP{16-lowercase-base32}",
   "flags": {
     "user": "TTP{zjwn4c7n6jic7uk2}",
-    "root": "TTP{4wits3fcdmie46uh}"
+    "root": "TTP{4wits3fcdmie46uh}",
+    "web": "TTP{q7m2x5k4n6p3rjta}"
   },
   "locations": {
     "user": "/home/rosa/user.txt",
-    "root": "/root/root.txt"
+    "root": "/root/root.txt",
+    "web": "/home/app/web.txt"
   },
-  "notes": "Static release values are baked into the target image; startup never generates or rotates Flags."
+  "notes": "Three static release values are baked into the target image; startup never generates or rotates Flags."
 }
