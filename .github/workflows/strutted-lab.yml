@@ -73,6 +73,7 @@ jobs:
       - name: Remove temporary vulnerability probe
         if: always()
         run: docker exec strutted-ci rm -f /var/lib/tomcat9/webapps/ROOT/strutted-ci-probe.jsp || true
+          docker exec strutted-ci rm -f /var/lib/tomcat9/webapps/ROOT/strutted-full-chain-probe.jsp || true
       - name: Verify Flag locations, permissions and privilege boundaries
         run: |
           docker cp labs/strutted/tests/engineering.sh strutted-ci:/tmp/engineering.sh
