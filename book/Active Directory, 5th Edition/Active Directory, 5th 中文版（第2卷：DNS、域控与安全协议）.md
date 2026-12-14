@@ -1801,9 +1801,9 @@ Kerberos 单点登录能力的关键，在于登录过程的第一步：获取*�
 
   域控制器上 `krbtgt` 服务的服务主体名称（Service Principal Name，SPN）。
 
-- **客户端时间（Client Time）**
+- **预身份验证数据（Pre-authentication Data）**
 
-  普通密码预身份验证中，客户端使用对应加密类型的账户长期密钥保护当前时间（`PA-ENC-TIMESTAMP`）。KDC 使用目录中的对应密钥验证密文及时间戳，以确认请求者掌握该密钥。默认时钟偏差容限为五分钟。时间戳限制请求的新鲜度，但不能单独排除窗口内的重放。
+  普通密码场景下，客户端在 AS-REQ 的 `padata` 中发送 `PA-ENC-TIMESTAMP`，其中的时间戳由账户长期密钥保护。它不是 `KDC-REQ-BODY` 中的独立时间字段。KDC 使用目录中的对应密钥验证密文及时间戳，以确认请求者掌握该密钥。默认时钟偏差容限为五分钟。时间戳限制请求的新鲜度，但不能单独排除窗口内的重放。
 
 ![身份验证服务请求数据包](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663434.webp)
 
@@ -1827,9 +1827,9 @@ AS-REP 消息中的字段包括：
 
   这是 KDC 生成的随机会话密钥，用于后续 TGS 交换。它位于 AS-REP 单独的加密回复部分；普通密码方式下，该部分由客户端账户长期密钥保护，而不是由 krbtgt 密钥保护。
 
-- **生存期/过期时间（Lifetime/Expiry）**
+- **票据时间字段（Ticket Times）**
 
-  Windows 域默认 TGT 最大生存期为 10 小时、最大续订期限为 7 天，实际取决于策略和票据标志。可续订的有效票据可在允许期限内续订；失效且不能续订时需重新进行 AS 交换。AS-REP 的客户端加密回复部分也会告知相关时间字段。
+  AS-REP 的客户端加密回复部分包含 `authtime`、`starttime`、`endtime`，以及适用时的 `renew-till`。Windows 域默认 TGT 最大生存期为 10 小时、最大续订期限为 7 天，实际取决于策略和票据标志。可续订的有效票据可在允许期限内续订；失效且不能续订时需重新进行 AS 交换。
 
 - **票据授予票据（Ticket-Granting Ticket，TGT）**
 
@@ -1962,9 +1962,9 @@ TGS-REP 包含以下字段：
 
   这是服务票据所针对的 SPN。客户端可从加密回复部分确认目标服务；票据外层的服务主体名称也可见。
 
-- **时间戳（Timestamp）**
+- **票据时间字段与 Nonce（Ticket Times and Nonce）**
 
-  加密回复包含票据相关时间与对应请求的 Nonce。Nonce 将回复与请求关联；票据生存期限制凭据可用时间。
+  TGS-REP 的客户端加密回复部分包含 `nonce`、`authtime`、`starttime`、`endtime`，以及适用时的 `renew-till` 和票据标志。`nonce` 将回复与请求关联；时间字段定义票据的有效期和续订窗口。这里不是一个名为 `Timestamp` 的单独字段。
 
 - **服务会话密钥（Service Session Key）**
 
