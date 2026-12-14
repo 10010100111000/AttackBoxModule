@@ -60,7 +60,7 @@
 - [~] `delivery` — 已拆成 Email Identity/Web、SSH Foothold/User、Root Access/Root 三道独立题，生成器映射改为单题单 Flag；Root 从公开门户独立起步。发现 E2E 原先使用代码常量作为 SSH 密码，已改为从 Mattermost Internal 消息恢复后再 SSH；待分支 CI 复验。
 - [~] `devvortex` — Web-only Joomla 4.2.6 / CVE-2023-23752 路径与实现及网络 E2E 相符；已将初始入口改为 IP:80，隐藏 Joomla vhost 由 Contact 信息和 HTTP Host 枚举发现，待分支 CI 复验。
 - [ ] `django-debug-xss` — `labs/django-debug-xss/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
-- [~] `dog` — 已补齐 Web/User/Root 独立题面与 IP:80 入口；新增从公开 Git 到原生 Backdrop Web RCE、SSH User、sudo Bee Root 的连续非 root 玩家 E2E。历史分阶段 Run 通过；新连续链尚待本分支 CI 复验。
+- [x] `dog` — Web/User/Root 独立题面与 IP:80 入口已完成；当前分支 Run #49242010941 连续非 root 玩家链从公开 Git → Backdrop 原生模块安装/Web Flag → SSH User → sudo Bee Root 全部通过。
 - [~] `down` — 已补五份 Challenge 的 HTTP IP:80 入口，并将 Credential Recovery/Privilege Audit 改为从全新实例独立开始；真实 curl file://、netcat 参数注入、PSWM、SSH、sudo 完整 E2E 已存在，待当前分支 CI 复验。
 - [ ] `editorial` — `labs/editorial/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `environment` — `labs/environment/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -120,7 +120,7 @@
 
 以下顺序来自 main 当前 catalog 与实际 labs 树，不代表自动判定失败；先读取已有 Run、报告和提交证据，再只补齐缺失验证：
 
-1. [~] `dog` — 已增加连续玩家 E2E，等待当前分支 CI 实际执行。
+1. [x] `dog` — 连续玩家 E2E 已通过 Run #49242010941。
 2. [ ] `era` — 现有记录为分段验证；确认各 Challenge 的独立入口与完整玩家利用链，重点核对 HTTP 文件预览、SSH 身份和 Root cron 阶段是否按题面连贯。
 3. [ ] `horizontall` — 当前记录明确缺少 Strapi 密码重置正向利用、插件安装 RCE 和 Ignition PHAR 到 Root 的独立玩家链；属于明确上线阻断候选。
 4. [ ] `ledger` — 已有三道独立 Challenge 的专项 HTTP E2E；核对最新 main 的三份正文/Quiz 与真实 Flask 业务路径，确认各自新账号独立起步。
@@ -612,7 +612,7 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - Quiz：API Host `api-prod.horizontall.test` 与 Strapi 版本 `3.0.0-beta.17.4` 与公开路径及本地 JS/服务版本一致；内部 Laravel 端口 `8000` 与 supervisor loopback listener 一致；Flag 答案与 release Manifest 仍需通过当前 HEAD 的完整同步检查确认。
 - E2E：已新增 `labs/horizontall/tests/full_chain_e2e.py`，并在 workflow 中启动第二个干净靶机，由独立 player 容器执行 Strapi reset → plugin-install 命令注入安装临时 SSH key → SSH User Flag → SSH 隧道 → pinned PHPGGC / nth347 CVE-2021-3129 PHAR → Root Flag。旧 CI 中预置 SSH key、直接读 Flag 文件和正常 Ignition solution 写入仍不算完整 E2E；新测试尚待 CI 实际通过。
 - 修复提交：Stage One `a7a108d20853e993805068aa46fa9778e1c1c418`；Stage Two `9a0ec3fcd16cbce881ff69ce1ebfd36af8d138ed`。
-- 修复提交：full-chain player test `5e633cc33f39a4d682d7df3723b2d4427456cbf4`；attacker image with pinned PHPGGC/PoC `006a41e6380ad228c8c31932937e9a07936fabc5`；fresh-target workflow `307d575809415e1c17f8876e0e3755dd893e9583`；audit push trigger `5d81cf893a912b16ab9d0e5751ff46454726a168`。
+- 修复提交：连续玩家测试 `5e633cc33f39a4d682d7df3723b2d4427456cbf4`；attacker image 固定 PHPGGC/PoC `006a41e6380ad228c8c31932937e9a07936fabc5`；fresh-target workflow `307d575809415e1c17f8876e0e3755dd893e9583`；CI 修复 `8bd3ba0d97e6041014a378aa8c19aae5e9647295`、`970556f8571e731b1faf579f32ab763da561b5b1`；完整链 Run #49242010941 PASS。
 - 判定：Challenge 正文 / 入口 FIXED；完整链 E2E 已实现，待 CI 复验通过后才可放行。
 
 
