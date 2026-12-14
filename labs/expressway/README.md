@@ -70,7 +70,7 @@ The player and target must share a private training network. The target requires
 
 ## Challenges and writeups
 
-The Lab uses one image and two focused Challenges:
+The Lab uses one image and two independent focused Challenges. Both begin from the initial IKE network entry; the Root Challenge does not require another Challenge's completion state:
 
 | Challenge | Category | Tags | Flag scope |
 |---|---|---|---|
