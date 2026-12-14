@@ -32,8 +32,8 @@ def get(path):
         return response.read().decode("utf-8", errors="replace")
 
 
-def get_with_host(host):
-    request = Request(PUBLIC_BASE, headers={"Host": host})
+def get_with_host(host, route="/"):
+    request = Request(urljoin(PUBLIC_BASE, route), headers={"Host": host})
     with opener.open(request, timeout=30) as response:
         return response.read().decode("utf-8", errors="replace")
 
@@ -42,9 +42,13 @@ def get_with_host(host):
 # The public/default vhost is returned for an unknown Host; the CRM Host
 # returns the native Dolibarr login form. This is not DNS-only discovery.
 public_page = get_with_host(PUBLIC_HOST)
+public_contact = get_with_host(PUBLIC_HOST, "/contact.php")
 unknown_page = get_with_host("not-a-real-vhost.boardlight.trytopwn.test")
 crm_page = get_with_host(CRM_HOST)
 assert "BoardLight" in public_page, "Public/default virtual host did not serve the company site"
+assert "info@boardlight.trytopwn.test" in public_contact, (
+    "Public contact page no longer exposes the base domain used by the VHost discovery hint"
+)
 assert "BoardLight" in unknown_page and 'id="login"' not in unknown_page, (
     "Unknown Host did not fall back to the public/default virtual host"
 )
