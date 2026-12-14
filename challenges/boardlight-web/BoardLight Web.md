@@ -17,7 +17,18 @@ BoardLight 负责企业的安全咨询、监测与日常防护。它的官方网
 
 **起点：** `http://boardlight.trytopwn.test/`。在本地 `hosts` 文件中，将 `boardlight.trytopwn.test` 映射到当前靶机 IP；实验环境不提供公共 DNS 解析。后续发现的内部业务域名需要自行添加对应解析。请只在授权靶场范围内进行操作。
 
-目标是获得 CRM 服务账户可访问的 Flag。
+目标是发现并访问隐藏的 CRM 虚拟主机，完成真实 Dolibarr 管理功能的安全评估，最终获得 CRM 服务账户可访问的 Flag。
+
+~~~quiz
+title: 识别隐藏 CRM 虚拟主机
+kind: question
+prompt: |
+  通过 HTTP Virtual Host 枚举发现的 CRM 完整主机名是什么？提交完整主机名。
+answer: "crm.boardlight.trytopwn.test"
+match: trim
+hint: |
+  先从公开网站的联系信息确认基础域名，再对同一个目标 IP 发送不同的 HTTP Host 值并比较响应。注意：DNS 解析成功不等于对应的虚拟主机真实存在。
+~~~
 
 ~~~quiz
 title: 取得 CRM 服务账户的 Flag
