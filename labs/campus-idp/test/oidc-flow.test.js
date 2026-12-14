@@ -246,13 +246,13 @@ test('OIDC Authorization Code + PKCE works and signing keys survive restart', as
   const idTokenPayload = JSON.parse(Buffer.from(tokens.id_token.split('.')[1], 'base64url').toString('utf8'));
   assert.equal(idTokenPayload.iss, issuer);
   assert.equal(idTokenPayload.aud, clientId);
-  assert.equal(idTokenPayload.name, '林知远');
   const userinfoResponse = await fetch(discovery.userinfo_endpoint, {
     headers: { Authorization: `Bearer ${tokens.access_token}` },
   });
   assert.equal(userinfoResponse.status, 200);
   const userinfo = await userinfoResponse.json();
   assert.equal(userinfo.sub, idTokenPayload.sub);
+  assert.equal(userinfo.name, '林知远');
   assert.equal(userinfo.preferred_username, 'student.demo');
   assert.equal(idTokenPayload.nonce, nonce);
 
