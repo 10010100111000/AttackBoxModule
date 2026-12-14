@@ -224,3 +224,17 @@ flowchart TB
 本地联调使用 `labs/campus-hub/compose.yaml` 同时启动 IDP 和 PHP RP。Docker 网络将 `id.campus.test` 解析到 IDP 容器；宿主浏览器通过 hosts 文件将相同名称解析到本机端口映射。这样浏览器看到的 Issuer 与容器内 Token 请求使用相同 URL，不需要改写 Issuer 或回调地址。
 
 此 PHP RP 目前仍需 CI Composer 依赖解析、真实浏览器联调和负向授权测试；不得将静态页面或单元测试等同于跨 Origin SSO 已完整验收。
+
+### 13.1 PHP RP 实现进展
+
+已建立 `labs/campus-hub/php-rp/`：
+
+- PHP 8.3 + `hvatum/oauth2-openid-connect-client@0.6.0`；
+- 服务端 Authorization Code + PKCE；
+- State / Nonce / Issuer 校验；
+- 独立 PHP Session，登录成功轮换 Session ID；
+- UserInfo Subject 与 ID Token Subject 一致性由客户端库验证；
+- 本地登出与 RP-Initiated Logout；
+- 独立 Docker 镜像和 `labs/campus-hub/compose.yaml` 联合部署。
+
+当前 PHP RP 只验证身份并展示最小身份资料，不包含教务业务，也不代表完整跨 Origin 浏览器验收。Composer 依赖锁、PHP CI 和真实浏览器联调必须通过后才能标记为已验收。
