@@ -1,0 +1,23 @@
+{
+  "name": "@campushub/identity-provider",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "TTP University Campus ID identity provider",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "start": "node --experimental-sqlite src/server.js",
+    "dev": "node --watch --experimental-sqlite src/server.js",
+    "seed:dev": "node --experimental-sqlite scripts/seed-dev.js",
+    "test": "node --experimental-sqlite --test"
+  },
+  "dependencies": {
+    "@koa/router": "13.1.0",
+    "koa": "2.16.1",
+    "koa-bodyparser": "4.4.1",
+    "koa-mount": "4.0.0",
+    "oidc-provider": "9.16.1"
+  }
+}
