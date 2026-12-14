@@ -53,6 +53,8 @@ jobs:
                   kind = re.search(r"(?m)^kind:\s*(flag|question)\s*$", block)
                   answer = re.search(r'(?m)^answer:\s*"([^"]+)"\s*$', block)
                   assert kind and answer, path
+                  if kind.group(1) == "question":
+                      assert re.search(r"(?m)^hint:\s*\|\s*$", block), f"Question has no Hint: {path}"
                   result.append((kind.group(1), answer.group(1)))
               return result
           cms = quizzes(root / "challenges/facts-cms/ReadingRoom.md")
