@@ -1,24 +1,13 @@
 #!/bin/sh
 set -eu
-required=${EDITORIAL_REQUIRE_PRIVATE_FLAGS:-0}
-user_flag=${EDITORIAL_STATIC_USER_FLAG:-}
-root_flag=${EDITORIAL_STATIC_ROOT_FLAG:-}
-if [ "$required" = "1" ] && { [ -z "$user_flag" ] || [ -z "$root_flag" ]; }; then
-    echo "Editorial: private instance flags required" >&2
-    exit 1
-fi
-if [ -n "$user_flag" ]; then
-    umask 077
-    printf '%s\n' "$user_flag" > /home/dev/user.txt
-    chown dev:dev /home/dev/user.txt
-    chmod 0640 /home/dev/user.txt
-fi
-if [ -n "$root_flag" ]; then
-    umask 077
-    printf '%s\n' "$root_flag" > /root/root.txt
-    chmod 0600 /root/root.txt
-fi
-unset required user_flag root_flag EDITORIAL_REQUIRE_PRIVATE_FLAGS EDITORIAL_STATIC_USER_FLAG EDITORIAL_STATIC_ROOT_FLAG
+# Immutable release Flags are baked into the image. Runtime never accepts,
+# generates or rotates player Flags.
+grep -Eq '^TTP\\{[a-z2-7]{16}\\}$' /home/dev/user.txt
+grep -Eq '^TTP\\{[a-z2-7]{16}\\}$' /root/root.txt
+chown dev:dev /home/dev/user.txt
+chmod 0640 /home/dev/user.txt
+chown root:root /root/root.txt
+chmod 0600 /root/root.txt
 umask 022
 mkdir -p /run/sshd /var/www/editorial/uploads /var/lib/editorial
 chown www-data:www-data /var/www/editorial/uploads /var/lib/editorial
