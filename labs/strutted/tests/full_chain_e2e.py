@@ -56,7 +56,7 @@ def ssh(command: str, password: str) -> str:
     return result.stdout.strip()
 
 
-def upload_probe() -> None:
+def upload_probe() -> str:
     jsp = (
         '<%@ page contentType="text/plain" %>'
         '<%@ page import="java.nio.file.*" %>'
