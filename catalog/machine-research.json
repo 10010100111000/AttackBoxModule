@@ -201,7 +201,7 @@
         "platform": "htb",
         "id": "forgot",
         "name": "Forgot",
-        "status": "e2e_passed_pending_merge",
+        "status": "completed",
         "priority": "P1",
         "scope": "faithful_single_machine_reconstruction",
         "source_url": "https://www.hackthebox.com/machines/forgot",
@@ -222,15 +222,16 @@
           "information_disclosure.chain-credential",
           "service_pivot.ssh-credential"
         ],
-        "note": "Forgot 0.1.0 passed independent non-root player full-chain acceptance in Full CI #92. Host-header reset callback, authenticated Varnish Web Cache Deception, SSH User Flag, sudo-authorized TensorFlow 2.6.3 Root Flag read, exact Root Flag/Manifest comparison, TensorFlow 2.6.4 patched-source negative control, normal business and restart persistence all passed. Image 614,384,547 bytes; steady-state 430.0 MiB / 262 PIDs. Original custom Flask source was not publicly available; reconstruction boundaries are in README and SOURCE-LOCK. PR #263 is open; all 19 PR-triggered workflows passed, pending explicit approval/merge. No GHCR image has been published. Full CI evidence: https://github.com/10010100111000/AttackBoxModule/actions/runs/48474124125. Latest main is 84b5e434ec124c6d9f5ce5aed9389be0e8bdf798; sync commit 544cb20c30d50f7e08b15da06a1e840f9ed81328 has main as its first parent.",
+        "note": "Forgot 0.1.0 passed independent non-root player full-chain acceptance in Full CI #92. Host-header reset callback, authenticated Varnish Web Cache Deception, SSH User Flag, sudo-authorized TensorFlow 2.6.3 Root Flag read, exact Root Flag/Manifest comparison, TensorFlow 2.6.4 patched-source negative control, normal business and restart persistence all passed. Image 614,384,547 bytes; steady-state 430.0 MiB / 262 PIDs. Original custom Flask source was not publicly available; reconstruction boundaries are in README and SOURCE-LOCK. PR #263 merged as 587b380cb236fd061ba4e23be15cdfa679812fc1; PR #354 merged the Web-only and cumulative three-Flag Challenge split as 20afce0cd4868d9e7aa459093240b59ff51b0a87. The main-branch image workflow published forgot-latest and forgot-sha-20afce0cd486 with digest sha256:1bf2421e136ae38664c60fa249e82cfbf4c1deb62ca32b1b929977a8a9440e1b (run 49093911762). Historical Full CI #92 proves the original two-Flag path; the PR #354 workflow added Web Flag validation. The audit branch now strengthens the player chain so Host-header reset must precede account login. Original custom Flask source was not publicly available; reconstruction boundaries are in README and SOURCE-LOCK.",
         "branch": "lab/htb-forgot",
-        "merge_status": "checks_passed_pending_approval",
+        "merge_status": "merged",
         "pr_number": 263,
-        "merge_commit": null,
+        "merge_commit": "587b380cb236fd061ba4e23be15cdfa679812fc1",
         "verification": {
           "full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48474124125",
           "commit": "544cb20c30d50f7e08b15da06a1e840f9ed81328",
           "exact_flags": [
+            "web",
             "user",
             "root"
           ],
@@ -2085,8 +2086,8 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "15 Feb 2025",
-        "status": "e2e_passed_pending_merge",
-        "existing_lab_id": null,
+        "status": "completed",
+        "existing_lab_id": "forgot",
         "priority": "P1",
         "queue_order": 1,
         "product_fit": "Strong fit: real Flask booking flow, hidden Gitea 1.22.1, SQLite credential recovery, SSH and AppImage-specific ImageMagick CVE in one Linux target.",
@@ -5320,7 +5321,7 @@
         "queue_order": null,
         "product_fit": "high",
         "implementation_risk": "high",
-        "selection_note": "Selected 2026-12-09, implemented on lab/htb-forgot and passed the complete independent non-root player E2E in Full CI #92. Adds a distinct Host-header password-reset poisoning + real Varnish Web Cache Deception chain; not a duplicate of Caption's cache poisoning. One-container Linux Docker target, exact two-Flag retrieval, patched TensorFlow 2.6.4 negative control and restart persistence all passed.",
+        "selection_note": "Selected 2026-12-09 and merged into main. PR #263 delivered the independent player E2E and PR #354 added the Web-only Challenge plus the cumulative Web/User/Root Challenge. One-container Linux Docker target; GHCR image published from merge commit 20afce0. The audit branch is strengthening CI to require the Host-header reset before login rather than validating reset as a later side test.",
         "tags": [
           "flask",
           "burp",
