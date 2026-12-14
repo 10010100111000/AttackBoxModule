@@ -8,9 +8,11 @@ level: medium
 lab: conversor
 ---
 
-本题接续 Conversor 的应用服务阶段。请从已经取得的应用访问继续核对主机资料与账户的保护范围，完成普通系统用户阶段的验证。
+# Conversor Access
 
-```quiz
+Conversor 提供 XML/XSLT 文件转换服务，应用还包含账户注册、登录和报告管理功能。请从分配的靶机初始状态开始，自行侦察对外服务并识别公开的文件转换应用，沿着正常账户与报告处理流程调查本地数据和凭据，取得普通 Linux 用户的访问权限。题面不预先提供域名、端口清单、SSH 服务信息或已有应用执行权限。
+
+~~~quiz
 title: 获取主机普通用户的 Flag
 kind: flag
 prompt: |
@@ -18,4 +20,4 @@ prompt: |
 answer: "TTP{92280af41d90110f}"
 match: trim
 hint: 区分应用账户资料与主机账户的访问条件。
-```
+~~~
