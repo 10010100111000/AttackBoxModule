@@ -17,7 +17,7 @@
 ## 网络与访问
 
 - 对外只暴露 HTTP/80 和 SSH/22。
-- 网站域名：`cat.trytopwn.test`。玩家需要将靶机 IP 与该域名写入本机 hosts 文件。
+- 公开 HTTP 入口：`http://<靶机IP>:80/`，Apache 只有一个站点虚拟主机，直接 IP 访问即可；`cat.trytopwn.test` 可作为可选别名映射到靶机 IP，但不是初始访问前提。
 - Gitea 仅监听 `127.0.0.1:3000`，通过 SSH 本地端口转发访问。
 - Postfix SMTP 仅监听 `127.0.0.1:25`。玩家通过 Axel 的本地 `sendmail` 提交邮件，不需要暴露 SMTP 端口。
 
