@@ -1562,7 +1562,7 @@ RODC 的时间服务涉及两个方向：RODC 自身作为客户端选择上游�
 
 当前 Microsoft Windows Time Service 文档将 `ChainEntryTimeout` 的默认值列为 16 秒，且适用于所有受支持的 Windows 版本。较早参数参考中出现的 4 秒是可配置范围的下限，不应误认为另一个默认值。任何给定客户端（由客户端 IP 地址定义）在任何给定时间最多可在链接表中拥有 4 个条目；默认情况下，链接表总共最多可包含 128 个条目。如果相应上限已满且没有可清理的过期条目，新请求将被丢弃，直到链接表有额外空间为止。参见 [Microsoft Learn：Windows Time Service Tools and Settings](https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings)。
 
-RODC 在处理新的请求或响应时，可以移除已经超过 `ChainEntryTimeout` 的过期条目。当前 Microsoft 文档没有把“使用量超过 75% 时执行清理”列为跨版本保证，因此不应将 75% 或 96 条记录写成所有 Windows Server 版本都固定采用的清理阈值。
+原书所述的早期 RODC 实现还描述了一个清理阈值：当链接表已使用条目超过最大容量的 75%（默认 128 条时为 96 条），RODC 会检查并删除过期条目。当前 Microsoft Windows Time Service 文档没有将 75% 作为跨版本保证，因此应把它视为早期实现细节，而不是所有 Windows Server 版本都固定采用的清理阈值。
 
 所有这些默认值均可通过多个注册表设置进行配置,如表 9-4所示。这些注册表设置位于 `HKLM\System\CurrentControlSet\Services\W32Time\TimeProviders\NtpServer` 下。
 
@@ -1576,6 +1576,8 @@ RODC 在处理新的请求或响应时，可以移除已经超过 `ChainEntryTim
 | `ChainMaxHostEntries` | 指定任何给定主机可在链接表中拥有的条目数。 | 条目 | `4` |
 | `ChainLoggingRate` | 控制将成功和失败的链接尝试写入系统事件日志的时间间隔。 | 分钟 | `30` |
 
+
+较早的 W32Time 参数参考还列出部分可配置范围：`ChainEntryTimeout` 为 4–16 秒，`ChainMaxEntries` 为 128–1024，`ChainMaxHostEntries` 为 4–16。当前 Microsoft 文档明确列出的默认值分别为 16 秒、128 条和每客户端 4 条；实际修改范围应以目标 Windows Server 版本的注册表参数说明和受控测试为准。
 > **警告**：控制链接表大小的目的是确保链接表不会耗尽只读域控制器( Read-Only Domain Controller ,RODC )上的内存资源。如果增加 `ChainMaxEntries` 的值,请将此警告纳入考量。
 
 Microsoft 当前的 Windows Time Service 文档明确规定：`ChainDisable=0` 表示禁用时间请求链接，也是默认值；`ChainDisable=1` 表示启用链接。部分早期 RODC 资料将这两个值的含义写反，阅读旧版资料时应特别注意。链接禁用时，RODC 自身仍可按域时间层次与 DC 同步，但没有在 RODC 缓存密码的客户端不能通过它完成时间同步；链接启用时，RODC 可以将这类客户端请求转发给可写 DC。修改前应在目标 Windows Server 版本上进行受控验证，并确认客户端时间请求、RODC 上游同步和事件日志均符合预期。参见 [Microsoft Learn：Windows Time Service Tools and Settings](https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings)。
