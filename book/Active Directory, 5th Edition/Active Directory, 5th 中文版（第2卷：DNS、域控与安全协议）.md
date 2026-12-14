@@ -2618,9 +2618,9 @@ MS-PAC 进一步将 SID 分为不同处理类别：
 | 类别 | 含义 |
 | --- | --- |
 | `AlwaysFilter` | 不允许通过任何信任边界的 SID。 |
-| `ForestSpecific` | 与特定林相关的特殊 SID；在 `QuarantinedWithinForest`、`CrossForest`、`External` 和 `QuarantinedExternal` 边界中会被过滤，除非该 SID 属于受信任来源域本身。 |
+| `ForestSpecific` | 与特定林相关的特殊 SID；在 `CrossForest`、`External` 和 `QuarantinedExternal` 边界中会被过滤；在 `QuarantinedWithinForest` 中也会过滤，但属于被隔离来源域自身的 SID 可按该边界规则保留。 |
 | `EDC` | 企业域控制器 SID（`S-1-5-9`）；在 `CrossForest`、`External`、`QuarantinedExternal` 和 `PIM` 边界中被过滤，在适用的林内边界中保留。 |
-| `DomainSpecific` | 与正在处理 PAC 的本地域有关的特殊 SID；不应允许外部 PAC 冒充本地域的相应主体。 |
+| `DomainSpecific` | 与正在处理 PAC 的本地域有关的特殊 SID；接收方会过滤 PAC 中冒充本地域主体的这类 SID。对于 `CrossForest` 和 `External` 边界，如果 PAC 的 `LogonDomainId` 指向本地林中的域，跨越该信任边界的身份验证还可能因授权数据无效而被拒绝。 |
 | `NeverFilter` | SID Filtering 不会删除该类别的 SID；这并不表示该 SID 自动获得授权。 |
 
 例如，`Domain Admins`、`Enterprise Admins` 等具有特殊含义的域组 SID，属于需要结合来源域和信任边界判断的身份。不能只根据 SID 的文本前缀，就断言它一定会通过或一定会被删除。
@@ -2662,7 +2662,7 @@ KDC 会针对目标服务票据所对应的 Active Directory 账户对象检查 
 
 这三者不是同一个授权检查。允许外部用户向 FILE01 的服务进行身份验证，不等于允许该用户读取 FILE01 上的文件。
 
-在启用选择性身份验证的跨林场景中，授权数据可以包含 `Other Organization` SID（`S-1-5-1000`），以标记该身份来自其他组织并触发相应的目标身份验证许可检查。完成相应身份验证后，服务器可以在适用上下文中加入 `This Organization` SID（`S-1-5-15`）。这两个 SID 用于表达组织边界，不是普通域组，也不应被当成文件访问权限。
+完成相应身份验证后，KDC 可以在适用上下文中加入 `This Organization` SID（`S-1-5-15`）。这两个 SID 用于表达组织边界，不是普通域组，也不应被当成文件访问权限。
 
 **把跨域身份验证与资源授权串起来**
 
