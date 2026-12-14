@@ -39,10 +39,11 @@ The corporate domain is a fictional `.test` domain and intentionally differs fro
 
 ## Challenge mapping
 
-One immutable version `1.0.0` of a single target image serves two learning units:
+One immutable version `1.0.0` of a single target image serves three independent learning units:
 
-- [BoardLight Web](../../challenges/boardlight-web/BoardLight%20Web.md) — Web Security. CRM service account Flag.
-- [BoardLight](../../challenges/boardlight/BoardLight.md) — Linux Privilege Escalation. Web → SSH User → Root progression, 3 Flag submissions.
+- [BoardLight Web](../../challenges/boardlight-web/BoardLight%20Web.md) — Web Security. Web service account Flag only.
+- [BoardLight User](../../challenges/boardlight-user/BoardLight%20User.md) — Linux Fundamentals. Starts from the public HTTP entry, discovers CRM, obtains the Web foothold and recovers SSH access; User Flag only.
+- [BoardLight](../../challenges/boardlight/BoardLight.md) — Linux Privilege Escalation. Starts from the public HTTP entry and independently completes Web → SSH User → Root; Root Flag only.
 
 The release generator `python3 scripts/generate_boardlight_release.py --version 1.0.0` generates or reuses a versioned static release and synchronizes `labs/boardlight/flags/*.txt` and the two Challenge Quiz sets. Fresh values are generated **only on a new version** and committed as a coherent release before CI builds. The target does not create random flags on startup; Worker does not inject flags. A CI build must verify this consistency.
 
