@@ -12,13 +12,7 @@ lab: hacknet
 
 This is the integrated HackNet challenge. Start at the public community application and assess the target's application and host-service boundaries. Each assessment milestone has its own Flag, and the complete exercise remains on a single target instance.
 
-**Access:** `http://hacknet.trytopwn.test/`
-
-Before browsing, add the target IP and hostname to the AttackBox `/etc/hosts` file:
-
-```text
-<TARGET_IP> hacknet.trytopwn.test
-```
+Start from the assigned target's initial state and independently discover its exposed services and application entry points. Follow any HTTP redirect returned by the target and resolve only hostnames discovered from actual responses. The Challenge does not pre-disclose a hostname or service inventory.
 
 ~~~quiz
 title: Recover the Web assessment marker
