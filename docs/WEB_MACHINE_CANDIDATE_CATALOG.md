@@ -62,11 +62,11 @@
 > HTB 机器页面的难度和状态可能随平台更新。正式设计时重新核对机器页面、退役状态、原始 Writeup 和上游版本。
 
 
-### Forgot — full-chain CI passed, pending consolidated PR
+### Forgot — merged and published; audit-branch sequential three-Flag E2E passed
 
 | Machine | Public difficulty / OS | Attack path and core value | Research result | Status |
 |---|---|---|---|---|
-| [Forgot](https://www.hackthebox.com/machines/forgot) | Medium / Linux | Host-header password-reset poisoning → administrator review → Varnish Web Cache Deception → SSH → TensorFlow 2.6.3 ML-review expression execution | Full two-Flag independent player E2E, normal business, external reset callback, clean-cache control, exact Root Flag/Manifest comparison, TensorFlow 2.6.4 patched-source negative control and restart persistence passed in [Full CI #92](https://github.com/10010100111000/AttackBoxModule/actions/runs/48474124125). Image 614,384,547 bytes; 430.0 MiB / 262 PIDs. Reconstruction boundaries: [research plan](research/HTB_FORGOT_RESEARCH.md) and `labs/forgot/SOURCE-LOCK.md`. | e2e_passed_pending_merge; PR #263 open; all 19 PR-triggered workflows passed; awaiting explicit approval to merge; GHCR not published |
+| [Forgot](https://www.hackthebox.com/machines/forgot) | Medium / Linux | Host-header password-reset poisoning → administrator review → Varnish Web Cache Deception → SSH → TensorFlow 2.6.3 ML-review expression execution | Sequential independent non-root player E2E: random initial account password → external Host-header reset callback → same-player login → authenticated Varnish cache disclosure → exact Web Flag → SSH and exact User Flag → sudo TensorFlow Root Flag. [Audit Full CI #286](https://github.com/10010100111000/AttackBoxModule/actions/runs/49418891325) and [Fast checks #221](https://github.com/10010100111000/AttackBoxModule/actions/runs/49418891264) passed, including the fixed-placeholder negative control, TensorFlow 2.6.4 patched-source negative control and restart persistence. Audit image 614,382,431 bytes; 430.4 MiB / 262 PIDs. Reconstruction boundaries: [Lab README](../labs/forgot/README.md) and [source lock](../labs/forgot/SOURCE-LOCK.md). | merged_main_ghcr_published; PR #263 and PR #354 merged; main image published; audit-branch fixes remain unmerged |
 
 ## 4. OffSec Proving Grounds / PG Play 候选
 
