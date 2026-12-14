@@ -46,7 +46,7 @@
 - [x] `bike` — IP:80 入口正确；Handlebars 4.1.1 模板源注入与公开 SSTI 利用路径一致；现有 CI 从独立 HTTP attacker 验证 root 上下文并取得精确版本 Flag，完整 E2E 有效，无需改题面。
 - [~] `boardlight` — 公开 Writeup 与真实 Dolibarr/Enlightenment 实现一致；已改为 Web/User/Root 三道独立题，初始 Web 入口为 IP:80，CRM Host 后续发现；生成器和 workflow 已同步，待分支 CI 复验。
 - [!] `bountyhunter` — 已修复三个 Challenge 的 IP:80 初始入口和 Skytrain Root 独立起步；完整 XXE→SSH→sudo eval E2E 存在。但 main 没有任何 release manifest，种子和答案仍是 `*_default` 占位符，只有手动 release workflow 会生成固定版本，当前不能作为正式上线 Flag 发布。
-- [~] `cap` — 公开路径 PCAP IDOR→FTP 凭据→SSH→Python cap_setuid 与真实实现一致；已补两题 IP:80 入口并明确 Setuid 题从新实例独立走完整链；CI E2E 是网络侧真实完整链，当前分支待复验。
+- [~] `cap` — 已逐项对照 0xdf/IppSec 等公开路径与真实实现：Dashboard→未授权 `/download/0` PCAP IDOR→真实 FTP 控制流凭据→FTP 读取 User Flag；Setuid Surprise 从新实例重复 Web/PCAP/FTP/SSH 链，再验证 `/usr/bin/python3.8` 的 `cap_setuid` 并取得 Root Flag。Quiz 只设置必要 Flag 目标，Hint 对应 IDOR 归属差异、凭据复用及 file capabilities。发现 Packet Drop 正文提前写出 FTP/21、SSH/22，与 Web 题直接 HTTP 入口规则不符，已移除具体端口提示；Root Hint 已具体化为检查 file capabilities 与 UID 能力。历史网络完整 E2E #47548410339 通过，当前分支题面修改待 CI 复验。
 - [~] `caption` — 公开入口必须使用 `caption.ttp` + hosts（HAProxy Host ACL）；Web/H2C/File 题入口一致。Thrift Root 题原先依赖已获得 Margo 账户，已改为从公开门户独立重走全链；已有四 Flag 网络 E2E。main tree 与 catalog 状态冲突（catalog 标注未合并/未发布），需核实发布状态并分支 CI 复验。
 - [~] `cat` — 公开路径与 PHP/XSS/SQLite/SSH/Gitea 1.22.0 CVE-2024-6886 实现一致；两题初始入口为 IP:80，已修正 README 的 hosts 强制要求为可选别名，并增加 CI 直接 IP 检查；完整链 E2E 已存在，当前分支待复验。
 - [~] `chemistry` — CIF Analyzer TCP/5000 入口与真实 pymatgen/aiohttp 组件一致；Linux Root 题原先接续 Web 题，已改为全新实例从 CIF Analyzer 独立完成 User→Root。完整 E2E 已从 HTTP 上传走到 root SSH，待分支 CI 复验。
