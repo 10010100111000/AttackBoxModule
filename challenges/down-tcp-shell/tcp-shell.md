@@ -14,8 +14,6 @@ lab: down
 
 ## 任务
 
-**访问入口：** `http://<靶机IP>:80/`。从公开 TCP 诊断页面开始。
-
 取得 Web 服务账户的执行权限，提交 Web Execution Flag。
 
 ~~~quiz
