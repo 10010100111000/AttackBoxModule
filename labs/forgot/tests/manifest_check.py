@@ -55,6 +55,9 @@ assert research_inventory["status"] == "completed"
 assert research_inventory["existing_lab_id"] == "forgot"
 root_probe = (LAB / "tests/root_probe.txt").read_text(encoding="utf-8")
 assert "TTP_ROOT_FLAG_VALUE" in root_probe and "open('/root/root.txt')" in root_probe
+initializer = (LAB / "app/init_db.py").read_text(encoding="utf-8")
+assert 'os.urandom(32).hex()' in initializer
+assert "not-known-to-player" not in initializer
 # Historical research-plan files may be retired; they are not runtime Flag dependencies.
 
 print("Forgot Flag files, release manifest, Challenge quizzes and machine catalog are consistent.")
