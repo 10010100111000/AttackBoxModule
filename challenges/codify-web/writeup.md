@@ -4,19 +4,18 @@
 
 ## 原题与运行环境
 
-Codify 是一台 HTB Linux / Easy 靶机。TryToPwn 使用单个 Linux Docker 目标重建其主要攻击链，入口域名为 `codify.test`。请先将域名映射到靶机 IP。
+Codify 是一台 HTB Linux / Easy 靶机。TryToPwn 使用单个 Linux Docker 目标重建其主要攻击链。Web 入口已在 Challenge 中给出，直接访问两个 HTTP 地址即可，不需要先扫描端口。
 
-主要服务：
-
-- TCP/80：Apache 反向代理，提供 JavaScript Playground。
+- TCP/80：Apache 反向代理，提供公开门户与 JavaScript Playground。
 - TCP/3000：直接访问 Express 编辑器。
-- TCP/22：OpenSSH。
+- TCP/22：OpenSSH，属于主机访问路径，不是本 Web Challenge 的前置要求。
 - MariaDB 仅在容器内部提供数据库服务，不向宿主机发布 TCP/3306。
 
-先进行常规服务枚举：
+直接访问公开门户和编辑器：
 
 ~~~sh
-nmap -sC -sV -p22,80,3000 codify.test
+curl -i http://<TARGET>/
+curl -i http://<TARGET>:3000/
 ~~~
 
 浏览器访问首页，检查 About、Limitations 和 Editor 页面。编辑器支持有限的 Node.js 内置模块，并通过 vm2 执行提交的 JavaScript。About 页面显示 vm2 版本为 3.9.16。这个版本处于真实漏洞影响范围内；不要把它误认为普通 Node.js 命令注入或 Docker 容器逃逸。
