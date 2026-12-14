@@ -1886,14 +1886,14 @@ SPN 保存在 Active Directory 对象的多值属性 `servicePrincipalName` 中�
 
 可以使用 ADSI Edit 或 Active Directory 用户和计算机中的属性编辑器，将 SPN 添加到目标对象的 `servicePrincipalName` 属性。也可以使用命令行工具 `setspn.exe`。
 
-`setspn.exe` 的一个优势是：在注册 SPN 之前，可以先检查目录中是否已经存在重复项。例如，如果 SQL Server 运行在服务器 *DB01* 上，并使用用户账户 *svc.DB01SQL*，可以运行以下命令注册前面提到的 SPN：
+`setspn.exe` 的一个优势是：在注册 SPN 之前，可以先检查目录中是否已经存在重复项。`-S` 会在添加前执行重复检查；默认搜索范围是当前域。由于 SPN 应在林范围内保持唯一，如果需要在注册前检查整个林，应同时使用 `-F`。例如，SQL Server 运行在服务器 *DB01* 上，并使用域账户 *COHOVINES\svc.DB01SQL*，可以运行以下命令：
 
 ~~~
-setspn -s MSSQLSvc/DB01:1433 svc.DB01SQL
-setspn -s MSSQLSvc/DB01.cohovines.com:1433 svc.DB01SQL
+setspn -F -S MSSQLSvc/DB01:1433 COHOVINES\svc.DB01SQL
+setspn -F -S MSSQLSvc/DB01.cohovines.com:1433 COHOVINES\svc.DB01SQL
 ~~~
 
-此外，`setspn.exe` 还可以删除 SPN、搜索现有 SPN，或检查整个林中是否存在重复的 SPN。完整参数列表请参阅 [Microsoft：setspn 命令参考](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/setspn)。
+此外，`setspn.exe` 还可以删除 SPN、搜索现有 SPN，或检查整个林中是否存在重复的 SPN。例如，`setspn -X -F` 可执行林范围的重复项检查；`setspn -Q -F <SPN>` 可在林范围查询指定 SPN。完整参数列表请参阅 [Microsoft：setspn 命令参考](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/setspn)。
 
 > **注意**：有关如何查找重复 SPN，以及重复 SPN 会导致什么问题，请参阅 [Microsoft：SPN 和 UPN 唯一性](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/component-updates/spn-and-upn-uniqueness)。
 
