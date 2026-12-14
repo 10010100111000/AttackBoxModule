@@ -22,7 +22,7 @@ The Admin Console is a TryToPwn teaching extension using the existing SPA and se
 - `internal.graph.trytopwn.test` — Graph Management SPA.
 - `internal-api.graph.trytopwn.test` — GraphQL and application API.
 
-Add all three names to the player's hosts file, pointing to the target IP. The `.test` suffix requires no public DNS record.
+These are the implementation's virtual-host names, not a player setup checklist. The Challenge documents start from the target IP and expect players to discover the names through the SPA source and actual browser/API requests; map only the hostnames they observe. The `.test` suffix requires no public DNS record.
 
 ## Runtime boundaries
 - One target container; player-facing TCP ports are 22 and 80 only.
