@@ -1,5 +1,5 @@
 import { generateKeyPairSync } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import Provider from 'oidc-provider';
 import adapter from './adapter.js';
@@ -17,11 +17,13 @@ if (production && !cookieSecure) {
 }
 
 const dataDirectory = resolve(process.env.DATA_DIR || './data');
-mkdirSync(dataDirectory, { recursive: true });
+mkdirSync(dataDirectory, { recursive: true, mode: 0o700 });
+chmodSync(dataDirectory, 0o700);
 
 function loadOrCreateJwks() {
   const keyPath = resolve(dataDirectory, 'oidc-signing-jwks.json');
   if (existsSync(keyPath)) {
+    chmodSync(keyPath, 0o600);
     const parsed = JSON.parse(readFileSync(keyPath, 'utf8'));
     if (!Array.isArray(parsed.keys) || parsed.keys.length === 0) {
       throw new Error('Persisted OIDC JWKS is invalid');
@@ -38,9 +40,10 @@ function loadOrCreateJwks() {
   jwk.alg = 'RS256';
   jwk.kid = `campus-idp-${Date.now()}`;
 
-  const temporaryPath = `${keyPath}.tmp`;
+  const temporaryPath = `${keyPath}.${process.pid}.tmp`;
   writeFileSync(temporaryPath, JSON.stringify({ keys: [jwk] }), { mode: 0o600, flag: 'wx' });
   renameSync(temporaryPath, keyPath);
+  chmodSync(keyPath, 0o600);
   return { keys: [jwk] };
 }
 
@@ -57,6 +60,9 @@ const cookieKeys = (process.env.COOKIE_SIGNING_KEYS || '')
   .map((value) => value.trim())
   .filter(Boolean);
 
+if (cookieKeys.some((key) => key.length < 32)) {
+  throw new Error('Every COOKIE_SIGNING_KEYS entry must be at least 32 characters');
+}
 if (production && cookieKeys.length < 2) {
   throw new Error('Configure at least two COOKIE_SIGNING_KEYS for signing-key rotation');
 }
