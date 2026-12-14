@@ -776,7 +776,7 @@ Windows Server 2012 引入了针对虚拟化域控制器的保护机制，并在
 
 图 9-6. 启动 AD DS 配置向导
 
-提升额外的可写 DC 通常需要目标域中的 Domain Admins 成员凭据。创建新林或新域时，还可能需要 Enterprise Admins、Schema Admins 等相应权限。部署 RODC 时，可以先在 Active Directory 中预创建其计算机账户（Prestaged RODC Account），再由获得相应委派权限的账户完成安装；执行安装的人不必就是最初创建该账户的人。是否允许使用预创建账户，取决于该账户的属性和安装者被授予的权限。参见 [Microsoft Learn：AD DS 配置向导页面说明](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-ds-installation-and-removal-wizard-page-descriptions)。
+在现有域中提升额外的可写域控制器，通常需要目标域的 Domain Admins 权限，或经明确委派的等效权限；在现有林中创建新域通常需要 Enterprise Admins 权限。若部署过程需要扩展林架构，则应由具备 Schema Admins 和 Enterprise Admins 权限的账户执行 `adprep /forestprep`；域准备操作还需要相应域级权限。创建全新林的第一台域控制器时，Enterprise Admins 和 Schema Admins 组尚不存在，安装应使用目标服务器的本地管理员凭据。RODC 可以预先创建计算机账户，再由获得相应安装委派权限的账户完成提升；安装人员不必是最初创建该账户的人，但必须具有使用该预创建账户的权限。参见 [Microsoft Learn：AD DS 配置向导页面说明](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-ds-installation-and-removal-wizard-page-descriptions) 和 [AD DS 简化管理](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/ad-ds-simplified-administration)。
 
 接下来，向导将允许您定义域控制器的关键特征。这些特征包括该 DC 将服务的 Active Directory 站点( Site )，以及目录服务还原模式( Directory Services Restore Mode ,DSRM)密码（在 第 18 章 中讨论）。特别值得关注的是（如 图 9-7 所示），此 DC 是否将承载 DNS、是否将成为全局编录( Global Catalog ,GC)，以及它是否为 RODC。在本示例中，我们将把一台全局编录提升到巴黎站点( Paris Site )中。
 
@@ -962,7 +962,7 @@ Windows Server 2003 SP1 及更高版本的 AD DS 包含 USN 回滚检测机制�
 
 > **注意**：原书出版时，VMGenID 支持主要由 Windows Server 2012 Hyper-V 提供。此后，其他虚拟化平台也陆续加入相关支持。实际部署时，应确认所使用的 Hypervisor 版本是否向来宾正确提供 VMGenID，以及该功能是否包含在厂商对虚拟化 DC 的支持范围内。
 
-VMGenID 的目标是检测可能使虚拟机状态回退或产生分叉的操作，例如恢复快照、导入或复制虚拟机，以及某些故障转移场景。普通的实时迁移如果保持同一虚拟机状态和标识，通常不会导致 VMGenID 改变。可以将 Active Directory 的 USN 理解为数据库实例的逻辑时钟：如果虚拟化操作可能使来宾回到较早的数据库状态，Hypervisor 就应通过更新 VMGenID 通知来宾。AD DS 检测到 VMGenID 变化时，会记录相关事件，示例如下：
+VMGenID 的目标是检测可能使虚拟机状态回退或产生分叉的操作，例如应用虚拟机快照、导入虚拟机，以及实时迁移。Microsoft 当前的虚拟化 DC 故障排查文档明确将实时迁移也列为可能触发 VMGenID 变化的操作，因此不能假设实时迁移一定保持原 VMGenID；具体行为还应结合 Hypervisor 版本及厂商对虚拟化 DC 的支持说明验证。可以将 Active Directory 的 USN 理解为数据库实例的逻辑时钟：如果虚拟化操作可能使来宾回到较早的数据库状态，Hypervisor 就应通过更新 VMGenID 通知来宾。AD DS 检测到 VMGenID 变化时，会记录相关事件，示例如下：
 
 > 事件 ID: 2170
 >
@@ -978,7 +978,7 @@ VMGenID 的目标是检测可能使虚拟机状态回退或产生分叉的操作
 >
 > VM 中当前的生成 ID(新值): 10595675270371099562
 >
-> 生成 ID 更改发生在虚拟机执行了会改变其状态世代的操作之后，例如恢复快照、导入或复制虚拟机，以及某些故障转移操作。检测到变化后，Active Directory 域服务（Active Directory Domain Services，AD DS）会重置 DC 的 Invocation ID，并执行相应的虚拟化保护流程。对于支持 VMGenID 的 Windows Server 2012 及更高版本 DC，受支持的 Hypervisor 快照恢复可以触发这些保护措施，避免传统 USN 回滚；但这不会恢复快照创建后仅保存在该 DC、尚未复制到其他 DC 的目录更改，这些未复制更改会随旧状态回退而丢失。快照不应取代系统状态备份，也不能替代正式的 AD DS 灾难恢复流程。
+VMGenID 变化后，AD DS 会重置 DC 的 Invocation ID，并执行相应的虚拟化安全恢复流程，以避免沿用旧 Invocation ID 和 USN 造成回滚。需要强调的是，VMGenID 是检测状态变化并降低复制风险的保护机制，不是允许管理员用虚拟机快照恢复域控制器的许可。Microsoft 明确建议不要使用虚拟机快照还原虚拟化域控制器；恢复 AD DS 数据库应使用能够识别 AD DS 的备份应用创建的系统状态备份，并按照受支持的 AD DS 恢复流程操作。即使 VMGenID 保护成功，也不会恢复快照创建后仅保存在该 DC、尚未复制到其他 DC 的目录更改，这些未复制更改会随旧状态回退而丢失。参见 [Microsoft Learn：虚拟化域控制器疑难解答](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/virtual-dc/virtualized-domain-controller-troubleshooting)。
 
 Active Directory 会在内存中保存当前 VMGenID，并将其记录在数据库中的非复制属性 `msDS-GenerationID` 中。DC 在启动期间以及提交目录数据库更改之前，会将保存的值与 Hypervisor 提供的当前 VMGenID 进行比较。如果检测到值发生变化，域控制器会执行以下保护步骤：
 
@@ -1025,7 +1025,7 @@ Active Directory 会在内存中保存当前 VMGenID，并将其记录在数据�
 | `PreferredWINSServer` | 分配给克隆的主 WINS 服务器。              |
 | `AlternateWINSServer` | 分配给克隆的辅助 WINS 服务器。            |
 | `IPv6DNSResolver`     | 分配给克隆的 IPv6 DNS 服务器。使用数组语法(如 `IPv4DNSResolver` 示例所示)可指定多个。 |
-| `Static`              | 如果要指定静态 IP 地址或 DNS 服务器信息,则必须包含此开关。 |
+| `Static` | 指示克隆配置中指定的 TCP/IP 设置采用静态还是动态配置。只有在所选参数集需要静态地址设置时才使用；例如动态 IPv4 配置可以单独指定 `IPv4DNSResolver` 而不带 `-Static`。 |
 | `Offline`             | 指示 cmdlet 针对离线克隆介质或离线源生成配置文件。此模式不会在当前管理机上执行源 DC 的在线先决条件检查；不能将其理解为跳过克隆所需的所有安全检查。 |
 
 > **注意**：在域控制器( Domain Controller ,DC)克隆配置文件中，无法指定静态 IPv6 地址。
@@ -1064,7 +1064,7 @@ Active Directory 会在内存中保存当前 VMGenID，并将其记录在数据�
 
 在启动期间,Active Directory 将首先检查 VM Gen ID 是否已更改。如果 VM Gen ID 已更改,则 Active Directory 便知道发生了某些情况。根据 *DCCloneConfig.xml* 文件是否存在,Active Directory 便知道需要开始克隆过程。
 
-> **注意**：如果 Active Directory 发现虚拟机生成 ID( Virtual Machine Generation ID ,VM Gen ID)不存在，但存在 *DCCloneConfig.xml* 文件，则域控制器( Domain Controller ,DC)将重命名 *DCCloneConfig.xml* 文件，并重启进入目录服务还原模式( DS Restore Mode )。这样可确保不会将未运行在支持 VM Gen ID 的虚拟化主机平台上的克隆引入网络。
+> **注意**：如果发现 `DCCloneConfig.xml`，但 Hypervisor 未提供 VM-Generation ID，AD DS 会记录事件 2175，说明克隆配置文件位于不受支持的平台上，克隆流程不能继续。不要将其与源 DC 在复制虚拟磁盘后重新启动、但 VMGenID 尚未变化的情形混为一谈：这种情况下会记录事件 2178，并尝试重命名 `DCCloneConfig.xml`（成功时记录事件 2176），以阻止源 DC 把自己误当成克隆机。事件 2175 是不受支持平台错误；事件 2176/2178 是识别源 DC 的信息事件。参见 [Microsoft Learn：虚拟化域控制器疑难解答](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/virtual-dc/virtualized-domain-controller-troubleshooting)。
 
 首先，Active Directory 完成虚拟化安全还原( Virtualization Safe Restore )一节中描述的所有步骤。接着，克隆过程开始。Active Directory 执行以下步骤来完成克隆过程：
 
@@ -1187,7 +1187,7 @@ RODC 常见的部署场景主要有两种。
 
 在部署 RODC 之前，需要满足几项主要条件。
 
-首先，RODC 功能最初要求林功能级别（Forest Functional Level，FFL）至少达到 Windows Server 2003。部署第一台 RODC 前，还需要完成适用的 `adprep /rodcprep` 准备工作；该操作需要 Enterprise Admins 权限，并且必须能够联系林中相关应用程序分区的 Infrastructure Master。需要区分功能本身的历史最低要求与当前 DC 操作系统的兼容性要求：如果 RODC 本身运行 Windows Server 2025，域功能级别和林功能级别都必须至少达到 Windows Server 2016。其次，根据 Active Directory 站点链接（Site Link）拓扑，RODC 所在站点需要能够连接到运行 Windows Server 2008 或更高版本的可写域控制器。参见 [Microsoft Learn：AD DS 配置向导 — Preparation Options](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-ds-installation-and-removal-wizard-page-descriptions)。
+首先，RODC 功能最初要求林功能级别（Forest Functional Level，FFL）至少达到 Windows Server 2003。部署第一台 RODC 前，林必须完成适用的 RODCPrep 准备，以便设置相关应用程序目录分区的权限。若采用未预创建账户的常规部署，首次提升 RODC 时，AD DS 配置过程可以在需要时自动执行 RODCPrep；若采用预创建 RODC 账户的分阶段部署，或组织要求在变更窗口前完成准备，则应事先手动运行 `adprep /rodcprep`。手动准备需要 Enterprise Admins 权限，并要求能够联系各域中负责相应应用程序分区的 Infrastructure Master。需要区分功能本身的历史最低要求与当前 DC 操作系统的兼容性要求：如果 RODC 本身运行 Windows Server 2025，域功能级别和林功能级别都必须至少达到 Windows Server 2016。其次，根据 Active Directory 站点链接（Site Link）拓扑，RODC 所在站点需要能够连接到运行 Windows Server 2008 或更高版本的可写域控制器。参见 [Microsoft Learn：AD DS 配置向导 — Preparation Options](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-ds-installation-and-removal-wizard-page-descriptions) 和 [Install a Windows Server 2012 RODC](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/rodc/install-a-windows-server-2012-active-directory-read-only-domain-controller--rodc---level-200-)。
 
 图 9-18 展示了一个示例拓扑。如果在 Active Directory 站点和服务中启用了“桥接所有站点链接（Bridge all site links）”，RODC 与可写域控制器之间就可以经过多个站点链接。例如，站点 A 中的 RODC 可以连接到站点 C 中的 Windows Server 2008 或更高版本 RWDC。
 
@@ -1216,7 +1216,7 @@ PRP 的允许与拒绝规则保存在 RODC 计算机对象的两个多值属性�
 
 此外，RODC 计算机对象还提供用于查看缓存和身份验证历史的列表：
 
-- **`msDS-RevealedList`**：显示已向该 RODC 复制过秘密的安全主体，通常称为*已透露列表（Revealed List）*。
+- **`msDS-RevealedList`**：这是构造属性，以更易读取的 DN-String 形式显示该 RODC 当前持有的秘密属性副本。每个值同时标识对象 DN 和被缓存的秘密属性名称；只有当缓存属性的复制元数据仍与源对象当前属性版本匹配时，该条目才会出现在列表中。因此，它反映当前仍有效的缓存秘密，不是记录所有历史密码复制事件的审计日志。底层由系统维护的 `msDS-RevealedUsers` 属性提供数据。参见 [MS-ADTS：msDS-RevealedList](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/4ffbc8e2-4701-492b-a63b-29f76ec62b15)。
 - **`msDS-AuthenticatedToAccountlist`**：显示曾向该 RODC 发起过身份验证的用户或计算机账户，也称为 Authenticated To 列表或 *Auth-2 列表*。
 
 需要区分 `msDS-AuthenticatedToAccountlist` 与 `msDS-AuthenticatedAtDC`：后者是用户和计算机对象上的正向链接属性，记录该账户曾经在哪些 RODC 上完成身份验证；前者是 RODC 对象上的反向链接。它们不是两个可以互换的属性。参见 [MS-ADTS：msDS-AuthenticatedAtDC](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/092d1e38-6b1f-4a75-beaf-5e2a2a11dd81)。
@@ -1252,7 +1252,7 @@ PRP 的允许与拒绝规则保存在 RODC 计算机对象的两个多值属性�
 
 - **不缓存普通用户或计算机账户的秘密属性**：
 
-  RODC 不缓存任何密码，只提供只读目录访问，并在身份验证过程中充当代理。如果在外围网络中部署 RODC，这通常是更合适的选择。它是最安全的配置，也是默认配置，无需额外维护允许列表或拒绝列表。
+  RODC 不缓存普通用户和计算机账户的秘密属性，只提供只读目录访问，并在需要时将身份验证请求转发给可写 DC。这里的“不缓存密码”不表示 RODC 本身不拥有运行所需的计算机账户凭据或专属 `krbtgt_<RODC-number>` 密钥。对于普通用户和计算机账户，如果其秘密未缓存且 WAN 不可用，身份验证通常无法在本地完成。这是外围网络部署中常见的最严格策略，也是默认配置；无需额外维护允许缓存列表。
 
 - **缓存几乎所有密码**
 
@@ -1438,9 +1438,11 @@ RODC 不作为普通密码修改的可写目录端点。用户密码变更或管
 
 如果客户端运行的是 Windows XP 或更早版本，或者 Windows Server 2003 或更早版本，客户端会直接联系可写域控制器更改密码，RODC 不会收到此次密码更改的通知。下一次 RODC 与 RWDC 进行复制时，RODC 会删除该用户密码的本地副本。等用户下次尝试登录时，前面介绍的身份验证流程会再次尝试缓存密码，前提是 PRP 允许缓存。
 
-> **注意**：如果安装了先决条件部分介绍的 RODC 热修复程序包，客户端会联系 RODC 更改密码，RODC 再将请求转发给 RWDC。不过，这种方式仍不会请求立即复制新密码。
+> **注意**：历史上的 RODC 兼容性更新允许特定旧版客户端将密码更改请求发送到 RODC，再由 RODC 转发到可写 DC。是否存在立即单对象复制优化，取决于实际使用的协议路径；不能把 Kerberos 密码更改协议、SAMR 密码更改和计算机安全通道密码轮换统一描述为同一种行为。
 
 通过 LDAP 进行的密码修改同样必须由适用的可写 DC 执行，例如原书讨论的 Outlook Web Access 密码修改场景。只读副本会通过正常复制获知相应变化，并按照其缓存失效及密码复制策略处理本地旧凭据；不能仅凭客户端的修改成功响应，就认为所有 RODC 的密码缓存已经更新。
+
+还存在一条不同的 SAMR 密码更改路径：如果客户端向 RODC 发送 `SamrOemChangePasswordUser2` 或 `SamrUnicodeChangePasswordUser2`，RODC 会将相同的 SAMR 请求转发给同域可写 NC 副本，由该副本执行密码更改。Windows 实现随后会尝试通过 Replicate Single Object（RSO）立即将更改从目标可写 DC 复制回 RODC，作为缩短缓存收敛时间的优化；若这次即时复制失败，RODC 会忽略该失败，常规 AD 复制最终仍会传播更改。这个优化属于 SAMR 用户密码更改路径，不应套用到下文 Netlogon `PasswordUpdateForward` 计算机账户机器密码轮换路径。参见 [MS-SAMS：Forwarding a Password-Change Request](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/e173cbaf-7181-4120-8dcf-7e0a3d799d01) 和 [MS-SAMS：Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/8c9b0a00-52f7-43d7-ad0c-724fcec00d98)。
 
 > **注意**：RODC 删除密码的本地副本时，旧密码数据仍可能物理保留在 Active Directory 数据库中。但用户的复制元数据会更新，因此查询数据库时，该密码字段会被报告为 Null。
 
@@ -1464,13 +1466,13 @@ RODC 不作为普通密码修改的可写目录端点。用户密码变更或管
 
 ##### 计算机账户密码更改
 
-计算机账户的机器密码通常通过 Netlogon 安全通道定期更改。如果计算机已经与 RODC 建立了安全通道（这意味着 RODC 已拥有可验证该通道的现有机器密码），RODC 会将 `NetrServerPasswordSet` 或 `NetrServerPasswordSet2` 请求转发给其 Hub RWDC。密码更新成功后，如果该计算机账户符合 RODC 的密码复制策略，Windows 实现会尝试通过 `replicateSingleObject` 提前将该对象的秘密属性复制回 RODC；该优化失败时不会撤销已完成的密码更改，后续仍由正常 AD 复制收敛。如果计算机尚未与 RODC 建立安全通道，就不能假设请求会先到达 RODC；客户端可能需要直接联系可写 DC，或先完成账户预暂存与密码预填充。参见 [MS-SAMS：PasswordUpdateForward Request](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/6ac9099e-406d-4cc2-8341-2869fa4ffb2c) 和 [MS-SAMS：产品行为说明](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/8c9b0a00-52f7-43d7-ad0c-724fcec00d98)。
+计算机账户的机器密码通常通过 Netlogon 安全通道定期更改。如果计算机已经与 RODC 建立安全通道（这意味着 RODC 已有该计算机账户的机器密码），计算机在轮换机器密码时会发送 `NetrServerPasswordSet` 或 `NetrServerPasswordSet2`。RODC 不会直接写入本地目录数据库，而是通过 MS-SAMS 的 `PasswordUpdateForward` 请求，将操作转发给与其建立安全通道的同域可写 DC。可写 DC 必须是同域的 writable NC replica，并且会检查 RODC 是否获准缓存该计算机账户的凭据；若 RODC 不符合 PRP，更新会被拒绝，错误会返回给发起方。该流程本身不应与 SAMR 用户密码更改路径中的 RSO 即时复制优化混为一谈；成功更新后，秘密状态按常规目录复制收敛。如果计算机尚未与 RODC 建立安全通道，就不能假设请求会先到达 RODC；客户端可能需要直接联系可写 DC，或先完成账户预暂存与密码预填充。参见 [MS-SAMS：PasswordUpdateForward Request](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/6ac9099e-406d-4cc2-8341-2869fa4ffb2c) 和 [MS-SAMS：Normative Specification](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/6cc64c4a-166e-454a-959f-9f6241c6fee4)。
 
 ##### `lastLogonTimestamp` 属性
 
 `lastLogonTimestamp` 是具有自身更新与复制规则的目录属性，与非复制的 lastLogon 不同。它不用于精确记录每一次登录的时间。
 
-在原书讨论的 RODC 实现中，如果适用的用户或计算机密码已缓存，而且达到 lastLogonTimestamp 的更新条件，RODC 可以处理本地更新时间并向可写 DC 转发相应更新。可写副本随后按目录复制规则传播其更新。该属性的更新频率受登录时间戳机制控制，因此不能将它作为完整的实时身份验证日志。
+当登录流程触发 `lastLogonTimestamp` 更新时，RODC 不会在本地写入这个复制属性，而是向同域的可写 NC 副本发送 `LastLogonTimeStampUpdatesForward` 请求。该请求由 RODC 上的登录尝试触发；可写副本负责执行属性更新。若更新请求返回错误，登录尝试不应受到影响。成功更新后，属性再通过常规 AD 复制传播。该属性的更新频率受登录时间戳机制控制，因此不能将它作为完整的实时身份验证日志。参见 [MS-SAMS：LastLogonTimeStampUpdatesForward Request](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/61916f3d-7843-40cb-a2a5-bb5cdd5367b2)。
 
 > **注意**：WAN 不可用或适用的可写 DC 无法联系时，相应的 lastLogonTimestamp 转发无法正常完成。
 
@@ -1592,7 +1594,7 @@ Microsoft 当前的 Windows Time Service 文档明确规定：`ChainDisable=0` �
 
 如果将某些属性加入筛选属性集（Filtered Attribute Set，FAS），应用程序就不能从 RODC 的目录副本读取这些属性；需要这些属性的应用程序必须联系承载可写副本的 DC。FAS 的过滤发生在复制源端，而不是在 RODC 收到数据后再删除属性。因此，所有可能向 RODC 提供复制数据的源 DC 都必须支持并遵循相应的 FAS 规则。对于包含旧版 DC 的多域林，还应确认林功能级别及复制源版本满足 FAS 的实施要求。有关 FAS 的设计与约束，请参阅第 5 章及 [Microsoft Open Specifications：FAS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/46683629-4da3-4f0d-b5f9-4950d87f54d8)。
 
-最重要的工作是测试环境中所有可能与 RODC 通信的应用程序。某些应用程序可能无法追踪 LDAP 写入引用，或假定写入后可以立即从同一 DC 读取结果，因此需要更新代码或升级版本。Exchange 是一个需要特别注意的例子：Exchange 不会将 RODC 当作可用的可写目录服务器或全局编录使用，也不能部署在只包含只读目录服务器的站点中。Exchange 默认会从其所在 AD 站点选择可写 DC 和 GC，因此部署 Exchange 的站点必须能够访问受支持的可写目录服务器与全局编录；不能仅凭林中其他站点存在可写 DC，就认为本地 RODC-only 站点满足要求。Exchange 可以与 RODC 共存，但必须按 Exchange 版本的 AD 访问和 DC/GC 选择规则规划站点与网络连通性。参见 [Microsoft Learn：Planning Global Catalog Server Placement](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/planning-global-catalog-server-placement) 和 [Exchange Server：Access to Active Directory](https://learn.microsoft.com/en-us/exchange/plan-and-deploy/active-directory/ad-access)。
+RODC 本身可以配置为全局编录（GC），但 Exchange 不会将 RODC 当作可写域控制器，也不能用只读 GC 替代其所需的可写目录服务。部署 Exchange 的 AD 站点必须能够访问受支持的可写 DC 和可写 GC；该站点可以同时部署 RODC，但不能只部署 RODC。Exchange 可以与 RODC 共存，但必须按 Exchange 版本的 AD 访问和 DC/GC 选择规则规划站点与网络连通性。参见 [Microsoft Learn：Planning Global Catalog Server Placement](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/planning-global-catalog-server-placement) 和 [Exchange Server：Access to Active Directory](https://learn.microsoft.com/en-us/exchange/plan-and-deploy/active-directory/ad-access)。
 
 #### 只读域控制器( Read-Only Domain Controller ,RODC)放置注意事项
 
@@ -1606,7 +1608,15 @@ Microsoft 当前的 Windows Time Service 文档明确规定：`ChainDisable=0` �
 
 若要使外围网络中的成员服务器完成动态 DNS 注册，需要允许其通过 TCP 和 UDP 端口 53 联系相应的权威 DNS 服务器。域加入则是另一项操作，除了 DNS，还依赖域加入流程所需的身份验证、LDAP、SMB、RPC 等网络通信；开放 53 端口本身并不足以完成域加入。如果防火墙策略不允许成员服务器联系内部可写 DC，可以考虑在可写 DC 上预先创建计算机账户，确认该账户符合 RODC 的密码复制策略，并预先将其计算机密码复制到 RODC。具体端口与流程应按所采用的域加入方式和安全边界单独规划。
 
-> **注意**：计算机账户的预填充不仅要求账户出现在 RODC 的允许列表中，还要求 RWDC 上的计算机账户已经具有需要复制的机器密码。对于预创建账户，应先为其设置非默认的强随机密码，再通过 `repadmin /rodcpwdrepl` 将秘密复制到目标 RODC；否则，仅创建计算机对象并不会自动使其机器密码出现在 RODC 缓存中。若使用 `net user` 修改域计算机账户密码，应在可写 DC 上执行并显式指定 `/domain`，例如 `net user <ComputerName>$ * /domain`，随后通过受控的域加入流程确保客户端使用同一机器密码。对于较新 Windows 客户端，也可以采用离线域加入（Offline Domain Join，`djoin /provision` 与 `djoin /requestODJ`）；但离线加入不会绕过 RODC 的 PRP，若客户端只能联系 RODC，仍须事先将其计算机账户秘密复制到该 RODC。参见 [Microsoft：Repadmin /rodcpwdrepl](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-R2-and-2012/cc742095%28v%3Dws.11%29) 和 [NetJoinDomain：NETSETUP_JOIN_READONLY](https://learn.microsoft.com/en-us/windows/win32/api/lmjoin/nf-lmjoin-netjoindomain)。
+> **注意**：计算机账户的预填充不仅要求账户出现在 RODC 的允许列表中，还要求 RWDC 上的计算机账户已经具有要供客户端使用的机器密码。预创建账户后，应为它设置部署时可安全交付给目标计算机的强随机机器密码，再通过 `repadmin /rodcpwdrepl` 将该秘密预填充到目标 RODC；仅创建计算机对象并不会自动使机器密码出现在 RODC 缓存中。完成预填充后，可以在目标计算机上使用 `netdom join` 的只读加入模式：
+
+```cmd
+netdom join <ComputerName> /domain:<DomainFQDN> /PasswordM:* /ReadOnly
+```
+
+`/PasswordM:*` 会安全提示输入预创建计算机账户的机器密码；该参数必须与 `/ReadOnly` 一起使用。`/ReadOnly` 使用预创建账户加入域，不向域控制器写入计算机账户，也不要求可写 DC；命令仍需使用 `/Domain` 指定目标域。它与执行加入操作的域用户密码不是同一个凭据。参见 [Microsoft Learn：netdom join](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netdom-join)。
+
+对于较新 Windows 客户端，也可以采用离线域加入（Offline Domain Join，`djoin /provision` 与 `djoin /requestODJ`）；但离线加入不会绕过 RODC 的 PRP，若客户端只能联系 RODC，仍须事先将其计算机账户秘密复制到该 RODC。
 
 #### 管理员角色分离
 
