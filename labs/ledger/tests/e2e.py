@@ -125,7 +125,9 @@ inventory_seller.request("/seller/invoices/create", {
 foreign_invoices = inventory_seller.request("/seller/invoices")
 invoice_ids = re.findall(r'href="/invoice/([0-9]+)"', foreign_invoices)
 assert len(invoice_ids) >= 2, "second seller invoice was not created"
-foreign_invoice = inventory_seller.request("/invoice/" + invoice_ids[-1])
+foreign_invoice_id = max(invoice_ids, key=int)
+assert foreign_invoice_id != invoice_ids[0], "foreign product invoice was not created"
+foreign_invoice = inventory_seller.request("/invoice/" + foreign_invoice_id)
 assert flags["FLAG_INVENTORY"] in foreign_invoice, "foreign product reference did not render the restricted product record"
 print("Stage inventory: PASS (separate fresh seller accepted a foreign seller product ID)")
 
