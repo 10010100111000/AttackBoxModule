@@ -5,11 +5,17 @@ on:
   pull_request:
     paths:
       - "labs/**"
+      - "catalog/database-integrity.json"
+      - "scripts/validate_database_integrity.py"
+      - "docs/DATABASE_INTEGRITY.md"
       - ".github/workflows/lab-images.yml"
   push:
     branches: [main]
     paths:
       - "labs/**"
+      - "catalog/database-integrity.json"
+      - "scripts/validate_database_integrity.py"
+      - "docs/DATABASE_INTEGRITY.md"
       - ".github/workflows/lab-images.yml"
   workflow_dispatch:
     inputs:
@@ -30,6 +36,15 @@ env:
   IMAGE_ROOT: labs
 
 jobs:
+  database-contracts:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate database integrity registry
+        run: python3 scripts/validate_database_integrity.py --check
+
   plan:
     runs-on: ubuntu-latest
     outputs:
@@ -97,6 +112,11 @@ jobs:
               root_rel = root.relative_to(repo)
               for name in changed:
                   path = Path(name)
+                  # Database contract scripts live under labs/<slug>/tests/.
+                  # They need the PR target image for runtime checks, but changing
+                  # tests alone must not republish unchanged target images on main.
+                  if event == 'push' and len(path.parts) >= 3 and path.parts[0] == 'labs' and path.parts[2] in {'tests', 'reports'}:
+                      continue
                   try:
                       rel = path.relative_to(root_rel)
                   except ValueError:
@@ -158,7 +178,8 @@ jobs:
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     concurrency:
       group: lab-image-${{ matrix.slug }}-${{ matrix.version || github.ref }}
-      cancel-in-progress: false
+      # Cancel stale PR image builds when a newer commit supersedes them; never cancel main/release builds.
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
@@ -228,20 +249,6 @@ jobs:
           echo "Pinned CrushFTP archive SHA-256: $CRUSHFTP_SHA256"
           cleanup_source
           trap - EXIT
-      - name: Prepare Forgot Web Flag build argument
-        id: forgot-flag
-        if: matrix.slug == 'forgot'
-        run: |
-          python3 <<'PY'
-          import json
-          from pathlib import Path
-          manifest = json.loads(Path("labs/forgot/flags/releases/0.1.0.json").read_text())
-          value = manifest["flags"]["web"]
-          if not value.startswith("TTP{") or not value.endswith("}"):
-              raise SystemExit("Invalid Forgot Web Flag in release manifest")
-          with open(__import__("os").environ["GITHUB_OUTPUT"], "a") as output:
-              output.write("build_arg=FORGOT_WEB_FLAG=" + value + "\n")
-          PY
       - name: Build
         uses: docker/build-push-action@v6
         with:
@@ -251,7 +258,6 @@ jobs:
           build-args: |
             ${{ matrix.slug == 'soulmate' && format('CRUSHFTP_SHA256={0}', env.CRUSHFTP_SHA256) || '' }}
             ${{ matrix.slug == 'soulmate' && 'FLAG_RELEASE=0.1.0' || '' }}
-            ${{ matrix.slug == 'forgot' && steps.forgot-flag.outputs.build_arg || '' }}
           load: true
           push: false
           platforms: linux/amd64
@@ -482,6 +488,7 @@ jobs:
             '
             docker stats --no-stream --format="Environment runtime memory: {{.MemUsage}}" "$test_container"
           fi
+          python3 scripts/validate_database_integrity.py --lab "$LAB_SLUG" --container "$test_container"
       - name: Publish built image
         if: (github.event_name == 'push' && matrix.slug != 'race' && matrix.slug != 'previse' && matrix.slug != 'horizontall') || github.event_name == 'workflow_dispatch'
         env:
