@@ -10,12 +10,4 @@ Nocturnal 的文档服务和 Linux 主机账户使用不同的身份边界。请
 
 提交主机普通用户阶段的 Flag。
 
-~~~quiz
-title: 获取主机普通用户的 Flag
-kind: flag
-prompt: |
-  提交主机普通用户阶段对应的完整 Flag。
-answer: "TTP{azxwrmwta65iiez3}"
-match: trim
-hint: 区分应用身份与系统身份，留意相关账户资料的保护方式。
-~~~
+
