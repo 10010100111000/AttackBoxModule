@@ -148,6 +148,9 @@ export const provider = new Provider(issuer, {
   },
   responseTypes: ['code'],
   subjectTypes: ['public'],
+  pkce: {
+    required: true,
+  },
   ttl: {
     AuthorizationCode: 60,
     Interaction: 10 * 60,
