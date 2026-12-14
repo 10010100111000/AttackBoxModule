@@ -1,6 +1,13 @@
-import test from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
-import adapterFactory from '../src/adapter.js';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+process.env.DATA_DIR = mkdtempSync(join(tmpdir(), 'campus-idp-adapter-'));
+const { default: adapterFactory } = await import('../src/adapter.js');
+const { db } = await import('../src/db.js');
+after(() => db.close());
 
 test('adapter persists payloads and marks consumed artifacts', async () => {
   const adapter = adapterFactory('TestArtifact');
