@@ -129,6 +129,7 @@ jobs:
           set -euo pipefail
           docker exec cat-target curl --fail --silent --show-error --resolve cat.trytopwn.test:80:127.0.0.1 \
             http://cat.trytopwn.test/ | grep -q 'Best Cat Competition'
+          curl --fail --silent --show-error http://127.0.0.1:8080/ | grep -q 'Best Cat Competition'
           docker exec cat-target curl --fail --silent --show-error --resolve cat.trytopwn.test:80:127.0.0.1 \
             http://cat.trytopwn.test/join.php | grep -q 'Join the Best Cat Community'
           code=$(docker exec cat-target curl --silent --output /dev/null --write-out '%{http_code}' \
