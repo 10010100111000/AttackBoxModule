@@ -78,6 +78,8 @@ jobs:
                   assert re.search(r"(?m)^hint:[ \t]*\|[ \t]*$", block), f"Question {index} has no Hint"
           assert flags == [flag], f"Challenge Flag answer mismatch: {flags!r}"
           assert question_count == 8, f"expected 8 Guided Mode Questions, found {question_count}"
+          assert "页面右上角的管理入口链接" in challenge, "internal host must be discovered from the authenticated admin link"
+          assert "HTTP Host 枚举" not in challenge, "GoodGames must not misdescribe the original link-discovery path as Host fuzzing"
           writeup = root / "challenges/goodgames/writeup.md"
           assert writeup.is_file() and writeup.stat().st_size > 2000, "missing or incomplete Challenge Writeup"
 
