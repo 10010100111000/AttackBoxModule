@@ -84,8 +84,8 @@ $ hashcat -m 0 admin.hash /usr/share/wordlists/rockyou.txt
 检查该链接的目标主机名：
 
 ~~~bash
-$ curl -sS -b main-cookies.txt "$BASE_URL/account" | grep -Eo 'href="http://internal-administration.goodgames.trytopwn.test/login"'
-href="http://internal-administration.goodgames.trytopwn.test/login"
+$ curl -sS -b main-cookies.txt "$BASE_URL/account" | grep -Eo 'href="http://internal-administration.goodgames.trytopwn.test:5000/login"'
+href="http://internal-administration.goodgames.trytopwn.test:5000/login"
 ~~~
 
 这一步是通过已认证管理员页面中的真实导航链接发现内部站点，不需要对 HTTP Host Header 进行字典枚举。记录主机名，并在攻击端将其映射到目标 IP：
