@@ -1560,7 +1560,7 @@ RODC 的时间服务涉及两个方向：RODC 自身作为客户端选择上游�
 
 > **注意**：如果 RODC 在表中找不到匹配项,则 RODC 假定该请求由其自身发起。如果请求使用 RODC 的计算机账户密码进行签名,则 RODC 会根据需要更新其本地时钟。否则,RODC 将丢弃该响应。
 
-当前 Windows Time Service 文档将 `ChainEntryTimeout` 的默认值列为 16 秒；较早版本资料中出现过 4 秒的默认值。部署时应以目标 Windows Server 版本的实际配置为准。任何给定客户端（由客户端 IP 地址定义）在任何给定时间最多可在链接表中拥有 4 个条目。默认情况下,链接表总共最多可包含 128 个条目。如果超出上述任一上限,新请求将被直接丢弃,直到链接表有额外空间为止。
+当前 Microsoft Windows Time Service 文档将 `ChainEntryTimeout` 的默认值列为 16 秒，且适用于所有受支持的 Windows 版本。较早参数参考中出现的 4 秒是可配置范围的下限，不应误认为另一个默认值。任何给定客户端（由客户端 IP 地址定义）在任何给定时间最多可在链接表中拥有 4 个条目；默认情况下，链接表总共最多可包含 128 个条目。如果相应上限已满且没有可清理的过期条目，新请求将被丢弃，直到链接表有额外空间为止。参见 [Microsoft Learn：Windows Time Service Tools and Settings](https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings)。
 
 RODC 在处理新的请求或响应时，可以移除已经超过 `ChainEntryTimeout` 的过期条目。当前 Microsoft 文档没有把“使用量超过 75% 时执行清理”列为跨版本保证，因此不应将 75% 或 96 条记录写成所有 Windows Server 版本都固定采用的清理阈值。
 
