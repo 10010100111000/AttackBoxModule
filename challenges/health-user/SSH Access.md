@@ -2,14 +2,24 @@
 category: Linux Fundamentals
 tags:
   - SSH
-summary: 从公开业务与主机服务中发现的线索，是否能帮助你取得这台 Linux 主机的普通用户访问权限？
+summary: 从 Web 服务中发现的线索，是否能帮助你取得这台 Linux 主机的普通用户访问权限？
 level: medium
 lab: health
 ---
 
 # SSH Access
 
-从分配的靶机初始状态开始，自行侦察对外服务与业务入口，调查监控应用、主机服务和账户之间的关系，取得普通 Linux 用户的访问权限。题面不预先提供域名、端口清单或 SSH 服务信息。
+你已经掌握 Health Monitoring Tool 的公开入口。继续调查主机上运行的服务与账户之间的关系，取得普通 Linux 用户的访问权限。
+
+**访问入口：** `http://health.test/`，SSH 服务位于 TCP 22。
+
+在 AttackBox 的 hosts 文件中添加目标映射：
+
+```text
+TARGET_IP health.test
+```
+
+将 `TARGET_IP` 替换为当前靶机实例的 IP。
 
 ~~~quiz
 title: Retrieve the internal application's Flag
