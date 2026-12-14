@@ -786,7 +786,7 @@ Windows Server 2012 引入了针对虚拟化域控制器的保护机制，并在
 
 在 DNS 选项步骤中，您可能会收到警告，指出无法为 DNS 区域创建委派，如 图 9-8 所示。通常，可以放心忽略此警告。如果您要创建新域或新林，此步骤可以帮助您设置 DNS：它会为您在父 DNS 区域中创建委派。我们在 第 8 章 中讨论了 DNS 委派。如果您在创建新域或新林时跳过此步骤，那么以后如有必要，只需创建新的委派即可。
 
-接下来,如图9-9所示,"其他选项"屏幕允许您选择用于初始复制的源域控制器( Domain Controller ,DC)。如果您需要作为初始复制过程的一部分,控制对其他域控制器的网络影响或负载,这将非常有用。您还可以选择使用从介质安装( Install from Media ,IFM)来加速提升。我们将在第18章深入讨论 IFM。
+接下来,如图9-9所示,"其他选项"屏幕允许您选择用于初始复制的源域控制器( Domain Controller ,DC)。如果您需要作为初始复制过程的一部分,控制对其他域控制器的网络影响或负载,这将非常有用。您还可以选择使用从介质安装( Install from Media ,IFM)来加速提升。有关 IFM 的详细说明，请参阅《Active Directory》第 4 卷第 18 章。
 
 在下一个屏幕( 图9-10 )上,您将能够指定 Active Directory 数据库、事务日志和 SYSVOL 共享的路径。在本示例中,我们将保留默认值,但这是一个争议颇多的话题。通常,除非您运行的是大型、复杂的 Active Directory 环境,否则坚持使用默认值,或者如果您的策略是不使用系统驱动器存储数据,则简单地将所有路径放在备用驱动器上,可能就足够了。
 
@@ -1614,7 +1614,7 @@ Microsoft 当前的 Windows Time Service 文档明确规定：`ChainDisable=0` �
 
 如果应用程序使用旧版 RPC 调用来更改 Active Directory,而这些调用指向只读域控制器,那么这些 RPC 调用将会失败。要让写入操作成功,应用程序必须显式指向一台可写域控制器。只读域控制器随后会通过常规复制过程复制这些更改。
 
-如果将某些属性加入筛选属性集（Filtered Attribute Set，FAS），应用程序就不能从 RODC 的目录副本读取这些属性；需要这些属性的应用程序必须联系承载可写副本的 DC。FAS 的过滤发生在复制源端，而不是在 RODC 收到数据后再删除属性。因此，所有可能向 RODC 提供复制数据的源 DC 都必须支持并遵循相应的 FAS 规则。对于包含旧版 DC 的多域林，还应确认林功能级别及复制源版本满足 FAS 的实施要求。有关 FAS 的设计与约束，请参阅第 5 章及 [Microsoft Open Specifications：FAS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/46683629-4da3-4f0d-b5f9-4950d87f54d8)。
+如果将某些属性加入筛选属性集（Filtered Attribute Set，FAS），应用程序就不能从 RODC 的目录副本读取这些属性；需要这些属性的应用程序必须联系承载可写副本的 DC。FAS 的过滤发生在复制源端，而不是在 RODC 收到数据后再删除属性。因此，所有可能向 RODC 提供复制数据的源 DC 都必须支持并遵循相应的 FAS 规则。对于包含旧版 DC 的多域林，还应确认林功能级别及复制源版本满足 FAS 的实施要求。有关 FAS 的设计与约束，请参阅《Active Directory》第 1 卷第 5 章及 [Microsoft Open Specifications：FAS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/46683629-4da3-4f0d-b5f9-4950d87f54d8)。
 
 RODC 本身可以配置为全局编录（GC），但 Exchange 不会将 RODC 当作可写域控制器，也不能用只读 GC 替代其所需的可写目录服务。部署 Exchange 的 AD 站点必须能够访问受支持的可写 DC 和可写 GC；该站点可以同时部署 RODC，但不能只部署 RODC。Exchange 可以与 RODC 共存，但必须按 Exchange 版本的 AD 访问和 DC/GC 选择规则规划站点与网络连通性。参见 [Microsoft Learn：Planning Global Catalog Server Placement](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/planning-global-catalog-server-placement) 和 [Exchange Server：Access to Active Directory](https://learn.microsoft.com/en-us/exchange/plan-and-deploy/active-directory/ad-access)。
 
