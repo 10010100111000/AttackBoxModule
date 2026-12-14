@@ -11,8 +11,6 @@ lab: strutted
 
 You have already obtained an ordinary account on the Strutted host. Continue the local security assessment and determine whether the account's permitted administrative operations are safely constrained.
 
-**Access:** SSH to the same target used by the Strutted Web challenge. Use the ordinary account you recovered during that stage.
-
 ~~~quiz
 title: 取得 Strutted 系统管理员的 Flag
 kind: flag
