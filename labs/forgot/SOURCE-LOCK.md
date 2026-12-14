@@ -57,11 +57,11 @@ The original custom Flask source was not found as a complete upstream repository
 
 ## Final acceptance evidence
 - Full independent non-root player full-chain E2E: https://github.com/10010100111000/AttackBoxModule/actions/runs/48474124125
-- Current audit-branch sequential reset-to-root E2E: https://github.com/10010100111000/AttackBoxModule/actions/runs/49417148284
+- Current audit-branch sequential reset-to-root E2E: https://github.com/10010100111000/AttackBoxModule/actions/runs/49418891325
 - The current E2E creates the initial Robert password from runtime randomness, verifies the retired fixed placeholder does not authenticate, captures the Host-header-poisoned reset token at an external callback, resets the account, and uses that new password for the same subsequent player session.
 - The same player path then obtains the Web Flag from the Varnish-cached administrator ticket, retrieves Diego's SSH credential, reads the User Flag through SSH, and reads the exact Root Flag through the sudo-authorized TensorFlow 2.6.3 expression parser. All three values are checked against the immutable Release Manifest.
-- Fast checks #208: https://github.com/10010100111000/AttackBoxModule/actions/runs/49417148370
-- Current measured target image: 614,330,338 bytes; steady-state memory 430.5 MiB; 263 PIDs.
+- Fast checks #208: https://github.com/10010100111000/AttackBoxModule/actions/runs/49418891264
+- Current measured target image: 614,382,431 bytes; steady-state memory 430.4 MiB; 262 PIDs.
 - The test reads the exact Root Flag value through the vulnerable TensorFlow 2.6.3 parser in the sudo-authorized UID 0 process and compares it with the immutable release Manifest.
 - Official TensorFlow 2.6.4 `saved_model_cli.py` source negative control passed: the patched default parser rejects the executable-expression sample. This is a source-level regression check, not an installed 2.6.4 image test.
 - Runtime measurement: 614,384,547-byte image; 430.0 MiB steady-state memory; 262 PIDs.
