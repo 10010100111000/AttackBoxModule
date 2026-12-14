@@ -144,6 +144,7 @@ export const provider = new Provider(issuer, {
     rpInitiatedLogout: { enabled: true },
   },
   cookies: {
+    keys: cookieKeys,
     short: {
       secure: cookieSecure,
       httpOnly: true,
