@@ -67,7 +67,7 @@
 - [~] `era` — 六份 Challenge 的 IP:80 入口与阶段目标已复核；本轮按公开 Writeup 和实际 PHP/FTP/SSH2/cron 实现细化五枚 Flag Quiz 的 Hint（归档 IDOR、账户恢复、FTP 部署资料、SSH2 预览、签名校验）。Run #49260001201、#49260007469、#49260019036、#49260029844、#49260039452、#49260045988 的分段/业务/Root 漏洞 smoke 均通过；仍缺从全新实例连续完成备份 IDOR→密码恢复→FTP→SSH2 User→签名监控 Root 的玩家侧 E2E，不能判定完整链通过。
 - [x] `expressway` — 已对照 0xdf 及多份公开 Writeup。两道题均从目标 IP 开始，无虚构 Web/HTTP 入口；User 只提交 User Flag，Root-only Challenge 从全新网络入口重做 IKE/SSH 凭据链，只提交 Root Flag。Quiz 不含额外知识题，避免重复考查题面已明确的目标。玩家 E2E #49240415880 真实完成 IKEv1 Aggressive Mode 捕获、Hashcat 离线恢复、SSH User、TFTP/Squid 线索、两套 sudo 的 CVE-2025-32462 及 sudo 1.9.17 的 CVE-2025-32463 Root 路径，验证两条 Root 路径均读取同一 Root Flag。
 - [~] `facts` — 已对照 Camaleon CMS 2.9.0、MinIO S3、OpenSSH trivia 和 Facter 4.10.0 真实实现与公开 CVE/利用路径。三枚 Flag 分别是 CMS S3 Secret、User 文件、Root 文件；Quiz 包含 role、S3、internal bucket、trivia、other 权限、sudo Facter 与 custom facts，均能在对应阶段观察。发现 README 明确 CMS 默认 VHost 可直接 IP:80 访问且无需 hosts，但 AccountReview/QuietLedger 题面要求 `facts.trytopwn.test`；已统一改为 HTTP IP:80，QuietLedger 也改为从全新实例独立起步。Workflow 已加入 audit 分支 push 触发并纳入 CMS Challenge 路径，等待当前分支完整 E2E 复验。
-- [~] `forge` — 已对照公开 HTB Forge Writeup 与真实 Flask URL importer/redirect SSRF、localhost-only admin portal、urllib FTP handler、vsftpd chroot、OpenSSH 和 Python pdb root helper。五份 Challenge 现在均从全新实例的 HTTP IP:80 开始；FTP/SSH/Root 专项会独立重做前置路径，不依赖其他 Challenge 的会话或 Flag；Integrated 题不再暗示可复用其他 Challenge 完成状态。四枚 Flag 对应内部公告、FTP 文件、User 文件、Root 文件，Hint 与各阶段业务/权限边界一致。注意当前 Challenge 答案仍是占位值（a/b/c/d），尚未执行正式 `forge-release.yml`；正式 release 会生成不可变 Manifest、同步四个镜像 Flag 与五份 Challenge 答案并发布 GHCR。已将 `forge-e2e.yml` 加入 audit 分支 push 触发，等待全链复验；未发布镜像。
+- [~] `forge` — 已对照公开 HTB Forge Writeup 与真实 Flask URL importer/redirect SSRF、localhost-only admin portal、urllib FTP handler、vsftpd chroot、OpenSSH 和 Python pdb root helper。五份 Challenge 均从全新实例 HTTP IP:80 开始；FTP/SSH/Root 专项独立重做前置路径，不依赖其他 Challenge 会话或 Flag；Integrated 题也不要求先完成其他专项。CI #49277740993 完整验证四枚 Flag：真实 redirect SSRF 进入内部门户、urllib FTP 读取 FTP Flag/SSH key、OpenSSH User Flag、sudo remote-manage 异常进入 root pdb 并取得 Root Flag。**正式 release 尚未执行**：当前答案是生成器占位值，尚无不可变 release Manifest；需在内容验收后单独 dispatch `forge-release.yml` 生成并提交固定 Flags/答案、发布 GHCR。
 - [ ] `forgot` — `labs/forgot/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `funnel` — `labs/funnel/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `gavel` — `labs/gavel/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -294,15 +294,15 @@
 ### file-security
 - [ ] `challenges/file-security/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### forge
-- [~] `challenges/forge/Forge.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 已确认直接 HTTP IP:80 入口；各专项均从全新实例独立完成前置路径。正式 Flag release 与当前分支 E2E 待验收。
+- [x] `challenges/forge/Forge.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 已确认直接 HTTP IP:80 入口；各专项均从全新实例独立完成前置路径。当前分支四阶段 E2E #49277740993 通过；正式 Flag release 仍待执行。
 ### forge-ftp-file-read
-- [~] `challenges/forge-ftp-file-read/FTP File Read.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 已确认直接 HTTP IP:80 入口；各专项均从全新实例独立完成前置路径。正式 Flag release 与当前分支 E2E 待验收。
+- [x] `challenges/forge-ftp-file-read/FTP File Read.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 已确认直接 HTTP IP:80 入口；各专项均从全新实例独立完成前置路径。当前分支四阶段 E2E #49277740993 通过；正式 Flag release 仍待执行。
 ### forge-internal-portal
-- [~] `challenges/forge-internal-portal/Internal Portal.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 已确认直接 HTTP IP:80 入口；各专项均从全新实例独立完成前置路径。正式 Flag release 与当前分支 E2E 待验收。
+- [x] `challenges/forge-internal-portal/Internal Portal.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 已确认直接 HTTP IP:80 入口；各专项均从全新实例独立完成前置路径。当前分支四阶段 E2E #49277740993 通过；正式 Flag release 仍待执行。
 ### forge-remote-manage
-- [~] `challenges/forge-remote-manage/Remote Manage.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 已确认直接 HTTP IP:80 入口；各专项均从全新实例独立完成前置路径。正式 Flag release 与当前分支 E2E 待验收。
+- [x] `challenges/forge-remote-manage/Remote Manage.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 已确认直接 HTTP IP:80 入口；各专项均从全新实例独立完成前置路径。当前分支四阶段 E2E #49277740993 通过；正式 Flag release 仍待执行。
 ### forge-ssh-foothold
-- [~] `challenges/forge-ssh-foothold/SSH Foothold.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 已确认直接 HTTP IP:80 入口；各专项均从全新实例独立完成前置路径。正式 Flag release 与当前分支 E2E 待验收。
+- [x] `challenges/forge-ssh-foothold/SSH Foothold.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 已确认直接 HTTP IP:80 入口；各专项均从全新实例独立完成前置路径。当前分支四阶段 E2E #49277740993 通过；正式 Flag release 仍待执行。
 ### forgot-root
 - [ ] `challenges/forgot-root/System Review.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### forgot-web
