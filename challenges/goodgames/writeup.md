@@ -15,7 +15,7 @@
 ~~~bash
 $ TARGET_IP=<TARGET_IP>
 $ TARGET_PORT=5000
-$ printf '%s goodgames.trytopwn.test\\n' "$TARGET_IP" | sudo tee -a /etc/hosts
+$ printf '%s goodgames.trytopwn.test\n' "$TARGET_IP" | sudo tee -a /etc/hosts
 ~~~
 
 访问公开门户：
@@ -97,7 +97,7 @@ href="http://internal-administration.goodgames.trytopwn.test/login"
 这一步是通过已认证管理员页面中的真实导航链接发现内部站点，不需要对 HTTP Host Header 进行字典枚举。记录主机名，并在攻击端将其映射到目标 IP：
 
 ~~~bash
-$ printf '%s internal-administration.goodgames.trytopwn.test\\n' "$TARGET_IP" | sudo tee -a /etc/hosts
+$ printf '%s internal-administration.goodgames.trytopwn.test\n' "$TARGET_IP" | sudo tee -a /etc/hosts
 $ ADMIN_URL="http://internal-administration.goodgames.trytopwn.test:$TARGET_PORT"
 $ curl -i "$ADMIN_URL/login"
 ~~~
