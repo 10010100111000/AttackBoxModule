@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" role="img" aria-labelledby="title desc">
+<title id="title">用户权利、令牌特权与对象访问权限</title>
+<desc id="desc">用户权利策略经 LSA 在登录时参与登录授权和令牌构建；令牌特权在运行时需要存在且启用；对象访问权限则由访问掩码和对象 DACL 进行访问检查。</desc>
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#526579"/></marker>
+<style>
+.h{font:700 24px "Microsoft YaHei",sans-serif;fill:#172b3a}
+.t{font:18px "Microsoft YaHei",sans-serif;fill:#233746}
+.s{font:15px "Microsoft YaHei",sans-serif;fill:#42596b}
+.p{fill:#f4f7fa;stroke:#64798b;stroke-width:2}
+.policy{fill:#e8f0f8;stroke:#557ca5;stroke-width:2}
+.token{fill:#e5f2ec;stroke:#398267;stroke-width:2}
+.priv{fill:#fff2d8;stroke:#b98732;stroke-width:2}
+.object{fill:#f4effa;stroke:#8668a5;stroke-width:2}
+.line{stroke:#526579;stroke-width:2.5;fill:none;marker-end:url(#a)}
+</style></defs>
+<rect width="1200" height="520" rx="16" fill="#ffffff"/>
+<text x="600" y="38" text-anchor="middle" class="h">用户权利、令牌特权与对象访问权限：三个不同层次</text>
+<path d="M28 53H1172" stroke="#dce5ed" stroke-width="1.5"/>
+<text x="36" y="88" class="h">登录阶段：策略如何进入安全上下文</text>
+<rect x="35" y="110" width="310" height="145" rx="12" class="policy"/>
+<text x="190" y="143" text-anchor="middle" class="t">User Rights Assignment</text>
+<text x="58" y="178" class="s">本地安全策略 / 组策略</text>
+<text x="58" y="205" class="s">将用户权利分配给账户或组</text>
+<text x="58" y="232" class="s">包含特权分配，也包含登录权利</text>
+<rect x="445" y="110" width="310" height="145" rx="12" class="p"/>
+<text x="600" y="143" text-anchor="middle" class="t">LSA 处理登录</text>
+<text x="468" y="178" class="s">验证登录类型是否被允许</text>
+<text x="468" y="205" class="s">根据账户、组及策略建立安全上下文</text>
+<text x="468" y="232" class="s">创建访问令牌</text>
+<rect x="855" y="110" width="310" height="145" rx="12" class="token"/>
+<text x="1010" y="143" text-anchor="middle" class="t">Access Token</text>
+<text x="878" y="178" class="s">TOKEN_PRIVILEGES</text>
+<text x="878" y="205" class="s">每项特权：LUID + Attributes</text>
+<text x="878" y="232" class="s">特权可存在但处于禁用状态</text>
+<path d="M345 182H440" class="line"/>
+<path d="M755 182H850" class="line"/>
+<text x="36" y="292" class="s">注意：登录权利（如 Log on as a service）通常在登录阶段检查，不等于令牌中的特权条目。</text>
+<path d="M28 315H1172" stroke="#dce5ed" stroke-width="1.5"/>
+<text x="36" y="350" class="h">运行阶段：不同机制分别执行检查</text>
+<rect x="35" y="372" width="530" height="115" rx="12" class="priv"/>
+<text x="300" y="403" text-anchor="middle" class="t">特权检查（Privilege Check）</text>
+<text x="60" y="434" class="s">令牌必须持有该特权，并且特权必须启用</text>
+<text x="60" y="461" class="s">例如：SeDebugPrivilege、SeBackupPrivilege</text>
+<rect x="635" y="372" width="530" height="115" rx="12" class="object"/>
+<text x="900" y="403" text-anchor="middle" class="t">对象访问检查（Access Check）</text>
+<text x="660" y="434" class="s">请求访问掩码与对象安全描述符中的 DACL / ACE 比较</text>
+<text x="660" y="461" class="s">例如：FILE_READ_DATA、SERVICE_START</text>
+<path d="M1010 255V335H300V367" class="line"/>
+<path d="M1010 255V335H900V367" class="line"/>
+<text x="600" y="510" text-anchor="middle" class="s">特权检查与 DACL 访问检查是不同机制；具体操作可能只使用其中一种，也可能同时涉及两者。</text>
+</svg>
