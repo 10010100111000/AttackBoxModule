@@ -185,7 +185,8 @@ jobs:
               python labs/principal/tests/acceptance.py
           }
 
-          # The first clean target is already running and was used for desktop UI review.
+          # Discard the browser-smoke target; each Challenge gets its own clean instance.
+          start_fresh_target
           run_mode web
           start_fresh_target
           run_mode user
