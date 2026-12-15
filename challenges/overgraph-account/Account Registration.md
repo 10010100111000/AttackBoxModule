@@ -4,6 +4,7 @@ tags:
   - NoSQLi
   - OTP Bypass
   - GraphQL
+  - GraphQL
 summary: 新员工需要完成账户注册，并访问只对本人开放的入职消息。
 level: hard
 lab: overgraph
