@@ -334,7 +334,7 @@ def main():
                     "Expected one visible Grav Admin Twig label; found "
                     + str(twig_label.count())
                 )
-            twig_label.click()
+            twig_label.click(force=True)
             if not twig_checkbox.is_checked():
                 details = twig_checkbox.evaluate(
                     """el => ({
