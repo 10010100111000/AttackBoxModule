@@ -20,7 +20,7 @@ RUN set -eu; \
  && (cd /bundle && zip -qr /out/strutted.zip .)
 
 FROM ubuntu:22.04
-ARG UBUNTU_SNAPSHOT=20261214T160000Z
+ARG UBUNTU_SNAPSHOT=20261214T180000Z
 ENV DEBIAN_FRONTEND=noninteractive JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 CATALINA_HOME=/usr/share/tomcat9 CATALINA_BASE=/var/lib/tomcat9
 # Freeze Jammy repositories immediately before the 2026-12-14 nginx .25 security publication.
 # This keeps the intended .24 package family and its matching nginx-core dependency reproducible.
@@ -33,7 +33,7 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       openjdk-17-jre-headless=17.0.21.1+2-1~22.04.1 \
       tomcat9=9.0.58-1ubuntu0.2 \
-      nginx=1.18.0-6ubuntu14.24 \
+      nginx=1.18.0-6ubuntu14.25 \
       openssh-server=1:8.9p1-3ubuntu0.18 \
       tcpdump=4.99.1-3ubuntu0.2 \
       sudo curl sqlite3 zip tini procps util-linux \
