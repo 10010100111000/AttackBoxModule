@@ -40,7 +40,7 @@ The Jacob mailbox and separate SSH credentials follow the original public walkth
 | SSH User | /home/jacob/user.txt | Original HTB User boundary |
 | Root | /root/root.txt | Original HTB Root boundary |
 
-The Web and Mail checkpoints are explicitly documented as TryToPwn extensions; they are not represented as original HTB Flags. Four progressive Challenge documents reuse the preceding quiz answers. The corresponding Writeups are generated from labs/outbound/writeup.md using labs/outbound/writeup-challenges.json.
+The Web and Mail checkpoints are explicitly documented as TryToPwn extensions; they are not represented as original HTB Flags. Four cumulative Challenge documents reuse the same immutable Flags. Each Challenge starts from a clean public Webmail entry and repeats all required earlier stages itself; no previous Challenge completion, session or filesystem state is assumed. The corresponding Writeups are generated from labs/outbound/writeup.md using labs/outbound/writeup-challenges.json.
 
 ## Build and local run
 
