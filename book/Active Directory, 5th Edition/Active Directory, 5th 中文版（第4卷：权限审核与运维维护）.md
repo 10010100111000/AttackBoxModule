@@ -272,10 +272,6 @@ Exchange 等目录集成应用可能依赖特定属性集和目录对象权限�
 
 两项检查都通过，目录服务才会返回属性值。拥有对象的普通读取权限，不代表自动拥有机密属性读取权；反过来，只有 Control Access 而没有 Read Property，也不能读取该属性。Full Control 通常同时包含这两类权限，因此默认高权限主体往往仍能读取机密属性。
 
-![机密属性的双重访问检查](./image/diagrams/ad-confidential-attribute-check.svg)
-
-*补充示意图：普通 Read Property 检查通过后，AD DS 还会检查 Control Access。只有两项都满足，LDAP 查询才会返回机密属性值。*
-
 **Control Access 应尽量限定到具体属性**
 
 如果把通用的 `All Extended Rights` 授予某个用户或组，可能会赋予其远超单个机密属性所需的控制访问权限。更精确的方式是使用对象特定 ACE，将 Control Access 限定到目标属性或属性集的 GUID。这样授予的权限只适用于指定属性范围，而不是目录对象上的所有扩展权限。
