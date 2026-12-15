@@ -1,4 +1,4 @@
-name: NodeBlog single-instance full-chain E2E
+name: NodeBlog independent Challenge E2E
 
 on:
   pull_request:
@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  nodeblog-single-instance-e2e:
+  nodeblog-independent-challenge-e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
