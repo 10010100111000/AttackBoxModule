@@ -717,7 +717,7 @@ deleteoldrdn: 1
 
 
 ```
-> ldifde -i -f rename_users.ldf -s <server>:<ldap_port>
+> ldifde -i -f create_groups.ldf -s <server>:<ldap_port>
 ```
 
 
@@ -727,11 +727,9 @@ deleteoldrdn: 1
 
 #### 创建组
 
-在 AD LDS 中创建组与在 Active Directory 中创建组类似。与创建用户一样，您无需关注 `sAMAccountName` 属性，因此可以忽略该属性。
+在 AD LDS 中创建组的方式与创建其他目录对象类似。AD LDS 组不要求使用 AD DS 中常见的 `sAMAccountName` 属性，因此创建时只需指定对象的 DN 和 `objectClass`。
 
-以下示例将在之前创建的 Groups 容器中创建多个组。
-
-创建一个名为 *create_groups.ldf* 的 LDIF 文件，内容如下：
+下面的示例在前面创建的 Groups 容器中建立四个组。将内容保存为 `create_groups.ldf`：
 
 
 
@@ -766,16 +764,11 @@ objectClass: group
 
 #### 将成员添加到组
 
-在 AD LDS 中使用 *ldifde.exe* 将成员添加到组，与 Active Directory 中的过程类似。您有两种选择：
+向 AD LDS 组添加成员时，可以在组的 `member` 属性中指定成员对象的 DN。成员可以是同一 AD LDS 实例中的用户、组或其他适用对象。
 
-- 在组的 `member` 属性的更新中指定用户、组或其他对象的 DN。
-- 以 Base64 编码字符串的形式指定用户、组或其他对象的 SID，格式为 `SID=S-1-`*`xxx-yyyy....`*
+如果要添加的是 Windows 安全主体，则需要使用其 SID。若该 Windows 用户已经在 AD LDS 中表示为 `userProxy` 或 `foreignSecurityPrincipal` 对象，也可以直接使用对应对象的 DN。这样，组成员属性引用的是 AD LDS 中的目录对象，而不是直接引用 Windows 账户名称。
 
-遗憾的是，目前 Windows 用户必须以 SID 格式指定，除非该用户已作为 `userProxy` 或 `foreignSecurityPrincipal` 添加到 AD LDS 应用程序分区。一旦作为其中一种对象添加，Windows 用户便可通过该对象的 DN 进行引用。
-
-以下示例将把用户和组作为成员添加到之前创建的组中。
-
-创建一个名为 *add_ users.ldf* 的 LDIF 文件，内容如下：
+下面的示例向前面创建的组添加 AD LDS 用户、其他组，以及内置 Administrators 组。将内容保存为 `add_users.ldf`：
 
 
 
@@ -818,11 +811,7 @@ member: CN=Administrators,CN=Roles,CN=AddressBook
 
 #### 从组中删除成员
 
-在 AD LDS 中使用 *ldifde.exe* 从组中删除成员的过程与 Active Directory 类似。只需指定当前作为成员、且希望删除的用户、组或其他对象的 DN 即可。
-
-以下示例将从之前创建的组中删除成员。
-
-创建一个名为 *remove_ users.ldf* 的 LDIF 文件,内容如下:
+从 AD LDS 组中删除成员时，在目标组的 `member` 属性上执行 `delete` 修改，并提供要移除的成员 DN。下面的示例从前面创建的组中删除相应用户和组。将内容保存为 `remove_users.ldf`：
 
 
 
@@ -846,7 +835,7 @@ member: cn=group2,cn=groups,cn=AddressBook
 member: cn=john.adams,cn=users,cn=AddressBook
 member: cn=james.madison,cn=users,cn=AddressBook
 -
- dn: cn=group4,cn=groups,cn=AddressBook
+dn: cn=group4,cn=groups,cn=AddressBook
 changetype: modify
 delete: member
 member: CN=Administrators,CN=Roles,CN=AddressBook
@@ -868,11 +857,9 @@ member: CN=Administrators,CN=Roles,CN=AddressBook
 
 #### 删除对象
 
-使用 *ldifde.exe* 删除对象通常非常简单。只要您拥有删除目标对象的权限,且该对象没有子对象,删除操作应该不会遇到问题。
+使用 `ldifde.exe` 删除目录对象时，在对应条目中指定对象 DN，并将 `changetype` 设置为 `delete`。删除对象需要具备相应权限；如果目标对象仍包含子对象，应先处理这些子对象，再删除父容器。
 
-以下示例将删除之前创建的组和容器对象。
-
-创建一个名为 *remove_ objs.ldf* 的 LDIF 文件,内容如下:
+下面的示例删除前面创建的四个组，最后删除 Groups 容器。将内容保存为 `remove_objs.ldf`：
 
 
 
@@ -905,11 +892,9 @@ changetype: delete
 
 #### 删除应用程序分区
 
-以编程方式删除 AD LDS 中的应用程序分区并没那么直观。创建分区时,您只需指定 DN、`objectClass` 和 `instanceType` 即可,别无其他要求。而删除应用程序分区时,则需要查看 `cn=partitions,cn=configuration,cn=`*`<instance GUID>`* 容器中的对象。找到 `nCName` 与要删除的应用程序分区相匹配的对象,并将该对象的 DN 复制到包含删除操作的 LDIF 文件中。
+删除 AD LDS 应用程序分区时，需要先找到配置分区中用于登记该分区的 cross-reference 对象。该对象位于 `CN=Partitions,CN=Configuration,CN={<instance GUID>}` 下，其 `nCName` 属性保存应用程序分区的 DN。
 
-以下示例将删除之前创建的 `cn=AddressBook` 应用程序分区。
-
-创建一个名为 *remove_app_part.ldf* 的 LDIF 文件,内容如下:
+先查询 `nCName`，找到与待删除分区对应的 cross-reference 对象，再将该对象自身的 DN 写入 LDIF 删除条目。下面的示例删除前面创建的 `CN=AddressBook` 应用程序分区。将内容保存为 `remove_app_part.ldf`：
 
 
 
@@ -939,7 +924,9 @@ changetype: delete
 
 #### 控制对对象和属性的访问
 
-我们在第 16 章讨论了 Active Directory 的访问委派，其中讨论的所有概念也适用于活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)。但是，有两个关键区别。第一个，如本章前面简要提到的，与 AD 不同，AD LDS 开箱即用并不授予对目录的任何读取访问权限。这意味着作为管理员，你需要通过将用户和组嵌套到实例的 Readers 组中来授予完全读取访问权限，或者更精细地委派权限。第二个区别是你习惯使用的访问控制列表( Access Control List ,ACL )编辑器和控制委派向导( Delegation of Control Wizard )不能用于 AD LDS。你必须改用 LDP 实用程序中的 ACL 编辑器，不幸的是，它远没有那么用户友好。
+第 16 章介绍的 DACL、ACE、访问掩码和权限继承等概念同样适用于 AD LDS。不过，AD LDS 与 AD DS 的默认权限设置不同：AD LDS 不会像 AD DS 那样为目录提供广泛的默认读取权限。需要读取目录的用户和组，必须通过实例的 Readers 组获得相应权限，或由管理员在具体对象和属性上单独委派权限。
+
+管理界面也有所不同。ADUC 中的安全选项卡和“委派控制”向导不能直接用于管理 AD LDS 对象的 ACL。管理员需要使用 LDP 连接到对应实例，并通过其安全描述符编辑功能查看和修改 DACL、SACL。
 
 可以通过以下步骤访问 LDP 的 ACL 编辑器：
 
