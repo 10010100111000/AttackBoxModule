@@ -1580,7 +1580,7 @@ RODC 的时间服务涉及两个方向：RODC 自身作为客户端选择上游�
 
 > **注意**：如果 RODC 在表中找不到匹配项,则 RODC 假定该请求由其自身发起。如果请求使用 RODC 的计算机账户密码进行签名,则 RODC 会根据需要更新其本地时钟。否则,RODC 将丢弃该响应。
 
-当前 Microsoft Windows Time Service 文档将 `ChainEntryTimeout` 的默认值列为 16 秒，且适用于所有受支持的 Windows 版本。较早参数参考中出现的 4 秒是可配置范围的下限，不应误认为另一个默认值。任何给定客户端（由客户端 IP 地址定义）在任何给定时间最多可在链接表中拥有 4 个条目；默认情况下，链接表总共最多可包含 128 个条目。如果相应上限已满且没有可清理的过期条目，新请求将被丢弃，直到链接表有额外空间为止。参见 [Microsoft Learn：Windows Time Service Tools and Settings](https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings)。
+当前 Microsoft Windows Time Service 文档将 `ChainEntryTimeout` 的默认值列为 16 秒，且适用于所有受支持的 Windows 版本。较早参数参考中出现的 4 秒是可配置范围的下限，不应误认为另一个默认值。任何给定客户端（由客户端 IP 地址定义）在任何给定时间最多可在链接表中拥有 4 个条目；默认情况下，链接表总共最多可包含 128 个条目。如果相应上限已满且没有可清理的过期条目，新请求将被丢弃，直到链接表有额外空间为止。参见 [Microsoft Learn：Windows Time Service Tools and Settings](https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings) 和 [ADMX_W32Time Policy CSP：RODC parameters](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-w32time)。前者说明 W32Time 注册表参数的运行时行为及默认值，后者列出对应策略定义中的 RODC 链接参数；配置组策略时还应注意策略注册表路径与服务运行时参数路径并不相同。
 
 原书所述的早期 RODC 实现还描述了一个清理阈值：当链接表已使用条目超过最大容量的 75%（默认 128 条时为 96 条），RODC 会检查并删除过期条目。当前 Microsoft Windows Time Service 文档没有将 75% 作为跨版本保证，因此应把它视为早期实现细节，而不是所有 Windows Server 版本都固定采用的清理阈值。
 
