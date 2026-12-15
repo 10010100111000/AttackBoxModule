@@ -624,13 +624,15 @@ userPassword: SecureInitialPassword1!
 
 #### 创建用户代理
 
-`userProxy objectClass` 是 AD LDS 新增的对象类。这类对象与用户类似,都表示可进行身份验证的受托方( trustee );不同之处在于,它们只是对 Windows 用户的引用,而不是这些用户的直接表示。`userProxy` 对象通过自身的 `objectSID` 属性指向某个 Windows 用户;该属性只能在创建对象时设置。
+`userProxy` 是 AD LDS 提供的一种对象类，用于在目录中表示现有的 Windows 用户。它本身不保存该 Windows 用户的密码，而是通过 `objectSID` 属性关联对应的 Windows 安全主体。`objectSID` 必须在创建对象时指定，创建后不能再修改。
 
-默认情况下,当某人使用 `userProxy` 进行身份验证时,必须使用该 `userproxy` 对象的可分辨名称( Distinguished Name ,DN)或用户主体名称( User Principal Name ,UPN),通过 SSL 对 AD LDS 执行简单绑定( simple bind )。首先,AD LDS 接受 `userProxy` 的 DN/UPN 和密码,然后从该对象中检索 SID 并将其解析为 Windows 用户(必要时还包括域);最后,使用该用户的安全账户管理器( Security Accounts Manager ,SAM )名称(必要时还包括 NetBIOS 域名)和密码执行安全的 `LogonUser` API 调用,以对该用户进行身份验证。如果用户身份验证成功,系统将生成其安全令牌( security token ),并且他将获得授予下列任一安全主体( security principal )的目录访问权限:
+默认情况下，客户端使用 `userProxy` 对象的可分辨名称（Distinguished Name，DN）或用户主体名称（User Principal Name，UPN），通过 SSL 保护的 LDAP 简单绑定连接 AD LDS。AD LDS 根据 `userProxy` 对象中的 SID 找到对应的 Windows 用户，然后使用该用户的 SAM 账户名称（必要时还包括 NetBIOS 域名）和客户端提供的密码调用 `LogonUser` 完成身份验证。
 
-- `userProxy` 对象
-- 该 Windows 用户所属的任何组
-- 该 `userProxy` 所属的任何组
+身份验证成功后，Windows 会为该用户建立安全令牌。该用户在 AD LDS 中能够获得的访问权限，来自以下安全主体所拥有的权限：
+
+- `userProxy` 对象本身；
+- 对应的 Windows 用户所属的组；
+- 该 `userProxy` 对象所属的组。
 
 下面的示例将在前面创建的 userProxies 容器下创建一个 UserProxy 对象。
 
@@ -658,19 +660,17 @@ userPrincipalName: joeproxy
 ```
 
 
-在本示例中,域用户的 `objectSID` 在 *joeproxy* 的 `objectSID` 属性中指定。每当使用 *joeproxy* 用户绑定到 AD LDS 时,它都会通过 `LogonUser` 将该身份验证代理到 Windows,并依据示例中具有该 `objectSID` 的用户来验证所提供的凭据。
+本例将域用户的 SID 写入 `joeproxy` 对象的 `objectSID` 属性。客户端使用 `joeproxy` 绑定 AD LDS 时，AD LDS 会根据该 SID 找到对应的 Windows 用户，并通过 `LogonUser` 验证客户端提供的凭据。
 
 ##### 特殊注意事项
 
-`userProxy` 对象可以使用任何能够通过该活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)实例所在服务器的信任通道进行身份验证的 Windows 用户。这包括本地计算机用户、域用户和受信任域用户。如果选择使用本地用户，需要牢记：只有该用户所在的计算机才能对该用户进行身份验证。对于复制的 AD LDS 实例而言，这有明显影响；配置集中只有一个实例能够对该用户进行身份验证。如果只希望允许访问单个副本，这可能正是你想要实现的目标，但总体而言，如果让不熟悉此特殊配置的人参与进来，这会令人困惑且难以排查故障。
+`userProxy` 可以关联能够通过 AD LDS 实例所在服务器的信任通道完成身份验证的 Windows 用户，包括本地账户、域账户和受信任域中的账户。使用本地账户时，身份验证只能由该账户所属的计算机完成。因此，在包含多个副本的配置集中，只有能够验证该本地账户的服务器可以完成相应绑定；其他副本无法使用该账户完成身份验证。
 
-`userProxy` 对象的另一个特殊注意事项与对象创建有关。如果某个 Windows 用户的 SID 已作为 `foreignSecurityPrincipal` 添加到 AD LDS 实例，则不允许创建具有相同 SID 的 `userProxy` 对象。目录修改会被拒绝，并返回“unwilling to perform”错误。
+创建 `userProxy` 时还需要注意 SID 是否已经被占用。如果某个 Windows 用户的 SID 已经作为 `foreignSecurityPrincipal` 对象添加到 AD LDS 实例，就不能再创建具有相同 `objectSID` 的 `userProxy` 对象。目录服务会拒绝该修改，并返回 `unwilling to perform` 错误。
 
 #### 重命名用户
 
-在任何包含用户信息的通讯簿或其他应用程序中，重命名操作都是一项常见任务。人们可能会结婚、离婚，或因其他原因更改姓名，并且通常希望这些更改能在包含其姓名的目录中得到反映。
-
-以下示例将重命名之前创建的几位用户。
+用户姓名发生变化时，目录中的显示名称、邮件地址和登录名称通常也需要同步更新。下面的示例通过 LDIF 修改前面创建的用户，并同时更改对象的相对可分辨名称（RDN）。
 
 创建一个名为 *rename_users.ldf* 的 LDIF 文件，内容如下：
 
@@ -721,7 +721,7 @@ deleteoldrdn: 1
 ```
 
 
-每次重命名包含两个 LDAP 操作。第一个操作是替换几个存放旧名称的属性：具体而言，即 `userPrincipalName`、`mail` 和 `displayName`。第二个操作是重命名对象的相对可分辨名称( Relative Distinguished Name ,RDN )。此更新将强制更改 `user` 对象的 `cn`、`name` 和 `distinguishedName` 属性。
+每个用户的重命名分为两个 LDAP 操作。第一个操作更新 `userPrincipalName`、`mail` 和 `displayName` 等属性；第二个操作使用 `modrdn` 修改对象的 RDN。RDN 改变后，`cn`、`name` 和 `distinguishedName` 等与对象名称相关的属性也会随之更新。
 
 
 
