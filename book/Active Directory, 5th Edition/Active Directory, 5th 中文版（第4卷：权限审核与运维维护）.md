@@ -1718,6 +1718,8 @@ C:\> ldifde -i -f schema-extension.ldf -c "cn=schema,cn=configuration,dc=x" "#sc
 
 这里有一个特别容易混淆的地方：`mayContain`、`mustContain` 描述的是**属性**，而 `auxiliaryClass`、`possSuperiors` 描述的是**类**。前者决定对象实例可以或必须具有哪些属性；后者决定类之间如何组合，以及哪些类的对象可以作为当前对象的父容器。
 
+参考：[Microsoft Learn：Attribute-Schema Class](https://learn.microsoft.com/en-us/windows/win32/adschema/c-attributeschema)、[Microsoft Learn：Class-Schema Class](https://learn.microsoft.com/en-us/windows/win32/adschema/c-classschema)、[MS-ADTS：Schema Objects](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/)。
+
 #### 使类和属性失效
 
 Active Directory 不允许从架构中删除对象。不过，如果林运行在 Windows Server 2003 或更高版本的功能级别上，就可以重新定义或禁用类和属性。这使管理员能够纠正设计错误，或者停用已经不再使用的类和属性。
