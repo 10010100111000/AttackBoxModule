@@ -1515,77 +1515,86 @@ C:\> regsvr32.exe schmmgmt.dll
 
 完成后，MMC 控制台中就会包含 Active Directory Schema 管理单元。可以将该控制台保存下来，以便以后继续使用。
 
-##### 允许在 Windows 2000 上修改架构
+##### Windows 2000 的架构更新开关（历史说明）
 
-在 Windows 2000 中，还需要解除一项额外限制，Schema Master FSMO 角色持有者才会允许修改架构。
+早期 Windows 2000 域控制器默认关闭架构修改能力，需要在 Schema Master 上设置注册表值 `Schema Update Allowed` 才能启用架构更新。这是 Windows 2000 时代的安全互锁机制，不能把它当成现代 Windows Server 环境中每次架构扩展都需要手动执行的通用步骤。
 
-首先，执行架构修改的用户必须属于位于林根域中的 Schema Admins 组。其次，还需要在准备执行修改的域控制器上调整注册表。
+历史注册表位置为：
 
-在 Schema Master 本身上，使用 `regedt32.exe` 或 `regedit.exe` 打开注册表，定位到：
-
-~~~
+```text
 HKLM\SYSTEM\CurrentControlSet\Services\NTDS\Parameters
-~~~
+```
 
-创建一个名为 `Schema Update Allowed` 的 `REG_DWORD` 值，并将其设置为 `1`。完成后，该域控制器就允许执行架构修改。
+值名称为 `Schema Update Allowed`，类型为 `REG_DWORD)，非零值表示允许架构更新。现代 Windows Server 的架构管理工具会管理相应的架构修改互锁；执行架构扩展时，应使用当前版本的 Active Directory Schema 管理工具和 Microsoft 支持的流程，不要仅凭旧版教材中的注册表片段在生产 DC 上修改注册表。
 
-也可以将以下内容保存为扩展名为 `.reg` 的文件，然后在需要启用架构更新的域控制器上运行：
+架构修改仍要求请求发往当前 Schema Master，并由具备 Schema Admins 成员资格或被明确委派架构修改权限的账户执行。注册表开关不能替代 FSMO 角色定位，也不能授予调用者架构修改权限。
 
-~~~
-REGEDIT4
-[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\NTDS\Parameters]
-"Schema Update Allowed"=dword:00000001
-~~~
+#### 架构缓存（Schema Cache）
 
-在目标域控制器上完成注册表设置，并确保执行修改的账户属于 Schema Admins 组后，就可以在该域控制器上执行架构更改。
+每台域控制器都会在内存中维护架构缓存。目录服务在创建或修改对象时，需要根据架构检查对象类、属性、语法、必需属性和允许属性等规则。如果每次目录操作都重新读取并解析 Schema Naming Context 中的全部定义，成本会很高，因此 DC 会把架构定义加载到内存中供目录服务快速使用。
 
-#### 架构缓存
+架构缓存来源于该 DC 本地数据库中的 Schema Naming Context。缓存包含目录服务解释类和属性定义所需的信息，并提供按 OID、LDAP Display Name 等标识查找架构对象的能力。它不是一个供管理员独立编辑的目录分区，也不是另一个需要单独复制的架构副本；真正参与林范围复制的是 Schema NC 中的架构对象。
 
-每台域控制器都会在内存中保存一份完整的 Active Directory 架构副本，这份副本称为*架构缓存（Schema Cache）*。其主要用途是在系统根据名称查询架构对象 OID 时，提供快速响应。
+**为什么架构修改后不会立即在每台 DC 上生效？**
 
-架构缓存实际上由一组哈希表构成，其中包含系统已知的所有 `classSchema` 和 `attributeSchema` 对象，以及用于快速查找的索引。例如，`attributeSchema` 对象会根据 `attributeID`、`mAPIId` 和 `lDAPDisplayName` 建立索引；`classSchema` 对象则会根据 `governsID` 和 `lDAPDisplayName` 建立索引。
+架构更新首先由 Schema Master 处理，随后 Schema NC 的更改通过正常目录复制传播到其他 DC。每台 DC 收到更新后，还要更新自己的内存架构缓存。因此，需要区分两个时间点：
 
-域控制器启动时会加载架构缓存。架构发生更新后，系统还会在后续的五分钟更新周期中重新加载缓存。如果刚刚创建了新的类或属性，并且需要立即使用它们，也可以手动触发缓存刷新。
+1. **架构对象已写入并复制到某台 DC**：该 DC 的 Schema NC 已包含新定义。
+2. **该 DC 的内存缓存已刷新**：目录服务开始使用新定义执行对象创建和属性验证。
 
-将架构缓存在内存中，是为了让需要频繁访问架构的操作能够快速完成。如果每次创建对象时都直接访问并解析完整架构，系统需要执行大量检查，并设置对象的默认值，性能开销会很高。因此，底层架构发生变化后，缓存不会立即同步，而是存在一定延迟。实际环境中，架构通常也是批量更新的。如果在一次五分钟更新完成后仍持续创建架构对象，系统会在后续周期继续按五分钟间隔刷新缓存。
+Microsoft 文档说明，架构缓存会在最后一次架构更改后的五分钟自动刷新；如果五分钟窗口内又发生新的架构修改，计时会重新开始。因此，刚刚创建的属性或类可能已经存在于 Schema NC，但目录服务在缓存刷新前还不能按新定义使用它。
 
-在底层架构已经更新、但缓存尚未刷新这段时间内，系统无法根据新类或新属性创建对象实例。原因是对象创建过程使用的是缓存，而不是直接查询底层架构。此时尝试创建对象可能会失败。
+如果应用程序必须立即使用刚创建的架构定义，可以对目标 DC 的 RootDSE（空 DN）执行 `schemaUpdateNow` 操作。该操作会立即重新加载该 DC 的架构缓存；它不会代替 Schema NC 复制，也不会让其他 DC 的缓存同时刷新。需要在其他 DC 上立即使用新定义时，应先确认 Schema NC 已复制到该 DC，再对该 DC 执行缓存刷新。
 
-如果需要立即刷新架构缓存，可以修改 RootDSE 上的特殊操作属性。后面介绍如何使用 Schema MMC 管理单元创建和禁用类时，还会再次涉及这一操作。类似地，将架构对象标记为失效后，变更也要等到缓存刷新才会完全生效。
+LDIF 操作示例：
 
-虽然缓存刷新之前不能使用新类或新属性创建对象实例，但仍然可以将刚创建的属性或类添加到其他正在创建的类中。原因是这类操作可以通过 OID 引用属性或类，无需根据名称在架构缓存中查找。Active Directory 仍然会执行验证数据有效性的系统检查，但这些检查针对的是底层架构，而不是缓存。
+```ldif
+dn:
+changetype: modify
+add: schemaUpdateNow
+schemaUpdateNow: 1
+-
+```
 
-因此，如果在类定义中使用 `lDAPDisplayName` 引用新属性，就需要先刷新架构缓存，以便系统查找该属性对应的 OID；如果直接使用 OID，则可以跳过这一步。
+执行该操作需要对相应 DC 的 `nTDSDSA` 对象或 Schema NC 根对象拥有 `Update-Schema-Cache` 控制访问权。操作成功返回后，该 DC 的内存架构缓存已重新加载；若操作返回错误，应先处理权限或目录服务错误，不能继续假定新定义已可用。
+
+在 LDIF 中创建类或修改类的 `mayContain`、`mustContain` 等属性时，如果引用的是新属性的 LDAP Display Name，目标 DC 必须能够在架构缓存中解析该名称。如果使用属性的 OID 作为引用，系统可以直接识别其标识，但这不意味着新架构定义已经在该 DC 的缓存中生效。对实际创建对象或写入属性的操作，仍应确认目标 DC 已完成 Schema NC 复制和缓存刷新。
+
+参考：[Microsoft Learn：Updating the Schema Cache](https://learn.microsoft.com/en-us/windows/win32/ad/updating-the-schema-cache)、[MS-ADTS：schemaUpdateNow](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/1c672104-f8c2-45f5-889f-f7738dcb8356)。
 
 #### Schema Master FSMO
 
-Schema Master 是五个灵活单主机操作（Flexible Single Master Operations，FSMO）角色之一，负责协调架构更改。通过将架构修改集中到一台域控制器，可以避免多个管理员或应用程序同时在不同域控制器上修改架构。
+Schema Master 是林范围的 FSMO 角色。一个林中只有一个 Schema Master，负责处理 Schema Naming Context 的架构更新。其他 DC 不能各自独立提交架构更改；当架构更新请求到达非角色持有者时，目录服务会将请求引导到当前 Schema Master。
 
-部署 Active Directory 时，林根域中的第一台域控制器会自动成为 Schema Master。之后，所有架构修改都需要由当前 Schema Master 协调。
+部署新林时，第一台域控制器最初持有 Schema Master 角色。之后可以将角色正常转移到林中的另一台适用 DC。转移角色不会移动或复制架构数据本身；架构对象仍然通过 Schema NC 的目录复制传播。FSMO 角色只决定哪台 DC 有权处理新的架构更新。
 
-可以通过以下三种方式转移 Schema Master 角色：
+**如何查找当前 Schema Master**
 
-- 使用 Microsoft 管理控制台（MMC）中的 Active Directory Schema 管理单元；
-- 使用 `ntdsutil` 工具；
-- 使用 ADSI 或 LDAP 编写代码进行转移。
+可以使用以下 PowerShell 命令查看当前林的 Schema Master：
 
-使用 Active Directory Schema MMC 管理单元转移角色的过程比较简单。首先，连接到准备成为新 Schema Master 的域控制器，然后在管理单元中选择更改操作主机。
+```powershell
+Get-ADForest | Select-Object SchemaMaster
+```
 
-具体步骤如下：
+也可以通过 RootDSE 和 Schema 容器上的 `fSMORoleOwner` 属性定位角色持有者。该属性引用持有角色的 DC 的 NTDS Settings 对象。
 
-1. 启动 MMC，并打开 Active Directory Schema 管理单元。
-2. 在左侧作用域窗格中右键单击“Active Directory Schema”。
-3. 选择“更改 Active Directory 域控制器”，连接到准备接管角色的服务器。
-4. 再次右键单击“Active Directory Schema”，选择“操作主机（Operations Master）”。
-5. 在弹出的对话框中确认当前角色持有者，并单击“更改”，将角色转移到当前连接的服务器。
+**正常转移 Schema Master**
 
-图 17-1 展示了操作主机对话框。
+计划维护或替换角色持有者时，应使用正常转移（Transfer），而不是 Seize。可以使用 Active Directory Schema MMC 管理单元，也可以使用 PowerShell：
 
-![Transferring the schema master FSMO](./image/17.%20Designing%20and%20Implementing%20Schema%20Extensions/httpatomoreillycomsourceoreillyimages1663532.webp)
+```powershell
+Move-ADDirectoryServerOperationMasterRole -Identity "DC02" -OperationMasterRole SchemaMaster
+```
 
-图 17-1. 转移 Schema Master FSMO 角色
+其中 `DC02` 是准备接管角色的目标域控制器。执行前应确认目标 DC 是可写 DC、复制健康，并且能够正常访问 Schema NC。转移成功后，使用 `Get-ADForest` 再次确认角色持有者。
 
-如果 Schema Master 永久不可用，例如硬件故障或操作系统损坏，就需要在另一台域控制器上*夺取（Seize）*该角色。夺取 FSMO 角色需要使用 `ntdsutil`。有关 FSMO 角色夺取的详细说明，请参阅第 18 章。
+**Schema Master 故障时的角色夺取**
+
+如果原 Schema Master 永久损坏或无法恢复，才需要在另一台 DC 上夺取（Seize）角色。夺取意味着管理操作将角色所有权强制转移到新 DC；如果旧 DC 随后重新上线，不能让它继续以旧角色持有者身份参与运行，必须按 FSMO 夺取后的恢复要求处理，通常需要清理或重新安装旧服务器的目录服务角色。
+
+Schema Master 不需要持续在线才能处理普通 LDAP 读写和已经存在的目录对象。它必须在执行架构更新时可用。若没有架构变更计划，角色持有者短暂离线通常不会阻止日常域身份验证和普通目录操作。
+
+参考：[Microsoft Learn：Active Directory FSMO Roles](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/fsmo-roles)、[Microsoft Learn：View and Transfer FSMO Roles](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/view-transfer-fsmo-roles)、[Microsoft Learn：Schema Master FSMO Role](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f15ace51-4dc7-478c-8a7a-86ecc3c00914)。
 
 #### 使用 LDIF 扩展架构
 
