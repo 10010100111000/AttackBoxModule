@@ -1803,19 +1803,28 @@ Active Directory 不提供普通意义上的架构对象删除操作。架构类
 参考：[Microsoft Learn：Prepare a Forest for a Windows Server Domain Controller](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/upgrade-domain-controllers)、[Microsoft Learn：Adprep](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/adprep)、[RFC 2849：LDAP Data Interchange Format](https://www.rfc-editor.org/rfc/rfc2849)。
 
 
-### 17.4. 总结
+### 17.4 本章小结
 
-对于大型企业或应用程序开发人员而言，精心设计对 Active Directory 架构( Schema )所做的更改，其重要性再怎么强调也不为过。扩展 Active Directory 架构并不是管理员或组织应该害怕的事情，但它是你应该仔细考虑并妥善规划的事情。遵循第5章以及本章中概述的指导，将确保你的架构扩展得到妥善规划。如果某些事情确实没有规划好，你可以使用架构的失效功能来禁用并隐藏类( Class )或属性( Attribute )，以便可以重用它们的名称和唯一标识符。
+Active Directory 架构定义了林中可以创建的对象类、属性及其相互关系。扩展架构能够让目录保存组织和应用程序需要的数据，但这类变更会成为林级架构的一部分，并通过 Schema NC 复制到林中的域控制器。因此，架构扩展必须经过需求评估、数据建模、OID 分配、兼容性审查和变更审批。
 
-希望我们不仅向你展示了修改架构的风险和陷阱，还展示了架构为何必要以及它如何支撑整个 Active Directory。虽然修改 Active Directory 时应谨慎，但明智的管理员对 Active Directory 架构应该像对 Windows 注册表一样，没什么可恐惧的。
+本章介绍了架构扩展的主要工作：
+
+- **确定数据是否适合存入 AD**：先检查现有类和属性，再决定是否创建新的架构定义；同时评估数据敏感性、更新频率、复制范围和 GC 查询需求。
+- **设计类和属性**：明确 OID、LDAP Display Name、属性语法、取值范围、多值性、索引和 PAS 设置；需要让多个对象类共享属性时，评估辅助类的适用性。
+- **实施架构变更**：使用 Schema MMC、LDIF 或 LDAP 接口创建架构对象，并由当前 Schema Master 协调更新。
+- **理解架构缓存**：区分 Schema NC 的目录复制与各 DC 的内存缓存刷新；`schemaUpdateNow` 只刷新执行该操作的 DC。
+- **管理失效对象**：Defunct 使类或属性停止用于新的目录操作，但不会删除架构对象、现有对象实例或属性值，也不会释放原有 OID 和名称。
+- **处理架构冲突**：使用组织分配的 OID，维护架构清单；发生冲突时先确认依赖并迁移数据，再按支持的流程处理旧定义和架构升级。
+
+架构扩展的目标不是尽可能增加属性，而是建立稳定、语义明确、可供应用程序长期使用的数据模型。每项变更都应有明确的所有者、用途、依赖关系和维护记录。架构对象一旦进入生产林，就应按长期基础设施管理，而不是当作可以随时删除的临时配置。
 
 ---
 
-## 第18章 备份、恢复和维护
+## 第 18 章 备份、恢复和维护
 
-维护活动目录( Active Directory ,AD)时，一个非常重要但常被忽视的方面是制定可靠的灾难恢复计划( Disaster Recovery Plan )。虽然报告的 Active Directory 损坏事件很少，但确实发生过，无论发生的可能性有多低，你都应该做好准备。你需要恢复意外删除的对象的可能性远高于处理完全损坏，因此你也应该为此做好准备。如果拥有 FSMO 角色的域控制器( Domain Controller ,DC)突然离线，且你无法将其恢复，你是否已经制定了应对计划？这些都是充满压力的场景：客户端在抱怨，或者应用程序不再正常工作，人们怨声载道。在这种时候，你不会希望手忙脚乱地寻找解决方案。拥有文档齐全且经过测试的流程来处理这些问题至关重要。
+Active Directory 的日常运行依赖多个域控制器、目录复制、DNS 和 SYSVOL 等组件。单台域控制器故障并不一定意味着整个域不可用，但目录数据损坏、误删对象、复制异常或 FSMO 角色持有者永久丢失，都可能影响身份验证和目录管理。发生故障时，临时寻找恢复方法往往会扩大影响，因此组织应提前制定并演练备份与恢复流程。
 
-在本章中，我们将了解如何通过备份 Active Directory 来为故障做好准备。然后，我们将介绍如何从备份中恢复 Active Directory 的全部或部分内容，以及如何从活动目录回收站( Active Directory Recycle Bin )中恢复已删除的对象。接着，我们将介绍如何从 FSMO 故障中恢复。最后，我们将探讨其他可以执行的预防性维护( Preventive Maintenance )操作，以确保 Active Directory 的健康。
+本章介绍如何备份域控制器的系统状态，如何根据故障范围选择重建、非权威还原或权威还原，如何使用 Active Directory 回收站恢复已删除对象，以及如何处理 FSMO 角色故障。最后还会介绍可重启的目录服务、数据库维护和其他预防性维护操作。重点是理解不同恢复方式的适用场景，避免把单台 DC 恢复、对象恢复和整个林恢复混为一谈。
 
 ### 18.1. 备份 Active Directory
 
