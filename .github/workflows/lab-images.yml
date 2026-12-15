@@ -265,7 +265,7 @@ jobs:
           # Only main/explicit releases export cache layers.
           cache-to: ${{ github.event_name != 'pull_request' && format('type=gha,mode=max,scope=lab-{0}', matrix.slug) || '' }}
       - name: Check startup and health
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/audit/main-labs-challenge-quality-20261214')
         env:
           IMAGE: ${{ matrix.image }}
           LAB_SLUG: ${{ matrix.slug }}
