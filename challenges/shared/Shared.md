@@ -25,6 +25,8 @@ title: 获取结算系统的 Flag
 kind: flag
 prompt: |
   检查商店的正常结算流程，提交从结算数据中取得的完整 Web Flag。
+hint: |
+  比较购物车数据在浏览器与结算服务之间的传递方式，留意服务端如何使用客户端提供的商品标识。
 answer: "TTP{xn2ydwrsgbycvbcf}"
 match: trim
 ~~~
