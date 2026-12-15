@@ -1076,29 +1076,42 @@ DAC 可以从较简单的组条件开始使用，不必一开始就配置用户�
 
 ADAC 的 Dynamic Access Control 节点集中管理声明类型、资源属性、中央访问规则和中央访问策略。跨林信任场景中的声明转换则需要额外配置信任属性和声明转换策略，不能只靠创建声明类型完成。
 
-##### 配置声明类型( Claim Type )
+##### 配置声明类型（Claim Type）
 
-你很可能要处理的第一个任务，是让属性( attribute )可用作声明( claim )。这可通过在 Active Directory 中创建声明类型来配置。声明类型将 Active Directory 中用户或其设备的某个属性映射为用户访问令牌( access token )中包含的声明。要创建声明类型，请启动 Active Directory 管理中心( Active Directory Administrative Center ,ADAC )，然后浏览到 *Dynamic Access Control\Claim Types*（即动态访问控制( Dynamic Access Control ,DAC )下的声明类型）。在图 16-20中，我们将创建一个名为 *Employee Type* 的声明类型。此声明来源于 `employeeType` 属性。
+声明类型（Claim Type）定义一类可用于访问控制判断的声明，并指定声明值从哪里取得。对于用户声明，来源通常是 AD 用户对象上的某个属性；对于设备声明，来源则是计算机对象或设备身份相关属性。声明类型本身只定义“读取哪个属性、以什么类型和值表示”，不会自动把该属性值写入每个用户的访问令牌。
 
+例如，组织希望根据员工类型限制文件访问，可以创建名为 `Employee Type` 的声明类型，并将其来源映射到用户对象的 `employeeType` 属性。用户对象中存储的值，例如 `FullTime`、`Contractor` 或 `Vendor`，会成为声明值，供后续访问规则使用。
 
-
+在 ADAC 中，打开 *Dynamic Access Control → Claim Types*，创建新的声明类型，并选择适用的用户或设备属性。图 16-20 展示了以 `employeeType` 创建 Employee Type 声明类型的示例。
 
 ![Creating the Employee Type claim](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663522.webp)
 
-
 图 16-20. 创建 Employee Type 声明
 
-如果声明中将包含一组已知值，你可以在屏幕底部配置建议值( suggested value )，这些值会显示在访问控制列表( Access Control List ,ACL )编辑器的下拉列表中。图 16-21展示了如何为全职员工( full-time employee )添加建议值。值字段对应 Active Directory 属性中存储的实际数据，而显示名称( display name )字段则是 ACL 编辑器中显示的内容。创建声明类型后，它将在整个林( forest )中的 Windows Server 2012 文件服务器( file server )上可用。
+**建议值只是管理界面的可选值提示**
 
+如果属性通常只使用一组固定值，可以为声明类型配置建议值（Suggested Values）。例如，为 Employee Type 声明添加 `FullTime`、`Contractor` 和 `Vendor)。其中 Value 是实际写入 AD 属性、并参与条件比较的值；Display Name 是管理界面向管理员显示的名称。二者可以不同，但访问规则比较的是实际值，不是显示名称。
 
-
+图 16-21 展示了为声明添加建议值的过程。
 
 ![Adding a suggested value for a claim](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663523.webp)
 
-
 图 16-21. 为声明添加建议值
 
-非常重要的一点是，你必须考虑将属性发布为声明时，对属性中的数据所创建的新依赖关系。一旦将某个属性发布为声明，若不同步更新所有引用该属性格式的 ACL，就无法更改该属性中存储的数据格式。如果直接从另一个系统（例如人力资源数据库）获取属性值，则需要将此依赖关系告知源系统( source system )的所有者。若未在 Active Directory 团队和文件服务器团队之间进行协调，就无法更改源系统中的值。
+建议值主要帮助管理员在 ACL 或中央访问规则编辑器中选择一致的值。它不会自动验证用户对象属性，也不会阻止管理员或预配系统写入列表之外的值。如果组织要求属性只能使用固定值，还需要通过身份预配流程、管理应用或目录写入控制来保证数据质量。
+
+**把属性发布为声明后，属性值格式就成为授权契约**
+
+声明类型建立后，文件访问规则可能会直接比较声明值。例如，规则要求 `Employee Type = FullTime)。如果人力资源系统原先写入 `FullTime`，后来改为 `Full-Time`，用户对象中的属性虽然只是格式变化，但所有依赖旧值的访问规则都会停止匹配。
+
+因此，在把属性发布为声明之前，应与属性数据的来源系统所有者约定：
+
+- 属性由哪个系统维护，谁负责修改；
+- 属性值的允许集合、大小写和格式；
+- 值发生变化时，哪些中央访问规则和文件服务器 ACL 需要同步更新；
+- 测试与回退方式。
+
+如果属性值由 HR 系统同步到 AD，AD 团队不能单独修改值格式而不通知 HR 和文件服务器团队。声明类型把目录属性转化为授权条件，属性值的含义和格式就成为安全策略的一部分。
 
 ##### 配置中央访问策略
 
