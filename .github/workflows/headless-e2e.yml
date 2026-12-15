@@ -73,6 +73,11 @@ jobs:
           assert all(re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value) for value in flags.values())
           assert (lab / "flags/user.txt").read_text().strip() == flags["user"]
           assert (lab / "flags/root.txt").read_text().strip() == flags["root"]
+          print("::add-mask::" + flags["user"])
+          print("::add-mask::" + flags["root"])
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write('user=' + flags['user'] + '\\n')
+              output.write('root=' + flags['root'] + '\\n')
           expected = {
               "challenges/headless/Headless.md": {
                   "category": "Linux Privilege Escalation",
