@@ -1143,60 +1143,54 @@ AD FS 默认可以使用自动生成并自动轮换的 Token-Signing 和 Token-D
 
 参考：[Microsoft Learn：Install-AdfsFarm](https://learn.microsoft.com/en-us/powershell/module/adfs/install-adfsfarm)、[Install-WebApplicationProxy](https://learn.microsoft.com/en-us/powershell/module/webapplicationproxy/install-webapplicationproxy)、[AD FS Requirements](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/design/ad-fs-requirements)。
 
-### 21.4. 信任关系
+### 21.4 信任关系
 
-AD FS 通过信任关系确定哪些身份来源可以提供声明，以及哪些应用可以接收 AD FS 签发的令牌。最重要的两种关系是 Claims Provider Trust 和 Relying Party Trust。
+AD FS 通过信任关系连接身份提供方和应用程序。配置时，需要明确两端的身份标识、通信端点、令牌格式以及证书信息。AD FS 中主要有两种信任关系：Claims Provider Trust 和 Relying Party Trust。
 
 #### Claims Provider Trust
 
-Claims Provider Trust（CPT）描述 AD FS 信任的上游身份提供方。AD FS 从该提供方接收令牌和声明，再根据接受转换规则（Acceptance Transform Rules）决定哪些声明可以进入本地声明处理流程。
+Claims Provider Trust（CPT，声明提供方信任）用于定义 AD FS 信任的上游身份提供方。用户通过该 IdP 完成身份验证后，IdP 会向 AD FS 提供令牌及其中的声明。AD FS 接收令牌后，根据 Acceptance Transform Rules（接受转换规则）处理这些声明，再将处理结果交给后续声明管道。
 
-配置 CPT 时，应确认：
-
-- 上游 IdP 的 Entity ID 或 Issuer；
-- 接收令牌的协议端点和绑定方式；
-- 上游签名证书或 Federation Metadata；
-- 接受哪些声明，以及如何转换声明类型和值；
-- 上游信任关系的证书更新和元数据刷新方式。
+配置 CPT 时，需要提供上游 IdP 的 Entity ID（或 Issuer）、令牌接收端点、协议绑定方式，以及用于验证令牌的签名证书。若通过 Federation Metadata 导入信任，还需要了解元数据的更新方式和证书轮换安排。
 
 #### Relying Party Trust
 
-Relying Party Trust（RPT）描述 AD FS 信任的下游应用。AD FS 根据 RPT 中的应用标识和端点签发令牌，应用再验证令牌并决定是否授权。
+Relying Party Trust（RPT，信赖方信任）用于定义 AD FS 要向其签发令牌的应用程序。AD FS 根据 RPT 中配置的应用标识、端点和协议生成令牌；应用程序收到令牌后，再验证令牌并处理用户访问。
 
-配置 RPT 时，需要确认：
+配置 RPT 时，需要设置以下信息：
 
-- **Identifier / Audience**：令牌面向哪个应用，必须与 RP 实际配置匹配。
-- **Reply URL / Assertion Consumer Service（ACS）**：应用接收令牌的端点。
-- **协议配置**：SAML、WS-Federation 或应用实际支持的其他协议。
-- **签名验证**：应用信任 AD FS 的 Token-Signing Certificate。
-- **令牌加密**：如果应用要求加密令牌，应配置 RP 的 Token-Encryption Certificate。
-- **声明规则**：定义允许哪些用户获得令牌，以及令牌中包含哪些声明。
+- **Identifier / Audience**：标识令牌的目标应用，必须与应用端配置一致。
+- **Reply URL / Assertion Consumer Service（ACS）**：应用接收令牌的地址。
+- **协议**：应用使用 SAML、WS-Federation 或其他受支持的协议。
+- **签名证书**：应用使用 AD FS 的 Token-Signing Certificate 对应公钥验证令牌签名。
+- **令牌加密证书**：应用要求加密令牌时，AD FS 使用 RP 提供的 Token-Encryption Certificate 加密令牌。
+- **声明规则**：定义哪些用户可以获得该应用的令牌，以及令牌中包含哪些声明。
 
 #### 使用 Federation Metadata
 
-如果对端提供 Federation Metadata XML，通常优先使用元数据导入或建立信任。元数据能够描述 Entity ID、端点、协议绑定和签名证书，减少手工输入错误。
+如果对端提供 Federation Metadata XML，可以通过导入元数据建立信任。元数据通常包含 Entity ID、协议端点、绑定方式和签名证书等信息，能够减少手动配置时的输入错误。
 
-但导入元数据并不意味着信任配置可以永久不维护。管理员仍需监控元数据有效性、证书轮换、端点变化和应用标识。尤其在 Token-Signing Certificate 轮换时，应确认 RP 能够及时获取新的公钥。
+元数据中的端点和证书也会随服务配置发生变化，因此信任建立后仍需按对端的更新机制维护。特别是 Token-Signing Certificate 轮换时，RP 必须获得新的签名公钥，才能继续验证 AD FS 签发的令牌。
 
-### 21.5. Claims Rules 与声明处理管道
+### 21.5 Claims Rules 与声明处理管道
 
-声明（Claim）是关于用户或请求的一条结构化信息。例如，用户的 UPN、电子邮件地址、组身份、认证方法或业务角色都可以作为声明传递。
+声明（Claim）是描述用户或请求的一项信息。例如，用户的 UPN、电子邮件地址、组身份、身份验证方法或业务角色，都可以表示为声明。
 
-AD FS 的职责不是无条件地把 AD DS 中的所有属性发送给应用，而是根据每个信任关系配置的规则，筛选、转换和签发应用真正需要的声明。
+AD FS 不会自动把 AD DS 中的所有用户属性都放进令牌。它会根据信任关系中配置的声明规则，选择需要的输入声明，并将其转换为应用程序所需的输出声明。
 
 #### Claims Pipeline
 
-声明处理管道（Claims Pipeline）描述声明从上游身份来源进入 AD FS，到最终被打包进下游令牌的过程。主要包括三个阶段：
+声明处理管道（Claims Pipeline）描述声明从身份来源进入 AD FS，经过规则处理，最终写入发给应用程序的令牌的过程。主要分为三个阶段：
 
-1. **Acceptance Transform Rules**：在 Claims Provider Trust 上执行，决定上游提供的声明是否被接受，以及是否需要转换。
-2. **Issuance Authorization Rules**：在 Relying Party Trust 上执行，决定请求者是否允许从 AD FS 获取该 RP 的令牌。规则可以产生 Permit 或 Deny 结果。
-3. **Issuance Transform Rules**：在 Relying Party Trust 上执行，决定最终签发给应用的声明类型和值。
+1. **Acceptance Transform Rules（接受转换规则）**：配置在 Claims Provider Trust 上，用于处理上游 IdP 传入的声明，包括接受、筛选和转换声明。
+2. **Issuance Authorization Rules（签发授权规则）**：配置在 Relying Party Trust 上，用于判断当前用户是否可以获得该应用的令牌。规则处理结果包括 Permit 和 Deny。
+3. **Issuance Transform Rules（签发转换规则）**：同样配置在 Relying Party Trust 上，用于确定发给应用的令牌包含哪些声明，以及这些声明的类型和值。
 
 ![AD FS 声明处理管道](./image/diagrams/adfs-claims-pipeline.svg)
 
 *补充示意图：接受上游声明、判断是否允许签发令牌、转换最终输出声明，是三个不同阶段。*
 
-如果用户直接通过 AD FS 进行本地身份验证，初始声明由本地认证过程产生；如果用户通过上游 Claims Provider Trust 登录，则初始声明来自上游令牌。之后，声明处理仍需遵循对应信任关系的规则。
+如果用户直接在 AD FS 所属组织中完成身份验证，初始声明由本地身份验证过程生成；如果用户通过上游 Claims Provider Trust 登录，AD FS 收到的初始声明则来自上游 IdP 签发的令牌。两种情况下，声明都会按照相应信任关系配置的规则继续处理。
 
 #### Claim Rule 的组成
 
