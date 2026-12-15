@@ -1113,65 +1113,86 @@ ADAC 的 Dynamic Access Control 节点集中管理声明类型、资源属性、
 
 如果属性值由 HR 系统同步到 AD，AD 团队不能单独修改值格式而不通知 HR 和文件服务器团队。声明类型把目录属性转化为授权条件，属性值的含义和格式就成为安全策略的一部分。
 
-##### 配置中央访问策略
+##### 配置中央访问策略（Central Access Policy）
 
-中央访问策略( Central Access Policies )使组织能够基于数据的属性，从中央位置（Active Directory）对数据应用访问规则。当您有机制对数据进行分类，并且需要遵守特定的策略或法规时，此功能尤其有用。例如，您可能有一个策略，规定任何包含个人身份信息( Personally Identifiable Information ,PII )（例如，国家/地区身份证号）且分类为中等影响或更高级别的数据，只能由全职员工访问。
+中央访问策略（CAP）用于把一组中央访问规则集中发布到文件服务器，并在指定文件或文件夹上应用。它适合组织需要统一执行数据访问要求的场景，例如：包含个人身份信息（Personally Identifiable Information，PII）且被标记为“中等”或更高影响级别的文件，只允许符合条件的全职员工访问。
 
-首先，使用 Active Directory 管理中心( Active Directory Administrative Center ,ADAC )启用个人身份信息资源属性( Resource Property )。这是一个动态访问控制( Dynamic Access Control ,DAC )开箱即用的资源属性。您可以根据需要添加任意数量的资源属性，和/或自定义包含的资源属性。
+理解 CAP 时，需要区分四个对象：
 
-接下来，您需要使用 ADAC 定义中央访问规则( Central Access Rule )，该规则描述您想要实现的访问控制。中央访问规则由确定规则适用数据的范围条件( Scoping Criteria )以及应用于该数据的 ACL 组成。要将规则范围限定为仅适用于 PII，请编辑目标资源条件，如图 16-22所示。
+- **资源属性（Resource Property）**：描述文件或文件夹，例如是否包含 PII、数据影响级别。
+- **中央访问规则（Central Access Rule）**：定义哪些资源符合规则，以及符合条件时应采用什么访问条件。
+- **中央访问策略（Central Access Policy）**：将一个或多个中央访问规则组织成可发布的策略集合。
+- **文件/文件夹上的策略应用**：指定具体哪些文件系统对象受该 CAP 约束。
 
+**第一步：启用并配置资源属性**
 
+在 ADAC 的 Dynamic Access Control → Resource Properties 中，启用组织需要的资源属性。Windows Server 提供了一些内置资源属性，例如 PII 分类；管理员也可以创建自定义资源属性。资源属性用于描述文件和文件夹，后续由文件服务器上的访问规则读取。
 
+启用资源属性并不会自动扫描文件内容或给文件打标签。要让规则能够依据资源属性作出判断，必须通过文件分类基础结构（FCI）、自动分类任务或管理员手动分类，将相应属性和值写入目标文件或文件夹。
+
+**第二步：创建中央访问规则**
+
+在 ADAC 的 Central Access Rules 中创建规则。规则包含两个核心部分：
+
+1. **目标资源条件（Target Resource）**：判断哪些文件或文件夹属于规则范围，例如资源属性 `Resource.PII = True`，且影响级别为 Medium 或 High。
+2. **权限（Permissions）**：定义符合目标条件的资源应满足的访问要求，例如用户必须属于 Domain Users，且用户声明 `Employee Type` 的值为 `FullTime)。
+
+图 16-22 展示了中央访问规则的目标资源条件。
 
 ![Central access rule targeting criteria](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663524.webp)
 
-
 图 16-22. 中央访问规则目标条件
 
-接下来，配置权限以仅限制具有 Employee Type 声明且值为 Full Time Employee 的 Domain Users 访问，如图 16-23所示。您可以将权限配置为以“建议”模式运行，在此模式下，权限与策略不匹配的资源将记录在事件日志中，也可以对所有匹配的资源强制执行权限。我们建议您从审核/建议模式开始，以评估策略的影响。
-
-
-
+图 16-23 展示了权限编辑器中的条件。注意，规则中引用的声明类型必须已经在 AD 中定义，并且用户声明必须能够通过 KDC/PAC 流程到达文件服务器；资源属性也必须已经赋值到目标文件或文件夹。缺少其中任一数据，条件就无法按预期匹配。
 
 ![Central access rule permissions editor](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663525.webp)
 
-
 图 16-23. 中央访问规则权限编辑器
 
-完成后，您的中央访问规则应类似于图 16-24。
-
-创建好要应用到资源的规则后，需将其添加到中央访问策略( Central Access Policy )中。图 16-25 展示了一个包含刚创建规则的基本策略。策略准备好应用后，需通过组策略( Group Policy )将其提供给文件服务器。
-
-
-
+创建完成后，规则会显示其目标条件和访问权限设置，如图 16-24。
 
 ![Central access rule configuration](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663526.webp)
 
+图 16-24. 中央访问规则配置
 
-图 16-24. 中央访问规则( Central Access Rule )配置
+**第三步：将规则加入中央访问策略**
 
-在将要应用中央访问策略的组策略中，浏览到*计算机配置\策略\Windows 设置\安全设置\文件系统\中央访问策略*节点。右键单击并选择“管理中央访问策略”，可以应用一个或多个策略。添加上一步中创建的策略。
-
-
-
+中央访问规则创建后，还不会自动作用于文件服务器。需要先在 ADAC 中创建中央访问策略，再将一个或多个中央访问规则加入该策略。图 16-25 展示了包含前述规则的中央访问策略。
 
 ![New central access policy](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663527.webp)
 
-
 图 16-25. 新建中央访问策略
 
-您还需要启用中央访问策略审核功能，以利用我们在中央访问规则中选择的审核/建议模式。为此，请在组策略管理编辑器中的*安全设置*下，浏览到*高级审核策略配置\审核策略\对象访问*节点。为*审核中央访问策略暂存( Audit Central Access Policy Staging )*和*审核文件系统( Audit File System )*条目启用成功和失败审核。
+**第四步：通过组策略发布给文件服务器**
 
-将中央访问策略发布到文件服务器后，必须将该策略应用到文件夹结构。只有完成此步骤，策略中的规则才会生效。要完成此步骤，请打开要应用策略的文件夹的属性，并访问“安全”选项卡。单击“高级”，切换到“中央策略”选项卡，然后应用之前创建的策略，如图 16-26 所示。
+在应用该策略的 GPO 中，进入：
 
+`计算机配置 → 策略 → Windows 设置 → 安全设置 → 文件系统 → 中央访问策略`
 
+打开“管理中央访问策略”，将需要发布的 CAP 添加到该 GPO。随后将 GPO 应用到承载目标文件共享的文件服务器计算机账户所在 OU 或其他适用范围。
 
+这一步只是把 CAP 定义发布到文件服务器，使服务器能够识别该策略；它还不会自动把 CAP 应用到文件服务器上的所有文件夹。
+
+**第五步：在目标文件夹上应用中央访问策略**
+
+在文件服务器上，打开目标文件夹的“属性”→“安全”→“高级”→“中央策略”，选择已经发布到该服务器的 CAP。图 16-26 展示了在文件夹上应用中央访问策略的过程。
 
 ![Central access policy application](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663528.webp)
 
-
 图 16-26. 中央访问策略应用
+
+此时，文件服务器在检查访问请求时，会同时考虑文件/文件夹原有的 NTFS DACL 和已应用的中央访问策略。CAP 不会简单替换 NTFS DACL：两者共同参与访问判断。用户必须通过 NTFS DACL 的访问检查，也必须满足适用的中央访问策略要求，才能获得相应访问权限。CAP 不能用来绕过原有 DACL 授予访问。
+
+**建议模式与强制模式**
+
+创建中央访问规则时，可以选择以建议（Staging）方式评估规则，或将规则作为实际访问控制要求执行。
+
+- **建议模式（Staging）**：用于评估规则影响。文件服务器记录哪些访问请求会受到规则影响，但不会因为该建议规则而拒绝原本由 DACL 允许的访问。管理员可通过审核事件检查策略是否会误伤业务。
+- **强制模式（Enforced）**：中央访问策略正式参与访问检查。请求必须同时满足适用的 NTFS DACL 和 CAP 条件；若 CAP 拒绝访问，即使 NTFS DACL 允许，也会被拒绝。
+
+部署新 CAP 时，应先使用建议模式收集实际访问数据，确认资源分类、声明值和规则条件正确，再切换到强制模式。建议模式的审核结果必须结合事件中的主体、资源和策略信息分析，不能仅凭出现事件就认定用户已经被拒绝访问。
+
+若要记录建议模式和文件访问相关事件，应在文件服务器 GPO 中启用相应的高级审核子类别，包括“审核中央访问策略暂存”（Audit Central Access Policy Staging）和“审核文件系统”（Audit File System），并在文件/文件夹 SACL 中配置匹配的审核 ACE。审核策略、SACL 和 CAP 的 Staging 规则承担不同职责，必须分别配置。
 
 ##### Kerberos 策略
 
