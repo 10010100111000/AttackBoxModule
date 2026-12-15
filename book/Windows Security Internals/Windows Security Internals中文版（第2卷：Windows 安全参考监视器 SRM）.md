@@ -984,9 +984,9 @@ Default
 
 Windows Vista 中引入的另一项安全功能是 *用户界面特权隔离 (UIPI)*，它防止较低特权进程以编程方式与较高特权进程的用户界面进行交互。这是通过完整性级别强制实施的，这也是 UAC 管理员以高完整性级别运行的另一个原因。
 
-但 UIPI 给设计用于与用户界面交互的应用程序（如屏幕阅读器和触摸键盘）带来了问题。为了绕过此限制而不授予进程过多特权，令牌可以设置 UI 访问标志。进程是否获得 UI 访问权限取决于可执行文件清单文件中的 UiAccess 设置。
+但 UIPI 会影响需要跨完整性级别与其他程序界面交互的辅助技术，例如屏幕阅读器和屏幕键盘。Windows 为这类场景提供了 UIAccess 机制。应用程序可以在清单的 `requestedExecutionLevel` 元素中声明 `uiAccess="true"`，请求系统授予 UIAccess。它允许应用在规定范围内与更高完整性级别的用户界面交互，绕过 UIPI 的部分限制；它不是管理员权限，也不会自动授予访问文件、注册表或其他受保护资源的权限。
 
-此 UI 访问标志向桌面环境发出信号，表明应禁用 UIPI 检查。在代码清单 4-26 中，我们在合适的进程（屏幕键盘 (OSK)）中查询此标志。
+UIAccess 标志由系统在启动进程时根据应用程序清单及信任要求进行设置，而不是让普通应用程序自行声明即可生效。请求 UIAccess 的桌面应用必须通过 Authenticode 签名验证，并安装在受保护的位置，例如 `%ProgramFiles%` 或 `%WinDir%` 下的受保护目录。该机制主要用于辅助技术应用程序，不应被普通应用程序用作绕过 UIPI 的通用手段。在代码清单 4-26 中，我们查询系统屏幕键盘（OSK）进程的令牌标志。
 
 ```
 PS> $process = Start-Process "osk.exe" -PassThru
@@ -997,7 +997,11 @@ True
 
 *代码清单 4-26：查询屏幕键盘主令牌中的 UI 访问标志*
 
-我们启动 OSK 并打开其 Token 对象以查询 UI 访问标志。要设置此标志，调用者需要拥有 `SeTcbPrivilege` 特权。普通用户创建 UI 访问进程的唯一方法是使用 UAC 服务。因此，任何 UI 访问进程都需要通过 `ShellExecute` 启动，这就是我们在代码清单 4-26 中使用 `Start-Process` 的原因。当您创建 UI 访问应用程序时，这一切都在后台发生。
+我们启动 OSK 并打开其 Token 对象以查询 UIAccess 标志。OSK 是 Windows 自带的辅助功能程序，具有受信任的签名、受保护的安装位置和相应的应用程序清单，因此系统会在启动时为其设置 UIAccess。代码清单中的 `Start-Process` 只是启动 OSK，并不意味着每个使用该命令启动的程序都会获得 UIAccess。
+
+UIAccess 的实际完整性级别还取决于启动者：标准用户启动的 UIAccess 应用通常运行在 Medium+ 完整性级别，不能与 High 完整性级别的提升界面交互；管理员启动的 UIAccess 应用则可以运行在 High 完整性级别。它仍不能访问 System 完整性级别的安全桌面。应用程序不应尝试自行修改令牌中的 UIAccess 标志；直接修改相关令牌信息属于高度特权操作，不能代替清单签名和安全位置等启动验证。
+
+扩展阅读：[Security Considerations for Assistive Technologies](https://learn.microsoft.com/en-us/windows/win32/winauto/uiauto-securityoverview)、[Application Manifests](https://learn.microsoft.com/en-us/windows/win32/sbscs/application-manifests)。
 
 #### 虚拟化
 
