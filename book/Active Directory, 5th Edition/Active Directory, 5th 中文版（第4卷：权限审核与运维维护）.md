@@ -1295,7 +1295,7 @@ DAC 的条件表达式可以组合多个用户或设备组，而不必为每一�
 
 在 ACL 条件中，除了检查用户或设备是否属于某个组，还可以比较用户声明、设备声明和目标资源属性。例如，在前面的财务访问条件中加入一项限制：供应商不得访问内部财务文件。
 
-假设用户声明类型为 `Employee Type)，来源属性为 `employeeType)，其值为 `FullTime)、`Contractor) 或 `Vendor)。可以把访问条件写为：
+假设用户声明类型为 `Employee Type`，来源属性为 `employeeType`，其值为 `FullTime`、`Contractor` 或 `Vendor`。可以把访问条件写为：
 
 `User is member of Finance Users AND User is member of Managers AND User.Employee Type != Vendor`
 
@@ -1341,13 +1341,22 @@ SACL 决定哪些访问需要审核，审核策略启用相应事件类别，DAC
 
 参考：[Microsoft Learn：Dynamic Access Control Overview](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/dynamic-access-control-overview)、[Microsoft Learn：Audit File System](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-file-system)。
 
-### 16.9. 总结
+### 16.9 本章小结
 
-安全始终重要，而当涉及对组织网络的访问时，它更是至关重要。我们希望本章能让您理解，如何对整个域( Domain )或单个对象的各个属性( Property )允许或拒绝访问权限( Permission )。审核( Auditing )也是安全的一部分，而预先设计好相关机制——使其能够持续运行，或在需要时随时启用——是跟踪此类系统的最佳方式。
+Active Directory 的权限管理不仅是为对象添加允许或拒绝 ACE，还需要同时考虑对象类默认安全描述符、父容器继承、组成员关系、属性级权限和特殊目录操作。设计权限时，应先明确管理任务，再确定目标对象、访问权、受托组和继承范围；不要用“管理用户”或“完全控制”这样的宽泛描述代替具体授权要求。
 
-向对象分配权限和审核条目( Auditing Entry )表面上似乎很简单。然而，一旦开始深入探究设置权限和审核条目的艺术，就会很快发现需要考虑的事项非常多。全局设计( Global Design )是必要的第一步。动态访问控制( Dynamic Access Control ,DAC)使规划变得更加重要，因为它能够针对活动目录( Active Directory ,AD)中的各个属性值( Attribute Value )创建安全依赖关系( Security Dependency )。
+本章介绍的权限管理重点包括：
 
-尽管以后通过添加额外容器( Container )来扩展目录树( Tree )很少会成为问题，但在大型目录树中，制定一些总体准则或规则，以便为整个设计和重新设计过程赋予一定的结构感，是很有意义的。理想情况下，我们在此处展示的黄金规则( Golden Rule )和表格应能让您规划和实施合理的权限方案( Permission Scheme )，而这正是本章的目标。
+- **对象与属性权限**：通过 DACL、ACE、访问掩码和对象 GUID，控制谁可以读取、修改、创建或删除目录对象及其属性。
+- **继承与默认安全描述符**：理解对象类默认权限、父容器继承和对象自身显式 ACE 的来源，检查对象的实际 DACL，而不是只依据父 OU 的权限界面推断。
+- **权限组与委派设计**：将权限授予职责清晰的安全组，按需要使用角色组嵌套权限组，并记录每项授权的业务目的和撤销方式。
+- **审核**：通过 SACL 指定需要记录的访问，再启用匹配的高级审核策略。读取访问与目录更改使用不同的审核类别，事件也会记录在执行操作的域控制器上。
+- **AdminSDHolder 与受保护对象**：AdminSDHolder 保存权限模板，SDProp 定期维护受保护对象的安全描述符。移出受保护组不会自动恢复对象的 DACL 继承。
+- **动态访问控制（DAC）**：把用户声明、设备身份和资源属性纳入文件访问条件。声明类型、资源属性、中央访问规则和中央访问策略各自承担不同职责；中央访问策略需要发布到文件服务器并应用到目标文件夹。
+
+合理的权限方案应当让每项授权都有明确的责任主体、具体的操作范围和可追踪的变更记录。审核则应围绕需要回答的安全问题设计，明确要记录的对象、属性、主体和操作，不应无差别地记录整个目录树的所有活动。
+
+
 
 ---
 
