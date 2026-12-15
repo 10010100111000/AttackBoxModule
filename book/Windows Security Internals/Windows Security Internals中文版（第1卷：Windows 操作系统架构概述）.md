@@ -3206,7 +3206,22 @@ Winlogon 负责协调交互式会话的登录过程，并主要通过 LogonUI �
 
 *服务控制管理器（SCM）* 负责启动Windows上大多数特权系统进程。它管理这些被称为*服务*的进程，并可根据需要启动和停止它们。例如，SCM可以根据特定条件（如网络变为可用）启动服务。
 
-每个服务都是可安全保护的资源，具有细粒度控制，决定哪些用户可以操作其状态。默认情况下，只有管理员才能操作服务。以下是任何Windows系统上运行的一些最重要服务：
+每个服务都有对应的服务对象（Service Object），并具有自己的安全描述符。调用者通过 `OpenService` 打开服务时，系统会根据该服务对象的 DACL 检查所请求的访问权限。服务对象的权限决定调用者能否查询、启动、停止或修改服务配置；这与服务进程自身使用什么账户运行，是两个不同的安全问题。
+
+**服务对象的 DACL 控制“谁能管理服务”，服务进程的访问令牌则决定“服务以什么身份访问系统资源”。** 例如，某个服务可能以 `LocalSystem` 身份运行，但这并不意味着所有本地用户都可以启动、停止或修改它；反过来，用户拥有 `SERVICE_START` 权限，也不代表该用户因此获得服务进程的身份。
+
+| 服务访问权限 | 作用 | 安全意义 |
+| --- | --- | --- |
+| `SERVICE_QUERY_CONFIG` | 查询服务配置 | 可以读取服务的配置参数 |
+| `SERVICE_QUERY_STATUS` | 查询服务状态 | 可以查看服务是否运行 |
+| `SERVICE_START` | 启动服务 | 可以触发服务以其配置的身份运行 |
+| `SERVICE_STOP` | 停止服务 | 可能影响服务可用性 |
+| `SERVICE_CHANGE_CONFIG` | 修改服务配置 | 风险较高，可能允许更改服务所运行的可执行文件或其他关键配置 |
+| `WRITE_DAC` / `WRITE_OWNER` | 修改服务对象的 DACL 或所有者 | 可能改变后续谁能够管理该服务 |
+
+因此，审查服务权限时不能只看服务的运行状态或运行账户，还要检查服务对象的 DACL、服务二进制文件及其目录的写入权限，以及服务配置是否允许低权限用户影响高权限服务的执行。尤其是 `SERVICE_CHANGE_CONFIG`，如果低权限主体能够修改一个以高权限账户运行的服务配置，就可能影响该服务后续启动时执行的代码。
+
+服务控制管理器（SCM）本身也有独立的访问控制；连接 SCM、枚举服务和打开某个具体服务对象，是不同的访问操作。以下是 Windows 中一些常见的重要服务：
 
 **RPC子系统（RPCSS）**    RPCSS服务管理RPC端点的注册，将注册信息暴露给本地客户端以及通过网络暴露。此服务对运行中的系统至关重要；实际上，如果此进程崩溃，将强制Windows重新启动。
 
@@ -3238,6 +3253,8 @@ Appinfo            Running  8460
 *代码清单 3-24：使用Get-Win32Service显示所有服务*
 
 输出显示服务的名称、其状态（要么是“已停止”，要么是“正在运行”），以及如果服务正在运行，则显示服务进程的进程ID。如果您使用`Format-List`列出服务的属性，您还将能够看到其他信息，例如服务的完整描述。
+
+扩展阅读：[Service Security and Access Rights](https://learn.microsoft.com/en-us/windows/win32/services/service-security-and-access-rights)、[Access Rights for a Service](https://learn.microsoft.com/en-us/windows/win32/services/service-security-and-access-rights#access-rights-for-a-service)。
 
 ### 实际示例
 
