@@ -70,7 +70,7 @@ def sync_challenge(path: Path, names: tuple[str, ...], flags: dict[str, str], ch
     if "http://<靶机IP>/ona/" not in body.split("~~~quiz", 1)[0]:
         raise SystemExit(f"Missing direct IP:80/ona entry: {path}")
     brief = body.split("~~~quiz", 1)[0]
-    if re.search(r"接续上一题|前一阶段|先完成其他 Challenge|依赖其他 Challenge", brief):
+    if re.search(r"接续上一题|前一阶段|先完成其他 Challenge|依赖于其他 Challenge|依赖上一道 Challenge", brief):
         raise SystemExit(f"Challenge must start independently: {path}")
     quiz_blocks = re.findall(r"(?ms)^~~~quiz\s*\n(.*?)^~~~\s*$", body)
     if not quiz_blocks:
