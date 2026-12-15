@@ -32,7 +32,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: gavel-e2e-\${{ github.event.pull_request.number || github.ref }}
+  group: gavel-e2e-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -42,8 +42,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          repository: \${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          ref: \${{ github.event.pull_request.head.sha || github.sha }}
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Validate immutable four-Flag release and cumulative Challenges
         id: flags
@@ -174,10 +174,10 @@ jobs:
       - name: Run four-Flag player path from a separate non-root attacker
         shell: bash
         env:
-          EXPECTED_FLAG01: \${{ steps.flags.outputs.flag01 }}
-          EXPECTED_WEB_FLAG: \${{ steps.flags.outputs.web }}
-          EXPECTED_USER_FLAG: \${{ steps.flags.outputs.user }}
-          EXPECTED_ROOT_FLAG: \${{ steps.flags.outputs.root }}
+          EXPECTED_FLAG01: ${{ steps.flags.outputs.flag01 }}
+          EXPECTED_WEB_FLAG: ${{ steps.flags.outputs.web }}
+          EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
+          EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
         run: |
           set -euo pipefail
           cleanup() {
