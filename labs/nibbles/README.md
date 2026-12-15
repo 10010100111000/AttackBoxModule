@@ -87,7 +87,7 @@ The pull-request workflow `.github/workflows/nibbles-e2e.yml` is read-only and r
 1. Verifies that the committed version Manifest matches `flags/user.txt` and `flags/root.txt`.
 2. Checks that all three Challenge Flag Quiz answers match the corresponding committed Flag, and that each Guided Mode Question has an answer and Hint.
 3. Re-runs the version generator against the existing release and checks that it is idempotent. The generator updates only `kind: flag` Quiz answers; Question answers are preserved.
-4. Builds the authentic target and a separate non-root attacker, starts one clean target on an internal-only Docker network, and verifies the complete upload → User → sudo monitor → Root path through the real application.
+4. Builds the authentic target and a separate non-root attacker, starts a fresh target for each of the three Challenges on an internal-only Docker network, and verifies the integrated upload → User → sudo monitor → Root path, the focused My Image Upload path through User Flag, and the focused Sudo Monitor path through Root Flag. No Challenge inherits a session or filesystem state from another run.
 
 The workflow has only `contents: read`; it never generates a new release, commits files or pushes to a branch. To create a new release, run `python3 scripts/generate_nibbles_release.py --version <version>` on the review branch, commit the Manifest, image seeds and synchronized Challenge Flag answers in that PR, then let CI verify them. The main image workflow remains responsible only for building and publishing the already-reviewed image.
 
