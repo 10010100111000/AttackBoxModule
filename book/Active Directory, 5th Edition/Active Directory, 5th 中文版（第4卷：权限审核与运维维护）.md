@@ -251,20 +251,56 @@ Exchange 等目录集成应用可能依赖特定属性集和目录对象权限�
 
 可选的专用机制是将属性标记为机密属性（Confidential Attribute），由 AD DS 在读取检查中额外要求 Control Access 权限。它通常比在每个对象上逐条添加拒绝 ACE 更适合保护特定属性，但也有架构限制、客户端兼容性和目录应用依赖等问题。下一节将介绍其工作机制及适用边界。
 
-#### 机密性位( Confidentiality Bit )
+#### 机密性位（Confidential Attribute）
 
-在客户与前面概述的目录锁定难题周旋了五年之后，Microsoft 添加了一项称为“机密属性( Confidential Attributes )”的功能。作为该功能的一部分，新增了一个名为*机密性位*的 `searchFlags` 位。它是位 `7`，值为 `128`。启用该位后，该属性会被视为机密属性。只有对该属性同时拥有读取属性（Read Property）和控制访问（Control Access）权限的主体才能读取机密属性。完全控制（Full Control）通常同时包含这两类权限；所有扩展权限（All Extended Rights）或针对该属性的 Control Access ACE 只满足控制访问这一项，主体仍必须另外拥有 Read Property 权限。假设采用默认权限，这意味着访问权限将授予：
+当某个目录属性包含员工编号、个人身份信息或应用程序敏感数据时，仅依赖普通的 `Read Property` 权限可能不够。AD DS 提供了机密属性机制（Confidential Attribute），允许管理员在属性架构定义中设置 `searchFlags` 的机密性标志，使读取该属性时增加一项额外的访问检查。
 
-- Builtin\Administrators（继承的完全控制）
-- Builtin\Account Operators（显式完全控制）
-- NT Authority\System（显式完全控制）
-- Domain\Domain Admins（显式完全控制）
-- Domain\Enterprise Admins（继承的控制访问）
-- Object Creator\Owner（显式的控制访问）
+**机密性标志位于属性的架构定义中**
 
-如你所见，机密性位为限制特定属性的读取提供了一种比逐个对象添加拒绝 ACE 更集中的方法。不过，它不能对类别 1 属性（Category 1 Attributes，也称基础架构属性，Base-Schema Attributes）设置，因此并非所有内置属性都能使用这一机制。还要注意，拥有相应目录权限并不意味着可以通过未加密的 LDAP 连接读取这些属性：从 Windows Server 2025 开始，域控制器和 AD LDS 对涉及机密属性的 LDAP 添加、搜索和修改操作要求使用加密连接。客户端应使用 LDAPS、StartTLS 或支持加密封装的 SASL 连接；升级前应验证旧版 LDAP 客户端的兼容性。
+机密性不是在每个用户对象上单独勾选的选项，而是属性架构对象上的设置。管理员修改的是 Schema 分区中相应 `attributeSchema` 对象的 `searchFlags` 属性：
 
-遗憾的是，目前没有一种简单的机制可通过 GUI 工具授予控制访问权限。可用的最佳工具是 LDP。ADUC 和 ADSI Edit 中的 ACL 编辑器仅支持授予对某个对象所有属性的控制访问（通过“所有扩展权限”权限），而不支持仅针对单个属性。有关使用 LDP 管理 ACL 的详细信息，请参阅第 20 章。
+- 标志名称：`fCONFIDENTIAL`
+- 位值：`0x00000080`（十进制 128）
+- 作用：将该属性标记为机密属性，使读取时执行额外的 Control Access 检查。
+
+`searchFlags` 是位字段，可能同时包含索引、删除保留、复制提示等其他标志。设置机密位时，必须先读取当前值，再按位 OR 加上 `0x80`；不要直接把整个 `searchFlags` 覆盖为 128，否则可能意外清除该属性已有的其他标志。该标志对基础架构架构属性（`systemFlags` 包含 `FLAG_SCHEMA_BASE_OBJECT`，即 `0x10`）不生效，因此并非所有内置属性都能标记为机密。参见 [Microsoft Learn：Search-Flags attribute](https://learn.microsoft.com/en-us/windows/win32/adschema/a-searchflags) 和 [MS-ADTS：Search Flags](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/7c1cdf82-1ecc-4834-827e-d26ff95fb207)。
+
+**读取机密属性需要同时满足两项权限**
+
+机密属性机制不是简单地把 `Read Property` 改成 `Control Access`，而是在普通读取检查之外增加一项检查。主体需要：
+
+1. 对该属性或包含该属性的属性集拥有 `Read Property` 权限。
+2. 对该机密属性或其属性集拥有 `Control Access` 权限。
+
+两项检查都通过，目录服务才会返回属性值。拥有对象的普通读取权限，不代表自动拥有机密属性读取权；反过来，只有 Control Access 而没有 Read Property，也不能读取该属性。Full Control 通常同时包含这两类权限，因此默认高权限主体往往仍能读取机密属性。
+
+![机密属性的双重访问检查](./image/diagrams/ad-confidential-attribute-check.svg)
+
+*补充示意图：普通 Read Property 检查通过后，AD DS 还会检查 Control Access。只有两项都满足，LDAP 查询才会返回机密属性值。*
+
+**Control Access 应尽量限定到具体属性**
+
+如果把通用的 `All Extended Rights` 授予某个用户或组，可能会赋予其远超单个机密属性所需的控制访问权限。更精确的方式是使用对象特定 ACE，将 Control Access 限定到目标属性或属性集的 GUID。这样授予的权限只适用于指定属性范围，而不是目录对象上的所有扩展权限。
+
+配置这类对象特定 Control Access ACE 时，需要确保 ACE 的 `ObjectType` 指向正确的属性 GUID 或属性集 GUID，并确认继承标志和 `InheritedObjectType` 使权限到达真正存放该属性值的对象。对于大量对象，通常可以在上级 OU 上配置适当的可继承 ACE，而不是逐个对象设置；但必须检查受保护对象是否阻止继承。
+
+**Windows Server 2025 的 LDAP 加密要求**
+
+从 Windows Server 2025 开始，域控制器和 AD LDS 对涉及机密属性的 LDAP 添加、搜索和修改操作要求使用加密连接。客户端需要通过 LDAPS、StartTLS，或使用具备 SASL 加密保护的 LDAP 会话执行这些操作。未加密的普通 LDAP 连接可能导致搜索结果不包含机密属性，或添加、修改请求失败。
+
+这项要求是 LDAP 传输/消息保护要求，与前面介绍的 Read Property 和 Control Access 授权检查是两个不同层次：连接加密不能替代目录权限，权限允许也不能绕过加密连接要求。升级到 Windows Server 2025 DC 前，应确认旧 LDAP 客户端和目录集成应用支持加密会话。参见 [Microsoft Learn：Windows Server 2025 DC 上对机密属性的操作意外结果](https://learn.microsoft.com/zh-cn/troubleshoot/windows-server/windows-security/confidential-attributes-unexpected-behavior-using-windows-server-2025-dc)。
+
+**适用限制与部署建议**
+
+机密属性适合保护自定义敏感字段，或满足条件的非基础架构属性。启用前应确认：
+
+- 目标属性是否允许设置 `fCONFIDENTIAL`，尤其要检查 `systemFlags`。
+- 哪些主体需要读取该属性，并为它们配置最小范围的 Read Property 与 Control Access。
+- 属性是否属于某个 Property Set；若 ACE 指向整个属性集，可能同时影响其他属性。
+- 依赖该属性的 LDAP 客户端、目录同步、报表、身份验证或业务应用是否会受到影响。
+- 相关对象是否启用继承；若对象阻止继承，上级 OU 的 Control Access ACE 可能无法到达该对象。
+
+机密属性是 AD DS 目录读取控制的一项能力，不是数据加密功能，也不能防止具有足够目录管理权限的主体修改架构或安全描述符。对于高度敏感的数据，还应结合应用层授权、加密存储、审计和特权账户保护进行设计。
 
 #### 防止对象被意外删除
 
