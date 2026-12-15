@@ -15,7 +15,6 @@ CHALLENGES=[
 ]
 VERSION_RE=re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
 FLAG_RE=re.compile(r"^TTP\{[a-z2-7]{16}\}$")
-QUIZ_BLOCK_RE=re.compile(r"(?ms)^```quiz[ \t]*\n(.*?)^```[ \t]*$")
 ANSWER_RE=re.compile(r'(?m)^answer: "([^"]+)"$')
 def new_flag():
  return "TTP{"+base64.b32encode(secrets.token_bytes(10)).decode().rstrip("=").lower()+"}"
@@ -41,12 +40,22 @@ def main():
   text=path.read_text()
   if not re.search(r"(?m)^lab: gavel$",text): raise SystemExit(f"Challenge not mapped to gavel: {path}")
   matches=[]
-  for block in QUIZ_BLOCK_RE.finditer(text):
-   body=block.group(1)
-   if re.search(r"(?m)^kind: flag$",body):
-    answer=ANSWER_RE.search(body)
-    if not answer: raise SystemExit(f"{path}: Flag Quiz has no answer")
-    matches.append((block.start(1)+answer.start(),block.start(1)+answer.end()))
+  offset=0; inside=False; fence=None; body_start=0; body_lines=[]
+  for line in text.splitlines(keepends=True):
+   stripped=line.strip()
+   if not inside and stripped in ("\`\`\`quiz","~~~quiz"):
+    inside=True; fence=stripped[:3]; body_start=offset+len(line); body_lines=[]
+   elif inside and stripped==fence:
+    body="".join(body_lines)
+    if re.search(r"(?m)^kind: flag$",body):
+     answer=ANSWER_RE.search(body)
+     if not answer: raise SystemExit(f"{path}: Flag Quiz has no answer")
+     matches.append((body_start+answer.start(),body_start+answer.end()))
+    inside=False; fence=None
+   elif inside:
+    body_lines.append(line)
+   offset+=len(line)
+  if inside: raise SystemExit(f"{path}: unclosed Quiz block")
   if len(matches)!=len(expected): raise SystemExit(f"{path}: expected {len(expected)} Flag answers, found {len(matches)}")
   for (start,end),value in reversed(list(zip(matches,expected))): text=text[:start]+f'answer: "{value}"'+text[end:]
   path.write_text(text)
