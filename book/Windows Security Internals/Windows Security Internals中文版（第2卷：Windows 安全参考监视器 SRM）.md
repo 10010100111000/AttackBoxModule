@@ -819,7 +819,7 @@ False
 
 一个常见的误解是，如果令牌具有高完整性级别，它就是管理员令牌。然而，Elevated属性不检查令牌的完整性级别，只检查其特权和组。BUILTIN\Administrators组在较低的完整性级别下仍能正常工作，允许访问诸如Windows文件系统目录等资源。唯一的限制是，某些高级特权（如SeDebugPrivilege）在完整性级别低于高时无法启用。
 
-非管理员也可以以高完整性级别运行，例如UI访问进程，有时以该完整性级别运行，但未获得任何特殊特权或组来使其成为管理员。
+完整性级别不能用来代替管理员组成员身份或特权检查。UIAccess 也不是一个把普通用户直接变成管理员的机制：由标准用户启动的 UIAccess 应用通常运行在 Medium+ 完整性级别，仍不能访问 High 完整性级别的提升界面；由管理员用户启动的 UIAccess 应用则可以运行在 High 完整性级别。一个令牌是否具有管理员身份，仍应检查其完整 SID、组属性和特权，而不能只看完整性级别。
 
 扩展阅读：[TOKEN_ELEVATION](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-token_elevation)、[TOKEN_ELEVATION_TYPE](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ne-winnt-token_elevation_type)。
 
