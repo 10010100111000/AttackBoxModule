@@ -3,9 +3,22 @@
 <!-- TTP-WRITEUP:COMMON:BEGIN -->
 ## 环境与目标
 
-Guardian 是一套以大学门户为业务背景的 Linux Docker 靶机。目标容器承载公开站点、学生门户、Gitea 和 OpenSSH。三个虚拟主机分别为 `guardian.trytopwn.test`、`portal.guardian.trytopwn.test` 与 `gitea.guardian.trytopwn.test`，均解析到同一个靶机 IP。玩家侧开放 HTTP/80 和 SSH/22；MySQL 与 Gitea 后端只在目标容器内部监听。
+Guardian 是一套以大学门户为业务背景的 Linux Docker 靶机。目标容器承载公开站点、学生门户、Gitea 和 OpenSSH。玩家侧开放 HTTP/80 和 SSH/22；MySQL 与 Gitea 后端只在目标容器内部监听。开始时只需要将 `guardian.trytopwn.test` 映射到靶机 IP，不要预先添加尚未发现的内部主机名。
 
 使用发放的学生账户进入门户。本文记录七个已经由独立非 root 玩家通过网络入口取得、并与版本 Manifest 逐一比对的阶段：私有会话记录、讲师会话、管理员操作、Web 服务身份、Jamil SSH、Mark 维护账户和目标容器 Root。完整七阶段连续攻击链、普通业务、讲师课程数据隔离与容器重启复验均在 CI #48360842517 通过。
+
+### 初始入口与虚拟主机发现
+
+先访问公开大学门户：
+
+```bash
+$ curl -i http://guardian.trytopwn.test/
+```
+
+从页面中的 Student Portal 链接发现 `portal.guardian.trytopwn.test`，再将该主机名映射到同一靶机 IP，进入学生门户。不要把它当成需要事先猜出的目标。
+
+取得站内通信线索后，消息会说明员工使用 Gitea，但不会直接给出其主机名。根据这一服务线索，对同一目标进行 HTTP Host 虚拟主机枚举，识别 `gitea.guardian.trytopwn.test`，再按需添加映射。这样初始入口、门户发现和内部代码仓库发现是三个连续步骤，而不是在题目开始时一次性获得全部主机名。
+
 <!-- TTP-WRITEUP:COMMON:END -->
 
 <!-- TTP-WRITEUP:STAGE:BEGIN chat-id-or -->
