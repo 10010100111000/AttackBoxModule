@@ -2,7 +2,7 @@
 
 **Lab profile:** Linux / Hard  
 **Scope:** one Linux Docker target with a continuous Web-to-system progression  
-**Status:** the historical single-instance four-Flag player path, authorization controls, normal browser UI regression and restart-persistence checks passed in CI run 48174360253. This audit branch changes the four Challenge briefs and expands acceptance to four separate clean target instances; that revised acceptance is pending. No PR or main merge is part of this audit.
+**Status:** audit branch acceptance #338 (Run 49468063373) passed. The workflow validated release Flags and Challenge metadata, ran the desktop UI regression, then completed all four progressive Challenges on four separate clean target instances. Instance credential isolation and restart persistence also passed. No PR or main merge is part of this audit.
 
 ## Overview
 OverGraph is a fictional enterprise Graph Management environment with a public site, authenticated SPA, GraphQL workflows, administrator console, media processing, SSH account and localhost-only reporting service. It uses real services and browser behavior, not payload-matching mocks.
@@ -44,7 +44,7 @@ One target image backs four progressive Challenges. Each Challenge starts from t
 3. **Media Processing** — repeat onboarding and Operations Review, then retrieve the SSH account Flag; includes the first two Flags.
 4. **System Integrity** — repeat the complete public-to-SSH path, then retrieve the final system-level Flag; includes all four Flags.
 
-Challenge answers are synchronized with the versioned release Manifest by the Lab validation step. Historical single-instance acceptance: [Run 48174360253](https://github.com/10010100111000/AttackBoxModule/actions/runs/48174360253). Target image: 434,039,205 bytes; steady-state runtime: 423.2 MiB / 198 PIDs. The new audit acceptance must separately prove each Challenge from a fresh target.
+Challenge answers are synchronized with the versioned release Manifest by the Lab validation step. Historical single-instance acceptance: [Run 48174360253](https://github.com/10010100111000/AttackBoxModule/actions/runs/48174360253). Target image: 434,039,205 bytes; steady-state runtime: 423.2 MiB / 198 PIDs. The audit acceptance separately proved each Challenge from a fresh target.
 
 ## Acceptance
 The independent attacker in `tests/Dockerfile.attacker` and `tests/player_e2e.py` verifies release Flags using only player-facing HTTP and SSH. The audit workflow runs a separate normal desktop UI target, then starts four new targets for Account Registration, Operations Review, Media Processing and System Integrity. The player-path attacker receives no runtime administrator token; it must recover the required authorization through the player path. Only the separate desktop UI smoke receives a runtime token for ordinary management-route checks. Health checks do not substitute for player E2E. No PR or main merge until build, each independent player path, business checks, Flag consistency and regression all pass.
