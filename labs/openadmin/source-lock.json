@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "lab": "openadmin",
+  "machine": {
+    "platform": "Hack The Box",
+    "name": "OpenAdmin",
+    "os": "Linux",
+    "difficulty": "Easy",
+    "release_date": "2020-01-04",
+    "references": [
+      "https://hackindex.io/writeups/openadmin",
+      "https://snowscan.io/htb-writeup-openadmin/",
+      "https://moisestapia.github.io/htb-writeup-openadmin/",
+      "https://www.youtube.com/watch?v=fdD-JTlkd3k"
+    ],
+    "original_application_source": "OpenNetAdmin upstream source is public; the original private internal PHP application source was not found and is reconstructed from public writeups."
+  },
+  "runtime": {
+    "base_image": "ubuntu:18.04",
+    "status": "historical compatibility image; Ubuntu 18.04 is end-of-life and apt package versions are not fully pinned",
+    "services": [
+      "Apache HTTP on TCP/80",
+      "MySQL server",
+      "PHP 7.2",
+      "OpenSSH on TCP/22",
+      "loopback-only Apache internal vhost on 127.0.0.1:52846",
+      "loopback-only PHP-FPM on 127.0.0.1:9001"
+    ],
+    "exposed_player_entry": "http://<TARGET_IP>/ona/",
+    "no_hosts_mapping_required": true
+  },
+  "components": [
+    {
+      "name": "OpenNetAdmin",
+      "version": "18.1.1",
+      "source": "https://github.com/opennetadmin/ona/tree/v18.1.1",
+      "status": "authentic upstream tagged source",
+      "vulnerability": "Unauthenticated xajax ws_ping parameter command injection through shell_exec",
+      "evidence": "The Docker build downloads the v18.1.1 tag, checks VERSION, and verifies the upstream ws_ping implementation and shell_exec call."
+    },
+    {
+      "name": "xajax",
+      "version": "bundled with OpenNetAdmin 18.1.1",
+      "status": "upstream bundled library",
+      "evidence": "The real ONA xajax window_submit endpoint is used by the player acceptance."
+    },
+    {
+      "name": "Ubuntu",
+      "version": "18.04",
+      "status": "base image tag; package archive is used; digest not pinned"
+    },
+    {
+      "name": "PHP",
+      "version": "7.2",
+      "status": "Ubuntu package series; exact package revision not pinned"
+    },
+    {
+      "name": "MySQL Server",
+      "version": "Ubuntu 18.04 archive package",
+      "status": "exact package revision not pinned; real MySQL and ONA installer used"
+    },
+    {
+      "name": "OpenSSH",
+      "version": "Ubuntu 18.04 archive package",
+      "status": "exact package revision not pinned"
+    },
+    {
+      "name": "nano",
+      "version": "Ubuntu 18.04 archive package",
+      "status": "exact package revision not pinned; actual sudo nano binary is used"
+    }
+  ],
+  "attack_path": [
+    {
+      "stage": "ona_xajax_command_injection",
+      "identity": "www-data",
+      "mechanism": "Unauthenticated OpenNetAdmin 18.1.1 xajax window_submit reaches the genuine ws_ping() function and its shell_exec call.",
+      "evidence": "The independent HTTP attacker sends the original xajax request and verifies id reports uid=33(www-data)."
+    },
+    {
+      "stage": "database_credential_reuse",
+      "identity": "jimmy",
+      "mechanism": "Read the genuine ONA database_settings.inc.php and verify the configured database password authenticates to Jimmy's native SSH account.",
+      "evidence": "The attacker SSHes as jimmy using the value retrieved through the Web foothold."
+    },
+    {
+      "stage": "internal_php_application",
+      "identity": "jimmy then internalapp",
+      "mechanism": "SSH local forwarding exposes Apache at 127.0.0.1:52846. The reconstructed internal app checks a SHA-512 password hash and returns Joanna's encrypted RSA key to an authenticated session.",
+      "evidence": "The internal app source is explicitly a behavior-based reconstruction because the original source was not published."
+    },
+    {
+      "stage": "joanna_ssh",
+      "identity": "joanna",
+      "mechanism": "Crack the encrypted private key passphrase and authenticate to the real OpenSSH service as Joanna.",
+      "evidence": "The attacker verifies the SSH identity and reads the exact versioned User Flag."
+    },
+    {
+      "stage": "sudo_nano",
+      "identity": "root inside target container",
+      "mechanism": "Joanna is permitted to run /bin/nano /opt/priv without a password. Nano's native interactive command prompt executes a command as target-container UID 0.",
+      "evidence": "The test uses the real nano binary through a disposable Expect script and verifies root-owned proof and exact Root Flag."
+    }
+  ],
+  "reconstruction_boundaries": [
+    "OpenNetAdmin 18.1.1 and its vulnerable xajax implementation are authentic upstream code.",
+    "The original internal PHP application source was not found; index.php, main.php and logout.php are a minimal behavior-based reconstruction.",
+    "A dedicated PHP-FPM pool named internalapp and private session directory preserve the intended boundary: public www-data cannot read Joanna's private key, User Flag or internal PHP source.",
+    "The Docker target runs a single network namespace; the internal web application and PHP-FPM are bound to loopback only.",
+    "Root means target-container UID 0, not the GitHub Actions runner or hosting Worker host.",
+    "The target is not privileged and does not receive Docker socket, host mounts, host networking or NET_ADMIN."
+  ],
+  "flag_contract": {
+    "release": "0.1.0",
+    "manifest": "labs/openadmin/flags/releases/0.1.0.json",
+    "user": {
+      "path": "/home/joanna/user.txt",
+      "owner": "joanna:joanna",
+      "mode": "0600"
+    },
+    "root": {
+      "path": "/root/root.txt",
+      "owner": "root:root",
+      "mode": "0600"
+    },
+    "challenge_mapping": {
+      "challenges/openadmin/OpenAdmin.md": ["user", "root"],
+      "challenges/openadmin-ona-xajax-rce/ona-xajax-rce.md": ["user"],
+      "challenges/openadmin-nano-sudo/nano-sudo.md": ["root"]
+    }
+  },
+  "reproducibility_gaps": [
+    "Ubuntu base image is referenced by tag rather than immutable digest.",
+    "Ubuntu 18.04 package revisions for PHP, MySQL, OpenSSH, Apache and nano are not pinned to exact versions.",
+    "The original internal PHP application source was not public; reconstructed behavior is documented and must not be described as byte-identical to HTB."
+  ]
+}
