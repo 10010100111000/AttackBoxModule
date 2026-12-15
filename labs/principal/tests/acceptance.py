@@ -83,8 +83,8 @@ def forge_admin_token():
     encrypted = jwe.JWE(
         plaintext=inner.encode(),
         protected=json.dumps({"alg": "RSA-OAEP-256", "enc": "A256GCM"}),
+        recipient=public_key,
     )
-    encrypted.add_recipient(public_key)
     return encrypted.serialize(compact=True)
 
 
