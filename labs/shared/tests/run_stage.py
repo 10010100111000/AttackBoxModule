@@ -28,7 +28,9 @@ if STAGE == "user":
         result = original(key_path, remote, check=check, timeout=timeout)
         if remote == "cat /home/dan_smith/user.txt":
             assert result.stdout.strip() == attack.USER_PROBE, "User Flag did not match the immutable release"
-            print("PASS: exact User Flag retrieved through the independently replayed public-to-user path", flush=True)
+            root_denied = original(key_path, "test ! -r /root/root.txt", check=False)
+            assert root_denied.returncode == 0, "dan_smith unexpectedly has read access to the Root Flag"
+            print("PASS: exact User Flag retrieved; dan_smith cannot read the Root Flag", flush=True)
             raise StopAtStage()
         return result
     attack.dan_ssh = stop_after_user_flag
