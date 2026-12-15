@@ -4333,6 +4333,7 @@ function Get-PSGrantedAccess {
         Token = $Token
         SecurityDescriptor = $SecurityDescriptor
         GenericMapping = $GenericMapping
+        DesiredAccess = Get-NtAccessMask $DesiredAccess
         RemainingAccess = Get-NtAccessMask $DesiredAccess
         Privileges = @()
     }
@@ -4853,7 +4854,10 @@ PS> Get-NtGrantedAccess $sd
 
 ~~~
 function Get-DiscretionaryAccess {
-    param($Context)
+    param(
+        $Context,
+        [switch]$Restricted
+    )
 
     $token = $Context.Token
     $sd = $Context.SecurityDescriptor
@@ -5118,7 +5122,7 @@ LowBox 令牌的访问检查与受限令牌存在相似之处，但使用的是�
 
 `WIN://NOALLAPPPKG` 安全属性决定 LowBox 令牌如何匹配两个特殊的应用程序包 SID。属性不存在或值为 0 时，包 SID 检查可以匹配 `ALL APPLICATION PACKAGES`（S-1-15-2-1）和 `ALL RESTRICTED APPLICATION PACKAGES`（S-1-15-2-2）；属性存在且值为 1 时，系统不再让令牌匹配 `ALL APPLICATION PACKAGES`，而改为只考虑 `ALL RESTRICTED APPLICATION PACKAGES`。这正是 LPAC 与普通 AppContainer 在默认包 SID 授权范围上的关键区别。对于具体资源，仍需检查其 DACL、包 SID、能力 SID 和适用的其他访问控制条件。
 
-设置该令牌安全属性需要 `SeTcbPrivilege`。Windows 的进程创建接口提供相应选项，可在创建进程时将 `WIN://NOALLAPPPKG` 属性加入令牌；这不是普通应用通过修改自己的清单就能任意切换的开关。代码清单 7-22 展示了本书访问检查模型中允许 ACE 的 LowBox 处理方式，并标明了应将该处理逻辑加入代码清单 7-17 的位置。
+设置该令牌安全属性需要 `SeTcbPrivilege`。Windows 的进程创建接口提供相应选项，可在创建进程时将 `WIN://NOALLAPPPKG` 属性加入令牌；这不是普通应用通过修改自己的清单就能任意切换的开关。代码清单 7-22 展示了本书访问检查模型中允许 ACE 的 LowBox 处理方式，并标明了应将该处理逻辑加入代码清单 7-17 的位置。为使这些补丁片段能够与前面的函数衔接，需要在代码清单 7-2 的上下文中保存原始 `DesiredAccess`，并将 `Get-DiscretionaryAccess` 的参数扩展为 `$Context` 与可选的 `[switch]$Restricted`。后者用于区分普通身份检查和 Restricting SID 检查；前者用于初始化独立的 AppContainer 剩余访问掩码。
 
 
 
@@ -5146,7 +5150,14 @@ if (!$token.AppContainer) {
 }
 
 ## Add at end of ACE loop.
-❺ $effective_access = $access -bor $ac_access
+$effective_access = $access -bor $ac_access
+
+## Replace the ACE-loop completion test and final assignment.
+if (!$continue_check -or (Test-NtAccessMask $effective_access -Empty)) {
+    break
+}
+...
+$Context.RemainingAccess = $effective_access
 ```
 
 
@@ -5154,7 +5165,7 @@ if (!$token.AppContainer) {
 
 第一个测试验证SID是否在令牌的组列表中。如果在组列表中找到该SID，则从剩余的访问检查中移除该掩码❶。如果组测试失败，我们检查它是否为包或能力SID。我们必须确保不会在受限SID模式下进行检查❷，因为该模式不定义lowbox检查。
 
-我们对能力SID的检查包括包SID和*ALL APPLICATION PACKAGES* SID❸。如果找到匹配项，我们从剩余的访问中移除该掩码❹。然而，我们需要为普通SID和AppContainer SID维护单独的剩余访问值。这里的代码是为了说明 DACL 中两类主体如何共同约束访问的教学模型；它不涵盖所有 Windows AppContainer 资源访问路径。尤其是网络访问等能力还会由相应的系统隔离组件执行专门检查，不能仅凭某个 Capability SID 出现在令牌中，就推断应用可以访问任意网络端点或设备。因此，我们创建两个变量：`$access`和`$ac_access`。我们将`$ac_access`变量初始化为原始DesiredAccess的值，而不是当前剩余的访问值，因为除非SID同时匹配允许的包或能力SID ACE，否则我们不会授予所有者权限（如WriteDac）。我们还修改了循环的退出条件，以同时考虑两个剩余访问值❺；两者都必须为空才能退出。
+我们对能力SID的检查包括包SID和*ALL APPLICATION PACKAGES* SID❸。如果找到匹配项，我们从剩余的访问中移除该掩码❹。然而，我们需要为普通SID和AppContainer SID维护单独的剩余访问值。这里的代码是为了说明 DACL 中两类主体如何共同约束访问的教学模型；它不涵盖所有 Windows AppContainer 资源访问路径。尤其是网络访问等能力还会由相应的系统隔离组件执行专门检查，不能仅凭某个 Capability SID 出现在令牌中，就推断应用可以访问任意网络端点或设备。因此，我们创建两个变量：`$access` 和 `$ac_access`。`$access` 追踪普通用户/组或限制 SID 的剩余请求；`$ac_access` 则初始化为上下文中保存的原始 `DesiredAccess`，仅在令牌属于 AppContainer 时参与计算。这样做是为了避免仅凭普通令牌的所有者隐含权限（例如 `WriteDac`）就让 AppContainer 获得访问；AppContainer 仍需由包 SID 或能力 SID 的适用允许 ACE 满足相应权限。每次处理 ACE 后，都应计算 `$effective_access = $access -bor $ac_access`，并以它作为本轮的剩余访问结果。循环的提前结束条件也必须检查 `$effective_access` 是否为空，而不能只检查 `$access`❺；函数最后应将 `$effective_access` 写回 `$Context.RemainingAccess`。
 
 接下来，我们将添加一些额外的检查，以更好地将AppContainer进程与现有的低完整性级别沙箱（如Internet Explorer的保护模式）隔离。我们实施的第一个更改影响强制访问检查。如果对lowbox令牌的检查失败，我们再次检查安全描述符的完整性级别。如果完整性级别低于或等于Medium，我们假定检查成功。尽管lowbox令牌具有Low完整性级别（如第4章所示），这通常会阻止对资源的写入访问，但此行为允许更特权的应用程序授予lowbox令牌对资源的访问权限，同时阻止低完整性级别沙箱。
 
