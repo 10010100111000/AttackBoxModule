@@ -215,9 +215,13 @@ jobs:
             export CRUSHFTP_CI_USERNAME="soulmate_${stage}_$(openssl rand -hex 4)"
             export CRUSHFTP_CI_PASSWORD="FTP-$(openssl rand -hex 20)"
             .venv/bin/python labs/soulmate/tests/crushftp-player.py
-            if [ "$stage" = user ] || [ "$stage" = root ]; then
-              export CI_TEST_USERNAME="soulmate_${stage}_$(openssl rand -hex 4)"
+            if [ "$stage" = user ]; then
+              export CI_TEST_USERNAME="soulmate_user_ci"
               export CI_TEST_PASSWORD="CI-$(openssl rand -hex 20)"
+              .venv/bin/python labs/soulmate/tests/acceptance.py
+            elif [ "$stage" = root ]; then
+              # Keep the deterministic CI_TEST_USERNAME/PASSWORD from GITHUB_ENV;
+              # the post-restart persistence check verifies this exact account.
               .venv/bin/python labs/soulmate/tests/acceptance.py
             fi
           done
