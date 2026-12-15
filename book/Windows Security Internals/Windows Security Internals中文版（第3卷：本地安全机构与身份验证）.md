@@ -5729,6 +5729,8 @@ Windows 构造访问令牌时还需考虑本地组、登录 SID、登录类型�
 
 参考：[RFC 4120](https://www.rfc-editor.org/rfc/rfc4120.html)、[MS-KILE](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/)、[MS-PAC 概述](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/54d570b1-fc54-4c54-8218-f770440ec334)、[Windows Kerberos 概述](https://learn.microsoft.com/en-us/windows-server/security/kerberos/kerberos-authentication-overview)。
 
+**与 Active Directory 教材的分工**：本章从 Windows 身份验证实现角度解释 Kerberos 凭据如何进入登录会话、SSPI 如何处理网络认证，以及 PAC 如何参与 Windows 安全上下文建立。若重点是 AD DS 中 PAC 的目录数据来源、PAC 缓冲区语义、签名规则、跨域 SID Filtering、资源域组扩展和 KDC 委派策略，请参见《Active Directory》第 2 卷《DNS、域控与安全协议》第 10 章。两处内容互为补充：AD 卷解释域协议与目录行为，本卷解释 Windows 如何消费这些凭据和授权数据。
+
 ### 在 PowerShell 中执行 Kerberos 身份验证
 
 我们能从 PowerShell 中观察到多少网络服务身份验证过程？让我们来一探究竟。首先，我们获取凭据句柄，如 代码清单 14-2 所示。
