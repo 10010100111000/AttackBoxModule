@@ -17,11 +17,7 @@ Guardian University 的学生门户提供课程、作业、成绩和站内通信
 
 请使用提供的普通账户探索校园门户及相关校内服务，并完成下列任务。
 
-**访问方式：** HTTP/80 与 SSH/22。将以下主机名解析到靶机 IP：
-
-- `guardian.trytopwn.test`
-- `portal.guardian.trytopwn.test`
-- `gitea.guardian.trytopwn.test`
+**初始入口：** HTTP/80。先将 `guardian.trytopwn.test` 解析到靶机 IP，并从公开门户开始。后续站点应根据页面链接、业务线索和服务枚举自行发现，再按需将发现的主机名映射到同一靶机 IP。SSH/22 在取得有效系统凭据后使用。
 
 ~~~quiz
 title: University Record 01
