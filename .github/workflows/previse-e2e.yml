@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - lab/htb-previse
+      - audit/main-labs-challenge-quality-20261214
     paths:
       - "labs/previse/**"
       - "challenges/previse-web/**"
