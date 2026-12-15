@@ -98,7 +98,7 @@ Measured image size: **192,968,109 bytes**. Memory after restart: **168.3 MiB**;
 
 The main publication workflow successfully built and pushed both tags. Its separate startup/health step is skipped by that workflow; the PR acceptance CI above independently passed startup, health, restart, and all target-specific stage checks.
 
-**Verification boundary:** each important stage has a dedicated passing CI check, but CI does not yet execute one uninterrupted player session that extracts the SSH credential through Web RCE and then continues through SSH to Root. The SSH test uses the known lab credential, and the tcpdump helper test verifies UID 0 and Root Flag readability. Do not describe these independent checks as a full-chain E2E run.
+**Historical verification boundary:** the original main-branch CI #47365660283 passed the Web, SSH and tcpdump helper checks independently; it did not execute one uninterrupted player session. The audit branch now adds `full_chain_e2e.py` to reproduce the complete player path from public HTTP: genuine Struts upload → Tomcat execution → live Tomcat credential discovery → SSH `james` → User Flag → sudo tcpdump post-rotation helper → Root Flag. The same workflow then restarts the target and verifies recovery. This new full-chain and restart acceptance is pending on the current audit branch; until it passes, do not treat the historical component checks as full-chain acceptance.
 
 ## Reproduction constraints and differences
 
