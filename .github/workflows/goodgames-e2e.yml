@@ -92,7 +92,7 @@ jobs:
           assert "管理员账户页面" in writeup_text and "管理入口链接" in writeup_text
           assert "vhosts.txt" not in writeup_text and "ffuf" not in writeup_text
           assert 'BASE_URL="http://$TARGET_IP:$TARGET_PORT"' in writeup_text
-          assert "无需为公开站点配置 hosts" in writeup_text
+          assert "不需要为公开站点配置 hosts" in writeup_text
 
           print("::add-mask::" + flag)
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
