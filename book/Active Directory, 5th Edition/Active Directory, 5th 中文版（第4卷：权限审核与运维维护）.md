@@ -1024,29 +1024,57 @@ AD DS 允许通过配置命名上下文中的 `CN=Directory Service,CN=Windows N
 
 参考：[Microsoft Learn：Appendix C - Protected Accounts and Groups in Active Directory](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/appendix-c--protected-accounts-and-groups-in-active-directory)、[MS-ADTS：AdminSDHolder](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/dd3d29f3-8e1e-4e8c-a210-9eaef3abd628)、[MS-ADTS：Configurable State / dwAdminSDExMask](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/50097362-ede5-40fa-973e-8d65e782e384)、[MS-ADTS：runProtectAdminGroupsTask](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f9dbd527-5594-4d27-be4b-ec16d23136e6)。
 
-### 16.8. 动态访问控制
+### 16.8 动态访问控制（Dynamic Access Control，DAC）
 
-Windows Server 2012 中最炙手可热的新功能之一便是动态访问控制( Dynamic Access Control ,DAC )。DAC 试图解决一个长期困扰 Windows 管理员的难题——管理文件系统访问控制列表和不断变化的组成员资格。NTFS ACL 结构面临的挑战之一是无法构建复合表达式。也就是说,你不能为同时属于财务用户组和经理组的用户授予对文件或文件夹的读取权限。为满足这一需求,你必须创建一个新组——比如财务经理组——并为该组授予读取权限。随着时间推移,类似这样的常见情景所产生的排列组合会导致 Active Directory 中组的数量激增、令牌膨胀问题,以及使所有这些组保持最新的 IT 管理挑战。
+传统 Windows 文件访问控制主要依赖用户和组的 SID。假设财务部门的一份文件只能由“财务部员工”中的“经理”读取，传统做法通常需要创建一个“财务经理”组，再把符合条件的用户加入该组。若组织还要区分地区、雇佣类型、数据级别和设备归属，权限组合会越来越多，组成员关系也需要持续维护。
 
-DAC 旨在通过为文件系统引入基于表达式的 ACL 结构来解决上述两个问题,该结构同时基于组成员资格和 AD 中用户对象的属性。这些属性以声明( Claim )的形式表示,并在用户通过 Windows Server 2012 域控制器( Domain Controller ,DC )进行身份验证时添加到用户的安全令牌中。
+动态访问控制（DAC）为文件服务器增加了基于声明和资源属性的授权方式。它并不是取代 NTFS DACL，而是在原有访问检查基础上增加一套可集中管理的条件规则。授权条件可以同时引用：
 
-> **注意**：如果用户由运行 Windows Server 2012 之前版本 Windows 的域控制器( Domain Controller ,DC)进行身份验证，则 Windows Server 2012 文件服务器可以联系该文件服务器所在站点( Site )中的 Windows Server 2012 DC，并获取包含声明数据( Claims Data )的访问令牌( Access Token )。
->
-> **与 Kerberos PAC 的关系**：这里所说的“获取包含声明的访问令牌”，是指文件服务器通过 S4U2Self 向用户账户域的 Windows Server 2012 或更高版本 DC 请求代表该用户、面向服务自身的服务票据，从票据携带的 PAC 中取得声明数据，再由文件服务器的 Windows 安全组件建立相应的本机安全上下文和访问令牌。不要理解为 DC 将一个已经构建好的 Windows Access Token 作为 Kerberos 票据字段直接发送给文件服务器。服务票据、PAC 与访问令牌是三个不同层次的对象。参见 [Microsoft：Microsoft network server - Attempt S4U2Self to obtain claim information](https://learn.microsoft.com/en-us/windows-server/security/threat-protection/security-policy-settings/microsoft-network-server-attempt-s4u2self-to-obtain-claim-information)、[MS-SFU：S4U2Self](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/02636893-7a1f-4357-af9a-b672e3e3de13)。
+- **用户声明（User Claims）**：描述用户的属性，例如部门、员工类型、工作地点或安全级别。
+- **设备声明（Device Claims）**：描述发起访问的计算机，例如设备是否属于受管理的公司设备。
+- **资源属性（Resource Properties）**：描述文件或文件夹，例如数据类别、机密级别或是否包含个人身份信息。
+- **组成员关系**：继续使用用户或设备所属安全组作为授权条件。
 
-除了用户的属性之外，Windows 8 工作站还可以通过一项称为 *复合标识*( Compound Identity )的功能参与动态访问控制( Dynamic Access Control ,DAC)。复合标识使来自用户工作站的声明可以包含在用户的令牌中，从而也包含在资源上的访问控制表达式( Access Control Expression )中。例如，借助此功能，你可以强制要求用户从公司计算机访问文件夹。
+这些信息可以组合成布尔表达式。例如，允许访问某份财务文件的条件可以是：
 
-最后，文件和文件夹的属性可以包含在访问和审核表达式( Auditing Expression )中。这些属性可以来自手动最终用户分类，也可以来自 Windows Server 中的文件分类基础结构( File Classification Infrastructure ,FCI )功能。
+`用户属于 Finance 组 AND 用户类型为 FullTime AND 设备属于受管理设备`
 
-如你所见，DAC 是一项广泛的功能，成功部署需要整个组织内 IT 部门内外的资源共同参与。我们将在此讨论此功能的 Active Directory 配置组件，以及用于验证配置步骤的快速演练。关于如何最好地部署 DAC 以及各种文件服务器特定功能的讨论，我们将留给更有资格讨论这些主题的其他出版物。
+若文件本身还标记为高敏感级别，规则也可以把资源属性纳入条件。这样，管理员不必为每一种属性组合都创建一个新组。
 
-#### 为动态访问控制( Dynamic Access Control ,DAC)配置 Active Directory
+**声明不是普通的 AD 属性副本**
 
-部署 DAC 有几种不同的范式，这使得相关讨论更加复杂。只需组成员身份，无需任何额外配置，即可利用复合访问控制列表( Access Control List ,ACL)功能。但是，如果你希望开始基于用户（或其设备）的属性构造 ACL，则需要在 Active Directory 中配置*声明类型( claim types )*以及一些组策略( Group Policy )设置。
+声明（Claim）是由 Windows 身份验证和授权机制携带的属性-值信息。AD 中的用户属性可以作为声明来源，但并不是所有 AD 属性都会自动进入用户令牌。管理员需要创建声明类型，指定从哪个目录属性取值，并通过域控制器的 KDC、Kerberos PAC 和 Windows 安全组件将适用的声明传递到资源服务器。
 
-最后，你可以发布文件系统访问策略，这些策略根据文件自身的属性，动态地将 ACL 应用或模拟到文件系统数据。这些策略称为*中央访问策略( central access policies )*。中央访问策略由一系列*中央访问规则( central access rules )*组成，这些规则用于控制将应用于匹配文件和文件夹的 ACL。可在文件和文件夹上设置的属性通过*资源属性( resource properties )*发布。
+对于用户声明，文件服务器在处理 Kerberos 身份时，会使用票据及其 PAC 中的授权数据建立本机安全上下文。设备声明则依赖复合身份验证（Compound Authentication）：用户身份与客户端设备身份共同参与服务票据和资源访问检查。服务票据、PAC、声明和 Windows Access Token 属于不同层次，不能将它们视为同一个对象。
 
-幸运的是，Microsoft 提供了一个图形用户界面( Graphical User Interface ,GUI)，用于配置大多数 DAC 功能集。如果你尚未浏览过 Active Directory 管理中心( Active Directory Administrative Center ,ADAC)中的动态访问控制节点，请花几分钟时间了解一下。我们刚才讨论的每个组件都可在动态访问控制节点下配置。唯一必须仅通过 Windows PowerShell 配置的组件是声明转换功能，当你需要跨林信任( forest trust )传递声明时会用到该功能。
+如果用户由较旧版本 DC 验证，而文件服务器需要用户声明，文件服务器可以按照相应策略向支持声明的 KDC 请求用户信息。相关机制涉及 S4U2Self 和 PAC 声明数据；这不是 DC 把已经构造好的 Windows Access Token 直接发送给文件服务器。参见 [Microsoft：Microsoft network server - Attempt S4U2Self to obtain claim information](https://learn.microsoft.com/en-us/windows-server/security/threat-protection/security-policy-settings/microsoft-network-server-attempt-s4u2self-to-obtain-claim-information) 和 [MS-SFU：S4U2Self](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/02636893-7a1f-4357-af9a-b672e3e3de13)。
+
+设备声明还可以通过复合身份验证参与资源访问判断。例如，组织可以要求访问敏感文件的用户必须从受管理的公司计算机发起连接。此时，授权条件不只检查用户是谁，还会检查请求来自哪台设备。
+
+文件和文件夹本身也可以具有资源属性。这些属性可由管理员手动分类，也可以由文件分类基础结构（File Classification Infrastructure，FCI）等机制根据文件内容或位置进行分类。DAC 因而把用户、设备和资源三个维度放进同一套授权模型。
+
+**DAC 的几个组成部分**
+
+| 组件 | 解决的问题 | 主要配置位置 |
+| --- | --- | --- |
+| 声明类型（Claim Type） | 哪个用户或设备属性可以作为授权条件？ | ADAC 的 Dynamic Access Control |
+| 资源属性（Resource Property） | 文件或文件夹具有哪些分类信息？ | ADAC 的 Resource Properties |
+| 中央访问规则（Central Access Rule） | 什么用户、设备和资源条件满足时，允许或拒绝访问？ | ADAC 的 Central Access Rules |
+| 中央访问策略（Central Access Policy） | 哪些中央访问规则作为一组策略发布？ | ADAC 的 Central Access Policies |
+| 组策略部署 | 哪些文件服务器可以使用这些中央访问策略？ | GPMC / GPO |
+| 文件夹应用 | 哪个文件夹树实际应用哪项中央访问策略？ | 文件服务器的高级安全设置 |
+
+需要注意，创建中央访问策略并不意味着它会自动作用于文件服务器上的所有文件。策略需要先发布到文件服务器，再明确应用到目标文件夹；资源属性也必须写入文件或文件夹，规则的条件才能匹配。
+
+DAC 的部署横跨 AD、Kerberos、组策略和文件服务器。本文重点解释 AD 侧的声明与策略对象，以及它们如何与文件服务器授权衔接；文件服务器的完整分类和存储治理方案不在本节展开。
+
+#### 为动态访问控制配置 Active Directory
+
+DAC 可以从较简单的组条件开始使用，不必一开始就配置用户声明或资源分类。例如，Windows Server 2012 文件服务器支持在访问控制表达式中组合组成员关系，用 AND、OR 等逻辑判断用户是否属于指定的多个组。
+
+当授权条件需要引用用户或设备属性时，就需要在 AD 中配置声明类型，并通过组策略启用 KDC 对声明和复合身份验证的支持。若还要依据文件自身属性授权，则需要定义资源属性、中央访问规则和中央访问策略，并将策略发布到文件服务器。
+
+ADAC 的 Dynamic Access Control 节点集中管理声明类型、资源属性、中央访问规则和中央访问策略。跨林信任场景中的声明转换则需要额外配置信任属性和声明转换策略，不能只靠创建声明类型完成。
 
 ##### 配置声明类型( Claim Type )
 
