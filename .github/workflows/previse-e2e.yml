@@ -103,13 +103,47 @@ jobs:
           docker exec previse-e2e mysql --version
           docker exec previse-e2e sh -lc '/usr/sbin/sshd -V 2>&1 || true'
 
-      - name: Independent non-root player path
+      - name: Independent Web, User and Root Challenges on separate clean targets
+        shell: bash
         run: |
-          docker run --rm --network host \
-            -v "$GITHUB_WORKSPACE:/workspace" \
-            -w /workspace \
-            kalilinux/kali-last-release \
-            bash -lc 'apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y python3 python3-requests python3-paramiko john util-linux && runuser -u nobody -- python3 labs/previse/tests/player_e2e.py'
+          set -euo pipefail
+          cleanup_attacker() { docker rm -f previse-attacker >/dev/null 2>&1 || true; }
+          trap cleanup_attacker EXIT
+          docker run -d --name previse-attacker --network host \
+            -v "$GITHUB_WORKSPACE:/workspace" -w /workspace \
+            kalilinux/kali-last-release sleep infinity
+          docker exec previse-attacker bash -lc \
+            'apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y python3 python3-requests python3-paramiko john util-linux'
+
+          wait_target() {
+            for attempt in $(seq 1 60); do
+              status="$(docker inspect --format='{{.State.Health.Status}}' previse-e2e)"
+              if [ "$status" = healthy ]; then return 0; fi
+              if [ "$status" = unhealthy ]; then docker logs previse-e2e; return 1; fi
+              sleep 3
+            done
+            docker logs previse-e2e
+            return 1
+          }
+          start_fresh_target() {
+            docker rm -f previse-e2e >/dev/null 2>&1 || true
+            docker run -d --name previse-e2e -p 18080:80 -p 12222:22 trytopwn/previse:e2e
+            wait_target
+          }
+          run_mode() {
+            local mode="$1"
+            echo "=== Previse independent Challenge mode: $mode ==="
+            docker exec previse-attacker bash -lc \
+              "runuser -u nobody -- env PREVISE_MODE=$mode python3 labs/previse/tests/player_e2e.py"
+          }
+
+          # The initial target was started and health-checked by the preceding steps.
+          run_mode web
+          start_fresh_target
+          run_mode user
+          start_fresh_target
+          run_mode root
+          echo "PASS: Web, User and Root Challenges each completed from a separate clean target."
 
       - name: Desktop browser business-flow smoke
         run: |
