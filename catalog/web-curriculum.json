@@ -1743,21 +1743,21 @@
         "ssti.object-access"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46011059390",
-      "note": "真实 Flask/SQLite 登录 SQLi 抽取管理员 MD5、弱口令恢复并复用至内部管理站点；存储型 Jinja2 SSTI 以 augustus 身份执行命令并读取精确随机 Web Flag。PR 与 main 独立攻击端 E2E、目录一致性和镜像构建均通过。Web-only 单 Flag。",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49436423870",
+      "note": "独立非 root attacker E2E #53 通过：真实 Flask/SQLite 登录 SQLi 抽取管理员身份与 MD5、离线弱口令恢复、从管理员账户页面读取内部管理站点链接（不再用预设 Host 字典猜测）、复用凭据登录、存储型 Jinja2 SSTI 以 augustus 身份执行命令并读取与 Manifest 一致的 Web Flag。普通会员注册/登录/注销、重复邮箱拒绝、联系表单持久化也通过。TryToPwn 有意不实现原 HTB 的 Docker 容器逃逸；此 Lab 仅交付 Web Flag，不设置 Root Flag。",
       "variant_profile": {
         "technology": "Flask, SQLite, Jinja2, Game Warrior frontend and Volt admin UI",
         "initial_discovery": "Public gaming portal login and separate internal administration host",
         "key_constraint_or_mechanism": "SQLi leaks weak MD5 hash; reused credential opens internal host; stored username is evaluated with render_template_string",
         "attack_path": "Login SQLi -> hash extraction -> offline password recovery -> internal admin login -> stored Jinja2 SSTI -> Web Flag",
         "incremental_learning_value": "Combines authentication SQLi with a distinct stored server-side template sink and keeps the final scope at the unprivileged Web account",
-        "confidence": "repository_implementation_reviewed_e2e_pending"
+        "confidence": "independent_nonroot_player_e2e_passed_admin_link_discovery_verified"
       },
       "skill_mapping_stage": "real_sqlite_login_sqli_hash_recovery_stored_jinja2_rce_e2e_verified",
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/goodgames-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46011059390",
-      "e2e_ci_commit": "15f616bfbb1c1b0a4d76e99cb207c59797469095"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49436423870",
+      "e2e_ci_commit": "d054238d8ac1a6478d08c1a6d390ec3b2f46fc2b"
     },
     {
       "id": "guardian",
