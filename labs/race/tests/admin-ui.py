@@ -323,7 +323,17 @@ def main():
                 return checkbox
 
             twig_checkbox = process_twig_checkbox()
-            twig_checkbox.check()
+            # Grav Admin styles this checkbox with a hidden native input and
+            # a visible associated label. Click the real label so the browser
+            # dispatches the normal input/change events without requiring the
+            # hidden input itself to pass Playwright's visibility check.
+            twig_checkbox.evaluate(
+                """el => {
+                    const label = el.labels && el.labels.length ? el.labels[0] : null;
+                    if (label) label.click();
+                    else el.click();
+                }"""
+            )
             assert twig_checkbox.is_checked(), "Grav Admin Twig option could not be selected"
             set_editor_value(page, TWIG_CONTENT)
             save_page(page, TWIG_CONTENT)
