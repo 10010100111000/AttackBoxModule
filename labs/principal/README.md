@@ -19,7 +19,7 @@
 
 The target preserves the observed attack boundaries:
 
-- Real `org.pac4j:pac4j-jwt:6.0.3` `JwtAuthenticator` accepts a JWE whose decrypted payload is an unsigned compact PlainJWT (`alg: none`), encrypted with the public RSA JWK using RSA-OAEP-256/A128GCM. This matches the original HTB exploit and the CVE-2026-29000 advisory PoC; it is not a raw JSON object directly encrypted as JWE plaintext.
+- Real `org.pac4j:pac4j-jwt:6.0.3` `JwtAuthenticator` accepts a JWE whose decrypted payload is an unsigned compact PlainJWT (`alg: none`), encrypted with the public RSA JWK using RSA-OAEP-256/A128GCM, `cty: JWT`, and `kid: enc-key-1`. This matches the corrected HTB Principal exploit path; it is not a raw JSON object directly encrypted as JWE plaintext.
 - The administrator settings API exposes the deployment credential and SSH CA path; the same credential is the password for the real `svc-deploy` Linux account.
 - `svc-deploy` is a member of `deployers`, which can read the real SSH CA private key and sshd policy.
 - OpenSSH trusts certificates signed by that CA. Root permits certificate authentication while password login is prohibited; no explicit `AuthorizedPrincipalsFile` allowlist is configured.
