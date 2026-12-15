@@ -8,24 +8,12 @@
 
 ## 1. 侦察公开站点
 
-先扫描目标的 TCP 服务：
-
-~~~bash
-$ nmap -sC -sV -p- <TARGET_IP>
-~~~
-
-根据扫描结果确认 HTTP 服务端口。当前 Lab 容器内的 Flask 服务监听 TCP/5000。设置目标变量并将公开站点映射到本机 hosts：
+公开门户提供的入口是 HTTP/5000。Web Challenge 已直接给出 IP 和端口，不需要先进行端口侦察，也不需要为公开站点配置 hosts：
 
 ~~~bash
 $ TARGET_IP=<TARGET_IP>
 $ TARGET_PORT=5000
-$ printf '%s goodgames.trytopwn.test\n' "$TARGET_IP" | sudo tee -a /etc/hosts
-~~~
-
-访问公开门户：
-
-~~~bash
-$ BASE_URL="http://goodgames.trytopwn.test:$TARGET_PORT"
+$ BASE_URL="http://$TARGET_IP:$TARGET_PORT"
 $ curl -i "$BASE_URL/"
 ~~~
 
@@ -87,39 +75,25 @@ $ hashcat -m 0 admin.hash /usr/share/wordlists/rockyou.txt
 
 这里的口令恢复发生在本地离线环境，不需要对在线登录表单进行大量密码尝试。当前 Lab 将这组管理员凭据复用于独立的管理站点。
 
-## 4. 发现内部管理虚拟主机
+## 4. 从管理员账户页面发现内部管理站点
 
-现在需要确认同一目标 IP 是否根据 HTTP Host 请求头提供不同站点。对公开域名进行虚拟主机枚举，将目标 IP 作为连接地址，并改变请求中的 Host 值。
+不要在这里先猜测子域名或把虚拟主机字典枚举当作必经步骤。管理员账户页面已经提供了下一步入口。
 
-例如，准备一个常见的管理主机名候选列表：
+查看 SQLi 恢复的管理员账户页面及其 HTML 源码，找到右上角管理入口链接。链接指向：
 
-~~~bash
-$ cat > vhosts.txt <<'EOF'
-www
-admin
-internal
-internal-admin
-internal-administration
-management
-EOF
+~~~text
+http://internal-administration.goodgames.trytopwn.test/login
 ~~~
 
-使用 ffuf 检查不同 Host 值下的登录页面响应：
-
-~~~bash
-$ ffuf -w vhosts.txt \
-  -u "http://$TARGET_IP:$TARGET_PORT/login" \
-  -H "Host: FUZZ.goodgames.trytopwn.test" \
-  -mc 200
-~~~
-
-与公开站点的登录路由不同，内部管理主机返回 Volt 管理界面的登录页。确认主机名后，将它加入本机 hosts：
+这才是内部管理站点主机名的来源。将它映射到同一靶机 IP：
 
 ~~~bash
 $ printf '%s internal-administration.goodgames.trytopwn.test\n' "$TARGET_IP" | sudo tee -a /etc/hosts
 $ ADMIN_URL="http://internal-administration.goodgames.trytopwn.test:$TARGET_PORT"
 $ curl -i "$ADMIN_URL/login"
 ~~~
+
+如果使用 Burp 或 curl，也可以在请求中直接设置对应的 HTTP `Host` 头，不必修改 hosts。内部站点返回 Volt 管理界面的登录页。
 
 ## 5. 使用恢复的凭据登录管理站点
 
