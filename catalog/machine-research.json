@@ -5640,12 +5640,12 @@
         "difficulty": "Medium",
         "release_date": "20 Aug 2022",
         "status": "existing_lab",
-        "existing_lab_id": null,
+        "existing_lab_id": "health",
         "priority": null,
         "queue_order": null,
         "product_fit": null,
         "implementation_risk": null,
-        "selection_note": null,
+        "selection_note": "Existing Lab merged into main via PR #198. Original three-Flag player chain and main GHCR publication passed. Latest desktop Chromium + normal-business + full Web-to-Root revalidation #47684062468 passed. Audit branch now corrects the Root Challenge to start independently from the initial HTTP entry, adds the health.test mapping to the Web Challenge, adds stage-specific Hints to all three Challenge Quiz blocks, and corrects Root terminology. Composer reproducibility remains a separate engineering gap: Dockerfile runs composer update without a committed composer.lock.",
         "tags": [
           "feroxbuster",
           "laravel",
@@ -5664,7 +5664,7 @@
           "chatgpt"
         ],
         "writeup_url": "https://0xdf.gitlab.io/2023/01/07/htb-health.html",
-        "note": "PR #198 已合并 main。完整 Webhook SSRF → Gogs SQLi → SSH User → Root cron / SSH Root E2E #47169948767 通过；GHCR 发布已完成。",
+        "note": "PR #198 已合并 main；三 Flag 完整玩家链和 GHCR 发布通过。最新桌面 Chromium、正常业务与完整 Web-to-Root 复验 #47684062468 通过。审查分支正在修正 Challenge 独立起步、HTTP 入口映射、Quiz Hint 与 Root 术语。Dockerfile 仍在构建时执行 composer update，未提交 composer.lock，依赖解析存在非确定性。",
         "merge_status": "merged_main_full_chain_e2e_passed_ghcr_published"
       },
       {
