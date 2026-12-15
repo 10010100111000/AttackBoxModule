@@ -1263,6 +1263,10 @@ DAC 的用户声明和设备声明通过 Kerberos 身份验证链路到达文件
 
 参考：[Microsoft Learn：Dynamic Access Control Overview](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/dynamic-access-control-overview)、[Kerberos Policy CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-kerberos)、[ADMX_Kerberos Policy CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-kerberos)、[Microsoft：Compound authentication and AD DS claims](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/operations/ad-fs-compound-authentication-and-ad-ds-claims)。
 
+![DAC 用户声明与设备复合身份验证流程](./image/diagrams/dac-compound-authentication-flow.svg)
+
+*流程图说明：用户声明由 KDC 按域策略提供；设备身份通过复合身份验证与用户身份共同进入资源服务器的安全上下文。文件服务器随后结合资源属性、NTFS DACL 和中央访问策略作出访问决定。*
+
 #### 在文件服务器上使用动态访问控制
 
 虽然我们已经探讨了如何通过中央访问策略应用访问控制列表，但也可以直接开始使用声明以及动态访问控制带来的新 ACL 功能，而不必经过中央访问策略流程。
