@@ -1,71 +1,68 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="560" viewBox="0 0 1600 560" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="610" viewBox="0 0 1700 610" role="img" aria-labelledby="title desc">
   <title id="title">RODC 密码复制策略与实际缓存过程</title>
-  <desc id="desc">先评估账户在目标 RODC 上的有效密码复制策略，拒绝规则优先。拒绝时不允许新缓存，未缓存账户需要联系可写域控制器；允许时仍需实际触发密码复制或管理员预填充，成功后秘密才存在本地。已缓存秘密不会因加入拒绝列表而自动删除。</desc>
+  <desc id="desc">先评估账户在目标 RODC 上的有效密码复制策略，拒绝规则优先。拒绝策略阻止新缓存，但不会自动删除既有缓存；已有秘密仍需单独清除。允许策略也不代表秘密已经缓存，首次缓存需要身份验证触发复制或管理员预填充。</desc>
   <defs>
     <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#53697d"/></marker>
-    <marker id="warn" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#a85a4a"/></marker>
     <style>
       text{font-family:system-ui,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#203247}
-      .title{font-size:25px;font-weight:700}
-      .head{font-size:17px;font-weight:700}
-      .body{font-size:14px}
-      .small{font-size:12px;fill:#536579}
-      .node{stroke:#aebfce;stroke-width:1.5}
-      .line{fill:none;stroke:#53697d;stroke-width:2.2;marker-end:url(#arrow)}
-      .risk{fill:none;stroke:#a85a4a;stroke-width:2.2;marker-end:url(#warn)}
+      .title{font-size:25px;font-weight:700}.head{font-size:17px;font-weight:700}.body{font-size:14px}.small{font-size:12px;fill:#536579}
+      .node{stroke:#aebfce;stroke-width:1.5}.line{fill:none;stroke:#53697d;stroke-width:2.2;marker-end:url(#arrow)}
     </style>
   </defs>
-  <rect x="1" y="1" width="1598" height="558" rx="14" fill="#fff" stroke="#dce4ec"/>
-  <text x="800" y="42" text-anchor="middle" class="title">RODC：密码复制策略决定“能不能缓存”，不代表“已经缓存”</text>
+  <rect x="1" y="1" width="1698" height="608" rx="14" fill="#fff" stroke="#dce4ec"/>
+  <text x="850" y="42" text-anchor="middle" class="title">RODC：PRP 决定能否缓存，缓存状态决定能否本地使用</text>
 
-  <rect x="35" y="190" width="205" height="112" rx="10" fill="#eaf2fb" class="node"/>
-  <text x="137" y="224" text-anchor="middle" class="head">账户请求登录</text>
-  <text x="137" y="253" text-anchor="middle" class="body">用户 / 计算机 / 服务账户</text>
-  <text x="137" y="279" text-anchor="middle" class="small">请求由某台 RODC 处理</text>
+  <rect x="35" y="230" width="205" height="112" rx="10" fill="#eaf2fb" class="node"/>
+  <text x="137" y="264" text-anchor="middle" class="head">账户请求登录</text>
+  <text x="137" y="293" text-anchor="middle" class="body">用户 / 计算机 / 服务账户</text>
+  <text x="137" y="319" text-anchor="middle" class="small">由某一台 RODC 处理</text>
+  <path d="M240 286H300" class="line"/>
 
-  <path d="M240 246H300" class="line"/>
-  <path d="M395 150L490 246L395 342L300 246Z" fill="#fff3df" class="node"/>
-  <text x="395" y="232" text-anchor="middle" class="head">评估有效 PRP</text>
-  <text x="395" y="257" text-anchor="middle" class="small">拒绝优先于允许</text>
+  <path d="M395 185L490 286L395 387L300 286Z" fill="#fff3df" class="node"/>
+  <text x="395" y="273" text-anchor="middle" class="head">评估有效 PRP</text>
+  <text x="395" y="298" text-anchor="middle" class="small">拒绝规则优先</text>
 
-  <path d="M490 246H565V130H640" class="risk"/>
-  <text x="560" y="115" text-anchor="middle" class="small">命中拒绝</text>
-  <rect x="640" y="78" width="270" height="112" rx="10" fill="#fdf0ed" class="node"/>
-  <text x="775" y="112" text-anchor="middle" class="head">不允许新缓存</text>
-  <text x="775" y="141" text-anchor="middle" class="body">未缓存时转向可写 DC</text>
-  <text x="775" y="166" text-anchor="middle" class="small">WAN / RWDC 不可达时可能失败</text>
+  <path d="M490 286H555V150H625" class="line"/>
+  <text x="555" y="132" text-anchor="middle" class="small">拒绝</text>
+  <rect x="625" y="95" width="280" height="110" rx="10" fill="#fdf0ed" class="node"/>
+  <text x="765" y="130" text-anchor="middle" class="head">禁止新增缓存</text>
+  <text x="765" y="159" text-anchor="middle" class="body">但不自动删除既有秘密</text>
+  <text x="765" y="184" text-anchor="middle" class="small">需另行清除并确认</text>
+  <path d="M905 150H970" class="line"/>
+  <rect x="970" y="95" width="285" height="110" rx="10" fill="#eaf2fb" class="node"/>
+  <text x="1112" y="130" text-anchor="middle" class="head">检查本机是否已有缓存</text>
+  <text x="1112" y="159" text-anchor="middle" class="body">已有：仍可按缓存状态处理</text>
+  <text x="1112" y="184" text-anchor="middle" class="small">未有：不能从 RWDC 新复制</text>
 
-  <path d="M490 246H565V365H640" class="line"/>
-  <text x="560" y="350" text-anchor="middle" class="small">允许</text>
-  <rect x="640" y="310" width="270" height="112" rx="10" fill="#edf6ed" class="node"/>
-  <text x="775" y="344" text-anchor="middle" class="head">检查实际缓存状态</text>
-  <text x="775" y="373" text-anchor="middle" class="body">该秘密是否已存在于本机？</text>
-  <text x="775" y="398" text-anchor="middle" class="small">策略允许 ≠ 本地已有秘密</text>
+  <path d="M1255 150H1320V105H1380" class="line"/>
+  <text x="1315" y="88" text-anchor="middle" class="small">已有缓存</text>
+  <rect x="1380" y="55" width="280" height="100" rx="10" fill="#eaf2fb" class="node"/>
+  <text x="1520" y="91" text-anchor="middle" class="head">使用本地缓存验证</text>
+  <text x="1520" y="121" text-anchor="middle" class="small">直到秘密被撤销或更新</text>
 
-  <path d="M910 365H975V260H1035" class="line"/>
-  <text x="972" y="244" text-anchor="middle" class="small">已缓存</text>
-  <rect x="1035" y="207" width="245" height="105" rx="10" fill="#eaf2fb" class="node"/>
-  <text x="1157" y="241" text-anchor="middle" class="head">本地验证</text>
-  <text x="1157" y="270" text-anchor="middle" class="body">可在 WAN 中断时使用</text>
-  <text x="1157" y="293" text-anchor="middle" class="small">仍受账户状态等条件约束</text>
+  <path d="M1255 150H1320V225H1380" class="line"/>
+  <text x="1315" y="248" text-anchor="middle" class="small">没有缓存</text>
+  <rect x="1380" y="180" width="280" height="100" rx="10" fill="#fff3df" class="node"/>
+  <text x="1520" y="216" text-anchor="middle" class="head">联系可写 DC</text>
+  <text x="1520" y="246" text-anchor="middle" class="small">拒绝策略下不会新增缓存</text>
 
-  <path d="M910 365H975V465H1035" class="line"/>
-  <text x="972" y="450" text-anchor="middle" class="small">尚未缓存</text>
-  <rect x="1035" y="410" width="245" height="105" rx="10" fill="#fff3df" class="node"/>
-  <text x="1157" y="444" text-anchor="middle" class="head">向可写 DC 请求秘密</text>
-  <text x="1157" y="473" text-anchor="middle" class="body">身份验证触发复制</text>
-  <text x="1157" y="496" text-anchor="middle" class="small">管理员也可执行预填充</text>
+  <path d="M490 286H555V455H625" class="line"/>
+  <text x="555" y="438" text-anchor="middle" class="small">允许</text>
+  <rect x="625" y="400" width="280" height="110" rx="10" fill="#edf6ed" class="node"/>
+  <text x="765" y="435" text-anchor="middle" class="head">检查本机是否已有缓存</text>
+  <text x="765" y="464" text-anchor="middle" class="body">已有：直接本地验证</text>
+  <text x="765" y="489" text-anchor="middle" class="small">没有：还需要取得秘密</text>
+  <path d="M905 455H970" class="line"/>
+  <rect x="970" y="400" width="285" height="110" rx="10" fill="#fff3df" class="node"/>
+  <text x="1112" y="435" text-anchor="middle" class="head">触发密码复制或预填充</text>
+  <text x="1112" y="464" text-anchor="middle" class="body">由 RWDC 检查 PRP 并提供秘密</text>
+  <text x="1112" y="489" text-anchor="middle" class="small">复制失败则仍未缓存</text>
+  <path d="M1255 455H1320" class="line"/>
+  <rect x="1320" y="400" width="340" height="110" rx="10" fill="#edf6ed" class="node"/>
+  <text x="1490" y="435" text-anchor="middle" class="head">复制成功，秘密进入缓存</text>
+  <text x="1490" y="464" text-anchor="middle" class="body">后续可在该 RODC 本地验证</text>
+  <text x="1490" y="489" text-anchor="middle" class="small">每台 RODC 的缓存独立维护</text>
 
-  <path d="M1280 462H1340" class="line"/>
-  <rect x="1340" y="410" width="225" height="105" rx="10" fill="#edf6ed" class="node"/>
-  <text x="1452" y="444" text-anchor="middle" class="head">复制成功并缓存</text>
-  <text x="1452" y="473" text-anchor="middle" class="body">之后才可本地验证</text>
-  <text x="1452" y="496" text-anchor="middle" class="small">失败则不能假定已缓存</text>
-
-  <rect x="1035" y="78" width="530" height="92" rx="10" fill="#f7f9fb" stroke="#cbd6e0" stroke-width="1.4"/>
-  <text x="1300" y="111" text-anchor="middle" class="head">策略变更不会自动清除既有秘密</text>
-  <text x="1300" y="140" text-anchor="middle" class="body">加入拒绝列表后，仍需单独撤销已缓存的秘密并确认结果</text>
-  <path d="M910 130H1035" class="risk"/>
-
-  <text x="800" y="540" text-anchor="middle" class="small">每台 RODC 的策略与缓存状态分别维护；一台 RODC 已缓存，不代表同站点其他 RODC 也已缓存。</text>
+  <rect x="65" y="540" width="1570" height="42" rx="8" fill="#f7f9fb" stroke="#dce4ec"/>
+  <text x="850" y="567" text-anchor="middle" class="small">判断离线登录能力时，必须同时确认有效 PRP、目标 RODC 上的实际缓存状态，以及账户本身是否仍可登录。</text>
 </svg>
