@@ -78,15 +78,24 @@ jobs:
               challenge = (root / filename).read_text()
               assert "lab: htb-headless" in challenge
               assert re.search(rf"(?m)^category: {re.escape(specification['category'])}$", challenge), filename
-              assert re.search(r"(?m)^tags:\\s*\\n(?:[ \\t]+-[ \\t]+\\S+[^\\n]*\\n?)+", challenge), filename
-              blocks = re.findall(r"(?ms)^~~~quiz[ \\t]*\\n(.*?)^~~~[ \\t]*$", challenge)
+              assert re.search(r"(?m)^tags:\s*\n(?:[ \t]+-[ \t]+\S+[^\n]*\n?)+", challenge), filename
+              blocks = re.findall(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$", challenge)
               question_answers, flag_answers = [], []
               for index, block in enumerate(blocks, start=1):
                   kind = re.search(r"(?m)^kind: (question|flag)$", block)
-                  answer = re.findall(r'(?m)^answer: "([^"]+)"          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              for name in ("user", "root"):
-                  output.write(f"{name}={flags[name]}\n")
-                  print(f"::add-mask::{flags[name]}")
+                  answer = re.findall(r'(?m)^answer: "([^"]+)"$', block)
+                  assert kind and len(answer) == 1, f"{filename}: Quiz {index}"
+                  assert re.search(r"(?m)^match: trim$", block), f"{filename}: Quiz {index} match rule"
+                  if kind.group(1) == "question":
+                      assert re.search(r"(?m)^hint: \|$", block), f"{filename}: Quiz {index} Hint"
+                      question_answers.append(answer[0])
+                  else:
+                      flag_answers.append(answer[0])
+              assert question_answers == specification["questions"], filename
+              assert flag_answers == specification["flags"], filename
+              assert "从靶机初始状态开始" in challenge, filename
+              assert "接续 Headless" not in challenge and "可以复用 Report Review" not in challenge, filename
+          print("PASS: all three Challenges are independent and their guided Questions/Flags match the release")
           print("PASS: Manifest = two baked seeds = three Challenge mappings")
           PY
 
