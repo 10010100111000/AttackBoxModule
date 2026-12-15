@@ -6,10 +6,15 @@ summary: "文件门户用于团队协作，其管理功能是否仅对授权人�
 level: medium
 lab: soulmate
 ---
+Soulmate 除了社区主站，还提供独立的文件协作门户。请从文件门户的公开入口开始，检查管理功能的认证与授权边界，验证是否能够访问文件服务管理区。
 
-Soulmate 的社区主站之外还有文件协作业务。请调查文件门户的访问方式和账户权限，完成文件服务管理区的审查。
+本题只提交文件服务管理区的 Flag。无需先完成其他 Soulmate Challenge。
 
-此练习只考察文件服务管理目标，可以在其他专项练习中复用本阶段成果。
+**访问入口：**
+- 社区主站：`http://soulmate.trytopwn.test/`
+- 文件门户：`http://ftp.soulmate.trytopwn.test/`
+
+请将以上两个主机名解析到当前靶机 IP。每道专项 Challenge 都从靶机初始状态开始，不依赖其他 Challenge 的完成结果。
 
 ~~~quiz
 title: 获取文件服务管理区的 Flag
