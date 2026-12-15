@@ -76,8 +76,8 @@ jobs:
           print("::add-mask::" + flags["user"])
           print("::add-mask::" + flags["root"])
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write('user=' + flags['user'] + '\\n')
-              output.write('root=' + flags['root'] + '\\n')
+              output.write('user=' + flags['user'] + '\n')
+              output.write('root=' + flags['root'] + '\n')
           expected = {
               "challenges/headless/Headless.md": {
                   "category": "Linux Privilege Escalation",
