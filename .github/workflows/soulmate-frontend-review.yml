@@ -2,7 +2,7 @@ name: Soulmate desktop frontend review
 
 on:
   push:
-    branches: [audit/main-frontend-review]
+    branches: [audit/main-frontend-review, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/soulmate/**"
       - "scripts/generate_soulmate_release.py"
