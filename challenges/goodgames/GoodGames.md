@@ -86,11 +86,11 @@ hint: |
 title: 发现内部管理站点
 kind: question
 prompt: |
-  HTTP Host 枚举发现的内部管理站点，其完整主机名是什么？
+  通过管理员账户页面中的管理入口，发现的内部管理站点完整主机名是什么？
 answer: "internal-administration.goodgames.trytopwn.test"
 match: trim
 hint: |
-  对同一目标 IP 发送不同的 Host 值，比较响应状态、页面标题和正文；留意与公开门户明显不同的登录页面。
+  查看 SQLi 恢复的管理员账户页面及其 HTML 源码，找到管理入口链接。链接中的主机名就是下一步需要访问的内部站点；不要先靠猜测子域名完成这一步。
 ~~~
 
 ~~~quiz
