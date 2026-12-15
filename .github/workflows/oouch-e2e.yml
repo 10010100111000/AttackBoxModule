@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - lab/htb-oouch
+      - audit/main-labs-challenge-quality-20261214
     paths:
       - "labs/oouch/**"
       - "challenges/oouch-web/**"
