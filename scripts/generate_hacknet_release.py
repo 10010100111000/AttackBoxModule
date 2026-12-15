@@ -13,6 +13,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 LAB = ROOT / "labs/hacknet"
 FLAGS = LAB / "flags"
 CHALLENGES = {
+    ROOT / "challenges/hacknet-web/Community Portal.md": ("web",),
     ROOT / "challenges/hacknet-social/HackNet Social.md": ("web", "user"),
     ROOT / "challenges/from-mikey-to-root/From Mikey to Root.md": (
         "web", "user", "sandy", "backup", "root"
