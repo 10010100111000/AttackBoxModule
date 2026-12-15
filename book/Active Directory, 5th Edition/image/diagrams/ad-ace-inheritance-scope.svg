@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="590" viewBox="0 0 1600 590" role="img" aria-labelledby="title desc">
+  <title id="title">AD OU 权限继承范围示意图</title>
+  <desc id="desc">管理员在父 OU 上设置一条 ACE。继承标志决定它是否应用于当前容器、子容器或叶对象；InheritedObjectType 可将继承目标限制为用户类。仅继承标志表示 ACE 不作用于当前容器本身。子对象的继承保护可阻止父级 ACE 继续传播。显式 ACE 和继承 ACE 都会出现在子对象最终 DACL 中，但适用范围不同。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#53697d"/></marker>
+    <style>
+      text{font-family:system-ui,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#203247}
+      .title{font-size:25px;font-weight:700}.head{font-size:18px;font-weight:700}.body{font-size:14px}.small{font-size:12px;fill:#536579}
+      .node{stroke:#aebfce;stroke-width:1.5}.line{fill:none;stroke:#53697d;stroke-width:2;marker-end:url(#arrow)}
+      .inherit{fill:none;stroke:#398267;stroke-width:2.5;marker-end:url(#arrow)}
+      .blocked{fill:none;stroke:#b85b4b;stroke-width:2.5;stroke-dasharray:7 5}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1598" height="588" rx="14" fill="#fff" stroke="#dce4ec"/>
+  <text x="800" y="42" text-anchor="middle" class="title">AD 权限继承：父 OU 上的一条 ACE，不一定作用于所有后代对象</text>
+
+  <rect x="560" y="82" width="480" height="92" rx="10" fill="#eaf2fb" class="node"/>
+  <text x="800" y="116" text-anchor="middle" class="head">父 OU：OU=Sales</text>
+  <text x="800" y="145" text-anchor="middle" class="body">配置 ACE：WP + ObjectType=telephoneNumber</text>
+  <text x="800" y="164" text-anchor="middle" class="small">InheritedObjectType=user；允许向下继承</text>
+
+  <path d="M800 174V230H380V270" class="inherit"/>
+  <path d="M800 230H1220V270" class="inherit"/>
+  <rect x="180" y="270" width="400" height="90" rx="10" fill="#edf6ed" class="node"/>
+  <text x="380" y="305" text-anchor="middle" class="head">子 OU：OU=East</text>
+  <text x="380" y="334" text-anchor="middle" class="small">容器 ACE 可继续传播（取决于继承标志）</text>
+  <rect x="1020" y="270" width="400" height="90" rx="10" fill="#edf6ed" class="node"/>
+  <text x="1220" y="305" text-anchor="middle" class="head">用户对象：CN=Alice</text>
+  <text x="1220" y="334" text-anchor="middle" class="small">符合 user 类型限制，继承属性写入权限</text>
+
+  <path d="M380 360V405H200V445" class="inherit"/>
+  <path d="M380 405H560V445" class="blocked"/>
+  <rect x="55" y="445" width="290" height="78" rx="9" fill="#edf6ed" class="node"/>
+  <text x="200" y="476" text-anchor="middle" class="head">子 OU 中的用户</text>
+  <text x="200" y="502" text-anchor="middle" class="small">符合继承范围，获得该 ACE</text>
+  <rect x="415" y="445" width="290" height="78" rx="9" fill="#fdf0ed" class="node"/>
+  <text x="560" y="476" text-anchor="middle" class="head">受保护的子对象</text>
+  <text x="560" y="502" text-anchor="middle" class="small">启用继承保护后，不接收父级 ACE</text>
+
+  <rect x="840" y="405" width="650" height="118" rx="10" fill="#f7f9fb" stroke="#cbd6e0" stroke-width="1.4"/>
+  <text x="1165" y="438" text-anchor="middle" class="head">继承范围由多个字段共同决定</text>
+  <text x="1165" y="468" text-anchor="middle" class="body">AceFlags：是否继承、仅继承、传播到子容器或叶对象</text>
+  <text x="1165" y="493" text-anchor="middle" class="body">InheritedObjectType：哪些对象类可以接收该 ACE</text>
+  <text x="1165" y="515" text-anchor="middle" class="small">目标对象的继承保护状态也会影响传播结果</text>
+
+  <rect x="55" y="548" width="1490" height="28" rx="7" fill="#fff8e9" stroke="#e4d4b2"/>
+  <text x="800" y="568" text-anchor="middle" class="small">继承 ACE 是子对象 DACL 中的继承条目；显式 ACE 则直接配置在该对象上。查看最终权限必须检查实际 DACL，而不只看父 OU。</text>
+</svg>
