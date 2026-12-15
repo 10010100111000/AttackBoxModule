@@ -482,18 +482,23 @@ ADUC 和 ADAC 提供了“防止对象被意外删除”（Protect object from a
 
 图 16-15. 对象属性的审计条目
 
-**配置 SACL 不等于一定会生成事件**
+**SACL 与高级审核策略如何共同产生事件**
 
-要让目录对象的访问或修改活动真正写入安全日志，至少需要同时满足几个条件：
+目录服务审核由两项配置共同控制：
 
-- 目标对象的 SACL 中存在与操作相匹配的审核 ACE，且该 ACE 适用于发起操作的安全主体及目标对象/属性。
-- 域控制器上启用了相应的高级审核策略，例如“目录服务访问”（Directory Service Access）或“目录服务更改”（Directory Service Changes），具体取决于要记录的活动。
-- 审核 ACE 选择了成功、失败或两者；事件是否产生还取决于实际操作结果和审核子类别设置。
-- 域控制器的安全日志容量、保留和转发策略能够承载预期的事件量。
+1. **高级审核策略启用审核类别**：域控制器上的“目录服务访问”或“目录服务更改”子类别决定系统是否记录对应类型的目录活动。
+2. **对象 SACL 指定审核范围**：SACL 中的审核 ACE 指定要监控的用户或组、目标对象或属性，以及记录成功访问、失败访问或两者。
 
-SACL 负责说明“哪些访问需要审核”，高级审核策略决定系统是否启用相应类别的审核。二者缺一不可。只在 ADUC 中添加审核条目，却没有启用匹配的审核策略，不应期待得到完整的目录审核事件；反过来，只启用审核策略而没有合适的 SACL，也不会自动记录所有对象和属性的访问。
+只有操作属于已启用的审核类别，并且目标对象 SACL 中存在匹配该主体、操作和结果的审核 ACE，域控制器才会写入对应的安全事件。例如，要记录某个管理组成功修改用户对象的 `telephoneNumber`，需要在域控制器 GPO 中启用“目录服务更改”的成功审核，并在目标用户对象或其父 OU 上配置针对该组及该属性的成功写入审核 ACE。完成修改后，执行写入的域控制器会在 Security 日志中生成相应的 5136 事件。
 
-此外，审核对象读取与审核目录更改并非同一类需求。若要追踪谁读取了某个对象或属性，需要配置相应的目录服务访问审核；若要记录对象创建、删除或属性修改，则应根据目标操作配置目录服务更改审核。规划审核时应先明确要回答的问题，再选择审核子类别和 SACL 范围，避免对整个目录树无差别开启高频审核，造成安全日志噪声和存储压力。
+反过来，如果只配置 SACL 而没有启用对应审核子类别，系统不会按该 SACL 生成所需的目录审核事件；如果只启用审核策略而没有配置匹配的 SACL，也不会自动记录目录中所有对象和属性的活动。
+
+还要区分监控目标：
+
+- **读取或访问尝试**：启用“目录服务访问”，并在 SACL 中配置对应的读取或访问审核 ACE。相关事件通常为 4662。
+- **对象或属性更改**：启用“目录服务更改”，并配置匹配的更改审核 ACE。常见事件包括 5136、5137、5138、5139 和 5141。
+
+审核范围应围绕具体调查目标设置。例如，调查谁修改员工电话号码，就把 SACL 限定在用户对象的 `telephoneNumber` 属性及相关管理主体，而不是对整个域的所有读取和写入操作进行无差别审核。这样既能获得与调查问题直接相关的事件，也能控制安全日志的事件量。
 
 参考：[Microsoft Learn：Audit Directory Service Access](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-directory-service-access)、[Microsoft Learn：Audit Directory Service Changes](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-directory-service-changes)、[Microsoft Learn：Configure the Audit Directory Service Access setting](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/configure-the-audit-directory-service-access-setting)。
 
