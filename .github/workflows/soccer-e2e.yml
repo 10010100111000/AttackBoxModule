@@ -46,7 +46,8 @@ jobs:
           if [ "$EVENT_NAME" = push ] && [ "$BRANCH_NAME" = audit/main-labs-challenge-20261214 ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add labs/soccer/app/package-lock.json
+            git add -f labs/soccer/app/package-lock.json
+            git status --short
             if ! git diff --cached --quiet; then
               git commit -m "chore(soccer): lock npm dependency tree"
               git push origin "HEAD:$BRANCH_NAME"
