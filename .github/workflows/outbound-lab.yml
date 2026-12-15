@@ -49,6 +49,14 @@ jobs:
       - name: Build the single target image
         run: docker build --pull -t ttp-outbound:ci -f labs/outbound/Dockerfile labs/outbound
 
+      - name: Install pinned Roundcube CVE exploit prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y php-cli sshpass
+          curl -fsSLo /tmp/CVE-2025-49113.php \
+            https://raw.githubusercontent.com/hakaioffsec/CVE-2025-49113-exploit/ab06610d71c422baf52610387a61f5d48ab36ccb/CVE-2025-49113.php
+          php -l /tmp/CVE-2025-49113.php
+
       - name: Run normal business checks and each Challenge against clean targets
         shell: bash
         run: |
