@@ -1153,6 +1153,12 @@ Mandatory Label\System Mandatory Level Integrity, IntegrityEnabled
 
 *代码清单 4-29：创建新令牌*
 
+扩展阅读：[Configure Added LSA Protection](https://learn.microsoft.com/en-us/windows-server/security/credentials-protection-and-management/configuring-additional-lsa-protection)、[How Credential Guard Works](https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/credential-guard-how-it-works)。
+
+普通管理员默认没有 `SeCreateTokenPrivilege` 特权。因此，原书示例尝试从另一个拥有该特权的进程中取得令牌。在部分测试环境中，LSASS 是一个可能包含该特权的进程，但这并不意味着现代 Windows 上的管理员都能打开它。
+
+**安全边界说明：**现代 Windows 可以启用 LSA 保护，使 `lsass.exe` 以受保护进程（Protected Process Light，PPL）方式运行；Credential Guard 还会将部分凭据秘密隔离到虚拟化安全环境中。启用这些保护后，`SeDebugPrivilege` 也不能像对普通进程那样取得 LSASS 的任意访问权限。因此，下面的示例依赖于允许访问 LSASS 的特定测试配置或旧版环境，不应被理解为现代 Windows 上普遍可用的操作，也不应为了运行示例而在生产设备上关闭 LSA 保护。
+
 普通管理员默认没有 `SeCreateTokenPrivilege` 特权。因此，我们需要从另一个拥有该特权的进程中借用令牌。在大多数情况下，最容易借用的进程是 LSASS。我们打开 LSASS 进程及其令牌，将其复制为模拟令牌 ❶。接下来，我们确保在令牌上启用 `SeCreateTokenPrivilege` ❷。然后，我们可以模拟该令牌并调用 `New-NtToken`，为其传递用户 SID 和单个组 ❸。最后，我们可以打印新令牌的详细信息，包括其用户 SID 集 ❹ 和组集 ❺。`New-NtToken` 命令还会添加一个默认的系统完整性级别 SID，您可以在组列表中看到。
 
 ### 令牌分配
