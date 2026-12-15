@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - lab/htb-previous
+      - audit/main-labs-challenge-quality-20261214
     paths:
       - "labs/previous/**"
       - "challenges/previous-*/**"
@@ -25,7 +26,7 @@ permissions:
 jobs:
   previous-e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -57,12 +58,17 @@ jobs:
               "challenges/previous-linux-foothold/SSH.md": ["user"],
               "challenges/previous-linux-root/Terraform.md": ["root"],
           }
+          expected_meta = {
+              "challenges/previous-integrated/Previous.md": ("Linux Privilege Escalation", ["Authentication Bypass", "Path Traversal", "SSH", "Terraform", "Sudo"]),
+              "challenges/previous-docs-access/Docs.md": ("Web Security", ["Next.js", "Authentication Bypass"]),
+              "challenges/previous-file-read/Download.md": ("Web Security", ["Path Traversal", "File Read"]),
+              "challenges/previous-linux-foothold/SSH.md": ("Linux Fundamentals", ["Credential Recovery", "SSH"]),
+              "challenges/previous-linux-root/Terraform.md": ("Linux Privilege Escalation", ["Sudo", "Terraform", "Symlink"]),
+          }
           for filename, names in checks.items():
-              body = pathlib.Path(filename).read_text()
+              body = pathlib.Path(filename).read_text(encoding="utf-8")
               assert re.search(r"(?m)^lab: previous$", body), filename
-              answers = re.findall(r'(?m)^answer: "([^"]+)"$', body)
-              assert answers == [flags[name] for name in names], filename
-          print("PASS: release Manifest, four seeds and five Challenge answer maps agree")
+              answers = re.findall(r'(?m)^answer: "([^"]+)"
           PY
           python3 -m py_compile scripts/generate_previous_release.py labs/previous/tests/e2e.py
 
@@ -73,7 +79,7 @@ jobs:
           docker image inspect ttp-previous:e2e --format 'TARGET_IMAGE_BYTES={{.Size}}'
           docker run --rm --entrypoint /bin/sh ttp-previous:e2e -c '/usr/bin/terraform version; node --version; nginx -v 2>&1; ssh -V 2>&1'
 
-      - name: One isolated target and independent network-only player
+      - name: Run each Challenge on a separate clean target
         shell: bash
         run: |
           set -euo pipefail
@@ -84,25 +90,53 @@ jobs:
           }
           trap cleanup EXIT
           docker network create --internal previous-e2e
-          docker run -d --name previous-target --network previous-e2e \
-            --network-alias previous.test --memory 512m --pids-limit 160 -e TTP_E2E=1 ttp-previous:e2e
-          ready=0
-          for i in $(seq 1 60); do
-            state="$(docker inspect -f '{{.State.Status}}' previous-target)"
-            health="$(docker inspect -f '{{.State.Health.Status}}' previous-target)"
-            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+
+          WEB_FLAG=$(cat labs/previous/flags/web.txt)
+          FILE_FLAG=$(cat labs/previous/flags/flag2.txt)
+          USER_FLAG=$(cat labs/previous/flags/user.txt)
+          ROOT_FLAG=$(cat labs/previous/flags/root.txt)
+
+          start_target() {
+            docker rm -f previous-target >/dev/null 2>&1 || true
+            docker run -d --name previous-target --network previous-e2e \
+              --network-alias previous.test \
+              --memory 512m --cpus 2 --pids-limit 160 \
+              -e TTP_E2E=1 ttp-previous:e2e >/dev/null
+            ready=0
+            for attempt in $(seq 1 60); do
+              state=$(docker inspect -f '{{.State.Status}}' previous-target)
+              health=$(docker inspect -f '{{.State.Health.Status}}' previous-target)
+              if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+                docker logs previous-target
+                echo "Previous target failed health checks" >&2
+                exit 1
+              fi
+              if [ "$health" = healthy ]; then ready=1; break; fi
+              sleep 2
+            done
+            if [ "$ready" != 1 ]; then
               docker logs previous-target
+              echo "Previous target did not become healthy" >&2
               exit 1
             fi
-            if [ "$health" = healthy ]; then ready=1; break; fi
-            sleep 2
+          }
+
+          for mode in web file user root integrated; do
+            echo "=== Fresh Previous Challenge target: $mode ==="
+            start_target
+            docker run --rm --network previous-e2e \
+              -e TARGET_URL=http://previous.test \
+              -e PREVIOUS_MODE="$mode" \
+              -e EXPECTED_WEB_FLAG="$WEB_FLAG" \
+              -e EXPECTED_FILE_FLAG="$FILE_FLAG" \
+              -e EXPECTED_USER_FLAG="$USER_FLAG" \
+              -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
+              ttp-previous-attacker:e2e
+
+            docker stats --no-stream previous-target \
+              --format "Previous $mode memory={{.MemUsage}} pids={{.PIDs}}"
+            docker exec previous-target sh -ec \
+              'test "$(stat -c %a /root/root.txt)" = 600 && test "$(stat -c %a /home/jeremy/user.txt)" = 440'
+            docker rm -f previous-target >/dev/null
           done
-          test "$ready" = 1
-          docker run --rm --network previous-e2e \
-            -e TARGET_URL=http://previous.test \
-            -e EXPECTED_WEB_FLAG="$(cat labs/previous/flags/web.txt)" \
-            -e EXPECTED_FILE_FLAG="$(cat labs/previous/flags/flag2.txt)" \
-            -e EXPECTED_USER_FLAG="$(cat labs/previous/flags/user.txt)" \
-            -e EXPECTED_ROOT_FLAG="$(cat labs/previous/flags/root.txt)" \
-            ttp-previous-attacker:e2e
-          docker stats --no-stream previous-target --format 'TARGET_MEMORY={{.MemUsage}} PIDS={{.PIDs}}'
+          echo "PASS: Docs, Download, SSH, Terraform Root and integrated Challenges each used separate clean targets"
