@@ -19,7 +19,7 @@
 
 The target preserves the observed attack boundaries:
 
-- Real `org.pac4j:pac4j-jwt:6.0.3` `JwtAuthenticator` is exercised through its public JWKS and actual HTTP authentication path. A compact nested PlainJWT (`alg: none`) with the published JWE headers was rejected by the current target: `EncryptedJWT.getJWTClaimsSet()` requires the decrypted payload to be a JSON object. The acceptance harness now tests the unsigned JSON Claims Set payload against 6.0.3 and the patched 6.3.3 control. Current audit Run #49515256549 passed the real vulnerable target, all three independent player modes, restart persistence, and the patched negative control.
+- Real `org.pac4j:pac4j-jwt:6.0.3` `JwtAuthenticator` is exercised through its public JWKS and actual HTTP authentication path. A compact nested PlainJWT (`alg: none`) with the published JWE headers was rejected by the current target: `EncryptedJWT.getJWTClaimsSet()` requires the decrypted payload to be a JSON object. The acceptance harness now tests the unsigned JSON Claims Set payload against 6.0.3 and the patched 6.3.3 control. Current audit Run #49515972197 passed the real vulnerable target, all three independent player modes, restart persistence, and the patched negative control.
 - The administrator settings API exposes the deployment credential and SSH CA path; the same credential is the password for the real `svc-deploy` Linux account.
 - `svc-deploy` is a member of `deployers`, which can read the real SSH CA private key and sshd policy.
 - OpenSSH trusts certificates signed by that CA. Root permits certificate authentication while password login is prohibited; no explicit `AuthorizedPrincipalsFile` allowlist is configured.
@@ -43,7 +43,7 @@ The public portal and its normal employee/manager paths are tested independently
 | Health | `GET /health` and Docker HEALTHCHECK | Returns `ok`; HTTP and SSH listeners are ready | CI startup loop and Docker health status | PASS |
 | SSH service | TCP/22 | Real OpenSSH accepts the seeded `svc-deploy` credential | Independent Paramiko player connects, reads User Flag and confirms Root Flag is denied | PASS |
 
-Historical evidence: [Principal full-chain CI #47931263363](https://github.com/10010100111000/AttackBoxModule/actions/runs/47931263363). Current audit evidence: [independent-stage acceptance #49515256549](https://github.com/10010100111000/AttackBoxModule/actions/runs/49515256549). The dedicated player test previously validated the administrator-to-SSH-to-root path; the current audit corrected the token-payload test against the exact pac4j parser behavior; the table above records the ordinary business paths and their expected authorization boundaries.
+Historical evidence: [Principal full-chain CI #47931263363](https://github.com/10010100111000/AttackBoxModule/actions/runs/47931263363). Current audit evidence: [independent-stage acceptance #49515972197](https://github.com/10010100111000/AttackBoxModule/actions/runs/49515972197). The dedicated player test previously validated the administrator-to-SSH-to-root path; the current audit corrected the token-payload test against the exact pac4j parser behavior; the table above records the ordinary business paths and their expected authorization boundaries.
 
 ## Three Flags and three Challenges
 
