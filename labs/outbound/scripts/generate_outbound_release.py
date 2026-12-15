@@ -90,7 +90,7 @@ def sync_challenge(path: Path, expected_keys: tuple[str, ...], flags: dict, chec
     brief = body.split("~~~quiz", 1)[0]
     if "http://mail.outbound.test/" not in brief or "将靶机 IP 映射到" not in brief:
         raise SystemExit(f"{path.relative_to(REPO_ROOT)}: missing explicit Webmail entry or host mapping")
-    if re.search(r"完成前置|接续上一题|你已经取得|依赖其他 Challenge 的完成", brief):
+    if re.search(r"完成前置|接续上一题|前一阶段|你已经取得|依赖于其他 Challenge|依赖上一道 Challenge", brief):
         raise SystemExit(f"{path.relative_to(REPO_ROOT)}: Challenge must independently start from the public entry")
     matches = list(QUIZ_RE.finditer(source))
     if len(matches) != len(expected_keys):
