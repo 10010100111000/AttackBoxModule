@@ -160,7 +160,25 @@ def check_normal_accounts():
 
 def check_forged_token():
     forged = forge_admin_token()
+    protected_segment = forged.split(".", 1)[0]
+    protected_segment += "=" * (-len(protected_segment) % 4)
+    protected_header = json.loads(base64.urlsafe_b64decode(protected_segment))
+    require(
+        protected_header.get("alg") == "RSA-OAEP-256"
+        and protected_header.get("enc") == "A128GCM"
+        and protected_header.get("cty") == "JWT"
+        and protected_header.get("kid") == "enc-key-1",
+        "forged JWE uses the exact Principal encryption headers"
+    )
     response = request("GET", "/api/settings", forged)
+    if EXPECT_VULNERABLE and response.status_code != 200:
+        print(
+            "DEBUG: forged JWE returned HTTP "
+            + str(response.status_code)
+            + ": "
+            + response.text[:1000],
+            file=sys.stderr,
+        )
     if not EXPECT_VULNERABLE:
         require(response.status_code == 401, "patched pac4j-jwt rejected the same PlainJWT-in-JWE")
         return
