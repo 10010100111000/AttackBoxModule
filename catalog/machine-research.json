@@ -462,7 +462,8 @@
           "Crack sandy's GPG private-key passphrase, decrypt SQL backups, diff historical messages and recover the Linux root credential"
         ],
         "merge_status": "merged_main_full_chain_e2e_passed_ghcr_published",
-        "note": "PR #219 已合并 main；五阶段玩家路径 #47416236959、Writeup sync #47427739249、正常业务 smoke #47427739166 与 GHCR 发布 #47427662482 通过。"
+        "note": "PR #219 已合并 main；五阶段独立玩家路径 #47640765334、Writeup sync #47427739249、正常业务 smoke #47641323107 与 GHCR 发布 #47427662482 通过。",
+        "existing_lab_id": "hacknet"
       },
       {
         "platform": "htb",
@@ -1188,12 +1189,12 @@
         "difficulty": "Medium",
         "release_date": "13 Sep 2025",
         "status": "existing_lab",
-        "existing_lab_id": null,
+        "existing_lab_id": "hacknet",
         "priority": "P1",
         "queue_order": 1,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "Perfection PR #194 已合并 main。HackNet 已建立 lab/htb-hacknet 分支；公开 Writeup 已核实 Django SSTI、Mikey 可读 settings/DB、SSH mikey、FileBasedCache Pickle 至 sandy、GPG 私钥口令恢复、加密 SQL 备份差异与原始 root 凭据复用。最新工程/业务/权限/Flag 内容/全库备份/重启 CI #47214821923 通过，镜像 392,610,759 bytes（374.4 MiB），首次运行 206.3 MiB/30 PIDs，重启后 180.9 MiB/27 PIDs。完整玩家路径待人工逐阶段验证；CI 不执行完整攻击链。",
+        "selection_note": "Existing Lab merged into main via PR #219. Three independent Challenge entry points are present: Web-only Community Portal (one Web Flag), HackNet Social (Web + Mikey User), and the cumulative From Mikey to Root Challenge (all five Flags from a fresh target). The release generator now verifies all three Challenge answer mappings. Full independent Kali AttackBox player path #47640765334 passed; build/normal-business/restart smoke #47641323107 passed. Main GHCR publication #47427662482 succeeded with digest sha256:737f60284ab87edb5b9ee47e2b1988532ee2be51f837b9ab6191d7036f68805d. Five Flags include three explicitly disclosed TryToPwn teaching checkpoints; original HTB objectives remain User and Root.",
         "tags": [
           "debian",
           "django",
@@ -1249,23 +1250,25 @@
             "Do not replace the active MySQL database with SQLite.",
             "Do not invent or claim an exact Django/MySQL version absent evidence.",
             "Use the real Django FileBasedCache and Python pickle implementation, not a mock cache or test endpoint.",
-            "Keep the original two Flag boundaries: mikey user.txt and root root.txt; sandy is an intermediate foothold, not an extra Flag.",
-            "The original application source is not publicly available in this review; reconstruct ordinary business routes from published code excerpts and visible behavior, and disclose that fact."
+            "The original HTB has two conventional User/Root objectives. Web, Sandy and Backup are explicitly disclosed TryToPwn learning checkpoints, not original HTB Flags.",
+            "Keep the original Linux User and Root Flag values immutable across releases."
           ]
         },
         "implementation_evidence": {
-          "workflow": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47214821923",
-          "tested_commit": "7fecc4383ecb5af6907174db972cfb4701fcf9e7",
-          "status": "engineering_smoke_passed_manual_player_path_verification_pending_no_full_chain_ci",
-          "image_bytes": 392610759,
+          "workflow": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47640765334",
+          "tested_commit": "21f1c3de921fb56630db2074bdd0a321f70d6fa4",
+          "status": "full_chain_ci_passed_main_merged_ghcr_published",
+          "image_bytes": 392673002,
           "image_mib": 374.4,
-          "memory_mib_first_start": 206.3,
-          "memory_mib_after_restart": 180.9,
-          "pids_first_start": 30,
+          "memory_mib_first_start": 212.7,
+          "memory_mib_after_restart": 181.6,
+          "pids_first_start": 32,
           "pids_after_restart": 27,
-          "ci_scope": "engineering, normal business, permissions, exact Flag contents, original Mikey-readable DB settings, original credentials and full-schema backup artifacts, restart; no full attack-chain E2E in CI"
+          "ci_scope": "Independent Kali AttackBox completes all five Flags through HTTP/SSH/SFTP on a private Docker bridge; build smoke verifies normal business, original seed integrity, permissions, GPG artifacts, browser UI and restart persistence.",
+          "main_image_publication": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47427662482",
+          "main_image_digest": "sha256:737f60284ab87edb5b9ee47e2b1988532ee2be51f837b9ab6191d7036f68805d"
         },
-        "note": "PR #219 已合并 main。五阶段独立玩家路径 CI #47416236959 通过；母稿与两份 Challenge Writeup 同步检查 #47427739249 通过；正常业务 smoke #47427739166 通过，GHCR 发布 #47427662482 成功。五枚 Flag 通过 HTTP、SSH 与 SFTP 玩家路径取得。",
+        "note": "PR #219 已合并 main。五阶段独立玩家路径 #47640765334、build/normal-business/restart smoke #47641323107、Writeup sync #47427739249 均通过；主分支 GHCR 发布 #47427662482 成功。五枚 Flag 通过玩家侧 HTTP/SSH/SFTP 路径取得，Web/Sandy/Backup 三枚是明确披露的平台教学扩展。",
         "merge_status": "merged_main_full_chain_e2e_passed_ghcr_published"
       },
       {
