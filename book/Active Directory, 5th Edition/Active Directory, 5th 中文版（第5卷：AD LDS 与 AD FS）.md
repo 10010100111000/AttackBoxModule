@@ -423,27 +423,34 @@ ADAMSync 是早期用于从 AD DS 向 AD LDS 单向同步目录对象的工具�
 
 ADAMInstall 和 ADAMUninstall 等名称属于早期 ADAM 工具链。现代部署应优先使用 Windows Server 中的 AD LDS 角色安装和实例配置流程，而不是围绕旧版安装程序组织学习内容。
 
-### 20.6. AD LDS 架构
+### 20.6 AD LDS 架构
 
-前面已经介绍过，AD LDS 的初始架构只包含完整 Active Directory 架构中的一小部分内容。不过，AD LDS 支持与 Active Directory 类似的架构扩展机制，因此可以根据需要扩充类和属性的定义，使其接近所需的 AD 架构。这也使 AD LDS 成为测试 Active Directory 架构变更的理想环境。由于架构扩展的工作方式相似，而且可以快速删除并重新创建 AD LDS 实例，管理员便能反复测试新的定义，直到它们满足实际需求。还可以在一台计算机上同时运行多个实例，让它们使用不同版本的架构，以便直接比较测试结果。有关 AD 和 AD LDS 架构的更多内容，请参阅第 5 章和第 17 章。
+AD LDS 的初始架构只包含 AD DS 完整架构中的一部分类和属性。管理员可以像扩展 AD DS 架构一样，为 AD LDS 添加所需的类和属性定义。
+
+AD LDS 也适合用于测试架构扩展。可以在测试实例中反复创建、修改和验证架构定义；如果需要比较不同版本的架构，还可以在同一台服务器上运行多个使用不同架构的独立实例。有关架构对象和扩展方法的基础知识，请参阅第 5 章和第 17 章。
 
 #### 默认安全描述符
 
-与 Active Directory 的默认架构不同，AD LDS 基础架构中的 `classSchema` 对象不会在 `defaultSecurityDescriptor` 属性中预先定义访问控制项（Access Control Entry，ACE）。因此，除非创建目录对象时显式提供了包含 ACE 的安全描述符，否则新对象不会具有来自类默认安全描述符的显式 ACE。这样，默认访问控制主要依赖继承的 ACE。如第 16 章介绍 Active Directory 安全机制时所述，采用这种方式可以简化权限委派的设计与管理。虽然 AD LDS 不要求新增类必须遵循这一模型，但作者强烈建议沿用这种方式，除非存在充分理由需要采用其他设计。
+AD DS 的许多对象类会在 `defaultSecurityDescriptor` 属性中定义默认 ACE。AD LDS 基础架构中的 `classSchema` 对象则没有预先设置这类默认 ACE。因此，创建对象时，如果没有另外提供安全描述符，对象通常不会从类定义中获得显式 ACE，其初始访问权限主要来自父容器继承的 ACE。
+
+为自定义类设计架构时，也可以采用这种方式，让对象权限通过继承统一管理。只有在应用确实需要对象级默认权限时，才应在类的默认安全描述符中定义相应 ACE。
 
 #### 可绑定对象与可绑定代理对象
 
-如前所述，可以为导入 AD LDS 的对象类定义相应的绑定功能。支持绑定的对象分为两类：可绑定对象和可绑定代理对象。*可绑定对象（Bindable Object）*由 AD LDS 直接进行身份验证，其凭据数据存储在 AD LDS 数据库中，例如 `user` 对象。*可绑定代理对象（Bindable Proxy Object）*则由 Windows 实际验证身份，AD LDS 仅负责代理身份验证请求，`userProxy` 对象就是一个例子。
+AD LDS 支持两种可用于 LDAP Bind 的目录对象：
 
-若要实例化给定 `objectClass` 的可绑定对象或可绑定代理对象,必须将 `msDS-BindableObject` 或 `msDS-BindProxy` 类静态关联为给定 `objectClass` 的辅助类。如果同时将这两个类关联到给定 `objectClass`,则 `msDS-BindableObject` 优先。
+- **可绑定对象（Bindable Object）**：由 AD LDS 直接验证身份，凭据保存在 AD LDS 数据库中。导入相应架构后创建的 `user` 对象就是一种示例。
+- **可绑定代理对象（Bindable Proxy Object）**：由 Windows 验证关联的 Windows 安全主体，AD LDS 中的 `userProxy` 对象用于表示该主体。
 
+要让某个对象类支持其中一种绑定方式，必须在定义该类时，将 `msDS-BindableObject` 或 `msDS-BindProxy` 静态辅助类加入该类的定义。如果两种辅助类同时关联到同一个对象类，`msDS-BindableObject` 优先。
 
+> **注意**：这两种辅助类必须在创建 `classSchema` 对象时指定，不能在类定义创建后再追加。原因是这些辅助类要求类定义包含创建时就必须确定的属性。
 
-> **注意**：不能在已有的 `classSchema` 对象上事后添加上述辅助类；必须在最初定义对象类时指定。这一限制是因为不能向已有的类定义添加此处所需的必需属性。
+### 20.7 使用 AD LDS
 
-### 20.7. 使用 AD LDS
+完成实例安装和架构准备后，就可以创建应用程序分区，并在其中建立应用程序需要的目录对象。本节通过一组 LDIF 示例演示这些基本操作，包括创建分区、容器、用户、用户代理和组。
 
-现在您已经了解了什么是活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)以及如何安装它，您可能正面对一个空的 AD LDS，琢磨着：“接下来做什么？”本节将引导您完成一些常见且简单的任务，包括创建应用程序分区( Application Partition )并向其中填充一些数据。这些示例假设您已使用 *MS-User.LDF* 和 *MS-UserProxy.LDF* 文件安装了 AD LDS 实例。所有示例都将使用 LDAP 数据交换格式( LDAP Data Interchange Format ,LDIF) 文件和 *ldifde.exe* 进行更新，因为此工具适用于每个服务器，且无需脚本知识。如果您熟悉脚本编写或其他 LDAP 应用程序，也可以使用它们。
+以下示例假设 AD LDS 实例已经导入 `MS-User.LDF` 和 `MS-UserProxy.LDF`，并使用 `ldifde.exe` 执行目录修改。LDIF 文件便于保存和重复执行目录变更；熟悉脚本或其他 LDAP 客户端的读者，也可以使用相应工具完成相同操作。
 
 
 
@@ -451,13 +458,11 @@ ADAMInstall 和 ADAMUninstall 等名称属于早期 ADAM 工具链。现代部�
 
 #### 创建应用程序分区
 
-通常，使用 AD LDS 并向其中添加数据的首要步骤是创建一个应用程序分区来存储这些数据。如果在实例安装期间已经创建了应用程序分区，那么除非您希望在同一实例中创建额外的应用程序分区，否则无需担心此步骤。
+应用程序分区用于存放应用程序的数据。若实例安装时已经创建了所需分区，就可以直接使用；否则，需要先创建分区，再向其中添加对象。
 
-AD LDS 允许您使用任何容器类作为应用程序分区的根。如果您希望应用程序分区的根为 `container`、`domainDNS`、`organizationalUnit`、`c`、`o`，甚至 `user`，都可以轻松设置。创建应用程序分区只需指定三项数据：可分辨名称( Distinguished Name ,DN)、`objectClass` 和 `instanceType`。`instanceType` 属性的值必须始终为 `5`，因此您只需确定两个属性：DN 和 `objectClass`。
+创建 AD LDS 应用程序分区时，需要指定分区根对象的可分辨名称（Distinguished Name，DN）、`objectClass` 和 `instanceType`。其中 `instanceType` 的值为 `5`；DN 决定分区根对象在目录树中的位置，`objectClass` 则指定根对象所属的类。例如，使用 `organizationalUnit` 类时，DN 通常以 `OU=` 开头；使用 `container` 类时，则以 `CN=` 开头。
 
-可分辨名称是分区根的完全限定名称。这是您访问应用程序分区时将使用的值。`objectClass` 是您希望根对象所属的类型，该选择将影响根的 DN。例如，如果您选择 `organizationalUnit`，则 DN 将以 `OU=` 开头。
-
-以下示例将创建多个具有不同对象类的应用程序分区。如果您只想创建一个分区，请仅复制您希望使用的应用程序分区类型。
+AD LDS 允许使用符合要求的容器类作为应用程序分区根对象。下面的 LDIF 示例展示了几种不同类型的分区根对象。每个条目都会创建一个分区；如果只需要其中一种类型，只需保留对应的条目。
 
 创建一个名为 *create_app_parts.ldf* 的 LDIF 文件，内容如下：
 
