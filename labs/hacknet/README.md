@@ -85,6 +85,8 @@ Add `<target-ip> hacknet.trytopwn.test` to the AttackBox `/etc/hosts`, then brow
 
 **Full isolated player-path acceptance PASS:** [GitHub Actions #47640765334](https://github.com/10010100111000/AttackBoxModule/actions/runs/47640765334) — commit `21f1c3de921fb56630db2074bdd0a321f70d6fa4`
 
+**Main-branch image publication PASS:** [GitHub Actions #47427662482](https://github.com/10010100111000/AttackBoxModule/actions/runs/47427662482). Published `hacknet-latest` and `hacknet-sha-aac697423a21`, digest `sha256:737f60284ab87edb5b9ee47e2b1988532ee2be51f837b9ab6191d7036f68805d`.
+
 - Immutable Flag Manifest, Challenge answers, exact baked User/Root Flag contents, ownership and modes: PASS
 - One Debian 12 image build; MariaDB initialization; Django migrations and seed data: PASS
 - Nginx, Gunicorn, OpenSSH startup and healthcheck: PASS
