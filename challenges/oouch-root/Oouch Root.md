@@ -37,7 +37,7 @@ prompt: |
 answer: "/tmp/uwsgi.socket"
 match: trim
 hint: |
-  检查 Consumer 应用配置与 uWSGI 启动参数，确认 Nginx 将请求转发到哪个 Unix Socket，并核对该 Socket 的文件权限。
+  枚举本机 Unix Socket，观察 Nginx/uWSGI 之间使用的套接字路径；再检查该 Socket 的属主、属组和权限，确认当前 qtc-app 是否也能向它发送请求。
 ~~~
 
 ~~~quiz
@@ -48,7 +48,7 @@ prompt: |
 answer: "htb.oouch.Block"
 match: trim
 hint: |
-  从本地 D-Bus 配置和服务定义中确认服务注册名称。不要把 bus name、object path 和 interface 混为一谈。
+  枚举系统总线当前注册的服务，或检查可读取的 D-Bus 服务定义。区分 well-known bus name、object path 和 interface；三者不是同一个字段。
 ~~~
 
 ~~~quiz
