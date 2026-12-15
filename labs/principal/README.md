@@ -49,7 +49,7 @@ Evidence: [Principal full-chain CI #47931263363](https://github.com/100101001110
 
 | Stage | Learning objective | Target location |
 |---|---|---|
-| Web | CVE-2026-29000: JWE-wrapped raw JSON claims / missing inner signature validation | Admin-only audit record returned by `GET /api/settings` |
+| Web | CVE-2026-29000: JWE-wrapped unsigned PlainJWT / missing inner signature validation | Admin-only audit record returned by `GET /api/settings` |
 | User | Application credential disclosure and cross-service password reuse | `/home/svc-deploy/user.txt` |
 | Root | `deployers` group reads SSH CA private key; forge a root user certificate | `/root/root.txt` |
 
@@ -95,7 +95,7 @@ Measured on the Ubuntu 24.04 GitHub Actions runner in [CI #47930061737](https://
 The dedicated workflow must verify:
 
 1. Public pages, login, user/manager authorization, directory and profile persistence, including the desktop Chromium browser smoke.
-2. The raw JSON claims object encrypted as RSA-OAEP-256/A256GCM JWE is accepted by real pac4j-jwt 6.0.3.
+2. The unsigned compact PlainJWT (`alg: none`) encrypted inside an RSA-OAEP-256/A128GCM JWE with `cty: JWT` and `kid: enc-key-1` is accepted by real pac4j-jwt 6.0.3.
 3. The same unsigned PlainJWT-in-JWE, including `cty: JWT` and the published `kid`, is rejected by pac4j-jwt 6.3.3.
 4. The Web Flag is returned only by the administrator-only audit API.
 5. The directory identifies `svc-deploy`; administrator settings disclose the credential and SSH CA context.
