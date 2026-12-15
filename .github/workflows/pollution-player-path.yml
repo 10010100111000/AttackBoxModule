@@ -7,6 +7,8 @@ on:
     branches: [lab/htb-pollution, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/pollution/Dockerfile"
+      - "labs/pollution/README.md"
+      - "labs/pollution/source-lock.json"
       - "labs/pollution/config/**"
       - "labs/pollution/collect/**"
       - "labs/pollution/developers/**"
