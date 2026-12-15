@@ -3,7 +3,6 @@ category: Linux Privilege Escalation
 tags:
   - SSH
   - Memory Corruption
-  - Stack Overflow
   - SUID
 summary: 内部报表组件未能正确限制消息索引，可能影响其执行权限边界。
 level: hard
@@ -59,5 +58,5 @@ prompt: |
 answer: "TTP{r5z2b7n4t6c3m2qx}"
 match: trim
 hint: |
-  SSH 登录后检查内部服务是否只监听回环地址。分析 Nreport 二进制的消息索引处理和状态数据布局，重点关注未校验的索引是否会覆盖函数指针或其他控制数据。
+  SSH 登录后检查内部服务是否只监听回环地址。分析内部报表程序的消息索引处理和状态数据布局，重点关注未校验的索引是否会覆盖函数指针或其他控制数据。
 ~~~
