@@ -30,10 +30,12 @@ The original reconstruction only handled suspicious form submissions. An ordinar
 Three Challenges share this one Lab image and one target instance:
 
 - Headless: integrated User and Root path.
-- Report Review: blind XSS, administrator browser context and Web User Flag.
-- Syscheck: focused sudo relative-path privilege escalation and Root Flag.
+- Report Review: blind XSS, administrator browser context and User Flag.
+- Syscheck: complete independent entry path through the same Web/User stages, then focused sudo relative-path privilege escalation and Root Flag.
 
-The two focused Challenges reuse the corresponding Flag from the integrated Challenge. They do not create separate target images.
+Every Challenge starts from a fresh initial target state. Syscheck does not require Report Review completion or any prior Challenge submission; it repeats the public support-report and dashboard path before reaching the sudo stage. The focused Challenges reuse the corresponding immutable Flags from the integrated Challenge and do not create separate target images.
+
+The public portal is directly reachable at `http://<target-ip>:5000/`; no hosts mapping or port reconnaissance is required.
 
 ## Flags and release lifecycle
 
