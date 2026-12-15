@@ -3,18 +3,18 @@ category: Linux Privilege Escalation
 tags:
   - Sudo
   - PATH Hijacking
-summary: "你已经取得 Previse 的普通主机账户。维护团队希望确认备份操作是否真正受到权限边界保护。"
+summary: "Previse 的文件门户与主机维护功能存在跨权限边界的信任关系。请从公开入口完成独立审查。"
 level: easy
 lab: previse
 ---
 
 # Previse Root
 
-你已经取得 Previse 的普通主机账户。运维团队允许该账户执行一项系统维护操作，但需要确认维护流程是否会意外扩大账户权限。
+Previse 的运维团队允许普通支持账户执行一项系统维护操作。请从公开 HTTP 入口重新完成必要的 Web 与账户调查，取得普通主机账户后，再检查维护脚本和权限配置是否会意外扩大账户权限。
 
-请从已有的普通账户开始，完成本机维护功能与权限配置的安全审查。
+**访问入口：** `http://<靶机IP>/`
 
-**目标主机：** 已分配的 Previse Lab 实例
+本题从全新靶机开始，不依赖「Previse User」Challenge 的完成记录或预先建立的会话；按顺序提交 Web、User 和 Root 三个阶段的 Flag。
 
 ~~~quiz
 title: HTTP response status
