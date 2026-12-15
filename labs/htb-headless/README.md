@@ -1,6 +1,6 @@
 # HTB Headless — Blind XSS, command injection and sudo path hijack
 
-**Status: single-target player-path E2E and generic image build passed.** This is an independent reconstruction of the retired HTB machine's observable application and vulnerable components, not the original VM image.
+**Status: baseline single-target player-path E2E and generic image build passed.** The post-support-ticket baseline is [Full E2E #46989085359](https://github.com/10010100111000/AttackBoxModule/actions/runs/46989085359); the current audit branch adds explicit independent-start Challenge and Quiz assertions and reruns the full path. This is an independent reconstruction of the retired HTB machine's observable application and vulnerable components, not the original VM image.
 
 ## Player path
 
