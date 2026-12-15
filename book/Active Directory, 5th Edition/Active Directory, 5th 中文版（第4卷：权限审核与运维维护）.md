@@ -1007,7 +1007,7 @@ AD DS 允许通过配置命名上下文中的 `CN=Directory Service,CN=Windows N
 - Print Operators
 - Backup Operators
 
-该设置使用 `dsHeuristics` 第 16 个字符（从 1 开始计数）表示的十六进制掩码 `dwAdminSDExMask)。各位含义如下：
+该设置使用 `dsHeuristics` 第 16 个字符（从 1 开始计数）表示的十六进制掩码 `dwAdminSDExMask`。各位含义如下：
 
 | 掩码位 | 十六进制值 | 被排除的组 |
 | --- | ---: | --- |
@@ -1090,7 +1090,7 @@ ADAC 的 Dynamic Access Control 节点集中管理声明类型、资源属性、
 
 **建议值只是管理界面的可选值提示**
 
-如果属性通常只使用一组固定值，可以为声明类型配置建议值（Suggested Values）。例如，为 Employee Type 声明添加 `FullTime`、`Contractor` 和 `Vendor)。其中 Value 是实际写入 AD 属性、并参与条件比较的值；Display Name 是管理界面向管理员显示的名称。二者可以不同，但访问规则比较的是实际值，不是显示名称。
+如果属性通常只使用一组固定值，可以为声明类型配置建议值（Suggested Values）。例如，为 Employee Type 声明添加 `FullTime`、`Contractor` 和 `Vendor`。其中 Value 是实际写入 AD 属性、并参与条件比较的值；Display Name 是管理界面向管理员显示的名称。二者可以不同，但访问规则比较的是实际值，不是显示名称。
 
 图 16-21 展示了为声明添加建议值的过程。
 
@@ -1135,7 +1135,7 @@ ADAC 的 Dynamic Access Control 节点集中管理声明类型、资源属性、
 在 ADAC 的 Central Access Rules 中创建规则。规则包含两个核心部分：
 
 1. **目标资源条件（Target Resource）**：判断哪些文件或文件夹属于规则范围，例如资源属性 `Resource.PII = True`，且影响级别为 Medium 或 High。
-2. **权限（Permissions）**：定义符合目标条件的资源应满足的访问要求，例如用户必须属于 Domain Users，且用户声明 `Employee Type` 的值为 `FullTime)。
+2. **权限（Permissions）**：定义符合目标条件的资源应满足的访问要求，例如用户必须属于 Domain Users，且用户声明 `Employee Type` 的值为 `FullTime`。
 
 图 16-22 展示了中央访问规则的目标资源条件。
 
