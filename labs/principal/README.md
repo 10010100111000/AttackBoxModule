@@ -96,7 +96,7 @@ The dedicated workflow must verify:
 
 1. Public pages, login, user/manager authorization, directory and profile persistence, including the desktop Chromium browser smoke.
 2. The raw JSON claims object encrypted as RSA-OAEP-256/A256GCM JWE is accepted by real pac4j-jwt 6.0.3.
-3. The same raw-claims JWE is rejected by pac4j-jwt 6.3.3.
+3. The same unsigned PlainJWT-in-JWE is rejected by pac4j-jwt 6.3.3.
 4. The Web Flag is returned only by the administrator-only audit API.
 5. The directory identifies `svc-deploy`; administrator settings disclose the credential and SSH CA context.
 6. The disclosed credential opens a real OpenSSH session as `svc-deploy`; the player retrieves the User Flag and cannot read the Root Flag.
