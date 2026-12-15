@@ -94,7 +94,7 @@
     "node_prototype_pollution_root": "pass",
     "challenge_writeup_sync": "pass",
     "ghcr_release": "pending main merge; PR validation does not publish",
-    "challenge_stage_acceptance": "partial",
+    "challenge_stage_acceptance": "pending_corrected_root_harness",
     "challenge_stage_modes": {
       "web": "POLLUTION_MODE=web: fresh target; complete forum/role/XXE/Redis path; verify Web Flag and stop",
       "user": "POLLUTION_MODE=user: fresh target; repeat Web path, complete PHP filter and FastCGI pivot; verify User Flag and stop",
@@ -105,10 +105,10 @@
     "challenge_stage_results": {
       "web": "passed: independent clean target, exact Web Flag retrieved, then stopped",
       "user": "passed: independent clean target, exact User Flag retrieved through the Victor FastCGI pool, then stopped",
-      "root": "not passed: independent run reached API account registration but failed because the harness tried to reuse the Collect administrator session after Redis had replaced its session record with the Developers auth record"
+      "root": "first independent run failed due harness ordering: API user registration occurred after Redis replaced the Collect administrator session"
     },
-    "required_harness_correction": "For root mode, register the internal API account while the Collect administrator session is still intact, before rewriting the shared Redis PHP session. Web and User modes should skip API account creation.",
-    "latest_stage_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49475077707"
+    "required_harness_correction": "Resolved in current branch: Root mode registers the internal API user while the Collect administrator session is still intact, before Redis session rewriting. Web and User modes skip this Root-only setup.",
+    "latest_stage_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49476822120"
   },
   "ci_policy": {
     "push_pull_request": "smoke_only",
