@@ -2526,7 +2526,7 @@ Handle ProcessId ThreadId ClassName
 
 *补充示意图：SendMessage 等待目标窗口过程处理并返回；PostMessage 将消息放入目标线程的队列后立即返回，之后由消息循环分派。*
 
-代码清单 3-6 中的 `ProcessId` 和 `ThreadId` 表示创建窗口的进程和线程。窗口与创建它的线程关联，窗口过程通常由该线程执行。其他线程可以在系统安全规则允许的情况下向窗口发送或投递消息。创建窗口的线程通常运行消息循环：通过 `GetMessage` 或 `PeekMessage` 取得消息，必要时调用 `TranslateMessage` 转换键盘消息，再由 `DispatchMessage` 将消息分派给相应的窗口过程。如果线程长时间不处理消息，窗口就可能被系统标记为无响应。
+代码清单 3-6 中的 `ProcessId` 和 `ThreadId` 表示创建窗口的进程和线程。窗口与创建它的线程关联，窗口过程通常由该线程执行。窗口消息只能在位于同一桌面的进程之间传递；即使位于同一桌面，跨进程消息仍可能受到 UIPI 等安全机制限制。创建窗口的线程通常运行消息循环：通过 `GetMessage` 或 `PeekMessage` 取得消息，必要时调用 `TranslateMessage` 转换键盘消息，再由 `DispatchMessage` 将消息分派给相应的窗口过程。如果线程长时间不处理消息，窗口就可能被系统标记为无响应。
 
 最后一列 `ClassName` 是窗口类（Window Class）的名称。窗口类定义创建窗口时使用的公共属性及窗口过程等信息。调用 `CreateWindowEx` 时需要指定窗口类，应用程序可以注册自己的窗口类，也可以使用系统提供的按钮等标准控件类。
 
@@ -2571,6 +2571,8 @@ PID: 10064 - Battery Meter
 
 扩展阅读：[About Window Stations and Desktops](https://learn.microsoft.com/en-us/windows/win32/winstation/about-window-stations-and-desktops)、[Desktops](https://learn.microsoft.com/en-us/windows/win32/winstation/desktops)、[Thread Connection to a Desktop](https://learn.microsoft.com/en-us/windows/desktop/winstation/thread-connection-to-a-desktop)、[Messages and Message Queues](https://learn.microsoft.com/en-us/windows/win32/winmsg/messages-and-message-queues)、[About Messages and Message Queues](https://learn.microsoft.com/en-us/windows/win32/winmsg/about-messages-and-message-queues)。
 
+会话与服务隔离的扩展阅读：[Service Changes for Windows Vista](https://learn.microsoft.com/en-us/windows/win32/services/service-changes-for-windows-vista)、[Interactive Services](https://learn.microsoft.com/en-us/windows/win32/services/interactive-services)、[ChangeWindowMessageFilterEx](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-changewindowmessagefilterex)。
+
 #### 控制台会话
 
 早期 Windows NT 已支持多个用户同时通过身份验证并分别运行进程，但在引入终端服务之前，交互式图形操作通常依赖同一个物理控制台。Windows NT 4.0 Terminal Server Edition 提供了多用户交互式会话支持，Windows XP 则将相关机制用于远程桌面和快速用户切换。
@@ -2602,13 +2604,13 @@ Windows 可以通过物理控制台上的键盘、鼠标和显示设备提供交
 
 快速用户切换功能允许不同用户轮流使用物理控制台，而不必注销此前已登录的用户。切换后，先前用户的进程仍可在后台运行，但当前控制台不再显示其桌面。
 
-Windows 为各会话维护独立的会话相关内核资源，以实现会话之间的隔离。在现代 Windows 中，会话 0 主要用于系统服务等非交互式进程，与普通用户的交互式会话分离。会话 0 中的进程可以使用某些 GUI 功能，但通常不能直接向用户当前的交互式桌面显示界面。
+Windows 为各会话维护独立的会话相关资源，以实现会话之间的隔离。在现代 Windows 中，会话 0 专门用于服务及其他非交互式系统进程；交互式用户登录通常位于其他会话中。服务即使创建 GUI 窗口，也不会因此获得向用户当前桌面显示界面的能力。需要与用户交互的服务通常应在用户会话中启动独立的界面进程，再通过受访问控制保护的 IPC（例如命名管道）与服务通信，而不是让高权限服务直接创建交互式窗口。
 
 ##### Shatter 攻击
 
 在 Windows Vista 之前，交互式用户程序与许多服务都运行在会话 0 中。窗口消息机制允许同一桌面上的进程相互发送消息；当高权限服务创建了可被低权限进程访问的窗口，而服务又不安全地处理来自其他进程的消息时，就可能形成被称为“Shatter 攻击”的攻击面。Shatter 攻击发生在普通用户能够向同一会话中权限更高的应用程序发送窗口消息以提升权限时。例如，`WM_TIMER`消息可以接受一个任意的函数指针，权限更高的应用程序在收到该消息时会调用这个指针。普通用户可以发送带有精心选择的函数指针的消息，从而在特权应用程序的上下文中执行任意代码。
 
-Windows Vista 引入了两项重要缓解措施。第一项是会话 0 隔离，将交互式用户会话与服务所在的会话 0 分离，降低用户进程直接向会话 0 中服务窗口发送消息的机会。第二项是用户界面特权隔离（User Interface Privilege Isolation，UIPI），依据进程的完整性级别限制低完整性进程向较高完整性进程的窗口发送部分消息。UIPI 并不意味着所有跨进程窗口消息都会被无条件拒绝；具体消息是否允许，取决于消息类型、过滤规则和进程安全上下文。
+Windows Vista 引入了两项重要缓解措施。第一项是会话 0 隔离，将交互式用户会话与服务所在的会话 0 分离，降低用户进程直接向会话 0 中服务窗口发送消息的机会。第二项是用户界面特权隔离（User Interface Privilege Isolation，UIPI），依据进程的完整性级别限制低完整性进程向较高完整性进程的窗口发送部分消息。UIPI 并不意味着所有跨进程窗口消息都会被无条件拒绝；具体消息是否允许，取决于消息类型、过滤规则和进程安全上下文。应用程序可以通过 `ChangeWindowMessageFilterEx` 为特定窗口调整消息过滤规则，但这会改变窗口的安全边界，不能把它当作通用的兼容性开关。
 
 与控制台会话相关的另一个重要功能是命名对象的分离。在上一章中，我们讨论了`*BaseNamedObjects*`目录，它是命名对象的全局位置，为多个用户提供共享资源的手段。然而，如果多个用户可以同时登录系统，很容易出现名称冲突。Windows通过在每个控制台会话的`*\Sessions\<N>\BaseNamedObjects*`目录下创建BNO目录来解决这个问题，其中`*<N>*`是控制台会话ID。`*\Sessions*`目录还包含一个用于窗口站的目录，位于`*\Sessions\<N>\Windows*`下，这确保了窗口资源也被分离。你可以使用`*NtObjectSession*`驱动器列出当前控制台会话的BNO目录，如代码清单 3-9所示。
 
