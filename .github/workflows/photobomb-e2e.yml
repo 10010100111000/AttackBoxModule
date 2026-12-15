@@ -1,6 +1,15 @@
 name: Photobomb versioned Flags and single-instance command injection E2E
 
 on:
+  push:
+    branches: [main, audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "labs/photobomb/**"
+      - "challenges/photobomb/**"
+      - "challenges/photobomb-image-conversion/**"
+      - "challenges/photobomb-path-hijack/**"
+      - "scripts/generate_photobomb_release.py"
+      - ".github/workflows/photobomb-e2e.yml"
   pull_request:
     paths:
       - "labs/photobomb/**"
@@ -102,7 +111,7 @@ jobs:
           docker build --pull --progress=plain -t ttp-photobomb-browser:e2e \
             -f labs/photobomb/tests/Dockerfile.browser labs/photobomb/tests
 
-      - name: Run the complete network-only attack path on one clean instance
+      - name: Run browser and each Challenge on separate clean targets
         env:
           EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
           EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
@@ -121,36 +130,48 @@ jobs:
           trap cleanup EXIT
           docker network create --internal photobomb-e2e
 
-          docker run -d --name photobomb-target --network photobomb-e2e \
-            --network-alias photobomb-target --memory 192m --cpus 1 --pids-limit 128 \
-            ttp-photobomb:ci >/dev/null
+          start_target() {
+            docker rm -f photobomb-target 2>/dev/null || true
+            docker run -d --name photobomb-target --network photobomb-e2e \
+              --network-alias photobomb-target --memory 192m --cpus 1 --pids-limit 128 \
+              ttp-photobomb:ci >/dev/null
+            ready=0
+            for attempt in $(seq 1 60); do
+              state=$(docker inspect -f '{{.State.Status}}' photobomb-target)
+              health=$(docker inspect -f '{{.State.Health.Status}}' photobomb-target)
+              if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+                docker logs photobomb-target
+                echo "Photobomb failed before becoming healthy"
+                exit 1
+              fi
+              if [ "$health" = "healthy" ]; then ready=1; break; fi
+              sleep 2
+            done
+            test "$ready" = 1
+          }
 
-          ready=0
-          for attempt in $(seq 1 60); do
-            state=$(docker inspect -f '{{.State.Status}}' photobomb-target)
-            health=$(docker inspect -f '{{.State.Health.Status}}' photobomb-target)
-            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
-              docker logs photobomb-target
-              echo "Photobomb failed before becoming healthy"
-              exit 1
-            fi
-            if [ "$health" = "healthy" ]; then ready=1; break; fi
-            sleep 2
-          done
-          test "$ready" = 1
-
+          # The browser gets a pristine target; its print cache and UI actions
+          # cannot affect the attacker's conversion or later Challenge runs.
+          start_target
           docker run --name photobomb-browser --network photobomb-e2e \
             -e TARGET_URL=http://photobomb-target \
             ttp-photobomb-browser:e2e
+          mkdir -p artifacts
+          docker cp photobomb-browser:/home/pwuser/photobomb/artifacts/. artifacts/
+          docker rm -f photobomb-browser photobomb-target >/dev/null
 
-          docker run --rm --name photobomb-attacker --network photobomb-e2e \
-            -e TARGET_URL=http://photobomb-target \
-            -e EXPECTED_USER_FLAG="$EXPECTED_USER_FLAG" \
-            -e EXPECTED_ROOT_FLAG="$EXPECTED_ROOT_FLAG" \
-            ttp-photobomb-attacker:ci
-
-          docker stats --no-stream photobomb-target --format "Photobomb memory={{.MemUsage}} pids={{.PIDs}}"
-          echo "PASS: one baked Flag set completed recon -> real ImageMagick command injection -> wizard User Flag -> sudo PATH hijack -> UID 0 Root Flag"
+          for mode in integrated web root; do
+            echo "=== Fresh Photobomb Challenge instance: $mode ==="
+            start_target
+            docker run --rm --name photobomb-attacker --network photobomb-e2e \
+              -e TARGET_URL=http://photobomb-target \
+              -e CHALLENGE_MODE="$mode" \
+              -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
+              ttp-photobomb-attacker:ci
+            docker stats --no-stream photobomb-target --format "Photobomb $mode memory={{.MemUsage}} pids={{.PIDs}}"
+            docker rm -f photobomb-target >/dev/null
+          done
+          echo "PASS: browser UI, integrated Challenge, Image Conversion and Maintenance Path each used separate clean targets"
 
       - name: Upload desktop browser evidence
         if: always()
@@ -185,5 +206,5 @@ jobs:
 
       - name: Summarize
         run: |
-          echo "Two versioned Flags were baked into one target image and retrieved through the real ImageMagick command injection and sudo PATH hijack chain." >> "$GITHUB_STEP_SUMMARY"
-          echo "No runtime Worker Flag injection is used. One target instance and one independent attacker are used."
+          echo "Two versioned Flags were baked into one target image. The integrated Challenge, Web-only Image Conversion and Root-only Maintenance Path each ran against separate clean targets." >> "$GITHUB_STEP_SUMMARY"
+          echo "No runtime Worker Flag injection is used. Browser UI and each Challenge use independent clean target instances."
