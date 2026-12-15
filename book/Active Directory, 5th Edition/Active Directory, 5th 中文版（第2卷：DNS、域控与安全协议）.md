@@ -1223,6 +1223,10 @@ RODC 常见的部署场景主要有两种。
 
 **允许缓存不等于已经缓存。** PRP 首先决定某个账户的秘密是否可以复制到指定 RODC；只有当账户通过该 RODC 完成适用的身份验证并触发密码缓存，或管理员显式执行预填充操作后，秘密才会实际存在于该 RODC。反过来，账户被加入拒绝列表后，策略会阻止后续缓存，但若秘密此前已经复制到 RODC，还必须执行相应的密码缓存清除操作，并确认秘密已从本地缓存中撤销。评估离线登录能力时，应同时检查“有效 PRP 是否允许”和“目标 RODC 是否已经缓存”，不能只看允许组成员身份。参见 [Microsoft Learn：AD DS Configuration Wizard Page Descriptions](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-ds-installation-and-removal-wizard-page-descriptions) 和 [Microsoft Learn：Administering the Password Replication Policy](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/rodc/administering-the-password-replication-policy)。
 
+![RODC 密码复制策略与实际缓存过程](./image/diagrams/rodc-prp-cache-decision.svg)
+
+*补充示意图：先判断账户在这台 RODC 上是否获准缓存，再判断秘密是否已经存在。允许列表不会自动把所有成员的密码复制过来；拒绝策略也不会自动删除此前已缓存的秘密。*
+
 PRP 的允许与拒绝规则保存在 RODC 计算机对象的两个多值属性中：
 
 - **`msDS-RevealOnDemandGroup`**：保存允许其密码按需复制到该 RODC 的用户或安全组，通常称为*允许列表（Allowed List）*。
