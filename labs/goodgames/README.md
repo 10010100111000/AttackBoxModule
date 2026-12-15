@@ -62,4 +62,6 @@ To prepare a new release, run `python3 scripts/generate_goodgames_release.py --v
 
 - Game Warrior frontend template attribution is retained in the source HTML.
 - Volt Flask/Jinja UI source is pinned to the original commit and its attribution notices are retained. The build fetches the preserved public fork at that exact commit; the build host needs outbound access to GitHub.
+- Original player-path reference: [0xdf — HTB GoodGames](https://0xdf.gitlab.io/2022/02/23/htb-goodgames.html). The original chain continues from a root-in-container shell through the mounted host home directory to host root. TryToPwn intentionally excludes that container-escape stage; this reconstruction runs the SSTI as unprivileged `augustus` and ends at the Web Flag.
+- Latest audit-branch independent attacker E2E: [run #49436423870](https://github.com/10010100111000/AttackBoxModule/actions/runs/49436423870), commit `d054238d8ac1a6478d08c1a6d390ec3b2f46fc2b`. It verifies normal member/contact flows, SQLi admin discovery, reading the internal-host link from the recovered admin account page, hash recovery, internal login, stored Jinja2 evaluation, command execution as `augustus`, and exact Web Flag retrieval. Image size: 56,798,584 bytes.
 - See `LICENSE-NOTICES.txt` for bundled asset notices.
