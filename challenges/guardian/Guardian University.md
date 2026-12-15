@@ -24,7 +24,7 @@ title: University Record 01
 kind: flag
 prompt: |
   提交校园通信业务阶段取得的完整 Flag。
-hint: 先从公开门户进入 Student Portal；帮助页说明了新生初始密码，公开页面也能找到学生编号线索。登录后再检查消息会话与账户之间的关系。
+hint: 先从公开门户进入 Student Portal；帮助页说明了新生初始密码，公开页面也能找到学生编号线索。登录后查看通讯录中的联系人链接，留意链接携带的用户编号，并尝试读取不包含当前学生的两名员工之间的会话。
 answer: "TTP{guardian_chat_6f2a9c4e1b8d3075}"
 match: trim
 ~~~
