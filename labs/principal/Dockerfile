@@ -4,7 +4,13 @@ FROM maven:3.9.9-eclipse-temurin-17-alpine AS build
 ARG PAC4J_VERSION
 WORKDIR /build
 COPY pom.xml .
-RUN mvn -B -ntp -Dpac4j.version=$PAC4J_VERSION dependency:go-offline
+RUN set -eu; \
+    for attempt in 1 2 3 4 5; do \
+      if mvn -B -ntp -Dpac4j.version=$PAC4J_VERSION dependency:go-offline; then exit 0; fi; \
+      if [ "$attempt" -eq 5 ]; then exit 1; fi; \
+      echo "Maven Central fetch failed; retrying in $((attempt * 15)) seconds (attempt $attempt/5)"; \
+      sleep "$((attempt * 15))"; \
+    done
 COPY src/ src/
 RUN mvn -B -ntp -DskipTests -Dpac4j.version=$PAC4J_VERSION package \
  && test -s target/principal.jar
