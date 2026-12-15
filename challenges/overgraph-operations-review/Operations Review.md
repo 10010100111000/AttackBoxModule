@@ -3,7 +3,7 @@ category: Web Security
 tags:
   - IDOR
   - Open Redirect
-  - Stored XSS
+  - XSS
   - CSRF
   - AngularJS CSTI
 summary: 运维团队需要查看一条仅对管理员开放的 Operations Review 记录。
