@@ -23,6 +23,14 @@ for stage, challenge_path in challenge_paths.items():
     expected = manifest["flags"][stage]
     seed = (ROOT / "flags" / f"{stage}.txt").read_text(encoding="utf-8").strip()
     challenge = challenge_path.read_text(encoding="utf-8")
+    if "http://<靶机IP>:8080/" not in challenge:
+        raise SystemExit(f"{stage}: public HTTP entry is missing")
+    if not re.search(r"(?m)^hint:\\s*\\|", challenge):
+        raise SystemExit(f"{stage}: Flag Hint is missing")
+    if stage in {"user", "root"} and "fresh target" not in challenge.lower():
+        raise SystemExit(f"{stage}: Challenge must explicitly start from a fresh target")
+    if stage == "root" and "pre-existing shell" in challenge.lower():
+        raise SystemExit("root: Challenge must not require an existing shell")
     answer_match = re.search(r'(?m)^answer:\s*["\']?([^"\'\s]+)', challenge)
     if not answer_match:
         raise SystemExit(f"{stage}: Challenge answer is missing")
@@ -37,4 +45,4 @@ for stage, challenge_path in challenge_paths.items():
 if len(values) != len(set(values)):
     raise SystemExit("Principal release Flags must be unique")
 
-print("PASS: Web, User and Root release Flags match all image seeds and Challenge answers")
+print("PASS: Web, User and Root release Flags, public entries, progressive Hints and independent starts are valid")
