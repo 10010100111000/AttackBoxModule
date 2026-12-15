@@ -36,6 +36,6 @@ The original target's public behavior is reconstructed from the public applicati
 
 ## Acceptance boundary
 
-The dedicated workflow starts one target and one disposable non-root attacker on an internal Docker network. The attacker obtains all four exact Flags through the exposed HTTP/SSH entry points and callback observations; it does not use direct target filesystem reads to claim an exploit stage. The workflow's Docker-side database update only expires an auction fixture so the normal-bid regression can be tested deterministically.
+The dedicated workflow starts one target and one disposable non-root attacker on an internal Docker network. The attacker obtains all four exact Flags through the exposed HTTP entry point and callback observations; it does not use direct target filesystem reads to claim an exploit stage. The attacker also attempts SSH authentication as auctioneer using the recovered correct password and asserts that sshd returns Permission denied, then proves the same credential works for the intended local PTY-backed su transition. The workflow's Docker-side database update only expires an auction fixture so the normal-bid regression can be tested deterministically. Latest full evidence: https://github.com/10010100111000/AttackBoxModule/actions/runs/49448413993.
 
 The original custom native ELF implementations are not available in the public source evidence used for this reconstruction. The C client/daemon are explicit behavior reconstructions. Worker deployment and platform scheduling are outside this Lab acceptance.
