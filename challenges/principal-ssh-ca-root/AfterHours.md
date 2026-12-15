@@ -9,7 +9,7 @@ lab: principal
 
 请从全新的 Principal 公开门户开始，重新完成管理员访问与部署账户调查，再检查部署账户可访问的系统资源和 SSH 身份认证配置，判断其权限是否可能越过系统管理员边界。本题不依赖 Web 或 User Challenge 的完成记录，也不要求预先拥有主机 Shell。
 
-**Access:** `http://<靶机IP>:8080/` (HTTP/8080). The SSH foothold must be established through the public application path.
+**访问入口：** `http://<靶机IP>:8080/`（HTTP/8080）。必须从公开应用入口重新建立 SSH 立足点。
 
 ~~~quiz
 title: Principal Root Flag
