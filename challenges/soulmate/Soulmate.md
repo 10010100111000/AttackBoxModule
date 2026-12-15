@@ -1,12 +1,24 @@
 ---
+category: Web Security
+tags:
+  - Authentication Bypass
+  - File Upload
+  - Credential Discovery
+  - SSH
+  - Linux Privilege Escalation
 summary: "社区网站、文件协作与系统维护由不同身份负责，请检查这些业务之间的权限边界。"
 level: medium
 lab: soulmate
 ---
+Soulmate 为成员提供社区资料维护功能，并由运营团队管理文件和主机服务。请从对外服务开始，审查文件门户、社区应用、服务身份资料、主机账户与系统服务之间的权限边界。
 
-Soulmate 为成员提供社区资料维护功能，并由运营团队管理文件和主机服务。请从对外服务与普通业务操作开始，审查社区和运维身份的访问范围。
+本题包含五个连续 Flag 目标，完整利用链从靶机初始状态开始。也可以分别使用五道专项 Challenge 学习各阶段；专项题彼此独立，不要求先完成其他 Challenge。
 
-本题在同一台靶机上考察文件服务管理、社区应用、服务身份资料、普通系统用户和系统管理员五个目标。各专项练习可以复用对应阶段。
+**访问入口：**
+- 社区主站：`http://soulmate.trytopwn.test/`
+- 文件门户：`http://ftp.soulmate.trytopwn.test/`
+
+请将以上两个主机名解析到当前靶机 IP。每道专项 Challenge 都从靶机初始状态开始，不依赖其他 Challenge 的完成结果。
 
 ~~~quiz
 title: 获取文件服务管理区的 Flag
