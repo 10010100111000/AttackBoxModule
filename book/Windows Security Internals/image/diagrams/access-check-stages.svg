@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="500" viewBox="0 0 1200 500" role="img" aria-labelledby="title desc">
+<title id="title">Windows 访问检查的主要阶段</title>
+<desc id="desc">将请求访问掩码作为 RemainingAccess，依次经过强制检查、令牌特权与所有者检查、DACL 自主访问检查，最终授予或拒绝请求。</desc>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#526579"/></marker>
+<style>
+.h{font:700 24px "Microsoft YaHei",sans-serif;fill:#172b3a}.t{font:700 19px "Microsoft YaHei",sans-serif;fill:#233746}.s{font:15px "Microsoft YaHei",sans-serif;fill:#42596b}.m{font:16px Consolas,monospace;fill:#233746}
+.start{fill:#e8f0f8;stroke:#557ca5;stroke-width:2}.mandatory{fill:#fff2d8;stroke:#b98732;stroke-width:2}.token{fill:#e5f2ec;stroke:#398267;stroke-width:2}.dacl{fill:#f4effa;stroke:#8668a5;stroke-width:2}.allow{fill:#e5f2ec;stroke:#398267;stroke-width:2}.deny{fill:#fcebec;stroke:#b85a61;stroke-width:2}.line{stroke:#526579;stroke-width:2.4;fill:none;marker-end:url(#a)}
+</style></defs>
+<rect width="1200" height="500" rx="16" fill="#fff"/>
+<text x="600" y="38" text-anchor="middle" class="h">Windows 访问检查：RemainingAccess 如何逐步被满足</text>
+<path d="M30 54H1170" stroke="#dce5ed" stroke-width="1.5"/>
+<rect x="35" y="90" width="220" height="100" rx="12" class="start"/>
+<text x="145" y="124" text-anchor="middle" class="t">访问请求</text>
+<text x="145" y="154" text-anchor="middle" class="m">DesiredAccess</text>
+<text x="145" y="177" text-anchor="middle" class="s">初始化 RemainingAccess</text>
+<path d="M255 140H300" class="line"/>
+<rect x="305" y="90" width="245" height="100" rx="12" class="mandatory"/>
+<text x="427" y="124" text-anchor="middle" class="t">强制访问检查</text>
+<text x="427" y="153" text-anchor="middle" class="s">进程信任 / AccessFilter</text>
+<text x="427" y="176" text-anchor="middle" class="s">完整性级别</text>
+<path d="M550 140H595" class="line"/>
+<rect x="600" y="90" width="245" height="100" rx="12" class="token"/>
+<text x="722" y="124" text-anchor="middle" class="t">令牌访问检查</text>
+<text x="722" y="153" text-anchor="middle" class="s">特权检查</text>
+<text x="722" y="176" text-anchor="middle" class="s">所有者隐含权限</text>
+<path d="M845 140H890" class="line"/>
+<rect x="895" y="90" width="270" height="100" rx="12" class="dacl"/>
+<text x="1030" y="124" text-anchor="middle" class="t">自主访问检查</text>
+<text x="1030" y="153" text-anchor="middle" class="s">按顺序处理适用 ACE</text>
+<text x="1030" y="176" text-anchor="middle" class="s">允许 / 拒绝 / 条件</text>
+<path d="M427 190V248H600" class="line"/>
+<path d="M722 190V248" class="line"/>
+<path d="M1030 190V248H600" class="line"/>
+<rect x="365" y="248" width="470" height="68" rx="12" class="start"/>
+<text x="600" y="277" text-anchor="middle" class="t">每个阶段都检查剩余请求权限</text>
+<text x="600" y="300" text-anchor="middle" class="m">RemainingAccess</text>
+<path d="M600 316V352H300V380" class="line"/>
+<path d="M600 316V352H900V380" class="line"/>
+<rect x="95" y="380" width="410" height="76" rx="12" class="allow"/>
+<text x="300" y="410" text-anchor="middle" class="t">全部请求权限已满足</text>
+<text x="300" y="437" text-anchor="middle" class="s">成功：返回 GrantedAccess</text>
+<rect x="695" y="380" width="410" height="76" rx="12" class="deny"/>
+<text x="900" y="410" text-anchor="middle" class="t">仍有请求权限未满足</text>
+<text x="900" y="437" text-anchor="middle" class="s">拒绝：STATUS_ACCESS_DENIED 等结果</text>
+<text x="600" y="485" text-anchor="middle" class="s">概念流程图：不同对象类型、API 与访问模式可能有额外规则；各阶段并非简单地把所有权限相加。</text>
+</svg>
