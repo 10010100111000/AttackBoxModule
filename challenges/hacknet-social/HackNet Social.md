@@ -26,7 +26,7 @@ prompt: |
   Submit the complete Flag associated with the Web application assessment.
 answer: "TTP{y7rlhudjleadxyfk}"
 match: trim
-hint: Start with the public community workflows and observe how member-provided content is handled.
+hint: Inspect the profile editor and the likes view together; pay attention to how a member-controlled username is rendered.
 ~~~
 ~~~quiz
 title: Retrieve the initial Linux user's Flag
@@ -35,7 +35,7 @@ prompt: |
   Submit the complete Flag associated with the ordinary Linux user stage.
 answer: "TTP{m7x4q2k6v5n3p7ra}"
 match: trim
-hint: After understanding the application data, follow how that identity relates to the host's ordinary account access.
+hint: Use the Mikey account details exposed by the Web stage to test the real SSH service, then confirm the resulting Linux identity.
 ~~~
 
 
