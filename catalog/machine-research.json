@@ -1194,7 +1194,7 @@
         "queue_order": 1,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "Existing Lab merged into main via PR #219. Three independent Challenge entry points are present: Web-only Community Portal (one Web Flag), HackNet Social (Web + Mikey User), and the cumulative From Mikey to Root Challenge (all five Flags from a fresh target). The release generator now verifies all three Challenge answer mappings. Full independent Kali AttackBox player path #47640765334 passed; build/normal-business/restart smoke #47641323107 passed. Main GHCR publication #47427662482 succeeded with digest sha256:737f60284ab87edb5b9ee47e2b1988532ee2be51f837b9ab6191d7036f68805d. Five Flags include three explicitly disclosed TryToPwn teaching checkpoints; original HTB objectives remain User and Root.",
+        "selection_note": "Existing Lab merged into main via PR #219. Three independent Challenge entry points are present: Web-only Community Portal (one Web Flag), HackNet Social (Web + Mikey User), and the cumulative From Mikey to Root Challenge (all five Flags from a fresh target). The release generator verifies all three Challenge answer mappings. Final audit-branch independent Kali AttackBox player path #49444196065 passed; build/normal-business/desktop Chromium/restart smoke #49444174164 passed. Main GHCR publication #47427662482 succeeded with digest sha256:737f60284ab87edb5b9ee47e2b1988532ee2be51f837b9ab6191d7036f68805d. Five Flags include three explicitly disclosed TryToPwn teaching checkpoints; original HTB objectives remain User and Root.",
         "tags": [
           "debian",
           "django",
@@ -1255,20 +1255,22 @@
           ]
         },
         "implementation_evidence": {
-          "workflow": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47640765334",
-          "tested_commit": "21f1c3de921fb56630db2074bdd0a321f70d6fa4",
+          "workflow": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49444196065",
+          "tested_commit": "2403813701086821837a8df8c188fe3100a43d80",
           "status": "full_chain_ci_passed_main_merged_ghcr_published",
-          "image_bytes": 392673002,
+          "image_bytes": 392667258,
           "image_mib": 374.4,
-          "memory_mib_first_start": 212.7,
-          "memory_mib_after_restart": 181.6,
+          "memory_mib_first_start": 210.4,
+          "memory_mib_after_restart": 186.4,
           "pids_first_start": 32,
           "pids_after_restart": 27,
-          "ci_scope": "Independent Kali AttackBox completes all five Flags through HTTP/SSH/SFTP on a private Docker bridge; build smoke verifies normal business, original seed integrity, permissions, GPG artifacts, browser UI and restart persistence.",
+          "ci_scope": "Independent Kali AttackBox completes all five Flags through HTTP/SSH/SFTP on a private Docker bridge; build smoke verifies all three Challenge answer mappings, normal business, original seed integrity, permissions, GPG artifacts, browser UI and restart persistence.",
           "main_image_publication": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47427662482",
-          "main_image_digest": "sha256:737f60284ab87edb5b9ee47e2b1988532ee2be51f837b9ab6191d7036f68805d"
+          "main_image_digest": "sha256:737f60284ab87edb5b9ee47e2b1988532ee2be51f837b9ab6191d7036f68805d",
+          "player_path_workflow": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49444196065",
+          "build_smoke_workflow": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49444174164"
         },
-        "note": "PR #219 已合并 main。五阶段独立玩家路径 #47640765334、build/normal-business/restart smoke #47641323107、Writeup sync #47427739249 均通过；主分支 GHCR 发布 #47427662482 成功。五枚 Flag 通过玩家侧 HTTP/SSH/SFTP 路径取得，Web/Sandy/Backup 三枚是明确披露的平台教学扩展。",
+        "note": "PR #219 已合并 main。五阶段独立玩家路径 #49444196065、build/正常业务/桌面 Chromium/restart smoke #49444174164、Writeup sync #47427739249 均通过；主分支 GHCR 发布 #47427662482 成功。五枚 Flag 通过玩家侧 HTTP/SSH/SFTP 路径取得，Web/Sandy/Backup 三枚是明确披露的平台教学扩展。",
         "merge_status": "merged_main_full_chain_e2e_passed_ghcr_published"
       },
       {
