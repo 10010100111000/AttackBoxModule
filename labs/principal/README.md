@@ -39,7 +39,7 @@ The public portal and its normal employee/manager paths are tested independently
 | My profile | `GET /api/profile`, `PUT /api/profile` | User reads and updates only their own profile; change persists | Chromium saves, reloads and re-reads the profile; persistence test repeats after restart | PASS |
 | Employee directory | `GET /api/users?q=operations` | Manager searches only their own department; ordinary analyst is denied | Chromium verifies analyst receives 403 and manager sees only Operations rows | PASS |
 | Security settings | `GET /api/settings` | Ordinary analyst receives 403; administrator can view security/infrastructure settings and audit record | Chromium verifies analyst denial; independent player E2E verifies administrator-only access and Web Flag retrieval | PASS |
-| Public signing/encryption key | `GET /api/auth/jwks` | Returns only the public RSA JWK used by the portal | Independent player client checks public key parameters and uses it for the raw-claims JWE test | PASS |
+| Public signing/encryption key | `GET /api/auth/jwks` | Returns only the public RSA JWK used by the portal | Independent player client checks public key parameters and uses it to construct the unsigned PlainJWT-in-JWE test | PASS |
 | Health | `GET /health` and Docker HEALTHCHECK | Returns `ok`; HTTP and SSH listeners are ready | CI startup loop and Docker health status | PASS |
 | SSH service | TCP/22 | Real OpenSSH accepts the seeded `svc-deploy` credential | Independent Paramiko player connects, reads User Flag and confirms Root Flag is denied | PASS |
 
@@ -105,4 +105,4 @@ The dedicated workflow must verify:
 9. The three release Flags match all target seeds and Challenge answers.
 10. After target restart, the Web FlagVault rehydrates from H2 and the complete Web → SSH → Root path still passes.
 
-The patched 6.3.3 control checks normal business paths and rejects the exact raw-claims JWE; the vulnerable 6.0.3 target runs the complete three-Flag chain before and after container restart. Latest verified full-chain evidence is final PR-head CI #47932664903 on b4676113af94ca5e87661869ae760037f812d7d2; PR #258 merged as c6492af8901807155d5f7e606b0932a0a6b0f912, and main GHCR publication #47978302542 passed. Worker deployment and production networking remain outside this Lab's acceptance scope.
+The patched 6.3.3 control checks normal business paths and rejects the exact unsigned PlainJWT-in-JWE; the vulnerable 6.0.3 target runs Web, User and Root modes against separate clean targets, then repeats the Root path after container restart. Latest verified full-chain evidence is final PR-head CI #47932664903 on b4676113af94ca5e87661869ae760037f812d7d2; PR #258 merged as c6492af8901807155d5f7e606b0932a0a6b0f912, and main GHCR publication #47978302542 passed. Worker deployment and production networking remain outside this Lab's acceptance scope.
