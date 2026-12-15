@@ -1,6 +1,14 @@
 name: Precious real PDFKit command-injection end-to-end acceptance
 
 on:
+  push:
+    branches: [main, audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "labs/precious/**"
+      - "challenges/precious/**"
+      - "scripts/generate_precious_release.py"
+      - ".github/workflows/precious-e2e.yml"
+      - ".github/workflows/precious-release.yml"
   pull_request:
     paths:
       - "labs/precious/**"
@@ -37,6 +45,17 @@ jobs:
           answers = re.findall(r'(?m)^answer: "([^"]+)"$', challenge)
           assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
           assert answers == [flag], "target Flag and Challenge answer differ"
+          front = re.match(r"(?s)^---\s*\n(.*?)\n---\s*\n", challenge)
+          assert front, "Challenge frontmatter missing"
+          meta = front.group(1)
+          assert re.search(r"(?m)^category:\s*Web Security\s*$", meta)
+          assert re.search(r"(?m)^lab:\s*precious\s*$", meta)
+          assert re.findall(r"(?m)^  - (.+)$", meta) == ["PDFKit", "Command Injection", "CVE-2022-25765"]
+          assert "**访问入口：** http://<靶机IP>:8080/" in challenge
+          blocks = re.findall(r"(?ms)^~~~quiz\s*\n(.*?)^~~~\s*$", challenge)
+          assert len(blocks) == 1
+          assert re.search(r"(?m)^kind:\s*flag\s*$", blocks[0])
+          assert re.search(r"(?m)^hint:\s*\|", blocks[0])
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               output.write(f"expected={flag}\n")
           print(f"::add-mask::{flag}")
