@@ -1449,7 +1449,9 @@ Windows 使用二进制结构表示安全描述符（Security Descriptor，SD）
 | RmControlValid | 0x4000 | 资源管理器控制标志有效。 |
 | SelfRelative | 0x8000 | 安全描述符采用自相对格式。 |
 
-所有者 SID（Owner SID）标识资源的所有者，通常对应某个用户，也可以对应一个符合条件的组，例如 Administrators。所有者通常隐含拥有读取安全描述符中访问控制信息和修改 DACL 的权限，因此即使当前 DACL 没有授予这些权限，也往往可以重新配置 DACL。不过，这并不意味着所有者自动拥有资源的全部访问权限；在支持 OWNER RIGHTS SID 的系统中，这些隐含权限也可能受到显式 ACE 的限制。
+所有者 SID（Owner SID）标识资源的所有者，通常对应某个用户，也可以对应一个符合条件的组，例如 Administrators。默认情况下，对象所有者隐含拥有两个标准访问权限：读取安全描述符中的安全信息（`READ_CONTROL`），以及修改 DACL（`WRITE_DAC`）。因此，即使 DACL 没有为所有者显式授予这两项权限，所有者通常仍可以读取或重新配置 DACL。注意，所有者并不会因此自动获得对象的全部访问权限，也不会自动获得 `WRITE_OWNER`。
+
+Windows 还定义了 **OWNER RIGHTS SID**（`S-1-3-4`，SDDL 别名 `OW`），用于精确控制所有者本身的权限。当 DACL 中存在以 OWNER RIGHTS SID 为受托主体的 ACE 时，系统会忽略所有者默认隐含的 `READ_CONTROL` 和 `WRITE_DAC`；此后，所有者能否执行这两项操作，要根据 OWNER RIGHTS ACE 实际授予或拒绝的权限决定。OWNER RIGHTS 是一个代表“当前对象所有者”的特殊 SID，不是要求把它加入用户访问令牌的普通组。
 
 主要组 SID（Primary Group SID）与所有者 SID 一样是安全描述符中的身份字段，但现代 Windows 的常规访问控制很少使用它。该字段主要源于对 POSIX 安全模型的兼容需求。
 
@@ -1463,9 +1465,22 @@ Windows 使用二进制结构表示安全描述符（Security Descriptor，SD）
 
 系统访问控制列表（SACL）同样由 ACE 组成，但其用途不同于 DACL。传统 SACL 审计 ACE 用于描述哪些访问行为应被审计，实际是否产生审计事件还取决于系统的审计策略。Windows Vista 及后续版本也利用 SACL 保存强制标签等非审计 ACE，其中部分 ACE 会影响访问检查。
 
-`DaclPresent` 和 `SaclPresent` 控制标志分别表示安全描述符中的 DACL 和 SACL 是否被指定。当存在标志已设置，而对应的 ACL 指针为空时，称为 NULL ACL。NULL DACL 不施加自主访问控制限制，而 NULL SACL 不包含相应的审计或其他系统访问控制项。这两种情况应分别理解。
+`DaclPresent` 和 `SaclPresent` 控制标志分别表示安全描述符是否包含 DACL 和 SACL。判断 DACL 状态时，需要同时看控制标志和 DACL 指针：
 
-NULL ACL 不同于空 ACL（Empty ACL）。空 ACL 具有有效的 ACL 头部，但 ACE 数量为零。空 DACL 不通过 ACE 授予权利，而 NULL DACL 不施加自主访问控制限制；其他适用检查仍可能影响结果。未指定 DACL 与显式指定 NULL DACL 在对象创建、继承和默认安全设置处理中也可能具有不同含义，不能将它们视为完全相同的结构。
+- **未指定 DACL**：`DaclPresent` 未设置，表示安全描述符中没有 DACL。
+- **NULL DACL**：`DaclPresent` 已设置，但 DACL 指针为 `NULL`。
+- **空 DACL（Empty DACL）**：`DaclPresent` 已设置，DACL 指针指向一个有效 ACL，但其中 `AceCount` 为零。
+- **包含 ACE 的 DACL**：DACL 指向有效 ACL，其中包含一个或多个 ACE，访问检查会按顺序处理这些条目。
+
+未指定 DACL 与显式 NULL DACL 是不同的二进制状态，但在对象访问检查中，两者都不通过 DACL 限制访问；换言之，仅从 DACL 这一层看，请求者不会因为缺少允许 ACE 而被拒绝。NULL DACL 尤其危险，因为它不会执行正常的 DACL 访问检查。相反，空 DACL 没有任何 ACE 可以授予权限，因此通过 DACL 的访问会被拒绝。其他适用机制（例如强制完整性控制或特定特权检查）仍可能影响最终结果。
+
+![未指定 DACL、NULL DACL、空 DACL 与普通 DACL 的区别](./image/diagrams/dacl-states.svg)
+
+*补充示意图：图中比较的是 DACL 自主访问控制层面的效果。未指定 DACL 与 NULL DACL 的结构不同，但都不会施加 DACL 限制；空 DACL 则不授予任何访问权限。*
+
+还要区分“创建对象时没有提供 DACL”和“显式创建 NULL DACL”。对象创建 API、对象类型及父对象的安全设置，可能使系统使用创建者令牌中的默认 DACL，或根据继承规则构造安全描述符。显式将 DACL 设置为 NULL 则意味着不设置自主访问控制限制。不能因为调用代码没有传入 DACL 参数，就直接断定最终对象具有 NULL DACL。
+
+SACL 的存在标志与指针也需要分别判断。NULL SACL 或未指定 SACL 表示该安全描述符没有可供此对象使用的 SACL 条目；这不等于 DACL 的授权语义，也不能把 SACL 当成授予或拒绝访问的列表。
 
 ### SID 的结构
 
@@ -1719,9 +1734,11 @@ ACE 头部中的标志主要用于描述该 ACE 的继承方式，以及部分 A
 | Critical           | 0x20  | ACE是关键的，不能被移除。仅适用于允许类型的ACE。             |
 | SuccessfulAccess   | 0x40  | 应对成功访问生成审计事件。                                   |
 | FailedAccess       | 0x80  | 应对失败访问生成审计事件。                                   |
-| TrustProtected     | 0x40  | 当与AccessFilter ACE一起使用时，此标志防止修改。             |
+| TrustProtectedFilter | 0x40 | 仅用于 AccessFilter ACE，表示受信任级别保护的访问过滤规则；它不是通用的 ACE 防篡改标志。 |
 
 继承标志仅占用低5位，将高3位留给ACE特定标志。
+
+注意，`0x40` 在不同 ACE 类型中可以具有不同含义：对于审计 ACE，它是 `SuccessfulAccess`；对于 AccessFilter ACE，它是 `TrustProtectedFilter`。ACE 标志必须结合 ACE 类型解释，不能只看到相同的位值就认为语义相同。
 
 ### 构建与操作安全描述符
 
@@ -1796,15 +1813,16 @@ MandatoryLabel Mandatory Label\Low Mandatory Level None         00000001
 
 #### ACE 的规范顺序
 
-DACL 中 ACE 的排列顺序会影响访问检查结果，因此 Windows 定义了推荐的规范顺序（Canonical Order）。通常应首先排列显式 ACE，再排列继承 ACE；在同一相关层级的显式 ACE 中，拒绝 ACE 位于允许 ACE 之前。SRM 在执行访问检查时按实际 ACE 顺序处理，而不会自动将任意 DACL 重新排序。下面是本书对相关 ACE 类别排序规则的说明：
+DACL 中 ACE 的排列顺序会影响访问检查结果。系统按 ACL 中实际保存的顺序处理 ACE，不会在每次访问检查前自动替应用程序重新排序。因此，即使一个 DACL 能被系统接受，如果 ACE 顺序不合理，也可能产生与管理员预期不同的结果。
 
-  1.  在显式 ACE 中，拒绝类型排在允许类型之前。
+Windows 文档定义了常用的规范顺序（Canonical Order）。对于一般的 Windows 可保护对象，理解以下规则即可：
 
-  2.  在本例的规范化规则中，普通允许 ACE 排在对象允许 ACE 之前。
+1. **显式 ACE 排在继承 ACE 之前。** 显式 ACE 是直接设置在当前对象上的条目；继承 ACE 来自父对象。
+2. **显式拒绝 ACE 排在显式允许 ACE 之前。** 这样可以避免主体先通过组成员身份匹配到允许 ACE，导致后面的拒绝 ACE 没有机会生效。
+3. **继承 ACE 保留继承来源的层级顺序。** 通常先处理直接父对象继承的 ACE，再处理更高层祖先继承的 ACE。
+4. **在同一继承层级内，拒绝 ACE 排在允许 ACE 之前。** 不能把所有继承拒绝 ACE 一律移到所有显式 ACE 之前。
 
-  3.  在本例的规范化规则中，普通拒绝 ACE 排在对象拒绝 ACE 之前。
-
-  4.  显式 ACE 排在继承 ACE 之前。继承 ACE 还需要考虑继承来源及层级，而不是将所有拒绝 ACE 一律移到列表最前面。
+Active Directory Domain Services 还定义了适用于目录对象规范 ACL 的附加排序规则：在相应的 ACE 类别中，普通 ACE 排在对象 ACE 之前，并进一步按规范要求排序。对象 ACE 的 GUID 会限定访问权或继承适用的对象类型，因此分析 AD DACL 时，不能只套用文件系统 ACL 的简化排序口诀。
 
 在代码清单 5-7 中，我们先向 DACL 添加允许 ACE，再添加拒绝 ACE，形成了非规范顺序。可以使用带 `CanonicalizeDacl` 参数的 `Edit-NtSecurity` 命令重新排列 DACL，并通过 `Test-NtSecurityDescriptor` 的 `DaclCanonical` 参数检查其是否符合规范顺序。代码清单 5-8 展示了这两项操作。
 
@@ -2078,9 +2096,21 @@ PS> New-NtSecurityDescriptor -Byte $ba
 
 普通 ACE 字符串的六个核心字段依次为类型、ACE 标志、访问权、ObjectType GUID、InheritedObjectType GUID、受托主体 SID。即使字段为空，仍要保留其位置。条件 ACE 等扩展形式还可以携带附加内容。SDDL 中 DACL 的 P、AR、AI 是安全描述符级控制信息；ACE 内部的 CI、OI、NP、IO、ID 是条目级标志，不应混为一谈。
 
+**SDDL 缩写的含义取决于它所在的字段位置。** 同一个两字符缩写可能在不同字段表示完全不同的内容。例如：
+
+| SDDL 片段 | 所在字段 | 含义 |
+| --- | --- | --- |
+| `(A;;WD;;;WD)` 中第一个 `WD` | Access / 权限字段 | `WRITE_DAC`，允许修改 DACL |
+| `(A;;WD;;;WD)` 最后的 `WD` | SID / 受托主体字段 | `Everyone`，即 `S-1-1-0` |
+| `(AU;FA;SD;;;WD)` 中的 `AU` | ACE 类型字段 | 系统审核 ACE |
+| `(AU;FA;SD;;;WD)` 中的 `FA` | ACE 标志字段 | 审核失败访问 |
+| `(AU;FA;SD;;;WD)` 中的 `SD` | Access / 权限字段 | `DELETE` |
+
+因此，阅读 SDDL 时不要脱离字段位置单独解释缩写。尤其是 `WD`、`FA` 和 `CR`：它们在 SID、ACE 标志和访问权限字段中可能分别代表不同概念。
+
 底层结构中未指定 DACL、NULL DACL 和空 DACL 是不同状态。SDDL 中单独的 D: 表示空 DACL；省略 D: 不表示目标对象实际保存的 DACL 为空，也可能只是此次读取或转换未包含 DACL。不同版本和转换接口对 NULL ACL 的文本支持有所不同，分析时应结合底层存在标志与 ACL 状态。
 
-参考：[Security Descriptor String Format](https://learn.microsoft.com/en-us/windows/win32/secauthz/security-descriptor-string-format)、[ACE Strings](https://learn.microsoft.com/en-us/windows/win32/secauthz/ace-strings)、[Null DACLs and Empty DACLs](https://learn.microsoft.com/en-us/windows/win32/secauthz/null-dacls-and-empty-dacls)。
+参考：[Security Descriptor String Format](https://learn.microsoft.com/en-us/windows/win32/secauthz/security-descriptor-string-format)、[ACE Strings](https://learn.microsoft.com/en-us/windows/win32/secauthz/ace-strings)、[Null DACLs and Empty DACLs](https://learn.microsoft.com/en-us/windows/win32/secauthz/null-dacls-and-empty-dacls)。 另见：[Security Identifiers](https://learn.microsoft.com/en-us/windows/security/identity-protection/access-control/security-identifiers)（OWNER RIGHTS SID）。
 
 您可以通过指定`ToSddl`参数给`Format-NtSecurityDescriptor`来将安全描述符转换为SDDL格式。这在代码清单 5-14中得到了演示，我们传递了上一节中构建的安全描述符。您也可以使用`New-NtSecurityDescriptor`并指定`ToSddl`参数从SDDL字符串创建安全描述符。
 
@@ -2152,6 +2182,7 @@ Everyone S-1-1-0
 | IU      | NT AUTHORITY\INTERACTIVE         | S-1-5-4      |
 | SY      | NT AUTHORITY\SYSTEM              | S-1-5-18     |
 | WD      | Everyone                         | S-1-1-0      |
+| OW      | OWNER RIGHTS                     | S-1-3-4      |
 
 如果SID没有别名，`Format-NtSecurityDescriptor`将以SDDL格式输出SID，如代码清单 5-15所示。即使没有别名的SID也可以由LSASS定义名称。例如，代码清单 5-15中的SID属于当前用户，如代码清单 5-17所示。
 
@@ -2239,7 +2270,7 @@ Type是一个短字符串，映射到一种ACE类型。表5-8显示了这些映�
 | DT         | 删除树         | 0x00000040 |
 | WP         | 写入属性       | 0x00000020 |
 | RP         | 读取属性       | 0x00000010 |
-| SW         | 自写           | 0x00000008 |
+| SW         | 自验证写入（SELF_WRITE） | 0x00000008 |
 | LC         | 列出子项       | 0x00000004 |
 | DC         | 删除子项       | 0x00000002 |
 | CC         | 创建子项       | 0x00000001 |
