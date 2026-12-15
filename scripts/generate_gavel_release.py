@@ -15,6 +15,7 @@ CHALLENGES=[
 ]
 VERSION_RE=re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
 FLAG_RE=re.compile(r"^TTP\{[a-z2-7]{16}\}$")
+QUIZ_BLOCK_RE=re.compile(r"(?ms)^```quiz[ \t]*\n(.*?)^```[ \t]*$")
 ANSWER_RE=re.compile(r'(?m)^answer: "([^"]+)"$')
 def new_flag():
  return "TTP{"+base64.b32encode(secrets.token_bytes(10)).decode().rstrip("=").lower()+"}"
