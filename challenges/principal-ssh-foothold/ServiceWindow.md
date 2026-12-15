@@ -10,7 +10,7 @@ lab: principal
 
 Principal 员工门户包含平台人员与服务账户的信息。请从公开门户重新完成身份审查，检查管理员可见的信息是否足以访问部署主机，并通过 SSH 验证部署账户的实际身份。本题从全新靶机开始，不依赖 Web Challenge 的完成记录或已有会话。
 
-**Access:** `http://<靶机IP>:8080/` (HTTP/8080); SSH is available on TCP/22 after the application investigation.
+**访问入口：** `http://<靶机IP>:8080/`（HTTP/8080）。完成应用侧调查后，再通过 SSH/TCP 22 验证部署账户。
 
 ~~~quiz
 title: Principal User Flag
