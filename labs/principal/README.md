@@ -19,7 +19,7 @@
 
 The target preserves the observed attack boundaries:
 
-- Real `org.pac4j:pac4j-jwt:6.0.3` `JwtAuthenticator` accepts a JWE whose decrypted payload is an unsigned compact PlainJWT (`alg: none`), encrypted with the public RSA JWK using RSA-OAEP-256/A256GCM. This matches the original HTB exploit and the CVE-2026-29000 advisory PoC; it is not a raw JSON object directly encrypted as JWE plaintext.
+- Real `org.pac4j:pac4j-jwt:6.0.3` `JwtAuthenticator` accepts a JWE whose decrypted payload is an unsigned compact PlainJWT (`alg: none`), encrypted with the public RSA JWK using RSA-OAEP-256/A128GCM. This matches the original HTB exploit and the CVE-2026-29000 advisory PoC; it is not a raw JSON object directly encrypted as JWE plaintext.
 - The administrator settings API exposes the deployment credential and SSH CA path; the same credential is the password for the real `svc-deploy` Linux account.
 - `svc-deploy` is a member of `deployers`, which can read the real SSH CA private key and sshd policy.
 - OpenSSH trusts certificates signed by that CA. Root permits certificate authentication while password login is prohibited; no explicit `AuthorizedPrincipalsFile` allowlist is configured.
@@ -96,7 +96,7 @@ The dedicated workflow must verify:
 
 1. Public pages, login, user/manager authorization, directory and profile persistence, including the desktop Chromium browser smoke.
 2. The raw JSON claims object encrypted as RSA-OAEP-256/A256GCM JWE is accepted by real pac4j-jwt 6.0.3.
-3. The same unsigned PlainJWT-in-JWE is rejected by pac4j-jwt 6.3.3.
+3. The same unsigned PlainJWT-in-JWE, including `cty: JWT` and the published `kid`, is rejected by pac4j-jwt 6.3.3.
 4. The Web Flag is returned only by the administrator-only audit API.
 5. The directory identifies `svc-deploy`; administrator settings disclose the credential and SSH CA context.
 6. The disclosed credential opens a real OpenSSH session as `svc-deploy`; the player retrieves the User Flag and cannot read the Root Flag.
