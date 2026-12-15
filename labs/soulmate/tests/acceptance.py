@@ -21,6 +21,9 @@ EXPECTED_USER = os.environ["EXPECTED_USER_FLAG"]
 EXPECTED_ROOT = os.environ["EXPECTED_ROOT_FLAG"]
 CI_USERNAME = os.environ.get("CI_TEST_USERNAME", "ci_" + secrets.token_hex(4))
 CI_PASSWORD = os.environ.get("CI_TEST_PASSWORD", "CoreE2E-" + secrets.token_urlsafe(12))
+STAGE = os.environ.get("SOULMATE_STAGE", "root")
+if STAGE not in {"user", "root"}:
+    raise SystemExit(f"Unknown Soulmate SSH stage: {STAGE}")
 
 
 def check(condition: bool, message: str) -> None:
@@ -242,18 +245,14 @@ def main() -> None:
     ben_password = resolve_ben_password()
     outer = openssh_user_flow(ben_password)
     try:
+        if STAGE == "user":
+            print("SOULMATE USER CHALLENGE ACCEPTED", flush=True)
+            return
         verify_erlang_cve(outer, BASE, EXPECTED_ROOT)
         erlang_root_flow(outer, ben_password)
+        print("SOULMATE ROOT CHALLENGE ACCEPTED", flush=True)
     finally:
         outer.close()
-    if WEB_SHELL_URL:
-        print("Soulmate player chain passed: CrushFTP VFS, PHP, OpenSSH, CVE-2025-32433 and Erlang REPL.", flush=True)
-    else:
-        print(
-            "Soulmate core acceptance passed: PHP business, OpenSSH User and Erlang Root. "
-            "Set WEB_SHELL_URL after the real CrushFTP bypass/VFS upload to verify the web-to-root path.",
-            flush=True,
-        )
 
 
 if __name__ == "__main__":
