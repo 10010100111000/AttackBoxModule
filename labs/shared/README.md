@@ -12,7 +12,7 @@ Merged into `main` via PR #237 (`e5017890`). Versioned release 0.1.0 contains th
 - One independent non-root attacker container reaches the target through an internal-only Docker network.
 - No target ports are published to the runner host; Redis is reachable only through SSH local forwarding.
 
-The historical main-branch release acceptance covers four groups on one target. The audit-branch acceptance now replays the focused Web, User and Root objectives against three separate fresh target containers, starting each time from the public storefront and stopping at that objective's Flag. The integrated Shared Challenge still validates the complete Web → User → Root chain.\n\nThe versioned release acceptance covers four groups:
+The historical main-branch release acceptance covers four groups on one target. The audit-branch acceptance now replays the focused Web, User and Root objectives against three separate fresh target containers, starting each time from the public storefront and stopping at that objective's Flag. The integrated Shared Challenge still validates the complete Web → User → Root chain. The audit-branch run is pending and has not yet established a pass for these new independent paths.\n\nThe versioned release acceptance covers four groups:
 
 1. Normal storefront and checkout business: home, categories, search, product detail, cart add/update, checkout, persisted test order, Help, About and Contact.
 2. Three-column checkout Cookie SQL injection: the second UNION column returns the versioned Web Flag and the original user/hash record; SSH password reuse reaches james_mason.
