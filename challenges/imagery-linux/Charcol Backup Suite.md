@@ -22,6 +22,8 @@ prompt: |
   取得主机上的普通用户访问权限后，提交该用户的完整 Flag。
 answer: "TTP{f46lfaxuu6ixli6d}"
 match: trim
+hint: |
+  从备份文件与应用账户数据入手，确认备份是否可读取、是否经过加密，以及其中的账户信息能否用于本地身份切换。
 ~~~
 
 ~~~quiz
@@ -31,4 +33,6 @@ prompt: |
   完成 Linux 本地权限提升并取得系统管理员权限，提交 Root Flag。
 answer: "TTP{fnucmoxulklmboxa}"
 match: trim
+hint: |
+  检查 mark 获准执行的 Charcol 管理功能，理解应用密码重置、系统账户确认与自动任务之间的信任关系；再核对任务最终由哪个系统身份执行。
 ~~~
