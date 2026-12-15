@@ -616,11 +616,11 @@ True
 
 首先使用 `Get-NtToken` 创建受限令牌。示例将 `RC`（对应 `NT AUTHORITY\RESTRICTED` SID）加入限制 SID 列表，再将 Everyone 组（`WD`）标记为仅拒绝，最后通过相应标志尽可能减少可用特权。
 
-接下来查看令牌中的普通组属性。输出显示 Everyone 组具有 `UseForDenyOnly` 标志。随后查看限制 SID 列表，可以看到 `NT AUTHORITY\RESTRICTED`。
+接下来查看令牌中的普通组属性。输出显示 Everyone 组具有 `UseForDenyOnly` 标志。该标志表示这个 SID 不再用于满足允许 ACE，但仍可以匹配拒绝 ACE。这样，过滤后的令牌不会因为仍保留 Everyone 或 Administrators 等组 SID 而获得原本要移除的允许权限，同时这些 SID 仍可参与拒绝判断。随后查看限制 SID 列表，可以看到 `NT AUTHORITY\RESTRICTED`。
 
 随后查看令牌特权。即使指定了禁用大部分特权的标志，`SeChangeNotifyPrivilege` 仍然保留，这是相关过滤行为的特殊规则。该特权与遍历目录时的检查有关；如确有必要，可以在过滤时显式删除该特权。
 
-最后，我们查询令牌属性，以指示它是否为受限令牌。
+最后，我们查询令牌属性，以指示它是否包含限制 SID 列表。需要注意，这不等于判断令牌是否曾经经过任何形式的过滤：一个令牌即使只禁用了组或删除了特权，也可能没有 Restricting SID 列表。Win32 的 `IsTokenRestricted` 主要检查是否存在限制 SID 列表，不能单独用来判断令牌是否完全未受限制。
 
 INTERNET EXPLORER 保护模式
 
@@ -754,6 +754,8 @@ PS> $token.Close()
 接下来，我们查询包SID ❸。由于包SID是通过SHA256从名称派生的，因此无法将其解析回包名称。同样，PowerShell模块有一个名称列表，可以用来推断原始名称。
 
 lowbox令牌始终设置为低完整性级别 ❹。实际上，如果特权用户将完整性级别更改为中或更高，所有lowbox属性（如包SID和能力SID）都会被移除，令牌将恢复为非沙盒令牌。
+
+扩展阅读：[Restricted Tokens](https://learn.microsoft.com/en-us/windows/win32/secauthz/restricted-tokens)、[CreateRestrictedToken](https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-createrestrictedtoken)、[Launch an AppContainer](https://learn.microsoft.com/en-us/windows/win32/secauthz/implementing-an-appcontainer)、[AppContainer Isolation](https://learn.microsoft.com/en-us/windows/win32/secauthz/appcontainer-isolation)。
 
 我们已经介绍了如何通过将用户的令牌转换为沙盒令牌来降低其权限。现在我们将转向另一方面，探讨是什么让用户拥有足够权限来管理Windows系统。
 
