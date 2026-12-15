@@ -1,6 +1,7 @@
 ---
 category: Web Security
 tags:
+  - Shellshock
   - Command Injection
 summary: 检查公开网站及其后台维护功能的执行边界。
 level: easy
