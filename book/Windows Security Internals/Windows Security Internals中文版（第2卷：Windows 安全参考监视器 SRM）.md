@@ -561,7 +561,7 @@ SeTakeOwnershipPrivilege 和 SeRelabelPrivilege  这两个特权具有相同
 
 限制 SID 检查不是把两轮结果相加，也不是“只要其中一轮允许即可”。普通身份检查回答“这个用户及其组是否有权访问”，限制 SID 检查回答“这个受限执行上下文是否也被资源明确允许”。只有两道门都通过，访问才会成功。
 
-![受限令牌的双重访问检查](./image/diagrams/restricted-token-dual-check.svg)
+![受限令牌的双重访问检查](./image/diagrams/restricted-token.svg)
 
 *补充示意图：普通 SID 检查与 Restricting SID 检查是并列且必须同时通过的授权条件。*
 
@@ -5100,9 +5100,9 @@ LowBox 令牌的访问检查与受限令牌存在相似之处，但使用的是�
 - *ALL APPLICATION PACKAGES*（所有应用程序包，S-1-15-2-1）
 - *ALL RESTRICTED APPLICATION PACKAGES*（所有受限应用程序包，S-1-15-2-2）
 
-`WIN://NOALLAPPPKG` 安全属性可用于进一步限制应用容器的访问。如果该属性的值为 1，应用容器不能仅依赖 ALL APPLICATION PACKAGES 的通用授权访问资源。Microsoft 将这种隔离级别更高的应用容器称为较低特权应用容器（Less Privileged AppContainer，LPAC）。对于具体资源，仍需检查其 DACL、包 SID、能力 SID 和适用的其他访问控制条件。
+`WIN://NOALLAPPPKG` 安全属性决定 LowBox 令牌如何匹配两个特殊的应用程序包 SID。属性不存在或值为 0 时，包 SID 检查可以匹配 `ALL APPLICATION PACKAGES`（S-1-15-2-1）和 `ALL RESTRICTED APPLICATION PACKAGES`（S-1-15-2-2）；属性存在且值为 1 时，系统不再让令牌匹配 `ALL APPLICATION PACKAGES`，而改为只考虑 `ALL RESTRICTED APPLICATION PACKAGES`。这正是 LPAC 与普通 AppContainer 在默认包 SID 授权范围上的关键区别。对于具体资源，仍需检查其 DACL、包 SID、能力 SID 和适用的其他访问控制条件。
 
-直接设置令牌安全属性涉及相应的特权要求。Windows 的进程创建机制提供了用于配置 LPAC 的选项。代码清单 7-22 展示了本书访问检查模型中允许 ACE 的 LowBox 处理方式，并标明了应将该处理逻辑加入代码清单 7-17 的位置。
+设置该令牌安全属性需要 `SeTcbPrivilege`。Windows 的进程创建接口提供相应选项，可在创建进程时将 `WIN://NOALLAPPPKG` 属性加入令牌；这不是普通应用通过修改自己的清单就能任意切换的开关。代码清单 7-22 展示了本书访问检查模型中允许 ACE 的 LowBox 处理方式，并标明了应将该处理逻辑加入代码清单 7-17 的位置。
 
 
 
