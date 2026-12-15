@@ -297,7 +297,7 @@ def main():
                 re.compile(rf"/racers/admin/pages/{TWIG_SLUG}(?:[/?#]|$)"),
                 timeout=20000,
             )
-            twig_checkbox = page.locator('input[name="data[header][process][twig]"]')
+            twig_checkbox = page.locator('input[name^="data[header][process]"][value="twig"]')
             assert twig_checkbox.count() == 1, "Grav Admin Process/Twig checkbox is missing"
             twig_checkbox.evaluate(
                 """el => {
@@ -308,7 +308,7 @@ def main():
             )
             set_editor_value(page, TWIG_CONTENT)
             save_page(page, TWIG_CONTENT)
-            assert page.locator('input[name="data[header][process][twig]"]').is_checked(), (
+            assert page.locator('input[name^="data[header][process]"][value="twig"]').is_checked(), (
                 "Grav Admin did not persist the Twig processing option"
             )
             twig_status, twig_html = fetch_public_page(
