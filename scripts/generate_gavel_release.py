@@ -43,7 +43,7 @@ def main():
   offset=0; inside=False; fence=None; body_start=0; body_lines=[]
   for line in text.splitlines(keepends=True):
    stripped=line.strip()
-   if not inside and stripped in ("\`\`\`quiz","~~~quiz"):
+   if not inside and stripped in (chr(96)*3+"quiz","~~~quiz"):
     inside=True; fence=stripped[:3]; body_start=offset+len(line); body_lines=[]
    elif inside and stripped==fence:
     body="".join(body_lines)
