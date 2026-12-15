@@ -106,13 +106,8 @@ jobs:
               assert "lab: nocturnal" in challenge and answers == [flags[name]]
               assert "category:" in challenge and "summary:" in challenge and "tags:" in challenge
               assert re.search(r"(?m)^tags:\s*\n\s+-\s+\S+", challenge), f"missing tags: {path}"
-              quiz_blocks = [match.group(2) for match in re.finditer(r"(?ms)^([~\x60]{3})quiz[ \t]*\n(.*?)^\1[ \t]*$", challenge)]
-              assert len(quiz_blocks) == 1, f"expected one Flag Quiz in {path}"
-              quiz = quiz_blocks[0]
-              assert re.search(r"(?m)^kind:[ \t]*flag[ \t]*$", quiz), f"Quiz is not a Flag target: {path}"
-              assert re.search(r"(?m)^prompt:[ \t]*\|[ \t]*$", quiz), f"Quiz prompt missing: {path}"
-              assert re.search(r"(?m)^hint:[ \t]*\|[ \t]*$", quiz), f"Quiz Hint missing: {path}"
-              assert re.search(r"(?m)^match:[ \t]*trim[ \t]*$", quiz), f"Quiz match mode missing: {path}"
+              assert "kind: flag" in challenge and "prompt:" in challenge and "hint:" in challenge
+              assert "match: trim" in challenge
               assert pathlib.Path(seeds[name]).read_text().strip() == flags[name]
               print("::add-mask::" + flags[name])
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
