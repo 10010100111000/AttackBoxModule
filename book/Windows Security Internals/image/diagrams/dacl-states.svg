@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="500" viewBox="0 0 1200 500" role="img" aria-labelledby="title desc">
+<title id="title">未指定 DACL、NULL DACL、空 DACL 与普通 DACL</title>
+<desc id="desc">对比四种 DACL 状态在自主访问控制层面的效果，并说明创建对象时未提供 DACL 可能使用默认安全描述符。</desc>
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#526579"/></marker>
+<style>
+.h{font:700 24px "Microsoft YaHei",sans-serif;fill:#172b3a}
+.t{font:700 19px "Microsoft YaHei",sans-serif;fill:#233746}
+.s{font:15px "Microsoft YaHei",sans-serif;fill:#42596b}
+.code{font:16px Consolas,monospace;fill:#233746}
+.panel{fill:#f4f7fa;stroke:#64798b;stroke-width:2}
+.open{fill:#e5f2ec;stroke:#398267;stroke-width:2}
+.closed{fill:#fcebec;stroke:#b85a61;stroke-width:2}
+.normal{fill:#e8f0f8;stroke:#557ca5;stroke-width:2}
+.line{stroke:#526579;stroke-width:2;fill:none;marker-end:url(#a)}
+</style>
+</defs>
+<rect width="1200" height="500" rx="16" fill="#ffffff"/>
+<text x="600" y="38" text-anchor="middle" class="h">四种 DACL 状态：结构不同，访问控制结果也不同</text>
+<path d="M28 54H1172" stroke="#dce5ed" stroke-width="1.5"/>
+
+<rect x="28" y="82" width="274" height="270" rx="12" class="panel"/>
+<text x="165" y="116" text-anchor="middle" class="t">未指定 DACL</text>
+<text x="52" y="153" class="code">DaclPresent = 0</text>
+<text x="52" y="181" class="code">DACL 指针不参与描述</text>
+<path d="M52 202H278" stroke="#c6d2dc" stroke-width="1.4"/>
+<text x="165" y="240" text-anchor="middle" class="t">DACL 层面</text>
+<text x="165" y="274" text-anchor="middle" class="s">没有 DACL 限制</text>
+<rect x="54" y="294" width="222" height="40" rx="8" class="open"/>
+<text x="165" y="320" text-anchor="middle" class="t">不因 DACL 拒绝</text>
+
+<rect x="318" y="82" width="274" height="270" rx="12" class="panel"/>
+<text x="455" y="116" text-anchor="middle" class="t">NULL DACL</text>
+<text x="342" y="153" class="code">DaclPresent = 1</text>
+<text x="342" y="181" class="code">DACL 指针 = NULL</text>
+<path d="M342 202H568" stroke="#c6d2dc" stroke-width="1.4"/>
+<text x="455" y="240" text-anchor="middle" class="t">DACL 层面</text>
+<text x="455" y="274" text-anchor="middle" class="s">不执行正常 DACL 限制</text>
+<rect x="344" y="294" width="222" height="40" rx="8" class="open"/>
+<text x="455" y="320" text-anchor="middle" class="t">请求权限不受 DACL 限制</text>
+
+<rect x="608" y="82" width="274" height="270" rx="12" class="panel"/>
+<text x="745" y="116" text-anchor="middle" class="t">空 DACL</text>
+<text x="632" y="153" class="code">DaclPresent = 1</text>
+<text x="632" y="181" class="code">ACL 有效，AceCount = 0</text>
+<path d="M632 202H858" stroke="#c6d2dc" stroke-width="1.4"/>
+<text x="745" y="240" text-anchor="middle" class="t">DACL 层面</text>
+<text x="745" y="274" text-anchor="middle" class="s">没有任何 ACE 授予权限</text>
+<rect x="634" y="294" width="222" height="40" rx="8" class="closed"/>
+<text x="745" y="320" text-anchor="middle" class="t">拒绝通过 DACL 的访问</text>
+
+<rect x="898" y="82" width="274" height="270" rx="12" class="panel"/>
+<text x="1035" y="116" text-anchor="middle" class="t">包含 ACE 的 DACL</text>
+<text x="922" y="153" class="code">DaclPresent = 1</text>
+<text x="922" y="181" class="code">ACL 有效，AceCount &gt; 0</text>
+<path d="M922 202H1148" stroke="#c6d2dc" stroke-width="1.4"/>
+<text x="1035" y="240" text-anchor="middle" class="t">DACL 层面</text>
+<text x="1035" y="274" text-anchor="middle" class="s">按 ACE 顺序检查请求权限</text>
+<rect x="924" y="294" width="222" height="40" rx="8" class="normal"/>
+<text x="1035" y="320" text-anchor="middle" class="t">按规则允许或拒绝</text>
+
+<rect x="28" y="378" width="1144" height="82" rx="12" fill="#fff7e8" stroke="#b98732" stroke-width="1.7"/>
+<text x="52" y="410" class="t">创建对象时的注意事项</text>
+<text x="52" y="438" class="s">未在创建请求中提供安全描述符或 DACL，可能触发默认 DACL、父对象继承或对象类型特定的分配规则；不要把“未提供”直接等同于“显式设置 NULL DACL”。</text>
+<text x="600" y="486" text-anchor="middle" class="s">本图只比较 DACL 的自主访问控制效果；强制完整性、特权和对象类型特定检查仍可能影响最终访问结果。</text>
+</svg>
