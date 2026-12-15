@@ -1315,19 +1315,31 @@ DAC 的条件表达式可以组合多个用户或设备组，而不必为每一�
 
 不要把三种数据源混为一谈。条件表达式只是引用这些数据进行判断；它不会自动填充员工类型、识别供应商，也不会自动给文件分类。
 
-##### 审核
+##### 使用 DAC 条件配置审核
 
-你可以运用我们刚刚探讨过的文件访问概念来配置审核。这极大地提升了 Windows 中文件系统审核功能的实用性。以往，审核功能往往会造成信息过载，因为在配置需要审核哪些操作方面缺乏灵活性。
+DAC 不仅能为文件访问配置条件授权，也可以为审核设置条件。传统文件系统审核通常针对某个用户或组、某类文件操作配置 SACL；DAC 则允许审核 ACE 使用用户声明、设备声明和资源属性作为条件，从而把审核范围限定到特定数据或特定访问者。
 
-考虑到能够基于用户、设备和资源属性构建表达式，你可以配置一条审核规则，仅审核对包含个人身份信息( Personally Identifiable Information ,PII )的资源的访问，如图 16-29 所示。
+例如，组织希望记录对包含 PII 的文件的访问，可以在文件或文件夹的 SACL 中配置审核 ACE，并将审核条件限定为：
 
+`Resource.PII = True`
 
-
+也可以进一步加入用户或设备条件，例如只记录供应商账户访问 PII 文件的行为。图 16-29 展示了按 PII 资源属性配置审核条件的示例。
 
 ![Configuring auditing of access to personally identifiable information](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663531.webp)
 
-
 图 16-29. 配置对个人身份信息访问的审核
+
+要使条件审核生成事件，需要完成三项配置：
+
+1. 在文件或文件夹 SACL 中添加审核 ACE，指定需要审核的操作、成功/失败以及 DAC 条件。
+2. 在文件服务器上启用匹配的高级审核策略，例如“审核文件系统”（Audit File System）；若要评估中央访问策略的建议模式，还要启用“审核中央访问策略暂存”（Audit Central Access Policy Staging）。
+3. 确保文件服务器安全日志有足够容量，并将事件转发到集中日志系统，便于关联主体、资源路径、访问类型和策略条件。
+
+SACL 决定哪些访问需要审核，审核策略启用相应事件类别，DAC 条件则进一步筛选符合条件的用户、设备或资源。三者职责不同。若只配置条件审核 ACE 而没有启用相应审核策略，文件服务器不会按预期记录审核事件；若只启用审核策略而没有匹配的 SACL，也不会自动记录所有文件访问。
+
+还要区分文件系统访问审核与中央访问策略建议模式审核：前者记录符合 SACL 的文件访问行为；后者用于评估中央访问策略如果强制执行，会对哪些访问产生影响。建议模式用于部署前验证策略，不等于实际拒绝访问。
+
+参考：[Microsoft Learn：Dynamic Access Control Overview](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/dynamic-access-control-overview)、[Microsoft Learn：Audit File System](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-file-system)。
 
 ### 16.9. 总结
 
