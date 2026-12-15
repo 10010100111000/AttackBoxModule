@@ -15,6 +15,7 @@ on:
       - main
       - lab/htb-hacknet
       - audit/main-frontend-review
+      - audit/main-labs-challenge-quality-20261214
     paths:
       - "labs/hacknet/**"
       - "scripts/generate_hacknet_release.py"
