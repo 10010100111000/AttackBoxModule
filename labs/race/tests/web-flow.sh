@@ -4,6 +4,31 @@ set -euo pipefail
 base=http://127.0.0.1
 cookies=/tmp/race-web-flow.cookies
 
+echo "CHECK recover backup credential from the real phpSysInfo process tree"
+runner_pid=""
+cleanup_process_probe() {
+    pkill -f "^/usr/bin/curl .*offsite-backup.race.vl" 2>/dev/null || true
+    if [ -n "$runner_pid" ]; then kill "$runner_pid" 2>/dev/null || true; fi
+}
+trap cleanup_process_probe EXIT
+/usr/local/bin/secure-cron-runner.sh >/tmp/race-web-flow-probe.log 2>&1 &
+runner_pid=$!
+backup_credential=""
+for attempt in $(seq 1 20); do
+    curl -fsS -u admin:admin "$base/phpsysinfo/xml.php?plugin=PS" -o /tmp/race-web-flow-processes.xml
+    backup_credential=$(grep -oE -- '-u [^[:space:]<]+' /tmp/race-web-flow-processes.xml | head -n1 | sed 's/^-u //')
+    if [ -n "$backup_credential" ]; then break; fi
+    sleep 1
+done
+test -n "$backup_credential"
+backup_user="${backup_credential%%:*}"
+backup_password="${backup_credential#*:}"
+test "$backup_user" = "max"
+test -n "$backup_password"
+cleanup_process_probe
+trap - EXIT
+echo "PASS backup SFTP credential recovered from phpSysInfo process arguments"
+
 get_nonce() {
     local file="$1"
     local tag name value
@@ -17,7 +42,7 @@ get_nonce() {
 echo "CHECK backup account login form"
 curl -fsS -c "$cookies" "$base/racers/admin/login" -o /tmp/race-login.html
 mapfile -t nonce < <(get_nonce /tmp/race-login.html)
-curl -sS -b "$cookies" -c "$cookies" -D /tmp/race-login.headers -o /tmp/race-login-post     --data-urlencode 'data[username]=backup'     --data-urlencode 'data[password]=Wedobackupswithsecur3password5.Noonecanhackus!'     --data-urlencode 'task=login'     --data-urlencode "${nonce[0]}=${nonce[1]}"     "$base/racers/admin/login"
+curl -sS -b "$cookies" -c "$cookies" -D /tmp/race-login.headers -o /tmp/race-login-post     --data-urlencode 'data[username]=backup'     --data-urlencode "data[password]=$backup_password"     --data-urlencode 'task=login'     --data-urlencode "${nonce[0]}=${nonce[1]}"     "$base/racers/admin/login"
 
 echo "CHECK backup account reaches Tools page"
 curl -fsS -b "$cookies" "$base/racers/admin/tools" -o /tmp/race-tools.html
