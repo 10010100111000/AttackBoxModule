@@ -42,7 +42,8 @@
     {
       "stage": "normal_pdf_conversion",
       "identity": "unauthenticated visitor",
-      "mechanism": "Submit an ordinary reachable URL and receive a PDF. Inspect its Creator metadata to identify PDFKit 0.8.6."
+      "mechanism": "Submit an ordinary reachable URL and receive a PDF. Inspect its Creator metadata to identify PDFKit 0.8.6.",
+      "status": "verified by current audit-branch E2E"
     },
     {
       "stage": "pdfkit_command_injection",
@@ -70,5 +71,21 @@
     "The Ruby base image is referenced by tag rather than immutable digest.",
     "The wkhtmltopdf Debian package revision is not pinned to an exact version.",
     "The original private Ruby application source is unavailable; the reconstruction is behavior-based."
-  ]
+  ],
+  "acceptance": {
+    "status": "passed",
+    "workflow": ".github/workflows/precious-e2e.yml",
+    "runs": [
+      "https://github.com/10010100111000/AttackBoxModule/actions/runs/49476310139",
+      "https://github.com/10010100111000/AttackBoxModule/actions/runs/49476403548"
+    ],
+    "checks": [
+      "fresh random versioned Flag and Challenge answer consistency",
+      "real Ruby/PDFKit 0.8.6 target image build",
+      "normal target startup and healthcheck",
+      "independent attacker on an internal-only Docker network",
+      "command execution identity verified as ruby",
+      "exact image-baked Web Flag returned through the PDF converter callback"
+    ]
+  }
 }
