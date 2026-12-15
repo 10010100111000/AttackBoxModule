@@ -265,7 +265,7 @@ def pack_uwsgi(values):
 
 
 with app.test_request_context("/contact", method="POST"):
-    session["user_id"] = "1"
+    session["_user_id"] = "1"
     session["_fresh"] = True
     csrf_token = generate_csrf()
     serializer = SecureCookieSessionInterface().get_signing_serializer(app)
