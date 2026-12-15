@@ -181,12 +181,34 @@ jobs:
           docker exec soulmate bash -lc "find /var/www/soulmate.htb -type f -name '*.php' -print0 | xargs -0 -n1 php -l"
           docker cp labs/soulmate/tests/webshell-probe.php soulmate:/tmp/webshell-probe.php
           docker exec soulmate php -l /tmp/webshell-probe.php
-      - name: Verify all five independent Challenge paths from the public entry
+      - name: Verify all five independent Challenge paths from fresh targets
         shell: bash
         run: |
           set -euo pipefail
+          start_clean_target() {
+            docker rm -f soulmate >/dev/null 2>&1 || true
+            docker run -d --name soulmate \
+              --memory 1g --cpus 2 --pids-limit 192 \
+              -p 127.0.0.1:18080:80 \
+              -p 127.0.0.1:18022:22 \
+              ttp-soulmate:full >/dev/null
+            ready=0
+            for attempt in $(seq 1 480); do
+              state="$(docker inspect -f '{{.State.Status}}' soulmate)"
+              health="$(docker inspect -f '{{.State.Health.Status}}' soulmate)"
+              if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+                docker inspect -f '{{json .State.Health.Log}}' soulmate || true
+                docker logs soulmate
+                return 1
+              fi
+              if [ "$health" = healthy ]; then ready=1; break; fi
+              sleep 1
+            done
+            test "$ready" = 1
+          }
           for stage in admin web credential user root; do
-            echo "=== Fresh public-entry replay: Soulmate $stage Challenge ==="
+            if [ "$stage" != admin ]; then start_clean_target; fi
+            echo "=== Clean target, public-entry replay: Soulmate $stage Challenge ==="
             export SOULMATE_STAGE="$stage"
             export CRUSHFTP_CI_USERNAME="soulmate_${stage}_$(openssl rand -hex 4)"
             export CRUSHFTP_CI_PASSWORD="FTP-$(openssl rand -hex 20)"
@@ -197,7 +219,7 @@ jobs:
               .venv/bin/python labs/soulmate/tests/acceptance.py
             fi
           done
-          echo "PASS: all five focused Challenges independently replayed from the public entry; Root path includes CVE-2025-32433 and authenticated Erlang REPL verification"
+          echo "PASS: all five focused Challenges independently replayed from five clean target containers and the public entry; Root path includes CVE-2025-32433 and authenticated Erlang REPL verification"
       - name: Restart target and verify business-data persistence
         run: |
           set -euo pipefail
@@ -240,7 +262,7 @@ jobs:
 , content) == answers, filename
               if filename != "challenges/soulmate/Soulmate.md":
                   assert "无需先完成" in content and "其他 Soulmate Challenge" in content, filename
-                  assert not re.search(r"接续|前序练习|前序阶段|先完成.{0,30}Challenge", content), filename
+                  assert not re.search(r"接续|前序练习|前序阶段|完成上一道|完成上一个|前一题", content), filename
           start_script = (root / "labs/soulmate/erlang/start.escript").read_text()
           assert f"%% TTP_CREDENTIAL_FLAG: {flags['credential']}" in start_script
           assert "app_settings.web_flag" in (root / "scripts/generate_soulmate_release.py").read_text()
