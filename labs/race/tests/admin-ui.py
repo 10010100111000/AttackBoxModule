@@ -12,14 +12,7 @@ SLUG = "race-ci-admin-ui"
 TWIG_SLUG = "race-ci-twig-ui"
 CREATED = "Created through the real Grav Admin page editor."
 EDITED = "Edited and saved through the real Grav Admin page editor."
-TWIG_CONTENT = """---
-title: Race CI Twig UI
-process:
-  twig: true
----
-
-Twig rendering check: {{ 7 * 7 }}
-"""
+TWIG_CONTENT = "Twig rendering check: {{ 7 * 7 }}\\n"
 
 
 def set_editor_value(page, value):
@@ -304,8 +297,20 @@ def main():
                 re.compile(rf"/racers/admin/pages/{TWIG_SLUG}(?:[/?#]|$)"),
                 timeout=20000,
             )
+            twig_checkbox = page.locator('input[name="data[header][process][twig]"]')
+            assert twig_checkbox.count() == 1, "Grav Admin Process/Twig checkbox is missing"
+            twig_checkbox.evaluate(
+                """el => {
+                    el.checked = true;
+                    el.dispatchEvent(new Event("input", {bubbles: true}));
+                    el.dispatchEvent(new Event("change", {bubbles: true}));
+                }"""
+            )
             set_editor_value(page, TWIG_CONTENT)
             save_page(page, TWIG_CONTENT)
+            assert page.locator('input[name="data[header][process][twig]"]').is_checked(), (
+                "Grav Admin did not persist the Twig processing option"
+            )
             twig_status, twig_html = fetch_public_page(
                 playwright, f"{BASE}/{TWIG_SLUG}?__ttp_ci=twig-ui"
             )
