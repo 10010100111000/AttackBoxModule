@@ -39,9 +39,15 @@ def main():
  for path,expected in zip(CHALLENGES,answers):
   text=path.read_text()
   if not re.search(r"(?m)^lab: gavel$",text): raise SystemExit(f"Challenge not mapped to gavel: {path}")
-  matches=list(ANSWER_RE.finditer(text))
-  if len(matches)!=len(expected): raise SystemExit(f"{path}: expected {len(expected)} answers, found {len(matches)}")
-  for match,value in reversed(list(zip(matches,expected))): text=text[:match.start()]+f'answer: "{value}"'+text[match.end():]
+  matches=[]
+  for block in QUIZ_BLOCK_RE.finditer(text):
+   body=block.group(1)
+   if re.search(r"(?m)^kind: flag$",body):
+    answer=ANSWER_RE.search(body)
+    if not answer: raise SystemExit(f"{path}: Flag Quiz has no answer")
+    matches.append((block.start(1)+answer.start(),block.start(1)+answer.end()))
+  if len(matches)!=len(expected): raise SystemExit(f"{path}: expected {len(expected)} Flag answers, found {len(matches)}")
+  for (start,end),value in reversed(list(zip(matches,expected))): text=text[:start]+f'answer: "{value}"'+text[end:]
   path.write_text(text)
  print(f"Gavel {version}: {action}; four Flag seeds and cumulative Challenge answers synchronized")
 if __name__=="__main__": main()
