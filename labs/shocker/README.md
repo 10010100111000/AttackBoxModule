@@ -32,4 +32,4 @@ For read-only metadata validation:
 python3 scripts/generate_shocker_release.py --version 0.1.0 --check
 ~~~
 
-For source verification, post-review findings and current CI evidence, see ../../reports/shocker/review.md.
+For read-only release consistency validation, run `python3 scripts/generate_shocker_release.py --version 0.1.0 --check`. The audit-branch player-path acceptance is run by the Shocker case in `.github/workflows/lab-images.yml`.
