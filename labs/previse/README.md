@@ -50,7 +50,7 @@ Browse to `http://127.0.0.1:8080/login.php`. The application follows the origina
 
 ## Validation evidence
 
-- Dedicated full-chain CI #122: https://github.com/10010100111000/AttackBoxModule/actions/runs/48519024513
+- Latest independent-stage acceptance #261: https://github.com/10010100111000/AttackBoxModule/actions/runs/49485260390
 - Independent non-root Web, User and Root players each started from a clean target and acquired their own expected Flag boundary through the intended HTTP, backup, Web-service identity, SSH User and sudo PATH Root paths.
 - The player E2E verifies the original Unicode-salt MD5Crypt account can authenticate to the PHP application, recovers the database hash offline, and reuses the recovered credential over real OpenSSH.
 - Normal business checks cover account validation/creation, database-backed file upload/download/delete, protected backup retention, status counts, all three log delimiters and logout.
