@@ -5475,7 +5475,7 @@ STATUS_ACCESS_DENIED               ReadControl  Property Z
 - **请求者是否满足规则中的访问条件？** 规则的有效安全描述符包含用于授权的 DACL，条件表达式可以引用用户声明、设备声明和资源属性。
 - **所有适用规则是否都允许请求？** 适用规则进一步限制资源本地 DACL 的授权结果；某条规则未授予的权限，不会被另一条规则重新加回来。
 
-中央访问规则还可以包含 Exception Expression，用于表达组织定义的例外条件。具体例外如何影响规则结果，应以规则表达式和协议定义为准。
+中央访问规则还可以包含 Exception Expression。它允许规则在表达式满足时覆盖**当前这条中央访问规则自身**的限制，并按表达式结果向相应主体授予访问。它不是资源本地 DACL 的通用绕过开关，也不能据此推断其他适用的中央访问规则会被一并跳过。CAPR 的评估结果仍会与资源 DACL 及其他适用 CAPR 的结果进行逻辑 AND。因此，例外表达式的作用范围应理解为当前规则，而不是整个访问检查链。
 
 ##### Effective Policy 与 Staging Policy
 
@@ -5529,6 +5529,9 @@ PS> Format-NtSecurityDescriptor $sd -Type File -SecurityInformation Dacl
 
 在这里，当我们运行 `Get-CentralAccessPolicy` 时，会看到两个策略：Secure Room Policy 和 Main Policy。每个策略都有一个 CapId SID 和一个 Rules 属性，我们可以展开该属性以查看各个规则。输出表包含以下字段：Name、Description 和 AppliesTo，其中 AppliesTo 是用于选择是否应执行该规则的条件表达式。如果 AppliesTo 字段为空，则该规则将始终执行。Secure Rule 的 AppliesTo 字段选择了一个资源属性，我们将在 代码清单 7-32 中回到这一点。
 
+相关官方资料：[Central Authorization Policy Rule](https://learn.microsoft.com/en-us/windows/win32/secauthz/central-authorization-policy-rule)、[AppContainer 概述与授权模型](https://learn.microsoft.com/en-us/windows/win32/secauthz/implementing-an-appcontainer)、[CreateRestrictedToken](https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-createrestrictedtoken)。
+
+
 让我们显示此规则的安全描述符。DACL 包含一个 AllowedCallback ACE，如果条件匹配，则授予 *Everyone* 组完全访问权限。在这种情况下，用户声明 clearance 必须设置为 TS/ST3，设备声明 location 必须设置为 Secure。
 
 我们将逐步实现中央访问策略访问检查的基本实现，以更好地理解该策略的用途。将 代码清单 7-31 中的代码添加到 代码清单 7-2 中 Get-PSGrantedAccess 函数的末尾。
@@ -5552,8 +5555,8 @@ if ($null -eq $policy){
 foreach($rule in $policy.Rules) {
     if ($rule.AppliesTo -ne "") {
         $resource_attrs = $null
-        if ($sd.ResourceAttributes.Count -gt 0) {
-            $resource_attrs = $sd.ResourceAttributes.ResourceAttribute
+        if ($SecurityDescriptor.ResourceAttributes.Count -gt 0) {
+            $resource_attrs = $SecurityDescriptor.ResourceAttributes.ResourceAttribute
         }
       ❺ if (!(Test-NtAceCondition -Token $Token -Condition $rule.AppliesTo
 -ResourceAttribute $resource_attrs)) {
@@ -5561,7 +5564,7 @@ foreach($rule in $policy.Rules) {
         }
     }
     $new_sd = Copy-NtSecurityDescriptor $SecurityDescriptor
-  ❻ Set-NtSecurityDescriptorDacl $rule.Sd.Dacl
+  ❻ Set-NtSecurityDescriptorDacl $new_sd $rule.Sd.Dacl
 
     $Context.SecurityDescriptor = $new_sd
     $Context.RemainingAccess = $DesiredAccess
@@ -5582,7 +5585,7 @@ foreach($rule in $policy.Rules) {
 
 在中央访问策略检查中，我们首先将有效访问设置为原始的 DesiredAccess ❹。我们将使用有效访问来确定在处理所有策略规则后可以授予多少 DesiredAccess。接下来，我们检查每个规则的 AppliesTo 条件表达式。如果没有值，则该规则适用于所有资源和令牌。如果有条件表达式，我们必须使用 Test-NtAceCondition 检查它，并传递安全描述符中的任何资源属性 ❺。如果测试未通过，检查应跳到下一个规则。
 
-我们使用原始安全描述符中的所有者、组和 SACL 构建新的安全描述符，但使用规则安全描述符中的 DACL ❻。如果规则适用，我们再次对 DesiredAccess 进行自由访问检查 ❼。在此检查之后，我们从 effective_access 变量中移除未授予的任何位 ❽。
+我们使用原始安全描述符中的所有者、组和 SACL 构建新的安全描述符，但使用规则安全描述符中的 DACL ❻。这里必须将 `$new_sd` 作为 `Set-NtSecurityDescriptorDacl` 的第一个参数，再将规则中的 ACE 列表作为第二个参数；该命令会直接修改传入的安全描述符。原代码若只传入 `$rule.Sd.Dacl`，缺少待修改的安全描述符参数，无法完成这里描述的操作。如果规则适用，我们再次对 DesiredAccess 进行自由访问检查 ❼。在此检查之后，我们从 effective_access 变量中移除未授予的任何位 ❽。
 
 一旦我们检查了所有适用的规则，我们测试有效访问是否为空。如果为空，则中央访问策略未授予令牌任何访问权限，因此我们返回 STATUS_ACCESS_DENIED ❾。否则，我们返回成功，但仅返回剩余的有效访问，该访问授予的权限少于第一次访问检查的结果 ❿。
 
