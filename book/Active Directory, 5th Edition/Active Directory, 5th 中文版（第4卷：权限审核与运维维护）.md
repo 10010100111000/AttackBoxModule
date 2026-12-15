@@ -85,29 +85,43 @@ AD 通过属性集（Property Set）、验证写入（Validated Write）与扩�
 
 这些权限定义以 `controlAccessRight` 对象保存在配置命名上下文的 `CN=Extended-Rights` 容器中。ACE 可以通过相应的 `rightsGuid` 引用这些定义，同时通过访问掩码表达实际请求的操作类型。
 
-> **注意**：属性集、验证写入和扩展权限都以 `controlAccessRight` 对象的形式存储。可以使用 LDP 或 ADSI Edit 等能够查看对象全部属性值的工具，检查对象的 `validAccesses` 属性，从而判断它属于哪一种 `controlAccessRight` 类型。
+> **如何区分这三类定义？** 属性集、验证写入和扩展权限都可以通过 `controlAccessRight` 对象在配置命名上下文的 `CN=Extended-Rights` 容器中表示。管理员工具会读取该对象的 `validAccesses`、`rightsGuid`、`displayName` 和 `appliesTo` 等属性，以显示权限名称并帮助配置 ACE。这里的目录对象主要承担权限定义和管理工具识别的作用；真正执行访问检查时，AD DS 依据 ACE 中的访问掩码、GUID 和自身支持的操作语义作出判断。
 
-三种类型对应的 `validAccesses` 值分别为：
+常见的 `validAccesses` 值如下：
 
-- 属性集：`48`
-- 验证写入：`8`
-- 扩展权限：`256`
+| 类型 | 十进制 | 十六进制 | 对应访问权 |
+| --- | ---: | ---: | --- |
+| 属性集（Property Set） | `48` | `0x30` | `Read Property`（`0x10`）与 `Write Property`（`0x20`）的组合 |
+| 验证写入（Validated Write） | `8` | `0x08` | `SELF / RIGHT_DS_WRITE_PROPERTY_EXTENDED` |
+| 扩展权限（Extended Right） | `256` | `0x100` | `Control Access` |
 
-更多信息请参阅[此网站](http://bit.ly/YEGdJg)。
+例如，`0x30` 并不是一个新的独立访问权，而是两个位的组合：`0x10 + 0x20`。属性集因此可以让一条对象 ACE 同时控制某一组属性的读取和写入；管理员仍可根据需要分别授予读取或写入。检查 `validAccesses` 时，应把数值当作位掩码理解，而不是把 48、8、256 当作权限名称。
 
-属性集将多个目录属性组织在一个权限集合中。通过引用属性集的 GUID，一条 Read Property 或 Write Property ACE 可以控制该集合中相应属性的访问权限，从而减少逐项为属性设置权限的管理开销。属性与属性集的关联由属性架构定义中的 `attributeSecurityGUID` 表示。
+属性集将多个目录属性组织在一个权限集合中。属性架构对象的 `attributeSecurityGUID` 指向属性集的 `rightsGuid`；对象 ACE 的 `ObjectType` 也可以引用该属性集 GUID。访问检查由此知道这条 RP/WP ACE 针对的是哪一组属性，而不是整个对象的全部属性。要判断一个属性属于哪个属性集，应查看其 `attributeSchema` 对象上的 `attributeSecurityGUID`，再与配置分区中相应 `controlAccessRight` 对象的 `rightsGuid` 对照。
 
-默认林中包含多个预定义属性集，例如个人信息（Personal Information）、公共信息（Public Information）、Web 信息（Web Information）和账户限制（Account Restrictions）。管理员也可以根据需要创建自己的属性集。Exchange 还会添加若干属性集，以简化权限委派，例如 Exchange-Personal-Information 和 Exchange-Information。
+默认林中包含多个预定义属性集，例如个人信息（Personal Information）、公共信息（Public Information）、Web 信息（Web Information）和账户限制（Account Restrictions）。管理员也可以为自定义目录属性设计属性集。创建属性集时，需要创建相应的 `controlAccessRight` 定义，并将相关自定义属性的 `attributeSecurityGUID` 设置为该属性集的 GUID。属性集的成员关系由架构属性关联，而不是通过把属性对象加入某个普通 AD 组来建立。
 
-属性集虽然简化了目录权限管理，但也存在一个重要限制：**一个属性只能属于一个属性集**。许多基础架构属性已经被分配到现有属性集中。虽然其中大部分属性可以从原属性集中移除，或移动到其他属性集，但无法保证这种调整不会影响依赖这些属性的应用程序。因此，通常更安全的做法是：只为自己添加到目录中的自定义属性创建并管理属性集。
+一个属性的 `attributeSecurityGUID` 是单值属性，因此一个属性在同一时刻只能关联一个属性集。修改现有内置属性的归属可能影响依赖原权限模型的系统组件和应用程序。对于自定义架构，通常更稳妥的做法是提前规划属性集；除非充分评估兼容性，不要随意移动已有系统属性。
 
-验证写入允许主体在满足服务端额外验证规则时修改属性值。它不同于一般的 Write Property 权限：拥有验证写入权限不意味着可以写入该属性的任意值。验证逻辑由目录服务实现，管理员仅创建一个权限定义对象并不会使 AD 自动支持新的验证逻辑。原书列举了以下常见验证写入：
+**验证写入（Validated Write）**
 
-- 服务主体名称（Service Principal Name，SPN）的验证写入；
-- DNS 主机名（DNS Host Name）的验证写入；
-- 将自身添加为某个组的成员或从组中移除自身。
+验证写入允许主体在满足 AD DS 定义的额外语义检查后执行特定更新。它与普通的 Write Property 不同：普通写入主要检查调用者是否具有写属性权限以及值是否符合架构约束；验证写入还会执行与该操作相关的额外规则。例如，允许计算机账户更新自己的 DNS 主机名或 SPN，并不意味着它可以任意把这些属性改成指向其他计算机或不符合该计算机身份的值。
 
-扩展权限表示目录服务或应用程序定义的特定操作。例如 Change Password 和 Reset Password 是不同的权限：前者用于密码更改，后者用于设置新密码时相应的重置操作。自定义 `controlAccessRight` 对象只定义用于标识该权限的信息，不会自动实现新的服务端操作；需要由使用该权限的组件执行相关检查。
+验证写入在 ACE 中使用 `SELF`（`RIGHT_DS_WRITE_PROPERTY_EXTENDED`，`0x08`）访问权，并可在 `ObjectType` 中放置具体验证写入的 GUID。AD DS 根据预定义的验证规则检查请求值。常见的验证写入包括：
+
+- **Validated-DNS-Host-Name**：允许计算机对象在满足计算机名称与域名一致性规则时更新 DNS 主机名。
+- **Validated-SPN**：允许计算机对象在满足其 DNS 主机名等一致性规则时更新 SPN。
+- **Self-Membership**：允许主体将自身添加到某个组，或从该组中移除自身；它不允许主体替其他账户修改组成员关系。
+
+验证写入的规则由 AD DS 实现，并非管理员创建一个新的 `controlAccessRight` 对象就能扩展。Microsoft 明确指出，应用程序开发者不能通过自行添加定义对象来创建新的内置验证写入语义。自定义目录应用若需要额外的值验证，应由应用服务实现并执行相应的授权和验证逻辑，不能误以为增加一个 GUID 就会让 AD DS 自动验证数据。
+
+**扩展权限（Extended Right）**
+
+扩展权限用于控制标准目录访问权无法完整表达的特殊操作。它通常使用 `Control Access`（`CR`，`0x100`）访问权，并在对象 ACE 的 `ObjectType` 中指定扩展权限的 `rightsGuid`。例如，Change Password 和 Reset Password 是不同的扩展权限，分别对应用户自行更改密码与其他主体重置用户密码的操作语义。拥有其中一种权限，不应被解释为自动拥有另一种权限。
+
+扩展权限定义对象本身并不会凭空创建新的目录服务功能。对于 AD DS 已经实现并检查的操作，权限定义用于标识相应操作并供管理工具配置；如果应用程序定义自有扩展权限，则应用程序必须在执行操作时主动检查该权限。仅在 `CN=Extended-Rights` 中添加一个对象，不会让 AD DS 自动产生新的服务端操作或验证逻辑。
+
+参考：[Microsoft Learn：Control Access Rights (AD DS)](https://learn.microsoft.com/en-us/windows/win32/ad/control-access-rights)、[MS-ADTS：Access Rights](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/990fb975-ab31-4bc1-8b75-5da132cd4584)、[MS-ADTS：Validated Writes](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/20504d60-43ec-458f-bc7a-754eb64446df)、[Microsoft Learn：Creating a Control Access Right](https://learn.microsoft.com/en-us/windows/win32/ad/creating-a-control-access-right)。
 
 #### 继承权限与显式权限
 
