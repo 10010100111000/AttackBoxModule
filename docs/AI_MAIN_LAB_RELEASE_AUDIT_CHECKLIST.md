@@ -89,7 +89,7 @@
 - [x] `outbound` — 已对照 0xdf https://0xdf.gitlab.io/2025/11/15/htb-outbound.html、HTB 官方机器页、Roundcube CVE-2025-49113 与 below CVE-2025-27591 核对。真实 Roundcube 1.6.10（官方归档 SHA256 校验）、MariaDB Session、Dovecot/Postfix loopback 邮件服务、OpenSSH 与 below 0.8.0；玩家仅见 HTTP/80、SSH/22，Webmail 必须映射 `mail.outbound.test`。原题链为 Tyler Webmail→认证后 Roundcube RCE→Jacob Session 密码解密→Jacob 邮箱→独立 SSH 凭据→jacob→below 日志权限/符号链接→容器 root。Web/Mail 是明确标注的 TryToPwn 教学扩展，不冒充原 HTB Flag。四份累积 Challenge 已改为从 Webmail 公开入口独立重做前置链，补齐分类/标签/Host 映射和每个 Quiz Hint；`attack_chain.py` 增加 `--through web|mail|user|root`，CI 改为正常业务单独实例 + 四个阶段各自干净靶机。`generate_outbound_release.py` 增加直接入口、独立起步和 Hint 校验。审查分支 #156（Run 49467655420）全绿：Manifest/答案校验、正常 Webmail/身份设置/搜索/SMTP→IMAP 流程通过；Web、Mailbox、SSH、Root 四道 Challenge 分别在全新实例从公开入口起步并在各自 Flag 阶段停止。Web 109.8 MiB、Mail 115.3 MiB、User 114.8 MiB、Root 115.1 MiB，均低于 768 MiB 限制，约 41–42 PIDs。
 - [x] `overgraph` — 已核对本地真实实现、公开依赖及四段玩家路径：OTP/NoSQLi 注册→GraphQL/IDOR 与管理员浏览器授权→HLS 媒体文件读取→SSH→内部报表服务内存破坏→容器 root。该 Lab 是 TryToPwn 教学重建，管理员控制台和业务工作流为扩展，不能将其误称为原始公开机器镜像。四道 Challenge 已补中文正文、分类标签、三主机 hosts 映射、独立公开入口及逐 Flag Hint；`player_e2e.py` 增加 `--through account|admin_console|user|root`，工作流改为独立 UI 实例 + 四个干净靶机分别执行。审查分支 #338（Run 49468063373）全绿：版本/Flag/Challenge/Hint/入口检查通过；桌面 UI 25 项检查通过；Account、Operations Review、Media Processing、System Integrity 四道 Challenge 分别在四个全新目标实例完成各自 Flag 阶段；SSH 用户与 Root 路径、动态管理员会话、四枚 Flag 一致性、实例间管理员凭据/SSH Host Key 隔离及重启持久性全部通过。镜像 436,717,258 bytes，稳定内存约 412.9–414 MiB/3 GiB，196–199 PIDs。
 - [x] `pebbles` — 已对照 0xdf、Exploit-DB 41239 和真实实现核对。Ubuntu 16.04/Xenial，ZoneMinder 1.29.0+dfsg-1ubuntu2（Docker build 精确版本断言）、PHP 7.0、MySQL 5.7、Apache、Tomcat 9.0.30（上游 SHA-512 校验）、vsftpd/OpenSSH。HTTP/3305 Apache 默认页为直接入口，无需 hosts；80/8080 为其他公开 Web 服务，MySQL/Tomcat 内部监听仅 loopback。真实链为 ZoneMinder SQLi→PHP www-data→真实 MySQL 5.7 UDF→目标容器 root。新增 `source-lock.json` 记录真实组件和未固定的 Xenial apt 包版本；Challenge 已补 HTTP IP:3305 入口和逐步 Hint。审查分支 #22（Run 49469148473）完整通过：Manifest/Challenge Flag 一致性、真实镜像构建、五个公开服务发现、隐藏 ZoneMinder 入口、SQLi→www-data、真实 UDF 加载及精确 Root Flag 回传全部通过。
-- [ ] `perfection` — `labs/perfection/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [~] `perfection` — 已对照 0xdf HTB Perfection Beyond Root 源码、真实 Sinatra/ERB 实现与公开题解核对。Ubuntu 22.04/Ruby 3.0/Sinatra/WEBrick/Nginx，HTTP/80、SSH/22；无需 hosts。真实链为 `/weighted-grade-calc` 的类别字段换行绕过行锚定正则→动态 ERB `result(binding)`→Susan User Flag；Linux 阶段从同一公开入口重做 SSTI，读取邮件策略和 SQLite SHA-256→Hashcat mask→SSH Susan→sudo→Root Flag。两个 Challenge 的正文、分类、标签、Flag 映射与 Hint 已核对；`source-lock.json` 披露 Susan 哈希使用较短但符合策略的 CI fixture，其他四个用户记录保留公开哈希。发现原验收只在单个实例跑完整链，不能证明 Weighted Grades 可在 User Flag 后独立结束；已改 `test_attack_chain.py` 增加 `web|linux` 模式，workflow 改为独立 Chromium UI 实例 + 两个全新靶机，Web 模式在 User Flag 后停止，Linux 模式重新跑完整链。历史 main CI #47167560639 仅证明原单实例完整链；当前审查分支独立模式 E2E 尚未运行。
 - [ ] `photobomb` — `labs/photobomb/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `pollution` — `labs/pollution/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `precious` — `labs/precious/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -412,9 +412,9 @@
 ### overgraph-system-integrity
 - [x] `challenges/overgraph-system-integrity/System Integrity.md` — 从公开首页独立重做账户、管理控制台、媒体处理与 SSH 路径，再调查内部报表服务并提交 Root Flag；明确容器 root 非宿主机。已补分类、主机映射与逐阶段 Hint。#338 System Integrity 专项全新实例完成 Root Flag。
 ### perfection-linux
-- [ ] `challenges/perfection-linux/From Susan to Root.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/perfection-linux/From Susan to Root.md` — 已明确 HTTP IP:80 起步，不依赖 Weighted Grades 的完成记录；补充 TCP/22 SSH 入口。两个 Flag 分别对应 User 与 Root；Hint 覆盖 ERB 模板处理、邮件密码策略、SQLite SHA-256 和 sudo。最新独立 Linux 模式 E2E 待运行。
 ### perfection-web
-- [ ] `challenges/perfection-web/Weighted Grades.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/perfection-web/Weighted Grades.md` — Web Security 分类、SSTI 标签、HTTP IP:80 入口和单枚 User Flag 映射已核对；Hint 引导观察类别字段如何进入二次 ERB 模板。独立 Web E2E 已改为在 User Flag 后停止，待本轮验收。
 ### photobomb
 - [ ] `challenges/photobomb/Photobomb.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### photobomb-image-conversion
