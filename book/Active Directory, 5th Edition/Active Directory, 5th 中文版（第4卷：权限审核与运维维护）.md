@@ -1685,38 +1685,38 @@ C:\> ldifde -i -f schema-extension.ldf -c "cn=schema,cn=configuration,dc=x" "#sc
 
 创建新的类或属性时，Active Directory 会执行一系列检查，以确认架构数据有效。表 17-1 列出了创建属性时系统执行的检查，表 17-2 列出了创建类时执行的检查。
 
-表 17-1. 创建新属性时系统执行的检查
+表 17-1. 创建新属性时需要关注的主要检查
 
-| 属性 | 系统执行的检查 |
+| 属性 | 检查内容 |
 | --- | --- |
-| `lDAPDisplayName` | 在 Active Directory 中必须唯一。 |
-| `attributeId` | 在 Active Directory 中必须唯一。 |
-| `mapiId` | 如果存在，在 Active Directory 中必须唯一。 |
-| `schemaIDGUID` | 在 Active Directory 中必须唯一。 |
-| `attributeSyntax` | 必须与 `oMSyntax` 相匹配。 |
-| `oMSyntax` | 必须与 `attributeSyntax` 相匹配。 |
-| `rangeLower` | 如果同时设置了 `rangeUpper`，则必须满足 `rangeUpper > rangeLower`。 |
-| `rangeUpper` | 如果同时设置了 `rangeLower`，则必须满足 `rangeUpper > rangeLower`。 |
-| `linkID` | 在 Active Directory 中必须唯一；反向链接必须有对应的正向链接。 |
-| `searchFlags` | 如果属性用于模糊名称解析（Ambiguous Name Resolution，ANR），其语法必须是 Unicode 或 Teletex。 |
+| `lDAPDisplayName` | 必须在架构中唯一，并符合 LDAP Display Name 的命名规则。 |
+| `attributeID` | 对应的属性 OID 必须唯一，不能与已有属性或类的 OID 冲突。 |
+| `mAPIID` | 如果设置，必须符合 MAPI 属性标识的分配要求，不能与已有定义冲突。 |
+| `schemaIDGUID` | 必须唯一，用于标识该架构属性。 |
+| `attributeSyntax` 与 `oMSyntax` | 两者必须是协议定义中允许的有效组合；不能任意搭配。某些语法还要求设置 `oMObjectClass`。 |
+| `rangeLower`、`rangeUpper` | 若同时设置，范围下限必须小于上限；范围值还必须与属性语法兼容。 |
+| `linkID` | 用于定义链接属性。链接 ID 必须遵循偶数/奇数配对规则，反向链接必须对应有效的正向链接，且链接 ID 不能与已有链接冲突。 |
+| `searchFlags` | 是多个位标志的组合，控制索引、ANR、机密属性等行为。设置某一标志前必须确认该属性语法和架构类别满足相应要求。 |
 
-表 17-2. 创建新类时系统执行的检查
+表 17-2. 创建新类时需要关注的主要检查
 
-| 属性 | 系统执行的检查 |
+| 属性 | 检查内容 |
 | --- | --- |
-| `lDAPDisplayName` | 在 Active Directory 中必须唯一。 |
-| `governsID` | 在 Active Directory 中必须唯一。 |
-| `schemaIDGUID` | 在 Active Directory 中必须唯一。 |
-| `subClassOf` | 必须符合 X.500 规范。例如，辅助类不能继承结构类，抽象类只能继承其他抽象类。该属性引用的类必须已经存在。 |
-| `rDNAttID` | 对应属性的语法必须是 Unicode 字符串。 |
-| `mayContain` | 引用的类必须已经在架构中定义。 |
-| `systemMayContain` | 所引用的类必须已经存在。 |
-| `mustContain` | 所引用的类必须已经存在。 |
-| `systemMustContain` | 所引用的类必须已经存在。 |
-| `auxiliaryClass` | 所引用的类必须已经存在，并且其 `objectClassCategory` 必须为 `88-Class` 或 `Auxiliary`。 |
-| `systemAuxiliaryClass` | 所引用的类必须已经存在，并且其 `objectClassCategory` 必须为 `88-Class` 或 `Auxiliary`。 |
-| `possSuperiors` | 所引用的类必须已经存在，并且其 `objectClassCategory` 必须为 `88-Class` 或 `Structural Class`。 |
-| `systemPossSuperiors` | 所引用的类必须已经存在，并且其 `objectClassCategory` 必须为 `88-Class` 或 `Structural Class`。 |
+| `lDAPDisplayName` | 必须在架构中唯一，并符合命名规则。 |
+| `governsID` | 类的 OID 必须唯一，不能与其他类或属性的 OID 冲突。 |
+| `schemaIDGUID` | 必须唯一，用于标识该架构类。 |
+| `subClassOf` | 必须引用已经存在的类，并遵守结构类、抽象类和辅助类之间的继承规则。 |
+| `rDNAttID` | 必须引用已存在且语法适用于 RDN 的属性；RDN 属性必须是目录服务支持的 Unicode 字符串语法。 |
+| `mayContain` | 引用一个或多个已存在的 `attributeSchema` 属性，定义该类实例允许包含的可选属性。它不是类引用。 |
+| `systemMayContain` | 由系统维护的可选属性列表，引用的是属性定义，不是对象类。 |
+| `mustContain` | 引用一个或多个已存在的 `attributeSchema` 属性，定义该类实例必须包含的属性。 |
+| `systemMustContain` | 由系统维护的必需属性列表，引用的是属性定义。 |
+| `auxiliaryClass` | 引用已存在的辅助类（Auxiliary Class）定义；被引用类的 `objectClassCategory` 必须为 `3`。 |
+| `systemAuxiliaryClass` | 由系统维护的辅助类列表；被引用类必须是辅助类。 |
+| `possSuperiors` | 引用允许作为该类对象父容器的结构类或 88 类；被引用类的 `objectClassCategory` 必须为 `1`（Structural）或 `0`（88-class）。 |
+| `systemPossSuperiors` | 由系统维护的允许父类列表；被引用类必须符合结构类或 88 类的要求。 |
+
+这里有一个特别容易混淆的地方：`mayContain`、`mustContain` 描述的是**属性**，而 `auxiliaryClass`、`possSuperiors` 描述的是**类**。前者决定对象实例可以或必须具有哪些属性；后者决定类之间如何组合，以及哪些类的对象可以作为当前对象的父容器。
 
 #### 使类和属性失效
 
