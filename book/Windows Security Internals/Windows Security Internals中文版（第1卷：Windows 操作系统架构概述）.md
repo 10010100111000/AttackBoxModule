@@ -1810,71 +1810,99 @@ C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
 
 可以使用`NtAllocateVirtualMemory`和`NtFreeVirtualMemory`在进程中分配新内存和释放内存，这两者都需要`VmOperation`访问权限。最后，你可以使用`NtProtectVirtualMemory`更改内存的保护状态，这也需要`VmOperation`访问权限。
 
-#### NtVirtualMemory命令
+#### 使用 Windows API 检查虚拟内存
 
-PowerShell通过`Get-`、`Add-`、`Read-`、`Write-`、`Remove-`和`Set-NtVirtualMemory`命令封装了这些系统调用。请注意，这些命令都接受一个可选的`Process`参数，允许你访问不同于当前进程的内存。代码清单 2-30展示了这些命令的实际应用。
+理解进程虚拟内存时，不必依赖封装大量底层操作的第三方命令。Windows 已经提供了可直接使用的 Win32 API。通过这些接口，可以观察内存区域、申请和释放内存，以及修改页面保护属性。
 
+首先需要区分三个概念：
+
+- **保留（Reserved）**：进程占用一段虚拟地址范围，但尚未提交其中的页面。该地址范围不能被其他分配操作重复使用，进程也不能直接读写这些页面。
+- **提交（Committed）**：系统为这段虚拟地址范围建立提交状态，并承诺在需要时提供相应的物理内存或页面文件后备存储。提交并不意味着所有页面此刻都已经驻留在物理内存中；页面通常在首次访问时才实际调入。
+- **空闲（Free）**：该地址范围既未保留，也未提交，可以供后续分配使用。
+
+这些状态描述的是进程虚拟地址空间中的页面状态，不应简单理解为“物理内存是否已经占用”。页面保护属性则是另一个维度，用于限制页面能否读取、写入或执行。
+
+对于当前进程，可以使用 `VirtualQuery` 查询虚拟地址空间；要查询其他进程，则使用 `VirtualQueryEx`。这两个函数将查询结果写入 `MEMORY_BASIC_INFORMATION` 结构，其中包括区域起始地址、所属分配的基址、区域大小、页面状态、保护属性和内存类型。
+
+微软文档：[VirtualQuery](https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-virtualquery)、[VirtualQueryEx](https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-virtualqueryex)、[MEMORY_BASIC_INFORMATION](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-memory_basic_information)。
+
+下面的 C 示例展示最基本的操作：申请一段内存、查询其状态、修改保护属性，然后释放分配。示例只操作当前进程自己的地址空间，不依赖第三方封装。
+
+```c
+#include <windows.h>
+#include <stdio.h>
+
+int main(void)
+{
+    SYSTEM_INFO si;
+    MEMORY_BASIC_INFORMATION mbi;
+
+    GetSystemInfo(&si);
+    printf("Page size: %lu bytes\\n", si.dwPageSize);
+
+    // Reserve and commit memory in the current process.
+    void *region = VirtualAlloc(
+        NULL,
+        1000,
+        MEM_RESERVE | MEM_COMMIT,
+        PAGE_READWRITE
+    );
+
+    if (region == NULL) {
+        printf("VirtualAlloc failed: %lu\\n", GetLastError());
+        return 1;
+    }
+
+    // Query the region containing the returned address.
+    SIZE_T queried = VirtualQuery(
+        region,
+        &mbi,
+        sizeof(mbi)
+    );
+
+    if (queried == 0) {
+        printf("VirtualQuery failed: %lu\\n", GetLastError());
+        VirtualFree(region, 0, MEM_RELEASE);
+        return 1;
+    }
+
+    printf("BaseAddress: %p\\n", mbi.BaseAddress);
+    printf("RegionSize:  %zu\\n", mbi.RegionSize);
+    printf("State:       0x%08lX\\n", mbi.State);
+    printf("Protect:     0x%08lX\\n", mbi.Protect);
+    printf("Type:        0x%08lX\\n", mbi.Type);
+
+    // Change the committed pages to read-only.
+    DWORD oldProtect;
+    if (!VirtualProtect(region, 1000, PAGE_READONLY, &oldProtect)) {
+        printf("VirtualProtect failed: %lu\\n", GetLastError());
+        VirtualFree(region, 0, MEM_RELEASE);
+        return 1;
+    }
+
+    // MEM_RELEASE releases the complete allocation.
+    if (!VirtualFree(region, 0, MEM_RELEASE)) {
+        printf("VirtualFree failed: %lu\\n", GetLastError());
+        return 1;
+    }
+
+    return 0;
+}
 ```
-❶ PS> Get-NtVirtualMemory
-Address          Size   Protect          Type    State   Name
--------          ----   -------          ----    -----   ----
-000000007FFE0000 4096   ReadOnly         Private Commit
-000000007FFEF000 4096   ReadOnly         Private Commit
-000000E706390000 241664 None             Private Reserve
-000000E7063CB000 12288  ReadWrite, Guard Private Commit
-000000E7063CE000 8192   ReadWrite        Private Commit
-000000F6583F0000 12288  ReadOnly         Mapped  Commit  powershell.exe.mui
---snip--
 
-❷ PS> $addr = Add-NtVirtualMemory -Size 1000 -Protection ReadWrite
-PS> Get-NtVirtualMemory -Address $addr
-Address          Size   Protect          Type    State   Name
--------          ----   -------          ----    -----   ----
-000002624A440000 4096   ReadWrite        Private Commit
+这段程序将几个关键机制直接呈现出来：
 
-❸ PS> Read-NtVirtualMemory -Address $addr -Size 4 | Out-HexDump
-00 00 00 00
+1. `GetSystemInfo` 返回当前系统的页面大小。内存管理器以页面为单位管理虚拟内存，因此即使请求的大小不是页面大小的整数倍，实际管理的区域也会按页面边界处理。
+2. `VirtualAlloc` 的 `MEM_RESERVE | MEM_COMMIT` 同时保留地址范围并提交页面；`PAGE_READWRITE` 指定初始保护属性。
+3. `VirtualQuery` 查询包含指定地址的连续页面区域。返回的 `RegionSize` 可能大于程序请求的 1000 字节，因为查询结果按具有相同状态和保护属性的页面区域组织。
+4. `VirtualProtect` 将已提交页面的保护属性改为只读，并通过 `oldProtect` 返回原来的保护属性。保护属性作用于页面，不是任意字节粒度。
+5. `VirtualFree` 使用 `MEM_RELEASE` 释放整个保留区域，此时 `dwSize` 必须为 0，传入的地址必须是最初分配区域的基址。
 
-❹ PS> Write-NtVirtualMemory -Address $addr -Data @(1,2,3,4)
-4
+在分析其他进程时，常见的对应接口是 `VirtualQueryEx`、`ReadProcessMemory` 和 `WriteProcessMemory`。它们都要求调用者提供目标进程句柄，并且句柄必须具有对应操作所需的访问权限。查询内存布局与读取内存内容是不同的操作：能够查询某个进程的区域信息，并不意味着一定有权读取该区域中的数据。
 
-❺ PS> Read-NtVirtualMemory -Address $addr -Size 4 | Out-HexDump
-01 02 03 04
+如果希望直观观察真实进程的内存布局，可以使用微软 Sysinternals 提供的 **VMMap**。它会按类型展示进程的虚拟内存使用情况，并提供具体区域的地址、大小、保护属性和后备文件等信息。与只展示封装后结果的命令相比，VMMap 能让读者直接把本节介绍的内存区域概念与实际进程对应起来。
 
-❻ PS> Set-NtVirtualMemory -Address $addr -Protection ExecuteRead -Size 4
-ReadWrite
-
-❼ PS> Get-NtVirtualMemory -Address $addr
-Address          Size   Protect          Type    State   Name
--------          ----   -------          ----    -----   ----
-000002624A440000 4096   ExecuteRead      Private Commit
-
-❽ PS> Remove-NtVirtualMemory -Address $addr
-PS> Get-NtVirtualMemory -Address $addr
-Address          Size   Protect          Type    State   Name
--------          ----   -------          ----    -----   ----
-000002624A440000 196608 NoAccess         None    Free
-```
-
-*代码清单 2-30：对进程执行各种内存操作*
-
-在这里，我们执行了几项操作。首先，我们使用`Get-NtVirtualMemory`列出当前进程使用的所有内存区域❶。返回的列表会很大，但这里显示的摘录应该能让你大致了解信息的呈现方式。它包括内存区域的地址、大小、保护状态和状态。有三种可能的状态值：
-
-提交  表示虚拟内存区域已分配并可供使用。
-
-保留  表示虚拟内存区域已分配，但目前没有后备内存。使用保留的内存区域会导致崩溃。
-
-空闲  表示虚拟内存区域未使用。使用空闲的内存区域会导致崩溃。
-
-你可能会好奇，如果使用保留和空闲内存区域都会导致崩溃，那么保留和空闲之间有什么区别。保留状态允许你为将来使用预留虚拟内存区域，这样其他任何东西都无法在该内存地址范围内分配内存。你可以稍后通过重新调用`NtAllocateVirtualMemory`将保留状态转换为提交状态。空闲状态表示可供分配的区域。我们将在本节稍后介绍`Type`和`Name`列的含义。
-
-接下来，我们分配一个1000字节的读/写区域，并将地址捕获到一个变量中❷。将地址传递给`Get-NtVirtualMemory`允许我们仅查询该特定虚拟内存区域。你可能会注意到，尽管我们请求了1000字节的区域，但返回的区域大小是4096字节。这是因为内存管理器以页面为单位分配内存，页面大小通常是4096字节。
-
-接下来，我们读取并写入刚分配的内存区域。首先，我们使用`Read-NtVirtualMemory`读取该内存区域的4个字节，发现这些字节全为零❸。然后，我们使用`Write-NtVirtualMemory`将字节1、2、3和4写入该内存区域❹。我们再次读取这些字节以确认写入操作成功❺；两个值应该匹配，如输出所示。
-
-内存分配完成后，我们可以使用 `Set-NtVirtualMemory` 更改保护属性。在此例中，我们通过将保护属性指定为 `ExecuteRead` ❻，使分配的内存可执行。使用 `Get-NtVirtualMemory` 命令查询内存区域的当前状态 ❼，显示保护属性已从 `ReadWrite` 更改为 `ExecuteRead`。同时请注意，尽管我们仅请求更改4字节的保护属性，但整个4,096字节的区域现在都可执行。这同样是由于最小内存分配大小的限制。
-
-最后，我们使用 `Remove-NtVirtualMemory` 释放内存，并验证内存现在处于 `Free` 状态 ❽。通过 `NtAllocateVirtualMemory` 分配的内存被视为私有内存，如 代码清单 2-30 中 `Type` 属性的值所示。
+参考：[VMMap - Sysinternals](https://learn.microsoft.com/en-us/sysinternals/downloads/vmmap)、[Working with Pages](https://learn.microsoft.com/en-us/windows/win32/memory/working-with-pages)、[Page State](https://learn.microsoft.com/en-us/windows/win32/memory/page-state)。
 
 #### 节对象
 
