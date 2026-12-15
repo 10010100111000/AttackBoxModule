@@ -2421,101 +2421,26 @@ Microsoft 对 CVE-2024-26248 和 CVE-2024-29056 的部署阶段已经结束：
 
 **从 AP-REQ 到 Windows 安全上下文**
 
-PAC（Privilege Attribute Certificate，特权属性证书）是 Microsoft Kerberos 扩展定义的授权数据结构。它作为授权数据（AuthorizationData）嵌入 Kerberos 票据；TGT 和服务票据都可以携带 PAC。PAC 不是票据本身，也不是 Windows 访问令牌。PAC 通过多个类型化缓冲区承载身份与授权信息；常见内容包括用户及组 SID、组属性、资源组信息、额外 SID，以及在适用环境中出现的用户声明、设备组和设备声明。不同票据类型与系统版本可能具有不同的缓冲区组合，不能假设每张 PAC 都具有完全相同的内容。
+对于 AD 管理和 Kerberos 排障，需要掌握这条基本关系：服务票据中的 PAC 携带域身份与授权数据；目标 Windows 系统在处理 Kerberos 身份验证时，根据适用的验证结果和本机策略建立安全上下文；应用访问资源时，再使用相应的安全上下文执行授权检查。
 
-> **术语提醒：PAC 不是 X.509 证书。** 名称中的 Certificate 容易让人联想到数字证书，但 PAC 实际上是 Kerberos 票据中的一组类型化授权数据缓冲区。它不会像用户证书那样通过证书链证明公钥持有者身份；它的可信度来自 Kerberos 票据加密、PAC 签名，以及适用场景下由服务端或域控制器执行的验证。阅读协议文档时，可以把 PAC 理解为随票据传递的 Windows 授权信息集合，而不要把它与智能卡证书、TLS 证书或 PKINIT 使用的 X.509 证书混为一谈。参见 [MS-PAC：Privilege Attribute Certificate Data Structure](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/).
+这几个对象属于不同层次：
 
-> **大小限制提示**：Kerberos `MaxTokenSize` 限制的是 Kerberos 身份验证上下文令牌缓冲区；LSA 访问令牌的组 SID 数量限制是另一套机制。两者都可能受组成员数量影响，但故障位置和排查方法不同，参见《Active Directory》第1卷第2章。
+- **Kerberos Ticket**：网络身份验证凭据，面向特定服务，由相应服务密钥保护。
+- **PAC**：Microsoft Kerberos 扩展中的授权数据，携带用户、组及其他适用信息。
+- **Access Token**：Windows 本地安全上下文对象，供进程或线程执行访问操作时使用。
+- **Security Descriptor**：资源侧的安全描述信息，包含所有者、DACL 等控制数据。
+
+因此，PAC 不是 Access Token，Kerberos 身份验证成功也不代表文件、数据库或目录对象访问必然成功。对于 AD 场景，最重要的是理解 KDC 如何把目录中的账户和组信息放入 PAC、信任边界如何影响这些授权信息，以及目标服务如何使用它们。
 
 ![PAC 从 KDC 到 Windows 访问令牌的处理关系](./image/diagrams/kerberos-pac-token-authorization.svg)
 
-*补充示意图：PAC 随服务票据传递，目标系统处理 Kerberos 身份验证与适用的 PAC 验证，再由 LSA 建立安全上下文。最终访问检查还需要有效令牌、资源安全描述符和本次请求的访问掩码。*
+*补充示意图：从 AD/KDC 签发票据，到目标系统处理 PAC，再到本机资源访问检查的整体关系。具体 Windows 登录会话、LSA 令牌构造、模拟令牌、PAC 验证调用路径及 SRM 访问检查属于 Windows 内部安全机制，不在本章重复展开。*
 
-整个过程可以分为几个彼此相关、但不能混为一谈的阶段。
+**延伸阅读：Windows 内部安全机制**
 
-1. **KDC 构建 PAC 并签发服务票据**
+PAC 如何参与 Windows 登录安全上下文的建立、Kerberos 凭据缓存如何关联登录会话，以及 SSPI、LSA 和访问令牌之间如何衔接，参见《Windows Security Internals》第 3 卷《本地安全机构与身份验证》第 14 章“Kerberos”，尤其是“从 Kerberos 凭据到 Windows 安全上下文”一节。
 
-   KDC 根据账户、组成员关系、适用的声明及其他授权数据构建 PAC，并将其放入服务票据的授权数据中。普通服务票据的加密部分由目标服务账户的长期密钥（`K_service`）保护。客户端可以解密 TGS-REP 中面向自己的加密回复，从而取得服务会话密钥，但不能因此解密服务票据本身。
-
-2. **客户端构造 AP-REQ**
-
-   客户端的 Kerberos 安全包通过 SSPI 使用服务票据和对应的会话密钥构造 AP-REQ。AP-REQ 包含服务票据及认证器（Authenticator）；认证器由服务会话密钥保护，用于证明请求方掌握相应会话密钥，并提供时间信息以支持重放防护。客户端应用将 AP-REQ 封装到 HTTP、SMB、LDAP 或其他应用协议中，发送给目标服务。
-
-3. **服务端验证票据与认证器**
-
-   目标服务通过 SSPI 的 `AcceptSecurityContext` 将收到的认证令牌交给适用的安全包处理。服务端 Kerberos 安全包需要取得目标 SPN 对应的服务密钥，以解密服务票据、取得会话密钥并验证认证器。这里验证的是 Kerberos AP 交换是否符合协议要求；它与后续的 PAC 验证不是同一个检查。
-
-   如果客户端请求相互身份验证，服务端可以返回 AP-REP，证明自己也掌握相应的会话密钥。**AP-REP 是相互身份验证的一部分，不等于 PAC 已经通过域控制器验证。**
-
-4. **在适用场景下执行 PAC 验证**
-
-   Windows 服务端操作系统在需要时会通过 Netlogon 的通用直通机制（Generic Pass-through）与域控制器通信。Authentication Protocol Domain Support（APDS）规范描述了 Kerberos PAC 验证所需的这类交互。它不是每次 AP-REQ 都必然发生的额外网络往返；是否需要执行取决于服务类型、信任模型以及服务是否要把 PAC 中的授权信息继续用于其他安全决策。
-
-   需要区分两种相关机制：
-
-   - **传统 PAC 验证（KERB_VERIFY_PAC）**：服务端操作系统通过 Netlogon 向域控制器提交 PAC 中的 Server Signature 和 KDC Signature 等验证材料。域控制器验证 KDC 对 Server Signature 生成的校验值，并将验证结果返回。服务端操作系统根据返回状态决定是否接受该 PAC。
-   - **Network Ticket Logon**：这是对传统 PAC 验证流程的扩展。在服务进程不可信，或服务所在域与承载该服务的计算机所属域不同时，协议提供这一验证路径。域控制器可以解密服务票据、验证适用的票据及 PAC 签名，并返回结构化的登录验证信息，其中可包含用户组、声明及设备相关数据。
-
-   因此，不应把“服务端联系 DC 验证 PAC”简单写成每次 Kerberos 身份验证的固定步骤，也不应把传统 KERB_VERIFY_PAC 与 Network Ticket Logon 当成完全相同的消息流程。对于完全自包含、不会把 PAC 授权数据继续交给其他服务处理的应用，APDS 也说明 PAC 验证可以是可选的；Windows 操作系统服务仍应遵循自身实现及安全策略要求。
-
-5. **LSA 建立登录安全上下文并构造访问令牌**
-
-   在身份验证及适用的 PAC 验证完成后，Windows LSA 和相关安全包根据验证信息建立服务端的登录安全上下文，并构造供本机访问控制使用的访问令牌。这个过程不是把 PAC 的二进制内容直接复制成 Token。
-
-   PAC 为令牌构造提供域身份与授权信息，例如：
-
-   - 用户 SID，以及适用的组 SID 和组属性；
-   - 资源组信息和额外 SID（如果相应 PAC 缓冲区存在且适用）；
-   - 用户声明、设备组和设备声明（取决于系统能力、身份验证方式和票据内容）。
-
-   本机还可能根据登录类型、SAM 本地组关系、登录 SID、账户权利分配及其他本机策略补充相应信息。最终令牌可以包含用户 SID、组 SID 及其 Enabled 或 Deny-only 等属性、特权、Authentication ID、完整性级别，以及适用的声明或限制信息。并不是上述每一项都由 PAC 直接提供，也不是每种登录类型都会得到完全相同的令牌。
-
-6. **服务决定使用哪一个有效令牌**
-
-   服务不一定始终以客户端身份执行操作。如果服务调用 SSPI 的 `ImpersonateSecurityContext` 等接口模拟客户端，相关线程可以关联代表客户端的模拟令牌；如果没有适用的线程模拟上下文，普通资源访问通常使用服务进程的主令牌。
-
-   因此，服务进程的运行账户与某个请求线程实际代表的用户可能不同。分析服务端授权时，必须确定访问请求使用的是进程主令牌还是线程模拟令牌，不能仅凭服务进程显示的账户名称判断。
-
-7. **SRM 根据令牌和资源规则执行访问检查**
-
-   当服务代表用户访问文件、注册表项或其他可保护对象时，Windows 安全参考监视器（Security Reference Monitor，SRM）会依据本次请求的有效安全上下文执行访问检查。其核心输入包括：
-
-   - **有效访问令牌**：标识用户、组 SID、组属性及其他适用安全属性；
-   - **资源 Security Descriptor**：描述资源的所有者、DACL 和适用的强制完整性标签等保护规则；
-   - **Desired Access**：本次操作实际请求的访问掩码。
-
-   SRM 按照适用的 ACE、SID 属性、访问掩码和对象类型规则计算授予的权限。审计规则与强制完整性控制等机制也可能参与相应的安全处理。即使 Kerberos 身份验证和 PAC 验证都成功，如果有效令牌没有匹配到允许所请求操作的 ACE，访问仍然会被拒绝。
-
-**以 SMB 文件访问为例**
-
-假设 Alice 通过 Kerberos 连接到 FILE01，并尝试读取共享目录中的 `report.docx`。首先，SMB 服务完成 AP-REQ 处理并建立对应的网络安全上下文。服务在代表 Alice 访问文件时，系统会使用适用的有效令牌执行访问检查。
-
-这里还存在两层不同的资源授权。客户端通过 SMB 共享访问文件时，服务器先根据该用户的有效安全上下文检查共享权限；当请求进一步落到具体文件系统对象时，还要检查该文件或目录的 NTFS DACL。两层检查针对的对象不同，不能合并成一份 ACL：
-
-- **SMB 共享权限**：限制用户通过网络共享入口可以执行的操作，例如读取、修改或完全控制共享内容。
-- **NTFS DACL**：限制用户对服务器本地文件系统对象能够执行的操作，例如读取文件、写入内容或删除对象。
-
-![SMB 文件访问中的共享权限与 NTFS 权限检查](./image/diagrams/smb-share-ntfs-access-check.svg)
-
-*补充示意图：Kerberos 身份验证建立用户安全上下文后，SMB 共享权限与文件对象的 NTFS DACL 仍需分别检查。两者都允许时，用户才能通过该共享执行相应操作。*
-
-两层规则都必须满足。可以把它理解为两个连续的门槛：共享权限允许读取，但 NTFS DACL 拒绝读取，最终仍然无法打开文件；反过来，即使 NTFS DACL 允许读取，如果共享权限不允许，用户也无法通过该共享读取文件。Alice 即使已经通过 Kerberos 身份验证，也可能因任意一层权限不足而收到拒绝访问。身份验证回答“对端是谁”，PAC 为 Windows 建立安全上下文提供域身份与授权数据，而共享权限和 NTFS DACL 才决定这次文件操作是否获准。
-
-> **不要混淆以下四个对象**
->
-> | 对象 | 所属层次 | 主要职责 |
-> | --- | --- | --- |
-> | Kerberos Ticket | 网络身份验证凭据 | 由目标服务密钥保护，承载服务会话密钥和授权数据 |
-> | PAC | Kerberos 授权扩展 | 在票据中传递域身份、组及其他授权信息 |
-> | 访问令牌（Access Token） | Windows 本地安全模型 | 表示进程或线程访问时使用的有效安全上下文 |
-> | Security Descriptor | 资源安全模型 | 定义资源所有者、DACL 及其他适用保护规则 |
-
-更深入的令牌结构、组属性、模拟令牌及 SRM 访问检查过程，参见[《Windows Security Internals》第 2 卷：Windows 安全参考监视器 SRM](../Windows%20Security%20Internals/Windows%20Security%20Internals%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC2%E5%8D%B7%EF%BC%9AWindows%20%E5%AE%89%E5%85%A8%E5%8F%82%E8%80%83%E7%9B%91%E8%A7%86%E5%99%A8%20SRM%EF%BC%89.md)第 4、7 章；SSPI、登录会话、LSA 令牌构造和 Kerberos 服务身份验证的实现背景，参见[《Windows Security Internals》第 3 卷：本地安全机构与身份验证](../Windows%20Security%20Internals/Windows%20Security%20Internals%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC3%E5%8D%B7%EF%BC%9A%E6%9C%AC%E5%9C%B0%E5%AE%89%E5%85%A8%E6%9C%BA%E6%9E%84%E4%B8%8E%E8%BA%AB%E4%BB%BD%E9%AA%8C%E8%AF%81%EF%BC%89.md)第 12、14 章。
-
-Active Directory 五卷之间的相关主题也应结合阅读：用户、组、SID、目录对象标识及其属性基础，参见[《Active Directory》第 1 卷第 2 章：Active Directory 基础](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC1%E5%8D%B7%EF%BC%9A%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E4%B8%8E%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80%EF%BC%89.md)；域密码与 Kerberos 策略的 GPO 配置及细粒度密码策略，参见[《Active Directory》第 3 卷第 11、12 章](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC3%E5%8D%B7%EF%BC%9A%E7%BB%84%E7%AD%96%E7%95%A5%E4%B8%8E%E7%9B%AE%E5%BD%95%E8%AE%BE%E8%AE%A1%EF%BC%89.md)；林与域信任的对象模型、方向和传递性，参见[《Active Directory》第 3 卷第 13 章](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC3%E5%8D%B7%EF%BC%9A%E7%BB%84%E7%AD%96%E7%95%A5%E4%B8%8E%E7%9B%AE%E5%BD%95%E8%AE%BE%E8%AE%A1%EF%BC%89.md)；目录对象 ACL、权限委派与审核，参见[《Active Directory》第 4 卷第 16 章：权限与审核](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC4%E5%8D%B7%EF%BC%9A%E6%9D%83%E9%99%90%E5%AE%A1%E6%A0%B8%E4%B8%8E%E8%BF%90%E7%BB%B4%E7%BB%B4%E6%8A%A4%EF%BC%89.md)；AD FS 的联合身份验证、令牌签发和信任关系属于另一套身份联合机制，参见[《Active Directory》第 5 卷第 21 章：Active Directory 联合身份验证服务](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC5%E5%8D%B7%EF%BC%9AAD%20LDS%20%E4%B8%8E%20AD%20FS%EF%BC%89.md)。
-
-
-参考：[MS-PAC：PAC_INFO_BUFFER](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/3341cfa2-6ef5-42e0-b7bc-4544884bf399)、[MS-APDS：Kerberos PAC Validation](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-apds/01fd531a-2d73-4d4b-b102-9d337d32be68)、[MS-APDS：PAC Validation Flow](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-apds/1d1f2b0c-8e8a-4d2a-8665-508d04976f84)、[MS-APDS：KERB_VERIFY_PAC_REQUEST](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-apds/b27be921-39b3-4dff-af4a-b7b74deb33b5)、[MS-NRPC：Network Ticket Logon](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nrpc/6e6a6d1b-465a-458a-9f37-ccf2b2cdddb7)、[MS-APDS：NETLOGON_TICKET_LOGON_INFO](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-apds/c496d33c-2828-4702-8267-5b40f9b26047)、[MS-APDS：PAC Validation 适用范围](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-apds/e578677f-9a02-4f70-a03b-ee345c47ac7a)、[Credentials Processes in Windows Authentication](https://learn.microsoft.com/en-us/windows-server/security/windows-authentication/credentials-processes-in-windows-authentication)、[How AccessCheck Works](https://learn.microsoft.com/en-us/windows/win32/SecAuthZ/how-dacls-control-access-to-an-object)。
+访问令牌的主令牌与模拟令牌、组 SID 属性、安全描述符、DACL/ACE 和 SRM 访问检查，参见《Windows Security Internals》第 2 卷《Windows 安全参考监视器 SRM》第 4—7 章。AD 教材在这里仅保留理解域身份与 PAC 所需的概念；底层 Windows 机制以对应卷的系统讲解为准。
 
 **跨信任边界时的 PAC**
 
