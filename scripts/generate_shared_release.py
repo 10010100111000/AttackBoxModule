@@ -19,8 +19,8 @@ NAMES = ("web", "user", "root")
 CHALLENGES = {
     "shared": (ROOT / "challenges/shared/Shared.md", ("web", "user", "root")),
     "shared-cookie": (ROOT / "challenges/shared-cookie/Checkout Cookie Injection.md", ("web",)),
-    "shared-ipython": (ROOT / "challenges/shared-ipython/IPython Scheduled Startup.md", ("web", "user")),
-    "shared-redis": (ROOT / "challenges/shared-redis/Redis Lua Sandbox Escape.md", ("web", "user", "root")),
+    "shared-ipython": (ROOT / "challenges/shared-ipython/IPython Scheduled Startup.md", ("user",)),
+    "shared-redis": (ROOT / "challenges/shared-redis/Redis Lua Sandbox Escape.md", ("root",)),
 }
 LOCATIONS = {
     "web": "checkout.challenge_flag where name='web' (TryToPwn addition)",
