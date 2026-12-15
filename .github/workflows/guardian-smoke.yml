@@ -31,6 +31,28 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Verify staged virtual-host discovery contract
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          challenge = Path("challenges/guardian/Guardian University.md").read_text()
+          landing = Path("labs/guardian/app/landing/index.html").read_text()
+          player = Path("labs/guardian/tests/player-xss-browser-e2e.py").read_text()
+          fullchain = Path("labs/guardian/tests/player-fullchain-e2e.py").read_text()
+          seed = Path("labs/guardian/app/portal/scripts/seed.php").read_text()
+          assert "guardian.trytopwn.test" in challenge
+          assert "portal.guardian.trytopwn.test" not in challenge
+          assert "gitea.guardian.trytopwn.test" not in challenge
+          assert "http://portal.guardian.trytopwn.test/login.php" in landing
+          assert "password for Gitea:" in seed
+          assert "def discover_portal()" in player
+          assert "def discover_gitea_host(" in player
+          assert "HTTP Host enumeration" in player
+          assert "player_xss.discover_portal()" in fullchain
+          assert "player_xss.discover_gitea_host(student)" in fullchain
+          print("PASS: Challenge reveals only the initial hostname; portal and Gitea are discovered from player-visible clues")
+          PY
+
       - name: Build target image
         run: docker build --pull --progress=plain --target runtime -f labs/guardian/Dockerfile -t ttp-guardian:ci labs/guardian
 
