@@ -16,7 +16,7 @@ OpenAdmin 主机上的维护账户可以执行一项免密系统维护操作。�
 
 **访问入口：** http://<靶机IP>/ona/
 
-本题不依赖其他 Challenge 的完成记录或预先取得的 Joanna 会话。请从公开入口重新完成必要的 Web 利用、凭据恢复和 SSH 身份切换，再验证系统管理员权限边界。Root 目标是靶机容器内 root。
+从全新公开入口开始，独立完成 Web 利用和凭据恢复，再通过靶机 IP 的 TCP/22 登录 SSH，切换至 Joanna 并验证 sudo nano 权限边界。本题不依赖其他 Challenge 的完成记录或预先取得的会话。Root 目标是靶机容器内 root。
 
 ~~~quiz
 title: 获取系统管理员的 Flag
