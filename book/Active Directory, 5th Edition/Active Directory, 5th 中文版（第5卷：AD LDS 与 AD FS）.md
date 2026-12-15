@@ -1233,27 +1233,23 @@ AD FS 可以从配置的属性存储中读取额外数据，并将其映射为�
 
 参考：[Microsoft Learn：Configure Claim Rules](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/operations/configure-claim-rules)、[The Role of the Claims Pipeline](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/technical-reference/the-role-of-the-claims-pipeline)、[The Role of Claim Rules](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/technical-reference/the-role-of-claim-rules)。
 
-### 21.6. 自定义登录页面与属性存储
+### 21.6 自定义登录页面与属性存储
 
-AD FS 支持自定义登录页面主题，使登录界面的品牌、说明文字和部分页面元素符合组织要求。现代部署应使用受支持的 AD FS Web Theme PowerShell 管理方式，而不是直接修改安装目录中的 ASP.NET 文件或 Web.config。直接修改产品安装文件容易在升级、修补或主题重置时丢失，也会增加维护和安全风险。
+AD FS 允许管理员自定义登录页面的主题，包括组织标识、说明文字和页面布局，使登录界面与组织的视觉风格保持一致。应使用 AD FS 提供的 Web Theme PowerShell 命令管理主题，不要直接修改安装目录中的 ASP.NET 文件或 `Web.config`。这类文件属于产品组件，直接修改后，更新或修复 AD FS 时可能被覆盖。
 
-自定义属性存储适用于需要从 AD DS 之外的数据源读取声明的场景，例如业务数据库或组织内部的 LDAP 服务。自定义属性存储通常涉及 .NET 代码和 AD FS 服务运行上下文，因此需要重点检查：
+属性存储用于从 AD DS 以外的数据源读取信息，并将这些信息提供给声明规则使用。例如，AD FS 可以从业务数据库或其他 LDAP 目录读取用户属性，再将查询结果转换为声明。
 
-- 连接字符串和凭据的保护；
-- 查询权限是否遵循最小权限原则；
-- 输入值是否经过参数化处理；
-- 超时、异常和不可用时的处理方式；
-- 是否可能把敏感数据写入令牌或事件日志。
+自定义属性存储通常需要编写 .NET 代码，并以 AD FS 服务的运行身份访问外部数据源。实现时，需要处理连接配置、身份验证、查询、超时和异常等事项。属性存储返回的数据随后可以参与声明处理，具体哪些数据进入令牌，仍由相应的声明规则决定。
 
-自定义登录页面只影响用户交互界面，不会改变令牌签发规则。登录页显示了某个组织名称或 Logo，也不代表信任关系、声明映射或授权策略已经正确配置。
+登录页面主题只改变用户看到的界面，不会改变身份验证流程、信任关系或声明规则。
 
-### 21.7. AD FS 故障排除
+### 21.7 AD FS 故障排除
 
-排查 AD FS 时，应先确定失败发生在哪个阶段：浏览器是否能到达 Federation Service、用户是否完成身份验证、上游信任是否接受令牌、授权规则是否允许签发，以及 RP 是否成功验证最终令牌。
+排查 AD FS 故障时，先根据用户遇到的现象确定问题发生在哪个环节：浏览器能否访问 Federation Service，用户能否完成身份验证，上游信任是否正常处理令牌，AD FS 是否向 RP 签发令牌，以及 RP 能否验证收到的令牌。沿着这条流程逐步检查，比同时修改多个组件更容易定位问题。
 
 #### 检查 Federation Service 和证书
 
-可以使用以下命令查看服务配置和证书：
+首先查看 AD FS 服务配置及当前使用的证书。以下 PowerShell 命令可以分别显示服务属性、SSL 证书、令牌签名证书和令牌解密证书：
 
 ~~~powershell
 PS C:\> Get-AdfsProperties
@@ -1280,19 +1276,19 @@ PS C:\> Get-WebApplicationProxyConfiguration
 
 #### 检查事件日志与 Correlation ID
 
-AD FS 会将运行事件写入事件查看器的 Applications and Services Logs → AD FS → Admin 日志。可以使用 PowerShell 查看最近的事件：
+AD FS 的运行事件记录在事件查看器的“应用程序和服务日志 → AD FS → Admin”中。可以使用以下 PowerShell 命令查看最近的事件：
 
 ~~~powershell
 PS C:\> Get-WinEvent -LogName "AD FS/Admin" -MaxEvents 30
 ~~~
 
-浏览器登录错误页面可能包含 Correlation ID。应使用该 ID 在 AD FS 事件日志中定位对应请求，而不是仅根据浏览器显示的错误文字推断原因。
+浏览器显示登录错误时，页面通常会提供 Correlation ID（关联 ID）。可以用这个 ID 在 AD FS 事件日志中查找对应请求，再结合事件详细信息判断故障原因。
 
 需要更详细信息时，可以在受控排查窗口中临时启用相关诊断日志。诊断日志可能包含用户标识、请求上下文和声明信息，收集后应限制访问并及时清理。
 
 #### 检查浏览器与网络请求
 
-现代浏览器的开发者工具可以帮助检查：
+浏览器开发者工具中的 Network 面板可以查看登录过程中的 HTTP 请求和响应。排查时可以重点观察：
 
 - 登录过程中发生了哪些 HTTP 302 重定向；
 - 请求是否到达正确的 Federation Service；
@@ -1314,7 +1310,7 @@ SAML Response 和其他安全令牌可能包含个人信息，也可能是可重
 | RP 拒绝令牌 | Audience、Recipient、签名公钥、令牌有效期、协议绑定和声明格式 |
 | 用户属性或角色缺失 | LDAP 属性映射、外部属性存储、Claim Rule 顺序和 Issuance Transform Rules |
 
-排查时应沿请求路径逐层验证，不要一开始就修改所有信任关系或证书。先确认失败发生在哪个阶段，再只调整对应组件。
+完成上述检查后，根据失败阶段回到相应组件核对配置。例如，TLS 错误应检查证书和 HTTPS 绑定；上游令牌验证失败应检查 Claims Provider Trust；RP 拒绝令牌则应核对应用标识、端点和令牌验证配置。
 
 ### 21.8 本章小结
 
