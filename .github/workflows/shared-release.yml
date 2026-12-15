@@ -97,9 +97,9 @@ jobs:
           JAMES_HASH: "fc895d4eddc2fc12f995e18c865cf273"
         run: |
           set -euo pipefail
-          web_flag="$(tr -d '\\r\\n' < labs/shared/flags/web.txt)"
-          user_flag="$(tr -d '\\r\\n' < labs/shared/flags/user.txt)"
-          root_flag="$(tr -d '\\r\\n' < labs/shared/flags/root.txt)"
+          web_flag="$(tr -d '\r\n' < labs/shared/flags/web.txt)"
+          user_flag="$(tr -d '\r\n' < labs/shared/flags/user.txt)"
+          root_flag="$(tr -d '\r\n' < labs/shared/flags/root.txt)"
           start_target() {
             docker run -d --name shared-release-target \
               --network shared-release-net \
