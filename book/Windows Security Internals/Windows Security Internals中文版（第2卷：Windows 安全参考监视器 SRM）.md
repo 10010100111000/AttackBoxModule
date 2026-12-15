@@ -831,6 +831,8 @@ False
 
 在启用了管理员批准模式（Admin Approval Mode）的典型配置中，属于 Administrators 组的用户会使用拆分令牌：普通程序通常使用经过过滤的令牌；当用户执行需要提升的操作时，系统根据 UAC 策略请求同意或凭据，并使用关联的完整管理员令牌启动提升进程。标准用户账户本身不会因此获得管理员令牌；如果标准用户需要执行管理任务，系统可能要求输入另一个管理员账户的凭据。
 
+因此，UAC 不是针对每一次文件或注册表访问单独弹出的授权机制，也不会把当前进程的令牌原地改成管理员令牌。它主要决定某个新进程以哪个安全令牌启动：原有进程通常继续使用过滤后的令牌，提升操作则启动具有完整令牌的新进程。新进程启动后，访问文件、注册表、进程对象或服务对象时，仍然要按照相应的访问掩码、令牌和对象安全描述符执行正常的授权检查。
+
 ![img](./image/02.PART%20II%20THE%20WINDOWS%20SECURITY%20REFERENCE%20MONITOR/Figure4-3.webp)
 
 图4-3：UAC权限提升的同意对话框
@@ -1028,6 +1030,8 @@ C:\Users\user\AppData\Local\VirtualStore\Windows\hello.txt
 需要注意，UAC 虚拟化主要用于兼容旧版应用程序，并不是给普通用户真正授予系统目录或 HKLM 注册表项的写入权限。它通常只适用于未声明 `requestedExecutionLevel` 的 32 位交互式旧版应用，并且要求进程未提升；64 位应用、服务以及已经请求执行级别的应用不会按这种方式获得虚拟化。写入操作会被重定向到当前用户的 `VirtualStore` 或对应的每用户注册表虚拟位置，因此其他用户和真正访问系统位置的进程不会把这些重定向数据当作系统范围配置。开发新应用时应正确声明执行级别并使用适当的每用户数据目录，不应依赖虚拟化作为安全边界。
 
 扩展阅读：[UAC Architecture](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/architecture)、[UAC Settings and Configuration](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/settings-and-configuration)。
+
+扩展阅读：[How User Account Control Works](https://learn.microsoft.com/en-us/windows/security/identity-protection/user-account-control/how-user-account-control-works)、[UAC Architecture](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/architecture)、[TOKEN_ELEVATION_TYPE](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ne-winnt-token_elevation_type)。
 
 ### 安全属性
 
