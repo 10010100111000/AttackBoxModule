@@ -1241,6 +1241,18 @@ AD FS 提供多种规则模板，例如传递或筛选输入声明、发送 LDAP
 
 生产环境不应默认使用“Permit All Users”作为所有应用的授权策略。应根据业务要求限制可获得令牌的用户或组，并仅发布应用需要的最少声明。
 
+**从安全评估角度检查声明规则**
+
+审查 AD FS 时，可以沿着令牌签发过程逐项确认信任边界：
+
+1. **上游身份来源**：检查 Claims Provider Trust 是否只信任预期的 IdP，接受规则是否会把不可信或未经验证的声明直接带入本地声明集。
+2. **下游应用范围**：检查 Relying Party Trust 的 Identifier、Audience 和 Reply URL/ACS 是否与实际应用一致，避免令牌被发往错误或不受控的端点。
+3. **签发授权**：检查 Issuance Authorization Rules 是否限制了能够获取该应用令牌的用户或组。仅限制输出声明，不等于限制谁可以获得令牌。
+4. **声明内容**：检查 Issuance Transform Rules 是否只发布应用需要的属性，尤其留意组身份、角色、UPN 和其他可影响应用授权的声明是否能够被用户输入或上游声明不当控制。
+5. **令牌信任**：检查签名证书、元数据和证书轮换状态，并确认 RP 验证正确的 Issuer、Audience、签名和有效期。
+
+例如，某个 RP 只需要用户的 UPN 和部门信息，就不应无必要地发布完整组成员关系或其他敏感目录属性。若应用根据 `Role` 声明授予管理员权限，评估时还要追溯该声明由哪条规则生成、其输入声明来自哪个信任方，以及普通用户能否影响其值。这样才能从最终令牌反向追踪到 AD FS 的身份来源和授权配置。
+
 #### 外部属性存储
 
 AD FS 可以从配置的属性存储中读取额外数据，并将其映射为声明。常见来源包括 AD DS、LDAP、SQL Server 和自定义属性存储。
@@ -1338,15 +1350,15 @@ SAML Response 和其他安全令牌可能包含个人信息，也可能是可重
 
 排查时应沿请求路径逐层验证，不要一开始就修改所有信任关系或证书。先确认失败发生在哪个阶段，再只调整对应组件。
 
-### 21.8. 本章小结
+### 21.8 本章小结
 
-本章介绍了 AD FS 如何通过联合身份验证跨越不同组织和安全边界。IdP 负责验证用户并签发令牌，RP 负责验证令牌并执行应用授权；Claims Provider Trust 和 Relying Party Trust 分别定义上游身份来源和下游应用目标。
+AD FS 通过联合身份验证，让一个身份提供方为另一个应用签发可验证的身份令牌。IdP 验证用户并生成声明，RP 验证令牌并根据声明执行应用授权；Claims Provider Trust 定义上游身份来源，Relying Party Trust 定义下游应用及其令牌要求。
 
-AD FS 的核心工作包括处理信任关系、验证上游声明、执行授权规则、转换输出声明，并使用 Token-Signing Certificate 签发可验证的安全令牌。TLS、令牌签名和令牌加密解决的是不同安全问题，不能互相替代。
+安全评估 AD FS 时，应重点检查信任关系、Issuer 与 Audience、Reply URL/ACS、签名证书、声明接受规则、签发授权规则和输出转换规则。尤其要追踪应用使用的角色或组声明从哪里产生、经过哪些转换，以及普通用户是否能够影响最终令牌中的授权属性。外部属性存储也应纳入检查，因为它可能成为敏感声明的数据来源。
 
-学习 AD FS 时，最值得掌握的是 Federation、Issuer、Audience、Claims、Trust、Token、Signature 和 Claims Pipeline。这些概念同样适用于理解 SAML、WS-Federation、OIDC 和其他身份联合系统。
+TLS 保护网络传输，令牌签名用于验证签发方和内容完整性，令牌加密用于保护令牌内容；三者解决的问题不同。理解 SAML、WS-Federation、OAuth 2.0 和 OIDC 的令牌用途，也有助于分析其他身份联合系统。
 
-对于新建云应用，Microsoft 建议优先使用 Microsoft Entra ID。现有 AD FS 环境则应先盘点 RP 应用、协议、声明规则、外部属性存储和证书依赖，再决定迁移范围。Microsoft 的 AD FS 应用迁移工具可以辅助评估和迁移部分 SAML 应用，但复杂声明规则、外部属性存储和非 SAML 协议仍可能需要单独设计和测试。
+AD FS 的部署向导和日常维护细节不是本章重点。对于渗透测试和安全审计，更重要的是能够从 RP 的访问行为追溯到 AD FS 的信任配置、声明规则和签名验证过程。新建云应用应评估 Microsoft Entra ID 等现代身份平台；现有 AD FS 环境则应根据应用协议、声明规则、属性存储和证书依赖制定迁移方案。
 
 参考：[Microsoft Learn：AD FS Overview](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/ad-fs-overview)、[AD FS application migration to Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/migrate-ad-fs-application-howto)。
 
