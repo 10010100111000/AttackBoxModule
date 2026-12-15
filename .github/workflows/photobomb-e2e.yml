@@ -221,13 +221,13 @@ jobs:
 , content)
               assert answers == expected["answers"], (filename, answers)
               assert re.search(r"(?m)^lab: photobomb$", content)
-              front = re.match(r"(?s)^---\\s*\\n(.*?)\\n---\\s*\\n", content)
+              front = re.match(r"(?s)^---\s*\n(.*?)\n---\s*\n", content)
               assert front, f"{filename} frontmatter missing"
-              assert re.search(r"(?m)^category:\\s*" + re.escape(expected["category"]) + r"\\s*$", front.group(1))
+              assert re.search(r"(?m)^category:\s*" + re.escape(expected["category"]) + r"\s*$", front.group(1))
               tags = re.findall(r"(?m)^  - (.+)$", front.group(1))
               assert tags == expected["tags"], (filename, tags)
               assert "**访问入口：** http://<靶机IP>:80/" in content
-              hints = re.findall(r"(?m)^hint:\\s*", content)
+              hints = re.findall(r"(?m)^hint:\s*", content)
               assert len(hints) == len(expected["answers"]), f"{filename} Hint count mismatch"
               if filename.endswith("path-hijack.md"):
                   assert "不依赖 Image Conversion Challenge" in content
