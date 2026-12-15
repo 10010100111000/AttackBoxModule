@@ -1049,46 +1049,46 @@ AD FS 不仅可以作为 IdP 向应用程序签发令牌，也可以作为 RP �
 
 参考：[Microsoft Learn：AD FS Overview](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/ad-fs-overview)、[AD FS Requirements](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/design/ad-fs-requirements)。
 
-### 21.2. AD FS 组件与部署架构
+### 21.2 AD FS 组件与部署架构
 
-AD FS 环境通常包含联合服务、配置数据库、证书、信任关系，以及在需要外部访问时使用的 Web Application Proxy（WAP）。
+AD FS 环境由联合服务、配置数据库、证书和信任关系等部分组成。如果需要从外部网络访问联合服务，还会部署 Web Application Proxy（WAP）。
 
-| 组件 | 职责 | 需要理解的边界 |
+| 组件 | 主要职责 | 说明 |
 | --- | --- | --- |
-| Federation Service | 接收身份验证请求、处理声明规则并签发令牌 | 它是令牌签发与信任处理组件，不是 AD DS 域控制器 |
-| Federation Server Farm | 由多个联合服务器组成的服务集群 | 所有节点应使用一致的服务名称、证书和配置 |
-| Configuration Database | 保存 AD FS 场配置、信任关系和声明规则 | 可使用 Windows Internal Database（WID）或 SQL Server |
-| Web Application Proxy（WAP） | 在外围网络发布 AD FS 和受保护的 Web 应用 | 它提供外部访问入口，不负责替代 AD FS 执行身份验证和令牌签发 |
-| Claims Provider Trust | 描述 AD FS 信任的上游 IdP | 定义如何接受和转换上游声明 |
-| Relying Party Trust | 描述 AD FS 要向其签发令牌的应用 | 定义应用标识、端点、签名信任和声明发布策略 |
+| Federation Service | 接收身份验证请求、处理声明规则并签发令牌 | AD FS 的核心服务 |
+| Federation Server Farm | 由多个联合服务器组成的场 | 各节点共享场配置，并使用一致的服务名称和证书 |
+| Configuration Database | 保存 AD FS 场配置、信任关系和声明规则 | 可以使用 Windows Internal Database（WID）或 SQL Server |
+| Web Application Proxy（WAP） | 在外围网络发布 AD FS 和受保护的 Web 应用 | 接收外部请求并转发到内部服务 |
+| Claims Provider Trust | 描述 AD FS 信任的上游 IdP | 定义上游身份来源及其声明处理方式 |
+| Relying Party Trust | 描述 AD FS 要向其签发令牌的应用 | 保存应用标识、端点和声明发布配置 |
 
 #### 配置数据库：WID 与 SQL Server
 
-WID 适合多数常见部署，能够支持多节点 AD FS 场的配置复制。SQL Server 则适用于需要特定数据库能力或更复杂部署要求的场景。
+Windows Internal Database（WID）适用于许多常见的 AD FS 部署，也支持多节点场之间的配置复制。需要特定数据库功能或更复杂部署架构时，可以选择 SQL Server。
 
-在决定数据库类型时，应根据实际协议功能、规模、可用性和运维要求评估，而不是简单地认为 SQL Server 一定比 WID 更安全或更适合所有场景。SAML Artifact Resolution 和 Token Replay Detection 等特定功能存在数据库要求，应在设计阶段核对当前 Microsoft 支持矩阵。
+选择数据库时，应结合场规模、可用性要求和所需协议功能进行判断。例如，SAML Artifact Resolution 和 Token Replay Detection 等功能对配置数据库有特定要求，部署前应查阅对应 Windows Server 版本的 Microsoft 文档。
 
 #### Web Application Proxy
 
-现代 AD FS 外部访问通常使用 Web Application Proxy（WAP）。WAP 部署在外围网络，接收外部客户端请求，并将受支持的请求转发到内部 Federation Service。
+需要从外部网络访问 AD FS 时，通常会部署 Web Application Proxy（WAP）。WAP 位于外围网络，接收外部客户端的请求，再将受支持的请求转发给内部 Federation Service。
 
-早期 AD FS 文档中常见的 Federation Server Proxy 是旧版代理架构术语。现代部署应以 WAP 为主要参考，不需要继续深入旧版代理安装程序和旧服务器版本的向导步骤。
+早期 AD FS 版本使用 Federation Server Proxy。后续版本以 WAP 作为外部访问代理，因此阅读旧版资料时需要注意这两个名称对应的产品架构不同。
 
-典型架构可以分为：
+典型部署包含三个区域：
 
-- **内部网络**：AD FS Federation Server、配置数据库、AD DS、DNS 和受保护的应用。
-- **外围网络**：一个或多个 WAP 服务器。
+- **内部网络**：部署 AD FS Federation Server、配置数据库、AD DS、DNS 和受保护的应用程序。
+- **外围网络**：部署一个或多个 WAP 服务器。
 - **外部客户端**：通过 HTTPS 访问公开的 Federation Service 名称或 WAP 发布的应用入口。
 
-WAP 不应被当作可信身份签发方。真正的令牌签发和声明处理仍由 AD FS Federation Service 完成。
+WAP 负责代理外部访问请求；用户身份验证、声明处理和令牌签发仍由内部的 AD FS Federation Service 完成。
 
-### 21.3. 部署 AD FS 与证书规划
+### 21.3 部署 AD FS 与证书规划
 
-新建 AD FS 环境之前，首先要确认是否真的需要本地 Federation Service。如果只是为新开发的云应用提供身份验证，应优先评估 Microsoft Entra ID。只有在应用、协议、网络或本地集成要求无法由云身份平台满足时，才考虑新建或保留 AD FS。
+部署 AD FS 前，应先明确应用的身份验证需求，以及现有身份平台是否能够满足这些需求。对于新的云应用，可以先评估 Microsoft Entra ID；如果应用依赖本地 AD FS、特定联合协议或现有本地集成，再规划 AD FS 场的部署或迁移。
 
 #### 部署前提
 
-部署 AD FS 时，需要提前准备：
+开始安装前，需要准备以下项目：
 
 - **Federation Service Name**：例如 fs.corp.example。该名称应在 DNS 中正确解析，并与 TLS 证书中的名称匹配。
 - **TLS/SSL 证书**：由客户端信任的 CA 签发，证书应包含 Federation Service Name。
@@ -1147,7 +1147,7 @@ WAP 使用 Federation Service Name 和证书与内部 AD FS 建立信任。部�
 
 #### AD FS 中的证书角色
 
-AD FS 使用多种证书完成不同的安全任务。不能把它们简单理解为“HTTPS 证书”和“签名证书”两种。
+AD FS 使用多种证书，分别用于 HTTPS 通信、令牌签名和令牌解密。它们的用途不同，需要分别配置和维护。
 
 - **Service Communications / TLS Certificate**：保护浏览器、WAP 和 Federation Service 之间的 HTTPS 通信。客户端使用证书链和主机名验证服务端身份。
 - **Token-Signing Certificate**：AD FS 使用私钥对签发的令牌进行签名。RP 使用对应公钥验证令牌来源和完整性。
