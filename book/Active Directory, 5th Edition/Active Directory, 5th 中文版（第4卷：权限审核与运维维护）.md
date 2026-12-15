@@ -468,29 +468,34 @@ ADUC 和 ADAC 提供了“防止对象被意外删除”（Protect object from a
 
 然而，就像对象的"安全"属性中列出的权限（参见图 16-6）会发生变化一样，访问权限框中列出的权限也会根据权限所应用到的对象而有所不同。要很好地演示这一点，可以打开任一用户的安全属性，滚动浏览显示的权限列表。接着，在任一容器上打开该向导，选择"创建自定义任务委派"（参见图 16-11 所示的界面），并仅选择用户对象（参见图 16-12）。随后，图 16-13 所示的界面应显示与图 16-6 中界面相同的权限列表。这合乎情理——单个用户可用的权限应当与所有用户可用的权限相同——不过，能亲眼看到这种对应关系，也算是件好事。
 
-### 16.3. 使用图形界面检查审计
+### 16.3 使用图形界面检查审计
 
-检查审计条目与查看权限条目几乎完全相同。如果你回到图 16-6所示的界面，并点击“审计”选项卡，将显示一个类似于图 16-14的界面。
-
-
-
+查看对象的审核设置与查看 DACL 的方式相似，但两者管理的是不同的 ACL：权限配置位于 DACL，审核配置位于 SACL。若要查看某个目录对象的审核规则，在 ADUC 中打开对象属性，进入“安全”→“高级”→“审核”选项卡。若未显示“安全”选项卡，先在“查看”菜单中启用“高级功能”。
 
 ![Advanced Security Settings window showing auditing entries](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663516.webp)
 
-
 图 16-14. 显示审计条目的高级安全设置窗口
 
-此窗口显示了已在对象上定义的审计条目( Auditing Entry ,AE )列表。不过，从这里查看它们帮助不大，因为详细信息有限。因此，正如你对权限所做的那样，你可以选择一个条目，点击“编辑”按钮，深入查看并查看单个审计条目本身。
-
-图 16-15显示了正在被审计的成功和失败项目。
-
-
-
+列表显示对象 SACL 中配置的审核 ACE。选择某条审核 ACE 并单击“编辑”，可以查看它针对哪个用户或组、审核哪些操作，以及记录成功、失败还是两者。图 16-15 展示了针对对象属性配置成功和失败审核的示例。
 
 ![Auditing entry for an object’s properties](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663517.webp)
 
-
 图 16-15. 对象属性的审计条目
+
+**配置 SACL 不等于一定会生成事件**
+
+要让目录对象的访问或修改活动真正写入安全日志，至少需要同时满足几个条件：
+
+- 目标对象的 SACL 中存在与操作相匹配的审核 ACE，且该 ACE 适用于发起操作的安全主体及目标对象/属性。
+- 域控制器上启用了相应的高级审核策略，例如“目录服务访问”（Directory Service Access）或“目录服务更改”（Directory Service Changes），具体取决于要记录的活动。
+- 审核 ACE 选择了成功、失败或两者；事件是否产生还取决于实际操作结果和审核子类别设置。
+- 域控制器的安全日志容量、保留和转发策略能够承载预期的事件量。
+
+SACL 负责说明“哪些访问需要审核”，高级审核策略决定系统是否启用相应类别的审核。二者缺一不可。只在 ADUC 中添加审核条目，却没有启用匹配的审核策略，不应期待得到完整的目录审核事件；反过来，只启用审核策略而没有合适的 SACL，也不会自动记录所有对象和属性的访问。
+
+此外，审核对象读取与审核目录更改并非同一类需求。若要追踪谁读取了某个对象或属性，需要配置相应的目录服务访问审核；若要记录对象创建、删除或属性修改，则应根据目标操作配置目录服务更改审核。规划审核时应先明确要回答的问题，再选择审核子类别和 SACL 范围，避免对整个目录树无差别开启高频审核，造成安全日志噪声和存储压力。
+
+参考：[Microsoft Learn：Audit Directory Service Access](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-directory-service-access)、[Microsoft Learn：Audit Directory Service Changes](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-directory-service-changes)、[Microsoft Learn：Configure the Audit Directory Service Access setting](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/configure-the-audit-directory-service-access-setting)。
 
 ### 16.4. 设计权限方案( Permissions Schemes )
 
