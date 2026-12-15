@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="460" viewBox="0 0 1200 460" role="img" aria-labelledby="title desc">
+<title id="title">Windows 安全描述符设置 API 的继承行为</title>
+<desc id="desc">对比 NtSetSecurityObject、SetKernelObjectSecurity、SetSecurityInfo 和 SetNamedSecurityInfo 的定位方式及对子对象自动继承的处理。</desc>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#526579"/></marker>
+<style>
+.h{font:700 23px "Microsoft YaHei",sans-serif;fill:#172b3a}.t{font:700 18px "Microsoft YaHei",sans-serif;fill:#233746}.s{font:15px "Microsoft YaHei",sans-serif;fill:#42596b}.mono{font:15px Consolas,monospace;fill:#233746}
+.low{fill:#e8f0f8;stroke:#557ca5;stroke-width:2}.high{fill:#e5f2ec;stroke:#398267;stroke-width:2}.warn{fill:#fff2d8;stroke:#b98732;stroke-width:2}.no{fill:#fcebec;stroke:#b85a61;stroke-width:2}.line{stroke:#526579;stroke-width:2.3;fill:none;marker-end:url(#a)}
+</style></defs>
+<rect width="1200" height="460" rx="16" fill="#fff"/>
+<text x="600" y="36" text-anchor="middle" class="h">修改安全描述符：关键区别是 API 的继承处理语义</text>
+<path d="M28 52H1172" stroke="#dce5ed" stroke-width="1.5"/>
+<rect x="30" y="78" width="535" height="145" rx="12" class="low"/>
+<text x="55" y="110" class="t">句柄级低层设置</text>
+<text x="55" y="143" class="mono">NtSetSecurityObject</text>
+<text x="55" y="169" class="mono">SetKernelObjectSecurity</text>
+<text x="55" y="201" class="s">修改指定对象；不会自动遍历现有子对象</text>
+<rect x="635" y="78" width="535" height="145" rx="12" class="high"/>
+<text x="660" y="110" class="t">支持自动继承传播的 ACL API</text>
+<text x="660" y="143" class="mono">SetSecurityInfo</text>
+<text x="660" y="169" class="mono">SetNamedSecurityInfo</text>
+<text x="660" y="201" class="s">设置 DACL / SACL 时，按继承规则更新现有子对象</text>
+<path d="M297 223V257H600" class="line"/>
+<path d="M902 223V257H600" class="line"/>
+<rect x="360" y="257" width="480" height="58" rx="10" class="warn"/>
+<text x="600" y="293" text-anchor="middle" class="t">父对象的继承规则发生变化</text>
+<path d="M600 315V343" class="line"/>
+<rect x="55" y="343" width="500" height="82" rx="12" class="no"/>
+<text x="305" y="373" text-anchor="middle" class="t">低层设置 API</text>
+<text x="305" y="401" text-anchor="middle" class="s">子对象保持原有安全描述符，除非调用者另行更新</text>
+<rect x="645" y="343" width="500" height="82" rx="12" class="high"/>
+<text x="895" y="373" text-anchor="middle" class="t">自动继承 API</text>
+<text x="895" y="401" text-anchor="middle" class="s">按 ACE 标志、显式 ACE 和保护状态计算子对象 ACL</text>
+<text x="600" y="449" text-anchor="middle" class="s">注意：SetSecurityInfo 通过句柄定位对象，也具备自动传播；不能把句柄与路径作为分界。</text>
+</svg>
