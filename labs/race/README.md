@@ -1,6 +1,6 @@
 # Race — Grav CMS / TOCTOU Lab
 
-**Status:** Race Web and integrated Linux attack chains have previously passed CI. This change adds browser-driven Grav Admin page CRUD acceptance and corrects the native password-reset request; the updated PR CI is pending. The main-branch lab image workflow publishes changed images after merge.  
+**Status:** Race Web and integrated Linux chains have historical CI evidence. The current audit is revalidating the changed credential-discovery harness. Important acceptance gap: the Twig RCE check still creates its test page directly in the disposable target filesystem; it does not yet prove that Patrick can create the exploit page through the real Grav Admin UI. Normal page CRUD is browser-tested separately. Do not treat the current RCE check as a complete player-equivalent Web E2E until that gap is closed. The main-branch lab image workflow publishes changed images after merge.  
 **Reference:** https://0xdf.gitlab.io/2025/09/02/htb-race.html
 
 ## Reconstructed stack
@@ -52,7 +52,7 @@ The PR CI validates the Ubuntu 22.04 runtime and has dedicated checks for:
 - SSH/cron service startup and exact filesystem ownership/modes.
 - FIFO-blocked MD5 check followed by replacement-script execution as root.
 
-Previous [Race versioned release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) passed the Web/User/Root validation and full Grav backup/reset, SSH and FIFO/TOCTOU path. The current PR extends the disposable CI harness with Chromium: it submits the native reset form, logs in as Patrick, creates and edits a page through Grav Admin, verifies the public route, restarts the target, and verifies that the edited page remains available. The separate Twig RCE test still injects its exploit page directly into the disposable target filesystem because that test validates the intended execution context, not the normal CMS page-creation workflow. The updated browser-driven check is pending PR CI; no Worker deployment is involved.
+Previous [Race versioned release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) passed the Web/User/Root validation and full Grav backup/reset, SSH and FIFO/TOCTOU path. The current PR extends the disposable CI harness with Chromium: it submits the native reset form, logs in as Patrick, creates and edits a page through Grav Admin, verifies the public route, restarts the target, and verifies that the edited page remains available. The separate Twig RCE test still injects its exploit page directly into the disposable target filesystem. This proves the Twig execution context and Web Flag permissions, but bypasses the player's Grav Admin page-creation step; it is a harness shortcut, not complete player-path E2E evidence. The normal page create/edit/delete workflow is separately browser-tested. The updated browser-driven check is pending PR CI; no Worker deployment is involved.
 
 ## Local email capture
 
