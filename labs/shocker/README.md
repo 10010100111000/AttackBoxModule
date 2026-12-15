@@ -24,12 +24,10 @@ Use a private, isolated training network when connecting an attacker sandbox. Do
 
 The two Flag files are baked into the image from labs/shocker/flags. The 0.1.0 Manifest records their fixed values. Startup checks format, ownership and permissions; it does not accept Flag environment variables or rotate Flags.
 
-The audit-branch `lab-images.yml` acceptance first verifies the 0.1.0 Manifest, baked Flag seeds and all three Challenge answer mappings, then runs the three independent player scenarios (`uptime-monitor`, `maintenance-audit`, and integrated `shocker`) against separate fresh target containers. Audit-branch builds are validation-only and must not publish images; publishing is restricted to `main` pushes or explicit release dispatches.
+The audit-branch `lab-images.yml` acceptance first verifies the 0.1.0 Manifest, baked Flag seeds and all three Challenge answer mappings, then runs the three independent player scenarios (`uptime-monitor`, `maintenance-audit`, and integrated `shocker`) against separate fresh target containers. **Audit-branch Run #2495 passed** (GitHub Actions run `49669689723`): all three fresh-target paths succeeded, Shellshock executed as `shelly`, and the User/Root Flags matched exactly. Audit-branch builds are validation-only and must not publish images; publishing is restricted to `main` pushes or explicit release dispatches.
 
-For read-only metadata validation:
+For read-only release consistency validation:
 
 ~~~sh
 python3 scripts/generate_shocker_release.py --version 0.1.0 --check
 ~~~
-
-For read-only release consistency validation, run `python3 scripts/generate_shocker_release.py --version 0.1.0 --check`. The audit-branch player-path acceptance is run by the Shocker case in `.github/workflows/lab-images.yml`.
