@@ -252,7 +252,9 @@
       "ghcr.io/10010100111000/attackbox-labs:guardian-latest",
       "ghcr.io/10010100111000/attackbox-labs:guardian-sha-f0f0a05527bb"
     ],
-    "main_merge_commit": "f0f0a05527bb8912e0d44674e7f2f4d999e0a984"
+    "main_merge_commit": "f0f0a05527bb8912e0d44674e7f2f4d999e0a984",
+    "audit_host_discovery_status": "pending_final_audit_branch_full_chain_ci",
+    "audit_host_discovery_scope": "Challenge now exposes only guardian.trytopwn.test; player E2E follows the Student Portal link, then discovers Gitea through the chat service clue and HTTP Host enumeration. The main-branch seven-Flag E2E #48360842517 predates these audit-only changes."
   },
   "deployment_domain": {
     "environment": "GUARDIAN_DOMAIN",
