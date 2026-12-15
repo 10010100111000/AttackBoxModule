@@ -22,6 +22,8 @@ prompt: |
   完成作者访问阶段，提交受限内容中保存的完整 Flag。
 answer: "TTP{y6txbhboebhld66l}"
 match: trim
+hint: |
+  先从公开登录页开始，检查 JSON 登录请求中密码字段的数据类型，以及后端构造数据库查询的方式。
 ```
 
 ```quiz
@@ -31,6 +33,8 @@ prompt: |
   完成文章导入流程的评估，提交第二枚完整 Flag。
 answer: "TTP{fdfh3urqvpj35dcd}"
 match: trim
+hint: |
+  检查文章 XML 导入功能使用的解析器配置。留意 DTD、外部实体和实体替换选项。
 ```
 
 ```quiz
@@ -40,4 +44,6 @@ prompt: |
   完成应用会话处理阶段，提交 Web 应用运行账户持有的完整 Flag。
 answer: "TTP{6umc5yaco3okvtmu}"
 match: trim
+hint: |
+  结合前一阶段取得的应用源码，追踪 auth Cookie 的解析、反序列化和签名校验顺序。重点检查危险操作是否发生在验证之前。
 ```
