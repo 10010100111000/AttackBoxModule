@@ -928,30 +928,22 @@ changetype: delete
 
 管理界面也有所不同。ADUC 中的安全选项卡和“委派控制”向导不能直接用于管理 AD LDS 对象的 ACL。管理员需要使用 LDP 连接到对应实例，并通过其安全描述符编辑功能查看和修改 DACL、SACL。
 
-可以通过以下步骤访问 LDP 的 ACL 编辑器：
+可以使用 LDP 的安全描述符编辑器查看和修改对象 ACL：
 
-1. 依次单击“开始”→“运行”，然后输入 **`ldp.exe`**，以启动 LDP。
+1. 启动 `ldp.exe`。
+2. 选择“连接”→“连接”，输入 AD LDS 服务器的完全限定域名（FQDN）和实例 LDAP 端口。
+3. 选择“连接”→“绑定”（Ctrl+B），使用当前登录凭据或指定的其他凭据绑定到实例。
+4. 选择“视图”→“树”（Ctrl+T），输入或选择要浏览的应用程序分区 DN，加载目录树。
+5. 右键单击要管理的对象，选择“高级”→“安全描述符”，打开安全描述符编辑器。
+6. 若要查看或修改 DACL，使用 DACL 列表框；若要管理审核规则，还需要在打开安全描述符时选择 SACL。选中相应列表后，可以使用“添加 ACE”“删除 ACE”和“编辑 ACE”按钮修改条目。
 
-2. 从“连接”→“连接”连接到服务器。输入承载要管理安全性的应用程序分区的 AD LDS 服务器的完全限定域名( Fully Qualified Domain Name ,FQDN )和端口。
-
-3. 从“连接”→“绑定”(Ctrl-B)绑定到实例。可以选择“以当前登录用户身份绑定”以使用域凭据，或者指定备用凭据。
-
-4. 通过选择“视图”→“树”(Ctrl-T)并选择应用程序分区，加载应用程序分区层次结构。
-
-5. 右键单击要编辑 ACL 的对象，然后单击“高级”→“安全描述符”。单击“确定”。
-   
-   > **注意**：
-   > 如果需要编辑审核设置，需要在上述对话框中勾选 SACL 复选框。
-
-6. 在 DACL 列表框中单击，以启用对话框底部的“添加 ACE”、“删除 ACE”和“编辑 ACE”按钮。
-
-图 20-1 展示了一个示例：我们向名为“Property Set Read – MyCorp Personal Information”的组（受托人/Trustee）授予针对所有用户（继承的对象类型/Inherited Object Type）的“MyCorp Personal Information”属性集（对象类型/Object Type）的读取属性权限（访问掩码/Access Mask）。此设置将应用于 People 组织单位（OU），并由该 OU 结构中的所有用户继承。
+图 20-1 展示了一个属性集委派示例：将“MyCorp Personal Information”属性集的 Read Property 权限授予“Property Set Read – MyCorp Personal Information”组，并将继承对象类型限定为用户类。该 ACE 配置在 People OU 上，供该 OU 下符合对象类型和继承范围的用户对象继承。
 
 ![Granting Read Property access to a group](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663580.png.webp)
 
 图 20-1. 向组授予读取属性权限
 
-在图 20-2中，我们向名为 People Full Control 的组（受托人( Trustee )）授予对名为 People 的组织单位( Organizational Unit ,OU)中所有用户（对象类型( Object Type )）的大部分权限（访问掩码( Access Mask )）。
+图 20-2 展示了另一个委派示例：将 People OU 中用户对象的多项管理权限授予“People Full Control”组。权限的具体范围由 ACE 的访问掩码、对象类型和继承设置共同决定。
 
 
 
