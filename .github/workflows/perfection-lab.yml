@@ -82,6 +82,8 @@ jobs:
             --memory 512m --cpus 1 --pids-limit 128 --shm-size 256m \
             -e TARGET_URL=http://perfection-ci:80 \
             perfection-browser:ci
+          mkdir -p artifacts/perfection/browser
+          docker cp perfection-browser:/home/pwuser/perfection/artifacts/. artifacts/perfection/browser/
           docker rm -f perfection-browser perfection-ci
 
       - name: Collect desktop browser evidence
