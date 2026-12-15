@@ -828,13 +828,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "29 Nov 2025",
-        "status": "existing_lab",
+        "status": "completed",
         "existing_lab_id": "gavel",
         "priority": null,
         "queue_order": null,
         "product_fit": null,
         "implementation_risk": null,
-        "selection_note": "Existing Lab; historical independent non-root four-Flag E2E #46954403407 passed the complete PDO SQLi -> Runkit execution -> su auctioneer -> native gaveld RULE_PATH chain. Audit branch now adds guided Questions and a Flag-aware release generator; current-head CI is being rerun after the catalog synchronization. Native gavel-util/gaveld are documented behavior reconstructions, not original HTB ELF copies.",
+        "selection_note": "Existing Lab; audit-branch Full E2E #722 (run 49448413993, commit 46b634a) passed the four-Flag chain on one target with an independent non-root attacker. It also proves sshd rejects the valid auctioneer password while local PTY-backed su succeeds, and verifies the native gavel-util/gaveld SO_PEERCRED + RULE_PATH boundary. Four exact callbacks, normal bid/expired-auction behavior, inventory and immutable Flag/Challenge synchronization passed. Native gavel-util/gaveld remain documented behavior reconstructions, not original HTB ELF copies.",
         "tags": [
           "ubuntu",
           "php",
@@ -863,8 +863,8 @@
         "writeup_url": "https://0xdf.gitlab.io/2026/03/14/htb-gavel.html",
         "e2e_ci_status": "passed",
         "e2e_ci_workflow": ".github/workflows/gavel-e2e.yml",
-        "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46954403407",
-        "e2e_ci_commit": "c9ed54a0f77da212956569d256e3f7b2deffb1f9"
+        "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49448413993",
+        "e2e_ci_commit": "46b634ade2f5aad1e3143002faad89d043ecbf20"
       },
       {
         "id": "expressway",
