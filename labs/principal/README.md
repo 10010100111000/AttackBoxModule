@@ -19,7 +19,7 @@
 
 The target preserves the observed attack boundaries:
 
-- Real `org.pac4j:pac4j-jwt:6.0.3` `JwtAuthenticator` accepts a JWE whose decrypted payload is a raw JSON claims object, using the public RSA JWK and RSA-OAEP-256/A256GCM. This is the payload shape exercised by the independently verified CVE reproducer; it is not a compact PlainJWT.
+- Real `org.pac4j:pac4j-jwt:6.0.3` `JwtAuthenticator` accepts a JWE whose decrypted payload is an unsigned compact PlainJWT (`alg: none`), encrypted with the public RSA JWK using RSA-OAEP-256/A256GCM. This matches the original HTB exploit and the CVE-2026-29000 advisory PoC; it is not a raw JSON object directly encrypted as JWE plaintext.
 - The administrator settings API exposes the deployment credential and SSH CA path; the same credential is the password for the real `svc-deploy` Linux account.
 - `svc-deploy` is a member of `deployers`, which can read the real SSH CA private key and sshd policy.
 - OpenSSH trusts certificates signed by that CA. Root permits certificate authentication while password login is prohibited; no explicit `AuthorizedPrincipalsFile` allowlist is configured.
@@ -43,7 +43,7 @@ The public portal and its normal employee/manager paths are tested independently
 | Health | `GET /health` and Docker HEALTHCHECK | Returns `ok`; HTTP and SSH listeners are ready | CI startup loop and Docker health status | PASS |
 | SSH service | TCP/22 | Real OpenSSH accepts the seeded `svc-deploy` credential | Independent Paramiko player connects, reads User Flag and confirms Root Flag is denied | PASS |
 
-Evidence: [Principal full-chain CI #47931263363](https://github.com/10010100111000/AttackBoxModule/actions/runs/47931263363). The dedicated player test also validates the administrator-to-SSH-to-root path; the table above records the ordinary business paths and their expected authorization boundaries.
+Evidence: [Principal full-chain CI #47931263363](https://github.com/10010100111000/AttackBoxModule/actions/runs/47931263363). The dedicated player test validates the original PlainJWT-in-JWE administrator bypass and the administrator-to-SSH-to-root path; the table above records the ordinary business paths and their expected authorization boundaries.
 
 ## Three Flags and three Challenges
 
