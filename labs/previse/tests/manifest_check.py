@@ -69,6 +69,25 @@ assert web_questions == base_questions, web_questions
 assert user_questions == user_questions_expected, user_questions
 assert root_questions == root_questions_expected, root_questions
 
+# All three Challenges must expose the same real public HTTP entry. User and
+# Root must be repeatable from a fresh target rather than depend on prior solves.
+for challenge_path in (web_path, user_path, root_path):
+    body = challenge_path.read_text(encoding="utf-8")
+    assert "http://<靶机IP>/" in body, challenge_path
+    assert "previse.trytopwn.test" not in body, challenge_path
+    flag_blocks = re.findall(r"~~~quiz\\n(.*?)\\n~~~", body, flags=re.S)
+    for block in flag_blocks:
+        if re.search(r"(?m)^kind:\\s*flag\\s*$", block):
+            assert re.search(r"(?m)^hint:\\s*\\|", block), (challenge_path, block)
+assert "全新靶机" in user_path.read_text(encoding="utf-8")
+root_body = root_path.read_text(encoding="utf-8")
+assert "全新靶机" in root_body and "不依赖" in root_body
+assert "你已经取得 Previse 的普通主机账户" not in root_body
+
+player = (lab / "tests/player_e2e.py").read_text(encoding="utf-8")
+assert 'MODE == "web"' in player and 'MODE == "user"' in player
+assert 'PREVISE_MODE' in player
+
 training_password = "ilovecody112235!"
 dockerignore = (lab / ".dockerignore").read_text(encoding="utf-8")
 assert "tests" in dockerignore.splitlines(), "test fixtures must stay out of the target build context"
