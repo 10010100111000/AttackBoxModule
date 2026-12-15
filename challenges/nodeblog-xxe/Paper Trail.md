@@ -22,6 +22,8 @@ prompt: |
   重新完成作者访问阶段，提交受限内容中保存的完整 Flag。
 answer: "TTP{y6txbhboebhld66l}"
 match: trim
+hint: |
+  从公开登录页重新开始。检查登录接口如何处理 JSON 数据类型，并确认密码字段是否始终被当作字符串。
 ```
 
 ```quiz
@@ -31,4 +33,6 @@ prompt: |
   完成文章导入流程的评估，提交其中保存的第二枚完整 Flag。
 answer: "TTP{fdfh3urqvpj35dcd}"
 match: trim
+hint: |
+  使用正常文章 XML 观察导入结果，再检查 XML 文档类型声明和外部实体的处理方式。关注实体内容是否可能来自 XML 文档以外的资源。
 ```
