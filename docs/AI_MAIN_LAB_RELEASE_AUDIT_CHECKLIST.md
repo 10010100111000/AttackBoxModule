@@ -86,7 +86,7 @@
 - [~] `nodeblog` — 已对照 HTB NodeBlog、0xdf、7Rocky、Haxez 与 node-serialize 安全公告核对。Node 20/Express 4.21.2/Mongoose 8.9.5/真实 MongoDB 8.0.40/libxmljs2 0.37.0/node-serialize 0.0.4；HTTP 5000，无需 hosts。三段真实链为 MongoDB `$ne` NoSQLi→私密文章 Flag01、libxml2 `noent:true` XXE→本地文件 Flag02、上游 node-serialize IIFE 在签名验证前执行→nodeblog 用户 Flag03。正常博客创建/编辑/删除、登录/登出和 XML 导入流程已由原有独立 HTTP acceptance 覆盖。发现并修正三道 Challenge 缺少 Hint 的问题，Hint 同步写入 release generator；将 E2E 拆为 `nosql`、`xxe`、`complete` 三种模式，每种启动全新 MongoDB/应用实例。修正 Writeup 中第三阶段 node-serialize 函数标记拼写。新增 source-lock.json，MongoDB Server 固定到官方 8.0.40 包版本（包校验和仍未固定），Node 基础镜像仍使用可变 `node:20-bookworm-slim` 标签。当前专用 E2E 仍为 PR 触发，审查纪律不允许创建 PR，因此当前分支三实例 E2E 未运行；历史单实例结果不冒充本轮独立验收。
 - [x] `oouch` — 已对照作者公开 Writeup https://herolab.usd.de/hack-the-box-oouch-writeup/、独立复现 https://zweilosec.github.io/posts/oouch/ 与真实实现核对。目标公开入口 FTP/21、SSH/22、Consumer/5000、Authorization/8000；内部 SSH 127.0.0.1:2222。真实链为 Consumer OAuth 账户关联 CSRF→Authorization GET 授权 CSRF→`/api/get_ssh/` 私钥披露→qtc SSH→qtc-app 内部 SSH→uWSGI Socket→www-data→私有 D-Bus→root-owned C `system()` 命令注入。Root 是目标容器 UID 0，不是宿主机 root；D-Bus policy 拒绝 qtc-app 直接调用。三道 Challenge 已补 IP:5000 入口、独立起步说明及每个 Quiz 的渐进 Hint；User/Root 不再要求先完成另一道 Challenge。`scripts/test_oouch_release.py` 已更新为检查独立入口、Quiz 答案和 Hint；Writeup 中 Flask-Login 会话字段修正为 `_user_id`。当前审查分支 E2E #452（Run 49464382895）全绿：真实镜像构建、普通 Consumer/Authorization 流程、两阶段 OAuth CSRF、SSH 双跳、uWSGI/D-Bus 权限边界、精确 User/Root Flag 与容器隔离全部通过。历史 PR #249/#111 另作参考。
 - [x] `openadmin` — 已对照 HackIndex、Snowscan、IppSec 和其他公开 Writeup 核对。真实 OpenNetAdmin 18.1.1/xajax `ws_ping` RCE→www-data→ONA 数据库凭据复用→jimmy SSH→loopback:52846 内部 PHP→SHA-512 登录→Joanna 加密私钥→破解 passphrase→Joanna SSH→sudo nano→目标容器 UID 0。内部 PHP 是依据公开行为重建，不声称为原始源码；专用 PHP-FPM `internalapp` 边界阻止 www-data 直接读取私钥/User Flag。三道 Challenge 已补 `http://靶机IP/ona/` 入口、分类标签、独立起步说明与 Hint；User 专项从公开入口重做 Web/SSH 链，Root 专项也重新完成前置链。新增 `source-lock.json`，披露 Ubuntu 18.04/PHP 7.2 及 apt 包版本未完全固定。审查分支 #62（Run 49465028403）全绿：Manifest/两枚 Flag/三道 Challenge 答案与入口/Hint 检查通过；正常 ONA 登录/登出通过；综合、User、Root 三个独立干净靶机分别从公开入口完整执行玩家链并精确取得 User/Root Flags。镜像 132,144,632 bytes，运行内存约 213.6–213.7 MiB/768 MiB、44 PIDs。
-- [ ] `outbound` — `labs/outbound/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [~] `outbound` — 已对照 0xdf https://0xdf.gitlab.io/2025/11/15/htb-outbound.html、HTB 官方机器页、Roundcube CVE-2025-49113 与 below CVE-2025-27591 核对。真实 Roundcube 1.6.10（官方归档 SHA256 校验）、MariaDB Session、Dovecot/Postfix loopback 邮件服务、OpenSSH 与 below 0.8.0；玩家仅见 HTTP/80、SSH/22，Webmail 必须映射 `mail.outbound.test`。原题链为 Tyler Webmail→认证后 Roundcube RCE→Jacob Session 密码解密→Jacob 邮箱→独立 SSH 凭据→jacob→below 日志权限/符号链接→容器 root。Web/Mail 是明确标注的 TryToPwn 教学扩展，不冒充原 HTB Flag。四份累积 Challenge 已改为从 Webmail 公开入口独立重做前置链，补齐分类/标签/Host 映射和每个 Quiz Hint；`attack_chain.py` 增加 `--through web|mail|user|root`，CI 改为正常业务单独实例 + 四个阶段各自干净靶机。`generate_outbound_release.py` 增加直接入口、独立起步和 Hint 校验。当前审查分支工作流 #154（Run 49465775056）已触发，等待独立实例验收；历史单实例 #47417084981 不冒充本轮验收。
 - [ ] `overgraph` — `labs/overgraph/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `pebbles` — `labs/pebbles/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `perfection` — `labs/perfection/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -396,13 +396,13 @@
 ### openadmin-ona-xajax-rce
 - [x] `challenges/openadmin-ona-xajax-rce/ona-xajax-rce.md` — HTTP IP:80/ona 独立入口，目标为 ONA xajax 初始执行、数据库凭据复用及 SSH 普通用户 Flag；组件识别、诊断参数和凭据复用 Hint 已补齐。#62 User 专项全新实例完整取得精确 User Flag。
 ### outbound-mail
-- [ ] `challenges/outbound-mail/Outbound Mailbox.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/outbound-mail/Outbound Mailbox.md` — 从 Webmail 公开入口重新执行 Roundcube RCE、Jacob Session 解密与邮箱读取；累计提交 Web/Mail 两枚 Flag。已补独立入口、hosts 映射说明与两个阶段 Hint；独立干净实例 E2E #154 待运行。
 ### outbound-root
-- [ ] `challenges/outbound-root/Outbound Root.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/outbound-root/Outbound Root.md` — 从 Webmail 公开入口独立重做 Roundcube→Session→邮箱→SSH→below 符号链接提权，累计提交四枚 Flag；明确 Root 为靶机容器内 UID 0。已补逐阶段 Hint 和 Host 映射说明；独立干净实例 E2E #154 待运行。
 ### outbound-user
-- [ ] `challenges/outbound-user/Outbound SSH.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/outbound-user/Outbound SSH.md` — 从 Webmail 公开入口独立重做 RCE、Session 解密和邮箱凭据调查，再用独立 SSH 凭据登录 Jacob，累计提交 Web/Mail/User 三枚 Flag。已补 Hint 与 Host 映射；独立干净实例 E2E #154 待运行。
 ### outbound-web
-- [ ] `challenges/outbound-web/Outbound Webmail.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/outbound-web/Outbound Webmail.md` — 明确 `mail.outbound.test` Webmail 入口及 hosts 映射，只考察 CVE-2025-49113 Web RCE 阶段；补充版本识别、设置图片上传与参数处理 Hint。独立干净实例 E2E #154 待运行。
 ### overgraph-account
 - [ ] `challenges/overgraph-account/Account Registration.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### overgraph-media-processing
