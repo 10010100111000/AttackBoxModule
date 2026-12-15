@@ -24,7 +24,11 @@ ARG UBUNTU_SNAPSHOT=20261214T160000Z
 ENV DEBIAN_FRONTEND=noninteractive JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 CATALINA_HOME=/usr/share/tomcat9 CATALINA_BASE=/var/lib/tomcat9
 # Freeze Jammy repositories immediately before the 2026-12-14 nginx .25 security publication.
 # This keeps the intended .24 package family and its matching nginx-core dependency reproducible.
-RUN sed -i "s|^deb |deb [snapshot=${UBUNTU_SNAPSHOT}] |" /etc/apt/sources.list \
+# Bootstrap the HTTPS trust store from the base Jammy archive before using snapshot.ubuntu.com.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates \
+ && rm -rf /var/lib/apt/lists/* \
+ && sed -i "s|^deb |deb [snapshot=${UBUNTU_SNAPSHOT}] |" /etc/apt/sources.list \
  && apt-get update \
  && apt-get install -y --no-install-recommends \
       openjdk-17-jre-headless=17.0.21.1+2-1~22.04.1 \
@@ -32,7 +36,7 @@ RUN sed -i "s|^deb |deb [snapshot=${UBUNTU_SNAPSHOT}] |" /etc/apt/sources.list \
       nginx=1.18.0-6ubuntu14.24 \
       openssh-server=1:8.9p1-3ubuntu0.18 \
       tcpdump=4.99.1-3ubuntu0.2 \
-      sudo curl ca-certificates sqlite3 zip tini procps util-linux \
+      sudo curl sqlite3 zip tini procps util-linux \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
 RUN rm -rf /var/lib/tomcat9/webapps/* /var/lib/tomcat9/work/* \
  && install -d -o tomcat -g tomcat -m 0750 /var/lib/tomcat9/webapps /var/lib/tomcat9/temp /var/lib/strutted/data /var/lib/strutted/download \
