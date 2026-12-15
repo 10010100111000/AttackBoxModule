@@ -33,7 +33,7 @@ Three Challenges share this one Lab image and one target instance:
 - Report Review: blind XSS, administrator browser context and User Flag.
 - Syscheck: complete independent entry path through the same Web/User stages, then focused sudo relative-path privilege escalation and Root Flag.
 
-Every Challenge starts from a fresh initial target state. Syscheck does not require Report Review completion or any prior Challenge submission; it repeats the public support-report and dashboard path before reaching the sudo stage. The focused Challenges reuse the corresponding immutable Flags from the integrated Challenge and do not create separate target images.
+Every Challenge starts from a fresh initial target state. Syscheck does not require Report Review completion or any prior Challenge submission; it repeats the public support-report and dashboard path before reaching the sudo stage. The focused Challenges reuse the corresponding immutable Flags from the integrated Challenge and do not create separate target images. The Headless E2E now validates each Challenge's category, guided Question answers, Hints, Flag order, independent-start wording and release-generator idempotency; it must preserve all knowledge Questions when rotating a CI-only Flag pair.
 
 The public portal is directly reachable at `http://<target-ip>:5000/`; no hosts mapping or port reconnaissance is required.
 
