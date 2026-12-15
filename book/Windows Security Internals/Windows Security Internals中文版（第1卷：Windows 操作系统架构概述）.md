@@ -4,11 +4,11 @@ summary: 《Windows Security Internals》第1卷介绍 Windows 操作系统的�
 
 ## 全书结构
 
-本书逐章介绍现代 Windows 中的核心安全机制，并通过 PowerShell 示例展示相关系统调用和命令的实际用法。全书分为三个部分。
+本书逐章介绍现代 Windows 中的核心安全机制。PowerShell 示例主要用于观察系统行为、读取安全信息和验证正文中的概念；命令输出不是本书的最终学习目标，理解 Windows 的身份、权限、访问控制和身份验证机制才是重点。全书分为三个部分。
 
 ### 第一部分：Windows 操作系统架构
 
-第一部分从开发和系统交互的角度介绍 Windows 操作系统架构，为理解后续章节中的安全机制打下基础。
+第一部分介绍理解 Windows 安全机制所需的系统基础，包括安全参考监视器、对象与句柄、用户模式接口及相关安全边界。本部分不会全面讲解操作系统的实现，而是围绕后续的访问控制和身份验证内容建立必要背景。
 
 - **第 1 章：搭建 PowerShell 测试环境**  
   配置运行后续示例所需的 PowerShell 环境，包括安装用于访问 Windows 内部对象和安全机制的 NtObjectManager 模块，并介绍后续示例会用到的 PowerShell 基础语法。
@@ -73,7 +73,7 @@ summary: 《Windows Security Internals》第1卷介绍 Windows 操作系统的�
 
 ## 本书中的 PowerShell 约定
 
-本书使用 PowerShell 示例来探索 Windows 内部机制。PowerShell 已内置于现代 Windows 版本中；由于它基于 .NET 运行时，本书还会使用作者编写的 .NET 扩展库与 Windows 底层 API 交互，以简化复杂操作。所有示例脚本均可从本书的官方代码仓库获取：[windows-security-internals](https://github.com/tyranid/windows-security-internals)。
+本书使用 PowerShell 示例辅助观察 Windows 内部安全机制。PowerShell 已内置于现代 Windows 版本中；由于它基于 .NET 运行时，原书还使用作者编写的 .NET 扩展库与 Windows 底层 API 交互，以简化部分复杂操作。读者不需要把这些封装命令本身当作学习目标：遇到与身份、权限或访问检查有关的示例时，应结合正文理解命令背后的 Windows 对象、数据结构和安全判断。对于关键机制，本书的补充说明会优先解释其安全含义，并提供相应的 Microsoft API 或技术文档作为延伸阅读。所有原书示例脚本均可从官方代码仓库获取：[windows-security-internals](https://github.com/tyranid/windows-security-internals)。
 
 各章中的 PowerShell 示例采用统一的排版方式，分为**交互式代码清单**和**非交互式代码清单**两类。
 
