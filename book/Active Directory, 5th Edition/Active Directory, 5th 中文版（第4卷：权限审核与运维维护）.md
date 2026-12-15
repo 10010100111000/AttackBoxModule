@@ -1525,7 +1525,7 @@ C:\> regsvr32.exe schmmgmt.dll
 HKLM\SYSTEM\CurrentControlSet\Services\NTDS\Parameters
 ```
 
-值名称为 `Schema Update Allowed`，类型为 `REG_DWORD)，非零值表示允许架构更新。现代 Windows Server 的架构管理工具会管理相应的架构修改互锁；执行架构扩展时，应使用当前版本的 Active Directory Schema 管理工具和 Microsoft 支持的流程，不要仅凭旧版教材中的注册表片段在生产 DC 上修改注册表。
+值名称为 `Schema Update Allowed`，类型为 `REG_DWORD`，非零值表示允许架构更新。现代 Windows Server 的架构管理工具会管理相应的架构修改互锁；执行架构扩展时，应使用当前版本的 Active Directory Schema 管理工具和 Microsoft 支持的流程，不要仅凭旧版教材中的注册表片段在生产 DC 上修改注册表。
 
 架构修改仍要求请求发往当前 Schema Master，并由具备 Schema Admins 成员资格或被明确委派架构修改权限的账户执行。注册表开关不能替代 FSMO 角色定位，也不能授予调用者架构修改权限。
 
@@ -1724,14 +1724,14 @@ C:\> ldifde -i -f schema-extension.ldf -c "cn=schema,cn=configuration,dc=x" "#sc
 
 Active Directory 不提供普通意义上的架构对象删除操作。架构类和属性一旦创建并复制到林中，就成为该林架构的一部分。对于不再使用的定义，管理员可以将其标记为失效（Defunct），使目录服务停止把它作为有效的类或属性用于新对象和后续写入。
 
-失效通过架构对象的 `isDefunct` 属性表示。将其设置为 `TRUE)，表示该定义不再处于活动状态；这不是删除对象，也不会自动删除现有目录对象或属性值。架构管理工具可以显示失效对象，供管理员识别和清理。
+失效通过架构对象的 `isDefunct` 属性表示。将其设置为 `TRUE`，表示该定义不再处于活动状态；这不是删除对象，也不会自动删除现有目录对象或属性值。架构管理工具可以显示失效对象，供管理员识别和清理。
 
 **使属性失效前的检查**
 
 属性仍被活动类引用时，不能直接失效。必须先检查：
 
-- 是否仍被任何活动类的 `mustContain)、`systemMustContain)、`mayContain) 或 `systemMayContain) 引用；
-- 是否仍被某个类用作相对可分辨名称属性（`rDNAttID)；
+- 是否仍被任何活动类的 `mustContain`、`systemMustContain`、`mayContain` 或 `systemMayContain` 引用；
+- 是否仍被某个类用作相对可分辨名称属性（`rDNAttID`；
 - 是否存在应用程序、同步规则或管理脚本继续读取或写入该属性；
 - 目录对象实例中是否仍保存该属性值。
 
@@ -1796,7 +1796,7 @@ Active Directory 不提供普通意义上的架构对象删除操作。架构类
 3. **迁移数据和应用依赖**：为替代定义分配组织自己的新 OID 和唯一 LDAP Display Name，创建新属性或类，并更新应用程序、脚本、同步规则和管理工具。
 4. **迁移现有对象数据**：把旧属性值迁移到新属性；若冲突涉及类，则按新类定义创建或迁移对象实例，并验证查询和应用功能。
 5. **解除旧定义引用并标记失效**：移除活动类对旧定义的引用，清理旧属性值或旧类实例，确认满足失效条件后再将旧架构对象标记为 Defunct。
-6. **重新执行架构准备**：确认新旧定义及依赖关系符合架构约束后，再按 Microsoft 支持的流程运行对应版本的 `adprep)。
+6. **重新执行架构准备**：确认新旧定义及依赖关系符合架构约束后，再按 Microsoft 支持的流程运行对应版本的 `adprep`。
 
 不能把“标记失效”当作自动修复冲突的快捷操作。失效对象仍保留在架构中，其 OID 和名称也不会自动释放；具体如何处理冲突，必须依据冲突类型和 Microsoft 的架构升级错误信息制定方案。涉及 Microsoft 保留 OID 或系统架构对象时，应使用 Microsoft 支持的修复指导，不要自行重命名或重新分配系统定义。
 
