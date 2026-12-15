@@ -4744,13 +4744,7 @@ function Resolve-TokenPrivilegeAccess {
         $Context.Privileges += "SeTakeOwnershipPrivilege"
     }
 
-  ❸ if ((Test-NtAccessMask $access WriteOwner) -and
-        (Test-NtTokenPrivilege -Token $token SeRelabelPrivilege)) {
-        $access = Revoke-NtAccessMask $access WriteOwner
-        $Context.Privileges += "SeRelabelPrivilege"
-    }
-
-  ❹ $Context.RemainingAccess = $access
+  ❸ $Context.RemainingAccess = $access
 }
 ~~~
 
@@ -4758,11 +4752,11 @@ function Resolve-TokenPrivilegeAccess {
 
 首先，检查调用者是否请求了 `AccessSystemSecurity`。如果请求了该权限，并且令牌启用了 `SeSecurityPrivilege`，就从剩余访问掩码中移除 `AccessSystemSecurity`❶。同时，将使用过的特权记录到上下文中，以便最终返回给调用者。
 
-接下来，检查 `SeTakeOwnershipPrivilege`❷。若该特权已启用，就从剩余访问掩码中移除 `WriteOwner`。代码还单独检查 `SeRelabelPrivilege`❸，并在启用时以同样方式处理 `WriteOwner`，最后将更新后的访问掩码写回 `RemainingAccess`❹。
+接下来，检查 `SeTakeOwnershipPrivilege`❷。若该特权已启用，就从剩余访问掩码中移除 `WriteOwner`，表示该请求由此特权满足。最后，将更新后的访问掩码写回 `RemainingAccess`❸。
 
-这里需要把两种特权的语义区分开：`SeTakeOwnershipPrivilege` 是访问检查阶段直接用于满足 `WRITE_OWNER` 请求的特权；`SeRelabelPrivilege` 则是修改对象强制完整性标签所需的特权。Microsoft 的 Mandatory Integrity Check 伪代码会在 MIC 的允许访问掩码中加入 `WRITE_OWNER`，使 `SeRelabelPrivilege` 不会仅因完整性级别策略而被挡住；本书的 `Resolve-TokenPrivilegeAccess` 又会将相应的 `WRITE_OWNER` 位从剩余请求中移除，表示该请求由这项特权满足。**这两处分别承担“通过 MIC 限制”和“满足访问请求”的不同职责，并不是两次独立授权。**
+这里不能把 `SeRelabelPrivilege` 也放进这个分支。`SeTakeOwnershipPrivilege` 可以在令牌访问检查阶段直接满足 `WRITE_OWNER` 请求；`SeRelabelPrivilege` 的作用不同：它在强制完整性检查（MIC）中使允许访问掩码包含 `WRITE_OWNER`，避免修改完整性标签的请求仅因完整性级别策略而被拒绝。它不会像 `SeTakeOwnershipPrivilege` 一样，在通用令牌访问检查阶段直接清除 `RemainingAccess` 中的 `WRITE_OWNER` 位。
 
-因此，即使访问检查结果中记录了 `SeRelabelPrivilege` 并返回 `WRITE_OWNER`，也不能据此说调用者取得了对象所有权。该权限在此处用于满足修改完整性标签所需的访问检查条件；真正执行标签变更时，仍必须调用相应安全描述符 API，并满足 `SeRelabelPrivilege` 的要求。
+因此，不能仅凭令牌启用了 `SeRelabelPrivilege`，就断言一次普通的 `Get-NtGrantedAccess -Access WriteOwner` 检查会自动成功；也不能把它解释为取得对象所有权。实际修改 Mandatory Label 时，还必须通过相应安全描述符 API 的专门授权检查。
 
 下面通过真实访问检查验证这一函数。请以管理员身份运行代码清单 7-14。
 
@@ -4869,7 +4863,12 @@ function Get-DiscretionaryAccess {
 
   ❶ if (!(Test-NtSecurityDescriptor $sd -DaclPresent)
 -or (Test-NtSecurityDescriptor $sd -DaclNull)) {
-        $Context.RemainingAccess = Get-NtAccessMask 0
+        if ($token.AppContainer) {
+            # No DACL ACE can explicitly authorize the package/capability SID.
+            $Context.RemainingAccess = $Context.DesiredAccess
+        } else {
+            $Context.RemainingAccess = Get-NtAccessMask 0
+        }
         return
     }
 
@@ -5113,7 +5112,7 @@ LowBox 令牌的访问检查与受限令牌存在相似之处，但使用的是�
 - 除了能力 SID，还考虑应用容器的包 SID。
 - 能力 SID 需要具有相应的启用属性，才能作为有效能力参与检查。
 - 本节所示的额外能力授权检查针对允许 ACE；普通身份检查仍需处理适用的拒绝 ACE。
-- NULL DACL 不应被理解为必然绕过应用容器的其他限制。
+- 对普通令牌，NULL DACL 通常意味着不受 DACL 限制；但 AppContainer 还必须通过包 SID 或能力 SID 的独立授权检查。NULL DACL 没有可供匹配的 ACE，因此不能满足这项显式授权要求。
 
 包 SID 检查还涉及以下两个特殊的应用程序包组 SID：
 
@@ -5128,11 +5127,12 @@ LowBox 令牌的访问检查与受限令牌存在相似之处，但使用的是�
 
 
 ```
-## Add to start of Get-DiscretionaryAccess.
-$ac_access = $context.DesiredAccess
-if (!$token.AppContainer) {
+## Add to start of Get-DiscretionaryAccess, after $access is initialized.
+$ac_access = $Context.DesiredAccess
+if (!$token.AppContainer -or $Restricted) {
     $ac_access = Get-NtAccessMask 0
 }
+$effective_access = $access -bor $ac_access
 
 ## Replace the Allowed case in the ACE switch statement.
 "Allowed" {
@@ -5166,7 +5166,11 @@ $Context.RemainingAccess = $effective_access
 
 第一个测试验证SID是否在令牌的组列表中。如果在组列表中找到该SID，则从剩余的访问检查中移除该掩码❶。如果组测试失败，我们检查它是否为包或能力SID。我们必须确保不会在受限SID模式下进行检查❷，因为该模式不定义lowbox检查。
 
-我们对能力SID的检查包括包SID和*ALL APPLICATION PACKAGES* SID❸。如果找到匹配项，我们从剩余的访问中移除该掩码❹。然而，我们需要为普通SID和AppContainer SID维护单独的剩余访问值。这里的代码是为了说明 DACL 中两类主体如何共同约束访问的教学模型；它不涵盖所有 Windows AppContainer 资源访问路径。尤其是网络访问等能力还会由相应的系统隔离组件执行专门检查，不能仅凭某个 Capability SID 出现在令牌中，就推断应用可以访问任意网络端点或设备。因此，我们创建两个变量：`$access` 和 `$ac_access`。`$access` 追踪普通用户/组或限制 SID 的剩余请求；`$ac_access` 则初始化为上下文中保存的原始 `DesiredAccess`，仅在令牌属于 AppContainer 时参与计算。这样做是为了避免仅凭普通令牌的所有者隐含权限（例如 `WriteDac`）就让 AppContainer 获得访问；AppContainer 仍需由包 SID 或能力 SID 的适用允许 ACE 满足相应权限。每次处理 ACE 后，都应计算 `$effective_access = $access -bor $ac_access`，并以它作为本轮的剩余访问结果。循环的提前结束条件也必须检查 `$effective_access` 是否为空，而不能只检查 `$access`❺；函数最后应将 `$effective_access` 写回 `$Context.RemainingAccess`。
+我们对能力SID的检查包括包SID和*ALL APPLICATION PACKAGES* SID❸。如果找到匹配项，我们从剩余的访问中移除该掩码❹。然而，我们需要为普通SID和AppContainer SID维护单独的剩余访问值。这里的代码是为了说明 DACL 中两类主体如何共同约束访问的教学模型；它不涵盖所有 Windows AppContainer 资源访问路径。尤其是网络访问等能力还会由相应的系统隔离组件执行专门检查，不能仅凭某个 Capability SID 出现在令牌中，就推断应用可以访问任意网络端点或设备。因此，我们创建两个变量：`$access` 和 `$ac_access`。`$access` 追踪普通用户/组或限制 SID 的剩余请求；`$ac_access` 则初始化为上下文中保存的原始 `DesiredAccess`，仅在 AppContainer 的**第一轮普通身份检查**中参与计算。第二轮 Restricting SID 检查时，包身份授权已经在第一轮检查过，因此必须将 `$ac_access` 清零，避免再次要求包 SID 或能力 SID 授权。对于非 AppContainer 令牌，`$ac_access` 同样清零。这样做是为了避免仅凭普通令牌的所有者隐含权限（例如 `WriteDac`）就让 AppContainer 获得访问；AppContainer 仍需由包 SID 或能力 SID 的适用允许 ACE 满足相应权限。
+
+每次处理 ACE 后，都应计算 `$effective_access = $access -bor $ac_access`，并以它作为本轮的剩余访问结果。应在进入 ACE 循环前先计算一次初始值，这样空 DACL 不会因循环从未执行而留下未初始化的结果。循环的提前结束条件也必须检查 `$effective_access` 是否为空，而不能只检查 `$access`❺；函数最后应将 `$effective_access` 写回 `$Context.RemainingAccess`。
+
+**NULL DACL 需要单独处理。** 对普通令牌，NULL DACL 表示没有 DACL 限制；但 AppContainer 还有独立的包/能力身份检查。NULL DACL 中没有任何 ACE 可以明确授权这些身份，因此不能把普通令牌的“完全访问”结果直接套用到 AppContainer。对 AppContainer，应保留原始请求作为未满足的访问掩码，使访问检查失败。空 DACL 则不同：它包含 DACL，但没有任何允许 ACE；因此同样无法满足 AppContainer 的包/能力身份授权。
 
 接下来，我们将添加一些额外的检查，以更好地将AppContainer进程与现有的低完整性级别沙箱（如Internet Explorer的保护模式）隔离。我们实施的第一个更改影响强制访问检查。如果对lowbox令牌的检查失败，我们再次检查安全描述符的完整性级别。如果完整性级别低于或等于Medium，我们假定检查成功。尽管lowbox令牌具有Low完整性级别（如第4章所示），这通常会阻止对资源的写入访问，但此行为允许更特权的应用程序授予lowbox令牌对资源的访问权限，同时阻止低完整性级别沙箱。
 
