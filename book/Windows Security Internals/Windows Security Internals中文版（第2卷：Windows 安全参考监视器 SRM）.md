@@ -5435,6 +5435,8 @@ if (Test-NtTokenGroup -Token $token $sid) {
 
 *代码清单 7-28：DeniedObject ACE 访问检查算法的实现*
 
+需要注意，本段 PowerShell 代码是针对**单个显式 DesiredAccess 请求**的教学简化：一旦对象拒绝 ACE 命中尚未满足的请求位，就将整个请求标记为失败。它没有像完整的对象类型访问检查算法那样，为每个节点分别维护 Grant 和 Deny 掩码，也不会在这里返回每个属性节点独立的授权结果。若要观察逐节点结果，应使用 `AccessCheckByTypeResultList` 或对应的 `Get-NtGrantedAccess -ResultList`。因此，不要把下面的 `break` 理解为 Windows 内核处理每个对象 ACE 时都立即终止整个 DACL 的完整实现。
+
 像往常一样，我们首先检查 SID 是否匹配 ❶。随后检查 ACE 是否包含 ObjectType GUID ❷。如果没有该字段，就按普通拒绝 ACE 处理：检查当前对象请求中是否仍有相应权限未被授予；若有，则拒绝该请求。如果 ACE 指定了 ObjectType，则需要提供 ObjectTypes 列表，并在其中查找对应 GUID。列表中不存在该 GUID 时，ACE 不适用于本次对象类型检查，因此跳过。找到节点后，再检查该节点是否仍有相应权限待授予 ❸。如果 ACE 指定了 ObjectType GUID，却没有提供 ObjectTypes 列表，示例无法确定该 GUID 对应的节点，因此跳过该 ACE；不能把带 GUID 的对象 ACE 直接当作普通拒绝 ACE 处理。
 
 根据 Active Directory 对象特定访问检查规则，拒绝 Object ACE 会作用于匹配节点及其后代，并将相应拒绝状态向祖先节点传播。因此，某个属性的拒绝可能使针对整个对象或其所属属性集的请求失败，但不会自动抹去其他兄弟属性节点各自的授权结果。如果 ACE 的访问掩码与目标节点仍待授予的权限相交，就会影响该节点及其祖先所代表的整体对象请求。这展示了维护树的目的：如果 Denied ACE 匹配了图 7-5 中的属性 X，而属性 X 的相关权限此前已经获得，则该拒绝 ACE 不会再拒绝这些已授予的权限。但是，如果 Denied ACE 匹配了属性 Z，且相应权限尚未授予，那么拒绝会作用于属性 Z 及其后代，并向属性集 2 和根对象节点传播。图 7-6 演示了这一点：属性集 1 分支仍然可以保持允许，而属性集 2 分支和根节点的相应权限则受到拒绝。
