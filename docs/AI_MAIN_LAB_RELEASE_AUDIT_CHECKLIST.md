@@ -93,7 +93,7 @@
 - [~] `photobomb` — 已对照 0xdf、SecOpsBear、TomerSitton 和原始 12 张照片表单证据核对。真实 Sinatra 2.0.8.1/Ruby 2.7.8/ImageMagick/Nginx/SSH/sudo；HTTP/80、SSH/22，无需 hosts。真实链为首页 JavaScript 暴露 Basic Auth→`/printer` 图片转换→`filetype` 前缀正则绕过→shell `system()` 以 wizard 执行→sudo `SETENV`→`/opt/cleanup.sh` 未限定 PATH 的 `find`→容器 UID 0。已把三道 Challenge 全部改成独立 HTTP/80 起步，补齐分类、标签、实际入口和可执行路径的 Hint；Maintenance Path 不再要求预先持有 wizard 会话，而是从公开入口重做 Web foothold。E2E `attack_path.py` 增加 `integrated|web|root`，workflow 增加独立 Chromium UI 实例和三个全新目标实例；Web 模式在 User Flag 后停止，Root 模式重做前置链。新增 `source-lock.json` 披露原图替代资源、Picsum 下载校验与包版本未固定等差异。当前审查分支没有生成 Photobomb workflow run；历史 #46189363495 只证明旧单实例完整链，不能替代三道 Challenge 独立验收。
 - [~] `pollution` — 已对照 0xdf HTB Pollution 原始 Writeup 核对完整路径：Collect 账户→MyBB 真实注册/登录与受权限控制的 Burp 附件→角色令牌→Blind XXE→配置与 APR1 hash→Redis PHP Session→开发者门户 Web Flag→PHP Filter Chain/www-data→独立 PHP-FPM FastCGI/Victor User Flag→Lodash 4.17.4 `_.merge` Prototype Pollution→Node `child_process.exec`→容器 UID 0。真实组件包括 MyBB、MariaDB、Redis、PHP-FPM、FastCGI、Node/Express；原 Collect/Developers 源码及原始 Node lockfile 未公开，已在 `source-lock.json` 披露重建边界。对照原始链，本 Lab 以真实 Victor FPM Pool 直接验证 UID 1002，不要求通过 SSH 写入 authorized_keys；不是把该差异冒充为原机链。三个 Challenge 已改为同一公开入口独立起步，补齐分类/标签/Hint/三个域名映射。Smoke #49474888445 全绿。独立阶段 E2E #49475077707 已证明 Web 与 User 分别在自己的精确 Flag 后停止；Root 阶段曾因测试脚本在 Redis Session 被替换后才注册 API 用户而失败。现已修正：仅 Root 模式在 Redis 改写前通过仍有效的 Collect 管理员会话注册内部 API 用户，Web/User 跳过该步骤。修正后的独立阶段 E2E #49476822120 正在运行；Root 未通过最新 HEAD 验收前仍保持部分完成。
 - [x] `precious` — 已对照 0xdf 原始 Writeup、PDFKit 0.8.6 上游源码和 CVE-2022-25765 核对。真实 Ruby 3.1/Sinatra/PDFKit 0.8.6/wkhtmltopdf，HTTP/8080 直接入口，无需 hosts。真实链为提交普通 URL→检查 PDF Creator 元数据→识别 PDFKit 版本→shell 构造未转义 URL→命令执行为 `ruby`→通过转换器正常 HTTP callback 读取 Web Flag。确认该 Lab 只覆盖 Web 初始立足点，不混入原机 SSH/凭据复用/YAML Root 链。Challenge 已补 Web Security 分类、PDFKit/Command Injection/CVE 标签、IP:8080 入口及有效 Hint；修正 `start.sh`，禁止 `PRECIOUS_USER_FLAG` 运行时覆盖，启动只验证镜像内固定 Flag 的属主和 0400 权限。新增 `source-lock.json` 披露 Ruby/PDFKit/wkhtmltopdf 来源及未固定版本。E2E #49476310139 与 README 更新后的最新审查分支 E2E #49476403548 均全绿：随机版本 Flag 与 Challenge 答案一致、真实镜像构建、PDFKit 0.8.6 命令执行身份确认及精确 Web Flag 回传通过。
-- [ ] `previous` — `labs/previous/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [~] `previous` — 已对照 0xdf HTB Previous 原始 Writeup、Next.js/NextAuth 和 Terraform Provider 真实实现核对。Next.js 15.2.2/NextAuth 4.24.11、Nginx HTTP/80、OpenSSH/22、Terraform 1.8.5 和 HashiCorp Plugin SDK Provider；`previous.test` 需要 hosts 映射。真实链为 CVE-2025-29927 Middleware bypass→受保护 Docs Web Flag→下载 API Path Traversal 读取 flag2 与编译后的 NextAuth handler→凭据复用 SSH Jeremy User Flag→sudo Terraform 保留 HOME/CLI 配置→dev_overrides 加载真实 Provider→符号链接绕过 source_path 字符串校验→容器 UID 0 Root Flag。原应用源码未公开，已在 `source-lock.json` 记录重建边界、组件版本和未固定的 npm/Go 依赖。五道 Challenge 已改为中文、补齐分类/标签/Hint/HTTP 入口/hosts 映射；SSH 和 Terraform 专项明确从公开入口重做前置流程。发现旧 E2E 只执行一条完整链，不能证明专项题停止边界；`e2e.py` 已增加 `PREVIOUS_MODE=web|file|user|root|integrated`，工作流改为五个独立干净靶机，并增加 Quiz/Flag/分类/标签/入口/Hint 校验。当前 E2E #49477987398 已通过 Challenge 校验，真实镜像构建中，独立阶段结果待完成。
 - [ ] `previse` — `labs/previse/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `principal` — `labs/principal/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `race` — `labs/race/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -430,15 +430,15 @@
 ### precious
 - [x] `challenges/precious/Precious.md` — Web Security 分类、PDFKit/Command Injection/CVE-2022-25765 标签、HTTP IP:8080 入口、单枚 Web Flag 和基于正常 PDF Creator 元数据的 Hint 已通过 E2E 校验；明确不包含 SSH 或 Root。最新 E2E #49476403548 已从真实 PDFKit 命令注入路径取得与本轮 Manifest 匹配的精确 Flag。
 ### previous-docs-access
-- [ ] `challenges/previous-docs-access/Docs.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/previous-docs-access/Docs.md` — Web Security 分类、Next.js/Authentication Bypass 标签、`http://previous.test/` 入口、hosts 映射和 Middleware Hint 已补；只提交 Web Flag，专项 E2E 待验收。
 ### previous-file-read
-- [ ] `challenges/previous-file-read/Download.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/previous-file-read/Download.md` — Web Security 分类、Path Traversal/File Read 标签、直接入口和下载路径 Hint 已补；从全新入口重做 Docs 前置流程，不依赖其他 Challenge，专项 E2E 待验收。
 ### previous-integrated
-- [ ] `challenges/previous-integrated/Previous.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/previous-integrated/Previous.md` — Linux Privilege Escalation 分类，四个阶段各自的 Flag Quiz/Hint 已补；明确 HTTP/80、SSH/22 和 hosts 映射，完整链独立验收待完成。
 ### previous-linux-foothold
-- [ ] `challenges/previous-linux-foothold/SSH.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/previous-linux-foothold/SSH.md` — Linux Fundamentals 分类、Credential Recovery/SSH 标签和渐进 Hint 已补；明确从公开入口重做 Docs/Download 前置步骤，再提交 User Flag，独立 E2E 待验收。
 ### previous-linux-root
-- [ ] `challenges/previous-linux-root/Terraform.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/previous-linux-root/Terraform.md` — Linux Privilege Escalation 分类、Sudo/Terraform/Symlink 标签和 Provider/HOME/source_path Hint 已补；不再假定预先取得 Jeremy 会话，从公开入口重做所有前置链，独立 Root E2E 待验收。
 ### previse-root
 - [ ] `challenges/previse-root/Previse Root.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### previse-user
