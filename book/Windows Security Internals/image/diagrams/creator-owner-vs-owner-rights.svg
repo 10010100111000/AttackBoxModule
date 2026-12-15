@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="title desc">
+<title id="title">CREATOR OWNER 与 OWNER RIGHTS 的区别</title>
+<desc id="desc">CREATOR OWNER 在对象创建和继承时替换为创建者令牌的所有者 SID；OWNER RIGHTS 在访问检查中代表当前对象所有者，用于控制所有者的隐含权限。</desc>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#526579"/></marker>
+<style>
+.h{font:700 24px "Microsoft YaHei",sans-serif;fill:#172b3a}
+.t{font:700 19px "Microsoft YaHei",sans-serif;fill:#233746}
+.s{font:15px "Microsoft YaHei",sans-serif;fill:#42596b}
+.code{font:16px Consolas,monospace;fill:#233746}
+.left{fill:#e8f0f8;stroke:#557ca5;stroke-width:2}
+.right{fill:#e5f2ec;stroke:#398267;stroke-width:2}
+.box{fill:#f4f7fa;stroke:#64798b;stroke-width:2}
+.line{stroke:#526579;stroke-width:2.5;fill:none;marker-end:url(#a)}
+</style></defs>
+<rect width="1200" height="440" rx="16" fill="#fff"/>
+<text x="600" y="38" text-anchor="middle" class="h">两个名称相似的 SID，解决的是不同问题</text>
+<path d="M30 55H1170" stroke="#dce5ed" stroke-width="1.5"/>
+<rect x="35" y="85" width="535" height="285" rx="14" class="left"/>
+<text x="302" y="120" text-anchor="middle" class="h">CREATOR OWNER</text>
+<text x="65" y="158" class="code">S-1-3-0</text>
+<text x="65" y="195" class="t">用途：继承时标识子对象创建者</text>
+<rect x="75" y="220" width="190" height="65" rx="10" class="box"/>
+<text x="170" y="247" text-anchor="middle" class="t">父目录 ACE</text>
+<text x="170" y="271" text-anchor="middle" class="s">CREATOR OWNER</text>
+<path d="M265 252H325" class="line"/>
+<rect x="330" y="220" width="205" height="65" rx="10" class="box"/>
+<text x="432" y="247" text-anchor="middle" class="t">创建子对象</text>
+<text x="432" y="271" text-anchor="middle" class="s">按创建者令牌替换</text>
+<text x="65" y="324" class="s">子对象 ACE 的 SID → 创建者 Token.Owner SID</text>
+
+<rect x="630" y="85" width="535" height="285" rx="14" class="right"/>
+<text x="897" y="120" text-anchor="middle" class="h">OWNER RIGHTS</text>
+<text x="660" y="158" class="code">S-1-3-4</text>
+<text x="660" y="195" class="t">用途：访问检查时代表当前对象所有者</text>
+<rect x="670" y="220" width="205" height="65" rx="10" class="box"/>
+<text x="772" y="247" text-anchor="middle" class="t">对象 DACL</text>
+<text x="772" y="271" text-anchor="middle" class="s">OWNER RIGHTS ACE</text>
+<path d="M875 252H935" class="line"/>
+<rect x="940" y="220" width="190" height="65" rx="10" class="box"/>
+<text x="1035" y="247" text-anchor="middle" class="t">所有者访问</text>
+<text x="1035" y="271" text-anchor="middle" class="s">控制隐含权限</text>
+<text x="660" y="324" class="s">影响默认 READ_CONTROL / WRITE_DAC 的处理</text>
+<text x="600" y="410" text-anchor="middle" class="s">CREATOR OWNER 是继承占位 SID；OWNER RIGHTS 是访问检查中代表当前所有者的特殊 SID。</text>
+</svg>
