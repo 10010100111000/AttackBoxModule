@@ -71,7 +71,7 @@
 - [x] `forgot` — 已对照 0xdf https://0xdf.gitlab.io/2023/03/04/htb-forgot.html 与独立源代码分析 https://github.com/0xh7ml/htb-wiki/blob/38e5d0d0abc6bf85a52586b4221219b0e4b4eb2b/raw/htb-forgot.md；PR #263/#354 已合并 main，Web-only Challenge 与累计 Web/User/Root Challenge 均已落地，主分支 GHCR 镜像已发布。入口域名 `forgot.trytopwn.test` 与 Host 依赖一致，两道 Challenge 均有独立初始入口及 hosts 映射说明。Web Quiz 五题依次对应 Host、后台重置链接访问行为、`/static`、Web Cache Deception、管理员内部备注 Flag；Root Challenge 三枚 Flag 顺序为 Web/User/Root。删除误导性 `Password Cracking` 标签，修正 Web Cache Deception 分类和 User Hint。原 E2E 的固定初始密码绕过了 Host Header 恢复链，已改为随机未知初始密码，并要求 Host Header callback 先重置账户，再用新密码进入同一玩家会话；同时断言固定旧密码不能登录、User Flag 精确匹配 Manifest。Full CI #286 https://github.com/10010100111000/AttackBoxModule/actions/runs/49418891325 与 Fast checks #221 https://github.com/10010100111000/AttackBoxModule/actions/runs/49418891264 全绿：三枚精确 Flag、真实 Varnish/SSH/TensorFlow 链、2.6.4 负向对照、重启持久性均通过。目标镜像 614,382,431 bytes，稳态 430.4 MiB，262 PIDs。修正 machine/web curriculum 的合并状态、E2E 证据、inventory 行及失效 research-plan 链接。审查分支改动尚未合并/发布；主分支 GHCR 仍是 PR #354 发布的旧版本。
 - [x] `funnel` — 已对照 HTB Funnel 官方页面与 OneBee 公开 Walkthrough https://onebee.blog/blog/htb/funnel/ 核对真实路径。Challenge 仍为一台 Linux Fundamentals / Network Services 练习、一个数据库 Flag，无虚构 Root 阶段。FTP 默认 Banner 恢复为真实 `220 (vsFTPd 3.0.3)`；Quiz 改为匿名 FTP 目录 `mail_backup`、PDF 默认密码、欢迎邮件中的默认账户、PostgreSQL、127.0.0.1、SSH Local Port Forwarding、`secrets` 数据库与 Flag。E2E 不再硬编码 Christine：从真实邮件解析五个候选账户，逐一使用 PDF 密码尝试 SSH，只有 Christine 成功；同时断言 Christine 无法执行本地 psql、PostgreSQL 仅监听回环、攻击者不能直连 5432，最终通过 SSH 本地转发取得与 Manifest 一致的 Flag。Full E2E #49420946509 通过；镜像 149,818,708 bytes，内存 48.04 MiB，10 PIDs。修复 README 失效 review.md 链接与从仓库根目录构建命令。运行时基于 Debian Bookworm / PostgreSQL 15，与原 HTB Ubuntu 20.04 环境有明确重建差异，已记录；没有宣称字节级复刻。
 - [~] `gavel` — `labs/gavel/Dockerfile`；已确认真实 PHP/PDO、Runkit 与 Unix-socket 管理服务的 Lab 实现及四枚版本化 Flag 种子，但当前 machine-research 仍标记 `in_progress` 且 `existing_lab_id` 为空；尚无可确认的独立玩家 Challenge 映射，也没有完整利用链 E2E。现有证据仅覆盖启动、业务与 Flag 初始化 Smoke，不能据此判定四枚 Flag 可按真实玩家路径取得。保留部分完成，阻断发布验收；需要补齐 Challenge/Quiz 与四阶段独立玩家 E2E 后再解除。
-- [ ] `goodgames` — `labs/goodgames/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [x] `goodgames` — 已对照 0xdf 原始 Walkthrough https://0xdf.gitlab.io/2022/02/23/htb-goodgames.html。真实 Flask/SQLite SQLi、管理员 MD5 恢复、内部管理站点、存储型 Jinja2 SSTI 与 Web Flag 路径均核对；正常注册/登录/注销、联系表单也有业务测试。发现并修复关键教学偏差：原 E2E 通过预设 Host 字典猜内部站点，但原题实际通过管理员页面中的链接发现。现在管理员账户页面仅在 SQLi 恢复 admin 身份时显示内部管理入口；E2E 从该页面解析链接，不再猜测 Host。普通用户不会看到该入口。SSTI 执行身份为非 root `augustus`，只提交 Web Flag；原 HTB 容器逃逸 / Host Root 阶段按平台规则明确取消。Full independent E2E #53 https://github.com/10010100111000/AttackBoxModule/actions/runs/49436423870 通过：构建、静态语法、正常业务、SQLi、Hash 恢复、管理员链接发现、内部登录、Jinja2 求值、命令身份及精确 Flag 全部通过。镜像 56,798,584 bytes。
 - [ ] `guardian` — `labs/guardian/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `hacknet` — `labs/hacknet/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `health` — `labs/health/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -320,7 +320,7 @@
 ### gavel-user
 - [ ] `challenges/gavel-user/Gavel-User.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### goodgames
-- [ ] `challenges/goodgames/GoodGames.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/goodgames/GoodGames.md` — 8 道知识 Quiz + 1 枚 Web Flag；答案与真实登录路径、SQLi 输入字段、UNION、admin 账户、MD5 摘要、离线口令、管理员页中暴露的内部主机名、SSTI 命令身份一致。修正内部主机名题目的 Hint：从管理员账户页面查看管理入口，不先猜 Host。正文明确只到 Web 服务账户 Flag，端口 5000，无 hosts 映射要求；若使用浏览器访问内部管理页，再按题目发现的主机名映射或设置 Host。Password Cracking / Credential Reuse 标签与真实路径一致。原 Root / Docker Escape 不作为本 Lab 目标。
 ### guardian
 - [ ] `challenges/guardian/Guardian University.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### hacknet-social
@@ -693,6 +693,19 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - 工程修订：`source-lock.json` 原先称 CI 不应包含 full-chain attacker worker，与实际 `.github/workflows/environment-e2e.yml` 矛盾；现已改为记录当前网络型 E2E 验收要求。没有改变靶机漏洞链。
 - 限制：README 对 Laravel/UniSharp 的精确上游 patch 版本仍保留“未完全确认”的说明；此 Lab 是真实组件与漏洞路径的独立重建，不宣称逐字节复刻原 HTB 镜像。
 - 判定：两份 Challenge 的入口、阶段定位、Quiz、Hint 和真实利用路径一致；完整 E2E 有效，PASS。
+
+## GoodGames 审查记录（2026-12-15）
+
+- Lab / Challenge：`goodgames`；Web Security，单一 Web Flag；不制作 User/Root 累积题，不引入 Docker 逃逸。
+- 公开依据：0xdf https://0xdf.gitlab.io/2022/02/23/htb-goodgames.html；其他公开 Walkthrough 交叉确认主站登录 SQLi、admin MD5、密码复用、内部管理站点、Jinja2 SSTI 的路径。
+- 玩家链：公开 Game Warrior 门户 → `POST /login` 的 `email` SQLi → 识别 admin 并取得 MD5 → 离线恢复 `superadministrator` → 从管理员账户页面的管理入口链接发现 `internal-administration.goodgames.trytopwn.test` → 内部管理登录 → 修改用户名字段 → 存储型 Jinja2 SSTI → 命令以 `augustus` 身份执行 → 读取 `/home/augustus/user.txt` Web Flag。
+- 发现并修复的路径偏差：旧 E2E 的 `discover_admin_host()` 预设 `internal-administration` 候选标签并逐个发送 Host 请求。公开 Walkthrough 的玩家实际是登录主站 admin 后，在账户/管理页面发现内部站点链接。当前 `main-account.html` 只对 `username == admin` 显示管理入口；普通会员 E2E 明确断言不出现该链接。独立攻击端先用 SQLi 取得 admin 会话，从其账户页面解析链接，再访问该主机，不再使用 Host 字典猜测。
+- Quiz / Hint：8 道 Question + 1 枚 Flag。覆盖登录路径、email 参数、UNION、admin 用户名、完整 MD5、恢复的弱口令、管理员页链接中的内部主机名、SSTI 命令执行身份；Flag 题提交唯一 Web Flag。内部主机名题目 Hint 已修正为查看管理员账户页及 HTML 源码，不再误导学员先做 Host 枚举。题面明确 HTTP/5000、公开入口直接 IP 可达；内部管理站点发现后再按需映射 hosts / 设置 Host。
+- 正常业务：真实 SQLite 会员注册、重复邮箱拒绝、登录、登出、会话和账户页；联系表单持久化及 receipt 读取；文章评论和社区/导航静态交互回归。
+- 平台边界：原 HTB GoodGames 的 SSTI 得到 root-in-container，后续依赖挂载主机目录和 Docker 逃逸到 Host Root。TryToPwn 不实现容器逃逸；当前重建将 Web 进程降为非 root `augustus`，Web Flag 由该账户读取，不声称复刻原题 Root 阶段。README 已明确该差异。
+- CI：Full independent attacker E2E #53 https://github.com/10010100111000/AttackBoxModule/actions/runs/49436423870 全绿；Flag Manifest / seed / Quiz generator、Python 静态语法、Docker build、内部网络启动、正常业务、SQLi、管理员链接发现、弱口令恢复、内部登录、存储 SSTI、执行身份与精确 Web Flag 全部通过。目标镜像 56,798,584 bytes。
+- Catalog：`web-curriculum.json` 的 E2E commit/evidence 已更新到当前审查分支结果；`machine-research.json` 维持 existing_lab，不增加新机器。
+- 判定：GoodGames Web-only 路径、Quiz、Hint、发现线索和真实独立攻击 E2E 一致，PASS。审查分支未创建 PR、未合并 main；不包含 Worker 部署或生产发布。
 
 ## Funnel 审查记录（2026-12-15）
 
