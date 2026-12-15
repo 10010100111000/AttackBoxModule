@@ -9,8 +9,17 @@ BASE = os.environ.get("RACE_BASE_URL", "http://127.0.0.1:18081/racers").rstrip("
 TOKEN = os.environ.get("RACE_RESET_TOKEN", "")
 PASSWORD = os.environ["RACE_UI_TEST_SECRET"]
 SLUG = "race-ci-admin-ui"
+TWIG_SLUG = "race-ci-twig-ui"
 CREATED = "Created through the real Grav Admin page editor."
 EDITED = "Edited and saved through the real Grav Admin page editor."
+TWIG_CONTENT = """---
+title: Race CI Twig UI
+process:
+  twig: true
+---
+
+Twig rendering check: {{ 7 * 7 }}
+"""
 
 
 def set_editor_value(page, value):
@@ -273,8 +282,39 @@ def main():
                 print("DEBUG public contains created content: " + str(CREATED in public_html), file=sys.stderr)
                 print("DEBUG edited public HTML tail: " + public_html[-5000:], file=sys.stderr)
                 raise AssertionError("edited content did not replace original content")
+            # Create a harmless Twig-enabled page through the same native Admin workflow.
+            page.goto(f"{BASE}/admin/pages", wait_until="domcontentloaded")
+            page.locator(".button-group button.dropdown-toggle").first.click()
+            page.locator('a[data-remodal-target="modal"]').filter(has_text="Add Page").click()
+            modal = page.locator('[data-remodal-id="modal"]')
+            modal.wait_for(state="visible", timeout=10000)
+            modal.locator('input[name="data[title]"]').fill("Race CI Twig UI")
+            modal.locator('input[name="data[folder]"]').fill(TWIG_SLUG)
+            parent = modal.locator('input[type="hidden"][name="data[route]"]')
+            assert parent.count() == 1, "Native Grav parent-route field missing for Twig page"
+            parent.evaluate(
+                """el => {
+                    el.value = "/";
+                    el.dispatchEvent(new Event("input", {bubbles: true}));
+                    el.dispatchEvent(new Event("change", {bubbles: true}));
+                }"""
+            )
+            modal.locator("button.success").click()
+            page.wait_for_url(
+                re.compile(rf"/racers/admin/pages/{TWIG_SLUG}(?:[/?#]|$)"),
+                timeout=20000,
+            )
+            set_editor_value(page, TWIG_CONTENT)
+            save_page(page, TWIG_CONTENT)
+            twig_status, twig_html = fetch_public_page(
+                playwright, f"{BASE}/{TWIG_SLUG}?__ttp_ci=twig-ui"
+            )
+            assert twig_status == 200, f"Admin-created Twig page returned HTTP {twig_status}"
+            assert "Twig rendering check: 49" in twig_html, "Admin-created Twig page did not render its expression"
+            print("PASS: Patrick created and saved a Twig-enabled page through the real Grav Admin UI")
+
             assert not errors, f"browser JavaScript errors: {errors}"
-            print("PASS: native password reset, Patrick Admin login, page create/edit, CodeMirror save and public rendering")
+            print("PASS: native password reset, Patrick Admin login, page CRUD and public Twig rendering")
         except Exception:
             try:
                 page.screenshot(path="/tmp/race-admin-ui-failure.png", full_page=True)
