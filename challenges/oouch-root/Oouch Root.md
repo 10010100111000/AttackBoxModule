@@ -16,7 +16,7 @@ Oouch 将 Web 应用、SSH 服务和系统管理组件部署在同一目标环�
 
 **Web 入口：** http://<靶机IP>:5000/
 
-本题不依赖其他 Challenge 的完成记录或预先取得的 SSH 会话。需要从公开入口重新完成必要的 Web 身份关联、授权和 SSH 凭据获取流程，再独立调查本地权限边界。最终目标是取得目标容器内的 root 权限并提交 Root Flag。
+本题不依赖其他 Challenge 的完成记录或预先取得的 SSH 会话。需要从公开入口重新完成必要的 Web 身份关联、授权和 SSH 凭据获取流程，再独立调查本地权限边界。最终目标是取得目标容器内的 root 权限并提交 Root Flag；本题不涉及 Worker 宿主机提权。
 
 ~~~quiz
 title: 确认内部 SSH 服务端口
@@ -55,7 +55,7 @@ hint: |
 title: 获取 Root Flag
 kind: flag
 prompt: |
-  取得目标系统 root 权限后，提交 /root/root.txt 中的完整 Root Flag。
+  取得目标容器内 root 权限后，提交 /root/root.txt 中的完整 Root Flag。
 answer: "TTP{6f8a0c2e4b7d9f13}"
 match: trim
 hint: |
