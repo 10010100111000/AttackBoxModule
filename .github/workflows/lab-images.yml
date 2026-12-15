@@ -421,6 +421,7 @@ jobs:
             echo "PASS: Race login, backup/reset token leak, Twig RCE, SSH, FIFO/TOCTOU root and runtime checks"
           fi
           if [ "$LAB_SLUG" = "shocker" ]; then
+            python3 scripts/generate_shocker_release.py --version 0.1.0 --check
             docker build --pull --progress=plain -t ttp-shocker-attacker:e2e -f labs/shocker/tests/Dockerfile.attacker labs/shocker/tests
             user_flag="$(tr -d '\r\n' < labs/shocker/flags/user.txt)"
             root_flag="$(tr -d '\r\n' < labs/shocker/flags/root.txt)"
