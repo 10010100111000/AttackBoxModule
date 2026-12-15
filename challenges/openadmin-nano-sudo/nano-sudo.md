@@ -1,17 +1,30 @@
 ---
-summary: "普通用户能够维护部分受保护的系统资料，这项授权的实际范围有多大？"
+category: Linux Privilege Escalation
+tags:
+  - SSH
+  - Sudo
+  - Nano
+  - GTFOBins
+summary: 主机维护账户获准以管理员身份运行文本编辑器。检查这项授权是否真正限制了编辑器的执行能力。
 level: easy
 lab: openadmin
 ---
 
-本题接续 OpenAdmin 的主机普通用户阶段。该账户可以参与部分系统维护，请核对它获准执行的操作与实际能力，完成系统管理员阶段的验证。
+# Restricted Editor
+
+OpenAdmin 主机上的维护账户可以执行一项免密系统维护操作。请从公开服务开始，独立调查应用、账户和本地权限配置，确认该授权是否会突破普通用户与系统管理员之间的权限边界。
+
+**访问入口：** http://<靶机IP>/ona/
+
+本题不依赖其他 Challenge 的完成记录或预先取得的 Joanna 会话。请从公开入口重新完成必要的 Web 利用、凭据恢复和 SSH 身份切换，再验证系统管理员权限边界。Root 目标是靶机容器内 root。
 
 ~~~quiz
 title: 获取系统管理员的 Flag
 kind: flag
 prompt: |
-  提交系统最高权限阶段对应的完整 Flag。
+  从公开入口独立完成必要的前置路径，利用系统维护授权取得 root 权限并提交 Root Flag。
 answer: "TTP{5yrchfoclauxso4m}"
 match: trim
-hint: 了解被授权程序的完整用途与交互方式。
+hint: |
+  进入 Joanna 账户后，检查 sudo -l 的完整授权命令。不要只看被允许打开的文件，还要了解 nano 本身支持哪些交互功能，以及 sudo 运行时这些功能继承的身份。
 ~~~
