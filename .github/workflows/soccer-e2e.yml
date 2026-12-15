@@ -46,12 +46,17 @@ jobs:
           if [ "$EVENT_NAME" = push ] && [ "$BRANCH_NAME" = audit/main-labs-challenge-20261214 ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -f labs/soccer/app/package-lock.json
-            git status --short
-            if ! git diff --cached --quiet; then
-              git commit -m "chore(soccer): lock npm dependency tree"
-              git push origin "HEAD:$BRANCH_NAME"
+            echo "Workspace: $GITHUB_WORKSPACE"
+            ls -l "$GITHUB_WORKSPACE/labs/soccer/app/package-lock.json"
+            git -C "$GITHUB_WORKSPACE" add -f -- labs/soccer/app/package-lock.json
+            git -C "$GITHUB_WORKSPACE" status --short
+            git -C "$GITHUB_WORKSPACE" ls-files --error-unmatch labs/soccer/app/package-lock.json
+            if git -C "$GITHUB_WORKSPACE" diff --cached --quiet; then
+              echo "ERROR: generated package-lock.json is not staged"
+              exit 1
             fi
+            git -C "$GITHUB_WORKSPACE" commit -m "chore(soccer): lock npm dependency tree"
+            git -C "$GITHUB_WORKSPACE" push origin "HEAD:$BRANCH_NAME"
           fi
           echo "PASS: package-lock.json generated and npm ci verified with Node 20"
 
