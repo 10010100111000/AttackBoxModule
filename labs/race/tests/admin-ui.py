@@ -300,22 +300,19 @@ def main():
             advanced_tab = page.locator(".form-tabs .tabs-nav a").filter(has_text="Advanced")
             if advanced_tab.count() == 1:
                 advanced_tab.click()
-            twig_checkbox = page.locator('input[name^="data[header][process]"][value="twig"]')
+            twig_checkbox = page.get_by_label("Twig", exact=True)
             assert twig_checkbox.count() == 1, "Grav Admin Process/Twig checkbox is missing"
             twig_checkbox.check()
             assert twig_checkbox.is_checked(), "Grav Admin Twig option could not be selected"
             set_editor_value(page, TWIG_CONTENT)
             save_page(page, TWIG_CONTENT)
-            twig_checkbox = page.locator('input[name^="data[header][process]"][value="twig"]')
-            if not twig_checkbox.is_checked():
-                print(
-                    "DEBUG Process checkboxes: "
-                    + repr(page.locator('input[name^="data[header][process]"]').evaluate_all(
-                        "(items) => items.map(el => ({name: el.name, value: el.value, checked: el.checked, html: el.outerHTML}))"
-                    )),
-                    file=sys.stderr,
-                )
-                raise AssertionError("Grav Admin did not persist the Twig processing option")
+            advanced_tab = page.locator(".form-tabs .tabs-nav a").filter(has_text="Advanced")
+            if advanced_tab.count() == 1:
+                advanced_tab.click()
+            twig_checkbox = page.get_by_label("Twig", exact=True)
+            assert twig_checkbox.count() == 1 and twig_checkbox.is_checked(), (
+                "Grav Admin did not persist the Twig processing option"
+            )
             twig_status, twig_html = fetch_public_page(
                 playwright, f"{BASE}/{TWIG_SLUG}?__ttp_ci=twig-ui"
             )
