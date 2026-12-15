@@ -32,9 +32,9 @@
     },
     {
       "name": "MongoDB Server",
-      "version": "8.0 repository, patch version floats",
-      "status": "not_reproducibly_pinned",
-      "evidence": "Dockerfile downloads mongodb-org-server from the MongoDB 8.0 Debian Bookworm repository without specifying a package version. Must pin an exact package version and record its checksum before release acceptance."
+      "version": "8.0.40",
+      "status": "exact_package_version_pinned_checksum_not_pinned",
+      "evidence": "Dockerfile downloads mongodb-org-server=8.0.40 from the official MongoDB Debian Bookworm 8.0 repository and verifies the Debian package Version field before extracting mongod. The package checksum is not yet recorded."
     },
     {
       "name": "libxmljs2",
