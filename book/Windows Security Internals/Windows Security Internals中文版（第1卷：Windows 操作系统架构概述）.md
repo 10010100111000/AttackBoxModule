@@ -3227,7 +3227,11 @@ Winlogon 负责协调交互式会话的登录过程，并主要通过 LogonUI �
 
 **Windows更新**    保持操作系统完全更新对Windows系统的安全至关重要。当Microsoft发布新的安全修复程序时，应尽快安装。为避免要求用户检查更新，此服务在后台运行，定期唤醒以检查互联网上的新补丁。
 
-**应用程序信息**    此服务提供在同一桌面上在管理员和非管理员用户之间切换的机制。此功能通常称为*用户账户控制（UAC）*。您可以使用shell API中的runas动词启动管理员进程。我们将在下一章中介绍UAC在底层的工作原理。
+**应用程序信息（Application Information，Appinfo）**    此服务参与 UAC 的进程提升流程，帮助启动需要更高权限或用户权利的应用程序。当程序请求的执行级别高于当前令牌所允许的级别时，普通的进程创建可能返回 `ERROR_ELEVATION_REQUIRED`；Shell 的提升流程随后会请求 Appinfo 协助创建提升后的进程，并根据 UAC 策略要求用户同意或输入管理员凭据。新进程使用相应的提升令牌运行。
+
+Appinfo 并不是在当前桌面上把用户“切换成管理员”，也不等于注销后改用另一个账户登录。对于启用了 Admin Approval Mode 的管理员账户，UAC 通常会为同一用户提供受限令牌和完整管理员令牌；对于标准用户，则可能需要提供另一个管理员账户的凭据。第 4 章将进一步解释令牌与 UAC 的关系。
+
+扩展阅读：[How User Account Control works](https://learn.microsoft.com/en-us/windows/security/identity-protection/user-account-control/how-user-account-control-works)、[UAC Architecture](https://learn.microsoft.com/en-us/windows-server/security/user-account-control/how-user-account-control-works)。
 
 我们可以使用各种工具查询由SCM控制的所有服务的状态。PowerShell内置了`Get-Service`命令；然而，本书使用的PowerShell模块提供了一个更全面的命令`Get-Win32Service`，该命令能够检查服务的配置安全性以及默认命令未公开的其他属性。代码清单 3-24展示了如何查询所有当前服务。
 
