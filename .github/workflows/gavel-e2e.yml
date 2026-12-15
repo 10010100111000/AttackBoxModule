@@ -99,14 +99,37 @@ jobs:
           for path,answers in zip(paths,expected):
               text=(root/path).read_text()
               assert re.search(r"(?m)^lab: gavel$",text), path
-              blocks=re.findall(r"(?ms)^\`\`\`quiz[ \\t]*\\n(.*?)^\`\`\`[ \\t]*$",text)
+              lines=text.splitlines()
+              quiz_blocks=[]
+              in_quiz=False
+              current=[]
+              fence=chr(96)*3
+              for line in lines:
+                  if line.strip()==fence+"quiz" and not in_quiz:
+                      in_quiz=True
+                      current=[]
+                      continue
+                  if line.strip()==fence and in_quiz:
+                      quiz_blocks.append("\n".join(current))
+                      in_quiz=False
+                      continue
+                  if in_quiz:
+                      current.append(line)
+              assert not in_quiz, f"{path}: unclosed Quiz block"
               flag_answers=[]
               question_count=0
-              for block in blocks:
-                  kind=re.search(r"(?m)^kind: (question|flag)$",block)
+              for quiz in quiz_blocks:
+                  kind=re.search(r"(?m)^kind: (question|flag)$",quiz)
                   assert kind, f"{path}: Quiz kind missing"
-                  answers_in_block=re.findall(r'(?m)^answer: "([^"]+)"          with open(os.environ["GITHUB_OUTPUT"],"a") as out:
-              for name,value in flags.items(): out.write(f"{name}={value}\n")
+                  answers_in_block=re.findall(r'(?m)^answer: "([^"]+)"$',quiz)
+                  assert len(answers_in_block)==1, f"{path}: Quiz answer missing"
+                  if kind.group(1)=="flag":
+                      flag_answers.extend(answers_in_block)
+                  else:
+                      question_count+=1
+                      assert re.search(r"(?m)^hint:",quiz), f"{path}: Question Hint missing"
+              assert flag_answers == answers, f"{path}: Flag answer order mismatch"
+              assert question_count >= 2, f"{path}: insufficient player-guidance Questions"
           print("Manifest = four image seeds = all cumulative Challenge answers: PASS")
           PY
       - name: Verify curriculum and generated coverage
