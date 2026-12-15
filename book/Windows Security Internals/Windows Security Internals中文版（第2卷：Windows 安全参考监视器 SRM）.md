@@ -4865,7 +4865,7 @@ function Get-DiscretionaryAccess {
   ❶ if (!(Test-NtSecurityDescriptor $sd -DaclPresent)
 -or (Test-NtSecurityDescriptor $sd -DaclNull)) {
         if ($token.AppContainer) {
-            # No DACL ACE can explicitly authorize the package/capability SID.
+            # NULL DACL 不包含 ACE，无法明确授权包 SID 或能力 SID。
             $Context.RemainingAccess = $Context.DesiredAccess
         } else {
             $Context.RemainingAccess = Get-NtAccessMask 0
