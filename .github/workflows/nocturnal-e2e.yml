@@ -28,12 +28,11 @@ permissions:
   contents: read
 
 concurrency:
-  group: nocturnal-single-target-e2e
+  group: nocturnal-single-target-e2e-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   nocturnal-e2e:
-    if: github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
