@@ -138,13 +138,14 @@ Windows ACE 头部的 `AceFlags` 包含多个继承控制位。理解 AD 委派�
 
 | 标志 | 常见缩写 | 含义 |
 | --- | --- | --- |
-| Container Inherit | `CI` | 可传播到子容器，例如子 OU。 |
-| Object Inherit | `OI` | 可传播到叶对象，例如用户或计算机对象。 |
-| Inherit Only | `IO` | ACE 不作用于当前对象，只用于符合条件的后代对象。 |
-| No Propagate Inherit | `NP` | 继承到下一层后不再继续向更深层传播。 |
-| Inherited | `ID` | 标记该 ACE 是从父对象继承而来，而不是直接配置在当前对象上。 |
+| AD DS 继承标志 | 数值 | 含义 |
+| --- | ---: | --- |
+| `ADS_ACEFLAG_INHERIT_ACE` | `0x02` | 允许 ACE 沿目录树向子对象传播。 |
+| `ADS_ACEFLAG_NO_PROPAGATE_INHERIT_ACE` | `0x04` | 只传播到下一层；继承后的 ACE 不再继续向更深层传播。 |
+| `ADS_ACEFLAG_INHERIT_ONLY_ACE` | `0x08` | ACE 不作用于当前对象，只在符合条件的后代对象上生效。 |
+| `ADS_ACEFLAG_INHERITED_ACE` | `0x10` | 标记 ACE 是继承而来；该标志由系统在传播时设置。 |
 
-这些标志可以组合使用。例如，在 Sales OU 上配置一条 `CI|IO` ACE，意味着这条 ACE 不作用于 Sales OU 自身，但可以继续传播给符合条件的子容器；若同时通过 `InheritedObjectType` 限定为 `user` 类，则只有符合该对象类条件的后代对象才会接收它。若要让权限作用于用户叶对象，还需要确保 ACE 的继承范围包含叶对象，而不能只配置面向容器的传播方式。
+注意：这里列出的是 Active Directory 使用的 `ADS_ACEFLAG_ENUM`。不要把文件系统 ACL 中常见的 `OBJECT_INHERIT_ACE`（OI）和 `CONTAINER_INHERIT_ACE`（CI）直接套用为 AD DS 管理界面中的两种独立继承范围。AD DS 的目录对象继承使用其目录服务 ACE 规则，并结合 `InheritedObjectType` 判断哪些对象类可以继承该 ACE。
 
 ![AD OU 权限继承范围示意图](./image/diagrams/ad-ace-inheritance-scope.svg)
 
