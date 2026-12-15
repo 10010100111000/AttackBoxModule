@@ -90,7 +90,7 @@
 - [x] `overgraph` — 已核对本地真实实现、公开依赖及四段玩家路径：OTP/NoSQLi 注册→GraphQL/IDOR 与管理员浏览器授权→HLS 媒体文件读取→SSH→内部报表服务内存破坏→容器 root。该 Lab 是 TryToPwn 教学重建，管理员控制台和业务工作流为扩展，不能将其误称为原始公开机器镜像。四道 Challenge 已补中文正文、分类标签、三主机 hosts 映射、独立公开入口及逐 Flag Hint；`player_e2e.py` 增加 `--through account|admin_console|user|root`，工作流改为独立 UI 实例 + 四个干净靶机分别执行。审查分支 #338（Run 49468063373）全绿：版本/Flag/Challenge/Hint/入口检查通过；桌面 UI 25 项检查通过；Account、Operations Review、Media Processing、System Integrity 四道 Challenge 分别在四个全新目标实例完成各自 Flag 阶段；SSH 用户与 Root 路径、动态管理员会话、四枚 Flag 一致性、实例间管理员凭据/SSH Host Key 隔离及重启持久性全部通过。镜像 436,717,258 bytes，稳定内存约 412.9–414 MiB/3 GiB，196–199 PIDs。
 - [x] `pebbles` — 已对照 0xdf、Exploit-DB 41239 和真实实现核对。Ubuntu 16.04/Xenial，ZoneMinder 1.29.0+dfsg-1ubuntu2（Docker build 精确版本断言）、PHP 7.0、MySQL 5.7、Apache、Tomcat 9.0.30（上游 SHA-512 校验）、vsftpd/OpenSSH。HTTP/3305 Apache 默认页为直接入口，无需 hosts；80/8080 为其他公开 Web 服务，MySQL/Tomcat 内部监听仅 loopback。真实链为 ZoneMinder SQLi→PHP www-data→真实 MySQL 5.7 UDF→目标容器 root。新增 `source-lock.json` 记录真实组件和未固定的 Xenial apt 包版本；Challenge 已补 HTTP IP:3305 入口和逐步 Hint。审查分支 #22（Run 49469148473）完整通过：Manifest/Challenge Flag 一致性、真实镜像构建、五个公开服务发现、隐藏 ZoneMinder 入口、SQLi→www-data、真实 UDF 加载及精确 Root Flag 回传全部通过。
 - [~] `perfection` — 已对照 0xdf HTB Perfection Beyond Root 源码、真实 Sinatra/ERB 实现与公开题解核对。Ubuntu 22.04/Ruby 3.0/Sinatra/WEBrick/Nginx，HTTP/80、SSH/22；无需 hosts。真实链为 `/weighted-grade-calc` 的类别字段换行绕过行锚定正则→动态 ERB `result(binding)`→Susan User Flag；Linux 阶段从同一公开入口重做 SSTI，读取邮件策略和 SQLite SHA-256→Hashcat mask→SSH Susan→sudo→Root Flag。两个 Challenge 的正文、分类、标签、Flag 映射与 Hint 已核对；`source-lock.json` 披露 Susan 哈希使用较短但符合策略的 CI fixture，其他四个用户记录保留公开哈希。发现原验收只在单个实例跑完整链，不能证明 Weighted Grades 可在 User Flag 后独立结束；已改 `test_attack_chain.py` 增加 `web|linux` 模式，workflow 改为独立 Chromium UI 实例 + 两个全新靶机，Web 模式在 User Flag 后停止，Linux 模式重新跑完整链。历史 main CI #47167560639 仅证明原单实例完整链；当前审查分支独立模式 E2E 尚未运行。
-- [ ] `photobomb` — `labs/photobomb/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [~] `photobomb` — 已对照 0xdf、SecOpsBear、TomerSitton 和原始 12 张照片表单证据核对。真实 Sinatra 2.0.8.1/Ruby 2.7.8/ImageMagick/Nginx/SSH/sudo；HTTP/80、SSH/22，无需 hosts。真实链为首页 JavaScript 暴露 Basic Auth→`/printer` 图片转换→`filetype` 前缀正则绕过→shell `system()` 以 wizard 执行→sudo `SETENV`→`/opt/cleanup.sh` 未限定 PATH 的 `find`→容器 UID 0。已把三道 Challenge 全部改成独立 HTTP/80 起步，补齐分类、标签、实际入口和可执行路径的 Hint；Maintenance Path 不再要求预先持有 wizard 会话，而是从公开入口重做 Web foothold。E2E `attack_path.py` 增加 `integrated|web|root`，workflow 增加独立 Chromium UI 实例和三个全新目标实例；Web 模式在 User Flag 后停止，Root 模式重做前置链。新增 `source-lock.json` 披露原图替代资源、Picsum 下载校验与包版本未固定等差异。当前审查分支没有生成 Photobomb workflow run；历史 #46189363495 只证明旧单实例完整链，不能替代三道 Challenge 独立验收。
 - [ ] `pollution` — `labs/pollution/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `precious` — `labs/precious/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `previous` — `labs/previous/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -416,11 +416,11 @@
 ### perfection-web
 - [~] `challenges/perfection-web/Weighted Grades.md` — Web Security 分类、SSTI 标签、HTTP IP:80 入口和单枚 User Flag 映射已核对；Hint 引导观察类别字段如何进入二次 ERB 模板。独立 Web E2E 已改为在 User Flag 后停止，待本轮验收。
 ### photobomb
-- [ ] `challenges/photobomb/Photobomb.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/photobomb/Photobomb.md` — 已补 Linux Privilege Escalation 分类、ImageMagick/Command Injection/Sudo/PATH 标签、HTTP IP:80 入口和两枚 Flag 的实质性 Hint；与原始打印、维护链对应。最新 integrated 独立实例 E2E 待运行。
 ### photobomb-image-conversion
-- [ ] `challenges/photobomb-image-conversion/image-conversion.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/photobomb-image-conversion/image-conversion.md` — 已补 Web Security 分类、ImageMagick/Command Injection 标签、HTTP IP:80 入口；Hint 指向 JS 凭据、Basic Auth、`filetype` 校验和命令拼接；目标只提交 User Flag，独立 E2E 待运行。
 ### photobomb-path-hijack
-- [ ] `challenges/photobomb-path-hijack/path-hijack.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/photobomb-path-hijack/path-hijack.md` — 已补 Linux Privilege Escalation 分类、Sudo/PATH Hijacking 标签和 HTTP IP:80 入口；明确从公开入口重做 Web foothold，不依赖 Image Conversion 的会话或权限；Hint 引导检查 sudo、cleanup 脚本、PATH 与 SETENV；独立 Root E2E 待运行。
 ### pollution
 - [ ] `challenges/pollution/集成平台事故复盘.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### pollution-user
