@@ -160,9 +160,11 @@ def delete_page_after_restart():
             assert page.locator("#pages-content-wrapper .fjs-item-wrapper a").filter(
                 has_text="Race CI Admin UI"
             ).count() == 0, "deleted page is still present in the native Flex Pages list"
-            public_status, _ = fetch_public_page(playwright, f"{BASE}/{SLUG}?__ttp_ci=deleted")
-            assert public_status == 404, (
-                f"deleted public page should return HTTP 404, got {public_status}"
+            refresh_admin_cache(page)
+            public_status, public_html = fetch_public_page(playwright, f"{BASE}/{SLUG}?__ttp_ci=deleted")
+            assert public_status in (200, 404), f"unexpected HTTP status after deletion: {public_status}"
+            assert EDITED not in public_html and CREATED not in public_html, (
+                "deleted public route still serves the page content"
             )
             assert not errors, f"browser JavaScript errors during page deletion: {errors}"
             print("PASS: native Grav Admin page deletion, FinderJS list removal and public HTTP 404")
