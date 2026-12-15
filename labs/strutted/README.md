@@ -105,4 +105,5 @@ The main publication workflow successfully built and pushed both tags. Its separ
 - The custom Strutted application is independently implemented from public behavior and evidence; it is not claimed to be the original HTB source.
 - The app keeps the observed home, How, About, upload, share and downloadable project-bundle workflows. The original clipboard behavior is improved for non-secure HTTP contexts.
 - The Root stage depends on the normal Docker `NET_RAW` capability for packet capture; no privileged mode is required.
-- A single uninterrupted Web RCE → credential discovery → SSH → Root player session remains an optional additional E2E check; the Web, SSH and tcpdump helper stages have independent passing CI evidence. Worker deployment is outside this Lab's scope.
+- Jammy runtime packages are resolved from Ubuntu archive snapshot `20261214T160000Z`. This freezes the package set immediately before the `nginx 1.18.0-6ubuntu14.25` security publication, preserving the pinned `.24` nginx package and matching nginx-core dependency while retaining the intended Tomcat/OpenSSH/tcpdump versions.
+- The current audit-branch acceptance treats the uninterrupted Web RCE → credential discovery → SSH → Root session and post-restart recovery as required gates, not optional checks. Worker deployment is outside this Lab's scope.
