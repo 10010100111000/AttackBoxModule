@@ -1,0 +1,86 @@
+{
+  "lab": "nodeblog",
+  "reference": "https://www.hackthebox.com/machines/nodeblog",
+  "difficulty": "Medium",
+  "primary_writeup": "https://0xdf.gitlab.io/2022/01/10/htb-nodeblog.html",
+  "secondary_writeups": [
+    "https://7rocky.github.io/en/htb/nodeblog/",
+    "https://haxez.org/nodeblog/"
+  ],
+  "advisories": [
+    "https://github.com/advisories/GHSA-q4v7-4rhw-9hqm"
+  ],
+  "status": "reconstructed Web-only path; independent Challenge E2E pending",
+  "components": [
+    {
+      "name": "Node.js",
+      "version": "20.x Debian Bookworm image tag",
+      "status": "base_image_tag_not_digest_pinned",
+      "evidence": "Dockerfile uses node:20-bookworm-slim."
+    },
+    {
+      "name": "Express",
+      "version": "4.21.2",
+      "status": "exact_dependency_pin",
+      "evidence": "package.json."
+    },
+    {
+      "name": "Mongoose",
+      "version": "8.9.5",
+      "status": "exact_dependency_pin",
+      "evidence": "package.json; native MongoDB query execution."
+    },
+    {
+      "name": "MongoDB Server",
+      "version": "8.0 repository, patch version floats",
+      "status": "not_reproducibly_pinned",
+      "evidence": "Dockerfile downloads mongodb-org-server from the MongoDB 8.0 Debian Bookworm repository without specifying a package version. Must pin an exact package version and record its checksum before release acceptance."
+    },
+    {
+      "name": "libxmljs2",
+      "version": "0.37.0",
+      "status": "exact_dependency_pin",
+      "vulnerability": "XXE through libxml2 entity expansion",
+      "evidence": "package.json and routes/articles.js parseXmlString with noent:true."
+    },
+    {
+      "name": "node-serialize",
+      "version": "0.0.4",
+      "status": "exact_vulnerable_dependency_pin",
+      "vulnerability": "CVE-2017-5941 / GHSA-q4v7-4rhw-9hqm",
+      "evidence": "package.json and server.js call unserialize on the client-controlled auth cookie before signature verification."
+    }
+  ],
+  "attack_path": [
+    {
+      "stage": "nosql_authentication_bypass",
+      "identity": "unauthenticated",
+      "mechanism": "Send JSON with a nested MongoDB operator in the password field; the login route passes the object into a real Mongoose query without enforcing string type.",
+      "flag": "Private MongoDB Staff Notes article",
+      "status": "implemented; independent clean-instance E2E pending"
+    },
+    {
+      "stage": "xml_external_entity",
+      "identity": "authenticated author",
+      "mechanism": "Upload a post XML document; libxmljs2/libxml2 is configured with noent:true and expands an external entity referencing a local file.",
+      "flag": "/opt/blog/challenge-data/xxe-flag.txt",
+      "status": "implemented; independent clean-instance E2E pending"
+    },
+    {
+      "stage": "insecure_deserialization",
+      "identity": "nodeblog service account",
+      "mechanism": "The client-controlled auth cookie is passed to upstream node-serialize 0.0.4 before the application verifies its signature; an IIFE payload invokes child_process.",
+      "flag": "/home/nodeblog/user.txt",
+      "status": "implemented; independent clean-instance E2E pending"
+    }
+  ],
+  "fidelity_notes": [
+    "The original private NodeBlog application source was not released; Express routes, EJS templates and ordinary blog workflows are reconstructed from public writeups.",
+    "The vulnerable node-serialize 0.0.4 package is the upstream dependency, not a local imitation.",
+    "MongoDB is a real server in the same container network namespace and is bound to 127.0.0.1:27017. The current package installation floats within the 8.0 repository line and is not yet release-reproducible.",
+    "libxmljs2 uses the real libxml2 parser and external entity expansion; no XXE regex or mock file-read route exists.",
+    "The original machine's Web attack path is in scope. SSH and Linux Root are deliberately excluded; the third Flag is the Web service account goal.",
+    "Each focused Challenge must start from a clean target and repeat required prior Web stages. The integrated Challenge repeats all three stages.",
+    "No Docker socket, target filesystem mount, docker exec Flag retrieval, privileged mode, or container escape."
+  ]
+}
