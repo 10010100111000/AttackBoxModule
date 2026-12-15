@@ -2001,7 +2001,9 @@ B8 00 00 00 00 00 00 00 40 00 00 00 00 00 00 00  - ........@.......
 
 微软认为Windows上运行代码的完整性至关重要，以至于有整个子系统专门处理此问题。这个*代码完整性*子系统通过检查代码的完整性，验证并限制哪些文件可以在内核中执行，以及可选地在用户模式下执行。当内存管理器加载映像文件时，如果需要检查可执行文件是否正确签名，它可以与代码完整性子系统协商。
 
-在默认的Windows安装中，几乎每个可执行文件都使用称为*Authenticode*的机制进行签名。此机制允许将加密签名嵌入可执行文件中，或收集在目录文件中。代码完整性子系统可以读取此签名，验证其有效性，并基于此做出信任决策。
+Windows 使用数字签名验证软件发布者身份，并检查文件在签名后是否被修改。Authenticode 是常见的代码签名机制，签名可以嵌入文件，也可以由目录文件提供。需要注意，并不是所有用户模式可执行文件在默认 Windows 配置下都必须签名；是否强制检查用户模式代码，取决于系统启用的安全策略。
+
+还要区分**签名有效**与**允许执行**：有效签名说明签名验证通过、发布者证书链受到信任且文件内容与签名匹配，但这本身不等于文件安全，也不保证系统一定允许它运行。代码完整性（Code Integrity，CI）会结合适用的系统策略作出信任判断。对于内核模式驱动程序，Windows 有更严格的签名与加载策略；具体要求会随 Windows 版本、启动配置和启用的安全策略而变化。
 
 我们可以使用Get-AuthenticodeSignature命令查询可执行文件的签名状态，如代码清单 2-34所示。
 
@@ -2020,13 +2022,15 @@ IsOSBinary        : True
 ```
 
 
-*代码清单 2-34：显示内核驱动程序的Authenticode签名*
+*代码清单 2-34：检查系统可执行文件的 Authenticode 签名状态*
 
-在这里，我们查询*notepad.exe*可执行文件的签名状态，并将命令的输出格式化为列表。输出以签名者的X.509证书信息开始。这里我只显示了主题名称，它清楚地表明该文件是Microsoft Windows的一部分。
+这里查询的是用户模式程序 *notepad.exe*，而不是内核驱动程序。输出首先显示签名者的 X.509 证书信息；示例中的主题名称表明签名者为 Microsoft。`Status` 为 `Valid`，表示该文件的 Authenticode 签名验证通过；`SignatureType` 为 `Catalog`，表示签名信息来自目录文件，而不是直接嵌入该可执行文件。`IsOSBinary` 是该工具给出的操作系统二进制文件标记，不应把它与签名有效性混为一谈。
 
-输出还显示了签名状态，即*有效*，以及签名类型，即*目录*。签名类型属性表明此签名基于目录文件，而不是嵌入在文件中。我们还可以看到此文件是操作系统二进制文件，这是由签名中嵌入的信息决定的。
+代码完整性机制在内核模式代码加载方面尤其重要。对于内核驱动程序，Windows 会根据适用的内核模式代码签名策略验证驱动程序签名和信任链；在当前受支持的 Windows 版本中，公开发布的驱动程序通常需要通过 Microsoft 的硬件开发者中心签名流程。测试签名、开发配置、旧版本兼容策略以及特定启动选项可能改变实际执行的规则，因此不能简单概括为“所有驱动程序都必须由某一张 Microsoft 证书直接签名”。
 
-代码完整性子系统最常做的信任决策是检查内核驱动程序是否可以加载。每个驱动程序文件必须具有源自Microsoft颁发密钥的签名。如果签名无效或不源自Microsoft颁发的密钥，则内核可以阻止加载该驱动程序以保持系统完整性。
+签名验证也不是恶意代码检测。一个文件即使具有有效签名，仍可能包含漏洞或恶意功能；反过来，一个未签名的用户模式程序也不一定会被默认策略阻止。签名提供的是来源与完整性证据，是否允许运行还要看系统应用的代码完整性策略。
+
+扩展阅读：[Authenticode](https://learn.microsoft.com/en-us/windows-hardware/drivers/install/authenticode)、[Kernel-mode code signing and integrity](https://learn.microsoft.com/en-us/windows/security/operating-system-security/driver-security/kernel-mode-code-signing-and-integrity)、[Introduction to Release-Signing](https://learn.microsoft.com/en-us/windows-hardware/drivers/install/introduction-to-release-signing)。
 
 
 
