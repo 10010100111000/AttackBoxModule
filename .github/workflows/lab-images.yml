@@ -395,10 +395,11 @@ jobs:
             esac
             docker exec "$test_container" grep -Fq 'Edited and saved through the real Grav Admin page editor.' "$page_file"
             docker exec "$test_container" sh -ec 'curl -fsS http://127.0.0.1/racers/race-ci-admin-ui | grep -Fq "Edited and saved through the real Grav Admin page editor."'
+            expected_web_flag="$(cat labs/race/flags/web.txt)"
             twig_page_file="$(docker exec "$test_container" sh -ec 'find /var/www/html/racers/user/pages -type f -name default.md -exec grep -lF "Twig rendering check: {{ 7 * 7 }}" {} + | head -n1')"
             test -n "$twig_page_file"
             docker exec "$test_container" grep -Eq 'twig:[[:space:]]*true' "$twig_page_file"
-            docker exec "$test_container" sh -ec 'curl -fsS http://127.0.0.1/racers/race-ci-twig-ui | grep -Fq "Twig rendering check: 49"'
+            docker exec -e EXPECTED_WEB_FLAG="$expected_web_flag" "$test_container" sh -ec 'body="$(curl -fsS http://127.0.0.1/racers/race-ci-twig-ui)"; printf "%s" "$body" | grep -q "uid=33(www-data)"; printf "%s" "$body" | grep -Fq "$EXPECTED_WEB_FLAG"'
             echo "PASS: Admin UI-created Twig-enabled page persisted and rendered after container restart at $twig_page_file"
             echo "PASS: Admin UI-created and edited page persisted across container restart at $page_file"
             RACE_BASE_URL=http://127.0.0.1:18081/racers RACE_UI_TEST_SECRET="$ui_secret" /tmp/race-playwright/bin/python labs/race/tests/admin-ui.py --delete
