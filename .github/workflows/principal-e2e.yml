@@ -146,7 +146,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-      - name: Verify PlainJWT-in-JWE Web, User and Root Challenges on separate clean targets
+      - name: Verify unsigned JSON-claims JWE Web, User and Root Challenges on separate clean targets
         shell: bash
         run: |
           set -euo pipefail
@@ -249,7 +249,7 @@ jobs:
           docker logs principal-patched
           exit 1
 
-      - name: Verify patched version rejects the exact PlainJWT-in-JWE
+      - name: Verify patched version rejects the exact unsigned JSON-claims JWE
         run: |
           EXPECTED_WEB_FLAG="$(cat labs/principal/flags/web.txt)" \
           EXPECTED_USER_FLAG="$(cat labs/principal/flags/user.txt)" \
