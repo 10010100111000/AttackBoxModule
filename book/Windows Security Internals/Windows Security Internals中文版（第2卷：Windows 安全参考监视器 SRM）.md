@@ -4245,6 +4245,8 @@ PS> $new_dir.Close()
 
 我们会先介绍执行访问检查时可以使用的 API，再深入分析 Windows 内核中的访问检查实现，说明系统如何结合安全描述符和令牌对象中的不同信息，计算出最终授予的访问权限。在此过程中，我们还会使用 PowerShell 编写一个基本的访问检查实现，以便观察整个过程。
 
+本章的重点不是让读者记住某个命令的输出，而是理解访问检查的判断顺序：哪些机制只能拒绝访问，哪些机制可以满足部分请求权限，以及 DACL 如何根据 ACE 的顺序处理尚未满足的访问请求。
+
 ### 补充原理：从访问请求到授予访问掩码
 
 一次资源访问涉及至少三个独立的输入：主体的有效安全上下文、资源的安全描述符和本次操作请求的访问掩码。把访问检查理解为“查看用户是否是管理员”会忽略其中的大部分条件。
@@ -4294,6 +4296,10 @@ PS> $new_dir.Close()
 参考：[How AccessCheck Works](https://learn.microsoft.com/en-us/windows/win32/secauthz/how-dacls-control-access-to-an-object)、[SID Attributes in an Access Token](https://learn.microsoft.com/en-us/windows/win32/secauthz/sid-attributes-in-an-access-token)、[Access Mask](https://learn.microsoft.com/en-us/windows/win32/secauthz/access-mask)、[Mandatory Integrity Control](https://learn.microsoft.com/en-us/windows/win32/secauthz/mandatory-integrity-control)、[Impersonation Tokens](https://learn.microsoft.com/en-us/windows/win32/secauthz/impersonation-tokens)。
 
 ### 执行访问检查
+
+![Windows 访问检查的主要阶段](./image/diagrams/access-check-stages.svg)
+
+*补充示意图：将请求的访问掩码视为 RemainingAccess，观察强制检查、令牌检查和 DACL 检查如何逐步处理它。*
 
 当调用者尝试打开某项资源时，内核会根据调用者的身份执行访问检查。具体使用哪个 API，取决于访问检查是在内核模式还是用户模式下发起的。下面先介绍内核模式使用的 API。
 
@@ -4578,7 +4584,7 @@ Windows Vista引入了*受保护进程*，这些进程即使是管理员也无�
 function Test-ProcessTrustLevel {
     param($Context)
 
-  ❶ $trust_level = Get-NtTokenSid $Token -TrustLevel
+  ❶ $trust_level = Get-NtTokenSid -Token $Context.Token -TrustLevel
     if ($null -eq $trust_level) {
         $trust_level = Get-NtSid -TrustType None -TrustLevel None
     }
@@ -4679,7 +4685,7 @@ function Test-AccessFilter {
         if (!$ace.IsAccessFilterAce -or $ace.IsInheritOnly) {
             continue
         }
-      ❶ if (!(Test-NtAceCondition $ace -Token $token)) {
+      ❶ if (!(Test-NtAceCondition $ace -Token $Context.Token)) {
           ❷ $access = $access -band $ace.Mask
         }
     }
@@ -4933,7 +4939,7 @@ function Resolve-TokenOwnerAccess {
     }
 
   ❷ $sids = Select-NtSecurityDescriptorAce $sd
--KnownSid OwnerRights -First -AclType Dacl
+-KnownSid OwnerRights -First -AclType Dacl | Where-Object {!$_.IsInheritOnly}
     if ($sids.Count -gt 0) {
         return
     }
@@ -4948,7 +4954,7 @@ WriteDac
 
 首先，使用 `Test-NtTokenGroup` 检查安全描述符的所有者 SID 是否属于令牌中的已启用组❶。如果没有匹配项，就直接返回。如果找到匹配项，还需要检查 DACL 中是否存在包含 *OWNER RIGHTS* SID（S-1-3-4）的 ACE❷。
 
-如果 DACL 中存在 *OWNER RIGHTS* ACE，系统就不会再自动授予默认的所有者权限，而是依赖 DACL 中的 ACE 来决定所有者可以执行哪些操作。只有在所有者 SID 匹配、且 DACL 中不存在 *OWNER RIGHTS* ACE 时，函数才会从剩余访问掩码中移除 `ReadControl` 和 `WriteDac`❸。
+如果当前对象的 DACL 中存在适用于当前对象的 *OWNER RIGHTS* ACE，系统就不会再自动授予默认的所有者权限，而是依赖 DACL 中实际适用的 ACE 来决定所有者可以执行哪些操作。仅用于继承、带有 `INHERIT_ONLY_ACE` 标志的 OWNER RIGHTS ACE，不会单独取消当前对象所有者的隐含权限。只有在所有者 SID 匹配、且 DACL 中不存在 *OWNER RIGHTS* ACE 时，函数才会从剩余访问掩码中移除 `ReadControl` 和 `WriteDac`❸。
 
 代码清单 7-16 使用真实访问检查验证这一行为。
 
