@@ -1037,6 +1037,12 @@ C:\Users\user\AppData\Local\VirtualStore\Windows\hello.txt
 
 令牌安全属性（Token Security Attribute）以名称和值集合的形式保存可用于安全决策的附加信息。Windows 可以在令牌中表示本地安全属性、用户声明（User Claim）和设备声明（Device Claim）。每个属性具有明确的值类型，可以包含一个或多个相同类型的值。表 4-5 列出了本书所讨论的类型。
 
+这些属性与 SID、组成员身份和令牌特权不同。SID 用于标识安全主体，特权表示令牌是否具备执行特定系统操作的资格；安全属性则提供附加的名称和值，供基于声明的访问控制（Claims-Based Access Control，CBAC）使用。条件 ACE 可以引用令牌中的用户声明或设备声明，并与资源属性进行比较。例如，文件的条件 ACE 可以要求 `@User.Department` 与 `@Resource.Department` 相同，只有满足条件时才授予指定访问权限。普通 ACE 仍然可以只根据 SID 匹配进行授权；只有明确使用条件表达式的 ACE 才会依赖相应声明。
+
+![基于声明的访问控制](./image/diagrams/claims-based-access-check.svg)
+
+*补充示意图：条件 ACE 将令牌中的用户/设备声明与资源属性进行比较。声明是对身份和资源的补充描述，并不替代 SID 或对象访问掩码。*
+
 | 类型名称      | 描述                                                         |
 | :------------ | :----------------------------------------------------------- |
 | Int64         | 有符号64位整数                                               |
@@ -1076,6 +1082,8 @@ TSA://ProcUnique NonInheritable, Unique UInt64    {133, 1592482}
 输出显示该属性名为 `TSA://ProcUnique`，值类型为 `UInt64`，包含两个数值。本书将其解释为与局部唯一标识符（LUID）相关的表示。`NonInheritable` 表示该属性不按通常方式传递给新的进程令牌；`Unique` 则用于约束同名属性的合并行为。这些标志属于属性元数据，并不等同于访问权限。
 
 修改令牌的本地安全属性需要满足内核规定的权限和特权检查。例如，通过 `NtSetInformationToken` 执行相关操作时会涉及 `SeTcbPrivilege`。用户及设备声明通常来自令牌创建和身份验证过程，下一节将进一步讨论令牌的构造机制。
+
+扩展阅读：[Claim-Based Access Control Model](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-azod/e600249e-247b-469c-8979-e0c578adfbe6)、[Conditional ACEs](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/10dc22eb-788d-4343-b556-0b6969fe58ca)、[Security Descriptor Definition Language for Conditional ACEs](https://learn.microsoft.com/en-us/windows/win32/secauthz/security-descriptor-definition-language-for-conditional-aces)。
 
 ### 创建令牌
 
