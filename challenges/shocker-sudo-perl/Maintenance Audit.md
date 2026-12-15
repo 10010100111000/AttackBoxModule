@@ -1,6 +1,7 @@
 ---
 category: Linux Privilege Escalation
 tags:
+  - Shellshock
   - Sudo
   - Command Injection
 summary: 从公开服务开始，核查普通用户与系统管理权限之间的边界。
