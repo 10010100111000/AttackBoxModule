@@ -1773,15 +1773,34 @@ Active Directory 不提供普通意义上的架构对象删除操作。架构类
 
 #### 缓解架构冲突
 
-有些扩展 Active Directory 架构的应用程序并没有遵循本章介绍的最佳实践。最严重的情况之一是：第三方使用了 Microsoft OID 命名空间中的任意 OID。管理员导入这些架构扩展时，操作可能成功，表面上也没有任何问题。但如果 Microsoft 后来在自己的架构更新中使用了相同 OID，就可能导致林升级失败，例如在运行 `adprep` 时无法完成架构升级。
+架构冲突通常发生在不同供应商或内部团队为类、属性分配了重复的标识符，或创建了重复的 LDAP Display Name。最严重的情况之一，是第三方扩展错误地使用了不属于自己的 OID 命名空间。导入时，目录服务会检查当前架构中的唯一性；但某些冲突只有在以后安装 Microsoft 架构更新或运行 `adprep) 时才会暴露。
 
-在 Windows Server 2008 之前，可以直接编辑 `adprep` 使用的 LDIF 文件，绕过冲突。但这样做会使林中的基础架构偏离 Microsoft 随各版本 Active Directory 提供的标准架构。
+**为什么 OID 冲突会影响后续升级？**
 
-为避免这种情况，Microsoft 从 Windows Server 2008 开始修改了 `adprep` 过程，要求 LDIF 文件必须经过数字签名。数字签名用于确保文件内容没有被修改或篡改。
+架构对象使用 OID 作为稳定标识。Microsoft 发布新版本 Windows Server 时，`adprep) 会向现有林导入该版本需要的架构定义。如果林中已有第三方对象占用了 Microsoft 后续版本要使用的 OID，升级过程就无法把新的定义作为独立架构对象加入林中。结果可能是架构准备失败，域控制器升级或新版本域控制器部署也就无法按计划继续。
 
-> **注意**：Active Directory 架构 LDIF 文件的签名通过随附的编录文件（Catalog File）进行验证。`ldifde` 提供了 `-$` 参数，用于指定验证 LDIF 文件签名时使用的编录文件。
+因此，自定义架构扩展必须使用组织自己获得并管理的 OID 命名空间，并维护完整的 OID 分配记录。不能从网上随意复制一段 OID，也不能因为某个编号当前没有出现在自己的林中，就推断它属于组织。
 
-由于基础架构 LDIF 文件现在具有数字签名，因此不能再通过直接修改这些文件来绕过升级冲突。正确的处理方式是：先将发生冲突的类或属性标记为失效，再使用有效 OID 重新创建它们，最后迁移属性值或重新创建相应对象。完成这些工作后，便可以继续执行 `adprep`。
+**adprep 的 LDIF 签名**
+
+从 Windows Server 2008 开始，Microsoft 对随 Windows Server 提供的架构更新文件增加了数字签名验证机制。架构更新使用配套的编录文件（Catalog File）验证文件来源和完整性。管理员不应直接编辑 Microsoft 提供的架构 LDIF 来删除冲突条目或绕过验证；这样会破坏签名验证，也会使林中的架构偏离 Microsoft 发布的标准定义。
+
+`ldifde) 的 `-$) 参数用于指定验证 LDIF 文件签名时使用的编录文件。它是导入签名 LDIF 时的验证参数，不是解决 OID 冲突的开关。
+
+**发现冲突后的处理顺序**
+
+如果架构升级因自定义对象与 Microsoft 定义冲突而失败，应先根据 `adprep) 输出和架构对象信息确认冲突的 OID、LDAP Display Name 及对象类型，再制定迁移方案。处理顺序如下：
+
+1. **备份并记录现状**：备份系统状态，导出冲突架构对象及其引用关系，记录相关对象实例和属性值。
+2. **确认依赖关系**：检查冲突属性是否被活动类引用、是否被加入 PAS、是否被应用程序或同步系统使用；检查冲突类是否仍有实例或被其他类继承、引用。
+3. **迁移数据和应用依赖**：为替代定义分配组织自己的新 OID 和唯一 LDAP Display Name，创建新属性或类，并更新应用程序、脚本、同步规则和管理工具。
+4. **迁移现有对象数据**：把旧属性值迁移到新属性；若冲突涉及类，则按新类定义创建或迁移对象实例，并验证查询和应用功能。
+5. **解除旧定义引用并标记失效**：移除活动类对旧定义的引用，清理旧属性值或旧类实例，确认满足失效条件后再将旧架构对象标记为 Defunct。
+6. **重新执行架构准备**：确认新旧定义及依赖关系符合架构约束后，再按 Microsoft 支持的流程运行对应版本的 `adprep)。
+
+不能把“标记失效”当作自动修复冲突的快捷操作。失效对象仍保留在架构中，其 OID 和名称也不会自动释放；具体如何处理冲突，必须依据冲突类型和 Microsoft 的架构升级错误信息制定方案。涉及 Microsoft 保留 OID 或系统架构对象时，应使用 Microsoft 支持的修复指导，不要自行重命名或重新分配系统定义。
+
+参考：[Microsoft Learn：Prepare a Forest for a Windows Server Domain Controller](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/upgrade-domain-controllers)、[Microsoft Learn：Adprep](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/adprep)、[RFC 2849：LDAP Data Interchange Format](https://www.rfc-editor.org/rfc/rfc2849)。
 
 
 ### 17.4. 总结
