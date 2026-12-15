@@ -102,7 +102,10 @@ jobs:
               assert re.search(r"(?m)^level:", content), filename
               assert "**访问入口：**" in content, f"{filename}: missing public entry"
               assert "soulmate.trytopwn.test" in content and "ftp.soulmate.trytopwn.test" in content, filename
-              assert re.findall(r'(?m)^answer: "([^"]+)"
+              assert content.count('answer: "') == len(answers), filename
+              for answer in answers:
+                  assert f'answer: "{answer}"' in content, filename
+          start_script = (root / "labs/soulmate/erlang/start.escript").read_text()
           assert f"%% TTP_CREDENTIAL_FLAG: {flags['credential']}" in start_script
           assert "app_settings.web_flag" in (root / "scripts/generate_soulmate_release.py").read_text()
           print("PASS: five CI Flags match image seeds, Erlang config and six Challenge documents")
