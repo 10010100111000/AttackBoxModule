@@ -827,13 +827,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "29 Nov 2025",
-        "status": "candidate_recorded",
-        "existing_lab_id": null,
+        "status": "existing_lab",
+        "existing_lab_id": "gavel",
         "priority": null,
         "queue_order": null,
         "product_fit": null,
         "implementation_risk": null,
-        "selection_note": null,
+        "selection_note": "Existing Lab; historical independent non-root four-Flag E2E #46954403407 passed the complete PDO SQLi -> Runkit execution -> su auctioneer -> native gaveld RULE_PATH chain. Audit branch now adds guided Questions and a Flag-aware release generator; current-head CI is being rerun after the catalog synchronization. Native gavel-util/gaveld are documented behavior reconstructions, not original HTB ELF copies.",
         "tags": [
           "ubuntu",
           "php",
@@ -859,7 +859,11 @@
           "systemd",
           "unix-socket"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2026/03/14/htb-gavel.html"
+        "writeup_url": "https://0xdf.gitlab.io/2026/03/14/htb-gavel.html",
+        "e2e_ci_status": "passed",
+        "e2e_ci_workflow": ".github/workflows/gavel-e2e.yml",
+        "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46954403407",
+        "e2e_ci_commit": "c9ed54a0f77da212956569d256e3f7b2deffb1f9"
       },
       {
         "id": "expressway",
@@ -7337,7 +7341,7 @@
         "queue_order": null,
         "product_fit": null,
         "implementation_risk": null,
-        "selection_note": null,
+        "selection_note": "Existing Lab; audit branch Full E2E #55 proves the corrected SQLi -> admin account link discovery -> internal administration -> stored Jinja2 SSTI -> exact Web Flag path. The original container escape remains intentionally excluded.",
         "tags": [
           "uni-ctf",
           "vhosts",
@@ -7352,7 +7356,11 @@
           "escape",
           "docker-mount"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2022/02/23/htb-goodgames.html"
+        "writeup_url": "https://0xdf.gitlab.io/2022/02/23/htb-goodgames.html",
+        "e2e_ci_status": "passed",
+        "e2e_ci_workflow": ".github/workflows/goodgames-e2e.yml",
+        "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49436759371",
+        "e2e_ci_commit": "bb0f680d23db215b12ff7a7fe992af1d6874133d"
       },
       {
         "id": "bolt",
