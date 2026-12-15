@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Run one focused Shared Challenge from a fresh public entry point."""
-import builtins
 import os
 import sys
 
@@ -23,21 +22,22 @@ if STAGE == "web":
         return response
     attack.raw_cookie_request = stop_after_web_flag
 
-original_print = builtins.print
-def stage_print(*args, **kwargs):
-    original_print(*args, **kwargs)
-    message = " ".join(str(value) for value in args)
-    if STAGE == "user" and message.startswith("PASS: scheduled IPython startup crossed james_mason -> dan_smith;"):
-        raise StopAtStage()
-builtins.print = stage_print
+if STAGE == "user":
+    original = attack.dan_ssh
+    def stop_after_user_flag(key_path, remote, check=True, timeout=12):
+        result = original(key_path, remote, check=check, timeout=timeout)
+        if remote == "cat /home/dan_smith/user.txt":
+            assert result.stdout.strip() == attack.USER_PROBE, "User Flag did not match the immutable release"
+            print("PASS: exact User Flag retrieved through the independently replayed public-to-user path", flush=True)
+            raise StopAtStage()
+        return result
+    attack.dan_ssh = stop_after_user_flag
 
 try:
     attack.main()
 except StopAtStage:
     if STAGE == "web":
-        original_print("SHARED WEB CHALLENGE ACCEPTED", flush=True)
+        print("SHARED WEB CHALLENGE ACCEPTED", flush=True)
     elif STAGE == "user":
-        original_print("SHARED USER CHALLENGE ACCEPTED", flush=True)
+        print("SHARED USER CHALLENGE ACCEPTED", flush=True)
     sys.exit(0)
-finally:
-    builtins.print = original_print
