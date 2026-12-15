@@ -2590,9 +2590,25 @@ PID: 10064 - Battery Meter
 
 Windows 使用会话（Session）隔离不同的交互式环境。每个会话拥有自己的会话相关资源，并可包含窗口站（Window Station）和桌面（Desktop）等 GUI 对象。会话由整数形式的 Session ID 标识；它用于区分会话，不是用户身份凭据，也不能单独作为授权依据。对象管理器命名空间中的 `\Sessions` 等目录反映了部分会话相关对象的组织方式，但不应把目录结构本身等同于会话的全部内部实现。
 
+这里还需要区分三个容易混淆的标识符：
+
+- **Session ID**：标识 Terminal Services / 交互式会话，用于区分不同的桌面会话环境。
+- **Authentication ID（Logon ID）**：一个 LUID，用于标识登录会话（Logon Session），代表一次身份验证所建立的安全上下文。
+- **Token ID**：一个 LUID，用于标识某一个具体的访问令牌对象。
+
+它们回答的是不同问题：Session ID 表示进程属于哪个会话环境；Authentication ID 表示令牌属于哪个登录安全上下文；Token ID 则标识令牌对象本身。同一个登录会话可以对应多个访问令牌，因此多个 Token ID 可以具有相同的 Authentication ID；一个交互式 Session 中也可能同时存在多个登录会话，例如交互式登录、服务登录或通过其他凭据建立的登录上下文。
+
+![Logon ID、Token ID 与 Session ID 的区别](./image/diagrams/logon-id-session-id.svg)
+
+*补充示意图：一个 Windows Session 可以包含多个登录会话；同一登录会话也可以对应多个 Token 对象。图中的编号仅用于说明标识符之间的关系。*
+
+访问令牌中的 `TokenSessionId` 与 `TOKEN_STATISTICS.AuthenticationId` 是不同字段。前者表示会话 ID，后者表示登录会话的 Authentication ID。需要查看令牌统计信息时，可以通过 `GetTokenInformation(TokenStatistics)` 获取 `TOKEN_STATISTICS` 结构。
+
 创建交互式会话时，系统会启动该会话所需的系统进程和基础设施，其中包括会话专用的 CSRSS，以及负责交互式登录协调的 Winlogon。Winlogon 会在适当阶段启动 LogonUI 显示凭据界面。具体启动顺序和参与组件会随 Windows 版本及登录场景有所变化；第 12 章将进一步讨论身份验证过程。
 
 访问令牌中包含会话标识符（Session ID），这一字段将在第 4 章介绍。代码清单 3-8 使用 PowerShell 按会话标识符对系统进程进行分组。
+
+扩展阅读：[TOKEN_STATISTICS](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-token_statistics)、[TOKEN_INFORMATION_CLASS](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ne-winnt-token_information_class)。
 
 
 
