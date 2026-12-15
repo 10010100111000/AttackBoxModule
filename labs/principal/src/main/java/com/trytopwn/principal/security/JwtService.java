@@ -92,8 +92,15 @@ public class JwtService {
             }
             return new AuthenticatedUser(username, role);
         } catch (ResponseStatusException e) {
+            if (Boolean.parseBoolean(System.getenv().getOrDefault("PRINCIPAL_AUTH_DEBUG", "false"))) {
+                System.err.println("Principal JWT rejection: " + e.getReason());
+            }
             throw e;
         } catch (Exception e) {
+            if (Boolean.parseBoolean(System.getenv().getOrDefault("PRINCIPAL_AUTH_DEBUG", "false"))) {
+                System.err.println("Principal JWT validation exception: " + e.getClass().getName() + ": " + e.getMessage());
+                e.printStackTrace(System.err);
+            }
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid bearer token", e);
         }
     }
