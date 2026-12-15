@@ -258,15 +258,15 @@ S-v-id1-id2-r1-r2-r3-r4
 
 `v` 仍表示 SID 版本。`id1–id2` 共同标识目录分区；同一 AD LDS 实例中不同分区使用不同的组合。后面的 `r1–r4` 用于区分该分区中的安全主体。内置组使用固定的已知值，例如 Readers（514）、Users（513）和 Administrators（512）；其他对象则使用生成的唯一值组合。
 
-AD LDS 目录中也可以出现 Windows SID。这类 SID 保持 Windows SID 的格式，用于标识 Windows 用户或组。例如，可以将某个 Windows 用户的 SID 加入某个应用程序分区的 Administrators 组，从而授予该 Windows 用户在该分区中的管理权限。
+AD LDS 目录中也可以包含 Windows SID。这类 SID 保持 Windows SID 的格式，用于标识 Windows 用户或组。例如，可以将某个 Windows 用户的 SID 加入某个应用程序分区的 Administrators 组，从而授予该 Windows 用户在该分区中的管理权限。
 
-#### 架构( Schema )
+#### 架构（Schema）
 
 与 Active Directory 的默认架构相比，AD LDS 的初始架构非常精简，在本书所述版本中仅包含 44 个类和 268 个属性。Microsoft 随 AD LDS 提供了若干 LDIF 文件，用于扩展架构，使其能够创建 `inetOrgPerson`、`user` 等标准对象。AD LDS 也支持进一步自定义架构，扩展过程与 Active Directory 类似。
 
 不同配置集的 AD LDS 实例可以使用各自的架构，即使它们运行在同一台物理计算机上。属于同一配置集的实例则共享并复制架构分区，因此不能将其架构视为完全独立。
 
-#### 服务帐户( Service Account )
+#### 服务账户（Service Account）
 
 AD DS 的目录服务由域控制器上的 LSASS 承载，并使用 Local System 安全上下文。AD LDS 则以独立的 Windows 服务运行，默认可以使用 Network Service，也可以在安装实例时指定其他 Windows 服务账户。所选账户需要具备运行实例及访问相关文件和资源所需的权限。
 
@@ -284,13 +284,13 @@ AD DS 的默认目录权限需要兼顾域服务及常见应用程序的使用�
 
 #### 用户主体名称（User Principal Name，UPN）
 
-AD DS 中常见的 UPN 格式为 `user@suffix`。AD LDS 的 UPN 格式更灵活，也可以使用 `joe` 这样的简单名称。AD LDS 会检查 UPN 的唯一性，避免不同对象使用相同的 UPN。Windows Server 2012 R2 及后续版本的 AD DS 也加入了林范围的 UPN/SPN 唯一性检查。具体行为可参阅 [Microsoft 关于 UPN 和 SPN 唯一性的说明](https://learn.microsoft.com/windows-server/identity/ad-ds/manage/component-updates/spn-and-upn-uniqueness)。
+AD DS 中常见的 UPN 格式为 `user@suffix`。AD LDS 的 UPN 格式更灵活，也可以使用 `joe` 这样的简单名称。AD LDS 会检查 UPN 是否重复，避免多个对象使用相同的 UPN。Windows Server 2012 R2 及后续版本的 AD DS 也加入了林范围的 UPN/SPN 唯一性检查。具体行为可参阅 [Microsoft 关于 UPN 和 SPN 唯一性的说明](https://learn.microsoft.com/windows-server/identity/ad-ds/manage/component-updates/spn-and-upn-uniqueness)。
 
 #### 身份验证
 
 AD LDS 可以验证两类安全主体：AD LDS 目录自身的安全主体，以及 Windows 安全主体。前者通过 AD LDS 中的可绑定对象进行身份验证；后者则使用 Windows 用户或组的身份。
 
-AD LDS 自身的可绑定对象需要使用包含相应可绑定辅助类的对象类，并具有有效密码且处于允许登录的账户状态。客户端可以使用 LDAP 简单绑定，以及相应版本支持的摘要身份验证机制。简单绑定本身不会加密密码，因此需要通过 TLS 等受保护的连接传输。Windows 本地账户或域账户则可以使用 AD LDS 支持的 SASL 机制进行身份验证。
+AD LDS 自身的可绑定对象，其对象类必须包含相应的可绑定辅助类；对象还需要设置有效密码，并处于允许登录的状态。客户端可以使用 LDAP 简单绑定，以及相应版本支持的摘要身份验证机制。简单绑定不会加密密码，因此应通过 TLS 等受保护的连接传输。Windows 本地账户或域账户则可以使用 AD LDS 支持的 SASL 机制进行身份验证。
 
 `RequireSecureSimpleBind` 用于控制 AD LDS 自身安全主体是否必须通过受保护的连接执行简单绑定。根据 MS-ADTS，该设置未显式配置时的默认值为 0。管理员应结合客户端支持情况配置连接保护要求。此设置只控制 AD LDS 自身安全主体的简单绑定，不控制代理绑定。
 
@@ -370,7 +370,7 @@ PS C:\> Get-WindowsFeature -Name ADLDS
 
 #### AD LDS 回收站与功能级别
 
-AD LDS 回收站以配置集为单位启用，不是 AD DS 林级功能。启用前，应确认配置集功能级别和各副本的 Windows Server 版本满足要求，并检查应用程序如何处理已删除对象及目录同步。回收站启用后无法关闭，因此应先在测试配置集中确认应用程序行为，再决定是否在生产环境启用。
+AD LDS 回收站以配置集为单位启用。启用前，应确认配置集功能级别和各副本的 Windows Server 版本满足要求，并检查应用程序对已删除对象及目录同步的处理方式。该功能启用后无法关闭，因此应先在测试配置集中验证，再决定是否在生产环境启用。
 
 Windows Server 2025 对新建 AD LDS 配置集提出了新的最低功能级别要求：新配置集至少使用 Windows Server 2016 功能级别；向现有配置集添加副本时，该配置集也必须满足相应要求。旧配置集在升级前，应先检查现有副本版本和配置集功能级别。
 
@@ -378,7 +378,7 @@ Windows Server 2025 对新建 AD LDS 配置集提出了新的最低功能级别�
 
 ### 20.5 工具
 
-管理 AD LDS 时，需要根据任务选择工具。服务器管理工具负责安装角色和创建实例；LDAP 工具用于查询和修改目录对象；架构工具用于比较或导入架构定义；复制和数据库工具则用于检查实例间的数据同步及数据库状态。
+管理 AD LDS 时，需要根据任务选择工具。服务器管理工具用于安装角色和创建实例；LDAP 工具用于查询、修改目录对象；架构工具用于比较或导入架构定义；复制和数据库工具则用于检查实例间的数据同步及数据库状态。
 
 | 工具 | 主要用途 | 适合处理的问题 |
 | --- | --- | --- |
@@ -1171,11 +1171,11 @@ Relying Party Trust（RPT，信赖方信任）用于定义 AD FS 要向其签发
 
 声明（Claim）是描述用户或请求的一项信息。例如，用户的 UPN、电子邮件地址、组身份、身份验证方法或业务角色，都可以表示为声明。
 
-AD FS 不会自动把 AD DS 中的所有用户属性都放进令牌。它会根据信任关系中配置的声明规则，选择需要的输入声明，并将其转换为应用程序所需的输出声明。
+AD FS 不会自动将 AD DS 中的所有用户属性都放入令牌，而是根据信任关系中配置的声明规则，选择输入声明，并将其转换为应用程序需要的输出声明。
 
 #### Claims Pipeline
 
-声明处理管道（Claims Pipeline）描述声明从身份来源进入 AD FS，经过规则处理，最终写入发给应用程序的令牌的过程。主要分为三个阶段：
+声明处理管道（Claims Pipeline）描述声明从身份来源进入 AD FS，经过规则处理，最终被写入发往应用程序的令牌的过程。主要分为三个阶段：
 
 1. **Acceptance Transform Rules（接受转换规则）**：配置在 Claims Provider Trust 上，用于处理上游 IdP 传入的声明，包括接受、筛选和转换声明。
 2. **Issuance Authorization Rules（签发授权规则）**：配置在 Relying Party Trust 上，用于判断当前用户是否可以获得该应用的令牌。规则处理结果包括 Permit 和 Deny。
@@ -1200,9 +1200,9 @@ c:[Type == "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/upn"]
 
 其中：
 
-- 条件部分检查输入声明的 Type 是否为指定的 UPN Claim URI。
-- 如果条件匹配，issue 语句会创建对应的输出声明。
-- 输出声明随后可以成为后续规则或最终令牌的输入。
+- 条件部分检查输入声明的 Type 是否与指定的 UPN Claim URI 匹配。
+- 条件满足时，`issue` 语句会创建相应的输出声明。
+- 该输出声明可以继续参与后续规则处理，也可以进入最终签发的令牌。
 
 AD FS 提供多种规则模板，例如传递或筛选输入声明、发送 LDAP 属性、发送组成员身份、转换输入声明，以及基于输入声明允许或拒绝用户访问。应优先使用规则模板表达常见业务逻辑；只有模板无法满足要求时，才编写自定义 Claim Rule Language。
 
