@@ -1196,19 +1196,72 @@ ADAC 的 Dynamic Access Control 节点集中管理声明类型、资源属性、
 
 参考：[Microsoft Learn：Dynamic Access Control Overview](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/dynamic-access-control-overview)、[Deploy a Central Access Policy](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/deploy-a-central-access-policy--demonstration-steps-)、[Central Access Policy Scenario](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/scenario--central-access-policy)、[Dynamic Access Control Objects in Active Directory](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/dacx/dynamic-access-control-containers-in-active-directory)。
 
-##### Kerberos 策略
+##### Kerberos 声明与复合身份验证配置
 
-如果要在 Windows Server 2012 文件服务器上使用动态访问控制（Dynamic Access Control，DAC），必须先确认域控制器版本、域功能级别和 KDC 策略配置。编辑默认域控制器策略（Default Domain Controllers Policy）或另一个一致应用于相关 DC 的 GPO，进入 *Computer Configuration\Policies\Administrative Templates\System\KDC*，配置“KDC 支持声明、复合身份验证和 Kerberos 强化”（KDC support for claims, compound authentication, and Kerberos armoring）。该策略的 `Supported` 选项允许域声明支持，但仍需有足够数量的 Windows Server 2012 或更高版本 DC 处理使用声明的客户端；只有当所有 DC 都运行受支持版本，并且域功能级别至少为 Windows Server 2012 时，才应选择 `Always provide claims`。同一域中的 DC 必须采用一致的策略设置，否则客户端可能因联系到不同版本或不同配置的 DC 而出现间歇性身份验证问题。参见 [Microsoft：Dynamic Access Control Overview](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/dynamic-access-control-overview)。
+DAC 的用户声明和设备声明通过 Kerberos 身份验证链路到达文件服务器。因此，部署前必须分别确认客户端、域控制器和资源服务器是否支持相应功能。这里最容易混淆的是：**用户声明（Claims）与复合身份验证（Compound Authentication）相关，但不是同一项数据。**
 
-如果在文件服务器上的访问控制列表( Access Control List ,ACL)中使用声明，但尚未向该文件服务器部署一个或多个中央访问策略( Central Access Policy )，则需要确保当用户的令牌( Token )不包含声明信息时，文件服务器从 Windows Server 2012 DC 代表用户请求服务票证( Service Ticket )。
+- 用户声明描述用户，例如员工类型、部门或工作地点。
+- 设备身份描述发起访问的计算机。复合身份验证把用户身份与设备身份结合起来，使资源服务器能够同时依据两者进行访问判断。
+- Kerberos PAC 携带相应的授权信息；目标服务器再建立本机安全上下文。PAC 不是已经构造好的 Windows Access Token。
 
-如果希望在资源访问检查中使用设备声明（Device Claims），必须分别配置客户端、资源服务器和域控制器，不能把这几项策略都放在客户端 GPO 中：
+**域控制器：启用 KDC 支持**
 
-1. **客户端设备**：在发起访问的 Windows 8 或更高版本设备上启用 *Computer Configuration\Policies\Administrative Templates\System\Kerberos\Kerberos client support for claims, compound authentication and Kerberos armoring*。该设置使客户端在域支持时请求用户声明、提供复合身份验证所需信息，并支持 Kerberos armoring。
-2. **资源服务器**：在需要接受复合身份验证的文件服务器或服务主机上配置 *Computer Configuration\Policies\Administrative Templates\System\Kerberos\Support compound authentication*。该策略设置的是资源服务器计算机账户是否支持以客户端设备身份参与复合身份验证；`Always` 表示始终提供，`Automatic` 则在有支持 DAC 的应用时提供。它不是要求客户端发送复合身份的策略。若服务使用 gMSA 等托管服务账户，应检查该账户的 `CompoundIdentitySupported` 属性，并在需要时使用 `Set-ADServiceAccount -CompoundIdentitySupported $true` 配置，而不是只改主机策略。该参数修改 `msDS-SupportedEncryptionTypes` 中的复合身份支持标志；但 Windows 域成员计算机及集群等服务可能自行管理该属性，后续系统操作可能覆盖手工修改。配置后应重新读取目录属性，并通过实际服务票据确认 PAC 中是否包含设备信息，不能仅凭 cmdlet 执行成功认定复合身份已生效。参见 [Microsoft：Set-ADServiceAccount](https://learn.microsoft.com/en-us/powershell/module/activedirectory/set-adserviceaccount) 和 [ADMX_Kerberos：Support compound authentication](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-kerberos)。
-3. **域控制器**：资源域中的 DC 必须启用前述 KDC claims/compound authentication 支持，并确保有足够的受支持 DC 处理请求。另一个独立设置是 *Request compound authentication*，位于 *Computer Configuration\Policies\Administrative Templates\System\KDC*。启用后，DC 会主动请求复合身份验证，但只有目标服务账户明确配置为支持复合身份验证时，返回的服务票据才会包含复合身份数据；对于计算机账户，可通过资源服务器的 *Support compound authentication* 策略配置，对于 gMSA 等托管服务账户则应检查 `CompoundIdentitySupported` 属性。若该策略未配置或禁用，DC 不会主动要求目标账户显式启用复合身份支持；只要客户端发送复合身份验证请求，KDC 就会按该请求返回复合服务票据。该策略应在资源域所有相关 DC 上保持一致；不要将它与客户端的 `Always send compound authentication first` 或资源服务器的 `Support compound authentication` 混为一谈。参见 [Microsoft：Request compound authentication](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-kdc)、[Microsoft：What's New in Kerberos Authentication](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-R2-and-2012/hh831747%28v%3Dws.11%29)。
+在应用于相关域控制器的 GPO 中，进入：
 
-这三类设置分别控制客户端是否提供复合请求材料、资源服务器是否声明支持复合身份，以及 KDC 是否支持并按策略处理相关票据。部署前应先确认域功能级别、DC 版本和资源服务器服务身份，再在测试环境验证设备 SID 是否进入目标资源的复合访问令牌。参见 [Microsoft：Dynamic Access Control Overview](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/dynamic-access-control-overview)、[Kerberos Policy CSP：KerberosClientSupportsClaimsCompoundArmor](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-kerberos)、[ADMX_Kerberos：Support compound authentication](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-kerberos) 和 [MS-KILE：Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/1163bb03-7035-433e-b5a4-802247262d18)。
+`计算机配置 → 策略 → 管理模板 → 系统 → KDC`
+
+启用 **KDC support for claims, compound authentication, and Kerberos armoring**。该策略的选项含义如下：
+
+| 选项 | KDC 行为 | 使用条件 |
+| --- | --- | --- |
+| Not supported | 不提供声明、复合身份验证和 Kerberos armoring 支持 | 旧环境或明确不使用这些功能 |
+| Supported | 声明并支持这些功能；由客户端请求相应能力 | 逐步部署或域中仍有不支持新功能的 DC |
+| Always provide claims | 对适用账户始终提供声明 | 域功能级别至少为 Windows Server 2012，且域内所有 DC 均运行支持该功能的 Windows Server 版本 |
+
+同一域中的 DC 应使用一致的策略设置。部署声明和复合身份验证时，还必须保证有足够的受支持 DC 处理客户端请求；否则，客户端联系到不支持该功能的 DC 时，相关身份验证或声明获取会失败。Microsoft 的 DAC 部署指南明确要求域内具备足够的受支持 DC，并说明默认情况下客户端会优先使用站点内 DC。
+
+**客户端：请求用户声明和复合身份材料**
+
+在发起访问的 Windows 客户端上，进入：
+
+`计算机配置 → 策略 → 管理模板 → 系统 → Kerberos`
+
+启用 **Kerberos client support for claims, compound authentication and Kerberos armoring**。启用后，客户端会在域支持这些功能时请求声明，并提供建立复合身份验证所需的信息；未启用时，客户端不会主动请求这些信息。
+
+**资源服务器：声明是否接受复合身份**
+
+在文件服务器或其他承载目标服务的计算机上，配置 **Support compound authentication**。此策略控制该计算机的 AD 账户是否支持复合身份验证：
+
+- **Never**：该计算机账户不提供复合身份验证。
+- **Automatic**：当一个或多个应用程序配置为使用 DAC 时提供复合身份验证。
+- **Always**：始终提供复合身份验证。
+
+该设置属于资源服务器，不是客户端策略。若服务使用组托管服务账户（gMSA），应根据该服务账户和所用 Windows Server 版本的支持方式单独核对其复合身份验证配置，不要把计算机账户的策略选项直接等同于 gMSA 的配置属性。
+
+**KDC 是否主动请求复合身份**
+
+资源域的 KDC 还可以通过 **Request compound authentication** 策略主动请求复合身份验证。它与客户端的“Kerberos client support...”以及资源服务器的“Support compound authentication”是不同位置、不同职责的策略：
+
+- 客户端策略：决定客户端是否请求声明并提供复合身份材料。
+- 资源服务器策略：决定服务端计算机账户是否支持复合身份验证。
+- KDC 策略：决定域控制器是否支持相关协议，以及是否主动请求复合身份验证。
+
+不要把“客户端发送复合身份请求”“资源服务器声明支持”和“KDC 请求复合身份”当成同一个开关。三端配置必须匹配，服务票据中才会包含资源服务器可用于识别用户与设备的复合身份信息。
+
+**部署顺序与检查重点**
+
+建议先在测试域中按以下顺序配置：
+
+1. 确认域功能级别和所有 DC 的操作系统版本。
+2. 在相关 DC 上统一启用 KDC 声明与复合身份验证支持。
+3. 在客户端启用 Kerberos 声明与复合身份验证支持。
+4. 在资源服务器上启用复合身份验证支持。
+5. 按设计决定是否启用 KDC 的 Request compound authentication。
+6. 使用实际文件访问请求检查 Kerberos 服务票据、PAC 和资源访问结果，确认用户声明与设备身份确实参与了访问判断。
+
+不要仅凭 GPO 显示“已启用”就认定 DAC 已经正常工作。真正的判断依据是目标服务获得的 Kerberos 身份信息，以及文件服务器在访问检查中是否按预期使用用户声明、设备身份和资源属性。
+
+参考：[Microsoft Learn：Dynamic Access Control Overview](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/dynamic-access-control-overview)、[Kerberos Policy CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-kerberos)、[ADMX_Kerberos Policy CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-kerberos)、[Microsoft：Compound authentication and AD DS claims](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/operations/ad-fs-compound-authentication-and-ad-ds-claims)。
 
 #### 在文件服务器上使用动态访问控制
 
