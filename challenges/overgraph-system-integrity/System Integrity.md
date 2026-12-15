@@ -47,7 +47,7 @@ prompt: |
 answer: "TTP{u7p3m6d2q5v4x7ka}"
 match: trim
 hint: |
-  检查媒体服务处理 HLS 播放列表的方式，关注 FFmpeg concat/subfile 协议与本地文件读取边界，再确认泄露内容能否用于 SSH 身份验证。
+  检查媒体服务处理 HLS 播放列表的方式，关注播放列表引用外部资源时的文件访问边界，再确认泄露内容能否用于 SSH 身份验证。
 ~~~
 
 ~~~quiz
