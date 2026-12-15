@@ -89,11 +89,24 @@
       }
     },
     "challenge_mapping": {
-      "challenges/previous-integrated/Previous.md": ["web", "file", "user", "root"],
-      "challenges/previous-docs-access/Docs.md": ["web"],
-      "challenges/previous-file-read/Download.md": ["file"],
-      "challenges/previous-linux-foothold/SSH.md": ["user"],
-      "challenges/previous-linux-root/Terraform.md": ["root"]
+      "challenges/previous-integrated/Previous.md": [
+        "web",
+        "file",
+        "user",
+        "root"
+      ],
+      "challenges/previous-docs-access/Docs.md": [
+        "web"
+      ],
+      "challenges/previous-file-read/Download.md": [
+        "file"
+      ],
+      "challenges/previous-linux-foothold/SSH.md": [
+        "user"
+      ],
+      "challenges/previous-linux-root/Terraform.md": [
+        "root"
+      ]
     }
   },
   "reconstruction_boundaries": [
@@ -102,7 +115,8 @@
     "Terraform 1.8.5 is a real upstream binary, and the custom examples provider is a real Terraform Plugin SDK executable built from Go source.",
     "Root means target-container UID 0, not Docker host or Worker host root.",
     "The target is not privileged and receives no Docker socket, host mounts or host networking.",
-    "The TTP_E2E=1 target startup option adds a non-interactive Terraform approval environment setting for CI only; it does not inject or modify Flags."
+    "The TTP_E2E=1 target startup option adds a non-interactive Terraform approval environment setting for CI only; it does not inject or modify Flags.",
+    "The original HTB root path uses a malicious Terraform Provider to obtain a SUID root shell. This reconstruction instead uses a custom real Terraform Plugin SDK provider that reads a root-only file through a symlink and copies it into the public examples directory. This proves root-context Provider execution and the same source_path validation weakness, but it is not byte-for-byte or action-for-action identical to the original SUID-shell path."
   ],
   "reproducibility_gaps": [
     "Node base images are referenced by tags rather than immutable digests.",
@@ -112,9 +126,16 @@
   ],
   "acceptance": {
     "workflow": ".github/workflows/previous-e2e.yml",
-    "stage_modes": ["web", "file", "user", "root", "integrated"],
+    "stage_modes": [
+      "web",
+      "file",
+      "user",
+      "root",
+      "integrated"
+    ],
     "stage_policy": "Each focused Challenge starts from a separate clean target. Web stops after the Docs Flag; File repeats the Web path and stops after flag2; User repeats Web/File and stops after SSH User Flag; Root repeats all prerequisites and stops after Root; integrated retrieves all four Flags.",
     "latest_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49477987398",
-    "status": "pending"
+    "status": "pending",
+    "current_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49477987398"
   }
 }
