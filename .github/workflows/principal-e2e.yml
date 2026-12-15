@@ -182,7 +182,10 @@ jobs:
             EXPECTED_USER_FLAG="$USER_FLAG" \
             EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
             PAC4J_EXPECT_VULNERABLE=1 PRINCIPAL_MODE="$mode" \
-              python labs/principal/tests/acceptance.py
+              python labs/principal/tests/acceptance.py || {
+                docker logs principal-vulnerable
+                return 1
+              }
           }
 
           # Discard the browser-smoke target; each Challenge gets its own clean instance.
