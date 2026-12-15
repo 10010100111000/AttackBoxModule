@@ -1720,25 +1720,56 @@ C:\> ldifde -i -f schema-extension.ldf -c "cn=schema,cn=configuration,dc=x" "#sc
 
 参考：[Microsoft Learn：Attribute-Schema Class](https://learn.microsoft.com/en-us/windows/win32/adschema/c-attributeschema)、[Microsoft Learn：Class-Schema Class](https://learn.microsoft.com/en-us/windows/win32/adschema/c-classschema)、[MS-ADTS：Schema Objects](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/)。
 
-#### 使类和属性失效
+#### 使类和属性失效（Defunct）
 
-Active Directory 不允许从架构中删除对象。不过，如果林运行在 Windows Server 2003 或更高版本的功能级别上，就可以重新定义或禁用类和属性。这使管理员能够纠正设计错误，或者停用已经不再使用的类和属性。
+Active Directory 不提供普通意义上的架构对象删除操作。架构类和属性一旦创建并复制到林中，就成为该林架构的一部分。对于不再使用的定义，管理员可以将其标记为失效（Defunct），使目录服务停止把它作为有效的类或属性用于新对象和后续写入。
 
-如果某个类或属性已经不再需要，可以将其禁用，这通常称为将架构对象标记为*失效（Defunct）*。可以将架构对象的 `isDefunct` 属性设置为 `TRUE`，也可以在 Active Directory Schema MMC 管理单元中取消选中“属性处于活动状态”或“类处于活动状态”选项。
+失效通过架构对象的 `isDefunct` 属性表示。将其设置为 `TRUE)，表示该定义不再处于活动状态；这不是删除对象，也不会自动删除现有目录对象或属性值。架构管理工具可以显示失效对象，供管理员识别和清理。
 
-要使属性成功失效，系统会检查该属性是否仍被任何未失效类用作必需属性或可选属性，以及它是否仍被用作某个类的 RDN 属性（`rDNAttID`）。
+**使属性失效前的检查**
 
-要使类成功失效，系统会检查该类是否仍被其他未失效类用作父类、辅助类或可能的上级类。如果以后需要重新启用该架构对象，可以将 `isDefunct` 设置为 `FALSE`。重新启用时，系统会执行与创建相应类型架构对象时相同的检查。
+属性仍被活动类引用时，不能直接失效。必须先检查：
 
-> **注意**：若要在 Active Directory Schema MMC 管理单元中查看已经失效的属性和类，需要启用失效对象的显示。可以通过“视图”→“失效对象”完成。
+- 是否仍被任何活动类的 `mustContain)、`systemMustContain)、`mayContain) 或 `systemMayContain) 引用；
+- 是否仍被某个类用作相对可分辨名称属性（`rDNAttID)；
+- 是否存在应用程序、同步规则或管理脚本继续读取或写入该属性；
+- 目录对象实例中是否仍保存该属性值。
 
-将架构对象标记为失效，不会删除 Active Directory 中已经保存的相关数据。因此，在使类失效之前，应先从目录中删除该类的所有实例；在使属性失效之前，也应清除所有对象上该属性的值。
+先从相关类定义中移除引用，再迁移或清理现有对象中的属性值，最后才将属性标记为失效。不能只清空属性值就认为架构依赖已经解除，因为活动类仍可能声明该属性可用或必需。
 
-架构对象失效后，系统会将其视为不可用于创建新实例。尝试创建该类的对象，或向现有对象写入该失效属性，都会失败。不过，作为失效类实例的对象仍然可以删除；搜索失效类的实例也仍然有效。搜索包含失效属性的未失效类同样可以成功，而且所有属性（无论是否失效）仍然可以读取。
+**使类失效前的检查**
 
-保留这些行为，是为了让管理员和应用程序能够找到并清理失效对象实例，以及删除失效属性中遗留的值。
+类仍被其他活动类引用时，也不能直接失效。需要检查：
 
-> **注意**：架构对象失效后，其 `distinguishedName`、OID 和 `lDAPDisplayName` 仍然存在。不能创建另一个使用这些相同值的架构对象，不过在大多数情况下，可以修改失效对象的这些值。一个例外是：如果某个 OID 曾用于 `objectClass` 的 RDN 属性，则不能重新使用该 OID。
+- 是否仍被其他类的 `subClassOf) 引用；
+- 是否仍被其他类的 `auxiliaryClass) 或 `systemAuxiliaryClass) 引用；
+- 是否仍被其他类的 `possSuperiors) 或 `systemPossSuperiors) 引用；
+- 目录中是否仍存在该类的对象实例；
+- 是否有应用程序依赖该类创建、查询或识别对象。
+
+必须先解除活动类之间的引用，并迁移或删除该类的现有对象实例，才能进行失效处理。仅将类标记为失效，不会自动删除目录中基于该类创建的对象。
+
+**失效后会发生什么？**
+
+失效对象仍保留在 Schema NC 中，OID、LDAP Display Name 和架构对象 DN 等标识不会因为设置 `isDefunct=TRUE) 而自动释放。目录服务不再允许使用失效类创建新实例，也不允许向对象写入失效属性；但管理员仍可以查询相关架构对象，并查找、迁移或删除遗留实例和属性值。
+
+例如，某个自定义属性 `contosoEmployeeCode) 被标记为失效后，已有用户对象中的该属性值不会自动消失。管理员仍需通过 LDAP 查询找出保存该属性的对象，迁移或清理这些值。对于失效类，原有对象实例也仍留在目录中，必须按应用迁移方案处理。
+
+失效不是数据清理工具，也不是回滚操作。若要停用某个应用，应先完成数据迁移、更新依赖该属性或类的应用程序，并确认目录中不再有依赖，再执行架构失效。
+
+**重新启用失效对象**
+
+在满足架构验证规则的情况下，可以将 `isDefunct) 改回 `FALSE) 重新启用定义。重新启用时，目录服务会重新检查该架构对象的定义及其依赖关系。重新启用不会自动恢复已经迁移或删除的数据，也不会自动修复应用程序配置；它只是让该架构定义重新成为有效定义。
+
+架构对象失效或重新启用后，变更需要通过 Schema NC 复制传播，并由各 DC 更新架构缓存。若要在某台 DC 上立即使用变更，应确认该 DC 已收到 Schema NC 更新，再按前文介绍的方法刷新该 DC 的架构缓存。
+
+**标识符不会因失效而自动回收**
+
+失效对象仍占用其架构标识。不能仅因为对象已失效，就假设原来的 OID、LDAP Display Name 或 Schema DN 已经可以分配给另一项定义。设计新的架构扩展时，应分配新的 OID 和不冲突的名称，并在组织的 OID 台账中保留旧定义的记录。
+
+在 AD Schema MMC 中，可以通过“视图”→“失效对象”显示已失效的类和属性。查看这些对象有助于审计历史扩展和确认迁移情况，但不会改变它们的失效状态。
+
+参考：[Microsoft Learn：Defunct Schema Objects](https://learn.microsoft.com/en-us/windows/win32/ad/defunct-schema-objects)、[MS-ADTS：Schema Object Constraints](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/)。
 
 #### 缓解架构冲突
 
