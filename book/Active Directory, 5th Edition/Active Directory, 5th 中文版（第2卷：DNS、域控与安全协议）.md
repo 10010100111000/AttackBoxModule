@@ -2423,6 +2423,8 @@ Microsoft 对 CVE-2024-26248 和 CVE-2024-29056 的部署阶段已经结束：
 
 PAC（Privilege Attribute Certificate，特权属性证书）是 Microsoft Kerberos 扩展定义的授权数据结构。它作为授权数据（AuthorizationData）嵌入 Kerberos 票据；TGT 和服务票据都可以携带 PAC。PAC 不是票据本身，也不是 Windows 访问令牌。PAC 通过多个类型化缓冲区承载身份与授权信息；常见内容包括用户及组 SID、组属性、资源组信息、额外 SID，以及在适用环境中出现的用户声明、设备组和设备声明。不同票据类型与系统版本可能具有不同的缓冲区组合，不能假设每张 PAC 都具有完全相同的内容。
 
+> **术语提醒：PAC 不是 X.509 证书。** 名称中的 Certificate 容易让人联想到数字证书，但 PAC 实际上是 Kerberos 票据中的一组类型化授权数据缓冲区。它不会像用户证书那样通过证书链证明公钥持有者身份；它的可信度来自 Kerberos 票据加密、PAC 签名，以及适用场景下由服务端或域控制器执行的验证。阅读协议文档时，可以把 PAC 理解为随票据传递的 Windows 授权信息集合，而不要把它与智能卡证书、TLS 证书或 PKINIT 使用的 X.509 证书混为一谈。参见 [MS-PAC：Privilege Attribute Certificate Data Structure](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/).
+
 > **大小限制提示**：Kerberos `MaxTokenSize` 限制的是 Kerberos 身份验证上下文令牌缓冲区；LSA 访问令牌的组 SID 数量限制是另一套机制。两者都可能受组成员数量影响，但故障位置和排查方法不同，参见《Active Directory》第1卷第2章。
 
 ![PAC 从 KDC 到 Windows 访问令牌的处理关系](./image/diagrams/kerberos-pac-token-authorization.svg)
