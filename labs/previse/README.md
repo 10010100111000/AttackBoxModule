@@ -34,10 +34,10 @@ The application keeps ordinary account, file, download and log workflows functio
 ## Progressive Challenge path
 
 - **Previse Web**: HTTP response, backup archive and Web service-identity Flags. Question Quizzes cover HTTP 302, the Location header, the backup configuration file, the Web process identity and the PHP command-execution function.
-- **Previse User**: repeats the three Web Flags, adds the original User Flag, and checks understanding of the MD5Crypt hash format.
-- **Previse Root**: repeats all earlier Flags, adds the original Root Flag, and checks the role of PATH in executable lookup.
+- **Previse User**: starts from a clean public HTTP entry, repeats the three Web Flag stages, adds the original User Flag, and checks understanding of the MD5Crypt hash format.
+- **Previse Root**: starts from a separate clean public HTTP entry, repeats the Web and User stages, adds the original Root Flag, and checks the role of PATH in executable lookup.
 
-Question Quizzes are factual learning checkpoints, not additional Flag stages. The E2E suite verifies each distinct Flag acquisition boundary once; repeated Flag answers across Challenges reuse that evidence.
+Question Quizzes are factual learning checkpoints, not additional Flag stages. The dedicated player workflow runs Web, User and Root modes against three separate clean target instances. Each mode repeats its required earlier stages and stops at its own final Flag boundary.
 
 ## Build and run
 
@@ -51,7 +51,7 @@ Browse to `http://127.0.0.1:8080/login.php`. The application follows the origina
 ## Validation evidence
 
 - Dedicated full-chain CI #122: https://github.com/10010100111000/AttackBoxModule/actions/runs/48519024513
-- An independent non-root player acquired all five distinct Flags through the intended HTTP, backup, Web-service identity, SSH User and sudo PATH Root boundaries.
+- Independent non-root Web, User and Root players each started from a clean target and acquired their own expected Flag boundary through the intended HTTP, backup, Web-service identity, SSH User and sudo PATH Root paths.
 - The player E2E verifies the original Unicode-salt MD5Crypt account can authenticate to the PHP application, recovers the database hash offline, and reuses the recovered credential over real OpenSSH.
 - Normal business checks cover account validation/creation, database-backed file upload/download/delete, protected backup retention, status counts, all three log delimiters and logout.
 - A desktop Chromium smoke verifies login, navigation, file download/upload/delete, status, tab-delimited log export and logout.
