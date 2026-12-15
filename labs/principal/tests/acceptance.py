@@ -234,15 +234,15 @@ def check_ssh_chain():
             status == 0 and user_flag.strip() == EXPECTED["user"],
             "svc-deploy reads the exact User Flag from its home directory"
         )
-        if MODE == "user":
-            print("ACCEPTANCE PASS: Principal User Challenge stopped after the exact User Flag")
-            return
-
         status, denied, error = ssh_command(client, "cat /root/root.txt")
         require(
             status != 0 and "Permission denied" in (denied + error),
             "svc-deploy cannot directly read the root-only Flag"
         )
+
+        if MODE == "user":
+            print("ACCEPTANCE PASS: Principal User Challenge stopped after the exact User Flag; Root Flag remained unreadable")
+            return
 
         status, group_files, error = ssh_command(
             client, "find / -xdev -group deployers -ls 2>/dev/null; true"
