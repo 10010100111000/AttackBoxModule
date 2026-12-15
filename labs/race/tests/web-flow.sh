@@ -23,7 +23,7 @@ done
 test -n "$backup_credential"
 backup_user="${backup_credential%%:*}"
 backup_password="${backup_credential#*:}"
-test "$backup_user" = "max"
+test "$backup_user" = "backup"
 test -n "$backup_password"
 cleanup_process_probe
 trap - EXIT
