@@ -83,7 +83,7 @@
 - [x] `ledger` — 已对照 MIT 上游 Invoice Management System、Flask/Jinja/SQLAlchemy 真实业务路径和三个明确的 TTP 授权缺陷：跨卖家发票读取、发票创建时外部产品 ID、卖家目录缺少 admin role 检查。三道 Challenge 是累积式设计：Invoice Archive 提交 Flag1；Stock Transfer 从全新卖家账户重做并提交 Flag1+Flag2；Office Directory 从第三个全新卖家账户重做三阶段并提交全部三枚 Flag。Quiz Hint 分别指向发票归属、商品选择/归属、卖家与管理员目录职责，和实际实现/母稿 Writeup 一致；没有额外无关知识题。E2E #49258532542 使用三个独立新卖家账户分别验证三个阶段、真实 HTTP Flag 读取、正常发票/PDF 流程和 admin edit 权限负向控制，当前分支通过。
 - [x] `nibbles` — 已对照 0xdf https://0xdf.gitlab.io/2018/06/30/htb-nibbles.html、cornfield https://cornfield.sh/htb-nibbles/、CVE-2015-6967 与 Nibbleblog 上游 commit `6fe138276e82ed604bb35a960327a4ac0b485097` 核对。真实 Nibbleblog 4.0.3 / My Image 插件，Apache/PHP 监听 80，SSH 22；首页 IP 可直接访问，发现 CMS 后将 `nibbles.trytopwn.test` 映射至同一 IP，以匹配 CMS canonical URL/Feed/Sitemap。原始上传控制器、PHP 执行、XML 用户数据、原生 sudoers 和用户可写 monitor.sh 均保留；OS/PHP 运行环境差异在 README 中披露。三份 Challenge 的分类、标签、Quiz/Hint、Flag 映射和独立入口均已核对。审查分支 #37（Run 49459975712）完整通过三个独立干净实例：综合题 Web→User→Root、My Image Upload Web foothold→User Flag、Sudo Monitor 从公开入口重走前置链→Root Flag；每次均验证精确版本 Flag。镜像 26,166,229 bytes；各实例运行约 15.45–15.59 MiB/160 MiB、7 PIDs。
 - [~] `nocturnal` — 已对照 01xJB https://01xjb.github.io/writeups/hackthebox/linux/easy/nocturnal/、HTB 官方机器页及 ISPConfig CVE-2023-46818 资料核对。Ubuntu 20.04 / Nginx 1.18 / PHP-FPM 7.4 / SQLite / OpenSSH；公网 HTTP 80，Nginx default_server 接受 IP 访问，无需 hosts；ISPConfig 3.2.10p1 仅监听 loopback 8080，必须经 SSH 隧道。真实利用链保留 IDOR/用户名 oracle→ODT 凭据→备份密码字段 newline/tab 命令注入→www-data 读取 .env/SQLite→MD5 恢复 Tobias→SSH→ISPConfig 语言编辑 CVE-2023-46818 Root。四份 Challenge 原文存在“接续上一题”前置依赖，已改为分别从公开 IP:80 重新完成所需路径，并补齐分类、标签、Hint 和 Flag-only 目标。旧 E2E 仅单实例综合链；已重构为四种模式和四个独立干净实例，另为桌面浏览器验收使用单独实例。当前分支已将专用工作流改为四个独立干净实例，并保留 `workflow_dispatch`。但默认分支 `.github/workflows/nocturnal-e2e.yml` 的 push 分支白名单不包含本审查分支；本轮又明确不允许修改 main 或创建 PR，因此当前无法通过 push 触发这份分支版本的工作流，GitHub Actions 也没有提供可用的手动 dispatch connector。需要在 GitHub Actions 页面选择本审查分支手动运行 `Nocturnal independent Challenge E2E`，再确认四条独立链和桌面 Chromium 结果。历史 #46938711430 仅证明旧单实例链，不冒充本轮验收。
-- [ ] `nodeblog` — `labs/nodeblog/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [~] `nodeblog` — 已对照 HTB NodeBlog、0xdf、7Rocky、Haxez 与 node-serialize 安全公告核对。Node 20/Express 4.21.2/Mongoose 8.9.5/真实 MongoDB 8.0.40/libxmljs2 0.37.0/node-serialize 0.0.4；HTTP 5000，无需 hosts。三段真实链为 MongoDB `$ne` NoSQLi→私密文章 Flag01、libxml2 `noent:true` XXE→本地文件 Flag02、上游 node-serialize IIFE 在签名验证前执行→nodeblog 用户 Flag03。正常博客创建/编辑/删除、登录/登出和 XML 导入流程已由原有独立 HTTP acceptance 覆盖。发现并修正三道 Challenge 缺少 Hint 的问题，Hint 同步写入 release generator；将 E2E 拆为 `nosql`、`xxe`、`complete` 三种模式，每种启动全新 MongoDB/应用实例。修正 Writeup 中第三阶段 node-serialize 函数标记拼写。新增 source-lock.json，MongoDB Server 固定到官方 8.0.40 包版本（包校验和仍未固定），Node 基础镜像仍使用可变 `node:20-bookworm-slim` 标签。当前专用 E2E 仍为 PR 触发，审查纪律不允许创建 PR，因此当前分支三实例 E2E 未运行；历史单实例结果不冒充本轮独立验收。
 - [ ] `oouch` — `labs/oouch/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `openadmin` — `labs/openadmin/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `outbound` — `labs/outbound/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -378,11 +378,11 @@
 ### nocturnal-ssh
 - [~] `challenges/nocturnal-ssh/Nocturnal SSH.md` — 已改为从 HTTP IP:80 独立重走 Web 前置链，读取 .env/SQLite、恢复 MD5 凭据并 SSH 登录 Tobias，只提交 User Flag；已补分类、标签、入口和 Hint。独立 E2E 模式已实现，当前分支验收未运行。
 ### nodeblog-complete
-- [ ] `challenges/nodeblog-complete/Ghost Session.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/nodeblog-complete/Ghost Session.md` — 三阶段 Web-only 综合题，HTTP IP:5000 独立入口；三枚 Flag 对应 NoSQLi/XXE/反序列化，已补逐阶段 Hint；完整链独立干净实例 E2E 待运行。
 ### nodeblog-nosql
-- [ ] `challenges/nodeblog-nosql/Backstage Pass.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/nodeblog-nosql/Backstage Pass.md` — 从 HTTP IP:5000 公开首页开始，NoSQLi 认证绕过并读取私密 Staff Notes Flag；已补请求类型/JSON 数据结构 Hint；独立干净实例 E2E 待运行。
 ### nodeblog-xxe
-- [ ] `challenges/nodeblog-xxe/Paper Trail.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/nodeblog-xxe/Paper Trail.md` — 从 HTTP IP:5000 独立重做作者访问，再通过文章 XML 导入触发 XXE；提交 Flag01 与 Flag02，已补两阶段 Hint；独立干净实例 E2E 待运行。
 ### oouch-root
 - [ ] `challenges/oouch-root/Oouch Root.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### oouch-user
