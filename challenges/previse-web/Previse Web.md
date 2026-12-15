@@ -33,6 +33,8 @@ prompt: |
   提交账户管理页面原始响应中保存的完整 Flag。
 answer: "TTP{previse_http_302_7m4q9p2c}"
 match: trim
+hint: |
+  先直接检查账户管理页面的 HTTP 响应。注意状态码、Location 响应头，以及重定向响应是否仍包含页面正文。
 ~~~
 
 ~~~quiz
@@ -51,6 +53,8 @@ prompt: |
   提交站点备份归档中保存的完整 Flag。
 answer: "TTP{previse_backup_4v8n2d6r}"
 match: trim
+hint: |
+  先从账户管理流程获得站点访问权限，再检查 Files 页面提供的站点归档。解压后留意部署说明和数据库连接配置。
 ~~~
 
 ~~~quiz
@@ -87,4 +91,6 @@ prompt: |
   提交 Web 处理服务身份可读取的内部记录中保存的完整 Flag。
 answer: "TTP{previse_www_data_9k3p5x7b}"
 match: trim
+hint: |
+  检查日志导出功能如何处理 delim 参数，并确认外部命令实际以哪个 Web 服务身份执行。再检查该身份可读取的私有记录。
 ~~~
