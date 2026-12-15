@@ -43,7 +43,7 @@ The reconstruction deliberately uses its own accounts and passwords rather than 
 - The exact original ISPConfig patch version is not established. The reproduction pins the official vulnerable 3.2.10p1 release.
 - ISPConfig listens only on 127.0.0.1:8080; TCP/8080 is not exposed to the attacker network.
 - The vulnerable language editor is enabled through admin_allow_langedit=yes.
-- One target container and one separate disposable non-root attacker for E2E.
+- One published target image, a separate non-root browser, and a separate non-root network attacker. Acceptance creates a new target container for each of the four Challenges.
 
 ## Desktop frontend acceptance
 
