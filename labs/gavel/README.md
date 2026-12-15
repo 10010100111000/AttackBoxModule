@@ -15,7 +15,7 @@ The original reconstruction had genuine MySQL auction rules and a working JSON b
 3. User: Flag 03 is `/home/auctioneer/user.txt`; the recovered credential works with `su`, while SSH denies `auctioneer`.
 4. Root: Flag 04 is `/root/root.txt`; the native daemon accepts a readable `RULE_PATH` PHP ini override.
 
-Flags 01 and 02 are TryToPwn teaching additions; the original machine's conventional objectives are User and Root. Build-time seed copies live in root-only `/root/.gavel-seed`; only the intended stage-specific paths are readable to the relevant service accounts, and the release manifest is not copied into the target image. See `docs/GAVEL_LAB_PLAN.md`.
+Flags 01 and 02 are TryToPwn teaching additions; the original machine's conventional objectives are User and Root. Build-time seed copies live in root-only `/root/.gavel-seed`; only the intended stage-specific paths are readable to the relevant service accounts, and the release manifest is not copied into the target image. See [`SOURCE-LOCK.md`](SOURCE-LOCK.md) for pinned components, original-source references and reconstruction boundaries.
 
 ## Services
 - HTTP: port 80, virtual host `gavel.htb`.
@@ -30,6 +30,10 @@ docker build -t ttp-gavel -f labs/gavel/Dockerfile labs/gavel
 docker run --rm -p 8080:80 -p 2222:22 ttp-gavel
 curl -H 'Host: gavel.htb' http://127.0.0.1:8080/
 ```
+
+## Challenge progression
+
+Four cumulative Challenges share this single target and immutable 0.1.0 release: PDO Sort Order (SQLi), Auction Rules (Runkit), Auctioneer (local user pivot), and Complete (Unix-socket daemon / RULE_PATH). Each Challenge starts from the initial target state and repeats the preceding Flag stages. Each includes guided Questions with answers and Hints; the release generator synchronizes only Flag Quiz answers and preserves the knowledge Questions.
 
 ## Full-chain verification
 
