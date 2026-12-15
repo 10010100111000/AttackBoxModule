@@ -10,7 +10,7 @@
 
 ## Runtime design
 
-`GUARDIAN_DOMAIN` defaults to the reserved `trytopwn.test` domain. A registered domain, public DNS zone, or public A record is not required. The target derives its virtual hosts from this value and writes loopback entries inside its own container. CI uses Docker network aliases for the same names. An external AttackBox/browser can use the platform's private DNS or map the three hostnames to the target's private lab IP in its hosts file. Keep HTTP/SSH reachable only over the lab network or VPN.
+`GUARDIAN_DOMAIN` defaults to the reserved `trytopwn.test` domain. A registered domain, public DNS zone, or public A record is not required. The target derives its virtual hosts from this value and writes loopback entries inside its own container. CI uses Docker network aliases for the same names. An external AttackBox/browser initially needs only `guardian.trytopwn.test`. Follow the Student Portal link on the landing page to discover `portal.guardian.trytopwn.test`; discover the Gitea virtual host from the later service clue and host-header enumeration. Add each discovered hostname to private DNS or the hosts file only when needed. Do not preconfigure all three names before starting. Keep HTTP/SSH reachable only over the lab network or VPN.
 
 One Ubuntu 22.04 Docker image and one target container:
 
