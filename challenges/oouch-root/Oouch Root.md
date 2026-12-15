@@ -16,7 +16,7 @@ Oouch 将 Web 应用、SSH 服务和系统管理组件部署在同一目标环�
 
 **Web 入口：** http://<靶机IP>:5000/
 
-本题不依赖其他 Challenge 的完成记录或预先取得的 SSH 会话。需要从公开入口重新完成必要的 Web 身份关联、授权和 SSH 凭据获取流程，再独立调查本地权限边界。最终目标是取得目标容器内的 root 权限并提交 Root Flag；本题不涉及 Worker 宿主机提权。
+从全新靶机的公开 Web 入口开始，重新完成身份关联、OAuth 授权和 SSH 凭据获取；随后通过靶机 IP 的 TCP/22 登录 qtc，再调查本地权限边界。内部 SSH 与 uWSGI Socket 均需在取得普通用户访问后自行发现。本题不依赖其他 Challenge 的完成记录或预先取得的会话，最终只提交目标容器内的 Root Flag，不涉及 Worker 宿主机提权。
 
 ~~~quiz
 title: 确认内部 SSH 服务端口
