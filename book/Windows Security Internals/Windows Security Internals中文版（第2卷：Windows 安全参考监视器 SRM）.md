@@ -4784,7 +4784,7 @@ function Test-MandatoryIntegrityLevel {
     } else {
       ❸ $sd_il_sid = Get-NtSid -IntegrityLevel Medium
         $access = Get-NtAccessMask -MandatoryLabelPolicy NoWriteUp
--GenericMapping $GenericMapping
+-GenericMapping $mapping
     }
 
   ❹ if (Test-NtTokenPrivilege -Token $token SeRelabelPrivilege) {
