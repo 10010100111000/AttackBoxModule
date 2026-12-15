@@ -3474,6 +3474,19 @@ NT AUTHORITY\INTERACTIVE: (Allowed)(None)(Full Access)
 
 为了支持共享目录等功能，继承实现支持四个特殊的创建者SID。当安全描述符继承包含这些SID之一的ACE时，继承实现将用创建者令牌中的特定SID替换创建者SID：
 
+这里的 `CREATOR OWNER` 不应与第 5 章介绍的 `OWNER RIGHTS` 混淆。两者名称相似，但用途完全不同：
+
+| SID | 数值 | 作用时机 | 解决的问题 |
+| --- | --- | --- | --- |
+| `CREATOR OWNER` | `S-1-3-0` | 创建对象、生成继承安全描述符时 | 将继承 ACE 中的占位 SID 替换为创建者令牌的 Owner SID |
+| `OWNER RIGHTS` | `S-1-3-4` | 对象访问检查时 | 代表当前对象所有者，控制其默认隐含的 `READ_CONTROL` 和 `WRITE_DAC` |
+
+![CREATOR OWNER 与 OWNER RIGHTS 的区别](./image/diagrams/creator-owner-vs-owner-rights.svg)
+
+*补充示意图：CREATOR OWNER 参与安全描述符继承；OWNER RIGHTS 参与对象所有者的访问权限判断。*
+
+
+
 ***CREATOR OWNER\*** (S-1-3-0)  替换为令牌的所有者
 
 ***CREATOR GROUP\*** (S-1-3-1)  替换为令牌的主组
@@ -3515,6 +3528,8 @@ CREATOR GROUP: (Allowed)(ContainerInherit, InheritOnly)(GenericRead)
 我们首先在父安全描述符中添加两个带有*CREATOR OWNER*和*CREATOR GROUP* SID的ACE，赋予这些ACE不同的访问级别以便区分❶。然后，我们基于父安全描述符创建一个新的安全描述符，指定将其用于容器❷。在格式化输出中，我们看到用户的SID已替换了*CREATOR OWNER* SID。此SID基于令牌中的所有者SID❸。我们还可以看到*CREATOR GROUP* SID已被替换为令牌中的组SID❹。
 
 由于我们为容器创建了安全描述符，我们还看到有两个InheritOnly ACE，其创建者SID未被更改。此行为允许创建者SID传播到任何未来的子对象。
+
+因此，父目录中的 `CREATOR OWNER` ACE 并不表示父目录当前的所有者就是未来每个子对象的所有者。它是一个继承占位符：当创建文件或子目录时，继承处理会根据创建者令牌中的 Owner SID 为新对象生成适用的 ACE；如果该对象本身还是容器，并且 ACE 需要继续向下传播，继承副本可以保留 `CREATOR OWNER` 并带有 `InheritOnly` 标志。这样，下一层子对象创建时仍能根据新的创建者身份进行替换。
 
 ##### 分配强制标签
 
