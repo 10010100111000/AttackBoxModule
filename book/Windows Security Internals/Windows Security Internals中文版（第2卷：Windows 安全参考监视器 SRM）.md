@@ -4345,7 +4345,8 @@ function Get-PSGrantedAccess {
 
     ## Get-TokenAccess defined below.
     Resolve-TokenAccess $context
-  ❸ if (Test-NtAccessMask $context.RemainingAccess -Empty) {
+  ❸ if ((Test-NtAccessMask $context.RemainingAccess -Empty) -and
+        !$context.Token.AppContainer) {
        ❹ return Get-AccessResult STATUS_SUCCESS $context.Privileges
 $DesiredAccess
     }
@@ -4396,7 +4397,7 @@ function Get-AccessResult {
 
 *代码清单 7-3：实现 Get-AccessResult 辅助函数*
 
-接下来，令牌访问检查更新上下文中的 `RemainingAccess` 属性 ❸。如果 `RemainingAccess` 变为空，则我们可以断定已获得所有访问权限，并返回 `STATUS_SUCCESS` ❹。如果非空，则进行第二次检查：如果调用者请求了 `AccessSystemSecurity` 但令牌未授予该权限，则此检查失败 ❺。
+接下来，令牌访问检查更新上下文中的 `RemainingAccess` 属性 ❸。如果 `RemainingAccess` 变为空，普通令牌可以直接返回 `STATUS_SUCCESS` ❹。**但如果令牌属于 AppContainer，不能在这里提前返回**：即使特权或所有者检查已经满足了普通身份一侧的请求，仍必须进入 DACL 阶段，验证包 SID 或能力 SID 是否也获得了相应授权。若此处提前返回，就会绕过 LowBox 的第二主体检查。如果剩余掩码非空，则继续检查：如果调用者请求了 `AccessSystemSecurity` 但令牌未授予该权限，则此检查失败 ❺。
 
 最后，执行自主访问检查。与令牌访问检查一样，我们检查 `RemainingAccess` 属性：如果为空，则调用者已获得其请求的所有访问权限 ❻；否则，拒绝访问 ❼。有了上述概述，让我们逐一深入探讨每项检查的细节。
 
