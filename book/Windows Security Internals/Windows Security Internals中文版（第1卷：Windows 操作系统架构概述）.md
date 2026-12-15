@@ -2537,10 +2537,6 @@ Handle ProcessId ThreadId ClassName
 
 消息传递主要有两种方式：发送（Send）与投递（Post）。`SendMessage` 将消息交给目标窗口过程处理，并等待窗口过程返回结果；如果目标线程没有及时处理消息，发送方也可能一直等待。`PostMessage` 则把消息放入创建该窗口的线程消息队列后立即返回，目标线程稍后在消息循环中取出并处理。投递成功只表示消息进入队列，不代表窗口过程已经执行或操作已经完成。
 
-![SendMessage 与 PostMessage 的处理路径](./image/diagrams/window-message-send-post.svg)
-
-*补充示意图：SendMessage 等待目标窗口过程处理并返回；PostMessage 将消息放入目标线程的队列后立即返回，之后由消息循环分派。*
-
 代码清单 3-6 中的 `ProcessId` 和 `ThreadId` 表示创建窗口的进程和线程。窗口与创建它的线程关联，窗口过程通常由该线程执行。窗口消息只能在位于同一桌面的进程之间传递；即使位于同一桌面，跨进程消息仍可能受到 UIPI 等安全机制限制。创建窗口的线程通常运行消息循环：通过 `GetMessage` 或 `PeekMessage` 取得消息，必要时调用 `TranslateMessage` 转换键盘消息，再由 `DispatchMessage` 将消息分派给相应的窗口过程。如果线程长时间不处理消息，窗口就可能被系统标记为无响应。
 
 最后一列 `ClassName` 是窗口类（Window Class）的名称。窗口类定义创建窗口时使用的公共属性及窗口过程等信息。调用 `CreateWindowEx` 时需要指定窗口类，应用程序可以注册自己的窗口类，也可以使用系统提供的按钮等标准控件类。
