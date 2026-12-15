@@ -39,6 +39,22 @@ get_nonce() {
     printf '%s\n%s\n' "$name" "$value"
 }
 
+download_latest_backup() {
+    local output="$1"
+    local url
+    curl -fsS -b "$cookies" "$base/racers/admin/tools/backups" -o /tmp/race-backups-manager.html
+    url=$(grep -oE 'href="[^"]*task:backup/download:[^"]*"' /tmp/race-backups-manager.html | head -n1 | sed 's/^href="//;s/"$//' | sed 's/&amp;/\&/g')
+    test -n "$url"
+    case "$url" in
+        http://*|https://*) ;;
+        /*) url="$base$url" ;;
+        *) echo "Unexpected Grav backup download URL: $url" >&2; return 1 ;;
+    esac
+    curl -fsS -b "$cookies" -D "$output.headers" -o "$output" "$url"
+    test -s "$output"
+    echo "PASS: authenticated Grav Admin backup download: $output"
+}
+
 echo "CHECK backup account login form"
 curl -fsS -c "$cookies" "$base/racers/admin/login" -o /tmp/race-login.html
 mapfile -t nonce < <(get_nonce /tmp/race-login.html)
@@ -49,7 +65,8 @@ curl -fsS -b "$cookies" "$base/racers/admin/tools" -o /tmp/race-tools.html
 backup_url=$(grep -oE 'data-ajax="[^"]*backup.json[^"]*"' /tmp/race-tools.html | head -n1 | sed 's/^data-ajax="//;s/"$//' | sed 's/&amp;/\&/g')
 test -n "$backup_url"
 curl -fsS -b "$cookies" "$base$backup_url" -o /tmp/race-backup-first.response
-echo "PASS backup account login and first native backup request"
+download_latest_backup /tmp/race-backup-first.zip
+echo "PASS backup account login and first player-visible archive download"
 
 echo "CHECK Patrick real Forgot Password request in a separate unauthenticated session"
 forgot_cookies=/tmp/race-forgot.cookies
@@ -69,4 +86,5 @@ curl -fsS -b "$cookies" "$base/racers/admin/tools" -o /tmp/race-tools-after-rese
 backup_url=$(grep -oE 'data-ajax="[^"]*backup.json[^"]*"' /tmp/race-tools-after-reset.html | head -n1 | sed 's/^data-ajax="//;s/"$//' | sed 's/&amp;/\&/g')
 test -n "$backup_url"
 curl -fsS -b "$cookies" "$base$backup_url" -o /tmp/race-backup-second.response
-echo "PASS: two native Grav backups around the real password-reset request"
+download_latest_backup /tmp/race-backup-second.zip
+echo "PASS: two native Grav backups around the real password-reset request; both archives were downloaded through the player-facing Admin link"
