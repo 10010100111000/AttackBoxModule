@@ -189,6 +189,8 @@ ACE 的排列顺序会影响访问检查结果。Windows 管理工具通常维�
 
 
 
+关于 ACE 继承规则、目录服务继承标志、对象类限定和继承保护，参见 [Microsoft Learn：Inheritance and Delegation of Administration](https://learn.microsoft.com/en-us/windows/win32/ad/inheritance-and-delegation-of-administration)、[Access Control Inheritance](https://learn.microsoft.com/en-us/windows/win32/ad/access-control-inheritance)、[ADS_ACEFLAG_ENUM](https://learn.microsoft.com/en-us/windows/win32/api/iads/ne-iads-ads_aceflag_enum)、[Setting Rights to Specific Types of Objects](https://learn.microsoft.com/en-us/windows/win32/ad/setting-rights-to-specific-types-of-objects) 和 [Protecting Objects from the Effects of Inherited Rights](https://learn.microsoft.com/en-us/windows/win32/ad/protecting-objects-from-the-effects-of-inherited-rights)。
+
 #### 默认安全描述符
 
 每个对象类的默认安全描述符保存在架构分区中对应 `classSchema` 对象的 `defaultSecurityDescriptor` 属性内，格式为安全描述符定义语言（Security Descriptor Definition Language，SDDL）。它不是每个目录对象实例自身都具有的普通属性。创建对象时，如果调用方没有提供安全描述符，AD DS 会根据该对象类的默认安全描述符创建初始安全描述符；随后，父容器中适用的继承 ACE 也会作用于新对象。因此，新建对象最终呈现的 DACL 可能同时包含显式 ACE 和继承 ACE。
