@@ -5223,6 +5223,7 @@ AppContainer 不只是一个低完整性级别令牌，也不只是给普通令�
 | --- | --- | --- |
 | 应用包身份 | 有 Package SID | 有 Package SID |
 | 能力身份 | 可包含 Capability SID | 可包含 Capability SID，且更依赖显式能力授权 |
+| 通用包 SID 匹配 | 可匹配 `ALL APPLICATION PACKAGES` | 不再匹配 `ALL APPLICATION PACKAGES`，改为匹配 `ALL RESTRICTED APPLICATION PACKAGES` |
 | 默认可访问资源 | 包含部分系统预先开放的资源 | 默认访问进一步收紧 |
 | 资源授权 | 用户/组与包/能力身份共同约束 | 同样需要身份授权，并对默认资源访问施加更严格限制 |
 
@@ -5231,6 +5232,17 @@ AppContainer 不只是一个低完整性级别令牌，也不只是给普通令�
 ![AppContainer 的分层授权模型](./image/diagrams/appcontainer-authorization.svg)
 
 *补充示意图：DACL 授权交集、MIC 与运行环境隔离分别承担不同职责。*
+
+把本节几种机制放在一起，可以看到它们限制的对象并不相同：
+
+| 机制 | 主要限制对象 | 关键判断依据 | 作用层面 |
+| --- | --- | --- | --- |
+| Restricted Token | 令牌能够代表哪些身份获得访问 | 普通 SID 与 Restricting SID 两轮检查 | 传统 DACL 授权 |
+| Write-restricted Token | 受限令牌的写访问能力 | 写访问请求是否同时满足限制 SID 检查 | 传统 DACL 授权，重点限制写入 |
+| LowBox / AppContainer | 应用容器可访问哪些资源和能力 | 用户/组 SID 与包/能力 SID 的交集，以及 MIC 等限制 | 应用身份与运行环境隔离 |
+| MIC | 低完整性主体对较高完整性对象的访问 | 令牌完整性级别、对象 Mandatory Label 与策略 | 强制访问控制 |
+
+因此，不能把 Low Integrity、Restricted SID 和 Package SID 当作同一种“低权限标记”。它们参与访问控制的方式不同，也可以在同一个进程的安全上下文中组合使用。
 
 ### 企业访问检查
 
