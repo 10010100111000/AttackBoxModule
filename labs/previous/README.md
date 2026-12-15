@@ -12,6 +12,8 @@ The original target exposes SSH and an Nginx-hosted PreviousJS website. Its publ
 
 The original complete application source is not publicly available. The normal PreviousJS site, documentation and download handler are independently reconstructed. The security boundaries are real components: vulnerable Next.js 15.2.2 middleware, NextAuth Credentials, a real path-joining file read, OpenSSH, Terraform 1.8.5, and a real Terraform Provider binary built with the HashiCorp Plugin SDK. The runtime uses Ubuntu 22.04 packages for Nginx and OpenSSH to stay close to the original host family.
 
+**Root-path fidelity note:** the original HTB writeup uses a malicious Terraform Provider to obtain a SUID root shell. This reconstruction uses a custom, real Plugin SDK Provider that reads a root-only file through a symlink and copies it into the public examples directory. It preserves the vulnerable `source_path` validation and root-context Provider execution, but it is a documented teaching reconstruction, not the original SUID-shell payload. See `source-lock.json`.
+
 ## Four distinct Flags
 
 | Stage | Learning boundary | Actual target |
