@@ -443,17 +443,16 @@ NT AUTHORITY\Claims Value            Mandatory, EnabledByDefault, Enabled
 
 | 类型 | 含义 | 例子 | 主要检查位置 |
 | --- | --- | --- | --- |
-| **登录权利（Logon Rights）** | 规定账户能否通过某种方式登录系统 | \`SeServiceLogonRight\`（作为服务登录）、拒绝本地登录 | LSA 在建立相应登录会话时检查 |
-| **令牌特权（Token Privileges）** | 允许令牌执行特定系统操作的资格 | \`SeDebugPrivilege\`、\`SeBackupPrivilege\` | 操作执行时检查令牌是否持有且启用了特权 |
-| **对象访问权限（Object Access Rights）** | 对某类对象执行具体操作的权限位 | \`FILE_READ_DATA\`、\`SERVICE_START\` | 访问检查依据对象安全描述符及 DACL 决定 |
+| **登录权利（Logon Rights）** | 规定账户能否通过某种方式登录系统 | `SeServiceLogonRight`（作为服务登录）、拒绝本地登录 | LSA 在建立相应登录会话时检查 |
+| **令牌特权（Token Privileges）** | 允许令牌执行特定系统操作的资格 | `SeDebugPrivilege`、`SeBackupPrivilege` | 操作执行时检查令牌是否持有且启用了特权 |
+| **对象访问权限（Object Access Rights）** | 对某类对象执行具体操作的权限位 | `FILE_READ_DATA`、`SERVICE_START` | 访问检查依据对象安全描述符及 DACL 决定 |
 
-本地安全策略中的 **User Rights Assignment（用户权利分配）** 是配置入口，其中既包含令牌特权的分配，也包含登录权利。它们虽然出现在同一个策略区域，却不是同一种机制。例如，\`SeServiceLogonRight\` 决定账户是否可以作为服务登录；它不是一个供程序在运行时启用的 Token Privilege。\`SeDebugPrivilege\` 则会作为特权信息进入符合条件的访问令牌，并在需要该特权的操作中接受检查。
+本地安全策略中的 **User Rights Assignment（用户权利分配）** 是配置入口，其中既包含令牌特权的分配，也包含登录权利。它们虽然出现在同一个策略区域，却不是同一种机制。例如，`SeServiceLogonRight` 决定账户是否可以作为服务登录；它不是一个供程序在运行时启用的 Token Privilege。`SeDebugPrivilege` 则会作为特权信息进入符合条件的访问令牌，并在需要该特权的操作中接受检查。
 
 ![用户权利、令牌特权与对象访问权限的关系](./image/diagrams/privilege-assignment-and-check.svg)
 
 *补充示意图：登录权利在登录阶段参与检查；分配给账户或组的特权会反映在登录后建立的令牌中；对象访问权限则通过对象安全描述符进行检查。*
 
-组成员身份通常用于决定用户能否依据资源的访问控制规则获得权限。特权（Privilege）则表示令牌持有者执行特定系统操作的资格。例如，有些特权可以在规定条件下影响访问检查，有些则用于执行调整系统时钟等系统级操作。特权并不是可以无条件绕过所有资源访问控制的通用权限。代码清单 4-13 使用 \`Get-NtTokenPrivilege\` 显示令牌中的特权。
 组成员身份通常用于决定用户能否依据资源的访问控制规则获得权限。特权（Privilege）则表示令牌持有者执行特定系统操作的资格。例如，有些特权可以在规定条件下影响访问检查，有些则用于执行调整系统时钟等系统级操作。特权并不是可以无条件绕过所有资源访问控制的通用权限。代码清单 4-13 使用 `Get-NtTokenPrivilege` 显示令牌中的特权。
 
 ```
