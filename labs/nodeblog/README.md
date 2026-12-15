@@ -1,6 +1,6 @@
 # NodeBlog — Web-only authentic attack-chain reconstruction
 
-**Status:** the three-Challenge / three-Flag Web-only implementation is in place. The dedicated single-instance E2E is the current acceptance gate. This is an independent reconstruction, not an official Hack The Box image. Do not deploy to the public Internet.
+**Status:** the three-Challenge / three-Flag Web-only implementation is in place. The dedicated independent-Challenge E2E is the acceptance gate; its current branch changes have not yet passed CI. This is an independent reconstruction, not an official Hack The Box image. Do not deploy to the public Internet.
 
 ## Scope and source fidelity
 
@@ -40,17 +40,7 @@ The three player-facing Challenges share one Lab and one target image:
 - Paper Trail repeats the author-access stage and adds the article-import stage.
 - Ghost Session covers all three Web stages, including application-session handling.
 
-The complete technical explanation lives in `labs/nodeblog/writeup.md`. `labs/nodeblog/writeup-challenges.json` maps each Challenge slug to the stages it should receive. The three `challenges/*/writeup.md` files are generated from that master source; do not edit those derived files independently.
-
-Regenerate or verify them with:
-
-```bash
-python3 scripts/sync_challenge_writeups.py --lab nodeblog
-python3 scripts/sync_challenge_writeups.py --lab nodeblog --check
-```
-
-The NodeBlog E2E runs the `--check` command so the delivered Challenge writeups cannot drift from the verified Lab master.
-
+The complete technical explanation lives in `labs/nodeblog/writeup.md`. The three Challenge-facing writeups are static copies of the relevant stages under `challenges/*/writeup.md`. The repository's `scripts/sync_challenge_writeups.py` is now a compatibility validator/no-op and does not regenerate those files; do not rely on it to synchronize edits. The current Lab master remains the authoritative technical explanation.
 ## Build and local start
 
 ```bash
