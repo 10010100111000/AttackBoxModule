@@ -64,7 +64,7 @@ hint: Review how historical backups are protected and restored, including the ro
 title: Retrieve the system administrator's Flag
 kind: flag
 prompt: |
-  Submit the complete Flag from the system administrator stage.
+  Submit the complete Flag from the target Linux Root stage.
 answer: "TTP{r5n2k7v4m6q3xapb}"
 match: trim
 hint: Finish by examining the trust boundaries around privileged services and their configuration.
