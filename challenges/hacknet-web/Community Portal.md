@@ -24,5 +24,5 @@ prompt: |
   Submit the complete Flag associated with the Web application assessment.
 answer: "TTP{y7rlhudjleadxyfk}"
 match: trim
-hint: Start with the public community workflows and observe how member-provided content is handled.
+hint: Inspect the profile editor and the likes view together; pay attention to how a member-controlled username is rendered.
 ~~~
