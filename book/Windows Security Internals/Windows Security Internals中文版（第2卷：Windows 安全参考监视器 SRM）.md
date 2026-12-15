@@ -5256,6 +5256,15 @@ Principal：用于在访问检查中替换 ACE 内的 PRINCIPAL SELF SID。
 
 ObjectTypes：描述此次访问检查所涉及的对象类型 GUID 及其层次关系。
 
+需要特别区分 ACE 中两个容易混淆的 GUID 字段：
+
+| 字段 | 作用 | 在哪里发挥作用 |
+| --- | --- | --- |
+| ObjectType | 标识当前 ACE 所控制的对象类型、属性集、属性或扩展权限 | 参与当前访问检查，与 ObjectTypeList 中的 GUID 匹配 |
+| InheritedObjectType | 限定该 ACE 可以继承到哪一类子对象 | 在 ACE 继承到子对象时决定是否适用，不是当前访问检查的属性 GUID |
+
+ObjectType 并不总是代表“对象类”。当访问掩码涉及 Active Directory 属性权限时，它可以标识属性集或具体属性；涉及扩展权限时，则标识相应扩展权限。具体含义取决于 ACE 的访问掩码。若 ObjectType 字段不存在，对象 ACE 按普通允许或拒绝 ACE 处理，而不是因为没有 GUID 就自动忽略。
+
 处理 DACL 时，如果 ACE 使用 SELF SID（S-1-5-10），可以按照接口提供的 Principal SID 执行相应的身份替换。这一机制在 Active Directory 的访问控制中尤其重要，因为 SELF ACE 可以表示被保护对象自身所对应的安全主体。第 11 章将进一步介绍其用途。代码清单 7-25 对 `Get-AceSid` 进行调整，并通过 `$Context` 传递 Principal 参数。
 
 
@@ -5310,7 +5319,11 @@ Full Access
 
 另一个参数 ObjectTypes 的实现要复杂得多。它提供了对访问检查过程有效的 GUID 列表。每个 GUID 表示要访问的对象类型；例如，您可能有一个与计算机对象关联的 GUID，以及另一个与用户对象关联的 GUID。
 
-每个 GUID 还有一个关联的级别，将列表转换为层次树。每个节点维护自己的剩余访问权限，初始化为主要的 RemainingAccess 值。Active Directory 使用此层次结构来实现属性和属性集的概念，如图 7-4 所示。
+每个 GUID 还有一个关联的级别，将列表转换为层次树。级别 0 表示被访问的对象本身；级别 1 表示属性集等直接子对象；级别 2 表示属性集下的具体属性。层次列表只需包含本次请求关心的对象类型子集，不必列出对象的全部属性。Active Directory 使用此层次结构实现属性和属性集的访问控制，如图 7-4 所示。
+
+![对象类型树与 Object ACE 的作用范围](./image/diagrams/object-type-access-tree.svg)
+
+*补充示意图：允许 ACE 可从指定节点向下授予；拒绝 ACE 对指定节点及其后代生效，并会影响祖先节点对整个对象的整体授权结果。*
 
 
 
@@ -5335,11 +5348,19 @@ Full Access
         break
     }
 
-  ❷ if ($null -eq $Context.ObjectTypes -or $null -eq $ace.ObjectType) {
+  ❷ if ($null -eq $ace.ObjectType) {
+        $access = Revoke-NtAccessMask $access $ace.Mask
+        if ($null -ne $Context.ObjectTypes) {
+            Revoke-ObjectTypeTreeAccess $Context.ObjectTypes $ace.Mask
+        }
         break
     }
 
-  ❸ $object_type = Select-ObjectTypeTree $Context.ObjectTypes
+    if ($null -eq $Context.ObjectTypes) {
+        break
+    }
+
+  ❸ $object_type = Select-ObjectTypeTree $Context.ObjectTypes $ace.ObjectType
     if ($null -eq $object_type) {
        break
     }
@@ -5352,7 +5373,7 @@ Full Access
 
 *代码清单 7-27：AllowedObject ACE 访问检查算法的实现*
 
-我们首先进行 SID 检查 ❶。如果 SID 不匹配，则不处理该 ACE。接下来，我们检查上下文中是否存在 ObjectTypes 属性，以及 ACE 是否定义了 ObjectType ❷（ACE 上的 ObjectType 是可选的）。同样，如果这些检查失败，我们将忽略该 ACE。最后，我们检查 ObjectTypes 参数中是否存在对应 ObjectType GUID 的条目 ❸。
+我们首先进行 SID 检查 ❶。如果 SID 不匹配，则不处理该 ACE。接下来检查 ACE 是否包含 ObjectType GUID ❷。如果没有 ObjectType 字段，就将该 ACE 视为普通允许 ACE，并对整个对象类型树授予相应权限；如果指定了 ObjectType，则必须提供 ObjectTypes 列表，并在其中查找对应 GUID。列表中不存在该 GUID 时，ACE 不适用于本次对象类型检查，因此跳过 ❸。
 
 如果所有检查均通过，我们将该 ACE 纳入访问检查的考量范围。首先，我们从对象树中的条目撤销访问权限 ❹。这不仅会移除我们找到的 ObjectType 条目的访问权限，还会移除该条目所有子节点的访问权限。同时，我们也会撤销为此函数维护的访问权限。
 
@@ -5375,13 +5396,15 @@ Full Access
         break
     }
 
-  ❷ if ($null -ne $Context.ObjectTypes) {
-        if ($null -eq $ace.ObjectType) {
-            break;
+  ❷ if ($null -eq $ace.ObjectType) {
+        if (Test-NtAccessMask $access $ace.Mask) {
+            $continue_check = $false
         }
+        break
+    }
 
-        $object_type = Select-ObjectTypeTree $Context.ObjectTypes
-$ace.ObjectType
+    if ($null -ne $Context.ObjectTypes) {
+        $object_type = Select-ObjectTypeTree $Context.ObjectTypes $ace.ObjectType
         if ($null -eq $object_type) {
             break
         }
@@ -5390,9 +5413,10 @@ $ace.ObjectType
             $continue_check = $false
             break
         }
-    }
-  ❹ if (Test-NtAccessMask $access $ace.Mask) {
-        $continue_check = $false
+    } else {
+      ❹ if (Test-NtAccessMask $access $ace.Mask) {
+            $continue_check = $false
+        }
     }
 }
 ```
@@ -5400,9 +5424,9 @@ $ace.ObjectType
 
 *代码清单 7-28：DeniedObject ACE 访问检查算法的实现*
 
-像往常一样，我们首先检查所有类型为 DeniedObject 的 ACE ❶。如果检查通过，我们接下来检查 ObjectTypes 上下文属性 ❷。在处理 AllowedObject ACE 时，如果缺少 ObjectType 属性，我们会停止检查。但是，我们处理 DeniedObject ACE 的方式不同。如果没有 ObjectTypes 属性，检查将继续进行，就像处理普通的 Denied ACE 一样，通过考虑主要的 RemainingAccess ❹。
+像往常一样，我们首先检查 SID 是否匹配 ❶。随后检查 ACE 是否包含 ObjectType GUID ❷。如果没有该字段，就按普通拒绝 ACE 处理：检查当前对象请求中是否仍有相应权限未被授予；若有，则拒绝该请求。如果 ACE 指定了 ObjectType，则需要提供 ObjectTypes 列表，并在其中查找对应 GUID。列表中不存在该 GUID 时，ACE 不适用于本次对象类型检查，因此跳过。找到节点后，再检查该节点是否仍有相应权限待授予 ❸。没有 ObjectTypes 列表时，示例退回到普通请求掩码检查 ❹。
 
-如果 ACE 的访问掩码包含 RemainingAccess 中的位，则我们拒绝访问 ❸。如果此检查通过，我们将该值针对主要的 RemainingAccess 进行检查。这展示了维护树的目的：如果 Denied ACE 匹配了 图 7-5 中的属性 X，则拒绝掩码将不会产生任何效果。但是，如果 Denied ACE 匹配了属性 Z，那么该对象类型，以及与之关联的属性集 2 和根对象类型，也将失败。图 7-6 演示了这一点：您可以看到这些节点现在都被拒绝，即使属性集 1 分支仍然被允许。
+如果 ACE 的访问掩码与目标节点仍待授予的权限相交，就会影响该节点及其祖先所代表的整体对象请求。这展示了维护树的目的：如果 Denied ACE 匹配了 图 7-5 中的属性 X，则拒绝掩码将不会产生任何效果。但是，如果 Denied ACE 匹配了属性 Z，那么该对象类型，以及与之关联的属性集 2 和根对象类型，也将失败。图 7-6 演示了这一点：您可以看到这些节点现在都被拒绝，即使属性集 1 分支仍然被允许。
 
 ![img](./image/02.PART%20II%20THE%20WINDOWS%20SECURITY%20REFERENCE%20MONITOR/Figure7-6.webp)
 
@@ -5410,7 +5434,7 @@ $ace.ObjectType
 
 NtAccessCheckByType 系统调用为整个对象类型列表返回单个状态和授予的访问权限，反映了对象类型树根节点处指定的访问权限。因此，在 图 7-6 的情况下，整个访问检查将失败。
 
-要确定哪些特定对象类型未通过访问检查，您可以使用 NtAccessCheckByTypeResultList 系统调用，它为对象类型列表中的每个条目返回状态和授予的访问权限。代码清单 7-29 展示了如何通过向 Get-NtGrantedAccess 指定 ResultList 参数来使用此系统调用。
+要确定哪些特定对象类型未通过访问检查，您可以使用 NtAccessCheckByTypeResultList 系统调用，它为对象类型列表中的每个条目返回状态和授予的访问权限。结果列表中的第一个条目对应级别 0 的对象本身；后续条目对应所列出的属性集或属性。对象整体的检查结果与单个属性节点的结果并不相同：某个属性被拒绝，不代表同一对象的所有其他属性都不可访问，但它可能使针对整个对象的请求无法满足。代码清单 7-29 展示了如何通过向 Get-NtGrantedAccess 指定 ResultList 参数来使用此系统调用。下面使用 `New-Guid` 创建的 GUID 和自定义节点名称构造一个**抽象对象类型树**，用于观察层次授权算法；这些 GUID 不是 Active Directory 架构中真实的类、属性集或属性 GUID。示例还使用 Mutant 对象类型的通用映射来演示通用访问掩码转换，因此它不是一个可直接照搬到域控制器上验证 AD 属性权限的实验。
 
 
 
@@ -5469,6 +5493,10 @@ STATUS_ACCESS_DENIED               ReadControl  Property Z
 ![Central Access Policy 与资源 DACL 的联合授权](./image/diagrams/central-access-policy.svg)
 
 *补充示意图：本地 DACL 与所有适用 CAP 规则的结果取交集；中央策略不能单独扩大本地 DACL 的授权。*
+
+
+
+参考：[AccessCheckByType](https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-accesscheckbytype)、[AccessCheckByTypeResultList](https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-accesscheckbytyperesultlist)、[MS-ADTS：Checking Object-Specific Access](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/3da5080d-de25-4ac8-9f2b-982709253dfb)、[ACCESS_ALLOWED_OBJECT_ACE](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-access_allowed_object_ace)、[ACCESS_DENIED_OBJECT_ACE](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-access_denied_object_ace)。
 
 #### 中央访问策略
 
