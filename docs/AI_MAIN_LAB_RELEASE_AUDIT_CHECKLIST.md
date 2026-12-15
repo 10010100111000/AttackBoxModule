@@ -91,7 +91,7 @@
 - [x] `pebbles` — 已对照 0xdf、Exploit-DB 41239 和真实实现核对。Ubuntu 16.04/Xenial，ZoneMinder 1.29.0+dfsg-1ubuntu2（Docker build 精确版本断言）、PHP 7.0、MySQL 5.7、Apache、Tomcat 9.0.30（上游 SHA-512 校验）、vsftpd/OpenSSH。HTTP/3305 Apache 默认页为直接入口，无需 hosts；80/8080 为其他公开 Web 服务，MySQL/Tomcat 内部监听仅 loopback。真实链为 ZoneMinder SQLi→PHP www-data→真实 MySQL 5.7 UDF→目标容器 root。新增 `source-lock.json` 记录真实组件和未固定的 Xenial apt 包版本；Challenge 已补 HTTP IP:3305 入口和逐步 Hint。审查分支 #22（Run 49469148473）完整通过：Manifest/Challenge Flag 一致性、真实镜像构建、五个公开服务发现、隐藏 ZoneMinder 入口、SQLi→www-data、真实 UDF 加载及精确 Root Flag 回传全部通过。
 - [~] `perfection` — 已对照 0xdf HTB Perfection Beyond Root 源码、真实 Sinatra/ERB 实现与公开题解核对。Ubuntu 22.04/Ruby 3.0/Sinatra/WEBrick/Nginx，HTTP/80、SSH/22；无需 hosts。真实链为 `/weighted-grade-calc` 的类别字段换行绕过行锚定正则→动态 ERB `result(binding)`→Susan User Flag；Linux 阶段从同一公开入口重做 SSTI，读取邮件策略和 SQLite SHA-256→Hashcat mask→SSH Susan→sudo→Root Flag。两个 Challenge 的正文、分类、标签、Flag 映射与 Hint 已核对；`source-lock.json` 披露 Susan 哈希使用较短但符合策略的 CI fixture，其他四个用户记录保留公开哈希。发现原验收只在单个实例跑完整链，不能证明 Weighted Grades 可在 User Flag 后独立结束；已改 `test_attack_chain.py` 增加 `web|linux` 模式，workflow 改为独立 Chromium UI 实例 + 两个全新靶机，Web 模式在 User Flag 后停止，Linux 模式重新跑完整链。历史 main CI #47167560639 仅证明原单实例完整链；当前审查分支独立模式 E2E 尚未运行。
 - [~] `photobomb` — 已对照 0xdf、SecOpsBear、TomerSitton 和原始 12 张照片表单证据核对。真实 Sinatra 2.0.8.1/Ruby 2.7.8/ImageMagick/Nginx/SSH/sudo；HTTP/80、SSH/22，无需 hosts。真实链为首页 JavaScript 暴露 Basic Auth→`/printer` 图片转换→`filetype` 前缀正则绕过→shell `system()` 以 wizard 执行→sudo `SETENV`→`/opt/cleanup.sh` 未限定 PATH 的 `find`→容器 UID 0。已把三道 Challenge 全部改成独立 HTTP/80 起步，补齐分类、标签、实际入口和可执行路径的 Hint；Maintenance Path 不再要求预先持有 wizard 会话，而是从公开入口重做 Web foothold。E2E `attack_path.py` 增加 `integrated|web|root`，workflow 增加独立 Chromium UI 实例和三个全新目标实例；Web 模式在 User Flag 后停止，Root 模式重做前置链。新增 `source-lock.json` 披露原图替代资源、Picsum 下载校验与包版本未固定等差异。当前审查分支没有生成 Photobomb workflow run；历史 #46189363495 只证明旧单实例完整链，不能替代三道 Challenge 独立验收。
-- [ ] `pollution` — `labs/pollution/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [~] `pollution` — 已对照 0xdf HTB Pollution 原始 Writeup 核对完整路径：Collect 账户→MyBB 真实注册/登录与受权限控制的 Burp 附件→角色令牌→Blind XXE→配置与 APR1 hash→Redis PHP Session→开发者门户 Web Flag→PHP Filter Chain/www-data→独立 PHP-FPM FastCGI/Victor User Flag→Lodash 4.17.4 `_.merge` Prototype Pollution→Node `child_process.exec`→容器 UID 0。真实组件包括 MyBB、MariaDB、Redis、PHP-FPM、FastCGI、Node/Express；原 Collect/Developers 源码及原始 Node lockfile 未公开，已在 `source-lock.json` 披露重建边界。对照原始链，本 Lab 以真实 Victor FPM Pool 直接验证 UID 1002，不要求通过 SSH 写入 authorized_keys；不是把该差异冒充为原机链。三个 Challenge 已改为同一公开入口独立起步，补齐分类/标签/Hint/三个域名映射。发现旧 player E2E 只运行一条完整链，不能证明 Web/User 专项阶段停止；已增加 `POLLUTION_MODE=web|user|root`，并将工作流改为三个独立干净靶机。Smoke #49474730215 全绿；当前独立阶段 E2E #49475077707 正在构建目标镜像，未通过前保持部分完成。
 - [ ] `precious` — `labs/precious/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `previous` — `labs/previous/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `previse` — `labs/previse/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -422,11 +422,11 @@
 ### photobomb-path-hijack
 - [~] `challenges/photobomb-path-hijack/path-hijack.md` — 已补 Linux Privilege Escalation 分类、Sudo/PATH Hijacking 标签和 HTTP IP:80 入口；明确从公开入口重做 Web foothold，不依赖 Image Conversion 的会话或权限；Hint 引导检查 sudo、cleanup 脚本、PATH 与 SETENV；独立 Root E2E 待运行。
 ### pollution
-- [ ] `challenges/pollution/集成平台事故复盘.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/pollution/集成平台事故复盘.md` — 已补 Linux Privilege Escalation 分类、XXE/LFI/Prototype Pollution 标签、Collect HTTP/80 入口、三个域名映射及三枚 Flag 的阶段 Hint；明确从全新靶机开始且不依赖另外两道题。Root 独立全链 E2E 待完成。
 ### pollution-user
-- [ ] `challenges/pollution-user/开发平台值班.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/pollution-user/开发平台值班.md` — 已补 Linux Privilege Escalation 分类、XXE/LFI/FastCGI 标签、Collect HTTP/80 入口和渐进 Hint；明确从全新入口重做 Web 链，只提交 Victor User Flag，不依赖 Web Challenge 完成记录。User 阶段停止验收待完成。
 ### pollution-web
-- [ ] `challenges/pollution-web/员工权限复核.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/pollution-web/员工权限复核.md` — 已补 Web Security 分类、XXE/Authentication Bypass 标签、Collect HTTP/80 入口、三个域名映射和渐进 Hint；仅提交开发者门户 Web Flag，不要求 Victor/Root。Web 阶段停止验收待完成。
 ### precious
 - [ ] `challenges/precious/Precious.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### previous-docs-access
