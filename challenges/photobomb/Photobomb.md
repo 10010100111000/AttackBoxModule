@@ -18,7 +18,7 @@ Photobomb 为客户提供在线照片打印服务。用户可以选择图片、�
 
 靶机使用普通 HTTP/80 和 SSH/22，不需要 hosts 映射。本题包含两个连续目标：先取得照片打印应用运行用户的权限，再从该用户调查系统维护权限，最终取得 root Flag。
 
-```quiz
+~~~quiz
 title: 获取应用运行用户的 Flag
 kind: flag
 prompt: |
@@ -27,9 +27,9 @@ answer: "TTP{izpcsw254hd7jyco}"
 match: trim
 hint: |
   先查看公开页面加载的 JavaScript，留意技术支持链接和访问凭据。进入打印页面后先提交一次正常图片转换，再比较 filetype 参数在服务端如何验证，以及它最终如何传递给 ImageMagick。
-```
+~~~
 
-```quiz
+~~~quiz
 title: 获取系统管理员的 Flag
 kind: flag
 prompt: |
@@ -38,4 +38,4 @@ answer: "TTP{eyulrmsymzel4f2j}"
 match: trim
 hint: |
   先确认 wizard 可以免密执行的维护脚本，再阅读脚本本身和它加载的 Bash 配置。重点检查脚本如何调用 find，以及执行时是否信任用户可写目录中的同名程序。
-```
+~~~
