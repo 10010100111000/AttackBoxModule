@@ -81,7 +81,7 @@
 - [~] `inject` — 已对照 0xdf 原始 Writeup https://0xdf.gitlab.io/2023/07/08/htb-inject.html、HTB 官方机器页及 Spring CVE-2022-22963 公告核对：单容器 Alpine/Java 11，Spring Boot 2.6.5，`spring-cloud-function-web` 精确锁定 3.2.2（官方受影响版本，3.2.3 修复）；HTTP 8080，单站点无需 hosts。真实上传文件与 Spring `UrlResource` 路径拼接提供目录枚举/LFI；真实 `/functionRouter` 使用 `spring.cloud.function.routing-expression` 触发 SpEL RCE。Web-only 设计正确，不包含原机后续 SSH `phil` / Ansible Root 链。临时玩家 E2E `labs/inject/tests/acceptance.py` 从正常图片上传开始，验证上传预览/图库搜索、目录列表、`/etc/passwd`、真实 pom.xml 版本、LFI 无法直接读取 Flag、通过真实 CVE 执行 OS 命令并从 FlagVault 回调取得精确 Manifest Flag；README 记录历史完整 E2E #46286769401。Challenge 已补 IP:8080 入口、分类/标签和按文件查看→构建配置→官方公告→路由功能逐层引导的 Hint；生成器同步随机 80-bit Flag 与 Manifest/seed/答案，正式 release 使用显式版本 workflow。**本轮尚未完成审查分支 E2E 复验**：当前分支 workflow 增加 push 触发后，GitHub 未为本分支提交生成对应 Inject run；默认分支版本仍仅配置 pull_request。历史 #46286769401 不能冒充本轮 HEAD 验收，故暂列部分完成。
 - [x] `intense` — 已对照公开 HTB Intense 分析（IppSec https://www.youtube.com/watch?v=nBg6zUalb7c；zweilosec https://github.com/zweilosec/htb-writeups/blob/master/linux-machines/hard/intense-write-up.md；m4dh4tter https://moisestapia.github.io/htb-writeup-intense/）及本地实现核对。单容器 Python 3.12/Flask 3.1.1/Gunicorn 23/SQLite，监听 0.0.0.0:8080，IP 入口无需 hosts；Web 进程以 web 用户运行，健康检查查询真实 SQLite。真实利用链为公开 src.zip → guest 正常登录/消息提交 → SQLite INSERT 注入及原生 TOOBIG 条件错误提取 admin secret → SHA-256 secret-prefix MAC 长度扩展 → 重复 session key 覆盖为 admin → 管理员日志路径穿越读取 `/home/analyst/user.txt`。Challenge 已补 Web Security 分类、SQLi/SQLite/Session Forgery/Path Traversal 标签、HTTP IP:8080 入口和按源码、SQLite 错误、Cookie 签名、重复键及日志文件名逐层观察的 Hint。README 明确原机后续 SNMP/SSH/native binary 不在 Web-only 范围，只有一枚 Web Flag。当前分支 #28（Run 49459479052）完整通过：Manifest/seed/Challenge 答案同步、Python 编译、所有支持密钥长度的 SHA-256 长度扩展单元验证、真实 Docker 构建、独立玩家正常社区消息流程、SQLite 条件错误逐字符恢复管理员 Secret、长度扩展伪造管理员会话、真实日志路径穿越取得精确随机 Web Flag。全程无 target mount、Docker socket 或 docker exec。镜像 26,512,734 bytes，运行内存 31.17 MiB/256 MiB、3 PIDs。
 - [x] `ledger` — 已对照 MIT 上游 Invoice Management System、Flask/Jinja/SQLAlchemy 真实业务路径和三个明确的 TTP 授权缺陷：跨卖家发票读取、发票创建时外部产品 ID、卖家目录缺少 admin role 检查。三道 Challenge 是累积式设计：Invoice Archive 提交 Flag1；Stock Transfer 从全新卖家账户重做并提交 Flag1+Flag2；Office Directory 从第三个全新卖家账户重做三阶段并提交全部三枚 Flag。Quiz Hint 分别指向发票归属、商品选择/归属、卖家与管理员目录职责，和实际实现/母稿 Writeup 一致；没有额外无关知识题。E2E #49258532542 使用三个独立新卖家账户分别验证三个阶段、真实 HTTP Flag 读取、正常发票/PDF 流程和 admin edit 权限负向控制，当前分支通过。
-- [ ] `nibbles` — `labs/nibbles/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [~] `nibbles` — 已对照 0xdf https://0xdf.gitlab.io/2018/06/30/htb-nibbles.html、cornfield https://cornfield.sh/htb-nibbles/、CVE-2015-6967 与 Nibbleblog 上游 commit `6fe138276e82ed604bb35a960327a4ac0b485097` 核对。真实 Nibbleblog 4.0.3 / My Image 插件，Apache/PHP 监听 80，SSH 22；首页 IP 可直接访问，发现 CMS 后将 `nibbles.trytopwn.test` 映射至同一 IP，以匹配 CMS canonical URL/Feed/Sitemap。原始上传控制器、PHP 执行、XML 用户数据、原生 sudoers 和用户可写 monitor.sh 均保留；OS/PHP 运行环境差异在 README 中披露。三份 Challenge 的分类、标签、Quiz/Hint、Flag 映射已核对；补充了每道题的独立入口说明。发现旧 E2E 只跑一次综合链，不能证明三个 Challenge 各自干净起步；已改为 `integrated`、`web`、`root` 三种模式，各启动全新目标容器。#33（Run 49459868049）三个独立实例全部通过；入口说明修改后 #37（Run 49459975712）正在复验。
 - [ ] `nocturnal` — `labs/nocturnal/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `nodeblog` — `labs/nodeblog/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `oouch` — `labs/oouch/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -364,11 +364,11 @@
 ### network-services
 - [ ] `challenges/network-services/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### nibbles
-- [ ] `challenges/nibbles/Nibbles.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/nibbles/Nibbles.md` — 已核对综合链正文、8 个 Quiz（含两枚 Flag）、Hints 和 HTTP IP 首页入口；补充 CMS 规范域名映射说明。三道 Challenge 各自干净实例 E2E #33 通过，入口修正后 #37 复验中。
 ### nibbles-my-image-upload
-- [ ] `challenges/nibbles-my-image-upload/my-image-upload.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/nibbles-my-image-upload/my-image-upload.md` — Web Security 目标仅提交应用服务账户 Flag；CVE-2015-6967、My Image 插件、执行身份 Quiz/Hint 与真实实现一致。已补独立 HTTP IP 首页及 CMS 规范域名说明；#33 Web-only 新实例链通过，#37 复验中。
 ### nibbles-sudo-monitor
-- [ ] `challenges/nibbles-sudo-monitor/sudo-monitor.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/nibbles-sudo-monitor/sudo-monitor.md` — Root 专项从全新公开入口重做 CMS→nibbler→personal.zip→sudo monitor 链，只提交 Root Flag；Quiz/Hint 对应真实归档、sudo 授权路径及脚本写权限。已补独立入口与 CMS 规范域名说明；#33 Root 新实例链通过，#37 复验中。
 ### nocturnal-backup
 - [ ] `challenges/nocturnal-backup/Nocturnal Backup.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### nocturnal-file-access
