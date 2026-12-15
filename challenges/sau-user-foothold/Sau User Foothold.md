@@ -23,6 +23,8 @@ title: 获取监控服务运行账户的 Flag
 kind: flag
 prompt: |
   提交监控服务运行账户持有的完整 Flag。
+hint: |
+  先检查请求收集服务能否访问主机本地的其他应用，再观察内部监控服务如何处理登录请求。
 answer: "TTP{o3st4smc3ylmg5la}"
 match: trim
 ~~~
