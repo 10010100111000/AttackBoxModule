@@ -30,6 +30,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Verify all three Challenge Flag mappings
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_hacknet_release.py --version 0.2.0 --check
+          python3 -m py_compile scripts/generate_hacknet_release.py labs/hacknet/tests/player_path.py labs/hacknet/tests/run_player_path.py
+
       - name: Build the real HackNet target image
         run: docker build --pull --progress=plain -t ttp-hacknet:player-path labs/hacknet
 
