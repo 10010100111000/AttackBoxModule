@@ -4961,6 +4961,8 @@ function Get-AceSid {
 
 因此，条件 ACE 的 `UNKNOWN` 不能简单当成 `FALSE`：对允许 ACE 来说，两者都不会产生授权；对拒绝 ACE 来说，`UNKNOWN` 则会按保守规则拒绝相应权限。实际实现还必须正确处理令牌声明、资源属性、表达式求值上下文及 ACE 类型。
 
+参考：[Conditional ACEs](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/10dc22eb-788d-4343-b556-0b6969fe58ca)、[Conditional ACE Applicability](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/a7a7c600-5a5f-4391-b6fe-d073ce8e8a77)。
+
 每次处理 ACE 后，检查是否仍存在未满足的请求权限❾。对于本例这种显式请求访问权的检查，如果剩余掩码已经清零，即可结束遍历。这正是 ACE 顺序会影响检查结果的原因。规范顺序需要同时考虑显式 ACE 与继承 ACE 等因素，而不是无条件将所有拒绝 ACE 移到最前面。
 
 最后，将未满足的访问权限写回上下文中的 `RemainingAccess`❿。若仍存在必须由 DACL 授予的权限位，访问检查将失败。空 DACL 本身不会通过 ACE 授予任何权限，但此前由所有者规则或适用特权满足的权限仍应根据相应检查结果处理。因此，不能将空 DACL 简化为对所有主体、所有访问请求一律拒绝。
@@ -5049,9 +5051,6 @@ return Get-AccessResult STATUS_ACCESS_DENIED
 
 限制 SID 检查同样需要处理允许 ACE 和拒绝 ACE。即使某个 SID 不在普通组列表中，只要它在限制 SID 列表中并与适用的拒绝 ACE 匹配，也可能导致第二轮检查失败。
 
-![受限令牌的双重访问检查](./image/diagrams/restricted-token.svg)
-
-*补充示意图：适用于存在限制 SID 且需要进行第二轮检查的情形；Write-restricted Token 仅在适用写访问时执行额外限制。*
 
 ##### Write-restricted Token：限制写入而不等同于完整双重检查
 
