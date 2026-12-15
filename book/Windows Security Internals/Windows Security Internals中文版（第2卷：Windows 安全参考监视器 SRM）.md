@@ -1822,7 +1822,7 @@ Windows 文档定义了常用的规范顺序（Canonical Order）。对于一般
 3. **继承 ACE 保留继承来源的层级顺序。** 通常先处理直接父对象继承的 ACE，再处理更高层祖先继承的 ACE。
 4. **在同一继承层级内，拒绝 ACE 排在允许 ACE 之前。** 不能把所有继承拒绝 ACE 一律移到所有显式 ACE 之前。
 
-Active Directory Domain Services 还定义了适用于目录对象规范 ACL 的附加排序规则：在相应的 ACE 类别中，普通 ACE 排在对象 ACE 之前，并进一步按规范要求排序。对象 ACE 的 GUID 会限定访问权或继承适用的对象类型，因此分析 AD DACL 时，不能只套用文件系统 ACL 的简化排序口诀。
+Active Directory Domain Services 对目录对象的规范 ACL 还定义了更具体的排序规则。在林功能级别达到 Windows Server 2003 行为级别或更高时，目录服务会依次考虑：显式 ACE 在继承 ACE 之前、拒绝 ACE 在允许 ACE 之前、非对象 ACE（Regular ACE）在对象 ACE 之前，以及同一类别内按 ACE 的字节序排序。这里的“非对象 ACE 在对象 ACE 之前”是 AD DS 规范 ACL 的附加规则，不应直接推广为所有文件和内核对象 DACL 的通用规则。对象 ACE 中的 GUID 会限定访问权或继承适用的对象类型，因此分析 AD DACL 时，不能只套用文件系统 ACL 的简化排序口诀。
 
 扩展阅读：[Order of ACEs in a DACL](https://learn.microsoft.com/en-us/windows/win32/secauthz/order-of-aces-in-a-dacl)、[MS-ADTS ACE Ordering Rules](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/dbfdc00c-1e4b-4165-939b-974e8ea23733)。
 
