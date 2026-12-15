@@ -5747,13 +5747,19 @@ Status               Privileges                 GrantedAccess
 
 然后，我们将所需访问权限更改为仅 `WriteOwner` 访问权限 ❹。根据限制性安全描述符，只有安全描述符的所有者（设置为 *SYSTEM* 用户）应获得此访问权限。当我们重新运行访问检查时，得到 `STATUS_ACCESS_DENIED` 且未授予任何访问权限 ❺。
 
-为了展示如何绕过这些限制，我们查询调用者的链接令牌 ❻。如 第 4 章 所述，UAC 使用链接令牌来暴露完整的管理员令牌。除非你以拆分令牌管理员身份运行脚本，否则此命令将无法工作。然而，我们可以在链接令牌上启用 `SeTakeOwnershipPrivilege` 特权 ❼，这应能绕过 `WriteOwner` 的所有者检查。访问检查现在应返回 `STATUS_SUCCESS` 并授予所需访问权限 ❽。`Privileges` 列显示 `SeTakeOwnershipPrivilege` 被用于授予访问权限。
+为了展示特权检查如何影响访问结果，我们查询调用者的链接令牌 ❻。如第 4 章所述，UAC 会为拆分令牌管理员提供关联的完整令牌。除非当前账户属于使用拆分令牌的管理员，否则此命令可能无法获得可用的链接令牌。随后，我们在链接令牌上启用 `SeTakeOwnershipPrivilege` ❼，再次请求 `WriteOwner`。在本书的访问检查模型中，该特权可满足相应的 `WRITE_OWNER` 请求，因此结果变为 `STATUS_SUCCESS`，并授予 `WriteOwner` ❽。`Privileges` 列显示该特权参与了访问检查。
+
+这里的结论需要限定范围：**授予 `WRITE_OWNER` 不等于立即改变对象所有者，也不等于获得 `WRITE_DAC` 或文件数据写入权限。** 它表示当前访问检查允许执行与更改所有者有关的操作；实际设置所有者仍需调用相应安全 API，并遵守新所有者 SID 的合法性要求。`SeTakeOwnershipPrivilege` 也不是可以忽略所有 DACL 的通用管理员权限。不同资源 API 对句柄访问和所有者更新的处理可能有所区别，应结合具体 API 的授权规则判断。
 
 如前所述，建议在调试器中运行此脚本并单步进入 `Get-PSGrantedAccess`，以跟随访问检查过程，从而更好地理解它。我还建议尝试在安全描述符中使用不同的值组合。
 
+
+
+参考：[SeAccessCheck](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-seaccesscheck)、[SeTakeOwnershipPrivilege](https://learn.microsoft.com/en-us/windows/win32/secauthz/privilege-constants)、[SetNamedSecurityInfo](https://learn.microsoft.com/en-us/windows/win32/api/aclapi/nf-aclapi-setnamedsecurityinfow)。
+
 #### 计算资源的授予访问权限
 
-如果你确实需要知道资源的授予访问权限，最好使用 `Get-NtGrantedAccess` 命令，而不是我们开发的 PowerShell 实现。让我们看看如何使用此命令获取资源列表的授予访问权限。在 代码清单 7-34 中，我们将采用 第 6 章 中使用的脚本来查找对象的所有者，并计算完整的授予访问权限。
+如果你需要计算当前令牌对某项资源的可访问权限，可以使用 `Get-NtGrantedAccess`，而不是本章构建的简化 PowerShell 实现。在未指定 `-Access` 时，该命令默认检查 `MAXIMUM_ALLOWED`，并根据安全描述符所属的对象类型执行访问检查。在 代码清单 7-34 中，我们沿用第 6 章的枚举脚本，读取对象的安全描述符，再计算当前有效令牌可能获得的最大访问权限。
 
 
 
@@ -5801,7 +5807,7 @@ SyncRootManagerRegistryUpdateEvent Event       QueryState, ModifyState, ...
 
 *代码清单 7-34：枚举对象并获取其授予访问权限*
 
-在此修改版的脚本中（基于 代码清单 6-37 创建），我们不再仅仅检查所有者 SID，而是调用带有安全描述符的 `Get-NtGrantedAccess` ❶。这应能检索调用者的授予访问权限。另一种策略是检查任何模拟令牌在标识级别（Identification level）的授予访问权限，并在句柄上具有 `Query` 访问权限，然后将其作为 `Token` 参数传递。在下一章中，我们将探讨一种更简单的方法来进行大规模访问检查，而无需编写自己的脚本。
+在此修改版的脚本中（基于代码清单 6-37 创建），我们不再仅仅检查所有者 SID，而是将安全描述符传递给 `Get-NtGrantedAccess` ❶。由于没有显式指定 `-Token`，命令会使用当前有效令牌；由于没有指定 `-Access`，它会计算 `MAXIMUM_ALLOWED`，并返回该令牌根据对象安全描述符可能获得的最大访问掩码。**这是一项基于令牌和安全描述符的访问检查，不是读取某个已经打开句柄的实际 GrantedAccess 值。** 如果要检查另一个模拟主体，可以通过 `-Token` 指定相应令牌；用于访问检查的令牌至少需要满足命令内部复制和查询令牌所需的访问条件。在下一章中，我们将探讨一种更适合大规模访问检查的方法。
 
 ### 总结
 
