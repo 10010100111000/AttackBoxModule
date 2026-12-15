@@ -136,8 +136,6 @@ AD 通过属性集（Property Set）、验证写入（Validated Write）与扩�
 
 Windows ACE 头部的 `AceFlags` 包含多个继承控制位。理解 AD 委派最常见的是以下几种：
 
-| 标志 | 常见缩写 | 含义 |
-| --- | --- | --- |
 | AD DS 继承标志 | 数值 | 含义 |
 | --- | ---: | --- |
 | `ADS_ACEFLAG_INHERIT_ACE` | `0x02` | 允许 ACE 沿目录树向子对象传播。 |
@@ -153,7 +151,7 @@ Windows ACE 头部的 `AceFlags` 包含多个继承控制位。理解 AD 委派�
 
 **InheritedObjectType 与继承标志不是一回事**
 
-前面介绍的 `InheritedObjectType` 只回答“哪些对象类可以继承这条 ACE”，并不负责启动继承，也不决定 ACE 是否作用于当前对象。是否传播、传播到容器还是叶对象，仍由 `AceFlags` 中的 `CI`、`OI`、`IO`、`NP` 等标志控制。换句话说：
+前面介绍的 `InheritedObjectType` 只回答“哪些对象类可以继承这条 ACE”，并不负责启动继承，也不决定 ACE 是否作用于当前对象。是否传播以及是否只作用于后代对象，由 AD DS 使用的 `ADS_ACEFLAG_ENUM` 中的继承标志控制。不要把文件系统 ACL 常用的 `CI`、`OI` 缩写直接当作 AD DS 的目录服务继承标志。换句话说：
 
 - `ObjectType`：权限针对什么属性、属性集、子对象类或扩展权限。
 - `InheritedObjectType`：哪些对象类可以继承这条 ACE。
