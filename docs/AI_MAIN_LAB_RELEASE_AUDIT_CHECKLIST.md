@@ -396,13 +396,13 @@
 ### openadmin-ona-xajax-rce
 - [x] `challenges/openadmin-ona-xajax-rce/ona-xajax-rce.md` — HTTP IP:80/ona 独立入口，目标为 ONA xajax 初始执行、数据库凭据复用及 SSH 普通用户 Flag；组件识别、诊断参数和凭据复用 Hint 已补齐。#62 User 专项全新实例完整取得精确 User Flag。
 ### outbound-mail
-- [x] `challenges/outbound-mail/Outbound Mailbox.md` — 从 Webmail 公开入口重新执行 Roundcube RCE、Jacob Session 解密与邮箱读取；累计提交 Web/Mail 两枚 Flag。已补独立入口、hosts 映射说明与两个阶段 Hint；独立干净实例 #156 Web 专项通过，精确 Web Flag 已验证。
+- [x] `challenges/outbound-mail/Outbound Mailbox.md` — 从 Webmail 公开入口重新执行 Roundcube RCE、Jacob Session 解密与邮箱读取；累计提交 Web/Mail 两枚 Flag。已补独立入口、hosts 映射说明与两个阶段 Hint；独立干净实例 #156 Mail 专项通过，Web/Mail 两枚精确 Flag 已验证。
 ### outbound-root
-- [x] `challenges/outbound-root/Outbound Root.md` — 从 Webmail 公开入口独立重做 Roundcube→Session→邮箱→SSH→below 符号链接提权，累计提交四枚 Flag；明确 Root 为靶机容器内 UID 0。已补逐阶段 Hint 和 Host 映射说明；独立干净实例 #156 Mail 专项通过，Web/Mail 两枚精确 Flag 已验证。
+- [x] `challenges/outbound-root/Outbound Root.md` — 从 Webmail 公开入口独立重做 Roundcube→Session→邮箱→SSH→below 符号链接提权，累计提交四枚 Flag；明确 Root 为靶机容器内 UID 0。已补逐阶段 Hint 和 Host 映射说明；独立干净实例 #156 Root 专项通过，四枚精确 Flag 已验证。
 ### outbound-user
 - [x] `challenges/outbound-user/Outbound SSH.md` — 从 Webmail 公开入口独立重做 RCE、Session 解密和邮箱凭据调查，再用独立 SSH 凭据登录 Jacob，累计提交 Web/Mail/User 三枚 Flag。已补 Hint 与 Host 映射；独立干净实例 #156 User 专项通过，Web/Mail/User 三枚精确 Flag 已验证。
 ### outbound-web
-- [x] `challenges/outbound-web/Outbound Webmail.md` — 明确 `mail.outbound.test` Webmail 入口及 hosts 映射，只考察 CVE-2025-49113 Web RCE 阶段；补充版本识别、设置图片上传与参数处理 Hint。独立干净实例 #156 Root 专项通过，四枚精确 Flag 已验证。
+- [x] `challenges/outbound-web/Outbound Webmail.md` — 明确 `mail.outbound.test` Webmail 入口及 hosts 映射，只考察 CVE-2025-49113 Web RCE 阶段；补充版本识别、设置图片上传与参数处理 Hint。独立干净实例 #156 Web 专项通过，精确 Web Flag 已验证。
 ### overgraph-account
 - [ ] `challenges/overgraph-account/Account Registration.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### overgraph-media-processing
