@@ -193,26 +193,32 @@ ACE 的排列顺序会影响访问检查结果。Windows 管理工具通常维�
 
 #### 默认安全描述符
 
-每个对象类的默认安全描述符保存在架构分区中对应 `classSchema` 对象的 `defaultSecurityDescriptor` 属性内，格式为安全描述符定义语言（Security Descriptor Definition Language，SDDL）。它不是每个目录对象实例自身都具有的普通属性。创建对象时，如果调用方没有提供安全描述符，AD DS 会根据该对象类的默认安全描述符创建初始安全描述符；随后，父容器中适用的继承 ACE 也会作用于新对象。因此，新建对象最终呈现的 DACL 可能同时包含显式 ACE 和继承 ACE。
+AD DS 创建目录对象时，需要为对象建立安全描述符。对象类的默认安全描述符保存在架构分区中对应 `classSchema` 对象的 `defaultSecurityDescriptor` 属性内，内容采用 SDDL（Security Descriptor Definition Language，安全描述符定义语言）表示。它是**对象类的创建默认值**，不是每个用户对象实例都单独保存的一份架构属性。
 
-用户对象的默认安全描述符以及默认域和父容器的继承权限共同决定其初始 DACL。表 16-2 列出的是默认域中常见的新建用户对象 DACL 条目，而不是 `user` 类的 `defaultSecurityDescriptor` 属性的逐字展开。具体 ACE 及其继承标志会因域版本、父容器和组织自定义权限而不同。
+创建对象时，AD DS 会依据对象类默认安全描述符建立对象的初始安全描述符，并结合父容器上适用的继承 ACE 形成对象最终的安全描述符。实际结果还可能受到创建请求提供的安全描述符、父对象的继承状态以及目录服务处理规则影响。因此，不能仅凭 `defaultSecurityDescriptor` 的内容，就断言新建对象最终 DACL 中的所有 ACE。
 
-表 16-2. 默认域中新建用户对象常见的 DACL 条目
+理解默认权限时，至少要区分三个来源：
 
-| 受托人                                      | 权限                                                         |
-| ------------------------------------------ | ------------------------------------------------------------ |
-| Domain\Domain Admins                       | 完全控制                                                     |
-| Builtin\Account Operators                  | 完全控制                                                     |
-| System                                     | 完全控制                                                     |
-| Self                                       | 读取权限列出内容读取属性列表对象读取/写入个人信息读取/写入电话和邮件选项读取/写入Web信息更改密码发送为接收为 |
-| Authenticated Users                        | 读取权限读取一般信息读取公共信息读取个人信息读取Web信息       |
-| Domain\RAS and IAS Servers                 | 读取账户限制读取登录信息读取组成员身份读取远程访问信息       |
-| Domain\Cert Publishers                     | 读取/写入userCertificate                                     |
-| Builtin\Windows Authorization Access Group | 读取tokenGroupsGlobalAndUniversal                            |
-| Builtin\Terminal Server License Servers    | 读取/写入terminalServer                                      |
-| Everyone                                   | 更改密码                                                     |
+1. **对象类默认安全描述符**：定义该类对象创建时的默认安全权限，例如用户类、计算机类和组类可以有不同的默认值。
+2. **父容器继承的 ACE**：例如域根或 OU 上配置并适用于新对象的权限，会根据继承标志和对象类限定传播到新对象。
+3. **组织或应用程序自定义的权限**：管理员、安装程序或目录应用可能在对象或其父容器上增加、修改或保护 ACL。
 
-> **注意**：来自对象类默认安全描述符的 ACE 会作为显式 ACE 进入对象 DACL，并按规范顺序排在继承 ACE 之前。因此，某些显式允许 ACE 可能先于父容器继承下来的拒绝 ACE 满足访问请求。但这不意味着表 16-2 中的所有条目都是显式 ACE，也不意味着默认 DACL 在所有环境中完全相同。排查权限时，应检查对象的实际 DACL、ACE 的继承标志和来源，而不能只依据该表推断。
+这也解释了为什么同一域中两个用户对象的 DACL 可能并不完全相同：它们可能位于不同 OU，父容器的继承权限不同；其中一个对象也可能曾被管理员单独修改，或启用了继承保护。
+
+**如何理解用户对象的默认权限**
+
+原书表格列举了默认域环境中常见的用户对象权限主体，例如 Domain Admins、Account Operators、SYSTEM、Authenticated Users、Self，以及证书发布者等。阅读这类表格时，应把它视为特定默认环境下的示例，而不是适用于所有林、所有 Windows Server 版本和所有用户对象的固定 ACL 清单。尤其要注意：
+
+- **Self** 是一种特殊安全主体标识，表示对象自身对应的安全主体；它不是一个普通用户组。Self ACE 的实际用途取决于 ACE 类型、访问掩码和对象特定 GUID。
+- **Authenticated Users** 的读取权限通常来自多个属性或属性集相关 ACE，不能把它理解为“读取用户对象的所有属性”。
+- **Account Operators、Domain Admins 和 SYSTEM** 的权限来源可能同时涉及类默认权限、容器继承和受保护对象机制，不能只看显示名称就推断某条 ACE 的来源。
+- **RAS and IAS Servers、Cert Publishers、Windows Authorization Access Group、Terminal Server License Servers** 等主体只在相应功能或默认权限设计中有特定用途；组织可能调整这些 ACE，也可能因系统版本和应用安装而出现差异。
+
+因此，表 16-2 的价值在于帮助读者认识常见受托主体和权限类别，而不是让管理员照抄一份“标准 DACL”。在真实环境中，应检查目标对象的实际安全描述符，并结合 ACE 的继承来源、访问掩码、ObjectType 和 InheritedObjectType 判断权限。
+
+> **排查提示**：如果需要确认某个新建用户对象为什么具有某项权限，先查看该对象 DACL 中对应 ACE 的 `Inherited` 标志和继承来源；若 ACE 是显式条目，再检查用户类的 `defaultSecurityDescriptor`、创建流程是否提供了安全描述符，以及后续是否有管理工具或应用程序修改过 ACL。不要仅根据 ADUC 的“读取”“写入”这类汇总权限名称作结论。
+
+
 
 #### 权限锁定( Permission Lockdown )
 
