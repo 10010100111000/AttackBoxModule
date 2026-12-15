@@ -40,13 +40,13 @@ jobs:
           root = pathlib.Path(".")
           manifest = json.loads(next((root / "labs/inject/flags/releases").glob("0.0.0-ci.*.json")).read_text())
           flag = manifest["flag"]
-          assert re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", flag)
+          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
           assert (root / "labs/inject/flags/user.txt").read_text().strip() == flag
           challenge = (root / "challenges/inject-spring-function/Cloud Storage RCE.md").read_text()
           assert re.findall(r'(?m)^answer: "([^"]+)"$', challenge) == [flag]
           assert "lab: inject" in challenge
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write(f"expected={flag}\\n")
+              output.write(f"expected={flag}\n")
           print(f"::add-mask::{flag}")
           print("PASS: Manifest = image seed = Challenge answer")
           PY
