@@ -148,6 +148,7 @@ jobs:
               -v "$PWD/labs/openadmin/tests:/tests:ro" \
               -e TARGET_URL=http://openadmin-target \
               -e TARGET_HOST=openadmin-target \
+              -e CHALLENGE_MODE="$challenge" \
               -e EXPECTED_USER_FLAG="$USER_FLAG" \
               -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
               ttp-openadmin-attacker:ci python3 /tests/attack_path.py
