@@ -3,12 +3,12 @@ category: Linux Fundamentals
 tags:
   - SSH
   - Credential Reuse
-summary: The deployment service account still needs its quarterly access review.
+summary: 部署服务账户的主机访问权限需要完成季度复核。
 level: medium
 lab: principal
 ---
 
-The Principal employee portal contains information about the people and services that keep the platform running. Start from the public portal and repeat the required identity assessment. Determine whether the information exposed to an administrator is sufficient to access the deployment host. This Challenge uses a fresh target and does not depend on the Web Challenge's completion record or an existing session.
+Principal 员工门户包含平台人员与服务账户的信息。请从公开门户重新完成身份审查，检查管理员可见的信息是否足以访问部署主机，并通过 SSH 验证部署账户的实际身份。本题从全新靶机开始，不依赖 Web Challenge 的完成记录或已有会话。
 
 **Access:** `http://<靶机IP>:8080/` (HTTP/8080); SSH is available on TCP/22 after the application investigation.
 
