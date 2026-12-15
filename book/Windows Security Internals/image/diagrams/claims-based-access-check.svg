@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="title desc">
+<title id="title">基于声明的访问控制</title>
+<desc id="desc">访问检查可以结合令牌中的用户和设备声明，以及资源上的属性，通过条件 ACE 决定是否授予访问。</desc>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#526579"/></marker>
+<style>
+.h{font:700 24px "Microsoft YaHei",sans-serif;fill:#172b3a}
+.t{font:18px "Microsoft YaHei",sans-serif;fill:#233746}
+.s{font:15px "Microsoft YaHei",sans-serif;fill:#42596b}
+.token{fill:#e8f0f8;stroke:#557ca5;stroke-width:2}
+.resource{fill:#e5f2ec;stroke:#398267;stroke-width:2}
+.check{fill:#fff2d8;stroke:#b98732;stroke-width:2}
+.result{fill:#edf0f4;stroke:#596b7a;stroke-width:2}
+.line{stroke:#526579;stroke-width:2.5;fill:none;marker-end:url(#a)}
+</style></defs>
+<rect width="1200" height="440" rx="16" fill="#ffffff"/>
+<text x="600" y="38" text-anchor="middle" class="h">基于声明的访问控制（Claims-Based Access Control）</text>
+<path d="M30 54H1170" stroke="#dce5ed" stroke-width="1.5"/>
+<rect x="35" y="95" width="320" height="220" rx="12" class="token"/>
+<text x="195" y="130" text-anchor="middle" class="h">请求主体的 Token</text>
+<text x="60" y="170" class="t">身份 SID 与组 SID</text>
+<text x="60" y="207" class="t">User Claims</text>
+<text x="60" y="238" class="s">例如：Department = Sales</text>
+<text x="60" y="275" class="t">Device Claims</text>
+<text x="60" y="300" class="s">例如：Managed = True</text>
+<rect x="845" y="95" width="320" height="220" rx="12" class="resource"/>
+<text x="1005" y="130" text-anchor="middle" class="h">目标资源</text>
+<text x="870" y="170" class="t">Security Descriptor</text>
+<text x="870" y="202" class="s">DACL 中的条件 ACE</text>
+<text x="870" y="244" class="t">Resource Properties</text>
+<text x="870" y="275" class="s">例如：Department = Sales</text>
+<rect x="430" y="125" width="340" height="155" rx="12" class="check"/>
+<text x="600" y="162" text-anchor="middle" class="h">条件访问检查</text>
+<text x="600" y="202" text-anchor="middle" class="t">比较 Token Claims</text>
+<text x="600" y="231" text-anchor="middle" class="t">与 Resource Properties</text>
+<text x="600" y="260" text-anchor="middle" class="s">条件表达式由 ACE 定义</text>
+<path d="M355 205H425" class="line"/>
+<path d="M845 205H775" class="line"/>
+<path d="M600 280V335" class="line"/>
+<rect x="370" y="335" width="460" height="58" rx="10" class="result"/>
+<text x="600" y="371" text-anchor="middle" class="t">条件结果与其他访问规则共同决定 Allow / Deny</text>
+<text x="600" y="423" text-anchor="middle" class="s">Claims 是补充属性，不取代 SID、组成员身份或对象访问掩码。</text>
+</svg>
