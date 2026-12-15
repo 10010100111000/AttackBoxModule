@@ -15,7 +15,7 @@ lab: principal
 title: Principal Root Flag
 kind: flag
 prompt: |
-  Submit the complete Flag associated with the system administrator stage.
+  提交系统管理员权限阶段对应的完整 Flag。
 answer: "TTP{r6n3q7v2m5c4p7x2}"
 match: trim
 hint: |
