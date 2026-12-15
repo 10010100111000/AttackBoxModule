@@ -94,7 +94,7 @@ jobs:
                   if line.strip() == "kind: flag":
                       answer = None
                       for candidate in lines[index + 1:]:
-                          if candidate.strip() == chr(96) * 3:
+                          if candidate.strip() in (chr(96) * 3, "~~~"):
                               break
                           match = re.fullmatch(r'answer: "([^"]+)"', candidate.strip())
                           if match:
