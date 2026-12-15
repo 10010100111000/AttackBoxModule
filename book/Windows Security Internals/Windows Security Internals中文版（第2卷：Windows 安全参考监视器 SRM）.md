@@ -3779,9 +3779,11 @@ PS> Set-NtSecurityDescriptor -Path "\BaseNamedObjects\ABC"
 
 ### Win32 安全 API
 
+扩展阅读：[SetSecurityInfo](https://learn.microsoft.com/en-us/windows/win32/api/aclapi/nf-aclapi-setsecurityinfo)、[SetNamedSecurityInfo](https://learn.microsoft.com/en-us/windows/win32/api/aclapi/nf-aclapi-setnamedsecurityinfow)、[Automatic Propagation of Inheritable ACEs](https://learn.microsoft.com/en-us/windows/win32/secauthz/automatic-propagation-of-inheritable-aces)、[SetKernelObjectSecurity](https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-setkernelobjectsecurity)。
+
 大多数应用程序不会直接调用内核系统调用来读取或设置安全描述符。相反，它们使用一系列 Win32 API。虽然我们不会在此讨论每一个可用的 API，但我们将涵盖 API 在底层系统调用之上添加的一些额外功能。
 
-Win32 实现了 `GetKernelObjectSecurity` 和 `SetKernelObjectSecurity` API，它们分别封装了 `NtQuerySecurityObject` 和 `NtSetSecurityObject`。同样，Win32 API `CreatePrivateObjectSecurityEx` 和 `SetPrivateObjectSecurityEx` 分别封装了 `RtlNewSecurityObjectEx` 和 `RtlSetSecurityObjectEx`。本章讨论的原生 API 的每个属性同样适用于这些 Win32 API。
+Win32 提供了 `GetKernelObjectSecurity` 和 `SetKernelObjectSecurity`，用于通过内核对象句柄读取或设置安全描述符。它们与 `NtQuerySecurityObject`、`NtSetSecurityObject` 属于句柄级操作路径。另有 `GetSecurityInfo` 和 `SetSecurityInfo`，同样通过句柄标识对象，但属于更高层的 ACL API；其中 `SetSecurityInfo` 在设置 DACL 或 SACL 时会按照继承规则，将可继承 ACE 自动传播到现有子对象。`CreatePrivateObjectSecurityEx` 和 `SetPrivateObjectSecurityEx` 则用于应用程序或资源管理器生成、更新私有对象安全描述符，分别对应 `RtlNewSecurityObjectEx` 和 `RtlSetSecurityObjectEx` 一类的安全描述符构建机制。不能仅凭它们都接受句柄或安全描述符，就认为这些 API 的继承行为完全相同。
 
 然而，Win32 还提供了一些更高级的 API：最著名的是 `GetNamedSecurityInfo` 和 `SetNamedSecurityInfo`。这些 API 允许应用程序通过提供路径以及该路径引用的资源类型（而不是句柄）来查询或设置安全描述符。使用路径和类型使这些函数更具通用性；例如，这些 API 不仅支持获取和设置文件和注册表项的安全性，还支持服务、打印机以及 Active Directory 域服务（DS）条目。
 
@@ -3818,12 +3820,18 @@ BUILTIN\Users: (Allowed)(ContainerInherit)(QueryValue|...)
 >
 > *要查找每种受支持对象类型的路径格式，请参阅 `SE_OBJECT_TYPE` 枚举的 API 文档，该枚举用于在 `GetNamedSecurityInfo` 和 `SetNamedSecurityInfo` API 中指定资源类型。*
 
-`SetNamedSecurityInfo` API 的行为比 `NtSetSecurityObject` 更复杂，因为它面向命名资源，并且在适用的容器资源上实现跨层次结构的安全描述符传播。需要区分两种操作：
+Win32 安全 API 中有两组容易混淆的设置接口：
 
-- `NtSetSecurityObject` / `SetKernelObjectSecurity`：对已经打开的对象句柄设置指定的安全描述符部分。它们不会因为父目录 DACL 中的可继承 ACE 发生变化，就自动递归更新所有现有子对象。
-- `SetNamedSecurityInfo`：通过资源名称和资源类型定位对象。对于支持层次结构继承的资源（例如文件系统目录），它可以沿子对象层次结构传播适用的继承变化，并更新子对象的安全描述符。具体传播范围和结果取决于资源提供程序、对象类型、继承标志以及受保护 DACL/SACL 等状态。
+| API | 对象定位方式 | 设置 ACL 时的继承行为 |
+| --- | --- | --- |
+| `NtSetSecurityObject` | 内核对象句柄 | 设置指定对象的安全描述符部分；不会自动遍历层次结构更新现有子对象 |
+| `SetKernelObjectSecurity` | 内核对象句柄 | 面向内核对象的较低层 Win32 封装；不提供文件/注册表树的自动继承传播 |
+| `SetSecurityInfo` | 对象句柄 + `SE_OBJECT_TYPE` | 设置 DACL 或 SACL 时，系统会按继承规则向现有子对象传播可继承 ACE |
+| `SetNamedSecurityInfo` | 对象名称 + `SE_OBJECT_TYPE` | 与 `SetSecurityInfo` 类似，也支持向现有子对象传播可继承 ACE |
 
-在文件系统场景中，Win32 API 会结合父目录和子对象原有安全描述符，计算子对象应得到的继承结果。这个过程使用安全描述符自动继承机制，而不是简单地把父目录的 DACL 整体复制到每个子文件。子对象原有的显式 ACE 通常需要保留，并与从父级继承的 ACE 合并；受保护的 DACL/SACL 则会影响父级 ACE 是否继续传播。原书示例通过 `SetNamedSecurityInfo` 展示这种行为，后续代码清单会具体说明。
+因此，不能简单地把“句柄 API”与“路径 API”作为是否自动继承的分界线。真正重要的是调用了哪一个安全 API：`SetSecurityInfo` 即使通过句柄定位对象，也会触发文档所述的自动继承；而 `SetKernelObjectSecurity` / `NtSetSecurityObject` 不会替应用程序递归处理现有子对象。
+
+对于支持层次结构继承的资源（例如 NTFS 目录和注册表键），`SetSecurityInfo` 与 `SetNamedSecurityInfo` 会根据 ACE 继承标志和子对象当前安全描述符，传播适用的继承变化。它们不会简单地把父对象 DACL 整体复制到每个子对象：子对象的显式 ACE 通常保留，继承 ACE 会根据新的父级状态添加、更新或移除；受保护的 DACL/SACL 会阻止相应继承传播。具体结果还受对象类型、资源提供程序、子对象是否可访问等因素影响。
 
 PowerShell 通过 `Set-Win32SecurityDescriptor` 命令公开 `SetNamedSecurityInfo` API，如 代码清单 6-37 所示。
 
