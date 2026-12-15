@@ -165,6 +165,9 @@ jobs:
             test -S /var/run/mysqld/mysqld.sock
             test -S /var/run/gaveld.sock
             test -x /usr/local/bin/gavel-util
+            test "$(stat -c "%U:%G:%a" /usr/local/bin/gavel-util)" = "root:gavel-seller:755"
+            id -nG auctioneer | tr " " "\\n" | grep -qx gavel-seller
+            sshd -T | grep -Fx "denyusers auctioneer"
             test "$(stat -c "%U:%G:%a" /opt/gavel/flags/web.txt)" = "root:www-data:640"
             test "$(stat -c "%U:%G:%a" /home/auctioneer/user.txt)" = "root:auctioneer:640"
             test "$(stat -c "%U:%G:%a" /root/root.txt)" = "root:root:400"
