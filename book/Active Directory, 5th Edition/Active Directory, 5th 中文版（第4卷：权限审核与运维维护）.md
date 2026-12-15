@@ -667,66 +667,59 @@ SACL 负责说明“哪些访问需要审核”，高级审核策略决定系统
 
 #### 实施审核
 
-Windows Server 2008 引入了全新的活动目录( Active Directory ,AD)审核功能，较 Windows Server 2003 中的功能有大幅改进。在 Windows Server 2003 域控制器( Domain Controller ,DC)上，如果启用了“审核目录服务访问”设置，则每当用户成功或失败访问定义了系统访问控制列表( System access control list ,SACL)的对象时，都会记录一个通用事件。从实用性角度来看，此功能价值有限，并且很容易使域控制器上的安全日志( security log )泛滥。
+Windows Server 2008 引入了更细粒度的 Active Directory 目录服务更改审核能力。与早期系统主要通过通用目录服务访问事件记录访问行为不同，现代 AD DS 可以针对目录对象的创建、删除、移动和属性修改生成不同事件，并在适用情况下记录对象 DN、属性名称以及属性值变更方向。
 
-活动目录现在允许您以细粒度审核目录更改，并在更改发生时查看先前值和当前值。图 16-16 展示了一个属性修改审核事件示例。已创建许多新的审核事件，当更改发生时会将这些事件记录到安全日志。这些事件的列表见表 16-4。
+**先区分两类目录服务审核**
 
+| 高级审核子类别 | 主要用途 | 常见事件 |
+| --- | --- | --- |
+| Audit Directory Service Access（审核目录服务访问） | 记录对目录对象执行的访问尝试，是否生成事件取决于匹配的 SACL 和访问结果。适合关注对象/属性读取及访问失败等场景。 | 4662 |
+| Audit Directory Service Changes（审核目录服务更改） | 记录目录对象的创建、修改、移动、取消删除和删除等更改操作。主要在域控制器上记录成功更改事件。 | 5136、5137、5138、5139、5141 |
 
+不要把这两个子类别混为一谈。若要知道“谁尝试读取某个对象或属性”，应考虑 Directory Service Access 和对应的 SACL；若要知道“谁修改了对象、改了哪个属性”，通常应使用 Directory Service Changes，并为目标对象配置相应的更改审核 ACE。Directory Service Changes 子类别本身不提供失败审核事件；若要调查访问被拒绝的尝试，应检查 Directory Service Access 的配置和事件。
 
+**常见目录服务更改事件**
 
-![Attribute change audit](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663518.webp)
+| 事件 ID | 操作 | 说明 |
+| --- | --- | --- |
+| 5136 | 修改 | 目录对象的属性被修改。对单值属性的替换可能产生 Value Deleted 与 Value Added 两条记录，可通过 Operation Correlation ID 关联。 |
+| 5137 | 创建 | 在父对象下创建目录对象。审核规则通常配置在父对象上，并匹配相应的创建子对象操作。 |
+| 5138 | 取消删除 | 已删除的目录对象被恢复。 |
+| 5139 | 移动 | 目录对象被移动到新的父容器。 |
+| 5141 | 删除 | 目录对象被删除。 |
 
+这些事件不是只要打开组策略就会自动覆盖整个目录。它们仍要求对象或父容器上存在与操作相匹配的 SACL；部分对象或属性还可能受架构审核设置影响。事件通常只记录在执行原始写入的域控制器上。目录更改随后会复制到其他 DC，但不能因此假定每台 DC 都会为同一项复制更改生成一份相同的 5136 事件。
 
-图 16-16. 属性更改审核
+Windows Server 2003 及更早版本常见的目录服务访问事件 ID 566，在后续系统中由 4662 等事件模型承接。分析旧系统资料时，要留意事件编号和审核机制的版本差异。
 
+**启用审核的基本步骤**
 
+1. **启用相应的高级审核策略。** 在应用于域控制器的 GPO 中，进入“计算机配置\策略\Windows 设置\安全设置\高级审核策略配置\系统审核策略\DS 访问”，根据目标分别启用“审核目录服务访问”或“审核目录服务更改”。目录服务更改审核通常启用“成功”；不要为了它配置不存在的失败事件。
+2. **配置目标对象的 SACL。** 在需要监控的对象或父容器上添加审核 ACE，选择要审核的主体、操作类型、成功/失败，以及适当的继承范围。监控属性修改时，应把审核范围限制到目标属性或属性集；监控对象创建、删除时，则应在正确的父对象/对象类范围配置相应审核项。
+3. **确认事件是否符合预期。** 在执行测试变更的域控制器上检查 Security 日志，核对事件 ID、对象 DN、对象类、属性 LDAP Display Name、操作类型和相关性 ID。多属性修改可能产生多条事件，应通过对象 GUID 和相关性 ID 还原同一操作。
+4. **规划日志收集与保留。** 目录更改发生在哪台 DC，原始事件通常就记录在哪台 DC。若要形成全域视图，需要集中收集各 DC 的安全日志，并考虑日志容量、保留期和事件转发延迟。
 
-表 16-4. Windows Server 2008 及更高版本的审核事件
+**限制特定属性的更改审核**
 
-| 事件 ID | 更改类型 | 说明                                                  |
-| -------- | ----------- | ------------------------------------------------------------ |
-| 5136     | 修改      | 当在 SACL 中设置了相关“写入属性”审核时，只要已审核对象的属性发生更改，就会记录该事件 |
-| 5137     | 创建      | 当在 SACL 中设置了“创建子对象”审核时，只要在父对象下创建了对象，就会记录该事件 |
-| 5138     | 取消删除    | 当在 SACL 中设置了“创建子对象”审核时，只要在父对象下恢复了对象，就会记录该事件 |
-| 5139     | 移动        | 当在 SACL 中设置了“创建子对象”审核时，只要将对象移动到父对象下，就会记录该事件 |
-| 5141     | 删除      | 当在 SACL 中设置了“删除自身”审核时，只要对象被删除，就会记录该事件；或者当在 SACL 中设置了“删除子对象”审核时，只要在父对象下删除对象，就会记录该事件 |
+可以通过属性架构对象的 `searchFlags` 控制某些属性是否参与值更改审核。用于禁止该属性值更改审核的标志是 `fNEVERVALUEAUDIT`，数值为 `0x100`（十进制 256）。这是 `searchFlags` 的位标志，不是 `systemFlags`。
 
-> **注意**：Windows Server 2003 和 Windows 2000 中记录的目录服务访问( Directory Service Access )事件 566 仍然存在;但事件 ID 已更改为 4662。
+下面示例使用 AdFind 查询 `info` 属性当前的 `searchFlags`，再用 AdMod 清除或设置 `0x100` 位。清除该位表示允许该属性参与适用的值更改审核；设置该位则禁止对该属性值生成相应的更改审核记录。
 
-启用新的审核功能需要经过三到四个步骤:
+清除 `fNEVERVALUEAUDIT`，允许审核 `info` 属性值的更改：
 
-1. 启用“审核目录服务访问”组策略( Group Policy )设置。
-2. 配置“高级审核策略”组策略设置。
-3. 在域中要审核的对象上配置 SACL。
-4. 通过修改架构中的属性定义,将属性从林范围的审核中排除。
-
-要启用“审核目录服务访问”设置,请在应用于域控制器( Domain Controller ,DC)的组策略中,浏览到*计算机配置\策略\Windows 设置\安全设置\本地策略\审核策略*,并审核*成功*尝试。
-
-接下来,需要在组策略中配置“高级审核策略”。这些设置位于*计算机配置\策略\Windows 设置\安全设置\高级审核策略配置\审核策略\DS 访问*下。
-
-为了记录更改审核,需要像本章前面所述那样,在要审核的对象上配置 SACL。确保启用正确的审核条目,如图 16-15所示。
-
-通过修改 Active Directory 架构中 `attributeSchema` 对象上的 `searchFlags` 属性,可以在全局范围内禁用属性的更改审核。`searchFlags` 属性是一个位掩码,审核由第九位管理。要使用 *adfind* 和 *admod* 禁用 `info` 属性的审核,可以运行以下命令:
-
-
-
-
-```
-adfind -sc s:info systemFlags -adcsv | admod systemFlags::{{.:SET:256}} -upto 1
+```text
+adfind -sc s:info searchFlags -adcsv | admod searchFlags::{{.:CLR:256}} -upto 1
 ```
 
+设置 `fNEVERVALUEAUDIT`，不审核 `info` 属性值的更改：
 
-要启用 `info` 属性的审核,请运行以下命令:
-
-
-
-
-```
-adfind -sc s:info systemFlags -adcsv | admod systemFlags::{{.:CLR:256}} -upto 1
+```text
+adfind -sc s:info searchFlags -adcsv | admod searchFlags::{{.:SET:256}} -upto 1
 ```
 
+修改 Schema 分区中的属性定义需要具备相应的架构修改权限，通常由 Schema Admins 成员执行。由于 Schema 变更会复制到整个林，并影响所有使用该属性的对象和域控制器，实施前应确认变更目的、当前 `searchFlags` 位值及回退方案。不要覆盖整个 `searchFlags` 值；示例中的 SET/CLR 操作只修改指定的 256 位，保留其他标志。
 
-必须是 Schema Admins 的成员才能修改此属性。
+参考：[Microsoft Learn：Advanced Audit Policy Configuration](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/advanced-audit-policy-configuration)、[Audit Directory Service Access](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-directory-service-access)、[Audit Directory Service Changes](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-directory-service-changes)、[Event 5136](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136)、[Search-Flags attribute](https://learn.microsoft.com/en-us/windows/win32/adschema/a-searchflags)。
 
 #### 跟踪上次交互式登录信息
 
