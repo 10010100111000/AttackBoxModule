@@ -1824,6 +1824,8 @@ Windows 文档定义了常用的规范顺序（Canonical Order）。对于一般
 
 Active Directory Domain Services 还定义了适用于目录对象规范 ACL 的附加排序规则：在相应的 ACE 类别中，普通 ACE 排在对象 ACE 之前，并进一步按规范要求排序。对象 ACE 的 GUID 会限定访问权或继承适用的对象类型，因此分析 AD DACL 时，不能只套用文件系统 ACL 的简化排序口诀。
 
+扩展阅读：[Order of ACEs in a DACL](https://learn.microsoft.com/en-us/windows/win32/secauthz/order-of-aces-in-a-dacl)、[MS-ADTS ACE Ordering Rules](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/dbfdc00c-1e4b-4165-939b-974e8ea23733)。
+
 在代码清单 5-7 中，我们先向 DACL 添加允许 ACE，再添加拒绝 ACE，形成了非规范顺序。可以使用带 `CanonicalizeDacl` 参数的 `Edit-NtSecurity` 命令重新排列 DACL，并通过 `Test-NtSecurityDescriptor` 的 `DaclCanonical` 参数检查其是否符合规范顺序。代码清单 5-8 展示了这两项操作。
 
 
@@ -2270,7 +2272,7 @@ Type是一个短字符串，映射到一种ACE类型。表5-8显示了这些映�
 | DT         | 删除树         | 0x00000040 |
 | WP         | 写入属性       | 0x00000020 |
 | RP         | 读取属性       | 0x00000010 |
-| SW         | 自验证写入（SELF_WRITE） | 0x00000008 |
+| SW         | 验证写入（SELF_WRITE） | 0x00000008 |
 | LC         | 列出子项       | 0x00000004 |
 | DC         | 删除子项       | 0x00000002 |
 | CC         | 创建子项       | 0x00000001 |
