@@ -12,7 +12,7 @@
 - Internal HTTP listener: TCP/5000
 - Web Flag: `/home/augustus/user.txt`, owned by `augustus`, mode `0400`
 
-The Lab intentionally retains the public login SQL Injection and the stored Jinja2 SSTI in the internal administration profile. It stops at the unprivileged Web service account. There is no Root Flag, Docker socket, host mount or container-escape stage.
+The Lab intentionally retains the public login SQL Injection and the stored Jinja2 SSTI in the internal administration profile. It stops at the unprivileged Web service account. There is no Root Flag, Docker socket, host mount or container-escape stage. This is an intentional platform scope reduction from the original HTB machine, whose published chain continues from a root-in-container shell into a host escape.
 
 ## Build and isolated local run
 
@@ -35,7 +35,7 @@ $ docker inspect --format '{{.State.Health.Status}}' goodgames-lab
 
 The container is not privileged and does not receive the Docker socket or host filesystem mounts. Do not publish the vulnerable service directly to the public Internet.
 
-Browse the public portal directly at `http://127.0.0.1:8080/`; no workstation hosts entry or Docker network alias is required. The application distinguishes its hidden administration surface by the HTTP `Host` header. After the exercise reveals that hostname, send it in the request's `Host` header or map it to the target IP if using a browser.
+Browse the public portal directly at `http://127.0.0.1:8080/`; no workstation hosts entry or Docker network alias is required. The recovered administrator account page contains the internal administration link, matching the original GoodGames discovery path. Inspect the link or page source to recover `internal-administration.goodgames.trytopwn.test`, then map that hostname to the target IP for browser access (or send it as the HTTP `Host` header). The application routes the internal dashboard by that Host value.
 
 ## Health and diagnostics
 
