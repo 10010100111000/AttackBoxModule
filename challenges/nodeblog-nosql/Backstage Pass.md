@@ -20,4 +20,6 @@ prompt: |
   提交受限编辑内容中保存的完整 Flag。
 answer: "TTP{y6txbhboebhld66l}"
 match: trim
+hint: |
+  先观察登录请求的 Content-Type 和请求体结构。比较普通表单字段与 JSON 中同名字段的类型差异，确认服务端是否把客户端提供的对象直接交给数据库查询。
 ```
