@@ -1,2 +1,46 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="438" viewBox="0 0 760 438" role="img" aria-labelledby="title desc"><title id="title">对象特定 ACE：两个 GUID 的区别</title><desc id="desc">以向指定用户类对象委派属性权限为例，ObjectType 说明权限针对什么，InheritedObjectType 限定继承目标类型；还必须满足继承标志。</desc><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#52667a"/></marker></defs><rect width="760" height="438" rx="16" fill="#ffffff"/><g font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',Arial,sans-serif"><text x="26" y="34" text-anchor="start" font-size="23" font-weight="700" fill="#182b3d">对象特定 ACE：两个 GUID 的区别</text><path d="M26 48H734" stroke="#dce5ed" stroke-width="1.5"/><rect x="28" y="68" width="704" height="50" rx="10" fill="#e8f0f8" stroke="#557ca5" stroke-width="1.6"/><text x="380" y="100" text-anchor="middle" font-size="20" font-weight="600" fill="#182b3d">Object-specific ACE · 对象特定访问控制项</text><rect x="28" y="138" width="344" height="66" rx="10" fill="#e8f0f8" stroke="#557ca5" stroke-width="1.6"/><text x="200" y="165" text-anchor="middle" font-size="20" font-weight="600" fill="#182b3d">Access Mask</text><text x="200" y="191" text-anchor="middle" font-size="18" font-weight="400" fill="#182b3d">Read Property / Write Property</text><rect x="388" y="138" width="344" height="66" rx="10" fill="#e8f0f8" stroke="#557ca5" stroke-width="1.6"/><text x="560" y="165" text-anchor="middle" font-size="20" font-weight="600" fill="#182b3d">Trustee SID</text><text x="560" y="191" text-anchor="middle" font-size="18" font-weight="400" fill="#182b3d">获授权的用户或组</text><rect x="28" y="224" width="344" height="72" rx="10" fill="#e5f2ec" stroke="#398267" stroke-width="1.6"/><text x="200" y="254" text-anchor="middle" font-size="20" font-weight="600" fill="#182b3d">ObjectType GUID</text><text x="200" y="280" text-anchor="middle" font-size="18" font-weight="400" fill="#182b3d">例如 telephoneNumber 属性</text><rect x="388" y="224" width="344" height="72" rx="10" fill="#fff3dc" stroke="#a97730" stroke-width="1.6"/><text x="560" y="254" text-anchor="middle" font-size="20" font-weight="600" fill="#182b3d">InheritedObjectType GUID</text><text x="560" y="280" text-anchor="middle" font-size="18" font-weight="400" fill="#182b3d">例如 user 对象类</text><path d="M200 296V330" fill="none" stroke="#52667a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/><path d="M560 296V330" fill="none" stroke="#52667a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/><rect x="28" y="330" width="344" height="74" rx="10" fill="#e5f2ec" stroke="#398267" stroke-width="1.6"/><text x="200" y="361" text-anchor="middle" font-size="20" font-weight="600" fill="#182b3d">限定可访问的属性</text><text x="200" y="387" text-anchor="middle" font-size="18" font-weight="400" fill="#182b3d">决定权限作用对象或操作</text><rect x="388" y="330" width="344" height="74" rx="10" fill="#fff3dc" stroke="#a97730" stroke-width="1.6"/><text x="560" y="361" text-anchor="middle" font-size="20" font-weight="600" fill="#182b3d">限定继承目标对象类型</text><text x="560" y="387" text-anchor="middle" font-size="18" font-weight="400" fill="#182b3d">还需满足 ACE 继承标志</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="500" viewBox="0 0 1600 500" role="img" aria-labelledby="title desc">
+  <title id="title">AD 对象特定 ACE 的四个关键条件</title>
+  <desc id="desc">对象特定 ACE 由受托主体 SID、访问掩码、ObjectType GUID 和 InheritedObjectType GUID 等字段共同表达权限。示例中管理组只对用户类对象的 telephoneNumber 属性拥有写入权限。访问掩码说明执行什么操作，ObjectType 指明具体属性，InheritedObjectType 限定哪些子对象继承该 ACE，ACE 继承标志还必须允许传播。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#53697d"/></marker>
+    <style>
+      text{font-family:system-ui,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#203247}
+      .title{font-size:25px;font-weight:700}.head{font-size:19px;font-weight:700}.body{font-size:15px}.small{font-size:13px;fill:#536579}
+      .node{stroke:#aebfce;stroke-width:1.5}.line{fill:none;stroke:#53697d;stroke-width:2;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1598" height="498" rx="14" fill="#fff" stroke="#dce4ec"/>
+  <text x="800" y="42" text-anchor="middle" class="title">AD 对象特定 ACE：权限由多个条件共同限定</text>
+
+  <rect x="45" y="92" width="350" height="112" rx="10" fill="#eaf2fb" class="node"/>
+  <text x="220" y="128" text-anchor="middle" class="head">Trustee SID</text>
+  <text x="220" y="160" text-anchor="middle" class="body">哪个用户或组获得权限？</text>
+  <text x="220" y="185" text-anchor="middle" class="small">示例：Helpdesk-User-Admins</text>
+
+  <rect x="435" y="92" width="350" height="112" rx="10" fill="#fff3df" class="node"/>
+  <text x="610" y="128" text-anchor="middle" class="head">Access Mask</text>
+  <text x="610" y="160" text-anchor="middle" class="body">允许执行什么操作？</text>
+  <text x="610" y="185" text-anchor="middle" class="small">示例：WP · Write Property</text>
+
+  <rect x="825" y="92" width="350" height="112" rx="10" fill="#edf6ed" class="node"/>
+  <text x="1000" y="128" text-anchor="middle" class="head">ObjectType GUID</text>
+  <text x="1000" y="160" text-anchor="middle" class="body">操作针对哪个属性或权限？</text>
+  <text x="1000" y="185" text-anchor="middle" class="small">示例：telephoneNumber 属性 GUID</text>
+
+  <rect x="1215" y="92" width="340" height="112" rx="10" fill="#f1edf8" class="node"/>
+  <text x="1385" y="128" text-anchor="middle" class="head">InheritedObjectType GUID</text>
+  <text x="1385" y="160" text-anchor="middle" class="body">哪些子对象可以继承？</text>
+  <text x="1385" y="185" text-anchor="middle" class="small">示例：user 类 GUID</text>
+
+  <path d="M220 204V250H1385V204" fill="none" stroke="#aebfce" stroke-width="1.6"/>
+  <path d="M610 204V250M1000 204V250" fill="none" stroke="#aebfce" stroke-width="1.6"/>
+  <path d="M800 250V286" class="line"/>
+
+  <rect x="260" y="286" width="1080" height="100" rx="12" fill="#f7f9fb" stroke="#9fb1c2" stroke-width="1.5"/>
+  <text x="800" y="323" text-anchor="middle" class="head">最终效果：仅允许指定管理组修改用户对象的 telephoneNumber</text>
+  <text x="800" y="354" text-anchor="middle" class="body">放置在 OU 上时，还必须配置允许向子对象传播的 ACE 继承标志</text>
+  <text x="800" y="374" text-anchor="middle" class="small">实际是否生效，还取决于 DACL 顺序、继承保护、请求掩码及其他适用权限</text>
+
+  <rect x="45" y="420" width="1510" height="48" rx="9" fill="#fff8e9" stroke="#e4d4b2"/>
+  <text x="800" y="450" text-anchor="middle" class="body">记忆方法：谁（Trustee）· 做什么（Access Mask）· 对什么（ObjectType）· 哪些子对象继承（InheritedObjectType）</text>
+</svg>
