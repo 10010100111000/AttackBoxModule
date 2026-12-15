@@ -1810,178 +1810,175 @@ C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
 
 可以使用`NtAllocateVirtualMemory`和`NtFreeVirtualMemory`在进程中分配新内存和释放内存，这两者都需要`VmOperation`访问权限。最后，你可以使用`NtProtectVirtualMemory`更改内存的保护状态，这也需要`VmOperation`访问权限。
 
-#### 使用 Windows API 检查虚拟内存
+#### NtVirtualMemory命令
 
-理解进程虚拟内存时，不必依赖封装大量底层操作的第三方命令。Windows 已经提供了可直接使用的 Win32 API。通过这些接口，可以观察内存区域、申请和释放内存，以及修改页面保护属性。
+PowerShell通过`Get-`、`Add-`、`Read-`、`Write-`、`Remove-`和`Set-NtVirtualMemory`命令封装了这些系统调用。请注意，这些命令都接受一个可选的`Process`参数，允许你访问不同于当前进程的内存。代码清单 2-30展示了这些命令的实际应用。
 
-首先需要区分三个概念：
+```
+❶ PS> Get-NtVirtualMemory
+Address          Size   Protect          Type    State   Name
+-------          ----   -------          ----    -----   ----
+000000007FFE0000 4096   ReadOnly         Private Commit
+000000007FFEF000 4096   ReadOnly         Private Commit
+000000E706390000 241664 None             Private Reserve
+000000E7063CB000 12288  ReadWrite, Guard Private Commit
+000000E7063CE000 8192   ReadWrite        Private Commit
+000000F6583F0000 12288  ReadOnly         Mapped  Commit  powershell.exe.mui
+--snip--
 
-- **保留（Reserved）**：进程占用一段虚拟地址范围，但尚未提交其中的页面。该地址范围不能被其他分配操作重复使用，进程也不能直接读写这些页面。
-- **提交（Committed）**：系统为这段虚拟地址范围建立提交状态，并承诺在需要时提供相应的物理内存或页面文件后备存储。提交并不意味着所有页面此刻都已经驻留在物理内存中；页面通常在首次访问时才实际调入。
-- **空闲（Free）**：该地址范围既未保留，也未提交，可以供后续分配使用。
+❷ PS> $addr = Add-NtVirtualMemory -Size 1000 -Protection ReadWrite
+PS> Get-NtVirtualMemory -Address $addr
+Address          Size   Protect          Type    State   Name
+-------          ----   -------          ----    -----   ----
+000002624A440000 4096   ReadWrite        Private Commit
 
-这些状态描述的是进程虚拟地址空间中的页面状态，不应简单理解为“物理内存是否已经占用”。页面保护属性则是另一个维度，用于限制页面能否读取、写入或执行。
+❸ PS> Read-NtVirtualMemory -Address $addr -Size 4 | Out-HexDump
+00 00 00 00
 
-对于当前进程，可以使用 `VirtualQuery` 查询虚拟地址空间；要查询其他进程，则使用 `VirtualQueryEx`。这两个函数将查询结果写入 `MEMORY_BASIC_INFORMATION` 结构，其中包括区域起始地址、所属分配的基址、区域大小、页面状态、保护属性和内存类型。
+❹ PS> Write-NtVirtualMemory -Address $addr -Data @(1,2,3,4)
+4
 
-微软文档：[VirtualQuery](https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-virtualquery)、[VirtualQueryEx](https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-virtualqueryex)、[MEMORY_BASIC_INFORMATION](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-memory_basic_information)。
+❺ PS> Read-NtVirtualMemory -Address $addr -Size 4 | Out-HexDump
+01 02 03 04
 
-下面的 C 示例展示最基本的操作：申请一段内存、查询其状态、修改保护属性，然后释放分配。示例只操作当前进程自己的地址空间，不依赖第三方封装。
+❻ PS> Set-NtVirtualMemory -Address $addr -Protection ExecuteRead -Size 4
+ReadWrite
 
-```c
-#include <windows.h>
-#include <stdio.h>
+❼ PS> Get-NtVirtualMemory -Address $addr
+Address          Size   Protect          Type    State   Name
+-------          ----   -------          ----    -----   ----
+000002624A440000 4096   ExecuteRead      Private Commit
 
-int main(void)
-{
-    SYSTEM_INFO si;
-    MEMORY_BASIC_INFORMATION mbi;
-
-    GetSystemInfo(&si);
-    printf("Page size: %lu bytes\\n", si.dwPageSize);
-
-    // Reserve and commit memory in the current process.
-    void *region = VirtualAlloc(
-        NULL,
-        1000,
-        MEM_RESERVE | MEM_COMMIT,
-        PAGE_READWRITE
-    );
-
-    if (region == NULL) {
-        printf("VirtualAlloc failed: %lu\\n", GetLastError());
-        return 1;
-    }
-
-    // Query the region containing the returned address.
-    SIZE_T queried = VirtualQuery(
-        region,
-        &mbi,
-        sizeof(mbi)
-    );
-
-    if (queried == 0) {
-        printf("VirtualQuery failed: %lu\\n", GetLastError());
-        VirtualFree(region, 0, MEM_RELEASE);
-        return 1;
-    }
-
-    printf("BaseAddress: %p\\n", mbi.BaseAddress);
-    printf("RegionSize:  %zu\\n", mbi.RegionSize);
-    printf("State:       0x%08lX\\n", mbi.State);
-    printf("Protect:     0x%08lX\\n", mbi.Protect);
-    printf("Type:        0x%08lX\\n", mbi.Type);
-
-    // Change the committed pages to read-only.
-    DWORD oldProtect;
-    if (!VirtualProtect(region, 1000, PAGE_READONLY, &oldProtect)) {
-        printf("VirtualProtect failed: %lu\\n", GetLastError());
-        VirtualFree(region, 0, MEM_RELEASE);
-        return 1;
-    }
-
-    // MEM_RELEASE releases the complete allocation.
-    if (!VirtualFree(region, 0, MEM_RELEASE)) {
-        printf("VirtualFree failed: %lu\\n", GetLastError());
-        return 1;
-    }
-
-    return 0;
-}
+❽ PS> Remove-NtVirtualMemory -Address $addr
+PS> Get-NtVirtualMemory -Address $addr
+Address          Size   Protect          Type    State   Name
+-------          ----   -------          ----    -----   ----
+000002624A440000 196608 NoAccess         None    Free
 ```
 
-这段程序将几个关键机制直接呈现出来：
+*代码清单 2-30：对进程执行各种内存操作*
 
-1. `GetSystemInfo` 返回当前系统的页面大小。内存管理器以页面为单位管理虚拟内存，因此即使请求的大小不是页面大小的整数倍，实际管理的区域也会按页面边界处理。
-2. `VirtualAlloc` 的 `MEM_RESERVE | MEM_COMMIT` 同时保留地址范围并提交页面；`PAGE_READWRITE` 指定初始保护属性。
-3. `VirtualQuery` 查询包含指定地址的连续页面区域。返回的 `RegionSize` 可能大于程序请求的 1000 字节，因为查询结果按具有相同状态和保护属性的页面区域组织。
-4. `VirtualProtect` 将已提交页面的保护属性改为只读，并通过 `oldProtect` 返回原来的保护属性。保护属性作用于页面，不是任意字节粒度。
-5. `VirtualFree` 使用 `MEM_RELEASE` 释放整个保留区域，此时 `dwSize` 必须为 0，传入的地址必须是最初分配区域的基址。
+在这里，我们执行了几项操作。首先，我们使用`Get-NtVirtualMemory`列出当前进程使用的所有内存区域❶。返回的列表会很大，但这里显示的摘录应该能让你大致了解信息的呈现方式。它包括内存区域的地址、大小、保护状态和状态。有三种可能的状态值：
 
-在分析其他进程时，常见的对应接口是 `VirtualQueryEx`、`ReadProcessMemory` 和 `WriteProcessMemory`。它们都要求调用者提供目标进程句柄，并且句柄必须具有对应操作所需的访问权限。查询内存布局与读取内存内容是不同的操作：能够查询某个进程的区域信息，并不意味着一定有权读取该区域中的数据。
+提交  表示虚拟内存区域已分配并可供使用。
 
-如果希望直观观察真实进程的内存布局，可以使用微软 Sysinternals 提供的 **VMMap**。它会按类型展示进程的虚拟内存使用情况，并提供具体区域的地址、大小、保护属性和后备文件等信息。与只展示封装后结果的命令相比，VMMap 能让读者直接把本节介绍的内存区域概念与实际进程对应起来。
+保留  表示虚拟内存区域已分配，但目前没有后备内存。使用保留的内存区域会导致崩溃。
 
-参考：[VMMap - Sysinternals](https://learn.microsoft.com/en-us/sysinternals/downloads/vmmap)、[Working with Pages](https://learn.microsoft.com/en-us/windows/win32/memory/working-with-pages)、[Page State](https://learn.microsoft.com/en-us/windows/win32/memory/page-state)。
+空闲  表示虚拟内存区域未使用。使用空闲的内存区域会导致崩溃。
 
-#### 节对象与内存映射
+你可能会好奇，如果使用保留和空闲内存区域都会导致崩溃，那么保留和空闲之间有什么区别。保留状态允许你为将来使用预留虚拟内存区域，这样其他任何东西都无法在该内存地址范围内分配内存。你可以稍后通过重新调用`NtAllocateVirtualMemory`将保留状态转换为提交状态。空闲状态表示可供分配的区域。我们将在本节稍后介绍`Type`和`Name`列的含义。
 
-除了直接使用 `VirtualAlloc` 在进程地址空间中分配私有内存，Windows 还提供了基于*节对象*（Section Object）的内存映射机制。节对象描述一段可以映射到一个或多个进程地址空间的内存。它既可以由磁盘文件作为后备存储，也可以由系统分页文件作为后备存储。
+接下来，我们分配一个1000字节的读/写区域，并将地址捕获到一个变量中❷。将地址传递给`Get-NtVirtualMemory`允许我们仅查询该特定虚拟内存区域。你可能会注意到，尽管我们请求了1000字节的区域，但返回的区域大小是4096字节。这是因为内存管理器以页面为单位分配内存，页面大小通常是4096字节。
 
-节对象常用于两类场景：
+接下来，我们读取并写入刚分配的内存区域。首先，我们使用`Read-NtVirtualMemory`读取该内存区域的4个字节，发现这些字节全为零❸。然后，我们使用`Write-NtVirtualMemory`将字节1、2、3和4写入该内存区域❹。我们再次读取这些字节以确认写入操作成功❺；两个值应该匹配，如输出所示。
 
-- **内存映射文件**：将文件的一部分映射到进程地址空间，程序可以像访问内存一样读取或修改文件内容。
-- **进程间共享内存**：多个进程映射同一个节对象，从而访问同一组共享页面。各进程中的映射地址可以不同，但它们对应同一底层共享存储。
+内存分配完成后，我们可以使用 `Set-NtVirtualMemory` 更改保护属性。在此例中，我们通过将保护属性指定为 `ExecuteRead` ❻，使分配的内存可执行。使用 `Get-NtVirtualMemory` 命令查询内存区域的当前状态 ❼，显示保护属性已从 `ReadWrite` 更改为 `ExecuteRead`。同时请注意，尽管我们仅请求更改4字节的保护属性，但整个4,096字节的区域现在都可执行。这同样是由于最小内存分配大小的限制。
 
-在 Win32 层，常用接口是 `CreateFileMapping`、`OpenFileMapping`、`MapViewOfFile` 和 `UnmapViewOfFile`。其中，`CreateFileMapping` 创建或打开文件映射对象并返回句柄；`MapViewOfFile` 才会在当前进程的虚拟地址空间中建立视图。创建映射对象与映射视图是两个不同步骤。底层对应的原生接口包括 `NtCreateSection` 和 `NtMapViewOfSection`。
+最后，我们使用 `Remove-NtVirtualMemory` 释放内存，并验证内存现在处于 `Free` 状态 ❽。通过 `NtAllocateVirtualMemory` 分配的内存被视为私有内存，如 代码清单 2-30 中 `Type` 属性的值所示。
 
-微软文档：[Creating a File Mapping Object](https://learn.microsoft.com/en-us/windows/win32/Memory/creating-a-file-mapping-object)、[Creating a File View](https://learn.microsoft.com/en-us/windows/win32/Memory/creating-a-file-view)、[Sharing Files and Memory](https://learn.microsoft.com/en-us/windows/win32/memory/sharing-files-and-memory)。
+#### 节对象
 
-下面的示例使用分页文件作为后备存储，创建一个具名共享内存对象，并将它映射到当前进程。其他进程可以使用相同名称调用 `OpenFileMapping`，再映射自己的视图。
+分配虚拟内存的另一种方式是通过节对象。节对象是一种内核类型，用于实现内存映射文件。我们可以将节对象用于两个相关目的：
 
-```c
-#include <windows.h>
-#include <stdio.h>
+- 将文件读取或写入，如同整个文件已读入内存
+- 在进程之间共享内存，使一个进程中的修改反映到另一个进程中
 
-int main(void)
-{
-    const DWORD viewSize = 4096;
-    const wchar_t *name = L"Local\\ExampleSharedMemory";
+我们可以通过 `NtCreateSection` 系统调用或 `New-NtSection` PowerShell 命令创建节对象。我们必须指定映射的大小、内存的保护属性以及可选的文件句柄；作为回报，我们会获得一个节句柄。
 
-    // INVALID_HANDLE_VALUE means the paging file backs the mapping.
-    HANDLE mapping = CreateFileMappingW(
-        INVALID_HANDLE_VALUE,
-        NULL,
-        PAGE_READWRITE,
-        0,
-        viewSize,
-        name
-    );
+然而，创建节并不会自动允许我们访问内存；我们首先需要使用 `NtMapViewOfSection` 或 `Add-NtSection` 将其映射到虚拟内存地址空间中。代码清单 2-31 提供了一个示例，其中我们创建了一个匿名节并将其映射到内存中。
 
-    if (mapping == NULL) {
-        printf("CreateFileMappingW failed: %lu\\n", GetLastError());
-        return 1;
-    }
 
-    // Map a read/write view into this process.
-    void *view = MapViewOfFile(
-        mapping,
-        FILE_MAP_ALL_ACCESS,
-        0,
-        0,
-        viewSize
-    );
 
-    if (view == NULL) {
-        printf("MapViewOfFile failed: %lu\\n", GetLastError());
-        CloseHandle(mapping);
-        return 1;
-    }
 
-    // The view is ordinary addressable memory in this process.
-    const char message[] = "Shared section data";
-    CopyMemory(view, message, sizeof(message));
-    printf("%s\\n", (char *)view);
+```
+❶ PS> $s = New-NtSection -Size 4096 -Protection ReadWrite
+❷ PS> $m = Add-NtSection -Section $s -Protection ReadWrite
+PS> Get-NtVirtualMemory $m.BaseAddress
+Address          Size Protect   Type   State  Name
+-------          ---- -------   ----   -----  ----
+000001C3DD0E0000 4096 ReadWrite Mapped Commit
 
-    UnmapViewOfFile(view);
-    CloseHandle(mapping);
-    return 0;
-}
+❸ PS> Remove-NtSection -Mapping $m
+PS> Get-NtVirtualMemory -Address 0x1C3DD0E0000
+Address          Size Protect   Type   State  Name
+-------          ---- -------   ----   -----  ----
+000001C3DD0E0000 4096 NoAccess  None   Free
+
+❹ PS> Add-NtSection -Section $s -Protection ExecuteRead
+Exception calling "Map" with "9" argument(s):
+  "(0xC000004E) - A view to a section specifies a protection which is
+   incompatible with the initial view's protection."
 ```
 
-这段程序展示了几个重要区别：
 
-1. `CreateFileMappingW` 返回的是映射对象句柄，并没有直接返回可读写的内存地址。传入 `INVALID_HANDLE_VALUE` 表示映射由系统分页文件支持，而不是由某个磁盘文件支持。
-2. `PAGE_READWRITE` 指定映射对象允许建立读写视图。具体进程能否获得相应访问能力，还受到对象安全描述符和句柄访问权限的约束。
-3. `MapViewOfFile` 根据映射对象句柄在当前进程的虚拟地址空间中建立视图，并返回该视图的基址。程序随后可以像操作普通内存一样访问它。
-4. 另一个进程可以通过继承句柄、`DuplicateHandle` 复制句柄，或使用 `OpenFileMappingW` 按名称打开同一个映射对象。每个进程都需要建立自己的视图；视图基址不要求相同。
-5. 使用完毕后，先通过 `UnmapViewOfFile` 解除当前进程中的视图，再通过 `CloseHandle` 关闭映射对象句柄。只关闭句柄并不等于立即解除仍然存在的映射视图。
+*代码清单 2-31：创建节并将其映射到内存*
 
-需要特别注意：文件映射对象并不意味着数据会在调用 `CreateFileMapping` 时一次性全部读入物理内存。映射视图建立的是进程虚拟地址空间与后备存储之间的映射关系，页面通常按需调入。对于共享内存，多个进程映射同一对象后可以共享底层页面，但仍需要使用事件、互斥体或其他同步机制协调并发访问，避免数据竞争。
+首先，我们创建一个大小为4,096字节、保护属性为 `ReadWrite` 的节对象 ❶。我们未指定 `File` 参数，这意味着它是匿名的，不依赖于任何文件。如果我们为节对象指定一个 OMNS 路径，它代表的匿名内存就可以与其他进程共享。
 
-如果希望观察进程实际映射的文件和内存区域，可以使用 Sysinternals VMMap 检查进程的映射区域；若要查看命名节对象在对象管理器命名空间中的位置，可以使用 Sysinternals WinObj。这样可以将 API 所描述的对象、句柄和视图，与系统中真实存在的对象及进程地址空间对应起来。
+然后，我们使用 `Add-NtSection` 将节映射到内存中，指定我们想要的内存保护属性，并查询映射地址以验证操作成功 ❷。请注意，`Type` 设置为 `Mapped`。当我们完成映射后，调用 `Remove-NtSection` 取消映射节，然后验证它现在处于空闲状态 ❸。
 
-参考：[Creating Named Shared Memory](https://learn.microsoft.com/en-us/windows/desktop/Memory/creating-named-shared-memory)、[MapViewOfFile](https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-mapviewoffile)、[CreateFileMapping](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-createfilemappingw)。
+最后，我们演示了不能使用与创建节对象时不同的保护属性来映射节 ❹。当我们尝试以不兼容的读取和执行权限映射节时，会看到异常。
+
+允许用于将节对象映射到内存的保护属性取决于两个因素。第一个是创建节对象时指定的保护属性。例如，如果节是以 `ReadOnly` 保护属性创建的，则永远不能将其映射为可写。
+
+第二个依赖因素是对正在映射的节句柄所授予的访问权限。如果要将节映射为可读，则句柄必须具有 `MapRead` 访问权限。要将其映射为可写，则需要同时具有 `MapRead` 和 `MapWrite` 访问权限。（当然，如果原始节对象未指定可写保护属性，仅具有 `MapWrite` 访问权限也不足以将节映射为可写。）
+
+通过向 `Add-NtSection` 指定进程句柄，可以将节映射到另一个进程中。我们不需要为 `Remove-NtSection` 指定进程，因为映射对象知道它映射在哪个进程中。在内存信息输出中，`Type` 列显示为 `Mapped`。
+
+
+
+
+```
+PS> Get-NtVirtualMemory -Type Mapped | Where-Object Name -ne ""
+Address          Size    Protect  Type   State  Name
+-------          ----    -------  ----   -----  ----
+000001760DB90000 815104  ReadOnly Mapped Commit locale.nls
+000001760DC60000 12288   ReadOnly Mapped Commit powershell.exe.mui
+000001760DEE0000 20480   ReadOnly Mapped Commit winnlsres.dll
+000001760F720000 3371008 ReadOnly Mapped Commit SortDefault.nls
+--snip--
+```
+
+
+*代码清单 2-32：列出具有名称的映射文件*
+
+除了 `Anonymous` 和 `Mapped` 类型外，还有第三种节类型，即 `Image` 类型。当提供指向 Windows 可执行文件的文件句柄时，内核会自动解析其格式，并生成多个子节，代表可执行文件的各种组件。要从文件创建映射映像，我们只需要文件句柄上的 `Execute` 访问权限；文件本身不需要对我们可读。
+
+Windows广泛使用映像节来简化可执行文件到内存的映射。我们可以通过在创建Section对象时传递Image标志，或使用New-NtSectionImage命令来指定映像节，如代码清单 2-33所示。
+
+```
+PS> $sect = New-NtSectionImage -Win32Path "C:\Windows\notepad.exe"
+❶ PS> $map = Add-NtSection -Section $sect -Protection ReadOnly
+PS> Get-NtVirtualMemory -Address $map.BaseAddress
+Address          Size   Protect     Type  State  Name
+-------          ----   -------     ----  -----  ----
+❷ 00007FF667150000 4096   ReadOnly    Image Commit notepad.exe
+
+❸ PS> Get-NtVirtualMemory -Type Image -Name "notepad.exe"
+Address          Size   Protect     Type  State  Name
+-------          ----   -------     ----  -----  ----
+00007FF667150000 4096   ReadOnly    Image Commit notepad.exe
+00007FF667151000 135168 ExecuteRead Image Commit notepad.exe
+00007FF667172000 36864  ReadOnly    Image Commit notepad.exe
+00007FF66717B000 12288  WriteCopy   Image Commit notepad.exe
+00007FF66717E000 4096   ReadOnly    Image Commit notepad.exe
+00007FF66717F000 4096   WriteCopy   Image Commit notepad.exe
+00007FF667180000 8192   ReadOnly    Image Commit notepad.exe
+
+❹ PS> Out-HexDump -Buffer $map -ShowAscii -Length 128
+4D 5A 90 00 03 00 00 00 04 00 00 00 FF FF 00 00  - MZ..............
+B8 00 00 00 00 00 00 00 40 00 00 00 00 00 00 00  - ........@.......
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  - ................
+00 00 00 00 00 00 00 00 00 00 00 00 F8 00 00 00  - ................
+0E 1F BA 0E 00 B4 09 CD 21 B8 01 4C CD 21 54 68  - ........!..L.!Th
+69 73 20 70 72 6F 67 72 61 6D 20 63 61 6E 6E 6F  - is program canno
+74 20 62 65 20 72 75 6E 20 69 6E 20 44 4F 53 20  - t be run in DOS
+6D 6F 64 65 2E 0D 0D 0A 24 00 00 00 00 00 00 00  - mode....$.......
+```
+
+*代码清单 2-33：映射notepad.exe并查看加载的映像*
+
+如您所见，在映射映像节时，我们无需指定ExecuteRead或ExecuteReadWrite保护。任何保护，包括ReadOnly，都可以使用❶。当我们获取基于映射的地址的内存信息时，发现那里没有可执行内存，且分配大小仅为4,096字节❷，这对于*notepad.exe*来说似乎太小了。这是因为该节由多个较小的映射区域组成。如果我们过滤出映射名称的内存信息❸，就能看到可执行内存。使用Out-HexDump命令，我们可以打印映射文件缓冲区的内容❹。
 
 ### 代码完整性
 
@@ -2266,60 +2263,40 @@ Win32 基础 API 的核心实现位于 *KERNEL32* 和 *KERNELBASE* 等库中。�
 
 #### 加载新库
 
-应用程序除了在编译和链接时声明 DLL 依赖，也可以在运行期间显式加载 DLL，并按名称取得其中导出函数的地址。这种方式称为*运行时动态链接*（Run-Time Dynamic Linking）。
+可以在运行时手动访问导出的函数，而无需导入表条目。您可以使用 Win32 API `LoadLibrary` 加载新库，该 API 通过 PowerShell 的 `Import-Win32Module` 命令暴露。要查找 DLL 导出的函数的内存地址，请使用 Win32 API `GetProcAddress`，该 API 通过 PowerShell 的 `Get-Win32ModuleExport` 命令暴露（代码清单 3-1）。
 
-理解这一过程只需要三个 Win32 API：
+```
+❶ PS> $lib = Import-Win32Module -Path "kernel32.dll"
+❷ PS> $lib
+Name         ImageBase        EntryPoint
+----         ---------        ----------
+KERNEL32.DLL 00007FFA088A0000 00007FFA088B7C70
 
-- `LoadLibraryW`：将指定 DLL 映射到调用进程的地址空间，并返回模块句柄。加载过程中，系统还会处理该 DLL 的依赖，并在适用情况下调用 DLL 入口点。
-- `GetProcAddress`：根据模块句柄和导出函数名称（或导出序号）取得函数地址。调用者必须使用与目标函数真实原型相匹配的函数指针类型。
-- `FreeLibrary`：减少模块引用计数；当引用计数归零时，系统才会将模块从进程地址空间卸载。
+❸ PS> Get-Win32ModuleExport -Module $lib
+Ordinal Name                    Address
+------- ----                    -------
+1       AcquireSRWLockExclusive NTDLL.RtlAcquireSRWLockExclusive
+2       AcquireSRWLockShared    NTDLL.RtlAcquireSRWLockShared
+3       ActivateActCtx          0x7FFA088BE640
+4       ActivateActCtxWorker    0x7FFA088BA950
+--snip--
 
-微软文档：[Run-Time Dynamic Linking](https://learn.microsoft.com/en-us/windows/desktop/Dlls/run-time-dynamic-linking)、[LoadLibraryW](https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-loadlibraryw)、[GetProcAddress](https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-getprocaddress)。
-
-下面的 C 示例加载系统 DLL，取得 `GetCurrentProcessId` 的函数地址并调用它。函数指针的声明明确给出了调用约定和参数、返回值类型，因此读者可以直接看出取得的地址将如何被使用。
-
-```c
-#include <windows.h>
-#include <stdio.h>
-
-typedef DWORD (WINAPI *PFN_GET_CURRENT_PROCESS_ID)(void);
-
-int main(void)
-{
-    HMODULE module = LoadLibraryW(L"kernel32.dll");
-    if (module == NULL) {
-        printf("LoadLibraryW failed: %lu\\n", GetLastError());
-        return 1;
-    }
-
-    PFN_GET_CURRENT_PROCESS_ID getProcessId =
-        (PFN_GET_CURRENT_PROCESS_ID)GetProcAddress(
-            module,
-            "GetCurrentProcessId"
-        );
-
-    if (getProcessId == NULL) {
-        printf("GetProcAddress failed: %lu\\n", GetLastError());
-        FreeLibrary(module);
-        return 1;
-    }
-
-    printf("Process ID: %lu\\n", getProcessId());
-
-    FreeLibrary(module);
-    return 0;
-}
+❹ PS> "{0:X}" -f (Get-Win32ModuleExport -Module $lib 
+-ProcAddress "AllocConsole")
+7FFA088C27C0
 ```
 
-如果只想检查 DLL 对外导出了哪些函数，而不需要把 DLL 加载到当前进程，可以使用 Visual Studio 提供的 `DUMPBIN` 工具：
+*代码清单 3-1：* KERNEL32 *库的导出*
 
-```console
-dumpbin /exports "%SystemRoot%\\System32\\kernel32.dll"
-```
+在这里，我们使用 PowerShell 加载 *KERNEL32* 库并枚举导出的和导入的 API。首先，我们使用 `Import-Win32Module` 将其加载到内存中 ❶。*KERNEL32* 库始终被加载，因此此命令只会返回已加载的地址；但对于其他库，加载将导致 DLL 被映射到内存并初始化。
 
-输出中的导出表通常包含序号（Ordinal）、提示值（Hint）、名称（Name）和 RVA 等字段。RVA 是相对于模块映像基址的地址，不是可以直接在其他进程中使用的绝对内存地址。部分导出项可能是转发导出（Forwarded Export）：它们将函数名转发到另一个 DLL 中的实现，而不是在当前 DLL 中提供函数代码。
+警告
 
-警告：`LoadLibrary` 会加载 DLL，并可能执行其初始化代码。因此，不要为了静态检查而加载来源不明或不可信的 DLL。检查导出表时，优先使用 `DUMPBIN /EXPORTS` 等静态分析方式；动态加载未知 DLL 应在隔离环境中进行。
+*`Import-Win32Module` 命令会将 DLL 加载到内存中并可能执行代码。在此示例中，这是可以接受的，因为* KERNEL32 *是受信任的系统库之一。但是，请勿对不受信任的 DLL 使用此命令，尤其是在分析恶意软件时，因为它可能导致恶意代码执行。为安全起见，请始终在恶意软件分析时使用隔离环境。*
+
+接下来，我们转储 DLL 中的所有导出函数 ❸。在此情况下，我们为每个函数看到三条信息：序号（Ordinal）、名称（Name）和地址（Address）。序号是一个小数字，唯一标识 DLL 中导出的函数。可以按序号导入 API，这意味着无需导出名称；每当微软不希望将某个函数作为公共 API 正式支持时，您会看到 DLL 的导出表中缺少某些名称。
+
+名称只是导出函数的名称。它不需要与原始源代码中函数的名称一致，尽管通常是一致的。最后，Address 是函数第一条指令在内存中的地址。你会注意到前两个导出项显示的是字符串而不是地址。这是*导出转发*的情况；它允许 DLL 按名称导出函数，并让加载器自动将其重定向到另一个 DLL。在这种情况下，AcquireSRWLockExclusive 在 *NTDLL* 中实现为 RtlAcquireSRWLockExclusive。我们也可以使用 Get-Win32ModuleExport 通过 GetProcAddress API ❹ 查找单个导出函数。
 
 #### 查看导入的 API
 
