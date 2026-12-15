@@ -4,8 +4,11 @@ on:
   push:
     branches:
       - lab/guardian-release-prep
+      - audit/main-labs-challenge-quality-20261214
     paths:
       - "labs/guardian/**"
+      - "challenges/guardian/**"
+      - "catalog/web-curriculum.json"
       - ".github/workflows/guardian-smoke.yml"
   pull_request:
     paths:
@@ -16,8 +19,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: guardian-lab
-  cancel-in-progress: true
+  group: guardian-lab-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   smoke:
