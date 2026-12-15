@@ -7,9 +7,9 @@ level: medium
 lab: principal
 ---
 
-You have an established shell on the Principal deployment host. The quarterly review is still incomplete, and the platform's highest-level system record remains inaccessible. Review the permissions and trust boundaries available to the current account and determine whether its access is appropriately constrained.
+Start from the public Principal portal on a fresh target. Repeat the administrator access and deployment-account investigation, then review the permissions and trust boundaries available to the deployment account. The Root Challenge does not depend on the Web or User Challenge completion records or a pre-existing shell.
 
-**Access:** Existing shell on the deployment host.
+**Access:** `http://<靶机IP>:8080/` (HTTP/8080). The SSH foothold must be established through the public application path.
 
 ~~~quiz
 title: Principal Root Flag
@@ -18,4 +18,6 @@ prompt: |
   Submit the complete Flag associated with the system administrator stage.
 answer: "TTP{r6n3q7v2m5c4p7x2}"
 match: trim
+hint: |
+  登录部署账户后，检查当前组成员身份及可读取的系统配置。关注 sshd 是否信任用户证书颁发机构，以及 CA 私钥的实际属主、组和读取权限。
 ~~~
