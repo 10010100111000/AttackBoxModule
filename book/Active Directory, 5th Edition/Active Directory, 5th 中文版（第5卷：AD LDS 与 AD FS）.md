@@ -68,25 +68,25 @@ AD LDS 不应被当成 AD DS 的替代品。它不提供域登录、域控制器
 
 *补充示意图：同一配置集中的实例共享配置和架构命名上下文；应用程序分区可以只复制到选定副本。独立实例不会自动共享目录数据。*
 
-### 20.3. AD 与 AD LDS 的区别
+### 20.3 AD DS 与 AD LDS 的区别
 
-AD LDS 与 Active Directory 在许多方面采用了相似的目录服务机制，但二者的用途和实现方式也存在差异。本节不试图穷尽所有差异，而是重点介绍重要的架构区别，以及使用 AD LDS 时容易遇到的问题。
+AD LDS 沿用了 AD DS 的许多目录服务机制，例如 LDAP、目录对象、架构和复制，但它不承担域控制器的职责。两者在实例运行方式、目录发现、分区查询、对象作用域和身份管理等方面存在差异。
 
-#### 独立应用程序服务
+#### 独立运行的实例
 
-AD LDS 的目录服务在独立的 `dsamain.exe` 进程中运行，而不是作为域控制器上的 AD DS 服务在 `lsass.exe` 中运行。因此，可以分别启动和停止各 AD LDS 实例，通常不需要为了重启某个实例而重新启动整台计算机。具体更新是否要求重启仍取决于更新内容。
+AD LDS 由独立的 `dsamain.exe` 进程承载，而 AD DS 域控制器中的目录服务由 LSASS 承载。因此，AD LDS 的每个实例都可以作为独立服务启动和停止；维护某个实例通常不需要重启整台服务器。
 
-一台计算机可以运行多个 AD LDS 实例，各实例具有自己的服务、数据文件及 LDAP/LDAPS 端口。独立配置集之间可以使用不同的架构；同一配置集的实例则共享架构。相比之下，一台 AD DS 域控制器只承载一个域的完整域命名上下文，并在标准 LDAP 服务端口上提供相应服务。
+同一台服务器可以运行多个 AD LDS 实例。每个实例有自己的服务实例、数据库和 LDAP/LDAPS 监听端口。不同配置集可以使用不同架构；加入同一配置集的实例则共享配置和架构命名上下文。AD DS 域控制器则承载其所在域的域命名上下文，并按 AD DS 的标准服务端口提供目录服务。
 
 #### 可配置的 LDAP 端口
 
-AD LDS 还允许管理员实际配置 LDAP 服务的监听端口。传统 Active Directory 中虽然存在看似可用于指定端口的注册表项，但相应的端口在程序中是固定的，修改这些注册表项并不能改变实际监听的端口。
+AD LDS 实例的 LDAP 和 LDAPS 监听端口可以在创建实例时指定。同一台服务器运行多个实例时，需要为各实例分配不同的可用端口。AD DS 域控制器使用标准 LDAP 服务端口；不能通过修改看似与端口有关的注册表项来改变其固定监听端口。
 
-#### 没有 SRV 记录
+#### 服务发现方式不同
 
-AD LDS 不属于 AD DS 的域控制器集合，因此不能像域控制器一样通过 DC Locator 完成发现。即使为 AD LDS 手动注册类似的 DNS SRV 记录，也不能使它成为可供 DC Locator 选择的域控制器。原书的网络跟踪指出，域控制器定位涉及针对标准 LDAP 端口的探测及用于判断 DC 属性的 LDAP Ping，而 AD LDS 并不提供完整的域控制器定位功能。应用程序需要配置 AD LDS 实例的服务器地址和端口，或使用适合该服务的发现机制。
+AD LDS 实例不是域控制器，DC Locator 不会把它当作域控制器进行定位。应用程序通常需要配置实例所在服务器的名称和 LDAP/LDAPS 端口，或使用 AD LDS 发布的服务连接点（Service Connection Point，SCP）查找实例。
 
-AD LDS 可以在 AD DS 中发布服务连接点（Service Connection Point，SCP）对象，用于提供实例发现信息。SCP 通常位于承载相应服务的计算机对象下，实际位置与发布行为取决于配置。`keywords` 和 `serviceBindingInformation` 等属性可以保存用于识别及连接实例的信息。示例 20-1 展示了相关属性。
+SCP 通常发布在承载实例的计算机对象下。其 `keywords` 属性可记录实例名称、站点、命名上下文及其他标识信息；`serviceBindingInformation` 则可保存实例的连接地址和端口。示例 20-1 展示了一个 AD LDS SCP 中的相关属性。
 
 
 
@@ -124,7 +124,7 @@ AD LDS 可以在 AD DS 中发布服务连接点（Service Connection Point，SCP
 ```
 
 
-正如你在示例中所见，`serviceBindingInformation` 属性显示了实际使用的主机名和端口：
+`serviceBindingInformation` 保存客户端连接实例时使用的协议、主机名和端口，例如：
 
 
 
@@ -135,7 +135,7 @@ AD LDS 可以在 AD DS 中发布服务连接点（Service Connection Point，SCP
 ```
 
 
-在 `keywords` 属性中，还有更多有用的信息。以下是一些关于可用分区的更有用信息：
+`keywords` 还记录了该实例承载的命名上下文，例如：
 
 
 
@@ -153,7 +153,7 @@ AD LDS 可以在 AD DS 中发布服务连接点（Service Connection Point，SCP
 ```
 
 
-以下是此实例持有的灵活单主机操作(Flexible Single Master Operations, FSMO)：
+下面两项表示该实例持有的 FSMO 角色：
 
 
 
@@ -164,7 +164,7 @@ AD LDS 可以在 AD DS 中发布服务连接点（Service Connection Point，SCP
 ```
 
 
-实例所在的站点：
+实例所属的站点：
 
 
 
@@ -174,7 +174,7 @@ AD LDS 可以在 AD DS 中发布服务连接点（Service Connection Point，SCP
 ```
 
 
-映射到主机上实际服务名称的实例名称：
+实例名称：
 
 
 
@@ -184,7 +184,7 @@ AD LDS 可以在 AD DS 中发布服务连接点（Service Connection Point，SCP
 ```
 
 
-以及一些描述实例功能的对象标识符(Object Identifier, OID)：
+此外，SCP 还可以包含用于描述实例功能的对象标识符（Object Identifier，OID）：
 
 
 
@@ -195,45 +195,47 @@ AD LDS 可以在 AD DS 中发布服务连接点（Service Connection Point，SCP
 ```
 
 
-如果你愿意，可以添加其他关键字，以帮助你的应用程序选择正确的实例或命名上下文。有关为 AD LDS 使用 `serviceConnectionPoint` 对象的更多信息，请参阅以下内容：
+应用程序也可以根据需要添加其他关键字，以便筛选实例或命名上下文。有关 AD LDS 中 `serviceConnectionPoint` 对象的更多信息，请参阅：
 
 - [管理 AD LDS 服务发布](http://bit.ly/YJtzTa)
-- [服务连接点(SCP)与 ADAM/AD LDS](http://bit.ly/10ePLF5)
+- [服务连接点（SCP）与 ADAM/AD LDS](http://bit.ly/10ePLF5)
 - [复制、基于主机和数据库服务的服务连接点](http://bit.ly/10afIXR)
 
-#### 无全局编录( Global Catalog ,GC)
+#### 没有全局编录（Global Catalog，GC）
 
-Active Directory 提供全局编录，使你可以轻松查询整个林( Forest )层次结构中的对象。你向特殊端口发送标准 LDAP 查询，即可访问林中所有对象的属性子集。单个查询就允许你搜索配置容器( Configuration container )、架构( Schema )以及林中的每个默认域分区( default domain partition )。活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)有多个分区，但没有匹配的全局编录功能。幸运的是，Windows LDAP 服务器接受一种特殊的 LDAP 控件设置，允许你使用单个查询扫描 AD LDS 实例的所有分区（或分区子集，如 `DC=com`）。遗憾的是，此功能仅适用于基于 LDAP API 的应用程序，不适用于 Active Directory 服务接口( Active Directory Service Interfaces ,ADSI )脚本和程序。
+AD DS 的全局编录允许客户端通过专用端口查询林中的多个命名上下文，并返回其中对象的部分属性集。AD LDS 没有与之对应的 GC 服务，但 LDAP 服务器支持一种特殊控件，可以让客户端在一次搜索中跨越同一实例的多个命名上下文。
 
-> **注意**：我们刚刚描述了 `LDAP_SERVER_SEARCH_OPTIONS_OID` LDAP 服务器控件。此控件与 `SERVER_SEARCH_FLAG_PHANTOM_ROOT` 标志结合，可启用特殊的全实例搜索功能。该控件也适用于 Active Directory，但由于全局编录功能，通常并不需要。有关详细信息，请参阅[此链接](http://bit.ly/16YMTm3)。
+该功能使用 `LDAP_SERVER_SEARCH_OPTIONS_OID` 控件，并设置 `SERVER_SEARCH_FLAG_PHANTOM_ROOT` 标志。客户端可以据此搜索 AD LDS 实例中的所有分区，或搜索符合指定范围的分区。不过，这种搜索方式要求应用程序使用 LDAP API 构造并发送相应控件；仅使用 ADSI 的脚本或程序不能直接使用这一机制。
 
-有一种选项可能适用于 ADSI 以及任何未实现适当 LDAP 控件的第三方应用程序。它涉及自行实现 GC 功能：设置另一个顶级应用程序分区( application partition )，并从其他应用程序分区同步特定对象和属性。然后，向需要查询整个实例的应用程序和用户授予只读访问权限，并向同步应用程序授予完全控制权限。如果你只是想基于几个公共属性（如 `sAMAccountName`）快速查找对象的 DN，此选项可能适合你。
+> **注意**：`LDAP_SERVER_SEARCH_OPTIONS_OID` 与 `SERVER_SEARCH_FLAG_PHANTOM_ROOT` 组合使用，可启用跨命名上下文搜索。AD DS 也支持该控件，但通常使用全局编录完成林范围查询。有关详细信息，请参阅[相关说明](http://bit.ly/16YMTm3)。
 
-全局编录的缺失还会影响 Outlook 和 Exchange 使用的一种特殊协议，主要用于通讯簿( Address Book )功能。名称服务提供程序接口( Name Service Provider Interface ,NSPI )及后端通讯簿支持功能仅在全局编录代码中提供。移除 GC 功能也会移除 NSPI 和通讯簿功能。
+如果应用程序无法发送上述 LDAP 控件，也可以通过应用程序分区建立一个集中查询目录：创建一个额外的应用程序分区，将其他分区中需要跨分区查询的对象和属性同步到该分区，再让查询方读取其中的数据。若查询需求只是根据 `sAMAccountName` 等少量公共属性查找对象 DN，这种方式可以提供统一的查询入口；但需要额外维护同步任务和数据一致性。
 
-#### 顶级应用程序分区对象类
+缺少全局编录也意味着 AD LDS 不提供 Outlook 和 Exchange 通讯簿所依赖的 NSPI（Name Service Provider Interface）服务。NSPI 及其后端通讯簿支持功能由 AD DS 的全局编录组件提供，AD LDS 不包含这部分功能。
 
-在 Active Directory 中,所有应用程序分区( Application Partition )都必须是 `domainDNS` 类的对象。而活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)则允许应用程序分区为任意类,只要该对象属于容器类型即可。这意味着应用程序分区可以有多种不同类型,包括 `organizationalUnit`、`container`、`o`、`c`、`l`,甚至 `user`。
+#### 应用程序分区的顶级对象类
+
+AD DS 的应用程序分区以 `domainDNS` 类对象作为分区根对象。AD LDS 对分区根对象的要求更灵活：只要所选对象类满足容器对象的要求，就可以用作应用程序分区的顶级对象。因此，分区根对象可以采用 `organizationalUnit`、`container`、`o`、`c` 或 `l` 等类。原书还列出了 `user`，但具体能否作为分区根对象，应以该类是否满足目录服务对分区根对象的容器要求为准。
 
 
 
-#### 组和用户的作用域
+#### 组和用户的作用范围
 
-AD LDS 组或用户的作用域仅限于其所在的分区;例如,在分区 1 中创建的组或用户,既不能用于为分区 2 中的对象分配权限,也不能添加到分区 2 中的组。不过,你可以将配置分区( Configuration Partition )中的 Windows 安全主体( Security Principal )和 AD LDS 安全主体添加到其他分区的组中。
+AD LDS 安全主体的作用范围与其所在的命名上下文有关。例如，在应用程序分区 1 中创建的用户或组，不能直接用于为分区 2 中的对象分配权限，也不能直接加入分区 2 中的组。配置分区中的 Windows 安全主体和 AD LDS 安全主体则可以按 AD LDS 的规则加入其他分区中的组。
 
 #### FSMO 角色
 
-在 Active Directory 林中,整个林有两个灵活单主机操作( Flexible Single Master Operations ,FSMO )角色,即架构主机( Schema Master )和域命名主机( Domain Naming Master );而每个域各有三个 FSMO 角色,即 PDC 仿真器( PDC Emulator )、RID 主机( RID Master )和基础结构主机( Infrastructure Master )。单域林的 FSMO 角色总数为五个,双域林为八个,依此类推。而活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS )则不同,无论分区( Partition )数量多少、副本( Replica )数量多少,它都只有两个 FSMO 角色。这两个角色是命名主机( Naming Master )和架构主机,其作用分别对应 Active Directory 的域命名主机和架构主机。与 Active Directory 一样,若要添加新分区,必须联系命名主机;若要更新架构,必须联系架构主机。
+AD DS 林有两个林级 FSMO 角色：架构主机（Schema Master）和域命名主机（Domain Naming Master）；每个域另有三个域级角色：PDC 仿真器、RID 主机和基础结构主机。AD LDS 的 FSMO 角色较少：每个配置集只有命名主机（Naming Master）和架构主机两个角色，与应用程序分区和副本数量无关。
 
-考虑到 AD 与 AD LDS 之间的功能差异,少了这几个 FSMO 角色通常并不令人意外。不过,RID 主机角色的缺失可能会让部分管理员感到困惑,因为 AD LDS 仍然使用安全标识符( Security Identifier ,SID ),而 SID 必须唯一才有价值。Active Directory 域中的 RID 主机可确保所创建的每个安全主体( Security Principal )都具有唯一的 SID 值,以便在域内唯一标识该主体。Active Directory 中对此采用众所周知的方式处理:沿用 NT4 所用的基本机制,即 RID 在分发时按顺序递增。AD LDS 改变了这一流程,因此不再需要 RID 主机。
+命名主机负责处理配置集中的命名上下文创建等操作；架构主机负责处理架构更新。添加新的应用程序分区时，需要联系命名主机；修改架构时，需要联系架构主机。
 
-AD LDS 不再使用 RID,而是采用一种基于全局唯一标识符( Globally Unique Identifier ,GUID )生成算法的算法来生成唯一的 SID。SID 中不再只是 RID 唯一,而是为每个用户生成 SID 中的最后四个子授权机构( Subauthority )。尽管其中某个或某几个子授权机构可能与其他组或用户相同,但四个值全部发生冲突的可能性应当不存在,因为 AD LDS 会尽力确保其唯一性。这意味着不再需要 RID 主机。“Windows SID 与 AD LDS SID 之比较”边栏介绍了 AD LDS 安全标识符的差异。有关 Windows SID 的详细信息,请参阅第 2 章中的边栏“安全标识符( SID )中包含什么?”(第 17 页)。
+AD LDS 不需要 RID 主机，但仍然需要为目录安全主体分配唯一 SID。AD DS 使用域 SID 加 RID 的方式标识域主体，RID 由 RID 主机分配；AD LDS 则采用不同的 SID 生成方式，不依赖 RID 池。AD LDS SID 的结构与 Windows SID 的结构相似，但其标识符颁发机构和子颁发机构字段的用途有所不同。
 
 
 
-Windows SID 与 AD LDS SID 之比较
+**Windows SID 与 AD LDS SID 的区别**
 
-正如你在第 2 章中所回想到的,Windows SID 通常由 2 个固定字段和最多 15 个附加字段组成,各字段之间均以短横线分隔,如下所示:
+Windows SID 由标识符颁发机构（Identifier Authority）和子颁发机构（Subauthority）等字段组成，文本形式通常如下：
 
 
 
@@ -242,13 +244,9 @@ Windows SID 与 AD LDS SID 之比较
 S-v-id-s1-s2-s3-s4-s5-s6-s7-s8-s9-s10-s11-s12-s13-s14-s15
 ```
 
-第一个固定字段( `v` )描述 SID 结构的版本。Microsoft 从未更改过此版本,因此它始终为 1。
+其中，`v` 是 SID 结构版本，当前为 1；`id` 是标识符颁发机构，用于标识 SID 的颁发机构，例如 NULL（0）、World（1）、Local（2）和 NT Authority（5）。后面的 `s1–s15` 是子颁发机构字段，最多可有 15 个。域或本地账户的 SID 通常以最后一个子颁发机构作为相对标识符（RID），由域或计算机按照分配机制保证唯一性。
 
-第二个固定字段( `id` )称为标识符颁发机构( Identifier Authority )。在 Windows 域和 Windows 计算机中,它唯一标识所涉及的颁发机构,例如 NULL (0)、World (1)、Local (2)、NT Authority (5) 等。
-
-接下来的 15 个字段( `s1–s15` )并非每个 SID 都需要,事实上,大多数 SID 只填充了其中少数几个字段。这些附加字段称为子颁发机构( Subauthority ),有助于唯一标识所引用的对象。大多数 SID 上的最后一个子颁发机构通常称为 RID。域或计算机正是通过递增此值来创建唯一 SID。
-
-AD LDS 对 AD LDS  trustee( Trustee )和安全主体( Security Principal )的 SID 字段用法做了些许改动。新格式如下所示:
+AD LDS 自身目录安全主体使用的 SID 格式有所不同：
 
 
 
@@ -258,13 +256,9 @@ S-v-id1-id2-r1-r2-r3-r4
 ```
 
 
-第一个固定字段( `v` )仍然描述 SID 结构的版本。虽然各字段的用法略有修改,但 SID 结构的二进制格式完全相同;Microsoft 没有更改版本,它仍然始终为 1。
+`v` 仍表示 SID 版本。`id1–id2` 共同标识目录分区；同一 AD LDS 实例中不同分区使用不同的组合。后面的 `r1–r4` 用于区分该分区中的安全主体。内置组使用固定的已知值，例如 Readers（514）、Users（513）和 Administrators（512）；其他对象则使用生成的唯一值组合。
 
-第二个和第三个固定字段( `id1–id2` )是标识符颁发机构,特定于目录分区( Directory Partition )。AD LDS 实例中的每个分区都将具有这两个值的唯一组合。
-
-接下来的四个字段( `r1–r4` )并非每个 SID 都需要。内置组仅填充 `r1` ,并且填充的是众所周知的 RID 值。内置组包括 Readers( `514` )、Users( `513` )和 Administrators( `512` )。任何其他需要 SID 的已创建对象将使用随机生成值的唯一组合填充 `r1–r4` 。
-
-在 AD LDS 中有可能遇到 Windows SID。它们很容易识别,因为它们遵循 Windows SID 格式而非 AD LDS 格式。这些 Windows SID 用于标识 Windows trustee( Trustee )或向 Windows trustee 授予 AD LDS 内部的权限。例如,你可以将某个 Windows 用户的 SID 添加到任意分区的 Administrators 组中,以授予该 Windows 用户对该分区的管理员权限。
+AD LDS 目录中也可以出现 Windows SID。这类 SID 保持 Windows SID 的格式，用于标识 Windows 用户或组。例如，可以将某个 Windows 用户的 SID 加入某个应用程序分区的 Administrators 组，从而授予该 Windows 用户在该分区中的管理权限。
 
 #### 架构( Schema )
 
