@@ -102,6 +102,14 @@ def bid(amount):
     if not result.get("success"):
         raise RuntimeError(f"Bid {amount} failed: {result}")
 
+git_head = request("/.git/HEAD")
+git_config = request("/.git/config")
+if not git_head.strip().startswith("ref: refs/heads/master"):
+    raise RuntimeError(f"Unexpected exposed Git HEAD: {git_head!r}")
+if "gavel@trytopwn.invalid" not in git_config:
+    raise RuntimeError("Exposed Git config did not match the source snapshot")
+print("PASS: public .git metadata exposes the application source history", flush=True)
+
 print("[1/4] Register and authenticate a normal user", flush=True)
 request("/register.php", {"username": "student", "password": "student-pass-2026"})
 login("student", "student-pass-2026")
