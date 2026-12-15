@@ -300,8 +300,26 @@ def main():
             advanced_tab = page.locator(".form-tabs .tabs-nav a").filter(has_text="Advanced")
             if advanced_tab.count() == 1:
                 advanced_tab.click()
-            twig_checkbox = page.get_by_label("Twig", exact=True)
-            assert twig_checkbox.count() == 1, "Grav Admin Process/Twig checkbox is missing"
+            def process_twig_checkbox():
+                candidates = page.locator('input[type="checkbox"]')
+                metadata = candidates.evaluate_all(
+                    """items => items.map(el => ({
+                        name: el.name,
+                        value: el.value,
+                        checked: el.checked,
+                        label: el.labels && el.labels.length ? el.labels[0].innerText : ""
+                    }))"""
+                )
+                matches = [
+                    index for index, item in enumerate(metadata)
+                    if "process" in item["name"].lower()
+                    and item["value"].lower() == "twig"
+                ]
+                if len(matches) != 1:
+                    raise AssertionError("Grav Admin Process/Twig checkbox not found: " + repr(metadata))
+                return candidates.nth(matches[0])
+
+            twig_checkbox = process_twig_checkbox()
             twig_checkbox.check()
             assert twig_checkbox.is_checked(), "Grav Admin Twig option could not be selected"
             set_editor_value(page, TWIG_CONTENT)
@@ -309,10 +327,8 @@ def main():
             advanced_tab = page.locator(".form-tabs .tabs-nav a").filter(has_text="Advanced")
             if advanced_tab.count() == 1:
                 advanced_tab.click()
-            twig_checkbox = page.get_by_label("Twig", exact=True)
-            assert twig_checkbox.count() == 1 and twig_checkbox.is_checked(), (
-                "Grav Admin did not persist the Twig processing option"
-            )
+            twig_checkbox = process_twig_checkbox()
+            assert twig_checkbox.is_checked(), "Grav Admin did not persist the Twig processing option"
             twig_status, twig_html = fetch_public_page(
                 playwright, f"{BASE}/{TWIG_SLUG}?__ttp_ci=twig-ui"
             )
