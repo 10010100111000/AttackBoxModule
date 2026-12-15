@@ -16,7 +16,7 @@ Perfection Learning Services 的 Web 应用与 Linux 主机使用不同的账户
 
 **访问入口：** http://<靶机IP>/
 
-靶机使用普通 HTTP/80 入口，不需要 hosts 映射。本题不依赖 Weighted Grades Challenge 的完成记录或预先取得的 Susan 会话；需要从公开入口重新完成必要的 Web 利用和凭据恢复。
+靶机使用普通 HTTP/80 入口，不需要 hosts 映射。本题不依赖 Weighted Grades Challenge 的完成记录或预先取得的 Susan 会话；需要从公开入口重新完成必要的 Web 利用和凭据恢复，再通过靶机 IP 的 TCP/22 登录 Susan。
 
 ~~~quiz
 title: 取得普通 Linux 用户的 Flag
