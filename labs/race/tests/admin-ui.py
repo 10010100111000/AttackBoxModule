@@ -12,7 +12,7 @@ SLUG = "race-ci-admin-ui"
 TWIG_SLUG = "race-ci-twig-ui"
 CREATED = "Created through the real Grav Admin page editor."
 EDITED = "Edited and saved through the real Grav Admin page editor."
-TWIG_CONTENT = "Twig rendering check: {{ 7 * 7 }}\\n"
+TWIG_CONTENT = "Twig rendering check: {{ 7 * 7 }}"
 
 
 def set_editor_value(page, value):
