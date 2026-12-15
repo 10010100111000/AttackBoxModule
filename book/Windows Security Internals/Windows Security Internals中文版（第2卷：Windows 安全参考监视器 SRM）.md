@@ -5074,6 +5074,8 @@ function Get-AceSid {
 
 取得 SID 后，算法根据 ACE 类型执行不同的处理。
 
+需要先说明：下面的 `Get-DiscretionaryAccess` 是为了帮助理解访问掩码如何按 ACE 顺序变化而编写的简化模型，不是 Windows 全部访问检查规则的逐行复刻。它没有覆盖所有对象 ACE、对象回调 ACE、拒绝回调 ACE、资源管理器特定规则以及每一种令牌限制组合。分析真实对象时，仍应结合对象类型、ACE 类型、令牌属性和相应 API 的实际行为。
+
 对于允许 ACE，算法检查其 SID 是否与令牌中能够用于允许检查的安全身份匹配。如果匹配，就从 `RemainingAccess` 中清除已由该 ACE 满足的权限位❺。这表示该 ACE 满足了相应的请求权限，而不是修改对象本身的 DACL。
 
 对于拒绝 ACE，除了普通启用身份，还要考虑标记为仅拒绝（Deny Only）的 SID，因此示例使用 `DenyOnly` 参数❻。若匹配的拒绝 ACE 覆盖仍未满足的请求权限，检查可以立即失败。已经由先前处理的允许 ACE 满足的权限位，不再出现在当前剩余掩码中。
@@ -5082,15 +5084,19 @@ function Get-AceSid {
 
 最后，算法处理允许回调（AllowedCallback）ACE。除了检查 SID 是否匹配，还会调用 `Test-NtAceCondition`，判断 ACE 中的条件表达式是否满足❽。若条件表达式返回 `True`，就从剩余访问掩码中移除该 ACE 的访问掩码。这里还需要从安全描述符中传入资源属性；本章稍后的“中央访问策略”一节会进一步介绍这些属性。
 
-请注意，这里没有处理拒绝回调（DenyCallback）ACE。原因是 Windows 内核访问检查并不支持这种 ACE 类型，尽管仅用户模式的 `AuthzAccessCheck` API 可以处理它。
+需要注意，这段教学代码只实现了普通允许/拒绝 ACE、复合允许 ACE 和允许回调 ACE 的部分处理逻辑，没有实现拒绝回调 ACE（`ACCESS_DENIED_CALLBACK_ACE`）、对象回调 ACE 等所有 ACE 类型。因此，不能根据这段 PowerShell 函数推断 Windows 内核不支持拒绝回调 ACE。
+
+条件 ACE 的表达式求值结果决定 ACE 是否适用于本次访问检查：结果为 `TRUE` 时，允许回调 ACE 可以授予其掩码中的权限，拒绝回调 ACE 则拒绝相应权限；结果为 `FALSE` 时，该条件 ACE 不适用于本次检查。结果为 `UNKNOWN` 时，允许与拒绝条件 ACE 的处理规则并不相同，拒绝条件 ACE 会按协议定义的保守规则处理。用户模式 `AuthzAccessCheck` 还支持应用程序注册回调函数，对 callback ACE 进行应用程序定义的判断；这与 Windows 内核对条件 ACE 的处理不是同一层接口。
 
 每次处理 ACE 后，检查是否仍存在未满足的请求权限❾。对于本例这种显式请求访问权的检查，如果剩余掩码已经清零，即可结束遍历。这正是 ACE 顺序会影响检查结果的原因。规范顺序需要同时考虑显式 ACE 与继承 ACE 等因素，而不是无条件将所有拒绝 ACE 移到最前面。
 
-最后，将未满足的访问权限写回上下文中的 `RemainingAccess`❿。若仍存在必须由 DACL 授予的权限位，访问检查将失败。空 DACL 本身不会通过 ACE 授予任何权限，但此前由所有者规则或适用特权满足的权限仍应根据相应检查结果处理。因此，不能将空 DACL 简化为对所有主体、所有访问请求一律拒绝。
+最后，将未满足的访问权限写回上下文中的 `RemainingAccess`❿。若仍存在必须由 DACL 授予的权限位，DACL 阶段就不能满足请求；顶层访问检查会据此拒绝普通的显式权限请求。空 DACL 本身不会通过 ACE 授予任何权限，但此前由所有者规则或适用特权满足的权限仍应根据相应检查结果处理。因此，不能将空 DACL 简化为对所有主体、所有访问请求一律拒绝。反过来，NULL DACL 或未指定 DACL 不会在 DACL 阶段限制访问，但此前的强制检查仍然有效。
 
 ![DACL 检查中的 Remaining Access](./image/diagrams/dacl-access-check.svg)
 
 *补充示意图：普通显式权限请求的简化示意；前置强制检查、所有者与特权处理、对象 ACE、MAXIMUM_ALLOWED 等情况需结合正文。*
+
+扩展阅读：[Conditional ACE Applicability](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/a7a7c600-5a5f-4391-b6fe-d073ce8e8a77)、[Conditional ACEs](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/10dc22eb-788d-4343-b556-0b6969fe58ca)、[ACCESS_DENIED_CALLBACK_ACE](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-access_denied_callback_ace)、[Checking Access with Authz API](https://learn.microsoft.com/en-us/windows/win32/secauthz/checking-access-with-authz-api)。
 
 至此，访问检查过程中的三个主要阶段都已介绍完毕。不过，访问检查还有其他应用场景。下一节将讨论它如何支持 Windows 沙箱机制。
 
