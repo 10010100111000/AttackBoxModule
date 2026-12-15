@@ -268,45 +268,53 @@ AD LDS 目录中也可以出现 Windows SID。这类 SID 保持 Windows SID 的�
 
 #### 服务帐户( Service Account )
 
-AD DS 在域控制器上的 LSASS 进程中运行，使用 Local System 安全上下文。AD LDS 实例则以独立 Windows 服务运行，通常可以使用 Network Service 或安装时指定的 Windows 服务账户。服务账户必须满足实例运行、复制及资源访问所需的权限条件。
+AD DS 的目录服务由域控制器上的 LSASS 承载，并使用 Local System 安全上下文。AD LDS 则以独立的 Windows 服务运行，默认可以使用 Network Service，也可以在安装实例时指定其他 Windows 服务账户。所选账户需要具备运行实例及访问相关文件和资源所需的权限。
 
-#### 配置/架构分区名称( Configuration/Schema Partition Names )
+#### 配置分区和架构分区的名称
 
-AD LDS 与 AD 一样，同时具有配置分区( Configuration Partition )和架构分区( Schema Partition )。但不同于 AD 的是，它没有根域或根分区，因此这些关键分区的名称基于随机生成的 GUID，并且与实例中存在的应用程序分区( Application Partition )无关。例如：
+AD LDS 与 AD DS 一样，都有配置命名上下文和架构命名上下文。不同之处在于，AD LDS 没有根域，因此这两个命名上下文的 DN 不以域 DN 为基础，而是使用实例配置时生成的 GUID。例如：
 
 ```
 CN=Configuration,CN={E28AE3C2-1228-4F6B-917C-56B9757DB796}
 ```
 
-#### 默认目录安全设置( Default Directory Security )
+#### 默认目录权限
 
-AD DS 为正常的域服务和应用兼容性提供了较广泛的默认目录读取权限，但机密属性及受保护对象仍具有相应的权限限制。AD LDS 的应用程序分区通常采用更明确的默认授权模型：Readers 组获得读取权限，Administrators 组获得管理权限，Instances 组具有实例复制所需权限。实际访问范围仍由对象安全描述符、所属角色及具体架构的默认权限决定。
+AD DS 的默认目录权限需要兼顾域服务及常见应用程序的使用需求。AD LDS 的默认权限则围绕应用程序分区中的目录管理划分：Readers 组具有读取权限，Administrators 组负责管理目录对象，Instances 组用于支持实例间的复制。对象最终具有的权限仍由其安全描述符及相应架构定义决定。
 
-#### 用户主体名称( User Principal Name ,UPN )
+#### 用户主体名称（User Principal Name，UPN）
 
-AD DS 中的用户主体名称（UPN）通常采用 `user@suffix` 的形式；AD LDS 的 UPN 可以采用更灵活的名称，例如 `joe`。原书指出 AD LDS 已经具有 UPN 唯一性检查。需要区分版本：Windows Server 2012 R2 及后续受支持的 AD DS 实现也引入了林范围的 UPN/SPN 唯一性约束，具体行为还受版本、复制及目录配置影响。参见 [Microsoft 的 UPN 和 SPN 唯一性说明](https://learn.microsoft.com/windows-server/identity/ad-ds/manage/component-updates/spn-and-upn-uniqueness)。
+AD DS 中常见的 UPN 格式为 `user@suffix`。AD LDS 的 UPN 格式更灵活，也可以使用 `joe` 这样的简单名称。AD LDS 会检查 UPN 的唯一性，避免不同对象使用相同的 UPN。Windows Server 2012 R2 及后续版本的 AD DS 也加入了林范围的 UPN/SPN 唯一性检查。具体行为可参阅 [Microsoft 关于 UPN 和 SPN 唯一性的说明](https://learn.microsoft.com/windows-server/identity/ad-ds/manage/component-updates/spn-and-upn-uniqueness)。
 
 #### 身份验证
 
-AD LDS 支持自身的目录安全主体及 Windows 安全主体。对于 AD LDS 自身的可绑定对象，只要架构类具有相应的可绑定辅助类，并满足有效密码与账户状态等条件，就可以通过受支持的 LDAP Bind 机制验证其身份。
+AD LDS 可以验证两类安全主体：AD LDS 目录自身的安全主体，以及 Windows 安全主体。前者通过 AD LDS 中的可绑定对象进行身份验证；后者则使用 Windows 用户或组的身份。
 
-AD LDS 自身的可绑定对象可使用 LDAP 简单绑定以及原书所述版本支持的摘要身份验证机制。简单绑定携带的密码需要由 TLS 等保密机制保护，不能因为连接的是目录服务就认为凭据天然受到加密。Windows 本地或域账户则可以通过受支持的 SASL 机制进行认证。AD LDS 的 `RequireSecureSimpleBind` 设置用于限制自身安全主体的非保密简单绑定；根据 MS-ADTS，未显式设置时默认为 0，生产环境应要求保密连接。此设置与代理绑定的安全要求相互独立。
+AD LDS 自身的可绑定对象需要使用包含相应可绑定辅助类的对象类，并具有有效密码且处于允许登录的账户状态。客户端可以使用 LDAP 简单绑定，以及相应版本支持的摘要身份验证机制。简单绑定本身不会加密密码，因此需要通过 TLS 等受保护的连接传输。Windows 本地账户或域账户则可以使用 AD LDS 支持的 SASL 机制进行身份验证。
 
-绑定重定向（Bind Redirection）允许可绑定代理对象关联 Windows 用户的安全身份。客户端使用 AD LDS 中代理对象的名称及相应 Windows 凭据进行简单绑定，AD LDS 将凭据验证交给 Windows；验证成功后，再按照代理对象的目录身份及配置决定访问权限。原书同时介绍了代理密码更改的相关能力。
+`RequireSecureSimpleBind` 用于控制 AD LDS 自身安全主体是否必须通过受保护的连接执行简单绑定。根据 MS-ADTS，该设置未显式配置时的默认值为 0。管理员应结合客户端支持情况配置连接保护要求。此设置只控制 AD LDS 自身安全主体的简单绑定，不控制代理绑定。
 
-代理绑定与 AD LDS 自身账户的简单绑定采用独立的保密要求。根据 MS-ADTS，`RequireSecureProxyBind` 未显式设置时默认为 1，即代理简单绑定必须使用满足要求的保密连接。实际部署应保持这一安全要求，不应为解决证书或客户端兼容性问题而直接关闭保护。参见 [MS-ADTS：LDAP 可配置设置](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/41cbdb2c-eab1-45b0-8236-ae777b1c5406)。
+**绑定重定向（Bind Redirection）**
+
+可绑定代理对象（Bindable Proxy Object）将 AD LDS 中的目录对象与 Windows 安全主体关联起来。客户端使用代理对象的名称和对应的 Windows 凭据进行绑定时，AD LDS 会将凭据验证交由 Windows 完成。身份验证成功后，AD LDS 再根据代理对象及目录中的权限设置处理后续访问。原书还介绍了通过代理对象处理密码更改的功能。
+
+代理绑定使用独立的连接保护设置。`RequireSecureProxyBind` 未显式配置时默认为 1，即代理对象的简单绑定必须通过受保护的连接完成。有关这两个设置的定义和默认值，参见 [MS-ADTS：LDAP 可配置设置](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/41cbdb2c-eab1-45b0-8236-ae777b1c5406)。
 
 ![AD LDS：三种身份来源](./image/diagrams/ad-lds-bind-identities.svg)
 
 *补充示意图：区分自身目录账户、Windows 安全主体和 Bind Proxy。凭据验证与目录对象授权属于不同阶段；实际绑定机制依配置而定。*
 
-#### 配置分区中的用户
+#### 在配置分区中创建用户
 
-活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)允许您在配置分区( Configuration Partition )中创建`user`和`userProxy`对象。随后，可以将这些用户添加到任何分区中的任何组。因此，您可以将用户添加到配置分区的 Administrators 组，该组嵌套在所有应用程序分区( Application Partition )的 Administrators 组中。这一更改使得 AD LDS 用户能够管理 AD LDS 实例，而无需再要求使用 Windows 用户。要启用此新功能，请在前面描述的 CN=`Directory Service`对象的`msDS-Other-Settings`属性中设置`ADAMAllowADAMSecurityPrincipalsInConfigPartition=1`。
+AD LDS 允许在配置分区中创建 `user` 和 `userProxy` 对象。创建后，这些安全主体可以按配置加入其他命名上下文中的组。例如，可以将配置分区中的用户加入配置分区的 Administrators 组，再利用该组与各应用程序分区 Administrators 组之间的嵌套关系，使该用户能够管理相应的 AD LDS 实例，而不必使用 Windows 用户账户。
+
+要启用此功能，需要在配置分区的 `CN=Directory Service` 对象的 `msDS-Other-Settings` 属性中设置：
+
+`ADAMAllowADAMSecurityPrincipalsInConfigPartition=1`。
 
 #### 新增和更新的工具
 
-早期版本的 AD LDS 面临的最大初始抱怨（也是部署障碍）之一是缺少工具。Microsoft 通过创建*ADSchemaAnalyzer*和*ADAMSync*等新工具，以及更新 AD Sites and Services 和 LDP 等现有 AD 工具以便与 AD LDS 协同工作，帮助解决了这一问题。我们稍后将介绍一些可用的工具。
+AD LDS 早期版本的管理工具相对有限。后来，Microsoft 增加了 ADSchemaAnalyzer、ADAMSync 等工具，并更新了 Active Directory 站点和服务、LDP 等管理工具，使其能够与 AD LDS 配合使用。后文将介绍这些工具的用途。
 
 ### 20.4. AD LDS 安装
 
