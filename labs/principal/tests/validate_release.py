@@ -27,10 +27,12 @@ for stage, challenge_path in challenge_paths.items():
         raise SystemExit(f"{stage}: public HTTP entry is missing")
     if not re.search(r"(?m)^hint:\s*\|", challenge):
         raise SystemExit(f"{stage}: Flag Hint is missing")
-    if stage in {"user", "root"} and "fresh target" not in challenge.lower():
-        raise SystemExit(f"{stage}: Challenge must explicitly start from a fresh target")
-    if stage == "root" and "you have an established shell" in challenge.lower():
-        raise SystemExit("root: Challenge must not require an existing shell")
+    if stage in {"user", "root"} and "全新靶机" not in challenge:
+        raise SystemExit(f"{stage}: Challenge must explicitly start from a clean target")
+    if stage == "user" and "不依赖 Web Challenge" not in challenge:
+        raise SystemExit("user: Challenge must not depend on the Web Challenge completion")
+    if stage == "root" and ("不依赖 Web 或 User Challenge" not in challenge or "不要求预先拥有主机 Shell" not in challenge):
+        raise SystemExit("root: Challenge must start from public HTTP without a pre-existing shell")
     answer_match = re.search(r'(?m)^answer:\s*["\']?([^"\'\s]+)', challenge)
     if not answer_match:
         raise SystemExit(f"{stage}: Challenge answer is missing")
