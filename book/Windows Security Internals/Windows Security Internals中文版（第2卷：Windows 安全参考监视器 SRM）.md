@@ -5385,6 +5385,19 @@ Full Access
 
 由于属性集 1 的 RemainingAccess 中已移除 GenericAll 访问权限，因此属性 X 和 Y 的 RemainingAccess 也被移除。这些节点现在具有空的 RemainingAccess。请注意，对于 Allowed ACE，只有主要的 RemainingAccess 才重要，因为树的目的是正确处理 Denied ACE。这意味着并非每个对象类型都必须具有 RemainingAccess 为 0，访问检查才能成功。
 
+这里还需要补充一个实现上的衔接点：当引入 ObjectTypes 树后，**普通 Allowed ACE**（没有 ObjectType GUID 的允许 ACE）同样会对对象本身及其所有子节点授予权限。因此，在代码清单 7-17 的普通 Allowed 分支中，除更新全局 `$access` 外，还应在存在对象类型树时同步更新整棵树：
+
+~~~
+if (Test-NtTokenGroup -Token $token $sid) {
+    $access = Revoke-NtAccessMask $access $ace.Mask
+    if ($null -ne $Context.ObjectTypes) {
+        Revoke-ObjectTypeTreeAccess $Context.ObjectTypes $ace.Mask
+    }
+}
+~~~
+
+同样的同步原则适用于条件满足的 AllowedCallback ACE，以及其他适用的普通允许 ACE。否则，后续 DeniedObject ACE 可能会把已经由普通允许 ACE 授予的权限误判为仍未满足。这里展示的是对象类型树接入原教学算法时必须补上的状态更新；完整实现还需要确保每一轮（例如普通身份检查与限制 SID 检查）使用独立、正确初始化的对象类型树状态。
+
 现在让我们处理 DeniedObject ACE。将 代码清单 7-28 中的代码添加到 代码清单 7-17 中现有的 ACE 枚举代码中。
 
 
@@ -5403,20 +5416,18 @@ Full Access
         break
     }
 
-    if ($null -ne $Context.ObjectTypes) {
-        $object_type = Select-ObjectTypeTree $Context.ObjectTypes $ace.ObjectType
-        if ($null -eq $object_type) {
-            break
-        }
+    if ($null -eq $Context.ObjectTypes) {
+        break
+    }
 
-      ❸ if (Test-NtAccessMask $object_type.RemainingAccess $ace.Mask) {
-            $continue_check = $false
-            break
-        }
-    } else {
-      ❹ if (Test-NtAccessMask $access $ace.Mask) {
-            $continue_check = $false
-        }
+    $object_type = Select-ObjectTypeTree $Context.ObjectTypes $ace.ObjectType
+    if ($null -eq $object_type) {
+        break
+    }
+
+  ❸ if (Test-NtAccessMask $object_type.RemainingAccess $ace.Mask) {
+        $continue_check = $false
+        break
     }
 }
 ```
@@ -5424,7 +5435,7 @@ Full Access
 
 *代码清单 7-28：DeniedObject ACE 访问检查算法的实现*
 
-像往常一样，我们首先检查 SID 是否匹配 ❶。随后检查 ACE 是否包含 ObjectType GUID ❷。如果没有该字段，就按普通拒绝 ACE 处理：检查当前对象请求中是否仍有相应权限未被授予；若有，则拒绝该请求。如果 ACE 指定了 ObjectType，则需要提供 ObjectTypes 列表，并在其中查找对应 GUID。列表中不存在该 GUID 时，ACE 不适用于本次对象类型检查，因此跳过。找到节点后，再检查该节点是否仍有相应权限待授予 ❸。没有 ObjectTypes 列表时，示例退回到普通请求掩码检查 ❹。
+像往常一样，我们首先检查 SID 是否匹配 ❶。随后检查 ACE 是否包含 ObjectType GUID ❷。如果没有该字段，就按普通拒绝 ACE 处理：检查当前对象请求中是否仍有相应权限未被授予；若有，则拒绝该请求。如果 ACE 指定了 ObjectType，则需要提供 ObjectTypes 列表，并在其中查找对应 GUID。列表中不存在该 GUID 时，ACE 不适用于本次对象类型检查，因此跳过。找到节点后，再检查该节点是否仍有相应权限待授予 ❸。如果 ACE 指定了 ObjectType GUID，却没有提供 ObjectTypes 列表，示例无法确定该 GUID 对应的节点，因此跳过该 ACE；不能把带 GUID 的对象 ACE 直接当作普通拒绝 ACE 处理。
 
 如果 ACE 的访问掩码与目标节点仍待授予的权限相交，就会影响该节点及其祖先所代表的整体对象请求。这展示了维护树的目的：如果 Denied ACE 匹配了 图 7-5 中的属性 X，则拒绝掩码将不会产生任何效果。但是，如果 Denied ACE 匹配了属性 Z，那么该对象类型，以及与之关联的属性集 2 和根对象类型，也将失败。图 7-6 演示了这一点：您可以看到这些节点现在都被拒绝，即使属性集 1 分支仍然被允许。
 
@@ -5434,7 +5445,7 @@ Full Access
 
 NtAccessCheckByType 系统调用为整个对象类型列表返回单个状态和授予的访问权限，反映了对象类型树根节点处指定的访问权限。因此，在 图 7-6 的情况下，整个访问检查将失败。
 
-要确定哪些特定对象类型未通过访问检查，您可以使用 NtAccessCheckByTypeResultList 系统调用，它为对象类型列表中的每个条目返回状态和授予的访问权限。结果列表中的第一个条目对应级别 0 的对象本身；后续条目对应所列出的属性集或属性。对象整体的检查结果与单个属性节点的结果并不相同：某个属性被拒绝，不代表同一对象的所有其他属性都不可访问，但它可能使针对整个对象的请求无法满足。代码清单 7-29 展示了如何通过向 Get-NtGrantedAccess 指定 ResultList 参数来使用此系统调用。下面使用 `New-Guid` 创建的 GUID 和自定义节点名称构造一个**抽象对象类型树**，用于观察层次授权算法；这些 GUID 不是 Active Directory 架构中真实的类、属性集或属性 GUID。示例还使用 Mutant 对象类型的通用映射来演示通用访问掩码转换，因此它不是一个可直接照搬到域控制器上验证 AD 属性权限的实验。
+要确定哪些特定对象类型未通过访问检查，您可以使用 NtAccessCheckByTypeResultList 系统调用，它为对象类型列表中的每个条目返回状态和授予的访问权限。结果列表中的第一个条目对应级别 0 的对象本身；后续条目对应所列出的属性集或属性。对象整体的检查结果与单个属性节点的结果并不相同：某个属性被拒绝，不代表同一对象的所有其他属性都不可访问，但它可能使针对整个对象的请求无法满足。 `Get-NtGrantedAccess -PassResult` 返回一次整体访问检查结果；添加 `-ResultList` 后，命令会调用结果列表形式的访问检查，并分别返回 ObjectTypeList 中各节点的结果。代码清单 7-29 展示了如何通过向 Get-NtGrantedAccess 指定 ResultList 参数来使用此系统调用。下面使用 `New-Guid` 创建的 GUID 和自定义节点名称构造一个**抽象对象类型树**，用于观察层次授权算法；这些 GUID 不是 Active Directory 架构中真实的类、属性集或属性 GUID。示例还使用 Mutant 对象类型的通用映射来演示通用访问掩码转换，因此它不是一个可直接照搬到域控制器上验证 AD 属性权限的实验。
 
 
 
