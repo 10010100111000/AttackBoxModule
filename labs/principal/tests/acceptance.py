@@ -157,12 +157,12 @@ def check_forged_token():
     forged = forge_admin_token()
     response = request("GET", "/api/settings", forged)
     if not EXPECT_VULNERABLE:
-        require(response.status_code == 401, "patched pac4j-jwt rejected the same raw-claims JWE")
+        require(response.status_code == 401, "patched pac4j-jwt rejected the same PlainJWT-in-JWE")
         return
 
     require(
         response.status_code == 200,
-        "genuine pac4j-jwt accepted the raw-claims JWE and granted administrator access"
+        "genuine pac4j-jwt accepted the PlainJWT-in-JWE and granted administrator access"
     )
     settings = response.json()
     require(
