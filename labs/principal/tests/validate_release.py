@@ -29,7 +29,7 @@ for stage, challenge_path in challenge_paths.items():
         raise SystemExit(f"{stage}: Flag Hint is missing")
     if stage in {"user", "root"} and "fresh target" not in challenge.lower():
         raise SystemExit(f"{stage}: Challenge must explicitly start from a fresh target")
-    if stage == "root" and "pre-existing shell" in challenge.lower():
+    if stage == "root" and "you have an established shell" in challenge.lower():
         raise SystemExit("root: Challenge must not require an existing shell")
     answer_match = re.search(r'(?m)^answer:\s*["\']?([^"\'\s]+)', challenge)
     if not answer_match:
