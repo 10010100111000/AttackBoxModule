@@ -92,3 +92,8 @@ The CI builds the complete CrushFTP-containing image on an ephemeral runner and 
 - [Erlang/OTP security advisory — CVE-2025-32433](https://github.com/erlang/otp/security/advisories/GHSA-37cp-fgq5-7wc2)
 - [CVE-2025-32433 technical write-up](https://www.0x00jeff.com/posts/erlang-otp-ssh-preauth-rce/)
 - [CVE-2025-32433 proof of concept](https://github.com/0xPThree/cve-2025-32433)
+## Independent Challenge entry and current audit
+
+The Lab contains one integrated five-Flag Challenge plus five focused Challenges. Each focused Challenge now starts from the same initial public entry and does not require a prior Challenge result or retained player state. The player must resolve `soulmate.trytopwn.test` and `ftp.soulmate.trytopwn.test` to the assigned target IP; the main site is the initial landing page and the FTP hostname exposes the separate file-transfer portal.
+
+The audit-branch E2E now replays all five focused paths against five sequentially started clean target containers. Each replay begins with the public CrushFTP/Web entry, uses a new transient CrushFTP account, and stops after its own Flag boundary: Admin, Web, Credential, User, or Root. The User and Root scenarios additionally replay the PHP foothold and OpenSSH login; the Root scenario verifies both CVE-2025-32433 and the authenticated Erlang Shell route. This acceptance is pending on the current audit branch; the historical main-branch full-chain pass does not replace it.
