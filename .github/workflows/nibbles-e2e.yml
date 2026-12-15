@@ -9,6 +9,15 @@ on:
       - "challenges/nibbles-sudo-monitor/**"
       - "scripts/generate_nibbles_release.py"
       - ".github/workflows/nibbles-e2e.yml"
+  push:
+    branches: [main, lab/htb-nibbles-single-machine, audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "labs/nibbles/**"
+      - "challenges/nibbles/**"
+      - "challenges/nibbles-my-image-upload/**"
+      - "challenges/nibbles-sudo-monitor/**"
+      - "scripts/generate_nibbles_release.py"
+      - ".github/workflows/nibbles-e2e.yml"
   workflow_dispatch:
 
 permissions:
@@ -140,7 +149,7 @@ jobs:
           docker image inspect ttp-nibbles:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
           docker image inspect ttp-nibbles-attacker:ci --format 'ATTACKER_IMAGE_BYTES={{.Size}}'
 
-      - name: Run full upload-to-Root attack chain on one clean instance
+      - name: Run each Challenge from a separate clean target instance
         env:
           USER_FLAG: ${{ steps.flags.outputs.user }}
           ROOT_FLAG: ${{ steps.flags.outputs.root }}
@@ -156,39 +165,45 @@ jobs:
           trap cleanup EXIT
           docker network create --internal nibbles-e2e
 
-          docker run -d \
-            --name nibbles-target \
-            --network nibbles-e2e \
-            --network-alias nibbles-target --network-alias nibbles.trytopwn.test \
-            --memory 160m --cpus 1 --pids-limit 128 \
-            ttp-nibbles:ci >/dev/null
+          for mode in integrated web root; do
+            echo "=== Fresh target acceptance: $mode ==="
+            docker rm -f nibbles-target 2>/dev/null || true
+            docker run -d \
+              --name nibbles-target \
+              --network nibbles-e2e \
+              --network-alias nibbles-target --network-alias nibbles.trytopwn.test \
+              --memory 160m --cpus 1 --pids-limit 128 \
+              ttp-nibbles:ci >/dev/null
 
-          ready=0
-          for attempt in $(seq 1 60); do
-            state=$(docker inspect -f '{{.State.Status}}' nibbles-target)
-            health=$(docker inspect -f '{{.State.Health.Status}}' nibbles-target)
-            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
-              docker logs nibbles-target
-              echo "Nibbles target failed before becoming healthy"
-              exit 1
-            fi
-            if [ "$health" = "healthy" ]; then ready=1; break; fi
-            sleep 2
+            ready=0
+            for attempt in $(seq 1 60); do
+              state=$(docker inspect -f '{{.State.Status}}' nibbles-target)
+              health=$(docker inspect -f '{{.State.Health.Status}}' nibbles-target)
+              if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+                docker logs nibbles-target
+                echo "Nibbles target failed before becoming healthy"
+                exit 1
+              fi
+              if [ "$health" = "healthy" ]; then ready=1; break; fi
+              sleep 2
+            done
+            test "$ready" = 1
+
+            docker run --rm \
+              --network nibbles-e2e \
+              -e TARGET_URL=http://nibbles.trytopwn.test \
+              -e CHALLENGE_MODE="$mode" \
+              -e EXPECTED_USER_FLAG="$USER_FLAG" \
+              -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
+              ttp-nibbles-attacker:ci
+
+            docker stats --no-stream nibbles-target --format "Nibbles $mode memory={{.MemUsage}} pids={{.PIDs}}"
+            docker rm -f nibbles-target >/dev/null
           done
-          test "$ready" = 1
-
-          docker run --rm \
-            --network nibbles-e2e \
-            -e TARGET_URL=http://nibbles.trytopwn.test \
-            -e EXPECTED_USER_FLAG="$USER_FLAG" \
-            -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
-            ttp-nibbles-attacker:ci
-
-          docker stats --no-stream nibbles-target --format "Nibbles memory={{.MemUsage}} pids={{.PIDs}}"
-          echo "PASS: one clean Nibbles instance completed authentic upload -> User Flag -> sudo monitor -> Root Flag"
+          echo "PASS: integrated, My Image Upload and Sudo Monitor each completed from a separate clean Nibbles instance"
 
       - name: Summarize
         run: |
           echo "The workflow validated the already committed User/Root Manifest, image seeds and all three Challenge Flag mappings." >> "$GITHUB_STEP_SUMMARY"
-          echo "A separate non-root attacker completed the authentic Nibbleblog upload and sudo monitor chain against one clean target." >> "$GITHUB_STEP_SUMMARY"
+          echo "A separate non-root attacker completed the appropriate authentic path for each of three Challenges, each against its own clean target instance." >> "$GITHUB_STEP_SUMMARY"
           echo "This workflow is read-only: it does not generate, rotate, commit or push Flag artifacts." >> "$GITHUB_STEP_SUMMARY"
