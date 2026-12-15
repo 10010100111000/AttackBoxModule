@@ -5759,7 +5759,7 @@ Status               Privileges                 GrantedAccess
 
 #### 计算资源的授予访问权限
 
-如果你需要计算当前令牌对某项资源的可访问权限，可以使用 `Get-NtGrantedAccess`，而不是本章构建的简化 PowerShell 实现。在未指定 `-Access` 时，该命令默认检查 `MAXIMUM_ALLOWED`，并根据安全描述符所属的对象类型执行访问检查。在 代码清单 7-34 中，我们沿用第 6 章的枚举脚本，读取对象的安全描述符，再计算当前有效令牌可能获得的最大访问权限。
+如果你需要计算当前令牌对某项资源的可访问权限，可以使用 `Get-NtGrantedAccess`，而不是本章构建的简化 PowerShell 实现。该命令会根据安全描述符推断对象类型，并使用相应的 `GenericMapping` 将通用权限映射为对象类型特定的访问位。在未指定 `-Access` 时，该命令默认检查 `MAXIMUM_ALLOWED`。在 代码清单 7-34 中，我们沿用第 6 章的枚举脚本，读取对象的安全描述符，再计算当前有效令牌可能获得的最大访问权限。
 
 
 
@@ -5807,7 +5807,9 @@ SyncRootManagerRegistryUpdateEvent Event       QueryState, ModifyState, ...
 
 *代码清单 7-34：枚举对象并获取其授予访问权限*
 
-在此修改版的脚本中（基于代码清单 6-37 创建），我们不再仅仅检查所有者 SID，而是将安全描述符传递给 `Get-NtGrantedAccess` ❶。由于没有显式指定 `-Token`，命令会使用当前有效令牌；由于没有指定 `-Access`，它会计算 `MAXIMUM_ALLOWED`，并返回该令牌根据对象安全描述符可能获得的最大访问掩码。**这是一项基于令牌和安全描述符的访问检查，不是读取某个已经打开句柄的实际 GrantedAccess 值。** 如果要检查另一个模拟主体，可以通过 `-Token` 指定相应令牌；用于访问检查的令牌至少需要满足命令内部复制和查询令牌所需的访问条件。在下一章中，我们将探讨一种更适合大规模访问检查的方法。
+参考：[Get-NtGrantedAccess 实现（NtObjectManager）](https://github.com/googleprojectzero/sandbox-attacksurface-analysis-tools/blob/main/NtObjectManager/Cmdlets/Object/GetGrantedAccessCmdletBase.cs)、[Get-NtGrantedAccess 参数实现](https://github.com/googleprojectzero/sandbox-attacksurface-analysis-tools/blob/main/NtObjectManager/Cmdlets/Object/GetNtGrantedAccessCmdlet.cs)。
+
+在此修改版的脚本中（基于代码清单 6-37 创建），我们不再仅仅检查所有者 SID，而是将安全描述符传递给 `Get-NtGrantedAccess` ❶。由于没有显式指定 `-Token`，命令会打开当前有效令牌；随后，NtObjectManager 会将它复制为 Identification 级别的模拟令牌，再用于访问检查。由于没有指定 `-Access`，命令会默认请求 `MAXIMUM_ALLOWED`，并返回该令牌根据对象安全描述符可能获得的最大访问掩码。**这是一项基于令牌和安全描述符的访问检查，不是读取某个已经打开句柄的实际 GrantedAccess 值。** 如果要检查另一个主体，可以通过 `-Token` 指定相应令牌；命令内部需要复制该令牌并查询其信息，因此传入的令牌句柄必须具有相应的访问权限。
 
 ### 总结
 
