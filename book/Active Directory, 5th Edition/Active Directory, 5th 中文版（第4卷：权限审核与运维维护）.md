@@ -1608,20 +1608,27 @@ C:\> ldifde -v -i -f import.ldf
 
 其中，`import.ldf` 是要导入的 LDIF 文件名。
 
-LDIF 文件由一个或多个条目组成，每个条目描述需要添加、替换或删除的属性。格式比较简单，但语法要求严格。下面的示例展示了如何在 Users 容器中创建一个组对象：
+LDIF 文件由一个或多个条目组成，每个条目描述要添加、修改、重命名或删除的目录对象。每个条目以对象的 DN 开始，随后通过 `changetype` 指定操作类型。下面的示例在 Users 容器中创建一个启用安全功能的全局组：
 
-~~~
-dn: cn=mygroup,cn=users,dc=mycorp,dc=com
+```ldif
+dn: CN=MyGroup,CN=Users,DC=mycorp,DC=com
 changetype: add
-objectclass: group
+objectClass: group
+cn: MyGroup
+sAMAccountName: MyGroup
+groupType: -2147483646
 description: My Group
-member: cn=administrator,cn=users,dc=mycorp,dc=com
-member: cn=guest,cn=users,dc=mycorp,dc=com
-~~~
+member: CN=Administrator,CN=Users,DC=mycorp,DC=com
+member: CN=Guest,CN=Users,DC=mycorp,DC=com
+```
 
-第一行必须指定对象的 DN。第二行是 `changetype`，可使用 `add`、`modify`、`modrdn` 或 `delete`。如果使用 `add`，就必须提供创建该对象所需的全部必需属性。本例中的组对象只需要指定 `objectClass`；`cn` 已经包含在 DN 中，因此不需要单独指定。
+这里的 `groupType: -2147483646` 表示全局安全组：低位表示 Global Group，最高位的符号位表示启用安全功能。若创建的是分发组或其他作用域，`groupType` 的值会不同。
 
-> **注意**：Windows 2000 Active Directory 还要求在创建新用户和组时指定 `sAMAccountName` 属性。
+第一行指定新对象的 DN；`changetype: add` 表示创建对象。DN 中已经包含相对可分辨名称（RDN）`CN=MyGroup`，但在 LDIF 条目中仍应提供 `cn` 属性值。创建组时还必须提供 `sAMAccountName` 和 `groupType` 等必需属性；仅写入 `objectClass: group` 并不足以创建完整的 AD 组对象。
+
+LDIF 的常见 `changetype` 包括 `add`、`modify`、`modrdn` 和 `delete`。其中 `modify` 条目还需要明确使用 `add`、`replace` 或 `delete` 哪一种属性修改操作，并以单独一行的连字符（`-`）结束每个修改段。
+
+
 
 使用 LDIF 创建可移植的架构扩展也很方便。只需在 LDIF 文件中添加或修改所需的 `classSchema` 和 `attributeSchema` 对象，管理员就可以使用 Windows 自带的 `ldifde` 或其他 LDIF 客户端将其导入 Active Directory。
 
