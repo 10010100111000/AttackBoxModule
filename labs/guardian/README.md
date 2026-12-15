@@ -13,6 +13,8 @@
 
 `GUARDIAN_DOMAIN` defaults to the reserved `trytopwn.test` domain. A registered domain, public DNS zone, or public A record is not required. The target derives its virtual hosts from this value and writes loopback entries inside its own container. CI uses Docker network aliases for the same names. An external AttackBox/browser initially needs only `guardian.trytopwn.test`. Follow the Student Portal link on the landing page to discover `portal.guardian.trytopwn.test`; discover the Gitea virtual host from the later service clue and host-header enumeration. Add each discovered hostname to private DNS or the hosts file only when needed. Do not preconfigure all three names before starting. Keep HTTP/SSH reachable only over the lab network or VPN.
 
+**Audit-branch teaching update:** the player-facing Challenge now supplies only the public landing hostname; the portal link and Gitea host are discovered during the exercise. The independent player E2E has been updated to perform those discovery steps instead of using hardcoded internal hostnames. This is an audit-branch-only change and has not yet passed a new full-chain CI run or been published; the current main GHCR image still reflects the earlier three-host setup.
+
 One Ubuntu 22.04 Docker image and one target container:
 
 - Apache virtual hosts: `guardian.trytopwn.test`, `portal.guardian.trytopwn.test`, `gitea.guardian.trytopwn.test`
