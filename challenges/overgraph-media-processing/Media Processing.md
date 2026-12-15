@@ -1,9 +1,9 @@
 ---
 category: Linux Fundamentals
 tags:
-  - FFmpeg
   - HLS
-  - File Read
+  - HLS
+  - Local File Read
   - SSH
 summary: 媒体处理流程需要读取远程播放列表，确认该流程是否会越过预期的文件访问边界。
 level: hard
@@ -48,5 +48,5 @@ prompt: |
 answer: "TTP{u7p3m6d2q5v4x7ka}"
 match: trim
 hint: |
-  检查媒体上传与播放列表处理功能。关注 FFmpeg 读取 HLS 播放列表时启用的协议，以及 concat/subfile 组合是否能访问预期目录之外的本地文件。
+  检查媒体上传与播放列表处理功能。关注 媒体转换服务读取 HLS 播放列表时启用的协议，以及 concat/subfile 组合是否能访问预期目录之外的本地文件。
 ~~~
