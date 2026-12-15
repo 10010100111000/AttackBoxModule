@@ -36,6 +36,8 @@ title: 获取第二个系统账户的 Flag
 kind: flag
 prompt: |
   从初始系统账户继续检查定期任务与执行上下文，提交更高权限账户持有的完整 User Flag。
+hint: |
+  关注定时任务的执行用户、工作目录，以及启动程序时会加载的内容。
 answer: "TTP{5aktycwuwfiycvdf}"
 match: trim
 ~~~
@@ -45,6 +47,8 @@ title: 获取系统 Root Flag
 kind: flag
 prompt: |
   从已取得的系统账户继续审计内部服务的认证与运行权限，提交完整 Root Flag。
+hint: |
+  检查内部程序如何认证 Redis、Redis 的监听范围，以及服务进程实际使用的运行身份。
 answer: "TTP{hnkroet2otiiupii}"
 match: trim
 ~~~
