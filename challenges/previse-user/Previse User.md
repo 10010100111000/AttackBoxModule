@@ -4,14 +4,14 @@ tags:
   - SSH
   - Password Cracking
   - Credential Reuse
-summary: "Previse 的 Web 审查已经完成。现在需要确认站点账户与主机身份之间是否存在不安全的信任关系。"
+summary: "从 Previse 公开文件门户开始，检查站点账户与主机身份之间是否存在不安全的信任关系。"
 level: easy
 lab: previse
 ---
 
 # Previse User
 
-Previse 的文件门户和日志服务已经完成初步审查。请继续检查应用保存的账户信息，以及这些身份在主机服务中的使用方式。
+Previse 的文件门户和日志服务涉及账户、文件归档与主机身份。请检查应用保存的账户信息，以及这些身份在主机服务中的使用方式。
 
 本题从全新靶机的公开 HTTP 入口开始。请重新完成所需的 Web 调查，再继续验证账户信息与 SSH 身份；不依赖其他 Challenge 的完成记录或已有会话。
 
