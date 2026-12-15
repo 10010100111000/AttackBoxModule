@@ -83,7 +83,7 @@ match: trim
 title: University Record 07
 kind: flag
 prompt: |
-  提交系统管理员阶段取得的完整 Flag。
+  提交目标容器 Root 阶段取得的完整 Flag。
 hint: 最后审查高权限服务管理工具对配置与加载行为的校验边界。
 answer: "TTP{guardian_root_3b7e1a9d5c2f8046}"
 match: trim
