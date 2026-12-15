@@ -1,4 +1,4 @@
-name: Previous four-stage real Web to Root E2E
+name: Previous independent Challenge stage E2E
 
 on:
   push:
@@ -40,40 +40,76 @@ jobs:
           after="$(sha256sum labs/previous/flags/releases/0.1.0.json | cut -d' ' -f1)"
           test "$before" = "$after"
           python3 - <<'PY'
-          import json, pathlib, re
-          manifest = json.loads(pathlib.Path("labs/previous/flags/releases/0.1.0.json").read_text())
+          import json
+          import pathlib
+          import re
+
+          root = pathlib.Path(".")
+          manifest = json.loads((root / "labs/previous/flags/releases/0.1.0.json").read_text())
           flags = manifest["flags"]
           assert set(flags) == {"web", "file", "user", "root"}
           assert len(set(flags.values())) == 4
           for name, value in flags.items():
               assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value)
               print("::add-mask::" + value)
-          seeds = {"web":"web.txt", "file":"flag2.txt", "user":"user.txt", "root":"root.txt"}
+          seeds = {"web": "web.txt", "file": "flag2.txt", "user": "user.txt", "root": "root.txt"}
           for name, filename in seeds.items():
-              assert pathlib.Path("labs/previous/flags/" + filename).read_text().strip() == flags[name]
+              assert (root / "labs/previous/flags" / filename).read_text().strip() == flags[name]
+
           checks = {
-              "challenges/previous-integrated/Previous.md": ["web", "file", "user", "root"],
-              "challenges/previous-docs-access/Docs.md": ["web"],
-              "challenges/previous-file-read/Download.md": ["file"],
-              "challenges/previous-linux-foothold/SSH.md": ["user"],
-              "challenges/previous-linux-root/Terraform.md": ["root"],
+              "challenges/previous-integrated/Previous.md": {
+                  "answers": [flags["web"], flags["file"], flags["user"], flags["root"]],
+                  "category": "Linux Privilege Escalation",
+                  "tags": ["Authentication Bypass", "Path Traversal", "SSH", "Terraform", "Sudo"],
+              },
+              "challenges/previous-docs-access/Docs.md": {
+                  "answers": [flags["web"]],
+                  "category": "Web Security",
+                  "tags": ["Next.js", "Authentication Bypass"],
+              },
+              "challenges/previous-file-read/Download.md": {
+                  "answers": [flags["file"]],
+                  "category": "Web Security",
+                  "tags": ["Path Traversal", "File Read"],
+              },
+              "challenges/previous-linux-foothold/SSH.md": {
+                  "answers": [flags["user"]],
+                  "category": "Linux Fundamentals",
+                  "tags": ["Credential Recovery", "SSH"],
+              },
+              "challenges/previous-linux-root/Terraform.md": {
+                  "answers": [flags["root"]],
+                  "category": "Linux Privilege Escalation",
+                  "tags": ["Sudo", "Terraform", "Symlink"],
+              },
           }
-          expected_meta = {
-              "challenges/previous-integrated/Previous.md": ("Linux Privilege Escalation", ["Authentication Bypass", "Path Traversal", "SSH", "Terraform", "Sudo"]),
-              "challenges/previous-docs-access/Docs.md": ("Web Security", ["Next.js", "Authentication Bypass"]),
-              "challenges/previous-file-read/Download.md": ("Web Security", ["Path Traversal", "File Read"]),
-              "challenges/previous-linux-foothold/SSH.md": ("Linux Fundamentals", ["Credential Recovery", "SSH"]),
-              "challenges/previous-linux-root/Terraform.md": ("Linux Privilege Escalation", ["Sudo", "Terraform", "Symlink"]),
-          }
-          for filename, names in checks.items():
-              body = pathlib.Path(filename).read_text(encoding="utf-8")
+          for filename, expected in checks.items():
+              body = (root / filename).read_text(encoding="utf-8")
               assert re.search(r"(?m)^lab: previous$", body), filename
-              answers = re.findall(r'(?m)^answer: "([^"]+)"
+              front = re.match(r"(?s)^---\s*\n(.*?)\n---\s*\n", body)
+              assert front, filename
+              meta = front.group(1)
+              assert re.search(r"(?m)^category:\s*" + re.escape(expected["category"]) + r"\s*$", meta), filename
+              tags = re.findall(r"(?m)^  - (.+)$", meta)
+              assert tags == expected["tags"], (filename, tags)
+              assert "**访问入口：** http://previous.test/" in body, filename
+              assert "previous.test" in body
+              answers = re.findall(r"(?m)^answer: \"([^\"]+)\"$", body)
+              assert answers == expected["answers"], (filename, answers)
+              blocks = re.findall(r"(?ms)^~~~quiz\s*\n(.*?)^~~~\s*$", body)
+              assert len(blocks) == len(expected["answers"]), (filename, len(blocks))
+              for index, block in enumerate(blocks, 1):
+                  assert re.search(r"(?m)^kind:\s*flag\s*$", block), (filename, index)
+                  assert re.search(r"(?m)^hint:\s*\|", block), (filename, index)
+              if filename != "challenges/previous-integrated/Previous.md":
+                  assert "不依赖" in body, filename
+          print("PASS: release Manifest, four seeds, five Challenge mappings, taxonomy, entries and Hints")
           PY
           python3 -m py_compile scripts/generate_previous_release.py labs/previous/tests/e2e.py
 
       - name: Build target and temporary non-root attacker
         run: |
+          set -euo pipefail
           docker build --pull --progress=plain -t ttp-previous:e2e -f labs/previous/Dockerfile labs/previous
           docker build --pull --progress=plain -t ttp-previous-attacker:e2e -f labs/previous/tests/Dockerfile.attacker labs/previous/tests
           docker image inspect ttp-previous:e2e --format 'TARGET_IMAGE_BYTES={{.Size}}'
