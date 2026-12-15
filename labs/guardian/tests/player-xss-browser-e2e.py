@@ -99,7 +99,7 @@ def discover_portal() -> str:
     response = requests.get(LANDING + "/", timeout=15)
     check(response.status_code == 200, "player opens the only supplied landing-page hostname")
     match = re.search(
-        r'href=["\\'](http://portal\\.guardian\\.trytopwn\\.test/login\\.php)["\\']',
+        r"""href=["'](http://portal\.guardian\.trytopwn\.test/login\.php)["']""",
         response.text,
         re.IGNORECASE,
     )
