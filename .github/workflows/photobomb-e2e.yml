@@ -1,4 +1,4 @@
-name: Photobomb versioned Flags and single-instance command injection E2E
+name: Photobomb versioned Flags and independent Challenge E2E
 
 on:
   push:
@@ -34,9 +34,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  photobomb-single-instance-e2e:
+  photobomb-independent-e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -53,7 +53,7 @@ jobs:
           if [ "$EVENT_NAME" = pull_request ]; then
             RELEASE_VERSION=0.0.0-ci
           else
-            RELEASE_VERSION="${INPUT_VERSION:-0.1.0}"
+            RELEASE_VERSION="\${INPUT_VERSION:-0.1.0}"
           fi
           python3 scripts/generate_photobomb_release.py --version "$RELEASE_VERSION"
           manifest="labs/photobomb/flags/releases/$RELEASE_VERSION.json"
@@ -65,13 +65,17 @@ jobs:
           echo "version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
           echo "Photobomb versioned Flag generation and same-version idempotency: PASS"
 
-      - name: Verify Manifest, baked seeds and all Challenge answers
+      - name: Verify Manifest, baked seeds and Challenge taxonomy
         id: flags
         env:
           RELEASE_VERSION: ${{ steps.release.outputs.version }}
         run: |
           python3 - <<'PY'
-          import json, os, pathlib, re
+          import json
+          import os
+          import pathlib
+          import re
+
           root = pathlib.Path(".")
           version = os.environ["RELEASE_VERSION"]
           manifest = json.loads((root / f"labs/photobomb/flags/releases/{version}.json").read_text())
@@ -83,6 +87,7 @@ jobs:
               assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value)
               assert (root / f"labs/photobomb/flags/{name}.txt").read_text().strip() == value
               print("::add-mask::" + value)
+
           checks = {
               "challenges/photobomb/Photobomb.md": {
                   "answers": [flags["user"], flags["root"]],
@@ -101,176 +106,60 @@ jobs:
               },
           }
           for filename, expected in checks.items():
-              content = (root / filename).read_text()
-              answers = re.findall(r'(?m)^answer: "([^"]+)"
-          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write(f"user={flags['user']}\n")
-              output.write(f"root={flags['root']}\n")
-          print("Manifest = image-baked seeds = all three Challenge mappings: PASS")
-          PY
-
-      - name: Build the real Photobomb target and independent attacker
-        run: |
-          docker build --pull --progress=plain -t ttp-photobomb:ci -f labs/photobomb/Dockerfile labs/photobomb
-          docker build --pull --progress=plain -t ttp-photobomb-attacker:ci -f labs/photobomb/tests/Dockerfile.attacker labs/photobomb/tests
-          docker image inspect ttp-photobomb:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
-          docker image inspect ttp-photobomb-attacker:ci --format 'ATTACKER_IMAGE_BYTES={{.Size}}'
-
-      - name: Build temporary desktop Chromium browser
-        run: |
-          docker build --pull --progress=plain -t ttp-photobomb-browser:e2e \
-            -f labs/photobomb/tests/Dockerfile.browser labs/photobomb/tests
-
-      - name: Run browser and each Challenge on separate clean targets
-        env:
-          EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
-          EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          cleanup() {
-            mkdir -p artifacts
-            docker cp photobomb-browser:/home/pwuser/photobomb/artifacts/. artifacts/ 2>/dev/null || true
-            docker logs --tail 80 photobomb-browser 2>/dev/null || true
-            docker logs --tail 120 photobomb-target 2>/dev/null || true
-            docker rm -f photobomb-browser photobomb-attacker photobomb-target 2>/dev/null || true
-            docker network rm photobomb-e2e 2>/dev/null || true
-            docker image rm ttp-photobomb-browser:e2e ttp-photobomb-attacker:ci ttp-photobomb:ci 2>/dev/null || true
-          }
-          trap cleanup EXIT
-          docker network create --internal photobomb-e2e
-
-          start_target() {
-            docker rm -f photobomb-target 2>/dev/null || true
-            docker run -d --name photobomb-target --network photobomb-e2e \
-              --network-alias photobomb-target --memory 192m --cpus 1 --pids-limit 128 \
-              ttp-photobomb:ci >/dev/null
-            ready=0
-            for attempt in $(seq 1 60); do
-              state=$(docker inspect -f '{{.State.Status}}' photobomb-target)
-              health=$(docker inspect -f '{{.State.Health.Status}}' photobomb-target)
-              if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
-                docker logs photobomb-target
-                echo "Photobomb failed before becoming healthy"
-                exit 1
-              fi
-              if [ "$health" = "healthy" ]; then ready=1; break; fi
-              sleep 2
-            done
-            test "$ready" = 1
-          }
-
-          # The browser gets a pristine target; its print cache and UI actions
-          # cannot affect the attacker's conversion or later Challenge runs.
-          start_target
-          docker run --name photobomb-browser --network photobomb-e2e \
-            -e TARGET_URL=http://photobomb-target \
-            ttp-photobomb-browser:e2e
-          mkdir -p artifacts
-          docker cp photobomb-browser:/home/pwuser/photobomb/artifacts/. artifacts/
-          docker rm -f photobomb-browser photobomb-target >/dev/null
-
-          for mode in integrated web root; do
-            echo "=== Fresh Photobomb Challenge instance: $mode ==="
-            start_target
-            docker run --rm --name photobomb-attacker --network photobomb-e2e \
-              -e TARGET_URL=http://photobomb-target \
-              -e CHALLENGE_MODE="$mode" \
-              -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
-              ttp-photobomb-attacker:ci
-            docker stats --no-stream photobomb-target --format "Photobomb $mode memory={{.MemUsage}} pids={{.PIDs}}"
-            docker rm -f photobomb-target >/dev/null
-          done
-          echo "PASS: browser UI, integrated Challenge, Image Conversion and Maintenance Path each used separate clean targets"
-
-      - name: Upload desktop browser evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: photobomb-desktop-browser-evidence
-          path: artifacts/
-          if-no-files-found: ignore
-          retention-days: 7
-
-      - name: Commit verified versioned release artifacts
-        if: github.event_name != 'pull_request'
-        env:
-          RELEASE_VERSION: ${{ steps.release.outputs.version }}
-          BRANCH_NAME: ${{ github.ref_name }}
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add \
-            "labs/photobomb/flags/releases/$RELEASE_VERSION.json" \
-            labs/photobomb/flags/user.txt labs/photobomb/flags/root.txt \
-            challenges/photobomb/Photobomb.md \
-            challenges/photobomb-image-conversion/image-conversion.md \
-            challenges/photobomb-path-hijack/path-hijack.md
-          if ! git diff --cached --quiet; then
-            git commit -m "chore(photobomb): release version $RELEASE_VERSION Flags"
-            git push origin "HEAD:$BRANCH_NAME"
-          else
-            echo "Release artifacts already match this version."
-          fi
-
-      - name: Summarize
-        run: |
-          echo "Two versioned Flags were baked into one target image. The integrated Challenge, Web-only Image Conversion and Root-only Maintenance Path each ran against separate clean targets." >> "$GITHUB_STEP_SUMMARY"
-          echo "No runtime Worker Flag injection is used. Browser UI and each Challenge use independent clean target instances."
-, content)
+              content = (root / filename).read_text(encoding="utf-8")
+              answers = re.findall(r'(?m)^answer: "([^"]+)"$', content)
               assert answers == expected["answers"], (filename, answers)
-              assert re.search(r"(?m)^lab: photobomb$", content)
+              assert re.search(r"(?m)^lab: photobomb$", content), filename
               front = re.match(r"(?s)^---\s*\n(.*?)\n---\s*\n", content)
-              assert front, f"{filename} frontmatter missing"
-              assert re.search(r"(?m)^category:\s*" + re.escape(expected["category"]) + r"\s*$", front.group(1))
-              tags = re.findall(r"(?m)^  - (.+)$", front.group(1))
+              assert front, f"{filename}: frontmatter missing"
+              meta = front.group(1)
+              assert re.search(r"(?m)^category:\s*" + re.escape(expected["category"]) + r"\s*$", meta), filename
+              tags = re.findall(r"(?m)^  - (.+)$", meta)
               assert tags == expected["tags"], (filename, tags)
-              assert "**访问入口：** http://<靶机IP>:80/" in content
-              hints = re.findall(r"(?m)^hint:\s*", content)
-              assert len(hints) == len(expected["answers"]), f"{filename} Hint count mismatch"
+              assert "**访问入口：** http://<靶机IP>:80/" in content, filename
+              blocks = re.findall(r"(?ms)^~~~quiz\s*\n(.*?)^~~~\s*$", content)
+              assert len(blocks) == len(expected["answers"]), (filename, len(blocks))
+              for index, block in enumerate(blocks, 1):
+                  assert re.search(r"(?m)^kind:\s*flag\s*$", block), (filename, index)
+                  assert re.search(r"(?m)^hint:\s*\|", block), (filename, index)
               if filename.endswith("path-hijack.md"):
                   assert "不依赖 Image Conversion Challenge" in content
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               output.write(f"user={flags['user']}\n")
               output.write(f"root={flags['root']}\n")
-          print("Manifest = image-baked seeds = all three Challenge mappings: PASS")
+          print("PASS: Manifest, baked seeds, all Challenge answers, categories, tags, entries and Hints")
           PY
 
-      - name: Build the real Photobomb target and independent attacker
+      - name: Build the real Photobomb target, attacker and desktop browser
         run: |
+          set -euo pipefail
           docker build --pull --progress=plain -t ttp-photobomb:ci -f labs/photobomb/Dockerfile labs/photobomb
           docker build --pull --progress=plain -t ttp-photobomb-attacker:ci -f labs/photobomb/tests/Dockerfile.attacker labs/photobomb/tests
+          docker build --pull --progress=plain -t ttp-photobomb-browser:e2e -f labs/photobomb/tests/Dockerfile.browser labs/photobomb/tests
           docker image inspect ttp-photobomb:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
-          docker image inspect ttp-photobomb-attacker:ci --format 'ATTACKER_IMAGE_BYTES={{.Size}}'
 
-      - name: Build temporary desktop Chromium browser
-        run: |
-          docker build --pull --progress=plain -t ttp-photobomb-browser:e2e \
-            -f labs/photobomb/tests/Dockerfile.browser labs/photobomb/tests
-
-      - name: Run browser and each Challenge on separate clean targets
+      - name: Run browser UI and each Challenge on separate clean targets
         env:
           EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
           EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
         shell: bash
         run: |
           set -euo pipefail
+          network=photobomb-e2e
           cleanup() {
             mkdir -p artifacts
             docker cp photobomb-browser:/home/pwuser/photobomb/artifacts/. artifacts/ 2>/dev/null || true
             docker logs --tail 80 photobomb-browser 2>/dev/null || true
             docker logs --tail 120 photobomb-target 2>/dev/null || true
             docker rm -f photobomb-browser photobomb-attacker photobomb-target 2>/dev/null || true
-            docker network rm photobomb-e2e 2>/dev/null || true
-            docker image rm ttp-photobomb-browser:e2e ttp-photobomb-attacker:ci ttp-photobomb:ci 2>/dev/null || true
+            docker network rm "$network" 2>/dev/null || true
           }
           trap cleanup EXIT
-          docker network create --internal photobomb-e2e
+          docker network create --internal "$network" >/dev/null
 
           start_target() {
-            docker rm -f photobomb-target 2>/dev/null || true
-            docker run -d --name photobomb-target --network photobomb-e2e \
+            docker rm -f photobomb-target >/dev/null 2>&1 || true
+            docker run -d --name photobomb-target --network "$network" \
               --network-alias photobomb-target --memory 192m --cpus 1 --pids-limit 128 \
               ttp-photobomb:ci >/dev/null
             ready=0
@@ -279,7 +168,7 @@ jobs:
               health=$(docker inspect -f '{{.State.Health.Status}}' photobomb-target)
               if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
                 docker logs photobomb-target
-                echo "Photobomb failed before becoming healthy"
+                echo "Photobomb failed before becoming healthy" >&2
                 exit 1
               fi
               if [ "$health" = "healthy" ]; then ready=1; break; fi
@@ -288,25 +177,26 @@ jobs:
             test "$ready" = 1
           }
 
-          # The browser gets a pristine target; its print cache and UI actions
-          # cannot affect the attacker's conversion or later Challenge runs.
+          # The browser receives a pristine target; its print cache cannot
+          # affect the attacker's conversion or later Challenge instances.
           start_target
-          docker run --name photobomb-browser --network photobomb-e2e \
-            -e TARGET_URL=http://photobomb-target \
-            ttp-photobomb-browser:e2e
+          docker run --name photobomb-browser --network "$network" \
+            -e TARGET_URL=http://photobomb-target ttp-photobomb-browser:e2e
           mkdir -p artifacts
           docker cp photobomb-browser:/home/pwuser/photobomb/artifacts/. artifacts/
           docker rm -f photobomb-browser photobomb-target >/dev/null
 
           for mode in integrated web root; do
-            echo "=== Fresh Photobomb Challenge instance: $mode ==="
+            echo "=== Fresh Photobomb Challenge target: $mode ==="
             start_target
-            docker run --rm --name photobomb-attacker --network photobomb-e2e \
+            docker run --rm --name photobomb-attacker --network "$network" \
               -e TARGET_URL=http://photobomb-target \
               -e CHALLENGE_MODE="$mode" \
-              -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
+              -e EXPECTED_USER_FLAG="$EXPECTED_USER_FLAG" \
+              -e EXPECTED_ROOT_FLAG="$EXPECTED_ROOT_FLAG" \
               ttp-photobomb-attacker:ci
-            docker stats --no-stream photobomb-target --format "Photobomb $mode memory={{.MemUsage}} pids={{.PIDs}}"
+            docker stats --no-stream photobomb-target \
+              --format "Photobomb $mode memory={{.MemUsage}} pids={{.PIDs}}"
             docker rm -f photobomb-target >/dev/null
           done
           echo "PASS: browser UI, integrated Challenge, Image Conversion and Maintenance Path each used separate clean targets"
@@ -345,4 +235,4 @@ jobs:
       - name: Summarize
         run: |
           echo "Two versioned Flags were baked into one target image. The integrated Challenge, Web-only Image Conversion and Root-only Maintenance Path each ran against separate clean targets." >> "$GITHUB_STEP_SUMMARY"
-          echo "No runtime Worker Flag injection is used. Browser UI and each Challenge use independent clean target instances."
+          echo "No runtime Worker Flag injection is used. Browser UI and each Challenge use independent clean target instances." >> "$GITHUB_STEP_SUMMARY"
