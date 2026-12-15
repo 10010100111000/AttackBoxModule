@@ -67,7 +67,7 @@ The dedicated openadmin-e2e.yml validates the latest immutable Manifest against 
 
 The target healthcheck runs permission probes under the actual www-data, jimmy, joanna and internalapp identities. It verifies that the public Web identity and Jimmy cannot read Joanna's User Flag, private key or internal PHP source; that the internal application identity can read the key and its own source/session assets; and that Joanna cannot read the Root Flag before escalation. The independent attacker checks the normal ONA admin login/dashboard/logout flow, verifies the internal FPM listener is not network-exposed, and repeats the real network path independently for the integrated, User-focused and Root-focused Challenges: original xajax RCE as www-data, ONA database configuration disclosure, SSH password reuse to Jimmy, local forwarding to port 52846, internal PHP login, Joanna's encrypted key, exact User Flag, native sudo nano command execution as UID 0, and exact Root Flag.
 
-The hardened revision's full-chain CI must pass before this README and the catalog are marked passed. CI is independent of Worker lifecycle and platform grading.
+Audit branch acceptance #62 (Run 49465028403) passed the latest Flag/Challenge validator, normal ONA login/logout checks, and three separate clean-target player runs for the integrated, User-focused and Root-focused Challenges. Each run starts at the public `/ona/` entry and retrieves the exact versioned Flag(s). The full-chain path is not a shortcut through preloaded sessions. The source provenance and known pinning gaps are recorded in `labs/openadmin/source-lock.json`. CI is independent of Worker lifecycle and platform grading.
 
 ## Sources
 
