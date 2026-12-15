@@ -21,7 +21,7 @@ PreviousJS 主机将基础设施管理任务委托给 Terraform。请从公开�
 title: 获取系统管理员的 Flag
 kind: flag
 prompt: |
-  利用 Terraform 管理流程中的权限边界问题取得 root 权限，并提交完整 Root Flag。
+  利用 Terraform 管理流程中的权限边界问题取得 root 权限，并提交 Root Flag。
 answer: "TTP{rqrnzllygn5hbnzn}"
 match: trim
 hint: |
