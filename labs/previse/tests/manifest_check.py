@@ -75,10 +75,10 @@ for challenge_path in (web_path, user_path, root_path):
     body = challenge_path.read_text(encoding="utf-8")
     assert "http://<靶机IP>/" in body, challenge_path
     assert "previse.trytopwn.test" not in body, challenge_path
-    flag_blocks = re.findall(r"~~~quiz\\n(.*?)\\n~~~", body, flags=re.S)
+    flag_blocks = re.findall(r"~~~quiz\n(.*?)\n~~~", body, flags=re.S)
     for block in flag_blocks:
-        if re.search(r"(?m)^kind:\\s*flag\\s*$", block):
-            assert re.search(r"(?m)^hint:\\s*\\|", block), (challenge_path, block)
+        if re.search(r"(?m)^kind:\s*flag\s*$", block):
+            assert re.search(r"(?m)^hint:\s*\|", block), (challenge_path, block)
 assert "全新靶机" in user_path.read_text(encoding="utf-8")
 root_body = root_path.read_text(encoding="utf-8")
 assert "全新靶机" in root_body and "不依赖" in root_body
