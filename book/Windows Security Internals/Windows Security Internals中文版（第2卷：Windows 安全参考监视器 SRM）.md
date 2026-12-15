@@ -468,7 +468,7 @@ SeTimeZonePrivilege            00000000-00000022    False
 
 *代码清单 4-13：列出令牌特权*
 
-输出分为三列：特权名称、局部唯一标识符（LUID）及启用状态。与用户或组 SID 不同，SRM 使用 LUID 标识特权，而不是直接使用便于阅读的名称。令牌中的特权可以处于启用或禁用状态。
+输出分为三列：特权名称、局部唯一标识符（Locally Unique Identifier，LUID）及启用状态。与用户或组 SID 不同，令牌中的特权使用 LUID 标识，而不是直接使用便于阅读的名称。程序通常使用稳定的特权名称常量（例如 `SE_DEBUG_NAME`），再通过 `LookupPrivilegeValue` 查询当前系统对应的 LUID。LUID 只保证在本机当前启动周期内具有局部唯一性，不应把某次输出中的数值硬编码为跨计算机、跨启动周期通用的特权编号。令牌中的特权还可以处于启用或禁用状态。
 
 在需要某项特权的操作中，必须区分三个条件：该特权是否分配给账户或组、它是否实际存在于当前令牌，以及它在当前令牌中是否处于启用状态。UAC 和受限令牌等机制可能改变最终令牌包含的特权。只有在令牌持有且启用了相应特权时，依赖该特权的操作才可能通过特权检查。`Enabled` 是特权属性标志之一。代码清单 4-14 通过列表格式显示特权的详细属性。
 
@@ -560,7 +560,7 @@ SeTakeOwnershipPrivilege 和 SeRelabelPrivilege  这两个特权作用不同
 
 
 
-扩展阅读：[Privileges](https://learn.microsoft.com/en-us/windows/win32/secauthz/privileges)、[Privilege Constants](https://learn.microsoft.com/en-us/windows/win32/secauthz/privilege-constants)、[User Rights Assignment](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/user-rights-assignment)、[Managing Privileges in a File System](https://learn.microsoft.com/en-us/windows-hardware/drivers/ifs/privileges)。
+扩展阅读：[Privileges](https://learn.microsoft.com/en-us/windows/win32/secauthz/privileges)、[Privilege Constants](https://learn.microsoft.com/en-us/windows/win32/secauthz/privilege-constants)、[User Rights Assignment](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/user-rights-assignment)、[Managing Privileges in a File System](https://learn.microsoft.com/en-us/windows-hardware/drivers/ifs/privileges)。 另见：[LookupPrivilegeValue](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-lookupprivilegevaluew)。
 
 我们将在后续章节讨论安全描述符(Security Descriptor)和访问检查时，查看这些特权使用的具体示例。现在，让我们转向通过沙箱限制访问的方法。
 
