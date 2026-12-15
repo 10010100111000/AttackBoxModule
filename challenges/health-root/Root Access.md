@@ -44,7 +44,7 @@ hint: |
 ~~~
 
 ~~~quiz
-title: Retrieve the administrator's Flag
+title: Retrieve the Root Flag
 kind: flag
 prompt: |
   提交目标容器 Root 阶段取得的完整 Flag。
