@@ -4759,7 +4759,7 @@ function Resolve-TokenPrivilegeAccess {
 
 接下来，检查 `SeTakeOwnershipPrivilege`❷。若该特权已启用，就从剩余访问掩码中移除 `WriteOwner`。代码还单独检查 `SeRelabelPrivilege`❸，并在启用时以同样方式处理 `WriteOwner`，最后将更新后的访问掩码写回 `RemainingAccess`❹。
 
-这里需要把两种特权的语义区分开：`SeTakeOwnershipPrivilege` 是访问检查阶段直接用于满足 `WRITE_OWNER` 请求的特权；`SeRelabelPrivilege` 则是修改对象强制完整性标签所需的特权。Microsoft 的 Mandatory Integrity Check 伪代码将 `SeRelabelPrivilege` 纳入 MIC 的允许访问掩码，并在该掩码中加入 `WRITE_OWNER`。本书的示例把这项效果放进令牌特权辅助函数中，便于统一演示剩余访问掩码如何变化；这属于教学模型的组织方式，不应理解为 `SeRelabelPrivilege` 与 `SeTakeOwnershipPrivilege` 是同一种所有权特权。
+这里需要把两种特权的语义区分开：`SeTakeOwnershipPrivilege` 是访问检查阶段直接用于满足 `WRITE_OWNER` 请求的特权；`SeRelabelPrivilege` 则是修改对象强制完整性标签所需的特权。Microsoft 的 Mandatory Integrity Check 伪代码会在 MIC 的允许访问掩码中加入 `WRITE_OWNER`，使 `SeRelabelPrivilege` 不会仅因完整性级别策略而被挡住；本书的 `Resolve-TokenPrivilegeAccess` 又会将相应的 `WRITE_OWNER` 位从剩余请求中移除，表示该请求由这项特权满足。**这两处分别承担“通过 MIC 限制”和“满足访问请求”的不同职责，并不是两次独立授权。**
 
 因此，即使访问检查结果中记录了 `SeRelabelPrivilege` 并返回 `WRITE_OWNER`，也不能据此说调用者取得了对象所有权。该权限在此处用于满足修改完整性标签所需的访问检查条件；真正执行标签变更时，仍必须调用相应安全描述符 API，并满足 `SeRelabelPrivilege` 的要求。
 
