@@ -26,12 +26,12 @@
 
 <rect x="30" y="78" width="320" height="220" rx="12" class="token"/>
 <text x="190" y="110" text-anchor="middle" class="head">请求主体：有效 Token</text>
-<text x="55" y="145" class="text">• 用户 SID</text>
-<text x="55" y="174" class="text">• 已启用的组 SID</text>
-<text x="55" y="203" class="text">• 特权与完整性级别</text>
-<path d="M55 222H325" stroke="#b9cbd9" stroke-width="1.4"/>
-<text x="55" y="248" class="small">线程正在模拟时：使用线程模拟 Token</text>
-<text x="55" y="272" class="small">否则：使用进程主 Token</text>
+<text x="55" y="143" class="text">• 用户 SID 与已启用的组 SID</text>
+<text x="55" y="170" class="text">• 特权与完整性级别</text>
+<text x="55" y="197" class="text">• 用户 / 设备声明（如有）</text>
+<path d="M55 216H325" stroke="#b9cbd9" stroke-width="1.4"/>
+<text x="55" y="242" class="small">线程正在模拟时：使用线程模拟 Token</text>
+<text x="55" y="266" class="small">否则：使用进程主 Token</text>
 
 <rect x="440" y="78" width="300" height="220" rx="12" class="request"/>
 <text x="590" y="110" text-anchor="middle" class="head">访问请求</text>
@@ -45,8 +45,8 @@
 <text x="1000" y="110" text-anchor="middle" class="head">目标对象：Security Descriptor</text>
 <text x="855" y="149" class="text">Owner：所有者 SID</text>
 <text x="855" y="180" class="text">DACL：允许 / 拒绝 ACE</text>
-<text x="855" y="211" class="text">SACL：审核规则</text>
-<text x="855" y="242" class="small">也可能包含强制完整性标签等 ACE</text>
+<text x="855" y="211" class="text">SACL：审核、完整性标签及资源属性</text>
+<text x="855" y="242" class="small">条件 ACE 可引用令牌声明与资源属性</text>
 <text x="855" y="274" class="small">对象类型决定具体权限位的含义</text>
 
 <path d="M350 188H410V332H490" class="line"/>
