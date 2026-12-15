@@ -439,6 +439,21 @@ NT AUTHORITY\Claims Value            Mandatory, EnabledByDefault, Enabled
 
 ### 特权
 
+在阅读具体特权之前，需要先区分 Windows 中三种容易混淆的权限概念：
+
+| 类型 | 含义 | 例子 | 主要检查位置 |
+| --- | --- | --- | --- |
+| **登录权利（Logon Rights）** | 规定账户能否通过某种方式登录系统 | \`SeServiceLogonRight\`（作为服务登录）、拒绝本地登录 | LSA 在建立相应登录会话时检查 |
+| **令牌特权（Token Privileges）** | 允许令牌执行特定系统操作的资格 | \`SeDebugPrivilege\`、\`SeBackupPrivilege\` | 操作执行时检查令牌是否持有且启用了特权 |
+| **对象访问权限（Object Access Rights）** | 对某类对象执行具体操作的权限位 | \`FILE_READ_DATA\`、\`SERVICE_START\` | 访问检查依据对象安全描述符及 DACL 决定 |
+
+本地安全策略中的 **User Rights Assignment（用户权利分配）** 是配置入口，其中既包含令牌特权的分配，也包含登录权利。它们虽然出现在同一个策略区域，却不是同一种机制。例如，\`SeServiceLogonRight\` 决定账户是否可以作为服务登录；它不是一个供程序在运行时启用的 Token Privilege。\`SeDebugPrivilege\` 则会作为特权信息进入符合条件的访问令牌，并在需要该特权的操作中接受检查。
+
+![用户权利、令牌特权与对象访问权限的关系](./image/diagrams/privilege-assignment-and-check.svg)
+
+*补充示意图：登录权利在登录阶段参与检查；分配给账户或组的特权会反映在登录后建立的令牌中；对象访问权限则通过对象安全描述符进行检查。*
+
+组成员身份通常用于决定用户能否依据资源的访问控制规则获得权限。特权（Privilege）则表示令牌持有者执行特定系统操作的资格。例如，有些特权可以在规定条件下影响访问检查，有些则用于执行调整系统时钟等系统级操作。特权并不是可以无条件绕过所有资源访问控制的通用权限。代码清单 4-13 使用 \`Get-NtTokenPrivilege\` 显示令牌中的特权。
 组成员身份通常用于决定用户能否依据资源的访问控制规则获得权限。特权（Privilege）则表示令牌持有者执行特定系统操作的资格。例如，有些特权可以在规定条件下影响访问检查，有些则用于执行调整系统时钟等系统级操作。特权并不是可以无条件绕过所有资源访问控制的通用权限。代码清单 4-13 使用 `Get-NtTokenPrivilege` 显示令牌中的特权。
 
 ```
@@ -456,7 +471,7 @@ SeTimeZonePrivilege            00000000-00000022    False
 
 输出分为三列：特权名称、局部唯一标识符（LUID）及启用状态。与用户或组 SID 不同，SRM 使用 LUID 标识特权，而不是直接使用便于阅读的名称。令牌中的特权可以处于启用或禁用状态。
 
-在需要某项已启用特权的检查中，应区分特权已经由策略分配给账户、该特权实际存在于当前令牌，以及该特权处于启用状态这三个条件。UAC、受限令牌等机制可能进一步影响最终令牌包含的特权及其可用性。`Enabled` 是特权属性标志之一。代码清单 4-14 通过列表格式显示特权的详细属性。
+在需要某项特权的操作中，必须区分三个条件：该特权是否分配给账户或组、它是否实际存在于当前令牌，以及它在当前令牌中是否处于启用状态。UAC 和受限令牌等机制可能改变最终令牌包含的特权。只有在令牌持有且启用了相应特权时，依赖该特权的操作才可能通过特权检查。`Enabled` 是特权属性标志之一。代码清单 4-14 通过列表格式显示特权的详细属性。
 
 ```
 PS> Get-NtTokenPrivilege $token -Privileges SeChangeNotifyPrivilege | Format-List
@@ -471,7 +486,7 @@ DisplayName : Bypass traverse checking
 
 在输出中，我们现在可以看到属性，包括 `Enabled` 和 `EnabledByDefault`。`EnabledByDefault` 属性指定特权的默认状态是否为启用。我们还看到了一个额外的 `DisplayName` 属性，用于向用户提供附加信息。
 
-调整令牌中的特权状态要求令牌句柄具有 TOKEN_ADJUST_PRIVILEGES 等适用访问权限。相关接口可以启用、禁用或移除令牌已经包含的特权，却不能为现有令牌增加原本不存在的特权。账户层面的特权分配与现有令牌的状态调整属于不同操作。`Enable-NtTokenPrivilege` 和 `Disable-NtTokenPrivilege` PowerShell 命令封装了此系统调用，如 代码清单 4-15 所示。
+调整令牌中的特权状态要求令牌句柄具有 `TOKEN_ADJUST_PRIVILEGES` 等适用访问权限。相关接口可以启用、禁用或移除令牌已经包含的特权，却不能为现有令牌增加原本不存在的特权。若账户需要获得新的特权，应修改相应的用户权利分配，并在新的登录上下文中取得包含该特权的令牌；这与调整当前令牌的启用状态是不同操作。`Enable-NtTokenPrivilege` 和 `Disable-NtTokenPrivilege` PowerShell 命令封装了此系统调用，如 代码清单 4-15 所示。
 
 ```
 PS> Enable-NtTokenPrivilege SeTimeZonePrivilege -Token $token -PassThru
@@ -528,21 +543,25 @@ EnabledPrivileges           AllPrivilegesHeld
 
 SeChangeNotifyPrivilege  此特权的名称具有误导性。它允许用户接收文件系统或注册表更改的通知，但也用于绕过遍历检查。我们将在第 8 章中讨论遍历检查。
 
-SeAssignPrimaryTokenPrivilege 和 SeImpersonatePrivilege  这些特权分别允许用户绕过分配主令牌和模拟检查。与本列表中的大多数特权不同，这些特权必须在当前进程的主令牌上启用，而不是在模拟令牌上启用。
+SeAssignPrimaryTokenPrivilege 和 SeImpersonatePrivilege  前者用于允许调用者为进程分配主令牌，后者用于允许调用者在适用条件下模拟客户端身份。它们是针对特定安全操作的特权，不是可以任意替换其他用户身份的通用开关。相关操作还受到令牌类型、模拟级别及其他访问检查的约束。
 
-SeBackupPrivilege 和 SeRestorePrivilege  这些特权允许用户在打开特定资源（如文件或注册表键）时绕过访问检查。这使得用户无需被显式授予访问权限即可备份和恢复资源。这些特权也被重新用于其他用途：例如，恢复特权允许用户加载任意的注册表配置单元。
+SeBackupPrivilege 和 SeRestorePrivilege  这两项特权为备份与还原操作提供特殊访问能力。启用 `SeBackupPrivilege` 后，适用的备份操作可以读取 DACL 未授予读取权限的文件内容；启用 `SeRestorePrivilege` 后，适用的还原操作可以写入通常受 DACL 限制的文件内容，并在相应操作中恢复所有者和安全信息。它们不是对所有对象、所有 API 和所有安全检查的无条件绕过：调用路径必须使用支持备份/还原语义的操作，特权也必须实际存在并启用。`SeRestorePrivilege` 还用于某些注册表配置单元的还原和加载操作。
 
 SeSecurityPrivilege 和 SeAuditPrivilege  这两个特权中的第一个允许用户获得对资源的 AccessSystemSecurity 访问权限。这允许用户修改资源的审计配置。SeAuditPrivilege 特权允许用户从用户应用程序生成任意的对象审计消息。我们将在第5章、第6章和第9章中讨论审计。
 
 SeCreateTokenPrivilege  此特权应仅授予非常有限的用户群体，因为它授予使用 NtCreateToken 系统调用制作任意令牌的能力。
 
-SeDebugPrivilege  此特权的名称暗示它是调试进程所必需的。然而，事实并非如此，因为没有它也可以调试进程。该特权确实允许用户在打开进程或线程对象时绕过任何访问检查。
+SeDebugPrivilege  此特权的名称暗示它是调试进程所必需的，但调试自己拥有适当访问权限的进程并不一定需要它。启用该特权后，调用者可以在打开其他进程或线程时忽略相应对象 DACL 的通常限制，从而取得原本无法获得的访问权限。不过，它并不能绕过所有保护机制；受保护进程（Protected Process）和受保护进程轻型保护（Protected Process Light，PPL）等边界仍可能限制访问。
 
 SeTcbPrivilege  此特权的名称来源于*可信计算基（TCB）*，这是一个用于指代 Windows 操作系统特权核心（包括内核）的术语。这是一个包罗万象的特权，用于涵盖没有更具体特权覆盖的特权操作。例如，它允许用户绕过提升令牌完整性级别（最高至系统级别）的检查，但也允许为进程指定回退异常处理器，这两个操作几乎没有共同之处。
 
 SeLoadDriverPrivilege  我们可以通过 NtLoadDriver 系统调用加载新的内核驱动程序，尽管更常见的是使用 SCM。此特权是成功执行该系统调用所必需的。请注意，拥有此特权并不能让你绕过内核驱动程序检查，如代码签名。
 
-SeTakeOwnershipPrivilege 和 SeRelabelPrivilege  这两个特权具有相同的直接效果：它们允许用户获得对资源的 WriteOwner 访问权限，即使正常的访问控制不允许这样做。SeTakeOwnershipPrivilege 允许用户取得资源的所有权，因为拥有 WriteOwner 权限是实现该目的所必需的。SeRelabelPrivilege 绕过对资源强制标签的检查；通常，你只能将标签设置为等于或低于调用者的完整性级别。设置强制标签还需要对句柄具有 WriteOwner 访问权限，我们将在第6章中看到。
+SeTakeOwnershipPrivilege 和 SeRelabelPrivilege  这两个特权作用不同，不能混为一谈。`SeTakeOwnershipPrivilege` 允许调用者在未被对象 DACL 授予 `WRITE_OWNER` 的情况下取得可保护对象的所有权；但调用者能够设置的所有者 SID 仍受系统规则约束。取得所有权后，所有者通常可以修改对象的 DACL，从而为自己或其他主体授予访问权限。`SeRelabelPrivilege` 则用于修改对象的强制完整性标签（Mandatory Integrity Label），它不等于取得对象所有权，也不等于获得 `WRITE_OWNER`。我们将在第 6 章介绍安全描述符时进一步讨论对象所有者与完整性标签。
+
+
+
+扩展阅读：[Privileges](https://learn.microsoft.com/en-us/windows/win32/secauthz/privileges)、[Privilege Constants](https://learn.microsoft.com/en-us/windows/win32/secauthz/privilege-constants)、[User Rights Assignment](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/user-rights-assignment)、[Managing Privileges in a File System](https://learn.microsoft.com/en-us/windows-hardware/drivers/ifs/privileges)。
 
 我们将在后续章节讨论安全描述符(Security Descriptor)和访问检查时，查看这些特权使用的具体示例。现在，让我们转向通过沙箱限制访问的方法。
 
