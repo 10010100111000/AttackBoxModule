@@ -301,23 +301,26 @@ def main():
             if advanced_tab.count() == 1:
                 advanced_tab.click()
             def process_twig_checkbox():
-                candidates = page.locator('input[type="checkbox"]')
-                metadata = candidates.evaluate_all(
-                    """items => items.map(el => ({
-                        name: el.name,
-                        value: el.value,
-                        checked: el.checked,
-                        label: el.labels && el.labels.length ? el.labels[0].innerText : ""
-                    }))"""
+                # Grav Admin renders the Process > Twig option as a checkbox
+                # named data[header][process][twig] with value="1".
+                # The option's value is not the string "twig".
+                checkbox = page.locator(
+                    'input[type="checkbox"][name="data[header][process][twig]"]'
                 )
-                matches = [
-                    index for index, item in enumerate(metadata)
-                    if "process" in item["name"].lower()
-                    and item["value"].lower() == "twig"
-                ]
-                if len(matches) != 1:
-                    raise AssertionError("Grav Admin Process/Twig checkbox not found: " + repr(metadata))
-                return candidates.nth(matches[0])
+                if checkbox.count() != 1:
+                    metadata = page.locator('input[type="checkbox"]').evaluate_all(
+                        """items => items.map(el => ({
+                            name: el.name,
+                            value: el.value,
+                            checked: el.checked,
+                            id: el.id,
+                            html: el.outerHTML
+                        }))"""
+                    )
+                    raise AssertionError(
+                        "Grav Admin Process/Twig checkbox missing: " + repr(metadata)
+                    )
+                return checkbox
 
             twig_checkbox = process_twig_checkbox()
             twig_checkbox.check()
