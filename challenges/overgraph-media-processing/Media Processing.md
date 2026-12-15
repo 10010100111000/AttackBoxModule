@@ -2,7 +2,6 @@
 category: Linux Fundamentals
 tags:
   - HLS
-  - HLS
   - Local File Read
   - SSH
 summary: 媒体处理流程需要读取远程播放列表，确认该流程是否会越过预期的文件访问边界。
