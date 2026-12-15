@@ -4299,6 +4299,21 @@ PS> Get-NtGrantedAccess $sd -AsString
 
 要理解为什么在 DACL 为空的情况下仍然获得这两项权限，就需要深入分析访问检查过程的内部机制。下一节将对此进行解释。
 
+##### 补充原理：访问检查各阶段如何衔接
+
+访问检查并不是只遍历 DACL。为了理解后续代码，先把本章所讨论的主要阶段放在同一张图中：
+
+![Windows 资源访问检查的主要阶段](./image/diagrams/access-check-stage-order.svg)
+
+*补充示意图：展示本章教学模型中的主要处理阶段与输入关系。具体系统调用、资源管理器和 MAXIMUM_ALLOWED 请求可能存在额外分支或实现差异。*
+
+1. **强制访问检查**：先评估进程信任标签、访问过滤器和完整性级别等限制。这些检查只会缩小可授予的访问范围，不会因为 DACL 允许而放宽限制。
+2. **令牌访问检查**：检查请求是否需要 SeSecurityPrivilege 或 SeTakeOwnershipPrivilege，并判断令牌是否满足所有者身份条件。若 DACL 中存在 OWNER RIGHTS ACE，则默认所有者隐含权限由该 ACE 的规则取代。
+3. **自主访问检查**：遍历 DACL，根据 ACE 顺序、SID 匹配、拒绝/允许条件及对象类型信息，判断剩余请求权限是否得到满足。
+4. **中央访问策略检查**：当资源安全描述符关联了中央访问策略时，再评估适用的 CAP 规则。每条适用规则都进一步限制资源本地 DACL 已授予的权限；暂存规则只用于审计比较。
+
+这里的“阶段顺序”用于帮助理解本章的 Get-PSGrantedAccess 教学实现，不应误读为所有 Windows 资源管理器都调用同一段代码或采用完全相同的内部函数边界。Microsoft 的 MS-DTYP 访问检查伪代码同样区分特权、所有者、DACL、MIC 与 CAP 等判定，但具体系统组件还可能执行额外检查。
+
 
 #### 定义访问检查函数
 
@@ -5513,6 +5528,10 @@ STATUS_ACCESS_DENIED               ReadControl  Property Z
 
 参考：[AccessCheckByType](https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-accesscheckbytype)、[AccessCheckByTypeResultList](https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-accesscheckbytyperesultlist)、[MS-ADTS：Checking Object-Specific Access](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/3da5080d-de25-4ac8-9f2b-982709253dfb)、[ACCESS_ALLOWED_OBJECT_ACE](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-access_allowed_object_ace)、[ACCESS_DENIED_OBJECT_ACE](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-access_denied_object_ace)。
 
+
+
+参考：[MS-DTYP：Access Check Algorithm Pseudocode](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/4f1bbcbb-814a-4c70-a11e-2a5b8779a6f9)、[MandatoryIntegrityCheck Algorithm](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/ae69a089-473d-4c23-bf3d-7a12a9d11123)、[Central Authorization Policy Rule](https://learn.microsoft.com/en-us/windows/win32/secauthz/central-authorization-policy-rule)。
+
 #### 中央访问策略
 
 中央访问策略（Central Access Policy，CAP）是 Windows Server 2012 与 Windows 8 时代引入的动态访问控制（Dynamic Access Control，DAC）机制之一，用于集中管理企业资源的授权条件。它可以利用用户声明、设备声明和资源属性等信息。
@@ -5540,6 +5559,8 @@ STATUS_ACCESS_DENIED               ReadControl  Property Z
 - **所有适用规则是否都允许请求？** 适用规则进一步限制资源本地 DACL 的授权结果；某条规则未授予的权限，不会被另一条规则重新加回来。
 
 中央访问规则还可以包含 Exception Expression。它允许规则在表达式满足时覆盖**当前这条中央访问规则自身**的限制，并按表达式结果向相应主体授予访问。它不是资源本地 DACL 的通用绕过开关，也不能据此推断其他适用的中央访问规则会被一并跳过。CAPR 的评估结果仍会与资源 DACL 及其他适用 CAPR 的结果进行逻辑 AND。因此，例外表达式的作用范围应理解为当前规则，而不是整个访问检查链。
+
+还需要注意 CAPR 中拒绝 ACE 的兼容性限制：Windows 8 的 CAPR 创建界面不允许创建拒绝 ACE，LSA 从 Active Directory 读取 CAP 时也会验证 CAPR 不包含拒绝 ACE；但访问检查引擎本身并不会再次强制这一约束，若 CAPR 中实际存在拒绝 ACE，该 ACE 仍会参与访问检查。因此，管理策略时应遵循 CAPR 的授权设计约束，不要把“管理工具通常会阻止创建”误认为“访问检查引擎会忽略拒绝 ACE”。
 
 ##### Effective Policy 与 Staging Policy
 
