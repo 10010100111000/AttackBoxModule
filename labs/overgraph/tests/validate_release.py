@@ -56,7 +56,7 @@ for challenge, stage_ids in expected_challenges.items():
         assert re.search(r"(?m)^prompt:\s*\|\s*$", quiz), f"{challenge}: quiz {index} prompt missing"
         assert re.search(r"(?m)^match:\s*trim\s*$", quiz), f"{challenge}: quiz {index} match mode missing"
         assert re.search(r"(?m)^hint:\s*\|\s*$", quiz), f"{challenge}: quiz {index} Hint missing"
-    answers = re.findall(r'(?m)^answer: "([^"]+)"
+    answers = [line.split('"', 2)[1] for line in content.splitlines() if line.startswith('answer: "')]
     assert answers == expected, challenge
 
     tag_block = re.search(r"(?ms)^tags:\s*\n((?:\s+-\s+[^\n]+\n)+)", content)
