@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import argparse
 import http.server
 import io
 import json
@@ -192,6 +193,9 @@ def recv_until(channel, marker, timeout=10):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--through", choices=("account", "admin_console", "user", "root"), default="root")
+    args = parser.parse_args()
     flags = MANIFEST
     require(set(flags) == {"account", "admin_console", "user", "root"}, "Manifest keys are incorrect")
     for name, value in flags.items():
@@ -270,6 +274,10 @@ def main():
               return r.json();
             }""")
             require(flags["account"] in json.dumps(inbox), "Account Flag was not present in the private Inbox")
+            if args.through == "account":
+                print("[PASS] Account Registration completed from a clean target")
+                browser.close()
+                return
 
             me = page.evaluate("""async () => {
               const r = await fetch('http://internal-api.graph.trytopwn.test/graphql', {
@@ -362,6 +370,10 @@ def main():
             notice.wait_for(timeout=15000)
             notice_text = notice.first.inner_text()
             require(flags["admin_console"] in notice_text, "Admin Console private notice did not contain the fixed release Flag")
+            if args.through == "admin_console":
+                print("[PASS] Operations Review completed from a clean target")
+                browser.close()
+                return
             print("[PASS] account registration, private Inbox Flag, NoSQL OTP bypass and GraphQL introspection")
             print("[PASS] redirect/XSS + CSRF + AngularJS CSTI recovered a dynamic adminToken")
             print("[PASS] Admin Sign-in and Admin Console frontend returned the fixed admin_console Flag")
@@ -408,6 +420,11 @@ def main():
             _stdin, stdout, _stderr = ssh.exec_command("cat /home/user/user.txt")
             user_flag = stdout.read().decode().strip()
             require(user_flag == flags["user"], "SSH user Flag did not match the release Manifest")
+            if args.through == "user":
+                print("[PASS] Media Processing completed from a clean target")
+                ssh.close()
+                browser.close()
+                return
             print("[PASS] real FFmpeg concat/subfile HLS path disclosed the SSH key and SSH returned the User Flag")
 
             # Analyze the compiled target ELF and exploit its unchecked message
