@@ -37,7 +37,7 @@ These three learner Challenges share one Lab image and one runtime:
 - Network Diagnostics: focused original ONA xajax command-injection and credential-discovery objective.
 - Restricted Editor: focused sudo nano privilege-boundary objective.
 
-The focused Challenges reuse the corresponding User or Root Flag from the integrated Challenge. They do not create separate target images or duplicate the vulnerable application.
+The focused Challenges reuse the corresponding User or Root Flag from the integrated Challenge. They do not create separate target images or duplicate the vulnerable application. Each Challenge begins at the same public `http://<TARGET_IP>/ona/` entry and repeats any required earlier stages; no Challenge requires another Challenge's completion record or pre-existing session.
 
 ## Versioned Flag lifecycle
 
@@ -63,9 +63,9 @@ Attach an independent test client to openadmin-dev. Do not publish the target to
 
 ## Automated acceptance
 
-The dedicated openadmin-e2e.yml validates the latest immutable Manifest against both image seeds and all three Challenge answers, builds one target image and a separate UID 65534 attacker, then runs one clean target on an internal-only Docker network. The target receives no Flag environment variables.
+The dedicated openadmin-e2e.yml validates the latest immutable Manifest against both image seeds and all three Challenge answers, builds one target image and a separate UID 65534 attacker, then runs the ordinary ONA workflow and each of the three player-facing Challenges against separate clean targets on an internal-only Docker network. The target receives no Flag environment variables.
 
-The target healthcheck runs permission probes under the actual www-data, jimmy, joanna and internalapp identities. It verifies that the public Web identity and Jimmy cannot read Joanna's User Flag, private key or internal PHP source; that the internal application identity can read the key and its own source/session assets; and that Joanna cannot read the Root Flag before escalation. The independent attacker checks the normal ONA admin login/dashboard/logout flow, verifies the internal FPM listener is not network-exposed, and follows the real network path: original xajax RCE as www-data, ONA database configuration disclosure, SSH password reuse to Jimmy, local forwarding to port 52846, internal PHP login, Joanna's encrypted key, exact User Flag, native sudo nano command execution as UID 0, and exact Root Flag.
+The target healthcheck runs permission probes under the actual www-data, jimmy, joanna and internalapp identities. It verifies that the public Web identity and Jimmy cannot read Joanna's User Flag, private key or internal PHP source; that the internal application identity can read the key and its own source/session assets; and that Joanna cannot read the Root Flag before escalation. The independent attacker checks the normal ONA admin login/dashboard/logout flow, verifies the internal FPM listener is not network-exposed, and repeats the real network path independently for the integrated, User-focused and Root-focused Challenges: original xajax RCE as www-data, ONA database configuration disclosure, SSH password reuse to Jimmy, local forwarding to port 52846, internal PHP login, Joanna's encrypted key, exact User Flag, native sudo nano command execution as UID 0, and exact Root Flag.
 
 The hardened revision's full-chain CI must pass before this README and the catalog are marked passed. CI is independent of Worker lifecycle and platform grading.
 
