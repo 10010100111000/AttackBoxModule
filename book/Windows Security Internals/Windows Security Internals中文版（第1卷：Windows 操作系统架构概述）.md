@@ -2266,40 +2266,60 @@ Win32 基础 API 的核心实现位于 *KERNEL32* 和 *KERNELBASE* 等库中。�
 
 #### 加载新库
 
-可以在运行时手动访问导出的函数，而无需导入表条目。您可以使用 Win32 API `LoadLibrary` 加载新库，该 API 通过 PowerShell 的 `Import-Win32Module` 命令暴露。要查找 DLL 导出的函数的内存地址，请使用 Win32 API `GetProcAddress`，该 API 通过 PowerShell 的 `Get-Win32ModuleExport` 命令暴露（代码清单 3-1）。
+应用程序除了在编译和链接时声明 DLL 依赖，也可以在运行期间显式加载 DLL，并按名称取得其中导出函数的地址。这种方式称为*运行时动态链接*（Run-Time Dynamic Linking）。
 
+理解这一过程只需要三个 Win32 API：
+
+- `LoadLibraryW`：将指定 DLL 映射到调用进程的地址空间，并返回模块句柄。加载过程中，系统还会处理该 DLL 的依赖，并在适用情况下调用 DLL 入口点。
+- `GetProcAddress`：根据模块句柄和导出函数名称（或导出序号）取得函数地址。调用者必须使用与目标函数真实原型相匹配的函数指针类型。
+- `FreeLibrary`：减少模块引用计数；当引用计数归零时，系统才会将模块从进程地址空间卸载。
+
+微软文档：[Run-Time Dynamic Linking](https://learn.microsoft.com/en-us/windows/desktop/Dlls/run-time-dynamic-linking)、[LoadLibraryW](https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-loadlibraryw)、[GetProcAddress](https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-getprocaddress)。
+
+下面的 C 示例加载系统 DLL，取得 `GetCurrentProcessId` 的函数地址并调用它。函数指针的声明明确给出了调用约定和参数、返回值类型，因此读者可以直接看出取得的地址将如何被使用。
+
+```c
+#include <windows.h>
+#include <stdio.h>
+
+typedef DWORD (WINAPI *PFN_GET_CURRENT_PROCESS_ID)(void);
+
+int main(void)
+{
+    HMODULE module = LoadLibraryW(L"kernel32.dll");
+    if (module == NULL) {
+        printf("LoadLibraryW failed: %lu\\n", GetLastError());
+        return 1;
+    }
+
+    PFN_GET_CURRENT_PROCESS_ID getProcessId =
+        (PFN_GET_CURRENT_PROCESS_ID)GetProcAddress(
+            module,
+            "GetCurrentProcessId"
+        );
+
+    if (getProcessId == NULL) {
+        printf("GetProcAddress failed: %lu\\n", GetLastError());
+        FreeLibrary(module);
+        return 1;
+    }
+
+    printf("Process ID: %lu\\n", getProcessId());
+
+    FreeLibrary(module);
+    return 0;
+}
 ```
-❶ PS> $lib = Import-Win32Module -Path "kernel32.dll"
-❷ PS> $lib
-Name         ImageBase        EntryPoint
-----         ---------        ----------
-KERNEL32.DLL 00007FFA088A0000 00007FFA088B7C70
 
-❸ PS> Get-Win32ModuleExport -Module $lib
-Ordinal Name                    Address
-------- ----                    -------
-1       AcquireSRWLockExclusive NTDLL.RtlAcquireSRWLockExclusive
-2       AcquireSRWLockShared    NTDLL.RtlAcquireSRWLockShared
-3       ActivateActCtx          0x7FFA088BE640
-4       ActivateActCtxWorker    0x7FFA088BA950
---snip--
+如果只想检查 DLL 对外导出了哪些函数，而不需要把 DLL 加载到当前进程，可以使用 Visual Studio 提供的 `DUMPBIN` 工具：
 
-❹ PS> "{0:X}" -f (Get-Win32ModuleExport -Module $lib 
--ProcAddress "AllocConsole")
-7FFA088C27C0
+```console
+dumpbin /exports "%SystemRoot%\\System32\\kernel32.dll"
 ```
 
-*代码清单 3-1：* KERNEL32 *库的导出*
+输出中的导出表通常包含序号（Ordinal）、提示值（Hint）、名称（Name）和 RVA 等字段。RVA 是相对于模块映像基址的地址，不是可以直接在其他进程中使用的绝对内存地址。部分导出项可能是转发导出（Forwarded Export）：它们将函数名转发到另一个 DLL 中的实现，而不是在当前 DLL 中提供函数代码。
 
-在这里，我们使用 PowerShell 加载 *KERNEL32* 库并枚举导出的和导入的 API。首先，我们使用 `Import-Win32Module` 将其加载到内存中 ❶。*KERNEL32* 库始终被加载，因此此命令只会返回已加载的地址；但对于其他库，加载将导致 DLL 被映射到内存并初始化。
-
-警告
-
-*`Import-Win32Module` 命令会将 DLL 加载到内存中并可能执行代码。在此示例中，这是可以接受的，因为* KERNEL32 *是受信任的系统库之一。但是，请勿对不受信任的 DLL 使用此命令，尤其是在分析恶意软件时，因为它可能导致恶意代码执行。为安全起见，请始终在恶意软件分析时使用隔离环境。*
-
-接下来，我们转储 DLL 中的所有导出函数 ❸。在此情况下，我们为每个函数看到三条信息：序号（Ordinal）、名称（Name）和地址（Address）。序号是一个小数字，唯一标识 DLL 中导出的函数。可以按序号导入 API，这意味着无需导出名称；每当微软不希望将某个函数作为公共 API 正式支持时，您会看到 DLL 的导出表中缺少某些名称。
-
-名称只是导出函数的名称。它不需要与原始源代码中函数的名称一致，尽管通常是一致的。最后，Address 是函数第一条指令在内存中的地址。你会注意到前两个导出项显示的是字符串而不是地址。这是*导出转发*的情况；它允许 DLL 按名称导出函数，并让加载器自动将其重定向到另一个 DLL。在这种情况下，AcquireSRWLockExclusive 在 *NTDLL* 中实现为 RtlAcquireSRWLockExclusive。我们也可以使用 Get-Win32ModuleExport 通过 GetProcAddress API ❹ 查找单个导出函数。
+警告：`LoadLibrary` 会加载 DLL，并可能执行其初始化代码。因此，不要为了静态检查而加载来源不明或不可信的 DLL。检查导出表时，优先使用 `DUMPBIN /EXPORTS` 等静态分析方式；动态加载未知 DLL 应在隔离环境中进行。
 
 #### 查看导入的 API
 
