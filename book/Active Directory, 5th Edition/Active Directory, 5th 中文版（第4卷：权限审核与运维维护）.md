@@ -2452,56 +2452,66 @@ PS C:\> Set-ADForestMode -Identity "corp.example" -ForestMode Windows2016Forest
 
 参考：[Microsoft Learn：Raise domain and forest functional levels](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/raise-domain-forest-functional-levels)、[Set-ADDomainMode](https://learn.microsoft.com/en-us/powershell/module/activedirectory/set-addomainmode)、[Set-ADForestMode](https://learn.microsoft.com/en-us/powershell/module/activedirectory/set-adforestmode)。
 
-### 19.3. 升级域控制器的推荐流程
+### 19.3 升级域控制器的推荐流程
 
-现代 AD DS 环境通常优先采用**新增 DC、验证、迁移角色、移除旧 DC**的升级方式，而不是直接对现有域控制器执行就地升级。这样可以在升级期间保留原有 DC 作为复制伙伴，并将变更拆分为容易验证的步骤。
+现代 AD DS 环境通常采用逐台替换域控制器的方式完成升级：先部署新服务器，将其提升为额外 DC；确认目录数据、DNS 和 SYSVOL 均正常后，再迁移 FSMO 角色并降级旧 DC。迁移期间新旧 DC 可以共同提供目录服务，管理员也能在每一步检查结果。
 
 #### 第一步：盘点现有环境
 
-记录林和域的结构、DC 操作系统版本、站点和子网、DNS、GC、FSMO 角色、SYSVOL 复制方式，以及依赖 AD DS 的业务应用。
+记录林和域的结构、各 DC 的操作系统版本、站点和子网、DNS、GC、FSMO 角色、SYSVOL 复制方式，以及依赖 AD DS 的业务应用。
 
-~~~powershell
-PS C:\> Get-ADForest | Select-Object Name,ForestMode,Domains
+```powershell
+Get-ADForest | Select-Object Name,ForestMode,Domains
 
-PS C:\> Get-ADDomain | Select-Object DNSRoot,DomainMode,PDCEmulator,RIDMaster,InfrastructureMaster
+Get-ADDomain | Select-Object DNSRoot,DomainMode,PDCEmulator,RIDMaster,InfrastructureMaster
 
-PS C:\> Get-ADDomainController -Filter * |
+Get-ADDomainController -Filter * |
     Select-Object HostName,OperatingSystem,Site,IsGlobalCatalog,IsReadOnly
-~~~
+```
+
+这一步要回答三个问题：现有林和域使用什么功能级别；哪些 DC 承担 DNS、GC 和 FSMO 角色；是否仍有旧版 DC 或依赖旧目录行为的应用。盘点结果将决定目标 Windows Server 版本、架构准备要求和替换顺序。
 
 #### 第二步：检查健康状况并创建备份
 
-在升级前，确认复制和 DNS 正常，并创建可验证的系统状态备份：
+升级前先检查目录复制、DC 运行状态和 SYSVOL：
 
-~~~text
-C:\> repadmin /replsummary
+```text
+repadmin /replsummary
 
-C:\> dcdiag /e /c
+dcdiag /e /c
 
-C:\> dfsrmig /getglobalstate
-~~~
+dfsrmig /getglobalstate
+```
 
-\`repadmin /replsummary\` 用于查看复制概况；\`dcdiag\` 用于检查 DC 的常见运行状况；\`dfsrmig /getglobalstate\` 用于确认 SYSVOL DFSR 迁移状态。计划提升到 Windows Server 2016 或 Windows Server 2025 功能级别时，应确认迁移已经完成，状态为 Eliminated（状态值 3），而不是仍停留在迁移过程中的状态。若发现复制错误、DNS 注册问题或 SYSVOL 不一致，应先解决问题，再开始升级。
+- `repadmin /replsummary` 汇总 DC 之间的复制结果。
+- `dcdiag /e /c` 对企业环境中的域控制器执行较全面的诊断。
+- `dfsrmig /getglobalstate` 查看 SYSVOL 从 FRS 迁移到 DFSR 的全局状态。
+
+若计划提升到 Windows Server 2016 或 Windows Server 2025 功能级别，SYSVOL 必须已经使用 DFSR，迁移状态应达到 `Eliminated`（状态值 3）。如果仍处于迁移过程，或复制、DNS、SYSVOL 存在未解决的问题，应先完成修复，再开始替换 DC。
+
+同时创建系统状态备份，并确认备份文件可读取、备份版本可识别。备份应存放在受控的独立存储中，不能只保存在准备升级的 DC 本机。
 
 #### 第三步：准备架构并部署新 DC
 
-引入新版本 DC 之前，必须确认目标版本所需的架构更新和目录准备步骤已经完成。AD DS 部署向导可以在具备所需权限时自动执行相应准备；如果组织要求单独审批架构变更，也可以使用目标 Windows Server 安装介质中的 ADPREP 工具，按照 Microsoft 当前部署指南执行。
+添加新版本 DC 前，先确认目标 Windows Server 版本要求的架构更新已经完成。AD DS 部署向导可以在执行账户具备所需权限、Schema Master 可用且环境满足要求时自动完成准备；组织也可以根据变更管理流程，使用目标 Windows Server 安装介质中的 `adprep` 单独执行架构准备。
 
-架构更新会影响整个林，执行前应确认 Schema Master 可用、复制健康，并保留可验证的备份。不要直接编辑 Microsoft 提供的 LDIF 文件，也不要为了绕过架构冲突而手工修改标准架构定义。
+架构准备属于林范围的变更。执行前应确认 Schema Master 角色持有者和 Schema Admins 授权，检查复制健康状况，并保留备份和变更记录。不要编辑 Microsoft 提供的架构 LDIF 文件来绕过冲突。
 
-完成准备后，在新服务器上安装 AD DS 角色，将其提升为额外 DC，并根据设计配置 DNS、GC、站点和复制源。新 DC 加入后，先让其完成初始复制，再验证它能够正常提供目录服务。
+准备完成后，在新服务器上安装 AD DS 角色，将其提升为额外域控制器。根据设计配置 DNS、GC、站点和复制源。提升完成后，等待初始复制结束，再检查新 DC 是否能够正常提供 LDAP、Kerberos、DNS 和 SYSVOL 服务。
 
 #### 第四步：迁移角色并移除旧 DC
 
-确认新 DC 的 AD DS、DNS、SYSVOL 和复制都正常后，再根据角色规划转移 FSMO 角色。对于仍然可用的旧 DC，应正常降级，而不是直接删除目录对象。只有在旧 DC 永久离线、无法正常降级时，才执行元数据清理。
+新 DC 正常运行并完成复制后，再迁移由旧 DC 持有的 FSMO 角色。若旧 DC 还承载 DNS、GC 或其他业务服务，应先将这些职责迁移到新 DC 或其他合适的服务器。
 
-逐步移除旧 DC 后，重新检查域控制器列表、DNS 记录、站点拓扑、GC 和 FSMO 角色，确认没有遗留引用。
+旧 DC 仍可正常运行时，应使用正常降级流程将其移出域控制器角色。只有在服务器永久离线、无法正常降级时，才执行元数据清理。不要直接删除仍在运行的 DC 对象，也不要在旧 DC 仍可能以原状态重新上线时夺取其 FSMO 角色。
+
+旧 DC 降级后，检查域控制器列表、DNS 记录、站点拓扑、GC 和 FSMO 角色，清理已经失效的服务器引用，并确认其他 DC 的复制状态正常。
 
 #### 第五步：最后提升功能级别
 
-当所有域控制器都已经升级或替换，并且域和林满足目标功能级别要求后，再依次提升各域的 DFL 和林的 FFL。提升功能级别是启用新功能的最后一步，不是替代 DC 操作系统升级的快捷方式。
+当所有域控制器都已替换为符合目标功能级别要求的 Windows Server 版本，且复制、DNS 和 SYSVOL 均正常后，再考虑提升 DFL 和 FFL。
 
-参考：[Microsoft Learn：Upgrade domain controllers to a newer version of Windows Server](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/upgrade-domain-controllers)、[Windows Server Active Directory schema updates](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/schema-updates)。
+多域林中，应先确认每个域都满足目标要求，再逐个提升域功能级别；所有域完成后，才提升林功能级别。提升前还应检查依赖旧功能级别的应用和服务。功能级别提升是启用相应 AD DS 功能的步骤，不是替换 DC 操作系统的步骤。
 
 ### 19.4. 升级中的常见风险
 
