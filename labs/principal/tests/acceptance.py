@@ -65,7 +65,7 @@ def forge_admin_token():
         "role": "ROLE_ADMIN",
         "iss": "principal-platform",
         "iat": int(now.timestamp()),
-        "exp": int((now + timedelta(hours=24)).timestamp()),
+        "exp": int((now + timedelta(hours=1)).timestamp()),
     }
 
     # Match the public PoC's exact token shape: an unsigned compact PlainJWT
@@ -85,6 +85,7 @@ def forge_admin_token():
             "alg": "RSA-OAEP-256",
             "enc": "A128GCM",
             "cty": "JWT",
+            "kid": "enc-key-1",
         },
         claims=inner,
     )
