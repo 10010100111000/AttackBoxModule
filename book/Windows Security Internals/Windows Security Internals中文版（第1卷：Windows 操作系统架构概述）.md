@@ -1904,109 +1904,84 @@ int main(void)
 
 参考：[VMMap - Sysinternals](https://learn.microsoft.com/en-us/sysinternals/downloads/vmmap)、[Working with Pages](https://learn.microsoft.com/en-us/windows/win32/memory/working-with-pages)、[Page State](https://learn.microsoft.com/en-us/windows/win32/memory/page-state)。
 
-#### 节对象
+#### 节对象与内存映射
 
-分配虚拟内存的另一种方式是通过节对象。节对象是一种内核类型，用于实现内存映射文件。我们可以将节对象用于两个相关目的：
+除了直接使用 `VirtualAlloc` 在进程地址空间中分配私有内存，Windows 还提供了基于*节对象*（Section Object）的内存映射机制。节对象描述一段可以映射到一个或多个进程地址空间的内存。它既可以由磁盘文件作为后备存储，也可以由系统分页文件作为后备存储。
 
-- 将文件读取或写入，如同整个文件已读入内存
-- 在进程之间共享内存，使一个进程中的修改反映到另一个进程中
+节对象常用于两类场景：
 
-我们可以通过 `NtCreateSection` 系统调用或 `New-NtSection` PowerShell 命令创建节对象。我们必须指定映射的大小、内存的保护属性以及可选的文件句柄；作为回报，我们会获得一个节句柄。
+- **内存映射文件**：将文件的一部分映射到进程地址空间，程序可以像访问内存一样读取或修改文件内容。
+- **进程间共享内存**：多个进程映射同一个节对象，从而访问同一组共享页面。各进程中的映射地址可以不同，但它们对应同一底层共享存储。
 
-然而，创建节并不会自动允许我们访问内存；我们首先需要使用 `NtMapViewOfSection` 或 `Add-NtSection` 将其映射到虚拟内存地址空间中。代码清单 2-31 提供了一个示例，其中我们创建了一个匿名节并将其映射到内存中。
+在 Win32 层，常用接口是 `CreateFileMapping`、`OpenFileMapping`、`MapViewOfFile` 和 `UnmapViewOfFile`。其中，`CreateFileMapping` 创建或打开文件映射对象并返回句柄；`MapViewOfFile` 才会在当前进程的虚拟地址空间中建立视图。创建映射对象与映射视图是两个不同步骤。底层对应的原生接口包括 `NtCreateSection` 和 `NtMapViewOfSection`。
 
+微软文档：[Creating a File Mapping Object](https://learn.microsoft.com/en-us/windows/win32/Memory/creating-a-file-mapping-object)、[Creating a File View](https://learn.microsoft.com/en-us/windows/win32/Memory/creating-a-file-view)、[Sharing Files and Memory](https://learn.microsoft.com/en-us/windows/win32/memory/sharing-files-and-memory)。
 
+下面的示例使用分页文件作为后备存储，创建一个具名共享内存对象，并将它映射到当前进程。其他进程可以使用相同名称调用 `OpenFileMapping`，再映射自己的视图。
 
+```c
+#include <windows.h>
+#include <stdio.h>
 
-```
-❶ PS> $s = New-NtSection -Size 4096 -Protection ReadWrite
-❷ PS> $m = Add-NtSection -Section $s -Protection ReadWrite
-PS> Get-NtVirtualMemory $m.BaseAddress
-Address          Size Protect   Type   State  Name
--------          ---- -------   ----   -----  ----
-000001C3DD0E0000 4096 ReadWrite Mapped Commit
+int main(void)
+{
+    const DWORD viewSize = 4096;
+    const wchar_t *name = L"Local\\ExampleSharedMemory";
 
-❸ PS> Remove-NtSection -Mapping $m
-PS> Get-NtVirtualMemory -Address 0x1C3DD0E0000
-Address          Size Protect   Type   State  Name
--------          ---- -------   ----   -----  ----
-000001C3DD0E0000 4096 NoAccess  None   Free
+    // INVALID_HANDLE_VALUE means the paging file backs the mapping.
+    HANDLE mapping = CreateFileMappingW(
+        INVALID_HANDLE_VALUE,
+        NULL,
+        PAGE_READWRITE,
+        0,
+        viewSize,
+        name
+    );
 
-❹ PS> Add-NtSection -Section $s -Protection ExecuteRead
-Exception calling "Map" with "9" argument(s):
-  "(0xC000004E) - A view to a section specifies a protection which is
-   incompatible with the initial view's protection."
-```
+    if (mapping == NULL) {
+        printf("CreateFileMappingW failed: %lu\\n", GetLastError());
+        return 1;
+    }
 
+    // Map a read/write view into this process.
+    void *view = MapViewOfFile(
+        mapping,
+        FILE_MAP_ALL_ACCESS,
+        0,
+        0,
+        viewSize
+    );
 
-*代码清单 2-31：创建节并将其映射到内存*
+    if (view == NULL) {
+        printf("MapViewOfFile failed: %lu\\n", GetLastError());
+        CloseHandle(mapping);
+        return 1;
+    }
 
-首先，我们创建一个大小为4,096字节、保护属性为 `ReadWrite` 的节对象 ❶。我们未指定 `File` 参数，这意味着它是匿名的，不依赖于任何文件。如果我们为节对象指定一个 OMNS 路径，它代表的匿名内存就可以与其他进程共享。
+    // The view is ordinary addressable memory in this process.
+    const char message[] = "Shared section data";
+    CopyMemory(view, message, sizeof(message));
+    printf("%s\\n", (char *)view);
 
-然后，我们使用 `Add-NtSection` 将节映射到内存中，指定我们想要的内存保护属性，并查询映射地址以验证操作成功 ❷。请注意，`Type` 设置为 `Mapped`。当我们完成映射后，调用 `Remove-NtSection` 取消映射节，然后验证它现在处于空闲状态 ❸。
-
-最后，我们演示了不能使用与创建节对象时不同的保护属性来映射节 ❹。当我们尝试以不兼容的读取和执行权限映射节时，会看到异常。
-
-允许用于将节对象映射到内存的保护属性取决于两个因素。第一个是创建节对象时指定的保护属性。例如，如果节是以 `ReadOnly` 保护属性创建的，则永远不能将其映射为可写。
-
-第二个依赖因素是对正在映射的节句柄所授予的访问权限。如果要将节映射为可读，则句柄必须具有 `MapRead` 访问权限。要将其映射为可写，则需要同时具有 `MapRead` 和 `MapWrite` 访问权限。（当然，如果原始节对象未指定可写保护属性，仅具有 `MapWrite` 访问权限也不足以将节映射为可写。）
-
-通过向 `Add-NtSection` 指定进程句柄，可以将节映射到另一个进程中。我们不需要为 `Remove-NtSection` 指定进程，因为映射对象知道它映射在哪个进程中。在内存信息输出中，`Type` 列显示为 `Mapped`。
-
-
-
-
-```
-PS> Get-NtVirtualMemory -Type Mapped | Where-Object Name -ne ""
-Address          Size    Protect  Type   State  Name
--------          ----    -------  ----   -----  ----
-000001760DB90000 815104  ReadOnly Mapped Commit locale.nls
-000001760DC60000 12288   ReadOnly Mapped Commit powershell.exe.mui
-000001760DEE0000 20480   ReadOnly Mapped Commit winnlsres.dll
-000001760F720000 3371008 ReadOnly Mapped Commit SortDefault.nls
---snip--
-```
-
-
-*代码清单 2-32：列出具有名称的映射文件*
-
-除了 `Anonymous` 和 `Mapped` 类型外，还有第三种节类型，即 `Image` 类型。当提供指向 Windows 可执行文件的文件句柄时，内核会自动解析其格式，并生成多个子节，代表可执行文件的各种组件。要从文件创建映射映像，我们只需要文件句柄上的 `Execute` 访问权限；文件本身不需要对我们可读。
-
-Windows广泛使用映像节来简化可执行文件到内存的映射。我们可以通过在创建Section对象时传递Image标志，或使用New-NtSectionImage命令来指定映像节，如代码清单 2-33所示。
-
-```
-PS> $sect = New-NtSectionImage -Win32Path "C:\Windows\notepad.exe"
-❶ PS> $map = Add-NtSection -Section $sect -Protection ReadOnly
-PS> Get-NtVirtualMemory -Address $map.BaseAddress
-Address          Size   Protect     Type  State  Name
--------          ----   -------     ----  -----  ----
-❷ 00007FF667150000 4096   ReadOnly    Image Commit notepad.exe
-
-❸ PS> Get-NtVirtualMemory -Type Image -Name "notepad.exe"
-Address          Size   Protect     Type  State  Name
--------          ----   -------     ----  -----  ----
-00007FF667150000 4096   ReadOnly    Image Commit notepad.exe
-00007FF667151000 135168 ExecuteRead Image Commit notepad.exe
-00007FF667172000 36864  ReadOnly    Image Commit notepad.exe
-00007FF66717B000 12288  WriteCopy   Image Commit notepad.exe
-00007FF66717E000 4096   ReadOnly    Image Commit notepad.exe
-00007FF66717F000 4096   WriteCopy   Image Commit notepad.exe
-00007FF667180000 8192   ReadOnly    Image Commit notepad.exe
-
-❹ PS> Out-HexDump -Buffer $map -ShowAscii -Length 128
-4D 5A 90 00 03 00 00 00 04 00 00 00 FF FF 00 00  - MZ..............
-B8 00 00 00 00 00 00 00 40 00 00 00 00 00 00 00  - ........@.......
-00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  - ................
-00 00 00 00 00 00 00 00 00 00 00 00 F8 00 00 00  - ................
-0E 1F BA 0E 00 B4 09 CD 21 B8 01 4C CD 21 54 68  - ........!..L.!Th
-69 73 20 70 72 6F 67 72 61 6D 20 63 61 6E 6E 6F  - is program canno
-74 20 62 65 20 72 75 6E 20 69 6E 20 44 4F 53 20  - t be run in DOS
-6D 6F 64 65 2E 0D 0D 0A 24 00 00 00 00 00 00 00  - mode....$.......
+    UnmapViewOfFile(view);
+    CloseHandle(mapping);
+    return 0;
+}
 ```
 
-*代码清单 2-33：映射notepad.exe并查看加载的映像*
+这段程序展示了几个重要区别：
 
-如您所见，在映射映像节时，我们无需指定ExecuteRead或ExecuteReadWrite保护。任何保护，包括ReadOnly，都可以使用❶。当我们获取基于映射的地址的内存信息时，发现那里没有可执行内存，且分配大小仅为4,096字节❷，这对于*notepad.exe*来说似乎太小了。这是因为该节由多个较小的映射区域组成。如果我们过滤出映射名称的内存信息❸，就能看到可执行内存。使用Out-HexDump命令，我们可以打印映射文件缓冲区的内容❹。
+1. `CreateFileMappingW` 返回的是映射对象句柄，并没有直接返回可读写的内存地址。传入 `INVALID_HANDLE_VALUE` 表示映射由系统分页文件支持，而不是由某个磁盘文件支持。
+2. `PAGE_READWRITE` 指定映射对象允许建立读写视图。具体进程能否获得相应访问能力，还受到对象安全描述符和句柄访问权限的约束。
+3. `MapViewOfFile` 根据映射对象句柄在当前进程的虚拟地址空间中建立视图，并返回该视图的基址。程序随后可以像操作普通内存一样访问它。
+4. 另一个进程可以通过继承句柄、`DuplicateHandle` 复制句柄，或使用 `OpenFileMappingW` 按名称打开同一个映射对象。每个进程都需要建立自己的视图；视图基址不要求相同。
+5. 使用完毕后，先通过 `UnmapViewOfFile` 解除当前进程中的视图，再通过 `CloseHandle` 关闭映射对象句柄。只关闭句柄并不等于立即解除仍然存在的映射视图。
+
+需要特别注意：文件映射对象并不意味着数据会在调用 `CreateFileMapping` 时一次性全部读入物理内存。映射视图建立的是进程虚拟地址空间与后备存储之间的映射关系，页面通常按需调入。对于共享内存，多个进程映射同一对象后可以共享底层页面，但仍需要使用事件、互斥体或其他同步机制协调并发访问，避免数据竞争。
+
+如果希望观察进程实际映射的文件和内存区域，可以使用 Sysinternals VMMap 检查进程的映射区域；若要查看命名节对象在对象管理器命名空间中的位置，可以使用 Sysinternals WinObj。这样可以将 API 所描述的对象、句柄和视图，与系统中真实存在的对象及进程地址空间对应起来。
+
+参考：[Creating Named Shared Memory](https://learn.microsoft.com/en-us/windows/desktop/Memory/creating-named-shared-memory)、[MapViewOfFile](https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-mapviewoffile)、[CreateFileMapping](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-createfilemappingw)。
 
 ### 代码完整性
 
