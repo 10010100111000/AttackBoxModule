@@ -1,19 +1,28 @@
 ---
-summary: "打印业务接收多种图片处理选项，请确认这些选项的作用范围。"
+category: Web Security
+tags:
+  - ImageMagick
+  - Command Injection
+summary: 照片打印服务允许用户选择图片格式与尺寸。检查这些选项是否被安全地传递给图像处理程序。
 level: medium
 lab: photobomb
 ---
 
-Photobomb 用户可以选择图片、格式和尺寸，并下载处理结果。请熟悉一次正常照片处理，核对这些业务选项是否影响了应用服务的权限。
+# Image Conversion
 
-提交照片打印应用运行用户对应的 Flag。
+Photobomb 为客户提供在线照片打印服务。请从公开网站开始，调查正常的图片选择和转换流程，并确认打印服务是否正确处理用户提交的转换选项。
 
-~~~quiz
-title: 获取应用运行用户的 Flag
+**访问入口：** http://<靶机IP>:80/
+
+靶机无需 hosts 映射。先从公开首页查看技术支持信息，再访问受保护的打印页面。本题只考察打印服务中的命令执行边界，取得 wizard 用户的 Flag 后即可结束；不要求 SSH 或 root 提权。
+
+```quiz
+title: 获取照片打印服务用户的 Flag
 kind: flag
 prompt: |
-  提交照片打印应用运行用户对应的完整 Flag。
+  利用图片转换功能中的输入处理缺陷，取得 wizard 用户的执行权限并提交完整 User Flag。
 answer: "TTP{izpcsw254hd7jyco}"
 match: trim
-hint: 比较不同正常选项的处理结果。
-~~~
+hint: |
+  检查首页引用的 JavaScript 文件，关注其中的技术支持入口和认证信息。登录打印页面后先发送正常请求，观察 filetype、dimensions 和图片文件名分别如何参与服务端处理；再重点检查 filetype 的校验规则与实际命令拼接方式是否一致。
+```
