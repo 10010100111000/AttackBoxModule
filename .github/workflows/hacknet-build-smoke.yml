@@ -6,6 +6,7 @@ on:
     paths:
       - "labs/hacknet/**"
       - "scripts/generate_hacknet_release.py"
+      - "challenges/hacknet-web/**"
       - "challenges/hacknet-social/**"
       - "challenges/from-mikey-to-root/**"
       - ".github/workflows/hacknet-build-smoke.yml"
