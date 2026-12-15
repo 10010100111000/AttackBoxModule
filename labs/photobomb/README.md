@@ -29,13 +29,13 @@ The health check verifies the catalog, estimate validation, gallery, help, safe 
 
 ## Challenge reuse
 
-Three learner-facing Challenges share this one Lab image and the same Sinatra / ImageMagick / sudo environment:
+Three learner-facing Challenges share this one Lab image and the same Sinatra / ImageMagick / sudo environment. Each Challenge starts from the public HTTP/80 entry and repeats any prerequisite steps it needs:
 
 - [Photobomb](../../challenges/photobomb/Photobomb.md): integrated User and Root path.
 - [Image Conversion](../../challenges/photobomb-image-conversion/image-conversion.md): focused command-injection objective.
 - [Maintenance Path](../../challenges/photobomb-path-hijack/path-hijack.md): focused sudo PATH-hijack objective.
 
-The focused Challenges reuse the corresponding User or Root Flag from the integrated Challenge; they do not create separate target images.
+The focused Challenges reuse the corresponding User or Root Flag from the integrated Challenge; they do not create separate target images. `Image Conversion` stops after the User Flag. `Maintenance Path` repeats the Web foothold from a clean target, then continues through the sudo PATH boundary to Root.
 
 ## Component and asset provenance
 
