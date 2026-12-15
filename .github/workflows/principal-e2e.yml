@@ -5,6 +5,7 @@ on:
     branches:
       - lab/htb-principal-full-chain
       - lab/htb-principal
+      - audit/main-labs-challenge-quality-20261214
       - audit/main-frontend-review
     paths:
       - "labs/principal/**"
@@ -145,15 +146,52 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-      - name: Verify raw-claims JWE player path and full three-Flag chain
+      - name: Verify PlainJWT-in-JWE Web, User and Root Challenges on separate clean targets
+        shell: bash
         run: |
-          EXPECTED_WEB_FLAG="$(cat labs/principal/flags/web.txt)" \
-          EXPECTED_USER_FLAG="$(cat labs/principal/flags/user.txt)" \
-          EXPECTED_ROOT_FLAG="$(cat labs/principal/flags/root.txt)" \
-          PAC4J_EXPECT_VULNERABLE=1 python labs/principal/tests/acceptance.py || {
-            docker logs principal-vulnerable
-            exit 1
+          set -euo pipefail
+          WEB_FLAG="$(cat labs/principal/flags/web.txt)"
+          USER_FLAG="$(cat labs/principal/flags/user.txt)"
+          ROOT_FLAG="$(cat labs/principal/flags/root.txt)"
+
+          start_fresh_target() {
+            docker rm -f principal-vulnerable >/dev/null 2>&1 || true
+            docker run -d --name principal-vulnerable \
+              --memory 768m --cpus 2 --pids-limit 160 \
+              --security-opt no-new-privileges --cap-drop ALL \
+              --cap-add SETUID --cap-add SETGID --cap-add SYS_CHROOT --cap-add NET_BIND_SERVICE \
+              -p 127.0.0.1:8080:8080 -p 127.0.0.1:2222:22 principal-vulnerable
+            ready=0
+            for attempt in $(seq 1 60); do
+              if curl -fsS http://127.0.0.1:8080/health | grep -Fxq ok && nc -z 127.0.0.1 2222; then
+                ready=1
+                break
+              fi
+              sleep 2
+            done
+            if [ "$ready" -ne 1 ]; then
+              docker logs principal-vulnerable
+              return 1
+            fi
           }
+
+          run_mode() {
+            local mode="$1"
+            echo "=== Principal independent Challenge mode: $mode ==="
+            EXPECTED_WEB_FLAG="$WEB_FLAG" \
+            EXPECTED_USER_FLAG="$USER_FLAG" \
+            EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
+            PAC4J_EXPECT_VULNERABLE=1 PRINCIPAL_MODE="$mode" \
+              python labs/principal/tests/acceptance.py
+          }
+
+          # The first clean target is already running and was used for desktop UI review.
+          run_mode web
+          start_fresh_target
+          run_mode user
+          start_fresh_target
+          run_mode root
+          echo "PASS: Web, User and Root Challenges each completed from separate clean targets."
 
       - name: Restart target and verify persisted application data
         run: |
@@ -173,12 +211,12 @@ jobs:
           echo "PASS: per-instance SSH CA persists across container restart"
           python labs/principal/tests/persistence.py
 
-      - name: Re-run the full player chain after restart
+      - name: Re-run the Root Challenge from the public entry after restart
         run: |
           EXPECTED_WEB_FLAG="$(cat labs/principal/flags/web.txt)" \
           EXPECTED_USER_FLAG="$(cat labs/principal/flags/user.txt)" \
           EXPECTED_ROOT_FLAG="$(cat labs/principal/flags/root.txt)" \
-          PAC4J_EXPECT_VULNERABLE=1 python labs/principal/tests/acceptance.py || {
+          PAC4J_EXPECT_VULNERABLE=1 PRINCIPAL_MODE=root python labs/principal/tests/acceptance.py || {
             docker logs principal-vulnerable
             exit 1
           }
@@ -207,12 +245,12 @@ jobs:
           docker logs principal-patched
           exit 1
 
-      - name: Verify patched version rejects the exact raw-claims JWE
+      - name: Verify patched version rejects the exact PlainJWT-in-JWE
         run: |
           EXPECTED_WEB_FLAG="$(cat labs/principal/flags/web.txt)" \
           EXPECTED_USER_FLAG="$(cat labs/principal/flags/user.txt)" \
           EXPECTED_ROOT_FLAG="$(cat labs/principal/flags/root.txt)" \
-          PAC4J_EXPECT_VULNERABLE=0 python labs/principal/tests/acceptance.py || {
+          PAC4J_EXPECT_VULNERABLE=0 PRINCIPAL_MODE=web python labs/principal/tests/acceptance.py || {
             docker logs principal-patched
             exit 1
           }
