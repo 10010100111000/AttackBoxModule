@@ -5068,7 +5068,7 @@ return Get-AccessResult STATUS_ACCESS_DENIED
 
 首先保存 `RemainingAccess` 的初始值❶，因为第一次自主访问检查会修改该掩码。随后执行普通身份的检查，并记录结果❷。如果第一次检查成功且令牌包含适用的限制 SID，则需要考虑第二次检查❸。对于写受限令牌，还应根据通用权限映射确定待检查的权限是否属于写访问❹。本例特别指出，所有者隐含权限的处理与此处对剩余掩码的判断是不同的阶段。
 
-在需要执行第二轮检查时，将剩余掩码恢复到保存的初始状态，并使用 `Restricted` 参数针对限制 SID 列表检查❺。只有适用的两轮检查均成功，才按照该示例返回访问成功❻。
+在需要执行第二轮检查时，将剩余掩码恢复到保存的初始状态，并使用 `Restricted` 参数针对限制 SID 列表检查❺。只有适用的两轮检查均成功，才按照该示例返回访问成功❻。 对于同时使用 LowBox 的令牌，代码清单 7-22 还会在每轮 DACL 检查中维护普通访问掩码与 AppContainer 访问掩码。普通身份轮和限制 SID 轮不能共用已经被前一轮修改过的状态；进入新一轮前，必须按该轮的初始请求重新初始化相应掩码。
 
 限制 SID 检查同样需要处理允许 ACE 和拒绝 ACE。即使某个 SID 不在普通组列表中，只要它在限制 SID 列表中并与适用的拒绝 ACE 匹配，也可能导致第二轮检查失败。
 
@@ -5152,11 +5152,12 @@ if (!$token.AppContainer) {
 ## Add at end of ACE loop.
 $effective_access = $access -bor $ac_access
 
-## Replace the ACE-loop completion test and final assignment.
+## Replace the ACE-loop completion test in code listing 7-17.
 if (!$continue_check -or (Test-NtAccessMask $effective_access -Empty)) {
     break
 }
-...
+
+## Replace the final assignment after the ACE loop.
 $Context.RemainingAccess = $effective_access
 ```
 
