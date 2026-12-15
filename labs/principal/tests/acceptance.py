@@ -241,7 +241,6 @@ def check_ssh_chain():
         )
 
         if MODE == "user":
-            print("ACCEPTANCE PASS: Principal User Challenge stopped after the exact User Flag; Root Flag remained unreadable")
             return
 
         status, group_files, error = ssh_command(
@@ -346,7 +345,12 @@ def main():
         return
     if EXPECT_VULNERABLE:
         check_ssh_chain()
-    print("ACCEPTANCE PASS: " + ("Web, User and Root" if EXPECT_VULNERABLE else "patched JWT control"))
+    completed = (
+        {"user": "Web and User", "root": "Web, User and Root"}[MODE]
+        if EXPECT_VULNERABLE
+        else "patched JWT control"
+    )
+    print("ACCEPTANCE PASS: " + completed)
 
 
 if __name__ == "__main__":
