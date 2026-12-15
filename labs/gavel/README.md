@@ -37,7 +37,7 @@ Four cumulative Challenges share this single target and immutable 0.1.0 release:
 
 ## Full-chain verification
 
-- **Latest audit acceptance passed:** [Gavel single-instance four-Flag E2E #722](https://github.com/10010100111000/AttackBoxModule/actions/runs/49448413993), commit `46b634ade2f5aad1e3143002faad89d043ecbf20`.
+- **Latest audit acceptance passed:** [Gavel single-instance four-Flag E2E #727](https://github.com/10010100111000/AttackBoxModule/actions/runs/49448879117), commit `8027195af0c61642fff771a499d5127f23ed1612`.
 - The CI starts exactly one actual Gavel target and a disposable independent non-root attacker on an internal Docker network; only the target image is a release artifact.
 - The independent attacker obtains Flag 01 via the PDO SQL injection over HTTP, then verifies the exact Web, User and Root Flags via callbacks after Runkit execution, a PTY-backed authenticated `su` transition and the native `gavel-util`/`gaveld` `RULE_PATH` path. It now also proves over the network that sshd rejects the correct auctioneer password while local `su` accepts it. No direct Flag-file reads from CI on the target are counted as exploitation.
 - The four generated Flag values match the image seeds and cumulative Challenge answers. The workflow also verifies normal bid behavior, expired-auction rejection, inventory rendering and the immutable release generator. The native client and daemon remain documented protocol/behavior reconstructions rather than copies of the original HTB ELF files.
