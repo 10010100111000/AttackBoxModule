@@ -74,7 +74,7 @@ The three Flag values are generated once per semantic version and stored in `fla
 
 ## Independent full-chain testing
 
-`.github/workflows/nodeblog-e2e.yml` runs on relevant PRs and main pushes. It generates a temporary PR Flag set or reuses the committed release, builds one target image on an ephemeral GitHub-hosted runner, and uses a disposable HTTP-only test client on an internal Docker network. The test client uses the upstream Python base image directly; no custom attacker image is built or published. `.github/workflows/nodeblog-dev-acceptance.yml` remains a manual-only workflow for intentionally creating and committing a new versioned Flag release. The attacker must prove *actual native MongoDB* NoSQLi, XML entity substitution, OS command execution through the vulnerable npm package, and unique per-instance Flag retrieval across two rebuilt instances.
+`.github/workflows/nodeblog-e2e.yml` runs on relevant PRs and main pushes. It generates a temporary PR Flag set or reuses the committed release, builds one target image on an ephemeral GitHub-hosted runner, and uses a disposable HTTP-only test client on an internal Docker network. The test client uses the upstream Python base image directly; no custom attacker image is built or published. `.github/workflows/nodeblog-dev-acceptance.yml` remains a manual-only workflow for intentionally creating and committing a new versioned Flag release. The attacker must prove *actual native MongoDB* NoSQLi, XML entity substitution, and OS command execution through the vulnerable npm package. Each of the three Challenges is executed against a separate clean target instance: Backstage Pass stops after Flag 01, Paper Trail repeats the author-access stage and stops after Flag 02, and Ghost Session repeats all three stages and retrieves Flag 03. All expected answers must match the same versioned image manifest.
 
 ```bash
 # Launch a disposable HTTP-only test client on the same isolated network:
@@ -87,7 +87,7 @@ docker run --rm --network nodeblog-ci --user 65534:65534 \
   python:3.12-alpine python3 /tmp/attack.py
 ```
 
-The dedicated E2E validates all three Challenge Flags over HTTP: NoSQL authentication bypass and protected article access; native libxml2 XXE and the local challenge-data Flag; node-serialize 0.0.4 command execution and the final Web Flag. No Docker socket or target-side exec is available to the test client. It also checks that rerunning the same version does not change the manifest or answers.
+The dedicated E2E validates each Challenge over HTTP from a clean target: NoSQL authentication bypass and protected article access; native libxml2 XXE and the local challenge-data Flag; node-serialize 0.0.4 command execution and the final Web Flag. No Docker socket or target-side exec is available to the test client. It also checks that rerunning the same version does not change the manifest or answers.
 
 **Measured resources:** target image **165,215,162 bytes** (~157.6 MiB), memory **136.2 MiB** and **135.4 MiB** respectively during the two CI runs, ~65 PIDs. Both instances used `--cap-drop ALL` and `--security-opt no-new-privileges`; no privileged mode, extra Linux capabilities, or volume mounts.
 
