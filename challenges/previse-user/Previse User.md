@@ -13,9 +13,9 @@ lab: previse
 
 Previse 的文件门户和日志服务已经完成初步审查。请继续检查应用保存的账户信息，以及这些身份在主机服务中的使用方式。
 
-本题包含前置 Web 阶段。请按顺序完成前置 Quiz，再提交主机普通账户阶段的 Flag。
+本题从全新靶机的公开 HTTP 入口开始。请重新完成所需的 Web 调查，再继续验证账户信息与 SSH 身份；不依赖其他 Challenge 的完成记录或已有会话。
 
-**访问入口：** \`http://previse.trytopwn.test/\`
+**访问入口：** `http://<靶机IP>/`
 
 ~~~quiz
 title: HTTP response status
