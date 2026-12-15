@@ -4327,7 +4327,7 @@ PS> $new_dir.Close()
 
 **成功标志**：一个布尔值，表示访问检查是否成功。
 
-如果访问检查成功，API 会将授予的访问掩码设置为调用者请求的访问掩码，将成功标志设为 `TRUE`，并将访问状态代码设为 `STATUS_SUCCESS`。如果请求的访问掩码中有任何一位未被授予，则授予的访问掩码会被设为 0，成功标志设为 `FALSE`，访问状态代码设为 `STATUS_ACCESS_DENIED`。
+对于普通的显式权限请求，只有请求掩码中的所有权限位都得到满足，访问检查才会成功；否则，`GrantedAccess` 为 0，访问状态为 `STATUS_ACCESS_DENIED`。`MAXIMUM_ALLOWED` 是特殊请求位：设置它时，访问检查会计算主体能够获得的最大访问权限，并将结果写入 `GrantedAccess`。如果请求同时包含 `MAXIMUM_ALLOWED` 和其他明确指定的权限位，明确指定的权限仍必须满足，不能把 `MAXIMUM_ALLOWED` 理解为忽略其余请求位。
 
 你可能会疑惑：既然只有请求的所有访问权限都获得授予，访问检查才算成功，那么 API 为什么还要返回授予的访问掩码？这是因为该 API 还支持 `MaximumAllowed` 访问掩码位。调用者可以在期望访问参数中设置该位。如果设置了该位，并且访问检查至少授予了一项权限，API 就会返回 `STATUS_SUCCESS`，同时将授予的访问掩码设置为当前主体能够获得的最大访问权限。
 
@@ -4403,7 +4403,7 @@ PS> $new_dir.Close()
 
 用户模式下使用的模拟令牌还可以处于较低的标识（Identification）级别。这是因为该系统调用也用于检查其他调用者的访问权限，而调用者可能只授予了标识级别的令牌访问权限。系统调用必须能够处理这种情况。
 
-与内核 API 返回布尔成功标志不同，用户模式系统调用还会返回一个额外的 NT 状态码，用于表示传入参数是否存在问题。例如，如果安全描述符没有同时设置所有者 SID 和组 SID，系统调用就会返回 `STATUS_INVALID_SECURITY_DESCR`。
+`NtAccessCheck` 需要区分两个状态：系统调用自身的返回值（`NTSTATUS`）表示参数处理及系统调用是否成功；输出参数 `AccessStatus` 则表示这次访问检查是否授予请求权限。即使系统调用本身返回 `STATUS_SUCCESS`，`AccessStatus` 仍可能是 `STATUS_ACCESS_DENIED`。例如，安全描述符格式无效可能使系统调用本身失败并返回 `STATUS_INVALID_SECURITY_DESCR`；而安全描述符有效、只是 DACL 不允许请求时，系统调用可以成功执行，同时通过 `AccessStatus` 报告拒绝。
 
 #### Get-NtGrantedAccess PowerShell 命令
 
@@ -4612,7 +4612,7 @@ function Test-ProcessTrustLevel {
 
 要检查进程信任级别，我们需要查询当前令牌的SID❶。如果令牌没有信任级别SID，则我们定义最低可能的SID。接下来，我们将访问掩码初始化为所有位均设置❷。
 
-然后我们枚举SACL中的值，检查除InheritOnly之外的任何进程信任标签ACE❸。当我们找到相关的ACE时，我们将其SID与为令牌查询的SID进行比较❹。如果ACE的SID支配，则令牌具有较低的保护级别，访问掩码被设置为ACE中的值。
+然后我们枚举SACL中的值，检查除InheritOnly之外的任何进程信任标签ACE❸。当我们找到相关的ACE时，我们将其SID与为令牌查询的SID进行比较❹。如果令牌的信任级别 SID 不支配 ACE 中的信任标签 SID，说明令牌的保护级别低于该标签要求，访问掩码就会被限制为 ACE 中指定的掩码。换言之，只有令牌信任级别达到或高于标签要求时，才不会受到该 ACE 的限制。
 
 最后，我们将访问掩码与调用者请求的剩余访问权限进行比较❺。如果访问掩码中的所有位都存在于剩余访问权限中，则函数返回True，表示进程信任级别检查成功。请注意，无论ACE中的掩码如何，该检查总是添加AccessSystemSecurity。
 
@@ -4673,7 +4673,7 @@ PS> Get-NtGrantedAccess $sd -Token $token -AsString
 
 第二个强制访问检查是访问过滤器 ACE。它的工作方式与进程信任标签 ACE 类似，不同之处在于它不是使用进程信任级别来决定是否应用限制性访问掩码，而是使用一个条件表达式，该表达式计算结果为 `True` 或 `False`。如果条件计算结果为 `False`，则该 ACE 的访问掩码会限制访问检查的最大授予访问权限；如果计算结果为 `True`，则忽略访问过滤器。
 
-您可以在 SACL 中拥有多个访问过滤器 ACE。每个计算结果为 `False` 的条件表达式都会进一步移除访问掩码中的权限。因此，如果您匹配了一个 ACE，但未匹配另一个限制为 `GenericRead` 的 ACE，则您获得的最大访问权限将是 `GenericRead`。我们可以用 PowerShell 函数表达此逻辑，如 代码清单 7-8 所示。
+您可以在 SACL 中拥有多个访问过滤器 ACE。每个计算结果为 `False` 的条件表达式都会进一步收紧可授予的访问掩码。因此，如果您匹配了一个 ACE，但未匹配另一个限制为 `GenericRead` 的 ACE，则您获得的最大访问权限将是 `GenericRead`。我们可以用 PowerShell 函数表达此逻辑，如 代码清单 7-8 所示。
 
 ```
 function Test-AccessFilter {
@@ -4697,7 +4697,7 @@ function Test-AccessFilter {
 
 *代码清单 7-8：访问过滤器检查算法*
 
-此算法类似于我们为检查进程信任级别而实现的算法。唯一的区别是我们检查的是条件表达式，而不是 SID ❶。该函数支持多个访问过滤器 ACE；对于每个匹配的 ACE，访问掩码与最终访问掩码进行按位 AND 运算，最终访问掩码初始时所有位均设置为 1 ❷。由于掩码进行 AND 运算，每个 ACE 只能移除访问权限，而不能添加访问权限。检查完所有 ACE 后，我们检查剩余的访问权限以确定检查是成功还是失败 ❸。
+此算法类似于我们为检查进程信任级别而实现的算法。唯一的区别是我们检查的是条件表达式，而不是 SID ❶。该函数支持多个访问过滤器 ACE；对于每个条件计算结果为 `False` 的 AccessFilter ACE，算法将当前最大访问掩码与该 ACE 的掩码执行按位 AND 运算 ❷。初始掩码的各位均设置为 1，因此每个不满足的过滤条件只能移除访问位，不能增加权限。由于掩码进行 AND 运算，每个 ACE 只能移除访问权限，而不能添加访问权限。检查完所有 ACE 后，我们检查剩余的访问权限以确定检查是成功还是失败 ❸。
 
 在 代码清单 7-9 中，我们测试访问过滤器算法的行为，以确保其按预期工作。
 
@@ -4731,7 +4731,7 @@ PS> Use-NtObject($token = Get-NtToken -Anonymous) {
 
 我们可以使用 `Show-NtTokenEffective` 检查当前有效令牌的安全属性 ❷。获取有效令牌的最大访问权限结果为完全访问权限 ❸，这意味着访问过滤器检查通过且未限制访问。然而，当我们使用匿名用户的令牌重复此操作时，访问过滤器检查失败，访问权限被限制为仅 `ModifyState` ❹。
 
-要设置访问过滤器，您只需要 `WriteDac` 访问权限。那么，如何防止用户移除过滤器呢？显然，访问过滤器本身不应授予 `WriteDac` 访问权限，但如果它确实授予了，您可以将任何更改限制在受保护的进程信任级别内。为此，将 ACE 的 SID 设置为进程信任级别 SID，并设置 `TrustProtected` ACE 标志。这样，具有较低进程信任级别的调用者将无法移除或修改访问过滤器 ACE。
+要设置访问过滤器，您只需要 `WriteDac` 访问权限。那么，如何防止用户移除过滤器呢？显然，访问过滤器本身不应授予 `WriteDac` 访问权限，但如果它确实授予了，您可以将任何更改限制在受保护的进程信任级别内。为此，将 ACE 的 SID 设置为进程信任级别 SID，并设置 `TrustProtectedFilter` 标志（AccessFilter ACE 专用标志）。这样，具有较低进程信任级别的调用者将无法移除或修改访问过滤器 ACE。
 
 ##### 强制完整性控制检查
 
@@ -4787,11 +4787,11 @@ function Test-MandatoryIntegrityLevel {
 
 *代码清单 7-10：强制完整性级别检查算法*
 
-我们首先检查令牌的强制策略❶。在这种情况下，我们检查是否设置了NoWriteUp标志。如果该标志未设置，则我们为此令牌禁用完整性级别检查并返回True。然而，该标志很少被关闭，并且需要`SeTcbPrivilege`特权才能禁用，因此在几乎所有情况下，完整性级别检查都会继续。
+我们首先检查令牌的强制策略❶。在这种情况下，我们检查是否设置了NoWriteUp标志。如果该标志未设置，则我们为此令牌禁用完整性级别检查并返回True。在通常配置下，令牌会启用 `NoWriteUp` 策略，因此完整性级别检查会继续执行。修改令牌的强制策略还受到相应的高权限要求约束。
 
 接下来，我们需要从强制标签ACE中捕获安全描述符的完整性级别和强制策略。如果ACE存在，我们提取这些值，并使用`Get-NtAccessMask`将策略映射到最大访问掩码❷。如果ACE不存在，算法默认使用Medium完整性级别和NoWriteUp策略❸。
 
-如果令牌具有`SeRelabelPrivilege`特权，我们将WriteOwner访问权限添加回最大访问权限，即使策略将其移除❹。这允许具有`SeRelabelPrivilege`特权的调用方更改安全描述符的强制完整性标签ACE。
+如果令牌具有`SeRelabelPrivilege`特权，我们将WriteOwner访问权限添加回最大访问权限，即使策略将其移除❹。这允许具有 `SeRelabelPrivilege` 的调用者执行适用的强制完整性标签修改操作；它不意味着调用者可以任意修改对象的 Owner SID。
 
 然后，我们查询令牌的完整性级别SID，并将其与安全描述符的SID进行比较❺。如果令牌的SID支配安全描述符的SID，则检查通过并允许所有访问。否则，计算出的策略访问掩码必须授予所请求的剩余访问掩码的全部。请注意，我们在此处不像在进程信任级别和访问过滤器检查中那样特殊处理`AccessSystemSecurity`。如果策略包含NoWriteUp（所有资源类型的默认设置），我们会将其移除。
 
@@ -4892,7 +4892,7 @@ function Resolve-TokenPrivilegeAccess {
 
 接下来，分别检查 `SeTakeOwnershipPrivilege`❷ 和 `SeRelabelPrivilege`❸。如果相应特权已启用，就从剩余访问掩码中移除 `WriteOwner`。最后，将更新后的访问掩码写回 `RemainingAccess`❹。
 
-从内核实现角度看，将 `WriteOwner` 访问权限与 `SeTakeOwnershipPrivilege` 和 `SeRelabelPrivilege` 关联是有道理的，因为修改所有者 SID 或完整性级别需要 `WriteOwner` 权限。不过，这种实现也意味着，只拥有 `SeRelabelPrivilege` 的令牌可能取得资源所有权，这未必总是预期行为。幸运的是，默认情况下，即使管理员也不会获得 `SeRelabelPrivilege`，因此这一问题的影响相对有限。
+这里需要区分访问掩码与最终执行的操作：`SeTakeOwnershipPrivilege` 可以在适用条件下满足取得对象所有权所需的 `WRITE_OWNER`；`SeRelabelPrivilege` 则用于修改对象的强制完整性标签。示例算法在访问检查内部都以 `WriteOwner` 位表示相关授权路径，但这不意味着两项特权可以互换，也不意味着启用 `SeRelabelPrivilege` 就能任意改变 Owner SID。真正执行设置操作的 API 仍会根据请求的安全信息类别及相应规则进行检查。
 
 下面通过真实访问检查验证这一函数。请以管理员身份运行代码清单 7-14。
 
