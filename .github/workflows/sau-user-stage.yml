@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - lab/htb-sau
+      - audit/main-labs-challenge-quality-20261214
     paths:
       - .github/workflows/sau-user-stage.yml
       - labs/sau/**
