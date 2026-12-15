@@ -1194,6 +1194,8 @@ ADAC 的 Dynamic Access Control 节点集中管理声明类型、资源属性、
 
 若要记录建议模式和文件访问相关事件，应在文件服务器 GPO 中启用相应的高级审核子类别，包括“审核中央访问策略暂存”（Audit Central Access Policy Staging）和“审核文件系统”（Audit File System），并在文件/文件夹 SACL 中配置匹配的审核 ACE。审核策略、SACL 和 CAP 的 Staging 规则承担不同职责，必须分别配置。
 
+参考：[Microsoft Learn：Dynamic Access Control Overview](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/dynamic-access-control-overview)、[Deploy a Central Access Policy](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/deploy-a-central-access-policy--demonstration-steps-)、[Central Access Policy Scenario](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/scenario--central-access-policy)、[Dynamic Access Control Objects in Active Directory](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/dacx/dynamic-access-control-containers-in-active-directory)。
+
 ##### Kerberos 策略
 
 如果要在 Windows Server 2012 文件服务器上使用动态访问控制（Dynamic Access Control，DAC），必须先确认域控制器版本、域功能级别和 KDC 策略配置。编辑默认域控制器策略（Default Domain Controllers Policy）或另一个一致应用于相关 DC 的 GPO，进入 *Computer Configuration\Policies\Administrative Templates\System\KDC*，配置“KDC 支持声明、复合身份验证和 Kerberos 强化”（KDC support for claims, compound authentication, and Kerberos armoring）。该策略的 `Supported` 选项允许域声明支持，但仍需有足够数量的 Windows Server 2012 或更高版本 DC 处理使用声明的客户端；只有当所有 DC 都运行受支持版本，并且域功能级别至少为 Windows Server 2012 时，才应选择 `Always provide claims`。同一域中的 DC 必须采用一致的策略设置，否则客户端可能因联系到不同版本或不同配置的 DC 而出现间歇性身份验证问题。参见 [Microsoft：Dynamic Access Control Overview](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/dynamic-access-control-overview)。
