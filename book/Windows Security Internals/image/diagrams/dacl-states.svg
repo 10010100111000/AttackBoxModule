@@ -62,5 +62,5 @@
 <rect x="28" y="378" width="1144" height="82" rx="12" fill="#fff7e8" stroke="#b98732" stroke-width="1.7"/>
 <text x="52" y="410" class="t">创建对象时的注意事项</text>
 <text x="52" y="438" class="s">未在创建请求中提供安全描述符或 DACL，可能触发默认 DACL、父对象继承或对象类型特定的分配规则；不要把“未提供”直接等同于“显式设置 NULL DACL”。</text>
-<text x="600" y="486" text-anchor="middle" class="s">本图只比较 DACL 的自主访问控制效果；强制完整性、特权和对象类型特定检查仍可能影响最终访问结果。</text>
+<text x="600" y="486" text-anchor="middle" class="s">本图只比较 DACL 的自主访问控制效果；空 DACL 下，所有者的隐含 READ_CONTROL / WRITE_DAC 仍可能适用（除非有适用的 OWNER RIGHTS ACE），强制完整性、特权和对象类型特定检查也可能影响最终结果。</text>
 </svg>
