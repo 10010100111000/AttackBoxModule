@@ -1025,6 +1025,10 @@ C:\Users\user\AppData\Local\VirtualStore\Windows\hello.txt
 
 在此清单中，我们首先尝试创建一个可写文件*C:\Windows\hello.txt*❶。此操作因拒绝访问异常而失败。接着，我们获取当前主令牌并将VirtualizationEnabled属性设置为True❷。当我们重复文件创建操作时，现在成功了❸。如果我们查询文件的位置，会发现它位于用户目录下的虚拟存储中❹。只有普通的、无特权的令牌才能启用虚拟化；系统服务和管理员令牌的虚拟化是禁用的。你可以通过查询Token对象上的VirtualizationAllowed属性来了解是否允许虚拟化。
 
+需要注意，UAC 虚拟化主要用于兼容旧版应用程序，并不是给普通用户真正授予系统目录或 HKLM 注册表项的写入权限。它通常只适用于未声明 `requestedExecutionLevel` 的 32 位交互式旧版应用，并且要求进程未提升；64 位应用、服务以及已经请求执行级别的应用不会按这种方式获得虚拟化。写入操作会被重定向到当前用户的 `VirtualStore` 或对应的每用户注册表虚拟位置，因此其他用户和真正访问系统位置的进程不会把这些重定向数据当作系统范围配置。开发新应用时应正确声明执行级别并使用适当的每用户数据目录，不应依赖虚拟化作为安全边界。
+
+扩展阅读：[UAC Architecture](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/architecture)、[UAC Settings and Configuration](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/settings-and-configuration)。
+
 ### 安全属性
 
 令牌安全属性（Token Security Attribute）以名称和值集合的形式保存可用于安全决策的附加信息。Windows 可以在令牌中表示本地安全属性、用户声明（User Claim）和设备声明（Device Claim）。每个属性具有明确的值类型，可以包含一个或多个相同类型的值。表 4-5 列出了本书所讨论的类型。
