@@ -334,6 +334,8 @@ def main():
     tunnel = None
     try:
         admin = register_and_upload()
+        if CHALLENGE_MODE == "web_idor":
+            return
 
         web_flag = command_injection_exfil(
             admin,
