@@ -25,7 +25,7 @@ for stage, challenge_path in challenge_paths.items():
     challenge = challenge_path.read_text(encoding="utf-8")
     if "http://<靶机IP>:8080/" not in challenge:
         raise SystemExit(f"{stage}: public HTTP entry is missing")
-    if not re.search(r"(?m)^hint:\\s*\\|", challenge):
+    if not re.search(r"(?m)^hint:\s*\|", challenge):
         raise SystemExit(f"{stage}: Flag Hint is missing")
     if stage in {"user", "root"} and "fresh target" not in challenge.lower():
         raise SystemExit(f"{stage}: Challenge must explicitly start from a fresh target")
