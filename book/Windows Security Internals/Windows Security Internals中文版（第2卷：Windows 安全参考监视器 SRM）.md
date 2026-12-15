@@ -4436,7 +4436,7 @@ Windows Vista引入了*受保护进程*，这些进程即使是管理员也无�
 function Test-ProcessTrustLevel {
     param($Context)
 
-  ❶ $trust_level = Get-NtTokenSid $Token -TrustLevel
+  ❶ $trust_level = Get-NtTokenSid $Context.Token -TrustLevel
     if ($null -eq $trust_level) {
         $trust_level = Get-NtSid -TrustType None -TrustLevel None
     }
@@ -4537,7 +4537,7 @@ function Test-AccessFilter {
         if (!$ace.IsAccessFilterAce -or $ace.IsInheritOnly) {
             continue
         }
-      ❶ if (!(Test-NtAceCondition $ace -Token $token)) {
+      ❶ if (!(Test-NtAceCondition $ace -Token $Context.Token)) {
           ❷ $access = $access -band $ace.Mask
         }
     }
@@ -4620,7 +4620,7 @@ function Test-MandatoryIntegrityLevel {
     } else {
       ❸ $sd_il_sid = Get-NtSid -IntegrityLevel Medium
         $access = Get-NtAccessMask -MandatoryLabelPolicy NoWriteUp
--GenericMapping $GenericMapping
+-GenericMapping $mapping
     }
 
   ❹ if (Test-NtTokenPrivilege -Token $token SeRelabelPrivilege) {
@@ -4643,7 +4643,7 @@ function Test-MandatoryIntegrityLevel {
 
 接下来，我们需要从强制标签ACE中捕获安全描述符的完整性级别和强制策略。如果ACE存在，我们提取这些值，并使用`Get-NtAccessMask`将策略映射到最大访问掩码❷。如果ACE不存在，算法默认使用Medium完整性级别和NoWriteUp策略❸。
 
-如果令牌具有`SeRelabelPrivilege`特权，我们将WriteOwner访问权限添加回最大访问权限，即使策略将其移除❹。这允许具有`SeRelabelPrivilege`特权的调用方更改安全描述符的强制完整性标签ACE。
+如果令牌具有 `SeRelabelPrivilege`，示例会将 `WriteOwner` 加入 MIC 检查允许的访问掩码❹。这反映了 MIC 规范中的特殊处理：该特权用于允许调用者请求修改对象的强制完整性标签。它并不表示调用者可以不受限制地修改对象所有者，也不意味着 `SeRelabelPrivilege` 可以替代修改安全描述符所需的其他检查。
 
 然后，我们查询令牌的完整性级别SID，并将其与安全描述符的SID进行比较❺。如果令牌的SID支配安全描述符的SID，则检查通过并允许所有访问。否则，计算出的策略访问掩码必须授予所请求的剩余访问掩码的全部。请注意，我们在此处不像在进程信任级别和访问过滤器检查中那样特殊处理`AccessSystemSecurity`。如果策略包含NoWriteUp（所有资源类型的默认设置），我们会将其移除。
 
@@ -4707,7 +4707,7 @@ Function Result-TokenAccess {
 
 ##### 特权检查
 
-特权检查用于确定 Token 对象是否启用了三种特定特权。对于每种特权，如果它已启用，系统就会授予相应的访问权限，并从剩余访问掩码中移除对应的位。代码清单 7-13 展示了具体实现。
+特权检查用于确定 Token 对象是否启用了三种特定特权。对于每种特权，如果它已启用，系统就会授予相应的访问权限，并从剩余访问掩码中移除对应的位。代码清单 7-13 展示了具体实现。 需要注意，以下是本书用于讲解访问掩码变化的教学实现；Microsoft 的访问检查规范将 `SeSecurityPrivilege` 和 `SeTakeOwnershipPrivilege` 放在令牌特权处理阶段，而 `SeRelabelPrivilege` 对 `WRITE_OWNER` 的特殊影响体现在 Mandatory Integrity Check 的允许访问掩码中。
 
 ~~~
 function Resolve-TokenPrivilegeAccess {
@@ -4742,9 +4742,11 @@ function Resolve-TokenPrivilegeAccess {
 
 首先，检查调用者是否请求了 `AccessSystemSecurity`。如果请求了该权限，并且令牌启用了 `SeSecurityPrivilege`，就从剩余访问掩码中移除 `AccessSystemSecurity`❶。同时，将使用过的特权记录到上下文中，以便最终返回给调用者。
 
-接下来，分别检查 `SeTakeOwnershipPrivilege`❷ 和 `SeRelabelPrivilege`❸。如果相应特权已启用，就从剩余访问掩码中移除 `WriteOwner`。最后，将更新后的访问掩码写回 `RemainingAccess`❹。
+接下来，检查 `SeTakeOwnershipPrivilege`❷。若该特权已启用，就从剩余访问掩码中移除 `WriteOwner`。代码还单独检查 `SeRelabelPrivilege`❸，并在启用时以同样方式处理 `WriteOwner`，最后将更新后的访问掩码写回 `RemainingAccess`❹。
 
-从内核实现角度看，将 `WriteOwner` 访问权限与 `SeTakeOwnershipPrivilege` 和 `SeRelabelPrivilege` 关联是有道理的，因为修改所有者 SID 或完整性级别需要 `WriteOwner` 权限。不过，这种实现也意味着，只拥有 `SeRelabelPrivilege` 的令牌可能取得资源所有权，这未必总是预期行为。幸运的是，默认情况下，即使管理员也不会获得 `SeRelabelPrivilege`，因此这一问题的影响相对有限。
+这里需要把两种特权的语义区分开：`SeTakeOwnershipPrivilege` 是访问检查阶段直接用于满足 `WRITE_OWNER` 请求的特权；`SeRelabelPrivilege` 则是修改对象强制完整性标签所需的特权。Microsoft 的 Mandatory Integrity Check 伪代码将 `SeRelabelPrivilege` 纳入 MIC 的允许访问掩码，并在该掩码中加入 `WRITE_OWNER`。本书的示例把这项效果放进令牌特权辅助函数中，便于统一演示剩余访问掩码如何变化；这属于教学模型的组织方式，不应理解为 `SeRelabelPrivilege` 与 `SeTakeOwnershipPrivilege` 是同一种所有权特权。
+
+因此，即使访问检查结果中记录了 `SeRelabelPrivilege` 并返回 `WRITE_OWNER`，也不能据此说调用者取得了对象所有权。该权限在此处用于满足修改完整性标签所需的访问检查条件；真正执行标签变更时，仍必须调用相应安全描述符 API，并满足 `SeRelabelPrivilege` 的要求。
 
 下面通过真实访问检查验证这一函数。请以管理员身份运行代码清单 7-14。
 
