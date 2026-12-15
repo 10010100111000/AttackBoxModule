@@ -82,7 +82,7 @@
 - [x] `intense` — 已对照公开 HTB Intense 分析（IppSec https://www.youtube.com/watch?v=nBg6zUalb7c；zweilosec https://github.com/zweilosec/htb-writeups/blob/master/linux-machines/hard/intense-write-up.md；m4dh4tter https://moisestapia.github.io/htb-writeup-intense/）及本地实现核对。单容器 Python 3.12/Flask 3.1.1/Gunicorn 23/SQLite，监听 0.0.0.0:8080，IP 入口无需 hosts；Web 进程以 web 用户运行，健康检查查询真实 SQLite。真实利用链为公开 src.zip → guest 正常登录/消息提交 → SQLite INSERT 注入及原生 TOOBIG 条件错误提取 admin secret → SHA-256 secret-prefix MAC 长度扩展 → 重复 session key 覆盖为 admin → 管理员日志路径穿越读取 `/home/analyst/user.txt`。Challenge 已补 Web Security 分类、SQLi/SQLite/Session Forgery/Path Traversal 标签、HTTP IP:8080 入口和按源码、SQLite 错误、Cookie 签名、重复键及日志文件名逐层观察的 Hint。README 明确原机后续 SNMP/SSH/native binary 不在 Web-only 范围，只有一枚 Web Flag。当前分支 #28（Run 49459479052）完整通过：Manifest/seed/Challenge 答案同步、Python 编译、所有支持密钥长度的 SHA-256 长度扩展单元验证、真实 Docker 构建、独立玩家正常社区消息流程、SQLite 条件错误逐字符恢复管理员 Secret、长度扩展伪造管理员会话、真实日志路径穿越取得精确随机 Web Flag。全程无 target mount、Docker socket 或 docker exec。镜像 26,512,734 bytes，运行内存 31.17 MiB/256 MiB、3 PIDs。
 - [x] `ledger` — 已对照 MIT 上游 Invoice Management System、Flask/Jinja/SQLAlchemy 真实业务路径和三个明确的 TTP 授权缺陷：跨卖家发票读取、发票创建时外部产品 ID、卖家目录缺少 admin role 检查。三道 Challenge 是累积式设计：Invoice Archive 提交 Flag1；Stock Transfer 从全新卖家账户重做并提交 Flag1+Flag2；Office Directory 从第三个全新卖家账户重做三阶段并提交全部三枚 Flag。Quiz Hint 分别指向发票归属、商品选择/归属、卖家与管理员目录职责，和实际实现/母稿 Writeup 一致；没有额外无关知识题。E2E #49258532542 使用三个独立新卖家账户分别验证三个阶段、真实 HTTP Flag 读取、正常发票/PDF 流程和 admin edit 权限负向控制，当前分支通过。
 - [x] `nibbles` — 已对照 0xdf https://0xdf.gitlab.io/2018/06/30/htb-nibbles.html、cornfield https://cornfield.sh/htb-nibbles/、CVE-2015-6967 与 Nibbleblog 上游 commit `6fe138276e82ed604bb35a960327a4ac0b485097` 核对。真实 Nibbleblog 4.0.3 / My Image 插件，Apache/PHP 监听 80，SSH 22；首页 IP 可直接访问，发现 CMS 后将 `nibbles.trytopwn.test` 映射至同一 IP，以匹配 CMS canonical URL/Feed/Sitemap。原始上传控制器、PHP 执行、XML 用户数据、原生 sudoers 和用户可写 monitor.sh 均保留；OS/PHP 运行环境差异在 README 中披露。三份 Challenge 的分类、标签、Quiz/Hint、Flag 映射和独立入口均已核对。审查分支 #37（Run 49459975712）完整通过三个独立干净实例：综合题 Web→User→Root、My Image Upload Web foothold→User Flag、Sudo Monitor 从公开入口重走前置链→Root Flag；每次均验证精确版本 Flag。镜像 26,166,229 bytes；各实例运行约 15.45–15.59 MiB/160 MiB、7 PIDs。
-- [ ] `nocturnal` — `labs/nocturnal/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [~] `nocturnal` — 已对照 01xJB https://01xjb.github.io/writeups/hackthebox/linux/easy/nocturnal/、HTB 官方机器页及 ISPConfig CVE-2023-46818 资料核对。Ubuntu 20.04 / Nginx 1.18 / PHP-FPM 7.4 / SQLite / OpenSSH；公网 HTTP 80，Nginx default_server 接受 IP 访问，无需 hosts；ISPConfig 3.2.10p1 仅监听 loopback 8080，必须经 SSH 隧道。真实利用链保留 IDOR/用户名 oracle→ODT 凭据→备份密码字段 newline/tab 命令注入→www-data 读取 .env/SQLite→MD5 恢复 Tobias→SSH→ISPConfig 语言编辑 CVE-2023-46818 Root。四份 Challenge 原文存在“接续上一题”前置依赖，已改为分别从公开 IP:80 重新完成所需路径，并补齐分类、标签、Hint 和 Flag-only 目标。旧 E2E 仅单实例综合链；已重构为四种模式和四个独立干净实例，另为桌面浏览器验收使用单独实例。当前分支新工作流未成功生成可用 Job（Actions run #157–#160 无可取 Jobs），需先排查 workflow 触发/解析，再完成四实例真实验收；历史 #46938711430 仅证明旧单实例链，不冒充本轮验收。
 - [ ] `nodeblog` — `labs/nodeblog/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `oouch` — `labs/oouch/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `openadmin` — `labs/openadmin/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -370,13 +370,13 @@
 ### nibbles-sudo-monitor
 - [x] `challenges/nibbles-sudo-monitor/sudo-monitor.md` — Root 专项从全新公开入口重做 CMS→nibbler→personal.zip→sudo monitor 链，只提交 Root Flag；Quiz/Hint 对应真实归档、sudo 授权路径及脚本写权限。独立入口与 CMS 规范域名说明已补齐；#37 全新实例完整取得精确 Root Flag。
 ### nocturnal-backup
-- [ ] `challenges/nocturnal-backup/Nocturnal Backup.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/nocturnal-backup/Nocturnal Backup.md` — 已改为从 HTTP IP:80 独立重走 IDOR→Amanda 管理登录→源码审阅→备份 newline/tab 命令注入，只提交 www-data Web Flag；已补分类、标签、入口和 Hint。独立 E2E 模式已实现，当前分支验收未运行。
 ### nocturnal-file-access
-- [ ] `challenges/nocturnal-file-access/Nocturnal File Access.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/nocturnal-file-access/Nocturnal File Access.md` — 已改为从 HTTP IP:80 注册/上传后独立检查 view.php 用户名 oracle 与 Amanda ODT IDOR，只提交 Web IDOR Flag；已补分类、标签、入口和 Hint。独立 E2E 模式已实现，当前分支验收未运行。
 ### nocturnal-ispconfig
-- [ ] `challenges/nocturnal-ispconfig/Nocturnal ISPConfig.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/nocturnal-ispconfig/Nocturnal ISPConfig.md` — 已改为从 HTTP IP:80 独立重走 IDOR→备份命令注入→SQLite/SSH，再通过隧道访问 loopback ISPConfig 并利用 CVE-2023-46818，只提交 Root Flag；已补分类、标签、入口和 Hint。独立 E2E 模式已实现，当前分支验收未运行。
 ### nocturnal-ssh
-- [ ] `challenges/nocturnal-ssh/Nocturnal SSH.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/nocturnal-ssh/Nocturnal SSH.md` — 已改为从 HTTP IP:80 独立重走 Web 前置链，读取 .env/SQLite、恢复 MD5 凭据并 SSH 登录 Tobias，只提交 User Flag；已补分类、标签、入口和 Hint。独立 E2E 模式已实现，当前分支验收未运行。
 ### nodeblog-complete
 - [ ] `challenges/nodeblog-complete/Ghost Session.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### nodeblog-nosql
