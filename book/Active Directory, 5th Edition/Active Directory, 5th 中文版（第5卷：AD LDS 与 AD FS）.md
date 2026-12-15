@@ -731,10 +731,7 @@ deleteoldrdn: 1
 
 下面的示例在前面创建的 Groups 容器中建立四个组。将内容保存为 `create_groups.ldf`：
 
-
-
-
-```
+```ldif
 dn: cn=group1,cn=groups,cn=AddressBook
 changetype: add
 objectClass: group
@@ -756,7 +753,7 @@ objectClass: group
 
 
 ```
-> ldifde -i -f rename_users.ldf -s <server>:<ldap_port>
+> ldifde -i -f create_groups.ldf -s <server>:<ldap_port>
 ```
 
 
@@ -900,10 +897,8 @@ changetype: delete
 
 
 ```
-#>nCName: CN=AddressBook
-dn:
-  CN=45d599d5-9bd4-41be-9604-b8209db3f866,CN=Partitions,
-  CN=Configuration,CN={92B82A0E-CEC4-4720-9035-D0CA9632C20E}
+# nCName: CN=AddressBook
+dn: CN=45d599d5-9bd4-41be-9604-b8209db3f866,CN=Partitions, CN=Configuration,CN={92B82A0E-CEC4-4720-9035-D0CA9632C20E}
 changetype: delete
 ```
 
