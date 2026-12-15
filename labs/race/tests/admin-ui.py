@@ -323,18 +323,29 @@ def main():
                 return checkbox
 
             twig_checkbox = process_twig_checkbox()
-            # Grav Admin styles this checkbox with a hidden native input and
-            # a visible associated label. Click the real label so the browser
-            # dispatches the normal input/change events without requiring the
-            # hidden input itself to pass Playwright's visibility check.
-            twig_checkbox.evaluate(
-                """el => {
-                    const label = el.labels && el.labels.length ? el.labels[0] : null;
-                    if (label) label.click();
-                    else el.click();
-                }"""
-            )
-            assert twig_checkbox.is_checked(), "Grav Admin Twig option could not be selected"
+            # Grav Admin renders the native input as a hidden control and
+            # exposes the visible "Twig" label as the user-facing switch.
+            twig_label = page.get_by_text("Twig", exact=True)
+            if twig_label.count() != 1:
+                raise AssertionError(
+                    "Expected one visible Grav Admin Twig label; found "
+                    + str(twig_label.count())
+                )
+            twig_label.click()
+            if not twig_checkbox.is_checked():
+                details = twig_checkbox.evaluate(
+                    """el => ({
+                        checked: el.checked,
+                        disabled: el.disabled,
+                        html: el.outerHTML,
+                        labels: el.labels ? Array.from(el.labels).map(x => x.outerHTML) : [],
+                        parent: el.parentElement ? el.parentElement.outerHTML : ""
+                    })"""
+                )
+                raise AssertionError(
+                    "Clicking the visible Grav Admin Twig label did not enable its checkbox: "
+                    + repr(details)
+                )
             set_editor_value(page, TWIG_CONTENT)
             save_page(page, TWIG_CONTENT)
             advanced_tab = page.locator(".form-tabs .tabs-nav a").filter(has_text="Advanced")
