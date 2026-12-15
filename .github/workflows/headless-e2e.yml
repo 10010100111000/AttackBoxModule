@@ -40,7 +40,23 @@ jobs:
       - name: Generate a CI-only versioned Flag pair and synchronize Challenge answers
         env:
           RELEASE_VERSION: 0.0.0-ci.${{ github.run_id }}
-        run: python3 scripts/generate_headless_release.py --version "$RELEASE_VERSION"
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_headless_release.py --version "$RELEASE_VERSION"
+          snapshot() {
+            sha256sum \
+              "labs/htb-headless/flags/releases/$RELEASE_VERSION.json" \
+              labs/htb-headless/flags/user.txt labs/htb-headless/flags/root.txt \
+              "challenges/headless/Headless.md" \
+              "challenges/htb-headless-report-review/Report Review.md" \
+              "challenges/htb-headless-syscheck/Syscheck.md" | sha256sum | cut -d' ' -f1
+          }
+          before="$(snapshot)"
+          python3 scripts/generate_headless_release.py --version "$RELEASE_VERSION"
+          after="$(snapshot)"
+          test "$before" = "$after"
+          echo "PASS: Headless release generation is idempotent and preserves Question content"
 
       - name: Validate Manifest, baked seeds and all Challenge mappings
         id: flags
