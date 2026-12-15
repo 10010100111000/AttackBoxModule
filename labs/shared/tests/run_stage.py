@@ -19,6 +19,8 @@ if STAGE == "web":
         if attack.WEB_PROBE in response:
             print("PASS: exact Web Flag retrieved through the public checkout route", flush=True)
             raise StopAtStage()
+        print("DEBUG: checkout response did not contain the expected Web Flag", flush=True)
+        print(response[-6000:], flush=True)
         return response
     attack.raw_cookie_request = stop_after_web_flag
 
