@@ -959,7 +959,7 @@
         "queue_order": null,
         "product_fit": null,
         "implementation_risk": null,
-        "selection_note": "Existing Lab merged into main via PR #261 (merge commit f0f0a05527bb8912e0d44674e7f2f4d999e0a984). Final independent non-root seven-Flag E2E and engineering acceptance passed in CI #48360842517; main image publication #48366101860 passed and published guardian-latest / guardian-sha-f0f0a05527bb with digest sha256:527e7c91a6efa7bffa0e983959e054136ad9393a3aa169f9226b0bd6a6569010. Audit branch is now correcting Challenge host disclosure and extending the player E2E to discover portal and Gitea virtual hosts from player-visible clues; those audit-only changes are not merged or republished.",
+        "selection_note": "Existing Lab merged into main via PR #261 (merge commit f0f0a05527bb8912e0d44674e7f2f4d999e0a984). Final independent non-root seven-Flag E2E and engineering acceptance passed in CI #48360842517; main image publication #48366101860 passed and published guardian-latest / guardian-sha-f0f0a05527bb with digest sha256:527e7c91a6efa7bffa0e983959e054136ad9393a3aa169f9226b0bd6a6569010. Audit branch now supplies only the initial landing hostname, updates the Challenge/writeup to discover the portal from its link and Gitea from the chat clue plus HTTP Host enumeration, and updates the full-chain test to discover those hosts. Remaining audit gap: the player E2E still hardcodes the admin/Jamil chat IDs (1 and 2) rather than deriving them from the visible contact links; a new audit-branch full-chain CI run is also pending. These audit-only changes are not merged or republished.",
         "tags": [
           "ubuntu",
           "subdomain",
