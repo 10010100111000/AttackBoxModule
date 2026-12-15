@@ -5,6 +5,7 @@ on:
     paths:
       - "labs/gavel/**"
       - "catalog/web-curriculum.json"
+      - "catalog/machine-research.json"
       - "docs/LAB_SKILL_COVERAGE.md"
       - "challenges/gavel-pdo/**"
       - "challenges/gavel-runkit/**"
@@ -19,6 +20,7 @@ on:
     paths:
       - "labs/gavel/**"
       - "catalog/web-curriculum.json"
+      - "catalog/machine-research.json"
       - "docs/LAB_SKILL_COVERAGE.md"
       - "challenges/gavel-pdo/**"
       - "challenges/gavel-runkit/**"
