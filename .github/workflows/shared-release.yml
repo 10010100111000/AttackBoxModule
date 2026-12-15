@@ -2,7 +2,7 @@ name: Shared versioned baked-Flag release
 
 on:
   push:
-    branches: [lab/htb-shared]
+    branches: [lab/htb-shared, audit/main-labs-challenge-quality-20261214]
     paths:
       - "scripts/generate_shared_release.py"
       - "scripts/generate_lab_skill_coverage.py"
@@ -72,8 +72,8 @@ jobs:
           checks = {
               "challenges/shared/Shared.md": [flags["web"], flags["user"], flags["root"]],
               "challenges/shared-cookie/Checkout Cookie Injection.md": [flags["web"]],
-              "challenges/shared-ipython/IPython Scheduled Startup.md": [flags["web"], flags["user"]],
-              "challenges/shared-redis/Redis Lua Sandbox Escape.md": [flags["web"], flags["user"], flags["root"]],
+              "challenges/shared-ipython/IPython Scheduled Startup.md": [flags["user"]],
+              "challenges/shared-redis/Redis Lua Sandbox Escape.md": [flags["root"]],
           }
           for filename, expected in checks.items():
               content = (root / filename).read_text()
@@ -85,50 +85,54 @@ jobs:
       - name: Build one target image
         run: docker build --pull -t ttp-shared-release -f labs/shared/Dockerfile labs/shared
 
-      - name: Start target on internal-only network
-        run: |
-          set -euo pipefail
-          docker network create --internal shared-release-net
-          docker run -d --name shared-release-target \
-            --network shared-release-net \
-            --network-alias shared.trytopwn.test \
-            --network-alias checkout.shared.trytopwn.test \
-            ttp-shared-release
-
-      - name: Wait for health
-        run: |
-          set -euo pipefail
-          for _attempt in $(seq 1 90); do
-            state="$(docker inspect --format '{{.State.Health.Status}}' shared-release-target 2>/dev/null || true)"
-            if [ "$state" = healthy ]; then exit 0; fi
-            if [ "$state" = unhealthy ]; then docker logs shared-release-target; exit 1; fi
-            sleep 2
-          done
-          docker logs shared-release-target
-          exit 1
-
+      - name: Create internal-only network for independent Challenge targets
+        run: docker network create --internal shared-release-net
       - name: Build independent non-root attacker
         run: docker build -t ttp-shared-release-attacker -f labs/shared/tests/Dockerfile.attacker labs/shared/tests
 
-      - name: Verify normal business and all three versioned Flag stages
+      - name: Verify each Challenge from a fresh target and public entry point
         env:
           REDIS_PASSWORD: "F2WHqJUz2WEz=Gqq"
           JAMES_PASSWORD: "Soleil101"
           JAMES_HASH: "fc895d4eddc2fc12f995e18c865cf273"
         run: |
           set -euo pipefail
-          web_flag="$(tr -d '\r\n' < labs/shared/flags/web.txt)"
-          user_flag="$(tr -d '\r\n' < labs/shared/flags/user.txt)"
-          root_flag="$(tr -d '\r\n' < labs/shared/flags/root.txt)"
-          docker run --rm --network shared-release-net --name shared-release-attacker \
-            -e EXPECTED_WEB_PROBE="$web_flag" \
-            -e EXPECTED_USER_PROBE="$user_flag" \
-            -e EXPECTED_ROOT_PROBE="$root_flag" \
-            -e REDIS_PASSWORD="$REDIS_PASSWORD" \
-            -e JAMES_PASSWORD="$JAMES_PASSWORD" \
-            -e JAMES_HASH="$JAMES_HASH" \
-            ttp-shared-release-attacker
-
+          web_flag="$(tr -d '\\r\\n' < labs/shared/flags/web.txt)"
+          user_flag="$(tr -d '\\r\\n' < labs/shared/flags/user.txt)"
+          root_flag="$(tr -d '\\r\\n' < labs/shared/flags/root.txt)"
+          start_target() {
+            docker run -d --name shared-release-target \\
+              --network shared-release-net \\
+              --network-alias shared.trytopwn.test \\
+              --network-alias checkout.shared.trytopwn.test \\
+              ttp-shared-release >/dev/null
+            for _attempt in $(seq 1 90); do
+              state="$(docker inspect --format '{{.State.Health.Status}}' shared-release-target 2>/dev/null || true)"
+              if [ "$state" = healthy ]; then return 0; fi
+              if [ "$state" = unhealthy ]; then docker logs shared-release-target; return 1; fi
+              sleep 2
+            done
+            docker logs shared-release-target
+            return 1
+          }
+          run_stage() {
+            mode="$1"
+            if [ "$mode" != web ]; then docker rm -f shared-release-target >/dev/null; fi
+            start_target
+            echo "RUN independent Shared Challenge: $mode"
+            docker run --rm --network shared-release-net --name shared-release-attacker \\
+              -e SHARED_STAGE="$mode" \\
+              -e EXPECTED_WEB_PROBE="$web_flag" \\
+              -e EXPECTED_USER_PROBE="$user_flag" \\
+              -e EXPECTED_ROOT_PROBE="$root_flag" \\
+              -e REDIS_PASSWORD="$REDIS_PASSWORD" \\
+              -e JAMES_PASSWORD="$JAMES_PASSWORD" \\
+              -e JAMES_HASH="$JAMES_HASH" \\
+              ttp-shared-release-attacker
+          }
+          run_stage web
+          run_stage user
+          run_stage root
       - name: Measure image and runtime resources
         if: always()
         run: |
