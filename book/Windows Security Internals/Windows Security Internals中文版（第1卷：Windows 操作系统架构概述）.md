@@ -915,19 +915,25 @@ Windows NT 内核执行体（NTOS Executive，以下简称内核执行体）是�
 
 ### SRM
 
-在本书讨论的组件中，安全参考监视器（SRM）占有重要位置。它实现了 Windows 的访问控制机制，用于判断安全主体能否访问文件及其他受保护资源。图 2-2 展示了 SRM 及其相关系统组件。
+在本书讨论的组件中，安全参考监视器（Security Reference Monitor，SRM）占有重要位置。它参与 Windows 的访问控制与安全审计机制，用于判断安全主体能否访问文件及其他受保护资源。图 2-2 展示了 SRM 及其相关系统组件。
 
 ![img](./image/01.%20PART%20I%20AN%20OVERVIEW%20OF%20THE%20WINDOWS%20OPERATING%20SYSTEM/Figure2-2.webp)
 
-图2-2：SRM的组件
+图 2-2：SRM 的相关组件
 
-进程创建时会关联一个*访问令牌*（Access Token），其中记录了进程所使用的安全身份及相关属性。访问资源时，SRM 会执行*访问检查*（Access Check）：读取资源的*安全描述符*（Security Descriptor），结合请求所使用的访问令牌判断是否授予所请求的权限。
+Windows 的对象访问控制可以先从三个输入理解：**请求主体的有效访问令牌、请求的访问权限，以及目标对象的安全描述符**。进程通常具有主令牌（Primary Token）；如果线程正在模拟其他安全主体，访问检查则会使用该线程适用的模拟令牌（Impersonation Token），而不是简单地始终使用进程主令牌。令牌中包含用户 SID、组 SID 及其他安全属性；访问请求通过访问掩码（Access Mask）表达希望执行的操作；对象的安全描述符（Security Descriptor）则保存所有者、自由访问控制列表（DACL）和系统访问控制列表（SACL）等信息。
 
-SRM 还参与资源访问的安全审计。当访问请求符合已配置的审核策略和资源 SACL 规则时，系统会生成相应的安全事件。管理员可以通过审核策略和 SACL 控制需要记录的访问行为，并利用事件记录检查访问情况及排查权限配置问题。
+![Windows 对象访问检查的三个核心输入](./image/diagrams/access-check-overview.svg)
 
-SRM期望用户和组以称为*安全标识符(Security Identifier, SID)* 的二进制结构来表示。然而，对于用户来说，传递原始二进制SID并不方便，他们通常通过有意义的名称来引用用户和组（例如，用户*bob*或*Users*组）。这些名称需要在SRM使用之前转换为SID。名称与SID的转换任务由*本地安全机构(Local Security Authority, LSA)子系统（LSASS）* 处理，它运行在一个独立于任何已登录用户的特权进程中。
+*补充示意图：访问检查将请求线程的有效安全上下文、请求的访问掩码和对象安全描述符结合起来。图中省略了部分细节；实际判断还可能涉及通用权限映射、特权、受限 SID、强制完整性策略及对象类型特定规则。*
 
-将每个可能的SID表示为名称是不可行的，因此微软定义了*安全描述符定义语言（SDDL）* 格式，将SID表示为字符串。SDDL可以表示资源的整个安全描述符，但目前我们仅用它来表示SID。在代码清单 2-1中，我们使用PowerShell通过Get-NtSid命令查找*Users*组名称；这应该会检索到该SID的SDDL字符串。
+访问检查的结果不是简单地回答“这个用户是不是管理员”，而是判断当前安全上下文是否满足这一次具体操作所要求的权限。即使两个用户属于同一个组，他们对不同对象、不同操作的访问结果也可能不同。访问检查成功后，系统会返回带有已授予访问权限（Granted Access）的句柄；后续通过该句柄执行操作时，还必须满足句柄上已经授予的访问权限。
+
+SRM 还参与资源访问的安全审计。DACL 用于决定是否授予访问，SACL 则定义哪些访问尝试需要记录审核事件；SACL 本身不授予访问权限。只有在系统审核策略启用、且访问请求匹配相应审核规则时，系统才会生成相应的安全事件。管理员可以利用这些事件检查访问行为并排查权限配置问题。
+
+Windows 在访问控制中使用*安全标识符*（Security Identifier，SID）表示用户、组和其他安全主体。SID 在系统中以二进制结构保存，访问检查比较的是 SID，而不是账户名称。用户和管理员通常使用 `CONTOSO\\Alice` 或 `BUILTIN\\Users` 这样的名称；当应用程序需要将名称转换为 SID，或反向查询 SID 对应的名称时，会使用 Windows 账户查找接口及 LSA、SAM 或域目录等相关服务。LSASS 承载本地安全机构（Local Security Authority，LSA）的相关功能，但不能简单理解为 SRM 每次访问资源时都会根据名称重新查找账户。
+
+SID 也可以使用标准字符串形式表示，例如 `S-1-5-32-545`。这是一种便于显示和阅读的 SID 字符串表示法。安全描述符定义语言（Security Descriptor Definition Language，SDDL）则是更完整的安全描述符文本格式；它会在所有者、主组和 ACE 的主体字段中使用 SID 字符串。因此，代码清单 2-1 输出的 `S-1-5-32-545` 是 SID 的字符串表示，不应称为“SDDL 格式的 SID”。在代码清单 2-1 中，我们使用 PowerShell 的 `Get-NtSid` 命令查询 `Users` 组对应的 SID。
 
 
 
@@ -944,10 +950,13 @@ BUILTIN\Users S-1-5-32-545
 
 我们将*Users*组的名称传递给Get-NtSid，它返回完全限定的名称，并附加了本地域*BUILTIN*。*BUILTIN\Users*的SID在不同Windows系统之间始终相同。输出还包含SDDL格式的SID，可以分解为以下用破折号分隔的部分：
 
-- S字符前缀。这表示后面是一个SDDL SID。
-- SID结构的十进制版本。其固定值为1。
-- 安全机构。机构5表示内置的NT机构。
-- 两个十进制相对标识符（RID）。这里的RID（32和545）表示NT机构组。
+- `S` 是 SID 字符串的固定前缀。
+- `1` 是 SID 结构的修订版本。
+- `5` 是标识符颁发机构（Identifier Authority），表示 `SECURITY_NT_AUTHORITY`（NT Authority）。
+- `32` 是第一个子授权值 `SECURITY_BUILTIN_DOMAIN_RID`，表示内置账户域（BUILTIN）。
+- `545` 是该内置域中的相对标识符（RID），对应 `BUILTIN\\Users` 组。
+
+SID 的结构包含修订版本、标识符颁发机构和一个或多个子授权值。最后一个子授权值常用于标识颁发机构范围内的具体账户或组，但不能把 SID 中的每个子授权值都笼统称为 RID。
 
 我们还可以使用Get-NtSid执行反向操作，将SDDL SID转换回名称，如代码清单 2-2所示。
 
@@ -962,7 +971,9 @@ BUILTIN\Users S-1-5-32-545
 
 *代码清单 2-2：使用Get-NtSid查找与SID关联的名称*
 
-我将在第4章至第9章中更深入地描述SRM及其功能，并在第5章讨论安全描述符时重新审视SID结构。现在，请记住SID代表用户和组，我们可以用SDDL形式的字符串来表示它们。接下来，我们将转向Windows内核执行体的另一个核心子系统——对象管理器。
+第 4 章至第 9 章将进一步讨论访问令牌、安全描述符、访问检查和安全审计；第 5 章会再次分析 SID 的二进制结构及其在安全描述符中的使用。此处先建立一个基本认识：SID 是 Windows 安全模型中标识安全主体的基础，账户名称只是便于人阅读和管理的名称，不能替代 SID 参与访问检查。接下来介绍对象管理器，以及对象句柄如何承载已经授予的访问权限。
+
+扩展阅读：[SID Components](https://learn.microsoft.com/en-us/windows/win32/secauthz/sid-components)、[SID Strings](https://learn.microsoft.com/en-us/windows/win32/secauthz/sid-strings)、[How AccessCheck Works](https://learn.microsoft.com/en-us/windows/win32/secauthz/how-dacls-control-access-to-an-object)。
 
 ### 对象管理器
 
