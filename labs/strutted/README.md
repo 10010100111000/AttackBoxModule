@@ -98,7 +98,7 @@ Measured image size: **192,968,109 bytes**. Memory after restart: **168.3 MiB**;
 
 The main publication workflow successfully built and pushed both tags. Its separate startup/health step is skipped by that workflow; the PR acceptance CI above independently passed startup, health, restart, and all target-specific stage checks.
 
-**Historical verification boundary:** the original main-branch CI #47365660283 passed the Web, SSH and tcpdump helper checks independently; it did not execute one uninterrupted player session. The audit branch now adds `full_chain_e2e.py` to reproduce the complete player path from public HTTP: genuine Struts upload → Tomcat execution → live Tomcat credential discovery → SSH `james` → User Flag → sudo tcpdump post-rotation helper → Root Flag. The same workflow then restarts the target and verifies recovery. This new full-chain and restart acceptance is pending on the current audit branch; until it passes, do not treat the historical component checks as full-chain acceptance.
+**Current audit-branch full-chain acceptance passed:** Strutted Lab Run #177 (`49675024802`) completed one uninterrupted player session from public HTTP: genuine Struts upload (CVE-2024-53677) → Tomcat execution and exact Web Flag → live Tomcat configuration credential discovery → OpenSSH `james` and exact User Flag → sudo tcpdump post-rotation helper → UID 0 and exact Root Flag. The workflow also verified Flag locations/permissions, helper identity, immutable Manifest values, and a successful container restart with healthy recovery. The Jammy runtime uses snapshot `20261214T180000Z` with the matching nginx `.25` package set. Runtime measurement: image 192,970,341 bytes; memory 181.5 MiB; 47 PIDs.
 
 ## Reproduction constraints and differences
 
