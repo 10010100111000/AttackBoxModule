@@ -3818,9 +3818,12 @@ BUILTIN\Users: (Allowed)(ContainerInherit)(QueryValue|...)
 >
 > *要查找每种受支持对象类型的路径格式，请参阅 `SE_OBJECT_TYPE` 枚举的 API 文档，该枚举用于在 `GetNamedSecurityInfo` 和 `SetNamedSecurityInfo` API 中指定资源类型。*
 
-`SetNamedSecurityInfo` API 更为复杂，因为它实现了跨层次结构（例如，跨文件目录树）的自动继承。正如我们之前讨论的，如果使用 `NtSetSecurityObject` 系统调用设置文件的安全描述符，任何新的可继承 ACE 都不会传播到现有的子对象。如果使用 `SetNamedSecurityInfo` 在文件目录上设置安全描述符，API 将枚举所有子文件和目录，并尝试更新每个子对象的安全描述符。
+`SetNamedSecurityInfo` API 的行为比 `NtSetSecurityObject` 更复杂，因为它面向命名资源，并且在适用的容器资源上实现跨层次结构的安全描述符传播。需要区分两种操作：
 
-`SetNamedSecurityInfo` API 通过查询子对象的安全描述符并调用 `RtlNewSecurityObjectEx` 将其用作创建者安全描述符，同时从父目录获取父安全描述符，从而生成新的安全描述符。`DaclAutoInherit` 和 `SaclAutoInherit` 标志始终被设置，以将创建者安全描述符中的任何显式 ACE 合并到新的安全描述符中。
+- `NtSetSecurityObject` / `SetKernelObjectSecurity`：对已经打开的对象句柄设置指定的安全描述符部分。它们不会因为父目录 DACL 中的可继承 ACE 发生变化，就自动递归更新所有现有子对象。
+- `SetNamedSecurityInfo`：通过资源名称和资源类型定位对象。对于支持层次结构继承的资源（例如文件系统目录），它可以沿子对象层次结构传播适用的继承变化，并更新子对象的安全描述符。具体传播范围和结果取决于资源提供程序、对象类型、继承标志以及受保护 DACL/SACL 等状态。
+
+在文件系统场景中，Win32 API 会结合父目录和子对象原有安全描述符，计算子对象应得到的继承结果。这个过程使用安全描述符自动继承机制，而不是简单地把父目录的 DACL 整体复制到每个子文件。子对象原有的显式 ACE 通常需要保留，并与从父级继承的 ACE 合并；受保护的 DACL/SACL 则会影响父级 ACE 是否继续传播。原书示例通过 `SetNamedSecurityInfo` 展示这种行为，后续代码清单会具体说明。
 
 PowerShell 通过 `Set-Win32SecurityDescriptor` 命令公开 `SetNamedSecurityInfo` API，如 代码清单 6-37 所示。
 
@@ -3857,9 +3860,9 @@ Everyone: (Allowed)(Inherited)(Full Access)
 
 然后，我们从目录获取安全描述符，并为匿名用户添加一个新的可继承 ACE。我们使用此安全描述符通过 `Set-Win32SecurityDescriptor` 设置父目录的 DACL ❸。再次打印文本文件的安全描述符，我们现在看到它有两个 ACE，因为匿名用户的 ACE 已被添加 ❹。如果我们使用 `Set-NtSecurityDescriptor` 设置父目录的安全描述符，则不会发生这种继承。
 
-由于 `SetNamedSecurityInfo` 始终使用自动继承，应用受保护的安全描述符控制标志（如 `DaclProtected` 或 `SaclProtected`）成为阻止 ACE 自动传播的重要方式。
+对于支持自动继承的命名资源，`SetNamedSecurityInfo` 会根据请求的 `SecurityInformation` 标志及对象层次结构处理继承。`DaclProtected` 或 `SaclProtected` 控制标志可阻止相应 ACL 接收父级继承；它们不会删除当前对象上的显式 ACE，也不代表对象不再具有 DACL 或 SACL。
 
-奇怪的是，该 API 不允许您直接在安全描述符中指定 `DaclProtected` 和 `SaclProtected` 控制标志。相反，它引入了一些额外的 `SecurityInformation` 标志来处理控制标志的设置和取消设置。要设置受保护的安全描述符控制标志，您可以使用 `ProtectedDacl` 和 `ProtectedSacl` 标志作为 `SecurityInformation`。要取消设置标志，请使用 `UnprotectedDacl` 和 `UnprotectedSacl`。代码清单 6-38 提供了设置和取消设置 DACL 受保护控制标志的示例。
+调用 `SetNamedSecurityInfo` 时，是否保护 DACL/SACL 通过 `SecurityInformation` 参数中的专用标志表达，而不是简单地把安全描述符控制位作为普通 ACL 数据传入。要设置保护状态，可以使用 `PROTECTED_DACL_SECURITY_INFORMATION` 或 `PROTECTED_SACL_SECURITY_INFORMATION`；要允许继承，则使用 `UNPROTECTED_DACL_SECURITY_INFORMATION` 或 `UNPROTECTED_SACL_SECURITY_INFORMATION`。这些标志控制相应 ACL 的继承保护状态，具体命名取决于所使用的 Win32 API 绑定。代码清单 6-38 提供了设置和取消设置 DACL 受保护控制标志的示例。
 
 
 
