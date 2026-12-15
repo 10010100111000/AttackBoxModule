@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="520" viewBox="0 0 1600 520" role="img" aria-labelledby="title desc">
+  <title id="title">AD 机密属性的双重访问检查</title>
+  <desc id="desc">LDAP 客户端读取机密属性时，AD DS 先执行普通 Read Property 检查。若通过，还要执行额外的 Control Access 检查。两项都通过才返回属性值；任意一项失败都不返回该属性值。使用加密 LDAP 会话是独立的连接保护要求。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#53697d"/></marker>
+    <style>
+      text{font-family:system-ui,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#203247}
+      .title{font-size:25px;font-weight:700}.head{font-size:18px;font-weight:700}.body{font-size:14px}.small{font-size:12px;fill:#536579}
+      .node{stroke:#aebfce;stroke-width:1.5}.line{fill:none;stroke:#53697d;stroke-width:2.2;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1598" height="518" rx="14" fill="#fff" stroke="#dce4ec"/>
+  <text x="800" y="42" text-anchor="middle" class="title">AD 机密属性：读取时需要通过两道权限检查</text>
+
+  <rect x="40" y="190" width="220" height="112" rx="10" fill="#eaf2fb" class="node"/>
+  <text x="150" y="224" text-anchor="middle" class="head">LDAP 客户端</text>
+  <text x="150" y="253" text-anchor="middle" class="body">请求读取敏感属性</text>
+  <text x="150" y="279" text-anchor="middle" class="small">例如 employeeNumber</text>
+
+  <path d="M260 246H325" class="line"/>
+  <rect x="325" y="190" width="270" height="112" rx="10" fill="#fff3df" class="node"/>
+  <text x="460" y="224" text-anchor="middle" class="head">第一道检查</text>
+  <text x="460" y="253" text-anchor="middle" class="body">Read Property</text>
+  <text x="460" y="279" text-anchor="middle" class="small">是否有权读取该属性？</text>
+
+  <path d="M595 246H660" class="line"/>
+  <rect x="660" y="190" width="270" height="112" rx="10" fill="#f1edf8" class="node"/>
+  <text x="795" y="224" text-anchor="middle" class="head">第二道检查</text>
+  <text x="795" y="253" text-anchor="middle" class="body">Control Access</text>
+  <text x="795" y="279" text-anchor="middle" class="small">是否获准读取机密属性？</text>
+
+  <path d="M930 246H995" class="line"/>
+  <rect x="995" y="190" width="250" height="112" rx="10" fill="#edf6ed" class="node"/>
+  <text x="1120" y="224" text-anchor="middle" class="head">返回属性值</text>
+  <text x="1120" y="253" text-anchor="middle" class="body">两项检查均通过</text>
+  <text x="1120" y="279" text-anchor="middle" class="small">LDAP 响应包含该属性</text>
+
+  <path d="M460 302V370H560" class="line"/>
+  <rect x="560" y="340" width="250" height="72" rx="9" fill="#fdf0ed" class="node"/>
+  <text x="685" y="370" text-anchor="middle" class="head">拒绝读取</text>
+  <text x="685" y="394" text-anchor="middle" class="small">Read Property 不满足</text>
+
+  <path d="M795 302V430H930" class="line"/>
+  <rect x="930" y="400" width="300" height="72" rx="9" fill="#fdf0ed" class="node"/>
+  <text x="1080" y="430" text-anchor="middle" class="head">拒绝读取</text>
+  <text x="1080" y="454" text-anchor="middle" class="small">Control Access 不满足</text>
+
+  <rect x="1290" y="160" width="270" height="180" rx="10" fill="#f7f9fb" stroke="#cbd6e0" stroke-width="1.4"/>
+  <text x="1425" y="194" text-anchor="middle" class="head">独立的连接要求</text>
+  <text x="1425" y="226" text-anchor="middle" class="body">LDAP 会话必须加密</text>
+  <text x="1425" y="255" text-anchor="middle" class="small">LDAPS / StartTLS / SASL 加密</text>
+  <text x="1425" y="289" text-anchor="middle" class="small">连接加密不替代权限检查</text>
+  <text x="1425" y="315" text-anchor="middle" class="small">权限允许也不能绕过加密要求</text>
+
+  <rect x="40" y="440" width="430" height="42" rx="8" fill="#fff8e9" stroke="#e4d4b2"/>
+  <text x="255" y="467" text-anchor="middle" class="small">searchFlags 的 fCONFIDENTIAL = 0x80（128）</text>
+  <text x="800" y="500" text-anchor="middle" class="small">机密属性不是加密字段；它是在 AD DS 读取授权中增加 Control Access 检查。</text>
+</svg>
