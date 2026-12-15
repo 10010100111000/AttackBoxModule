@@ -245,7 +245,14 @@
     "target_scope": "Guardian target only; seven-Flag player chain, normal business, privilege boundaries, vulnerable/patched controls, restart persistence and resource footprint passed",
     "post_merge_web_curriculum": "pending main push workflow 48366101707",
     "post_merge_writeup_consistency": "pending main push workflow 48366101770",
-    "post_merge_image_build": "pending main push workflow 48366101860"
+    "post_merge_image_build": "pending main push workflow 48366101860",
+    "main_image_publication": "passed_main_push_ci_48366101860",
+    "main_image_digest": "sha256:527e7c91a6efa7bffa0e983959e054136ad9393a3aa169f9226b0bd6a6569010",
+    "main_image_tags": [
+      "ghcr.io/10010100111000/attackbox-labs:guardian-latest",
+      "ghcr.io/10010100111000/attackbox-labs:guardian-sha-f0f0a05527bb"
+    ],
+    "main_merge_commit": "f0f0a05527bb8912e0d44674e7f2f4d999e0a984"
   },
   "deployment_domain": {
     "environment": "GUARDIAN_DOMAIN",
@@ -262,7 +269,13 @@
     "resolution": "container loopback for target-internal requests; Docker network aliases in CI; platform private DNS or AttackBox hosts-file mapping for external browser/client access",
     "public_dns_records": false,
     "production_value": "trytopwn.test (reserved fake internal domain; no registration or public DNS)",
-    "dns_scope": "Docker private network aliases and target local hosts entries; no public DNS required"
+    "dns_scope": "Docker private network aliases and target local hosts entries; no public DNS required",
+    "player_discovery": {
+      "initial_hostname": "guardian.trytopwn.test",
+      "portal_discovery": "Student Portal link on the public landing page",
+      "gitea_discovery": "Gitea credential clue in private chat followed by HTTP Host enumeration",
+      "preconfigure_all_hosts": false
+    }
   },
   "source_reconstruction": {
     "summary": "The university portal, its attack paths and service composition are reconstructed as a standalone TryToPwn training environment.",
