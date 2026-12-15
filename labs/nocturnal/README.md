@@ -20,7 +20,7 @@ The previous public PHP site exposed only bare, unstyled form pages, and uploadi
 
 ## Challenges and Flags
 
-One target image with four cumulative Challenges and four distinct versioned Flags:
+One target image with four independent Challenges and four distinct versioned Flags. Each Challenge starts from the public service on a clean target and repeats any required earlier stages, submitting only its own Flag:
 
 - Web 01 — IDOR and username enumeration; Flag is in Amanda's leaked ODT document.
 - Web 02 — backup command injection; Flag is readable as www-data.
@@ -69,6 +69,6 @@ Screenshots are retained as the `nocturnal-desktop-browser-evidence` CI artifact
 - Four Flag seeds matched the release manifest and all four Challenge answer fields.
 - Target image 160,080,135 bytes; disposable attacker image 46,031,534 bytes. At acceptance, the target used 109.1 MiB RAM and 46 PIDs.
 
-The target and UID 65534 attacker run in separate containers on an internal-only Docker network. The learner-path test does not mount the target filesystem, receive a Docker socket, retrieve Flags through docker exec, or use an artificial root helper. The actual ISPConfig program is served on loopback by a root-owned PHP CLI web process, which makes this intentionally vulnerable single-target reconstruction's Root execution path functional.
+The target and UID 65534 attacker run in separate containers on an internal-only Docker network. The learner-path tests run each of the four Challenges against its own fresh target instance. They do not mount the target filesystem, receive a Docker socket, retrieve Flags through docker exec, or use an artificial root helper. The actual ISPConfig program is served on loopback by a root-owned PHP CLI web process, which makes this intentionally vulnerable single-target reconstruction's Root execution path functional.
 
 See source-lock.json for original-machine source evidence, reproduction-specific choices and acceptance scope.
