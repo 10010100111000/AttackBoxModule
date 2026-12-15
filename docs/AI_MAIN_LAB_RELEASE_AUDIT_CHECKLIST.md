@@ -85,7 +85,7 @@
 - [~] `nocturnal` — 已对照 01xJB https://01xjb.github.io/writeups/hackthebox/linux/easy/nocturnal/、HTB 官方机器页及 ISPConfig CVE-2023-46818 资料核对。Ubuntu 20.04 / Nginx 1.18 / PHP-FPM 7.4 / SQLite / OpenSSH；公网 HTTP 80，Nginx default_server 接受 IP 访问，无需 hosts；ISPConfig 3.2.10p1 仅监听 loopback 8080，必须经 SSH 隧道。真实利用链保留 IDOR/用户名 oracle→ODT 凭据→备份密码字段 newline/tab 命令注入→www-data 读取 .env/SQLite→MD5 恢复 Tobias→SSH→ISPConfig 语言编辑 CVE-2023-46818 Root。四份 Challenge 原文存在“接续上一题”前置依赖，已改为分别从公开 IP:80 重新完成所需路径，并补齐分类、标签、Hint 和 Flag-only 目标。旧 E2E 仅单实例综合链；已重构为四种模式和四个独立干净实例，另为桌面浏览器验收使用单独实例。当前分支已将专用工作流改为四个独立干净实例，并保留 `workflow_dispatch`。但默认分支 `.github/workflows/nocturnal-e2e.yml` 的 push 分支白名单不包含本审查分支；本轮又明确不允许修改 main 或创建 PR，因此当前无法通过 push 触发这份分支版本的工作流，GitHub Actions 也没有提供可用的手动 dispatch connector。需要在 GitHub Actions 页面选择本审查分支手动运行 `Nocturnal independent Challenge E2E`，再确认四条独立链和桌面 Chromium 结果。历史 #46938711430 仅证明旧单实例链，不冒充本轮验收。
 - [~] `nodeblog` — 已对照 HTB NodeBlog、0xdf、7Rocky、Haxez 与 node-serialize 安全公告核对。Node 20/Express 4.21.2/Mongoose 8.9.5/真实 MongoDB 8.0.40/libxmljs2 0.37.0/node-serialize 0.0.4；HTTP 5000，无需 hosts。三段真实链为 MongoDB `$ne` NoSQLi→私密文章 Flag01、libxml2 `noent:true` XXE→本地文件 Flag02、上游 node-serialize IIFE 在签名验证前执行→nodeblog 用户 Flag03。正常博客创建/编辑/删除、登录/登出和 XML 导入流程已由原有独立 HTTP acceptance 覆盖。发现并修正三道 Challenge 缺少 Hint 的问题，Hint 同步写入 release generator；将 E2E 拆为 `nosql`、`xxe`、`complete` 三种模式，每种启动全新 MongoDB/应用实例。修正 Writeup 中第三阶段 node-serialize 函数标记拼写。新增 source-lock.json，MongoDB Server 固定到官方 8.0.40 包版本（包校验和仍未固定），Node 基础镜像仍使用可变 `node:20-bookworm-slim` 标签。当前专用 E2E 仍为 PR 触发，审查纪律不允许创建 PR，因此当前分支三实例 E2E 未运行；历史单实例结果不冒充本轮独立验收。
 - [x] `oouch` — 已对照作者公开 Writeup https://herolab.usd.de/hack-the-box-oouch-writeup/、独立复现 https://zweilosec.github.io/posts/oouch/ 与真实实现核对。目标公开入口 FTP/21、SSH/22、Consumer/5000、Authorization/8000；内部 SSH 127.0.0.1:2222。真实链为 Consumer OAuth 账户关联 CSRF→Authorization GET 授权 CSRF→`/api/get_ssh/` 私钥披露→qtc SSH→qtc-app 内部 SSH→uWSGI Socket→www-data→私有 D-Bus→root-owned C `system()` 命令注入。Root 是目标容器 UID 0，不是宿主机 root；D-Bus policy 拒绝 qtc-app 直接调用。三道 Challenge 已补 IP:5000 入口、独立起步说明及每个 Quiz 的渐进 Hint；User/Root 不再要求先完成另一道 Challenge。`scripts/test_oouch_release.py` 已更新为检查独立入口、Quiz 答案和 Hint；Writeup 中 Flask-Login 会话字段修正为 `_user_id`。当前审查分支 E2E #452（Run 49464382895）全绿：真实镜像构建、普通 Consumer/Authorization 流程、两阶段 OAuth CSRF、SSH 双跳、uWSGI/D-Bus 权限边界、精确 User/Root Flag 与容器隔离全部通过。历史 PR #249/#111 另作参考。
-- [ ] `openadmin` — `labs/openadmin/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [~] `openadmin` — 已对照 HackIndex、Snowscan、IppSec 和其他公开 Writeup 核对。真实 OpenNetAdmin 18.1.1/xajax `ws_ping` RCE→www-data→ONA 数据库凭据复用→jimmy SSH→loopback:52846 内部 PHP→SHA-512 登录→Joanna 加密私钥→破解 passphrase→Joanna SSH→sudo nano→目标容器 UID 0。内部 PHP 是依据公开行为重建，不声称为原始源码；专用 PHP-FPM `internalapp` 边界阻止 www-data 直接读取私钥/User Flag。三道 Challenge 已补 `http://靶机IP/ona/` 入口、分类标签、独立起步说明与 Hint；User 专项从公开入口重做 Web/SSH 链，Root 专项也重新完成前置链。新增 `source-lock.json`，披露 Ubuntu 18.04/PHP 7.2 及 apt 包版本未完全固定。审查分支 #58（Run 49464638506）已通过正常 ONA 登录/登出和三个独立干净靶机的综合、User、Root 玩家链，分别精确取得 User/Root Flags；镜像 132,144,632 bytes，运行内存约 213.6–213.7 MiB/768 MiB、44 PIDs。随后补充了生成器对直接入口、独立起步和每个 Quiz Hint 的检查；Run #62（49465028403）正在复验该新增校验。
 - [ ] `outbound` — `labs/outbound/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `overgraph` — `labs/overgraph/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `pebbles` — `labs/pebbles/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -390,11 +390,11 @@
 ### oouch-web
 - [x] `challenges/oouch-web/Oouch Web.md` — HTTP IP:5000 入口明确；OAuth 回调路径、state 与管理员访问器的 Quiz/Hints 对应真实 Consumer 实现。仅考察 Web Flag，不要求 SSH 或 Root；#452 管理员 Documents 页面中的精确 Web Flag 验证通过。
 ### openadmin
-- [ ] `challenges/openadmin/OpenAdmin.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/openadmin/OpenAdmin.md` — 已补 Linux 提权分类、OpenNetAdmin/命令注入/凭据复用/SSH/Sudo 标签及 HTTP IP:80/ona 入口；User/Root 两枚 Flag 的 Hint 与真实完整链对应。#58 从全新实例完成两枚精确 Flag；新增生成器 Hint/入口校验由 #62 复验中。
 ### openadmin-nano-sudo
-- [ ] `challenges/openadmin-nano-sudo/nano-sudo.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/openadmin-nano-sudo/nano-sudo.md` — 已去除“接续上一题”，改为从 HTTP IP:80/ona 独立重走 Web、凭据与 SSH 前置链，只提交 Root Flag；补 Nano/Sudo Hint。#58 Root 专项全新实例通过，#62 复验新增题面检查中。
 ### openadmin-ona-xajax-rce
-- [ ] `challenges/openadmin-ona-xajax-rce/ona-xajax-rce.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/openadmin-ona-xajax-rce/ona-xajax-rce.md` — 已明确 HTTP IP:80/ona 独立入口，目标为 ONA xajax 初始执行、数据库凭据复用及 SSH 普通用户 Flag；补组件识别、诊断参数和凭据复用 Hint。#58 User 专项全新实例通过，#62 复验新增题面检查中。
 ### outbound-mail
 - [ ] `challenges/outbound-mail/Outbound Mailbox.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### outbound-root
