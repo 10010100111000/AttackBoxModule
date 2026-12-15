@@ -906,95 +906,123 @@ Active Directory 支持一系列属性,在启用这些属性后,可将用户上�
 
 以后,如果有人决定还要保护该属性免受域管理员的访问,则需要逐一为每个对象应用针对该组的显式拒绝访问控制项。然而,试图拒绝对域管理员访问目录中数据的做法实际上并不具备可执行性。无论何时,只要域管理员想要再次访问该属性,她自己就可以直接修改 ACL。如果您绝对不能允许域管理员访问这些数据,则需要寻找其他方式来保护数据,例如使用第三方加密,或将数据放置在不属于该域、因而不受域管理员控制的计算机上。
 
-### 16.7 AdminSDHolder 进程
+### 16.7 AdminSDHolder 与受保护对象
 
-AdminSDHolder 是 AD 域 System 容器中的一个特殊对象，用于保存受保护账户和组的权限模板。负责周期性维护这些对象权限的是安全描述符传播过程（SDProp）。理解这一机制时，应将作为权限模板的 AdminSDHolder 对象与实际执行检查的 SDProp 过程区分开来。
+Active Directory 需要防止普通 OU 管理委派意外影响域内高权限账户和组。假设 Helpdesk 被授权重置某个 OU 中普通用户的密码，如果域管理员账户也像普通用户一样继承该 OU 的权限，Helpdesk 的委派范围就可能意外扩展到域级管理账户。AdminSDHolder 机制就是为了解决这类权限边界问题。
 
-受保护范围包括特定内置账户、组以及相关组的直接或传递成员。具体范围还取决于 Windows Server 版本和域配置。原书所列的受保护组包括：
+**AdminSDHolder 是权限模板对象**
 
-- 账户操作员（Account Operators）
-- 管理员（Administrators）
-- 备份操作员（Backup Operators）
-- 域管理员（Domain Admins）
-- 域控制器（Domain Controllers）
-- 企业管理员（Enterprise Admins）
-- 打印操作员（Print Operators）
-- 只读域控制器（Read-Only Domain Controllers）
-- 复制器（Replicator）
-- 服务器操作员（Server Operators）
-- 架构管理员（Schema Admins）
+每个 AD 域的 System 容器中都有一个特殊对象：
 
-此外，以下两个对象无论属于哪个组，都会被显式保护：
+`CN=AdminSDHolder,CN=System,<domain DN>`
 
-- `Administrator`
-- `krbtgt`
+该对象的 `nTSecurityDescriptor` 保存受保护账户和组使用的安全描述符模板。它本身也受到继承保护，避免父容器权限变化影响模板。
 
-这一保护机制旨在避免普通 OU 管理委派意外影响高权限账户和组。例如，帮助台管理员可能被授予普通用户账户的密码重置权限，但这类委派不应自动扩展到域级管理账户。对受保护对象采用单独的权限模板，可以降低一般管理任务与高权限身份管理之间的冲突。
+**SDProp 是定期执行模板维护的过程**
 
-SDProp 默认每隔 60 分钟在持有 PDC Emulator FSMO 角色的域控制器上执行。它检查受保护对象的权限，并根据 `CN=AdminSDHolder,CN=System` 对象的 `nTSecurityDescriptor` 中的权限模板维护这些对象的 ACL，同时禁用其常规权限继承。受保护对象通常会设置 `adminCount=1`。该属性可以作为历史保护状态的线索，但不是判定当前保护范围的唯一依据。
+SDProp（Security Descriptor Propagator）默认每隔 60 分钟在该域 PDC Emulator 所在的域控制器上运行。它枚举当前域中属于受保护范围的安全主体，将其安全描述符与 AdminSDHolder 模板进行比较；如果需要修正，就把模板中的安全描述符应用到受保护对象，并禁用该对象的 DACL 继承。
 
-![AdminSDHolder 与 SDProp 的关系](./image/diagrams/adminsdholder-sdprop.svg)
+因此，AdminSDHolder 和 SDProp 的分工是：
 
-*补充示意图：AdminSDHolder 是模板对象，SDProp 是执行维护的过程；adminCount=1 并不能单独证明当前仍属于受保护范围。*
+- AdminSDHolder：保存受保护对象应采用的权限模板。
+- SDProp：识别受保护对象，并定期将模板权限应用到这些对象。
+- 受保护对象：保存应用后的安全描述符，并关闭来自父 OU 的 DACL 继承。
 
-> **注意**：如果确实需要调整 *AdminSDHolder* 的运行频率，可以修改注册表项 `HKLM\SYSTEM\CurrentControlSet\Services\NTDS\Parameters` 下的 `AdminSDProtectFrequency`（`REG_DWORD`）。该值可设置为 60 至 7200 秒。建议保留默认值 3600 秒。
+这也解释了为什么管理员直接在某个受保护账户上添加的 ACL，之后可能被 SDProp 按模板重置。若需要调整受保护对象的通用权限，应评估并修改该域的 AdminSDHolder 模板，而不是只修改某个成员对象。
 
-管理员通常会在以下场景中注意到这一机制。第一种情况是：某个用户曾经属于受保护的管理员组，后来被移出了该组，但对象上的特殊 ACL 仍然存在。第二种情况常见于 Exchange 2010 及更高版本。如果管理员使用日常用户账户执行管理任务（这并不推荐），那么该账户首次尝试通过 ActiveSync 连接移动设备时，可能会遇到失败。原因是 Exchange 需要额外的访问权限，才能在该用户账户下创建用于跟踪移动设备的特殊对象。
+**哪些账户和组受到保护？**
 
-对象不再属于受保护范围后，系统不会自动将其 ACL 恢复到原先的 OU 继承状态，`adminCount` 也可能继续保留为 1。管理员需要先确认该对象已经不存在其他直接或传递的受保护成员关系，再按组织的权限基线恢复正常继承并清理过期的 `adminCount` 标记。仅修改 `adminCount` 并不能取消仍然适用的 SDProp 保护。
+Microsoft 当前列出的受保护账户和组包括：
 
-按照最小特权原则，将日常使用的账户与高权限管理账户分离，可以减少受保护对象机制与普通应用授权之间的冲突。修改 AdminSDHolder 的权限模板可能影响域内大量高权限对象，因此必须作为域级安全配置变更审慎评估，而不应仅为解决某个普通应用的权限问题随意调整。
+- Account Operators
+- Administrator
+- Administrators
+- Backup Operators
+- Domain Admins
+- Domain Controllers
+- Enterprise Admins
+- Enterprise Key Admins
+- Key Admins
+- krbtgt
+- Print Operators
+- Read-only Domain Controllers
+- Replicator
+- Schema Admins
+- Server Operators
 
-在某些环境中，管理员可能确实需要将部分组排除在 AdminSDHolder 保护范围之外。Active Directory 允许排除以下组及其成员，但一般不建议采用这种做法：
+保护范围不仅包括这些组对象本身，也包括直接或传递属于受保护组的安全主体。检查时必须考虑嵌套组成员关系，不能只查看用户的直接组成员列表。Microsoft 的受保护组清单和协议定义会随 Windows Server 版本演进，应以目标环境对应的官方文档为准。
 
-- 账户操作员（Account Operators）
-- 服务器操作员（Server Operators）
-- 打印操作员（Print Operators）
-- 备份操作员（Backup Operators）
+**adminCount 的作用与局限**
 
-> **注意**：如果某个用户既属于上述可排除的组，又属于其他受保护组，那么该用户仍然会受到 *AdminSDHolder* 保护。
+受保护对象通常会将 `adminCount` 设置为 `1`，但这个属性只是保护状态的辅助线索，不是 SDProp 判断对象是否属于受保护范围的唯一条件。
 
-若要排除其中某个组，需要通过 ADSI Edit 修改 `dsHeuristics` 属性：
+尤其要注意：用户从受保护组移除后，AD DS 不会自动把 `adminCount` 清零，也不会自动恢复 DACL 继承。此时对象可能已经不再被 SDProp 维护，但仍保留继承保护标志和旧的安全描述符。因此：
 
-1. 启动 ADSI Edit（“开始”→“运行”→`adsiedit.msc`），然后连接到配置命名上下文（Configuration Naming Context，NC）。
-2. 浏览到 `CN=Windows NT,CN=Services`。
-3. 打开 `CN=Directory Service` 对象的属性。
-4. 检查 `dsHeuristics` 当前值。该属性是林范围配置，可能还包含其他目录服务设置，修改时必须保留已有内容。如果属性尚未设置，且只需要排除一个组，可使用下面示例中的完整 16 字符值；如果属性已有值，则只修改第 16 个字符，保留其他所有字符。
+- `adminCount=1` 不足以证明对象当前仍属于受保护组。
+- `adminCount` 缺失或为 0，也不能代替对实际组成员关系和 ACL 的检查。
+- 清理遗留对象时，必须先确认其不再直接或传递属于任何受保护组，再检查安全描述符、恢复继承，并按组织基线处理 `adminCount`。
 
-   > **警告**：不要将已有的 `dsHeuristics` 字符串直接替换为示例值。第 10 个字符是字符串长度标记，第 16 个字符才是 AdminSDHolder 排除掩码；前四个字符控制其他目录服务行为。
+不要只把 `adminCount` 改为 0 就认为保护已经解除。真正影响对象是否继续获得模板权限的是受保护组成员关系和 AdminSDHolder/SDProp 机制；真正影响对象是否重新接收 OU 权限的是其 DACL 继承状态。
 
-5. `dsHeuristics` 的第 16 个字符（从 1 开始计数）是十六进制排除掩码 `dwAdminSDExMask`。对应关系如下：
+**排查一个权限被覆盖的案例**
 
-   | 第 16 个字符 | 排除的组 |
-   | --- | --- |
-   | `1` | Account Operators |
-   | `2` | Server Operators |
-   | `4` | Print Operators |
-   | `8` | Backup Operators |
-   | `f` | 上述四个组全部排除 |
+假设管理员在某个域管理员账户上手动添加了一条允许 Helpdesk 重置密码的 ACE。稍后 SDProp 执行时，会把该账户的安全描述符重新设置为 AdminSDHolder 模板中的权限。新加的 ACE 如果不在模板中，就会被覆盖。
 
-   如果属性原先不存在，单独排除各组时可使用以下完整值：
+正确的处理顺序是：
 
-   - Account Operators：`0000000001000001`
-   - Server Operators：`0000000001000002`
-   - Print Operators：`0000000001000004`
-   - Backup Operators：`0000000001000008`
+1. 确认该账户是否属于受保护组，包含通过嵌套组形成的传递成员关系。
+2. 检查该域的 AdminSDHolder 对象当前 DACL。
+3. 判断是否真的有业务需求让某个主体管理受保护账户。
+4. 如果确有需求，评估修改 AdminSDHolder 模板的全域影响，并按变更流程审批。
+5. 如果只是普通 Helpdesk 任务，应优先使用独立的日常管理账户和普通用户 OU 委派，不要把普通管理权限扩展到高权限账户。
 
-   若要同时排除多个组，应按位组合掩码，例如 `3` 表示 Account Operators 与 Server Operators，`c` 表示 Print Operators 与 Backup Operators。只有确实希望排除全部四组时，才使用 `000000000100000f`。参见 [MS-ADTS：dSHeuristics AdminSDExMask](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/) 和 [Microsoft：AdminSDHolder and protected groups](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/adminsdholder-protected-groups)。
+**SDProp 的执行频率**
 
-修改完成后，可能需要手动触发 *AdminSDHolder* 进程，才能立即验证设置是否生效。可以使用 LDP，通过一个*操作属性（Operational Attribute）*触发该后台任务：
+SDProp 默认每 60 分钟运行一次。可以在持有该域 PDC Emulator 角色的域控制器上，通过以下注册表值调整间隔：
 
-1. 启动 LDP，并绑定到持有 PDC 模拟器 FSMO 角色的域控制器。
-2. 打开“浏览”→“修改”对话框。
-3. 在“属性”字段中输入 `RunProtectAdminGroupsTask`，如图 16-19 所示。
-4. 在“值”字段中输入 `1`，然后按 Enter。
-5. 将操作类型改为“替换”。
-6. 单击“运行”。
+- 路径：`HKLM\SYSTEM\CurrentControlSet\Services\NTDS\Parameters`
+- 名称：`AdminSDProtectFrequency`
+- 类型：`REG_DWORD`
+- 范围：60 至 7200 秒
+- 默认：未设置该值时为 3600 秒（60 分钟）
+
+生产环境通常应保留默认间隔。缩短间隔会增加域控制器 LSASS 的处理负载，且不能替代正确的权限模板设计。
+
+**手动触发 SDProp**
+
+修改 AdminSDHolder 模板后，如果需要立即验证受保护对象是否应用了新权限，可以在持有该域 PDC Emulator 角色的域控制器上手动触发保护操作。
+
+使用 LDP 时，先连接并绑定到该 PDC Emulator，然后打开“浏览”→“修改”对话框。将 DN 留空（表示修改 RootDSE），添加操作属性 `RunProtectAdminGroupsTask`，值为 `1`，然后执行 LDAP Modify。该请求必须由拥有域根 `Run-Protect-Admin-Groups-Task` 控制访问权的账户执行；只有发往 PDC FSMO 角色所有者的修改才会触发操作。LDP 的具体界面步骤见图 16-19。
 
 ![LDP attribute Modify dialog](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663521.webp)
 
 图 16-19. LDP 属性修改对话框
 
+**排除部分内置操作员组**
+
+AD DS 允许通过配置命名上下文中的 `CN=Directory Service,CN=Windows NT,CN=Services` 对象的 `dsHeuristics` 属性，将以下四个操作员组及其成员排除在 AdminSDHolder 保护操作之外：
+
+- Account Operators
+- Server Operators
+- Print Operators
+- Backup Operators
+
+该设置使用 `dsHeuristics` 第 16 个字符（从 1 开始计数）表示的十六进制掩码 `dwAdminSDExMask)。各位含义如下：
+
+| 掩码位 | 十六进制值 | 被排除的组 |
+| --- | ---: | --- |
+| bit 0 | `1` | Account Operators |
+| bit 1 | `2` | Server Operators |
+| bit 2 | `4` | Print Operators |
+| bit 3 | `8` | Backup Operators |
+
+例如，`3` 表示同时排除 Account Operators 和 Server Operators；`c` 表示同时排除 Print Operators 和 Backup Operators；`f` 表示排除上述四个组。该排除只影响这四个组对应的保护范围；如果某个主体同时属于其他未排除的受保护组，它仍然受到保护。
+
+`dsHeuristics` 是林范围的配置属性，且同一字符串中的其他字符控制其他目录服务行为。修改前必须读取并保存完整现有值，只修改第 16 个字符，保留其他字符。不要把示例字符串直接覆盖到已有属性上。若属性原先不存在，必须按照 Microsoft 文档规定的字符串长度和字符位置建立值；不熟悉该属性其他位置含义时，不应为了排除某个组而直接修改它。
+
+这项排除会降低相应操作员组成员受到 AdminSDHolder 保护的程度，应先确认业务需求和风险，并记录变更审批。通常不建议修改默认保护范围。
+
+参考：[Microsoft Learn：Appendix C - Protected Accounts and Groups in Active Directory](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/appendix-c--protected-accounts-and-groups-in-active-directory)、[MS-ADTS：AdminSDHolder](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/dd3d29f3-8e1e-4e8c-a210-9eaef3abd628)、[MS-ADTS：Configurable State / dwAdminSDExMask](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/50097362-ede5-40fa-973e-8d65e782e384)、[MS-ADTS：runProtectAdminGroupsTask](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f9dbd527-5594-4d27-be4b-ec16d23136e6)。
 
 ### 16.8. 动态访问控制
 
