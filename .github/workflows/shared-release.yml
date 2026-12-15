@@ -101,10 +101,10 @@ jobs:
           user_flag="$(tr -d '\\r\\n' < labs/shared/flags/user.txt)"
           root_flag="$(tr -d '\\r\\n' < labs/shared/flags/root.txt)"
           start_target() {
-            docker run -d --name shared-release-target \\
-              --network shared-release-net \\
-              --network-alias shared.trytopwn.test \\
-              --network-alias checkout.shared.trytopwn.test \\
+            docker run -d --name shared-release-target \
+              --network shared-release-net \
+              --network-alias shared.trytopwn.test \
+              --network-alias checkout.shared.trytopwn.test \
               ttp-shared-release >/dev/null
             for _attempt in $(seq 1 90); do
               state="$(docker inspect --format '{{.State.Health.Status}}' shared-release-target 2>/dev/null || true)"
@@ -120,14 +120,14 @@ jobs:
             if [ "$mode" != web ]; then docker rm -f shared-release-target >/dev/null; fi
             start_target
             echo "RUN independent Shared Challenge: $mode"
-            docker run --rm --network shared-release-net --name shared-release-attacker \\
-              -e SHARED_STAGE="$mode" \\
-              -e EXPECTED_WEB_PROBE="$web_flag" \\
-              -e EXPECTED_USER_PROBE="$user_flag" \\
-              -e EXPECTED_ROOT_PROBE="$root_flag" \\
-              -e REDIS_PASSWORD="$REDIS_PASSWORD" \\
-              -e JAMES_PASSWORD="$JAMES_PASSWORD" \\
-              -e JAMES_HASH="$JAMES_HASH" \\
+            docker run --rm --network shared-release-net --name shared-release-attacker \
+              -e SHARED_STAGE="$mode" \
+              -e EXPECTED_WEB_PROBE="$web_flag" \
+              -e EXPECTED_USER_PROBE="$user_flag" \
+              -e EXPECTED_ROOT_PROBE="$root_flag" \
+              -e REDIS_PASSWORD="$REDIS_PASSWORD" \
+              -e JAMES_PASSWORD="$JAMES_PASSWORD" \
+              -e JAMES_HASH="$JAMES_HASH" \
               ttp-shared-release-attacker
           }
           run_stage web
