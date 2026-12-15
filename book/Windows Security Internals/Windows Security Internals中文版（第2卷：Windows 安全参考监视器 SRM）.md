@@ -1451,7 +1451,7 @@ Windows 使用二进制结构表示安全描述符（Security Descriptor，SD）
 
 所有者 SID（Owner SID）标识资源的所有者，通常对应某个用户，也可以对应一个符合条件的组，例如 Administrators。默认情况下，对象所有者隐含拥有两个标准访问权限：读取安全描述符中的安全信息（`READ_CONTROL`），以及修改 DACL（`WRITE_DAC`）。因此，即使 DACL 没有为所有者显式授予这两项权限，所有者通常仍可以读取或重新配置 DACL。注意，所有者并不会因此自动获得对象的全部访问权限，也不会自动获得 `WRITE_OWNER`。
 
-Windows 还定义了 **OWNER RIGHTS SID**（`S-1-3-4`，SDDL 别名 `OW`），用于精确控制所有者本身的权限。当 DACL 中存在以 OWNER RIGHTS SID 为受托主体的 ACE 时，系统会忽略所有者默认隐含的 `READ_CONTROL` 和 `WRITE_DAC`；此后，所有者能否执行这两项操作，要根据 OWNER RIGHTS ACE 实际授予或拒绝的权限决定。OWNER RIGHTS 是一个代表“当前对象所有者”的特殊 SID，不是要求把它加入用户访问令牌的普通组。
+Windows 还定义了 **OWNER RIGHTS SID**（`S-1-3-4`，SDDL 别名 `OW`），用于精确控制所有者本身的权限。当对象的 DACL 中存在适用于该对象的 OWNER RIGHTS SID ACE 时，系统会忽略所有者默认隐含的 `READ_CONTROL` 和 `WRITE_DAC`；此后，所有者能否执行这两项操作，要根据 OWNER RIGHTS ACE 实际授予或拒绝的权限决定。仅用于继承、当前对象不生效的 ACE，不应误认为已经改变了当前对象所有者的隐含权限。OWNER RIGHTS 是一个代表“当前对象所有者”的特殊 SID，不是要求把它加入用户访问令牌的普通组。
 
 主要组 SID（Primary Group SID）与所有者 SID 一样是安全描述符中的身份字段，但现代 Windows 的常规访问控制很少使用它。该字段主要源于对 POSIX 安全模型的兼容需求。
 
@@ -1472,7 +1472,7 @@ Windows 还定义了 **OWNER RIGHTS SID**（`S-1-3-4`，SDDL 别名 `OW`），�
 - **空 DACL（Empty DACL）**：`DaclPresent` 已设置，DACL 指针指向一个有效 ACL，但其中 `AceCount` 为零。
 - **包含 ACE 的 DACL**：DACL 指向有效 ACL，其中包含一个或多个 ACE，访问检查会按顺序处理这些条目。
 
-未指定 DACL 与显式 NULL DACL 是不同的二进制状态，但在对象访问检查中，两者都不通过 DACL 限制访问；换言之，仅从 DACL 这一层看，请求者不会因为缺少允许 ACE 而被拒绝。NULL DACL 尤其危险，因为它不会执行正常的 DACL 访问检查。相反，空 DACL 没有任何 ACE 可以授予权限，因此通过 DACL 的访问会被拒绝。其他适用机制（例如强制完整性控制或特定特权检查）仍可能影响最终结果。
+未指定 DACL 与显式 NULL DACL 是不同的二进制状态，但在对象访问检查中，两者都不通过 DACL 限制访问；换言之，仅从 DACL 这一层看，请求者不会因为缺少允许 ACE 而被拒绝。NULL DACL 尤其危险，因为它不会执行正常的 DACL 访问检查。相反，空 DACL 没有任何 ACE 可以授予权限，因此普通主体不会通过 DACL 获得请求的访问权限。不过，所有者默认仍可能隐含拥有 `READ_CONTROL` 和 `WRITE_DAC`；如果 DACL 中存在适用的 OWNER RIGHTS ACE，这两项隐含权限则会被取消，并按该 ACE 的规则处理。特权检查、强制完整性控制及对象类型特定机制也可能影响最终结果。
 
 ![未指定 DACL、NULL DACL、空 DACL 与普通 DACL 的区别](./image/diagrams/dacl-states.svg)
 
@@ -1675,7 +1675,7 @@ ACL 头部之后是 ACE 序列。ACE 的长度可变，但每个 ACE 都以公�
 | 进程信任标签（ProcessTrustLabel） | 0x14 | 默认 | SACL | 指定进程信任标签以限制资源访问                               |
 | 访问过滤器（AccessFilter） | 0x15 | 默认       | SACL | 指定资源的访问过滤器                                         |
 
-虽然Windows官方支持所有这些ACE类型，但内核不使用警报类型。用户应用程序可以指定自己的ACE类型，但用户模式和内核模式中的各种API会检查有效类型，如果ACE类型未知，将生成错误。
+表中列出了 Windows 定义的 ACE 类型，但并非每种类型都属于常规授权配置。警报（Alarm）ACE 及其相关结构在 Windows SDK 中标记为保留用途，不应将它们视为现代 Windows 中常用的审计机制。应用程序在构造 ACL 时仍需遵守目标 API、对象类型和 ACL 修订版本所支持的 ACE 类型；不受支持或格式无效的 ACE 可能导致相关 API 拒绝该 ACL。
 
 ACE 头部之后的数据布局主要包括普通 ACE、复合 ACE 和对象 ACE 三种形式。普通 ACE（例如基本允许 ACE 和拒绝 ACE）在头部之后包含以下字段，括号中注明字段大小：
 
