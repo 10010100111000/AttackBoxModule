@@ -63,8 +63,8 @@ jobs:
         run: |
           set -euo pipefail
           docker network create --internal inject-e2e
-          docker run -d --name inject-target --network inject-e2e --network-alias inject-target \\
-            --memory 600m --cpus 2 --pids-limit 160 --security-opt no-new-privileges \\
+          docker run -d --name inject-target --network inject-e2e --network-alias inject-target \
+            --memory 600m --cpus 2 --pids-limit 160 --security-opt no-new-privileges \
             ttp-inject:e2e
           ready=0
           for attempt in $(seq 1 75); do
@@ -88,10 +88,10 @@ jobs:
           EXPECTED_FLAG: ${{ steps.flag.outputs.expected }}
         run: |
           set -euo pipefail
-          docker run --rm --network inject-e2e --network-alias inject-player \\
-            -e TARGET=http://inject-target:8080 \\
-            -e CALLBACK_HOST=inject-player \\
-            -e EXPECTED_FLAG \\
+          docker run --rm --network inject-e2e --network-alias inject-player \
+            -e TARGET=http://inject-target:8080 \
+            -e CALLBACK_HOST=inject-player \
+            -e EXPECTED_FLAG \
             ttp-inject-attacker:e2e
 
       - name: Record acceptance scope
