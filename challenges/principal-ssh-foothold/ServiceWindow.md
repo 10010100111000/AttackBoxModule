@@ -16,7 +16,7 @@ Principal 员工门户包含平台人员与服务账户的信息。请从公开�
 title: Principal User Flag
 kind: flag
 prompt: |
-  Submit the complete Flag associated with the ordinary deployment-host user stage.
+  提交普通部署主机用户阶段对应的完整 Flag。
 answer: "TTP{p7m4k2r6v5c3x2n7}"
 match: trim
 hint: |
