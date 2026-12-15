@@ -52,7 +52,7 @@ jobs:
           assert manifest["lab"] == "imagery" and manifest["version"] == "1.0.0"
           assert set(flags) == {"web", "user", "root"} and len(set(flags.values())) == 3
           for name, value in flags.items():
-              assert re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", value)
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value)
               assert (root / f"labs/imagery/flags/{name}.txt").read_text().strip() == value
               print("::add-mask::" + value)
               with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
