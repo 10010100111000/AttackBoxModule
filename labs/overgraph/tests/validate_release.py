@@ -21,6 +21,7 @@ for name, value in FLAGS.items():
     assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value), name
     assert (LAB / "flags" / f"{name}.txt").read_text(encoding="utf-8").strip() == value, name
 
+# Challenge metadata, public entry and per-Flag Hints are release-gated.
 expected_challenges = {
     "overgraph-account": ["account"],
     "overgraph-operations-review": ["account", "admin"],
