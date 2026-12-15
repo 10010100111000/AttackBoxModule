@@ -7346,7 +7346,7 @@
         "queue_order": null,
         "product_fit": null,
         "implementation_risk": null,
-        "selection_note": "Existing Lab; audit branch Full E2E #55 proves the corrected SQLi -> admin account link discovery -> internal administration -> stored Jinja2 SSTI -> exact Web Flag path. The original container escape remains intentionally excluded.",
+        "selection_note": "Existing Lab; final audit-branch Full E2E #61 (run 49447397604, commit 0ed3b7e858a59cf047de0ac85d222ae4d1f443a2) verifies the corrected SQLi -> offline hash recovery -> administrator account-page link discovery -> internal administration login -> stored Jinja2 SSTI as augustus -> exact Web Flag path. Public entry is direct IP:5000; no public-site hosts mapping or port reconnaissance. Original Docker escape and host Root are intentionally excluded.",
         "tags": [
           "uni-ctf",
           "vhosts",
@@ -7364,8 +7364,8 @@
         "writeup_url": "https://0xdf.gitlab.io/2022/02/23/htb-goodgames.html",
         "e2e_ci_status": "passed",
         "e2e_ci_workflow": ".github/workflows/goodgames-e2e.yml",
-        "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49436759371",
-        "e2e_ci_commit": "bb0f680d23db215b12ff7a7fe992af1d6874133d"
+        "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49447397604",
+        "e2e_ci_commit": "0ed3b7e858a59cf047de0ac85d222ae4d1f443a2"
       },
       {
         "id": "bolt",
