@@ -81,9 +81,9 @@ Add `<target-ip> hacknet.trytopwn.test` to the AttackBox `/etc/hosts`, then brow
 
 ## Current verification — 2026-12-06
 
-**Build, normal-business HTTP smoke and desktop Chromium acceptance PASS:** [GitHub Actions #47641323107](https://github.com/10010100111000/AttackBoxModule/actions/runs/47641323107) — commit `dd0377caf3650ad32787a8fb35962110723d8bdd`
+**Build, normal-business HTTP smoke and desktop Chromium acceptance PASS:** [GitHub Actions #49444174164](https://github.com/10010100111000/AttackBoxModule/actions/runs/49444174164) — commit `124b784d8ff84bf1bde670725a64b0d30dc16d04`; image 392,667,258 bytes, 210.4 MiB / 32 PIDs before restart and 186.4 MiB / 27 PIDs after restart.
 
-**Full isolated player-path acceptance PASS:** [GitHub Actions #47640765334](https://github.com/10010100111000/AttackBoxModule/actions/runs/47640765334) — commit `21f1c3de921fb56630db2074bdd0a321f70d6fa4`
+**Full isolated player-path acceptance PASS:** [GitHub Actions #49444196065](https://github.com/10010100111000/AttackBoxModule/actions/runs/49444196065) — commit `2403813701086821837a8df8c188fe3100a43d80`; the run also verifies the 0.2.0 Manifest against all three Challenge answer lists.
 
 **Main-branch image publication PASS:** [GitHub Actions #47427662482](https://github.com/10010100111000/AttackBoxModule/actions/runs/47427662482). Published `hacknet-latest` and `hacknet-sha-aac697423a21`, digest `sha256:737f60284ab87edb5b9ee47e2b1988532ee2be51f837b9ab6191d7036f68805d`.
 
