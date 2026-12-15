@@ -10,6 +10,9 @@ import urllib.parse
 import urllib.request
 
 BASE = os.environ.get("TARGET_URL", "http://nodeblog-target:5000").rstrip("/")
+CHALLENGE_MODE = os.environ.get("CHALLENGE_MODE", "complete")
+if CHALLENGE_MODE not in {"nosql", "xxe", "complete"}:
+    raise SystemExit("CHALLENGE_MODE must be nosql, xxe or complete")
 EXPECTED_01 = os.environ["EXPECTED_FLAG_01"]
 EXPECTED_02 = os.environ["EXPECTED_FLAG_02"]
 EXPECTED_03 = os.environ["EXPECTED_FLAG_03"]
@@ -176,7 +179,10 @@ assert any(c.name == "auth" for c in jar)
 print("[7/13] Challenge 01 Flag is in protected article data")
 _, staff = send("/articles/staff-notes")
 assert EXPECTED_01 in staff
-print("PASS: Flag 01 reached after the intended NoSQL authentication bypass")
+print("PASS: Flag 01 reached after the intended NoSQL authentication bypass", flush=True)
+if CHALLENGE_MODE == "nosql":
+    print("ACCEPTANCE PASS: Backstage Pass completed from a clean target", flush=True)
+    raise SystemExit(0)
 
 print("PASS: checking normal article edit flow")
 _, edit_form = send("/articles/my-first-node-app/edit")
@@ -220,7 +226,10 @@ assert "serialize.unserialize" in source and "cookie_secret" in source
 print("[10/13] Challenge 02 Flag is retrieved through XXE")
 xxe_result = xxe_file("/opt/blog/challenge-data/xxe-flag.txt")
 assert EXPECTED_02 in xxe_result
-print("PASS: Flag 02 reached through the real XML external entity parser")
+print("PASS: Flag 02 reached through the real XML external entity parser", flush=True)
+if CHALLENGE_MODE == "xxe":
+    print("ACCEPTANCE PASS: Paper Trail completed from a clean target", flush=True)
+    raise SystemExit(0)
 
 print("[11/13] Real node-serialize IIFE executes an OS command")
 execute_cookie("id > /tmp/nodeblog-rce-proof")
@@ -244,4 +253,4 @@ _, after_logout = send("/articles/new")
 assert "Login" in after_logout and "New Article" not in after_logout
 print("PASS: logout clears the real authentication cookie and protects editing")
 
-print("ACCEPTANCE PASS: three real Challenge Flags reached through their intended paths")
+print("ACCEPTANCE PASS: Ghost Session completed from a clean target; all three Flags reached through their intended paths")
