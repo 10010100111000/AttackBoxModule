@@ -60,7 +60,7 @@ Screenshots are retained as the `nocturnal-desktop-browser-evidence` CI artifact
 
 ## Validation
 
-**Validated: four of four exact versioned Flags recovered by an independent, non-root, network-only attacker.** The full GitHub Actions acceptance run succeeded on December 2, 2026:
+**Historical validation only: the original single-instance integrated chain recovered four of four exact versioned Flags. This does not prove that the four focused Challenges each start from a clean instance.** The historical GitHub Actions acceptance run succeeded on December 2, 2026:
 
 - [Nocturnal full-chain E2E run 46938711430](https://github.com/10010100111000/AttackBoxModule/actions/runs/46938711430).
 - Normal registration/upload, unauthenticated username enumeration and Amanda's ODT IDOR Flag: PASS.
