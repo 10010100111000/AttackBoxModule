@@ -22,7 +22,7 @@ title: 获取预订运营档案的 Flag
 kind: flag
 prompt: |
   提交预订运营档案阶段的完整 Flag。
-  hint: |
+hint: |
     预订页面并不是目标 HTTP 服务唯一的站点。检查同一目标是否还有面向开发团队的虚拟主机；公开部署资料会记录归档文件的位置。随后回到预订下载接口，确认它如何处理客户端提供的票据标识。
 answer: "TTP{a7m4q2x5k6n3p7v2}"
 match: trim
