@@ -1,6 +1,9 @@
 ---
 category: Linux Fundamentals
 tags:
+  - File Upload
+  - Path Traversal
+  - Credential Reuse
   - SSH
   - Credential Reuse
 summary: 一台图片托管服务器即将交接，应用服务与主机账户的维护资料并不完整。
