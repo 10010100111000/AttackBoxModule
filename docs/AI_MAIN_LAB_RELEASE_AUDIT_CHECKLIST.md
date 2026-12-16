@@ -44,7 +44,7 @@
 - [~] `base` — 已对照真实 PHP 7.2 `strcmp(array,string)`→NULL/宽松比较、Vim `.swp`、`/_uploaded/`、www-data 执行、配置凭据复用 john、SSH 与 sudo find。综合题 Quiz 的 strcmp、.swp、NULL、上传目录、www-data、john、find、-exec 均能在实现/Writeup 中找到依据；Web-only 题只到 www-data 并读取 0644 的共享 User Flag，不要求 SSH/Root。两题均从 HTTP IP:80 起步，Flag 映射正确。Lab README 记录完整网络 E2E 设计，但本分支尚未重跑 CI，保留待复验。
 - [~] `bashed` — 已对照原始 Arrexel/phpbash 文件哈希、Apache `/dev/` 目录索引、`shell_exec`、www-data→scriptmanager sudo、root cron 执行 `/scripts/*.py` 的真实实现。综合题从 HTTP IP:80 完整起步；PHPBash 专项只到 www-data/User Flag；Root Cron 专项从全新 IP:80 重走 PHPBash→www-data→scriptmanager→root cron，不依赖上一题状态。三题均只提交对应 Flag，无多余知识 Quiz；Hint 与目录发现、脚本可写权限/执行身份边界一致。README 记录完整独立玩家 E2E，但当前分支仍待 CI 复验。
 - [x] `bike` — IP:80 入口正确；Handlebars 4.1.1 模板源注入与公开 SSTI 利用路径一致；现有 CI 从独立 HTTP attacker 验证 root 上下文并取得精确版本 Flag，完整 E2E 有效，无需改题面。
-- [~] `boardlight` — 已对照 0xdf 原始路径与真实 Dolibarr 17.0.0、Website CMS、PHP RCE、数据库凭据复用、SSH larissa 和原生 Enlightenment SUID helper。Web/User/Root 三道题分别只提交 Web/User/Root Flag；均从公开 HTTP IP:80 开始，CRM 虚拟主机不在题面泄露，后续发现后才提示映射到同一 IP。User Hint 指向 Web 配置中的账户信息；Web/Root 无额外知识 Quiz，避免硬塞无关问答。历史完整链 CI #47129777560 通过单实例 Web→SSH→SUID Root，当前分支文案待 CI 复验。
+- [x] `boardlight` — 对照 0xdf、IppSec 公开路径与 Dolibarr 17.0.0、Apache 双 VHost、默认 admin 登录、CVE-2023-30253、配置凭据复用、SSH larissa、Enlightenment SUID/CVE-2022-37706 核对。公开站点为 default vhost，直接 IP:80 可访问；CRM VHost 是后续枚举发现的资产，三道题面均不再提前透露 CRM/VHost 存在。Root 题不再写“系统管理员”，明确使用 root；Tag 清理无效的 Virtual Host/CMS/Code Injection/RCE/Linux Privesc，新增有来源依据的 `PHP Code Injection`，Root 题仅保留 Credential Reuse/SSH/SUID。历史完整链 CI #47129777560 复用，本轮仅改文案与 Tag，不改 Docker、不重跑 E2E。
 - [!] `bountyhunter` — 已修复三个 Challenge 的 IP:80 初始入口和 Skytrain Root 独立起步；完整 XXE→SSH→sudo eval E2E 存在。但 main 没有任何 release manifest，种子和答案仍是 `*_default` 占位符，只有手动 release workflow 会生成固定版本，当前不能作为正式上线 Flag 发布。
 - [~] `cap` — 已逐项对照 0xdf/IppSec 等公开路径与真实实现：Dashboard→未授权 `/download/0` PCAP IDOR→真实 FTP 控制流凭据→FTP 读取 User Flag；Setuid Surprise 从新实例重复 Web/PCAP/FTP/SSH 链，再验证 `/usr/bin/python3.8` 的 `cap_setuid` 并取得 Root Flag。Quiz 只设置必要 Flag 目标，Hint 对应 IDOR 归属差异、凭据复用及 file capabilities。发现 Packet Drop 正文提前写出 FTP/21、SSH/22，与 Web 题直接 HTTP 入口规则不符，已移除具体端口提示；Root Hint 已具体化为检查 file capabilities 与 UID 能力。历史网络完整 E2E #47548410339 通过，当前分支题面修改待 CI 复验。
 - [~] `caption` — 公开入口必须使用 `caption.ttp` + hosts（HAProxy Host ACL）；Web/H2C/File 题入口一致。Thrift Root 题原先依赖已获得 Margo 账户，已改为从公开门户独立重走全链；已有四 Flag 网络 E2E。main tree 与 catalog 状态冲突（catalog 标注未合并/未发布），需核实发布状态并分支 CI 复验。
@@ -165,9 +165,9 @@
 ### bike
 - [x] `challenges/bike/Bike.md` — 正文采用偶然发现网站的轻松口吻，与 Base/Bashed 的委托和交接叙事区分；不重复 Root 目标，交由 Flag Quiz 表达。保留 Web Security / SSTI，Hint 仅提供观察方向，IP:80 入口正确。仅修改文案，不改 Docker、不重跑 E2E。
 ### boardlight
-- [ ] `challenges/boardlight/BoardLight.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/boardlight/BoardLight.md` — 改为客户委托短邮件叙事，移除正文中提前透露 CRM VHost 的内容及攻击步骤；Flag 目标统一使用 root。IP:80 初始入口正确，历史完整链 CI #47129777560 复用，本轮不重跑 E2E。
 ### boardlight-web
-- [ ] `challenges/boardlight-web/BoardLight Web.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/boardlight-web/BoardLight Web.md` — 改为供应商评估情境，正文不透露隐藏 CRM VHost；Tag 采用新增的受控 `PHP Code Injection`，不再使用泛化 RCE/CMS/Virtual Host。IP:80 初始入口正确，Web Flag 对应 www-data 可读文件；历史完整链 CI #47129777560 复用，本轮不重跑 E2E。
 ### bountyhunter
 - [ ] `challenges/bountyhunter/BountyHunter.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### bountyhunter-skytrain-eval
@@ -847,6 +847,7 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 ## BoardLight 审查记录（2026-12-14）
 
 - Lab / Challenge：`boardlight`；BoardLight Web、BoardLight User（新增）、BoardLight（Root）。
+- [x] `challenges/boardlight-user/BoardLight User.md` — 改为简短客户委托对话，不提前揭示 CRM VHost；保留 Linux Fundamentals、Credential Reuse、SSH。IP:80 初始入口正确，User Flag 对应 larissa 私有文件；历史完整链 CI #47129777560 复用，本轮不重跑 E2E。
 - 公开 Writeups：0xdf https://0xdf.gitlab.io/2024/09/28/htb-boardlight.html；shadowcat https://shadowcat.sh/htb/writeups/boardlight/；The Open Door https://theopendoor.jaimecarmena.es/en/boardlight.html；HTB 官方机器页 https://www.hackthebox.com/machines/boardlight。
 - 公开路径：TCP/80 默认企业站 → 虚拟主机枚举发现 CRM → Dolibarr 17.0.0 默认 admin:admin → CVE-2023-30253 Website editor PHP tag case bypass → www-data → Dolibarr conf.php 数据库凭据 → SSH larissa / User Flag → Enlightenment 0.23.1 SUID helper / CVE-2022-37706 → Root Flag。
 - 本地实现：`labs/boardlight/config/apache.conf` 默认 vhost 对未知 Host 提供 public site，CRM 是单独 `crm.boardlight.trytopwn.test` vhost；Dockerfile 使用真实 Dolibarr 17.0.0 与系统 Enlightenment helper；`test_native_website.py` 使用原生 Dolibarr 登录、建站、建页、编辑和 HTTP 取 Web Flag/真实 conf.php 凭据；`test_linux_stages.sh` 使用该凭据通过真实 SSH 取得 User，再经真实 SUID helper 验证 UID 0 和 Root Flag。
