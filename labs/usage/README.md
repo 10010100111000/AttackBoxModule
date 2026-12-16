@@ -128,7 +128,11 @@ The audit-branch workflow `.github/workflows/usage-e2e.yml` builds one target im
 
 ## Fixed-version dependency advisory exceptions
 
-The training target pins Laravel Framework 10.18.0 and Laravel-admin 1.8.19. Composer advisory blocking stays enabled. The explicitly listed PKSA IDs in composer.json permit dependency resolution for those historical training components. The 22 additional Laravel advisory IDs reported by merge-gate CI and 3 Carbon 2.x advisory IDs exposed by local dependency resolution were matched against their respective Packagist feeds before inclusion. Laravel 10.18.0 requires the Carbon 2.x dependency line. Package/version pins, package integrity checks and TLS verification remain in effect. Unlisted advisories continue to block resolution. These exceptions preserve the intended historical target and do not establish that its normal application code exercises every advisory.
+The training target pins Laravel Framework 10.18.0 and Laravel-admin 1.8.19 to preserve the historical vulnerable application behavior. Composer advisory blocking stays enabled. The explicitly listed PKSA IDs in composer.json permit dependency resolution for those historical training components; they are not security fixes and must not be interpreted as a claim that Laravel 10.18.0 is safe.
+
+The original allowlist includes the 22 additional Laravel advisory IDs reported by merge-gate CI and 3 Carbon 2.x advisory IDs exposed by dependency resolution. The current Packagist feed also reports nine Laravel Framework advisories for the pinned 10.18.0 version: `PKSA-8xww-thk8-8pd2`, `PKSA-72qz-99bg-gc1h`, `PKSA-9k58-88tz-n56v`, `PKSA-t3j2-z489-s8s7`, `PKSA-3hwq-8887-7jyg`, `PKSA-5dj2-fd25-jhbd`, `PKSA-wc5q-4dzj-9kcd`, `PKSA-xdzw-wz88-g4fr` and `PKSA-h3t8-9js4-fnmt`. These advisory IDs were verified against the published package/version ranges; their presence is expected for this intentionally historical framework pin. They are explicitly added to the dependency-resolution exception list so Composer can reproduce the lab. The target must remain isolated and must not be deployed as a production application.
+
+Laravel 10.18.0 requires the Carbon 2.x dependency line. Package/version pins, package integrity checks and TLS verification remain in effect. Unlisted advisories continue to block resolution. Exceptions preserve the intended historical training target; they do not establish that the framework is patched or that every advisory's exploit preconditions are present in this application's code.
 
 ## Project lab hostnames
 
