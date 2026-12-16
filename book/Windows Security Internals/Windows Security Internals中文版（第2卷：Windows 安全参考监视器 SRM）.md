@@ -542,7 +542,7 @@ SeTcbPrivilege  此特权的名称来源于*可信计算基（TCB）*，这�
 
 SeLoadDriverPrivilege  我们可以通过 NtLoadDriver 系统调用加载新的内核驱动程序，尽管更常见的是使用 SCM。此特权是成功执行该系统调用所必需的。请注意，拥有此特权并不能让你绕过内核驱动程序检查，如代码签名。
 
-SeTakeOwnershipPrivilege 和 SeRelabelPrivilege  这两个特权具有相同的直接效果：它们允许用户获得对资源的 WriteOwner 访问权限，即使正常的访问控制不允许这样做。SeTakeOwnershipPrivilege 允许用户取得资源的所有权，因为拥有 WriteOwner 权限是实现该目的所必需的。SeRelabelPrivilege 绕过对资源强制标签的检查；通常，你只能将标签设置为等于或低于调用者的完整性级别。设置强制标签还需要对句柄具有 WriteOwner 访问权限，我们将在第6章中看到。
+SeTakeOwnershipPrivilege 和 SeRelabelPrivilege  这两项特权都与修改对象安全描述符有关，但作用机制不同。`SeTakeOwnershipPrivilege` 可以在访问检查的特权处理阶段满足 `WRITE_OWNER` 请求，使调用者能够取得对象所有权；它并不意味着可以任意指定所有者，具体可设置的所有者仍受相应规则约束。`SeRelabelPrivilege` 则用于修改对象的强制完整性级别。根据 Mandatory Integrity Check 的规范，令牌具有该特权时，MIC 的允许访问掩码会加入 `WRITE_OWNER`，从而允许为修改强制标签所需的访问继续通过该阶段。它不是在通用特权检查阶段直接授予 `WRITE_OWNER`，也不等于取得对象所有权。实际设置强制标签仍须满足相应安全描述符操作的其他授权要求，我们将在第 6 章中看到。
 
 我们将在后续章节讨论安全描述符(Security Descriptor)和访问检查时，查看这些特权使用的具体示例。现在，让我们转向通过沙箱限制访问的方法。
 
