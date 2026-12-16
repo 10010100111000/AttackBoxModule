@@ -5307,15 +5307,15 @@ Low Integrity、Restricting SID 和 Package SID 分别描述完整性级别、�
 
 ### 企业访问检查
 
-Windows 的企业部署通常会执行一些额外的访问检查。在独立安装的 Windows 上，您通常不需要这些检查，但如果存在这些检查，您仍应了解它们如何修改访问检查过程。
+在企业环境中，资源访问还可能受到对象类型授权和中央访问策略等机制的约束。这些机制在普通桌面场景中不一定经常出现，但在 Active Directory 和集中管理的文件服务器环境中十分重要。它们不会取代基本访问检查，而是在既有授权模型上增加更细致的控制。
 
 #### 对象类型访问检查
 
-前面介绍的自主访问检查算法处理了普通 ACE 和条件 ACE。对于 Active Directory 等需要按对象类型、属性集或具体属性分别授权的场景，Windows 还提供对象类型访问检查接口，例如内核模式的 `SeAccessCheckByType` 和用户模式系统调用 `NtAccessCheckByType`。这类检查在常规访问检查参数之外，还需要主体替换 SID 和对象类型列表：
+前面介绍的自主访问检查主要说明普通 ACE 和条件 ACE 如何参与授权。Active Directory 还需要进一步区分对象本身、属性集和具体属性的访问权限。为此，Windows 提供了对象类型访问检查接口，例如内核模式的 `SeAccessCheckByType` 和用户模式系统调用 `NtAccessCheckByType`。与普通访问检查相比，这类检查还需要提供两个信息：主体替换 SID 和对象类型列表。
 
-**Principal**：提供用于替换 ACE 中 `PRINCIPAL SELF`（S-1-5-10）的 SID。访问检查遇到该 SID 时，使用 Principal 指定的主体 SID 进行匹配。
+**Principal**：指定用于替换 ACE 中 `PRINCIPAL SELF`（S-1-5-10）的 SID。访问检查遇到该特殊 SID 时，使用 Principal 提供的 SID 进行匹配。
 
-**ObjectTypes**：描述本次访问检查涉及的对象类型 GUID 及其层次关系。系统据此确定对象 ACE 作用于对象本身、属性集还是具体属性。
+**ObjectTypes**：列出本次访问检查涉及的对象类型 GUID，并描述它们之间的层次关系。系统据此判断对象 ACE 适用于对象本身、属性集还是具体属性。
 
 需要特别区分 ACE 中两个容易混淆的 GUID 字段：
 
@@ -5378,15 +5378,15 @@ Full Access
 
 *代码清单 7-26：测试 Principal SID 替换*
 
-我们首先创建一个安全描述符，将所有者和组设置为 *SYSTEM* 用户 SID，并添加一个允许 ACE，授予 *SELF* SID GenericAll 访问权限 ❶。根据访问检查规则，这不应授予用户对该资源的任何访问权限。我们可以通过调用 `Get-NtGrantedAccess` ❷ 来确认这一点。
+首先创建一个安全描述符，将所有者和组设置为 *SYSTEM* 的 SID，再添加一条允许 ACE，向 *SELF* SID 授予 `GenericAll` 访问权❶。此时尚未提供 Principal SID，因此访问检查不会把 *SELF* 解析为当前用户，用户也就不会因这条 ACE 获得访问权限。调用 `Get-NtGrantedAccess` 可以验证这一结果❷。
 
-接下来，我们获取有效令牌的用户 SID，并将其作为 Principal 参数传递给 `Get-NtGrantedAccess` ❸。然后，DACL 检查会将 *SELF* SID 替换为 Principal SID，该 SID 与当前用户匹配，因此授予完全访问权限。此处的主体替换作用于 DACL 中的 ACE：系统将 *SELF* SID 替换为调用者提供的 Principal SID，再按替换后的 SID 执行匹配。安全描述符的 Owner 字段仍由独立的所有者检查处理。
+接下来，获取有效令牌中的用户 SID，并将其作为 `Principal` 参数传给 `Get-NtGrantedAccess`❸。访问检查将 DACL 中的 *SELF* SID 替换为这个 Principal SID。由于替换后的 SID 与当前用户 SID 相同，该允许 ACE 因而授予完全访问权限。需要注意，Principal 替换只改变 ACE 的受托主体，不会改变安全描述符的 Owner 字段；所有者检查仍按独立规则执行。
 
 另一个参数 `ObjectTypes` 用于描述本次检查涉及的对象类型。列表中的每个条目包含一个 GUID 和层级信息，用来表示对象本身、对象的属性集以及属性等授权节点。例如，访问 Active Directory 对象时，根节点可以表示用户或计算机对象，子节点则可以表示属性集及其包含的属性。
 
-每个条目都带有层级值，所有条目由此构成一棵对象类型树：级别 0 表示被访问的对象本身；级别 1 表示属性集等直接子节点；级别 2 表示属性集下的具体属性。Active Directory 的属性访问通常使用这三个层级。Win32 的 `OBJECT_TYPE_LIST` 最多支持五个层级（0 至 4），这是 API 的结构上限，而不是 AD 必须使用的层级数。
+每个条目都带有层级值，由此构成一棵对象类型树：级别 0 表示被访问的对象，级别 1 表示属性集等直接子节点，级别 2 表示属性集中的具体属性。Active Directory 的属性访问通常使用这三个层级。Win32 的 `OBJECT_TYPE_LIST` 最多支持五个层级（0 至 4）；这是 API 允许的最大深度，并不意味着 Active Directory 必须使用全部层级。
 
-`OBJECT_TYPE_LIST` 的第一个元素必须是唯一的 0 级根节点，其余元素按照父子层级顺序排列。调用者只需列出本次访问请求涉及的对象类型，不必枚举对象的全部属性。Active Directory 正是利用这一层次结构实现对象、属性集和属性的细粒度访问控制，如图 7-4 所示。
+`OBJECT_TYPE_LIST` 的第一个元素必须是唯一的 0 级根节点，其余元素按照层级关系排列。调用者只需列出本次请求涉及的对象类型，无须枚举对象的全部属性。Active Directory 借助这一层次结构，对对象、属性集和具体属性实施细粒度的访问控制，如图 7-4 所示。
 
 ![对象类型树与 Object ACE 的作用范围](./image/diagrams/object-type-access-tree.svg)
 
@@ -5398,7 +5398,7 @@ Full Access
 
 图 7-4：Active Directory 风格的属性
 
-图 7-4 中的每个节点显示了我们为其指定的名称、ObjectType GUID 的一部分以及当前的 RemainingAccess 值（在本例中为 GenericAll）。级别 0 对应于顶级对象，列表中只能有一个。级别 1 是属性集，此处编号为 1 和 2。在每个属性集下方，级别 2 是各个属性。
+图 7-4 中的每个节点都显示了名称、部分 ObjectType GUID，以及当前的 `RemainingAccess` 值（本例初始值为 `GenericAll`）。级别 0 是被访问的对象，整棵树只能有一个根节点；级别 1 表示属性集（图中为属性集 1 和属性集 2）；级别 2 则表示各属性集包含的具体属性。
 
 对象类型树使一个 ACE 可以针对某个节点及其层级范围授予或拒绝访问。允许 ACE 命中属性集时，相应权限会应用于该属性集及其后代属性；拒绝 ACE 命中某个属性时，拒绝状态会向祖先节点传播，并可能使针对属性集或整个对象的访问请求失败。
 
@@ -5582,11 +5582,11 @@ STATUS_ACCESS_DENIED               ReadControl  Property Z
 
 #### 中央访问策略
 
-中央访问策略（Central Access Policy，CAP）是动态访问控制（Dynamic Access Control，DAC）的一部分，自 Windows Server 2012 和 Windows 8 起提供。CAP 将企业级授权规则集中部署到资源服务器，并结合用户声明、设备声明和资源属性，对资源本地 DACL 的授权结果施加额外限制。
+中央访问策略（Central Access Policy，CAP）是动态访问控制（Dynamic Access Control，DAC）的一部分，自 Windows Server 2012 和 Windows 8 起提供。它将企业级授权规则集中部署到资源服务器，并结合用户声明、设备声明和资源属性，对资源本地 DACL 已授予的访问权限施加进一步限制。
 
-**用户声明（User Claim）**描述与用户账户相关的属性，例如所属国家、部门或安全级别。Active Directory 可以将目录属性映射为声明，并在支持声明的身份验证过程中将其提供给资源服务器。声明随身份验证形成安全上下文；目录属性更新后，现有安全上下文中的声明不会自动刷新，需通过新的身份验证或相应的凭据更新流程取得新值。
+**用户声明（User Claim）**描述用户账户的属性，例如所属国家、部门或安全级别。Active Directory 可以将目录属性映射为声明，并在支持声明的身份验证过程中将其传递给资源服务器。声明会随身份验证结果进入安全上下文。目录属性发生变化后，已经建立的安全上下文不会因此自动更新；要取得新声明，通常需要重新进行身份验证或执行相应的凭据更新。
 
-**设备声明（Device Claim）**描述发起访问的设备属性，例如设备所属类别、管理状态或合规状态。资源服务器依据域配置和身份验证所提供的设备信息评估这些声明。图 7-7 展示了文件服务器如何结合用户、设备和资源属性执行中央访问策略。
+**设备声明（Device Claim）**描述发起访问的设备属性，例如设备类别、管理状态或合规状态。资源服务器根据域配置以及身份验证过程中提供的设备信息评估这些声明。图 7-7 展示了文件服务器如何结合用户声明、设备声明和资源属性执行中央访问策略。
 
 ![img](./image/02.PART%20II%20THE%20WINDOWS%20SECURITY%20REFERENCE%20MONITOR/Figure7-7.webp)
 
@@ -5594,7 +5594,7 @@ STATUS_ACCESS_DENIED               ReadControl  Property Z
 
 中央访问策略由一条或多条中央访问规则（Central Access Policy Rule，CAPR）组成。资源安全描述符通过 SACL 中的 `SYSTEM_SCOPED_POLICY_ID_ACE` 关联 CAP。执行访问检查时，系统先依据资源本地安全描述符计算访问结果，再评估适用的 CAPR。每条规则包含用于授权的安全描述符及适用性条件；规则中的条件 ACE 可以引用用户声明、设备声明和资源属性。最终访问结果必须同时满足本地 DACL 和所有适用的中央访问规则。通过网络访问文件服务器时，用户声明和设备声明还依赖相应的 Kerberos、域控制器及资源服务器配置。
 
-与逐个修改文件安全描述符中的条件 ACE 相比，CAP 将规则集中存储和管理，并通过组策略部署到资源服务器。策略部署完成后，还需要通过资源安全描述符中的作用域策略 ID 将相应资源关联到 CAP。
+与逐个修改文件安全描述符中的条件 ACE 相比，CAP 将授权规则集中管理，并通过组策略部署到资源服务器。完成策略部署后，还必须在目标资源的安全描述符中配置相应的作用域策略 ID，才能将该资源关联到 CAP。
 
 CAP 为资源本地 DACL 增加统一的企业级授权约束。例如，用户通过本地权限可以修改文件 DACL，但只要资源仍关联适用的 CAP，放宽本地 DACL 就不会消除中央规则施加的限制。
 
