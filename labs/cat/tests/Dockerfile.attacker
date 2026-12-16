@@ -5,5 +5,7 @@ RUN apt-get update \
  && pip install --no-cache-dir requests==2.32.3 pexpect==4.9.0
 WORKDIR /opt/cat-tests
 COPY attack.py /opt/cat-tests/attack.py
+COPY attack_web.py /opt/cat-tests/attack_web.py
+COPY attack_user.py /opt/cat-tests/attack_user.py
 COPY cat1.jpg /opt/cat-tests/cat1.jpg
 CMD ["python3", "/opt/cat-tests/attack.py"]
