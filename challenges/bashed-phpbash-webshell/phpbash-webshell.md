@@ -18,7 +18,7 @@ lab: bashed
 本题在取得 Web 服务账户 `www-data` 的命令执行能力并读取对应 Flag 后结束，不要求取得 arrexel 的交互式主机账户、SSH 会话或 Root 权限。
 
 ~~~quiz
-title: Developer Console
+title: Web 服务账户 Flag
 kind: flag
 prompt: |
   找到并使用网站遗留的开发工具，取得 Web 服务账户的命令执行能力，并提交该账户能够读取的完整 Flag。
