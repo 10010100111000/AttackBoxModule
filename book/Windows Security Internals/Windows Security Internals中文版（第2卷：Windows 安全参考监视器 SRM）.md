@@ -5828,9 +5828,11 @@ Status               Privileges                 GrantedAccess
 
 为了观察特权的作用，示例取得当前筛选令牌关联的链接令牌❻。UAC 拆分令牌机制会为管理员账户提供关联的完整令牌；普通标准用户通常没有可用的链接令牌。随后，在链接令牌上启用 `SeTakeOwnershipPrivilege`❼，再次请求 `WriteOwner`。访问检查的特权处理阶段识别到该特权已启用，便可用它满足 `WRITE_OWNER` 请求。因此，这次检查返回 `STATUS_SUCCESS`，授予掩码包含 `WriteOwner`❽。`Privileges` 列记录了本次检查实际使用的特权。
 
-获得 `WRITE_OWNER` 后，调用者便具备修改对象所有者字段的访问权。实际更新可通过 `SetSecurityInfo` 或 `SetNamedSecurityInfo` 完成，并在 `SECURITY_INFORMATION` 参数中指定 `OWNER_SECURITY_INFORMATION`。所有者 SID 的赋值还受令牌权限约束：未启用 `SeRestorePrivilege` 时，调用者可以指定自己的用户 SID，或令牌中带有 `SE_GROUP_OWNER` 属性的组 SID；启用 `SeRestorePrivilege` 后，则可以指定任意有效的用户或组 SID。`WRITE_OWNER` 控制所有者字段的修改；修改 DACL 需要 `WRITE_DAC`，写入文件数据则需要相应的数据访问权限。
+获得 `WRITE_OWNER` 表示调用者通过访问检查，具备请求修改对象所有者的权限。但这并不意味着可以不受限制地指定任意所有者 SID。实际修改可以通过 `SetSecurityInfo` 或 `SetNamedSecurityInfo` 完成，并在 `SECURITY_INFORMATION` 中指定 `OWNER_SECURITY_INFORMATION`。所有者 SID 的选择还受到令牌权限约束：未启用 `SeRestorePrivilege` 时，调用者通常只能指定自己的用户 SID，或令牌中具有 `SE_GROUP_OWNER` 属性的组 SID；启用 `SeRestorePrivilege` 后，才可以指定其他有效的用户或组 SID。
 
-可以在调试器中逐步进入 `Get-PSGrantedAccess`，观察特权检查、所有者检查和 DACL 检查对剩余访问掩码的影响。还可以改变安全描述符中的所有者、DACL ACE 及请求掩码，比较不同输入下的检查结果。
+还要区分不同的安全描述符修改权限：`WRITE_OWNER` 用于请求修改 Owner 字段；修改 DACL 需要 `WRITE_DAC`；写入文件数据则需要相应的文件数据访问权。
+
+如果希望进一步观察这些概念之间的关系，可以在调试器中逐步执行 `Get-PSGrantedAccess`，查看特权检查、所有者检查和 DACL 检查如何影响剩余访问掩码。也可以改变安全描述符中的 Owner SID、DACL ACE 或请求访问掩码，比较不同条件下的结果。
 
 
 
@@ -5838,7 +5840,7 @@ Status               Privileges                 GrantedAccess
 
 #### 计算资源的授予访问权限
 
-实际分析系统对象时，可以使用 NtObjectManager 提供的 `Get-NtGrantedAccess`。该命令根据对象类型使用相应的 `GenericMapping`，将通用访问权转换为对象类型特定的访问掩码。未指定 `-Access` 时，命令请求 `MAXIMUM_ALLOWED`，由 Windows 根据指定令牌和安全描述符计算可授予的最大访问权限。代码清单 7-34 在第 6 章对象枚举脚本的基础上，读取对象安全描述符并计算当前有效令牌的访问结果。
+分析实际系统对象时，可以使用 NtObjectManager 提供的 `Get-NtGrantedAccess`。该命令会根据对象类型采用相应的 `GenericMapping`，将通用访问权转换为该对象类型对应的具体访问掩码。默认情况下，如果没有指定 `-Access`，命令会请求 `MAXIMUM_ALLOWED`，由 Windows 根据令牌和安全描述符计算该主体能够获得的最大访问权限。代码清单 7-34 在第 6 章对象枚举示例的基础上，读取对象安全描述符并计算当前令牌的访问结果。
 
 
 
@@ -5888,15 +5890,15 @@ SyncRootManagerRegistryUpdateEvent Event       QueryState, ModifyState, ...
 
 参考：[Get-NtGrantedAccess 实现（NtObjectManager）](https://github.com/googleprojectzero/sandbox-attacksurface-analysis-tools/blob/main/NtObjectManager/Cmdlets/Object/GetGrantedAccessCmdletBase.cs)、[Get-NtGrantedAccess 参数实现](https://github.com/googleprojectzero/sandbox-attacksurface-analysis-tools/blob/main/NtObjectManager/Cmdlets/Object/GetNtGrantedAccessCmdlet.cs)。
 
-该脚本基于代码清单 6-37 修改。与原脚本只检查所有者 SID 不同，这里将对象安全描述符传递给 `Get-NtGrantedAccess`❶。未指定 `-Token` 时，命令使用当前有效令牌，并将其复制为 Identification 级别的模拟令牌执行访问检查。未指定 `-Access` 时，默认请求 `MAXIMUM_ALLOWED`，因此输出表示该令牌根据对象安全描述符能够获得的最大访问掩码。
+该脚本由代码清单 6-37 修改而来。与原脚本只检查对象的 Owner SID 不同，这里将对象安全描述符传递给 `Get-NtGrantedAccess`，让系统根据访问令牌和 DACL 执行访问检查❶。未指定 `-Token` 时，命令使用当前有效令牌，并以 Identification 级别的模拟令牌执行检查。未指定 `-Access` 时，命令请求 `MAXIMUM_ALLOWED`，因此输出表示该令牌依据对象安全描述符能够获得的最大访问掩码。
 
-这里计算的是基于令牌和安全描述符的访问检查结果，并非读取已打开句柄上实际授予的访问权。如果要检查其他主体，可以通过 `-Token` 传入相应令牌；命令需要复制令牌并查询其信息，因此传入的令牌句柄必须具备所需访问权限。
+这里得到的是根据指定令牌和安全描述符计算出的访问检查结果，而不是某个已打开句柄实际获得的访问权限。若要检查其他主体，可以通过 `-Token` 传入相应的访问令牌。命令需要查询并复制该令牌，因此传入的令牌句柄必须具有相应的访问权限。
 
 ### 总结
 
-本章介绍了 Windows 访问检查的主要组成部分：强制访问检查、令牌特权检查、所有者检查和自主访问检查。通过这些机制，Windows 将访问令牌中的身份与权限信息、安全描述符中的访问控制规则，以及本次请求的访问掩码结合起来，确定最终授予的访问权限。
+本章围绕 Windows 如何决定主体能否访问对象展开。访问检查会综合考虑访问令牌中的用户与组身份、特权和完整性级别，以及安全描述符中的所有者信息、DACL 和其他适用的安全策略，最终确定请求能够获得哪些访问权限。
 
-本章还讨论了受限令牌、Write-restricted Token 和 LowBox 令牌如何改变授权过程，说明普通 SID、Restricting SID、Package SID 与 Capability SID 分别承担的作用。最后，通过对象类型访问检查和中央访问策略，进一步展示 Windows 如何对对象、属性以及企业资源实施细粒度授权。
+本章还介绍了受限令牌、Write-restricted Token 和 LowBox 令牌如何改变访问检查过程，解释普通 SID、Restricting SID、Package SID 与 Capability SID 在授权中的不同作用。最后，通过对象类型访问检查和中央访问策略，进一步说明 Windows 如何将授权控制细化到对象、属性以及企业资源层面。
 
 ## 8. 其他访问检查使用场景
 
