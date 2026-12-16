@@ -5102,7 +5102,7 @@ return Get-AccessResult STATUS_ACCESS_DENIED
 | 纯写入 | 必须通过 | 必须通过 |
 | 读写混合 | 必须通过 | 请求包含写访问权，因此会启动限制 SID 检查；是否授予整个请求，仍取决于该访问检查的完整判定结果 |
 
-判断请求是否包含写访问权，必须先按对象类型的 Generic Mapping 将通用权限转换为具体访问位，再检查映射后的掩码。以文件对象为例，`FILE_WRITE_DATA`、`FILE_APPEND_DATA` 和 `FILE_WRITE_ATTRIBUTES` 都属于写入相关权限；`SYNCHRONIZE` 表示等待对象的权限，本身不属于写访问权。`GENERIC_READ` 与 `GENERIC_WRITE` 的映射都可能包含 `SYNCHRONIZE`，因此不能仅凭该位判断请求属于写访问。读写混合请求只要包含写入相关访问位，就会启动 Restricting SID 检查。
+判断请求是否包含写访问权，必须先按对象类型的 Generic Mapping 将通用权限转换为具体访问位，再检查映射后的掩码。以文件对象为例，`FILE_WRITE_DATA`、`FILE_APPEND_DATA` 和 `FILE_WRITE_ATTRIBUTES` 都属于写入相关权限；`SYNCHRONIZE` 表示等待对象的权限，本身不属于写访问权。`GENERIC_READ` 与 `GENERIC_WRITE` 的映射都可能包含 `SYNCHRONIZE`，因此不能仅凭该位判断请求属于写访问。读写混合请求只要包含写入相关访问位，就会启动 Restricting SID 检查。 `Test-NtAccessMask -WriteRestricted` 并不是简单检查请求中是否出现 `GENERIC_WRITE` 位；它结合标准访问映射和对象类型的 Generic Mapping，排除同时属于读取或执行映射的访问位，再判断剩余掩码是否包含写专用访问权。代码清单 7-21 使用的是进入自主访问检查前保存的 `$RemainingAccess`，因此已经由特权或所有者规则满足的访问位不会再次参与触发判断。触发后，该示例将保存的整个待检查掩码交给 Restricting SID 轮次，而不是把读写混合请求拆成两个独立掩码。
 
 ![Write-restricted Token 的访问范围](./image/diagrams/write-restricted-token.svg)
 
@@ -5155,22 +5155,21 @@ if (!$token.AppContainer -or $Restricted) {
 $effective_access = $access -bor $ac_access
 
 ## 将 ACE switch 语句中的 Allowed 分支替换为以下代码。
+## 本示例不实现 LowBox 双身份检查与 ObjectTypeList 的联合计算。
+if ($token.AppContainer -and $null -ne $Context.ObjectTypes) {
+    throw "LowBox access checks with ObjectTypeList are not implemented in this example."
+}
+
 "Allowed" {
     if (Test-NtTokenGroup -Token $token -Sid $sid -Restricted:$Restricted) {
       ❶ $access = Revoke-NtAccessMask $access $ace.Mask
-        if ($null -ne $Context.ObjectTypes) {
-            Revoke-ObjectTypeTreeAccess $Context.ObjectTypes $ace.Mask
-        }
     } else {
       ❷ if ($Restricted) {
             break
         }
 
-      ❸ if (Test-NtTokenGroup -Token $token $sid -Capability) {
+      ❸ if (Test-NtTokenGroup -Token $token -Sid $sid -Capability) {
           ❹ $ac_access = Revoke-NtAccessMask $ac_access $ace.Mask
-            if ($null -ne $Context.ObjectTypes) {
-                Revoke-ObjectTypeTreeAccess $Context.ObjectTypes $ace.Mask
-            }
         }
     }
 }
@@ -5192,7 +5191,9 @@ $Context.RemainingAccess = $effective_access
 
 首先，使用 `Test-NtTokenGroup` 按当前轮次的身份集合检查 ACE SID。若普通身份或 Restricting SID 匹配，就从 `$access` 中移除该 ACE 已满足的访问位❶；如果普通身份未匹配，则在第一轮检查中继续判断 ACE SID 是否属于应用容器的包身份或能力身份❷。第二轮只针对 Restricting SID 列表执行检查，不再执行 LowBox 身份匹配，因此 `$Restricted` 为真时会跳过能力身份分支。
 
-接下来，算法通过 `Test-NtTokenGroup -Capability` 检查包 SID、适用的通用应用程序包 SID以及令牌中的 Capability SID❸。匹配成功后，从应用容器身份的剩余访问掩码 `$ac_access` 中移除相应权限位❹。普通用户/组身份与应用容器身份必须分别维护剩余访问掩码：`$access` 记录普通身份（或第二轮中的 Restricting SID）尚未满足的请求，`$ac_access` 记录应用容器身份尚未满足的请求。对象类型树则记录当前轮次中各对象类型节点的有效剩余访问；无论权限由普通身份还是包/能力身份满足，都要同步更新对应节点，避免后续 `DeniedObject` ACE 使用过期状态。`$ac_access` 以原始 `DesiredAccess` 初始化，只在 AppContainer 的第一轮普通身份检查中参与计算；第二轮 Restricting SID 检查以及普通令牌检查均将其置零。这样，普通身份一侧通过所有者隐含权限获得的权限，也必须同时得到应用容器身份一侧的 DACL 授权，才能进入最终结果。
+接下来，算法通过 `Test-NtTokenGroup -Capability` 检查包 SID、适用的通用应用程序包 SID以及令牌中的 Capability SID❸。匹配成功后，从应用容器身份的剩余访问掩码 `$ac_access` 中移除相应权限位❹。普通用户/组身份与应用容器身份必须分别维护剩余访问掩码：`$access` 记录普通身份（或第二轮中的 Restricting SID）尚未满足的请求，`$ac_access` 记录应用容器身份尚未满足的请求。`$ac_access` 以原始 `DesiredAccess` 初始化，只在 AppContainer 的第一轮普通身份检查中参与计算；第二轮 Restricting SID 检查以及普通令牌检查均将其置零。这样，普通身份一侧通过所有者隐含权限获得的权限，也必须同时得到应用容器身份一侧的 DACL 授权，才能进入最终结果。
+
+本清单没有实现 LowBox 双身份检查与 `ObjectTypeList` 的联合计算，因此不能让普通身份和应用容器身份共用同一棵对象类型树。若要支持对象类型检查，必须分别维护两侧每个节点的剩余访问掩码，并在节点级合并两侧结果后再处理对象 ACE。本清单明确限定为未传入 `$Context.ObjectTypes` 的 LowBox 请求；后面的对象类型树示例不代表这一组合场景。
 
 需要注意，这段代码演示的是 DACL 中包身份和能力身份的授权计算。网络、设备等能力还受相应系统隔离组件和资源访问接口控制；具体能力能否使用，应结合对应的系统策略和资源访问路径判断。
 
