@@ -5101,7 +5101,7 @@ return Get-AccessResult STATUS_ACCESS_DENIED
 
 #### LowBox 令牌
 
-在进一步阅读代码前，先区分包身份与能力身份。**Package SID 标识“哪个应用容器”**；**Capability SID 表示“该应用容器声明并获准使用哪类能力”**。两者都不是用户 SID 的替代品，而是叠加在传统用户/组身份之上的另一组授权主体。
+在分析 LowBox 访问检查之前，需要区分包身份与能力身份。**Package SID 标识应用容器本身**，用于将资源授权给特定应用包；**Capability SID 标识应用容器获准使用的能力类别**，用于按能力授予资源访问权限。两类 SID 都与传统用户和组 SID 一起参与授权，各自承担不同的身份识别与访问控制职责。
 
 | 身份 | 回答的问题 | DACL 中的授权含义 |
 | --- | --- | --- |
@@ -5118,7 +5118,7 @@ return Get-AccessResult STATUS_ACCESS_DENIED
 
 还要注意，Package SID 与 Capability SID 的授权粒度不同。向 Package SID 授权意味着针对该应用包身份开放资源；向某个 Capability SID 授权，则是向拥有该能力的应用容器开放资源。ALL APPLICATION PACKAGES 的授权范围通常更广。
 
-LowBox 令牌的访问检查与受限令牌存在相似之处，但使用的是应用容器身份及能力 SID。对于受 DACL 保护的资源，通常既要满足普通用户及组 SID 的授权条件，也要满足应用容器相关身份的授权条件，最终允许的权限受到两者的共同限制。原书还指出 LowBox 检查具有以下特点：
+LowBox 令牌在传统用户/组身份检查之外，还执行应用容器身份检查。对于受 DACL 保护的资源，系统分别计算普通身份和应用容器身份能够获得的访问权限，并以两者的交集作为 DACL 阶段的有效授权结果。其主要规则如下：
 
 - 除了能力 SID，还考虑应用容器的包 SID。
 - 能力 SID 需要具有相应的启用属性，才能作为有效能力参与检查。
@@ -5130,9 +5130,9 @@ LowBox 令牌的访问检查与受限令牌存在相似之处，但使用的是�
 - *ALL APPLICATION PACKAGES*（所有应用程序包，S-1-15-2-1）
 - *ALL RESTRICTED APPLICATION PACKAGES*（所有受限应用程序包，S-1-15-2-2）
 
-`WIN://NOALLAPPPKG` 安全属性决定 LowBox 令牌如何匹配两个特殊的应用程序包 SID。属性不存在或值为 0 时，包 SID 检查可以匹配 `ALL APPLICATION PACKAGES`（S-1-15-2-1）和 `ALL RESTRICTED APPLICATION PACKAGES`（S-1-15-2-2）；属性存在且值为 1 时，系统不再让令牌匹配 `ALL APPLICATION PACKAGES`，而改为只考虑 `ALL RESTRICTED APPLICATION PACKAGES`。这正是 LPAC 与普通 AppContainer 在默认包 SID 授权范围上的关键区别。对于具体资源，仍需检查其 DACL、包 SID、能力 SID 和适用的其他访问控制条件。
+`WIN://NOALLAPPPKG` 安全属性控制 LowBox 令牌对两个特殊应用程序包 SID 的匹配方式。属性不存在或值为 0 时，令牌的包身份可以匹配 `ALL APPLICATION PACKAGES`（S-1-15-2-1）和 `ALL RESTRICTED APPLICATION PACKAGES`（S-1-15-2-2）。属性值为 1 时，令牌不再匹配 `ALL APPLICATION PACKAGES`，而使用 `ALL RESTRICTED APPLICATION PACKAGES` 进行相应匹配。该属性因此构成普通 AppContainer 与 LPAC 默认包身份授权范围的重要区别。具体资源能否访问，仍由目标 DACL 中适用的包 SID、能力 SID 及其他访问控制条件共同决定。
 
-设置该令牌安全属性需要 `SeTcbPrivilege`。Windows 的进程创建接口提供相应选项，可在创建进程时将 `WIN://NOALLAPPPKG` 属性加入令牌；这不是普通应用通过修改自己的清单就能任意切换的开关。代码清单 7-22 展示了本书访问检查模型中允许 ACE 的 LowBox 处理方式，并标明了应将该处理逻辑加入代码清单 7-17 的位置。为使这些补丁片段能够与前面的函数衔接，需要在代码清单 7-2 的上下文中保存原始 `DesiredAccess`，并将 `Get-DiscretionaryAccess` 的参数扩展为 `$Context` 与可选的 `[switch]$Restricted`。后者用于区分普通身份检查和 Restricting SID 检查；前者用于初始化独立的 AppContainer 剩余访问掩码。
+设置该令牌安全属性需要 `SeTcbPrivilege`。Windows 提供的进程创建接口可以在创建进程时将 `WIN://NOALLAPPPKG` 属性加入令牌，因此该属性由具备相应权限的创建方控制，而不是由应用程序单独修改清单即可决定。代码清单 7-22 展示了本书访问检查模型中允许 ACE 的 LowBox 处理方式，并标明了应将该处理逻辑加入代码清单 7-17 的位置。为使这些补丁片段能够与前面的函数衔接，需要在代码清单 7-2 的上下文中保存原始 `DesiredAccess`，并将 `Get-DiscretionaryAccess` 的参数扩展为 `$Context` 与可选的 `[switch]$Restricted`。后者用于区分普通身份检查和 Restricting SID 检查；前者用于初始化独立的 AppContainer 剩余访问掩码。
 
 
 
@@ -5175,13 +5175,15 @@ $Context.RemainingAccess = $effective_access
 
 *代码清单 7-22：针对允许ACE的lowbox访问检查实现*
 
-第一个测试验证SID是否在令牌的组列表中。如果在组列表中找到该SID，则从剩余的访问检查中移除该掩码❶。如果组测试失败，我们检查它是否为包或能力SID。我们必须确保不会在受限SID模式下进行检查❷，因为该模式不定义lowbox检查。
+首先，使用 `Test-NtTokenGroup` 在当前检查轮次的身份集合中查找 ACE 的 SID。如果匹配成功，就从普通身份的剩余访问掩码 `$access` 中移除该 ACE 已满足的权限位❶。如果普通身份不匹配，则在第一轮普通身份检查中继续检查该 SID 是否属于应用容器的包身份或能力身份❷。第二轮 Restricting SID 检查只处理限制 SID 列表，不执行 LowBox 身份匹配，因此 `$Restricted` 为真时会跳过能力身份分支。
 
-我们对能力SID的检查包括包SID和*ALL APPLICATION PACKAGES* SID❸。如果找到匹配项，我们从剩余的访问中移除该掩码❹。然而，我们需要为普通SID和AppContainer SID维护单独的剩余访问值。这里的代码是为了说明 DACL 中两类主体如何共同约束访问的教学模型；它不涵盖所有 Windows AppContainer 资源访问路径。尤其是网络访问等能力还会由相应的系统隔离组件执行专门检查，不能仅凭某个 Capability SID 出现在令牌中，就推断应用可以访问任意网络端点或设备。因此，我们创建两个变量：`$access` 和 `$ac_access`。`$access` 追踪普通用户/组或限制 SID 的剩余请求；`$ac_access` 则初始化为上下文中保存的原始 `DesiredAccess`，仅在 AppContainer 的**第一轮普通身份检查**中参与计算。第二轮 Restricting SID 检查时，包身份授权已经在第一轮检查过，因此必须将 `$ac_access` 清零，避免再次要求包 SID 或能力 SID 授权。对于非 AppContainer 令牌，`$ac_access` 同样清零。这样做是为了避免仅凭普通令牌的所有者隐含权限（例如 `WriteDac`）就让 AppContainer 获得访问；AppContainer 仍需由包 SID 或能力 SID 的适用允许 ACE 满足相应权限。
+接下来，算法通过 `Test-NtTokenGroup -Capability` 检查包 SID、适用的通用应用程序包 SID以及令牌中的 Capability SID❸。匹配成功后，从应用容器身份的剩余访问掩码 `$ac_access` 中移除相应权限位❹。普通用户/组身份与应用容器身份必须分别维护剩余访问掩码：`$access` 记录普通身份（或第二轮中的 Restricting SID）尚未满足的请求，`$ac_access` 记录应用容器身份尚未满足的请求。`$ac_access` 以原始 `DesiredAccess` 初始化，只在 AppContainer 的第一轮普通身份检查中参与计算；第二轮 Restricting SID 检查以及普通令牌检查均将其置零。这样，普通身份一侧通过所有者隐含权限获得的权限，也必须同时得到应用容器身份一侧的 DACL 授权，才能进入最终结果。
+
+需要注意，这段代码演示的是 DACL 中包身份和能力身份的授权计算。网络、设备等能力还受相应系统隔离组件和资源访问接口控制；具体能力能否使用，应结合对应的系统策略和资源访问路径判断。
 
 每次处理 ACE 后，都应计算 `$effective_access = $access -bor $ac_access`，并以它作为本轮的剩余访问结果。应在进入 ACE 循环前先计算一次初始值，这样空 DACL 不会因循环从未执行而留下未初始化的结果。循环的提前结束条件也必须检查 `$effective_access` 是否为空，而不能只检查 `$access`❺；函数最后应将 `$effective_access` 写回 `$Context.RemainingAccess`。
 
-**NULL DACL 需要单独处理。** 对普通令牌，NULL DACL 表示没有 DACL 限制；但 AppContainer 还有独立的包/能力身份检查。NULL DACL 中没有任何 ACE 可以明确授权这些身份，因此不能把普通令牌的“完全访问”结果直接套用到 AppContainer。对 AppContainer，应保留原始请求作为未满足的访问掩码，使访问检查失败。空 DACL 则不同：它包含 DACL，但没有任何允许 ACE；因此同样无法满足 AppContainer 的包/能力身份授权。
+**NULL DACL 与空 DACL 的处理需要区分普通令牌和 AppContainer。** 对普通令牌，NULL DACL 表示 DACL 不限制访问；空 DACL 则不包含任何允许 ACE，无法通过 DACL 授予访问。AppContainer 还必须通过包 SID 或能力 SID 的独立授权检查。NULL DACL 没有 ACE 可供应用容器身份匹配，空 DACL 同样没有允许 ACE，因此两种情况下都无法满足 AppContainer 的身份授权要求。教学实现会保留原始请求掩码，使该阶段返回拒绝。
 
 接下来，我们将添加一些额外的检查，以更好地将AppContainer进程与现有的低完整性级别沙箱（如Internet Explorer的保护模式）隔离。我们实施的第一个更改影响强制访问检查。如果对lowbox令牌的检查失败，我们再次检查安全描述符的完整性级别。如果完整性级别低于或等于Medium，我们假定检查成功。尽管lowbox令牌具有Low完整性级别（如第4章所示），这通常会阻止对资源的写入访问，但此行为允许更特权的应用程序授予lowbox令牌对资源的访问权限，同时阻止低完整性级别沙箱。
 
