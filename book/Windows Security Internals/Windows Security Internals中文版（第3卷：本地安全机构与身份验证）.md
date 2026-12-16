@@ -2584,6 +2584,12 @@ Everyone: (Allowed)(None)(Full Access)
 
 缓解此行为的唯一方法是在对象的安全描述符中设置 `DaclProtected` 控制标志以阻止继承（同时，管理员绝不应向非管理员用户授予 `WriteDac` 访问权限）。
 
+**目录对象的 ACE 继承需要同时考虑父对象、目标对象类型和继承标志。** 父对象上的 ACE 可以通过 `OBJECT_INHERIT_ACE`、`CONTAINER_INHERIT_ACE` 等标志传递到适用的子对象；目录服务还会根据对象类和对象特定 ACE 中的 `InheritedObjectType` 判断该规则是否适用于当前子对象类型。`ObjectType` 则限定 ACE 所授予或拒绝的访问权对象，例如某个属性或子对象类。两种 GUID 作用不同：前者限定访问权针对什么，后者限定继承到哪类对象。
+
+继承标志还决定 ACE 在当前对象上是否立即生效，或仅作为后代对象的继承模板。`INHERIT_ONLY_ACE` 表示该 ACE 不作用于当前对象；`NO_PROPAGATE_INHERIT_ACE` 限制继承继续向更深层级传播。对象的 DACL 保护标志（`SE_DACL_PROTECTED`，在管理界面中常显示为“禁用继承”）则阻止父对象的可继承 ACE 自动合并到该对象。保护 DACL 不会删除对象上已有的显式 ACE，也不意味着对象不再执行访问检查。
+
+因此，检查某个 OU 或用户对象的权限时，不能只看该对象当前显示的 ACE 列表。还应区分显式 ACE 与继承 ACE，确认 ACE 的继承来源、适用对象类、访问权 GUID、是否为 inherit-only，以及目标对象是否启用了 DACL 保护。父 OU 上一条允许写入属性的 ACE，只有在继承范围和对象类型均匹配时，才会对下级对象产生相应效果。
+
 #### 检查安全描述符的继承安全
 
 由于安全描述符是基于对象层次结构分配的，因此可以使用 `Search-Win32SecurityDescriptor` PowerShell 命令定位其继承 ACE 的来源。在 代码清单 11-23 中，我们查找 Users 容器的继承 ACE。
@@ -2656,6 +2662,10 @@ ObjectType 限定访问权针对的类型，例如属性或子对象类。Inheri
 DACL 检查通过也不意味着 LDAP 操作一定成功。目录服务器还要处理对象架构、必需属性、语法、值约束和具体操作的额外安全规则。验证写入与普通属性写入的区别，正体现在服务器对操作语义的额外要求上。
 
 阅读目录对象权限时，先确认操作、目标对象及其类，再识别 ACE 的访问掩码、GUID 类型、受托主体与继承状态。不要仅依据工具显示的友好名称推断最终权限。
+
+还要区分**查询可见性、属性读取权和目录修改权**。LDAP 搜索返回某个对象，说明该对象在本次搜索中对调用者可见；返回某个属性值，说明服务器允许本次读取该属性。两者都不能证明调用者拥有 `WriteProperty`、`CreateChild`、`DeleteChild`、`WriteDacl` 或控制访问权。反过来，调用者可能知道对象的 DN，却因缺少 List 或 ListObject 等权限而无法通过父对象枚举发现它；这也不代表对象不存在。
+
+目录服务器对一次操作的处理不仅包括 DACL 访问检查，还可能包括架构约束、属性语法和值检查、对象状态限制，以及针对特定操作的附加安全规则。例如，读取 `unicodePwd` 不会因为普通 `ReadProperty` ACE 而变得可行；密码修改使用专门的控制访问权和密码操作规则。由此可见，LDAP 查询结果反映的是一次具体请求的结果，而不是对目录对象全部有效权限的完整报告。
 
 参考：[MS-DTYP: ACCESS_ALLOWED_OBJECT_ACE](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/c79a383c-2b3f-4655-abe7-dcbb7ce0cfbe)、[Control Access Rights](https://learn.microsoft.com/en-us/windows/win32/ad/control-access-rights)、[MS-ADTS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/)（访问控制及继承相关章节）。
 
