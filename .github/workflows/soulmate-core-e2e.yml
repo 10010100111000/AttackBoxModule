@@ -100,8 +100,8 @@ jobs:
               assert re.search(r"(?m)^tags:", content), filename
               assert re.search(r"(?m)^summary:", content), filename
               assert re.search(r"(?m)^level:", content), filename
-              assert "**访问入口：**" in content, f"{filename}: missing public entry"
-              assert "soulmate.trytopwn.test" in content and "ftp.soulmate.trytopwn.test" in content, filename
+              assert "**初始访问入口：**" in content and "http://<靶机 IP>:80/" in content, f"{filename}: missing direct-IP public entry"
+              assert "soulmate.trytopwn.test" not in content and "ftp.soulmate.trytopwn.test" not in content, f"{filename}: later virtual hosts must be discovered, not pre-disclosed"
               assert content.count('answer: "') == len(answers), filename
               for answer in answers:
                   assert f'answer: "{answer}"' in content, filename
