@@ -399,29 +399,3 @@ if __name__ == "__main__":
     else:
         main()
 , decoded_twig_html)
-            assert credential, "Twig RCE output did not expose the backup-script OFFSITE_PASS comment"
-            Path(MAX_PASSWORD_FILE).write_text(credential.group(1) + "\n", encoding="utf-8")
-            os.chmod(MAX_PASSWORD_FILE, 0o600)
-            print("PASS: Patrick submitted the real Twig sandbox-bypass payload through Grav Admin; it returned the Web Flag and backup-script SSH credential")
-
-            assert not errors, f"browser JavaScript errors: {errors}"
-            print("PASS: native password reset, Patrick Admin login, page CRUD and public Twig rendering")
-        except Exception:
-            try:
-                page.screenshot(path="/tmp/race-admin-ui-failure.png", full_page=True)
-                print("DEBUG screenshot: /tmp/race-admin-ui-failure.png", file=sys.stderr)
-                print("DEBUG URL: " + page.url, file=sys.stderr)
-                print("DEBUG page: " + page.locator("body").inner_text()[:2500], file=sys.stderr)
-            except Exception as diagnostic_error:
-                print("DEBUG diagnostics unavailable: " + str(diagnostic_error), file=sys.stderr)
-            raise
-        finally:
-            context.close()
-            browser.close()
-
-
-if __name__ == "__main__":
-    if "--delete" in sys.argv:
-        delete_page_after_restart()
-    else:
-        main()
