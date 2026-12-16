@@ -18,6 +18,8 @@ title: Broken Query
 kind: flag
 prompt: |
   提交商城数据库中受保护记录保存的完整 Flag。
+hint: |
+  先确认普通商品编号能够正常查询，再比较包含换行的输入如何影响过滤器的匹配结果；留意响应是否出现公开目录之外的业务记录。
 answer: "TTP{qp2azynnoy42yge4}"
 match: trim
 ```
