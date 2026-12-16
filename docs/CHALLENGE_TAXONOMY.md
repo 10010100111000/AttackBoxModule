@@ -63,6 +63,9 @@
 | `LFI` | Local File Inclusion | Local File Inclusion（与 Path Traversal 根因/考点不同才另用） |
 | `RFI` | Remote File Inclusion | Remote File Inclusion |
 | `Command Injection` | OS Command Injection | OS Command Injection、Shell Command Injection |
+| `PHP Code Injection` | PHP application code injection that causes attacker-controlled PHP to be interpreted/executed; use for vulnerabilities such as Dolibarr CVE-2023-30253. | PHP injection、PHP code injection |
+
+`PHP Code Injection` is retained as a distinct, narrowly scoped Web tag because the Dolibarr CVE-2023-30253 advisory describes authenticated code injection through PHP-tag case manipulation (see [GitHub Advisory GHSA-9wqr-5jp4-mjmh](https://github.com/advisories/GHSA-9wqr-5jp4-mjmh) and [0xdf BoardLight analysis](https://0xdf.gitlab.io/2024/09/28/htb-boardlight.html)). Do not use it for generic RCE or OS Command Injection; it describes PHP source being injected into an application page and interpreted by PHP.
 | `Sandbox Escape` | Escape from an application/runtime sandbox into the host language or operating-system execution context; use only when the sandbox boundary itself is the tested weakness. Example: [NVD CVE-2024-28397](https://nvd.nist.gov/vuln/detail/CVE-2024-28397) | JavaScript sandbox escape、Python bridge sandbox escape |
 | `File Upload` | File Upload Vulnerabilities | File Upload Vulnerabilities、Unrestricted File Upload |
 | `Web Shell` | A web-accessible command shell exposed through a browser interface; use when the exposed shell itself is the assessed entry point. | PHP web shell、browser-based shell |
