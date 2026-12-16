@@ -4904,13 +4904,13 @@ function Get-DiscretionaryAccess {
             }
             "AllowedCompound" {
                 $server_sid = Get-AceSid $ace -Owner $owner -Principal $Context.Principal -Server
-              ❼ if ((Test-NtTokenGroup -Token $token $sid)
--and (Test-NtTokenGroup -Token $token -Sid $server_sid)) {
+              ❼ if ((Test-NtTokenGroup -Token $token -Sid $sid -Restricted:$Restricted)
+-and (Test-NtTokenGroup -Token $token -Sid $server_sid -Restricted:$Restricted)) {
                     $access = Revoke-NtAccessMask $access $ace.Mask
                 }
             }
             "AllowedCallback" {
-              ❽ if ((Test-NtTokenGroup -Token $token $sid)
+              ❽ if ((Test-NtTokenGroup -Token $token -Sid $sid -Restricted:$Restricted)
 -and (Test-NtAceCondition $ace -Token $token
 -ResourceAttributes $resource_attrs)) {
                     $access = Revoke-NtAccessMask $access $ace.Mask
@@ -5406,7 +5406,7 @@ Full Access
 
 ```
 "AllowedObject" {
-  ❶ if (!(Test-NtTokenGroup -Token $token $sid)) {
+  ❶ if (!(Test-NtTokenGroup -Token $token -Sid $sid -Restricted:$Restricted)) {
         break
     }
 
