@@ -44,8 +44,8 @@
 - 已完成：171
 - 部分完成：70
 - 阻断上线：2
-- 未审查：41
-- N/A：0
+- 未审查：40
+- N/A：1
 - 合计：284
 - 已完成率：60.2%（171 / 284）
 
@@ -405,7 +405,7 @@
 ### inject-spring-function
 - [x] `challenges/inject-spring-function/云端文件共享评估.md` — Web Security / Medium；直接入口 `http://<靶机 IP>:8080/`，单站点无需 hosts。正文明确目标止于 Web Flag，不暗示 SSH/Root。四道 Quiz 按真实路径排列：上传后识别 `img` 参数 → 从真实 pom.xml 确认 `spring-cloud-function-web` 3.2.2 → 识别 `spring.cloud.function.routing-expression` 请求头 → 提交唯一 Web Flag。Hint 指向上传查看链接、构建依赖、路由输入来源和官方 CVE 公告，不直接提供利用表达式。答案与 CI Manifest/镜像 seed 同步；Full Acceptance #49800251073 全绿，真实玩家完成上传、UrlResource LFI、依赖核验、CVE-2022-22963 SpEL RCE 并通过 callback 取得精确 Web Flag。
 ### integrated
-- [ ] `challenges/integrated/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [N/A] `challenges/integrated/README.md` — 该文件明确标注为综合攻防专题规划页，说明“README.md 用于规划，不会作为挑战导入”；实际可运行题目另有正式 Challenge 文件（如 `challenges/zipping-file-to-execution/`）。它不是玩家 Challenge，不计入题面审查完成/未完成数量，但保留在 Git tree 候选清单中作为 N/A 记录。
 ### ledger-invoice-archive
 - [x] `challenges/ledger-invoice-archive/Invoice-Archive.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### ledger-office-directory
