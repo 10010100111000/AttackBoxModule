@@ -50,8 +50,8 @@ jobs:
               for index, block in enumerate(blocks, 1):
                   if not re.search(r"(?m)^kind: flag$", block):
                       raise SystemExit(f"{name}: Quiz {index} is not a Flag Quiz")
-                  if not re.search(r"(?m)^hint:", block):
-                      raise SystemExit(f"{name}: Quiz {index} is missing a useful Hint")
+                  if len(re.findall(r"(?m)^hint:", block)) != 1:
+                      raise SystemExit(f"{name}: Quiz {index} must contain exactly one Hint")
               has_entry = "访问入口：" in text and "http://<靶机IP>:80/" in text
               if has_entry != exposes_http_entry:
                   raise SystemExit(f"{name}: HTTP entry disclosure does not match the Web-only rule")
