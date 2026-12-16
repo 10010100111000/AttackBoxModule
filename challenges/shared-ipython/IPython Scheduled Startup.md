@@ -30,7 +30,7 @@ kind: flag
 prompt: |
   通过定期 IPython 任务取得 dan_smith 用户的执行上下文，并提交其主目录中保存的完整 User Flag。
 hint: |
-  从正常结算请求中的 custom_cart Cookie 入手，恢复 james_mason 的主机凭据并通过 SSH 登录。随后观察定期任务以哪个账户启动 IPython、从哪个目录运行，以及启动时会加载哪些 profile 内容。
+  先检查结算过程中客户端数据是否被服务端正确校验。取得主机账户访问后，再观察定期任务的执行用户、工作目录和程序启动行为。
 answer: "TTP{5aktycwuwfiycvdf}"
 match: trim
 ~~~
