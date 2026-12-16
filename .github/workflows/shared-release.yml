@@ -60,8 +60,8 @@ jobs:
           checks = {
               "challenges/shared/Shared.md": [flags["web"], flags["user"], flags["root"]],
               "challenges/shared-cookie/Checkout Cookie Injection.md": [flags["web"]],
-              "challenges/shared-ipython/IPython Scheduled Startup.md": [flags["user"]],
-              "challenges/shared-redis/Redis Lua Sandbox Escape.md": [flags["root"]],
+              "challenges/shared-ipython/IPython Scheduled Startup.md": [flags["web"], flags["user"]],
+              "challenges/shared-redis/Redis Lua Sandbox Escape.md": [flags["web"], flags["user"], flags["root"]],
           }
           for filename, expected in checks.items():
               content = (root / filename).read_text()
