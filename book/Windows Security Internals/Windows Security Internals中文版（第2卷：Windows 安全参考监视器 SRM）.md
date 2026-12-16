@@ -4608,13 +4608,13 @@ PS> Use-NtObject($token = Get-NtToken -Anonymous) {
 
 ##### 强制完整性控制检查
 
-接下来讨论强制完整性控制（Mandatory Integrity Control，MIC）的检查过程。SACL 中的强制标签 ACE（Mandatory Label ACE）通过 SID 表示对象的完整性级别，其访问掩码记录 NoReadUp、NoWriteUp 和 NoExecuteUp 等强制策略。检查过程结合对象类型的通用权限映射，确定这些策略所限制的访问权限。
+强制完整性控制（Mandatory Integrity Control，MIC）通过安全描述符 SACL 中的强制标签 ACE（Mandatory Label ACE）实施。ACE 的 SID 表示对象的完整性级别，访问掩码则记录 `NoReadUp`、`NoWriteUp` 和 `NoExecuteUp` 等策略。访问检查根据对象类型的 Generic Mapping，将这些策略转换为具体访问权，从而判断当前请求是否违反完整性策略。
 
-检查过程比较访问令牌和对象安全描述符中的完整性级别。如果令牌的完整性级别不低于对象级别，这一比较本身不会产生向上访问限制，但并不意味着调用者自动获得所有访问权限，其他访问控制检查仍然适用。如果令牌级别低于对象级别，则应根据适用的强制策略限制相应的访问请求。违反策略的请求可能以 `STATUS_ACCESS_DENIED` 失败。
+MIC 将令牌的完整性级别与对象的完整性级别进行比较。当令牌级别等于或高于对象级别时，完整性级别比较不会施加向上访问限制，访问请求继续由其他授权阶段判定。当令牌级别低于对象级别时，系统根据 Mandatory Label ACE 中的策略限制相应访问权。例如，`NoWriteUp` 阻止低完整性主体向高完整性对象写入；`NoReadUp` 和 `NoExecuteUp` 分别限制向上读取和执行。请求包含被策略禁止的访问权时，检查返回 `STATUS_ACCESS_DENIED`。
 
-完整性级别 SID 的比较比进程信任级别 SID 的比较简单：分别取得两个 SID 最后一个 RID，再比较其数值大小。如果前者的 RID 大于或等于后者，就称前者支配后者。
+完整性级别 SID 的比较依据其最后一个 RID。系统分别取得令牌 SID 和对象标签 SID 的完整性 RID，并比较数值大小。令牌的 RID 大于或等于对象的 RID 时，令牌完整性级别支配对象；低于对象时，则需要继续执行强制策略检查。
 
-根据通用权限映射计算强制策略涉及的访问掩码则更复杂，因为不同类别的通用权限可能包含重叠的具体权限。本例沿用 `Get-NtAccessMask` 提供的选项完成这一计算。
+强制策略需要转换为对象类型对应的访问掩码。由于不同对象类型的 Generic Mapping 不同，同一个通用权限可能映射为不同的具体访问位。本例使用 `Get-NtAccessMask`，并传入对象类型的 `GenericMapping`，将 Mandatory Label ACE 中的策略转换为可与请求掩码比较的访问权。
 
 在代码清单 7-10中，我们实现了强制完整性级别检查。
 
@@ -4660,13 +4660,13 @@ function Test-MandatoryIntegrityLevel {
 
 *代码清单 7-10：强制完整性级别检查算法*
 
-我们首先检查令牌的强制策略❶。在这种情况下，我们检查是否设置了NoWriteUp标志。如果该标志未设置，则我们为此令牌禁用完整性级别检查并返回True。然而，该标志很少被关闭，并且需要`SeTcbPrivilege`特权才能禁用，因此在几乎所有情况下，完整性级别检查都会继续。
+首先读取令牌的 Mandatory Policy❶，并检查其中是否启用了 `NoWriteUp`。如果令牌策略未启用该标志，本示例便不执行后续的完整性级别限制并返回 `True`。修改令牌的 Mandatory Policy 需要 `SeTcbPrivilege`，因此正常系统令牌通常保留 `NoWriteUp`。
 
-接下来，我们需要从强制标签ACE中捕获安全描述符的完整性级别和强制策略。如果ACE存在，我们提取这些值，并使用`Get-NtAccessMask`将策略映射到最大访问掩码❷。如果ACE不存在，算法默认使用Medium完整性级别和NoWriteUp策略❸。
+随后读取对象的 Mandatory Label ACE。如果 ACE 存在，就取得其完整性级别 SID，并通过 `Get-NtAccessMask` 将 ACE 的策略掩码转换为对象类型对应的访问掩码❷。如果安全描述符没有 Mandatory Label ACE，Windows 按默认的 Medium 完整性级别和 `NoWriteUp` 策略处理❸。
 
 如果令牌启用了 `SeRelabelPrivilege`，示例就会将 `WriteOwner` 加入 MIC 检查的允许访问掩码❹。这项处理专门支持对象强制完整性标签的修改：调用者据此通过完整性级别检查，随后由安全描述符设置操作验证并完成 Mandatory Label 的更新。
 
-然后，我们查询令牌的完整性级别SID，并将其与安全描述符的SID进行比较❺。如果令牌的SID支配安全描述符的SID，则检查通过并允许所有访问。否则，计算出的策略访问掩码必须授予所请求的剩余访问掩码的全部。请注意，我们在此处不像在进程信任级别和访问过滤器检查中那样特殊处理`AccessSystemSecurity`。如果策略包含NoWriteUp（所有资源类型的默认设置），我们会将其移除。
+接着查询令牌的完整性级别 SID，并与对象标签 SID 比较❺。如果令牌 SID 支配对象 SID，MIC 阶段通过，剩余请求交由后续访问检查阶段处理。如果令牌完整性级别较低，则必须确认转换后的策略访问掩码包含 `RemainingAccess` 中的全部请求位，MIC 检查才会通过。与进程信任级别和访问过滤器检查不同，本例不会在此处单独向允许掩码加入 `AccessSystemSecurity`；`NoWriteUp` 对应的访问限制由对象类型的 Generic Mapping 决定。
 
 让我们在真实访问检查过程中验证强制完整性级别检查的行为（代码清单 7-11）。
 
@@ -4698,11 +4698,11 @@ PS> Use-NtObject($token = Get-NtToken -Anonymous) {
 
 *代码清单 7-11：测试强制标签ACE*
 
-我们首先创建一个安全描述符并检查其强制完整性标签。我们可以看到它设置为Untrusted完整性级别，这是最低级别，并且其策略为NoWriteUp❶。然后，我们获取匿名用户令牌的最大访问权限，可以看到其完整性级别为Untrusted❷。由于此完整性级别与安全描述符的完整性级别匹配，令牌被允许完全访问。
+首先创建安全描述符，并查看其 Mandatory Label❶。标签为 `Untrusted`，策略为 `NoWriteUp`。随后获取匿名令牌并检查其完整性级别❷；该令牌同样为 `Untrusted`。由于令牌与对象处于相同完整性级别，MIC 不会因 `NoWriteUp` 限制该请求，最终访问权限由 DACL 等其他检查决定，因此本例获得完全访问。
 
-为了测试访问掩码限制，我们从安全描述符中移除强制标签ACE，以便访问检查默认使用Medium完整性级别❸。再次运行检查，我们现在得到`ModifyState|ReadControl|Synchronize`❹，这是Mutant对象的完全访问权限，但不包括GenericWrite访问掩码。
+接下来移除安全描述符中的 Mandatory Label ACE❸。此时对象采用默认的 `Medium` 完整性级别，而匿名令牌仍为 `Untrusted`。重新执行访问检查后，结果为 `ModifyState|ReadControl|Synchronize`❹。对于 Mutant 对象，这些权限构成受 `NoWriteUp` 限制后保留的访问权；写入相关权限被 MIC 从最大允许掩码中排除。
 
-这结束了强制访问检查的实现。我们已经看到，该算法实际上由三个独立的检查组成：进程信任级别、访问过滤器和完整性级别。每个检查只能拒绝访问；它永远不会授予额外的访问权限。
+至此，强制访问检查的三个组成部分已经介绍完毕：进程信任级别检查、访问过滤器检查和强制完整性级别检查。三者分别依据进程保护级别、条件表达式和完整性策略收窄请求的最大访问范围；最终是否授予访问，仍由后续授权检查共同决定。
 
 #### 执行令牌访问检查
 
