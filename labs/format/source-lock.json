@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "lab": "format",
+  "source_machine": {
+    "platform": "htb",
+    "id": "format",
+    "name": "Format",
+    "difficulty": "Medium",
+    "release_date": "2023-05-13",
+    "machine_url": "https://www.hackthebox.com/machines/format"
+  },
+  "research_status": "provisional_source_lock",
+  "primary_writeup": {
+    "url": "https://0xdf.gitlab.io/2023/09/30/htb-format.html",
+    "author": "0xdf",
+    "published": "2023-09-30",
+    "status": "reviewed",
+    "notes": [
+      "Documents the intended PHP microblog arbitrary file read/write path, Nginx proxy_pass to the local Redis Unix socket, Redis Pro entitlement modification, Pro upload execution, Redis credential reuse, and sudo Python format-string disclosure.",
+      "Also documents two unintended race-condition / Nginx location bypass paths in a Beyond Root section; these are excluded from the intended training chain."
+    ]
+  },
+  "independent_writeups": [
+    {
+      "url": "https://erichogue.ca/2023/09/HTB/Format",
+      "author": "Eric Hogue",
+      "status": "reviewed",
+      "notes": [
+        "Independently corroborates the microblog business, public Gitea source, Redis-backed account state, Pro feature path, and Python license format-string privilege boundary."
+      ]
+    },
+    {
+      "url": "https://fluff.me/posts/writeups/htb/hackthebox-format/",
+      "author": "FluffMe",
+      "status": "reviewed",
+      "notes": [
+        "Independently corroborates the Nginx-to-Redis path, Pro upload behavior, Redis credential reuse, and final Python format-string issue."
+      ]
+    },
+    {
+      "url": "https://giraffe711.github.io/2023/06/26/Format/",
+      "author": "Someb0dy",
+      "status": "reviewed",
+      "notes": [
+        "Additional independent walkthrough and corroborating source-discovery context."
+      ]
+    }
+  ],
+  "original_application_source": {
+    "repository": "cooper/microblog",
+    "origin": "The original machine exposed a public Gitea repository at http://microblog.htb:3000/cooper/microblog.git.",
+    "external_mirror_url": null,
+    "exact_commit": null,
+    "license": "not_verified",
+    "source_retrieval": "not_yet_retrieved",
+    "notes": [
+      "Do not treat the original retired machine's private-network Gitea URL as a currently accessible public GitHub source.",
+      "Before implementation, search for an archived mirror or retrieve the repository from a legally accessible source. If unavailable, reconstruct only the missing code from the public writeup evidence and disclose the boundary.",
+      "Do not claim exact source or byte-for-byte reproduction until a commit and license are verified."
+    ]
+  },
+  "observed_components": [
+    {
+      "name": "Debian",
+      "version": "11 Bullseye inferred from OpenSSH package string",
+      "confidence": "inferred",
+      "lock_status": "not_locked"
+    },
+    {
+      "name": "Nginx",
+      "version": "1.18.0",
+      "confidence": "observed_in_nmap_and_http_headers",
+      "lock_status": "not_locked"
+    },
+    {
+      "name": "OpenSSH",
+      "version": "8.4p1 Debian 5+deb11u1",
+      "confidence": "observed_in_nmap",
+      "lock_status": "not_locked"
+    },
+    {
+      "name": "PHP",
+      "version": null,
+      "confidence": "PHP application confirmed; exact version not established",
+      "lock_status": "not_locked"
+    },
+    {
+      "name": "PHP-FPM",
+      "version": null,
+      "confidence": "www pool observed via /proc/self/cmdline",
+      "lock_status": "not_locked"
+    },
+    {
+      "name": "Redis",
+      "version": null,
+      "confidence": "Redis Unix socket and Redis data model confirmed; exact version not established",
+      "lock_status": "not_locked"
+    },
+    {
+      "name": "Gitea",
+      "version": null,
+      "confidence": "Gitea service confirmed on TCP/3000; exact version not established",
+      "lock_status": "not_locked"
+    },
+    {
+      "name": "Python",
+      "version": null,
+      "confidence": "sudo license utility is Python; exact version not established",
+      "lock_status": "not_locked"
+    }
+  ],
+  "implementation_constraints": {
+    "single_linux_amd64_docker_target": true,
+    "preserve_real_nginx_proxy_pass_to_redis_unix_socket_behavior": true,
+    "preserve_real_php_file_read_write_behavior": true,
+    "preserve_real_redis_pro_entitlement_and_upload_provisioning": true,
+    "preserve_real_python_format_string_behavior": true,
+    "exclude_unintended_race_condition_paths": true,
+    "no_container_escape_or_host_dependency": true,
+    "no_runtime_external_cdn_or_download_dependency": true,
+    "no_htb_hostname_in_player_environment": true
+  },
+  "unresolved_before_build": [
+    "Recover or establish a documented reconstruction boundary for the original cooper/microblog source and its license.",
+    "Verify exact Gitea, PHP/PHP-FPM, Redis, Python and extension versions from upstream artifacts or original source evidence.",
+    "Verify whether the original Gitea repository history contains additional implementation facts needed beyond the public writeups.",
+    "Select a project-owned reserved training domain and define HTTP Host routing without weakening the original host/proxy behavior.",
+    "Choose a maintained or archived base-image strategy that preserves the historical vulnerable Nginx and PHP behavior without claiming patched versions are vulnerable."
+  ]
+}
