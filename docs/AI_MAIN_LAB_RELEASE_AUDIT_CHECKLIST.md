@@ -44,8 +44,8 @@
 - 已完成：171
 - 部分完成：70
 - 阻断上线：2
-- 未审查：40
-- N/A：1
+- 未审查：38
+- N/A：3
 - 合计：284
 - 已完成率：60.2%（171 / 284）
 
@@ -63,7 +63,7 @@
 - Era：完整综合玩家链 Run #49407750300 已通过；独立 Challenge 文件仍有累计映射待复核项，不重复执行已通过的集成链。
 - Expressway：Root Challenge 累计 User+Root、User Challenge 单枚 User Flag、入口和 Hint 均由静态 Content Run #49763498118 验证；Service Smoke Run #49764130960 通过真实 sudo 版本、IKE/TFTP 服务和健康检查。旧 Player Run #49763127946 的 User 模式未在 User Flag 后停止，已修正测试与 workflow。最新 Player Run #49764172889 在两个全新目标分别验收：User 模式取得精确 User Flag 后立即停止，Root 模式从新目标重走 IKE→SSH 并验证 User+Root，包含 sudo 1.9.13p3 与 1.9.17 两条 Root 路径。Expressway 标记完成；Lab 仍未收录 catalog，未正式发布。
 
-**当前工作位置：Integrated Challenge 清单项核对**。Inject 的 Web Challenge 已完成本轮验收：Full Acceptance #49800251073（HEAD `382493a61da2c92397059544a0416efac5b3a47b`）全绿，真实上传/图库、UrlResource 目录遍历与文件读取、pom.xml 依赖核验、CVE-2022-22963 路由表达式命令执行、精确 Web Flag callback 全部通过。Challenge 题面与入口/Quiz/Flag 已核对；Lab 仍部分完成，因为正式固定 `0.1.0` Manifest/seed 与 GHCR Release 尚未执行。下一项先核对清单中的 `challenges/integrated/README.md` 是否为有效正式 Challenge，避免把占位目录计入审查。
+**当前工作位置：Caption — Firewall Review**。已将三个非玩家规划 README 正确标记 N/A：`integrated/README.md` 是综合专题规划页；`09-intense/README.md` 是已由 `Intense.md` 取代的开发草稿；`authentication/README.md` 是无 Lab/无可发布 Challenge 的专题占位。它们不作为玩家题面重复审查。下一项正式 Challenge 为 `challenges/caption-cache-poisoning/Firewall Review.md`。
 
 ### 本轮 E2E 边界
 
@@ -187,7 +187,7 @@
 
 ### 09-intense
 - [x] `challenges/09-intense/Intense.md` — Web Security 分类、SQLi/SQLite/Session Forgery/Path Traversal 标签、HTTP IP:8080 入口及逐层 Hint 已与真实源码和公开路径核对；单枚 Web Flag 对应管理员日志路径穿越目标，#28 完整独立玩家 E2E 与 Manifest/答案同步通过。
-- [ ] `challenges/09-intense/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [N/A] `challenges/09-intense/README.md` — Intense 的正式玩家 Challenge 是同目录 `Intense.md`，已完成独立审查与 E2E（Run #49459479052）。本 README 明确标注“开发中，尚未人工验收或发布”，无 front matter/Quiz/Flag，并仅作规划说明；不作为可导入 Challenge。
 ### 10-validation
 - [x] `challenges/10-validation/Validation.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### 11-usage
@@ -201,7 +201,7 @@
 ### artificial-web
 - [x] `challenges/artificial-web/Artificial Web.md` — 已重写为模型平台上线前评估的业务叙事；Tag 改为规范名称 `Insecure Deserialization`；两枚 Flag 分别明确到 Flask 会话签名密钥和 SQLite 模型审核账户；保留真实 Host 映射。历史独立玩家 E2E #49268139625 复用（本轮未改 Docker）。
 ### authentication
-- [ ] `challenges/authentication/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [N/A] `challenges/authentication/README.md` — 文件明确标注“专题占位”，尚无可发布挑战或可运行靶机；说明 README 仅用于规划，不会作为挑战导入。无正式玩家题面、Quiz、Flag 或对应 Lab，本轮不纳入可上线 Challenge 审查。
 ### base
 - [~] `challenges/base/Base.md` — 综合题从目标主机开始侦察，不再提供 HTTP URL；保留 User Flag 与 Root Flag 两个真实阶段，Web-only Base Web 复用同一 User Flag。Quiz 保留 PHP 7.2、上传、凭据复用、sudo find 等真实节点；Flag 生成器与标题已对齐。
 ### base-web
