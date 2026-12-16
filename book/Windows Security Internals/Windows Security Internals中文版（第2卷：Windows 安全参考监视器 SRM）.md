@@ -4889,6 +4889,9 @@ function Get-DiscretionaryAccess {
             "Allowed" {
               ❺ if (Test-NtTokenGroup -Token $token $sid) {
                     $access = Revoke-NtAccessMask $access $ace.Mask
+                    if ($null -ne $Context.ObjectTypes) {
+                        Revoke-ObjectTypeTreeAccess $Context.ObjectTypes $ace.Mask
+                    }
                 }
             }
             "Denied" {
@@ -4911,6 +4914,9 @@ function Get-DiscretionaryAccess {
 -and (Test-NtAceCondition $ace -Token $token
 -ResourceAttributes $resource_attrs)) {
                     $access = Revoke-NtAccessMask $access $ace.Mask
+                    if ($null -ne $Context.ObjectTypes) {
+                        Revoke-ObjectTypeTreeAccess $Context.ObjectTypes $ace.Mask
+                    }
                 }
             }
         }
@@ -5461,7 +5467,7 @@ if (Test-NtTokenGroup -Token $token $sid) {
 
 ```
 "DeniedObject" {
-  ❶ if (!(Test-NtTokenGroup -Token $token $sid -DenyOnly)) {
+  ❶ if (!(Test-NtTokenGroup -Token $token -Sid $sid -DenyOnly -Restricted:$Restricted)) {
         break
     }
 
