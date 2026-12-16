@@ -10,10 +10,9 @@ lab: shocker
 
 目标是一台提供简单网站的 Linux 服务器。除了公开页面，站点还保留着供维护人员检查系统状态的功能。
 
-你受委托从外部调查这个服务，确认后台功能是否会受到不可信请求的影响，并取得普通用户权限范围内的目标 Flag。从初始靶机开始，不提供预置账户。
+请从公开网站开始，检查后台状态脚本是否会受到不可信 HTTP 请求的影响。本题只考察 CGI Web 执行阶段：取得 shelly 的 CGI 执行上下文并读取该账户可访问的 Flag 后结束，不要求 SSH 登录或 Root 提权。
 
 **访问入口：** `http://<靶机 IP>/`（HTTP/80，直接访问 IP，无需 hosts 映射）。
-
 
 ~~~quiz
 title: 发现维护脚本
@@ -38,12 +37,12 @@ hint: |
 ~~~
 
 ~~~quiz
-title: CGI User Access
+title: 获取 CGI 阶段的 Flag
 kind: flag
 prompt: |
-  提交从目标普通用户权限边界取得的完整 User Flag。
+  通过 CGI 请求取得命令执行能力后，提交 shelly 服务账户能够读取的完整 Flag。
 answer: "TTP{g3fqu7mopyf6k3fl}"
 match: trim
 hint: |
-  先确认实际执行身份，再检查该用户可访问的文件。
+  确认 CGI 脚本后，检查 Apache 传入 CGI 环境的 HTTP 请求头，以及 Bash 如何处理这些请求头中的值；取得执行能力后再检查当前身份可读取的文件。
 ~~~
