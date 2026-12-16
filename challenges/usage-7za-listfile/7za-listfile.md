@@ -9,7 +9,13 @@ lab: usage
 
 目标主机提供了日常维护功能。请从公开业务入口开始，检查应用账户、主机访问和备份维护操作之间的信任边界。
 
-**访问入口：** `http://<靶机 IP>:80/`。在 AttackBox 的 hosts 文件中先将 `usage.trytopwn.test` 映射到平台提供的目标 IP。后续发现的管理入口和主机访问方式应通过实际枚举确认。
+**访问入口：** `http://<TARGET_IP>:80/`。公开 Web 服务开放在 TCP 80，后续主机访问使用 TCP 22。将目标 IP 添加到本机 hosts 文件：
+
+```text
+<TARGET_IP> usage.trytopwn.test
+```
+
+后续发现的管理入口和主机访问方式应通过实际枚举确认。
 
 本题从靶机初始状态开始。无需先完成 Usage 综合题或 Admin Avatar Upload Challenge，也无需继承其他题目的 SSH 会话或靶机状态。请自行完成取得主机维护账户访问权限所需的前置利用。
 
