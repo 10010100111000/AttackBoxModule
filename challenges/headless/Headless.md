@@ -1,18 +1,16 @@
 ---
 category: Linux Privilege Escalation
 tags:
-  - Blind XSS
+  - XSS
   - Command Injection
   - Sudo
-  - Relative Path Hijacking
-summary: "支持门户与内部运维流程处理不同来源的信息，请检查跨身份业务边界。"
+  - PATH Hijacking
+summary: "支持门户与系统维护流程连接了访客输入、内部浏览器和主机权限边界。"
 level: medium
 lab: htb-headless
 ---
 
-Headless 的公开网站仍在建设中，支持团队已开放联系表单。请从靶机初始状态开始，检查支持请求、内部报告处理和系统维护流程，完成主机普通用户与系统管理员两个阶段。
-
-**公开入口：** `http://<靶机 IP>:5000/`。可直接通过靶机 IP 和端口访问，无需先进行端口侦察或配置 hosts。
+Headless 的支持团队会审查访客提交的报告，主机维护脚本也被授权在高权限上下文中运行。请调查应用与主机之间的信任边界，最终取得目标系统的 root 权限。
 
 ~~~quiz
 title: 定位公开支持入口
@@ -55,7 +53,7 @@ prompt: |
 answer: "dvir"
 match: trim
 hint: |
-  使用无害的身份查询命令检查实际进程执行上下文，不要把网站管理员角色与 Linux 用户混为一谈。
+  使用无害的身份查询命令检查实际进程执行上下文，不要把网站编辑权限与 Linux 用户身份混为一谈。
 ~~~
 
 ~~~quiz
@@ -85,18 +83,18 @@ title: 获取主机普通用户的 Flag
 kind: flag
 prompt: |
   提交主机普通用户阶段对应的完整 Flag。
-answer: "TTP{aaaaaaaaaaaaaaaa}"
+answer: "TTP{ekq6qe3f2n3kmppj}"
 match: trim
 hint: |
-  从支持请求与内部报告处理流程开始，确认普通用户身份后读取对应的 Flag。
+  从支持请求与内部报告处理流程开始，确认 dvir 用户身份后读取对应的 Flag。
 ~~~
 
 ~~~quiz
-title: 获取系统管理员的 Flag
+title: 获取 root Flag
 kind: flag
 prompt: |
-  提交系统最高权限阶段对应的完整 Flag。
-answer: "TTP{bbbbbbbbbbbbbbbb}"
+  提交以 root 身份读取的完整 Flag。
+answer: "TTP{oe5tcxd62l6ym2uv}"
 match: trim
 hint: |
   检查系统维护程序如何调用初始化脚本，以及该调用对当前工作目录的依赖。
