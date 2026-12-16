@@ -1,21 +1,44 @@
 ---
-summary: Forge 的文件协作和主机账户需要保持适当隔离，请审查普通系统用户访问范围。
+category: Linux Fundamentals
+summary: Forge 的文件协作和主机账户需要保持适当隔离，请审查普通系统用户的访问边界。
 level: medium
 lab: forge
+tags:
+  - SSRF
+  - FTP
+  - SSH
 ---
 
 # SSH Foothold
 
-Forge 同时承担文件协作和主机运维任务。本练习要求从全新靶机实例开始，独立完成公开画廊、内部管理门户和 FTP 文件资料的调查，再验证取得的材料是否能够用于 SSH 主机访问。不得依赖其他 Challenge 的会话、Flag 或已取得的主机权限。
-
-**访问入口：** `http://<靶机IP>:80/`。直接访问公开画廊，无需 hosts 映射。
+Forge 同时承担文件协作和主机运维任务。请从平台提供的目标开始调查，检查内部文件服务与主机账户之间的访问边界，并验证是否能够取得普通系统用户的访问权限。
 
 ~~~quiz
-title: SSH Foothold
+title: 内部运营记录
 kind: flag
 prompt: |
-  提交 Forge 主机普通系统用户持有的完整 Flag。
+  提交内部管理门户公告中显示的完整 Flag。
+answer: "TTP{aaaaaaaaaaaaaaaa}"
+match: trim
+hint: 比较公开业务与内部资源的访问范围。
+~~~
+
+~~~quiz
+title: 文件资料记录
+kind: flag
+prompt: |
+  提交内部文件服务中保存的完整 Flag。
+answer: "TTP{bbbbbbbbbbbbbbbb}"
+match: trim
+hint: 检查内部导入功能能够访问的文件资料。
+~~~
+
+~~~quiz
+title: 主机用户记录
+kind: flag
+prompt: |
+  提交主机普通用户持有的完整 Flag。
 answer: "TTP{cccccccccccccccc}"
 match: trim
-hint: 留意业务资料与账户访问之间是否存在关联。
+hint: 关注文件资料与 SSH 身份验证材料之间的关联。
 ~~~
