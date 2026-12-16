@@ -78,7 +78,7 @@ def main() -> None:
     (LAB / "flags/root.txt").write_text(flags["root"] + "\n", encoding="utf-8")
     for _name, (path, names) in CHALLENGES.items():
         update_answers(path, [flags[name] for name in names])
-    print(f"Headless release {version}: {action}; two distinct baked Flags synchronized with three Challenges")
+    print(f"Headless release {version}: {action}; two distinct baked Flags synchronized with two progressive Challenges")
 
 if __name__ == "__main__":
     main()
