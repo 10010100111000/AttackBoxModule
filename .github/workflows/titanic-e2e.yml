@@ -5,13 +5,14 @@ on:
     paths:
       - "labs/titanic/**"
       - "challenges/titanic-booking/**"
+      - "challenges/titanic-engineering/**"
       - "challenges/titanic-web/**"
       - "challenges/titanic-linux/**"
       - "scripts/test_titanic_release.py"
       - "scripts/generate_titanic_release.py"
       - ".github/workflows/titanic-e2e.yml"
   push:
-    branches: [main]
+    branches: [main, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/titanic/**"
       - "challenges/titanic-booking/**"
