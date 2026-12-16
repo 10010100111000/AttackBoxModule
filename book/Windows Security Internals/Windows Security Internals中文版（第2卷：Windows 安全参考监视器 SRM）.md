@@ -5083,7 +5083,7 @@ return Get-AccessResult STATUS_ACCESS_DENIED
 ```
 
 
-*代码清单 7-21：修改后的Get-PSGrantedAccess函数以考虑受限令牌*
+*代码清单 7-21：在访问检查中加入受限令牌的第二轮检查*
 
 首先保存 `RemainingAccess` 的初始值❶，因为第一次自主访问检查会修改该掩码。随后执行普通身份的检查，并记录结果❷。如果第一次检查成功且令牌包含适用的限制 SID，则需要考虑第二次检查❸。对于写受限令牌，还应根据通用权限映射确定待检查的权限是否属于写访问❹。本例特别指出，所有者隐含权限的处理与此处对剩余掩码的判断是不同的阶段。
 
@@ -5094,15 +5094,15 @@ return Get-AccessResult STATUS_ACCESS_DENIED
 
 ##### Write-restricted Token：将限制 SID 检查应用于写访问
 
-`WRITE_RESTRICTED` 是创建受限令牌时可指定的标志。普通受限令牌对访问请求执行两轮检查：第一轮使用令牌中的普通启用 SID，第二轮使用 Restricting SID 列表。Write-restricted Token 保留第一轮普通身份检查，并将第二轮限制 SID 检查限定于包含写访问权的请求。该机制用于确保受限进程只有在普通身份和限制 SID 均获准时，才能执行写入操作。
+`WRITE_RESTRICTED` 是创建受限令牌时可指定的标志。普通受限令牌对访问请求执行两轮检查：第一轮使用令牌中的普通启用 SID，第二轮使用 Restricting SID 列表。Write-restricted Token 保留第一轮普通身份检查；只有请求包含对象类型映射后的写访问权时，才启动第二轮 Restricting SID 检查。这样，读取请求仍由普通身份检查决定，而包含写访问权的请求还必须满足限制 SID 的授权条件。
 
 | 请求类型 | 普通身份检查 | Restricting SID 检查（Write-restricted） |
 | --- | --- | --- |
 | 纯读取 | 必须通过 | 不因该标志额外要求限制 SID 授权 |
 | 纯写入 | 必须通过 | 必须通过 |
-| 读写混合 | 必须通过 | 请求包含写访问权时，启动限制 SID 检查；具体请求仍按该访问检查路径进行判定 |
+| 读写混合 | 必须通过 | 请求包含写访问权，因此会启动限制 SID 检查；是否授予整个请求，仍取决于该访问检查的完整判定结果 |
 
-判断访问请求是否包含写访问权，需要结合对象类型的访问权限定义及其 Generic Mapping。以文件为例，`FILE_WRITE_DATA`、`FILE_APPEND_DATA` 和 `FILE_WRITE_ATTRIBUTES` 都属于写入相关权限；`SYNCHRONIZE` 则是等待对象的标准权限，本身不表示写入。对于同时包含读写权限的请求，只要其中包含写入相关权限，就适用 Write-restricted 的限制 SID 检查。
+判断请求是否包含写访问权，必须先按对象类型的 Generic Mapping 将通用权限转换为具体访问位，再检查映射后的掩码。以文件对象为例，`FILE_WRITE_DATA`、`FILE_APPEND_DATA` 和 `FILE_WRITE_ATTRIBUTES` 都属于写入相关权限；`SYNCHRONIZE` 表示等待对象的权限，本身不属于写访问权。`GENERIC_READ` 与 `GENERIC_WRITE` 的映射都可能包含 `SYNCHRONIZE`，因此不能仅凭该位判断请求属于写访问。读写混合请求只要包含写入相关访问位，就会启动 Restricting SID 检查。
 
 ![Write-restricted Token 的访问范围](./image/diagrams/write-restricted-token.svg)
 
@@ -5147,14 +5147,14 @@ LowBox 令牌在传统用户/组身份检查之外，还执行应用容器身份
 
 
 ```
-## Add to start of Get-DiscretionaryAccess, after $access is initialized.
+## 在 Get-DiscretionaryAccess 中初始化 $access 后加入以下代码。
 $ac_access = $Context.DesiredAccess
 if (!$token.AppContainer -or $Restricted) {
     $ac_access = Get-NtAccessMask 0
 }
 $effective_access = $access -bor $ac_access
 
-## Replace the Allowed case in the ACE switch statement.
+## 将 ACE switch 语句中的 Allowed 分支替换为以下代码。
 "Allowed" {
     if (Test-NtTokenGroup -Token $token -Sid $sid -Restricted:$Restricted) {
       ❶ $access = Revoke-NtAccessMask $access $ace.Mask
@@ -5175,28 +5175,28 @@ $effective_access = $access -bor $ac_access
     }
 }
 
-## Add at end of ACE loop.
+## 在 ACE 循环末尾加入以下代码。
 $effective_access = $access -bor $ac_access
 
-## Replace the ACE-loop completion test in code listing 7-17.
+## 将代码清单 7-17 中 ACE 循环的结束条件替换为以下代码。
 if (!$continue_check -or (Test-NtAccessMask $effective_access -Empty)) {
     break
 }
 
-## Replace the final assignment after the ACE loop.
+## 将 ACE 循环结束后的最终赋值语句替换为以下代码。
 $Context.RemainingAccess = $effective_access
 ```
 
 
-*代码清单 7-22：针对允许ACE的lowbox访问检查实现*
+*代码清单 7-22：在自主访问检查中加入 LowBox 身份授权*
 
-首先，使用 `Test-NtTokenGroup` 在当前检查轮次的身份集合中查找 ACE 的 SID。如果匹配成功，就从普通身份的剩余访问掩码 `$access` 中移除该 ACE 已满足的权限位❶。如果普通身份不匹配，则在第一轮普通身份检查中继续检查该 SID 是否属于应用容器的包身份或能力身份❷。第二轮 Restricting SID 检查只处理限制 SID 列表，不执行 LowBox 身份匹配，因此 `$Restricted` 为真时会跳过能力身份分支。
+首先，使用 `Test-NtTokenGroup` 按当前轮次的身份集合检查 ACE SID。若普通身份或 Restricting SID 匹配，就从 `$access` 中移除该 ACE 已满足的访问位❶；如果普通身份未匹配，则在第一轮检查中继续判断 ACE SID 是否属于应用容器的包身份或能力身份❷。第二轮只针对 Restricting SID 列表执行检查，不再执行 LowBox 身份匹配，因此 `$Restricted` 为真时会跳过能力身份分支。
 
 接下来，算法通过 `Test-NtTokenGroup -Capability` 检查包 SID、适用的通用应用程序包 SID以及令牌中的 Capability SID❸。匹配成功后，从应用容器身份的剩余访问掩码 `$ac_access` 中移除相应权限位❹。普通用户/组身份与应用容器身份必须分别维护剩余访问掩码：`$access` 记录普通身份（或第二轮中的 Restricting SID）尚未满足的请求，`$ac_access` 记录应用容器身份尚未满足的请求。对象类型树则记录当前轮次中各对象类型节点的有效剩余访问；无论权限由普通身份还是包/能力身份满足，都要同步更新对应节点，避免后续 `DeniedObject` ACE 使用过期状态。`$ac_access` 以原始 `DesiredAccess` 初始化，只在 AppContainer 的第一轮普通身份检查中参与计算；第二轮 Restricting SID 检查以及普通令牌检查均将其置零。这样，普通身份一侧通过所有者隐含权限获得的权限，也必须同时得到应用容器身份一侧的 DACL 授权，才能进入最终结果。
 
 需要注意，这段代码演示的是 DACL 中包身份和能力身份的授权计算。网络、设备等能力还受相应系统隔离组件和资源访问接口控制；具体能力能否使用，应结合对应的系统策略和资源访问路径判断。
 
-每次处理 ACE 后，都应计算 `$effective_access = $access -bor $ac_access`，并以它作为本轮的剩余访问结果。应在进入 ACE 循环前先计算一次初始值，这样空 DACL 不会因循环从未执行而留下未初始化的结果。循环的提前结束条件也必须检查 `$effective_access` 是否为空，而不能只检查 `$access`❺；函数最后应将 `$effective_access` 写回 `$Context.RemainingAccess`。
+每次处理 ACE 后，都应计算 `$effective_access = $access -bor $ac_access`，并以此作为本轮的剩余访问掩码。进入 ACE 循环前也要先计算一次初始值，确保空 DACL 时结果仍然有效。循环的提前结束条件必须检查 `$effective_access` 是否为空❺；函数结束时，再将该掩码写回 `$Context.RemainingAccess`。这里使用按位 OR，是因为只要普通身份或应用容器身份中的任意一侧仍有请求位未满足，该访问位就尚未通过完整授权。
 
 **NULL DACL 与空 DACL 的处理需要区分普通令牌和 AppContainer。** 对普通令牌，NULL DACL 表示 DACL 不限制访问；空 DACL 则不包含任何允许 ACE，无法通过 DACL 授予访问。AppContainer 还必须通过包 SID 或能力 SID 的独立授权检查。NULL DACL 没有 ACE 可供应用容器身份匹配，空 DACL 同样没有允许 ACE，因此两种情况下都无法满足 AppContainer 的身份授权要求。教学实现会保留原始请求掩码，使该阶段返回拒绝。
 
