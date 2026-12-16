@@ -12,9 +12,9 @@ lab: gavel
 
 # Gavel — Complete
 
-Gavel 使用本地维护工具处理拍卖提交。请从靶机初始状态开始，检查 Web 规则执行、普通用户权限及维护守护进程之间的信任关系，完成四个阶段并取得系统管理员 Flag。
+Gavel 使用本地维护工具处理拍卖提交。请从靶机初始状态开始，检查 Web 规则执行、普通用户权限及维护守护进程之间的信任关系，完成四个阶段并取得 Root Flag。
 
-将靶机 IP 映射到 `gavel.htb` 后访问网站。
+**访问入口：** `http://<靶机 IP>:80/`。Apache 只有一个 HTTP 虚拟主机，直接通过目标 IP 访问即可，无需配置 hosts 或额外域名。
 
 ~~~quiz
 title: 定位本地守护进程接口
@@ -83,10 +83,10 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 获取系统管理员的 Flag
+title: 获取 Root Flag
 kind: flag
 prompt: |
-  提交竞拍主机系统管理员持有的完整 Flag。
+  提交竞拍主机 Root 账户持有的完整 Flag。
 answer: "TTP{gaveldroot2m4p7x}"
 match: trim
 hint: |
