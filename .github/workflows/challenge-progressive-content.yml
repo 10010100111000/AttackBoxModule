@@ -1,0 +1,109 @@
+name: Progressive Challenge Flag and Hint consistency
+
+on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "challenges/base/**"
+      - "challenges/base-web/**"
+      - "challenges/bashed/**"
+      - "challenges/bashed-phpbash-webshell/**"
+      - "challenges/bashed-root-cron/**"
+      - "challenges/boardlight/**"
+      - "challenges/boardlight-user/**"
+      - "challenges/boardlight-web/**"
+      - "challenges/dog/**"
+      - "challenges/dog-blog-access/**"
+      - "challenges/dog-user/**"
+      - "challenges/dog-site-maintenance/**"
+      - "challenges/horizontall-stage-one/**"
+      - "challenges/horizontall-stage-two/**"
+      - "challenges/shared/**"
+      - "challenges/shared-cookie/**"
+      - "challenges/shared-ipython/**"
+      - "challenges/shared-redis/**"
+      - "challenges/shocker/**"
+      - "challenges/shocker-cgi-shellshock/**"
+      - "challenges/shocker-sudo-perl/**"
+      - "challenges/strutted-web/**"
+      - "challenges/strutted-user/**"
+      - "challenges/strutted-linux/**"
+      - "challenges/trick-payroll-records/**"
+      - "challenges/trick-file-disclosure/**"
+      - "challenges/trick-marketing-access/**"
+      - "challenges/trick-service-recovery/**"
+      - "challenges/underpass/**"
+      - "challenges/underpass-mosh/**"
+      - "challenges/underpass-snmp/**"
+      - "challenges/union/**"
+      - "challenges/union-ssh-credential-reuse/**"
+      - "scripts/generate_boardlight_release.py"
+      - "scripts/generate_bashed_release.py"
+      - "scripts/generate_shared_release.py"
+      - "scripts/generate_shocker_release.py"
+      - "scripts/test_generate_shocker_release.py"
+      - "scripts/generate_strutted_release.py"
+      - "scripts/generate_trick_release.py"
+      - "scripts/generate_underpass_release.py"
+      - "scripts/generate_union_release.py"
+      - "scripts/generate_dog_release.py"
+      - "labs/horizontall/scripts/generate_release.py"
+      - "labs/horizontall/tests/challenge_copy_check.py"
+      - ".github/workflows/challenge-progressive-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-progressive-content:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify versioned Challenge Flag mappings
+        env:
+          PYTHONPYCACHEPREFIX: /tmp/pycache
+        run: |
+          set -euo pipefail
+          python3 -m py_compile \
+            scripts/generate_boardlight_release.py \
+            scripts/generate_bashed_release.py \
+            scripts/generate_shared_release.py \
+            scripts/generate_shocker_release.py \
+            scripts/test_generate_shocker_release.py \
+            scripts/generate_strutted_release.py \
+            scripts/generate_trick_release.py \
+            scripts/generate_underpass_release.py \
+            scripts/generate_union_release.py \
+            scripts/generate_dog_release.py \
+            labs/horizontall/scripts/generate_release.py \
+            labs/horizontall/tests/challenge_copy_check.py
+
+          python3 scripts/generate_boardlight_release.py --version 1.0.0
+          python3 scripts/generate_bashed_release.py --version 0.1.0
+          python3 scripts/generate_shared_release.py --version 0.1.0
+          python3 scripts/generate_shocker_release.py --version 0.1.0 --check
+          python3 -m unittest discover -s scripts -p test_generate_shocker_release.py
+          python3 scripts/generate_strutted_release.py --version 1.0.0 --check
+          python3 scripts/generate_trick_release.py --version 0.1.0
+          python3 scripts/generate_underpass_release.py --version 0.1.0
+          python3 scripts/generate_union_release.py --version 0.1.0
+          python3 scripts/generate_dog_release.py --version 0.1.0 --check
+          python3 labs/horizontall/scripts/generate_release.py --version 0.1.0
+          python3 labs/horizontall/tests/challenge_copy_check.py
+
+      - name: Ensure generators did not alter the committed release contract
+        run: |
+          set -euo pipefail
+          git diff --exit-code -- \
+            labs/boardlight/flags challenges/boardlight challenges/boardlight-user challenges/boardlight-web \
+            labs/bashed/flags challenges/bashed challenges/bashed-phpbash-webshell challenges/bashed-root-cron \
+            labs/shared/flags challenges/shared challenges/shared-cookie challenges/shared-ipython challenges/shared-redis \
+            labs/shocker/flags challenges/shocker challenges/shocker-cgi-shellshock challenges/shocker-sudo-perl \
+            labs/strutted/flags challenges/strutted-web challenges/strutted-user challenges/strutted-linux \
+            labs/trick/flags labs/trick/user_flag.txt labs/trick/root_flag.txt challenges/trick-payroll-records challenges/trick-file-disclosure challenges/trick-marketing-access challenges/trick-service-recovery \
+            labs/underpass/flags challenges/underpass challenges/underpass-mosh challenges/underpass-snmp \
+            labs/union/flags challenges/12-union-qualifier challenges/union-ssh-credential-reuse challenges/union \
+            labs/dog/flags challenges/dog challenges/dog-blog-access challenges/dog-user challenges/dog-site-maintenance \
+            labs/horizontall/flags challenges/horizontall-stage-one challenges/horizontall-stage-two
