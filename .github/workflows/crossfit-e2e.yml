@@ -5,9 +5,8 @@ on:
     branches: [lab/crossfit, audit/main-frontend-review, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/crossfit/**"
-      - "challenges/crossfit-*/**"
-      - "scripts/generate_crossfit_release.py"
-      - ".github/workflows/crossfit-e2e.yml"
+      - "!labs/crossfit/README.md"
+      - "!labs/crossfit/SOURCE-LOCK.md"
   pull_request:
     paths:
       - "labs/crossfit/**"
@@ -106,7 +105,6 @@ jobs:
               --network-alias attacker \
               --memory 256m --cpus 1 --pids-limit 128 \
               --cap-drop ALL --security-opt no-new-privileges \
-              -e CROSSFIT_CHALLENGE="$challenge" \
               -e EXPECTED_WEB_FLAG="$WEB" \
               -e EXPECTED_USER_FLAG="$USER" \
               -e EXPECTED_ROOT_FLAG="$ROOT" \
