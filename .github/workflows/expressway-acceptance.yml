@@ -5,9 +5,6 @@ on:
     branches: [main, lab/htb-expressway, lab/htb-expressway-final, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/expressway/**"
-      - "challenges/expressway-user/**"
-      - "challenges/expressway-root/**"
-      - ".github/workflows/expressway-acceptance.yml"
   pull_request:
     branches: [main]
     paths:
