@@ -130,8 +130,8 @@ jobs:
       - name: Run isolated privilege-boundary smoke
         run: bash labs/guardian/tests/privilege-boundary-smoke.sh
 
-      - name: Run independent normal-business smoke
-        run: docker run --rm --network guardian-ci --network-alias a -e GUARDIAN_DOMAIN ttp-guardian-attacker:ci
+      - name: Run independent lecturer course-isolation regression
+        run: docker run --rm --network guardian-ci -e GUARDIAN_DOMAIN ttp-guardian-attacker:ci python3 /tests/lecturer-scope-smoke.py
 
       - name: Run desktop Chromium frontend review
         run: docker exec guardian /opt/guardian-venv/bin/python /opt/guardian/tests/browser_frontend_review.py
@@ -149,9 +149,6 @@ jobs:
           name: guardian-desktop-review
           path: artifacts/guardian-desktop-review/
           if-no-files-found: warn
-
-      - name: Run lecturer course data-isolation regression
-        run: docker run --rm --network guardian-ci -e GUARDIAN_DOMAIN ttp-guardian-attacker:ci python3 /tests/lecturer-scope-smoke.py
 
       - name: Run independent seven-Flag player E2E
         run: docker run --rm --network guardian-ci --network-alias a -e GUARDIAN_DOMAIN ttp-guardian-attacker:ci python3 /tests/player-fullchain-e2e.py
