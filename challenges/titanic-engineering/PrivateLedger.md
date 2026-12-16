@@ -2,6 +2,9 @@
 category: Web Security
 tags:
   - Path Traversal
+  - Gitea
+  - SQLite
+  - Authentication
 summary: 一份内部工程记录被公开业务资料引用，运营团队需要确认两者之间的访问边界。
 level: easy
 lab: titanic
