@@ -41,7 +41,7 @@ The following is supported by the primary writeup and must be treated as the ref
 
 ## Source and version verification before implementation
 
-- Recover and inspect the original `cooper/microblog` repository/source, including the `app`, `microblog-template`, `microbucket`, `pro-files`, and `html` components. Record the exact commit/revision and license if obtainable.
+- Inspect the candidate source mirror `bgrewell/microblog` at commit `1d04f4750bdbf245c589f1b3266a7c29c6508218` against the 0xdf source excerpts and independent writeups. Its file tree includes `microblog/app`, `microblog-template`, `microblog/sunny`, `microbucket`, `pro-files`, and `html`; PHP file read/write and Pro upload code match the documented behavior. Provenance is not independently authenticated and the repository has no LICENSE file. Obtain permission/clarify licensing before copying source verbatim; otherwise use it as technical reference and implement a clean-room reconstruction.
 - Verify the original Gitea version from the retired instance/source evidence; current writeups confirm Gitea but do not establish a reliable exact version. Do not guess or pin a version from an unverified screenshot.
 - Verify PHP/PHP-FPM, PHP Redis extension, Redis, Nginx, Python and relevant Python dependencies. The primary writeup identifies Nginx 1.18.0 and a Debian 11-era host; PHP-FPM socket paths and the actual Python package versions must be confirmed rather than inferred.
 - Debian 11 is now an old/EOL base. Prefer a maintained Debian base only if the historical vulnerable behavior can be reproduced faithfully; otherwise use pinned archived packages with documented provenance and build-time retrieval, not runtime network downloads. Do not silently substitute a patched dependency.
@@ -85,7 +85,8 @@ Seed normal public/example content and the original-style Cooper profile determi
 - [x] Confirmed `format` is not present in `main/labs` and no existing `format` Lab branch was found at preparation time.
 - [x] Created dedicated branch from current `main`.
 - [x] Reviewed the primary public writeup and two independent walkthrough references.
-- [ ] Recover and lock the original microblog source.
+- [x] Locate a candidate source mirror and verify the relevant PHP behavior against the primary writeup.
+- [ ] Authenticate mirror provenance and obtain reuse permission or a verified license; no LICENSE file is present.
 - [ ] Verify all component versions and licenses.
 - [ ] Implement the complete normal business application and data model.
 - [ ] Implement the real vulnerable behavior and versioned Flags.
