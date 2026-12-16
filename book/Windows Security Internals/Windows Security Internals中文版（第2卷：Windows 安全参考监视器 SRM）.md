@@ -5600,23 +5600,23 @@ CAP 为资源本地 DACL 增加统一的企业级授权约束。例如，用户�
 
 ##### CAP 在访问检查中的实际判定
 
-CAP 的评估围绕三个环节展开：
+CAP 的评估可以分为三个环节：
 
-- **规则适用性（Applicability Expression）**：根据资源属性判断当前 CAPR 是否适用于该资源。不满足适用性条件的规则不参与本次授权。
-- **规则授权（CAPR Security Descriptor）**：对适用规则中的安全描述符执行访问检查。规则 DACL 中的条件 ACE 可以使用用户声明、设备声明和资源属性。
-- **规则结果合并**：本地 DACL 与每条适用 CAPR 都必须满足请求。任一适用规则未授予的访问位，都会从最终结果中移除。
+- **判断规则是否适用（Applicability Expression）**：根据资源属性判断当前 CAPR 是否适用于目标资源。不满足适用性条件的规则不参与本次授权。
+- **检查规则授权（CAPR Security Descriptor）**：对适用规则的安全描述符执行访问检查。规则 DACL 中的条件 ACE 可以引用用户声明、设备声明和资源属性。
+- **合并规则结果**：资源本地 DACL 和每一条适用 CAPR 都必须满足访问请求。任何一条适用规则未授予的访问位，都会从最终结果中排除。
 
-中央访问规则还可以定义例外表达式（Exception Expression）。当例外表达式对请求主体求值为真时，该主体豁免当前 CAPR 的限制，该规则不再参与该主体本次访问的授权计算。例外只作用于定义它的 CAPR；其他适用 CAPR 和资源本地 DACL 仍然执行。代码清单 7-31 未实现例外表达式，因此遇到配置了例外表达式的 CAPR 时，该示例不能给出完整的原生访问检查结果。
+中央访问规则还可以定义例外表达式（Exception Expression）。当例外表达式对当前请求主体求值为真时，该主体不受这条 CAPR 的约束，这条规则也就不参与本次授权计算。例外只对定义它的 CAPR 生效；其他适用的 CAPR 和资源本地 DACL 仍然需要执行检查。代码清单 7-31 没有实现例外表达式，因此不能完整模拟包含此类表达式的原生访问检查。
 
 CAPR 的管理工具和目录验证对拒绝 ACE 有兼容性限制：Windows 8 的 CAPR 创建界面不提供拒绝 ACE，LSA 从 Active Directory 读取 CAP 时也会验证规则 DACL 不包含拒绝 ACE。访问检查算法仍按安全描述符中的 ACE 规则处理实际读入的条目；因此，CAPR 的配置应遵循产品支持的规则格式，不能将管理工具的创建限制理解为访问检查阶段会忽略拒绝 ACE。
 
 ##### Effective Policy 与 Staging Policy
 
-**有效策略（Effective Policy）**是当前参与强制执行的 CAPR 安全描述符。**暂存策略（Staging Policy）**用于在正式启用规则前评估候选权限：启用本机的 **Central Access Policy Staging** 高级审核子类别后，系统会对暂存 DACL 执行额外的访问检查，并将结果与有效策略的访问结果比较；两者存在差异时生成审计事件。暂存策略只提供评估和审计信息，不替代有效策略，也不改变本次实际授予的访问权限。代码清单 7-31 未实现暂存策略的额外检查和差异审计。
+**有效策略（Effective Policy）**包含当前实际参与授权的 CAPR 安全描述符。**暂存策略（Staging Policy）**则用于在正式启用规则前评估候选策略。启用本机的 **Central Access Policy Staging** 高级审核子类别后，系统会额外检查暂存 DACL，并将检查结果与有效策略的结果进行比较；如果两者存在差异，系统便生成相应的审计事件。暂存策略只用于评估和审计，不会取代有效策略，也不会改变当前访问请求实际获得的权限。代码清单 7-31 没有实现暂存策略检查及差异审计。
 
-本节不展开中央访问策略的部署步骤，而是讨论访问检查过程如何使用相关策略。组策略更新后，系统可以在注册表的 *HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Lsa\CentralizedAccessPolicies* 位置保存本书所讨论的中央策略信息。
+本节不讨论中央访问策略的部署过程，而是聚焦于访问检查如何使用这些策略。组策略更新后，系统会将相关中央策略信息保存在注册表的 *HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Lsa\CentralizedAccessPolicies* 项下。
 
-一个中央访问策略包含名称、描述、唯一的策略 SID（CAP ID）以及一条或多条中央访问规则。每条规则包含名称、描述、适用性表达式、有效安全描述符，以及可选的暂存安全描述符。有效安全描述符用于实际授权；暂存安全描述符用于比较候选规则与当前授权结果，并生成相应的审计信息。
+一个中央访问策略包含名称、描述、唯一的策略 SID（CAP ID），以及一条或多条中央访问策略规则。每条规则又包含名称、描述、适用性表达式、有效安全描述符和可选的暂存安全描述符。有效安全描述符参与实际授权；暂存安全描述符则用于评估候选规则，并将其结果与当前有效策略进行比较，以生成相应的审计信息。
 
 您可以使用 `Get-CentralAccessPolicy` PowerShell 命令来显示策略和规则的列表。对于大多数 Windows 系统，该命令不会返回任何信息。要查看如 代码清单 7-30 所示的结果，您需要加入一个配置了中央访问策略的域。
 
@@ -5654,7 +5654,7 @@ PS> Format-NtSecurityDescriptor $sd -Type File -SecurityInformation Dacl
 相关资料：[Central Authorization Policy Rule](https://learn.microsoft.com/en-us/windows/win32/secauthz/central-authorization-policy-rule)、[AppContainer 概述与授权模型](https://learn.microsoft.com/en-us/windows/win32/secauthz/implementing-an-appcontainer)、[CreateRestrictedToken](https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-createrestrictedtoken)、[NtObjectManager 中 Set-NtSecurityDescriptorDacl 的参数定义](https://github.com/googleprojectzero/sandbox-attacksurface-analysis-tools/blob/main/NtObjectManager/NtSecurityFunctions.ps1)。
 
 
-接下来查看 Secure Rule 的有效安全描述符。其 DACL 包含一条 `AllowedCallback` ACE：当条件表达式成立时，向 *Everyone* 授予完全访问权限。该条件要求用户声明 `clearance` 为 `TS/ST3`，并且设备声明 `location` 为 `Secure`。
+接下来查看 Secure Rule 的有效安全描述符。其 DACL 包含一条 `AllowedCallback` ACE。只有条件表达式成立时，这条 ACE 才会向 *Everyone* 授予完全访问权限。表达式要求用户声明 `clearance` 的值为 `TS/ST3`，同时要求设备声明 `location` 的值为 `Secure`。
 
 下面通过代码清单 7-31 展示 CAP 规则如何参与访问检查。将这段代码放在代码清单 7-2 的本地 DACL 检查成功分支中，并置于最终成功返回之前。示例用于说明 CAP ID 查询、规则适用性判断，以及多个适用规则的授权结果如何共同限制最终访问。
 
@@ -5710,13 +5710,13 @@ foreach($rule in $policy.Rules) {
 
 *代码清单 7-31：中央访问策略检查*
 
-首先确认本地 DACL 已满足全部请求权限。若 `RemainingAccess` 仍包含未授予的访问位，则本次访问已经失败，直接返回 `STATUS_ACCESS_DENIED` ❶。随后从安全描述符的 SACL 中读取 `ScopedPolicyId` ACE ❷。该 ACE 保存资源关联的 CAP ID；若安全描述符没有此 ACE，表示资源未通过该标识关联中央访问策略，本阶段保留本地访问检查结果。
+首先确认资源本地 DACL 已满足全部请求权限。如果 `RemainingAccess` 仍包含未获授予的访问位，本次访问就已经失败，函数直接返回 `STATUS_ACCESS_DENIED`❶。随后，从安全描述符的 SACL 中读取 `ScopedPolicyId` ACE❷。该 ACE 保存资源关联的 CAP ID。如果安全描述符中没有这条 ACE，说明该资源没有通过作用域策略 ID 关联 CAP，本阶段便保留本地访问检查的结果。
 
 接下来，使用 CAP ID 查询本机已部署的中央访问策略❸。原生访问检查会区分两种情况：系统没有配置 CAP 时，不执行中央策略检查；系统已配置 CAP，但资源指定的 CAP ID 无法匹配时，则使用 Recovery Central Access Policy 进行检查。本例的 `Get-CentralAccessPolicy -CapId` 只返回匹配的策略，无法区分“未配置 CAP”和“CAP ID 未匹配”，也未实现 Recovery CAP。因此，示例在查询不到策略时采用失败关闭处理并返回拒绝。这是教学实现的保守处理方式。
 
-将 `$effective_access` 初始化为原始请求掩码 `DesiredAccess`❹。随后逐条检查策略中的规则。`AppliesTo` 为空时，规则不附加资源适用性条件；存在表达式时，则调用 `Test-NtAceCondition`，并传入资源安全描述符中的 Resource Attribute 信息进行求值❺。表达式不成立，当前规则不适用于该资源，循环继续检查下一条规则。
+将 `$effective_access` 初始化为原始请求掩码 `DesiredAccess`❹，然后逐条检查策略中的规则。`AppliesTo` 为空时，表示规则没有附加资源适用性条件；如果存在表达式，函数便调用 `Test-NtAceCondition`，并传入资源安全描述符中的 Resource Attribute 信息进行求值❺。表达式不成立，说明当前规则不适用于该资源，循环便继续检查下一条规则。
 
-对于适用的规则，复制资源安全描述符，并将规则安全描述符中的 DACL 替换到副本中❻。这样可以保留资源的所有者、组及 SACL 等信息，同时使用 CAPR 的 DACL 执行授权检查。`Set-NtSecurityDescriptorDacl` 的第一个参数是待修改的安全描述符，第二个参数是要设置的 DACL。随后，对该规则执行 DACL 访问检查❼，并将本轮未能授予的访问位从 `$effective_access` 中移除❽。每条适用规则都会进一步缩小有效访问掩码，前一条规则未授予的权限不会由后续规则重新加入。
+对于每条适用的规则，先复制资源安全描述符，再将该规则安全描述符中的 DACL 替换到副本中❻。这样既保留了资源的所有者、组和 SACL 等信息，又能使用 CAPR 的 DACL 执行授权检查。`Set-NtSecurityDescriptorDacl` 的第一个参数是要修改的安全描述符，第二个参数是要写入的 DACL。随后，函数依据该规则执行访问检查❼，并从 `$effective_access` 中移除本轮未能获得的访问位❽。每条适用规则都会进一步限制最终访问掩码；某项权限一旦未通过适用规则的检查，后续规则就不能重新授予它。
 
 处理完所有规则后，检查 `$effective_access` 是否为空❾。若为空，表示本地 DACL 虽然满足请求，但所有适用 CAPR 的交集没有留下任何可授予的访问位，因此返回 `STATUS_ACCESS_DENIED`。若掩码仍包含访问位，则返回 `STATUS_SUCCESS`，并将交集结果作为最终授予的访问权限❿。
 
@@ -5886,9 +5886,9 @@ SyncRootManagerRegistryUpdateEvent Event       QueryState, ModifyState, ...
 
 ### 总结
 
-本章介绍了 Windows 访问检查的主要阶段，包括强制完整性检查、令牌特权检查、所有者检查和自主访问检查，并通过 PowerShell 教学实现展示了各阶段如何共同决定访问结果。
+本章介绍了 Windows 访问检查的主要组成部分：强制访问检查、令牌特权检查、所有者检查和自主访问检查。通过这些机制，Windows 将访问令牌中的身份与权限信息、安全描述符中的访问控制规则，以及本次请求的访问掩码结合起来，确定最终授予的访问权限。
 
-随后，本章讨论了受限令牌、Write-restricted Token 和 LowBox 令牌对访问检查的影响，说明普通 SID、Restricting SID、Package SID 与 Capability SID 如何参与授权。最后，介绍了对象类型访问检查和中央访问策略，展示 Windows 如何在对象、属性以及企业级策略层面实施细粒度访问控制。
+本章还讨论了受限令牌、Write-restricted Token 和 LowBox 令牌如何改变授权过程，说明普通 SID、Restricting SID、Package SID 与 Capability SID 分别承担的作用。最后，通过对象类型访问检查和中央访问策略，进一步展示 Windows 如何对对象、属性以及企业资源实施细粒度授权。
 
 ## 8. 其他访问检查使用场景
 
