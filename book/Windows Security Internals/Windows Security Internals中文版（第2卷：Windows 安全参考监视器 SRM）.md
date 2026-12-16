@@ -5549,6 +5549,8 @@ STATUS_ACCESS_DENIED               ReadControl  Property Z
 
 参考：[MS-DTYP：Access Check Algorithm Pseudocode](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/4f1bbcbb-814a-4c70-a11e-2a5b8779a6f9)、[MandatoryIntegrityCheck Algorithm](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/ae69a089-473d-4c23-bf3d-7a12a9d11123)、[Central Authorization Policy Rule](https://learn.microsoft.com/en-us/windows/win32/secauthz/central-authorization-policy-rule)。
 
+参考：[MS-DTYP：Access Check Algorithm Pseudocode（含 CAP 与 Recovery CAP 处理）](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/4f1bbcbb-814a-4c70-a11e-2a5b8779a6f9)、[GetCentralizedAccessPolicy](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/42b7ff23-b8be-44d2-80ed-ff1a1ef5f316)、[Central Authorization Policy Rule](https://learn.microsoft.com/en-us/windows/win32/secauthz/central-authorization-policy-rule)。
+
 #### 中央访问策略
 
 中央访问策略（Central Access Policy，CAP）是 Windows Server 2012 与 Windows 8 时代引入的动态访问控制（Dynamic Access Control，DAC）机制之一，用于集中管理企业资源的授权条件。它可以利用用户声明、设备声明和资源属性等信息。
@@ -5575,13 +5577,13 @@ STATUS_ACCESS_DENIED               ReadControl  Property Z
 - **请求者是否满足规则中的访问条件？** 规则的有效安全描述符包含用于授权的 DACL，条件表达式可以引用用户声明、设备声明和资源属性。
 - **所有适用规则是否都允许请求？** 适用规则进一步限制资源本地 DACL 的授权结果；某条规则未授予的权限，不会被另一条规则重新加回来。
 
-中央访问规则还可以包含 Exception Expression。它允许规则在表达式满足时覆盖**当前这条中央访问规则自身**的限制，并按表达式结果向相应主体授予访问。它不是资源本地 DACL 的通用绕过开关，也不能据此推断其他适用的中央访问规则会被一并跳过。CAPR 的评估结果仍会与资源 DACL 及其他适用 CAPR 的结果进行逻辑 AND。因此，例外表达式的作用范围应理解为当前规则，而不是整个访问检查链。
+中央访问规则还可以包含 Exception Expression。它由一个或多个表达式组成，用于在条件满足时豁免相应主体，使其不受**当前这条中央访问规则**的限制。它不是资源本地 DACL 的通用绕过开关，也不能据此推断其他适用的中央访问规则会被一并跳过。每条适用 CAPR 的结果仍会与资源 DACL 及其他适用 CAPR 的结果进行逻辑 AND。因此，例外表达式的作用范围应理解为当前规则，而不是整个访问检查链。代码清单 7-31 没有实现这项判断，遇到包含例外表达式的策略时不能将其视为完整的原生访问检查结果。
 
 还需要注意 CAPR 中拒绝 ACE 的兼容性限制：Windows 8 的 CAPR 创建界面不允许创建拒绝 ACE，LSA 从 Active Directory 读取 CAP 时也会验证 CAPR 不包含拒绝 ACE；但访问检查引擎本身并不会再次强制这一约束，若 CAPR 中实际存在拒绝 ACE，该 ACE 仍会参与访问检查。因此，管理策略时应遵循 CAPR 的授权设计约束，不要把“管理工具通常会阻止创建”误认为“访问检查引擎会忽略拒绝 ACE”。
 
 ##### Effective Policy 与 Staging Policy
 
-Effective Access Control Policy 是当前实际参与强制执行的权限描述符。可选的 Staging Policy 用于评估候选规则：系统比较候选策略与当前有效策略的差异，并在启用相应审核配置时记录审计事件；暂存策略本身不会替代当前有效策略，也不会直接改变本次访问结果。
+Effective Access Control Policy 是当前实际参与强制执行的权限描述符。可选的 Staging Policy 用于评估候选规则：只有在本机启用了 **Central Access Policy Staging** 高级审核子类别时，系统才会对暂存 DACL 另行执行访问检查，并将暂存结果与有效策略的结果比较；存在差异时记录审计事件。暂存策略本身不会替代当前有效策略，也不会直接改变本次访问结果。代码清单 7-31 没有实现这一审核开关、第二次检查或差异事件记录。
 
 本节不展开中央访问策略的部署步骤，而是讨论访问检查过程如何使用相关策略。组策略更新后，系统可以在注册表的 *HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Lsa\CentralizedAccessPolicies* 位置保存本书所讨论的中央策略信息。
 
@@ -5636,10 +5638,10 @@ PS> Format-NtSecurityDescriptor $sd -Type File -SecurityInformation Dacl
 
 让我们显示此规则的安全描述符。DACL 包含一个 AllowedCallback ACE，如果条件匹配，则授予 *Everyone* 组完全访问权限。在这种情况下，用户声明 clearance 必须设置为 TS/ST3，设备声明 location 必须设置为 Secure。
 
-我们将逐步实现中央访问策略访问检查的基本实现，以更好地理解该策略的用途。将 代码清单 7-31 中的代码添加到 代码清单 7-2 中 Get-PSGrantedAccess 函数的末尾。需要注意，这是一段用于说明核心判定思路的简化实现：它展示了规则适用性、有效策略 DACL 和多个适用规则的访问掩码汇总，但没有完整实现 Exception Expression、Staging Policy 的审计流程，也不应被当作 Windows SRM 完整 CAP 实现的替代品。
+我们将逐步实现中央访问策略访问检查的基本实现，以更好地理解该策略的用途。将代码清单 7-31 的代码放入代码清单 7-2 的 DACL 检查成功分支中，必须在最终返回 `STATUS_SUCCESS` 之前执行，不能追加在函数末尾的成功/失败返回语句之后。需要注意，这是一段用于说明核心判定思路的简化实现：它展示规则适用性、有效策略 DACL 和多个适用规则的访问掩码交集，但没有完整实现 Exception Expression、恢复策略（Recovery CAP）、Staging Policy 审计、`MAXIMUM_ALLOWED` 或对象类型结果列表。因此，它不能被当作 Windows SRM 完整 CAP 实现的替代品。
 
 ```
-❶ if (!$success) {
+❶ if (!(Test-NtAccessMask $Context.RemainingAccess -Empty)) {
     return Get-AccessResult STATUS_ACCESS_DENIED
 }
 
@@ -5649,12 +5651,16 @@ if ($null -eq $capid) {
 }
 
 ❸ $policy = Get-CentralAccessPolicy -CapId $capid.Sid
-if ($null -eq $policy){
-    return Get-AccessResult STATUS_SUCCESS $Context.Privileges $DesiredAccess
+if ($null -eq $policy) {
+    # Native Windows uses the local recovery CAP in this situation.
+    # This teaching implementation does not model recovery CAP; fail closed.
+    return Get-AccessResult STATUS_ACCESS_DENIED
 }
 
 ❹ $effective_access = $DesiredAccess
 foreach($rule in $policy.Rules) {
+    # ExceptionExpression is not implemented in this sample.
+    # A matching exception exempts the principal from this CAPR only.
     if ($rule.AppliesTo -ne "") {
         $resource_attrs = $null
         if ($SecurityDescriptor.ResourceAttributes.Count -gt 0) {
@@ -5678,12 +5684,14 @@ foreach($rule in $policy.Rules) {
 ❾ if (Test-NtAccessMask $effective_access -Empty) {
     return Get-AccessResult STATUS_ACCESS_DENIED
 }
-❹ return Get-AccessResult STATUS_SUCCESS $Context.Privileges $effective_access
+❿ return Get-AccessResult STATUS_SUCCESS $Context.Privileges $effective_access
 ```
 
 *代码清单 7-31：中央访问策略检查*
 
-代码清单 7-31 在自由访问检查之后立即开始。如果此检查失败，$success 变量将为 False，我们应该返回 STATUS_ACCESS_DENIED ❶。要开始执行中央访问策略，我们需要从 SACL 中查询 ScopedPolicyId ACE ❷。如果没有 ScopedPolicyId ACE，我们可以返回成功。如果不存在 CapId 与 ACE 的 SID 匹配的中央访问策略，我们也返回成功 ❸。
+代码清单 7-31 必须接在本地 DACL 检查之后、最终成功返回之前。首先检查 `RemainingAccess` 是否为空；如果仍有请求位未被本地 DACL 满足，就返回 `STATUS_ACCESS_DENIED` ❶。原稿中的 `$success` 并未在代码清单 7-2 中定义，因此这里改为直接检查上下文中的剩余访问掩码。随后从 SACL 中查询 `ScopedPolicyId` ACE ❷。如果资源没有关联中央访问策略，则本阶段不增加额外限制，可以返回本地 DACL 检查结果。
+
+接下来，根据 `ScopedPolicyId` 查询策略❸。这里需要注意一个重要区别：微软的原生访问检查算法在找不到与该 SID 匹配的策略时，会使用本机的 Recovery Central Access Policy，而不是简单地跳过 CAP 检查并直接放行。本书的 `Get-CentralAccessPolicy -CapId` 示例只会返回匹配的策略，无法代表 Windows 的 Recovery CAP 处理。因此，这个教学实现选择失败关闭（fail closed），返回拒绝；这是一项保守的教学简化，不是原生 Windows 的最终授权结果。
 
 在中央访问策略检查中，我们首先将有效访问设置为原始的 DesiredAccess ❹。我们将使用有效访问来确定在处理所有策略规则后可以授予多少 DesiredAccess。接下来，我们检查每个规则的 AppliesTo 条件表达式。如果没有值，则该规则适用于所有资源和令牌。如果有条件表达式，我们必须使用 Test-NtAceCondition 检查它，并传递安全描述符中的任何资源属性 ❺。如果测试未通过，检查应跳到下一个规则。
 
