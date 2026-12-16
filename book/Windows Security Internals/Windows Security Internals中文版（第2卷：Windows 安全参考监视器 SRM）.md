@@ -4343,7 +4343,7 @@ function Get-PSGrantedAccess {
         return Get-AccessResult STATUS_ACCESS_DENIED
     }
 
-    ## Get-TokenAccess defined below.
+    ## Resolve-TokenAccess is defined below.
     Resolve-TokenAccess $context
   ❸ if ((Test-NtAccessMask $context.RemainingAccess -Empty) -and
         !$context.Token.AppContainer) {
@@ -4711,7 +4711,7 @@ PS> Use-NtObject($token = Get-NtToken -Anonymous) {
 强制访问检查只会限制请求的最大访问范围；令牌访问检查则可以直接从 `RemainingAccess` 中移除已由特权或所有者规则满足的访问位。代码清单 7-12 展示了这一阶段的入口函数 `Resolve-TokenAccess`。
 
 ~~~
-Function Result-TokenAccess {
+function Resolve-TokenAccess {
     param($Context)
 
     Resolve-TokenPrivilegeAccess $Context
