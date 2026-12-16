@@ -1,15 +1,15 @@
 ---
 category: Web Security
 tags:
-  - Deserialization
-summary: 从一个公开的 AI 模型评估平台开始，检查模型加载与应用业务数据之间的安全边界。
+  - Insecure Deserialization
+summary: Artificial 团队正在开放模型评估平台，研究人员可以上传模型并查看预测结果。检查这项服务是否做好了迎接外部用户的准备。
 level: easy
 lab: artificial
 ---
 
-# 场景
+Artificial 团队正在开放模型评估平台，研究人员可以注册账户、上传模型并查看预测结果。平台准备向更多外部用户开放，团队希望在上线前确认这项服务是否能够妥善处理访客提交的内容。
 
-一个 AI 模型平台允许研究人员注册账户、上传训练好的模型并查看推理结果。近期平台正在开放新的模型评估服务，请检查上传模型和推理流程是否安全。
+你受邀参与这次上线前评估。请从公开平台开始，完成本题的两个学习目标。
 
 目标主机使用训练域名 `artificial.trytopwn.test`。请先将目标 IP 映射到该域名：
 
@@ -17,26 +17,24 @@ lab: artificial
 <TARGET_IP> artificial.trytopwn.test
 ```
 
-# 任务
-
-从公开应用开始，调查模型上传、推理和应用数据。完成两个独立学习目标并提交对应 Flag。
-
-```quiz
-title: 获取模型服务的会话密钥 Flag
+~~~quiz
+title: 模型服务会话签名密钥
 kind: flag
 prompt: |
-  提交模型平台 Web 服务阶段对应的完整 Flag。
+  提交 Flask 用于签署用户会话的密钥前缀中包含的完整 Flag。
 answer: "TTP{6wpa7ep77c3236an}"
 match: trim
-hint: 先熟悉模型上传、推理和账户管理的正常流程，留意用户提交内容在服务端如何被处理。
-```
+hint: |
+  模型推理功能会在服务端处理用户上传的模型。留意应用运行环境中与会话签名有关的配置。
+~~~
 
-```quiz
-title: 获取应用数据库记录中的 Flag
+~~~quiz
+title: 模型审核账户记录
 kind: flag
 prompt: |
-  提交应用数据访问阶段对应的完整 Flag。
+  提交 SQLite 用户表中模型审核账户用户名所包含的完整 Flag。
 answer: "TTP{e7mkutjzyfgj5ugv}"
 match: trim
-hint: 从正常业务中观察应用保存的账户和模型资料，留意不同数据之间的关联。
-```
+hint: |
+  留意应用如何保存用户账户，以及模型记录与账户之间的关联。
+~~~
