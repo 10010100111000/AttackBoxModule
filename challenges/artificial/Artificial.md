@@ -14,12 +14,6 @@ Artificial 团队正在准备扩大模型平台的使用范围。研究人员已
 
 负责人希望在正式开放前确认整套环境是否安全。你受邀对目标主机进行一次完整评估，从公开服务开始，最终取得主机的 root 权限。
 
-目标主机使用训练域名 `artificial.trytopwn.test`。请先将目标 IP 映射到该域名：
-
-```text
-<TARGET_IP> artificial.trytopwn.test
-```
-
 ~~~quiz
 title: 模型服务会话签名密钥
 kind: flag
