@@ -73,9 +73,10 @@ jobs:
               assert re.search(r"(?m)^lab:\s*pollution\s*$", meta), filename
               tags = re.findall(r"(?m)^  - (.+)$", meta)
               assert tags == expected["tags"], (filename, tags)
-              assert "**访问入口：** http://collect.trytopwn.test/" in content, filename
+              assert "**初始访问入口：** `http://<靶机 IP>:80/`" in content, filename
               for hostname in ("collect.trytopwn.test", "forum.collect.trytopwn.test", "developers.collect.trytopwn.test"):
-                  assert hostname in content, (filename, hostname)
+                  assert hostname not in content, (filename, hostname)
+              assert "BASE = \"http://pollution-target\"" in pathlib.Path("labs/pollution/tests/full_chain.py").read_text()
               blocks = re.findall(r"(?ms)^~~~quiz\s*\n(.*?)^~~~\s*$", content)
               answers = [
                   value
