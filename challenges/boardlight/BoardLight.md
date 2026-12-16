@@ -46,4 +46,6 @@ prompt: |
   取得目标主机 root 权限，并提交完整 Root Flag。
 answer: "TTP{g5lz4un5hot7pp2y}"
 match: trim
+hint: |
+  检查主机上具有特殊权限的程序，确认其启动过程是否受到普通用户可影响内容的影响。
 ~~~
