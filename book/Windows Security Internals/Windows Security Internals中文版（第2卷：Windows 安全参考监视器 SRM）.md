@@ -5259,15 +5259,15 @@ PS> Get-NtGrantedAccess $sd -Token $low_token -AsString
 
 #### AppContainer 的授权逻辑
 
-AppContainer 不只是一个低完整性级别令牌，也不只是给普通令牌增加一个 Package SID。它将应用包身份、能力身份、低完整性级别以及应用容器运行环境结合起来，形成分层隔离模型：
+AppContainer 将传统用户身份、应用包身份、能力身份、强制完整性级别和运行环境隔离组合起来，形成分层的安全模型。访问检查中的 DACL 授权只是其中一部分，完整模型可以分为以下几个层次：
 
 1. **传统身份层**：检查进程所代表的用户及其组 SID 在资源 DACL 中能获得哪些权限。
 2. **应用容器身份层**：检查 Package SID 或适用的 Capability SID 是否在 DACL 中获得相应权限。
 3. **取交集**：用户/组层与 AppContainer 身份层均允许的权限，才可能成为最终授予权限。
-4. **强制完整性层**：AppContainer 通常以 Low 完整性级别运行。MIC 仍会限制它对更高完整性对象的访问；但对于具有 Medium 或更低完整性标签、且 DACL 明确向 AppContainer 身份授权的资源，Low 完整性本身不意味着一律只能读取。
+4. **强制完整性层**：AppContainer 通常以 Low 完整性级别运行。MIC 根据令牌完整性级别、对象 Mandatory Label 和强制策略限制写入等访问。LowBox 具有专门的完整性检查处理，因此判断其访问结果时，还要结合目标对象的完整性标签以及包身份授权规则。
 5. **运行环境隔离层**：窗口、进程、对象命名空间、设备、凭据及网络等还受到 AppContainer 运行环境和相关系统组件约束。DACL 访问检查只是整个隔离模型的一部分。
 
-普通 AppContainer 与 Less-Privileged AppContainer（LPAC）采用不同的默认包身份匹配范围。普通 AppContainer 可以匹配 `ALL APPLICATION PACKAGES`；LPAC 使用 `ALL RESTRICTED APPLICATION PACKAGES`，从而收紧对广泛应用包资源的默认访问。LPAC 仍可通过明确授予的 Capability SID 获得所需资源访问。`WIN://NOALLAPPPKG` 安全属性参与这一身份匹配规则。
+普通 AppContainer 与 Less-Privileged AppContainer（LPAC）的主要区别之一，是令牌参与包身份匹配的范围。普通 AppContainer 可以匹配 `ALL APPLICATION PACKAGES` 和 `ALL RESTRICTED APPLICATION PACKAGES`；LPAC 通过 `WIN://NOALLAPPPKG` 安全属性关闭对 `ALL APPLICATION PACKAGES` 的匹配，并保留对 `ALL RESTRICTED APPLICATION PACKAGES` 的匹配。资源仍可通过明确授予的 Package SID 或 Capability SID 向相应应用容器开放。
 
 | 比较项 | 普通 AppContainer | LPAC |
 | --- | --- | --- |
@@ -5277,7 +5277,7 @@ AppContainer 不只是一个低完整性级别令牌，也不只是给普通令�
 | 默认可访问资源 | 包含部分系统预先开放的资源 | 默认访问进一步收紧 |
 | 资源授权 | 用户/组与包/能力身份共同约束 | 同样需要身份授权，并对默认资源访问施加更严格限制 |
 
-分析 AppContainer 的访问失败时，不要只检查完整性级别。应同时检查用户/组 SID、Package SID、Capability SID、目标 DACL、Mandatory Label，以及该资源是否属于应用容器默认可访问的对象类别。
+分析 AppContainer 的访问结果时，应依次检查用户/组 SID 的授权、Package SID 与 Capability SID 的授权、目标 DACL、Mandatory Label，以及资源所属的访问类别和应用容器运行环境策略。
 
 ![AppContainer 的分层授权模型](./image/diagrams/appcontainer-authorization.svg)
 
@@ -5292,7 +5292,7 @@ AppContainer 不只是一个低完整性级别令牌，也不只是给普通令�
 | LowBox / AppContainer | 应用容器可访问哪些资源和能力 | 用户/组 SID 与包/能力 SID 的交集，以及 MIC 等限制 | 应用身份与运行环境隔离 |
 | MIC | 低完整性主体对较高完整性对象的访问 | 令牌完整性级别、对象 Mandatory Label 与策略 | 强制访问控制 |
 
-因此，不能把 Low Integrity、Restricted SID 和 Package SID 当作同一种“低权限标记”。它们参与访问控制的方式不同，也可以在同一个进程的安全上下文中组合使用。
+Low Integrity、Restricting SID 和 Package SID 分别描述完整性级别、受限身份集合和应用包身份。它们作用于不同的访问控制环节，并可同时出现在同一个进程的安全上下文中。
 
 ### 企业访问检查
 
