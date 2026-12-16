@@ -54,6 +54,7 @@ jobs:
           assert "def discover_gitea_host(" in player
           assert "def discover_staff_chat_ids(" in player
           assert "def discover_staff_chat_ids(" in privilege
+          assert 'params={"chat_users[0]": "1", "chat_users[1]": "2"}' not in privilege
           assert 'params={"chat_users[0]": "1", "chat_users[1]": "2"}' not in player
           assert "player_xss.discover_portal()" in fullchain
           assert "player_xss.discover_gitea_host(student)" in fullchain
