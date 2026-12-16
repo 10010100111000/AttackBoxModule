@@ -5083,17 +5083,17 @@ return Get-AccessResult STATUS_ACCESS_DENIED
 限制 SID 检查同样需要处理允许 ACE 和拒绝 ACE。即使某个 SID 不在普通组列表中，只要它在限制 SID 列表中并与适用的拒绝 ACE 匹配，也可能导致第二轮检查失败。
 
 
-##### Write-restricted Token：限制写入而不等同于完整双重检查
+##### Write-restricted Token：将限制 SID 检查应用于写访问
 
-WRITE_RESTRICTED 是创建受限令牌时可指定的标志。普通受限令牌会让限制 SID 检查参与受保护对象的访问授权；Write-restricted Token 则把限制 SID 检查的适用范围收窄到写访问。普通身份检查始终保留。
+`WRITE_RESTRICTED` 是创建受限令牌时可指定的标志。普通受限令牌对访问请求执行两轮检查：第一轮使用令牌中的普通启用 SID，第二轮使用 Restricting SID 列表。Write-restricted Token 保留第一轮普通身份检查，并将第二轮限制 SID 检查限定于包含写访问权的请求。该机制用于确保受限进程只有在普通身份和限制 SID 均获准时，才能执行写入操作。
 
 | 请求类型 | 普通身份检查 | Restricting SID 检查（Write-restricted） |
 | --- | --- | --- |
 | 纯读取 | 必须通过 | 不因该标志额外要求限制 SID 授权 |
 | 纯写入 | 必须通过 | 必须通过 |
-| 读写混合 | 必须通过 | 请求中只要包含映射后的写权限，就需要执行限制 SID 检查；检查针对该访问请求，不是把写入位单独拆出来授权 |
+| 读写混合 | 必须通过 | 请求包含写访问权时，启动限制 SID 检查；具体请求仍按该访问检查路径进行判定 |
 
-判断请求是否包含写访问，必须先按照对象类型的 Generic Mapping 将通用权限转换为具体权限，再判断访问掩码。对文件而言，FILE_WRITE_DATA、FILE_APPEND_DATA、FILE_WRITE_ATTRIBUTES 等属于写入相关权限；其他对象类型有各自的访问掩码定义。混合请求一旦触发写受限检查，仍需对该访问请求执行相应的限制 SID 授权检查。
+判断访问请求是否包含写访问权，需要结合对象类型的访问权限定义及其 Generic Mapping。以文件为例，`FILE_WRITE_DATA`、`FILE_APPEND_DATA` 和 `FILE_WRITE_ATTRIBUTES` 都属于写入相关权限；`SYNCHRONIZE` 则是等待对象的标准权限，本身不表示写入。对于同时包含读写权限的请求，只要其中包含写入相关权限，就适用 Write-restricted 的限制 SID 检查。
 
 ![Write-restricted Token 的访问范围](./image/diagrams/write-restricted-token.svg)
 
@@ -5108,9 +5108,9 @@ WRITE_RESTRICTED 是创建受限令牌时可指定的标志。普通受限令牌
 | 用户 / 组 SID | 谁在运行应用？ | 决定用户上下文原本能获得哪些权限 |
 | Package SID | 哪个应用包在运行？ | 可只向特定应用包开放资源 |
 | Capability SID | 应用获准使用哪类能力？ | 可按能力授予访问，不必向整个应用包开放 |
-| ALL APPLICATION PACKAGES | 是否允许一般应用包主体？ | 范围较广的应用包授权，不等于授予任意用户或进程 |
+| ALL APPLICATION PACKAGES | 是否允许一般应用包主体？ | 向符合条件的应用容器主体提供较广范围的包身份授权 |
 
-对于受 DACL 保护的资源，AppContainer 授权体现为**交集**：用户/组身份获得的权限，与包身份或能力身份获得的权限相交。用户 SID 有完全访问、但应用容器身份只有读取权限时，最终只能读取；反过来，应用容器 SID 获得完全访问，但用户/组身份只有读取权限，最终也只能读取。任何一侧没有获得的权限，都不能由另一侧补足。
+对于受 DACL 保护的资源，AppContainer 授权体现为**交集**：传统用户/组身份检查与应用容器身份检查分别计算可授予的权限，最终结果取两者的交集。例如，用户 SID 获得完全访问而 Package SID 只获得读取权限时，最终只能读取；反之，Package SID 获得完全访问而用户/组身份只获得读取权限时，最终同样只能读取。
 
 ![LowBox 的用户身份与应用容器身份交集](./image/diagrams/lowbox-dual-identity.svg)
 
@@ -5123,7 +5123,7 @@ LowBox 令牌的访问检查与受限令牌存在相似之处，但使用的是�
 - 除了能力 SID，还考虑应用容器的包 SID。
 - 能力 SID 需要具有相应的启用属性，才能作为有效能力参与检查。
 - 本节所示的额外能力授权检查针对允许 ACE；普通身份检查仍需处理适用的拒绝 ACE。
-- 对普通令牌，NULL DACL 通常意味着不受 DACL 限制；但 AppContainer 还必须通过包 SID 或能力 SID 的独立授权检查。NULL DACL 没有可供匹配的 ACE，因此不能满足这项显式授权要求。
+- 对普通令牌，NULL DACL 表示 DACL 不限制访问；AppContainer 还需要通过包 SID 或能力 SID 的授权检查。由于 NULL DACL 不包含可供匹配的 ACE，应用容器身份无法通过这一授权阶段。
 
 包 SID 检查还涉及以下两个特殊的应用程序包组 SID：
 
@@ -5265,7 +5265,7 @@ AppContainer 不只是一个低完整性级别令牌，也不只是给普通令�
 4. **强制完整性层**：AppContainer 通常以 Low 完整性级别运行。MIC 仍会限制它对更高完整性对象的访问；但对于具有 Medium 或更低完整性标签、且 DACL 明确向 AppContainer 身份授权的资源，Low 完整性本身不意味着一律只能读取。
 5. **运行环境隔离层**：窗口、进程、对象命名空间、设备、凭据及网络等还受到 AppContainer 运行环境和相关系统组件约束。DACL 访问检查只是整个隔离模型的一部分。
 
-普通 AppContainer 与 Less-Privileged AppContainer（LPAC）也不能混为一谈。普通 AppContainer 可以访问一部分为应用容器预先开放的系统资源；LPAC 会进一步收紧这类默认访问，通常需要显式授予额外能力。WIN://NOALLAPPPKG 属性与 ALL APPLICATION PACKAGES 的广泛授权有关，但不能把它当作唯一的 LPAC 判定条件。
+普通 AppContainer 与 Less-Privileged AppContainer（LPAC）采用不同的默认包身份匹配范围。普通 AppContainer 可以匹配 `ALL APPLICATION PACKAGES`；LPAC 使用 `ALL RESTRICTED APPLICATION PACKAGES`，从而收紧对广泛应用包资源的默认访问。LPAC 仍可通过明确授予的 Capability SID 获得所需资源访问。`WIN://NOALLAPPPKG` 安全属性参与这一身份匹配规则。
 
 | 比较项 | 普通 AppContainer | LPAC |
 | --- | --- | --- |
