@@ -1,31 +1,27 @@
 ---
 category: Linux Privilege Escalation
 tags:
-  - Virtual Host
-  - CMS
-  - Code Injection
   - Credential Reuse
   - SSH
   - SUID
-  - Linux Privesc
-summary: 公司的宣传页只是门面。更深入的调查将逐步带你从企业业务系统走进 Linux 主机内部。
+summary: 客户只给了你一台服务器的地址，并表示他们的网站和主机都运行正常。至于这份保证有多可靠，还得亲自看看。
 level: easy
 lab: boardlight
 ---
 
-# BoardLight
+客户发来一封很短的邮件：
 
-BoardLight 的官网提供安全服务介绍和咨询功能。你接受委托，从其公开服务开始检查应用安全与主机权限边界，最终评估普通用户与系统管理权限之间的隔离程度。
+“我们是一家网络安全公司，自己的系统当然也很安全。最近准备做一次例行检查，麻烦你帮忙确认一下。”
 
-**访问入口：** `http://<靶机IP>:80/`。从全新靶机实例开始，不依赖其他 Challenge 的 Flag、会话或主机权限。先自行调查公开网站，再发现并访问 CRM 虚拟主机；后续需要访问其他域名时，将其映射到同一靶机 IP。
+邮件末尾只有一个目标地址，没有账户，也没有其他说明。对方似乎觉得这已经足够了。
 
-本题只提交 Root Flag。请从公开入口独立完成 Web 访问、凭据发现和 SSH 普通用户登录，再审计本机权限并取得 Root。
+**访问入口：** `http://<靶机IP>:80/`
 
 ~~~quiz
-title: 取得系统管理员的 Flag
+title: Root Flag
 kind: flag
 prompt: |
-  在普通用户基础上审计主机权限边界，取得系统管理员权限并提交完整 Flag。
+  取得目标主机 root 权限，并提交完整 Root Flag。
 answer: "TTP{g5lz4un5hot7pp2y}"
 match: trim
 ~~~
