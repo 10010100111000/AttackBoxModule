@@ -41,13 +41,13 @@
 
 当前清单状态（以本节更新时所有带路径的状态行为准）：
 
-- 已完成：163
-- 部分完成：75
+- 已完成：167
+- 部分完成：71
 - 阻断上线：2
 - 未审查：45
 - N/A：0
 - 合计：285
-- 已完成率：57.2%（163 / 285）
+- 已完成率：58.6%（167 / 285）
 
 本轮重新发现渐进式 Flag 累计错误后，已将 5 个 Lab 总项和 20 个 Challenge 文件项从“已完成”重新降为“部分完成”。这些项目必须经过静态 Flag / Manifest / 生成器一致性检查后，才允许重新标记为完成。**修改了文件不等于审查完成。**
 
@@ -63,7 +63,7 @@
 - Era：完整综合玩家链 Run #49407750300 已通过；独立 Challenge 文件仍有累计映射待复核项，不重复执行已通过的集成链。
 - Expressway：Root Challenge 累计 User+Root、User Challenge 单枚 User Flag、入口和 Hint 均由静态 Content Run #49763498118 验证；Service Smoke Run #49764130960 通过真实 sudo 版本、IKE/TFTP 服务和健康检查。旧 Player Run #49763127946 的 User 模式未在 User Flag 后停止，已修正测试与 workflow。最新 Player Run #49764172889 在两个全新目标分别验收：User 模式取得精确 User Flag 后立即停止，Root 模式从新目标重走 IKE→SSH 并验证 User+Root，包含 sudo 1.9.13p3 与 1.9.17 两条 Root 路径。Expressway 标记完成；Lab 仍未收录 catalog，未正式发布。
 
-**当前工作位置：HackNet Social**。Guardian 的完整 Root Challenge 已通过 #49781848852：七枚 Flag 全部由独立非 root 玩家路径逐一取得；动态通讯录 IDOR、真实 Chromium Stored XSS/CSRF、PHP Filter Chain、SSH、Mark 身份切换、Apache 模块加载 Root 均通过。课程隔离、71 项 Chromium 前端检查、软件包版本、容器重启持久性与清理全部通过。之后仅对 Challenge 文字作了不改变入口/Flag/利用路径的措辞整理，复用该 E2E。下一项按清单顺序为 `challenges/hacknet-social/HackNet Social.md`。
+**当前工作位置：Harbor Registry**。HackNet 的三道 Challenge 已分别通过全新目标验收：Web-only `Community Portal`、累计 Web+User `HackNet Social`、完整五 Flag Root `From Mikey to Root`。Full Acceptance #49787745128 全绿，验证唯一 Web 入口、非 Web 题不披露 URL/hosts、三组累计 Flag 映射、初始 IP 请求动态发现 Nginx 301 hostname，以及三个独立干净目标上的真实玩家路径。Build/normal-business/Chromium/权限/重启 Smoke #49787620352 全绿。下一项按清单顺序为 `challenges/harbor-registry/Harbor-Lights.md`。
 
 ### 本轮 E2E 边界
 
@@ -123,7 +123,7 @@
 - [x] `gavel` — 已对照 0xdf、IppSec 公开路径及真实 PHP 8.1/Apache 单一 `*:80` vhost/MySQL/Runkit7/原生 daemon。Apache 无 Host ACL/重定向，玩家端原本只用普通网络别名且不覆盖 Host；已将四道 Challenge 全部改为直接 IP:80，并修正 Root 术语。审查分支 Run #49724707900 全绿：Manifest、四道累计 Challenge、正常业务、四枚精确 Flag 和无 Host 头直接 IP smoke 均通过。
 - [x] `goodgames` — 已对照 0xdf 原始 Walkthrough https://0xdf.gitlab.io/2022/02/23/htb-goodgames.html 与 7Rocky 交叉核对。真实 Flask/SQLite 登录 SQLi、管理员 MD5 摘要恢复、内部管理站点链接、存储型 Jinja2 SSTI 与 Web Flag 路径一致；公开入口直接 IP:5000，无需端口侦察或公开站点 hosts 映射。管理员账户页面链接提供内部主机名，只有此后才需 hosts/Host。8 道 Question + 1 Flag 的答案、Hint、顺序与 Writeup 已核对；修正原先错误的 vhost 字典枚举描述。Full E2E #61 https://github.com/10010100111000/AttackBoxModule/actions/runs/49447397604 全绿：Manifest/Quiz、Writeup、Flag 生成器幂等性、语法、真实镜像构建、健康检查、普通会员注册/登录/注销、重复邮箱拒绝、联系表单/评论持久化、SQLi 管理员身份与摘要提取、离线弱口令恢复、内部 Host 登录、Jinja2 求值、augustus 执行身份及精确 Web Flag 均通过。最终镜像 56,798,652 bytes。TryToPwn 明确不实现原题 Docker 逃逸与宿主机 Root；当前仅有 Web Flag。
 - [x] `guardian` — 已对照 d3vn0mi（2026-06-27）与 IppSec（2026-02-28）公开路径核对：Chat IDOR → Gitea 源码/凭据 → PhpSpreadsheet XLSX stored XSS → lecturer session → admin CSRF → PHP Filter Chain/www-data → hash/salt 离线恢复 → OpenSSH/Jamil → 可写 Python utility/Mark → `safeapache2ctl` 真实 Apache module loader/目标容器 UID 0。七枚 Flag 均由 Manifest、真实权限边界和独立玩家路径交叉验证。Challenge 为完整 Linux Privilege Escalation / Hard，不提供 HTTP URL、端口或 hosts 初始入口；Tags IDOR、XSS、CSRF、LFI、Password Cracking、SSH、Sudo；七枚 Flag Quiz 与 Manifest 顺序一致，Hint 对应实际线索。修正 E2E 硬编码 chat user ID 1/2，改为从学生通讯录可见姓名和链接动态发现 admin/Jamil ID；工作流新增入口、Quiz/Manifest、动态 IDOR 静态契约。Full Acceptance #49781848852（commit `c6c8f1fb6880598d7df3ce0ad1949a3c73fb257b`）全绿：镜像构建、PhpSpreadsheet 3.7.0 漏洞行为与 3.8.0 修复版对照、精确 Ubuntu package revisions、Flag 权限边界、讲师课程隔离、71 项 Chromium 前端检查、独立非 root 七 Flag 完整玩家链、重启持久性、资源报告与清理全部通过。玩家链明确取得 chat、lecturer、admin、www-data、Jamil、Mark、Root 七枚精确 Flag。之后仅调整 Challenge 文字，未改变入口、答案、Hint 引导目标或利用路径，复用该 E2E。主分支已有历史镜像发布；本轮未发布 GHCR、未创建 PR、未合并 main。
-- [~] `hacknet` — 已对照 0xdf（2026-01-17）公开 Walkthrough 与 lnn0v4Sec walkthrough 核对原始路径：Django username SSTI/likes QuerySet → Mikey SSH → Django FileBasedCache pickle 执行切换 Sandy → GPG 私钥口令离线恢复 → 解密增量 SQL backups → 复用历史 root credential。复刻使用 Debian 12 / Nginx / Django 4.2.16（原始 Django 精确版本未公开），保留真实 Django 模板、FileBasedCache pickle、OpenSSH、GPG 和 MariaDB；版本差异记录在 source-lock。确认三道 Challenge：Web-only `Community Portal`（Web Flag）、User `HackNet Social`（累计 Web+User）、完整 Root `From Mikey to Root`（累计 Web+User+Sandy+Backup+Root）。发现 User 与 Root 两道非 Web Challenge 错误披露 HTTP URL/hosts；现已删除，只有 Web Challenge 保留 IP:80 后由真实 Nginx 301 暴露 canonical host。Root 题将“system administrator”修正为“root user”，标签去掉组件型 GPG，改用 Password Cracking / Credential Reuse 等实际考点。玩家 E2E 已改为从 IP/目标地址的无 Host 请求读取真实 301 Location 动态发现域名，并支持 `web`、`user`、`root` 三个 stop point；工作流将对三个全新目标分别执行 Web-only、累积 User、完整 Root 链。当前 Full Acceptance #49787745128 正在构建/执行；完成前 Lab 和三道 Challenge 保持部分完成。历史完整链 #49444196065 仅作历史证据，不替代本轮独立三目标验收。
+- [x] `hacknet` — 已对照 0xdf（2026-01-17）与 lnn0v4Sec 公开 walkthrough 核对真实路径：Django username SSTI/likes QuerySet → Mikey SSH → Django FileBasedCache pickle 执行切换 Sandy → GPG 私钥口令离线恢复 → 解密增量 SQL backups → 复用历史 root credential。复刻使用 Debian 12 / Nginx / Django 4.2.16（原始 Django 精确版本未公开），保留真实 Django 模板、FileBasedCache pickle、OpenSSH、GPG、MariaDB，版本差异记录在 source-lock。三道 Challenge：Web-only `Community Portal`（Web Flag）、User `HackNet Social`（累计 Web+User）、完整 Root `From Mikey to Root`（累计 Web+User+Sandy+Backup+Root）。修正 User/Root 非 Web 题错误披露 HTTP URL/hosts，只有 Web 题保留 IP:80 与 hosts 指引；玩家从无 Host 的目标请求观察 Nginx 301 后动态发现 canonical hostname。Root 题将“system administrator”修正为“root user”，删除组件型 GPG Tag，改用 Insecure Deserialization、Password Cracking、Credential Reuse、SSH 等真实考点。玩家路径工具支持 `web`、`user`、`root` stop point；Full Acceptance #49787745128（commit `325b8ea0786abf13351035d71bd3992e8142a8bc`）全绿：静态入口/累计 Flag 契约、镜像构建，三个独立全新目标分别完成 Web-only、Web+User、完整五 Flag Root 玩家路径；真实 301 host discovery、Django SSTI、Mikey SSH、FileBasedCache pickle→Sandy、SFTP GPG key/backups、John Jumbo 离线口令恢复、增量 SQL backup 分析和 root SSH 均通过，临时网络/目标清理成功。Build/normal-business/desktop Chromium/权限/备份/重启 Smoke #49787620352 全绿。
 - [~] `health` — 已对照 0xdf 与 7Rocky 公开分析核对。三道独立 Challenge：Web-only HTTP Monitoring、Web+User SSH Access、完整 Web/User/Root Root Access。回溯发现三道题都要求 `health.test` hosts 映射，但 Docker 只有一个 Apache `*:80` 虚拟主机（`ServerName localhost`），没有 Host ACL/重定向；现有完整 E2E 的 `HEALTH_BASE_URL=http://127.0.0.1:18000` 也直接使用 IP，证明该映射多余。已将三道题统一改为 `http://<靶机 IP>:80/`，明确无需 hosts。历史完整 E2E #47684062468 及审查分支 #49445254807/#49445564684 提供真实 Gogs SQLi、PBKDF2、SSH、Root scheduler 玩家链证据。工程依赖可复现性仍单独保留待处理，不与入口修订混为一谈。
 - [~] `horizontall` — 已对照 0xfd、HHousen、IppSec 公开路径与 Strapi 3.0.0-beta.17.4、Laravel Ignition 2.5.1 真实实现。Stage One 从 HTTP IP:80 发现 API Host、Strapi reset flaw、plugin-install RCE、SSH User；Stage Two 从全新实例重走完整前置链，经 SSH 隧道访问 loopback Laravel，再完成 CVE-2021-3129 Root。发现 PHAR 转换失败来自 Ignition 异常日志把长 `viewFile` 参数截断到前 15 字符，破坏 QP 序列；已按公开复现方式在 PHAR payload 前加 16 个 ASCII `A`，转换失败保留日志。当前分支 CI #49276017685 通过，明确输出 `HORIZONTALL_CONTINUOUS_PLAYER_FULL_CHAIN=PASS`，验证真实 UID 0 与 Root Flag。
 - [x] `htb-headless` — 已对照 0xdf、01xJB、Ilias1988 公开路径核对存储型 XSS→Chromium 管理员会话→dashboard 日期命令注入→`dvir`→sudo `/usr/bin/syscheck` 相对路径劫持→Root。三道 Challenge（集成题、Report Review、Syscheck）均独立起步，Question/Hint/Flag 映射由生成器校验，且生成器只更新 `kind: flag` 答案。修复 workflow 尾部重复内容、恢复被截断的 `generate_headless_release.py`，并补齐 Manifest Flag 输出到独立玩家容器的 `GITHUB_OUTPUT`。审查分支 Headless full-chain Run #457（`49675268563`）全绿：版本 Flag 幂等、镜像构建、真实 User-Agent 存储型 XSS→持久 Chromium 管理员会话→Dashboard 命令注入并精确取得 User Flag→sudo Syscheck 相对路径执行 UID 0 并精确取得 Root Flag。运行资源 277.6 MiB、120 PIDs（768 MiB 限额）。
@@ -363,7 +363,7 @@
 ### forgot-web
 - [x] `challenges/forgot-web/Helpdesk Review.md` — Web Security，规范 Tags `HTTP Host Header` / `Web Cache Deception`；直接 IP:80 入口，无需 hosts。Quiz 精确检查 GET、`/static`、缓存欺骗及管理员内部备注 Flag；Full Acceptance #49777265654 全绿。
 ### from-mikey-to-root
-- [~] `challenges/from-mikey-to-root/From Mikey to Root.md` — 完整 Root Challenge，Linux Privilege Escalation；不披露 HTTP URL/端口/hosts，从目标初始状态开始。五枚 Quiz Flag 累计 Web、User、Sandy、Backup、Root；将不准确的“system administrator”改为“root user”，移除组件型 GPG Tag，补充 Insecure Deserialization、Password Cracking、Credential Reuse 等实际考点。Hint 对应 Django FileBasedCache、GPG/历史快照和 root credential 线索；等待 #49787745128 的全新 Root 目标验收。
+- [x] `challenges/from-mikey-to-root/From Mikey to Root.md` — 完整 Root Challenge，Linux Privilege Escalation；不披露 HTTP URL/端口/hosts，从目标初始状态开始。五枚 Quiz Flag 累计 Web、User、Sandy、Backup、Root；将不准确的“system administrator”改为“root user”，移除组件型 GPG Tag，补充 Insecure Deserialization、Password Cracking、Credential Reuse 等实际考点。Hint 对应 Django FileBasedCache、GPG/历史快照和 root credential 线索；Full Acceptance #49787745128 的独立 Root 目标通过，五枚累计 Flag 全部匹配 Manifest。
 ### funnel
 - [ ] `challenges/funnel/Funnel.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### gavel-complete
@@ -379,9 +379,9 @@
 ### guardian
 - [x] `challenges/guardian/Guardian University.md` — 完整 Root Challenge，Linux Privilege Escalation / Hard；不披露 HTTP URL/端口/hosts 初始入口，从平台目标开始。七枚 Flag Quiz 顺序与 Manifest 一致，覆盖 Chat IDOR、讲师工作区、管理员操作、Web 身份、SSH 用户、Mark 维护身份及目标容器 Root；Hint 对应真实线索。Full Acceptance #49781848852 全绿，七枚 Flag 均由独立非 root 玩家链取得。E2E 后仅将正文改为明确的目标容器 root 权限，并把七个 Quiz 标题/提示语改为具体阶段名称，不改变入口、Flag 答案或利用路径，复用该 E2E。
 ### hacknet-social
-- [~] `challenges/hacknet-social/HackNet Social.md` — User Challenge，Linux Fundamentals；从平台目标开始，不披露 HTTP URL/端口/hosts。保留 SSTI / Credential Reuse / SSH 考点；Quiz 累计 Web Flag + Mikey User Flag，Hint 指向 profile username 与 likes view 的真实模板渲染，再用 Mikey 凭据验证 SSH。正文已删除不符合非 Web 规则的 Access URL 与 hosts 映射；等待 #49787745128 的全新 User 目标验收。
+- [x] `challenges/hacknet-social/HackNet Social.md` — User Challenge，Linux Fundamentals；从平台目标开始，不披露 HTTP URL/端口/hosts。保留 SSTI / Credential Reuse / SSH 考点；Quiz 累计 Web Flag + Mikey User Flag，Hint 指向 profile username 与 likes view 的真实模板渲染，再用 Mikey 凭据验证 SSH。正文已删除不符合非 Web 规则的 Access URL 与 hosts 映射；Full Acceptance #49787745128 的独立 User 目标通过，Web 与 Mikey User 两枚累计 Flag 全部匹配 Manifest。
 ### hacknet-web
-- [~] `challenges/hacknet-web/Community Portal.md` — Web Security / SSTI，唯一保留 HTTP URL 与 hosts 指引；Nginx default_server 将 IP 请求 301 到 `hacknet.trytopwn.test`，故初始 Host 映射是实际必需条件。单枚 Web Flag，Hint 指向 profile editor 与 likes view 的 username 渲染链；等待 #49787745128 的全新 Web 目标验收。
+- [x] `challenges/hacknet-web/Community Portal.md` — Web Security / SSTI，唯一保留 HTTP URL 与 hosts 指引；Nginx default_server 将 IP 请求 301 到 `hacknet.trytopwn.test`，故初始 Host 映射是实际必需条件。单枚 Web Flag，Hint 指向 profile editor 与 likes view 的 username 渲染链；Full Acceptance #49787745128 的独立 Web 目标通过，单枚 Web Flag 匹配 Manifest；入口主机名由真实 301 响应动态发现。
 ### harbor-registry
 - [ ] `challenges/harbor-registry/Harbor-Lights.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### headless
