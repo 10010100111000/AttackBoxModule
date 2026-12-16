@@ -41,7 +41,7 @@ jobs:
       - name: Build independent non-root player
         run: docker build --pull --progress=plain -t ttp-crossfit-attacker:ci -f labs/crossfit/tests/Dockerfile.attacker labs/crossfit/tests
 
-      - name: Run the complete player path against one isolated target
+      - name: Verify each Challenge from a separate fresh target
         shell: bash
         run: |
           set -euo pipefail
@@ -70,46 +70,52 @@ jobs:
           echo "::add-mask::$ROOT"
 
           docker network create --internal crossfit-e2e >/dev/null
-          docker run -d \
-            --name crossfit-target \
-            --network crossfit-e2e \
-            --network-alias target \
-            --memory 1024m --cpus 2 --pids-limit 256 \
-            --cap-drop ALL \
-            --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER \
-            --cap-add SETUID --cap-add SETGID --cap-add NET_BIND_SERVICE \
-            --cap-add SYS_CHROOT --cap-add KILL --cap-add AUDIT_WRITE \
-            ttp-crossfit:ci >/dev/null
+          for challenge in web user root; do
+            echo "=== Fresh CrossFit target for $challenge Challenge ==="
+            docker rm -f crossfit-target >/dev/null 2>&1 || true
+            docker run -d \
+              --name crossfit-target \
+              --network crossfit-e2e \
+              --network-alias target \
+              --memory 1024m --cpus 2 --pids-limit 256 \
+              --cap-drop ALL \
+              --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER \
+              --cap-add SETUID --cap-add SETGID --cap-add NET_BIND_SERVICE \
+              --cap-add SYS_CHROOT --cap-add KILL --cap-add AUDIT_WRITE \
+              ttp-crossfit:ci >/dev/null
 
-          ready=0
-          for attempt in $(seq 1 120); do
-            state=$(docker inspect -f '{{.State.Status}}' crossfit-target)
-            health=$(docker inspect -f '{{.State.Health.Status}}' crossfit-target)
-            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
-              docker logs crossfit-target
-              echo "CrossFit target failed before becoming healthy"
-              exit 1
-            fi
-            if [ "$health" = "healthy" ]; then
-              ready=1
-              break
-            fi
-            sleep 2
+            ready=0
+            for attempt in $(seq 1 120); do
+              state=$(docker inspect -f '{{.State.Status}}' crossfit-target)
+              health=$(docker inspect -f '{{.State.Health.Status}}' crossfit-target)
+              if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+                docker logs crossfit-target
+                echo "CrossFit $challenge target failed before becoming healthy"
+                exit 1
+              fi
+              if [ "$health" = "healthy" ]; then
+                ready=1
+                break
+              fi
+              sleep 2
+            done
+            test "$ready" = 1
+
+            docker run --rm \
+              --network crossfit-e2e \
+              --network-alias attacker \
+              --memory 256m --cpus 1 --pids-limit 128 \
+              --cap-drop ALL --security-opt no-new-privileges \
+              -e CROSSFIT_CHALLENGE="$challenge" \
+              -e EXPECTED_WEB_FLAG="$WEB" \
+              -e EXPECTED_USER_FLAG="$USER" \
+              -e EXPECTED_ROOT_FLAG="$ROOT" \
+              ttp-crossfit-attacker:ci
+
+            docker stats --no-stream crossfit-target --format "CrossFit $challenge memory={{.MemUsage}} pids={{.PIDs}}"
+            docker rm -f crossfit-target >/dev/null
           done
-          test "$ready" = 1
-
-          docker run --rm \
-            --network crossfit-e2e \
-            --network-alias attacker \
-            --memory 256m --cpus 1 --pids-limit 128 \
-            --cap-drop ALL --security-opt no-new-privileges \
-            -e EXPECTED_WEB_FLAG="$WEB" \
-            -e EXPECTED_USER_FLAG="$USER" \
-            -e EXPECTED_ROOT_FLAG="$ROOT" \
-            ttp-crossfit-attacker:ci
-
-          docker stats --no-stream crossfit-target --format "CrossFit memory={{.MemUsage}} pids={{.PIDs}}"
-          echo "PASS: one target instance completed the independent Web -> User -> Root player path"
+          echo "PASS: Web, User and Root Challenges each completed their cumulative player path from a separate fresh target"
 
       - name: Record target image size
         if: always()
