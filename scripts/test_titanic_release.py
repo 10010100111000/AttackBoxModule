@@ -69,9 +69,38 @@ def main():
         content = challenge.read_text(encoding="utf-8")
         if not re.search(r"(?m)^lab: titanic$", content):
             fail(slug + " is not bound to Titanic")
-        if re.search(r"(?m)^hint:", content):
-            fail(slug + " must not define a hint")
-        answers = re.findall(r'(?m)^answer: "([^"]+)"$', content)
+        blocks = list(re.finditer(r"(?ms)^~~~quiz[ \\t]*\\n(.*?)^~~~[ \\t]*$", content))
+        if len(blocks) != len(names):
+            fail(slug + " Quiz count differs from its Flag objectives")
+        answers = []
+        for index, block in enumerate(blocks, start=1):
+            body = block.group(1)
+            if not re.search(r"(?m)^kind: flag$", body):
+                fail(slug + " Quiz " + str(index) + " must submit a Flag")
+            found = re.findall(r'(?m)^answer: "([^"]+)"
+
+    print("PASS: Titanic 0.2.0 four-Flag manifest, protected archive data and Challenge answers are consistent.")
+    print("PASS: 0.1.0 User and Root Flag values are unchanged.")
+    print("Flag values are intentionally not printed.")
+
+
+if __name__ == "__main__":
+    main()
+, body)
+            if len(found) != 1:
+                fail(slug + " Quiz " + str(index) + " must contain exactly one answer")
+            if not re.search(r"(?m)^hint: \\|$", body):
+                fail(slug + " Quiz " + str(index) + " is missing its Hint")
+            lines = body.splitlines()
+            hint_index = next(i for i, line in enumerate(lines) if line == "hint: |")
+            hint_lines = []
+            for line in lines[hint_index + 1:]:
+                if line and not line[0].isspace():
+                    break
+                hint_lines.append(line.strip())
+            if not any(hint_lines):
+                fail(slug + " Quiz " + str(index) + " has an empty Hint")
+            answers.append(found[0])
         if answers != [flags[name] for name in names]:
             fail(slug + " answer list differs from manifest")
 
