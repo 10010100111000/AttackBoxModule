@@ -2,7 +2,7 @@ name: Shocker content and Flag consistency
 
 on:
   push:
-    branches: [review/shocker]
+    branches: [audit/main-labs-challenge-quality-20261214]
     paths:
       - "challenges/shocker*/**"
       - "labs/shocker/flags/**"
