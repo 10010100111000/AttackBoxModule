@@ -18,9 +18,9 @@ LAB = ROOT / "labs/era"
 FLAGS = LAB / "flags"
 RELEASES = FLAGS / "releases"
 NAMES = ("archive", "identity", "ftp", "user", "root")
-VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$")
-FLAG_RE = re.compile(r"^TTP\\{[a-z2-7]{16}\\}$")
-ANSWER_RE = re.compile(r'(?m)^answer: "([^"\\r\\n]+)"$')
+VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
+FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
+ANSWER_RE = re.compile(r'(?m)^answer: "([^"\r\n]+)"$')
 
 # Identity and FTP are separate branches after the Archive foothold. Local
 # Access needs both branches; Signature Audit and the integrated Challenge
@@ -87,10 +87,10 @@ def main() -> None:
             "format": "TTP{16-lowercase-base32}",
             "flags": flags,
         }
-        manifest_path.write_text(json.dumps(record, indent=2) + "\\n", encoding="utf-8")
+        manifest_path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
         action = "generated"
 
-    # Validate every Challenge structure before changing any file.
+    # Validate all Challenge structures before changing any file.
     sources: dict[Path, str] = {}
     for path, stages in CHALLENGES.items():
         source, answers = read_challenge_answers(path, len(stages))
@@ -109,7 +109,7 @@ def main() -> None:
 
     FLAGS.mkdir(parents=True, exist_ok=True)
     for name in NAMES:
-        (FLAGS / f"{name}.txt").write_text(flags[name] + "\\n", encoding="utf-8")
+        (FLAGS / f"{name}.txt").write_text(flags[name] + "\n", encoding="utf-8")
 
     for path, stages in CHALLENGES.items():
         source = sources[path]
