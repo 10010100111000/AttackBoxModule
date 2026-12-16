@@ -63,7 +63,7 @@
 - Era：完整综合玩家链 Run #49407750300 已通过；独立 Challenge 文件仍有累计映射待复核项，不重复执行已通过的集成链。
 - Expressway：Root Challenge 累计 User+Root、User Challenge 单枚 User Flag、入口和 Hint 均由静态 Content Run #49763498118 验证；Service Smoke Run #49764130960 通过真实 sudo 版本、IKE/TFTP 服务和健康检查。旧 Player Run #49763127946 的 User 模式未在 User Flag 后停止，已修正测试与 workflow。最新 Player Run #49764172889 在两个全新目标分别验收：User 模式取得精确 User Flag 后立即停止，Root 模式从新目标重走 IKE→SSH 并验证 User+Root，包含 sudo 1.9.13p3 与 1.9.17 两条 Root 路径。Expressway 标记完成；Lab 仍未收录 catalog，未正式发布。
 
-**当前工作位置：Guardian**。Forgot 的 Lab 与两道 Challenge 已全部完成；#49777265772 Fast Checks 和 #49777265654 Full Acceptance 均全绿。Guardian 已修正非 Web 入口、Challenge Tags/Hint、通讯录 IDOR 动态 ID 发现及静态 Manifest 契约。当前审查分支 Full Acceptance #49780347549 正在执行，尚未将 Guardian 计入完成。
+**当前工作位置：Guardian**。Forgot 已完成。Guardian 已修正非 Web 入口、Tags/Hint、通讯录 IDOR 动态 ID 发现，并通过静态 Quiz/Manifest 契约 #49781001577。Full Acceptance #49780347549 未进入玩家链，因 Jammy 仓库 Apache patch revision 从 4.28 更新为 4.29 而在软件包核对处停止；已更新 Source Lock、Dockerfile pin 和版本断言。当前 Full Acceptance #49781848852 等待执行，Lab 与 Challenge 仍保留部分完成。
 
 ### 本轮 E2E 边界
 
@@ -377,7 +377,7 @@
 ### goodgames
 - [x] `challenges/goodgames/GoodGames.md` — 8 道知识 Quiz + 1 枚 Web Flag；答案与真实登录路径、SQLi 输入字段、UNION、admin 账户、MD5 摘要、离线口令、管理员页中暴露的内部主机名、SSTI 命令身份一致。修正内部主机名题目的 Hint：从管理员账户页面查看管理入口，不先猜 Host。正文明确只到 Web 服务账户 Flag，端口 5000，无 hosts 映射要求；若使用浏览器访问内部管理页，再按题目发现的主机名映射或设置 Host。Password Cracking / Credential Reuse 标签与真实路径一致。原 Root / Docker Escape 不作为本 Lab 目标。
 ### guardian
-- [~] `challenges/guardian/Guardian University.md` — 完整 Root Challenge；非 Web 题不披露 HTTP URL/端口/hosts 初始入口。Front matter 为 Linux Privilege Escalation / Hard，Tags 按 taxonomy 修正；七枚 Flag Quiz 顺序与 Manifest 一致，Hints 对应真实业务与权限边界。等待 #49780347549 全新目标七 Flag 玩家 E2E。
+- [~] `challenges/guardian/Guardian University.md` — 完整 Root Challenge；非 Web 题不披露 HTTP URL/端口/hosts 初始入口。Front matter 为 Linux Privilege Escalation / Hard，Tags 按 taxonomy 修正；七枚 Flag Quiz 顺序与 Manifest 一致，Hints 对应真实业务与权限边界。等待 #49781848852 全新目标七 Flag 玩家 E2E。
 ### hacknet-social
 - [ ] `challenges/hacknet-social/HackNet Social.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### hacknet-web
