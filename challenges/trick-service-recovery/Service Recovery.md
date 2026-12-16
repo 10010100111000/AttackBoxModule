@@ -15,7 +15,7 @@ lab: trick
 **初始访问入口：** `http://trick.test/`。在 AttackBox 的 hosts 文件中先将 `trick.test` 映射到平台提供的目标 IP；后续发现的本地业务主机名再映射到同一目标 IP。无需先完成其他 Trick Challenge。
 
 ```quiz
-title: 获取系统管理员的 Flag
+title: 获取 Root Flag
 kind: flag
 prompt: |
   提交系统最高权限阶段对应的完整 Flag。
