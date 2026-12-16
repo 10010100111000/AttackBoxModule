@@ -16,16 +16,17 @@ lab: race
 
 ## 任务
 
-从公开 HTTP 入口开始，检查可正常访问的业务功能与应用边界，完成 Web 阶段的安全评估并提交对应 Flag。
+从公开 HTTP 入口开始，检查可正常访问的业务功能与应用边界，完成 Web 阶段的安全评估并提交对应 Flag。本题在 Web 执行阶段结束，不要求 SSH 登录或 Linux Root 提权。
 
-**访问入口：** `http://<靶机IP>/`（HTTP/80，站点应用位于 `/racers/`）。不需要额外的 hosts 映射。
+**访问入口：** `http://<靶机IP>:80/`（HTTP/80，站点应用位于 `/racers/`）。不需要额外的 hosts 映射。
 
 ~~~quiz
 title: Web Flag
 kind: flag
 prompt: |
-  提交 Race Web 阶段对应的完整 Flag。
+  提交 Race Web 阶段取得的完整 Flag。
 answer: "TTP{c7phakkr35x7pi3i}"
 match: trim
-hint: 除了主页，也可以留意站点公开的状态信息、内容管理功能和它们之间的数据流。
+hint: |
+  检查 phpSysInfo 展示的进程信息，留意备份脚本的命令行参数；再检查 Grav 管理后台的页面编辑功能，确认用户内容在保存和渲染时如何经过 Twig 处理。
 ~~~
