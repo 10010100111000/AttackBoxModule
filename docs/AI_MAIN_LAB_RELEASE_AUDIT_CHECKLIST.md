@@ -153,17 +153,17 @@
 ### authentication
 - [ ] `challenges/authentication/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### base
-- [x] `challenges/base/Base.md` — 已改为带轻微讽刺的企业门户故事，不再在正文重复 User/Root 目标；Quiz 继续承担考核目标说明。保留 IP:80 入口；PHP 7.2 strcmp、Vim 交换文件、上传目录、www-data、john 凭据复用及 sudo find 均有实现依据。User Flag 无需先切换 john。仅修改文案，不改 Docker、不重跑 E2E。
+- [x] `challenges/base/Base.md` — 正文采用客户委托/门禁卡开场，与 Base Web 的上线通知区分；删除正文重复 User/Root 目标，交由 Quiz 表达。保留 IP:80 入口；PHP 7.2 strcmp、Vim 交换文件、上传目录、www-data、john 凭据复用及 sudo find 均有实现依据。仅修改文案，不改 Docker、不重跑 E2E。
 ### base-web
-- [x] `challenges/base-web/Base Web.md` — 已改为门户上线验收的小故事，不在正文重复“完成 Web 安全目标”；由 Quiz 说明具体考核。IP:80 入口正确；strcmp、.swp、PHP 7.2 NULL、上传目录和 www-data 均对应实际代码，Flag 与可读的 User Flag 一致。仅修改文案，不改 Docker、不重跑 E2E。
+- [x] `challenges/base-web/Base Web.md` — 正文采用上线通知/验收人员口吻，不重复 Web 目标；由 Quiz 表达考核内容。IP:80 入口正确；strcmp、.swp、PHP 7.2 NULL、上传目录和 www-data 均对应实际代码，Flag 与可读的 User Flag 一致。仅修改文案，不改 Docker、不重跑 E2E。
 ### bashed
-- [x] `challenges/bashed/Bashed.md` — 已改为开发服务器交接清单的轻松叙事，不在正文复述 User/Root 目标或攻击步骤；由两个 Flag Quiz 呈现目标。补齐 category 与受控 Tag，IP:80 入口正确。仅修改文案，不改 Docker、不重跑 E2E。
+- [x] `challenges/bashed/Bashed.md` — 正文采用交接会议对话形式，与其他题目区分；不在正文复述 User/Root 目标或攻击步骤，由 Flag Quiz 呈现目标。category、受控 Tag 与 IP:80 入口正确。仅修改文案，不改 Docker、不重跑 E2E。
 ### bashed-phpbash-webshell
-- [x] `challenges/bashed-phpbash-webshell/phpbash-webshell.md` — 已改为开发人员遗留工具的轻松故事，不把正文写成检查指令；补齐 category 与 `Web Shell` Tag。依据 Arrexel/phpbash 上游定义，确认它是浏览器内 Web Shell，不是 Command Injection；Flag 对应 www-data 执行上下文。入口 IP:80 正确。仅修改文案，不改 Docker、不重跑 E2E。
+- [x] `challenges/bashed-phpbash-webshell/phpbash-webshell.md` — 正文采用现场记录形式，不写成操作指令；category 与 `Web Shell` Tag 正确。依据 Arrexel/phpbash 上游定义，确认它是浏览器内 Web Shell，不是 Command Injection；Flag 对应 www-data 执行上下文。入口 IP:80 正确。仅修改文案，不改 Docker、不重跑 E2E。
 ### bashed-root-cron
-- [x] `challenges/bashed-root-cron/root-cron.md` — 已改为旧开发服务器交接故事，不在正文复述 Root 目标、PHPBash、脚本目录或 Cron 利用步骤；由 Flag Quiz 表达目标。分类与 `Web Shell`、`Sudo`、`Cron` Tag 保留，独立 IP:80 起点正确。仅修改文案，不改 Docker、不重跑 E2E。
+- [x] `challenges/bashed-root-cron/root-cron.md` — 正文采用运维工单形式，与 Bash 综合题的对话体区分；不披露 Root 利用步骤，由 Flag Quiz 表达目标。分类、`Web Shell`、`Sudo`、`Cron` Tag 与独立 IP:80 起点正确。仅修改文案，不改 Docker、不重跑 E2E。
 ### bike
-- [x] `challenges/bike/Bike.md` — 已改为网站上线前的轻松故事，删除正文重复的 Root 目标说明；目标仅由 Flag Quiz 呈现。保留 Web Security / SSTI，Hint 只引导观察邮箱输入与页面响应。IP:80 入口正确。仅修改文案，不改 Docker、不重跑 E2E。
+- [x] `challenges/bike/Bike.md` — 正文采用偶然发现网站的轻松口吻，与 Base/Bashed 的委托和交接叙事区分；不重复 Root 目标，交由 Flag Quiz 表达。保留 Web Security / SSTI，Hint 仅提供观察方向，IP:80 入口正确。仅修改文案，不改 Docker、不重跑 E2E。
 ### boardlight
 - [ ] `challenges/boardlight/BoardLight.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### boardlight-web
