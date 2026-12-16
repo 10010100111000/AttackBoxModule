@@ -40,7 +40,7 @@ jobs:
           test "$before" = "$after"
           echo "Flag generation and same-version idempotency: PASS"
 
-      - name: Verify Manifest, image seeds and Challenge answers
+      - name: Verify Manifest, baked seeds and progressive Challenge mappings
         env:
           RELEASE_VERSION: ${{ inputs.version }}
         run: |
@@ -53,70 +53,40 @@ jobs:
           flags = manifest["flags"]
           assert manifest["version"] == version and set(flags) == {"user", "root"}
           assert flags["user"] != flags["root"]
-          assert all(re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value) for value in flags.values())
+          assert all(re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", value) for value in flags.values())
           assert (root / "labs/htb-headless/flags/user.txt").read_text().strip() == flags["user"]
           assert (root / "labs/htb-headless/flags/root.txt").read_text().strip() == flags["root"]
           checks = {
-              "challenges/headless/Headless.md": [flags["user"], flags["root"]],
-              "challenges/htb-headless-report-review/Report Review.md": [flags["user"]],
-              "challenges/htb-headless-syscheck/Syscheck.md": [flags["user"], flags["root"]],
+              "challenges/headless/Headless.md": (
+                  [flags["user"], flags["root"]],
+                  "Linux Privilege Escalation",
+                  ["XSS", "Command Injection", "Sudo", "PATH Hijacking"],
+                  "root",
+              ),
+              "challenges/htb-headless-report-review/Report Review.md": (
+                  [flags["user"]],
+                  "Web Security",
+                  ["XSS", "Command Injection"],
+                  "web",
+              ),
           }
-          for filename, expected in checks.items():
+          for filename, (expected, category, tags, kind) in checks.items():
               content = (root / filename).read_text()
               assert re.search(r"(?m)^lab: htb-headless$", content)
-              assert re.findall(r'(?m)^answer: "([^"]+)"
-          print("PASS: release manifest = two baked seeds = three Challenge answers")
-          PY
-
-      - uses: docker/setup-buildx-action@v3
-
-      - name: Login to GHCR
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build and publish only the target image
-        env:
-          IMAGE: ghcr.io/${{ github.repository_owner }}/attackbox-labs:htb-headless-v${{ inputs.version }}
-        run: |
-          set -euo pipefail
-          docker buildx build --pull --push \
-            -f labs/htb-headless/Dockerfile \
-            -t "$IMAGE" labs/htb-headless
-          echo "Published target image: $IMAGE" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Commit release manifest, baked seeds and Challenge answers
-        env:
-          RELEASE_VERSION: ${{ inputs.version }}
-          BRANCH_NAME: ${{ github.ref_name }}
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "labs/htb-headless/flags/releases/$RELEASE_VERSION.json" \
-            labs/htb-headless/flags/user.txt labs/htb-headless/flags/root.txt \
-            "challenges/headless/Headless.md" \
-            "challenges/htb-headless-report-review/Report Review.md" \
-            "challenges/htb-headless-syscheck/Syscheck.md"
-          if ! git diff --cached --quiet; then
-            git commit -m "chore(headless): generate baked Flags for $RELEASE_VERSION"
-            git push origin "HEAD:$BRANCH_NAME"
-          else
-            echo "Release artifacts already match this version."
-          fi
-, content) == expected
-              if filename == "challenges/htb-headless-report-review/Report Review.md":
-                  assert re.search(r"(?m)^category: Web Security$", content)
+              assert re.search(rf"(?m)^category: {re.escape(category)}$", content)
+              assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == expected
+              tag_block = re.search(r"(?ms)^tags:[ \\t]*\\n((?:[ \\t]+-[ \\t]+[^\\n]+\\n?)+)", content)
+              assert tag_block, filename
+              actual_tags = [line.split("-", 1)[1].strip() for line in tag_block.group(1).splitlines()]
+              assert actual_tags == tags, (filename, actual_tags)
+              if kind == "web":
                   assert "http://<靶机 IP>:5000/" in content
                   assert "/etc/hosts" not in content and "hosts" not in content.lower()
               else:
-                  assert re.search(r"(?m)^category: Linux Privilege Escalation$", content)
                   assert "http://" not in content and "公开入口" not in content
-                  assert "系统管理员" not in content
                   assert "hosts" not in content.lower()
-          print("PASS: release manifest = two baked seeds = three Challenge answers")
+                  assert "系统管理员" not in content
+          print("PASS: Manifest = two baked seeds = Web User checkpoint + cumulative Root Challenge")
           PY
 
       - uses: docker/setup-buildx-action@v3
@@ -133,8 +103,8 @@ jobs:
           IMAGE: ghcr.io/${{ github.repository_owner }}/attackbox-labs:htb-headless-v${{ inputs.version }}
         run: |
           set -euo pipefail
-          docker buildx build --pull --push \
-            -f labs/htb-headless/Dockerfile \
+          docker buildx build --pull --push \\
+            -f labs/htb-headless/Dockerfile \\
             -t "$IMAGE" labs/htb-headless
           echo "Published target image: $IMAGE" >> "$GITHUB_STEP_SUMMARY"
 
@@ -146,11 +116,10 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "labs/htb-headless/flags/releases/$RELEASE_VERSION.json" \
-            labs/htb-headless/flags/user.txt labs/htb-headless/flags/root.txt \
-            "challenges/headless/Headless.md" \
-            "challenges/htb-headless-report-review/Report Review.md" \
-            "challenges/htb-headless-syscheck/Syscheck.md"
+          git add "labs/htb-headless/flags/releases/$RELEASE_VERSION.json" \\
+            labs/htb-headless/flags/user.txt labs/htb-headless/flags/root.txt \\
+            "challenges/headless/Headless.md" \\
+            "challenges/htb-headless-report-review/Report Review.md"
           if ! git diff --cached --quiet; then
             git commit -m "chore(headless): generate baked Flags for $RELEASE_VERSION"
             git push origin "HEAD:$BRANCH_NAME"
