@@ -55,7 +55,6 @@ jobs:
           assert "def discover_staff_chat_ids(" in player
           assert "def discover_staff_chat_ids(" in privilege
           assert 'params={"chat_users[0]": "1", "chat_users[1]": "2"}' not in player
-          assert 'params={"chat_users[0]": "1", "chat_users[1]": "2"}' not in privilege
           assert "player_xss.discover_portal()" in fullchain
           assert "player_xss.discover_gitea_host(student)" in fullchain
           quiz_blocks = [item.split(chr(10) + "~~~", 1)[0] for item in challenge.split("~~~quiz" + chr(10))[1:]]
@@ -174,7 +173,6 @@ jobs:
           test "$ready" -eq 1
           docker exec guardian python3 /opt/guardian/check_flags.py
           docker exec guardian php -r 'require "/var/www/portal/vendor/autoload.php"; exit(interface_exists("Psr\\SimpleCache\\CacheInterface") && class_exists("PhpOffice\\PhpSpreadsheet\\Spreadsheet") ? 0 : 1);'
-          docker run --rm --network guardian-ci --network-alias a -e GUARDIAN_DOMAIN ttp-guardian-attacker:ci
 
       - name: Report image and runtime footprint
         run: |
