@@ -89,7 +89,11 @@ jobs:
           challenge = (root / "challenges/harbor-registry/Harbor-Lights.md").read_text()
           answers = re.findall(r'(?m)^answer: "([^"]+)"$', challenge)
           assert answers == [flag]
+          assert re.search(r"(?m)^category: Web Security$", challenge)
           assert re.search(r"(?m)^lab: django-debug-xss$", challenge)
+          assert re.search(r"(?m)^  - XSS$", challenge)
+          assert "http://<靶机 IP>:8000/" in challenge
+          assert "/etc/hosts" not in challenge and "hosts" not in challenge.lower()
           print("::add-mask::" + flag)
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               output.write(f"flag={flag}\n")
@@ -99,11 +103,14 @@ jobs:
       - name: Build target image and ephemeral CI test image
         run: |
           docker build --pull --progress=plain --build-arg DJANGO_VERSION=1.11.4 -t ttp-django-debug-xss:ci -f labs/django-debug-xss/Dockerfile labs/django-debug-xss
-          docker image inspect ttp-django-debug-xss:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
+          docker image inspect ttp-django-debug-xss:ci --format 'VULNERABLE_TARGET_IMAGE_BYTES={{.Size}}'
+          # Build the fixed upstream release as a negative control; neither image is published.
+          docker build --pull --progress=plain --build-arg DJANGO_VERSION=1.11.5 -t ttp-django-debug-xss:patched -f labs/django-debug-xss/Dockerfile labs/django-debug-xss
+          docker image inspect ttp-django-debug-xss:patched --format 'PATCHED_TARGET_IMAGE_BYTES={{.Size}}'
           # CI-only helper image: local to this runner, never tagged for or pushed to a registry.
           docker build --pull --progress=plain -t ttp-django-debug-xss-attacker:ci -f labs/django-debug-xss/tests/Dockerfile.attacker labs/django-debug-xss/tests
 
-      - name: Run one target and one independent attacker on an internal network
+      - name: Verify vulnerable Django and patched negative control on fresh targets
         env:
           EXPECTED_FLAG: ${{ steps.flags.outputs.flag }}
         shell: bash
@@ -111,7 +118,8 @@ jobs:
           set -euo pipefail
           cleanup() {
             docker logs --tail 120 django-debug-xss-target 2>/dev/null || true
-            docker rm -f django-debug-xss-attacker django-debug-xss-target 2>/dev/null || true
+            docker logs --tail 120 django-debug-xss-patched-target 2>/dev/null || true
+            docker rm -f django-debug-xss-attacker django-debug-xss-target django-debug-xss-patched-target 2>/dev/null || true
             docker network rm django-debug-xss-e2e 2>/dev/null || true
           }
           trap cleanup EXIT
@@ -127,7 +135,7 @@ jobs:
             health=$(docker inspect -f '{{.State.Health.Status}}' django-debug-xss-target)
             if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
               docker logs django-debug-xss-target
-              echo "Django Debug XSS target failed before becoming healthy"
+              echo "Django 1.11.4 target failed before becoming healthy"
               exit 1
             fi
             if [ "$health" = "healthy" ]; then ready=1; break; fi
@@ -139,11 +147,35 @@ jobs:
             --network-alias a --memory 128m --cpus 0.5 --pids-limit 96 \
             -e EXPECTED_FLAG="$EXPECTED_FLAG" \
             ttp-django-debug-xss-attacker:ci
+          docker stats --no-stream django-debug-xss-target --format "Django 1.11.4 memory={{.MemUsage}} pids={{.PIDs}}"
+          docker rm -f django-debug-xss-target >/dev/null
 
-          docker stats --no-stream django-debug-xss-target --format "Django Debug XSS memory={{.MemUsage}} pids={{.PIDs}}"
-          echo "PASS: one real target completed PostgreSQL duplicate key -> Django 1.11.4 technical 500 XSS -> editorial Chromium session -> protected Flag -> attacker callback"
+          docker run -d --name django-debug-xss-patched-target --network django-debug-xss-e2e \
+            --network-alias target --memory 512m --cpus 1 --pids-limit 256 \
+            ttp-django-debug-xss:patched >/dev/null
+
+          ready=0
+          for attempt in $(seq 1 90); do
+            state=$(docker inspect -f '{{.State.Status}}' django-debug-xss-patched-target)
+            health=$(docker inspect -f '{{.State.Health.Status}}' django-debug-xss-patched-target)
+            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+              docker logs django-debug-xss-patched-target
+              echo "Django 1.11.5 patched control failed before becoming healthy"
+              exit 1
+            fi
+            if [ "$health" = "healthy" ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+
+          docker run --rm --name django-debug-xss-attacker --network django-debug-xss-e2e \
+            --network-alias a --memory 128m --cpus 0.5 --pids-limit 96 \
+            -e EXPECTED_FLAG="$EXPECTED_FLAG" -e TEST_MODE=patched \
+            ttp-django-debug-xss-attacker:ci
+          docker stats --no-stream django-debug-xss-patched-target --format "Django 1.11.5 patched memory={{.MemUsage}} pids={{.PIDs}}"
+          echo "PASS: Django 1.11.4 real technical-500 XSS reached the protected editorial Flag; Django 1.11.5 negative control rendered the same duplicate-key error without executing the callback."
 
       - name: Summarize
         run: |
-          echo "One Django 1.11.4 target image completed the real network-only XSS-to-Flag path. A separate attacker helper image was built locally only for this CI run; it is never published or delivered." >> "$GITHUB_STEP_SUMMARY"
+          echo "Django 1.11.4 completed the real network-only XSS-to-Flag path, and Django 1.11.5 passed the patched negative control. A separate attacker helper image was built locally only for this CI run; it is never published or delivered." >> "$GITHUB_STEP_SUMMARY"
           echo "No runtime Flag injection, target filesystem mount, Docker socket, privileged target container, Worker deployment or platform grading is used." >> "$GITHUB_STEP_SUMMARY"
