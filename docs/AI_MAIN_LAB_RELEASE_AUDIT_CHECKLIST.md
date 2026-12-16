@@ -145,7 +145,7 @@
 ### 12-union-qualifier
 - [x] `challenges/12-union-qualifier/uhc-qualifier.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### alert
-- [ ] `challenges/alert/Blind-Review.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/alert/Blind-Review.md` — 已重写为 Markdown 分享服务的业务委托叙事；纠正不存在的“攻击沙箱”称呼，Quiz 明确询问外部访问的 403 边界，Flag 目标和 Hint 对应管理员浏览器、loopback 消息读取及路径遍历。入口 IP:8080 正确，无需 hosts；历史浏览器玩家链 CI #46173478010 复用，本轮未改 Docker、不重跑 E2E。
 ### artificial
 - [x] `challenges/artificial/Artificial.md` — 已重写为业务委托叙事；六枚 Flag 分别明确到会话签名密钥、SQLite 模型审核账户、gael、Backrest JWT 密钥、快照审计标记和 root；修正“系统管理员”称谓，保留真实 Host 映射。历史独立玩家 E2E #49268139625 复用（本轮未改 Docker）。
 ### artificial-web
