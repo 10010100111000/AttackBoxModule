@@ -4,13 +4,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates python3 python3-requests python3-openpyxl gcc apache2-dev openssh-client sshpass \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /tests
-COPY tests/smoke.py /tests/smoke.py
 COPY tests/player-privilege-e2e.py /tests/player-privilege-e2e.py
 COPY tests/player-xss-browser-e2e.py /tests/player-xss-browser-e2e.py
 COPY tests/player-fullchain-e2e.py /tests/player-fullchain-e2e.py
 COPY tests/lecturer-scope-smoke.py /tests/lecturer-scope-smoke.py
 COPY tests/wordlist-mini.txt /tests/wordlist-mini.txt
 COPY flags/releases/0.1.0.json /tests/manifest.json
-RUN python3 -m py_compile /tests/smoke.py /tests/lecturer-scope-smoke.py /tests/player-xss-browser-e2e.py /tests/player-privilege-e2e.py /tests/player-fullchain-e2e.py
+RUN python3 -m py_compile /tests/lecturer-scope-smoke.py /tests/player-xss-browser-e2e.py /tests/player-privilege-e2e.py /tests/player-fullchain-e2e.py
 USER 65534:65534
-CMD ["python3", "/tests/smoke.py"]
+CMD ["python3", "/tests/lecturer-scope-smoke.py"]
