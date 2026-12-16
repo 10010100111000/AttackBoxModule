@@ -5312,7 +5312,7 @@ ObjectTypes：描述此次访问检查所涉及的对象类型 GUID 及其层次
 
 ObjectType 并不总是代表“对象类”。当访问掩码涉及 Active Directory 属性权限时，它可以标识属性集或具体属性；涉及扩展权限时，则标识相应扩展权限；当访问掩码涉及创建子对象权限时，它还可以标识允许创建的子对象类。具体含义取决于 ACE 的访问掩码。若 ObjectType 字段不存在，对象 ACE 按普通允许或拒绝 ACE 处理，而不是因为没有 GUID 就自动忽略。
 
-处理 DACL 时，如果 ACE 使用 SELF SID（S-1-5-10），可以按照接口提供的 Principal SID 执行相应的身份替换。这一机制在 Active Directory 的访问控制中尤其重要，因为 SELF ACE 可以表示被保护对象自身所对应的安全主体。第 11 章将进一步介绍其用途。代码清单 7-25 对 `Get-AceSid` 进行调整，并通过 `$Context` 传递 Principal 参数。
+处理 DACL 时，如果 ACE 使用 SELF SID（S-1-5-10），可以按照接口提供的 Principal SID 执行相应的身份替换。这一机制在 Active Directory 的访问控制中尤其重要，因为 SELF ACE 可以表示被保护对象自身所对应的安全主体。第 11 章将进一步介绍其用途。代码清单 7-25 扩展 `Get-AceSid`，使其同时处理 `OWNER RIGHTS`、`SELF` 和复合 ACE 的服务器 SID；调用者通过 `Principal` 参数提供 SELF SID 的替换值。
 
 
 
@@ -5322,10 +5322,14 @@ function Get-AceSid {
     Param (
         $Ace,
         $Owner,
-        $Principal
+        $Principal,
+        [switch]$Server
     )
 
     $sid = $Ace.Sid
+    if ($Server) {
+        $sid = $Ace.ServerSid
+    }
     if (Compare-NtSid $sid -KnownSid OwnerRights) {
         $sid = $Owner.Sid
     }
