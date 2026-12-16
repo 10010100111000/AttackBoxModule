@@ -4759,7 +4759,7 @@ function Resolve-TokenPrivilegeAccess {
 
 接下来，检查 `SeTakeOwnershipPrivilege`❷。若该特权已启用，就从剩余访问掩码中移除 `WriteOwner`，表示该请求由此特权满足。最后，将更新后的访问掩码写回 `RemainingAccess`❸。
 
-这两项特权在访问检查中的处理阶段不同。`SeTakeOwnershipPrivilege` 在令牌特权检查阶段满足 `WRITE_OWNER` 请求，并从 `RemainingAccess` 中移除该位。`SeRelabelPrivilege` 在强制完整性检查（MIC）阶段发挥作用：MIC 将 `WRITE_OWNER` 加入允许访问掩码，使对象强制完整性标签的修改请求通过完整性级别检查。它不会像 `SeTakeOwnershipPrivilege` 一样，在通用令牌访问检查阶段直接清除 `RemainingAccess` 中的 `WRITE_OWNER` 位。
+这两项特权在访问检查中的处理阶段不同。`SeTakeOwnershipPrivilege` 在令牌特权检查阶段满足 `WRITE_OWNER` 请求，并从 `RemainingAccess` 中移除该位。`SeRelabelPrivilege` 在强制完整性检查（MIC）阶段发挥作用：MIC 将 `WRITE_OWNER` 加入允许访问掩码，使对象强制完整性标签的修改请求通过完整性级别检查。
 
 因此，`Get-NtGrantedAccess -Access WriteOwner` 展示的是普通 `WRITE_OWNER` 请求的访问检查结果；修改 Mandatory Label 则通过相应的安全描述符设置操作完成，该操作会按标签修改路径执行授权检查。
 
