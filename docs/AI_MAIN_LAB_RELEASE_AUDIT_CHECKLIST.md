@@ -501,13 +501,13 @@
 ### strutted-web
 - [ ] `challenges/strutted-web/Strutted Web.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### titanic-booking
-- [ ] `challenges/titanic-booking/PassengerManifest.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/titanic-booking/PassengerManifest.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### titanic-engineering
-- [ ] `challenges/titanic-engineering/PrivateLedger.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/titanic-engineering/PrivateLedger.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### titanic-linux
-- [ ] `challenges/titanic-linux/LastDeparture.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/titanic-linux/LastDeparture.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### titanic-web
-- [ ] `challenges/titanic-web/DeveloperAccount.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/titanic-web/DeveloperAccount.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### trick-file-disclosure
 - [ ] `challenges/trick-file-disclosure/File Disclosure.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### trick-marketing-access
