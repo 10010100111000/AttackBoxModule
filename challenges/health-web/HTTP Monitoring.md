@@ -12,15 +12,7 @@ lab: health
 
 Health Monitoring Tool 为运维人员提供 URL 检查和 Webhook 通知功能。请从公开业务入口开始，调查服务实际能够访问的数据，并取得内部应用保存的第一枚 Flag。
 
-**访问入口：** `http://health.test/`，HTTP 服务位于 TCP 80。
-
-在 AttackBox 的 hosts 文件中将靶机 IP 映射到 `health.test`：
-
-```text
-TARGET_IP health.test
-```
-
-将 `TARGET_IP` 替换为当前靶机实例的 IP。无需先进行端口侦察。
+**访问入口：** `http://<靶机 IP>:80/`。本题可直接通过目标 IP 访问，无需配置 hosts 或额外域名，也无需先进行端口侦察。
 
 ~~~quiz
 title: Retrieve the internal application's Flag
