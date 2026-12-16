@@ -9,7 +9,13 @@ lab: usage
 
 Daily Blogs 为站点管理人员提供独立的账户管理界面。管理员可以维护自己的账户资料。
 
-**访问入口：** `http://<靶机 IP>:80/`。在 AttackBox 的 hosts 文件中先将 `usage.trytopwn.test` 映射到平台提供的目标 IP。管理后台使用独立虚拟主机；请从公开站点开始，通过正常的资产枚举发现其入口，不要预先添加未发现的主机名。
+**访问入口：** `http://<TARGET_IP>:80/`。公开 Web 服务开放在 TCP 80。将目标 IP 添加到本机 hosts 文件：
+
+```text
+<TARGET_IP> usage.trytopwn.test
+```
+
+管理后台使用独立虚拟主机；请从公开站点开始，通过正常的资产枚举发现其入口，不要预先添加未发现的主机名。
 
 本题从靶机初始状态开始。无需先完成 Blind Recovery 或其他 Usage Challenge，也不会预置管理员会话。请自行完成取得后台访问权限所需的账户恢复与认证过程。
 
