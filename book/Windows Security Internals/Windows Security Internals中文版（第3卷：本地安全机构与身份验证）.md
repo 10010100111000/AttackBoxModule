@@ -3344,9 +3344,9 @@ CurrentAcl        : D:(XA;;FA;;;WD;((@USER.ad://ext/clearance...
 
 `gpLink` 并不是域名列表，而是一个包含一个或多个组策略容器（Group Policy Container，GPC）可分辨名称及链接选项的字符串。链接选项记录该链接是否启用、是否强制执行等状态。GPO 本身由两部分组成：存储在 Active Directory 域分区中的 GPC，以及存储在 SYSVOL 文件共享中的组策略模板（Group Policy Template，GPT）。GPC 保存版本、路径等目录侧信息；其 `gPCFileSysPath` 属性指向 GPT 所在的网络路径，GPT 才保存具体的策略文件和设置。
 
-组策略的适用范围分别根据用户账户和计算机账户在 Active Directory 中的位置确定：计算机配置通常依据计算机账户所在的站点、域和 OU 链接进行处理；用户配置则依据用户账户所在的位置处理。图 11-6 以计算机配置为例：管理员创建 *Servers* OU，将 *CINNABAR* 计算机账户放入其中，并将相应 GPO 链接到该 OU。
+组策略的适用范围需要区分用户配置与计算机配置。计算机配置依据计算机所在的站点，以及计算机账户所在域和 OU 的 GPO 链接处理；用户配置通常依据用户登录时所处的站点，以及用户账户所在域和 OU 的链接处理。启用用户组策略环回处理（Loopback Processing）时，用户配置的范围和处理方式会受到计算机所在位置影响。图 11-6 以计算机配置为例：管理员创建 *Servers* OU，将 *CINNABAR* 计算机账户放入其中，并将相应 GPO 链接到该 OU。
 
-客户端处理组策略时，默认按本地、站点、域、父 OU 到子 OU 的顺序处理，通常称为 LSDOU。后续处理的设置在发生冲突时通常覆盖先前设置，但不能简单概括为“最具体的策略永远优先”。同一站点、域或 OU 上可以链接多个 GPO，其链接顺序决定同一层级内的优先级；此外，强制（Enforced）链接可以阻止下级容器覆盖相冲突的设置，阻止继承（Block Inheritance）则会阻止继承非强制的上级链接。GPO 的安全筛选、WMI 筛选、用户与计算机配置部分是否启用，以及环回处理等设置，也会影响最终应用结果。因此，判断一台计算机实际接收哪些策略，必须检查完整的链接层次和筛选条件，而不能只看它所在 OU 的直接链接。
+客户端处理组策略时，默认按本地、站点、域、父 OU 到子 OU 的顺序处理，通常称为 LSDOU。后续处理的设置在发生冲突时通常覆盖先前设置，但不能简单概括为“最具体的策略永远优先”。同一站点、域或 OU 上可以链接多个 GPO，其链接顺序决定同一层级内的优先级；此外，强制（Enforced）链接可以阻止下级容器覆盖相冲突的设置，阻止继承（Block Inheritance）则会阻止继承非强制的上级链接。GPO 的安全筛选、WMI 筛选、用户与计算机配置部分是否启用，以及环回处理等设置，也会影响最终应用结果。因此，判断一台计算机实际接收哪些策略，必须检查完整的链接层次和筛选条件，而不能只看它所在 OU 的直接链接。有关 GPO 的处理顺序、链接优先级和继承例外，可参阅 [Group Policy processing](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing) 与 [Group Policy scope](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-scope)。
 
 在代码清单 11-44中，我们查询Active Directory服务器上的组策略对象。
 
