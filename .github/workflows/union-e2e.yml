@@ -4,10 +4,12 @@ on:
   pull_request:
     paths:
       - "labs/union/**"
+      - "challenges/union/**"
   push:
     branches: [audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/union/**"
+      - "challenges/union/**"
   workflow_dispatch:
     inputs:
       version:
@@ -82,141 +84,8 @@ jobs:
           }
           for stage, (path, expected) in paths.items():
               content = (root / path).read_text()
-              assert re.findall(r'(?m)^answer: "([^"]+)"
-          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write(f"qualifier={flags['qualifier']}\n")
-              output.write(f"user={flags['user']}\n")
-              output.write(f"root={flags['root']}\n")
-          print("Manifest = image-baked seeds = three Challenge answers: PASS")
-          PY
-
-      - name: Build the real Union target and independent attacker
-        run: |
-          docker build --pull --progress=plain -t ttp-union:ci -f labs/union/Dockerfile labs/union
-          docker build --pull --progress=plain -t ttp-union-attacker:ci -f labs/union/tests/Dockerfile.attacker labs/union/tests
-          docker image inspect ttp-union:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
-          docker image inspect ttp-union-attacker:ci --format 'ATTACKER_IMAGE_BYTES={{.Size}}'
-
-      - name: Build temporary desktop Chromium browser
-        run: |
-          docker build --pull --progress=plain -t ttp-union-browser:e2e \
-            -f labs/union/tests/Dockerfile.browser labs/union/tests
-
-      - name: Verify desktop browser flow on a clean target
-        env:
-          EXPECTED_QUALIFIER: ${{ steps.flags.outputs.qualifier }}
-        run: |
-          set -euo pipefail
-          docker network create --internal --subnet 172.30.0.0/24 union-e2e
-          cleanup() {
-            mkdir -p artifacts
-            docker cp union-browser:/home/pwuser/union/artifacts/. artifacts/ 2>/dev/null || true
-            docker logs --tail 80 union-browser 2>/dev/null || true
-            docker rm -f union-browser union-target 2>/dev/null || true
-            docker network rm union-e2e 2>/dev/null || true
-          }
-          trap cleanup EXIT
-          docker run -d --name union-target --network union-e2e \
-            --network-alias union-target --ip 172.30.0.2 --cap-add NET_ADMIN \
-            --memory 384m --cpus 1 --pids-limit 256 ttp-union:ci >/dev/null
-          ready=0
-          for attempt in $(seq 1 90); do
-            state=$(docker inspect -f '{{.State.Status}}' union-target)
-            health=$(docker inspect -f '{{.State.Health.Status}}' union-target)
-            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
-              docker logs union-target
-              exit 1
-            fi
-            if [ "$health" = healthy ]; then ready=1; break; fi
-            sleep 2
-          done
-          test "$ready" = 1
-          docker run --name union-browser --network union-e2e --ip 172.30.0.10 \
-            -e TARGET_URL=http://union-target -e EXPECTED_QUALIFIER="$EXPECTED_QUALIFIER" \
-            ttp-union-browser:e2e
-          docker stats --no-stream union-target --format "Union browser target memory={{.MemUsage}} pids={{.PIDs}}"
-
-      - name: Verify each Challenge on its own fresh target instance
-        env:
-          EXPECTED_QUALIFIER: ${{ steps.flags.outputs.qualifier }}
-          EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
-          EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          docker network create --internal --subnet 172.30.0.0/24 union-player-e2e
-          cleanup() {
-            docker logs --tail 120 union-target 2>/dev/null || true
-            docker rm -f union-attacker union-target 2>/dev/null || true
-            docker network rm union-player-e2e 2>/dev/null || true
-          }
-          trap cleanup EXIT
-
-          for stage in qualifier user root; do
-            echo "=== Fresh Union target: $stage Challenge ==="
-            docker rm -f union-target >/dev/null 2>&1 || true
-            docker run -d --name union-target --network union-player-e2e \
-              --network-alias union-target --ip 172.30.0.2 --cap-add NET_ADMIN \
-              --memory 384m --cpus 1 --pids-limit 256 ttp-union:ci >/dev/null
-            ready=0
-            for attempt in $(seq 1 90); do
-              state=$(docker inspect -f '{{.State.Status}}' union-target)
-              health=$(docker inspect -f '{{.State.Health.Status}}' union-target)
-              if [ "$state" != running ] || [ "$health" = unhealthy ]; then
-                docker logs union-target
-                exit 1
-              fi
-              if [ "$health" = healthy ]; then ready=1; break; fi
-              sleep 2
-            done
-            test "$ready" = 1
-            docker run --rm --name union-attacker --network union-player-e2e --ip 172.30.0.20 \
-              -e TARGET_HOST=union-target -e UNION_STAGE="$stage" \
-              -e EXPECTED_QUALIFIER="$EXPECTED_QUALIFIER" \
-              -e EXPECTED_USER_FLAG="$EXPECTED_USER_FLAG" \
-              -e EXPECTED_ROOT_FLAG="$EXPECTED_ROOT_FLAG" \
-              ttp-union-attacker:ci
-            docker stats --no-stream union-target --format "Union $stage target memory={{.MemUsage}} pids={{.PIDs}}"
-            docker rm -f union-target >/dev/null
-          done
-          echo "PASS: UHC Qualifier, Hidden Credentials and Firewall Header each completed from a separate fresh target instance."
-
-      - name: Upload desktop browser evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: union-desktop-browser-evidence
-          path: artifacts/
-          if-no-files-found: ignore
-          retention-days: 7
-
-      - name: Commit verified versioned release artifacts
-        if: github.event_name == 'workflow_dispatch'
-        env:
-          RELEASE_VERSION: ${{ steps.release.outputs.version }}
-          BRANCH_NAME: ${{ github.ref_name }}
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add \
-            "labs/union/flags/releases/$RELEASE_VERSION.json" \
-            labs/union/flags/qualifier.txt labs/union/flags/user.txt labs/union/flags/root.txt \
-            challenges/12-union-qualifier/uhc-qualifier.md \
-            challenges/union-ssh-credential-reuse/ssh-credential-reuse.md \
-            challenges/union/http-header-firewall.md
-          if ! git diff --cached --quiet; then
-            git commit -m "chore(union): release version $RELEASE_VERSION three Challenge Flags"
-            git push origin "HEAD:$BRANCH_NAME"
-          else
-            echo "Release artifacts already match this version."
-          fi
-
-      - name: Summarize
-        run: |
-          echo "Three versioned Flags were baked into one Union target and retrieved through three distinct Challenge objectives." >> "$GITHUB_STEP_SUMMARY"
-          echo "One target instance and one independent attacker were used. No runtime Flag injection or Worker deployment checks are part of this workflow." >> "$GITHUB_STEP_SUMMARY"
-, content) == expected, stage
+              actual = [line[len('answer: "'):-1] for line in content.splitlines() if line.startswith('answer: "') and line.endswith('"')]
+              assert actual == expected, (stage, actual, expected)
               assert re.search(r"(?m)^lab: union$", content), path
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               output.write(f"qualifier={flags['qualifier']}\n")
