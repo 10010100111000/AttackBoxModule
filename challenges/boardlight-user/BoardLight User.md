@@ -3,7 +3,7 @@ category: Linux Fundamentals
 tags:
   - Credential Reuse
   - SSH
-summary: 一家安全公司的公开网站看起来平平无奇，但客户给出的检查范围不止于网页本身。
+summary: 一家安全公司的基础设施即将接受检查，客户给出的资料却少得可怜。
 level: easy
 lab: boardlight
 ---
