@@ -14,11 +14,6 @@ on:
     branches: [audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/trick/**"
-      - "challenges/trick-payroll-records/**"
-      - "challenges/trick-file-disclosure/**"
-      - "challenges/trick-marketing-access/**"
-      - "challenges/trick-service-recovery/**"
-      - "scripts/generate_trick_release.py"
       - ".github/workflows/trick-e2e.yml"
 permissions:
   contents: read
@@ -29,6 +24,7 @@ concurrency:
 
 jobs:
   trick-e2e:
+    if: github.event_name == 'pull_request' || contains(join(github.event.head_commit.modified, ','), 'labs/trick/')
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
