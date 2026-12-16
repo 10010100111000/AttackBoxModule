@@ -26,7 +26,7 @@ PERMISSIONS = {
     "user": "developer:developer 0400",
     "root": "root:root 0400",
 }
-FLAG_RE = re.compile(r"^TTP\\{[a-z2-7]{16}\\}$")
+FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 
 
 def fail(message):
