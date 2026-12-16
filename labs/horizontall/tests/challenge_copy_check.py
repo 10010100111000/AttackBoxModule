@@ -139,8 +139,14 @@ def main() -> None:
             if actual[3] != expected_answer:
                 raise SystemExit(f"{path}: quiz {index} answer does not match its expected value")
             if expected_item[0] == "flag":
-                hint = re.search(r"(?ms)^hint:\\s*(?:\\|\\s*\\n)?(.*?)(?=^(?:answer|match):)", block)
-                if hint is None or not hint.group(1).strip():
+                block_lines = block.splitlines()
+                hint_index = next((i for i, line in enumerate(block_lines) if line.startswith("hint:")), None)
+                hint_value = ""
+                if hint_index is not None:
+                    hint_value = block_lines[hint_index].partition(":")[2].strip()
+                    if hint_value == "|":
+                        hint_value = next((line.strip() for line in block_lines[hint_index + 1:] if line.startswith("  ") and line.strip()), "")
+                if not hint_value:
                     raise SystemExit(f"{path}: Flag quiz {index} needs a non-empty Hint")
             if not re.search(r"(?m)^match:\\s*trim\\s*$", block):
                 raise SystemExit(f"{path}: quiz {index} must use match: trim")
