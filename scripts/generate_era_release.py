@@ -31,7 +31,7 @@ CHALLENGES = {
     ROOT / "challenges/era-ftp/Credential Discovery.md": ("archive", "ftp"),
     ROOT / "challenges/era-user/Local Access.md": ("archive", "ftp", "identity", "user"),
     ROOT / "challenges/era-signer/Signature Audit.md": ("archive", "ftp", "identity", "user", "root"),
-    ROOT / "challenges/era/Era.md": NAMES,
+    ROOT / "challenges/era/Era.md": ("archive", "ftp", "identity", "user", "root"),
 }
 
 
