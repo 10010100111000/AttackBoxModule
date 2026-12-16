@@ -15,9 +15,7 @@ on:
       - "labs/forge/**"
       - "challenges/forge/**"
       - "challenges/forge-internal-portal/**"
-      - "challenges/forge-ftp-file-read/**"
       - "challenges/forge-ssh-foothold/**"
-      - "challenges/forge-remote-manage/**"
       - "scripts/generate_forge_release.py"
       - ".github/workflows/forge-e2e.yml"
       - ".github/workflows/forge-release.yml"
@@ -37,7 +35,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Generate four CI-only versioned Flags and synchronize Challenge answers
+      - name: Generate four CI-only versioned Flags and synchronize three Challenge answers
         env:
           RELEASE_VERSION: 0.0.0-ci.${{ github.run_id }}
         run: python3 scripts/generate_forge_release.py --version "$RELEASE_VERSION"
@@ -60,8 +58,7 @@ jobs:
           expected = {
               "challenges/forge/Forge.md": [flags["ssrf"], flags["ftp"], flags["user"], flags["root"]],
               "challenges/forge-internal-portal/Internal Portal.md": [flags["ssrf"]],
-                            "challenges/forge-ssh-foothold/SSH Foothold.md": [flags["ssrf"], flags["ftp"], flags["user"]],
-              
+              "challenges/forge-ssh-foothold/SSH Foothold.md": [flags["ssrf"], flags["ftp"], flags["user"]],
           }
           for filename, answers in expected.items():
               content = (root / filename).read_text()
@@ -71,7 +68,7 @@ jobs:
               for name in ("ssrf", "ftp", "user", "root"):
                   output.write(f"{name}={flags[name]}\n")
                   print(f"::add-mask::{flags[name]}")
-          print("PASS: release manifest = four baked seeds = three cumulative Challenge mappings")
+          print("PASS: release manifest = four baked seeds = three Challenge mappings")
           PY
 
       - name: Syntax-check generator, target and independent player
