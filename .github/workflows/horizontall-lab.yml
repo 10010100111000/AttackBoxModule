@@ -5,17 +5,9 @@ on:
     branches: [lab/htb-horizontall, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/horizontall/**"
-      - "challenges/horizontall-*/**"
-      - "catalog/web-curriculum.json"
-      - "catalog/web-competencies.json"
-      - ".github/workflows/horizontall-lab.yml"
   pull_request:
     paths:
       - "labs/horizontall/**"
-      - "challenges/horizontall-*/**"
-      - "catalog/web-curriculum.json"
-      - "catalog/web-competencies.json"
-      - ".github/workflows/horizontall-lab.yml"
   workflow_dispatch:
 
 permissions:
