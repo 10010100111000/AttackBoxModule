@@ -3,23 +3,22 @@ category: Web Security
 tags:
   - File Upload
   - Path Traversal
-  - Credential Reuse
-  - SSH
-summary: Strutted makes image sharing look effortless. Assess the service and determine what access its application can expose.
+summary: 设计团队通过图片托管服务交换产品预览图。请检查图片上传流程对文件的处理方式。
 level: medium
 lab: strutted
 ---
 
-Strutted is a small image-hosting service used by a design team to exchange product previews. You have been asked to assess the public service and determine whether its application access is properly separated from the host account.
+Strutted 为设计团队提供图片托管服务。请从公开图片页面开始，检查上传功能是否正确限制了文件的保存方式，并提交应用服务阶段取得的 Flag。
 
 **访问入口：** `http://<靶机IP>:80/`。
 
 ~~~quiz
-title: 取得 Strutted Web 服务账户的 Flag
+title: 获取 Tomcat 服务账户的 Flag
 kind: flag
 prompt: |
-  在应用服务账户权限范围内取得并提交完整 Flag。
+  利用图片上传功能取得 Tomcat 服务账户的执行权限，并提交该账户可读取的完整 Web Flag。
 answer: "TTP{h4n7k2m5q6r3s4vw}"
 match: trim
+hint: |
+  先上传一张正常图片并观察请求和返回结果，再检查文件内容、上传文件名及服务端保存位置之间的关系。
 ~~~
-
