@@ -1,12 +1,19 @@
 ---
 summary: 从公开报告转换服务开始，完成普通账户访问后审计系统维护程序的权限边界。
 level: easy
+category: Linux Privilege Escalation
+tags:
+  - Cron
+  - needrestart
+  - CVE-2024-48990
 lab: conversor
 ---
 
 # Conversor Root
 
-请从公开网站开始，完成应用服务与普通系统账户的访问路径，再检查该账户获得的系统维护权限。确认维护程序的实际版本及其处理运行中进程时的信任边界。目标使用 `conversor.htb` 虚拟主机；将目标 IP 映射到该域名后访问 `http://conversor.htb/`。
+请从公开网站开始，完成应用服务与普通系统账户的访问路径，再检查该账户获得的系统维护权限。确认维护程序的实际版本及其处理运行中进程时的信任边界。
+
+**访问入口：** `http://<靶机 IP>:80/`。Apache 只有一个 HTTP 虚拟主机，直接通过目标 IP 访问即可，无需配置 hosts 或额外域名；后续 SSH 服务位于 TCP 22。
 
 ## 任务
 
