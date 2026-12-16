@@ -5153,8 +5153,11 @@ $effective_access = $access -bor $ac_access
 
 ## Replace the Allowed case in the ACE switch statement.
 "Allowed" {
-    if (Test-NtTokenGroup -Token $token $sid -Restricted:$Restricted) {
+    if (Test-NtTokenGroup -Token $token -Sid $sid -Restricted:$Restricted) {
       ❶ $access = Revoke-NtAccessMask $access $ace.Mask
+        if ($null -ne $Context.ObjectTypes) {
+            Revoke-ObjectTypeTreeAccess $Context.ObjectTypes $ace.Mask
+        }
     } else {
       ❷ if ($Restricted) {
             break
@@ -5162,6 +5165,9 @@ $effective_access = $access -bor $ac_access
 
       ❸ if (Test-NtTokenGroup -Token $token $sid -Capability) {
           ❹ $ac_access = Revoke-NtAccessMask $ac_access $ace.Mask
+            if ($null -ne $Context.ObjectTypes) {
+                Revoke-ObjectTypeTreeAccess $Context.ObjectTypes $ace.Mask
+            }
         }
     }
 }
@@ -5183,7 +5189,7 @@ $Context.RemainingAccess = $effective_access
 
 首先，使用 `Test-NtTokenGroup` 在当前检查轮次的身份集合中查找 ACE 的 SID。如果匹配成功，就从普通身份的剩余访问掩码 `$access` 中移除该 ACE 已满足的权限位❶。如果普通身份不匹配，则在第一轮普通身份检查中继续检查该 SID 是否属于应用容器的包身份或能力身份❷。第二轮 Restricting SID 检查只处理限制 SID 列表，不执行 LowBox 身份匹配，因此 `$Restricted` 为真时会跳过能力身份分支。
 
-接下来，算法通过 `Test-NtTokenGroup -Capability` 检查包 SID、适用的通用应用程序包 SID以及令牌中的 Capability SID❸。匹配成功后，从应用容器身份的剩余访问掩码 `$ac_access` 中移除相应权限位❹。普通用户/组身份与应用容器身份必须分别维护剩余访问掩码：`$access` 记录普通身份（或第二轮中的 Restricting SID）尚未满足的请求，`$ac_access` 记录应用容器身份尚未满足的请求。`$ac_access` 以原始 `DesiredAccess` 初始化，只在 AppContainer 的第一轮普通身份检查中参与计算；第二轮 Restricting SID 检查以及普通令牌检查均将其置零。这样，普通身份一侧通过所有者隐含权限获得的权限，也必须同时得到应用容器身份一侧的 DACL 授权，才能进入最终结果。
+接下来，算法通过 `Test-NtTokenGroup -Capability` 检查包 SID、适用的通用应用程序包 SID以及令牌中的 Capability SID❸。匹配成功后，从应用容器身份的剩余访问掩码 `$ac_access` 中移除相应权限位❹。普通用户/组身份与应用容器身份必须分别维护剩余访问掩码：`$access` 记录普通身份（或第二轮中的 Restricting SID）尚未满足的请求，`$ac_access` 记录应用容器身份尚未满足的请求。对象类型树则记录当前轮次中各对象类型节点的有效剩余访问；无论权限由普通身份还是包/能力身份满足，都要同步更新对应节点，避免后续 `DeniedObject` ACE 使用过期状态。`$ac_access` 以原始 `DesiredAccess` 初始化，只在 AppContainer 的第一轮普通身份检查中参与计算；第二轮 Restricting SID 检查以及普通令牌检查均将其置零。这样，普通身份一侧通过所有者隐含权限获得的权限，也必须同时得到应用容器身份一侧的 DACL 授权，才能进入最终结果。
 
 需要注意，这段代码演示的是 DACL 中包身份和能力身份的授权计算。网络、设备等能力还受相应系统隔离组件和资源访问接口控制；具体能力能否使用，应结合对应的系统策略和资源访问路径判断。
 
