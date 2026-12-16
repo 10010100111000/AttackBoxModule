@@ -5656,8 +5656,9 @@ if ($null -eq $capid) {
 
 ❸ $policy = Get-CentralAccessPolicy -CapId $capid.Sid
 if ($null -eq $policy) {
-    # Native Windows uses the local recovery CAP in this situation.
-    # This teaching implementation does not model recovery CAP; fail closed.
+    # Native Windows distinguishes no configured CAP from an unknown CAP ID.
+    # When configured CAPs exist but this ID is unmatched, it uses Recovery CAP.
+    # This helper cannot distinguish both cases; fail closed.
     return Get-AccessResult STATUS_ACCESS_DENIED
 }
 
@@ -5695,7 +5696,7 @@ foreach($rule in $policy.Rules) {
 
 代码清单 7-31 必须接在本地 DACL 检查之后、最终成功返回之前。首先检查 `RemainingAccess` 是否为空；如果仍有请求位未被本地 DACL 满足，就返回 `STATUS_ACCESS_DENIED` ❶。原稿中的 `$success` 并未在代码清单 7-2 中定义，因此这里改为直接检查上下文中的剩余访问掩码。随后从 SACL 中查询 `ScopedPolicyId` ACE ❷。如果资源没有关联中央访问策略，则本阶段不增加额外限制，可以返回本地 DACL 检查结果。
 
-接下来，根据 `ScopedPolicyId` 查询策略❸。这里需要注意一个重要区别：微软的原生访问检查算法在找不到与该 SID 匹配的策略时，会使用本机的 Recovery Central Access Policy，而不是简单地跳过 CAP 检查并直接放行。本书的 `Get-CentralAccessPolicy -CapId` 示例只会返回匹配的策略，无法代表 Windows 的 Recovery CAP 处理。因此，这个教学实现选择失败关闭（fail closed），返回拒绝；这是一项保守的教学简化，不是原生 Windows 的最终授权结果。
+接下来，根据 `ScopedPolicyId` 查询策略❸。这里需要注意一个重要区别：微软的原生访问检查算法会区分两种情况：如果机器没有配置中央访问策略，则不执行 CAP 检查；如果机器已配置 CAP，但 SACL 中的 SID 找不到匹配规则，则使用本机的 Recovery Central Access Policy，而不是直接放行。本书的 `Get-CentralAccessPolicy -CapId` 示例只会返回匹配的策略，无法单凭 `$null` 区分这两种情况，也没有实现 Recovery CAP。因此，这个教学实现选择失败关闭（fail closed），返回拒绝；这是一项保守的教学简化，不是原生 Windows 的最终授权结果。
 
 在中央访问策略检查中，我们首先将有效访问设置为原始的 DesiredAccess ❹。我们将使用有效访问来确定在处理所有策略规则后可以授予多少 DesiredAccess。接下来，我们检查每个规则的 AppliesTo 条件表达式。如果没有值，则该规则适用于所有资源和令牌。如果有条件表达式，我们必须使用 Test-NtAceCondition 检查它，并传递安全描述符中的任何资源属性 ❺。如果测试未通过，检查应跳到下一个规则。
 
