@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Verify immutable release and four Challenge Flag answers
         run: |
-          python3 -m py_compile scripts/generate_trick_release.py
+          PYTHONPYCACHEPREFIX=/tmp/pycache python3 -m py_compile scripts/generate_trick_release.py
           python3 scripts/generate_trick_release.py --version 0.1.0
           git diff --exit-code -- labs/trick/flags labs/trick/user_flag.txt labs/trick/root_flag.txt challenges/trick-payroll-records challenges/trick-file-disclosure challenges/trick-marketing-access challenges/trick-service-recovery
           test -z "$(git status --short)"
