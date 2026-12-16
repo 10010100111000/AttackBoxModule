@@ -45,8 +45,8 @@
 - [~] `bashed` — 已对照原始 Arrexel/phpbash 文件哈希、Apache `/dev/` 目录索引、`shell_exec`、www-data→scriptmanager sudo、root cron 执行 `/scripts/*.py` 的真实实现。综合题从 HTTP IP:80 完整起步；PHPBash 专项只到 www-data/User Flag；Root Cron 专项从全新 IP:80 重走 PHPBash→www-data→scriptmanager→root cron，不依赖上一题状态。三题均只提交对应 Flag，无多余知识 Quiz；Hint 与目录发现、脚本可写权限/执行身份边界一致。README 记录完整独立玩家 E2E，但当前分支仍待 CI 复验。
 - [x] `bike` — IP:80 入口正确；Handlebars 4.1.1 模板源注入与公开 SSTI 利用路径一致；现有 CI 从独立 HTTP attacker 验证 root 上下文并取得精确版本 Flag，完整 E2E 有效，无需改题面。
 - [x] `boardlight` — 对照 0xdf、IppSec 公开路径与 Dolibarr 17.0.0、Apache 双 VHost、默认 admin 登录、CVE-2023-30253、配置凭据复用、SSH larissa、Enlightenment SUID/CVE-2022-37706 核对。公开站点为 default vhost，直接 IP:80 可访问；CRM VHost 是后续枚举发现的资产，三道题面均不再提前透露 CRM/VHost 存在。Root 题不再写“系统管理员”，明确使用 root；Tag 清理无效的 Virtual Host/CMS/Code Injection/RCE/Linux Privesc，新增有来源依据的 `PHP Code Injection`，Root 题仅保留 Credential Reuse/SSH/SUID。历史完整链 CI #47129777560 复用，本轮仅改文案与 Tag，不改 Docker、不重跑 E2E。
-- [!] `bountyhunter` — 已修复三个 Challenge 的 IP:80 初始入口和 Skytrain Root 独立起步；完整 XXE→SSH→sudo eval E2E 存在。但 main 没有任何 release manifest，种子和答案仍是 `*_default` 占位符，只有手动 release workflow 会生成固定版本，当前不能作为正式上线 Flag 发布。
-- [~] `cap` — 已逐项对照 0xdf/IppSec 等公开路径与真实实现：Dashboard→未授权 `/download/0` PCAP IDOR→真实 FTP 控制流凭据→FTP 读取 User Flag；Setuid Surprise 从新实例重复 Web/PCAP/FTP/SSH 链，再验证 `/usr/bin/python3.8` 的 `cap_setuid` 并取得 Root Flag。Quiz 只设置必要 Flag 目标，Hint 对应 IDOR 归属差异、凭据复用及 file capabilities。发现 Packet Drop 正文提前写出 FTP/21、SSH/22，与 Web 题直接 HTTP 入口规则不符，已移除具体端口提示；Root Hint 已具体化为检查 file capabilities 与 UID 能力。历史网络完整 E2E #47548410339 通过，当前分支题面修改待 CI 复验。
+- [!] `bountyhunter` — 三份 Challenge 已完成正文叙事、分类/Tag、Quiz 与 Hint 的本轮编辑；入口为单一 HTTP VHost 的 IP:80，不需要 hosts。真实实现为 PHP SimpleXML `LIBXML_NOENT` XXE，取得 development 后 SSH，再经 sudo Python `eval` 票据验证器提权。当前仍阻断上线：main 无固定 release Manifest，User/Root 答案仍为 `*_default` 占位符；不得将文案审查完成误记为可发布。历史完整链仅作为路径参考，本轮未改 Docker、不重跑 E2E。
+- [~] `cap` — 已对照 0xdf/IppSec 公开路径及 Flask 实现：Dashboard→未授权 `/download/0` PCAP IDOR→真实 FTP 控制流凭据→FTP/SSH User→Python `cap_setuid`→Root。两份 Challenge 已补齐 category/受控 Tag，改为不同叙事；移除 FTP/21、SSH/22 的提前端口提示和正文中的 capability 利用剧透，Flag Quiz 分别对应 Nathan/User 与 Root。历史完整 E2E #47548410339 可复用；本轮只改题面，不改 Docker、不重跑 E2E。
 - [~] `caption` — 公开入口必须使用 `caption.ttp` + hosts（HAProxy Host ACL）；Web/H2C/File 题入口一致。Thrift Root 题原先依赖已获得 Margo 账户，已改为从公开门户独立重走全链；已有四 Flag 网络 E2E。main tree 与 catalog 状态冲突（catalog 标注未合并/未发布），需核实发布状态并分支 CI 复验。
 - [~] `cat` — 已逐项对照公开 writeup、真实 PHP 投稿/评审、用户名存储型 XSS、SQLite 多语句写入、Rosa/Axel SSH、Apache 日志、内部 Gitea 1.22.0 CVE-2024-6886 和私有仓库 Basic Auth。`Cat Contest` 是 Web-only，只提交 web Flag；综合 `Cat` 从全新 HTTP IP:80 实例连续完成 Web/User/Root 三个阶段，三个 Flag 依次对应 web.txt、Axel user.txt、root.txt。Quiz Hint 分别指向评审如何处理用户资料、员工身份/运行日志、内部仓库审核流程，未把工具名和漏洞链直接写进题面。入口不需要 hosts，后续 Gitea 通过 SSH 隧道访问。README 记录单目标完整玩家 E2E 通过，当前分支 Challenge 文案待 CI 复验。
 - [x] `chemistry` — 已修复原 Web-only Challenge 将 app RCE 错配到 rosa User Flag 的问题，新增 `/home/app/web.txt` 独立 Web Flag，并同步三 Flag Manifest、生成器、镜像权限、题面和 CI。玩家 E2E 现在由真实恶意 CIF 触发 pymatgen parser RCE，分别向独立 HTTP 回调回传 app Web Flag 和实时 SQLite 数据；Web Flag 与 Manifest 精确匹配后才继续 MD5 离线恢复、SSH rosa/User、SSH 隧道、aiohttp traversal 和 Root SSH。CI #49273706817 明确输出 `PASS: real CIF parser RCE retrieved the exact app-level Web Flag`，Web/User/Root 三枚 Flag 全部与不可变答案一致；重启健康与权限检查通过。此前一次失败原因是把 shell 分号放进 CIF transformation 表达式导致 pymatgen 无法解析，已改用 `&&` 并通过。
@@ -169,17 +169,17 @@
 ### boardlight-web
 - [x] `challenges/boardlight-web/BoardLight Web.md` — 改为供应商评估情境，正文不透露隐藏 CRM VHost；Tag 采用新增的受控 `PHP Code Injection`，不再使用泛化 RCE/CMS/Virtual Host。IP:80 初始入口正确，Web Flag 对应 www-data 可读文件；历史完整链 CI #47129777560 复用，本轮不重跑 E2E。
 ### bountyhunter
-- [ ] `challenges/bountyhunter/BountyHunter.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/bountyhunter/BountyHunter.md` — 已改为安全研究团队 Beta 门户邀请叙事；补齐 Linux Privilege Escalation 分类及 XXE/Credential Reuse/SSH/Sudo Tag；Quiz 只要求对应 User/Root Flag，Hint 保留渐进方向。答案仍为 default 占位符，受 Lab release 阻断影响，不能标记可上线。
 ### bountyhunter-skytrain-eval
-- [ ] `challenges/bountyhunter-skytrain-eval/skytrain-eval.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/bountyhunter-skytrain-eval/skytrain-eval.md` — 已改为 Skytrain 财务票据审核工单叙事；补齐 Linux Privilege Escalation / Sudo；删除正文提前说明 Python eval 细节，Quiz 仅描述当前 Flag 目标。答案仍为 default 占位符，受 Lab release 阻断影响。
 ### bountyhunter-xml-external-entity
-- [ ] `challenges/bountyhunter-xml-external-entity/xml-external-entity.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/bountyhunter-xml-external-entity/xml-external-entity.md` — 已改为漏洞报告门户试用情境；补齐 Web Security / XXE；Quiz 仅呈现 User Flag 目标，Hint 指向报告提交与后台处理关系。答案仍为 default 占位符，受 Lab release 阻断影响。
 ### camera-database
 - [x] `challenges/camera-database/Camera Database.md` — 已明确从 HTTP IP:3305 Apache 默认页开始，无需 hosts 或先行端口扫描；SQLi、PHP 用户身份、MySQL UDF、`@@plugin_dir` 与 Root Flag Quiz/Hint 已对照真实实现。#22 独立网络攻击端从服务发现开始，完成真实 SQLi→PHP→UDF→MySQL UID 0，并通过 HTTP callback 取得与 Manifest 精确匹配的 Root Flag。
 ### cap-packet-drop
-- [ ] `challenges/cap-packet-drop/Packet-Drop.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/cap-packet-drop/Packet-Drop.md` — 已改为值班记录叙事；补齐 Linux Fundamentals、IDOR/PCAP Analysis/FTP/SSH/Credential Reuse Tag；正文只给 HTTP IP:80，不提前列出 FTP/SSH 端口。Quiz 指向 Nathan User Flag，Hint 引导检查快照归属与通信内容。历史 E2E #47548410339 复用，本轮未重跑。
 ### cap-setuid
-- [ ] `challenges/cap-setuid/Setuid-Surprise.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/cap-setuid/Setuid-Surprise.md` — 已改为旧主机交接便笺叙事；补齐 Linux Privilege Escalation、IDOR/PCAP Analysis/Credential Reuse/FTP/SSH/Capabilities Tag；正文不再提前列出端口、Python capability 或利用顺序。保留 User/Root 两个 Flag 阶段。历史 E2E #47548410339 复用，本轮未重跑。
 ### caption-cache-poisoning
 - [ ] `challenges/caption-cache-poisoning/Firewall Review.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### caption-file-traversal
