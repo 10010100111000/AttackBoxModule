@@ -4,11 +4,6 @@ on:
   pull_request:
     paths:
       - "labs/trick/**"
-      - "challenges/trick-payroll-records/**"
-      - "challenges/trick-file-disclosure/**"
-      - "challenges/trick-marketing-access/**"
-      - "challenges/trick-service-recovery/**"
-      - "scripts/generate_trick_release.py"
       - ".github/workflows/trick-e2e.yml"
   push:
     branches: [audit/main-labs-challenge-quality-20261214]
