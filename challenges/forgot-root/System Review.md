@@ -3,7 +3,6 @@ category: Linux Privilege Escalation
 tags:
   - HTTP Host Header
   - Web Cache Deception
-  - Credential Reuse
   - SSH
   - Sudo
 summary: Forgot Helpdesk 的支持业务与主机安全审查工具共享同一套基础设施，请检查从 Web 业务到本地权限边界的安全问题。
