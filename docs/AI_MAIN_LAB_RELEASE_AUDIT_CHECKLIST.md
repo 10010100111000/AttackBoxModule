@@ -1143,7 +1143,7 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 
 ## Race Challenge 文案复核（2026-12-16）
 
-- 公开依据：0xdf https://0xdf.gitlab.io/2023/10/14/htb-race.html；HTB Race machine writeup references were cross-checked against the implementation and the challenge's real Twig rendering path.
+- 公开依据：本轮尚未找到与当前自建 Race Lab 完全对应、可核验的公开玩家 Writeup；不以仓库 README 或 E2E 脚本替代公开利用证据，因此保留部分完成状态。
 - 真实路径：HTTP IP:80 → /racers/ → phpSysInfo process details reveal backup command and credentials → Grav Admin access → page editor saves Twig content → Web Flag → backup material reveals race_user SSH credentials → User Flag → root scheduled backup validates and later uses the same file path → TOCTOU → Root Flag。
 - 入口：Nginx default vhost serves the public site directly at http://<靶机IP>:80/; the application path is /racers/. No hosts mapping is required.
 - 文案修订：Race Web Hint now points to phpSysInfo process information, backup command-line data and Grav's server-side Twig rendering without providing a payload. The integrated Race challenge now includes the Web Flag as the first stage, followed by User and Root; all three targets are on the same instance. User and Root hints now identify the backup credential and TOCTOU trust boundary without spelling out the exploit.
