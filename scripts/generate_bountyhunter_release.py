@@ -73,7 +73,7 @@ def main() -> None:
     (LAB / "flags/root.txt").write_text(flags["root"] + "\n", encoding="utf-8")
     sync_answers(CHALLENGES["integrated"], [flags["user"], flags["root"]])
     sync_answers(CHALLENGES["xxe"], [flags["user"]])
-    sync_answers(CHALLENGES["privesc"], [flags["root"]])
+    sync_answers(CHALLENGES["privesc"], [flags["user"], flags["root"]])
     print(f"BountyHunter release {version}: {action}; two distinct baked Flags synchronized with three Challenges")
 
 
