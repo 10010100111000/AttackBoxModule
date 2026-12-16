@@ -41,4 +41,6 @@ prompt: |
   提交本阶段取得的完整用户级 Flag。
 answer: "TTP{o7hj2vairvcsl52q}"
 match: trim
+hint: |
+  核对公开管理功能暴露的应用配置信息与主机账户之间的关系。
 ~~~
