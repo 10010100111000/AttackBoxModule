@@ -16,7 +16,6 @@ on:
       - "labs/htb-headless/**"
       - "challenges/headless/**"
       - "challenges/htb-headless-report-review/**"
-      - "challenges/htb-headless-syscheck/**"
       - "scripts/generate_headless_release.py"
       - ".github/workflows/headless-e2e.yml"
       - ".github/workflows/headless-release.yml"
@@ -122,8 +121,8 @@ jobs:
               else:
                   assert "http://" not in challenge and "公开入口" not in challenge
                   assert "hosts" not in challenge.lower()
-          print("PASS: all three Challenges are independent and their guided Questions/Flags match the release")
-          print("PASS: Manifest = two baked seeds = three Challenge mappings")
+          print("PASS: both Challenges are independent and their guided Questions/Flags match the release")
+          print("PASS: Manifest = two baked seeds = two progressive Challenge mappings")
           PY
 
       - name: Syntax-check generator and independent player
