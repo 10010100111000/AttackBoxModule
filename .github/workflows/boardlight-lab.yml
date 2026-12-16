@@ -4,20 +4,10 @@ on:
     branches: [main, research/boardlight-business-preview, audit/main-frontend-review]
     paths:
       - 'labs/boardlight/**'
-      - 'challenges/boardlight/**'
-      - 'challenges/boardlight-user/**'
-      - 'challenges/boardlight-web/**'
-      - 'scripts/generate_boardlight_release.py'
-      - 'catalog/web-curriculum.json'
-      - 'catalog/web-competencies.json'
-      - 'docs/LAB_SKILL_COVERAGE.md'
-      - 'docs/EXISTING_WEB_LAB_INVENTORY.md'
       - '.github/workflows/boardlight-lab.yml'
   pull_request:
     paths:
       - 'labs/boardlight/**'
-      - 'challenges/boardlight/**'
-      - 'challenges/boardlight-web/**'
       - '.github/workflows/boardlight-lab.yml'
   workflow_dispatch:
 concurrency:
