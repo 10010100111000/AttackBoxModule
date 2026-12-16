@@ -19,9 +19,18 @@ lab: bashed
 
 备注：请不要仅凭口头说明关闭工单。
 
-**访问入口：** `http://<靶机IP>:80/`。
+你被请来确认这台机器是否真的已经准备好交接。
 
-本题从全新靶机实例开始，不依赖 Web Challenge 的完成记录、会话或已取得的主机权限。请从公开入口重新发现开发工具，取得 www-data 执行能力，再检查本地授权和系统维护任务，最终取得容器 Root Flag。
+~~~quiz
+title: arrexel 用户 Flag
+kind: flag
+prompt: |
+  提交 arrexel 用户主目录中保存的完整 User Flag。
+answer: "TTP{wwbukzq7xisxgmmf}"
+match: trim
+hint: |
+  从公开站点留下的开发资源入手，确认 Web Shell 的实际执行身份，并取得该身份能够读取的用户阶段 Flag。
+~~~
 
 ~~~quiz
 title: Scheduled Maintenance
