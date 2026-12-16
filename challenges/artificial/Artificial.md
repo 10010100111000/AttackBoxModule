@@ -1,17 +1,18 @@
 ---
 category: Linux Privilege Escalation
 tags:
-  - Credential Access
-  - Service Pivot
+  - Insecure Deserialization
+  - Password Cracking
+  - SSH
   - Command Injection
-summary: 从 Artificial 的模型平台开始，恢复系统凭据，审计本机备份服务并取得系统管理员权限。
+summary: Artificial 团队准备向外部用户开放模型平台。对整台主机进行安全评估，检查应用与主机权限之间的安全边界。
 level: easy
 lab: artificial
 ---
 
-# 场景
+Artificial 团队正在准备扩大模型平台的使用范围。研究人员已经可以通过平台提交模型并查看预测结果，团队也在使用这台主机处理日常维护工作。
 
-一个 AI 模型平台与内部备份服务运行在同一台 Linux 主机上。请从公开应用开始，逐步检查模型处理、应用数据、系统账户和本机备份服务之间的关系，最终取得系统管理员权限。
+负责人希望在正式开放前确认整套环境是否安全。你受邀对目标主机进行一次完整评估，从公开服务开始，最终取得主机的 root 权限。
 
 目标主机使用训练域名 `artificial.trytopwn.test`。请先将目标 IP 映射到该域名：
 
@@ -19,66 +20,68 @@ lab: artificial
 <TARGET_IP> artificial.trytopwn.test
 ```
 
-# 任务
-
-按顺序完成六个学习目标。每个阶段对应一个独立 Flag；后续阶段建立在前序访问能力之上。
-
-```quiz
-title: 获取模型服务的会话密钥 Flag
+~~~quiz
+title: 模型服务会话签名密钥
 kind: flag
 prompt: |
-  提交模型平台 Web 服务阶段对应的完整 Flag。
+  提交 Flask 用于签署用户会话的密钥前缀中包含的完整 Flag。
 answer: "TTP{6wpa7ep77c3236an}"
 match: trim
-hint: 先熟悉模型上传、推理和账户管理的正常流程，留意用户提交内容在服务端如何被处理。
-```
+hint: |
+  模型推理功能会在服务端处理用户上传的模型。留意应用运行环境中与会话签名有关的配置。
+~~~
 
-```quiz
-title: 获取应用数据库记录中的 Flag
+~~~quiz
+title: 模型审核账户记录
 kind: flag
 prompt: |
-  提交应用数据访问阶段对应的完整 Flag。
+  提交 SQLite 用户表中模型审核账户用户名所包含的完整 Flag。
 answer: "TTP{e7mkutjzyfgj5ugv}"
 match: trim
-hint: 从正常业务中观察应用保存的账户和模型资料，留意不同数据之间的关联。
-```
+hint: |
+  留意应用如何保存用户账户，以及模型记录与账户之间的关联。
+~~~
 
-```quiz
-title: 获取系统用户的 Flag
+~~~quiz
+title: gael 用户的 Flag
 kind: flag
 prompt: |
-  提交目标主机普通用户阶段对应的完整 Flag。
+  提交 gael 用户的完整 User Flag。
 answer: "TTP{u3uetsczviatmbas}"
 match: trim
-hint: 从已取得的应用访问继续向主机侧调查，留意服务进程与本地账户之间的联系。
-```
+hint: |
+  检查应用账户记录，确认恢复出的凭据能否用于目标主机上的其他访问服务。
+~~~
 
-```quiz
-title: 获取备份服务认证密钥中的 Flag
+~~~quiz
+title: Backrest JWT 签名密钥
 kind: flag
 prompt: |
-  提交目标主机内部维护服务阶段对应的完整 Flag。
+  提交 Backrest JWT 签名密钥前缀中包含的完整 Flag。
 answer: "TTP{lamlmne6tfxromsz}"
 match: trim
-hint: 普通用户立足后，检查主机上的维护工具及其所依赖的身份配置。
-```
+hint: |
+  普通用户登录后，检查其能够读取的备份资料及其中保存的服务配置。
+~~~
 
-```quiz
-title: 获取备份快照配置中的 Flag
+~~~quiz
+title: 备份快照审计标记
 kind: flag
 prompt: |
-  提交目标主机内部维护记录阶段对应的完整 Flag。
+  通过 Backrest 的备份与恢复功能取得 root 备份配置中的 audit_reference，并提交其中的完整 Flag。
 answer: "TTP{xiu4uog7m2tgwsp4}"
 match: trim
-hint: 留意维护服务提供的常规计划、历史记录和恢复功能，以及不同身份可访问的内容。
-```
+hint: |
+  Backrest 不仅能创建备份，也提供浏览、恢复和下载功能。留意这些操作分别允许你取得什么内容。
+~~~
 
-```quiz
-title: 获取系统管理员的 Flag
+~~~quiz
+title: Root Flag
 kind: flag
 prompt: |
-  提交目标主机系统管理员阶段对应的完整 Flag。
+  取得目标主机 root 权限后，提交 root 用户的完整 Flag。
 answer: "TTP{q2r5q7okmbukhbgi}"
 match: trim
-hint: 继续审计维护任务的执行权限与输入边界，判断普通用户是否能影响高权限操作。
-```
+hint: |
+  检查备份任务的执行身份，以及任务配置中哪些输入由用户控制。
+~~~
