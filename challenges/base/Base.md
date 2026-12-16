@@ -16,6 +16,9 @@ lab: base
 
 你登录客户提供的入口。首页确实挺像那么回事，只是这次验收似乎来得有点晚。
 
+**访问入口：** `http://<靶机IP>:80/`。
+
+请从公开门户开始，检查登录、文件上传、主机账户及本地权限之间的边界。在同一台目标主机上依次取得 User Flag 和 Root Flag。
 
 ~~~quiz
 title: 登录凭据比较函数
@@ -76,11 +79,11 @@ match: trim
 title: 获取 User Flag
 kind: flag
 prompt: |
-  提交本题对应的完整 User Flag。
+  提交 john 用户主目录中保存的完整 User Flag。
 answer: "TTP{hnssssicuympcbde}"
 match: trim
 hint: |
-  获得 Web 服务端执行能力后，检查当前身份能够读取的用户资料。
+  获得 Web 服务端执行能力后，检查当前身份能够读取的用户资料；继续核对应用配置中发现的凭据与主机账户之间的关系。
 ~~~
 
 ~~~quiz
@@ -106,23 +109,12 @@ match: trim
 ~~~
 
 ~~~quiz
-title: find 命令执行选项
-kind: question
-prompt: |
-  GNU find 使用哪个选项执行外部命令？
-answer: "-exec"
-hint: |
-  查看 find 对执行表达式的支持。
-match: trim
-~~~
-
-~~~quiz
 title: 获取 Root Flag
 kind: flag
 prompt: |
-  提交本题对应的完整 Root Flag。
+  取得 root 权限后，提交 /root/root.txt 中保存的完整 Root Flag。
 answer: "TTP{zo3rnievhwviea3c}"
 match: trim
 hint: |
-  重新检查 john 获得的 sudo 权限，确认授权程序能够执行哪些操作。
+  重新检查 john 获得的 sudo 权限，研究被授权程序如何处理搜索结果和外部命令。
 ~~~
