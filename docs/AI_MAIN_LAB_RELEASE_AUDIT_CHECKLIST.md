@@ -40,7 +40,7 @@
 共发现 74 个 labs 目录、74 个顶层可发布 Dockerfile。逐台审查其运行实现与 Challenge 映射。
 
 - [x] `alert` — 已对照 0xdf、IppSec 公开利用路径与当前实现复核 Markdown 上传/分享、管理员 Chromium 审阅、loopback 消息读取及文件路径遍历。入口为 HTTP IP:8080，无需 hosts。三道 Quiz 的 `link_share`、外部访问 403 和 Web Flag 均与实现/Manifest 一致；修正“攻击沙箱”这一不存在的称呼，并润色正文叙事、Flag 目标及 Hint。当前仅修改 Challenge 文案，Docker 与玩家链实现未变，复用历史完整浏览器链 CI #46173478010，不重跑 E2E。
-- [x] `artificial` — 已对照 0xdf/HackPaper 路径及真实 TensorFlow 2.13.1 HDF5 Lambda、Flask/SQLite、SSH、Backrest 1.7.2、Restic 0.17.3。Web-only 两枚 Flag 分别对应实际 Flask session signing key 前缀与现有 SQLite user.username 模型审阅记录；综合题六枚 Flag 依次对应 Web、数据库、gael、Backrest JWT key、真实 Snapshot 恢复配置、Root。Quiz Hint 与模型上传/推理、账户和模型记录、MD5 凭据、备份归档、计划/快照/恢复、Root 任务边界相符。Nginx 对 Host 有真实 ACL/重定向，故两份题面要求映射 `artificial.trytopwn.test`，不是多余的 hosts 前置。当前审查分支独立 UID 65534 E2E #49268139625 全部六枚 Flag 通过；真实 Backrest Snapshot/Restore/签名下载、Restic password-command UID 0 通过；正常注册/登录/退出、模型业务、容器重启后持久化也通过。
+- [x] `artificial` — 已对照 0xdf/HackPaper 公开路径及真实 TensorFlow 2.13.1 HDF5 Lambda、Flask/SQLite、SSH、Backrest 1.7.2、Restic 0.17.3。Web-only 两枚 Flag 分别对应 Flask 会话签名密钥前缀与 SQLite 现有用户表中的模型审核账户；综合题六枚 Flag 对应会话密钥、模型审核账户、gael、Backrest JWT 密钥、备份快照审计配置及 root。两份题面均保留 `artificial.trytopwn.test` 映射要求：Nginx 对 Host 有真实重定向，直接 IP 不是正确初始入口。回溯修正 Web Tag 为规范名称 `Insecure Deserialization`，重写两份正文叙事，明确各 Flag 的实际目标，并将“系统管理员”统一改为 `root`。本次仅修改 Challenge 文案和 Tag，Docker/利用实现未变，复用当前分支独立玩家 E2E #49268139625，不重跑 E2E。
 - [~] `base` — 已对照真实 PHP 7.2 `strcmp(array,string)`→NULL/宽松比较、Vim `.swp`、`/_uploaded/`、www-data 执行、配置凭据复用 john、SSH 与 sudo find。综合题 Quiz 的 strcmp、.swp、NULL、上传目录、www-data、john、find、-exec 均能在实现/Writeup 中找到依据；Web-only 题只到 www-data 并读取 0644 的共享 User Flag，不要求 SSH/Root。两题均从 HTTP IP:80 起步，Flag 映射正确。Lab README 记录完整网络 E2E 设计，但本分支尚未重跑 CI，保留待复验。
 - [~] `bashed` — 已对照原始 Arrexel/phpbash 文件哈希、Apache `/dev/` 目录索引、`shell_exec`、www-data→scriptmanager sudo、root cron 执行 `/scripts/*.py` 的真实实现。综合题从 HTTP IP:80 完整起步；PHPBash 专项只到 www-data/User Flag；Root Cron 专项从全新 IP:80 重走 PHPBash→www-data→scriptmanager→root cron，不依赖上一题状态。三题均只提交对应 Flag，无多余知识 Quiz；Hint 与目录发现、脚本可写权限/执行身份边界一致。README 记录完整独立玩家 E2E，但当前分支仍待 CI 复验。
 - [x] `bike` — IP:80 入口正确；Handlebars 4.1.1 模板源注入与公开 SSTI 利用路径一致；现有 CI 从独立 HTTP attacker 验证 root 上下文并取得精确版本 Flag，完整 E2E 有效，无需改题面。
@@ -147,9 +147,9 @@
 ### alert
 - [ ] `challenges/alert/Blind-Review.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### artificial
-- [x] `challenges/artificial/Artificial.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/artificial/Artificial.md` — 已重写为业务委托叙事；六枚 Flag 分别明确到会话签名密钥、SQLite 模型审核账户、gael、Backrest JWT 密钥、快照审计标记和 root；修正“系统管理员”称谓，保留真实 Host 映射。历史独立玩家 E2E #49268139625 复用（本轮未改 Docker）。
 ### artificial-web
-- [x] `challenges/artificial-web/Artificial Web.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/artificial-web/Artificial Web.md` — 已重写为模型平台上线前评估的业务叙事；Tag 改为规范名称 `Insecure Deserialization`；两枚 Flag 分别明确到 Flask 会话签名密钥和 SQLite 模型审核账户；保留真实 Host 映射。历史独立玩家 E2E #49268139625 复用（本轮未改 Docker）。
 ### authentication
 - [ ] `challenges/authentication/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### base
