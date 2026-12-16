@@ -74,9 +74,9 @@ The dedicated workflow runs real desktop Chromium at a fixed 1440×900 viewport 
 
 ## CI acceptance
 
-.github/workflows/union-e2e.yml builds one target and one independent attacker, then exercises all three Challenge paths over an internal-only Docker network. It checks exact generated answers for the MariaDB UNION result, SSH User Flag and HTTP Header / sudo Root Flag. The target is started once with NET_ADMIN; no host-side docker exec, target filesystem mounts, second target instance or runtime Flag injection are used.
+.github/workflows/union-e2e.yml builds one target image and a temporary desktop browser/attacker. Browser acceptance is checked separately; then UHC Qualifier, Hidden Credentials and Firewall Header are each executed from the public HTTP entry against a newly created target instance. Each run repeats the qualifier discovery and admission flow. It checks exact generated answers for the MariaDB UNION result, SSH User Flag and HTTP Header / sudo Root Flag. Every target receives NET_ADMIN only inside its own network namespace; no host-side docker exec, target filesystem mounts or runtime Flag injection are used.
 
 Historical smoke evidence:
 - https://github.com/10010100111000/AttackBoxModule/actions/runs/45166660910
 
-Historical single-instance acceptance passed in [GitHub Actions run 46232965382](https://github.com/10010100111000/AttackBoxModule/actions/runs/46232965382). That run proved the continuous UNION SQLi → qualifier → LOAD_FILE → SSH → HTTP Header / sudo Root path, but did not independently start each Challenge. The audit-branch fresh-target acceptance is being added and must pass before the three Challenge entries are marked complete.
+Historical single-instance acceptance passed in [GitHub Actions run 46232965382](https://github.com/10010100111000/AttackBoxModule/actions/runs/46232965382). That run proved the continuous UNION SQLi → qualifier → LOAD_FILE → SSH → HTTP Header / sudo Root path, but did not independently start each Challenge. The audit-branch fresh-target acceptance passed in [Run #49717987625](https://github.com/10010100111000/AttackBoxModule/actions/runs/49717987625): all three Challenges independently completed against fresh target instances, and desktop Chromium acceptance passed. The earlier single-instance run remains historical continuous-chain evidence only.
