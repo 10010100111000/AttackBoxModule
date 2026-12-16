@@ -37,7 +37,7 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 获取 CGI 阶段的 Flag
+title: shelly 用户 Flag
 kind: flag
 prompt: |
   通过 CGI 请求取得命令执行能力后，提交 shelly 服务账户能够读取的完整 Flag。
