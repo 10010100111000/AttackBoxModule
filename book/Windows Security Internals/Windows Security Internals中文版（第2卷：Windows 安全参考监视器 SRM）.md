@@ -5646,7 +5646,7 @@ PS> Format-NtSecurityDescriptor $sd -Type File -SecurityInformation Dacl
 
 让我们显示此规则的安全描述符。DACL 包含一个 AllowedCallback ACE，如果条件匹配，则授予 *Everyone* 组完全访问权限。在这种情况下，用户声明 clearance 必须设置为 TS/ST3，设备声明 location 必须设置为 Secure。
 
-我们将逐步实现中央访问策略访问检查的基本实现，以更好地理解该策略的用途。将代码清单 7-31 的代码放入代码清单 7-2 的 DACL 检查成功分支中，必须在最终返回 `STATUS_SUCCESS` 之前执行，不能追加在函数末尾的成功/失败返回语句之后。需要注意，这是一段用于说明核心判定思路的简化实现：它展示规则适用性、有效策略 DACL 和多个适用规则的访问掩码交集，但没有完整实现 Exception Expression、恢复策略（Recovery CAP）、Staging Policy 审计、`MAXIMUM_ALLOWED` 或对象类型结果列表。因此，它不能被当作 Windows SRM 完整 CAP 实现的替代品。
+我们将逐步实现中央访问策略访问检查的基本实现，以更好地理解该策略的用途。将代码清单 7-31 的代码放入代码清单 7-2 的 DACL 检查成功分支中，必须在最终返回 `STATUS_SUCCESS` 之前执行，不能追加在函数末尾的成功/失败返回语句之后。这是一段用于说明核心判定思路的简化实现。它展示规则适用性、有效策略 DACL 和多个适用规则的访问掩码交集，但尚未实现以下原生处理：Exception Expression、Recovery CAP、Staging Policy 审计、`MAXIMUM_ALLOWED` 和对象类型结果列表。此外，Microsoft 的 MS-DTYP 访问检查算法会针对每条适用 CAPR，再次调用完整的 `EvaluateTokenAgainstDescriptor`，并以替换了 DACL 的安全描述符执行检查；该过程会一并处理特权、所有者隐含权限和 DACL。代码清单 7-31 在此处只调用 `Get-DiscretionaryAccess`，因此 CAPR 检查仅覆盖 DACL 判定，不会重新执行特权与所有者检查。阅读示例时，应将它理解为 CAP 规则 DACL 交集的教学模型，而不是完整的 Windows CAP 访问检查实现。
 
 ```
 ❶ if (!(Test-NtAccessMask $Context.RemainingAccess -Empty)) {
