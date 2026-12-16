@@ -3,14 +3,23 @@ category: Linux Fundamentals
 tags:
   - SSH
   - Credential Reuse
-summary: Tomcat 服务配置中保留的账户资料，可能也影响主机登录权限。
+summary: 一台图片托管服务器即将交接，应用服务与主机账户的维护资料并不完整。
 level: medium
 lab: strutted
 ---
 
-请从全新靶机实例开始，独立完成主机普通账户访问，并提交目标账户的 Flag。
+设计团队使用的图片托管服务即将交由新的维护人员接手。交接资料不完整，你需要确认应用服务与主机账户之间的访问边界。
 
-**访问入口：** `http://<靶机IP>:80/`。
+~~~quiz
+title: Tomcat 服务账户 Flag
+kind: flag
+prompt: |
+  提交 Tomcat 服务账户可读取的完整 Web Flag。
+answer: "TTP{h4n7k2m5q6r3s4vw}"
+match: trim
+hint: |
+  从 Strutted 图片上传功能开始，确认服务端处理上传内容时的实际执行身份。
+~~~
 
 ~~~quiz
 title: 获取 james 账户的 User Flag
@@ -20,5 +29,5 @@ prompt: |
 answer: "TTP{m2q7r5c4d6p3t7ab}"
 match: trim
 hint: |
-  取得 Tomcat 执行权限后，检查 Tomcat 用户配置中保留的示例凭据；再验证该凭据是否被 SSH 的 james 账户复用。
+  在取得 Web 阶段访问能力后，检查 Tomcat 实际使用的账户配置，并确认其中的凭据是否也被主机账户使用。
 ~~~
