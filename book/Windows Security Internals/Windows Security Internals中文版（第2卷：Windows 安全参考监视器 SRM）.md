@@ -4899,7 +4899,7 @@ function Get-DiscretionaryAccess {
                 }
             }
             "AllowedCompound" {
-                $server_sid = $ace.ServerSid
+                $server_sid = Get-AceSid $ace -Owner $owner -Server
               ❼ if ((Test-NtTokenGroup -Token $token $sid)
 -and (Test-NtTokenGroup -Token $token -Sid $server_sid)) {
                     $access = Revoke-NtAccessMask $access $ace.Mask
@@ -4935,10 +4935,15 @@ function Get-DiscretionaryAccess {
 function Get-AceSid {
     param(
         $Ace,
-        $Owner
+        $Owner,
+        [switch]$Server
     )
 
     $sid = $Ace.Sid
+    if ($Server) {
+        $sid = $Ace.ServerSid
+    }
+
     if (Compare-NtSid $sid -KnownSid OwnerRights) {
         $sid = $Owner.Sid
     }
@@ -4955,7 +4960,7 @@ function Get-AceSid {
 
 对于拒绝 ACE，除了普通启用身份，还要考虑标记为仅拒绝（Deny Only）的 SID，因此示例使用 `DenyOnly` 参数❻。若匹配的拒绝 ACE 覆盖仍未满足的请求权限，检查可以立即失败。已经由先前处理的允许 ACE 满足的权限位，不再出现在当前剩余掩码中。
 
-接下来是允许复合（AllowedCompound）ACE。此类 ACE 分别保存客户端 SID（`Sid`）和服务器 SID（`ServerSid`）。算法先通过 `Get-AceSid` 处理客户端 SID，再从 ACE 的 `ServerSid` 字段读取服务器 SID，并使用同一个有效令牌检查两者❼。只有两个 SID 都满足匹配条件，ACE 才能授予相应访问权限。
+接下来是允许复合（AllowedCompound）ACE。此类 ACE 分别保存客户端 SID（`Sid`）和服务器 SID（`ServerSid`）。算法通过 `Get-AceSid` 分别处理这两个 SID：若 SID 为 *OWNER RIGHTS*，则替换为安全描述符的所有者 SID；随后使用同一个有效令牌检查客户端和服务器两个身份❼。只有两个 SID 都与令牌中的适用身份匹配，ACE 才能授予相应访问权限。
 
 最后，算法处理允许回调（AllowedCallback）ACE。除了检查 SID 是否匹配，还会调用 `Test-NtAceCondition`，判断 ACE 中的条件表达式是否满足❽。若条件表达式返回 `True`，就从剩余访问掩码中移除该 ACE 的访问掩码。这里还需要从安全描述符中传入资源属性；本章稍后的“中央访问策略”一节会进一步介绍这些属性。
 
