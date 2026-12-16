@@ -13,9 +13,7 @@ Forgot Helpdesk 为员工提供账户恢复、工单跟踪和内部支持。请�
 
 通过支持门户的正常业务流程，找到管理员工单中仅供内部使用的审阅信息，并提交其中的 Flag。本题在取得管理员工单内容后结束，不需要登录 SSH 或进行主机权限提升。
 
-**访问地址：** `http://forgot.trytopwn.test/`
-
-在 AttackBox 的 hosts 文件中将靶机 IP 映射到 `forgot.trytopwn.test`。
+**访问入口：** `http://<靶机 IP>:80/`。Varnish 与 Flask 接受直接 IP 访问，无需配置 hosts 或额外域名。账户恢复链接会使用请求中的 Host 信息；请观察正常请求与修改 Host 后生成的链接有何不同。
 
 ~~~quiz
 title: 密码恢复链接使用的请求头
