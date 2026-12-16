@@ -40,7 +40,7 @@ hint: |
 title: 获取 Root Flag
 kind: flag
 prompt: |
-  审计内部 Redis 服务的 Lua 执行边界，取得目标容器 root 权限并提交完整 Root Flag。
+  取得目标主机 root 权限后，提交完整 Root Flag。
 hint: |
   检查普通账户能够访问的内部服务及其认证信息，再核对服务进程的运行身份与脚本执行环境。
 answer: "TTP{hnkroet2otiiupii}"
