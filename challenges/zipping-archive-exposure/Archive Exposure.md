@@ -18,6 +18,8 @@ title: Archive Exposure
 kind: flag
 prompt: |
   提交简历归档处理过程中可读取的完整 Flag。
+hint: |
+  上传流程只验证 ZIP 条目数量和文件扩展名。进一步检查归档条目携带的文件类型元数据，以及解压后发布到 uploads 目录的实际对象。
 answer: "TTP{mp7ztqv52tvhweu6}"
 match: trim
 ```
