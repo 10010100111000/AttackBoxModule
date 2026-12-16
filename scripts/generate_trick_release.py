@@ -66,7 +66,13 @@ def main() -> None:
 
     for stage, (path, flag_names) in CHALLENGES.items():
         challenge = path.read_text(encoding="utf-8")
-        answers = re.findall(r'(?m)^answer: "([^"]+)"
+        matches = list(re.finditer(r'(?m)^answer: "([^"]+)"$', challenge))
+        expected = [flags[name] for name in flag_names]
+        if len(matches) != len(expected) or "lab: trick" not in challenge:
+            raise SystemExit(f"{stage} Challenge Flag count does not match its progressive stage")
+        for match, value in reversed(list(zip(matches, expected))):
+            challenge = challenge[:match.start(1)] + value + challenge[match.end(1):]
+        path.write_text(challenge, encoding="utf-8")
 
     print(f"Trick release {version}: {action}; four distinct Flag seeds and Challenge answers synchronized")
 
