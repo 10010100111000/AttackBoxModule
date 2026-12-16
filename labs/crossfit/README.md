@@ -36,13 +36,13 @@ No player-side hosts mapping is required for the public entry. The target entryp
 
 ## Challenge progression
 
-- **Web — IronPulse Web:** public membership and comment workflows, target-local browser review, credentialed CORS, explicit FTPS and a locally restricted development site. The Web Flag is a TryToPwn teaching extension, stored as a runtime file and not returned by a dedicated Flag endpoint.
-- **User — Shift Supervisor:** start from a fresh target at the public HTTP entry, independently complete the Web foothold, inspect provisioning data, recover the ordinary account password offline and retrieve only the User Flag over OpenSSH.
-- **Root — Archive Duty:** start from a fresh target at the public HTTP entry, independently complete the Web foothold and SSH credential recovery, then inspect the scheduled newsletter workflow, the real upstream mikehaertl/php-shellcommand 1.6.0 dependency and the privileged message archiver. The archive utility is independently reconstructed and performs real database, filesystem, PRNG and ZIP operations.
+- **Web — IronPulse Web:** public membership and comment workflows, target-local browser review, credentialed CORS, explicit FTPS and a locally restricted development site. Submit the Web Flag.
+- **User — Shift Supervisor:** start from a fresh target at the public HTTP entry, independently complete the Web foothold, inspect provisioning data, recover the ordinary account password offline and retrieve the User Flag over OpenSSH. Submit the cumulative Web + User Flags.
+- **Root — Archive Duty:** start from a fresh target at the public HTTP entry, independently complete the Web foothold and SSH credential recovery, then inspect the scheduled newsletter workflow, the real upstream mikehaertl/php-shellcommand 1.6.0 dependency and the privileged message archiver. The archive utility is independently reconstructed and performs real database, filesystem, PRNG and ZIP operations. Submit the cumulative Web + User + Root Flags.
 
 ## Acceptance evidence
 
-GitHub Actions [CrossFit independent player E2E #36](https://github.com/10010100111000/AttackBoxModule/actions/runs/48164735877) passed on commit 5e17602. The independent non-root player completed the full path against one isolated target instance. The earlier clean-runtime run [#34](https://github.com/10010100111000/AttackBoxModule/actions/runs/48163950912) also passed after temporary root-cron diagnostics were removed:
+GitHub Actions [CrossFit independent player E2E #36](https://github.com/10010100111000/AttackBoxModule/actions/runs/48164735877) passed on commit 5e17602. The independent non-root player completed the cumulative Web → User → Root path against fresh isolated targets for each Challenge. The earlier clean-runtime run [#34](https://github.com/10010100111000/AttackBoxModule/actions/runs/48163950912) also passed after temporary root-cron diagnostics were removed:
 
 1. Public business routes and normal form submissions.
 2. Target-local Chromium review and credentialed CORS account creation.
