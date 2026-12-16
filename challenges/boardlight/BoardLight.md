@@ -1,6 +1,7 @@
 ---
 category: Linux Privilege Escalation
 tags:
+  - PHP Code Injection
   - Credential Reuse
   - SSH
   - SUID
@@ -15,6 +16,28 @@ lab: boardlight
 
 邮件末尾只有一个目标地址，没有账户，也没有其他说明。对方似乎觉得这已经足够了。
 
+
+~~~quiz
+title: CRM 服务账户 Flag
+kind: flag
+prompt: |
+  取得 Web 应用服务账户可读取的完整 Flag。
+answer: "TTP{zpiaxxbtwbg62g4g}"
+match: trim
+hint: |
+  从目标主机的公开服务开始调查。发现 CRM 应用后，检查其后台内容管理功能如何处理页面内容。
+~~~
+
+~~~quiz
+title: larissa 用户 Flag
+kind: flag
+prompt: |
+  取得 larissa 用户主目录中的完整 User Flag。
+answer: "TTP{nlth7teztkal4ney}"
+match: trim
+hint: |
+  检查 Web 应用实际使用的配置与主机账户之间是否存在凭据复用，再验证发现的凭据能否用于主机访问。
+~~~
 
 ~~~quiz
 title: Root Flag
