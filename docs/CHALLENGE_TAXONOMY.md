@@ -66,6 +66,9 @@
 | `Sandbox Escape` | Escape from an application/runtime sandbox into the host language or operating-system execution context; use only when the sandbox boundary itself is the tested weakness. Example: [NVD CVE-2024-28397](https://nvd.nist.gov/vuln/detail/CVE-2024-28397) | JavaScript sandbox escape、Python bridge sandbox escape |
 | `File Upload` | File Upload Vulnerabilities | File Upload Vulnerabilities、Unrestricted File Upload |
 | `Web Shell` | A web-accessible command shell exposed through a browser interface; use when the exposed shell itself is the assessed entry point. | PHP web shell、browser-based shell |
+
+`Web Shell` 的命名依据：上游 [Arrexel/phpbash](https://github.com/Arrexel/phpbash) 将其定义为可通过浏览器访问的 semi-interactive web shell；Kali 的 [工具收录请求](https://bugs.kali.org/view.php?id=5077) 也使用 `phpbash webshell` 名称。该 Tag 仅用于靶题确实考核暴露的 Web Shell 入口，不用于仅仅在服务端使用 PHP 或其他 Web 技术的题目。
+
 | `Insecure Deserialization` | Insecure Deserialization | Deserialization、PHP Deserialization |
 | `HTTP Request Smuggling` | HTTP Request Smuggling | Request Smuggling、CL.TE、TE.CL |
 | `Web Cache Poisoning` | Web Cache Poisoning | Cache Poisoning |
