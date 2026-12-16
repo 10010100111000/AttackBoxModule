@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent SSH player path for Race User and FIFO/MD5 TOCTOU Root Flags."""
+"""Independent SSH player path; waits for a stable FIFO-blocked MD5 reader before the TOCTOU swap."""
 from __future__ import annotations
 
 import os
