@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - lab/htb-caption
+      - audit/main-labs-challenge-quality-20261214
     paths:
       - "labs/caption/**"
       - "challenges/caption-*/**"
@@ -45,27 +46,251 @@ jobs:
           bash -n labs/caption/scripts/healthcheck.sh
           bash -n labs/caption/scripts/smoke-test.sh
           python3 - <<'PY'
-          import json
+          import json, re
           from pathlib import Path
 
           root = Path(".")
           source = json.loads((root / "labs/caption/source-lock.json").read_text())
           manifest = json.loads((root / "labs/caption/flags/releases/0.1.0.json").read_text())
+          flags = manifest["flags"]
           assert source["machine"]["id"] == "caption"
           assert manifest["version"] == "0.1.0"
-          assert set(manifest["flags"]) == {"web", "proxy", "user", "root"}
-          assert all(len(value[4:-1]) == 16 for value in manifest["flags"].values())
-          for path in [
-              root / "challenges/caption-cache-poisoning/Firewall Review.md",
-              root / "challenges/caption-h2c-tunnel/H2C Tunnel.md",
-              root / "challenges/caption-file-traversal/Internal File Service.md",
-              root / "challenges/caption-thrift-command-injection/Log Processing Service.md",
-          ]:
-              text = path.read_text()
-              assert "lab: caption" in text
-              assert "kind: flag" in text
-              assert "hint:" not in text
-          print("Caption release metadata and four Challenge documents: PASS")
+          assert set(flags) == {"web", "proxy", "user", "root"}
+          assert len(set(flags.values())) == 4
+          assert all(re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", value) for value in flags.values())
+
+          specs = {
+              "challenges/caption-cache-poisoning/Firewall Review.md": {
+                  "category": "Web Security",
+                  "tags": ["Web Cache Poisoning", "XSS"],
+                  "answers": [("question", "X-Forwarded-Host"), ("question", "/firewalls"), ("flag", flags["web"])],
+                  "entry": "web",
+              },
+              "challenges/caption-file-traversal/Internal File Service.md": {
+                  "category": "Linux Fundamentals",
+                  "tags": ["Web Cache Poisoning", "XSS", "HTTP Request Smuggling", "SSRF", "Path Traversal", "SSH"],
+                  "answers": [("flag", flags["web"]), ("question", "h2c"), ("question", "url"), ("flag", flags["proxy"]), ("flag", flags["user"])],
+                  "entry": "non-web",
+              },
+              "challenges/caption-thrift-command-injection/Log Processing Service.md": {
+                  "category": "Linux Privilege Escalation",
+                  "tags": ["Web Cache Poisoning", "XSS", "HTTP Request Smuggling", "SSRF", "Path Traversal", "SSH", "Command Injection"],
+                  "answers": [("flag", flags["web"]), ("question", "h2c"), ("flag", flags["proxy"]), ("flag", flags["user"]), ("question", "ReadLogFile"), ("question", "user-agent"), ("flag", flags["root"])],
+                  "entry": "non-web",
+              },
+          }
+          assert not (root / "challenges/caption-h2c-tunnel/H2C Tunnel.md").exists()
+          for filename, spec in specs.items():
+              content = (root / filename).read_text()
+              assert re.search(r"(?m)^lab: caption$", content), filename
+              assert re.search(rf"(?m)^category: {re.escape(spec['category'])}$", content), filename
+              assert re.search(r"(?m)^level: hard$", content), filename
+              tag_block = re.search(r"(?ms)^tags:\\s*\\n((?:[ \\t]+-[ \\t]+[^\\n]+\\n?)+)", content)
+              assert tag_block, filename
+              tags = [line.split("-", 1)[1].strip() for line in tag_block.group(1).splitlines()]
+              assert tags == spec["tags"], (filename, tags)
+              blocks = re.findall(r"(?ms)^~~~quiz[ \\t]*\\n(.*?)^~~~[ \\t]*$", content)
+              answers = []
+              for index, block in enumerate(blocks, start=1):
+                  kind = re.search(r"(?m)^kind:\\s*(question|flag)\\s*$", block)
+                  answer = re.search(r'(?m)^answer:\\s*"([^"]+)"\\s*
+
+      - name: Build the single-target multi-stage image
+        run: docker build --pull -t ttp-caption:ci -f labs/caption/Dockerfile labs/caption
+
+      - name: Start target with only player-facing ports
+        run: |
+          docker run -d --name caption-ci \
+            --memory=1536m --cpus=2 --pids-limit=512 \
+            --add-host=caption.ttp:127.0.0.1 \
+            --add-host=host.docker.internal:host-gateway \
+            -p 127.0.0.1:12222:22 \
+            -p 127.0.0.1:18080:80 \
+            -p 127.0.0.1:18088:8080 \
+            ttp-caption:ci
+
+      - name: Wait for healthy services
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 180); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' caption-ci)"
+            if [ "$status" = "healthy" ]; then
+              echo "Caption became healthy after $((attempt * 3)) seconds"
+              exit 0
+            fi
+            if [ "$status" = "unhealthy" ]; then
+              docker logs caption-ci
+              docker exec caption-ci supervisorctl -c /etc/supervisor/supervisord.conf status || true
+              exit 1
+            fi
+            sleep 3
+          done
+          docker logs caption-ci
+          docker exec caption-ci supervisorctl -c /etc/supervisor/supervisord.conf status || true
+          exit 1
+
+      - name: Verify per-instance credentials and SSH identity isolation
+        run: |
+          set -euo pipefail
+          docker run -d --name caption-isolation-ci \
+            --memory=1536m --cpus=2 --pids-limit=512 \
+            --add-host=caption.ttp:127.0.0.1 \
+            ttp-caption:ci
+          for attempt in $(seq 1 180); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' caption-isolation-ci)"
+            [ "$status" = "healthy" ] && break
+            [ "$status" = "unhealthy" ] && {
+              docker logs caption-isolation-ci
+              exit 1
+            }
+            sleep 3
+          done
+          test "$(docker inspect --format='{{.State.Health.Status}}' caption-isolation-ci)" = "healthy"
+
+          key_a="$(docker exec caption-ci sha256sum /home/margo/.ssh/id_ecdsa.pub | awk '{print $1}')"
+          key_b="$(docker exec caption-isolation-ci sha256sum /home/margo/.ssh/id_ecdsa.pub | awk '{print $1}')"
+          jwt_a="$(docker exec caption-ci grep '^CAPTION_JWT_SECRET=' /etc/caption/portal.env | sha256sum | awk '{print $1}')"
+          jwt_b="$(docker exec caption-isolation-ci grep '^CAPTION_JWT_SECRET=' /etc/caption/portal.env | sha256sum | awk '{print $1}')"
+          admin_a="$(docker exec caption-ci grep '^CAPTION_ADMIN_PASSWORD=' /etc/caption/portal.env | sha256sum | awk '{print $1}')"
+          admin_b="$(docker exec caption-isolation-ci grep '^CAPTION_ADMIN_PASSWORD=' /etc/caption/portal.env | sha256sum | awk '{print $1}')"
+
+          test -n "$key_a" && test -n "$key_b" && test "$key_a" != "$key_b"
+          test -n "$jwt_a" && test -n "$jwt_b" && test "$jwt_a" != "$jwt_b"
+          test -n "$admin_a" && test -n "$admin_b" && test "$admin_a" != "$admin_b"
+          echo "PASS: two independent Caption instances have distinct SSH keys, JWT secrets and admin passwords"
+
+          docker rm -f caption-isolation-ci
+
+      - name: Verify normal business, GitBucket history, cache and proxy boundaries
+        run: docker exec caption-ci /opt/caption/scripts/smoke-test.sh
+
+      - name: Prepare independent AttackBox client
+        run: |
+          set -euo pipefail
+          echo "127.0.0.1 caption.ttp" | sudo tee -a /etc/hosts >/dev/null
+          sudo apt-get update
+          sudo apt-get install -y thrift-compiler
+          python3 -m venv /tmp/caption-attacker-venv
+          /tmp/caption-attacker-venv/bin/pip install --no-cache-dir requests h2 thrift==0.20.0
+          git clone https://github.com/BishopFox/h2csmuggler.git /tmp/h2csmuggler
+          git -C /tmp/h2csmuggler checkout 7ea573a9b13bfce6d0f5d4a96a82e637a9dafe2e
+          thrift --version
+
+      - name: Verify player-facing port boundary
+        run: |
+          docker port caption-ci | sort > /tmp/caption-ports.txt
+          cat /tmp/caption-ports.txt
+          test "$(wc -l < /tmp/caption-ports.txt)" -eq 3
+          grep -Fq '22/tcp -> 127.0.0.1:12222' /tmp/caption-ports.txt
+          grep -Fq '80/tcp -> 127.0.0.1:18080' /tmp/caption-ports.txt
+          grep -Fq '8080/tcp -> 127.0.0.1:18088' /tmp/caption-ports.txt
+          docker exec caption-ci ss -lnt
+
+      - name: Restart and verify service recovery and credential persistence
+        run: |
+          set -euo pipefail
+          key_before="$(docker exec caption-ci sha256sum /home/margo/.ssh/id_ecdsa.pub | awk '{print $1}')"
+          jwt_before="$(docker exec caption-ci grep '^CAPTION_JWT_SECRET=' /etc/caption/portal.env | sha256sum | awk '{print $1}')"
+          admin_before="$(docker exec caption-ci grep '^CAPTION_ADMIN_PASSWORD=' /etc/caption/portal.env | sha256sum | awk '{print $1}')"
+
+          docker restart -t 20 caption-ci
+          ready=0
+          for attempt in $(seq 1 60); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' caption-ci)"
+            if [ "$status" = "healthy" ]; then
+              ready=1
+              break
+            fi
+            [ "$status" = "unhealthy" ] && break
+            sleep 3
+          done
+          if [ "$ready" -ne 1 ]; then
+            docker logs caption-ci
+            docker exec caption-ci supervisorctl -c /etc/supervisor/supervisord.conf status || true
+            exit 1
+          fi
+
+          key_after="$(docker exec caption-ci sha256sum /home/margo/.ssh/id_ecdsa.pub | awk '{print $1}')"
+          jwt_after="$(docker exec caption-ci grep '^CAPTION_JWT_SECRET=' /etc/caption/portal.env | sha256sum | awk '{print $1}')"
+          admin_after="$(docker exec caption-ci grep '^CAPTION_ADMIN_PASSWORD=' /etc/caption/portal.env | sha256sum | awk '{print $1}')"
+          test "$key_before" = "$key_after"
+          test "$jwt_before" = "$jwt_after"
+          test "$admin_before" = "$admin_after"
+          echo "PASS: service recovered and instance credentials remained stable after restart"
+
+      - name: Run the full player chain from a fresh target for each Challenge
+        env:
+          H2C_SMUGGLER: /tmp/h2csmuggler/h2csmuggler.py
+        run: |
+          set -euo pipefail
+          docker rm -f caption-ci >/dev/null 2>&1 || true
+          for challenge in web user root; do
+            echo "=== Fresh Caption target: $challenge Challenge entry ==="
+            docker rm -f caption-player-target >/dev/null 2>&1 || true
+            docker run -d --name caption-player-target \
+              --memory=1536m --cpus=2 --pids-limit=512 \
+              --add-host=caption.ttp:127.0.0.1 \
+              --add-host=host.docker.internal:host-gateway \
+              -p 127.0.0.1:12222:22 \
+              -p 127.0.0.1:18080:80 \
+              -p 127.0.0.1:18088:8080 \
+              ttp-caption:ci >/dev/null
+
+            ready=0
+            for attempt in $(seq 1 180); do
+              state=$(docker inspect --format='{{.State.Status}}' caption-player-target)
+              health=$(docker inspect --format='{{.State.Health.Status}}' caption-player-target)
+              if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+                docker logs caption-player-target
+                exit 1
+              fi
+              if [ "$health" = healthy ]; then ready=1; break; fi
+              sleep 3
+            done
+            if [ "$ready" != 1 ]; then
+              docker logs caption-player-target
+              exit 1
+            fi
+
+            /tmp/caption-attacker-venv/bin/python labs/caption/tests/player_e2e.py
+            docker stats --no-stream caption-player-target --format "Caption $challenge memory={{.MemUsage}} pids={{.PIDs}}"
+            docker rm -f caption-player-target >/dev/null
+          done
+          echo "PASS: Web, User and complete Root Challenge paths each started from a separate fresh target; all four cumulative Flags matched the immutable Manifest."
+
+      - name: Record image and runtime footprint
+        if: always()
+        run: |
+          docker image inspect ttp-caption:ci --format='image_bytes={{.Size}}' || true
+          docker stats --no-stream caption-ci || true
+          docker exec caption-ci dpkg-query -W -f='${Package}=${Version}\n' 2>/dev/null \
+            | grep -E '^(openssh-server|supervisor|openjdk-11-jre-headless)=' || true
+
+      - name: Container logs on failure
+        if: failure()
+        run: |
+          docker logs --tail 200 caption-ci || true
+          docker exec caption-ci supervisorctl -c /etc/supervisor/supervisord.conf status || true
+
+      - name: Cleanup
+        if: always()
+        run: docker rm -f caption-isolation-ci caption-ci || true
+, block)
+                  assert kind and answer, f"{filename}: Quiz {index}"
+                  assert re.search(r"(?m)^match: trim$", block), f"{filename}: Quiz {index} match"
+                  assert re.search(r"(?m)^hint: \\|$", block), f"{filename}: Quiz {index} Hint"
+                  answers.append((kind.group(1), answer.group(1)))
+              assert answers == spec["answers"], (filename, answers)
+              if spec["entry"] == "web":
+                  assert "**访问入口：** `http://caption.ttp/`" in content
+                  assert "将平台提供的目标 IP 映射到 `caption.ttp`" in content
+              else:
+                  assert "http://" not in content and "caption.ttp" not in content
+                  assert "hosts" not in content.lower()
+              if filename.endswith("Log Processing Service.md"):
+                  assert "系统管理员" not in content and "管理员保管" not in content
+                  assert "从全新靶机实例开始" not in content
+          print("PASS: Caption has exactly three progressive Challenges with cumulative Web/User/Root Flag mappings and correct entry disclosure")
           PY
 
       - name: Build the single-target multi-stage image
