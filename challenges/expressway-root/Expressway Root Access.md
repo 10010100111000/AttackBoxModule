@@ -12,10 +12,21 @@ lab: expressway
 **目标：** 使用平台分配的靶机 IP。从可达网络服务开始自行枚举，无需预先配置域名映射。
 
 ~~~quiz
+title: 获取普通用户账户的 Flag
+kind: flag
+prompt: |
+  提交通过远程访问取得的普通 Linux 用户所持有的完整 User Flag。
+answer: "TTP{h26ibitfcz26y2np}"
+hint: 从 IKEv1 Aggressive Mode 握手中恢复 PSK，验证 SSH 凭据复用，并确认登录后的 Linux 身份。
+match: trim
+~~~
+
+~~~quiz
 title: 获取系统管理员的 Flag
 kind: flag
 prompt: |
-  提交以系统管理员身份读取的完整 Root Flag。
+  取得系统管理员权限后，提交完整 Root Flag。
 answer: "TTP{bduc3ysepy6mnxdw}"
+hint: 登录普通用户后，分别检查两个 sudo 版本及其授权策略；注意主机参数与 chroot/NSS 处理之间的差异。
 match: trim
 ~~~
