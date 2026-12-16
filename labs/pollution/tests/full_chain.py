@@ -20,7 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import requests
 from php_filter_chain_generator import generate_filter_chain
 
-BASE = "http://collect.trytopwn.test"
+BASE = "http://pollution-target"
 FORUM = "http://forum.collect.trytopwn.test"
 DEVELOPERS = "http://developers.collect.trytopwn.test"
 CALLBACK_HOST = "pollution-attacker"
