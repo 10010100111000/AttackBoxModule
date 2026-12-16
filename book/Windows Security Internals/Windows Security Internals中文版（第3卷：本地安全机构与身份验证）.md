@@ -3285,7 +3285,9 @@ ForEach-Object {
 
 在前面的章节中，我们讨论了用户和设备声明、令牌如何将它们存储为安全属性，以及访问检查如何使用它们。声明对于实现中央访问策略尤为重要，正如我们在第7章中所讨论的那样。
 
-Active Directory 在目录中保存声明类型、资源属性以及中央访问策略和中央访问规则的定义。这些定义的存储位置并不意味着它们在目录查询时就自动生效：域控制器在适用的身份验证过程中，根据声明配置和账户属性等信息生成用户或设备声明，并将相关安全属性提供给后续授权过程；中央访问策略则由组策略部署到需要执行集中式访问控制的资源服务器，由资源服务器在访问检查时结合资源条件、用户或设备声明及资源 DACL 进行评估。代码清单 11-42 展示如何使用 `Get-ADClaimType` 查询 Active Directory 中的声明类型对象，该命令搜索架构命名上下文中的 `msDS-ClaimType*` 类对象。
+Active Directory 在目录中保存声明类型、资源属性以及中央访问策略和中央访问规则的定义。这些定义的存储位置并不意味着它们在目录查询时就自动生效：域控制器在适用的身份验证过程中，根据声明配置和账户属性等信息生成用户或设备声明，并将相关安全属性提供给后续授权过程；中央访问策略则由组策略部署到需要执行集中式访问控制的资源服务器，由资源服务器在访问检查时结合资源条件、用户或设备声明及资源 DACL 进行评估。
+
+需要区分架构定义与配置实例：`msDS-ClaimType` 是在架构命名上下文中定义的对象类，而实际声明类型对象保存在配置命名上下文的 Claims Configuration 容器中，通常位于 `CN=Claim Types,CN=Claims Configuration,CN=Services` 下。`Get-ADClaimType` 查询的是这些配置分区中的声明类型实例，而不是直接枚举架构对象。代码清单 11-42 展示如何使用该命令查询声明类型。相关目录位置见 [Dynamic Access Control objects in Active Directory](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/dacx/dynamic-access-control-containers-in-active-directory)；类定义见 [MS-ADSC：msDS-ClaimType](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adsc/21975fac-3e8d-43e3-ad2d-ec17eea22487)。
 
 ```
 PS> Get-ADClaimType -Filter {DisplayName -eq "Country"} |
