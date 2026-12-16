@@ -45,7 +45,8 @@ jobs:
           root = pathlib.Path(".")
           manifest = json.loads(next((root / "labs/inject/flags/releases").glob("0.0.0-ci.*.json")).read_text())
           flag = manifest["flag"]
-          assert re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", flag)
+          assert flag.startswith("TTP{") and flag.endswith("}") and len(flag) == 21
+          assert all(char in "abcdefghijklmnopqrstuvwxyz234567" for char in flag[4:-1])
           assert (root / "labs/inject/flags/user.txt").read_text().strip() == flag
           challenge = (root / "challenges/inject-spring-function/云端文件共享评估.md").read_text()
           quizzes = [part.split(chr(10) + "~~~", 1)[0] for part in challenge.split("~~~quiz" + chr(10))[1:]]
@@ -72,7 +73,7 @@ jobs:
           assert "hosts" not in challenge.lower()
           assert "SSH" not in challenge and "Root" not in challenge
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write(f"expected={flag}\\n")
+              output.write(f"expected={flag}" + chr(10))
           print(f"::add-mask::{flag}")
           print("PASS: Manifest = image seed = one Web Flag Quiz; three Question answers and metadata validated")
           PY
