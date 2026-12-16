@@ -9,7 +9,7 @@
     "release_date": "2023-05-13",
     "machine_url": "https://www.hackthebox.com/machines/format"
   },
-  "research_status": "provisional_source_lock",
+  "research_status": "candidate_source_mirror_found_license_unverified",
   "primary_writeup": {
     "url": "https://0xdf.gitlab.io/2023/09/30/htb-format.html",
     "author": "0xdf",
@@ -48,15 +48,42 @@
   ],
   "original_application_source": {
     "repository": "cooper/microblog",
-    "origin": "The original machine exposed a public Gitea repository at http://microblog.htb:3000/cooper/microblog.git.",
-    "external_mirror_url": null,
-    "exact_commit": null,
-    "license": "not_verified",
-    "source_retrieval": "not_yet_retrieved",
+    "original_origin": "The original machine exposed a public Gitea repository at http://microblog.htb:3000/cooper/microblog.git.",
+    "external_mirror": {
+      "url": "https://github.com/bgrewell/microblog",
+      "commit": "1d04f4750bdbf245c589f1b3266a7c29c6508218",
+      "commit_date": "2022-12-13T11:28:04Z",
+      "commit_author": "cooper",
+      "commit_message": "rename microbucket, remove octopus pic",
+      "repository_owner": "bgrewell",
+      "provenance_status": "strong_candidate_not_authenticated",
+      "verified_paths": [
+        "microblog-template/edit/index.php",
+        "microblog-template/index.php",
+        "microblog/app/register/index.php",
+        "microblog/app/login/index.php",
+        "microblog/app/dashboard/index.php",
+        "microblog/sunny/index.php",
+        "microbucket",
+        "pro-files/bulletproof.php",
+        "html/index.html"
+      ],
+      "behavior_match": [
+        "edit handler writes user-controlled POST id into a file under content and appends the id to order.txt",
+        "template fetchPage reads each order.txt entry using file_get_contents",
+        "registration and login store account profile data in Redis via /var/run/redis/redis.sock",
+        "Pro provisioning creates uploads and copies bulletproof.php into the edit directory",
+        "image upload checks the Pro entitlement and writes through the real upload library"
+      ]
+    },
+    "exact_commit": "1d04f4750bdbf245c589f1b3266a7c29c6508218",
+    "license": "No LICENSE file found at the inspected commit. Do not redistribute or copy source verbatim without permission or verified licensing.",
+    "source_retrieval": "candidate_mirror_retrieved_and_relevant_files_inspected",
     "notes": [
-      "Do not treat the original retired machine's private-network Gitea URL as a currently accessible public GitHub source.",
-      "Before implementation, search for an archived mirror or retrieve the repository from a legally accessible source. If unavailable, reconstruct only the missing code from the public writeup evidence and disclose the boundary.",
-      "Do not claim exact source or byte-for-byte reproduction until a commit and license are verified."
+      "The candidate mirror's relevant source paths and implementation match the primary 0xdf writeup excerpts.",
+      "The repository's commit history includes commits authored as cooper <cooper@microblog.htb>, which is consistent with the original Gitea account name but does not independently prove that bgrewell/microblog is an authorized upstream mirror.",
+      "Use the mirror to verify behavior and architecture. Obtain reuse permission or perform a clean-room implementation before copying its code into this repository.",
+      "Do not treat the candidate mirror as a source of exact original machine package versions; it does not include the original host image or service configuration."
     ]
   },
   "observed_components": [
