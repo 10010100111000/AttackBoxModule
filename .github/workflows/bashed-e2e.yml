@@ -73,7 +73,7 @@ jobs:
           checks = {
               "challenges/bashed/Bashed.md": [flags["user"], flags["root"]],
               "challenges/bashed-phpbash-webshell/phpbash-webshell.md": [flags["user"]],
-              "challenges/bashed-root-cron/root-cron.md": [flags["root"]],
+              "challenges/bashed-root-cron/root-cron.md": [flags["user"], flags["root"]],
           }
           for filename, expected in checks.items():
               content = (root / filename).read_text()
