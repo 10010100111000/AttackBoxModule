@@ -94,7 +94,7 @@ def main() -> None:
     base_content = sync_flag_quiz(base_content, "获取 Root Flag", root_flag)
 
     web_content = WEB_CHALLENGE.read_text(encoding="utf-8")
-    web_content = sync_flag_quiz(web_content, "获取 Web 阶段 Flag", user_flag)
+    web_content = sync_flag_quiz(web_content, "Web 服务账户 Flag", user_flag)
 
     USER_FLAG.write_text(user_flag + "\n", encoding="utf-8")
     ROOT_FLAG.write_text(root_flag + "\n", encoding="utf-8")
