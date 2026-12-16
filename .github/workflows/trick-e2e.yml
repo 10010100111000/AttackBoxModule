@@ -4,12 +4,10 @@ on:
   pull_request:
     paths:
       - "labs/trick/**"
-      - ".github/workflows/trick-e2e.yml"
   push:
     branches: [audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/trick/**"
-      - ".github/workflows/trick-e2e.yml"
 permissions:
   contents: read
 
@@ -19,7 +17,6 @@ concurrency:
 
 jobs:
   trick-e2e:
-    if: github.event_name == 'pull_request' || contains(join(github.event.head_commit.modified, ','), 'labs/trick/')
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -68,7 +65,7 @@ jobs:
           for name, (path, expected) in challenges.items():
               content = path.read_text()
               assert "lab: trick" in content
-              assert re.findall(r'(?m)^answer: "([^"]+)"
+              actual = re.findall(r'(?m)^answer: "([^"]+)"
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               for name in names:
                   output.write(f"{name}={flags[name]}\n")
@@ -149,7 +146,8 @@ jobs:
           echo "Four clean Trick target instances independently verified the Payroll Records, File Disclosure, Marketing Access and Service Recovery Challenges from the public entry. The complete path covers DNS PTR/AXFR, SQLi, MariaDB LOAD_FILE, nested PHP traversal, SSH User Flag and the real Fail2ban Root Flag action." >> "$GITHUB_STEP_SUMMARY"
           echo "All four expected values were compared exactly with the four versioned Challenge answers. The temporary acceptance image is not published." >> "$GITHUB_STEP_SUMMARY"
           echo "Worker deployment and platform grading are outside this repository-side acceptance." >> "$GITHUB_STEP_SUMMARY"
-, content) == expected, name
+, content)
+              assert actual == expected, (name, actual, expected)
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               for name in names:
                   output.write(f"{name}={flags[name]}\n")
