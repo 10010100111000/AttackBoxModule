@@ -1,7 +1,6 @@
 ---
 category: Web Security
 tags:
-  - Info Disclosure
   - SSTI
 summary: 一个内容管理站点同时提供公开页面和内部业务功能。请检查不同功能之间的信息与访问边界。
 level: hard
@@ -16,7 +15,7 @@ lab: race
 
 ## 任务
 
-从公开 HTTP 入口开始，检查可正常访问的业务功能与应用边界，完成 Web 阶段的安全评估并提交对应 Flag。本题在 Web 执行阶段结束，不要求 SSH 登录或 Linux Root 提权。
+从公开网站开始，检查内容管理功能与应用边界，完成本题的 Web 安全目标。
 
 **访问入口：** `http://<靶机IP>:80/`（HTTP/80，站点应用位于 `/racers/`）。不需要额外的 hosts 映射。
 
