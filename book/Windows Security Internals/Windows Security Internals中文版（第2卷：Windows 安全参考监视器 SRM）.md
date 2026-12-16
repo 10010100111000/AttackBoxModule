@@ -4907,6 +4907,9 @@ function Get-DiscretionaryAccess {
               ❼ if ((Test-NtTokenGroup -Token $token -Sid $sid -Restricted:$Restricted)
 -and (Test-NtTokenGroup -Token $token -Sid $server_sid -Restricted:$Restricted)) {
                     $access = Revoke-NtAccessMask $access $ace.Mask
+                    if ($null -ne $Context.ObjectTypes) {
+                        Revoke-ObjectTypeTreeAccess $Context.ObjectTypes $ace.Mask
+                    }
                 }
             }
             "AllowedCallback" {
@@ -4967,7 +4970,7 @@ function Get-AceSid {
 
 对于拒绝 ACE，算法检查令牌中可参与拒绝匹配的 SID，包括启用 SID 和标记为 `Deny Only` 的 SID❻。进入限制 SID 检查轮次时，`Restricted` 参数将匹配范围切换为 Restricting SID 列表，并继续按拒绝匹配规则处理其中的 SID。若拒绝 ACE 的掩码与 `RemainingAccess` 中尚未满足的请求位相交，该请求即被拒绝。已由前序允许 ACE 满足的访问位已从剩余掩码移除，不会再被后续拒绝 ACE 拒绝。
 
-接下来是允许复合（AllowedCompound）ACE。此类 ACE 分别保存客户端 SID（`Sid`）和服务器 SID（`ServerSid`）。算法通过 `Get-AceSid` 分别处理这两个 SID：若 SID 为 *OWNER RIGHTS*，则替换为安全描述符的所有者 SID；随后使用同一个有效令牌检查客户端和服务器两个身份❼。只有两个 SID 都与令牌中的适用身份匹配，ACE 才能授予相应访问权限。
+接下来是允许复合（AllowedCompound）ACE。此类 ACE 分别保存客户端 SID（`Sid`）和服务器 SID（`ServerSid`）。算法通过 `Get-AceSid` 分别处理这两个 SID：若 SID 为 *OWNER RIGHTS*，则替换为安全描述符的所有者 SID；随后使用当前检查轮次对应的身份集合检查客户端和服务器两个 SID❼。只有两个 SID 都匹配，ACE 才能授予相应访问权限。授予结果还要同步更新对象类型树，使后续对象拒绝 ACE 使用一致的节点状态。
 
 最后，算法处理允许回调（AllowedCallback）ACE。除检查 SID 是否匹配外，还调用 `Test-NtAceCondition` 对 ACE 中的条件表达式求值❽。只有 SID 匹配且条件表达式成立时，才从剩余访问掩码中移除该 ACE 的访问掩码。求值时还要传入安全描述符中的资源属性，以供表达式引用；后面的中央访问策略部分会进一步介绍资源属性。
 
