@@ -42,9 +42,9 @@
 当前清单状态（以本节更新时所有带路径的状态行为准）：
 
 - 已完成：159
-- 部分完成：74
+- 部分完成：76
 - 阻断上线：2
-- 未审查：50
+- 未审查：48
 - N/A：0
 - 合计：285
 - 已完成率：55.8%（159 / 285）
@@ -359,9 +359,9 @@
 ### forge-ssh-foothold
 
 ### forgot-root
-- [ ] `challenges/forgot-root/System Review.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/forgot-root/System Review.md` — 已修正为从目标初始状态开始的完整 Root Challenge；删除 HTTP URL、攻击阶段预告和阶段数量，补齐累计 Web/User/Root Flag 与 Host Header、WCD、SSH、TensorFlow/CVE 引导。category/tags 已按规范修正；等待当前完整玩家 E2E。
 ### forgot-web
-- [ ] `challenges/forgot-web/Helpdesk Review.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/forgot-web/Helpdesk Review.md` — Web Security，HTTP Host Header / Web Cache Deception；直接 IP:80 入口，无需 hosts。Quiz 将重置链接访问行为改为精确 GET 方法，并按真实玩家路径排列；Flag 对应管理员工单内部备注。等待当前完整玩家 E2E。
 ### from-mikey-to-root
 - [ ] `challenges/from-mikey-to-root/From Mikey to Root.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### funnel
@@ -853,17 +853,16 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - Curriculum：保持 `track: service`，`validated_skills` 为空；这不是 Web Academy 的 31-topic 技能覆盖项。实现技能记录 FTP discovery、SSH tunneling 与 DB service。
 - 判定：公开利用路径、Challenge Quiz、Hint、真实服务行为和独立非 root E2E 对齐，PASS。审查分支未创建 PR、未合并 main。
 
-## Forgot 审查记录（2026-12-15）
+## Forgot 审查记录（2026-12-16）
 
-- Lab / Challenge：`forgot`；`Helpdesk Review`（Web-only，Web Flag 后结束）与 `System Review`（从全新实例重新完成 Web → SSH User → Root）。
-- 公开依据：0xdf https://0xdf.gitlab.io/2023/03/04/htb-forgot.html；独立分析 https://github.com/0xh7ml/htb-wiki/blob/38e5d0d0abc6bf85a52586b4221219b0e4b4eb2b/raw/htb-forgot.md。原自定义 Flask 源码未完整公开，重建边界记录在 `labs/forgot/README.md` 和 `labs/forgot/SOURCE-LOCK.md`。
-- 入口：两道 Challenge 都从 `http://forgot.trytopwn.test/` 起步，并明确要求将靶机 IP 映射到该域名。Host 映射是密码重置链接由 Host 生成、管理员 bot 校验 Helpdesk host 的真实前置条件，不是多余要求。
-- 真实路径：随机未知初始密码 → Host Header 密码重置链接指向玩家可接收的私有回调 → 后台 reset-link visitor 请求该链接 → 玩家使用捕获的 Token 重置账户 → 同一会话登录 → 提交管理员审阅 → Varnish 缓存动态管理员 wildcard 页面并泄露管理员 session → 管理员工单内部备注 Web Flag 与 Diego SSH 凭据 → SSH User Flag → sudo 允许的 ML review script → TensorFlow 2.6.3 unsafe expression parser → Root Flag。
-- Quiz / Hint：Web 五题覆盖 Host 请求头、后台访问重置链接的可观察行为、Varnish `/static` 路径、Web Cache Deception 类型和管理员内部备注 Flag；第二题不再要求猜测代码中的内部组件名称。Root Challenge 三枚 Flag 按 Web/User/Root 顺序，并补齐独立初始访问域名/hosts 指引。删除不适用的 Password Cracking 标签；User Hint 指向管理员工单中的基础设施凭据；Root Hint 指向 sudo 与输入解析边界。
-- E2E 缺陷与修复：原 E2E 先用固定 `not-known-to-player` 密码登录，再在 Root 阶段之后单独测试 Host reset callback，未证明 reset 是玩家登录的前置步骤。现在 `init_db.py` 使用 `os.urandom(32).hex()` 生成未知初始密码；E2E 先捕获 Host Header reset callback、重置密码，再用该新密码登录。固定旧占位密码负向检查、同一玩家会话、管理员缓存泄露、Web Flag、SSH User Flag 精确比较、Root Flag 精确输出和 Manifest 对照均纳入连续路径。
-- CI：Full target acceptance #286 https://github.com/10010100111000/AttackBoxModule/actions/runs/49418891325 全绿；Fast checks #221 https://github.com/10010100111000/AttackBoxModule/actions/runs/49418891264 全绿。TensorFlow 2.6.4 patched-source negative control、服务/数据库重启持久性也通过。修复 full/fast workflows 并发组冲突，避免同一分支 push 时两个工作流互相取消。
-- Catalog / 发布：PR #263 与 PR #354 已合并 main；主分支 GHCR tag `forgot-latest` 与 `forgot-sha-20afce0cd486` 指向 digest `sha256:1bf2421e136ae38664c60fa249e82cfbf4c1deb62ca32b1b929977a8a9440e1b`。machine-research、web-curriculum、候选清单和 E2E inventory 的状态/证据已同步；失效的 HTB_FORGOT_RESEARCH.md 引用改为实际存在的 SOURCE-LOCK。
-- 判定：Challenge 入口、阶段边界、Quiz、Hint 与真实实现一致；完整三 Flag 玩家链 PASS。审查分支的随机密码与 CI 修复尚未合并，也未重新发布 GHCR；不把审查分支的结果冒充为当前 main 镜像行为。
+- Lab / Challenge：`forgot`；`Helpdesk Review` 是 Web-only，提交 Web Flag 后结束；`System Review` 是完整 Root Challenge，从目标初始状态独立完成前序 Web、SSH User 和本地提权路径，累计提交 Web、User、Root 三枚 Flag。
+- 公开依据：foobarto https://foobarto.me/htb/machines/forgot/；7Rocky https://7rocky.github.io/en/htb/forgot/；IppSec https://www.youtube.com/watch?v=wKcTELVst20；Niraj Kharel https://nirajkharel.com.np/posts/htb-forgot/；TensorFlow CVE-2022-29216 公告 https://nvd.nist.gov/vuln/detail/CVE-2022-29216。原自定义 Flask 源码未完整公开，重建边界记录在 `labs/forgot/SOURCE-LOCK.md`。
+- 入口：Web Challenge 直接使用 `http://<靶机 IP>:80/`，Varnish 与 Flask 均接受 IP Host，无需 hosts；Root Challenge 不披露 HTTP URL 或初始 Web 入口，按非 Web Challenge 规则从平台目标开始侦察。
+- 真实路径：随机未知初始密码 → Host Header 密码重置链接指向玩家可接收的私有回调 → 后台 reset-link visitor 以 GET 请求该链接 → 玩家使用捕获的 Token 重置账户 → 登录 → 提交管理员审阅 → Varnish 缓存动态管理员 wildcard 页面并泄露管理员 session → 管理员工单内部备注 Web Flag 与 Diego SSH 凭据 → SSH User Flag → sudo 允许的 ML review script → TensorFlow 2.6.3 unsafe expression parser → Root Flag。
+- Quiz / Hint：Web 五题覆盖 Host 请求头、后台 GET、Varnish `/static` 路径、Web Cache Deception 类型和管理员内部备注 Flag。Root 十题按真实发现顺序覆盖上述检查点、累计三枚 Flag、工单中的 Diego 账户、TensorFlow parser 函数与 CVE-2022-29216。删除不规范的 Access Control / Python 标签，统一使用规范 Host Header、Web Cache Deception、Credential Reuse、SSH、Sudo。
+- E2E 证据：历史 Full target acceptance #49418891325（commit `016b6989cb4e4b834b94537eeac05bb612240298`）全绿，完整玩家链包括真实 Host Header reset callback、缓存管理员页面、Web/User/Root Flag、TensorFlow 解析器及 patched 2.6.4 negative control。该证据提交后运行实现未改变；本轮新完整验收 #49776935171 正在构建，静态检查 #49776935200 已通过。新 Run 完成前不把当前题面状态标记为 PASS。
+- Catalog / 发布：PR #263 与 PR #354 已合并 main；主分支 GHCR digest 记录为 `sha256:1bf2421e136ae38664c60fa249e82cfbf4c1deb62ca32b1b929977a8a9440e1b`。本轮仅修订审查分支题面和静态校验，不发布镜像、不创建 PR、不合并 main。
+- 判定：两份 Challenge 的题面、入口、Quiz、Hint 已修订；当前保留部分完成状态，等待 #49776935171 真实玩家链最终结论。
 
 ## Ledger 审查记录（2026-12-14）
 
