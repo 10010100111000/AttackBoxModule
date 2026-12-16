@@ -41,13 +41,13 @@
 
 当前清单状态（以本节更新时所有带路径的状态行为准）：
 
-- 已完成：152
-- 部分完成：83
+- 已完成：155
+- 部分完成：80
 - 阻断上线：2
 - 未审查：50
 - N/A：0
 - 合计：287
-- 已完成率：53.0%（152 / 287）
+- 已完成率：54.0%（155 / 287）
 
 本轮重新发现渐进式 Flag 累计错误后，已将 5 个 Lab 总项和 20 个 Challenge 文件项从“已完成”重新降为“部分完成”。这些项目必须经过静态 Flag / Manifest / 生成器一致性检查后，才允许重新标记为完成。**修改了文件不等于审查完成。**
 
@@ -60,7 +60,7 @@
 - Shared：四份 Challenge 的 Web / Web+User / Web+User+Root Flag 映射由 Progressive Content Run #4 验证；三个独立目标的玩家链由 Shared Release Run #36 验收，标记已完成。
 - Shocker：已完成题面修订；Root 累计 Flag 映射待静态一致性复核，仍为部分完成。
 
-**下一工作位置：Shocker**。只补齐它的累计 Flag 静态映射与 Hint/正文证据缺口；不重跑未变化的 Docker 玩家链。
+**下一工作位置：Strutted**。Race、Shared、Shocker 已闭环；继续只处理后续尚未闭环的条目，不回头重审已完成项目。
 
 ### 本轮 E2E 边界
 
@@ -142,7 +142,7 @@
 - [x] `race` — 已对照 0xdf 原作者公开 Writeup（https://0xdf.gitlab.io/2025/09/02/htb-race.html）核实真实路径：phpSysInfo 进程信息泄露备份凭据 → Grav backup 导出与 Patrick 密码重置 → 原生 Admin 页面编辑触发 CVE-2024-28116 Twig sandbox bypass（以 www-data 执行）→ 备份脚本凭据 SSH max → FIFO 同步 MD5 检查与 TOCTOU Root。当前 Docker/组件与路径逐步对应；Web 入口 IP:80、应用 /racers/ 正确。玩家链 Run #2537（49714028744，commit 8dfba4c5d877）日志明确通过真实 Admin 页面创建 Twig、精确 Web Flag、独立 SSH max/User Flag、FIFO-open Root 利用与精确 Root Flag；该 Run 是 `lab-images.yml` 中的 build job 内执行完整玩家链，不是仅 plan/build。Run 后只变更 Challenge 累计题面/生成器与验收脚本记录，Docker 实现未变，故复用该真实玩家链证据。Race Release Run #39（49756191854）在当前题面提交 `345ae31` 上通过 Manifest、镜像 Flag seeds 与两份 Challenge 答案一致性验证。Race 标记完成。
 - [x] `sau` — 已对照 HTB 官方机器页及公开 Writeup 核对 Request Baskets 1.2.1/CVE-2023-27163→loopback Maltrail 0.53→未认证 username 命令注入→`puma` User Flag。公开入口为 HTTP/55555，内部 Maltrail 不可由攻击端直连，只能经真实 SSRF basket 访问；无 hosts 需求。Challenge 仅覆盖 User 阶段，题面入口与真实服务一致，Flag 与不可变 release 0.1.0 精确匹配。审查分支 User-stage Run #42（GitHub Actions run `49667802819`）全绿：Flag manifest/seed、课程目录、真实镜像构建、Request Baskets 正常建桶/配置/转发/历史/删除、内部 Maltrail 正常登录/会话/业务 API、真实命令注入以 `puma` 身份回传 User Flag SHA-256 全部通过。镜像 185,040,292 bytes，稳态内存 33.98 MiB、14 PIDs。
 - [x] `shared` — 已对照 0xdf 原作者公开 Writeup（https://0xdf.gitlab.io/2022/11/12/htb-shared.html）及 HHousen 交叉核验：checkout.custom_cart SQLi → james_mason SSH → IPython 8.0.0 启动配置执行为 dan_smith → Go Redis helper 凭据恢复 → loopback Redis 6.0.15 / CVE-2022-0543 Lua sandbox escape。当前实现保留原题关键路径，Web Flag 为明确披露的 TryToPwn 教学扩展。四份 Challenge 累计规则为 Integrated Web+User+Root、Checkout Web、IPython Web+User、Redis Web+User+Root。Shared Release Run #36（49668624412）在三个全新目标分别验证 Web、User、Root 路径，精确比较 Web/User/Root Flag，并验证 dan_smith 无法读取 Root Flag；Progressive Content Run #4（49752318812）在当前累计题面上运行 `generate_shared_release.py` 并以 git diff 确认 Manifest、镜像 seeds 和四份答案完全一致。Docker 与玩家测试脚本未变，复用 Run #36，不重跑 E2E。
-- [~] `shocker` — 已修正累计考查：集成题 User+Root；Web-only Uptime Monitor 只提交 shelly/User Flag；Root Maintenance Audit 提交 User+Root。只有 Web-only 题给 HTTP/80，集成与 Root 题由学员自行侦察。`generate_shocker_release.py` 已改为 Root 专项同步 User+Root；待静态校验确认映射，本轮不重跑 E2E。
+- [x] `shocker` — 已对照 0xdf 原作者公开 Writeup（https://0xdf.gitlab.io/2021/05/25/htb-shocker.html）核实真实路径：HTTP/80 → 发现 /cgi-bin/user.sh → Apache CGI 将请求头传给原生 Bash 4.3 → CVE-2014-6271 以 shelly 身份执行 → sudo NOPASSWD /usr/bin/perl → root。只有 Web-only Uptime Monitor 提供 IP:80；集成与 Root Challenge 不泄露 HTTP 入口。Progressive Content Run #4（49752318812）及 Shocker Content Run #36（49745980488）验证 Manifest、镜像 seeds、生成器和三份 Challenge Flag 映射。原 E2E #49739005294 已验证三个独立目标，但 Root Maintenance Audit 当时没有读取 User Flag；已修正 `attack_path.py`，使 maintenance-audit 在 Root 提权前也精确取得 User Flag。最新完整 E2E Run #49757076947（HEAD `e10a3953`）三个全新目标全部通过：Web-only User Flag、Root 专项 User+Root 两枚累计 Flag、集成题 User+Root 两枚 Flag。并修复 `shocker-e2e.yml` 的冗余 job 条件，避免真实 Lab 文件变更触发后被意外 skip。
 - [x] `soccer` — 已核对真实 Tiny File Manager 2.4.3→Nginx 双 VHost/PHP-FPM→Node.js WebSocket 票务服务→MariaDB 10.5.15 完整 Web 链。题面使用 `http://<靶机 IP>:8080/` 直接入口、无需 hosts，并提供不泄露利用细节的 Hint。审查分支 Soccer E2E Run #56（`49673779107`）全绿：Manifest/Flag seeds/Quiz、原生文件管理器上传、Nginx vhost 配置发现、正常票务业务、WebSocket 会话、布尔 SQLi 与精确 Web Flag。`app/package-lock.json` 已提交（lockfile v3，37 KB），Node 20 `npm ci` 校验通过，Dockerfile 使用 `npm ci --omit=dev`。桌面 Chromium Review Run #14（`49673779215`）全绿，117 项正常业务检查通过并上传截图/报告。
 - [x] `soulmate` — 已核对真实 CrushFTP 10.8.0 build 4、OpenSSH、Erlang/OTP 27.3.2 与 Nginx vhost。社区主站是 default_server，可直接 IP:80 访问；FTP 文件门户是后续独立 Host，应通过枚举发现。六道 Challenge 不再预先列出社区/FTP 域名；内容校验要求只给 IP 初始入口，CI 加入无 Host 头 smoke。审查分支 Run #49725688108 全绿：五道专项 Challenge 在五个全新目标容器独立完成，含 Admin/Web/Credential/User/Root Flag、CrushFTP 两条 Erlang Root 路径及持久化检查。
 - [~] `strutted` — 已修正累计考查：Web 专项 Web；User 专项 Web+User；Root 专项 Web+User+Root。只有 Web 专项提供 IP:80，User/Root 不再给 HTTP 入口。`generate_strutted_release.py` 已改为累计映射；静态 Flag/Quiz 校验工作流负责核对，Docker 未改、不重跑 E2E。历史 Run #177 是完整链，不等同于三个独立阶段分别验收。
@@ -509,11 +509,11 @@
 ### shared-redis
 - [x] `challenges/shared-redis/Redis Lua Sandbox Escape.md` — Root 阶段从目标自行侦察，不给 HTTP URL/Host；Quiz 累计 Web、dan_smith User、Root 三枚 Flag。Run #36 的 Root 模式从新实例重走前序链，通过 SSH 隧道利用真实 loopback Redis Lua sandbox escape，并精确取得 Web/User/Root Flag；Run #4 验证当前累计答案。
 ### shocker
-- [~] `challenges/shocker/Shocker.md` — 集成题保留 shelly User + Root 两枚 Flag，不提供 HTTP URL；Web-only 专项单独提供 HTTP/80。
+- [x] `challenges/shocker/Shocker.md` — 集成题 Quiz 累计 shelly User + Root 两枚 Flag，不提供 HTTP URL；真实 Shellshock → sudo Perl → Root 完整路径由 Run #49757076947 在独立干净实例验证，当前 Flag 映射由 Run #49745980488 / #49752318812 静态复核。
 ### shocker-cgi-shellshock
 - [x] `challenges/shocker-cgi-shellshock/Uptime Monitor.md` — Web-only 题保留 HTTP/80，止于 shelly/User Flag；标题明确身份目标。
 ### shocker-sudo-perl
-- [~] `challenges/shocker-sudo-perl/Maintenance Audit.md` — Root 阶段已累计 shelly User Flag + Root Flag；不提供 HTTP URL。`generate_shocker_release.py` 已更新 Root 专项的累计映射，等待静态 Flag/Quiz 校验。
+- [x] `challenges/shocker-sudo-perl/Maintenance Audit.md` — Root 阶段从干净目标重新发现 CGI 并取得 shelly User Flag，再核对 NOPASSWD Perl 并取得 Root Flag；正文不提供 HTTP URL。Run #49757076947 明确验证了两枚累计 Flag。
 ### soccer
 - [ ] `challenges/soccer/Soccer.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### soulmate
