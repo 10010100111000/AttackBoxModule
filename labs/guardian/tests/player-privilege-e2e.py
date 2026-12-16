@@ -33,8 +33,8 @@ def discover_staff_chat_ids(student: requests.Session) -> tuple[str, str]:
           "player opens the authenticated student contact directory")
     contacts = {}
     pattern = re.compile(
-        r'<li>\\s*<span>\\s*<strong>(.*?)</strong>\\s*'
-        r'<small>(.*?)</small>\\s*</span>\\s*<a href="([^"]+)"',
+        r'<li>.*?<strong>(.*?)</strong>.*?'
+        r'<small>(.*?)</small>.*?<a href="([^"]+)"',
         re.IGNORECASE | re.DOTALL,
     )
     for full_name, identity, href in pattern.findall(directory.text):
