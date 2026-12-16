@@ -5510,7 +5510,9 @@ if (Test-NtTokenGroup -Token $token $sid) {
 
 如果 ACE 指定了 ObjectType GUID，则必须在 ObjectTypes 列表中找到对应节点。没有提供对象类型列表，或列表中不存在该 GUID 时，本示例无法确定 ACE 对应的授权节点，因此不会将其当作普通拒绝 ACE 处理。找到节点后，再检查该节点是否仍有与拒绝掩码相交的待授权访问位❸。
 
-根据 Active Directory 对象特定访问检查规则，拒绝 Object ACE 会作用于匹配节点及其后代，并将相应拒绝状态向祖先节点传播。因此，某个属性的拒绝可能使针对整个对象或其所属属性集的请求失败，但不会自动抹去其他兄弟属性节点各自的授权结果。如果 ACE 的访问掩码与目标节点仍待授予的权限相交，就会影响该节点及其祖先所代表的整体对象请求。这展示了维护树的目的：如果 Denied ACE 匹配了图 7-5 中的属性 X，而属性 X 的相关权限此前已经获得，则该拒绝 ACE 不会再拒绝这些已授予的权限。但是，如果 Denied ACE 匹配了属性 Z，且相应权限尚未授予，那么拒绝会作用于属性 Z 及其后代，并向属性集 2 和根对象节点传播。图 7-6 演示了这一点：属性集 1 分支仍然可以保持允许，而属性集 2 分支和根节点的相应权限则受到拒绝。
+在 Active Directory 的对象特定访问检查中，拒绝对象 ACE 会影响匹配节点及其后代，并可能将拒绝结果传播到祖先节点。因此，针对某个属性的拒绝，可能使包含该属性的属性集或整个对象请求失败；但这并不意味着同一层级中其他无关属性也必然被拒绝。
+
+图 7-6 展示了这种差异。如果拒绝对象 ACE 指向属性 X，而该属性所请求的权限此前已经由允许 ACE 满足，那么该拒绝不会撤销已经完成的授权。相反，如果拒绝 ACE 指向属性 Z，且该节点仍有相应访问位未获授权，拒绝结果就会影响属性 Z 及其祖先节点，即属性集 2 和根对象。属性集 1 及其子属性 X、Y 仍可保留各自的成功结果。
 
 ![img](./image/02.PART%20II%20THE%20WINDOWS%20SECURITY%20REFERENCE%20MONITOR/Figure7-6.webp)
 
@@ -5518,7 +5520,9 @@ if (Test-NtTokenGroup -Token $token $sid) {
 
 `NtAccessCheckByType` 返回对象类型列表根节点对应的整体访问检查状态和授予掩码。根节点表示本次请求所描述的对象类型范围；当属性 Z 的拒绝状态传播到根节点时，图 7-6 所示的整体请求便返回访问失败。
 
-要确定哪些特定对象类型未通过访问检查，您可以使用 NtAccessCheckByTypeResultList 系统调用，它为对象类型列表中的每个条目返回状态和授予的访问权限。结果列表中的第一个条目对应级别 0 的根对象节点，后续条目对应所列出的属性集或属性节点。但要注意：**根节点的结果也只代表本次 ObjectTypeList 所描述的对象子集，并不自动代表该对象的全部属性和全部访问权限**。对象整体的检查结果与单个属性节点的结果并不相同：某个属性被拒绝，不代表同一对象的所有其他属性都不可访问；但如果请求的是整个对象或本次列出的属性集合，根节点结果可能因此失败。`Get-NtGrantedAccess -PassResult` 返回一次整体访问检查结果；添加 `-ResultList` 后，命令会调用结果列表形式的访问检查，并分别返回 ObjectTypeList 中各节点的结果。代码清单 7-29 展示了如何通过向 Get-NtGrantedAccess 指定 ResultList 参数来使用此系统调用。下面使用 `New-Guid` 创建的 GUID 和自定义节点名称构造一个**抽象对象类型树**，用于观察层次授权算法；这些 GUID 不是 Active Directory 架构中真实的类、属性集或属性 GUID。示例还使用 Mutant 对象类型的通用映射来演示通用访问掩码转换，因此它不是一个可直接照搬到域控制器上验证 AD 属性权限的实验。
+如果需要知道具体哪些对象类型未通过检查，可以使用 `NtAccessCheckByTypeResultList`。该接口会针对 ObjectTypeList 中的每个条目分别返回状态和授予的访问掩码。结果列表的第一个条目对应级别 0 的根节点，后续条目对应属性集和具体属性节点。
+
+需要注意，**根节点的结果只代表本次 ObjectTypeList 所描述的访问范围，并不自动代表该对象的全部属性和全部权限**。对象整体结果与单个属性节点的结果也不能混为一谈：某个属性访问被拒绝，不代表同一对象的所有其他属性都不可访问；但如果本次请求涵盖整个对象或多个属性，某个子节点的拒绝就可能使根节点所代表的整体请求失败。`Get-NtGrantedAccess -PassResult` 返回整体访问检查结果；添加 `-ResultList` 后，则会调用结果列表形式的访问检查，分别返回 ObjectTypeList 中各节点的结果。代码清单 7-29 将展示如何使用该参数。下面使用 `New-Guid` 创建的 GUID 和自定义节点名称构造一个**抽象对象类型树**，用于观察层次授权算法；这些 GUID 不是 Active Directory 架构中真实的类、属性集或属性 GUID。示例还使用 Mutant 对象类型的通用映射来演示通用访问掩码转换，因此它不是一个可直接照搬到域控制器上验证 AD 属性权限的实验。
 
 
 
@@ -5564,13 +5568,13 @@ STATUS_ACCESS_DENIED               ReadControl  Property Z
 
 *代码清单 7-29：展示普通结果与列表结果之间差异的示例*
 
-首先，使用 `New-ObjectTypeTree` 和 `Add-ObjectTypeTree` 构造与图 7-4 对应的对象类型树❶。示例只需在 `DeniedObject` ACE 中引用属性 Z 的 GUID，因此其他节点使用随机 GUID 即可。随后创建 Mutant 安全描述符，并添加一条针对属性 Z、拒绝 `WriteOwner` 的 `DeniedObject` ACE❷；再添加普通允许 ACE，向 *Everyone* 授予 `ReadControl` 和 `WriteOwner`。
+首先，使用 `New-ObjectTypeTree` 和 `Add-ObjectTypeTree` 构造与图 7-4 对应的对象类型树❶。由于本例的 `DeniedObject` ACE 只引用属性 Z 的 GUID，其他节点使用随机 GUID 即可。随后创建 Mutant 安全描述符，添加一条针对属性 Z、拒绝 `WriteOwner` 的 `DeniedObject` ACE❷，再添加普通允许 ACE，向 *Everyone* 授予 `ReadControl` 和 `WriteOwner`。
 
-首先，使用对象类型树执行访问检查，并请求 `ReadControl` 和 `WriteOwner`，此时不指定 `ResultList`❸。DACL 中的 `DeniedObject` ACE 指向属性 Z 对应的 GUID，因此该属性节点及其祖先节点受到拒绝。由于根节点代表本次对象类型列表所描述的整体请求，最终结果为 `STATUS_ACCESS_DENIED`，整体授予访问掩码为 `None`❹。
+接下来，使用该对象类型树执行访问检查，请求 `ReadControl` 和 `WriteOwner`，但不指定 `ResultList`❸。DACL 中的 `DeniedObject` ACE 指向属性 Z 对应的 GUID，因此该属性节点及其祖先节点受到拒绝。由于根节点代表本次对象类型列表所描述的整体请求，最终结果为 `STATUS_ACCESS_DENIED`，整体授予访问掩码为 `None`❹。
 
-随后添加 `ResultList` 再次执行检查❺。系统分别返回根对象、属性集和各属性节点的状态及授予掩码。结果显示，属性集 1 及其子属性 X、Y 获得访问权限；属性集 2 和属性 Z 则因拒绝 ACE 而失败❻，这与图 7-6 的对象类型树一致。
+随后，添加 `-ResultList` 再次执行检查❺。系统分别返回根对象、属性集和各属性节点的状态及授予掩码。结果显示，属性集 1 及其子属性 X、Y 成功获得请求的访问权；属性集 2 和属性 Z 则因拒绝对象 ACE 而失败❻，与图 7-6 所示的授权关系一致。
 
-结果列表中的 `Status` 与 `SpecificGrantedAccess` 应结合阅读。某个节点即使显示了部分授予掩码，只要其 `Status` 为 `STATUS_ACCESS_DENIED`，该节点对应的访问检查仍然失败。
+阅读结果列表时，应同时查看 `Status` 和 `SpecificGrantedAccess`。某个节点即使返回了部分授予的访问掩码，只要其状态为 `STATUS_ACCESS_DENIED`，就表示该节点对应的完整访问请求没有通过；部分授予掩码并不等于整个请求成功。
 
 理解 CAP 最重要的是记住：**资源本地 DACL 与每一条适用的中央访问规则必须同时满足**。中央访问策略不是覆盖本地 DACL 的“更高优先级允许列表”，而是在本地授权之外增加企业级授权约束。每条适用规则的有效访问结果都进一步限制最终授予的权限。
 
