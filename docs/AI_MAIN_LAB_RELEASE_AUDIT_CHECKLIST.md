@@ -167,7 +167,7 @@
 2. [ ] `era` — 仍只有分段验证；需要完整新实例玩家链，尤其是文件门户身份恢复、SSH2 User 和签名监控 Root。
 3. [x] `horizontall` — 当前分支连续 Strapi → SSH → Laravel Ignition PHAR → Root 玩家 E2E 已通过 Run #49276017685。
 4. [x] `ledger` — 三道累积式 Challenge 的 Flag/Hint/入口已对照真实发票读取、跨卖家商品写入和卖家目录角色缺失；三个独立新卖家账户的完整 HTTP E2E #49258532542 通过。
-5. [x] `strutted` — 当前分支连续 Web RCE → 凭据发现 → SSH → sudo tcpdump Root 已通过 Run #49260157350 与 #49260173132。
+5. [~] `strutted` — 历史连续玩家链 Run #49260157350 / #49260173132 只证明 Web→User→Root 一条完整路径，不能替代三道累积 Challenge 独立起步验收。已新增 Web/User/Root 三个独立新目标 E2E，并修正 README 的 IP:80 入口与累计 Flag 规则；内容/Manifest 静态 Run #49758204796、Progressive Content Run #49758204763 通过。独立完整验收 Run #49758172329 仍停在镜像 Build 阶段，README 修订后另一个 Run #49758950947 也在 Build；完成前保持部分完成。
 6. [x] `underpass` — 当前分支连续 SNMP → daloRADIUS → MD5 恢复 → SSH → Mosh Root 已通过 Run #49274115857。
 7. [ ] `crossfit` — 当前 main 有 Dockerfile，但 catalog（2026-12-12）未收录；核实原始公开 Writeup、所有 Challenge、Quiz 和 E2E。
 8. [ ] `expressway` — 当前 main 有 Dockerfile，但 catalog（2026-12-12）未收录；核实 VPN/网络服务入口、Challenge、Quiz 与真实利用 E2E。
