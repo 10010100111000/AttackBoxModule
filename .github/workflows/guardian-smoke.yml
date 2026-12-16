@@ -58,7 +58,7 @@ jobs:
           assert 'params={"chat_users[0]": "1", "chat_users[1]": "2"}' not in privilege
           assert "player_xss.discover_portal()" in fullchain
           assert "player_xss.discover_gitea_host(student)" in fullchain
-          quiz_blocks = [item.split("\\n~~~", 1)[0] for item in challenge.split("~~~quiz\\n")[1:]]
+          quiz_blocks = [item.split(chr(10) + "~~~", 1)[0] for item in challenge.split("~~~quiz" + chr(10))[1:]]
           flag_answers = []
           for block in quiz_blocks:
               lines = block.splitlines()
