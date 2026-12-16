@@ -38,6 +38,7 @@ jobs:
       - name: Validate versioned Flags and Challenges
         run: |
           set -euo pipefail
+          python3 -m py_compile scripts/generate_era_release.py
           python3 scripts/generate_era_release.py --version 0.1.0 --check
           python3 scripts/generate_era_release.py --version 0.1.0
           git diff --exit-code -- labs/era/flags challenges/era challenges/era-archive \
@@ -79,6 +80,7 @@ jobs:
           docker rm -f era-ci >/dev/null 2>&1 || true
           docker rm -f era-player-target >/dev/null 2>&1 || true
           docker network rm era-e2e >/dev/null 2>&1 || true
+          docker network create era-e2e
           for challenge in archive identity ftp user root integrated; do
             echo "=== Fresh Era target for $challenge Challenge ==="
             docker rm -f era-player-target >/dev/null 2>&1 || true
