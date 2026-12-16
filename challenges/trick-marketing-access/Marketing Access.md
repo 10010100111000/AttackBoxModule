@@ -13,9 +13,7 @@ tags:
 lab: trick
 ---
 
-本题从靶机初始状态开始。请从目标 IP 的 DNS 与 HTTP 服务入手，发现 Payroll 虚拟主机，再通过 Payroll 的 SQL 注入与 MariaDB 文件读取能力发现 Marketing。只有在发现相应主机名后，才将其映射到目标 IP；AXFR 不会公开 Marketing 主机名。
-
-**初始访问入口：** `http://<靶机 IP>:80/`。Nginx 默认虚拟主机直接提供公开站点。DNS 区域名称为 `trick.test`，可直接向目标 IP 查询 PTR 与 AXFR，无需预先配置 hosts。发现 Payroll 后再映射其主机名；Marketing 主机名则通过 Payroll 的文件读取路径发现。无需先完成其他 Trick Challenge。
+市场团队最近启用了新的内部资料门户，负责维护的同事希望确认文件访问功能没有越过业务边界。你拿到目标地址后，先看看这家公司的公开业务站点。\n\n**初始访问入口：** `http://<靶机 IP>:80/`。Nginx 默认虚拟主机直接提供公开站点。DNS 区域名称为 `trick.test`，可直接向目标 IP 查询 PTR 与 AXFR，无需预先配置 hosts。发现 Payroll 后再映射其主机名；Marketing 主机名则通过 Payroll 的文件读取路径发现。无需先完成其他 Trick Challenge。
 
 ```quiz
 title: 获取主机普通用户的 Flag
