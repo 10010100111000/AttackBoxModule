@@ -16,8 +16,13 @@ on:
       - "scripts/generate_inject_release.py"
       - ".github/workflows/inject-e2e.yml"
       - ".github/workflows/inject-release.yml"
+
 permissions:
   contents: read
+
+concurrency:
+  group: inject-real-path-e2e-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   inject-e2e:
@@ -31,7 +36,7 @@ jobs:
           RELEASE_VERSION: 0.0.0-ci.${{ github.run_id }}
         run: python3 scripts/generate_inject_release.py --version "$RELEASE_VERSION"
 
-      - name: Validate Manifest, baked seed and Challenge answer
+      - name: Validate Manifest, baked seed and all Challenge Quiz mappings
         id: flag
         run: |
           set -euo pipefail
@@ -40,12 +45,12 @@ jobs:
           root = pathlib.Path(".")
           manifest = json.loads(next((root / "labs/inject/flags/releases").glob("0.0.0-ci.*.json")).read_text())
           flag = manifest["flag"]
-          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
+          assert re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", flag)
           assert (root / "labs/inject/flags/user.txt").read_text().strip() == flag
           challenge = (root / "challenges/inject-spring-function/云端文件共享评估.md").read_text()
-          blocks = [part.split(chr(10) + "~~~", 1)[0] for part in challenge.split("~~~quiz" + chr(10))[1:]]
+          quizzes = [part.split(chr(10) + "~~~", 1)[0] for part in challenge.split("~~~quiz" + chr(10))[1:]]
           questions, flags = [], []
-          for index, quiz in enumerate(blocks, start=1):
+          for index, quiz in enumerate(quizzes, start=1):
               lines = quiz.splitlines()
               kind_line = next((line for line in lines if line.startswith("kind:")), None)
               answer_line = next((line for line in lines if line.startswith("answer:")), None)
@@ -67,13 +72,16 @@ jobs:
           assert "hosts" not in challenge.lower()
           assert "SSH" not in challenge and "Root" not in challenge
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write(f"expected={flag}\n")
+              output.write(f"expected={flag}\\n")
           print(f"::add-mask::{flag}")
-          print("PASS: Manifest = image seed = Challenge answer")
+          print("PASS: Manifest = image seed = one Web Flag Quiz; three Question answers and metadata validated")
           PY
 
-      - name: Syntax-check release generator and player
-        run: python3 -m py_compile scripts/generate_inject_release.py labs/inject/tests/acceptance.py
+      - name: Syntax-check release generator, player and workflow YAML
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_inject_release.py labs/inject/tests/acceptance.py
+          ruby -e 'require "yaml"; YAML.parse_file(".github/workflows/inject-release.yml"); puts "PASS: manual release workflow YAML syntax"'
 
       - name: Build the genuine Spring Boot target image
         run: |
@@ -84,8 +92,8 @@ jobs:
         run: |
           set -euo pipefail
           docker network create --internal inject-e2e
-          docker run -d --name inject-target --network inject-e2e --network-alias inject-target \
-            --memory 600m --cpus 2 --pids-limit 160 --security-opt no-new-privileges \
+          docker run -d --name inject-target --network inject-e2e --network-alias inject-target \\
+            --memory 600m --cpus 2 --pids-limit 160 --security-opt no-new-privileges \\
             ttp-inject:e2e
           ready=0
           for attempt in $(seq 1 75); do
@@ -104,101 +112,22 @@ jobs:
       - name: Build temporary independent player
         run: docker build --pull --progress=plain -t ttp-inject-attacker:e2e -f labs/inject/tests/Dockerfile.attacker labs/inject/tests
 
-      - name: Verify upload, UrlResource traversal, exact dependency and real RCE Flag path
+      - name: Verify normal upload, UrlResource traversal, exact dependency and real CVE Flag path
         env:
           EXPECTED_FLAG: ${{ steps.flag.outputs.expected }}
         run: |
           set -euo pipefail
-          docker run --rm --network inject-e2e --network-alias inject-player \
-            -e TARGET=http://inject-target:8080 \
-            -e CALLBACK_HOST=inject-player \
-            -e EXPECTED_FLAG \
+          docker run --rm --network inject-e2e --network-alias inject-player \\
+            -e TARGET=http://inject-target:8080 \\
+            -e CALLBACK_HOST=inject-player \\
+            -e EXPECTED_FLAG \\
             ttp-inject-attacker:e2e
 
       - name: Record acceptance scope
         if: always()
         run: |
           echo "The target is one Spring Boot 2.6.5 / Java 11 instance using the real spring-cloud-function-web 3.2.2 artifact." >> "$GITHUB_STEP_SUMMARY"
-          echo "The temporary Python player validates upload, Java UrlResource directory/file traversal, the actual pom.xml dependency versions, the real /functionRouter routing-expression RCE and exact Flag retrieval." >> "$GITHUB_STEP_SUMMARY"
-          echo "No SSH lateral movement, phil credential pivot, Ansible/root stage, Worker deployment or platform grading is included." >> "$GITHUB_STEP_SUMMARY"
-          echo "Only the target image is a deliverable; the acceptance image is temporary." >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Clean up isolated test resources
-        if: always()
-        run: |
-          docker logs inject-target 2>/dev/null || true
-          docker rm -f inject-target 2>/dev/null || true
-          docker network rm inject-e2e 2>/dev/null || true
-          docker image rm ttp-inject:e2e ttp-inject-attacker:e2e 2>/dev/null || true
-, block)
-              assert kind and len(answers) == 1, f"Quiz {index} must have one kind and one answer"
-              assert re.search(r"(?m)^match: trim$", block), f"Quiz {index} match rule"
-              assert re.search(r"(?m)^hint: \\|$", block), f"Quiz {index} Hint"
-              (questions if kind.group(1) == "question" else flags).append(answers[0])
-          assert questions == ["img", "3.2.2", "spring.cloud.function.routing-expression"]
-          assert flags == [flag]
-          assert re.search(r"(?m)^category: Web Security$", challenge)
-          assert re.search(r"(?m)^level: medium$", challenge)
-          assert re.search(r"(?m)^lab: inject$", challenge)
-          assert re.search(r"(?m)^  - Path Traversal$", challenge)
-          assert re.search(r"(?m)^  - Expression Language Injection$", challenge)
-          assert "http://<靶机 IP>:8080/" in challenge
-          assert "hosts" not in challenge.lower()
-          assert "SSH" not in challenge and "Root" not in challenge
-          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write(f"expected={flag}\n")
-          print(f"::add-mask::{flag}")
-          print("PASS: Manifest = image seed = Challenge answer")
-          PY
-
-      - name: Syntax-check release generator and player
-        run: python3 -m py_compile scripts/generate_inject_release.py labs/inject/tests/acceptance.py
-
-      - name: Build the genuine Spring Boot target image
-        run: |
-          docker build --pull --progress=plain -t ttp-inject:e2e -f labs/inject/Dockerfile labs/inject
-          docker image inspect ttp-inject:e2e --format 'TARGET_IMAGE_SIZE_BYTES={{.Size}}'
-
-      - name: Start one isolated target instance
-        run: |
-          set -euo pipefail
-          docker network create --internal inject-e2e
-          docker run -d --name inject-target --network inject-e2e --network-alias inject-target \
-            --memory 600m --cpus 2 --pids-limit 160 --security-opt no-new-privileges \
-            ttp-inject:e2e
-          ready=0
-          for attempt in $(seq 1 75); do
-            state=$(docker inspect -f '{{.State.Status}}' inject-target)
-            health=$(docker inspect -f '{{.State.Health.Status}}' inject-target)
-            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
-              docker logs inject-target
-              exit 1
-            fi
-            if [ "$health" = healthy ]; then ready=1; break; fi
-            sleep 2
-          done
-          test "$ready" = 1
-          docker stats --no-stream inject-target
-
-      - name: Build temporary independent player
-        run: docker build --pull --progress=plain -t ttp-inject-attacker:e2e -f labs/inject/tests/Dockerfile.attacker labs/inject/tests
-
-      - name: Verify upload, UrlResource traversal, exact dependency and real RCE Flag path
-        env:
-          EXPECTED_FLAG: ${{ steps.flag.outputs.expected }}
-        run: |
-          set -euo pipefail
-          docker run --rm --network inject-e2e --network-alias inject-player \
-            -e TARGET=http://inject-target:8080 \
-            -e CALLBACK_HOST=inject-player \
-            -e EXPECTED_FLAG \
-            ttp-inject-attacker:e2e
-
-      - name: Record acceptance scope
-        if: always()
-        run: |
-          echo "The target is one Spring Boot 2.6.5 / Java 11 instance using the real spring-cloud-function-web 3.2.2 artifact." >> "$GITHUB_STEP_SUMMARY"
-          echo "The temporary Python player validates upload, Java UrlResource directory/file traversal, the actual pom.xml dependency versions, the real /functionRouter routing-expression RCE and exact Flag retrieval." >> "$GITHUB_STEP_SUMMARY"
+          echo "The temporary independent player validates normal upload, Java UrlResource directory/file traversal, exact pom.xml dependency versions, the real /functionRouter routing-expression RCE and exact Flag retrieval." >> "$GITHUB_STEP_SUMMARY"
           echo "No SSH lateral movement, phil credential pivot, Ansible/root stage, Worker deployment or platform grading is included." >> "$GITHUB_STEP_SUMMARY"
           echo "Only the target image is a deliverable; the acceptance image is temporary." >> "$GITHUB_STEP_SUMMARY"
 
