@@ -14,8 +14,8 @@ FLAG_DIR = ROOT / "labs/crossfit/flags"
 RELEASE_DIR = FLAG_DIR / "releases"
 CHALLENGES = {
     "web": (ROOT / "challenges/crossfit-web/IronPulse Web.md", ["web"]),
-    "user": (ROOT / "challenges/crossfit-user/Shift Supervisor.md", ["user"]),
-    "root": (ROOT / "challenges/crossfit-root/Archive Duty.md", ["root"]),
+    "user": (ROOT / "challenges/crossfit-user/Shift Supervisor.md", ["web", "user"]),
+    "root": (ROOT / "challenges/crossfit-root/Archive Duty.md", ["web", "user", "root"]),
 }
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
