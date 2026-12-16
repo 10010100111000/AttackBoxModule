@@ -13,7 +13,13 @@ Daily Blogs 是一个提供公开文章与用户账户服务的网站。访客�
 
 请从公开业务开始，了解账户功能与主机日常维护之间的关系。
 
-**访问入口：** `http://<靶机 IP>:80/`。在 AttackBox 的 hosts 文件中先将 `usage.trytopwn.test` 映射到平台提供的目标 IP。不要预先添加未发现的子域名；管理入口应通过正常的 HTTP 资产枚举发现。
+**访问入口：** `http://<TARGET_IP>:80/`。公开 Web 服务开放在 TCP 80；后续主机访问使用 TCP 22。将目标 IP 添加到本机 hosts 文件：
+
+```text
+<TARGET_IP> usage.trytopwn.test
+```
+
+不要预先添加未发现的子域名；管理入口应通过正常的 HTTP 资产枚举发现。
 
 **任务**
 
