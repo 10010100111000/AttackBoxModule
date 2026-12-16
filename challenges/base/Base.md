@@ -14,11 +14,7 @@ lab: base
 
 “这是我们新上线的 BASE 门户。网站部分已经验收过了，服务器也一直运行正常。你帮忙看看还有没有遗漏，报告不用太长。”
 
-你登录客户提供的入口。首页确实挺像那么回事，只是这次验收似乎来得有点晚。
-
-**访问入口：** `http://<靶机IP>:80/`。
-
-请从公开门户开始，检查登录、文件上传、主机账户及本地权限之间的边界。在同一台目标主机上依次取得 User Flag 和 Root Flag。
+客户发来的资料只有一台目标主机的地址，其他什么也没说。看来这次验收得从头开始。
 
 ~~~quiz
 title: 登录凭据比较函数
@@ -106,6 +102,17 @@ answer: "/usr/bin/find"
 hint: |
   检查 john 当前可用的 sudo 授权。
 match: trim
+~~~
+
+~~~quiz
+title: find 命令执行选项
+kind: question
+prompt: |
+  GNU find 使用哪个选项执行外部命令？
+answer: "-exec"
+match: trim
+hint: |
+  查看 find 的手册页，留意它支持哪些执行动作。
 ~~~
 
 ~~~quiz
