@@ -34,20 +34,20 @@
 当前审查范围可复现为：
 
 - 74 个 Lab 目录。
-- 213 个非 Writeup 的 Challenge Markdown 文件。
-- 当前清单共 287 条 Lab / Challenge 状态记录。
+- 211 个非 Writeup 的 Challenge Markdown 文件。
+- 当前清单共 285 条 Lab / Challenge 状态记录。
 
 此前汇报的 301 条与当前可复现清单相差 14 条。当前 Git tree 和清单均未找到这 14 条的对应项目，因此不继续沿用 301 作为当前分母，也不凭空补造审查项。
 
 当前清单状态（以本节更新时所有带路径的状态行为准）：
 
-- 已完成：161
-- 部分完成：74
+- 已完成：156
+- 部分完成：77
 - 阻断上线：2
 - 未审查：50
 - N/A：0
-- 合计：287
-- 已完成率：56.1%（161 / 287）
+- 合计：285
+- 已完成率：54.7%（156 / 285）
 
 本轮重新发现渐进式 Flag 累计错误后，已将 5 个 Lab 总项和 20 个 Challenge 文件项从“已完成”重新降为“部分完成”。这些项目必须经过静态 Flag / Manifest / 生成器一致性检查后，才允许重新标记为完成。**修改了文件不等于审查完成。**
 
@@ -344,15 +344,20 @@
 ### file-security
 - [ ] `challenges/file-security/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### forge
-- [x] `challenges/forge/Forge.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 已确认直接 HTTP IP:80 入口；各专项均从全新实例独立完成前置路径。当前分支四阶段 E2E #49277740993 通过；正式 Flag release 仍待执行。
-### forge-ftp-file-read
-- [x] `challenges/forge-ftp-file-read/FTP File Read.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 已确认直接 HTTP IP:80 入口；各专项均从全新实例独立完成前置路径。当前分支四阶段 E2E #49277740993 通过；正式 Flag release 仍待执行。
+- [~] `challenges/forge/Forge.md` — 已改为完整 Root 学习路径：从目标初始状态重新完成 SSRF → FTP/FTPS → SSH → sudo/PDB，累计提交四枚 Flag；不再是只考最后提权步骤的 Root 专项。category 为 Linux Privilege Escalation，tags 为 SSRF/FTP/SSH/Sudo。正文已明确最终 root 目标但不披露攻击路线；等待三模式 E2E 最终结果。
 ### forge-internal-portal
-- [x] `challenges/forge-internal-portal/Internal Portal.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 已确认直接 HTTP IP:80 入口；各专项均从全新实例独立完成前置路径。当前分支四阶段 E2E #49277740993 通过；正式 Flag release 仍待执行。
-### forge-remote-manage
-- [x] `challenges/forge-remote-manage/Remote Manage.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 已确认直接 HTTP IP:80 入口；各专项均从全新实例独立完成前置路径。当前分支四阶段 E2E #49277740993 通过；正式 Flag release 仍待执行。
+- [~] `challenges/forge-internal-portal/Internal Portal.md` — Web Challenge，category 为 Web Security、tag 为 SSRF，提供真实 HTTP IP:80 入口且无需 hosts；正文从公开画廊业务开始，Flag 对应内部公告。Quiz/Hint 已按实际重定向访问内部管理门户的路径修订；等待三模式 E2E 最终结果。
 ### forge-ssh-foothold
-- [x] `challenges/forge-ssh-foothold/SSH Foothold.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 已确认直接 HTTP IP:80 入口；各专项均从全新实例独立完成前置路径。当前分支四阶段 E2E #49277740993 通过；正式 Flag release 仍待执行。
+- [~] `challenges/forge-ssh-foothold/SSH Foothold.md` — User 学习路径，从目标初始状态独立完成 SSRF → FTP/FTPS 文件读取 → SSH，累计提交 SSRF、FTP、User 三枚 Flag。category 为 Linux Fundamentals，tags 为 SSRF/FTP/SSH；不向玩家预先披露 HTTP URL，正文只说明业务目标。等待三模式 E2E 最终结果。
+
+### forge-ftp-file-read
+
+### forge-internal-portal
+
+### forge-remote-manage
+
+### forge-ssh-foothold
+
 ### forgot-root
 - [ ] `challenges/forgot-root/System Review.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### forgot-web
