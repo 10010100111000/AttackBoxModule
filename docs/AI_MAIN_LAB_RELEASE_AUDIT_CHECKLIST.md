@@ -41,13 +41,13 @@
 
 当前清单状态（以本节更新时所有带路径的状态行为准）：
 
-- 已完成：159
-- 部分完成：76
+- 已完成：162
+- 部分完成：73
 - 阻断上线：2
 - 未审查：48
 - N/A：0
 - 合计：285
-- 已完成率：55.8%（159 / 285）
+- 已完成率：56.8%（162 / 285）
 
 本轮重新发现渐进式 Flag 累计错误后，已将 5 个 Lab 总项和 20 个 Challenge 文件项从“已完成”重新降为“部分完成”。这些项目必须经过静态 Flag / Manifest / 生成器一致性检查后，才允许重新标记为完成。**修改了文件不等于审查完成。**
 
@@ -63,7 +63,7 @@
 - Era：完整综合玩家链 Run #49407750300 已通过；独立 Challenge 文件仍有累计映射待复核项，不重复执行已通过的集成链。
 - Expressway：Root Challenge 累计 User+Root、User Challenge 单枚 User Flag、入口和 Hint 均由静态 Content Run #49763498118 验证；Service Smoke Run #49764130960 通过真实 sudo 版本、IKE/TFTP 服务和健康检查。旧 Player Run #49763127946 的 User 模式未在 User Flag 后停止，已修正测试与 workflow。最新 Player Run #49764172889 在两个全新目标分别验收：User 模式取得精确 User Flag 后立即停止，Root 模式从新目标重走 IKE→SSH 并验证 User+Root，包含 sudo 1.9.13p3 与 1.9.17 两条 Root 路径。Expressway 标记完成；Lab 仍未收录 catalog，未正式发布。
 
-**当前工作位置：Forgot**。Forge 已收敛为 Web、User、完整 Root 三道 Challenge，Run #49771867305 全绿；不再拆独立 FTP 或最后一步 Root 专项。Forgot 正在复核两份 Challenge 的题面、Quiz、Hint 与入口，历史完整玩家链 #49418891325 对应的靶机实现未变化；本轮新 E2E #49776935171 正在构建与验收，静态检查 #49777265772 已通过。最新完整验收 #49777265654 正在执行；较早的 #49776935171 因后续 Challenge 修订被新一轮 push 取消，不作为验收证据。
+**当前工作位置：Guardian**。Forgot 的 Web-only 与完整 Root Challenge、Lab 均已完成复核；静态检查 #49777265772 与当前实现完整玩家链 #49777265654 全绿。后续仅改动 Guardian，与 Forgot 无关。下一步处理 Guardian 学生通讯录 IDOR 测试硬编码问题，并完成审查分支独立七 Flag 玩家链验收。
 
 ### 本轮 E2E 边界
 
