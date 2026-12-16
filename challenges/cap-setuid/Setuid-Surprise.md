@@ -1,37 +1,45 @@
 ---
-summary: 综合复习网络快照 IDOR 与凭据复用，并利用 Python 文件 capability 完成权限边界突破。
+category: Linux Privilege Escalation
+tags:
+  - IDOR
+  - PCAP Analysis
+  - Credential Reuse
+  - FTP
+  - SSH
+  - Capabilities
+summary: 一台网络监控主机保存着历史流量和日常维护工具。一次普通的值班检查，可能会让你看到它不为访客准备的另一面。
 level: hard
 lab: cap
 ---
 
-# 场景
+**交接便笺**
 
-请从全新靶机实例开始，不依赖其他 Challenge 的会话、Flag 或已取得的主机权限。你需要从公开网络安全仪表板开始，对整台主机进行完整安全评估，追踪从 Web 数据泄露到本地权限边界的整个过程。
+“仪表板可以正常抓包，文件也能下载。服务器上的其他东西应该不用管。”
 
-**访问入口：** `http://<靶机IP>:80/`。FTP/21 和 SSH/22 是后续可枚举的网络服务，不需要预先配置 hosts。
+这是前任管理员留给你的全部说明。
 
-# 任务
+你接手的是一台用于网络监控的主机。没有额外账户，也没有操作手册。既然交接只留下这么一句话，那就从头了解这台机器吧。
 
-完成从 Web 快照访问到系统最高权限的完整利用链，提交用户 Flag 和 Root Flag。
+**访问入口：** `http://<靶机IP>:80/`
 
-本题包含 User 与 Root 两个连续阶段；两个阶段都在同一台新实例中完成，不依赖 `Packet Drop` Challenge 的完成状态。
-
-```quiz
-title: Root of Trust — User
+~~~quiz
+title: 获取 Nathan 的 User Flag
 kind: flag
 prompt: |
-  从网络快照 IDOR 开始，恢复 FTP 凭据并取得 Nathan 的用户级访问，提交 user Flag。
+  取得 Nathan 用户的完整 User Flag 并提交。
 answer: "TTP{ocg7a5dd5zdd7hnq}"
 match: trim
-hint: 留意业务记录中的账户信息与不同服务身份之间的关系。
-```
+hint: |
+  留意历史网络快照的归属与实际可访问范围，并检查其中记录的通信内容。
+~~~
 
-```quiz
-title: Root of Trust — Root
+~~~quiz
+title: 获取 Root Flag
 kind: flag
 prompt: |
-  在取得 Nathan 的访问权限后，检查系统文件 capability，利用实际配置的 Python capability 完成权限提升并提交 root Flag。
+  取得目标主机 root 权限，并提交完整 Root Flag。
 answer: "TTP{ki5nhkgxjbsvxm7m}"
 match: trim
-hint: 检查常见可执行文件的 file capabilities，留意是否有程序被授予改变进程 UID 的能力。
-```
+hint: |
+  检查当前账户能够影响的本地程序，以及这些程序在系统中获得的额外权限。
+~~~
