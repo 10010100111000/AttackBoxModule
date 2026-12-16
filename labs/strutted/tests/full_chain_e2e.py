@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Continuous player-side Strutted Web -> SSH User -> tcpdump Root acceptance."""
+"""Player-side Strutted acceptance for cumulative Web, User and Root stages."""
 from __future__ import annotations
 
 import base64
+import io
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
 import time
+import zipfile
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 
@@ -59,7 +61,22 @@ def ssh(command: str, password: str) -> str:
     return result.stdout.strip()
 
 
-def upload_probe() -> str:
+def verify_public_source_archive() -> None:
+    request = Request(BASE + "/download.action")
+    with urlopen(request, timeout=20) as response:
+        archive = response.read()
+    with zipfile.ZipFile(io.BytesIO(archive)) as bundle:
+        pom = bundle.read("pom.xml").decode("utf-8", "replace")
+        struts = bundle.read("src/main/resources/struts.xml").decode("utf-8", "replace")
+    if "<struts2.version>6.3.0.1</struts2.version>" not in pom:
+        raise AssertionError("Public source archive did not disclose the expected Struts version")
+    if '<interceptor-ref name="fileUpload">' not in struts:
+        raise AssertionError("Public source archive did not expose the legacy file-upload configuration")
+    print("PASS: public source archive reveals Struts 6.3.0.1 and legacy file-upload configuration")
+
+
+def upload_probe() -> str | None:
+    verify_public_source_archive()
     credential_probe = (
         'out.print(Files.readString(Paths.get("/etc/tomcat9/tomcat-users.xml")));'
         if STAGE in {"user", "root"} else ""
@@ -121,7 +138,7 @@ def upload_probe() -> str:
 
 
 def main() -> None:
-    if not Path("/usr/bin/sshpass").exists():
+    if STAGE != "web" and not Path("/usr/bin/sshpass").exists():
         raise SystemExit("sshpass is required by the CI player client")
     password = upload_probe()
     if STAGE == "web":
