@@ -13,9 +13,9 @@ lab: overgraph
 
 OverGraph 的媒体服务负责处理员工提交的视频。请从公开公司网站开始，独立完成账户注册和管理工作流调查，再检查媒体处理服务如何读取用户提交的播放列表，并验证能否取得普通系统用户的访问凭据。
 
-**访问入口：** http://graph.trytopwn.test/
+**初始访问入口：** `http://graph.trytopwn.test/`。该公开站点按 Host 选择应用，因此先将 `graph.trytopwn.test` 映射到靶机 IP。
 
-请将 `graph.trytopwn.test`、`internal.graph.trytopwn.test` 和 `internal-api.graph.trytopwn.test` 映射到靶机 IP。本题不依赖其他 Challenge 的完成记录或已有管理会话。
+从公开首页进入员工门户。门户主机名可从页面链接中发现；随后查看门户加载的前端脚本，确认后续服务地址。只在发现后再配置相应名称，不要预先添加尚未发现的主机名。本题不依赖其他 Challenge 的完成记录或已有管理会话。
 
 ~~~quiz
 title: Onboarding Reference
