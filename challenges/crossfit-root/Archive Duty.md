@@ -20,7 +20,6 @@ prompt: |
 answer: "TTP{de2cdyy2sj5wop4g}"
 hint: 从会员留言和内部复核流程入手，观察目标内浏览器如何处理被记录的请求信息。
 match: trim
-hint: 从公开会员网站的留言与内部复核流程开始，确认网站服务账户的执行边界。
 ~~~
 
 ~~~quiz
@@ -31,7 +30,6 @@ prompt: |
 answer: "TTP{4tcd7akkxxm7c2pq}"
 hint: 检查网站服务账户能够读取的部署资料，恢复普通账户凭据并确认 SSH 登录身份。
 match: trim
-hint: 完成 Web 阶段后，检查主机账户资料、部署配置与凭据恢复路径。
 ~~~
 
 ~~~quiz
@@ -42,5 +40,4 @@ prompt: |
 answer: "TTP{dpnvk674ehot4lra}"
 hint: 检查消息处理程序如何把数据库中的收件人字段交给命令执行组件，再核对 root 定时归档任务对文件名和符号链接的处理。
 match: trim
-hint: 完成 Web 与 SSH 阶段后，继续审计自动化维护任务、数据库控制的消息处理流程及归档程序的权限边界。
 ~~~
