@@ -16,7 +16,9 @@ BASE 企业门户的文件管理功能现已开放。员工可登录门户上传
 
 嗯……这句话通常值得再确认一下。
 
-**访问入口：** `http://<靶机IP>:80/`
+**访问入口：** `http://<靶机IP>:80/`。
+
+本题在取得 Web 服务账户的执行能力并读取该阶段 Flag 后结束，不要求恢复 john 的 SSH 凭据或进行 Root 提权。
 
 ~~~quiz
 title: 登录凭据比较函数
@@ -77,7 +79,7 @@ match: trim
 title: 获取 Web 阶段 Flag
 kind: flag
 prompt: |
-  通过 Web 应用取得本题对应的完整 Flag。
+  提交 Web 服务账户能够读取的完整 Flag。
 answer: "TTP{hnssssicuympcbde}"
 match: trim
 hint: |
