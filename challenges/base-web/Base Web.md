@@ -76,7 +76,7 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 获取 Web 阶段 Flag
+title: Web 服务账户 Flag
 kind: flag
 prompt: |
   提交 Web 服务账户能够读取的完整 Flag。
