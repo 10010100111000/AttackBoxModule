@@ -7,16 +7,17 @@ on:
       - audit/main-labs-challenge-quality-20261214
     paths:
       - "labs/strutted/**"
+      - ".github/workflows/strutted-lab.yml"
   pull_request:
     paths:
       - "labs/strutted/**"
+      - ".github/workflows/strutted-lab.yml"
 
 permissions:
   contents: read
 
 jobs:
   build-smoke:
-    if: github.event_name == 'pull_request' || contains(join(github.event.head_commit.modified, ','), 'labs/strutted/')
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -61,6 +62,51 @@ jobs:
           STRUTTED_BASE_URL: http://127.0.0.1:18080
           STRUTTED_SSH_PORT: "10022"
         run: python3 labs/strutted/tests/full_chain_e2e.py
+      - name: Verify each Challenge from a separate clean target instance
+        shell: bash
+        run: |
+          set -euo pipefail
+          cleanup_stage() {
+            status=$?
+            if [ "$status" -ne 0 ]; then
+              docker logs strutted-stage-target 2>&1 || true
+            fi
+            docker rm -f strutted-stage-target >/dev/null 2>&1 || true
+            exit "$status"
+          }
+          trap cleanup_stage EXIT
+
+          for stage in web user root; do
+            echo "=== Fresh Strutted Challenge target: $stage ==="
+            docker rm -f strutted-stage-target >/dev/null 2>&1 || true
+            docker run -d --name strutted-stage-target \
+              -p 127.0.0.1:18081:80 -p 127.0.0.1:10023:22 \
+              strutted:ci >/dev/null
+
+            ready=0
+            for attempt in $(seq 1 90); do
+              state=$(docker inspect -f '{{.State.Status}}' strutted-stage-target)
+              health=$(docker inspect -f '{{.State.Health.Status}}' strutted-stage-target)
+              if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+                docker logs strutted-stage-target
+                echo "Strutted $stage target failed before becoming healthy"
+                exit 1
+              fi
+              if [ "$health" = healthy ]; then ready=1; break; fi
+              sleep 5
+            done
+            test "$ready" = 1
+
+            STRUTTED_STAGE="$stage" \
+              STRUTTED_BASE_URL=http://127.0.0.1:18081 \
+              STRUTTED_SSH_PORT=10023 \
+              python3 labs/strutted/tests/full_chain_e2e.py
+
+            docker rm -f strutted-stage-target >/dev/null
+          done
+          trap - EXIT
+          echo "PASS: Web, User and Root Challenges each completed from a separate clean Strutted target"
+
       - name: Remove temporary vulnerability probes
         if: always()
         run: |
