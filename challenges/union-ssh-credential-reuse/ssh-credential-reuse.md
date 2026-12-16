@@ -10,9 +10,18 @@ level: medium
 lab: union
 ---
 
-本题从靶机初始状态开始。请先从公开资格查询功能入手，独立取得 UHC Token，并通过正常资格验证流程开放当前客户端的 SSH 访问。随后检查应用配置文件的读取边界，确认其中的数据库凭据是否被系统账户重复使用，并验证能否通过 SSH 登录取得主机普通用户的 Flag。
+赛事平台正在核对参赛资格与主机账户之间的访问关系。你拿到的只有目标主机信息，需要自行确认公开服务和账户配置是否存在关联。
 
-**访问入口：** `http://<靶机 IP>:80/`。无需先完成 UHC Qualifier Challenge，也无需继承其他题目的会话或靶机状态。
+~~~quiz
+title: UHC Qualifier Flag
+kind: flag
+prompt: |
+  提交资格验证流程中取得的完整 UHC Token。
+answer: "UHC{a22c70eda421a5a85a717e713de61e91}"
+match: trim
+hint: |
+  从目标主机的公开服务开始，检查资格查询功能如何处理不同的选手记录。
+~~~
 
 ~~~quiz
 title: 获取 User Flag
