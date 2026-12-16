@@ -93,9 +93,7 @@ jobs:
         run: |
           set -euo pipefail
           docker network create --internal inject-e2e
-          docker run -d --name inject-target --network inject-e2e --network-alias inject-target \
-            --memory 600m --cpus 2 --pids-limit 160 --security-opt no-new-privileges \
-            ttp-inject:e2e
+          docker run -d --name inject-target --network inject-e2e --network-alias inject-target --memory 600m --cpus 2 --pids-limit 160 --security-opt=no-new-privileges:true ttp-inject:e2e
           ready=0
           for attempt in $(seq 1 75); do
             state=$(docker inspect -f '{{.State.Status}}' inject-target)
