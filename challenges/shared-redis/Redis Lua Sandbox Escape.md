@@ -42,7 +42,7 @@ kind: flag
 prompt: |
   审计内部 Redis 服务的 Lua 执行边界，取得目标容器 root 权限并提交完整 Root Flag。
 hint: |
-  以 dan_smith 身份检查 redis_connector_dev 的用途，观察它与本机 Redis 之间的认证过程。再核对 Redis 的运行版本、服务身份及 Lua 脚本执行环境。
+  检查普通账户能够访问的内部服务及其认证信息，再核对服务进程的运行身份与脚本执行环境。
 answer: "TTP{hnkroet2otiiupii}"
 match: trim
 ~~~
