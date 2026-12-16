@@ -53,18 +53,25 @@
 
 ### 最后一次已到达的审查位置
 
-本轮已按原有追赶位置闭环 Race，并继续完成 Shared 的累计 Flag 复核；不从清单头部重新审查，也不重复执行已有有效的玩家链：
+本轮追赶位置已从 Race 推进到 Expressway；严格复用仍有效的历史玩家链，不回到清单头部、不重复审查已完成项目：
 
-- Sau：独立 User-stage 玩家链已有证据，保持已完成。
-- Race：完整 Twig → SSH → FIFO/TOCTOU 玩家链已由 Run #2537 验收，Challenge 累计答案由 Race Release Run #39 验证，标记已完成。
-- Shared：四份 Challenge 的 Web / Web+User / Web+User+Root Flag 映射由 Progressive Content Run #4 验证；三个独立目标的玩家链由 Shared Release Run #36 验收，标记已完成。
-- Shocker：已完成题面修订；Root 累计 Flag 映射待静态一致性复核，仍为部分完成。
+- Race：完整 Twig → SSH → FIFO/TOCTOU 玩家链及 Web/User/Root 累计答案已验证，保持已完成。
+- Shared：四份 Challenge 的 Web / Web+User / Web+User+Root 映射及三个独立目标玩家链均通过，保持已完成。
+- Shocker：Web-only、Root 累计 User+Root、综合题 User+Root 均由独立新实例 E2E 验收，保持已完成。
+- Strutted：Web、User、Root 三道 Challenge 的累计 Flag 映射与三个全新目标玩家链均通过，保持已完成。
+- CrossFit：Web、User、Root 累计映射与 Hint 已修正；三个全新目标分别完成完整玩家链，保持已完成。Lab 尚未加入 catalog，也未发布 GHCR。
+- Era：完整综合玩家链 Run #49407750300 已通过；独立 Challenge 文件仍有累计映射待复核项，不重复执行已通过的集成链。
+- Expressway：Root Challenge 已修正为 User+Root；静态内容和服务 Smoke 已通过，两个全新目标的玩家 E2E 正在运行。
 
-**下一工作位置：Strutted**。Race、Shared、Shocker 已闭环；继续只处理后续尚未闭环的条目，不回头重审已完成项目。
+**当前工作位置：Expressway**。完成后继续处理 Era 尚未闭环的独立 Challenge 项，再按清单顺序处理后续未完成 Lab。
 
 ### 本轮 E2E 边界
 
-本轮不因 Challenge 文案或 Flag 映射修改而重复运行 Docker E2E。Race 完整玩家链复用当前 Docker/测试实现未变化的 Run #2537；Shared 三个独立 Challenge 玩家路径复用 Run #36。两者均有逐阶段 Flag 断言。新增的 `.github/workflows/challenge-progressive-content.yml` 只做静态一致性检查，不构建、不启动靶机；最新 Run #4（49752318812）已通过，覆盖 Base、Shared、Shocker、Strutted、Trick、Underpass、Union、Dog 与 Horizontall 的相应生成器/答案映射检查。静态通过不自动替代各 Lab 的 E2E 或公开 Writeup 核验。
+- Race、Shared、Shocker、Strutted、CrossFit 均已有真实外部玩家路径证据；仅在累计 Flag 或独立起步验收存在真实缺口时才补跑。
+- Strutted 的 Run #49758950947 分别在三个全新目标验证 Web、Web+User、Web+User+Root。
+- CrossFit 的 Run #49760603626 分别在三个全新目标重放完整累计玩家链；静态内容由 Run #49762214525 验证。
+- Expressway 的 Smoke Run #49763040062 与 Content Run #49763498118 已通过；Player Run #49763127946 正在分别验证 User 与 Root 两个全新目标。
+- 静态 Flag/Manifest/Hint 检查不能替代真实玩家 E2E；单一完整链也不能自动替代多个 Challenge 的独立起步验收。
 
 ## 每道 Challenge 必须完成的核对
 
