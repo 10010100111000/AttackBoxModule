@@ -4706,9 +4706,9 @@ PS> Use-NtObject($token = Get-NtToken -Anonymous) {
 
 #### 执行令牌访问检查
 
-令牌访问检查（Token Access Check）是第二个主要检查阶段。它会利用调用者令牌中的属性，判断是否可以授予某些访问权限。具体而言，该阶段会检查令牌是否启用了特定特权，以及安全描述符中的所有者 SID 是否与令牌匹配。
+令牌访问检查（Token Access Check）是访问检查的第二个主要阶段。该阶段根据访问令牌中的特权和身份信息，处理可由令牌直接满足的访问请求。主要包括两项检查：令牌是否启用了能够满足特定访问权的特权，以及令牌中的启用 SID 是否与安全描述符的所有者 SID 匹配。
 
-与强制访问检查不同，令牌访问检查能够直接从剩余访问掩码中移除相应位，从而授予访问权限。代码清单 7-12 展示了顶层函数 `Result-TokenAccess` 的实现。
+强制访问检查只会限制请求的最大访问范围；令牌访问检查则可以直接从 `RemainingAccess` 中移除已由特权或所有者规则满足的访问位。代码清单 7-12 展示了这一阶段的入口函数 `Resolve-TokenAccess`。
 
 ~~~
 Function Result-TokenAccess {
@@ -4724,11 +4724,11 @@ Function Result-TokenAccess {
 
 *代码清单 7-12：令牌访问检查算法*
 
-该检查分为两个步骤。首先，调用接下来要定义的 `Resolve-TokenPrivilegeAccess`，检查令牌中的特权，并根据检查结果更新当前上下文。如果某项特权已启用，该函数就会从剩余访问掩码中移除对应的访问位。如果剩余访问掩码已经为空，就表示没有其他访问权限需要处理，可以立即返回。否则，继续调用 `Resolve-TokenOwnerAccess`，检查令牌是否拥有该资源。该函数同样可能修改 `RemainingAccess`。下面分别介绍这两个检查。
+该阶段按顺序执行特权检查和所有者检查。首先调用 `Resolve-TokenPrivilegeAccess`，判断令牌是否启用了与请求访问权对应的特权，并从 `RemainingAccess` 中移除已满足的访问位。如果掩码已为空，表示请求中的所有访问权均已在此阶段得到满足，可以结束令牌访问检查。若仍有访问位待处理，则调用 `Resolve-TokenOwnerAccess`，根据令牌中的启用 SID 与安全描述符的所有者 SID 判断是否适用所有者隐含权限。
 
 ##### 特权检查
 
-特权检查用于确定 Token 对象是否启用了相应特权。对于适用的特权，系统会授予对应的访问权限，并从剩余访问掩码中移除相应位。代码清单 7-13 展示了本书用于讲解访问掩码变化的教学实现。按照 Microsoft 的访问检查规范，`SeSecurityPrivilege` 和 `SeTakeOwnershipPrivilege` 在令牌特权处理阶段生效；`SeRelabelPrivilege` 则在 Mandatory Integrity Check 阶段影响允许访问掩码。
+特权检查根据请求的访问掩码，判断令牌是否启用了能够满足该请求的特权。特权适用时，访问检查将对应访问位从 `RemainingAccess` 中移除，并记录本次使用的特权。代码清单 7-13 展示了本书用于说明这一过程的教学实现。按照 Windows 访问检查模型，`SeSecurityPrivilege` 用于满足 `ACCESS_SYSTEM_SECURITY` 请求，`SeTakeOwnershipPrivilege` 用于满足 `WRITE_OWNER` 请求；`SeRelabelPrivilege` 则在 MIC 阶段影响强制完整性检查的允许访问掩码。
 
 ~~~
 function Resolve-TokenPrivilegeAccess {
@@ -4755,9 +4755,9 @@ function Resolve-TokenPrivilegeAccess {
 
 *代码清单 7-13：令牌特权访问检查算法*
 
-首先，检查调用者是否请求了 `AccessSystemSecurity`。如果请求了该权限，并且令牌启用了 `SeSecurityPrivilege`，就从剩余访问掩码中移除 `AccessSystemSecurity`❶。同时，将使用过的特权记录到上下文中，以便最终返回给调用者。
+首先检查请求是否包含 `ACCESS_SYSTEM_SECURITY`。当令牌启用了 `SeSecurityPrivilege` 时，该特权满足此访问请求，算法便从 `RemainingAccess` 中移除 `ACCESS_SYSTEM_SECURITY`❶，并将使用的特权记录在上下文中，供最终访问检查结果返回。
 
-接下来，检查 `SeTakeOwnershipPrivilege`❷。若该特权已启用，就从剩余访问掩码中移除 `WriteOwner`，表示该请求由此特权满足。最后，将更新后的访问掩码写回 `RemainingAccess`❸。
+接下来检查请求是否包含 `WRITE_OWNER`，以及令牌是否启用了 `SeTakeOwnershipPrivilege`❷。两项条件同时满足时，该特权便满足 `WRITE_OWNER` 请求，算法从 `RemainingAccess` 中移除该访问位。最后，将更新后的掩码写回上下文❸。
 
 这两项特权在访问检查中的处理阶段不同。`SeTakeOwnershipPrivilege` 在令牌特权检查阶段满足 `WRITE_OWNER` 请求，并从 `RemainingAccess` 中移除该位。`SeRelabelPrivilege` 在强制完整性检查（MIC）阶段发挥作用：MIC 将 `WRITE_OWNER` 加入允许访问掩码，使对象强制完整性标签的修改请求通过完整性级别检查。
 
@@ -4784,17 +4784,17 @@ Status               Granted Access Privileges
 
 *代码清单 7-14：测试令牌特权检查*
 
-首先，创建一个安全描述符，并确保它不会通过 DACL 向当前用户授予任何访问权限❶。然后启用 `SeTakeOwnershipPrivilege`❷，再请求检查 `WriteOwner` 权限，并使用 `PassResult` 参数显示完整的访问检查结果❸。结果表明访问检查成功，授予了 `WriteOwner`，同时记录了使用的特权为 `SeTakeOwnershipPrivilege`❹。
+首先创建一个所有者为 Null SID、DACL 为空的 Mutant 安全描述符❶。该 DACL 不会授予当前令牌访问权限。随后启用 `SeTakeOwnershipPrivilege`❷，并请求 `WriteOwner`，通过 `PassResult` 显示完整检查结果❸。结果为 `STATUS_SUCCESS`，授予访问掩码包含 `WriteOwner`，`Privileges` 列记录了本次使用的 `SeTakeOwnershipPrivilege`❹。
 
 为了确认这项权限确实来自特权检查，而不是其他访问控制规则，我们禁用 `SeTakeOwnershipPrivilege`❺，再次执行检查。这一次，访问检查返回 `STATUS_ACCESS_DENIED`，没有授予任何访问权限❻。
 
 ##### 所有者检查
 
-所有者检查的目的是确保资源所有者始终能够读取和修改该资源的安全描述符。即使 DACL 没有授予所有者其他访问权限，系统也会为所有者提供 `ReadControl` 和 `WriteDac` 权限。
+所有者检查为对象所有者提供两项默认访问权：`READ_CONTROL` 和 `WRITE_DAC`。前者允许读取对象的安全描述符中受其控制的安全信息，后者允许修改 DACL。即使 DACL 没有显式授予这两项权限，符合所有者检查条件的令牌仍可通过所有者规则获得它们。
 
-这样可以避免用户因为错误修改 DACL，而将自己永久锁在资源之外。如果用户意外删除了自己原本拥有的访问权限，仍然可以使用 `WriteDac` 修改 DACL，将访问权限恢复。
+这项机制使对象所有者能够管理对象的自主访问控制列表。即使所有者误删了 DACL 中原有的允许 ACE，仍可凭借 `WRITE_DAC` 修改 DACL，恢复所需的访问权限。
 
-该检查会将安全描述符中的所有者 SID 与令牌中所有已启用的组进行比较，而不只是检查令牌的用户 SID。如果找到匹配项，就会授予相应访问权限。第 7 章开头的代码清单 7-1 已经演示过这一行为。代码清单 7-15 展示了 `Resolve-TokenOwnerAccess` 的实现。
+所有者检查将安全描述符中的 Owner SID 与令牌中可用于允许匹配的启用 SID 进行比较。匹配范围包括用户 SID 和启用的组 SID，因此对象所有者既可以是用户，也可以是令牌中的某个启用组。代码清单 7-1 已经演示了这一行为；代码清单 7-15 给出 `Resolve-TokenOwnerAccess` 的实现。
 
 ~~~
 function Resolve-TokenOwnerAccess {
@@ -4823,7 +4823,7 @@ WriteDac
 
 首先，使用 `Test-NtTokenGroup` 检查安全描述符的所有者 SID 是否属于令牌中的已启用组❶。如果没有匹配项，就直接返回。如果找到匹配项，还需要检查 DACL 中是否存在包含 *OWNER RIGHTS* SID（S-1-3-4）的 ACE❷。
 
-如果 DACL 中存在 *OWNER RIGHTS* ACE，系统就不会再自动授予默认的所有者权限，而是依赖 DACL 中的 ACE 来决定所有者可以执行哪些操作。只有在所有者 SID 匹配、且 DACL 中不存在 *OWNER RIGHTS* ACE 时，函数才会从剩余访问掩码中移除 `ReadControl` 和 `WriteDac`❸。
+如果 DACL 中存在包含 *OWNER RIGHTS* SID（S-1-3-4）的 ACE，系统便以这些 ACE 中明确授予或拒绝的权限决定所有者的访问结果，不再自动添加默认的 `READ_CONTROL` 和 `WRITE_DAC`。只有所有者 SID 与令牌匹配，且 DACL 中不存在 *OWNER RIGHTS* ACE 时，函数才会从 `RemainingAccess` 中移除这两项访问位❸。
 
 代码清单 7-16 使用真实访问检查验证这一行为。
 
@@ -4845,7 +4845,7 @@ PS> Get-NtGrantedAccess $sd
 
 接下来，向 DACL 添加一条包含 *OWNER RIGHTS* SID 的 ACE❸。这会禁用系统默认授予所有者的权限，改为由 DACL 中的 ACE 决定所有者可以执行的操作。本例中 ACE 只授予 `ModifyState`，因此再次执行访问检查后，结果只包含 `ModifyState`，不再包含 `ReadControl` 或 `WriteDac`❹。
 
-至此，令牌访问检查结束。可以看到，在检查安全描述符的 DACL 之前，系统就可能根据令牌中的特权和资源所有者身份授予部分访问权限。这些机制主要用于确保用户能够管理自己创建的资源，以及允许管理员接管其他用户的文件。下面继续介绍最后一个检查阶段。
+至此，令牌访问检查阶段结束。特权检查和所有者检查都可能在遍历 DACL 之前满足部分访问请求：特权用于执行特定的安全管理操作，所有者规则则确保对象所有者能够管理对象的 DACL。剩余访问位随后交由自主访问检查阶段处理。
 
 #### 执行自主访问检查
 
