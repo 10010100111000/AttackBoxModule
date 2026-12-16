@@ -36,6 +36,8 @@ jobs:
           docker build --pull -t ttp-expressway-attacker -f labs/expressway/tests/Dockerfile.attacker labs/expressway/tests
 
       - name: Verify User and Root Challenges from separate fresh targets
+        env:
+          EXPECTED_IKE_PSK: freakingrockstarontheroad
         run: |
           set -euo pipefail
           docker network create --internal expressway-manual-net
