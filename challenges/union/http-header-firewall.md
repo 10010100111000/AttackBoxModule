@@ -9,9 +9,29 @@ level: hard
 lab: union
 ---
 
-本题从靶机初始状态开始。请从公开资格查询功能入手，独立取得 UHC Token 并开放当前客户端的 SSH 访问；再检查应用配置、主机账户和已认证的网络管理页面，确认 HTTP 请求头如何影响实际执行的系统命令，以及该功能所处的权限边界。
+赛事平台的网络管理功能由本地维护账户负责。近期，运维人员发现管理操作与主机权限之间的边界需要重新核对。
 
-**访问入口：** `http://<靶机 IP>:80/`。无需先完成其他 Union Challenge，也无需继承前序题目的会话或靶机状态。
+~~~quiz
+title: UHC Qualifier Flag
+kind: flag
+prompt: |
+  提交资格验证流程中取得的完整 UHC Token。
+answer: "UHC{a22c70eda421a5a85a717e713de61e91}"
+match: trim
+hint: |
+  从目标主机公开的资格查询服务开始，了解业务认证与 SSH 访问之间的关系。
+~~~
+
+~~~quiz
+title: User Flag
+kind: flag
+prompt: |
+  提交主机普通用户主目录中的完整 User Flag。
+answer: "TTP{llta4fodpet5jrox}"
+match: trim
+hint: |
+  检查应用配置中的凭据是否被主机账户复用，并验证其实际登录身份。
+~~~
 
 ~~~quiz
 title: 获取 Root Flag
