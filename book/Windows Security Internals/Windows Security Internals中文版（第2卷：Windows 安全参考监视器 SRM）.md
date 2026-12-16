@@ -5775,15 +5775,15 @@ Control: SaclPresent
 
 ### 实际示例
 
-本节通过两个实际示例，展示如何使用本章介绍的访问检查工具：先观察自建教学实现的检查过程，再使用 NtObjectManager 查询资源的授予访问权限。
+本节通过两个示例，说明如何观察 Windows 的访问检查结果。第一个示例使用前文介绍的教学实现，展示不同令牌和访问请求如何影响检查结果；第二个示例使用 NtObjectManager，查询当前令牌对系统对象能够获得的访问权限。
 
 #### 使用 Get-PSGrantedAccess 命令
 
-前面各节逐步构建了一个教学用访问检查实现，并将其封装为 `Get-PSGrantedAccess` 命令。模块文件为本书配套材料中的 *chapter_7_access_check_impl.psm1*。下面通过具体请求观察该实现如何根据安全描述符、访问令牌和启用的特权计算结果。
+前文使用 `Get-PSGrantedAccess` 逐步展示了访问检查的主要阶段，并将教学实现封装在本书配套材料 *chapter_7_access_check_impl.psm1* 中。下面通过几个访问请求，观察安全描述符、访问令牌和已启用特权如何影响最终检查结果。
 
-`Get-PSGrantedAccess` 是为讲解访问检查流程编写的教学实现，并未覆盖 Windows 原生访问检查的全部功能，例如 `MAXIMUM_ALLOWED` 请求及完整的对象类型结果列表。它的价值在于代码结构清晰，适合在 PowerShell ISE 或 Visual Studio Code 中设置断点，观察每个检查阶段如何更新 `RemainingAccess`，以及不同令牌和安全描述符如何改变最终结果。
+`Get-PSGrantedAccess` 是用于说明访问检查流程的教学实现，并不等同于 Windows 原生访问检查，也没有覆盖所有请求类型和对象类型检查结果。它的主要用途是帮助读者把前文介绍的概念联系起来：通过观察各阶段对 `RemainingAccess` 的处理，可以理解特权、所有者身份和 DACL 如何共同影响访问结果。
 
-以下示例应在具有 UAC 拆分令牌的管理员账户下运行，并先使用该账户的筛选令牌执行普通访问检查。随后通过链接令牌启用 `SeTakeOwnershipPrivilege`，比较特权启用前后的结果。
+以下示例需要使用具有 UAC 拆分令牌的管理员账户。首先使用该账户的筛选令牌执行普通访问检查，再取得与之关联的链接令牌，并在链接令牌上启用 `SeTakeOwnershipPrivilege`。比较两次检查结果，可以看到该特权如何满足 `WRITE_OWNER` 请求。
 
 
 
@@ -5820,13 +5820,13 @@ Status               Privileges                 GrantedAccess
 
 *代码清单 7-33：使用 Get-PSGrantedAccess 命令*
 
-首先导入包含 `Get-PSGrantedAccess` 的模块❶。命令假定模块文件位于当前目录；文件位于其他位置时，应将路径替换为实际位置。随后创建一个文件对象安全描述符，将所有者和主组设置为 `SYSTEM`，并通过 DACL 向 *Everyone* 授予 `GenericRead`❷。
+首先导入包含 `Get-PSGrantedAccess` 的模块❶。示例假定模块文件位于当前目录；如果文件位于其他位置，需要相应调整路径。随后创建一个文件对象的安全描述符，将所有者和主组设置为 `SYSTEM`，并在 DACL 中向 *Everyone* 授予 `GenericRead`❷。
 
-接下来，使用文件对象的 `GenericMapping` 请求 `GenericRead`❸。由于没有指定 `-Token`，函数使用当前有效令牌执行检查。该令牌通过 DACL 中授予 *Everyone* 的读取权限，因此结果为 `STATUS_SUCCESS`，授予掩码与请求的读取权限相对应。
+接下来，使用文件对象对应的 `GenericMapping`，将 `GenericRead` 请求映射为文件对象的具体访问位，并执行访问检查❸。由于没有指定 `-Token`，函数使用当前有效令牌。该令牌属于 *Everyone*，因此能够匹配 DACL 中的读取允许 ACE，检查结果为 `STATUS_SUCCESS`。
 
-随后将请求改为 `WriteOwner`❹。安全描述符的所有者是 `SYSTEM`，当前筛选令牌既不匹配该所有者身份，DACL 也没有授予 `WRITE_OWNER`，因此检查返回 `STATUS_ACCESS_DENIED`，授予掩码为 0❺。
+随后将请求改为 `WriteOwner`❹。安全描述符的所有者是 `SYSTEM`，当前筛选令牌既不匹配该 Owner SID，DACL 中也没有授予 `WRITE_OWNER` 的 ACE。因此，令牌无法通过所有者规则或 DACL 获得该权限，检查返回 `STATUS_ACCESS_DENIED`，授予掩码为 0❺。
 
-为了观察特权检查的影响，示例获取当前筛选令牌关联的链接令牌❻。UAC 拆分令牌机制会为管理员账户提供关联的完整令牌；普通标准用户通常没有可用的链接令牌。随后，在链接令牌上启用 `SeTakeOwnershipPrivilege`❼，再次请求 `WriteOwner`。该特权在访问检查的特权处理阶段满足 `WRITE_OWNER` 请求，因此结果变为 `STATUS_SUCCESS`，授予掩码包含 `WriteOwner`❽。`Privileges` 列同时记录了参与本次访问检查的特权。
+为了观察特权的作用，示例取得当前筛选令牌关联的链接令牌❻。UAC 拆分令牌机制会为管理员账户提供关联的完整令牌；普通标准用户通常没有可用的链接令牌。随后，在链接令牌上启用 `SeTakeOwnershipPrivilege`❼，再次请求 `WriteOwner`。访问检查的特权处理阶段识别到该特权已启用，便可用它满足 `WRITE_OWNER` 请求。因此，这次检查返回 `STATUS_SUCCESS`，授予掩码包含 `WriteOwner`❽。`Privileges` 列记录了本次检查实际使用的特权。
 
 获得 `WRITE_OWNER` 后，调用者便具备修改对象所有者字段的访问权。实际更新可通过 `SetSecurityInfo` 或 `SetNamedSecurityInfo` 完成，并在 `SECURITY_INFORMATION` 参数中指定 `OWNER_SECURITY_INFORMATION`。所有者 SID 的赋值还受令牌权限约束：未启用 `SeRestorePrivilege` 时，调用者可以指定自己的用户 SID，或令牌中带有 `SE_GROUP_OWNER` 属性的组 SID；启用 `SeRestorePrivilege` 后，则可以指定任意有效的用户或组 SID。`WRITE_OWNER` 控制所有者字段的修改；修改 DACL 需要 `WRITE_DAC`，写入文件数据则需要相应的数据访问权限。
 
