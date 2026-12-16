@@ -60,7 +60,7 @@
 - [x] `delivery` — 已核对 osTicket、Mattermost、Postfix、SSH maildeliverer、MariaDB bcrypt 与 su Root 链。Nginx 的 delivery 主站是 default_server，故公开首页直接 IP:80 可访问；HelpDesk/Team Workspace 主机名由页面链接发现。三道 Challenge 现只给 IP 初始入口，后续域名不预先泄露。审查分支 Run #49726105566 全绿：无 Host 头 IP 首页、完整玩家 Web→User→Root 链、桌面 Chromium 和重启持久化均通过。
 - [~] `devvortex` — Web-only Joomla 4.2.6 / CVE-2023-23752 路径与实现及网络 E2E 相符；已将初始入口改为 IP:80，隐藏 Joomla vhost 由 Contact 信息和 HTTP Host 枚举发现，待分支 CI 复验。
 - [x] `django-debug-xss` — 已对照 Vulhub 的 CVE-2017-12794 原始复现、Django 1.11.5 官方安全公告及当前 Django/PostgreSQL/Pyppeteer 实现复核。入口 `http://<靶机IP>:8000/` 与 Docker EXPOSE、Fastify/Django 监听和健康检查一致；无 hosts、SSH 或 Linux Root 阶段。真实利用链从正常注册开始，重复用户名触发 PostgreSQL unique constraint，Django 1.11.4 的原生 DEBUG technical 500 页面未转义异常信息，提交到 Editorial 后由目标内真实 Chromium 的已认证编辑会话访问，XSS 读取受保护 Flag endpoint 并回调外部 attacker。唯一 Flag 与 `0.1.0` Manifest / seed 精确一致。原 Challenge Hint 已细化为首次注册与重复提交同一用户名的响应比较，并引导检查异常 HTML 与编辑部链接处理。审查期间修复 Flag 种子暴露：镜像只复制 `flags/user.txt`，不再把 release Manifest 放进镜像；烘焙种子 root-only，运行时 Flag 为 lab:lab 0600，`start.sh` 验证 reviewbot 无权直接读取。Run #49410132702（workflow run #38）在这些权限修复后全绿，真实独立 attacker + 单目标 E2E 取回精确 Flag；目标镜像 180,487,010 bytes，运行内存约 155.7 MiB / 512 MiB，71 PIDs。README 已澄清当前 CI 只执行易受攻击的 1.11.4，虽保留 `TEST_MODE=patched` 测试分支，但本轮未执行 1.11.5 negative control。上游模型 username 长度 32 被本地改为 512 以承载完整 JS 链，README 已公开说明；漏洞 sink 仍是原生 Django 1.11.4 technical 500，不是自制 XSS endpoint。
-- [x] `dog` — Web/User/Root 独立题面与 IP:80 入口已完成；当前分支 Run #49242010941 连续非 root 玩家链从公开 Git → Backdrop 原生模块安装/Web Flag → SSH User → sudo Bee Root 全部通过。
+- [~] `dog` — Web/User/Root 独立题面与 IP:80 入口已完成；当前分支 Run #49242010941 连续非 root 玩家链从公开 Git → Backdrop 原生模块安装/Web Flag → SSH User → sudo Bee Root 全部通过。
 - [~] `down` — 已补五份 Challenge 的 HTTP IP:80 入口，并将 Credential Recovery/Privilege Audit 改为从全新实例独立开始；真实 curl file://、netcat 参数注入、PSWM、SSH、sudo 完整 E2E 已存在，待当前分支 CI 复验。
 - [x] `editorial` — 已对照 0xdf、Jacob Krell 公开 Writeup 与真实 Flask SSRF、loopback metadata API、SSH dev、Git 历史凭据、SSH prod、sudo GitPython 3.1.29/CVE-2022-24439。综合题从 HTTP IP:80 开始，不需要 hosts；封面预览是公开业务功能中的真实服务端请求。两枚 Flag 分别对应 dev User 与 root Root，Quiz Hint 指向内网 API/历史提交/生产部署操作，和实际利用路径一致。当前分支双实例完整玩家 E2E #49276260695 通过：两台独立干净容器均从公开封面预览开始，完成 loopback API、SSH dev、历史凭据、prod sudo GitPython UID 0，并分别取回精确 User/Root Flag。
 - [x] `environment` — 已对照 Axura、wither2rebirth、Foobarto 等公开 HTB Environment Writeup，以及 Laravel 环境参数处理、UniSharp Filemanager 上传实现、GPG 与 sudo/BASH_ENV 实际路径核验。两份 Challenge 均从 HTTP IP:80 独立起步：Web-only 只交 Web Flag；综合题从全新实例完成 Web/User/Root 三阶段。入口与 Nginx/Apache、Laravel 实际监听一致，无需 hosts。三枚 Flag 与 Release Manifest、运行时文件位置和权限一致。历史真实单目标 + 非 root attacker E2E Run #46687775032 全绿，精确取得 Web、User、Root 三枚 Flag；与证据提交 `a4046368897d81e883b53fac9f754282f71f4c29` 比较至审查基线，`labs/environment/**` 与两份 Challenge 文件均未变化。当前审查修订了 Web/User/Root 三个 Hint，使其分别指向环境参数与上传校验、GPG 密钥环/加密凭据、sudo 环境变量保留；并修正 `source-lock.json` 中错误声称“不要添加 full-chain CI”的陈旧约束。E2E target 镜像约 203 MiB，运行内存约 65.46 MiB / 768 MiB，66 PIDs。README 已明确本地重建的调整：Laravel/UniSharp patch 精确版本未完全证实，User Flag 权限改为 hish-only 以保持独立阶段，GPG 凭据按 release 固定；未把这些调整冒充原始镜像逐字节复刻。
@@ -75,7 +75,7 @@
 - [~] `guardian` — 已对照 HTB Guardian 的公开分析与 IppSec walkthrough 核对。PR #261 已合并 main（`f0f0a05527bb8912e0d44674e7f2f4d999e0a984`），七枚 Flag 的独立非 root 连续玩家 E2E #48360842517 全绿；主分支 GHCR 发布 #48366101860 成功，digest `sha256:527e7c91a6efa7bffa0e983959e054136ad9393a3aa169f9226b0bd6a6569010`。Challenge 原先一次性给出三个虚拟主机，泄露后续发现步骤；已修正为只给 `guardian.trytopwn.test`，由公开 landing page 的 Student Portal 链接发现 portal，再由私聊 Gitea 线索与 HTTP Host 枚举发现 Gitea。独立玩家 E2E 已改为动态发现两个内部主机名，writeup mother 与生成稿同步，工作流新增静态契约；第七 Flag 文案改为“目标容器 Root”。**剩余缺口：** E2E 仍硬编码 admin/Jamil 的 chat user ID（1/2），尚未从学生通讯录链接中动态提取；审查分支完整 E2E 也尚未重新通过。主分支历史通过不能替代这些新增断言，故暂列部分完成。
 - [x] `hacknet` — 已对照 0xdf 原始 Walkthrough 与 Lab 实现核对。PR #219 已合并 main；五阶段独立 Kali AttackBox 玩家路径 #49444196065 全绿，build/正常业务/桌面 Chromium/重启 Smoke #49444174164 全绿；主分支 GHCR 发布 #47427662482 成功，digest `sha256:737f60284ab87edb5b9ee47e2b1988532ee2be51f837b9ab6191d7036f68805d`。确认三道独立 Challenge：Web-only `Community Portal`（Web Flag）、`HackNet Social`（Web+User）、`From Mikey to Root`（Web/User/Sandy/Backup/Root 五 Flag，独立起步）。发现并修复 release generator 漏检 Web-only Challenge 的问题，现同步检查三个 Challenge 的答案；player-path workflow 新增 generator 检查并覆盖审查分支。修正 Root Hint，改为提示比较加密 SQL 快照中的历史消息，而不是误导到服务配置。machine-research、web-curriculum、README 的 E2E 与 GHCR 证据已同步。
 - [~] `health` — 已对照 0xdf 与 7Rocky 公开分析核对。三道独立 Challenge：Web-only HTTP Monitoring、Web+User SSH Access、完整 Web/User/Root Root Access。回溯发现三道题都要求 `health.test` hosts 映射，但 Docker 只有一个 Apache `*:80` 虚拟主机（`ServerName localhost`），没有 Host ACL/重定向；现有完整 E2E 的 `HEALTH_BASE_URL=http://127.0.0.1:18000` 也直接使用 IP，证明该映射多余。已将三道题统一改为 `http://<靶机 IP>:80/`，明确无需 hosts。历史完整 E2E #47684062468 及审查分支 #49445254807/#49445564684 提供真实 Gogs SQLi、PBKDF2、SSH、Root scheduler 玩家链证据。工程依赖可复现性仍单独保留待处理，不与入口修订混为一谈。
-- [x] `horizontall` — 已对照 0xfd、HHousen、IppSec 公开路径与 Strapi 3.0.0-beta.17.4、Laravel Ignition 2.5.1 真实实现。Stage One 从 HTTP IP:80 发现 API Host、Strapi reset flaw、plugin-install RCE、SSH User；Stage Two 从全新实例重走完整前置链，经 SSH 隧道访问 loopback Laravel，再完成 CVE-2021-3129 Root。发现 PHAR 转换失败来自 Ignition 异常日志把长 `viewFile` 参数截断到前 15 字符，破坏 QP 序列；已按公开复现方式在 PHAR payload 前加 16 个 ASCII `A`，转换失败保留日志。当前分支 CI #49276017685 通过，明确输出 `HORIZONTALL_CONTINUOUS_PLAYER_FULL_CHAIN=PASS`，验证真实 UID 0 与 Root Flag。
+- [~] `horizontall` — 已对照 0xfd、HHousen、IppSec 公开路径与 Strapi 3.0.0-beta.17.4、Laravel Ignition 2.5.1 真实实现。Stage One 从 HTTP IP:80 发现 API Host、Strapi reset flaw、plugin-install RCE、SSH User；Stage Two 从全新实例重走完整前置链，经 SSH 隧道访问 loopback Laravel，再完成 CVE-2021-3129 Root。发现 PHAR 转换失败来自 Ignition 异常日志把长 `viewFile` 参数截断到前 15 字符，破坏 QP 序列；已按公开复现方式在 PHAR payload 前加 16 个 ASCII `A`，转换失败保留日志。当前分支 CI #49276017685 通过，明确输出 `HORIZONTALL_CONTINUOUS_PLAYER_FULL_CHAIN=PASS`，验证真实 UID 0 与 Root Flag。
 - [x] `htb-headless` — 已对照 0xdf、01xJB、Ilias1988 公开路径核对存储型 XSS→Chromium 管理员会话→dashboard 日期命令注入→`dvir`→sudo `/usr/bin/syscheck` 相对路径劫持→Root。三道 Challenge（集成题、Report Review、Syscheck）均独立起步，Question/Hint/Flag 映射由生成器校验，且生成器只更新 `kind: flag` 答案。修复 workflow 尾部重复内容、恢复被截断的 `generate_headless_release.py`，并补齐 Manifest Flag 输出到独立玩家容器的 `GITHUB_OUTPUT`。审查分支 Headless full-chain Run #457（`49675268563`）全绿：版本 Flag 幂等、镜像构建、真实 User-Agent 存储型 XSS→持久 Chromium 管理员会话→Dashboard 命令注入并精确取得 User Flag→sudo Syscheck 相对路径执行 UID 0 并精确取得 Root Flag。运行资源 277.6 MiB、120 PIDs（768 MiB 限额）。
 - [x] `imagery` — 已对照 0xdf 原始公开分析 https://0xdf.gitlab.io/2026/01/24/htb-imagery.html、HTB 机器页及 `labs/imagery/source-lock.json` 核对重构边界。单容器 Debian/Python 3.12.7，Flask 监听 0.0.0.0:8000，SSH 22（关闭密码认证），无 Host ACL/无需 hosts；健康检查同时验证 HTTP、Chromium reviewer ready 与 sshd。真实组件包括管理员 Chromium、Flask session、路径穿越文件下载、ImageMagick `convert` shell 参数、pyAesCrypt 备份、`su`、sudo Charcol 与 root cron。三枚 Flag：管理员审阅记录 Web、`/home/mark/user.txt` User、`/root/root.txt` Root；Manifest、seed 与 Challenge 答案由 CI 精确比对。当前分支 #621（Run 49455887681，commit `960d6e7f2ab36d4ecfef2abf849d66ec4a8125ff`）完整通过：桌面 Chromium 正常业务、管理员真实浏览器审阅、独立非 root 玩家从注册/报告开始完成 XSS→管理员会话→日志路径穿越→应用源码/数据库→ImageMagick 命令注入→备份解密/密码恢复→`su mark`→Charcol 密码重置→root cron→SUID Bash，逐一取得并匹配三枚 Flag；容器重启健康通过。镜像 341,752,980 bytes，运行约 243.1 MiB/1.367 GiB、136 PIDs。公开应用与 Charcol 原始源码不可得，功能重构而非字节级复刻，已在 source-lock/README 明示。Challenge Hint 本轮新增后由 #623 复验中。
 - [~] `inject` — 已对照 0xdf 原始 Writeup https://0xdf.gitlab.io/2023/07/08/htb-inject.html、HTB 官方机器页及 Spring CVE-2022-22963 公告核对：单容器 Alpine/Java 11，Spring Boot 2.6.5，`spring-cloud-function-web` 精确锁定 3.2.2（官方受影响版本，3.2.3 修复）；HTTP 8080，单站点无需 hosts。真实上传文件与 Spring `UrlResource` 路径拼接提供目录枚举/LFI；真实 `/functionRouter` 使用 `spring.cloud.function.routing-expression` 触发 SpEL RCE。Web-only 设计正确，不包含原机后续 SSH `phil` / Ansible Root 链。临时玩家 E2E `labs/inject/tests/acceptance.py` 从正常图片上传开始，验证上传预览/图库搜索、目录列表、`/etc/passwd`、真实 pom.xml 版本、LFI 无法直接读取 Flag、通过真实 CVE 执行 OS 命令并从 FlagVault 回调取得精确 Manifest Flag；README 记录历史完整 E2E #46286769401。Challenge 已补 IP:8080 入口、分类/标签和按文件查看→构建配置→官方公告→路由功能逐层引导的 Hint；生成器同步随机 80-bit Flag 与 Manifest/seed/答案，正式 release 使用显式版本 workflow。**本轮尚未完成审查分支 E2E 复验**：当前分支 workflow 增加 push 触发后，GitHub 未为本分支提交生成对应 Inject run；默认分支版本仍仅配置 pull_request。历史 #46286769401 不能冒充本轮 HEAD 验收，故暂列部分完成。
@@ -103,10 +103,10 @@
 - [x] `soccer` — 已核对真实 Tiny File Manager 2.4.3→Nginx 双 VHost/PHP-FPM→Node.js WebSocket 票务服务→MariaDB 10.5.15 完整 Web 链。题面使用 `http://<靶机 IP>:8080/` 直接入口、无需 hosts，并提供不泄露利用细节的 Hint。审查分支 Soccer E2E Run #56（`49673779107`）全绿：Manifest/Flag seeds/Quiz、原生文件管理器上传、Nginx vhost 配置发现、正常票务业务、WebSocket 会话、布尔 SQLi 与精确 Web Flag。`app/package-lock.json` 已提交（lockfile v3，37 KB），Node 20 `npm ci` 校验通过，Dockerfile 使用 `npm ci --omit=dev`。桌面 Chromium Review Run #14（`49673779215`）全绿，117 项正常业务检查通过并上传截图/报告。
 - [x] `soulmate` — 已核对真实 CrushFTP 10.8.0 build 4、OpenSSH、Erlang/OTP 27.3.2 与 Nginx vhost。社区主站是 default_server，可直接 IP:80 访问；FTP 文件门户是后续独立 Host，应通过枚举发现。六道 Challenge 不再预先列出社区/FTP 域名；内容校验要求只给 IP 初始入口，CI 加入无 Host 头 smoke。审查分支 Run #49725688108 全绿：五道专项 Challenge 在五个全新目标容器独立完成，含 Admin/Web/Credential/User/Root Flag、CrushFTP 两条 Erlang Root 路径及持久化检查。
 - [~] `strutted` — 已修正累计考查：Web 专项 Web；User 专项 Web+User；Root 专项 Web+User+Root。只有 Web 专项提供 IP:80，User/Root 不再给 HTTP 入口。`generate_strutted_release.py` 已改为累计映射；静态 Flag/Quiz 校验工作流负责核对，Docker 未改、不重跑 E2E。历史 Run #177 是完整链，不等同于三个独立阶段分别验收。
-- [x] `titanic` — 已对照 HTB 官方机器说明、01xJB https://01xjb.github.io/writeups/hackthebox/linux/easy/titanic/、Zer0F8th https://revshell.tech/posts/htb-titanic/ 等公开路径核对：HTTP/80 Flask booking→隐藏 `dev.titanic.trytopwn.test` Gitea→booking `ticket` 参数路径穿越→Gitea SQLite PBKDF2→SSH developer→ImageMagick 7.1.1-35 官方 AppImage/CVE-2024-41817。确认 Apache 默认 VHost 直接接受靶机 IP，公开 booking 站不需要 hosts；只有开发 Gitea VHost 需要发现映射。修正文案：四道 Challenge 全部从公开 IP:80 独立起步，LastDeparture 不再暗示已有 developer 会话；DeveloperAccount 英文 Summary 已中文化；四道 Challenge 的每枚 Flag Quiz 均补充高层 Hint，覆盖归档下载边界、隐藏 Gitea/私有仓库、PBKDF2 凭据验证和 ImageMagick root cron 搜索路径。补齐 Gitea/SQLite 与 ImageMagick/CVE/Shared Library Hijacking 标签；release validator 现在要求每个 Flag Quiz 都有非空 Hint，workflow push 触发包含 audit 分支和 titanic-engineering 文件。历史审查分支 Titanic Full Player and Health Acceptance Run #183（`49713888371`）完整连续链全绿，但未分别在四个全新目标实例中验证每道 Challenge 的独立起步；本轮补充按 booking/engineering/web/linux 四个阶段分别重建靶机；Run #49716365691（`d21a1835a3368f47200bb317eefb4116c812a494`）全部通过，四道 Challenge 均从全新目标独立起步，包含 Root 与重启验收。此前完整连续链验收：Manifest/四道 Challenge/Hint 映射、单容器与权限隔离、真实 Archive 路径穿越、SQLite PBKDF2 凭据恢复、私有 Gitea API、SSH User Flag、独立玩家上传 `libxcb.so.1`、root cron/AppImage 加载、UID 0 精确 Root Flag，以及容器重启后 Archive/Gitea/User 持久化。桌面 Chromium Review Run #15（`49180236394`）12 项通过；Titanic 前端实现未变，可复用该浏览器证据。镜像 456,690,109 bytes，运行 132.1 MiB RSS、75 PIDs。
+- [~] `titanic` — 已对照 HTB 官方机器说明、01xJB https://01xjb.github.io/writeups/hackthebox/linux/easy/titanic/、Zer0F8th https://revshell.tech/posts/htb-titanic/ 等公开路径核对：HTTP/80 Flask booking→隐藏 `dev.titanic.trytopwn.test` Gitea→booking `ticket` 参数路径穿越→Gitea SQLite PBKDF2→SSH developer→ImageMagick 7.1.1-35 官方 AppImage/CVE-2024-41817。确认 Apache 默认 VHost 直接接受靶机 IP，公开 booking 站不需要 hosts；只有开发 Gitea VHost 需要发现映射。修正文案：四道 Challenge 全部从公开 IP:80 独立起步，LastDeparture 不再暗示已有 developer 会话；DeveloperAccount 英文 Summary 已中文化；四道 Challenge 的每枚 Flag Quiz 均补充高层 Hint，覆盖归档下载边界、隐藏 Gitea/私有仓库、PBKDF2 凭据验证和 ImageMagick root cron 搜索路径。补齐 Gitea/SQLite 与 ImageMagick/CVE/Shared Library Hijacking 标签；release validator 现在要求每个 Flag Quiz 都有非空 Hint，workflow push 触发包含 audit 分支和 titanic-engineering 文件。历史审查分支 Titanic Full Player and Health Acceptance Run #183（`49713888371`）完整连续链全绿，但未分别在四个全新目标实例中验证每道 Challenge 的独立起步；本轮补充按 booking/engineering/web/linux 四个阶段分别重建靶机；Run #49716365691（`d21a1835a3368f47200bb317eefb4116c812a494`）全部通过，四道 Challenge 均从全新目标独立起步，包含 Root 与重启验收。此前完整连续链验收：Manifest/四道 Challenge/Hint 映射、单容器与权限隔离、真实 Archive 路径穿越、SQLite PBKDF2 凭据恢复、私有 Gitea API、SSH User Flag、独立玩家上传 `libxcb.so.1`、root cron/AppImage 加载、UID 0 精确 Root Flag，以及容器重启后 Archive/Gitea/User 持久化。桌面 Chromium Review Run #15（`49180236394`）12 项通过；Titanic 前端实现未变，可复用该浏览器证据。镜像 456,690,109 bytes，运行 132.1 MiB RSS、75 PIDs。
 - [~] `trick` — 已核对 HTB Trick 与 Alpine 3.22/BIND/Nginx/PHP-FPM/MariaDB/OpenSSH/Fail2ban 实现。回溯发现 Nginx 默认 `*:80` vhost 与 `trick.test` vhost 使用同一公开站点，因此初始访问不需要映射 `trick.test`；DNS 查询可直接对靶机 IP 发起。已将四道 Challenge 初始入口统一改为 IP:80，后续只在发现 Payroll/Marketing 主机名后按需映射；玩家 E2E 初始 HTTP 请求也改为不依赖 `trick.test`，仍通过 AXFR 发现 Payroll、通过 SQLi/FILE 发现 Marketing。Run #49722375311 是上一版入口的全绿证据，不能替代本轮 direct-IP 复验；当前新 CI 等待执行。
-- [x] `underpass` — 已逐份复核综合题、SNMP 专项和 Mosh Root 专项：入口与真实服务一致，User/Root Flag 对应正确；Hint 指向 UDP 系统描述/管理页面关联，以及 sudo 授权的 Mosh 服务端与 UDP 终端行为。新增连续玩家 E2E #49274115857 从目标 IP 的 UDP SNMP system walk 开始，使用真实 daloRADIUS CSRF 登录，读取 `svcMosh` 真实 MD5-Password，离线字典恢复凭据，再通过真实 OpenSSH 读取 User Flag，并经 sudo Mosh UDP PTY 以 UID 0 读取 Root Flag；两枚 Flag 均与不可变 Manifest 精确匹配。原有独立 User/Root stage tests 仍各自通过，正常 daloRADIUS 管理 CRUD 与服务边界检查也通过。
-- [x] `union` — 已核对 Alpine/PHP-FPM/Nginx/MariaDB/OpenSSH/iptables 实现与 HTB 原始路径；确认真实 UNION SQLi、MariaDB FILE、资格 Token 开放 SSH、X-Forwarded-For 命令注入及 www-data NOPASSWD sudo。修正 User/Root Challenge 的前置依赖文案，明确从公开 HTTP/80 初始状态独立起步；改造攻击客户端支持 qualifier/user/root 三种停止点，并把 E2E 改为三个全新目标实例分别验收。审查分支 Run #49718978886 全绿：Manifest/答案映射、桌面 Chromium、三道 Challenge 各自从全新靶机完成真实玩家链。
+- [~] `underpass` — 已逐份复核综合题、SNMP 专项和 Mosh Root 专项：入口与真实服务一致，User/Root Flag 对应正确；Hint 指向 UDP 系统描述/管理页面关联，以及 sudo 授权的 Mosh 服务端与 UDP 终端行为。新增连续玩家 E2E #49274115857 从目标 IP 的 UDP SNMP system walk 开始，使用真实 daloRADIUS CSRF 登录，读取 `svcMosh` 真实 MD5-Password，离线字典恢复凭据，再通过真实 OpenSSH 读取 User Flag，并经 sudo Mosh UDP PTY 以 UID 0 读取 Root Flag；两枚 Flag 均与不可变 Manifest 精确匹配。原有独立 User/Root stage tests 仍各自通过，正常 daloRADIUS 管理 CRUD 与服务边界检查也通过。
+- [~] `union` — 已核对 Alpine/PHP-FPM/Nginx/MariaDB/OpenSSH/iptables 实现与 HTB 原始路径；确认真实 UNION SQLi、MariaDB FILE、资格 Token 开放 SSH、X-Forwarded-For 命令注入及 www-data NOPASSWD sudo。修正 User/Root Challenge 的前置依赖文案，明确从公开 HTTP/80 初始状态独立起步；改造攻击客户端支持 qualifier/user/root 三种停止点，并把 E2E 改为三个全新目标实例分别验收。审查分支 Run #49718978886 全绿：Manifest/答案映射、桌面 Chromium、三道 Challenge 各自从全新靶机完成真实玩家链。
 - [x] `usage` — 已核对 Laravel 10.18.0/PHP 8.1/MySQL 8.0.46/Laravel-admin 1.8.19、真实密码恢复 SQLi、头像上传、SSH、Monit 与 p7zip 16.02 路径，并对照 pencer/0xdf 等公开 Usage Writeup。修正 Admin Avatar Upload 与 7za Listfile 的前置依赖文案，四道 Challenge 均从公开 HTTP/80 初始状态独立起步；补齐四道题每枚 Flag 的 Hint。新增 blind/avatar/integrated/listfile 四阶段玩家测试和独立目标重建；Run #49718840094 全绿，四个全新目标实例分别完成真实 SQLi、头像上传、User Flag、SSH/Monit 凭据转移及 7za Root Flag。另修复 Composer 2.10 对固定 Laravel 10.18.0 的九个新增 Packagist advisory 拦截：仅加入明确版本范围的构建例外，保留 advisory blocking，并在 README 明确该历史脆弱框架仅可隔离部署；Challenge 内容校验 Run #49718635228 通过。
 - [x] `validation` — 已核对真实 Alpine/Apache/PHP-FPM/MariaDB/SSH 组件、二阶 SQL 注入（注册时参数化 INSERT，后续账户页 SELECT 拼接）、MariaDB FILE/INTO OUTFILE、PHP-FPM apache foothold 与原生 su 凭据复用路径，并对照 pencer/0xdf/fahmifj 公开 Writeup。修正 Challenge 中将 Root 写作系统管理员的措辞，补充 HTTP/80 与 SSH/22 入口，强化二阶 SQLi 和原生身份验证 Hint。审查分支 Run #49719176270 全绿：Flag Manifest、浏览器正常业务流程、完整二阶 SQLi→MariaDB FILE→PHP 执行→User Flag→原生 su UID 0→Root Flag 均通过。
 - [x] `variatype` — 已对照 HTB VariaType 公开利用路径与 FontTools/FontForge/setuptools 受影响版本。Web Challenge 入口说明已纠正：只映射公开 variatype.test，客户门户从公开站点发现，不预先映射。Root 用词与 Hint 保持一致。审查分支 Run #49722363025 全绿：真实玩家 User→Root、计划任务持久性、桌面 Chromium、Web Challenge 身份问答与 Flag 一致性均通过。
@@ -153,15 +153,15 @@
 ### authentication
 - [ ] `challenges/authentication/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### base
-- [x] `challenges/base/Base.md` — 综合题从目标主机开始侦察，不再提供 HTTP URL；保留 User Flag 与 Root Flag 两个真实阶段，Web-only Base Web 复用同一 User Flag。Quiz 保留 PHP 7.2、上传、凭据复用、sudo find 等真实节点；Flag 生成器与标题已对齐。
+- [~] `challenges/base/Base.md` — 综合题从目标主机开始侦察，不再提供 HTTP URL；保留 User Flag 与 Root Flag 两个真实阶段，Web-only Base Web 复用同一 User Flag。Quiz 保留 PHP 7.2、上传、凭据复用、sudo find 等真实节点；Flag 生成器与标题已对齐。
 ### base-web
-- [x] `challenges/base-web/Base Web.md` — Web 专项保留 IP:80 入口，止于 www-data 可读取的共享 User Flag；Quiz 标题已明确 Web 服务账户 Flag。
+- [~] `challenges/base-web/Base Web.md` — Web 专项保留 IP:80 入口，止于 www-data 可读取的共享 User Flag；Quiz 标题已明确 Web 服务账户 Flag。
 ### bashed
-- [x] `challenges/bashed/Bashed.md` — 综合题不再给 HTTP URL 或在正文枚举阶段；Quiz 累计 User/Root 两枚 Flag。
+- [~] `challenges/bashed/Bashed.md` — 综合题不再给 HTTP URL 或在正文枚举阶段；Quiz 累计 User/Root 两枚 Flag。
 ### bashed-phpbash-webshell
-- [x] `challenges/bashed-phpbash-webshell/phpbash-webshell.md` — Web-only 题保留 IP:80 入口，止于 Web Shell 服务账户可读取的 User Flag；Flag 标题已明确服务账户目标。
+- [~] `challenges/bashed-phpbash-webshell/phpbash-webshell.md` — Web-only 题保留 IP:80 入口，止于 Web Shell 服务账户可读取的 User Flag；Flag 标题已明确服务账户目标。
 ### bashed-root-cron
-- [x] `challenges/bashed-root-cron/root-cron.md` — Root 阶段从目标初始状态开始侦察，不给 HTTP URL；Quiz 已累计 arrexel User Flag 与 Root Flag，`generate_bashed_release.py` 已同步两枚答案。
+- [~] `challenges/bashed-root-cron/root-cron.md` — Root 阶段从目标初始状态开始侦察，不给 HTTP URL；Quiz 已累计 arrexel User Flag 与 Root Flag，`generate_bashed_release.py` 已同步两枚答案。
 ### bike
 - [x] `challenges/bike/Bike.md` — 正文采用偶然发现网站的轻松口吻，与 Base/Bashed 的委托和交接叙事区分；不重复 Root 目标，交由 Flag Quiz 表达。保留 Web Security / SSTI，Hint 仅提供观察方向，IP:80 入口正确。仅修改文案，不改 Docker、不重跑 E2E。
 ### boardlight
@@ -247,12 +247,12 @@
 ### devvortex
 - [ ] `challenges/devvortex/Devvortex.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### dog
-- [x] `challenges/dog/Dog.md` — 保留为三 Flag 综合题，从目标地址独立起步，答案仍与 Manifest 一致。
+- [~] `challenges/dog/Dog.md` — 保留为三 Flag 综合题，从目标地址独立起步，答案仍与 Manifest 一致。
 ### dog-blog-access
-- [x] `challenges/dog-blog-access/blog-access.md` — Web-only；入口明确为 HTTP IP:80，Hint 指向真实公开 Git 部署资料。
-- [x] `challenges/dog-user/User Access.md` — 新增 User-only；从 HTTP IP:80 独立起步，经公开 Git 历史恢复凭据后 SSH 取得 User Flag。
+- [~] `challenges/dog-blog-access/blog-access.md` — Web-only；入口明确为 HTTP IP:80，Hint 指向真实公开 Git 部署资料。
+- [~] `challenges/dog-user/User Access.md` — 新增 User-only；从 HTTP IP:80 独立起步，经公开 Git 历史恢复凭据后 SSH 取得 User Flag。
 ### dog-site-maintenance
-- [x] `challenges/dog-site-maintenance/site-maintenance.md` — Root-only；已移除“已取得普通用户”前置依赖，从 HTTP IP:80 独立起步。
+- [~] `challenges/dog-site-maintenance/site-maintenance.md` — Root-only；已移除“已取得普通用户”前置依赖，从 HTTP IP:80 独立起步。
 ### down
 - [ ] `challenges/down/Down.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### down-source-review
@@ -338,9 +338,9 @@
 ### health-web
 - [x] `challenges/health-web/HTTP Monitoring.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 — 已复核 Apache 单一 vhost 与历史完整玩家 E2E 直接使用 127.0.0.1，无需 hosts；题面已改为 IP:80。
 ### horizontall-stage-one
-- [x] `challenges/horizontall-stage-one/Horizontall.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/horizontall-stage-one/Horizontall.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### horizontall-stage-two
-- [x] `challenges/horizontall-stage-two/Follow-up Assessment.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/horizontall-stage-two/Follow-up Assessment.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### htb-headless-report-review
 - [ ] `challenges/htb-headless-report-review/Report Review.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### htb-headless-syscheck
@@ -507,27 +507,27 @@
 ### titanic-engineering
 - [x] `challenges/titanic-engineering/PrivateLedger.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### titanic-linux
-- [x] `challenges/titanic-linux/LastDeparture.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/titanic-linux/LastDeparture.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### titanic-web
-- [x] `challenges/titanic-web/DeveloperAccount.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/titanic-web/DeveloperAccount.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### trick-file-disclosure
-- [x] `challenges/trick-file-disclosure/File Disclosure.md` — 明确目标止于 Payroll，不要求访问 Marketing；Flag 位于 Nginx audit 文件，MariaDB FILE 路径与真实实现一致；四阶段独立 E2E 通过。
+- [~] `challenges/trick-file-disclosure/File Disclosure.md` — 明确目标止于 Payroll，不要求访问 Marketing；Flag 位于 Nginx audit 文件，MariaDB FILE 路径与真实实现一致；四阶段独立 E2E 通过。
 ### trick-marketing-access
-- [x] `challenges/trick-marketing-access/Marketing Access.md` — 修正不必要的 `trick.test` hosts 映射；从 IP:80 和 DNS PTR/AXFR 发现 Payroll，再经 SQLi/FILE 读取 Nginx 配置发现 Marketing；LFI 与 michael SSH Key 路径经 E2E 验证。
+- [~] `challenges/trick-marketing-access/Marketing Access.md` — 修正不必要的 `trick.test` hosts 映射；从 IP:80 和 DNS PTR/AXFR 发现 Payroll，再经 SQLi/FILE 读取 Nginx 配置发现 Marketing；LFI 与 michael SSH Key 路径经 E2E 验证。
 ### trick-payroll-records
-- [x] `challenges/trick-payroll-records/Payroll Records.md` — IP:80 初始入口正确；AXFR 只公开 Payroll；登录 SQLi 与数据库 Flag 位置对应真实 MariaDB 表；独立 E2E 通过。
+- [~] `challenges/trick-payroll-records/Payroll Records.md` — IP:80 初始入口正确；AXFR 只公开 Payroll；登录 SQLi 与数据库 Flag 位置对应真实 MariaDB 表；独立 E2E 通过。
 ### trick-service-recovery
-- [x] `challenges/trick-service-recovery/Service Recovery.md` — 从初始入口独立覆盖 Payroll/Marketing 到 michael，再通过 sudo Fail2ban 重启、可写 action.d 和 sshd ban 触发 Root；真实 Root Flag E2E 通过。
+- [~] `challenges/trick-service-recovery/Service Recovery.md` — 从初始入口独立覆盖 Payroll/Marketing 到 michael，再通过 sudo Fail2ban 重启、可写 action.d 和 sshd ban 触发 Root；真实 Root Flag E2E 通过。
 ### underpass
 - [x] `challenges/underpass/Underpass.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### underpass-mosh
-- [x] `challenges/underpass-mosh/mosh.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/underpass-mosh/mosh.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### underpass-snmp
 - [x] `challenges/underpass-snmp/snmp.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### union
-- [x] `challenges/union/http-header-firewall.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/union/http-header-firewall.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### union-ssh-credential-reuse
-- [x] `challenges/union-ssh-credential-reuse/ssh-credential-reuse.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/union-ssh-credential-reuse/ssh-credential-reuse.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### usage
 - [x] `challenges/usage/Usage.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### usage-7za-listfile
