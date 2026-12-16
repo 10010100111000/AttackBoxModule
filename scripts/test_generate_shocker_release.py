@@ -21,6 +21,11 @@ class ReleaseTests(unittest.TestCase):
         expected = HEADER + QUESTION + FLAG.replace("TTP{aaaaaaaaaaaaaaaa}", OTHER) + QUESTION + FLAG
         self.assertEqual(release.replace_flag_answers(source, [OTHER, "TTP{aaaaaaaaaaaaaaaa}"]), expected)
 
+    def test_progressive_challenge_flag_mappings(self):
+        self.assertEqual(release.CHALLENGES["integrated"][1], ["user", "root"])
+        self.assertEqual(release.CHALLENGES["shellshock"][1], ["user"])
+        self.assertEqual(release.CHALLENGES["sudo"][1], ["user", "root"])
+
     def test_code_example_not_treated_as_quiz(self):
         example = "~~~~text\n" + FLAG + "~~~~\n"
         source = HEADER + example + FLAG
