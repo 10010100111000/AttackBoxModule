@@ -18,7 +18,7 @@ lab: era
 - 提交文件传输服务部署资料中的完整 FTP Flag。
 - 提交文件平台管理员业务区域中的完整 Identity Flag。
 - 提交主机普通系统用户持有的完整 User Flag。
-- 提交主机系统管理员持有的完整 Root Flag。
+- 提交root 用户持有的完整 Root Flag。
 
 每个提交框对应独立的业务区域或账户身份，请按实际取得的标记归属提交。
 
@@ -66,7 +66,7 @@ hint: 关注 FTP 暴露的 PHP 配置与 SSH2 扩展，再回到文件预览功�
 title: Signature Audit Flag
 kind: flag
 prompt: |
-  提交主机系统管理员持有的完整 Root Flag。
+  提交root 用户持有的完整 Root Flag。
 answer: "TTP{q7ffyssqih7xosbr}"
 match: trim
 hint: 检查定时监控程序的组写权限与签名验证逻辑；确认它是否验证了可执行内容，而不只是签名身份。
