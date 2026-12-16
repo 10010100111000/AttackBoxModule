@@ -17,7 +17,7 @@ FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 CHALLENGES = {
     "integrated": (ROOT / "challenges/bashed/Bashed.md", ["user", "root"]),
     "phpbash": (ROOT / "challenges/bashed-phpbash-webshell/phpbash-webshell.md", ["user"]),
-    "cron": (ROOT / "challenges/bashed-root-cron/root-cron.md", ["root"]),
+    "cron": (ROOT / "challenges/bashed-root-cron/root-cron.md", ["user", "root"]),
 }
 
 
