@@ -41,13 +41,13 @@
 
 当前清单状态（以本节更新时所有带路径的状态行为准）：
 
-- 已完成：167
-- 部分完成：72
+- 已完成：168
+- 部分完成：71
 - 阻断上线：2
 - 未审查：44
 - N/A：0
 - 合计：285
-- 已完成率：58.6%（167 / 285）
+- 已完成率：58.9%（168 / 285）
 
 本轮重新发现渐进式 Flag 累计错误后，已将 5 个 Lab 总项和 20 个 Challenge 文件项从“已完成”重新降为“部分完成”。这些项目必须经过静态 Flag / Manifest / 生成器一致性检查后，才允许重新标记为完成。**修改了文件不等于审查完成。**
 
@@ -63,7 +63,7 @@
 - Era：完整综合玩家链 Run #49407750300 已通过；独立 Challenge 文件仍有累计映射待复核项，不重复执行已通过的集成链。
 - Expressway：Root Challenge 累计 User+Root、User Challenge 单枚 User Flag、入口和 Hint 均由静态 Content Run #49763498118 验证；Service Smoke Run #49764130960 通过真实 sudo 版本、IKE/TFTP 服务和健康检查。旧 Player Run #49763127946 的 User 模式未在 User Flag 后停止，已修正测试与 workflow。最新 Player Run #49764172889 在两个全新目标分别验收：User 模式取得精确 User Flag 后立即停止，Root 模式从新目标重走 IKE→SSH 并验证 User+Root，包含 sudo 1.9.13p3 与 1.9.17 两条 Root 路径。Expressway 标记完成；Lab 仍未收录 catalog，未正式发布。
 
-**当前工作位置：Harbor Registry**。已复核 `django-debug-xss` 的原始 CVE-2017-12794 路径与当前实现。发现 Harbor Challenge 缺少 Web Security 分类、XSS Tag 和直接 IP:8000 入口；已修复题面。原审查记录误把前一题 CSP 的三道知识 Quiz 记到 Harbor 名下，现已更正：Harbor 当前是一道 Web Flag Quiz。已为 E2E 增加 Django 1.11.5 patched negative control；当前审查分支 Full Acceptance 等待运行，Challenge 暂列部分完成。
+**当前工作位置：Headless**。Harbor Registry 已完成：Challenge 补齐 Web Security / XSS 分类、直接 IP:8000 入口；原审查记录把相邻 CSP Lab 的三道知识 Quiz 错记到 Harbor，已更正为本题原本的一枚 Web Flag Quiz。Full Acceptance #49788965788 全绿：Django 1.11.4 真实 PostgreSQL duplicate-key → technical 500 XSS → 编辑部 Chromium 会话 → protected Flag callback 成功；Django 1.11.5 修复版在相同触发条件下未执行 callback，负向对照通过。Manifest、镜像 Flag seed、Challenge 答案一致；无需 hosts。下一项按清单顺序为 `challenges/headless/Headless.md`。
 
 ### 本轮 E2E 边界
 
@@ -109,7 +109,7 @@
 - [x] `cursed-stale-policy` — 已对照 Bug Culture 与 ngaihte 的 HackTheBoo 公开 Writeup、W3C CSP 规范及当前 Fastify/Redis/Puppeteer 实现复核。入口为 `http://<靶机IP>:8000/`，与 Fastify `0.0.0.0:8000`、Docker EXPOSE 和健康检查一致；无 hosts、SSH 或 Linux Root 前置。CSP nonce 在 Redis 中跨响应复用，公开 WebSocket 可读取策略并提交审阅任务，Bull Worker 使用目标内 Chromium 访问 raw EJS XSS 页面，管理员 cookie 非 HttpOnly，回调 JSON 被记录并可从 Request History 读取。当前 Challenge 的三道知识 Quiz（`script-src`、`nonce`、`Nonce Reuse`）及 Hint 均与真实响应头和公开利用路径一致；Flag Quiz 与 `0.1.0` Manifest / `/flag.txt` 完全一致。历史真实浏览器完整链 Run #46173478010（commit `0a66bcafadc02922a75aeed1c61428ebbab57e2c`）通过，精确取回管理员 cookie Flag。与该证据提交比较至本审查基线，`labs/cursed-stale-policy/**` 实现及原 `attack.py` 未变化；Challenge 已迁移目录并增加三道知识 Quiz，已逐题复核。当前新增 `business.py` 主要验证页面导航和静态资源，本轮已审查代码但未在 audit 分支重新运行；它不替代、也不影响已通过的真实浏览器攻击链证据。
 - [x] `delivery` — 已核对 osTicket、Mattermost、Postfix、SSH maildeliverer、MariaDB bcrypt 与 su Root 链。Nginx 的 delivery 主站是 default_server，故公开首页直接 IP:80 可访问；HelpDesk/Team Workspace 主机名由页面链接发现。三道 Challenge 现只给 IP 初始入口，后续域名不预先泄露。审查分支 Run #49726105566 全绿：无 Host 头 IP 首页、完整玩家 Web→User→Root 链、桌面 Chromium 和重启持久化均通过。
 - [~] `devvortex` — Web-only Joomla 4.2.6 / CVE-2023-23752 路径与实现及网络 E2E 相符；已将初始入口改为 IP:80，隐藏 Joomla vhost 由 Contact 信息和 HTTP Host 枚举发现，待分支 CI 复验。
-- [x] `django-debug-xss` — 已对照 Vulhub CVE-2017-12794 原始复现、phithon（2017-09-08）补丁分析、Django 1.11.5 官方安全公告及当前 Django/PostgreSQL/Pyppeteer 实现复核。入口 `http://<靶机 IP>:8000/` 与 Docker EXPOSE、Django runserver `0.0.0.0:8000` 和健康检查一致；直接 IP，无需 hosts；Web-only，无 SSH/User/Root。真实利用链：正常注册 → 重复 username → PostgreSQL unique constraint / IntegrityError → Django 1.11.4 原生 DEBUG technical 500 traceback reflected XSS → 正常 Editorial 提交队列 → 目标内非 root Chromium 以真实 editor session 访问 → XSS fetch `/staff/flag` → 外部 attacker callback → 精确 Web Flag。实现保留原生 Django ORM、PostgreSQL 异常、真实 technical 500 页面和 Chromium reviewer；本地改编仅使用 PostgreSQL、username max_length 512（承载完整 JS 链，前端仍 maxlength 32），已记录在 Lab 说明。唯一 Flag 与 `0.1.0` Manifest/seed/Challenge 同步。Flag 隔离已修复：镜像只复制 `flags/user.txt`，不烘焙 releases Manifest；`/app/flags` root:root 0700、seed root:root 0600；运行时 `/run/django/editorial.flag` lab:lab 0600，reviewbot 无权直接读取。原始真实玩家链 Run #49410132702 全绿，独立 attacker 从 HTTP/投稿/编辑 Chromium 回调取得精确 Flag。新增审查分支 Full Acceptance 将构建 Django 1.11.5 并用同一攻击链作 patched negative control；等待本轮结果。
+- [x] `django-debug-xss` — 已对照 Vulhub CVE-2017-12794 原始复现、phithon（2017-09-08）补丁分析、Django 1.11.5 官方安全公告及当前 Django/PostgreSQL/Pyppeteer 实现复核。入口 `http://<靶机 IP>:8000/` 与 Docker EXPOSE、Django runserver `0.0.0.0:8000` 和健康检查一致；直接 IP，无需 hosts；Web-only，无 SSH/User/Root。真实利用链：正常注册 → 重复 username → PostgreSQL unique constraint / IntegrityError → Django 1.11.4 原生 DEBUG technical 500 traceback reflected XSS → 正常 Editorial 提交队列 → 目标内非 root Chromium 以真实 editor session 访问 → XSS fetch `/staff/flag` → 外部 attacker callback → 精确 Web Flag。实现保留原生 Django ORM、PostgreSQL 异常、真实 technical 500 页面和 Chromium reviewer；本地改编仅使用 PostgreSQL、username max_length 512（承载完整 JS 链，前端仍 maxlength 32），已记录在 Lab 说明。唯一 Flag 与 `0.1.0` Manifest/seed/Challenge 同步。Flag 隔离已修复：镜像只复制 `flags/user.txt`，不烘焙 releases Manifest；`/app/flags` root:root 0700、seed root:root 0600；运行时 `/run/django/editorial.flag` lab:lab 0600，reviewbot 无权直接读取。原始真实玩家链 Run #49410132702 全绿，独立 attacker 从 HTTP/投稿/编辑 Chromium 回调取得精确 Flag。审查分支 Full Acceptance #49788965788（commit `2e2c4110dac1e456f9b26aa5fdc7d3eec31a1b08`）全绿：构建 Django 1.11.4 与 1.11.5 两个全新目标，分别运行独立 attacker。1.11.4 正常业务、PostgreSQL duplicate-key、真实编辑部 Chromium XSS 及精确 Flag callback 全部通过；1.11.5 同样产生 duplicate-key technical 500，但未执行 XSS callback，patched negative control 通过。Manifest/seed/Challenge answer 静态核对通过。镜像约 180.5 MB；运行内存 1.11.4 约 155.9 MiB / 512 MiB、72 PIDs，1.11.5 约 68.98 MiB / 512 MiB、13 PIDs。
 - [~] `dog` — Web/User/Root 独立题面与 IP:80 入口已完成；当前分支 Run #49242010941 连续非 root 玩家链从公开 Git → Backdrop 原生模块安装/Web Flag → SSH User → sudo Bee Root 全部通过。
 - [~] `down` — 已补五份 Challenge 的 HTTP IP:80 入口，并将 Credential Recovery/Privilege Audit 改为从全新实例独立开始；真实 curl file://、netcat 参数注入、PSWM、SSH、sudo 完整 E2E 已存在，待当前分支 CI 复验。
 - [x] `editorial` — 已对照 0xdf、Jacob Krell 公开 Writeup 与真实 Flask SSRF、loopback metadata API、SSH dev、Git 历史凭据、SSH prod、sudo GitPython 3.1.29/CVE-2022-24439。综合题从 HTTP IP:80 开始，不需要 hosts；封面预览是公开业务功能中的真实服务端请求。两枚 Flag 分别对应 dev User 与 root Root，Quiz Hint 指向内网 API/历史提交/生产部署操作，和实际利用路径一致。当前分支双实例完整玩家 E2E #49276260695 通过：两台独立干净容器均从公开封面预览开始，完成 loopback API、SSH dev、历史凭据、prod sudo GitPython UID 0，并分别取回精确 User/Root Flag。
@@ -383,7 +383,7 @@
 ### hacknet-web
 - [x] `challenges/hacknet-web/Community Portal.md` — Web Security / SSTI，唯一保留 HTTP URL 与 hosts 指引；Nginx default_server 将 IP 请求 301 到 `hacknet.trytopwn.test`，故初始 Host 映射是实际必需条件。单枚 Web Flag，Hint 指向 profile editor 与 likes view 的 username 渲染链；Full Acceptance #49787745128 的独立 Web 目标通过，单枚 Web Flag 匹配 Manifest；入口主机名由真实 301 响应动态发现。
 ### harbor-registry
-- [~] `challenges/harbor-registry/Harbor-Lights.md` — Web Security / XSS / Medium；已补直接入口 `http://<靶机 IP>:8000/`，无需 hosts；正文以社区注册和编辑部审核为背景，任务目标为取得编辑部 Web Flag。仅保留一枚 Flag Quiz（当前文件历史上本来就只有这一题；三道 `script-src`/`nonce`/`Nonce Reuse` 知识 Quiz 属于相邻 CSP Lab 的旧记录，已纠正，不为凑数量新增无关题目）。Hint 指向首次/重复用户名请求的异常响应与编辑部链接审核流程，不直接给 payload。Flag 与 Manifest 一致。原始玩家 E2E #49410132702 可复用；本轮新增 1.11.5 patched negative control，等待 #RUN_ID。
+- [x] `challenges/harbor-registry/Harbor-Lights.md` — Web Security / XSS / Medium；已补直接入口 `http://<靶机 IP>:8000/`，无需 hosts；正文以社区注册和编辑部审核为背景，任务目标为取得编辑部 Web Flag。仅保留一枚 Flag Quiz（当前文件历史上本来就只有这一题；三道 `script-src`/`nonce`/`Nonce Reuse` 知识 Quiz 属于相邻 CSP Lab 的旧记录，已纠正，不为凑数量新增无关题目）。Hint 指向首次/重复用户名请求的异常响应与编辑部链接审核流程，不直接给 payload。Flag 与 Manifest 一致。原始玩家 E2E #49410132702 可复用；审查分支 Full Acceptance #49788965788 全绿，真实 1.11.4 玩家链与 1.11.5 patched negative control 均通过。
 ### headless
 - [ ] `challenges/headless/Headless.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### health-root
