@@ -4,14 +4,16 @@ tags:
   - Web Shell
   - Sudo
   - Cron
-summary: 开发团队准备移交一台旧服务器。检查公开站点与主机维护机制，确认普通服务账户是否能够影响系统权限。
+summary: 一台开发服务器准备交接。旧工具还在，维护任务也还在，至于它们是否应该继续留在这里，就没人说得清了。
 level: easy
 lab: bashed
 ---
 
-一台用于展示开发项目的服务器即将移交给新的运维团队。交接清单上有一项尚未完成：确认旧的开发资源和日常维护机制不会给主机带来额外风险。
+这台服务器原本属于开发团队。团队搬走以后，网站还在运行，服务器也没有关机。交接清单上只写着一句话：
 
-你受邀协助完成这次检查。请从公开网站开始，评估目标主机的安全状况，并分别取得 User 和 root 阶段的 Flag。
+“旧东西应该都清理过了。”
+
+你受邀来做最后一次检查。看起来，这份清单写得有些过于乐观。
 
 **访问入口：** `http://<靶机IP>:80/`
 
@@ -19,7 +21,7 @@ lab: bashed
 title: 获取 User Flag
 kind: flag
 prompt: |
-  完成对公开站点的检查，取得 Web 服务账户对应的 User Flag，并提交完整值。
+  提交本题对应的完整 User Flag。
 answer: "TTP{wwbukzq7xisxgmmf}"
 match: trim
 hint: |
@@ -30,7 +32,7 @@ hint: |
 title: 获取 Root Flag
 kind: flag
 prompt: |
-  完成主机权限边界检查，取得 root 权限并提交完整 Root Flag。
+  提交本题对应的完整 Root Flag。
 answer: "TTP{paki4ivaoqs5rej6}"
 match: trim
 hint: |
