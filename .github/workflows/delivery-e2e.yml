@@ -93,7 +93,8 @@ jobs:
 
       - name: Verify public and application entry points
         run: |
-          curl -fsS -H 'Host: delivery.trytopwn.test' http://127.0.0.1:18080/ | grep -q 'DELIVERY'
+          # Initial public page is the Nginx default vhost and must work by IP alone.
+          curl -fsS http://127.0.0.1:18080/ | grep -q 'DELIVERY'
           curl -fsS -H 'Host: helpdesk.delivery.trytopwn.test' http://127.0.0.1:18080/ | grep -qi 'osticket'
           curl -fsS http://127.0.0.1:18065/api/v4/system/ping | grep -q 'OK'
           ssh-keyscan -p 12222 127.0.0.1 >/dev/null 2>&1
@@ -109,7 +110,7 @@ jobs:
 
       - name: Run the real player-side attack chain
         env:
-          DELIVERY_LANDING_URL: http://delivery.trytopwn.test:18080
+          DELIVERY_LANDING_URL: http://127.0.0.1:18080
           DELIVERY_HELPDESK_URL: http://helpdesk.delivery.trytopwn.test:18080
           DELIVERY_MATTERMOST_URL: http://delivery.trytopwn.test:18065
           DELIVERY_SSH_PORT: "12222"
@@ -119,7 +120,7 @@ jobs:
 
       - name: Run real desktop Chromium frontend acceptance
         env:
-          DELIVERY_LANDING_URL: http://delivery.trytopwn.test
+          DELIVERY_LANDING_URL: http://delivery-ci
           DELIVERY_HELPDESK_URL: http://helpdesk.delivery.trytopwn.test
           DELIVERY_MATTERMOST_URL: http://delivery.trytopwn.test:8065
           DELIVERY_MATTERMOST_PASSWORD: E2E-Player-Password-2026!
