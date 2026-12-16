@@ -99,7 +99,7 @@
 - [x] `race` — 已对照 0xdf HTB Race 原始 Writeup 核对 Grav 1.7.43/PHP 8.1/phpSysInfo 3.3.4/curl 7.81.0、CVE-2024-28116 Twig sandbox bypass、SSH `max` 与 FIFO/MD5 TOCTOU。Web 题从 HTTP/80 公开入口开始；综合题独立从同一入口起步，Quiz 分别对应 Web/User/Root 三枚真实 Flag。审查分支 Race Lab Run #2537（`49714028744`）完整通过：真实 phpSysInfo 进程参数泄露备份凭据→Grav 原生备份/Patrick 密码重置→Patrick 经真实 Admin/CodeMirror 页面编辑器提交 Twig payload→公开页面以 `www-data` 执行并返回精确 Web Flag及 backup script 注释中的 `max` SSH 凭据→独立玩家 SSH 登录 `max` 并精确读取 User Flag→玩家创建 FIFO 并打开 writer，明确等待 Root cron `md5sum` 打开 reader 后才替换路径，原始脚本字节通过已打开的 FIFO 完成校验→SUID Bash UID 0 并精确读取 Root Flag。另通过 Admin 页面创建/编辑/删除、cache invalidation、邮件/备份和容器重启持久化验收。`toctou.sh` 仅保留为组件测试，不再用于玩家链验收。 题面回溯另发现综合题 Root Quiz 曾称“系统管理员阶段”，已改为“Root 阶段”；仅术语修正，不影响历史玩家链和 Flag 映射。
 - [x] `sau` — 已对照 HTB 官方机器页及公开 Writeup 核对 Request Baskets 1.2.1/CVE-2023-27163→loopback Maltrail 0.53→未认证 username 命令注入→`puma` User Flag。公开入口为 HTTP/55555，内部 Maltrail 不可由攻击端直连，只能经真实 SSRF basket 访问；无 hosts 需求。Challenge 仅覆盖 User 阶段，题面入口与真实服务一致，Flag 与不可变 release 0.1.0 精确匹配。审查分支 User-stage Run #42（GitHub Actions run `49667802819`）全绿：Flag manifest/seed、课程目录、真实镜像构建、Request Baskets 正常建桶/配置/转发/历史/删除、内部 Maltrail 正常登录/会话/业务 API、真实命令注入以 `puma` 身份回传 User Flag SHA-256 全部通过。镜像 185,040,292 bytes，稳态内存 33.98 MiB、14 PIDs。
 - [x] `shared` — 已核对 Debian 11/Nginx/PHP-FPM/MariaDB 10.5.15/SSH/loopback Redis 6.0.15，真实链为结算 Cookie SQLi→james_mason SSH→IPython 8.0.0 startup/CVE-2022-21699→dan_smith→SSH 隧道→Debian Redis CVE-2022-0543/Root。发现并修复 `shared-ipython`、`shared-redis` 原先依赖前一道 Challenge 的问题：现在三道聚焦题均从 `https://shared.trytopwn.test/` 公开入口独立开始，分别只提交 Web/User/Root 自己的 Flag，且有各自 Hint；集成题保留完整三 Flag 链。`generate_shared_release.py` 已同步 Flag 映射并校验 focused Challenge 不得有前置条件且必须有公开入口。审查分支 Shared versioned release Run #36（GitHub Actions run `49668624412`）全绿：Manifest/三枚镜像种子/四道 Challenge 答案一致；三个独立干净目标分别通过 Web Flag、User Flag（并确认 `dan_smith` 无权读取 Root Flag）及完整 Root 链；Root 模式确认 Redis 6.0.15 loopback-only、`luaopen_os/os.execute` 与 `luaopen_io/io.popen` 均以 root 执行并精确取得 Root Flag。镜像 150,634,116 bytes，稳态内存 83.21 MiB、31 PIDs。
-- [x] `shocker` — 已对照 0xdf HTB Shocker 原始 Writeup 核对 CVE-2014-6271/Bash 4.3/Apache CGI→`shelly`→`sudo NOPASSWD /usr/bin/perl`→Root 路径。三道 Challenge 均从公开 HTTP/80 直接起步；Web 题不再要求端口侦察，移除了无必要的端口 Quiz，补充 Shellshock 标签与 Hint。审查分支通用 Lab E2E Run #2495（GitHub Actions run `49669689723`）全绿：0.1.0 Manifest/Flag seeds/三道 Challenge 映射一致；三个独立干净目标分别完成 `uptime-monitor`（Shellshock User Flag）、`maintenance-audit`（Shellshock→sudo Perl→Root Flag）及集成 `shocker`（User/Root 双 Flag）。均通过 `/cgi-bin/user.sh` 发现、正常 CGI 行为、真实 Bash 4.3 Shellshock 执行身份 `shelly` 与精确 Flag 匹配；Root 阶段验证实际 NOPASSWD Perl 授权。
+- [x] `shocker` — 已对照公开 HTB Writeup 和 Bash 4.3 / Apache CGI 实现核对 CVE-2014-6271 → shelly → sudo NOPASSWD Perl → Root。三道 Challenge 均从 HTTP/80 直接起步；Web-only 题明确止于 CGI 服务账户可读取的 Flag，不要求 SSH/Root；Root 题从全新实例重新取得 shelly，不依赖 Web Challenge。真实三场景独立 E2E Run #49739005294 通过：uptime-monitor、maintenance-audit、shocker 分别使用全新目标实例，精确验证 User/Root Flag 与实际 sudo Perl 授权。此前引用的 Run #49669689723 只有 plan/build 作业，不作为 E2E 证据。
 - [x] `soccer` — 已核对真实 Tiny File Manager 2.4.3→Nginx 双 VHost/PHP-FPM→Node.js WebSocket 票务服务→MariaDB 10.5.15 完整 Web 链。题面使用 `http://<靶机 IP>:8080/` 直接入口、无需 hosts，并提供不泄露利用细节的 Hint。审查分支 Soccer E2E Run #56（`49673779107`）全绿：Manifest/Flag seeds/Quiz、原生文件管理器上传、Nginx vhost 配置发现、正常票务业务、WebSocket 会话、布尔 SQLi 与精确 Web Flag。`app/package-lock.json` 已提交（lockfile v3，37 KB），Node 20 `npm ci` 校验通过，Dockerfile 使用 `npm ci --omit=dev`。桌面 Chromium Review Run #14（`49673779215`）全绿，117 项正常业务检查通过并上传截图/报告。
 - [x] `soulmate` — 已核对真实 CrushFTP 10.8.0 build 4、OpenSSH、Erlang/OTP 27.3.2 与 Nginx vhost。社区主站是 default_server，可直接 IP:80 访问；FTP 文件门户是后续独立 Host，应通过枚举发现。六道 Challenge 不再预先列出社区/FTP 域名；内容校验要求只给 IP 初始入口，CI 加入无 Host 头 smoke。审查分支 Run #49725688108 全绿：五道专项 Challenge 在五个全新目标容器独立完成，含 Admin/Web/Credential/User/Root Flag、CrushFTP 两条 Erlang Root 路径及持久化检查。
 - [x] `strutted` — 历史 Run #49260157350/#49260173132 已通过 Web→SSH User→tcpdump post-rotation Root 玩家链与权限边界检查；本轮修复 Jammy nginx metapackage 与 nginx-core/light 版本漂移，固定 Ubuntu archive snapshot `20261214T180000Z` 和 nginx `.25`，并在切换快照前引导安装 CA trust。审查分支 Strutted Lab Run #177（`49675024802`）全绿：真实 CVE-2024-53677 Struts 上传→Tomcat RCE→Web Flag→Tomcat 配置凭据→OpenSSH james→User Flag→sudo tcpdump post-rotation helper→UID 0→Root Flag；随后重启容器并通过健康恢复。镜像 192,970,341 bytes，稳态内存 181.5 MiB、47 PIDs。
@@ -466,11 +466,11 @@
 ### shared-redis
 - [x] `challenges/shared-redis/Redis Lua Sandbox Escape.md` — 明确从全新实例独立重做 SQLi/SSH/IPython 前置路径，再审查 redis_connector_dev、Redis 认证与 Lua 执行环境；不依赖其他 Challenge 的会话或 Flag。
 ### shocker
-- [ ] `challenges/shocker/Shocker.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/shocker/Shocker.md` — 补齐全新实例与 IP:80 入口；User Flag 明确为 shelly，Root Flag 明确为 /root/root.txt；Hints 对齐 CGI 身份和 sudo Perl 能力；集成玩家链 E2E 通过。
 ### shocker-cgi-shellshock
-- [ ] `challenges/shocker-cgi-shellshock/Uptime Monitor.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/shocker-cgi-shellshock/Uptime Monitor.md` — 明确为 Web-only CGI 执行阶段，Flag 由 shelly 服务账户读取，不要求 SSH/Root；补充 HTTP 请求头进入 CGI 环境的 Hint；独立 clean-target E2E 通过。
 ### shocker-sudo-perl
-- [ ] `challenges/shocker-sudo-perl/Maintenance Audit.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/shocker-sudo-perl/Maintenance Audit.md` — 明确从全新 IP:80 入口重走 CGI 前置路径，不依赖 Web Challenge；目标是 sudo Perl Root Flag，Hint 不直接给出执行参数；独立 clean-target E2E 通过。
 ### soccer
 - [ ] `challenges/soccer/Soccer.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### soulmate
@@ -1129,3 +1129,13 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - Quiz / Hint：Web Hint 指向 custom_cart Cookie 中商品编码进入查询；User Hint 指向 james_mason SSH 与定时 IPython startup profile；Root Hint 指向 redis_connector_dev 的 Redis 认证过程和 Lua 执行环境。三个 Flag 与 0.1.0 Manifest 的 locations、permissions 一致。
 - E2E：已有 Shared versioned release Run #36（GitHub Actions run 49668624412）通过。日志确认 web、user、root 三种模式各自启动独立目标；Web Flag 从公开结算流程取得；User 模式取得 dan_smith Flag 并验证其无法读取 Root Flag；Root 模式验证 IPython startup、Redis 6.0.15 loopback-only、Lua os.execute/io.popen 以 root 执行并取得精确 Root Flag。本轮仅改文案，未重跑 E2E。
 - 判定：四份 Challenge 的入口、独立起步、正文、Quiz、Hint、Flag 与真实实现和公开路径一致，完成复核。
+
+
+## Shocker Challenge 文案复核（2026-12-16）
+
+- 公开依据：0xdf https://0xdf.gitlab.io/2018/04/22/htb-shocker.html；Ilias1988 https://ilias1988.me/writeups/hackthebox/machines/shocker/；R4v3n https://r4v3n.com/writeups/htb/shocker/。
+- 真实路径：HTTP/80 → 发现 /cgi-bin/user.sh → Apache CGI 将请求头传入 Bash 4.3 → CVE-2014-6271 以 shelly UID 1001 执行 → User Flag；Root 阶段从全新实例重做前置路径 → sudo NOPASSWD /usr/bin/perl → Root Flag。
+- 本地实现证据：labs/shocker/Dockerfile 构建 Bash 4.3 并验证原生 Shellshock；config/apache.conf 启用 CGI；cgi-bin/user.sh 作为实际入口；sudoers 授权 Perl；tests/attack_path.py 使用 SCENARIO 分别验证 uptime-monitor、maintenance-audit、shocker。
+- 文案修订：Web-only Uptime Monitor 明确止于 shelly CGI 执行上下文，不要求 SSH/Root，Flag 提示改为服务账户可读取内容；Root Maintenance Audit 明确从全新实例重新取得 shelly，不依赖 Web Challenge；集成题明确同一目标上的 User/Root 两阶段和直接 IP:80 入口。
+- E2E：旧 push filter 把 Challenge 文案变更也触发完整 E2E，本轮更新文案时因此自动排队了 Run #49739005294（不是手动启动）；该运行最终通过，三个 Challenge 分别在三个全新目标实例中完成，Manifest、baked seeds、Quiz answers 一致，且未产生新的 release artifact。后续已修改 shocker-e2e.yml：只有 labs/shocker 变更或手动 workflow_dispatch 才运行完整 E2E；新增/启用 shocker-content.yml 对文案变更执行静态 Flag/Quiz 检查。静态 Run #49739280764 通过；workflow-only guard Run #49739210697 已跳过完整 E2E。
+- 判定：三份 Challenge 的入口、阶段边界、Quiz、Hint 和 Flag 映射与真实实现及公开路径一致；独立玩家链验收通过。
