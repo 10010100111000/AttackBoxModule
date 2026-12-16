@@ -7,9 +7,7 @@ on:
       - "labs/forge/**"
       - "challenges/forge/**"
       - "challenges/forge-internal-portal/**"
-      - "challenges/forge-ftp-file-read/**"
       - "challenges/forge-ssh-foothold/**"
-      - "challenges/forge-remote-manage/**"
       - "scripts/generate_forge_release.py"
       - ".github/workflows/forge-e2e.yml"
   pull_request:
@@ -62,9 +60,8 @@ jobs:
           expected = {
               "challenges/forge/Forge.md": [flags["ssrf"], flags["ftp"], flags["user"], flags["root"]],
               "challenges/forge-internal-portal/Internal Portal.md": [flags["ssrf"]],
-              "challenges/forge-ftp-file-read/FTP File Read.md": [flags["ssrf"], flags["ftp"]],
-              "challenges/forge-ssh-foothold/SSH Foothold.md": [flags["ssrf"], flags["ftp"], flags["user"]],
-              "challenges/forge-remote-manage/Remote Manage.md": [flags["ssrf"], flags["ftp"], flags["user"], flags["root"]],
+                            "challenges/forge-ssh-foothold/SSH Foothold.md": [flags["ssrf"], flags["ftp"], flags["user"]],
+              
           }
           for filename, answers in expected.items():
               content = (root / filename).read_text()
@@ -74,7 +71,7 @@ jobs:
               for name in ("ssrf", "ftp", "user", "root"):
                   output.write(f"{name}={flags[name]}\n")
                   print(f"::add-mask::{flags[name]}")
-          print("PASS: release manifest = four baked seeds = five cumulative Challenge mappings")
+          print("PASS: release manifest = four baked seeds = three cumulative Challenge mappings")
           PY
 
       - name: Syntax-check generator, target and independent player
@@ -99,7 +96,7 @@ jobs:
         run: |
           set -euo pipefail
           docker network create --internal forge-e2e
-          for mode in ssrf ftp ssh privesc integrated; do
+          for mode in web user root; do
             echo "=== Fresh Forge target for $mode Challenge ==="
             docker rm -f forge-target >/dev/null 2>&1 || true
             docker run -d --name forge-target --network forge-e2e \
