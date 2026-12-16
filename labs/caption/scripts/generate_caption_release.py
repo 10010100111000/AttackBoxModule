@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 LAB = ROOT / "labs" / "caption"
 RELEASES = LAB / "flags" / "releases"
-FLAG_RE = re.compile(r"^TTP\\{[a-z2-7]{16}\\}$")
+FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 CHALLENGES = {
     "web": (ROOT / "challenges/caption-cache-poisoning/Firewall Review.md", ["web"]),
     "user": (ROOT / "challenges/caption-file-traversal/Internal File Service.md", ["web", "proxy", "user"]),
@@ -40,13 +40,13 @@ def new_manifest(version: str) -> dict:
 
 def flag_answer_spans(content: str, path: Path) -> list[tuple[int, int]]:
     spans: list[tuple[int, int]] = []
-    blocks = list(re.finditer(r"(?ms)^~~~quiz[ \\t]*\\n(.*?)^~~~[ \\t]*$", content))
+    blocks = list(re.finditer(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$", content))
     if not blocks:
         raise ValueError("%s: no Quiz blocks found" % path)
     for index, block in enumerate(blocks, start=1):
         body = block.group(1)
-        kind = re.search(r"(?m)^kind:\\s*(question|flag)\\s*$", body)
-        answers = list(re.finditer(r'(?m)^answer:\\s*"([^"]+)"\\s*$', body))
+        kind = re.search(r"(?m)^kind:\s*(question|flag)\s*$", body)
+        answers = list(re.finditer(r'(?m)^answer:\s*"([^"]+)"\s*$', body))
         if kind is None or len(answers) != 1:
             raise ValueError("%s: Quiz %d must have one kind and exactly one answer" % (path, index))
         if kind.group(1) == "flag":
@@ -94,7 +94,7 @@ def main() -> int:
         raise SystemExit("Missing release manifest: " + str(manifest_path))
     else:
         manifest = new_manifest(args.version)
-        manifest_path.write_text(json.dumps(manifest, indent=2) + "\\n", encoding="utf-8")
+        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
     flags = manifest.get("flags", {})
     if set(flags) != {"web", "proxy", "user", "root"}:
@@ -110,7 +110,7 @@ def main() -> int:
             if not flag_path.is_file() or flag_path.read_text(encoding="utf-8").strip() != flag:
                 raise SystemExit("Flag file is out of sync: " + str(flag_path))
         else:
-            flag_path.write_text(flag + "\\n", encoding="utf-8")
+            flag_path.write_text(flag + "\n", encoding="utf-8")
 
     for challenge_key, (challenge_path, flag_names) in CHALLENGES.items():
         if not challenge_path.is_file():
