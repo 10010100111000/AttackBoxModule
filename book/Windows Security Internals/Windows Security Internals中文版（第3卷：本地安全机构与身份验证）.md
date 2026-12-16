@@ -2048,7 +2048,9 @@ LDAP 搜索通常使用三种范围：
 
 例如，以 `OU=IT,DC=mineral,DC=local` 为搜索基点时，One-Level 可以列出 IT OU 的直接子对象；Subtree 则还会搜索其下级 OU 中的对象。若把搜索基点改为域根，Subtree 的范围就可能覆盖整个域的目录分支。搜索范围是查询语义，不是安全边界：即使某个对象位于搜索范围内，服务器仍会根据请求者的安全上下文和目录访问规则决定对象是否可见、属性是否可读。
 
-LDAP 过滤器也只表达匹配条件。例如，`(&(objectCategory=person)(objectClass=user)(sAMAccountName=alice))` 表示查找同时满足这些条件的对象。过滤器不是授权表达式；知道某个属性名、能够在过滤器中引用它，或从其他途径知道对象 DN，都不意味着调用者有权读取该属性。服务器会在处理搜索及返回属性时执行相应的访问检查和目录服务约束。
+LDAP 过滤器表达的是匹配条件。例如，`(&(objectCategory=person)(objectClass=user)(sAMAccountName=alice))` 表示查找同时满足这些条件的对象。但在 AD DS 中，过滤器并不能绕过属性访问控制：服务器通常要求调用者对候选对象的父对象具有 `List Contents` 权限，并要求调用者对参与过滤的属性具有相应的 `Read Property` 权限。若调用者无权读取某个属性，该属性在搜索过滤器求值和结果返回时通常都按“不存在”处理。因此，即使过滤器引用了某个属性，也不能借此读取其受保护的值，或可靠判断该属性是否设置了特定内容。`List Object` 可以在启用相应目录启发式配置后，为单个对象提供独立的可见性控制；默认情况下 AD DS 不执行这项检查。
+
+请求返回属性与过滤条件中的属性都受属性级访问检查约束，但二者仍是不同的请求用途。特殊属性还可能要求额外权限，例如读取 `nTSecurityDescriptor` 的 DACL 信息需要 `READ_CONTROL`，读取 SACL 则需要 `ACCESS_SYSTEM_SECURITY`。因此，知道对象 DN、把属性写进过滤器或把属性列入返回列表，都不会自动获得读取权限。详细规则见 [MS-ADTS：Access Checks](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/8271b44d-a755-4872-a762-1ac57152099d) 和 [MS-ADTS：Extended Access Checks](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/e6685d31-5d87-42d0-8a5f-e55d337f47cd)。
 
 因此，分析一次 LDAP 查询时，应分别记录：搜索基点、搜索范围、过滤器、请求返回的属性，以及实际返回的对象和属性。查询结果是服务器在当前连接身份、目录副本和请求条件下返回的数据，不是目录中全部数据的清单，也不能单独证明请求者拥有修改对象或执行其他目录操作的权限。
 
