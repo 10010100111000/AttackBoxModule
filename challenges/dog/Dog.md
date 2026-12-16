@@ -1,5 +1,12 @@
 ---
-summary: 侦察一套真实的内容管理系统，逐步完成 Web 与 Linux 的综合安全挑战。
+category: Linux Privilege Escalation
+tags:
+  - Information Disclosure
+  - File Upload
+  - Credential Reuse
+  - SSH
+  - Sudo
+summary: Dog Blog 是一个小型内容管理网站，应用服务与主机维护账户之间的边界值得仔细检查。
 level: easy
 lab: dog
 ---
@@ -14,7 +21,7 @@ Dog Blog 是一个分享养犬经验的小型网站，提供文章阅读、搜�
 
 ## 目标
 
-三个 Flag 分别对应 Web 执行权限、普通 Linux 用户和 Root。它们位于同一台机器中，可以分别提交。
+网站与主机均在本次评估范围内。请从公开服务和实际部署信息开始，逐步了解应用访问与系统权限之间的边界。
 
 ~~~quiz
 title: Web
