@@ -98,7 +98,7 @@
 - [!] `codify` — 已修正 Root 题从 IP:80 独立起步并拆为 Root-only；新增连续 Web→Hashcat→SSH→sudo backup→进程参数恢复 root 凭据→Root E2E。但旧 CI 只分段使用已知凭据，现有连续 E2E 尚未在 CI 执行，且进程 argv 观察存在时序风险，复验通过前阻断上线。
 - [x] `conversor` — 已对照 0xdf 公开路径与真实 Flask/lxml/libxslt EXSLT、cron www-data、SQLite MD5、SSH labuser、needrestart v3.7/CVE-2024-48990。Apache 只有一个 `*:80` vhost，应用无 Host 校验/强制重定向；已将三题改为直接 IP:80，并移除玩家测试 Host 覆盖。当前审查分支 Web/User smoke Run #49724475102 与独立 Web→User→Root 玩家 E2E Run #49724483028 均全绿；入口修订已由无 Host 请求和完整玩家链复验。
 - [x] `cronos` — 已对照 0xdf、David Hamann 公开 Writeup 与真实 BIND9 AXFR/PTR、Apache VHost、PHP/MySQL 登录、ping/traceroute 命令处理、www-data cron 和 Laravel Artisan root cron。四个专项 Challenge 都从目标 IP 的 DNS/HTTP 服务独立开始；Admin Access 从 DNS 发现管理 VHost，Net Tool 从公开站点重新完成 Web 立足点，Cron Audit 从新实例重走 Web/User 路径，不依赖其他 Challenge 的会话或 Flag。四枚 Flag 对应真实 DNS TXT、MariaDB notice、www-data 可读 User 文件、root-only Root 文件。Quiz Hint 已细化 DNS 区域传送线索；Net Tool 文件中的字面 `\\n\\n` 排版错误已修复。当前分支完整 E2E #49269674624 通过：真实反向 PTR/AXFR 发现管理 VHost 并读取 DNS Flag，真实后台登录/会话和数据库 notice Flag，正常 ping/traceroute 后命令执行为 www-data 并读取 User Flag，真实 root cron 执行 www-data 可写的 Laravel Artisan 并取得 Root Flag；Sign Out 会话失效也通过。
-- [~] `crossfit` — 已对照 zweilosec、JustAhmed 公开路径与本地实现。发现 User/Root Challenge 原先只提交各自 Flag，与渐进式累计规则冲突；已修正为 Web-only=Web、User=Web+User、Root=Web+User+Root，并同步生成器、README 与题面。历史完整 E2E #49240406183 只验证一个连续目标，不能替代每道 Challenge 独立起步验收。现已修改 `crossfit-e2e.yml`，让 Web/User/Root 三道 Challenge 分别在全新目标容器上执行完整累计玩家链；新 CI 等待运行。初始入口仍为 HTTP IP:80，无需 hosts；Lab 仍未被 catalog 收录，未发布 GHCR。
+- [~] `crossfit` — 已对照 zweilosec、JustAhmed 公开路径与本地实现。发现 User/Root Challenge 原先只提交各自 Flag，与渐进式累计规则冲突；已修正为 Web-only=Web、User=Web+User、Root=Web+User+Root，并同步生成器、README 与题面。仅 Web Challenge 显示直接 HTTP IP:80；User/Root 不在题面给出 URL，但仍从全新实例的可达服务独立起步。历史完整 E2E #49240406183 只验证一个连续目标，不能替代每道 Challenge 独立起步验收。现已修改 `crossfit-e2e.yml`，让 Web/User/Root 三道 Challenge 分别在全新目标容器上执行完整累计玩家链；新 CI 等待运行。初始入口仍为 HTTP IP:80，无需 hosts；Lab 仍未被 catalog 收录，未发布 GHCR。
 - [x] `cursed-stale-policy` — 已对照 Bug Culture 与 ngaihte 的 HackTheBoo 公开 Writeup、W3C CSP 规范及当前 Fastify/Redis/Puppeteer 实现复核。入口为 `http://<靶机IP>:8000/`，与 Fastify `0.0.0.0:8000`、Docker EXPOSE 和健康检查一致；无 hosts、SSH 或 Linux Root 前置。CSP nonce 在 Redis 中跨响应复用，公开 WebSocket 可读取策略并提交审阅任务，Bull Worker 使用目标内 Chromium 访问 raw EJS XSS 页面，管理员 cookie 非 HttpOnly，回调 JSON 被记录并可从 Request History 读取。当前 Challenge 的三道知识 Quiz（`script-src`、`nonce`、`Nonce Reuse`）及 Hint 均与真实响应头和公开利用路径一致；Flag Quiz 与 `0.1.0` Manifest / `/flag.txt` 完全一致。历史真实浏览器完整链 Run #46173478010（commit `0a66bcafadc02922a75aeed1c61428ebbab57e2c`）通过，精确取回管理员 cookie Flag。与该证据提交比较至本审查基线，`labs/cursed-stale-policy/**` 实现及原 `attack.py` 未变化；Challenge 已迁移目录并增加三道知识 Quiz，已逐题复核。当前新增 `business.py` 主要验证页面导航和静态资源，本轮已审查代码但未在 audit 分支重新运行；它不替代、也不影响已通过的真实浏览器攻击链证据。
 - [x] `delivery` — 已核对 osTicket、Mattermost、Postfix、SSH maildeliverer、MariaDB bcrypt 与 su Root 链。Nginx 的 delivery 主站是 default_server，故公开首页直接 IP:80 可访问；HelpDesk/Team Workspace 主机名由页面链接发现。三道 Challenge 现只给 IP 初始入口，后续域名不预先泄露。审查分支 Run #49726105566 全绿：无 Host 头 IP 首页、完整玩家 Web→User→Root 链、桌面 Chromium 和重启持久化均通过。
 - [~] `devvortex` — Web-only Joomla 4.2.6 / CVE-2023-23752 路径与实现及网络 E2E 相符；已将初始入口改为 IP:80，隐藏 Joomla vhost 由 Contact 信息和 HTTP Host 枚举发现，待分支 CI 复验。
@@ -274,9 +274,9 @@
 ### cronos-net-tool
 - [x] `challenges/cronos-net-tool/net-tool.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### crossfit-root
-- [~] `challenges/crossfit-root/Archive Duty.md` — Root 阶段现累计 Web + User + Root 三枚 Flag；从 HTTP IP:80 全新实例起步。新的独立目标 E2E 等待 CrossFit Run。
+- [~] `challenges/crossfit-root/Archive Duty.md` — Root 阶段累计 Web + User + Root 三枚 Flag；不在题面给出 HTTP URL，从全新实例的可达服务独立起步。新的独立目标 E2E 等待 CrossFit Run。
 ### crossfit-user
-- [~] `challenges/crossfit-user/Shift Supervisor.md` — User 阶段现累计 Web + User 两枚 Flag；从 HTTP IP:80 全新实例起步。新的独立目标 E2E 等待 CrossFit Run。
+- [~] `challenges/crossfit-user/Shift Supervisor.md` — User 阶段累计 Web + User 两枚 Flag；不在题面给出 HTTP URL，从全新实例的可达服务独立起步。新的独立目标 E2E 等待 CrossFit Run。
 ### crossfit-web
 - [~] `challenges/crossfit-web/IronPulse Web.md` — Web-only 只提交 Web Flag；初始入口为 HTTP IP:80，匹配 Apache 默认 VirtualHost。新的独立目标 E2E 等待 CrossFit Run。
 ### cursed-stale-policy
