@@ -9,6 +9,15 @@ on:
       - "challenges/usage-7za-listfile/**"
       - ".github/workflows/usage-business.yml"
       - ".github/workflows/usage-challenge-content.yml"
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "challenges/usage/**"
+      - "challenges/11-usage/**"
+      - "challenges/usage-admin-avatar-upload/**"
+      - "challenges/usage-7za-listfile/**"
+      - ".github/workflows/usage-business.yml"
+      - ".github/workflows/usage-challenge-content.yml"
   workflow_dispatch:
 
 permissions:
@@ -63,7 +72,7 @@ jobs:
                   "tags": ["Sudo"],
                   "answers": [flags["root"]],
                   "titles": ["Archive Maintenance"],
-                  "ports": ["TCP 22"],
+                  "ports": ["TCP 80", "TCP 22"],
               },
           }
 
@@ -109,8 +118,9 @@ jobs:
 
           admin = (root / "challenges/usage-admin-avatar-upload/admin-avatar-upload.md").read_text()
           archive = (root / "challenges/usage-7za-listfile/7za-listfile.md").read_text()
-          assert "前置条件" in admin and "管理后台" in admin
-          assert "前置条件" in archive and "SSH" in archive and "TCP 22" in archive
+          assert "从靶机初始状态开始" in admin and "无需先完成" in admin and "管理后台" in admin
+          assert "从靶机初始状态开始" in archive and "无需先完成" in archive and "TCP 22" in archive
+          assert "前置条件" not in admin and "前置条件" not in archive
 
           print("PASS: Usage Challenge metadata, Flag bindings, hosts/ports, prerequisites and non-disclosure")
           PY
