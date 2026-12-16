@@ -1,18 +1,40 @@
 ---
 category: Linux Privilege Escalation
 tags:
-  - Sandbox Escape
+  - SQLi
+  - Password Cracking
+  - Credential Reuse
   - SSH
-summary: 一项仅供内部访问的 Redis 服务使用了受发行版打包方式影响的 Lua 运行环境。
+  - Cron
+  - Sandbox Escape
+summary: Shared Market 的内部服务并非都由同一套账户和权限规则管理。一次例行检查让你注意到其中一个服务的运行边界。
 level: medium
 lab: shared
 ---
 
-Shared Market 的公开商店依赖若干内部服务。请从全新靶机实例开始，独立完成购物车数据审查、主机凭据恢复和普通账户访问，再检查内部 Redis 的认证关系、服务版本、运行身份以及脚本执行环境。
+Shared Market 的后台服务需要定期进行安全检查。你接手了一台相关主机，现有维护记录并不完整，服务之间的信任关系也有待确认。
 
-**初始访问入口：** `https://shared.trytopwn.test/`。先将 `shared.trytopwn.test` 映射到靶机 IP。购物车结算按钮会进入独立的 `checkout.shared.trytopwn.test`；请从正常结算流程发现该主机名后再映射，不要预先添加尚未发现的主机名。
+~~~quiz
+title: 结算系统 Flag
+kind: flag
+prompt: |
+  提交结算流程中取得的完整 Web Flag。
+answer: "TTP{xn2ydwrsgbycvbcf}"
+match: trim
+hint: |
+  从正常购物车结算流程开始，检查客户端数据如何影响服务端查询。
+~~~
 
-本题不依赖其他 Challenge 的会话、Flag 或已取得的主机权限。请从公开商店重新完成结算 SQL 注入、SSH 凭据恢复和 IPython 启动任务，取得 dan_smith 的账户访问后再审查 Redis；最终只提交 Root Flag。
+~~~quiz
+title: dan_smith 用户 Flag
+kind: flag
+prompt: |
+  提交 dan_smith 用户主目录中的完整 User Flag。
+answer: "TTP{5aktycwuwfiycvdf}"
+match: trim
+hint: |
+  从结算业务中发现主机访问凭据，取得普通账户后，再检查后台定期任务如何运行。
+~~~
 
 ~~~quiz
 title: 获取 Root Flag
