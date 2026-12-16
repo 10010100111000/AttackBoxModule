@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent SSH player path for Race User and FIFO/MD5 TOCTOU Root Flags."""
+"""Independent SSH player path using an explicit FIFO-open handshake for TOCTOU."""
 from __future__ import annotations
 
 import os
