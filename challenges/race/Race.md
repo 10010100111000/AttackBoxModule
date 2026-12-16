@@ -1,7 +1,6 @@
 ---
 category: Linux Privilege Escalation
 tags:
-  - Info Disclosure
   - SSTI
   - SSH
   - TOCTOU
@@ -18,9 +17,7 @@ lab: race
 
 ## 任务
 
-从全新靶机实例的公开 HTTP 入口开始，独立完成 Web、普通 Linux 用户和 Root 三个阶段的安全评估，并分别提交对应 Flag。三个阶段使用同一台目标主机。
-
-**访问入口：** `http://<靶机IP>:80/`（HTTP/80，站点应用位于 `/racers/`）。不需要额外的 hosts 映射。
+Race 是一个内容管理站点，相关业务运行在一台 Linux 主机上。你受邀检查这套系统的安全性，确认公开应用与主机维护机制之间是否存在权限边界问题。
 
 ~~~quiz
 title: Web Flag
