@@ -19,5 +19,6 @@ kind: flag
 prompt: |
   提交通过远程访问取得的普通 Linux 用户所持有的完整 Flag。
 answer: "TTP{h26ibitfcz26y2np}"
+hint: 从 UDP/500 的 IKE 服务开始，留意 Aggressive Mode 握手中可被离线验证的 PSK 信息；恢复凭据后通过 SSH 确认普通用户身份。
 match: trim
 ~~~
