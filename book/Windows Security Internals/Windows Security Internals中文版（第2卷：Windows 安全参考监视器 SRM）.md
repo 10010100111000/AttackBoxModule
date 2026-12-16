@@ -4849,7 +4849,7 @@ PS> Get-NtGrantedAccess $sd
 
 #### 执行自主访问检查
 
-前面的示例已经介绍过 DACL 的基本作用。本节进一步说明系统如何依次处理 ACE，以及如何根据尚未授予的访问掩码决定何时继续或结束检查。代码清单 7-17 给出了本书用于说明原理的实现。
+前面已经介绍了 DACL 如何控制对象访问。本节进一步说明访问检查如何按 DACL 中的 ACE 顺序处理允许和拒绝条目，并通过 `RemainingAccess` 记录尚未满足的请求权限。代码清单 7-17 给出用于讲解这一过程的教学实现。
 
 ~~~
 function Get-DiscretionaryAccess {
@@ -4926,11 +4926,11 @@ function Get-DiscretionaryAccess {
 
 *代码清单 7-17：自主访问检查算法*
 
-首先，检查安全描述符中是否存在 DACL，以及该 DACL 是否为 NULL ACL❶。如果安全描述符没有 DACL，或者 DACL 是 NULL ACL，就没有需要执行的自主访问控制策略。此时，函数会将剩余访问掩码清零并返回，表示 DACL 不再限制访问；此前的强制访问检查仍然有效。
+首先检查安全描述符是否包含 DACL，以及该 DACL 是否为 NULL DACL❶。两者的访问语义相同：对象没有自主访问控制列表限制，DACL 阶段不会拒绝请求。对于普通令牌，函数将 `RemainingAccess` 清零，表示本阶段已满足全部剩余请求；此前的强制访问检查和令牌访问检查仍然有效。AppContainer 还需要通过独立的包身份或能力身份检查，因此本例会保留原始请求掩码，要求应用容器身份另行获得授权。
 
-确认存在需要检查的 DACL 后，开始依次遍历其中的 ACE❷。如果某个 ACE 设置了 `InheritOnly`，它只用于向子对象传播，不参与当前对象的访问检查，因此直接跳过❸。
+对于存在且非 NULL 的 DACL，系统按照 ACE 在列表中的实际顺序逐项检查❷。带有 `INHERIT_ONLY_ACE` 标志的 ACE 只用于继承到子对象，不参与当前对象的访问判定，因此跳过该条目❸。
 
-接下来，调用辅助函数 `Get-AceSid`，将 ACE 中的 SID 转换为实际需要比较的 SID❹。该函数会处理特殊的 *OWNER RIGHTS* SID：如果 ACE 中使用了该 SID，就将它映射为当前安全描述符的所有者 SID。代码清单 7-18 展示了这一辅助函数。
+随后取得 ACE 中用于身份匹配的 SID❹。对于 *OWNER RIGHTS*（S-1-3-4），本书的辅助函数将其映射为安全描述符的 Owner SID，以便使用令牌中的所有者身份判断该 ACE 是否适用。代码清单 7-18 展示了这一转换。
 
 ~~~
 function Get-AceSid {
@@ -4957,15 +4957,15 @@ function Get-AceSid {
 
 取得 SID 后，算法根据 ACE 类型执行不同的处理。
 
-对于允许 ACE，算法检查其 SID 是否与令牌中能够用于允许检查的安全身份匹配。如果匹配，就从 `RemainingAccess` 中清除已由该 ACE 满足的权限位❺。这表示该 ACE 满足了相应的请求权限，而不是修改对象本身的 DACL。
+对于允许 ACE，算法检查 ACE SID 是否与令牌中可用于允许匹配的身份相符。匹配成功后，从 `RemainingAccess` 中移除该 ACE 掩码所覆盖的请求位❺。DACL 按顺序处理，因此后续 ACE 只处理尚未满足的访问位；已经由前面的允许 ACE 满足的请求位，不再参与后续拒绝匹配。
 
-对于拒绝 ACE，系统会检查令牌中可参与拒绝匹配的身份，包括启用 SID 和标记为仅拒绝（Deny Only）的 SID，因此示例使用 `DenyOnly` 参数❻。进入受限 SID 检查轮次时，`Restricted` 参数会将匹配范围切换到 Restricting SID 列表；此时同样要考虑其中标记为 Deny Only 的 SID。若匹配的拒绝 ACE 覆盖仍未满足的请求权限，检查即告失败。已经由本轮先前处理的允许 ACE 满足的权限位，不再出现在当前剩余掩码中。
+对于拒绝 ACE，算法检查令牌中可参与拒绝匹配的 SID，包括启用 SID 和标记为 `Deny Only` 的 SID❻。进入限制 SID 检查轮次时，`Restricted` 参数将匹配范围切换为 Restricting SID 列表，并继续按拒绝匹配规则处理其中的 SID。若拒绝 ACE 的掩码与 `RemainingAccess` 中尚未满足的请求位相交，该请求即被拒绝。已由前序允许 ACE 满足的访问位已从剩余掩码移除，不会再被后续拒绝 ACE 拒绝。
 
 接下来是允许复合（AllowedCompound）ACE。此类 ACE 分别保存客户端 SID（`Sid`）和服务器 SID（`ServerSid`）。算法通过 `Get-AceSid` 分别处理这两个 SID：若 SID 为 *OWNER RIGHTS*，则替换为安全描述符的所有者 SID；随后使用同一个有效令牌检查客户端和服务器两个身份❼。只有两个 SID 都与令牌中的适用身份匹配，ACE 才能授予相应访问权限。
 
-最后，算法处理允许回调（AllowedCallback）ACE。除了检查 SID 是否匹配，还会调用 `Test-NtAceCondition`，判断 ACE 中的条件表达式是否满足❽。若条件表达式返回 `True`，就从剩余访问掩码中移除该 ACE 的访问掩码。这里还需要从安全描述符中传入资源属性；本章稍后的“中央访问策略”一节会进一步介绍这些属性。
+最后，算法处理允许回调（AllowedCallback）ACE。除检查 SID 是否匹配外，还调用 `Test-NtAceCondition` 对 ACE 中的条件表达式求值❽。只有 SID 匹配且条件表达式成立时，才从剩余访问掩码中移除该 ACE 的访问掩码。求值时还要传入安全描述符中的资源属性，以供表达式引用；后面的中央访问策略部分会进一步介绍资源属性。
 
-本示例没有实现拒绝回调（Denied Callback）ACE，也没有实现对象回调 ACE。这里应区分 **ACE 格式本身**、**具体访问检查接口**和**本书的教学算法**：Windows 定义了允许与拒绝两类条件 ACE；`AuthzAccessCheck` 可以在其授权上下文和回调机制下处理相应的 callback ACE。另一方面，不能因为某个内核访问检查路径或特定资源管理器不处理条件 ACE，就笼统推断所有 Windows 访问检查都采用相同实现。本节代码只演示普通允许/拒绝 ACE 和部分允许回调 ACE 的处理过程，不代表内核或 Authz 的完整实现。
+本示例实现了普通允许/拒绝 ACE、允许复合 ACE 和允许回调 ACE，未实现拒绝回调 ACE及对象类型 ACE。需要区分 ACE 的数据格式与访问检查接口的处理能力：Windows 定义了允许和拒绝两类条件 ACE；用户模式的 `AuthzAccessCheck` 可在授权上下文中处理条件 ACE，并根据调用方提供的回调信息评估条件。本节代码只展示部分 ACE 类型的处理逻辑，不等同于内核访问检查或 Authz 的完整实现。
 
 条件表达式的求值结果也不只有真和假：
 
@@ -4979,9 +4979,9 @@ function Get-AceSid {
 
 参考：[Conditional ACEs](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/10dc22eb-788d-4343-b556-0b6969fe58ca)、[Conditional ACE Applicability](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/a7a7c600-5a5f-4391-b6fe-d073ce8e8a77)。
 
-每次处理 ACE 后，检查是否仍存在未满足的请求权限❾。对于本例这种显式请求访问权的检查，如果剩余掩码已经清零，即可结束遍历。这正是 ACE 顺序会影响检查结果的原因。规范顺序需要同时考虑显式 ACE 与继承 ACE 等因素，而不是无条件将所有拒绝 ACE 移到最前面。
+每处理完一条 ACE，算法都会检查是否还存在未满足的请求权限❾。对于显式请求访问权的检查，当 `RemainingAccess` 清零时，所有请求位均已得到处理，可以结束遍历；若仍有访问位，则继续检查后续 ACE。由于允许 ACE 会减少剩余掩码，拒绝 ACE 只针对尚未满足的请求位生效，因此 ACE 顺序会直接影响访问检查结果。DACL 的规范排序还需考虑显式与继承 ACE 的顺序规则，不能简单地将所有拒绝 ACE 一律移到最前面。
 
-最后，将未满足的访问权限写回上下文中的 `RemainingAccess`❿。若仍存在必须由 DACL 授予的权限位，访问检查将失败。空 DACL 本身不会通过 ACE 授予任何权限，但此前由所有者规则或适用特权满足的权限仍应根据相应检查结果处理。因此，不能将空 DACL 简化为对所有主体、所有访问请求一律拒绝。
+遍历结束后，将尚未满足的访问位写回上下文中的 `RemainingAccess`❿。若该掩码仍包含请求权限，表示 DACL 未能满足完整请求，访问检查返回拒绝。空 DACL 与 NULL DACL 不同：空 DACL 不包含任何 ACE，因此不会通过 DACL 授予访问；但在进入 DACL 阶段前，已由适用特权或所有者规则满足的访问位仍然有效。
 
 ![DACL 检查中的 Remaining Access](./image/diagrams/dacl-access-check.svg)
 
