@@ -5322,9 +5322,9 @@ function Get-AceSid {
 
     $sid = $Ace.Sid
     if (Compare-NtSid $sid -KnownSid OwnerRights) {
-        $sid = $Owner
+        $sid = $Owner.Sid
     }
-    if ((Compare-NtSid $sid -KnownSid Self) -and ($null -NE $Principal)) {
+    if ((Compare-NtSid $sid -KnownSid Self) -and ($null -ne $Principal)) {
         $sid = $Principal
     }
     return $sid
@@ -5357,7 +5357,7 @@ Full Access
 
 我们首先创建一个安全描述符，将所有者和组设置为 *SYSTEM* 用户 SID，并添加一个允许 ACE，授予 *SELF* SID GenericAll 访问权限 ❶。根据访问检查规则，这不应授予用户对该资源的任何访问权限。我们可以通过调用 `Get-NtGrantedAccess` ❷ 来确认这一点。
 
-接下来，我们获取有效令牌的用户 SID，并将其作为 Principal 参数传递给 `Get-NtGrantedAccess` ❸。然后，DACL 检查会将 *SELF* SID 替换为 Principal SID，该 SID 与当前用户匹配，因此授予完全访问权限。此检查仅替换 DACL 和 SACL 中的 SID；将 *SELF* 设置为所有者 SID 不会授予任何访问权限。
+接下来，我们获取有效令牌的用户 SID，并将其作为 Principal 参数传递给 `Get-NtGrantedAccess` ❸。然后，DACL 检查会将 *SELF* SID 替换为 Principal SID，该 SID 与当前用户匹配，因此授予完全访问权限。此处的主体替换作用于 DACL 中的 ACE：系统将 *SELF* SID 替换为调用者提供的 Principal SID，再按替换后的 SID 执行匹配。安全描述符的 Owner 字段仍由独立的所有者检查处理。
 
 另一个参数 ObjectTypes 的实现要复杂得多。它提供了对访问检查过程有效的 GUID 列表。每个 GUID 表示要访问的对象类型；例如，您可能有一个与计算机对象关联的 GUID，以及另一个与用户对象关联的 GUID。
 
@@ -5539,7 +5539,7 @@ STATUS_ACCESS_DENIED               ReadControl  Property Z
 
 我们首先在带有对象类型树但不带ResultList参数的情况下运行访问检查，请求ReadControl和WriteOwner访问权限❸。我们使用Denied ACE，因为它匹配对象类型树中的ObjectType GUID。正如我们所预期的那样，这导致访问检查过程返回STATUS_ACCESS_DENIED，授予的访问权限为None❹。
 
-当我们再次执行访问检查，这次带有ResultList参数时，我们会收到一个访问检查结果列表❺。顶层对象条目仍然表明拒绝访问，但属性集1及其子项获得了访问权限❻。这个结果对应于图7-6中显示的树。还要注意，被拒绝访问的条目并未显示空的授予访问权限；相反，它们表明如果请求成功，ReadControl访问权限本应获得。这是访问检查在底层实现方式的一个产物，几乎肯定不应被使用。
+当我们再次执行访问检查，这次带有ResultList参数时，我们会收到一个访问检查结果列表❺。顶层对象条目仍然表明拒绝访问，但属性集1及其子项获得了访问权限❻。这个结果对应于图7-6中显示的树。还要注意，部分状态为 `STATUS_ACCESS_DENIED` 的节点仍显示了 `SpecificGrantedAccess`。这是逐节点结果列表保留的访问掩码信息；判断节点是否通过检查时，应同时查看 `Status` 和 `SpecificGrantedAccess`，不能只依据授予掩码是否非空。
 
 理解 CAP 最重要的是记住：**资源本地 DACL 与每一条适用的中央访问规则必须同时满足**。中央访问策略不是覆盖本地 DACL 的“更高优先级允许列表”，而是在本地授权之外增加企业级授权约束。每条适用规则的有效访问结果都进一步限制最终授予的权限。
 
@@ -5551,13 +5551,7 @@ STATUS_ACCESS_DENIED               ReadControl  Property Z
 
 
 
-参考：[AccessCheckByType](https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-accesscheckbytype)、[AccessCheckByTypeResultList](https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-accesscheckbytyperesultlist)、[MS-ADTS：Checking Object-Specific Access](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/3da5080d-de25-4ac8-9f2b-982709253dfb)、[ACCESS_ALLOWED_OBJECT_ACE](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-access_allowed_object_ace)、[ACCESS_DENIED_OBJECT_ACE](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-access_denied_object_ace)。
-
-
-
-参考：[MS-DTYP：Access Check Algorithm Pseudocode](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/4f1bbcbb-814a-4c70-a11e-2a5b8779a6f9)、[MandatoryIntegrityCheck Algorithm](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/ae69a089-473d-4c23-bf3d-7a12a9d11123)、[Central Authorization Policy Rule](https://learn.microsoft.com/en-us/windows/win32/secauthz/central-authorization-policy-rule)。
-
-参考：[MS-DTYP：Access Check Algorithm Pseudocode（含 CAP 与 Recovery CAP 处理）](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/4f1bbcbb-814a-4c70-a11e-2a5b8779a6f9)、[GetCentralizedAccessPolicy](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/42b7ff23-b8be-44d2-80ed-ff1a1ef5f316)、[Central Authorization Policy Rule](https://learn.microsoft.com/en-us/windows/win32/secauthz/central-authorization-policy-rule)。
+参考：[AccessCheckByType](https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-accesscheckbytype)、[AccessCheckByTypeResultList](https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-accesscheckbytyperesultlist)、[MS-ADTS：Checking Object-Specific Access](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/3da5080d-de25-4ac8-9f2b-982709253dfb)、[ACCESS_ALLOWED_OBJECT_ACE](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-access_allowed_object_ace)、[ACCESS_DENIED_OBJECT_ACE](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-access_denied_object_ace)、[MS-DTYP：Access Check Algorithm Pseudocode](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/4f1bbcbb-814a-4c70-a11e-2a5b8779a6f9)、[MandatoryIntegrityCheck Algorithm](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/ae69a089-473d-4c23-bf3d-7a12a9d11123)、[Central Authorization Policy Rule](https://learn.microsoft.com/en-us/windows/win32/secauthz/central-authorization-policy-rule)、[GetCentralizedAccessPolicy](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/42b7ff23-b8be-44d2-80ed-ff1a1ef5f316)。
 
 #### 中央访问策略
 
