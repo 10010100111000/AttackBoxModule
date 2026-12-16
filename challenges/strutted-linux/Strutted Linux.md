@@ -2,14 +2,34 @@
 category: Linux Privilege Escalation
 tags:
   - Sudo
-summary: 主机维护账户获准使用网络抓包工具，请检查这项授权的实际执行权限。
+summary: 一台图片托管服务器即将交接，维护账户的权限记录需要重新核对。
 level: medium
 lab: strutted
 ---
 
-请从全新靶机实例的公开入口开始，独立完成取得主机账户所需的路径，再审查本地维护授权，取得目标容器的 Root Flag。
+运维团队接手一台旧服务器时，发现维护账户的授权记录并不完整。你受邀协助核对这台主机的权限配置。
 
-**访问入口：** `http://<靶机IP>:80/`。
+~~~quiz
+title: Tomcat 服务账户 Flag
+kind: flag
+prompt: |
+  提交 Tomcat 服务账户可读取的完整 Web Flag。
+answer: "TTP{h4n7k2m5q6r3s4vw}"
+match: trim
+hint: |
+  从图片上传服务开始，检查应用服务端处理文件时的执行身份。
+~~~
+
+~~~quiz
+title: james 用户 Flag
+kind: flag
+prompt: |
+  提交 james 用户主目录中保存的完整 User Flag。
+answer: "TTP{m2q7r5c4d6p3t7ab}"
+match: trim
+hint: |
+  检查 Tomcat 的账户配置，确认其中的凭据是否被主机登录账户复用。
+~~~
 
 ~~~quiz
 title: 获取 Root Flag
