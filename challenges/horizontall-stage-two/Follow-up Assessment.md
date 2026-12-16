@@ -2,16 +2,14 @@
 category: Linux Privilege Escalation
 tags:
   - Insecure Deserialization
-summary: 从公开 Web 入口开始，评估内部服务与本地权限边界，取得系统级访问证明。
+summary: Horizontall 的内部服务与主机维护权限需要进一步核对。
 level: easy
 lab: horizontall
 ---
 
 # Follow-up Assessment
 
-请从全新靶机实例开始，不依赖其他 Challenge 的会话、Flag 或已建立的主机权限。先从公开 Web 入口调查站点与 API 服务，取得必要的主机访问能力，再检查内部服务与本地权限边界，完成系统级评估。
-
-**访问入口：** `http://<靶机IP>:80/`。从页面 JavaScript 资源发现 API 主机名后，将该主机名映射到同一靶机 IP，再检查管理功能；取得主机访问能力后，继续评估内部 Web 服务与本地权限边界。
+Horizontall 的开发团队最近发现内部维护服务存在异常行为。你受邀继续检查这台主机，确认内部服务与本地权限配置是否安全。
 
 ~~~quiz
 title: 确认内部 Web 应用的监听端口
@@ -23,6 +21,17 @@ match: trim
 ~~~
 
 完成评估后提交系统级 Flag。
+
+~~~quiz
+title: Horizontall 用户 Flag
+kind: flag
+prompt: |
+  提交普通 Linux 用户主目录中保存的完整 User Flag。
+answer: "TTP{o7hj2vairvcsl52q}"
+match: trim
+hint: |
+  检查 Web 应用配置与主机账户之间是否存在凭据复用，并确认发现的凭据能否用于主机登录。
+~~~
 
 ~~~quiz
 title: 获取 Horizontall 系统级访问的 Flag
