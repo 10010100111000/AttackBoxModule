@@ -1,0 +1,150 @@
+name: Usage four Challenge independent player E2E
+
+on:
+  pull_request:
+    paths:
+      - "labs/usage/**"
+      - "challenges/usage/**"
+      - "challenges/11-usage/**"
+      - "challenges/usage-admin-avatar-upload/**"
+      - "challenges/usage-7za-listfile/**"
+      - "scripts/generate_usage_release.py"
+      - ".github/workflows/usage-e2e.yml"
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "labs/usage/**"
+      - "challenges/usage/**"
+      - "challenges/11-usage/**"
+      - "challenges/usage-admin-avatar-upload/**"
+      - "challenges/usage-7za-listfile/**"
+      - "scripts/generate_usage_release.py"
+      - ".github/workflows/usage-e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: usage-independent-e2e-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          fetch-depth: 0
+
+      - name: Generate a temporary Flag release and verify idempotency
+        id: flags
+        run: |
+          set -euo pipefail
+          RELEASE_VERSION=0.0.0-ci
+          python3 scripts/generate_usage_release.py --version "$RELEASE_VERSION"
+          manifest="labs/usage/flags/releases/$RELEASE_VERSION.json"
+          before=$(sha256sum "$manifest" | cut -d' ' -f1)
+          python3 scripts/generate_usage_release.py --version "$RELEASE_VERSION"
+          after=$(sha256sum "$manifest" | cut -d' ' -f1)
+          test "$before" = "$after"
+          python3 -m py_compile scripts/generate_usage_release.py labs/usage/tests/attack_chain.py labs/usage/tests/normal_business.py
+          python3 - <<'PY'
+          import json, pathlib, re
+          root = pathlib.Path(".")
+          flags = json.loads((root / "labs/usage/flags/releases/0.0.0-ci.json").read_text())["flags"]
+          assert set(flags) == {"database", "user", "root"}
+          assert len(set(flags.values())) == 3
+          for name, value in flags.items():
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value)
+              assert (root / f"labs/usage/flags/{name}.txt").read_text().strip() == value
+              print("::add-mask::" + value)
+          checks = {
+              "challenges/11-usage/blind-recovery.md": [flags["database"]],
+              "challenges/usage/Usage.md": [flags["user"], flags["root"]],
+              "challenges/usage-admin-avatar-upload/admin-avatar-upload.md": [flags["user"]],
+              "challenges/usage-7za-listfile/7za-listfile.md": [flags["root"]],
+          }
+          for path, expected in checks.items():
+              content = (root / path).read_text()
+              assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == expected, path
+              assert re.search(r"(?m)^lab: usage$", content), path
+          print("PASS: three temporary release Flags match all four Challenge answer sets")
+          PY
+          echo "database=$(python3 -c 'import json;print(json.load(open("labs/usage/flags/releases/0.0.0-ci.json"))["flags"]["database"])')" >> "$GITHUB_OUTPUT"
+          echo "user=$(python3 -c 'import json;print(json.load(open("labs/usage/flags/releases/0.0.0-ci.json"))["flags"]["user"])')" >> "$GITHUB_OUTPUT"
+          echo "root=$(python3 -c 'import json;print(json.load(open("labs/usage/flags/releases/0.0.0-ci.json"))["flags"]["root"])')" >> "$GITHUB_OUTPUT"
+
+      - name: Build the real Usage target and independent player
+        run: |
+          set -euo pipefail
+          docker build --pull --progress=plain -t ttp-usage:ci -f labs/usage/Dockerfile labs/usage
+          docker build --pull --progress=plain -t ttp-usage-attacker:ci -f labs/usage/tests/Dockerfile.attacker labs/usage/tests
+          docker image inspect ttp-usage:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
+          docker image inspect ttp-usage-attacker:ci --format 'ATTACKER_IMAGE_BYTES={{.Size}}'
+
+      - name: Verify each Challenge on its own fresh target instance
+        env:
+          EXPECTED_DB_FLAG: ${{ steps.flags.outputs.database }}
+          EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
+          EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          network=usage-independent-e2e
+          target=usage-target
+          cleanup() {
+            docker logs --tail 120 "$target" 2>/dev/null || true
+            docker rm -f usage-attacker "$target" 2>/dev/null || true
+            docker network rm "$network" 2>/dev/null || true
+            docker image rm ttp-usage-attacker:ci ttp-usage:ci 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          docker network create --internal "$network"
+
+          for stage in blind avatar integrated listfile; do
+            echo "=== Fresh Usage target: $stage Challenge ==="
+            docker rm -f "$target" >/dev/null 2>&1 || true
+            docker run -d --name "$target" --network "$network" \
+              --network-alias usage.trytopwn.test \
+              --network-alias admin.usage.trytopwn.test \
+              --memory 768m --cpus 1 --pids-limit 256 \
+              ttp-usage:ci >/dev/null
+
+            ready=0
+            for attempt in $(seq 1 180); do
+              state=$(docker inspect -f '{{.State.Status}}' "$target")
+              health=$(docker inspect -f '{{.State.Health.Status}}' "$target")
+              if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+                docker logs "$target"
+                exit 1
+              fi
+              if [ "$health" = healthy ]; then ready=1; break; fi
+              sleep 2
+            done
+            test "$ready" = 1
+
+            if [ "$stage" = blind ]; then
+              docker run --rm --network "$network" --memory 256m --cpus 1 --pids-limit 80 \
+                --entrypoint python3 ttp-usage-attacker:ci /tests/normal_business.py
+            fi
+
+            docker run --rm --network "$network" --memory 512m --cpus 1 --pids-limit 128 \
+              -e USAGE_STAGE="$stage" \
+              -e EXPECTED_DB_FLAG="$EXPECTED_DB_FLAG" \
+              -e EXPECTED_USER_FLAG="$EXPECTED_USER_FLAG" \
+              -e EXPECTED_ROOT_FLAG="$EXPECTED_ROOT_FLAG" \
+              ttp-usage-attacker:ci
+
+            docker stats --no-stream "$target" --format "Usage $stage target memory={{.MemUsage}} pids={{.PIDs}}"
+            docker rm -f "$target" >/dev/null
+          done
+          echo "PASS: Blind Recovery, Admin Avatar Upload, integrated Usage and 7za Listfile each completed from a separate fresh target instance."
+
+      - name: Summarize acceptance scope
+        if: always()
+        run: |
+          echo "Four player-facing Usage Challenges were tested from separate fresh containers: blind SQLi, Laravel-admin avatar upload, integrated User/Root chain, and focused p7zip listfile Root chain." >> "$GITHUB_STEP_SUMMARY"
+          echo "Normal blog/member workflows were separately exercised on a clean target. No target filesystem mounts, docker exec, or runtime Flag injection were used."
