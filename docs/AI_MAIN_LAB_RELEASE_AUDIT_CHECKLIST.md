@@ -106,7 +106,7 @@
 - [x] `titanic` — 已对照 HTB 官方机器说明、01xJB https://01xjb.github.io/writeups/hackthebox/linux/easy/titanic/、Zer0F8th https://revshell.tech/posts/htb-titanic/ 等公开路径核对：HTTP/80 Flask booking→隐藏 `dev.titanic.trytopwn.test` Gitea→booking `ticket` 参数路径穿越→Gitea SQLite PBKDF2→SSH developer→ImageMagick 7.1.1-35 官方 AppImage/CVE-2024-41817。确认 Apache 默认 VHost 直接接受靶机 IP，公开 booking 站不需要 hosts；只有开发 Gitea VHost 需要发现映射。修正文案：四道 Challenge 全部从公开 IP:80 独立起步，LastDeparture 不再暗示已有 developer 会话；DeveloperAccount 英文 Summary 已中文化；四道 Challenge 的每枚 Flag Quiz 均补充高层 Hint，覆盖归档下载边界、隐藏 Gitea/私有仓库、PBKDF2 凭据验证和 ImageMagick root cron 搜索路径。补齐 Gitea/SQLite 与 ImageMagick/CVE/Shared Library Hijacking 标签；release validator 现在要求每个 Flag Quiz 都有非空 Hint，workflow push 触发包含 audit 分支和 titanic-engineering 文件。历史审查分支 Titanic Full Player and Health Acceptance Run #183（`49713888371`）完整连续链全绿，但未分别在四个全新目标实例中验证每道 Challenge 的独立起步；本轮补充按 booking/engineering/web/linux 四个阶段分别重建靶机；Run #49716365691（`d21a1835a3368f47200bb317eefb4116c812a494`）全部通过，四道 Challenge 均从全新目标独立起步，包含 Root 与重启验收。此前完整连续链验收：Manifest/四道 Challenge/Hint 映射、单容器与权限隔离、真实 Archive 路径穿越、SQLite PBKDF2 凭据恢复、私有 Gitea API、SSH User Flag、独立玩家上传 `libxcb.so.1`、root cron/AppImage 加载、UID 0 精确 Root Flag，以及容器重启后 Archive/Gitea/User 持久化。桌面 Chromium Review Run #15（`49180236394`）12 项通过；Titanic 前端实现未变，可复用该浏览器证据。镜像 456,690,109 bytes，运行 132.1 MiB RSS、75 PIDs。
 - [ ] `trick` — `labs/trick/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [x] `underpass` — 已逐份复核综合题、SNMP 专项和 Mosh Root 专项：入口与真实服务一致，User/Root Flag 对应正确；Hint 指向 UDP 系统描述/管理页面关联，以及 sudo 授权的 Mosh 服务端与 UDP 终端行为。新增连续玩家 E2E #49274115857 从目标 IP 的 UDP SNMP system walk 开始，使用真实 daloRADIUS CSRF 登录，读取 `svcMosh` 真实 MD5-Password，离线字典恢复凭据，再通过真实 OpenSSH 读取 User Flag，并经 sudo Mosh UDP PTY 以 UID 0 读取 Root Flag；两枚 Flag 均与不可变 Manifest 精确匹配。原有独立 User/Root stage tests 仍各自通过，正常 daloRADIUS 管理 CRUD 与服务边界检查也通过。
-- [ ] `union` — `labs/union/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [~] `union` — 已核对 Alpine/PHP-FPM/Nginx/MariaDB/OpenSSH/iptables 实现与 HTB 原始路径；确认真实 UNION SQLi、MariaDB FILE、资格 Token 开放 SSH、X-Forwarded-For 命令注入及 www-data NOPASSWD sudo。修正 User/Root Challenge 的前置依赖文案，明确从公开 HTTP/80 初始状态独立起步；改造攻击客户端支持 qualifier/user/root 三种停止点，并把 E2E 改为三个全新目标实例分别验收。历史 Run #46232965382 仅证明单实例连续链，不作为独立起步证据。当前等待审查分支新 CI。
 - [ ] `usage` — `labs/usage/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `validation` — `labs/validation/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `variatype` — `labs/variatype/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -143,7 +143,7 @@
 ### 11-usage
 - [ ] `challenges/11-usage/blind-recovery.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### 12-union-qualifier
-- [ ] `challenges/12-union-qualifier/uhc-qualifier.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/12-union-qualifier/uhc-qualifier.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### alert
 - [ ] `challenges/alert/Blind-Review.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### artificial
@@ -523,9 +523,9 @@
 ### underpass-snmp
 - [x] `challenges/underpass-snmp/snmp.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### union
-- [ ] `challenges/union/http-header-firewall.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/union/http-header-firewall.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### union-ssh-credential-reuse
-- [ ] `challenges/union-ssh-credential-reuse/ssh-credential-reuse.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/union-ssh-credential-reuse/ssh-credential-reuse.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### usage
 - [ ] `challenges/usage/Usage.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### usage-7za-listfile
