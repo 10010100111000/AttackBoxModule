@@ -13,15 +13,7 @@ Daily Blogs 是一个提供公开文章与用户账户服务的网站。访客�
 
 请从公开业务开始，了解账户功能与主机日常维护之间的关系。
 
-**访问准备**
-
-公开 Web 服务开放在 TCP 80；后续主机访问使用 TCP 22 的 SSH。将目标 IP 添加到本机 hosts 文件：
-
-```text
-<TARGET_IP> usage.trytopwn.test
-```
-
-不要预先添加未发现的子域名。若目标使用独立虚拟主机，请通过正常的 HTTP 资产枚举发现后再添加。
+**访问入口：** `http://<靶机 IP>:80/`。在 AttackBox 的 hosts 文件中先将 `usage.trytopwn.test` 映射到平台提供的目标 IP。不要预先添加未发现的子域名；管理入口应通过正常的 HTTP 资产枚举发现。
 
 **任务**
 
@@ -32,6 +24,8 @@ title: Web foothold (User Flag)
 kind: flag
 prompt: |
   从 Daily Blogs 的公开业务开始调查，取得 Web 应用运行账户的权限，并提交该账户持有的完整 Flag。
+hint: |
+  账户恢复接口的响应可能泄露数据库查询结果。检查管理后台的账户认证和头像上传功能，确认上传内容最终由哪个服务账户执行。
 answer: "TTP{ylvdllgpxmtr72a5}"
 match: trim
 ```
@@ -40,7 +34,9 @@ match: trim
 title: System privilege (Root Flag)
 kind: flag
 prompt: |
-  继续调查主机上的维护任务与权限配置，取得系统最高权限并提交对应的完整 Flag。
+  从公开入口独立开始，完成应用 foothold、主机账户访问和维护权限审查，取得系统最高权限并提交对应的完整 Flag。
+hint: |
+  取得 Web 运行账户后，检查 SSH 访问、Monit 配置与账户凭据复用。进入维护账户后，重点审查 sudo 对归档工具的授权及其参数解析行为。
 answer: "TTP{xwzjtwluo47hecaf}"
 match: trim
 ```
