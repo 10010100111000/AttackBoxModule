@@ -8,14 +8,14 @@ on:
       - "labs/horizontall/scripts/generate_release.py"
       - "labs/horizontall/flags/**"
       - "labs/horizontall/README.md"
-      - ".github/workflows/horizontall-lab.yml"
+      - ".github/workflows/**"
   pull_request:
     paths-ignore:
       - "labs/horizontall/tests/**"
       - "labs/horizontall/scripts/generate_release.py"
       - "labs/horizontall/flags/**"
       - "labs/horizontall/README.md"
-      - ".github/workflows/horizontall-lab.yml"
+      - ".github/workflows/**"
   workflow_dispatch:
 permissions:
   contents: read
