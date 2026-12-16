@@ -8,7 +8,7 @@ tags:
   - ImageMagick
   - CVE-2024-41817
   - Shared Library Hijacking
-summary: 开发环境仍有一项尚未完成的主机维护审查。
+summary: 开发环境中的周期性图像处理任务涉及开发账户与系统权限边界。
 level: easy
 lab: titanic
 ---
@@ -22,8 +22,8 @@ title: 获取预订运营档案的 Flag
 kind: flag
 prompt: |
   提交预订运营档案阶段的完整 Flag。
-hint: |
-  预订页面生成的 JSON 票据由下载接口提供。观察下载接口如何处理客户端提供的票据标识，并结合公开部署资料确认实际归档位置。
+  hint: |
+    预订页面并不是目标 HTTP 服务唯一的站点。检查同一目标是否还有面向开发团队的虚拟主机；公开部署资料会记录归档文件的位置。随后回到预订下载接口，确认它如何处理客户端提供的票据标识。
 answer: "TTP{a7m4q2x5k6n3p7v2}"
 match: trim
 ~~~
