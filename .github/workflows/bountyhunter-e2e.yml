@@ -4,7 +4,6 @@ on:
   pull_request:
     paths:
       - "labs/bountyhunter/**"
-      - ".github/workflows/bountyhunter-e2e.yml"
       - ".github/workflows/bountyhunter-release.yml"
 permissions:
   contents: read
