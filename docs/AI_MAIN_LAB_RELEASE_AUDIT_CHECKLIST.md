@@ -45,7 +45,7 @@
 - [~] `bashed` — 已对照原始 Arrexel/phpbash 文件哈希、Apache `/dev/` 目录索引、`shell_exec`、www-data→scriptmanager sudo、root cron 执行 `/scripts/*.py` 的真实实现。综合题从 HTTP IP:80 完整起步；PHPBash 专项只到 www-data/User Flag；Root Cron 专项从全新 IP:80 重走 PHPBash→www-data→scriptmanager→root cron，不依赖上一题状态。三题均只提交对应 Flag，无多余知识 Quiz；Hint 与目录发现、脚本可写权限/执行身份边界一致。README 记录完整独立玩家 E2E，但当前分支仍待 CI 复验。
 - [x] `bike` — IP:80 入口正确；Handlebars 4.1.1 模板源注入与公开 SSTI 利用路径一致；现有 CI 从独立 HTTP attacker 验证 root 上下文并取得精确版本 Flag，完整 E2E 有效，无需改题面。
 - [x] `boardlight` — 对照 0xdf、IppSec 公开路径与 Dolibarr 17.0.0、Apache 双 VHost、默认 admin 登录、CVE-2023-30253、配置凭据复用、SSH larissa、Enlightenment SUID/CVE-2022-37706 核对。公开站点为 default vhost，直接 IP:80 可访问；CRM VHost 是后续枚举发现的资产，三道题面均不再提前透露 CRM/VHost 存在。Root 题不再写“系统管理员”，明确使用 root；Tag 清理无效的 Virtual Host/CMS/Code Injection/RCE/Linux Privesc，新增有来源依据的 `PHP Code Injection`，Root 题仅保留 Credential Reuse/SSH/SUID。历史完整链 CI #47129777560 复用，本轮仅改文案与 Tag，不改 Docker、不重跑 E2E。
-- [!] `bountyhunter` — 三份 Challenge 已完成正文叙事、分类/Tag、Quiz 与 Hint 的本轮编辑；入口为单一 HTTP VHost 的 IP:80，不需要 hosts。真实实现为 PHP SimpleXML `LIBXML_NOENT` XXE，取得 development 后 SSH，再经 sudo Python `eval` 票据验证器提权。当前仍阻断上线：main 无固定 release Manifest，User/Root 答案仍为 `*_default` 占位符；不得将文案审查完成误记为可发布。历史完整链仅作为路径参考，本轮未改 Docker、不重跑 E2E。
+- [!] `bountyhunter` — 三份 Challenge 已完成正文叙事、分类/Tag、Quiz 与 Hint 的本轮编辑。仅 Web 专项 XML External Entity 提供 HTTP IP:80 入口；综合题与 Skytrain Root 作为非 Web Challenge 不提供 HTTP 入口，服务发现由学员自行完成。真实实现为 PHP SimpleXML `LIBXML_NOENT` XXE，取得 development 后 SSH，再经 sudo Python `eval` 票据验证器提权。当前仍阻断上线：main 无固定 release Manifest，User/Root 答案仍为 `*_default` 占位符；不得将文案审查完成误记为可发布。历史完整链仅作为路径参考，本轮未改 Docker、不重跑 E2E。
 - [~] `cap` — 已对照 0xdf/IppSec 公开路径及 Flask 实现：Dashboard→未授权 `/download/0` PCAP IDOR→真实 FTP 控制流凭据→FTP/SSH User→Python `cap_setuid`→Root。两份 Challenge 已补齐 category/受控 Tag，改为不同叙事；移除 FTP/21、SSH/22 的提前端口提示和正文中的 capability 利用剧透，Flag Quiz 分别对应 Nathan/User 与 Root。历史完整 E2E #47548410339 可复用；本轮只改题面，不改 Docker、不重跑 E2E。
 - [~] `caption` — 公开入口必须使用 `caption.ttp` + hosts（HAProxy Host ACL）；Web/H2C/File 题入口一致。Thrift Root 题原先依赖已获得 Margo 账户，已改为从公开门户独立重走全链；已有四 Flag 网络 E2E。main tree 与 catalog 状态冲突（catalog 标注未合并/未发布），需核实发布状态并分支 CI 复验。
 - [~] `cat` — 已逐项对照公开 writeup、真实 PHP 投稿/评审、用户名存储型 XSS、SQLite 多语句写入、Rosa/Axel SSH、Apache 日志、内部 Gitea 1.22.0 CVE-2024-6886 和私有仓库 Basic Auth。`Cat Contest` 是 Web-only，只提交 web Flag；综合 `Cat` 从全新 HTTP IP:80 实例连续完成 Web/User/Root 三个阶段，三个 Flag 依次对应 web.txt、Axel user.txt、root.txt。Quiz Hint 分别指向评审如何处理用户资料、员工身份/运行日志、内部仓库审核流程，未把工具名和漏洞链直接写进题面。入口不需要 hosts，后续 Gitea 通过 SSH 隧道访问。README 记录单目标完整玩家 E2E 通过，当前分支 Challenge 文案待 CI 复验。
@@ -153,11 +153,11 @@
 ### authentication
 - [ ] `challenges/authentication/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### base
-- [x] `challenges/base/Base.md` — 正文采用客户委托/门禁卡开场，与 Base Web 的上线通知区分；删除正文重复 User/Root 目标，交由 Quiz 表达。保留 IP:80 入口；PHP 7.2 strcmp、Vim 交换文件、上传目录、www-data、john 凭据复用及 sudo find 均有实现依据。仅修改文案，不改 Docker、不重跑 E2E。
+- [x] `challenges/base/Base.md` — 正文采用客户委托/门禁卡开场，与 Base Web 的上线通知区分；删除正文重复 User/Root 目标，交由 Quiz 表达。作为非 Web Challenge，不提供 HTTP 入口，服务发现由学员自行完成；PHP 7.2 strcmp、Vim 交换文件、上传目录、www-data、john 凭据复用及 sudo find 均有实现依据。仅修改文案，不改 Docker、不重跑 E2E。
 ### base-web
 - [x] `challenges/base-web/Base Web.md` — 正文采用上线通知/验收人员口吻，不重复 Web 目标；由 Quiz 表达考核内容。IP:80 入口正确；strcmp、.swp、PHP 7.2 NULL、上传目录和 www-data 均对应实际代码，Flag 与可读的 User Flag 一致。仅修改文案，不改 Docker、不重跑 E2E。
 ### bashed
-- [x] `challenges/bashed/Bashed.md` — 正文采用交接会议对话形式，与其他题目区分；不在正文复述 User/Root 目标或攻击步骤，由 Flag Quiz 呈现目标。category、受控 Tag 与 IP:80 入口正确。仅修改文案，不改 Docker、不重跑 E2E。
+- [x] `challenges/bashed/Bashed.md` — 正文采用交接会议对话形式，与其他题目区分；不在正文复述 User/Root 目标或攻击步骤，由 Flag Quiz 呈现目标。category 与受控 Tag 正确；作为非 Web Challenge，不提供 HTTP 入口，服务发现由学员自行完成。仅修改文案，不改 Docker、不重跑 E2E。
 ### bashed-phpbash-webshell
 - [x] `challenges/bashed-phpbash-webshell/phpbash-webshell.md` — 正文采用现场记录形式，不写成操作指令；category 与 `Web Shell` Tag 正确。依据 Arrexel/phpbash 上游定义，确认它是浏览器内 Web Shell，不是 Command Injection；Flag 对应 www-data 执行上下文。入口 IP:80 正确。仅修改文案，不改 Docker、不重跑 E2E。
 ### bashed-root-cron
@@ -165,7 +165,7 @@
 ### bike
 - [x] `challenges/bike/Bike.md` — 正文采用偶然发现网站的轻松口吻，与 Base/Bashed 的委托和交接叙事区分；不重复 Root 目标，交由 Flag Quiz 表达。保留 Web Security / SSTI，Hint 仅提供观察方向，IP:80 入口正确。仅修改文案，不改 Docker、不重跑 E2E。
 ### boardlight
-- [x] `challenges/boardlight/BoardLight.md` — 改为客户委托短邮件叙事，移除正文中提前透露 CRM VHost 的内容及攻击步骤；Flag 目标统一使用 root。IP:80 初始入口正确，历史完整链 CI #47129777560 复用，本轮不重跑 E2E。
+- [x] `challenges/boardlight/BoardLight.md` — 改为客户委托短邮件叙事，移除正文中提前透露 CRM VHost 的内容及攻击步骤；Flag 目标统一使用 root。作为非 Web Challenge，不提供 HTTP 入口或 CRM 主机名，服务发现由学员自行完成；历史完整链 CI #47129777560 复用，本轮不重跑 E2E。
 ### boardlight-web
 - [x] `challenges/boardlight-web/BoardLight Web.md` — 改为供应商评估情境，正文不透露隐藏 CRM VHost；Tag 采用新增的受控 `PHP Code Injection`，不再使用泛化 RCE/CMS/Virtual Host。IP:80 初始入口正确，Web Flag 对应 www-data 可读文件；历史完整链 CI #47129777560 复用，本轮不重跑 E2E。
 ### bountyhunter
@@ -177,9 +177,9 @@
 ### camera-database
 - [x] `challenges/camera-database/Camera Database.md` — 已明确从 HTTP IP:3305 Apache 默认页开始，无需 hosts 或先行端口扫描；SQLi、PHP 用户身份、MySQL UDF、`@@plugin_dir` 与 Root Flag Quiz/Hint 已对照真实实现。#22 独立网络攻击端从服务发现开始，完成真实 SQLi→PHP→UDF→MySQL UID 0，并通过 HTTP callback 取得与 Manifest 精确匹配的 Root Flag。
 ### cap-packet-drop
-- [~] `challenges/cap-packet-drop/Packet-Drop.md` — 已改为值班记录叙事；补齐 Linux Fundamentals、IDOR/PCAP Analysis/FTP/SSH/Credential Reuse Tag；正文只给 HTTP IP:80，不提前列出 FTP/SSH 端口。Quiz 指向 Nathan User Flag，Hint 引导检查快照归属与通信内容。历史 E2E #47548410339 复用，本轮未重跑。
+- [~] `challenges/cap-packet-drop/Packet-Drop.md` — 已改为值班记录叙事；补齐 Linux Fundamentals、IDOR/PCAP Analysis/FTP/SSH/Credential Reuse Tag；作为非 Web Challenge 不提供 HTTP 入口，FTP/SSH 服务由学员自行枚举。Quiz 指向 Nathan User Flag，Hint 引导检查快照归属与通信内容。历史 E2E #47548410339 复用，本轮未重跑。
 ### cap-setuid
-- [~] `challenges/cap-setuid/Setuid-Surprise.md` — 已改为旧主机交接便笺叙事；补齐 Linux Privilege Escalation、IDOR/PCAP Analysis/Credential Reuse/FTP/SSH/Capabilities Tag；正文不再提前列出端口、Python capability 或利用顺序。保留 User/Root 两个 Flag 阶段。历史 E2E #47548410339 复用，本轮未重跑。
+- [~] `challenges/cap-setuid/Setuid-Surprise.md` — 已改为旧主机交接便笺叙事；补齐 Linux Privilege Escalation、IDOR/PCAP Analysis/Credential Reuse/FTP/SSH/Capabilities Tag；作为非 Web Challenge 不提供 HTTP 入口，服务发现由学员自行完成；正文不提前列出 Python capability 或利用顺序。保留 User/Root 两个 Flag 阶段。历史 E2E #47548410339 复用，本轮未重跑。
 ### caption-cache-poisoning
 - [ ] `challenges/caption-cache-poisoning/Firewall Review.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### caption-file-traversal
