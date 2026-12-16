@@ -124,8 +124,11 @@ jobs:
           print("PASS: Manifest = two baked seeds = two progressive Challenge mappings")
           PY
 
-      - name: Syntax-check generator and independent player
-        run: python3 -m py_compile scripts/generate_headless_release.py labs/htb-headless/tests/acceptance.py
+      - name: Syntax-check generator, independent player and manual release workflow
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_headless_release.py labs/htb-headless/tests/acceptance.py
+          ruby -e 'require "yaml"; YAML.parse_file(".github/workflows/headless-release.yml"); puts "PASS: manual release workflow YAML syntax"'
 
       - name: Build one Headless target image with baked Flags
         run: |
