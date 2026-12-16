@@ -19,7 +19,6 @@ lab: bashed
 
 备注：请不要仅凭口头说明关闭工单。
 
-**访问入口：** `http://<靶机IP>:80/`
 
 ~~~quiz
 title: Scheduled Maintenance
