@@ -62,9 +62,9 @@ jobs:
           expected = {
               "challenges/forge/Forge.md": [flags["ssrf"], flags["ftp"], flags["user"], flags["root"]],
               "challenges/forge-internal-portal/Internal Portal.md": [flags["ssrf"]],
-              "challenges/forge-ftp-file-read/FTP File Read.md": [flags["ftp"]],
-              "challenges/forge-ssh-foothold/SSH Foothold.md": [flags["user"]],
-              "challenges/forge-remote-manage/Remote Manage.md": [flags["root"]],
+              "challenges/forge-ftp-file-read/FTP File Read.md": [flags["ssrf"], flags["ftp"]],
+              "challenges/forge-ssh-foothold/SSH Foothold.md": [flags["ssrf"], flags["ftp"], flags["user"]],
+              "challenges/forge-remote-manage/Remote Manage.md": [flags["ssrf"], flags["ftp"], flags["user"], flags["root"]],
           }
           for filename, answers in expected.items():
               content = (root / filename).read_text()
@@ -74,7 +74,7 @@ jobs:
               for name in ("ssrf", "ftp", "user", "root"):
                   output.write(f"{name}={flags[name]}\n")
                   print(f"::add-mask::{flags[name]}")
-          print("PASS: release manifest = four baked seeds = five Challenge mappings")
+          print("PASS: release manifest = four baked seeds = five cumulative Challenge mappings")
           PY
 
       - name: Syntax-check generator, target and independent player
