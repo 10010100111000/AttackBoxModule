@@ -82,16 +82,19 @@ jobs:
               "challenges/headless/Headless.md": {
                   "category": "Linux Privilege Escalation",
                   "questions": ["/support", "User-Agent", "/dashboard", "dvir", "sudo -l", "/usr/bin/syscheck"],
+                  "tags": ["XSS", "Command Injection", "Sudo", "PATH Hijacking"],
                   "flags": [flags["user"], flags["root"]],
               },
               "challenges/htb-headless-report-review/Report Review.md": {
                   "category": "Web Security",
                   "questions": ["User-Agent", "/dashboard", "dvir"],
+                  "tags": ["XSS", "Command Injection"],
                   "flags": [flags["user"]],
               },
               "challenges/htb-headless-syscheck/Syscheck.md": {
                   "category": "Linux Privilege Escalation",
                   "questions": ["sudo -l", "/usr/bin/syscheck", "./initdb.sh"],
+                  "tags": ["Sudo", "PATH Hijacking"],
                   "flags": [flags["user"], flags["root"]],
               },
           }
@@ -99,7 +102,10 @@ jobs:
               challenge = (root / filename).read_text()
               assert "lab: htb-headless" in challenge
               assert re.search(rf"(?m)^category: {re.escape(specification['category'])}$", challenge), filename
-              assert re.search(r"(?m)^tags:\s*\n(?:[ \t]+-[ \t]+\S+[^\n]*\n?)+", challenge), filename
+              tag_block = re.search(r"(?ms)^tags:[ \t]*\n((?:[ \t]+-[ \t]+[^\n]+\n?)+)", challenge)
+              assert tag_block, filename
+              actual_tags = [line.split("-", 1)[1].strip() for line in tag_block.group(1).splitlines()]
+              assert actual_tags == specification["tags"], (filename, actual_tags)
               blocks = re.findall(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$", challenge)
               question_answers, flag_answers = [], []
               for index, block in enumerate(blocks, start=1):
