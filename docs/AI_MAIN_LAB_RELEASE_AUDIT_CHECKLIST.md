@@ -61,16 +61,16 @@
 - Strutted：Web、User、Root 三道 Challenge 的累计 Flag 映射与三个全新目标玩家链均通过，保持已完成。
 - CrossFit：Web、User、Root 累计映射与 Hint 已修正；三个全新目标分别完成完整玩家链，保持已完成。Lab 尚未加入 catalog，也未发布 GHCR。
 - Era：完整综合玩家链 Run #49407750300 已通过；独立 Challenge 文件仍有累计映射待复核项，不重复执行已通过的集成链。
-- Expressway：Root Challenge 已修正为 User+Root；静态内容和服务 Smoke 已通过，两个全新目标的玩家 E2E 正在运行。
+- Expressway：Root Challenge 已修正为 User+Root；服务 Smoke #49763040062、静态 Content #49763498118 和两个全新目标玩家 E2E #49763127946 全部通过。
 
-**当前工作位置：Expressway**。完成后继续处理 Era 尚未闭环的独立 Challenge 项，再按清单顺序处理后续未完成 Lab。
+**当前工作位置：Era 独立 Challenge 映射复核**。综合玩家链已通过，不重复运行；只处理五个专项 Challenge 的累计 Flag 顺序、Hint 和独立起步验收。
 
 ### 本轮 E2E 边界
 
 - Race、Shared、Shocker、Strutted、CrossFit 均已有真实外部玩家路径证据；仅在累计 Flag 或独立起步验收存在真实缺口时才补跑。
 - Strutted 的 Run #49758950947 分别在三个全新目标验证 Web、Web+User、Web+User+Root。
 - CrossFit 的 Run #49760603626 分别在三个全新目标重放完整累计玩家链；静态内容由 Run #49762214525 验证。
-- Expressway 的 Smoke Run #49763040062 与 Content Run #49763498118 已通过；Player Run #49763127946 正在分别验证 User 与 Root 两个全新目标。
+- Expressway 的 Smoke Run #49763040062 与 Content Run #49763498118 已通过；Player Run #49763127946 在两个全新目标分别完成 User 与 Root Challenge 的 IKE→SSH→Root 路径。
 - 静态 Flag/Manifest/Hint 检查不能替代真实玩家 E2E；单一完整链也不能自动替代多个 Challenge 的独立起步验收。
 
 ## 每道 Challenge 必须完成的核对
