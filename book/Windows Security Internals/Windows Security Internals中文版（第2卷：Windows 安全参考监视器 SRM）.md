@@ -5148,6 +5148,10 @@ LowBox 令牌在传统用户/组身份检查之外，还执行应用容器身份
 
 ```
 ## 在 Get-DiscretionaryAccess 中初始化 $access 后加入以下代码。
+## 本示例不实现 LowBox 双身份检查与 ObjectTypeList 的联合计算。
+if ($token.AppContainer -and $null -ne $Context.ObjectTypes) {
+    throw "LowBox access checks with ObjectTypeList are not implemented in this example."
+}
 $ac_access = $Context.DesiredAccess
 if (!$token.AppContainer -or $Restricted) {
     $ac_access = Get-NtAccessMask 0
@@ -5155,11 +5159,6 @@ if (!$token.AppContainer -or $Restricted) {
 $effective_access = $access -bor $ac_access
 
 ## 将 ACE switch 语句中的 Allowed 分支替换为以下代码。
-## 本示例不实现 LowBox 双身份检查与 ObjectTypeList 的联合计算。
-if ($token.AppContainer -and $null -ne $Context.ObjectTypes) {
-    throw "LowBox access checks with ObjectTypeList are not implemented in this example."
-}
-
 "Allowed" {
     if (Test-NtTokenGroup -Token $token -Sid $sid -Restricted:$Restricted) {
       ❶ $access = Revoke-NtAccessMask $access $ace.Mask
