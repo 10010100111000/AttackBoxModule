@@ -45,7 +45,7 @@ jobs:
           expected = {
               "challenges/bountyhunter/BountyHunter.md": [flags["user"], flags["root"]],
               "challenges/bountyhunter-xml-external-entity/xml-external-entity.md": [flags["user"]],
-              "challenges/bountyhunter-skytrain-eval/skytrain-eval.md": [flags["root"]],
+              "challenges/bountyhunter-skytrain-eval/skytrain-eval.md": [flags["user"], flags["root"]],
           }
           for filename, answers_expected in expected.items():
               content = (root / filename).read_text()
