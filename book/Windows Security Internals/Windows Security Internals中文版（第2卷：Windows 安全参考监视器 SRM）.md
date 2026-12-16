@@ -5656,16 +5656,16 @@ if ($null -eq $capid) {
 
 ❸ $policy = Get-CentralAccessPolicy -CapId $capid.Sid
 if ($null -eq $policy) {
-    # Native Windows distinguishes no configured CAP from an unknown CAP ID.
-    # When configured CAPs exist but this ID is unmatched, it uses Recovery CAP.
-    # This helper cannot distinguish both cases; fail closed.
+    # 原生 Windows 会区分“未配置 CAP”和“CAP ID 未匹配”两种情况。
+    # 已配置 CAP 但找不到该 ID 时，会使用 Recovery CAP。
+    # 本示例无法区分这两种情况，因此采用失败关闭策略。
     return Get-AccessResult STATUS_ACCESS_DENIED
 }
 
 ❹ $effective_access = $DesiredAccess
 foreach($rule in $policy.Rules) {
-    # ExceptionExpression is not implemented in this sample.
-    # A matching exception exempts the principal from this CAPR only.
+    # 本示例未实现 Exception Expression。
+    # 原生模型中，匹配的例外只豁免当前 CAPR，不豁免其他 CAPR 或资源 DACL。
     if ($rule.AppliesTo -ne "") {
         $resource_attrs = $null
         if ($SecurityDescriptor.ResourceAttributes.Count -gt 0) {
