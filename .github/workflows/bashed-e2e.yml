@@ -4,10 +4,6 @@ on:
   pull_request:
     paths:
       - "labs/bashed/**"
-      - "challenges/bashed/**"
-      - "challenges/bashed-phpbash-webshell/**"
-      - "challenges/bashed-root-cron/**"
-      - "scripts/generate_bashed_release.py"
       - ".github/workflows/bashed-e2e.yml"
   workflow_dispatch:
     inputs:
