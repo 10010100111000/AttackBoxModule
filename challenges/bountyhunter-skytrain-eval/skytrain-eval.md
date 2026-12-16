@@ -1,8 +1,10 @@
 ---
 category: Linux Privilege Escalation
 tags:
+  - XXE
+  - Credential Reuse
+  - SSH
   - Sudo
-  - Python
 summary: Skytrain Inc 的票据审核工具由开发人员维护。请检查它处理票据内容时的输入边界与执行权限。
 level: medium
 lab: bountyhunter
@@ -14,9 +16,18 @@ lab: bountyhunter
 
 你被安排协助调查。工单附带了一台服务器的地址，以及一份待审核的旧票据。
 
-本题从全新靶机实例开始，不依赖 XML External Entity Challenge 的会话、Flag 或已取得的主机权限。请从公开入口重新完成必要的文件读取与凭据恢复，取得 development 用户访问后，再审查票据验证程序的 sudo 授权，最终取得容器 Root Flag。
+这份工单没有附带账户或处理记录。你需要自行了解目标主机的现状，再判断票据审核工具是否值得信任。
 
-**访问入口：** `http://<靶机IP>:80/`。
+~~~quiz
+title: development 用户 Flag
+kind: flag
+prompt: |
+  取得 development 用户主目录中的完整 User Flag。
+answer: "TTP{bountyhunter_user_default}"
+match: trim
+hint: |
+  在审查票据验证工具之前，先完成报告门户的安全检查，并确认应用配置中的凭据是否也被主机账户使用。
+~~~
 
 ~~~quiz
 title: 获取 Root Flag
