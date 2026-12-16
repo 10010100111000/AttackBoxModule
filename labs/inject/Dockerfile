@@ -26,7 +26,7 @@ RUN chown root:root /opt/inject/app.jar /var/www/WebApp/pom.xml \
  && chown -R root:root /var/www/WebApp/src/main \
  && chown -R frank:frank /var/www/WebApp/src/main/uploads \
  && chmod 0755 /usr/local/bin/inject-entrypoint \
- && chown frank:frank /opt/inject/flags /opt/inject/flags/web.txt \
+ && chown root:root /opt/inject/flags /opt/inject/flags/web.txt \
  && chmod 0700 /opt/inject/flags \
  && chmod 0400 /opt/inject/flags/web.txt
 
