@@ -6,7 +6,18 @@ lab: underpass
 
 # Underpass — Linux 权限审计
 
-请从全新靶机实例开始，不依赖其他 Challenge 的会话、Flag 或已取得的主机权限。先自行枚举目标的网络服务与业务入口，找到可用的普通 Linux 账户访问途径；取得该账户后，再调查本地授权和程序行为，完成系统权限审计。
+一台 Linux 主机为内部人员提供远程终端服务。运维人员希望确认相关服务与本地权限配置是否安全。
+
+~~~quiz
+title: User Flag
+kind: flag
+prompt: |
+  提交普通 Linux 用户主目录中保存的完整 User Flag。
+answer: "TTP{hgbqh6etktab5ixl}"
+match: trim
+hint: |
+  从目标主机的网络服务开始调查，确认普通账户的访问方式并取得该阶段 Flag。
+~~~
 
 ~~~quiz
 title: Root Flag
