@@ -5020,7 +5020,7 @@ function Get-AceSid {
 
 #### 受限令牌
 
-受限令牌在普通身份检查之外引入限制 SID 列表，并在适用情况下增加一轮自主访问检查。所有者隐含权限的处理也需要考虑令牌受到的限制。代码清单 7-19 对 `Resolve-TokenOwnerAccess` 中的所有者 SID 检查进行了相应调整。
+受限令牌除了使用普通用户和组 SID 执行访问检查，还会根据 Restricting SID 列表进行额外检查。只有普通身份检查和限制 SID 检查都满足请求，访问才会成功。所有者隐含权限也不能绕过这一限制，必须同时符合受限令牌的身份约束。代码清单 7-19 对 `Resolve-TokenOwnerAccess` 中的所有者 SID 检查进行了相应调整。
 
 
 
@@ -5039,7 +5039,7 @@ if ($token.Restricted -and
 
 *代码清单 7-19：针对受限令牌调整的 Resolve-TokenOwnerAccess 检查*
 
-示例首先执行原有的所有者身份检查❶。如果令牌不满足所有者匹配条件，就不会根据所有者身份授予 `ReadControl` 或 `WriteDac`。随后对受限令牌执行额外检查❷：在本例的实现中，所有者 SID 还必须满足限制 SID 列表的匹配条件，才能获得相应的隐含权限。
+首先，检查令牌的普通身份是否与安全描述符中的 Owner SID 匹配❶。若不匹配，便不能通过所有者规则获得 `ReadControl` 或 `WriteDac`。对于受限令牌，还要检查该 Owner SID 是否同时满足 Restricting SID 列表的条件❷。只有两项检查都通过，所有者身份才能带来相应的隐含访问权。
 
 自主访问检查也采用两阶段的处理方式。为了复用原有算法，本例为 `Get-DiscretionaryAccess` 增加布尔型 `Restricted` 开关，并将该参数传递给 `Test-NtTokenGroup`。普通身份检查使用令牌的常规启用 SID；限制 SID 检查则通过 `-Restricted` 将匹配范围切换到 Restricting SID 列表。允许 ACE 和拒绝 ACE 都必须使用同一轮对应的身份集合。代码清单 7-20 展示允许 ACE 的处理方式。
 
@@ -5057,7 +5057,7 @@ if ($token.Restricted -and
 
 *代码清单 7-20：针对受限令牌修改的允许ACE类型*
 
-代码清单 7-20 将 `Restricted` 参数传入 SID 匹配函数。接下来修改代码清单 7-2 中的 `Get-PSGrantedAccess`，使其在普通自主访问检查通过且满足限制条件时执行第二轮检查（见代码清单 7-21）。
+代码清单 7-20 展示了限制 SID 如何参与允许 ACE 的匹配。完成普通身份检查后，如果令牌包含限制 SID，还必须针对这组 SID 再执行一轮检查。代码清单 7-21 将这一过程接入前面的教学访问检查流程。
 
 
 
@@ -5089,7 +5089,7 @@ return Get-AccessResult STATUS_ACCESS_DENIED
 
 在需要执行第二轮检查时，将 `RemainingAccess` 恢复到普通身份检查开始前保存的请求掩码，并使用 `Restricted` 参数针对 Restricting SID 列表检查❺。只有两轮检查均满足请求，示例才返回访问成功❻。对于同时使用 LowBox 的令牌，代码清单 7-22 还分别维护普通身份访问掩码 `$access` 与应用容器身份访问掩码 `$ac_access`。普通身份轮和限制 SID 轮必须使用各自初始化的状态：第二轮开始时，`$access` 恢复为本轮待检查的请求掩码，`$ac_access` 置零，且对象类型树（若使用）也必须从本轮请求重新初始化。这样可避免第一轮已处理的节点状态影响第二轮 Restricting SID 的授权结果。
 
-限制 SID 检查同样需要处理允许 ACE 和拒绝 ACE。即使某个 SID 不在普通组列表中，只要它在限制 SID 列表中并与适用的拒绝 ACE 匹配，也可能导致第二轮检查失败。
+第二轮检查并不只是寻找能够授予权限的允许 ACE，也要处理适用的拒绝 ACE。某个 SID 即使不属于令牌的普通用户或组身份，只要它出现在 Restricting SID 列表中，并匹配到拒绝 ACE，仍可能使这轮检查失败。
 
 
 ##### Write-restricted Token：将限制 SID 检查应用于写访问
@@ -5110,7 +5110,7 @@ return Get-AccessResult STATUS_ACCESS_DENIED
 
 #### LowBox 令牌
 
-在分析 LowBox 访问检查之前，需要区分包身份与能力身份。**Package SID 标识应用容器本身**，用于将资源授权给特定应用包；**Capability SID 标识应用容器获准使用的能力类别**，用于按能力授予资源访问权限。两类 SID 都与传统用户和组 SID 一起参与授权，各自承担不同的身份识别与访问控制职责。
+理解 LowBox 的授权过程，首先要区分 Package SID 和 Capability SID。**Package SID 标识具体的应用包**，使资源可以只向某个应用容器开放；**Capability SID 表示应用容器获准使用的能力**，使资源可以按能力类别授权，而不必向所有应用包开放。它们与传统用户和组 SID 一起参与访问检查，但代表的是不同维度的身份信息。
 
 | 身份 | 回答的问题 | DACL 中的授权含义 |
 | --- | --- | --- |
@@ -5119,20 +5119,20 @@ return Get-AccessResult STATUS_ACCESS_DENIED
 | Capability SID | 应用获准使用哪类能力？ | 可按能力授予访问，不必向整个应用包开放 |
 | ALL APPLICATION PACKAGES | 是否允许一般应用包主体？ | 向符合条件的应用容器主体提供较广范围的包身份授权 |
 
-对于受 DACL 保护的资源，AppContainer 授权体现为**交集**：传统用户/组身份检查与应用容器身份检查分别计算可授予的权限，最终结果取两者的交集。例如，用户 SID 获得完全访问而 Package SID 只获得读取权限时，最终只能读取；反之，Package SID 获得完全访问而用户/组身份只获得读取权限时，最终同样只能读取。
+对于受 DACL 保护的资源，AppContainer 必须同时通过两组身份检查。系统分别计算传统用户/组 SID 和应用容器身份能够获得的访问权限，再取两者的交集。例如，用户身份获得完全访问，但 Package SID 只获得读取权限，最终结果仍然只有读取权限；反过来，即使 Package SID 获得完全访问，只要用户/组身份只获准读取，最终也只能读取。
 
 ![LowBox 的用户身份与应用容器身份交集](./image/diagrams/lowbox-dual-identity.svg)
 
 *补充示意图：应用容器访问权限是传统用户/组授权与 AppContainer 身份授权的交集，而不是两组 ACE 的权限求和。*
 
-还要注意，Package SID 与 Capability SID 的授权粒度不同。向 Package SID 授权意味着针对该应用包身份开放资源；向某个 Capability SID 授权，则是向拥有该能力的应用容器开放资源。ALL APPLICATION PACKAGES 的授权范围通常更广。
+Package SID 与 Capability SID 的授权范围也不同。向某个 Package SID 授权，是将资源开放给指定应用包；向 Capability SID 授权，则是将资源开放给具备相应能力的应用容器。
 
-LowBox 令牌在传统用户/组身份检查之外，还执行应用容器身份检查。对于受 DACL 保护的资源，系统分别计算普通身份和应用容器身份能够获得的访问权限，并以两者的交集作为 DACL 阶段的有效授权结果。其主要规则如下：
+LowBox 令牌除了包含传统用户和组 SID，还包含 Package SID，并可能包含一个或多个 Capability SID。因此，访问受 DACL 保护的资源时，系统不仅要判断用户身份是否获准，还要判断应用容器身份是否获准。两组检查都通过的访问位，才会保留在 DACL 阶段的结果中。主要规则如下：
 
 - 除了能力 SID，还考虑应用容器的包 SID。
-- 能力 SID 需要具有相应的启用属性，才能作为有效能力参与检查。
-- 本节所示的额外能力授权检查针对允许 ACE；普通身份检查仍需处理适用的拒绝 ACE。
-- 对普通令牌，NULL DACL 表示 DACL 不限制访问；AppContainer 还需要通过包 SID 或能力 SID 的授权检查。由于 NULL DACL 不包含可供匹配的 ACE，应用容器身份无法通过这一授权阶段。
+- 只有处于启用状态的 Capability SID 才能作为有效能力参与授权检查。
+- 应用容器身份通过适用的允许 ACE 获得权限；普通用户/组身份检查仍须按照 DACL 顺序处理允许和拒绝 ACE。
+- 普通令牌遇到 NULL DACL 时，不受 DACL 限制。AppContainer 则还必须通过应用容器身份检查；NULL DACL 没有 ACE 可供 Package SID 或 Capability SID 匹配，因此不能据此获得应用容器身份授权。
 
 包 SID 检查还涉及以下两个特殊的应用程序包组 SID：
 
@@ -5196,7 +5196,7 @@ $Context.RemainingAccess = $effective_access
 
 **NULL DACL 与空 DACL 的处理需要区分普通令牌和 AppContainer。** 对普通令牌，NULL DACL 表示 DACL 不限制访问；空 DACL 则不包含任何允许 ACE，无法通过 DACL 授予访问。AppContainer 还必须通过包 SID 或能力 SID 的独立授权检查。NULL DACL 没有 ACE 可供应用容器身份匹配，空 DACL 同样没有允许 ACE，因此两种情况下都无法满足 AppContainer 的身份授权要求。教学实现会保留原始请求掩码，使该阶段返回拒绝。
 
-接下来，我们将添加一些额外的检查，以更好地将AppContainer进程与现有的低完整性级别沙箱（如Internet Explorer的保护模式）隔离。我们实施的第一个更改影响强制访问检查。如果对lowbox令牌的检查失败，我们再次检查安全描述符的完整性级别。如果完整性级别低于或等于Medium，我们假定检查成功。尽管lowbox令牌具有Low完整性级别（如第4章所示），这通常会阻止对资源的写入访问，但此行为允许更特权的应用程序授予lowbox令牌对资源的访问权限，同时阻止低完整性级别沙箱。
+除了包身份和能力身份检查外，LowBox 还具有专门的完整性级别处理规则。这些规则使 AppContainer 与传统的低完整性级别沙箱（例如早期 Internet Explorer 的保护模式）有所区别。普通 Low IL 令牌通常会受到 MIC 的 `NoWriteUp` 限制；而对 LowBox 令牌，系统还会结合目标对象的完整性级别及应用容器身份授权判断访问结果。因此，不能仅凭 LowBox 令牌具有 Low 完整性级别，就断定它对所有 Medium 完整性对象都只能读取。
 
 代码清单 7-23演示了此行为。
 
@@ -5226,7 +5226,9 @@ PS> Use-NtObject($token = Get-NtToken -LowBox -PackageSid $sid) {
 
 *代码清单 7-23：针对lowbox令牌的强制访问检查行为*
 
-我们首先构建一个安全描述符，为*Everyone*和*ALL APPLICATION PACKAGES*组授予GenericAll访问权限❶。我们还设置了显式的Medium完整性级别❷，尽管这不是必需的，因为Medium是未包含强制标签ACE的安全描述符的默认值。然后，我们使用Low完整性级别令牌执行访问检查，仅获得对安全描述符的读取访问权限❸。接下来，我们使用lowbox令牌再次尝试访问检查；尽管令牌的完整性级别仍为Low，但令牌获得完全访问权限❹。
+首先，创建一个安全描述符，分别向 *Everyone* 和 *ALL APPLICATION PACKAGES* 授予 `GenericAll`❶。随后显式设置对象的完整性级别为 Medium❷。对于没有强制标签 ACE 的安全描述符，Medium 本来就是默认完整性级别，因此这一步主要是为了让实验条件更加明确。
+
+接着，使用普通 Low IL 令牌执行访问检查。尽管 DACL 通过 *Everyone* 允许该令牌访问，MIC 仍会限制其向上写入，因此结果只保留不违反完整性策略的访问权❸。最后，改用带有 Package SID 的 LowBox 令牌进行检查。该令牌通过 *ALL APPLICATION PACKAGES* ACE 获得应用容器身份授权，LowBox 专用的完整性检查也会参与判定，因此本例得到完全访问结果❹。
 
 这组结果要结合两道不同的检查理解。普通 Low IL 令牌只有传统用户/组身份：`Everyone` 的 DACL 允许并不能取消 MIC 的 `NoWriteUp` 限制，因此它只能获得不违反强制策略的权限。LowBox 令牌则还带有 Package SID；本例中的 `ALL APPLICATION PACKAGES` ACE 为应用容器身份提供了明确授权。Windows 对 LowBox 访问还有专门的完整性级别处理：当目标对象的完整性级别为 Medium 或更低时，不能简单地把普通低完整性令牌的 `NoWriteUp` 结果直接套用到 AppContainer。此处的 Full Access 是 DACL 双主体授权与 LowBox 专用检查共同作用的结果，并不表示 AppContainer 可以任意写入更高完整性级别的对象。
 
@@ -5260,13 +5262,13 @@ PS> Get-NtGrantedAccess $sd -Token $low_token -AsString
 
 *代码清单 7-24：验证包SID对Low完整性级别令牌的行为*
 
-我们首先创建一个低权限令牌❶。该令牌不包含任何附加的能力SID，仅包含包SID。接下来，我们基于低权限令牌构建一个默认安全描述符❷。检查安全描述符中的条目时，我们看到当前用户SID❸和包SID❹已获得完全访问权限。由于低权限令牌具有低完整性级别，安全描述符继承规则要求将完整性级别添加到安全描述符中❺。
+首先创建一个带有 Package SID 的 LowBox 令牌❶。本例没有为令牌添加其他 Capability SID。随后，使用该令牌创建默认安全描述符❷。检查其 DACL，可以看到当前用户 SID❸和对应的 Package SID❹都获得了完全访问权限。安全描述符还包含 Low 完整性级别的 Mandatory Label ACE❺，与该令牌的完整性级别相对应。
 
-随后，我们基于低权限令牌请求安全描述符的授予访问权限，并收到完全访问权限❻。接下来，我们创建当前令牌的副本，但将其完整性级别设置为低。现在，我们获得的授予访问权限为无❼，尽管我们预期根据安全描述符中的完整性级别ACE会收到完全访问权限。在这种情况下，安全描述符中包SID的存在阻止了访问。
+使用原来的 LowBox 令牌执行访问检查时，用户身份和 Package SID 两侧都能匹配 DACL 中的允许 ACE，因此获得完全访问权限❻。随后，创建一个只有普通用户身份、但同样处于 Low 完整性级别的令牌，再对同一安全描述符执行检查。该令牌虽然能够匹配用户 SID 的 ACE，却不具备对应的 Package SID，因而无法通过 LowBox 专用的包身份隔离检查，最终没有获得访问权限❼。
 
-受限令牌与 LowBox 可以组合使用，因为它们约束的是不同的身份维度。以同时具有 Restricting SID 和 Package SID 的 LowBox 令牌为例，访问检查先依据普通用户/组 SID 计算授权，并执行应用容器身份检查；如果令牌还包含 Restricting SID，则再针对限制 SID 列表执行第二轮 DACL 检查。LowBox 身份检查只参与第一轮普通身份检查，第二轮使用 Restricting SID 集合，不重复计算 Package SID 和 Capability SID。与此同时，MIC 继续依据令牌与对象的完整性级别执行强制策略检查。最终访问掩码必须同时满足这些适用的授权条件。
+受限令牌与 LowBox 可以组合使用，因为两者限制的是不同的身份维度。一个令牌可以同时包含普通用户/组 SID、Restricting SID 和 Package SID，也可以带有 Capability SID。访问检查先评估普通用户/组身份，并执行 LowBox 应用容器身份检查；如果令牌还包含 Restricting SID，则必须再通过限制 SID 检查。第二轮使用 Restricting SID 列表，不会再次把 Package SID 或 Capability SID 当作普通授权主体。与此同时，MIC 仍根据令牌和对象的完整性级别执行强制限制。最终能够授予的权限，必须同时满足这些适用的检查条件。
 
-**代码清单 7-23 与 7-24 的差别**可以归纳为：前者验证 AppContainer 身份如何与 `ALL APPLICATION PACKAGES` 授权共同决定访问，以及 LowBox 专用 MIC 处理为何不同于普通 Low IL 令牌；后者验证包 SID 如何把资源绑定到特定应用容器，阻止不具备该包身份的普通低完整性令牌借用用户/组 ACE 获得访问。两者不是同一个拒绝/允许规则，也不能仅用 `NoWriteUp` 解释。
+代码清单 7-23 和 7-24 展示的是两个不同的现象。**代码清单 7-23** 对比普通 Low IL 令牌与 LowBox 令牌，说明应用容器身份授权及 LowBox 专用完整性检查会如何影响访问结果。**代码清单 7-24** 则说明资源安全描述符中的 Package SID 如何将资源与特定应用容器关联，防止不具备该包身份的普通低完整性令牌仅凭用户/组 SID 获得访问。两组结果不能简单归结为 `NoWriteUp` 的允许或拒绝。
 
 #### AppContainer 的授权逻辑
 
