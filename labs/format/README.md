@@ -42,7 +42,7 @@ The following is supported by the primary writeup and must be treated as the ref
 ## Source and version verification before implementation
 
 - Recover and inspect the original `cooper/microblog` repository/source, including the `app`, `microblog-template`, `microbucket`, `pro-files`, and `html` components. Record the exact commit/revision and license if obtainable.
-- Verify original Gitea version. The primary writeup's screenshot identifies Gitea 1.17.3; confirm against source evidence and decide whether to preserve that version.
+- Verify the original Gitea version from the retired instance/source evidence; current writeups confirm Gitea but do not establish a reliable exact version. Do not guess or pin a version from an unverified screenshot.
 - Verify PHP/PHP-FPM, PHP Redis extension, Redis, Nginx, Python and relevant Python dependencies. The primary writeup identifies Nginx 1.18.0 and a Debian 11-era host; PHP-FPM socket paths and the actual Python package versions must be confirmed rather than inferred.
 - Debian 11 is now an old/EOL base. Prefer a maintained Debian base only if the historical vulnerable behavior can be reproduced faithfully; otherwise use pinned archived packages with documented provenance and build-time retrieval, not runtime network downloads. Do not silently substitute a patched dependency.
 - Preserve original behavior where it is security-relevant. Any unavoidable reconstruction must be disclosed in this README and must not be presented as a byte-for-byte original image.
