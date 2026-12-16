@@ -1,6 +1,10 @@
 ---
 category: Linux Privilege Escalation
 tags:
+  - File Upload
+  - Path Traversal
+  - Credential Reuse
+  - SSH
   - Sudo
 summary: 一台图片托管服务器即将交接，维护账户的权限记录需要重新核对。
 level: medium
