@@ -14,9 +14,7 @@ lab: shared
 
 Shared 是一家提供日常用品的在线商店。访客可以浏览商品、维护购物车并提交测试订单。网站还依赖独立的结算服务和若干内部系统。
 
-本题从全新靶机实例开始，在同一台主机上依次完成购物车数据审查、主机账户访问和内部 Redis 权限审查，提交三个阶段对应的 Flag。
-
-**初始访问入口：** `https://shared.trytopwn.test/`。先将 `shared.trytopwn.test` 映射到靶机 IP。购物车结算流程会进入独立的 `checkout.shared.trytopwn.test`；请从正常结算操作中发现该主机名，再将其映射到同一目标 IP，不要预先添加尚未发现的主机名。
+Shared Market 是一家在线商店，访客可以浏览商品并提交订单。最近，维护人员发现结算系统和主机上的一些内部服务之间存在不寻常的联系。
 
 ~~~quiz
 title: 获取结算系统的 Flag
@@ -30,7 +28,7 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 获取 dan_smith 用户的 Flag
+title: dan_smith 用户 Flag
 kind: flag
 prompt: |
   提交 dan_smith 用户主目录中保存的完整 User Flag。
