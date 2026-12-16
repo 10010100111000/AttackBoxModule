@@ -17,7 +17,7 @@ FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 CHALLENGES = {
     "integrated": (ROOT / "challenges/shocker/Shocker.md", ["user", "root"]),
     "shellshock": (ROOT / "challenges/shocker-cgi-shellshock/Uptime Monitor.md", ["user"]),
-    "sudo": (ROOT / "challenges/shocker-sudo-perl/Maintenance Audit.md", ["root"]),
+    "sudo": (ROOT / "challenges/shocker-sudo-perl/Maintenance Audit.md", ["user", "root"]),
 }
 
 
