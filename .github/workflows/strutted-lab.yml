@@ -7,12 +7,9 @@ on:
       - audit/main-labs-challenge-quality-20261214
     paths:
       - "labs/strutted/**"
-      - "scripts/generate_strutted_release.py"
-      - ".github/workflows/strutted-lab.yml"
   pull_request:
     paths:
       - "labs/strutted/**"
-      - ".github/workflows/strutted-lab.yml"
 
 permissions:
   contents: read
