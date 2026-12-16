@@ -11,7 +11,11 @@ Daily Blogs 允许访客提交账户邮箱以申请恢复服务。系统会根�
 
 请从公开账户恢复流程开始，评估它如何处理用户提交的信息，以及这些响应是否会暴露超出预期的数据。
 
-**访问入口：** `http://<TARGET_IP>:80/`。在 AttackBox 的 hosts 文件中先将 `usage.trytopwn.test` 映射到平台提供的目标 IP。
+**访问入口：** `http://<TARGET_IP>:80/`。公开 Web 服务开放在 TCP 80。将目标 IP 添加到本机 hosts 文件：
+
+```text
+<TARGET_IP> usage.trytopwn.test
+```
 
 **任务**
 
