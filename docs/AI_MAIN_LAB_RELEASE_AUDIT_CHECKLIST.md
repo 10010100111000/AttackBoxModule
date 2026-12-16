@@ -109,7 +109,7 @@
 - [~] `union` — 已核对 Alpine/PHP-FPM/Nginx/MariaDB/OpenSSH/iptables 实现与 HTB 原始路径；确认真实 UNION SQLi、MariaDB FILE、资格 Token 开放 SSH、X-Forwarded-For 命令注入及 www-data NOPASSWD sudo。修正 User/Root Challenge 的前置依赖文案，明确从公开 HTTP/80 初始状态独立起步；改造攻击客户端支持 qualifier/user/root 三种停止点，并把 E2E 改为三个全新目标实例分别验收。历史 Run #46232965382 仅证明单实例连续链，不作为独立起步证据。当前等待审查分支新 CI。
 - [x] `usage` — 已核对 Laravel 10.18.0/PHP 8.1/MySQL 8.0.46/Laravel-admin 1.8.19、真实密码恢复 SQLi、头像上传、SSH、Monit 与 p7zip 16.02 路径，并对照 pencer/0xdf 等公开 Usage Writeup。修正 Admin Avatar Upload 与 7za Listfile 的前置依赖文案，四道 Challenge 均从公开 HTTP/80 初始状态独立起步；补齐四道题每枚 Flag 的 Hint。新增 blind/avatar/integrated/listfile 四阶段玩家测试和独立目标重建；Run #49718840094 全绿，四个全新目标实例分别完成真实 SQLi、头像上传、User Flag、SSH/Monit 凭据转移及 7za Root Flag。另修复 Composer 2.10 对固定 Laravel 10.18.0 的九个新增 Packagist advisory 拦截：仅加入明确版本范围的构建例外，保留 advisory blocking，并在 README 明确该历史脆弱框架仅可隔离部署；Challenge 内容校验 Run #49718635228 通过。
 - [~] `validation` — 已核对真实 Alpine/Apache/PHP-FPM/MariaDB/SSH 组件、二阶 SQL 注入（注册时参数化 INSERT，后续账户页 SELECT 拼接）、MariaDB FILE/INTO OUTFILE、PHP-FPM apache foothold 与原生 su 凭据复用路径，并对照 pencer/0xdf/fahmifj 公开 Writeup。修正 Challenge 中将 Root 写作系统管理员的措辞，补充 HTTP/80 与 SSH/22 入口，强化二阶 SQLi 和原生身份验证 Hint。当前 E2E 仅有历史单实例 Run #46192146157；已为审查分支增加 push 触发，等待当前版本重新验收。
-- [ ] `variatype` — `labs/variatype/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [~] `variatype` — 已对照 HTB 公开 VariaType Writeup（Logan Dawson、0xdf、BitByteLab）及真实 FontTools 4.50.0/CVE-2025-66034、FontForge 20230101/CVE-2024-25082、setuptools 78.1.0/CVE-2025-47273 路径；player_e2e.py 通过 HTTP 上传真实 DesignSpace/字体、Portal Git 历史凭据、PHP-FPM www-data、Steve cron 与 sudo 安装器完成完整 User→Root。发现 Web Challenge 预先披露 portal 虚拟主机，已改为仅给公开 HTTP/80 入口并要求发现门户；主 Challenge 中 Root 被称为系统管理员，已修正为 Root。新增审查分支 push 触发，等待当前 HEAD 的完整 E2E。
 - [ ] `wondercms-xss` — `labs/wondercms-xss/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `yummy` — `labs/yummy/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `zipping` — `labs/zipping/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -533,9 +533,9 @@
 ### usage-admin-avatar-upload
 - [x] `challenges/usage-admin-avatar-upload/admin-avatar-upload.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### variatype
-- [ ] `challenges/variatype/VariaType.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/variatype/VariaType.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### variatype-web
-- [ ] `challenges/variatype-web/字体交付.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/variatype-web/字体交付.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### wondercms-review
 - [ ] `challenges/wondercms-review/Sea-Glass.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### yummy
