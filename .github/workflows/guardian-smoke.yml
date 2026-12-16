@@ -40,7 +40,7 @@ jobs:
           player = Path("labs/guardian/tests/player-xss-browser-e2e.py").read_text()
           fullchain = Path("labs/guardian/tests/player-fullchain-e2e.py").read_text()
           seed = Path("labs/guardian/app/portal/scripts/seed.php").read_text()
-          assert "http://" in challenge and ":80/" in challenge
+          assert "http://" not in challenge and ":80/" not in challenge
           assert "guardian.trytopwn.test" not in challenge
           assert "portal.guardian.trytopwn.test" not in challenge
           assert "gitea.guardian.trytopwn.test" not in challenge
@@ -52,7 +52,7 @@ jobs:
           assert "HTTP Host enumeration" in player
           assert "player_xss.discover_portal()" in fullchain
           assert "player_xss.discover_gitea_host(student)" in fullchain
-          print("PASS: Challenge reveals only the initial hostname; portal and Gitea are discovered from player-visible clues")
+          print("PASS: non-Web Challenge does not disclose an HTTP URL or internal hostnames; portal and Gitea are discovered from player-visible clues")
           PY
 
       - name: Build target image
