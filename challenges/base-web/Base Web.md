@@ -3,14 +3,14 @@ category: Web Security
 tags:
   - Authentication Bypass
   - File Upload
-summary: BASE 门户准备开放文件管理服务。受邀检查上线前的账户访问与文件处理流程，确认公开业务是否存在安全问题。
+summary: BASE 门户准备开放文件管理服务。登录页面和文件上传功能都已上线，网站团队却还没来得及做一次像样的检查。
 level: easy
 lab: base
 ---
 
-BASE 企业门户提供业务信息和文件管理功能。网站团队正准备扩大文件服务的使用范围，希望在正式开放前确认访客账户与文件处理流程是否安全。
+BASE 企业门户最近更新了文件管理功能。网站负责人对新功能很满意，甚至已经把上线公告发了出去。不过，负责验收的同事休假了，登录页面和文件上传功能就这样直接留在了公网。
 
-你受邀对公开门户进行一次评估。请完成本题的 Web 安全目标，并提交对应 Flag。
+你是被临时叫来的“验收人员”。对方只给了你一个网站地址，还信誓旦旦地说：“应该没什么问题。”
 
 **访问入口：** `http://<靶机IP>:80/`
 
@@ -73,7 +73,7 @@ match: trim
 title: 获取 Web 阶段 Flag
 kind: flag
 prompt: |
-  完成 Web 初始访问后，提交本题对应的完整 User Flag。
+  通过 Web 应用取得本题对应的完整 Flag。
 answer: "TTP{hnssssicuympcbde}"
 match: trim
 hint: |
