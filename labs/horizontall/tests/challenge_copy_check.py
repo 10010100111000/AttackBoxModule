@@ -26,7 +26,8 @@ EXPECTED_QUIZZES = {
     ],
     "horizontall-stage-two": [
         ("question", "确认内部 Web 应用的监听端口", "提交通过现有服务访问内部 Web 应用时对应的 TCP 端口号。", "8000"),
-        ("flag", "获取 Horizontall 系统级访问的 Flag", "提交本阶段取得的完整系统级 Flag。", "root-flag"),
+        ("flag", "Horizontall 用户 Flag", "提交普通 Linux 用户主目录中保存的完整 User Flag。", "user-flag"),
+        ("flag", "获取 Root Flag", "提交目标主机 root 主目录中的完整 Root Flag。", "root-flag"),
     ],
 }
 APPROVED_TAGS = {
@@ -96,8 +97,6 @@ def parse_quiz(block: str, path: Path, index: int) -> tuple[str, str, str, str]:
     prompt_match = re.search(r"(?ms)^prompt:\s*\|\s*\n(.*?)(?=^answer:)", block)
     if prompt_match is None:
         raise SystemExit(f"{path}: quiz {index} has a malformed prompt")
-    if re.search(r"(?m)^hint\s*:", block):
-        raise SystemExit(f"{path}: do not add hints to these Challenge checks")
     return scalar("kind"), scalar("title"), prompt_match.group(1).strip(), scalar("answer")
 
 
@@ -139,7 +138,11 @@ def main() -> None:
             )
             if actual[3] != expected_answer:
                 raise SystemExit(f"{path}: quiz {index} answer does not match its expected value")
-            if not re.search(r"(?m)^match:\s*trim\s*$", block):
+            if expected_item[0] == "flag":
+                hint = re.search(r"(?ms)^hint:\\s*(?:\\|\\s*\\n)?(.*?)(?=^(?:answer|match):)", block)
+                if hint is None or not hint.group(1).strip():
+                    raise SystemExit(f"{path}: Flag quiz {index} needs a non-empty Hint")
+            if not re.search(r"(?m)^match:\\s*trim\\s*$", block):
                 raise SystemExit(f"{path}: quiz {index} must use match: trim")
             if expected_item[0] == "flag":
                 answers.append(actual[3])
