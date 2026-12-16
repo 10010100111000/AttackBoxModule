@@ -43,11 +43,29 @@ jobs:
           assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
           assert (root / "labs/inject/flags/user.txt").read_text().strip() == flag
           challenge = (root / "challenges/inject-spring-function/云端文件共享评估.md").read_text()
-          blocks = re.findall(r"(?ms)^~~~quiz[ \\t]*\\n(.*?)^~~~[ \\t]*$", challenge)
+          blocks = [part.split(chr(10) + "~~~", 1)[0] for part in challenge.split("~~~quiz" + chr(10))[1:]]
           questions, flags = [], []
-          for index, block in enumerate(blocks, start=1):
-              kind = re.search(r"(?m)^kind: (question|flag)$", block)
-              answers = re.findall(r'(?m)^answer: "([^"]+)"
+          for index, quiz in enumerate(blocks, start=1):
+              lines = quiz.splitlines()
+              kind_line = next((line for line in lines if line.startswith("kind:")), None)
+              answer_line = next((line for line in lines if line.startswith("answer:")), None)
+              hint_line = next((line for line in lines if line.startswith("hint:")), None)
+              assert kind_line and answer_line and hint_line, f"Quiz {index} is missing kind, answer or Hint"
+              kind = kind_line.split(":", 1)[1].strip()
+              answer = answer_line.split(":", 1)[1].strip().strip('"')
+              assert kind in ("question", "flag"), f"Quiz {index} has invalid kind"
+              assert any(line.strip() == "match: trim" for line in lines), f"Quiz {index} match rule"
+              (questions if kind == "question" else flags).append(answer)
+          assert questions == ["img", "3.2.2", "spring.cloud.function.routing-expression"]
+          assert flags == [flag]
+          assert re.search(r"(?m)^category: Web Security$", challenge)
+          assert re.search(r"(?m)^level: medium$", challenge)
+          assert re.search(r"(?m)^lab: inject$", challenge)
+          assert re.search(r"(?m)^  - Path Traversal$", challenge)
+          assert re.search(r"(?m)^  - Expression Language Injection$", challenge)
+          assert "http://<靶机 IP>:8080/" in challenge
+          assert "hosts" not in challenge.lower()
+          assert "SSH" not in challenge and "Root" not in challenge
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               output.write(f"expected={flag}\n")
           print(f"::add-mask::{flag}")
