@@ -34,7 +34,7 @@ hint: |
 title: User Flag
 kind: flag
 prompt: |
-  通过 SSH 登录 race_user 后，提交其主目录中保存的完整 User Flag。
+  通过 SSH 登录 max 后，提交其主目录中保存的完整 User Flag。
 answer: "TTP{rgusffnyyueeiuan}"
 match: trim
 hint: |
