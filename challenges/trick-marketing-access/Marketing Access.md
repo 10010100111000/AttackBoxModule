@@ -13,13 +13,9 @@ tags:
 lab: trick
 ---
 
-本题从靶机初始状态开始。首先只将 `trick.test` 映射到平台提供的目标 IP，并通过 DNS 区域传送发现 `preprod-payroll.trick.test`。区域传送不会公开 Marketing 虚拟主机名。
+本题从靶机初始状态开始。请从目标 IP 的 DNS 与 HTTP 服务入手，发现 Payroll 虚拟主机，再通过 Payroll 的 SQL 注入与 MariaDB 文件读取能力发现 Marketing。只有在发现相应主机名后，才将其映射到目标 IP；AXFR 不会公开 Marketing 主机名。
 
-进入 Payroll 站点后，检查登录请求及其数据库查询行为。利用该入口的 SQL 注入与 MariaDB 文件读取能力，检查 Nginx 虚拟主机配置，从中发现 Marketing 站点的实际主机名。确认名称后，再将其映射到同一目标 IP 并访问 Marketing 站点。
-
-随后检查 Marketing 页面的文件加载参数，判断其路径处理是否能够越过预期目录边界。取得 PHP-FPM 进程可读取的主机文件后，继续验证服务账户与 SSH 主机账户之间的权限边界，并取得主机普通用户阶段的 Flag。
-
-**初始访问入口：** `http://<靶机 IP>:80/`。Nginx 默认虚拟主机直接提供公开站点，无需预先配置 hosts。DNS 区域名称为 `trick.test`，可直接向靶机 IP 查询 AXFR；发现 Payroll 后再映射其主机名。Marketing 主机名必须通过 Payroll 的 SQL 注入与文件读取路径发现，不能预先假定它会出现在 AXFR 结果中。确认 Marketing 主机名后，再将它映射到同一目标 IP。无需先完成其他 Trick Challenge。
+**初始访问入口：** `http://<靶机 IP>:80/`。Nginx 默认虚拟主机直接提供公开站点。DNS 区域名称为 `trick.test`，可直接向目标 IP 查询 PTR 与 AXFR，无需预先配置 hosts。发现 Payroll 后再映射其主机名；Marketing 主机名则通过 Payroll 的文件读取路径发现。无需先完成其他 Trick Challenge。
 
 ```quiz
 title: 获取主机普通用户的 Flag
