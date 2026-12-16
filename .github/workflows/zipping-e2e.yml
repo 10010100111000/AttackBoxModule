@@ -139,7 +139,7 @@ jobs:
               tags = re.findall(r"(?m)^\s+-\s+(.+)$", tags_block.group(1))
               assert tags == expected["tags"], (path, tags)
               assert re.findall(r"(?m)^title:\s*(.+)$", challenge) == [expected["title"]], path
-              hints = re.findall(r"(?m)^hint:\\s*\\|\\s*$", challenge)
+              hints = re.findall(r"(?ms)^hint:\s*\|\s*\n\s+([^\n]+)", challenge)
               assert len(hints) == 1, f"{path} must have one non-empty Flag Quiz Hint"
               assert "http://<TARGET_IP>:8080/" in body, f"{path} target port missing"
               for detail in ("/var/www/html/", "/home/rektsu/", "internal_notes", "CAREERS_AUDIT_TOKEN", "INTO OUTFILE", "secure_file_priv", "www-data", "symlink"):
