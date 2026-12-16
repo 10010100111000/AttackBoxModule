@@ -13,7 +13,7 @@ lab: trick
 
 Payroll 维护业务记录及相关审计材料。运营团队邀请你调查，公开业务入口是否会让访问者触及受限的运营资料。
 
-**访问入口：** `http://trick.test/`（HTTP TCP/80）。请从靶机初始状态开始，在 AttackBox 的 hosts 文件中只将 `trick.test` 映射到平台提供的目标 IP。通过 DNS 区域传送发现 Payroll 虚拟主机后，再将实际发现的主机名映射到同一目标 IP。
+**初始访问入口：** `http://<靶机 IP>:80/`。Nginx 默认虚拟主机直接提供公开站点，无需预先配置 hosts。DNS 区域名称为 `trick.test`，可直接向靶机 IP 查询 AXFR；发现 Payroll 虚拟主机后，再将实际发现的主机名映射到同一目标 IP。
 
 本题目标止于 Payroll 阶段：检查其登录功能和数据库账户的文件读取能力，取得受限审计材料中的 File Disclosure Flag。无需发现或访问 Marketing 虚拟主机。
 
