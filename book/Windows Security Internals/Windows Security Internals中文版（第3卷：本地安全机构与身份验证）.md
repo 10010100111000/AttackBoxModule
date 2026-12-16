@@ -219,7 +219,7 @@ PS> Remove-LocalUser -Name $name
 PS> Get-LocalGroup | Select-Object Name, Sid
 Name                    SID
 ----                    ---
-Awesome Users           S-1-5-21-2318445812-3516008893-216915059-1002
+Awesome Users           S-1-5-21-2318445812-3516008893-216915059-1004
 Administrators          S-1-5-32-544
 Backup Operators        S-1-5-32-551
 Cryptographic Operators S-1-5-32-569
@@ -269,7 +269,7 @@ ObjectClass Name           PrincipalSource
 
 我们首先添加一个新的本地组，指定组的名称❶。与用户一样，我们可以使用`Get-NtSid`命令查询组的SID❷。
 
-要向组中添加新成员，我们使用`Add-LocalGroupMember`命令，指定组和要添加的成员❸。查询组成员身份显示用户已成功添加❹。请注意，该用户在下一次成功进行身份验证之前，不会获得额外组的访问权限；也就是说，该组不会自动添加到该用户的现有令牌中。
+要向组中添加新成员，我们使用`Add-LocalGroupMember`命令，指定组和要添加的成员❸。查询组成员身份显示用户已成功添加❹。请注意，将用户加入本地组不会修改该用户已经创建的访问令牌。现有进程和登录会话仍使用创建时的组成员信息；用户需要重新登录并建立新的登录会话，新的令牌才会反映更新后的组成员关系。
 
 要删除在代码清单 10-6中添加的本地组，请使用`Remove-LocalGroup`命令：
 
@@ -310,11 +310,11 @@ SeTakeOwnershipPrivilege      BUILTIN\Administrators
 
 本例通过 `Type` 参数仅枚举特权类账户权利。输出包含各特权名称及获分配该权利的用户或组 SID。能够读取哪些信息取决于调用者对本地安全策略的访问权限；示例在具有相应管理权限的环境下执行。
 
-您会注意到其中一些条目是空的。然而，这并不一定意味着没有用户或组被分配此特权；例如，当创建*SYSTEM*用户令牌时，诸如`SeTcbPrivilege`之类的特权会自动分配，而无需参考账户权限分配。
+输出中有些特权没有列出账户或组 SID。这不一定表示系统中不存在拥有该特权的主体；部分特权可能由系统在创建特定类型的令牌时直接赋予。例如，*SYSTEM* 令牌包含若干系统级特权，其来源不一定是本机用户权利分配列表中的显式条目。
 
 > 注意
 >
-> *如果您将某些高级特权分配给用户（例如`SeTcbPrivilege`，它允许绕过安全控制），即使该用户不在* Administrators *组中，也会使其等同于管理员。当我们讨论令牌创建时，将在第12章中看到一个这种情况很重要的示例。*
+> *向普通账户分配高权限特权可能使其获得远超普通用户的系统能力。例如，`SeTcbPrivilege`（Act as part of the operating system）允许主体代表操作系统执行特定安全操作，具有极高的信任级别。拥有某项特权并不意味着该账户在所有方面都与 Administrators 组等价；具体影响取决于特权本身以及系统如何使用它。第 12 章讨论令牌创建时，将进一步说明这类特权的安全影响。*
 
 我们可以使用相同的`Get-NtAccountRight`命令，但使用不同的`Type`值来列出登录账户权限。请以管理员身份运行代码清单 10-8中的命令。
 
@@ -348,7 +348,7 @@ SeDenyRemoteInteractiveLogonRight
 | SeServiceLogonRight          | SeDenyServiceLogonRight           | 对服务进程进行身份验证。                                     |
 | SeRemoteInteractiveLogonRight | SeDenyRemoteInteractiveLogonRight | 进行身份验证以与远程桌面交互。                               |
 
-对于受相应登录权利约束的登录类型，系统需要考虑账户自身及其组成员资格带来的允许与拒绝分配。凭据正确不代表登录必然成功：缺少适用的允许权利，或者存在相应拒绝权利，都可能导致登录失败。例如本地交互式登录受 SeInteractiveLogonRight 及对应拒绝权利约束；网络登录使用不同的登录权利。对应的显式拒绝权利优先于允许权利。但即使网络登录成功，访问某个文件共享还需要满足共享及文件系统等资源授权条件。
+对于受登录权利约束的登录类型，系统会综合检查账户 SID 及其组成员关系对应的允许和拒绝分配。凭据正确并不保证登录成功：如果主体不具备相应的允许权利，或命中对应的拒绝权利，登录仍可能失败。例如，交互式登录受 `SeInteractiveLogonRight` 及其拒绝项约束；网络登录则使用 `SeNetworkLogonRight` 及其拒绝项。拒绝登录权利优先于相应的允许权利。即使网络登录成功，访问文件共享仍需通过共享权限和文件系统 DACL 等资源授权检查。
 
 PowerShell模块还提供了修改用户权限分配的命令。您可以使用`Add-NtAccountRight`命令向账户权限中添加SID。要移除SID，请使用`Remove-NtAccountRight`命令。我们将在第12章中看到如何使用这些命令的示例。
 
