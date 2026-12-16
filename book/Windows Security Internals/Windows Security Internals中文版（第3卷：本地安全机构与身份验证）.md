@@ -3082,9 +3082,9 @@ User-Change-Password               ab721a53-1e2f-11d0-9819-00aa0040529b
 
 使用 `IsControl` 属性，我们过滤输出，使其仅包含名称中包含 password 的控制访问权限。如果扩展权限上的 `validAccesses` 属性设置为 `ControlAccess`，则 `IsControl` 属性为 true。结果包括两个常用的控制访问权限：`User-Change-Password` 和 `User-Force-Change-Password`，它们允许用户修改其用户对象的 `unicodePwd` 只写属性。我们无法使用 `WriteProp` 访问权限授予此能力。
 
-这两个权限之间的区别在于，`User-Change-Password` 要求用户在修改操作中发送其旧密码，而 `User-Force-Change-Password` 则无需旧密码即可工作。这些对应于我们在 第 10 章 中讨论的 SAM 用户访问权限 `ChangePassword` 和 `ForcePasswordChange`，并具有相同的目的。
+这两个权限对应不同的密码操作。`User-Change-Password` 用于密码更改：被修改账户的调用者必须拥有该对象上的此控制访问权，并在操作中提供当前密码。`User-Force-Change-Password` 用于密码重置：调用者必须在目标账户对象上拥有此控制访问权，操作不要求提供目标账户的旧密码。两者不能互相替代，也不能仅凭拥有其中一个权限就认定密码操作必然成功；目录服务器还会检查密码编码、密码策略及其他适用约束。它们与第 10 章介绍的 SAM 用户访问权限 `ChangePassword` 和 `ForcePasswordChange` 在用途上相对应。
 
-为了举例说明目录服务器如何检查控制访问权限，假设用户想要更改另一个用户的密码。代码清单 11-35 显示了服务器如何实现允许更改操作的访问检查。
+为了举例说明目录服务器如何检查控制访问权限，假设管理员需要重置另一个用户的密码。代码清单 11-35 将展示服务器所需的控制访问权检查。
 
 
 
@@ -3092,29 +3092,29 @@ User-Change-Password               ab721a53-1e2f-11d0-9819-00aa0040529b
 ```
 ❶ PS> $sd = New-NtSecurityDescriptor -Type DirectoryService -Owner "SY" 
 -Group "SY"
-PS> $right = Get-DsExtendedRight -Name 'User-Change-Password'
+PS> $right = Get-DsExtendedRight -Name 'User-Force-Change-Password'
 PS> Add-NtSecurityDescriptorAce $sd -KnownSid World -Type AllowedObject
 -Access ControlAccess -ObjectType $right.RightsId
 ❷ PS> $user = Get-DsSchemaClass user
 PS> $obj_tree = New-ObjectTypeTree -SchemaObject $user
 PS> Add-ObjectTypeTree -Tree $obj_tree -SchemaObject $right
-❸ PS> $force = Get-DsExtendedRight -Name 'User-Force-Change-Password'
-PS> Add-ObjectTypeTree -Tree $obj_tree -SchemaObject $force
+❸ PS> $change = Get-DsExtendedRight -Name 'User-Change-Password'
+PS> Add-ObjectTypeTree -Tree $obj_tree -SchemaObject $change
 ❹ PS> Get-NtGrantedAccess $sd -ObjectType $obj_tree -ResultList -PassResult |
 Format-Table Status, SpecificGrantedAccess, Name
               Status SpecificGrantedAccess Name
               ------ --------------------- ----
 STATUS_ACCESS_DENIED                  None user
-      STATUS_SUCCESS         ControlAccess User-Change-Password
-STATUS_ACCESS_DENIED                  None User-Force-Change-Password
+      STATUS_SUCCESS         ControlAccess User-Force-Change-Password
+STATUS_ACCESS_DENIED                  None User-Change-Password
 ```
 
 
-*代码清单 11-35：检查 User-Change-Password 控制访问权限*
+*代码清单 11-35：检查 User-Force-Change-Password 控制访问权限*
 
-首先，我们创建一个新的安全描述符，获取控制访问权限，并向安全描述符中添加一个ACE，授予User-Change-Password控制访问权限❶。接下来，我们查询用户模式类，并使用它构建对象类型树❷。我们需要对象类作为根节点，但将控制访问权限作为其直接子节点。我们还会查询User-Force-Change-Password控制访问权限，并将其添加到树中❸。如果用户获得此权限，服务器将允许他们强制更改密码，即使他们无法提供当前设置的密码。
+首先，我们创建一个新的安全描述符，获取 `User-Force-Change-Password` 控制访问权，并向安全描述符中添加一个 ACE，授予该权限❶。接下来，我们查询用户架构类，并使用它构建对象类型树❷。为了对比，我们还将 `User-Change-Password` 控制访问权加入树中❸。
 
-然后，我们执行访问检查❹，并看到用户已获得User-Change-Password控制访问权限的ControlAccess权限。现在，目录服务器可以继续执行该操作。
+执行访问检查后❹，可以看到该安全描述符授予了 `User-Force-Change-Password`，但没有授予 `User-Change-Password`。这符合管理员重置其他用户密码的授权模型。此处展示的是访问权匹配，不是完整的密码重置过程；实际操作仍须满足 LDAP 密码修改格式、连接保护要求和域密码策略等条件。
 
 与其他类型的访问一样，安全描述符可以通过非对象ACE或在对象类上授予ControlAccess权限。从访问检查的角度来看，ControlAccess获得控制访问权限；目录服务器不一定知道其中的区别。管理员也可以扩展控制访问权限列表，尽管这通常需要第三方应用程序来检查该权限，因为目录服务器不会知道它。
 
@@ -3139,9 +3139,13 @@ DS-Validated-Write-Computer              9b026da6-0d3c-465c-8bee-5199d7165cba
 
 *代码清单 11-36：列出写入验证访问权限*
 
-写入验证访问权限授予用户写入对象特定属性的能力，服务器在写入前验证属性的新值。例如，如果用户想要向组对象添加新成员，他们需要对`member`属性具有WriteProp访问权限，该属性包含该组所有成员用户和组的可分辨名称列表。获得WriteProp访问权限将允许用户修改成员列表，添加或删除用户或组对象。然而，没有该访问权限的用户可能仍然能够添加或删除自己的用户账户名，如果他们获得组对象上Self-Membership写入验证访问权限的Self访问权限。虽然此操作仍会修改`member`属性，但服务器会确保添加或删除的值对应于调用用户的可分辨名称，并拒绝任何其他修改。
+验证写入（Validated Write）允许调用者在没有普通 `WriteProperty` 权限的情况下，执行目录服务明确支持的特定属性更新；服务器会在写入前执行该权利对应的语义验证。它不是对任意属性开放的通用写入权限，也不能通过自行创建一个 `controlAccessRight` 对象来增加新的验证写入行为。
 
-访问权限的名称`Self`可能源于其作为自我组成员资格机制的使用。随着时间的推移，其用途已扩展到涵盖一些其他属性。微软的Active Directory技术规范（*MS-ADTS*，可在线获取）将其称为`RIGHT_DS_WRITE_PROPERTY_EXTENDED`，这是一个稍微更好的描述。
+例如，组对象的 `member` 属性保存组成员的 DN。拥有该属性 `WriteProperty` 权限的主体可以在其他约束允许的范围内修改成员列表；而仅拥有组对象 `Self-Membership` 验证写入权的调用者，只能将代表自己的用户对象 DN 添加到组中，或从组中移除自己的 DN，不能借此添加或删除其他成员。服务器会将提交的值与当前调用者对应的用户对象进行匹配，并拒绝不符合该规则的修改。
+
+这里的 `Self` 是访问掩码中的验证写入权限类别（`RIGHT_DS_WRITE_PROPERTY_EXTENDED`），与 ACE 中可能出现的 `SELF` 安全主体 SID 是两个不同概念。前者表示请求执行某种受验证约束的写入操作；后者用于在适用的目录对象安全描述符中代表对象自身对应的安全主体。分析 ACE 时必须分别识别访问掩码和 Trustee SID，不能因名称相似而混淆。
+
+验证写入的可用范围由 AD DS 预定义的权利及对应服务器逻辑决定。`Self-Membership` 是其中一个例子；其他验证写入还可以约束计算机对象的 DNS 主机名或 SPN 等属性。具体可写属性、允许值及验证条件由 MS-ADTS 定义，而不是由架构中的普通属性语法单独决定。
 
 我们不会为写入验证访问权限执行示例访问检查，因为它与代码清单 11-35中针对控制访问权限的检查相同；只需更改查询的扩展权限，并检查是否授予了Self访问权限。与ControlAccess一样，非对象ACE也可能授予Self访问权限，而无需针对写入验证访问权限的特定ACE。
 
