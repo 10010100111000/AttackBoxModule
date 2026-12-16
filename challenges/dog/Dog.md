@@ -42,7 +42,7 @@ hint: 有些口令可能被复用于不同服务。
 ~~~
 
 ~~~quiz
-title: Root
+title: Root Flag
 kind: flag
 prompt: |
   审查系统授权，提交系统最高权限阶段的完整 Flag。
