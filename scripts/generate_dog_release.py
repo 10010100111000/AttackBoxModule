@@ -14,8 +14,8 @@ NAMES = ("web", "user", "root")
 CHALLENGES = {
     ROOT / "challenges/dog/Dog.md": NAMES,
     ROOT / "challenges/dog-blog-access/blog-access.md": ("web",),
-    ROOT / "challenges/dog-user/User Access.md": ("user",),
-    ROOT / "challenges/dog-site-maintenance/site-maintenance.md": ("root",),
+    ROOT / "challenges/dog-user/User Access.md": ("web", "user"),
+    ROOT / "challenges/dog-site-maintenance/site-maintenance.md": ("web", "user", "root"),
 }
 PATTERN = re.compile(r"TTP\{[a-z2-7]{16}\}\Z")
 
