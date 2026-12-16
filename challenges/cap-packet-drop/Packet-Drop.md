@@ -21,7 +21,6 @@ lab: cap
 
 你决定先看看这份记录里到底有什么。
 
-**访问入口：** `http://<靶机IP>:80/`
 
 ~~~quiz
 title: 获取 Nathan 的 User Flag
