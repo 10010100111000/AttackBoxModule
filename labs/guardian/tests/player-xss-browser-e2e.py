@@ -190,9 +190,10 @@ def login_student() -> requests.Session:
 
 
 def recover_gitea_password(student: requests.Session) -> str:
+    admin_id, jamil_id = discover_staff_chat_ids(student)
     chat = student.get(
         PORTAL + "/student/chat.php",
-        params={"chat_users[0]": "1", "chat_users[1]": "2"},
+        params={"chat_users[0]": admin_id, "chat_users[1]": jamil_id},
         timeout=15,
     )
 
