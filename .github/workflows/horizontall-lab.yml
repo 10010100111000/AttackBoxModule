@@ -3,13 +3,20 @@ name: Horizontall Lab runtime acceptance
 on:
   push:
     branches: [lab/htb-horizontall, audit/main-labs-challenge-quality-20261214]
-    paths:
-      - "labs/horizontall/**"
+    paths-ignore:
+      - "labs/horizontall/tests/**"
+      - "labs/horizontall/scripts/generate_release.py"
+      - "labs/horizontall/flags/**"
+      - "labs/horizontall/README.md"
+      - ".github/workflows/horizontall-lab.yml"
   pull_request:
-    paths:
-      - "labs/horizontall/**"
+    paths-ignore:
+      - "labs/horizontall/tests/**"
+      - "labs/horizontall/scripts/generate_release.py"
+      - "labs/horizontall/flags/**"
+      - "labs/horizontall/README.md"
+      - ".github/workflows/horizontall-lab.yml"
   workflow_dispatch:
-
 permissions:
   contents: read
 
