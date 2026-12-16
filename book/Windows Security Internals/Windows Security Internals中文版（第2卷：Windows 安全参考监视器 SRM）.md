@@ -4374,6 +4374,10 @@ $DesiredAccess
 
 函数的其余部分遵循 图 7-3 中的流程图。首先执行强制访问检查 ❷。我们将在下一节描述此检查的作用。如果检查失败，则函数以 `STATUS_ACCESS_DENIED` 结束。为简化代码，完整脚本定义了一个辅助函数 `Get-AccessResult` 来构建访问检查的结果。代码清单 7-3 展示了此函数的定义。
 
+![访问检查过程的总体流程](./image/02.PART%20II%20THE%20WINDOWS%20SECURITY%20REFERENCE%20MONITOR/Figure7-3.webp)
+
+图 7-3：访问检查过程的主要阶段。
+
 
 
 
