@@ -6,7 +6,6 @@ on:
       - "labs/htb-headless/**"
       - "challenges/headless/**"
       - "challenges/htb-headless-report-review/**"
-      - "challenges/htb-headless-syscheck/**"
       - "scripts/generate_headless_release.py"
       - ".github/workflows/headless-e2e.yml"
       - ".github/workflows/headless-release.yml"
@@ -90,12 +89,6 @@ jobs:
                   "questions": ["User-Agent", "/dashboard", "dvir"],
                   "tags": ["XSS", "Command Injection"],
                   "flags": [flags["user"]],
-              },
-              "challenges/htb-headless-syscheck/Syscheck.md": {
-                  "category": "Linux Privilege Escalation",
-                  "questions": ["sudo -l", "/usr/bin/syscheck", "./initdb.sh"],
-                  "tags": ["Sudo", "PATH Hijacking"],
-                  "flags": [flags["user"], flags["root"]],
               },
           }
           for filename, specification in expected.items():
