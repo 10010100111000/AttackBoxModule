@@ -108,7 +108,7 @@
 - [x] `underpass` — 已逐份复核综合题、SNMP 专项和 Mosh Root 专项：入口与真实服务一致，User/Root Flag 对应正确；Hint 指向 UDP 系统描述/管理页面关联，以及 sudo 授权的 Mosh 服务端与 UDP 终端行为。新增连续玩家 E2E #49274115857 从目标 IP 的 UDP SNMP system walk 开始，使用真实 daloRADIUS CSRF 登录，读取 `svcMosh` 真实 MD5-Password，离线字典恢复凭据，再通过真实 OpenSSH 读取 User Flag，并经 sudo Mosh UDP PTY 以 UID 0 读取 Root Flag；两枚 Flag 均与不可变 Manifest 精确匹配。原有独立 User/Root stage tests 仍各自通过，正常 daloRADIUS 管理 CRUD 与服务边界检查也通过。
 - [~] `union` — 已核对 Alpine/PHP-FPM/Nginx/MariaDB/OpenSSH/iptables 实现与 HTB 原始路径；确认真实 UNION SQLi、MariaDB FILE、资格 Token 开放 SSH、X-Forwarded-For 命令注入及 www-data NOPASSWD sudo。修正 User/Root Challenge 的前置依赖文案，明确从公开 HTTP/80 初始状态独立起步；改造攻击客户端支持 qualifier/user/root 三种停止点，并把 E2E 改为三个全新目标实例分别验收。历史 Run #46232965382 仅证明单实例连续链，不作为独立起步证据。当前等待审查分支新 CI。
 - [~] `usage` — 已核对 Laravel 10.18.0/PHP 8.1/MySQL 8.0.46/Laravel-admin 1.8.19、真实密码恢复 SQLi、头像上传、SSH、Monit 与 p7zip 16.02 路径，并对照公开 Usage Writeup。发现 Admin Avatar Upload 与 7za Listfile 原题面要求继承已认证后台/SSH 会话，与每道 Challenge 独立起步要求冲突；已改为从公开 HTTP/80 初始状态开始，补齐四道 Challenge 的渐进 Hint。现有 `attack_chain.py` 只验证一条连续链，尚未证明四道 Challenge 独立完成；已增加 blind/avatar/integrated/listfile 阶段和四个全新目标实例的 E2E workflow，等待新 CI。
-- [ ] `validation` — `labs/validation/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [~] `validation` — 已核对真实 Alpine/Apache/PHP-FPM/MariaDB/SSH 组件、二阶 SQL 注入（注册时参数化 INSERT，后续账户页 SELECT 拼接）、MariaDB FILE/INTO OUTFILE、PHP-FPM apache foothold 与原生 su 凭据复用路径，并对照 pencer/0xdf/fahmifj 公开 Writeup。修正 Challenge 中将 Root 写作系统管理员的措辞，补充 HTTP/80 与 SSH/22 入口，强化二阶 SQLi 和原生身份验证 Hint。当前 E2E 仅有历史单实例 Run #46192146157；已为审查分支增加 push 触发，等待当前版本重新验收。
 - [ ] `variatype` — `labs/variatype/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `wondercms-xss` — `labs/wondercms-xss/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `yummy` — `labs/yummy/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -139,7 +139,7 @@
 - [x] `challenges/09-intense/Intense.md` — Web Security 分类、SQLi/SQLite/Session Forgery/Path Traversal 标签、HTTP IP:8080 入口及逐层 Hint 已与真实源码和公开路径核对；单枚 Web Flag 对应管理员日志路径穿越目标，#28 完整独立玩家 E2E 与 Manifest/答案同步通过。
 - [ ] `challenges/09-intense/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### 10-validation
-- [ ] `challenges/10-validation/Validation.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/10-validation/Validation.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### 11-usage
 - [~] `challenges/11-usage/blind-recovery.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### 12-union-qualifier
