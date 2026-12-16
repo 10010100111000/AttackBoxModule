@@ -153,27 +153,27 @@
 ### authentication
 - [ ] `challenges/authentication/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### base
-- [x] `challenges/base/Base.md` — 正文采用客户委托/门禁卡开场，与 Base Web 的上线通知区分；删除正文重复 User/Root 目标，交由 Quiz 表达。作为非 Web Challenge，不提供 HTTP 入口，服务发现由学员自行完成；PHP 7.2 strcmp、Vim 交换文件、上传目录、www-data、john 凭据复用及 sudo find 均有实现依据。仅修改文案，不改 Docker、不重跑 E2E。
+- [x] `challenges/base/Base.md` — 综合题从目标主机开始侦察，不再提供 HTTP URL；保留 User Flag 与 Root Flag 两个真实阶段，Web-only Base Web 复用同一 User Flag。Quiz 保留 PHP 7.2、上传、凭据复用、sudo find 等真实节点；Flag 生成器与标题已对齐。
 ### base-web
-- [x] `challenges/base-web/Base Web.md` — 正文采用上线通知/验收人员口吻，不重复 Web 目标；由 Quiz 表达考核内容。IP:80 入口正确；strcmp、.swp、PHP 7.2 NULL、上传目录和 www-data 均对应实际代码，Flag 与可读的 User Flag 一致。仅修改文案，不改 Docker、不重跑 E2E。
+- [x] `challenges/base-web/Base Web.md` — Web 专项保留 IP:80 入口，止于 www-data 可读取的共享 User Flag；Quiz 标题已明确 Web 服务账户 Flag。
 ### bashed
-- [x] `challenges/bashed/Bashed.md` — 正文采用交接会议对话形式，与其他题目区分；不在正文复述 User/Root 目标或攻击步骤，由 Flag Quiz 呈现目标。category 与受控 Tag 正确；作为非 Web Challenge，不提供 HTTP 入口，服务发现由学员自行完成。仅修改文案，不改 Docker、不重跑 E2E。
+- [x] `challenges/bashed/Bashed.md` — 综合题不再给 HTTP URL 或在正文枚举阶段；Quiz 累计 User/Root 两枚 Flag。
 ### bashed-phpbash-webshell
-- [x] `challenges/bashed-phpbash-webshell/phpbash-webshell.md` — 正文采用现场记录形式，不写成操作指令；category 与 `Web Shell` Tag 正确。依据 Arrexel/phpbash 上游定义，确认它是浏览器内 Web Shell，不是 Command Injection；Flag 对应 www-data 执行上下文。入口 IP:80 正确。仅修改文案，不改 Docker、不重跑 E2E。
+- [x] `challenges/bashed-phpbash-webshell/phpbash-webshell.md` — Web-only 题保留 IP:80 入口，止于 Web Shell 服务账户可读取的 User Flag；Flag 标题已明确服务账户目标。
 ### bashed-root-cron
-- [x] `challenges/bashed-root-cron/root-cron.md` — 正文采用运维工单形式，与 Bash 综合题的对话体区分；不披露 Root 利用步骤，由 Flag Quiz 表达目标。分类、`Web Shell`、`Sudo`、`Cron` Tag 正确；作为非 Web Challenge 不提供 HTTP 入口，服务发现由学员自行完成。仅修改文案，不改 Docker、不重跑 E2E。
+- [x] `challenges/bashed-root-cron/root-cron.md` — Root 阶段从目标初始状态开始侦察，不给 HTTP URL；Quiz 已累计 arrexel User Flag 与 Root Flag，`generate_bashed_release.py` 已同步两枚答案。
 ### bike
 - [x] `challenges/bike/Bike.md` — 正文采用偶然发现网站的轻松口吻，与 Base/Bashed 的委托和交接叙事区分；不重复 Root 目标，交由 Flag Quiz 表达。保留 Web Security / SSTI，Hint 仅提供观察方向，IP:80 入口正确。仅修改文案，不改 Docker、不重跑 E2E。
 ### boardlight
-- [x] `challenges/boardlight/BoardLight.md` — 改为客户委托短邮件叙事，移除正文中提前透露 CRM VHost 的内容及攻击步骤；Flag 目标统一使用 root。作为非 Web Challenge，不提供 HTTP 入口或 CRM 主机名，服务发现由学员自行完成；历史完整链 CI #47129777560 复用，本轮不重跑 E2E。
+- [~] `challenges/boardlight/BoardLight.md` — Root 综合阶段现累计 CRM Web、larissa User、Root 三枚 Flag；不提供 HTTP URL/CRM Host。`generate_boardlight_release.py` 已改为三枚累计映射；历史完整链可复用，但本轮未重跑 E2E。
 ### boardlight-web
-- [x] `challenges/boardlight-web/BoardLight Web.md` — 改为供应商评估情境，正文不透露隐藏 CRM VHost；Tag 采用新增的受控 `PHP Code Injection`，不再使用泛化 RCE/CMS/Virtual Host。IP:80 初始入口正确，Web Flag 对应 www-data 可读文件；历史完整链 CI #47129777560 复用，本轮不重跑 E2E。
+- [x] `challenges/boardlight-web/BoardLight Web.md` — Web 专项只提交 CRM Web Flag，保留 IP:80 初始入口；不提前写出 CRM VHost。`PHP Code Injection` Tag 有明确来源依据。
 ### bountyhunter
-- [~] `challenges/bountyhunter/BountyHunter.md` — 已补 HTTP IP:80 初始入口、同一靶机的 User/Root 两阶段范围及分别指向 XXE/凭据复用、sudo 票据验证器的 Hint。答案仍是 default 占位符，release Manifest 尚未生成，不能标记可上线。
+- [~] `challenges/bountyhunter/BountyHunter.md` — 综合题保留 User+Root 两枚 Flag；作为非 Web Challenge 不提供 HTTP URL。答案仍为 `*_default`，没有正式 Manifest，阻断上线。
 ### bountyhunter-skytrain-eval
-- [~] `challenges/bountyhunter-skytrain-eval/skytrain-eval.md` — 已明确从全新实例的 HTTP IP:80 独立重走 XXE/凭据恢复/SSH 前置路径，再审查 sudo 票据验证器；补充 Root Flag Hint。答案仍是 default 占位符，release Manifest 尚未生成。
+- [~] `challenges/bountyhunter-skytrain-eval/skytrain-eval.md` — Root 阶段已累计 development User Flag + Root Flag；非 Web Challenge 不提供 HTTP URL。`generate_bountyhunter_release.py` 已改为同步两枚 Flag，但当前仍是 `*_default`，阻断上线。
 ### bountyhunter-xml-external-entity
-- [~] `challenges/bountyhunter-xml-external-entity/xml-external-entity.md` — 已纠正阶段分类：该题实际要求 XXE 读取配置、凭据复用并 SSH 取得 development User Flag，因此改为 Linux Fundamentals，而不是 Web-only；补齐独立 IP:80 起点及凭据复用 Hint。答案仍是 default 占位符，release Manifest 尚未生成。
+- [~] `challenges/bountyhunter-xml-external-entity/xml-external-entity.md` — User 阶段止于 development User Flag；非 Web Challenge 不提供 HTTP URL。答案仍为 `*_default`，正式 release 尚未建立。
 ### camera-database
 - [x] `challenges/camera-database/Camera Database.md` — 已明确从 HTTP IP:3305 Apache 默认页开始，无需 hosts 或先行端口扫描；SQLi、PHP 用户身份、MySQL UDF、`@@plugin_dir` 与 Root Flag Quiz/Hint 已对照真实实现。#22 独立网络攻击端从服务发现开始，完成真实 SQLi→PHP→UDF→MySQL UID 0，并通过 HTTP callback 取得与 Manifest 精确匹配的 Root Flag。
 ### cap-packet-drop
@@ -452,25 +452,25 @@
 ### principal-ssh-foothold
 - [ ] `challenges/principal-ssh-foothold/ServiceWindow.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### race
-- [~] `challenges/race/Race.md` — 补齐 Web/User/Root 三枚 Flag，统一 IP:80 起点并明确同一目标的完整利用链；User Hint 指向备份凭据与 SSH，Root Hint 指向 root 任务的 TOCTOU 检查/使用边界。Flag 与 Manifest 一致；本轮未重跑 E2E。
+- [~] `challenges/race/Race.md` — 综合题 Quiz 已累计 Web、User、Root 三枚 Flag；非 Web Challenge 不提供 HTTP URL。`generate_race_release.py` 已更新为三枚顺序同步；完整 E2E 证据仍缺，未重跑。
 ### race-web
-- [~] `challenges/race-web/Race Web.md` — 补充 phpSysInfo 进程信息、备份命令行与 Grav 页面编辑/Twig 渲染的渐进 Hint；明确 Web 阶段终点，不要求 SSH/Root。Flag 与 Web Manifest 一致；本轮未重跑 E2E。
+- [~] `challenges/race-web/Race Web.md` — Web 专项只提交 Web Flag，保留 IP:80 入口；已删除正文中无意义的“无需 SSH/Root”说明，并清理泛化 Info Disclosure Tag。
 ### sau-user-foothold
 - [x] `challenges/sau-user-foothold/Sau User Foothold.md` — 明确 IP:55555 直达 Request Baskets、User 阶段止于 puma 命令执行与 User Flag、不要求 SSH/Root；Hint 指向 basket 转发和 Maltrail 登录处理。答案与 0.1.0 Manifest 一致，已有 User-stage Run #42 通过，本轮仅改文案未重跑 E2E。
 ### shared
-- [x] `challenges/shared/Shared.md` — 补齐全新实例起点和三阶段 Flag 目标；明确先映射 shared 主站，checkout 子域名通过正常购物车结算流程发现后再映射；User/Root Hint 对齐 IPython 与 Redis 实际路径。
+- [~] `challenges/shared/Shared.md` — 集成题累计 Web/User/Root 三枚 Flag；正文不提供初始 URL 或 checkout 子域名。
 ### shared-cookie
-- [x] `challenges/shared-cookie/Checkout Cookie Injection.md` — 明确结算子域名从正常购物车流程发现，避免预先映射；Hint 指向 custom_cart Cookie 中商品编码的处理。Web Flag 与 0.1.0 Manifest 一致。
+- [x] `challenges/shared-cookie/Checkout Cookie Injection.md` — Web 专项只提交 Web Flag，保留必要的 shared 主站 Host 映射；checkout 子域名从正常结算流程发现。
 ### shared-ipython
-- [x] `challenges/shared-ipython/IPython Scheduled Startup.md` — 明确从全新实例重做结算 SQLi、凭据恢复与 SSH james_mason，再通过定时 IPython startup 取得 dan_smith；不依赖 Web Challenge 会话。
+- [~] `challenges/shared-ipython/IPython Scheduled Startup.md` — User 阶段已累计 Web Flag + dan_smith User Flag；不提供 HTTP URL/Host，服务发现由学员自行完成。`generate_shared_release.py` 已更新累计映射并禁止非 Web Challenge 预告入口。
 ### shared-redis
-- [x] `challenges/shared-redis/Redis Lua Sandbox Escape.md` — 明确从全新实例独立重做 SQLi/SSH/IPython 前置路径，再审查 redis_connector_dev、Redis 认证与 Lua 执行环境；不依赖其他 Challenge 的会话或 Flag。
+- [~] `challenges/shared-redis/Redis Lua Sandbox Escape.md` — Root 阶段已累计 Web、dan_smith User、Root 三枚 Flag；不提供 HTTP URL/Host，服务发现由学员自行完成。`generate_shared_release.py` 已更新累计映射。
 ### shocker
-- [x] `challenges/shocker/Shocker.md` — 补齐全新实例与 IP:80 入口；User Flag 明确为 shelly，Root Flag 明确为 /root/root.txt；Hints 对齐 CGI 身份和 sudo Perl 能力；集成玩家链 E2E 通过。
+- [~] `challenges/shocker/Shocker.md` — 集成题保留 shelly User + Root 两枚 Flag，不提供 HTTP URL；Web-only 专项单独提供 HTTP/80。
 ### shocker-cgi-shellshock
-- [x] `challenges/shocker-cgi-shellshock/Uptime Monitor.md` — 明确为 Web-only CGI 执行阶段，Flag 由 shelly 服务账户读取，不要求 SSH/Root；补充 HTTP 请求头进入 CGI 环境的 Hint；独立 clean-target E2E 通过。
+- [x] `challenges/shocker-cgi-shellshock/Uptime Monitor.md` — Web-only 题保留 HTTP/80，止于 shelly/User Flag；标题明确身份目标。
 ### shocker-sudo-perl
-- [x] `challenges/shocker-sudo-perl/Maintenance Audit.md` — 明确从全新 IP:80 入口重走 CGI 前置路径，不依赖 Web Challenge；目标是 sudo Perl Root Flag，Hint 不直接给出执行参数；独立 clean-target E2E 通过。
+- [~] `challenges/shocker-sudo-perl/Maintenance Audit.md` — Root 阶段已累计 shelly User Flag + Root Flag；不提供 HTTP URL。`generate_shocker_release.py` 已更新 Root 专项的累计映射，等待静态 Flag/Quiz 校验。
 ### soccer
 - [ ] `challenges/soccer/Soccer.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### soulmate
@@ -497,11 +497,11 @@
 ### ssrf-internal
 - [ ] `challenges/ssrf-internal/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### strutted-user
-- [~] `challenges/strutted-user/SSH Foothold.md` — 已明确 james User Flag 目标，并将 Hint 对齐 Tomcat 配置凭据复用路径；Docker 未改，本轮不重跑 E2E。
+- [~] `challenges/strutted-user/SSH Foothold.md` — User 阶段已累计 Tomcat Web Flag + james User Flag；非 Web Challenge 不提供 HTTP URL。`generate_strutted_release.py` 已更新累计映射。
 ### strutted-linux
-- [~] `challenges/strutted-linux/Strutted Linux.md` — 已复核 Root 目标、IP:80 起点与 tcpdump Hint；Docker 未改，本轮不重跑 E2E，保留完整玩家链验收状态。
+- [~] `challenges/strutted-linux/Strutted Linux.md` — Root 阶段已累计 Tomcat Web、james User、Root 三枚 Flag；非 Web Challenge 不提供 HTTP URL。`generate_strutted_release.py` 已更新累计映射。
 ### strutted-web
-- [~] `challenges/strutted-web/Strutted Web.md` — 已中文化正文，修正不属于 Web 阶段的 Credential Reuse/SSH 标签，补充与 Struts 上传路径相符的 Hint；Docker 未改，本轮不重跑 E2E。
+- [~] `challenges/strutted-web/Strutted Web.md` — Web 专项只提交 Tomcat Web Flag，保留 HTTP/80 入口。User/Root 阶段不再提供 Web URL。
 ### titanic-booking
 - [x] `challenges/titanic-booking/PassengerManifest.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### titanic-engineering
@@ -849,7 +849,7 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 ## BoardLight 审查记录（2026-12-14）
 
 - Lab / Challenge：`boardlight`；BoardLight Web、BoardLight User（新增）、BoardLight（Root）。
-- [x] `challenges/boardlight-user/BoardLight User.md` — 改为简短客户委托对话，不提前揭示 CRM VHost；保留 Linux Fundamentals、Credential Reuse、SSH。作为非 Web Challenge 不提供 HTTP 入口或 CRM 主机名，服务发现由学员自行完成；User Flag 对应 larissa 私有文件；历史完整链 CI #47129777560 复用，本轮不重跑 E2E。
+- [~] `challenges/boardlight-user/BoardLight User.md` — User 阶段已累计 CRM Web Flag + larissa User Flag；不提供 HTTP URL 或 CRM Host，`PHP Code Injection`、Credential Reuse、SSH Tag 对应完整路径。
 - 公开 Writeups：0xdf https://0xdf.gitlab.io/2024/09/28/htb-boardlight.html；shadowcat https://shadowcat.sh/htb/writeups/boardlight/；The Open Door https://theopendoor.jaimecarmena.es/en/boardlight.html；HTB 官方机器页 https://www.hackthebox.com/machines/boardlight。
 - 公开路径：TCP/80 默认企业站 → 虚拟主机枚举发现 CRM → Dolibarr 17.0.0 默认 admin:admin → CVE-2023-30253 Website editor PHP tag case bypass → www-data → Dolibarr conf.php 数据库凭据 → SSH larissa / User Flag → Enlightenment 0.23.1 SUID helper / CVE-2022-37706 → Root Flag。
 - 本地实现：`labs/boardlight/config/apache.conf` 默认 vhost 对未知 Host 提供 public site，CRM 是单独 `crm.boardlight.trytopwn.test` vhost；Dockerfile 使用真实 Dolibarr 17.0.0 与系统 Enlightenment helper；`test_native_website.py` 使用原生 Dolibarr 登录、建站、建页、编辑和 HTTP 取 Web Flag/真实 conf.php 凭据；`test_linux_stages.sh` 使用该凭据通过真实 SSH 取得 User，再经真实 SUID helper 验证 UID 0 和 Root Flag。
