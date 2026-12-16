@@ -17,7 +17,7 @@ FLAG_NAMES = ("ssrf", "ftp", "user", "root")
 CHALLENGES = {
     "root": (ROOT / "challenges/forge/Forge.md", ["ssrf", "ftp", "user", "root"]),
     "ssrf": (ROOT / "challenges/forge-internal-portal/Internal Portal.md", ["ssrf"]),
-    "privesc": (ROOT / "challenges/forge-remote-manage/Remote Manage.md", ["ssrf", "ftp", "user", "root"]),    "privesc": (ROOT / "challenges/forge-remote-manage/Remote Manage.md", ["ssrf", "ftp", "user", "root"]),
+    "user": (ROOT / "challenges/forge-ssh-foothold/SSH Foothold.md", ["ssrf", "ftp", "user"]),
 }
 
 def new_flag() -> str:
