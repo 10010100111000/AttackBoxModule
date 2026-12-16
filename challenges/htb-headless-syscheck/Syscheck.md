@@ -2,19 +2,13 @@
 category: Linux Privilege Escalation
 tags:
   - Sudo
-  - Relative Path Hijacking
-  - Bash
-  - Linux Privilege Escalation
-summary: "系统维护工具为普通用户提供了有限的管理权限，请检查其执行路径和工作目录边界。"
+  - PATH Hijacking
+summary: "系统维护工具为普通用户提供了有限的 sudo 授权，请检查其执行路径和工作目录边界。"
 level: medium
 lab: htb-headless
 ---
 
-Headless 的系统维护流程允许普通用户执行指定的系统检查程序。请从靶机初始状态开始，独立完成公开支持门户、内部报告处理和主机普通用户阶段，再检查系统维护程序的权限与执行路径，最终取得系统管理员 Flag。
-
-**公开入口：** `http://<靶机 IP>:5000/`。可直接通过靶机 IP 和端口访问，无需先进行端口侦察或配置 hosts。
-
-本题包含完整的前置访问路径，不依赖 Report Review Challenge 的完成状态或其他 Challenge 的提交结果。
+Headless 的主机维护脚本由 root 权限执行，但其中的脚本调用依赖当前工作目录。调查支持服务、报告处理和主机账户权限，最终取得目标系统的 root 权限。
 
 ~~~quiz
 title: 枚举当前账户的 sudo 权限
@@ -50,11 +44,22 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 获取系统管理员的 Flag
+title: 获取主机普通用户的 Flag
 kind: flag
 prompt: |
-  提交系统最高权限阶段对应的完整 Flag。
-answer: "TTP{bbbbbbbbbbbbbbbb}"
+  提交主机普通用户 dvir 对应的完整 Flag。
+answer: "TTP{ekq6qe3f2n3kmppj}"
+match: trim
+hint: |
+  先完成支持请求与内部报告处理流程，取得 dvir 身份后读取该用户的 Flag。
+~~~
+
+~~~quiz
+title: 获取 root Flag
+kind: flag
+prompt: |
+  提交以 root 身份读取的完整 Flag。
+answer: "TTP{oe5tcxd62l6ym2uv}"
 match: trim
 hint: |
   检查系统检查程序运行时的有效身份，以及它如何解析当前工作目录中的初始化脚本。
