@@ -17,7 +17,7 @@ LAB = ROOT / "labs/era"
 FLAGS = LAB / "flags"
 RELEASES = FLAGS / "releases"
 NAMES = ("archive", "ftp", "identity", "user", "root")
-VERSION_RE = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|1[0-9]*|[1-9]\d*)$")
+VERSION_RE = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 ANSWER_RE = re.compile(r'(?m)^answer: "([^"]+)"
 
