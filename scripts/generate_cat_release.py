@@ -58,11 +58,9 @@ def update_challenge_flags(path: Path, expected: list[str], check: bool) -> None
     spans = flag_answer_spans(content, path)
     if len(spans) != len(expected):
         raise ValueError(f"{path}: expected {len(expected)} Flag Quiz answers, found {len(spans)}")
-
     updated = content
     for (start, end), flag in reversed(list(zip(spans, expected))):
         updated = updated[:start] + flag + updated[end:]
-
     if check:
         if updated != content:
             raise ValueError(f"{path}: Flag answers are out of sync with release manifest")
@@ -96,11 +94,7 @@ def main() -> int:
         flags = {name: new_flag() for name in FLAG_FILES}
         while len(set(flags.values())) != 3:
             flags = {name: new_flag() for name in FLAG_FILES}
-        manifest = {
-            "version": args.version,
-            "format": "TTP{16-lowercase-base32}",
-            "flags": flags,
-        }
+        manifest = {"version": args.version, "format": "TTP{16-lowercase-base32}", "flags": flags}
         manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         action = "generated"
 
@@ -121,10 +115,7 @@ def main() -> int:
         else:
             update_challenge_flags(path, expected, check=False)
 
-    print(
-        f"Cat release {args.version} {('verified' if args.check else 'synchronized')}: "
-        "Web checkpoint, cumulative User Challenge and complete Root Challenge"
-    )
+    print(f"Cat release {args.version} {('verified' if args.check else 'synchronized')}: Web, cumulative User and complete Root Challenges")
     return 0
 
 
