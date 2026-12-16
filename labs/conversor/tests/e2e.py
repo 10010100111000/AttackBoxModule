@@ -12,7 +12,6 @@ import urllib.parse
 import urllib.request
 
 BASE = "http://conversor-target"
-HOST = "conversor.htb"
 CALLBACK_HOST = "conversor-player"
 CALLBACK_PORT = 9001
 WEB_FLAG = os.environ["EXPECTED_WEB_FLAG"]
@@ -26,7 +25,7 @@ opener = urllib.request.build_opener(
 
 
 def request(path: str, data: bytes | None = None, content_type: str | None = None):
-    headers = {"Host": HOST}
+    headers = {}
     if content_type:
         headers["Content-Type"] = content_type
     req = urllib.request.Request(BASE + path, data=data, headers=headers)
