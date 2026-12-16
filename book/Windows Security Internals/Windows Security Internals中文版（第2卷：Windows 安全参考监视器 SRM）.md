@@ -5300,11 +5300,11 @@ Windows 的企业部署通常会执行一些额外的访问检查。在独立安
 
 #### 对象类型访问检查
 
-前面用于说明自主访问检查的算法暂未处理对象 ACE。Windows 提供支持对象类型访问检查的接口，例如内核模式的 `SeAccessCheckByType` 和系统调用 `NtAccessCheckByType`。除了常规访问检查所需信息外，这些接口还涉及主体替换 SID 及对象类型列表：
+前面介绍的自主访问检查算法处理了普通 ACE 和条件 ACE。对于 Active Directory 等需要按对象类型、属性集或具体属性分别授权的场景，Windows 还提供对象类型访问检查接口，例如内核模式的 `SeAccessCheckByType` 和用户模式系统调用 `NtAccessCheckByType`。这类检查在常规访问检查参数之外，还需要主体替换 SID 和对象类型列表：
 
-Principal：用于在访问检查中替换 ACE 内的 PRINCIPAL SELF SID。
+**Principal**：提供用于替换 ACE 中 `PRINCIPAL SELF`（S-1-5-10）的 SID。访问检查遇到该 SID 时，使用 Principal 指定的主体 SID 进行匹配。
 
-ObjectTypes：描述此次访问检查所涉及的对象类型 GUID 及其层次关系。
+**ObjectTypes**：描述本次访问检查涉及的对象类型 GUID 及其层次关系。系统据此确定对象 ACE 作用于对象本身、属性集还是具体属性。
 
 需要特别区分 ACE 中两个容易混淆的 GUID 字段：
 
@@ -5313,7 +5313,7 @@ ObjectTypes：描述此次访问检查所涉及的对象类型 GUID 及其层次
 | ObjectType | 标识当前 ACE 所控制的对象类型、属性集、属性或扩展权限 | 参与当前访问检查，与 ObjectTypeList 中的 GUID 匹配 |
 | InheritedObjectType | 限定该 ACE 可以继承到哪一类子对象 | 在 ACE 继承到子对象时决定是否适用，不是当前访问检查的属性 GUID |
 
-ObjectType 并不总是代表“对象类”。当访问掩码涉及 Active Directory 属性权限时，它可以标识属性集或具体属性；涉及扩展权限时，则标识相应扩展权限；当访问掩码涉及创建子对象权限时，它还可以标识允许创建的子对象类。具体含义取决于 ACE 的访问掩码。若 ObjectType 字段不存在，对象 ACE 按普通允许或拒绝 ACE 处理，而不是因为没有 GUID 就自动忽略。
+`ObjectType` 的含义取决于 ACE 所控制的访问权。在 Active Directory 中，它可以标识对象类、属性集、具体属性或扩展权限；对于创建子对象等权限，它还可以标识允许创建的子对象类。判断 GUID 的含义时，应结合 ACE 的访问掩码一起分析。对象 ACE 未设置 `ObjectType` 时，其授权范围按该 ACE 对应的普通对象访问规则处理。
 
 处理 DACL 时，如果 ACE 使用 SELF SID（S-1-5-10），可以按照接口提供的 Principal SID 执行相应的身份替换。这一机制在 Active Directory 的访问控制中尤其重要，因为 SELF ACE 可以表示被保护对象自身所对应的安全主体。第 11 章将进一步介绍其用途。代码清单 7-25 扩展 `Get-AceSid`，使其同时处理 `OWNER RIGHTS`、`SELF` 和复合 ACE 的服务器 SID；调用者通过 `Principal` 参数提供 SELF SID 的替换值。
 
@@ -5371,9 +5371,11 @@ Full Access
 
 接下来，我们获取有效令牌的用户 SID，并将其作为 Principal 参数传递给 `Get-NtGrantedAccess` ❸。然后，DACL 检查会将 *SELF* SID 替换为 Principal SID，该 SID 与当前用户匹配，因此授予完全访问权限。此处的主体替换作用于 DACL 中的 ACE：系统将 *SELF* SID 替换为调用者提供的 Principal SID，再按替换后的 SID 执行匹配。安全描述符的 Owner 字段仍由独立的所有者检查处理。
 
-另一个参数 ObjectTypes 的实现要复杂得多。它提供了对访问检查过程有效的 GUID 列表。每个 GUID 表示要访问的对象类型；例如，您可能有一个与计算机对象关联的 GUID，以及另一个与用户对象关联的 GUID。
+另一个参数 `ObjectTypes` 用于描述本次检查涉及的对象类型。列表中的每个条目包含一个 GUID 和层级信息，用来表示对象本身、对象的属性集以及属性等授权节点。例如，访问 Active Directory 对象时，根节点可以表示用户或计算机对象，子节点则可以表示属性集及其包含的属性。
 
-每个 GUID 还有一个关联的级别，将列表转换为层次树。级别 0 表示被访问的对象本身；级别 1 表示属性集等直接子对象；级别 2 表示属性集下的具体属性。Active Directory 的属性访问模型通常使用这三个层级。通用 Win32 `OBJECT_TYPE_LIST` 结构最多支持五个层级（0 到 4），因此不要把 AD 常见的三层结构误认为 API 的固定上限。 `OBJECT_TYPE_LIST` 还要求数组第一个元素必须是唯一的 0 级根节点；其后元素按层次顺序排列，不能把子节点任意打乱。层次列表只需包含本次请求关心的对象类型子集，不必列出对象的全部属性。Active Directory 使用此层次结构实现属性和属性集的访问控制，如图 7-4 所示。
+每个条目都带有层级值，所有条目由此构成一棵对象类型树：级别 0 表示被访问的对象本身；级别 1 表示属性集等直接子节点；级别 2 表示属性集下的具体属性。Active Directory 的属性访问通常使用这三个层级。Win32 的 `OBJECT_TYPE_LIST` 最多支持五个层级（0 至 4），这是 API 的结构上限，而不是 AD 必须使用的层级数。
+
+`OBJECT_TYPE_LIST` 的第一个元素必须是唯一的 0 级根节点，其余元素按照父子层级顺序排列。调用者只需列出本次访问请求涉及的对象类型，不必枚举对象的全部属性。Active Directory 正是利用这一层次结构实现对象、属性集和属性的细粒度访问控制，如图 7-4 所示。
 
 ![对象类型树与 Object ACE 的作用范围](./image/diagrams/object-type-access-tree.svg)
 
@@ -5387,7 +5389,7 @@ Full Access
 
 图 7-4 中的每个节点显示了我们为其指定的名称、ObjectType GUID 的一部分以及当前的 RemainingAccess 值（在本例中为 GenericAll）。级别 0 对应于顶级对象，列表中只能有一个。级别 1 是属性集，此处编号为 1 和 2。在每个属性集下方，级别 2 是各个属性。
 
-在层次结构中设置对象类型使我们能够配置安全描述符，通过设置属性集的访问权限，使用单个 ACE 授予对多个属性的访问权限。如果我们授予属性集某些访问权限，也会将该访问权限授予该集中的所有属性。相反，如果我们拒绝单个属性的访问权限，拒绝状态将沿树向上传播，并拒绝整个属性集和对象的访问权限。
+对象类型树使一个 ACE 可以针对某个节点及其层级范围授予或拒绝访问。允许 ACE 命中属性集时，相应权限会应用于该属性集及其后代属性；拒绝 ACE 命中某个属性时，拒绝状态会向祖先节点传播，并可能使针对属性集或整个对象的访问请求失败。
 
 让我们考虑对象类型访问的基本实现。代码清单 7-27 中的代码依赖于添加到访问上下文中的 ObjectTypes 属性。我们可以使用 `New-ObjectTypeTree` 和 `Add-ObjectTypeTree` 命令生成此参数的值，我们将在本章稍后的“对象类型层次树”部分介绍其用法。
 
@@ -5549,9 +5551,11 @@ STATUS_ACCESS_DENIED               ReadControl  Property Z
 
 我们首先构建对象类型树，以匹配图7-4中的树结构❶。除了属性Z的GUID值（在DeniedObject ACE中需要用到）外，我们不关心其他具体的GUID值，因此我们生成随机的GUID。接下来，我们构建安全描述符，创建一个拒绝属性Z的ReadControl访问权限的ACE❷。我们还包括一个非对象ACE，用于授予ReadControl和WriteOwner访问权限。
 
-我们首先在带有对象类型树但不带ResultList参数的情况下运行访问检查，请求ReadControl和WriteOwner访问权限❸。我们使用Denied ACE，因为它匹配对象类型树中的ObjectType GUID。正如我们所预期的那样，这导致访问检查过程返回STATUS_ACCESS_DENIED，授予的访问权限为None❹。
+首先，使用对象类型树执行访问检查，并请求 `ReadControl` 和 `WriteOwner`，此时不指定 `ResultList`❸。DACL 中的 `DeniedObject` ACE 指向属性 Z 对应的 GUID，因此该属性节点及其祖先节点受到拒绝。由于根节点代表本次对象类型列表所描述的整体请求，最终结果为 `STATUS_ACCESS_DENIED`，整体授予访问掩码为 `None`❹。
 
-当我们再次执行访问检查，这次带有ResultList参数时，我们会收到一个访问检查结果列表❺。顶层对象条目仍然表明拒绝访问，但属性集1及其子项获得了访问权限❻。这个结果对应于图7-6中显示的树。还要注意，部分状态为 `STATUS_ACCESS_DENIED` 的节点仍显示了 `SpecificGrantedAccess`。这是逐节点结果列表保留的访问掩码信息；判断节点是否通过检查时，应同时查看 `Status` 和 `SpecificGrantedAccess`，不能只依据授予掩码是否非空。
+随后添加 `ResultList` 再次执行检查❺。系统分别返回根对象、属性集和各属性节点的状态及授予掩码。结果显示，属性集 1 及其子属性 X、Y 获得访问权限；属性集 2 和属性 Z 则因拒绝 ACE 而失败❻，这与图 7-6 的对象类型树一致。
+
+结果列表中的 `Status` 与 `SpecificGrantedAccess` 应结合阅读。某个节点即使显示了部分授予掩码，只要其 `Status` 为 `STATUS_ACCESS_DENIED`，该节点对应的访问检查仍然失败。
 
 理解 CAP 最重要的是记住：**资源本地 DACL 与每一条适用的中央访问规则必须同时满足**。中央访问策略不是覆盖本地 DACL 的“更高优先级允许列表”，而是在本地授权之外增加企业级授权约束。每条适用规则的有效访问结果都进一步限制最终授予的权限。
 
