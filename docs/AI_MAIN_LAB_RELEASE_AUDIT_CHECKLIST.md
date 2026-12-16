@@ -456,7 +456,7 @@
 ### race-web
 - [ ] `challenges/race-web/Race Web.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### sau-user-foothold
-- [ ] `challenges/sau-user-foothold/Sau User Foothold.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/sau-user-foothold/Sau User Foothold.md` — 明确 IP:55555 直达 Request Baskets、User 阶段止于 puma 命令执行与 User Flag、不要求 SSH/Root；Hint 指向 basket 转发和 Maltrail 登录处理。答案与 0.1.0 Manifest 一致，已有 User-stage Run #42 通过，本轮仅改文案未重跑 E2E。
 ### shared
 - [ ] `challenges/shared/Shared.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### shared-cookie
@@ -1106,3 +1106,14 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - Flag 映射：0.1.0 Manifest 存在；综合题按 User/Root 顺序，PHPBash 专项复用 User Flag，Root Cron 专项复用 Root Flag，均与 Manifest 和 baked seeds 一致。
 - E2E：tests/attack_path.py 在 SSH 之前以 www-data 读取 /home/arrexel/user.txt，随后才进入 scriptmanager 和 root cron 路径；本轮未运行 E2E，因为 Docker 未变更。工作流可在后续 Docker 变更或明确验收时执行。
 - 判定：正文 / Quiz / Hint / 入口 / 阶段边界完成修订；保留部分完成状态，等待后续完整 E2E 验收。
+
+
+## Sau User Challenge 文案复核（2026-12-16）
+
+- 公开依据：0xdf https://0xdf.gitlab.io/2024/01/06/htb-sau.html；CSIRT-MU https://writeups.csirt.muni.cz/content/htb/Machines/Sau/writeup/；appl3b0y https://appl3b0y.com/writeups/sau/。
+- 实际路径：目标 IP:55555 的 Request Baskets 1.2.1 → CVE-2023-27163 SSRF 转发至 loopback Maltrail → Maltrail 0.53 登录请求 username 命令注入 → puma User Flag。
+- 实现证据：labs/sau/Dockerfile 固定 Request Baskets 1.2.1 上游 commit 和 Maltrail 0.53 archive SHA-256；config/maltrail.conf 将内部 HTTP 服务绑定 127.0.0.1:80；entrypoint.sh 校验 puma User Flag 权限；release 0.1.0 Manifest 与 Quiz 答案一致。
+- 入口：Request Baskets 直接通过 http://<靶机IP>:55555/ 访问；内部 Maltrail 只监听 loopback，不能要求学员直接访问，也不需要 hosts 映射。
+- 文案修订：明确本题从全新实例开始，止于 puma 命令执行和 User Flag，不要求 SSH 或 Root；Hint 指向 Request Baskets 转发设置与 Maltrail 登录失败处理，不直接给出 payload。
+- 验收：已有 User-stage Run #42（GitHub Actions run 49667802819）通过，正常业务、Request Baskets 建桶/转发、内部 Maltrail、命令注入和 puma Flag 均验证成功。本轮仅改 Challenge 文案，未重跑 E2E。
+- 判定：Challenge 正文 / Quiz / Hint / 入口与真实实现、公开利用路径一致，完成复核。
