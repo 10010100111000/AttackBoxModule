@@ -3,23 +3,22 @@ category: Linux Fundamentals
 tags:
   - SSH
   - Credential Reuse
-summary: 从 Strutted 的公开服务开始，调查应用配置与主机账户之间的凭据关系。
+summary: Tomcat 服务配置中保留的账户资料，可能也影响主机登录权限。
 level: medium
 lab: strutted
 ---
 
-# Strutted — SSH Foothold
-
-Strutted 的图片服务由 Web 应用和主机账户共同维护。请从全新靶机实例的公开 Web 入口开始，完成必要的应用调查，确认服务配置与 Linux 账户之间是否存在可复用的身份凭据。
+请从全新靶机实例开始，独立完成主机普通账户访问，并提交目标账户的 Flag。
 
 **访问入口：** `http://<靶机IP>:80/`。
 
 ~~~quiz
-title: 取得 Strutted 主机普通用户的 Flag
+title: 获取 james 账户的 User Flag
 kind: flag
 prompt: |
-  通过应用配置与主机账户之间的关系取得普通 Linux 用户权限，提交其主目录中的完整 Flag。
+  提交 james 用户主目录中保存的完整 User Flag。
 answer: "TTP{m2q7r5c4d6p3t7ab}"
 match: trim
-hint: 留意 Web 服务实际使用的配置文件，以及其中保存的账户信息。
+hint: |
+  取得 Tomcat 执行权限后，检查 Tomcat 用户配置中保留的示例凭据；再验证该凭据是否被 SSH 的 james 账户复用。
 ~~~
