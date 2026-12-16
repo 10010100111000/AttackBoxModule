@@ -42,9 +42,15 @@ jobs:
           flag = manifest["flag"]
           assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
           assert (root / "labs/inject/flags/user.txt").read_text().strip() == flag
-          challenge = (root / "challenges/inject-spring-function/Cloud Storage RCE.md").read_text()
+          challenge = (root / "challenges/inject-spring-function/云端文件共享评估.md").read_text()
           assert re.findall(r'(?m)^answer: "([^"]+)"$', challenge) == [flag]
-          assert "lab: inject" in challenge
+          assert re.search(r"(?m)^category: Web Security$", challenge)
+          assert re.search(r"(?m)^lab: inject$", challenge)
+          assert re.search(r"(?m)^  - Path Traversal$", challenge)
+          assert re.search(r"(?m)^  - Expression Language Injection$", challenge)
+          assert "http://<靶机 IP>:8080/" in challenge
+          assert "hosts" not in challenge.lower()
+          assert "SSH" not in challenge and "Root" not in challenge
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               output.write(f"expected={flag}\n")
           print(f"::add-mask::{flag}")
