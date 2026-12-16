@@ -1,0 +1,59 @@
+name: CrossFit Challenge content validation
+
+on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "challenges/crossfit-*/**"
+      - "scripts/generate_crossfit_release.py"
+      - "labs/crossfit/flags/**"
+      - "labs/crossfit/README.md"
+      - ".github/workflows/crossfit-content.yml"
+  pull_request:
+    paths:
+      - "challenges/crossfit-*/**"
+      - "scripts/generate_crossfit_release.py"
+      - "labs/crossfit/flags/**"
+      - "labs/crossfit/README.md"
+      - ".github/workflows/crossfit-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-content:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify immutable release and cumulative Flag mappings
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_crossfit_release.py
+          python3 scripts/generate_crossfit_release.py --version 1.0.0 --check
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          checks = {
+              "challenges/crossfit-web/IronPulse Web.md": (1, True),
+              "challenges/crossfit-user/Shift Supervisor.md": (2, False),
+              "challenges/crossfit-root/Archive Duty.md": (3, False),
+          }
+          for name, (expected_flags, exposes_http_entry) in checks.items():
+              text = Path(name).read_text(encoding="utf-8")
+              if not re.search(r"(?m)^lab: crossfit$", text):
+                  raise SystemExit(f"{name}: missing lab binding")
+              blocks = [part.split("~~~", 1)[0] for part in text.split("~~~quiz")[1:]]
+              if len(blocks) != expected_flags:
+                  raise SystemExit(f"{name}: expected {expected_flags} Flag Quiz blocks, found {len(blocks)}")
+              for index, block in enumerate(blocks, 1):
+                  if not re.search(r"(?m)^kind: flag$", block):
+                      raise SystemExit(f"{name}: Quiz {index} is not a Flag Quiz")
+                  if not re.search(r"(?m)^hint:", block):
+                      raise SystemExit(f"{name}: Quiz {index} is missing a useful Hint")
+              has_entry = "访问入口：" in text and "http://<靶机IP>:80/" in text
+              if has_entry != exposes_http_entry:
+                  raise SystemExit(f"{name}: HTTP entry disclosure does not match the Web-only rule")
+          print("PASS: Web=Web; User=Web+User; Root=Web+User+Root; every Flag Quiz has a Hint; only Web exposes the URL")
+          PY
