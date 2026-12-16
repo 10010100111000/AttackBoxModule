@@ -106,9 +106,9 @@
 - [x] `titanic` — 已对照 HTB 官方机器说明、01xJB https://01xjb.github.io/writeups/hackthebox/linux/easy/titanic/、Zer0F8th https://revshell.tech/posts/htb-titanic/ 等公开路径核对：HTTP/80 Flask booking→隐藏 `dev.titanic.trytopwn.test` Gitea→booking `ticket` 参数路径穿越→Gitea SQLite PBKDF2→SSH developer→ImageMagick 7.1.1-35 官方 AppImage/CVE-2024-41817。确认 Apache 默认 VHost 直接接受靶机 IP，公开 booking 站不需要 hosts；只有开发 Gitea VHost 需要发现映射。修正文案：四道 Challenge 全部从公开 IP:80 独立起步，LastDeparture 不再暗示已有 developer 会话；DeveloperAccount 英文 Summary 已中文化；四道 Challenge 的每枚 Flag Quiz 均补充高层 Hint，覆盖归档下载边界、隐藏 Gitea/私有仓库、PBKDF2 凭据验证和 ImageMagick root cron 搜索路径。补齐 Gitea/SQLite 与 ImageMagick/CVE/Shared Library Hijacking 标签；release validator 现在要求每个 Flag Quiz 都有非空 Hint，workflow push 触发包含 audit 分支和 titanic-engineering 文件。历史审查分支 Titanic Full Player and Health Acceptance Run #183（`49713888371`）完整连续链全绿，但未分别在四个全新目标实例中验证每道 Challenge 的独立起步；本轮补充按 booking/engineering/web/linux 四个阶段分别重建靶机；Run #49716365691（`d21a1835a3368f47200bb317eefb4116c812a494`）全部通过，四道 Challenge 均从全新目标独立起步，包含 Root 与重启验收。此前完整连续链验收：Manifest/四道 Challenge/Hint 映射、单容器与权限隔离、真实 Archive 路径穿越、SQLite PBKDF2 凭据恢复、私有 Gitea API、SSH User Flag、独立玩家上传 `libxcb.so.1`、root cron/AppImage 加载、UID 0 精确 Root Flag，以及容器重启后 Archive/Gitea/User 持久化。桌面 Chromium Review Run #15（`49180236394`）12 项通过；Titanic 前端实现未变，可复用该浏览器证据。镜像 456,690,109 bytes，运行 132.1 MiB RSS、75 PIDs。
 - [x] `trick` — 已对照 HTB 公开利用路径及真实 Alpine 3.22/BIND/Nginx/PHP-FPM/MariaDB/OpenSSH/Fail2ban 实现；四道 Challenge 分别从公开入口独立起步。修正 Marketing 虚拟主机发现顺序（AXFR 只发现 Payroll，Marketing 通过 SQLi/FILE 读取 Nginx 配置发现），并修正 Root Flag 术语和 Payroll Flag 位置。Run #49717765440（审查分支）四个全新靶机实例全部通过，包含真实 DNS PTR/AXFR、SQLi、LOAD_FILE、嵌套 PHP include、SSH User 和 Fail2ban Root Flag。
 - [x] `underpass` — 已逐份复核综合题、SNMP 专项和 Mosh Root 专项：入口与真实服务一致，User/Root Flag 对应正确；Hint 指向 UDP 系统描述/管理页面关联，以及 sudo 授权的 Mosh 服务端与 UDP 终端行为。新增连续玩家 E2E #49274115857 从目标 IP 的 UDP SNMP system walk 开始，使用真实 daloRADIUS CSRF 登录，读取 `svcMosh` 真实 MD5-Password，离线字典恢复凭据，再通过真实 OpenSSH 读取 User Flag，并经 sudo Mosh UDP PTY 以 UID 0 读取 Root Flag；两枚 Flag 均与不可变 Manifest 精确匹配。原有独立 User/Root stage tests 仍各自通过，正常 daloRADIUS 管理 CRUD 与服务边界检查也通过。
-- [~] `union` — 已核对 Alpine/PHP-FPM/Nginx/MariaDB/OpenSSH/iptables 实现与 HTB 原始路径；确认真实 UNION SQLi、MariaDB FILE、资格 Token 开放 SSH、X-Forwarded-For 命令注入及 www-data NOPASSWD sudo。修正 User/Root Challenge 的前置依赖文案，明确从公开 HTTP/80 初始状态独立起步；改造攻击客户端支持 qualifier/user/root 三种停止点，并把 E2E 改为三个全新目标实例分别验收。历史 Run #46232965382 仅证明单实例连续链，不作为独立起步证据。当前等待审查分支新 CI。
+- [x] `union` — 已核对 Alpine/PHP-FPM/Nginx/MariaDB/OpenSSH/iptables 实现与 HTB 原始路径；确认真实 UNION SQLi、MariaDB FILE、资格 Token 开放 SSH、X-Forwarded-For 命令注入及 www-data NOPASSWD sudo。修正 User/Root Challenge 的前置依赖文案，明确从公开 HTTP/80 初始状态独立起步；改造攻击客户端支持 qualifier/user/root 三种停止点，并把 E2E 改为三个全新目标实例分别验收。审查分支 Run #49718978886 全绿：Manifest/答案映射、桌面 Chromium、三道 Challenge 各自从全新靶机完成真实玩家链。
 - [x] `usage` — 已核对 Laravel 10.18.0/PHP 8.1/MySQL 8.0.46/Laravel-admin 1.8.19、真实密码恢复 SQLi、头像上传、SSH、Monit 与 p7zip 16.02 路径，并对照 pencer/0xdf 等公开 Usage Writeup。修正 Admin Avatar Upload 与 7za Listfile 的前置依赖文案，四道 Challenge 均从公开 HTTP/80 初始状态独立起步；补齐四道题每枚 Flag 的 Hint。新增 blind/avatar/integrated/listfile 四阶段玩家测试和独立目标重建；Run #49718840094 全绿，四个全新目标实例分别完成真实 SQLi、头像上传、User Flag、SSH/Monit 凭据转移及 7za Root Flag。另修复 Composer 2.10 对固定 Laravel 10.18.0 的九个新增 Packagist advisory 拦截：仅加入明确版本范围的构建例外，保留 advisory blocking，并在 README 明确该历史脆弱框架仅可隔离部署；Challenge 内容校验 Run #49718635228 通过。
-- [~] `validation` — 已核对真实 Alpine/Apache/PHP-FPM/MariaDB/SSH 组件、二阶 SQL 注入（注册时参数化 INSERT，后续账户页 SELECT 拼接）、MariaDB FILE/INTO OUTFILE、PHP-FPM apache foothold 与原生 su 凭据复用路径，并对照 pencer/0xdf/fahmifj 公开 Writeup。修正 Challenge 中将 Root 写作系统管理员的措辞，补充 HTTP/80 与 SSH/22 入口，强化二阶 SQLi 和原生身份验证 Hint。当前 E2E 仅有历史单实例 Run #46192146157；已为审查分支增加 push 触发，等待当前版本重新验收。
+- [x] `validation` — 已核对真实 Alpine/Apache/PHP-FPM/MariaDB/SSH 组件、二阶 SQL 注入（注册时参数化 INSERT，后续账户页 SELECT 拼接）、MariaDB FILE/INTO OUTFILE、PHP-FPM apache foothold 与原生 su 凭据复用路径，并对照 pencer/0xdf/fahmifj 公开 Writeup。修正 Challenge 中将 Root 写作系统管理员的措辞，补充 HTTP/80 与 SSH/22 入口，强化二阶 SQLi 和原生身份验证 Hint。审查分支 Run #49719176270 全绿：Flag Manifest、浏览器正常业务流程、完整二阶 SQLi→MariaDB FILE→PHP 执行→User Flag→原生 su UID 0→Root Flag 均通过。
 - [~] `variatype` — 已对照 HTB 公开 VariaType Writeup（Logan Dawson、0xdf、BitByteLab）及真实 FontTools 4.50.0/CVE-2025-66034、FontForge 20230101/CVE-2024-25082、setuptools 78.1.0/CVE-2025-47273 路径；player_e2e.py 通过 HTTP 上传真实 DesignSpace/字体、Portal Git 历史凭据、PHP-FPM www-data、Steve cron 与 sudo 安装器完成完整 User→Root。发现 Web Challenge 预先披露 portal 虚拟主机，已改为仅给公开 HTTP/80 入口并要求发现门户；主 Challenge 中 Root 被称为系统管理员，已修正为 Root。新增审查分支 push 触发，等待当前 HEAD 的完整 E2E。
 - [ ] `wondercms-xss` — `labs/wondercms-xss/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `yummy` — `labs/yummy/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -139,11 +139,11 @@
 - [x] `challenges/09-intense/Intense.md` — Web Security 分类、SQLi/SQLite/Session Forgery/Path Traversal 标签、HTTP IP:8080 入口及逐层 Hint 已与真实源码和公开路径核对；单枚 Web Flag 对应管理员日志路径穿越目标，#28 完整独立玩家 E2E 与 Manifest/答案同步通过。
 - [ ] `challenges/09-intense/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### 10-validation
-- [~] `challenges/10-validation/Validation.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/10-validation/Validation.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### 11-usage
 - [x] `challenges/11-usage/blind-recovery.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### 12-union-qualifier
-- [~] `challenges/12-union-qualifier/uhc-qualifier.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/12-union-qualifier/uhc-qualifier.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### alert
 - [ ] `challenges/alert/Blind-Review.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### artificial
@@ -523,9 +523,9 @@
 ### underpass-snmp
 - [x] `challenges/underpass-snmp/snmp.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### union
-- [~] `challenges/union/http-header-firewall.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/union/http-header-firewall.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### union-ssh-credential-reuse
-- [~] `challenges/union-ssh-credential-reuse/ssh-credential-reuse.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/union-ssh-credential-reuse/ssh-credential-reuse.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### usage
 - [x] `challenges/usage/Usage.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### usage-7za-listfile
