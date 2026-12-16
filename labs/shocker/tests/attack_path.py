@@ -77,7 +77,7 @@ print("PASS: CVE-2014-6271 executes through Apache CGI as shelly UID 1001", flus
 if SCENARIO in {"uptime-monitor", "maintenance-audit", "shocker"}:
     status, user_flag = shellshock("/bin/cat /home/shelly/user.txt")
     assert status == 200 and EXPECTED_USER_FLAG in user_flag, user_flag[:800]
-    print("PASS: exact per-instance User Flag recovered through Shellshock", flush=True)
+    print("PASS: exact per-instance User Flag recovered through Shellshock before any Root-stage check", flush=True)
 
 if SCENARIO in {"maintenance-audit", "shocker"}:
     status, sudo_rules = shellshock("/usr/bin/sudo -n -l")
