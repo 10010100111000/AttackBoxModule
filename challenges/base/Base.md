@@ -5,14 +5,14 @@ tags:
   - File Upload
   - Credential Reuse
   - Sudo
-summary: BASE 企业门户提供公开业务与文件管理服务。完成从 Web 入口到主机权限边界的安全评估。
+summary: BASE 企业门户最近上线了文件管理功能。看起来只是一个普通网站，背后却还有一台值得多看几眼的主机。
 level: easy
 lab: base
 ---
 
-BASE 企业门户承担着对外业务展示和文件管理工作。网站团队准备进行一次系统交接，希望确认公开服务、用户账户和主机权限配置都处于可控状态。
+BASE 是一家企业的对外门户。首页做得相当漂亮，文件管理页面也已经准备就绪。网站负责人最近忙着庆祝项目上线，似乎没人注意到服务器本身还有一些历史遗留问题。
 
-你受邀负责这次安全检查。目前你只获得了目标主机的网络访问权限。请完成评估，分别取得 User 和 root 阶段的 Flag。
+你拿到的委托很简单：看看这套系统究竟有多可靠。至于负责人那句“我们一直都这么运行的”，最好还是不要太相信。
 
 **访问入口：** `http://<靶机IP>:80/`
 
@@ -75,7 +75,7 @@ match: trim
 title: 获取 User Flag
 kind: flag
 prompt: |
-  完成初始 Web 访问后，提交本机 User Flag 的完整值。
+  提交本题对应的完整 User Flag。
 answer: "TTP{hnssssicuympcbde}"
 match: trim
 hint: |
@@ -119,7 +119,7 @@ match: trim
 title: 获取 Root Flag
 kind: flag
 prompt: |
-  完成主机本地权限提升，取得 root 权限并提交完整 Root Flag。
+  提交本题对应的完整 Root Flag。
 answer: "TTP{zo3rnievhwviea3c}"
 match: trim
 hint: |
