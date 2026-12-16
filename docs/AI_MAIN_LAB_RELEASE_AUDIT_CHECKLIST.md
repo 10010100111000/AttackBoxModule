@@ -496,10 +496,12 @@
 - [ ] `challenges/sql-injection/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### ssrf-internal
 - [ ] `challenges/ssrf-internal/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+### strutted-user
+- [~] `challenges/strutted-user/SSH Foothold.md` — 已明确 james User Flag 目标，并将 Hint 对齐 Tomcat 配置凭据复用路径；Docker 未改，本轮不重跑 E2E。
 ### strutted-linux
-- [ ] `challenges/strutted-linux/Strutted Linux.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/strutted-linux/Strutted Linux.md` — 已复核 Root 目标、IP:80 起点与 tcpdump Hint；Docker 未改，本轮不重跑 E2E，保留完整玩家链验收状态。
 ### strutted-web
-- [ ] `challenges/strutted-web/Strutted Web.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/strutted-web/Strutted Web.md` — 已中文化正文，修正不属于 Web 阶段的 Credential Reuse/SSH 标签，补充与 Struts 上传路径相符的 Hint；Docker 未改，本轮不重跑 E2E。
 ### titanic-booking
 - [x] `challenges/titanic-booking/PassengerManifest.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### titanic-engineering
@@ -1040,3 +1042,14 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - 不审查新靶机 PR，不把 PR 里尚未进入 main 的实现当作上线内容。
 - 不为了形式重复已经有明确证据且代码未变化的历史审查；若实现或题面自上次审查后变化，则必须重新核对。
 - 不进行无关重构、UI 改版或大范围架构调整。
+
+## Strutted Challenge 文案复核（2026-12-16）
+
+- Lab / Challenge：`strutted`；Strutted Web、SSH Foothold、Strutted Linux。
+- 公开依据：0xdf https://0xdf.gitlab.io/2025/01/28/htb-strutted.html；HTB 官方机器页 https://www.hackthebox.com/machines/strutted；Iven https://iven.in/posts/Strutted/。
+- 公开利用路径：HTTP 图片上传 → Apache Struts CVE-2024-53677 → Tomcat 执行上下文 → Tomcat 用户配置中的凭据复用 → SSH james / User Flag → sudo tcpdump 文件轮转后处理程序 / Root。
+- 实现证据：`labs/strutted/Dockerfile`；`config/nginx.conf` 的 default_server；`config/server.xml` 的 loopback 8080 Connector；`config/tomcat-users.xml` 的保留示例凭据；`config/sudoers.d/james-tcpdump`；`tests/test_cve_2024_53677.py`；`tests/full_chain_e2e.py`；`flags/releases/1.0.0.json`。
+- 入口：三题均从 `http://<靶机IP>:80/` 开始；Nginx 默认虚拟主机可直接通过 IP 访问，不需要 hosts。Tomcat 8080 仅监听 loopback，不是学员的初始入口。
+- Quiz / Hint：Web Flag 对应 SQLite `APP_CONFIG.web_flag`，由 Tomcat 执行上下文读取；User Flag 对应 `/home/james/user.txt`；Root Flag 对应 `/root/root.txt`。三项答案与 1.0.0 Manifest 一致。已修正 Web 题英文正文、无关 SSH/Credential Reuse 标签和缺失 Hint；User Hint 指向 Tomcat 配置凭据复用；Root Hint 指向 sudo tcpdump 的轮转后处理机制。
+- E2E：`full_chain_e2e.py` 代码覆盖真实 Struts 上传、Tomcat 配置读取、SSH james、sudo tcpdump 处理程序和精确 Flag 断言。本轮未改 Docker，按要求不重跑 E2E；因此不把本轮文案复核标记为新的 E2E 验收。
+- 判定：正文 / Quiz / Hint / 入口修订完成；整体保留部分完成状态，等待既有完整玩家链证据闭环。
