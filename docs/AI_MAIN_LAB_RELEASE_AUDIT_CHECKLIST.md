@@ -164,7 +164,7 @@
 以下顺序来自 main 当前 catalog 与实际 labs 树，不代表自动判定失败；先读取已有 Run、报告和提交证据，再只补齐缺失验证：
 
 1. [x] `dog` — 连续玩家 E2E 已通过 Run #49242010941。
-2. [ ] `era` — 仍只有分段验证；需要完整新实例玩家链，尤其是文件门户身份恢复、SSH2 User 和签名监控 Root。
+2. [x] `era` — 完整新实例外部玩家链已由 Run #49407750300（workflow run #111，HEAD `ff6f291c`）验证：公开 IP:80 → 账户注册/登录 → 备份 IDOR → bcrypt 恢复 → 真实 FTP → 管理员安全问题恢复 → 原生 SSH2 Wrapper 以 eric 执行 → User Flag → 签名监控替换 → root cron → Root Flag；五枚 Flag 均由独立 attacker 回调取得并与 Manifest 精确比对。Run 日志逐项输出 `PASS archive/ftp/identity/user/root`。该项的“完整玩家链”缺口已关闭；后续继续处理尚未完成的独立 Challenge 文件项，不重复运行整条集成链。
 3. [x] `horizontall` — 当前分支连续 Strapi → SSH → Laravel Ignition PHAR → Root 玩家 E2E 已通过 Run #49276017685。
 4. [x] `ledger` — 三道累积式 Challenge 的 Flag/Hint/入口已对照真实发票读取、跨卖家商品写入和卖家目录角色缺失；三个独立新卖家账户的完整 HTTP E2E #49258532542 通过。
 5. [~] `strutted` — 历史连续玩家链 Run #49260157350 / #49260173132 只证明 Web→User→Root 一条完整路径，不能替代三道累积 Challenge 独立起步验收。已新增 Web/User/Root 三个独立新目标 E2E，并修正 README 的 IP:80 入口与累计 Flag 规则；内容/Manifest 静态 Run #49758204796、Progressive Content Run #49758204763 通过。独立完整验收 Run #49758172329 仍停在镜像 Build 阶段，README 修订后另一个 Run #49758950947 也在 Build；完成前保持部分完成。
