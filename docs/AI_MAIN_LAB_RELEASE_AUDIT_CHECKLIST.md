@@ -41,13 +41,13 @@
 
 当前清单状态（以本节更新时所有带路径的状态行为准）：
 
-- 已完成：158
-- 部分完成：77
+- 已完成：161
+- 部分完成：74
 - 阻断上线：2
 - 未审查：50
 - N/A：0
 - 合计：287
-- 已完成率：55.1%（158 / 287）
+- 已完成率：56.1%（161 / 287）
 
 本轮重新发现渐进式 Flag 累计错误后，已将 5 个 Lab 总项和 20 个 Challenge 文件项从“已完成”重新降为“部分完成”。这些项目必须经过静态 Flag / Manifest / 生成器一致性检查后，才允许重新标记为完成。**修改了文件不等于审查完成。**
 
@@ -115,7 +115,7 @@
 - [x] `editorial` — 已对照 0xdf、Jacob Krell 公开 Writeup 与真实 Flask SSRF、loopback metadata API、SSH dev、Git 历史凭据、SSH prod、sudo GitPython 3.1.29/CVE-2022-24439。综合题从 HTTP IP:80 开始，不需要 hosts；封面预览是公开业务功能中的真实服务端请求。两枚 Flag 分别对应 dev User 与 root Root，Quiz Hint 指向内网 API/历史提交/生产部署操作，和实际利用路径一致。当前分支双实例完整玩家 E2E #49276260695 通过：两台独立干净容器均从公开封面预览开始，完成 loopback API、SSH dev、历史凭据、prod sudo GitPython UID 0，并分别取回精确 User/Root Flag。
 - [x] `environment` — 已对照 Axura、wither2rebirth、Foobarto 等公开 HTB Environment Writeup，以及 Laravel 环境参数处理、UniSharp Filemanager 上传实现、GPG 与 sudo/BASH_ENV 实际路径核验。两份 Challenge 均从 HTTP IP:80 独立起步：Web-only 只交 Web Flag；综合题从全新实例完成 Web/User/Root 三阶段。入口与 Nginx/Apache、Laravel 实际监听一致，无需 hosts。三枚 Flag 与 Release Manifest、运行时文件位置和权限一致。历史真实单目标 + 非 root attacker E2E Run #46687775032 全绿，精确取得 Web、User、Root 三枚 Flag；与证据提交 `a4046368897d81e883b53fac9f754282f71f4c29` 比较至审查基线，`labs/environment/**` 与两份 Challenge 文件均未变化。当前审查修订了 Web/User/Root 三个 Hint，使其分别指向环境参数与上传校验、GPG 密钥环/加密凭据、sudo 环境变量保留；并修正 `source-lock.json` 中错误声称“不要添加 full-chain CI”的陈旧约束。E2E target 镜像约 203 MiB，运行内存约 65.46 MiB / 768 MiB，66 PIDs。README 已明确本地重建的调整：Laravel/UniSharp patch 精确版本未完全证实，User Flag 权限改为 hish-only 以保持独立阶段，GPG 凭据按 release 固定；未把这些调整冒充原始镜像逐字节复刻。
 - [x] `era` — 六份 Challenge 的 IP:80 入口、题面和五枚 Flag Quiz 已对照 0xdf / Iven 公开 Writeup 及真实 PHP/FTP/SSH2/cron 实现核对；本地公开首页直接提供 file portal 链接，与原机先通过 Host 枚举发现 file 子域名的步骤不同，题面已明确本地重建的入口差异。历史分段 Run #49275309044 及 #49260001201、#49260007469、#49260019036、#49260029844、#49260039452、#49260045988 通过。新增外部 attacker 容器 E2E，从全新目标容器公开 IP:80 起步，实际完成注册登录、下载 ID 枚举与备份 IDOR、SQLite bcrypt 离线破解、真实 FTP、管理员恢复答案篡改、HTTP SSH2 Wrapper 以 eric 执行命令、User Flag 回调，以及保留 `.text_sig` 替换 monitor 并由真实 root cron 执行。Run #49407750300（workflow run #111）全绿：连续玩家链逐一取回 Archive、Identity、FTP、User、Root 五枚 Flag，并与不可变 Release Manifest 精确比对；Root Flag 由 root cron 执行的 CI proof ELF 写入现有 `root:devs` 组可读 status log，再由玩家通过同一 eric SSH2 命令通道取回。测试使用独立 attacker 容器和全新 target，不使用 docker exec、目标文件系统挂载、预置玩家会话或直接读取目标 Flag。
-- [~] `expressway` — 已对照 0xdf 与多份公开 Writeup 核对 IKEv1 Aggressive Mode → PSK 离线恢复 → SSH ike → TFTP/Squid 线索 → sudo 1.9.13p3 CVE-2025-32462 与 sudo 1.9.17 CVE-2025-32463 两条 Root 路径。发现 Root Challenge 原先只提交 Root Flag，与累计规则冲突；已改为 User+Root 两枚 Flag，并给 User/Root Quiz 补充唯一 Hint。User Challenge 仍只提交 User Flag；两题均不提供 HTTP URL/hosts。`expressway-acceptance.yml` 已检查 User=User、Root=User+Root 和每题唯一 Hint；smoke Run #49763040062 已通过镜像构建、健康检查、两个真实 sudo 版本、IKE/TFTP 服务验收。Content Run #49763498118 已通过累计答案与 Hint/入口静态检查。`expressway-player-path.yml` 已改为两个全新目标分别验证 User 与 Root Challenge 的完整 IKE→SSH→Root 路径；Run #49763127946 正在构建目标与独立攻击机镜像。README 已同步累计规则。Lab 仍未收录 catalog，未正式发布。
+- [x] `expressway` — 已对照 0xdf 与多份公开 Writeup 核对 IKEv1 Aggressive Mode → PSK 离线恢复 → SSH ike → TFTP/Squid 线索 → sudo 1.9.13p3 CVE-2025-32462 与 sudo 1.9.17 CVE-2025-32463 两条 Root 路径。Root Challenge 已修正为 User+Root 两枚累计 Flag；User/Root Quiz 均有唯一 Hint，不提供 HTTP URL/hosts。Smoke Run #49763040062 通过镜像构建、健康检查、两个真实 sudo 版本、IKE/TFTP 服务验收；Content Run #49763498118 通过 Manifest/累计答案/Hint/入口静态检查；Player Run #49763127946 在两个全新目标分别完成 User 与 Root Challenge 的完整 IKE→SSH→Root 玩家链，精确验证 User/Root Flag，并验证两条 Root CVE 路径及 1.9.13p3 负向对照。README 已同步累计规则。Lab 仍未收录 catalog，未正式发布。
 - [x] `facts` — 已对照 Camaleon CMS 2.9.0、MinIO S3、OpenSSH trivia 和 Facter 4.10.0 真实实现与 CVE-2025-2304 路径。三枚 Flag 分别对应 CMS S3 Secret、User 文件、Root 文件；Quiz 中 role、S3、internal bucket、trivia、other 权限、sudo Facter 与 custom facts 均可在相应阶段观察。发现 README 明确 CMS 默认 VHost 可直接 IP:80 访问且无需 hosts，但 AccountReview/QuietLedger 题面和母稿 Writeup 原先要求 `facts.trytopwn.test`；已统一为 HTTP IP:80，QuietLedger 改为全新实例独立起步，母稿同步更正。当前分支 CI #49277161033 通过：真实 Camaleon 注册/登录与角色 Mass Assignment、普通用户被拒绝读取文件系统设置、MinIO Bucket 与加密 SSH key、ssh2john/John 离线恢复、OpenSSH trivia/User Flag、sudo Facter custom fact/root Flag 全部通过。
 - [~] `forge` — 已对照公开 HTB Forge Writeup 与真实 Flask URL importer/redirect SSRF、localhost-only admin portal、urllib FTP handler、vsftpd chroot、OpenSSH 和 Python pdb root helper。五份 Challenge 均从全新实例 HTTP IP:80 开始；FTP/SSH/Root 专项独立重做前置路径，不依赖其他 Challenge 会话或 Flag；Integrated 题也不要求先完成其他专项。CI #49277740993 完整验证四枚 Flag：真实 redirect SSRF 进入内部门户、urllib FTP 读取 FTP Flag/SSH key、OpenSSH User Flag、sudo remote-manage 异常进入 root pdb 并取得 Root Flag。**正式 release 尚未执行**：当前答案是生成器占位值，尚无不可变 release Manifest；需在内容验收后单独 dispatch `forge-release.yml` 生成并提交固定 Flags/答案、发布 GHCR。
 - [~] `forgot` — 已核对 Varnish 6.2.0 与 Flask 应用：没有 Host ACL/强制重定向，`/` 可直接通过 IP:80 访问；账户恢复链接由请求 Host 动态生成，目标内 admin_bot 自带 `forgot.trytopwn.test -> 127.0.0.1`，且 Host 校验允许 `127.0.0.1`，因此学员无需预先映射域名。已将 Web/Root 两道 Challenge 改为直接 IP:80 入口并删除 hosts 前置；同时将 Root Challenge 中系统管理员称谓改为 Root。构建与现有应用验收证据可复用，当前内容一致性复验等待 CI。
@@ -177,7 +177,7 @@
 5. [x] `strutted` — 三道 Challenge 的累计玩家链已在三个独立干净实例通过 Run #49758950947；Web/User/Root 的 Flag 映射和入口规则由 Strutted Content Run #49759299049、Progressive Content Run #49759299171 复验。
 6. [x] `underpass` — 当前分支连续 SNMP → daloRADIUS → MD5 恢复 → SSH → Mosh Root 已通过 Run #49274115857。
 7. [x] `crossfit` — 原始公开路径、累计 Flag/Hint/入口与三个全新目标 E2E 均已验收；静态 Content Run #49762214525、完整玩家/桌面 Run #49760603626 通过。Lab 仍未被 catalog 收录、未发布 GHCR，不在本轮审查中擅自发布。
-8. [~] `expressway` — 已修正 Root Challenge 累计 User+Root Flags；正在运行静态验收及 User/Root 两个全新目标的玩家 E2E。完成后再决定是否进入 catalog，不自动发布。
+8. [x] `expressway` — User 与 Root 两道 Challenge 的累计 Flag、Hint、入口和两个全新目标玩家 E2E 已通过 Run #49763127946；静态 Content Run #49763498118 与服务 Smoke Run #49763040062 通过。Lab 尚未收录 catalog，未发布 GHCR。
 
 随后按历史 E2E 证据与文件变化审查其余 Lab：若证据提交以来 Docker、Challenge、Flag、入口或测试未变，复用已有结论并记录 SHA；若任何相关文件变化，针对变化重新审查。不得因为 catalog 写着 `full_chain_ci` 就跳过 Quiz/Hint/入口与公开 Writeup 对照。
 
@@ -332,9 +332,9 @@
 ### era-user
 - [~] `challenges/era-user/Local Access.md` — User Flag 目标与 PHP SSH2 路径一致；入口改为 IP:80，凭据恢复到 SSH2 的完整链仍缺。 — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### expressway-root
-- [~] `challenges/expressway-root/Expressway Root Access.md` — Root Challenge 现累计 User + Root 两枚 Flag；从全新目标 IP 自行枚举 IKE/SSH，不依赖 User Challenge 的会话或 Flag，不提供 HTTP URL/hosts。静态与独立玩家复验等待 Run #49763040062 / #49763127946。
+- [x] `challenges/expressway-root/Expressway Root Access.md` — Root Challenge 累计 User + Root 两枚 Flag；从全新目标 IP 自行枚举 IKE/SSH，不依赖 User Challenge 的会话或 Flag，不提供 HTTP URL/hosts。Run #49763127946 在独立全新目标完成完整 IKE/SSH/User/Root 路径，Content Run #49763498118 验证答案与 Hint。
 ### expressway-user
-- [~] `challenges/expressway-user/Expressway VPN Access.md` — User Challenge 提交 User Flag；从目标 IP 枚举 IKE/SSH，不提供 HTTP URL/hosts。已补充 IKE Aggressive Mode / SSH 凭据复用 Hint；静态与独立玩家复验等待 Run #49763040062 / #49763127946。
+- [x] `challenges/expressway-user/Expressway VPN Access.md` — User Challenge 提交 User Flag；从目标 IP 枚举 IKE/SSH，不提供 HTTP URL/hosts。Hint 指向 IKE Aggressive Mode 与 SSH 凭据复用；Run #49763127946 在独立全新目标取得精确 User Flag，Content Run #49763498118 验证答案与 Hint。
 ### facts-cms
 - [x] `challenges/facts-cms/ReadingRoom.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 已核对 Flag 位置/答案和阶段问答；入口统一为 HTTP IP:80，Root 从全新实例独立起步。当前分支完整 Web→CMS Admin→MinIO→SSH User→Facter Root E2E #49277161033 通过。
 ### facts-linux
