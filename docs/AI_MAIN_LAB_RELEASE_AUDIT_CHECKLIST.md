@@ -41,13 +41,13 @@
 
 当前清单状态（以本节更新时所有带路径的状态行为准）：
 
-- 已完成：152
-- 部分完成：83
+- 已完成：156
+- 部分完成：79
 - 阻断上线：2
 - 未审查：50
 - N/A：0
 - 合计：287
-- 已完成率：53.0%（152 / 287）
+- 已完成率：54.4%（156 / 287）
 
 本轮重新发现渐进式 Flag 累计错误后，已将 5 个 Lab 总项和 20 个 Challenge 文件项从“已完成”重新降为“部分完成”。这些项目必须经过静态 Flag / Manifest / 生成器一致性检查后，才允许重新标记为完成。**修改了文件不等于审查完成。**
 
@@ -145,7 +145,7 @@
 - [x] `shocker` — 已对照 0xdf 原作者公开 Writeup（https://0xdf.gitlab.io/2021/05/25/htb-shocker.html）核实真实路径：HTTP/80 → 发现 /cgi-bin/user.sh → Apache CGI 将请求头传给原生 Bash 4.3 → CVE-2014-6271 以 shelly 身份执行 → sudo NOPASSWD /usr/bin/perl → root。只有 Web-only Uptime Monitor 提供 IP:80；集成与 Root Challenge 不泄露 HTTP 入口。Progressive Content Run #4（49752318812）及 Shocker Content Run #36（49745980488）验证 Manifest、镜像 seeds、生成器和三份 Challenge Flag 映射。原 E2E #49739005294 已验证三个独立目标，但 Root Maintenance Audit 当时没有读取 User Flag；已修正 `attack_path.py`，使 maintenance-audit 在 Root 提权前也精确取得 User Flag。最新完整 E2E Run #49757076947（HEAD `e10a3953`）三个全新目标全部通过：Web-only User Flag、Root 专项 User+Root 两枚累计 Flag、集成题 User+Root 两枚 Flag。并修复 `shocker-e2e.yml` 的冗余 job 条件，避免真实 Lab 文件变更触发后被意外 skip。
 - [x] `soccer` — 已核对真实 Tiny File Manager 2.4.3→Nginx 双 VHost/PHP-FPM→Node.js WebSocket 票务服务→MariaDB 10.5.15 完整 Web 链。题面使用 `http://<靶机 IP>:8080/` 直接入口、无需 hosts，并提供不泄露利用细节的 Hint。审查分支 Soccer E2E Run #56（`49673779107`）全绿：Manifest/Flag seeds/Quiz、原生文件管理器上传、Nginx vhost 配置发现、正常票务业务、WebSocket 会话、布尔 SQLi 与精确 Web Flag。`app/package-lock.json` 已提交（lockfile v3，37 KB），Node 20 `npm ci` 校验通过，Dockerfile 使用 `npm ci --omit=dev`。桌面 Chromium Review Run #14（`49673779215`）全绿，117 项正常业务检查通过并上传截图/报告。
 - [x] `soulmate` — 已核对真实 CrushFTP 10.8.0 build 4、OpenSSH、Erlang/OTP 27.3.2 与 Nginx vhost。社区主站是 default_server，可直接 IP:80 访问；FTP 文件门户是后续独立 Host，应通过枚举发现。六道 Challenge 不再预先列出社区/FTP 域名；内容校验要求只给 IP 初始入口，CI 加入无 Host 头 smoke。审查分支 Run #49725688108 全绿：五道专项 Challenge 在五个全新目标容器独立完成，含 Admin/Web/Credential/User/Root Flag、CrushFTP 两条 Erlang Root 路径及持久化检查。
-- [~] `strutted` — 已修正累计考查：Web 专项 Web；User 专项 Web+User；Root 专项 Web+User+Root。只有 Web 专项提供 IP:80，User/Root 不给 HTTP 入口；本地 Nginx `default_server` 接受直接 IP，入口正确。公开 HTB 资料确认真实路径为 Struts 6.3.0.1 上传漏洞 → Tomcat → 配置凭据复用 → SSH james → sudo tcpdump Root。历史 Run #177 只证明连续链，不能替代三个独立 Challenge E2E。现已将 `full_chain_e2e.py` 增加 `web|user|root` 三种停止点，每个模式均从公开下载包核实 Struts 版本/上传配置，并按阶段累计取得 Flag；`strutted-lab.yml` 已加入三个全新目标实例验收。独立阶段 E2E Run #49758172329 与 README 修订后的 Run #49758950947 均卡在 `Build target image` 步骤，尚无可下载日志，不能当作通过；保持部分完成，继续观察其中一个有效运行的最终结果。User Challenge 的重复 `Credential Reuse` Tag 已删除；Web Hint 增加公开项目包与上传参数观察点，User Hint 改为从公开业务入口调查，Root 题面明确从公开图片服务独立开始。README 已同步直接 IP:80 与 Web / Web+User / Web+User+Root 累计规则。最新静态 Run #49759299049（Strutted Content）与 #49759299171（Progressive Content）在当前题面提交上执行，两项均已在当前题面 SHA `f79c5b6f` 上通过。
+- [x] `strutted` — 已对照 0xdf 原作者公开 Writeup 核实 Struts 6.3.0.1 / CVE-2024-53677 上传路径、Tomcat 凭据复用、SSH james 与 sudo tcpdump Root。Flag 规则为 Web 专项 Web；User 专项 Web+User；Root 专项 Web+User+Root。只有 Web 专项公开 HTTP IP:80，User/Root 不给 URL。独立 E2E Run #49758950947（HEAD `a3070df`）在三个全新目标分别完成 Web、Web+User、Web+User+Root；每个目标都先通过公开项目包确认 Struts 版本/上传配置，再由真实上传 JSP 取得 Web Flag，User/Root 阶段继续通过 SSH/tcpdump 取得对应累计 Flag。静态 Run #49759299049 与 #49759299171 均通过；README 和 Hint 已同步修正。
 - [~] `titanic` — 已对照 HTB 官方机器说明、01xJB https://01xjb.github.io/writeups/hackthebox/linux/easy/titanic/、Zer0F8th https://revshell.tech/posts/htb-titanic/ 等公开路径核对：HTTP/80 Flask booking→隐藏 `dev.titanic.trytopwn.test` Gitea→booking `ticket` 参数路径穿越→Gitea SQLite PBKDF2→SSH developer→ImageMagick 7.1.1-35 官方 AppImage/CVE-2024-41817。确认 Apache 默认 VHost 直接接受靶机 IP，公开 booking 站不需要 hosts；只有开发 Gitea VHost 需要发现映射。修正文案：四道 Challenge 全部从公开 IP:80 独立起步，LastDeparture 不再暗示已有 developer 会话；DeveloperAccount 英文 Summary 已中文化；四道 Challenge 的每枚 Flag Quiz 均补充高层 Hint，覆盖归档下载边界、隐藏 Gitea/私有仓库、PBKDF2 凭据验证和 ImageMagick root cron 搜索路径。补齐 Gitea/SQLite 与 ImageMagick/CVE/Shared Library Hijacking 标签；release validator 现在要求每个 Flag Quiz 都有非空 Hint，workflow push 触发包含 audit 分支和 titanic-engineering 文件。历史审查分支 Titanic Full Player and Health Acceptance Run #183（`49713888371`）完整连续链全绿，但未分别在四个全新目标实例中验证每道 Challenge 的独立起步；本轮补充按 booking/engineering/web/linux 四个阶段分别重建靶机；Run #49716365691（`d21a1835a3368f47200bb317eefb4116c812a494`）全部通过，四道 Challenge 均从全新目标独立起步，包含 Root 与重启验收。此前完整连续链验收：Manifest/四道 Challenge/Hint 映射、单容器与权限隔离、真实 Archive 路径穿越、SQLite PBKDF2 凭据恢复、私有 Gitea API、SSH User Flag、独立玩家上传 `libxcb.so.1`、root cron/AppImage 加载、UID 0 精确 Root Flag，以及容器重启后 Archive/Gitea/User 持久化。桌面 Chromium Review Run #15（`49180236394`）12 项通过；Titanic 前端实现未变，可复用该浏览器证据。镜像 456,690,109 bytes，运行 132.1 MiB RSS、75 PIDs。
 - [~] `trick` — 已核对 HTB Trick 与 Alpine 3.22/BIND/Nginx/PHP-FPM/MariaDB/OpenSSH/Fail2ban 实现。回溯发现 Nginx 默认 `*:80` vhost 与 `trick.test` vhost 使用同一公开站点，因此初始访问不需要映射 `trick.test`；DNS 查询可直接对靶机 IP 发起。已将四道 Challenge 初始入口统一改为 IP:80，后续只在发现 Payroll/Marketing 主机名后按需映射；玩家 E2E 初始 HTTP 请求也改为不依赖 `trick.test`，仍通过 AXFR 发现 Payroll、通过 SQLi/FILE 发现 Marketing。Run #49722375311 是上一版入口的全绿证据，不能替代本轮 direct-IP 复验；当前新 CI 等待执行。
 - [~] `underpass` — 已逐份复核综合题、SNMP 专项和 Mosh Root 专项：入口与真实服务一致，User/Root Flag 对应正确；Hint 指向 UDP 系统描述/管理页面关联，以及 sudo 授权的 Mosh 服务端与 UDP 终端行为。新增连续玩家 E2E #49274115857 从目标 IP 的 UDP SNMP system walk 开始，使用真实 daloRADIUS CSRF 登录，读取 `svcMosh` 真实 MD5-Password，离线字典恢复凭据，再通过真实 OpenSSH 读取 User Flag，并经 sudo Mosh UDP PTY 以 UID 0 读取 Root Flag；两枚 Flag 均与不可变 Manifest 精确匹配。原有独立 User/Root stage tests 仍各自通过，正常 daloRADIUS 管理 CRUD 与服务边界检查也通过。
@@ -167,7 +167,7 @@
 2. [x] `era` — 完整新实例外部玩家链已由 Run #49407750300（workflow run #111，HEAD `ff6f291c`）验证：公开 IP:80 → 账户注册/登录 → 备份 IDOR → bcrypt 恢复 → 真实 FTP → 管理员安全问题恢复 → 原生 SSH2 Wrapper 以 eric 执行 → User Flag → 签名监控替换 → root cron → Root Flag；五枚 Flag 均由独立 attacker 回调取得并与 Manifest 精确比对。Run 日志逐项输出 `PASS archive/ftp/identity/user/root`。该项的“完整玩家链”缺口已关闭；后续继续处理尚未完成的独立 Challenge 文件项，不重复运行整条集成链。
 3. [x] `horizontall` — 当前分支连续 Strapi → SSH → Laravel Ignition PHAR → Root 玩家 E2E 已通过 Run #49276017685。
 4. [x] `ledger` — 三道累积式 Challenge 的 Flag/Hint/入口已对照真实发票读取、跨卖家商品写入和卖家目录角色缺失；三个独立新卖家账户的完整 HTTP E2E #49258532542 通过。
-5. [~] `strutted` — 历史连续玩家链 Run #49260157350 / #49260173132 只证明 Web→User→Root 一条完整路径，不能替代三道累积 Challenge 独立起步验收。已新增 Web/User/Root 三个独立新目标 E2E，并修正 README 的 IP:80 入口与累计 Flag 规则；内容/Manifest 静态 Run #49758204796、Progressive Content Run #49758204763 通过。独立完整验收 Run #49758172329 仍停在镜像 Build 阶段，README 修订后另一个 Run #49758950947 也在 Build；完成前保持部分完成。
+5. [x] `strutted` — 三道 Challenge 的累计玩家链已在三个独立干净实例通过 Run #49758950947；Web/User/Root 的 Flag 映射和入口规则由 Strutted Content Run #49759299049、Progressive Content Run #49759299171 复验。
 6. [x] `underpass` — 当前分支连续 SNMP → daloRADIUS → MD5 恢复 → SSH → Mosh Root 已通过 Run #49274115857。
 7. [ ] `crossfit` — 当前 main 有 Dockerfile，但 catalog（2026-12-12）未收录；核实原始公开 Writeup、所有 Challenge、Quiz 和 E2E。
 8. [ ] `expressway` — 当前 main 有 Dockerfile，但 catalog（2026-12-12）未收录；核实 VPN/网络服务入口、Challenge、Quiz 与真实利用 E2E。
@@ -540,11 +540,11 @@
 ### ssrf-internal
 - [ ] `challenges/ssrf-internal/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### strutted-user
-- [~] `challenges/strutted-user/SSH Foothold.md` — User 阶段累计 Tomcat Web Flag + james User Flag；不提供 HTTP URL。修复重复 Credential Reuse Tag，Hint 改为从公开图片托管服务起步，不再暗示先完成 Web Challenge；独立干净实例 E2E 等待 Run #49758950947；该运行仍停在 Build 阶段。
+- [x] `challenges/strutted-user/SSH Foothold.md` — User 阶段累计 Tomcat Web Flag + james User Flag；不提供 HTTP URL。已修复重复 Tag、调整 Hint 为公开业务入口起步；Run #49758950947 在全新实例验证 Web+User 两枚 Flag。
 ### strutted-linux
-- [~] `challenges/strutted-linux/Strutted Linux.md` — Root 阶段累计 Tomcat Web、james User、Root 三枚 Flag；不提供 HTTP URL。正文明确从公开图片托管服务独立起步；新 E2E 将在同一全新实例先验证 Web/User，再验证 tcpdump Root；等待 Run #49758950947；该运行仍停在 Build 阶段。
+- [x] `challenges/strutted-linux/Strutted Linux.md` — Root 阶段累计 Web、james User、Root 三枚 Flag；不提供 HTTP URL，正文明确从公开图片服务独立起步；Run #49758950947 在全新实例验证三枚 Flag，并通过真实 tcpdump post-rotation helper 取得 Root Flag。
 ### strutted-web
-- [~] `challenges/strutted-web/Strutted Web.md` — Web 专项只提交 Tomcat Web Flag，提供 HTTP IP:80 直接入口；Hint 引导检查公开项目包中的框架/上传处理方式及正常请求字段；独立 Web-only 新实例验收等待 Run #49758950947。
+- [x] `challenges/strutted-web/Strutted Web.md` — Web 专项只提交 Tomcat Web Flag，提供 HTTP IP:80 直接入口；Hint 引导检查公开项目包中的框架/上传处理方式；Run #49758950947 在全新实例取得精确 Web Flag。
 ### titanic-booking
 - [x] `challenges/titanic-booking/PassengerManifest.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### titanic-engineering
@@ -681,10 +681,10 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - 原始公开资料：0xdf https://0xdf.gitlab.io/2025/01/28/htb-strutted.html；HTB 官方机器页 https://www.hackthebox.com/machines/strutted；CVE-2024-53677 / S2-067 官方 Apache advisory https://cwiki.apache.org/confluence/display/WW/S2-067。
 - 公开利用路径：HTTP 80 图片上传服务 → Apache Struts 6.3.0.1 的 CVE-2024-53677 legacy FileUploadInterceptor → Tomcat Web 身份 → Tomcat 配置中的 james 凭据 → SSH james / User Flag → sudo tcpdump post-rotation helper → Root。
 - 实现证据：Nginx 80 default_server、Tomcat 8080 loopback、SSH 22；`labs/strutted/tests/test_cve_2024_53677.py` 通过真实 Struts 上传参数绑定上传 JSP 并以 tomcat 身份执行；`config/tomcat-users.xml` 注释样例凭据与 james SSH 密码复用；sudoers 允许真实 `/usr/sbin/tcpdump`。
-- 正文 / Quiz：原 Web 题同时收 Web + User Flag，Linux 题同时收 User + Root Flag，且 Root 明示依赖上一题用户权限。已拆分为三题、每题一枚 Flag；Web/User/Root 入口均从 HTTP IP:80 开始，Root 题不再声明前置状态。新增 User Challenge 文件 `challenges/strutted-user/SSH Foothold.md`。
+- 正文 / Quiz：已拆分为三题并修正累计映射：Web=Web；User=Web+User；Root=Web+User+Root。只有 Web Challenge 提供 HTTP IP:80；User/Root 不提供 URL，但都从全新目标的可达业务入口独立开始。Root 题不依赖另一 Challenge 的完成状态。
 - 入口判断：Nginx 使用 `default_server` 和 `server_name _`，Tomcat 8080 仅 loopback；公网玩家入口应为 `http://<靶机IP>:80/`，不需要 hosts 或额外域名。
-- E2E：原 workflow 只分别验证真实 Struts JSP 上传、已知 james 密码 SSH、tcpdump helper UID 0；README 也明确没有连续玩家会话。已新增 `labs/strutted/tests/full_chain_e2e.py`，按 Web 上传 → 从 Tomcat 配置恢复密码 → SSH james/User Flag → tcpdump helper/Root Flag 连续执行，并加入 `.github/workflows/strutted-lab.yml`。当前尚未在 CI 执行，不能标记通过。
-- Flag 同步：已修改 `scripts/generate_strutted_release.py`，使 Web/User/Root 三份 Challenge 各自对应单枚 Flag；workflow 已增加新 User Challenge 的路径触发和 seed/answer diff 检查。
+- E2E：`full_chain_e2e.py` 支持 Web/User/Root 三个停止点；`.github/workflows/strutted-lab.yml` 对每个 Challenge 启动全新目标，分别验证 Web、Web+User、Web+User+Root。Run #49758950947 三个阶段全部通过，且原有连续 Web→User→Root 验收也通过。
+- Flag 同步：`scripts/generate_strutted_release.py` 验证 Web 专项一枚、User 专项两枚、Root 专项三枚累计 Flag；Strutted Content 与 Progressive Content 两个静态工作流通过。
 - 判定：Challenge 结构和入口 FIXED；首次 build 遇 Maven Central 429，已加重试并由 Run #49242568369 复验；完整链 E2E 尚未执行。
 
 
