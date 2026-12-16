@@ -7,10 +7,6 @@ on:
       - audit/main-labs-challenge-quality-20261214
     paths:
       - "labs/strutted/**"
-      - "challenges/strutted-web/**"
-      - "challenges/strutted-user/**"
-      - "challenges/strutted-user/**"
-      - "challenges/strutted-linux/**"
       - "scripts/generate_strutted_release.py"
       - ".github/workflows/strutted-lab.yml"
   pull_request:
@@ -27,6 +23,7 @@ permissions:
 
 jobs:
   build-smoke:
+    if: github.event_name == 'pull_request' || contains(join(github.event.head_commit.modified, ','), 'labs/strutted/')
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
