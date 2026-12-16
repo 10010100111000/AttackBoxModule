@@ -13,7 +13,6 @@ lab: bountyhunter
 
 你被安排协助调查。工单附带了一台服务器的地址，以及一份待审核的旧票据。
 
-**访问入口：** `http://<靶机IP>:80/`
 
 ~~~quiz
 title: Skytrain Ticket Validation
