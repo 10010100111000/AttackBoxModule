@@ -69,6 +69,7 @@ jobs:
             docker exec expressway-target ipsec rereadsecrets
 
             docker run --rm --network expressway-manual-net \
+              -e EXPRESSWAY_CHALLENGE_STAGE="$challenge" \
               -e EXPECTED_IKE_PSK="$EXPECTED_IKE_PSK" \
               -e EXPECTED_USER_FLAG="$USER_FLAG" \
               -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
