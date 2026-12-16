@@ -2,7 +2,7 @@ name: Race versioned Flag preparation
 
 on:
   push:
-    branches: [main]
+    branches: [main, audit/main-labs-challenge-quality-20261214]
     paths:
       - .github/workflows/race-release.yml
       - labs/race/Dockerfile
@@ -70,7 +70,7 @@ jobs:
           assert set(flags) == {"web", "user", "root"}
           assert all(re.fullmatch(pattern, flags[name]) for name in ("web", "user", "root"))
           assert len(set(flags.values())) == 3
-          assert race_answers == [flags["user"], flags["root"]]
+          assert race_answers == [flags["web"], flags["user"], flags["root"]]
           assert web_answers == [flags["web"]]
           for name in ("web", "user", "root"):
               assert pathlib.Path(f"labs/race/flags/{name}.txt").read_text().strip() == flags[name]
