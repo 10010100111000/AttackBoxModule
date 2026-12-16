@@ -75,9 +75,9 @@ The Lab uses one image and two independent focused Challenges. Both begin from t
 | Challenge | Category | Tags | Flag scope |
 |---|---|---|---|
 | `expressway-user` — Expressway VPN Access | Linux Fundamentals | Password Cracking, Credential Reuse, SSH | User Flag |
-| `expressway-root` — Expressway Root Access | Linux Privilege Escalation | Sudo | Root Flag; independently repeats the IKE/SSH foothold from the target IP |
+| `expressway-root` — Expressway Root Access | Linux Privilege Escalation | Sudo | User + Root Flags; independently repeats the IKE/SSH foothold from the target IP |
 
-The two Challenges share this Lab and one target image. The User Challenge submits only the User Flag; the Root Challenge starts from the same initial network entry, independently repeats the IKE/SSH foothold, and submits only the Root Flag.
+The two Challenges share this Lab and one target image. The User Challenge starts from the initial network entry and submits the User Flag. The Root Challenge starts from the same fresh network entry, independently repeats the IKE/SSH foothold, and cumulatively submits both the User Flag and Root Flag.
 
 ## Verification evidence
 
