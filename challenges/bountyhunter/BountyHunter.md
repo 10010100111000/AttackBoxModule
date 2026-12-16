@@ -1,38 +1,43 @@
 ---
-summary: 从一个公开的漏洞悬赏门户开始，调查报告提交流程与后台票据验证工具。
+category: Linux Privilege Escalation
+tags:
+  - XXE
+  - Credential Reuse
+  - SSH
+  - Sudo
+summary: Bounty Hunters 的漏洞报告门户还在试运行。团队忙着收集报告，却似乎没认真检查后台究竟会怎样处理这些内容。
 level: easy
 lab: bountyhunter
 ---
 
-# 场景
+Bounty Hunters 是一支安全研究团队，最近上线了一个漏洞悬赏门户。网站还挂着 Beta 标记，团队已经迫不及待地邀请外部研究人员提交报告。
 
-一家名为 Bounty Hunters 的团队正在测试新的漏洞报告门户。首页可以正常浏览，但 Portal 页面仍标记为开发中，报告系统也只提供有限的测试功能。
+你收到了一封邀请邮件，内容只有一句话：
 
-你受委托检查这个 beta 系统。请从公开页面和正常报告提交流程开始，追踪 XML 数据如何被后台处理，并继续评估开发账户的系统权限。
+“欢迎帮我们测试新门户。奖励？等系统稳定了再说。”
 
-# 任务
+看来，这家公司对测试人员倒是挺大方的，至少在承诺方面。
 
-**访问入口：** `http://<靶机IP>:80/`。从公开门户开始；实验环境使用单一 HTTP 虚拟主机，不需要预先配置 hosts。
-
-1. 调查漏洞报告系统的 XML 处理流程，取得 development 账户的访问权限并提交 User Flag。
-2. 审计 development 账户被授予的 Skytrain 票据验证工具，取得 root 权限并提交 Root Flag。
+**访问入口：** `http://<靶机IP>:80/`
 
 ~~~quiz
-title: 获取用户权限 (User Flag)
+title: 获取 User Flag
 kind: flag
 prompt: |
-  从公开的报告门户开始调查，利用 XML 处理流程取得 development 账户权限，并提交 User Flag。
+  提交本题对应的完整 User Flag。
 answer: "TTP{bountyhunter_user_default}"
 match: trim
-hint: 检查浏览器实际提交的数据格式，以及服务端解析 XML 时会访问哪些外部资源。
+hint: |
+  留意报告内容从浏览器提交后，后台是如何读取和处理它的。
 ~~~
 
 ~~~quiz
-title: 系统特权提升 (Root Flag)
+title: 获取 Root Flag
 kind: flag
 prompt: |
-  从 development 账户继续检查系统授权与 Skytrain 票据验证流程，取得 root 权限并提交 Root Flag。
+  提交本题对应的完整 Root Flag。
 answer: "TTP{bountyhunter_root_default}"
 match: trim
-hint: 留意主机上的日常管理任务与普通账户的权限范围。
+hint: |
+  取得普通账户访问后，继续检查主机为日常管理工作提供了哪些授权。
 ~~~
