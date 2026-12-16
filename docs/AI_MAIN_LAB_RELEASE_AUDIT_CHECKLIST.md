@@ -111,7 +111,7 @@
 - [x] `validation` — 已核对真实 Alpine/Apache/PHP-FPM/MariaDB/SSH 组件、二阶 SQL 注入（注册时参数化 INSERT，后续账户页 SELECT 拼接）、MariaDB FILE/INTO OUTFILE、PHP-FPM apache foothold 与原生 su 凭据复用路径，并对照 pencer/0xdf/fahmifj 公开 Writeup。修正 Challenge 中将 Root 写作系统管理员的措辞，补充 HTTP/80 与 SSH/22 入口，强化二阶 SQLi 和原生身份验证 Hint。审查分支 Run #49719176270 全绿：Flag Manifest、浏览器正常业务流程、完整二阶 SQLi→MariaDB FILE→PHP 执行→User Flag→原生 su UID 0→Root Flag 均通过。
 - [~] `variatype` — 已对照 HTB 公开 VariaType Writeup（Logan Dawson、0xdf、BitByteLab）及真实 FontTools 4.50.0/CVE-2025-66034、FontForge 20230101/CVE-2024-25082、setuptools 78.1.0/CVE-2025-47273 路径；player_e2e.py 通过 HTTP 上传真实 DesignSpace/字体、Portal Git 历史凭据、PHP-FPM www-data、Steve cron 与 sudo 安装器完成完整 User→Root。发现 Web Challenge 预先披露 portal 虚拟主机，已改为仅给公开 HTTP/80 入口并要求发现门户；主 Challenge 中 Root 被称为系统管理员，已修正为 Root。新增审查分支 push 触发，等待当前 HEAD 的完整 E2E。
 - [~] `wondercms-xss` — 已对照 WonderCMS 3.4.2/CVE-2023-41425、HTB Sea 公开路径及原始披露：真实 contact URL 提交→目标内独立 Chromium 管理员会话→登录态反射 XSS→读取受保护 Web Flag→玩家回调。已核对 bot 不直接读取 Flag 文件、仅访问同源 path、PHP 与 bot 使用独立账户、队列目录权限和无宿主挂载/Socket。发现 Challenge 缺少实际端口披露，已补 HTTP/8080，并补齐 Web Security 分类与 CVE 标签；新增审查分支 push E2E 触发，等待完整黑盒验收。
-- [ ] `yummy` — `labs/yummy/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
+- [~] `yummy` — 已核对 Ubuntu 24.04/Caddy 2.8.4/Flask/Gunicorn/MySQL 8.0.46/OpenSSH/cron 实现，并对照 0xdf/HTB 公开路径：日历导出路径穿越→RSA 小因子/JWT 管理员伪造→管理员排序 SQLi + MySQL FILE→mysql cron→www-data 备份→Mercurial 凭据→QA SSH→dev hook→sudo rsync setuid Root。Web Challenge 只到 Web/Database 两枚 Flag；综合 Linux Challenge 自己从 HTTP/80 重走全链。原 README 声称独立起步，但旧 CI 在同一容器连续跑两题；已改为 smoke、Web、Linux 三个独立容器，等待审查分支 CI。补充综合题两枚 Flag 的 Hint 和 HTTP/80、SSH/22 入口。
 - [ ] `zipping` — `labs/zipping/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 
 
@@ -539,9 +539,9 @@
 ### wondercms-review
 - [~] `challenges/wondercms-review/Sea-Glass.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### yummy
-- [ ] `challenges/yummy/Yummy.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/yummy/Yummy.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### yummy-web
-- [ ] `challenges/yummy-web/Yummy Web.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/yummy-web/Yummy Web.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### zipping-archive-exposure
 - [ ] `challenges/zipping-archive-exposure/Archive Exposure.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### zipping-broken-query
