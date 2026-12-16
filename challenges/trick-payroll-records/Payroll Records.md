@@ -11,7 +11,7 @@ lab: trick
 
 你获得了一台企业业务服务器的目标 IP。请从对外服务开始了解该企业的业务入口，并完成薪资业务记录的访问审查。
 
-**访问入口：** `http://trick.test/`。在 AttackBox 的 hosts 文件中先将 `trick.test` 映射到平台提供的目标 IP；后续发现的本地业务主机名再映射到同一个目标 IP。
+**初始访问入口：** `http://<靶机 IP>:80/`。Nginx 默认虚拟主机直接提供公开站点，无需预先配置 hosts。DNS 区域名称为 `trick.test`，可直接向靶机 IP 发起 PTR 与 AXFR 查询；发现 Payroll 虚拟主机后，再按需将实际发现的主机名映射到同一靶机 IP。
 
 ```quiz
 title: 获取 Payroll 数据库 Flag
