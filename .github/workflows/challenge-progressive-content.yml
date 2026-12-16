@@ -37,6 +37,7 @@ on:
       - "challenges/underpass-snmp/**"
       - "challenges/union/**"
       - "challenges/union-ssh-credential-reuse/**"
+      - "scripts/generate_base_release.py"
       - "scripts/generate_boardlight_release.py"
       - "scripts/generate_bashed_release.py"
       - "scripts/generate_shared_release.py"
@@ -84,7 +85,7 @@ jobs:
           web = flag_answers("challenges/base-web/Base Web.md")
           assert integrated.get("获取 User Flag") == user_flag
           assert integrated.get("获取 Root Flag") == root_flag
-          assert web.get("获取 Web 阶段 Flag") == user_flag
+          assert web.get("Web 服务账户 Flag") == user_flag
           print("PASS: Base Web and User reuse one baked User Flag; Root uses the distinct Root Flag")
           PY
 
@@ -94,6 +95,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m py_compile \
+            scripts/generate_base_release.py \
             scripts/generate_boardlight_release.py \
             scripts/generate_bashed_release.py \
             scripts/generate_shared_release.py \
