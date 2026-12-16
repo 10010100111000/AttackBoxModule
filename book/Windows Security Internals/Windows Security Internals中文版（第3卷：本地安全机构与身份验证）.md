@@ -3256,9 +3256,9 @@ PS> $user.SetPassword($pwd, $false)
 
 服务器并未将此保护存储为普通对象属性或 ACE，而是在安全描述符的 Resource Manager Control 字段中设置 `SECURITY_PRIVATE_OBJECT` 位（值为 `0x01`）。该标志会触发目录服务针对架构和配置命名上下文中相关对象的额外安全检查；它不是一条普通的拒绝 ACE，也不能仅通过检查 DACL 来判断对象是否受到这种保护。
 
-需要区分请求者权限与执行操作的域控制器限制。对于规范定义的对象重命名或移动等操作，协议还会检查请求者是否为该对象的所有者；此外，处理受保护对象的域控制器必须属于林根域，或属于该对象当前所有者所在的域。也就是说，这项机制同时约束谁可以发起特定操作，以及哪一台域控制器可以处理该操作，不能简化为“用户的 SID 必须与域控制器属于同一域”。这些额外条件不取代操作本身所需的目录访问权。
+需要区分不同目录操作触发的附加条件。对于架构或配置命名上下文中设置了该标志的对象，执行 `Modify DN`（重命名或移动）操作时，协议要求请求者是该对象的所有者。修改这类对象的安全描述符所有者或组字段时，协议还会限制处理请求的域控制器：它必须属于林根域，或属于该对象当前所有者所在的域。这是针对特定操作的服务器端约束，不应概括为所有目录修改都必须由所有者发起，也不能简化为“用户的 SID 必须与域控制器属于同一域”。这些额外条件不取代相应操作本身所需的目录访问权。
 
-例如，配置命名上下文中的许多对象由 *Enterprise Admins* 组（在林根域中定义的通用组）拥有。对这类受保护对象执行适用操作时，域控制器必须满足上述域成员关系条件；具体操作还须满足相应的所有者要求和访问检查。代码清单 11-41 包含一个简短脚本，通过检查 Resource Manager Control 字段来搜索配置命名上下文中的受保护对象。相关规则见 [MS-ADTS：Security Considerations](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/7afacb02-548b-4e74-bf96-04b0bf0c71b6) 和 [MS-ADTS：Security Descriptor Requirements](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/081c41f0-4c8d-4ab0-971d-77ec2504375a)。
+例如，配置命名上下文中的许多对象由 *Enterprise Admins* 组（在林根域中定义的通用组）拥有。对这类对象执行受上述规则约束的重命名、移动或安全描述符修改时，必须分别检查请求者的所有者身份要求和处理请求的域控制器是否符合相应条件。代码清单 11-41 包含一个简短脚本，通过检查 Resource Manager Control 字段来搜索配置命名上下文中的受保护对象。相关规则见 [MS-ADTS：Security Considerations](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/7afacb02-548b-4e74-bf96-04b0bf0c71b6) 和 [MS-ADTS：Security Descriptor Requirements](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/081c41f0-4c8d-4ab0-971d-77ec2504375a)。
 
 
 
