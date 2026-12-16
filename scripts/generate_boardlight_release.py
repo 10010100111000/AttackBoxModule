@@ -93,8 +93,8 @@ def main() -> None:
     for name in NAMES:
         (FLAGS / f"{name}.txt").write_text(values[name] + "\n", encoding="utf-8")
     sync(WEB_CHALLENGE, 1, [values["web"]])
-    sync(USER_CHALLENGE, 1, [values["user"]])
-    sync(ROOT_CHALLENGE, 1, [values["root"]])
+    sync(USER_CHALLENGE, 2, [values["web"], values["user"]])
+    sync(ROOT_CHALLENGE, 3, [values["web"], values["user"], values["root"]])
     print(f"BoardLight {args.version}: {action}; image seeds and Quiz answers synchronized")
 
 
