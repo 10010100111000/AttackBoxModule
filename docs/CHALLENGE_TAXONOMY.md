@@ -65,6 +65,7 @@
 | `Command Injection` | OS Command Injection | OS Command Injection、Shell Command Injection |
 | `Sandbox Escape` | Escape from an application/runtime sandbox into the host language or operating-system execution context; use only when the sandbox boundary itself is the tested weakness. Example: [NVD CVE-2024-28397](https://nvd.nist.gov/vuln/detail/CVE-2024-28397) | JavaScript sandbox escape、Python bridge sandbox escape |
 | `File Upload` | File Upload Vulnerabilities | File Upload Vulnerabilities、Unrestricted File Upload |
+| `Web Shell` | A web-accessible command shell exposed through a browser interface; use when the exposed shell itself is the assessed entry point. | PHP web shell、browser-based shell |
 | `Insecure Deserialization` | Insecure Deserialization | Deserialization、PHP Deserialization |
 | `HTTP Request Smuggling` | HTTP Request Smuggling | Request Smuggling、CL.TE、TE.CL |
 | `Web Cache Poisoning` | Web Cache Poisoning | Cache Poisoning |
