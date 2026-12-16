@@ -19,8 +19,8 @@ NAMES = ("web", "user", "root")
 CHALLENGES = {
     "shared": (ROOT / "challenges/shared/Shared.md", ("web", "user", "root")),
     "shared-cookie": (ROOT / "challenges/shared-cookie/Checkout Cookie Injection.md", ("web",)),
-    "shared-ipython": (ROOT / "challenges/shared-ipython/IPython Scheduled Startup.md", ("user",)),
-    "shared-redis": (ROOT / "challenges/shared-redis/Redis Lua Sandbox Escape.md", ("root",)),
+    "shared-ipython": (ROOT / "challenges/shared-ipython/IPython Scheduled Startup.md", ("web", "user")),
+    "shared-redis": (ROOT / "challenges/shared-redis/Redis Lua Sandbox Escape.md", ("web", "user", "root")),
 }
 LOCATIONS = {
     "web": "checkout.challenge_flag where name='web' (TryToPwn addition)",
@@ -44,8 +44,8 @@ def sync_answers(path: Path, expected: list[str]) -> None:
         raise SystemExit(f"Missing Challenge file: {path}")
     content = path.read_text(encoding="utf-8")
     if path.name in {"IPython Scheduled Startup.md", "Redis Lua Sandbox Escape.md"}:
-        if "前置条件" in content or "访问入口：" not in content:
-            raise SystemExit(f"{path}: focused Challenge must start from the public entry without prerequisites")
+        if "访问入口：" in content or "初始访问入口：" in content:
+            raise SystemExit(f"{path}: non-Web Challenge must leave service discovery to the learner")
     matches = list(re.finditer(r'(?m)^answer: "([^"]+)"$', content))
     if len(matches) != len(expected) or not re.search(r"(?m)^lab: shared$", content):
         raise SystemExit(f"{path}: expected {len(expected)} answer(s) and lab: shared")
