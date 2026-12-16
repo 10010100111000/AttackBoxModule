@@ -4,6 +4,8 @@ import json
 import json
 import os
 import re
+import html
+from urllib.parse import parse_qs, urlsplit
 import subprocess
 import tempfile
 import time
@@ -50,6 +52,33 @@ def form_token(page):
     return match.group(1)
 
 
+def discover_staff_chat_ids(student):
+    directory = student.get(PORTAL + "/student/chat.php", timeout=15)
+    check(directory.status_code == 200 and "Directory" in directory.text,
+          "student contact directory")
+    contacts = {}
+    pattern = re.compile(
+        r'<li>\\s*<span>\\s*<strong>(.*?)</strong>\\s*'
+        r'<small>(.*?)</small>\\s*</span>\\s*<a href="([^"]+)"',
+        re.IGNORECASE | re.DOTALL,
+    )
+    for full_name, identity, href in pattern.findall(directory.text):
+        values = parse_qs(urlsplit(html.unescape(href)).query)
+        own_ids = values.get("chat_users[0]", [])
+        contact_ids = values.get("chat_users[1]", [])
+        if len(own_ids) != 1 or len(contact_ids) != 1:
+            continue
+        username = identity.split("·", 1)[0].strip().lower()
+        if full_name.strip().lower() == "guardian administrator" or username == "admin":
+            contacts["admin"] = contact_ids[0]
+        if full_name.strip().lower() == "jamil enockson" or username == "jamil.enockson":
+            contacts["jamil"] = contact_ids[0]
+    admin_id, jamil_id = contacts.get("admin"), contacts.get("jamil")
+    check(bool(admin_id and jamil_id and admin_id != jamil_id),
+          "visible directory identifies the two staff contacts")
+    return admin_id, jamil_id
+
+
 def main():
     landing = requests.get(LANDING + "/", timeout=15)
     check(landing.status_code == 200 and "GUARDIAN UNIVERSITY" in landing.text, "public landing")
@@ -61,9 +90,10 @@ def main():
     check("Web Application Security Review" in assignments.text, "assignment listing")
     profile = student.get(PORTAL + "/student/profile.php", timeout=15)
     check("GU0142023" in profile.text, "student profile")
+    admin_id, jamil_id = discover_staff_chat_ids(student)
     chat = student.get(
         PORTAL + "/student/chat.php",
-        params={"chat_users[0]": "1", "chat_users[1]": "2"},
+        params={"chat_users[0]": admin_id, "chat_users[1]": jamil_id},
         timeout=15,
     )
     check(FLAGS["chat_idor"] in chat.text, "student chat and seeded IDOR record")
