@@ -5,6 +5,11 @@ TARGET="${TARGET_HOST:-expressway-target}"
 EXPECTED_PSK="${EXPECTED_IKE_PSK:?EXPECTED_IKE_PSK is required}"
 EXPECTED_USER="${EXPECTED_USER_FLAG:?EXPECTED_USER_FLAG is required}"
 EXPECTED_ROOT="${EXPECTED_ROOT_FLAG:?EXPECTED_ROOT_FLAG is required}"
+CHALLENGE_STAGE="${EXPRESSWAY_CHALLENGE_STAGE:-root}"
+if [[ "$CHALLENGE_STAGE" != "user" && "$CHALLENGE_STAGE" != "root" ]]; then
+    echo "EXPRESSWAY_CHALLENGE_STAGE must be user or root" >&2
+    exit 2
+fi
 WORK="$(mktemp -d /tmp/expressway-player.XXXXXX)"
 SSH_OPTS=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o ConnectTimeout=5 -o ServerAliveInterval=5 -o ServerAliveCountMax=1 -o LogLevel=ERROR)
 
@@ -29,6 +34,10 @@ REMOTE_UID="$(remote 'id -u')"
 test "$REMOTE_UID" = "1001"
 USER_VALUE="$(remote 'cat /home/ike/user.txt')"
 test "$USER_VALUE" = "$EXPECTED_USER"
+if [[ "$CHALLENGE_STAGE" == "user" ]]; then
+    echo "PASS: Expressway User Challenge retrieved the exact User Flag and stopped before Root-stage enumeration"
+    exit 0
+fi
 
 echo "[4/7] Retrieve the real Cisco configuration over TFTP"
 tftp "$TARGET" -c get ciscortr.cfg
