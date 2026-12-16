@@ -112,6 +112,7 @@ def discover_staff_chat_ids(student: requests.Session) -> tuple[str, str]:
     check(directory.status_code == 200 and "Directory" in directory.text,
           "player opens the authenticated student contact directory")
     contacts = {}
+    own_contact_ids = set()
     pattern = re.compile(
         r'<li>.*?<strong>(.*?)</strong>.*?<small>(.*?)</small>.*?<a href="([^"]+)"',
         re.IGNORECASE | re.DOTALL,
@@ -122,6 +123,7 @@ def discover_staff_chat_ids(student: requests.Session) -> tuple[str, str]:
         contact_ids = values.get("chat_users[1]", [])
         if len(own_ids) != 1 or len(contact_ids) != 1:
             continue
+        own_contact_ids.add(own_ids[0])
         username = identity.split("·", 1)[0].strip().lower()
         if full_name.strip().lower() == "guardian administrator" or username == "admin":
             contacts["admin"] = contact_ids[0]
@@ -130,6 +132,8 @@ def discover_staff_chat_ids(student: requests.Session) -> tuple[str, str]:
     admin_id, jamil_id = contacts.get("admin"), contacts.get("jamil")
     check(bool(admin_id and jamil_id and admin_id != jamil_id),
           "contact directory identifies the administrator and Jamil by visible names")
+    check(len(own_contact_ids) == 1 and next(iter(own_contact_ids)) not in {admin_id, jamil_id},
+          "directory links consistently identify the authenticated student separately from staff IDs")
     check(admin_id.isdigit() and jamil_id.isdigit(),
           "staff conversation IDs are extracted from directory links, not assumed")
     return admin_id, jamil_id
