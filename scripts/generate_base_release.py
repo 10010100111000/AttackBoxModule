@@ -90,8 +90,8 @@ def main() -> None:
         action = "generated"
 
     base_content = BASE_CHALLENGE.read_text(encoding="utf-8")
-    base_content = sync_flag_quiz(base_content, "获取用户权限 Flag", user_flag)
-    base_content = sync_flag_quiz(base_content, "获取系统最高权限 Flag", root_flag)
+    base_content = sync_flag_quiz(base_content, "获取 User Flag", user_flag)
+    base_content = sync_flag_quiz(base_content, "获取 Root Flag", root_flag)
 
     web_content = WEB_CHALLENGE.read_text(encoding="utf-8")
     web_content = sync_flag_quiz(web_content, "获取 Web 阶段 Flag", user_flag)
