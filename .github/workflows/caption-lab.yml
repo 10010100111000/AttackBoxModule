@@ -41,7 +41,9 @@ jobs:
             labs/caption/bot/admin_browser.py \
             labs/caption/scripts/seed_gitbucket.py \
             labs/caption/scripts/generate_caption_release.py \
-            labs/caption/tests/player_e2e.py
+            labs/caption/tests/player_e2e.py \
+            labs/caption/tests/player_e2e_web.py \
+            labs/caption/tests/player_e2e_user.py
           bash -n labs/caption/scripts/entrypoint.sh
           bash -n labs/caption/scripts/healthcheck.sh
           bash -n labs/caption/scripts/smoke-test.sh
@@ -203,10 +205,10 @@ jobs:
           git -C /tmp/h2csmuggler checkout 7ea573a9b13bfce6d0f5d4a96a82e637a9dafe2e
           thrift --version
 
-      - name: Verify the complete independent player path and all four Flags
+      - name: Verify the Web Challenge from a fresh target
         env:
           H2C_SMUGGLER: /tmp/h2csmuggler/h2csmuggler.py
-        run: /tmp/caption-attacker-venv/bin/python labs/caption/tests/player_e2e.py
+        run: /tmp/caption-attacker-venv/bin/python labs/caption/tests/player_e2e_web.py
 
       - name: Verify player-facing port boundary
         run: |
@@ -282,7 +284,11 @@ jobs:
               docker logs caption-player-target
               exit 1
             fi
-            /tmp/caption-attacker-venv/bin/python labs/caption/tests/player_e2e.py
+            if [ "$challenge" = "user" ]; then
+              /tmp/caption-attacker-venv/bin/python labs/caption/tests/player_e2e_user.py
+            else
+              /tmp/caption-attacker-venv/bin/python labs/caption/tests/player_e2e.py
+            fi
             docker stats --no-stream caption-player-target --format "Caption $challenge memory={{.MemUsage}} pids={{.PIDs}}"
             docker rm -f caption-player-target >/dev/null
           done
