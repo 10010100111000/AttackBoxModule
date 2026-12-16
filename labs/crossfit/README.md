@@ -42,7 +42,7 @@ No player-side hosts mapping is required for the public entry. The target entryp
 
 ## Acceptance evidence
 
-GitHub Actions [CrossFit independent player E2E #36](https://github.com/10010100111000/AttackBoxModule/actions/runs/48164735877) passed on commit 5e17602. The independent non-root player completed the cumulative Web → User → Root path against fresh isolated targets for each Challenge. The earlier clean-runtime run [#34](https://github.com/10010100111000/AttackBoxModule/actions/runs/48163950912) also passed after temporary root-cron diagnostics were removed:
+GitHub Actions [CrossFit independent player E2E #36](https://github.com/10010100111000/AttackBoxModule/actions/runs/48164735877) passed on commit 5e17602. The current acceptance workflow runs the independent non-root player against a fresh isolated target for each Challenge and verifies the cumulative Web → User → Root Flags. The earlier clean-runtime run [#34](https://github.com/10010100111000/AttackBoxModule/actions/runs/48163950912) also passed after temporary root-cron diagnostics were removed:
 
 1. Public business routes and normal form submissions.
 2. Target-local Chromium review and credentialed CORS account creation.
