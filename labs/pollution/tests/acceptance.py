@@ -9,7 +9,7 @@ import time
 
 import requests
 
-BASE = "http://collect.trytopwn.test"
+BASE = "http://pollution-target"
 FORUM = "http://forum.collect.trytopwn.test"
 DEVELOPERS = "http://developers.collect.trytopwn.test"
 WEB_FLAG = os.environ["EXPECTED_WEB_FLAG"]
