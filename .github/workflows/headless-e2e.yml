@@ -47,8 +47,7 @@ jobs:
               "labs/htb-headless/flags/releases/$RELEASE_VERSION.json" \
               labs/htb-headless/flags/user.txt labs/htb-headless/flags/root.txt \
               "challenges/headless/Headless.md" \
-              "challenges/htb-headless-report-review/Report Review.md" \
-              "challenges/htb-headless-syscheck/Syscheck.md" | sha256sum | cut -d' ' -f1
+              "challenges/htb-headless-report-review/Report Review.md" | sha256sum | cut -d' ' -f1
           }
           before="$(snapshot)"
           python3 scripts/generate_headless_release.py --version "$RELEASE_VERSION"
