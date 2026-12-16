@@ -2,9 +2,9 @@
 category: Linux Privilege Escalation
 tags:
   - IDOR
-  - Stored XSS
+  - XSS
   - CSRF
-  - File Inclusion
+  - LFI
   - Password Cracking
   - SSH
   - Sudo
@@ -44,7 +44,7 @@ title: University Record 03
 kind: flag
 prompt: |
   提交学校管理业务阶段取得的完整 Flag。
-hint: 注意学校管理人员在正常审核流程中会执行哪些操作，以及这些操作如何影响账户和公告。
+hint: 关注管理员审阅公告时浏览器实际访问的内容，以及该浏览器权限下能够执行的账户管理操作。
 answer: "TTP{guardian_admin_4c8e2f6a9d1b7053}"
 match: trim
 ~~~
@@ -54,7 +54,7 @@ title: University Record 04
 kind: flag
 prompt: |
   提交门户服务身份阶段取得的完整 Flag。
-hint: 应用访问能力建立后，继续检查服务进程的运行身份及其可访问的本地资源。
+hint: 管理员报表页提供不同报表视图。比较正常报表请求与报表选择参数，检查服务端如何加载所选内容，以及加载过程使用的运行身份。
 answer: "TTP{guardian_web_2d7f5a9c3e1b6048}"
 match: trim
 ~~~
@@ -64,7 +64,7 @@ title: University Record 05
 kind: flag
 prompt: |
   提交普通系统账户阶段取得的完整 Flag。
-hint: 区分应用账户和操作系统账户，检查内部服务是否复用了身份信息。
+hint: 从 Web 服务取得本地配置和数据库资料后，检查账户密码哈希与盐值，判断是否能够恢复用于 SSH 的凭据。
 answer: "TTP{guardian_user_8f4c1d7a2b6e9c03}"
 match: trim
 ~~~
