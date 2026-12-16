@@ -51,7 +51,8 @@ jobs:
           manifest = json.loads((root / f"labs/inject/flags/releases/{version}.json").read_text())
           flag = manifest["flag"]
           assert manifest["version"] == version
-          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
+          assert flag.startswith("TTP{") and flag.endswith("}") and len(flag) == 21
+          assert all(char in "abcdefghijklmnopqrstuvwxyz234567" for char in flag[4:-1])
           assert (root / "labs/inject/flags/user.txt").read_text().strip() == flag
           challenge = (root / "challenges/inject-spring-function/云端文件共享评估.md").read_text()
           blocks = [part.split(chr(10) + "~~~", 1)[0] for part in challenge.split("~~~quiz" + chr(10))[1:]]
