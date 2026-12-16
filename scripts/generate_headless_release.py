@@ -17,7 +17,6 @@ FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 CHALLENGES = {
     "integrated": (ROOT / "challenges/headless/Headless.md", ["user", "root"]),
     "web": (ROOT / "challenges/htb-headless-report-review/Report Review.md", ["user"]),
-    "privesc": (ROOT / "challenges/htb-headless-syscheck/Syscheck.md", ["user", "root"]),
 }
 
 def new_flag() -> str:
