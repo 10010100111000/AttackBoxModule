@@ -107,7 +107,7 @@
 - [x] `trick` — 已对照 HTB 公开利用路径及真实 Alpine 3.22/BIND/Nginx/PHP-FPM/MariaDB/OpenSSH/Fail2ban 实现；四道 Challenge 分别从公开入口独立起步。修正 Marketing 虚拟主机发现顺序（AXFR 只发现 Payroll，Marketing 通过 SQLi/FILE 读取 Nginx 配置发现），并修正 Root Flag 术语和 Payroll Flag 位置。Run #49717765440（审查分支）四个全新靶机实例全部通过，包含真实 DNS PTR/AXFR、SQLi、LOAD_FILE、嵌套 PHP include、SSH User 和 Fail2ban Root Flag。
 - [x] `underpass` — 已逐份复核综合题、SNMP 专项和 Mosh Root 专项：入口与真实服务一致，User/Root Flag 对应正确；Hint 指向 UDP 系统描述/管理页面关联，以及 sudo 授权的 Mosh 服务端与 UDP 终端行为。新增连续玩家 E2E #49274115857 从目标 IP 的 UDP SNMP system walk 开始，使用真实 daloRADIUS CSRF 登录，读取 `svcMosh` 真实 MD5-Password，离线字典恢复凭据，再通过真实 OpenSSH 读取 User Flag，并经 sudo Mosh UDP PTY 以 UID 0 读取 Root Flag；两枚 Flag 均与不可变 Manifest 精确匹配。原有独立 User/Root stage tests 仍各自通过，正常 daloRADIUS 管理 CRUD 与服务边界检查也通过。
 - [~] `union` — 已核对 Alpine/PHP-FPM/Nginx/MariaDB/OpenSSH/iptables 实现与 HTB 原始路径；确认真实 UNION SQLi、MariaDB FILE、资格 Token 开放 SSH、X-Forwarded-For 命令注入及 www-data NOPASSWD sudo。修正 User/Root Challenge 的前置依赖文案，明确从公开 HTTP/80 初始状态独立起步；改造攻击客户端支持 qualifier/user/root 三种停止点，并把 E2E 改为三个全新目标实例分别验收。历史 Run #46232965382 仅证明单实例连续链，不作为独立起步证据。当前等待审查分支新 CI。
-- [~] `usage` — 已核对 Laravel 10.18.0/PHP 8.1/MySQL 8.0.46/Laravel-admin 1.8.19、真实密码恢复 SQLi、头像上传、SSH、Monit 与 p7zip 16.02 路径，并对照公开 Usage Writeup。发现 Admin Avatar Upload 与 7za Listfile 原题面要求继承已认证后台/SSH 会话，与每道 Challenge 独立起步要求冲突；已改为从公开 HTTP/80 初始状态开始，补齐四道 Challenge 的渐进 Hint。现有 `attack_chain.py` 只验证一条连续链，尚未证明四道 Challenge 独立完成；已增加 blind/avatar/integrated/listfile 阶段和四个全新目标实例的 E2E workflow，等待新 CI。
+- [x] `usage` — 已核对 Laravel 10.18.0/PHP 8.1/MySQL 8.0.46/Laravel-admin 1.8.19、真实密码恢复 SQLi、头像上传、SSH、Monit 与 p7zip 16.02 路径，并对照 pencer/0xdf 等公开 Usage Writeup。修正 Admin Avatar Upload 与 7za Listfile 的前置依赖文案，四道 Challenge 均从公开 HTTP/80 初始状态独立起步；补齐四道题每枚 Flag 的 Hint。新增 blind/avatar/integrated/listfile 四阶段玩家测试和独立目标重建；Run #49718840094 全绿，四个全新目标实例分别完成真实 SQLi、头像上传、User Flag、SSH/Monit 凭据转移及 7za Root Flag。另修复 Composer 2.10 对固定 Laravel 10.18.0 的九个新增 Packagist advisory 拦截：仅加入明确版本范围的构建例外，保留 advisory blocking，并在 README 明确该历史脆弱框架仅可隔离部署；Challenge 内容校验 Run #49718635228 通过。
 - [~] `validation` — 已核对真实 Alpine/Apache/PHP-FPM/MariaDB/SSH 组件、二阶 SQL 注入（注册时参数化 INSERT，后续账户页 SELECT 拼接）、MariaDB FILE/INTO OUTFILE、PHP-FPM apache foothold 与原生 su 凭据复用路径，并对照 pencer/0xdf/fahmifj 公开 Writeup。修正 Challenge 中将 Root 写作系统管理员的措辞，补充 HTTP/80 与 SSH/22 入口，强化二阶 SQLi 和原生身份验证 Hint。当前 E2E 仅有历史单实例 Run #46192146157；已为审查分支增加 push 触发，等待当前版本重新验收。
 - [ ] `variatype` — `labs/variatype/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
 - [ ] `wondercms-xss` — `labs/wondercms-xss/Dockerfile`；检查服务监听/端口映射/虚拟主机、启动与健康检查、Flag 种子及 E2E。
@@ -141,7 +141,7 @@
 ### 10-validation
 - [~] `challenges/10-validation/Validation.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### 11-usage
-- [~] `challenges/11-usage/blind-recovery.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/11-usage/blind-recovery.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### 12-union-qualifier
 - [~] `challenges/12-union-qualifier/uhc-qualifier.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### alert
@@ -527,11 +527,11 @@
 ### union-ssh-credential-reuse
 - [~] `challenges/union-ssh-credential-reuse/ssh-credential-reuse.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### usage
-- [~] `challenges/usage/Usage.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/usage/Usage.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### usage-7za-listfile
-- [~] `challenges/usage-7za-listfile/7za-listfile.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/usage-7za-listfile/7za-listfile.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### usage-admin-avatar-upload
-- [~] `challenges/usage-admin-avatar-upload/admin-avatar-upload.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/usage-admin-avatar-upload/admin-avatar-upload.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### variatype
 - [ ] `challenges/variatype/VariaType.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### variatype-web
