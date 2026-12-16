@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_on": "2026-12-10",
+  "updated_on": "2026-12-17",
   "purpose": "TryToPwn 完整单机靶机候选与制作队列索引。机器元数据和状态用 JSON 管理；不在本文件保存攻击步骤或 Writeup 摘要。",
   "policy": {
     "source_priority": [
@@ -69,8 +69,8 @@
         "Medium": 125
       },
       "by_status": {
-        "candidate_recorded": 84,
-        "existing_lab": 46,
+        "candidate_recorded": 83,
+        "existing_lab": 47,
         "not_reviewed": 206,
         "e2e_passed_pending_merge": 4,
         "implementation_in_progress": 1
@@ -2697,13 +2697,13 @@
         "os": "Linux",
         "difficulty": "Hard",
         "release_date": "14 Sep 2024",
-        "status": "candidate_recorded",
-        "existing_lab_id": null,
+        "status": "existing_lab",
+        "existing_lab_id": "caption",
         "priority": null,
         "queue_order": null,
         "product_fit": null,
         "implementation_risk": null,
-        "selection_note": null,
+        "selection_note": "AttackBoxModule main 已存在 labs/caption 与四份原始阶段 Challenge；本审查分支将四阶段结构收敛为 Web、User、完整 Root 三道 Challenge。不要重复制作该 Lab；等待当前三阶段 E2E 验收后同步正式 Challenge 元数据。",
         "tags": [
           "python",
           "flask",
