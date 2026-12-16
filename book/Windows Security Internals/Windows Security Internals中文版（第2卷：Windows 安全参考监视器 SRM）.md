@@ -5808,7 +5808,7 @@ Status               Privileges                 GrantedAccess
 
 为了展示特权检查如何影响访问结果，我们查询调用者的链接令牌 ❻。如第 4 章所述，UAC 会为拆分令牌管理员提供关联的完整令牌。除非当前账户属于使用拆分令牌的管理员，否则此命令可能无法获得可用的链接令牌。随后，我们在链接令牌上启用 `SeTakeOwnershipPrivilege` ❼，再次请求 `WriteOwner`。在本书的访问检查模型中，该特权可满足相应的 `WRITE_OWNER` 请求，因此结果变为 `STATUS_SUCCESS`，并授予 `WriteOwner` ❽。`Privileges` 列显示该特权参与了访问检查。
 
-这里的结论需要限定范围：**授予 `WRITE_OWNER` 不等于立即改变对象所有者，也不等于获得 `WRITE_DAC` 或文件数据写入权限。** 它表示当前访问检查允许执行与更改所有者有关的操作；实际设置所有者仍需调用相应安全 API，并遵守新所有者 SID 的合法性要求。`SeTakeOwnershipPrivilege` 也不是可以忽略所有 DACL 的通用管理员权限。不同资源 API 对句柄访问和所有者更新的处理可能有所区别，应结合具体 API 的授权规则判断。
+获得 `WRITE_OWNER` 后，调用者取得了对对象所有者信息执行更改操作所需的访问权。访问检查授予该权限时，只确定调用者可以请求更改所有者；实际更新仍由相应的安全描述符 API 完成，并受新所有者 SID 的赋值规则约束。`WRITE_OWNER` 只覆盖对象所有者的更改，不包含修改 DACL 的 `WRITE_DAC` 权限，也不授予文件数据写入权限。`SeTakeOwnershipPrivilege` 的作用是在访问检查阶段满足 `WRITE_OWNER` 请求；后续操作仍按照具体资源 API 的授权规则执行。
 
 如前所述，建议在调试器中运行此脚本并单步进入 `Get-PSGrantedAccess`，以跟随访问检查过程，从而更好地理解它。我还建议尝试在安全描述符中使用不同的值组合。
 
