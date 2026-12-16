@@ -42,7 +42,7 @@
 - [x] `alert` — 已对照 0xdf、IppSec 公开利用路径与当前实现复核 Markdown 上传/分享、管理员 Chromium 审阅、loopback 消息读取及文件路径遍历。入口为 HTTP IP:8080，无需 hosts。三道 Quiz 的 `link_share`、外部访问 403 和 Web Flag 均与实现/Manifest 一致；修正“攻击沙箱”这一不存在的称呼，并润色正文叙事、Flag 目标及 Hint。当前仅修改 Challenge 文案，Docker 与玩家链实现未变，复用历史完整浏览器链 CI #46173478010，不重跑 E2E。
 - [x] `artificial` — 已对照 0xdf/HackPaper 公开路径及真实 TensorFlow 2.13.1 HDF5 Lambda、Flask/SQLite、SSH、Backrest 1.7.2、Restic 0.17.3。Web-only 两枚 Flag 分别对应 Flask 会话签名密钥前缀与 SQLite 现有用户表中的模型审核账户；综合题六枚 Flag 对应会话密钥、模型审核账户、gael、Backrest JWT 密钥、备份快照审计配置及 root。两份题面均保留 `artificial.trytopwn.test` 映射要求：Nginx 对 Host 有真实重定向，直接 IP 不是正确初始入口。回溯修正 Web Tag 为规范名称 `Insecure Deserialization`，重写两份正文叙事，明确各 Flag 的实际目标，并将“系统管理员”统一改为 `root`。本次仅修改 Challenge 文案和 Tag，Docker/利用实现未变，复用当前分支独立玩家 E2E #49268139625，不重跑 E2E。
 - [~] `base` — 已对照 PHP 7.2 `strcmp(array,string)`、Vim `.swp`、上传目录、www-data、john 凭据复用及 sudo find 路径；补齐综合题 IP:80 入口，明确 Base Web 在 www-data 阶段结束并删除多余的 `find -exec` 知识 Quiz。修正 Flag 生成器与当前 User/Root Quiz 标题不一致的问题；E2E 脚本新增 www-data 读取 Web 阶段 Flag 的精确断言。Docker 未改，本轮不重跑 E2E；正式 release Manifest 尚未生成，保留部分完成。
-- [~] `bashed` — 已对照原始 Arrexel/phpbash 文件哈希、Apache `/dev/` 目录索引、`shell_exec`、www-data→scriptmanager sudo、root cron 执行 `/scripts/*.py` 的真实实现。综合题从 HTTP IP:80 完整起步；PHPBash 专项只到 www-data/User Flag；Root Cron 专项从全新 IP:80 重走 PHPBash→www-data→scriptmanager→root cron，不依赖上一题状态。三题均只提交对应 Flag，无多余知识 Quiz；Hint 与目录发现、脚本可写权限/执行身份边界一致。README 记录完整独立玩家 E2E，但当前分支仍待 CI 复验。
+- [~] `bashed` — 已对照原始 Arrexel/phpbash、Apache `/dev/` 目录索引、www-data→scriptmanager sudo、root cron 执行 `/scripts/*.py` 的真实实现。补齐综合题和 Root 专项 IP:80 起点及独立起步说明；PHPBash 专项明确止于 www-data，不要求 SSH/Root，Flag 提示改为 Web 服务账户可读取的目标。三个 Quiz 的 Flag 映射与 0.1.0 Manifest 一致；Docker 未改，本轮不重跑 E2E。
 - [x] `bike` — IP:80 入口正确；Handlebars 4.1.1 模板源注入与公开 SSTI 利用路径一致；现有 CI 从独立 HTTP attacker 验证 root 上下文并取得精确版本 Flag，完整 E2E 有效，无需改题面。
 - [x] `boardlight` — 对照 0xdf、IppSec 公开路径与 Dolibarr 17.0.0、Apache 双 VHost、默认 admin 登录、CVE-2023-30253、配置凭据复用、SSH larissa、Enlightenment SUID/CVE-2022-37706 核对。公开站点为 default vhost，直接 IP:80 可访问；CRM VHost 是后续枚举发现的资产，三道题面均不再提前透露 CRM/VHost 存在。Root 题不再写“系统管理员”，明确使用 root；Tag 清理无效的 Virtual Host/CMS/Code Injection/RCE/Linux Privesc，新增有来源依据的 `PHP Code Injection`，Root 题仅保留 Credential Reuse/SSH/SUID。历史完整链 CI #47129777560 复用，本轮仅改文案与 Tag，不改 Docker、不重跑 E2E。
 - [!] `bountyhunter` — 三份 Challenge 已完成正文叙事、分类/Tag、Quiz 与 Hint 的本轮编辑。仅 Web 专项 XML External Entity 提供 HTTP IP:80 入口；综合题与 Skytrain Root 作为非 Web Challenge 不提供 HTTP 入口，服务发现由学员自行完成。真实实现为 PHP SimpleXML `LIBXML_NOENT` XXE，取得 development 后 SSH，再经 sudo Python `eval` 票据验证器提权。当前仍阻断上线：main 无固定 release Manifest，User/Root 答案仍为 `*_default` 占位符；不得将文案审查完成误记为可发布。历史完整链仅作为路径参考，本轮未改 Docker、不重跑 E2E。
@@ -1092,3 +1092,17 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - E2E 改进：`labs/base/exploit.py` 现在会在 SSH 之前，通过 www-data 上传的 PHP 执行上下文读取 `/home/john/user.txt`，并与当前实例的 User Flag 精确比较，直接覆盖 Base Web 的停止点。随后才继续 SSH john 和 sudo find Root 路径。
 - 验收限制：Docker 未改，本轮未运行 E2E。当前 `base-e2e.yml` 仅在 PR 触发；没有创建 PR，也没有改 main。正式版本 Manifest 尚不存在，尚未触发 `base-release.yml`，因此暂不标记可发布。
 - 判定：题面、Quiz、入口、Web/User/Root 阶段边界和 Flag 同步逻辑已修订；等待正式 release 与后续允许的完整验收。
+
+
+## Bashed Challenge 文案复核（2026-12-16）
+
+- Lab / Challenge：bashed；综合 Bashed、PHPBash Web Shell、Root Cron。
+- 公开依据：0xdf https://0xdf.gitlab.io/2018/04/29/htb-bashed.html；Ilias1988 https://ilias1988.me/writeups/hackthebox/machines/bashed/；Onurcan Genc https://onurcangenc.com.tr/blog/htb-bashed-writeup-from-phpbash-webshell-to-root-via-cron-job-abuse。
+- 真实路径：HTTP IP:80 → 公开开发文章提示 → /dev/ 目录索引 → 原版 Arrexel/phpbash → www-data → sudo scriptmanager → 检查 /scripts/test.py 与 root 所有的 test.txt → root cron 执行 /scripts/*.py → Root Flag。
+- 本地实现证据：labs/bashed/Dockerfile 校验原版 phpbash 文件哈希；site/index.html 与 site/single.html 提供开发文章线索；config/dev-directory.conf 开放 /dev/ 目录索引；config/root-scripts 真实执行 /scripts/*.py；entrypoint.sh 启动 cron 与 Apache；tests/attack_path.py 通过 HTTP phpbash、sudo 和真实 cron 完成玩家路径。
+- 入口修正：综合题和 Root Cron 专项此前没有明确初始 HTTP 入口；现统一补充 http://<靶机IP>:80/。Root 专项明确从全新实例重新发现 phpbash，不依赖 Web Challenge 的会话或完成状态。
+- 阶段修正：PHPBash Web 专项明确在 www-data 执行能力和对应 Flag 处结束，不要求 SSH 或 Root；提交提示改为 Web 服务账户能够读取的 Flag，避免把 Web-only 题描述成需要 Linux 用户登录。
+- Hint：综合题 User Hint 指向公开开发资料和浏览器命令工具；Root Hint 指向 sudo、scriptmanager 和维护目录的文件所有权/时间线；Root 专项明确从公开入口重走前置路径，但不提供脚本 payload。
+- Flag 映射：0.1.0 Manifest 存在；综合题按 User/Root 顺序，PHPBash 专项复用 User Flag，Root Cron 专项复用 Root Flag，均与 Manifest 和 baked seeds 一致。
+- E2E：tests/attack_path.py 在 SSH 之前以 www-data 读取 /home/arrexel/user.txt，随后才进入 scriptmanager 和 root cron 路径；本轮未运行 E2E，因为 Docker 未变更。工作流可在后续 Docker 变更或明确验收时执行。
+- 判定：正文 / Quiz / Hint / 入口 / 阶段边界完成修订；保留部分完成状态，等待后续完整 E2E 验收。
