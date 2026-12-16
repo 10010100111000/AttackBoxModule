@@ -26,7 +26,7 @@ permissions:
 jobs:
   player-path:
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
 
@@ -39,50 +39,56 @@ jobs:
       - name: Build the real HackNet target image
         run: docker build --pull --progress=plain -t ttp-hacknet:player-path labs/hacknet
 
-      - name: Create an isolated private Docker network and start the target
-        run: |
-          set -euo pipefail
-          docker network create hacknet-player-path
-          docker run -d --name hacknet-player-target \
-            --network hacknet-player-path \
-            --network-alias hacknet-target \
-            --memory 1024m --cpus 2 --pids-limit 256 \
-            ttp-hacknet:player-path
-          ready=0
-          for i in $(seq 1 120); do
-            state="$(docker inspect -f '{{.State.Status}}' hacknet-player-target)"
-            health="$(docker inspect -f '{{.State.Health.Status}}' hacknet-player-target)"
-            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
-              docker logs hacknet-player-target
-              exit 1
-            fi
-            if [ "$health" = healthy ]; then ready=1; break; fi
-            sleep 2
-          done
-          test "$ready" = 1
+      - name: Create the isolated private Docker network
+        run: docker network create hacknet-player-path
 
-      - name: Run a separate Kali AttackBox against the target over the private bridge
+      - name: Run Web, User and Root Challenges against separate fresh targets
         run: |
           set -euo pipefail
-          docker run --rm --name hacknet-player-attacker \
-            --network hacknet-player-path \
-            --memory 3g --cpus 2 --pids-limit 1024 \
-            -v "$GITHUB_WORKSPACE/labs/hacknet/tests/player_path.py:/opt/player_path.py:ro" \
-            -v "$GITHUB_WORKSPACE/labs/hacknet/tests/run_player_path.py:/opt/run_player_path.py:ro" \
-            kalilinux/kali-rolling bash -lc '
-              set -euo pipefail
-              export DEBIAN_FRONTEND=noninteractive
-              apt-get update
-              apt-get install -y --no-install-recommends \
-                python3 python3-requests python3-paramiko \
-                gnupg john hashcat wordlists pocl-opencl-icd ca-certificates
-              export PATH="$PATH:/usr/sbin:/usr/share/john"
-              command -v gpg
-              command -v gpg2john
-              command -v hashcat
-              test -s /usr/share/wordlists/rockyou.txt.gz
-              python3 /opt/run_player_path.py
-            '
+          for stage in web user root; do
+            echo "=== Fresh HackNet target for $stage Challenge ==="
+            docker rm -f hacknet-player-target >/dev/null 2>&1 || true
+            docker run -d --name hacknet-player-target \
+              --network hacknet-player-path \
+              --network-alias hacknet-target \
+              --memory 1024m --cpus 2 --pids-limit 256 \
+              ttp-hacknet:player-path
+            ready=0
+            for i in $(seq 1 120); do
+              state="$(docker inspect -f '{{.State.Status}}' hacknet-player-target)"
+              health="$(docker inspect -f '{{.State.Health.Status}}' hacknet-player-target)"
+              if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+                docker logs hacknet-player-target
+                exit 1
+              fi
+              if [ "$health" = healthy ]; then ready=1; break; fi
+              sleep 2
+            done
+            test "$ready" = 1
+
+            docker run --rm --name "hacknet-player-attacker-$stage" \
+              --network hacknet-player-path \
+              --memory 3g --cpus 2 --pids-limit 1024 \
+              -e HACKNET_STOP_AFTER="$stage" \
+              -v "$GITHUB_WORKSPACE/labs/hacknet/tests/player_path.py:/opt/player_path.py:ro" \
+              -v "$GITHUB_WORKSPACE/labs/hacknet/tests/run_player_path.py:/opt/run_player_path.py:ro" \
+              kalilinux/kali-rolling bash -lc '
+                set -euo pipefail
+                export DEBIAN_FRONTEND=noninteractive
+                apt-get update
+                apt-get install -y --no-install-recommends \
+                  python3 python3-requests python3-paramiko \
+                  gnupg john wordlists ca-certificates
+                export PATH="$PATH:/usr/sbin:/usr/share/john"
+                command -v gpg
+                command -v gpg2john
+                command -v john
+                test -s /usr/share/wordlists/rockyou.txt.gz
+                python3 /opt/run_player_path.py
+              '
+            docker rm -f hacknet-player-target >/dev/null
+          done
+
 
       - name: Inspect target logs if player-path acceptance fails
         if: failure()
@@ -94,5 +100,5 @@ jobs:
       - name: Destroy the temporary target and private network
         if: always()
         run: |
-          docker rm -f hacknet-player-attacker hacknet-player-target >/dev/null 2>&1 || true
+          docker rm -f hacknet-player-attacker-web hacknet-player-attacker-user hacknet-player-attacker-root hacknet-player-target >/dev/null 2>&1 || true
           docker network rm hacknet-player-path >/dev/null 2>&1 || true
