@@ -1,38 +1,38 @@
 ---
-summary: 从普通网站开始调查开发团队留下的工具与系统维护流程。
+category: Linux Privilege Escalation
+tags:
+  - Web Shell
+  - Sudo
+  - Cron
+summary: 开发团队准备移交一台旧服务器。检查公开站点与主机维护机制，确认普通服务账户是否能够影响系统权限。
 level: easy
 lab: bashed
 ---
 
-# 场景
+一台用于展示开发项目的服务器即将移交给新的运维团队。交接清单上有一项尚未完成：确认旧的开发资源和日常维护机制不会给主机带来额外风险。
 
-一台服务器提供简单的网站，页面提到开发团队仍在维护内部工具。网站本身没有明显的管理入口，但主机可能暴露了未被公开链接的开发资源。
+你受邀协助完成这次检查。请从公开网站开始，评估目标主机的安全状况，并分别取得 User 和 root 阶段的 Flag。
 
-你受委托检查这台主机。请从公开网站与正常页面开始，调查 Web 服务能够访问的功能，以及这些功能背后的系统权限。
-
-# 任务
-
-**访问入口：** `http://<靶机IP>:80/`。
-
-1. 找到开发环境中暴露的交互工具，取得 Web 服务账户的执行权限并提交 User Flag。
-2. 调查该账户可用的系统权限与后台维护任务，取得 root 权限并提交 Root Flag。
+**访问入口：** `http://<靶机IP>:80/`
 
 ~~~quiz
-title: 获取用户权限 (User Flag)
+title: 获取 User Flag
 kind: flag
 prompt: |
-  从公开网站开始侦察，发现开发团队留下的工具并取得 Web 服务账户的执行权限，提交 User Flag。
+  完成对公开站点的检查，取得 Web 服务账户对应的 User Flag，并提交完整值。
 answer: "TTP{wwbukzq7xisxgmmf}"
 match: trim
-hint: 检查未被首页直接链接的开发资源，以及它们提供的交互能力。
+hint: |
+  留意开发团队留下的公开资料，以及网站中是否还保留着不属于正式业务的功能。
 ~~~
 
 ~~~quiz
-title: 系统特权提升 (Root Flag)
+title: 获取 Root Flag
 kind: flag
 prompt: |
-  从 Web 服务账户继续调查系统账户、脚本目录和后台任务，取得 root 权限并提交 Root Flag。
+  完成主机权限边界检查，取得 root 权限并提交完整 Root Flag。
 answer: "TTP{paki4ivaoqs5rej6}"
 match: trim
-hint: 留意由高权限账户定期执行的脚本，以及低权限账户能否修改这些脚本。
+hint: |
+  检查主机维护机制的执行身份，以及低权限账户能够影响的内容。
 ~~~
