@@ -1,4 +1,4 @@
-name: Union three Challenges single-instance full-chain E2E
+name: Union three Challenge fresh-target player E2E
 
 on:
   pull_request:
@@ -34,7 +34,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  union-single-instance-e2e:
+  union-independent-e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
