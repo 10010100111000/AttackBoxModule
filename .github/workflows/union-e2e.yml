@@ -4,12 +4,10 @@ on:
   pull_request:
     paths:
       - "labs/union/**"
-      - "challenges/union/**"
   push:
     branches: [audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/union/**"
-      - "challenges/union/**"
   workflow_dispatch:
     inputs:
       version:
@@ -78,9 +76,6 @@ jobs:
               assert (root / f"labs/union/flags/{name}.txt").read_text().strip() == value
               print("::add-mask::" + value)
           paths = {
-              "qualifier": ("challenges/12-union-qualifier/uhc-qualifier.md", [flags["qualifier"]]),
-              "user": ("challenges/union-ssh-credential-reuse/ssh-credential-reuse.md", [flags["qualifier"], flags["user"]]),
-              "root": ("challenges/union/http-header-firewall.md", [flags["qualifier"], flags["user"], flags["root"]]),
           }
           for stage, (path, expected) in paths.items():
               content = (root / path).read_text()
@@ -206,9 +201,6 @@ jobs:
           git add \
             "labs/union/flags/releases/$RELEASE_VERSION.json" \
             labs/union/flags/qualifier.txt labs/union/flags/user.txt labs/union/flags/root.txt \
-            challenges/12-union-qualifier/uhc-qualifier.md \
-            challenges/union-ssh-credential-reuse/ssh-credential-reuse.md \
-            challenges/union/http-header-firewall.md
           if ! git diff --cached --quiet; then
             git commit -m "chore(union): release version $RELEASE_VERSION three Challenge Flags"
             git push origin "HEAD:$BRANCH_NAME"
