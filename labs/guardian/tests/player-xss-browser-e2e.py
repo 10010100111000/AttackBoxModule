@@ -19,7 +19,7 @@ import requests
 from openpyxl import Workbook
 
 DOMAIN = "trytopwn.test"
-LANDING = "http://guardian." + DOMAIN
+LANDING = "http://guardian"
 PORTAL = ""
 GITEA = ""
 LANDING_REPO = "guardian." + DOMAIN
