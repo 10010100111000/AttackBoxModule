@@ -5645,7 +5645,9 @@ PS> Format-NtSecurityDescriptor $sd -Type File -SecurityInformation Dacl
 
 接下来查看 Secure Rule 的有效安全描述符。其 DACL 包含一条 `AllowedCallback` ACE：当条件表达式成立时，向 *Everyone* 授予完全访问权限。该条件要求用户声明 `clearance` 为 `TS/ST3`，并且设备声明 `location` 为 `Secure`。
 
-我们将逐步实现中央访问策略访问检查的基本实现，以更好地理解该策略的用途。将代码清单 7-31 的代码放入代码清单 7-2 的 DACL 检查成功分支中，必须在最终返回 `STATUS_SUCCESS` 之前执行，不能追加在函数末尾的成功/失败返回语句之后。这是一段用于说明核心判定思路的简化实现。它展示规则适用性、有效策略 DACL 和多个适用规则的访问掩码交集，但尚未实现以下原生处理：Exception Expression、Recovery CAP、Staging Policy 审计、`MAXIMUM_ALLOWED` 和对象类型结果列表。此外，Microsoft 的 MS-DTYP 访问检查算法会针对每条适用 CAPR，再次调用完整的 `EvaluateTokenAgainstDescriptor`，并以替换了 DACL 的安全描述符执行检查；该过程会一并处理特权、所有者隐含权限和 DACL。代码清单 7-31 在此处只调用 `Get-DiscretionaryAccess`，因此 CAPR 检查仅覆盖 DACL 判定，不会重新执行特权与所有者检查。阅读示例时，应将它理解为 CAP 规则 DACL 交集的教学模型，而不是完整的 Windows CAP 访问检查实现。
+下面通过代码清单 7-31 展示 CAP 规则如何参与访问检查。将这段代码放在代码清单 7-2 的本地 DACL 检查成功分支中，并置于最终成功返回之前。示例用于说明 CAP ID 查询、规则适用性判断，以及多个适用规则的授权结果如何共同限制最终访问。
+
+这是一个教学实现，尚未覆盖 Exception Expression、Recovery CAP、Staging Policy 审计、`MAXIMUM_ALLOWED` 和对象类型结果列表。原生 MS-DTYP 算法会针对每条适用 CAPR，使用替换了 DACL 的安全描述符重新执行 `EvaluateTokenAgainstDescriptor`，其中包含特权处理、所有者隐含权限和 DACL 检查。代码清单 7-31 仅调用 `Get-DiscretionaryAccess`，所以它只演示 CAPR DACL 的授权交集。
 
 ```
 ❶ if (!(Test-NtAccessMask $Context.RemainingAccess -Empty)) {
@@ -5697,17 +5699,17 @@ foreach($rule in $policy.Rules) {
 
 *代码清单 7-31：中央访问策略检查*
 
-代码清单 7-31 必须接在本地 DACL 检查之后、最终成功返回之前。首先检查 `RemainingAccess` 是否为空；如果仍有请求位未被本地 DACL 满足，就返回 `STATUS_ACCESS_DENIED` ❶。原稿中的 `$success` 并未在代码清单 7-2 中定义，因此这里改为直接检查上下文中的剩余访问掩码。随后从 SACL 中查询 `ScopedPolicyId` ACE ❷。如果资源没有关联中央访问策略，则本阶段不增加额外限制，可以返回本地 DACL 检查结果。
+首先确认本地 DACL 已满足全部请求权限。若 `RemainingAccess` 仍包含未授予的访问位，则本次访问已经失败，直接返回 `STATUS_ACCESS_DENIED` ❶。随后从安全描述符的 SACL 中读取 `ScopedPolicyId` ACE ❷。该 ACE 保存资源关联的 CAP ID；若安全描述符没有此 ACE，表示资源未通过该标识关联中央访问策略，本阶段保留本地访问检查结果。
 
-接下来，根据 `ScopedPolicyId` 查询策略❸。这里需要注意一个重要区别：微软的原生访问检查算法会区分两种情况：如果机器没有配置中央访问策略，则不执行 CAP 检查；如果机器已配置 CAP，但 SACL 中的 SID 找不到匹配规则，则使用本机的 Recovery Central Access Policy，而不是直接放行。本书的 `Get-CentralAccessPolicy -CapId` 示例只会返回匹配的策略，无法单凭 `$null` 区分这两种情况，也没有实现 Recovery CAP。因此，这个教学实现选择失败关闭（fail closed），返回拒绝；这是一项保守的教学简化，不是原生 Windows 的最终授权结果。
+接下来，使用 CAP ID 查询本机已部署的中央访问策略❸。原生访问检查会区分两种情况：系统没有配置 CAP 时，不执行中央策略检查；系统已配置 CAP，但资源指定的 CAP ID 无法匹配时，则使用 Recovery Central Access Policy 进行检查。本例的 `Get-CentralAccessPolicy -CapId` 只返回匹配的策略，无法区分“未配置 CAP”和“CAP ID 未匹配”，也未实现 Recovery CAP。因此，示例在查询不到策略时采用失败关闭处理并返回拒绝。这是教学实现的保守处理方式。
 
-在中央访问策略检查中，我们首先将有效访问设置为原始的 DesiredAccess ❹。我们将使用有效访问来确定在处理所有策略规则后可以授予多少 DesiredAccess。接下来，我们检查每个规则的 AppliesTo 条件表达式。如果没有值，则该规则适用于所有资源和令牌。如果有条件表达式，我们必须使用 Test-NtAceCondition 检查它，并传递安全描述符中的任何资源属性 ❺。如果测试未通过，检查应跳到下一个规则。
+将 `$effective_access` 初始化为原始请求掩码 `DesiredAccess`❹。随后逐条检查策略中的规则。`AppliesTo` 为空时，规则不附加资源适用性条件；存在表达式时，则调用 `Test-NtAceCondition`，并传入资源安全描述符中的 Resource Attribute 信息进行求值❺。表达式不成立，当前规则不适用于该资源，循环继续检查下一条规则。
 
-我们使用原始安全描述符中的所有者、组和 SACL 构建新的安全描述符，但使用规则安全描述符中的 DACL ❻。这里必须将 `$new_sd` 作为 `Set-NtSecurityDescriptorDacl` 的第一个参数，再将规则中的 ACE 列表作为第二个参数；该命令会直接修改传入的安全描述符。原代码若只传入 `$rule.Sd.Dacl`，缺少待修改的安全描述符参数，无法完成这里描述的操作。如果规则适用，我们再次对 DesiredAccess 进行自由访问检查 ❼。在此检查之后，我们从 effective_access 变量中移除未授予的任何位 ❽。
+对于适用的规则，复制资源安全描述符，并将规则安全描述符中的 DACL 替换到副本中❻。这样可以保留资源的所有者、组及 SACL 等信息，同时使用 CAPR 的 DACL 执行授权检查。`Set-NtSecurityDescriptorDacl` 的第一个参数是待修改的安全描述符，第二个参数是要设置的 DACL。随后，对该规则执行 DACL 访问检查❼，并将本轮未能授予的访问位从 `$effective_access` 中移除❽。每条适用规则都会进一步缩小有效访问掩码，前一条规则未授予的权限不会由后续规则重新加入。
 
-一旦我们检查了所有适用的规则，我们测试有效访问是否为空。如果为空，则中央访问策略未授予令牌任何访问权限，因此我们返回 STATUS_ACCESS_DENIED ❾。否则，我们返回成功，但仅返回剩余的有效访问，该访问授予的权限少于第一次访问检查的结果 ❿。
+处理完所有规则后，检查 `$effective_access` 是否为空❾。若为空，表示本地 DACL 虽然满足请求，但所有适用 CAPR 的交集没有留下任何可授予的访问位，因此返回 `STATUS_ACCESS_DENIED`。若掩码仍包含访问位，则返回 `STATUS_SUCCESS`，并将交集结果作为最终授予的访问权限❿。
 
-虽然大多数中央访问策略设计用于检查文件，但我们可以修改任何资源类型以执行策略。要为其他资源启用它，我们需要做两件事：设置一个带有要启用策略的 SID 的作用域策略 ID ACE，并添加任何资源属性 ACE 以匹配 AppliesTo 条件（如果有）。我们在 代码清单 7-32 中执行这些任务。
+中央访问策略通常用于文件服务器上的资源。下面的示例展示如何在安全描述符中构造资源属性 ACE 和作用域策略 ID ACE，以演示 CAP 所需的 SACL 信息。实际能否在其他对象类型上强制执行 CAP，取决于对应资源管理器是否支持动态访问控制及相关策略处理；不能仅凭安全描述符中存在这两类 ACE，就推断任意对象类型都会执行 CAP。代码清单 7-32 使用注册表键展示安全描述符的构造和设置过程。
 
 ```
 PS> $sd = New-NtSecurityDescriptor
@@ -5744,13 +5746,13 @@ Control: SaclPresent
 
 *代码清单 7-32：为注册表项启用 Secure Room Policy*
 
-首先，我们需要添加一个资源属性ACE，以满足安全规则的AppliesTo条件。我们创建一个名为EnableSecure的安全属性对象，其值为单个Int64类型的1 ❶。我们将此安全属性添加到安全描述符SACL中类型为ResourceAttribute的ACE中 ❷。然后，我们需要设置中央访问策略的SID，这可以从Get-CentralAccessPolicy命令的输出中获取，并将其放入ScopedPolicyId ACE中 ❸。我们可以格式化安全描述符以检查ACE是否正确。
+首先，创建名为 `EnableSecure` 的资源安全属性，并将其值设为 Int64 类型的 `1`❶。随后将该属性写入安全描述符 SACL 中的 `SYSTEM_RESOURCE_ATTRIBUTE_ACE`❷，使规则的 `AppliesTo` 表达式能够读取该资源属性。接着，从 `Get-CentralAccessPolicy` 的输出中取得 CAP ID，并将其写入 `SYSTEM_SCOPED_POLICY_ID_ACE`❸。最后格式化安全描述符，检查资源属性和作用域策略 ID 是否正确。
 
-接下来，我们将这两个ACE设置到资源上。在本例中，我们选择的资源是一个注册表键 ❺。请注意，您必须事先创建此注册表键，操作才能成功。SecurityInformation参数必须设置为Scope和Attribute。正如我们在第5章中观察到的，要设置ScopedPolicyId ACE，我们需要AccessSystemSecurity访问权限，这意味着我们需要先启用SeSecurityPrivilege特权 ❹。
+接下来，将资源属性和作用域策略 ID 写入目标资源❺。本例使用注册表键，因此必须先创建 `MACHINE\SOFTWARE\PROTECTED`。`SecurityInformation` 参数指定 `Scope` 和 `Attribute`，分别对应作用域策略 ID 与资源属性信息。设置 SACL 中这些信息需要 `ACCESS_SYSTEM_SECURITY` 访问权，因此先启用 `SeSecurityPrivilege`❹。
 
-如果您访问该注册表键，应该会发现策略已被强制执行。请注意，由于中央访问策略是为文件系统配置的，安全描述符中的访问掩码可能无法与其他资源（如注册表键）正确配合使用。如果您确实希望支持此行为，可以手动在Active Directory中配置属性。
+此示例重点展示如何构造并设置资源属性及作用域策略 ID。CAP 的典型强制执行场景是受支持的文件服务器资源；注册表键示例不能单独证明注册表资源管理器会像文件系统一样执行 CAP。若要验证某类资源上的实际强制执行行为，必须结合对应资源管理器的动态访问控制支持和真实 Windows 环境进行测试。
 
-最后要提到的一点是，中央访问策略规则支持指定暂存安全描述符以及正常的安全描述符。我们可以使用此暂存安全描述符在广泛部署之前测试即将进行的安全更改。暂存安全描述符的检查方式与正常安全描述符相同，但检查结果仅用于与实际授予的访问权限进行比较，如果两个访问掩码不同，则会生成审计日志。
+最后，CAPR 可以同时配置有效安全描述符和暂存安全描述符。暂存描述符用于在正式实施规则前评估候选授权变更。启用 Central Access Policy Staging 高级审核后，系统会额外执行暂存 DACL 的访问检查，并将结果与有效策略的结果比较；两者存在差异时记录审计事件。该过程用于评估策略影响，不改变当前访问请求的实际授权结果。
 
 ### 实际示例
 
