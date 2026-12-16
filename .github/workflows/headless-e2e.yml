@@ -92,7 +92,7 @@ jobs:
               "challenges/htb-headless-syscheck/Syscheck.md": {
                   "category": "Linux Privilege Escalation",
                   "questions": ["sudo -l", "/usr/bin/syscheck", "./initdb.sh"],
-                  "flags": [flags["root"]],
+                  "flags": [flags["user"], flags["root"]],
               },
           }
           for filename, specification in expected.items():
@@ -114,8 +114,15 @@ jobs:
                       flag_answers.append(answer[0])
               assert question_answers == specification["questions"], filename
               assert flag_answers == specification["flags"], filename
-              assert "从靶机初始状态开始" in challenge, filename
+              assert "从靶机初始状态开始" not in challenge, filename
+              assert "系统管理员" not in challenge and "管理员的 Flag" not in challenge, filename
               assert "接续 Headless" not in challenge and "可以复用 Report Review" not in challenge, filename
+              if filename == "challenges/htb-headless-report-review/Report Review.md":
+                  assert "http://<靶机 IP>:5000/" in challenge
+                  assert "/etc/hosts" not in challenge and "hosts" not in challenge.lower()
+              else:
+                  assert "http://" not in challenge and "公开入口" not in challenge
+                  assert "hosts" not in challenge.lower()
           print("PASS: all three Challenges are independent and their guided Questions/Flags match the release")
           print("PASS: Manifest = two baked seeds = three Challenge mappings")
           PY
