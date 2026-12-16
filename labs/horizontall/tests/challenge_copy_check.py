@@ -148,7 +148,7 @@ def main() -> None:
                         hint_value = next((line.strip() for line in block_lines[hint_index + 1:] if line.startswith("  ") and line.strip()), "")
                 if not hint_value:
                     raise SystemExit(f"{path}: Flag quiz {index} needs a non-empty Hint")
-            if not re.search(r"(?m)^match:\\s*trim\\s*$", block):
+            if not any(line.strip() == "match: trim" for line in block.splitlines()):
                 raise SystemExit(f"{path}: quiz {index} must use match: trim")
             if expected_item[0] == "flag":
                 answers.append(actual[3])
