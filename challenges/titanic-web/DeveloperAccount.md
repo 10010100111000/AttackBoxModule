@@ -2,6 +2,8 @@
 category: Linux Fundamentals
 tags:
   - Path Traversal
+  - Gitea
+  - SQLite
   - Password Cracking
   - Credential Reuse
   - SSH
