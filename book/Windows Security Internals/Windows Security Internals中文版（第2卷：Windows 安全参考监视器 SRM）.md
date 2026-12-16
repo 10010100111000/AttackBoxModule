@@ -4892,7 +4892,8 @@ function Get-DiscretionaryAccess {
                 }
             }
             "Denied" {
-              ❻ if (Test-NtTokenGroup -Token $token $sid -DenyOnly) {
+              ❻ if (Test-NtTokenGroup -Token $token -Sid $sid
+-DenyOnly -Restricted:$Restricted) {
                     if (Test-NtAccessMask $access $ace.Mask) {
                         $continue_check = $false
                     }
@@ -4958,7 +4959,7 @@ function Get-AceSid {
 
 对于允许 ACE，算法检查其 SID 是否与令牌中能够用于允许检查的安全身份匹配。如果匹配，就从 `RemainingAccess` 中清除已由该 ACE 满足的权限位❺。这表示该 ACE 满足了相应的请求权限，而不是修改对象本身的 DACL。
 
-对于拒绝 ACE，除了普通启用身份，还要考虑标记为仅拒绝（Deny Only）的 SID，因此示例使用 `DenyOnly` 参数❻。若匹配的拒绝 ACE 覆盖仍未满足的请求权限，检查可以立即失败。已经由先前处理的允许 ACE 满足的权限位，不再出现在当前剩余掩码中。
+对于拒绝 ACE，系统会检查令牌中可参与拒绝匹配的身份，包括启用 SID 和标记为仅拒绝（Deny Only）的 SID，因此示例使用 `DenyOnly` 参数❻。进入受限 SID 检查轮次时，`Restricted` 参数会将匹配范围切换到 Restricting SID 列表；此时同样要考虑其中标记为 Deny Only 的 SID。若匹配的拒绝 ACE 覆盖仍未满足的请求权限，检查即告失败。已经由本轮先前处理的允许 ACE 满足的权限位，不再出现在当前剩余掩码中。
 
 接下来是允许复合（AllowedCompound）ACE。此类 ACE 分别保存客户端 SID（`Sid`）和服务器 SID（`ServerSid`）。算法通过 `Get-AceSid` 分别处理这两个 SID：若 SID 为 *OWNER RIGHTS*，则替换为安全描述符的所有者 SID；随后使用同一个有效令牌检查客户端和服务器两个身份❼。只有两个 SID 都与令牌中的适用身份匹配，ACE 才能授予相应访问权限。
 
