@@ -52,7 +52,7 @@ payload=/tmp/race-root-check
 writer_pid=
 cleanup() {
     if [ -n "$writer_pid" ]; then kill "$writer_pid" 2>/dev/null || true; fi
-    rm -f "$target" "$fifo" "$ready" "$go" "$payload"
+    rm -f "$target" "$fifo" "$ready" "$go"
 }
 trap cleanup EXIT
 rm -f "$target" "$fifo" "$ready" "$go" "$payload"
