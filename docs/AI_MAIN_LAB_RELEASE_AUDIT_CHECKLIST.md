@@ -332,11 +332,11 @@
 ### headless
 - [ ] `challenges/headless/Headless.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### health-root
-- [ ] `challenges/health-root/Root Access.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/health-root/Root Access.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 — 已复核直接 IP:80 初始入口与完整 Web→SSH→Root 链；无需 hosts，历史 Root 链证据可复用。
 ### health-user
-- [ ] `challenges/health-user/SSH Access.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/health-user/SSH Access.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 — 已复核直接 IP:80 初始入口与 SSH/22 后续入口；无需 hosts，历史独立 User 链证据可复用。
 ### health-web
-- [ ] `challenges/health-web/HTTP Monitoring.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/health-web/HTTP Monitoring.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 — 已复核 Apache 单一 vhost 与历史完整玩家 E2E 直接使用 127.0.0.1，无需 hosts；题面已改为 IP:80。
 ### horizontall-stage-one
 - [x] `challenges/horizontall-stage-one/Horizontall.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### horizontall-stage-two
