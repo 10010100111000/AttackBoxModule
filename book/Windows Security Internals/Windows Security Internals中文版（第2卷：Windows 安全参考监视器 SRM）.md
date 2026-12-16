@@ -4883,7 +4883,7 @@ function Get-DiscretionaryAccess {
       ❸ if ($ace.IsInheritOnly) {
             continue
         }
-      ❹ $sid = Get-AceSid $ace -Owner $owner
+      ❹ $sid = Get-AceSid $ace -Owner $owner -Principal $Context.Principal
         $continue_check = $true
         switch($ace.Type) {
             "Allowed" {
@@ -4900,7 +4900,7 @@ function Get-DiscretionaryAccess {
                 }
             }
             "AllowedCompound" {
-                $server_sid = Get-AceSid $ace -Owner $owner -Server
+                $server_sid = Get-AceSid $ace -Owner $owner -Principal $Context.Principal -Server
               ❼ if ((Test-NtTokenGroup -Token $token $sid)
 -and (Test-NtTokenGroup -Token $token -Sid $server_sid)) {
                     $access = Revoke-NtAccessMask $access $ace.Mask
@@ -4930,7 +4930,7 @@ function Get-DiscretionaryAccess {
 
 对于存在且非 NULL 的 DACL，系统按照 ACE 在列表中的实际顺序逐项检查❷。带有 `INHERIT_ONLY_ACE` 标志的 ACE 只用于继承到子对象，不参与当前对象的访问判定，因此跳过该条目❸。
 
-随后取得 ACE 中用于身份匹配的 SID❹。对于 *OWNER RIGHTS*（S-1-3-4），本书的辅助函数将其映射为安全描述符的 Owner SID，以便使用令牌中的所有者身份判断该 ACE 是否适用。代码清单 7-18 展示了这一转换。
+随后取得 ACE 中用于身份匹配的 SID❹。`Get-AceSid` 会处理两类需要替换的特殊 SID：将 *OWNER RIGHTS*（S-1-3-4）映射为安全描述符的 Owner SID；当访问检查接口提供 `Principal` 时，将 *SELF*（S-1-5-10）替换为该主体 SID。这样，普通 ACE、对象 ACE 以及复合 ACE 都能使用相同的主体解析规则。代码清单 7-18 展示基础替换逻辑，代码清单 7-25 再扩展对 Principal 的支持。
 
 ~~~
 function Get-AceSid {
