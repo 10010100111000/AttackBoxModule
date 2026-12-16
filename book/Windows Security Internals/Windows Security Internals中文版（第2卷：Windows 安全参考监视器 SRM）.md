@@ -5028,7 +5028,7 @@ if ($token.Restricted -and
 ```
 
 
-*代码清单 7-19：针对受限令牌修改的Get-TokenOwner访问检查*
+*代码清单 7-19：针对受限令牌调整的 Resolve-TokenOwnerAccess 检查*
 
 示例首先执行原有的所有者身份检查❶。如果令牌不满足所有者匹配条件，就不会根据所有者身份授予 `ReadControl` 或 `WriteDac`。随后对受限令牌执行额外检查❷：在本例的实现中，所有者 SID 还必须满足限制 SID 列表的匹配条件，才能获得相应的隐含权限。
 
