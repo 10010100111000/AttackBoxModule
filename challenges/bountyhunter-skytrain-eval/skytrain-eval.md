@@ -33,7 +33,7 @@ hint: |
 title: 获取 Root Flag
 kind: flag
 prompt: |
-  独立完成公开入口到 development 用户的前置路径，再利用票据验证程序的权限问题取得容器 root，并提交完整 Root Flag。
+  取得目标主机 root 权限后，提交完整 Root Flag。
 answer: "TTP{bountyhunter_root_default}"
 match: trim
 hint: |
