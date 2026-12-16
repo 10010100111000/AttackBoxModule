@@ -3660,6 +3660,32 @@
           "independent_challenge_writeups_scope_and_answer_consistency"
         ]
       }
+    },
+    {
+      "id": "format",
+      "path": "labs/format",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "file_read",
+      "secondary_categories": [
+        "information_disclosure",
+        "command_injection",
+        "service_pivot",
+        "http_protocol"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [],
+      "lab_ci_status": "partial",
+      "note": "HTB Format selected for full single-target reconstruction. Preparation only: dedicated branch lab/htb-format and provisional source/research README created. Intended path from public evidence: PHP microblog file read/write -> Nginx proxy_pass to Redis Unix socket -> real Redis Pro entitlement and upload provisioning -> PHP execution -> Redis credential reuse / SSH cooper -> sudo Python format-string secret disclosure / root. Original cooper/microblog source, exact component versions and license remain unverified; no implementation or E2E is claimed yet. Exclude the two unintended Beyond Root race/location bypasses.",
+      "variant_profile": {
+        "technology": "Debian 11-era host inferred; Nginx 1.18.0 observed; PHP/PHP-FPM, Redis, Gitea and Python exact versions not yet verified",
+        "initial_discovery": "Public multi-tenant microblog service with user registration, subdomain blogs, content editor and a public Gitea source repository",
+        "key_constraint_or_mechanism": "User-controlled content identifier affects file write and later file_get_contents rendering; Nginx proxy_pass handling reaches a local Redis Unix socket; Redis Pro entitlement controls upload provisioning; Python license utility formats user-controlled profile fields",
+        "attack_path": "microblog source discovery -> PHP file read/write -> Nginx/Redis Pro entitlement -> real Pro upload PHP execution -> Redis credential reuse -> SSH cooper -> sudo Python format-string disclosure -> root",
+        "incremental_learning_value": "One connected original HTB machine combines source-code review, PHP path handling, Nginx proxy/Unix-socket behavior, Redis data semantics, upload execution, credential reuse and Python format-string privilege escalation.",
+        "confidence": "Three public walkthroughs reviewed; original application source and exact dependency versions are not yet recovered."
+      },
+      "e2e_ci_type": "dedicated_lab_full_chain"
     }
   ],
   "backlog": [
