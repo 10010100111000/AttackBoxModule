@@ -95,7 +95,7 @@ def main():
     print("PASS: real PTR response and transferable authoritative zone")
 
     print("== Virtual-host discovery ==")
-    landing = http("trick.test", "/")
+    landing = http(TARGET, "/")
     payroll = http("preprod-payroll.trick.test", "/")
     assert "Coming Soon" in landing
     assert "Payroll Management System" in payroll
