@@ -19,6 +19,7 @@ One Ubuntu 22.04 target container:
 - Local SQLite database for share-link metadata and the Web Flag.
 - Tomcat 8080 and SQLite are not published. Only HTTP and SSH are exposed.
 - No second target container, Docker socket, host access or container escape is part of the Lab.
+- Nginx listens as `default_server`; the supported initial entry is `http://<靶机IP>:80/`. No `strutted.trytopwn.test` hosts mapping is required.
 
 ## Learning stages and Flags
 
@@ -28,7 +29,13 @@ One Lab, three independent Challenge definitions, one immutable image release, t
 2. **James — User Flag:** inspect the real Tomcat configuration exposed by the Web foothold, identify the credential reused by the `james` SSH account, log in over OpenSSH and retrieve the User Flag.
 3. **Root — Root Flag:** start again from the public HTTP entry, independently complete the required foothold and SSH credential discovery, then audit sudo and the real tcpdump post-rotation helper boundary.
 
-The Web Challenge maps only to the Web Flag; the Linux User Challenge maps only to the User Flag; the Linux Privilege Escalation Challenge maps only to the Root Flag. All three start from the public HTTP entry and must not depend on another Challenge's completion state. The additional Web Flag is a TryToPwn learning stage, not an assertion about the original HTB scoring objectives.
+Challenge Flag mapping is cumulative, matching the progressive assessment contract:
+
+- **Strutted Web:** Web Flag.
+- **SSH Foothold (User):** Web Flag + User Flag.
+- **Strutted Linux (Root):** Web Flag + User Flag + Root Flag.
+
+Each Challenge starts from a fresh target at the public HTTP IP:80 entry and independently performs every preceding stage needed to reach its own objective. No Challenge depends on another Challenge's completion record, session or previously submitted Flag. The Web Flag is an additional TryToPwn learning stage, not an assertion about the original HTB scoring objectives.
 
 ## Normal business acceptance
 
@@ -66,7 +73,7 @@ The live Tomcat configuration intentionally retains the commented sample adminis
 | Apache Struts | 6.3.0.1 |
 | Apache Tomcat | 9.0.58-1ubuntu0.2 |
 | OpenJDK | 17.0.21.1+2-1~22.04.1 |
-| Nginx | 1.18.0-6ubuntu14.24 |
+| Nginx | 1.18.0-6ubuntu14.25 |
 | OpenSSH | 1:8.9p1-3ubuntu0.18 |
 | tcpdump | 4.99.1-3ubuntu0.2 |
 
@@ -106,4 +113,4 @@ The main publication workflow successfully built and pushed both tags. Its separ
 - The app keeps the observed home, How, About, upload, share and downloadable project-bundle workflows. The original clipboard behavior is improved for non-secure HTTP contexts.
 - The Root stage depends on the normal Docker `NET_RAW` capability for packet capture; no privileged mode is required.
 - Jammy runtime packages are resolved from Ubuntu archive snapshot `20261214T180000Z`, immediately after the `nginx 1.18.0-6ubuntu14.25` security publication. The target pins `.25` so the nginx metapackage and its `nginx-core`/`nginx-light` alternatives resolve from one coherent archive state; the remaining runtime package versions are pinned to that same snapshot.
-- The current audit-branch acceptance treats the uninterrupted Web RCE → credential discovery → SSH → Root session and post-restart recovery as required gates, not optional checks. Worker deployment is outside this Lab's scope.
+- The audit-branch acceptance requires both the uninterrupted Web RCE → credential discovery → SSH → Root player chain and three separate clean-target Challenge runs. The separate runs assert the cumulative Flag contract at each stopping point: Web; Web+User; Web+User+Root. The Web-only stage also verifies that the public source bundle reveals the Struts version and legacy upload configuration before the exploit is exercised. Worker deployment is outside this Lab's scope.
