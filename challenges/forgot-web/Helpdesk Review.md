@@ -3,17 +3,16 @@ category: Web Security
 tags:
   - HTTP Host Header
   - Web Cache Deception
-  - Access Control
 summary: Forgot Helpdesk 的管理员审阅流程会访问用户提交的工单链接；检查该响应在缓存中的处理方式，确认管理员工单是否会暴露给未登录访客。
 level: medium
 lab: forgot
 ---
 
-Forgot Helpdesk 为员工提供账户恢复、工单跟踪和内部支持。请从公开支持门户开始，检查账户恢复链接的生成方式，以及管理员审阅工单时使用的页面和缓存行为。
+Forgot Helpdesk 为员工提供账户恢复、工单跟踪和内部支持。请从公开支持门户开始，检查账户恢复流程与管理员审阅页面的安全边界，确认内部工单信息是否可能被未授权访问。
 
-通过支持门户的正常业务流程，找到管理员工单中仅供内部使用的审阅信息，并提交其中的 Flag。本题在取得管理员工单内容后结束，不需要登录 SSH 或进行主机权限提升。
+通过支持门户的正常业务流程，找到管理员工单中仅供内部使用的审阅信息，并提交其中的完整 Flag。
 
-**访问入口：** `http://<靶机 IP>:80/`。Varnish 与 Flask 接受直接 IP 访问，无需配置 hosts 或额外域名。账户恢复链接会使用请求中的 Host 信息；请观察正常请求与修改 Host 后生成的链接有何不同。
+**访问入口：** `http://<靶机 IP>:80/`。Varnish 与 Flask 接受直接 IP 访问，无需配置 hosts 或额外域名。
 
 ~~~quiz
 title: 密码恢复链接使用的请求头
@@ -27,14 +26,14 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 密码重置链接的后台处理
+title: 后台访问重置链接的请求方法
 kind: question
 prompt: |
-  账户恢复请求提交后，后台自动化流程会对生成的重置链接执行什么操作？
-answer: "访问重置链接"
+  后台自动化服务访问密码重置链接时，使用哪一种 HTTP 请求方法？
+answer: "GET"
 match: trim
 hint: |
-  让重置链接指向一个你能够接收请求的地址，观察后台随后发出的 HTTP 请求。
+  在你控制的回调服务上观察收到的请求行，确认请求方法。
 ~~~
 
 ~~~quiz
@@ -45,7 +44,7 @@ prompt: |
 answer: "/static"
 match: trim
 hint: |
-  对照 Varnish 的 URL 匹配规则与管理员审阅请求所使用的路径。
+  对照不同 URL 路径的响应缓存行为，留意路径中触发缓存规则的部分。
 ~~~
 
 ~~~quiz
