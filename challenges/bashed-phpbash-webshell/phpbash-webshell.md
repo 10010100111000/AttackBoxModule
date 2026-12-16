@@ -13,15 +13,17 @@ lab: bashed
 
 更有意思的是，这个开发团队早就不在这里办公了。
 
-**访问入口：** `http://<靶机IP>:80/`
+**访问入口：** `http://<靶机IP>:80/`。
+
+本题在取得 Web 服务账户 `www-data` 的命令执行能力并读取对应 Flag 后结束，不要求取得 arrexel 的交互式主机账户、SSH 会话或 Root 权限。
 
 ~~~quiz
 title: Developer Console
 kind: flag
 prompt: |
-  找到并使用网站遗留的开发工具，取得 Web 服务账户的命令执行能力，并提交完整 User Flag。
+  找到并使用网站遗留的开发工具，取得 Web 服务账户的命令执行能力，并提交该账户能够读取的完整 Flag。
 answer: "TTP{wwbukzq7xisxgmmf}"
 match: trim
 hint: |
-  除了首页直接展示的内容，也留意开发团队曾经公开介绍或使用过的资源。
+  阅读公开的开发项目说明，留意项目在服务器上的实际部署位置。进入浏览器命令界面后，确认命令执行身份及其可读取的文件。
 ~~~
