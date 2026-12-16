@@ -4,7 +4,7 @@ A reconstructed Linux Docker training target based on the retired Hack The Box U
 
 ## Three Challenges, one Lab
 
-All three Challenges reuse this one image and one target instance. They have separate objectives and separate versioned answers:
+All three Challenges reuse the same target image, but each is designed to start from a fresh target instance. The User and Root Challenges repeat the necessary qualifier discovery and admission flow themselves; they do not require a learner to complete or retain another Challenge. Each has a separate objective and versioned answer:
 
 | Challenge | Skill focus | Answer location |
 |---|---|---|
@@ -12,7 +12,7 @@ All three Challenges reuse this one image and one target instance. They have sep
 | Hidden Credentials | MariaDB FILE / LOAD_FILE, config disclosure, credential reuse and SSH | /home/uhc/user.txt |
 | Firewall Header | HTTP Header command injection and sudo privilege boundary | /root/root.txt |
 
-The first Challenge's qualifier is also the intended admission token for the later SSH and firewall stages. The second and third Challenges can each be attempted against a fresh instance without requiring a second target image.
+The first Challenge's qualifier is also the intended admission token for SSH and the firewall page. The second and third Challenges independently rediscover and submit that token from their own fresh instance; the qualifier is a technical prerequisite in the attack path, not a platform-side Challenge completion prerequisite.
 
 ## Intended discovery path
 
@@ -79,4 +79,4 @@ The dedicated workflow runs real desktop Chromium at a fixed 1440×900 viewport 
 Historical smoke evidence:
 - https://github.com/10010100111000/AttackBoxModule/actions/runs/45166660910
 
-All three Challenge objectives passed on one fresh target in [GitHub Actions run 46232965382](https://github.com/10010100111000/AttackBoxModule/actions/runs/46232965382). The independent attacker extracted the qualifier through real UNION SQLi, read config.php through MariaDB FILE and retrieved the User Flag over SSH, then exploited the authenticated X-Forwarded-For command path and sudo boundary to retrieve the exact Root Flag. The target image was 89,370,158 bytes; runtime usage was 73.27 MiB and 23 PIDs.
+Historical single-instance acceptance passed in [GitHub Actions run 46232965382](https://github.com/10010100111000/AttackBoxModule/actions/runs/46232965382). That run proved the continuous UNION SQLi → qualifier → LOAD_FILE → SSH → HTTP Header / sudo Root path, but did not independently start each Challenge. The audit-branch fresh-target acceptance is being added and must pass before the three Challenge entries are marked complete.
