@@ -21,5 +21,6 @@ kind: flag
 prompt: |
   提交通过 IronPulse 网站业务流程取得的完整 Flag。
 answer: "TTP{de2cdyy2sj5wop4g}"
+hint: 留意留言提交后的安全复核提示；观察浏览器信息如何进入审核记录，以及内部审核流程会如何处理这些记录。
 match: trim
 ~~~
