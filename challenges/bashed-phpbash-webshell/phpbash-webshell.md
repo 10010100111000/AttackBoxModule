@@ -21,7 +21,7 @@ lab: bashed
 title: Web 服务账户 Flag
 kind: flag
 prompt: |
-  找到并使用网站遗留的开发工具，取得 Web 服务账户的命令执行能力，并提交该账户能够读取的完整 Flag。
+  找到并使用网站遗留的开发工具，取得 Web 服务账户的命令执行能力，并提交该账户能够读取的完整 User Flag。
 answer: "TTP{wwbukzq7xisxgmmf}"
 match: trim
 hint: |
