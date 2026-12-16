@@ -19,6 +19,8 @@ title: File to Execution
 kind: flag
 prompt: |
   提交 Web 服务运行账户持有的完整 Flag。
+hint: |
+  从商品详情请求的输入边界开始，检查数据库账户能够执行的文件操作，以及页面加载逻辑如何选择服务器端文件。
 answer: "TTP{m7q2v5k3n6p4x2az}"
 match: trim
 ```
