@@ -16,6 +16,7 @@ on:
     paths:
       - "labs/titanic/**"
       - "challenges/titanic-booking/**"
+      - "challenges/titanic-engineering/**"
       - "challenges/titanic-web/**"
       - "challenges/titanic-linux/**"
       - "scripts/test_titanic_release.py"
