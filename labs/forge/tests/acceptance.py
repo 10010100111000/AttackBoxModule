@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Network-only Forge acceptance: SSRF Flag -> FTP Flag/key -> SSH Flag -> root PDB Flag."""
+"""Network-only Forge acceptance for Web, cumulative User, and complete Root Challenges."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, parse_qs, urlencode
 from threading import Thread
