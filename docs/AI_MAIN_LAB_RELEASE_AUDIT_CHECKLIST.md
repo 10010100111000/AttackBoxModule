@@ -41,13 +41,13 @@
 
 当前清单状态（以本节更新时所有带路径的状态行为准）：
 
-- 已完成：156
-- 部分完成：77
+- 已完成：159
+- 部分完成：74
 - 阻断上线：2
 - 未审查：50
 - N/A：0
 - 合计：285
-- 已完成率：54.7%（156 / 285）
+- 已完成率：55.8%（159 / 285）
 
 本轮重新发现渐进式 Flag 累计错误后，已将 5 个 Lab 总项和 20 个 Challenge 文件项从“已完成”重新降为“部分完成”。这些项目必须经过静态 Flag / Manifest / 生成器一致性检查后，才允许重新标记为完成。**修改了文件不等于审查完成。**
 
@@ -117,7 +117,7 @@
 - [x] `era` — 综合玩家链 Run #49407750300 已通过；独立 Challenge 复验发现并修复生成器答案映射、`ANSWER_RE`、玩家测试缺失 `import os`、工作流网络重建问题。Smoke Run #49767754163（commit `0093d9d9bf20c351d5711901c3620f38b4426b19`）全绿：Manifest/六份 Challenge 累计答案映射、Python/Shell 语法、Docker 构建启动、正常业务、五枚 Flag 目标检查、SSH2 预览，以及六个全新目标分别完成独立 Challenge 玩家验收。随后修正 `Signature Audit.md` 与 `Era.md` 中将 root 称为“系统管理员”的不准确表述，改为“root 用户”；仅为文案修订，不改变玩家路径与 Flag 映射，按审查提示词复用既有 E2E 证据。
 - [x] `expressway` — 已对照 0xdf 与多份公开 Writeup 核对 IKEv1 Aggressive Mode → PSK 离线恢复 → SSH ike → TFTP/Squid 线索 → sudo 1.9.13p3 CVE-2025-32462 与 sudo 1.9.17 CVE-2025-32463 两条 Root 路径。Root Challenge 已修正为 User+Root 两枚累计 Flag；User/Root Quiz 均有唯一 Hint，不提供 HTTP URL/hosts。Smoke Run #49763040062 通过镜像构建、健康检查、两个真实 sudo 版本、IKE/TFTP 服务验收；Content Run #49763498118 通过 Manifest/累计答案/Hint/入口静态检查；旧 Player Run #49763127946 的 User 模式未在 User Flag 后停止，不能验收 User 阶段边界。已修正 `player-path.sh` 与 workflow，User 模式在精确 User Flag 后退出，Root 模式累计验证 User+Root；新 Player Run #49764172889、Smoke Run #49764130960 正在执行。README 已同步累计规则。Lab 仍未收录 catalog，未正式发布。
 - [x] `facts` — 已对照 Camaleon CMS 2.9.0、MinIO S3、OpenSSH trivia 和 Facter 4.10.0 真实实现与 CVE-2025-2304 路径。三枚 Flag 分别对应 CMS S3 Secret、User 文件、Root 文件；Quiz 中 role、S3、internal bucket、trivia、other 权限、sudo Facter 与 custom facts 均可在相应阶段观察。发现 README 明确 CMS 默认 VHost 可直接 IP:80 访问且无需 hosts，但 AccountReview/QuietLedger 题面和母稿 Writeup 原先要求 `facts.trytopwn.test`；已统一为 HTTP IP:80，QuietLedger 改为全新实例独立起步，母稿同步更正。当前分支 CI #49277161033 通过：真实 Camaleon 注册/登录与角色 Mass Assignment、普通用户被拒绝读取文件系统设置、MinIO Bucket 与加密 SSH key、ssh2john/John 离线恢复、OpenSSH trivia/User Flag、sudo Facter custom fact/root Flag 全部通过。
-- [~] `forge` — 已对照公开 HTB Forge Writeup 与真实 Flask URL importer/redirect SSRF、localhost-only admin portal、urllib FTP handler、vsftpd chroot、OpenSSH 和 Python `pdb.post_mortem` 核对。按用户确认的教学结构收敛为三道 Challenge：Web `Internal Portal`（category `Web Security`、tag `SSRF`，直接提供 IP:80）；User `SSH Foothold`（从平台目标开始，完整覆盖 SSRF→FTP/FTPS 文件读取→SSH，累计提交 SSRF+FTP+User）；完整 Root `Forge`（从目标初始状态重新完成完整利用链，累计提交 SSRF+FTP+User+Root）。删除独立 FTP File Read Challenge 和重复的 Remote Manage Challenge；不再把 Root 误称为只覆盖最后提权步骤的“Root 专项”。Challenge front matter 已补齐/修正 category、level、lab、summary、tags；Web 题直接提供真实入口，User/Root 不披露 HTTP URL；正文只交代业务背景和当前目标，不暴露完整利用路线。FTP Flag 保留为 User 与完整 Root 链中的中间里程碑 Flag，不再独立成题。Flag generator、Manifest/Quiz 静态断言和玩家 E2E 已改为分别从三个全新目标验收 Web、User、完整 Root 路径。上一版 Run #49770472059 对应旧的五模式结构，不能作为本轮验收；本轮三模式工作流最新提交等待新的 GitHub Actions 结果。此前已修复 Dockerfile 将 Root Flag 暴露到普通用户可读目录的问题，并保留 User 对 Root Flag 不可读的负向断言。正式 release 仍未执行。
+- [~] `forge` — 已对照公开 HTB Forge Writeup 与真实 Flask URL importer/redirect SSRF、localhost-only admin portal、urllib FTP handler、vsftpd chroot、OpenSSH 和 Python `pdb.post_mortem` 核对。按用户确认的教学结构收敛为三道 Challenge：Web `Internal Portal`（category `Web Security`、tag `SSRF`，直接提供 IP:80）；User `SSH Foothold`（从平台目标开始，完整覆盖 SSRF→FTP/FTPS 文件读取→SSH，累计提交 SSRF+FTP+User）；完整 Root `Forge`（从目标初始状态重新完成完整利用链，累计提交 SSRF+FTP+User+Root）。删除独立 FTP File Read Challenge 和重复的 Remote Manage Challenge；不再将完整 Root 学习路径误拆成“Root 专项”。三份正式 Challenge 的 front matter、正文、Quiz、Hint 已核对；Web 题直接提供真实入口，User/Root 不披露 HTTP URL；FTP Flag 保留为 User 与完整 Root 链中的中间里程碑，不再独立成题。Flag generator、Manifest/Quiz 静态断言和三个全新目标的玩家 E2E 由 Run #49771867305（commit `33ee5c07316e4b66db26d69cc77489e1c958b63c`）全绿验收：Web SSRF 目标、User 累计链、完整 Root 链均取得精确 Flag，普通 SSH 用户无法读取 Root Flag。其后仅修改 Root 题 Hint/目标措辞和审查记录，未改变 Flag、入口或运行路径。此前修复 Dockerfile 将 Root Flag 暴露到普通用户可读目录的问题。**Lab 仍保持部分完成：正式固定 Flag Manifest/Release 尚未执行。**
 - [~] `forgot` — 已核对 Varnish 6.2.0 与 Flask 应用：没有 Host ACL/强制重定向，`/` 可直接通过 IP:80 访问；账户恢复链接由请求 Host 动态生成，目标内 admin_bot 自带 `forgot.trytopwn.test -> 127.0.0.1`，且 Host 校验允许 `127.0.0.1`，因此学员无需预先映射域名。已将 Web/Root 两道 Challenge 改为直接 IP:80 入口并删除 hosts 前置；同时将 Root Challenge 中系统管理员称谓改为 Root。构建与现有应用验收证据可复用，当前内容一致性复验等待 CI。
 - [x] `funnel` — 已对照 HTB Funnel 官方页面与 OneBee 公开 Walkthrough https://onebee.blog/blog/htb/funnel/ 核对真实路径。Challenge 仍为一台 Linux Fundamentals / Network Services 练习、一个数据库 Flag，无虚构 Root 阶段。FTP 默认 Banner 恢复为真实 `220 (vsFTPd 3.0.3)`；Quiz 改为匿名 FTP 目录 `mail_backup`、PDF 默认密码、欢迎邮件中的默认账户、PostgreSQL、127.0.0.1、SSH Local Port Forwarding、`secrets` 数据库与 Flag。E2E 不再硬编码 Christine：从真实邮件解析五个候选账户，逐一使用 PDF 密码尝试 SSH，只有 Christine 成功；同时断言 Christine 无法执行本地 psql、PostgreSQL 仅监听回环、攻击者不能直连 5432，最终通过 SSH 本地转发取得与 Manifest 一致的 Flag。Full E2E #49420946509 通过；镜像 149,818,708 bytes，内存 48.04 MiB，10 PIDs。修复 README 失效 review.md 链接与从仓库根目录构建命令。运行时基于 Debian Bookworm / PostgreSQL 15，与原 HTB Ubuntu 20.04 环境有明确重建差异，已记录；没有宣称字节级复刻。
 - [x] `gavel` — 已对照 0xdf、IppSec 公开路径及真实 PHP 8.1/Apache 单一 `*:80` vhost/MySQL/Runkit7/原生 daemon。Apache 无 Host ACL/重定向，玩家端原本只用普通网络别名且不覆盖 Host；已将四道 Challenge 全部改为直接 IP:80，并修正 Root 术语。审查分支 Run #49724707900 全绿：Manifest、四道累计 Challenge、正常业务、四枚精确 Flag 和无 Host 头直接 IP smoke 均通过。
@@ -344,11 +344,11 @@
 ### file-security
 - [ ] `challenges/file-security/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### forge
-- [~] `challenges/forge/Forge.md` — 已改为完整 Root 学习路径：从目标初始状态重新完成 SSRF → FTP/FTPS → SSH → sudo/PDB，累计提交四枚 Flag；不再是只考最后提权步骤的 Root 专项。category 为 Linux Privilege Escalation，tags 为 SSRF/FTP/SSH/Sudo。正文已明确最终 root 目标但不披露攻击路线；等待三模式 E2E 最终结果。
+- [x] `challenges/forge/Forge.md` — 完整 Root 学习路径，从目标初始状态重新完成 SSRF → FTP/FTPS → SSH → sudo/PDB，累计提交四枚 Flag。category 为 Linux Privilege Escalation，tags 为 SSRF/FTP/SSH/Sudo；正文明确最终 root 目标且不披露攻击路线。三种独立玩家路径由 Run #49771867305（commit `33ee5c07316e4b66db26d69cc77489e1c958b63c`）全绿验收；后续仅调整 Hint/目标措辞，Flag、入口和运行路径未变，可复用该 E2E。
 ### forge-internal-portal
-- [~] `challenges/forge-internal-portal/Internal Portal.md` — Web Challenge，category 为 Web Security、tag 为 SSRF，提供真实 HTTP IP:80 入口且无需 hosts；正文从公开画廊业务开始，Flag 对应内部公告。Quiz/Hint 已按实际重定向访问内部管理门户的路径修订；等待三模式 E2E 最终结果。
+- [x] `challenges/forge-internal-portal/Internal Portal.md` — Web Challenge，category 为 Web Security、tag 为 SSRF，提供真实 HTTP IP:80 入口且无需 hosts；正文从公开画廊业务开始，Flag 对应内部公告。独立 Web 玩家路径由 Run #49771867305 全绿验收；后续 Hint 文字调整未改变入口、答案或利用路径。
 ### forge-ssh-foothold
-- [~] `challenges/forge-ssh-foothold/SSH Foothold.md` — User 学习路径，从目标初始状态独立完成 SSRF → FTP/FTPS 文件读取 → SSH，累计提交 SSRF、FTP、User 三枚 Flag。category 为 Linux Fundamentals，tags 为 SSRF/FTP/SSH；不向玩家预先披露 HTTP URL，正文只说明业务目标。等待三模式 E2E 最终结果。
+- [x] `challenges/forge-ssh-foothold/SSH Foothold.md` — User 学习路径，从目标初始状态独立完成 SSRF → FTP/FTPS 文件读取 → SSH，累计提交 SSRF、FTP、User 三枚 Flag。category 为 Linux Fundamentals，tags 为 SSRF/FTP/SSH；不向玩家预先披露 HTTP URL，正文只说明业务目标。独立玩家链由 Run #49771867305 全绿验收，包含普通用户无法读取 Root Flag 的负向断言。
 
 ### forge-ftp-file-read
 
