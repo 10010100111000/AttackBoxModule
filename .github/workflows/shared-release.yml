@@ -1,18 +1,6 @@
 name: Shared versioned baked-Flag release
 
 on:
-  push:
-    branches: [lab/htb-shared, audit/main-labs-challenge-quality-20261214]
-    paths:
-      - "scripts/generate_shared_release.py"
-      - "scripts/generate_lab_skill_coverage.py"
-      - "labs/shared/**"
-      - "catalog/web-curriculum.json"
-      - "challenges/shared/**"
-      - "challenges/shared-cookie/**"
-      - "challenges/shared-ipython/**"
-      - "challenges/shared-redis/**"
-      - ".github/workflows/shared-release.yml"
   workflow_dispatch:
     inputs:
       version:
