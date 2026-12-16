@@ -1,20 +1,18 @@
 ---
 category: Web Security
 tags:
-  - Blind XSS
-  - Stored XSS
-  - HTTP Headers
+  - XSS
   - Command Injection
 summary: "客服人员会审查访客提交的支持请求，请检查请求数据进入内部浏览器后的安全边界。"
 level: medium
 lab: htb-headless
 ---
 
-Headless 支持团队会处理访客请求，并使用内部浏览器审查报告。请从靶机初始状态开始，检查公开支持表单与内部报告处理流程，完成主机普通用户阶段的验证。
+Headless 支持团队会处理访客请求，并使用内部浏览器审查报告。检查公开支持表单如何处理客户端提供的请求信息，以及内部报告处理流程如何影响应用权限。
 
-**公开入口：** `http://<靶机 IP>:5000/`。可直接通过靶机 IP 和端口访问，无需先进行端口侦察或配置 hosts。
+**访问入口：** `http://<靶机 IP>:5000/`
 
-本题在主机普通用户阶段结束，不要求完成系统管理员阶段。
+本题目标是通过网站功能取得主机普通用户 dvir 的 Flag；不需要继续进行本地提权。
 
 ~~~quiz
 title: 识别被展示的客户端字段
@@ -53,8 +51,8 @@ hint: |
 title: 获取主机普通用户的 Flag
 kind: flag
 prompt: |
-  提交主机普通用户阶段对应的完整 Flag。
-answer: "TTP{aaaaaaaaaaaaaaaa}"
+  提交主机普通用户 dvir 对应的完整 Flag。
+answer: "TTP{ekq6qe3f2n3kmppj}"
 match: trim
 hint: |
   完成支持报告审查与仪表板访问路径后，读取 dvir 账户可访问的 Flag。
