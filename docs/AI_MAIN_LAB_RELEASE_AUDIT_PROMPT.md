@@ -17,11 +17,11 @@
 - 只审查本分支所基于的 main 中已经存在的靶机和 Challenge。不要把打开的 PR 或未合并分支内容带入审查。
 - 不新增、不润色、不维护 Writeup。仓库中现有 Writeup 只可作为线索；外部公开 Writeup 用作核验依据。
 - 不把镜像构建、容器健康检查、内部文件检查、直接读 Flag、数据库直改或调用内部函数算作完整玩家路径 E2E。
-- 不机械要求所有 Web 题使用域名/hosts。检查 Nginx/Apache/应用 server_name、Host header、端口发布与 Docker 端口；单站点可直接 IP:port 时应使用实际入口。多虚拟主机或应用确实依赖 Host 时才要求域名/hosts。
+- Web Challenge 必须给出学员能够直接开始的真实入口，但默认优先使用靶机 IP + 实际端口 + 必要路径；不要为了形式统一而强制配置域名/hosts。只有在初始 HTTP 请求确实依赖 Host（例如默认 VHost 不可用、Host ACL/重定向或应用路由强制指定域名）时，才在正文给出必须映射的初始域名。若 IP:port 可以访问初始站点，而其他虚拟主机需要通过枚举发现，则只给 IP:port；不要提前写出待发现的域名，也不要要求学员预先映射。后续发现的虚拟主机由学员按实际需要自行解析或映射，不必在题面预先列出。必须检查 Nginx/Apache/应用 server_name、Host header、监听地址、Docker EXPOSE/端口发布和真实 HTTP 请求，确认入口而不是猜测。
 - 不把原始公开 Writeup 的细节盲目照抄。先确定公开 Writeup 对应的原始产品/版本，再检查本仓库复刻的真实组件、版本、配置、数据库和文件是否支持同一条路径。明确标注“忠实复现”“改编路径”或“当前实现不支持”。
 - 不猜答案。Flag 必须从 Manifest、容器初始化、应用/数据库存储和真实玩家利用路径交叉验证。
 - 每道 Challenge 独立判断。不能因同一靶机某一道 E2E 通过，就推断其他 Challenge 通过。
-- 不重复做无意义的历史审查。先比较该文件/实现与上次审查证据；只有代码、题面、入口、Flag、依赖或测试变化时重新验证。没有历史证据时按完整标准审查。
+- 不重复做无意义的历史审查。先比较该 Challenge 文件/实现与上次审查证据；只有正文、front matter、Quiz、Hint、入口、Flag、依赖或相关测试变化时才重新验证。历史 E2E 已有当前实现对应的绿色玩家链证据时，题面纯文字修订不要求无意义地重跑完整 E2E；若修订改变了入口、Host/端口、Flag、利用路径或实现，则必须针对性复验。
 - 不对 main 直接提交。所有修复都在 `audit/main-labs-challenge-quality-20261214` 完成，按小范围提交，并在修复后运行针对性和相关完整 E2E。
 - 不擅自关闭 PR、合并 PR、改动新靶机 PR 或发布镜像。
 - 不做无关重构；上线优先，修复应最小化。
@@ -32,7 +32,7 @@
 1. 读取本分支 HEAD、main 基线、完整 labs 树、顶层 Dockerfile、Challenge 文件和现有 E2E/workflow。
 2. 读取 `docs/AI_MAIN_LAB_RELEASE_AUDIT_CHECKLIST.md`，逐项更新状态。
 3. 将 Challenge front matter 中的 `lab:` 映射到真实 `labs/<slug>/`。识别错映射、孤儿 Challenge、没有 Challenge 的靶机、重复/综合题和多阶段关系。
-4. 只排除明确命名为 `writeup.md` 的文件；README.md 可能承载真实玩家任务，必须检查其内容并判断是否属于 Challenge，不把它们当作待交付内容。
+4. 审查对象仅限 `challenges/` 下正式 Challenge 文件及其 front matter、正文、Quiz、Hint。不要读取 README.md、README 或其他 Lab 说明文档，也不要用它们代替 Challenge 正文。明确命名为 `writeup.md` 的文件不作为审查对象；公开外部 Writeup 仅用于核验。
 
 ### B. 每道 Challenge 交叉审查
 对每道 Challenge：
