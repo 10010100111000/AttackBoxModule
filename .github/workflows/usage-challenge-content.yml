@@ -102,7 +102,7 @@ jobs:
               assert tags == expected["tags"], (relative, tags)
 
               answers = re.findall(r'(?m)^answer:\s*"([^"]+)"\s*$', text)
-              hints = re.findall(r"(?m)^hint:\\s*\\|\\s*$", text)
+              hints = re.findall(r"(?m)^hint:\s*\|\s*$", text)
               assert len(hints) == len(answers), f"{relative}: every Flag Quiz must have a Hint"
               titles = re.findall(r"(?m)^title:\s*(.+)$", text)
               assert answers == expected["answers"], (relative, answers)
