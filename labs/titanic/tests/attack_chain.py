@@ -17,6 +17,9 @@ SSH_HOST = os.environ.get("TARGET_HOST", "titanic-target")
 EXPECTED_ARCHIVE = os.environ["EXPECTED_ARCHIVE_FLAG"]
 EXPECTED_GITEA = os.environ["EXPECTED_GITEA_FLAG"]
 EXPECTED_USER = os.environ["EXPECTED_USER_FLAG"]
+STAGE = os.environ.get("TITANIC_STAGE", "linux")
+if STAGE not in {"booking", "engineering", "web", "linux"}:
+    raise SystemExit("TITANIC_STAGE must be booking, engineering, web or linux")
 CANDIDATES = ["password", "developer", "titanic", "25282528"]
 SSH_OPTS = [
     "-o", "StrictHostKeyChecking=no",
@@ -129,6 +132,9 @@ def main():
         TARGET + "/booking-archive.json", headers=public, timeout=10
     ).status_code == 404
     print("PASS: public deployment metadata -> protected booking archive -> exact Archive Flag", flush=True)
+    if STAGE == "booking":
+        print("PASS: booking Challenge completed from a fresh target instance", flush=True)
+        return
 
     for protected_path in (
         "/opt/titanic/flags/archive.txt",
@@ -211,6 +217,9 @@ def main():
     )
     assert private_git_object.status_code != 200, "www-data bypassed Gitea authorization through the Git filesystem"
     print("PASS: live SQLite -> PBKDF2 recovery -> authenticated private Gitea -> exact Gitea Flag", flush=True)
+    if STAGE == "engineering":
+        print("PASS: engineering Challenge completed from a fresh target instance", flush=True)
+        return
 
     state = pathlib.Path("/state")
     if state.is_dir():
@@ -224,6 +233,9 @@ def main():
     ])
     assert ssh.stdout.strip() == EXPECTED_USER
     print("PASS: recovered credential authenticates over SSH and retrieves exact User Flag", flush=True)
+    if STAGE == "web":
+        print("PASS: Developer Challenge completed from a fresh target instance", flush=True)
+        return
 
     version = run([
         "sshpass", "-p", recovered, "ssh", *SSH_OPTS,
