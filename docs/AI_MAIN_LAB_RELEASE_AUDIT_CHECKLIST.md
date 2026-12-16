@@ -161,7 +161,7 @@
 ### bashed-phpbash-webshell
 - [x] `challenges/bashed-phpbash-webshell/phpbash-webshell.md` — 正文采用现场记录形式，不写成操作指令；category 与 `Web Shell` Tag 正确。依据 Arrexel/phpbash 上游定义，确认它是浏览器内 Web Shell，不是 Command Injection；Flag 对应 www-data 执行上下文。入口 IP:80 正确。仅修改文案，不改 Docker、不重跑 E2E。
 ### bashed-root-cron
-- [x] `challenges/bashed-root-cron/root-cron.md` — 正文采用运维工单形式，与 Bash 综合题的对话体区分；不披露 Root 利用步骤，由 Flag Quiz 表达目标。分类、`Web Shell`、`Sudo`、`Cron` Tag 与独立 IP:80 起点正确。仅修改文案，不改 Docker、不重跑 E2E。
+- [x] `challenges/bashed-root-cron/root-cron.md` — 正文采用运维工单形式，与 Bash 综合题的对话体区分；不披露 Root 利用步骤，由 Flag Quiz 表达目标。分类、`Web Shell`、`Sudo`、`Cron` Tag 正确；作为非 Web Challenge 不提供 HTTP 入口，服务发现由学员自行完成。仅修改文案，不改 Docker、不重跑 E2E。
 ### bike
 - [x] `challenges/bike/Bike.md` — 正文采用偶然发现网站的轻松口吻，与 Base/Bashed 的委托和交接叙事区分；不重复 Root 目标，交由 Flag Quiz 表达。保留 Web Security / SSTI，Hint 仅提供观察方向，IP:80 入口正确。仅修改文案，不改 Docker、不重跑 E2E。
 ### boardlight
@@ -171,7 +171,7 @@
 ### bountyhunter
 - [~] `challenges/bountyhunter/BountyHunter.md` — 已改为安全研究团队 Beta 门户邀请叙事；补齐 Linux Privilege Escalation 分类及 XXE/Credential Reuse/SSH/Sudo Tag；Quiz 只要求对应 User/Root Flag，Hint 保留渐进方向。答案仍为 default 占位符，受 Lab release 阻断影响，不能标记可上线。
 ### bountyhunter-skytrain-eval
-- [~] `challenges/bountyhunter-skytrain-eval/skytrain-eval.md` — 已改为 Skytrain 财务票据审核工单叙事；补齐 Linux Privilege Escalation / Sudo；删除正文提前说明 Python eval 细节，Quiz 仅描述当前 Flag 目标。答案仍为 default 占位符，受 Lab release 阻断影响。
+- [~] `challenges/bountyhunter-skytrain-eval/skytrain-eval.md` — 已改为 Skytrain 财务票据审核工单叙事；补齐 Linux Privilege Escalation / Sudo；删除正文提前说明 Python eval 细节，Quiz 仅描述当前 Flag 目标；作为非 Web Challenge 不提供 HTTP 入口，服务发现由学员自行完成。答案仍为 default 占位符，受 Lab release 阻断影响。
 ### bountyhunter-xml-external-entity
 - [~] `challenges/bountyhunter-xml-external-entity/xml-external-entity.md` — 已改为漏洞报告门户试用情境；补齐 Web Security / XXE；Quiz 仅呈现 User Flag 目标，Hint 指向报告提交与后台处理关系。答案仍为 default 占位符，受 Lab release 阻断影响。
 ### camera-database
@@ -847,7 +847,7 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 ## BoardLight 审查记录（2026-12-14）
 
 - Lab / Challenge：`boardlight`；BoardLight Web、BoardLight User（新增）、BoardLight（Root）。
-- [x] `challenges/boardlight-user/BoardLight User.md` — 改为简短客户委托对话，不提前揭示 CRM VHost；保留 Linux Fundamentals、Credential Reuse、SSH。IP:80 初始入口正确，User Flag 对应 larissa 私有文件；历史完整链 CI #47129777560 复用，本轮不重跑 E2E。
+- [x] `challenges/boardlight-user/BoardLight User.md` — 改为简短客户委托对话，不提前揭示 CRM VHost；保留 Linux Fundamentals、Credential Reuse、SSH。作为非 Web Challenge 不提供 HTTP 入口或 CRM 主机名，服务发现由学员自行完成；User Flag 对应 larissa 私有文件；历史完整链 CI #47129777560 复用，本轮不重跑 E2E。
 - 公开 Writeups：0xdf https://0xdf.gitlab.io/2024/09/28/htb-boardlight.html；shadowcat https://shadowcat.sh/htb/writeups/boardlight/；The Open Door https://theopendoor.jaimecarmena.es/en/boardlight.html；HTB 官方机器页 https://www.hackthebox.com/machines/boardlight。
 - 公开路径：TCP/80 默认企业站 → 虚拟主机枚举发现 CRM → Dolibarr 17.0.0 默认 admin:admin → CVE-2023-30253 Website editor PHP tag case bypass → www-data → Dolibarr conf.php 数据库凭据 → SSH larissa / User Flag → Enlightenment 0.23.1 SUID helper / CVE-2022-37706 → Root Flag。
 - 本地实现：`labs/boardlight/config/apache.conf` 默认 vhost 对未知 Host 提供 public site，CRM 是单独 `crm.boardlight.trytopwn.test` vhost；Dockerfile 使用真实 Dolibarr 17.0.0 与系统 Enlightenment helper；`test_native_website.py` 使用原生 Dolibarr 登录、建站、建页、编辑和 HTTP 取 Web Flag/真实 conf.php 凭据；`test_linux_stages.sh` 使用该凭据通过真实 SSH 取得 User，再经真实 SUID helper 验证 UID 0 和 Root Flag。
