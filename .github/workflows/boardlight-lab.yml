@@ -4,11 +4,9 @@ on:
     branches: [main, research/boardlight-business-preview, audit/main-frontend-review]
     paths:
       - 'labs/boardlight/**'
-      - '.github/workflows/boardlight-lab.yml'
   pull_request:
     paths:
       - 'labs/boardlight/**'
-      - '.github/workflows/boardlight-lab.yml'
   workflow_dispatch:
 concurrency:
   group: boardlight-lab-${{ github.ref }}
