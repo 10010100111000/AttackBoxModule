@@ -511,13 +511,13 @@
 ### titanic-web
 - [x] `challenges/titanic-web/DeveloperAccount.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### trick-file-disclosure
-- [~] `challenges/trick-file-disclosure/File Disclosure.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/trick-file-disclosure/File Disclosure.md` — 明确目标止于 Payroll，不要求访问 Marketing；Flag 位于 Nginx audit 文件，MariaDB FILE 路径与真实实现一致；四阶段独立 E2E 通过。
 ### trick-marketing-access
-- [~] `challenges/trick-marketing-access/Marketing Access.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/trick-marketing-access/Marketing Access.md` — 修正不必要的 `trick.test` hosts 映射；从 IP:80 和 DNS PTR/AXFR 发现 Payroll，再经 SQLi/FILE 读取 Nginx 配置发现 Marketing；LFI 与 michael SSH Key 路径经 E2E 验证。
 ### trick-payroll-records
-- [~] `challenges/trick-payroll-records/Payroll Records.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/trick-payroll-records/Payroll Records.md` — IP:80 初始入口正确；AXFR 只公开 Payroll；登录 SQLi 与数据库 Flag 位置对应真实 MariaDB 表；独立 E2E 通过。
 ### trick-service-recovery
-- [~] `challenges/trick-service-recovery/Service Recovery.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/trick-service-recovery/Service Recovery.md` — 从初始入口独立覆盖 Payroll/Marketing 到 michael，再通过 sudo Fail2ban 重启、可写 action.d 和 sshd ban 触发 Root；真实 Root Flag E2E 通过。
 ### underpass
 - [x] `challenges/underpass/Underpass.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### underpass-mosh
@@ -1053,3 +1053,16 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - Quiz / Hint：Web Flag 对应 SQLite `APP_CONFIG.web_flag`，由 Tomcat 执行上下文读取；User Flag 对应 `/home/james/user.txt`；Root Flag 对应 `/root/root.txt`。三项答案与 1.0.0 Manifest 一致。已修正 Web 题英文正文、无关 SSH/Credential Reuse 标签和缺失 Hint；User Hint 指向 Tomcat 配置凭据复用；Root Hint 指向 sudo tcpdump 的轮转后处理机制。
 - E2E：`full_chain_e2e.py` 代码覆盖真实 Struts 上传、Tomcat 配置读取、SSH james、sudo tcpdump 处理程序和精确 Flag 断言。本轮未改 Docker，按要求不重跑 E2E；因此不把本轮文案复核标记为新的 E2E 验收。
 - 判定：正文 / Quiz / Hint / 入口修订完成；整体保留部分完成状态，等待既有完整玩家链证据闭环。
+
+
+## Trick 审查记录（2026-12-16）
+
+- Lab / Challenge：`trick`；Payroll Records、File Disclosure、Marketing Access、Service Recovery。
+- 公开依据：0xdf https://0xdf.gitlab.io/2022/10/29/htb-trick.html；HHousen https://htb.haydenhousen.com/machines/trick；Emp3r0r10 https://emp3r0r10.github.io/hackthebox/Trick-Walkthrough/。
+- 真实路径：目标 IP 的 PTR / DNS AXFR → 发现 `preprod-payroll.trick.test` → 登录 SQLi → MariaDB FILE → Payroll 数据库 Flag / Nginx audit 文件 Flag → 从 Nginx 配置发现 AXFR 未公开的 `preprod-marketing.trick.test` → Marketing `page` 参数的一次性 `../` 删除绕过 → PHP-FPM michael 读取 SSH 私钥 → SSH michael / User Flag → sudo Fail2ban restart + security 组可写 action.d + sshd jail ban → Root Flag。
+- 本地实现证据：`labs/trick/config/trick.test.zone` 的 AXFR 只包含 Payroll，不包含 Marketing；`config/trick.conf` 定义默认、Payroll 和 Marketing 三个 Nginx vhost；`site/payroll/admin_class.php` 使用真实 MariaDB SQL 查询；`scripts/entrypoint.sh` 授予 MariaDB FILE 并初始化四个真实 Flag 落点；`site/market/index.php` 实现单次 `../` 删除；两个 PHP-FPM Pool 分别以 nginx 与 michael 运行；sudoers、Fail2ban jail、filter 与 action.d 权限和 Root 路径匹配。
+- 入口修正：Marketing Access 原先要求先将 `trick.test` 映射到 hosts，但默认 Nginx 页面和 DNS 查询都可直接使用目标 IP；已删除这项多余映射要求。只有发现 Payroll 后才映射其主机名，Marketing 则必须通过 Payroll 文件读取路径发现。
+- Flag 映射：Payroll 数据库 Flag、Nginx audit 文件 Flag、michael User Flag、Root Flag 分别对应 0.1.0 Manifest、MariaDB `challenge_flags`、`/etc/nginx/audit/payroll-audit.txt`、`/home/michael/user.txt`、`/root/root.txt`。
+- E2E：自动触发的 [Trick 四阶段玩家路径验收 #49736595053](https://github.com/10010100111000/AttackBoxModule/actions/runs/49736595053) 通过。使用四个全新目标实例，分别接受 Database、File Disclosure、Marketing Access、Service Recovery；完整链从独立攻击端执行 DNS、SQLi/FILE、真实 PHP LFI、SSH 和 Fail2ban Root action，精确比较四枚 Flag。
+- CI 调整：Challenge 文案变更不再触发完整 Trick E2E；新增静态内容校验工作流。首次静态校验因 `py_compile` 生成未跟踪缓存文件失败，已将缓存重定向到 `/tmp`；[静态校验 #49736873116](https://github.com/10010100111000/AttackBoxModule/actions/runs/49736873116) 通过。后续只有 `labs/trick/**` 变化才触发完整玩家链 E2E。
+- 判定：四份 Challenge 的入口、题面、Quiz、Hint、Flag 与真实实现及公开路径一致；四阶段完整玩家链已验收。
