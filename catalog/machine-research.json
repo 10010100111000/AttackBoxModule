@@ -105,8 +105,35 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": null,
-    "note": "Previse 已完成并合并到 main（PR #269）。完整玩家 E2E、23 项 PR 全仓回归、主分支课程一致性和镜像构建检查均通过。GHCR 尚未发布；发布需显式 workflow dispatch。当前没有正在制作的 Lab，下一台靶机待选择。",
+    "note": "HTB Format 已选定并建立独立制作分支 lab/htb-format。当前为准备阶段：公开 Writeup 已交叉核对，README 与 provisional source-lock 已建立；原始应用源码/许可证和精确依赖版本尚待核实，尚未开始 Docker 实现或 E2E。",
     "items": [
+      {
+        "platform": "htb",
+        "id": "format",
+        "name": "Format",
+        "status": "implementation_in_progress",
+        "priority": "P1",
+        "queue_order": 1,
+        "scope": "faithful_single_machine_reconstruction",
+        "source_url": "https://www.hackthebox.com/machines/format",
+        "writeup_url": "https://0xdf.gitlab.io/2023/09/30/htb-format.html",
+        "independent_writeups": [
+          "https://erichogue.ca/2023/09/HTB/Format",
+          "https://fluff.me/posts/writeups/htb/hackthebox-format/",
+          "https://giraffe711.github.io/2023/06/26/Format/"
+        ],
+        "branch": "lab/htb-format",
+        "research_plan": "labs/format/README.md",
+        "source_lock": "labs/format/source-lock.json",
+        "intended_stages": [
+          "PHP microblog content-id file read/write through the real application handler",
+          "Nginx proxy_pass to the local Redis Unix socket and Redis-backed Pro entitlement modification",
+          "Real Pro upload provisioning and PHP execution as the Web service identity",
+          "Redis profile credential recovery and real OpenSSH cooper access",
+          "Sudo-authorized Python license format-string disclosure and root access"
+        ],
+        "note": "Preparation only. Dedicated branch, implementation plan and provisional source-lock created. Three public walkthroughs corroborate the intended chain. The original cooper/microblog Gitea repository is known only from the retired machine's private-network URL; no accessible external mirror, exact commit or license has been verified. Nginx 1.18.0 and OpenSSH 8.4p1 Debian 5+deb11u1 are observed; other exact versions remain unverified. Exclude the two unintended Beyond Root race-condition/location-bypass paths. No Docker implementation, Flag manifest, Challenge or E2E is claimed yet."
+      },
       {
         "platform": "htb",
         "id": "previse",
@@ -4338,13 +4365,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "13 May 2023",
-        "status": "not_reviewed",
+        "status": "implementation_in_progress",
         "existing_lab_id": null,
-        "priority": null,
-        "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "priority": "P1",
+        "queue_order": 1,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "Selected for full HTB single-machine reconstruction. Strong multi-layer Web-to-Root path: PHP microblog file read/write, Nginx proxy_pass to Redis Unix socket, Redis-backed Pro upload execution, credential reuse and sudo Python format-string. Original Gitea microblog source/version/license retrieval remains a pre-build gate; do not treat as source-locked yet.",
         "tags": [
           "ffuf",
           "subdomain",
@@ -13773,24 +13800,13 @@
     "next_phase": "single_machine_reconstruction_then_evidence_based_consolidation",
     "user_approved_exception": "The frozen candidate set is not expanded proactively. A single additional source machine may be added only after explicit user approval; HTB CodePartTwo was explicitly approved on 2026-12-05."
   },
-  "selected_next_new_lab": null,
+  "selected_next_new_lab": "format",
   "active_lab": {
-    "id": "previse",
-    "branch": "lab/htb-previse",
-    "status": "completed",
-    "challenges": [
-      "previse-web",
-      "previse-user",
-      "previse-root"
-    ],
-    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48520720822",
-    "note": "Previse 已通过 PR #269 合并到 main（commit 134f02c3a031530ce91c721de17454174f924ce6）。专用完整玩家 E2E #126、PR-wide 23/23 检查和主分支课程一致性通过。五枚 Flag、七道 Quiz、三个累计 Challenge、正常业务、桌面 Chromium、重启与镜像安全验收全部完成。GHCR 未发布，需显式 workflow dispatch；Worker 部署不在本次范围。",
-    "pull_request": {
-      "number": 269,
-      "url": "https://github.com/10010100111000/AttackBoxModule/pull/269",
-      "draft": false,
-      "merged": true,
-      "merge_commit": "134f02c3a031530ce91c721de17454174f924ce6"
-    }
+    "id": "format",
+    "branch": "lab/htb-format",
+    "status": "implementation_in_progress",
+    "challenges": [],
+    "evidence": null,
+    "note": "已从当前 main 创建独立分支；完成公开 Writeup 交叉核对、制作计划与 provisional source-lock。下一步先恢复/确认原始 microblog 源码和许可证、锁定组件版本，再实现正常业务与真实攻击链。当前没有 Challenge、镜像或 E2E 验收结果。"
   }
 }
