@@ -30,11 +30,50 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Verify all three Challenge Flag mappings
+      - name: Verify progressive Challenge entry and Flag contracts
         run: |
           set -euo pipefail
           python3 scripts/generate_hacknet_release.py --version 0.2.0 --check
           python3 -m py_compile scripts/generate_hacknet_release.py labs/hacknet/tests/player_path.py labs/hacknet/tests/run_player_path.py
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          web_path = Path("challenges/hacknet-web/Community Portal.md")
+          user_path = Path("challenges/hacknet-social/HackNet Social.md")
+          root_path = Path("challenges/from-mikey-to-root/From Mikey to Root.md")
+          manifest = json.loads(Path("labs/hacknet/flags/releases/0.2.0.json").read_text())
+          flags = manifest["flags"]
+
+          def answers(path):
+              source = path.read_text()
+              blocks = [part.split(chr(10) + "~~~", 1)[0] for part in source.split("~~~quiz" + chr(10))[1:]]
+              values = []
+              for block in blocks:
+                  lines = block.splitlines()
+                  kind = next((line.split(":", 1)[1].strip() for line in lines if line.startswith("kind:")), None)
+                  answer = next((line.split(":", 1)[1].strip().strip('"') for line in lines if line.startswith("answer:")), None)
+                  hint = next((line.split(":", 1)[1].strip() for line in lines if line.startswith("hint:")), None)
+                  assert kind == "flag" and answer and hint, f"Malformed Quiz block: {path}"
+                  values.append(answer)
+              return values
+
+          web = web_path.read_text()
+          user = user_path.read_text()
+          root = root_path.read_text()
+          assert "category: Web Security" in web
+          assert "http://hacknet.trytopwn.test/" in web and "/etc/hosts" in web
+          assert "category: Linux Fundamentals" in user
+          assert "category: Linux Privilege Escalation" in root
+          for source, path in ((user, user_path), (root, root_path)):
+              assert "http://" not in source and "/etc/hosts" not in source
+              assert "hacknet.trytopwn.test" not in source and "Access:" not in source
+          assert "system administrator" not in root.lower()
+          assert answers(web_path) == [flags["web"]]
+          assert answers(user_path) == [flags["web"], flags["user"]]
+          assert answers(root_path) == [flags["web"], flags["user"], flags["sandy"], flags["backup"], flags["root"]]
+          print("PASS: only the Web Challenge discloses the required HTTP/hosts entry; User and full Root Challenges use cumulative Flag sets")
+          PY
 
       - name: Build the real HackNet target image
         run: docker build --pull --progress=plain -t ttp-hacknet:player-path labs/hacknet
