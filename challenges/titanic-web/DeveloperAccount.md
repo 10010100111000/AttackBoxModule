@@ -14,8 +14,6 @@ lab: titanic
 
 Titanic Ocean Lines 的预订服务与工程团队的工作空间共享着部分运营资料。请从公开业务开始，检查应用数据与开发账户之间的信任边界，并完成开发账户阶段的验证。
 
-**访问入口：** `http://<靶机 IP>:80/`
-
 ~~~quiz
 title: 获取预订运营档案的 Flag
 kind: flag
