@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate versioned Trick Flags and synchronize baked seeds with four Challenges."""
+"""Generate versioned Trick Flags and synchronize cumulative Challenge answers."""
 from __future__ import annotations
 
 import argparse
@@ -15,10 +15,10 @@ MANIFEST_DIR = LAB / "flags/releases"
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 CHALLENGES = {
-    "database": (ROOT / "challenges/trick-payroll-records/Payroll Records.md", ["database"]),
-    "file": (ROOT / "challenges/trick-file-disclosure/File Disclosure.md", ["database", "file"]),
-    "user": (ROOT / "challenges/trick-marketing-access/Marketing Access.md", ["database", "file", "user"]),
-    "root": (ROOT / "challenges/trick-service-recovery/Service Recovery.md", ["database", "file", "user", "root"]),
+    "database": (ROOT / "challenges/trick-payroll-records/Payroll Records.md", ("database",)),
+    "file": (ROOT / "challenges/trick-file-disclosure/File Disclosure.md", ("database", "file")),
+    "user": (ROOT / "challenges/trick-marketing-access/Marketing Access.md", ("database", "file", "user")),
+    "root": (ROOT / "challenges/trick-service-recovery/Service Recovery.md", ("database", "file", "user", "root")),
 }
 
 
@@ -74,20 +74,7 @@ def main() -> None:
             challenge = challenge[:match.start(1)] + value + challenge[match.end(1):]
         path.write_text(challenge, encoding="utf-8")
 
-    print(f"Trick release {version}: {action}; four distinct Flag seeds and Challenge answers synchronized")
-
-
-if __name__ == "__main__":
-    main()
-, challenge)
-        expected = [flags[name] for name in flag_names]
-        if answers != expected or "lab: trick" not in challenge:
-            raise SystemExit(f"{stage} Challenge Flag order/count does not match its progressive stage")
-        for old, value in zip(answers, expected):
-            challenge = challenge.replace(f'answer: "{old}"', f'answer: "{value}"', 1)
-        path.write_text(challenge, encoding="utf-8")
-
-    print(f"Trick release {version}: {action}; four distinct Flag seeds and Challenge answers synchronized")
+    print(f"Trick release {version}: {action}; four distinct Flag seeds and progressive Challenge answers synchronized")
 
 
 if __name__ == "__main__":
