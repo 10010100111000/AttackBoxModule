@@ -9,11 +9,7 @@ level: easy
 lab: bountyhunter
 ---
 
-Bounty Hunters 邀请研究人员试用新的漏洞报告门户。请从全新靶机实例开始，独立检查报告处理流程，并完成主机普通账户的访问验证。
-
-本题只考察普通用户阶段。请从公开入口重新完成必要的 Web 调查、配置读取和凭据验证，不依赖其他 Challenge 的会话、Flag 或已取得的主机权限；取得 development 用户访问后提交 User Flag，不要求完成 Root 阶段。
-
-**访问入口：** `http://<靶机IP>:80/`。
+Bounty Hunters 邀请研究人员试用新的漏洞报告门户。试用人员可以提交报告，团队则会在后台检查内容并联系报告提交者。
 
 ~~~quiz
 title: 获取 development 用户的 User Flag
