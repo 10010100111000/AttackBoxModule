@@ -1,6 +1,7 @@
 ---
 category: Linux Fundamentals
 tags:
+  - PHP Code Injection
   - Credential Reuse
   - SSH
 summary: 一家安全公司的基础设施即将接受检查，客户给出的资料却少得可怜。
