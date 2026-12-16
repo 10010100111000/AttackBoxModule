@@ -34,10 +34,12 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 获取 Horizontall 系统级访问的 Flag
+title: 获取 Root Flag
 kind: flag
 prompt: |
-  提交本阶段取得的完整系统级 Flag。
+  提交目标主机 root 主目录中的完整 Root Flag。
 answer: "TTP{ybgllcito7riarc5}"
 match: trim
+hint: |
+  取得普通账户访问后，检查内部服务的监听范围及其本地授权关系。
 ~~~
