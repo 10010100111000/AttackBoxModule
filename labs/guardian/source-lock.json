@@ -16,7 +16,7 @@
       "source": "https://httpd.apache.org/",
       "license": "Apache-2.0",
       "decision": "match observed service fingerprint; pin Ubuntu package revision",
-      "package_revision": "2.4.52-1ubuntu4.28 (observed in CI #48360842517)"
+      "package_revision": "2.4.52-1ubuntu4.29 (observed in audit CI #49780347549; Jammy archive patch update; upstream Apache remains 2.4.52)"
     },
     {
       "name": "OpenSSH",
