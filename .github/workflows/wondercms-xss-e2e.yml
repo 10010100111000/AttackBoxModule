@@ -1,6 +1,14 @@
 name: WonderCMS XSS single-instance full-chain E2E
 
 on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "labs/wondercms-xss/**"
+      - "challenges/wondercms-review/**"
+      - "scripts/generate_wondercms_release.py"
+      - ".github/workflows/wondercms-xss-e2e.yml"
+      - ".github/workflows/wondercms-xss-release.yml"
   pull_request:
     paths:
       - "labs/wondercms-xss/**"
