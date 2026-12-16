@@ -11,15 +11,7 @@ lab: health
 
 从公开的 Health Monitoring Tool 入口开始，完成内部 Gogs 数据访问与凭据恢复，再通过真实 SSH 服务取得普通 Linux 用户的访问权限。本题从全新靶机状态独立起步，不依赖 Web Challenge 的完成记录。
 
-**访问入口：** `http://health.test/`，SSH 服务位于 TCP 22。
-
-在 AttackBox 的 hosts 文件中添加目标映射：
-
-```text
-TARGET_IP health.test
-```
-
-将 `TARGET_IP` 替换为当前靶机实例的 IP。
+**访问入口：** `http://<靶机 IP>:80/`。直接通过目标 IP 访问，无需配置 hosts 或额外域名；主机 SSH 服务位于 TCP 22。
 
 ~~~quiz
 title: Retrieve the internal application's Flag
