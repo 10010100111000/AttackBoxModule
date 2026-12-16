@@ -12,10 +12,6 @@ on:
   pull_request:
     paths:
       - "labs/strutted/**"
-      - "challenges/strutted-web/**"
-      - "challenges/strutted-user/**"
-      - "challenges/strutted-linux/**"
-      - "scripts/generate_strutted_release.py"
       - ".github/workflows/strutted-lab.yml"
 
 permissions:
