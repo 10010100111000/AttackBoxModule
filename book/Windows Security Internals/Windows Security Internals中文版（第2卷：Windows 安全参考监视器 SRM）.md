@@ -542,7 +542,7 @@ SeTcbPrivilege  此特权的名称来源于*可信计算基（TCB）*，这�
 
 SeLoadDriverPrivilege  我们可以通过 NtLoadDriver 系统调用加载新的内核驱动程序，尽管更常见的是使用 SCM。此特权是成功执行该系统调用所必需的。请注意，拥有此特权并不能让你绕过内核驱动程序检查，如代码签名。
 
-SeTakeOwnershipPrivilege 和 SeRelabelPrivilege  这两项特权分别支持对象所有权变更和强制完整性标签调整。`SeTakeOwnershipPrivilege` 在访问检查的特权处理阶段满足 `WRITE_OWNER` 请求，使调用者能够取得对象所有权。通过该特权取得所有权时，调用者可以将对象所有者设置为自己的账户 SID；`SeRestorePrivilege` 则允许将对象所有者设置为任意有效的用户或组 SID。`SeRelabelPrivilege` 用于修改对象的强制完整性标签。执行标签修改时，Mandatory Integrity Check（MIC）会将 `WRITE_OWNER` 纳入该特权对应的允许访问掩码，使请求通过强制完整性检查；随后，安全描述符设置操作完成 Mandatory Label 的更新。两项特权的授权目标和处理阶段不同，我们将在第 6 章进一步看到强制标签的设置过程。
+SeTakeOwnershipPrivilege 和 SeRelabelPrivilege  这两项特权分别支持对象所有权变更和强制完整性标签调整。`SeTakeOwnershipPrivilege` 在访问检查的特权处理阶段满足 `WRITE_OWNER` 请求，使调用者能够取得对象所有权。通过该特权取得所有权时，调用者可以将对象所有者设置为自己的用户 SID，或设置为其令牌中带有 `SE_GROUP_OWNER` 属性的组 SID；`SeRestorePrivilege` 则允许将对象所有者设置为任意有效的用户或组 SID。`SeRelabelPrivilege` 用于修改对象的强制完整性标签。执行标签修改时，Mandatory Integrity Check（MIC）会将 `WRITE_OWNER` 纳入该特权对应的允许访问掩码，使请求通过强制完整性检查；随后，安全描述符设置操作完成 Mandatory Label 的更新。两项特权的授权目标和处理阶段不同，我们将在第 6 章进一步看到强制标签的设置过程。
 
 我们将在后续章节讨论安全描述符(Security Descriptor)和访问检查时，查看这些特权使用的具体示例。现在，让我们转向通过沙箱限制访问的方法。
 
@@ -5802,7 +5802,7 @@ Status               Privileges                 GrantedAccess
 
 为了展示特权检查如何影响访问结果，我们查询调用者的链接令牌 ❻。如第 4 章所述，UAC 会为拆分令牌管理员提供关联的完整令牌。除非当前账户属于使用拆分令牌的管理员，否则此命令可能无法获得可用的链接令牌。随后，我们在链接令牌上启用 `SeTakeOwnershipPrivilege` ❼，再次请求 `WriteOwner`。在本书的访问检查模型中，该特权可满足相应的 `WRITE_OWNER` 请求，因此结果变为 `STATUS_SUCCESS`，并授予 `WriteOwner` ❽。`Privileges` 列显示该特权参与了访问检查。
 
-获得 `WRITE_OWNER` 后，调用者取得了修改对象所有者字段的访问权。实际更新通过 `SetSecurityInfo` 或 `SetNamedSecurityInfo` 等安全描述符 API 完成，并在 `SECURITY_INFORMATION` 中指定 `OWNER_SECURITY_INFORMATION`。设置的所有者 SID 必须符合赋值规则：调用者未启用 `SeRestorePrivilege` 时，目标 SID 必须存在于其令牌中，并带有 `SE_GROUP_OWNER` 属性；启用 `SeRestorePrivilege` 后，可以指定任意有效的用户或组 SID。`WRITE_OWNER` 授予的是所有者字段的修改权限；修改 DACL 需要 `WRITE_DAC`，文件数据写入则由相应的数据访问权限控制。
+获得 `WRITE_OWNER` 后，调用者取得了修改对象所有者字段的访问权。实际更新通过 `SetSecurityInfo` 或 `SetNamedSecurityInfo` 等安全描述符 API 完成，并在 `SECURITY_INFORMATION` 中指定 `OWNER_SECURITY_INFORMATION`。设置的所有者 SID 必须符合赋值规则：调用者未启用 `SeRestorePrivilege` 时，可以指定自己的用户 SID，或指定令牌中带有 `SE_GROUP_OWNER` 属性的组 SID；启用 `SeRestorePrivilege` 后，可以指定任意有效的用户或组 SID。`WRITE_OWNER` 授予的是所有者字段的修改权限；修改 DACL 需要 `WRITE_DAC`，文件数据写入则由相应的数据访问权限控制。
 
 如前所述，建议在调试器中运行此脚本并单步进入 `Get-PSGrantedAccess`，以跟随访问检查过程，从而更好地理解它。我还建议尝试在安全描述符中使用不同的值组合。
 
