@@ -250,6 +250,44 @@ jobs:
           test "$admin_before" = "$admin_after"
           echo "PASS: service recovered and instance credentials remained stable after restart"
 
+      - name: Run User and Root Challenge paths from separate fresh targets
+        env:
+          H2C_SMUGGLER: /tmp/h2csmuggler/h2csmuggler.py
+        run: |
+          set -euo pipefail
+          docker rm -f caption-ci >/dev/null 2>&1 || true
+          for challenge in user root; do
+            echo "=== Fresh Caption target for $challenge Challenge ==="
+            docker rm -f caption-player-target >/dev/null 2>&1 || true
+            docker run -d --name caption-player-target \
+              --memory=1536m --cpus=2 --pids-limit=512 \
+              --add-host=caption.ttp:127.0.0.1 \
+              --add-host=host.docker.internal:host-gateway \
+              -p 127.0.0.1:12222:22 \
+              -p 127.0.0.1:18080:80 \
+              -p 127.0.0.1:18088:8080 \
+              ttp-caption:ci >/dev/null
+            ready=0
+            for attempt in $(seq 1 180); do
+              state=$(docker inspect --format='{{.State.Status}}' caption-player-target)
+              health=$(docker inspect --format='{{.State.Health.Status}}' caption-player-target)
+              if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+                docker logs caption-player-target
+                exit 1
+              fi
+              if [ "$health" = healthy ]; then ready=1; break; fi
+              sleep 3
+            done
+            if [ "$ready" != 1 ]; then
+              docker logs caption-player-target
+              exit 1
+            fi
+            /tmp/caption-attacker-venv/bin/python labs/caption/tests/player_e2e.py
+            docker stats --no-stream caption-player-target --format "Caption $challenge memory={{.MemUsage}} pids={{.PIDs}}"
+            docker rm -f caption-player-target >/dev/null
+          done
+          echo "PASS: User and complete Root Challenge paths each started from a separate fresh target; full chain verified all cumulative Flags."
+
       - name: Record image and runtime footprint
         if: always()
         run: |
@@ -261,9 +299,10 @@ jobs:
       - name: Container logs on failure
         if: failure()
         run: |
-          docker logs --tail 200 caption-ci || true
+          docker logs --tail 200 caption-ci 2>/dev/null || true
+          docker logs --tail 200 caption-player-target 2>/dev/null || true
           docker exec caption-ci supervisorctl -c /etc/supervisor/supervisord.conf status || true
 
       - name: Cleanup
         if: always()
-        run: docker rm -f caption-isolation-ci caption-ci || true
+        run: docker rm -f caption-isolation-ci caption-ci caption-player-target || true
