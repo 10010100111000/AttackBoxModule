@@ -40,11 +40,13 @@ jobs:
           player = Path("labs/guardian/tests/player-xss-browser-e2e.py").read_text()
           fullchain = Path("labs/guardian/tests/player-fullchain-e2e.py").read_text()
           seed = Path("labs/guardian/app/portal/scripts/seed.php").read_text()
-          assert "guardian.trytopwn.test" in challenge
+          assert "http://<靶机 IP>:80/" in challenge
+          assert "guardian.trytopwn.test" not in challenge
           assert "portal.guardian.trytopwn.test" not in challenge
           assert "gitea.guardian.trytopwn.test" not in challenge
           assert "http://portal.guardian.trytopwn.test/login.php" in landing
           assert "password for Gitea:" in seed
+          assert 'LANDING = "http://guardian"' in player
           assert "def discover_portal()" in player
           assert "def discover_gitea_host(" in player
           assert "HTTP Host enumeration" in player
