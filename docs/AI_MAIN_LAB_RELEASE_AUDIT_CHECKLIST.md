@@ -458,13 +458,13 @@
 ### sau-user-foothold
 - [x] `challenges/sau-user-foothold/Sau User Foothold.md` — 明确 IP:55555 直达 Request Baskets、User 阶段止于 puma 命令执行与 User Flag、不要求 SSH/Root；Hint 指向 basket 转发和 Maltrail 登录处理。答案与 0.1.0 Manifest 一致，已有 User-stage Run #42 通过，本轮仅改文案未重跑 E2E。
 ### shared
-- [ ] `challenges/shared/Shared.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/shared/Shared.md` — 补齐全新实例起点和三阶段 Flag 目标；明确先映射 shared 主站，checkout 子域名通过正常购物车结算流程发现后再映射；User/Root Hint 对齐 IPython 与 Redis 实际路径。
 ### shared-cookie
-- [ ] `challenges/shared-cookie/Checkout Cookie Injection.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/shared-cookie/Checkout Cookie Injection.md` — 明确结算子域名从正常购物车流程发现，避免预先映射；Hint 指向 custom_cart Cookie 中商品编码的处理。Web Flag 与 0.1.0 Manifest 一致。
 ### shared-ipython
-- [ ] `challenges/shared-ipython/IPython Scheduled Startup.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/shared-ipython/IPython Scheduled Startup.md` — 明确从全新实例重做结算 SQLi、凭据恢复与 SSH james_mason，再通过定时 IPython startup 取得 dan_smith；不依赖 Web Challenge 会话。
 ### shared-redis
-- [ ] `challenges/shared-redis/Redis Lua Sandbox Escape.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/shared-redis/Redis Lua Sandbox Escape.md` — 明确从全新实例独立重做 SQLi/SSH/IPython 前置路径，再审查 redis_connector_dev、Redis 认证与 Lua 执行环境；不依赖其他 Challenge 的会话或 Flag。
 ### shocker
 - [ ] `challenges/shocker/Shocker.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### shocker-cgi-shellshock
@@ -1117,3 +1117,15 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - 文案修订：明确本题从全新实例开始，止于 puma 命令执行和 User Flag，不要求 SSH 或 Root；Hint 指向 Request Baskets 转发设置与 Maltrail 登录失败处理，不直接给出 payload。
 - 验收：已有 User-stage Run #42（GitHub Actions run 49667802819）通过，正常业务、Request Baskets 建桶/转发、内部 Maltrail、命令注入和 puma Flag 均验证成功。本轮仅改 Challenge 文案，未重跑 E2E。
 - 判定：Challenge 正文 / Quiz / Hint / 入口与真实实现、公开利用路径一致，完成复核。
+
+
+## Shared Challenge 文案复核（2026-12-16）
+
+- 公开依据：0xdf https://0xdf.gitlab.io/2022/11/12/htb-shared.html；HHousen https://htb.haydenhousen.com/machines/shared；7Rocky https://7rocky.github.io/en/htb/shared/。
+- 真实路径：shared.trytopwn.test 商店 → 正常购物车跳转至 checkout.shared.trytopwn.test → custom_cart Cookie SQLi → james_mason SSH → IPython 8.0.0 定时 startup → dan_smith → redis_connector_dev 认证流量 → loopback Redis 6.0.15 / CVE-2022-0543 Lua sandbox escape → Root。
+- 本地实现证据：labs/shared/Dockerfile 固定 Debian 11、MariaDB 10.5.15、Redis 6.0.15、IPython 8.0.0；labs/shared/nginx.conf 定义 shared 与 checkout 两个 HTTPS vhost；app/index.php 的结算链接指向 checkout.shared.trytopwn.test；app/checkout.php 将 custom_cart 商品编码拼入 SQL；redis_connector_dev.go 通过 RESP AUTH 后执行 INFO；redis.conf 只绑定 127.0.0.1；entrypoint.sh 安装三枚 Flag 并启动真实 cron、PHP-FPM、SSH、Nginx、Redis 和 MariaDB。
+- 入口修正：只要求先将 shared.trytopwn.test 映射到目标 IP；checkout.shared.trytopwn.test 从购物车结算按钮/跳转中发现后再映射，不预先添加未发现的子域名。自签名 TLS 证书 SAN 覆盖两个实际 vhost。
+- 阶段修正：IPython User Challenge 明确从全新实例重新完成 SQLi、凭据恢复和 SSH james_mason，再取得 dan_smith User Flag；Redis Root Challenge 明确从全新实例重做完整前置路径，不依赖前一道 Challenge 的会话或 Flag。
+- Quiz / Hint：Web Hint 指向 custom_cart Cookie 中商品编码进入查询；User Hint 指向 james_mason SSH 与定时 IPython startup profile；Root Hint 指向 redis_connector_dev 的 Redis 认证过程和 Lua 执行环境。三个 Flag 与 0.1.0 Manifest 的 locations、permissions 一致。
+- E2E：已有 Shared versioned release Run #36（GitHub Actions run 49668624412）通过。日志确认 web、user、root 三种模式各自启动独立目标；Web Flag 从公开结算流程取得；User 模式取得 dan_smith Flag 并验证其无法读取 Root Flag；Root 模式验证 IPython startup、Redis 6.0.15 loopback-only、Lua os.execute/io.popen 以 root 执行并取得精确 Root Flag。本轮仅改文案，未重跑 E2E。
+- 判定：四份 Challenge 的入口、独立起步、正文、Quiz、Hint、Flag 与真实实现和公开路径一致，完成复核。
