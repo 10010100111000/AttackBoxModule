@@ -3080,7 +3080,7 @@ User-Change-Password               ab721a53-1e2f-11d0-9819-00aa0040529b
 
 *代码清单 11-34：列出名称中包含 password 的控制访问权限*
 
-使用 `IsControl` 属性，我们过滤输出，使其仅包含名称中包含 password 的控制访问权限。如果扩展权限上的 `validAccesses` 属性设置为 `ControlAccess`，则 `IsControl` 属性为 true。结果包括两个常用的控制访问权限：`User-Change-Password` 和 `User-Force-Change-Password`，它们允许用户修改其用户对象的 `unicodePwd` 只写属性。我们无法使用 `WriteProp` 访问权限授予此能力。
+使用 `IsControl` 属性，我们过滤输出，使其仅包含名称中包含 password 的控制访问权限。如果扩展权限上的 `validAccesses` 属性设置为 `ControlAccess`，则 `IsControl` 属性为 true。结果包括两个常用的控制访问权限：`User-Change-Password` 和 `User-Force-Change-Password`。它们分别控制密码更改与密码重置操作；这两种操作都通过目录服务专门处理的密码属性更新完成，不能用普通的 `WriteProp` 权限替代。相关定义见 [User-Change-Password](https://learn.microsoft.com/en-us/windows/win32/adschema/r-user-change-password) 和 [User-Force-Change-Password](https://learn.microsoft.com/en-us/windows/win32/adschema/r-user-force-change-password)。
 
 这两个权限对应不同的密码操作。`User-Change-Password` 用于密码更改：被修改账户的调用者必须拥有该对象上的此控制访问权，并在操作中提供当前密码。`User-Force-Change-Password` 用于密码重置：调用者必须在目标账户对象上拥有此控制访问权，操作不要求提供目标账户的旧密码。两者不能互相替代，也不能仅凭拥有其中一个权限就认定密码操作必然成功；目录服务器还会检查密码编码、密码策略及其他适用约束。它们与第 10 章介绍的 SAM 用户访问权限 `ChangePassword` 和 `ForcePasswordChange` 在用途上相对应。
 
@@ -3145,7 +3145,7 @@ DS-Validated-Write-Computer              9b026da6-0d3c-465c-8bee-5199d7165cba
 
 这里的 `Self` 是访问掩码中的验证写入权限类别（`RIGHT_DS_WRITE_PROPERTY_EXTENDED`），与 ACE 中可能出现的 `SELF` 安全主体 SID 是两个不同概念。前者表示请求执行某种受验证约束的写入操作；后者用于在适用的目录对象安全描述符中代表对象自身对应的安全主体。分析 ACE 时必须分别识别访问掩码和 Trustee SID，不能因名称相似而混淆。
 
-验证写入的可用范围由 AD DS 预定义的权利及对应服务器逻辑决定。`Self-Membership` 是其中一个例子；其他验证写入还可以约束计算机对象的 DNS 主机名或 SPN 等属性。具体可写属性、允许值及验证条件由 MS-ADTS 定义，而不是由架构中的普通属性语法单独决定。
+验证写入的可用范围由 AD DS 预定义的权利及对应服务器逻辑决定。`Self-Membership` 是其中一个例子；其他验证写入还可以约束计算机对象的 DNS 主机名或 SPN 等属性。具体可写属性、允许值及验证条件由 MS-ADTS 定义，而不是由架构中的普通属性语法单独决定。参见 [MS-ADTS：Validated Writes](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/20504d60-43ec-458f-bc7a-754eb64446df) 和 [MS-ADTS：Member](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/1dea6a2c-a692-427f-8571-68a8a5c7b735)。
 
 我们不会为写入验证访问权限执行示例访问检查，因为它与代码清单 11-35中针对控制访问权限的检查相同；只需更改查询的扩展权限，并检查是否授予了Self访问权限。与ControlAccess一样，非对象ACE也可能授予Self访问权限，而无需针对写入验证访问权限的特定ACE。
 
@@ -3249,9 +3249,11 @@ PS> $user.SetPassword($pwd, $false)
 
 目录的根域与整个林共享其域配置和架构，这意味着对其他域中用户的更改最终会复制到根域。但允许子域修改域配置或架构并不是一个好主意，因此服务器实现了一种保护对象免受直接修改、删除或移动的方法。
 
-服务器并未将此保护存储为对象属性或 ACE，而是在安全描述符中将资源管理器控制标志设置为 1。技术规范将此位标志称为 SECURITY_PRIVATE_OBJECT。如果对象的安全描述符设置了此标志，并且对象位于架构或配置的命名上下文中，则除非用户的属主 SID 与执行修改的域控制器属于同一域，否则用户无法修改该对象。
+服务器并未将此保护存储为普通对象属性或 ACE，而是在安全描述符的 Resource Manager Control 字段中设置 `SECURITY_PRIVATE_OBJECT` 位（值为 `0x01`）。该标志会触发目录服务针对架构和配置命名上下文中相关对象的额外安全检查；它不是一条普通的拒绝 ACE，也不能仅通过检查 DACL 来判断对象是否受到这种保护。
 
-例如，配置中的大多数对象由 *Enterprise Admins* 组（在根域中定义的 *通用* 组）拥有。因此，如果对象受保护，只有根域中的域控制器才能直接修改它。代码清单 11-41 包含一个简短脚本，通过检查资源管理器控制标志来搜索配置命名上下文中的受保护对象。据我所知，没有其他 Windows 功能使用这些资源管理器控制标志。
+需要区分请求者权限与执行操作的域控制器限制。对于规范定义的对象重命名或移动等操作，协议还会检查请求者是否为该对象的所有者；此外，处理受保护对象的域控制器必须属于林根域，或属于该对象当前所有者所在的域。也就是说，这项机制同时约束谁可以发起特定操作，以及哪一台域控制器可以处理该操作，不能简化为“用户的 SID 必须与域控制器属于同一域”。这些额外条件不取代操作本身所需的目录访问权。
+
+例如，配置命名上下文中的许多对象由 *Enterprise Admins* 组（在林根域中定义的通用组）拥有。对这类受保护对象执行适用操作时，域控制器必须满足上述域成员关系条件；具体操作还须满足相应的所有者要求和访问检查。代码清单 11-41 包含一个简短脚本，通过检查 Resource Manager Control 字段来搜索配置命名上下文中的受保护对象。相关规则见 [MS-ADTS：Security Considerations](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/7afacb02-548b-4e74-bf96-04b0bf0c71b6) 和 [MS-ADTS：Security Descriptor Requirements](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/081c41f0-4c8d-4ab0-971d-77ec2504375a)。
 
 
 
