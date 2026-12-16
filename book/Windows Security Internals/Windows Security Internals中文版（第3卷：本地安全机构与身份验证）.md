@@ -623,7 +623,7 @@ RelativeId                           Attributes
 PS> Get-SamAlias -Domain $domain -InfoOnly
 Name          Sid
 ----          ---
-❶ Awesome Users S-1-5-21-1653919079-861867932-2690720175-101
+❶ Awesome Users S-1-5-21-2318445812-3516008893-216915059-1004
 
 ❷ PS> $alias = Get-SamAlias -Domain $domain -Name "Awesome Users"
 ❸ PS> Get-SamAliasMember -Alias $alias
