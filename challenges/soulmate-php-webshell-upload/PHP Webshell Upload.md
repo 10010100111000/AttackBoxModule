@@ -10,11 +10,7 @@ Soulmate 的文件协作门户与社区应用运行在同一台主机上，但�
 
 本题只提交社区应用服务的 Flag。无需先完成 CrushFTP Admin Access 或其他 Soulmate Challenge。
 
-**访问入口：**
-- 社区主站：`http://soulmate.trytopwn.test/`
-- 文件门户：`http://ftp.soulmate.trytopwn.test/`
-
-请将以上两个主机名解析到当前靶机 IP。每道专项 Challenge 都从靶机初始状态开始，不依赖其他 Challenge 的完成结果。
+**初始访问入口：** `http://<靶机 IP>:80/`。Nginx 默认虚拟主机直接提供社区主站，无需预先配置 hosts。文件门户使用独立虚拟主机，请从初始入口和可访问服务中自行发现其主机名；确认后再按需将发现的名称映射到同一靶机 IP。不要预先假定或添加未发现的子域名。
 
 ~~~quiz
 title: 获取社区应用服务的 Flag
