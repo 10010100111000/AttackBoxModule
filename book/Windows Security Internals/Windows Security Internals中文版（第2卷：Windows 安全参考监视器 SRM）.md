@@ -4887,7 +4887,7 @@ function Get-DiscretionaryAccess {
         $continue_check = $true
         switch($ace.Type) {
             "Allowed" {
-              ❺ if (Test-NtTokenGroup -Token $token $sid) {
+              ❺ if (Test-NtTokenGroup -Token $token -Sid $sid -Restricted:$Restricted) {
                     $access = Revoke-NtAccessMask $access $ace.Mask
                     if ($null -ne $Context.ObjectTypes) {
                         Revoke-ObjectTypeTreeAccess $Context.ObjectTypes $ace.Mask
@@ -5038,14 +5038,14 @@ if ($token.Restricted -and
 
 示例首先执行原有的所有者身份检查❶。如果令牌不满足所有者匹配条件，就不会根据所有者身份授予 `ReadControl` 或 `WriteDac`。随后对受限令牌执行额外检查❷：在本例的实现中，所有者 SID 还必须满足限制 SID 列表的匹配条件，才能获得相应的隐含权限。
 
-自主访问检查也采用两阶段的处理方式。为了复用原有算法，本例为 `Get-DiscretionaryAccess` 增加布尔型 `Restricted` 开关，并将该参数传递给 `Test-NtTokenGroup`，使同一套 ACE 处理逻辑能够针对普通身份或限制 SID 列表执行检查。代码清单 7-20 演示了允许 ACE 的处理。
+自主访问检查也采用两阶段的处理方式。为了复用原有算法，本例为 `Get-DiscretionaryAccess` 增加布尔型 `Restricted` 开关，并将该参数传递给 `Test-NtTokenGroup`。普通身份检查使用令牌的常规启用 SID；限制 SID 检查则通过 `-Restricted` 将匹配范围切换到 Restricting SID 列表。允许 ACE 和拒绝 ACE 都必须使用同一轮对应的身份集合。代码清单 7-20 展示允许 ACE 的处理方式。
 
 
 
 
 ```
 "Allowed" {
-    if (Test-NtTokenGroup -Token $token $sid -Restricted:$Restricted) {
+    if (Test-NtTokenGroup -Token $token -Sid $sid -Restricted:$Restricted) {
         $access = Revoke-NtAccessMask $access $ace.Mask
     }
 }
