@@ -19,13 +19,7 @@ lab: trick
 
 随后检查 Marketing 页面的文件加载参数，判断其路径处理是否能够越过预期目录边界。取得 PHP-FPM 进程可读取的主机文件后，继续验证服务账户与 SSH 主机账户之间的权限边界，并取得主机普通用户阶段的 Flag。
 
-**初始访问入口：** `http://trick.test/`（HTTP TCP/80）。先只添加以下 hosts 映射：
-
-```text
-<TARGET_IP> trick.test
-```
-
-通过 AXFR 发现 Payroll 后，再添加实际发现的 Payroll 主机名；Marketing 主机名必须通过 Payroll 的 SQL 注入与文件读取路径发现，不能预先假定它会出现在 AXFR 结果中。确认 Marketing 主机名后，再将它映射到同一目标 IP。无需先完成其他 Trick Challenge。
+**初始访问入口：** `http://<靶机 IP>:80/`。Nginx 默认虚拟主机直接提供公开站点，无需预先配置 hosts。DNS 区域名称为 `trick.test`，可直接向靶机 IP 查询 AXFR；发现 Payroll 后再映射其主机名。Marketing 主机名必须通过 Payroll 的 SQL 注入与文件读取路径发现，不能预先假定它会出现在 AXFR 结果中。确认 Marketing 主机名后，再将它映射到同一目标 IP。无需先完成其他 Trick Challenge。
 
 ```quiz
 title: 获取主机普通用户的 Flag
