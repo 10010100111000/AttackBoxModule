@@ -32,7 +32,7 @@ permissions:
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Validate versioned Flags and Challenges
@@ -72,19 +72,29 @@ jobs:
         run: |
           docker cp labs/era/tests/web-preview-proof.sh era-ci:/tmp/era-web-preview-proof.sh
           docker exec era-ci bash /tmp/era-web-preview-proof.sh
-      - name: Replace smoke target with a pristine player target
+      - name: Run each independent Era Challenge from a fresh target
+        shell: bash
         run: |
-          docker rm -f era-ci
-          docker run -d --name era-player-target --network era-e2e --network-alias target --memory 1g --cpus 2 ttp-era:ci
-          for i in $(seq 1 45); do
-            status="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}starting{{end}}' era-player-target)"
-            if [ "$status" = healthy ]; then break; fi
-            if [ "$status" = unhealthy ]; then docker logs era-player-target; exit 1; fi
-            sleep 3
+          set -euo pipefail
+          docker rm -f era-ci >/dev/null 2>&1 || true
+          docker rm -f era-player-target >/dev/null 2>&1 || true
+          docker network rm era-e2e >/dev/null 2>&1 || true
+          for challenge in archive identity ftp user root integrated; do
+            echo "=== Fresh Era target for $challenge Challenge ==="
+            docker rm -f era-player-target >/dev/null 2>&1 || true
+            docker run -d --name era-player-target --network era-e2e --network-alias target --memory 1g --cpus 2 ttp-era:ci >/dev/null
+            ready=0
+            for i in $(seq 1 60); do
+              status="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}starting{{end}}' era-player-target)"
+              if [ "$status" = healthy ]; then ready=1; break; fi
+              if [ "$status" = unhealthy ]; then docker logs era-player-target; exit 1; fi
+              sleep 3
+            done
+            test "$ready" = 1
+            docker run --rm --network era-e2e --name attacker -e ERA_STAGE="$challenge" ttp-era-attacker:ci
+            docker rm -f era-player-target >/dev/null
           done
-          test "$(docker inspect --format '{{.State.Health.Status}}' era-player-target)" = healthy
-      - name: Run complete external player chain from a pristine target
-        run: docker run --rm --network era-e2e --name attacker ttp-era-attacker:ci
+          echo "PASS: all five focused Era Challenges and the integrated Era Challenge completed from fresh targets"
       - name: Print logs on failure
         if: failure()
         run: |
