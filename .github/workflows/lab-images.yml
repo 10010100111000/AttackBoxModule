@@ -374,7 +374,7 @@ jobs:
             /tmp/race-playwright/bin/pip install --disable-pip-version-check playwright==1.65.3 paramiko==3.5.1
             /tmp/race-playwright/bin/python -m playwright install chromium
             ui_secret="RaceAdminUi-$(openssl rand -hex 8)!Test9"
-            RACE_BASE_URL=http://127.0.0.1:18081/racers RACE_RESET_TOKEN="$reset_token" RACE_UI_TEST_SECRET="$ui_secret" RACE_MAX_PASSWORD_FILE=/tmp/race-max-password /tmp/race-playwright/bin/python labs/race/tests/admin-ui.py
+            RACE_BASE_URL=http://127.0.0.1:18081/racers RACE_RESET_TOKEN="$reset_token" RACE_UI_TEST_SECRET="$ui_secret" RACE_MAX_PASSWORD_FILE=/tmp/race-max-password /tmp/race-playwright/bin/python labs/race/tests/admin-ui-player.py
             echo "CHECK Grav Admin-created page survives a container restart"
             docker restart "$test_container" >/dev/null
             ready_after_restart=0
@@ -408,7 +408,7 @@ jobs:
             docker exec -e EXPECTED_WEB_FLAG="$expected_web_flag" "$test_container" sh -ec 'body="$(curl -fsS http://127.0.0.1/racers/race-ci-twig-ui)"; printf "%s" "$body" | grep -q "uid=33(www-data)"; printf "%s" "$body" | grep -Fq "$EXPECTED_WEB_FLAG"'
             echo "PASS: Admin UI-created Twig-enabled page persisted and rendered after container restart at $twig_page_file"
             echo "PASS: Admin UI-created and edited page persisted across container restart at $page_file"
-            RACE_BASE_URL=http://127.0.0.1:18081/racers RACE_UI_TEST_SECRET="$ui_secret" /tmp/race-playwright/bin/python labs/race/tests/admin-ui.py --delete
+            RACE_BASE_URL=http://127.0.0.1:18081/racers RACE_UI_TEST_SECRET="$ui_secret" /tmp/race-playwright/bin/python labs/race/tests/admin-ui-player.py --delete
             remaining_page="$(docker exec "$test_container" sh -ec 'find /var/www/html/racers/user/pages -type f -name default.md -exec grep -lF "Edited and saved through the real Grav Admin page editor." {} + | head -n1')"
             test -z "$remaining_page"
             echo "PASS: Admin-created page deleted through the real Grav Admin UI"
