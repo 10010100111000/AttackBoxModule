@@ -5,6 +5,9 @@ tags:
   - Credential Reuse
   - SSH
   - Cron
+  - ImageMagick
+  - CVE-2024-41817
+  - Shared Library Hijacking
 summary: 开发环境仍有一项尚未完成的主机维护审查。
 level: easy
 lab: titanic
