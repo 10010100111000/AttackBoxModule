@@ -153,17 +153,17 @@
 ### authentication
 - [ ] `challenges/authentication/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### base
-- [ ] `challenges/base/Base.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/base/Base.md` — 已重写为企业门户交接评估叙事；保留 IP:80 初始入口；核对 PHP 7.2 strcmp/数组参数、Vim 交换文件、上传目录、www-data、john 凭据复用及 sudo find 利用目标。修正 User Flag 描述，避免误称必须先切换到 john。历史玩家链证据沿用；本轮仅修改 Challenge 文案，不改 Docker、不重跑 E2E。
 ### base-web
-- [ ] `challenges/base-web/Base Web.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/base-web/Base Web.md` — 已重写为文件管理服务上线前评估叙事；IP:80 入口正确。Quiz 的 strcmp、.swp、PHP 7.2 NULL、上传目录和 www-data 均对应实际代码；Web 阶段 Flag 与当前可读的 User Flag 一致。仅修改文案，不改 Docker、不重跑 E2E。
 ### bashed
-- [ ] `challenges/bashed/Bashed.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/bashed/Bashed.md` — 已重写为开发服务器交接评估叙事；补齐 category 与受控 Tag；正文不再列举 PHPBash、脚本目录或攻击步骤；两个 Flag 分别对应 Web 服务账户和 root。入口 IP:80 正确。仅修改 Challenge 文案，不改 Docker、不重跑 E2E。
 ### bashed-phpbash-webshell
-- [ ] `challenges/bashed-phpbash-webshell/phpbash-webshell.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/bashed-phpbash-webshell/phpbash-webshell.md` — 已重写为开发资源清理/交接叙事；补齐 category 与 `Web Shell` Tag。依据 Arrexel/phpbash 上游定义，确认这是浏览器内半交互式 Web Shell，不是 Command Injection；Flag 对应 www-data 执行上下文。入口 IP:80 正确。仅修改文案，不改 Docker、不重跑 E2E。
 ### bashed-root-cron
-- [ ] `challenges/bashed-root-cron/root-cron.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/bashed-root-cron/root-cron.md` — 已改为服务器移交前的维护权限审计叙事；不再在正文提前列出 PHPBash、`/scripts`、脚本权限和 Cron 利用顺序；补齐 Linux Privilege Escalation 分类及 `Web Shell`、`Sudo`、`Cron` Tag。Root 目标和独立 IP:80 起点保留。仅修改文案，不改 Docker、不重跑 E2E。
 ### bike
-- [ ] `challenges/bike/Bike.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/bike/Bike.md` — 已将技术说明书式正文改为网站上线前的轻松业务叙事；保留 Web Security / SSTI，Flag 目标明确为目标主机 root 权限；Hint 只引导观察邮箱输入与页面响应。IP:80 入口正确。仅修改文案，不改 Docker、不重跑 E2E。
 ### boardlight
 - [ ] `challenges/boardlight/BoardLight.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### boardlight-web
