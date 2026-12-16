@@ -169,11 +169,11 @@
 ### boardlight-web
 - [x] `challenges/boardlight-web/BoardLight Web.md` — 改为供应商评估情境，正文不透露隐藏 CRM VHost；Tag 采用新增的受控 `PHP Code Injection`，不再使用泛化 RCE/CMS/Virtual Host。IP:80 初始入口正确，Web Flag 对应 www-data 可读文件；历史完整链 CI #47129777560 复用，本轮不重跑 E2E。
 ### bountyhunter
-- [~] `challenges/bountyhunter/BountyHunter.md` — 已改为安全研究团队 Beta 门户邀请叙事；补齐 Linux Privilege Escalation 分类及 XXE/Credential Reuse/SSH/Sudo Tag；Quiz 只要求对应 User/Root Flag，Hint 保留渐进方向。答案仍为 default 占位符，受 Lab release 阻断影响，不能标记可上线。
+- [~] `challenges/bountyhunter/BountyHunter.md` — 已补 HTTP IP:80 初始入口、同一靶机的 User/Root 两阶段范围及分别指向 XXE/凭据复用、sudo 票据验证器的 Hint。答案仍是 default 占位符，release Manifest 尚未生成，不能标记可上线。
 ### bountyhunter-skytrain-eval
-- [~] `challenges/bountyhunter-skytrain-eval/skytrain-eval.md` — 已改为 Skytrain 财务票据审核工单叙事；补齐 Linux Privilege Escalation / Sudo；删除正文提前说明 Python eval 细节，Quiz 仅描述当前 Flag 目标；作为非 Web Challenge 不提供 HTTP 入口，服务发现由学员自行完成。答案仍为 default 占位符，受 Lab release 阻断影响。
+- [~] `challenges/bountyhunter-skytrain-eval/skytrain-eval.md` — 已明确从全新实例的 HTTP IP:80 独立重走 XXE/凭据恢复/SSH 前置路径，再审查 sudo 票据验证器；补充 Root Flag Hint。答案仍是 default 占位符，release Manifest 尚未生成。
 ### bountyhunter-xml-external-entity
-- [~] `challenges/bountyhunter-xml-external-entity/xml-external-entity.md` — 已改为漏洞报告门户试用情境；补齐 Web Security / XXE；Quiz 仅呈现 User Flag 目标，Hint 指向报告提交与后台处理关系。答案仍为 default 占位符，受 Lab release 阻断影响。
+- [~] `challenges/bountyhunter-xml-external-entity/xml-external-entity.md` — 已纠正阶段分类：该题实际要求 XXE 读取配置、凭据复用并 SSH 取得 development User Flag，因此改为 Linux Fundamentals，而不是 Web-only；补齐独立 IP:80 起点及凭据复用 Hint。答案仍是 default 占位符，release Manifest 尚未生成。
 ### camera-database
 - [x] `challenges/camera-database/Camera Database.md` — 已明确从 HTTP IP:3305 Apache 默认页开始，无需 hosts 或先行端口扫描；SQLi、PHP 用户身份、MySQL UDF、`@@plugin_dir` 与 Root Flag Quiz/Hint 已对照真实实现。#22 独立网络攻击端从服务发现开始，完成真实 SQLi→PHP→UDF→MySQL UID 0，并通过 HTTP callback 取得与 Manifest 精确匹配的 Root Flag。
 ### cap-packet-drop
@@ -1066,3 +1066,17 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - E2E：自动触发的 [Trick 四阶段玩家路径验收 #49736595053](https://github.com/10010100111000/AttackBoxModule/actions/runs/49736595053) 通过。使用四个全新目标实例，分别接受 Database、File Disclosure、Marketing Access、Service Recovery；完整链从独立攻击端执行 DNS、SQLi/FILE、真实 PHP LFI、SSH 和 Fail2ban Root action，精确比较四枚 Flag。
 - CI 调整：Challenge 文案变更不再触发完整 Trick E2E；新增静态内容校验工作流。首次静态校验因 `py_compile` 生成未跟踪缓存文件失败，已将缓存重定向到 `/tmp`；[静态校验 #49736873116](https://github.com/10010100111000/AttackBoxModule/actions/runs/49736873116) 通过。后续只有 `labs/trick/**` 变化才触发完整玩家链 E2E。
 - 判定：四份 Challenge 的入口、题面、Quiz、Hint、Flag 与真实实现及公开路径一致；四阶段完整玩家链已验收。
+
+
+## BountyHunter Challenge 文案复核（2026-12-16）
+
+- Lab / Challenge：`bountyhunter`；综合 BountyHunter、XML External Entity（User）、Skytrain Ticket Validation（Root）。
+- 公开依据：Ilias1988 https://ilias1988.me/writeups/hackthebox/machines/bountyhunter/；RatedNull https://ratednull.com/htb-bountyhunter-write-up/；J. Perez Duerto https://jperezduerto.info/walkthroughs/bountyhunter/。
+- 真实路径：公开报告页 → JavaScript 中的 Base64 XML POST → PHP/libxml 外部实体解析 → 读取 `db.php` → 凭据复用 SSH development / User Flag → sudo 运行 `/opt/skytrain_inc/ticketValidator.py` → 票据编号前缀校验后对完整输入执行 Python `eval()` → 容器 Root Flag。
+- 本地实现证据：`labs/bountyhunter/site/resources/bountylog.js`；`site/tracker_diRbPr00f314.php`；`site/db.php`；`skytrain/ticketValidator.py`；`config/apache.conf`；`config/php-fpm.conf`；`scripts/entrypoint.sh`；`tests/attack_path.py`；`.github/workflows/bountyhunter-e2e.yml`。
+- 入口：三份 Challenge 均明确从 `http://<靶机IP>:80/` 开始。Apache 默认 vhost 直接提供公开门户，不需要 hosts 映射；XXE 专项和 Root 专项均要求从全新实例重走必要前置路径。
+- 分类修正：`xml-external-entity` 原标为 Web Security，却要求 SSH development User Flag；现改为 Linux Fundamentals，并明确其目标止于 User，不要求 Root。这样不再把 Web-only 目标与主机账户访问混为一谈。
+- 正文修订：综合题补 IP:80 起点与两阶段范围；User 专项明确 XML/凭据复用/SSH 的学习目标；Root 专项明确从全新入口重新取得 development，再审查票据验证器。Hints 分别指向 XML 提交与解析、配置凭据复用、票据前缀检查和完整表达式处理，不直接给出 payload。
+- Flag / 发布阻断：当前三份 Challenge 仍使用 `bountyhunter_*_default` 占位答案，尚无正式版本 Manifest；`bountyhunter-release.yml` 是手动发布工作流。没有擅自生成正式 Flag 或触发 release。故三份题面内容已修订，但仍保持部分完成，等待正式 release。
+- E2E 缺口：现有 `attack_path.py` 验证完整 XXE→SSH→sudo eval 链，并比较两枚 Flag，但工作流只启动一个目标实例跑完整链；尚未分别以三个全新实例验证综合题、User-only 和 Root-only Challenge 的独立起步。Docker 未改，本轮不运行 E2E；后续应先把验收脚本拆为 full/user/root 三种模式，再在 Docker 变更或明确验收阶段运行。
+- 判定：正文 / Quiz / Hint / 入口修订完成；正式 Flag 发布与三个独立玩家实例验收仍未完成。
