@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="570" viewBox="0 0 1500 570" role="img" aria-labelledby="title desc">
+  <title id="title">Active Directory LDAP 搜索与访问检查</title>
+  <desc id="desc">LDAP 搜索先确定搜索基点和范围，再对候选对象检查可见性与属性读取权限，之后根据可见属性求值过滤器并返回可读取的属性。</desc>
+  <defs>
+    <style>
+      .bg{fill:#fff}.head{font:700 25px 'Microsoft YaHei',sans-serif;fill:#17212b}.sub{font:15px 'Microsoft YaHei',sans-serif;fill:#52606d}
+      .box{fill:#f6f8fa;stroke:#718096;stroke-width:2;rx:14}.blue{fill:#eaf2ff;stroke:#3973b9}.green{fill:#eaf7ef;stroke:#39845a}.amber{fill:#fff5df;stroke:#b8872f}
+      .t{font:700 19px 'Microsoft YaHei',sans-serif;fill:#1e293b}.d{font:15px 'Microsoft YaHei',sans-serif;fill:#334155}.small{font:14px 'Microsoft YaHei',sans-serif;fill:#475569}
+      .arrow{fill:none;stroke:#536779;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.label{font:14px 'Microsoft YaHei',sans-serif;fill:#52606d}
+    </style>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#536779"/></marker>
+  </defs>
+  <rect class="bg" width="1500" height="570" rx="18"/>
+  <text class="head" x="54" y="54">LDAP 搜索不是绕过授权的目录枚举</text>
+  <text class="sub" x="54" y="83">AD DS 在搜索过程中同时控制对象可见性和属性值可见性；过滤器只能使用调用者有权看到的属性值进行匹配。</text>
+  <rect class="box blue" x="48" y="150" width="250" height="155"/>
+  <text class="t" x="173" y="190" text-anchor="middle">1. 搜索请求</text>
+  <text class="d" x="173" y="226" text-anchor="middle">Search Base</text>
+  <text class="d" x="173" y="252" text-anchor="middle">Search Scope</text>
+  <text class="d" x="173" y="278" text-anchor="middle">Filter / Attributes</text>
+  <path class="arrow" d="M298 228H350" marker-end="url(#arr)"/>
+  <rect class="box" x="355" y="150" width="250" height="155"/>
+  <text class="t" x="480" y="190" text-anchor="middle">2. 确定候选对象</text>
+  <text class="d" x="480" y="226" text-anchor="middle">Base / One-Level</text>
+  <text class="d" x="480" y="252" text-anchor="middle">/ Subtree</text>
+  <text class="small" x="480" y="280" text-anchor="middle">限定目录搜索范围</text>
+  <path class="arrow" d="M605 228H657" marker-end="url(#arr)"/>
+  <rect class="box amber" x="662" y="150" width="250" height="155"/>
+  <text class="t" x="787" y="190" text-anchor="middle">3. 对象可见性</text>
+  <text class="d" x="787" y="226" text-anchor="middle">通常检查父对象</text>
+  <text class="d" x="787" y="252" text-anchor="middle">List Contents</text>
+  <text class="small" x="787" y="280" text-anchor="middle">List Object：需启用后才生效</text>
+  <path class="arrow" d="M912 228H964" marker-end="url(#arr)"/>
+  <rect class="box amber" x="969" y="150" width="250" height="155"/>
+  <text class="t" x="1094" y="190" text-anchor="middle">4. 属性可见性</text>
+  <text class="d" x="1094" y="226" text-anchor="middle">Read Property</text>
+  <text class="d" x="1094" y="252" text-anchor="middle">属性 / 属性集 ACE</text>
+  <text class="small" x="1094" y="280" text-anchor="middle">无权读取的值按不存在处理</text>
+  <path class="arrow" d="M1219 228H1271" marker-end="url(#arr)"/>
+  <rect class="box green" x="1276" y="150" width="176" height="155"/>
+  <text class="t" x="1364" y="190" text-anchor="middle">5. 搜索结果</text>
+  <text class="d" x="1364" y="226" text-anchor="middle">Filter 匹配</text>
+  <text class="d" x="1364" y="252" text-anchor="middle">返回可读属性</text>
+  <text class="small" x="1364" y="280" text-anchor="middle">不是全部目录数据</text>
+  <path class="arrow" d="M1094 305V355H787V305" marker-end="url(#arr)"/>
+  <text class="label" x="940" y="347" text-anchor="middle">过滤条件只对可见属性值求值</text>
+  <rect class="box" x="48" y="405" width="1404" height="112"/>
+  <text class="t" x="80" y="447">理解结果时要分开判断：</text>
+  <text class="d" x="80" y="483">对象是否可见</text>
+  <text class="d" x="350" y="483">属性是否可读</text>
+  <text class="d" x="620" y="483">过滤条件是否匹配</text>
+  <text class="d" x="970" y="483">属性是否可写 / 能否执行特殊操作</text>
+  <text class="small" x="80" y="540">一次搜索成功，只能说明服务器在当前身份、搜索范围和请求条件下返回了这些结果；不能据此推断修改权限。</text>
+</svg>
