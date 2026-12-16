@@ -1,27 +1,27 @@
 ---
-summary: 从全新靶机实例开始，独立完成报告门户的 XML 处理审查、凭据恢复和 SSH 登录，再审计 Skytrain 票据验证工具的 sudo 授权与输入处理。
+category: Linux Privilege Escalation
+tags:
+  - Sudo
+summary: Skytrain Inc 的票据审核工具由一名开发人员维护。它每天都在处理内部票据，却很少有人检查它实际获得了哪些权限。
 level: medium
 lab: bountyhunter
 ---
 
-# 场景
+**内部工单：Skytrain Inc**
 
-**访问入口：** `http://<靶机IP>:80/`。从全新实例的公开报告门户开始，不需要预先配置 hosts。
+财务部门最近抱怨，票据审核工具偶尔会把一些奇怪的文件判定为有效票据。开发团队说这是“格式兼容问题”，并建议先不要动它。
 
-Skytrain Inc 使用一个 Python 脚本验证 Markdown 格式的内部票据。development 账户被允许通过 sudo 运行这个指定脚本，以便协助 QA 检查票据。
+你被安排协助调查。工单附带了一台服务器的地址，以及一份待审核的旧票据。
 
-请从公开报告门户开始，不依赖其他 Challenge 的会话或已取得的主机权限。检查验证器对票据编号和表达式的处理方式，以及这些输入在高权限上下文中的执行结果。
-
-# 任务
-
-先通过报告门户建立 development SSH 访问，再利用票据验证器的真实输入处理缺陷取得 root 权限，并提交 Root Flag。
+**访问入口：** `http://<靶机IP>:80/`
 
 ~~~quiz
 title: Skytrain Ticket Validation
 kind: flag
 prompt: |
-  审计 sudo 授权的 Python 票据验证器，利用其真实表达式求值行为取得 root 权限并提交 Flag。
+  提交本题对应的完整 Root Flag。
 answer: "TTP{bountyhunter_root_default}"
 match: trim
-hint: 不要只检查票据编号的格式；继续追踪验证器如何计算票据总额。
+hint: |
+  关注票据验证器如何处理编号与金额，以及它在执行审核时使用的系统权限。
 ~~~
