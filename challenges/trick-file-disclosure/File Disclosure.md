@@ -15,7 +15,7 @@ Payroll 维护业务记录及相关审计材料。运营团队邀请你调查，
 
 **初始访问入口：** `http://<靶机 IP>:80/`。Nginx 默认虚拟主机直接提供公开站点，无需预先配置 hosts。DNS 区域名称为 `trick.test`，可直接向靶机 IP 查询 AXFR；发现 Payroll 虚拟主机后，再将实际发现的主机名映射到同一目标 IP。
 
-本题目标止于 Payroll 阶段：检查其登录功能和数据库账户的文件读取能力，取得受限审计材料中的 File Disclosure Flag。无需发现或访问 Marketing 虚拟主机。
+运营团队还需要确认审计材料是否受到正确保护。
 
 ```quiz
 title: File Disclosure
