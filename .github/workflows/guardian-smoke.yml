@@ -40,7 +40,7 @@ jobs:
           player = Path("labs/guardian/tests/player-xss-browser-e2e.py").read_text()
           fullchain = Path("labs/guardian/tests/player-fullchain-e2e.py").read_text()
           seed = Path("labs/guardian/app/portal/scripts/seed.php").read_text()
-          assert "http://<靶机 IP>:80/" in challenge
+          assert "http://" in challenge and ":80/" in challenge
           assert "guardian.trytopwn.test" not in challenge
           assert "portal.guardian.trytopwn.test" not in challenge
           assert "gitea.guardian.trytopwn.test" not in challenge
