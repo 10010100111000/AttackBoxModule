@@ -6400,7 +6400,7 @@ Out-Host
 
 首先，取得 Section 对象的 `MapWrite` 访问掩码，并将其转换为通用访问权限表示❶。`Get-AccessibleObject` 需要使用通用访问掩码进行筛选，因为它会枚举不同类型的对象，而每种对象类型的具体访问位并不相同。随后，复制当前用户的令牌，并将其完整性级别设置为 Low，构造一个用于本次检查的低完整性令牌❷。
 
-接着，将低完整性令牌和目标访问掩码传给 `Get-AccessibleObject`，并使用 `-Win32Path "\\" -Recurse` 从 Win32 对象命名空间根路径开始递归枚举❸。通过 `-TypeFilter Section` 和 `-Access $access`，结果会限制为该令牌能够获得 `MapWrite` 权限的 Section 对象。
+接着，将低完整性令牌和目标访问掩码传给 `Get-AccessibleObject`，并使用 `-Win32Path "\" -Recurse` 从 Win32 对象命名空间根路径开始递归枚举❸。通过 `-TypeFilter Section` 和 `-Access $access`，结果会限制为该令牌能够获得 `MapWrite` 权限的 Section 对象。
 
 最后，遍历筛选出的 Section 对象，输出对象名称，并尝试以读写方式映射其内容❹。示例最多映射前 4,096 字节，再将这些内容以十六进制形式显示。需要区分两件事：访问检查表明令牌是否获得了 Section 的 `MapWrite` 权限；实际映射还取决于 Section 创建时的属性及映射请求是否满足系统要求。因此，某个对象即使通过了访问检查，也不意味着后续的读写映射一定成功。
 
