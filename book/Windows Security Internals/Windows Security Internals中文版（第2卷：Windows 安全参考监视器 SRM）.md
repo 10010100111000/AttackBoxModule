@@ -5205,7 +5205,9 @@ PS> Use-NtObject($token = Get-NtToken -LowBox -PackageSid $sid) {
 
 我们首先构建一个安全描述符，为*Everyone*和*ALL APPLICATION PACKAGES*组授予GenericAll访问权限❶。我们还设置了显式的Medium完整性级别❷，尽管这不是必需的，因为Medium是未包含强制标签ACE的安全描述符的默认值。然后，我们使用Low完整性级别令牌执行访问检查，仅获得对安全描述符的读取访问权限❸。接下来，我们使用lowbox令牌再次尝试访问检查；尽管令牌的完整性级别仍为Low，但令牌获得完全访问权限❹。
 
-我们实施的第二个更改是，如果DACL包含包SID，则无论安全描述符的完整性级别或DACL如何，我们都拒绝Low完整性级别令牌的访问。此机制阻止对分配了默认DACL的资源的访问，因为在创建lowbox令牌时，包SID会被添加到默认DACL中。代码清单 7-24测试了此行为。
+这组结果要结合两道不同的检查理解。普通 Low IL 令牌只有传统用户/组身份：`Everyone` 的 DACL 允许并不能取消 MIC 的 `NoWriteUp` 限制，因此它只能获得不违反强制策略的权限。LowBox 令牌则还带有 Package SID；本例中的 `ALL APPLICATION PACKAGES` ACE 为应用容器身份提供了明确授权。Windows 对 LowBox 访问还有专门的完整性级别处理：当目标对象的完整性级别为 Medium 或更低时，不能简单地把普通低完整性令牌的 `NoWriteUp` 结果直接套用到 AppContainer。此处的 Full Access 是 DACL 双主体授权与 LowBox 专用检查共同作用的结果，并不表示 AppContainer 可以任意写入更高完整性级别的对象。
+
+我们实施的第二个更改涉及包 SID 对象的隔离：当资源的 DACL 中包含 AppContainer 的包 SID 时，普通 Low IL 令牌不能仅凭自己的用户/组 SID 访问该资源。此限制独立于普通 MIC 的 `NoWriteUp` 判断；它防止不属于该应用容器的低完整性进程，借助 DACL 中同时存在的用户 SID 或其他普通组 SID，访问本来为该 AppContainer 创建的对象。默认 LowBox 安全描述符通常会包含相应包 SID，因此代码清单 7-24 用默认安全描述符展示这一行为。注意，这里讨论的是 LowBox 专用访问检查，不应泛化为“任何 DACL 只要出现任意 Package SID，就会拒绝所有低完整性令牌”。
 
 
 
@@ -5240,6 +5242,8 @@ PS> Get-NtGrantedAccess $sd -Token $low_token -AsString
 随后，我们基于低权限令牌请求安全描述符的授予访问权限，并收到完全访问权限❻。接下来，我们创建当前令牌的副本，但将其完整性级别设置为低。现在，我们获得的授予访问权限为无❼，尽管我们预期根据安全描述符中的完整性级别ACE会收到完全访问权限。在这种情况下，安全描述符中包SID的存在阻止了访问。
 
 最后需要注意的一点是：由于沙箱访问检查是正交的，可以从受限令牌创建低权限令牌，导致低权限检查和受限SID检查同时发生。最终访问权限是所有检查中最严格的，从而形成更强大的沙箱原语。
+
+**代码清单 7-23 与 7-24 的差别**可以归纳为：前者验证 AppContainer 身份如何与 `ALL APPLICATION PACKAGES` 授权共同决定访问，以及 LowBox 专用 MIC 处理为何不同于普通 Low IL 令牌；后者验证包 SID 如何把资源绑定到特定应用容器，阻止不具备该包身份的普通低完整性令牌借用用户/组 ACE 获得访问。两者不是同一个拒绝/允许规则，也不能仅用 `NoWriteUp` 解释。
 
 #### AppContainer 的授权逻辑
 
