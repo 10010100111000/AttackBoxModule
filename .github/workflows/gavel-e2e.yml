@@ -156,8 +156,9 @@ jobs:
             sleep 2
           done
           test "$ready" = 1
-          test "$(curl -fsS -H 'Host: gavel.htb' http://127.0.0.1:18080/health.php)" = ok
-          curl -fsS -H 'Host: gavel.htb' http://127.0.0.1:18080/ >/dev/null
+          # The single Apache vhost must accept the learner's direct IP:80 entry.
+          test "$(curl -fsS http://127.0.0.1:18080/health.php)" = ok
+          curl -fsS http://127.0.0.1:18080/ >/dev/null
           timeout 5 bash -c 'echo >/dev/tcp/127.0.0.1/12222'
           docker exec gavel-smoke bash -ec '
             mysqladmin --protocol=socket -uroot ping --silent
