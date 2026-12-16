@@ -140,8 +140,8 @@ def main():
         _stdin, stdout, _stderr = ssh.exec_command("cat /home/user/user.txt", timeout=10)
         ssh_user_flag = stdout.read().decode().strip()
         assert ssh_user_flag == EXPECTED_USER, f"SSH foothold Flag mismatch: {ssh_user_flag!r}"
-        _stdin, stdout, _stderr = ssh.exec_command("cat /root/root.txt 2>/dev/null; test -r /opt/forge/flags/root.txt", timeout=10)
-        assert stdout.channel.recv_exit_status() != 0, "ordinary SSH user can read the Root Flag through an unintended path"
+        _stdin, stdout, _stderr = ssh.exec_command("test ! -r /root/root.txt && test ! -r /opt/forge/flags/root.txt", timeout=10)
+        assert stdout.channel.recv_exit_status() == 0, "ordinary SSH user can read the Root Flag through an unintended path"
         print("PASS: recovered key authenticates to real OpenSSH user; Root Flag remains unreadable", flush=True)
         if MODE == "ssh":
             print("Forge SSH Challenge: PASS", flush=True)
