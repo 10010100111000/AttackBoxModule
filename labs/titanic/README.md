@@ -2,7 +2,7 @@
 
 ## Current status
 
-**Status: 0.2.0 four-Flag player-path E2E passed in [Run #47922586595](https://github.com/10010100111000/AttackBoxModule/actions/runs/47922586595) on commit `e2dae2acd8cb403e82ec5ba2a61376b6f97a4f93`. Archive, private Gitea, SSH User and ImageMagick/AppImage Root objectives all passed from an independent UID 65534 attacker. The original 0.1.0 User and Root Flag values remain unchanged.**
+**Current audit-branch acceptance passed:** [Titanic Full Player and Health Acceptance Run #183](https://github.com/10010100111000/AttackBoxModule/actions/runs/49713888371) verified the four-Flag Manifest, all Challenge answers and non-empty progressive Hints, the one-container target, real Archive path traversal, private Gitea authentication, SSH User Flag, ImageMagick 7.1.1-35 AppImage root-cron library hijack, exact Root Flag and post-restart recovery. The independent player runs as UID 65534 without capabilities. Original 0.1.0 User and Root Flag values remain unchanged. Desktop Chromium review [Run #15](https://github.com/10010100111000/AttackBoxModule/actions/runs/49180236394) also passed 12 checks with screenshots and report uploaded. Runtime: image 456,690,109 bytes; 132.1 MiB RSS; 75 PIDs.
 
 The target is one Ubuntu 22.04 Docker image and one target container. Apache, Flask, Gitea, OpenSSH, cron and ImageMagick run inside the same target.
 
