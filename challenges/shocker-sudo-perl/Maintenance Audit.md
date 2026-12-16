@@ -4,16 +4,12 @@ tags:
   - Shellshock
   - Sudo
   - Command Injection
-summary: 从公开服务开始，核查 CGI 执行身份与系统管理权限之间的边界。
+summary: 一份维护工单要求重新核对 Linux 主机的本地权限配置。
 level: easy
 lab: shocker
 ---
 
-某台 Linux 服务器为维护工作配置了本地管理授权。管理员希望了解普通账户的权限是否真的受到限制。
-
-本题从全新靶机实例开始，不依赖 Uptime Monitor Challenge 的会话、Flag 或已取得的主机权限。请从公开 HTTP 入口重新调查 CGI 维护功能，取得 shelly 的执行上下文，再检查本机管理权限，最终提交 Root Flag。
-
-**访问入口：** `http://<靶机 IP>/`（HTTP/80，直接访问 IP，无需 hosts 映射）。
+某台 Linux 服务器即将进行维护交接。负责人希望确认现有账户权限是否符合预期，但没有提供完整的检查记录。
 
 ~~~quiz
 title: 发现维护脚本
@@ -35,6 +31,17 @@ answer: "shelly"
 match: trim
 hint: |
   区分 Web 页面中的名称与系统实际报告的进程执行身份。
+~~~
+
+~~~quiz
+title: shelly 用户 Flag
+kind: flag
+prompt: |
+  提交 shelly 用户主目录中保存的完整 User Flag。
+answer: "TTP{g3fqu7mopyf6k3fl}"
+match: trim
+hint: |
+  从目标主机的公开服务开始调查，确认 CGI 脚本的实际执行身份，并取得该身份可读取的用户阶段 Flag。
 ~~~
 
 ~~~quiz
