@@ -4,17 +4,16 @@ tags:
   - Shellshock
   - Sudo
   - Command Injection
-summary: 从公开服务开始，核查普通用户与系统管理权限之间的边界。
+summary: 从公开服务开始，核查 CGI 执行身份与系统管理权限之间的边界。
 level: easy
 lab: shocker
 ---
 
 某台 Linux 服务器为维护工作配置了本地管理授权。管理员希望了解普通账户的权限是否真的受到限制。
 
-请从靶机初始状态开始调查公开服务，建立普通用户的立足点，并核查本机管理权限。最终提交 Root Flag。
+本题从全新靶机实例开始，不依赖 Uptime Monitor Challenge 的会话、Flag 或已取得的主机权限。请从公开 HTTP 入口重新调查 CGI 维护功能，取得 shelly 的执行上下文，再检查本机管理权限，最终提交 Root Flag。
 
 **访问入口：** `http://<靶机 IP>/`（HTTP/80，直接访问 IP，无需 hosts 映射）。
-
 
 ~~~quiz
 title: 发现维护脚本
@@ -61,12 +60,12 @@ hint: |
 ~~~
 
 ~~~quiz
-title: Maintenance Access
+title: 获取 Root Flag
 kind: flag
 prompt: |
-  提交目标主机的完整 Root Flag。
+  取得 root 权限后，提交 /root/root.txt 中保存的完整 Root Flag。
 answer: "TTP{52pixevt4yc2rhwz}"
 match: trim
 hint: |
-  核对当前账户的系统管理授权范围，以及获准执行的程序具有什么能力。
+  取得 shelly 的 CGI 执行上下文后，核对 sudo 授权的运行身份，研究 Perl 解释器在 root 权限下能够执行的操作。
 ~~~
