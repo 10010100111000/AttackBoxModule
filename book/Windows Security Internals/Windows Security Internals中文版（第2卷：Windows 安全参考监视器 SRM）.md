@@ -6775,13 +6775,15 @@ Access Request Information:
 
 *代码清单 9-10：查看Mutant对象的打开审计事件*
 
-我们首先为安全事件日志和事件ID 4656设置过滤器，该事件ID对应于句柄的打开。然后，我们使用Get-WinEvent配合过滤器，并选择事件的文本消息。
+首先创建一个事件筛选条件，将日志限定为 Security，并将事件 ID 设为 4656。该事件表示系统收到对象句柄请求，并记录请求的访问权限及审计结果。随后使用 `Get-WinEvent` 查询匹配事件，并展开其消息内容。
 
-输出以事件的文本描述开始，这确认了它是在句柄被打开时生成的。之后是主题（Subject），包括用户信息，如SID和用户名。为了查找用户名，内核会将审计事件发送到LSASS进程。
+事件消息首先给出事件类型，随后是 Subject（主体）信息，包括用户 SID、账户名、域名和登录会话 ID。审计记录中的账户名称是与该安全主体关联的账户信息，不应理解为内核在每次事件生成时都直接查询并拼接用户名；事件由安全审计基础设施收集和写入，相关账户信息由系统安全组件解析。
 
-接下来是所打开对象的详细信息。这些包括对象服务器（Security，代表SRM）、对象类型（Mutant）、对象的本地路径，以及句柄ID（对象的句柄编号）。如果您查询从NtCreateMutant系统调用返回的句柄值，它应该与此值匹配。然后我们获得一些基本的进程信息，最后是关于授予句柄的访问权限的信息。
+接下来是 Object（对象）部分，包含对象服务器、对象类型、对象名称和句柄 ID。示例中的对象类型为 Mutant，对象名称是其在对象管理器命名空间中的路径。句柄 ID 可用于将相关事件关联起来；在同一进程和相应句柄生命周期内，它通常可以与创建或打开操作返回的句柄值对应。随后，Process Information 给出发起请求的进程 ID 和映像路径。最后的 Access Request Information 列出请求的访问位、访问掩码、访问检查使用的特权以及受限 SID 数量等信息。
 
-我们如何区分成功和失败事件？最好的方法是提取KeywordsDisplayNames属性，其中包含“Audit Success”（如果句柄被打开）或“Audit Failure”（如果句柄无法打开）。代码清单 9-11显示了一个示例。
+要特别注意，4656 记录的是句柄访问请求及其审计结果，不等同于证明对象上的后续操作已经执行。需要确认具体访问操作时，应结合 4663 等事件分析。
+
+如何区分审计成功和审计失败？可以查看事件的 `KeywordsDisplayNames` 属性。该字段会显示 `Audit Success` 或 `Audit Failure`，表示本次审计所记录的访问请求通过或未通过相应检查。它描述的是事件对应的审计结果，不应仅凭该字段推断后续所有对象操作都已成功执行。代码清单 9-11 展示了如何提取该属性。
 
 
 
@@ -6825,13 +6827,13 @@ Process Information:
 
 *代码清单 9-12：查看Mutant对象句柄关闭时生成的审计事件*
 
-您可能会注意到，关于关闭对象句柄的信息比打开句柄时生成的信息略少。您可以使用句柄ID手动关联打开和关闭句柄的事件，这些ID应该匹配。
+与 4656 相比，4658 提供的对象信息较少，通常主要包含主体、进程和句柄 ID。分析时可以利用句柄 ID，并结合进程标识和时间顺序，将句柄关闭事件与先前的句柄请求事件关联起来。由于句柄值可能在进程中重复使用，关联时不应只依赖句柄 ID 一个字段。
 
-可以从用户模式使用一些额外的系统调用手动生成对象审计事件。但是，这样做需要SeAuditPrivilege特权，该特权通常仅授予*SYSTEM*账户，而不是普通管理员。
+用户模式程序还可以通过专门的系统调用主动请求生成对象审计记录，而不只是依赖普通对象访问过程中自动触发的审计。这类操作需要启用 `SeAuditPrivilege`；该特权通常授予 *SYSTEM*，普通管理员账户一般并不默认拥有。
 
-您可以使用NtAccessCheckAndAuditAlarm系统调用在访问检查的同时生成审计事件，该系统调用具有与正常访问检查相同的所有对象ACE变体。您可以使用带有Audit参数的Get-NtGrantedAccess PowerShell命令访问它。
+`NtAccessCheckAndAuditAlarm` 可以在执行访问检查的同时，根据安全描述符中的审计规则生成相应记录。NtObjectManager 通过 `Get-NtGrantedAccess -Audit` 提供了对这一机制的访问，使示例能够在计算授予访问权限时同时演示审计参数。
 
-您还可以使用NtOpenObjectAuditAlarm和NtCloseObjectAuditAlarm系统调用手动生成事件，PowerShell通过Write-NtAudit命令公开这些调用。以*SYSTEM*用户身份运行代码清单 9-13中的命令，以手动生成审计日志事件。
+另外，`NtOpenObjectAuditAlarm` 和 `NtCloseObjectAuditAlarm` 可以分别用于报告对象打开和关闭相关的审计信息。NtObjectManager 通过 `Write-NtAudit` 封装了这些调用。代码清单 9-13 以 *SYSTEM* 身份执行，展示如何手动提交一组对象审计信息。
 
 
 
@@ -6855,25 +6857,27 @@ PS> Add-NtSecurityDescriptorAce $sd -KnownSid World -Access GenericAll
 
 *代码清单 9-13：手动生成审计日志事件*
 
-我们首先启用SeAuditPrivilege ❶，否则脚本的其余部分将失败。此特权必须在主令牌上启用；您不能模拟具有该特权的令牌，这就是为什么您必须以*SYSTEM*用户身份运行PowerShell实例。
+首先在当前主令牌上启用 `SeAuditPrivilege`❶。该示例要求调用进程自身具备并启用此特权；不能仅通过模拟另一个具有该特权的令牌来满足要求。因此，实验通常需要在以 *SYSTEM* 身份运行的 PowerShell 会话中执行。
 
-启用所需特权后，我们构建一个带有SACL的安全描述符，以审计成功和失败的访问尝试 ❷。我们生成一个假的句柄ID ❸；在正常审计事件中，此值将是内核句柄，但当我们从用户模式生成事件时，它可以是我们喜欢的任何值。然后，我们可以运行访问检查，指定Audit参数，该参数启用其他审计参数。我们需要指定SubsystemName、ObjectTypeName和ObjectName参数，这些参数可以是完全任意的。我们还指定句柄ID ❹。
+启用特权后，先创建包含审计 ACE 的安全描述符，使其记录成功和失败的访问尝试❷。接着指定一个示例句柄 ID❸。这里的句柄 ID 只是手动审计流程使用的标识值，并不是实际打开的内核句柄。随后调用带有 `-Audit` 参数的 `Get-NtGrantedAccess`，并提供子系统名称、对象类型名称、对象名称和句柄 ID❹。由于这是用户模式主动提交的审计信息，这些名称由调用者提供，用于描述审计事件中的对象和子系统。
 
-在输出中，我们收到一个访问检查结果，其中包含一个额外的属性：`GenerateOnClose`，它指示我们是否需要写入一个关闭句柄事件。调用 `Write-NtAudit` 命令并指定 `Close` 参数，将调用 `NtCloseObjectAuditAlarm` 系统调用来生成该事件。我们这样做，并指定结果中的 `GenerateOnClose` 值 ❺。如果 `GenerateOnClose` 为 `False`，我们仍然需要写入关闭事件以完成审计，但实际的关闭事件不会写入审计日志。
+访问检查结果还包含 `GenerateOnClose` 属性，用于指示这次打开审计是否要求后续提交关闭通知。接着调用 `Write-NtAudit -Close`，由其封装的 `NtCloseObjectAuditAlarm` 提交关闭信息，并将 `GenerateOnClose` 的值传入❺。如果该值为 `False`，关闭通知仍可用于完成审计流程，但不会因此在安全日志中产生对应的关闭审计事件。
 
 如果在运行 代码清单 9-13 中的命令时没有收到任何审计事件，请确保您已启用对象审计，如我们在 代码清单 9-4 中所做的那样。
 
-神秘的警报 ACE
+#### Alarm ACE：保留的访问控制项
 
-在 表 5-3 的 ACE 类型列表中，您可能注意到与审计相关的 Alarm 类型。我在表中提到内核不使用此类型，如果您阅读 Microsoft 关于 Alarm ACE 类型的技术文档，您会看到“SYSTEM_ALARM_ACE 结构保留供将来使用”的表述。如果它一直被保留，那它的用途是什么？
+第 5 章的 ACE 类型列表中还包括一种名为 Alarm 的类型。它与 Audit ACE 一样属于 SACL 相关 ACE，但现代 Windows 文档将 `SYSTEM_ALARM_ACE` 标记为保留供将来使用。那么，为什么 Windows 仍然保留这一结构和相关类型定义？
 
-很难说。从 Windows NT 3.1 开始，内核代码检查 Alarm ACE 类型，直到 Microsoft 在 Windows XP 中移除了该检查。Windows 开发者甚至定义了 `AlarmCallback`、`AlarmObject` 和 `AlarmObjectCallback` 变体，尽管在 Windows 2000 内核（引入对象 ACE 的地方）中似乎没有代码检查这些变体。从旧内核中可以清楚地看出 Alarm ACE 类型是被处理的；不太清楚的是 Alarm ACE 是否能生成要监控的事件。即使在处理 Alarm ACE 类型的 Windows 版本文档中，它也被标记为不支持。
+关于 Alarm ACE 的历史用途，公开资料并没有给出完整解释。早期 Windows NT 内核曾包含对 Alarm ACE 类型的处理逻辑；后来 Windows XP 移除了相关检查。开发接口中还出现过 `AlarmCallback`、`AlarmObject` 和 `AlarmObjectCallback` 等变体，但这并不能证明这些变体曾在正式系统中提供可用的审计功能。现行文档将相关结构标记为保留或不支持，因此在现代 Windows 安全配置中，不应依赖 Alarm ACE 实现审计或告警。
 
-至于 Alarm ACE 可能做了什么，它很可能是 Windows NT 源自 VMS 的遗留物。VMS 有类似 Windows NT 的安全模型，包括使用 ACL 和 ACE。在 VMS 中，审计 ACE 被写入审计日志文件，就像在 Windows 上一样，而警报 ACE 会在用户使用 `REPLY/ENABLE=SECURITY` 命令启用警报后，在系统控制台或操作员终端上生成实时临时安全事件。很可能 Microsoft 在 Windows 内核中添加了对这种 ACE 类型的支持，但从未实现发送这些实时事件的能力。随着现代日志记录替代方案（如 Windows 事件跟踪（ETW））的出现，它提供了更全面的实时安全信息，Microsoft 未来重新引入 Alarm ACE（或实现其变体）的可能性很小。
+一种可能的历史解释是，Alarm ACE 与 VMS 的安全模型有关。VMS 同样使用 ACL 和 ACE：审计 ACE 将事件写入审计日志，而警报 ACE 可以在启用相应安全通知后，将实时安全消息发送到系统控制台或操作员终端。Windows NT 的设计可能借鉴了这一概念，但现有证据不足以确认 Windows 曾完整实现相同的告警机制。如今，Windows 已有事件日志和 ETW 等成熟的事件记录与实时跟踪机制，因此 Alarm ACE 更适合作为安全描述符历史设计中的保留类型来理解，而不是现代 Windows 审计方案的一部分。
 
 #### 配置全局 SACL
 
-为每个资源正确配置 SACL 可能既困难又耗时。因此，高级审计策略允许您为文件或注册表项配置全局 SACL。如果资源没有 SACL，系统将使用此全局 SACL；对于已有 SACL 的资源，系统将合并全局 SACL 和资源 SACL。由于这些广泛的审计配置可能会淹没您的日志输出并妨碍您监控事件的能力，我建议您谨慎使用全局 SACL。
+逐个为文件和注册表对象配置 SACL 可能十分繁琐。Windows 因此支持全局对象访问审计，可以为文件系统或注册表资源定义全局 SACL。系统在评估资源的审计设置时，会将全局审计规则与资源自身的 SACL 结合考虑；即使资源没有显式配置某些审计规则，也可能受到全局 SACL 的覆盖。
+
+全局 SACL 的适用范围较广，可能产生大量审计事件。如果没有明确的监控目标和日志分析能力，过度配置全局审计会增加日志负担，并使真正重要的事件难以识别，因此应谨慎使用。
 
 您可以通过指定 `File` 或 `Key` 值到 `Get-NtAuditSecurity` PowerShell 命令的 `GlobalSacl` 参数来查询全局 SACL。您也可以使用 `Set-NtAuditSecurity` 命令修改全局 SACL，指定相同的 `GlobalSacl` 参数。要测试此行为，请以管理员身份运行 代码清单 9-14 中的命令。
 
