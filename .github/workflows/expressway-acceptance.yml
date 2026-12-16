@@ -34,27 +34,37 @@ jobs:
       - name: Verify fixed release manifest
         run: python3 labs/expressway/scripts/generate_release.py --version 0.1.0 --check
 
-      - name: Verify Challenge answers match the fixed manifest
+      - name: Verify cumulative Challenge answers and Hints
         run: |
           python3 - <<'PY'
-          import json
+          import json, re
           from pathlib import Path
 
           manifest = json.loads(Path("labs/expressway/flags/releases/0.1.0.json").read_text())
+          flags = manifest["flags"]
           challenges = {
-              "challenges/expressway-user/Expressway VPN Access.md": "user",
-              "challenges/expressway-root/Expressway Root Access.md": "root",
+              "challenges/expressway-user/Expressway VPN Access.md": ["user"],
+              "challenges/expressway-root/Expressway Root Access.md": ["user", "root"],
           }
-          for filename, stage in challenges.items():
-              lines = Path(filename).read_text().splitlines()
-              if "lab: expressway" not in lines:
+          for filename, stages in challenges.items():
+              text = Path(filename).read_text()
+              if not re.search(r"(?m)^lab: expressway$", text):
                   raise SystemExit(filename + ": wrong Lab binding")
-              answers = [line.split('"', 2)[1] for line in lines if line.startswith("answer:") and line.count('"') >= 2]
-              if len(answers) != 1 or answers[0] != manifest["flags"][stage]:
-                  raise SystemExit(filename + ": quiz.answer differs from the fixed manifest")
-              if any(line.startswith("hint:") for line in lines):
-                  raise SystemExit(filename + ": new Challenges must not include hint")
-          print("Expressway Challenge answers match the fixed release manifest")
+              answers = re.findall(r'(?m)^answer: "([^"]+)"$', text)
+              expected = [flags[stage] for stage in stages]
+              if answers != expected:
+                  raise SystemExit(filename + ": cumulative quiz.answer mapping differs from the fixed manifest")
+              quizzes = [part.split("~~~", 1)[0] for part in text.split("~~~quiz")[1:]]
+              if len(quizzes) != len(stages):
+                  raise SystemExit(filename + ": unexpected Flag Quiz count")
+              for index, quiz in enumerate(quizzes, 1):
+                  if not re.search(r"(?m)^kind: flag$", quiz):
+                      raise SystemExit(filename + f": Quiz {index} is not a Flag Quiz")
+                  if len(re.findall(r"(?m)^hint:", quiz)) != 1:
+                      raise SystemExit(filename + f": Quiz {index} must contain exactly one Hint")
+              if "访问入口：" in text or "http://" in text or "https://" in text:
+                  raise SystemExit(filename + ": non-Web Challenge must not disclose an HTTP URL")
+          print("Expressway cumulative mapping and Hint contract: User=User; Root=User+Root")
           PY
 
       - name: Build target image
