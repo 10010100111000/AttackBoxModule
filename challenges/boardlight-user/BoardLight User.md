@@ -16,12 +16,23 @@ lab: boardlight
 
 
 ~~~quiz
-title: larissa 的 User Flag
+title: CRM 服务账户 Flag
+kind: flag
+prompt: |
+  取得 Web 应用服务账户可读取的完整 Flag。
+answer: "TTP{zpiaxxbtwbg62g4g}"
+match: trim
+hint: |
+  从目标主机的公开服务开始调查。发现 CRM 应用后，检查其后台内容管理功能如何处理页面内容。
+~~~
+
+~~~quiz
+title: larissa 用户 Flag
 kind: flag
 prompt: |
   通过目标主机上的账户访问取得 larissa 主目录中的完整 User Flag。
 answer: "TTP{nlth7teztkal4ney}"
 match: trim
 hint: |
-  留意 Web 应用实际使用的配置文件，以及其中保存的账户信息。
+  在取得 Web 阶段的访问能力后，检查应用实际使用的配置与主机账户之间是否存在凭据复用。
 ~~~
