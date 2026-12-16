@@ -61,6 +61,33 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Verify Base shared Web/User Flag and Root Flag
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          user_flag = Path("labs/base/user_flag.txt").read_text().strip()
+          root_flag = Path("labs/base/root_flag.txt").read_text().strip()
+
+          def flag_answers(path):
+              content = Path(path).read_text()
+              answers = {}
+              for block in content.split("~~~quiz")[1:]:
+                  quiz = block.split("~~~", 1)[0]
+                  title = next((line.removeprefix("title:").strip() for line in quiz.splitlines() if line.startswith("title:")), None)
+                  answer = next((line[len('answer: "'): -1] for line in quiz.splitlines() if line.startswith('answer: "') and line.endswith('"')), None)
+                  if title and answer and "kind: flag" in quiz:
+                      answers[title] = answer
+              return answers
+
+          integrated = flag_answers("challenges/base/Base.md")
+          web = flag_answers("challenges/base-web/Base Web.md")
+          assert integrated.get("获取 User Flag") == user_flag
+          assert integrated.get("获取 Root Flag") == root_flag
+          assert web.get("获取 Web 阶段 Flag") == user_flag
+          print("PASS: Base Web and User reuse one baked User Flag; Root uses the distinct Root Flag")
+          PY
+
       - name: Verify versioned Challenge Flag mappings
         env:
           PYTHONPYCACHEPREFIX: /tmp/pycache
