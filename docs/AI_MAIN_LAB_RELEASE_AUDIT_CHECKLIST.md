@@ -41,13 +41,13 @@
 
 当前清单状态（以本节更新时所有带路径的状态行为准）：
 
-- 已完成：156
-- 部分完成：79
+- 已完成：160
+- 部分完成：75
 - 阻断上线：2
 - 未审查：50
 - N/A：0
 - 合计：287
-- 已完成率：54.4%（156 / 287）
+- 已完成率：55.7%（160 / 287）
 
 本轮重新发现渐进式 Flag 累计错误后，已将 5 个 Lab 总项和 20 个 Challenge 文件项从“已完成”重新降为“部分完成”。这些项目必须经过静态 Flag / Manifest / 生成器一致性检查后，才允许重新标记为完成。**修改了文件不等于审查完成。**
 
@@ -98,7 +98,7 @@
 - [!] `codify` — 已修正 Root 题从 IP:80 独立起步并拆为 Root-only；新增连续 Web→Hashcat→SSH→sudo backup→进程参数恢复 root 凭据→Root E2E。但旧 CI 只分段使用已知凭据，现有连续 E2E 尚未在 CI 执行，且进程 argv 观察存在时序风险，复验通过前阻断上线。
 - [x] `conversor` — 已对照 0xdf 公开路径与真实 Flask/lxml/libxslt EXSLT、cron www-data、SQLite MD5、SSH labuser、needrestart v3.7/CVE-2024-48990。Apache 只有一个 `*:80` vhost，应用无 Host 校验/强制重定向；已将三题改为直接 IP:80，并移除玩家测试 Host 覆盖。当前审查分支 Web/User smoke Run #49724475102 与独立 Web→User→Root 玩家 E2E Run #49724483028 均全绿；入口修订已由无 Host 请求和完整玩家链复验。
 - [x] `cronos` — 已对照 0xdf、David Hamann 公开 Writeup 与真实 BIND9 AXFR/PTR、Apache VHost、PHP/MySQL 登录、ping/traceroute 命令处理、www-data cron 和 Laravel Artisan root cron。四个专项 Challenge 都从目标 IP 的 DNS/HTTP 服务独立开始；Admin Access 从 DNS 发现管理 VHost，Net Tool 从公开站点重新完成 Web 立足点，Cron Audit 从新实例重走 Web/User 路径，不依赖其他 Challenge 的会话或 Flag。四枚 Flag 对应真实 DNS TXT、MariaDB notice、www-data 可读 User 文件、root-only Root 文件。Quiz Hint 已细化 DNS 区域传送线索；Net Tool 文件中的字面 `\\n\\n` 排版错误已修复。当前分支完整 E2E #49269674624 通过：真实反向 PTR/AXFR 发现管理 VHost 并读取 DNS Flag，真实后台登录/会话和数据库 notice Flag，正常 ping/traceroute 后命令执行为 www-data 并读取 User Flag，真实 root cron 执行 www-data 可写的 Laravel Artisan 并取得 Root Flag；Sign Out 会话失效也通过。
-- [~] `crossfit` — 已对照 zweilosec、JustAhmed 公开路径与本地实现。发现 User/Root Challenge 原先只提交各自 Flag，与渐进式累计规则冲突；已修正为 Web-only=Web、User=Web+User、Root=Web+User+Root，并同步生成器、README 与题面。仅 Web Challenge 显示直接 HTTP IP:80；User/Root 不在题面给出 URL，但仍从全新实例的可达服务独立起步。历史完整 E2E #49240406183 只验证一个连续目标，不能替代每道 Challenge 独立起步验收。现已修改 `crossfit-e2e.yml`，让 Web/User/Root 三道 Challenge 分别在全新目标容器上执行完整累计玩家链。静态内容 Run #49761465808 已通过；新独立 E2E Run #49760603626 的桌面审查 Job 已通过，玩家 Job 正在三个全新目标验收中。初始入口仍为 HTTP IP:80，无需 hosts；Lab 仍未被 catalog 收录，未发布 GHCR。
+- [x] `crossfit` — 已对照 zweilosec 与 JustAhmed 原始公开 Writeup 核对真实路径：存储型 XSS / User-Agent → 管理员浏览器复核 → credentialed CORS/CSRF 创建 FTPS 账户 → FTPS 上传至内部开发站点 → www-data → Ansible SHA-512-crypt 凭据恢复 → SSH hank/User → php-shellcommand 1.6.0 参数注入 → isaac → root cron 归档符号链接 → SSH root。已修正累计 Flag 规则：Web=Web；User=Web+User；Root=Web+User+Root。仅 Web Challenge 显示 HTTP IP:80；User/Root 不提供 URL，但都从全新实例独立起步。Content Run #49762214525 通过，验证 Manifest/seed/答案映射、每个 Quiz 恰有一个 Hint、入口披露规则。完整 E2E Run #49760603626 两个 Job 全部通过：桌面 Chromium 审查通过；独立非 root 玩家分别在三个全新目标完成完整累计链，每个目标均精确验证 Web/User/Root Flag。Lab 仍未被 catalog 收录，未发布 GHCR。
 - [x] `cursed-stale-policy` — 已对照 Bug Culture 与 ngaihte 的 HackTheBoo 公开 Writeup、W3C CSP 规范及当前 Fastify/Redis/Puppeteer 实现复核。入口为 `http://<靶机IP>:8000/`，与 Fastify `0.0.0.0:8000`、Docker EXPOSE 和健康检查一致；无 hosts、SSH 或 Linux Root 前置。CSP nonce 在 Redis 中跨响应复用，公开 WebSocket 可读取策略并提交审阅任务，Bull Worker 使用目标内 Chromium 访问 raw EJS XSS 页面，管理员 cookie 非 HttpOnly，回调 JSON 被记录并可从 Request History 读取。当前 Challenge 的三道知识 Quiz（`script-src`、`nonce`、`Nonce Reuse`）及 Hint 均与真实响应头和公开利用路径一致；Flag Quiz 与 `0.1.0` Manifest / `/flag.txt` 完全一致。历史真实浏览器完整链 Run #46173478010（commit `0a66bcafadc02922a75aeed1c61428ebbab57e2c`）通过，精确取回管理员 cookie Flag。与该证据提交比较至本审查基线，`labs/cursed-stale-policy/**` 实现及原 `attack.py` 未变化；Challenge 已迁移目录并增加三道知识 Quiz，已逐题复核。当前新增 `business.py` 主要验证页面导航和静态资源，本轮已审查代码但未在 audit 分支重新运行；它不替代、也不影响已通过的真实浏览器攻击链证据。
 - [x] `delivery` — 已核对 osTicket、Mattermost、Postfix、SSH maildeliverer、MariaDB bcrypt 与 su Root 链。Nginx 的 delivery 主站是 default_server，故公开首页直接 IP:80 可访问；HelpDesk/Team Workspace 主机名由页面链接发现。三道 Challenge 现只给 IP 初始入口，后续域名不预先泄露。审查分支 Run #49726105566 全绿：无 Host 头 IP 首页、完整玩家 Web→User→Root 链、桌面 Chromium 和重启持久化均通过。
 - [~] `devvortex` — Web-only Joomla 4.2.6 / CVE-2023-23752 路径与实现及网络 E2E 相符；已将初始入口改为 IP:80，隐藏 Joomla vhost 由 Contact 信息和 HTTP Host 枚举发现，待分支 CI 复验。
@@ -169,7 +169,7 @@
 4. [x] `ledger` — 三道累积式 Challenge 的 Flag/Hint/入口已对照真实发票读取、跨卖家商品写入和卖家目录角色缺失；三个独立新卖家账户的完整 HTTP E2E #49258532542 通过。
 5. [x] `strutted` — 三道 Challenge 的累计玩家链已在三个独立干净实例通过 Run #49758950947；Web/User/Root 的 Flag 映射和入口规则由 Strutted Content Run #49759299049、Progressive Content Run #49759299171 复验。
 6. [x] `underpass` — 当前分支连续 SNMP → daloRADIUS → MD5 恢复 → SSH → Mosh Root 已通过 Run #49274115857。
-7. [ ] `crossfit` — 当前 main 有 Dockerfile，但 catalog（2026-12-12）未收录；核实原始公开 Writeup、所有 Challenge、Quiz 和 E2E。
+7. [x] `crossfit` — 原始公开路径、累计 Flag/Hint/入口与三个全新目标 E2E 均已验收；静态 Content Run #49762214525、完整玩家/桌面 Run #49760603626 通过。Lab 仍未被 catalog 收录、未发布 GHCR，不在本轮审查中擅自发布。
 8. [ ] `expressway` — 当前 main 有 Dockerfile，但 catalog（2026-12-12）未收录；核实 VPN/网络服务入口、Challenge、Quiz 与真实利用 E2E。
 
 随后按历史 E2E 证据与文件变化审查其余 Lab：若证据提交以来 Docker、Challenge、Flag、入口或测试未变，复用已有结论并记录 SHA；若任何相关文件变化，针对变化重新审查。不得因为 catalog 写着 `full_chain_ci` 就跳过 Quiz/Hint/入口与公开 Writeup 对照。
@@ -274,11 +274,11 @@
 ### cronos-net-tool
 - [x] `challenges/cronos-net-tool/net-tool.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### crossfit-root
-- [~] `challenges/crossfit-root/Archive Duty.md` — Root 阶段累计 Web + User + Root 三枚 Flag；不在题面给出 HTTP URL，从全新实例的可达服务独立起步。新的独立目标 E2E 等待 CrossFit Run。
+- [x] `challenges/crossfit-root/Archive Duty.md` — Root 阶段累计 Web + User + Root 三枚 Flag；不提供 HTTP URL，从全新实例可达服务独立起步。Run #49760603626 在独立新目标完成完整链并精确验证三枚 Flag。
 ### crossfit-user
-- [~] `challenges/crossfit-user/Shift Supervisor.md` — User 阶段累计 Web + User 两枚 Flag；不在题面给出 HTTP URL，从全新实例的可达服务独立起步。新的独立目标 E2E 等待 CrossFit Run。
+- [x] `challenges/crossfit-user/Shift Supervisor.md` — User 阶段累计 Web + User 两枚 Flag；不提供 HTTP URL，从全新实例可达服务独立起步。Run #49760603626 在独立新目标完成完整链并精确验证 Web/User 两枚 Flag。
 ### crossfit-web
-- [~] `challenges/crossfit-web/IronPulse Web.md` — Web-only 只提交 Web Flag；初始入口为 HTTP IP:80，匹配 Apache 默认 VirtualHost。新的独立目标 E2E 等待 CrossFit Run。
+- [x] `challenges/crossfit-web/IronPulse Web.md` — Web-only 只提交 Web Flag；直接 HTTP IP:80 入口匹配 Apache 默认 VirtualHost。Run #49760603626 在独立新目标取得精确 Web Flag。
 ### cursed-stale-policy
 - [ ] `challenges/cursed-stale-policy/cursed-stale-policy.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### delivery-identity
