@@ -64,6 +64,9 @@
 | `RFI` | Remote File Inclusion | Remote File Inclusion |
 | `Command Injection` | OS Command Injection | OS Command Injection、Shell Command Injection |
 | `PHP Code Injection` | PHP application code injection that causes attacker-controlled PHP to be interpreted/executed; use for vulnerabilities such as Dolibarr CVE-2023-30253. | PHP injection、PHP code injection |
+| `Expression Language Injection` | Injection of attacker-controlled expressions into an expression-language interpreter (for example, Spring Expression Language / SpEL); use for CWE-917. | Expression Language Injection、SpEL Injection、Spring Expression Language Injection |
+
+`Expression Language Injection` is used when untrusted input is evaluated as an expression by an EL/SpEL interpreter (CWE-917), such as Spring Cloud Function CVE-2022-22963; it names the vulnerability mechanism, not the resulting RCE. See [GitLab Advisory CVE-2022-22963](https://advisories.gitlab.com/pkg/maven/org.springframework.cloud/spring-cloud-function-context/CVE-2022-22963/).
 
 `PHP Code Injection` is retained as a distinct, narrowly scoped Web tag because the Dolibarr CVE-2023-30253 advisory describes authenticated code injection through PHP-tag case manipulation (see [GitHub Advisory GHSA-9wqr-5jp4-mjmh](https://github.com/advisories/GHSA-9wqr-5jp4-mjmh) and [0xdf BoardLight analysis](https://0xdf.gitlab.io/2024/09/28/htb-boardlight.html)). Do not use it for generic RCE or OS Command Injection; it describes PHP source being injected into an application page and interpreted by PHP.
 | `Sandbox Escape` | Escape from an application/runtime sandbox into the host language or operating-system execution context; use only when the sandbox boundary itself is the tested weakness. Example: [NVD CVE-2024-28397](https://nvd.nist.gov/vuln/detail/CVE-2024-28397) | JavaScript sandbox escape、Python bridge sandbox escape |
