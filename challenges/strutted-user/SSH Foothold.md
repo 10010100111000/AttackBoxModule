@@ -31,5 +31,5 @@ prompt: |
 answer: "TTP{m2q7r5c4d6p3t7ab}"
 match: trim
 hint: |
-  在取得 Web 阶段访问能力后，检查 Tomcat 实际使用的账户配置，并确认其中的凭据是否也被主机账户使用。
+  从公开图片托管服务开始，先检查上传处理方式与 Tomcat 的运行配置；确认配置中的凭据是否也被本机 SSH 账户复用。
 ~~~
