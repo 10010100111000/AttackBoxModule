@@ -5571,52 +5571,41 @@ STATUS_ACCESS_DENIED               ReadControl  Property Z
 
 #### 中央访问策略
 
-中央访问策略（Central Access Policy，CAP）是 Windows Server 2012 与 Windows 8 时代引入的动态访问控制（Dynamic Access Control，DAC）机制之一，用于集中管理企业资源的授权条件。它可以利用用户声明、设备声明和资源属性等信息。
+中央访问策略（Central Access Policy，CAP）是动态访问控制（Dynamic Access Control，DAC）的一部分，自 Windows Server 2012 和 Windows 8 起提供。CAP 将企业级授权规则集中部署到资源服务器，并结合用户声明、设备声明和资源属性，对资源本地 DACL 的授权结果施加额外限制。
 
-用户声明（User Claim）描述与用户身份相关的属性，例如所属国家或部门。AD 可以将目录属性映射为声明，并在支持声明的身份验证过程中提供相应信息。目录属性发生变化后，已有安全上下文中的声明不会立即自动改变，通常需要通过新的身份验证或安全上下文更新获得新的值。
+**用户声明（User Claim）**描述与用户账户相关的属性，例如所属国家、部门或安全级别。Active Directory 可以将目录属性映射为声明，并在支持声明的身份验证过程中将其提供给资源服务器。声明随身份验证形成安全上下文；目录属性更新后，现有安全上下文中的声明不会自动刷新，需通过新的身份验证或相应的凭据更新流程取得新值。
 
-设备声明（Device Claim）描述用于访问资源的设备属性，例如设备所属类别或管理状态。声明的可信程度取决于其来源、配置及认证过程。图 7-7 以文件服务器为例，说明如何利用中央访问策略限制企业资源访问。
+**设备声明（Device Claim）**描述发起访问的设备属性，例如设备所属类别、管理状态或合规状态。资源服务器依据域配置和身份验证所提供的设备信息评估这些声明。图 7-7 展示了文件服务器如何结合用户、设备和资源属性执行中央访问策略。
 
 ![img](./image/02.PART%20II%20THE%20WINDOWS%20SECURITY%20REFERENCE%20MONITOR/Figure7-7.webp)
 
 图7-7：文件服务器上的中央访问策略
 
-中央访问策略由一条或多条中央访问规则构成。对应用了策略的资源执行访问检查时，系统除了考虑资源自身的安全描述符，还会考虑适用的中央规则。中央规则可以利用条件 ACE，根据用户声明、设备声明及资源属性判断访问是否满足要求。中央策略是额外的限制条件，不能仅凭其允许规则授予本地 DACL 原本未授权的访问。通过网络使用声明时，还需要相应的 Kerberos 和域配置支持。
+中央访问策略由一条或多条中央访问规则（Central Access Policy Rule，CAPR）组成。资源安全描述符通过 SACL 中的 `SYSTEM_SCOPED_POLICY_ID_ACE` 关联 CAP。执行访问检查时，系统先依据资源本地安全描述符计算访问结果，再评估适用的 CAPR。每条规则包含用于授权的安全描述符及适用性条件；规则中的条件 ACE 可以引用用户声明、设备声明和资源属性。最终访问结果必须同时满足本地 DACL 和所有适用的中央访问规则。通过网络访问文件服务器时，用户声明和设备声明还依赖相应的 Kerberos、域控制器及资源服务器配置。
 
-与在每个文件的安全描述符中分别配置条件 ACE 相比，中央访问策略的重要优势是可以集中定义和管理规则，再通过组策略将相应策略部署到文件服务器。实际资源仍需要关联并应用相应的策略。
+与逐个修改文件安全描述符中的条件 ACE 相比，CAP 将规则集中存储和管理，并通过组策略部署到资源服务器。策略部署完成后，还需要通过资源安全描述符中的作用域策略 ID 将相应资源关联到 CAP。
 
-中央访问策略还使企业能够在资源本地权限之外实施统一的授权约束。例如，即使用户能够修改文件 DACL，只要中央规则仍适用于该资源，用户也不能仅通过放宽 DACL 消除这些附加限制。
+CAP 为资源本地 DACL 增加统一的企业级授权约束。例如，用户通过本地权限可以修改文件 DACL，但只要资源仍关联适用的 CAP，放宽本地 DACL 就不会消除中央规则施加的限制。
 
 ##### CAP 在访问检查中的实际判定
 
-一次 CAP 检查可以拆成三个问题：
+CAP 的评估围绕三个环节展开：
 
-- **资源是否适用这条规则？** Applicability Expression 根据资源属性等信息判断是否需要应用规则。不适用的规则不参与本次授权。
-- **请求者是否满足规则中的访问条件？** 规则的有效安全描述符包含用于授权的 DACL，条件表达式可以引用用户声明、设备声明和资源属性。
-- **所有适用规则是否都允许请求？** 适用规则进一步限制资源本地 DACL 的授权结果；某条规则未授予的权限，不会被另一条规则重新加回来。
+- **规则适用性（Applicability Expression）**：根据资源属性判断当前 CAPR 是否适用于该资源。不满足适用性条件的规则不参与本次授权。
+- **规则授权（CAPR Security Descriptor）**：对适用规则中的安全描述符执行访问检查。规则 DACL 中的条件 ACE 可以使用用户声明、设备声明和资源属性。
+- **规则结果合并**：本地 DACL 与每条适用 CAPR 都必须满足请求。任一适用规则未授予的访问位，都会从最终结果中移除。
 
-中央访问规则还可以包含 Exception Expression。它由一个或多个表达式组成，用于在条件满足时豁免相应主体，使其不受**当前这条中央访问规则**的限制。它不是资源本地 DACL 的通用绕过开关，也不能据此推断其他适用的中央访问规则会被一并跳过。每条适用 CAPR 的结果仍会与资源 DACL 及其他适用 CAPR 的结果进行逻辑 AND。因此，例外表达式的作用范围应理解为当前规则，而不是整个访问检查链。代码清单 7-31 没有实现这项判断，遇到包含例外表达式的策略时不能将其视为完整的原生访问检查结果。
+中央访问规则还可以定义例外表达式（Exception Expression）。当例外表达式对请求主体求值为真时，该主体豁免当前 CAPR 的限制，该规则不再参与该主体本次访问的授权计算。例外只作用于定义它的 CAPR；其他适用 CAPR 和资源本地 DACL 仍然执行。代码清单 7-31 未实现例外表达式，因此遇到配置了例外表达式的 CAPR 时，该示例不能给出完整的原生访问检查结果。
 
-还需要注意 CAPR 中拒绝 ACE 的兼容性限制：Windows 8 的 CAPR 创建界面不允许创建拒绝 ACE，LSA 从 Active Directory 读取 CAP 时也会验证 CAPR 不包含拒绝 ACE；但访问检查引擎本身并不会再次强制这一约束，若 CAPR 中实际存在拒绝 ACE，该 ACE 仍会参与访问检查。因此，管理策略时应遵循 CAPR 的授权设计约束，不要把“管理工具通常会阻止创建”误认为“访问检查引擎会忽略拒绝 ACE”。
+CAPR 的管理工具和目录验证对拒绝 ACE 有兼容性限制：Windows 8 的 CAPR 创建界面不提供拒绝 ACE，LSA 从 Active Directory 读取 CAP 时也会验证规则 DACL 不包含拒绝 ACE。访问检查算法仍按安全描述符中的 ACE 规则处理实际读入的条目；因此，CAPR 的配置应遵循产品支持的规则格式，不能将管理工具的创建限制理解为访问检查阶段会忽略拒绝 ACE。
 
 ##### Effective Policy 与 Staging Policy
 
-Effective Access Control Policy 是当前实际参与强制执行的权限描述符。可选的 Staging Policy 用于评估候选规则：只有在本机启用了 **Central Access Policy Staging** 高级审核子类别时，系统才会对暂存 DACL 另行执行访问检查，并将暂存结果与有效策略的结果比较；存在差异时记录审计事件。暂存策略本身不会替代当前有效策略，也不会直接改变本次访问结果。代码清单 7-31 没有实现这一审核开关、第二次检查或差异事件记录。
+**有效策略（Effective Policy）**是当前参与强制执行的 CAPR 安全描述符。**暂存策略（Staging Policy）**用于在正式启用规则前评估候选权限：启用本机的 **Central Access Policy Staging** 高级审核子类别后，系统会对暂存 DACL 执行额外的访问检查，并将结果与有效策略的访问结果比较；两者存在差异时生成审计事件。暂存策略只提供评估和审计信息，不替代有效策略，也不改变本次实际授予的访问权限。代码清单 7-31 未实现暂存策略的额外检查和差异审计。
 
 本节不展开中央访问策略的部署步骤，而是讨论访问检查过程如何使用相关策略。组策略更新后，系统可以在注册表的 *HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Lsa\CentralizedAccessPolicies* 位置保存本书所讨论的中央策略信息。
 
-可以配置多个策略，每个策略包含以下信息：
-
-- 策略的名称和描述
-- 唯一标识策略的SID
-- 一个或多个策略规则
-
-相应地，每个策略规则包含以下信息：
-
-- 规则的名称和描述
-- 确定何时执行规则的条件表达式
-- 用于执行中央访问规则的当前权限安全描述符。
-- 用于评估候选规则效果的可选暂存安全描述符；暂存权限用于审计和评估，不直接替代当前强制执行的权限。
+一个中央访问策略包含名称、描述、唯一的策略 SID（CAP ID）以及一条或多条中央访问规则。每条规则包含名称、描述、适用性表达式、有效安全描述符，以及可选的暂存安全描述符。有效安全描述符用于实际授权；暂存安全描述符用于比较候选规则与当前授权结果，并生成相应的审计信息。
 
 您可以使用 `Get-CentralAccessPolicy` PowerShell 命令来显示策略和规则的列表。对于大多数 Windows 系统，该命令不会返回任何信息。要查看如 代码清单 7-30 所示的结果，您需要加入一个配置了中央访问策略的域。
 
@@ -5649,12 +5638,12 @@ PS> Format-NtSecurityDescriptor $sd -Type File -SecurityInformation Dacl
 
 *代码清单 7-30：显示中央访问策略*
 
-在这里，当我们运行 `Get-CentralAccessPolicy` 时，会看到两个策略：Secure Room Policy 和 Main Policy。每个策略都有一个 CapId SID 和一个 Rules 属性，我们可以展开该属性以查看各个规则。输出表包含以下字段：Name、Description 和 AppliesTo，其中 AppliesTo 是用于选择是否应执行该规则的条件表达式。如果 AppliesTo 字段为空，则该规则将始终执行。Secure Rule 的 AppliesTo 字段选择了一个资源属性，我们将在 代码清单 7-32 中回到这一点。
+输出显示两个 CAP：Secure Room Policy 和 Main Policy。每个策略都有一个 `CapId` 和 `Rules` 属性。展开 `Rules` 后，可以查看规则名称、描述及 `AppliesTo` 条件。`AppliesTo` 用于判断规则是否适用于当前资源；字段为空表示该规则不附加适用性条件。示例中的 Secure Rule 要求资源属性 `EnableSecure` 的值为 1，代码清单 7-32 将创建这一属性。
 
 相关资料：[Central Authorization Policy Rule](https://learn.microsoft.com/en-us/windows/win32/secauthz/central-authorization-policy-rule)、[AppContainer 概述与授权模型](https://learn.microsoft.com/en-us/windows/win32/secauthz/implementing-an-appcontainer)、[CreateRestrictedToken](https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-createrestrictedtoken)、[NtObjectManager 中 Set-NtSecurityDescriptorDacl 的参数定义](https://github.com/googleprojectzero/sandbox-attacksurface-analysis-tools/blob/main/NtObjectManager/NtSecurityFunctions.ps1)。
 
 
-让我们显示此规则的安全描述符。DACL 包含一个 AllowedCallback ACE，如果条件匹配，则授予 *Everyone* 组完全访问权限。在这种情况下，用户声明 clearance 必须设置为 TS/ST3，设备声明 location 必须设置为 Secure。
+接下来查看 Secure Rule 的有效安全描述符。其 DACL 包含一条 `AllowedCallback` ACE：当条件表达式成立时，向 *Everyone* 授予完全访问权限。该条件要求用户声明 `clearance` 为 `TS/ST3`，并且设备声明 `location` 为 `Secure`。
 
 我们将逐步实现中央访问策略访问检查的基本实现，以更好地理解该策略的用途。将代码清单 7-31 的代码放入代码清单 7-2 的 DACL 检查成功分支中，必须在最终返回 `STATUS_SUCCESS` 之前执行，不能追加在函数末尾的成功/失败返回语句之后。这是一段用于说明核心判定思路的简化实现。它展示规则适用性、有效策略 DACL 和多个适用规则的访问掩码交集，但尚未实现以下原生处理：Exception Expression、Recovery CAP、Staging Policy 审计、`MAXIMUM_ALLOWED` 和对象类型结果列表。此外，Microsoft 的 MS-DTYP 访问检查算法会针对每条适用 CAPR，再次调用完整的 `EvaluateTokenAgainstDescriptor`，并以替换了 DACL 的安全描述符执行检查；该过程会一并处理特权、所有者隐含权限和 DACL。代码清单 7-31 在此处只调用 `Get-DiscretionaryAccess`，因此 CAPR 检查仅覆盖 DACL 判定，不会重新执行特权与所有者检查。阅读示例时，应将它理解为 CAP 规则 DACL 交集的教学模型，而不是完整的 Windows CAP 访问检查实现。
 
