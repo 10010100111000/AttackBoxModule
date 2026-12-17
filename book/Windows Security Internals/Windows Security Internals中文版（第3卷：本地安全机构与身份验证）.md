@@ -4232,15 +4232,13 @@ by the client"
 
 *代码清单 12-7：使用已认证令牌创建新进程*
 
-你会发现创建新进程会失败。这是因为新令牌不符合第4章中描述的主令牌分配要求。如果调用进程拥有`SeAssignPrimaryTokenPrivilege`特权（Winlogon通常具备），进程创建就能成功；然而，普通用户进程并不拥有此特权。
+你会发现创建新进程会失败。这是因为 `CreateProcessAsUserW` 对调用者有额外的特权要求：通常需要 `SeIncreaseQuotaPrivilege`；如果目标令牌不可分配，还可能需要 `SeAssignPrimaryTokenPrivilege`。普通用户进程通常不具备这些特权，因此不能仅凭持有一个主令牌就任意创建另一安全主体的进程。
 
-不过，如果你以管理员身份重新运行该命令，它应该会成功，即使管理员默认并未获得该特权。让我们探讨一下原因。`New-Win32Process`命令首先尝试使用`CreateProcessAsUser` API在进程内创建进程。由于调用进程没有`SeAssignPrimaryTokenPrivilege`，此操作会失败。
+如果以管理员身份重新运行该命令，`New-Win32Process` 可能改用另一条创建路径。它首先尝试调用 `CreateProcessAsUserW`；失败后，可以回退到 `CreateProcessWithTokenW`。后者不要求 `SeAssignPrimaryTokenPrivilege`，但要求调用进程具有 `SeImpersonatePrivilege`。这解释了为什么许多管理员进程能够使用该回退路径：管理员令牌通常包含 `SeImpersonatePrivilege`，而不是因为该 API 把工作转交给一个替调用者持有 `SeAssignPrimaryTokenPrivilege` 的服务。
 
-失败后，`New-Win32Process` API会回退调用另一个API——`CreateProcessWithToken`。该API并非在进程内实现，而是在系统服务（即辅助登录服务）中实现，该服务拥有`SeAssignPrimaryTokenPrivilege`。在这种情况下，服务会在创建新进程前检查调用者是否拥有`SeImpersonatePrivilege`。
+`CreateProcessWithTokenW` 也有自身限制。例如，在终端服务环境中，它会在调用者所在的会话中创建进程，而不是自动切换到目标令牌的 Session ID；需要指定目标会话时，应使用适当的 `CreateProcessAsUserW` 路径。它也不支持 `CreateProcessAsUserW` 的所有功能。参见 [CreateProcessAsUserW](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-createprocessasuserw) 和 [CreateProcessWithTokenW](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-createprocesswithtokenw)。
 
-因此，该命令对于获得`SeImpersonatePrivilege`的管理员有效。即便如此，管理员也不应仅依赖`CreateProcessWithToken`，因为该API不支持`CreateProcessAsUser`的许多功能，例如向新进程继承任意句柄。
-
-此外，非管理员用户也有办法以其他用户身份创建进程。辅助登录服务还提供了另一个API——`CreateProcessWithLogon`，它接受用户名、域名和密码来创建用户，而不是令牌句柄。该服务使用`LsaLogonUser`对用户进行身份验证，然后使用认证后的令牌调用`CreateProcessAsUser`。由于服务拥有`SeAssignPrimaryTokenPrivilege`，进程创建将成功。
+此外，非管理员用户也可以使用另一条路径创建以其他用户身份运行的进程：`CreateProcessWithLogonW`。该 API 接收用户名、域名和密码，而不是现成的令牌句柄；它不要求调用者拥有上述特殊特权，但目标账户必须获准进行交互式登录。它通过系统登录机制验证凭据并创建目标进程。
 
 你可以在调用`New-Win32Process`命令时指定`Credential`参数来使用`CreateProcessWithLogon`，如代码清单 12-8所示。
 
@@ -4263,7 +4261,7 @@ MINERAL\alice S-1-5-21-1195776225-522706947-2538775957-1110
 
 *代码清单 12-8：使用New-Win32Process调用CreateProcessWithLogon*
 
-这里我们读取*alice*用户的凭据，并使用`New-Win32Process`创建新进程，通过`Credential`参数指定凭据。这将调用`CreateProcessWithLogon` API。
+这里我们读取*alice*用户的凭据，并使用`New-Win32Process`创建新进程，通过`Credential`参数指定凭据。这将调用`CreateProcessWithLogonW` API。
 
 该API会返回进程和线程句柄以供使用。例如，我们可以查询进程用户，结果显示它是使用*alice*用户的认证令牌创建的。
 
@@ -4388,7 +4386,7 @@ PS> Remove-LocalUser $user
 
 在某些场景下，您可能希望在不同的控制台会话中启动进程。例如，如果您在会话0中作为系统服务运行代码，您可能希望在当前已认证用户的桌面上显示消息。
 
-要在另一个桌面上成功创建进程，您需要`SeTcbPrivilege`来更改令牌的会话ID，以及`SeAssignPrimaryTokenPrivilege`来创建进程。默认情况下，管理员用户不具备这两个特权，因此要测试此处提供的示例代码，您需要以*SYSTEM*用户身份运行PowerShell。
+要在另一个 Windows 会话中创建进程，首先需要 `SeTcbPrivilege` 才能更改令牌的 Session ID。进程创建则取决于所调用的 API：`CreateProcessAsUserW` 通常要求调用者具有 `SeIncreaseQuotaPrivilege`，并且当目标令牌不可分配时可能还需要 `SeAssignPrimaryTokenPrivilege`。默认情况下，普通管理员令牌不一定具备这些特权，因此本例使用具有相应权限的 *SYSTEM* 上下文运行。
 
 首先，以管理员身份运行以下命令，在您的桌面上创建一个具有所需特权的shell进程：
 
