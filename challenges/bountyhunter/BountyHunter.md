@@ -5,7 +5,7 @@ tags:
   - Credential Reuse
   - SSH
   - Sudo
-summary: 漏洞报告门户会解析外部提交的 XML，主机还保留着一项票据审核工具。请检查两处输入处理与权限边界。
+summary: 一家安全研究团队邀请你对新上线的业务环境进行一次安全评估。
 level: easy
 lab: bountyhunter
 ---
@@ -28,7 +28,7 @@ prompt: |
 answer: "TTP{bountyhunter_user_default}"
 match: trim
 hint: |
-  观察报告提交请求中 data 参数的编码方式，再检查后台 XML 解析是否会展开外部实体。取得 PHP 配置内容后，确认其中的凭据是否也被主机账户复用。
+  比较报告提交内容与服务端返回结果，确认应用处理外部数据时是否暴露了不应公开的信息。再核对发现的账户信息能否用于主机访问。
 ~~~
 
 ~~~quiz
@@ -39,5 +39,5 @@ prompt: |
 answer: "TTP{bountyhunter_root_default}"
 match: trim
 hint: |
-  取得 development 账户后，检查 sudo 授权的票据验证程序。重点比较票据编号前缀的校验方式与完整票据表达式的后续处理。
+  取得普通用户会话后，检查该账户获准执行的高权限操作，并验证相关程序对输入内容的检查是否覆盖了后续实际处理的数据。
 ~~~

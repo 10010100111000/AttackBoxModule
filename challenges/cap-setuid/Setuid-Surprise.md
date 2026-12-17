@@ -8,7 +8,7 @@ tags:
   - SSH
   - Capabilities
 summary: 一台网络监控主机保存着历史流量和日常维护工具。一次普通的值班检查，可能会让你看到它不为访客准备的另一面。
-level: hard
+level: easy
 lab: cap
 ---
 
