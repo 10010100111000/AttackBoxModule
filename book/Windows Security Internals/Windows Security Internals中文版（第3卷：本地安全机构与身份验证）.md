@@ -3445,7 +3445,11 @@ SeEnableDelegationPrivilege = *S-1-5-32-544
     $groups = [System.Collections.Generic.HashSet[string]]::new(
         [System.StringComparer]::OrdinalIgnoreCase
     )
-  ❸ Add-Member $groups $User.PrimaryGroup
+
+  ❸ $domain_sid = $User.SID.AccountDomainSid.Value
+    $primary_group_sid = "$domain_sid-$($User.primaryGroupID)"
+    $primary_group = Get-ADGroup -Identity $primary_group_sid
+    Add-Member $groups $primary_group.DistinguishedName
     Add-Member $groups $User.MemberOf
 
   ❹ $auth_users = Get-ADObject -Filter {
@@ -3456,11 +3460,11 @@ SeEnableDelegationPrivilege = *S-1-5-32-544
 }
 
 PS> function Get-AuthContext($username) {
-  ❻ $user = Get-ADUser -Identity $username -Properties memberOf, primaryGroup
+  ❻ $user = Get-ADUser -Identity $username -Properties memberOf, primaryGroupID
 -ErrorAction Continue
     if ($null -eq $user) {
         $user = Get-ADComputer -Identity $username -Properties memberOf,
-primaryGroup
+primaryGroupID
     }
     $sids = Get-UserGroupMembership $user
 
@@ -3487,9 +3491,13 @@ BUILTIN\Pre-Windows 2000 Compatible Access Enabled
 
 *代码清单 11-45：为访问检查构建授权上下文*
 
-在目录中，用户和组对象具有一个 `memberOf` 属性，该属性列出了用户或组所属组对象的可分辨名称。我们可以利用此列表递归检查目录，以查找所有组。这就是 `Add-Member` 函数正在执行的操作 ❶。
+在目录中，用户和组对象具有一个 `memberOf` 属性，该属性列出对象直接所属的组的可分辨名称。我们可以利用此列表递归查询组对象的 `memberOf`，以展开嵌套组关系。这就是 `Add-Member` 函数正在执行的操作 ❶。这里的递归查询只是根据当前查询到的链接关系收集组，并不自动等同于 Windows 为特定登录类型、资源域和信任路径计算出的完整访问令牌组集合。
 
-然后定义一个函数，从用户对象取得用于本例的组 SID ❷。先收集主组 ❸ 及 memberOf 引用的组，再考虑通过外部安全主体（Foreign Security Principal，FSP）表达的适用成员关系。FSP 是资源域中的外部身份引用，不是被复制到本域的新账户或新组。示例还纳入 Authenticated Users 所代表的认证主体成员关系 ❹；这并不是任何用户对象均无条件具有的普通目录组成员关系。最后将相应的组 DN 转为 SID，加入本例授权上下文 ❺。该示例用于说明构造方法，不能直接视为所有 Windows 认证情形中实际访问令牌的完整计算算法。
+接下来，函数从用户或计算机对象取得本例需要的组 SID ❷。这里有一个重要细节：主组不包含在 `memberOf` 中，而由 `primaryGroupID` 属性单独表示。该属性保存的是主组 RID，不是组 DN，也不是完整 SID。因此，代码先取账户 SID 中的域 SID，再将 `primaryGroupID` 拼接为主组 SID，通过该 SID 查询主组对象，并把主组 DN 加入递归收集过程 ❸。`memberOf` 与 `primaryGroupID` 必须同时考虑，否则默认的 Domain Users 等主组关系可能遗漏。Microsoft 对这一差异有明确说明：[memberOf](https://learn.microsoft.com/en-us/windows/win32/ad/security-properties) 与 [primaryGroupID](https://learn.microsoft.com/en-us/windows/win32/adschema/a-primarygroupid)。
+
+然后，示例再考虑通过外部安全主体（Foreign Security Principal，FSP）表达的适用成员关系。FSP 是资源域中对外部安全主体 SID 的目录引用，不是被复制到本域的新账户或新组。示例还纳入 Authenticated Users 所代表的认证主体成员关系 ❹；它不是普通用户对象的 `memberOf` 属性值。最后将收集到的组 DN 转为 SID，加入本例授权上下文 ❺。
+
+**这一段代码仍然是教学用的近似组关系收集器，不是完整的 Windows Token 生成器。** `memberOf` 是反向链接，其结果会受到查询域控制器和目录分区的影响；它不包含主组，也不能单独完整表达跨域域本地组、通用组及信任边界下的所有成员关系。需要取得目录计算的传递组 SID 时，可研究 `tokenGroups` 或 `tokenGroupsGlobalAndUniversal`；后者也是 AuthZ 从 SID 初始化上下文时会使用的组信息来源之一。实际登录令牌还可能包含登录类型相关 SID、资源域本地组、SID History、受限或拒绝仅组、特权和声明等信息。不要把本示例输出直接当作某个用户真实登录令牌的完整组列表。
 
 接下来，我们构建授权上下文本身。首先查询用户对象 ❻；如果失败，则检查计算机对象并获取该账户所属的 SID 列表。然后，我们创建一个 AuthZ 资源管理器 ❼，正如其名称所示，它用于管理资源。例如，我们可以使用它在上下文之间缓存访问检查结果。
 
