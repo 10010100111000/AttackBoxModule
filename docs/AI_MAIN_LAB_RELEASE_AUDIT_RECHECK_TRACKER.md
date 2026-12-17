@@ -9,12 +9,12 @@
 
 | 二次复核状态 | 数量 | 说明 |
 |---|---:|---|
-| 二次复核完成 | 167 | 51 个 Lab 总项 + 116 份 Challenge 文件 |
-| 复核中 / 待验收 | 13 | Editorial、HackNet、Headless、Health、Photobomb 待验收项继续保留；Forge 三份 Challenge 已修复正式发布流程，仍待正式 Flag 生成与真实玩家验收 |
+| 二次复核完成 | 169 | 52 个 Lab 总项 + 117 份 Challenge 文件 |
+| 复核中 / 待验收 | 11 | HackNet、Headless、Health、Photobomb 待验收项继续保留；Forge 三份 Challenge 已修复正式发布流程，仍待正式 Flag 生成与真实玩家验收 |
 | 待二次复核 | 0 | 本轮原剩余 18 项均已逐项检查；缺少当前验收证据的项目转入“复核中 / 待验收” |
 | **历史首轮已完成母集** | **180** | 95 + 8 + 77 |
 
-另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 167 项、复核中 13 项、待复核 0 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
+另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 169 项、复核中 11 项、待复核 0 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
 
 ## 首批已完成二次复核项目索引（初始 37 项）
 
@@ -60,7 +60,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 14 | `cursed-stale-policy` | 二次复核完成 | 题面保留 Web Security/CSP/Easy 与 IP:8000 入口；复核 3 道 CSP Question 的答案/Hint 顺序和单枚 Flag；补齐 Flag Quiz 缺失的 Hint。静态内容契约 #49980564165 通过；运行时未变，复用真实 Chromium 玩家链 #48640053361。 |
 | 15 | `delivery` | 二次复核完成 | 修正 User/Root 正文中泄露 HTTP/SSH 入口和开发验收说明的问题；User 累计 Web+User，Root 累计 Web+User+Root；补齐三题每道 Flag Quiz 的 Hint；难度与原 HTB Easy 对齐。静态契约 #49981336869 通过；运行时未改，复用完整玩家链 #47637705815。 |
 | 16 | `django-debug-xss` | 二次复核完成 | 正式 Challenge 位于 `challenges/harbor-registry/港湾资料审查.md`；已将英文正文/Quiz 改为中文，收敛重复注册异常与编辑审核 Hint；生成器增加只读 `--check`，E2E/release 工作流路径同步。静态内容契约 #49982238810 通过；运行时未改，复用真实玩家链与 patched negative control #49788965788。 |
-| 17 | `editorial` | 复核中 / 待验收 | 已新增 Web Flag（内部 API 的封面审核记录，仅 dev API 账户可读），建立不可变 `0.2.0` Manifest，更新 Docker/entrypoint/API/smoke/E2E，Challenge 改为 Web→User→Root 累计三枚 Flag。首次 E2E #49983468324 失败；已补 Docker build context 白名单和 dev/www-data 文件读取边界检查，等待下一轮独立玩家验收。 |
+| 17 | `editorial` | 二次复核完成 | 正式 0.2.0 Manifest/镜像 Flag/Challenge 累计答案一致；修复 entrypoint 中损坏且重复的 Flag 校验与服务启动段，明确 Web Flag 为 `root:dev 0640`（dev 可读、www-data 不可读）、User `dev:dev 0640`、Root `root:root 0600`。当前独立玩家 E2E #50061821114 全绿：两个全新独立实例分别完成正常投稿/封面业务、真实 SSRF 读取内部 Web Flag、SSH 凭据复用取得 User、真实 GitPython 3.1.29 `ext::`/受限 sudo 取得 Root；两实例均精确匹配三枚正式 0.2.0 Flag。 |
 | 18 | `environment` | 二次复核完成 | Root 综合题已删除 HTTP 入口、Nginx 默认 vhost/hosts 说明和“三阶段”内部描述；修正“系统管理员”称谓；Category/Tags 改为 Authentication Bypass、File Upload、SSH、Sudo；三个 Flag 标题与 Hint 改为更准确且不过度剧透的玩家引导。Web 专项保留直接 IP:80 入口，统一 Authentication Bypass Tag，Hint 收敛环境参数与上传校验的提示。Flag 未变，复用完整玩家 E2E #46687775032。
 | 19 | `era` | 二次复核完成 | 六份 Challenge 全部补齐 category/tags，重写重复 Summary 和模板化正文，删除综合题中列举五枚 Flag 的“提交范围”，修正 Web 专项入口与非 Web 题入口披露，Flag Quiz 标题/Hint 中文化并收敛剧透；五个阶段的累计 Flag 映射保持 Archive→FTP/Identity→User→Root 的真实分支关系。五份显示名称中文化，并同步更新 `generate_era_release.py` 与 release workflow 路径。Flag 未变，复用既有独立阶段 E2E 证据；本轮不主动重跑。
 | 20 | `expressway` | 二次复核完成 | User Challenge 的 Summary/正文删除服务、端口与 IKE Aggressive Mode 等具体答案披露，改为远程身份验证调查目标；移除平台 IP 与无需 hosts 的内部说明。Root Challenge 补齐 Password Cracking、Credential Reuse、SSH、Sudo Tags，Summary/正文聚焦远程接入主机的权限边界，Hint 指向 sudo 主机身份判断而不泄露命令。User 单枚 Flag、Root User+Root 累计与 Manifest 一致；复用 User/Root 独立玩家 E2E #49764172889、静态内容 #49763498118，不重跑。
@@ -138,7 +138,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 92 | `challenges/delivery-identity/Email Identity.md` | 二次复核完成 | Web 题保留真实 IP:80 入口；移除“平台教学扩展”内部说明；Flag Quiz 补充邮件身份信任边界 Hint。静态 #49981336869；复用 E2E #47637705815。 |
 | 93 | `challenges/delivery-root/Root Access.md` | 二次复核完成 | Root 题删除 HTTP/SSH URL、端口和开发验收步骤；从目标初始状态描述 root 总目标；累计提交 Web+User+Root；Flag 标题改为 root 用户的访问标记。静态 #49981336869；复用 E2E #47637705815。 |
 | 94 | `challenges/delivery-user/SSH Foothold.md` | 二次复核完成 | User 题删除 HTTP URL/端口、hosts 说明及开发验收指令；从目标初始状态描述普通用户目标；累计提交 Web+User；Flag Quiz 补 Hint。静态 #49981336869；复用 E2E #47637705815。 |
-| 95 | `challenges/editorial/出版流程安全评估.md` | 复核中 / 待验收 | 正文改为中文业务背景与 root 总目标，删除 SSRF/内部 API/Git 历史/SSH/sudo 路线清单；补齐 Linux Privilege Escalation 分类、SSRF/Credential Reuse/SSH/Command Injection/Sudo Tag 和三个 Flag Hint；Web/User/Root 按累计顺序提交。静态内容契约与最终 E2E 尚待通过。 |
+| 95 | `challenges/editorial/出版流程安全评估.md` | 二次复核完成 | 正文为中文业务背景与 root 总目标，不泄露 SSRF/内部 API/Git 历史/SSH/sudo 路线；Linux Privilege Escalation 分类、SSRF/Credential Reuse/SSH/Command Injection/Sudo Tag 正确。三道 Quiz 按 Web→User→Root 累计，Hint 指向真实可观察线索。正式 0.2.0 Manifest 与三枚答案一致；完整玩家 E2E #50061821114 在两个全新实例分别从公开入口完成真实 SSRF→SSH→GitPython 提权并取得精确 Web/User/Root Flag。 |
 | 96 | `challenges/expressway-root/主机权限审查.md` | 二次复核完成 | 中文化显示名称；补齐 Password Cracking、Credential Reuse、SSH、Sudo Tags；Summary/正文改为主机远程接入与权限评估，Root Hint 引导检查 sudo 的主机身份匹配和执行选项，不提供具体利用命令。User+Root 两枚 Flag 累计正确。复用 #49764172889。
 | 97 | `challenges/expressway-user/VPN 凭据审查.md` | 二次复核完成 | 中文化显示名称；Summary/正文不再提前披露 IKE/SSH 服务细节、端口或 Aggressive Mode/PSK 破解方式；删除平台 IP 与无需 hosts 的内部说明，改为远程身份验证材料调查目标。User Flag 单枚，Hint 提供适量方向。复用 #49764172889。
 | 98 | `challenges/facts-cms/内容站点管理审查.md` | 二次复核完成 | Web Security / Mass Assignment；直接提供 IP:80；Summary/正文明确账户资料管理目标，移除冗余端口说明；Flag Hint 引导检查普通账户可修改的属性范围。单枚 CMS Admin Flag 与 Manifest 一致。复用 #49277161033。
