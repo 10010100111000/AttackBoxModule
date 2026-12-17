@@ -20,4 +20,6 @@ prompt: |
   取得 Web 应用服务账户可读取的完整 Flag。
 answer: "TTP{zpiaxxbtwbg62g4g}"
 match: trim
+hint: |
+  先从给出的公开 HTTP 入口检查站点信息与虚拟主机线索。找到业务 CRM 后，检查其网站内容编辑功能如何处理用户提供的页面内容。
 ~~~
