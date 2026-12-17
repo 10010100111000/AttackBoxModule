@@ -9,9 +9,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "labs/codeparttwo/flags/releases/0.1.0.json"
 NAMES = ("web", "user", "root")
 CHALLENGES = {
-    ROOT / "challenges/codeparttwo-web/Online Runtime.md": ("web",),
-    ROOT / "challenges/codeparttwo-user/Local Account.md": ("web", "user"),
-    ROOT / "challenges/codeparttwo-root/Backup Custodian.md": ("web", "user", "root"),
+    ROOT / "challenges/codeparttwo-web/在线执行环境审查.md": ("web",),
+    ROOT / "challenges/codeparttwo-user/本地账户审查.md": ("web", "user"),
+    ROOT / "challenges/codeparttwo-root/备份权限审查.md": ("web", "user", "root"),
 }
 
 data = json.loads(MANIFEST.read_text())
