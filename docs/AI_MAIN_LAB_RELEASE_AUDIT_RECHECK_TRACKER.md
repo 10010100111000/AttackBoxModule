@@ -10,12 +10,12 @@
 
 | 二次复核状态 | 数量 | 说明 |
 |---|---:|---|
-| 二次复核完成 | 105 | 32 个 Lab 总项 + 73 份 Challenge 文件 |
+| 二次复核完成 | 107 | 33 个 Lab 总项 + 74 份 Challenge 文件 |
 | 复核中 / 待验收 | 10 | Editorial：1 个 Lab 总项 + 1 份 Challenge 文件；HackNet：1 个 Lab 总项；Headless：1 个 Lab 总项 + 2 份 Challenge；Health：3 份 Challenge；Imagery：1 个 Lab 总项 + 1 份 Challenge |
-| 待二次复核 | 65 | 尚未开始第二轮检查 |
+| 待二次复核 | 63 | 尚未开始第二轮检查 |
 | **历史首轮已完成母集** | **180** | 95 + 8 + 77 |
 
-另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 105 项、复核中 10 项、待复核 65 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
+另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 107 项、复核中 10 项、待复核 63 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
 
 ## 首批已完成二次复核项目索引（初始 37 项）
 
@@ -74,7 +74,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 27 | `hacknet` | 复核中 / 待验收 | 三份 Challenge 的正文、Summary、分类/Tag、Hint、入口与 0.2.0 Manifest 的渐进 Flag 累计已复核；当前实现与公开路径一致。Web 入口 hosts 映射由 Nginx default_server 的 IP→canonical-host 301 真实要求；User Challenge 不泄露 HTTP/Host，累计 Web+Mikey User；Root Challenge 累计 Web+User+Sandy+Backup+Root。复用 #49787745128 仅能证明该次提交的完整链。其后 `player_path.py` 的 GPG 破解步骤由 Hashcat mode 17010 改为 John Jumbo `--format=gpg`，`run_player_path.py` 和 workflow 同步变化；这是 E2E 检查逻辑变化，旧 Run 不能覆盖当前检查器，需在当前分支对修订后的完整路径重新验收后关闭 Lab 总项。
 | 28 | `htb-headless` | 复核中 / 待验收 | 对照 0xdf、01xJB、Ilias1988 公开路径：User-Agent Blind XSS→管理员浏览器会话→`/dashboard` 日期命令注入→dvir→sudo `/usr/bin/syscheck`→相对路径 `./initdb.sh`→Root。两份题面的阶段目标、分类/Tag、Quiz/Hint、User+Root 累计答案与 0.1.0 Manifest 一致；Web-only 给出真实 IP:5000，完整 Root 题不披露 HTTP 入口。移除 Web Challenge 中“无需继续本地提权”的平台式说明，改为直接描述 dvir Flag 目标。现有完整链证据 #49792921977；本轮题面变更自动触发 #50004810651（当前运行中）。当前 workflow 只在同一目标执行完整链，尚未分别以独立新目标验证 Web-only 在 User Flag 后停止，故 Lab 总项待验收。
 | 29 | `imagery` | 复核中 / 待验收 | 已逐项核对两份 Challenge、应用路由、管理员审核 bot、路径穿越、ImageMagick crop 命令注入、备份数据与 Charcol 维护工具。Web-only Challenge 缺少独立新目标停止点证据，已补入 `IMAGERY_STAGE=web` 测试分支和独立 fresh-target 工作流；完整 Linux 链复用历史成功 Run #47187321001。最新独立 Web + 综合链验收 #50023843160 运行中。原机 Charcol 属自定义工具，本地为按公开行为重建的教学实现，明确视为改编而非原始二进制复刻。外部依据：thepentesting.ninja（2026-01-24）https://blog.thepentesting.ninja/htb-imagery；bl4ckarch（2025-10-01）https://bl4ckarch.github.io/posts/HTB-Imagery/。 |
-| 30 | `intense` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 30 | `intense` | 二次复核完成 | 已核对 Flask / SQLite 实现、公开源码包、SQLi 错误 oracle、secret-prefix SHA-256 Cookie、重复字段解析顺序与管理员日志路径穿越。该 Lab 是原 HTB Intense 的 Web-only 教学改编：本地不实现原机后续 SNMP RCE 和二进制 Root 链，Challenge 只承诺 Web Flag。稳定 0.1.0 release 已补齐，`flags/user.txt`、Manifest、Challenge 答案一致；运行时 `start.sh` 从 `INTENSE_WEB_FLAG` 写入 `/home/analyst/user.txt`。玩家 E2E #50024279111 成功，真实 HTTP 客户端从公开页面与源码下载开始，经过 SQLite 错误 oracle、SHA-256 length extension、管理员会话与路径穿越取得精确 Flag。外部依据：zweilosec（HTB Intense）https://github.com/zweilosec/htb-writeups/blob/master/linux-machines/hard/intense-write-up.md；IppSec（2020-11-14）https://www.youtube.com/watch?v=nBg6zUalb7c。 |
 | 31 | `ledger` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 32 | `nibbles` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 33 | `oouch` | 待二次复核 | 尚未开始本轮二次复核。 |
@@ -102,7 +102,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 55 | `wondercms-xss` | 二次复核完成 | 本轮复核 WonderCMS 3.4.2 / CVE-2023-41425。原始 Sea 利用思路为编辑/管理员浏览器触发反射 XSS；本地实现保留真实 CMS 登录页面 `loginURL` form-action 上下文，使用公开投稿表单排队，由靶机内管理员 Chromium 访问并通过同源受保护端点读取 Web Flag，再回传玩家监听器。核对 `contact.php`、`review-proof.php`、`router.php`、`attack_path.py` 与 Manifest；匿名访问 Flag 端点被拒绝。入口 IP:8080 与服务监听一致。复用全链 E2E #47546109031（成功）；本轮只修复内容契约 workflow 的正则转义，未改靶机运行时。外部依据：0xdf HTB Sea（2024-12-21）https://0xdf.gitlab.io/2024/12/21/htb-sea.html；公开路径差异已明确，本地教学目标止于 Web Flag，不声称实现原机后续 RCE/SSH/Root 链。 |
 | 56 | `yummy` | 二次复核完成 | 已核对 Yummy 完整 Challenge 与 Docker / 应用 / Manifest / 玩家测试。原始 HTB Yummy 的路径为日历导出路径穿越→弱 RSA JWT 管理员伪造→管理端 SQLi/FILE 写入→cron→Mercurial 凭据→QA SSH→dev hook→sudo rsync Root；本地实现有教学改编（DBMonitor/MySQL Flag 阶段），Challenge 已补齐 Web、Database、MySQL、User、Root 五枚累计 Flag，并删除非 Web 题的初始 HTTP/SSH 入口提示。Yummy Web 专项已补齐 Web+Database 累计 Flag。入口由靶机 80 端口与 Caddy Host 路由核对。运行时文件相对绿色验收提交未变化，复用完整玩家链 #47884892789（成功）。本轮两次 #50019750823 / #50019803006 在 `Validate Yummy curriculum` 预检步骤失败，尚未进入 E2E；该预检是全局课程目录一致性检查，不代表靶机利用链失败。外部依据：IppSec HTB Yummy（2025-02-22）https://www.youtube.com/watch?v=w6nYrsKsYBQ；ByteBl33d（2025-02-22）https://bytebl33d.github.io/writeups/hackthebox/machines/yummy/。 |
 | 57 | `zipping` | 二次复核完成 | 已核对三份 Challenge、PHP / MariaDB / ZIP 实现、Manifest 与独立玩家测试。三条独立路径分别为 ZIP Unix symlink 配置泄露、换行绕过过滤器的 UNION SQLi、MariaDB FILE 写入 PHP 后经真实 LFI 以 www-data 执行；实现明确披露 Info-ZIP unzip 与原机 p7zip 的差异。三个题均为 Web，初始 IP:8080 与 Apache 监听一致。已删除 File to Execution 中不必要的平台式阶段说明。三目标 E2E #50019813974（成功）；后续题面与 Hint 修改未改变运行时。外部依据：HTB 官方 Zipping Synopsis https://www.hackthebox.com/machines/zipping；Jacob Krell（2023）https://jacobkrell.com/writeups/ctf-writeups/htb-machines/zipping。 |
-| 58 | `challenges/09-intense/Intense.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 58 | `challenges/09-intense/Intense.md` | 二次复核完成 | Web Security / Hard；正文压缩为社区消息服务、源码下载和管理日志的自然任务描述，入口 `http://<靶机 IP>:8080/` 与 Docker EXPOSE / Flask 监听一致，无需 hosts。Category/Tag 修正为 SQLi、SQLite、Session Forgery、Path Traversal。Quiz 单枚 Web Flag 与新建 0.1.0 Manifest 和 `flags/user.txt` 一致；Hint 收敛为输入响应、Cookie 签名/字段解析和管理日志路径边界，不直接给 payload。E2E #50024279111 成功；本轮后续仅 Summary / 正文 / Hint 文案变化，不影响利用链。公开原机还包括 SNMP 与二进制提权，本题明确只考核 Web 阶段，不误导学员认为本地镜像实现了原机 Root 链。外部依据：zweilosec https://github.com/zweilosec/htb-writeups/blob/master/linux-machines/hard/intense-write-up.md。 |
 | 59 | `challenges/10-validation/Validation.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 60 | `challenges/11-usage/blind-recovery.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 61 | `challenges/12-union-qualifier/uhc-qualifier.md` | 待二次复核 | 尚未开始本轮二次复核。 |
