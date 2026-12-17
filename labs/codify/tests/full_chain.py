@@ -56,40 +56,82 @@ def main() -> None:
         # session while the backup task runs. This is the intended disclosure;
         # do not read /root/.creds or the credential release manifest.
         monitor_command = (
-            "for i in $(seq 1 3000); do "
-            "for p in $(pgrep -x mysql 2>/dev/null; pgrep -x mysqldump 2>/dev/null); do "
-            "tr '\\0' ' ' < /proc/$p/cmdline 2>/dev/null; echo; "
-            "done; sleep 0.01; done"
+            "for i in $(seq 1 2000); do "
+            "for p in /proc/[0-9]*; do "
+            "IFS= read -r comm < \"$p/comm\" 2>/dev/null || continue; "
+            "case \"$comm\" in mysql|mysqldump|mariadb|mariadb-dump) "
+            "args=$(tr '\\0' ' ' < \"$p/cmdline\" 2>/dev/null) || continue; "
+            "case \"$args\" in *' -p'*) printf '%s\\n' \"$args\";; esac;; "
+            "esac; done; sleep 0.01; done"
         )
         _monitor_stdin, monitor_stdout, _monitor_stderr = client.exec_command(
-            monitor_command, timeout=40
+            monitor_command, timeout=60
         )
         observed: list[bytes] = []
+        reader_errors: list[Exception] = []
 
         def collect() -> None:
-            observed.extend(monitor_stdout.readlines())
+            try:
+                observed.extend(monitor_stdout.readlines())
+            except Exception as exc:
+                reader_errors.append(exc)
 
         reader = threading.Thread(target=collect, daemon=True)
         reader.start()
         time.sleep(0.15)
 
-        backup_stdin, backup_stdout, backup_stderr = client.exec_command(
+        backup_stdin, backup_stdout, _backup_stderr = client.exec_command(
             "sudo -S -p '' /opt/scripts/mysql-backup.sh",
             get_pty=True,
-            timeout=90,
+            timeout=120,
         )
-        backup_stdin.write(recovered + "\n*\n")
+        backup_channel = backup_stdout.channel
+        backup_stdin.write(recovered + "\n")
         backup_stdin.flush()
-        backup_output = backup_stdout.read().decode("utf-8", "replace")
-        backup_error = backup_stderr.read().decode("utf-8", "replace")
-        backup_status = backup_stdout.channel.recv_exit_status()
+
+        prompt = b"Enter MySQL password for root:"
+        backup_buffer = bytearray()
+        prompt_deadline = time.time() + 20
+        while prompt not in backup_buffer and time.time() < prompt_deadline:
+            if backup_channel.recv_ready():
+                backup_buffer.extend(backup_channel.recv(4096))
+            elif backup_channel.exit_status_ready():
+                break
+            else:
+                time.sleep(0.05)
+        require(
+            prompt in backup_buffer,
+            "backup script did not reach its MySQL password prompt after sudo authentication: "
+            + backup_buffer.decode("utf-8", "replace")[-1200:],
+        )
+
+        # sudo may flush terminal input after reading its own password. Send
+        # the wildcard only after the backup script's prompt is observable.
+        backup_stdin.write("*\n")
+        backup_stdin.flush()
+        backup_channel.shutdown_write()
+
+        backup_deadline = time.time() + 120
+        while not backup_channel.exit_status_ready() and time.time() < backup_deadline:
+            if backup_channel.recv_ready():
+                backup_buffer.extend(backup_channel.recv(4096))
+            else:
+                time.sleep(0.05)
+        require(backup_channel.exit_status_ready(), "the database backup command exceeded its 120-second limit")
+        while backup_channel.recv_ready():
+            backup_buffer.extend(backup_channel.recv(4096))
+        backup_status = backup_channel.recv_exit_status()
+        backup_output = backup_buffer.decode("utf-8", "replace")
         require(
             backup_status == 0
             and "Password confirmed!" in backup_output
             and "All databases backed up successfully!" in backup_output,
-            "the real backup task did not complete: " + backup_output[-1200:] + backup_error[-1200:],
+            "the real backup task did not complete: " + backup_output[-1600:],
         )
+
         reader.join(timeout=45)
+        require(not reader.is_alive(), "process monitor did not finish its observation window")
+        require(not reader_errors, "process monitor channel failed: " + str(reader_errors[-1] if reader_errors else ""))
         try:
             monitor_stdout.channel.close()
         except Exception:
