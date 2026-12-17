@@ -45,7 +45,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 
 | # | 原首轮项目 | 二次复核状态 | 本轮证据 / 备注 |
 |---:|---|---|---|
-| 1 | `alert` | 二次复核完成 | 复核并纠正此前误报的消息目录问题：Dockerfile 的 `COPY site/ /srv/alert/` 将 `contact.php`、`messages.php` 放在容器 `/srv/alert/` 根目录，因此 PHP `__DIR__.'/messages/'` 实际解析为 `/srv/alert/messages/`；与 Dockerfile 创建目录、`bot/review.py` 的 `MESSAGES=/srv/alert/messages` 完全一致。浏览器 E2E 的 `../../../opt/alert/private/web-flag.txt` 从该目录解析也正确。没有运行时目录缺陷，不应修改 PHP/Docker。Challenge 内容复核完成，Quiz 标题已中文化；Flag 未变，复用既有玩家链证据并明确区分旧 CI 对当前版本的覆盖范围。
+| 1 | `alert` | 二次复核完成 | 纠正此前误报：Dockerfile `COPY site/ /srv/alert/` 将 PHP 页面放在容器 `/srv/alert/` 根目录，故 `__DIR__.'/messages/'` 实际为 `/srv/alert/messages/`，与 Dockerfile 创建目录、`bot/review.py` 读取目录完全一致；E2E 的三级路径遍历也正确到达 `/opt/alert/private/web-flag.txt`。没有运行时目录缺陷，不修改 PHP/Docker。Challenge 正文已改为明确的 Web Flag 目标，Summary、入口、Quiz/Hint/Tag 均核对，三个 Quiz 标题中文化；Flag 未变，复用既有玩家链证据。
 | 2 | `bike` | 二次复核完成 | Challenge 正文、Web IP:80 入口、SSTI Quiz/Hint、Handlebars 4.1.1、Manifest/seed/答案一致性已复核。公开路径与本地 `server.js` 的模板源码拼接及 `handlebars.compile()` 一致；独立攻击端通过 HTTP 验证普通回显、解析错误、命令执行身份 `root` 和精确 Flag。复用 E2E Run #48716516173；与该证据提交比较，Dockerfile、server.js、verify_ssti.py、exploit.py、Manifest、workflow 均未变化；本轮仅 Challenge 文案为纯文字调整，可复用该 E2E。
 | 3 | `bountyhunter` | 二次复核完成 | Lab 总项的 Challenge 内容核对已完成；当前保留两道题：Web XXE 凭据发现专项，以及从初始状态覆盖 XXE→SSH development/User→sudo Skytrain/eval→Root 的综合题。正式 0.1.0 Manifest 与 User/Root Quiz 答案一致；复用独立 Web/Root 玩家 E2E #49959969605，Flag 与运行路径未改。
 | 4 | `cap` | 二次复核完成 | 两道 Challenge 的阶段边界、正文、Summary、Quiz/Hint、分类、Tag、难度和 Flag 累计已逐项复核。User 专项止于 Nathan User Flag；Root 综合题从初始状态重走历史 PCAP→FTP 凭据→SSH/User→Python capability→Root。正式 Manifest 与两枚 Flag Quiz 一致；Flag 与运行时未变，复用历史完整玩家 E2E #47548410339。
@@ -106,7 +106,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 59 | `challenges/10-validation/Validation.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 60 | `challenges/11-usage/blind-recovery.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 61 | `challenges/12-union-qualifier/uhc-qualifier.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 62 | `challenges/alert/Blind-Review.md` | 二次复核完成 | 正文为两段简洁业务背景与总体目标；Summary 区分分享与团队审阅业务；Web 入口 IP:8080 正确；Category/Tags/Medium 正确；三个 Quiz 标题已中文化，`link_share` 与 403 均为可观察事实，Flag 与 Manifest 一致；Hint 只引导比较访客与审阅者的访问范围，不给 Payload/完整路径。复核 Docker `COPY` 后确认 `__DIR__` 实际为 `/srv/alert`，不存在消息目录不一致。
+| 62 | `challenges/alert/Blind-Review.md` | 二次复核完成 | 正文为两段简洁业务背景与总体目标；已明确最终取得受保护的 Web Flag；Summary 区分分享与团队审阅业务；Web 入口 IP:8080 正确；Category/Tags/Medium 正确；三个 Quiz 标题中文化，`link_share` 与 403 均为可观察事实，Flag 与 Manifest 一致；Hint 只引导比较访客与审阅者的访问范围，不给 Payload/完整路径。复核 Docker `COPY` 后确认 `__DIR__` 实际为 `/srv/alert`，不存在消息目录不一致。
 | 63 | `challenges/artificial/Artificial.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 64 | `challenges/bike/Bike.md` | 二次复核完成 | 正文为简洁业务叙事，Web 题提供 IP:80；SSTI Tag 与真实考点一致，单枚 Root Flag 是 Web 进程以 root 身份执行命令的真实目标，并非遗漏 User 阶段。Flag Quiz 与 Manifest 精确一致；Hint 给出观察方向，没有直接提供利用链。复用 Run #48716516173（仅文案变更，运行时和 E2E 代码与证据提交一致）。公开参考：<https://haunter-actual.github.io/posts/HTB-SP-T1-Bike/>、<https://hackingbydoing.com/blog/hack-the-box-bike/>。
 | 65 | `challenges/boardlight-web/BoardLight Web.md` | 待二次复核 | 尚未开始本轮二次复核。 |
