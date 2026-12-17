@@ -10,9 +10,9 @@
 
 | 二次复核状态 | 数量 | 说明 |
 |---|---:|---|
-| 二次复核完成 | 67 | 23 个 Lab 总项 + 44 份 Challenge 文件 |
+| 二次复核完成 | 69 | 24 个 Lab 总项 + 45 份 Challenge 文件 |
 | 复核中 / 待验收 | 2 | Editorial：1 个 Lab 总项 + 1 份 Challenge 文件 |
-| 待二次复核 | 111 | 尚未开始第二轮检查 |
+| 待二次复核 | 109 | 尚未开始第二轮检查 |
 | **历史首轮已完成母集** | **180** | 37 + 2 + 141 |
 
 另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。本轮累计触碰 84 项：67 项母集二次复核完成，Editorial 2 项正在复核；另有 BountyHunter 两份、Cap 两份、Environment 两份、Era 六份 Challenge 已完成内容复核，Caption 3 份仍在处理中。
@@ -70,7 +70,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 23 | `funnel` | 二次复核完成 | Challenge 正文重写为新员工入职资料与账户安全的业务情境；删除“从靶机 IP 开始”、无需 hosts、数据库仅监听回环及必须使用 SSH 隧道等平台冗余和直接剧透。保留自然的调查目标，不统一套用其他题的正文模板。移除不在受控 Tag 词表中的 `Port Forwarding`、`Database Enumeration`，保留 FTP/SSH/Credential Reuse。逐项核对 7 道可观察 Question 与 Flag：匿名 FTP 目录、PDF 默认密码、邮件候选账户、PostgreSQL 服务、127.0.0.1 监听、Local Port Forwarding、secrets 数据库及唯一数据库 Flag；Flag/Manifest/Seed 未变。对照 HTB 官方 Funnel 页面及 OneBee 公开 Walkthrough；复用当前实现对应的完整玩家 E2E #49420946509，运行时文件与证据提交一致。
 | 24 | `gavel` | 二次复核完成 | 四份 Challenge 全部中文化并按渐进范围重写：Web SQLi 专项（单 Flag）、Web 规则执行专项（Flag01+Web）、本地账户权限阶段（Flag01+Web+User）、完整 Root 综合题（四枚累计 Flag）。删除 User/Root 非 Web 题中的 HTTP 入口及“Apache 单 VHost/无需 hosts”冗余；Root 正文不再披露四阶段数量。修正 Summary、分类/Tag、Flag 标题和 Hint；Runkit/User/Complete 的 Quiz 均补齐当前阶段前序 SQLi、bcrypt 账户恢复、竞拍管理账户、规则触发端点和 www-data 执行身份；Complete 另覆盖 DenyUsers/su、gavel-seller、维护工具路径、Unix Socket、RULE_PATH 和 PHP sandbox。中文化文件名后同步更新 generator 与 E2E workflow 路径。Runkit/User/Complete 的 Quiz 进一步补齐前序 Git/PDO/bcrypt/管理账户、规则触发端点与执行身份，Complete 另加入维护工具路径。公开 HTB Gavel / IppSec / Logan Dawson 路径已对照；本地 Root 采用明确改编的 `RULE_PATH` 配置选择路径，不冒称原版二进制复刻。Flag 与运行时未变，复用完整玩家 E2E #49724707900。改名过程曾触发中间态 workflow：#49994683091 在旧路径引用尚未同步时失败；#49994692125 在与 Gavel 无关的全局 Web curriculum 生成文件检查失败，未进入镜像构建或玩家 E2E。现已将 Gavel E2E 触发范围限制为 `labs/gavel/**`，并移除该 Lab workflow 中无关的全局 curriculum freshness 检查。
 | 25 | `goodgames` | 二次复核完成 | 单一 Web Security Challenge；正文保持游戏门户业务背景，保留直接 IP:5000 入口，删除“平台已提供入口/无需端口侦察”等平台说明；内部管理主机名只在管理员账户页面发现后再映射。8 道 Question + 1 枚 Web Flag 顺序与真实玩家链一致：POST /login→email SQLi→UNION→admin→MD5→superadministrator→账户页发现内部 Host→Jinja2 SSTI/augustus→Web Flag。Category/Tags/Medium、答案与 Manifest/Seed 一致。对照 0xdf、7Rocky 和 HTB 官方说明；复用完整独立玩家 E2E #49447397604，运行时、Flag、Quiz 均与证据提交一致。GoodGames workflow 已移除本地 Writeup 文件门槛，并将完整 E2E 触发范围限制为运行时/Flag 生成输入，纯 Challenge 文案修改不再触发整套靶机 E2E。
-| 26 | `guardian` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 26 | `guardian` | 二次复核完成 | 对照 HTB Guardian 公开路径与本地实现：Chat IDOR→Gitea 源码/凭据→PhpSpreadsheet 3.7.0 XLSX stored XSS→讲师会话→管理员 CSRF→PHP Filter Chain/www-data→离线恢复 Jamil SSH 凭据→可写 Python utility/Mark→safeapache2ctl 加载 Apache 模块/Root。七枚 Quiz Flag 顺序与 0.1.0 Manifest、真实权限落点一致；非 Web 综合题未泄露 HTTP URL/端口/Host，初始入口由学员侦察。safeapache2ctl 为明确的行为级重建，Root 路径属于对原版 symlink/include 利用的改编，不冒称二进制忠实复刻。复用 Full Acceptance #49781848852 与题面修订后 #49786841050；比较证据提交 `c6c8f1fb6880598d7df3ce0ad1949a3c73fb257b` 至本轮 HEAD `8cd7672636ae85a9bebb2bbca0ca61ba58dda656`，只有 Challenge 文案变化，`labs/guardian/**` 与 workflow 未变，因此不重跑 Docker E2E。
 | 27 | `hacknet` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 28 | `htb-headless` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 29 | `imagery` | 待二次复核 | 尚未开始本轮二次复核。 |
@@ -156,7 +156,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 109 | `challenges/gavel-runkit/竞拍规则执行.md` | 二次复核完成 | 中文化显示名称与正文；Web 入口保留 IP 直达；Tags 改为规范 SQLi/PHP Code Injection；Question 对应 Runkit 动态函数、真实出价处理端点及 www-data 执行身份；Flag01+Web 两枚累计。Hint 改为观察正常出价请求和执行上下文。复用 #49724707900。
 | 110 | `challenges/gavel-user/本地账户权限审查.md` | 二次复核完成 | 中文化显示名称；删除非 Web Challenge 的 HTTP 入口和 Apache/hosts 说明；Summary/正文聚焦 Web 服务账户到本地账户的权限边界；Question 覆盖 Git、PDO、bcrypt、Runkit、DenyUsers 与 su；Flag01+Web+User 三枚累计。Tag 与实际链条匹配。复用 #49724707900。
 | 111 | `challenges/goodgames/GoodGames.md` | 二次复核完成 | 正文保持自然业务叙事，不改成统一模板；将冗长的平台入口说明收敛为直接 `http://<靶机IP>:5000/`，内部管理主机名仍由账户页发现后再映射。8 道 Question 的答案均可从玩家路径观察，唯一 Web Flag 与 Manifest/Seed 一致；不把原 HTB 容器/宿主机逃逸误写为本 Lab 目标。复用 #49447397604。
-| 112 | `challenges/guardian/Guardian University.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 112 | `challenges/guardian/Guardian University.md` | 二次复核完成 | 正文保持校园门户业务叙事；Summary、Hard 难度、Linux Privilege Escalation 分类及 IDOR/XSS/CSRF/LFI/Password Cracking/SSH/Sudo 标签与完整链匹配。七道 Flag Quiz 顺序、答案与 Manifest 一致；Hints 均对应真实阶段线索且未提供 payload。没有非 Web 题初始 HTTP 入口或预先披露 portal/Gitea Host。对照 HTB Guardian 公开 Writeup：Chat IDOR→Gitea→XLSX XSS→CSRF→PHP Filter Chain→SSH→Python 模块边界→Apache 模块加载；本地 Root 机制为行为级改编。正文/Quiz/Hint 与运行时无差异，复用 #49786841050。
 | 113 | `challenges/hacknet-social/HackNet Social.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 114 | `challenges/hacknet-web/Community Portal.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 115 | `challenges/harbor-registry/港湾资料审查.md` | 二次复核完成 | 正文、Summary、Quiz 标题/题干均已中文化；保留直接 IP:8000 入口；Hint 从具体的重复注册/错误页/审核步骤收敛为异常响应与访问边界方向。单枚 Web Flag 与 Manifest/seed 一致；静态契约 #49982238810 通过，复用完整玩家 E2E #49788965788。 |
