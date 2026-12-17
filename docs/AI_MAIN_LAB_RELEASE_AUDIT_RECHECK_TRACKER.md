@@ -11,11 +11,11 @@
 | 二次复核状态 | 数量 | 说明 |
 |---|---:|---|
 | 二次复核完成 | 135 | 39 个 Lab 总项 + 96 份 Challenge 文件 |
-| 复核中 / 待验收 | 10 | Editorial：1 个 Lab 总项 + 1 份 Challenge 文件；HackNet：1 个 Lab 总项；Headless：1 个 Lab 总项 + 2 份 Challenge；Health：3 份 Challenge；OverGraph：Account Registration；Sau：User Challenge 与当前分支 E2E |
-| 待二次复核 | 35 | 尚未开始第二轮检查 |
+| 复核中 / 待验收 | 16 | Editorial：1 个 Lab 总项 + 1 份 Challenge 文件；HackNet：1 个 Lab 总项；Headless：1 个 Lab 总项 + 2 份 Challenge；Health：3 份 Challenge；OverGraph：Account Registration；Sau：User Challenge 与当前分支 E2E；Soulmate：6 份 Challenge 与当前分支 E2E |
+| 待二次复核 | 29 | 尚未开始第二轮检查 |
 | **历史首轮已完成母集** | **180** | 95 + 8 + 77 |
 
-另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 135 项、复核中 10 项、待复核 35 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
+另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 135 项、复核中 16 项、待复核 29 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
 
 ## 首批已完成二次复核项目索引（初始 37 项）
 
@@ -201,12 +201,12 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 154 | `challenges/shocker/Shocker.md` | 二次复核完成 | 综合题含 shelly User+Root 两枚 Flag（无独立 Web Flag），与 Manifest 一致；不提供 HTTP URL/SSH 端口。公开路径 Shellshock→sudo Perl 与本地 Bash 4.3/CGI/Perl sudoers 匹配。复用 Run #49757076947 综合场景：全新目标精确取得 User+Root Flag。
 | 155 | `challenges/shocker-cgi-shellshock/Uptime Monitor.md` | 二次复核完成 | Web Security；保留真实 IP:80 入口，无需 hosts；发现 CGI 目录与 user.sh 由学员侦察。仅提交共享的 shelly User Flag；已删除“不要求 SSH/Root”的内部验收说明。复用 Run #49757076947 Web-only 场景：全新目标从公开 HTTP 入口取得精确 User Flag。
 | 156 | `challenges/shocker-sudo-perl/Maintenance Audit.md` | 二次复核完成 | Linux Privilege Escalation；不提供 HTTP/SSH 入口。Quiz 包含共享 User Flag、NOPASSWD、Perl 路径及 Root Flag；Hint 对应 CGI 执行身份与真实 sudoers。复用 Run #49757076947 maintenance-audit 场景：独立新目标取得 User+Root 两枚 Flag。
-| 157 | `challenges/soulmate/Soulmate.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 158 | `challenges/soulmate-crushftp-admin-access/CrushFTP Admin Access.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 159 | `challenges/soulmate-erlang-credentials/Erlang Credentials.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 160 | `challenges/soulmate-erlang-ssh/Erlang SSH.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 161 | `challenges/soulmate-php-webshell-upload/PHP Webshell Upload.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 162 | `challenges/soulmate-ssh-foothold/SSH Foothold.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 157 | `challenges/soulmate/社区平台安全审计.md` | 复核中 / 待验收 | 综合题改为独立中文名称，正文不再枚举文件门户、社区应用、服务身份或 Flag 数量；Category 从 Web Security 修正为 Linux Privilege Escalation，移除错误的分类型 Tag，保留 Authentication Bypass/File Upload/Credential Reuse/SSH。五枚 Flag 累计顺序与 0.1.0 Manifest 一致。对照 0xdf 原版：https://0xdf.gitlab.io/2025/06/02/htb-soulmate.html。当前运行时代码相较历史 E2E #47482320587 有 Dockerfile、浏览器验收与服务端资源差异，不能直接复用历史结果；当前分支尚未取得新的完整链验收。 |
+| 158 | `challenges/soulmate-crushftp-admin-access/文件门户权限审查.md` | 复核中 / 待验收 | 改为独立中文名称，正文不再暴露 CrushFTP 产品名；Web 专项直接提供文件门户入口并要求映射，不把 VHost 枚举当作额外前置考点。Category Web Security / Authentication Bypass；单枚 Admin Flag 与 Manifest 一致。E2E 需从当前分支独立新目标验收。 |
+| 159 | `challenges/soulmate-erlang-credentials/服务身份资料审查.md` | 复核中 / 待验收 | 改为独立中文名称，正文不再点名 Erlang/隐藏服务或具体用户名；作为 Linux Fundamentals 专项，从初始状态开始，Quiz 累计 Admin+Web+Credential 三枚 Flag，Tag Credential Discovery。Manifest 答案顺序已核对。当前分支完整 E2E 尚未通过。 |
+| 160 | `challenges/soulmate-erlang-ssh/系统服务权限审查.md` | 复核中 / 待验收 | 改为独立中文名称，正文删除 Erlang SSH 服务名、CVE/认证处理剧透和系统管理员称谓；Root 题从初始状态独立覆盖完整路径，Quiz 累计五枚 Flag，最终目标明确为容器 root。Category Linux Privilege Escalation / SSH。当前分支完整 E2E 尚未通过。 |
+| 161 | `challenges/soulmate-php-webshell-upload/文件写入边界审查.md` | 复核中 / 待验收 | 改为独立中文名称，不在正文使用 PHP Webshell 作为标题剧透；Web 专项直接提供文件门户与社区站点两个必要入口，不要求先枚举 VHost。Quiz 累计 Admin+Web 两枚 Flag，Tag File Upload。Manifest 答案顺序已核对。当前分支完整 E2E 尚未通过。 |
+| 162 | `challenges/soulmate-ssh-foothold/主机账户访问审查.md` | 复核中 / 待验收 | 改为独立中文名称，正文不点名 Erlang 服务或 ben 用户；非 Web User 专项不提供 HTTP URL，要求从初始状态完成侦察与凭据复用。Quiz 累计 Admin+Web+Credential+User 四枚 Flag，Tags Credential Reuse/SSH。Manifest 答案顺序已核对。当前分支完整 E2E 尚未通过。 |
 | 163 | `challenges/strutted-user/SSH Foothold.md` | 二次复核完成 | Linux Fundamentals；Quiz 累计 Tomcat Web Flag+james User Flag；不提供 HTTP URL/Host。Hint 指向公开上传服务和 Tomcat 凭据配置。复用 Strutted Run #49758950947 User 模式：独立新目标经 Web 上传取得 Web Flag，再 SSH james 取得 User Flag。
 | 164 | `challenges/strutted-linux/Strutted Linux.md` | 二次复核完成 | Linux Privilege Escalation；Quiz 累计 Web+User+Root 三枚 Flag；不提供 HTTP URL/Host，正文已移除平台验收式“独立完成前序阶段”措辞。Hint 对应 Tomcat 配置凭据、james sudo tcpdump 和 post-rotation helper。复用 Run #49758950947 Root 模式：独立新目标验证完整三阶段玩家链。
 | 165 | `challenges/strutted-web/Strutted Web.md` | 二次复核完成 | Web Security/File Upload/Path Traversal；给出真实 `http://<靶机IP>:80/`，Nginx default_server 接受 IP Host。单枚 Tomcat Web Flag 与 Manifest 一致；Hint 指向公开项目包、Struts 版本和上传参数。复用 Strutted Run #49758950947 Web 模式：独立新目标通过真实 Struts 上传路径取得精确 Web Flag。
