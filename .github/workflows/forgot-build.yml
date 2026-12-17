@@ -1,38 +1,16 @@
 name: Forgot full target acceptance
 
 on:
+  # Full target acceptance runs only when the target runtime or versioned Flags change.
+  # Challenge-only content edits reuse the existing player-path evidence.
   push:
     branches: [lab/htb-forgot, audit/main-labs-challenge-quality-20261214]
     paths:
-      - ".github/workflows/forgot-build.yml"
-      - ".github/workflows/forgot-checks.yml"
       - "labs/forgot/**"
-      - "challenges/forgot-web/**"
-      - "challenges/forgot-root/**"
-      - "catalog/machine-research.json"
-      - "catalog/web-curriculum.json"
-      - "catalog/web-competencies.json"
-      - "docs/research/HTB_FORGOT_RESEARCH.md"
-      - "docs/WEB_MACHINE_CANDIDATE_CATALOG.md"
-      - "docs/LAB_SKILL_COVERAGE.md"
-      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
-      - "scripts/generate_lab_skill_coverage.py"
   pull_request:
     branches: [main]
     paths:
-      - ".github/workflows/forgot-build.yml"
-      - ".github/workflows/forgot-checks.yml"
       - "labs/forgot/**"
-      - "challenges/forgot-web/**"
-      - "challenges/forgot-root/**"
-      - "catalog/machine-research.json"
-      - "catalog/web-curriculum.json"
-      - "catalog/web-competencies.json"
-      - "docs/research/HTB_FORGOT_RESEARCH.md"
-      - "docs/WEB_MACHINE_CANDIDATE_CATALOG.md"
-      - "docs/LAB_SKILL_COVERAGE.md"
-      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
-      - "scripts/generate_lab_skill_coverage.py"
   workflow_dispatch:
 
 concurrency:
