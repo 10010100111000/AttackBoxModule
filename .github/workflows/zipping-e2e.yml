@@ -11,12 +11,7 @@ on:
       - audit/main-labs-challenge-quality-20261214
     paths:
       - "labs/zipping/**"
-      - "challenges/zipping-archive-exposure/**"
-      - "challenges/zipping-broken-query/**"
-      - "challenges/zipping-file-to-execution/**"
       - "scripts/generate_zipping_release.py"
-      - ".github/workflows/zipping-e2e.yml"
-      - ".github/workflows/zipping-release.yml"
 permissions:
   contents: read
 
