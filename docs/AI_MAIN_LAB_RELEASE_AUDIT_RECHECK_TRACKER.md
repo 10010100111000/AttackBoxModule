@@ -10,23 +10,24 @@
 
 | 二次复核状态 | 数量 | 说明 |
 |---|---:|---|
-| 二次复核完成 | 19 | 6 个 Lab 总项 + 13 份 Challenge 文件 |
-| 复核中 / 待验收 | 6 | Cronos：1 个 Lab 总项 + 5 份 Challenge 文件 |
+| 二次复核完成 | 25 | 7 个 Lab 总项 + 18 份 Challenge 文件 |
+| 复核中 / 待验收 | 0 | 180 条首轮已完成母集内无进行中项目 |
 | 待二次复核 | 155 | 尚未开始第二轮检查 |
-| **历史首轮已完成母集** | **180** | 19 + 6 + 155 |
+| **历史首轮已完成母集** | **180** | 25 + 0 + 155 |
 
-另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们也已进入本轮修订，静态内容验收尚待补齐。故本轮已触碰但尚未关闭的项目，除 Cronos 6 项外，还有 Caption 3 份，共 9 项。
+另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。本轮累计触碰 28 项：25 项二次复核完成，Caption 3 份仍在处理中。
 
-## 已完成二次复核的 19 项
+## 已完成二次复核的 25 项
 
-- Caption、Cat、Chemistry、Code、Codify、Conversor 六个 Lab 总项。
+- Caption、Cat、Chemistry、Code、Codify、Conversor、Cronos 七个 Lab 总项。
 - Cat：`Cat.md`、`Cat User.md`、`Cat Contest.md`。
 - Chemistry：`系统权限审查.md`、`CIF Analyzer.md`。
 - Code：`最后一份备份.md`、`一行不差.md`、`夜班守则.md`。
 - Codify：`备份任务.md`、`在线代码实验.md`。
 - Conversor：`报告转换审查.md`、`账户凭据审查.md`、`维护权限审查.md`。
+- Cronos：`综合安全评估.md`、`区域记录审查.md`、`业务身份审查.md`、`网络诊断审查.md`、`定时任务审查.md`。
 
-Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成项，本轮尚未补完静态内容契约，因此不计入 19 项完成。
+Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成项，本轮尚未补完静态内容契约，因此仍单独列为进行中，不计入 180 项母集。
 
 ## 追踪规则
 
@@ -51,7 +52,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 9 | `codeparttwo` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 10 | `codify` | 二次复核完成 | 静态 #49970162139；E2E #49970041702 |
 | 11 | `conversor` | 二次复核完成 | 静态 #49971187272；E2E #49971043778 |
-| 12 | `cronos` | 复核中 / 待验收 | 当前 Lab 总项复核中；静态契约 #49972453500 通过。运行时未改，历史完整链 #49269674624 可复用。 |
+| 12 | `cronos` | 二次复核完成 | 修正五份 Challenge 的题面、Quiz、Hint、Tag、累计 Flag；静态契约 #49979536569 通过，E2E workflow 与 release workflow 语法检查通过；运行时未改，复用完整链 #49269674624。 |
 | 13 | `crossfit` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 14 | `cursed-stale-policy` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 15 | `delivery` | 待二次复核 | 尚未开始本轮二次复核。 |
@@ -122,11 +123,11 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 80 | `challenges/conversor/报告转换审查.md` | 二次复核完成 | 静态 #49971187272；E2E #49971043778 |
 | 81 | `challenges/conversor-access/账户凭据审查.md` | 二次复核完成 | 静态 #49971187272；E2E #49971043778 |
 | 82 | `challenges/conversor-root-access/维护权限审查.md` | 二次复核完成 | 静态 #49971187272；E2E #49971043778 |
-| 83 | `challenges/cronos/Cronos.md` | 复核中 / 待验收 | 已改名为 `challenges/cronos/综合安全评估.md`；静态契约 #49972453500 通过。旧 E2E workflow #49972266249 仍引用旧路径，待修复静态映射；运行时未改，复用历史完整链 #49269674624。 |
-| 84 | `challenges/cronos-admin-access/admin-access.md` | 复核中 / 待验收 | 已改名为 `业务身份审查.md`；静态契约 #49972453500 通过。E2E 静态映射仍需同步新路径；运行时未改，复用历史完整链 #49269674624。 |
-| 85 | `challenges/cronos-cron-audit/cron-audit.md` | 复核中 / 待验收 | 已改名为 `定时任务审查.md`；静态契约 #49972453500 通过。E2E 静态映射仍需同步新路径；运行时未改，复用历史完整链 #49269674624。 |
-| 86 | `challenges/cronos-dns-discovery/dns-discovery.md` | 复核中 / 待验收 | 已改名为 `区域记录审查.md`；静态契约 #49972453500 通过。E2E 静态映射仍需同步新路径；运行时未改，复用历史完整链 #49269674624。 |
-| 87 | `challenges/cronos-net-tool/net-tool.md` | 复核中 / 待验收 | 已改名为 `网络诊断审查.md`；静态契约 #49972453500 通过。E2E 静态映射仍需同步新路径；运行时未改，复用历史完整链 #49269674624。 |
+| 83 | `challenges/cronos/综合安全评估.md` | 二次复核完成 | Quiz 不再暴露数据库字段或 root.txt 路径；累计 DNS/SQL/User/Root Flag 顺序由 generator 验证。静态契约 #49979536569；运行时证据复用 #49269674624。 |
+| 84 | `challenges/cronos-admin-access/业务身份审查.md` | 二次复核完成 | Web 题保留 IP:80 直接入口；累计提交 DNS+SQL Flag；不再暴露内部数据库字段。静态契约 #49979536569；运行时证据复用 #49269674624。 |
+| 85 | `challenges/cronos-cron-audit/定时任务审查.md` | 二次复核完成 | Root 题从初始状态独立起步，累计提交 DNS/SQL/User/Root 四枚 Flag；移除 HTTP/端口和 root.txt 路径提示。静态契约 #49979536569；运行时证据复用 #49269674624。 |
+| 86 | `challenges/cronos-dns-discovery/区域记录审查.md` | 二次复核完成 | DNS 专项题从目标初始状态开始，不泄露 DNS 端口/区域名；静态契约 #49979536569；运行时证据复用 #49269674624。 |
+| 87 | `challenges/cronos-net-tool/网络诊断审查.md` | 二次复核完成 | Web 题保留 IP:80 直接入口；累计提交 DNS/SQL/User 三枚 Flag；不暴露内部数据库字段。静态契约 #49979536569；运行时证据复用 #49269674624。 |
 | 88 | `challenges/crossfit-root/Archive Duty.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 89 | `challenges/crossfit-user/Shift Supervisor.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 90 | `challenges/crossfit-web/IronPulse Web.md` | 待二次复核 | 尚未开始本轮二次复核。 |
