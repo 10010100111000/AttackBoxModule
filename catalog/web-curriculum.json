@@ -78,7 +78,17 @@
         "unrestricted-upload",
         "extension-bypass",
         "parser-mismatch",
-        "race-upload"
+        "race-upload",
+        "absolute-path-override"
+      ]
+    },
+    {
+      "id": "xslt_injection",
+      "title": "XSLT 注入",
+      "topics": [
+        "stylesheet-injection",
+        "extension-functions",
+        "exslt-document-write"
       ]
     },
     {
@@ -1015,8 +1025,8 @@
       "provisional_difficulty": "intermediate",
       "primary_category": "file_upload",
       "secondary_categories": [
+        "xslt_injection",
         "file_read",
-        "command_injection",
         "service_pivot"
       ],
       "validated_skills": [],
@@ -1025,16 +1035,16 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://0xdf.gitlab.io/2026/03/21/htb-conversor.html",
-      "note": "Conversor 已由 PR #205 合并并通过三阶段玩家侧完整 E2E #47198016385：真实 Web 文件写入/cron Web foothold、SQLite MD5 凭据恢复与 SSH User、needrestart 3.7 / CVE-2024-48990 Root。GHCR 发布 #47198016122 成功。三阶段 Web→User→Root 已验证，先前 Root deferred 说明已过时。",
+      "note": "Conversor 的 Web、User、Root 三个学习阶段均已启用。当前 Challenge 按累计顺序提交 Web/User/Root 三枚 Flag；完整玩家链 Run #47198016385 证明绝对路径文件写入与 EXSLT 文件写入、cron www-data、SQLite MD5、SSH labuser、needrestart 3.7 / CVE-2024-48990 Root 路径成立。GHCR 发布 #47198016122 成功。此前 Root deferred / no longer offered 记录已纠正。",
       "variant_profile": {
-        "technology": "Ubuntu 22.04, Apache/mod_wsgi, Python 3/Flask, lxml/libxslt, SQLite, cron, OpenSSH (needrestart 3.7 reserved for future Root exercise)",
+        "technology": "Ubuntu 22.04, Apache/mod_wsgi, Python 3/Flask, lxml/libxml2/libxslt, SQLite, cron, OpenSSH, needrestart v3.7",
         "initial_discovery": "Nmap XML/XSLT conversion service with source archive and install notes",
         "key_constraint_or_mechanism": "Two independent real file-write surfaces: os.path.join with user-controlled upload filename and libxslt EXSLT document; cron executes scripts as www-data",
         "attack_path": "EXSLT or absolute upload file write -> cron www-data Web Flag -> SQLite MD5 credential -> SSH labuser User -> needrestart CVE-2024-48990 -> Root",
         "incremental_learning_value": "真实 XSLT/文件写入、cron Web 执行、SQLite 凭据恢复、SSH 与 needrestart Root 提权的连续链",
-        "confidence": "Web and SSH/User checkpoints reached in independent CI; Root unverified and no longer offered"
+        "confidence": "Web, User and Root checkpoints verified by the dedicated player-side full-chain CI"
       },
-      "skill_mapping_stage": "web_and_user_active_root_deferred",
+      "skill_mapping_stage": "web_user_root_active",
       "e2e_ci_status": "passed",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47198016385",
       "e2e_ci_commit": "4ffbc882095033688e50234649a229d4ac11b4c6",
