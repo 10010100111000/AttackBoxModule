@@ -241,7 +241,7 @@
 ### cap-setuid
 - [~] `challenges/cap-setuid/Setuid-Surprise.md` — 已改为旧主机交接便笺叙事；补齐 Linux Privilege Escalation、IDOR/PCAP Analysis/Credential Reuse/FTP/SSH/Capabilities Tag；作为非 Web Challenge 不提供 HTTP 入口，服务发现由学员自行完成；正文不提前列出 Python capability 或利用顺序。保留 User/Root 两个 Flag 阶段。历史 E2E #47548410339 复用，本轮未重跑。
 ### caption-cache-poisoning
-- [x] `challenges/caption-cache-poisoning/Firewall Review.md` — Web Security / Hard，Tags Web Cache Poisoning、XSS；直接入口 `http://caption.ttp/`，目标 IP 映射为 `caption.ttp` 是 HAProxy Host 路由所必需。本轮删除正文中对边缘代理重定向行为的解释，避免把实现线索提前交给玩家；任务目标改为评估不同业务角色间的客户信息访问边界。Quiz 检查 `X-Forwarded-Host`、`/firewalls` 共享缓存和主管审计 Web Flag；Hint 指向 HTML 反射、Age/X-Cache 与主管浏览器，不给 payload。Flag 与 Manifest 一致；复用完整独立阶段验收 #49961109464。
+- [x] `challenges/caption-cache-poisoning/Firewall Review.md` — Web Security / Hard，Tags Web Cache Poisoning、XSS；直接入口同时提供客户门户 `http://caption.ttp/` 与代码托管站点 `http://<靶机IP>:8080/`。后者是公开利用链的必要 Web 入口，Dockerfile EXPOSE 8080、Supervisor 绑定 `0.0.0.0:8080`，不应要求学员通过端口扫描发现。目标 IP 映射为 `caption.ttp` 是 HAProxy Host 路由所必需。本轮删除正文中对边缘代理重定向行为的解释及主管审计 Flag 位置提示；任务目标改为评估不同业务角色间的客户信息访问边界。Quiz 检查 `X-Forwarded-Host`、`/firewalls` 共享缓存和主管审计 Web Flag；Hint 指向 HTML 反射、Age/X-Cache 与主管浏览器，不给 payload。Flag 与 Manifest 一致；复用完整独立阶段验收 #49961109464。
 ### caption-file-traversal
 - [x] `challenges/caption-file-traversal/Operations Access.md` — User Challenge，Linux Fundamentals / Hard；从平台目标开始，不披露 HTTP URL、`caption.ttp` 或 hosts。合并原 H2C Tunnel 内容，完整覆盖 Web 前置链、H2C 代理绕过、内部 `/download?url=`、Copyparty 路径遍历和 SSH。Quiz 累计 Web+Proxy+User 三枚 Flag，并以 h2c、url Question 引导；Hint 指向协议升级、日志链接和隐藏 SSH key，不给路径 payload。等待 #49935072551 完整玩家 E2E。
 ### caption-h2c-tunnel
