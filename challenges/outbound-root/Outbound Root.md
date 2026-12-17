@@ -3,8 +3,6 @@ category: Linux Privilege Escalation
 tags:
   - SSH
   - Sudo
-  - SSH
-  - Sudo
 summary: 系统监控工具在创建日志时使用了不安全的权限设置。检查低权限用户能否影响高权限日志文件。
 level: easy
 lab: outbound
