@@ -7,7 +7,7 @@ on:
       - "labs/code/scripts/**"
       - "labs/code/tests/**"
       - "labs/code/flags/**"
-      - "scripts/generate_code_release.py"
+
   push:
     branches: [main, audit/main-labs-challenge-quality-20261214]
     paths:
@@ -16,7 +16,7 @@ on:
       - "labs/code/scripts/**"
       - "labs/code/tests/**"
       - "labs/code/flags/**"
-      - "scripts/generate_code_release.py"
+
   workflow_dispatch:
 permissions:
   contents: read
