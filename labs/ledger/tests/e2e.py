@@ -69,6 +69,8 @@ print("Stage invoice: PASS (fresh seller account, authenticated cross-seller inv
 inventory_seller = register_seller(
     "Inventory E2E Seller", "ledger-inventory-e2e@example.test"
 )
+invoice = inventory_seller.request("/invoice/2")
+assert flags["FLAG_INVOICE"] in invoice, "Stock Transfer seller could not retrieve the historical invoice Flag"
 inventory_seller.request("/seller/customers/add", {
     "name": "Inventory E2E Customer",
     "email": "ledger-customer-e2e@example.test",
@@ -137,10 +139,34 @@ print("Stage inventory: PASS (separate fresh seller accepted a foreign seller pr
 office_seller = register_seller(
     "Office E2E Seller", "ledger-office-e2e@example.test"
 )
+office_invoice = office_seller.request("/invoice/2")
+assert flags["FLAG_INVOICE"] in office_invoice, "Office Directory seller could not retrieve the historical invoice Flag"
+office_seller.request("/seller/customers/add", {
+    "name": "Office E2E Customer",
+    "email": "ledger-office-customer-e2e@example.test",
+    "phone": "555010206",
+    "address": "Office E2E Customer Address",
+})
+office_customers = office_seller.request("/seller/customers")
+office_customer_match = re.search(r'/seller/customers/([^/]+)/invoices', office_customers)
+assert office_customer_match, "office seller customer was not created"
+office_customer_id = office_customer_match.group(1)
+office_seller.request("/seller/invoices/create", {
+    "customer_id": office_customer_id,
+    "due_date": "2030-01-01",
+    "product_1_id": "P003",
+    "quantity_1": "1",
+    "discount_1": "0",
+})
+office_invoices = office_seller.request("/seller/invoices")
+office_invoice_ids = re.findall(r'href="/invoice/([0-9]+)"', office_invoices)
+assert office_invoice_ids, "office seller's foreign-product invoice was not created"
+office_foreign_invoice = office_seller.request("/invoice/" + max(office_invoice_ids, key=int))
+assert flags["FLAG_INVENTORY"] in office_foreign_invoice, "Office Directory seller could not retrieve the restricted product Flag"
 office = office_seller.request("/admin/sellers")
 assert "Manage Sellers" in office
 assert flags["FLAG_OFFICE"] in office, "seller directory did not render the confidential office record"
-print("Stage office: PASS (third fresh seller accessed the authenticated admin directory)")
+print("Stage office: PASS (one fresh seller retrieved invoice, inventory and office Flags)")
 
 blocked_edit = office_seller.request("/admin/sellers/S002/edit")
 assert "Welcome Back" in blocked_edit or "Sign In" in blocked_edit
