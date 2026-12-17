@@ -13,7 +13,7 @@ level: hard
 lab: caption
 ---
 
-Caption Networks 使用边缘代理、内部日志归档和主机日志处理服务维护网络设备。请从平台提供的目标开始进行完整安全评估，检查 Web 业务与主机服务之间的信任边界，最终取得目标系统的 root 权限。
+Caption Networks 的业务平台由多个相互协作的组件组成。请从平台提供的目标开始，独立完成安全评估并取得目标系统的 root 权限。
 
 ~~~quiz
 title: 获取主管审计记录中的 Web Flag
