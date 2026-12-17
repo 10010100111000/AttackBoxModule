@@ -1143,8 +1143,8 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - 分类修正：XXE 专项归为 Web Security，考核范围止于从 XML 报告处理功能读取应用配置中的凭据；不把 SSH 初始立足点当作 Web 考点，也不虚构 Web Flag。
 - 结构修订：保留 Web XXE 凭据发现题与完整 Root 综合题；综合题重新从初始状态覆盖 XXE→凭据→SSH development→sudo Skytrain→Python eval→Root。凭据、sudo 程序路径和 `eval` 均以玩家可见证据为依据设计 Question/Hint。
 - Flag / 发布阻断：正式题面现为两份；User/Root 仍使用 `bountyhunter_*_default` 占位答案，尚无正式版本 Manifest。没有擅自生成正式 Flag 或触发 release。
-- E2E：现有 `attack_path.py` 已从公开 HTTP 入口完整验证 XXE→SSH→sudo eval 并比较 User/Root 两枚 Flag；本轮只调整题目拆分、Question 和生成器/静态契约，不修改 Docker，不重跑已有有效 E2E。
-- 判定：两道 Challenge 的教学范围已重新明确；正式 Flag 发布仍阻断。
+- E2E：新增 `labs/bountyhunter/tests/web_stage.py`，专门验证 Web-only Challenge：独立非 root 玩家从公开报告门户提交正常 XML，再通过真实 PHP/libxml XXE 读取 `db.php`，提取出的 `$dbpassword` 必须与 Web Question 答案及实际配置精确一致；此阶段不连接 SSH、不取得 Linux 立足点。完整 Root Challenge 在第二个全新目标上运行原 `attack_path.py`，从初始公开入口重新完成 XXE→凭据→SSH development/User Flag→sudo Skytrain→Python `eval`→Root Flag。Run #49956852762（HEAD `4583487741b6238604d7374d526be135a2d6ffd3`）全绿：静态 Manifest/seed/Question/Flag 契约、桌面 Chromium 正常报告提交、Web-only 凭据发现、独立 Root 完整玩家链、Root/User 精确 Flag、重启后 HTTP/SSH 持续可用、资源检查及清理均通过。两个阶段使用独立新目标；未读取 README；Docker 实现未修改。
+- 判定：两道 Challenge 的教学范围与独立玩家 E2E 已验收；正式 Flag 发布仍阻断，直到建立正式版本 Manifest 并替换 default 占位答案。
 
 
 ## Base Challenge 文案与 Flag 同步复核（2026-12-16）
