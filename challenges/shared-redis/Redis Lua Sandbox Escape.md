@@ -22,7 +22,7 @@ prompt: |
 answer: "TTP{xn2ydwrsgbycvbcf}"
 match: trim
 hint: |
-  从正常购物车结算流程开始，检查客户端数据如何影响服务端查询。
+  检查结算请求中的 `custom_cart` Cookie，以及商品编码如何参与服务端查询。
 ~~~
 
 ~~~quiz
@@ -33,7 +33,7 @@ prompt: |
 answer: "TTP{5aktycwuwfiycvdf}"
 match: trim
 hint: |
-  从结算业务中发现主机访问凭据，取得普通账户后，再检查后台定期任务如何运行。
+  检查定时任务启动 IPython 时使用的账户，以及该进程会读取哪些启动配置。
 ~~~
 
 ~~~quiz
@@ -42,7 +42,7 @@ kind: flag
 prompt: |
   取得目标主机 root 权限后，提交完整 Root Flag。
 hint: |
-  检查普通账户能够访问的内部服务及其认证信息，再核对服务进程的运行身份与脚本执行环境。
+  检查 `redis_connector_dev` 的连接配置与认证信息，再核对本机 Redis 的版本、监听范围和 Lua 脚本执行环境。
 answer: "TTP{hnkroet2otiiupii}"
 match: trim
 ~~~
