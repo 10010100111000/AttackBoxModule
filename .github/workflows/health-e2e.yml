@@ -147,7 +147,7 @@ jobs:
             done
             test "$ready" = 1
             python3 labs/health/tests/attack_chain.py
-            docker stats --no-stream --format "HEALTH_$stage_MEMORY={{.MemUsage}} HEALTH_$stage_PIDS={{.PIDs}}" health-ci
+            docker stats --no-stream --format "HEALTH_${stage}_MEMORY={{.MemUsage}} HEALTH_${stage}_PIDS={{.PIDs}}" health-ci
             docker rm -f health-ci >/dev/null
           done
           echo "PASS: Web, User and Root Challenge paths each started from a separate clean target."
