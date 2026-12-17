@@ -39,6 +39,7 @@ jobs:
           ruby -e 'require "yaml"; YAML.parse_file(".github/workflows/delivery-e2e.yml")'
           python3 scripts/generate_delivery_release.py --version 0.1.0 --check
           python3 - <<'PY'
+          import json
           import re
           from pathlib import Path
 
