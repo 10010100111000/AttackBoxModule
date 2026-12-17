@@ -11,19 +11,48 @@ lab: previous
 
 # Terraform Administration
 
-PreviousJS 主机将基础设施管理任务委托给 Terraform。请从公开站点开始，独立完成文档访问、文件读取和主机凭据调查，再通过 SSH 登录 Jeremy，检查这项管理授权是否真正限制了 Provider 的执行权限。
-
-**访问入口：** http://previous.test/
-
-将 `previous.test` 解析到靶机 IP。目标提供 HTTP/80 和 SSH/22。本题不依赖其他 Challenge 的完成记录或预先取得的 Jeremy 会话；从公开入口重新完成前置流程，最终只提交 Root Flag。
+PreviousJS 主机将基础设施管理任务委托给 Terraform。请检查应用与主机之间的信任边界，确认开发者账户获得的管理授权是否真正限制了 Terraform 的文件访问能力。
 
 ~~~quiz
-title: 获取系统管理员的 Flag
+title: 获取文档门户的 Flag
 kind: flag
 prompt: |
-  利用 Terraform 管理流程中的权限边界问题取得 root 权限，并提交 Root Flag。
+  绕过文档门户的访问限制，提交页面展示的完整 Web Flag。
+answer: "TTP{gm2sdquxjthdr77i}"
+match: trim
+hint: |
+  对比匿名访问和正常登录后的 Docs 响应。检查 Next.js Middleware 使用的子请求标识，以及当前 Next.js 版本是否存在相关的授权绕过问题。
+~~~
+
+~~~quiz
+title: 获取下载服务的 Flag
+kind: flag
+prompt: |
+  检查示例下载接口的文件路径处理，读取并提交完整 File Flag。
+answer: "TTP{6vmfoel4dhdxijrn}"
+match: trim
+hint: |
+  检查下载接口如何把 example 参数转换为本地文件路径。比较路径规范化前后的访问范围。
+~~~
+
+~~~quiz
+title: 获取 Linux 普通用户的 Flag
+kind: flag
+prompt: |
+  恢复有效主机凭据，通过 SSH 登录 Jeremy 并提交 User Flag。
+answer: "TTP{ybwoppvfwgcv5ey3}"
+match: trim
+hint: |
+  下载接口可能读取编译后的 NextAuth handler。检查其中的 Credentials provider 配置，并确认恢复的凭据是否能够用于主机登录。
+~~~
+
+~~~quiz
+title: 获取 root 用户的 Flag
+kind: flag
+prompt: |
+  检查 Terraform 管理流程中的权限边界，取得 root 权限并提交 Root Flag。
 answer: "TTP{rqrnzllygn5hbnzn}"
 match: trim
 hint: |
-  登录 Jeremy 后检查 sudo -l，确认获准执行的 Terraform 命令及环境变量保留规则。再阅读 ~/.terraformrc 的 dev_overrides 配置和实际 Provider 源码，关注 source_path 的路径校验是否会跟随符号链接解析最终目标。
+  检查 Jeremy 获准执行的 Terraform 命令，以及 sudo 对环境变量的处理。Terraform 会读取 TF_VAR_ 前缀变量；再结合配置中对 source_path 的字符串校验，思考符号链接的目标是否会被真正限制在指定目录内。
 ~~~
