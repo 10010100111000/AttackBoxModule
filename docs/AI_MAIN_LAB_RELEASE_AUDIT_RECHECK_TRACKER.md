@@ -61,7 +61,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 14 | `cursed-stale-policy` | 二次复核完成 | 题面保留 Web Security/CSP/Easy 与 IP:8000 入口；复核 3 道 CSP Question 的答案/Hint 顺序和单枚 Flag；补齐 Flag Quiz 缺失的 Hint。静态内容契约 #49980564165 通过；运行时未变，复用真实 Chromium 玩家链 #48640053361。 |
 | 15 | `delivery` | 二次复核完成 | 修正 User/Root 正文中泄露 HTTP/SSH 入口和开发验收说明的问题；User 累计 Web+User，Root 累计 Web+User+Root；补齐三题每道 Flag Quiz 的 Hint；难度与原 HTB Easy 对齐。静态契约 #49981336869 通过；运行时未改，复用完整玩家链 #47637705815。 |
 | 16 | `django-debug-xss` | 二次复核完成 | 正式 Challenge 位于 `challenges/harbor-registry/港湾资料审查.md`；已将英文正文/Quiz 改为中文，收敛重复注册异常与编辑审核 Hint；生成器增加只读 `--check`，E2E/release 工作流路径同步。静态内容契约 #49982238810 通过；运行时未改，复用真实玩家链与 patched negative control #49788965788。 |
-| 17 | `editorial` | 复核中 / 待验收 | 发现综合 Challenge 当前只有 User/Root 两枚 Flag，缺少用户规范要求的 Web Flag；同时正文列出完整攻击阶段。正在检查实际 API 与 E2E，准备补齐 Web/User/Root 累计 Flag 并重写题面。 |
+| 17 | `editorial` | 复核中 / 待验收 | 已新增 Web Flag（内部 API 的封面审核记录，仅 dev API 账户可读），建立不可变 `0.2.0` Manifest，更新 Docker/entrypoint/API/smoke/E2E，Challenge 改为 Web→User→Root 累计三枚 Flag。首次 E2E #49983468324 失败；已补 Docker build context 白名单和 dev/www-data 文件读取边界检查，等待下一轮独立玩家验收。 |
 | 18 | `environment` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 19 | `era` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 20 | `expressway` | 待二次复核 | 尚未开始本轮二次复核。 |
@@ -139,7 +139,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 92 | `challenges/delivery-identity/Email Identity.md` | 二次复核完成 | Web 题保留真实 IP:80 入口；移除“平台教学扩展”内部说明；Flag Quiz 补充邮件身份信任边界 Hint。静态 #49981336869；复用 E2E #47637705815。 |
 | 93 | `challenges/delivery-root/Root Access.md` | 二次复核完成 | Root 题删除 HTTP/SSH URL、端口和开发验收步骤；从目标初始状态描述 root 总目标；累计提交 Web+User+Root；Flag 标题改为 root 用户的访问标记。静态 #49981336869；复用 E2E #47637705815。 |
 | 94 | `challenges/delivery-user/SSH Foothold.md` | 二次复核完成 | User 题删除 HTTP URL/端口、hosts 说明及开发验收指令；从目标初始状态描述普通用户目标；累计提交 Web+User；Flag Quiz 补 Hint。静态 #49981336869；复用 E2E #47637705815。 |
-| 95 | `challenges/editorial/editorial.md` | 复核中 / 待验收 | 题面列出 SSRF→内部 API→dev→Git 历史→prod→sudo GitPython 的完整路线；缺 Web Flag 和 Hint；Frontmatter 缺 category/Tag。正在按真实实现重写并补齐累计 Flag。 |
+| 95 | `challenges/editorial/出版流程安全评估.md` | 复核中 / 待验收 | 正文改为中文业务背景与 root 总目标，删除 SSRF/内部 API/Git 历史/SSH/sudo 路线清单；补齐 Linux Privilege Escalation 分类、SSRF/Credential Reuse/SSH/Command Injection/Sudo Tag 和三个 Flag Hint；Web/User/Root 按累计顺序提交。静态内容契约与最终 E2E 尚待通过。 |
 | 96 | `challenges/expressway-root/Expressway Root Access.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 97 | `challenges/expressway-user/Expressway VPN Access.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 98 | `challenges/facts-cms/ReadingRoom.md` | 待二次复核 | 尚未开始本轮二次复核。 |
