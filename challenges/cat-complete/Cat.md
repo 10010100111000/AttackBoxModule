@@ -49,18 +49,6 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 用户密码摘要算法
-kind: question
-prompt: |
-  会员注册流程使用哪种摘要算法保存账户密码？
-answer: "MD5"
-match: trim
-hint: |
-  检查应用数据库中的用户记录，并结合注册流程确认密码摘要的格式。
-~~~
-
-~~~quiz
-~~~quiz
 title: 主机普通用户的 User Flag
 kind: flag
 prompt: |
@@ -71,8 +59,6 @@ hint: |
   检查系统中与员工登录活动相关的记录，判断其中的信息是否能够用于验证普通用户身份。
 ~~~
 
-~~~quiz
-~~~quiz
 ~~~quiz
 title: root 用户的 Root Flag
 kind: flag
