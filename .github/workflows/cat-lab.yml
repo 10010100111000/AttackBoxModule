@@ -118,7 +118,8 @@ jobs:
                   assert "hosts" not in content.lower()
               if filename.endswith("Cat.md"):
                   assert "系统管理员" not in content and "从全新靶机实例开始" not in content
-                  for leaked in ("Rosa", "Axel", "Gitea", "CVE-2024-6886", "Apache", "Employee-management", "MD5", "adm", "web.txt", "user.txt", "root.txt"):
+                  assert "The Best Cat Competition 通过" not in content
+                  for leaked in ("Rosa", "Axel", "Gitea", "CVE-2024-6886", "Apache", "Employee-management", "MD5", "adm", "web.txt", "user.txt", "root.txt", "Web Flag", "User Flag", "Root Flag"):
                       assert leaked not in content, (filename, leaked)
               if filename.endswith("Cat User.md"):
                   for leaked in ("Rosa", "Axel", "Apache", "Gitea", "CVE-2024-6886", "MD5", "adm", "/home/axel", "user.txt", "web.txt"):
