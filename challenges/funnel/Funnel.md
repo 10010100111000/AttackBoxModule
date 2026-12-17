@@ -80,7 +80,7 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 定位存放 Flag 的数据库
+title: 识别保存业务标记的数据库
 kind: question
 prompt: |
   连接 PostgreSQL 后，哪个数据库保存了本题的 Flag？
@@ -91,7 +91,7 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 获取数据库中的 Flag
+title: 内部业务数据标记
 kind: flag
 prompt: |
   提交内部业务数据库中保存的完整 Flag。
