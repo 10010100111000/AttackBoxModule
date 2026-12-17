@@ -21,7 +21,7 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 普通系统账户
+title: 普通用户的访问标记
 kind: flag
 prompt: |
   请提交通过本题取得的普通用户权限下的完整 Flag。
