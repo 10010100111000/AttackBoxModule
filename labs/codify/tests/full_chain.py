@@ -70,7 +70,9 @@ def main() -> None:
 
         ready_command = (
             "for i in $(seq 1 100); do "
-            "grep -q 'Inotify watchers set up' /tmp/.pspy.log && exit 0; "
+            "grep -q 'Inotify watchers set up' /tmp/.pspy.log && "
+            "grep -q 'Draining file system events due to startup' /tmp/.pspy.log && "
+            "grep -q 'done' /tmp/.pspy.log && exit 0; "
             "sleep 0.1; done; exit 1"
         )
         _ready_stdin, ready_stdout, _ready_stderr = client.exec_command(ready_command, timeout=15)
@@ -79,7 +81,7 @@ def main() -> None:
             _log_stdin, log_stdout, _log_stderr = client.exec_command("cat /tmp/.pspy.log 2>/dev/null || true", timeout=5)
             log_output = log_stdout.read()
             log_text = log_output.decode("utf-8", "replace") if hasattr(log_output, "decode") else str(log_output)
-            raise RuntimeError("pspy did not initialize its unprivileged inotify watchers: " + log_text[-1200:])
+            raise RuntimeError("pspy did not finish initializing its unprivileged inotify watchers: " + log_text[-1200:])
 
         backup_stdin, backup_stdout, _backup_stderr = client.exec_command(
             "sudo -S -p '' /opt/scripts/mysql-backup.sh",
