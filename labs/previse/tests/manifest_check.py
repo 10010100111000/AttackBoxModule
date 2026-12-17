@@ -79,10 +79,10 @@ for challenge_path in (web_path, user_path, root_path):
     if challenge_path != web_path:
         assert "http://" not in body and "访问入口" not in body, challenge_path
     assert "previse.trytopwn.test" not in body, challenge_path
-    flag_blocks = re.findall(r"~~~quiz\\n(.*?)\\n~~~", body, flags=re.S)
+    flag_blocks = re.findall(r"~~~quiz\n(.*?)\n~~~", body, flags=re.S)
     for block in flag_blocks:
-        if re.search(r"(?m)^kind:\\s*flag\\s*$", block):
-            assert re.search(r"(?m)^hint:\\s*\\|", block), (challenge_path, block)
+        if re.search(r"(?m)^kind:\s*flag\s*$", block):
+            assert re.search(r"(?m)^hint:\s*\|", block), (challenge_path, block)
 user_body = user_path.read_text(encoding="utf-8")
 root_body = root_path.read_text(encoding="utf-8")
 assert "全新靶机" not in user_body + root_body
