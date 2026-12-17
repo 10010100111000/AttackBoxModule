@@ -3,7 +3,7 @@ category: Web Security
 tags:
   - Web Cache Poisoning
   - XSS
-summary: "Caption Networks 的防火墙清单由主管定期复核。检查门户如何处理转发请求头，以及共享缓存是否会把访客内容交给其他访问者。"
+summary: "Caption Networks 的客户门户提供设备清单与审计服务。请检查公开业务的访问边界，并确认敏感记录是否受到妥善保护。"
 level: hard
 lab: caption
 ---
