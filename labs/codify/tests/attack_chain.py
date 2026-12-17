@@ -28,6 +28,7 @@ manifest = json.loads((LAB / "flags" / "releases" / f"{VERSION}.json").read_text
 credentials = json.loads((LAB / "credentials" / "releases" / f"{VERSION}.json").read_text())
 USER_FLAG = manifest["flags"]["user"]
 JOSHUA_PASSWORD = credentials["joshua_password"]
+ROOT_PASSWORD = credentials["root_password"]  # assertion oracle only; never supplied to the target
 EXPECTED_HASH = "$2a$12$SOn8Pf6z8fO/nVsNbAAequ/P6vLRJJl7gCUEiYBU2iLHn4G/p/Zw2"
 
 
