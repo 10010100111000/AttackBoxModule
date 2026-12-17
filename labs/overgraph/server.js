@@ -580,7 +580,7 @@ app.get('*', (req, res) => {
   const host = String(req.headers.host || '').split(':')[0].toLowerCase();
   // Direct IP access is the discovery starting point: expose the public
   // hostname via Location without requiring DNS/hosts resolution first.
-  if (/^(?:\\d{1,3}\\.){3}\\d{1,3}$/.test(host)) {
+  if (/^(?:\d{1,3}\\.){3}\d{1,3}$/.test(host)) {
     return res.redirect(302, 'http://graph.ttp' + req.originalUrl);
   }
   if (host === 'graph.ttp') {
