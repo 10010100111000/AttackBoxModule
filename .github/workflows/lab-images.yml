@@ -256,7 +256,7 @@ jobs:
           if manifest.get("version") != "0.1.0" or set(manifest.get("flags", {})) != {"user", "root"}:
               raise SystemExit("Invalid BountyHunter 0.1.0 release manifest")
           with open(__import__("os").environ["GITHUB_OUTPUT"], "a") as output:
-              output.write("build_arg=BOUNTYHUNTER_RELEASE_VERSION=0.1.0\\n")
+              output.write("build_arg=BOUNTYHUNTER_RELEASE_VERSION=0.1.0\n")
           PY
       - name: Build
         uses: docker/build-push-action@v6
