@@ -13,19 +13,13 @@ lab: previous
 
 # Previous
 
-PreviousJS 提供产品主页、开发者文档和示例下载。主机由开发者账户维护，基础设施任务则通过受限的管理流程执行。请从公开站点开始，检查文档访问、文件下载、主机账户和 Terraform 管理权限之间的信任边界。
-
-本题包含四个阶段，分别提交 Web、File、User 和 Root Flag。
-
-**访问入口：** http://previous.test/
-
-将 `previous.test` 解析到靶机 IP。目标通过 HTTP/80 和 SSH/22 提供服务。本题从全新靶机开始，不依赖其他 Challenge 的完成记录或已有会话。
+PreviousJS 提供产品主页、开发者文档和示例下载。主机由开发者账户维护，基础设施任务则通过受限的管理流程执行。请从公开站点开始，检查应用访问控制、文件处理和主机权限之间的信任边界。
 
 ~~~quiz
 title: 获取文档门户的 Flag
 kind: flag
 prompt: |
-  绕过文档门户的访问限制，提交页面显示的完整 Web Flag。
+  绕过文档门户的访问限制，提交页面展示的完整 Web Flag。
 answer: "TTP{gm2sdquxjthdr77i}"
 match: trim
 hint: |
@@ -47,7 +41,7 @@ hint: |
 title: 获取 Linux 普通用户的 Flag
 kind: flag
 prompt: |
-  从公开入口重新完成必要的 Web 调查，恢复有效主机凭据并通过 SSH 登录，提交 User Flag。
+  恢复有效主机凭据，通过 SSH 登录开发者账户并提交 User Flag。
 answer: "TTP{ybwoppvfwgcv5ey3}"
 match: trim
 hint: |
@@ -55,12 +49,12 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 获取系统管理员的 Flag
+title: 获取 root 用户的 Flag
 kind: flag
 prompt: |
-  从公开入口重新完成 Web、文件读取和 SSH 前置流程，审查 Terraform 的 sudo 权限并提交 Root Flag。
+  检查 Terraform 的 sudo 授权和 Provider 文件处理行为，取得 root 权限并提交 Root Flag。
 answer: "TTP{rqrnzllygn5hbnzn}"
 match: trim
 hint: |
-  登录 Jeremy 后先检查 sudo -l 和 Terraform CLI 配置。关注 sudo 是否保留 HOME、用户配置中的 provider dev_overrides，以及 Terraform Provider 对 source_path 的校验是否能识别符号链接最终指向的位置。
+  登录开发者账户后检查 sudo 授权及环境变量保留规则。关注 Terraform 的 TF_VAR_ 变量、source_path 校验和符号链接最终指向的位置。
 ~~~
