@@ -36,14 +36,19 @@ jobs:
           from pathlib import Path
 
           checks = {
-              "challenges/crossfit-web/IronPulse Web.md": (1, True),
-              "challenges/crossfit-user/Shift Supervisor.md": (2, False),
-              "challenges/crossfit-root/Archive Duty.md": (3, False),
+              "challenges/crossfit-web/IronPulse Web.md": (1, True, "Web Security", ["XSS", "CORS", "CSRF"]),
+              "challenges/crossfit-user/Shift Supervisor.md": (2, False, "Linux Fundamentals", ["Password Cracking", "SSH"]),
+              "challenges/crossfit-root/Archive Duty.md": (3, False, "Linux Privilege Escalation", ["Command Injection", "Cron", "FTP", "SSH"]),
           }
-          for name, (expected_flags, exposes_http_entry) in checks.items():
+          for name, (expected_flags, exposes_http_entry, category, expected_tags) in checks.items():
               text = Path(name).read_text(encoding="utf-8")
               if not re.search(r"(?m)^lab: crossfit$", text):
                   raise SystemExit(f"{name}: missing lab binding")
+              if not re.search(r"(?m)^category: " + re.escape(category) + r"$", text):
+                  raise SystemExit(f"{name}: category mismatch")
+              tags = re.findall(r"(?m)^  - (.+)$", text.split("---", 2)[1])
+              if tags != expected_tags:
+                  raise SystemExit(f"{name}: Tag mismatch: {tags}")
               blocks = [part.split("~~~", 1)[0] for part in text.split("~~~quiz")[1:]]
               if len(blocks) != expected_flags:
                   raise SystemExit(f"{name}: expected {expected_flags} Flag Quiz blocks, found {len(blocks)}")
