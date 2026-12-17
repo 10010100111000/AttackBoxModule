@@ -151,7 +151,17 @@ jobs:
             "challenges/forge-ssh-foothold/SSH Foothold.md"
           if ! git diff --cached --quiet; then
             git commit -m "chore(forge): generate verified Flags for $RELEASE_VERSION"
-            git push origin "HEAD:$BRANCH_NAME"
+            # Other audit jobs may advance this shared branch while the three
+            # fresh-target E2E runs are executing. Rebase the release artifact
+            # commit onto the latest branch before pushing; retry once if a
+            # second independent commit lands during that push.
+            git fetch origin "$BRANCH_NAME"
+            git rebase "origin/$BRANCH_NAME"
+            if ! git push origin "HEAD:$BRANCH_NAME"; then
+              git fetch origin "$BRANCH_NAME"
+              git rebase "origin/$BRANCH_NAME"
+              git push origin "HEAD:$BRANCH_NAME"
+            fi
           else
             echo "Formal release artifacts already match this version."
           fi
