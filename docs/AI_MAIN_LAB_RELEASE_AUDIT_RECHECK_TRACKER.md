@@ -11,11 +11,11 @@
 | 二次复核状态 | 数量 | 说明 |
 |---|---:|---|
 | 二次复核完成 | 147 | 44 个 Lab 总项 + 103 份 Challenge 文件 |
-| 复核中 / 待验收 | 12 | Editorial：1 个 Lab 总项 + 1 份 Challenge 文件；HackNet：1 个 Lab 总项；Headless：1 个 Lab 总项 + 2 份 Challenge；Health：3 份 Challenge；OverGraph：Account Registration；Pebbles：Challenge 已修订，完整 E2E 待验收；Perfection：两份 Challenge 已修订，当前分支 E2E 待验收 |
-| 待二次复核 | 21 | 尚未开始第二轮检查 |
+| 复核中 / 待验收 | 13 | Editorial：1 个 Lab 总项 + 1 份 Challenge 文件；HackNet：1 个 Lab 总项；Headless：1 个 Lab 总项 + 2 份 Challenge；Health：3 份 Challenge；OverGraph：1 个 Lab 总项 + Account Registration；Pebbles：1 个 Lab 总项；Perfection：1 个 Lab 总项 |
+| 待二次复核 | 20 | 尚未开始第二轮检查 |
 | **历史首轮已完成母集** | **180** | 95 + 8 + 77 |
 
-另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 147 项、复核中 12 项、待复核 21 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
+另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 147 项、复核中 13 项、待复核 20 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
 
 ## 首批已完成二次复核项目索引（初始 37 项）
 
