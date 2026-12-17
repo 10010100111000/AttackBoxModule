@@ -61,8 +61,8 @@ jobs:
           version = os.environ["RELEASE_VERSION"]
           manifest = json.loads(pathlib.Path(f"labs/race/flags/releases/{version}.json").read_text())
           flags = manifest["flags"]
-          race = pathlib.Path("challenges/race/Race.md").read_text()
-          web = pathlib.Path("challenges/race-web/Race Web.md").read_text()
+          race = pathlib.Path("challenges/race/系统维护审计.md").read_text()
+          web = pathlib.Path("challenges/race-web/内容管理审查.md").read_text()
           race_answers = re.findall(r'(?m)^answer:\s*"([^"]+)"$', race)
           web_answers = re.findall(r'(?m)^answer:\s*"([^"]+)"$', web)
           pattern = r"TTP\{[a-z2-7]{16}\}"
