@@ -6,12 +6,12 @@ tags:
   - Password Cracking
   - Credential Reuse
   - SSH
-summary: 比赛网站的评委流程与员工账户共享主机数据。请从公开业务开始，取得运维人员的 Linux 用户访问权限。
+summary: 比赛网站的后台业务与主机账户之间存在信任边界。请从公开业务开始，取得目标主机上的普通用户访问权限。
 level: medium
 lab: cat
 ---
 
-The Best Cat Competition 的员工负责审核会员投稿、维护比赛数据库和检查服务器日志。请从平台提供的目标开始，调查投稿审核流程与员工账户之间的信任边界，最终取得主机普通用户 Axel 的访问权限。
+The Best Cat Competition 是一个猫咪作品征集平台。比赛团队使用后台工具维护业务。请从平台提供的目标开始，独立完成必要调查与利用，最终取得目标主机上的普通用户访问权限。
 
 ~~~quiz
 title: 评委审核页面使用的会员字段
@@ -39,7 +39,7 @@ hint: |
 title: 比赛网站的服务器 Flag
 kind: flag
 prompt: |
-  请提交从比赛网站服务器取得的 `web.txt` 文件中的完整内容。
+  请提交从比赛网站服务器取得的完整 Flag。
 answer: "TTP{zdoqnd5u67fgsr2q}"
 match: trim
 hint: |
@@ -47,34 +47,14 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 用户密码摘要算法
-kind: question
-prompt: |
-  会员注册流程使用哪种摘要算法保存账户密码？
-answer: "MD5"
-match: trim
-hint: |
-  检查应用数据库中的用户记录，并结合注册流程确认密码摘要的格式。
-~~~
-
 ~~~quiz
-title: Rosa 账户所属的日志读取组
-kind: question
-prompt: |
-  哪个 Linux 用户组允许 Rosa 读取系统日志文件？
-answer: "adm"
-match: trim
-hint: |
-  取得 Rosa 的账户访问后，检查她所属的附加组，以及这些组对日志目录的访问权限。
-~~~
-
 ~~~quiz
-title: 员工 Axel 的 User Flag
+title: 主机普通用户的 User Flag
 kind: flag
 prompt: |
-  请提交主机用户 Axel 个人目录中 `user.txt` 文件保存的完整内容。
+  请提交通过本题取得的普通用户权限下可读取的完整 Flag。
 answer: "TTP{55k3a2mg5vpikime}"
 match: trim
 hint: |
-  检查 Rosa 可读取的 Apache 访问日志，留意员工登录请求是否记录了认证信息；再验证发现的凭据能否用于 SSH。
+  检查系统中与员工登录活动相关的记录，判断其中的信息是否能够用于验证普通用户身份。
 ~~~
