@@ -15,7 +15,7 @@ lab: bashed
 
 **访问入口：** `http://<靶机IP>:80/`。
 
-本题在取得 Web 服务账户 `www-data` 的命令执行能力并读取对应 Flag 后结束，不要求取得 arrexel 的交互式主机账户、SSH 会话或 Root 权限。
+请检查网站遗留的开发工具，确认其实际执行身份，并取得该身份能够访问的目标资料。
 
 ~~~quiz
 title: Web 服务账户 Flag
