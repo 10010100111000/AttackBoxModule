@@ -4,14 +4,27 @@ on:
   push:
     branches: [audit/main-labs-challenge-quality-20261214]
     paths:
-      - "labs/editorial/**"
-      - "challenges/editorial/**"
-      - "scripts/generate_editorial_release.py"
+      - "labs/editorial/.dockerignore"
+      - "labs/editorial/Dockerfile"
+      - "labs/editorial/app/**"
+      - "labs/editorial/config/**"
+      - "labs/editorial/flags/**"
+      - "labs/editorial/requirements.txt"
+      - "labs/editorial/scripts/**"
+      - "labs/editorial/site/**"
+      - "labs/editorial/tests/**"
       - ".github/workflows/editorial-e2e.yml"
   pull_request:
     paths:
-      - "labs/editorial/**"
-      - "challenges/editorial/**"
+      - "labs/editorial/.dockerignore"
+      - "labs/editorial/Dockerfile"
+      - "labs/editorial/app/**"
+      - "labs/editorial/config/**"
+      - "labs/editorial/flags/**"
+      - "labs/editorial/requirements.txt"
+      - "labs/editorial/scripts/**"
+      - "labs/editorial/site/**"
+      - "labs/editorial/tests/**"
       - ".github/workflows/editorial-e2e.yml"
   workflow_dispatch:
 
@@ -27,7 +40,7 @@ jobs:
 
       - name: Check immutable release and compile independent player
         run: |
-          python3 scripts/generate_editorial_release.py --version 0.1.0 --check
+          python3 scripts/generate_editorial_release.py --version 0.2.0 --check
           python3 -m py_compile labs/editorial/tests/smoke.py
 
       - name: Build target image
@@ -45,7 +58,7 @@ jobs:
           manifest = json.load(open("labs/editorial/flags/releases/0.1.0.json", encoding="utf-8"))
           flags = manifest["flags"]
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              for name in ("user", "root"):
+              for name in ("web", "user", "root"):
                   value = flags[name]
                   print("::add-mask::" + value)
                   output.write(name.upper() + "_FLAG=" + value + "\n")
@@ -54,6 +67,7 @@ jobs:
 
       - name: Run full attack chain on two clean isolated instances
         env:
+          WEB_FLAG: ${{ steps.flags.outputs.WEB_FLAG }}
           USER_FLAG: ${{ steps.flags.outputs.USER_FLAG }}
           ROOT_FLAG: ${{ steps.flags.outputs.ROOT_FLAG }}
         shell: bash
@@ -70,8 +84,9 @@ jobs:
 
           run_instance() {
             local suffix="$1"
-            local user_flag="$2"
-            local root_flag="$3"
+            local web_flag="$2"
+            local user_flag="$3"
+            local root_flag="$4"
             local name="editorial-target-$suffix"
             echo "Starting clean Editorial instance $suffix"
             docker run -d \
@@ -102,6 +117,7 @@ jobs:
             docker run --rm \
               --network editorial-e2e \
               -e TARGET_HOST=editorial-target \
+              -e EXPECTED_WEB_FLAG="$web_flag" \
               -e EXPECTED_USER_FLAG="$user_flag" \
               -e EXPECTED_ROOT_FLAG="$root_flag" \
               ttp-editorial-attacker:ci
@@ -111,9 +127,9 @@ jobs:
             echo "Editorial instance $suffix: PASS"
           }
 
-          run_instance first "$USER_FLAG" "$ROOT_FLAG"
-          run_instance second "$USER_FLAG" "$ROOT_FLAG"
-          echo "PASS: both clean instances returned the exact immutable release User and Root Flags"
+          run_instance first "$WEB_FLAG" "$USER_FLAG" "$ROOT_FLAG"
+          run_instance second "$WEB_FLAG" "$USER_FLAG" "$ROOT_FLAG"
+          echo "PASS: both clean instances returned the exact immutable release Web, User and Root Flags"
 
       - name: Record target image size
         if: always()
