@@ -7,15 +7,11 @@ on:
       - audit/main-labs-challenge-quality-20261214
     paths:
       - "labs/yummy/**"
-      - "challenges/yummy/**"
-      - "challenges/yummy-web/**"
-      - ".github/workflows/yummy-validation.yml"
   pull_request:
     branches:
       - main
     paths:
       - "labs/yummy/**"
-      - ".github/workflows/yummy-validation.yml"
 
 permissions:
   contents: read
