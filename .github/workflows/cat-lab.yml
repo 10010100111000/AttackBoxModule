@@ -83,7 +83,7 @@ jobs:
                   "category": "Linux Fundamentals", "tags": ["XSS", "SQLi", "\x50assword \x43racking", "Credential Reuse", "SSH"],
                   "answers": [("question", "username"), ("question", "accept_cat.php"), ("flag", flags["web"]), ("question", "adm"), ("flag", flags["user"])], "entry": "non-web",
               },
-              "challenges/cat-complete/Cat.md": {
+              "challenges/cat-complete/Competition Security Review.md": {
                   "category": "Linux Privilege Escalation", "tags": ["XSS", "SQLi", "\x50assword \x43racking", "Credential Reuse", "SSH"],
                   "answers": [("question", "username"), ("question", "accept_cat.php"), ("flag", flags["web"]), ("flag", flags["user"]), ("flag", flags["root"])], "entry": "non-web",
               },
@@ -116,7 +116,7 @@ jobs:
               else:
                   assert "http://" not in content and "cat.trytopwn.test" not in content
                   assert "hosts" not in content.lower()
-              if filename.endswith("Cat.md"):
+              if filename.endswith("Competition Security Review.md"):
                   assert "系统管理员" not in content and "从全新靶机实例开始" not in content
                   assert "The Best Cat Competition 通过" not in content
                   for leaked in ("Rosa", "Axel", "Gitea", "CVE-2024-6886", "Apache", "Employee-management", "MD5", "adm", "web.txt", "user.txt", "root.txt", "Web Flag", "User Flag", "Root Flag"):
@@ -319,7 +319,7 @@ jobs:
             labs/cat/flags/web.txt labs/cat/flags/user.txt labs/cat/flags/root.txt \
             "challenges/cat-contest/Cat Contest.md" \
             "challenges/cat-user/Cat User.md" \
-            "challenges/cat-complete/Cat.md"
+            "challenges/cat-complete/Competition Security Review.md"
           if ! git diff --cached --quiet; then
             git commit -m "chore(cat): publish immutable release ${RELEASE_VERSION}"
             git push origin "HEAD:${GITHUB_REF_NAME}"
