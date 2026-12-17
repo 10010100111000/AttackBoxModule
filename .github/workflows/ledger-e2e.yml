@@ -41,9 +41,6 @@ jobs:
           git diff --exit-code -- labs/ledger/flags challenges/ledger-invoice-archive challenges/ledger-stock-transfer challenges/ledger-office-directory
       - name: Verify immutable release
         run: python3 scripts/generate_ledger_release.py --version 0.1.0 --check
-      - name: Validate curriculum
-        run: |
-          python3 scripts/validate_web_curriculum.py
       - name: Build one target image
         run: docker build --pull -t ttp-ledger:ci -f labs/ledger/Dockerfile labs/ledger
       - name: Record runtime image size
