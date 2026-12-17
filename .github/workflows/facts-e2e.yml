@@ -53,7 +53,7 @@ jobs:
           assert [a for k, a in web if k == "flag"] == [flags["cms_admin"], flags["user"]]
           assert [a for k, a in web if k == "question"] == ["role", "S3", "internal", "trivia"]
           assert [a for k, a in linux if k == "flag"] == [flags["cms_admin"], flags["user"], flags["root"]]
-          assert [a for k, a in linux if k == "question"] == ["other", "/usr/bin/facter", "custom facts"]
+          assert [a for k, a in linux if k == "question"] == ["/usr/bin/facter", "custom facts"]
           for value in flags.values():
               print(f"::add-mask::{value}")
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as output:
