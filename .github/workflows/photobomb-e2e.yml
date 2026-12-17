@@ -93,15 +93,15 @@ jobs:
               "challenges/photobomb/Photobomb.md": {
                   "answers": [flags["user"], flags["root"]],
                   "category": "Linux Privilege Escalation",
-                  "tags": ["ImageMagick", "Command Injection", "Sudo", "PATH Hijacking"],
+                  "tags": ["Command Injection", "Sudo", "PATH Hijacking"],
               },
               "challenges/photobomb-image-conversion/image-conversion.md": {
                   "answers": [flags["user"]],
                   "category": "Web Security",
-                  "tags": ["ImageMagick", "Command Injection"],
+                  "tags": ["Command Injection"],
               },
               "challenges/photobomb-path-hijack/path-hijack.md": {
-                  "answers": [flags["root"]],
+                  "answers": [flags["user"], flags["root"]],
                   "category": "Linux Privilege Escalation",
                   "tags": ["Sudo", "PATH Hijacking"],
               },
@@ -117,14 +117,16 @@ jobs:
               assert re.search(r"(?m)^category:\s*" + re.escape(expected["category"]) + r"\s*$", meta), filename
               tags = re.findall(r"(?m)^  - (.+)$", meta)
               assert tags == expected["tags"], (filename, tags)
-              assert "**访问入口：** http://<靶机IP>:80/" in content, filename
+              if filename != "challenges/photobomb-path-hijack/path-hijack.md":
+                  assert "**访问入口：** http://<靶机IP>:80/" in content, filename
+              else:
+                  assert not re.search(r"https?://|靶机IP|hosts", content, re.I), filename
               blocks = re.findall(r"(?ms)^~~~quiz\s*\n(.*?)^~~~\s*$", content)
               assert len(blocks) == len(expected["answers"]), (filename, len(blocks))
               for index, block in enumerate(blocks, 1):
                   assert re.search(r"(?m)^kind:\s*flag\s*$", block), (filename, index)
                   assert re.search(r"(?m)^hint:\s*\|", block), (filename, index)
-              if filename.endswith("path-hijack.md"):
-                  assert "不依赖 Image Conversion Challenge" in content
+
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               output.write(f"user={flags['user']}\n")
               output.write(f"root={flags['root']}\n")
