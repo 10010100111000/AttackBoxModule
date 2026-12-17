@@ -13,7 +13,7 @@
     "root": "/root/root.txt"
   },
   "permissions": {
-    "web": "root:root 0644",
+    "web": "root:dev 0640",
     "user": "dev:dev 0640",
     "root": "root:root 0600"
   },
