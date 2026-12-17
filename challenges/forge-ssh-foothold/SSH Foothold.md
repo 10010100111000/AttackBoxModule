@@ -1,6 +1,6 @@
 ---
 category: Linux Fundamentals
-summary: Forge 的图片导入与文件协作服务需要访问内部资源，请检查这些服务与主机账户之间的信任边界。
+summary: Forge Gallery 的业务运行环境需要进行账户安全检查，请确认普通用户访问权限的实际边界。
 level: medium
 lab: forge
 tags:
@@ -9,7 +9,7 @@ tags:
   - SSH
 ---
 
-Forge Gallery 除了公开图片业务，也需要与内部文件服务及主机账户协作。请从目标开始调查，验证这些服务之间的访问边界，并取得普通系统用户的访问权限。
+Forge Gallery 运行在一台 Linux 主机上。请调查与业务运行相关的账户和访问权限，最终取得普通系统用户的访问权限。
 
 ~~~quiz
 title: 内部公告中的业务标记
@@ -18,7 +18,7 @@ prompt: |
   提交内部管理门户公告中显示的完整 Flag。
 answer: "TTP{ocja6hewmu3gsp6q}"
 match: trim
-hint: 关注远程导入请求经过重定向后，服务器实际访问了什么资源。
+hint: 观察远程导入请求最终访问的资源，确认响应是否来自预期站点。
 ~~~
 
 ~~~quiz
@@ -38,5 +38,5 @@ prompt: |
   提交主机普通用户持有的完整 Flag。
 answer: "TTP{itbvv3unklljuluo}"
 match: trim
-hint: 检查文件服务中的备份资料是否包含可用于主机身份验证的材料。
+hint: 留意已发现的文件资源中是否包含与主机身份验证相关的敏感材料，并确认其实际用途。
 ~~~
