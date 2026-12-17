@@ -4,7 +4,9 @@ RUN apk add --no-cache chromium-headless-shell su-exec curl \
  && addgroup -S domapp && adduser -S -D -G domapp -h /home/domapp domapp \
  && addgroup -S dombot && adduser -S -D -G dombot -h /home/dombot dombot \
  && mkdir -p /srv/dom-xss /opt/dom-xss/bot /opt/dom-xss/scripts /opt/dom-xss/private \
-      /var/lib/dom-xss /run/dom-xss/queue /run/dom-xss/shared /run/dom-xss/profiles
+      /var/lib/dom-xss /run/dom-xss/queue /run/dom-xss/shared /run/dom-xss/profiles \
+      /home/domapp /home/dombot \
+ && chown domapp:domapp /home/domapp && chown dombot:dombot /home/dombot
 WORKDIR /srv/dom-xss
 COPY app/ /srv/dom-xss/
 COPY bot/ /opt/dom-xss/bot/

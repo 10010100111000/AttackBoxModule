@@ -27,7 +27,7 @@ shutdown() {
 }
 trap shutdown TERM INT EXIT
 
-su-exec domapp python3 /srv/dom-xss/server.py &
+HOME=/home/domapp su-exec domapp python3 /srv/dom-xss/server.py &
 web_pid=$!
 # Wait until the app has seeded the database and written the bot password.
 attempt=0
@@ -40,7 +40,7 @@ until curl -fsS http://127.0.0.1:8080/healthz >/dev/null 2>&1; do
   sleep 1
 done
 rm -f /run/dom-xss/profiles/bot.ready
-su-exec dombot python3 /opt/dom-xss/bot/review.py &
+HOME=/home/dombot XDG_CONFIG_HOME=/home/dombot/.config XDG_CACHE_HOME=/home/dombot/.cache su-exec dombot python3 /opt/dom-xss/bot/review.py &
 bot_pid=$!
 while kill -0 "$web_pid" 2>/dev/null && kill -0 "$bot_pid" 2>/dev/null; do sleep 1; done
 exit 1

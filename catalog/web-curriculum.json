@@ -1305,7 +1305,7 @@
         "xss.cross-user-action"
       ],
       "lab_ci_status": "partial",
-      "note": "DomXss 0.1.0 autonomous training lab (not a third-party CVE or HTB/OffSec replica): Qiyun helpdesk with knowledge base, tickets, content review and share cards on SQLite seed data. Three real DOM source->innerHTML sink paths (location.hash search heading incl. hashchange, localStorage recent searches, cross-origin postMessage embed card without origin check). Versioned Flag is seeded into the administrator-only internal note; the player path submits a same-site search link for administrator review and the target-local Chromium executes the DOM XSS in the admin session, reads /api/admin/internal-notes and calls back the exact Flag. Cross-origin postMessage execution is proven separately; SameSite=Lax means it cannot directly carry the admin session. Local business checks passed; PR CI evidence pending at catalog update time, so validated_skills stays empty until CI passes.",
+      "note": "DomXss 0.1.0 autonomous training lab (not a third-party CVE or HTB/OffSec replica): Qiyun helpdesk with knowledge base, tickets, content review and share cards on SQLite seed data. Three real DOM source->innerHTML sink paths (location.hash search heading incl. hashchange, localStorage recent searches, cross-origin postMessage embed card without origin check). Versioned Flag is seeded into the administrator-only internal note; the player path submits a same-site search link for administrator review and the target-local Chromium executes the DOM XSS in the admin session, reads /api/admin/internal-notes and calls back the exact Flag. Cross-origin postMessage execution is proven separately; SameSite=Lax means it cannot directly carry the admin session. Local business checks passed; dedicated CI workflow file pending push (GitHub App lacks workflows permission), so e2e_ci_status stays pending until the workflow exists in-repo and passes, so validated_skills stays empty until CI passes.",
       "variant_profile": {
         "technology": "Python 3.12 standard library (http.server + SQLite), headless Chromium + pyppeteer 2.0.0 admin review bot, Alpine 3.23",
         "initial_discovery": "Public helpdesk: article search via URL hash, recent searches in localStorage, embeddable share card via postMessage, login-gated content review",
@@ -1315,7 +1315,7 @@
         "confidence": "implemented_local_business_verified_ci_pending"
       },
       "skill_mapping_stage": "implemented_dom_xss_three_sources_admin_review_ci_pending",
-      "e2e_ci_status": "configured",
+      "e2e_ci_status": "pending",
       "e2e_ci_workflow": ".github/workflows/dom-xss.yml"
     },
     {
