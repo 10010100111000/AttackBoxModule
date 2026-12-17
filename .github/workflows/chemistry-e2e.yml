@@ -236,5 +236,5 @@ jobs:
       - name: Clean up
         if: always()
         run: |
-          docker rm -f chemistry-target chemistry-attacker || true
+          docker rm -f chemistry-target chemistry-attacker chemistry-web-target chemistry-user-target chemistry-root-target || true
           docker network rm chemistry-acceptance || true
