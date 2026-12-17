@@ -28,8 +28,6 @@ for stage, challenge_path in challenge_paths.items():
             raise SystemExit("web: direct public HTTP entry is missing")
     elif re.search(r"https?://|靶機IP|8080|TCP 22|SSH/TCP", challenge):
         raise SystemExit(f"{stage}: non-Web Challenge discloses an entry address or port")
-    if not re.search(r"(?m)^hint:\s*\|", challenge):
-        raise SystemExit(f"{stage}: Flag Hint is missing")
     if re.search(r"全新靶机|不依赖.*Challenge|本题从全新靶机|已有会话|预先拥有主机 Shell", challenge):
         raise SystemExit(f"{stage}: internal independence/acceptance wording leaked into player copy")
     answers = re.findall(r'(?m)^answer:\s*["\']?([^"\'\s]+)', challenge)
@@ -38,6 +36,18 @@ for stage, challenge_path in challenge_paths.items():
         "user": [manifest["flags"]["web"], manifest["flags"]["user"]],
         "root": [manifest["flags"]["web"], manifest["flags"]["user"], manifest["flags"]["root"]],
     }[stage]
+    quiz_blocks = re.findall(r"(?ms)^~~~quiz[ \\t]*\\n(.*?)^~~~[ \\t]*$", challenge)
+    if len(quiz_blocks) != len(expected_answers):
+        raise SystemExit(f"{stage}: cumulative Quiz count differs from its stage")
+    for index, quiz in enumerate(quiz_blocks, 1):
+        if not re.search(r"(?m)^kind:\\s*flag\\s*$", quiz):
+            raise SystemExit(f"{stage}: Quiz {index} is not a Flag")
+        if not re.search(r"(?m)^prompt:\\s*\\|", quiz):
+            raise SystemExit(f"{stage}: Quiz {index} prompt is missing")
+        if not re.search(r"(?m)^hint:\\s*\\|", quiz):
+            raise SystemExit(f"{stage}: Quiz {index} Hint is missing")
+        if not re.search(r"(?m)^match:\\s*trim\\s*$", quiz):
+            raise SystemExit(f"{stage}: Quiz {index} match mode is missing")
     if answers != expected_answers:
         raise SystemExit(f"{stage}: Challenge must contain cumulative Flag answers in stage order")
     if not answers or not (seed == expected == answers[-1]):
