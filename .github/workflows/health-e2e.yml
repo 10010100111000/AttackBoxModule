@@ -133,10 +133,10 @@ jobs:
           for stage in web user root; do
             echo "=== Health $stage Challenge: new independent target ==="
             docker rm -f health-ci >/dev/null 2>&1 || true
-            docker run -d --name health-ci \\
-              --memory 768m --cpus 2 --pids-limit 256 \\
-              --add-host host.docker.internal:host-gateway \\
-              -p 127.0.0.1:18000:80 -p 127.0.0.1:12222:22 \\
+            docker run -d --name health-ci \
+              --memory 768m --cpus 2 --pids-limit 256 \
+              --add-host host.docker.internal:host-gateway \
+              -p 127.0.0.1:18000:80 -p 127.0.0.1:12222:22 \
               ttp-health:ci >/dev/null
             ready=0
             for attempt in $(seq 1 180); do
