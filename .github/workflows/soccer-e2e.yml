@@ -130,7 +130,7 @@ jobs:
               assert detail.lower() not in hint.group(1).lower(), f"Hint leaks exploit detail: {detail}"
           assert "**访问入口：** `http://<靶机 IP>:8080/`" in body
           assert "无需 hosts 映射" in body
-          player_copy = body.split("```quiz", 1)[0]
+          player_copy = body.split("~~~quiz", 1)[0]
           for detail in ("soccer.trytopwn.test", "soc-player.soccer.trytopwn.test", "9091", "/tiny/", "accounts.goal", "TTP{"):
               assert detail.lower() not in player_copy.lower(), f"Challenge leaks hidden detail: {detail}"
           assert not (root / "labs/soccer/flags/user.txt").exists()
