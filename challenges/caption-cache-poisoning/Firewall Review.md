@@ -14,7 +14,7 @@ Caption Networks 为分布在不同地区的客户维护防火墙和路由设备
 
 **访问入口：** `http://caption.ttp/`
 
-**主机映射：** 将平台提供的目标 IP 映射到 `caption.ttp`。边缘代理会把其他 Host 的初始请求重定向到该域名。
+**主机映射：** 将平台提供的目标 IP 映射到 `caption.ttp`。
 
 ~~~quiz
 title: 确认影响页面内容的请求头
