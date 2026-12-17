@@ -6,6 +6,11 @@ grep -Eq '^TTP\{[a-z2-7]{16}\}
 grep -Eq '^TTP\{[a-z2-7]{16}\}$' /root/root.txt
 chown root:dev /opt/editorial/web.txt
 chmod 0640 /opt/editorial/web.txt
+su -s /bin/sh dev -c 'test -r /opt/editorial/web.txt'
+if su -s /bin/sh www-data -c 'test -r /opt/editorial/web.txt'; then
+    echo "public web account must not read the Web-stage Flag" >&2
+    exit 1
+fi
 chown dev:dev /home/dev/user.txt
 chmod 0640 /home/dev/user.txt
 chown root:root /root/root.txt
