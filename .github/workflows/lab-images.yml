@@ -245,6 +245,19 @@ jobs:
           with open(__import__("os").environ["GITHUB_OUTPUT"], "a") as output:
               output.write("build_arg=FORGOT_WEB_FLAG=" + value + "\n")
           PY
+      - name: Prepare BountyHunter release build argument
+        id: bountyhunter-release
+        if: matrix.slug == 'bountyhunter'
+        run: |
+          python3 <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path("labs/bountyhunter/flags/releases/0.1.0.json").read_text())
+          if manifest.get("version") != "0.1.0" or set(manifest.get("flags", {})) != {"user", "root"}:
+              raise SystemExit("Invalid BountyHunter 0.1.0 release manifest")
+          with open(__import__("os").environ["GITHUB_OUTPUT"], "a") as output:
+              output.write("build_arg=BOUNTYHUNTER_RELEASE_VERSION=0.1.0\\n")
+          PY
       - name: Build
         uses: docker/build-push-action@v6
         with:
@@ -255,6 +268,7 @@ jobs:
             ${{ matrix.slug == 'soulmate' && format('CRUSHFTP_SHA256={0}', env.CRUSHFTP_SHA256) || '' }}
             ${{ matrix.slug == 'soulmate' && 'FLAG_RELEASE=0.1.0' || '' }}
             ${{ matrix.slug == 'forgot' && steps.forgot-flag.outputs.build_arg || '' }}
+            ${{ matrix.slug == 'bountyhunter' && steps.bountyhunter-release.outputs.build_arg || '' }}
           load: true
           push: false
           platforms: linux/amd64

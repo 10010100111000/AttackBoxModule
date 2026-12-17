@@ -133,6 +133,7 @@ jobs:
               output.write(f"user={flags['user']}\n")
               output.write(f"root={flags['root']}\n")
               output.write(f"version={version}\n")
+              output.write(f"version={version}\n")
           print("::add-mask::" + credential)
           print("::add-mask::" + flags["user"])
           print("::add-mask::" + flags["root"])
@@ -149,6 +150,8 @@ jobs:
             labs/bountyhunter/tests/browser_acceptance.py
 
       - name: Build target, independent attacker and desktop browser images
+        env:
+          BOUNTYHUNTER_RELEASE_VERSION: ${{ steps.contract.outputs.version }}
         env:
           BOUNTYHUNTER_RELEASE_VERSION: ${{ steps.contract.outputs.version }}
         run: |
@@ -200,13 +203,18 @@ jobs:
             --entrypoint python3 \
             ttp-bountyhunter-attacker:e2e /tests/web_stage.py
 
-      - name: Verify Web target Flag permissions and remove it
+      - name: Verify Web target baked release manifest, Flag values and permissions
+        env:
+          BOUNTYHUNTER_RELEASE_VERSION: ${{ steps.contract.outputs.version }}
+          EXPECTED_USER_FLAG: ${{ steps.contract.outputs.user }}
+          EXPECTED_ROOT_FLAG: ${{ steps.contract.outputs.root }}
         run: |
           set -euo pipefail
           docker exec bountyhunter-web sh -ec '
             test "$(stat -c "%U:%a" /home/development/user.txt)" = "development:640"
             test "$(stat -c "%U:%a" /root/root.txt)" = "root:600"
           '
+          docker exec -e EXPECTED_VERSION="$BOUNTYHUNTER_RELEASE_VERSION" -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG bountyhunter-web python3 -c 'import json,pathlib,os; m=json.loads(pathlib.Path("/etc/bountyhunter/release.json").read_text()); assert m["version"] == os.environ["EXPECTED_VERSION"]; assert m["flags"]["user"] == os.environ["EXPECTED_USER_FLAG"]; assert m["flags"]["root"] == os.environ["EXPECTED_ROOT_FLAG"]; assert pathlib.Path("/home/development/user.txt").read_text().strip() == m["flags"]["user"]; assert pathlib.Path("/root/root.txt").read_text().strip() == m["flags"]["root"]'
           docker rm -f bountyhunter-web
 
       - name: Start a separate fresh target for the cumulative Root Challenge
