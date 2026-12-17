@@ -20,12 +20,12 @@
 第二轮复核单独统计，不覆盖首轮状态。逐项追踪表：`docs/AI_MAIN_LAB_RELEASE_AUDIT_RECHECK_TRACKER.md`。
 
 - 首轮曾标记完成的母集：**180 项**（57 个 Lab 总项 + 123 份 Challenge 文件）。
-- 第二轮已完成：**37 项**（11 个 Lab 总项 + 26 份 Challenge 文件）。
-- 第二轮进行中：**2 项**（Editorial：1 个 Lab 总项 + 1 份 Challenge 文件）。
-- 尚未开始第二轮：**141 项**。
+- 第二轮已完成：**39 项**（12 个 Lab 总项 + 27 份 Challenge 文件）。
+- 第二轮进行中：**4 项**（Editorial、Alert：各 1 个 Lab 总项 + 1 份 Challenge 文件）。
+- 尚未开始第二轮：**137 项**。
 - 另有 Caption 的 3 份 Challenge 原本属于首轮 `[~]`，不计入 180 项母集；本轮已开始修订，静态内容验收待补。
 
-因此，当前本轮累计触碰 42 项：37 项二次复核完成，Editorial 2 项仍待验收，Caption 3 份仍在处理中；首轮已完成母集中还有 141 项尚未二次复核。Cronos 静态内容契约 #49979536569 通过，运行时未修改，复用历史完整玩家链 #49269674624；CrossFit 静态内容契约 #49979939658 通过，运行时未修改，复用审查分支独立玩家/桌面验收 #49760603626；Cursed Stale Policy 静态内容契约 #49980564165 通过，运行时未修改，复用真实 Chromium E2E #48640053361；Delivery 静态内容契约 #49981336869 通过，运行时未修改，复用审查分支完整玩家/桌面/重启验收 #49726105566；Django Debug XSS 静态内容契约 #49982238810 通过，运行时未修改，复用审查分支完整玩家链及 patched negative control #49788965788。Editorial 发现原综合题缺少 Web Flag，已新增内部 API 可通过 SSRF 取得的独立 Web Flag，并更新 Manifest、镜像权限、API、玩家 E2E 和三枚累计 Quiz；当前玩家 E2E #49983468324 失败，原因尚待定位，不能关闭。不得把“已改文件”或“历史 E2E 通过”直接计为二次复核完成。
+因此，当前本轮累计触碰 46 项：39 项二次复核完成，Editorial 2 项、Alert 2 项仍待验收，Caption 3 份仍在处理中；首轮已完成母集中还有 137 项尚未二次复核。Cronos 静态内容契约 #49979536569 通过，运行时未修改，复用历史完整玩家链 #49269674624；CrossFit 静态内容契约 #49979939658 通过，运行时未修改，复用审查分支独立玩家/桌面验收 #49760603626；Cursed Stale Policy 静态内容契约 #49980564165 通过，运行时未修改，复用真实 Chromium E2E #48640053361；Delivery 静态内容契约 #49981336869 通过，运行时未修改，复用审查分支完整玩家/桌面/重启验收 #49726105566；Django Debug XSS 静态内容契约 #49982238810 通过，运行时未修改，复用审查分支完整玩家链及 patched negative control #49788965788。Editorial 发现原综合题缺少 Web Flag，已新增内部 API 可通过 SSRF 取得的独立 Web Flag，并更新 Manifest、镜像权限、API、玩家 E2E 和三枚累计 Quiz；当前玩家 E2E #49983468324 失败，原因尚待定位，不能关闭。不得把“已改文件”或“历史 E2E 通过”直接计为二次复核完成。
 
 ## 审查状态定义
 
@@ -117,7 +117,7 @@
 - [~] `artificial` — 两份题面保留真实 `artificial.trytopwn.test` Host 映射；综合题六枚 Flag 的累计顺序与 Manifest 一致，Web-only 两枚 Flag 对应真实会话密钥和模型审核账户。倒查将 Web Flag Quiz 的 SQLite 表/用户名字段描述改为玩家可见的模型审核账户目标，并删除 Snapshot Quiz 中直接给出的 `audit_reference` 字段名，改为从备份恢复的配置记录中寻找审计标记。仍部分完成：历史 E2E #49268139625 在一个目标上跑完整六阶段，没有单独启动 Web-only 干净实例并在第二枚 Flag 后停止；不重跑已有完整链，需补独立 Web 阶段证据。
 - [~] `base` — Base Web 与综合题的 Quiz 顺序已修正：先发现 Vim 交换文件 `.swp`，再从文件内容确认 `strcmp`；Web 专项移除了开发者视角的“本题结束/不要求 SSH 或 Root”说明，改为玩家任务。只有 Web 专项提供 IP:80；综合题不披露 HTTP URL/端口。Manifest/两枚 Flag 与 Web 复用关系正确。仍部分完成：现有 `base-e2e.yml` 只在一个干净实例执行完整链，没有单独以全新实例验证 Web-only 在 www-data Flag 后停止；不重跑已有完整链，需补独立阶段证据。
 - [~] `bashed` — 三道题的 Flag 累计关系正确；只有 PHPBash Web 专项提供 IP:80，综合题与 Root 专项不披露 HTTP URL。已删除 Web 题的开发者阶段说明，Root Hint 不再泄露 `www-data`、`scriptmanager`、`sudo` 和 `/scripts` 具体路径；Root Quiz 标题改为目标身份 Flag，难度由 Medium 修正为 Easy，与 HTB Bashed Easy 一致。仍部分完成：`bashed-e2e.yml` 当前只在一个实例运行完整链，没有分别在干净实例验证 Web-only/User 停止点与 Root 专项独立起步；不重跑已有完整链，需补独立阶段验收。
-- [x] `bike` — IP:80 入口正确；Handlebars 4.1.1 模板源注入与公开 SSTI 利用路径一致；现有 CI 从独立 HTTP attacker 验证 root 上下文并取得精确版本 Flag，完整 E2E 有效，无需改题面。
+- [x] `bike` — 二次复核完成。IP:80 入口正确；Handlebars 4.1.1 模板源注入与公开 SSTI 利用路径一致；Quiz/Hint、单枚 Root Flag、Manifest/seed 一致。复用独立 HTTP attacker E2E #48716516173；Dockerfile、server.js、verify_ssti.py、exploit.py、Manifest 与该证据提交完全一致，Challenge 仅纯文案修改。
 - [~] `boardlight` — Web/User/Root 三题的 Flag 目标与累计关系正确；只有 Web 题提供 IP:80 入口，User/Root 不预告 CRM Host 或 HTTP URL。发现 Web Challenge 原本缺少 Hint，已补充从公开站点检查虚拟主机线索、再检查 CRM 网站编辑功能的引导，不直接泄露 CVE 或 payload。仍未完全关闭：现有 `boardlight-lab.yml` 在同一目标上先取得 Web 凭据，再继续 SSH/User/Root；Root 阶段测试从已有凭据开始，尚未单独证明 Root Challenge 能从全新目标独立起步。已有完整链 E2E 不重跑；需要补齐独立阶段验收后才能标记完成。
 - [x] `bountyhunter` — 两道正式题：XML External Entity（Web 凭据发现）与 BountyHunter（完整 Root 综合题）。正式 `0.1.0` Manifest、镜像 seed 与 Root Challenge 答案一致；Dockerfile 已将 Manifest 烘焙进镜像并在构建与启动阶段校验。独立 Web/Root E2E #49959969605 与正式版本镜像构建/健康检查 #49959969530 均通过；本轮不再重跑。审查分支不推送 GHCR、不合并 main。
 - [x] `cap` — Packet Drop 与 Setuid Surprise 的 User/Root Flag 累计关系正确，均从平台目标独立起步；非 Web Challenge 不披露 HTTP URL/端口。Packet Drop 难度已由 Medium 修正为 Easy，与原 HTB Cap Easy 难度一致；Setuid Surprise 保持 Easy。两份题面没有披露 FTP/SSH 端口或 capability 利用步骤。历史完整 E2E #47548410339 可复用；本轮仅改文案与难度，不改 Docker、不重跑 E2E。
@@ -237,7 +237,7 @@
 ### bashed-root-cron
 - [~] `challenges/bashed-root-cron/root-cron.md` — Root 阶段从目标初始状态开始侦察，不给 HTTP URL；Quiz 已累计 arrexel User Flag 与 Root Flag，`generate_bashed_release.py` 已同步两枚答案。
 ### bike
-- [x] `challenges/bike/Bike.md` — 正文采用偶然发现网站的轻松口吻，与 Base/Bashed 的委托和交接叙事区分；不重复 Root 目标，交由 Flag Quiz 表达。保留 Web Security / SSTI，Hint 仅提供观察方向，IP:80 入口正确。仅修改文案，不改 Docker、不重跑 E2E。
+- [x] `challenges/bike/Bike.md` — 二次复核完成：正文、Summary、Web Security / SSTI、IP:80、Root Flag Quiz 与 Hint 均与真实实现一致。Root Flag 是 Web 进程以 root 运行所形成的真实权限目标；没有虚构 SSH 或额外阶段。复用 E2E #48716516173；公开路径参考 <https://haunter-actual.github.io/posts/HTB-SP-T1-Bike/>。
 ### boardlight
 - [~] `challenges/boardlight/BoardLight.md` — Root 综合阶段现累计 CRM Web、larissa User、Root 三枚 Flag；不提供 HTTP URL/CRM Host。`generate_boardlight_release.py` 已改为三枚累计映射；历史完整链可复用，但本轮未重跑 E2E。
 ### boardlight-web
