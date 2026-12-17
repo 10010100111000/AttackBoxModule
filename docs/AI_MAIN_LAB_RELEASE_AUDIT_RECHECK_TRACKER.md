@@ -10,12 +10,12 @@
 
 | 二次复核状态 | 数量 | 说明 |
 |---|---:|---|
-| 二次复核完成 | 43 | 15 个 Lab 总项 + 28 份 Challenge 文件 |
+| 二次复核完成 | 46 | 15 个 Lab 总项 + 31 份 Challenge 文件 |
 | 复核中 / 待验收 | 2 | Editorial：1 个 Lab 总项 + 1 份 Challenge 文件 |
-| 待二次复核 | 135 | 尚未开始第二轮检查 |
+| 待二次复核 | 132 | 尚未开始第二轮检查 |
 | **历史首轮已完成母集** | **180** | 37 + 2 + 141 |
 
-另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。本轮累计触碰 52 项：43 项母集二次复核完成，Editorial 2 项正在复核；另有 BountyHunter 两份、Cap 两份新结构 Challenge 已完成内容复核，Caption 3 份仍在处理中。
+另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。本轮累计触碰 55 项：46 项母集二次复核完成，Editorial 2 项正在复核；另有 BountyHunter 两份、Cap 两份新结构 Challenge 已完成内容复核，Caption 3 份仍在处理中。
 
 ## 已完成二次复核的 37 项
 
@@ -53,7 +53,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 6 | `cat` | 二次复核完成 | Run #49965902553 |
 | 7 | `chemistry` | 二次复核完成 | Run #49967303499 |
 | 8 | `code` | 二次复核完成 | 静态 #49969412855；E2E #49969822742 |
-| 9 | `codeparttwo` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 9 | `codeparttwo` | 二次复核完成 | 三阶段 Challenge 已重新核对：Web-only 单枚 Web Flag；User 阶段 Web+User 累计；Root 阶段 Web+User+Root 累计。修正玩家可见标题/正文中的英语泛化名称与“系统管理员”称谓；User Challenge 补齐 `level: easy`，清除“不要求先完成另一道 Challenge”等内部验收说明；Web Challenge 补充真实 IP:8000 入口；补充 js2py 版本、MD5、sudo 备份工具路径等可观察 Question 与对应 Hint。新增/调整的 Challenge 路径同步到静态 Manifest 校验脚本；Flag 未变，复用独立完整 E2E #49268655018。
 | 10 | `codify` | 二次复核完成 | 静态 #49970162139；E2E #49970041702 |
 | 11 | `conversor` | 二次复核完成 | 静态 #49971187272；E2E #49971043778 |
 | 12 | `cronos` | 二次复核完成 | 修正五份 Challenge 的题面、Quiz、Hint、Tag、累计 Flag；静态契约 #49979536569 通过，E2E workflow 与 release workflow 语法检查通过；运行时未改，复用完整链 #49269674624。 |
@@ -119,9 +119,9 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 72 | `challenges/code/最后一份备份.md` | 二次复核完成 | 静态 #49969412855；E2E #49969822742 |
 | 73 | `challenges/code-editor/一行不差.md` | 二次复核完成 | 静态 #49969412855；E2E #49969822742 |
 | 74 | `challenges/code-night-shift/夜班守则.md` | 二次复核完成 | 静态 #49969412855；E2E #49969822742 |
-| 75 | `challenges/codeparttwo-root/Backup Custodian.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 76 | `challenges/codeparttwo-user/Local Account.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 77 | `challenges/codeparttwo-web/Online Runtime.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 75 | `challenges/codeparttwo-root/备份权限审查.md` | 二次复核完成 | 改为中文、准确的挑战名称；Summary/正文不再剧透备份工具或“系统管理员”身份。Category 为 Linux Privilege Escalation，补入 Sandbox Escape Tag；Quiz 为 Web/User/Root 三枚累计 Flag，并增加 `npbackup-cli` sudo 路径 Question 与 Hint。Root Flag 标题改为 root 用户的备份数据标记；Manifest/seed/答案一致。复用 #49268655018。
+| 76 | `challenges/codeparttwo-user/本地账户审查.md` | 二次复核完成 | 补齐 `level: easy`；删除“此题包含……不要求先完成另一道 Challenge”等内部验收语句；改为玩家任务表达。增加可由公开源码注册逻辑与数据库摘要交叉确认的 MD5 Question；Web/User Flag 累计正确，Hint 引导检查账户摘要和凭据复用。复用 #49268655018。
+| 77 | `challenges/codeparttwo-web/在线执行环境审查.md` | 二次复核完成 | Web Security / Sandbox Escape；补充 `http://<靶机IP>:8000/` 直接入口；Summary 与正文区分；增加可从公开源码 ZIP 依赖清单观察的 js2py 版本 Question，并为版本与 Web Flag 增加阶段 Hint。Web Flag 与 Manifest/seed 一致；复用 #49268655018。
 | 78 | `challenges/codify-root/备份任务.md` | 二次复核完成 | 静态 #49970162139；E2E #49970041702 |
 | 79 | `challenges/codify-web/在线代码实验.md` | 二次复核完成 | 静态 #49970162139；E2E #49970041702 |
 | 80 | `challenges/conversor/报告转换审查.md` | 二次复核完成 | 静态 #49971187272；E2E #49971043778 |
