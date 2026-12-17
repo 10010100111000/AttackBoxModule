@@ -18,8 +18,8 @@ CHALLENGES = (
     (ROOT / "challenges/conversor-root-access/维护权限审查.md", ("web", "user", "root")),
 )
 NAMES = ("web", "user", "root")
-FLAG_RE = re.compile(r"^TTP\\{[a-f0-9]{16}\\}$")
-VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$")
+FLAG_RE = re.compile(r"^TTP\{[a-f0-9]{16}\}$")
+VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
 
 
 def new_flag() -> str:
@@ -27,7 +27,7 @@ def new_flag() -> str:
 
 
 def flag_answer_spans(content: str, path: pathlib.Path) -> list[tuple[int, int, str]]:
-    blocks = list(re.finditer(r"(?ms)^~~~quiz[ \\t]*\\n(.*?)^~~~[ \\t]*$", content))
+    blocks = list(re.finditer(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$", content))
     if not blocks:
         raise SystemExit(f"{path.relative_to(ROOT)} contains no Quiz blocks")
     flags: list[tuple[int, int, str]] = []
@@ -35,7 +35,7 @@ def flag_answer_spans(content: str, path: pathlib.Path) -> list[tuple[int, int, 
         body = block.group(1)
         kinds = list(re.finditer(r"(?m)^kind: (question|flag)$", body))
         answers = list(re.finditer(r'(?m)^answer: "([^"]+)"$', body))
-        hints = list(re.finditer(r"(?m)^hint: \\|$", body))
+        hints = list(re.finditer(r"(?m)^hint: \|$", body))
         if len(kinds) != 1 or len(answers) != 1 or len(hints) != 1:
             raise SystemExit(
                 f"{path.relative_to(ROOT)} Quiz {index} must have exactly one kind, answer and Hint"
@@ -105,12 +105,12 @@ def main() -> None:
                 "note": "Intentionally created for this standalone reproduction; not represented as the original HTB credentials."
             },
         }
-        manifest_path.write_text(json.dumps(manifest, indent=2) + "\\n", encoding="utf-8")
+        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         action = "generated"
 
     for name in NAMES:
         seed = FLAGS / f"{name}.txt"
-        expected = flags[name] + "\\n"
+        expected = flags[name] + "\n"
         if args.check:
             if not seed.is_file() or seed.read_text(encoding="utf-8") != expected:
                 raise SystemExit(f"Conversor {name} Flag seed is out of sync")
