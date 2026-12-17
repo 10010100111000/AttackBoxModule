@@ -148,8 +148,8 @@ jobs:
           for mode in web root; do
             echo "=== Fresh Headless target for $mode Challenge ==="
             docker rm -f headless-target >/dev/null 2>&1 || true
-            docker run -d --name headless-target --network headless-e2e \\
-              --network-alias headless-target --memory 768m --cpus 2 --pids-limit 192 \\
+            docker run -d --name headless-target --network headless-e2e \
+              --network-alias headless-target --memory 768m --cpus 2 --pids-limit 192 \
               ttp-headless:e2e >/dev/null
             ready=0
             for attempt in $(seq 1 90); do
@@ -163,10 +163,10 @@ jobs:
               sleep 2
             done
             test "$ready" = 1
-            docker run --rm --network headless-e2e --network-alias headless-player \\
-              -e TARGET_URL=http://headless-target:5000 \\
-              -e CHALLENGE_MODE="$mode" \\
-              -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \\
+            docker run --rm --network headless-e2e --network-alias headless-player \
+              -e TARGET_URL=http://headless-target:5000 \
+              -e CHALLENGE_MODE="$mode" \
+              -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
               ttp-headless-attacker:e2e
             docker stats --no-stream headless-target --format "Headless $mode memory={{.MemUsage}} pids={{.PIDs}}"
             docker rm -f headless-target >/dev/null
@@ -174,7 +174,7 @@ jobs:
           echo "PASS: Web stops at User Flag and Root repeats the complete chain on a separate clean target"
 
       - name: Record target resource use
-        run: docker stats --no-stream headless-target --format "Headless memory={{.MemUsage}} pids={{.PIDs}}"
+        run: echo "Memory and PID footprint recorded separately for the Web and Root fresh targets above."
 
       - name: Clean up isolated test resources
         if: always()
