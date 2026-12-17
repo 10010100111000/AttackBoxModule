@@ -37,7 +37,7 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 比赛网站的服务器 Flag
+title: 比赛网站的访问标记
 kind: flag
 prompt: |
   请提交从比赛网站服务器取得的完整 Flag。
