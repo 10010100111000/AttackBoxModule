@@ -6,5 +6,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN pip install --no-cache-dir requests
 WORKDIR /tests
 COPY acceptance.py /tests/acceptance.py
+COPY full_chain.py /tests/full_chain.py
+COPY php_filter_chain_generator.py /tests/php_filter_chain_generator.py
+COPY passwords.txt /tests/passwords.txt
 RUN grep -q "direct_upload = requests.get" /tests/acceptance.py
-ENTRYPOINT ["python", "/tests/acceptance.py"]
+CMD ["python", "/tests/acceptance.py"]
