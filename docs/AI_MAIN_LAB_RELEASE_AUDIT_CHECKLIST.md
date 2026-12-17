@@ -20,12 +20,12 @@
 第二轮复核单独统计，不覆盖首轮状态。逐项追踪表：`docs/AI_MAIN_LAB_RELEASE_AUDIT_RECHECK_TRACKER.md`。
 
 - 首轮曾标记完成的母集：**180 项**（57 个 Lab 总项 + 123 份 Challenge 文件）。
-- 第二轮已完成：**55 项**（19 个 Lab 总项 + 36 份 Challenge 文件）。
+- 第二轮已完成：**60 项**（21 个 Lab 总项 + 39 份 Challenge 文件）。
 - 第二轮进行中：**2 项**（Editorial：1 个 Lab 总项 + 1 份 Challenge 文件）。
-- 尚未开始第二轮：**123 项**。
+- 尚未开始第二轮：**118 项**。
 - 另有 Caption 的 3 份 Challenge 原本属于首轮 `[~]`，不计入 180 项母集；本轮已开始修订，静态内容验收待补。
 
-因此，当前本轮累计触碰 58 项：47 项母集二次复核完成，Editorial 2 项仍待验收，另有 BountyHunter 两份、Cap 两份、Environment 两份 Challenge 已完成内容复核，Caption 3 份仍在处理中；首轮已完成母集中还有 131 项尚未二次复核。Cronos 静态内容契约 #49979536569 通过，运行时未修改，复用历史完整玩家链 #49269674624；CrossFit 静态内容契约 #49979939658 通过，运行时未修改，复用审查分支独立玩家/桌面验收 #49760603626；Cursed Stale Policy 静态内容契约 #49980564165 通过，运行时未修改，复用真实 Chromium E2E #48640053361；Delivery 静态内容契约 #49981336869 通过，运行时未修改，复用审查分支完整玩家/桌面/重启验收 #49726105566；Django Debug XSS 静态内容契约 #49982238810 通过，运行时未修改，复用审查分支完整玩家链及 patched negative control #49788965788。Editorial 发现原综合题缺少 Web Flag，已新增内部 API 可通过 SSRF 取得的独立 Web Flag，并更新 Manifest、镜像权限、API、玩家 E2E 和三枚累计 Quiz；当前玩家 E2E #49983468324 失败，原因尚待定位，不能关闭。不得把“已改文件”或“历史 E2E 通过”直接计为二次复核完成。
+因此，当前本轮累计触碰 77 项：60 项母集二次复核完成，Editorial 2 项仍待验收，另有 BountyHunter 两份、Cap 两份、Environment 两份、Era 六份 Challenge 已完成内容复核，Caption 3 份仍在处理中；首轮已完成母集中还有 118 项尚未二次复核。Cronos 静态内容契约 #49979536569 通过，运行时未修改，复用历史完整玩家链 #49269674624；CrossFit 静态内容契约 #49979939658 通过，运行时未修改，复用审查分支独立玩家/桌面验收 #49760603626；Cursed Stale Policy 静态内容契约 #49980564165 通过，运行时未修改，复用真实 Chromium E2E #48640053361；Delivery 静态内容契约 #49981336869 通过，运行时未修改，复用审查分支完整玩家/桌面/重启验收 #49726105566；Django Debug XSS 静态内容契约 #49982238810 通过，运行时未修改，复用审查分支完整玩家链及 patched negative control #49788965788。Editorial 发现原综合题缺少 Web Flag，已新增内部 API 可通过 SSRF 取得的独立 Web Flag，并更新 Manifest、镜像权限、API、玩家 E2E 和三枚累计 Quiz；当前玩家 E2E #49983468324 失败，原因尚待定位，不能关闭。不得把“已改文件”或“历史 E2E 通过”直接计为二次复核完成。
 
 ## 审查状态定义
 
@@ -389,7 +389,7 @@
 ### from-mikey-to-root
 - [x] `challenges/from-mikey-to-root/From Mikey to Root.md` — 完整 Root Challenge，Linux Privilege Escalation；不披露 HTTP URL/端口/hosts，从目标初始状态开始。五枚 Quiz Flag 累计 Web、User、Sandy、Backup、Root；将不准确的“system administrator”改为“root user”，移除组件型 GPG Tag，补充 Insecure Deserialization、Password Cracking、Credential Reuse 等实际考点。Hint 对应 Django FileBasedCache、GPG/历史快照和 root credential 线索；Full Acceptance #49787745128 的独立 Root 目标通过，五枚累计 Flag 全部匹配 Manifest。
 ### funnel
-- [ ] `challenges/funnel/Funnel.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/funnel/Funnel.md` — 正文改为新员工入职资料与账户安全的业务情境；删除重复靶机 IP/hosts 说明，以及提前暴露 PostgreSQL 回环监听和 SSH 隧道的内容。Summary 与正文区分；保留 Linux Fundamentals / Easy，Tag 收敛为规范 FTP、SSH、Credential Reuse。7 道 Question 与 Flag 均对应真实可观察路径，答案与 PDF、邮件、监听套接字、SSH -L、数据库及 Manifest 一致；Flag Hint 不再直接给出 `secrets` 数据库名。复用当前实现对应的完整玩家 E2E #49420946509，运行时与测试文件均未变化。
 ### gavel-complete
 - [x] `challenges/gavel-complete/Gavel-Complete.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### gavel-pdo
