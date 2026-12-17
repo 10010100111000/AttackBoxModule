@@ -15,8 +15,6 @@ Previse 的文件门户和日志服务涉及账户、文件归档与主机身份
 
 请从目标开始调查应用暴露的信息与主机账户之间的关系，验证恢复的凭据是否能够用于 SSH 身份验证。
 
-**访问入口：** `http://<靶机IP>/`
-
 ~~~quiz
 title: HTTP response status
 kind: question
