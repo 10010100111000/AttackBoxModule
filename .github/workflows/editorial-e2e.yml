@@ -13,6 +13,7 @@ on:
       - "labs/editorial/scripts/**"
       - "labs/editorial/site/**"
       - "labs/editorial/tests/**"
+      - "scripts/generate_editorial_release.py"
       - ".github/workflows/editorial-e2e.yml"
   pull_request:
     paths:
@@ -25,6 +26,7 @@ on:
       - "labs/editorial/scripts/**"
       - "labs/editorial/site/**"
       - "labs/editorial/tests/**"
+      - "scripts/generate_editorial_release.py"
       - ".github/workflows/editorial-e2e.yml"
   workflow_dispatch:
 
