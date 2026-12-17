@@ -2048,7 +2048,9 @@ LDAP 搜索通常使用三种范围：
 
 例如，以 `OU=IT,DC=mineral,DC=local` 为搜索基点时，One-Level 可以列出 IT OU 的直接子对象；Subtree 则还会搜索其下级 OU 中的对象。若把搜索基点改为域根，Subtree 的范围就可能覆盖整个域的目录分支。搜索范围是查询语义，不是安全边界：即使某个对象位于搜索范围内，服务器仍会根据请求者的安全上下文和目录访问规则决定对象是否可见、属性是否可读。
 
-LDAP 过滤器表达的是匹配条件。例如，`(&(objectCategory=person)(objectClass=user)(sAMAccountName=alice))` 表示查找同时满足这些条件的对象。但在 AD DS 中，过滤器并不能绕过属性访问控制：服务器通常要求调用者对候选对象的父对象具有 `List Contents` 权限，并要求调用者对参与过滤的属性具有相应的 `Read Property` 权限。若调用者无权读取某个属性，该属性在搜索过滤器求值和结果返回时通常都按“不存在”处理。因此，即使过滤器引用了某个属性，也不能借此读取其受保护的值，或可靠判断该属性是否设置了特定内容。`List Object` 可以在启用相应目录启发式配置后，为单个对象提供独立的可见性控制；默认情况下 AD DS 不执行这项检查。
+LDAP 过滤器表达的是匹配条件。例如，`(&(objectCategory=person)(objectClass=user)(sAMAccountName=alice))` 表示查找同时满足这些条件的对象。但在 AD DS 中，过滤器并不能绕过属性访问控制：服务器通常要求调用者对候选对象的父对象具有 `List Contents` 权限，并要求调用者对参与过滤的属性具有相应的 `Read Property` 权限。若调用者无权读取某个属性，该属性在搜索过滤器求值和结果返回时通常都按“不存在”处理。因此，即使过滤器引用了某个属性，也不能借此读取其受保护的值，或可靠判断该属性是否设置了特定内容。
+
+默认情况下，AD DS 只依据父对象上的 `List Contents` 权限决定其子对象是否可见。如果启用 `List Object` 模式，则在调用者没有父对象 `List Contents` 权限时，只有同时对目标对象及其父对象拥有 `List Object` 权限，目标对象才可见。该模式由 `dSHeuristics` 的相应字符控制，默认关闭。参见 [MS-ADTS：Checking Object Visibility](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/4a7705f7-c61e-4020-86a7-41a44fb233e5)。
 
 请求返回属性与过滤条件中的属性都受属性级访问检查约束，但二者仍是不同的请求用途。特殊属性还可能要求额外权限，例如读取 `nTSecurityDescriptor` 的 DACL 信息需要 `READ_CONTROL`，读取 SACL 则需要 `ACCESS_SYSTEM_SECURITY`。因此，知道对象 DN、把属性写进过滤器或把属性列入返回列表，都不会自动获得读取权限。详细规则见 [MS-ADTS：Access Checks](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/8271b44d-a755-4872-a762-1ac57152099d) 和 [MS-ADTS：Extended Access Checks](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/e6685d31-5d87-42d0-8a5f-e55d337f47cd)。
 
@@ -2630,6 +2632,8 @@ DC=mineral,DC=local 1     BUILTIN\Pre-Windows 2000...      ReadProp
 此外，你还需要使用 `ObjectType` 参数指定继承 ACE 的架构类 GUID；否则，命令可能根本无法找到源 ACE，因为它们很可能是基于对象类型继承的。在我的测试中，当我不指定对象类型时，搜索有时会成功，但在大多数情况下，操作会因无关错误而失败。
 
 ### 访问检查
+
+本节建立在第 2 卷第 4、5、7 章介绍的访问令牌、安全描述符和访问检查算法之上。AD DS 沿用 Windows 的 SID、DACL、ACE 与访问掩码模型，同时增加目录服务专用的访问权类别，以及由架构 GUID 标识的属性、属性集和子对象类范围。理解普通访问检查的输入和 ACE 匹配过程后，再看 AD 的对象类型树与扩展权利，就不会把目录服务权限误认为一套与 Windows 安全模型无关的独立机制。
 
 #### 补充原理：AD 对象权限的三个维度
 
