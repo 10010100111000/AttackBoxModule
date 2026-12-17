@@ -61,8 +61,8 @@ jobs:
           metadata = {
               "challenges/down/Down.md": ("Linux Privilege Escalation", ["SSRF", "Argument Injection", "Password Cracking", "SSH", "Sudo"]),
               "challenges/down-source-review/source-review.md": ("Web Security", ["SSRF"]),
-              "challenges/down-tcp-shell/tcp-shell.md": ("Web Security", ["Argument Injection"]),
-              "challenges/down-ssh-credential/ssh-credential.md": ("Linux Fundamentals", ["Password Cracking", "SSH"]),
+              "challenges/down-tcp-shell/tcp-shell.md": ("Web Security", ["SSRF", "Argument Injection"]),
+              "challenges/down-ssh-credential/ssh-credential.md": ("Linux Fundamentals", ["SSRF", "Argument Injection", "Password Cracking", "SSH"]),
               "challenges/down-vault-recovery/vault-recovery.md": ("Linux Privilege Escalation", ["SSRF", "Argument Injection", "Password Cracking", "SSH", "Sudo"]),
           }
           for path, names in checks.items():
