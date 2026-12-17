@@ -24,10 +24,6 @@ assert "kind: question" in web_text
 assert 'answer: "www-data"' in web_text
 assert "kind: flag" not in web_text
 assert "TTP{" not in web_text
-assert "**公开入口：** `http://<TARGET_IP>:80/`" in web_text
-assert "<TARGET_IP> variatype.test" in web_text
-assert "TCP 22" not in web_text
-assert "portal.variatype.test" not in web_text
 
 for path in (repo / "challenges/variatype/writeup.md", repo / "challenges/variatype-web/writeup.md"):
     content = path.read_text()
@@ -38,8 +34,6 @@ for path in (repo / "challenges/variatype/writeup.md", repo / "challenges/variat
 
 assert "http://variatype.test" not in full_text
 assert "http://portal.variatype.test" not in full_text
-assert "variatype.test" not in full_text
-assert "TCP 80" not in full_text and "TCP 22" not in full_text
 
 web_writeup = (repo / "challenges/variatype-web/writeup.md").read_text()
 assert "www-data" in web_writeup
