@@ -135,39 +135,43 @@ jobs:
           docker build --pull --progress=plain -t ttp-headless:e2e -f labs/htb-headless/Dockerfile labs/htb-headless
           docker image inspect ttp-headless:e2e --format 'TARGET_IMAGE_SIZE_BYTES={{.Size}}'
 
-      - name: Start one isolated target without runtime Flag variables
-        run: |
-          set -euo pipefail
-          docker network create --internal headless-e2e
-          docker run -d --name headless-target --network headless-e2e \
-            --network-alias headless-target --memory 768m --cpus 2 --pids-limit 192 \
-            ttp-headless:e2e >/dev/null
-          ready=0
-          for attempt in $(seq 1 90); do
-            state=$(docker inspect -f '{{.State.Status}}' headless-target)
-            health=$(docker inspect -f '{{.State.Health.Status}}' headless-target)
-            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
-              docker logs headless-target
-              exit 1
-            fi
-            if [ "$health" = healthy ]; then ready=1; break; fi
-            sleep 2
-          done
-          test "$ready" = 1
-
       - name: Build temporary independent player
         run: docker build --pull --progress=plain -t ttp-headless-attacker:e2e -f labs/htb-headless/tests/Dockerfile.attacker labs/htb-headless/tests
 
-      - name: Run real browser XSS, dashboard command injection and sudo path hijack
+      - name: Run Web and Root Challenges against separate fresh targets
         env:
           EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
           EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
         run: |
           set -euo pipefail
-          docker run --rm --network headless-e2e --network-alias headless-player \
-            -e TARGET_URL=http://headless-target:5000 \
-            -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
-            ttp-headless-attacker:e2e
+          docker network create --internal headless-e2e
+          for mode in web root; do
+            echo "=== Fresh Headless target for $mode Challenge ==="
+            docker rm -f headless-target >/dev/null 2>&1 || true
+            docker run -d --name headless-target --network headless-e2e \\
+              --network-alias headless-target --memory 768m --cpus 2 --pids-limit 192 \\
+              ttp-headless:e2e >/dev/null
+            ready=0
+            for attempt in $(seq 1 90); do
+              state=$(docker inspect -f '{{.State.Status}}' headless-target)
+              health=$(docker inspect -f '{{.State.Health.Status}}' headless-target)
+              if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+                docker logs headless-target
+                exit 1
+              fi
+              if [ "$health" = healthy ]; then ready=1; break; fi
+              sleep 2
+            done
+            test "$ready" = 1
+            docker run --rm --network headless-e2e --network-alias headless-player \\
+              -e TARGET_URL=http://headless-target:5000 \\
+              -e CHALLENGE_MODE="$mode" \\
+              -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \\
+              ttp-headless-attacker:e2e
+            docker stats --no-stream headless-target --format "Headless $mode memory={{.MemUsage}} pids={{.PIDs}}"
+            docker rm -f headless-target >/dev/null
+          done
+          echo "PASS: Web stops at User Flag and Root repeats the complete chain on a separate clean target"
 
       - name: Record target resource use
         run: docker stats --no-stream headless-target --format "Headless memory={{.MemUsage}} pids={{.PIDs}}"
