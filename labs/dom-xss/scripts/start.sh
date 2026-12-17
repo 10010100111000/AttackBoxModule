@@ -14,8 +14,12 @@ mkdir -p /var/lib/dom-xss /run/dom-xss/queue /run/dom-xss/shared /run/dom-xss/pr
 chown domapp:domapp /var/lib/dom-xss
 chown domapp:dombot /run/dom-xss/queue /run/dom-xss/shared
 chmod 2770 /run/dom-xss/queue /run/dom-xss/shared
-chown -R dombot:dombot /run/dom-xss/profiles
-chmod 0700 /run/dom-xss/profiles
+# Root-owned but bot-group-writable: the entrypoint and healthcheck run
+# as root, which may have no CAP_DAC_OVERRIDE under --cap-drop ALL, so
+# root must reach bot.ready through ordinary owner permissions while
+# domapp stays locked out.
+chown root:dombot /run/dom-xss/profiles
+chmod 2770 /run/dom-xss/profiles
 
 web_pid=''
 bot_pid=''

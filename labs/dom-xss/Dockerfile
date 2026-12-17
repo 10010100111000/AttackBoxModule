@@ -13,8 +13,8 @@ COPY bot/ /opt/dom-xss/bot/
 COPY scripts/ /opt/dom-xss/scripts/
 COPY flags/user.txt /opt/dom-xss/private/flag.txt
 RUN chmod 0755 /opt/dom-xss/scripts/start.sh \
- && chown domapp:domapp /opt/dom-xss/private/flag.txt \
- && chmod 0600 /opt/dom-xss/private/flag.txt \
+ && chown root:domapp /opt/dom-xss/private/flag.txt \
+ && chmod 0640 /opt/dom-xss/private/flag.txt \
  && chown -R domapp:domapp /var/lib/dom-xss \
  && python3 -m py_compile /srv/dom-xss/server.py /opt/dom-xss/bot/review.py
 ENV PYTHONPATH=/opt/dom-xss/deps \
