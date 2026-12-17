@@ -10,10 +10,10 @@
 
 | 二次复核状态 | 数量 | 说明 |
 |---|---:|---|
-| 二次复核完成 | 84 | 27 个 Lab 总项 + 57 份 Challenge 文件 |
-| 复核中 / 待验收 | 8 | Editorial：1 个 Lab 总项 + 1 份 Challenge 文件；HackNet：1 个 Lab 总项；Headless：1 个 Lab 总项 + 2 份 Challenge；Health：3 份 Challenge |
-| 待二次复核 | 88 | 尚未开始第二轮检查 |
-| **历史首轮已完成母集** | **180** | 84 + 8 + 88 |
+| 二次复核完成 | 91 | 28 个 Lab 总项 + 63 份 Challenge 文件 |
+| 复核中 / 待验收 | 12 | Editorial：1 个 Lab 总项 + 1 份 Challenge 文件；HackNet：1 个 Lab 总项；Headless：1 个 Lab 总项 + 2 份 Challenge；Health：3 份 Challenge；Usage：1 个 Lab 总项 + 3 份 Challenge |
+| 待二次复核 | 77 | 尚未开始第二轮检查 |
+| **历史首轮已完成母集** | **180** | 91 + 12 + 77 |
 
 另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 84 项、复核中 8 项、待复核 88 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
 
@@ -96,9 +96,9 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 49 | `soccer` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 50 | `soulmate` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 51 | `strutted` | 二次复核完成 | 三份 Challenge 的正文、Quiz、Hint、Tag、入口及 Web/User/Root 累计 Flag 与 1.0.0 Manifest 一致。只有 Web 题给出 IP:80；User/Root 不给 HTTP URL/Host。公开路径：Apache Struts 6.3.0.1/CVE-2024-53677 上传路径穿越→Tomcat 执行→读取 tomcat-users.xml 中保留的样例凭据→SSH james→sudo tcpdump post-rotation helper→root。Upload.java、Nginx default_server、Tomcat 配置、sudoers 和 Flag 落点支持该链；本地使用 tcpdump -z helper 的 root 路径与原题 tcpdump 后处理思路一致。复用完整玩家链 Run #49260173132（Web Flag、SSH james/User Flag、真实 tcpdump Root Flag 均通过）及当前三阶段独立验收 Run #49758950947（三个全新目标分别验证 Web、Web+User、Web+User+Root）。后续 Dockerfile 仅更新 Ubuntu/Nginx 包快照，未改上传、凭据、权限、Flag 或利用路径；本轮仅题面文案修订，不重跑 E2E。
-| 52 | `usage` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 52 | `usage` | 复核中 / 待验收 | 四份 Usage Challenge 已按真实实现重新核对；Database/User/Root 三枚 Manifest Flag 已按累计关系补齐到 Integrated（DB+User+Root）、Admin Avatar Upload（DB+User）、7za Listfile（DB+User+Root），Blind Recovery（DB）。非 Web 的 Integrated 与 7za 题已移除 HTTP URL/端口/Host 和“从全新靶机/不依赖其他 Challenge”平台说明；Web 两题保留真实 IP:80 与 `usage.trytopwn.test` hosts 映射，admin 子域需发现后配置。更新 `generate_usage_release.py` 与 E2E 静态答案契约。公开路径对照 Ilias1988（2026-11-28）：Boolean/Time-based SQLi→bcrypt→Laravel-admin 1.8.19 avatar upload→dash→SSH/Monit 凭据复用→xander→sudo 7za 16.02 `@listfile`。现有 E2E #49718456508 在 Docker build 阶段因 Composer 安全公告阻断 Laravel 10.18.0；后续 Composer advisory allowlist 修正后镜像构建工作流 #49718786904 通过，但独立玩家 E2E #49718786993 被取消，当前仍缺完整四阶段绿灯，暂不标完成。
 | 53 | `validation` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 54 | `variatype` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 54 | `variatype` | 二次复核完成 | 综合题正文已移除 HTTP URL、端口与 Host 映射；仅 Web Security 的 `字体交付.md` 提供 IP:80 和初始 `variatype.test` 映射，不泄露后续 `portal` Host，也不暴露无关 SSH 端口。Integrated Quiz 累计 User+Root，与 0.1.0 Manifest 一致；Web Challenge 是观察 PHP-FPM 执行身份的知识题，不虚构 Web Flag。公开实现路径为暴露的 portal Git→认证文件读取→FontTools 上传→www-data→Steve cron/FontForge→sudo setuptools PackageIndex→root SSH。复用完整玩家链 Run #48507682950（User-to-Root、正常字体业务和 Flag 均通过）；后续 Run #49719557578 仅因旧静态检查器仍期待“系统管理员”标题失败，未执行到玩家链；已更新静态契约并拆分 `variatype-content.yml`，纯题面/检查器变更未碰 Flag/运行时，不重跑 E2E。
 | 55 | `wondercms-xss` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 56 | `yummy` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 57 | `zipping` | 待二次复核 | 尚未开始本轮二次复核。 |
@@ -210,15 +210,15 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 163 | `challenges/strutted-user/SSH Foothold.md` | 二次复核完成 | Linux Fundamentals；Quiz 累计 Tomcat Web Flag+james User Flag；不提供 HTTP URL/Host。Hint 指向公开上传服务和 Tomcat 凭据配置。复用 Strutted Run #49758950947 User 模式：独立新目标经 Web 上传取得 Web Flag，再 SSH james 取得 User Flag。
 | 164 | `challenges/strutted-linux/Strutted Linux.md` | 二次复核完成 | Linux Privilege Escalation；Quiz 累计 Web+User+Root 三枚 Flag；不提供 HTTP URL/Host，正文已移除平台验收式“独立完成前序阶段”措辞。Hint 对应 Tomcat 配置凭据、james sudo tcpdump 和 post-rotation helper。复用 Run #49758950947 Root 模式：独立新目标验证完整三阶段玩家链。
 | 165 | `challenges/strutted-web/Strutted Web.md` | 二次复核完成 | Web Security/File Upload/Path Traversal；给出真实 `http://<靶机IP>:80/`，Nginx default_server 接受 IP Host。单枚 Tomcat Web Flag 与 Manifest 一致；Hint 指向公开项目包、Struts 版本和上传参数。复用 Strutted Run #49758950947 Web 模式：独立新目标通过真实 Struts 上传路径取得精确 Web Flag。
-| 166 | `challenges/titanic-booking/PassengerManifest.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 167 | `challenges/titanic-engineering/PrivateLedger.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 168 | `challenges/underpass/Underpass.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 169 | `challenges/underpass-snmp/snmp.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 170 | `challenges/usage/Usage.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 171 | `challenges/usage-7za-listfile/7za-listfile.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 172 | `challenges/usage-admin-avatar-upload/admin-avatar-upload.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 173 | `challenges/variatype/VariaType.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 174 | `challenges/variatype-web/字体交付.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 166 | `challenges/titanic-booking/PassengerManifest.md` | 二次复核完成 | Web Security；唯一 Web 入口为 `http://<靶机 IP>:80/`，Apache 默认站点可直接 IP 访问，无需提前配置 hosts。单枚 Archive Flag 与 Titanic 0.2.0 Manifest 一致；Hint 指向正常预订下载流程与后续公开部署资料，不预先给出 dev Host。对照 HTB 官方 Titanic Synopsis（2025-02-15）、01xJB（2025）及 zer0f8th（2025-02-16）；Archive 是明确标注的 TTP 教学扩展。复用 Titanic Full Player Run #49716365691：booking stage 在全新目标取得精确 Archive Flag。
+| 167 | `challenges/titanic-engineering/PrivateLedger.md` | 二次复核完成 | Web Security；两枚 Flag 按 Archive+Gitea 累计，与 0.2.0 Manifest 一致。初始 IP:80 入口正确；dev Gitea Host 由公开业务发现后再配置，不在正文预先泄露。Hint 指向 SQLite 数据库、PBKDF2 凭据恢复和私有仓库身份验证，未给具体口令。公开路径与 HTB 官方 Titanic Synopsis、01xJB（2025）一致；Gitea Flag 为明确标注的 TTP 教学扩展。复用 Run #49716365691 engineering stage：全新目标取得 Archive 与 Gitea 两枚精确 Flag。额外的 `DeveloperAccount.md` 与 `LastDeparture.md`（不属于本 180 项母集）也已抽查，分别累计 Archive+Gitea+User、Archive+Gitea+User+Root。
+| 168 | `challenges/underpass/Underpass.md` | 二次复核完成 | 综合题分类为 Linux Privilege Escalation，补齐 SNMP/Password Cracking/Credential Reuse/SSH/Sudo 标签；正文已将“管理员权限”改为 root，并移除“同一台主机/不需启动第二靶机”平台说明。User+Root 两枚 Flag 与 Manifest 一致；没有泄露 HTTP/SSH 入口。公开路径与 HTB 官方 UnderPass Synopsis（2024-12-21）、Iven（2025-04-20）及 k41r0s3（2026-03-26）一致：UDP/161 SNMP public→daloRADIUS 默认操作员凭据→svcMosh MD5 恢复→SSH→sudo mosh-server→Root。复用完整连续玩家链 Run #49273976756。
+| 169 | `challenges/underpass-snmp/snmp.md` | 二次复核完成 | 补齐 Linux Fundamentals 分类与 SNMP/Password Cracking/Credential Reuse/SSH 标签；移除“复用综合题 User Flag/不额外创建靶机实例”平台说明。仅含真实 User Flag，不虚构 Web Flag；不提供 HTTP/SSH 端口入口。Hint 对应 SNMP 系统信息、daloRADIUS 账户记录与密码恢复。复用 Run #49273976756 的连续玩家链，Manifest 与 `/home/svcMosh/user.txt` 对应。额外的 `underpass-mosh/mosh.md`（不属于本 180 项母集）也已检查，User+Root 累计答案正确，补齐 Linux Privilege Escalation/Sudo/SSH 元数据，并将摘要中的“管理员权限”改为 root。
+| 170 | `challenges/usage/Usage.md` | 复核中 / 待验收 | 已补齐 Database+User+Root 三枚累计 Flag；移除非 Web 综合题中的 HTTP URL、端口、Host 映射与平台验收文案。正文任务改为账户恢复、管理功能与主机维护的自然业务叙事；标签补齐 SQLi/Password Cracking/File Upload/Credential Reuse/SSH/Sudo。Manifest 未变。等待 Usage 四阶段独立 E2E 在 Composer advisory 修复后的当前构建上通过。
+| 171 | `challenges/usage-7za-listfile/7za-listfile.md` | 复核中 / 待验收 | 已补齐 Database+User+Root 累计 Flag；移除非 Web Root 题中的 HTTP URL/端口/Host 与“从全新靶机/不依赖其他 Challenge”说明。正文聚焦维护账户、备份流程与归档工具权限边界，Tag 覆盖 SQLi/Password Cracking/File Upload/Credential Reuse/SSH/Sudo。E2E 当前仍待 Composer advisory 修复后的四阶段独立验收。
+| 172 | `challenges/usage-admin-avatar-upload/admin-avatar-upload.md` | 复核中 / 待验收 | 已补齐 Database+User 累计 Flag；保留 Web Challenge 的真实 IP:80 入口和 `usage.trytopwn.test` 初始 hosts 映射，隐藏 admin 子域仍要求学员发现；删除“从靶机初始状态/无需先完成其他 Challenge”平台说明。Tag 覆盖 SQLi/Password Cracking/File Upload。E2E 当前仍待 Composer advisory 修复后的四阶段独立验收。
+| 173 | `challenges/variatype/VariaType.md` | 二次复核完成 | Linux Privilege Escalation 综合题；移除 HTTP URL、端口与 Host 映射，不泄露公开站点入口；两枚 User+Root Flag 与 0.1.0 Manifest 一致。Hint 指向字体处理操作员与高权限维护功能，不直接给出 payload。复用 Run #48507682950 完整玩家链，当前没有 Flag 或运行时变化。
+| 174 | `challenges/variatype-web/字体交付.md` | 二次复核完成 | Web Security 知识 Challenge；保留 IP:80 入口与必要的 `variatype.test` 初始映射，不提前披露 `portal` Host，删除无关 SSH:22 信息。Quiz 只验证 PHP-FPM 实际执行身份 `www-data`，不虚构 Flag。复用 Run #48507682950 的完整 Web→User→Root 玩家链及正常门户流程。
 | 175 | `challenges/wondercms-review/Sea-Glass.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 176 | `challenges/yummy/Yummy.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 177 | `challenges/yummy-web/Yummy Web.md` | 待二次复核 | 尚未开始本轮二次复核。 |
