@@ -1,8 +1,6 @@
 ---
 category: Linux Fundamentals
 tags:
-  - Roundcube
-  - Credential Recovery
   - SSH
 summary: 邮箱账户与 Linux 主机账户使用不同的凭据。检查员工邮件是否包含独立的系统登录信息。
 level: easy
@@ -11,13 +9,7 @@ lab: outbound
 
 # Outbound SSH
 
-Outbound 的 Webmail 与 Linux 主机使用不同的认证流程。请从公开 Webmail 入口独立开始，重新完成必要的应用利用和邮箱调查，再检查员工邮件中是否包含可用于主机登录的凭据。
-
-**Web 入口：** http://mail.outbound.test/
-
-**SSH 服务：** `mail.outbound.test:22`
-
-请将靶机 IP 映射到 `mail.outbound.test`。本题不依赖其他 Challenge 的完成记录或预先取得的 SSH 会话。
+Outbound 的邮件服务与 Linux 主机使用不同的认证流程。调查员工邮箱中保存的账户信息，确认其中是否包含独立的主机登录凭据，并取得普通 Linux 用户的访问权限。
 
 ~~~quiz
 title: 获取邮件服务的内部审计 Flag
