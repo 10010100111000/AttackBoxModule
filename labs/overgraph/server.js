@@ -17,7 +17,7 @@ const ADMIN_SESSION_SECRET = fs.readFileSync(process.env.OVERGRAPH_ADMIN_SESSION
 const UPLOAD_DIR = process.env.OVERGRAPH_UPLOAD_DIR || '/var/lib/overgraph/uploads';
 const OUTPUT_DIR = process.env.OVERGRAPH_OUTPUT_DIR || '/var/lib/overgraph/processed';
 const PUBLIC_ROOT = '/opt/overgraph/public';
-const API_ORIGINS = new Set(['http://graph.trytopwn.test', 'http://internal.graph.trytopwn.test']);
+const API_ORIGINS = new Set(['http://graph.ttp', 'http://internal.graph.ttp']);
 
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 fs.mkdirSync(OUTPUT_DIR, { recursive: true });
@@ -101,7 +101,7 @@ function cookieOptions(maxAge) {
     httpOnly: true,
     secure: false,
     sameSite: 'lax',
-    domain: '.graph.trytopwn.test',
+    domain: '.graph.ttp',
     path: '/',
     maxAge
   };
@@ -365,8 +365,8 @@ app.post('/api/register', async (req, res) => {
 });
 
 app.post('/api/logout', (_req, res) => {
-  res.clearCookie('auth', { domain: '.graph.trytopwn.test', path: '/' });
-  res.clearCookie('admin_session', { domain: '.graph.trytopwn.test', path: '/' });
+  res.clearCookie('auth', { domain: '.graph.ttp', path: '/' });
+  res.clearCookie('admin_session', { domain: '.graph.ttp', path: '/' });
   res.json({ ok: true });
 });
 
@@ -383,7 +383,7 @@ app.post('/api/admin/session', async (req, res) => {
 });
 
 app.post('/api/admin/logout', (_req, res) => {
-  res.clearCookie('admin_session', { domain: '.graph.trytopwn.test', path: '/' });
+  res.clearCookie('admin_session', { domain: '.graph.ttp', path: '/' });
   res.json({ ok: true });
 });
 
@@ -578,13 +578,13 @@ app.use('/graph-assets', express.static(path.join(PUBLIC_ROOT, 'graph', 'assets'
 
 app.get('*', (req, res) => {
   const host = String(req.headers.host || '').split(':')[0].toLowerCase();
-  if (host === 'graph.trytopwn.test') {
+  if (host === 'graph.ttp') {
     return res.sendFile(path.join(PUBLIC_ROOT, 'graph', 'index.html'));
   }
-  if (host === 'internal-api.graph.trytopwn.test') {
+  if (host === 'internal-api.graph.ttp') {
     return res.sendFile(path.join(PUBLIC_ROOT, 'api', 'playground.html'));
   }
-  if (host === 'internal.graph.trytopwn.test') {
+  if (host === 'internal.graph.ttp') {
     return res.sendFile(path.join(PUBLIC_ROOT, 'spa', 'index.html'));
   }
   res.status(404).type('text/plain').send('Unknown virtual host');
