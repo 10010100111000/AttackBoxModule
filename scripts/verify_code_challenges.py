@@ -17,8 +17,8 @@ STAGE_TARGETS = {
 }
 INTERNAL_PATHS = ("/home/app-production/user.txt", "/root/root.txt")
 FLAGS = json.loads((ROOT / "labs/code/flags/releases/0.1.0.json").read_text())["flags"]
-BLOCK = re.compile(r"(?ms)^~~~quiz[ \\t]*\\n(.*?)^~~~[ \\t]*$")
-FIELD = re.compile(r"(?m)^([a-z_]+):[ \\t]*(.*)$")
+BLOCK = re.compile(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$")
+FIELD = re.compile(r"(?m)^([a-z_]+):[ \t]*(.*)$")
 
 def main() -> None:
     for relative, (category, targets) in PAGES.items():
@@ -29,10 +29,10 @@ def main() -> None:
         assert len(parts) == 3 and parts[0] == "", (relative, "YAML frontmatter required")
         meta, body = parts[1], parts[2]
         for key in ("summary", "level", "lab", "category", "tags"):
-            assert re.search(r"(?m)^" + key + r":\\s*\\S+", meta), (relative, key)
-        assert re.search(r"(?m)^lab:\\s*code\\s*$", meta), relative
-        assert re.search(r"(?m)^category:\\s*" + re.escape(category) + r"\\s*$", meta), relative
-        assert re.search(r"(?m)^level:\\s*(easy|medium|hard)\\s*$", meta), relative
+            assert re.search(r"(?m)^" + key + r":\s*\S+", meta), (relative, key)
+        assert re.search(r"(?m)^lab:\s*code\s*$", meta), relative
+        assert re.search(r"(?m)^category:\s*" + re.escape(category) + r"\s*$", meta), relative
+        assert re.search(r"(?m)^level:\s*(easy|medium|hard)\s*$", meta), relative
         assert not any(p in body for p in INTERNAL_PATHS), (relative, "internal Flag path leaked")
         blocks = BLOCK.findall(body)
         assert len(blocks) == len(targets), (relative, len(blocks), len(targets))
