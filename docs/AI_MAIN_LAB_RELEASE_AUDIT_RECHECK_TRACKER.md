@@ -10,7 +10,7 @@
 | 二次复核状态 | 数量 | 说明 |
 |---|---:|---|
 | 二次复核完成 | 162 | 50 个 Lab 总项 + 112 份 Challenge 文件 |
-| 复核中 / 待验收 | 18 | 原有 Editorial、HackNet、Headless、Health、OverGraph、Photobomb 待验收项继续保留；Forge 三份 Challenge 因正式 Flag 仍为占位值、release workflow 与现有题目结构不一致，重新打开验收 |
+| 复核中 / 待验收 | 18 | 原有 Editorial、HackNet、Headless、Health、OverGraph、Photobomb 待验收项继续保留；Forge 三份 Challenge 已修复正式发布流程，仍待当前分支正式 Flag 生成与真实玩家验收 |
 | 待二次复核 | 0 | 本轮原剩余 18 项均已逐项检查；缺少当前验收证据的项目转入“复核中 / 待验收” |
 | **历史首轮已完成母集** | **180** | 95 + 8 + 77 |
 
@@ -144,9 +144,9 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 98 | `challenges/facts-cms/内容站点管理审查.md` | 二次复核完成 | Web Security / Mass Assignment；直接提供 IP:80；Summary/正文明确账户资料管理目标，移除冗余端口说明；Flag Hint 引导检查普通账户可修改的属性范围。单枚 CMS Admin Flag 与 Manifest 一致。复用 #49277161033。
 | 99 | `challenges/facts-linux/系统维护权限审查.md` | 二次复核完成 | Linux Privilege Escalation；删除全新实例/独立起步等内部验收说明和 HTTP URL；移除泛化 `other` 权限 Question，保留 sudo Facter 路径与 custom facts 目标问题；Root Flag 标题改为 root 用户，Hint 指向扩展加载权限边界。CMS Admin/User/Root 三枚累计正确。复用 #49277161033。
 | 100 | `challenges/facts-web/账户与主机访问审查.md` | 二次复核完成 | Linux Fundamentals；删除 HTTP URL，避免非 Web 题披露入口；Summary/正文不提前罗列对象存储服务，保留站点账户与主机普通用户访问的学习目标；增加 role/S3/internal/trivia 四个目标相关 Question 的 Hint。CMS Admin/User 累计正确。复用 #49277161033。
-| 101 | `challenges/forge/Forge.md` | 复核中 / 待验收 | 撤回此前错误的完成结论：当前仓库 `flags/ssrf.txt`、`ftp.txt`、`user.txt`、`root.txt` 仍是 e/f/a/b 重复字符占位值；正式 `0.1.0` Manifest 不存在。#50055424579 使用 E2E 临时生成的 CI-only Flag，只能证明利用链与临时值匹配，不能证明正式发布。另 `forge-release.yml` 仍引用已不存在的 FTP/Remote Manage 两份旧 Challenge，和当前三份 Challenge 的 generator 映射不一致。必须先修正 release workflow，再生成正式 Manifest、更新四枚镜像种子和三份题面，并完成正式 release 验收。 |
-| 102 | `challenges/forge-internal-portal/Internal Portal.md` | 复核中 / 待验收 | 撤回此前错误的完成结论：题面当前仍使用 `TTP{eeeeeeeeeeeeeeee}` 占位值；正式 `0.1.0` Manifest 不存在。CI E2E 使用临时生成的随机 Flag，未将正式发布值写回分支。需随 Forge 正式 release 一并生成、同步和验收。 |
-| 103 | `challenges/forge-ssh-foothold/SSH Foothold.md` | 复核中 / 待验收 | 撤回此前错误的完成结论：题面当前仍使用 `TTP{eeee...}` / `TTP{ffff...}` / `TTP{aaaa...}` 占位值；正式 `0.1.0` Manifest 不存在。CI E2E 的临时随机 Flag 不等于正式镜像 Flag。需随 Forge 正式 release 一并生成、同步和验收。 |
+| 101 | `challenges/forge/Forge.md` | 复核中 / 待验收 | 撤回此前错误的完成结论：原四枚 Flag 是重复字符占位值，正式 `0.1.0` Manifest 不存在。CI E2E #50055424579 使用临时 `0.0.0-ci.*` Flag，只能证明利用链，不是正式发布证据。已修复 `forge-release.yml`：删除旧 FTP/Remote Manage Challenge 路径，按当前三份 Challenge 检查累计答案；增加正式 Manifest/四个 seed/题面映射校验、拒绝重复字符占位 Flag，并在正式提交前分别用正式 Flag 对 Web/User/Root 三个全新目标执行真实玩家链。正式 Manifest 尚未生成，待在 Actions 手动运行当前分支 `Forge formal Flag generation and player acceptance` 工作流。 |
+| 102 | `challenges/forge-internal-portal/Internal Portal.md` | 复核中 / 待验收 | 题面原 `TTP{eeee...}` 是占位值；已确认生成器会按正式版本生成独立随机 Flag 并同步 Web Challenge。新 release workflow 只接受当前三份 Challenge 映射，不再引用已删除题目；正式 Manifest/seed/题面一致性和真实 Web-only 新目标验收尚待手动运行正式工作流。 |
+| 103 | `challenges/forge-ssh-foothold/SSH Foothold.md` | 复核中 / 待验收 | 题面原 e/f/a 重复字符值是占位值；已确认生成器现按 Web+FTP+User 累计顺序同步答案。新 release workflow 将使用正式 Flag 在独立 User 新目标重走 SSRF→FTP/FTPS→SSH，并与 Manifest/镜像 seed 比对；正式 Manifest 尚未生成，待手动运行当前分支正式工作流。 |
 | 104 | `challenges/forgot-root/主机维护权限审查.md` | 二次复核完成 | 中文化显示名称；保留 Root 综合题从初始目标完整覆盖 Web/User/Root 的累计关系；不披露 HTTP URL、攻击阶段数量或利用步骤；Root Flag 标题改为 root 用户。Quiz 的 Host/GET/cache/Web Flag/SSH/User/TensorFlow/CVE/Root 顺序与实际路径一致，Hint 有针对性。复用 #49777265654。
 | 105 | `challenges/forgot-web/工单审阅安全检查.md` | 二次复核完成 | Web Security / HTTP Host Header / Web Cache Deception；Summary 不再直接披露管理员机器人和缓存利用路径；保留真实 IP:80 入口，移除 Varnish/Flask 技术栈提示。Quiz/Hint 的 Host、GET、`/static`、缓存欺骗和内部工单 Flag 顺序正确。复用 #49777265654。
 | 106 | `challenges/from-mikey-to-root/From Mikey to Root.md` | 二次复核完成 | 五枚 Quiz Flag 按 Web→Mikey User→Sandy→Backup→Root 累计，与 0.2.0 Manifest 和真实落点一致；SSTI、Insecure Deserialization、Password Cracking、Credential Reuse、SSH 标签与路径匹配；非 Web 综合题不泄露 HTTP 入口。复用独立完整玩家 E2E #49787620200，运行时未变。 |
