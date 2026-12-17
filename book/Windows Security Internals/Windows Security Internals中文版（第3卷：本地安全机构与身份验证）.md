@@ -3509,7 +3509,7 @@ BUILTIN\Pre-Windows 2000 Compatible Access Enabled
 
 然后，我们使用 `Add-AuthZSid` 命令将组 SID 添加到上下文中 ❽，并确保包含 *World* 和 *Authenticated Users* 这两个适用的众所周知 SID。最后创建资源管理器并构造用户 *alice* 的上下文 ❾❿，查看示例收集到的组 SID。
 
-AuthZ API 也提供从 SID 初始化上下文的机制，并可读取 AD 中的 `tokenGroupsGlobalAndUniversal` 等信息来计算组成员关系；不过，这类查询本身受目录读取权限约束，可能因缺少对相关属性的读取权限而失败。参见 [AuthzInitializeContextFromSid](https://learn.microsoft.com/en-us/windows/win32/api/authz/nf-authz-authzinitializecontextfromsid)。本例选择手动构造上下文，是为了展示组 SID 如何参与访问检查，而不是声称它比 Windows 自身的组计算更完整。
+AuthZ API 也提供从 SID 初始化上下文的机制。`AuthzInitializeContextFromSid` 会尝试通过 S4U 登录取得组信息；在不支持该路径时，它会查询 AD 中的 `tokenGroupsGlobalAndUniversal` 属性。该属性包含适用的全局组和通用组 SID，但不等同于某次登录生成的完整访问令牌；调用者还必须拥有读取该属性的权限，否则初始化可能因 `ACCESS_DENIED` 失败。Microsoft 建议在条件允许时优先使用基于现有登录令牌的 `AuthzInitializeContextFromToken`，因为它创建的上下文更完整、准确。参见 [AuthzInitializeContextFromSid](https://learn.microsoft.com/en-us/windows/win32/api/authz/nf-authz-authzinitializecontextfromsid)。本例选择手动构造上下文，是为了展示组 SID 如何参与访问检查，而不是声称它比 Windows 自身的组计算更完整。
 
 远程访问检查协议
 
@@ -3534,7 +3534,9 @@ BUILTIN\Access Control Assistance... Mandatory, EnabledByDefault, Enabled
 --snip--
 ```
 
-这些命令可以完全替代 代码清单 11-45。要使用远程访问检查协议，我们通过 `New-AuthZResourceManager` 命令的 `Server` 参数指定域控制器的 DNS 名称。然后，我们使用用户的 SID 创建 AuthZ 上下文。我们无需指定任何标志，因为服务将根据运行远程访问检查协议的服务器（此处为域控制器）来确定组列表。我们可以验证分配的用户和组，以确认其值基于域控制器的本地组分配。
+这是一种替代本地构造组列表的方法，但它并不意味着可以无条件使用。要使用远程访问检查协议，需要通过 `New-AuthZResourceManager` 命令的 `Server` 参数指定域控制器的 DNS 名称，并且调用者必须具有使用该远程服务的权限。然后，使用用户 SID 创建 AuthZ 上下文；服务根据域控制器上的身份和组信息构造上下文。我们可以检查返回的用户和组，以确认服务提供的授权上下文。
+
+这段代码是独立的替代示例。若在同一个 PowerShell 会话中先运行代码清单 11-45，再运行此远程示例，应先释放先前的 `$ctx` 和 `$rm`，或改用不同变量名；不要覆盖仍被上下文引用的资源管理器。远程访问检查上下文同样需要在完成后释放。
 
 #### 收集对象信息
 
