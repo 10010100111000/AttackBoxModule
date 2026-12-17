@@ -4,6 +4,8 @@ tags:
   - XSS
   - Command Injection
   - Path Traversal
+  - Password Cracking
+  - Credential Reuse
   - Sudo
   - Cron
 summary: 一套图片处理与备份工具，连接着 Web 服务和本地系统账户。
@@ -43,5 +45,5 @@ prompt: |
 answer: "TTP{fnucmoxulklmboxa}"
 match: trim
 hint: |
-  检查 mark 获准执行的 Charcol 管理功能，理解应用密码重置、系统账户确认与自动任务之间的信任关系；再核对任务最终由哪个系统身份执行。
+  留意 mark 获准使用的维护工具，以及该工具如何管理需要高权限执行的自动化任务；确认这些任务最终以什么身份运行。
 ~~~
