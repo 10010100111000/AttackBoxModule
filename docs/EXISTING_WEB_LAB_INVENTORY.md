@@ -9,22 +9,22 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **72 台 Lab**
+- **74 台 Lab**
 - **29 台统一 E2E 通过**
-- **37 台专用完整攻击链 CI 通过**
+- **38 台专用完整攻击链 CI 通过**
 - **3 台专用分段利用 E2E 通过**
-- **3 台待完成**
+- **4 台待完成**
 - **0 台当前 E2E 失败**
-- **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：66 台 `full_chain_ci`、6 台 `partial`、0 台 `unverified`
+- **40 个精选知识点/场景变体：23 个已完成、0 个进行中、17 个计划中、0 个阻塞**
+- 旧字段 `lab_ci_status`：67 台 `full_chain_ci`、7 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、222 个细分技能**，以 Lab 为单位统计。
-- **66 / 70 台 Web Lab** 已声明细分技能；4 台 Web Lab 仍需映射审计。
+- **67 / 72 台 Web Lab** 已声明细分技能；5 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
-- **91 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **206 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 26 / 31 个主题。
+- **92 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
+- **208 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 26 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -51,6 +51,7 @@
 | Django Debug Xss | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46239409374) | 单靶机完整 E2E 通过：PostgreSQL duplicate-key -> Django 1.11.4 DEBUG XSS -> 编辑部 Chromium 会话 -> 受保护 Flag -> 独立非 root 攻击端回调。镜像 180482005 bytes，运行内存 155.1 MiB，71 PIDs。Worker 部署不在本次验收范围。 |
 | Dog | [分阶段 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46993663461)、[Mailpit 原生密码重置业务验收](https://github.com/10010100111000/AttackBoxModule/actions/runs/47574027184)、[分阶段 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/47574027091)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47575374564) | PR #236 已合并。真实 Backdrop 原生密码重置邮件通过本地 Mailpit v1.34.1 捕获，完成一次性链接、密码更新和新会话登录。原有 Web/User/Root 分阶段攻击验证继续通过。GHCR 已更新 `dog-latest` 与 `dog-sha-f0cb0bc81c15`，digest `sha256:34ca6634895beed34c2e9866f8d1848269237627eb90e8d2bf81b3595fecd569`。 |
 | Down | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46957566005) | 0.3.0 单靶机四枚独立版本化 Flag、五道 Challenge 完整 E2E 通过：curl file:// 本地文件读 → netcat www-data 执行 → PSWM 1.5 密文恢复和 aleks SSH → sudo Root。权限检查通过；目标镜像 92,433,014 bytes、14.66 MiB 内存、9 PIDs。PR #129 尚未合并，GHCR 未发布。 |
+| DomXss | [专用完整链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/50068183134) | 栖云帮助中心自主训练 Lab：hash、localStorage、postMessage 三条 DOM source → innerHTML sink，容器内管理员 Chromium Bot 自动审阅同站搜索链接，DOM XSS 在管理员会话读取内部备忘并回传精确 Flag；业务检查、DOM 路径、取旗与重启幂等均在专用 CI 通过。单容器单非特权用户；PR #366 未合并、未发布。 |
 | Editorial | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46053249839) |
 | Environment | [Full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46688468671) | Laravel 11.30.0/CVE-2024-52301 登录绕过 -> 真实 UniSharp v2.8.1 上传/PHP 执行 -> Web Flag -> GPG 凭据恢复 -> SSH hish/User Flag -> sudo BASH_ENV/Root Flag。单目标、独立 UID 65534 攻击者；三枚 Flag 与 Manifest、镜像种子和两道 Challenge 答案一致。镜像 212,852,620 bytes，运行内存 65.5 MiB，66 PIDs。原机 UniSharp 精确补丁版本未确认；User Flag 权限调整为 hish:hish 0600 是已披露的教学偏差。 |
 | Era | [5 Flag 目标](https://github.com/10010100111000/AttackBoxModule/actions/runs/46984455426)、[Web SSH2 / Root Cron 分段 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46986576791)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/46986892395) | **已合并 main（PR #136、#142、#147）**，一台真实 PHP/SQLite/FTP/SSH2/ELF 靶机、5 枚版本化 Flag / 6 道 Challenge。Archive/Identity/FTP/User/Root 目标值分别取得并与答案匹配；Web 预览实际打开 SSH2 命令流、ELF 签名缺陷触发真正 Root Cron 取得 Root Flag。**属于分段 E2E，不是完整连续五阶段攻击链**；User Web 盲执行和 SSH2 读取 User Flag 分别验证。 |
@@ -115,7 +116,10 @@
 
 
 
+| SqliUnionPostgres | 本地完成，专用 CI workflow 待提交 | pending | 山外书房自主训练 Lab：Node.js + PostgreSQL UNION 注入换栈，6 列混合类型结果集与 PG 类型严格性，information_schema 枚举读内部采购令牌（Web Flag），再读迁移凭据登录店员后台取结算复核码（Admin Flag）。本地全栈业务/player-path 验证通过；未合并、未发布。 |
+
 | Strutted | [PR #213](https://github.com/10010100111000/AttackBoxModule/pull/213)、[分阶段 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/47365660283)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47366366140) | configured | Web、SSH 与 tcpdump Root 阶段分别通过独立 CI；尚无一次连续 Web RCE → SSH → Root 玩家 E2E，因此保留 configured / partial。 |
+
 
 
 (../catalog/web-curriculum.json)。
@@ -135,7 +139,7 @@
 
 ## 下一步
 
-**当前 catalog 共 72 台 Lab，69 台具备相应 E2E 通过证据（29 台统一、37 台专用完整链、3 台专用分阶段），其余 3 台待完成：Horizontall（Strapi/Ignition 完整链）、Underpass（SNMP 凭据发现链）与 Strutted（连续攻击链）。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 已合并，main 合并后 E2E 复验通过。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
+**当前 catalog 共 74 台 Lab，70 台具备相应 E2E 通过证据（29 台统一、38 台专用完整链、3 台专用分阶段），其余 4 台待完成：Horizontall（Strapi/Ignition 完整链）、Underpass（SNMP 凭据发现链）、Strutted（连续攻击链）与 SqliUnionPostgres（专用 CI 待跑）。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 已合并，main 合并后 E2E 复验通过。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
 
 ## Race 发布门槛
 
