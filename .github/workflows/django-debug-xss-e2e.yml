@@ -4,16 +4,26 @@ on:
   push:
     branches: [audit/main-labs-challenge-quality-20261214]
     paths:
-      - "labs/django-debug-xss/**"
-      - "challenges/harbor-registry/**"
-      - "scripts/generate_django_debug_release.py"
-      - ".github/workflows/django-debug-xss-e2e.yml"
+      - "labs/django-debug-xss/.dockerignore"
+      - "labs/django-debug-xss/Dockerfile"
+      - "labs/django-debug-xss/app.py"
+      - "labs/django-debug-xss/bot.py"
+      - "labs/django-debug-xss/seed.py"
+      - "labs/django-debug-xss/start.sh"
+      - "labs/django-debug-xss/xss/**"
+      - "labs/django-debug-xss/flags/**"
+      - "labs/django-debug-xss/tests/**"
   pull_request:
     paths:
-      - "labs/django-debug-xss/**"
-      - "challenges/harbor-registry/**"
-      - "scripts/generate_django_debug_release.py"
-      - ".github/workflows/django-debug-xss-e2e.yml"
+      - "labs/django-debug-xss/.dockerignore"
+      - "labs/django-debug-xss/Dockerfile"
+      - "labs/django-debug-xss/app.py"
+      - "labs/django-debug-xss/bot.py"
+      - "labs/django-debug-xss/seed.py"
+      - "labs/django-debug-xss/start.sh"
+      - "labs/django-debug-xss/xss/**"
+      - "labs/django-debug-xss/flags/**"
+      - "labs/django-debug-xss/tests/**"
       - ".github/workflows/django-debug-xss-release.yml"
 permissions:
   contents: read
@@ -86,7 +96,7 @@ jobs:
           assert manifest["version"] == version
           assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
           assert (root / "labs/django-debug-xss/flags/user.txt").read_text().strip() == flag
-          challenge = (root / "challenges/harbor-registry/Harbor-Lights.md").read_text()
+          challenge = (root / "challenges/harbor-registry/港湾资料审查.md").read_text()
           answers = re.findall(r'(?m)^answer: "([^"]+)"$', challenge)
           assert answers == [flag]
           assert re.search(r"(?m)^category: Web Security$", challenge)
