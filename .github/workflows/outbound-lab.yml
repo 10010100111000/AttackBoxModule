@@ -8,12 +8,10 @@ on:
     paths:
       - "labs/outbound/**"
       - "challenges/outbound-*/**"
-      - ".github/workflows/outbound-lab.yml"
   pull_request:
     paths:
       - "labs/outbound/**"
       - "challenges/outbound-*/**"
-      - ".github/workflows/outbound-lab.yml"
   workflow_dispatch:
 
 permissions:
