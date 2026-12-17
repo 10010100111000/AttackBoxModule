@@ -1071,7 +1071,7 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - 本地实现：真实 Joomla 4.2.6 官方归档、Nginx 两个 Host vhost、MariaDB、Super User、模板编辑器；没有 SSH/Linux Root/容器逃逸，符合 Web-only 课程范围。
 - Quiz：隐藏 vhost、CMS、版本、媒体类型、public 参数、DB username、模板、执行身份和 Web Flag 均对应公开利用路径/实际服务行为；Hint 指向可观察数据，没有把漏洞 payload 直接放进题面。
 - 入口：Challenge 原来只说“从公开服务开始”，没有明确入口。已补 `http://<靶机IP>:80/`，不需初始 hosts；从 Contact email 发现域名后再进行 HTTP Host 枚举。
-- E2E：`labs/devvortex/tests/vhost-discovery.py` 明确要求初始 locator 是 IP，先取 public Contact 页面，提取 base domain，再枚举 HTTP Host 找 Joomla 4.2.6。README 描述的 exploit attacker 继续执行配置泄露、Super User 登录、template editor PHP execution 和精确 Web Flag 获取；无 SSH 或 root stage。
+- E2E：`.github/workflows/devvortex-e2e.yml` 从全新实例和目标 IP 开始，先由 `labs/devvortex/tests/vhost-discovery.py` 从公开 Contact 邮箱提取基础域名，再通过 HTTP Host 枚举发现 Joomla 4.2.6；随后由独立非特权 `labs/devvortex/exploit.py` 完成 CVE-2023-23752 配置泄露、使用实际泄露的账户凭据登录 Joomla、Cassiopeia 模板编辑器写入 PHP，并通过 HTTP 以 www-data 读取精确 Web Flag。该 Lab 明确为 Web-only，不包含 SSH 或 Root 阶段。
 - 判定：Web-only 目标 / Quiz / 入口正确，初始入口修复已提交，待本分支 PR CI 复验。
 
 
