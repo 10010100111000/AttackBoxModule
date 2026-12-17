@@ -8,4 +8,5 @@ COPY attack.py /opt/cat-tests/attack.py
 COPY attack_web.py /opt/cat-tests/attack_web.py
 COPY attack_user.py /opt/cat-tests/attack_user.py
 COPY cat1.jpg /opt/cat-tests/cat1.jpg
+COPY cat-passwords.txt /opt/cat-tests/cat-passwords.txt
 CMD ["python3", "/opt/cat-tests/attack.py"]
