@@ -3,9 +3,8 @@ category: Linux Privilege Escalation
 tags:
   - SSH
   - Sudo
-  - below
-  - CVE-2025-27591
-  - Symlink
+  - SSH
+  - Sudo
 summary: 系统监控工具在创建日志时使用了不安全的权限设置。检查低权限用户能否影响高权限日志文件。
 level: easy
 lab: outbound
@@ -13,13 +12,7 @@ lab: outbound
 
 # Outbound Root
 
-Outbound 主机使用系统监控工具收集运行状态和日志。请从公开 Webmail 入口开始，独立完成必要的 Web 利用、邮箱凭据恢复和 SSH 登录，再调查 Jacob 获准执行的系统维护工具及其文件权限边界。
-
-**Web 入口：** http://mail.outbound.test/
-
-**SSH 服务：** `mail.outbound.test:22`
-
-请将靶机 IP 映射到 `mail.outbound.test`。本题不依赖其他 Challenge 的完成记录或预先取得的 Jacob 会话。最终目标是取得靶机容器内 root 权限；不涉及宿主机提权。
+Outbound 主机运行着邮件服务和系统监控工具。调查员工邮件中保存的主机访问凭据，以及维护工具创建日志时的文件权限边界，最终取得目标系统的 root 权限。
 
 ~~~quiz
 title: 获取邮件服务的内部审计 Flag
@@ -62,5 +55,5 @@ prompt: |
 answer: "TTP{r6336uwggg6ciwgr}"
 match: trim
 hint: |
-  以 Jacob 身份检查 sudo 授权的 below 版本及其日志目录权限。重点观察 root 日志文件是否允许普通用户控制符号链接目标，以及程序启动时如何设置日志权限。
+  以普通系统用户身份检查获准执行的系统监控工具如何初始化日志，以及日志目录和文件的权限是否允许低权限用户影响高权限进程写入的目标。
 ~~~
