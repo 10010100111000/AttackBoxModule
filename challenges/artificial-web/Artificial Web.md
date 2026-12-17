@@ -32,7 +32,7 @@ hint: |
 title: 模型审核账户记录
 kind: flag
 prompt: |
-  提交 SQLite 用户表中模型审核账户用户名所包含的完整 Flag。
+  提交模型审核账户名称中包含的完整 Flag。
 answer: "TTP{e7mkutjzyfgj5ugv}"
 match: trim
 hint: |
