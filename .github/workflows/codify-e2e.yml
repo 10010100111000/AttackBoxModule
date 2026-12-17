@@ -59,7 +59,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$GITHUB_WORKSPACE/bin"
-          GOBIN="$GITHUB_WORKSPACE/bin" go install github.com/dominicbreuker/pspy@v1.2.1
+          git clone --quiet --depth 1 --branch v1.2.1 https://github.com/DominicBreuker/pspy.git /tmp/pspy
+          # pspy v1.2.1 parses -i but its scheduler currently hard-codes 100ms.
+          # Honor the requested 1ms interval in this isolated CI copy so short-lived
+          # mysql/mysqldump argv can be observed as a normal unprivileged user.
+          sed -i 's/triggerEvery(100\*time.Millisecond, triggerCh)/triggerEvery(cfg.TriggerEvery, triggerCh)/' /tmp/pspy/internal/pspy/pspy.go
+          (cd /tmp/pspy && go build -trimpath -o "$GITHUB_WORKSPACE/bin/pspy" .)
           "$GITHUB_WORKSPACE/bin/pspy" -h
 
       - name: Verify versioned Flags and test scripts
