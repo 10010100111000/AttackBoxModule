@@ -11,11 +11,11 @@
 | 二次复核状态 | 数量 | 说明 |
 |---|---:|---|
 | 二次复核完成 | 135 | 39 个 Lab 总项 + 96 份 Challenge 文件 |
-| 复核中 / 待验收 | 16 | Editorial：1 个 Lab 总项 + 1 份 Challenge 文件；HackNet：1 个 Lab 总项；Headless：1 个 Lab 总项 + 2 份 Challenge；Health：3 份 Challenge；OverGraph：Account Registration；Sau：User Challenge 与当前分支 E2E；Soulmate：6 份 Challenge 与当前分支 E2E |
-| 待二次复核 | 29 | 尚未开始第二轮检查 |
+| 复核中 / 待验收 | 17 | Editorial：1 个 Lab 总项 + 1 份 Challenge 文件；HackNet：1 个 Lab 总项；Headless：1 个 Lab 总项 + 2 份 Challenge；Health：3 份 Challenge；OverGraph：Account Registration；Sau：User Challenge 与当前分支 E2E；Soulmate：6 份 Challenge 与当前分支 E2E；Pebbles：Challenge 已修订，完整 E2E 待验收 |
+| 待二次复核 | 28 | 尚未开始第二轮检查 |
 | **历史首轮已完成母集** | **180** | 95 + 8 + 77 |
 
-另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 135 项、复核中 16 项、待复核 29 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
+另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 135 项、复核中 17 项、待复核 28 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
 
 ## 首批已完成二次复核项目索引（初始 37 项）
 
@@ -81,7 +81,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 34 | `openadmin` | 二次复核完成 | 已核对 OpenNetAdmin 18.1.1 / xajax 0.5、`ws_ping` 命令注入、数据库凭据复用、内部管理应用、加密 SSH key、sudo nano。公开链为 ONA RCE→www-data→DB credential reuse / jimmy SSH→internal app→Joanna key/hash→SSH→sudo nano Root；本地内部应用为教学重建，利用链和权限边界对应原机。三份 Challenge 的 Flag 与 Manifest / `/home/joanna/user.txt` / `/root/root.txt` 一致。复用 Run #50006525948（成功）：integrated、Web-to-User、Root 三种模式分别在全新目标完成；当前 `labs/openadmin/**` 与验收提交无差异。外部依据：Snowscan（2020-05-02）https://snowscan.io/htb-writeup-openadmin/；Raúl Martín（2020-01-19）https://raulmart.in/posts/openadmin-writeup-en/；HTB 官方机器发布时间 2020-01-04。 |
 | 35 | `outbound` | 二次复核完成 | 已核对 Roundcube 1.6.10 / CVE-2025-49113、MySQL session 密码加密、Dovecot/Postfix 邮件收发、Jacob SSH 凭据轮换邮件与 below 0.8.0 / CVE-2025-27591。完整玩家链：提供的 Tyler Webmail 凭据→Roundcube RCE→DB Session 解密→Jacob 邮箱→SSH User→below 日志权限/符号链接 Root。Challenge 原先遗漏原机提供的初始凭据 `tyler / LhKL1o9Nm3X2`，已补入四份题面，保证每题独立起步。四枚 Flag 与 Manifest / 种子数据一致。复用 Run #50007658082（成功）：Web、Mailbox、User、Root 四个目标分别在干净目标上验收；当前 labs/outbound 与该运行时提交无差异。外部依据：Cristian Branet（2025-09-23）https://blog.cristianbranet.com/posts/Outbound_HTB/；Nooff（2025-11-15）https://n00ff.blogspot.com/2025/11/outbound-writeup-hackthebox-easymachine.html。 |
 | 36 | `overgraph` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 37 | `pebbles` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 37 | `pebbles` | 复核中 / 待验收 | Challenge `challenges/camera-database/Camera Database.md` 已重新核对完整正文与 7 个 Quiz：5 道可观察 Question（应用名、版本、日志 limit 字段、PHP 命令执行身份、MySQL plugin_dir、mysqld 运行用户）+ 1 枚最终 Root Flag；答案与 `flags/releases/0.1.0.json`、`flags/root.txt` 一致。Web 入口 `http://<靶机IP>:3305/` 对应 Docker EXPOSE 3305、Apache `Listen 3305` 与默认 vhost；默认页后通过目录枚举发现 `/zm/`，无需 hosts。公开路径与本地 ZoneMinder 1.29.0 `limit` POST 参数、`INTO OUTFILE`、PHP www-data、MySQL `--user=root`、真实 `@@plugin_dir`/UDF 安装链一致。将错误的 Web Security 主分类改为 Linux Privilege Escalation（综合题最终目标是 Root），保留 SQLi Tag；修正标题、Summary 和首题 Hint，删除多余 80/8080 端口提示。外部依据：The Open Door Pebbles（https://theopendoor.jaimecarmena.es/en/pebbles.html）、Juan Nemiña（https://www.juannemina.com/writeups/pebbles-proving-grounds/）。静态内容契约 #50048735968 通过；当前 E2E #50048661723 运行中。 |
 | 38 | `perfection` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 39 | `photobomb` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 40 | `pollution` | 待二次复核 | 尚未开始本轮二次复核。 |
