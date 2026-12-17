@@ -41,7 +41,7 @@ COPY flags/root.txt /root/root.txt
 RUN set -eux; \
     chmod 0755 /usr/local/bin/editorial-entrypoint /usr/local/bin/editorial-healthcheck; \
     chmod 0755 /opt/internal_apps/clone_changes/clone_prod_change.py; \
-    chmod 0644 /opt/editorial/web.txt; chown root:root /opt/editorial/web.txt; \
+    chown root:dev /opt/editorial/web.txt; chmod 0640 /opt/editorial/web.txt; \
     chmod 0644 /home/dev/user.txt; chown dev:dev /home/dev/user.txt; \
     chmod 0600 /root/root.txt; chown root:root /root/root.txt; \
     chmod 0755 /opt/editorial /opt/editorial/static /opt/editorial/templates; \
