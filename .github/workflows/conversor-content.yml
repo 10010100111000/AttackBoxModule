@@ -1,0 +1,55 @@
+name: Conversor Challenge content contract
+on:
+  pull_request:
+    paths:
+      - "challenges/conversor/**"
+      - "challenges/conversor-access/**"
+      - "challenges/conversor-root-access/**"
+      - "scripts/generate_conversor_release.py"
+      - "labs/conversor/flags/**"
+      - "docs/CHALLENGE_TAXONOMY.md"
+      - ".github/workflows/conversor-content.yml"
+  push:
+    branches: [main, lab/htb-conversor, audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "challenges/conversor/**"
+      - "challenges/conversor-access/**"
+      - "challenges/conversor-root-access/**"
+      - "scripts/generate_conversor_release.py"
+      - "labs/conversor/flags/**"
+      - "docs/CHALLENGE_TAXONOMY.md"
+      - ".github/workflows/conversor-content.yml"
+permissions:
+  contents: read
+jobs:
+  content-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify release manifest, cumulative Quiz and player-facing rules
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_conversor_release.py
+          python3 scripts/generate_conversor_release.py --version 0.2.0 --check
+          python3 - <<'PY'
+          from pathlib import Path
+          pages = {
+              "web": (Path("challenges/conversor/报告转换审查.md"), ["XSLT Injection", "Path Traversal"]),
+              "user": (Path("challenges/conversor-access/账户凭据审查.md"), ["Password Cracking", "Credential Reuse", "SSH"]),
+              "root": (Path("challenges/conversor-root-access/维护权限审查.md"), ["XSLT Injection", "Cron", "Password Cracking", "Credential Reuse", "SSH", "Sudo"]),
+          }
+          hidden = ("www-data", "labuser", "fismathack", "admin", "File Write", "needrestart", "CVE-2024-48990", "SQLite")
+          for stage, (path, expected_tags) in pages.items():
+              content = path.read_text(encoding="utf-8")
+              assert chr(96) * 3 + "quiz" not in content and "~~~quiz" in content, path
+              assert "lab: conversor" in content
+              tags = [line.strip()[2:] for line in content.splitlines() if line.startswith("  - ")]
+              assert tags == expected_tags, (path, tags)
+              assert not any(value in content for value in hidden), (path, "disclosure", hidden)
+              if stage == "web":
+                  assert "http://<靶机 IP>:80/" in content
+              else:
+                  for forbidden in ("http://", "靶机 IP", ":80", ":22"):
+                      assert forbidden not in content, (path, forbidden)
+          print("PASS: Web entry, non-Web entry privacy, controlled tags, parser syntax and cumulative Flag release")
+          PY
