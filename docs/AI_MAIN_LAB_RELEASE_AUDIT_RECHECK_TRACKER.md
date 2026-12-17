@@ -9,12 +9,12 @@
 
 | 二次复核状态 | 数量 | 说明 |
 |---|---:|---|
-| 二次复核完成 | 169 | 52 个 Lab 总项 + 117 份 Challenge 文件 |
-| 复核中 / 待验收 | 11 | HackNet、Headless、Health、Photobomb 待验收项继续保留；Forge 三份 Challenge 已修复正式发布流程，仍待正式 Flag 生成与真实玩家验收 |
+| 二次复核完成 | 170 | 53 个 Lab 总项 + 117 份 Challenge 文件 |
+| 复核中 / 待验收 | 10 | HackNet、Headless、Health 待验收项继续保留；Forge 三份 Challenge 已修复正式发布流程，仍待正式 Flag 生成与真实玩家验收 |
 | 待二次复核 | 0 | 本轮原剩余 18 项均已逐项检查；缺少当前验收证据的项目转入“复核中 / 待验收” |
 | **历史首轮已完成母集** | **180** | 95 + 8 + 77 |
 
-另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 169 项、复核中 11 项、待复核 0 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
+另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 170 项、复核中 10 项、待复核 0 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
 
 ## 首批已完成二次复核项目索引（初始 37 项）
 
@@ -82,7 +82,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 36 | `overgraph` | 二次复核完成 | Account Registration 使用 IP:80 `/register` 直连，无 hosts；IP Host 使用同源 API，管理门户保留独立 `.ttp` VHost。修复 entrypoint 旧域名/管理员邮箱与 seed 不一致的问题，以及 public CTA 错误指向 `#services` 的问题，改为真实管理 SPA 入口。完整验收 #50058675349 全绿：Manifest/Flag、镜像构建、桌面正常业务、四道 Challenge 各自在独立干净目标完成、实例凭据隔离和重启持久化均通过。 |
 | 37 | `pebbles` | 二次复核完成 | Challenge `challenges/camera-database/Camera Database.md` 已重新核对完整正文与 7 个 Quiz：6 道可观察 Question（应用名、版本、日志 limit 字段、PHP 命令执行身份、MySQL plugin_dir、mysqld 运行用户）+ 1 枚最终 Root Flag；答案与 `flags/releases/0.1.0.json`、`flags/root.txt` 一致。Web 入口 `http://<靶机IP>:3305/` 对应 Docker EXPOSE 3305、Apache `Listen 3305` 与默认 vhost；默认页后通过目录枚举发现 `/zm/`，无需 hosts。公开路径与本地 ZoneMinder 1.29.0 `limit` POST 参数、`INTO OUTFILE`、PHP www-data、MySQL `--user=root`、真实 `@@plugin_dir`/UDF 安装链一致。将错误的 Web Security 主分类改为 Linux Privilege Escalation（综合题最终目标是 Root），保留 SQLi Tag；修正标题、Summary 和首题 Hint，删除多余 80/8080 端口提示。外部依据：The Open Door Pebbles（https://theopendoor.jaimecarmena.es/en/pebbles.html）、Juan Nemiña（https://www.juannemina.com/writeups/pebbles-proving-grounds/）。静态内容契约 #50048735968 通过，完整玩家链 E2E #50048661723 成功；当前分支靶机 Docker/攻击脚本与 E2E 成功 SHA 完全一致。 |
 | 38 | `perfection` | 二次复核完成 | 两份 Challenge 已逐项复核。Web `Weighted Grades` 保留真实 IP:80 入口，正文聚焦成绩计算业务，Quiz/Hint 对应 ERB SSTI，删除非规范的 `ERB` Tag，只保留 `SSTI`。Linux 综合题改为中文标题，删除 HTTP URL/端口/hosts 和开发验收说明，正文不泄露 Susan 用户名；Category Linux Privilege Escalation，Tags SSTI/Password Cracking/SSH/Sudo。User Flag 与 Web Challenge 是同一物理 Flag，按规范复用同一答案；Root Challenge 累计 User+Root 两枚 Flag，均与 1.0.0 Manifest 和镜像种子一致。对照 HTB 公开路径：ERB newline filter bypass→Susan 进程执行→SQLite SHA-256 hash + `/var/mail/susan` 密码规则→Hashcat mask→SSH→sudo Root。外部依据：BRM（2024-07-06）https://www.brunorochamoura.com/posts/perfection/；0xJB https://01xjb.github.io/writeups/hackthebox/linux/easy/perfection/；CSIRT-MU https://writeups.csirt.muni.cz/content/htb/Machines/Perfection/writeup/。Docker、应用、Flag、浏览器测试均未改；但当前 `test_attack_chain.py` 与历史 E2E #49176178559 的测试逻辑有差异（新增 web/linux 独立阶段模式），因此不直接复用旧证据。当前分支 E2E #50049052536 运行中。 |
-| 39 | `photobomb` | 复核中 / 待验收 | 三份 Challenge 已逐项复核：综合题改为中文业务标题，移除不规范的 ImageMagick 组件 Tag 和“系统管理员”称谓；Web 专项保留 IP:80 入口，Tag 只保留 Command Injection；Root 专项删除 HTTP URL、hosts、开发验收说明，Quiz 改为累计 User+Root 两枚 Flag。生成器与 workflow 已同步 Root 阶段累计答案。原先 workflow 的静态断言错误要求 ImageMagick Tag、Root-only 单枚答案及非 Web 入口，已修正；历史失败 #50050444337/#50050467136/#50050532288 均是旧静态契约不匹配，不是玩家利用链失败。此前完整 E2E #50050564689 仍在静态入口断言处失败（题面 URL 使用 Markdown code 格式，断言过于严格），已修正为检查 URL 内容；最新完整独立玩家 E2E #50050981840 排队中，完成前不计通过。 |
+| 39 | `photobomb` | 二次复核完成 | 三份 Challenge 的正文、Quiz、Hint、Tag、入口和累计 Flag 已逐项复核：Web 题保留 IP:80 入口；非 Web Root 题不泄露 HTTP URL/hosts；Root Quiz 累计 User+Root。修正旧静态契约中对 ImageMagick Tag、Root-only Flag 和 URL 格式的错误要求。完整独立玩家与桌面 E2E #50050981840 全绿：正常业务、Web/User/Root 各自独立干净目标、累计 Flag、Manifest/镜像种子及浏览器验收全部通过。 |
 | 40 | `pollution` | 二次复核完成 | 三份 Challenge 的正文、Quiz、Hint、Category/Tag、Flag 累计均已复核并修正；公开路径与本地实现一致。三个独立干净目标的玩家链 E2E #49476822120 成功；本轮未改运行时，复用该证据。 |
 | 41 | `precious` | 二次复核完成 | Challenge 中文命名、正文、入口、Quiz/Hint、Tag 与 Manifest 已复核；真实 PDFKit 0.8.6 命令注入链成立。完整玩家链 E2E #49476403548 成功；当前 Dockerfile、应用、攻击端与该证据提交一致，复用证据。 |
 | 42 | `previous` | 二次复核完成 | 五份 Challenge（Docs、Download、SSH、Terraform、Integrated）已分别核对正文、Quiz、Hint、Tag、入口与累计 Flag。Web 题使用 IP:80；非 Web 题不披露 HTTP/SSH 入口。修正 File/User/Root 累计答案、Terraform Root Hint，并同步生成器与静态验收规则。运行时未改，独立阶段 E2E #50054644894 全绿，静态内容契约通过。 |
