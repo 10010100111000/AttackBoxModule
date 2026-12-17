@@ -82,7 +82,7 @@
 - Era：完整综合玩家链 Run #49407750300 已通过；独立 Challenge 文件仍有累计映射待复核项，不重复执行已通过的集成链。
 - Expressway：Root Challenge 累计 User+Root、User Challenge 单枚 User Flag、入口和 Hint 均由静态 Content Run #49763498118 验证；Service Smoke Run #49764130960 通过真实 sudo 版本、IKE/TFTP 服务和健康检查。旧 Player Run #49763127946 的 User 模式未在 User Flag 后停止，已修正测试与 workflow。最新 Player Run #49764172889 在两个全新目标分别验收：User 模式取得精确 User Flag 后立即停止，Root 模式从新目标重走 IKE→SSH 并验证 User+Root，包含 sudo 1.9.13p3 与 1.9.17 两条 Root 路径。Expressway 标记完成；Lab 仍未收录 catalog，未正式发布。
 
-**当前工作位置：Down 已完成，继续下一项未完成靶机**。Cronos 独立阶段 E2E #50085349367、Devvortex Web-only E2E #50086161640、Down 五阶段独立 E2E #50087940698 均全绿。Down 的五份 Challenge 累计 Flag、分类/Tag、入口和桌面浏览器 17 项检查已通过。
+**当前工作位置：Forge 二次复核**。Cronos 独立阶段 E2E #50085349367、Devvortex Web-only E2E #50086161640、Down 五阶段独立 E2E #50087940698 均全绿。Forge 已有正式 0.1.0 Manifest 与三阶段独立玩家链 Run #50065020539；本轮继续核对原始 FTP/FTPS、SSRF、SSH、PDB 路径，收敛题面剧透，并分离静态内容检查与运行时 E2E。
 
 ### 本轮 E2E 边界
 
