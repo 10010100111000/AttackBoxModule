@@ -10,11 +10,9 @@ lab: previse
 
 # Previse Root
 
-Previse 的运维团队允许普通支持账户执行一项系统维护操作。请从公开 HTTP 入口重新完成必要的 Web 与账户调查，取得普通主机账户后，再检查维护脚本和权限配置是否会意外扩大账户权限。
+Previse 的运维团队允许普通支持账户执行一项系统维护操作。请从目标开始调查应用与主机账户之间的信任关系，取得普通主机账户后，再检查维护脚本和权限配置是否会意外扩大账户权限。
 
-**访问入口：** `http://<靶机IP>/`
-
-本题从全新靶机开始，不依赖「Previse User」Challenge 的完成记录或预先建立的会话；按顺序提交 Web、User 和 Root 三个阶段的 Flag。
+按实际调查顺序提交此前取得的 Web、User Flag，以及最终的 Root Flag。
 
 ~~~quiz
 title: HTTP response status
@@ -124,7 +122,7 @@ match: ignore-case
 ~~~
 
 ~~~quiz
-title: System administrator access
+title: root 用户访问
 kind: flag
 prompt: |
   提交 Previse 系统最高权限账户持有的完整 Flag。
