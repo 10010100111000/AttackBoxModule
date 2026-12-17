@@ -11,9 +11,9 @@ ROOT = Path(__file__).resolve().parents[3]
 LAB = ROOT / "labs/facts"
 MANIFEST_DIR = LAB / "flags/releases"
 CHALLENGES = {
-    "cms": ROOT / "challenges/facts-cms/ReadingRoom.md",
-    "web": ROOT / "challenges/facts-web/AccountReview.md",
-    "linux": ROOT / "challenges/facts-linux/QuietLedger.md",
+    "cms": ROOT / "challenges/facts-cms/内容站点管理审查.md",
+    "web": ROOT / "challenges/facts-web/账户与主机访问审查.md",
+    "linux": ROOT / "challenges/facts-linux/系统维护权限审查.md",
 }
 FLAG_RE = re.compile(r"^TTP[{][a-z2-7]{16}[}]$")
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$")
