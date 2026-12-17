@@ -11,6 +11,7 @@ on:
       - "labs/cronos/scripts/**"
       - "labs/cronos/tests/**"
       - "labs/cronos/flags/**"
+      - ".github/workflows/cronos-e2e.yml"
   pull_request:
     paths:
       - "labs/cronos/Dockerfile"
