@@ -97,15 +97,24 @@ async function requireAdminSession(req, res, next) {
   }
 }
 
-function cookieOptions(maxAge) {
-  return {
+function cookieOptions(maxAge, req) {
+  const options = {
     httpOnly: true,
     secure: false,
     sameSite: 'lax',
-    domain: '.graph.ttp',
     path: '/',
     maxAge
   };
+  const host = String(req.headers.host || '').split(':')[0].toLowerCase();
+  if (!net.isIP(host)) options.domain = '.graph.ttp';
+  return options;
+}
+
+function cookieClearOptions(req) {
+  const options = { path: '/' };
+  const host = String(req.headers.host || '').split(':')[0].toLowerCase();
+  if (!net.isIP(host)) options.domain = '.graph.ttp';
+  return options;
 }
 
 const schema = buildSchema(
@@ -143,7 +152,7 @@ async function executeGraphql(req, res) {
         throw new Error('Invalid email or password');
       }
       const session = jwt.sign({ sub: String(account._id) }, JWT_SECRET, { expiresIn: '8h' });
-      res.cookie('auth', session, cookieOptions(8 * 60 * 60 * 1000));
+      res.cookie('auth', session, cookieOptions(8 * 60 * 60 * 1000, req));
       return publicUser(account, account);
     },
 
@@ -366,8 +375,8 @@ app.post('/api/register', async (req, res) => {
 });
 
 app.post('/api/logout', (_req, res) => {
-  res.clearCookie('auth', { domain: '.graph.ttp', path: '/' });
-  res.clearCookie('admin_session', { domain: '.graph.ttp', path: '/' });
+  res.clearCookie('auth', cookieClearOptions(req));
+  res.clearCookie('admin_session', cookieClearOptions(req));
   res.json({ ok: true });
 });
 
@@ -379,7 +388,7 @@ app.post('/api/admin/session', async (req, res) => {
   const session = jwt.sign({ sub: String(admin._id), role: 'admin' }, ADMIN_SESSION_SECRET, {
     expiresIn: '4h'
   });
-  res.cookie('admin_session', session, cookieOptions(4 * 60 * 60 * 1000));
+  res.cookie('admin_session', session, cookieOptions(4 * 60 * 60 * 1000, req));
   res.json({ ok: true });
 });
 
@@ -579,10 +588,10 @@ app.use('/graph-assets', express.static(path.join(PUBLIC_ROOT, 'graph', 'assets'
 
 app.get('*', (req, res) => {
   const host = String(req.headers.host || '').split(':')[0].toLowerCase();
-  // Direct IP access is the discovery starting point: expose the public
-  // hostname via Location without requiring DNS/hosts resolution first.
+  // The account-registration Challenge starts directly from the target IP.
+  // Serve the employee portal on the default IP Host without a DNS dependency.
   if (net.isIP(host)) {
-    return res.redirect(302, 'http://graph.ttp' + req.originalUrl);
+    return res.sendFile(path.join(PUBLIC_ROOT, 'spa', 'index.html'));
   }
   if (host === 'graph.ttp') {
     return res.sendFile(path.join(PUBLIC_ROOT, 'graph', 'index.html'));
