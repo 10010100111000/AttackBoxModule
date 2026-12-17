@@ -23,6 +23,9 @@ chmod 2770 /run/dom-xss/profiles
 
 web_pid=''
 bot_pid=''
+# kill -0 needs CAP_KILL or a matching uid; under --cap-drop ALL root
+# has neither for the privilege-dropped children, so probe /proc.
+alive() { [ -n "$1" ] && [ -d "/proc/$1" ]; }
 shutdown() {
   [ -z "$web_pid" ] || kill "$web_pid" 2>/dev/null || true
   [ -z "$bot_pid" ] || kill "$bot_pid" 2>/dev/null || true
@@ -37,7 +40,7 @@ web_pid=$!
 attempt=0
 until curl -fsS http://127.0.0.1:8080/healthz >/dev/null 2>&1; do
   attempt=$((attempt + 1))
-  if [ "$attempt" -gt 60 ] || ! kill -0 "$web_pid" 2>/dev/null; then
+  if [ "$attempt" -gt 60 ] || ! alive "$web_pid"; then
     echo "dom-xss: web app failed to become healthy" >&2
     exit 1
   fi
@@ -46,5 +49,5 @@ done
 rm -f /run/dom-xss/profiles/bot.ready
 HOME=/home/dombot XDG_CONFIG_HOME=/home/dombot/.config XDG_CACHE_HOME=/home/dombot/.cache su-exec dombot python3 /opt/dom-xss/bot/review.py &
 bot_pid=$!
-while kill -0 "$web_pid" 2>/dev/null && kill -0 "$bot_pid" 2>/dev/null; do sleep 1; done
+while alive "$web_pid" && alive "$bot_pid"; do sleep 1; done
 exit 1
