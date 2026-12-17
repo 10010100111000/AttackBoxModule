@@ -43,11 +43,11 @@ jobs:
           git add "labs/era/flags/releases/$VERSION.json" \
             labs/era/flags/archive.txt labs/era/flags/identity.txt \
             labs/era/flags/ftp.txt labs/era/flags/user.txt labs/era/flags/root.txt \
-            "challenges/era-archive/Archive Access.md" \
-            "challenges/era-identity/Identity Recovery.md" \
-            "challenges/era-ftp/Credential Discovery.md" \
-            "challenges/era-user/Local Access.md" \
-            "challenges/era-signer/Signature Audit.md" \
+            "challenges/era-archive/归档资料审查.md" \
+            "challenges/era-identity/账户身份恢复.md" \
+            "challenges/era-ftp/部署凭据审查.md" \
+            "challenges/era-user/本地账户访问.md" \
+            "challenges/era-signer/签名校验审查.md" \
             "challenges/era/Era.md"
           if ! git diff --cached --quiet; then
             git commit -m "chore(era): synchronize five immutable Flags $VERSION"
