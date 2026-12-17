@@ -3341,6 +3341,10 @@ CAP 不是在每次访问时由资源服务器临时查询 AD 中的全部规则
 
 访问检查时，资源服务器将普通 DACL 与适用的中央访问策略共同考虑。DACL 仍然是基础授权条件：如果 DACL 已拒绝访问，CAP 不能把它改成允许；如果 DACL 允许访问，CAP 还可以依据声明和资源属性施加额外限制。因此，CAP 是附加的集中式约束，不是替代 DACL 的第二套独立授权系统。若规则表达式不适用或条件不满足，具体结果还要按该规则的允许/拒绝语义和资源服务器的策略配置判断。有关动态访问控制的完整组成，参见 [Dynamic Access Control Overview](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/dynamic-access-control-overview)、[Scenario: Central Access Policy](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/scenario--central-access-policy) 和 [Dynamic Access Control Glossary](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/appendix-a--dynamic-access-control-glossary)。
 
+![动态访问控制中的声明与中央访问策略](./image/diagrams/ad-dynamic-access-control.svg)
+
+*补充示意图：KDC 提供用户和设备声明，资源服务器读取资源属性，并结合资源 DACL 与已部署、已关联的中央访问策略执行授权检查。*
+
 ### 组策略
 
 在独立系统上，本地策略结合了LSA策略配置中的信息与定义应用程序可执行操作的多种注册表设置。在域网络中，管理员可以使用*组策略*为整个网络配置策略。加入域的计算机会在启动、用户登录以及后台刷新时处理组策略。客户端计算机的默认后台刷新间隔通常为 90 分钟，并带有随机延迟；域控制器的默认后台刷新间隔通常为 5 分钟。刷新时，客户端会检查策略版本并获取需要更新的策略内容，而不是每次都无条件重新下载全部文件。随后，计算机将适用的域组策略与本地策略设置结合，形成当前生效的策略配置。
