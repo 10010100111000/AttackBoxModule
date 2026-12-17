@@ -5,7 +5,7 @@ tags:
   - Sudo
   - Cron
 summary: 开发团队留下的服务器即将移交。交接记录很短，维护任务却可能比预想的复杂。
-level: medium
+level: easy
 lab: bashed
 ---
 
@@ -33,7 +33,7 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 获取 Root Flag
+title: 获取 root 用户的 Flag
 kind: flag
 prompt: |
   取得目标容器内 root 权限后，提交 /root/root.txt 中保存的完整 Root Flag。
