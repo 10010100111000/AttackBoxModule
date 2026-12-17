@@ -10,16 +10,16 @@
 
 | 二次复核状态 | 数量 | 说明 |
 |---|---:|---|
-| 二次复核完成 | 35 | 10 个 Lab 总项 + 25 份 Challenge 文件 |
-| 复核中 / 待验收 | 2 | Django Debug XSS：1 个 Lab 总项 + 1 份 Challenge 文件 |
+| 二次复核完成 | 37 | 11 个 Lab 总项 + 26 份 Challenge 文件 |
+| 复核中 / 待验收 | 0 | 180 条首轮已完成母集内无进行中项目 |
 | 待二次复核 | 143 | 尚未开始第二轮检查 |
-| **历史首轮已完成母集** | **180** | 35 + 2 + 143 |
+| **历史首轮已完成母集** | **180** | 37 + 0 + 143 |
 
-另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。本轮累计触碰 40 项：35 项二次复核完成，Django Debug XSS 2 项正在复核，Caption 3 份仍在处理中。
+另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。本轮累计触碰 40 项：37 项二次复核完成，Caption 3 份仍在处理中。
 
-## 已完成二次复核的 35 项
+## 已完成二次复核的 37 项
 
-- Caption、Cat、Chemistry、Code、Codify、Conversor、Cronos、CrossFit、Cursed Stale Policy、Delivery 十个 Lab 总项。
+- Caption、Cat、Chemistry、Code、Codify、Conversor、Cronos、CrossFit、Cursed Stale Policy、Delivery、Django Debug XSS 十一个 Lab 总项。
 - Cat：`Cat.md`、`Cat User.md`、`Cat Contest.md`。
 - Chemistry：`系统权限审查.md`、`CIF Analyzer.md`。
 - Code：`最后一份备份.md`、`一行不差.md`、`夜班守则.md`。
@@ -29,6 +29,7 @@
 - CrossFit：`IronPulse Web.md`、`Shift Supervisor.md`、`Archive Duty.md`。
 - Cursed Stale Policy：`cursed-stale-policy.md`。
 - Delivery：`Email Identity.md`、`SSH Foothold.md`、`Root Access.md`。
+- Django Debug XSS：`港湾资料审查.md`。
 
 Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成项，本轮尚未补完静态内容契约，因此仍单独列为进行中，不计入 180 项母集。
 
@@ -59,7 +60,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 13 | `crossfit` | 二次复核完成 | 修正 User/Root 正文中的阶段依赖说明、HTTP 入口提示和过度具体的 Hint；Root Flag 标题改为 root 用户。静态内容契约 #49979939658 通过；运行时未改，复用独立 Web/User/Root 完整玩家链 #48164735877。 |
 | 14 | `cursed-stale-policy` | 二次复核完成 | 题面保留 Web Security/CSP/Easy 与 IP:8000 入口；复核 3 道 CSP Question 的答案/Hint 顺序和单枚 Flag；补齐 Flag Quiz 缺失的 Hint。静态内容契约 #49980564165 通过；运行时未变，复用真实 Chromium 玩家链 #48640053361。 |
 | 15 | `delivery` | 二次复核完成 | 修正 User/Root 正文中泄露 HTTP/SSH 入口和开发验收说明的问题；User 累计 Web+User，Root 累计 Web+User+Root；补齐三题每道 Flag Quiz 的 Hint；难度与原 HTB Easy 对齐。静态契约 #49981336869 通过；运行时未改，复用完整玩家链 #47637705815。 |
-| 16 | `django-debug-xss` | 复核中 / 待验收 | 发现该 Lab 的正式 Challenge 实际存放在 `challenges/harbor-registry/Harbor-Lights.md`，而非同名目录；当前正在检查英文题面、入口、Hint、Flag 映射及生成器/工作流引用。 |
+| 16 | `django-debug-xss` | 二次复核完成 | 正式 Challenge 位于 `challenges/harbor-registry/港湾资料审查.md`；已将英文正文/Quiz 改为中文，收敛重复注册异常与编辑审核 Hint；生成器增加只读 `--check`，E2E/release 工作流路径同步。静态内容契约 #49982238810 通过；运行时未改，复用真实玩家链与 patched negative control #49788965788。 |
 | 17 | `editorial` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 18 | `environment` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 19 | `era` | 待二次复核 | 尚未开始本轮二次复核。 |
@@ -158,7 +159,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 112 | `challenges/guardian/Guardian University.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 113 | `challenges/hacknet-social/HackNet Social.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 114 | `challenges/hacknet-web/Community Portal.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 115 | `challenges/harbor-registry/Harbor-Lights.md` | 复核中 / 待验收 | 当前题面为英文，需中文化并核对重复注册异常页、编辑审核流程 Hint 与直接 IP:8000 入口；运行时 E2E 证据可复用，待静态契约。 |
+| 115 | `challenges/harbor-registry/港湾资料审查.md` | 二次复核完成 | 正文、Summary、Quiz 标题/题干均已中文化；保留直接 IP:8000 入口；Hint 从具体的重复注册/错误页/审核步骤收敛为异常响应与访问边界方向。单枚 Web Flag 与 Manifest/seed 一致；静态契约 #49982238810 通过，复用完整玩家 E2E #49788965788。 |
 | 116 | `challenges/headless/Headless.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 117 | `challenges/health-root/Root Access.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 118 | `challenges/health-user/SSH Access.md` | 待二次复核 | 尚未开始本轮二次复核。 |
