@@ -5,7 +5,7 @@ tags:
   - Credential Reuse
   - SSH
   - Sudo
-summary: 一家安全研究团队邀请你对新上线的业务环境进行一次完整安全评估。
+summary: Bounty Hunters 的漏洞悬赏门户仍处于 Beta 试运行阶段，外部研究人员已获邀参与测试。
 level: easy
 lab: bountyhunter
 ---
