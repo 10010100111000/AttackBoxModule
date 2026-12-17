@@ -2,6 +2,7 @@
 category: Web Security
 tags:
   - IDOR
+  - Broken Access Control
 summary: Ledger 运营团队维护卖家资料目录，普通卖家是否能访问不属于自己的内部记录？
 level: medium
 lab: ledger
