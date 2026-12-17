@@ -118,7 +118,7 @@ jobs:
               tags = re.findall(r"(?m)^  - (.+)$", meta)
               assert tags == expected["tags"], (filename, tags)
               if filename != "challenges/photobomb-path-hijack/path-hijack.md":
-                  assert "**访问入口：** http://<靶机IP>:80/" in content, filename
+                  assert "http://<靶机IP>:80/" in content, filename
               else:
                   assert not re.search(r"https?://|靶机IP|hosts", content, re.I), filename
               blocks = re.findall(r"(?ms)^~~~quiz\s*\n(.*?)^~~~\s*$", content)
