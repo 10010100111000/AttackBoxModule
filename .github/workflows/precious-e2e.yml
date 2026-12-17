@@ -4,18 +4,22 @@ on:
   push:
     branches: [main, audit/main-labs-challenge-quality-20261214]
     paths:
-      - "labs/precious/**"
-      - "challenges/precious/**"
-      - "scripts/generate_precious_release.py"
-      - ".github/workflows/precious-e2e.yml"
-      - ".github/workflows/precious-release.yml"
+      - "labs/precious/Dockerfile"
+      - "labs/precious/site/**"
+      - "labs/precious/scripts/**"
+      - "labs/precious/exploit.py"
+      - "labs/precious/tests/**"
+      - "labs/precious/flags/**"
+      - "labs/precious/source-lock.json"
   pull_request:
     paths:
-      - "labs/precious/**"
-      - "challenges/precious/**"
-      - "scripts/generate_precious_release.py"
-      - ".github/workflows/precious-e2e.yml"
-      - ".github/workflows/precious-release.yml"
+      - "labs/precious/Dockerfile"
+      - "labs/precious/site/**"
+      - "labs/precious/scripts/**"
+      - "labs/precious/exploit.py"
+      - "labs/precious/tests/**"
+      - "labs/precious/flags/**"
+      - "labs/precious/source-lock.json"
 permissions:
   contents: read
 
