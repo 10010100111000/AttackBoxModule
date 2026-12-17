@@ -52,5 +52,7 @@ kind: flag
 prompt: |
   利用 CSP Analyser 的公开功能，获取管理员审阅流程中的完整 Flag。
 answer: "TTP{kayfdix6nweaay5l}"
+hint: |
+  对比不同页面和审阅流程中的策略行为，确认脚本授权值在整个流程中的有效范围。
 match: trim
 ~~~
