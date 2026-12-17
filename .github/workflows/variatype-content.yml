@@ -24,4 +24,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Verify Challenge metadata, entry boundaries and immutable Flag mapping
-        run: python3 labs/variatype/tests/flag_consistency.py
+        run: |
+          python3 labs/variatype/tests/flag_consistency.py
+          python3 - <<'PY'
+          from pathlib import Path
+          full = Path("challenges/variatype/VariaType.md").read_text()
+          web = Path("challenges/variatype-web/字体交付.md").read_text()
+          assert not any(value in full for value in (
+              "http://", "https://", "<TARGET_IP>", "variatype.test", "TCP 80", "TCP 22"
+          )), "non-Web integrated Challenge must not disclose a service entry"
+          assert "**公开入口：** `http://<TARGET_IP>:80/`" in web
+          assert "<TARGET_IP> variatype.test" in web
+          assert "TCP 22" not in web
+          assert "portal.variatype.test" not in web
+          print("PASS: VariaType Web-only entry and integrated non-Web no-entry contract")
+          PY
