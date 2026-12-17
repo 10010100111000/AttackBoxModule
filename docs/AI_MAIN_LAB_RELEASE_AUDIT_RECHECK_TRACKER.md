@@ -9,12 +9,12 @@
 
 | 二次复核状态 | 数量 | 说明 |
 |---|---:|---|
-| 二次复核完成 | 165 | 50 个 Lab 总项 + 115 份 Challenge 文件 |
-| 复核中 / 待验收 | 15 | 原有 Editorial、HackNet、Headless、Health、OverGraph Account Registration、Photobomb 继续保留；新增 OverGraph Operations Review / Media Processing / System Integrity 三项等待当前验收 |
+| 二次复核完成 | 162 | 50 个 Lab 总项 + 112 份 Challenge 文件 |
+| 复核中 / 待验收 | 18 | 原有 Editorial、HackNet、Headless、Health、OverGraph、Photobomb 待验收项继续保留；Forge 三份 Challenge 因正式 Flag 仍为占位值、release workflow 与现有题目结构不一致，重新打开验收 |
 | 待二次复核 | 0 | 本轮原剩余 18 项均已逐项检查；缺少当前验收证据的项目转入“复核中 / 待验收” |
 | **历史首轮已完成母集** | **180** | 95 + 8 + 77 |
 
-另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 165 项、复核中 15 项、待复核 0 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
+另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 162 项、复核中 18 项、待复核 0 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
 
 ## 首批已完成二次复核项目索引（初始 37 项）
 
@@ -144,9 +144,9 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 98 | `challenges/facts-cms/内容站点管理审查.md` | 二次复核完成 | Web Security / Mass Assignment；直接提供 IP:80；Summary/正文明确账户资料管理目标，移除冗余端口说明；Flag Hint 引导检查普通账户可修改的属性范围。单枚 CMS Admin Flag 与 Manifest 一致。复用 #49277161033。
 | 99 | `challenges/facts-linux/系统维护权限审查.md` | 二次复核完成 | Linux Privilege Escalation；删除全新实例/独立起步等内部验收说明和 HTTP URL；移除泛化 `other` 权限 Question，保留 sudo Facter 路径与 custom facts 目标问题；Root Flag 标题改为 root 用户，Hint 指向扩展加载权限边界。CMS Admin/User/Root 三枚累计正确。复用 #49277161033。
 | 100 | `challenges/facts-web/账户与主机访问审查.md` | 二次复核完成 | Linux Fundamentals；删除 HTTP URL，避免非 Web 题披露入口；Summary/正文不提前罗列对象存储服务，保留站点账户与主机普通用户访问的学习目标；增加 role/S3/internal/trivia 四个目标相关 Question 的 Hint。CMS Admin/User 累计正确。复用 #49277161033。
-| 101 | `challenges/forge/Forge.md` | 二次复核完成 | 完整 Root Challenge 从初始目标覆盖 SSRF→FTP/FTPS→SSH→sudo/PDB，累计四枚 Flag；无 HTTP 入口披露。修正原先四枚答案全部错位的问题，现与真实 0.1.0 Manifest/镜像种子一致。完整三阶段玩家 E2E #50055424579 全绿。 |
-| 102 | `challenges/forge-internal-portal/Internal Portal.md` | 二次复核完成 | Web Security / SSRF，直接 IP:80 入口；单枚 SSRF 内部公告 Flag 已从错误的 User 值修正为真实 `ssrf` 种子。Hint 与 URL importer/redirect 路径一致；完整 E2E #50055424579 全绿。 |
-| 103 | `challenges/forge-ssh-foothold/SSH Foothold.md` | 二次复核完成 | Linux Fundamentals / SSH Foothold；不提供 HTTP URL。累计 SSRF+FTP+User 三枚 Flag，修正原先答案错位为真实 `ssrf`、`ftp`、`user` 种子；完整 E2E #50055424579 全绿。 |
+| 101 | `challenges/forge/Forge.md` | 复核中 / 待验收 | 撤回此前错误的完成结论：当前仓库 `flags/ssrf.txt`、`ftp.txt`、`user.txt`、`root.txt` 仍是 e/f/a/b 重复字符占位值；正式 `0.1.0` Manifest 不存在。#50055424579 使用 E2E 临时生成的 CI-only Flag，只能证明利用链与临时值匹配，不能证明正式发布。另 `forge-release.yml` 仍引用已不存在的 FTP/Remote Manage 两份旧 Challenge，和当前三份 Challenge 的 generator 映射不一致。必须先修正 release workflow，再生成正式 Manifest、更新四枚镜像种子和三份题面，并完成正式 release 验收。 |
+| 102 | `challenges/forge-internal-portal/Internal Portal.md` | 复核中 / 待验收 | 撤回此前错误的完成结论：题面当前仍使用 `TTP{eeeeeeeeeeeeeeee}` 占位值；正式 `0.1.0` Manifest 不存在。CI E2E 使用临时生成的随机 Flag，未将正式发布值写回分支。需随 Forge 正式 release 一并生成、同步和验收。 |
+| 103 | `challenges/forge-ssh-foothold/SSH Foothold.md` | 复核中 / 待验收 | 撤回此前错误的完成结论：题面当前仍使用 `TTP{eeee...}` / `TTP{ffff...}` / `TTP{aaaa...}` 占位值；正式 `0.1.0` Manifest 不存在。CI E2E 的临时随机 Flag 不等于正式镜像 Flag。需随 Forge 正式 release 一并生成、同步和验收。 |
 | 104 | `challenges/forgot-root/主机维护权限审查.md` | 二次复核完成 | 中文化显示名称；保留 Root 综合题从初始目标完整覆盖 Web/User/Root 的累计关系；不披露 HTTP URL、攻击阶段数量或利用步骤；Root Flag 标题改为 root 用户。Quiz 的 Host/GET/cache/Web Flag/SSH/User/TensorFlow/CVE/Root 顺序与实际路径一致，Hint 有针对性。复用 #49777265654。
 | 105 | `challenges/forgot-web/工单审阅安全检查.md` | 二次复核完成 | Web Security / HTTP Host Header / Web Cache Deception；Summary 不再直接披露管理员机器人和缓存利用路径；保留真实 IP:80 入口，移除 Varnish/Flask 技术栈提示。Quiz/Hint 的 Host、GET、`/static`、缓存欺骗和内部工单 Flag 顺序正确。复用 #49777265654。
 | 106 | `challenges/from-mikey-to-root/From Mikey to Root.md` | 二次复核完成 | 五枚 Quiz Flag 按 Web→Mikey User→Sandy→Backup→Root 累计，与 0.2.0 Manifest 和真实落点一致；SSTI、Insecure Deserialization、Password Cracking、Credential Reuse、SSH 标签与路径匹配；非 Web 综合题不泄露 HTTP 入口。复用独立完整玩家 E2E #49787620200，运行时未变。 |
