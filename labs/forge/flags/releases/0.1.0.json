@@ -1,0 +1,16 @@
+{
+  "version": "0.1.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "ssrf": "TTP{ocja6hewmu3gsp6q}",
+    "ftp": "TTP{s5zf3n24oswsujid}",
+    "user": "TTP{itbvv3unklljuluo}",
+    "root": "TTP{2f7ghlcakkm7bmc7}"
+  },
+  "stages": [
+    "internal_ssrf",
+    "ftp_file_read",
+    "ssh_foothold",
+    "root_privesc"
+  ]
+}

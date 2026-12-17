@@ -16,7 +16,7 @@ title: 内部公告中的业务标记
 kind: flag
 prompt: |
   提交内部管理门户公告中显示的完整 Flag。
-answer: "TTP{eeeeeeeeeeeeeeee}"
+answer: "TTP{ocja6hewmu3gsp6q}"
 match: trim
 hint: 关注远程导入请求经过重定向后，服务器实际访问了什么资源。
 ~~~
@@ -26,7 +26,7 @@ title: 文件服务中的业务标记
 kind: flag
 prompt: |
   提交内部文件服务中保存的完整 Flag。
-answer: "TTP{ffffffffffffffff}"
+answer: "TTP{s5zf3n24oswsujid}"
 match: trim
 hint: 检查内部导入功能支持的协议，以及它能够读取的文件范围。
 ~~~
@@ -36,7 +36,7 @@ title: 主机普通用户的标记
 kind: flag
 prompt: |
   提交主机普通用户持有的完整 Flag。
-answer: "TTP{aaaaaaaaaaaaaaaa}"
+answer: "TTP{itbvv3unklljuluo}"
 match: trim
 hint: 检查文件服务中的备份资料是否包含可用于主机身份验证的材料。
 ~~~
