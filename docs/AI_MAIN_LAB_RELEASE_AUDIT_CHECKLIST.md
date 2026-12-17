@@ -247,7 +247,7 @@
 ### caption-h2c-tunnel
 - [N/A] `challenges/caption-h2c-tunnel/H2C Tunnel.md` — 已删除并合并进 `Operations Access.md` 的 User 利用链；H2C 是取得内部文件服务访问能力的中间步骤，不再单独拆成 Challenge。
 ### caption-thrift-command-injection
-- [~] `challenges/caption-thrift-command-injection/Platform Integrity.md` — 完整 Root Challenge，Linux Privilege Escalation / Hard；从平台目标初始状态重新完成完整攻击链，不披露 HTTP URL、`caption.ttp` 或 hosts。删除原来依赖 Margo 已有会话的内部说明及“系统管理员”称谓，最终目标明确为 root 权限。Quiz 累计 Web+Proxy+User+Root 四枚 Flag，并通过 Thrift `ReadLogFile` 和 `user-agent` 字段 Question 引导 Root 阶段。等待 #49935072551 完整玩家 E2E。
+- [~] `challenges/caption-thrift-command-injection/Platform Integrity.md` — 完整 Root Challenge，Linux Privilege Escalation / Hard；从平台目标初始状态重新完成完整攻击链，不披露 HTTP URL、`caption.ttp` 或 hosts。删除原来依赖 Margo 已有会话的内部说明及“系统管理员”称谓，最终目标明确为 root 权限。Quiz 累计 Web+Proxy+User+Root 四枚 Flag；本轮删除直接暴露 Thrift RPC 方法和 `user-agent` 字段的 Question，并将 Root Hint 改为从高权限后台进程与外部输入边界引导。完整独立阶段验收 #49961109464 可复用；本轮内容静态校验待补。
 ### cat-complete
 - [x] `challenges/cat-complete/Cat.md` — 完整综合 Challenge，从全新 IP:80 起步；累计 Web/User/Root 三枚 Flag。正文、四道知识 Quiz、Hint、分类/Tag 与公开 Cat 利用路径一致；Run #49941075076 的独立 Root 目标完整重走全链并精确验证三枚 Flag。
 ### cat-user
