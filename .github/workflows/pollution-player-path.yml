@@ -46,7 +46,7 @@ jobs:
               "challenges/pollution-web/员工权限复核.md": {
                   "answers": [flags["web"]],
                   "category": "Web Security",
-                  "tags": ["XXE", "Authentication Bypass"],
+                  "tags": ["XXE", "Business Logic"],
               },
               "challenges/pollution-user/开发平台值班.md": {
                   "answers": [flags["web"], flags["user"]],
