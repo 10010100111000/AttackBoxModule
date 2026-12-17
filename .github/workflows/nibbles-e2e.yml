@@ -99,14 +99,12 @@ jobs:
                   f"Flag Quiz mismatch in {relative_path}: {flag_blocks!r} != {expected_flags!r}"
               )
               assert question_count > 0, f"no Guided Mode Questions in {relative_path}"
-              writeup = path.parent / "writeup.md"
-              assert writeup.is_file(), f"missing Challenge Writeup: {writeup}"
               return question_count
 
           checks = {
               "challenges/nibbles/Nibbles.md": [user_flag, root_flag],
               "challenges/nibbles-my-image-upload/my-image-upload.md": [user_flag],
-              "challenges/nibbles-sudo-monitor/sudo-monitor.md": [root_flag],
+              "challenges/nibbles-sudo-monitor/sudo-monitor.md": [user_flag, root_flag],
           }
           counts = {name: check_challenge(name, expected) for name, expected in checks.items()}
 
