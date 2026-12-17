@@ -3444,8 +3444,11 @@ SeEnableDelegationPrivilege = *S-1-5-32-544
 ```
 ❶ PS> function Add-Member($Set, $MemberOf) {
     foreach($name in $MemberOf) {
-        if ($Set.Add($name)) {
-            $group = Get-ADGroup $name -Properties MemberOf
+        $group = Get-ADGroup $name -Properties MemberOf, GroupCategory
+        if ($group.GroupCategory -ne "Security") {
+            continue
+        }
+        if ($Set.Add($group.DistinguishedName)) {
             Add-Member $Set $group.MemberOf
         }
     }
@@ -3497,13 +3500,13 @@ BUILTIN\Pre-Windows 2000 Compatible Access Enabled
 
 *代码清单 11-45：为访问检查构建授权上下文*
 
-在目录中，用户和组对象具有一个 `memberOf` 属性，该属性列出对象直接所属的组的可分辨名称。我们可以利用此列表递归查询组对象的 `memberOf`，以展开嵌套组关系。这就是 `Add-Member` 函数正在执行的操作 ❶。这里的递归查询只是根据当前查询到的链接关系收集组，并不自动等同于 Windows 为特定登录类型、资源域和信任路径计算出的完整访问令牌组集合。
+在目录中，用户和组对象具有一个 `memberOf` 属性，该属性列出对象直接所属的组的可分辨名称。我们可以利用此列表递归查询组对象的 `memberOf`，以展开嵌套组关系。这就是 `Add-Member` 函数正在执行的操作 ❶。函数还会检查 `GroupCategory`，只把安全组加入授权上下文；通讯组（Distribution Group）用于邮件分发，不应作为 DACL 访问检查中的授权组 SID。这里的递归查询只是根据当前查询到的链接关系收集组，并不自动等同于 Windows 为特定登录类型、资源域和信任路径计算出的完整访问令牌组集合。
 
 接下来，函数从用户或计算机对象取得本例需要的组 SID ❷。这里有一个重要细节：主组不包含在 `memberOf` 中，而由 `primaryGroupID` 属性单独表示。该属性保存的是主组 RID，不是组 DN，也不是完整 SID。因此，代码先取账户 SID 中的域 SID，再将 `primaryGroupID` 拼接为主组 SID，通过该 SID 查询主组对象，并把主组 DN 加入递归收集过程 ❸。`memberOf` 与 `primaryGroupID` 必须同时考虑，否则默认的 Domain Users 等主组关系可能遗漏。Microsoft 对这一差异有明确说明：[memberOf](https://learn.microsoft.com/en-us/windows/win32/ad/security-properties) 与 [primaryGroupID](https://learn.microsoft.com/en-us/windows/win32/adschema/a-primarygroupid)。
 
 然后，示例再考虑通过外部安全主体（Foreign Security Principal，FSP）表达的适用成员关系。FSP 是资源域中对外部安全主体 SID 的目录引用，不是被复制到本域的新账户或新组。示例还纳入 Authenticated Users 所代表的认证主体成员关系 ❹；它不是普通用户对象的 `memberOf` 属性值。最后将收集到的组 DN 转为 SID，加入本例授权上下文 ❺。
 
-**这一段代码仍然是教学用的近似组关系收集器，不是完整的 Windows Token 生成器。** `memberOf` 是反向链接，其结果会受到查询域控制器和目录分区的影响；它不包含主组，也不能单独完整表达跨域域本地组、通用组及信任边界下的所有成员关系。需要取得目录计算的传递组 SID 时，可研究 `tokenGroups` 或 `tokenGroupsGlobalAndUniversal`；后者也是 AuthZ 从 SID 初始化上下文时会使用的组信息来源之一。实际登录令牌还可能包含登录类型相关 SID、资源域本地组、SID History、受限或拒绝仅组、特权和声明等信息。不要把本示例输出直接当作某个用户真实登录令牌的完整组列表。
+**这一段代码仍然是教学用的近似组关系收集器，不是完整的 Windows Token 生成器。** `memberOf` 是反向链接，其结果会受到查询域控制器和目录分区的影响；它不包含主组，也不能单独完整表达跨域域本地组、通用组及信任边界下的所有成员关系。尤其是资源域的域本地组、跨域嵌套和信任处理，不能只从账户所在域的 `memberOf` 反向链接推导。需要取得目录计算的传递组 SID 时，可研究 `tokenGroups` 或 `tokenGroupsGlobalAndUniversal`；后者也是 AuthZ 从 SID 初始化上下文时会使用的组信息来源之一。实际登录令牌还可能包含登录类型相关 SID、资源域本地组、SID History、受限或拒绝仅组、特权和声明等信息。不要把本示例输出直接当作某个用户真实登录令牌的完整组列表。
 
 接下来，我们构建授权上下文本身。首先查询用户对象 ❻；如果未找到，则尝试查询计算机对象，并取得该账户的 SID 与组关系。随后，创建 AuthZ 资源管理器 ❼。资源管理器负责管理 AuthZ 访问检查所需的资源，并可用于在上下文之间缓存访问检查结果。
 
