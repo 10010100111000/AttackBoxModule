@@ -63,7 +63,16 @@ jobs:
           # pspy v1.2.1 parses -i but its scheduler currently hard-codes 100ms.
           # Honor the requested 1ms interval in this isolated CI copy so short-lived
           # mysql/mysqldump argv can be observed as a normal unprivileged user.
-          sed -i 's/triggerEvery(100\*time.Millisecond, triggerCh)/triggerEvery(cfg.TriggerEvery, triggerCh)/' /tmp/pspy/internal/pspy/pspy.go
+          python3 - <<'PY'
+          from pathlib import Path
+          source = Path("/tmp/pspy/internal/pspy/pspy.go")
+          content = source.read_text()
+          old = "triggerEvery(100*time.Millisecond, triggerCh)"
+          new = "triggerEvery(cfg.TriggerEvery, triggerCh)"
+          if old not in content:
+              raise SystemExit("pinned pspy scheduler source no longer matches expected v1.2.1")
+          source.write_text(content.replace(old, new, 1))
+          PY
           (cd /tmp/pspy && go build -trimpath -o "$GITHUB_WORKSPACE/bin/pspy" .)
           "$GITHUB_WORKSPACE/bin/pspy" -h
 
