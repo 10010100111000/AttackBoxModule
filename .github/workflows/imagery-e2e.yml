@@ -4,26 +4,12 @@ on:
   pull_request:
     paths:
       - "labs/imagery/**"
-      - "challenges/imagery-web/**"
-      - "challenges/imagery-linux/**"
       - "scripts/generate_imagery_release.py"
-      - "catalog/web-curriculum.json"
-      - "catalog/machine-research.json"
-      - "docs/LAB_SKILL_COVERAGE.md"
-      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
-      - ".github/workflows/imagery-e2e.yml"
   push:
     branches: [main, lab/htb-imagery-single-machine, audit/main-frontend-review, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/imagery/**"
-      - "challenges/imagery-web/**"
-      - "challenges/imagery-linux/**"
       - "scripts/generate_imagery_release.py"
-      - "catalog/web-curriculum.json"
-      - "catalog/machine-research.json"
-      - "docs/LAB_SKILL_COVERAGE.md"
-      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
-      - ".github/workflows/imagery-e2e.yml"
   workflow_dispatch:
 
 permissions:
