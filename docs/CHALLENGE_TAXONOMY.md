@@ -63,6 +63,7 @@
 | `LFI` | Local File Inclusion | Local File Inclusion（与 Path Traversal 根因/考点不同才另用） |
 | `RFI` | Remote File Inclusion | Remote File Inclusion |
 | `Command Injection` | OS Command Injection | OS Command Injection、Shell Command Injection |
+| `Argument Injection` | Injection of attacker-controlled arguments or options into a program invocation (CWE-88), without requiring shell command separators. | OS Command Argument Injection、Parameter Injection |
 | `PHP Code Injection` | PHP application code injection that causes attacker-controlled PHP to be interpreted/executed; use for vulnerabilities such as Dolibarr CVE-2023-30253. | PHP injection、PHP code injection |
 | `Expression Language Injection` | Injection of attacker-controlled expressions into an expression-language interpreter (for example, Spring Expression Language / SpEL); use for CWE-917. | Expression Language Injection、SpEL Injection、Spring Expression Language Injection |
 | `Eval Injection` | Attacker-controlled input is evaluated as code or an expression by an `eval`-like interpreter; use for CWE-95. | Eval Injection、Unsafe eval、Dynamically evaluated code injection |
@@ -78,6 +79,8 @@
 | `File Upload` | File Upload Vulnerabilities | File Upload Vulnerabilities、Unrestricted File Upload |
 | `XSLT Injection` | Injection into a server-side XSLT stylesheet or transformation engine; may enable file access, file writes or code execution depending on processor features. | XSLT Injection |
 | `Web Shell` | A web-accessible command shell exposed through a browser interface; use when the exposed shell itself is the assessed entry point. | PHP web shell、browser-based shell |
+
+`Argument Injection` 与 `Command Injection` 不同：前者利用输入被拼接为程序参数/选项（例如为 `nc` 增加额外选项），不要求 shell 元字符被解释；后者利用 shell 命令语法执行额外命令。Down 的 TCP 诊断路径属于前者，依据 [CWE-88](https://cwe.mitre.org/data/definitions/88.html)，不得标为 `Command Injection`。
 
 `Web Shell` 的命名依据：上游 [Arrexel/phpbash](https://github.com/Arrexel/phpbash) 将其定义为可通过浏览器访问的 semi-interactive web shell；Kali 的 [工具收录请求](https://bugs.kali.org/view.php?id=5077) 也使用 `phpbash webshell` 名称。该 Tag 仅用于靶题确实考核暴露的 Web Shell 入口，不用于仅仅在服务端使用 PHP 或其他 Web 技术的题目。
 
