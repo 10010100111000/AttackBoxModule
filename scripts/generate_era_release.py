@@ -26,11 +26,11 @@ ANSWER_RE = re.compile(r'(?m)^answer: "([^"\r\n]+)"$')
 # Access needs both branches; Signature Audit and the integrated Challenge
 # require the complete five-Flag path.
 CHALLENGES = {
-    ROOT / "challenges/era-archive/Archive Access.md": ("archive",),
-    ROOT / "challenges/era-identity/Identity Recovery.md": ("archive", "identity"),
-    ROOT / "challenges/era-ftp/Credential Discovery.md": ("archive", "ftp"),
-    ROOT / "challenges/era-user/Local Access.md": ("archive", "ftp", "identity", "user"),
-    ROOT / "challenges/era-signer/Signature Audit.md": ("archive", "ftp", "identity", "user", "root"),
+    ROOT / "challenges/era-archive/归档资料审查.md": ("archive",),
+    ROOT / "challenges/era-identity/账户身份恢复.md": ("archive", "identity"),
+    ROOT / "challenges/era-ftp/部署凭据审查.md": ("archive", "ftp"),
+    ROOT / "challenges/era-user/本地账户访问.md": ("archive", "ftp", "identity", "user"),
+    ROOT / "challenges/era-signer/签名校验审查.md": ("archive", "ftp", "identity", "user", "root"),
     ROOT / "challenges/era/Era.md": ("archive", "ftp", "identity", "user", "root"),
 }
 
