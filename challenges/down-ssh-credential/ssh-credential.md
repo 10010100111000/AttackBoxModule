@@ -1,6 +1,8 @@
 ---
 category: Linux Fundamentals
 tags:
+  - SSRF
+  - Argument Injection
   - Password Cracking
   - SSH
 summary: 网络监控主机保存着一份历史凭据数据，恢复它可能帮助确认普通用户的访问权限。
