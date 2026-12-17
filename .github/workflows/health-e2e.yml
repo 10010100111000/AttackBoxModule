@@ -115,17 +115,46 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+      - name: Stop the business and desktop target before independent Challenge runs
+        run: docker rm -f health-browser health-ci >/dev/null 2>&1 || true
+
       - name: Install SSH password test client
         run: |
           sudo apt-get update
           sudo apt-get install -y sshpass
 
-      - name: Verify the complete player-side Web-to-Root chain
+      - name: Verify Web, User and Root Challenges from three separate fresh targets
         env:
           HEALTH_BASE_URL: http://127.0.0.1:18000
           HEALTH_RECEIVER_LOG: /tmp/health-receiver.jsonl
           HEALTH_SSH_PORT: "12222"
-        run: python3 labs/health/tests/attack_chain.py
+        run: |
+          set -euo pipefail
+          for stage in web user root; do
+            echo "=== Health $stage Challenge: new independent target ==="
+            docker rm -f health-ci >/dev/null 2>&1 || true
+            docker run -d --name health-ci \\
+              --memory 768m --cpus 2 --pids-limit 256 \\
+              --add-host host.docker.internal:host-gateway \\
+              -p 127.0.0.1:18000:80 -p 127.0.0.1:12222:22 \\
+              ttp-health:ci >/dev/null
+            ready=0
+            for attempt in $(seq 1 180); do
+              state=$(docker inspect -f '{{.State.Status}}' health-ci)
+              status=$(docker inspect -f '{{.State.Health.Status}}' health-ci)
+              if [ "$state" != running ] || [ "$status" = unhealthy ]; then
+                docker logs health-ci
+                exit 1
+              fi
+              if [ "$status" = healthy ]; then ready=1; break; fi
+              sleep 2
+            done
+            test "$ready" = 1
+            python3 labs/health/tests/attack_chain.py
+            docker stats --no-stream --format "HEALTH_$stage_MEMORY={{.MemUsage}} HEALTH_$stage_PIDS={{.PIDs}}" health-ci
+            docker rm -f health-ci >/dev/null
+          done
+          echo "PASS: Web, User and Root Challenge paths each started from a separate clean target."
 
       - name: Inspect target logs on failure
         if: failure()
