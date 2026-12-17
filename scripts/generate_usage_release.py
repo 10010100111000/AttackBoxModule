@@ -16,11 +16,10 @@ MANIFEST_DIR = FLAG_DIR / "releases"
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 CHALLENGES = {
-    "database": (ROOT / "challenges/11-usage/blind-recovery.md", 1),
-    "user": (ROOT / "challenges/usage/Usage.md", 1),
-    "root": (ROOT / "challenges/usage/Usage.md", 2),
-    "upload": (ROOT / "challenges/usage-admin-avatar-upload/admin-avatar-upload.md", 1),
-    "archive": (ROOT / "challenges/usage-7za-listfile/7za-listfile.md", 1),
+    ROOT / "challenges/11-usage/blind-recovery.md": ("database",),
+    ROOT / "challenges/usage/Usage.md": ("database", "user", "root"),
+    ROOT / "challenges/usage-admin-avatar-upload/admin-avatar-upload.md": ("database", "user"),
+    ROOT / "challenges/usage-7za-listfile/7za-listfile.md": ("database", "user", "root"),
 }
 
 
@@ -88,10 +87,8 @@ def main() -> None:
     for name, value in flags.items():
         (FLAG_DIR / f"{name}.txt").write_text(value + "\n", encoding="utf-8")
 
-    sync_answers(CHALLENGES["database"][0], [flags["database"]])
-    sync_answers(CHALLENGES["user"][0], [flags["user"], flags["root"]])
-    sync_answers(CHALLENGES["upload"][0], [flags["user"]])
-    sync_answers(CHALLENGES["archive"][0], [flags["root"]])
+    for path, stages in CHALLENGES.items():
+        sync_answers(path, [flags[name] for name in stages])
 
     print(f"Usage release {version}: {action}; three target seeds and four Challenge files synchronized")
     print("Flag values are intentionally not printed.")
