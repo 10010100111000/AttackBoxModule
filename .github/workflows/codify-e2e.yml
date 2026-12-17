@@ -43,6 +43,7 @@ jobs:
       - name: Install independent attacker-side tools
         run: |
           set -euo pipefail
+          sudo rm -f /etc/apt/sources.list.d/*microsoft*
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends hashcat pocl-opencl-icd ocl-icd-libopencl1
           python -m pip install --disable-pip-version-check requests paramiko
