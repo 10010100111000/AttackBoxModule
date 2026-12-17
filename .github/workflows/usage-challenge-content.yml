@@ -45,10 +45,10 @@ jobs:
               "challenges/usage/Usage.md": {
                   "category": "Linux Privilege Escalation",
                   "level": "hard",
-                  "tags": ["SQLi", "File Upload", "Sudo"],
-                  "answers": [flags["user"], flags["root"]],
-                  "titles": ["Web foothold (User Flag)", "System privilege (Root Flag)"],
-                  "ports": ["TCP 80", "TCP 22"],
+                  "tags": ["SQLi", "Password Cracking", "File Upload", "Credential Reuse", "SSH", "Sudo"],
+                  "answers": [flags["database"], flags["user"], flags["root"]],
+                  "titles": ["Database Flag", "User Flag", "Root Flag"],
+                  "web": False,
               },
               "challenges/11-usage/blind-recovery.md": {
                   "category": "Web Security",
@@ -56,23 +56,23 @@ jobs:
                   "tags": ["SQLi"],
                   "answers": [flags["database"]],
                   "titles": ["Blind Recovery"],
-                  "ports": ["TCP 80"],
+                  "web": True,
               },
               "challenges/usage-admin-avatar-upload/admin-avatar-upload.md": {
                   "category": "Web Security",
                   "level": "medium",
-                  "tags": ["File Upload"],
-                  "answers": [flags["user"]],
-                  "titles": ["Admin Avatar Upload"],
-                  "ports": ["TCP 80"],
+                  "tags": ["SQLi", "Password Cracking", "File Upload"],
+                  "answers": [flags["database"], flags["user"]],
+                  "titles": ["Database Flag", "User Flag"],
+                  "web": True,
               },
               "challenges/usage-7za-listfile/7za-listfile.md": {
                   "category": "Linux Privilege Escalation",
                   "level": "medium",
-                  "tags": ["Sudo"],
-                  "answers": [flags["root"]],
-                  "titles": ["Archive Maintenance"],
-                  "ports": ["TCP 80", "TCP 22"],
+                  "tags": ["SQLi", "Password Cracking", "File Upload", "Credential Reuse", "SSH", "Sudo"],
+                  "answers": [flags["database"], flags["user"], flags["root"]],
+                  "titles": ["Database Flag", "User Flag", "Root Flag"],
+                  "web": False,
               },
           }
 
@@ -108,10 +108,15 @@ jobs:
               assert answers == expected["answers"], (relative, answers)
               assert titles == expected["titles"], (relative, titles)
 
-              assert "<TARGET_IP> usage.trytopwn.test" in body, f"{relative}: missing hosts setup"
-              assert "admin.usage.trytopwn.test" not in body, f"{relative}: hidden vhost pre-disclosed"
-              for port in expected["ports"]:
-                  assert port in body, f"{relative}: missing {port}"
+              if expected["web"]:
+                  assert "**访问入口：** `http://<TARGET_IP>:80/`" in body, f"{relative}: missing real Web entry"
+                  assert "<TARGET_IP> usage.trytopwn.test" in body, f"{relative}: missing required initial hosts mapping"
+                  assert "TCP 80" in body, f"{relative}: missing Web port"
+                  assert "admin.usage.trytopwn.test" not in body, f"{relative}: hidden vhost pre-disclosed"
+              else:
+                  assert not re.search(r"https?://|<TARGET_IP>|usage\\.trytopwn\\.test|TCP\\s+(?:80|22)", body, re.I), (
+                      f"{relative}: non-Web Challenge discloses HTTP/SSH entry information"
+                  )
               for detail in internal_details:
                   assert detail.lower() not in body.lower(), (
                       f"{relative}: player-facing implementation detail {detail!r}"
@@ -119,8 +124,9 @@ jobs:
 
           admin = (root / "challenges/usage-admin-avatar-upload/admin-avatar-upload.md").read_text()
           archive = (root / "challenges/usage-7za-listfile/7za-listfile.md").read_text()
-          assert "从靶机初始状态开始" in admin and "无需先完成" in admin and "管理后台" in admin
-          assert "从靶机初始状态开始" in archive and "无需先完成" in archive and "TCP 22" in archive
+          assert "管理后台" in admin
+          assert "从靶机初始状态开始" not in admin and "无需先完成" not in admin
+          assert "从靶机初始状态开始" not in archive and "无需先完成" not in archive
           assert "前置条件" not in admin and "前置条件" not in archive
 
           print("PASS: Usage Challenge metadata, Flag bindings, Quiz Hints, independent entry points, hosts/ports and non-disclosure")
