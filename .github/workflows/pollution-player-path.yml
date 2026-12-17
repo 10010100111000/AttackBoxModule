@@ -54,9 +54,9 @@ jobs:
                   "tags": ["XXE", "Authentication Bypass"],
               },
               "challenges/pollution-user/开发平台值班.md": {
-                  "answers": [flags["user"]],
-                  "category": "Linux Privilege Escalation",
-                  "tags": ["XXE", "LFI", "FastCGI"],
+                  "answers": [flags["web"], flags["user"]],
+                  "category": "Linux Fundamentals",
+                  "tags": ["XXE", "LFI"],
               },
               "challenges/pollution/集成平台事故复盘.md": {
                   "answers": [flags["web"], flags["user"], flags["root"]],
@@ -73,9 +73,14 @@ jobs:
               assert re.search(r"(?m)^lab:\s*pollution\s*$", meta), filename
               tags = re.findall(r"(?m)^  - (.+)$", meta)
               assert tags == expected["tags"], (filename, tags)
-              assert "**初始访问入口：** `http://<靶机 IP>:80/`" in content, filename
+              brief = content.split("~~~quiz", 1)[0]
+              if filename == "challenges/pollution-web/员工权限复核.md":
+                  assert "**访问入口：** `http://<靶机 IP>:80/`" in brief, filename
+              else:
+                  assert not re.search(r"https?://|靶机 IP|<靶机 IP>|Redis/TCP\\s*6379", brief, re.I), filename
               for hostname in ("collect.trytopwn.test", "forum.collect.trytopwn.test", "developers.collect.trytopwn.test"):
                   assert hostname not in content, (filename, hostname)
+              assert not re.search(r"从全新靶机|不依赖|前一道 Challenge|完成记录", brief), filename
               assert "BASE = \"http://pollution-target\"" in pathlib.Path("labs/pollution/tests/full_chain.py").read_text()
               blocks = re.findall(r"(?ms)^~~~quiz\s*\n(.*?)^~~~\s*$", content)
               answers = [
@@ -88,8 +93,6 @@ jobs:
               for index, block in enumerate(blocks, 1):
                   assert re.search(r"(?m)^kind:\s*flag\s*$", block), (filename, index)
                   assert re.search(r"(?m)^hint:\s*\|", block), (filename, index)
-              if "pollution-user" in filename or filename.startswith("challenges/pollution/"):
-                  assert "不依赖" in content, filename
           print("PASS: Challenge categories, tags, entries, host mappings, progressive hints and ordered Flag answers")
           PY
 
