@@ -10,12 +10,12 @@
 
 | 二次复核状态 | 数量 | 说明 |
 |---|---:|---|
-| 二次复核完成 | 116 | 36 个 Lab 总项 + 80 份 Challenge 文件 |
+| 二次复核完成 | 120 | 37 个 Lab 总项 + 83 份 Challenge 文件 |
 | 复核中 / 待验收 | 8 | Editorial：1 个 Lab 总项 + 1 份 Challenge 文件；HackNet：1 个 Lab 总项；Headless：1 个 Lab 总项 + 2 份 Challenge；Health：3 份 Challenge |
-| 待二次复核 | 56 | 尚未开始第二轮检查 |
+| 待二次复核 | 52 | 尚未开始第二轮检查 |
 | **历史首轮已完成母集** | **180** | 95 + 8 + 77 |
 
-另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 116 项、复核中 8 项、待复核 56 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
+另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 120 项、复核中 8 项、待复核 52 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
 
 ## 首批已完成二次复核项目索引（初始 37 项）
 
@@ -77,7 +77,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 30 | `intense` | 二次复核完成 | 已核对 Flask / SQLite 实现、公开源码包、SQLi 错误 oracle、secret-prefix SHA-256 Cookie、重复字段解析顺序与管理员日志路径穿越。该 Lab 是原 HTB Intense 的 Web-only 教学改编：本地不实现原机后续 SNMP RCE 和二进制 Root 链，Challenge 只承诺 Web Flag。稳定 0.1.0 release 已补齐，`flags/user.txt`、Manifest、Challenge 答案一致；运行时 `start.sh` 从 `INTENSE_WEB_FLAG` 写入 `/home/analyst/user.txt`。玩家 E2E #50024279111 成功，真实 HTTP 客户端从公开页面与源码下载开始，经过 SQLite 错误 oracle、SHA-256 length extension、管理员会话与路径穿越取得精确 Flag。外部依据：zweilosec（HTB Intense）https://github.com/zweilosec/htb-writeups/blob/master/linux-machines/hard/intense-write-up.md；IppSec（2020-11-14）https://www.youtube.com/watch?v=nBg6zUalb7c。 |
 | 31 | `ledger` | 二次复核完成 | 已核对三份 Challenge、固定上游源码版本、训练补丁、SQLite 数据、三枚 Flag Manifest 与真实 HTTP E2E。上游 MIT Invoice Management System 固定于 `0cf5d2dd7058d7a206e8aec4bb24919b133756c9`；本地为明确标注的教学改编，不宣称上游 CVE。Stage 1 移除发票 owner check，Stage 2 保留原始开票流程中未限定 seller 的 Product 主键查询，Stage 3 移除卖家目录的 admin-role gate 但保留登录要求。Docker EXPOSE 8000 与 Gunicorn 0.0.0.0:8000 一致。三枚 Flag 均与 Manifest / flags/*.txt / Challenge 答案一致。复用 Run #47152199307（成功）；当前 `labs/ledger/**` 与该验收提交无差异，三份 Challenge 分别使用新注册卖家账户，不复用会话。 |
 | 32 | `nibbles` | 二次复核完成 | 已核对原始 Nibbleblog 4.0.3 源码、Docker/Apache/PHP、官方安装器初始化、My Image 上传控制器、sudoers 与 personal.zip 结构。公开路径：HTML 注释发现博客目录→admin:nibbles→CVE-2015-6967 My Image PHP 上传→nibbler→personal.zip→可写 monitor.sh→sudo root。上游 Nibbleblog 固定提交 `6fe138276e82ed604bb35a960327a4ac0b485097`；本地 Alpine/Apache 运行环境及未公开的 personal.zip 为明确教学适配，利用原语与权限链保持一致。首页 IP 入口可达；CMS 规范域名 `nibbles.trytopwn.test` 在发现博客目录后需映射，已补充到 Web Challenge 正文。User/Root Manifest 与镜像种子一致。复用 Run #50006275035（成功）：integrated、web、root 三种模式分别使用全新目标实例；当前 labs/nibbles 与该验收提交无差异。额外的 `challenges/nibbles/Nibbles.md` 已抽查但不属于 180 项母集，不计入 Challenge 统计。外部依据：Cornfield（2023-02-02）https://cornfield.sh/htb-nibbles/；Strikoder https://strikoder.com/writeups/nibbles。 |
-| 33 | `oouch` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 33 | `oouch` | 二次复核完成 | 已逐项核对 OAuth Consumer / Authorization Server、Nginx Host 路由、uWSGI socket、D-Bus C 服务、SSH 双账户边界与 Flag 权限。Web 入口 IP:5000 可由 Nginx 默认 server block 访问；OAuth 重定向会显露 `auth.oouch.test:8000` 与 `consumer.oouch.test:5000`，由学员按实际 Location/redirect_uri 发现并映射，不应在正文预先泄露后续 Host。完整链：账户关联 CSRF→管理员资料 Web Flag→开发者注册 Confidential Authorization Code 客户端→授权 GET CSRF→`/api/get_ssh/` 泄露 qtc SSH key→qtc→qtc-app→可写 uWSGI socket→Flask contact→root D-Bus command injection。D-Bus policy 阻止 qtc-app 直接调用，但允许 www-data；uWSGI socket mode 0666 是信任边界。公开 writeup 还记录 `UWSGI_FILE=exec://` 可作为到 www-data 的替代路径；本地目标保留此 uWSGI 能力，Root Challenge 的目标仍是 D-Bus 边界，不限定单一路径。Manifest、三份 flags 文件与三道 Challenge 累计答案一致。复用 Run #50006283200（成功），当前 labs/oouch 与该运行时提交无差异。Root 测试从真实 SSH 双跳后发送原始 uWSGI 请求，经实际 D-Bus 服务触发 root 命令，不通过 docker exec 直接取得 root Flag。外部依据：usd HeroLab / Tobias Neitzel（2020-08-01）https://herolab.usd.de/en/hack-the-box-oouch-writeup/；HTB 官方 Oouch Synopsis（2020-02-29）https://www.hackthebox.com/machines/oouch。 |
 | 34 | `openadmin` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 35 | `outbound` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 36 | `overgraph` | 待二次复核 | 尚未开始本轮二次复核。 |
@@ -173,9 +173,9 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 126 | `challenges/ledger-stock-transfer/Stock-Transfer.md` | 二次复核完成 | Web Security / Medium / IDOR / Business Logic。正文围绕普通卖家开票时的商品归属问题；Quiz 正确累计 Invoice + Inventory 两枚 Flag。Hint 指向正常开票时商品选择与商品所属卖家的关系。复用 Run #47152199307 Stage 2：第二个全新卖家账户完成正常注册、客户和商品创建，再将外部商品 ID 放入正常开票请求，取得受限商品记录 Flag。 |
 | 127 | `challenges/nibbles-my-image-upload/my-image-upload.md` | 二次复核完成 | Web Security / Easy / File Upload。保留 IP:80 初始入口；补充在发现博客目录后映射 `nibbles.trytopwn.test` 的必要说明，不提前给出 `/nibbleblog/` 路径。Quiz 逐步核对版本、管理员用户名、CVE-2015-6967、My Image 插件、PHP 执行身份，最后提交 nibbler User Flag；此 Web 利用直接取得 OS 用户权限，和 User Flag 是同一物理目标，不另造 Web Flag。答案与 Manifest / `/home/nibbler/user.txt` 一致。复用 Run #50006275035 的独立 `web` 新目标模式。外部依据：Cornfield（2023-02-02）https://cornfield.sh/htb-nibbles/；CVE-2015-6967。 |
 | 128 | `challenges/nibbles-sudo-monitor/sudo-monitor.md` | 二次复核完成 | Linux Privilege Escalation / Easy；正文不提供 HTTP URL、端口或 Host。已去掉重复场景句，并将 User Flag Quiz 调整到维护归档与 sudo 枚举之前，符合实际 Web→User→Root 顺序。Quiz 累计 User + Root 两枚 Flag，与 Manifest 一致；Hint 指向归档、sudo 授权路径和脚本可写权限，不直接给出修改命令。复用 Run #50006275035 的独立 `root` 新目标模式，完整经过真实上传 foothold、User Flag、personal.zip、sudo monitor script 与 Root Flag。外部依据：Cornfield（2023-02-02）https://cornfield.sh/htb-nibbles/；Strikoder https://strikoder.com/writeups/nibbles。 |
-| 129 | `challenges/oouch-root/Oouch Root.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 130 | `challenges/oouch-user/Oouch User.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 131 | `challenges/oouch-web/Oouch Web.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 129 | `challenges/oouch-root/Oouch Root.md` | 二次复核完成 | Linux Privilege Escalation / Hard。正文不提供 HTTP URL、端口或 Host；Quiz 累计 Web + User + Root 三枚 Flag，答案与 Manifest 一致。问题按实际权限链排列：内部 SSH 2222→uWSGI Unix Socket `/tmp/uwsgi.socket`→D-Bus well-known name→Root Flag。Hint 指向 qtc-app 的 socket 写权限和高权限服务输入验证，不给出具体 uWSGI 包或命令。复用 Run #50006283200 Root 阶段：通过 qtc/qtc-app 两次真实 SSH 认证、raw uWSGI 请求和 D-Bus 服务取得 Root Flag。 |
+| 130 | `challenges/oouch-user/Oouch User.md` | 二次复核完成 | Linux Fundamentals / Hard。已删除正文重复句；不提供 HTTP URL/端口。Quiz 累计 Web + User 两枚 Flag，OAuth 客户端类型、Authorization Code、`/api/get_ssh/` 与实际授权服务器一致。Hint 对应管理员资料中的开发者应用注册信息及资源接口，不直接泄露 SSH 私钥。复用 Run #50006283200 User 阶段：真实 OAuth token 交换与 SSH key API 响应后，使用 qtc 私钥登录并取得 User Flag。 |
+| 131 | `challenges/oouch-web/Oouch Web.md` | 二次复核完成 | Web Security / Hard / OAuth / CSRF。入口规范为 `http://<靶机 IP>:5000/`；Nginx 该端口默认 server block 可通过 IP 访问，后续 OAuth redirect_uri 会暴露需要映射的 Host，不提前在正文泄露。Quiz 回调路径 `/oauth/connect/token`、state 参数与 Web Flag 均准确；Hint 对应账户关联回调缺少 state/session 绑定、管理员访问用户反馈链接及受保护资料访问。复用 Run #50006283200 Web/OAuth 阶段：真实注册普通 Consumer 与 OAuth 账户，提交回调链接，管理员 bot 访问后将 qtc 关联至玩家身份，再通过 OAuth 登录读取管理员资料 Web Flag。 |
 | 132 | `challenges/openadmin/OpenAdmin.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 133 | `challenges/openadmin-nano-sudo/nano-sudo.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 134 | `challenges/openadmin-ona-xajax-rce/ona-xajax-rce.md` | 待二次复核 | 尚未开始本轮二次复核。 |
