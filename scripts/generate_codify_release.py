@@ -28,14 +28,41 @@ def new_flag() -> str:
 
 
 def flag_answer_spans(content: str, path: Path) -> list[tuple[int, int, str]]:
-    blocks = list(re.finditer(r"(?ms)^~~~quiz[ \\t]*\\n(.*?)^~~~[ \\t]*$", content))
+    blocks = list(re.finditer(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$", content))
     if not blocks:
         raise SystemExit(f"{path.relative_to(ROOT)} contains no Quiz blocks")
     flags: list[tuple[int, int, str]] = []
     for index, block in enumerate(blocks, start=1):
         body = block.group(1)
         kinds = list(re.finditer(r"(?m)^kind: (question|flag)$", body))
-        answers = list(re.finditer(r'(?m)^answer: "([^"]+)"
+        answers = list(re.finditer(r'(?m)^answer: "([^"]+)"$', body))
+        hints = list(re.finditer(r"(?m)^hint: \|$", body))
+        if len(kinds) != 1 or len(answers) != 1 or len(hints) != 1:
+            raise SystemExit(
+                f"{path.relative_to(ROOT)} Quiz {index} must have exactly one kind, answer and Hint"
+            )
+        if kinds[0].group(1) == "flag":
+            answer = answers[0]
+            flags.append((block.start(1) + answer.start(1), block.start(1) + answer.end(1), answer.group(1)))
+    return flags
+
+
+def sync_challenge(path: Path, names: tuple[str, ...], values: dict[str, str], check: bool) -> None:
+    content = path.read_text(encoding="utf-8")
+    if not re.search(r"(?m)^lab: codify$", content):
+        raise SystemExit(f"{path.relative_to(ROOT)} is missing lab: codify")
+    matches = flag_answer_spans(content, path)
+    if len(matches) != len(names):
+        raise SystemExit(f"{path.relative_to(ROOT)}: expected {len(names)} Flag Quiz answers, found {len(matches)}")
+    updated = content
+    for (start, end, actual), name in reversed(list(zip(matches, names))):
+        expected = values[name]
+        if check and actual != expected:
+            raise SystemExit(f"{path.relative_to(ROOT)} has an out-of-sync {name} Flag answer")
+        updated = updated[:start] + expected + updated[end:]
+    if not check and updated != content:
+        path.write_text(updated, encoding="utf-8")
+
 
 def main() -> None:
     parser = argparse.ArgumentParser()
