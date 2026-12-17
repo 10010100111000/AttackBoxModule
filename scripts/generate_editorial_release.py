@@ -18,7 +18,7 @@ NAMES = ("web", "user", "root")
 FLAG_RE = re.compile(r"TTP\{[a-z2-7]{16}\}")
 VERSION_RE = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
 LOCATIONS = {"web": "/opt/editorial/web.txt", "user": "/home/dev/user.txt", "root": "/root/root.txt"}
-PERMISSIONS = {"web": "root:root 0644", "user": "dev:dev 0640", "root": "root:root 0600"}
+PERMISSIONS = {"web": "root:dev 0640", "user": "dev:dev 0640", "root": "root:root 0600"}
 
 
 def new_flag() -> str:
