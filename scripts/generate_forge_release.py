@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LAB = ROOT / "labs/forge"
 MANIFESTS = LAB / "flags/releases"
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
-FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
+FLAG_RE = re.compile(r"^TTP\{(?!([a-z2-7])\1{15})[a-z2-7]{16}\}$")
 FLAG_NAMES = ("ssrf", "ftp", "user", "root")
 CHALLENGES = {
     "root": (ROOT / "challenges/forge/Forge.md", ["ssrf", "ftp", "user", "root"]),
