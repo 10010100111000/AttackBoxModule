@@ -1,6 +1,9 @@
 ---
 category: Linux Privilege Escalation
 tags:
+  - SQLi
+  - Password Cracking
+  - File Upload
   - Credential Reuse
   - SSH
   - Sudo
