@@ -117,6 +117,8 @@
 
 | Strutted | [PR #213](https://github.com/10010100111000/AttackBoxModule/pull/213)、[分阶段 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/47365660283)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47366366140) | configured | Web、SSH 与 tcpdump Root 阶段分别通过独立 CI；尚无一次连续 Web RCE → SSH → Root 玩家 E2E，因此保留 configured / partial。 |
 
+| DomXss | [PR #366](https://github.com/10010100111000/AttackBoxModule/pull/366) | configured | 栖云帮助中心自主训练 Lab：hash、localStorage、postMessage 三条 DOM source → innerHTML sink，管理员自动化 Bot（同镜像 Chromium，随容器启动）审阅同站搜索链接取内部备忘 Flag。本地真实 Chromium 业务/DOM 路径/取旗/重启验证通过；专用 CI workflow 文件因 GitHub App 缺少 workflows 写权限尚未推送，CI 证据待补。 |
+
 
 (../catalog/web-curriculum.json)。
 
@@ -135,7 +137,7 @@
 
 ## 下一步
 
-**当前 catalog 共 72 台 Lab，69 台具备相应 E2E 通过证据（29 台统一、37 台专用完整链、3 台专用分阶段），其余 3 台待完成：Horizontall（Strapi/Ignition 完整链）、Underpass（SNMP 凭据发现链）与 Strutted（连续攻击链）。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 已合并，main 合并后 E2E 复验通过。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
+**当前 catalog 共 73 台 Lab，69 台具备相应 E2E 通过证据（29 台统一、37 台专用完整链、3 台专用分阶段），其余 4 台待完成：Horizontall（Strapi/Ignition 完整链）、Underpass（SNMP 凭据发现链）、Strutted（连续攻击链）与 DomXss（专用 CI workflow 待推送后跑 E2E）。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 已合并，main 合并后 E2E 复验通过。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
 
 ## Race 发布门槛
 

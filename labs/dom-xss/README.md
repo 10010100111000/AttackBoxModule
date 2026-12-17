@@ -93,6 +93,17 @@ Chromium headless shell + pyppeteer 2.0.0（管理员审阅 Bot）、Alpine 3.23
 监听 8080。应用以 `domapp` 运行，Bot 以 `dombot` 运行，审阅队列与
 管理员口令文件位于组权限受限的 `/run/dom-xss/`。
 
+**管理员自动化（同镜像、随容器启动、无人点击）**：Bot 不是外部服务，
+而是打进同一个 Docker 镜像（`bot/review.py` + Chromium + pyppeteer），
+由入口脚本 `scripts/start.sh` 在 Web 应用健康后自动以 `dombot` 身份
+启动。Bot 启动时先用真实 Chromium 走登录页完成一次管理员登录自检，
+通过后才写 `bot.ready`；容器 HEALTHCHECK 同时要求 `/healthz` 正常且
+`bot.ready` 在 2 分钟内被 Bot 刷新，因此容器显示 healthy 即代表
+管理员自动化已就绪。玩家只需通过 HTTP 提交审阅链接，Bot 自动从队列
+领取、登录管理员账号、打开链接、等待页面脚本执行，并通过管理员 API
+把审阅标记为已完成；失败时最多自动重试 3 次。全过程不需要任何人
+手动点击，攻击端也不代替管理员操作。
+
 ## 普通路径验收表（G2）
 
 | 来源页面/控件 | 路由或 API | 预期正常行为 | 验证方式 |

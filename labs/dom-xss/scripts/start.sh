@@ -39,6 +39,7 @@ until curl -fsS http://127.0.0.1:8080/healthz >/dev/null 2>&1; do
   fi
   sleep 1
 done
+rm -f /run/dom-xss/profiles/bot.ready
 su-exec dombot python3 /opt/dom-xss/bot/review.py &
 bot_pid=$!
 while kill -0 "$web_pid" 2>/dev/null && kill -0 "$bot_pid" 2>/dev/null; do sleep 1; done
