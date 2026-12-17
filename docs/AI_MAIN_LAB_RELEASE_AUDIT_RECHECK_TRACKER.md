@@ -10,10 +10,10 @@
 
 | 二次复核状态 | 数量 | 说明 |
 |---|---:|---|
-| 二次复核完成 | 71 | 24 个 Lab 总项 + 47 份 Challenge 文件 |
+| 二次复核完成 | 84 | 27 个 Lab 总项 + 57 份 Challenge 文件 |
 | 复核中 / 待验收 | 8 | Editorial：1 个 Lab 总项 + 1 份 Challenge 文件；HackNet：1 个 Lab 总项；Headless：1 个 Lab 总项 + 2 份 Challenge；Health：3 份 Challenge |
-| 待二次复核 | 101 | 尚未开始第二轮检查 |
-| **历史首轮已完成母集** | **180** | 71 + 8 + 101 |
+| 待二次复核 | 88 | 尚未开始第二轮检查 |
+| **历史首轮已完成母集** | **180** | 84 + 8 + 88 |
 
 另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。本轮累计触碰 84 项：67 项母集二次复核完成，Editorial 2 项正在复核；另有 BountyHunter 两份、Cap 两份、Environment 两份、Era 六份 Challenge 已完成内容复核，Caption 3 份仍在处理中。
 
@@ -91,11 +91,11 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 44 | `principal` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 45 | `race` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 46 | `sau` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 47 | `shared` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 48 | `shocker` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 47 | `shared` | 二次复核完成 | 四份 Challenge 均按原始 HTB Shared 路径复核：custom_cart Cookie SQLi→james_mason SSH→IPython 8.0.0 startup→dan_smith→redis_connector_dev 凭据→loopback Redis 6.0.15/CVE-2022-0543。Manifest 三枚 Flag 与四份 Challenge 答案一致；Integrated 为 Web+User+Root，Checkout 为 Web，IPython 为 Web+User，Redis 为 Web+User+Root。初始 Web 主站需映射 shared.trytopwn.test，checkout 子域从正常结算跳转发现后再映射；非 Web Challenge 不给 HTTP/Host 入口。Go helper 明文凭据恢复属于本地改编（原始公开路径通过 Redis AUTH 流量捕获），其余关键漏洞路径忠实复现。复用 Shared Release Run #36（49668624412）：三个全新目标分别通过 Web/User/Root，精确验证累计 Flag，并确认 dan_smith 无权读取 Root Flag。纯文案/Hint 修订未改 Flag、运行时和利用路径，不重跑 E2E。
+| 48 | `shocker` | 二次复核完成 | 三份 Challenge 的正文、Quiz、Hint、分类/Tag、入口和 User/Root Flag 映射已核对。Manifest 仅含 User/Root 两枚物理 Flag，因此不虚构 Web Flag；Uptime Monitor 与 Maintenance Audit 共享 shelly User Flag，Root 题累计 User+Root。只有 Web Challenge 给出 IP:80；Root/集成题不泄露 HTTP/SSH 入口。公开路径为 Apache CGI Bash 4.3 Shellshock→shelly→sudo NOPASSWD Perl→root，匹配本地 Docker、Apache CGI、`/usr/lib/cgi-bin/user.sh`、sudoers 与 Flag 文件。复用 Shocker E2E Run #49757076947：三个全新目标分别完成 Web-only、Root 专项（User+Root）和综合题（User+Root），均精确取得对应 Flag。Uptime Monitor 仅删除“不要求 SSH/Root”的平台验收说明，Flag/实现未变，不重跑 E2E。
 | 49 | `soccer` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 50 | `soulmate` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 51 | `strutted` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 51 | `strutted` | 二次复核完成 | 三份 Challenge 的正文、Quiz、Hint、Tag、入口及 Web/User/Root 累计 Flag 与 1.0.0 Manifest 一致。只有 Web 题给出 IP:80；User/Root 不给 HTTP URL/Host。公开路径：Apache Struts 6.3.0.1/CVE-2024-53677 上传路径穿越→Tomcat 执行→读取 tomcat-users.xml 中保留的样例凭据→SSH james→sudo tcpdump post-rotation helper→root。Upload.java、Nginx default_server、Tomcat 配置、sudoers 和 Flag 落点支持该链；本地使用 tcpdump -z helper 的 root 路径与原题 tcpdump 后处理思路一致。复用完整玩家链 Run #49260173132（Web Flag、SSH james/User Flag、真实 tcpdump Root Flag 均通过）及当前三阶段独立验收 Run #49758950947（三个全新目标分别验证 Web、Web+User、Web+User+Root）。后续 Dockerfile 仅更新 Ubuntu/Nginx 包快照，未改上传、凭据、权限、Flag 或利用路径；本轮仅题面文案修订，不重跑 E2E。
 | 52 | `usage` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 53 | `validation` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 54 | `variatype` | 待二次复核 | 尚未开始本轮二次复核。 |
@@ -194,22 +194,22 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 147 | `challenges/race/Race.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 148 | `challenges/race-web/Race Web.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 149 | `challenges/sau-user-foothold/Sau User Foothold.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 150 | `challenges/shared/Shared.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 151 | `challenges/shared-cookie/Checkout Cookie Injection.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 152 | `challenges/shared-ipython/IPython Scheduled Startup.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 153 | `challenges/shared-redis/Redis Lua Sandbox Escape.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 154 | `challenges/shocker/Shocker.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 155 | `challenges/shocker-cgi-shellshock/Uptime Monitor.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 156 | `challenges/shocker-sudo-perl/Maintenance Audit.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 150 | `challenges/shared/Shared.md` | 二次复核完成 | 综合题正文不泄露 HTTP URL/端口/Host；三枚 Flag 顺序为 Web、dan_smith User、Root，与 Manifest 一致。Quiz Hint 指向 custom_cart Cookie、IPython startup 和 redis_connector_dev/Redis Lua 真实线索。公开依据 0xdf（2022-11-12）、HHousen（原题路径）及 7Rocky（2022-11-12）。复用 Shared Run #36（49668624412）Root 模式完整链，三个阶段 Flag 均精确验证。
+| 151 | `challenges/shared-cookie/Checkout Cookie Injection.md` | 二次复核完成 | Web Security/SQLi；给出 `https://shared.trytopwn.test/` 并要求映射初始主机，符合 HTTPS vhost、跨子域 `.shared.trytopwn.test` Cookie Domain 与结算跳转；checkout 子域要求从正常结算流程发现后映射，不预先泄露。单枚 Web Flag 与 Manifest 一致，Hint 指向 custom_cart 商品编码查询。复用 Shared Run #36 Web 模式：全新目标通过正常购物流程并从公开 checkout 路径取得精确 Web Flag。
+| 152 | `challenges/shared-ipython/IPython Scheduled Startup.md` | 二次复核完成 | Linux Privilege Escalation；正文无 HTTP URL/Host。Quiz 累计 Web+User 两枚 Flag，与 Manifest 一致；Hint 指向 IPython 启动配置和定时任务执行账户。复用 Shared Run #36 User 模式：全新目标重走 Web SQLi/SSH/IPython 路径，取得精确 Web/User Flag，并验证 dan_smith 无权读取 Root Flag。
+| 153 | `challenges/shared-redis/Redis Lua Sandbox Escape.md` | 二次复核完成 | Linux Privilege Escalation；正文无 HTTP URL/Host。Quiz 累计 Web+User+Root 三枚 Flag，与 Manifest 一致；Hint 指向 redis_connector_dev、Redis 认证、版本和 Lua 执行环境。公开路径 CVE-2022-0543 忠实复现；Go helper 凭据恢复为本地改编。复用 Shared Run #36 Root 模式：全新目标从 Web SQLi 开始，经 SSH/IPython/Redis 隧道完成 Root Flag 验证。
+| 154 | `challenges/shocker/Shocker.md` | 二次复核完成 | 综合题含 shelly User+Root 两枚 Flag（无独立 Web Flag），与 Manifest 一致；不提供 HTTP URL/SSH 端口。公开路径 Shellshock→sudo Perl 与本地 Bash 4.3/CGI/Perl sudoers 匹配。复用 Run #49757076947 综合场景：全新目标精确取得 User+Root Flag。
+| 155 | `challenges/shocker-cgi-shellshock/Uptime Monitor.md` | 二次复核完成 | Web Security；保留真实 IP:80 入口，无需 hosts；发现 CGI 目录与 user.sh 由学员侦察。仅提交共享的 shelly User Flag；已删除“不要求 SSH/Root”的内部验收说明。复用 Run #49757076947 Web-only 场景：全新目标从公开 HTTP 入口取得精确 User Flag。
+| 156 | `challenges/shocker-sudo-perl/Maintenance Audit.md` | 二次复核完成 | Linux Privilege Escalation；不提供 HTTP/SSH 入口。Quiz 包含共享 User Flag、NOPASSWD、Perl 路径及 Root Flag；Hint 对应 CGI 执行身份与真实 sudoers。复用 Run #49757076947 maintenance-audit 场景：独立新目标取得 User+Root 两枚 Flag。
 | 157 | `challenges/soulmate/Soulmate.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 158 | `challenges/soulmate-crushftp-admin-access/CrushFTP Admin Access.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 159 | `challenges/soulmate-erlang-credentials/Erlang Credentials.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 160 | `challenges/soulmate-erlang-ssh/Erlang SSH.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 161 | `challenges/soulmate-php-webshell-upload/PHP Webshell Upload.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 162 | `challenges/soulmate-ssh-foothold/SSH Foothold.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 163 | `challenges/strutted-user/SSH Foothold.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 164 | `challenges/strutted-linux/Strutted Linux.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 165 | `challenges/strutted-web/Strutted Web.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 163 | `challenges/strutted-user/SSH Foothold.md` | 二次复核完成 | Linux Fundamentals；Quiz 累计 Tomcat Web Flag+james User Flag；不提供 HTTP URL/Host。Hint 指向公开上传服务和 Tomcat 凭据配置。复用 Strutted Run #49758950947 User 模式：独立新目标经 Web 上传取得 Web Flag，再 SSH james 取得 User Flag。
+| 164 | `challenges/strutted-linux/Strutted Linux.md` | 二次复核完成 | Linux Privilege Escalation；Quiz 累计 Web+User+Root 三枚 Flag；不提供 HTTP URL/Host，正文已移除平台验收式“独立完成前序阶段”措辞。Hint 对应 Tomcat 配置凭据、james sudo tcpdump 和 post-rotation helper。复用 Run #49758950947 Root 模式：独立新目标验证完整三阶段玩家链。
+| 165 | `challenges/strutted-web/Strutted Web.md` | 二次复核完成 | Web Security/File Upload/Path Traversal；给出真实 `http://<靶机IP>:80/`，Nginx default_server 接受 IP Host。单枚 Tomcat Web Flag 与 Manifest 一致；Hint 指向公开项目包、Struts 版本和上传参数。复用 Strutted Run #49758950947 Web 模式：独立新目标通过真实 Struts 上传路径取得精确 Web Flag。
 | 166 | `challenges/titanic-booking/PassengerManifest.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 167 | `challenges/titanic-engineering/PrivateLedger.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 168 | `challenges/underpass/Underpass.md` | 待二次复核 | 尚未开始本轮二次复核。 |
