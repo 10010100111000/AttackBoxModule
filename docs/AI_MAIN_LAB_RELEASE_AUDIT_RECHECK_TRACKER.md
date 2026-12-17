@@ -10,12 +10,12 @@
 
 | 二次复核状态 | 数量 | 说明 |
 |---|---:|---|
-| 二次复核完成 | 47 | 16 个 Lab 总项 + 31 份 Challenge 文件 |
+| 二次复核完成 | 48 | 17 个 Lab 总项 + 31 份 Challenge 文件 |
 | 复核中 / 待验收 | 2 | Editorial：1 个 Lab 总项 + 1 份 Challenge 文件 |
-| 待二次复核 | 131 | 尚未开始第二轮检查 |
+| 待二次复核 | 130 | 尚未开始第二轮检查 |
 | **历史首轮已完成母集** | **180** | 37 + 2 + 141 |
 
-另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。本轮累计触碰 58 项：47 项母集二次复核完成，Editorial 2 项正在复核；另有 BountyHunter 两份、Cap 两份、Environment 两份 Challenge 已完成内容复核，Caption 3 份仍在处理中。
+另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。本轮累计触碰 65 项：48 项母集二次复核完成，Editorial 2 项正在复核；另有 BountyHunter 两份、Cap 两份、Environment 两份、Era 六份 Challenge 已完成内容复核，Caption 3 份仍在处理中。
 
 ## 已完成二次复核的 37 项
 
@@ -63,7 +63,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 16 | `django-debug-xss` | 二次复核完成 | 正式 Challenge 位于 `challenges/harbor-registry/港湾资料审查.md`；已将英文正文/Quiz 改为中文，收敛重复注册异常与编辑审核 Hint；生成器增加只读 `--check`，E2E/release 工作流路径同步。静态内容契约 #49982238810 通过；运行时未改，复用真实玩家链与 patched negative control #49788965788。 |
 | 17 | `editorial` | 复核中 / 待验收 | 已新增 Web Flag（内部 API 的封面审核记录，仅 dev API 账户可读），建立不可变 `0.2.0` Manifest，更新 Docker/entrypoint/API/smoke/E2E，Challenge 改为 Web→User→Root 累计三枚 Flag。首次 E2E #49983468324 失败；已补 Docker build context 白名单和 dev/www-data 文件读取边界检查，等待下一轮独立玩家验收。 |
 | 18 | `environment` | 二次复核完成 | Root 综合题已删除 HTTP 入口、Nginx 默认 vhost/hosts 说明和“三阶段”内部描述；修正“系统管理员”称谓；Category/Tags 改为 Authentication Bypass、File Upload、SSH、Sudo；三个 Flag 标题与 Hint 改为更准确且不过度剧透的玩家引导。Web 专项保留直接 IP:80 入口，统一 Authentication Bypass Tag，Hint 收敛环境参数与上传校验的提示。Flag 未变，复用完整玩家 E2E #46687775032。
-| 19 | `era` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 19 | `era` | 二次复核完成 | 六份 Challenge 全部补齐 category/tags，重写重复 Summary 和模板化正文，删除综合题中列举五枚 Flag 的“提交范围”，修正 Web 专项入口与非 Web 题入口披露，Flag Quiz 标题/Hint 中文化并收敛剧透；五个阶段的累计 Flag 映射保持 Archive→FTP/Identity→User→Root 的真实分支关系。五份显示名称中文化，并同步更新 `generate_era_release.py` 与 release workflow 路径。Flag 未变，复用既有独立阶段 E2E 证据；本轮不主动重跑。
 | 20 | `expressway` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 21 | `facts` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 22 | `forgot` | 待二次复核 | 尚未开始本轮二次复核。 |
@@ -239,3 +239,9 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | `challenges/cap-setuid/能力边界审查.md` | 二次复核完成 | 原文件名 `Setuid-Surprise` 与真实 `cap_setuid` 文件能力机制混淆，已改为“能力边界审查”。新增可观察的 `cap_setuid` Question；保留 User+Root 累计 Flag，Hint 引导检查 capability 与 UID 变化，不泄露利用命令。Category/Capabilities Tag 与真实考点一致。复用 #47548410339；仅改 Challenge 内容，Flag 与运行时未变。 |
 | `challenges/environment/Environment.md` | 二次复核完成 | Root 综合题删除非 Web URL/端口/hosts 信息、内部三阶段说明及“系统管理员”称谓；修正 Quiz 标题、Flag 提示和 `~~~quiz` 围栏格式；Tag 从宽泛的 Credential Access 改为实际考核的 Authentication Bypass、File Upload、SSH、Sudo。Web/User/Root Flag 顺序与 Manifest 一致。复用 #46687775032。 |
 | `challenges/environment-web/Environment Web.md` | 二次复核完成 | 保留 Web 专项 IP:80 直接入口；Tag `Auth Bypass` 统一为规范 `Authentication Bypass`；去除模板化场景标题，收敛 Hint，避免直接泄露环境参数及文件上传绕过细节。单枚 Web Flag 与 Manifest 一致，复用 #46687775032。 |
+| `challenges/era/Era.md` | 二次复核完成 | 综合题删除“提交范围”五枚 Flag 清单和重复的内部提交说明；补齐 Linux Privilege Escalation 分类及八个真实考点 Tag；Summary/正文改为完整业务委托，不列攻击链或入口；五枚 Flag 的累计顺序与 Manifest 一致。复用 Era 独立阶段验收。 |
+| `challenges/era-archive/归档资料审查.md` | 二次复核完成 | Web Security / IDOR，直接提供 IP:80 初始入口；题面聚焦文件归属与下载访问边界，Summary/Hint 中文化且不列解法。单枚 Archive Flag 与 Manifest 一致。 |
+| `challenges/era-ftp/部署凭据审查.md` | 二次复核完成 | Linux Fundamentals；Archive→FTP 两枚 Flag 累计；补齐 IDOR、Password Cracking、Credential Reuse、FTP Tag；非 Web 题不披露 HTTP URL；Hint 不直接给出具体文件路径或凭据。 |
+| `challenges/era-identity/账户身份恢复.md` | 二次复核完成 | Web Security / IDOR / Authentication Bypass，直接提供 IP:80；Archive→Identity 累计；Hint 引导核对目标账户与当前会话身份，不直接写出绕过步骤。 |
+| `challenges/era-user/本地账户访问.md` | 二次复核完成 | Linux Fundamentals；Archive/FTP/Identity/User 四枚累计；补齐 IDOR、Password Cracking、Credential Reuse、FTP、SSH Tag；非 Web 题不披露 URL；Hint 收敛 PHP stream wrapper/SSH2 线索。 |
+| `challenges/era-signer/签名校验审查.md` | 二次复核完成 | Linux Privilege Escalation；完整五枚累计 Flag；补齐前序考点与 SUID/Cron Tag；Summary/Hint 聚焦完整性验证，不泄露二进制替换或签名伪造步骤。复用 root 阶段完整玩家链。 |
