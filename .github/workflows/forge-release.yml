@@ -76,6 +76,9 @@ jobs:
               assert re.search(r"(?m)^lab: forge$", text), filename
               actual = re.findall(r'(?m)^answer: "([^"]+)"$', text)
               assert actual == expected, (filename, actual, expected)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              for name in ("ssrf", "ftp", "user", "root"):
+                  output.write(f"{name}={flags[name]}\\n")
           print("PASS: immutable manifest = four baked seeds = three cumulative Challenge answer sets")
           PY
           python3 -m py_compile scripts/generate_forge_release.py labs/forge/app.py labs/forge/scripts/remote-manage.py labs/forge/tests/acceptance.py
@@ -105,8 +108,8 @@ jobs:
           for mode in web user root; do
             echo "=== Formal Forge $mode Challenge: fresh target ==="
             docker rm -f forge-release-target 2>/dev/null || true
-            docker run -d --name forge-release-target --network forge-release \\
-              --network-alias forge-target --memory 384m --cpus 1 --pids-limit 128 \\
+            docker run -d --name forge-release-target --network forge-release \
+              --network-alias forge-target --memory 384m --cpus 1 --pids-limit 128 \
               ttp-forge:release >/dev/null
             ready=0
             for attempt in $(seq 1 60); do
@@ -121,10 +124,10 @@ jobs:
               sleep 2
             done
             test "$ready" = 1
-            docker run --rm --network forge-release --network-alias forge-player \\
-              -e TARGET_URL=http://forge-target \\
-              -e CHALLENGE_MODE="$mode" \\
-              -e EXPECTED_SSRF_FLAG -e EXPECTED_FTP_FLAG -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \\
+            docker run --rm --network forge-release --network-alias forge-player \
+              -e TARGET_URL=http://forge-target \
+              -e CHALLENGE_MODE="$mode" \
+              -e EXPECTED_SSRF_FLAG -e EXPECTED_FTP_FLAG -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
               ttp-forge-attacker:release
             docker stats --no-stream forge-release-target
             docker rm -f forge-release-target >/dev/null
@@ -155,10 +158,10 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "labs/forge/flags/releases/$RELEASE_VERSION.json" \\
-            labs/forge/flags/ssrf.txt labs/forge/flags/ftp.txt labs/forge/flags/user.txt labs/forge/flags/root.txt \\
-            "challenges/forge/Forge.md" \\
-            "challenges/forge-internal-portal/Internal Portal.md" \\
+          git add "labs/forge/flags/releases/$RELEASE_VERSION.json" \
+            labs/forge/flags/ssrf.txt labs/forge/flags/ftp.txt labs/forge/flags/user.txt labs/forge/flags/root.txt \
+            "challenges/forge/Forge.md" \
+            "challenges/forge-internal-portal/Internal Portal.md" \
             "challenges/forge-ssh-foothold/SSH Foothold.md"
           if ! git diff --cached --quiet; then
             git commit -m "chore(forge): generate verified Flags for $RELEASE_VERSION"
