@@ -47,6 +47,17 @@ hint: |
 ~~~
 
 ~~~quiz
+title: 系统日志的读取权限组
+kind: question
+prompt: |
+  哪个 Linux 用户组的成员可以读取系统日志文件？
+answer: "adm"
+match: trim
+hint: |
+  取得普通用户访问后，检查账户的附加组，并确认这些组对系统日志的访问权限。
+~~~
+
+~~~quiz
 title: 主机普通用户的访问标记
 kind: flag
 prompt: |
@@ -54,5 +65,5 @@ prompt: |
 answer: "TTP{55k3a2mg5vpikime}"
 match: trim
 hint: |
-  检查系统中与员工登录活动相关的记录，判断其中的信息是否能够用于验证普通用户身份。
+  检查系统日志中与员工登录活动相关的记录，确认其中是否包含可用于验证普通用户身份的信息。
 ~~~
