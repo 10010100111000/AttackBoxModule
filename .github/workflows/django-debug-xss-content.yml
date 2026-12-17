@@ -1,0 +1,81 @@
+name: Django Debug XSS Challenge content contract
+
+on:
+  push:
+    branches:
+      - audit/main-labs-challenge-quality-20261214
+    paths:
+      - "challenges/harbor-registry/**"
+      - "scripts/generate_django_debug_release.py"
+      - "labs/django-debug-xss/flags/**"
+      - ".github/workflows/django-debug-xss-e2e.yml"
+      - ".github/workflows/django-debug-xss-release.yml"
+      - ".github/workflows/django-debug-xss-content.yml"
+  pull_request:
+    paths:
+      - "challenges/harbor-registry/**"
+      - "scripts/generate_django_debug_release.py"
+      - "labs/django-debug-xss/flags/**"
+      - ".github/workflows/django-debug-xss-e2e.yml"
+      - ".github/workflows/django-debug-xss-release.yml"
+      - ".github/workflows/django-debug-xss-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  content-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify immutable Flag, Quiz syntax and player-facing content
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_django_debug_release.py
+          ruby -e 'require "yaml"; ARGV.each { |file| YAML.parse_file(file) }' .github/workflows/django-debug-xss-e2e.yml .github/workflows/django-debug-xss-release.yml
+          python3 scripts/generate_django_debug_release.py --version 0.1.0 --check
+          python3 - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          manifest = json.loads(Path("labs/django-debug-xss/flags/releases/0.1.0.json").read_text(encoding="utf-8"))
+          flag = manifest["flag"]
+          assert re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", flag)
+          assert Path("labs/django-debug-xss/flags/user.txt").read_text(encoding="utf-8").strip() == flag
+
+          path = Path("challenges/harbor-registry/港湾资料审查.md")
+          content = path.read_text(encoding="utf-8")
+          parts = content.split("---", 2)
+          assert len(parts) == 3, path
+          meta, body = parts[1], parts[2]
+          assert re.search(r"(?m)^category: Web Security$", meta)
+          assert re.search(r"(?m)^level: medium$", meta)
+          assert re.search(r"(?m)^lab: django-debug-xss$", meta)
+          assert re.findall(r"(?m)^  - (.+)$", meta) == ["XSS"]
+          assert "**访问入口：** `http://<靶机 IP>:8000/`" in body
+          assert "Harbor Registry allows" not in body
+          assert "Submit the complete Web Flag" not in body
+          assert "CVE-2017-12794" not in content
+          assert "Django 1.11.4" not in content
+          assert "/staff/flag" not in content and "editorial.flag" not in content
+          assert "/etc/hosts" not in content and "hosts" not in content.lower()
+
+          blocks = []
+          for part in body.split("~~~quiz")[1:]:
+              block, separator, _ = part.partition("~~~")
+              assert separator, "Unclosed Quiz block"
+              blocks.append(block)
+          assert len(blocks) == 1
+          fields = {}
+          for line in blocks[0].splitlines():
+              if ":" in line:
+                  key, value = line.split(":", 1)
+                  fields[key.strip()] = value.strip()
+          assert fields.get("kind") == "flag"
+          assert fields.get("title") == "编辑审核流程的访问标记"
+          assert fields.get("hint") == "|"
+          assert fields.get("match") == "trim"
+          assert fields.get("answer", "").strip('"') == flag
+          print("PASS: release Manifest, baked seed, localized Challenge, Web entry, Quiz Hint and disclosure rules")
+          PY
