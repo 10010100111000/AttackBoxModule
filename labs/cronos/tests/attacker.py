@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Network-only test: actual BIND AXFR -> mysqli SQLi -> OS command -> cron root."""
+"""Network-only stage test: fresh-target DNS, SQLi, www-data and root Challenge paths."""
 import os,time,shlex,socket
 import requests
 import dns.query,dns.zone,dns.resolver,dns.reversename,dns.rdatatype
