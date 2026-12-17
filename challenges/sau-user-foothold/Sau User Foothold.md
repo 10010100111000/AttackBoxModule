@@ -14,11 +14,9 @@ lab: sau
 
 ## 任务
 
-从公开请求收集服务开始，检查服务端请求转发的访问范围，并调查内部监控应用的登录处理方式，取得 puma 用户的 User Flag。
+Request Baskets 用于收集并转发 HTTP 请求，内部监控应用则负责处理服务状态与登录操作。检查请求转发配置和内部应用的输入处理方式，最终取得应用运行账户的 Flag。
 
 **访问入口：** `http://<靶机IP>:55555/`。
-
-本题从全新靶机实例开始，在取得 puma 的命令执行能力并读取 User Flag 后结束，不要求 SSH 登录或 Root 提权。
 
 ~~~quiz
 title: 获取 puma 用户的 User Flag
@@ -28,5 +26,5 @@ prompt: |
 answer: "TTP{o3st4smc3ylmg5la}"
 match: trim
 hint: |
-  检查 Request Baskets 创建 basket 时的转发目标和响应设置，确认能否读取目标内部的 HTTP 服务。进入 Maltrail 登录页面后，再观察 username 参数在登录失败处理中的行为。
+  检查请求收集服务如何配置转发目标，再对照内部监控应用的登录失败处理，关注用户输入在服务端如何被使用。
 ~~~
