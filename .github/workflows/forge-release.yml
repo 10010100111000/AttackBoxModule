@@ -1,4 +1,4 @@
-name: Forge versioned baked-Flag release
+name: Forge formal Flag generation and player acceptance
 
 on:
   push:
@@ -15,7 +15,6 @@ on:
 
 permissions:
   contents: write
-  packages: write
 
 concurrency:
   group: forge-release-${{ inputs.version || '0.1.0' }}
@@ -133,22 +132,9 @@ jobs:
             docker rm -f forge-release-target >/dev/null
           done
 
-      - uses: docker/setup-buildx-action@v3
-
-      - name: Login to GHCR
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Publish the E2E-verified formal target image
-        env:
-          IMAGE: ghcr.io/${{ github.repository_owner }}/attackbox-labs:forge-v${{ steps.release.outputs.version }}
+      - name: Record the locally built image verified by all three player paths
         run: |
-          set -euo pipefail
-          docker buildx build --pull --push -f labs/forge/Dockerfile -t "$IMAGE" labs/forge
-          echo "Published verified target image: $IMAGE" >> "$GITHUB_STEP_SUMMARY"
+          docker image inspect ttp-forge:release --format 'VERIFIED_TARGET_IMAGE_BYTES={{.Size}}' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Commit formal manifest, baked seeds and synchronized Challenge answers
         env:
