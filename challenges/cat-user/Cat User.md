@@ -11,7 +11,7 @@ level: medium
 lab: cat
 ---
 
-The Best Cat Competition 是一个猫咪作品征集平台。比赛团队使用后台工具维护业务。请从平台提供的目标开始，独立完成必要调查与利用，最终取得目标主机上的普通用户访问权限。
+The Best Cat Competition 是一个猫咪作品征集平台。比赛团队负责维护平台及相关业务资料。请从平台提供的目标开始，独立完成必要调查与利用，最终取得目标主机上的普通用户访问权限。
 
 ~~~quiz
 title: 评委审核页面使用的会员字段
@@ -36,7 +36,7 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 比赛网站的服务器 Flag
+title: 比赛网站的访问标记
 kind: flag
 prompt: |
   请提交从比赛网站服务器取得的完整 Flag。
@@ -47,7 +47,7 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 主机普通用户的 User Flag
+title: 主机普通用户的访问标记
 kind: flag
 prompt: |
   请提交通过本题取得的普通用户权限下可读取的完整 Flag。
