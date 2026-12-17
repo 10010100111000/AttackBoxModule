@@ -8,10 +8,10 @@ LAB=ROOT/"labs/gavel"
 FLAGS=LAB/"flags"
 MANIFESTS=FLAGS/"releases"
 CHALLENGES=[
- ROOT/"challenges/gavel-pdo/Gavel-Sort-Order.md",
- ROOT/"challenges/gavel-runkit/Gavel-Rules.md",
- ROOT/"challenges/gavel-user/Gavel-User.md",
- ROOT/"challenges/gavel-complete/Gavel-Complete.md",
+ ROOT/"challenges/gavel-pdo/库存查询审计.md",
+ ROOT/"challenges/gavel-runkit/竞拍规则执行.md",
+ ROOT/"challenges/gavel-user/本地账户权限审查.md",
+ ROOT/"challenges/gavel-complete/完整主机安全评估.md",
 ]
 VERSION_RE=re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
 FLAG_RE=re.compile(r"^TTP\{[a-z2-7]{16}\}$")
