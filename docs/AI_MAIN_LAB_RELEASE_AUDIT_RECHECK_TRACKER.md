@@ -10,16 +10,16 @@
 
 | 二次复核状态 | 数量 | 说明 |
 |---|---:|---|
-| 二次复核完成 | 31 | 9 个 Lab 总项 + 22 份 Challenge 文件 |
+| 二次复核完成 | 35 | 10 个 Lab 总项 + 25 份 Challenge 文件 |
 | 复核中 / 待验收 | 0 | 180 条首轮已完成母集内无进行中项目 |
-| 待二次复核 | 149 | 尚未开始第二轮检查 |
-| **历史首轮已完成母集** | **180** | 31 + 0 + 149 |
+| 待二次复核 | 145 | 尚未开始第二轮检查 |
+| **历史首轮已完成母集** | **180** | 35 + 0 + 145 |
 
-另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。本轮累计触碰 34 项：31 项二次复核完成，Caption 3 份仍在处理中。
+另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。本轮累计触碰 38 项：35 项二次复核完成，Caption 3 份仍在处理中。
 
-## 已完成二次复核的 31 项
+## 已完成二次复核的 35 项
 
-- Caption、Cat、Chemistry、Code、Codify、Conversor、Cronos、CrossFit、Cursed Stale Policy 九个 Lab 总项。
+- Caption、Cat、Chemistry、Code、Codify、Conversor、Cronos、CrossFit、Cursed Stale Policy、Delivery 十个 Lab 总项。
 - Cat：`Cat.md`、`Cat User.md`、`Cat Contest.md`。
 - Chemistry：`系统权限审查.md`、`CIF Analyzer.md`。
 - Code：`最后一份备份.md`、`一行不差.md`、`夜班守则.md`。
@@ -28,6 +28,7 @@
 - Cronos：`综合安全评估.md`、`区域记录审查.md`、`业务身份审查.md`、`网络诊断审查.md`、`定时任务审查.md`。
 - CrossFit：`IronPulse Web.md`、`Shift Supervisor.md`、`Archive Duty.md`。
 - Cursed Stale Policy：`cursed-stale-policy.md`。
+- Delivery：`Email Identity.md`、`SSH Foothold.md`、`Root Access.md`。
 
 Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成项，本轮尚未补完静态内容契约，因此仍单独列为进行中，不计入 180 项母集。
 
@@ -57,7 +58,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 12 | `cronos` | 二次复核完成 | 修正五份 Challenge 的题面、Quiz、Hint、Tag、累计 Flag；静态契约 #49979536569 通过，E2E workflow 与 release workflow 语法检查通过；运行时未改，复用完整链 #49269674624。 |
 | 13 | `crossfit` | 二次复核完成 | 修正 User/Root 正文中的阶段依赖说明、HTTP 入口提示和过度具体的 Hint；Root Flag 标题改为 root 用户。静态内容契约 #49979939658 通过；运行时未改，复用独立 Web/User/Root 完整玩家链 #48164735877。 |
 | 14 | `cursed-stale-policy` | 二次复核完成 | 题面保留 Web Security/CSP/Easy 与 IP:8000 入口；复核 3 道 CSP Question 的答案/Hint 顺序和单枚 Flag；补齐 Flag Quiz 缺失的 Hint。静态内容契约 #49980564165 通过；运行时未变，复用真实 Chromium 玩家链 #48640053361。 |
-| 15 | `delivery` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 15 | `delivery` | 二次复核完成 | 修正 User/Root 正文中泄露 HTTP/SSH 入口和开发验收说明的问题；User 累计 Web+User，Root 累计 Web+User+Root；补齐三题每道 Flag Quiz 的 Hint；难度与原 HTB Easy 对齐。静态契约 #49981336869 通过；运行时未改，复用完整玩家链 #47637705815。 |
 | 16 | `django-debug-xss` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 17 | `editorial` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 18 | `environment` | 待二次复核 | 尚未开始本轮二次复核。 |
@@ -134,9 +135,9 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 89 | `challenges/crossfit-user/Shift Supervisor.md` | 二次复核完成 | User Challenge 正文删除“从全新实例”“完成 Web 阶段”和公开 HTTP 入口等开发说明；改为独立总体目标；Hint 不再直接给出哈希破解/SSH 操作步骤；累计 Web+User Flag。静态 #49979939658；复用 E2E #48164735877。 |
 | 90 | `challenges/crossfit-web/IronPulse Web.md` | 二次复核完成 | Web Challenge 保留直接 IP:80 入口；背景与 Hint 只描述会员留言和内部复核行为，不直接点名漏洞利用步骤；单独提交 Web Flag。静态 #49979939658；复用 E2E #48164735877。 |
 | 91 | `challenges/cursed-stale-policy/cursed-stale-policy.md` | 二次复核完成 | Flag Quiz 原先缺 Hint，已补充策略生命周期/唯一性方向的引导；其余 Question/答案顺序与实际 CSP nonce 行为一致。静态契约 #49980564165 通过；运行时未改，复用 #48640053361。 |
-| 92 | `challenges/delivery-identity/Email Identity.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 93 | `challenges/delivery-root/Root Access.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 94 | `challenges/delivery-user/SSH Foothold.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 92 | `challenges/delivery-identity/Email Identity.md` | 二次复核完成 | Web 题保留真实 IP:80 入口；移除“平台教学扩展”内部说明；Flag Quiz 补充邮件身份信任边界 Hint。静态 #49981336869；复用 E2E #47637705815。 |
+| 93 | `challenges/delivery-root/Root Access.md` | 二次复核完成 | Root 题删除 HTTP/SSH URL、端口和开发验收步骤；从目标初始状态描述 root 总目标；累计提交 Web+User+Root；Flag 标题改为 root 用户的访问标记。静态 #49981336869；复用 E2E #47637705815。 |
+| 94 | `challenges/delivery-user/SSH Foothold.md` | 二次复核完成 | User 题删除 HTTP URL/端口、hosts 说明及开发验收指令；从目标初始状态描述普通用户目标；累计提交 Web+User；Flag Quiz 补 Hint。静态 #49981336869；复用 E2E #47637705815。 |
 | 95 | `challenges/editorial/editorial.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 96 | `challenges/expressway-root/Expressway Root Access.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 97 | `challenges/expressway-user/Expressway VPN Access.md` | 待二次复核 | 尚未开始本轮二次复核。 |
