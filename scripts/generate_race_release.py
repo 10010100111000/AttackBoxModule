@@ -40,7 +40,7 @@ def main():
         (flags_dir / f"{name}.txt").write_text(flags[name] + "\n")
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
 
-    challenge_path = ROOT / "challenges/race/Race.md"
+    challenge_path = ROOT / "challenges/race/系统维护审计.md"
     challenge = challenge_path.read_text()
     answers = list(re.finditer(r'(?m)^answer:\s*"([^"]+)"$', challenge))
     if len(answers) != 3:
@@ -50,7 +50,7 @@ def main():
         challenge = challenge[:match.start(1)] + value + challenge[match.end(1):]
     challenge_path.write_text(challenge)
 
-    web_challenge_path = ROOT / "challenges/race-web/Race Web.md"
+    web_challenge_path = ROOT / "challenges/race-web/内容管理审查.md"
     web_challenge = web_challenge_path.read_text()
     web_answers = list(re.finditer(r'(?m)^answer:\s*"([^"]+)"$', web_challenge))
     if len(web_answers) != 1:
