@@ -257,7 +257,7 @@ jobs:
           docker build --pull --progress=plain -t ttp-cat-attacker:e2e \
             -f labs/cat/tests/Dockerfile.attacker labs/cat/tests
 
-      - name: Verify the complete player attack chain against the single target
+      - name: Verify Web, User and complete Root Challenges on separate fresh targets
         env:
           RELEASE_VERSION: ${{ inputs.release_version || format('0.1.0-ci.{0}', github.run_id) }}
         run: |
@@ -265,13 +265,39 @@ jobs:
           WEB_FLAG=$(python3 -c 'import json,os; print(json.load(open("labs/cat/flags/releases/" + os.environ["RELEASE_VERSION"] + ".json"))["flags"]["web"])')
           USER_FLAG=$(python3 -c 'import json,os; print(json.load(open("labs/cat/flags/releases/" + os.environ["RELEASE_VERSION"] + ".json"))["flags"]["user"])')
           ROOT_FLAG=$(python3 -c 'import json,os; print(json.load(open("labs/cat/flags/releases/" + os.environ["RELEASE_VERSION"] + ".json"))["flags"]["root"])')
-          docker run --rm --network cat-e2e --network-alias cat-attacker \
-            --memory 512m --cpus 1 --pids-limit 128 \
-            -e TARGET_HOST=cat.trytopwn.test \
-            -e EXPECTED_WEB_FLAG="$WEB_FLAG" \
-            -e EXPECTED_USER_FLAG="$USER_FLAG" \
-            -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
-            ttp-cat-attacker:e2e
+          docker rm -f cat-target >/dev/null 2>&1 || true
+          for stage in web user root; do
+            echo "=== Fresh Cat target for $stage Challenge ==="
+            docker rm -f cat-player-target >/dev/null 2>&1 || true
+            docker run -d --name cat-player-target --network cat-e2e --network-alias cat-target --network-alias cat.trytopwn.test \
+              --memory 1g --cpus 2 --pids-limit 256 ttp-cat:e2e >/dev/null
+            ready=0
+            for attempt in $(seq 1 120); do
+              state=$(docker inspect -f '{{.State.Status}}' cat-player-target)
+              health=$(docker inspect -f '{{.State.Health.Status}}' cat-player-target)
+              if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+                docker logs cat-player-target
+                exit 1
+              fi
+              if [ "$health" = healthy ]; then ready=1; break; fi
+              sleep 2
+            done
+            test "$ready" = 1
+            case "$stage" in
+              web) player=/opt/cat-tests/attack_web.py ;;
+              user) player=/opt/cat-tests/attack_user.py ;;
+              root) player=/opt/cat-tests/attack.py ;;
+            esac
+            docker run --rm --network cat-e2e --network-alias cat-attacker \
+              --memory 512m --cpus 1 --pids-limit 128 \
+              -e TARGET_HOST=cat.trytopwn.test \
+              -e EXPECTED_WEB_FLAG="$WEB_FLAG" \
+              -e EXPECTED_USER_FLAG="$USER_FLAG" \
+              -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
+              ttp-cat-attacker:e2e python3 "$player"
+            docker rm -f cat-player-target >/dev/null
+          done
+          echo "PASS: Web, cumulative User and complete Root player paths each started from a clean target and stopped at the intended Flag checkpoint."
 
       - name: Commit stable Cat release manifest and synchronized Challenge answers
         if: github.event_name == 'workflow_dispatch' && inputs.release_version != ''
