@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var API_BASE = '';
+  var API_BASE = /^\\d{1,3}(?:\\.\\d{1,3}){3}$/.test(window.location.hostname) ? '' : 'http://internal-api.graph.ttp';
   var app = angular.module('oneGraphApp', ['ngRoute']);
   app.config(['$routeProvider', '$locationProvider', function ($routeProvider, $locationProvider) {
     $locationProvider.html5Mode(true);
