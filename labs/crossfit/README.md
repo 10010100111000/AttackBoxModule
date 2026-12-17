@@ -59,4 +59,4 @@ The Lab is one Linux Docker target. Apache/PHP, MariaDB, vsftpd, OpenSSH, cron, 
 
 ## Release boundary
 
-Content, terminology, difficulty, spoiler review, generated writeups and the independent player path have been checked on the current branch. The remaining action is one consolidated PR and its PR-triggered CI review. No Worker deployment, GHCR publication or production rollout is claimed.
+Content, terminology, difficulty, spoiler review, generated writeups and the independent player path have been checked on the current branch. This review keeps the work on the dedicated audit branch. No Worker deployment, GHCR publication or production rollout is claimed.
