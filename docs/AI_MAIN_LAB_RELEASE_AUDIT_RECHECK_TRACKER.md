@@ -45,7 +45,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 
 | # | 原首轮项目 | 二次复核状态 | 本轮证据 / 备注 |
 |---:|---|---|---|
-| 1 | `alert` | 二次复核完成 | 本轮限定为 Challenge 内容复核：正文与 Markdown 分享/团队审阅业务一致；Web 入口 IP:8080 与 Docker 暴露端口一致；`link_share` 参数对应分享链接；外部消息读取 403 对应 loopback 限制；Hint 仅引导比较访客与审阅者的访问范围；XSS、Path Traversal Tag 对应实际学习目标；单枚 Web Flag 与 Manifest/答案一致。运行时与 Flag 未修改，复用既有浏览器 E2E #46173478010。
+| 1 | `alert` | Challenge 内容通过；运行时待处理 | Challenge 正文、Summary、入口、Quiz、Hint、Tag、单枚 Web Flag 已完成内容复核。另行倒查发现当前分支 `contact.php` 写入 `/srv/alert/site/messages/`，但 Dockerfile 创建及 `bot/review.py` 读取 `/srv/alert/messages/`，消息目录不一致会使审阅机器人找不到提交内容。历史 E2E #46173478010 对应旧 main commit `2b2f074f`，不是当前分支运行时证据；#533c145 仅为服务启动/健康检查，不是玩家完整链。当前分支需修复该目录问题并执行一次针对性 Alert E2E 后，才能将 Lab 总项关闭。本轮先不扩大运行时修改范围。
 | 2 | `bike` | 二次复核完成 | Challenge 正文、Web IP:80 入口、SSTI Quiz/Hint、Handlebars 4.1.1、Manifest/seed/答案一致性已复核。公开路径与本地 `server.js` 的模板源码拼接及 `handlebars.compile()` 一致；独立攻击端通过 HTTP 验证普通回显、解析错误、命令执行身份 `root` 和精确 Flag。复用 E2E Run #48716516173；与该证据提交比较，Dockerfile、server.js、verify_ssti.py、exploit.py、Manifest、workflow 均未变化；本轮仅 Challenge 文案为纯文字调整，可复用该 E2E。
 | 3 | `bountyhunter` | 二次复核完成 | Lab 总项的 Challenge 内容核对已完成；当前保留两道题：Web XXE 凭据发现专项，以及从初始状态覆盖 XXE→SSH development/User→sudo Skytrain/eval→Root 的综合题。正式 0.1.0 Manifest 与 User/Root Quiz 答案一致；复用独立 Web/Root 玩家 E2E #49959969605，Flag 与运行路径未改。
 | 4 | `cap` | 二次复核完成 | 两道 Challenge 的阶段边界、正文、Summary、Quiz/Hint、分类、Tag、难度和 Flag 累计已逐项复核。User 专项止于 Nathan User Flag；Root 综合题从初始状态重走历史 PCAP→FTP 凭据→SSH/User→Python capability→Root。正式 Manifest 与两枚 Flag Quiz 一致；Flag 与运行时未变，复用历史完整玩家 E2E #47548410339。
