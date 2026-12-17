@@ -5,12 +5,12 @@ tags:
   - Cron
   - FTP
   - SSH
-summary: 俱乐部的自动化维护任务持续处理会员消息，但它们的执行身份与文件权限是否匹配？
+summary: 俱乐部的自动化维护流程持续处理会员消息，请评估相关操作的权限边界。
 level: hard
 lab: crossfit
 ---
 
-请从全新靶机实例开始，不依赖其他 Challenge 的会话、Flag 或已取得的主机权限。从公开 HTTP 入口开始，独立完成网站服务账户与普通系统账户阶段，再审计自动化维护任务、文件传输服务与归档流程，取得系统管理员权限。
+IronPulse Performance Club 使用自动化流程处理会员消息与日常归档。请从目标初始状态开始，独立完成必要的侦察与安全评估，最终取得目标主机的 root 权限。
 
 ~~~quiz
 title: 网站服务账户
@@ -33,11 +33,11 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 系统管理员
+title: root 用户的访问标记
 kind: flag
 prompt: |
-  提交系统管理员持有的完整 Root Flag。
+  请提交目标主机最高权限下取得的完整 Flag。
 answer: "TTP{dpnvk674ehot4lra}"
-hint: 检查消息处理程序如何把数据库中的收件人字段交给命令执行组件，再核对 root 定时归档任务对文件名和符号链接的处理。
+hint: 检查自动化消息处理与归档流程，关注外部输入如何影响程序执行和文件操作，并确认相关权限边界。
 match: trim
 ~~~
