@@ -4,8 +4,8 @@ set -eu
 # generates or rotates player Flags.
 grep -Eq '^TTP\{[a-z2-7]{16}\}
 grep -Eq '^TTP\{[a-z2-7]{16}\}$' /root/root.txt
-chown root:root /opt/editorial/web.txt
-chmod 0644 /opt/editorial/web.txt
+chown root:dev /opt/editorial/web.txt
+chmod 0640 /opt/editorial/web.txt
 chown dev:dev /home/dev/user.txt
 chmod 0640 /home/dev/user.txt
 chown root:root /root/root.txt
