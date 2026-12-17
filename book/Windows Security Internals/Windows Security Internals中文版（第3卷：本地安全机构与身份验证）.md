@@ -4392,7 +4392,7 @@ PS> Remove-LocalUser $user
 
 ```
 PS> Start-Win32ChildProcess ((Get-NtProcess -Current).Win32ImagePath)
--RequiredPrivilege SeTcbPrivilege,SeAssignPrimaryTokenPrivilege
+-RequiredPrivilege SeTcbPrivilege,SeIncreaseQuotaPrivilege,SeAssignPrimaryTokenPrivilege
 ```
 
 接下来，确保在同一台机器的不同桌面上同时有两个用户已认证。如果您使用快速用户切换，您将能够轻松确认每个桌面上都创建了一个进程。
