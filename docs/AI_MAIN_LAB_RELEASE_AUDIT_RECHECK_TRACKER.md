@@ -10,12 +10,12 @@
 
 | 二次复核状态 | 数量 | 说明 |
 |---|---:|---|
-| 二次复核完成 | 37 | 11 个 Lab 总项 + 26 份 Challenge 文件 |
+| 二次复核完成 | 39 | 12 个 Lab 总项 + 27 份 Challenge 文件 |
 | 复核中 / 待验收 | 4 | Editorial、Alert：各 1 个 Lab 总项 + 1 份 Challenge 文件 |
-| 待二次复核 | 139 | 尚未开始第二轮检查 |
+| 待二次复核 | 137 | 尚未开始第二轮检查 |
 | **历史首轮已完成母集** | **180** | 37 + 2 + 141 |
 
-另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。本轮累计触碰 44 项：37 项二次复核完成，Editorial 2 项、Alert 2 项正在复核，Caption 3 份仍在处理中。
+另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。本轮累计触碰 46 项：39 项二次复核完成，Editorial 2 项、Alert 2 项正在复核，Caption 3 份仍在处理中。
 
 ## 已完成二次复核的 37 项
 
@@ -46,7 +46,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | # | 原首轮项目 | 二次复核状态 | 本轮证据 / 备注 |
 |---:|---|---|---|
 | 1 | `alert` | 复核中 / 待验收 | 二次复核发现消息写入/读取目录不一致：`contact.php` 与 `messages.php` 原先指向 `/srv/alert/site/messages/`，而 bot 读取 `/srv/alert/messages/`；已修正两个 PHP 文件统一使用 `/srv/alert/messages/`。修复提交 `a09e585b25e653dd85fa2a617b47609d0e245c03`、`ac7b18831e3c2426a603c06b9d4a3f95ed021d14`。当前分支尚无 Alert 专属 E2E Run，待针对性验收。
-| 2 | `bike` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 2 | `bike` | 二次复核完成 | Challenge 正文、Web IP:80 入口、SSTI Quiz/Hint、Handlebars 4.1.1、Manifest/seed/答案一致性已复核。公开路径与本地 `server.js` 的模板源码拼接及 `handlebars.compile()` 一致；独立攻击端通过 HTTP 验证普通回显、解析错误、命令执行身份 `root` 和精确 Flag。复用 E2E Run #48716516173；与该证据提交比较，Dockerfile、server.js、verify_ssti.py、exploit.py、Manifest、workflow 均未变化；本轮仅 Challenge 文案为纯文字调整，可复用该 E2E。
 | 3 | `bountyhunter` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 4 | `cap` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 5 | `caption` | 二次复核完成 | Run #49964752678 |
@@ -108,7 +108,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 61 | `challenges/12-union-qualifier/uhc-qualifier.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 62 | `challenges/alert/Blind-Review.md` | 复核中 / 待验收 | 正文入口 `http://<靶机IP>:8080/` 与 `EXPOSE 8080`、`0.0.0.0:8080` 一致；Quiz 的 `link_share`、外部 403 与 Flag 答案分别对应 `visualizer.php`、`messages.php`、Manifest。真实链为 Markdown HTML passthrough → 站点团队 Chromium → loopback-only `messages.php` → 路径遍历读取私有 Web Flag。修正消息目录不一致后，待当前分支玩家 E2E 与静态内容验收。
 | 63 | `challenges/artificial/Artificial.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 64 | `challenges/bike/Bike.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 64 | `challenges/bike/Bike.md` | 二次复核完成 | 正文为简洁业务叙事，Web 题提供 IP:80；SSTI Tag 与真实考点一致，单枚 Root Flag 是 Web 进程以 root 身份执行命令的真实目标，并非遗漏 User 阶段。Flag Quiz 与 Manifest 精确一致；Hint 给出观察方向，没有直接提供利用链。复用 Run #48716516173（仅文案变更，运行时和 E2E 代码与证据提交一致）。公开参考：<https://haunter-actual.github.io/posts/HTB-SP-T1-Bike/>、<https://hackingbydoing.com/blog/hack-the-box-bike/>。
 | 65 | `challenges/boardlight-web/BoardLight Web.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 66 | `challenges/camera-database/Camera Database.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 67 | `challenges/cat-complete/Cat.md` | 二次复核完成 | Run #49965902553 |
