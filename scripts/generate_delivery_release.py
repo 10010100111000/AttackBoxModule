@@ -18,8 +18,8 @@ VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 CHALLENGES = {
     "web": (ROOT / "challenges/delivery-identity/Email Identity.md", ["web"]),
-    "user": (ROOT / "challenges/delivery-user/SSH Foothold.md", ["user"]),
-    "root": (ROOT / "challenges/delivery-root/Root Access.md", ["root"]),
+    "user": (ROOT / "challenges/delivery-user/SSH Foothold.md", ["web", "user"]),
+    "root": (ROOT / "challenges/delivery-root/Root Access.md", ["web", "user", "root"]),
 }
 
 
