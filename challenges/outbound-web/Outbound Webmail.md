@@ -13,7 +13,7 @@ Outbound 为员工提供内部 Webmail 服务。检查应用版本、账户设�
 
 **访问入口：** `http://mail.outbound.test/`
 
-将 `mail.outbound.test` 映射到靶机 IP 后访问。
+将靶机 IP 映射到 `mail.outbound.test` 后访问。
 
 ~~~quiz
 title: 获取邮件服务的内部审计 Flag
