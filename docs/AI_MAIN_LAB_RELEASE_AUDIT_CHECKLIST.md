@@ -29,7 +29,7 @@
 
 - 基准：已完成 160、部分完成 75、未审查 50、阻断 2；合计 287。
 - 本轮关闭 Cat 的 1 条 Lab 部分完成项，以及 3 条 Challenge 未审查项（Web-only、User、完整 Root）。
-- 更新后：**已完成 164 / 287（57.1%）**；部分完成 74；未审查 47；阻断 2。
+- 更新后：**已完成 164 / 287（57.1%）**；部分完成 74；未审查 46；阻断 2；N/A 1。
 - Cat 的 Web/User/Root 独立 E2E 证据为 Run #49941075076；没有把旧的单链通过记录重复计数。
 - 后续继续沿用 287 分母，不用下面 2026-12-16 的旧 284 项快照覆盖本基准。
 
@@ -263,7 +263,7 @@
 ### code-editor
 - [x] `challenges/code-editor/一行不差.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据；Web-only 仅要求编辑器服务账户 Flag；直接 HTTP IP:5000 入口正确，当前分支完整 E2E #49275470325 通过。
 ### code-execution
-- [ ] `challenges/code-execution/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [N/A] `challenges/code-execution/README.md` — 该文件明确标注为专题占位，尚无可发布 Challenge、Lab 目录、Dockerfile 或可运行入口；它只记录未来方向，不是学员题面，故不执行正文/Quiz/Hint/E2E 审查。
 ### code-night-shift
 - [x] `challenges/code-night-shift/夜班守则.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据；Root-only 从全新实例独立重走公开 Web/User/SSH 路径；直接 HTTP IP:5000 入口正确，当前分支完整 E2E #49275470325 通过。
 ### codeparttwo-root
