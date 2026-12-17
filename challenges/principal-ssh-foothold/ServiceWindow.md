@@ -8,9 +8,18 @@ level: medium
 lab: principal
 ---
 
-Principal 员工门户包含平台人员与服务账户的信息。请从公开门户重新完成身份审查，检查管理员可见的信息是否足以访问部署主机，并通过 SSH 验证部署账户的实际身份。本题从全新靶机开始，不依赖 Web Challenge 的完成记录或已有会话。
+Principal 员工门户包含平台人员与服务账户的信息。请从目标开始调查员工门户中的身份与部署信息，检查管理员可见的信息是否足以访问部署主机，并通过 SSH 验证部署账户的实际身份。
 
-**访问入口：** `http://<靶机IP>:8080/`（HTTP/8080）。完成应用侧调查后，再通过 SSH/TCP 22 验证部署账户。
+~~~quiz
+title: 身份安全审计记录
+kind: flag
+prompt: |
+  完成身份认证与管理员访问边界检查，提交内部审计记录中的完整 Web Flag。
+answer: "TTP{principal_jwe_plainjwt_admin_2026}"
+match: trim
+hint: |
+  检查 HTTP 响应头和前端脚本，确认认证框架及其公开密钥端点。注意 JWE 加密解决的是机密性，不能单独证明内部身份声明经过可信签名验证。
+~~~
 
 ~~~quiz
 title: Principal User Flag
