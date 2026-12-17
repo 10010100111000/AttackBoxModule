@@ -10,11 +10,29 @@ lab: previous
 
 # Developer Account
 
-PreviousJS 服务由 Linux 主机上的开发者账户维护。请从公开网站开始，独立调查文档门户和示例下载功能，确认应用配置是否暴露了可用于主机登录的凭据。
+PreviousJS 服务由 Linux 主机上的开发者账户维护。调查公开应用暴露的信息，确认应用配置是否泄露了可用于主机身份验证的凭据，并验证恢复的凭据是否能够用于登录开发者账户。
 
-**访问入口：** http://previous.test/
+~~~quiz
+title: 获取文档门户的 Flag
+kind: flag
+prompt: |
+  绕过文档门户的访问限制，提交页面展示的完整 Web Flag。
+answer: "TTP{gm2sdquxjthdr77i}"
+match: trim
+hint: |
+  对比匿名访问和正常登录后的 Docs 响应。检查 Next.js Middleware 使用的子请求标识，以及当前 Next.js 版本是否存在相关的授权绕过问题。
+~~~
 
-将 `previous.test` 解析到靶机 IP。目标提供 HTTP/80 和 SSH/22。本题不依赖 Docs Access 或 Download Challenge 的完成记录；需要从公开入口重新完成必要的前置调查，再通过 SSH 登录 Jeremy，只提交 User Flag。
+~~~quiz
+title: 获取下载服务的 Flag
+kind: flag
+prompt: |
+  检查示例下载接口的文件路径处理，读取并提交完整 File Flag。
+answer: "TTP{6vmfoel4dhdxijrn}"
+match: trim
+hint: |
+  检查下载接口如何把 example 参数转换为本地文件路径。除了应用示例目录，也应关注路径规范化和文件读取范围。
+~~~
 
 ~~~quiz
 title: 获取 Linux 普通用户的 Flag
@@ -24,5 +42,5 @@ prompt: |
 answer: "TTP{ybwoppvfwgcv5ey3}"
 match: trim
 hint: |
-  下载接口可以读取应用目录之外的文件。除了独立 Flag 文件，还要检查编译后的 NextAuth handler；关注 Credentials provider 的账户验证和密码回退逻辑，并验证发现的凭据能否用于 SSH。
+  下载接口可能读取应用目录之外的文件。检查编译后的 NextAuth handler，关注 Credentials provider 的账户验证逻辑，并验证发现的凭据是否也用于主机登录。
 ~~~
