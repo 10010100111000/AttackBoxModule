@@ -11,6 +11,8 @@ lab: outbound
 
 Outbound 的邮件服务与 Linux 主机使用不同的认证流程。调查员工邮箱中保存的账户信息，确认其中是否包含独立的主机登录凭据，并取得普通 Linux 用户的访问权限。
 
+**初始 Webmail 凭据：** `tyler` / `LhKL1o9Nm3X2`。
+
 ~~~quiz
 title: 获取邮件服务的内部审计 Flag
 kind: flag
