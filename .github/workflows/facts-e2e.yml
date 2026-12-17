@@ -46,9 +46,9 @@ jobs:
                   assert kind and answer, path
                   result.append((kind.group(1), answer.group(1)))
               return result
-          cms = quizzes(root / "challenges/facts-cms/ReadingRoom.md")
-          web = quizzes(root / "challenges/facts-web/AccountReview.md")
-          linux = quizzes(root / "challenges/facts-linux/QuietLedger.md")
+          cms = quizzes(root / "challenges/facts-cms/内容站点管理审查.md")
+          web = quizzes(root / "challenges/facts-web/账户与主机访问审查.md")
+          linux = quizzes(root / "challenges/facts-linux/系统维护权限审查.md")
           assert [a for k, a in cms if k == "flag"] == [flags["cms_admin"]]
           assert [a for k, a in web if k == "flag"] == [flags["cms_admin"], flags["user"]]
           assert [a for k, a in web if k == "question"] == ["role", "S3", "internal", "trivia"]
