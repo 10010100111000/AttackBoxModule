@@ -3,7 +3,7 @@ category: Linux Fundamentals
 tags:
   - SSH
 summary: 客户支持与团队协作服务中的运维资料可能关联着主机账户身份。
-level: medium
+level: easy
 lab: delivery
 ---
 
