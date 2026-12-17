@@ -10,7 +10,7 @@ import secrets
 LAB_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = Path(__file__).resolve().parents[3]
 FLAG_DIR = LAB_DIR / "flags"
-CHALLENGE = REPO_ROOT / "challenges" / "sau-user-foothold" / "Sau User Foothold.md"
+CHALLENGE = REPO_ROOT / "challenges" / "sau-user-foothold" / "回调转发审查.md"
 
 
 def new_flag() -> str:
