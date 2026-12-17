@@ -20,12 +20,12 @@
 第二轮复核单独统计，不覆盖首轮状态。逐项追踪表：`docs/AI_MAIN_LAB_RELEASE_AUDIT_RECHECK_TRACKER.md`。
 
 - 首轮曾标记完成的母集：**180 项**（57 个 Lab 总项 + 123 份 Challenge 文件）。
-- 第二轮已完成：**42 项**（14 个 Lab 总项 + 28 份 Challenge 文件）。
+- 第二轮已完成：**43 项**（15 个 Lab 总项 + 28 份 Challenge 文件）。
 - 第二轮进行中：**2 项**（Editorial：1 个 Lab 总项 + 1 份 Challenge 文件）。
-- 尚未开始第二轮：**136 项**。
+- 尚未开始第二轮：**135 项**。
 - 另有 Caption 的 3 份 Challenge 原本属于首轮 `[~]`，不计入 180 项母集；本轮已开始修订，静态内容验收待补。
 
-因此，当前本轮累计触碰 49 项：42 项母集二次复核完成，Editorial 2 项仍待验收，另有 BountyHunter 两份新结构 Challenge 已完成内容复核，Caption 3 份仍在处理中；首轮已完成母集中还有 136 项尚未二次复核。Cronos 静态内容契约 #49979536569 通过，运行时未修改，复用历史完整玩家链 #49269674624；CrossFit 静态内容契约 #49979939658 通过，运行时未修改，复用审查分支独立玩家/桌面验收 #49760603626；Cursed Stale Policy 静态内容契约 #49980564165 通过，运行时未修改，复用真实 Chromium E2E #48640053361；Delivery 静态内容契约 #49981336869 通过，运行时未修改，复用审查分支完整玩家/桌面/重启验收 #49726105566；Django Debug XSS 静态内容契约 #49982238810 通过，运行时未修改，复用审查分支完整玩家链及 patched negative control #49788965788。Editorial 发现原综合题缺少 Web Flag，已新增内部 API 可通过 SSRF 取得的独立 Web Flag，并更新 Manifest、镜像权限、API、玩家 E2E 和三枚累计 Quiz；当前玩家 E2E #49983468324 失败，原因尚待定位，不能关闭。不得把“已改文件”或“历史 E2E 通过”直接计为二次复核完成。
+因此，当前本轮累计触碰 52 项：43 项母集二次复核完成，Editorial 2 项仍待验收，另有 BountyHunter 两份、Cap 两份新结构 Challenge 已完成内容复核，Caption 3 份仍在处理中；首轮已完成母集中还有 135 项尚未二次复核。Cronos 静态内容契约 #49979536569 通过，运行时未修改，复用历史完整玩家链 #49269674624；CrossFit 静态内容契约 #49979939658 通过，运行时未修改，复用审查分支独立玩家/桌面验收 #49760603626；Cursed Stale Policy 静态内容契约 #49980564165 通过，运行时未修改，复用真实 Chromium E2E #48640053361；Delivery 静态内容契约 #49981336869 通过，运行时未修改，复用审查分支完整玩家/桌面/重启验收 #49726105566；Django Debug XSS 静态内容契约 #49982238810 通过，运行时未修改，复用审查分支完整玩家链及 patched negative control #49788965788。Editorial 发现原综合题缺少 Web Flag，已新增内部 API 可通过 SSRF 取得的独立 Web Flag，并更新 Manifest、镜像权限、API、玩家 E2E 和三枚累计 Quiz；当前玩家 E2E #49983468324 失败，原因尚待定位，不能关闭。不得把“已改文件”或“历史 E2E 通过”直接计为二次复核完成。
 
 ## 审查状态定义
 
@@ -120,7 +120,7 @@
 - [x] `bike` — 二次复核完成。IP:80 入口正确；Handlebars 4.1.1 模板源注入与公开 SSTI 利用路径一致；Quiz/Hint、单枚 Root Flag、Manifest/seed 一致。复用独立 HTTP attacker E2E #48716516173；Dockerfile、server.js、verify_ssti.py、exploit.py、Manifest 与该证据提交完全一致，Challenge 仅纯文案修改。
 - [~] `boardlight` — Web/User/Root 三题的 Flag 目标与累计关系正确；只有 Web 题提供 IP:80 入口，User/Root 不预告 CRM Host 或 HTTP URL。发现 Web Challenge 原本缺少 Hint，已补充从公开站点检查虚拟主机线索、再检查 CRM 网站编辑功能的引导，不直接泄露 CVE 或 payload。仍未完全关闭：现有 `boardlight-lab.yml` 在同一目标上先取得 Web 凭据，再继续 SSH/User/Root；Root 阶段测试从已有凭据开始，尚未单独证明 Root Challenge 能从全新目标独立起步。已有完整链 E2E 不重跑；需要补齐独立阶段验收后才能标记完成。
 - [x] `bountyhunter` — 二次复核完成。两道正式题的内容边界、阶段目标、Quiz/Hint、Tag、入口和 Flag 累计均已逐项核对。Web 专项只考核 XXE 获取应用凭据，不虚构 Web Flag；Root 综合题从初始目标覆盖 XXE→凭据→SSH development/User Flag→sudo Skytrain/eval→Root Flag。正式 `0.1.0` Manifest、镜像 seed 与 User/Root Quiz 答案一致；复用独立 Web/Root E2E #49959969605 和正式版本镜像构建/健康检查 #49959969530，不重跑 E2E。审查分支不推送 GHCR、不合并 main。
-- [x] `cap` — Packet Drop 与 Setuid Surprise 的 User/Root Flag 累计关系正确，均从平台目标独立起步；非 Web Challenge 不披露 HTTP URL/端口。Packet Drop 难度已由 Medium 修正为 Easy，与原 HTB Cap Easy 难度一致；Setuid Surprise 保持 Easy。两份题面没有披露 FTP/SSH 端口或 capability 利用步骤。历史完整 E2E #47548410339 可复用；本轮仅改文案与难度，不改 Docker、不重跑 E2E。
+- [x] `cap` — Challenge 内容二次复核完成。User 专项止于 Nathan User Flag；Root 综合题从初始目标重新覆盖 PCAP→FTP 明文凭据→SSH/Nathan User Flag→Python `cap_setuid`→Root Flag，累计关系正确。非 Web 题不披露 HTTP 入口；两份题目的 Easy 难度与原 HTB Cap 一致。复用历史完整 E2E #47548410339；本轮仅改 Challenge 文件，不改 Docker、不重跑 E2E。
 - [x] `caption` — 三道正式 Challenge：Web `Firewall Review`、User `Operations Access`、完整 Root `Platform Integrity`；原独立 H2C 题已移除。Web 题同时提供客户门户 `caption.ttp` 与代码托管站点 `:8080` 两个必要直接入口，避免把无关端口枚举设为前置；只保留必要 Host 映射，不提前解释代理重定向。已删除 Web 正文中的主管审计 Flag 位置提示，并删除 Root Quiz 中直接暴露 Thrift RPC 方法及 `user-agent` 字段的两道内部实现问题。当前静态契约与完整验收 Run #49964752678 全绿：不可变 Flag/Quiz 映射、Web-only 独立目标、User/Root 分别从独立新目标起步、正常业务、端口边界、凭据隔离、重启持久性及资源检查通过。仅改 Challenge 文案/显示名称和生成器路径，无 Docker 利用逻辑变更；不需要再重跑。
 - [x] `cat` — 重新倒查三份 Challenge 后修正了题面剧透：综合题正文改为中文并移除同机员工账户/内部项目架构提示；删除综合题中 MD5、日志组、Gitea 版本和 CVE 问题；User 题删除 MD5 与直接点名 Rosa/Axel 的提示，改为不暴露账户名的日志读取组 Question；User Flag 不再暴露用户名和 `user.txt` 路径；Root Hint 改为业务资源与身份边界方向；综合题改名为 `Competition Security Review`，Flag 标题改为业务/身份目标描述。公开路径与 HTB/IppSec 资料一致。当前分支 Run #49965902553 全绿：静态 Flag/Quiz/Manifest 契约、真实 PHP 业务、Chromium 浏览器行为、Gitea/SSH/SQLite 检查，以及 Web-only、User-only、完整 Root 三个独立新目标阶段验收全部通过。
 - [x] `chemistry` — 本轮发现原题面将 Web parser RCE、`rosa`、内部监控站点、两个阶段和 URL 直接写入 Linux Challenge 正文，Flag Quiz 还暴露账户名与阶段服务。已将 Web Challenge 改为中文标题与直接 `http://<靶机IP>:5000/` 入口，Flag 不再给出 `/home/app/web.txt` 路径；Web 标签从错误的 `Command Injection` 改为 CWE-95 对应的 `Eval Injection`。Linux Challenge 改名 `系统权限审查`，正文改为独立起步的总体目标，删除 HTTP URL、端口、服务名、账户名、阶段数量和攻击路线；Flag 提示改为普通用户/最高权限目标描述。同步更新 `generate_chemistry_release.py` 与 `chemistry-e2e.yml`，并在 taxonomy 中加入 `Eval Injection`。Run #49967303499 全绿：Flag Manifest/Challenge 映射、静态内容契约、镜像构建、正常业务、权限隔离、Web-only 独立新目标、User-only 独立新目标、Root 完整链独立新目标、重启持久性及清理全部通过。此次 E2E 是因为补齐了此前缺少的 Web-only 独立停止验收并修改了测试逻辑；后续纯文案修订复用该证据，不再重跑。
@@ -249,9 +249,9 @@
 ### camera-database
 - [x] `challenges/camera-database/Camera Database.md` — 已明确从 HTTP IP:3305 Apache 默认页开始，无需 hosts 或先行端口扫描；SQLi、PHP 用户身份、MySQL UDF、`@@plugin_dir` 与 Root Flag Quiz/Hint 已对照真实实现。#22 独立网络攻击端从服务发现开始，完成真实 SQLi→PHP→UDF→MySQL UID 0，并通过 HTTP callback 取得与 Manifest 精确匹配的 Root Flag。
 ### cap-packet-drop
-- [~] `challenges/cap-packet-drop/Packet-Drop.md` — 已改为值班记录叙事；补齐 Linux Fundamentals、IDOR/PCAP Analysis/FTP/SSH/Credential Reuse Tag；作为非 Web Challenge 不提供 HTTP 入口，FTP/SSH 服务由学员自行枚举。Quiz 指向 Nathan User Flag，Hint 引导检查快照归属与通信内容。历史 E2E #47548410339 复用，本轮未重跑。
+- [x] `challenges/cap-packet-drop/历史流量审查.md` — 内容二次复核完成。原名 `Packet-Drop` 容易被理解为丢包，已改为准确表达历史 PCAP 审查的中文名称。Linux Fundamentals 分类、IDOR/PCAP Analysis/FTP/SSH/Credential Reuse Tag、Nathan User Flag 和 Hint 均与真实学习路径一致；非 Web 题不披露 HTTP 入口。复用 #47548410339。
 ### cap-setuid
-- [~] `challenges/cap-setuid/Setuid-Surprise.md` — 已改为旧主机交接便笺叙事；补齐 Linux Privilege Escalation、IDOR/PCAP Analysis/Credential Reuse/FTP/SSH/Capabilities Tag；作为非 Web Challenge 不提供 HTTP 入口，服务发现由学员自行完成；正文不提前列出 Python capability 或利用顺序。保留 User/Root 两个 Flag 阶段。历史 E2E #47548410339 复用，本轮未重跑。
+- [x] `challenges/cap-setuid/能力边界审查.md` — 内容二次复核完成。原名 `Setuid-Surprise` 与真实 Linux file capability 机制混淆，已改为“能力边界审查”。Linux Privilege Escalation 分类、IDOR/PCAP Analysis/Credential Reuse/FTP/SSH/Capabilities Tag 正确；新增 `cap_setuid` 可观察 Question；保留 User+Root 累计 Flag。非 Web 题不披露 HTTP 入口。复用 #47548410339。
 ### caption-cache-poisoning
 - [~] `challenges/caption-cache-poisoning/Firewall Review.md` — Web Security / Hard，Tags Web Cache Poisoning、XSS；直接入口同时提供客户门户 `http://caption.ttp/` 与代码托管站点 `http://<靶机IP>:8080/`。后者是公开利用链的必要 Web 入口，Dockerfile EXPOSE 8080、Supervisor 绑定 `0.0.0.0:8080`，不应要求学员通过端口扫描发现。目标 IP 映射为 `caption.ttp` 是 HAProxy Host 路由所必需。本轮删除正文中对边缘代理重定向行为的解释及主管审计 Flag 位置提示；任务目标改为评估不同业务角色间的客户信息访问边界。Quiz 检查 `X-Forwarded-Host`、`/firewalls` 共享缓存和主管审计 Web Flag；Hint 指向 HTML 反射、Age/X-Cache 与主管浏览器，不给 payload。Flag 与 Manifest 一致；复用完整独立阶段验收 #49961109464；本轮内容静态校验待补。
 ### caption-file-traversal
