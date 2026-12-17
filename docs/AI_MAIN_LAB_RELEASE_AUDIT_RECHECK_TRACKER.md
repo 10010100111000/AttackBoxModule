@@ -10,12 +10,12 @@
 
 | 二次复核状态 | 数量 | 说明 |
 |---|---:|---|
-| 二次复核完成 | 113 | 35 个 Lab 总项 + 78 份 Challenge 文件 |
+| 二次复核完成 | 116 | 36 个 Lab 总项 + 80 份 Challenge 文件 |
 | 复核中 / 待验收 | 8 | Editorial：1 个 Lab 总项 + 1 份 Challenge 文件；HackNet：1 个 Lab 总项；Headless：1 个 Lab 总项 + 2 份 Challenge；Health：3 份 Challenge |
-| 待二次复核 | 59 | 尚未开始第二轮检查 |
+| 待二次复核 | 56 | 尚未开始第二轮检查 |
 | **历史首轮已完成母集** | **180** | 95 + 8 + 77 |
 
-另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 113 项、复核中 8 项、待复核 59 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
+另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 116 项、复核中 8 项、待复核 56 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
 
 ## 首批已完成二次复核项目索引（初始 37 项）
 
@@ -76,7 +76,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 29 | `imagery` | 二次复核完成 | 已逐项核对两份 Challenge、应用路由、管理员审核 bot、路径穿越、ImageMagick crop 命令注入、备份数据与 Charcol 维护工具。Web-only Challenge 缺少独立新目标停止点证据，已补入 `IMAGERY_STAGE=web` 测试分支和独立 fresh-target 工作流；完整 Linux 链复用历史成功 Run #47187321001。独立 Web + 综合链验收 #50023843160 成功：分别在两个全新目标验证 Web-only Flag 停止点及 Web→User→Root 完整链；桌面 Chromium 和管理员审核 bot 也通过。原机 Charcol 属自定义工具，本地为按公开行为重建的教学实现，明确视为改编而非原始二进制复刻。外部依据：thepentesting.ninja（2026-01-24）https://blog.thepentesting.ninja/htb-imagery；bl4ckarch（2025-10-01）https://bl4ckarch.github.io/posts/HTB-Imagery/。 |
 | 30 | `intense` | 二次复核完成 | 已核对 Flask / SQLite 实现、公开源码包、SQLi 错误 oracle、secret-prefix SHA-256 Cookie、重复字段解析顺序与管理员日志路径穿越。该 Lab 是原 HTB Intense 的 Web-only 教学改编：本地不实现原机后续 SNMP RCE 和二进制 Root 链，Challenge 只承诺 Web Flag。稳定 0.1.0 release 已补齐，`flags/user.txt`、Manifest、Challenge 答案一致；运行时 `start.sh` 从 `INTENSE_WEB_FLAG` 写入 `/home/analyst/user.txt`。玩家 E2E #50024279111 成功，真实 HTTP 客户端从公开页面与源码下载开始，经过 SQLite 错误 oracle、SHA-256 length extension、管理员会话与路径穿越取得精确 Flag。外部依据：zweilosec（HTB Intense）https://github.com/zweilosec/htb-writeups/blob/master/linux-machines/hard/intense-write-up.md；IppSec（2020-11-14）https://www.youtube.com/watch?v=nBg6zUalb7c。 |
 | 31 | `ledger` | 二次复核完成 | 已核对三份 Challenge、固定上游源码版本、训练补丁、SQLite 数据、三枚 Flag Manifest 与真实 HTTP E2E。上游 MIT Invoice Management System 固定于 `0cf5d2dd7058d7a206e8aec4bb24919b133756c9`；本地为明确标注的教学改编，不宣称上游 CVE。Stage 1 移除发票 owner check，Stage 2 保留原始开票流程中未限定 seller 的 Product 主键查询，Stage 3 移除卖家目录的 admin-role gate 但保留登录要求。Docker EXPOSE 8000 与 Gunicorn 0.0.0.0:8000 一致。三枚 Flag 均与 Manifest / flags/*.txt / Challenge 答案一致。复用 Run #47152199307（成功）；当前 `labs/ledger/**` 与该验收提交无差异，三份 Challenge 分别使用新注册卖家账户，不复用会话。 |
-| 32 | `nibbles` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 32 | `nibbles` | 二次复核完成 | 已核对原始 Nibbleblog 4.0.3 源码、Docker/Apache/PHP、官方安装器初始化、My Image 上传控制器、sudoers 与 personal.zip 结构。公开路径：HTML 注释发现博客目录→admin:nibbles→CVE-2015-6967 My Image PHP 上传→nibbler→personal.zip→可写 monitor.sh→sudo root。上游 Nibbleblog 固定提交 `6fe138276e82ed604bb35a960327a4ac0b485097`；本地 Alpine/Apache 运行环境及未公开的 personal.zip 为明确教学适配，利用原语与权限链保持一致。首页 IP 入口可达；CMS 规范域名 `nibbles.trytopwn.test` 在发现博客目录后需映射，已补充到 Web Challenge 正文。User/Root Manifest 与镜像种子一致。复用 Run #50006275035（成功）：integrated、web、root 三种模式分别使用全新目标实例；当前 labs/nibbles 与该验收提交无差异。额外的 `challenges/nibbles/Nibbles.md` 已抽查但不属于 180 项母集，不计入 Challenge 统计。外部依据：Cornfield（2023-02-02）https://cornfield.sh/htb-nibbles/；Strikoder https://strikoder.com/writeups/nibbles。 |
 | 33 | `oouch` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 34 | `openadmin` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 35 | `outbound` | 待二次复核 | 尚未开始本轮二次复核。 |
@@ -171,8 +171,8 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 124 | `challenges/ledger-invoice-archive/Invoice-Archive.md` | 二次复核完成 | Web Security / Easy / IDOR。正文任务是注册普通卖家并检查历史发票归属；IP:8000 入口正确，无 hosts 要求。单枚 Invoice Flag 与 Manifest 一致；Hint 指向发票列表与详情的卖家归属核对。复用 Run #47152199307 Stage 1：全新注册卖家通过真实 `/invoice/2` 读取跨卖家发票中的客户记录 Flag。 |
 | 125 | `challenges/ledger-office-directory/Office-Directory.md` | 二次复核完成 | Web Security / Medium；Quiz 正确累计 Invoice、Inventory、Office 三枚 Flag，答案与 Manifest 一致。正文对应运营卖家目录的角色访问边界；Hint 未泄露端点或具体绕过方式。Tag 补充 Broken Access Control，准确表达卖家可访问运营目录但不能编辑管理记录的权限边界。复用 Run #47152199307 Stage 3：第三个全新卖家账户取得三枚累计 Flag，且普通卖家编辑操作仍被拒绝、管理员可编辑。 |
 | 126 | `challenges/ledger-stock-transfer/Stock-Transfer.md` | 二次复核完成 | Web Security / Medium / IDOR / Business Logic。正文围绕普通卖家开票时的商品归属问题；Quiz 正确累计 Invoice + Inventory 两枚 Flag。Hint 指向正常开票时商品选择与商品所属卖家的关系。复用 Run #47152199307 Stage 2：第二个全新卖家账户完成正常注册、客户和商品创建，再将外部商品 ID 放入正常开票请求，取得受限商品记录 Flag。 |
-| 127 | `challenges/nibbles-my-image-upload/my-image-upload.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 128 | `challenges/nibbles-sudo-monitor/sudo-monitor.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 127 | `challenges/nibbles-my-image-upload/my-image-upload.md` | 二次复核完成 | Web Security / Easy / File Upload。保留 IP:80 初始入口；补充在发现博客目录后映射 `nibbles.trytopwn.test` 的必要说明，不提前给出 `/nibbleblog/` 路径。Quiz 逐步核对版本、管理员用户名、CVE-2015-6967、My Image 插件、PHP 执行身份，最后提交 nibbler User Flag；此 Web 利用直接取得 OS 用户权限，和 User Flag 是同一物理目标，不另造 Web Flag。答案与 Manifest / `/home/nibbler/user.txt` 一致。复用 Run #50006275035 的独立 `web` 新目标模式。外部依据：Cornfield（2023-02-02）https://cornfield.sh/htb-nibbles/；CVE-2015-6967。 |
+| 128 | `challenges/nibbles-sudo-monitor/sudo-monitor.md` | 二次复核完成 | Linux Privilege Escalation / Easy；正文不提供 HTTP URL、端口或 Host。已去掉重复场景句，并将 User Flag Quiz 调整到维护归档与 sudo 枚举之前，符合实际 Web→User→Root 顺序。Quiz 累计 User + Root 两枚 Flag，与 Manifest 一致；Hint 指向归档、sudo 授权路径和脚本可写权限，不直接给出修改命令。复用 Run #50006275035 的独立 `root` 新目标模式，完整经过真实上传 foothold、User Flag、personal.zip、sudo monitor script 与 Root Flag。外部依据：Cornfield（2023-02-02）https://cornfield.sh/htb-nibbles/；Strikoder https://strikoder.com/writeups/nibbles。 |
 | 129 | `challenges/oouch-root/Oouch Root.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 130 | `challenges/oouch-user/Oouch User.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 131 | `challenges/oouch-web/Oouch Web.md` | 待二次复核 | 尚未开始本轮二次复核。 |
