@@ -113,7 +113,7 @@
 
 共发现 74 个 labs 目录、74 个顶层可发布 Dockerfile。逐台审查其运行实现与 Challenge 映射。
 
-- [x] `alert` — 单一 Web Challenge 的入口、Quiz 答案、真实 Flag 和浏览器利用链均与实现一致。倒查发现 Blind Review Hint 原先直接提示管理员浏览器访问本地资源，现改为比较访客与审阅者的访问范围，不再提前点出 XSS/loopback 路径。只改 Hint，不改实现；历史完整浏览器链 CI #46173478010 可复用。
+- [~] `alert` — 二次复核发现 `contact.php` / `messages.php` 使用的消息目录与 Dockerfile、审阅机器人不一致，导致真实玩家链无法按预期提交并处理审阅消息。已修正两个 PHP 文件统一读写 `/srv/alert/messages/`（提交 `a09e585b25e653dd85fa2a617b47609d0e245c03`、`ac7b18831e3c2426a603c06b9d4a3f95ed021d14`）。Web 入口与 Flag Manifest 映射已核对；待当前分支真实玩家 E2E 和静态内容验收后再关闭。
 - [~] `artificial` — 两份题面保留真实 `artificial.trytopwn.test` Host 映射；综合题六枚 Flag 的累计顺序与 Manifest 一致，Web-only 两枚 Flag 对应真实会话密钥和模型审核账户。倒查将 Web Flag Quiz 的 SQLite 表/用户名字段描述改为玩家可见的模型审核账户目标，并删除 Snapshot Quiz 中直接给出的 `audit_reference` 字段名，改为从备份恢复的配置记录中寻找审计标记。仍部分完成：历史 E2E #49268139625 在一个目标上跑完整六阶段，没有单独启动 Web-only 干净实例并在第二枚 Flag 后停止；不重跑已有完整链，需补独立 Web 阶段证据。
 - [~] `base` — Base Web 与综合题的 Quiz 顺序已修正：先发现 Vim 交换文件 `.swp`，再从文件内容确认 `strcmp`；Web 专项移除了开发者视角的“本题结束/不要求 SSH 或 Root”说明，改为玩家任务。只有 Web 专项提供 IP:80；综合题不披露 HTTP URL/端口。Manifest/两枚 Flag 与 Web 复用关系正确。仍部分完成：现有 `base-e2e.yml` 只在一个干净实例执行完整链，没有单独以全新实例验证 Web-only 在 www-data Flag 后停止；不重跑已有完整链，需补独立阶段证据。
 - [~] `bashed` — 三道题的 Flag 累计关系正确；只有 PHPBash Web 专项提供 IP:80，综合题与 Root 专项不披露 HTTP URL。已删除 Web 题的开发者阶段说明，Root Hint 不再泄露 `www-data`、`scriptmanager`、`sudo` 和 `/scripts` 具体路径；Root Quiz 标题改为目标身份 Flag，难度由 Medium 修正为 Easy，与 HTB Bashed Easy 一致。仍部分完成：`bashed-e2e.yml` 当前只在一个实例运行完整链，没有分别在干净实例验证 Web-only/User 停止点与 Root 专项独立起步；不重跑已有完整链，需补独立阶段验收。
