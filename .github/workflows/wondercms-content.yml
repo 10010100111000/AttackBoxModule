@@ -1,0 +1,42 @@
+name: WonderCMS Challenge content consistency
+
+on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "challenges/wondercms-review/**"
+      - "labs/wondercms-xss/flags/releases/0.1.0.json"
+      - ".github/workflows/wondercms-content.yml"
+  pull_request:
+    paths:
+      - "challenges/wondercms-review/**"
+      - "labs/wondercms-xss/flags/releases/0.1.0.json"
+      - ".github/workflows/wondercms-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  content:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify the Web Challenge contract and immutable Flag mapping
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re
+          challenge = pathlib.Path("challenges/wondercms-review/Sea-Glass.md").read_text()
+          manifest = json.loads(pathlib.Path("labs/wondercms-xss/flags/releases/0.1.0.json").read_text())
+          front = re.match(r"(?s)^---\\s*\\n(.*?)\\n---\\s*\\n", challenge)
+          assert front, "Challenge frontmatter missing"
+          meta = front.group(1)
+          assert re.search(r"(?m)^category:\\s*Web Security\\s*$", meta)
+          assert re.search(r"(?m)^lab:\\s*wondercms-xss\\s*$", meta)
+          assert "**访问入口：** `http://<靶机 IP>:8080/`" in challenge
+          assert "本题考察网站阶段" not in challenge
+          blocks = re.findall(r"(?ms)^~~~quiz\\s*\\n(.*?)^~~~\\s*$", challenge)
+          flags = [re.search(r'(?m)^answer:\\s*"([^"]+)"$', block).group(1)
+                   for block in blocks if re.search(r"(?m)^kind:\\s*flag\\s*$", block)]
+          assert flags == [manifest["flag"]], (flags, manifest["flag"])
+          print("PASS: WonderCMS Web entry, business task, Quiz/Hint and Flag Manifest")
+          PY
