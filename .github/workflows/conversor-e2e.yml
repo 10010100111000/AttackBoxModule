@@ -62,7 +62,14 @@ jobs:
               flag_answers = []
               for block in blocks:
                   kind = re.search(r"(?m)^kind: (question|flag)$", block)
-                  answer = re.search(r'(?m)^answer: "([^"]+)"
+                  answer_line = next((line for line in block.splitlines() if line.startswith("answer: ")), None)
+                  assert kind and answer_line and "hint: |" in block, relative
+                  if kind.group(1) == "flag":
+                      flag_answers.append(answer_line.split(":", 1)[1].strip().strip('"'))
+              assert flag_answers == [flags[name] for name in sequence], (relative, flag_answers)
+              print("::add-mask::" + flags[stage])
+          print("PASS: Web, cumulative User and cumulative Root Flag sequences match immutable release values")
+          PY
           python3 -m py_compile scripts/generate_conversor_release.py labs/conversor/app.py labs/conversor/scripts/seed_database.py labs/conversor/scripts/cleanup_uploads.py
 
       - name: Verify curriculum catalog and generated coverage
