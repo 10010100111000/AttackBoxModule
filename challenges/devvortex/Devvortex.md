@@ -1,10 +1,10 @@
 ---
 category: Web Security
 tags:
-  - Authentication Bypass
+  - Information Disclosure
   - Credential Reuse
 summary: Devvortex 的企业网站看似普通，后台服务却可能暴露了不该公开的信息。请从外部视角评估它的安全边界。
-level: medium
+level: easy
 lab: devvortex
 ---
 
@@ -12,7 +12,7 @@ Devvortex 是一家数字服务公司。对外网站展示业务、项目与联�
 
 请从公开服务开始，检查站点结构、应用行为及其暴露的信息，逐步评估身份验证与服务器端执行边界。
 
-**访问入口：** `http://<靶机IP>:80/`。初始访问不需要 hosts 映射；从公开 Contact 信息发现基础域名后，再通过 HTTP Host 枚举发现 Joomla 虚拟主机。
+**访问入口：** `http://<靶机IP>:80/`
 
 ~~~quiz
 title: 识别隐藏虚拟主机
