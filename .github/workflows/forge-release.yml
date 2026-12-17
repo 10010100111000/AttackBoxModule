@@ -1,10 +1,14 @@
 name: Forge versioned baked-Flag release
 
 on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - ".github/workflows/forge-release.yml"
   workflow_dispatch:
     inputs:
       version:
-        description: "Forge release version. Reusing a version reuses its four Flag values."
+        description: "Forge release version. Reusing a version reuses its four immutable Flag values."
         required: true
         default: "0.1.0"
         type: string
@@ -14,22 +18,23 @@ permissions:
   packages: write
 
 concurrency:
-  group: forge-release-${{ inputs.version }}
+  group: forge-release-${{ inputs.version || '0.1.0' }}
   cancel-in-progress: false
 
 jobs:
   release:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.ref_name }}
           fetch-depth: 0
 
-      - name: Generate or reuse versioned Flags
+      - name: Generate or reuse immutable versioned Flags
+        id: release
         env:
-          RELEASE_VERSION: ${{ inputs.version }}
+          RELEASE_VERSION: ${{ inputs.version || '0.1.0' }}
         run: |
           set -euo pipefail
           python3 scripts/generate_forge_release.py --version "$RELEASE_VERSION"
@@ -38,36 +43,92 @@ jobs:
           python3 scripts/generate_forge_release.py --version "$RELEASE_VERSION"
           after=$(sha256sum "$manifest" | cut -d' ' -f1)
           test "$before" = "$after"
+          echo "version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Verify manifest, image seeds and Challenge answers
+      - name: Verify manifest, four baked seeds and three cumulative Challenge mappings
+        id: flags
         env:
-          RELEASE_VERSION: ${{ inputs.version }}
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
           import json, os, pathlib, re
           root = pathlib.Path(".")
           version = os.environ["RELEASE_VERSION"]
-          manifest = json.loads((root / f"labs/forge/flags/releases/{version}.json").read_text())
+          manifest_path = root / f"labs/forge/flags/releases/{version}.json"
+          manifest = json.loads(manifest_path.read_text())
           flags = manifest["flags"]
-          assert manifest["version"] == version and set(flags) == {"ssrf", "ftp", "user", "root"}
-          assert len(set(flags.values())) == 4
-          assert all(re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value) for value in flags.values())
-          for name in ("ssrf", "ftp", "user", "root"):
-              assert (root / f"labs/forge/flags/{name}.txt").read_text().strip() == flags[name]
+          names = {"ssrf", "ftp", "user", "root"}
+          assert manifest["version"] == version
+          assert set(flags) == names and len(set(flags.values())) == 4
+          assert all(re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", value) for value in flags.values())
+          for name, value in flags.items():
+              seed = (root / f"labs/forge/flags/{name}.txt").read_text().strip()
+              assert seed == value, (name, "image seed differs from manifest")
+              print("::add-mask::" + value)
           checks = {
-              "challenges/forge/Forge.md": [flags["ssrf"], flags["ftp"], flags["user"], flags["root"]],
               "challenges/forge-internal-portal/Internal Portal.md": [flags["ssrf"]],
-              "challenges/forge-ftp-file-read/FTP File Read.md": [flags["ftp"]],
-              "challenges/forge-ssh-foothold/SSH Foothold.md": [flags["user"]],
-              "challenges/forge-remote-manage/Remote Manage.md": [flags["root"]],
+              "challenges/forge-ssh-foothold/SSH Foothold.md": [flags["ssrf"], flags["ftp"], flags["user"]],
+              "challenges/forge/Forge.md": [flags["ssrf"], flags["ftp"], flags["user"], flags["root"]],
           }
           for filename, expected in checks.items():
-              content = (root / filename).read_text()
-              assert "lab: forge" in content
-              assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == expected
-          print("PASS: release manifest = four baked seeds = five Challenge answers")
+              text = (root / filename).read_text()
+              assert re.search(r"(?m)^lab: forge$", text), filename
+              actual = re.findall(r'(?m)^answer: "([^"]+)"$', text)
+              assert actual == expected, (filename, actual, expected)
+          print("PASS: immutable manifest = four baked seeds = three cumulative Challenge answer sets")
           PY
+          python3 -m py_compile scripts/generate_forge_release.py labs/forge/app.py labs/forge/scripts/remote-manage.py labs/forge/tests/acceptance.py
+          sh -n labs/forge/scripts/entrypoint.sh labs/forge/scripts/healthcheck.sh
+
+      - name: Build the release target and independent non-root player
+        run: |
+          set -euo pipefail
+          docker build --pull --progress=plain -t ttp-forge:release -f labs/forge/Dockerfile labs/forge
+          docker build --pull --progress=plain -t ttp-forge-attacker:release -f labs/forge/tests/Dockerfile.attacker labs/forge/tests
+
+      - name: Run Web, User and Root Challenges against separate clean targets
+        env:
+          EXPECTED_SSRF_FLAG: ${{ steps.flags.outputs.ssrf }}
+          EXPECTED_FTP_FLAG: ${{ steps.flags.outputs.ftp }}
+          EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
+          EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
+        run: |
+          set -euo pipefail
+          docker network create --internal forge-release
+          cleanup() {
+            docker logs forge-release-target 2>/dev/null || true
+            docker rm -f forge-release-target 2>/dev/null || true
+            docker network rm forge-release 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          for mode in web user root; do
+            echo "=== Formal Forge $mode Challenge: fresh target ==="
+            docker rm -f forge-release-target 2>/dev/null || true
+            docker run -d --name forge-release-target --network forge-release \\
+              --network-alias forge-target --memory 384m --cpus 1 --pids-limit 128 \\
+              ttp-forge:release >/dev/null
+            ready=0
+            for attempt in $(seq 1 60); do
+              state=$(docker inspect -f '{{.State.Status}}' forge-release-target)
+              health=$(docker inspect -f '{{.State.Health.Status}}' forge-release-target)
+              if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+                docker inspect -f '{{json .State.Health.Log}}' forge-release-target || true
+                docker logs forge-release-target
+                exit 1
+              fi
+              if [ "$health" = healthy ]; then ready=1; break; fi
+              sleep 2
+            done
+            test "$ready" = 1
+            docker run --rm --network forge-release --network-alias forge-player \\
+              -e TARGET_URL=http://forge-target \\
+              -e CHALLENGE_MODE="$mode" \\
+              -e EXPECTED_SSRF_FLAG -e EXPECTED_FTP_FLAG -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \\
+              ttp-forge-attacker:release
+            docker stats --no-stream forge-release-target
+            docker rm -f forge-release-target >/dev/null
+          done
 
       - uses: docker/setup-buildx-action@v3
 
@@ -78,32 +139,30 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Publish only the target image
+      - name: Publish the E2E-verified formal target image
         env:
-          IMAGE: ghcr.io/${{ github.repository_owner }}/attackbox-labs:forge-v${{ inputs.version }}
+          IMAGE: ghcr.io/${{ github.repository_owner }}/attackbox-labs:forge-v${{ steps.release.outputs.version }}
         run: |
           set -euo pipefail
           docker buildx build --pull --push -f labs/forge/Dockerfile -t "$IMAGE" labs/forge
-          echo "Published target image: $IMAGE" >> "$GITHUB_STEP_SUMMARY"
+          echo "Published verified target image: $IMAGE" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Commit release manifest, baked seeds and Challenge answers
+      - name: Commit formal manifest, baked seeds and synchronized Challenge answers
         env:
-          RELEASE_VERSION: ${{ inputs.version }}
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
           BRANCH_NAME: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "labs/forge/flags/releases/$RELEASE_VERSION.json" \
-                        labs/forge/flags/ssrf.txt labs/forge/flags/ftp.txt labs/forge/flags/user.txt labs/forge/flags/root.txt \
-            "challenges/forge/Forge.md" \
-            "challenges/forge-internal-portal/Internal Portal.md" \
-            "challenges/forge-ftp-file-read/FTP File Read.md" \
-            "challenges/forge-ssh-foothold/SSH Foothold.md" \
-            "challenges/forge-remote-manage/Remote Manage.md"
+          git add "labs/forge/flags/releases/$RELEASE_VERSION.json" \\
+            labs/forge/flags/ssrf.txt labs/forge/flags/ftp.txt labs/forge/flags/user.txt labs/forge/flags/root.txt \\
+            "challenges/forge/Forge.md" \\
+            "challenges/forge-internal-portal/Internal Portal.md" \\
+            "challenges/forge-ssh-foothold/SSH Foothold.md"
           if ! git diff --cached --quiet; then
-            git commit -m "chore(forge): generate baked Flags for $RELEASE_VERSION"
+            git commit -m "chore(forge): generate verified Flags for $RELEASE_VERSION"
             git push origin "HEAD:$BRANCH_NAME"
           else
-            echo "Release artifacts already match this version."
+            echo "Formal release artifacts already match this version."
           fi
