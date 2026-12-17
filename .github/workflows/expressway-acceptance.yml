@@ -40,8 +40,8 @@ jobs:
           manifest = json.loads(Path("labs/expressway/flags/releases/0.1.0.json").read_text())
           flags = manifest["flags"]
           challenges = {
-              "challenges/expressway-user/Expressway VPN Access.md": ["user"],
-              "challenges/expressway-root/Expressway Root Access.md": ["user", "root"],
+              "challenges/expressway-user/VPN 凭据审查.md": ["user"],
+              "challenges/expressway-root/主机权限审查.md": ["user", "root"],
           }
           for filename, stages in challenges.items():
               text = Path(filename).read_text()
