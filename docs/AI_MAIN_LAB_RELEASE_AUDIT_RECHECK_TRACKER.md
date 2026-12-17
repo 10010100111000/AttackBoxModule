@@ -10,12 +10,12 @@
 
 | 二次复核状态 | 数量 | 说明 |
 |---|---:|---|
-| 二次复核完成 | 163 | 50 个 Lab 总项 + 113 份 Challenge 文件 |
-| 复核中 / 待验收 | 17 | 原有 Editorial、HackNet、Headless、Health、OverGraph Account Registration、Photobomb 继续保留；新增 Principal Lab、Union Qualifier Challenge、OverGraph Operations Review / Media Processing / System Integrity 五项等待当前验收 |
+| 二次复核完成 | 164 | 50 个 Lab 总项 + 114 份 Challenge 文件 |
+| 复核中 / 待验收 | 16 | 原有 Editorial、HackNet、Headless、Health、OverGraph Account Registration、Photobomb 继续保留；新增 Union Qualifier Challenge、OverGraph Operations Review / Media Processing / System Integrity 四项等待当前验收 |
 | 待二次复核 | 0 | 本轮原剩余 18 项均已逐项检查；缺少当前验收证据的项目转入“复核中 / 待验收” |
 | **历史首轮已完成母集** | **180** | 95 + 8 + 77 |
 
-另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 163 项、复核中 17 项、待复核 0 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
+另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 164 项、复核中 16 项、待复核 0 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
 
 ## 首批已完成二次复核项目索引（初始 37 项）
 
@@ -88,7 +88,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 41 | `precious` | 二次复核完成 | Challenge 中文命名、正文、入口、Quiz/Hint、Tag 与 Manifest 已复核；真实 PDFKit 0.8.6 命令注入链成立。完整玩家链 E2E #49476403548 成功；当前 Dockerfile、应用、攻击端与该证据提交一致，复用证据。 |
 | 42 | `previous` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 43 | `previse` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 44 | `principal` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 44 | `principal` | 二次复核完成 | 三份 Challenge 正文、Quiz、Hint、Tag、入口和累计 Flag 已修正：Web 仅提供 IP:8080；User 累计 Web+User；Root 累计 Web+User+Root；User/Root 无 HTTP/SSH 入口或内部验收措辞，Root 使用 root 用户术语。Manifest/镜像种子一致。完整 Principal 玩家链 #50056946610 全绿，三个独立干净目标分别验证 Web/User/Root，另有重启后 Root 重走与 patched pac4j 拒绝控制测试。 |
 | 45 | `race` | 二次复核完成 | 综合题与 Web 专项正文、Quiz/Hint、Category/Tag、阶段累计 Flag 已复核并修正；当前 Docker/应用/测试/Flag 与成功验收提交一致。完整玩家链 E2E #49714028744 的 Race job 日志确认 Admin 创建 Twig RCE、SSH max User Flag、玩家驱动 FIFO/MD5 TOCTOU 与精确 Root Flag 均通过。 |
 | 46 | `sau` | 二次复核完成 | User Challenge 已改为中文独立名称，正文不提前暴露 Request Baskets/Maltrail 产品名或 puma 用户名；SSRF/Command Injection Tag、User Flag 与 Manifest 一致。当前分支 User-stage 完整玩家链 E2E #50039669354 成功。 |
 | 47 | `shared` | 二次复核完成 | 四份 Challenge 均按原始 HTB Shared 路径复核：custom_cart Cookie SQLi→james_mason SSH→IPython 8.0.0 startup→dan_smith→redis_connector_dev 凭据→loopback Redis 6.0.15/CVE-2022-0543。Manifest 三枚 Flag 与四份 Challenge 答案一致；Integrated 为 Web+User+Root，Checkout 为 Web，IPython 为 Web+User，Redis 为 Web+User+Root。初始 Web 主站需映射 shared.trytopwn.test，checkout 子域从正常结算跳转发现后再映射；非 Web Challenge 不给 HTTP/Host 入口。Go helper 明文凭据恢复属于本地改编（原始公开路径通过 Redis AUTH 流量捕获），其余关键漏洞路径忠实复现。复用 Shared Release Run #36（49668624412）：三个全新目标分别通过 Web/User/Root，精确验证累计 Flag，并确认 dan_smith 无权读取 Root Flag。纯文案/Hint 修订未改 Flag、运行时和利用路径，不重跑 E2E。
