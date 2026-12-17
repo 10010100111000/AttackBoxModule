@@ -89,6 +89,10 @@ jobs:
               echo "OverGraph target failed to become healthy"
               exit 1
             fi
+
+            # The player starts with the target IP, not a preconfigured hosts entry.
+            redirect="$(docker exec overgraph-target sh -lc "curl -sSI -H 'Host: 127.0.0.1' http://127.0.0.1/ | awk 'BEGIN { IGNORECASE=1 } /^Location:/ { print \\$2 }' | tr -d '\\r')"
+            test "$redirect" = "http://graph.ttp/"
           }
 
           # Ordinary desktop UI regression uses its own target and admin
