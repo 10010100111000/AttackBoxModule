@@ -12,7 +12,7 @@ lab: health
 
 Health Monitoring Tool 为运维人员提供 URL 检查和 Webhook 通知功能。请从公开业务入口开始，调查服务实际能够访问的数据，并取得内部应用保存的第一枚 Flag。
 
-**访问入口：** `http://<靶机 IP>:80/`。本题可直接通过目标 IP 访问，无需配置 hosts 或额外域名，也无需先进行端口侦察。
+**访问入口：** `http://<靶机 IP>:80/`。
 
 ~~~quiz
 title: Retrieve the internal application's Flag
