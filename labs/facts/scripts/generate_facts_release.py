@@ -73,7 +73,7 @@ def main() -> None:
         },
         "linux": {
             "flags": [flags["cms_admin"], flags["user"], flags["root"]],
-            "questions": ["other", "/usr/bin/facter", "custom facts"],
+            "questions": ["/usr/bin/facter", "custom facts"],
         },
     }
     for name, path in CHALLENGES.items():
