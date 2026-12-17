@@ -10,12 +10,12 @@
 
 | 二次复核状态 | 数量 | 说明 |
 |---|---:|---|
-| 二次复核完成 | 46 | 15 个 Lab 总项 + 31 份 Challenge 文件 |
+| 二次复核完成 | 47 | 16 个 Lab 总项 + 31 份 Challenge 文件 |
 | 复核中 / 待验收 | 2 | Editorial：1 个 Lab 总项 + 1 份 Challenge 文件 |
-| 待二次复核 | 132 | 尚未开始第二轮检查 |
+| 待二次复核 | 131 | 尚未开始第二轮检查 |
 | **历史首轮已完成母集** | **180** | 37 + 2 + 141 |
 
-另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。本轮累计触碰 55 项：46 项母集二次复核完成，Editorial 2 项正在复核；另有 BountyHunter 两份、Cap 两份新结构 Challenge 已完成内容复核，Caption 3 份仍在处理中。
+另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。本轮累计触碰 58 项：47 项母集二次复核完成，Editorial 2 项正在复核；另有 BountyHunter 两份、Cap 两份、Environment 两份 Challenge 已完成内容复核，Caption 3 份仍在处理中。
 
 ## 已完成二次复核的 37 项
 
@@ -62,7 +62,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 15 | `delivery` | 二次复核完成 | 修正 User/Root 正文中泄露 HTTP/SSH 入口和开发验收说明的问题；User 累计 Web+User，Root 累计 Web+User+Root；补齐三题每道 Flag Quiz 的 Hint；难度与原 HTB Easy 对齐。静态契约 #49981336869 通过；运行时未改，复用完整玩家链 #47637705815。 |
 | 16 | `django-debug-xss` | 二次复核完成 | 正式 Challenge 位于 `challenges/harbor-registry/港湾资料审查.md`；已将英文正文/Quiz 改为中文，收敛重复注册异常与编辑审核 Hint；生成器增加只读 `--check`，E2E/release 工作流路径同步。静态内容契约 #49982238810 通过；运行时未改，复用真实玩家链与 patched negative control #49788965788。 |
 | 17 | `editorial` | 复核中 / 待验收 | 已新增 Web Flag（内部 API 的封面审核记录，仅 dev API 账户可读），建立不可变 `0.2.0` Manifest，更新 Docker/entrypoint/API/smoke/E2E，Challenge 改为 Web→User→Root 累计三枚 Flag。首次 E2E #49983468324 失败；已补 Docker build context 白名单和 dev/www-data 文件读取边界检查，等待下一轮独立玩家验收。 |
-| 18 | `environment` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 18 | `environment` | 二次复核完成 | Root 综合题已删除 HTTP 入口、Nginx 默认 vhost/hosts 说明和“三阶段”内部描述；修正“系统管理员”称谓；Category/Tags 改为 Authentication Bypass、File Upload、SSH、Sudo；三个 Flag 标题与 Hint 改为更准确且不过度剧透的玩家引导。Web 专项保留直接 IP:80 入口，统一 Authentication Bypass Tag，Hint 收敛环境参数与上传校验的提示。Flag 未变，复用完整玩家 E2E #46687775032。
 | 19 | `era` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 20 | `expressway` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 21 | `facts` | 待二次复核 | 尚未开始本轮二次复核。 |
@@ -237,3 +237,5 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | `challenges/bountyhunter-xml-external-entity/xml-external-entity.md` | 二次复核完成 | Web Security / XXE 专项直接提供 IP:80 入口；目标止于通过报告解析取得配置凭据，不虚构 Web Flag、不把 SSH 立足点算入 Web 考点。Quiz 答案与 `db.php` 中 `$dbpassword` 一致；Hint 引导比较正常与特殊 XML 报告响应。复用 #49959969605 的 Web-only 独立验收。 |
 | `challenges/cap-packet-drop/历史流量审查.md` | 二次复核完成 | 原文件名 `Packet-Drop` 容易误解为丢包，已改为准确表达历史 PCAP 审查的中文名称。正文、Linux Fundamentals 分类、IDOR/PCAP/FTP/SSH/凭据复用 Tag、Nathan User Flag 与 Hint 均对应真实学习路径；非 Web 题不披露 HTTP 入口。复用 #47548410339。 |
 | `challenges/cap-setuid/能力边界审查.md` | 二次复核完成 | 原文件名 `Setuid-Surprise` 与真实 `cap_setuid` 文件能力机制混淆，已改为“能力边界审查”。新增可观察的 `cap_setuid` Question；保留 User+Root 累计 Flag，Hint 引导检查 capability 与 UID 变化，不泄露利用命令。Category/Capabilities Tag 与真实考点一致。复用 #47548410339；仅改 Challenge 内容，Flag 与运行时未变。 |
+| `challenges/environment/Environment.md` | 二次复核完成 | Root 综合题删除非 Web URL/端口/hosts 信息、内部三阶段说明及“系统管理员”称谓；修正 Quiz 标题、Flag 提示和 `~~~quiz` 围栏格式；Tag 从宽泛的 Credential Access 改为实际考核的 Authentication Bypass、File Upload、SSH、Sudo。Web/User/Root Flag 顺序与 Manifest 一致。复用 #46687775032。 |
+| `challenges/environment-web/Environment Web.md` | 二次复核完成 | 保留 Web 专项 IP:80 直接入口；Tag `Auth Bypass` 统一为规范 `Authentication Bypass`；去除模板化场景标题，收敛 Hint，避免直接泄露环境参数及文件上传绕过细节。单枚 Web Flag 与 Manifest 一致，复用 #46687775032。 |
