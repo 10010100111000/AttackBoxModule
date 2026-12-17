@@ -10,12 +10,12 @@
 
 | 二次复核状态 | 数量 | 说明 |
 |---|---:|---|
-| 二次复核完成 | 124 | 38 个 Lab 总项 + 86 份 Challenge 文件 |
+| 二次复核完成 | 129 | 39 个 Lab 总项 + 90 份 Challenge 文件 |
 | 复核中 / 待验收 | 8 | Editorial：1 个 Lab 总项 + 1 份 Challenge 文件；HackNet：1 个 Lab 总项；Headless：1 个 Lab 总项 + 2 份 Challenge；Health：3 份 Challenge |
-| 待二次复核 | 48 | 尚未开始第二轮检查 |
+| 待二次复核 | 43 | 尚未开始第二轮检查 |
 | **历史首轮已完成母集** | **180** | 95 + 8 + 77 |
 
-另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 124 项、复核中 8 项、待复核 48 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
+另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 129 项、复核中 8 项、待复核 43 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
 
 ## 首批已完成二次复核项目索引（初始 37 项）
 
@@ -79,7 +79,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 32 | `nibbles` | 二次复核完成 | 已核对原始 Nibbleblog 4.0.3 源码、Docker/Apache/PHP、官方安装器初始化、My Image 上传控制器、sudoers 与 personal.zip 结构。公开路径：HTML 注释发现博客目录→admin:nibbles→CVE-2015-6967 My Image PHP 上传→nibbler→personal.zip→可写 monitor.sh→sudo root。上游 Nibbleblog 固定提交 `6fe138276e82ed604bb35a960327a4ac0b485097`；本地 Alpine/Apache 运行环境及未公开的 personal.zip 为明确教学适配，利用原语与权限链保持一致。首页 IP 入口可达；CMS 规范域名 `nibbles.trytopwn.test` 在发现博客目录后需映射，已补充到 Web Challenge 正文。User/Root Manifest 与镜像种子一致。复用 Run #50006275035（成功）：integrated、web、root 三种模式分别使用全新目标实例；当前 labs/nibbles 与该验收提交无差异。额外的 `challenges/nibbles/Nibbles.md` 已抽查但不属于 180 项母集，不计入 Challenge 统计。外部依据：Cornfield（2023-02-02）https://cornfield.sh/htb-nibbles/；Strikoder https://strikoder.com/writeups/nibbles。 |
 | 33 | `oouch` | 二次复核完成 | 已逐项核对 OAuth Consumer / Authorization Server、Nginx Host 路由、uWSGI socket、D-Bus C 服务、SSH 双账户边界与 Flag 权限。Web 入口 IP:5000 可由 Nginx 默认 server block 访问；OAuth 重定向会显露 `auth.oouch.test:8000` 与 `consumer.oouch.test:5000`，由学员按实际 Location/redirect_uri 发现并映射，不应在正文预先泄露后续 Host。完整链：账户关联 CSRF→管理员资料 Web Flag→开发者注册 Confidential Authorization Code 客户端→授权 GET CSRF→`/api/get_ssh/` 泄露 qtc SSH key→qtc→qtc-app→可写 uWSGI socket→Flask contact→root D-Bus command injection。D-Bus policy 阻止 qtc-app 直接调用，但允许 www-data；uWSGI socket mode 0666 是信任边界。公开 writeup 还记录 `UWSGI_FILE=exec://` 可作为到 www-data 的替代路径；本地目标保留此 uWSGI 能力，Root Challenge 的目标仍是 D-Bus 边界，不限定单一路径。Manifest、三份 flags 文件与三道 Challenge 累计答案一致。复用 Run #50006283200（成功），当前 labs/oouch 与该运行时提交无差异。Root 测试从真实 SSH 双跳后发送原始 uWSGI 请求，经实际 D-Bus 服务触发 root 命令，不通过 docker exec 直接取得 root Flag。外部依据：usd HeroLab / Tobias Neitzel（2020-08-01）https://herolab.usd.de/en/hack-the-box-oouch-writeup/；HTB 官方 Oouch Synopsis（2020-02-29）https://www.hackthebox.com/machines/oouch。 |
 | 34 | `openadmin` | 二次复核完成 | 已核对 OpenNetAdmin 18.1.1 / xajax 0.5、`ws_ping` 命令注入、数据库凭据复用、内部管理应用、加密 SSH key、sudo nano。公开链为 ONA RCE→www-data→DB credential reuse / jimmy SSH→internal app→Joanna key/hash→SSH→sudo nano Root；本地内部应用为教学重建，利用链和权限边界对应原机。三份 Challenge 的 Flag 与 Manifest / `/home/joanna/user.txt` / `/root/root.txt` 一致。复用 Run #50006525948（成功）：integrated、Web-to-User、Root 三种模式分别在全新目标完成；当前 `labs/openadmin/**` 与验收提交无差异。外部依据：Snowscan（2020-05-02）https://snowscan.io/htb-writeup-openadmin/；Raúl Martín（2020-01-19）https://raulmart.in/posts/openadmin-writeup-en/；HTB 官方机器发布时间 2020-01-04。 |
-| 35 | `outbound` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 35 | `outbound` | 二次复核完成 | 已核对 Roundcube 1.6.10 / CVE-2025-49113、MySQL session 密码加密、Dovecot/Postfix 邮件收发、Jacob SSH 凭据轮换邮件与 below 0.8.0 / CVE-2025-27591。完整玩家链：提供的 Tyler Webmail 凭据→Roundcube RCE→DB Session 解密→Jacob 邮箱→SSH User→below 日志权限/符号链接 Root。Challenge 原先遗漏原机提供的初始凭据 `tyler / LhKL1o9Nm3X2`，已补入四份题面，保证每题独立起步。四枚 Flag 与 Manifest / 种子数据一致。复用 Run #50007658082（成功）：Web、Mailbox、User、Root 四个目标分别在干净目标上验收；当前 labs/outbound 与该运行时提交无差异。外部依据：Cristian Branet（2025-09-23）https://blog.cristianbranet.com/posts/Outbound_HTB/；Nooff（2025-11-15）https://n00ff.blogspot.com/2025/11/outbound-writeup-hackthebox-easymachine.html。 |
 | 36 | `overgraph` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 37 | `pebbles` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 38 | `perfection` | 待二次复核 | 尚未开始本轮二次复核。 |
@@ -179,10 +179,10 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 132 | `challenges/openadmin/OpenAdmin.md` | 二次复核完成 | Linux Privilege Escalation / Easy。综合题正文不泄露 HTTP URL、端口或 Host；Quiz 按 User→Root 顺序累计两枚 Flag，答案与 Manifest 一致。Hint 对应 ONA 版本与请求参数、配置凭据复用、内部应用和本地 sudo 授权，未给出具体 payload。复用 Run #50006525948 integrated 新目标完整玩家链。 |
 | 133 | `challenges/openadmin-nano-sudo/nano-sudo.md` | 二次复核完成 | Linux Privilege Escalation / Easy。正文不提供 Web 入口；已将“管理员身份”改为 root，并删除不准确的 Command Injection Tag；Root Quiz 累计 User + Root 两枚 Flag。Hint 已收敛为检查 sudo 授权范围与编辑器交互行为，不直接提示 shell escape。复用 Run #50006525948 Root 模式全新目标，真实执行 nano 交互提权并取得 Root Flag。 |
 | 134 | `challenges/openadmin-ona-xajax-rce/ona-xajax-rce.md` | 二次复核完成 | Web Security / Easy / Command Injection / Credential Reuse / SSH。Web 入口 `http://<靶机 IP>/ona/` 与 Apache Alias / TCP 80 一致，无需 hosts。Quiz 从 ONA 版本、`ws_ping`、PHP 执行身份到配置凭据复用和 SSH，最终取得 joanna User Flag；该 Web foothold 本身没有独立物理 Web Flag，不伪造第二枚。Hint 对应真实 xajax 请求参数与后续凭据线索。复用 Run #50006525948 Web-to-User 新目标完整路径。 |
-| 135 | `challenges/outbound-mail/Outbound Mailbox.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 136 | `challenges/outbound-root/Outbound Root.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 137 | `challenges/outbound-user/Outbound SSH.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 138 | `challenges/outbound-web/Outbound Webmail.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 135 | `challenges/outbound-mail/Outbound Mailbox.md` | 二次复核完成 | Web Security / Easy / Insecure Deserialization。入口 `mail.outbound.test` 与靶机 IP 映射要求正确；已补初始 Tyler 凭据。Quiz 正确累计 Web Flag + Jacob 邮箱迁移邮件 Flag；Hint 对应 Roundcube Session 表与加密密码恢复，不直接给出密钥或口令。复用 Run #50007658082 Mailbox 新目标。 |
+| 136 | `challenges/outbound-root/Outbound Root.md` | 二次复核完成 | Linux Privilege Escalation / Easy；正文不泄露 HTTP URL/端口，已补初始 Tyler Webmail 凭据。Quiz 累计 Web、Mail、User、Root 四枚 Flag，Hint 指向 below 日志目录和高权限写入边界。答案与 Manifest 一致。复用 Run #50007658082 Root 新目标完整链。 |
+| 137 | `challenges/outbound-user/Outbound SSH.md` | 二次复核完成 | Linux Fundamentals / Easy；正文不提供 HTTP URL/端口，已补初始 Tyler Webmail 凭据。Quiz 累计 Web、Mail、User 三枚 Flag；Hint 准确区分 Webmail 密码与 Jacob SSH 凭据，指向凭据轮换邮件。答案与 Manifest 一致。复用 Run #50007658082 User 新目标，真实 IMAP/SSH 路径取得 User Flag。 |
+| 138 | `challenges/outbound-web/Outbound Webmail.md` | 二次复核完成 | Web Security / Easy / Insecure Deserialization。入口 `http://mail.outbound.test/` 与 Nginx Host 路由一致，明确要求映射到靶机 IP；已补 HTB 提供的初始凭据 `tyler / LhKL1o9Nm3X2`。单枚 Web Flag 对应 Roundcube CVE-2025-49113 的真实服务端执行路径，Hint 指向产品版本和设置图片上传请求，不给出利用 payload。复用 Run #50007658082 Web 新目标。 |
 | 139 | `challenges/overgraph-account/Account Registration.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 140 | `challenges/overgraph-media-processing/Media Processing.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 141 | `challenges/overgraph-operations-review/Operations Review.md` | 待二次复核 | 尚未开始本轮二次复核。 |
