@@ -48,8 +48,9 @@ for challenge, stage_ids in expected_challenges.items():
     brief = body.split("~~~quiz", 1)[0]
     web_stage = challenge in {"overgraph-account", "overgraph-operations-review"}
     if challenge == "overgraph-account":
-        assert "http://<靶机IP>:80/" in brief, f"{challenge}: direct-IP discovery entry missing"
-        assert "HTTP 响应头" in brief and "重定向" in brief, f"{challenge}: redirect discovery guidance missing"
+        assert "http://internal.graph.ttp/register" in brief, f"{challenge}: direct registration portal entry missing"
+        assert "internal.graph.ttp" in brief and "映射到靶机 IP" in brief, f"{challenge}: portal Host mapping missing"
+        assert "无需额外发现 API 虚拟主机" in brief, f"{challenge}: same-origin API behavior not documented"
     elif web_stage:
         assert "http://graph.ttp/" in brief, f"{challenge}: direct public entry missing"
         assert "映射到靶机 IP" in brief, f"{challenge}: initial public Host mapping instructions missing"
