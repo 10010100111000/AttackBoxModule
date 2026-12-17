@@ -15,6 +15,8 @@ Outbound 为员工提供内部 Webmail 服务。检查应用版本、账户设�
 
 将靶机 IP 映射到 `mail.outbound.test` 后访问。
 
+**初始凭据：** `tyler` / `LhKL1o9Nm3X2`。
+
 ~~~quiz
 title: 获取邮件服务的内部审计 Flag
 kind: flag
