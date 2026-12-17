@@ -34,10 +34,10 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 获取 Root Flag
+title: 获取 root 用户的 Flag
 kind: flag
 prompt: |
-  提交目标系统 Root 权限阶段对应的完整 Flag。
+  取得 root 权限后，提交 root 用户持有的完整 Flag。
 answer: "TTP{xjnnz7atrypene5w}"
 match: trim
 hint: 比较网络管理功能收到的业务信息与实际执行结果。注意该页面的认证状态、HTTP 请求头处理方式，以及 Web 服务账户获得的 sudo 授权。
