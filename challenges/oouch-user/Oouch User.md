@@ -1,5 +1,5 @@
 ---
-category: Web Security
+category: Linux Fundamentals
 tags:
   - CSRF
   - OAuth
@@ -11,11 +11,18 @@ lab: oouch
 
 # Oouch User
 
-Oouch 社区平台同时运行成员门户和身份授权服务。请从目标主机的公开服务开始，独立调查两个应用之间的身份与授权关系，确认能否取得普通系统用户的访问权限。
+Oouch 社区平台同时运行成员门户和身份授权服务。请Oouch 社区平台同时提供成员门户与身份授权服务。调查账户关联、授权流程和用户资源接口之间的访问边界，确认授权结果是否暴露了可用于主机访问的身份材料，并取得普通 Linux 用户权限。
 
-**Web 入口：** http://<靶机IP>:5000/
-
-从全新靶机开始完成账户关联与授权流程。取得 SSH 凭据后，使用靶机 IP 的 TCP/22 登录普通系统用户。本题不依赖其他 Challenge 的完成记录或已建立的会话，只提交 User Flag。
+~~~quiz
+title: 获取管理员资料 Web Flag
+kind: flag
+prompt: |
+  提交通过账户关联流程访问受保护管理员资料后取得的完整 Web Flag。
+answer: "TTP{2b5d7f901a3c6e8f}"
+match: trim
+hint: |
+  先检查成员账户与外部身份的关联过程，再确认关联后的账户能够访问哪些受保护资料。
+~~~
 
 ~~~quiz
 title: 确认 OAuth 客户端类型
