@@ -311,6 +311,7 @@ jobs:
             "labs/cat/flags/releases/${RELEASE_VERSION}.json" \
             labs/cat/flags/web.txt labs/cat/flags/user.txt labs/cat/flags/root.txt \
             "challenges/cat-contest/Cat Contest.md" \
+            "challenges/cat-user/Cat User.md" \
             "challenges/cat-complete/Cat.md"
           if ! git diff --cached --quiet; then
             git commit -m "chore(cat): publish immutable release ${RELEASE_VERSION}"
@@ -337,7 +338,8 @@ jobs:
       - name: Print target logs on failure
         if: failure()
         run: |
-          docker logs cat-target || true
+          docker logs cat-target 2>/dev/null || true
+          docker logs cat-player-target 2>/dev/null || true
           docker exec cat-target tail -n 120 /var/log/mail.log /var/log/mail.err /var/log/mail.warn 2>/dev/null || true
           docker exec cat-target postconf -M 2>/dev/null || true
           docker exec cat-target ss -ltnp 2>/dev/null || true
@@ -345,7 +347,7 @@ jobs:
       - name: Clean up the single target and test network
         if: always()
         run: |
-          docker rm -f cat-browser cat-target 2>/dev/null || true
+          docker rm -f cat-browser cat-target cat-player-target 2>/dev/null || true
           docker network rm cat-e2e 2>/dev/null || true
           docker image rm ttp-cat:e2e 2>/dev/null || true
           docker image rm ttp-cat-browser:e2e 2>/dev/null || true
