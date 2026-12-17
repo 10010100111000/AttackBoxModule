@@ -160,26 +160,10 @@ def main() -> None:
             "mysql and mysqldump exposed inconsistent credentials",
         )
         print("PSPY_CAPTURED_DATABASE_CLIENTS=" + str(len(passwords)), flush=True)
-        print("PASS: real backup execution exposed the attached -p credential in process arguments", flush=True)
-
-        redacted_arguments = re.sub(r"(-p)[^\\s]+", r"\\1[REDACTED]", arguments)
-        observed_digest = hashlib.sha256(recovered_root.encode()).hexdigest()[:12]
-        expected_digest = hashlib.sha256(attack_chain.ROOT_PASSWORD.encode()).hexdigest()[:12]
-        print("OBSERVED_MYSQL_ARGV=" + redacted_arguments[:2000], flush=True)
-        print(
-            "OBSERVED_PASSWORD_LENGTH="
-            + str(len(recovered_root))
-            + " SHA256="
-            + observed_digest
-            + " EXPECTED_LENGTH="
-            + str(len(attack_chain.ROOT_PASSWORD))
-            + " EXPECTED_SHA256="
-            + expected_digest,
-            flush=True,
-        )
+        print("PASS: pspy observed the transient MySQL password argument", flush=True)
         require(
             recovered_root == attack_chain.ROOT_PASSWORD,
-            "the password observed in the MySQL process arguments did not match the root credential",
+            "the password observed by pspy did not match the root credential",
         )
 
         # su reads its password from the controlling TTY, not a pipe.
