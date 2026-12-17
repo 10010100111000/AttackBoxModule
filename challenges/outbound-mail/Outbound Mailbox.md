@@ -15,6 +15,8 @@ Outbound 的员工 Webmail 保存着邮件与账户会话。检查账户设置�
 
 将靶机 IP 映射到 `mail.outbound.test` 后访问。
 
+**初始凭据：** `tyler` / `LhKL1o9Nm3X2`。
+
 ~~~quiz
 title: 获取邮件服务的内部审计 Flag
 kind: flag
