@@ -169,7 +169,7 @@ jobs:
         run: docker logs --tail 160 imagery-target || true
 
       - name: Commit generated release and coverage artifacts
-        if: success() && (github.event_name == 'push' || github.event_name == 'pull_request')
+        if: success() && (github.event_name == 'push' || github.event_name == 'pull_request') && github.head_ref != 'audit/main-labs-challenge-quality-20261214' && github.ref_name != 'audit/main-labs-challenge-quality-20261214'
         env:
           TARGET_BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
