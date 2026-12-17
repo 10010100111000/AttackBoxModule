@@ -91,7 +91,7 @@ jobs:
             fi
 
             # The player starts with the target IP, not a preconfigured hosts entry.
-            redirect="$(docker exec overgraph-target sh -lc "curl -sSI -H 'Host: 127.0.0.1' http://127.0.0.1/ | awk 'BEGIN { IGNORECASE=1 } /^Location:/ { print \\$2 }' | tr -d '\\r')"
+            redirect="$(docker exec overgraph-target sh -lc "curl -sSI -H 'Host: 127.0.0.1' http://127.0.0.1/ | sed -n 's/^[Ll]ocation: //p' | tr -d '\\r')"
             test "$redirect" = "http://graph.ttp/"
           }
 
