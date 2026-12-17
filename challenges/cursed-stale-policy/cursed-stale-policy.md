@@ -3,7 +3,7 @@ category: Web Security
 tags:
   - CSP
 summary: 一套面向开发团队的安全策略分析服务，其浏览器内容审阅流程需要接受外部安全评估。
-level: hard
+level: easy
 lab: cursed-stale-policy
 ---
 
