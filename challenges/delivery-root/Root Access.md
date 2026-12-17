@@ -6,7 +6,7 @@ tags:
   - Credential Reuse
   - SSH
 summary: 客户支持与团队协作平台保存的身份数据可能跨越应用与主机的权限边界。
-level: medium
+level: easy
 lab: delivery
 ---
 
