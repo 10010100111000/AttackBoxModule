@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate versioned BountyHunter Flags and synchronize image seeds with formal Challenges."""
+"""Generate versioned BountyHunter Flags and synchronize image seeds with the formal Challenges."""
 from __future__ import annotations
 
 import argparse

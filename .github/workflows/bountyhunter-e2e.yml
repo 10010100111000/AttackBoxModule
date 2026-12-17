@@ -1,4 +1,4 @@
-name: BountyHunter baked-Flag single-instance XXE and Skytrain E2E
+name: BountyHunter full player-path E2E
 
 on:
   pull_request:

@@ -940,11 +940,11 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - Lab / Challenge：`bountyhunter`；当前修订结构为 XML External Entity（Web 凭据发现专项）与 BountyHunter（完整 Root 综合题）。原三题拆分属于历史方案，Skytrain 不再独立成题。
 - 公开资料：0xdf 原始机器 writeup https://0xdf.gitlab.io/2021/12/11/htb-bountyhunter.html；HackTricks / PHP XXE 与公开 BountyHunter walkthroughs。公开利用路径为 base64 XML 报告 → PHP SimpleXML/libxml 外部实体 → 读取 db.php → SSH development → sudo Skytrain Python eval → root。
 - 本地实现：Apache 单一 vhost 80；PHP 8.3 SimpleXML/libxml；tracker 通过 base64 XML 提交，实体替换开启；真实 OpenSSH development；sudo 限定真实 `/opt/skytrain_inc/ticketValidator.py`；验证器实际使用 `eval`。
-- 入口：Apache 只有一个 HTTP vhost，默认 Host 也能访问；三个 Challenge 均已明确 `http://<靶机IP>:80/`，不需要 hosts。
-- 独立起步：Skytrain Root 题原先 summary 说“已取得 development 账户权限”，现已改为从全新实例公开报告门户开始，独立完成 XXE、凭据恢复、SSH，再利用 sudo eval。README 同步说明。
+- 入口：Web 专项直接提供 `http://<靶机IP>/`；完整 Root 综合题不披露 HTTP URL，从平台提供的初始目标开始侦察。Apache 默认 vhost 可直接通过 IP 访问，无需 hosts。
+- 结构：Web 专项在 XXE 读取 PHP 配置凭据处结束；Root 综合题从全新实例重走 XXE、凭据发现、SSH development、sudo Skytrain 和 Python eval。Skytrain 作为综合题最后阶段，不单独成题。
 - E2E：`labs/bountyhunter/tests/attack_path.py` 是独立非 root player，从 HTTP 首页开始走门户、正常 XML、XXE 读取配置、SSH User Flag、sudo Skytrain eval、UID 0 和 Root Flag；`bountyhunter-e2e.yml` 在一个干净 target 上执行全链，非容器内直接读取 Flag。
-- **发布阻断：** main 中 `labs/bountyhunter/flags/releases/` 没有任何版本 Manifest；`flags/user.txt`、`flags/root.txt` 和三个 Challenge answer 仍为 `TTP{bountyhunter_user_default}` / `TTP{bountyhunter_root_default}` 占位值。PR E2E 只生成临时 `0.0.0-ci.<run_id>` Flag，不会提交到 main；真正固定发布依赖手动运行 `.github/workflows/bountyhunter-release.yml`。在固定 release manifest、镜像 seed、三份题面答案提交并一致前，不得发布为正式靶机。
-- 判定：正文 / 入口 / Root 独立起步 FIXED；完整 E2E 有效；Flag release BLOCK，必须完成固定版本发布流程。
+- **发布阻断：** `labs/bountyhunter/flags/releases/` 尚无正式版本 Manifest；`flags/user.txt`、`flags/root.txt` 与 Root 综合题答案仍为 `*_default` 占位值。E2E 仅生成 CI 临时 Flag；正式发布仍依赖手动运行 `.github/workflows/bountyhunter-release.yml`。
+- 判定：当前两道题的结构已修订；正式 Flag release 仍 BLOCK。
 
 
 ## Cap 审查记录（2026-12-14）
