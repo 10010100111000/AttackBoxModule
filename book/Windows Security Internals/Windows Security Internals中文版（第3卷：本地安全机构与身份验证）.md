@@ -3333,6 +3333,8 @@ CurrentAcl        : D:(XA;;FA;;;WD;((@USER.ad://ext/clearance...
 
 CAP 不是在每次访问时由资源服务器临时查询 AD 中的全部规则。管理员通过组策略将 CAP 部署到文件服务器，服务器据此获得可用的策略定义；随后，管理员将相应 CAP 关联到需要保护的文件或文件夹。资源安全描述符中的 CAPID 用于引用应用于该资源的中央访问策略。也就是说，策略定义、策略部署和资源上的策略关联是三个不同环节，缺少其中任何一环，都不能仅凭目录中存在 CAP 对象就认为资源已经受到该策略保护。
 
+每条中央访问规则还可能包含有效策略描述符（Effective Policy）和暂存策略描述符（Staging Policy）。有效策略描述符参与实际授权；暂存策略描述符只用于比较和审核，不会改变当前访问结果。如果资源指定的 CAPID 无法匹配本机已部署的策略，Windows 还具有 Recovery Central Access Policy 的处理机制。CAP 的访问检查阶段、有效与暂存规则以及恢复策略的差异，已在第 7 章“中央访问策略”一节详细说明；这里重点关注 AD 中策略和规则对象的存储及部署关系。
+
 在代码清单 11-43 中，我们首先使用 `Get-ADCentralAccessPolicy` 查询名为 Secure Room Policy 的策略。从策略中可以看到其标识符以及成员规则的 DN 列表。随后读取每个 CAR，查看其资源条件和访问表达式。这里显示的是策略定义，不是某个文件当前的完整有效访问结果。
 
 > 注意
@@ -3341,7 +3343,7 @@ CAP 不是在每次访问时由资源服务器临时查询 AD 中的全部规则
 
 然后，我们使用 `Get-ADCentralAccessRule` 获取策略中的规则。本例只有一个规则。`ResourceCondition` 用于判断资源是否满足规则的适用条件；`CurrentAcl` 则包含规则的条件访问控制表达式，表达式可以引用用户声明、设备声明、资源属性以及组成员关系。资源属性通常通过分类规则或管理员手动分类写入文件的元数据，例如文件的敏感级别或所属项目。
 
-访问检查时，资源服务器将普通 DACL 与适用的中央访问策略共同考虑。DACL 仍然是基础授权条件：如果 DACL 已拒绝访问，CAP 不能把它改成允许；如果 DACL 允许访问，CAP 还可以依据声明和资源属性施加额外限制。因此，CAP 是附加的集中式约束，不是替代 DACL 的第二套独立授权系统。若规则表达式不适用或条件不满足，具体结果还要按该规则的允许/拒绝语义和资源服务器的策略配置判断。有关动态访问控制的完整组成，参见 [Dynamic Access Control Overview](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/dynamic-access-control-overview)、[Scenario: Central Access Policy](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/scenario--central-access-policy) 和 [Dynamic Access Control Glossary](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/appendix-a--dynamic-access-control-glossary)。
+访问检查时，资源服务器将普通 DACL 与适用的中央访问策略共同考虑。DACL 仍然是基础授权条件：如果 DACL 已拒绝访问，CAP 不能把它改成允许；如果 DACL 允许访问，CAP 还可以依据声明和资源属性施加额外限制。因此，CAP 是附加的集中式约束，不是替代 DACL 的第二套独立授权系统。若规则表达式不适用或条件不满足，具体结果还要按该规则的允许/拒绝语义和资源服务器的策略配置判断。有关动态访问控制的完整组成，参见 [Dynamic Access Control Overview](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/dynamic-access-control-overview)、[Scenario: Central Access Policy](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/scenario--central-access-policy) 和 [Dynamic Access Control Glossary](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/appendix-a--dynamic-access-control-glossary)。关于 Windows 如何把用户/设备声明、资源属性、DACL 与 CAPR 组合成最终访问掩码，请同时参阅第 2 卷第 7 章“访问检查过程”中的“中央访问策略检查”。
 
 ![动态访问控制中的声明与中央访问策略](./image/diagrams/ad-dynamic-access-control.svg)
 
@@ -3733,7 +3735,7 @@ WriteValidated    : {DS-Validated-Write-Computer, Validated-SPN}
 
 在这个例子中，我使用了*GRAPHITE*计算机对象，但你可以将此可分辨名称更改为目录中任何你想检查的对象。我们首先需要获取用户的身份验证上下文（这里为*alice*）❶。该用户创建了*GRAPHITE*对象，因此拥有其他用户没有的特殊访问权限。
 
-接下来，我们运行访问检查并将结果显示到控制台❷。你可以在Access属性中看到ControlAccess已被普遍授予。这意味着*alice*可以使用任何控制访问权限，除非通过ACE明确拒绝（当用户或计算机被标记为“用户无法更改密码”时，拒绝ACE也会生效，阻止用户更改密码的控制访问权限）。
+接下来，我们运行访问检查并将结果显示到控制台❷。`Access` 属性中出现 `ControlAccess`，表示在对象类这一层级，当前安全描述符向 *alice* 授予了未限定具体扩展权利 GUID 的控制访问权限。因此，在后续针对该对象的扩展权利检查中，这条宽泛 ACE 可能覆盖多个控制访问权；但这只是 DACL 访问检查的结果，不代表每一种目录操作都必然成功。目录服务仍会执行对应操作的额外验证和限制。例如，用户对象上的“用户无法更改密码”配置会通过专门的拒绝 ACE 阻止相应的密码更改权，即使其他宽泛 ACE 看起来授予了 `ControlAccess`。
 
 我们可以看到该用户拥有一些可写的属性和属性集，但不能创建或删除任何子对象。此外，我们还看到了授予的控制和写验证访问权限列表。控制访问权限基于顶级授予的访问权限授予，但Validated-SPN访问权限必须被明确授予。
 
