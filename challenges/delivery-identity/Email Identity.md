@@ -3,7 +3,7 @@ category: Web Security
 tags:
   - Business Logic
 summary: 客服工单与团队协作平台共享着一套邮件身份体系。
-level: medium
+level: easy
 lab: delivery
 ---
 
