@@ -21,11 +21,11 @@
 
 - 首轮曾标记完成的母集：**180 项**（57 个 Lab 总项 + 123 份 Challenge 文件）。
 - 第二轮已完成：**37 项**（11 个 Lab 总项 + 26 份 Challenge 文件）。
-- 第二轮进行中：**0 项**（180 项首轮已完成母集内无进行中项目）。
-- 尚未开始第二轮：**143 项**。
+- 第二轮进行中：**2 项**（Editorial：1 个 Lab 总项 + 1 份 Challenge 文件）。
+- 尚未开始第二轮：**141 项**。
 - 另有 Caption 的 3 份 Challenge 原本属于首轮 `[~]`，不计入 180 项母集；本轮已开始修订，静态内容验收待补。
 
-因此，当前本轮累计触碰 40 项：37 项二次复核完成，Caption 3 份仍在处理中；首轮已完成母集中还有 143 项尚未二次复核。Cronos 静态内容契约 #49979536569 通过，运行时未修改，复用历史完整玩家链 #49269674624；CrossFit 静态内容契约 #49979939658 通过，运行时未修改，复用审查分支独立玩家/桌面验收 #49760603626；Cursed Stale Policy 静态内容契约 #49980564165 通过，运行时未修改，复用真实 Chromium E2E #48640053361；Delivery 静态内容契约 #49981336869 通过，运行时未修改，复用审查分支完整玩家/桌面/重启验收 #49726105566；Django Debug XSS 静态内容契约 #49982238810 通过，运行时未修改，复用审查分支完整玩家链及 patched negative control #49788965788。不得把“已改文件”或“历史 E2E 通过”直接计为二次复核完成。
+因此，当前本轮累计触碰 42 项：37 项二次复核完成，Editorial 2 项仍待验收，Caption 3 份仍在处理中；首轮已完成母集中还有 141 项尚未二次复核。Cronos 静态内容契约 #49979536569 通过，运行时未修改，复用历史完整玩家链 #49269674624；CrossFit 静态内容契约 #49979939658 通过，运行时未修改，复用审查分支独立玩家/桌面验收 #49760603626；Cursed Stale Policy 静态内容契约 #49980564165 通过，运行时未修改，复用真实 Chromium E2E #48640053361；Delivery 静态内容契约 #49981336869 通过，运行时未修改，复用审查分支完整玩家/桌面/重启验收 #49726105566；Django Debug XSS 静态内容契约 #49982238810 通过，运行时未修改，复用审查分支完整玩家链及 patched negative control #49788965788。Editorial 发现原综合题缺少 Web Flag，已新增内部 API 可通过 SSRF 取得的独立 Web Flag，并更新 Manifest、镜像权限、API、玩家 E2E 和三枚累计 Quiz；当前玩家 E2E #49983468324 失败，原因尚待定位，不能关闭。不得把“已改文件”或“历史 E2E 通过”直接计为二次复核完成。
 
 ## 审查状态定义
 
@@ -136,7 +136,7 @@
 - [x] `django-debug-xss` — 第二轮复核确认正式 Web Challenge 位于 `challenges/harbor-registry/港湾资料审查.md`，而非同名目录；原题面正文、Quiz 标题和题干为英文，Hint 对重复注册异常与编辑审核流程描述过细。现已全部中文化，保留直接 IP:8000 入口，Hint 收敛为异常响应与访问边界方向；文件重命名后同步 generator、E2E/release workflow。生成器新增只读 `--check`，静态内容契约 #49982238810 全绿。真实路径：正常注册 → 重复 username → PostgreSQL unique constraint / IntegrityError → Django 1.11.4 原生 DEBUG technical 500 traceback reflected XSS → 正常 Editorial 提交队列 → 目标内非 root Chromium 以真实 editor session 访问 → XSS 读取受保护 Flag 并回调。Docker/应用/测试/Flag 未改，复用审查分支 Full Acceptance #49788965788：Django 1.11.4 玩家链和 1.11.5 patched negative control 均通过；不重复运行 Docker。
 - [~] `dog` — Web/User/Root 独立题面与 IP:80 入口已完成；当前分支 Run #49242010941 连续非 root 玩家链从公开 Git → Backdrop 原生模块安装/Web Flag → SSH User → sudo Bee Root 全部通过。
 - [~] `down` — 已补五份 Challenge 的 HTTP IP:80 入口，并将 Credential Recovery/Privilege Audit 改为从全新实例独立开始；真实 curl file://、netcat 参数注入、PSWM、SSH、sudo 完整 E2E 已存在，待当前分支 CI 复验。
-- [x] `editorial` — 已对照 0xdf、Jacob Krell 公开 Writeup 与真实 Flask SSRF、loopback metadata API、SSH dev、Git 历史凭据、SSH prod、sudo GitPython 3.1.29/CVE-2022-24439。综合题从 HTTP IP:80 开始，不需要 hosts；封面预览是公开业务功能中的真实服务端请求。两枚 Flag 分别对应 dev User 与 root Root，Quiz Hint 指向内网 API/历史提交/生产部署操作，和实际利用路径一致。当前分支双实例完整玩家 E2E #49276260695 通过：两台独立干净容器均从公开封面预览开始，完成 loopback API、SSH dev、历史凭据、prod sudo GitPython UID 0，并分别取回精确 User/Root Flag。
+- [~] `editorial` — 第二轮发现原综合 Challenge 只有 User/Root 两枚 Flag，缺少规范要求的 Web Flag；题面还直接列出 SSRF→内部 API→dev→Git 历史→prod→sudo GitPython 完整攻击阶段。已新增 Web Flag（通过 SSRF 可达的内部封面审核记录取得），保留原 User/Root Flag，升级到不可变 Manifest `0.2.0`；更新 API、Docker 镜像文件权限、入口校验、玩家 smoke 和 E2E 工作流，使三个 Flag 在两个独立新目标中按 Web→User→Root 累计验证。题面已重写为中文总体目标，补齐分类/Tag/Hint，Root 术语改为 root 用户；运行时 E2E #49983468324 当前失败，需定位修复后才能关闭。旧 E2E #49276260695 只证明原两 Flag 链，不覆盖新 Web Flag，不能作为本轮最终证据。
 - [x] `environment` — 已对照 Axura、wither2rebirth、Foobarto 等公开 HTB Environment Writeup，以及 Laravel 环境参数处理、UniSharp Filemanager 上传实现、GPG 与 sudo/BASH_ENV 实际路径核验。两份 Challenge 均从 HTTP IP:80 独立起步：Web-only 只交 Web Flag；综合题从全新实例完成 Web/User/Root 三阶段。入口与 Nginx/Apache、Laravel 实际监听一致，无需 hosts。三枚 Flag 与 Release Manifest、运行时文件位置和权限一致。历史真实单目标 + 非 root attacker E2E Run #46687775032 全绿，精确取得 Web、User、Root 三枚 Flag；与证据提交 `a4046368897d81e883b53fac9f754282f71f4c29` 比较至审查基线，`labs/environment/**` 与两份 Challenge 文件均未变化。当前审查修订了 Web/User/Root 三个 Hint，使其分别指向环境参数与上传校验、GPG 密钥环/加密凭据、sudo 环境变量保留；并修正 `source-lock.json` 中错误声称“不要添加 full-chain CI”的陈旧约束。E2E target 镜像约 203 MiB，运行内存约 65.46 MiB / 768 MiB，66 PIDs。README 已明确本地重建的调整：Laravel/UniSharp patch 精确版本未完全证实，User Flag 权限改为 hish-only 以保持独立阶段，GPG 凭据按 release 固定；未把这些调整冒充原始镜像逐字节复刻。
 - [x] `era` — 综合玩家链 Run #49407750300 已通过；独立 Challenge 复验发现并修复生成器答案映射、`ANSWER_RE`、玩家测试缺失 `import os`、工作流网络重建问题。Smoke Run #49767754163（commit `0093d9d9bf20c351d5711901c3620f38b4426b19`）全绿：Manifest/六份 Challenge 累计答案映射、Python/Shell 语法、Docker 构建启动、正常业务、五枚 Flag 目标检查、SSH2 预览，以及六个全新目标分别完成独立 Challenge 玩家验收。随后修正 `Signature Audit.md` 与 `Era.md` 中将 root 称为“系统管理员”的不准确表述，改为“root 用户”；仅为文案修订，不改变玩家路径与 Flag 映射，按审查提示词复用既有 E2E 证据。
 - [x] `expressway` — User/Root 的 User+Root 累计 Flag、Hint、入口与真实服务路径验收通过。倒查发现 User Summary/正文/Hint 曾直接披露远程接入、SSH、UDP/500、IKE Aggressive Mode 与可离线验证 PSK；现已改为通用身份验证调查引导，不再提前给出服务、端口或破解方式。静态 Content Run #49960889411 通过；独立 User/Root 玩家路径 Run #49764172889 与 Smoke Run #49764130960 已通过。Lab 尚未收录 catalog，未发布 GHCR。
@@ -338,7 +338,7 @@
 ### down-vault-recovery
 - [ ] `challenges/down-vault-recovery/vault-recovery.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### editorial
-- [x] `challenges/editorial/editorial.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 已核对两枚 Flag、HTTP IP:80 入口、SSRF/内部 API/开发账户/部署提权 Hint 与真实实现一致；当前分支双实例完整 E2E #49276260695 通过。
+- [~] `challenges/editorial/出版流程安全评估.md` — 正文改为中文简洁背景与 root 总目标，不再列出 SSRF/内部 API/Git 历史/SSH/sudo 攻击步骤；新增 Web/User/Root 三枚累计 Flag Quiz，分别配有方向性 Hint；分类/Tag 已补齐，难度改为 Easy。当前 E2E #49983468324 失败，静态内容契约和运行时链均待最终复验。 已核对两枚 Flag、HTTP IP:80 入口、SSRF/内部 API/开发账户/部署提权 Hint 与真实实现一致；当前分支双实例完整 E2E #49276260695 通过。
 ### environment
 - [ ] `challenges/environment/Environment.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### environment-web
