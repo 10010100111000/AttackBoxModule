@@ -90,9 +90,8 @@ jobs:
               exit 1
             fi
 
-            # The player starts with the target IP, not a preconfigured hosts entry.
-            redirect="$(docker exec overgraph-target sh -lc "curl -sSI -H 'Host: 127.0.0.1' http://127.0.0.1/ | sed -n 's/^[Ll]ocation: //p' | tr -d '\\r')"
-            test "$redirect" = "http://graph.ttp/"
+            # Account Registration opens directly by target IP, without DNS or VHost discovery.
+            docker exec overgraph-target sh -lc "curl -fsS -H 'Host: 127.0.0.1' http://127.0.0.1/register | grep -q 'oneGraphApp'"
           }
 
           # Ordinary desktop UI regression uses its own target and admin
