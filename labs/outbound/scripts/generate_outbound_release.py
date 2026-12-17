@@ -15,10 +15,10 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 LAB_ROOT = REPO_ROOT / "labs" / "outbound"
 FLAG_KEYS = ("web", "mail", "user", "root")
 CHALLENGES = {
-    "outbound-web": ("challenges/outbound-web/Outbound Webmail.md", ("web",)),
-    "outbound-mail": ("challenges/outbound-mail/Outbound Mailbox.md", ("web", "mail")),
-    "outbound-user": ("challenges/outbound-user/Outbound SSH.md", ("web", "mail", "user")),
-    "outbound-root": ("challenges/outbound-root/Outbound Root.md", ("web", "mail", "user", "root")),
+    "outbound-web": ("challenges/outbound-web/Outbound Webmail.md", ("web",), "web"),
+    "outbound-mail": ("challenges/outbound-mail/Outbound Mailbox.md", ("web", "mail"), "web"),
+    "outbound-user": ("challenges/outbound-user/Outbound SSH.md", ("web", "mail", "user"), "nonweb"),
+    "outbound-root": ("challenges/outbound-root/Outbound Root.md", ("web", "mail", "user", "root"), "nonweb"),
 }
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 QUIZ_RE = re.compile(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$")
@@ -76,7 +76,7 @@ def create_release(version: str) -> dict:
     return data
 
 
-def sync_challenge(path: Path, expected_keys: tuple[str, ...], flags: dict, check: bool) -> None:
+def sync_challenge(path: Path, expected_keys: tuple[str, ...], entry_kind: str, flags: dict, check: bool) -> None:
     if not path.exists():
         raise SystemExit(f"Missing Challenge: {path.relative_to(REPO_ROOT)}")
     source = path.read_text(encoding="utf-8")
@@ -88,10 +88,13 @@ def sync_challenge(path: Path, expected_keys: tuple[str, ...], flags: dict, chec
         if field not in frontmatter:
             raise SystemExit(f"{path.relative_to(REPO_ROOT)}: missing {field} metadata")
     brief = body.split("~~~quiz", 1)[0]
-    if "http://mail.outbound.test/" not in brief or "将靶机 IP 映射到" not in brief:
-        raise SystemExit(f"{path.relative_to(REPO_ROOT)}: missing explicit Webmail entry or host mapping")
-    if re.search(r"完成前置|接续上一题|前一阶段|你已经取得|依赖于其他 Challenge|依赖上一道 Challenge", brief):
-        raise SystemExit(f"{path.relative_to(REPO_ROOT)}: Challenge must independently start from the public entry")
+    if entry_kind == "web":
+        if "http://mail.outbound.test/" not in brief or "将靶机 IP 映射到" not in brief:
+            raise SystemExit(f"{path.relative_to(REPO_ROOT)}: missing explicit Webmail entry or host mapping")
+    elif re.search(r"https?://|mail\\.outbound\\.test|映射到靶机 IP|SSH 服务.{0,20}:\\d+", brief, re.I):
+        raise SystemExit(f"{path.relative_to(REPO_ROOT)}: non-Web Challenge must not disclose an HTTP/SSH entry or Host")
+    if re.search(r"完成前置|接续上一题|前一阶段|你已经取得|依赖于其他 Challenge|依赖上一道 Challenge|从全新靶机|从新靶机", brief):
+        raise SystemExit(f"{path.relative_to(REPO_ROOT)}: remove internal Challenge dependency/acceptance wording")
     matches = list(QUIZ_RE.finditer(source))
     if len(matches) != len(expected_keys):
         raise SystemExit(f"{path.relative_to(REPO_ROOT)}: expected {len(expected_keys)} quiz blocks, found {len(matches)}")
@@ -146,8 +149,8 @@ def main() -> int:
     release = load_release(args.version) if args.check else create_release(args.version)
     flags = release["flags"]
     sync_seed_files(flags, args.check)
-    for relative, keys in CHALLENGES.values():
-        sync_challenge(REPO_ROOT / relative, keys, flags, args.check)
+    for relative, keys, entry_kind in CHALLENGES.values():
+        sync_challenge(REPO_ROOT / relative, keys, entry_kind, flags, args.check)
     print(f"Outbound Flag release {args.version}: {'verified' if args.check else 'generated/synchronized'}")
     return 0
 
