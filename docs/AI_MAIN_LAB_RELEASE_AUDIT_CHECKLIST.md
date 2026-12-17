@@ -209,9 +209,9 @@
 ### alert
 - [x] `challenges/alert/Blind-Review.md` — 已重写为 Markdown 分享服务的业务委托叙事；纠正不存在的“攻击沙箱”称呼，Quiz 明确询问外部访问的 403 边界，Flag 目标和 Hint 对应管理员浏览器、loopback 消息读取及路径遍历。入口 IP:8080 正确，无需 hosts；历史浏览器玩家链 CI #46173478010 复用，本轮未改 Docker、不重跑 E2E。
 ### artificial
-- [x] `challenges/artificial/Artificial.md` — 综合题保留六枚真实 Flag，顺序为会话签名密钥、模型审核账户、gael、Backrest JWT 密钥、备份快照审计标记、root；Web/User/Root 真实路径与 Manifest 一致。Snapshot Flag Quiz 已移除内部字段名 `audit_reference`，改为让玩家从恢复出的配置记录中发现审计标记。综合题完整六阶段 E2E #49268139625 通过；本轮只改 Quiz 文案，不改 Docker/利用路径。
+- [x] `challenges/artificial/Artificial.md` — 综合题六枚 Flag 的顺序与真实路径/Manifest 一致：Flask 会话签名密钥、模型审核账户、gael、Backrest JWT 密钥、备份快照审计标记、root。Quiz 已移除 SQLite 表/字段和 `audit_reference` 的内部实现名称，改为玩家可观察的业务目标；六阶段完整链历史 E2E #49268139625 可复用，本轮只改 Quiz 文案。
 ### artificial-web
-- [~] `challenges/artificial-web/Artificial Web.md` — Web-only 两枚 Flag 及必要 Host 映射正确；数据库 Flag Quiz 不再直接写出 SQLite 表名/用户名字段，改为模型审核账户名称的业务目标。仍缺 Web-only 独立验收：#49268139625 是同一实例完整六阶段链，未在独立干净实例取得第二枚 Flag 后停止；保留部分完成，不重跑已有完整链。
+- [~] `challenges/artificial-web/Artificial Web.md` — Web-only 两枚 Flag 与综合题前两枚 Flag 共用，Host 映射是 Nginx 路由所必需。Web Flag/Database Flag 的目标已改为不直接暴露 SQLite 表名和用户名字段。仍部分完成：历史 E2E #49268139625 在同一目标继续完成六阶段，没有独立 Web-only 新目标并在第二枚 Flag 后停止；需要补独立 Web 阶段验收。
 ### authentication
 - [N/A] `challenges/authentication/README.md` — 文件明确标注“专题占位”，尚无可发布挑战或可运行靶机；说明 README 仅用于规划，不会作为挑战导入。无正式玩家题面、Quiz、Flag 或对应 Lab，本轮不纳入可上线 Challenge 审查。
 ### base
@@ -1061,9 +1061,9 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - 公开路径：HTTP 8080 Markdown 服务 → 上传文档/分享链接 → contact submission → 站点管理员 Chromium 访问 share → Markdown raw HTML stored XSS → browser fetch loopback message reader → 读取私有消息文件中的 Web Flag。
 - 实现证据：真实 Python-Markdown parser、raw HTML passthrough、target-local Chromium、真实 contact queue 和 PHP 读取器；读取器对攻击沙箱来源返回 403，管理员浏览器访问才可读取。不是模拟 DOM 或假浏览器。
 - 入口：Dockerfile 明确 EXPOSE 8080，healthcheck 访问 `127.0.0.1:8080/index.php`。Challenge 已补 `http://<靶机IP>:8080/`。
-- Quiz：share 参数 `link_share` 与分享链接实现一致；Local Reader Boundary 403 与应用来源校验一致；Flag 答案与 manifest/seed 一致。没有 Root Flag 或 Linux 阶段，符合 Web-only 目标。
+- Quiz：`link_share` 参数与分享链接实现一致；Local Reader Boundary 403 与应用来源校验一致；Flag 与 Manifest/seed 一致。Blind Review Hint 已从“关注浏览器能够访问哪些本地资源”收敛为比较访客与审阅者的访问范围，不再提前提示 XSS/loopback 路径。
 - E2E：`labs/alert/tests/browser_proof.py` 通过独立 attacker 上传 Markdown、触发管理员浏览器、接收回调并通过 loopback reader 取 Flag；workflow 不依赖目标文件系统直接读取 Flag。
-- 判定：Web-only 目标 / Quiz / 入口 PASS（入口刚修复，待分支 CI 复验）。
+- 判定：单一 Web Challenge 的入口、Quiz、Flag 和真实浏览器利用链 PASS；本轮仅调整 Hint，不改 Docker/利用路径，复用历史完整浏览器链 CI #46173478010。
 
 ## Base 审查记录（2026-12-14）
 
