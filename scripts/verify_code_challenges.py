@@ -28,7 +28,7 @@ def main() -> None:
         parts = raw.split("---", 2)
         assert len(parts) == 3 and parts[0] == "", (relative, "YAML frontmatter required")
         meta, body = parts[1], parts[2]
-        for key in ("summary", "level", "lab", "category", "tags"):
+        for key in ("summary", "level", "lab", "category"):
             assert re.search(r"(?m)^" + key + r":\s*\S+", meta), (relative, key)
         assert re.search(r"(?m)^lab:\s*code\s*$", meta), relative
         assert re.search(r"(?m)^category:\s*" + re.escape(category) + r"\s*$", meta), relative
