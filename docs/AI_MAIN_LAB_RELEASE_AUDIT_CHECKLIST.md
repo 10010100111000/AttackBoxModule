@@ -20,12 +20,12 @@
 第二轮复核单独统计，不覆盖首轮状态。逐项追踪表：`docs/AI_MAIN_LAB_RELEASE_AUDIT_RECHECK_TRACKER.md`。
 
 - 首轮曾标记完成的母集：**180 项**（57 个 Lab 总项 + 123 份 Challenge 文件）。
-- 第二轮已完成：**39 项**（12 个 Lab 总项 + 27 份 Challenge 文件）。
-- 第二轮进行中：**4 项**（Editorial、Alert：各 1 个 Lab 总项 + 1 份 Challenge 文件）。
+- 第二轮已完成：**41 项**（13 个 Lab 总项 + 28 份 Challenge 文件）。
+- 第二轮进行中：**2 项**（Editorial：1 个 Lab 总项 + 1 份 Challenge 文件）。
 - 尚未开始第二轮：**137 项**。
 - 另有 Caption 的 3 份 Challenge 原本属于首轮 `[~]`，不计入 180 项母集；本轮已开始修订，静态内容验收待补。
 
-因此，当前本轮累计触碰 46 项：39 项二次复核完成，Editorial 2 项、Alert 2 项仍待验收，Caption 3 份仍在处理中；首轮已完成母集中还有 137 项尚未二次复核。Cronos 静态内容契约 #49979536569 通过，运行时未修改，复用历史完整玩家链 #49269674624；CrossFit 静态内容契约 #49979939658 通过，运行时未修改，复用审查分支独立玩家/桌面验收 #49760603626；Cursed Stale Policy 静态内容契约 #49980564165 通过，运行时未修改，复用真实 Chromium E2E #48640053361；Delivery 静态内容契约 #49981336869 通过，运行时未修改，复用审查分支完整玩家/桌面/重启验收 #49726105566；Django Debug XSS 静态内容契约 #49982238810 通过，运行时未修改，复用审查分支完整玩家链及 patched negative control #49788965788。Editorial 发现原综合题缺少 Web Flag，已新增内部 API 可通过 SSRF 取得的独立 Web Flag，并更新 Manifest、镜像权限、API、玩家 E2E 和三枚累计 Quiz；当前玩家 E2E #49983468324 失败，原因尚待定位，不能关闭。不得把“已改文件”或“历史 E2E 通过”直接计为二次复核完成。
+因此，当前本轮累计触碰 46 项：41 项二次复核完成，Editorial 2 项仍待验收，Caption 3 份仍在处理中；首轮已完成母集中还有 137 项尚未二次复核。Cronos 静态内容契约 #49979536569 通过，运行时未修改，复用历史完整玩家链 #49269674624；CrossFit 静态内容契约 #49979939658 通过，运行时未修改，复用审查分支独立玩家/桌面验收 #49760603626；Cursed Stale Policy 静态内容契约 #49980564165 通过，运行时未修改，复用真实 Chromium E2E #48640053361；Delivery 静态内容契约 #49981336869 通过，运行时未修改，复用审查分支完整玩家/桌面/重启验收 #49726105566；Django Debug XSS 静态内容契约 #49982238810 通过，运行时未修改，复用审查分支完整玩家链及 patched negative control #49788965788。Editorial 发现原综合题缺少 Web Flag，已新增内部 API 可通过 SSRF 取得的独立 Web Flag，并更新 Manifest、镜像权限、API、玩家 E2E 和三枚累计 Quiz；当前玩家 E2E #49983468324 失败，原因尚待定位，不能关闭。不得把“已改文件”或“历史 E2E 通过”直接计为二次复核完成。
 
 ## 审查状态定义
 
@@ -113,7 +113,7 @@
 
 共发现 74 个 labs 目录、74 个顶层可发布 Dockerfile。逐台审查其运行实现与 Challenge 映射。
 
-- [~] `alert` — 二次复核发现 `contact.php` / `messages.php` 使用的消息目录与 Dockerfile、审阅机器人不一致，导致真实玩家链无法按预期提交并处理审阅消息。已修正两个 PHP 文件统一读写 `/srv/alert/messages/`（提交 `a09e585b25e653dd85fa2a617b47609d0e245c03`、`ac7b18831e3c2426a603c06b9d4a3f95ed021d14`）。Web 入口与 Flag Manifest 映射已核对；待当前分支真实玩家 E2E 和静态内容验收后再关闭。
+- [x] `alert` — Challenge 内容二次复核完成。正文与 Markdown 分享/团队审阅业务一致；Web 入口 IP:8080 正确；`link_share`、外部 403、XSS/Path Traversal Tag 和单枚 Web Flag 均与当前题目目标相符；Hint 提供观察方向而未直接给出利用链。运行时与 Flag 未修改，复用既有浏览器 E2E #46173478010。
 - [~] `artificial` — 两份题面保留真实 `artificial.trytopwn.test` Host 映射；综合题六枚 Flag 的累计顺序与 Manifest 一致，Web-only 两枚 Flag 对应真实会话密钥和模型审核账户。倒查将 Web Flag Quiz 的 SQLite 表/用户名字段描述改为玩家可见的模型审核账户目标，并删除 Snapshot Quiz 中直接给出的 `audit_reference` 字段名，改为从备份恢复的配置记录中寻找审计标记。仍部分完成：历史 E2E #49268139625 在一个目标上跑完整六阶段，没有单独启动 Web-only 干净实例并在第二枚 Flag 后停止；不重跑已有完整链，需补独立 Web 阶段证据。
 - [~] `base` — Base Web 与综合题的 Quiz 顺序已修正：先发现 Vim 交换文件 `.swp`，再从文件内容确认 `strcmp`；Web 专项移除了开发者视角的“本题结束/不要求 SSH 或 Root”说明，改为玩家任务。只有 Web 专项提供 IP:80；综合题不披露 HTTP URL/端口。Manifest/两枚 Flag 与 Web 复用关系正确。仍部分完成：现有 `base-e2e.yml` 只在一个干净实例执行完整链，没有单独以全新实例验证 Web-only 在 www-data Flag 后停止；不重跑已有完整链，需补独立阶段证据。
 - [~] `bashed` — 三道题的 Flag 累计关系正确；只有 PHPBash Web 专项提供 IP:80，综合题与 Root 专项不披露 HTTP URL。已删除 Web 题的开发者阶段说明，Root Hint 不再泄露 `www-data`、`scriptmanager`、`sudo` 和 `/scripts` 具体路径；Root Quiz 标题改为目标身份 Flag，难度由 Medium 修正为 Easy，与 HTB Bashed Easy 一致。仍部分完成：`bashed-e2e.yml` 当前只在一个实例运行完整链，没有分别在干净实例验证 Web-only/User 停止点与 Root 专项独立起步；不重跑已有完整链，需补独立阶段验收。
