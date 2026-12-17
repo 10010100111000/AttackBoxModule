@@ -76,6 +76,9 @@ jobs:
               assert (root / f"labs/union/flags/{name}.txt").read_text().strip() == value
               print("::add-mask::" + value)
           paths = {
+              "qualifier": ("challenges/12-union-qualifier/uhc-qualifier.md", [flags["qualifier"]]),
+              "user": ("challenges/union-ssh-credential-reuse/ssh-credential-reuse.md", [flags["qualifier"], flags["user"]]),
+              "root": ("challenges/union/http-header-firewall.md", [flags["qualifier"], flags["user"], flags["root"]]),
           }
           for stage, (path, expected) in paths.items():
               content = (root / path).read_text()
