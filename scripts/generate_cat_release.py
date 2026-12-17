@@ -20,7 +20,7 @@ FLAG_FILES = {
 CHALLENGES = {
     ROOT / "challenges/cat-contest/Cat Contest.md": ["web"],
     ROOT / "challenges/cat-user/Cat User.md": ["web", "user"],
-    ROOT / "challenges/cat-complete/Cat.md": ["web", "user", "root"],
+    ROOT / "challenges/cat-complete/Competition Security Review.md": ["web", "user", "root"],
 }
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
