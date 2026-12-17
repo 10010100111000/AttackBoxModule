@@ -60,9 +60,9 @@ jobs:
             docker rm -f overgraph-target 2>/dev/null || true
             docker run -d --name overgraph-target \
               --network overgraph-ci \
-              --network-alias graph.trytopwn.test \
-              --network-alias internal.graph.trytopwn.test \
-              --network-alias internal-api.graph.trytopwn.test \
+              --network-alias graph.ttp \
+              --network-alias internal.graph.ttp \
+              --network-alias internal-api.graph.ttp \
               --memory 3g --cpus 2 --pids-limit 512 \
               --cap-drop ALL \
               --cap-add AUDIT_WRITE --cap-add CHOWN --cap-add DAC_OVERRIDE \
@@ -109,7 +109,7 @@ jobs:
             --memory 2g --cpus 2 --pids-limit 256 \
             --env OVERGRAPH_TEST_ADMIN_TOKEN="$admin_token" \
             --env OVERGRAPH_TEST_ADMIN_PASSWORD="$admin_password" \
-            --env OVERGRAPH_TEST_ADMIN_EMAIL="larry@graph.trytopwn.test" \
+            --env OVERGRAPH_TEST_ADMIN_EMAIL="larry@graph.ttp" \
             --env ARTIFACT_DIR=/opt/test/artifacts \
             --volume "$GITHUB_WORKSPACE/artifacts/overgraph:/opt/test/artifacts" \
             ttp-overgraph-attacker:ci python /opt/test/ui_smoke.py
