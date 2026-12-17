@@ -50,7 +50,7 @@
       "identity": "ruby",
       "mechanism": "Craft a URL whose shell command substitution executes in the PDFKit-generated wkhtmltopdf command. The converter then requests the resulting callback URL, returning command output to the attacker.",
       "flag": "/home/ruby/user.txt",
-      "status": "historical full-chain acceptance exists; current audit branch E2E pending"
+      "status": "verified by current audit-branch E2E"
     }
   ],
   "flag_contract": {
