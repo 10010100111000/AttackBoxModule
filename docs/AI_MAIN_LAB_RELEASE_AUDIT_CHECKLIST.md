@@ -1009,7 +1009,7 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 
 ## Caption 审查记录（2026-12-14）
 
-- Lab / Challenge：`caption`；Firewall Review（Web）、Internal File Service（User）、System Operations Audit（Root；玩家显示名仍来自文件名 `Log Processing Service.md`）。原独立 H2C Tunnel Challenge 已删除，H2C 是 User/Root 路径中的关键步骤。
+- Lab / Challenge：`caption`；Firewall Review（Web）、Internal File Service（User）、Log Processing Service（Root）。原独立 H2C Tunnel Challenge 已删除，H2C 是 User/Root 路径中的关键步骤。
 - 公开资料：0xdf https://0xdf.gitlab.io/2025/01/25/htb-caption.html；HTB 官方机器页 https://www.hackthebox.com/machines/caption；Copyparty CVE-2023-37474 advisory / source release 1.8.1→1.8.2。
 - 初始入口：HAProxy 80 只接受 `caption.ttp` Host，未知 Host 会 301 redirect 到 `http://caption.ttp`；所以题面使用 `http://caption.ttp/` 并要求将目标 IP 映射到该域名是正确的，不应改成纯 IP 作为浏览器主入口。GitBucket 在 8080 端口。
 - 公开路径：GitBucket root:root 默认登录 → 私有 Caption-Portal 初始提交恢复 Margo 门户密码 → Varnish shared 120s `/firewalls` 缓存以 unkeyed X-Forwarded-Host 投毒 → 目标内管理员浏览器触发 stored XSS / JWT 回调 → H2C Upgrade 穿透 HAProxy 受保护路径 → SSRF 下载 Copyparty 1.8.1 的 Margo ECDSA 私钥 → SSH Margo → SSH local forward 到 loopback Thrift 9090 → Go Thrift 日志字段 shell injection → root-owned SUID Bash → Root。
