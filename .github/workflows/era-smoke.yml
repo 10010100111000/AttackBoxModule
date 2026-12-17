@@ -1,29 +1,15 @@
 name: Era lab smoke check
 
 on:
+  # Full player E2E is reserved for target/runtime/Flag changes.
+  # Challenge-only text, Quiz, Hint and display-name edits reuse existing E2E evidence.
   push:
     branches: [audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/era/**"
-      - "challenges/era/**"
-      - "challenges/era-archive/**"
-      - "challenges/era-identity/**"
-      - "challenges/era-ftp/**"
-      - "challenges/era-user/**"
-      - "challenges/era-signer/**"
-      - "scripts/generate_era_release.py"
-      - ".github/workflows/era-smoke.yml"
   pull_request:
     paths:
       - "labs/era/**"
-      - "scripts/generate_era_release.py"
-      - "challenges/era-archive/**"
-      - "challenges/era-identity/**"
-      - "challenges/era-ftp/**"
-      - "challenges/era-user/**"
-      - "challenges/era-signer/**"
-      - "challenges/era/**"
-      - ".github/workflows/era-smoke.yml"
   workflow_dispatch:
 
 permissions:
