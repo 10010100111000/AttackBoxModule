@@ -107,7 +107,7 @@
 - [~] `bashed` — 已修正渐进式 Flag：综合题包含 User/Root；PHPBash Web 专项止于 Web 服务账户可读取的 User Flag；Root Cron 专项从目标初始状态重新完成前序路径，并累计 User/Root 两枚 Flag。Root/综合题不再给 HTTP URL，只有 Web 专项给 IP:80。`generate_bashed_release.py` 已同步 Root 专项答案顺序；Docker 未改、不重跑 E2E。
 - [x] `bike` — IP:80 入口正确；Handlebars 4.1.1 模板源注入与公开 SSTI 利用路径一致；现有 CI 从独立 HTTP attacker 验证 root 上下文并取得精确版本 Flag，完整 E2E 有效，无需改题面。
 - [~] `boardlight` — 已修正渐进式累计：Web 专项提交 Web；User 专项提交 Web+User；Root 综合阶段提交 Web+User+Root。只有 Web 专项给 IP:80，User/Root 不预告 CRM Host 或 HTTP 入口。Flag 均与 1.0.0 Manifest 对应，`generate_boardlight_release.py` 已改为累计映射。历史完整链 CI #47129777560 复用；本轮未重跑 E2E，独立阶段验收证据仍需按既有证据核对。
-- [!] `bountyhunter` — 已修正渐进式累计：综合题 User+Root；XML/User 专项只提交 User；Skytrain Root 专项提交 User+Root。所有非 Web Challenge 不再给 HTTP URL；综合题不再在正文列举阶段数量。`generate_bountyhunter_release.py` 已改为 Root 专项同步 User+Root。仍阻断上线：User/Root 答案为 `*_default`，没有正式 Manifest；不生成伪造 Flag。
+- [!] `bountyhunter` — 重新收敛为两道题：XML External Entity 是 Web Security 专项，以读取 PHP 配置中的 `$dbpassword` 凭据作为考点（Question，不设置虚构 Web Flag）；BountyHunter 是完整 Linux Privilege Escalation 综合题，独立从初始侦察开始，累计 User+Root。删除重复的 Skytrain Ticket Validation 独立 Challenge，保留其内容作为综合题 Root 阶段。生成器仅同步两道正式题中的 Flag Quiz，不覆盖 Question 答案；E2E/Release 静态检查从 `site/db.php` 读取真实凭据并校验 Web Question 与综合题 Question。仍阻断上线：User/Root 答案仍为 default 占位值，没有正式 Manifest；不生成伪造 Flag。
 - [~] `cap` — 已对照 0xdf/IppSec 公开路径及 Flask 实现：Dashboard→未授权 `/download/0` PCAP IDOR→真实 FTP 控制流凭据→FTP/SSH User→Python `cap_setuid`→Root。两份 Challenge 已补齐 category/受控 Tag，改为不同叙事；移除 FTP/21、SSH/22 的提前端口提示和正文中的 capability 利用剧透，Flag Quiz 分别对应 Nathan/User 与 Root。历史完整 E2E #47548410339 可复用；本轮只改题面，不改 Docker、不重跑 E2E。
 - [~] `caption` — 已对照 IppSec（2025-01-25）、0xdf（2025-01-25）、Ilias1988（2026-09-03）和其他公开路径核对真实链：GitBucket 默认访问与历史 commit 凭据 → Flask 门户 → `/firewalls` 对 `X-Forwarded-Host` 的反射 → Varnish 共享缓存 → 管理员 Chromium Stored XSS/session → H2C 绕过 HAProxy 对 `/logs`、`/download` 的 ACL → `/download?url=` SSRF → Copyparty 1.8.1 CVE-2023-37474 路径遍历 → Margo ECDSA SSH key → 本机 Thrift `ReadLogFile` 解析 `user-agent` 并拼入 `/bin/sh -c` → Root。Source Lock 已明确原始 Portal Flask 源码未公开，GitBucket 4.40.0、Varnish 6.6.2、HAProxy 2.0.3、Thrift 0.17.0 为重构 pin；Copyparty 1.8.1 为 CVE-2023-37474 真实受影响版本；TTP 增加 Web/Proxy 两枚教学 Flag。按渐进式教学结构将四道 Challenge 收敛为三道：Web `Firewall Review`（Web Flag）；User `Internal File Service`（累计 Web+Proxy+User）；完整 Root `Log Processing Service`（累计 Web+Proxy+User+Root）。删除独立 `H2C Tunnel` Challenge，H2C 作为 User 利用链中的关键步骤，由 Question/Hint 引导。Web 题提供 `http://caption.ttp/` 并明确目标 IP→caption.ttp hosts 映射（HAProxy 对非 canonical Host 返回 301）；User/Root 不披露 HTTP URL、主机名或 hosts。四枚 Flag 仍由同一 Manifest、seed 和玩家 E2E 管理。Generator 已改为只同步三道正式 Challenge，并只更新 `kind: flag` 答案、保留 Question/Hint；E2E 静态契约核验分类、Tag、Quiz 顺序、累计 Flag、Web-only URL 和非 Web 不披露入口。当前 Full Acceptance #49935367799（HEAD `92e85378d2495b3c0008af343f917757aadf1b6f`）已通过静态 Manifest/三份 Challenge 分类/Tag/Quiz/Hint/累计 Flag/入口契约，正在构建镜像。Workflow 将先在基准实例验证业务、端口、凭据隔离和重启持久性，再分别启动 Web、User、Root 三个独立目标；Web wrapper 在普通 HTTP 读取 `/admin/audit` 后停止，User wrapper 在 SSH User Flag 后停止，Root 使用完整玩家链。此前 #49935072551 的旧 Workflow 仅完成静态契约并处于镜像构建，不作为最终验收证据。Lab 与三道 Challenge 保持部分完成，等待 #49935367799 全部玩家阶段通过。
 - [x] `cat` — 三阶段 Challenge 已完成公开路径、实现、正文、Quiz/Hint、Flag 累计关系和分类核对。公开依据：HTB 官方机器页 https://www.hackthebox.com/machines/cat；IppSec https://www.youtube.com/watch?v=x3UvO2DDbbA；Ryuki https://blog.ryuki.dev/ctf/htb/machines/season-7/cat；Nasrallah Baadi https://nasrallahbaadi.com/posts/HTB-Cat/。真实路径核对 PHP 投稿/评审、用户名存储型 XSS、SQLite 多语句写入、Rosa MD5、adm 日志读取、Axel SSH、Gitea 1.22.0/CVE-2024-6886、私有 Employee-management 仓库和 root 密码复用。改编点已明确：初始入口为可直接 IP:80 访问的单 vhost；CI 用固定小字典恢复真实 Rosa Hash；Gitea XSS 直接读取私有 raw index.php。Web-only 只提交 Web Flag；User 累计 Web+User；完整 Root 累计 Web+User+Root。Web/User/Root 三个独立全新目标最终验收 Run #49941075076（HEAD `0c2b7e380fc68fd9f081c915908f7ae5a817c42d`）全绿：Web 在数据库查询前停止并精确验证 Web Flag；User 在精确 User Flag 后停止；Root 从全新实例完整重走 XSS→SQLite→Rosa Hashcat→SSH→Apache 日志→Axel→Gitea XSS→Root，三枚 Flag 均与不可变 Manifest 一致。浏览器业务、HTTP 入口、Gitea/SMTP 绑定、SSH、Flag 权限和资源检查均通过。修复了 E2E 硬编码凭据、SQLite Hash 提取、Web-only 停止包装器及 Password Cracking Tag 静态合约。
@@ -231,11 +231,9 @@
 ### boardlight-web
 - [x] `challenges/boardlight-web/BoardLight Web.md` — Web 专项只提交 CRM Web Flag，保留 IP:80 初始入口；不提前写出 CRM VHost。`PHP Code Injection` Tag 有明确来源依据。
 ### bountyhunter
-- [~] `challenges/bountyhunter/BountyHunter.md` — 综合题保留 User+Root 两枚 Flag；作为非 Web Challenge 不提供 HTTP URL。答案仍为 `*_default`，没有正式 Manifest，阻断上线。
-### bountyhunter-skytrain-eval
-- [~] `challenges/bountyhunter-skytrain-eval/skytrain-eval.md` — Root 阶段已累计 development User Flag + Root Flag；非 Web Challenge 不提供 HTTP URL。`generate_bountyhunter_release.py` 已改为同步两枚 Flag，但当前仍是 `*_default`，阻断上线。
+ - [~] `challenges/bountyhunter/BountyHunter.md` — 完整综合题，包含凭据发现 Question、development User Flag、sudo 程序与 `eval` Question、Root Flag；从初始目标独立起步。Flag 仍为 default 占位值，阻断上线。
 ### bountyhunter-xml-external-entity
-- [~] `challenges/bountyhunter-xml-external-entity/xml-external-entity.md` — User 阶段止于 development User Flag；非 Web Challenge 不提供 HTTP URL。答案仍为 `*_default`，正式 release 尚未建立。
+- [~] `challenges/bountyhunter-xml-external-entity/xml-external-entity.md` — Web Security 专项，直接提供 HTTP 入口，以 XXE 读取 PHP 配置中的 `$dbpassword` 凭据作为唯一考点；不设置没有真实落点的 Web Flag。
 ### camera-database
 - [x] `challenges/camera-database/Camera Database.md` — 已明确从 HTTP IP:3305 Apache 默认页开始，无需 hosts 或先行端口扫描；SQLi、PHP 用户身份、MySQL UDF、`@@plugin_dir` 与 Root Flag Quiz/Hint 已对照真实实现。#22 独立网络攻击端从服务发现开始，完成真实 SQLi→PHP→UDF→MySQL UID 0，并通过 HTTP callback 取得与 Manifest 精确匹配的 Root Flag。
 ### cap-packet-drop
@@ -939,7 +937,7 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 
 ## BountyHunter 审查记录（2026-12-14）
 
-- Lab / Challenge：`bountyhunter`；综合 BountyHunter、XML External Entity、Skytrain Ticket Validation。
+- Lab / Challenge：`bountyhunter`；当前修订结构为 XML External Entity（Web 凭据发现专项）与 BountyHunter（完整 Root 综合题）。原三题拆分属于历史方案，Skytrain 不再独立成题。
 - 公开资料：0xdf 原始机器 writeup https://0xdf.gitlab.io/2021/12/11/htb-bountyhunter.html；HackTricks / PHP XXE 与公开 BountyHunter walkthroughs。公开利用路径为 base64 XML 报告 → PHP SimpleXML/libxml 外部实体 → 读取 db.php → SSH development → sudo Skytrain Python eval → root。
 - 本地实现：Apache 单一 vhost 80；PHP 8.3 SimpleXML/libxml；tracker 通过 base64 XML 提交，实体替换开启；真实 OpenSSH development；sudo 限定真实 `/opt/skytrain_inc/ticketValidator.py`；验证器实际使用 `eval`。
 - 入口：Apache 只有一个 HTTP vhost，默认 Host 也能访问；三个 Challenge 均已明确 `http://<靶机IP>:80/`，不需要 hosts。
@@ -1141,12 +1139,12 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - 公开依据：Ilias1988 https://ilias1988.me/writeups/hackthebox/machines/bountyhunter/；RatedNull https://ratednull.com/htb-bountyhunter-write-up/；J. Perez Duerto https://jperezduerto.info/walkthroughs/bountyhunter/。
 - 真实路径：公开报告页 → JavaScript 中的 Base64 XML POST → PHP/libxml 外部实体解析 → 读取 `db.php` → 凭据复用 SSH development / User Flag → sudo 运行 `/opt/skytrain_inc/ticketValidator.py` → 票据编号前缀校验后对完整输入执行 Python `eval()` → 容器 Root Flag。
 - 本地实现证据：`labs/bountyhunter/site/resources/bountylog.js`；`site/tracker_diRbPr00f314.php`；`site/db.php`；`skytrain/ticketValidator.py`；`config/apache.conf`；`config/php-fpm.conf`；`scripts/entrypoint.sh`；`tests/attack_path.py`；`.github/workflows/bountyhunter-e2e.yml`。
-- 入口：三份 Challenge 均明确从 `http://<靶机IP>:80/` 开始。Apache 默认 vhost 直接提供公开门户，不需要 hosts 映射；XXE 专项和 Root 专项均要求从全新实例重走必要前置路径。
-- 分类修正：`xml-external-entity` 原标为 Web Security，却要求 SSH development User Flag；现改为 Linux Fundamentals，并明确其目标止于 User，不要求 Root。这样不再把 Web-only 目标与主机账户访问混为一谈。
-- 正文修订：综合题补 IP:80 起点与两阶段范围；User 专项明确 XML/凭据复用/SSH 的学习目标；Root 专项明确从全新入口重新取得 development，再审查票据验证器。Hints 分别指向 XML 提交与解析、配置凭据复用、票据前缀检查和完整表达式处理，不直接给出 payload。
-- Flag / 发布阻断：当前三份 Challenge 仍使用 `bountyhunter_*_default` 占位答案，尚无正式版本 Manifest；`bountyhunter-release.yml` 是手动发布工作流。没有擅自生成正式 Flag 或触发 release。故三份题面内容已修订，但仍保持部分完成，等待正式 release。
-- E2E 缺口：现有 `attack_path.py` 验证完整 XXE→SSH→sudo eval 链，并比较两枚 Flag，但工作流只启动一个目标实例跑完整链；尚未分别以三个全新实例验证综合题、User-only 和 Root-only Challenge 的独立起步。Docker 未改，本轮不运行 E2E；后续应先把验收脚本拆为 full/user/root 三种模式，再在 Docker 变更或明确验收阶段运行。
-- 判定：正文 / Quiz / Hint / 入口修订完成；正式 Flag 发布与三个独立玩家实例验收仍未完成。
+- 入口：Web 专项直接提供 `http://<靶机IP>/`；综合 Root 题不披露 HTTP URL，从平台提供的初始目标开始完整侦察。Apache 默认 vhost 可直接通过 IP 访问，不需要 hosts 映射。
+- 分类修正：XXE 专项归为 Web Security，考核范围止于从 XML 报告处理功能读取应用配置中的凭据；不把 SSH 初始立足点当作 Web 考点，也不虚构 Web Flag。
+- 结构修订：保留 Web XXE 凭据发现题与完整 Root 综合题；综合题重新从初始状态覆盖 XXE→凭据→SSH development→sudo Skytrain→Python eval→Root。凭据、sudo 程序路径和 `eval` 均以玩家可见证据为依据设计 Question/Hint。
+- Flag / 发布阻断：正式题面现为两份；User/Root 仍使用 `bountyhunter_*_default` 占位答案，尚无正式版本 Manifest。没有擅自生成正式 Flag 或触发 release。
+- E2E：现有 `attack_path.py` 已从公开 HTTP 入口完整验证 XXE→SSH→sudo eval 并比较 User/Root 两枚 Flag；本轮只调整题目拆分、Question 和生成器/静态契约，不修改 Docker，不重跑已有有效 E2E。
+- 判定：两道 Challenge 的教学范围已重新明确；正式 Flag 发布仍阻断。
 
 
 ## Base Challenge 文案与 Flag 同步复核（2026-12-16）

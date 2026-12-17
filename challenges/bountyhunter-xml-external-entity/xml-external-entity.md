@@ -1,23 +1,25 @@
 ---
-category: Linux Fundamentals
+category: Web Security
 tags:
   - XXE
-  - Credential Reuse
-  - SSH
-summary: 漏洞报告门户会解析外部提交的 XML。检查读取到的应用配置是否也影响主机账户的访问边界。
+summary: 漏洞报告门户会处理访客提交的结构化报告。请检查报告内容的解析过程，以及处理结果是否暴露了不应公开的信息。
 level: easy
 lab: bountyhunter
 ---
 
-Bounty Hunters 邀请研究人员试用新的漏洞报告门户。试用人员可以提交报告，团队则会在后台检查内容并联系报告提交者。
+Bounty Hunters 邀请外部研究人员试用新的漏洞报告门户。研究人员可以提交安全报告，团队会在后台处理报告内容。
+
+请从公开报告页面开始，检查提交内容的处理方式，并确认应用配置中的敏感信息是否会通过报告处理结果暴露。
+
+**访问入口：** `http://<靶机IP>/`
 
 ~~~quiz
-title: 获取 development 用户的 User Flag
-kind: flag
+title: 应用配置中的密码值
+kind: question
 prompt: |
-  取得 development 用户的主机访问权限后，提交其主目录中保存的完整 User Flag。
-answer: "TTP{bountyhunter_user_default}"
+  目标应用的 PHP 配置中，`$dbpassword` 项保存的值是什么？
+answer: "m19RoAU0hP41A1sTsq6K"
 match: trim
 hint: |
-  观察报告表单如何提交编码后的 XML，以及后台如何解析报告内容。确认外部实体是否会被解析后，再检查应用配置中的凭据是否被 development 的 SSH 账户复用。
+  对比正常报告与包含特殊 XML 引用的报告处理结果，观察解析器是否会读取报告内容以外的资源，以及响应中返回了什么。
 ~~~

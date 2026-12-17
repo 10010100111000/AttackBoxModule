@@ -5,39 +5,70 @@ tags:
   - Credential Reuse
   - SSH
   - Sudo
-summary: 一家安全研究团队邀请你对新上线的业务环境进行一次安全评估。
+summary: 一家安全研究团队邀请你对新上线的业务环境进行一次完整安全评估。
 level: easy
 lab: bountyhunter
 ---
 
-Bounty Hunters 是一支安全研究团队，最近上线了一个漏洞悬赏门户。网站还挂着 Beta 标记，团队已经迫不及待地邀请外部研究人员提交报告。
+Bounty Hunters 是一支安全研究团队，最近上线了一个漏洞悬赏门户。网站还挂着 Beta 标记，团队已经邀请外部研究人员试用。
 
-你收到了一封邀请邮件，内容只有一句话：
+你收到了一封邀请邮件：
 
 “欢迎帮我们测试新门户。奖励？等系统稳定了再说。”
 
-看来，这家公司对测试人员倒是挺大方的，至少在承诺方面。
-
-目标主机已纳入本次评估范围。请从现有信息开始调查，了解这套服务与主机之间的信任边界。
+目标主机已纳入本次评估范围。请从初始状态开始，自行发现攻击面并完成利用，最终取得目标系统的 root 权限。
 
 ~~~quiz
-title: 获取 User Flag
+title: 应用配置中的密码值
+kind: question
+prompt: |
+  目标应用的 PHP 配置中，`$dbpassword` 项保存的值是什么？
+answer: "m19RoAU0hP41A1sTsq6K"
+match: trim
+hint: |
+  检查公开报告门户如何处理提交内容，并核对返回结果中是否包含应用配置数据。
+~~~
+
+~~~quiz
+title: development 用户的 User Flag
 kind: flag
 prompt: |
-  提交 development 用户主目录中保存的完整 User Flag。
+  取得 development 用户主目录中保存的完整 User Flag。
 answer: "TTP{bountyhunter_user_default}"
 match: trim
 hint: |
-  比较报告提交内容与服务端返回结果，确认应用处理外部数据时是否暴露了不应公开的信息。再核对发现的账户信息能否用于主机访问。
+  验证发现的凭据是否能用于主机远程登录，并确认登录后的账户身份及其可访问的个人目录。
+~~~
+
+~~~quiz
+title: development 获准执行的程序
+kind: question
+prompt: |
+  development 用户获准通过 sudo 以 root 身份执行的 Python 程序完整路径是什么？
+answer: "/opt/skytrain_inc/ticketValidator.py"
+match: trim
+hint: |
+  登录普通用户后检查 sudo 授权列表，确认允许以更高权限执行的程序。
+~~~
+
+~~~quiz
+title: 票据验证器使用的表达式求值函数
+kind: question
+prompt: |
+  票据验证程序使用哪个 Python 内置函数执行输入表达式？
+answer: "eval"
+match: trim
+hint: |
+  对比程序对票据编号的前置检查与后续计算过程，留意输入内容是否被当作 Python 表达式执行。
 ~~~
 
 ~~~quiz
 title: 获取 Root Flag
 kind: flag
 prompt: |
-  取得目标容器内 root 权限后，提交 /root/root.txt 中保存的完整 Root Flag。
+  取得目标系统 root 权限后，提交完整 Root Flag。
 answer: "TTP{bountyhunter_root_default}"
 match: trim
 hint: |
-  取得普通用户会话后，检查该账户获准执行的高权限操作，并验证相关程序对输入内容的检查是否覆盖了后续实际处理的数据。
+  检查高权限程序对输入内容的验证范围，并确认验证通过后实际执行的内容是否仍受相同约束。
 ~~~

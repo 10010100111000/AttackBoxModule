@@ -41,20 +41,39 @@ jobs:
           assert all(re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value) for value in flags.values())
           assert (lab / "flags/user.txt").read_text().strip() == flags["user"]
           assert (lab / "flags/root.txt").read_text().strip() == flags["root"]
+          db_config = (lab / "site/db.php").read_text()
+          credential_match = re.search(r'^\\$dbpassword\\s*=\\s*"([^"]+)"\\s*;', db_config, re.M)
+          assert credential_match, "db.php must expose the credential used by the Web Quiz"
+          credential = credential_match.group(1)
           expected = {
-              "challenges/bountyhunter/BountyHunter.md": [flags["user"], flags["root"]],
-              "challenges/bountyhunter-xml-external-entity/xml-external-entity.md": [flags["user"]],
-              "challenges/bountyhunter-skytrain-eval/skytrain-eval.md": [flags["user"], flags["root"]],
+              "challenges/bountyhunter/BountyHunter.md": {
+                  "flags": [flags["user"], flags["root"]],
+                  "questions": [credential, "/opt/skytrain_inc/ticketValidator.py", "eval"],
+              },
+              "challenges/bountyhunter-xml-external-entity/xml-external-entity.md": {
+                  "flags": [],
+                  "questions": [credential],
+              },
           }
-          for filename, answers_expected in expected.items():
+          for filename, spec in expected.items():
               content = (root / filename).read_text()
               assert "lab: bountyhunter" in content
-              assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == answers_expected, filename
+              blocks = re.findall(r"(?ms)^~~~quiz[ \\t]*\\n(.*?)^~~~[ \\t]*$", content)
+              kinds, question_answers, flag_answers = [], [], []
+              for block in blocks:
+                  kind = re.search(r"(?m)^kind: (question|flag)$", block)
+                  answer = re.search(r'(?m)^answer: "([^"]+)"$', block)
+                  assert kind and answer, filename
+                  kinds.append(kind.group(1))
+                  (question_answers if kind.group(1) == "question" else flag_answers).append(answer.group(1))
+              assert flag_answers == spec["flags"], (filename, flag_answers)
+              assert question_answers == spec["questions"], (filename, question_answers)
+          assert not (root / "challenges/bountyhunter-skytrain-eval/skytrain-eval.md").exists()
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               for name in ("user", "root"):
                   output.write(f"{name}={flags[name]}\n")
                   print(f"::add-mask::{flags[name]}")
-          print("PASS: Manifest = two image seeds = three Challenge mappings")
+          print("PASS: Manifest = two image seeds = Web credential Question + cumulative Root Challenge")
           PY
 
       - name: Syntax-check generator and independent player
