@@ -1,0 +1,98 @@
+name: Cursed Stale Policy Challenge content contract
+
+on:
+  push:
+    branches:
+      - audit/main-labs-challenge-quality-20261214
+    paths:
+      - "challenges/cursed-stale-policy/**"
+      - "labs/cursed-stale-policy/flag.txt"
+      - "labs/cursed-stale-policy/flags/**"
+      - "scripts/generate_cursed_stale_policy_release.py"
+      - "docs/CHALLENGE_TAXONOMY.md"
+      - ".github/workflows/cursed-stale-policy-content.yml"
+  pull_request:
+    paths:
+      - "challenges/cursed-stale-policy/**"
+      - "labs/cursed-stale-policy/flag.txt"
+      - "labs/cursed-stale-policy/flags/**"
+      - "scripts/generate_cursed_stale_policy_release.py"
+      - "docs/CHALLENGE_TAXONOMY.md"
+      - ".github/workflows/cursed-stale-policy-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  content-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify immutable Flag, Quiz answers, Hint and player-facing content
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_cursed_stale_policy_release.py
+          python3 - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          root = Path(".")
+          manifest = json.loads(Path("labs/cursed-stale-policy/flags/releases/0.1.0.json").read_text())
+          flag = manifest["flag"]
+          assert manifest["version"] == "0.1.0"
+          assert re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", flag)
+          assert Path("labs/cursed-stale-policy/flag.txt").read_text().strip() == flag
+
+          path = Path("challenges/cursed-stale-policy/cursed-stale-policy.md")
+          content = path.read_text(encoding="utf-8")
+          frontmatter, body = content.split("---", 2)[1:]
+          assert re.search(r"(?m)^category: Web Security$", frontmatter)
+          assert re.search(r"(?m)^level: easy$", frontmatter)
+          assert re.search(r"(?m)^lab: cursed-stale-policy$", frontmatter)
+          tags = re.findall(r"(?m)^  - (.+)$", frontmatter)
+          assert tags == ["CSP"], tags
+          assert "**访问入口：** `http://<靶机IP>:8000/`" in body
+
+          blocks = []
+          for part in body.split("~~~quiz")[1:]:
+              block, separator, _ = part.partition("~~~")
+              assert separator, "Unclosed Quiz block"
+              blocks.append(block)
+          assert len(blocks) == 4, len(blocks)
+
+          questions = []
+          flag_answers = []
+          for block in blocks:
+              fields = {}
+              for line in block.splitlines():
+                  if ":" not in line:
+                      continue
+                  key, value = line.split(":", 1)
+                  fields[key.strip()] = value.strip()
+              assert fields.get("hint") == "|", "Every Quiz requires a Hint"
+              assert fields.get("match") == "trim"
+              answer = fields.get("answer", "").strip('"')
+              if fields.get("kind") == "question":
+                  questions.append(answer)
+              elif fields.get("kind") == "flag":
+                  flag_answers.append(answer)
+              else:
+                  raise AssertionError("Unsupported Quiz kind")
+          assert questions == ["script-src", "nonce", "Nonce Reuse"], questions
+          assert flag_answers == [flag], flag_answers
+
+          forbidden = (
+              "/flag.txt",
+              "document.cookie",
+              "/callback",
+              "Request History",
+              "reviewbot",
+              "http://cursed-target",
+              "CVE-",
+          )
+          for value in forbidden:
+              assert value not in body, f"Player-facing disclosure: {value}"
+
+          print("PASS: immutable release Flag, Web entry, category/level/Tag, 3 guided Questions, 1 Flag Quiz and spoiler checks")
+          PY
