@@ -4282,7 +4282,7 @@ MINERAL\alice S-1-5-21-1195776225-522706947-2538775957-1110
 
 *LocalSystem*（`NT AUTHORITY\SYSTEM`）具有极高的本地权限，通常能够访问本机的大多数系统资源，并以计算机账户身份访问网络。LocalService 和 NetworkService 则是为服务设计的低权限身份：它们在本机通常只有接近普通用户的权限，区别在于访问网络时使用的身份不同——LocalService 通常使用匿名凭据，NetworkService 使用计算机账户凭据。两者的默认令牌通常包含 `SeImpersonatePrivilege`，但这项特权本身并不会使它们等同于管理员；能否利用模拟能力扩大权限，还取决于服务是否接受可被模拟的客户端身份及其他安全条件。IUSR 用于 IIS 匿名访问，默认用户权利与 LocalService、NetworkService 不同，不能笼统地说它也拥有 `SeImpersonatePrivilege`。参见 [LocalSystem Account](https://learn.microsoft.com/en-us/windows/win32/services/localsystem-account)、[LocalService Account](https://learn.microsoft.com/en-us/windows/win32/services/localservice-account)、[NetworkService Account](https://learn.microsoft.com/en-us/windows/win32/services/networkservice-account) 和 [IUSR](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-special-identities-groups)。
 
-*IUSR* 账户代表匿名互联网用户。它用于在 Internet Information Services (IIS) Web 服务器配置为匿名身份验证时降低其权限。当请求到达 IIS Web 服务器且未携带用户凭据时，服务器会在打开任何资源（如文件）之前模拟 *IUSR* 账户令牌。这可以防止以特权用户身份意外地远程暴露资源。
+*IUSR* 是 IIS 匿名身份验证默认使用的内置安全主体之一。当请求没有提供用户凭据且站点启用了匿名身份验证时，IIS 会使用配置的匿名身份（默认通常为 *IUSR*）代表该请求进行身份验证和授权。实际访问文件或其他资源时使用的安全上下文，还取决于 IIS 的匿名身份验证设置、应用程序池身份及应用程序是否启用了模拟；不能笼统认为所有请求都会在整个处理过程中始终以 IUSR 令牌运行。使用受限的匿名身份，可以避免把匿名请求直接赋予应用程序池或其他高权限账户的全部访问能力。
 
 对于这些内置服务账户，您无需指定密码，但需要以启用了 `SeTcbPrivilege` 的方式调用 `LsaLogonUser`，这可以防止其在系统服务之外被使用。代码清单 12-9 展示了如何使用 `Get-NtToken` 创建 *SYSTEM* 用户令牌。请以管理员身份运行这些命令。
 
