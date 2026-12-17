@@ -3837,7 +3837,7 @@ Windows NT 最初引入了一项称为安全注意序列（Secure Attention Sequ
 
 当用户按下 Ctrl-Alt-Delete 时，系统会通知 Winlogon。Winlogon 随后切换桌面，显示身份验证提示或可用选项。由于应用程序无法阻止 SAS，Windows 可以确保用户始终能够在受系统控制的界面中输入凭据。
 
-较新版本的 Windows 默认不再使用 SAS 作为 LogonUI 的触发方式，但仍可将其配置为登录方式之一。如果用户已经完成身份验证，此时再次按下 Ctrl-Alt-Delete，系统仍会切换到 Winlogon 桌面，并显示相应菜单。
+在现代 Windows 中，LogonUI 通常会在登录界面需要显示时由系统启动，用户不必先按 Ctrl-Alt-Delete 才能看到登录界面。Ctrl-Alt-Delete 仍然是由 Winlogon 注册和识别的标准 SAS：按下后，Winlogon 切换到受保护的 Winlogon 桌面，并显示登录界面或安全选项。是否要求用户在登录前必须按下该组合键，是另一项可配置的交互式登录安全策略；不能将“LogonUI 自动显示”理解为 Windows 已经取消 SAS。Windows Vista 起，旧式 GINA 扩展机制被凭据提供程序（Credential Provider）架构取代，但 Winlogon 与 SAS 的安全边界仍然存在。参见 [Initializing Winlogon](https://learn.microsoft.com/en-us/windows/win32/secauthn/initializing-winlogon)、[Responsibilities of Winlogon](https://learn.microsoft.com/en-us/windows/win32/secauthn/responsibilities-of-winlogon) 和 [Credential Providers](https://learn.microsoft.com/en-us/windows/win32/secauthn/credential-providers-in-windows)。
 
 ![img](./image/03.PART%20III%20THE%20LOCAL%20SECURITY%20AUTHORITY%20AND%20AUTHENTICATION/pg399.webp)
 
@@ -4273,7 +4273,7 @@ MINERAL\alice S-1-5-21-1195776225-522706947-2538775957-1110
 
 在本章结束前，我们再详细讨论一下服务登录类型。服务控制管理器使用此登录类型为系统服务进程创建令牌。它允许任何已获得 `SeServiceLogonRight` 账户权限的用户账户进行身份验证。
 
-然而，LSA还支持四个众所周知的本地服务账户，这些账户不存储在 SAM 数据库中。我们可以通过指定域名为 `NT AUTHORITY`，使用服务登录类型以及 表 12-6 中列出的用户名之一，调用 `LsaLogonUser` 来创建它们，该表还显示了用户 SID。
+然而，LSA 还支持若干预定义的服务或服务相关安全主体。其中，LocalSystem、LocalService 和 NetworkService 是 Windows 内置服务账户；IUSR 则是 IIS 匿名身份验证使用的内置安全主体。它们具有固定的众所周知 SID，不应将它们都视为普通 SAM 用户账户。表 12-6 列出本节要讨论的四个主体。通过指定域名为 `NT AUTHORITY`、选择服务登录类型及相应用户名，可以在具备所需权限的条件下请求创建相应令牌。
 
 | 用户名                           | 用户 SID |
 | :------------------------------- | :------- |
@@ -4282,7 +4282,7 @@ MINERAL\alice S-1-5-21-1195776225-522706947-2538775957-1110
 | LOCAL SERVICE 或 LocalService    | S-1-5-19 |
 | NETWORK SERVICE 或 NetworkService | S-1-5-20 |
 
-*SYSTEM* 用户是这四个用户中唯一的 administrator；其他三个用户不是 *Administrators* 组的成员，但它们拥有高级特权，如 `SeImpersonatePrivilege`，这使它们实际上等同于管理员。
+*LocalSystem*（`NT AUTHORITY\SYSTEM`）具有极高的本地权限，通常能够访问本机的大多数系统资源，并以计算机账户身份访问网络。LocalService 和 NetworkService 则是为服务设计的低权限身份：它们在本机通常只有接近普通用户的权限，区别在于访问网络时使用的身份不同——LocalService 通常使用匿名凭据，NetworkService 使用计算机账户凭据。两者的默认令牌通常包含 `SeImpersonatePrivilege`，但这项特权本身并不会使它们等同于管理员；能否利用模拟能力扩大权限，还取决于服务是否接受可被模拟的客户端身份及其他安全条件。IUSR 用于 IIS 匿名访问，默认用户权利与 LocalService、NetworkService 不同，不能笼统地说它也拥有 `SeImpersonatePrivilege`。参见 [LocalSystem Account](https://learn.microsoft.com/en-us/windows/win32/services/localsystem-account)、[LocalService Account](https://learn.microsoft.com/en-us/windows/win32/services/localservice-account)、[NetworkService Account](https://learn.microsoft.com/en-us/windows/win32/services/networkservice-account) 和 [IUSR](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-special-identities-groups)。
 
 *IUSR* 账户代表匿名互联网用户。它用于在 Internet Information Services (IIS) Web 服务器配置为匿名身份验证时降低其权限。当请求到达 IIS Web 服务器且未携带用户凭据时，服务器会在打开任何资源（如文件）之前模拟 *IUSR* 账户令牌。这可以防止以特权用户身份意外地远程暴露资源。
 
