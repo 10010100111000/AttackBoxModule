@@ -74,20 +74,8 @@ jobs:
           source.write_text(content.replace(old, new, 1))
           scanner = Path("/tmp/pspy/internal/psscanner/proclist.go")
           content = scanner.read_text()
-          old = """\t\t_, ok := pl[pid]
-          if !ok {
-          \tp.processNewPid(pid)
-          \tpl[pid] = struct{}{}
-          }"""
-          new = """\t\t_, ok := pl[pid]
-          if !ok {
-          \t\tcmdline, err := os.ReadFile(fmt.Sprintf("/proc/%d/cmdline", pid))
-          \t\tif err != nil || len(cmdline) == 0 {
-          \t\t\tcontinue
-          \t\t}
-          \t\tp.processNewPid(pid)
-          \t\tpl[pid] = struct{}{}
-          }"""
+          old = "\t\t_, ok := pl[pid]\n\t\tif !ok {\n\t\t\tp.processNewPid(pid)\n\t\t\tpl[pid] = struct{}{}\n\t\t}"
+          new = "\t\t_, ok := pl[pid]\n\t\tif !ok {\n\t\t\tcmdline, err := os.ReadFile(fmt.Sprintf(\"/proc/%d/cmdline\", pid))\n\t\t\tif err != nil || len(cmdline) == 0 {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tp.processNewPid(pid)\n\t\t\tpl[pid] = struct{}{}\n\t\t}"
           if old not in content:
               raise SystemExit("pinned pspy PID scanner source no longer matches expected v1.2.1")
           content = content.replace(old, new, 1)
