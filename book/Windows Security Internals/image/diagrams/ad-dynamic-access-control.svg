@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="650" viewBox="0 0 1600 650" role="img" aria-labelledby="title desc">
+<title id="title">动态访问控制中的声明与中央访问策略</title>
+<desc id="desc">Active Directory 保存声明类型、资源属性、中央访问规则和策略。KDC 在适用的 Kerberos 认证中签发用户和设备声明；文件服务器通过组策略接收 CAP，并在资源安全描述符中关联 CAPID。访问检查结合用户、设备、资源属性、普通 DACL 和 CAP 规则。</desc>
+<defs>
+<style>
+.bg{fill:#fff}.h{font:700 26px 'Microsoft YaHei',sans-serif;fill:#17212b}.sub{font:15px 'Microsoft YaHei',sans-serif;fill:#52606d}
+.panel{fill:#f7f9fb;stroke:#64748b;stroke-width:2;rx:16}.ad{fill:#edf4ff;stroke:#3973b9}.auth{fill:#eef8f0;stroke:#39845a}.res{fill:#fff6e6;stroke:#b8872f}.policy{fill:#f3efff;stroke:#7960b5}
+.t{font:700 19px 'Microsoft YaHei',sans-serif;fill:#1e293b}.d{font:15px 'Microsoft YaHei',sans-serif;fill:#334155}.s{font:13px 'Microsoft YaHei',sans-serif;fill:#52606d}
+.a{fill:none;stroke:#536779;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:7 6}
+</style>
+<marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#536779"/></marker>
+</defs>
+<rect class="bg" width="1600" height="650" rx="18"/>
+<text class="h" x="52" y="55">动态访问控制：身份声明、资源属性与中央访问策略</text>
+<text class="sub" x="52" y="84">AD 保存策略定义；KDC 提供身份与设备声明；资源服务器结合资源元数据和访问控制规则作出最终判断。</text>
+
+<rect class="panel ad" x="48" y="130" width="330" height="235"/>
+<text class="t" x="213" y="168" text-anchor="middle">Active Directory</text>
+<text class="d" x="78" y="210">配置命名上下文</text>
+<text class="d" x="98" y="244">• Claim Type（声明类型）</text>
+<text class="d" x="98" y="274">• Resource Property（资源属性定义）</text>
+<text class="d" x="98" y="304">• Central Access Rule（规则）</text>
+<text class="d" x="98" y="334">• Central Access Policy（策略）</text>
+
+<rect class="panel auth" x="430" y="130" width="330" height="235"/>
+<text class="t" x="595" y="168" text-anchor="middle">Kerberos / KDC</text>
+<text class="d" x="460" y="210">用户身份验证</text>
+<text class="d" x="480" y="244">• 用户声明（User Claims）</text>
+<text class="d" x="480" y="274">• 设备声明（Device Claims）</text>
+<text class="d" x="460" y="316">复合身份验证（Compound Auth）</text>
+<text class="s" x="460" y="342">将用户与设备身份关联到资源访问上下文</text>
+
+<rect class="panel res" x="812" y="130" width="330" height="235"/>
+<text class="t" x="977" y="168" text-anchor="middle">文件 / 文件夹资源</text>
+<text class="d" x="842" y="210">资源属性（Resource Properties）</text>
+<text class="d" x="862" y="244">• 敏感级别 / 项目 / 部门</text>
+<text class="d" x="842" y="284">资源安全描述符</text>
+<text class="d" x="862" y="318">• 普通 DACL</text>
+<text class="d" x="862" y="346">• CAPID（关联中央访问策略）</text>
+
+<rect class="panel policy" x="1194" y="130" width="358" height="235"/>
+<text class="t" x="1373" y="168" text-anchor="middle">资源服务器授权检查</text>
+<text class="d" x="1224" y="210">1. 检查普通 DACL</text>
+<text class="d" x="1224" y="244">2. 读取适用 CAP / CAR</text>
+<text class="d" x="1224" y="278">3. 求值条件表达式</text>
+<text class="s" x="1244" y="309">用户声明 + 设备声明</text>
+<text class="s" x="1244" y="333">+ 资源属性 + 组条件</text>
+
+<path class="a" d="M378 245H424" marker-end="url(#arr)"/>
+<text class="s" x="400" y="226" text-anchor="middle">配置</text>
+<path class="a" d="M760 245H806" marker-end="url(#arr)"/>
+<text class="s" x="783" y="226" text-anchor="middle">票据 / 声明</text>
+<path class="a" d="M1142 245H1188" marker-end="url(#arr)"/>
+<text class="s" x="1165" y="226" text-anchor="middle">上下文</text>
+
+<path class="a dash" d="M213 365V430H1373V371" marker-end="url(#arr)"/>
+<text class="s" x="790" y="420" text-anchor="middle">GPO 将 CAP 部署到资源服务器；策略定义仍存储在 AD</text>
+<path class="a dash" d="M977 365V390" marker-end="url(#arr)"/>
+
+<rect class="panel" x="48" y="470" width="1504" height="125"/>
+<text class="t" x="80" y="512">授权结果的关键关系</text>
+<text class="d" x="80" y="550">DACL 拒绝</text>
+<text class="s" x="80" y="575">访问被拒绝</text>
+<path class="a" d="M240 545H330" marker-end="url(#arr)"/>
+<text class="d" x="360" y="550">DACL 允许</text>
+<text class="s" x="360" y="575">继续评估适用 CAP</text>
+<path class="a" d="M525 545H620" marker-end="url(#arr)"/>
+<text class="d" x="650" y="550">CAP 条件评估</text>
+<text class="s" x="650" y="575">结合用户、设备、资源属性</text>
+<path class="a" d="M870 545H970" marker-end="url(#arr)"/>
+<text class="d" x="1000" y="550">最终访问决定</text>
+<text class="s" x="1000" y="575">CAP 可增加限制，不替代 DACL</text>
+<text class="s" x="80" y="625">注意：声明存在不等于访问自动获准；资源服务器必须支持并正确部署动态访问控制，资源还必须关联相应策略。</text>
+</svg>
