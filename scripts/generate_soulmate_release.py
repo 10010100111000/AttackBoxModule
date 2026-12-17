@@ -24,7 +24,7 @@ CHALLENGES = (
     (ROOT / "challenges/soulmate-erlang-credentials/Erlang Credentials.md", ("credential",)),
     (ROOT / "challenges/soulmate-ssh-foothold/SSH Foothold.md", ("user",)),
     (ROOT / "challenges/soulmate-erlang-ssh/Erlang SSH.md", ("root",)),
-    (ROOT / "challenges/soulmate/Soulmate.md", NAMES),
+    (ROOT / "challenges/soulmate-full-chain/Soulmate.md", NAMES),
 )
 
 
