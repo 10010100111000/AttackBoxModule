@@ -13,12 +13,12 @@ ROOT = Path(__file__).resolve().parents[1]
 LAB = ROOT / "labs/editorial"
 FLAGS_DIR = LAB / "flags"
 RELEASES = FLAGS_DIR / "releases"
-CHALLENGE = ROOT / "challenges/editorial/editorial.md"
-NAMES = ("user", "root")
+CHALLENGE = ROOT / "challenges/editorial/出版流程安全评估.md"
+NAMES = ("web", "user", "root")
 FLAG_RE = re.compile(r"TTP\{[a-z2-7]{16}\}")
 VERSION_RE = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
-LOCATIONS = {"user": "/home/dev/user.txt", "root": "/root/root.txt"}
-PERMISSIONS = {"user": "dev:dev 0640", "root": "root:root 0600"}
+LOCATIONS = {"web": "/opt/editorial/web.txt", "user": "/home/dev/user.txt", "root": "/root/root.txt"}
+PERMISSIONS = {"web": "root:root 0644", "user": "dev:dev 0640", "root": "root:root 0600"}
 
 
 def new_flag() -> str:
@@ -34,8 +34,8 @@ def read_answers() -> list[str]:
 def write_answers(values: dict[str, str]) -> None:
     text = CHALLENGE.read_text(encoding="utf-8")
     matches = list(re.finditer(r'(?m)^answer: "([^"]+)"$', text))
-    if len(matches) != 2:
-        raise SystemExit("Editorial Challenge must contain exactly two Flag answers")
+    if len(matches) != len(NAMES):
+        raise SystemExit("Editorial Challenge must contain exactly three cumulative Flag answers")
     for match, name in reversed(list(zip(matches, NAMES))):
         text = text[:match.start(1)] + values[name] + text[match.end(1):]
     CHALLENGE.write_text(text, encoding="utf-8")
@@ -54,7 +54,7 @@ def main() -> None:
             raise SystemExit(f"Missing immutable Editorial release: {manifest_path}")
         RELEASES.mkdir(parents=True, exist_ok=True)
         values = {name: new_flag() for name in NAMES}
-        while len(set(values.values())) != 2:
+        while len(set(values.values())) != len(NAMES):
             values = {name: new_flag() for name in NAMES}
         manifest = {
             "lab": "editorial",
@@ -73,7 +73,7 @@ def main() -> None:
         raise SystemExit("Editorial manifest lab/version mismatch")
     if set(values) != set(NAMES) or any(not isinstance(values.get(n), str) or not FLAG_RE.fullmatch(values[n]) for n in NAMES):
         raise SystemExit("Editorial Flag format mismatch")
-    if len(set(values.values())) != 2 or manifest.get("locations") != LOCATIONS or manifest.get("permissions") != PERMISSIONS:
+    if len(set(values.values())) != len(NAMES) or manifest.get("locations") != LOCATIONS or manifest.get("permissions") != PERMISSIONS:
         raise SystemExit("Editorial manifest locations, permissions or distinct Flags mismatch")
 
     if args.check:
