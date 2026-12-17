@@ -35,11 +35,13 @@ COPY site/ /opt/editorial/
 COPY scripts/entrypoint.sh /usr/local/bin/editorial-entrypoint
 COPY scripts/healthcheck.py /usr/local/bin/editorial-healthcheck
 COPY scripts/clone_prod_change.py /opt/internal_apps/clone_changes/clone_prod_change.py
+COPY flags/web.txt /opt/editorial/web.txt
 COPY flags/user.txt /home/dev/user.txt
 COPY flags/root.txt /root/root.txt
 RUN set -eux; \
     chmod 0755 /usr/local/bin/editorial-entrypoint /usr/local/bin/editorial-healthcheck; \
     chmod 0755 /opt/internal_apps/clone_changes/clone_prod_change.py; \
+    chmod 0644 /opt/editorial/web.txt; chown root:root /opt/editorial/web.txt; \
     chmod 0644 /home/dev/user.txt; chown dev:dev /home/dev/user.txt; \
     chmod 0600 /root/root.txt; chown root:root /root/root.txt; \
     chmod 0755 /opt/editorial /opt/editorial/static /opt/editorial/templates; \
