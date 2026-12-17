@@ -4,19 +4,22 @@ on:
   push:
     branches: [main, fix/conversor-root-cve, audit/main-labs-challenge-quality-20261214]
     paths:
-      - 'labs/conversor/**'
-      - 'challenges/conversor-root-access/**'
-      - 'scripts/generate_conversor_release.py'
-      - '.github/workflows/conversor-root-e2e.yml'
+      - 'labs/conversor/Dockerfile'
+      - 'labs/conversor/app.py'
+      - 'labs/conversor/app.wsgi'
+      - 'labs/conversor/config/**'
+      - 'labs/conversor/scripts/**'
+      - 'labs/conversor/tests/**'
+      - 'labs/conversor/flags/**'
   pull_request:
     paths:
-      - 'labs/conversor/**'
-      - 'challenges/conversor/**'
-      - 'challenges/conversor-access/**'
-      - 'challenges/conversor-root-access/**'
-      - 'scripts/generate_conversor_release.py'
-      - 'catalog/web-curriculum.json'
-      - '.github/workflows/conversor-root-e2e.yml'
+      - 'labs/conversor/Dockerfile'
+      - 'labs/conversor/app.py'
+      - 'labs/conversor/app.wsgi'
+      - 'labs/conversor/config/**'
+      - 'labs/conversor/scripts/**'
+      - 'labs/conversor/tests/**'
+      - 'labs/conversor/flags/**'
   workflow_dispatch:
 
 permissions:
