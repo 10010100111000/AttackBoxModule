@@ -39,8 +39,8 @@ def challenge(path):
     return metadata, source, quizzes
 
 
-web_path = REPO / "challenges/forgot-web/Helpdesk Review.md"
-root_path = REPO / "challenges/forgot-root/System Review.md"
+web_path = REPO / "challenges/forgot-web/工单审阅安全检查.md"
+root_path = REPO / "challenges/forgot-root/主机维护权限审查.md"
 web_meta, web_source, web_quizzes = challenge(web_path)
 root_meta, root_source, root_quizzes = challenge(root_path)
 
@@ -51,7 +51,7 @@ assert "- HTTP Host Header" in root_meta and "- Web Cache Deception" in root_met
 assert "Access Control" not in web_meta
 assert "Python" not in root_meta
 assert "**访问入口：** `http://<靶机 IP>:80/`" in web_source
-assert "无需配置 hosts" in web_source
+assert "Varnish 与 Flask" not in web_source and "hosts" not in web_source
 assert "访问入口" not in root_source and "http://" not in root_source
 
 assert [item[0] for item in web_quizzes] == [
