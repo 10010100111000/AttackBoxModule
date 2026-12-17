@@ -120,7 +120,7 @@ jobs:
         run: |
           docker run --rm --name chemistry-business --network chemistry-acceptance --memory 256m --cpus 1 --pids-limit 128 -e TARGET_URL=http://chemistry-target:5000 ttp-chemistry-player:ci python /attacker/business.py
 
-      - name: Verify isolated rosa-to-root stage from the published foothold
+      - name: Verify loopback monitor UI and traversal from a known disposable foothold
         env:
           ROSA_PASSWORD: unicorniosrosados
           EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
