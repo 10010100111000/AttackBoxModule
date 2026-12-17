@@ -10,12 +10,12 @@
 
 | 二次复核状态 | 数量 | 说明 |
 |---|---:|---|
-| 二次复核完成 | 164 | 50 个 Lab 总项 + 114 份 Challenge 文件 |
-| 复核中 / 待验收 | 16 | 原有 Editorial、HackNet、Headless、Health、OverGraph Account Registration、Photobomb 继续保留；新增 Union Qualifier Challenge、OverGraph Operations Review / Media Processing / System Integrity 四项等待当前验收 |
+| 二次复核完成 | 165 | 50 个 Lab 总项 + 115 份 Challenge 文件 |
+| 复核中 / 待验收 | 15 | 原有 Editorial、HackNet、Headless、Health、OverGraph Account Registration、Photobomb 继续保留；新增 OverGraph Operations Review / Media Processing / System Integrity 三项等待当前验收 |
 | 待二次复核 | 0 | 本轮原剩余 18 项均已逐项检查；缺少当前验收证据的项目转入“复核中 / 待验收” |
 | **历史首轮已完成母集** | **180** | 95 + 8 + 77 |
 
-另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 164 项、复核中 16 项、待复核 0 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
+另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 165 项、复核中 15 项、待复核 0 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
 
 ## 首批已完成二次复核项目索引（初始 37 项）
 
@@ -105,7 +105,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 58 | `challenges/09-intense/Intense.md` | 二次复核完成 | Web Security / Hard；正文压缩为社区消息服务、源码下载和管理日志的自然任务描述，入口 `http://<靶机 IP>:8080/` 与 Docker EXPOSE / Flask 监听一致，无需 hosts。Category/Tag 修正为 SQLi、SQLite、Session Forgery、Path Traversal。Quiz 单枚 Web Flag 与新建 0.1.0 Manifest 和 `flags/user.txt` 一致；Hint 收敛为输入响应、Cookie 签名/字段解析和管理日志路径边界，不直接给 payload。E2E #50024279111 成功；本轮后续仅 Summary / 正文 / Hint 文案变化，不影响利用链。公开原机还包括 SNMP 与二进制提权，本题明确只考核 Web 阶段，不误导学员认为本地镜像实现了原机 Root 链。外部依据：zweilosec https://github.com/zweilosec/htb-writeups/blob/master/linux-machines/hard/intense-write-up.md。 |
 | 59 | `challenges/10-validation/Validation.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 60 | `challenges/11-usage/blind-recovery.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 61 | `challenges/12-union-qualifier/uhc-qualifier.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 61 | `challenges/12-union-qualifier/uhc-qualifier.md` | 二次复核完成 | 已连同同一 Lab 的 User `union-ssh-credential-reuse` 与 Root `union/http-header-firewall` 一并检查：Web 单题一枚 UHC Token；User 累计 UHC+User；Root 累计 UHC+User+Root。三个答案与 0.1.0 Manifest/真实种子一致；Hint 已改为可执行的查询分析方向，Root 术语改为 root 用户。发现 `union-e2e.yml` 的 Challenge `paths` 映射原为空，已补齐三份文件的累计答案校验。完整独立阶段 E2E #50058116840 全绿：Manifest/镜像种子/三份 Challenge 答案、正常浏览器流程、三个独立新目标的 Web/User/Root Flag 均通过。 |
 | 62 | `challenges/alert/Blind-Review.md` | 二次复核完成 | 正文为两段简洁业务背景与总体目标；已明确最终取得受保护的 Web Flag；Summary 区分分享与团队审阅业务；Web 入口 IP:8080 正确；Category/Tags/Medium 正确；三个 Quiz 标题中文化，`link_share` 与 403 均为可观察事实，Flag 与 Manifest 一致；Hint 只引导比较访客与审阅者的访问范围，不给 Payload/完整路径。复核 Docker `COPY` 后确认 `__DIR__` 实际为 `/srv/alert`，不存在消息目录不一致。
 | 63 | `challenges/artificial/Artificial.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 64 | `challenges/bike/Bike.md` | 二次复核完成 | 正文为简洁业务叙事，Web 题提供 IP:80；SSTI Tag 与真实考点一致，单枚 Root Flag 是 Web 进程以 root 身份执行命令的真实目标，并非遗漏 User 阶段。Flag Quiz 与 Manifest 精确一致；Hint 给出观察方向，没有直接提供利用链。复用 Run #48716516173（仅文案变更，运行时和 E2E 代码与证据提交一致）。公开参考：<https://haunter-actual.github.io/posts/HTB-SP-T1-Bike/>、<https://hackingbydoing.com/blog/hack-the-box-bike/>。
