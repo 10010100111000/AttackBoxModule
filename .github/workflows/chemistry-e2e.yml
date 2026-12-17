@@ -131,7 +131,7 @@ jobs:
       - name: Start a fresh target for the Web Challenge
         run: |
           set -euo pipefail
-          docker run -d --name chemistry-web-target --network chemistry-acceptance --network-alias chemistry-web-target --memory 1024m --cpus 2 --pids-limit 256 --cap-drop ALL --cap-add NET_ADMIN --cap-add SETUID --cap-add SETGID --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER --cap-add SYS_CHROOT --cap-add KILL --cap-add NET_BIND_SERVICE --cap-add AUDIT_WRITE ttp-chemistry:ci
+          docker run -d --name chemistry-web-target --network chemistry-acceptance --network-alias chemistry-web-target --memory 1400m --cpus 2 --pids-limit 256 --cap-drop ALL --cap-add NET_ADMIN --cap-add SETUID --cap-add SETGID --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER --cap-add SYS_CHROOT --cap-add KILL --cap-add NET_BIND_SERVICE --cap-add AUDIT_WRITE ttp-chemistry:ci
           ready=0
           for attempt in $(seq 1 120); do
             health="$(docker inspect -f '{{.State.Health.Status}}' chemistry-web-target)"
@@ -151,7 +151,7 @@ jobs:
       - name: Start a fresh target for the User Challenge
         run: |
           set -euo pipefail
-          docker run -d --name chemistry-user-target --network chemistry-acceptance --network-alias chemistry-user-target --memory 1024m --cpus 2 --pids-limit 256 --cap-drop ALL --cap-add NET_ADMIN --cap-add SETUID --cap-add SETGID --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER --cap-add SYS_CHROOT --cap-add KILL --cap-add NET_BIND_SERVICE --cap-add AUDIT_WRITE ttp-chemistry:ci
+          docker run -d --name chemistry-user-target --network chemistry-acceptance --network-alias chemistry-user-target --memory 1400m --cpus 2 --pids-limit 256 --cap-drop ALL --cap-add NET_ADMIN --cap-add SETUID --cap-add SETGID --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER --cap-add SYS_CHROOT --cap-add KILL --cap-add NET_BIND_SERVICE --cap-add AUDIT_WRITE ttp-chemistry:ci
           ready=0
           for attempt in $(seq 1 120); do
             health="$(docker inspect -f '{{.State.Health.Status}}' chemistry-user-target)"
@@ -171,7 +171,7 @@ jobs:
       - name: Start a fresh target for the Root Challenge
         run: |
           set -euo pipefail
-          docker run -d --name chemistry-root-target --network chemistry-acceptance --network-alias chemistry-root-target --memory 1024m --cpus 2 --pids-limit 256 --cap-drop ALL --cap-add NET_ADMIN --cap-add SETUID --cap-add SETGID --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER --cap-add SYS_CHROOT --cap-add KILL --cap-add NET_BIND_SERVICE --cap-add AUDIT_WRITE ttp-chemistry:ci
+          docker run -d --name chemistry-root-target --network chemistry-acceptance --network-alias chemistry-root-target --memory 1400m --cpus 2 --pids-limit 256 --cap-drop ALL --cap-add NET_ADMIN --cap-add SETUID --cap-add SETGID --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER --cap-add SYS_CHROOT --cap-add KILL --cap-add NET_BIND_SERVICE --cap-add AUDIT_WRITE ttp-chemistry:ci
           ready=0
           for attempt in $(seq 1 120); do
             health="$(docker inspect -f '{{.State.Health.Status}}' chemistry-root-target)"
