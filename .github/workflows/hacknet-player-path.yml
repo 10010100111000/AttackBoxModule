@@ -35,6 +35,9 @@ jobs:
           set -euo pipefail
           python3 scripts/generate_hacknet_release.py --version 0.2.0 --check
           python3 -m py_compile scripts/generate_hacknet_release.py labs/hacknet/tests/player_path.py labs/hacknet/tests/run_player_path.py
+          grep -Fq '"--format=gpg"' labs/hacknet/tests/run_player_path.py
+          grep -Fq 'John the Ripper Jumbo' labs/hacknet/tests/run_player_path.py
+          grep -Fq 'john wordlists' .github/workflows/hacknet-player-path.yml
           python3 - <<'PY'
           import json
           from pathlib import Path
