@@ -275,9 +275,9 @@
 ### codeparttwo-web
 - [x] `challenges/codeparttwo-web/Online Runtime.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### codify-root
-- [~] `challenges/codify-root/备份任务.md` — E2E 玩家链通过，但题面明确给出 HTTP/80 入口并逐项披露 Web→Contact→SSH→sudo 攻击阶段，违反当前审查提示词对非 Web Challenge 入口披露和攻击链保密的要求；Root Flag Quiz 是否累计前置阶段 Flag 也未达标/未核实。暂不关闭。
+- [~] `challenges/codify-root/备份任务.md` — 已确认正文泄露 Web→Contact→SSH→sudo 阶段；此前 Root Quiz 仅提交 Root Flag，违反渐进式 Flag 累计要求。已重写正文并加入 User Flag、Bash Pattern Matching 与进程参数问题；待生成器静态检查及最终玩家 E2E 复验。
 ### codify-web
-- [ ] `challenges/codify-web/在线代码实验.md` — 需按渐进式 Flag 累计规则重新核对 Web/User 阶段 Quiz、Flag 数量与答案绑定；不得仅凭完整 Root 链成功推断此 Challenge 文案和 Quiz 合格。
+- [~] `challenges/codify-web/在线代码实验.md` — 已补充直接 HTTP Web 入口并移除独立端口说明，调整 Summary/正文/Hint，Flag 目标明确为 Joshua 的 `user.txt`；待生成器静态检查及最终玩家路径复验。
 ### conversor
 - [x] `challenges/conversor/Conversor Web.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### conversor-access
@@ -1001,12 +1001,12 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - 公开路径：HTTP 80 Playground → vm2 3.9.16 真实 CVE-2023-30547 sandbox escape as svc → 读取未运行 Contact SQLite / bcrypt hash → Hashcat mode 3200 恢复 Joshua SSH 密码 → SSH User → sudo mysql-backup.sh 的 Bash glob comparison 绕过 → 观察 mysql/mysqldump 进程参数中的 -p 数据库密码 → 该密码复用于 root → Root。
 - 实现证据：Apache 80 default vhost、Express 3000、真实上游 vm2 3.9.16；未运行的 Contact SQLite 文件；真实 OpenSSH、MariaDB、sudo backup script；版本化 credential manifest。README 明确原题 Contact 不运行，未伪造对外服务。
 - 入口：Web Challenge 仅写 HTTP/80；Root Challenge 原来要求“已经取得普通用户权限”，现已改为从新实例 `http://<靶机IP>:80/` 起步并独立完成 Web/User 再到 Root。
-- Quiz：Web Challenge 仅 User Flag；Root Challenge 已移除重复 User Flag，只提交 Root Flag。生成器映射已同步为 Web/User、Root/Root。
+- 历史 Quiz 设计：Web Challenge 仅含 Joshua 的用户阶段 Flag；Root Challenge 当时只提交 Root Flag。该设计在本轮依据当前审查提示词重新核对后判定不合格：Root 必须累计提交 User 与 Root 两枚 Flag。
 - E2E 原问题：`codify-e2e.yml` 之前先跑 user_stage.py，再由 root_stage.py 用 credential manifest 中已知的 Joshua/root 密码验证 sudo；没有从同一个公开入口连续完成整个链，也没有通过玩家可见的进程参数恢复 Root 凭据。
 - 修复：新增 `labs/codify/tests/full_chain.py`，连续执行真实 vm2 PoC、SQLite hash 提取、Hashcat、使用 Hashcat 实际输出 SSH 登录、User Flag、sudo backup、从 /proc cmdline 观察 mysql/mysqldump 的 -p 参数、再用恢复出的密码 su root 并取得 Root Flag；workflow 改为执行此完整链。
 - E2E 修复过程：先后处理 sudo TTY 输入刷新、Paramiko bytes/str 输出混合、MySQL 客户端短暂 argv 窗口、pspy 启动事件排空、进程 fork/exec cmdline 尚未填充，以及 `su` PTY 密码输入换行问题。CI 使用固定 pspy 1.2.1，在隔离构建副本中让 `-i` 真实控制扫描间隔，并在 PID cmdline 为空时延后记录该 PID；监控以 Joshua 普通用户运行。
 - 最终验收：Run #49947887816（HEAD `8892dd027042a818e18845d2520f6e8f04ab77b5`）完整玩家链通过，日志明确记录 pspy 捕获真实 MySQL 客户端参数、恢复的凭据成功 `su` root 并取得 Root Flag；随后同一容器重启，六个页面、站内链接、Express 路由、编辑器限制、SSH、sudo 和两枚 Flag Smoke 全通过。
-- 判定：Lab、Web Challenge、Root Challenge 的技术内容、入口、Quiz/Hint 和连续 E2E 均完成；不再阻断 Codify。
+- 历史判定已于 2026-12-17 撤销：此前把连续 E2E PASS 等同于 Challenge 文案合格，未按当前审查提示词完成逐字段复核。当前复审发现 Web 入口披露不完整、Root 正文泄露攻击阶段、Root Quiz 未累计 User Flag；本轮修订后仍须通过最终提交的 Manifest/Quiz 静态校验和玩家 E2E，未完成前保持 Codify 阻断。
 
 
 ## Caption 审查记录（2026-12-14）
