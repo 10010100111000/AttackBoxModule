@@ -13,7 +13,7 @@ on:
       - "challenges/soulmate-erlang-credentials/**"
       - "challenges/soulmate-ssh-foothold/**"
       - "challenges/soulmate-erlang-ssh/**"
-      - "challenges/soulmate/**"
+      - "challenges/soulmate-full-chain/**"
       - ".github/workflows/soulmate-core-e2e.yml"
   pull_request:
     paths:
@@ -24,7 +24,7 @@ on:
       - "challenges/soulmate-erlang-credentials/**"
       - "challenges/soulmate-ssh-foothold/**"
       - "challenges/soulmate-erlang-ssh/**"
-      - "challenges/soulmate/**"
+      - "challenges/soulmate-full-chain/**"
       - ".github/workflows/soulmate-core-e2e.yml"
 
 permissions:
@@ -91,7 +91,7 @@ jobs:
               "challenges/soulmate-erlang-credentials/Erlang Credentials.md": [flags["credential"]],
               "challenges/soulmate-ssh-foothold/SSH Foothold.md": [flags["user"]],
               "challenges/soulmate-erlang-ssh/Erlang SSH.md": [flags["root"]],
-              "challenges/soulmate/Soulmate.md": [flags[n] for n in ("admin", "web", "credential", "user", "root")],
+              "challenges/soulmate-full-chain/Soulmate.md": [flags[n] for n in ("admin", "web", "credential", "user", "root")],
           }
           for filename, answers in expected.items():
               content = (root / filename).read_text()
