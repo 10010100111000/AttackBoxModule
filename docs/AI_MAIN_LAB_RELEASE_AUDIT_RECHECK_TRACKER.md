@@ -10,8 +10,8 @@
 
 | 二次复核状态 | 数量 | 说明 |
 |---|---:|---|
-| <badge color="success">二次复核完成</badge> | 19 | 6 个 Lab 总项 + 13 份 Challenge 文件 |
-| <badge color="warning">复核中 / 待验收</badge> | 6 | Cronos：1 个 Lab 总项 + 5 份 Challenge 文件 |
+| 二次复核完成 | 19 | 6 个 Lab 总项 + 13 份 Challenge 文件 |
+| 复核中 / 待验收 | 6 | Cronos：1 个 Lab 总项 + 5 份 Challenge 文件 |
 | 待二次复核 | 155 | 尚未开始第二轮检查 |
 | **历史首轮已完成母集** | **180** | 19 + 6 + 155 |
 
@@ -51,7 +51,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 9 | `codeparttwo` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 10 | `codify` | 二次复核完成 | 静态 #49970162139；E2E #49970041702 |
 | 11 | `conversor` | 二次复核完成 | 静态 #49971187272；E2E #49971043778 |
-| 12 | `cronos` | 复核中 / 待验收 | 已重写题面/Quiz/Tag/累计 Flag 并更新生成器；静态契约 #49972453500 通过，但旧 E2E workflow 仍引用旧路径，需同步修复其静态映射。运行时未改，历史完整链 #49269674624 可复用。 |
+| 12 | `cronos` | 复核中 / 待验收 | 当前 Lab 总项复核中；静态契约 #49972453500 通过。运行时未改，历史完整链 #49269674624 可复用。 |
 | 13 | `crossfit` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 14 | `cursed-stale-policy` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 15 | `delivery` | 待二次复核 | 尚未开始本轮二次复核。 |
@@ -122,11 +122,11 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 80 | `challenges/conversor/报告转换审查.md` | 二次复核完成 | 静态 #49971187272；E2E #49971043778 |
 | 81 | `challenges/conversor-access/账户凭据审查.md` | 二次复核完成 | 静态 #49971187272；E2E #49971043778 |
 | 82 | `challenges/conversor-root-access/维护权限审查.md` | 二次复核完成 | 静态 #49971187272；E2E #49971043778 |
-| 83 | `challenges/cronos/Cronos.md` | 复核中 / 待验收 | 已重写题面/Quiz/Tag/累计 Flag 并更新生成器；静态契约 #49972453500 通过，但旧 E2E workflow 仍引用旧路径，需同步修复其静态映射。运行时未改，历史完整链 #49269674624 可复用。 |
-| 84 | `challenges/cronos-admin-access/admin-access.md` | 复核中 / 待验收 | 已重写题面/Quiz/Tag/累计 Flag 并更新生成器；静态契约 #49972453500 通过，但旧 E2E workflow 仍引用旧路径，需同步修复其静态映射。运行时未改，历史完整链 #49269674624 可复用。 |
-| 85 | `challenges/cronos-cron-audit/cron-audit.md` | 复核中 / 待验收 | 已重写题面/Quiz/Tag/累计 Flag 并更新生成器；静态契约 #49972453500 通过，但旧 E2E workflow 仍引用旧路径，需同步修复其静态映射。运行时未改，历史完整链 #49269674624 可复用。 |
-| 86 | `challenges/cronos-dns-discovery/dns-discovery.md` | 复核中 / 待验收 | 已重写题面/Quiz/Tag/累计 Flag 并更新生成器；静态契约 #49972453500 通过，但旧 E2E workflow 仍引用旧路径，需同步修复其静态映射。运行时未改，历史完整链 #49269674624 可复用。 |
-| 87 | `challenges/cronos-net-tool/net-tool.md` | 复核中 / 待验收 | 已重写题面/Quiz/Tag/累计 Flag 并更新生成器；静态契约 #49972453500 通过，但旧 E2E workflow 仍引用旧路径，需同步修复其静态映射。运行时未改，历史完整链 #49269674624 可复用。 |
+| 83 | `challenges/cronos/Cronos.md` | 复核中 / 待验收 | 已改名为 `challenges/cronos/综合安全评估.md`；静态契约 #49972453500 通过。旧 E2E workflow #49972266249 仍引用旧路径，待修复静态映射；运行时未改，复用历史完整链 #49269674624。 |
+| 84 | `challenges/cronos-admin-access/admin-access.md` | 复核中 / 待验收 | 已改名为 `业务身份审查.md`；静态契约 #49972453500 通过。E2E 静态映射仍需同步新路径；运行时未改，复用历史完整链 #49269674624。 |
+| 85 | `challenges/cronos-cron-audit/cron-audit.md` | 复核中 / 待验收 | 已改名为 `定时任务审查.md`；静态契约 #49972453500 通过。E2E 静态映射仍需同步新路径；运行时未改，复用历史完整链 #49269674624。 |
+| 86 | `challenges/cronos-dns-discovery/dns-discovery.md` | 复核中 / 待验收 | 已改名为 `区域记录审查.md`；静态契约 #49972453500 通过。E2E 静态映射仍需同步新路径；运行时未改，复用历史完整链 #49269674624。 |
+| 87 | `challenges/cronos-net-tool/net-tool.md` | 复核中 / 待验收 | 已改名为 `网络诊断审查.md`；静态契约 #49972453500 通过。E2E 静态映射仍需同步新路径；运行时未改，复用历史完整链 #49269674624。 |
 | 88 | `challenges/crossfit-root/Archive Duty.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 89 | `challenges/crossfit-user/Shift Supervisor.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 90 | `challenges/crossfit-web/IronPulse Web.md` | 待二次复核 | 尚未开始本轮二次复核。 |
