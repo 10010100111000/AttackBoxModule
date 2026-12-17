@@ -165,8 +165,8 @@ def main():
         rosa_identity = ssh("rosa", rosa_password, "id")
         if "adm" not in rosa_identity:
             raise RuntimeError("recovered Rosa account is not in adm")
-        log_output = ssh("rosa", rosa_password, "grep -E 'loginPassword=' /var/log/apache2/access.log | tail -n 20")
-        logged_passwords = re.findall(r"loginPassword=([^&\s]+)", log_output)
+        log_output = ssh("rosa", rosa_password, "grep -F 'loginUsername=axel&' /var/log/apache2/access.log")
+        logged_passwords = re.findall(r"loginUsername=axel&loginPassword=([^&\s]+)", log_output)
         if not logged_passwords:
             raise RuntimeError("Apache access log did not disclose a loginPassword parameter")
         axel_password = unquote_plus(logged_passwords[-1])
