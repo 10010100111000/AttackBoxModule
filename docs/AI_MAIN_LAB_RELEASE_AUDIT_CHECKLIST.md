@@ -29,10 +29,10 @@
 
 - 基准承接：已完成 160、部分完成 75、未审查 50、阻断 2；合计 287。
 - Cat 本轮关闭 1 条 Lab 部分完成项及 3 条 Challenge 未审查项（Web-only、User、完整 Root）。
-- Codify 本轮关闭 1 条 Lab 阻断项及 2 条 Challenge 未审查项（Web、Root）。
+- Codify 的 E2E 技术验收已通过，但题面复核发现规范性问题，撤销此前关闭：恢复为 1 条 Lab 阻断项、2 条 Challenge 待审查项。
 - Cursed Stale Policy 本轮关闭 1 条 Challenge 未审查项；Lab 原已完成，本轮复核其入口、实现、公开利用路径和真实 Chromium 证据，并将难度修正为 Easy。
 - 当前：**已完成 168 / 287（58.5%）**；部分完成 74；未审查 43；阻断 1；N/A 1。
-- Cat 三阶段独立 E2E：Run #49941075076；Codify 连续 Web→User→Root + 重启 Smoke：Run #49947887816。两项均以独立真实目标/真实玩家路径验收，不重复计算历史单链结果。
+- Cat 三阶段独立 E2E：Run #49941075076。Codify 连续玩家链 + 重启 Smoke：Run #49947887816（技术路径通过，但题面尚未通过审查，不计入完成项）。
 - 后续继续沿用 287 分母，不用下面 2026-12-16 的旧 284 项快照覆盖本基准。
 
 ### 历史快照（2026-12-16 重新核账）
@@ -114,7 +114,7 @@
 - [x] `chemistry` — 已修复原 Web-only Challenge 将 app RCE 错配到 rosa User Flag 的问题，新增 `/home/app/web.txt` 独立 Web Flag，并同步三 Flag Manifest、生成器、镜像权限、题面和 CI。玩家 E2E 现在由真实恶意 CIF 触发 pymatgen parser RCE，分别向独立 HTTP 回调回传 app Web Flag 和实时 SQLite 数据；Web Flag 与 Manifest 精确匹配后才继续 MD5 离线恢复、SSH rosa/User、SSH 隧道、aiohttp traversal 和 Root SSH。CI #49273706817 明确输出 `PASS: real CIF parser RCE retrieved the exact app-level Web Flag`，Web/User/Root 三枚 Flag 全部与不可变答案一致；重启健康与权限检查通过。此前一次失败原因是把 shell 分号放进 CIF transformation 表达式导致 pymatgen 无法解析，已改用 `&&` 并通过。
 - [x] `code` — 已对照 0xdf 公开 Writeup 与真实 Flask Python 执行、SQLite MD5、SSH martin、Go Backy 1.2 和 sudo 备份 wrapper。综合题提交 app-production User Flag 与 root Root Flag；Web-only 题只到编辑器服务账户；Root-only 题从全新实例重新走公开 Web→User→SSH→Backy，不依赖另一题的会话。三份 Challenge 均补充直接 HTTP `http://<靶机IP>:5000/` 入口，明确不要求端口扫描。当前分支完整玩家 CI #49275470325 通过：独立 HTTP 玩家读取真实 User Flag、从 Web runtime 恢复 SQLite verifier、SSH 登录 martin 并确认 Root Flag 初始不可读，再通过真实 sudo Backy 归档取得 Root Flag。
 - [x] `codeparttwo` — 已核对 js2py 0.74/CVE-2024-28397、公开源码 ZIP、未认证 `/run_code`、SQLite MD5、SSH marco、可写 NPBackup 配置及真实 NPBackup/Restic 快照 `--dump`。三道 Challenge 的 Flag 进度正确：Web-only 一枚 Web Flag；Local Account 为 Web→User；Backup Custodian 从公开服务重新走 Web→User→Root。发现 Local Account 原文“从在线服务的立足点继续调查”容易被理解为依赖另一道 Challenge，已改为从公开在线服务开始并明确不要求先完成另一题。独立玩家 E2E #49268655018 从公开 `/run_code` 回读 Web Flag、提取真实 SQLite 并离线恢复 MD5、SSH 验证 marco/User Flag、验证 marco 无法直接读取 Root，再通过真实 NPBackup 创建 Root 快照并 `--dump` Root Flag；真实 Chromium、正常业务、重启持久化和身份/权限边界检查均通过。
-- [x] `codify` — 对照 HTB / 0xdf 公开路径，核实真实 vm2 3.9.16、Contact SQLite、bcrypt、Hashcat 3200、SSH Joshua、sudo 备份脚本及 MySQL 客户端 argv 泄露。Root Challenge 从全新 IP:80 起步，完整包含 Web→User→Root，不依赖其他 Challenge；root 术语已修正。Web 题含 vm2 版本 Question/Hint；Root 题含 vm2 版本、bcrypt、sudo 脚本路径、MySQL -p 参数四道可从靶机观察的 Question/Hint。Generator 只同步 Flag Quiz，并校验 Quiz 的 kind/answer/Hint 结构。连续玩家 E2E Run #49947887816（HEAD `8892dd027042a818e18845d2520f6e8f04ab77b5`）全绿：HTTP→真实 vm2 sandbox escape as svc→Contact SQLite bcrypt→Hashcat 3200→SSH Joshua/User Flag→sudo 备份→以普通用户 pspy 捕获真实 mysql/mysqldump -p 参数→交互式 SSH TTY `su` root→精确 Root Flag；没有向目标或攻击命令提供 Manifest 凭据。相同目标重启后 Smoke 通过：六个页面及站内链接、Express 路由、资源、编辑器执行、allowlist、超时/输入限制、SSH、sudo 和两枚 Flag 均正常。镜像 361,083,221 bytes，运行约 103.4 MiB / 84 PIDs。CI 构建发布工作流 Run #49947887896 成功；此处只记录 CI 结果，不将其等同于 main 发布。
+- [!] `codify` — 玩家侧完整 E2E 与重启 Smoke 已通过（Run #49947887816），但不能据此关闭题面审查。复核分支提示词后发现 Root Challenge 仍在正文披露 HTTP/80 URL，并把公开站点、Contact 数据库、SSH、备份任务等攻击链步骤直接写给玩家；这违反非 Web Challenge 不得披露 Web URL/端口、综合题不得泄露攻击阶段/侦察结果的规则。Root Quiz 目前仅含 Root Flag，尚未证明满足渐进阶段 Flag 累计要求。需先按提示词重写/校正正文与 Quiz，再针对修改内容做一致性及必要 E2E 复验。E2E 绿灯只证明实现链可走通，不证明题面合格。
 - [x] `conversor` — 已对照 0xdf 公开路径与真实 Flask/lxml/libxslt EXSLT、cron www-data、SQLite MD5、SSH labuser、needrestart v3.7/CVE-2024-48990。Apache 只有一个 `*:80` vhost，应用无 Host 校验/强制重定向；已将三题改为直接 IP:80，并移除玩家测试 Host 覆盖。当前审查分支 Web/User smoke Run #49724475102 与独立 Web→User→Root 玩家 E2E Run #49724483028 均全绿；入口修订已由无 Host 请求和完整玩家链复验。
 - [x] `cronos` — 已对照 0xdf、David Hamann 公开 Writeup 与真实 BIND9 AXFR/PTR、Apache VHost、PHP/MySQL 登录、ping/traceroute 命令处理、www-data cron 和 Laravel Artisan root cron。四个专项 Challenge 都从目标 IP 的 DNS/HTTP 服务独立开始；Admin Access 从 DNS 发现管理 VHost，Net Tool 从公开站点重新完成 Web 立足点，Cron Audit 从新实例重走 Web/User 路径，不依赖其他 Challenge 的会话或 Flag。四枚 Flag 对应真实 DNS TXT、MariaDB notice、www-data 可读 User 文件、root-only Root 文件。Quiz Hint 已细化 DNS 区域传送线索；Net Tool 文件中的字面 `\\n\\n` 排版错误已修复。当前分支完整 E2E #49269674624 通过：真实反向 PTR/AXFR 发现管理 VHost 并读取 DNS Flag，真实后台登录/会话和数据库 notice Flag，正常 ping/traceroute 后命令执行为 www-data 并读取 User Flag，真实 root cron 执行 www-data 可写的 Laravel Artisan 并取得 Root Flag；Sign Out 会话失效也通过。
 - [x] `crossfit` — 已对照 zweilosec 与 JustAhmed 原始公开 Writeup 核对真实路径：存储型 XSS / User-Agent → 管理员浏览器复核 → credentialed CORS/CSRF 创建 FTPS 账户 → FTPS 上传至内部开发站点 → www-data → Ansible SHA-512-crypt 凭据恢复 → SSH hank/User → php-shellcommand 1.6.0 参数注入 → isaac → root cron 归档符号链接 → SSH root。已修正累计 Flag 规则：Web=Web；User=Web+User；Root=Web+User+Root。仅 Web Challenge 显示 HTTP IP:80；User/Root 不提供 URL，但都从全新实例独立起步。Content Run #49762214525 通过，验证 Manifest/seed/答案映射、每个 Quiz 恰有一个 Hint、入口披露规则。完整 E2E Run #49760603626 两个 Job 全部通过：桌面 Chromium 审查通过；独立非 root 玩家分别在三个全新目标完成完整累计链，每个目标均精确验证 Web/User/Root Flag。Lab 仍未被 catalog 收录，未发布 GHCR。
@@ -275,9 +275,9 @@
 ### codeparttwo-web
 - [x] `challenges/codeparttwo-web/Online Runtime.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### codify-root
-- [x] `challenges/codify-root/备份任务.md` — Root-only Flag；从全新 IP:80 独立重走公开 Web/User/SSH/sudo 路径；Quiz/Hint 覆盖真实 vm2 版本、bcrypt、sudo 脚本与 MySQL -p 参数。Run #49947887816 从全新目标取得精确 Root Flag，Manifest 仅用于断言。
+- [~] `challenges/codify-root/备份任务.md` — E2E 玩家链通过，但题面明确给出 HTTP/80 入口并逐项披露 Web→Contact→SSH→sudo 攻击阶段，违反当前审查提示词对非 Web Challenge 入口披露和攻击链保密的要求；Root Flag Quiz 是否累计前置阶段 Flag 也未达标/未核实。暂不关闭。
 ### codify-web
-- [x] `challenges/codify-web/在线代码实验.md` — Web/User Challenge，只提交 User Flag；HTTP/80 入口、vm2 3.9.16 版本 Question/Hint 与真实服务一致。Run #49947887816 从公开 HTTP 入口完成 sandbox escape、SQLite bcrypt 提取、Hashcat 和 SSH，并验证精确 User Flag。
+- [ ] `challenges/codify-web/在线代码实验.md` — 需按渐进式 Flag 累计规则重新核对 Web/User 阶段 Quiz、Flag 数量与答案绑定；不得仅凭完整 Root 链成功推断此 Challenge 文案和 Quiz 合格。
 ### conversor
 - [x] `challenges/conversor/Conversor Web.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### conversor-access
