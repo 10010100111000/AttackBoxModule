@@ -15,7 +15,7 @@
 | 待二次复核 | 0 | 本轮原剩余 18 项均已逐项检查；缺少当前验收证据的项目转入“复核中 / 待验收” |
 | **历史首轮已完成母集** | **180** | 95 + 8 + 77 |
 
-另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 150 项、复核中 12 项、待复核 18 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
+另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 163 项、复核中 17 项、待复核 0 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
 
 ## 首批已完成二次复核项目索引（初始 37 项）
 
@@ -183,7 +183,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 136 | `challenges/outbound-root/Outbound Root.md` | 二次复核完成 | Linux Privilege Escalation / Easy；正文不泄露 HTTP URL/端口，已补初始 Tyler Webmail 凭据。Quiz 累计 Web、Mail、User、Root 四枚 Flag，Hint 指向 below 日志目录和高权限写入边界。答案与 Manifest 一致。复用 Run #50007658082 Root 新目标完整链。 |
 | 137 | `challenges/outbound-user/Outbound SSH.md` | 二次复核完成 | Linux Fundamentals / Easy；正文不提供 HTTP URL/端口，已补初始 Tyler Webmail 凭据。Quiz 累计 Web、Mail、User 三枚 Flag；Hint 准确区分 Webmail 密码与 Jacob SSH 凭据，指向凭据轮换邮件。答案与 Manifest 一致。复用 Run #50007658082 User 新目标，真实 IMAP/SSH 路径取得 User Flag。 |
 | 138 | `challenges/outbound-web/Outbound Webmail.md` | 二次复核完成 | Web Security / Easy / Insecure Deserialization。入口 `http://mail.outbound.test/` 与 Nginx Host 路由一致，明确要求映射到靶机 IP；已补 HTB 提供的初始凭据 `tyler / LhKL1o9Nm3X2`。单枚 Web Flag 对应 Roundcube CVE-2025-49113 的真实服务端执行路径，Hint 指向产品版本和设置图片上传请求，不给出利用 payload。复用 Run #50007658082 Web 新目标。 |
-| 139 | `challenges/overgraph-account/Account Registration.md` | 复核中 / 待验收 | 正文已改为直接 IP:80 `/register`，不要求 VHost/hosts；复刻端 IP Host 直接提供员工 SPA，前端 API 改为同源，IP Cookie 使用 Host-only。已同步 `.ttp` 域名到 server/Bot/seed/Nginx/healthcheck/UI smoke/玩家 E2E。CI #50035504364 失败原因已定位为 UI smoke 与 seed 仍残留旧 `graph.trytopwn.test`，现已修正；新增直接 IP 注册 UI 检查，最新 E2E #50038466926 排队中。尚未验收通过，不计完成。 |
+| 139 | `challenges/overgraph-account/Account Registration.md` | 复核中 / 待验收 | 正文保持直接 IP:80 `/register`，无需 VHost/hosts；IP Host 使用同源 API，Cookie 为 Host-only。完整链 #50050851025 失败后定位到 entrypoint 仍注入旧 `.trytopwn.test` hosts 别名，并把 Bot 邮箱设为 `larry@graph.trytopwn.test`，与 seed 的 `larry@graph.ttp` 不一致。已修正为 `.ttp`；运行时修复后完整玩家/桌面 E2E #50056692506 运行中。 |
 | 140 | `challenges/overgraph-media-processing/Media Processing.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 141 | `challenges/overgraph-operations-review/Operations Review.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 142 | `challenges/overgraph-system-integrity/System Integrity.md` | 待二次复核 | 尚未开始本轮二次复核。 |
