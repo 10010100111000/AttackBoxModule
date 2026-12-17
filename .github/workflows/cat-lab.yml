@@ -112,7 +112,7 @@ jobs:
                   actual.append((kind, answer))
               assert actual == spec["answers"], (filename, actual)
               if spec["entry"] == "web":
-                  assert "**访问入口：** `http://<靶机IP>:80/`" in content and "无需 hosts 映射" in content
+                  assert "**访问入口：** `http://<靶机IP>/`" in content and ":80/" not in content and "无需 hosts 映射" not in content
               else:
                   assert "http://" not in content and "cat.trytopwn.test" not in content
                   assert "hosts" not in content.lower()
