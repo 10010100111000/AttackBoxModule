@@ -41,7 +41,7 @@ jobs:
           manifest = json.loads(Path("labs/cursed-stale-policy/flags/releases/0.1.0.json").read_text())
           flag = manifest["flag"]
           assert manifest["version"] == "0.1.0"
-          assert re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", flag)
+          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
           assert Path("labs/cursed-stale-policy/flag.txt").read_text().strip() == flag
 
           path = Path("challenges/cursed-stale-policy/cursed-stale-policy.md")
