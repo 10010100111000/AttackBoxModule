@@ -13,11 +13,9 @@ lab: overgraph
 
 # Operations Review
 
-OverGraph 的运维团队在管理控制台中保存了私有 Operations Review 记录。请从公开公司网站开始，独立调查员工工作流、消息处理与管理员访问边界，确认能否取得该记录。
+OverGraph 的运维团队在管理控制台中保存了私有 Operations Review 记录。调查员工工作流、消息处理与管理员访问边界，确认能否取得该记录。
 
-**初始访问入口：** `http://graph.trytopwn.test/`。该公开站点按 Host 选择应用，因此先将 `graph.trytopwn.test` 映射到靶机 IP。
-
-从公开首页进入员工门户。门户主机名可从页面链接中发现；随后查看门户加载的前端脚本，确认后续服务地址。只在发现后再配置相应名称，不要预先添加尚未发现的主机名。本题不依赖 Account Registration Challenge 的完成记录或已有会话，需要从公开入口重新完成账户注册及后续调查。
+**初始访问入口：** `http://graph.trytopwn.test/`。该站点按 Host 选择应用，请先将 `graph.trytopwn.test` 映射到靶机 IP。
 
 ~~~quiz
 title: Onboarding Reference
@@ -38,5 +36,5 @@ prompt: |
 answer: "TTP{c4r7n2w6h5s3k7yp}"
 match: trim
 hint: |
-  先检查普通账户能够查询哪些员工任务及其归属字段，再观察消息功能是否会让管理员浏览用户提交的链接。继续分析公开站点的重定向行为、管理员浏览器的脚本执行上下文，以及管理员凭据在前端如何保存和使用。
+  检查普通账户能够查询的员工任务范围，以及消息功能如何处理用户提交的链接。再留意管理端打开外部内容时的浏览器安全边界。
 ~~~
