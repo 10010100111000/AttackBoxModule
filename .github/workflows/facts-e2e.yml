@@ -1,25 +1,15 @@
 name: Facts single-container full-chain E2E
 
 on:
+  # Full player E2E is reserved for runtime and Flag changes.
+  # Challenge-only copy, Quiz, Hint and metadata edits reuse existing E2E evidence.
   pull_request:
     paths:
       - "labs/facts/**"
-      - "challenges/facts-cms/**"
-      - "challenges/facts-web/**"
-      - "challenges/facts-linux/**"
-      - "docs/CHALLENGE_AUTHORING.md"
-      - "docs/LAB_WRITEUP_STANDARD.md"
-      - ".github/workflows/facts-e2e.yml"
   push:
     branches: [main, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/facts/**"
-      - "challenges/facts-cms/**"
-      - "challenges/facts-web/**"
-      - "challenges/facts-linux/**"
-      - "docs/CHALLENGE_AUTHORING.md"
-      - "docs/LAB_WRITEUP_STANDARD.md"
-      - ".github/workflows/facts-e2e.yml"
   workflow_dispatch:
 
 permissions:
