@@ -40,7 +40,7 @@ for stage, challenge_path in challenge_paths.items():
     }[stage]
     if answers != expected_answers:
         raise SystemExit(f"{stage}: Challenge must contain cumulative Flag answers in stage order")
-    if not (seed == expected == answer):
+    if not answers or not (seed == expected == answers[-1]):
         raise SystemExit(f"{stage}: release manifest, image seed and Challenge answer differ")
     pattern = r"TTP\{[a-z0-9_]+\}" if stage == "web" else r"TTP\{[a-z2-7]{16}\}"
     if not re.fullmatch(pattern, expected):
@@ -50,4 +50,4 @@ for stage, challenge_path in challenge_paths.items():
 if len(values) != len(set(values)):
     raise SystemExit("Principal release Flags must be unique")
 
-print("PASS: Web, User and Root release Flags, public entries, progressive Hints and independent starts are valid")
+print("PASS: Web-only entry, cumulative Quiz Flags, Hints, Manifest and image seeds are valid")
