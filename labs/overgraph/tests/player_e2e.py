@@ -193,9 +193,13 @@ def recv_until(channel, marker, timeout=10):
 
 
 def main():
+    global API, SPA, PUBLIC
     parser = argparse.ArgumentParser()
     parser.add_argument("--through", choices=("account", "admin_console", "user", "root"), default="root")
     args = parser.parse_args()
+    if args.through == "account":
+        target_ip = socket.gethostbyname("graph.ttp")
+        API = SPA = PUBLIC = "http://" + target_ip
     flags = MANIFEST
     require(set(flags) == {"account", "admin_console", "user", "root"}, "Manifest keys are incorrect")
     for name, value in flags.items():
@@ -259,20 +263,27 @@ def main():
             )
             context = browser.new_context()
             page = context.new_page()
+            if args.through == "account":
+                page.goto(SPA + "/register", wait_until="domcontentloaded")
+                page.locator("#reg-email").wait_for(timeout=15000)
+                page.locator("#reg-email").fill(email)
+                with page.expect_response(lambda response: response.url == API + "/api/code" and response.request.method == "POST"):
+                    page.get_by_role("button", name="Send verification code").click()
+                require("Code sent" in page.locator("body").inner_text(), "Direct-IP registration page could not request an OTP")
             page.goto(SPA + "/login", wait_until="domcontentloaded")
             page.locator("#email").fill(email)
             page.locator("#password").fill(password)
             page.locator("#login-submit").click()
             page.wait_for_url("**/dashboard", timeout=20000)
 
-            inbox = page.evaluate("""async () => {
-              const r = await fetch('http://internal-api.graph.ttp/graphql', {
+            inbox = page.evaluate("""async (api) => {
+              const r = await fetch(api + '/graphql', {
                 method: 'POST', credentials: 'include',
                 headers: {'Content-Type':'application/json'},
                 body: JSON.stringify({query:'query { inbox { id text } }'})
               });
               return r.json();
-            }""")
+            }""", API)
             require(flags["account"] in json.dumps(inbox), "Account Flag was not present in the private Inbox")
             if args.through == "account":
                 print("[PASS] Account Registration completed from a clean target")
