@@ -68,16 +68,16 @@ jobs:
                   "answers": [("question", "X-Forwarded-Host"), ("question", "/firewalls"), ("flag", flags["web"])],
                   "entry": "web",
               },
-              "challenges/caption-file-traversal/Internal File Service.md": {
+              "challenges/caption-file-traversal/Operations Access.md": {
                   "category": "Linux Fundamentals",
                   "tags": ["Web Cache Poisoning", "XSS", "HTTP Request Smuggling", "SSRF", "Path Traversal", "SSH"],
                   "answers": [("flag", flags["web"]), ("question", "h2c"), ("question", "url"), ("flag", flags["proxy"]), ("flag", flags["user"])],
                   "entry": "non-web",
               },
-              "challenges/caption-thrift-command-injection/Log Processing Service.md": {
+              "challenges/caption-thrift-command-injection/Platform Integrity.md": {
                   "category": "Linux Privilege Escalation",
                   "tags": ["Web Cache Poisoning", "XSS", "HTTP Request Smuggling", "SSRF", "Path Traversal", "SSH", "Command Injection"],
-                  "answers": [("flag", flags["web"]), ("question", "h2c"), ("flag", flags["proxy"]), ("flag", flags["user"]), ("question", "ReadLogFile"), ("question", "user-agent"), ("flag", flags["root"])],
+                  "answers": [("flag", flags["web"]), ("question", "h2c"), ("flag", flags["proxy"]), ("flag", flags["user"]), ("flag", flags["root"])],
                   "entry": "non-web",
               },
           }
@@ -113,12 +113,14 @@ jobs:
               assert actual_answers == spec["answers"], (filename, actual_answers)
 
               if spec["entry"] == "web":
-                  assert "**访问入口：** `http://caption.ttp/`" in content
+                  assert "`http://caption.ttp/`" in content
+                  assert "`http://<靶机IP>:8080/`" in content
                   assert "将平台提供的目标 IP 映射到 `caption.ttp`" in content
               else:
                   assert "http://" not in content and "caption.ttp" not in content
                   assert "hosts" not in content.lower()
-              if filename.endswith("Log Processing Service.md"):
+              if filename.endswith("Platform Integrity.md"):
+                  assert "Thrift" not in content and "ReadLogFile" not in content and "user-agent" not in content
                   assert "系统管理员" not in content and "管理员保管" not in content
                   assert "从全新靶机实例开始" not in content
           print("PASS: three progressive Caption Challenges, taxonomy, Quiz/Hint, entry policy and cumulative Flag mappings")
