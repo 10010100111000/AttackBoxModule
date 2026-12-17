@@ -71,10 +71,10 @@ jobs:
               print("::add-mask::" + value)
 
           challenge_paths = [
-              "challenges/gavel-pdo/Gavel-Sort-Order.md",
-              "challenges/gavel-runkit/Gavel-Rules.md",
-              "challenges/gavel-user/Gavel-User.md",
-              "challenges/gavel-complete/Gavel-Complete.md",
+              "challenges/gavel-pdo/库存查询审计.md",
+              "challenges/gavel-runkit/竞拍规则执行.md",
+              "challenges/gavel-user/本地账户权限审查.md",
+              "challenges/gavel-complete/完整主机安全评估.md",
           ]
           expected = [
               [flags["flag01"]],
@@ -119,10 +119,10 @@ jobs:
           python3 scripts/generate_gavel_release.py --version 0.1.0
           git diff --exit-code -- \
             labs/gavel/flags \
-            challenges/gavel-pdo/Gavel-Sort-Order.md \
-            challenges/gavel-runkit/Gavel-Rules.md \
-            challenges/gavel-user/Gavel-User.md \
-            challenges/gavel-complete/Gavel-Complete.md
+            challenges/gavel-pdo/库存查询审计.md \
+            challenges/gavel-runkit/竞拍规则执行.md \
+            challenges/gavel-user/本地账户权限审查.md \
+            challenges/gavel-complete/完整主机安全评估.md
 
       - name: Verify curriculum and generated coverage
         run: python3 scripts/validate_web_curriculum.py
