@@ -1,76 +1,50 @@
-name: Cronos source-backed DNS to root independent CI
+name: Cronos source-backed DNS to root player E2E
+
 on:
   push:
-    branches: [audit/main-labs-challenge-quality-20261214]
+    branches:
+      - audit/main-labs-challenge-quality-20261214
     paths:
-      - 'labs/cronos/Dockerfile'
-      - 'labs/cronos/app/**'
-      - 'labs/cronos/config/**'
-      - 'labs/cronos/scripts/**'
-      - 'labs/cronos/tests/**'
-      - 'labs/cronos/flags/**'
+      - "labs/cronos/Dockerfile"
+      - "labs/cronos/app/**"
+      - "labs/cronos/config/**"
+      - "labs/cronos/scripts/**"
+      - "labs/cronos/tests/**"
+      - "labs/cronos/flags/**"
   pull_request:
     paths:
-      - 'labs/cronos/Dockerfile'
-      - 'labs/cronos/app/**'
-      - 'labs/cronos/config/**'
-      - 'labs/cronos/scripts/**'
-      - 'labs/cronos/tests/**'
-      - 'labs/cronos/flags/**'
+      - "labs/cronos/Dockerfile"
+      - "labs/cronos/app/**"
+      - "labs/cronos/config/**"
+      - "labs/cronos/scripts/**"
+      - "labs/cronos/tests/**"
+      - "labs/cronos/flags/**"
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   cronos-e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 28
     steps:
       - uses: actions/checkout@v4
-      - name: Verify release and Challenge answer consistency
+
+      - name: Verify immutable runtime Flag release
         run: |
           set -euo pipefail
-          python3 scripts/generate_cronos_release.py --version 0.1.0
-          before="$(sha256sum labs/cronos/flags/releases/0.1.0.json | cut -d' ' -f1)"
-          python3 scripts/generate_cronos_release.py --version 0.1.0
-          after="$(sha256sum labs/cronos/flags/releases/0.1.0.json | cut -d' ' -f1)"
-          test "$before" = "$after"
-          python3 - <<'PY'
-          import json,pathlib,re
-          f=json.loads(pathlib.Path('labs/cronos/flags/releases/0.1.0.json').read_text())['flags']
-          keys=['dns','sql','user','root']
-          assert set(f)==set(keys) and len(set(f.values()))==4
-          for k,v in f.items():
-              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}",v)
-              assert pathlib.Path('labs/cronos/flags/'+k+'.txt').read_text().strip()==v
-              print('::add-mask::'+v)
-          mapping={
-              'challenges/cronos/综合安全评估.md':['dns','sql','user','root'],
-              'challenges/cronos-dns-discovery/区域记录审查.md':['dns'],
-              'challenges/cronos-admin-access/业务身份审查.md':['dns','sql'],
-              'challenges/cronos-net-tool/网络诊断审查.md':['dns','sql','user'],
-              'challenges/cronos-cron-audit/定时任务审查.md':['dns','sql','user','root'],
-          }
-          for path,names in mapping.items():
-              content=pathlib.Path(path).read_text()
-              assert "lab: cronos" in content, path
-              actual=[]
-              for chunk in content.split("~~~quiz")[1:]:
-                  block=chunk.split("~~~",1)[0]
-                  kind_line=next((line for line in block.splitlines() if line.startswith("kind: ")),None)
-                  answer_line=next((line for line in block.splitlines() if line.startswith("answer: ")),None)
-                  assert kind_line and answer_line and "hint: |" in block,path
-                  if kind_line.split(":",1)[1].strip()=="flag":
-                      actual.append(answer_line.split(":",1)[1].strip().strip('"'))
-              assert actual==[f[x] for x in names],(path,actual,names)
-          print("PASS: four immutable Flag seeds and five cumulative Challenge sequences")
-          PY
           python3 -m py_compile scripts/generate_cronos_release.py labs/cronos/tests/attacker.py
-      - name: Build real Linux target and non-root client
+          python3 scripts/generate_cronos_release.py --version 0.1.0 --check
+
+      - name: Build target and non-root player
         run: |
+          set -euo pipefail
           docker build --pull --progress=plain -t ttp-cronos:e2e -f labs/cronos/Dockerfile labs/cronos
           docker build --pull --progress=plain -t ttp-cronos-attacker:e2e -f labs/cronos/tests/Dockerfile.attacker labs/cronos/tests
           docker image inspect ttp-cronos:e2e --format 'TARGET_IMAGE_BYTES={{.Size}}'
-      - name: Single target, network-only service and Flag checks
+
+      - name: Run complete network-only player chain
         shell: bash
         run: |
           set -euo pipefail
@@ -82,137 +56,15 @@ jobs:
           }
           trap cleanup EXIT
           docker network create --internal cronos-e2e
-          docker run -d --name cronos-target --network cronos-e2e \
-            --network-alias cronos-target --memory 768m --pids-limit 256 ttp-cronos:e2e
+          docker run -d --name cronos-target --network cronos-e2e --network-alias cronos-target --memory 768m --pids-limit 256 ttp-cronos:e2e
           ready=0
           for i in $(seq 1 85); do
             status="$(docker inspect -f '{{.State.Status}}' cronos-target)"
             health="$(docker inspect -f '{{.State.Health.Status}}' cronos-target)"
-            if [ "$status" != running ] || [ "$health" = unhealthy ]; then docker logs cronos-target; exit 1; fi
-            if [ "$health" = healthy ]; then ready=1; break; fi
-            sleep 2
-          done
-          test "$ready" = 1
-          docker run --rm --network cronos-e2e \
-            -e FLAG_DNS="$(cat labs/cronos/flags/dns.txt)" \
-            -e FLAG_SQL="$(cat labs/cronos/flags/sql.txt)" \
-            -e FLAG_USER="$(cat labs/cronos/flags/user.txt)" \
-            -e FLAG_ROOT="$(cat labs/cronos/flags/root.txt)" \
-            ttp-cronos-attacker:e2e
-          docker stats --no-stream cronos-target --format 'TARGET_MEMORY={{.MemUsage}} PIDS={{.PIDs}}'
-,content),path
-              blocks=re.findall(r'(?ms)^~~~quiz[ \\t]*\\n(.*?)^~~~[ \\t]*
-          PY
-          python3 -m py_compile scripts/generate_cronos_release.py labs/cronos/tests/attacker.py
-      - name: Build real Linux target and non-root client
-        run: |
-          docker build --pull --progress=plain -t ttp-cronos:e2e -f labs/cronos/Dockerfile labs/cronos
-          docker build --pull --progress=plain -t ttp-cronos-attacker:e2e -f labs/cronos/tests/Dockerfile.attacker labs/cronos/tests
-          docker image inspect ttp-cronos:e2e --format 'TARGET_IMAGE_BYTES={{.Size}}'
-      - name: Single target, network-only service and Flag checks
-        shell: bash
-        run: |
-          set -euo pipefail
-          cleanup() {
-            docker logs --tail 100 cronos-target 2>/dev/null || true
-            docker exec cronos-target sh -c 'tail -n 60 /var/www/laravel/storage/logs/laravel.log 2>/dev/null || true' 2>/dev/null || true
-            docker rm -f cronos-target 2>/dev/null || true
-            docker network rm cronos-e2e 2>/dev/null || true
-          }
-          trap cleanup EXIT
-          docker network create --internal cronos-e2e
-          docker run -d --name cronos-target --network cronos-e2e \
-            --network-alias cronos-target --memory 768m --pids-limit 256 ttp-cronos:e2e
-          ready=0
-          for i in $(seq 1 85); do
-            status="$(docker inspect -f '{{.State.Status}}' cronos-target)"
-            health="$(docker inspect -f '{{.State.Health.Status}}' cronos-target)"
-            if [ "$status" != running ] || [ "$health" = unhealthy ]; then docker logs cronos-target; exit 1; fi
-            if [ "$health" = healthy ]; then ready=1; break; fi
-            sleep 2
-          done
-          test "$ready" = 1
-          docker run --rm --network cronos-e2e \
-            -e FLAG_DNS="$(cat labs/cronos/flags/dns.txt)" \
-            -e FLAG_SQL="$(cat labs/cronos/flags/sql.txt)" \
-            -e FLAG_USER="$(cat labs/cronos/flags/user.txt)" \
-            -e FLAG_ROOT="$(cat labs/cronos/flags/root.txt)" \
-            ttp-cronos-attacker:e2e
-          docker stats --no-stream cronos-target --format 'TARGET_MEMORY={{.MemUsage}} PIDS={{.PIDs}}'
-,content)
-              actual=[]
-              for block in blocks:
-                  kind=re.search(r'(?m)^kind: (question|flag)
-          PY
-          python3 -m py_compile scripts/generate_cronos_release.py labs/cronos/tests/attacker.py
-      - name: Build real Linux target and non-root client
-        run: |
-          docker build --pull --progress=plain -t ttp-cronos:e2e -f labs/cronos/Dockerfile labs/cronos
-          docker build --pull --progress=plain -t ttp-cronos-attacker:e2e -f labs/cronos/tests/Dockerfile.attacker labs/cronos/tests
-          docker image inspect ttp-cronos:e2e --format 'TARGET_IMAGE_BYTES={{.Size}}'
-      - name: Single target, network-only service and Flag checks
-        shell: bash
-        run: |
-          set -euo pipefail
-          cleanup() {
-            docker logs --tail 100 cronos-target 2>/dev/null || true
-            docker exec cronos-target sh -c 'tail -n 60 /var/www/laravel/storage/logs/laravel.log 2>/dev/null || true' 2>/dev/null || true
-            docker rm -f cronos-target 2>/dev/null || true
-            docker network rm cronos-e2e 2>/dev/null || true
-          }
-          trap cleanup EXIT
-          docker network create --internal cronos-e2e
-          docker run -d --name cronos-target --network cronos-e2e \
-            --network-alias cronos-target --memory 768m --pids-limit 256 ttp-cronos:e2e
-          ready=0
-          for i in $(seq 1 85); do
-            status="$(docker inspect -f '{{.State.Status}}' cronos-target)"
-            health="$(docker inspect -f '{{.State.Health.Status}}' cronos-target)"
-            if [ "$status" != running ] || [ "$health" = unhealthy ]; then docker logs cronos-target; exit 1; fi
-            if [ "$health" = healthy ]; then ready=1; break; fi
-            sleep 2
-          done
-          test "$ready" = 1
-          docker run --rm --network cronos-e2e \
-            -e FLAG_DNS="$(cat labs/cronos/flags/dns.txt)" \
-            -e FLAG_SQL="$(cat labs/cronos/flags/sql.txt)" \
-            -e FLAG_USER="$(cat labs/cronos/flags/user.txt)" \
-            -e FLAG_ROOT="$(cat labs/cronos/flags/root.txt)" \
-            ttp-cronos-attacker:e2e
-          docker stats --no-stream cronos-target --format 'TARGET_MEMORY={{.MemUsage}} PIDS={{.PIDs}}'
-,block)
-                  answer_line=next((line for line in block.splitlines() if line.startswith('answer: ')),None)
-                  assert kind and answer_line and 'hint: |' in block,path
-                  if kind.group(1)=='flag':
-                      actual.append(answer_line.split(':',1)[1].strip().strip('"'))
-              assert actual==[f[x] for x in names],(path,actual,names)
-          print('PASS: four immutable Flag seeds and five cumulative Challenge sequences')
-          PY
-          python3 -m py_compile scripts/generate_cronos_release.py labs/cronos/tests/attacker.py
-      - name: Build real Linux target and non-root client
-        run: |
-          docker build --pull --progress=plain -t ttp-cronos:e2e -f labs/cronos/Dockerfile labs/cronos
-          docker build --pull --progress=plain -t ttp-cronos-attacker:e2e -f labs/cronos/tests/Dockerfile.attacker labs/cronos/tests
-          docker image inspect ttp-cronos:e2e --format 'TARGET_IMAGE_BYTES={{.Size}}'
-      - name: Single target, network-only service and Flag checks
-        shell: bash
-        run: |
-          set -euo pipefail
-          cleanup() {
-            docker logs --tail 100 cronos-target 2>/dev/null || true
-            docker exec cronos-target sh -c 'tail -n 60 /var/www/laravel/storage/logs/laravel.log 2>/dev/null || true' 2>/dev/null || true
-            docker rm -f cronos-target 2>/dev/null || true
-            docker network rm cronos-e2e 2>/dev/null || true
-          }
-          trap cleanup EXIT
-          docker network create --internal cronos-e2e
-          docker run -d --name cronos-target --network cronos-e2e \
-            --network-alias cronos-target --memory 768m --pids-limit 256 ttp-cronos:e2e
-          ready=0
-          for i in $(seq 1 85); do
-            status="$(docker inspect -f '{{.State.Status}}' cronos-target)"
-            health="$(docker inspect -f '{{.State.Health.Status}}' cronos-target)"
-            if [ "$status" != running ] || [ "$health" = unhealthy ]; then docker logs cronos-target; exit 1; fi
+            if [ "$status" != running ] || [ "$health" = unhealthy ]; then
+              docker logs cronos-target
+              exit 1
+            fi
             if [ "$health" = healthy ]; then ready=1; break; fi
             sleep 2
           done
