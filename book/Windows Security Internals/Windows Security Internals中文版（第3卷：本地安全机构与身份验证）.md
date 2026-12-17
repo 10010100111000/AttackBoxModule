@@ -3460,16 +3460,13 @@ SeEnableDelegationPrivilege = *S-1-5-32-544
 }
 
 PS> function Get-AuthContext($username, $rm) {
-  ❻ $user = Get-ADUser -Identity $username -Properties memberOf, primaryGroupID
--ErrorAction Continue
+  ❻ $user = Get-ADUser -Identity $username -Properties memberOf, primaryGroupID -ErrorAction SilentlyContinue
     if ($null -eq $user) {
-        $user = Get-ADComputer -Identity $username -Properties memberOf,
-primaryGroupID
+        $user = Get-ADComputer -Identity $username -Properties memberOf, primaryGroupID
     }
     $sids = Get-UserGroupMembership $user
 
-  ❼ $ctx = New-AuthZContext -ResourceManager $rm -Sid $user.SID.Value
--Flags SkipTokenGroups
+  ❼ $ctx = New-AuthZContext -ResourceManager $rm -Sid $user.SID.Value -Flags SkipTokenGroups
   ❽ Add-AuthZSid $ctx -KnownSid World
     Add-AuthZSid $ctx -KnownSid AuthenticatedUsers
     Add-AuthZSid $ctx -Sid $sids
@@ -3597,9 +3594,9 @@ SecurityDescriptor : O:BAG:BAD:AI(OA;CIIO;RP;4c164200-20c0-11d0-...
 
 ```
 ❶ PS> function Test-Access($Ctx, $Obj, $ObjTree, $Access) {
-    Get-AuthZGrantedAccess -Context $ctx -ObjectType $ObjTree
--SecurityDescriptor $Obj.SecurityDescriptor -Principal $Obj.Principal
--Access $Access | Where-Object IsSuccess
+    Get-AuthZGrantedAccess -Context $ctx -ObjectType $ObjTree `
+        -SecurityDescriptor $Obj.SecurityDescriptor -Principal $Obj.Principal `
+        -Access $Access | Where-Object IsSuccess
 }
 
 PS> function Get-PropertyObjTree($Obj) {
@@ -3608,8 +3605,8 @@ PS> function Get-PropertyObjTree($Obj) {
         Add-ObjectTypeTree $obj_tree $prop_set
     }
 
-  ❸ $fake_set = Add-ObjectTypeTree $obj_tree -PassThru
--ObjectType "771727b1-31b8-4cdf-ae62-4fe39fadf89e"
+  ❸ $fake_set = Add-ObjectTypeTree $obj_tree -PassThru `
+        -ObjectType "771727b1-31b8-4cdf-ae62-4fe39fadf89e"
    foreach($attr in $Obj.Attributes) {
         if (-not $attr.IsPropertySet) {
             Add-ObjectTypeTree $fake_set $attr
@@ -3631,8 +3628,8 @@ Select-Object -ExpandProperty Name
         $write_attr = $write_attr | Where-Object Level -eq 2 |
 Select-Object -ExpandProperty Name
 
-      ❻ $obj_tree = New-ObjectTypeTree
--ObjectType "771727b1-31b8-4cdf-ae62-4fe39fadf89e"
+      ❻ $obj_tree = New-ObjectTypeTree `
+            -ObjectType "771727b1-31b8-4cdf-ae62-4fe39fadf89e"
         $obj.Inferiors | Add-ObjectTypeTree -Tree $obj_tree
 
         $create_child = Test-Access $ctx $obj $obj_tree "CreateChild" |
