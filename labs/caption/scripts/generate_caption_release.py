@@ -17,8 +17,8 @@ RELEASES = LAB / "flags" / "releases"
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 CHALLENGES = {
     "web": (ROOT / "challenges/caption-cache-poisoning/Firewall Review.md", ["web"]),
-    "user": (ROOT / "challenges/caption-file-traversal/Internal File Service.md", ["web", "proxy", "user"]),
-    "root": (ROOT / "challenges/caption-thrift-command-injection/Log Processing Service.md", ["web", "proxy", "user", "root"]),
+    "user": (ROOT / "challenges/caption-file-traversal/Operations Access.md", ["web", "proxy", "user"]),
+    "root": (ROOT / "challenges/caption-thrift-command-injection/Platform Integrity.md", ["web", "proxy", "user", "root"]),
 }
 
 
