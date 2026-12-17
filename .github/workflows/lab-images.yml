@@ -102,7 +102,7 @@ jobs:
                   except ValueError:
                       continue
                   # Docs, test harnesses and release generators do not change the published image.
-                  if 'tests' in rel.parts or rel.name in {'README.md', 'generate_release.py'}:
+                  if 'tests' in rel.parts or rel.name in {'README.md', 'generate_release.py', 'generate_caption_release.py'}:
                       continue
                   candidate = root / rel
                   if candidate.is_file():
