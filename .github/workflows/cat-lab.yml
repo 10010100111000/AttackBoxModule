@@ -6,10 +6,12 @@ on:
       - lab/htb-cat
       - lab/htb-cat-main
       - audit/main-frontend-review
+      - audit/main-labs-challenge-quality-20261214
       - main
     paths:
       - "labs/cat/**"
       - "challenges/cat-contest/**"
+      - "challenges/cat-user/**"
       - "challenges/cat-complete/**"
       - "scripts/generate_cat_release.py"
       - "catalog/machine-research.json"
@@ -61,25 +63,60 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import json, os, pathlib, re
+          import json, os, pathlib
           root = pathlib.Path(".")
           lab = root / "labs/cat"
           manifest = json.loads((lab / "flags/releases" / (os.environ["RELEASE_VERSION"] + ".json")).read_text())
           flags = manifest["flags"]
-          assert set(flags) == {"web", "user", "root"}
-          assert len(set(flags.values())) == 3
-          assert all(re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value) for value in flags.values())
+          assert set(flags) == {"web", "user", "root"} and len(set(flags.values())) == 3
+          assert all(value.startswith("TTP{") and value.endswith("}") and len(value) == 21 and all(ch in "abcdefghijklmnopqrstuvwxyz234567" for ch in value[4:-1]) for value in flags.values())
           for name, value in flags.items():
               assert (lab / "flags" / (name + ".txt")).read_text().strip() == value
-          expected = {
-              "challenges/cat-contest/Cat Contest.md": [flags["web"]],
-              "challenges/cat-complete/Cat.md": [flags["web"], flags["user"], flags["root"]],
+          specs = {
+              "challenges/cat-contest/Cat Contest.md": {
+                  "category": "Web Security", "tags": ["XSS", "SQLi"],
+                  "answers": [("question", "username"), ("question", "accept_cat.php"), ("flag", flags["web"])], "entry": "web",
+              },
+              "challenges/cat-user/Cat User.md": {
+                  "category": "Linux Fundamentals", "tags": ["XSS", "SQLi", "Credential Reuse", "SSH"],
+                  "answers": [("question", "username"), ("question", "accept_cat.php"), ("flag", flags["web"]), ("question", "MD5"), ("question", "adm"), ("flag", flags["user"])], "entry": "non-web",
+              },
+              "challenges/cat-complete/Cat.md": {
+                  "category": "Linux Privilege Escalation", "tags": ["XSS", "SQLi", "Credential Reuse", "SSH"],
+                  "answers": [("question", "username"), ("question", "accept_cat.php"), ("flag", flags["web"]), ("question", "MD5"), ("question", "adm"), ("flag", flags["user"]), ("question", "1.22.0"), ("question", "CVE-2024-6886"), ("flag", flags["root"])], "entry": "non-web",
+              },
           }
-          for filename, answers in expected.items():
+          for filename, spec in specs.items():
               content = (root / filename).read_text()
-              assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == answers, filename
-              assert "lab: cat" in content
-          print("PASS: three unique versioned Flags, target seeds and both Challenge answer mappings")
+              metadata = content.split("---", 2)[1]
+              assert "lab: cat" in metadata and "category: " + spec["category"] in metadata
+              assert "level: medium" in metadata
+              tag_lines = metadata.splitlines()
+              tag_start = tag_lines.index("tags:")
+              tags = []
+              for line in tag_lines[tag_start + 1:]:
+                  if not line.startswith("  - "):
+                      break
+                  tags.append(line[4:])
+              assert tags == spec["tags"], (filename, tags)
+              blocks = [part.split(chr(10) + "~~~", 1)[0] for part in content.split("~~~quiz" + chr(10))[1:]]
+              actual = []
+              for index, block in enumerate(blocks, start=1):
+                  lines = block.splitlines()
+                  kind = next((line.split(":", 1)[1].strip() for line in lines if line.startswith("kind:")), None)
+                  answer = next((line.split(":", 1)[1].strip().strip('"') for line in lines if line.startswith("answer:")), None)
+                  assert kind in ("question", "flag") and answer is not None, f"{filename}: Quiz {index}"
+                  assert "match: trim" in lines and "hint: |" in lines, f"{filename}: Quiz {index}"
+                  actual.append((kind, answer))
+              assert actual == spec["answers"], (filename, actual)
+              if spec["entry"] == "web":
+                  assert "**访问入口：** `http://<靶机IP>:80/`" in content and "无需 hosts 映射" in content
+              else:
+                  assert "http://" not in content and "cat.trytopwn.test" not in content
+                  assert "hosts" not in content.lower()
+              if filename.endswith("Cat.md"):
+                  assert "系统管理员" not in content and "从全新靶机实例开始" not in content
+          print("PASS: three progressive Cat Challenges, taxonomy, Quiz/Hint and cumulative Flag mappings")
           PY
 
       - name: Syntax-check initialization and release scripts
@@ -89,7 +126,7 @@ jobs:
           bash -n labs/cat/scripts/init-gitea.sh
           bash -n labs/cat/scripts/seed-access-log.sh
           bash -n labs/cat/scripts/healthcheck.sh
-          python3 -m py_compile scripts/generate_cat_release.py labs/cat/scripts/reviewer.py labs/cat/tests/attack.py labs/cat/tests/browser_acceptance.py
+          python3 -m py_compile scripts/generate_cat_release.py labs/cat/scripts/reviewer.py labs/cat/tests/attack.py labs/cat/tests/attack_web.py labs/cat/tests/attack_user.py labs/cat/tests/browser_acceptance.py
 
       - name: Build one Cat target image
         run: |
