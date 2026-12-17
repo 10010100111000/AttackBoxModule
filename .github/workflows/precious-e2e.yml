@@ -50,7 +50,7 @@ jobs:
           meta = front.group(1)
           assert re.search(r"(?m)^category:\s*Web Security\s*$", meta)
           assert re.search(r"(?m)^lab:\s*precious\s*$", meta)
-          assert re.findall(r"(?m)^  - (.+)$", meta) == ["PDFKit", "Command Injection", "CVE-2022-25765"]
+          assert re.findall(r"(?m)^  - (.+)$", meta) == ["Command Injection"]
           assert "**访问入口：** http://<靶机IP>:8080/" in challenge
           blocks = re.findall(r"(?ms)^~~~quiz\s*\n(.*?)^~~~\s*$", challenge)
           assert len(blocks) == 1
