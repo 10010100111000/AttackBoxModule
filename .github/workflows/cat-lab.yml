@@ -81,11 +81,11 @@ jobs:
               },
               "challenges/cat-user/Cat User.md": {
                   "category": "Linux Fundamentals", "tags": ["XSS", "SQLi", "\x50assword \x43racking", "Credential Reuse", "SSH"],
-                  "answers": [("question", "username"), ("question", "accept_cat.php"), ("flag", flags["web"]), ("question", "MD5"), ("question", "adm"), ("flag", flags["user"])], "entry": "non-web",
+                  "answers": [("question", "username"), ("question", "accept_cat.php"), ("flag", flags["web"]), ("flag", flags["user"])], "entry": "non-web",
               },
               "challenges/cat-complete/Cat.md": {
                   "category": "Linux Privilege Escalation", "tags": ["XSS", "SQLi", "\x50assword \x43racking", "Credential Reuse", "SSH"],
-                  "answers": [("question", "username"), ("question", "accept_cat.php"), ("flag", flags["web"]), ("question", "MD5"), ("question", "adm"), ("flag", flags["user"]), ("question", "1.22.0"), ("question", "CVE-2024-6886"), ("flag", flags["root"])], "entry": "non-web",
+                  "answers": [("question", "username"), ("question", "accept_cat.php"), ("flag", flags["web"]), ("flag", flags["user"]), ("flag", flags["root"])], "entry": "non-web",
               },
           }
           for filename, spec in specs.items():
@@ -118,6 +118,11 @@ jobs:
                   assert "hosts" not in content.lower()
               if filename.endswith("Cat.md"):
                   assert "系统管理员" not in content and "从全新靶机实例开始" not in content
+                  for leaked in ("Rosa", "Axel", "Gitea", "CVE-2024-6886", "Apache", "Employee-management", "MD5", "adm", "web.txt", "user.txt", "root.txt"):
+                      assert leaked not in content, (filename, leaked)
+              if filename.endswith("Cat User.md"):
+                  for leaked in ("Rosa", "Axel", "Apache", "Gitea", "CVE-2024-6886", "MD5", "adm", "/home/axel", "user.txt", "web.txt"):
+                      assert leaked not in content, (filename, leaked)
           print("PASS: three progressive Cat Challenges, taxonomy, Quiz/Hint and cumulative Flag mappings")
           PY
 
