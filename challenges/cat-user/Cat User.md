@@ -47,8 +47,6 @@ hint: |
 ~~~
 
 ~~~quiz
-~~~quiz
-~~~quiz
 title: 主机普通用户的 User Flag
 kind: flag
 prompt: |
