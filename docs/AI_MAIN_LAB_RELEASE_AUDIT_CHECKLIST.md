@@ -119,7 +119,7 @@
 - [~] `bashed` — 三道题的 Flag 累计关系正确；只有 PHPBash Web 专项提供 IP:80，综合题与 Root 专项不披露 HTTP URL。已删除 Web 题的开发者阶段说明，Root Hint 不再泄露 `www-data`、`scriptmanager`、`sudo` 和 `/scripts` 具体路径；Root Quiz 标题改为目标身份 Flag，难度由 Medium 修正为 Easy，与 HTB Bashed Easy 一致。仍部分完成：`bashed-e2e.yml` 当前只在一个实例运行完整链，没有分别在干净实例验证 Web-only/User 停止点与 Root 专项独立起步；不重跑已有完整链，需补独立阶段验收。
 - [x] `bike` — 二次复核完成。IP:80 入口正确；Handlebars 4.1.1 模板源注入与公开 SSTI 利用路径一致；Quiz/Hint、单枚 Root Flag、Manifest/seed 一致。复用独立 HTTP attacker E2E #48716516173；Dockerfile、server.js、verify_ssti.py、exploit.py、Manifest 与该证据提交完全一致，Challenge 仅纯文案修改。
 - [~] `boardlight` — Web/User/Root 三题的 Flag 目标与累计关系正确；只有 Web 题提供 IP:80 入口，User/Root 不预告 CRM Host 或 HTTP URL。发现 Web Challenge 原本缺少 Hint，已补充从公开站点检查虚拟主机线索、再检查 CRM 网站编辑功能的引导，不直接泄露 CVE 或 payload。仍未完全关闭：现有 `boardlight-lab.yml` 在同一目标上先取得 Web 凭据，再继续 SSH/User/Root；Root 阶段测试从已有凭据开始，尚未单独证明 Root Challenge 能从全新目标独立起步。已有完整链 E2E 不重跑；需要补齐独立阶段验收后才能标记完成。
-- [x] `bountyhunter` — 两道正式题：XML External Entity（Web 凭据发现）与 BountyHunter（完整 Root 综合题）。正式 `0.1.0` Manifest、镜像 seed 与 Root Challenge 答案一致；Dockerfile 已将 Manifest 烘焙进镜像并在构建与启动阶段校验。独立 Web/Root E2E #49959969605 与正式版本镜像构建/健康检查 #49959969530 均通过；本轮不再重跑。审查分支不推送 GHCR、不合并 main。
+- [x] `bountyhunter` — 二次复核完成。两道正式题的内容边界、阶段目标、Quiz/Hint、Tag、入口和 Flag 累计均已逐项核对。Web 专项只考核 XXE 获取应用凭据，不虚构 Web Flag；Root 综合题从初始目标覆盖 XXE→凭据→SSH development/User Flag→sudo Skytrain/eval→Root Flag。正式 `0.1.0` Manifest、镜像 seed 与 User/Root Quiz 答案一致；复用独立 Web/Root E2E #49959969605 和正式版本镜像构建/健康检查 #49959969530，不重跑 E2E。审查分支不推送 GHCR、不合并 main。
 - [x] `cap` — Packet Drop 与 Setuid Surprise 的 User/Root Flag 累计关系正确，均从平台目标独立起步；非 Web Challenge 不披露 HTTP URL/端口。Packet Drop 难度已由 Medium 修正为 Easy，与原 HTB Cap Easy 难度一致；Setuid Surprise 保持 Easy。两份题面没有披露 FTP/SSH 端口或 capability 利用步骤。历史完整 E2E #47548410339 可复用；本轮仅改文案与难度，不改 Docker、不重跑 E2E。
 - [x] `caption` — 三道正式 Challenge：Web `Firewall Review`、User `Operations Access`、完整 Root `Platform Integrity`；原独立 H2C 题已移除。Web 题同时提供客户门户 `caption.ttp` 与代码托管站点 `:8080` 两个必要直接入口，避免把无关端口枚举设为前置；只保留必要 Host 映射，不提前解释代理重定向。已删除 Web 正文中的主管审计 Flag 位置提示，并删除 Root Quiz 中直接暴露 Thrift RPC 方法及 `user-agent` 字段的两道内部实现问题。当前静态契约与完整验收 Run #49964752678 全绿：不可变 Flag/Quiz 映射、Web-only 独立目标、User/Root 分别从独立新目标起步、正常业务、端口边界、凭据隔离、重启持久性及资源检查通过。仅改 Challenge 文案/显示名称和生成器路径，无 Docker 利用逻辑变更；不需要再重跑。
 - [x] `cat` — 重新倒查三份 Challenge 后修正了题面剧透：综合题正文改为中文并移除同机员工账户/内部项目架构提示；删除综合题中 MD5、日志组、Gitea 版本和 CVE 问题；User 题删除 MD5 与直接点名 Rosa/Axel 的提示，改为不暴露账户名的日志读取组 Question；User Flag 不再暴露用户名和 `user.txt` 路径；Root Hint 改为业务资源与身份边界方向；综合题改名为 `Competition Security Review`，Flag 标题改为业务/身份目标描述。公开路径与 HTB/IppSec 资料一致。当前分支 Run #49965902553 全绿：静态 Flag/Quiz/Manifest 契约、真实 PHP 业务、Chromium 浏览器行为、Gitea/SSH/SQLite 检查，以及 Web-only、User-only、完整 Root 三个独立新目标阶段验收全部通过。
@@ -243,9 +243,9 @@
 ### boardlight-web
 - [x] `challenges/boardlight-web/BoardLight Web.md` — Web 专项只提交 CRM Web Flag，保留 IP:80 初始入口；不提前写出 CRM VHost。`PHP Code Injection` Tag 有明确来源依据。
 ### bountyhunter
-- [~] `challenges/bountyhunter/BountyHunter.md` — 完整综合题，包含凭据发现 Question、development User Flag、sudo 程序与 `eval` Question、Root Flag；从初始目标独立起步。Flag 仍为 default 占位值，阻断上线。
+- [x] `challenges/bountyhunter/BountyHunter.md` — 内容二次复核完成。Summary 已改为具体的 Beta 悬赏门户背景；正文保留完整 Root 综合目标，不罗列攻击链。Quiz 按玩家路径排列：应用配置凭据、development User Flag、sudo 授权程序、Python `eval`、root 用户系统访问标记；User/Root Flag 累计正确。Root Flag 标题已改为“root 用户的系统访问标记”。正式 Manifest 与答案一致；复用 #49959969605。
 ### bountyhunter-xml-external-entity
-- [~] `challenges/bountyhunter-xml-external-entity/xml-external-entity.md` — Web Security 专项，直接提供 HTTP 入口，以 XXE 读取 PHP 配置中的 `$dbpassword` 凭据作为唯一考点；不设置没有真实落点的 Web Flag。
+- [x] `challenges/bountyhunter-xml-external-entity/xml-external-entity.md` — 内容二次复核完成。Web Security / XXE 专项直接提供 IP:80 入口，目标止于通过报告解析取得应用配置凭据；不把 SSH 立足点混入 Web 考点，也不虚构 Web Flag。Quiz 答案与 `db.php` 的 `$dbpassword` 一致，Hint 引导比较正常报告与特殊 XML 报告响应。复用 Web-only 独立验收 #49959969605。
 ### camera-database
 - [x] `challenges/camera-database/Camera Database.md` — 已明确从 HTTP IP:3305 Apache 默认页开始，无需 hosts 或先行端口扫描；SQLi、PHP 用户身份、MySQL UDF、`@@plugin_dir` 与 Root Flag Quiz/Hint 已对照真实实现。#22 独立网络攻击端从服务发现开始，完成真实 SQLi→PHP→UDF→MySQL UID 0，并通过 HTTP callback 取得与 Manifest 精确匹配的 Root Flag。
 ### cap-packet-drop
@@ -1153,10 +1153,10 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - 入口：Web 专项直接提供 `http://<靶机IP>/`；综合 Root 题不披露 HTTP URL，从平台提供的初始目标开始完整侦察。Apache 默认 vhost 可直接通过 IP 访问，不需要 hosts 映射。
 - 分类修正：XXE 专项归为 Web Security，考核范围止于从 XML 报告处理功能读取应用配置中的凭据；不把 SSH 初始立足点当作 Web 考点，也不虚构 Web Flag。
 - 结构修订：保留 Web XXE 凭据发现题与完整 Root 综合题；综合题重新从初始状态覆盖 XXE→凭据→SSH development→sudo Skytrain→Python eval→Root。凭据、sudo 程序路径和 `eval` 均以玩家可见证据为依据设计 Question/Hint。
-- Flag：已创建正式版本 `0.1.0` Manifest；User/Root Flag 已同步至 `flags/user.txt`、`flags/root.txt` 和综合题 Flag Quiz。Web Challenge 只核对配置凭据，不含 Flag。正式 Flag 提交后的独立 E2E 待验收。
+- Flag：正式版本 `0.1.0` Manifest 已建立；User/Root Flag 与镜像 seed、综合题 Quiz 精确一致。Web Challenge 只核对配置凭据，不设置不存在的 Web Flag。
 - Docker 镜像：Dockerfile 增加 `BOUNTYHUNTER_RELEASE_VERSION` 构建参数，将对应版本 Manifest 复制到 `/etc/bountyhunter/release.json`；构建阶段校验 Manifest 版本、Flag 格式/唯一性及镜像内 User/Root 文件内容一致；entrypoint 启动前再次校验 Manifest 与两枚 Flag。`.dockerignore` 不再排除 `flags/releases/`，确保 Manifest 进入构建上下文。`lab-images.yml` 显式传入正式 `0.1.0` 版本参数。
 - E2E：新增 `labs/bountyhunter/tests/web_stage.py`，专门验证 Web-only Challenge：独立非 root 玩家从公开报告门户提交正常 XML，再通过真实 PHP/libxml XXE 读取 `db.php`，提取出的 `$dbpassword` 必须与 Web Question 答案及实际配置精确一致；此阶段不连接 SSH、不取得 Linux 立足点。完整 Root Challenge 在第二个全新目标上运行原 `attack_path.py`，从初始公开入口重新完成 XXE→凭据→SSH development/User Flag→sudo Skytrain→Python `eval`→Root Flag。Run #49959969605（HEAD `f65e477aba3ea330dd851067b0c16f0e6923e0f1`）全绿：正式 Manifest 静态校验、CI Manifest 烘焙、Docker 镜像构建期校验、容器启动校验、镜像内 Manifest/Flag 精确比对、桌面 Chromium、Web-only 凭据发现、独立 Root 完整玩家链、重启后 HTTP/SSH 持续可用、资源检查及清理均通过。另 `lab-images.yml` 正式 `0.1.0` Manifest 镜像构建与启动/健康检查 #49959969530 通过（audit 分支只构建验收，不推送 GHCR）。两个阶段使用独立新目标；未读取 README。
-- 判定：两道 Challenge 的教学范围与独立玩家 E2E 已验收；正式 Flag 发布仍阻断，直到建立正式版本 Manifest 并替换 default 占位答案。
+- 判定：两道 Challenge 的内容二次复核完成；正式 Manifest、Flag 答案和独立 Web/Root 玩家 E2E 均有证据。当前仅复核 Challenge 内容，不重跑已覆盖且未受 Flag/运行时变更影响的 E2E。
 
 
 ## Base Challenge 文案与 Flag 同步复核（2026-12-16）
