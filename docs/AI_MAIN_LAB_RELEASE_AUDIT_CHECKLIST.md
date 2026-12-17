@@ -75,7 +75,7 @@
 - Era：完整综合玩家链 Run #49407750300 已通过；独立 Challenge 文件仍有累计映射待复核项，不重复执行已通过的集成链。
 - Expressway：Root Challenge 累计 User+Root、User Challenge 单枚 User Flag、入口和 Hint 均由静态 Content Run #49763498118 验证；Service Smoke Run #49764130960 通过真实 sudo 版本、IKE/TFTP 服务和健康检查。旧 Player Run #49763127946 的 User 模式未在 User Flag 后停止，已修正测试与 workflow。最新 Player Run #49764172889 在两个全新目标分别验收：User 模式取得精确 User Flag 后立即停止，Root 模式从新目标重走 IKE→SSH 并验证 User+Root，包含 sudo 1.9.13p3 与 1.9.17 两条 Root 路径。Expressway 标记完成；Lab 仍未收录 catalog，未正式发布。
 
-**当前工作位置：Cat Challenge 文案倒查与静态复验**。Cat 的三份 Challenge 已按作者规范重写并更新静态合约；当前工作流 #49965902553 等待运行，只有在当前 HEAD 的 Flag/Quiz 契约及 Web/User/Root 独立阶段验收通过后，才恢复“已完成”。
+**当前工作位置：Chemistry Challenge 文案修订与独立阶段验收**。Cat 的静态 Flag/Quiz 契约和 Web/User/Root 独立新目标 E2E 已由 #49965902553 全部通过。Chemistry 已重写 Web/Linux 两份题面、修正 Eval Injection 标签、更新生成器和验收工作流；当前 #49967303499 的静态检查已通过，镜像构建中，随后执行 Web-only、User-only、Root 完整链三个独立新目标验收。
 
 ### 本轮 E2E 边界
 
@@ -110,8 +110,8 @@
 - [x] `bountyhunter` — 两道正式题：XML External Entity（Web 凭据发现）与 BountyHunter（完整 Root 综合题）。正式 `0.1.0` Manifest、镜像 seed 与 Root Challenge 答案一致；Dockerfile 已将 Manifest 烘焙进镜像并在构建与启动阶段校验。独立 Web/Root E2E #49959969605 与正式版本镜像构建/健康检查 #49959969530 均通过；本轮不再重跑。审查分支不推送 GHCR、不合并 main。
 - [x] `cap` — Packet Drop 与 Setuid Surprise 的 User/Root Flag 累计关系正确，均从平台目标独立起步；非 Web Challenge 不披露 HTTP URL/端口。Packet Drop 难度已由 Medium 修正为 Easy，与原 HTB Cap Easy 难度一致；Setuid Surprise 保持 Easy。两份题面没有披露 FTP/SSH 端口或 capability 利用步骤。历史完整 E2E #47548410339 可复用；本轮仅改文案与难度，不改 Docker、不重跑 E2E。
 - [x] `caption` — 三道正式 Challenge：Web `Firewall Review`、User `Operations Access`、完整 Root `Platform Integrity`；原独立 H2C 题已移除。Web 题同时提供客户门户 `caption.ttp` 与代码托管站点 `:8080` 两个必要直接入口，避免把无关端口枚举设为前置；只保留必要 Host 映射，不提前解释代理重定向。已删除 Web 正文中的主管审计 Flag 位置提示，并删除 Root Quiz 中直接暴露 Thrift RPC 方法及 `user-agent` 字段的两道内部实现问题。当前静态契约与完整验收 Run #49964752678 全绿：不可变 Flag/Quiz 映射、Web-only 独立目标、User/Root 分别从独立新目标起步、正常业务、端口边界、凭据隔离、重启持久性及资源检查通过。仅改 Challenge 文案/显示名称和生成器路径，无 Docker 利用逻辑变更；不需要再重跑。
-- [~] `cat` — 重新倒查三份 Challenge 后发现原“完成”结论只覆盖了利用链，题面仍有过度剧透。综合题正文已翻译为中文并移除同机员工账户/内部项目的架构提示；删除综合题中 MD5、日志组、Gitea 版本和 CVE 问题；删除 User 题中 MD5 题和直接点名 Rosa/Axel 的提示，改为不暴露账户名的日志读取组 Question；User Flag 不再暴露用户名和 `user.txt` 路径；Root Hint 改为业务资源与身份边界方向；综合题改名为 `Competition Security Review`，Flag 标题改为业务/身份目标描述。公开路径由 HTB 官方机器页与 IppSec 对照：注册身份字段存储型 XSS→评委接受流程 SQL 注入→SQLite 写入 Web Shell→恢复用户凭据→日志权限与登录记录→内部代码托管应用 XSS→取得更高权限凭据。旧 Full E2E #49941075076 证明 Docker 利用链，不证明本轮题面合格；当前 Challenge 内容、生成器路径和静态防剧透断言已更新，等待当前分支 Cat workflow 的静态契约与独立阶段 E2E 复验。
-- [x] `chemistry` — 已修复原 Web-only Challenge 将 app RCE 错配到 rosa User Flag 的问题，新增 `/home/app/web.txt` 独立 Web Flag，并同步三 Flag Manifest、生成器、镜像权限、题面和 CI。玩家 E2E 现在由真实恶意 CIF 触发 pymatgen parser RCE，分别向独立 HTTP 回调回传 app Web Flag 和实时 SQLite 数据；Web Flag 与 Manifest 精确匹配后才继续 MD5 离线恢复、SSH rosa/User、SSH 隧道、aiohttp traversal 和 Root SSH。CI #49273706817 明确输出 `PASS: real CIF parser RCE retrieved the exact app-level Web Flag`，Web/User/Root 三枚 Flag 全部与不可变答案一致；重启健康与权限检查通过。此前一次失败原因是把 shell 分号放进 CIF transformation 表达式导致 pymatgen 无法解析，已改用 `&&` 并通过。
+- [x] `cat` — 重新倒查三份 Challenge 后修正了题面剧透：综合题正文改为中文并移除同机员工账户/内部项目架构提示；删除综合题中 MD5、日志组、Gitea 版本和 CVE 问题；User 题删除 MD5 与直接点名 Rosa/Axel 的提示，改为不暴露账户名的日志读取组 Question；User Flag 不再暴露用户名和 `user.txt` 路径；Root Hint 改为业务资源与身份边界方向；综合题改名为 `Competition Security Review`，Flag 标题改为业务/身份目标描述。公开路径与 HTB/IppSec 资料一致。当前分支 Run #49965902553 全绿：静态 Flag/Quiz/Manifest 契约、真实 PHP 业务、Chromium 浏览器行为、Gitea/SSH/SQLite 检查，以及 Web-only、User-only、完整 Root 三个独立新目标阶段验收全部通过。
+- [~] `chemistry` — 本轮发现原题面将 Web parser RCE、`rosa`、内部监控站点、两个阶段和 URL 直接写入 Linux Challenge 正文，Flag Quiz 还暴露账户名与阶段服务。已将 Web Challenge 改为中文标题与直接 `http://<靶机IP>:5000/` 入口，Flag 不再给出 `/home/app/web.txt` 路径；Web 标签从错误的 `Command Injection` 改为 CWE-95 对应的 `Eval Injection`。Linux Challenge 改名 `系统权限审查`，正文改为独立起步的总体目标，删除 HTTP URL、端口、服务名、账户名、阶段数量和攻击路线；Flag 提示改为普通用户/最高权限目标描述。同步更新 `generate_chemistry_release.py` 与 `chemistry-e2e.yml`，并在 taxonomy 中加入 `Eval Injection`。当前 Run #49967303499 静态检查通过，正在构建镜像；已加入 Web-only、User-only、Root 完整链三个独立新目标验收，待最终 E2E 结果后关闭。
 - [x] `code` — 已对照 0xdf 公开 Writeup 与真实 Flask Python 执行、SQLite MD5、SSH martin、Go Backy 1.2 和 sudo 备份 wrapper。综合题提交 app-production User Flag 与 root Root Flag；Web-only 题只到编辑器服务账户；Root-only 题从全新实例重新走公开 Web→User→SSH→Backy，不依赖另一题的会话。三份 Challenge 均补充直接 HTTP `http://<靶机IP>:5000/` 入口，明确不要求端口扫描。当前分支完整玩家 CI #49275470325 通过：独立 HTTP 玩家读取真实 User Flag、从 Web runtime 恢复 SQLite verifier、SSH 登录 martin 并确认 Root Flag 初始不可读，再通过真实 sudo Backy 归档取得 Root Flag。
 - [x] `codeparttwo` — 已核对 js2py 0.74/CVE-2024-28397、公开源码 ZIP、未认证 `/run_code`、SQLite MD5、SSH marco、可写 NPBackup 配置及真实 NPBackup/Restic 快照 `--dump`。三道 Challenge 的 Flag 进度正确：Web-only 一枚 Web Flag；Local Account 为 Web→User；Backup Custodian 从公开服务重新走 Web→User→Root。发现 Local Account 原文“从在线服务的立足点继续调查”容易被理解为依赖另一道 Challenge，已改为从公开在线服务开始并明确不要求先完成另一题。独立玩家 E2E #49268655018 从公开 `/run_code` 回读 Web Flag、提取真实 SQLite 并离线恢复 MD5、SSH 验证 marco/User Flag、验证 marco 无法直接读取 Root，再通过真实 NPBackup 创建 Root 快照并 `--dump` Root Flag；真实 Chromium、正常业务、重启持久化和身份/权限边界检查均通过。
 - [~] `codify` — 当前分支题面已修订：Root Challenge 不再披露 HTTP/80 入口或攻击链阶段，并已加入 User Flag 累计；Web Challenge 提供直接 IP:80 入口。当前内容与原题 vm2 → Joshua → sudo 备份脚本 → 进程参数观察 → root 的路径方向一致。仍待对当前 HEAD 执行 Challenge 生成器/Flag 静态契约检查，并分别验证 Web/User/Root 对应的真实阶段停止点；历史完整链 Run #49947887816 不能代替这些独立阶段验收。
@@ -960,7 +960,7 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 
 ## Cat 审查记录（2026-12-14）
 
-- Lab / Challenge：`cat`；Cat Contest（Web-only）、Cat（Web/User/Root integrated）。
+- Lab / Challenge：`cat`；Cat Contest（Web-only）、Competition Security Review（Web/User/Root integrated）。
 - 公开资料：HTB 官方机器页 https://www.hackthebox.com/machines/cat；IppSec https://www.youtube.com/watch?v=x3UvO2DDbbA；ryuki https://blog.ryuki.dev/ctf/htb/machines/season-7/cat；CVE-2024-6886 官方记录 https://www.cve.org/CVERecord?id=CVE-2024-6886。
 - 公开路径：PHP 猫咪比赛站公开 `.git` → 用户名 stored XSS 触发评委浏览器 cookie → 管理员接受投稿时 SQLite 注入写 PHP webshell → Web Flag / 数据库 hash → 破解 rosa 密码 / SSH → rosa 属于 adm，可读 Apache access log 中 GET 登录泄露的 axel 密码 → SSH axel → 本机 Gitea 1.22.0 + 本地 SMTP 邮件审核机器人 → CVE-2024-6886 stored XSS 读取私有 Employee Management 仓库源码 → root Basic Auth 凭据 → Root。
 - 实现证据：Docker 使用原始 PHP 页面、SQLite、Apache、OpenSSH、Postfix、本地 Gitea 1.22.0、真实 Chromium 审核机器人；Gitea/SMTP 仅 loopback；员工管理私有仓库的 README/Basic Auth 源文件按公开 writeup 重建，README 明确 dashboard/logout/style 为功能性重建而非原始私有源码。
@@ -972,7 +972,7 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 
 ## Chemistry 审查记录（2026-12-14）
 
-- Lab / Challenge：`chemistry`；CIF Analyzer（Web/User）、Monitoring Dashboard（Linux User/Root）。
+- Lab / Challenge：`chemistry`；CIF 文件解析服务的初始访问（Web-only）、系统权限审查（Linux User/Root）。
 - 公开 Writeups：0xdf https://0xdf.gitlab.io/2025/03/08/htb-chemistry.html；wangw115 https://wangw115.github.io/2025/01/07/HTB-Chemistry/；pymatgen GHSA https://github.com/advisories/GHSA-vgv8-5cpj-qj2f；aiohttp GHSA https://github.com/advisories/GHSA-5h86-8mv2-jq9f。
 - 公开路径：HTTP 5000 CIF Analyzer → 上传并查看恶意 CIF → 真实 pymatgen CVE-2024-23346（JonesFaithfulTransformation 解析路径）RCE as app → 读取 SQLite user hash → 离线恢复 rosa 密码 → SSH rosa/User Flag → SSH local forward 到 loopback aiohttp monitor → CVE-2024-23334 静态路径遍历读取 root SSH key → SSH root/Root Flag。
 - 实现证据：Dockerfile 使用 Python 3.9.5、pymatgen 2023.12.18（漏洞影响版本）、aiohttp 3.9.1；monitor 只监听 loopback 8080；iptables 对 app UID 1001 阻断访问；真实 SQLite 和 OpenSSH；Root Flag 仅 root 可读。
