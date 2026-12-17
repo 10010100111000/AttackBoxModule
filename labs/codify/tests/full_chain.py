@@ -188,7 +188,6 @@ def main() -> None:
         )
         root_stdin.write(recovered_root + "\\n")
         root_stdin.flush()
-        root_channel.shutdown_write()
         root_deadline = time.time() + 20
         while not root_channel.exit_status_ready() and time.time() < root_deadline:
             if root_channel.recv_ready():
