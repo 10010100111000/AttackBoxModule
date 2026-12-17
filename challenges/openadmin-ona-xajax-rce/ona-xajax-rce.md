@@ -1,23 +1,19 @@
 ---
-category: Linux Basics
+category: Web Security
 tags:
-  - OpenNetAdmin
-  - xajax
   - Command Injection
   - Credential Reuse
   - SSH
 summary: 网络资产平台提供设备诊断功能。检查诊断参数如何进入系统命令，以及应用凭据是否与主机账户复用。
-level: medium
+level: easy
 lab: openadmin
 ---
 
 # Network Diagnostics
 
-OpenNetAdmin 为运维人员提供网络资产管理与设备诊断功能。请从公开站点开始，检查实际运行的组件及其诊断功能，进一步确认应用账户与 Linux 用户之间的权限边界。
+OpenNetAdmin 为运维人员提供网络资产管理与设备诊断功能。请检查网络资产管理平台的设备诊断功能，确认请求参数如何影响服务端执行，并调查应用凭据是否会被其他服务复用。最终取得普通 Linux 用户的访问权限。
 
-**访问入口：** http://<靶机IP>/ona/
-
-从全新的公开入口开始，不依赖其他 Challenge 的会话或已取得的权限。完成 Web 初始访问和凭据调查后，通过靶机 IP 的 TCP/22 登录普通系统用户，提交 User Flag。
+**访问入口：** `http://<靶机 IP>/ona/`
 
 ~~~quiz
 title: 获取主机普通用户的 Flag
