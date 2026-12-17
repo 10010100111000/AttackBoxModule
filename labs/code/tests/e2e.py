@@ -20,7 +20,10 @@ import requests
 BASE = os.environ.get("CODE_E2E_URL", "http://127.0.0.1:15001").rstrip("/")
 SSH_PORT = int(os.environ.get("CODE_E2E_SSH_PORT", "12223"))
 EXPECTED_USER = os.environ["CODE_E2E_USER_FLAG"]
-EXPECTED_ROOT = os.environ["CODE_E2E_ROOT_FLAG"]
+EXPECTED_ROOT = os.environ.get("CODE_E2E_ROOT_FLAG", "")
+CHALLENGE_STAGE = os.environ.get("CODE_CHALLENGE_STAGE", "root").lower()
+if CHALLENGE_STAGE not in {"web", "root"}:
+    raise SystemExit("CODE_CHALLENGE_STAGE must be web or root")
 WEB_TIMEOUT = 12
 
 
@@ -61,6 +64,9 @@ def main():
     obtained_user = run_editor(user_source)
     assert obtained_user == EXPECTED_USER, "User Flag was not recovered from the editor"
     print("PASS: independent HTTP player obtained the actual User Flag")
+    if CHALLENGE_STAGE == "web":
+        print("PASS: Web Challenge stops after its own Flag on a fresh target")
+        return
 
     # Extract a real account verifier from the running application's database.
     cred_source = "for u in User.query.all(): print(u.username+':'+u.password)\n"
