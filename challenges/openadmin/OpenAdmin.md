@@ -1,23 +1,19 @@
 ---
 category: Linux Privilege Escalation
 tags:
-  - OpenNetAdmin
+  - Password Cracking
   - Command Injection
   - Credential Reuse
   - SSH
   - Sudo
 summary: 网络资产管理平台与内部运维应用共享一台主机。检查 Web 服务、系统账户和管理员权限之间的安全边界。
-level: medium
+level: easy
 lab: openadmin
 ---
 
 # OpenAdmin
 
-运维团队使用 OpenNetAdmin 管理网络资产，主机上还运行着内部管理应用。请从公开服务开始，调查应用功能、账户凭据和本地权限配置，完成普通用户与系统管理员两个目标。
-
-**访问入口：** http://<靶机IP>/ona/
-
-本题包含 User 和 Root 两个阶段。每个阶段都从全新的公开入口独立起步，不依赖其他 Challenge 的完成记录。Root 目标是靶机容器内 root。
+运维团队使用网络资产管理平台维护主机信息，服务器上还运行着一套内部管理应用。检查应用功能、账户凭据和本地权限配置之间的信任边界，最终取得目标系统的 root 权限。
 
 ~~~quiz
 title: 获取主机普通用户的 Flag
@@ -31,12 +27,12 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 获取系统管理员的 Flag
+title: 获取 root Flag
 kind: flag
 prompt: |
   从公开入口重新完成必要的前置路径，取得系统管理员权限并提交 Root Flag。
 answer: "TTP{5yrchfoclauxso4m}"
 match: trim
 hint: |
-  取得普通用户后，检查本机回环地址上的内部 Web 服务与 SSH 身份切换。进入 Joanna 后，再检查 sudo 授权的程序是否具有交互式命令执行功能。
+  取得普通用户访问后，继续调查本机仅在内部开放的管理服务及账户切换条件；对高权限账户可执行的管理程序，检查其交互行为和文件访问边界。
 ~~~
