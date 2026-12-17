@@ -21,7 +21,7 @@ prompt: |
 answer: "TTP{xn2ydwrsgbycvbcf}"
 match: trim
 hint: |
-  检查正常购物车结算时，浏览器提交的数据如何影响服务端查询结果。
+  检查结算请求中的 `custom_cart` Cookie，以及商品编码如何参与服务端查询。
 ~~~
 
 ~~~quiz
@@ -30,7 +30,7 @@ kind: flag
 prompt: |
   通过定期 IPython 任务取得 dan_smith 用户的执行上下文，并提交其主目录中保存的完整 User Flag。
 hint: |
-  先检查结算过程中客户端数据是否被服务端正确校验。取得主机账户访问后，再观察定期任务的执行用户、工作目录和程序启动行为。
+  检查定期任务启动 IPython 时使用的账户，以及该进程会读取哪些启动配置。
 answer: "TTP{5aktycwuwfiycvdf}"
 match: trim
 ~~~
