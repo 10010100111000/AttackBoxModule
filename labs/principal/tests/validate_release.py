@@ -36,7 +36,7 @@ for stage, challenge_path in challenge_paths.items():
         "user": [manifest["flags"]["web"], manifest["flags"]["user"]],
         "root": [manifest["flags"]["web"], manifest["flags"]["user"], manifest["flags"]["root"]],
     }[stage]
-    quiz_blocks = re.findall(r"(?ms)^~~~quiz[ \\t]*\\n(.*?)^~~~[ \\t]*$", challenge)
+    quiz_blocks = re.findall(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$", challenge)
     if len(quiz_blocks) != len(expected_answers):
         raise SystemExit(f"{stage}: cumulative Quiz count differs from its stage")
     for index, quiz in enumerate(quiz_blocks, 1):
