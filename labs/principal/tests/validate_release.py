@@ -23,20 +23,23 @@ for stage, challenge_path in challenge_paths.items():
     expected = manifest["flags"][stage]
     seed = (ROOT / "flags" / f"{stage}.txt").read_text(encoding="utf-8").strip()
     challenge = challenge_path.read_text(encoding="utf-8")
-    if "http://<靶机IP>:8080/" not in challenge:
-        raise SystemExit(f"{stage}: public HTTP entry is missing")
+    if stage == "web":
+        if "http://<靶机IP>:8080/" not in challenge:
+            raise SystemExit("web: direct public HTTP entry is missing")
+    elif re.search(r"https?://|靶機IP|8080|TCP 22|SSH/TCP", challenge):
+        raise SystemExit(f"{stage}: non-Web Challenge discloses an entry address or port")
     if not re.search(r"(?m)^hint:\s*\|", challenge):
         raise SystemExit(f"{stage}: Flag Hint is missing")
-    if stage in {"user", "root"} and "全新靶机" not in challenge:
-        raise SystemExit(f"{stage}: Challenge must explicitly start from a clean target")
-    if stage == "user" and "不依赖 Web Challenge" not in challenge:
-        raise SystemExit("user: Challenge must not depend on the Web Challenge completion")
-    if stage == "root" and ("不依赖 Web 或 User Challenge" not in challenge or "不要求预先拥有主机 Shell" not in challenge):
-        raise SystemExit("root: Challenge must start from public HTTP without a pre-existing shell")
-    answer_match = re.search(r'(?m)^answer:\s*["\']?([^"\'\s]+)', challenge)
-    if not answer_match:
-        raise SystemExit(f"{stage}: Challenge answer is missing")
-    answer = answer_match.group(1)
+    if re.search(r"全新靶机|不依赖.*Challenge|本题从全新靶机|已有会话|预先拥有主机 Shell", challenge):
+        raise SystemExit(f"{stage}: internal independence/acceptance wording leaked into player copy")
+    answers = re.findall(r'(?m)^answer:\s*["\']?([^"\'\s]+)', challenge)
+    expected_answers = {
+        "web": [manifest["flags"]["web"]],
+        "user": [manifest["flags"]["web"], manifest["flags"]["user"]],
+        "root": [manifest["flags"]["web"], manifest["flags"]["user"], manifest["flags"]["root"]],
+    }[stage]
+    if answers != expected_answers:
+        raise SystemExit(f"{stage}: Challenge must contain cumulative Flag answers in stage order")
     if not (seed == expected == answer):
         raise SystemExit(f"{stage}: release manifest, image seed and Challenge answer differ")
     pattern = r"TTP\{[a-z0-9_]+\}" if stage == "web" else r"TTP\{[a-z2-7]{16}\}"
