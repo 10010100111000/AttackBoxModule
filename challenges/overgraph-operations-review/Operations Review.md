@@ -15,7 +15,7 @@ lab: overgraph
 
 OverGraph 的运维团队在管理控制台中保存了私有 Operations Review 记录。调查员工工作流、消息处理与管理员访问边界，确认能否取得该记录。
 
-**初始访问入口：** `http://graph.trytopwn.test/`。该站点按 Host 选择应用，请先将 `graph.trytopwn.test` 映射到靶机 IP。
+**初始访问入口：** `http://graph.ttp/`。该站点按 Host 选择应用，请先将 `graph.ttp` 映射到靶机 IP。
 
 ~~~quiz
 title: Onboarding Reference
