@@ -186,7 +186,7 @@ def main() -> None:
             b"Password:" in root_buffer,
             "su did not request the recovered root credential: " + root_buffer.decode("utf-8", "replace")[-500:],
         )
-        root_stdin.write(recovered_root + "\\n")
+        root_stdin.write(recovered_root + "\n")
         root_stdin.flush()
         root_deadline = time.time() + 20
         while not root_channel.exit_status_ready() and time.time() < root_deadline:
