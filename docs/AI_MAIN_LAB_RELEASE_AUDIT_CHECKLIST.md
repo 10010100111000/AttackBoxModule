@@ -275,9 +275,9 @@
 ### codeparttwo-web
 - [x] `challenges/codeparttwo-web/Online Runtime.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### codify-root
-- [~] `challenges/codify-root/备份任务.md` — 已确认正文泄露 Web→Contact→SSH→sudo 阶段；此前 Root Quiz 仅提交 Root Flag，违反渐进式 Flag 累计要求。已重写正文并加入 User Flag、Bash Pattern Matching 与进程参数问题；待生成器静态检查及最终玩家 E2E 复验。
+- [~] `challenges/codify-root/备份任务.md` — 已重写正文以移除阶段泄露和 HTTP 入口，Quiz 增加 User Flag 累计及 Bash Pattern Matching / 进程参数检查；待生成器静态检查与独立全新目标 E2E。
 ### codify-web
-- [~] `challenges/codify-web/在线代码实验.md` — 已补充直接 HTTP Web 入口并移除独立端口说明，调整 Summary/正文/Hint，Flag 目标明确为 Joshua 的 `user.txt`；待生成器静态检查及最终玩家路径复验。
+- [~] `challenges/codify-web/在线代码实验.md` — 已补充直接 HTTP Web 入口并移除独立端口说明，调整 Summary/正文/Hint，Flag 目标明确为 Joshua 的 `user.txt`；待生成器静态检查及独立 Web/User 目标 E2E。
 ### conversor
 - [x] `challenges/conversor/Conversor Web.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### conversor-access
@@ -1006,7 +1006,7 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - 修复：新增 `labs/codify/tests/full_chain.py`，连续执行真实 vm2 PoC、SQLite hash 提取、Hashcat、使用 Hashcat 实际输出 SSH 登录、User Flag、sudo backup、从 /proc cmdline 观察 mysql/mysqldump 的 -p 参数、再用恢复出的密码 su root 并取得 Root Flag；workflow 改为执行此完整链。
 - E2E 修复过程：先后处理 sudo TTY 输入刷新、Paramiko bytes/str 输出混合、MySQL 客户端短暂 argv 窗口、pspy 启动事件排空、进程 fork/exec cmdline 尚未填充，以及 `su` PTY 密码输入换行问题。CI 使用固定 pspy 1.2.1，在隔离构建副本中让 `-i` 真实控制扫描间隔，并在 PID cmdline 为空时延后记录该 PID；监控以 Joshua 普通用户运行。
 - 最终验收：Run #49947887816（HEAD `8892dd027042a818e18845d2520f6e8f04ab77b5`）完整玩家链通过，日志明确记录 pspy 捕获真实 MySQL 客户端参数、恢复的凭据成功 `su` root 并取得 Root Flag；随后同一容器重启，六个页面、站内链接、Express 路由、编辑器限制、SSH、sudo 和两枚 Flag Smoke 全通过。
-- 历史判定已于 2026-12-17 撤销：此前把连续 E2E PASS 等同于 Challenge 文案合格，未按当前审查提示词完成逐字段复核。当前复审发现 Web 入口披露不完整、Root 正文泄露攻击阶段、Root Quiz 未累计 User Flag；本轮修订后仍须通过最终提交的 Manifest/Quiz 静态校验和玩家 E2E，未完成前保持 Codify 阻断。
+- 历史判定已于 2026-12-17 撤销：此前把连续 E2E PASS 等同于 Challenge 文案合格，未按当前审查提示词完成逐字段复核。当前复审发现 Web 入口披露不完整、Root 正文泄露攻击阶段、Root Quiz 未累计 User Flag，且旧 workflow 只在一个目标上执行完整链，未分别验证 Web/User 与累计 Root Challenge。现已调整为两个全新目标分别运行 `user_stage.py` 与 `full_chain.py`；待最终提交的 Manifest/Quiz 静态校验、独立玩家链及重启 Smoke 全部通过后再关闭。
 
 
 ## Caption 审查记录（2026-12-14）
