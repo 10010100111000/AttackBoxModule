@@ -17,24 +17,24 @@ lab: base
 客户发来的资料只有一台目标主机的地址，其他什么也没说。看来这次验收得从头开始。
 
 ~~~quiz
-title: 登录凭据比较函数
-kind: question
-prompt: |
-  登录处理程序使用哪个 PHP 函数比较用户名和密码？
-answer: "strcmp"
-hint: |
-  查看登录页面相关文件，留意程序如何比较用户提交的凭据。
-match: trim
-~~~
-
-~~~quiz
 title: 编辑器遗留文件
 kind: question
 prompt: |
   登录目录中暴露的 Vim 交换文件使用什么扩展名？
 answer: ".swp"
 hint: |
-  留意登录目录中除正常页面文件以外的编辑器遗留文件。
+  查看登录目录中的文件列表，留意是否存在与正常 PHP 页面相关的编辑器临时文件。
+match: trim
+~~~
+
+~~~quiz
+title: 登录凭据比较函数
+kind: question
+prompt: |
+  登录处理程序使用哪个 PHP 函数比较用户名和密码？
+answer: "strcmp"
+hint: |
+  读取发现的编辑器临时文件，检查登录处理程序如何比较用户提交的用户名和密码。
 match: trim
 ~~~
 
