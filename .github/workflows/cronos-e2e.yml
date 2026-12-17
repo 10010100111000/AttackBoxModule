@@ -52,7 +52,17 @@ jobs:
           }
           for path,names in mapping.items():
               content=pathlib.Path(path).read_text()
-              assert re.search(r'(?m)^lab: cronos
+              assert "lab: cronos" in content, path
+              actual=[]
+              for chunk in content.split("~~~quiz")[1:]:
+                  block=chunk.split("~~~",1)[0]
+                  kind_line=next((line for line in block.splitlines() if line.startswith("kind: ")),None)
+                  answer_line=next((line for line in block.splitlines() if line.startswith("answer: ")),None)
+                  assert kind_line and answer_line and "hint: |" in block,path
+                  if kind_line.split(":",1)[1].strip()=="flag":
+                      actual.append(answer_line.split(":",1)[1].strip().strip('"'))
+              assert actual==[f[x] for x in names],(path,actual,names)
+          print("PASS: four immutable Flag seeds and five cumulative Challenge sequences")
           PY
           python3 -m py_compile scripts/generate_cronos_release.py labs/cronos/tests/attacker.py
       - name: Build real Linux target and non-root client
