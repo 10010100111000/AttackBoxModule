@@ -15,7 +15,7 @@ lab: alert
 **访问入口：** `http://<靶机IP>:8080/`
 
 ~~~quiz
-title: Share Link
+title: 分享链接参数
 kind: question
 prompt: |
   生成 Markdown 分享链接时，应用使用哪个 HTTP 查询参数标识已上传的文档？
@@ -26,7 +26,7 @@ hint: |
 ~~~
 
 ~~~quiz
-title: Local Reader Boundary
+title: 消息读取访问边界
 kind: question
 prompt: |
   从外部直接请求消息读取页面时，服务器返回的 HTTP 状态码是多少？
@@ -37,7 +37,7 @@ hint: |
 ~~~
 
 ~~~quiz
-title: Blind Review
+title: 取得受保护的 Web Flag
 kind: flag
 prompt: |
   利用文档分享与站点团队审阅流程，取得受保护的 Web Flag 并提交完整值。
