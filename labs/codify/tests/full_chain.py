@@ -137,7 +137,7 @@ def main() -> None:
         except Exception:
             pass
 
-        arguments = "\n".join(map(str, observed))
+        arguments = "\n".join(line.decode("utf-8", "replace") if hasattr(line, "decode") else line for line in observed)
         passwords = re.findall(r"(?:^|\s)-p([^\s]+)", arguments)
         passwords = [value for value in passwords if value and value != "''"]
         require(passwords, "could not observe mysql/mysqldump password argument through process inspection")
