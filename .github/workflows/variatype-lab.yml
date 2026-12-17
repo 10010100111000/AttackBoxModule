@@ -4,10 +4,7 @@ on:
   push:
     branches: [lab/htb-variatype, audit/main-labs-challenge-quality-20261214]
     paths:
-      - ".github/workflows/variatype-lab.yml"
       - "labs/variatype/**"
-      - "challenges/variatype/**"
-      - "challenges/variatype-web/**"
   pull_request:
     branches: [main]
     paths:
