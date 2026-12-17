@@ -11,9 +11,18 @@ level: medium
 lab: imagery
 ---
 
-Image Gallery 的图片处理与备份任务由同一台 Linux 主机承载。请从公开服务开始，检查应用账户、历史备份与本地管理工具之间的信任边界，完成主机安全评估。
+Image Gallery 的图片处理与备份任务由同一台 Linux 主机承载。沿着图片审核、文件处理与本地维护流程，检查应用账户、历史备份和系统管理工具之间的信任边界，最终取得目标系统的 root 权限。
 
-提交普通用户与 root 两个阶段的完整 Flag。两个阶段共用同一台靶机。
+~~~quiz
+title: 管理员审阅记录
+kind: flag
+prompt: |
+  提交通过管理员报告审阅流程取得的完整 Web Flag。
+answer: "TTP{c5e4z3nfgwi6oa2y}"
+match: trim
+hint: |
+  从用户提交的问题报告开始，留意审核浏览器打开报告时的会话身份，以及报告正文在审阅页面中的处理方式。
+~~~
 
 ~~~quiz
 title: 取得本地普通用户的 Flag
