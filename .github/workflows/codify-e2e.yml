@@ -40,6 +40,11 @@ jobs:
         with:
           python-version: "3.12"
 
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22.0"
+          cache: false
+
       - name: Install independent attacker-side tools
         run: |
           set -euo pipefail
@@ -49,6 +54,13 @@ jobs:
           python -m pip install --disable-pip-version-check requests paramiko
           hashcat --version
           hashcat -I
+
+      - name: Build pinned unprivileged process monitor
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/bin"
+          GOBIN="$GITHUB_WORKSPACE/bin" go install github.com/dominicbreuker/pspy@v1.2.1
+          "$GITHUB_WORKSPACE/bin/pspy" -h
 
       - name: Verify versioned Flags and test scripts
         run: |
@@ -83,6 +95,7 @@ jobs:
         env:
           CODIFY_BASE_URL: http://127.0.0.1:18080
           CODIFY_SSH_PORT: "10022"
+          PSPY_PATH: ${{ github.workspace }}/bin/pspy
         run: python3 labs/codify/tests/full_chain.py
 
       - name: Restart the same target and verify persistence
