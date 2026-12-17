@@ -101,6 +101,28 @@ Chromium headless shell + pyppeteer 2.0.0（管理员审阅 Bot）、Alpine 3.23
 把审阅标记为已完成；失败时最多自动重试 3 次。全过程不需要任何人
 手动点击，攻击端也不代替管理员操作。
 
+## 前端来源与页面清单
+
+前端基于开源 Bootstrap 模板体系重做（借鉴结构与组件，未整站复制任何
+带品牌内容；业务文案与数据均为本站自编）：
+
+| 组件/层 | 上游项目或 URL | 版本 | 许可证 | 实际复用内容 |
+|---|---|---|---|---|
+| CSS 框架/主题 | Bootswatch Flatly — https://bootswatch.com/flatly/ （源码 https://github.com/thomaspark/bootswatch） | 5.3.3 | MIT | 预编译主题 CSS，vendored 为 `app/static/assets/bootstrap.min.css`；移除了 Google Fonts `@import` 以便离线部署，改用系统字体栈 |
+| JS 组件 | Bootstrap — https://getbootstrap.com/ （源码 https://github.com/twbs/bootstrap） | 5.3.3 | MIT | `bootstrap.bundle.min.js`（导航折叠、账号下拉菜单），vendored 于 `app/static/assets/` |
+| 页面结构参考 | Bootstrap 官方 Examples（Dashboard / Sign-in / Album）https://getbootstrap.com/docs/5.3/examples/ ；Start Bootstrap 免费模板（SB Admin 等）https://startbootstrap.com/ | — | MIT | 借鉴后台侧栏+概览卡片+表格、居中登录卡片、卡片网格等布局结构，markup 按本站业务重写 |
+
+许可证文本随资源保存在 `app/static/assets/LICENSE-bootstrap.txt` 与
+`LICENSE-bootswatch.txt`；min 文件保留上游版权头。部署不依赖任何 CDN，
+全部静态资源随镜像本地提供。站点级覆盖样式在 `assets/style.css`（少量）。
+
+页面清单（统一 Bootstrap 导航含登录态下拉、页脚）：首页（hero 搜索+
+分类卡片+热门文章）、帮助文章（分类/关键词筛选）、文章详情（相关文章
+侧栏）、搜索、我的工单、工单详情（信息侧栏）、内容审阅、分享卡片、
+嵌入卡片、登录、注册、管理员后台（侧栏+概览卡片+表格）、账号中心
+（当前用户、工单/审阅统计与最近记录）、关于栖云、服务状态（实时读取
+`/healthz`）。所有页面数据来自现有 API，表单真实提交。
+
 ## 普通路径验收表（G2）
 
 | 来源页面/控件 | 路由或 API | 预期正常行为 | 验证方式 |
@@ -113,6 +135,9 @@ Chromium headless shell + pyppeteer 2.0.0（管理员审阅 Bot）、Alpine 3.23
 | 内容审阅 | `/api/review-requests` | 提交本站链接，Bot 审阅后状态变已审阅 | browser_proof |
 | 分享卡片 | `/share-card`、`/embed/card.html` | 选文章后卡片预览更新 | dom_paths（真实浏览器） |
 | 管理后台 | `/admin`、`/api/admin/*` | 管理员见统计/备忘/工单；客户 403、匿名 401 | business_check |
+| 账号中心 | `/account`、`/api/me`、`/api/tickets`、`/api/review-requests` | 登录用户见自己的资料、统计与最近记录；匿名跳转登录 | 本地 curl 爬取 + 登录态走查 |
+| 关于/服务状态 | `/about`、`/status`、`/healthz` | 关于页显示真实知识库规模；状态页实时反映健康检查 | 本地 curl 爬取 |
+| 全站导航/页脚链接 | 各页面内链 | 点击均进入有效页面，无 404/500 | 本地 curl 爬取全部内链 |
 
 ## 验证与边界
 

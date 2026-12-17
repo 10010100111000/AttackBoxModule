@@ -1,44 +1,142 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8">
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>文章详情 · 栖云帮助中心</title>
-<link rel="stylesheet" href="/assets/style.css"></head><body>
-<header class="top"><div class="wrap">
-<a class="logo" href="/">栖云帮助中心<small>Qiyun Help Center</small></a>
-<nav class="main">
-<a href="/">首页</a><a href="/articles">帮助文章</a><a href="/search">搜索</a>
-<a href="/tickets">我的工单</a><a href="/review">内容审阅</a><a href="/share-card">分享卡片</a>
-</nav><div id="userbox"></div></div></header>
-<main><div class="wrap">
+<link rel="stylesheet" href="/assets/bootstrap.min.css">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body class="d-flex flex-column min-vh-100 bg-body-tertiary">
+<header>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="/">栖云帮助中心
+        <span class="d-block fs-6 fw-normal opacity-75">Qiyun Help Center</span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+              data-bs-target="#main-nav" aria-controls="main-nav" aria-expanded="false"
+              aria-label="展开导航"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="main-nav">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link" href="/">首页</a></li>
+          <li class="nav-item"><a class="nav-link active" href="/articles">帮助文章</a></li>
+          <li class="nav-item"><a class="nav-link" href="/search">搜索</a></li>
+          <li class="nav-item"><a class="nav-link" href="/tickets">我的工单</a></li>
+          <li class="nav-item"><a class="nav-link" href="/review">内容审阅</a></li>
+          <li class="nav-item"><a class="nav-link" href="/share-card">分享卡片</a></li>
+        </ul>
+        <div id="userbox" class="d-flex align-items-center gap-2"></div>
+      </div>
+    </div>
+  </nav>
+</header>
+<main class="flex-grow-1">
 
-<p><a href="/articles">← 返回文章列表</a></p>
-<div id="article"><p class="meta">正在加载…</p></div>
+  <div class="container py-4">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="/">首页</a></li>
+      <li class="breadcrumb-item"><a href="/articles">帮助文章</a></li>
+      <li class="breadcrumb-item active" aria-current="page">文章详情</li></ol></nav>
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <article class="card shadow-sm"><div class="card-body p-4" id="article">
+          <p class="text-body-secondary mb-0">正在加载…</p>
+        </div></article>
+      </div>
+      <aside class="col-lg-4">
+        <div class="card shadow-sm mb-3"><div class="card-body">
+          <h2 class="h6">相关文章</h2>
+          <div class="list-group list-group-flush" id="related">
+            <p class="small text-body-secondary mb-0">正在加载…</p></div>
+        </div></div>
+        <div class="card shadow-sm"><div class="card-body">
+          <h2 class="h6">没找到答案？</h2>
+          <p class="small text-body-secondary">提交工单说明您遇到的情况，支持团队会跟进处理。</p>
+          <a class="btn btn-primary btn-sm" href="/tickets">提交工单</a>
+          <a class="btn btn-outline-secondary btn-sm" href="/search">继续搜索</a>
+        </div></div>
+      </aside>
+    </div>
+  </div>
 
-</div></main>
-<footer><div class="wrap">栖云帮助中心 · 工作时间 9:00–18:00 · 紧急故障请通过工单联系值班工程师</div></footer>
+</main>
+<footer class="bg-dark text-light mt-5">
+  <div class="container py-4">
+    <div class="row g-3">
+      <div class="col-md-5">
+        <div class="fw-bold mb-1">栖云帮助中心</div>
+        <p class="small text-white-50 mb-0">工作时间 9:00–18:00（工作日）。紧急故障请通过工单联系值班工程师，支持团队会按优先级处理。</p>
+      </div>
+      <div class="col-6 col-md-2">
+        <div class="fw-bold mb-2">帮助</div>
+        <ul class="list-unstyled small mb-0">
+          <li><a class="text-white-50" href="/articles">帮助文章</a></li>
+          <li><a class="text-white-50" href="/search">搜索</a></li>
+          <li><a class="text-white-50" href="/share-card">分享卡片</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-2">
+        <div class="fw-bold mb-2">支持</div>
+        <ul class="list-unstyled small mb-0">
+          <li><a class="text-white-50" href="/tickets">我的工单</a></li>
+          <li><a class="text-white-50" href="/review">内容审阅</a></li>
+          <li><a class="text-white-50" href="/account">账号中心</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="fw-bold mb-2">关于</div>
+        <ul class="list-unstyled small mb-0">
+          <li><a class="text-white-50" href="/about">关于栖云</a></li>
+          <li><a class="text-white-50" href="/status">服务状态</a></li>
+        </ul>
+      </div>
+    </div>
+    <hr class="border-secondary">
+    <p class="small text-white-50 mb-0">栖云帮助中心 · 知识库 / 工单支持 / 内容审阅</p>
+  </div>
+</footer>
+<script src="/assets/bootstrap.bundle.min.js"></script>
 <script src="/assets/app.js"></script>
 <script>
+
 (async () => {
   await initChrome();
   const slug = new URLSearchParams(location.search).get('slug') || '';
   const box = document.getElementById('article');
+  const related = document.getElementById('related');
   try {
     const data = await api('/api/article?slug=' + encodeURIComponent(slug));
     const a = data.article;
     document.title = a.title + ' · 栖云帮助中心';
     box.textContent = '';
-    box.append(el('span', a.category_name, 'tag'), el('h1', a.title),
-               el('p', a.author_name + ' · 更新于 ' + fmtTime(a.updated_at) + ' · 阅读 ' + a.views, 'meta'));
+    box.append(el('span', a.category_name, 'badge text-bg-primary mb-2'),
+               el('h1', a.title, 'h3'),
+               el('p', a.author_name + ' · 更新于 ' + fmtTime(a.updated_at) + ' · 阅读 ' + a.views,
+                  'small text-body-secondary border-bottom pb-3'));
     const body = el('div', null, 'article-body');
     for (const para of a.body.split('\n\n')) body.append(el('p', para));
     box.append(body);
-    const share = el('p');
+    const share = el('p', null, 'border-top pt-3 mb-0');
     const link = el('a', '把这篇文章做成分享卡片 →'); link.href = '/share-card?slug=' + a.slug;
     share.append(link); box.append(share);
+    const rel = await api('/api/articles?category=' + encodeURIComponent(a.category_slug || ''));
+    related.textContent = '';
+    const others = rel.articles.filter((x) => x.slug !== a.slug).slice(0, 5);
+    if (!others.length) related.append(el('p', '暂无同分类的其他文章。', 'small text-body-secondary mb-0'));
+    for (const x of others) {
+      const item = el('a', x.title, 'list-group-item list-group-item-action px-0');
+      item.href = '/article?slug=' + x.slug;
+      related.append(item);
+    }
   } catch (err) {
     box.textContent = '';
-    box.append(el('h1', '文章不存在'), el('p', err.message, 'meta'));
+    box.append(el('h1', '文章不存在', 'h3'), el('p', err.message, 'text-body-secondary'));
+    related.textContent = '';
+    const back = el('a', '返回文章列表', 'list-group-item list-group-item-action px-0');
+    back.href = '/articles'; related.append(back);
   }
 })();
+
 </script>
-</body></html>
+</body>
+</html>

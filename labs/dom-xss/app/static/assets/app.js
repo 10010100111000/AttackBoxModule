@@ -35,22 +35,44 @@ async function initChrome() {
   if (!box) return;
   box.textContent = "";
   if (ME) {
-    box.append(el("span", ME.display_name + "（" + ME.username + "） "));
-    if (ME.role === "admin") {
-      const a = el("a", "管理后台"); a.href = "/admin"; box.append(a, el("span", " · "));
-    }
-    const out = el("a", "退出"); out.href = "#";
+    const wrap = el("div", null, "dropdown");
+    const toggle = el("button", ME.display_name + "（" + ME.username + "）",
+                      "btn btn-outline-light btn-sm dropdown-toggle");
+    toggle.type = "button";
+    toggle.setAttribute("data-bs-toggle", "dropdown");
+    toggle.setAttribute("aria-expanded", "false");
+    const menu = el("ul", null, "dropdown-menu dropdown-menu-end");
+    const addItem = (label, href) => {
+      const li = el("li");
+      const a = el("a", label, "dropdown-item"); a.href = href;
+      li.append(a); menu.append(li); return a;
+    };
+    addItem("账号中心", "/account");
+    addItem("我的工单", "/tickets");
+    addItem("内容审阅", "/review");
+    if (ME.role === "admin") addItem("管理后台", "/admin");
+    menu.append(el("li", null, "dropdown-divider"));
+    const out = addItem("退出", "#");
     out.addEventListener("click", async (e) => {
       e.preventDefault();
       await api("/api/logout", {method: "POST", body: "{}"}).catch(() => {});
       location.href = "/";
     });
-    box.append(out);
+    wrap.append(toggle, menu);
+    box.append(wrap);
   } else {
-    const login = el("a", "登录"); login.href = "/login";
-    const reg = el("a", "注册"); reg.href = "/register";
-    box.append(login, el("span", " · "), reg);
+    const login = el("a", "登录", "btn btn-outline-light btn-sm"); login.href = "/login";
+    const reg = el("a", "注册", "btn btn-light btn-sm"); reg.href = "/register";
+    box.append(login, reg);
   }
+}
+
+function statusBadge(status) {
+  const kinds = {open: "text-bg-warning", pending: "text-bg-warning",
+                 resolved: "text-bg-success", completed: "text-bg-success",
+                 closed: "text-bg-secondary", rejected: "text-bg-danger"};
+  return el("span", STATUS_TEXT[status] || status,
+            "badge text-nowrap " + (kinds[status] || "text-bg-light border"));
 }
 
 function requireLogin() {

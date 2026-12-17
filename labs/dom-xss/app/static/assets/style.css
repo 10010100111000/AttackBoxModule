@@ -1,44 +1,21 @@
-:root{--ink:#17233b;--muted:#5b6b82;--brand:#2456c8;--brand2:#173a8a;--bg:#f4f6fb;--card:#fff;--line:#dde4f0;--ok:#127a4a;--warn:#a85b00}
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
-a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
-header.top{background:linear-gradient(120deg,var(--brand2),var(--brand));color:#fff}
-.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
-.top .wrap{display:flex;align-items:center;gap:28px;padding-top:16px;padding-bottom:16px;flex-wrap:wrap}
-.logo{font-size:22px;font-weight:700;color:#fff}.logo small{display:block;font-size:12px;font-weight:400;opacity:.85}
-nav.main{display:flex;gap:18px;flex-wrap:wrap}nav.main a{color:#dbe6ff;font-size:15px}
-#userbox{margin-left:auto;font-size:14px;color:#dbe6ff}#userbox a{color:#fff}
-.hero{padding:44px 0 8px}.hero h1{font-size:34px;margin:0 0 10px}.hero p{color:var(--muted);font-size:17px;margin:0 0 24px}
-.searchbar{display:flex;gap:10px;max-width:680px}
-input,textarea,select{font:inherit;padding:11px 13px;border:1px solid var(--line);border-radius:9px;background:#fff;width:100%}
-.searchbar input{flex:1;font-size:16px}
-button,.btn{background:var(--brand);color:#fff;border:0;border-radius:9px;padding:11px 20px;font:inherit;cursor:pointer;display:inline-block}
-button:hover,.btn:hover{background:var(--brand2);text-decoration:none}
-button.ghost{background:#fff;color:var(--brand);border:1px solid var(--line)}
-main{padding:26px 0 60px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
-.card h3{margin:0 0 8px;font-size:17px}.card p{color:var(--muted);margin:0;line-height:1.6}
-.tag{display:inline-block;background:#e8eefc;color:var(--brand2);border-radius:99px;padding:2px 10px;font-size:12px;margin-bottom:10px}
-h2.section{margin:34px 0 14px;font-size:21px}
-.list{display:flex;flex-direction:column;gap:12px}
-.rowcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px;display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
-.meta{color:var(--muted);font-size:13px}
-.status{font-size:13px;border-radius:99px;padding:3px 11px;background:#eef2f9;color:var(--muted);white-space:nowrap}
-.status.open,.status.pending{background:#fff3df;color:var(--warn)}
-.status.resolved,.status.completed{background:#e4f5ec;color:var(--ok)}
-form.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px;max-width:640px}
-form.panel label{display:block;margin:0 0 6px;font-weight:600;font-size:14px}
-form.panel .field{margin-bottom:16px}
-.error{background:#fdecec;color:#9c1f1f;border-radius:9px;padding:11px 14px;margin-bottom:14px;display:none}
-.notice{background:#e4f5ec;color:var(--ok);border-radius:9px;padding:11px 14px;margin-bottom:14px;display:none}
-.article-body{line-height:1.85;font-size:16px}.article-body p{margin:0 0 16px}
-.msg{border:1px solid var(--line);background:#fff;border-radius:12px;padding:15px 18px;margin-bottom:12px}
-.msg.internal{background:#fffaf0;border-color:#f0ddba}
-.msg .meta{margin-bottom:6px}.msg p{margin:0;line-height:1.7;white-space:pre-wrap}
-.recent{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.recent .chip{background:#fff;border:1px solid var(--line);border-radius:99px;padding:5px 13px;font-size:14px;cursor:pointer}
-footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding:22px 0 34px}
-iframe.embed{width:100%;max-width:520px;height:190px;border:1px solid var(--line);border-radius:14px;background:#fff}
-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
-th{background:#f0f3fa}
+/* 栖云帮助中心站点样式：基于 Bootswatch Flatly (Bootstrap 5.3.3, MIT)
+   本地 vendored 于 bootstrap.min.css，此文件只做少量站点级覆盖。 */
+:root { --qiyun-brand: #2c3e50; }
+body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; }
+.navbar-brand { line-height: 1.15; }
+.hero-band { background: linear-gradient(120deg, #1a252f, #2c3e50 55%, #18bc9c); }
+.hero-band .form-control { border: 0; }
+.recent .chip { cursor: pointer; font-weight: 400; padding: .45em .9em; }
+.recent .chip:hover { background: #e9ecef !important; }
+.article-body { line-height: 1.85; font-size: 1.05rem; }
+.article-body p { margin-bottom: 1rem; }
+.msg-body { line-height: 1.7; white-space: pre-wrap; }
+.avatar {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: var(--qiyun-brand); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8rem; font-weight: 700;
+}
+.admin-side { top: 1rem; }
+iframe.embed { min-height: 190px; }
+footer a:hover { color: #fff !important; }

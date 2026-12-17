@@ -47,6 +47,9 @@ PAGES = {
     "/review": "review.html",
     "/share-card": "share-card.html",
     "/admin": "admin.html",
+    "/account": "account.html",
+    "/about": "about.html",
+    "/status": "status.html",
     "/embed/card.html": "embed/card.html",
 }
 
@@ -486,7 +489,7 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/article":
                 slug = (query.get("slug") or [""])[0]
                 row = conn.execute(
-                    """SELECT a.*, c.name AS category_name, u.display_name AS author_name
+                    """SELECT a.*, c.slug AS category_slug, c.name AS category_name, u.display_name AS author_name
                        FROM articles a JOIN categories c ON c.id=a.category_id
                        JOIN users u ON u.id=a.author_id WHERE a.slug=?""", (slug,)).fetchone()
                 if not row or row["status"] != "published" or (

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>关于栖云 · 栖云帮助中心</title>
+<link rel="stylesheet" href="/assets/bootstrap.min.css">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body class="d-flex flex-column min-vh-100 bg-body-tertiary">
+<header>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="/">栖云帮助中心
+        <span class="d-block fs-6 fw-normal opacity-75">Qiyun Help Center</span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+              data-bs-target="#main-nav" aria-controls="main-nav" aria-expanded="false"
+              aria-label="展开导航"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="main-nav">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link" href="/">首页</a></li>
+          <li class="nav-item"><a class="nav-link" href="/articles">帮助文章</a></li>
+          <li class="nav-item"><a class="nav-link" href="/search">搜索</a></li>
+          <li class="nav-item"><a class="nav-link" href="/tickets">我的工单</a></li>
+          <li class="nav-item"><a class="nav-link" href="/review">内容审阅</a></li>
+          <li class="nav-item"><a class="nav-link" href="/share-card">分享卡片</a></li>
+        </ul>
+        <div id="userbox" class="d-flex align-items-center gap-2"></div>
+      </div>
+    </div>
+  </nav>
+</header>
+<main class="flex-grow-1">
+
+  <div class="container py-4">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="/">首页</a></li>
+      <li class="breadcrumb-item active" aria-current="page">关于栖云</li></ol></nav>
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <h1 class="h3">关于栖云帮助中心</h1>
+        <p class="lead text-body-secondary">栖云帮助中心是栖云云服务的自助支持站点，把常见问题、人工支持与内容核对放在同一个入口。</p>
+        <div class="card shadow-sm mb-3"><div class="card-body">
+          <h2 class="h5">我们提供什么</h2>
+          <ul class="mb-0">
+            <li><strong>知识库</strong>：账号、账单、产品使用与故障排查等分类的帮助文章，支持搜索与分类浏览；</li>
+            <li><strong>工单支持</strong>：注册用户提交工单后，支持团队在工作时间内回复并跟进到解决；</li>
+            <li><strong>内容审阅</strong>：发现文章内容有误时，可把本站链接提交给管理员核对；</li>
+            <li><strong>分享卡片</strong>：合作站点可把帮助文章以卡片形式嵌入自己的页面。</li>
+          </ul>
+        </div></div>
+        <div class="card shadow-sm"><div class="card-body">
+          <h2 class="h5">支持时间</h2>
+          <p class="mb-0">工作日 9:00–18:00。紧急故障请通过<a href="/tickets">工单</a>联系值班工程师，
+          并在标题中注明影响范围，以便按优先级处理。</p>
+        </div></div>
+      </div>
+      <aside class="col-lg-4">
+        <div class="card shadow-sm mb-3"><div class="card-body">
+          <h2 class="h6">快速入口</h2>
+          <div class="list-group list-group-flush">
+            <a class="list-group-item list-group-item-action px-0" href="/articles">帮助文章</a>
+            <a class="list-group-item list-group-item-action px-0" href="/search">搜索</a>
+            <a class="list-group-item list-group-item-action px-0" href="/tickets">我的工单</a>
+            <a class="list-group-item list-group-item-action px-0" href="/status">服务状态</a>
+          </div>
+        </div></div>
+        <div class="card shadow-sm"><div class="card-body">
+          <h2 class="h6">知识库规模</h2>
+          <p class="small text-body-secondary mb-0" id="kb-scale">正在加载…</p>
+        </div></div>
+      </aside>
+    </div>
+  </div>
+
+</main>
+<footer class="bg-dark text-light mt-5">
+  <div class="container py-4">
+    <div class="row g-3">
+      <div class="col-md-5">
+        <div class="fw-bold mb-1">栖云帮助中心</div>
+        <p class="small text-white-50 mb-0">工作时间 9:00–18:00（工作日）。紧急故障请通过工单联系值班工程师，支持团队会按优先级处理。</p>
+      </div>
+      <div class="col-6 col-md-2">
+        <div class="fw-bold mb-2">帮助</div>
+        <ul class="list-unstyled small mb-0">
+          <li><a class="text-white-50" href="/articles">帮助文章</a></li>
+          <li><a class="text-white-50" href="/search">搜索</a></li>
+          <li><a class="text-white-50" href="/share-card">分享卡片</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-2">
+        <div class="fw-bold mb-2">支持</div>
+        <ul class="list-unstyled small mb-0">
+          <li><a class="text-white-50" href="/tickets">我的工单</a></li>
+          <li><a class="text-white-50" href="/review">内容审阅</a></li>
+          <li><a class="text-white-50" href="/account">账号中心</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="fw-bold mb-2">关于</div>
+        <ul class="list-unstyled small mb-0">
+          <li><a class="text-white-50" href="/about">关于栖云</a></li>
+          <li><a class="text-white-50" href="/status">服务状态</a></li>
+        </ul>
+      </div>
+    </div>
+    <hr class="border-secondary">
+    <p class="small text-white-50 mb-0">栖云帮助中心 · 知识库 / 工单支持 / 内容审阅</p>
+  </div>
+</footer>
+<script src="/assets/bootstrap.bundle.min.js"></script>
+<script src="/assets/app.js"></script>
+<script>
+
+(async () => {
+  await initChrome();
+  const [cats, articles] = await Promise.all([api('/api/categories'), api('/api/articles')]);
+  document.getElementById('kb-scale').textContent =
+    '当前知识库有 ' + cats.categories.length + ' 个分类、' +
+    articles.articles.length + ' 篇已发布帮助文章。';
+})();
+
+</script>
+</body>
+</html>
