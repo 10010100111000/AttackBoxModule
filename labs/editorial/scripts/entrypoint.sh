@@ -3,9 +3,9 @@ set -eu
 
 # Release Flags are immutable files baked into the image. Runtime never
 # accepts, generates, rotates or injects player Flag values.
-grep -Eq '^TTP\\{[a-z2-7]{16}\\}$' /opt/editorial/web.txt
-grep -Eq '^TTP\\{[a-z2-7]{16}\\}$' /home/dev/user.txt
-grep -Eq '^TTP\\{[a-z2-7]{16}\\}$' /root/root.txt
+grep -Eq '^TTP\{[a-z2-7]{16}\}$'  /opt/editorial/web.txt
+grep -Eq '^TTP\{[a-z2-7]{16}\}$'  /home/dev/user.txt
+grep -Eq '^TTP\{[a-z2-7]{16}\}$'  /root/root.txt
 
 # The Web marker is readable by the dev group but not by the public worker.
 chown root:dev /opt/editorial/web.txt
