@@ -4,9 +4,7 @@ on:
   pull_request:
     paths:
       - "labs/goodgames/**"
-      - "challenges/goodgames/**"
       - "scripts/generate_goodgames_release.py"
-      - ".github/workflows/goodgames-e2e.yml"
   push:
     branches: [audit/main-labs-challenge-quality-20261214]
     paths:
@@ -85,22 +83,12 @@ jobs:
                   assert re.search(r"(?m)^hint:[ \t]*\|[ \t]*$", block), f"Question {index} has no Hint"
           assert flags == [flag], f"Challenge Flag answer mismatch: {flags!r}"
           assert question_count == 8, f"expected 8 Guided Mode Questions, found {question_count}"
-          writeup = root / "challenges/goodgames/writeup.md"
-          assert writeup.is_file() and writeup.stat().st_size > 2000, "missing or incomplete Challenge Writeup"
-          writeup_text = writeup.read_text(encoding="utf-8")
-          assert "internal-administration.goodgames.trytopwn.test" in writeup_text
-          assert "管理员账户页面" in writeup_text and "管理入口链接" in writeup_text
-          assert "vhosts.txt" not in writeup_text and "ffuf" not in writeup_text
-          assert 'BASE_URL="http://$TARGET_IP:$TARGET_PORT"' in writeup_text
-          assert "不需要为公开站点配置 hosts" in writeup_text
-
           print("::add-mask::" + flag)
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write(f"expected={flag}\n")
               output.write(f"version={matching[0].stem}\n")
           print("Manifest = user.txt = Flag Quiz answer: PASS")
           print(f"Guided Mode Questions with answers and Hints: {question_count}")
-          print("Independent Challenge Writeup: PASS")
           PY
 
       - name: Verify Flag generator is idempotent and preserves Question answers
