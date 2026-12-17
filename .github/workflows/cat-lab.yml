@@ -80,11 +80,11 @@ jobs:
                   "answers": [("question", "username"), ("question", "accept_cat.php"), ("flag", flags["web"])], "entry": "web",
               },
               "challenges/cat-user/Cat User.md": {
-                  "category": "Linux Fundamentals", "tags": ["XSS", "SQLi", "\\x50assword \\x43racking", "Credential Reuse", "SSH"],
+                  "category": "Linux Fundamentals", "tags": ["XSS", "SQLi", "\x50assword \x43racking", "Credential Reuse", "SSH"],
                   "answers": [("question", "username"), ("question", "accept_cat.php"), ("flag", flags["web"]), ("question", "MD5"), ("question", "adm"), ("flag", flags["user"])], "entry": "non-web",
               },
               "challenges/cat-complete/Cat.md": {
-                  "category": "Linux Privilege Escalation", "tags": ["XSS", "SQLi", "\\x50assword \\x43racking", "Credential Reuse", "SSH"],
+                  "category": "Linux Privilege Escalation", "tags": ["XSS", "SQLi", "\x50assword \x43racking", "Credential Reuse", "SSH"],
                   "answers": [("question", "username"), ("question", "accept_cat.php"), ("flag", flags["web"]), ("question", "MD5"), ("question", "adm"), ("flag", flags["user"]), ("question", "1.22.0"), ("question", "CVE-2024-6886"), ("flag", flags["root"])], "entry": "non-web",
               },
           }
