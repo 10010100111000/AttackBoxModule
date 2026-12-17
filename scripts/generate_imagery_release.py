@@ -94,7 +94,7 @@ def main() -> None:
     LIVE_DB.write_text(json.dumps(database, indent=2) + "\n", encoding="utf-8")
 
     sync_answers(WEB_CHALLENGE, [flags["web"]])
-    sync_answers(LINUX_CHALLENGE, [flags["user"], flags["root"]])
+    sync_answers(LINUX_CHALLENGE, [flags["web"], flags["user"], flags["root"]])
     print(f"Imagery release {args.version}: {action}; three image goals and all Challenge answers synchronized.")
     print("Flag values are intentionally not printed.")
 
