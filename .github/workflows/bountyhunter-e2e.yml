@@ -42,7 +42,7 @@ jobs:
           assert (lab / "flags/user.txt").read_text().strip() == flags["user"]
           assert (lab / "flags/root.txt").read_text().strip() == flags["root"]
           db_config = (lab / "site/db.php").read_text()
-          credential_match = re.search(r'^\\$dbpassword\\s*=\\s*"([^"]+)"\\s*;', db_config, re.M)
+          credential_match = re.search(r'^\$dbpassword\s*=\s*"([^"]+)"\s*;', db_config, re.M)
           assert credential_match, "db.php must expose the credential used by the Web Quiz"
           credential = credential_match.group(1)
           expected = {
@@ -58,13 +58,12 @@ jobs:
           for filename, spec in expected.items():
               content = (root / filename).read_text()
               assert "lab: bountyhunter" in content
-              blocks = re.findall(r"(?ms)^~~~quiz[ \\t]*\\n(.*?)^~~~[ \\t]*$", content)
-              kinds, question_answers, flag_answers = [], [], []
+              blocks = re.findall(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$", content)
+              question_answers, flag_answers = [], []
               for block in blocks:
                   kind = re.search(r"(?m)^kind: (question|flag)$", block)
                   answer = re.search(r'(?m)^answer: "([^"]+)"$', block)
                   assert kind and answer, filename
-                  kinds.append(kind.group(1))
                   (question_answers if kind.group(1) == "question" else flag_answers).append(answer.group(1))
               assert flag_answers == spec["flags"], (filename, flag_answers)
               assert question_answers == spec["questions"], (filename, question_answers)
