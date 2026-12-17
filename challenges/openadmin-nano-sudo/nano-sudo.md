@@ -3,10 +3,9 @@ category: Linux Privilege Escalation
 tags:
   - SSH
   - Sudo
-  - Command Injection
   - Credential Reuse
   - Password Cracking
-summary: 主机维护账户获准以管理员身份运行文本编辑器。检查这项授权是否真正限制了编辑器的执行能力。
+summary: 主机维护账户获准以 root 身份运行文本编辑器。检查这项授权是否真正限制了编辑器的执行能力。
 level: easy
 lab: openadmin
 ---
@@ -30,9 +29,9 @@ hint: |
 title: 获取 root Flag
 kind: flag
 prompt: |
-  从公开入口独立完成必要的前置路径，利用系统维护授权取得 root 权限并提交 Root Flag。
+  取得维护账户访问权限后，利用 sudo 授权的编辑器完成本地权限提升，并提交 Root Flag。
 answer: "TTP{5yrchfoclauxso4m}"
 match: trim
 hint: |
-  取得具有维护授权的账户后，检查完整 sudo 授权命令与工具的交互能力，尤其是它是否能够启动其他程序或访问授权范围之外的文件。
+  取得维护账户访问权限后，核对 sudo 授权项与编辑器的实际运行行为，判断授权是否仅限于编辑指定文件。
 ~~~
