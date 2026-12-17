@@ -3304,9 +3304,9 @@ AppliesToClasses : {CN=User,CN=Schema,CN=Configuration,...}
 
 我们仅展示了该对象的一些相关属性。第一个是声明的ID，用于令牌中的安全属性；在本例中，它是`ad://ext/country`。我们还显示了值的类型，用于确定要添加到令牌中的安全属性值；在本例中，它是一个字符串。
 
-下一个属性是值的来源`schema`属性的可分辨名称。（声明可能从其他数据派生，例如用户智能卡上的值，但从`schema`属性获取声明是最简单的情况。）当用户进行身份验证时，令牌将根据其用户对象中的属性值构造声明；如果该属性未设置，则不会将声明添加到令牌中。管理员可以修改目录`schema`以添加新属性，从而派生自己的声明，例如用户的安全许可级别。
+`SourceAttribute` 指向声明值的来源属性定义。这里需要注意：架构中存在某个属性，并不意味着该属性会自动进入用户令牌。管理员必须在声明类型配置中定义声明 ID、值类型、来源属性以及适用的对象类，并在域控制器支持动态访问控制的条件下，由 KDC 在适用的 Kerberos 身份验证过程中将相应声明放入票据。用户声明来自用户对象的属性；设备声明来自计算机对象的属性。某些声明也可以由系统根据登录条件动态生成，例如与智能卡登录相关的声明。
 
-最后，我们显示了此声明适用的`schema`类列表。在本例中，列表中仅出现用户`schema`类。如果此列表包含计算机类的可分辨名称，则它将是设备声明，而不是用户声明，尽管声明可以同时适用于用户和计算机。
+`AppliesToClasses` 指定该声明类型适用于哪些架构类。在本例中，只有用户类，因此它用于生成用户声明；若适用类包含计算机对象类，则可用于生成设备声明。用户声明和设备声明随后可以通过 Kerberos 复合身份验证（Compound Authentication）共同进入资源访问所使用的安全上下文。设备声明并不是简单地把计算机账户的所有属性复制到用户令牌；它受声明配置、设备身份验证和 KDC 支持条件约束。
 
 代码清单 11-43展示了如何显示目录中中央访问策略的属性。
 
@@ -3327,15 +3327,19 @@ CurrentAcl        : D:(XA;;FA;;;WD;((@USER.ad://ext/clearance...
 
 管理员通过组策略将中央访问策略部署到选定的文件服务器或其他支持该机制的资源服务器，使这些系统能够执行相应的集中式访问检查。中央访问策略及其规则定义存储在 Active Directory 中，而策略的部署状态由目标计算机上的组策略处理过程决定。访问资源时，资源服务器会将适用的中央访问策略与资源 DACL 共同纳入授权判断；中央访问策略不是对 DACL 的替代品。
 
-该策略由两个组件组成：策略对象本身，由`msAuthz-CentralAccessPolicy` schema类表示；以及一个或多个中央访问规则，由`msAuthz-CentralAccessRule` schema类表示。
+中央访问策略（Central Access Policy，CAP）由一个策略对象及其引用的一个或多个中央访问规则（Central Access Rule，CAR）组成。它们分别由 `msAuthz-CentralAccessPolicy` 和 `msAuthz-CentralAccessRule` 类定义，并存储在 Active Directory 的配置命名上下文中。策略对象维护策略标识和成员规则引用；规则对象则包含资源条件（Resource Condition）以及访问表达式（例如允许或拒绝哪些主体访问）。
 
-在代码清单 11-43中，我们首先使用`Get-ADCentralAccessPolicy` PowerShell命令查询名为Secure Room Policy的特定中央访问策略。从策略中，我们可以提取策略SID，用于将策略应用于资源，以及每个成员规则的可分辨名称列表。
+CAP 不是在每次访问时由资源服务器临时查询 AD 中的全部规则。管理员通过组策略将 CAP 部署到文件服务器，服务器据此获得可用的策略定义；随后，管理员将相应 CAP 关联到需要保护的文件或文件夹。资源安全描述符中的 CAPID 用于引用应用于该资源的中央访问策略。也就是说，策略定义、策略部署和资源上的策略关联是三个不同环节，缺少其中任何一环，都不能仅凭目录中存在 CAP 对象就认为资源已经受到该策略保护。
+
+在代码清单 11-43 中，我们首先使用 `Get-ADCentralAccessPolicy` 查询名为 Secure Room Policy 的策略。从策略中可以看到其标识符以及成员规则的 DN 列表。随后读取每个 CAR，查看其资源条件和访问表达式。这里显示的是策略定义，不是某个文件当前的完整有效访问结果。
 
 > 注意
 >
 > *`Get-ADCentralAccessPolicy`命令与我在第7章中演示的`Get-CentralAccessPolicy`命令不同。前者从Active Directory服务器读取所有策略，而后者仅显示配置为在本地系统上启用的策略。*
 
-然后，我们使用`Get-ADCentralAccessRule`命令获取每个策略规则。在此示例中，只有一个规则。我们显示其名称、用于确定何时启用规则的资源条件，以及DACL，它决定了用户在被应用规则的资源上将获得的访问级别。有关中央访问策略实现的更多信息，请参阅第5章和第7章。
+然后，我们使用 `Get-ADCentralAccessRule` 获取策略中的规则。本例只有一个规则。`ResourceCondition` 用于判断资源是否满足规则的适用条件；`CurrentAcl` 则包含规则的条件访问控制表达式，表达式可以引用用户声明、设备声明、资源属性以及组成员关系。资源属性通常通过分类规则或管理员手动分类写入文件的元数据，例如文件的敏感级别或所属项目。
+
+访问检查时，资源服务器将普通 DACL 与适用的中央访问策略共同考虑。DACL 仍然是基础授权条件：如果 DACL 已拒绝访问，CAP 不能把它改成允许；如果 DACL 允许访问，CAP 还可以依据声明和资源属性施加额外限制。因此，CAP 是附加的集中式约束，不是替代 DACL 的第二套独立授权系统。若规则表达式不适用或条件不满足，具体结果还要按该规则的允许/拒绝语义和资源服务器的策略配置判断。有关动态访问控制的完整组成，参见 [Dynamic Access Control Overview](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/dynamic-access-control-overview)、[Scenario: Central Access Policy](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/scenario--central-access-policy) 和 [Dynamic Access Control Glossary](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/appendix-a--dynamic-access-control-glossary)。
 
 ### 组策略
 
