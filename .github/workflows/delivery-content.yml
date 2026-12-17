@@ -42,6 +42,8 @@ jobs:
           import re
           from pathlib import Path
 
+          release = json.loads(Path("labs/delivery/flags/releases/0.1.0.json").read_text(encoding="utf-8"))
+          flags = release["flags"]
           pages = {
               "web": (
                   Path("challenges/delivery-identity/Email Identity.md"),
@@ -113,7 +115,7 @@ jobs:
                   assert fields.get("hint") == "|", (path, "Hint missing")
                   assert fields.get("match") == "trim", (path, "match mode")
                   actual_flags.append(fields.get("answer", "").strip('"'))
-              assert actual_flags == expected_flags, (path, actual_flags, expected_flags)
+              assert actual_flags == [flags[name] for name in expected_flags], (path, actual_flags, expected_flags)
               print(f"PASS: {stage} category, Tags, entry disclosure, Quiz Hints and cumulative Flag order")
 
           print("PASS: Delivery Web=Web; User=Web+User; Root=Web+User+Root")
