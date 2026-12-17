@@ -4,18 +4,12 @@ on:
   pull_request:
     paths:
       - "labs/intense/**"
-      - "challenges/09-intense/**"
       - "scripts/generate_intense_release.py"
-      - ".github/workflows/intense-e2e.yml"
-      - ".github/workflows/intense-release.yml"
   push:
     branches: [main, lab/htb-intense-single-machine, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/intense/**"
-      - "challenges/09-intense/**"
       - "scripts/generate_intense_release.py"
-      - ".github/workflows/intense-e2e.yml"
-      - ".github/workflows/intense-release.yml"
 permissions:
   contents: read
 
