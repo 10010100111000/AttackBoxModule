@@ -1,0 +1,230 @@
+# Main Lab / Challenge 二次复核追踪表
+
+- 仓库：`10010100111000/AttackBoxModule`
+- 分支：`audit/main-labs-challenge-quality-20261214`
+- 建表基线 HEAD：`18f347e697d0dedf4a2301734ea88582a126ecd0`
+- 统计口径：以本轮开始二次复核前，主审查清单中 180 条 `[x]` 记录为固定母集；不把原本 `[~]` 或 `[ ]` 的项目混入这 180 条。
+- 本表只跟踪“第二轮是否真正复核”，不覆盖原始首轮结论。每项必须有本轮文件检查和可复用/新增的验收证据，才可标为完成。
+
+## 当前统计
+
+| 二次复核状态 | 数量 | 说明 |
+|---|---:|---|
+| <badge color="success">二次复核完成</badge> | 19 | 6 个 Lab 总项 + 13 份 Challenge 文件 |
+| <badge color="warning">复核中 / 待验收</badge> | 6 | Cronos：1 个 Lab 总项 + 5 份 Challenge 文件 |
+| 待二次复核 | 155 | 尚未开始第二轮检查 |
+| **历史首轮已完成母集** | **180** | 19 + 6 + 155 |
+
+另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们也已进入本轮修订，静态内容验收尚待补齐。故本轮已触碰但尚未关闭的项目，除 Cronos 6 项外，还有 Caption 3 份，共 9 项。
+
+## 已完成二次复核的 19 项
+
+- Caption、Cat、Chemistry、Code、Codify、Conversor 六个 Lab 总项。
+- Cat：`Cat.md`、`Cat User.md`、`Cat Contest.md`。
+- Chemistry：`系统权限审查.md`、`CIF Analyzer.md`。
+- Code：`最后一份备份.md`、`一行不差.md`、`夜班守则.md`。
+- Codify：`备份任务.md`、`在线代码实验.md`。
+- Conversor：`报告转换审查.md`、`账户凭据审查.md`、`维护权限审查.md`。
+
+Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成项，本轮尚未补完静态内容契约，因此不计入 19 项完成。
+
+## 追踪规则
+
+1. `待二次复核`：尚未逐项按当前提示词重新检查。
+2. `复核中 / 待验收`：已发现并修复问题，但还缺当前内容契约、路径同步或必要验收。
+3. `二次复核完成`：正文、Quiz、Hint、入口、Tag、Flag 累计关系和公开利用路径均已检查；有问题的已修复；静态契约通过；运行时未变时复用有效 E2E，运行时改变时才执行对应 E2E。
+4. 只有完成第二轮检查后才能从本表移除待办；不得因为首轮为 `[x]` 自动判定二次复核完成。
+5. 每次处理项目后，同步更新本表和主清单；保留原始首轮状态与本轮状态的区别。
+
+## 180 条首轮已完成项目逐项追踪
+
+| # | 原首轮项目 | 二次复核状态 | 本轮证据 / 备注 |
+|---:|---|---|---|
+| 1 | `alert` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 2 | `bike` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 3 | `bountyhunter` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 4 | `cap` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 5 | `caption` | 二次复核完成 | Run #49964752678 |
+| 6 | `cat` | 二次复核完成 | Run #49965902553 |
+| 7 | `chemistry` | 二次复核完成 | Run #49967303499 |
+| 8 | `code` | 二次复核完成 | 静态 #49969412855；E2E #49969822742 |
+| 9 | `codeparttwo` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 10 | `codify` | 二次复核完成 | 静态 #49970162139；E2E #49970041702 |
+| 11 | `conversor` | 二次复核完成 | 静态 #49971187272；E2E #49971043778 |
+| 12 | `cronos` | 复核中 / 待验收 | 已重写题面/Quiz/Tag/累计 Flag 并更新生成器；静态契约 #49972453500 通过，但旧 E2E workflow 仍引用旧路径，需同步修复其静态映射。运行时未改，历史完整链 #49269674624 可复用。 |
+| 13 | `crossfit` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 14 | `cursed-stale-policy` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 15 | `delivery` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 16 | `django-debug-xss` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 17 | `editorial` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 18 | `environment` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 19 | `era` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 20 | `expressway` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 21 | `facts` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 22 | `forgot` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 23 | `funnel` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 24 | `gavel` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 25 | `goodgames` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 26 | `guardian` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 27 | `hacknet` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 28 | `htb-headless` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 29 | `imagery` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 30 | `intense` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 31 | `ledger` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 32 | `nibbles` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 33 | `oouch` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 34 | `openadmin` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 35 | `outbound` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 36 | `overgraph` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 37 | `pebbles` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 38 | `perfection` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 39 | `photobomb` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 40 | `pollution` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 41 | `precious` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 42 | `previous` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 43 | `previse` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 44 | `principal` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 45 | `race` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 46 | `sau` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 47 | `shared` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 48 | `shocker` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 49 | `soccer` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 50 | `soulmate` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 51 | `strutted` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 52 | `usage` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 53 | `validation` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 54 | `variatype` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 55 | `wondercms-xss` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 56 | `yummy` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 57 | `zipping` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 58 | `challenges/09-intense/Intense.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 59 | `challenges/10-validation/Validation.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 60 | `challenges/11-usage/blind-recovery.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 61 | `challenges/12-union-qualifier/uhc-qualifier.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 62 | `challenges/alert/Blind-Review.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 63 | `challenges/artificial/Artificial.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 64 | `challenges/bike/Bike.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 65 | `challenges/boardlight-web/BoardLight Web.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 66 | `challenges/camera-database/Camera Database.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 67 | `challenges/cat-complete/Cat.md` | 二次复核完成 | Run #49965902553 |
+| 68 | `challenges/cat-user/Cat User.md` | 二次复核完成 | Run #49965902553 |
+| 69 | `challenges/cat-contest/Cat Contest.md` | 二次复核完成 | Run #49965902553 |
+| 70 | `challenges/chemistry-linux/系统权限审查.md` | 二次复核完成 | Run #49967303499 |
+| 71 | `challenges/chemistry-web/CIF Analyzer.md` | 二次复核完成 | Run #49967303499 |
+| 72 | `challenges/code/最后一份备份.md` | 二次复核完成 | 静态 #49969412855；E2E #49969822742 |
+| 73 | `challenges/code-editor/一行不差.md` | 二次复核完成 | 静态 #49969412855；E2E #49969822742 |
+| 74 | `challenges/code-night-shift/夜班守则.md` | 二次复核完成 | 静态 #49969412855；E2E #49969822742 |
+| 75 | `challenges/codeparttwo-root/Backup Custodian.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 76 | `challenges/codeparttwo-user/Local Account.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 77 | `challenges/codeparttwo-web/Online Runtime.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 78 | `challenges/codify-root/备份任务.md` | 二次复核完成 | 静态 #49970162139；E2E #49970041702 |
+| 79 | `challenges/codify-web/在线代码实验.md` | 二次复核完成 | 静态 #49970162139；E2E #49970041702 |
+| 80 | `challenges/conversor/报告转换审查.md` | 二次复核完成 | 静态 #49971187272；E2E #49971043778 |
+| 81 | `challenges/conversor-access/账户凭据审查.md` | 二次复核完成 | 静态 #49971187272；E2E #49971043778 |
+| 82 | `challenges/conversor-root-access/维护权限审查.md` | 二次复核完成 | 静态 #49971187272；E2E #49971043778 |
+| 83 | `challenges/cronos/Cronos.md` | 复核中 / 待验收 | 已重写题面/Quiz/Tag/累计 Flag 并更新生成器；静态契约 #49972453500 通过，但旧 E2E workflow 仍引用旧路径，需同步修复其静态映射。运行时未改，历史完整链 #49269674624 可复用。 |
+| 84 | `challenges/cronos-admin-access/admin-access.md` | 复核中 / 待验收 | 已重写题面/Quiz/Tag/累计 Flag 并更新生成器；静态契约 #49972453500 通过，但旧 E2E workflow 仍引用旧路径，需同步修复其静态映射。运行时未改，历史完整链 #49269674624 可复用。 |
+| 85 | `challenges/cronos-cron-audit/cron-audit.md` | 复核中 / 待验收 | 已重写题面/Quiz/Tag/累计 Flag 并更新生成器；静态契约 #49972453500 通过，但旧 E2E workflow 仍引用旧路径，需同步修复其静态映射。运行时未改，历史完整链 #49269674624 可复用。 |
+| 86 | `challenges/cronos-dns-discovery/dns-discovery.md` | 复核中 / 待验收 | 已重写题面/Quiz/Tag/累计 Flag 并更新生成器；静态契约 #49972453500 通过，但旧 E2E workflow 仍引用旧路径，需同步修复其静态映射。运行时未改，历史完整链 #49269674624 可复用。 |
+| 87 | `challenges/cronos-net-tool/net-tool.md` | 复核中 / 待验收 | 已重写题面/Quiz/Tag/累计 Flag 并更新生成器；静态契约 #49972453500 通过，但旧 E2E workflow 仍引用旧路径，需同步修复其静态映射。运行时未改，历史完整链 #49269674624 可复用。 |
+| 88 | `challenges/crossfit-root/Archive Duty.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 89 | `challenges/crossfit-user/Shift Supervisor.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 90 | `challenges/crossfit-web/IronPulse Web.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 91 | `challenges/cursed-stale-policy/cursed-stale-policy.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 92 | `challenges/delivery-identity/Email Identity.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 93 | `challenges/delivery-root/Root Access.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 94 | `challenges/delivery-user/SSH Foothold.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 95 | `challenges/editorial/editorial.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 96 | `challenges/expressway-root/Expressway Root Access.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 97 | `challenges/expressway-user/Expressway VPN Access.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 98 | `challenges/facts-cms/ReadingRoom.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 99 | `challenges/facts-linux/QuietLedger.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 100 | `challenges/facts-web/AccountReview.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 101 | `challenges/forge/Forge.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 102 | `challenges/forge-internal-portal/Internal Portal.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 103 | `challenges/forge-ssh-foothold/SSH Foothold.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 104 | `challenges/forgot-root/System Review.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 105 | `challenges/forgot-web/Helpdesk Review.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 106 | `challenges/from-mikey-to-root/From Mikey to Root.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 107 | `challenges/gavel-complete/Gavel-Complete.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 108 | `challenges/gavel-pdo/Gavel-Sort-Order.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 109 | `challenges/gavel-runkit/Gavel-Rules.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 110 | `challenges/gavel-user/Gavel-User.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 111 | `challenges/goodgames/GoodGames.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 112 | `challenges/guardian/Guardian University.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 113 | `challenges/hacknet-social/HackNet Social.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 114 | `challenges/hacknet-web/Community Portal.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 115 | `challenges/harbor-registry/Harbor-Lights.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 116 | `challenges/headless/Headless.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 117 | `challenges/health-root/Root Access.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 118 | `challenges/health-user/SSH Access.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 119 | `challenges/health-web/HTTP Monitoring.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 120 | `challenges/htb-headless-report-review/Report Review.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 121 | `challenges/imagery-linux/Charcol Backup Suite.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 122 | `challenges/imagery-web/Image Gallery.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 123 | `challenges/inject-spring-function/云端文件共享评估.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 124 | `challenges/ledger-invoice-archive/Invoice-Archive.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 125 | `challenges/ledger-office-directory/Office-Directory.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 126 | `challenges/ledger-stock-transfer/Stock-Transfer.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 127 | `challenges/nibbles-my-image-upload/my-image-upload.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 128 | `challenges/nibbles-sudo-monitor/sudo-monitor.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 129 | `challenges/oouch-root/Oouch Root.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 130 | `challenges/oouch-user/Oouch User.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 131 | `challenges/oouch-web/Oouch Web.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 132 | `challenges/openadmin/OpenAdmin.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 133 | `challenges/openadmin-nano-sudo/nano-sudo.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 134 | `challenges/openadmin-ona-xajax-rce/ona-xajax-rce.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 135 | `challenges/outbound-mail/Outbound Mailbox.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 136 | `challenges/outbound-root/Outbound Root.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 137 | `challenges/outbound-user/Outbound SSH.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 138 | `challenges/outbound-web/Outbound Webmail.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 139 | `challenges/overgraph-account/Account Registration.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 140 | `challenges/overgraph-media-processing/Media Processing.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 141 | `challenges/overgraph-operations-review/Operations Review.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 142 | `challenges/overgraph-system-integrity/System Integrity.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 143 | `challenges/pollution/集成平台事故复盘.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 144 | `challenges/pollution-user/开发平台值班.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 145 | `challenges/pollution-web/员工权限复核.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 146 | `challenges/precious/Precious.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 147 | `challenges/race/Race.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 148 | `challenges/race-web/Race Web.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 149 | `challenges/sau-user-foothold/Sau User Foothold.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 150 | `challenges/shared/Shared.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 151 | `challenges/shared-cookie/Checkout Cookie Injection.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 152 | `challenges/shared-ipython/IPython Scheduled Startup.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 153 | `challenges/shared-redis/Redis Lua Sandbox Escape.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 154 | `challenges/shocker/Shocker.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 155 | `challenges/shocker-cgi-shellshock/Uptime Monitor.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 156 | `challenges/shocker-sudo-perl/Maintenance Audit.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 157 | `challenges/soulmate/Soulmate.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 158 | `challenges/soulmate-crushftp-admin-access/CrushFTP Admin Access.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 159 | `challenges/soulmate-erlang-credentials/Erlang Credentials.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 160 | `challenges/soulmate-erlang-ssh/Erlang SSH.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 161 | `challenges/soulmate-php-webshell-upload/PHP Webshell Upload.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 162 | `challenges/soulmate-ssh-foothold/SSH Foothold.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 163 | `challenges/strutted-user/SSH Foothold.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 164 | `challenges/strutted-linux/Strutted Linux.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 165 | `challenges/strutted-web/Strutted Web.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 166 | `challenges/titanic-booking/PassengerManifest.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 167 | `challenges/titanic-engineering/PrivateLedger.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 168 | `challenges/underpass/Underpass.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 169 | `challenges/underpass-snmp/snmp.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 170 | `challenges/usage/Usage.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 171 | `challenges/usage-7za-listfile/7za-listfile.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 172 | `challenges/usage-admin-avatar-upload/admin-avatar-upload.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 173 | `challenges/variatype/VariaType.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 174 | `challenges/variatype-web/字体交付.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 175 | `challenges/wondercms-review/Sea-Glass.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 176 | `challenges/yummy/Yummy.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 177 | `challenges/yummy-web/Yummy Web.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 178 | `challenges/zipping-archive-exposure/Archive Exposure.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 179 | `challenges/zipping-broken-query/Broken Query.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 180 | `challenges/zipping-file-to-execution/File to Execution.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+
+## 额外已开始、但不属于 180 条首轮已完成母集的项目
+
+| 项目 | 二次复核状态 | 说明 |
+|---|---|---|
+| `challenges/caption-cache-poisoning/Firewall Review.md` | 复核中 / 待验收 | 入口、代理剧透和审计 Flag 位置已修正；需补当前静态内容契约。 |
+| `challenges/caption-file-traversal/Operations Access.md` | 复核中 / 待验收 | 已调整题目名称并复核累计 Flag/Hint；需补当前静态内容契约。 |
+| `challenges/caption-thrift-command-injection/Platform Integrity.md` | 复核中 / 待验收 | 已删除直接暴露 Thrift RPC 方法和字段名的 Question；需补当前静态内容契约。 |
