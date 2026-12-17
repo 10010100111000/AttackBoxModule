@@ -393,7 +393,7 @@ app.post('/api/admin/session', async (req, res) => {
 });
 
 app.post('/api/admin/logout', (_req, res) => {
-  res.clearCookie('admin_session', { domain: '.graph.ttp', path: '/' });
+  res.clearCookie('admin_session', cookieClearOptions(req));
   res.json({ ok: true });
 });
 
