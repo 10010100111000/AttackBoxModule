@@ -68,17 +68,17 @@ jobs:
                   "tags": ["Next.js", "Authentication Bypass"],
               },
               "challenges/previous-file-read/Download.md": {
-                  "answers": [flags["file"]],
+                  "answers": [flags["web"], flags["file"]],
                   "category": "Web Security",
                   "tags": ["Path Traversal", "File Read"],
               },
               "challenges/previous-linux-foothold/SSH.md": {
-                  "answers": [flags["user"]],
+                  "answers": [flags["web"], flags["file"], flags["user"]],
                   "category": "Linux Fundamentals",
                   "tags": ["Credential Recovery", "SSH"],
               },
               "challenges/previous-linux-root/Terraform.md": {
-                  "answers": [flags["root"]],
+                  "answers": [flags["web"], flags["file"], flags["user"], flags["root"]],
                   "category": "Linux Privilege Escalation",
                   "tags": ["Sudo", "Terraform", "Symlink"],
               },
@@ -92,8 +92,13 @@ jobs:
               assert re.search(r"(?m)^category:\s*" + re.escape(expected["category"]) + r"\s*$", meta), filename
               tags = re.findall(r"(?m)^  - (.+)$", meta)
               assert tags == expected["tags"], (filename, tags)
-              assert "**访问入口：** http://previous.test/" in body, filename
-              assert "previous.test" in body
+              if filename in {
+                  "challenges/previous-docs-access/Docs.md",
+                  "challenges/previous-file-read/Download.md",
+              }:
+                  assert "**访问入口：** http://<靶机 IP>:80/" in body, filename
+              else:
+                  assert "**访问入口：**" not in body and "http://" not in body, filename
               answers = re.findall(r"(?m)^answer: \"([^\"]+)\"$", body)
               assert answers == expected["answers"], (filename, answers)
               blocks = re.findall(r"(?ms)^~~~quiz\s*\n(.*?)^~~~\s*$", body)
