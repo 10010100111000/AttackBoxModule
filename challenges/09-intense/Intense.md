@@ -5,7 +5,7 @@ tags:
   - SQLite
   - Session Forgery
   - Path Traversal
-summary: 一个社区消息服务允许访客提交短消息，并公开提供应用源码供开发者参考。调查它的正常功能和管理界面，找出通往最终 Web 文件的路径。
+summary: 社区消息服务公开提供应用源码，并设有登录后的管理区域。检查消息提交流程、身份验证和管理功能之间的安全边界。
 level: hard
 lab: intense
 ---
