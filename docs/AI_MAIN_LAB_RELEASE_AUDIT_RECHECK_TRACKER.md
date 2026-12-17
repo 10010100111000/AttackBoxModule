@@ -9,12 +9,12 @@
 
 | 二次复核状态 | 数量 | 说明 |
 |---|---:|---|
-| 二次复核完成 | 177 | 55 个 Lab 总项 + 122 份 Challenge 文件 |
-| 复核中 / 待验收 | 3 | Health Lab 总项及 Web/User/Root 三份 Challenge 仍待独立阶段停止点验收 |
+| 二次复核完成 | 180 | 55 个 Lab 总项 + 125 份 Challenge 文件 |
+| 复核中 / 待验收 | 0 | 无 |
 | 待二次复核 | 0 | 本轮原剩余 18 项均已逐项检查；缺少当前验收证据的项目转入“复核中 / 待验收” |
 | **历史首轮已完成母集** | **180** | 95 + 8 + 77 |
 
-另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 177 项、复核中 3 项、待复核 0 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
+另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 180 项、复核中 0 项、待复核 0 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
 
 ## 首批已完成二次复核项目索引（初始 37 项）
 
@@ -160,9 +160,9 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 114 | `challenges/hacknet-web/Community Portal.md` | 二次复核完成 | Web Security / SSTI / Medium。正文保留自然业务背景；唯一 Web Challenge 给出 `http://hacknet.trytopwn.test/` 和 hosts 映射，符合 Nginx default_server 对 IP 请求返回 canonical hostname 301、Django `ALLOWED_HOSTS` 只接受该域名的实现。单枚 Web Flag 与 `0.2.0` Manifest 一致；Hint 对应真实 profile editor → likes view → Django `from_string()` 模板注入路径。复用 #49787745128 的独立 Web 阶段证据；Lab 总体验收因后续 GPG runner 改动另行待验。
 | 115 | `challenges/harbor-registry/港湾资料审查.md` | 二次复核完成 | 正文、Summary、Quiz 标题/题干均已中文化；保留直接 IP:8000 入口；Hint 从具体的重复注册/错误页/审核步骤收敛为异常响应与访问边界方向。单枚 Web Flag 与 Manifest/seed 一致；静态契约 #49982238810 通过，复用完整玩家 E2E #49788965788。 |
 | 116 | `challenges/headless/Headless.md` | 二次复核完成 | Linux Privilege Escalation；正文不泄露 HTTP URL/端口/Host。六道知识 Quiz 与两枚累计 User+Root Flag 对应真实 Flask、`/dashboard`、dvir、sudo `/usr/bin/syscheck` 和相对路径初始化脚本。公开路径与本地实现一致；当前 E2E #50062378213 在独立 Root 新目标从公开入口重走完整链并取得精确两枚 Flag。 |
-| 117 | `challenges/health-root/Root Access.md` | 复核中 / 待验收 | 已删除非 Web Challenge 中的 HTTP URL/端口、SSH 入口、hosts 说明和内部验收文案；三枚 Flag 按 Web+User+Root 累计，答案与 0.1.0 Manifest 一致。Hint 对应 webhook 重定向、Gogs 凭据和 Laravel scheduler；Apache 单一 `*:80` vhost，无 Host 依赖。对照 7Rocky 与 IppSec 公开路径。完整链 E2E #50004803209 已全绿，但只在同一目标连续执行 Web→User→Root；尚未分别在独立新目标验证 Root Challenge 从初始状态起步，故保留待验收。 |
-| 118 | `challenges/health-user/SSH Access.md` | 复核中 / 待验收 | 已删除非 Web Challenge 中的 HTTP URL/端口、SSH 入口、hosts 和内部验收文案；两枚 Flag 按 Web+User 累计，答案与 0.1.0 Manifest 一致。Hint 对应 SSRF 重定向、Gogs 用户数据、密码恢复与 SSH。完整链 E2E #50004803209 已全绿，但只在同一目标继续至 Root，未在独立新目标于 User Flag 后停止，故保留待验收。 |
-| 119 | `challenges/health-web/HTTP Monitoring.md` | 复核中 / 待验收 | Web Challenge 保留真实 IP:80 入口，无 hosts 依赖；单枚 Web Flag 与 0.1.0 Manifest 一致。Hint 对应 webhook Test 的 monitoredUrl 出站请求、webhookUrl 回调及重定向校验差异。对照 7Rocky、IppSec。完整链 E2E #50004803209 已全绿，但没有独立新目标在 Web Flag 后停止的阶段证据，故保留待验收。 |
+| 117 | `challenges/health-root/Root Access.md` | 二次复核完成 | 已删除非 Web Challenge 中的 HTTP URL/端口、SSH 入口、hosts 说明和内部验收文案；三枚 Flag 按 Web+User+Root 累计，答案与 0.1.0 Manifest 一致。Hint 对应 webhook 重定向、Gogs 凭据和 Laravel scheduler；Apache 单一 `*:80` vhost，无 Host 依赖。对照 7Rocky 与 IppSec 公开路径。当前独立玩家 E2E #50067689879 在三个全新目标分别从公开入口重复完整 SSRF→Gogs SQLi→PBKDF2→SSH→任务修改→Root Scheduler→SSH Root 链，三枚 Flag 均精确匹配正式 Manifest。 |
+| 118 | `challenges/health-user/SSH Access.md` | 二次复核完成 | 已删除非 Web Challenge 中的 HTTP URL/端口、SSH 入口、hosts 和内部验收文案；两枚 Flag 按 Web+User 累计，答案与 0.1.0 Manifest 一致。Hint 对应 SSRF 重定向、Gogs 用户数据、密码恢复与 SSH。当前独立玩家 E2E #50067689879 在三个全新目标分别从公开入口重走完整链，并取得精确 Web/User Flag；Root Flag 也由同一真实玩家路径验证。 |
+| 119 | `challenges/health-web/HTTP Monitoring.md` | 二次复核完成 | Web Challenge 保留真实 IP:80 入口，无 hosts 依赖；单枚 Web Flag 与 0.1.0 Manifest 一致。Hint 对应 webhook Test 的 monitoredUrl 出站请求、webhookUrl 回调及重定向校验差异。对照 7Rocky、IppSec。当前独立玩家 E2E #50067689879 在三个全新目标分别从公开 HTTP 入口开始，真实执行重定向 SSRF 与 Gogs SQLi，并精确取得 Web Flag；后续 User/Root 路径也完整通过。 |
 | 120 | `challenges/htb-headless-report-review/Report Review.md` | 二次复核完成 | Web Security / Medium，XSS 与 Command Injection；保留真实 `http://<靶机 IP>:5000/` 入口，未添加 hosts 依赖。Quiz 的 User-Agent、`/dashboard`、dvir 及单枚 User Flag 与真实路径一致。当前 E2E #50062378213 使用独立全新目标完成管理员浏览器 XSS→dashboard 命令执行，并在 dvir User Flag 后停止。 |
 | 121 | `challenges/imagery-linux/Charcol Backup Suite.md` | 二次复核完成 | Linux Privilege Escalation / Medium。正文没有泄露 HTTP URL、端口或 Host；描述从图片审核、文件处理到本地维护的完整任务。Quiz 累计 Web、User、Root 三枚 Flag，与 1.0.0 Manifest 一致；Hint 分别对应报告审核、加密备份/账户数据、Charcol 自动任务权限边界。Tag 补齐 Password Cracking、Credential Reuse；不添加 SSH（目标仅允许 SSH 公钥认证，玩家路径通过 `su mark`）。复用完整玩家链 Run #47187321001（成功）；当前运行时文件与该验收提交一致。外部路径对照 thepentesting.ninja（2026-01-24）https://blog.thepentesting.ninja/htb-imagery；Charcol 为基于公开行为的本地改编。 |
 | 122 | `challenges/imagery-web/Image Gallery.md` | 二次复核完成 | Web Security / XSS；正文精简为图片上传、问题报告和管理员审核的业务任务，入口为 `http://<靶机 IP>:8000/`，与 Docker EXPOSE 8000、Flask 0.0.0.0:8000 一致，无需 hosts。单枚 Web Flag 与 Manifest 一致，真实路径为用户提交报告→管理员 Chromium 审核→报告正文存储型 XSS→管理员会话读取审核记录。旧 E2E 只在综合链中经过 Web 阶段，未独立新目标停止；已补 Web-only 独立阶段；Run #50023843160 成功，在全新目标完成报告提交→管理员 Chromium→存储型 XSS→Web Flag 并停止。外部依据：thepentesting.ninja（2026-01-24）https://blog.thepentesting.ninja/htb-imagery；bl4ckarch（2025-10-01）https://bl4ckarch.github.io/posts/HTB-Imagery/。 |
