@@ -9,9 +9,7 @@ lab: health
 
 # SSH Access
 
-从公开的 Health Monitoring Tool 入口开始，完成内部 Gogs 数据访问与凭据恢复，再通过真实 SSH 服务取得普通 Linux 用户的访问权限。本题从全新靶机状态独立起步，不依赖 Web Challenge 的完成记录。
-
-**访问入口：** `http://<靶机 IP>:80/`。直接通过目标 IP 访问，无需配置 hosts 或额外域名；主机 SSH 服务位于 TCP 22。
+这台主机同时运行着服务监控应用与内部代码托管服务。调查它们之间的访问边界和凭据管理方式，取得普通 Linux 用户的访问权限。
 
 ~~~quiz
 title: Retrieve the internal application's Flag
