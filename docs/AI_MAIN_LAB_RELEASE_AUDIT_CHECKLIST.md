@@ -20,12 +20,12 @@
 第二轮复核单独统计，不覆盖首轮状态。逐项追踪表：`docs/AI_MAIN_LAB_RELEASE_AUDIT_RECHECK_TRACKER.md`。
 
 - 首轮曾标记完成的母集：**180 项**（57 个 Lab 总项 + 123 份 Challenge 文件）。
-- 第二轮已完成：**60 项**（21 个 Lab 总项 + 39 份 Challenge 文件）。
+- 第二轮已完成：**65 项**（22 个 Lab 总项 + 43 份 Challenge 文件）。
 - 第二轮进行中：**2 项**（Editorial：1 个 Lab 总项 + 1 份 Challenge 文件）。
-- 尚未开始第二轮：**118 项**。
+- 尚未开始第二轮：**113 项**。
 - 另有 Caption 的 3 份 Challenge 原本属于首轮 `[~]`，不计入 180 项母集；本轮已开始修订，静态内容验收待补。
 
-因此，当前本轮累计触碰 77 项：60 项母集二次复核完成，Editorial 2 项仍待验收，另有 BountyHunter 两份、Cap 两份、Environment 两份、Era 六份 Challenge 已完成内容复核，Caption 3 份仍在处理中；首轮已完成母集中还有 118 项尚未二次复核。Cronos 静态内容契约 #49979536569 通过，运行时未修改，复用历史完整玩家链 #49269674624；CrossFit 静态内容契约 #49979939658 通过，运行时未修改，复用审查分支独立玩家/桌面验收 #49760603626；Cursed Stale Policy 静态内容契约 #49980564165 通过，运行时未修改，复用真实 Chromium E2E #48640053361；Delivery 静态内容契约 #49981336869 通过，运行时未修改，复用审查分支完整玩家/桌面/重启验收 #49726105566；Django Debug XSS 静态内容契约 #49982238810 通过，运行时未修改，复用审查分支完整玩家链及 patched negative control #49788965788。Editorial 发现原综合题缺少 Web Flag，已新增内部 API 可通过 SSRF 取得的独立 Web Flag，并更新 Manifest、镜像权限、API、玩家 E2E 和三枚累计 Quiz；当前玩家 E2E #49983468324 失败，原因尚待定位，不能关闭。不得把“已改文件”或“历史 E2E 通过”直接计为二次复核完成。
+因此，当前本轮累计触碰 82 项：65 项母集二次复核完成，Editorial 2 项仍待验收，另有 BountyHunter 两份、Cap 两份、Environment 两份、Era 六份 Challenge 已完成内容复核，Caption 3 份仍在处理中；首轮已完成母集中还有 113 项尚未二次复核。Cronos 静态内容契约 #49979536569 通过，运行时未修改，复用历史完整玩家链 #49269674624；CrossFit 静态内容契约 #49979939658 通过，运行时未修改，复用审查分支独立玩家/桌面验收 #49760603626；Cursed Stale Policy 静态内容契约 #49980564165 通过，运行时未修改，复用真实 Chromium E2E #48640053361；Delivery 静态内容契约 #49981336869 通过，运行时未修改，复用审查分支完整玩家/桌面/重启验收 #49726105566；Django Debug XSS 静态内容契约 #49982238810 通过，运行时未修改，复用审查分支完整玩家链及 patched negative control #49788965788。Editorial 发现原综合题缺少 Web Flag，已新增内部 API 可通过 SSRF 取得的独立 Web Flag，并更新 Manifest、镜像权限、API、玩家 E2E 和三枚累计 Quiz；当前玩家 E2E #49983468324 失败，原因尚待定位，不能关闭。不得把“已改文件”或“历史 E2E 通过”直接计为二次复核完成。
 
 ## 审查状态定义
 
@@ -144,7 +144,7 @@
 - [~] `forge` — 已对照公开 HTB Forge Writeup 与真实 Flask URL importer/redirect SSRF、localhost-only admin portal、urllib FTP handler、vsftpd chroot、OpenSSH 和 Python `pdb.post_mortem` 核对。按用户确认的教学结构收敛为三道 Challenge：Web `Internal Portal`（category `Web Security`、tag `SSRF`，直接提供 IP:80）；User `SSH Foothold`（从平台目标开始，完整覆盖 SSRF→FTP/FTPS 文件读取→SSH，累计提交 SSRF+FTP+User）；完整 Root `Forge`（从目标初始状态重新完成完整利用链，累计提交 SSRF+FTP+User+Root）。删除独立 FTP File Read Challenge 和重复的 Remote Manage Challenge；不再将完整 Root 学习路径误拆成“Root 专项”。三份正式 Challenge 的 front matter、正文、Quiz、Hint 已核对；Web 题直接提供真实入口，User/Root 不披露 HTTP URL；FTP Flag 保留为 User 与完整 Root 链中的中间里程碑，不再独立成题。Flag generator、Manifest/Quiz 静态断言和三个全新目标的玩家 E2E 由 Run #49771867305（commit `33ee5c07316e4b66db26d69cc77489e1c958b63c`）全绿验收：Web SSRF 目标、User 累计链、完整 Root 链均取得精确 Flag，普通 SSH 用户无法读取 Root Flag。其后仅修改 Root 题 Hint/目标措辞和审查记录，未改变 Flag、入口或运行路径。此前修复 Dockerfile 将 Root Flag 暴露到普通用户可读目录的问题。**Lab 仍保持部分完成：正式固定 Flag Manifest/Release 尚未执行。**
 - [x] `forgot` — 已对照公开路径核对 Host Header Injection → reset-link callback → Web Cache Deception → SSH diego → sudo TensorFlow 2.6.3 `preprocess_input_exprs_arg_string` / CVE-2022-29216。Web Challenge 为 `Web Security`，规范 Tags 为 `HTTP Host Header`、`Web Cache Deception`，直接 IP:80，无需 hosts；完整 Root Challenge 不披露 HTTP URL、攻击阶段预告或阶段数量，正文只保留业务背景与 root 总目标。Quiz 按真实发现顺序引导 Host、后台 GET、`/static`、缓存欺骗、管理员工单凭据、TensorFlow 函数和 CVE；Root Quiz 累计 Web、User、Root 三枚 Flag。`manifest_check.py` 核验 Question/Flag kind、顺序、答案、front matter、Tag 与入口。Fast Checks #49777265772 全绿；Full Acceptance #49777265654（commit `3a0a53bb523b0fdf3816e845d7f48c56343ae0d6`）全绿：随机未知初始密码→Host Header 回调重置→管理员缓存泄露→Web Flag→SSH User Flag→TensorFlow Root Flag，全部精确匹配；TensorFlow 2.6.4 负向控制、服务/数据库重启持久性均通过。该验收后仅修改 Guardian 文件和审查记录，Forgot 实现/Challenge 未再变化。固定 Manifest 0.1.0 与主分支 GHCR 发布 digest `sha256:1bf2421e136ae38664c60fa249e82cfbf4c1deb62ca32b1b929977a8a9440e1b` 已存在；本轮无靶机运行时变更，无需另发镜像。
 - [x] `funnel` — 已对照 HTB Funnel 官方页面与 OneBee 公开 Walkthrough https://onebee.blog/blog/htb/funnel/ 核对真实路径。Challenge 仍为一台 Linux Fundamentals / Network Services 练习、一个数据库 Flag，无虚构 Root 阶段。FTP 默认 Banner 恢复为真实 `220 (vsFTPd 3.0.3)`；Quiz 改为匿名 FTP 目录 `mail_backup`、PDF 默认密码、欢迎邮件中的默认账户、PostgreSQL、127.0.0.1、SSH Local Port Forwarding、`secrets` 数据库与 Flag。E2E 不再硬编码 Christine：从真实邮件解析五个候选账户，逐一使用 PDF 密码尝试 SSH，只有 Christine 成功；同时断言 Christine 无法执行本地 psql、PostgreSQL 仅监听回环、攻击者不能直连 5432，最终通过 SSH 本地转发取得与 Manifest 一致的 Flag。Full E2E #49420946509 通过；镜像 149,818,708 bytes，内存 48.04 MiB，10 PIDs。修复 README 失效 review.md 链接与从仓库根目录构建命令。运行时基于 Debian Bookworm / PostgreSQL 15，与原 HTB Ubuntu 20.04 环境有明确重建差异，已记录；没有宣称字节级复刻。
-- [x] `gavel` — 已对照 0xdf、IppSec 公开路径及真实 PHP 8.1/Apache 单一 `*:80` vhost/MySQL/Runkit7/原生 daemon。Apache 无 Host ACL/重定向，玩家端原本只用普通网络别名且不覆盖 Host；已将四道 Challenge 全部改为直接 IP:80，并修正 Root 术语。审查分支 Run #49724707900 全绿：Manifest、四道累计 Challenge、正常业务、四枚精确 Flag 和无 Host 头直接 IP smoke 均通过。
+- [x] `gavel` — Challenge 内容二次复核完成。四道题全部中文化命名；Web 专项保留直接 IP 入口，User/Root 非 Web 题删除 HTTP URL、端口和“无需 hosts”说明；Root 正文删除四阶段数量披露。修正 Summary、Category/Tags、Flag 标题和 Hint；Root Quiz 从原先只覆盖本地 daemon 的三道问题扩展为完整路径的关键观察点。四道题累计 Flag 顺序保持 flag01 → web → user → root，答案与 0.1.0 Manifest/Seed 一致。中文文件名已同步 release generator 和 E2E workflow；运行时、Manifest、Seed 和独立攻击脚本均与 Run #49724707900 的证据提交一致，不重跑。公开原题参考 HTB 官方页面、IppSec 演示及 Logan Dawson/0xdf 路径；本地 `RULE_PATH` PHP 配置选择是对原题 root daemon 配置绕过的教学改编，不声称二进制等价。
 - [x] `goodgames` — 已对照 0xdf 原始 Walkthrough https://0xdf.gitlab.io/2022/02/23/htb-goodgames.html 与 7Rocky 交叉核对。真实 Flask/SQLite 登录 SQLi、管理员 MD5 摘要恢复、内部管理站点链接、存储型 Jinja2 SSTI 与 Web Flag 路径一致；公开入口直接 IP:5000，无需端口侦察或公开站点 hosts 映射。管理员账户页面链接提供内部主机名，只有此后才需 hosts/Host。8 道 Question + 1 Flag 的答案、Hint、顺序与 Writeup 已核对；修正原先错误的 vhost 字典枚举描述。Full E2E #61 https://github.com/10010100111000/AttackBoxModule/actions/runs/49447397604 全绿：Manifest/Quiz、Writeup、Flag 生成器幂等性、语法、真实镜像构建、健康检查、普通会员注册/登录/注销、重复邮箱拒绝、联系表单/评论持久化、SQLi 管理员身份与摘要提取、离线弱口令恢复、内部 Host 登录、Jinja2 求值、augustus 执行身份及精确 Web Flag 均通过。最终镜像 56,798,652 bytes。TryToPwn 明确不实现原题 Docker 逃逸与宿主机 Root；当前仅有 Web Flag。
 - [x] `guardian` — 已对照 d3vn0mi（2026-06-27）与 IppSec（2026-02-28）公开路径核对：Chat IDOR → Gitea 源码/凭据 → PhpSpreadsheet XLSX stored XSS → lecturer session → admin CSRF → PHP Filter Chain/www-data → hash/salt 离线恢复 → OpenSSH/Jamil → 可写 Python utility/Mark → `safeapache2ctl` 真实 Apache module loader/目标容器 UID 0。七枚 Flag 均由 Manifest、真实权限边界和独立玩家路径交叉验证。Challenge 为完整 Linux Privilege Escalation / Hard，不提供 HTTP URL、端口或 hosts 初始入口；Tags IDOR、XSS、CSRF、LFI、Password Cracking、SSH、Sudo；七枚 Flag Quiz 与 Manifest 顺序一致，Hint 对应实际线索。修正 E2E 硬编码 chat user ID 1/2，改为从学生通讯录可见姓名和链接动态发现 admin/Jamil ID；工作流新增入口、Quiz/Manifest、动态 IDOR 静态契约。Full Acceptance #49781848852（commit `c6c8f1fb6880598d7df3ce0ad1949a3c73fb257b`）全绿：镜像构建、PhpSpreadsheet 3.7.0 漏洞行为与 3.8.0 修复版对照、精确 Ubuntu package revisions、Flag 权限边界、讲师课程隔离、71 项 Chromium 前端检查、独立非 root 七 Flag 完整玩家链、重启持久性、资源报告与清理全部通过。随后 Challenge 正文/标题措辞修订后的 Full Acceptance #49786841050 再次全绿，七 Flag 玩家链、Chromium、课程隔离、重启和清理全部复验成功。玩家链明确取得 chat、lecturer、admin、www-data、Jamil、Mark、Root 七枚精确 Flag。之后仅调整 Challenge 文字，未改变入口、答案、Hint 引导目标或利用路径，复用该 E2E。主分支已有历史镜像发布；本轮未发布 GHCR、未创建 PR、未合并 main。
 - [x] `hacknet` — 已对照 0xdf（2026-01-17）与 lnn0v4Sec 公开 walkthrough 核对真实路径：Django username SSTI/likes QuerySet → Mikey SSH → Django FileBasedCache pickle 执行切换 Sandy → GPG 私钥口令离线恢复 → 解密增量 SQL backups → 复用历史 root credential。复刻使用 Debian 12 / Nginx / Django 4.2.16（原始 Django 精确版本未公开），保留真实 Django 模板、FileBasedCache pickle、OpenSSH、GPG、MariaDB，版本差异记录在 source-lock。三道 Challenge：Web-only `Community Portal`（Web Flag）、User `HackNet Social`（累计 Web+User）、完整 Root `From Mikey to Root`（累计 Web+User+Sandy+Backup+Root）。修正 User/Root 非 Web 题错误披露 HTTP URL/hosts，只有 Web 题保留 IP:80 与 hosts 指引；玩家从无 Host 的目标请求观察 Nginx 301 后动态发现 canonical hostname。Root 题将“system administrator”修正为“root user”，删除组件型 GPG Tag，改用 Insecure Deserialization、Password Cracking、Credential Reuse、SSH 等真实考点。玩家路径工具支持 `web`、`user`、`root` stop point；Full Acceptance #49787745128（commit `325b8ea0786abf13351035d71bd3992e8142a8bc`）全绿：静态入口/累计 Flag 契约、镜像构建，三个独立全新目标分别完成 Web-only、Web+User、完整五 Flag Root 玩家路径；真实 301 host discovery、Django SSTI、Mikey SSH、FileBasedCache pickle→Sandy、SFTP GPG key/backups、John Jumbo 离线口令恢复、增量 SQL backup 分析和 root SSH 均通过，临时网络/目标清理成功。Build/normal-business/desktop Chromium/权限/备份/重启 Smoke #49787620352 全绿。
@@ -391,13 +391,13 @@
 ### funnel
 - [x] `challenges/funnel/Funnel.md` — 正文改为新员工入职资料与账户安全的业务情境；删除重复靶机 IP/hosts 说明，以及提前暴露 PostgreSQL 回环监听和 SSH 隧道的内容。Summary 与正文区分；保留 Linux Fundamentals / Easy，Tag 收敛为规范 FTP、SSH、Credential Reuse。7 道 Question 与 Flag 均对应真实可观察路径，答案与 PDF、邮件、监听套接字、SSH -L、数据库及 Manifest 一致；Flag Hint 不再直接给出 `secrets` 数据库名。复用当前实现对应的完整玩家 E2E #49420946509，运行时与测试文件均未变化。
 ### gavel-complete
-- [x] `challenges/gavel-complete/Gavel-Complete.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/gavel-complete/完整主机安全评估.md` — 中文化显示名称与业务背景；删除非 Web HTTP 入口和“四个阶段”披露；补齐完整 Root 路径 Question：Git 元数据、PDO、bcrypt、Runkit、www-data、DenyUsers/su、gavel-seller、Unix Socket、RULE_PATH、disable_functions；四枚 Flag 累计正确。Hint 改为玩家可从二进制/配置观察的方向，不引用仓库内不可访问的 C 源码。
 ### gavel-pdo
-- [x] `challenges/gavel-pdo/Gavel-Sort-Order.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/gavel-pdo/库存查询审计.md` — Summary/正文聚焦库存查询与账户数据隔离；删除正文提前告知公开源码历史；保留 Web IP 直达入口；Tag 收敛为 SQLi；Question 答案对应真实页面、sort 参数、PDO 模拟预处理和公开 Git 目录；单枚 Flag 正确。
 ### gavel-runkit
-- [x] `challenges/gavel-runkit/Gavel-Rules.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/gavel-runkit/竞拍规则执行.md` — Summary/正文聚焦竞拍规则保存与执行；保留 Web IP 直达入口；Tag 收敛为 SQLi/PHP Code Injection；Question 对应 Runkit 函数、真实出价端点和 www-data 执行身份；Flag01+Web 累计正确。
 ### gavel-user
-- [x] `challenges/gavel-user/Gavel-User.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/gavel-user/本地账户权限审查.md` — 删除非 Web HTTP 入口及 Apache/hosts 说明；正文聚焦应用账户到本地账户的权限边界；Question 覆盖 Git、PDO、bcrypt、Runkit、DenyUsers 和 su；Flag01+Web+User 累计正确。
 ### goodgames
 - [x] `challenges/goodgames/GoodGames.md` — 8 道知识 Quiz + 1 枚 Web Flag；答案与真实登录路径、SQLi 输入字段、UNION、admin 账户、MD5 摘要、离线口令、管理员页中暴露的内部主机名、SSTI 命令身份一致。修正内部主机名题目的 Hint：从管理员账户页面查看管理入口，不先猜 Host。正文明确只到 Web 服务账户 Flag，端口 5000，无 hosts 映射要求；若使用浏览器访问内部管理页，再按题目发现的主机名映射或设置 Host。Password Cracking / Credential Reuse 标签与真实路径一致。原 Root / Docker Escape 不作为本 Lab 目标。
 ### guardian
@@ -783,6 +783,16 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - 镜像与资源：239,142,712 bytes；运行内存 386.5 MiB；50 PIDs。
 - 重建边界：原始 gavel-util/gaveld ELF 未公开；C 客户端和 daemon 是明确标注的协议/行为重建，不声称二进制等价。Flag 01 和 Web Flag 是 TryToPwn 新增教学阶段，原题 User/Root 目标保持独立说明。
 - 判定：四道 Challenge 的题面、Quiz、Hint、Flag 顺序和真实玩家路径一致，PASS。审查分支未创建 PR、未合并 main。
+
+## Gavel 二次复核记录（2026-12-17）
+
+- 当前四份 Challenge 已改为中文显示名称：`库存查询审计`、`竞拍规则执行`、`本地账户权限审查`、`完整主机安全评估`。release generator 与 E2E workflow 的路径引用同步更新。
+- 内容修复：Web 题保留直接 IP 入口；User/Root 非 Web 题移除 HTTP URL/端口/hosts 说明；Root 正文不再提前披露阶段数量。各题 Summary、正文、Quiz 标题、Prompt、Hint 与 Tag 按当前规范重写，保持四道题不同的学习范围和文风。
+- 完整 Root Quiz 新增覆盖初始侦察与关键权限边界的问题，避免只问最后的 daemon 细节；问题答案分别可由公开 Git 内容、SQLi 暴露的账户摘要、PHP 应用行为、SSH 规则、账户组、可执行文件字符串和 PHP 配置观察验证。Hint 不再要求访问仓库内的 C 源码。
+- 原题参考：[HTB Gavel](https://www.hackthebox.com/machines/gavel)、[IppSec 演示](https://www.youtube.com/watch?v=OwcHZag2trY)、[Logan Dawson](https://logandawson.com/writeups/machines/gavel/)、[0xdf](https://0xdf.gitlab.io/2026/03/14/htb-gavel.html)。原题链为 Git 暴露 → PDO 模拟预处理 SQLi → auctioneer bcrypt → Runkit PHP 规则执行 → 本地用户切换 → root-owned daemon/PHP sandbox。
+- 本地实现差异：C 客户端与 daemon 是行为重建，不是原始 ELF；本地 root 路径使用调用方传入的 `RULE_PATH` 选择 PHP 配置，属于改编实现。Challenge 已按本地真实路径编写，不冒称逐字节复刻原题。
+- 证据复用：Run #49724707900 全绿，独立非 root attacker 通过真实 HTTP/账户/出价/本地切换/daemon 协议路径取得四枚精确 Flag。与证据提交比较，Dockerfile、Apache/PHP 配置、应用 SQLi/Runkit 代码、daemon、数据库 Seed、四枚 Flag/Manifest 和 `tests/attack.py` 均未变化；只修改 Challenge 内容、显示文件名、release generator 路径和 E2E workflow 触发过滤。复用该玩家 E2E，不重跑。
+- 判定：四份 Challenge 内容二次复核通过；Flag 与运行时未变，不需要重新构建镜像或运行完整 E2E。
 
 ## GoodGames 审查记录（2026-12-15）
 
