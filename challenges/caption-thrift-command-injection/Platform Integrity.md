@@ -60,28 +60,6 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 确认日志处理服务的 RPC 方法
-kind: question
-prompt: |
-  Apache Thrift 服务用于读取并处理日志文件的 RPC 方法名称是什么？
-answer: "ReadLogFile"
-match: trim
-hint: |
-  查看服务公开的 Thrift IDL，确认客户端可以调用的方法。
-~~~
-
-~~~quiz
-title: 确认被解析的日志字段
-kind: question
-prompt: |
-  Thrift 日志处理程序从日志行中提取并拼接进处理命令的 HTTP 字段名称是什么？
-answer: "user-agent"
-match: trim
-hint: |
-  对照服务端正则表达式与日志处理代码，确认哪个字段值会进入后续命令字符串。
-~~~
-
-~~~quiz
 title: 获取 root 用户的 Flag
 kind: flag
 prompt: |
@@ -89,5 +67,5 @@ prompt: |
 answer: "TTP{q3v6b2m7r5x7c4nd}"
 match: trim
 hint: |
-  检查日志字段在处理程序中的使用方式，以及 root 运行的 Thrift 服务如何执行日志处理命令。
+  检查本机后台进程的运行身份，以及外部输入是否会影响高权限进程执行的操作。
 ~~~
