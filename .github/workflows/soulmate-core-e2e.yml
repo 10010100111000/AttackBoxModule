@@ -86,12 +86,12 @@ jobs:
           assert not (root / "labs/soulmate/flags/web.txt").exists()
           assert not (root / "labs/soulmate/flags/credential.txt").exists()
           expected = {
-              "challenges/soulmate-crushftp-admin-access/CrushFTP Admin Access.md": [flags["admin"]],
-              "challenges/soulmate-php-webshell-upload/PHP Webshell Upload.md": [flags["web"]],
-              "challenges/soulmate-erlang-credentials/Erlang Credentials.md": [flags["credential"]],
-              "challenges/soulmate-ssh-foothold/SSH Foothold.md": [flags["user"]],
-              "challenges/soulmate-erlang-ssh/Erlang SSH.md": [flags["root"]],
-              "challenges/soulmate-full-chain/Soulmate.md": [flags[n] for n in ("admin", "web", "credential", "user", "root")],
+              "challenges/soulmate-crushftp-admin-access/文件门户权限审查.md": [flags["admin"]],
+              "challenges/soulmate-php-webshell-upload/文件写入边界审查.md": [flags["admin"], flags["web"]],
+              "challenges/soulmate-erlang-credentials/服务身份资料审查.md": [flags["admin"], flags["web"], flags["credential"]],
+              "challenges/soulmate-ssh-foothold/主机账户访问审查.md": [flags["admin"], flags["web"], flags["credential"], flags["user"]],
+              "challenges/soulmate-erlang-ssh/系统服务权限审查.md": [flags[n] for n in ("admin", "web", "credential", "user", "root")],
+              "challenges/soulmate-full-chain/社区平台安全审计.md": [flags[n] for n in ("admin", "web", "credential", "user", "root")],
           }
           for filename, answers in expected.items():
               content = (root / filename).read_text()
