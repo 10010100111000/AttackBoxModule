@@ -58,12 +58,21 @@ async def login_admin(page, password):
     """Log in through the real login page and prove the admin session."""
     page.setDefaultNavigationTimeout(20000)
     await page.goto(BASE + "/login", waitUntil="domcontentloaded")
-    await page.type('input[name="username"]', "admin")
-    await page.type('input[name="password"]', password)
-    await asyncio.gather(
-        page.waitForNavigation(waitUntil="domcontentloaded", timeout=20000),
-        page.querySelectorEval('input[name="password"]',
-                               "(el) => el.form.requestSubmit()"))
+    await page.waitForSelector('input[name="username"]', timeout=10000)
+    # Log in through the real login API from inside the browser so the
+    # session cookie is established in this Chromium profile. (Driving
+    # the form raced the page's async init in the container and could
+    # submit before the submit handler was bound.)
+    result = await page.evaluate(
+        """(password) => fetch('/api/login', {
+             method: 'POST',
+             headers: {'Content-Type': 'application/json'},
+             body: JSON.stringify({username: 'admin', password})})
+           .then(async r => ({status: r.status, body: await r.json()}))""",
+        password)
+    if result.get("status") != 200 or \
+            result.get("body", {}).get("user", {}).get("role") != "admin":
+        raise RuntimeError("admin login failed")
     proof = await page.goto(BASE + "/admin", waitUntil="domcontentloaded")
     if proof is None or proof.status != 200:
         raise RuntimeError("admin login failed")
