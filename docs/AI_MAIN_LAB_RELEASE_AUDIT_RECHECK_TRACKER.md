@@ -11,11 +11,11 @@
 | 二次复核状态 | 数量 | 说明 |
 |---|---:|---|
 | 二次复核完成 | 37 | 11 个 Lab 总项 + 26 份 Challenge 文件 |
-| 复核中 / 待验收 | 2 | Editorial：1 个 Lab 总项 + 1 份 Challenge 文件 |
-| 待二次复核 | 141 | 尚未开始第二轮检查 |
+| 复核中 / 待验收 | 4 | Editorial、Alert：各 1 个 Lab 总项 + 1 份 Challenge 文件 |
+| 待二次复核 | 139 | 尚未开始第二轮检查 |
 | **历史首轮已完成母集** | **180** | 37 + 2 + 141 |
 
-另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。本轮累计触碰 42 项：37 项二次复核完成，Editorial 2 项正在复核，Caption 3 份仍在处理中。
+另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。本轮累计触碰 44 项：37 项二次复核完成，Editorial 2 项、Alert 2 项正在复核，Caption 3 份仍在处理中。
 
 ## 已完成二次复核的 37 项
 
@@ -45,7 +45,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 
 | # | 原首轮项目 | 二次复核状态 | 本轮证据 / 备注 |
 |---:|---|---|---|
-| 1 | `alert` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 1 | `alert` | 复核中 / 待验收 | 二次复核发现消息写入/读取目录不一致：`contact.php` 与 `messages.php` 原先指向 `/srv/alert/site/messages/`，而 bot 读取 `/srv/alert/messages/`；已修正两个 PHP 文件统一使用 `/srv/alert/messages/`。修复提交 `a09e585b25e653dd85fa2a617b47609d0e245c03`、`ac7b18831e3c2426a603c06b9d4a3f95ed021d14`。当前分支尚无 Alert 专属 E2E Run，待针对性验收。
 | 2 | `bike` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 3 | `bountyhunter` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 4 | `cap` | 待二次复核 | 尚未开始本轮二次复核。 |
@@ -106,7 +106,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 59 | `challenges/10-validation/Validation.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 60 | `challenges/11-usage/blind-recovery.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 61 | `challenges/12-union-qualifier/uhc-qualifier.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 62 | `challenges/alert/Blind-Review.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 62 | `challenges/alert/Blind-Review.md` | 复核中 / 待验收 | 正文入口 `http://<靶机IP>:8080/` 与 `EXPOSE 8080`、`0.0.0.0:8080` 一致；Quiz 的 `link_share`、外部 403 与 Flag 答案分别对应 `visualizer.php`、`messages.php`、Manifest。真实链为 Markdown HTML passthrough → 站点团队 Chromium → loopback-only `messages.php` → 路径遍历读取私有 Web Flag。修正消息目录不一致后，待当前分支玩家 E2E 与静态内容验收。
 | 63 | `challenges/artificial/Artificial.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 64 | `challenges/bike/Bike.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 65 | `challenges/boardlight-web/BoardLight Web.md` | 待二次复核 | 尚未开始本轮二次复核。 |
