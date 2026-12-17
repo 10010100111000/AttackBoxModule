@@ -103,8 +103,8 @@
 
 - [x] `alert` — 已对照 0xdf、IppSec 公开利用路径与当前实现复核 Markdown 上传/分享、管理员 Chromium 审阅、loopback 消息读取及文件路径遍历。入口为 HTTP IP:8080，无需 hosts。三道 Quiz 的 `link_share`、外部访问 403 和 Web Flag 均与实现/Manifest 一致；修正“攻击沙箱”这一不存在的称呼，并润色正文叙事、Flag 目标及 Hint。当前仅修改 Challenge 文案，Docker 与玩家链实现未变，复用历史完整浏览器链 CI #46173478010，不重跑 E2E。
 - [x] `artificial` — 已对照 0xdf/HackPaper 公开路径及真实 TensorFlow 2.13.1 HDF5 Lambda、Flask/SQLite、SSH、Backrest 1.7.2、Restic 0.17.3。Web-only 两枚 Flag 分别对应 Flask 会话签名密钥前缀与 SQLite 现有用户表中的模型审核账户；综合题六枚 Flag 对应会话密钥、模型审核账户、gael、Backrest JWT 密钥、备份快照审计配置及 root。两份题面均保留 `artificial.trytopwn.test` 映射要求：Nginx 对 Host 有真实重定向，直接 IP 不是正确初始入口。回溯修正 Web Tag 为规范名称 `Insecure Deserialization`，重写两份正文叙事，明确各 Flag 的实际目标，并将“系统管理员”统一改为 `root`。本次仅修改 Challenge 文案和 Tag，Docker/利用实现未变，复用当前分支独立玩家 E2E #49268139625，不重跑 E2E。
-- [~] `base` — 已修正综合题入口：Base 是 Linux Privilege Escalation，不再给 HTTP URL；Web 专项仍保留 IP:80。综合题累计 User/Web 共用的 Flag 与 Root Flag，并恢复 `find -exec` 学习节点。Flag 生成器标题映射与 Quiz 已对齐；E2E 新增 www-data 读取同一 User Flag 的断言但未执行。正式 release Manifest 尚未生成，保留部分完成。
-- [~] `bashed` — 已修正渐进式 Flag：综合题包含 User/Root；PHPBash Web 专项止于 Web 服务账户可读取的 User Flag；Root Cron 专项从目标初始状态重新完成前序路径，并累计 User/Root 两枚 Flag。Root/综合题不再给 HTTP URL，只有 Web 专项给 IP:80。`generate_bashed_release.py` 已同步 Root 专项答案顺序；Docker 未改、不重跑 E2E。
+- [~] `base` — Base Web 与综合题的 Quiz 顺序已修正：先发现 Vim 交换文件 `.swp`，再从文件内容确认 `strcmp`；Web 专项移除了开发者视角的“本题结束/不要求 SSH 或 Root”说明，改为玩家任务。只有 Web 专项提供 IP:80；综合题不披露 HTTP URL/端口。Manifest/两枚 Flag 与 Web 复用关系正确。仍部分完成：现有 `base-e2e.yml` 只在一个干净实例执行完整链，没有单独以全新实例验证 Web-only 在 www-data Flag 后停止；不重跑已有完整链，需补独立阶段证据。
+- [~] `bashed` — 三道题的 Flag 累计关系正确；只有 PHPBash Web 专项提供 IP:80，综合题与 Root 专项不披露 HTTP URL。已删除 Web 题的开发者阶段说明，Root Hint 不再泄露 `www-data`、`scriptmanager`、`sudo` 和 `/scripts` 具体路径；Root Quiz 标题改为目标身份 Flag，难度由 Medium 修正为 Easy，与 HTB Bashed Easy 一致。仍部分完成：`bashed-e2e.yml` 当前只在一个实例运行完整链，没有分别在干净实例验证 Web-only/User 停止点与 Root 专项独立起步；不重跑已有完整链，需补独立阶段验收。
 - [x] `bike` — IP:80 入口正确；Handlebars 4.1.1 模板源注入与公开 SSTI 利用路径一致；现有 CI 从独立 HTTP attacker 验证 root 上下文并取得精确版本 Flag，完整 E2E 有效，无需改题面。
 - [~] `boardlight` — Web/User/Root 三题的 Flag 目标与累计关系正确；只有 Web 题提供 IP:80 入口，User/Root 不预告 CRM Host 或 HTTP URL。发现 Web Challenge 原本缺少 Hint，已补充从公开站点检查虚拟主机线索、再检查 CRM 网站编辑功能的引导，不直接泄露 CVE 或 payload。仍未完全关闭：现有 `boardlight-lab.yml` 在同一目标上先取得 Web 凭据，再继续 SSH/User/Root；Root 阶段测试从已有凭据开始，尚未单独证明 Root Challenge 能从全新目标独立起步。已有完整链 E2E 不重跑；需要补齐独立阶段验收后才能标记完成。
 - [x] `bountyhunter` — 两道正式题：XML External Entity（Web 凭据发现）与 BountyHunter（完整 Root 综合题）。正式 `0.1.0` Manifest、镜像 seed 与 Root Challenge 答案一致；Dockerfile 已将 Manifest 烘焙进镜像并在构建与启动阶段校验。独立 Web/Root E2E #49959969605 与正式版本镜像构建/健康检查 #49959969530 均通过；本轮不再重跑。审查分支不推送 GHCR、不合并 main。
@@ -1071,23 +1071,23 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - 公开资料：0xdf https://0xdf.gitlab.io/2020/04/21/htb-base.html；HTB 官方机器页 https://www.hackthebox.com/machines/base。
 - 公开路径：HTTP 80 → Apache directory listing /login → 暴露 Vim swap `.swp` → PHP 7.2 `strcmp(array,string)` 返回 NULL + loose `==0` 认证绕过 → 上传 PHP → www-data → 应用配置中 lewis/john 密码复用 → SSH john / User → sudo `/usr/bin/find` `-exec` → Root。
 - 本地实现：真实 PHP 7.2、Apache、OpenSSH、GNU find、sudo；Vim swap 内容和登录逻辑对照原始 writeup，上传是实际 PHP 文件执行。
-- Challenge：Base Web 为 Web Security 目标，止于 Web 执行上下文可取得的 User Flag；Base integrated 从初始入口独立完成 Web→SSH→Root，提交 User + Root 两枚 Flag。两题共享同一 User Flag 是综合题复习，不依赖运行状态。
+- Challenge：Base Web 为 Web Security 专项，直接提供 IP:80，止于 www-data 可读取的共享 User Flag；综合题是 Linux Privilege Escalation，从平台目标开始独立完成完整 Web→SSH→Root 路径，提交 User+Root。两题共享同一物理 Flag，不依赖运行状态。综合题不提供 HTTP URL/端口。
 - 入口：Web 与 integrated 题均已明确 `http://<靶机IP>:80/`；Dockerfile 发布 HTTP 80/SSH 22。
-- Quiz：strcmp、.swp、PHP 7.2 NULL、/_uploaded/、www-data、john、find、-exec 与实际源代码/权限路径一致；Flag 对应版本 Manifest。
-- E2E：README 声明独立 attacker 从 HTTP+SSH 真实利用链取得两枚 Flag；需检查 workflow 当前 HEAD 的执行脚本是否没有直接读取目标 Flag。待分支 CI 复验。
-- 判定：入口 FIXED；Quiz 与路径匹配；E2E 代码需最终 CI 复验。
+- Quiz：原先 `strcmp` 问题排在 `.swp` 发现之前，违背玩家实际发现顺序；现已在 Base Web 与综合题中调整为先确认编辑器遗留文件扩展名，再检查其中的登录比较函数，后续 PHP 7.2 返回值、上传路径、www-data、Flag、john、sudo find、`-exec` 顺序与真实利用路径一致。Manifest/seed/Flag 答案保持不变。
+- E2E：`labs/base/exploit.py` 从 HTTP 入口检查 `/login/` 目录列表和真实 `login.php.swp`，执行 PHP 7.2 `strcmp` 数组绕过、真实上传 PHP、以 www-data 读取共享 User Flag、读取配置并 SSH john、sudo find 取得 Root。当前 workflow 只在一个干净实例执行完整链；虽经过 Web Flag 后继续完成全链，但没有单独启动 Web-only 实例并在该 Flag 后停止，因此不能把它当作每道 Challenge 的独立阶段验收。题面本轮纯文字修订不重跑 E2E，保留部分完成。
+- 判定：Web/综合题入口披露、Quiz 顺序、Flag 与 Hint 已修正；独立 Web-only E2E 证据仍缺，保持部分完成。
 
 ## Bashed 审查记录（2026-12-14）
 
-- Lab / Challenge：`bashed`；Bashed integrated、Developer Console、Scheduled Maintenance。
+- Lab / Challenge：`bashed`；Bashed integrated、PHPBash Web Shell、Root Cron（文件名仍为 root-cron.md，显示名称需后续考虑是否更中性）。
 - 公开资料：0xdf https://0xdf.gitlab.io/2018/04/29/htb-bashed.html；HTB 官方机器页 https://www.hackthebox.com/machines/bashed；Arrexel/phpbash upstream source https://github.com/Arrexel/phpbash。
 - 公开路径：HTTP 80 public development site → 目录枚举发现 `/dev/` → 原始 PHPBash → www-data → sudo -u scriptmanager → 修改 `/scripts/test.py` → root cron 每分钟执行 → Root。
 - 实现证据：原始 PHPBash full/minified 文件以 upstream Git blob hash 固定；Apache/PHP 实际运行 shell_exec；sudoers 真实授权 www-data→scriptmanager；root cron 执行真实 Python 文件。
-- Challenge 原问题：Scheduled Maintenance focused Root 题原先直接要求“已取得 www-data”，依赖其他题完成。已改为从全新实例公开 HTTP 网站开始，独立发现 PHPBash、取得 www-data、切换 scriptmanager 并完成 root cron。
-- 入口：Bashed、Developer Console、Scheduled Maintenance 三题均明确 `http://<靶机IP>:80/`，符合 Apache 80 默认站点。
+- Challenge 原问题：Root 专项原先直接要求“已取得 www-data”，形成跨题前置依赖；现已改为从平台目标的业务交接场景开始，不提供 HTTP URL。Web 专项保留 IP:80。Web 专项原文中开发者视角的阶段结束说明已删除；Root Hint 已移除 www-data、scriptmanager、sudo 和 `/scripts` 等具体攻击路线信息，改为观察高权限操作与计划任务文件边界。Root 专项难度从 Medium 修正为 Easy，与 HTB 官方 Bashed Easy 难度一致。
+- 入口：只有 PHPBash Web Shell 专项提供 `http://<靶机IP>:80/`；Bashed integrated 与 Root Cron 均为非 Web Challenge，不提供 HTTP URL/端口，玩家从平台目标开始。
 - Quiz：User Flag / Root Flag 与 versioned release 同步；两道 focused 题分别提交对应阶段 Flag，integrated 题包含 User+Root 两枚 Flag。
-- E2E：`labs/bashed/tests/attack_path.py` 从独立 attacker 的 HTTP 首页开始，执行原 PHPBash、sudo pivot、修改真实 cron 脚本，等待 root cron 执行后验证 UID 0 和 Root Flag；不直接读取目标文件。完整链已在 dedicated workflow 中实现。
-- 判定：Root focused 题独立起步 FIXED；E2E 完整，待本分支 PR CI 复验。
+- E2E：`labs/bashed/tests/attack_path.py` 从公开首页开始，发现原始 PHPBash、以 www-data 执行、sudo 到 scriptmanager、修改真实 `/scripts/test.py`，等待 root cron 执行并验证 UID 0/Root Flag；这证明完整链，但当前 workflow 只启动一个目标运行综合链，没有分别在全新实例验证 Web-only 停止点和 Root 专项独立起步。题面纯文字修订不重跑已有 E2E，仍需补独立阶段验收。
+- 判定：三道题正文、Summary、Hint、入口与 Flag 累计关系已修正；独立 Web/Root 阶段 E2E 证据仍不足，保持部分完成。
 
 ## 完成条件
 
