@@ -94,7 +94,7 @@ jobs:
               assert questions == spec["questions"], (filename, questions)
               assert answers == spec["flags"], (filename, answers)
               if spec["entry"] == "http":
-                  assert "**访问入口：** \`http://<靶机IP>/\`" in content
+                  assert "**访问入口：** `http://<靶机IP>/`" in content
               else:
                   assert "http://" not in content
                   assert "从初始状态开始" in content
