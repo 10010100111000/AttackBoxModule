@@ -82,7 +82,7 @@
 - Era：完整综合玩家链 Run #49407750300 已通过；独立 Challenge 文件仍有累计映射待复核项，不重复执行已通过的集成链。
 - Expressway：Root Challenge 累计 User+Root、User Challenge 单枚 User Flag、入口和 Hint 均由静态 Content Run #49763498118 验证；Service Smoke Run #49764130960 通过真实 sudo 版本、IKE/TFTP 服务和健康检查。旧 Player Run #49763127946 的 User 模式未在 User Flag 后停止，已修正测试与 workflow。最新 Player Run #49764172889 在两个全新目标分别验收：User 模式取得精确 User Flag 后立即停止，Root 模式从新目标重走 IKE→SSH 并验证 User+Root，包含 sudo 1.9.13p3 与 1.9.17 两条 Root 路径。Expressway 标记完成；Lab 仍未收录 catalog，未正式发布。
 
-**当前工作位置：Down Challenge 复核**。Cronos 四道专项与综合题已完成第二轮核对，独立阶段 E2E #50085349367 全绿；Devvortex 的 Joomla 4.2.6 Web-only 题面与玩家链 E2E #50086161640 全绿。当前复核 Down 的原始 curl/file://、netcat 参数注入、PSWM、SSH、sudo 路径，并补齐五份 Challenge 的累计 Flag 和独立阶段验收。
+**当前工作位置：Down 已完成，继续下一项未完成靶机**。Cronos 独立阶段 E2E #50085349367、Devvortex Web-only E2E #50086161640、Down 五阶段独立 E2E #50087940698 均全绿。Down 的五份 Challenge 累计 Flag、分类/Tag、入口和桌面浏览器 17 项检查已通过。
 
 ### 本轮 E2E 边界
 
@@ -130,7 +130,7 @@
 - [x] `devvortex` — Web-only Joomla 4.2.6 / CVE-2023-23752 配置泄露、凭据复用、Cassiopeia 模板 PHP 执行与 www-data Web Flag 全链通过；五个公开页面、跨页导航、Contact/Newsletter 表单、静态资源和输入校验通过。内容契约、Manifest/随机 CI Flag、Host 发现及独立非特权 HTTP attacker 均通过 Run #50086161640。
 - [x] `django-debug-xss` — 第二轮复核确认正式 Web Challenge 位于 `challenges/harbor-registry/港湾资料审查.md`，而非同名目录；原题面正文、Quiz 标题和题干为英文，Hint 对重复注册异常与编辑审核流程描述过细。现已全部中文化，保留直接 IP:8000 入口，Hint 收敛为异常响应与访问边界方向；文件重命名后同步 generator、E2E/release workflow。生成器新增只读 `--check`，静态内容契约 #49982238810 全绿。真实路径：正常注册 → 重复 username → PostgreSQL unique constraint / IntegrityError → Django 1.11.4 原生 DEBUG technical 500 traceback reflected XSS → 正常 Editorial 提交队列 → 目标内非 root Chromium 以真实 editor session 访问 → XSS 读取受保护 Flag 并回调。Docker/应用/测试/Flag 未改，复用审查分支 Full Acceptance #49788965788：Django 1.11.4 玩家链和 1.11.5 patched negative control 均通过；不重复运行 Docker。；合并验收证据：正式 Challenge 位于 `challenges/harbor-registry/港湾资料审查.md`；已将英文正文/Quiz 改为中文，收敛重复注册异常与编辑审核 Hint；生成器增加只读 `--check`，E2E/release 工作流路径同步。静态内容契约 #49982238810 通过；运行时未改，复用真实玩家链与 patched negative control #49788965788。
 - [~] `dog` — Web/User/Root 独立题面与 IP:80 入口已完成；当前分支 Run #49242010941 连续非 root 玩家链从公开 Git → Backdrop 原生模块安装/Web Flag → SSH User → sudo Bee Root 全部通过。
-- [~] `down` — 二次复核发现五份 Challenge 缺少 category/tags、Flag 未按渐进阶段累计，且非 Web 题泄露 HTTP 入口与开发验收说明；现已修正题面、规范标签、累计 Flag 生成器和五个全新目标的阶段 E2E，待当前 CI 完成。
+- [x] `down` — 二次复核发现五份 Challenge 缺少 category/tags、Flag 未按渐进阶段累计，且非 Web 题泄露 HTTP 入口与开发验收说明；现已修正题面、规范标签、累计 Flag 生成器和五个全新目标的阶段 E2E，待当前 CI 完成。
 - [x] `editorial` — 正式 0.2.0 Manifest、镜像 Flag 和三份 Challenge 的 Web→User→Root 累计答案一致；已修复 entrypoint 中损坏且重复的 Flag 校验与服务启动段，Web/User/Root 文件权限分别为 `root:dev 0640`、`dev:dev 0640`、`root:root 0600`。完整玩家 E2E #50061821114 全绿：两个独立新目标分别完成正常投稿/封面业务、真实 SSRF 取得 Web Flag、SSH 凭据复用取得 User、GitPython 3.1.29 `ext::`/受限 sudo 取得 Root；两实例均精确匹配三枚正式 Flag。；合并验收证据：正式 0.2.0 Manifest/镜像 Flag/Challenge 累计答案一致；修复 entrypoint 与 Flag 文件权限；两个独立新目标的真实玩家 E2E #50061821114 全绿。
 - [x] `environment` — Challenge 内容二次复核完成。公开 HTB Environment 路径为 Laravel 环境切换/认证绕过→资料上传→PHP 执行→GPG 凭据恢复→SSH hish→sudo 保留 BASH_ENV→Root。Root 综合题删除 HTTP URL、Nginx/hosts 说明、内部三阶段说明及“系统管理员”称谓；Quiz 标题、Hint 与格式已修正。Web 专项保留 IP:80 直接入口，统一 Authentication Bypass Tag，收敛 Hint，避免直接剧透参数和上传绕过。三枚 Flag 与 Manifest 一致，复用完整玩家 E2E #46687775032，不重跑。；合并验收证据：Root 综合题已删除 HTTP 入口、Nginx 默认 vhost/hosts 说明和“三阶段”内部描述；修正“系统管理员”称谓；Category/Tags 改为 Authentication Bypass、File Upload、SSH、Sudo；三个 Flag 标题与 Hint 改为更准确且不过度剧透的玩家引导。Web 专项保留直接 IP:80 入口，统一 Authentication Bypass Tag，Hint 收敛环境参数与上传校验的提示。Flag 未变，复用完整玩家 E2E #46687775032。
 - [x] `era` — Challenge 内容二次复核完成。六份题面补齐 Category/Tags，区分每题 Summary 与业务目标，删除正文中五枚 Flag 的提交清单和内部说明；Web 题保留 IP:80 入口，非 Web 题不披露 HTTP URL；Flag Quiz 标题与 Hint 中文化并收敛剧透。五份显示名称中文化，`generate_era_release.py` 和 release workflow 已同步路径。五枚 Flag 与 Manifest 未变，复用六个全新目标的独立 Challenge 验收 Run #49767754163，不重跑。；合并验收证据：六份 Challenge 全部补齐 category/tags，重写重复 Summary 和模板化正文，删除综合题中列举五枚 Flag 的“提交范围”，修正 Web 专项入口与非 Web 题入口披露，Flag Quiz 标题/Hint 中文化并收敛剧透；五个阶段的累计 Flag 映射保持 Archive→FTP/Identity→User→Root 的真实分支关系。五份显示名称中文化，并同步更新 `generate_era_release.py` 与 release workflow 路径。Flag 未变，复用既有独立阶段 E2E 证据；本轮不主动重跑。
@@ -323,15 +323,15 @@
 ### dog-site-maintenance
 - [~] `challenges/dog-site-maintenance/site-maintenance.md` — Root-only；已移除“已取得普通用户”前置依赖，从 HTTP IP:80 独立起步。
 ### down
-- [~] `challenges/down/Down.md` — 综合题已删除正文 Flag 数量与内部验收说明，补齐 Linux Privilege Escalation 分类和五个累计 Tag，保留四枚累计 Flag；待 E2E。
+- [x] `challenges/down/Down.md` — 综合题已删除正文 Flag 数量与内部验收说明，补齐 Linux Privilege Escalation 分类和五个累计 Tag，保留四枚累计 Flag；待 E2E。
 ### down-source-review
-- [~] `challenges/down-source-review/source-review.md` — Web 专项保留 IP:80 入口，补齐 Web Security/SSRF，Summary 与 Hint 收敛剧透；单枚文件读取 Flag。
+- [x] `challenges/down-source-review/source-review.md` — Web 专项保留 IP:80 入口，补齐 Web Security/SSRF，Summary 与 Hint 收敛剧透；单枚文件读取 Flag。
 ### down-ssh-credential
-- [~] `challenges/down-ssh-credential/ssh-credential.md` — User 阶段改为累计文件读取、Web 执行和 SSH User 三枚 Flag；删除 HTTP URL 与“全新实例”等开发说明，补齐 Linux Fundamentals/SSRF/Argument Injection/Password Cracking/SSH。
+- [x] `challenges/down-ssh-credential/ssh-credential.md` — User 阶段改为累计文件读取、Web 执行和 SSH User 三枚 Flag；删除 HTTP URL 与“全新实例”等开发说明，补齐 Linux Fundamentals/SSRF/Argument Injection/Password Cracking/SSH。
 ### down-tcp-shell
-- [~] `challenges/down-tcp-shell/tcp-shell.md` — Web 阶段改为累计 File Read + Web Execution 两枚 Flag；补齐 SSRF/Argument Injection，保留 IP:80 直接入口。
+- [x] `challenges/down-tcp-shell/tcp-shell.md` — Web 阶段改为累计 File Read + Web Execution 两枚 Flag；补齐 SSRF/Argument Injection，保留 IP:80 直接入口。
 ### down-vault-recovery
-- [~] `challenges/down-vault-recovery/vault-recovery.md` — Root 阶段改为累计四枚 Flag；删除 HTTP URL 和开发验收说明，补齐 Linux Privilege Escalation 与完整路径 Tags。
+- [x] `challenges/down-vault-recovery/vault-recovery.md` — Root 阶段改为累计四枚 Flag；删除 HTTP URL 和开发验收说明，补齐 Linux Privilege Escalation 与完整路径 Tags。
 ### editorial
 - [x] `challenges/editorial/出版流程安全评估.md` — 正文为中文业务背景与 root 总目标，不泄露 SSRF/内部 API/Git 历史/SSH/sudo 路线；Linux Privilege Escalation 分类、SSRF/Credential Reuse/SSH/Command Injection/Sudo Tag 正确。三道 Quiz 按 Web→User→Root 累计，Hint 指向真实可观察线索；正式 0.2.0 Manifest 与三枚答案一致。完整玩家 E2E #50061821114 在两个独立新实例从公开入口完成真实 SSRF→SSH→GitPython 提权，并取得精确 Web/User/Root Flag。；合并验收证据：正文、Quiz、Hint、Category/Tag 和三枚累计 Flag 已与真实业务和 Manifest 一致；两个独立新目标完整完成 SSRF→SSH→GitPython 提权，正式玩家 E2E #50061821114 全绿。
 ### environment
@@ -1081,11 +1081,11 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - 公开资料：0xdf https://0xdf.gitlab.io/2025/06/17/htb-down.html；HTB 官方机器页 https://www.hackthebox.com/machines/down；Julynx/pswm v1.5 source https://github.com/Julynx/pswm。
 - 公开路径：HTTP URL checker → PHP source disclosure / `curl file://` 本地文件读取 → `expertmode=tcp` 页面 → 原始端口参数未规范化地传给 netcat → www-data shell → 真 PSWM 1.5 cryptocode vault → 离线恢复 Master Password / aleks SSH 密码 → SSH User → sudo /bin/sh → Root。
 - 本地实现：Ubuntu 22.04 + Apache/PHP、curl、netcat-traditional、OpenSSH、sudo、原始 PSWM v1.5；真实 file:// 参数和 netcat 参数注入，没有模拟 API。User Flag 0400 aleks，Root Flag 0600 root。
-- Challenge 原问题：Credential Recovery 和 Privilege Audit 题面分别以“已发现 SSH/用户登录”为起点，不能独立起步。已改为从新实例 HTTP URL 检测入口开始，分别重走所需的文件读取/凭据恢复路径；Root 题从新实例重走完整 Web→PSWM→SSH→sudo。
-- 入口：所有五份题面已明确 `http://<靶机IP>:80/`；FTP/SSH 是后续自行发现的服务。
-- Quiz：四枚 Flag 与 0.3.0 Manifest/seed 一致。README 特别说明 File Read/Web Execution 两枚 Flag 都可由 www-data 读取，Web Execution Flag 是教学目标而不是技术上强制的阶段解锁；没有人为增加解锁机制。
-- E2E：`labs/down/tests/attacker.py` 从 HTTP 首页开始，通过 curl file:// 读取 File Read Flag、netcat 参数注入取得 www-data 和 Web Flag、读取真实 PSWM vault、离线解密、SSH aleks 取 User Flag、sudo 取得 UID 0 和 Root Flag；验证低权限不能越权读 User/Root 文件，不使用 docker exec。
-- 判定：Challenge 独立起步 FIXED；E2E 完整，待当前分支 PR CI 复验。
+- Challenge 原问题：五份题面缺少 category/tags；TCP/User/Root 未累计前序 Flag；非 Web 题披露 HTTP URL 并含开发验收说明；综合题正文泄露四枚 Flag 数量。现已补齐元数据、累计 Flag 和正确入口披露，删除内部验收措辞。
+- 入口：仅 Source Review 与 TCP Diagnostics 两道 Web Challenge 提供 `http://<靶机IP>:80/`；Credential Recovery、Privilege Audit 和综合题不披露 HTTP URL/端口。
+- Quiz：四枚 Flag 与 0.3.0 Manifest/seed 一致；五份 Challenge 的累计顺序为 File、File+Web、File+Web+User、File+Web+User+Root，Integrated 为四枚。`user_aeT1xa.txt` 对应原题 Web 文件读取可获得的 User Flag 位置，平台将其作为 File Read 教学标记；Web Execution 与 aleks SSH User 是新增的真实教学里程碑。
+- E2E：Run #50087940698 全绿。五个全新目标分别执行 File、Web、User、Root、Integrated 累计路径；桌面 Chromium 浏览器验收 17 项通过；真实 curl/file://、netcat 参数注入、PSWM 离线字典恢复（11 个候选）、SSH aleks、sudo UID 0 与精确 Flag 均通过，不使用 docker exec 读取 Flag。
+- 判定：五份 Challenge 的正文/Quiz/Hint/入口、累计 Flag、Manifest/Seed、Category/Tag 和正常浏览器交互已核对；五个独立目标玩家 E2E 全绿。
 
 ## Down 二次复核补充（2026-12-17）
 
@@ -1096,7 +1096,8 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - 题面修正：五份 Challenge 原先全部缺少 category/tags；TCP/User/Root 题没有按渐进路径累计此前 Flag；Credential Recovery/Privilege Audit 正文含“全新实例/不依赖其他 Challenge”等内部验收说明，并披露 HTTP URL；综合题正文直接透露四枚 Flag 数量。现已补齐分类与受控 Tag，TCP 累计 File Read+Web，User 累计 File Read+Web+User，Root/Integrated 累计四枚；仅两个 Web 专项保留 IP:80 入口，非 Web 题从平台目标开始，不写 HTTP URL。Quiz 标题、Summary 和 Hint 已改为自然中文并收敛路线剧透。
 - Tag：新增受控 `Argument Injection`（CWE-88）并明确与 `Command Injection` 区分；Down 的 netcat 漏洞是参数注入，不是 shell 命令注入。Source Review 使用 SSRF；Credential Recovery 使用 Password Cracking/SSH；Root 使用 Sudo。
 - E2E 修正：旧 `attacker.py` 只尝试四个硬编码 master password，不能充分证明字典恢复；现改为使用单独的确定性候选字典文件执行离线 PSWM 解密，不在脚本中硬编码答案。Workflow 改为五个全新目标分别验证 File、Web、User、Root 和 Integrated Challenge 的累计路径，并在第一个目标运行桌面 Chromium 正常业务验收；增加审查分支 push 触发。
-- 当前验收：Manifest/镜像 Seed/五份 Challenge 累计答案/Category/Tag 静态校验已通过；Run #50087940698 正在构建靶机、非 root attacker 与桌面浏览器镜像。阶段独立玩家 E2E 完成前不标记 PASS。
+- 前端边界：原题本身是一页式 URL 检测器，并有通过源码发现的隐藏 TCP 诊断模式；本轮没有为它虚构 About/Blog 等业务页面。公开 Writeup 记录的 `logo.png` 与未被页面引用的 `/javascript/jquery/jquery` 静态资源未在当前重建中逐字复刻；当前用 CSS 标识替代 Logo。它们不影响页面业务或攻击链，且原始资产版本未确认，因此不伪造上游文件。
+- 最终验收：Manifest/镜像 Seed/五份 Challenge 累计答案/Category/Tag 静态校验通过；Run #50087940698 全绿，五个全新目标的阶段独立玩家 E2E 与桌面浏览器检查通过。
 
 ## Alert 审查记录（2026-12-14）
 
