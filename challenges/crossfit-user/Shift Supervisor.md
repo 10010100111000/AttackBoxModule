@@ -3,12 +3,12 @@ category: Linux Fundamentals
 tags:
   - Password Cracking
   - SSH
-summary: 网站维护团队留下的部署资料比面向会员的文档更接近真实运行环境。
+summary: IronPulse 的网站运营与主机账户维护由不同流程承担，请评估两者之间的身份边界。
 level: hard
 lab: crossfit
 ---
 
-请从全新靶机实例开始，不依赖其他 Challenge 的会话、Flag 或已取得的执行权限。从公开 HTTP 入口开始，完成网站服务账户阶段的复核，再检查主机账户资料和部署流程，恢复普通系统账户凭据并取得 User Flag。
+IronPulse Performance Club 使用网站处理会员业务，并由主机账户维护相关服务。请从目标初始状态开始，独立完成必要调查与利用，最终取得目标主机上的普通用户权限。
 
 ~~~quiz
 title: 网站服务账户
@@ -24,8 +24,8 @@ match: trim
 title: 普通系统账户
 kind: flag
 prompt: |
-  提交通过主机账户访问取得的完整 User Flag。
+  请提交通过本题取得的普通用户权限下的完整 Flag。
 answer: "TTP{4tcd7akkxxm7c2pq}"
-hint: 完成 Web 阶段后，检查主机账户资料和部署配置；识别密码哈希格式，离线恢复候选凭据，再通过 SSH 验证账户身份。
+hint: 检查网站相关部署资料中与主机身份验证有关的信息，并确认这些信息是否也适用于主机账户登录。
 match: trim
 ~~~
