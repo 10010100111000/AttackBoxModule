@@ -11,11 +11,11 @@
 | 二次复核状态 | 数量 | 说明 |
 |---|---:|---|
 | 二次复核完成 | 135 | 39 个 Lab 总项 + 96 份 Challenge 文件 |
-| 复核中 / 待验收 | 17 | Editorial：1 个 Lab 总项 + 1 份 Challenge 文件；HackNet：1 个 Lab 总项；Headless：1 个 Lab 总项 + 2 份 Challenge；Health：3 份 Challenge；OverGraph：Account Registration；Sau：User Challenge 与当前分支 E2E；Soulmate：6 份 Challenge 与当前分支 E2E；Pebbles：Challenge 已修订，完整 E2E 待验收 |
-| 待二次复核 | 28 | 尚未开始第二轮检查 |
+| 复核中 / 待验收 | 18 | Editorial：1 个 Lab 总项 + 1 份 Challenge 文件；HackNet：1 个 Lab 总项；Headless：1 个 Lab 总项 + 2 份 Challenge；Health：3 份 Challenge；OverGraph：Account Registration；Sau：User Challenge 与当前分支 E2E；Soulmate：6 份 Challenge 与当前分支 E2E；Pebbles：Challenge 已修订，完整 E2E 待验收；Perfection：两份 Challenge 已修订，当前分支 E2E 待验收 |
+| 待二次复核 | 27 | 尚未开始第二轮检查 |
 | **历史首轮已完成母集** | **180** | 95 + 8 + 77 |
 
-另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 135 项、复核中 17 项、待复核 28 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
+另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 135 项、复核中 18 项、待复核 27 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
 
 ## 首批已完成二次复核项目索引（初始 37 项）
 
@@ -82,7 +82,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 35 | `outbound` | 二次复核完成 | 已核对 Roundcube 1.6.10 / CVE-2025-49113、MySQL session 密码加密、Dovecot/Postfix 邮件收发、Jacob SSH 凭据轮换邮件与 below 0.8.0 / CVE-2025-27591。完整玩家链：提供的 Tyler Webmail 凭据→Roundcube RCE→DB Session 解密→Jacob 邮箱→SSH User→below 日志权限/符号链接 Root。Challenge 原先遗漏原机提供的初始凭据 `tyler / LhKL1o9Nm3X2`，已补入四份题面，保证每题独立起步。四枚 Flag 与 Manifest / 种子数据一致。复用 Run #50007658082（成功）：Web、Mailbox、User、Root 四个目标分别在干净目标上验收；当前 labs/outbound 与该运行时提交无差异。外部依据：Cristian Branet（2025-09-23）https://blog.cristianbranet.com/posts/Outbound_HTB/；Nooff（2025-11-15）https://n00ff.blogspot.com/2025/11/outbound-writeup-hackthebox-easymachine.html。 |
 | 36 | `overgraph` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 37 | `pebbles` | 复核中 / 待验收 | Challenge `challenges/camera-database/Camera Database.md` 已重新核对完整正文与 7 个 Quiz：5 道可观察 Question（应用名、版本、日志 limit 字段、PHP 命令执行身份、MySQL plugin_dir、mysqld 运行用户）+ 1 枚最终 Root Flag；答案与 `flags/releases/0.1.0.json`、`flags/root.txt` 一致。Web 入口 `http://<靶机IP>:3305/` 对应 Docker EXPOSE 3305、Apache `Listen 3305` 与默认 vhost；默认页后通过目录枚举发现 `/zm/`，无需 hosts。公开路径与本地 ZoneMinder 1.29.0 `limit` POST 参数、`INTO OUTFILE`、PHP www-data、MySQL `--user=root`、真实 `@@plugin_dir`/UDF 安装链一致。将错误的 Web Security 主分类改为 Linux Privilege Escalation（综合题最终目标是 Root），保留 SQLi Tag；修正标题、Summary 和首题 Hint，删除多余 80/8080 端口提示。外部依据：The Open Door Pebbles（https://theopendoor.jaimecarmena.es/en/pebbles.html）、Juan Nemiña（https://www.juannemina.com/writeups/pebbles-proving-grounds/）。静态内容契约 #50048735968 通过；当前 E2E #50048661723 运行中。 |
-| 38 | `perfection` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 38 | `perfection` | 复核中 / 待验收 | 两份 Challenge 已逐项复核。Web `Weighted Grades` 保留真实 IP:80 入口，正文聚焦成绩计算业务，Quiz/Hint 对应 ERB SSTI，删除非规范的 `ERB` Tag，只保留 `SSTI`。Linux 综合题改为中文标题，删除 HTTP URL/端口/hosts 和开发验收说明，正文不泄露 Susan 用户名；Category Linux Privilege Escalation，Tags SSTI/Password Cracking/SSH/Sudo。User Flag 与 Web Challenge 是同一物理 Flag，按规范复用同一答案；Root Challenge 累计 User+Root 两枚 Flag，均与 1.0.0 Manifest 和镜像种子一致。对照 HTB 公开路径：ERB newline filter bypass→Susan 进程执行→SQLite SHA-256 hash + `/var/mail/susan` 密码规则→Hashcat mask→SSH→sudo Root。外部依据：BRM（2024-07-06）https://www.brunorochamoura.com/posts/perfection/；0xJB https://01xjb.github.io/writeups/hackthebox/linux/easy/perfection/；CSIRT-MU https://writeups.csirt.muni.cz/content/htb/Machines/Perfection/writeup/。Docker、应用、Flag、浏览器测试均未改；但当前 `test_attack_chain.py` 与历史 E2E #49176178559 的测试逻辑有差异（新增 web/linux 独立阶段模式），因此不直接复用旧证据。当前分支 E2E #50049052536 运行中。 |
 | 39 | `photobomb` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 40 | `pollution` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 41 | `precious` | 待二次复核 | 尚未开始本轮二次复核。 |
