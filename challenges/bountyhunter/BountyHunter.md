@@ -34,7 +34,7 @@ title: development 用户的 User Flag
 kind: flag
 prompt: |
   取得 development 用户主目录中保存的完整 User Flag。
-answer: "TTP{ur6jmove367d3mto}"
+answer: "TTP{scs4lty64jzakfcz}"
 match: trim
 hint: |
   验证发现的凭据是否能用于主机远程登录，并确认登录后的账户身份及其可访问的个人目录。
@@ -67,7 +67,7 @@ title: 获取 Root Flag
 kind: flag
 prompt: |
   取得目标系统 root 权限后，提交完整 Root Flag。
-answer: "TTP{5ltqtsmkpps453o7}"
+answer: "TTP{mdxfvplgnsjtuob3}"
 match: trim
 hint: |
   检查高权限程序对输入内容的验证范围，并确认验证通过后实际执行的内容是否仍受相同约束。
