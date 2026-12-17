@@ -16,7 +16,7 @@ title: 内部公告中的业务标记
 kind: flag
 prompt: |
   提交内部管理门户公告中显示的完整 Flag。
-answer: "TTP{aaaaaaaaaaaaaaaa}"
+answer: "TTP{eeeeeeeeeeeeeeee}"
 match: trim
 hint: 比较公开导入功能与服务器代为请求资源时的访问范围。
 ~~~
