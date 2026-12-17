@@ -77,7 +77,7 @@ jobs:
               if filename == "challenges/pollution-web/员工权限复核.md":
                   assert "**访问入口：** `http://<靶机 IP>:80/`" in brief, filename
               else:
-                  assert not re.search(r"https?://|靶机 IP|<靶机 IP>|Redis/TCP\\s*6379", brief, re.I), filename
+                  assert not re.search(r"https?://|靶机 IP|<靶机 IP>|Redis/TCP\s*6379", brief, re.I), filename
               for hostname in ("collect.trytopwn.test", "forum.collect.trytopwn.test", "developers.collect.trytopwn.test"):
                   assert hostname not in content, (filename, hostname)
               assert not re.search(r"从全新靶机|不依赖|前一道 Challenge|完成记录", brief), filename
