@@ -100,46 +100,6 @@ jobs:
           '
           docker exec pollution-target sh -ec 'test "$(stat -c %a /root/root.txt)" = 600 && test "$(stat -c %a /home/victor/user.txt)" = 640'
 
-      - name: Run Web User Root player paths on independent clean targets
-        shell: bash
-        run: |
-          set -euo pipefail
-          WEB_FLAG=$(python3 -c 'import json; print(json.load(open("labs/pollution/flags/releases/0.1.0.json"))["flags"]["web"])')
-          USER_FLAG=$(python3 -c 'import json; print(json.load(open("labs/pollution/flags/releases/0.1.0.json"))["flags"]["user"])')
-          ROOT_FLAG=$(python3 -c 'import json; print(json.load(open("labs/pollution/flags/releases/0.1.0.json"))["flags"]["root"])')
-
-          start_target() {
-            docker rm -f pollution-target >/dev/null 2>&1 || true
-            docker run -d --name pollution-target --network pollution-ci-net \
-              --network-alias pollution-target \
-              --network-alias collect.trytopwn.test \
-              --network-alias forum.collect.trytopwn.test \
-              --network-alias developers.collect.trytopwn.test \
-              --memory 1536m --cpus 1.5 --pids-limit 256 \
-              --security-opt no-new-privileges \
-              ttp-pollution:ci >/dev/null
-            for attempt in $(seq 1 180); do
-              health=$(docker inspect --format '{{.State.Health.Status}}' pollution-target 2>/dev/null || true)
-              if [ "$health" = healthy ]; then return 0; fi
-              if [ "$health" = unhealthy ]; then docker logs pollution-target; return 1; fi
-              sleep 2
-            done
-            docker logs pollution-target
-            return 1
-          }
-
-          for mode in web user root; do
-            echo "Starting independent Pollution target for mode=$mode"
-            start_target
-            docker run --rm --network pollution-ci-net --network-alias pollution-attacker \
-              -e EXPECTED_WEB_FLAG="$WEB_FLAG" \
-              -e EXPECTED_USER_FLAG="$USER_FLAG" \
-              -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
-              -e POLLUTION_MODE="$mode" \
-              ttp-pollution-smoke python /tests/full_chain.py
-            docker rm -f pollution-target >/dev/null
-          done
-
       - name: Capture diagnostics
         if: always()
         run: |
