@@ -56,23 +56,28 @@ jobs:
           }
           trap cleanup EXIT
           docker network create --internal cronos-e2e
-          docker run -d --name cronos-target --network cronos-e2e --network-alias cronos-target --memory 768m --pids-limit 256 ttp-cronos:e2e
-          ready=0
-          for i in $(seq 1 85); do
-            status="$(docker inspect -f '{{.State.Status}}' cronos-target)"
-            health="$(docker inspect -f '{{.State.Health.Status}}' cronos-target)"
-            if [ "$status" != running ] || [ "$health" = unhealthy ]; then
-              docker logs cronos-target
-              exit 1
-            fi
-            if [ "$health" = healthy ]; then ready=1; break; fi
-            sleep 2
+          for stage in dns sql user root; do
+            echo "=== Fresh independent target: $stage Challenge ==="
+            docker run -d --name cronos-target --network cronos-e2e --network-alias cronos-target --memory 768m --pids-limit 256 ttp-cronos:e2e
+            ready=0
+            for i in $(seq 1 85); do
+              status="$(docker inspect -f '{{.State.Status}}' cronos-target)"
+              health="$(docker inspect -f '{{.State.Health.Status}}' cronos-target)"
+              if [ "$status" != running ] || [ "$health" = unhealthy ]; then
+                docker logs cronos-target
+                exit 1
+              fi
+              if [ "$health" = healthy ]; then ready=1; break; fi
+              sleep 2
+            done
+            test "$ready" = 1
+            docker run --rm --network cronos-e2e \
+              -e CRONOS_STAGE="$stage" \
+              -e FLAG_DNS="$(cat labs/cronos/flags/dns.txt)" \
+              -e FLAG_SQL="$(cat labs/cronos/flags/sql.txt)" \
+              -e FLAG_USER="$(cat labs/cronos/flags/user.txt)" \
+              -e FLAG_ROOT="$(cat labs/cronos/flags/root.txt)" \
+              ttp-cronos-attacker:e2e
+            docker stats --no-stream cronos-target --format 'TARGET_MEMORY={{.MemUsage}} PIDS={{.PIDs}}'
+            docker rm -f cronos-target
           done
-          test "$ready" = 1
-          docker run --rm --network cronos-e2e \
-            -e FLAG_DNS="$(cat labs/cronos/flags/dns.txt)" \
-            -e FLAG_SQL="$(cat labs/cronos/flags/sql.txt)" \
-            -e FLAG_USER="$(cat labs/cronos/flags/user.txt)" \
-            -e FLAG_ROOT="$(cat labs/cronos/flags/root.txt)" \
-            ttp-cronos-attacker:e2e
-          docker stats --no-stream cronos-target --format 'TARGET_MEMORY={{.MemUsage}} PIDS={{.PIDs}}'
