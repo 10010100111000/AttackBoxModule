@@ -10,11 +10,7 @@ lab: nibbles
 
 一台博客服务器保留着用于检查主机状态的维护脚本。系统管理员认为，这项任务已经被限制在指定的执行入口中。
 
-**访问入口：** http://靶机IP/
-
-请从全新靶机的公开首页开始。发现博客目录后，Nibbleblog 的规范 URL 使用 `nibbles.trytopwn.test`；请将该域名映射到同一靶机 IP，以保证 CMS 生成的绝对链接、Feed 和 Sitemap 正常工作。
-
-请从公开服务开始，独立调查这台主机的应用和本地权限配置。确认维护脚本的实际存储方式、文件权限与执行身份，最终验证系统的最高权限边界。
+这台博客主机还保留着一项用于检查运行状态的维护任务。调查应用账户与本地维护脚本的权限关系，确认脚本在特权执行时是否仍受文件权限保护，最终取得目标系统的 root 权限。
 
 ~~~quiz
 title: 定位博客应用目录
@@ -80,6 +76,17 @@ answer: "/home/nibbler/personal/stuff/monitor.sh"
 match: trim
 hint: |
   展开维护归档后，再检查 sudo -l 的输出，并核对被授权执行的完整路径。
+~~~
+
+~~~quiz
+title: 提交应用服务账户 Flag
+kind: flag
+prompt: |
+  提交通过博客媒体管理功能取得的应用服务账户完整 Flag。
+answer: "TTP{pfvw6nihaxd4vizn}"
+match: trim
+hint: |
+  先沿着博客应用的正常管理流程取得命令执行能力，再确认该执行上下文能够读取的账户资料。
 ~~~
 
 ~~~quiz
