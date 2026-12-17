@@ -192,6 +192,26 @@ def recv_until(channel, marker, timeout=10):
     return buffer
 
 
+def verify_direct_ip_registration(email):
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(
+            headless=True,
+            executable_path=os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE", "/usr/bin/chromium"),
+            args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"]
+        )
+        page = browser.new_page()
+        page.goto(SPA + "/register", wait_until="domcontentloaded")
+        page.locator("#reg-email").wait_for(timeout=15000)
+        page.locator("#reg-email").fill(email)
+        with page.expect_response(
+            lambda response: response.url == API + "/api/code" and response.request.method == "POST"
+        ):
+            page.get_by_role("button", name="Send verification code").click()
+        require("Code sent" in page.locator("body").inner_text(),
+                "Direct-IP registration page could not request an OTP")
+        browser.close()
+
+
 def main():
     global API, SPA, PUBLIC
     parser = argparse.ArgumentParser()
