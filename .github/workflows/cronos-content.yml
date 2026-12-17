@@ -1,0 +1,64 @@
+name: Cronos Challenge content contract
+on:
+  pull_request:
+    paths:
+      - "challenges/cronos/**"
+      - "challenges/cronos-dns-discovery/**"
+      - "challenges/cronos-admin-access/**"
+      - "challenges/cronos-net-tool/**"
+      - "challenges/cronos-cron-audit/**"
+      - "scripts/generate_cronos_release.py"
+      - "labs/cronos/flags/**"
+      - ".github/workflows/cronos-e2e.yml"
+      - ".github/workflows/cronos-content.yml"
+  push:
+    branches: [main, audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "challenges/cronos/**"
+      - "challenges/cronos-dns-discovery/**"
+      - "challenges/cronos-admin-access/**"
+      - "challenges/cronos-net-tool/**"
+      - "challenges/cronos-cron-audit/**"
+      - "scripts/generate_cronos_release.py"
+      - "labs/cronos/flags/**"
+      - ".github/workflows/cronos-e2e.yml"
+      - ".github/workflows/cronos-content.yml"
+permissions:
+  contents: read
+jobs:
+  content-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify release manifest, Quiz sequences, metadata and entry disclosure
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_cronos_release.py
+          python3 scripts/generate_cronos_release.py --version 0.1.0 --check
+          python3 - <<'PY'
+          from pathlib import Path
+          pages = {
+              "integrated": (Path("challenges/cronos/综合安全评估.md"), "Linux Privilege Escalation", ["DNS", "SQLi", "Command Injection", "Cron"], False),
+              "dns": (Path("challenges/cronos-dns-discovery/区域记录审查.md"), "Linux Fundamentals", ["DNS"], False),
+              "admin": (Path("challenges/cronos-admin-access/业务身份审查.md"), "Web Security", ["DNS", "SQLi"], True),
+              "net": (Path("challenges/cronos-net-tool/网络诊断审查.md"), "Web Security", ["DNS", "Command Injection"], True),
+              "root": (Path("challenges/cronos-cron-audit/定时任务审查.md"), "Linux Privilege Escalation", ["DNS", "SQLi", "Command Injection", "Cron"], False),
+          }
+          hidden = ("TCP/UDP 53", "TCP/80", "admin.cronos", "noulis", "system administrator", "系统管理员")
+          for name, (path, category, tags_expected, is_web) in pages.items():
+              content = path.read_text(encoding="utf-8")
+              assert "lab: cronos" in content and f"category: {category}" in content, path
+              tags = [line.strip()[2:] for line in content.splitlines() if line.startswith("  - ")]
+              assert tags == tags_expected, (path, tags)
+              assert chr(96) * 3 + "quiz" not in content and "~~~quiz" in content, path
+              if is_web:
+                  assert "http://<靶机 IP>:80/" in content, path
+              else:
+                  for forbidden in ("http://", "靶机 IP", ":80", ":53", "TCP/UDP 53"):
+                      assert forbidden not in content, (path, forbidden)
+              if name == "integrated":
+                  for forbidden in ("DNS 服务", "Apache", "MariaDB", "PHP", "端口", "开放服务"):
+                      assert forbidden not in content, (path, forbidden)
+              assert not any(value in content for value in hidden), (path, "hidden disclosure")
+          print("PASS: Cronos Challenge metadata, direct Web entries, non-Web privacy and cumulative Flag mapping")
+          PY
