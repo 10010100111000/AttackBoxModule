@@ -29,11 +29,11 @@ hint: |
 title: 模型审核账户记录
 kind: flag
 prompt: |
-  提交 SQLite 用户表中模型审核账户用户名所包含的完整 Flag。
+  提交模型审核账户名称中包含的完整 Flag。
 answer: "TTP{e7mkutjzyfgj5ugv}"
 match: trim
 hint: |
-  留意应用如何保存用户账户，以及模型记录与账户之间的关联。
+  检查平台保存的账户资料和模型审核记录，确认负责审核的账户信息。
 ~~~
 
 ~~~quiz
@@ -62,11 +62,11 @@ hint: |
 title: 备份快照审计标记
 kind: flag
 prompt: |
-  通过 Backrest 的备份与恢复功能取得 root 备份配置中的 audit_reference，并提交其中的完整 Flag。
+  完成备份恢复后，提交恢复出的配置记录中保存的完整审计标记 Flag。
 answer: "TTP{xiu4uog7m2tgwsp4}"
 match: trim
 hint: |
-  Backrest 不仅能创建备份，也提供浏览、恢复和下载功能。留意这些操作分别允许你取得什么内容。
+  利用备份、快照和恢复功能，检查恢复出的配置记录中是否包含审计标记。
 ~~~
 
 ~~~quiz
