@@ -55,14 +55,14 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, os
-          manifest = json.load(open("labs/editorial/flags/releases/0.1.0.json", encoding="utf-8"))
+          manifest = json.load(open("labs/editorial/flags/releases/0.2.0.json", encoding="utf-8"))
           flags = manifest["flags"]
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               for name in ("web", "user", "root"):
                   value = flags[name]
                   print("::add-mask::" + value)
                   output.write(name.upper() + "_FLAG=" + value + "\n")
-          print("Loaded immutable Editorial 0.1.0 Flags; values are masked.")
+          print("Loaded immutable Editorial 0.2.0 Flags; values are masked.")
           PY
 
       - name: Run full attack chain on two clean isolated instances
