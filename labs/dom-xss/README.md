@@ -82,9 +82,7 @@ Seed 幂等：重复启动不重复插入，Flag 备忘按版本化 Manifest 值
 
 ```sh
 docker build -t ttp-dom-xss:local -f labs/dom-xss/Dockerfile labs/dom-xss
-docker run -d --name ttp-dom-xss --memory 1100m --cpus 2 --pids-limit 256 \
-  --cap-drop ALL --cap-add SETUID --cap-add SETGID --cap-add CHOWN \
-  --security-opt no-new-privileges -p 127.0.0.1:8080:8080 ttp-dom-xss:local
+docker run -d --name ttp-dom-xss -p 127.0.0.1:8080:8080 ttp-dom-xss:local
 docker inspect -f '{{.State.Health.Status}}' ttp-dom-xss
 ```
 
