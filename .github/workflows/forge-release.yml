@@ -60,7 +60,7 @@ jobs:
           names = {"ssrf", "ftp", "user", "root"}
           assert manifest["version"] == version
           assert set(flags) == names and len(set(flags.values())) == 4
-          assert all(re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value) for value in flags.values())
+          assert all(re.fullmatch(r"TTP\{(?!([a-z2-7])\1{15})[a-z2-7]{16}\}", value) for value in flags.values())
           for name, value in flags.items():
               seed = (root / f"labs/forge/flags/{name}.txt").read_text().strip()
               assert seed == value, (name, "image seed differs from manifest")
