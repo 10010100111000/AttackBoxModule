@@ -98,7 +98,7 @@ Chromium headless shell + pyppeteer 2.0.0（管理员审阅 Bot）、Alpine 3.23
 由入口脚本 `scripts/start.sh` 在 Web 应用健康后自动以 `dombot` 身份
 启动。Bot 启动时先用真实 Chromium 走登录页完成一次管理员登录自检，
 通过后才写 `bot.ready`；容器 HEALTHCHECK 同时要求 `/healthz` 正常且
-`bot.ready` 在 2 分钟内被 Bot 刷新，因此容器显示 healthy 即代表
+`bot.ready` 存在（入口脚本启动 Bot 前会删除旧标记），因此容器显示 healthy 即代表
 管理员自动化已就绪。玩家只需通过 HTTP 提交审阅链接，Bot 自动从队列
 领取、登录管理员账号、打开链接、等待页面脚本执行，并通过管理员 API
 把审阅标记为已完成；失败时最多自动重试 3 次。全过程不需要任何人

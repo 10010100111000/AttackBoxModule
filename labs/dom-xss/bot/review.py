@@ -138,7 +138,7 @@ def main():
             break
         except Exception as exc:
             print("[dom-xss-admin] startup check failed (attempt "
-                  f"{attempt}): " + type(exc).__name__, flush=True)
+                  f"{attempt}): {type(exc).__name__}: {exc}"[:300], flush=True)
             if attempt == 30:
                 raise
             time.sleep(2)
@@ -167,8 +167,8 @@ def main():
             except Exception as exc:
                 attempts = int(job.get("attempts", 0)) + 1 if job else MAX_ATTEMPTS
                 print("[dom-xss-admin] review failed: "
-                      + type(exc).__name__ + f" (attempt {attempts})",
-                      flush=True)
+                      f"{type(exc).__name__}: {exc}"[:300]
+                      + f" (attempt {attempts})", flush=True)
                 if job and attempts < MAX_ATTEMPTS:
                     job["attempts"] = attempts
                     retry = QUEUE / f"review-{int(job['review_id'])}.json"

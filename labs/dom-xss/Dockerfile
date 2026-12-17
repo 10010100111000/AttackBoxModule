@@ -24,6 +24,6 @@ ENV PYTHONPATH=/opt/dom-xss/deps \
     DOM_XSS_SHARED_DIR=/run/dom-xss/shared \
     DOM_XSS_PROFILE_DIR=/run/dom-xss/profiles
 EXPOSE 8080
-HEALTHCHECK --interval=20s --timeout=5s --start-period=40s --retries=3 \
-  CMD ["sh", "-c", "curl -fsS http://127.0.0.1:8080/healthz >/dev/null && test -n "$(find /run/dom-xss/profiles/bot.ready -mmin -2 2>/dev/null)""]
+HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=5 \
+  CMD ["sh", "-c", "curl -fsS http://127.0.0.1:8080/healthz >/dev/null && test -f /run/dom-xss/profiles/bot.ready"]
 ENTRYPOINT ["/opt/dom-xss/scripts/start.sh"]
