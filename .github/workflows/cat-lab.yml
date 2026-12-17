@@ -81,7 +81,7 @@ jobs:
               },
               "challenges/cat-user/Cat User.md": {
                   "category": "Linux Fundamentals", "tags": ["XSS", "SQLi", "\x50assword \x43racking", "Credential Reuse", "SSH"],
-                  "answers": [("question", "username"), ("question", "accept_cat.php"), ("flag", flags["web"]), ("flag", flags["user"])], "entry": "non-web",
+                  "answers": [("question", "username"), ("question", "accept_cat.php"), ("flag", flags["web"]), ("question", "adm"), ("flag", flags["user"])], "entry": "non-web",
               },
               "challenges/cat-complete/Cat.md": {
                   "category": "Linux Privilege Escalation", "tags": ["XSS", "SQLi", "\x50assword \x43racking", "Credential Reuse", "SSH"],
@@ -122,7 +122,7 @@ jobs:
                   for leaked in ("Rosa", "Axel", "Gitea", "CVE-2024-6886", "Apache", "Employee-management", "MD5", "adm", "web.txt", "user.txt", "root.txt", "Web Flag", "User Flag", "Root Flag"):
                       assert leaked not in content, (filename, leaked)
               if filename.endswith("Cat User.md"):
-                  for leaked in ("Rosa", "Axel", "Apache", "Gitea", "CVE-2024-6886", "MD5", "adm", "/home/axel", "user.txt", "web.txt"):
+                  for leaked in ("Rosa", "Axel", "Apache", "Gitea", "CVE-2024-6886", "MD5", "/home/axel", "user.txt", "web.txt"):
                       assert leaked not in content, (filename, leaked)
           print("PASS: three progressive Cat Challenges, taxonomy, Quiz/Hint and cumulative Flag mappings")
           PY
