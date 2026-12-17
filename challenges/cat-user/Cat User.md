@@ -3,6 +3,7 @@ category: Linux Fundamentals
 tags:
   - XSS
   - SQLi
+  - Password Cracking
   - Credential Reuse
   - SSH
 summary: 比赛网站的评委流程与员工账户共享主机数据。请从公开业务开始，取得运维人员的 Linux 用户访问权限。
