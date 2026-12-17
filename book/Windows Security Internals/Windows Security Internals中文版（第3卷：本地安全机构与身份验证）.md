@@ -3306,7 +3306,9 @@ AppliesToClasses : {CN=User,CN=Schema,CN=Configuration,...}
 
 `SourceAttribute` 指向声明值的来源属性定义。这里需要注意：架构中存在某个属性，并不意味着该属性会自动进入用户令牌。管理员必须在声明类型配置中定义声明 ID、值类型、来源属性以及适用的对象类，并在域控制器支持动态访问控制的条件下，由 KDC 在适用的 Kerberos 身份验证过程中将相应声明放入票据。用户声明来自用户对象的属性；设备声明来自计算机对象的属性。某些声明也可以由系统根据登录条件动态生成，例如与智能卡登录相关的声明。
 
-`AppliesToClasses` 指定该声明类型适用于哪些架构类。在本例中，只有用户类，因此它用于生成用户声明；若适用类包含计算机对象类，则可用于生成设备声明。用户声明和设备声明随后可以通过 Kerberos 复合身份验证（Compound Authentication）共同进入资源访问所使用的安全上下文。设备声明并不是简单地把计算机账户的所有属性复制到用户令牌；它受声明配置、设备身份验证和 KDC 支持条件约束。
+`AppliesToClasses` 指定该声明类型适用于哪些架构类。在本例中，只有用户类，因此它用于生成用户声明；若适用类包含计算机对象类，则可用于生成设备声明。用户声明和设备声明会在适用的 Kerberos 身份验证过程中由 KDC 提供，并通过 Kerberos 复合身份验证（Compound Authentication）将用户身份与设备身份关联到资源访问上下文。设备声明并不是简单地把计算机账户的所有属性复制到用户令牌；它受声明配置、设备身份验证和 KDC 支持条件约束。
+
+要让这套机制正常工作，域控制器需要启用支持动态访问控制的 KDC 策略配置，并保持林中域控制器的配置一致；资源服务器也必须运行支持动态访问控制的 Windows 版本并正确配置相关策略。仅在 AD 中创建声明类型对象，并不会自动使声明进入票据或使文件服务器开始执行声明式授权。Microsoft 将相关 KDC 设置列在“Support Dynamic Access Control and Kerberos armoring”策略中，见 [Dynamic Access Control Overview](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/dynamic-access-control-overview)。
 
 代码清单 11-43展示了如何显示目录中中央访问策略的属性。
 
