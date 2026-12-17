@@ -133,7 +133,6 @@ jobs:
               output.write(f"user={flags['user']}\n")
               output.write(f"root={flags['root']}\n")
               output.write(f"version={version}\n")
-              output.write(f"version={version}\n")
           print("::add-mask::" + credential)
           print("::add-mask::" + flags["user"])
           print("::add-mask::" + flags["root"])
@@ -150,8 +149,6 @@ jobs:
             labs/bountyhunter/tests/browser_acceptance.py
 
       - name: Build target, independent attacker and desktop browser images
-        env:
-          BOUNTYHUNTER_RELEASE_VERSION: ${{ steps.contract.outputs.version }}
         env:
           BOUNTYHUNTER_RELEASE_VERSION: ${{ steps.contract.outputs.version }}
         run: |
