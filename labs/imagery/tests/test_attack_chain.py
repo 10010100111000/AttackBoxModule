@@ -26,6 +26,9 @@ WORDLIST = Path("/attack/wordlist.txt")
 EXPECTED_WEB = os.environ["EXPECTED_WEB_FLAG"]
 EXPECTED_USER = os.environ["EXPECTED_USER_FLAG"]
 EXPECTED_ROOT = os.environ["EXPECTED_ROOT_FLAG"]
+STAGE = os.environ.get("IMAGERY_STAGE", "integrated")
+if STAGE not in {"web", "integrated"}:
+    raise SystemExit("IMAGERY_STAGE must be web or integrated")
 callback_event = threading.Event()
 callback_value = {"cookie": None}
 
@@ -142,6 +145,9 @@ def main() -> None:
         assert response.json()["success"] is True
         assert any(EXPECTED_WEB in report.get("details", "") for report in reports), "Admin review did not disclose the Web Flag"
         print("PASS: stored XSS -> admin session -> seeded audit record -> Web Flag")
+        if STAGE == "web":
+            print("PASS: Image Gallery Web Challenge completed on its own fresh target; stopped after the Web Flag")
+            return
 
         print("[3/8] Use the administrative log-download traversal to read source and live JSON data")
         edit_source = read_admin_file(admin_session, "../../../../home/web/web/api_edit.py").decode("utf-8", "replace")
