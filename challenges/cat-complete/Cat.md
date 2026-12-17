@@ -38,7 +38,7 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 比赛网站的服务器 Flag
+title: 比赛网站的访问标记
 kind: flag
 prompt: |
   请提交从比赛网站服务器取得的完整 Flag。
@@ -49,7 +49,7 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 主机普通用户的 User Flag
+title: 主机普通用户的访问标记
 kind: flag
 prompt: |
   请提交通过本题取得的普通用户权限下可读取的完整 Flag。
@@ -60,7 +60,7 @@ hint: |
 ~~~
 
 ~~~quiz
-title: root 用户的 Root Flag
+title: 系统最高权限的访问标记
 kind: flag
 prompt: |
   请提交目标系统最高权限下取得的完整 Flag。
