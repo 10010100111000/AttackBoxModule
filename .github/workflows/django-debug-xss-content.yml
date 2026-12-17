@@ -41,7 +41,7 @@ jobs:
 
           manifest = json.loads(Path("labs/django-debug-xss/flags/releases/0.1.0.json").read_text(encoding="utf-8"))
           flag = manifest["flag"]
-          assert re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", flag)
+          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
           assert Path("labs/django-debug-xss/flags/user.txt").read_text(encoding="utf-8").strip() == flag
 
           path = Path("challenges/harbor-registry/港湾资料审查.md")
