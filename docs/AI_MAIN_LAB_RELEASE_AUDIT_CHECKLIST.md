@@ -31,7 +31,7 @@
 - Cat 本轮关闭 1 条 Lab 部分完成项及 3 条 Challenge 未审查项（Web-only、User、完整 Root）。
 - Codify 的 E2E 技术验收已通过，但题面复核发现规范性问题，撤销此前关闭：恢复为 1 条 Lab 阻断项、2 条 Challenge 待审查项。
 - Cursed Stale Policy 本轮关闭 1 条 Challenge 未审查项；Lab 原已完成，本轮复核其入口、实现、公开利用路径和真实 Chromium 证据，并将难度修正为 Easy。
-- 当前：**已完成 168 / 287（58.5%）**；部分完成 74；未审查 43；阻断 1；N/A 1。
+- Code 重新打开 1 条 Lab 总项和 3 条 Challenge 项，原因是此前完成状态没有覆盖题面质量复核与 Web-only 独立停止点；当前：**已完成 164 / 287（57.1%）**；部分完成 78；未审查 43；阻断 1；N/A 1。
 - Cat 三阶段独立 E2E：Run #49941075076。Codify 连续玩家链 + 重启 Smoke：Run #49947887816（技术路径通过，但题面尚未通过审查，不计入完成项）。
 - 后续继续沿用 287 分母，不用下面 2026-12-16 的旧 284 项快照覆盖本基准。
 
@@ -75,7 +75,7 @@
 - Era：完整综合玩家链 Run #49407750300 已通过；独立 Challenge 文件仍有累计映射待复核项，不重复执行已通过的集成链。
 - Expressway：Root Challenge 累计 User+Root、User Challenge 单枚 User Flag、入口和 Hint 均由静态 Content Run #49763498118 验证；Service Smoke Run #49764130960 通过真实 sudo 版本、IKE/TFTP 服务和健康检查。旧 Player Run #49763127946 的 User 模式未在 User Flag 后停止，已修正测试与 workflow。最新 Player Run #49764172889 在两个全新目标分别验收：User 模式取得精确 User Flag 后立即停止，Root 模式从新目标重走 IKE→SSH 并验证 User+Root，包含 sudo 1.9.13p3 与 1.9.17 两条 Root 路径。Expressway 标记完成；Lab 仍未收录 catalog，未正式发布。
 
-**当前工作位置：Chemistry Challenge 文案修订与独立阶段验收**。Cat 的静态 Flag/Quiz 契约和 Web/User/Root 独立新目标 E2E 已由 #49965902553 全部通过。Chemistry 已重写 Web/Linux 两份题面、修正 Eval Injection 标签、更新生成器和验收工作流；当前 #49967303499 的静态检查已通过，镜像构建中，随后执行 Web-only、User-only、Root 完整链三个独立新目标验收。
+**当前工作位置：Code Challenge 复核与独立阶段验收**。Caption #49964752678、Cat #49965902553、Chemistry #49967303499 已完成当前分支验收。Code 重新检查后发现综合题暴露阶段数量、Root-only 题缺少累计 User Flag、Root 题面错误披露 HTTP 入口并写入开发验收说明，且分类 Tag 不符合受控词表。已修订题面、生成器路径、静态契约，并补充 Web-only 独立停止验收；当前 #49969501515 正在构建旧版完整链验收，随后将由更新后的工作流分别验证 Web-only 与累计 Root 两个全新目标。
 
 ### 本轮 E2E 边界
 
@@ -255,17 +255,17 @@
 ### cat-contest
 - [x] `challenges/cat-contest/Cat Contest.md` — Web-only Challenge，直接 IP:80 入口；只提交 Web Flag。正文、Quiz/Hint 与投稿审核、存储型 XSS、SQLite 文件写入的真实 Web 路径一致；Run #49941075076 在独立干净目标于 Web Flag 后、数据库 Hash 查询前停止。
 ### chemistry-linux
-- [x] `challenges/chemistry-linux/Monitoring Dashboard.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/chemistry-linux/系统权限审查.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### chemistry-web
 - [x] `challenges/chemistry-web/CIF Analyzer.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### code
-- [x] `challenges/code/Code.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据；两枚 Flag 对应服务账户与 Root；直接 HTTP IP:5000 入口正确，当前分支完整 E2E #49275470325 通过。
+- [~] `challenges/code/最后一份备份.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据；两枚 Flag 对应服务账户与 Root；直接 HTTP IP:5000 入口正确，当前分支完整 E2E #49275470325 通过。
 ### code-editor
-- [x] `challenges/code-editor/一行不差.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据；Web-only 仅要求编辑器服务账户 Flag；直接 HTTP IP:5000 入口正确，当前分支完整 E2E #49275470325 通过。
+- [~] `challenges/code-editor/一行不差.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据；Web-only 仅要求编辑器服务账户 Flag；直接 HTTP IP:5000 入口正确，当前分支完整 E2E #49275470325 通过。
 ### code-execution
 - [N/A] `challenges/code-execution/README.md` — 该文件明确标注为专题占位，尚无可发布 Challenge、Lab 目录、Dockerfile 或可运行入口；它只记录未来方向，不是学员题面，故不执行正文/Quiz/Hint/E2E 审查。
 ### code-night-shift
-- [x] `challenges/code-night-shift/夜班守则.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据；Root-only 从全新实例独立重走公开 Web/User/SSH 路径；直接 HTTP IP:5000 入口正确，当前分支完整 E2E #49275470325 通过。
+- [~] `challenges/code-night-shift/夜班守则.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据；Root-only 从全新实例独立重走公开 Web/User/SSH 路径；直接 HTTP IP:5000 入口正确，当前分支完整 E2E #49275470325 通过。
 ### codeparttwo-root
 - [x] `challenges/codeparttwo-root/Backup Custodian.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### codeparttwo-user
