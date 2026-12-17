@@ -47,13 +47,15 @@ for challenge, stage_ids in expected_challenges.items():
         assert field in frontmatter, f"{challenge}: missing {field} metadata"
     brief = body.split("~~~quiz", 1)[0]
     web_stage = challenge in {"overgraph-account", "overgraph-operations-review"}
-    if web_stage:
-        assert "http://graph.trytopwn.test/" in brief, f"{challenge}: direct public entry missing"
-        assert "graph.trytopwn.test" in brief, f"{challenge}: required public Host missing"
+    if challenge == "overgraph-account":
+        assert "http://<靶机IP>:80/" in brief, f"{challenge}: direct-IP discovery entry missing"
+        assert "HTTP 响应头" in brief and "重定向" in brief, f"{challenge}: redirect discovery guidance missing"
+    elif web_stage:
+        assert "http://graph.ttp/" in brief, f"{challenge}: direct public entry missing"
         assert "映射到靶机 IP" in brief, f"{challenge}: initial public Host mapping instructions missing"
     else:
-        assert not re.search(r"https?://|graph\.trytopwn\.test|靶机 IP|映射到靶机 IP", brief, re.I), f"{challenge}: non-Web Challenge discloses an HTTP entry or Host"
-    assert "internal.graph.trytopwn.test" not in brief and "internal-api.graph.trytopwn.test" not in brief, f"{challenge}: later virtual hosts must be discovered, not pre-disclosed"
+        assert not re.search(r"https?://|graph\.ttp|靶机 IP|映射到靶机 IP", brief, re.I), f"{challenge}: non-Web Challenge discloses an HTTP entry or Host"
+    assert "internal.graph.ttp" not in brief and "internal-api.graph.ttp" not in brief, f"{challenge}: later virtual hosts must be discovered, not pre-disclosed"
     assert not re.search(r"继续从上一|前一阶段|previous stage|same target and the access established|Continue from the previous", brief, re.I), f"{challenge}: depends on previous Challenge state"
     quiz_blocks = re.findall(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$", body)
     assert len(quiz_blocks) == len(stage_ids), f"{challenge}: quiz block count mismatch"
