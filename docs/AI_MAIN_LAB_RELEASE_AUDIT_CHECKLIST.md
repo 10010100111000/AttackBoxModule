@@ -391,13 +391,13 @@
 ### funnel
 - [x] `challenges/funnel/Funnel.md` — 正文改为新员工入职资料与账户安全的业务情境；删除重复靶机 IP/hosts 说明，以及提前暴露 PostgreSQL 回环监听和 SSH 隧道的内容。Summary 与正文区分；保留 Linux Fundamentals / Easy，Tag 收敛为规范 FTP、SSH、Credential Reuse。7 道 Question 与 Flag 均对应真实可观察路径，答案与 PDF、邮件、监听套接字、SSH -L、数据库及 Manifest 一致；Flag Hint 不再直接给出 `secrets` 数据库名。复用当前实现对应的完整玩家 E2E #49420946509，运行时与测试文件均未变化。
 ### gavel-complete
-- [x] `challenges/gavel-complete/完整主机安全评估.md` — 中文化显示名称与业务背景；删除非 Web HTTP 入口和“四个阶段”披露；补齐完整 Root 路径 Question：Git 元数据、PDO、bcrypt、Runkit、www-data、DenyUsers/su、gavel-seller、Unix Socket、RULE_PATH、disable_functions；四枚 Flag 累计正确。Hint 改为玩家可从二进制/配置观察的方向，不引用仓库内不可访问的 C 源码。
+- [x] `challenges/gavel-complete/完整主机安全评估.md` — 中文化显示名称与业务背景；删除非 Web HTTP 入口和“四个阶段”披露；补齐完整 Root 路径 Question：Git 元数据、PDO、bcrypt、Runkit、出价端点、www-data、DenyUsers/su、gavel-seller、维护工具路径、Unix Socket、RULE_PATH、disable_functions；四枚 Flag 累计正确。Hint 改为玩家可从二进制/配置观察的方向，不引用仓库内不可访问的 C 源码。
 ### gavel-pdo
 - [x] `challenges/gavel-pdo/库存查询审计.md` — Summary/正文聚焦库存查询与账户数据隔离；删除正文提前告知公开源码历史；保留 Web IP 直达入口；Tag 收敛为 SQLi；Question 答案对应真实页面、sort 参数、PDO 模拟预处理和公开 Git 目录；单枚 Flag 正确。
 ### gavel-runkit
-- [x] `challenges/gavel-runkit/竞拍规则执行.md` — Summary/正文聚焦竞拍规则保存与执行；保留 Web IP 直达入口；Tag 收敛为 SQLi/PHP Code Injection；Question 对应 Runkit 函数、真实出价端点和 www-data 执行身份；Flag01+Web 累计正确。
+- [x] `challenges/gavel-runkit/竞拍规则执行.md` — Summary/正文聚焦竞拍规则保存与执行；保留 Web IP 直达入口；Tag 收敛为 SQLi/PHP Code Injection；Question 覆盖前置 Git/PDO/bcrypt/管理账户发现，以及 Runkit 函数、真实出价端点和 www-data 执行身份；Flag01+Web 累计正确。
 ### gavel-user
-- [x] `challenges/gavel-user/本地账户权限审查.md` — 删除非 Web HTTP 入口及 Apache/hosts 说明；正文聚焦应用账户到本地账户的权限边界；Question 覆盖 Git、PDO、bcrypt、Runkit、DenyUsers 和 su；Flag01+Web+User 累计正确。
+- [x] `challenges/gavel-user/本地账户权限审查.md` — 删除非 Web HTTP 入口及 Apache/hosts 说明；正文聚焦应用账户到本地账户的权限边界；Question 覆盖 Git、PDO、bcrypt、管理账户、Runkit、出价端点、www-data、DenyUsers 和 su；Flag01+Web+User 累计正确。
 ### goodgames
 - [x] `challenges/goodgames/GoodGames.md` — 8 道知识 Quiz + 1 枚 Web Flag；答案与真实登录路径、SQLi 输入字段、UNION、admin 账户、MD5 摘要、离线口令、管理员页中暴露的内部主机名、SSTI 命令身份一致。修正内部主机名题目的 Hint：从管理员账户页面查看管理入口，不先猜 Host。正文明确只到 Web 服务账户 Flag，端口 5000，无 hosts 映射要求；若使用浏览器访问内部管理页，再按题目发现的主机名映射或设置 Host。Password Cracking / Credential Reuse 标签与真实路径一致。原 Root / Docker Escape 不作为本 Lab 目标。
 ### guardian
