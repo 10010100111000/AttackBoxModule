@@ -25,7 +25,7 @@
 - 尚未开始第二轮：**155 项**。
 - 另有 Caption 的 3 份 Challenge 原本属于首轮 `[~]`，不计入 180 项母集；本轮已开始修订，静态内容验收待补。
 
-因此，当前本轮累计触碰 28 项：19 项完成、9 项进行中（Cronos 6 项 + Caption 3 项）；首轮已完成母集中还有 155 项尚未二次复核。不得把“已改文件”或“历史 E2E 通过”直接计为二次复核完成。
+因此，当前本轮累计触碰 28 项：25 项二次复核完成，Caption 3 份仍在处理中；首轮已完成母集中还有 155 项尚未二次复核。Cronos 的静态内容契约 #49979536569 已通过；其运行时未修改，复用历史完整玩家链 #49269674624。不得把“已改文件”或“历史 E2E 通过”直接计为二次复核完成。
 
 ## 审查状态定义
 
@@ -128,7 +128,7 @@
 - [x] `codeparttwo` — 已核对 js2py 0.74/CVE-2024-28397、公开源码 ZIP、未认证 `/run_code`、SQLite MD5、SSH marco、可写 NPBackup 配置及真实 NPBackup/Restic 快照 `--dump`。三道 Challenge 的 Flag 进度正确：Web-only 一枚 Web Flag；Local Account 为 Web→User；Backup Custodian 从公开服务重新走 Web→User→Root。发现 Local Account 原文“从在线服务的立足点继续调查”容易被理解为依赖另一道 Challenge，已改为从公开在线服务开始并明确不要求先完成另一题。独立玩家 E2E #49268655018 从公开 `/run_code` 回读 Web Flag、提取真实 SQLite 并离线恢复 MD5、SSH 验证 marco/User Flag、验证 marco 无法直接读取 Root，再通过真实 NPBackup 创建 Root 快照并 `--dump` Root Flag；真实 Chromium、正常业务、重启持久化和身份/权限边界检查均通过。
 - [x] `codify` — 对照 HTB 官方机器页、0xdf 与其他公开 Writeup 复核 vm2 3.9.16 / CVE-2023-30547 → svc → Contact SQLite bcrypt → Hashcat → SSH → Joshua User Flag → sudo Bash pattern matching → MySQL `-p` 进程参数暴露 → root 凭据复用。修正 Web/Root Quiz 中提前泄露的 Joshua 用户名；Root Challenge 不披露 HTTP URL/端口或攻击阶段，Web Challenge 直接提供 IP:80。静态内容契约 #49970162139 通过；独立 Web/User 目标与累计 Root 独立新目标 E2E #49970041702 全绿，分别验证 Web→User 停止点和从初始状态完整重走 Web→User→Root。
 - [x] `conversor` — 重新倒查发现此前题面违反当前规范：Web/User/Root 三题都披露 HTTP IP:80，User/Root 非 Web 题还给出 SSH 端口；Access 只提交 User Flag、Root 只提交 Root Flag，违反累计提交；Web/Access 使用三反引号 `quiz` 围栏，Root/Access Quiz 未充分覆盖关键观察点；`File Write`、`needrestart`、CVE 编号等 Tag 不符合受控词表。现已改为 Web `报告转换审查`（直接 IP:80、XSLT Injection/Path Traversal）、User `账户凭据审查`（无 URL/端口，累计 Web+User）、Root `维护权限审查`（无 URL/端口，累计 Web+User+Root）；修正 Quiz 围栏、增加可观察的 XSLT 处理器/MD5/维护程序版本 Question 与渐进 Hint；新增 XSLT Injection 受控 Tag，并同步更新 Manifest generator、release workflow、静态内容校验与 curriculum。静态内容契约 #49971187272 全绿；真实玩家完整链 #49971043778 全绿，证明 XSLT/绝对路径文件写入→cron www-data→SQLite MD5→SSH User→needrestart 3.7/CVE-2024-48990 Root。纯文案/Quiz 修订后复用此运行时证据，不再重复完整 E2E。
-- [~] `cronos` — 第二轮复核发现原综合题与四道专项题均有题面/Quiz 累计规则问题：综合题和专项题的正文/Quiz 需要按当前入口披露与渐进式 Flag 规则重写。已重命名为综合安全评估、区域记录审查、业务身份审查、网络诊断审查、定时任务审查；修正 Web/User/Root 累计 Flag 序列、Quiz Hint、Tag 和 XSLT/命令执行考点表达，并更新生成器。静态内容契约 #49972453500 通过。旧完整玩家链 #49269674624 可证明运行时链路，当前仅为题面/生成器/工作流契约修改，不应重复跑 Docker E2E；但旧 E2E workflow #49972266249 仍引用旧 Challenge 文件路径并在静态映射步骤失败，需修复工作流路径与累计答案映射后，用静态契约复验关闭。
+- [x] `cronos` — 第二轮发现原综合题与四道专项题存在题面剧透和 Flag 累计规则错误。现已重命名为综合安全评估、区域记录审查、业务身份审查、网络诊断审查、定时任务审查；五份题面统一正确分类/Tag、Quiz 围栏与 Hint；专项题按目标阶段累计提交 DNS、SQL、User、Root Flag；移除数据库字段、内部账户和 root.txt 路径等剧透。生成器现以只读 `--check` 验证 Manifest、seed 与五份 Quiz 累计答案；release workflow 已同步新文件名；原损坏的 E2E workflow 已重建为有效 YAML，且只在 Docker/应用/测试/Flag 运行时文件变化时触发。静态内容契约 #49979536569 全绿，含 generator --check、YAML 语法、题面元数据/Tag/入口/剧透/累计 Flag 校验。运行时未修改，复用完整玩家链 #49269674624，不重复跑 Docker。
 - [x] `crossfit` — 已对照 zweilosec 与 JustAhmed 原始公开 Writeup 核对真实路径：存储型 XSS / User-Agent → 管理员浏览器复核 → credentialed CORS/CSRF 创建 FTPS 账户 → FTPS 上传至内部开发站点 → www-data → Ansible SHA-512-crypt 凭据恢复 → SSH hank/User → php-shellcommand 1.6.0 参数注入 → isaac → root cron 归档符号链接 → SSH root。已修正累计 Flag 规则：Web=Web；User=Web+User；Root=Web+User+Root。仅 Web Challenge 显示 HTTP IP:80；User/Root 不提供 URL，但都从全新实例独立起步。Content Run #49762214525 通过，验证 Manifest/seed/答案映射、每个 Quiz 恰有一个 Hint、入口披露规则。完整 E2E Run #49760603626 两个 Job 全部通过：桌面 Chromium 审查通过；独立非 root 玩家分别在三个全新目标完成完整累计链，每个目标均精确验证 Web/User/Root Flag。Lab 仍未被 catalog 收录，未发布 GHCR。
 - [x] `cursed-stale-policy` — 已对照 Bug Culture、ngaihte、X3ric 公开 Writeup、W3C CSP 规范、HTB Challenge #811 及原题源码副本复核。入口 `http://<靶机IP>:8000/` 与 Fastify `0.0.0.0:8000`、Docker EXPOSE/健康检查一致；无 hosts、SSH 或 Linux Root 前置。Redis 缓存完整 CSP Header 且不设置 TTL，导致 nonce 跨首页、Guidelines 和审阅页面复用；公开 WebSocket 读取策略并提交审阅任务，Bull Worker 使用目标内 Chromium 访问 raw EJS XSS 页面，Bot 的 Flag Cookie 为非 HttpOnly，脚本通过同源 POST JSON 回调，Request History 可读取。三个知识 Quiz（`script-src`、`nonce`、`Nonce Reuse`）及 Hint 均能从真实响应头/页面行为观察；Flag Quiz 与 `0.1.0` Manifest、`/flag.txt` 一致。专属真实浏览器 E2E Run #48640053361（HEAD `430fa6e0cf0834ee693cc00ed4bd65932477d816`）与通用构建/健康检查 Run #48640053355 全绿；日志确认 `document.cookie` → `POST application/json` → `data.cookies` → 精确实例 Flag。当前分支与 main 的 Lab 实现、攻击脚本、业务 smoke、Workflow 和报告文件 SHA 一致；本轮只将难度从 `hard` 修正为 `easy`，符合原题 HTB Easy 难度及多份公开解题记录。
 - [x] `delivery` — 已核对 osTicket、Mattermost、Postfix、SSH maildeliverer、MariaDB bcrypt 与 su Root 链。Nginx 的 delivery 主站是 default_server，故公开首页直接 IP:80 可访问；HelpDesk/Team Workspace 主机名由页面链接发现。三道 Challenge 现只给 IP 初始入口，后续域名不预先泄露。审查分支 Run #49726105566 全绿：无 Host 头 IP 首页、完整玩家 Web→User→Root 链、桌面 Chromium 和重启持久化均通过。
@@ -295,15 +295,15 @@
 ### conversor-root-access
 - [x] `challenges/conversor-root-access/维护权限审查.md` — 不披露 HTTP URL/端口、攻击阶段和隐藏用户名；从目标初始状态独立完成完整路径；Quiz 按 Web→User→Root 累计三枚 Flag，包含 XSLT 供应商、MD5 摘要和系统维护程序版本等可观察检查点。Tag 为 XSLT Injection、Cron、Password Cracking、Credential Reuse、SSH、Sudo。静态内容契约 #49971187272 与完整 Root 玩家链 #49971043778 通过。
 ### cronos
-- [~] `challenges/cronos/综合安全评估.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/cronos/综合安全评估.md` — 综合题不披露 HTTP URL/端口、DNS 服务清单或攻击阶段；Quiz 累计 DNS/SQL/User/Root 四枚 Flag，Hint 只指向可观察的区域记录、认证行为、诊断结果与系统任务权限边界。静态契约 #49979536569；运行时证据复用 #49269674624。
 ### cronos-admin-access
-- [~] `challenges/cronos-admin-access/业务身份审查.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/cronos-admin-access/业务身份审查.md` — Web 题提供直接 IP:80 入口；从目标开始发现业务站点，累计提交 DNS+SQL Flag；不再暴露内部数据库字段。静态契约 #49979536569；运行时证据复用 #49269674624。
 ### cronos-cron-audit
-- [~] `challenges/cronos-cron-audit/定时任务审查.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/cronos-cron-audit/定时任务审查.md` — Root 题从初始目标独立起步，不披露 HTTP URL/端口/内部账户或 root.txt 路径；累计提交 DNS/SQL/User/Root 四枚 Flag。静态契约 #49979536569；运行时证据复用 #49269674624。
 ### cronos-dns-discovery
-- [~] `challenges/cronos-dns-discovery/区域记录审查.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/cronos-dns-discovery/区域记录审查.md` — DNS 专项从目标初始状态开始，不预告 DNS 端口或隐藏区域名称，只提交 DNS Flag。静态契约 #49979536569；运行时证据复用 #49269674624。
 ### cronos-net-tool
-- [~] `challenges/cronos-net-tool/网络诊断审查.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/cronos-net-tool/网络诊断审查.md` — Web 题提供直接 IP:80 入口；累计提交 DNS/SQL/User 三枚 Flag，不披露内部数据库字段和服务账户名称。静态契约 #49979536569；运行时证据复用 #49269674624。
 ### crossfit-root
 - [x] `challenges/crossfit-root/Archive Duty.md` — Root 阶段累计 Web + User + Root 三枚 Flag；不提供 HTTP URL，从全新实例可达服务独立起步。Run #49760603626 在独立新目标完成完整链并精确验证三枚 Flag。
 ### crossfit-user
