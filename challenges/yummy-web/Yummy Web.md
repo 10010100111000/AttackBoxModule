@@ -27,6 +27,16 @@ hint: |
 ~~~
 
 ~~~quiz
+title: Web 阶段 Flag
+kind: flag
+prompt: |
+  提交通过日历提醒下载流程取得的完整 Web Flag。
+hint: 观察预订提醒请求与文件下载请求之间的关系，检查重定向后的文件路径如何被应用处理。
+answer: "TTP{0f74e091d09bb951}"
+match: trim
+~~~
+
+~~~quiz
 title: 获取数据库 Flag
 kind: flag
 prompt: |
