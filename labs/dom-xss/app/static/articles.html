@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>帮助文章 · 栖云帮助中心</title>
+<link rel="stylesheet" href="/assets/style.css"></head><body>
+<header class="top"><div class="wrap">
+<a class="logo" href="/">栖云帮助中心<small>Qiyun Help Center</small></a>
+<nav class="main">
+<a href="/">首页</a><a href="/articles">帮助文章</a><a href="/search">搜索</a>
+<a href="/tickets">我的工单</a><a href="/review">内容审阅</a><a href="/share-card">分享卡片</a>
+</nav><div id="userbox"></div></div></header>
+<main><div class="wrap">
+
+<h1>帮助文章</h1>
+<form class="searchbar" id="filter-form" style="margin-bottom:20px">
+<select id="category" style="max-width:220px"><option value="">全部分类</option></select>
+<input id="keyword" type="search" placeholder="在文章中搜索关键词">
+<button type="submit">筛选</button></form>
+<div class="list" id="articles"></div>
+<p class="meta" id="empty" style="display:none">没有找到符合条件的文章，可以换个关键词，或提交工单咨询。</p>
+
+</div></main>
+<footer><div class="wrap">栖云帮助中心 · 工作时间 9:00–18:00 · 紧急故障请通过工单联系值班工程师</div></footer>
+<script src="/assets/app.js"></script>
+<script>
+(async () => {
+  await initChrome();
+  const params = new URLSearchParams(location.search);
+  const select = document.getElementById('category');
+  const cats = await api('/api/categories');
+  for (const c of cats.categories) {
+    const opt = el('option', c.name); opt.value = c.slug; select.append(opt);
+  }
+  select.value = params.get('category') || '';
+  async function load() {
+    const q = document.getElementById('keyword').value.trim();
+    const data = await api('/api/articles?q=' + encodeURIComponent(q) +
+                           '&category=' + encodeURIComponent(select.value));
+    const list = document.getElementById('articles'); list.textContent = '';
+    document.getElementById('empty').style.display = data.articles.length ? 'none' : 'block';
+    for (const a of data.articles) {
+      const row = el('div', null, 'rowcard');
+      const left = el('div');
+      const link = el('a', a.title); link.href = '/article?slug=' + a.slug;
+      left.append(link, el('div', a.summary, 'meta'),
+                  el('div', '阅读 ' + a.views + ' · 更新于 ' + fmtTime(a.updated_at), 'meta'));
+      row.append(left, el('span', a.category_name, 'tag'));
+      list.append(row);
+    }
+  }
+  document.getElementById('filter-form').addEventListener('submit', (e) => { e.preventDefault(); load(); });
+  select.addEventListener('change', load);
+  await load();
+})();
+</script>
+</body></html>

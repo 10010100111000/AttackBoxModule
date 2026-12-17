@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的工单 · 栖云帮助中心</title>
+<link rel="stylesheet" href="/assets/style.css"></head><body>
+<header class="top"><div class="wrap">
+<a class="logo" href="/">栖云帮助中心<small>Qiyun Help Center</small></a>
+<nav class="main">
+<a href="/">首页</a><a href="/articles">帮助文章</a><a href="/search">搜索</a>
+<a href="/tickets">我的工单</a><a href="/review">内容审阅</a><a href="/share-card">分享卡片</a>
+</nav><div id="userbox"></div></div></header>
+<main><div class="wrap">
+
+<h1>我的工单</h1>
+<div class="list" id="tickets" style="margin-bottom:28px"></div>
+<h2 class="section">提交新工单</h2>
+<form class="panel" id="ticket-form">
+<div class="error" id="error"></div><div class="notice" id="notice"></div>
+<div class="field"><label for="subject">标题</label><input id="subject" required maxlength="120"></div>
+<div class="field"><label for="category">分类</label>
+<select id="category"><option value="account">账号与登录</option>
+<option value="billing">账单与发票</option><option value="product">产品使用</option>
+<option value="troubleshooting">故障排查</option></select></div>
+<div class="field"><label for="priority">优先级</label>
+<select id="priority"><option value="low">低</option>
+<option value="normal" selected>普通</option><option value="high">高</option></select></div>
+<div class="field"><label for="body">问题描述</label>
+<textarea id="body" rows="5" required maxlength="4000"></textarea></div>
+<button type="submit">提交工单</button></form>
+
+</div></main>
+<footer><div class="wrap">栖云帮助中心 · 工作时间 9:00–18:00 · 紧急故障请通过工单联系值班工程师</div></footer>
+<script src="/assets/app.js"></script>
+<script>
+async function loadTickets() {
+  const data = await api('/api/tickets');
+  const list = document.getElementById('tickets'); list.textContent = '';
+  if (!data.tickets.length) list.append(el('p', '还没有工单。遇到问题时可以在下方提交，支持团队会尽快回复。', 'meta'));
+  for (const t of data.tickets) {
+    const row = el('div', null, 'rowcard');
+    const left = el('div');
+    const link = el('a', t.subject); link.href = '/ticket?id=' + t.id;
+    left.append(link, el('div', '#' + t.id + ' · ' + (t.assignee_name || '待分配') +
+                         ' · 更新于 ' + fmtTime(t.updated_at), 'meta'));
+    row.append(left, el('span', STATUS_TEXT[t.status] || t.status, 'status ' + t.status));
+    list.append(row);
+  }
+}
+(async () => {
+  await initChrome();
+  if (!requireLogin()) return;
+  await loadTickets();
+  document.getElementById('ticket-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      await api('/api/tickets', {method: 'POST', body: JSON.stringify({
+        subject: document.getElementById('subject').value.trim(),
+        category: document.getElementById('category').value,
+        priority: document.getElementById('priority').value,
+        body: document.getElementById('body').value.trim()})});
+      showNotice('notice', '工单已提交，支持团队会尽快回复。');
+      e.target.reset();
+      await loadTickets();
+    } catch (err) { showError('error', err.message); }
+  });
+})();
+</script>
+</body></html>

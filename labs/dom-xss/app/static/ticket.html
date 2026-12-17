@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工单详情 · 栖云帮助中心</title>
+<link rel="stylesheet" href="/assets/style.css"></head><body>
+<header class="top"><div class="wrap">
+<a class="logo" href="/">栖云帮助中心<small>Qiyun Help Center</small></a>
+<nav class="main">
+<a href="/">首页</a><a href="/articles">帮助文章</a><a href="/search">搜索</a>
+<a href="/tickets">我的工单</a><a href="/review">内容审阅</a><a href="/share-card">分享卡片</a>
+</nav><div id="userbox"></div></div></header>
+<main><div class="wrap">
+
+<p><a href="/tickets">← 返回我的工单</a></p>
+<div id="ticket"><p class="meta">正在加载…</p></div>
+<h2 class="section">回复</h2>
+<form class="panel" id="reply-form">
+<div class="error" id="error"></div>
+<div class="field"><label for="body">回复内容</label>
+<textarea id="body" rows="4" required maxlength="4000"></textarea></div>
+<button type="submit">发送回复</button>
+<button type="button" class="ghost" id="resolve-btn">标记为已解决</button></form>
+
+</div></main>
+<footer><div class="wrap">栖云帮助中心 · 工作时间 9:00–18:00 · 紧急故障请通过工单联系值班工程师</div></footer>
+<script src="/assets/app.js"></script>
+<script>
+const ticketId = new URLSearchParams(location.search).get('id');
+async function loadTicket() {
+  const data = await api('/api/tickets/' + ticketId);
+  const box = document.getElementById('ticket'); box.textContent = '';
+  const t = data.ticket;
+  document.title = t.subject + ' · 栖云帮助中心';
+  box.append(el('h1', t.subject),
+             el('p', '#' + t.id + ' · ' + t.requester_name + ' 提交 · 负责人 ' +
+                     (t.assignee_name || '待分配') + ' · 状态 ' + (STATUS_TEXT[t.status] || t.status), 'meta'));
+  for (const m of data.messages) {
+    const msg = el('div', null, 'msg' + (m.internal_note ? ' internal' : ''));
+    msg.append(el('div', m.author_name + ' · ' + fmtTime(m.created_at) +
+                          (m.internal_note ? ' · 内部备注' : ''), 'meta'),
+               el('p', m.body));
+    box.append(msg);
+  }
+}
+(async () => {
+  await initChrome();
+  if (!requireLogin()) return;
+  try { await loadTicket(); }
+  catch (err) { document.getElementById('ticket').textContent = err.message; return; }
+  document.getElementById('reply-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      await api('/api/tickets/' + ticketId + '/messages', {method: 'POST', body: JSON.stringify({
+        body: document.getElementById('body').value.trim()})});
+      e.target.reset(); await loadTicket();
+    } catch (err) { showError('error', err.message); }
+  });
+  document.getElementById('resolve-btn').addEventListener('click', async () => {
+    await api('/api/tickets/' + ticketId + '/status',
+              {method: 'POST', body: JSON.stringify({status: 'resolved'})});
+    await loadTicket();
+  });
+})();
+</script>
+</body></html>

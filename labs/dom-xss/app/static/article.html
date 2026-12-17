@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文章详情 · 栖云帮助中心</title>
+<link rel="stylesheet" href="/assets/style.css"></head><body>
+<header class="top"><div class="wrap">
+<a class="logo" href="/">栖云帮助中心<small>Qiyun Help Center</small></a>
+<nav class="main">
+<a href="/">首页</a><a href="/articles">帮助文章</a><a href="/search">搜索</a>
+<a href="/tickets">我的工单</a><a href="/review">内容审阅</a><a href="/share-card">分享卡片</a>
+</nav><div id="userbox"></div></div></header>
+<main><div class="wrap">
+
+<p><a href="/articles">← 返回文章列表</a></p>
+<div id="article"><p class="meta">正在加载…</p></div>
+
+</div></main>
+<footer><div class="wrap">栖云帮助中心 · 工作时间 9:00–18:00 · 紧急故障请通过工单联系值班工程师</div></footer>
+<script src="/assets/app.js"></script>
+<script>
+(async () => {
+  await initChrome();
+  const slug = new URLSearchParams(location.search).get('slug') || '';
+  const box = document.getElementById('article');
+  try {
+    const data = await api('/api/article?slug=' + encodeURIComponent(slug));
+    const a = data.article;
+    document.title = a.title + ' · 栖云帮助中心';
+    box.textContent = '';
+    box.append(el('span', a.category_name, 'tag'), el('h1', a.title),
+               el('p', a.author_name + ' · 更新于 ' + fmtTime(a.updated_at) + ' · 阅读 ' + a.views, 'meta'));
+    const body = el('div', null, 'article-body');
+    for (const para of a.body.split('\n\n')) body.append(el('p', para));
+    box.append(body);
+    const share = el('p');
+    const link = el('a', '把这篇文章做成分享卡片 →'); link.href = '/share-card?slug=' + a.slug;
+    share.append(link); box.append(share);
+  } catch (err) {
+    box.textContent = '';
+    box.append(el('h1', '文章不存在'), el('p', err.message, 'meta'));
+  }
+})();
+</script>
+</body></html>

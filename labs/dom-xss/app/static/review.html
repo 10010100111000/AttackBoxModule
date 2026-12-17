@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>内容审阅 · 栖云帮助中心</title>
+<link rel="stylesheet" href="/assets/style.css"></head><body>
+<header class="top"><div class="wrap">
+<a class="logo" href="/">栖云帮助中心<small>Qiyun Help Center</small></a>
+<nav class="main">
+<a href="/">首页</a><a href="/articles">帮助文章</a><a href="/search">搜索</a>
+<a href="/tickets">我的工单</a><a href="/review">内容审阅</a><a href="/share-card">分享卡片</a>
+</nav><div id="userbox"></div></div></header>
+<main><div class="wrap">
+
+<h1>内容审阅</h1>
+<p>发现帮助文章内容有误、搜索结果不合理，或想请站点团队核对某个帮助中心页面时，
+可以把本站链接提交给管理员审阅。管理员会使用自己的浏览器打开链接核对内容，
+审阅完成后状态会更新为「已审阅」。</p>
+<form class="panel" id="review-form">
+<div class="error" id="error"></div><div class="notice" id="notice"></div>
+<div class="field"><label for="url">要审阅的本站链接</label>
+<input id="url" required maxlength="2000" placeholder="例如 /article?slug=invoice-guide 或 /search#q=发票"></div>
+<div class="field"><label for="reason">审阅说明</label>
+<textarea id="reason" rows="3" required maxlength="1000"
+placeholder="说明希望管理员核对什么内容"></textarea></div>
+<button type="submit">提交审阅请求</button></form>
+<h2 class="section">我的审阅请求</h2>
+<div class="list" id="reviews"></div>
+
+</div></main>
+<footer><div class="wrap">栖云帮助中心 · 工作时间 9:00–18:00 · 紧急故障请通过工单联系值班工程师</div></footer>
+<script src="/assets/app.js"></script>
+<script>
+async function loadReviews() {
+  const data = await api('/api/review-requests');
+  const list = document.getElementById('reviews'); list.textContent = '';
+  if (!data.review_requests.length) list.append(el('p', '还没有提交过审阅请求。', 'meta'));
+  for (const r of data.review_requests) {
+    const row = el('div', null, 'rowcard');
+    const left = el('div');
+    left.append(el('div', r.url), el('div', r.reason, 'meta'),
+                el('div', '提交于 ' + fmtTime(r.created_at) +
+                          (r.reviewed_at ? ' · 审阅于 ' + fmtTime(r.reviewed_at) : ''), 'meta'));
+    row.append(left, el('span', STATUS_TEXT[r.status] || r.status, 'status ' + r.status));
+    list.append(row);
+  }
+}
+(async () => {
+  await initChrome();
+  if (!requireLogin()) return;
+  await loadReviews();
+  document.getElementById('review-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      await api('/api/review-requests', {method: 'POST', body: JSON.stringify({
+        url: document.getElementById('url').value.trim(),
+        reason: document.getElementById('reason').value.trim()})});
+      showNotice('notice', '审阅请求已提交，管理员会尽快打开链接核对。');
+      e.target.reset();
+      await loadReviews();
+    } catch (err) { showError('error', err.message); }
+  });
+})();
+</script>
+</body></html>

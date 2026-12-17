@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>栖云帮助卡片</title>
+<style>
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#17233b}
+.card{padding:20px}
+.brand{font-size:12px;color:#2456c8;font-weight:700;letter-spacing:.08em}
+h2{margin:8px 0;font-size:20px}
+p{color:#5b6b82;line-height:1.65;margin:0 0 14px}
+a{color:#2456c8;text-decoration:none;font-weight:600}
+</style></head><body>
+<div class="card">
+<div class="brand">栖云帮助中心</div>
+<h2 id="card-title">帮助卡片</h2>
+<p id="card-summary">等待合作站点发送要展示的文章标题与摘要…</p>
+<a id="card-link" href="/" target="_top">查看全文 →</a>
+</div>
+<script>
+// 嵌入卡片接收合作站点通过 postMessage 发来的标题与摘要并渲染。
+// 历史实现直接用 innerHTML 渲染消息内容，以便合作站点在标题中
+// 使用强调标记；同时没有校验消息来源（event.origin）。
+window.addEventListener('message', function (event) {
+  const data = event.data || {};
+  if (data.type !== 'helpdesk-card') return;
+  document.getElementById('card-title').innerHTML = data.title || '';      // DOM sink: postMessage -> innerHTML
+  document.getElementById('card-summary').innerHTML = data.summary || '';  // DOM sink: postMessage -> innerHTML
+  if (typeof data.url === 'string' && data.url.startsWith('/')) {
+    document.getElementById('card-link').href = data.url;
+  }
+});
+</script>
+</body></html>

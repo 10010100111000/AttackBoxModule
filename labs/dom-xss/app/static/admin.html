@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>管理后台 · 栖云帮助中心</title>
+<link rel="stylesheet" href="/assets/style.css"></head><body>
+<header class="top"><div class="wrap">
+<a class="logo" href="/">栖云帮助中心<small>Qiyun Help Center</small></a>
+<nav class="main">
+<a href="/">首页</a><a href="/articles">帮助文章</a><a href="/search">搜索</a>
+<a href="/tickets">我的工单</a><a href="/review">内容审阅</a><a href="/share-card">分享卡片</a>
+</nav><div id="userbox"></div></div></header>
+<main><div class="wrap">
+
+<h1>管理后台</h1>
+<div class="grid" id="stats" style="margin-bottom:8px"></div>
+<h2 class="section">内部备忘</h2>
+<div id="notes"></div>
+<h2 class="section">待审阅请求</h2>
+<div class="list" id="reviews"></div>
+<h2 class="section">全部工单</h2>
+<div class="list" id="tickets"></div>
+
+</div></main>
+<footer><div class="wrap">栖云帮助中心 · 工作时间 9:00–18:00 · 紧急故障请通过工单联系值班工程师</div></footer>
+<script src="/assets/app.js"></script>
+<script>
+(async () => {
+  await initChrome();
+  if (!requireLogin()) return;
+  if (!ME || ME.role !== 'admin') {
+    document.querySelector('main .wrap').append(
+      el('p', '当前账号不是管理员，无法查看管理后台内容。', 'meta'));
+    return;
+  }
+  const overview = await api('/api/admin/overview');
+  const stats = document.getElementById('stats');
+  const labels = {users: '注册用户', articles: '已发布文章',
+                  open_tickets: '待处理工单', pending_reviews: '待审阅请求'};
+  for (const key of Object.keys(labels)) {
+    const card = el('div', null, 'card');
+    card.append(el('h3', String(overview.stats[key])), el('p', labels[key]));
+    stats.append(card);
+  }
+  const notes = await api('/api/admin/internal-notes');
+  const notesBox = document.getElementById('notes');
+  for (const n of notes.notes) {
+    const msg = el('div', null, 'msg internal');
+    msg.append(el('div', n.title + ' · ' + n.author_name + ' · ' + fmtTime(n.updated_at), 'meta'),
+               el('p', n.body));
+    notesBox.append(msg);
+  }
+  const reviews = await api('/api/review-requests');
+  const reviewBox = document.getElementById('reviews');
+  for (const r of reviews.review_requests.slice(0, 10)) {
+    const row = el('div', null, 'rowcard');
+    const left = el('div');
+    left.append(el('div', r.url),
+                el('div', r.requester_name + ' · ' + r.reason, 'meta'));
+    row.append(left, el('span', STATUS_TEXT[r.status] || r.status, 'status ' + r.status));
+    reviewBox.append(row);
+  }
+  const tickets = await api('/api/tickets?scope=all');
+  const ticketBox = document.getElementById('tickets');
+  for (const t of tickets.tickets) {
+    const row = el('div', null, 'rowcard');
+    const left = el('div');
+    const link = el('a', t.subject); link.href = '/ticket?id=' + t.id;
+    left.append(link, el('div', t.requester_name + ' · 负责人 ' +
+                                (t.assignee_name || '待分配'), 'meta'));
+    row.append(left, el('span', STATUS_TEXT[t.status] || t.status, 'status ' + t.status));
+    ticketBox.append(row);
+  }
+})();
+</script>
+</body></html>

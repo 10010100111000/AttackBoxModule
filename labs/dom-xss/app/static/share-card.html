@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>分享卡片 · 栖云帮助中心</title>
+<link rel="stylesheet" href="/assets/style.css"></head><body>
+<header class="top"><div class="wrap">
+<a class="logo" href="/">栖云帮助中心<small>Qiyun Help Center</small></a>
+<nav class="main">
+<a href="/">首页</a><a href="/articles">帮助文章</a><a href="/search">搜索</a>
+<a href="/tickets">我的工单</a><a href="/review">内容审阅</a><a href="/share-card">分享卡片</a>
+</nav><div id="userbox"></div></div></header>
+<main><div class="wrap">
+
+<h1>分享卡片预览</h1>
+<p>选择一篇文章，预览它被嵌入合作站点时展示的卡片效果。卡片内容通过页面消息
+传给嵌入框，合作站点也可以用同样的方式把标题与摘要发给卡片。</p>
+<form class="panel" id="card-form" style="margin-bottom:22px">
+<div class="field"><label for="article">选择文章</label><select id="article"></select></div>
+<button type="submit">发送到卡片预览</button></form>
+<iframe class="embed" id="card-frame" src="/embed/card.html" title="帮助卡片预览"></iframe>
+
+</div></main>
+<footer><div class="wrap">栖云帮助中心 · 工作时间 9:00–18:00 · 紧急故障请通过工单联系值班工程师</div></footer>
+<script src="/assets/app.js"></script>
+<script>
+(async () => {
+  await initChrome();
+  const select = document.getElementById('article');
+  const data = await api('/api/articles');
+  const bySlug = {};
+  for (const a of data.articles) {
+    const opt = el('option', a.title); opt.value = a.slug; select.append(opt);
+    bySlug[a.slug] = a;
+  }
+  const wanted = new URLSearchParams(location.search).get('slug');
+  if (wanted && bySlug[wanted]) select.value = wanted;
+  function sendCard() {
+    const a = bySlug[select.value];
+    if (!a) return;
+    document.getElementById('card-frame').contentWindow.postMessage(
+      {type: 'helpdesk-card', title: a.title, summary: a.summary,
+       url: '/article?slug=' + a.slug}, '*');
+  }
+  document.getElementById('card-frame').addEventListener('load', sendCard);
+  document.getElementById('card-form').addEventListener('submit', (e) => {
+    e.preventDefault(); sendCard();
+  });
+})();
+</script>
+</body></html>

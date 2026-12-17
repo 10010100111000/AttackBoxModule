@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>首页 · 栖云帮助中心</title>
+<link rel="stylesheet" href="/assets/style.css"></head><body>
+<header class="top"><div class="wrap">
+<a class="logo" href="/">栖云帮助中心<small>Qiyun Help Center</small></a>
+<nav class="main">
+<a href="/">首页</a><a href="/articles">帮助文章</a><a href="/search">搜索</a>
+<a href="/tickets">我的工单</a><a href="/review">内容审阅</a><a href="/share-card">分享卡片</a>
+</nav><div id="userbox"></div></div></header>
+<main><div class="wrap">
+
+<section class="hero"><h1>有什么可以帮您？</h1>
+<p>搜索帮助文章，或提交工单联系支持团队。</p>
+<form class="searchbar" id="search-form">
+<input id="search-input" type="search" placeholder="例如：发票、重置密码、上传失败" aria-label="搜索帮助文章">
+<button type="submit">搜索</button></form>
+<div class="recent" id="recent"></div></section>
+<h2 class="section">按分类浏览</h2><div class="grid" id="categories"></div>
+<h2 class="section">热门文章</h2><div class="list" id="popular"></div>
+
+</div></main>
+<footer><div class="wrap">栖云帮助中心 · 工作时间 9:00–18:00 · 紧急故障请通过工单联系值班工程师</div></footer>
+<script src="/assets/app.js"></script>
+<script>
+(async () => {
+  await initChrome();
+  renderRecentSearches(document.getElementById('recent'));
+  document.getElementById('search-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = document.getElementById('search-input').value.trim();
+    if (q) location.href = '/search#q=' + encodeURIComponent(q);
+  });
+  const cats = await api('/api/categories');
+  const grid = document.getElementById('categories');
+  for (const c of cats.categories) {
+    const card = el('div', null, 'card');
+    const h = el('h3'); const a = el('a', c.name); a.href = '/articles?category=' + c.slug;
+    h.append(a); card.append(h, el('p', c.description)); grid.append(card);
+  }
+  const data = await api('/api/articles');
+  const list = document.getElementById('popular');
+  for (const a of data.articles.slice(0, 6)) {
+    const row = el('div', null, 'rowcard');
+    const left = el('div');
+    const link = el('a', a.title); link.href = '/article?slug=' + a.slug;
+    left.append(link, el('div', a.summary, 'meta'));
+    row.append(left, el('span', a.category_name, 'tag'));
+    list.append(row);
+  }
+})();
+</script>
+</body></html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>搜索 · 栖云帮助中心</title>
+<link rel="stylesheet" href="/assets/style.css"></head><body>
+<header class="top"><div class="wrap">
+<a class="logo" href="/">栖云帮助中心<small>Qiyun Help Center</small></a>
+<nav class="main">
+<a href="/">首页</a><a href="/articles">帮助文章</a><a href="/search">搜索</a>
+<a href="/tickets">我的工单</a><a href="/review">内容审阅</a><a href="/share-card">分享卡片</a>
+</nav><div id="userbox"></div></div></header>
+<main><div class="wrap">
+
+<h1 id="search-heading">搜索帮助文章</h1>
+<form class="searchbar" id="search-form">
+<input id="search-input" type="search" placeholder="输入关键词" aria-label="搜索关键词">
+<button type="submit">搜索</button></form>
+<div class="recent" id="recent"></div>
+<h2 class="section">搜索结果</h2>
+<div class="list" id="results"></div>
+<p class="meta" id="empty" style="display:none">没有找到相关文章。可以换个关键词，或<a href="/tickets">提交工单</a>咨询支持团队。</p>
+
+</div></main>
+<footer><div class="wrap">栖云帮助中心 · 工作时间 9:00–18:00 · 紧急故障请通过工单联系值班工程师</div></footer>
+<script src="/assets/app.js"></script>
+<script>
+// 搜索词通过 URL hash 传递（#q=关键词），这样分享链接时关键词不会
+// 进入服务器日志。历史实现把关键词拼进标题 HTML 以保留强调标记，
+// 并在 hashchange 时重新渲染，方便在同一页面切换搜索词。
+function currentTerm() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  return params.get('q') || '';
+}
+async function runSearch() {
+  const term = currentTerm();
+  const heading = document.getElementById('search-heading');
+  if (term) {
+    heading.innerHTML = '「' + term + '」的搜索结果';  // DOM sink: location.hash -> innerHTML
+    document.getElementById('search-input').value = term;
+    rememberSearch(term);
+    renderRecentSearches(document.getElementById('recent'));
+  } else {
+    heading.textContent = '搜索帮助文章';
+  }
+  const data = await api('/api/articles?q=' + encodeURIComponent(term));
+  const list = document.getElementById('results'); list.textContent = '';
+  document.getElementById('empty').style.display = data.articles.length ? 'none' : 'block';
+  for (const a of data.articles) {
+    const row = el('div', null, 'rowcard');
+    const left = el('div');
+    const link = el('a', a.title); link.href = '/article?slug=' + a.slug;
+    left.append(link, el('div', a.summary, 'meta'));
+    row.append(left, el('span', a.category_name, 'tag'));
+    list.append(row);
+  }
+}
+(async () => {
+  await initChrome();
+  renderRecentSearches(document.getElementById('recent'));
+  document.getElementById('search-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = document.getElementById('search-input').value.trim();
+    if (q) location.hash = 'q=' + encodeURIComponent(q);
+  });
+  window.addEventListener('hashchange', runSearch);
+  await runSearch();
+})();
+</script>
+</body></html>
