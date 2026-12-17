@@ -8,7 +8,7 @@ tags:
   - Path Traversal
   - SSH
   - Command Injection
-summary: "Caption Networks 的边缘代理、内部文件服务和日志处理程序共享同一台主机。检查这些组件之间的信任边界，最终取得 root 权限。"
+summary: "Caption Networks 的业务系统依赖多项后台服务。请从平台提供的目标开始进行独立安全评估，最终取得目标系统的 root 权限。"
 level: hard
 lab: caption
 ---
