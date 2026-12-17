@@ -8,6 +8,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
+REPO_ROOT = ROOT.parents[1]
+CHALLENGE_FLAGS = {
+    "web": (REPO_ROOT / "challenges/pollution-web/员工权限复核.md", ("web",)),
+    "user": (REPO_ROOT / "challenges/pollution-user/开发平台值班.md", ("web", "user")),
+    "root": (REPO_ROOT / "challenges/pollution/集成平台事故复盘.md", ("web", "user", "root")),
+}
+
 
 def main() -> None:
     parser = argparse.ArgumentParser()
@@ -36,6 +43,16 @@ def main() -> None:
         else:
             flag_path.write_text(value + "\n")
             flag_path.chmod(0o600)
+    for stage, (challenge_path, keys) in CHALLENGE_FLAGS.items():
+        answers = re.findall(r'(?m)^answer: "([^"]+)"
+
+if __name__ == "__main__":
+    main()
+, challenge_path.read_text(encoding="utf-8"))
+        expected = [flags[key] for key in keys]
+        if answers != expected:
+            raise SystemExit(f"{stage} Challenge Flag mapping differs from the manifest: {challenge_path}")
+
     print(f"Pollution Flag manifest {args.version}: {'verified' if args.check else 'synchronized'}")
 
 if __name__ == "__main__":
