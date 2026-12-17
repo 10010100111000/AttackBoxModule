@@ -5,21 +5,11 @@ on:
     branches: [main, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/openadmin/**"
-      - "challenges/openadmin/**"
-      - "challenges/openadmin-ona-xajax-rce/**"
-      - "challenges/openadmin-nano-sudo/**"
       - "scripts/generate_openadmin_release.py"
-      - ".github/workflows/openadmin-e2e.yml"
-      - ".github/workflows/openadmin-release.yml"
   pull_request:
     paths:
       - "labs/openadmin/**"
-      - "challenges/openadmin/**"
-      - "challenges/openadmin-ona-xajax-rce/**"
-      - "challenges/openadmin-nano-sudo/**"
       - "scripts/generate_openadmin_release.py"
-      - ".github/workflows/openadmin-e2e.yml"
-      - ".github/workflows/openadmin-release.yml"
   workflow_dispatch:
 
 permissions:
