@@ -7,7 +7,7 @@ tags:
   - SSRF
   - Path Traversal
   - SSH
-summary: "边缘代理保护着内部日志归档服务。请从门户的正常业务开始，检查代理与内部文件服务之间的访问边界，并取得运维账户访问权限。"
+summary: "Caption Networks 的运营人员使用内部系统查看业务记录。请评估对外业务与内部资源之间的访问边界，并取得运维账户的访问权限。"
 level: hard
 lab: caption
 ---
