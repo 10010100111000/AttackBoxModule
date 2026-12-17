@@ -10,12 +10,12 @@
 
 | 二次复核状态 | 数量 | 说明 |
 |---|---:|---|
-| 二次复核完成 | 133 | 39 个 Lab 总项 + 94 份 Challenge 文件 |
+| 二次复核完成 | 135 | 39 个 Lab 总项 + 96 份 Challenge 文件 |
 | 复核中 / 待验收 | 8 | Editorial：1 个 Lab 总项 + 1 份 Challenge 文件；HackNet：1 个 Lab 总项；Headless：1 个 Lab 总项 + 2 份 Challenge；Health：3 份 Challenge |
-| 待二次复核 | 39 | 尚未开始第二轮检查 |
+| 待二次复核 | 37 | 尚未开始第二轮检查 |
 | **历史首轮已完成母集** | **180** | 95 + 8 + 77 |
 
-另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 133 项、复核中 8 项、待复核 39 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
+另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 135 项、复核中 8 项、待复核 37 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
 
 ## 首批已完成二次复核项目索引（初始 37 项）
 
@@ -191,8 +191,8 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 144 | `challenges/pollution-user/开发平台值班.md` | 二次复核完成 | User 专项正文不再点名隐藏的开发者门户或提前暴露 PHP 应用；目标聚焦取得应用维护账户访问。Quiz 正确累计 Web+User 两枚 Flag，与 Manifest 一致；删除对 Web Challenge 名称的前置引用和 Victor 用户名，Hint 收敛为 PHP-FPM Pool 身份/监听边界。分类 Linux Fundamentals，Tag XXE/LFI。对照 0xdf 原始路径：https://0xdf.gitlab.io/2023/07/01/htb-pollution.html；复用三个独立干净目标 E2E #49476822120，运行时、Flag 与玩家链未修改。 |
 | 145 | `challenges/pollution-web/员工权限复核.md` | 二次复核完成 | Web 专项保留真实 IP:80 起点；正文不再提前列出论坛、开发者服务等隐藏攻击面。Tag 从不准确的 Authentication Bypass 改为 Business Logic，保留 XXE；Quiz 只提交一枚开发者业务记录 Flag，Hint 指向论坛附件中的权限变更记录、XML 外部资源处理与共享 Session 验证。Flag 与 Manifest 一致。对照 0xdf 原始路径：https://0xdf.gitlab.io/2023/07/01/htb-pollution.html；复用三个独立干净目标 E2E #49476822120，运行时、Flag 与玩家链未修改。 |
 | 146 | `challenges/precious/PDF 转换审查.md` | 二次复核完成 | Challenge 改为有辨识度的中文名称，正文/summary/Quiz/Hint 聚焦 URL 转 PDF 业务与 PDFKit 命令注入发现，不提前给 CVE、payload 或执行身份；保留真实 IP:8080 入口，无需 hosts，Category Web Security / Easy / Command Injection。Manifest、`flags/user.txt` 与 Quiz 答案 `TTP{rykn2dtsvalupc2j}` 一致。对照 0xdf 原版路径：https://0xdf.gitlab.io/2023/05/20/htb-precious.html；真实 PDFKit 0.8.6、应用调用和独立攻击端与成功 E2E #49476403548 的 Dockerfile/app.rb/exploit.py SHA 完全一致，重用该证据，不重跑靶机 E2E。Flag 生成器、E2E 与 release workflow 已同步新文件名；纯 Challenge 文案/路径修改不再触发 Precious 全链 E2E。 |
-| 147 | `challenges/race/Race.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 148 | `challenges/race-web/Race Web.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 147 | `challenges/race/系统维护审计.md` | 二次复核完成 | 综合题改为独立中文显示名；正文收敛为内容管理平台安全复核与最高权限目标，不泄露隐藏服务、账户名或攻击路线。Quiz 标题改为应用执行、普通账户访问、主机最高权限三个明确目标；删除 `max` 用户名及 `/root/root.txt` 路径剧透。三枚答案按 Web→User→Root 累计，与 1.1.0 Manifest 一致；Category Linux Privilege Escalation，Tags SSTI/SSH/TOCTOU。Hint 分别对应 Grav 页面内容处理、备份任务凭据发现和 FIFO/TOCTOU 文件替换。对照 0xdf 原版路径：https://0xdf.gitlab.io/2025/09/02/htb-race.html；复用完整玩家链 E2E #49714028744，当前 `labs/race/**` 仅 README 有差异，Docker/应用/测试/Flag 文件均与成功验收提交一致，不重跑。 |
+| 148 | `challenges/race-web/内容管理审查.md` | 二次复核完成 | Web 专项改为独立中文显示名；保留直接 IP:80 起点，移除不必要的 `/racers/` 内部路径说明。正文不预告隐藏的系统信息页、管理功能细节或利用链；Quiz 使用“页面执行标记”而非泛化 Web Flag 标题，Hint 对应 Grav 可编辑页面的 Twig 服务端处理。单枚 Web Flag 与 1.1.0 Manifest 一致；Category Web Security，Tag SSTI，难度 Hard。对照 0xdf 原版路径：https://0xdf.gitlab.io/2025/09/02/htb-race.html；复用完整玩家链 E2E #49714028744，当前 `labs/race/**` 仅 README 有差异，Docker/应用/测试/Flag 文件均与成功验收提交一致，不重跑。 |
 | 149 | `challenges/sau-user-foothold/Sau User Foothold.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 150 | `challenges/shared/Shared.md` | 二次复核完成 | 综合题正文不泄露 HTTP URL/端口/Host；三枚 Flag 顺序为 Web、dan_smith User、Root，与 Manifest 一致。Quiz Hint 指向 custom_cart Cookie、IPython startup 和 redis_connector_dev/Redis Lua 真实线索。公开依据 0xdf（2022-11-12）、HHousen（原题路径）及 7Rocky（2022-11-12）。复用 Shared Run #36（49668624412）Root 模式完整链，三个阶段 Flag 均精确验证。
 | 151 | `challenges/shared-cookie/Checkout Cookie Injection.md` | 二次复核完成 | Web Security/SQLi；给出 `https://shared.trytopwn.test/` 并要求映射初始主机，符合 HTTPS vhost、跨子域 `.shared.trytopwn.test` Cookie Domain 与结算跳转；checkout 子域要求从正常结算流程发现后映射，不预先泄露。单枚 Web Flag 与 Manifest 一致，Hint 指向 custom_cart 商品编码查询。复用 Shared Run #36 Web 模式：全新目标通过正常购物流程并从公开 checkout 路径取得精确 Web Flag。
