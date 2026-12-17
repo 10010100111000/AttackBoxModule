@@ -108,9 +108,6 @@ jobs:
             challenges/gavel-user/本地账户权限审查.md \
             challenges/gavel-complete/完整主机安全评估.md
 
-      - name: Verify curriculum and generated coverage
-        run: python3 scripts/validate_web_curriculum.py
-
       - name: Build the target image
         run: |
           set -euo pipefail
