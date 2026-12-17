@@ -1,9 +1,7 @@
 ---
 category: Web Security
 tags:
-  - Roundcube
-  - Session Analysis
-  - Credential Recovery
+  - Insecure Deserialization
 summary: 邮件系统的会话数据与邮箱账户之间存在关联。检查会话中保存的凭据如何被应用恢复。
 level: easy
 lab: outbound
@@ -11,11 +9,11 @@ lab: outbound
 
 # Outbound Mailbox
 
-Outbound 使用 Webmail 管理员工邮件。请从公开入口独立开始，重新检查 Webmail 的安全边界，并调查应用会话与邮箱账户之间的关系，确认是否能够访问 Jacob 的邮箱记录。
+Outbound 的员工 Webmail 保存着邮件与账户会话。检查账户设置流程和会话数据之间的关系，确认是否能够恢复另一名员工的邮箱访问能力，并取得相关审计记录。
 
-**访问入口：** http://mail.outbound.test/
+**访问入口：** `http://mail.outbound.test/`
 
-请将靶机 IP 映射到 `mail.outbound.test`。本题不依赖 Webmail Challenge 的完成记录或已有会话；需要从公开入口重新完成所需的 Web 利用和会话分析。
+将 `mail.outbound.test` 映射到靶机 IP 后访问。
 
 ~~~quiz
 title: 获取邮件服务的内部审计 Flag
