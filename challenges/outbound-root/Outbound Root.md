@@ -12,6 +12,8 @@ lab: outbound
 
 Outbound 主机运行着邮件服务和系统监控工具。调查员工邮件中保存的主机访问凭据，以及维护工具创建日志时的文件权限边界，最终取得目标系统的 root 权限。
 
+**初始 Webmail 凭据：** `tyler` / `LhKL1o9Nm3X2`。
+
 ~~~quiz
 title: 获取邮件服务的内部审计 Flag
 kind: flag
