@@ -21,7 +21,7 @@ The audit-branch Run #2486 is evidence for the Web and component behaviors only;
 
 No external database, MinIO, Redis, ImageMagick or browser is required by the reference path. The final runtime image uses Ubuntu 22.04 with system PHP 8.1, Apache and curl; fetch/build-only packages are excluded.
 
-**AttackBox Challenges:** [`Race Web`](../../challenges/race-web/Race%20Web.md) (Web Security) · [`Race`](../../challenges/race/Race.md) (Linux Privilege Escalation)  
+**AttackBox Challenges:** [`内容管理审查`](../../challenges/race-web/内容管理审查.md) (Web Security) · [`系统维护审计`](../../challenges/race/系统维护审计.md) (Linux Privilege Escalation)  
 **Web writeup:** [`Race Web 官方题解`](../../challenges/race-web/writeup.md)  
 **Full-chain writeup:** [`Race 官方题解`](../../challenges/race/writeup.md)  
 **Runtime image size:** 137,037,981 bytes (130.7 MiB, uncompressed Docker image size after adding the pinned Mailpit SMTP capture service; CI harness excluded, Flag seeds copied directly to protected paths).
