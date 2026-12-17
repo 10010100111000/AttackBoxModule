@@ -116,7 +116,7 @@
 
 
 
-| SqliUnionPostgres | 本地完成，专用 CI workflow 待提交 | pending | 山外书房自主训练 Lab：Node.js + PostgreSQL UNION 注入换栈，6 列混合类型结果集与 PG 类型严格性，information_schema 枚举读内部采购令牌（Web Flag），再读迁移凭据登录店员后台取结算复核码（Admin Flag）。本地全栈业务/player-path 验证通过；未合并、未发布。 |
+| SqliUnionPostgres | 本地完成，专用 CI workflow 待提交 | pending | Northgate Books 自主训练 Lab：Node.js + PostgreSQL UNION 注入（类型严格性）→ 店员凭据复用 → ops SSH 私钥登录 → sudo 可写脚本提权 Root；双 Challenge（Web 专项 + 系统综合）共用一台靶机，三枚版本化 Flag。 |
 
 | Strutted | [PR #213](https://github.com/10010100111000/AttackBoxModule/pull/213)、[分阶段 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/47365660283)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47366366140) | configured | Web、SSH 与 tcpdump Root 阶段分别通过独立 CI；尚无一次连续 Web RCE → SSH → Root 玩家 E2E，因此保留 configured / partial。 |
 

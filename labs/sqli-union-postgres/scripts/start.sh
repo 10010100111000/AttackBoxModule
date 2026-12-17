@@ -1,12 +1,13 @@
 #!/bin/sh
-# One unprivileged user runs PostgreSQL (loopback only) and the Node app.
+# One unprivileged user runs PostgreSQL (loopback only), the Node app
+# and the ops sshd (key-only, port 2222).
 set -eu
 umask 027
 PGDATA="${PGDATA:-/var/lib/bookstore/pgdata}"
 PGBIN="$(dirname "$(command -v postgres || ls /usr/lib/postgresql/*/bin/postgres | head -1)")"
 export PATH="$PGBIN:$PATH"
 
-for f in web.txt admin.txt; do
+for f in web.txt user.txt; do
   if [ ! -s "/opt/bookstore/private/$f" ] || ! grep -Eq '^TTP\{[a-z2-7]{16}\}$' "/opt/bookstore/private/$f"; then
     echo "bookstore: missing or invalid baked flag $f" >&2; exit 1
   fi
@@ -24,6 +25,7 @@ if ! psql -h 127.0.0.1 -U bookstore -d postgres -tAc \
   createdb -h 127.0.0.1 -U bookstore bookstore
 fi
 
+/usr/sbin/sshd -f /opt/bookstore/ssh/sshd_config -E /run/bookstore/sshd.log
 node /srv/bookstore/server.js &
 app_pid=$!
 trap 'kill "$app_pid" 2>/dev/null || true; pg_ctl -D "$PGDATA" -m fast stop >/dev/null 2>&1 || true' TERM INT EXIT

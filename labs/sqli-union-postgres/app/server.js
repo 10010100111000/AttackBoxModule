@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 山外书房 Shanwai Bookstore — autonomous SQLi UNION training lab.
+// Northgate Books Northgate Books — autonomous SQLi UNION training lab.
 // Node.js + PostgreSQL. The book search endpoint below intentionally
 // concatenates the keyword into SQL (the training vulnerability);
 // every other query is parameterized.
@@ -61,8 +61,8 @@ async function seed() {
     catId[slug] = r.rows[0].id;
   }
   const books = [
-    ["山外来信","沈既白","fiction",42.00,18,2023,"一封迟到十年的信，牵出小城三代人的故事。","9787020001001","山外文艺出版社"],
-    ["长夜集市","顾清晏","fiction",38.50,12,2022,"夜市摊主与失眠者们的短篇故事集。","9787020001002","山外文艺出版社"],
+    ["山外来信","沈既白","fiction",42.00,18,2023,"一封迟到十年的信，牵出小城三代人的故事。","9787020001001","Northgate Press"],
+    ["长夜集市","顾清晏","fiction",38.50,12,2022,"夜市摊主与失眠者们的短篇故事集。","9787020001002","Northgate Press"],
     ["河流与桥","陆则明","fiction",45.00,9,2021,"关于迁徙、故乡与重逢的长篇小说。","9787020001003","江河出版社"],
     ["PostgreSQL 实战手册","韩亦舟","tech",89.00,25,2024,"从建模、索引到查询优化的 PostgreSQL 实践指南。","9787115002001","码农书局"],
     ["Node.js 服务端开发","唐一苇","tech",79.00,20,2023,"用 Node.js 构建可靠的 Web 服务与 API。","9787115002002","码农书局"],
@@ -90,7 +90,7 @@ async function seed() {
   await pool.query("INSERT INTO staff_migration_accounts(username,temp_password,note) VALUES($1,$2,$3)",
     ["lin.wei", staffTemp, "旧系统迁移临时口令，上线后应立即轮换并删除本表"]);
   const webFlag = readFlag("web.txt");
-  const adminFlag = readFlag("admin.txt");
+  const userFlag = readFlag("user.txt");
   await pool.query("INSERT INTO internal_records(kind,title,body) VALUES($1,$2,$3)",
     ["procurement", "供应商对账备注", "本季新书到货对账完成，差异单已归档至财务共享盘。"]);
   await pool.query("INSERT INTO internal_records(kind,title,body) VALUES($1,$2,$3)",
@@ -98,7 +98,13 @@ async function seed() {
   await pool.query("INSERT INTO internal_records(kind,title,body) VALUES($1,$2,$3)",
     ["operations", "库房盘点记录", "三号库房盘点无误，破损图书已下架处理。"]);
   await pool.query("INSERT INTO admin_notes(title,body) VALUES($1,$2)",
-    ["供应商结算复核码", "本月供应商结算复核码为 " + adminFlag + "，结算前与财务二次确认。"]);
+    ["供应商结算复核码", "本月供应商结算复核码为 " + userFlag + "，结算前与财务二次确认。"]);
+  // Ops SSH private key lives only in the staff-visible memo. The seed
+  // reads the build-time generated key file; it is never in source.
+  const opsKey = fs.readFileSync(path.join(FLAG_DIR, "ops_id_ed25519"), "utf8").trim();
+  await pool.query("INSERT INTO admin_notes(title,body) VALUES($1,$2)",
+    ["运维 SSH 私钥（ops）",
+     "门店服务器运维账号 bookstore，SSH 端口 2222，仅公钥认证。私钥如下，妥善保管，勿外传：\n" + opsKey]);
   await pool.query("INSERT INTO admin_notes(title,body) VALUES($1,$2)",
     ["门店排班", "周末由林薇值班，周一闭店盘点。"]);
 }

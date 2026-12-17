@@ -3,6 +3,7 @@
   "format": "TTP{16-lowercase-base32}",
   "flags": {
     "web": "TTP{x32rzhteosii6owi}",
-    "admin": "TTP{ncjwae7eyidyzlmw}"
+    "user": "TTP{ncjwae7eyidyzlmw}",
+    "root": "TTP{cclr2zce3fyjmfjm}"
   }
 }

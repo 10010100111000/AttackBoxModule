@@ -1,0 +1,17 @@
+# Northgate Books ops SSH: unprivileged sshd run by the bookstore user.
+# Key-only login for the bookstore account on a high port; no root login.
+Port 2222
+ListenAddress 0.0.0.0
+HostKey /opt/bookstore/ssh/ssh_host_ed25519_key
+PidFile /run/bookstore/sshd.pid
+AuthorizedKeysFile .ssh/authorized_keys
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+ChallengeResponseAuthentication no
+PermitRootLogin no
+AllowUsers bookstore
+UsePAM no
+StrictModes yes
+PrintMotd no
+Subsystem sftp internal-sftp

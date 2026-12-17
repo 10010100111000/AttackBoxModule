@@ -3,7 +3,8 @@
 import http.cookiejar, json, os, urllib.error, urllib.parse, urllib.request, uuid
 
 BASE = os.environ.get("TARGET_URL", "http://127.0.0.1:8080").rstrip("/")
-FLAGS = [os.environ[k] for k in ("EXPECTED_WEB_FLAG", "EXPECTED_ADMIN_FLAG") if os.environ.get(k)]
+FLAGS = [os.environ[k] for k in ("EXPECTED_WEB_FLAG", "EXPECTED_USER_FLAG",
+    "EXPECTED_ADMIN_FLAG", "EXPECTED_ROOT_FLAG") if os.environ.get(k)]
 
 def opener():
     return urllib.request.build_opener(
@@ -44,10 +45,12 @@ for page in ["/", "/books", "/book?id=1", "/search", "/login", "/register",
     assert status == 200, (page, status)
     for flag in FLAGS:
         assert flag not in body, ("flag leaked", page)
+    assert "BEGIN OPENSSH PRIVATE KEY" not in body, ("ops key leaked", page)
 for path in ["/api/books", "/api/categories", "/api/search?q=" + urllib.parse.quote("山")]:
     _, body = call(anon, path)
     for flag in FLAGS:
         assert flag not in body, ("flag leaked", path)
+    assert "BEGIN OPENSSH PRIVATE KEY" not in body, ("ops key leaked", path)
 
 print("[4/6] Admin boundary: anonymous 401, customer 403")
 status, _ = call(anon, "/api/admin/overview"); assert status == 401
@@ -56,7 +59,10 @@ status, _ = call(user, "/api/register", {"username": name, "password": "secret12
 assert status == 201
 status, _ = call(user, "/api/login", {"username": name, "password": "secret123"})
 assert status == 200
-status, _ = call(user, "/api/admin/overview"); assert status == 403
+status, body = call(user, "/api/admin/overview"); assert status == 403
+assert "BEGIN OPENSSH PRIVATE KEY" not in body
+for flag in FLAGS:
+    assert flag not in body
 
 print("[5/6] Shelf lifecycle")
 status, _ = call(user, "/api/shelf", {"book_id": books[0]["id"]}); assert status == 200

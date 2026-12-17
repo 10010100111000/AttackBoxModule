@@ -1,4 +1,4 @@
-// 山外书房前端公共逻辑。服务端数据用 textContent/转义渲染。
+// Northgate Books前端公共逻辑。服务端数据用 textContent/转义渲染。
 async function api(path, options = {}) {
   const res = await fetch(path, Object.assign(
     { headers: { "Content-Type": "application/json" } }, options));
