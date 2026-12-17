@@ -12,6 +12,7 @@ on:
       - "labs/cronos/flags/**"
       - "docs/CHALLENGE_TAXONOMY.md"
       - ".github/workflows/cronos-e2e.yml"
+      - ".github/workflows/cronos-release.yml"
       - ".github/workflows/cronos-content.yml"
   push:
     branches:
@@ -27,6 +28,7 @@ on:
       - "labs/cronos/flags/**"
       - "docs/CHALLENGE_TAXONOMY.md"
       - ".github/workflows/cronos-e2e.yml"
+      - ".github/workflows/cronos-release.yml"
       - ".github/workflows/cronos-content.yml"
 
 permissions:
@@ -41,6 +43,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m py_compile scripts/generate_cronos_release.py
+          ruby -e 'require "yaml"; ARGV.each { |file| YAML.parse_file(file) }' .github/workflows/cronos-e2e.yml .github/workflows/cronos-release.yml
           python3 scripts/generate_cronos_release.py --version 0.1.0 --check
           python3 - <<'PY'
           from pathlib import Path
