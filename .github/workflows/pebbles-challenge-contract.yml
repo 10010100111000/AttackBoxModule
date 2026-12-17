@@ -69,6 +69,6 @@ jobs:
               assert re.search(r'(?m)^answer: ".+"$', block), f"Question {index} answer missing"
               assert re.search(r"(?m)^hint:\s*\|$", block), f"Question {index} Hint missing"
 
-          assert "无需 hosts" in challenge, "Web entry must state no hosts mapping is required"
+          assert "无需配置 hosts" in challenge, "Web entry must state no hosts mapping is required"
           print(f"PASS: metadata, IP:3305 entry, {len(questions)} Questions, one Flag and Manifest mapping")
           PY
