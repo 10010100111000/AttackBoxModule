@@ -100,8 +100,15 @@ jobs:
               assert re.search(r"(?m)^tags:", content), filename
               assert re.search(r"(?m)^summary:", content), filename
               assert re.search(r"(?m)^level:", content), filename
-              assert "**初始访问入口：**" in content and "http://<靶机 IP>:80/" in content, f"{filename}: missing direct-IP public entry"
-              assert "soulmate.trytopwn.test" not in content and "ftp.soulmate.trytopwn.test" not in content, f"{filename}: later virtual hosts must be discovered, not pre-disclosed"
+              if filename == "challenges/soulmate-full-chain/社区平台安全审计.md":
+                  assert "**初始访问入口：**" in content and "http://<靶机 IP>:80/" in content, f"{filename}: integrated Challenge must start at the public IP entry"
+                  assert "soulmate.trytopwn.test" not in content and "ftp.soulmate.trytopwn.test" not in content, f"{filename}: integrated Challenge must not disclose later VHosts"
+              elif filename == "challenges/soulmate-crushftp-admin-access/文件门户权限审查.md":
+                  assert "http://ftp.soulmate.trytopwn.test/" in content and "映射到靶机 IP" in content, f"{filename}: direct file-portal Web entry/mapping missing"
+              elif filename == "challenges/soulmate-php-webshell-upload/文件写入边界审查.md":
+                  assert "http://ftp.soulmate.trytopwn.test/" in content and "http://soulmate.trytopwn.test/" in content and "映射到靶机 IP" in content, f"{filename}: required file and community Web entries missing"
+              else:
+                  assert "http://" not in content and "https://" not in content and "soulmate.trytopwn.test" not in content, f"{filename}: non-Web Challenge must not expose an HTTP entry or hidden VHost"
               assert content.count('answer: "') == len(answers), filename
               for answer in answers:
                   assert f'answer: "{answer}"' in content, filename
