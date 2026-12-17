@@ -12,7 +12,7 @@ lab: zipping
 
 **访问入口：** http://<TARGET_IP>:8080/
 
-本题包含连续的服务端处理环节。最终目标是取得 Web 服务运行账户持有的 Flag。所有步骤均通过 TCP 8080 的 Web 服务完成，不包含 SSH 或 Linux Root 阶段。
+本题的目标是验证商品查询、数据库文件操作与页面内容加载之间的安全边界，并取得 Web 服务运行账户可访问的 Flag。
 
 ```quiz
 title: File to Execution
