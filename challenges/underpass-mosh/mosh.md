@@ -1,5 +1,9 @@
 ---
-summary: 调查普通用户的本地权限配置并取得 Linux 管理员权限。
+category: Linux Privilege Escalation
+tags:
+  - SSH
+  - Sudo
+summary: 调查普通用户的本地权限配置，确认 Mosh 服务端的授权边界并取得 root 权限。
 level: easy
 lab: underpass
 ---
