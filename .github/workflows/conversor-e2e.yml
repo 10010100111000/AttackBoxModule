@@ -48,24 +48,187 @@ jobs:
           manifest = json.loads((root / "labs/conversor/flags/releases/0.0.0.json").read_text())
           assert manifest["lab"] == "conversor" and manifest["version"] == "0.0.0"
           flags = manifest["flags"]
-          active_names = ("web", "user", "root")
-          assert all(name in flags for name in active_names)
-          assert flags["web"] != flags["user"]
-          challenges = {
-              "web": root / "challenges/conversor/Conversor Web.md",
-              "user": root / "challenges/conversor-access/Conversor Access.md",
-              "root": root / "challenges/conversor-root-access/Root Access.md",
+          expected = {
+              "web": ("challenges/conversor/报告转换审查.md", ["web"]),
+              "user": ("challenges/conversor-access/账户凭据审查.md", ["web", "user"]),
+              "root": ("challenges/conversor-root-access/维护权限审查.md", ["web", "user", "root"]),
           }
-          assert set(challenges) == set(active_names)
-          for name in active_names:
-              answer = flags[name]
-              assert re.fullmatch(r"TTP\{[a-f0-9]{16}\}", answer), name
-              assert (root / f"labs/conversor/flags/{name}.txt").read_text().strip() == answer, name
-              content = challenges[name].read_text()
+          for stage, (relative, sequence) in expected.items():
+              assert re.fullmatch(r"TTP\{[a-f0-9]{16}\}", flags[stage]), stage
+              assert (root / f"labs/conversor/flags/{stage}.txt").read_text().strip() == flags[stage]
+              content = (root / relative).read_text()
               assert "lab: conversor" in content
-              assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == [answer], name
-              print("::add-mask::" + answer)
-          print("PASS: Web, User and Root Flag seeds match the three published Challenge answers")
+              blocks = re.findall(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$", content)
+              flag_answers = []
+              for block in blocks:
+                  kind = re.search(r"(?m)^kind: (question|flag)$", block)
+                  answer = re.search(r'(?m)^answer: "([^"]+)"
+          python3 -m py_compile scripts/generate_conversor_release.py labs/conversor/app.py labs/conversor/scripts/seed_database.py labs/conversor/scripts/cleanup_uploads.py
+
+      - name: Verify curriculum catalog and generated coverage
+        run: |
+          if ! python3 scripts/validate_web_curriculum.py; then
+            python3 scripts/generate_lab_skill_coverage.py
+            git diff -- docs/LAB_SKILL_COVERAGE.md docs/EXISTING_WEB_LAB_INVENTORY.md
+            exit 1
+          fi
+
+      - name: Build the real target image
+        run: |
+          docker build --pull --progress=plain -t ttp-conversor:smoke -f labs/conversor/Dockerfile labs/conversor
+          docker image inspect ttp-conversor:smoke --format 'TARGET_IMAGE_BYTES={{.Size}}'
+
+      - name: Check startup, normal application routes, service ports and baked Flags
+        shell: bash
+        run: |
+          set -euo pipefail
+          cleanup() {
+            docker logs --tail 80 conversor-smoke 2>/dev/null || true
+            docker rm -f conversor-smoke 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          docker run -d --name conversor-smoke --memory 768m --cpus 2 --pids-limit 256 \
+            -p 127.0.0.1:18080:80 -p 127.0.0.1:12222:22 ttp-conversor:smoke >/dev/null
+
+          ready=0
+          for attempt in $(seq 1 90); do
+            state=$(docker inspect -f '{{.State.Status}}' conversor-smoke)
+            health=$(docker inspect -f '{{.State.Health.Status}}' conversor-smoke)
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+              docker inspect conversor-smoke --format '{{json .State.Health}}' || true
+              exit 1
+            fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+          curl -fsS http://127.0.0.1:18080/login >/dev/null
+          curl -fsS http://127.0.0.1:18080/register >/dev/null
+          curl -fsS http://127.0.0.1:18080/about >/dev/null
+          curl -fsS http://127.0.0.1:18080/source_code.tar.gz -o "$RUNNER_TEMP/conversor-source.tar.gz"
+          tar -tzf "$RUNNER_TEMP/conversor-source.tar.gz" | grep 'app.py' >/dev/null
+          timeout 5 bash -c 'echo >/dev/tcp/127.0.0.1/12222'
+
+          docker exec conversor-smoke sh -ec '
+            for service in apache2 sshd cron; do
+              grep -qlx "$service" /proc/[0-9]*/comm
+            done
+            test -f /var/www/conversor.htb/instance/users.db
+            test -f /var/www/conversor.htb/web.txt
+            test -f /home/labuser/user.txt
+            test -f /root/root.txt
+          '
+          cmp labs/conversor/flags/web.txt <(docker exec conversor-smoke cat /var/www/conversor.htb/web.txt)
+          cmp labs/conversor/flags/user.txt <(docker exec conversor-smoke cat /home/labuser/user.txt)
+          cmp labs/conversor/flags/root.txt <(docker exec conversor-smoke cat /root/root.txt)
+
+          printf '%s\n' '<?xml version="1.0"?><nmaprun><host/></nmaprun>' > "$RUNNER_TEMP/conversor-smoke.xml"
+          cat > "$RUNNER_TEMP/conversor-smoke.xslt" <<'XSL'
+          <?xml version="1.0"?>
+          <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+            <xsl:template match="/"><html><body>Normal conversion</body></html></xsl:template>
+          </xsl:stylesheet>
+          XSL
+          cookies="$RUNNER_TEMP/conversor-smoke.cookies"
+          base=http://127.0.0.1:18080
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -c "$cookies" -b "$cookies" \
+            --data-urlencode username=ci-smoke-learner --data-urlencode password=ci-smoke-password "$base/register")
+          test "$code" = 302
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -c "$cookies" -b "$cookies" \
+            --data-urlencode username=ci-smoke-learner --data-urlencode password=ci-smoke-password "$base/login")
+          test "$code" = 302
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -c "$cookies" -b "$cookies" \
+            -F "xml_file=@$RUNNER_TEMP/conversor-smoke.xml;filename=smoke.xml" \
+            -F "xslt_file=@$RUNNER_TEMP/conversor-smoke.xslt;filename=smoke.xslt" "$base/convert")
+          test "$code" = 302
+          curl -fsS -b "$cookies" "$base/" >/dev/null
+          # Every ordinary report action must resolve against real per-user
+          # SQLite/file state without changing the original transform flow.
+          curl -fsS -b "$cookies" -c "$cookies" "$base/" > "$RUNNER_TEMP/conversor-dashboard.html"
+          report_id=$(grep -oE '/view/[0-9a-f-]{36}' "$RUNNER_TEMP/conversor-dashboard.html" | head -n 1 | cut -d/ -f3)
+          test -n "$report_id"
+          curl -fsS -b "$cookies" "$base/view/$report_id" | grep -Fq 'Normal conversion'
+          curl -fsS -b "$cookies" -D "$RUNNER_TEMP/report-headers.txt" \
+            "$base/download/$report_id" -o "$RUNNER_TEMP/report.html"
+          grep -Fiq 'content-disposition: attachment;' "$RUNNER_TEMP/report-headers.txt"
+          grep -Fq 'Normal conversion' "$RUNNER_TEMP/report.html"
+
+          # Another registered member must not view, download or delete a
+          # different user's report even when they know its identifier.
+          other_cookies="$RUNNER_TEMP/conversor-other.cookies"
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -c "$other_cookies" -b "$other_cookies" \
+            --data-urlencode username=ci-other-learner --data-urlencode password=ci-other-password "$base/register")
+          test "$code" = 302
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -c "$other_cookies" -b "$other_cookies" \
+            --data-urlencode username=ci-other-learner --data-urlencode password=ci-other-password "$base/login")
+          test "$code" = 302
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -b "$other_cookies" "$base/download/$report_id")
+          test "$code" = 404
+          other_token=$(curl -fsS -c "$other_cookies" -b "$other_cookies" "$base/" \
+            | grep -oE 'name="report_delete_token" value="[0-9a-f]{32}"' | head -n1 | cut -d'"' -f4 || true)
+          # Empty workspaces generate the token even before a report exists;
+          # it is embedded into deletion forms only when at least one exists.
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -c "$other_cookies" -b "$other_cookies" \
+            --data-urlencode report_delete_token="$other_token" "$base/delete/$report_id")
+          test "$code" = 403
+
+          # Genuine owner deletion: reject an invalid CSRF token and then
+          # remove the SQLite row and on-disk HTML via the real POST endpoint.
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -b "$cookies" \
+            --data-urlencode report_delete_token=invalid "$base/delete/$report_id")
+          test "$code" = 403
+          delete_token=$(grep -oE 'name="report_delete_token" value="[0-9a-f]{32}"' "$RUNNER_TEMP/conversor-dashboard.html" | head -n1 | cut -d'"' -f4)
+          test -n "$delete_token"
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -c "$cookies" -b "$cookies" \
+            --data-urlencode report_delete_token="$delete_token" "$base/delete/$report_id")
+          test "$code" = 303
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -b "$cookies" "$base/view/$report_id")
+          test "$code" = 404
+          curl -fsS -b "$cookies" "$base/?deleted=1" | grep -Fq 'report has been deleted'
+
+          # The "download an example stylesheet" link now points to a real
+          # stylesheet and demo Nmap XML that actually transform together.
+          curl -fsS "$base/about" | grep -Fq '/static/nmap.xslt'
+          curl -fsS "$base/static/nmap-example.xml" -o "$RUNNER_TEMP/example-scan.xml"
+          curl -fsS "$base/static/nmap.xslt" -o "$RUNNER_TEMP/example-transform.xslt"
+          grep -Fq '<nmaprun ' "$RUNNER_TEMP/example-scan.xml"
+          grep -Fq '<xsl:stylesheet ' "$RUNNER_TEMP/example-transform.xslt"
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -c "$cookies" -b "$cookies" \
+            -F "xml_file=@$RUNNER_TEMP/example-scan.xml;filename=example.xml" \
+            -F "xslt_file=@$RUNNER_TEMP/example-transform.xslt;filename=nmap.xslt" "$base/convert")
+          test "$code" = 302
+          dashboard=$(curl -fsS -c "$cookies" -b "$cookies" "$base/")
+          report_id=$(printf '%s' "$dashboard" | grep -oE '/view/[0-9a-f-]{36}' | head -n1 | cut -d/ -f3)
+          test -n "$report_id"
+          curl -fsS -b "$cookies" "$base/view/$report_id" | grep -Fq 'Nmap Scan Report'
+          curl -fsS -b "$cookies" "$base/view/$report_id" | grep -Fq '192.0.2.25'
+
+          # The hourly cron cleaner must reconcile deleted HTML with SQLite
+          # so the dashboard never links to a report that no longer exists.
+          docker exec -u www-data conversor-smoke touch -d '2 hours ago' \
+            "/var/www/conversor.htb/uploads/$report_id.html"
+          docker exec -u www-data conversor-smoke python3 \
+            /var/www/conversor.htb/scripts/cleanup_uploads.py
+          final_dashboard=$(curl -fsS -b "$cookies" "$base/")
+          if printf '%s' "$final_dashboard" | grep -Fq "$report_id"; then
+            echo 'Expired report is still listed after cleanup' >&2
+            exit 1
+          fi
+          echo 'PASS: sample XML/XSLT conversion, real report view/download/delete, user isolation, expired-record cleanup'
+          echo 'PASS: target healthy, HTTP and SSH ready, normal registration/login/conversion, source archive, all three Flag seeds'
+
+      - name: Record acceptance boundary
+        if: always()
+        run: |
+          echo 'Smoke validates Web application behavior and all three Flag/Challenge seeds. The separate root workflow verifies the full player-side attack chain.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'It does not claim independent attack-chain or privilege-escalation validation.' >> "$GITHUB_STEP_SUMMARY"
+, block)
+                  assert kind and answer and re.search(r"(?m)^hint: \|$", block), relative
+                  if kind.group(1) == "flag":
+                      flag_answers.append(answer.group(1))
+              assert flag_answers == [flags[name] for name in sequence], (relative, flag_answers)
+              print("::add-mask::" + flags[stage])
+          print("PASS: Web, cumulative User and cumulative Root Flag sequences match immutable release values")
           PY
           python3 -m py_compile scripts/generate_conversor_release.py labs/conversor/app.py labs/conversor/scripts/seed_database.py labs/conversor/scripts/cleanup_uploads.py
 
