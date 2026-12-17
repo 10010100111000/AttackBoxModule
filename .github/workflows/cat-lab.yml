@@ -56,6 +56,7 @@ jobs:
           set -euo pipefail
           python3 scripts/generate_cat_release.py --version "$RELEASE_VERSION"
           python3 scripts/generate_cat_release.py --version "$RELEASE_VERSION"
+          python3 scripts/generate_cat_release.py --version "$RELEASE_VERSION" --check
 
       - name: Validate release manifest, target seeds and Challenge answers
         env:
