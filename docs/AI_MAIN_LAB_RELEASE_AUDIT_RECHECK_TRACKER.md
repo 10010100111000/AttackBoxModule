@@ -17,7 +17,7 @@
 
 另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。本轮累计触碰 77 项：60 项母集二次复核完成，Editorial 2 项正在复核；另有 BountyHunter 两份、Cap 两份、Environment 两份、Era 六份 Challenge 已完成内容复核，Caption 3 份仍在处理中。
 
-## 已完成二次复核的 37 项
+## 首批已完成二次复核项目索引（初始 37 项）
 
 - Caption、Cat、Chemistry、Code、Codify、Conversor、Cronos、CrossFit、Cursed Stale Policy、Delivery、Django Debug XSS 十一个 Lab 总项。
 - Cat：`Cat.md`、`Cat User.md`、`Cat Contest.md`。
