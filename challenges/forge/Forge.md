@@ -1,6 +1,6 @@
 ---
 category: Linux Privilege Escalation
-summary: "Forge 的公开业务、内部文件服务与主机维护程序共享同一台主机，请检查它们之间的信任边界。"
+summary: "Forge Gallery 提供图片托管与远程导入服务，请评估其业务运行环境的整体安全边界。"
 level: medium
 lab: forge
 tags:
@@ -10,7 +10,7 @@ tags:
   - Sudo
 ---
 
-Forge Gallery 提供图片上传和远程导入功能，同时依赖内部文件服务及主机维护程序。请从目标开始完成安全评估，调查业务服务之间的信任关系，并验证主机维护功能是否遵守预期的权限边界，最终取得目标系统的 root 权限。
+Forge Gallery 为用户提供图片上传和远程导入功能。请从目标开始进行完整安全评估，最终取得目标系统的最高权限。
 
 ~~~quiz
 title: 内部公告中的业务标记
@@ -19,7 +19,7 @@ prompt: |
   提交内部管理门户公告中显示的完整 Flag。
 answer: "TTP{ocja6hewmu3gsp6q}"
 match: trim
-hint: 比较公开 URL 导入请求与服务器跟随重定向后实际访问的资源，留意内部门户的访问限制。
+hint: 观察远程导入请求最终访问的资源，确认响应是否来自预期站点。
 ~~~
 
 ~~~quiz
@@ -39,7 +39,7 @@ prompt: |
   提交主机普通用户持有的完整 Flag。
 answer: "TTP{itbvv3unklljuluo}"
 match: trim
-hint: 检查文件服务可访问的备份目录，判断其中是否保存了可用于 SSH 身份验证的材料。
+hint: 留意已发现的文件资源中是否包含与主机身份验证相关的敏感材料，并确认其实际用途。
 ~~~
 
 ~~~quiz
