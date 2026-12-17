@@ -67,18 +67,40 @@ jobs:
           from pathlib import Path
           source = Path("/tmp/pspy/internal/pspy/pspy.go")
           content = source.read_text()
-          old = "triggerEvery(100*time.Millisecond, triggerCh)"
-          new = "triggerEvery(cfg.TriggerEvery, triggerCh)"
-          if old not in content:
-              raise SystemExit("pinned pspy scheduler source no longer matches expected v1.2.1")
-          source.write_text(content.replace(old, new, 1))
+          import re
+          source = Path("/tmp/pspy/internal/pspy/pspy.go")
+          content = source.read_text()
+          content, count = re.subn(
+              r"triggerEvery\([^,]+,\s*triggerCh\)",
+              "triggerEvery(cfg.TriggerEvery, triggerCh)",
+              content,
+          )
+          if count != 1:
+              raise SystemExit("pinned pspy scheduler call not found exactly once")
+          source.write_text(content)
           scanner = Path("/tmp/pspy/internal/psscanner/proclist.go")
           content = scanner.read_text()
-          old = "\t\t_, ok := pl[pid]\n\t\tif !ok {\n\t\t\tp.processNewPid(pid)\n\t\t\tpl[pid] = struct{}{}\n\t\t}"
-          new = "\t\t_, ok := pl[pid]\n\t\tif !ok {\n\t\t\tcmdline, err := os.ReadFile(fmt.Sprintf(\"/proc/%d/cmdline\", pid))\n\t\t\tif err != nil || len(cmdline) == 0 {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tp.processNewPid(pid)\n\t\t\tpl[pid] = struct{}{}\n\t\t}"
-          if old not in content:
-              raise SystemExit("pinned pspy PID scanner source no longer matches expected v1.2.1")
-          content = content.replace(old, new, 1)
+          pattern = re.compile(
+              r"(?m)^\t\t_, ok := pl\[pid\]\n"
+              r"\t\tif !ok \{\n"
+              r"\t\t\tp\.processNewPid\(pid\)\n"
+              r"\t\t\tpl\[pid\] = struct\{\}\{\}\n"
+              r"\t\t\}"
+          )
+          replacement = (
+              "\t\t_, ok := pl[pid]\n"
+              "\t\tif !ok {\n"
+              "\t\t\tcmdline, err := os.ReadFile(fmt.Sprintf(\"/proc/%d/cmdline\", pid))\n"
+              "\t\t\tif err != nil || len(cmdline) == 0 {\n"
+              "\t\t\t\tcontinue\n"
+              "\t\t\t}\n"
+              "\t\t\tp.processNewPid(pid)\n"
+              "\t\t\tpl[pid] = struct{}{}\n"
+              "\t\t}"
+          )
+          content, count = pattern.subn(replacement, content, count=1)
+          if count != 1:
+              raise SystemExit("pinned pspy PID scanner block not found exactly once")
           scanner.write_text(content)
           PY
           (cd /tmp/pspy && go build -trimpath -o "$GITHUB_WORKSPACE/bin/pspy" .)
