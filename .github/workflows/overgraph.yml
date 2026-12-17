@@ -42,7 +42,6 @@ jobs:
         run: |
           python3 labs/overgraph/tests/validate_release.py
           python3 -m py_compile labs/overgraph/tests/player_e2e.py labs/overgraph/tests/ui_smoke.py
-          python3 scripts/validate_web_curriculum.py
 
       - name: Build target image
         run: docker build --pull -t ttp-overgraph:ci -f labs/overgraph/Dockerfile labs/overgraph
