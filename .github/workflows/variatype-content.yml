@@ -1,0 +1,27 @@
+name: VariaType Challenge content and Flag consistency
+
+on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "challenges/variatype/**"
+      - "challenges/variatype-web/**"
+      - "labs/variatype/tests/flag_consistency.py"
+      - ".github/workflows/variatype-content.yml"
+  pull_request:
+    paths:
+      - "challenges/variatype/**"
+      - "challenges/variatype-web/**"
+      - "labs/variatype/tests/flag_consistency.py"
+      - ".github/workflows/variatype-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  content:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify Challenge metadata, entry boundaries and immutable Flag mapping
+        run: python3 labs/variatype/tests/flag_consistency.py
