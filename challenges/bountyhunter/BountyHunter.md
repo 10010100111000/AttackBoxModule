@@ -63,10 +63,10 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 获取 Root Flag
+title: root 用户的系统访问标记
 kind: flag
 prompt: |
-  取得目标系统 root 权限后，提交完整 Root Flag。
+  取得目标系统 root 权限后，提交对应的完整系统访问标记。
 answer: "TTP{mdxfvplgnsjtuob3}"
 match: trim
 hint: |
