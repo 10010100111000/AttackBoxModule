@@ -10,12 +10,12 @@
 
 | 二次复核状态 | 数量 | 说明 |
 |---|---:|---|
-| 二次复核完成 | 55 | 19 个 Lab 总项 + 36 份 Challenge 文件 |
+| 二次复核完成 | 58 | 20 个 Lab 总项 + 38 份 Challenge 文件 |
 | 复核中 / 待验收 | 2 | Editorial：1 个 Lab 总项 + 1 份 Challenge 文件 |
-| 待二次复核 | 123 | 尚未开始第二轮检查 |
+| 待二次复核 | 120 | 尚未开始第二轮检查 |
 | **历史首轮已完成母集** | **180** | 37 + 2 + 141 |
 
-另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。本轮累计触碰 72 项：55 项母集二次复核完成，Editorial 2 项正在复核；另有 BountyHunter 两份、Cap 两份、Environment 两份、Era 六份 Challenge 已完成内容复核，Caption 3 份仍在处理中。
+另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。本轮累计触碰 75 项：58 项母集二次复核完成，Editorial 2 项正在复核；另有 BountyHunter 两份、Cap 两份、Environment 两份、Era 六份 Challenge 已完成内容复核，Caption 3 份仍在处理中。
 
 ## 已完成二次复核的 37 项
 
@@ -66,7 +66,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 19 | `era` | 二次复核完成 | 六份 Challenge 全部补齐 category/tags，重写重复 Summary 和模板化正文，删除综合题中列举五枚 Flag 的“提交范围”，修正 Web 专项入口与非 Web 题入口披露，Flag Quiz 标题/Hint 中文化并收敛剧透；五个阶段的累计 Flag 映射保持 Archive→FTP/Identity→User→Root 的真实分支关系。五份显示名称中文化，并同步更新 `generate_era_release.py` 与 release workflow 路径。Flag 未变，复用既有独立阶段 E2E 证据；本轮不主动重跑。
 | 20 | `expressway` | 二次复核完成 | User Challenge 的 Summary/正文删除服务、端口与 IKE Aggressive Mode 等具体答案披露，改为远程身份验证调查目标；移除平台 IP 与无需 hosts 的内部说明。Root Challenge 补齐 Password Cracking、Credential Reuse、SSH、Sudo Tags，Summary/正文聚焦远程接入主机的权限边界，Hint 指向 sudo 主机身份判断而不泄露命令。User 单枚 Flag、Root User+Root 累计与 Manifest 一致；复用 User/Root 独立玩家 E2E #49764172889、静态内容 #49763498118，不重跑。
 | 21 | `facts` | 二次复核完成 | 三份 Challenge 的正文、Summary、入口、Quiz/Hint、Category/Tags、难度与 Flag 累计已复核。Web-only 题保留 IP:80 入口；User/Root 非 Web 题删除 HTTP URL 和内部验收说明。Root 题删除泛化的 `other` 权限知识题，保留 Facter 路径与 custom facts 两个目标相关问题；Root Flag 标题改为 root 用户。三份显示名称中文化，静态 Manifest 校验脚本和 workflow 的路径/问题映射已同步。Flag 未变，复用完整玩家 E2E #49277161033，不重跑。
-| 22 | `forgot` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 22 | `forgot` | 二次复核完成 | Web Challenge Summary 收敛为业务支持背景，移除 Varnish/Flask 技术栈披露，仅保留 IP:80 入口；Root Challenge 保持无 HTTP URL、无攻击阶段清单。Root Flag 标题改为 root 用户的系统访问标记；其他 Quiz/Hint 顺序与真实 Host Header→缓存欺骗→SSH→TensorFlow 提权链一致。两份显示名称中文化，`manifest_check.py` 路径和入口断言同步。Flag 未变，复用完整 Web/User/Root 玩家验收 #49777265654；静态 Fast Checks #49777265772。
 | 23 | `funnel` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 24 | `gavel` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 25 | `goodgames` | 待二次复核 | 尚未开始本轮二次复核。 |
@@ -148,8 +148,8 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 101 | `challenges/forge/Forge.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 102 | `challenges/forge-internal-portal/Internal Portal.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 103 | `challenges/forge-ssh-foothold/SSH Foothold.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 104 | `challenges/forgot-root/System Review.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 105 | `challenges/forgot-web/Helpdesk Review.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 104 | `challenges/forgot-root/主机维护权限审查.md` | 二次复核完成 | 中文化显示名称；保留 Root 综合题从初始目标完整覆盖 Web/User/Root 的累计关系；不披露 HTTP URL、攻击阶段数量或利用步骤；Root Flag 标题改为 root 用户。Quiz 的 Host/GET/cache/Web Flag/SSH/User/TensorFlow/CVE/Root 顺序与实际路径一致，Hint 有针对性。复用 #49777265654。
+| 105 | `challenges/forgot-web/工单审阅安全检查.md` | 二次复核完成 | Web Security / HTTP Host Header / Web Cache Deception；Summary 不再直接披露管理员机器人和缓存利用路径；保留真实 IP:80 入口，移除 Varnish/Flask 技术栈提示。Quiz/Hint 的 Host、GET、`/static`、缓存欺骗和内部工单 Flag 顺序正确。复用 #49777265654。
 | 106 | `challenges/from-mikey-to-root/From Mikey to Root.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 107 | `challenges/gavel-complete/Gavel-Complete.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 108 | `challenges/gavel-pdo/Gavel-Sort-Order.md` | 待二次复核 | 尚未开始本轮二次复核。 |
