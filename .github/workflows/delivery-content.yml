@@ -87,7 +87,7 @@ jobs:
               meta, body = parts[1], parts[2]
               assert re.search(r"(?m)^lab: delivery$", meta), path
               assert re.search(r"(?m)^category: " + re.escape(category) + r"$", meta), path
-              assert re.search(r"(?m)^level: medium$", meta), path
+              assert re.search(r"(?m)^level: easy$", meta), path
               tags = re.findall(r"(?m)^  - (.+)$", meta)
               assert tags == expected_tags, (path, tags, expected_tags)
 
