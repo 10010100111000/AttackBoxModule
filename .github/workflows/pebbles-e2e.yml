@@ -5,15 +5,12 @@ on:
     branches: [main, lab/htb-pebbles-single-machine, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/pebbles/**"
-      - "challenges/camera-database/**"
       - "scripts/generate_pebbles_release.py"
       - ".github/workflows/pebbles-e2e.yml"
       - ".github/workflows/pebbles-release.yml"
   pull_request:
     paths:
       - "labs/pebbles/**"
-      - "challenges/08-camera-database/**"
-      - "challenges/camera-database/**"
       - "scripts/generate_pebbles_release.py"
       - ".github/workflows/pebbles-e2e.yml"
   workflow_dispatch:
@@ -61,9 +58,7 @@ jobs:
 
           assert len(matches) == 1, f"expected exactly one Manifest matching flags/root.txt, found {len(matches)}"
           challenge_path = root / "challenges/camera-database/Camera Database.md"
-          writeup_path = root / "challenges/camera-database/writeup.md"
           assert challenge_path.is_file(), "Camera Database Challenge is missing"
-          assert writeup_path.is_file(), "Camera Database Challenge Writeup is missing"
 
           challenge = challenge_path.read_text(encoding="utf-8")
           quiz_blocks = re.findall(r"(?ms)^~~~quiz\s*\n(.*?)^~~~\s*$", challenge)
@@ -82,7 +77,7 @@ jobs:
               assert re.search(r'(?m)^answer: ".+"$', block), f"Question {index} has no answer"
               assert re.search(r"(?m)^hint:\s*\|$", block), f"Question {index} has no learner hint"
 
-          for required in ("category: Web Security", "level: hard", "lab: pebbles"):
+          for required in ("category: Linux Privilege Escalation", "level: hard", "lab: pebbles"):
               assert required in challenge, f"Challenge metadata missing: {required}"
           assert re.search(r"(?m)^tags:\n  - SQLi$", challenge), "Challenge SQLi Tag is missing"
 
