@@ -113,7 +113,7 @@
 
 共发现 74 个 labs 目录、74 个顶层可发布 Dockerfile。逐台审查其运行实现与 Challenge 映射。
 
-- [x] `alert` — Challenge 内容二次复核完成。正文与 Markdown 分享/团队审阅业务一致；Web 入口 IP:8080 正确；`link_share`、外部 403、XSS/Path Traversal Tag 和单枚 Web Flag 均与当前题目目标相符；Hint 提供观察方向而未直接给出利用链。运行时与 Flag 未修改，复用既有浏览器 E2E #46173478010。
+- [~] `alert` — Challenge 内容二次复核通过：正文、Summary、IP:8080 入口、`link_share`、外部 403、XSS/Path Traversal Tag、单枚 Web Flag 与 Hint 均符合题目目标。但当前分支存在运行时消息目录不一致：`contact.php` 写 `/srv/alert/site/messages/`，Dockerfile 创建及 `bot/review.py` 读取 `/srv/alert/messages/`，完整管理员审阅链可能无法触发。历史 E2E #46173478010 属旧 main commit `2b2f074f`；#533c145 只有启动/健康检查，均不能证明当前分支完整链。Lab 总项暂不关闭，需最小修复并补一次针对性 Alert E2E。
 - [~] `artificial` — 两份题面保留真实 `artificial.trytopwn.test` Host 映射；综合题六枚 Flag 的累计顺序与 Manifest 一致，Web-only 两枚 Flag 对应真实会话密钥和模型审核账户。倒查将 Web Flag Quiz 的 SQLite 表/用户名字段描述改为玩家可见的模型审核账户目标，并删除 Snapshot Quiz 中直接给出的 `audit_reference` 字段名，改为从备份恢复的配置记录中寻找审计标记。仍部分完成：历史 E2E #49268139625 在一个目标上跑完整六阶段，没有单独启动 Web-only 干净实例并在第二枚 Flag 后停止；不重跑已有完整链，需补独立 Web 阶段证据。
 - [~] `base` — Base Web 与综合题的 Quiz 顺序已修正：先发现 Vim 交换文件 `.swp`，再从文件内容确认 `strcmp`；Web 专项移除了开发者视角的“本题结束/不要求 SSH 或 Root”说明，改为玩家任务。只有 Web 专项提供 IP:80；综合题不披露 HTTP URL/端口。Manifest/两枚 Flag 与 Web 复用关系正确。仍部分完成：现有 `base-e2e.yml` 只在一个干净实例执行完整链，没有单独以全新实例验证 Web-only 在 www-data Flag 后停止；不重跑已有完整链，需补独立阶段证据。
 - [~] `bashed` — 三道题的 Flag 累计关系正确；只有 PHPBash Web 专项提供 IP:80，综合题与 Root 专项不披露 HTTP URL。已删除 Web 题的开发者阶段说明，Root Hint 不再泄露 `www-data`、`scriptmanager`、`sudo` 和 `/scripts` 具体路径；Root Quiz 标题改为目标身份 Flag，难度由 Medium 修正为 Easy，与 HTB Bashed Easy 一致。仍部分完成：`bashed-e2e.yml` 当前只在一个实例运行完整链，没有分别在干净实例验证 Web-only/User 停止点与 Root 专项独立起步；不重跑已有完整链，需补独立阶段验收。
@@ -219,7 +219,7 @@
 ### 12-union-qualifier
 - [x] `challenges/12-union-qualifier/uhc-qualifier.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### alert
-- [x] `challenges/alert/Blind-Review.md` — 已重写为 Markdown 分享服务的业务委托叙事；纠正不存在的“攻击沙箱”称呼，Quiz 明确询问外部访问的 403 边界，Flag 目标和 Hint 对应管理员浏览器、loopback 消息读取及路径遍历。入口 IP:8080 正确，无需 hosts；历史浏览器玩家链 CI #46173478010 复用，本轮未改 Docker、不重跑 E2E。
+- [x] `challenges/alert/Blind-Review.md` — Challenge 内容二次复核通过。Markdown 分享/团队审阅叙事、IP:8080 入口、`link_share` 参数、loopback 403、XSS/Path Traversal Tag、单枚 Web Flag 与 Hint 均符合实际学习目标；不直接剧透利用 Payload。注意：当前 Lab 运行时存在消息目录不一致，故不能把旧 main E2E #46173478010 当作当前分支完整链证据。
 ### artificial
 - [x] `challenges/artificial/Artificial.md` — 综合题六枚 Flag 的顺序与真实路径/Manifest 一致：Flask 会话签名密钥、模型审核账户、gael、Backrest JWT 密钥、备份快照审计标记、root。Quiz 已移除 SQLite 表/字段和 `audit_reference` 的内部实现名称，改为玩家可观察的业务目标；六阶段完整链历史 E2E #49268139625 可复用，本轮只改 Quiz 文案。
 ### artificial-web
