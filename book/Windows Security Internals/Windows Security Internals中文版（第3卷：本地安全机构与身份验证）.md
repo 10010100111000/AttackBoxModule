@@ -4172,6 +4172,8 @@ LogonId           UserName         LogonType SessionId
 
 **注意：** 上表描述的是典型登录语义，而不是仅由登录类型决定的全部安全结果。令牌中的组、特权、完整性级别和会话信息还取决于账户、认证包、本机策略及登录流程。
 
+还要区分“登录类型”和“登录会话中是否保留可重用凭据”。例如，Network 登录通常不会在目标计算机的 LSA 登录会话中保留可供再次向其他网络资源认证的用户凭据；NetworkCleartext、Batch、Service 和 RemoteInteractive 等场景则可能保留可重用凭据，具体形式可能是密码、密码哈希或 Kerberos 票据。NewCredentials 会为出站连接使用另一组凭据，而不改变本地令牌所代表的用户身份。缓存交互式登录则是使用本机缓存完成登录，并不表示本次登录已经联系域控制器。此处的“保留”描述 LSASS 中登录会话的凭据暴露面，不等于应用程序可以直接读取明文密码。可参阅 Microsoft 的[登录类型与凭据暴露参考](https://learn.microsoft.com/en-us/windows-server/identity/securing-privileged-access/reference-tools-logon-types)。
+
 代码清单 12-4 中的命令返回了一个模拟令牌。你可能会疑惑：如果令牌属于另一个用户，而调用者没有启用 `SeImpersonatePrivilege`，为什么仍然可能允许模拟它？
 
 这里涉及令牌的 Origin（起源登录会话）信息与调用者的 Authentication ID。对于通过显式凭据创建的令牌，TOKEN_ORIGIN 可以记录创建该令牌的登录会话；当令牌的起源登录会话与调用者当前登录会话满足系统规定的信任条件时，模拟检查可以适用特定例外，而不必仅凭“目标令牌属于另一个用户”就断定必须具有 `SeImpersonatePrivilege`。这不是允许调用者任意模拟其他用户：调用者必须通过凭据建立相应令牌，并且仍受令牌访问权限、模拟级别和完整性级别等检查约束。
