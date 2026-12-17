@@ -90,7 +90,7 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               output.write(f"expected={flag}\n")
           print(f"::add-mask::{flag}")
-          print("Devvortex random Flag, eight Questions, one Flag, one bound Challenge and Chinese Writeup: PASS")
+          print("Devvortex random Flag, eight Questions, one Flag and one bound Challenge: PASS")
           PY
 
       - name: Syntax-check independent players and generator
