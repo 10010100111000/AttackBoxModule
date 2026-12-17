@@ -7,7 +7,7 @@ tags:
   - SSH
   - Credential Reuse
 summary: 网络安全仪表板保存着历史流量快照。值班人员认为这些记录没有什么特别之处，但其中一份旧快照引起了你的注意。
-level: medium
+level: easy
 lab: cap
 ---
 
