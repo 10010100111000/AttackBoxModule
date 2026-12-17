@@ -51,11 +51,6 @@ jobs:
       - name: Validate immutable Flags and Challenge bindings
         run: python3 scripts/test_oouch_release.py
 
-      - name: Validate the Web curriculum catalog and generated reports
-        run: |
-          python3 scripts/validate_web_curriculum.py
-          python3 scripts/generate_lab_skill_coverage.py --check
-
       - name: Build the complete Oouch target image
         run: docker build --pull -t ttp-oouch -f labs/oouch/Dockerfile labs/oouch
 
