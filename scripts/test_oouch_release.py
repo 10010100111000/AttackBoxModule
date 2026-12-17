@@ -11,8 +11,8 @@ NAMES = ("web", "user", "root")
 FLAG_RE = re.compile(r"^TTP\{[0-9a-f]{16}\}$")
 CHALLENGES = {
     "oouch-web": ("challenges/oouch-web/Oouch Web.md", ("web",)),
-    "oouch-user": ("challenges/oouch-user/Oouch User.md", ("user",)),
-    "oouch-root": ("challenges/oouch-root/Oouch Root.md", ("root",)),
+    "oouch-user": ("challenges/oouch-user/Oouch User.md", ("web", "user")),
+    "oouch-root": ("challenges/oouch-root/Oouch Root.md", ("web", "user", "root")),
 }
 
 
@@ -37,10 +37,8 @@ def validate_standalone_brief(slug, text):
     )
     if hidden_details.search(summary_match.group(1) + "\n" + brief):
         fail(slug + " exposes a discovered internal endpoint or a prior-Challenge dependency")
-    if "独立" not in brief:
-        fail(slug + " must state that the player investigates this target independently")
-    if "http://<靶机IP>:5000/" not in brief:
-        fail(slug + " must provide the direct public Web entry")
+    if re.search(r"https?://|<靶机IP>|靶机IP|HTTP\\s*(?:入口|端口)", brief, re.IGNORECASE):
+        fail(slug + " must not disclose an HTTP entry in a non-Web Challenge")
 
 
 
