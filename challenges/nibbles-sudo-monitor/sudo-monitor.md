@@ -55,6 +55,17 @@ hint: |
 ~~~
 
 ~~~quiz
+title: 提交应用服务账户 Flag
+kind: flag
+prompt: |
+  提交通过博客媒体管理功能取得的应用服务账户完整 Flag。
+answer: "TTP{pfvw6nihaxd4vizn}"
+match: trim
+hint: |
+  先沿着博客应用的正常管理流程取得命令执行能力，再确认该执行上下文能够读取的账户资料。
+~~~
+
+~~~quiz
 title: 定位维护归档
 kind: question
 prompt: |
@@ -74,17 +85,6 @@ answer: "/home/nibbler/personal/stuff/monitor.sh"
 match: trim
 hint: |
   展开维护归档后，再检查 sudo -l 的输出，并核对被授权执行的完整路径。
-~~~
-
-~~~quiz
-title: 提交应用服务账户 Flag
-kind: flag
-prompt: |
-  提交通过博客媒体管理功能取得的应用服务账户完整 Flag。
-answer: "TTP{pfvw6nihaxd4vizn}"
-match: trim
-hint: |
-  先沿着博客应用的正常管理流程取得命令执行能力，再确认该执行上下文能够读取的账户资料。
 ~~~
 
 ~~~quiz
