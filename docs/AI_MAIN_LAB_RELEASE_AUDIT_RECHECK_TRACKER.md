@@ -11,9 +11,9 @@
 | 二次复核状态 | 数量 | 说明 |
 |---|---:|---|
 | 二次复核完成 | 71 | 24 个 Lab 总项 + 47 份 Challenge 文件 |
-| 复核中 / 待验收 | 3 | Editorial：1 个 Lab 总项 + 1 份 Challenge 文件；HackNet：玩家路径验收需覆盖修订后的 John Jumbo GPG 检查器 |
-| 待二次复核 | 106 | 尚未开始第二轮检查 |
-| **历史首轮已完成母集** | **180** | 71 + 3 + 106 |
+| 复核中 / 待验收 | 8 | Editorial：1 个 Lab 总项 + 1 份 Challenge 文件；HackNet：1 个 Lab 总项；Headless：1 个 Lab 总项 + 2 份 Challenge；Health：3 份 Challenge |
+| 待二次复核 | 101 | 尚未开始第二轮检查 |
+| **历史首轮已完成母集** | **180** | 71 + 8 + 101 |
 
 另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。本轮累计触碰 84 项：67 项母集二次复核完成，Editorial 2 项正在复核；另有 BountyHunter 两份、Cap 两份、Environment 两份、Era 六份 Challenge 已完成内容复核，Caption 3 份仍在处理中。
 
@@ -72,7 +72,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 25 | `goodgames` | 二次复核完成 | 单一 Web Security Challenge；正文保持游戏门户业务背景，保留直接 IP:5000 入口，删除“平台已提供入口/无需端口侦察”等平台说明；内部管理主机名只在管理员账户页面发现后再映射。8 道 Question + 1 枚 Web Flag 顺序与真实玩家链一致：POST /login→email SQLi→UNION→admin→MD5→superadministrator→账户页发现内部 Host→Jinja2 SSTI/augustus→Web Flag。Category/Tags/Medium、答案与 Manifest/Seed 一致。对照 0xdf、7Rocky 和 HTB 官方说明；复用完整独立玩家 E2E #49447397604，运行时、Flag、Quiz 均与证据提交一致。GoodGames workflow 已移除本地 Writeup 文件门槛，并将完整 E2E 触发范围限制为运行时/Flag 生成输入，纯 Challenge 文案修改不再触发整套靶机 E2E。
 | 26 | `guardian` | 二次复核完成 | 对照 HTB Guardian 公开路径与本地实现：Chat IDOR→Gitea 源码/凭据→PhpSpreadsheet 3.7.0 XLSX stored XSS→讲师会话→管理员 CSRF→PHP Filter Chain/www-data→离线恢复 Jamil SSH 凭据→可写 Python utility/Mark→safeapache2ctl 加载 Apache 模块/Root。七枚 Quiz Flag 顺序与 0.1.0 Manifest、真实权限落点一致；非 Web 综合题未泄露 HTTP URL/端口/Host，初始入口由学员侦察。safeapache2ctl 为明确的行为级重建，Root 路径属于对原版 symlink/include 利用的改编，不冒称二进制忠实复刻。复用 Full Acceptance #49781848852 与题面修订后 #49786841050；比较证据提交 `c6c8f1fb6880598d7df3ce0ad1949a3c73fb257b` 至本轮 HEAD `8cd7672636ae85a9bebb2bbca0ca61ba58dda656`，只有 Challenge 文案变化，`labs/guardian/**` 与 workflow 未变，因此不重跑 Docker E2E。
 | 27 | `hacknet` | 复核中 / 待验收 | 三份 Challenge 的正文、Summary、分类/Tag、Hint、入口与 0.2.0 Manifest 的渐进 Flag 累计已复核；当前实现与公开路径一致。Web 入口 hosts 映射由 Nginx default_server 的 IP→canonical-host 301 真实要求；User Challenge 不泄露 HTTP/Host，累计 Web+Mikey User；Root Challenge 累计 Web+User+Sandy+Backup+Root。复用 #49787745128 仅能证明该次提交的完整链。其后 `player_path.py` 的 GPG 破解步骤由 Hashcat mode 17010 改为 John Jumbo `--format=gpg`，`run_player_path.py` 和 workflow 同步变化；这是 E2E 检查逻辑变化，旧 Run 不能覆盖当前检查器，需在当前分支对修订后的完整路径重新验收后关闭 Lab 总项。
-| 28 | `htb-headless` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 28 | `htb-headless` | 复核中 / 待验收 | 对照 0xdf、01xJB、Ilias1988 公开路径：User-Agent Blind XSS→管理员浏览器会话→`/dashboard` 日期命令注入→dvir→sudo `/usr/bin/syscheck`→相对路径 `./initdb.sh`→Root。两份题面的阶段目标、分类/Tag、Quiz/Hint、User+Root 累计答案与 0.1.0 Manifest 一致；Web-only 给出真实 IP:5000，完整 Root 题不披露 HTTP 入口。移除 Web Challenge 中“无需继续本地提权”的平台式说明，改为直接描述 dvir Flag 目标。现有完整链证据 #49792921977；本轮题面变更自动触发 #50004810651（当前运行中）。当前 workflow 只在同一目标执行完整链，尚未分别以独立新目标验证 Web-only 在 User Flag 后停止，故 Lab 总项待验收。
 | 29 | `imagery` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 30 | `intense` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 31 | `ledger` | 待二次复核 | 尚未开始本轮二次复核。 |
@@ -160,11 +160,11 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 113 | `challenges/hacknet-social/HackNet Social.md` | 二次复核完成 | User Challenge / Linux Fundamentals。正文自然表达社区业务与初始 Linux 用户目标；不泄露 HTTP URL、端口或 Host。两道 Flag Quiz 按 Web checkpoint + Mikey User Flag 累计；答案与 `0.2.0` Manifest 一致。Hint 分别指向 profile username 在 likes QuerySet 模板中的真实渲染，以及从 Web 阶段恢复凭据后验证 SSH；与公开 HackNet 路径及本地 Django `profile_edit()` / `likes()`、Mikey SSH 和 `/home/mikey/user.txt` 对应。复用 #49787745128 的独立 User 阶段内容证据；Lab 总体验收因后续 GPG runner 改动另行待验。
 | 114 | `challenges/hacknet-web/Community Portal.md` | 二次复核完成 | Web Security / SSTI / Medium。正文保留自然业务背景；唯一 Web Challenge 给出 `http://hacknet.trytopwn.test/` 和 hosts 映射，符合 Nginx default_server 对 IP 请求返回 canonical hostname 301、Django `ALLOWED_HOSTS` 只接受该域名的实现。单枚 Web Flag 与 `0.2.0` Manifest 一致；Hint 对应真实 profile editor → likes view → Django `from_string()` 模板注入路径。复用 #49787745128 的独立 Web 阶段证据；Lab 总体验收因后续 GPG runner 改动另行待验。
 | 115 | `challenges/harbor-registry/港湾资料审查.md` | 二次复核完成 | 正文、Summary、Quiz 标题/题干均已中文化；保留直接 IP:8000 入口；Hint 从具体的重复注册/错误页/审核步骤收敛为异常响应与访问边界方向。单枚 Web Flag 与 Manifest/seed 一致；静态契约 #49982238810 通过，复用完整玩家 E2E #49788965788。 |
-| 116 | `challenges/headless/Headless.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 117 | `challenges/health-root/Root Access.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 118 | `challenges/health-user/SSH Access.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 119 | `challenges/health-web/HTTP Monitoring.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 120 | `challenges/htb-headless-report-review/Report Review.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 116 | `challenges/headless/Headless.md` | 复核中 / 待验收 | 正文、Summary、Linux Privilege Escalation 分类、四个 Tag、六道知识 Quiz 与两枚累计 Flag 均与真实 Flask/`syscheck` 实现及 0.1.0 Manifest 一致；没有泄露 HTTP URL/端口/Host。公开路径与本地 `app.py`、`report.sh`、`syscheck`、sudoers 一致。复用 #49792921977；当前分支题面变更触发 #50004810651（运行中）。完整链可覆盖两枚 Flag，但现有 workflow 未在独立新目标单独验证 Root Challenge 的停止/阶段合同，随 Lab 总项待验收。
+| 117 | `challenges/health-root/Root Access.md` | 复核中 / 待验收 | 已删除非 Web Challenge 中的 HTTP URL/端口、SSH 入口、hosts 说明，以及“从全新靶机开始/不依赖其他 Challenge”等内部验收文案；改为自然的主机监控与后台维护业务背景。三枚 Flag 按 Web+User+Root 累计，答案与 0.1.0 Manifest 一致；Hint 对应 webhook 重定向、Gogs 凭据和 Laravel scheduler。Apache 单一 `*:80` vhost、`ServerName localhost`，没有 Host 路由依赖。公开路径对照 7Rocky（2023-01-07）及 IppSec（2023-01-07）。历史完整链 #47684062468 / #49445254807 / #49445564684；本轮文案修改触发 #50004803209（运行中）。现有 workflow 仅单实例 Web→User→Root，未分别启动 Web/User/Root 三个独立停止目标，待验收。
+| 118 | `challenges/health-user/SSH Access.md` | 复核中 / 待验收 | 已删除非 Web Challenge 中的 HTTP URL/端口、SSH 端口入口、hosts 说明，以及“从全新靶机开始/不依赖 Web Challenge”等内部验收文案；改为服务监控与内部代码托管业务背景。两枚 Flag 按 Web+User 累计，答案与 0.1.0 Manifest 一致；Hint 指向 SSRF 重定向/Gogs 用户数据/密码恢复/SSH。公开路径对照 7Rocky（2023-01-07）与 IppSec（2023-01-07）。历史玩家链证据复用；本轮自动触发 #50004803209（运行中）。缺少独立新目标 User Flag 停止点证据，待验收。
+| 119 | `challenges/health-web/HTTP Monitoring.md` | 复核中 / 待验收 | Web Challenge 保留直接 IP:80 入口，删除“无需先进行端口侦察”等多余平台说明；单枚 Web Flag 与 0.1.0 Manifest 一致，Hint 对应 webhook Test 的 monitoredUrl 出站请求、webhookUrl 回调及重定向校验差异。Apache 单一 `*:80` vhost，真实 E2E 使用 `127.0.0.1:18000`，无需 hosts。公开路径对照 7Rocky（2023-01-07）、IppSec（2023-01-07）。本轮自动触发 #50004803209（运行中）；缺少 Web-only 新目标独立停止点证据，待验收。
+| 120 | `challenges/htb-headless-report-review/Report Review.md` | 复核中 / 待验收 | Web Security / Medium，XSS 与 Command Injection；保留真实 `http://<靶机 IP>:5000/` 入口，与 Docker EXPOSE 5000 和 Flask 监听一致。三道 Question 的 User-Agent、`/dashboard`、dvir 均可观察，单枚 User Flag 与完整题共用 Manifest 答案。已将“无需继续本地提权”的平台式说明改为直接描述取得 dvir Flag 的任务。公开路径对照 0xdf（2024-07-20）、01xJB（2024）、Ilias1988（2026-11-26）。复用 #49792921977；本轮文案变更触发 #50004810651（运行中）。当前 workflow 仅执行完整链，未在独立新目标于 User Flag 后停止，待验收。
 | 121 | `challenges/imagery-linux/Charcol Backup Suite.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 122 | `challenges/imagery-web/Image Gallery.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 123 | `challenges/inject-spring-function/云端文件共享评估.md` | 待二次复核 | 尚未开始本轮二次复核。 |
