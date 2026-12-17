@@ -6,9 +6,7 @@ on:
     branches: [review/funnel, audit/main-labs-challenge-quality-20261214]
     paths:
       - 'labs/funnel/**'
-      - 'challenges/funnel/**'
       - 'scripts/generate_funnel_release.py'
-      - '.github/workflows/funnel-e2e.yml'
 
 permissions:
   contents: read
