@@ -31,7 +31,7 @@
 - Cat 本轮关闭 1 条 Lab 部分完成项及 3 条 Challenge 未审查项（Web-only、User、完整 Root）。
 - Codify 的 E2E 技术验收已通过，但题面复核发现规范性问题，撤销此前关闭：恢复为 1 条 Lab 阻断项、2 条 Challenge 待审查项。
 - Cursed Stale Policy 本轮关闭 1 条 Challenge 未审查项；Lab 原已完成，本轮复核其入口、实现、公开利用路径和真实 Chromium 证据，并将难度修正为 Easy。
-- Code 重新打开 1 条 Lab 总项和 3 条 Challenge 项，原因是此前完成状态没有覆盖题面质量复核与 Web-only 独立停止点；当前：**已完成 164 / 287（57.1%）**；部分完成 78；未审查 43；阻断 1；N/A 1。
+- Code 已重新完成 1 条 Lab 总项和 3 条 Challenge 项的复核；当前：**已完成 168 / 287（58.5%）**；部分完成 74；未审查 43；阻断 1；N/A 1。
 - Cat 三阶段独立 E2E：Run #49941075076。Codify 连续玩家链 + 重启 Smoke：Run #49947887816（技术路径通过，但题面尚未通过审查，不计入完成项）。
 - 后续继续沿用 287 分母，不用下面 2026-12-16 的旧 284 项快照覆盖本基准。
 
@@ -75,7 +75,7 @@
 - Era：完整综合玩家链 Run #49407750300 已通过；独立 Challenge 文件仍有累计映射待复核项，不重复执行已通过的集成链。
 - Expressway：Root Challenge 累计 User+Root、User Challenge 单枚 User Flag、入口和 Hint 均由静态 Content Run #49763498118 验证；Service Smoke Run #49764130960 通过真实 sudo 版本、IKE/TFTP 服务和健康检查。旧 Player Run #49763127946 的 User 模式未在 User Flag 后停止，已修正测试与 workflow。最新 Player Run #49764172889 在两个全新目标分别验收：User 模式取得精确 User Flag 后立即停止，Root 模式从新目标重走 IKE→SSH 并验证 User+Root，包含 sudo 1.9.13p3 与 1.9.17 两条 Root 路径。Expressway 标记完成；Lab 仍未收录 catalog，未正式发布。
 
-**当前工作位置：Code Challenge 复核与独立阶段验收**。Caption #49964752678、Cat #49965902553、Chemistry #49967303499 已完成当前分支验收。Code 重新检查后发现综合题暴露阶段数量、Root-only 题缺少累计 User Flag、Root 题面错误披露 HTTP 入口并写入开发验收说明，且分类 Tag 不符合受控词表。已修订题面、生成器路径、静态契约，并补充 Web-only 独立停止验收；当前 #49969501515 正在构建旧版完整链验收，随后将由更新后的工作流分别验证 Web-only 与累计 Root 两个全新目标。
+**当前工作位置：Codify Challenge 文案与证据复核**。Caption #49964752678、Cat #49965902553、Chemistry #49967303499 均已通过当前分支验收。Code 已修订综合题阶段泄露、Root 累计 Flag、Web-only Tag/Hint，并将 Web-only 与累计 Root 分别在两个全新目标验收；静态契约 #49969412855、独立阶段 E2E #49969822742 均全绿。Codify 当前发现题面直接点名未枚举用户名 Joshua，已修正 Web/Root 两份 Quiz；静态内容检查 #49970162139 与此前自动触发的 E2E #49970041702 正在运行。
 
 ### 本轮 E2E 边界
 
@@ -112,7 +112,7 @@
 - [x] `caption` — 三道正式 Challenge：Web `Firewall Review`、User `Operations Access`、完整 Root `Platform Integrity`；原独立 H2C 题已移除。Web 题同时提供客户门户 `caption.ttp` 与代码托管站点 `:8080` 两个必要直接入口，避免把无关端口枚举设为前置；只保留必要 Host 映射，不提前解释代理重定向。已删除 Web 正文中的主管审计 Flag 位置提示，并删除 Root Quiz 中直接暴露 Thrift RPC 方法及 `user-agent` 字段的两道内部实现问题。当前静态契约与完整验收 Run #49964752678 全绿：不可变 Flag/Quiz 映射、Web-only 独立目标、User/Root 分别从独立新目标起步、正常业务、端口边界、凭据隔离、重启持久性及资源检查通过。仅改 Challenge 文案/显示名称和生成器路径，无 Docker 利用逻辑变更；不需要再重跑。
 - [x] `cat` — 重新倒查三份 Challenge 后修正了题面剧透：综合题正文改为中文并移除同机员工账户/内部项目架构提示；删除综合题中 MD5、日志组、Gitea 版本和 CVE 问题；User 题删除 MD5 与直接点名 Rosa/Axel 的提示，改为不暴露账户名的日志读取组 Question；User Flag 不再暴露用户名和 `user.txt` 路径；Root Hint 改为业务资源与身份边界方向；综合题改名为 `Competition Security Review`，Flag 标题改为业务/身份目标描述。公开路径与 HTB/IppSec 资料一致。当前分支 Run #49965902553 全绿：静态 Flag/Quiz/Manifest 契约、真实 PHP 业务、Chromium 浏览器行为、Gitea/SSH/SQLite 检查，以及 Web-only、User-only、完整 Root 三个独立新目标阶段验收全部通过。
 - [x] `chemistry` — 本轮发现原题面将 Web parser RCE、`rosa`、内部监控站点、两个阶段和 URL 直接写入 Linux Challenge 正文，Flag Quiz 还暴露账户名与阶段服务。已将 Web Challenge 改为中文标题与直接 `http://<靶机IP>:5000/` 入口，Flag 不再给出 `/home/app/web.txt` 路径；Web 标签从错误的 `Command Injection` 改为 CWE-95 对应的 `Eval Injection`。Linux Challenge 改名 `系统权限审查`，正文改为独立起步的总体目标，删除 HTTP URL、端口、服务名、账户名、阶段数量和攻击路线；Flag 提示改为普通用户/最高权限目标描述。同步更新 `generate_chemistry_release.py` 与 `chemistry-e2e.yml`，并在 taxonomy 中加入 `Eval Injection`。Run #49967303499 全绿：Flag Manifest/Challenge 映射、静态内容契约、镜像构建、正常业务、权限隔离、Web-only 独立新目标、User-only 独立新目标、Root 完整链独立新目标、重启持久性及清理全部通过。此次 E2E 是因为补齐了此前缺少的 Web-only 独立停止验收并修改了测试逻辑；后续纯文案修订复用该证据，不再重跑。
-- [~] `code` — 对照 0xdf 公开 Writeup 与本地 Flask Python 执行、SQLite MD5、SSH martin、Go Backy 1.2 和 sudo wrapper 复核。旧题面的问题：综合题正文泄露“两次机会/两枚 Flag”阶段数量；Root-only 题正文披露 HTTP URL、在线编辑器入口及开发验收前提；Root-only Quiz 只提交 Root Flag，漏掉累计 User Flag；Web Tag 使用 Python/Code Execution/Info Disclosure 等非规范标签。已修订综合题显示名为 `最后一份备份`，重写综合题和 Root 题正文，Web-only 保留直接 IP:5000，Root Quiz 改为 User+Root 累计；同步更新 generator、静态 verifier、README，并将完整 E2E workflow 限定为运行时/Flag/测试变更。公开路径：HTTP Python editor → Python sandbox bypass/RCE as app-production → SQLite MD5 verifier → crack martin → SSH → sudo Backy wrapper → traversal → root-owned archive Flag。旧 #49275470325 证明完整链可走通，但不覆盖 Web-only 停止点与 Root Quiz 新累计契约；新增 Web-only stop 测试后当前 #49969501515 正在构建，随后更新的工作流会在两个全新目标分别验证 Web-only 与累计 Root。
+- [x] `code` — 对照 0xdf 公开 Writeup 与本地 Flask Python 执行、SQLite MD5、SSH martin、Go Backy 1.2 和 sudo wrapper 复核。修正综合题阶段数量泄露、Root 题 HTTP 入口和开发验收说明、Root-only 漏交 User Flag、非规范 Tag 与泛化文件名；Root Challenge 现在累计 User+Root，Web-only 保留直接 IP:5000。公开路径：HTTP Python editor → Python sandbox bypass/RCE as app-production → SQLite MD5 verifier → crack martin → SSH → sudo Backy wrapper → traversal → root-owned archive Flag。内容静态契约 #49969412855 通过；当前完整玩家 E2E #49969822742 通过两个独立全新目标：Web-only 在 User Flag 后停止，Root Challenge 从初始状态重走完整链并累计提交 User+Root。
 - [x] `codeparttwo` — 已核对 js2py 0.74/CVE-2024-28397、公开源码 ZIP、未认证 `/run_code`、SQLite MD5、SSH marco、可写 NPBackup 配置及真实 NPBackup/Restic 快照 `--dump`。三道 Challenge 的 Flag 进度正确：Web-only 一枚 Web Flag；Local Account 为 Web→User；Backup Custodian 从公开服务重新走 Web→User→Root。发现 Local Account 原文“从在线服务的立足点继续调查”容易被理解为依赖另一道 Challenge，已改为从公开在线服务开始并明确不要求先完成另一题。独立玩家 E2E #49268655018 从公开 `/run_code` 回读 Web Flag、提取真实 SQLite 并离线恢复 MD5、SSH 验证 marco/User Flag、验证 marco 无法直接读取 Root，再通过真实 NPBackup 创建 Root 快照并 `--dump` Root Flag；真实 Chromium、正常业务、重启持久化和身份/权限边界检查均通过。
 - [~] `codify` — 当前分支题面已修订：Root Challenge 不再披露 HTTP/80 入口或攻击链阶段，并已加入 User Flag 累计；Web Challenge 提供直接 IP:80 入口。当前内容与原题 vm2 → Joshua → sudo 备份脚本 → 进程参数观察 → root 的路径方向一致。仍待对当前 HEAD 执行 Challenge 生成器/Flag 静态契约检查，并分别验证 Web/User/Root 对应的真实阶段停止点；历史完整链 Run #49947887816 不能代替这些独立阶段验收。
 - [x] `conversor` — 已对照 0xdf 公开路径与真实 Flask/lxml/libxslt EXSLT、cron www-data、SQLite MD5、SSH labuser、needrestart v3.7/CVE-2024-48990。Apache 只有一个 `*:80` vhost，应用无 Host 校验/强制重定向；已将三题改为直接 IP:80，并移除玩家测试 Host 覆盖。当前审查分支 Web/User smoke Run #49724475102 与独立 Web→User→Root 玩家 E2E Run #49724483028 均全绿；入口修订已由无 Host 请求和完整玩家链复验。
@@ -259,13 +259,13 @@
 ### chemistry-web
 - [x] `challenges/chemistry-web/CIF Analyzer.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### code
-- [~] `challenges/code/最后一份备份.md` — 已删除正文中“两次机会/两枚证明”的阶段数量提示；改为简洁中文业务背景和 root 总目标；Flag 标题改为编辑器执行环境与 root 用户的实际目标，Quiz Hint 指向执行上下文和备份路径边界；分类 Tag 收敛为 Sandbox Escape、Password Cracking、Credential Reuse、SSH、Sudo、Path Traversal。直接 HTTP IP:5000 已移除，因为这是综合 Linux Root Challenge。当前静态契约和独立阶段 E2E 待完成。
+- [x] `challenges/code/最后一份备份.md` — 综合题正文不再列举阶段数量或 HTTP 入口；Quiz 累计编辑器执行环境 Flag 与 root Flag，Hint 指向真实执行上下文和备份路径边界。自定义显示名称与 Linux Privilege Escalation 分类、六个真实考点 Tag 一致。静态契约 #49969412855 与两个独立目标 E2E #49969822742 通过。
 ### code-editor
-- [~] `challenges/code-editor/一行不差.md` — Web-only 题保留直接 HTTP IP:5000 入口，Tag 修正为 Sandbox Escape，Flag 标题/Prompt 改为编辑器执行环境目标，Hint 引导观察程序输出与执行上下文。现有 #49275470325 证明完整链取得该 Flag，但未单独在 Web Flag 后停止；本轮新增 Web-only 停止点测试，待当前工作流验收。
+- [x] `challenges/code-editor/一行不差.md` — Web-only 题直接提供 HTTP IP:5000，Tag 修正为 Sandbox Escape；Flag 目标与 Hint 只描述编辑器执行环境，不披露内部文件路径。Run #49969822742 在独立全新目标取得 User Flag 后立即停止。
 ### code-execution
 - [N/A] `challenges/code-execution/README.md` — 该文件明确标注为专题占位，尚无可发布 Challenge、Lab 目录、Dockerfile 或可运行入口；它只记录未来方向，不是学员题面，故不执行正文/Quiz/Hint/E2E 审查。
 ### code-night-shift
-- [~] `challenges/code-night-shift/夜班守则.md` — Root Challenge 删除公开 Web URL、端口及“从全新实例开始”等开发验收说明；改为业务背景与 root 总目标。Quiz 改为累计提交编辑器执行环境 Flag + root Flag；Tag 覆盖完整真实路径。旧 #49275470325 验证完整链，但原 Quiz 缺少累计 User Flag；本轮更新 E2E 将在独立新目标重新验证累计 Root 路径。
+- [x] `challenges/code-night-shift/夜班守则.md` — Root Challenge 删除 HTTP URL/端口及开发验收说明；Quiz 累计编辑器执行环境 Flag + root Flag，正文只给业务背景和 root 总目标。Run #49969822742 从独立全新目标重走完整利用链并验证两枚累计 Flag。
 ### codeparttwo-root
 - [x] `challenges/codeparttwo-root/Backup Custodian.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### codeparttwo-user
