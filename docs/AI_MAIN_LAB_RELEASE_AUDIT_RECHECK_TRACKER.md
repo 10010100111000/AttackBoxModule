@@ -11,11 +11,11 @@
 | 二次复核状态 | 数量 | 说明 |
 |---|---:|---|
 | 二次复核完成 | 150 | 46 个 Lab 总项 + 104 份 Challenge 文件 |
-| 复核中 / 待验收 | 11 | Editorial：1 个 Lab 总项 + 1 份 Challenge 文件；HackNet：1 个 Lab 总项；Headless：1 个 Lab 总项 + 2 份 Challenge；Health：3 份 Challenge；OverGraph：1 个 Lab 总项 + Account Registration |
-| 待二次复核 | 19 | 尚未开始第二轮检查 |
+| 复核中 / 待验收 | 12 | Editorial：1 个 Lab 总项 + 1 份 Challenge 文件；HackNet：1 个 Lab 总项；Headless：1 个 Lab 总项 + 2 份 Challenge；Health：3 份 Challenge；OverGraph：1 个 Lab 总项 + Account Registration；Photobomb：3 份 Challenge 与当前分支 E2E |
+| 待二次复核 | 18 | 尚未开始第二轮检查 |
 | **历史首轮已完成母集** | **180** | 95 + 8 + 77 |
 
-另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 150 项、复核中 11 项、待复核 19 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
+另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 150 项、复核中 12 项、待复核 18 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
 
 ## 首批已完成二次复核项目索引（初始 37 项）
 
@@ -83,7 +83,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 36 | `overgraph` | 复核中 / 待验收 | Account Registration 已改为直接 IP 入口并同步 `.ttp` 主机名、前端 API、Bot 与玩家测试；但当前 E2E #50039602047 失败，需修复后重新验收，不能计完成。 |
 | 37 | `pebbles` | 二次复核完成 | Challenge `challenges/camera-database/Camera Database.md` 已重新核对完整正文与 7 个 Quiz：6 道可观察 Question（应用名、版本、日志 limit 字段、PHP 命令执行身份、MySQL plugin_dir、mysqld 运行用户）+ 1 枚最终 Root Flag；答案与 `flags/releases/0.1.0.json`、`flags/root.txt` 一致。Web 入口 `http://<靶机IP>:3305/` 对应 Docker EXPOSE 3305、Apache `Listen 3305` 与默认 vhost；默认页后通过目录枚举发现 `/zm/`，无需 hosts。公开路径与本地 ZoneMinder 1.29.0 `limit` POST 参数、`INTO OUTFILE`、PHP www-data、MySQL `--user=root`、真实 `@@plugin_dir`/UDF 安装链一致。将错误的 Web Security 主分类改为 Linux Privilege Escalation（综合题最终目标是 Root），保留 SQLi Tag；修正标题、Summary 和首题 Hint，删除多余 80/8080 端口提示。外部依据：The Open Door Pebbles（https://theopendoor.jaimecarmena.es/en/pebbles.html）、Juan Nemiña（https://www.juannemina.com/writeups/pebbles-proving-grounds/）。静态内容契约 #50048735968 通过，完整玩家链 E2E #50048661723 成功；当前分支靶机 Docker/攻击脚本与 E2E 成功 SHA 完全一致。 |
 | 38 | `perfection` | 二次复核完成 | 两份 Challenge 已逐项复核。Web `Weighted Grades` 保留真实 IP:80 入口，正文聚焦成绩计算业务，Quiz/Hint 对应 ERB SSTI，删除非规范的 `ERB` Tag，只保留 `SSTI`。Linux 综合题改为中文标题，删除 HTTP URL/端口/hosts 和开发验收说明，正文不泄露 Susan 用户名；Category Linux Privilege Escalation，Tags SSTI/Password Cracking/SSH/Sudo。User Flag 与 Web Challenge 是同一物理 Flag，按规范复用同一答案；Root Challenge 累计 User+Root 两枚 Flag，均与 1.0.0 Manifest 和镜像种子一致。对照 HTB 公开路径：ERB newline filter bypass→Susan 进程执行→SQLite SHA-256 hash + `/var/mail/susan` 密码规则→Hashcat mask→SSH→sudo Root。外部依据：BRM（2024-07-06）https://www.brunorochamoura.com/posts/perfection/；0xJB https://01xjb.github.io/writeups/hackthebox/linux/easy/perfection/；CSIRT-MU https://writeups.csirt.muni.cz/content/htb/Machines/Perfection/writeup/。Docker、应用、Flag、浏览器测试均未改；但当前 `test_attack_chain.py` 与历史 E2E #49176178559 的测试逻辑有差异（新增 web/linux 独立阶段模式），因此不直接复用旧证据。当前分支 E2E #50049052536 运行中。 |
-| 39 | `photobomb` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 39 | `photobomb` | 复核中 / 待验收 | 三份 Challenge 已逐项复核：综合题改为中文业务标题，移除不规范的 ImageMagick 组件 Tag 和“系统管理员”称谓；Web 专项保留 IP:80 入口，Tag 只保留 Command Injection；Root 专项删除 HTTP URL、hosts、开发验收说明，Quiz 改为累计 User+Root 两枚 Flag。生成器与 workflow 已同步 Root 阶段累计答案。原先 workflow 的静态断言错误要求 ImageMagick Tag、Root-only 单枚答案及非 Web 入口，已修正；历史失败 #50050444337/#50050467136/#50050532288 均是旧静态契约不匹配，不是玩家利用链失败。最新完整独立玩家 E2E #50050564689 正在运行，完成前不计通过。 |
 | 40 | `pollution` | 二次复核完成 | 三份 Challenge 的正文、Quiz、Hint、Category/Tag、Flag 累计均已复核并修正；公开路径与本地实现一致。三个独立干净目标的玩家链 E2E #49476822120 成功；本轮未改运行时，复用该证据。 |
 | 41 | `precious` | 二次复核完成 | Challenge 中文命名、正文、入口、Quiz/Hint、Tag 与 Manifest 已复核；真实 PDFKit 0.8.6 命令注入链成立。完整玩家链 E2E #49476403548 成功；当前 Dockerfile、应用、攻击端与该证据提交一致，复用证据。 |
 | 42 | `previous` | 待二次复核 | 尚未开始本轮二次复核。 |
