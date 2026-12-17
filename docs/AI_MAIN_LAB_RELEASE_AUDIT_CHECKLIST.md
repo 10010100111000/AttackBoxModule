@@ -20,12 +20,12 @@
 第二轮复核单独统计，不覆盖首轮状态。逐项追踪表：`docs/AI_MAIN_LAB_RELEASE_AUDIT_RECHECK_TRACKER.md`。
 
 - 首轮曾标记完成的母集：**180 项**（57 个 Lab 总项 + 123 份 Challenge 文件）。
-- 第二轮已完成：**31 项**（9 个 Lab 总项 + 22 份 Challenge 文件）。
+- 第二轮已完成：**35 项**（10 个 Lab 总项 + 25 份 Challenge 文件）。
 - 第二轮进行中：**0 项**（180 项首轮已完成母集内无进行中项目）。
-- 尚未开始第二轮：**149 项**。
+- 尚未开始第二轮：**145 项**。
 - 另有 Caption 的 3 份 Challenge 原本属于首轮 `[~]`，不计入 180 项母集；本轮已开始修订，静态内容验收待补。
 
-因此，当前本轮累计触碰 34 项：31 项二次复核完成，Caption 3 份仍在处理中；首轮已完成母集中还有 149 项尚未二次复核。Cronos 静态内容契约 #49979536569 通过，运行时未修改，复用历史完整玩家链 #49269674624；CrossFit 静态内容契约 #49979939658 通过，运行时未修改，复用审查分支独立玩家/桌面验收 #49760603626；Cursed Stale Policy 静态内容契约 #49980564165 通过，运行时未修改，复用真实 Chromium E2E #48640053361。不得把“已改文件”或“历史 E2E 通过”直接计为二次复核完成。
+因此，当前本轮累计触碰 38 项：35 项二次复核完成，Caption 3 份仍在处理中；首轮已完成母集中还有 145 项尚未二次复核。Cronos 静态内容契约 #49979536569 通过，运行时未修改，复用历史完整玩家链 #49269674624；CrossFit 静态内容契约 #49979939658 通过，运行时未修改，复用审查分支独立玩家/桌面验收 #49760603626；Cursed Stale Policy 静态内容契约 #49980564165 通过，运行时未修改，复用真实 Chromium E2E #48640053361；Delivery 静态内容契约 #49981336869 通过，运行时未修改，复用审查分支完整玩家/桌面/重启验收 #49726105566。不得把“已改文件”或“历史 E2E 通过”直接计为二次复核完成。
 
 ## 审查状态定义
 
@@ -131,7 +131,7 @@
 - [x] `cronos` — 第二轮发现原综合题与四道专项题存在题面剧透和 Flag 累计规则错误。现已重命名为综合安全评估、区域记录审查、业务身份审查、网络诊断审查、定时任务审查；五份题面统一正确分类/Tag、Quiz 围栏与 Hint；专项题按目标阶段累计提交 DNS、SQL、User、Root Flag；移除数据库字段、内部账户和 root.txt 路径等剧透。生成器现以只读 `--check` 验证 Manifest、seed 与五份 Quiz 累计答案；release workflow 已同步新文件名；原损坏的 E2E workflow 已重建为有效 YAML，且只在 Docker/应用/测试/Flag 运行时文件变化时触发。静态内容契约 #49979536569 全绿，含 generator --check、YAML 语法、题面元数据/Tag/入口/剧透/累计 Flag 校验。运行时未修改，复用完整玩家链 #49269674624，不重复跑 Docker。
 - [x] `crossfit` — 第二轮重新对照 zweilosec、JustAhmed、Eslam Akl 公开 Writeup 与 `SOURCE-LOCK.md` 核对真实链：会员留言/目标内 Chromium → 存储型 XSS → credentialed CORS/CSRF → FTPS → 内部 PHP 执行 → SHA-512-crypt 凭据恢复 → SSH hank → php-shellcommand 1.6.0 参数注入 → root cron 归档链。修正 User/Root 题正文中“从全新实例开始”“完成 Web 阶段”“公开 HTTP 入口”等开发验收说明；Root Quiz 删除“系统管理员”称谓，改为 root 用户，并将 Hint 收敛为输入处理/权限边界方向。Web 题保留 IP:80；User/Root 不提供 URL，均从目标初始状态独立起步。累计 Flag 规则为 Web=Web、User=Web+User、Root=Web+User+Root。静态内容契约 #49979939658 全绿，检查 Manifest/seed/累计答案、类别/Tag、Hint 数量、Web-only 入口与非 Web 剧透。运行时文件未变，复用审查分支独立玩家与桌面 Chromium E2E #49760603626（成功，三个全新目标分别验证累计链）。Lab 未收录 catalog、未发布 GHCR。
 - [x] `cursed-stale-policy` — 第二轮重新核对 Bug Culture、ngaihte、X3ric 公开 Writeup、W3C CSP 规范、HTB Challenge #811 及真实实现。单一 Web 入口 `http://<靶机IP>:8000/` 与 Fastify 监听、Docker EXPOSE/健康检查一致；无 hosts、SSH 或 Linux Root 前置。实际链为 Redis 缓存 CSP Header 导致 nonce 跨响应复用，公开 WebSocket 提交审阅任务，目标内 Chromium 访问存储型 XSS 页面，非 HttpOnly Flag Cookie 被脚本读取并经同源 POST JSON 回调，最终在 Request History 中观察。复核发现 Flag Quiz 缺少 Hint，已补充策略生命周期/唯一性方向引导；三个知识 Quiz 的 `script-src`、`nonce`、`Nonce Reuse` 与真实响应头/页面行为一致，单枚 Flag 与 `0.1.0` Manifest/`/flag.txt` 映射一致。静态内容契约 #49980564165 通过。运行时实现、攻击脚本、业务 smoke、Workflow 和 Flag 均未改变，复用真实 Chromium E2E #48640053361 及镜像/健康检查 #48640053355，不重复运行 Docker。
-- [x] `delivery` — 已核对 osTicket、Mattermost、Postfix、SSH maildeliverer、MariaDB bcrypt 与 su Root 链。Nginx 的 delivery 主站是 default_server，故公开首页直接 IP:80 可访问；HelpDesk/Team Workspace 主机名由页面链接发现。三道 Challenge 现只给 IP 初始入口，后续域名不预先泄露。审查分支 Run #49726105566 全绿：无 Host 头 IP 首页、完整玩家 Web→User→Root 链、桌面 Chromium 和重启持久化均通过。
+- [x] `delivery` — 第二轮对照 0xdf、Khaotic Developments、Ilias1988 等公开 Writeup 复核 TicketTrick → Mattermost 邮件验证 → maildeliverer SSH → Mattermost MySQL bcrypt → 密码复用 su root。修正 User/Root Challenge 误给 HTTP/SSH 入口、hosts 映射说明和开发验收文案；User Quiz 现累计 Web+User，Root Quiz 累计 Web+User+Root；三道 Flag Quiz 均补 Hint；难度从 Medium 改为 Easy，与 HTB 原机 Easy 一致。Web 题保留真实 IP:80 默认站点入口；User/Root 不提供 HTTP URL、端口或内部域名。静态内容契约 #49981336869 全绿，验证 Manifest/seed/累计 Flag、分类/Tag、Hint、入口和剧透规则。运行时 Docker/应用/测试未变，复用审查分支完整玩家/桌面/重启 E2E #49726105566，不重复运行 Docker。
 - [~] `devvortex` — Web-only Joomla 4.2.6 / CVE-2023-23752 路径与实现及网络 E2E 相符；已将初始入口改为 IP:80，隐藏 Joomla vhost 由 Contact 信息和 HTTP Host 枚举发现，待分支 CI 复验。
 - [x] `django-debug-xss` — 已对照 Vulhub CVE-2017-12794 原始复现、phithon（2017-09-08）补丁分析、Django 1.11.5 官方安全公告及当前 Django/PostgreSQL/Pyppeteer 实现复核。入口 `http://<靶机 IP>:8000/` 与 Docker EXPOSE、Django runserver `0.0.0.0:8000` 和健康检查一致；直接 IP，无需 hosts；Web-only，无 SSH/User/Root。真实利用链：正常注册 → 重复 username → PostgreSQL unique constraint / IntegrityError → Django 1.11.4 原生 DEBUG technical 500 traceback reflected XSS → 正常 Editorial 提交队列 → 目标内非 root Chromium 以真实 editor session 访问 → XSS fetch `/staff/flag` → 外部 attacker callback → 精确 Web Flag。实现保留原生 Django ORM、PostgreSQL 异常、真实 technical 500 页面和 Chromium reviewer；本地改编仅使用 PostgreSQL、username max_length 512（承载完整 JS 链，前端仍 maxlength 32），已记录在 Lab 说明。唯一 Flag 与 `0.1.0` Manifest/seed/Challenge 同步。Flag 隔离已修复：镜像只复制 `flags/user.txt`，不烘焙 releases Manifest；`/app/flags` root:root 0700、seed root:root 0600；运行时 `/run/django/editorial.flag` lab:lab 0600，reviewbot 无权直接读取。原始真实玩家链 Run #49410132702 全绿，独立 attacker 从 HTTP/投稿/编辑 Chromium 回调取得精确 Flag。审查分支 Full Acceptance #49788965788（commit `2e2c4110dac1e456f9b26aa5fdc7d3eec31a1b08`）全绿：构建 Django 1.11.4 与 1.11.5 两个全新目标，分别运行独立 attacker。1.11.4 正常业务、PostgreSQL duplicate-key、真实编辑部 Chromium XSS 及精确 Flag callback 全部通过；1.11.5 同样产生 duplicate-key technical 500，但未执行 XSS callback，patched negative control 通过。Manifest/seed/Challenge answer 静态核对通过。镜像约 180.5 MB；运行内存 1.11.4 约 155.9 MiB / 512 MiB、72 PIDs，1.11.5 约 68.98 MiB / 512 MiB、13 PIDs。
 - [~] `dog` — Web/User/Root 独立题面与 IP:80 入口已完成；当前分支 Run #49242010941 连续非 root 玩家链从公开 Git → Backdrop 原生模块安装/Web Flag → SSH User → sudo Bee Root 全部通过。
@@ -313,11 +313,11 @@
 ### cursed-stale-policy
 - [x] `challenges/cursed-stale-policy/cursed-stale-policy.md` — 单一 Web Challenge，直接 IP:8000 入口；3 道知识 Question 的答案与 Hint 对应真实 CSP 指令、nonce 授权和跨响应重用；Flag Quiz 已补 Hint，不披露 `/flag.txt`、`document.cookie`、回调路径或内部 Request History 细节。难度 Easy 与公开资料一致。静态内容契约 #49980564165 通过；运行时未改，复用真实 Chromium E2E #48640053361 和镜像构建 #48640053355。
 ### delivery-identity
-- [x] `challenges/delivery-identity/Email Identity.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/delivery-identity/Email Identity.md` — Web-only 直接提供 IP:80 默认站点入口；删除玩家正文中“平台教学扩展”说明；Flag Quiz 说明邮件身份验证目标并补充信任边界 Hint。静态契约 #49981336869 通过，复用 #49726105566。
 ### delivery-root
-- [x] `challenges/delivery-root/Root Access.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/delivery-root/Root Access.md` — Root 正文不披露 HTTP/SSH URL、端口、hosts 或内部账户；从目标初始状态描述 root 总目标；Quiz 按 Web→User→Root 累计三枚 Flag，补充凭据与主机身份边界 Hint。静态契约 #49981336869 通过，复用 #49726105566。
 ### delivery-user
-- [x] `challenges/delivery-user/SSH Foothold.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/delivery-user/SSH Foothold.md` — User 正文不披露 HTTP/SSH URL、端口、hosts 或内部账户；从目标初始状态描述普通用户目标；Quiz 累计 Web+User 两枚 Flag，并补充身份信息与主机登录边界 Hint。静态契约 #49981336869 通过，复用 #49726105566。
 ### devvortex
 - [ ] `challenges/devvortex/Devvortex.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### dog
