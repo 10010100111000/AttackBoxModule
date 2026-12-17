@@ -4,6 +4,7 @@
 FROM alpine:3.20
 
 ARG BOUNTYHUNTER_RELEASE_VERSION=0.1.0
+ENV BOUNTYHUNTER_RELEASE_VERSION=${BOUNTYHUNTER_RELEASE_VERSION}
 
 RUN apk add --no-cache \
       apache2 apache2-proxy bash ca-certificates curl openssh-server \
@@ -42,7 +43,7 @@ RUN set -eu; \
     chown -R development:development /home/development; \
     chmod 0640 /home/development/user.txt; \
     chmod 0600 /root/root.txt; \
-    python3 -c 'import json,pathlib,re; p=pathlib.Path("/etc/bountyhunter/release.json"); m=json.loads(p.read_text()); f=m["flags"]; u=pathlib.Path("/home/development/user.txt").read_text().strip(); r=pathlib.Path("/root/root.txt").read_text().strip(); assert m["version"] == "${BOUNTYHUNTER_RELEASE_VERSION}"; assert set(f) == {"user","root"} and f["user"] != f["root"]; assert all(re.fullmatch(r"TTP\{[a-z2-7]{16}\}", x) for x in f.values()); assert u == f["user"] and r == f["root"]'; \
+    python3 -c 'import json,os,pathlib,re; p=pathlib.Path("/etc/bountyhunter/release.json"); m=json.loads(p.read_text()); f=m["flags"]; u=pathlib.Path("/home/development/user.txt").read_text().strip(); r=pathlib.Path("/root/root.txt").read_text().strip(); assert m["version"] == os.environ["BOUNTYHUNTER_RELEASE_VERSION"]; assert set(f) == {"user","root"} and f["user"] != f["root"]; assert all(re.fullmatch(r"TTP\{[a-z2-7]{16}\}", x) for x in f.values()); assert u == f["user"] and r == f["root"]'; \
     php83 -r 'if (!function_exists("simplexml_load_string")) exit(1);'; \
     php83 -l /var/www/localhost/htdocs/tracker_diRbPr00f314.php; \
     httpd -t; \
