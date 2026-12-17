@@ -1,4 +1,8 @@
 #!/bin/sh
+# One unprivileged user runs the helpdesk app and the administrator
+# review bot. No root, no privilege juggling: the challenge is a DOM
+# XSS in the administrator's browser, and the Flag is only reachable
+# through the administrator session the bot establishes.
 set -eu
 umask 027
 
@@ -11,21 +15,9 @@ if [ ! -s /opt/dom-xss/private/flag.txt ] || ! grep -Eq '^TTP\{[a-z2-7]{16}\}$' 
 fi
 
 mkdir -p /var/lib/dom-xss /run/dom-xss/queue /run/dom-xss/shared /run/dom-xss/profiles
-chown domapp:domapp /var/lib/dom-xss
-chown domapp:dombot /run/dom-xss/queue /run/dom-xss/shared
-chmod 2770 /run/dom-xss/queue /run/dom-xss/shared
-# Root-owned but bot-group-writable: the entrypoint and healthcheck run
-# as root, which may have no CAP_DAC_OVERRIDE under --cap-drop ALL, so
-# root must reach bot.ready through ordinary owner permissions while
-# domapp stays locked out.
-chown root:dombot /run/dom-xss/profiles
-chmod 2770 /run/dom-xss/profiles
 
 web_pid=''
 bot_pid=''
-# kill -0 needs CAP_KILL or a matching uid; under --cap-drop ALL root
-# has neither for the privilege-dropped children, so probe /proc.
-alive() { [ -n "$1" ] && [ -d "/proc/$1" ]; }
 shutdown() {
   [ -z "$web_pid" ] || kill "$web_pid" 2>/dev/null || true
   [ -z "$bot_pid" ] || kill "$bot_pid" 2>/dev/null || true
@@ -34,20 +26,20 @@ shutdown() {
 }
 trap shutdown TERM INT EXIT
 
-HOME=/home/domapp su-exec domapp python3 /srv/dom-xss/server.py &
+python3 /srv/dom-xss/server.py &
 web_pid=$!
 # Wait until the app has seeded the database and written the bot password.
 attempt=0
 until curl -fsS http://127.0.0.1:8080/healthz >/dev/null 2>&1; do
   attempt=$((attempt + 1))
-  if [ "$attempt" -gt 60 ] || ! alive "$web_pid"; then
+  if [ "$attempt" -gt 60 ] || ! kill -0 "$web_pid" 2>/dev/null; then
     echo "dom-xss: web app failed to become healthy" >&2
     exit 1
   fi
   sleep 1
 done
 rm -f /run/dom-xss/profiles/bot.ready
-HOME=/home/dombot XDG_CONFIG_HOME=/home/dombot/.config XDG_CACHE_HOME=/home/dombot/.cache su-exec dombot python3 /opt/dom-xss/bot/review.py &
+python3 /opt/dom-xss/bot/review.py &
 bot_pid=$!
-while alive "$web_pid" && alive "$bot_pid"; do sleep 1; done
+while kill -0 "$web_pid" 2>/dev/null && kill -0 "$bot_pid" 2>/dev/null; do sleep 1; done
 exit 1

@@ -90,13 +90,12 @@ docker inspect -f '{{.State.Health.Status}}' ttp-dom-xss
 
 组件：Python 3.12 标准库（http.server + SQLite，无应用依赖）、
 Chromium headless shell + pyppeteer 2.0.0（管理员审阅 Bot）、Alpine 3.23。
-监听 8080。应用以 `domapp` 运行，Bot 以 `dombot` 运行，审阅队列与
-管理员口令文件位于组权限受限的 `/run/dom-xss/`。
+监听 8080。应用与 Bot 都以同一个非特权用户 `domapp` 运行，审阅队列与
+管理员口令文件位于 `/run/dom-xss/`。
 
 **管理员自动化（同镜像、随容器启动、无人点击）**：Bot 不是外部服务，
 而是打进同一个 Docker 镜像（`bot/review.py` + Chromium + pyppeteer），
-由入口脚本 `scripts/start.sh` 在 Web 应用健康后自动以 `dombot` 身份
-启动。Bot 启动时先用真实 Chromium 走登录页完成一次管理员登录自检，
+由入口脚本 `scripts/start.sh` 在 Web 应用健康后自动启动。Bot 启动时先用真实 Chromium 走登录页完成一次管理员登录自检，
 通过后才写 `bot.ready`；容器 HEALTHCHECK 同时要求 `/healthz` 正常且
 `bot.ready` 存在（入口脚本启动 Bot 前会删除旧标记），因此容器显示 healthy 即代表
 管理员自动化已就绪。玩家只需通过 HTTP 提交审阅链接，Bot 自动从队列
