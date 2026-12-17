@@ -13,8 +13,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 FLAG_DIR = ROOT / "labs/cronos/flags"
 RELEASES = FLAG_DIR / "releases"
 NAMES = ("dns", "sql", "user", "root")
-FLAG_RE = re.compile(r"^TTP\\{[a-z2-7]{16}\\}$")
-VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$")
+FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
+VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
 CHALLENGES = (
     (ROOT / "challenges/cronos-dns-discovery/区域记录审查.md", ("dns",)),
     (ROOT / "challenges/cronos-admin-access/业务身份审查.md", ("dns", "sql")),
@@ -29,7 +29,7 @@ def fresh() -> str:
 
 
 def flag_spans(content: str, path: pathlib.Path):
-    blocks = list(re.finditer(r"(?ms)^~~~quiz[ \\t]*\\n(.*?)^~~~[ \\t]*$", content))
+    blocks = list(re.finditer(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$", content))
     if not blocks:
         raise SystemExit(f"{path.relative_to(ROOT)} has no Quiz blocks")
     spans = []
@@ -37,7 +37,7 @@ def flag_spans(content: str, path: pathlib.Path):
         body = block.group(1)
         kinds = list(re.finditer(r"(?m)^kind: (question|flag)$", body))
         answers = list(re.finditer(r'(?m)^answer: "([^"]+)"$', body))
-        if len(kinds) != 1 or len(answers) != 1 or not re.search(r"(?m)^hint: \\|$", body):
+        if len(kinds) != 1 or len(answers) != 1 or not re.search(r"(?m)^hint: \|$", body):
             raise SystemExit(f"{path.relative_to(ROOT)} Quiz {index} must have one kind, answer and Hint")
         if kinds[0].group(1) == "flag":
             answer = answers[0]
@@ -89,12 +89,12 @@ def main() -> None:
         while len(set(flags.values())) != len(NAMES):
             flags = {name: fresh() for name in NAMES}
         obj = {"lab": "cronos", "version": args.version, "format": "TTP{16-lowercase-base32}", "flags": flags}
-        manifest_path.write_text(json.dumps(obj, indent=2) + "\\n", encoding="utf-8")
+        manifest_path.write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
         action = "generated"
 
     for name in NAMES:
         seed = FLAG_DIR / (name + ".txt")
-        expected = flags[name] + "\\n"
+        expected = flags[name] + "\n"
         if args.check:
             if not seed.is_file() or seed.read_text(encoding="utf-8") != expected:
                 raise SystemExit(f"Cronos {name} seed is out of sync")
