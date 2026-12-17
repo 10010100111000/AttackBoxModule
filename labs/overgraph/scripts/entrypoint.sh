@@ -62,7 +62,7 @@ chmod 0600 /root/root.txt
 ssh-keygen -A
 
 if ! grep -q 'graph.trytopwn.test' /etc/hosts; then
-  printf '%s\n' '127.0.0.1 graph.trytopwn.test internal.graph.trytopwn.test internal-api.graph.trytopwn.test' >> /etc/hosts
+  printf '%s\n' '127.0.0.1 graph.ttp internal.graph.ttp internal-api.graph.ttp' >> /etc/hosts
 fi
 
 mongo_pid=""
@@ -139,7 +139,7 @@ nginx_pid=$!
 runuser -u overgraph-bot -- env \
   HOME=/home/overgraph-bot \
   CHROMIUM_PATH=/usr/bin/chromium \
-  OVERGRAPH_ADMIN_EMAIL=larry@graph.trytopwn.test \
+  OVERGRAPH_ADMIN_EMAIL=larry@graph.ttp \
   OVERGRAPH_ADMIN_PASSWORD_FILE=/var/lib/overgraph/admin-password \
   OVERGRAPH_ADMIN_FLAG_FILE=/opt/overgraph/bot-seeds/admin_console.txt \
   OVERGRAPH_READY_FILE=/run/overgraph/bot.ready \
