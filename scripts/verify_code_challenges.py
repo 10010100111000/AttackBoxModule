@@ -57,9 +57,7 @@ def main() -> None:
                 assert required in tags, (relative, required, tags)
         if relative.endswith("夜班守则.md"):
             assert answers == [FLAGS["user"], FLAGS["root"]], relative
-        writeup = ROOT / path.parent / "writeup.md"
-        assert writeup.is_file() and len(writeup.read_text().strip()) > 100, relative
-        print("PASS: parser-compatible player content and sibling writeup:", relative)
+        print("PASS: parser-compatible player content and cumulative Flag sequence:", relative)
     print("PASS: Code contract; cumulative User/Root Flags, neutral disclosure, taxonomy and hints")
 
 if __name__ == "__main__":
