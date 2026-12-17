@@ -314,7 +314,7 @@
 ### delivery-user
 - [x] `challenges/delivery-user/SSH Foothold.md` — User 正文不披露 HTTP/SSH URL、端口、hosts 或内部账户；从目标初始状态描述普通用户目标；Quiz 累计 Web+User 两枚 Flag，并补充身份信息与主机登录边界 Hint。静态契约 #49981336869 通过，复用 #49726105566。；合并验收证据：User 题删除 HTTP URL/端口、hosts 说明及开发验收指令；从目标初始状态描述普通用户目标；累计提交 Web+User；Flag Quiz 补 Hint。静态 #49981336869；复用 E2E #47637705815。
 ### devvortex
-- [ ] `challenges/devvortex/Devvortex.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [~] `challenges/devvortex/Devvortex.md` — 已修正错误的 Authentication Bypass Tag、难度和多余 hosts/Host 枚举剧透；修正 E2E 以实际读取配置泄露的数据库用户名，并验证 `public` 参数及 JSON:API 媒体类型。CI 内容契约通过，完整 Web-only E2E 待验收。
 ### dog
 - [~] `challenges/dog/Dog.md` — 保留为三 Flag 综合题，从目标地址独立起步，答案仍与 Manifest 一致。
 ### dog-blog-access
@@ -1053,6 +1053,15 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - E2E 原问题：`tests/e2e.py` 虽然读取 Mattermost Internal channel 的 root phrase，但 SSH 登录仍直接使用代码常量 `SSH_USER_PASSWORD`，没有验证玩家从频道取得该密码。已删除常量，改为从 Internal channel 实际消息中解析 `maildeliverer:<password>` 后再进行 SSH 登录；Root hash 仍从真实 Mattermost config/DB 提取并离线 bcrypt 恢复。
 - E2E：现有流程从公开 ticket、真实 SMTP/osTicket、Mattermost 验证、Internal channel、SSH、bcrypt、su root 完整执行；当前分支新改动尚未 CI 复验。
 - 判定：题面/单 Flag 映射 FIXED；E2E 逻辑已纠正，待 CI 复验。
+
+## Devvortex 二次复核补充（2026-12-17）
+
+- 公开路径对照：HTB Devvortex 原题为 Easy，Joomla 4.2.6 / CVE-2023-23752 未认证配置泄露，取得 Lewis 凭据后登录 Joomla 管理后台，通过 Cassiopeia 模板编辑器写入 PHP 并以 www-data 执行。后续原题还包含数据库用户 Hash、SSH Logan 和 Apport 提权；当前 Lab 明确定位为 Web-only，止于 www-data Web Flag，属于保留原题 Web 阶段的教学化截取，不冒充完整原机复刻。参考：0xdf https://0xdf.gitlab.io/2024/03/02/htb-devvortex.html；IppSec https://www.youtube.com/watch?v=jdWOXokQQK0；CVE-2023-23752 厂商公告 https://developer.joomla.org/security-centre/894-20230201-core-improper-access-check-in-webservice-endpoints.html。
+- 题面修正：原 Tag `Authentication Bypass` 不准确，实际漏洞是 Joomla Web Services 访问检查缺陷导致未认证信息泄露，后续为凭据复用；改为 `Information Disclosure` + `Credential Reuse`。原题难度为 Easy，Challenge 难度同步为 easy。删除“初始访问不需要 hosts 映射”和“再通过 HTTP Host 枚举发现 Joomla 虚拟主机”的正文说明，只保留平台目标 IP:80 入口；发现过程由玩家通过站点线索和 Quiz 自行完成。
+- E2E 修正：原 `exploit.py` 从泄露响应中只提取密码，却把用户名硬编码为 `lewis`，不能证明 Quiz 中的数据库用户名可从玩家路径发现。现改为同时解析 API 响应中的 `user` 字段，并使用实际泄露的用户名登录；增加无 `public` 参数时不应泄露密码的断言，并验证响应媒体类型为 `application/vnd.api+json`。
+- CI 修正：原 workflow 强制要求 `challenges/devvortex/writeup.md` 并检查其内容，与仓库“Writeup 非默认交付项”及本轮“不写 Writeup”的要求冲突；已删除所有 Writeup 文件门槛。原 workflow 同时禁止题面出现任何 URL，与 Web Challenge 必须提供 IP:80 入口的要求冲突；现改为验证正确的 IP:80 入口且隐藏主机名/hosts 设置未泄露。增加审查分支 push 触发。
+- 前端与业务：公开 Esigned 站点五个页面、页面间导航、Contact/Newsletter 表单、静态资源和输入校验由 `landing-smoke.sh` 实际验证；Joomla 4.2.6、管理员登录、模板编辑器及 PHP 执行由独立 HTTP attacker 验证。没有因 Writeup 的后续 SSH/Root 链而擅自增加当前 Web-only Lab 不支持的服务。
+- 当前验收：内容契约步骤已通过；最新完整 E2E Run #50086161640 正在构建 Joomla 4.2.6 镜像，完成前不标记 PASS。
 
 ## Devvortex 审查记录（2026-12-14）
 
