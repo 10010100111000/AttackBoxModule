@@ -47,7 +47,15 @@ def main() -> None:
 
     for stage, (challenge_path, keys) in CHALLENGE_FLAGS.items():
         challenge = challenge_path.read_text(encoding="utf-8")
-        answers = re.findall('answer: "([^"]+)"', challenge)
+        answers = []
+        for block in challenge.split("~~~quiz")[1:]:
+            block = block.split("~~~", 1)[0]
+            if "kind: flag" not in block:
+                continue
+            match = re.search('answer: "([^"]+)"', block)
+            if match is None:
+                raise SystemExit(f"{stage} Challenge has a Flag Quiz without an answer: {challenge_path}")
+            answers.append(match.group(1))
         expected = [flags[key] for key in keys]
         if answers != expected:
             raise SystemExit(f"{stage} Challenge Flag mapping differs from the manifest: {challenge_path}")
