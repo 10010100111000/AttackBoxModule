@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, unquote_plus, urlparse
 import pexpect
 import requests
 
-HOST = os.environ.get("TARGET_HOST", "cat.trytopwn.test")
+HOST = socket.gethostbyname(os.environ.get("TARGET_HOST", "cat-target"))
 BASE = "http://" + HOST
 EXPECTED = {
     "web": os.environ["EXPECTED_WEB_FLAG"],
