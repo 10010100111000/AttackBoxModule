@@ -13,9 +13,9 @@ ROOT = Path(__file__).resolve().parents[1]
 FLAG_FILE = ROOT / "labs/django-debug-xss/flags/user.txt"
 MANIFEST_DIR = ROOT / "labs/django-debug-xss/flags/releases"
 CHALLENGE = ROOT / "challenges/harbor-registry/港湾资料审查.md"
-VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
-FLAG_RE = re.compile(r"^TTP\\{[a-z2-7]{16}\\}$")
-QUIZ_RE = re.compile(r"(?ms)^~~~quiz[ \\t]*\\n(.*?)^~~~[ \\t]*$")
+VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
+FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
+QUIZ_RE = re.compile(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$")
 
 
 def new_flag() -> str:
@@ -45,12 +45,14 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--version", required=True)
     parser.add_argument("--check", action="store_true", help="verify Manifest, seed and Challenge without modifying files")
-    version = parser.parse_args().version
-    check = parser.parse_args().check
+    args = parser.parse_args()
+    version = args.version
+    check = args.check
     if not VERSION_RE.fullmatch(version):
         raise SystemExit("version must be numeric semver, e.g. 1.0.0")
 
-    MANIFEST_DIR.mkdir(parents=True, exist_ok=True)
+    if not check:
+        MANIFEST_DIR.mkdir(parents=True, exist_ok=True)
     manifest_path = MANIFEST_DIR / f"{version}.json"
     if manifest_path.exists():
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -67,7 +69,7 @@ def main() -> None:
             "format": "TTP{16-lowercase-base32}",
             "flag": flag,
         }
-        manifest_path.write_text(json.dumps(manifest, indent=2) + "\\n", encoding="utf-8")
+        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         action = "generated"
 
     if not CHALLENGE.is_file():
@@ -76,7 +78,7 @@ def main() -> None:
     actual_answer = challenge_flag_answer(text)
 
     if check:
-        if not FLAG_FILE.is_file() or FLAG_FILE.read_text(encoding="utf-8") != flag + "\\n":
+        if not FLAG_FILE.is_file() or FLAG_FILE.read_text(encoding="utf-8") != flag + "\n":
             raise SystemExit("Django Debug XSS image Flag seed is out of sync")
         if actual_answer != flag:
             raise SystemExit("Django Debug XSS Challenge answer is out of sync")
@@ -84,7 +86,7 @@ def main() -> None:
         return
 
     FLAG_FILE.parent.mkdir(parents=True, exist_ok=True)
-    FLAG_FILE.write_text(flag + "\\n", encoding="utf-8")
+    FLAG_FILE.write_text(flag + "\n", encoding="utf-8")
     if actual_answer != flag:
         blocks = list(QUIZ_RE.finditer(text))
         updated = text
