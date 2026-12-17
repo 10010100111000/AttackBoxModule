@@ -1,0 +1,120 @@
+name: Delivery Challenge content contract
+
+on:
+  push:
+    branches:
+      - audit/main-labs-challenge-quality-20261214
+    paths:
+      - "challenges/delivery-identity/**"
+      - "challenges/delivery-user/**"
+      - "challenges/delivery-root/**"
+      - "scripts/generate_delivery_release.py"
+      - "labs/delivery/flags/**"
+      - "docs/CHALLENGE_TAXONOMY.md"
+      - ".github/workflows/delivery-e2e.yml"
+      - ".github/workflows/delivery-content.yml"
+  pull_request:
+    paths:
+      - "challenges/delivery-identity/**"
+      - "challenges/delivery-user/**"
+      - "challenges/delivery-root/**"
+      - "scripts/generate_delivery_release.py"
+      - "labs/delivery/flags/**"
+      - "docs/CHALLENGE_TAXONOMY.md"
+      - ".github/workflows/delivery-e2e.yml"
+      - ".github/workflows/delivery-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  content-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify release manifest, cumulative Quiz and player-facing rules
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_delivery_release.py
+          ruby -e 'require "yaml"; YAML.parse_file(".github/workflows/delivery-e2e.yml")'
+          python3 scripts/generate_delivery_release.py --version 0.1.0 --check
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          pages = {
+              "web": (
+                  Path("challenges/delivery-identity/Email Identity.md"),
+                  "Web Security",
+                  ["Business Logic"],
+                  ["web"],
+                  True,
+              ),
+              "user": (
+                  Path("challenges/delivery-user/SSH Foothold.md"),
+                  "Linux Fundamentals",
+                  ["SSH"],
+                  ["web", "user"],
+                  False,
+              ),
+              "root": (
+                  Path("challenges/delivery-root/Root Access.md"),
+                  "Linux Privilege Escalation",
+                  ["Business Logic", "Password Cracking", "Credential Reuse", "SSH"],
+                  ["web", "user", "root"],
+                  False,
+              ),
+          }
+          hidden = (
+              "maildeliverer",
+              "helpdesk.delivery.trytopwn.test",
+              "delivery.trytopwn.test",
+              "Mattermost",
+              "Postfix",
+              "user.txt",
+              "root.txt",
+              "从全新靶机实例开始",
+              "不依赖其他 Challenge",
+          )
+
+          for stage, (path, category, expected_tags, expected_flags, is_web) in pages.items():
+              content = path.read_text(encoding="utf-8")
+              parts = content.split("---", 2)
+              assert len(parts) == 3, path
+              meta, body = parts[1], parts[2]
+              assert re.search(r"(?m)^lab: delivery$", meta), path
+              assert re.search(r"(?m)^category: " + re.escape(category) + r"$", meta), path
+              assert re.search(r"(?m)^level: medium$", meta), path
+              tags = re.findall(r"(?m)^  - (.+)$", meta)
+              assert tags == expected_tags, (path, tags, expected_tags)
+
+              if is_web:
+                  assert "**访问入口：** `http://<靶机 IP>:80/`" in body, path
+              else:
+                  for forbidden in ("http://", "https://", "访问入口", "靶机 IP", ":80", ":22", "TCP/22"):
+                      assert forbidden not in body, (path, forbidden)
+
+              for value in hidden:
+                  assert value not in content, (path, "player-facing disclosure", value)
+
+              blocks = []
+              for part in body.split("~~~quiz")[1:]:
+                  block, separator, _ = part.partition("~~~")
+                  assert separator, (path, "unclosed Quiz")
+                  blocks.append(block)
+              actual_flags = []
+              for block in blocks:
+                  fields = {}
+                  for line in block.splitlines():
+                      if ":" in line:
+                          key, value = line.split(":", 1)
+                          fields[key.strip()] = value.strip()
+                  assert fields.get("kind") == "flag", (path, fields)
+                  assert fields.get("hint") == "|", (path, "Hint missing")
+                  assert fields.get("match") == "trim", (path, "match mode")
+                  actual_flags.append(fields.get("answer", "").strip('"'))
+              assert actual_flags == expected_flags, (path, actual_flags, expected_flags)
+              print(f"PASS: {stage} category, Tags, entry disclosure, Quiz Hints and cumulative Flag order")
+
+          print("PASS: Delivery Web=Web; User=Web+User; Root=Web+User+Root")
+          PY
