@@ -11,7 +11,7 @@ lab: overgraph
 
 OverGraph 为员工提供统一的图数据管理门户。请检查员工门户的账户注册流程，并访问新账户收到的私有业务消息。
 
-**初始访问入口：** `http://internal.graph.ttp/register`。请将 `internal.graph.ttp` 映射到靶机 IP。门户的注册页面和 API 使用同一主机，无需额外发现 API 虚拟主机。
+**初始访问入口：** `http://<靶机IP>:80/register`。直接通过靶机 IP 访问即可，无需配置 hosts 或发现虚拟主机。
 
 ~~~quiz
 title: 新员工私有入职消息
