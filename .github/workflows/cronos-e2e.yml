@@ -3,24 +3,20 @@ on:
   push:
     branches: [audit/main-labs-challenge-quality-20261214]
     paths:
-      - 'labs/cronos/**'
-      - 'challenges/cronos/**'
-      - 'challenges/cronos-dns-discovery/**'
-      - 'challenges/cronos-admin-access/**'
-      - 'challenges/cronos-net-tool/**'
-      - 'challenges/cronos-cron-audit/**'
-      - 'scripts/generate_cronos_release.py'
-      - '.github/workflows/cronos-e2e.yml'
+      - 'labs/cronos/Dockerfile'
+      - 'labs/cronos/app/**'
+      - 'labs/cronos/config/**'
+      - 'labs/cronos/scripts/**'
+      - 'labs/cronos/tests/**'
+      - 'labs/cronos/flags/**'
   pull_request:
     paths:
-      - 'labs/cronos/**'
-      - 'challenges/cronos/**'
-      - 'challenges/cronos-dns-discovery/**'
-      - 'challenges/cronos-admin-access/**'
-      - 'challenges/cronos-net-tool/**'
-      - 'challenges/cronos-cron-audit/**'
-      - 'scripts/generate_cronos_release.py'
-      - '.github/workflows/cronos-e2e.yml'
+      - 'labs/cronos/Dockerfile'
+      - 'labs/cronos/app/**'
+      - 'labs/cronos/config/**'
+      - 'labs/cronos/scripts/**'
+      - 'labs/cronos/tests/**'
+      - 'labs/cronos/flags/**'
   workflow_dispatch:
 permissions:
   contents: read
