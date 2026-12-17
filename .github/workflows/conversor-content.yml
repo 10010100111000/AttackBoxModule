@@ -8,6 +8,9 @@ on:
       - "scripts/generate_conversor_release.py"
       - "labs/conversor/flags/**"
       - "docs/CHALLENGE_TAXONOMY.md"
+      - ".github/workflows/conversor-e2e.yml"
+      - ".github/workflows/conversor-root-e2e.yml"
+      - ".github/workflows/conversor-release.yml"
       - ".github/workflows/conversor-content.yml"
   push:
     branches: [main, lab/htb-conversor, audit/main-labs-challenge-quality-20261214]
@@ -18,6 +21,9 @@ on:
       - "scripts/generate_conversor_release.py"
       - "labs/conversor/flags/**"
       - "docs/CHALLENGE_TAXONOMY.md"
+      - ".github/workflows/conversor-e2e.yml"
+      - ".github/workflows/conversor-root-e2e.yml"
+      - ".github/workflows/conversor-release.yml"
       - ".github/workflows/conversor-content.yml"
 permissions:
   contents: read
@@ -30,6 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m py_compile scripts/generate_conversor_release.py
+          ruby -e 'require "yaml"; ARGV.each { |file| YAML.parse_file(file) }' .github/workflows/conversor-e2e.yml .github/workflows/conversor-root-e2e.yml .github/workflows/conversor-release.yml
           python3 scripts/generate_conversor_release.py --version 0.2.0 --check
           python3 - <<'PY'
           from pathlib import Path
