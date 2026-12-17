@@ -1,0 +1,84 @@
+name: Editorial Challenge content contract
+
+on:
+  push:
+    branches:
+      - audit/main-labs-challenge-quality-20261214
+    paths:
+      - "challenges/editorial/**"
+      - "scripts/generate_editorial_release.py"
+      - "labs/editorial/flags/**"
+      - "docs/CHALLENGE_TAXONOMY.md"
+      - ".github/workflows/editorial-e2e.yml"
+      - ".github/workflows/editorial-content.yml"
+  pull_request:
+    paths:
+      - "challenges/editorial/**"
+      - "scripts/generate_editorial_release.py"
+      - "labs/editorial/flags/**"
+      - "docs/CHALLENGE_TAXONOMY.md"
+      - ".github/workflows/editorial-e2e.yml"
+      - ".github/workflows/editorial-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  content-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify immutable release, cumulative Flags and player-facing content
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_editorial_release.py labs/editorial/app/api_app.py labs/editorial/tests/smoke.py
+          ruby -e 'require "yaml"; YAML.parse_file(".github/workflows/editorial-e2e.yml")'
+          python3 scripts/generate_editorial_release.py --version 0.2.0 --check
+          python3 - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          manifest = json.loads(Path("labs/editorial/flags/releases/0.2.0.json").read_text(encoding="utf-8"))
+          flags = manifest["flags"]
+          assert list(flags) == ["web", "user", "root"]
+
+          path = Path("challenges/editorial/出版流程安全评估.md")
+          content = path.read_text(encoding="utf-8")
+          parts = content.split("---", 2)
+          assert len(parts) == 3
+          meta, body = parts[1], parts[2]
+          assert re.search(r"(?m)^category: Linux Privilege Escalation$", meta)
+          assert re.search(r"(?m)^level: easy$", meta)
+          assert re.search(r"(?m)^lab: editorial$", meta)
+          tags = re.findall(r"(?m)^  - (.+)$", meta)
+          assert tags == ["SSRF", "Credential Reuse", "SSH", "Command Injection", "Sudo"]
+
+          for forbidden in (
+              "http://", "https://", "127.0.0.1", ":80", ":5000",
+              "/api/latest", "dev080217", "GitPython", "CVE-2022-24439",
+              "clone_prod_change.py", "ext::", "root.txt", "user.txt",
+              "从全新靶机实例开始", "不依赖其他 Challenge",
+          ):
+              assert forbidden not in content, ("player-facing disclosure", forbidden)
+
+          blocks = []
+          for part in body.split("~~~quiz")[1:]:
+              block, separator, _ = part.partition("~~~")
+              assert separator
+              blocks.append(block)
+          assert len(blocks) == 3
+          actual = []
+          for block in blocks:
+              fields = {}
+              for line in block.splitlines():
+                  if ":" in line:
+                      key, value = line.split(":", 1)
+                      fields[key.strip()] = value.strip()
+              assert fields.get("kind") == "flag"
+              assert fields.get("hint") == "|"
+              assert fields.get("match") == "trim"
+              actual.append(fields.get("answer", "").strip('"'))
+          assert actual == [flags[name] for name in ("web", "user", "root")], actual
+          print("PASS: integrated Editorial Challenge has cumulative Web/User/Root Flags, correct Tags, Hints and no route disclosure")
+          PY
