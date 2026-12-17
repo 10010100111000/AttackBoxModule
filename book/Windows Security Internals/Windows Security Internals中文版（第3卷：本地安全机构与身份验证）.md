@@ -3945,11 +3945,11 @@ Negotiate 安全包能够根据身份验证场景选择合适的协议。例如�
 
 为了便于说明，本例仍然使用 NTLM。但在现代 Windows 网络中，更常见的是 Kerberos。Kerberos 交互式身份验证的过程更加复杂，因此第 14 章会专门介绍其细节。
 
-Windows 还支持在线身份验证协议，例如用于 Microsoft 账户和 Azure Active Directory 账户的协议。这类账户使用 *CloudAP* 安全包进行身份验证。如果 Negotiate 判断 CloudAP 是最合适的安全包，就会自动选择它。该选择过程的详细机制超出了本书的讨论范围；第 15 章会介绍 Negotiate 的部分工作方式。
+Windows 还支持云身份验证，例如 Microsoft 账户和 Microsoft Entra ID（原 Azure Active Directory）账户。这类账户可使用 *CloudAP* 安全包处理相应的云身份验证。如果 Negotiate 判断 CloudAP 是最合适的安全包，就会自动选择它。该选择过程的详细机制超出了本书的讨论范围；第 15 章会介绍 Negotiate 的部分工作方式。
 
 本例使用 MSV1_0 处理域交互式登录。成员计算机不能将本机 SAM 作为域账户的权威身份来源，因此需要定位相应域控制器，并通过 Netlogon 安全通道提交适用的交互式登录验证信息。MS-NRPC 定义了不同登录信息结构及相应保护规则。这里讨论的是域交互式登录，不应与第 13 章中向成员服务器传递 NTLM 网络质询—响应数据的场景混为一谈。
 
-虽然 Windows 已不再将 Netlogon 协议作为主域身份验证的首选机制，但该协议并未从系统中移除。遗留协议在技术过时或安全要求变化后仍继续存在，可能带来严重的安全问题。例如，CVE-2020-1472（又称 *Zerologon*）就是 Netlogon 协议中的严重漏洞。由于协议使用的加密机制存在缺陷，未经身份验证的用户也可能借此危害整个域环境。
+虽然 Kerberos 是现代域环境中常见的网络身份验证协议，但 Netlogon 并未从系统中移除；它仍承担成员计算机与域控制器之间的安全通道及 MSV1_0 传递身份验证等职责。协议长期兼容并不代表其实现没有安全风险。例如，CVE-2020-1472（又称 *Zerologon*）就是 Netlogon 安全通道认证机制中的严重漏洞。关于 MSV1_0 如何通过 Netlogon 将域身份验证请求传递给域控制器，可参阅 [MSV1_0 Authentication Package](https://learn.microsoft.com/en-us/windows/win32/secauthn/msv1-0-authentication-package) 和 [Credentials Processes in Windows Authentication](https://learn.microsoft.com/en-us/windows-server/security/windows-authentication/credentials-processes-in-windows-authentication)。
 
 域控制器会在域用户数据库中验证用户凭据❷。域账户的权威目录数据存储在 Active Directory Domain Services（AD DS）中；在 MSV1_0 的传递身份验证路径中，成员计算机通过 Netlogon 与域控制器上的认证组件交互，域控制器端的 SAM 接口访问由 AD DS 承载的域账户数据，而不是成员计算机自己的本地 SAM。用户账户还必须处于启用状态，并满足适用的账户限制，身份验证才能成功。如果凭据匹配，域控制器会返回相应的验证信息，供成员计算机上的 LSA 继续完成登录会话和令牌创建。
 
@@ -3961,7 +3961,7 @@ Windows 还支持在线身份验证协议，例如用于 Microsoft 账户和 Azu
 
 为支持离线登录，Windows 可以根据本机安全策略保存此前成功域登录的验证信息。域控制器不可达且满足缓存登录条件时，系统可以在本机检查用户提交的认证信息，并依据缓存记录及适用策略允许交互式登录。缓存是否启用、保存哪些用户的信息以及具体凭据类型取决于配置和实现；并非每次任意形式的域网络身份验证都会更新这一缓存。
 
-缓存域登录并不是一次在线 KDC 认证，也不会仅凭缓存验证成功而签发新的 TGT。如果网络尚未恢复且没有适用的网络凭据，用户可能无法访问要求在线域认证的资源。网络恢复后，系统可根据当前登录方式和凭据可用性进行相应网络身份验证。
+缓存域登录并不是一次在线 KDC 认证，也不会仅凭缓存验证成功而签发新的 TGT。如果网络尚未恢复且没有适用的网络凭据，用户可能无法访问要求在线域认证的资源。网络恢复后，系统可根据当前登录方式和凭据可用性进行相应网络身份验证。缓存登录的数量由本机安全策略控制；默认情况下，Windows 通常保留最近若干次成功交互式域登录的缓存信息。参见 Microsoft 的 [Cached domain logon information](https://learn.microsoft.com/en-us/troubleshoot/windows-server/user-profiles-and-logon/cached-domain-logon-information)。
 
 上一章提到，这些缓存凭据保存在 SECURITY 注册表配置单元中。本书不再深入讨论其内部存储方式，因为该实现可能会随着 Windows 版本变化。
 
