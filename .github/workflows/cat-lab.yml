@@ -23,6 +23,7 @@ on:
     paths:
       - "labs/cat/**"
       - "challenges/cat-contest/**"
+      - "challenges/cat-user/**"
       - "challenges/cat-complete/**"
       - "scripts/generate_cat_release.py"
       - ".github/workflows/cat-lab.yml"
