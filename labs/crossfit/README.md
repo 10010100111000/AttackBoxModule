@@ -1,6 +1,6 @@
 # CrossFit — IronPulse Performance Club
 
-**Status: implementation, independent player E2E and documentation checks complete; ready for PR review.** This is a TryToPwn reconstruction built around publicly documented behavior. It is not an official VM or image.
+**Status:** independent implementation and player E2E are complete on the audit branch; this review does not create a PR or merge into main. This is a TryToPwn reconstruction built around publicly documented behavior. It is not an official VM or image.
 
 ## Player-facing entry
 
