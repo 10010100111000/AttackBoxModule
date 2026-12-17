@@ -1,6 +1,7 @@
 ---
 category: Web Security
 tags:
+  - SSRF
   - Argument Injection
 summary: 网络监控平台提供 TCP 连通性检查，运营团队希望确认这项功能是否始终按预期工作。
 level: easy
