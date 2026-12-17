@@ -106,8 +106,8 @@ jobs:
               for index, block in enumerate(blocks, 1):
                   assert re.search(r"(?m)^kind:\s*flag\s*$", block), (filename, index)
                   assert re.search(r"(?m)^hint:\s*\|", block), (filename, index)
-              if filename != "challenges/previous-integrated/Previous.md":
-                  assert "不依赖" in body, filename
+              assert "不依赖" not in body, filename
+              assert "从全新靶机开始" not in body, filename
           print("PASS: release Manifest, four seeds, five Challenge mappings, taxonomy, entries and Hints")
           PY
           python3 -m py_compile scripts/generate_previous_release.py labs/previous/tests/e2e.py
