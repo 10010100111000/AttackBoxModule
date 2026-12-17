@@ -42,7 +42,7 @@ async function main() {
     if (!admin) {
       const inserted = await users.insertOne({
         username: 'larry',
-        email: 'larry@graph.trytopwn.test',
+        email: 'larry@graph.ttp',
         passwordHash,
         admin: true,
         adminToken,
@@ -54,7 +54,7 @@ async function main() {
     } else {
       await users.updateOne({ _id: admin._id }, {
         $set: {
-          email: 'larry@graph.trytopwn.test',
+          email: 'larry@graph.ttp',
           passwordHash,
           admin: true,
           adminToken
