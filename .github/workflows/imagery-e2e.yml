@@ -63,7 +63,7 @@ jobs:
           web = (root / "challenges/imagery-web/Image Gallery.md").read_text()
           linux = (root / "challenges/imagery-linux/Charcol Backup Suite.md").read_text()
           assert re.findall(r'(?m)^answer: "([^"]+)"$', web) == [flags["web"]]
-          assert re.findall(r'(?m)^answer: "([^"]+)"$', linux) == [flags["user"], flags["root"]]
+          assert re.findall(r'(?m)^answer: "([^"]+)"$', linux) == [flags["web"], flags["user"], flags["root"]]
           print("PASS: Manifest, baked seed and all Challenge answers match")
           PY
 
