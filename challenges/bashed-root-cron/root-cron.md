@@ -33,12 +33,12 @@ hint: |
 ~~~
 
 ~~~quiz
-title: Scheduled Maintenance
+title: 获取 Root Flag
 kind: flag
 prompt: |
   取得目标容器内 root 权限后，提交 /root/root.txt 中保存的完整 Root Flag。
 answer: "TTP{paki4ivaoqs5rej6}"
 match: trim
 hint: |
-  通过 phpbash 取得 www-data 执行能力后，检查 sudo 授权并以 scriptmanager 身份检查 /scripts。留意脚本的写入权限、root 所有的输出文件及其更新时间，判断系统是否会执行低权限账户能够修改的脚本。
+  检查当前账户能够使用的高权限操作，并观察计划任务执行的文件是否受到低权限账户影响；留意相关文件的所有者、权限和更新时间。
 ~~~
