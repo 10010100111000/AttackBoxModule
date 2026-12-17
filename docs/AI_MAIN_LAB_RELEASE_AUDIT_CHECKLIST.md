@@ -23,7 +23,17 @@
 - [!] 阻断上线（必须记录原因和复验要求）
 - [N/A] 不适用（说明原因）
 
-## 当前进度与追赶位置（2026-12-16 重新核账）
+## 当前进度与追赶位置
+
+### 2026-12-17 当前基准（承接用户确认的 287 条口径）
+
+- 基准：已完成 160、部分完成 75、未审查 50、阻断 2；合计 287。
+- 本轮关闭 Cat 的 1 条 Lab 部分完成项，以及 3 条 Challenge 未审查项（Web-only、User、完整 Root）。
+- 更新后：**已完成 164 / 287（57.1%）**；部分完成 74；未审查 47；阻断 2。
+- Cat 的 Web/User/Root 独立 E2E 证据为 Run #49941075076；没有把旧的单链通过记录重复计数。
+- 后续继续沿用 287 分母，不用下面 2026-12-16 的旧 284 项快照覆盖本基准。
+
+### 历史快照（2026-12-16 重新核账）
 
 ### 历史进度快照
 
@@ -239,9 +249,11 @@
 ### caption-thrift-command-injection
 - [~] `challenges/caption-thrift-command-injection/Log Processing Service.md` — 完整 Root Challenge，Linux Privilege Escalation / Hard；从平台目标初始状态重新完成完整攻击链，不披露 HTTP URL、`caption.ttp` 或 hosts。删除原来依赖 Margo 已有会话的内部说明及“系统管理员”称谓，最终目标明确为 root 权限。Quiz 累计 Web+Proxy+User+Root 四枚 Flag，并通过 Thrift `ReadLogFile` 和 `user-agent` 字段 Question 引导 Root 阶段。等待 #49935072551 完整玩家 E2E。
 ### cat-complete
-- [ ] `challenges/cat-complete/Cat.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/cat-complete/Cat.md` — 完整综合 Challenge，从全新 IP:80 起步；累计 Web/User/Root 三枚 Flag。正文、四道知识 Quiz、Hint、分类/Tag 与公开 Cat 利用路径一致；Run #49941075076 的独立 Root 目标完整重走全链并精确验证三枚 Flag。
+### cat-user
+- [x] `challenges/cat-user/Cat User.md` — User Challenge，从全新目标独立起步；累计提交 Web+User Flag。Quiz/Hint 覆盖投稿审核、密码摘要算法、Rosa 的 `adm` 组与 Axel 凭据线索；Run #49941075076 在独立干净目标取得精确 User Flag 后立即停止。
 ### cat-contest
-- [ ] `challenges/cat-contest/Cat Contest.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/cat-contest/Cat Contest.md` — Web-only Challenge，直接 IP:80 入口；只提交 Web Flag。正文、Quiz/Hint 与投稿审核、存储型 XSS、SQLite 文件写入的真实 Web 路径一致；Run #49941075076 在独立干净目标于 Web Flag 后、数据库 Hash 查询前停止。
 ### chemistry-linux
 - [x] `challenges/chemistry-linux/Monitoring Dashboard.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### chemistry-web
