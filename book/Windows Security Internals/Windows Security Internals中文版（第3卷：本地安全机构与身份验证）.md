@@ -3459,7 +3459,7 @@ SeEnableDelegationPrivilege = *S-1-5-32-544
   ❺ $groups | ForEach-Object {Get-DsObjectSid $_}
 }
 
-PS> function Get-AuthContext($username) {
+PS> function Get-AuthContext($username, $rm) {
   ❻ $user = Get-ADUser -Identity $username -Properties memberOf, primaryGroupID
 -ErrorAction Continue
     if ($null -eq $user) {
@@ -3468,17 +3468,16 @@ primaryGroupID
     }
     $sids = Get-UserGroupMembership $user
 
-  ❼ $rm = New-AuthZResourceManager
-  ❽ $ctx = New-AuthZContext -ResourceManager $rm -Sid $user.SID.Value
+  ❼ $ctx = New-AuthZContext -ResourceManager $rm -Sid $user.SID.Value
 -Flags SkipTokenGroups
-  ❾ Add-AuthZSid $ctx -KnownSid World
+  ❽ Add-AuthZSid $ctx -KnownSid World
     Add-AuthZSid $ctx -KnownSid AuthenticatedUsers
     Add-AuthZSid $ctx -Sid $sids
-    $rm.Dispose()
     $ctx
 }
 
-❿ PS> $ctx = Get-AuthContext "alice"
+❾ PS> $rm = New-AuthZResourceManager
+❿ PS> $ctx = Get-AuthContext "alice" $rm
 PS> $ctx.Groups
 Name                                       Attributes
 ----                                       ----------
@@ -3499,11 +3498,11 @@ BUILTIN\Pre-Windows 2000 Compatible Access Enabled
 
 **这一段代码仍然是教学用的近似组关系收集器，不是完整的 Windows Token 生成器。** `memberOf` 是反向链接，其结果会受到查询域控制器和目录分区的影响；它不包含主组，也不能单独完整表达跨域域本地组、通用组及信任边界下的所有成员关系。需要取得目录计算的传递组 SID 时，可研究 `tokenGroups` 或 `tokenGroupsGlobalAndUniversal`；后者也是 AuthZ 从 SID 初始化上下文时会使用的组信息来源之一。实际登录令牌还可能包含登录类型相关 SID、资源域本地组、SID History、受限或拒绝仅组、特权和声明等信息。不要把本示例输出直接当作某个用户真实登录令牌的完整组列表。
 
-接下来，我们构建授权上下文本身。首先查询用户对象 ❻；如果失败，则检查计算机对象并获取该账户所属的 SID 列表。然后，我们创建一个 AuthZ 资源管理器 ❼，正如其名称所示，它用于管理资源。例如，我们可以使用它在上下文之间缓存访问检查结果。
+接下来，我们构建授权上下文本身。首先查询用户对象 ❻；如果未找到，则尝试查询计算机对象，并取得该账户的 SID 与组关系。随后，创建 AuthZ 资源管理器 ❼。资源管理器负责管理 AuthZ 访问检查所需的资源，并可用于在上下文之间缓存访问检查结果。
 
-我们使用 `New-AuthZContext` 命令创建授权上下文 ❽。创建上下文时，我们需要指定 `SkipTokenGroups` 标志，以便仅将用户的 SID 添加到上下文中。否则，上下文将包含本地组列表，这违背了在域控制器上收集组的目的。
+使用 `New-AuthZContext` 命令创建授权上下文时，指定 `SkipTokenGroups`，避免自动从本机环境取得组列表；本例随后手动加入前面收集的组 SID。这里将 AuthZ 资源管理器作为参数传入函数，而不是在函数内部创建后立即释放。**资源管理器必须保持有效，直到使用它创建的授权上下文完成访问检查；释放顺序应是先释放上下文，再释放资源管理器。**
 
-然后，我们使用 `Add-AuthZSid` 命令将组 SID 添加到上下文中 ❾，确保包含默认的 *World* 和 *Authenticated Users* 组。最后，我们测试这些函数对用户 *alice* 的行为 ❿，打印出该用户在域控制器上所属的域组列表。
+然后，我们使用 `Add-AuthZSid` 命令将组 SID 添加到上下文中 ❽，并确保包含 *World* 和 *Authenticated Users* 这两个适用的众所周知 SID。最后创建资源管理器并构造用户 *alice* 的上下文 ❾❿，查看示例收集到的组 SID。
 
 远程访问检查协议
 
@@ -3692,7 +3691,7 @@ Where-Object Level -eq 1 | Select-Object -ExpandProperty Name
 
 ```
 PS> $dn = "CN=GRAPHITE,CN=Computers,DC=mineral,DC=local"
-PS> $ctx = Get-AuthContext 'alice' ❶
+PS> $ctx = Get-AuthContext 'alice' $rm ❶
 PS> Get-AccessCheckResult $ctx $dn ❷
 Name              : CN=GRAPHITE,CN=Computers,DC=mineral,DC=local
 Access            : List, ReadProp, ListObject, ControlAccess, ReadControl
@@ -3703,7 +3702,7 @@ DeleteChild       :
 Control           : {Allowed-To-Authenticate, Receive-As, Send-As,...}
 WriteValidated    : Validated-SPN
 
-PS> $ctx = Get-AuthContext $dn
+PS> $ctx = Get-AuthContext $dn $rm
 PS> Get-AccessCheckResult $ctx $dn ❸
 Name              : CN=GRAPHITE,CN=Computers,DC=mineral,DC=local
 Access            : CreateChild, DeleteChild, List, ReadProp, ListObject,...
@@ -3726,7 +3725,16 @@ WriteValidated    : {DS-Validated-Write-Computer, Validated-SPN}
 
 接下来，我们使用计算机账户重复检查❸。如果你将输出与*alice*的输出进行比较，会发现几个差异。首先，用户可以写入的属性和属性集发生了变化。更重要的是，计算机账户可以创建和删除任何子对象。计算机账户还拥有更少的控制访问权限，但更多的写验证访问权限。
 
-你可以使用Get-ADObject命令枚举本地Active Directory服务器中的所有对象，然后将每个可分辨名称传递给Get-AccessCheckResult函数，以枚举整个目录中的可写访问权限。
+你可以使用 `Get-ADObject` 枚举当前命名上下文中可见的对象，再将每个可分辨名称传递给 `Get-AccessCheckResult`，以汇总当前授权上下文下由对象安全描述符授予的部分写入能力。扫描范围仍受 LDAP 搜索可见性、搜索基点和搜索范围限制；结果也不是服务器对每项目录操作的最终裁决。
+
+完成所有访问检查后，应先释放本例创建的 AuthZ 上下文，再释放资源管理器，例如：
+
+```
+$ctx.Dispose()
+$rm.Dispose()
+```
+
+如果创建了多个上下文，应逐一释放所有上下文后，再释放它们共用的资源管理器。
 
 这结束了我们的工作示例。希望它能让你更好地理解Active Directory服务器访问检查过程的细节。如果你想探索现有的访问检查实现，NtObjectManager模块提供了Get-AccessibleDsObject命令，该命令除了检查写访问外，还检查读访问，并缓存域信息以提高性能。你可以使用它运行对当前用户的Active Directory服务器进行完整递归扫描，命令如代码清单 11-50所示。
 
