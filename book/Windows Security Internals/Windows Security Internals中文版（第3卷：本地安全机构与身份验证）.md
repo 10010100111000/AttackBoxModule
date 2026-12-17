@@ -4374,9 +4374,9 @@ PS> Remove-LocalUser $user
 
 我们首先创建一个新用户❶，并测试我们能否进行交互式身份验证❷。之所以能够这样做，是因为该用户自动成为*BUILTIN\Users*组的成员，该组默认拥有`SeInteractiveLogonRight`权限。我们还通过查看`ElevationType`参数来检查令牌是否因用户账户控制（UAC）而被过滤，该参数显示为`Default`，表明未发生过滤。
 
-接下来，我们为用户分配`SeDebugPrivilege`特权❸。这是一个高级特权，因此我们应预期LSA会执行UAC过滤。当我们对该用户进行身份验证时，发现情况确实如此：我们无法启用`SeDebugPrivilege`，因为它已被过滤❹，且`ElevationType`现在设置为`Limited`。
+接下来，我们为用户分配`SeDebugPrivilege`特权❸。这是一个可赋予进程强大调试能力的管理特权。UAC 的令牌筛选并不只看账户是否属于 *Administrators* 组；某些被视为管理等效的特权也会触发交互式登录的令牌筛选。因此，即使本例中的 *Test* 用户属于普通 *BUILTIN\\Users* 组，加入`SeDebugPrivilege`后，交互式登录仍可能产生完整与筛选两种令牌。当我们再次进行交互式身份验证时，发现`SeDebugPrivilege`已从当前筛选令牌中移除❹，且`ElevationType`显示为`Limited`。
 
-然而，我们可以改用网络身份验证❺，这种方式不受默认UAC过滤规则的影响。现在我们可以启用`SeDebugPrivilege`❻，`ElevationType`再次变为`Default`，表明未发生过滤。
+然而，我们可以改用网络身份验证❺。本例展示的 `Network` 登录不会走相同的交互式 UAC 令牌拆分路径，因此该特权会保留在返回的令牌中❻，`ElevationType`显示为`Default`。这不表示网络登录绕过所有安全检查：它仍受网络登录权利、拒绝登录权利及其他适用策略约束；此外，远程网络登录还可能受到本地账户远程 UAC 限制。
 
 然后，我们测试登录账户权限。请记住，用户因是*BUILTIN\Users*组的成员而获得`SeInteractiveLogonRight`权限。我们不能在不将其从该组移除的情况下删除该登录权限，因此我们改为通过将其SID添加到`SeDenyInteractiveLogonRight`来明确拒绝该特定用户的此权限❼。然后，我们通过尝试交互式登录❽来验证预期行为，此时会返回错误。
 
