@@ -10,12 +10,12 @@
 
 | 二次复核状态 | 数量 | 说明 |
 |---|---:|---|
-| 二次复核完成 | 129 | 39 个 Lab 总项 + 90 份 Challenge 文件 |
+| 二次复核完成 | 132 | 39 个 Lab 总项 + 93 份 Challenge 文件 |
 | 复核中 / 待验收 | 8 | Editorial：1 个 Lab 总项 + 1 份 Challenge 文件；HackNet：1 个 Lab 总项；Headless：1 个 Lab 总项 + 2 份 Challenge；Health：3 份 Challenge |
-| 待二次复核 | 43 | 尚未开始第二轮检查 |
+| 待二次复核 | 40 | 尚未开始第二轮检查 |
 | **历史首轮已完成母集** | **180** | 95 + 8 + 77 |
 
-另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 129 项、复核中 8 项、待复核 43 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
+另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。当前 180 项母集第二轮完成 132 项、复核中 8 项、待复核 40 项。此前 BountyHunter、Cap、Environment、Era 等额外 Challenge 的复核记录继续单独保留，不混入 180 项母集。
 
 ## 首批已完成二次复核项目索引（初始 37 项）
 
@@ -187,9 +187,9 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 140 | `challenges/overgraph-media-processing/Media Processing.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 141 | `challenges/overgraph-operations-review/Operations Review.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 142 | `challenges/overgraph-system-integrity/System Integrity.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 143 | `challenges/pollution/集成平台事故复盘.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 144 | `challenges/pollution-user/开发平台值班.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 145 | `challenges/pollution-web/员工权限复核.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 143 | `challenges/pollution/集成平台事故复盘.md` | 二次复核完成 | 综合题正文收敛为业务事故与最高权限目标，不再提前罗列论坛、内部 API、开发者服务；移除 Victor 用户名和开发者门户等隐藏目标剧透。Quiz 按 Web→User→Root 累计三枚 Flag，与 `flags/releases/0.1.0.json` 一致；Root Hint 改为从维护账户的内部服务文档和消息对象处理入手，不直接点明命令执行选项。分类 Linux Privilege Escalation，Tag XXE/LFI/Prototype Pollution。对照 0xdf 原始路径：https://0xdf.gitlab.io/2023/07/01/htb-pollution.html；复用三个独立干净目标 E2E #49476822120，运行时、Flag 与玩家链未修改。 |
+| 144 | `challenges/pollution-user/开发平台值班.md` | 二次复核完成 | User 专项正文不再点名隐藏的开发者门户或提前暴露 PHP 应用；目标聚焦取得应用维护账户访问。Quiz 正确累计 Web+User 两枚 Flag，与 Manifest 一致；删除对 Web Challenge 名称的前置引用和 Victor 用户名，Hint 收敛为 PHP-FPM Pool 身份/监听边界。分类 Linux Fundamentals，Tag XXE/LFI。对照 0xdf 原始路径：https://0xdf.gitlab.io/2023/07/01/htb-pollution.html；复用三个独立干净目标 E2E #49476822120，运行时、Flag 与玩家链未修改。 |
+| 145 | `challenges/pollution-web/员工权限复核.md` | 二次复核完成 | Web 专项保留真实 IP:80 起点；正文不再提前列出论坛、开发者服务等隐藏攻击面。Tag 从不准确的 Authentication Bypass 改为 Business Logic，保留 XXE；Quiz 只提交一枚开发者业务记录 Flag，Hint 指向论坛附件中的权限变更记录、XML 外部资源处理与共享 Session 验证。Flag 与 Manifest 一致。对照 0xdf 原始路径：https://0xdf.gitlab.io/2023/07/01/htb-pollution.html；复用三个独立干净目标 E2E #49476822120，运行时、Flag 与玩家链未修改。 |
 | 146 | `challenges/precious/Precious.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 147 | `challenges/race/Race.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 148 | `challenges/race-web/Race Web.md` | 待二次复核 | 尚未开始本轮二次复核。 |
