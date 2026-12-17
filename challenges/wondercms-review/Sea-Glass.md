@@ -21,7 +21,7 @@ title: 获取编辑团队的 Web Flag
 kind: flag
 prompt: |
   提交编辑团队可访问的完整 Web Flag。
-hint: 观察投稿信息如何在访客和编辑之间流转。编辑团队会在已登录的 CMS 浏览器中查看提交的页面，留意 URL 参数如何影响登录页面的 HTML 属性。
+hint: 留意编辑团队如何打开收到的投稿链接，以及登录页面如何处理链接中的页面参数。
 answer: "TTP{glisdlnxtrr63pom}"
 match: trim
 ~~~
