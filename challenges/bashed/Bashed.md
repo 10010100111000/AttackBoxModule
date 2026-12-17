@@ -38,5 +38,5 @@ prompt: |
 answer: "TTP{paki4ivaoqs5rej6}"
 match: trim
 hint: |
-  取得 www-data 执行能力后，检查 sudo 授权和 scriptmanager 能访问的维护目录。观察脚本与 root 所有的输出文件之间的关系，以及文件更新时间。
+  检查当前账户能够使用的高权限操作，并观察计划任务所执行的文件与高权限输出之间的关系，留意相关文件的所有者和更新时间。
 ~~~
