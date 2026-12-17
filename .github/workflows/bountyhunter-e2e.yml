@@ -30,7 +30,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: bountyhunter-player-path-\${{ github.ref }}
+  group: bountyhunter-player-path-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -44,13 +44,13 @@ jobs:
 
       - name: Generate a CI-only versioned Flag pair
         env:
-          RELEASE_VERSION: 0.0.0-ci.\${{ github.run_id }}
+          RELEASE_VERSION: 0.0.0-ci.${{ github.run_id }}
         run: python3 scripts/generate_bountyhunter_release.py --version "$RELEASE_VERSION"
 
       - name: Validate release seeds and both formal Challenge contracts
         id: contract
         env:
-          RELEASE_VERSION: 0.0.0-ci.\${{ github.run_id }}
+          RELEASE_VERSION: 0.0.0-ci.${{ github.run_id }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -161,7 +161,7 @@ jobs:
 
       - name: Verify Web-only XXE credential discovery from a non-root player
         env:
-          EXPECTED_WEB_CREDENTIAL: \${{ steps.contract.outputs.credential }}
+          EXPECTED_WEB_CREDENTIAL: ${{ steps.contract.outputs.credential }}
         run: |
           docker run --rm --network bountyhunter-e2e \
             -e TARGET_URL=http://bountyhunter-target \
@@ -200,8 +200,8 @@ jobs:
 
       - name: Verify the independent Web-to-User-to-Root player path
         env:
-          EXPECTED_USER_FLAG: \${{ steps.contract.outputs.user }}
-          EXPECTED_ROOT_FLAG: \${{ steps.contract.outputs.root }}
+          EXPECTED_USER_FLAG: ${{ steps.contract.outputs.user }}
+          EXPECTED_ROOT_FLAG: ${{ steps.contract.outputs.root }}
         run: |
           docker run --rm --network bountyhunter-e2e \
             -e TARGET_URL=http://bountyhunter-target \
