@@ -3,6 +3,7 @@ category: Linux Privilege Escalation
 tags:
   - XSS
   - SQLi
+  - Password Cracking
   - Credential Reuse
   - SSH
 summary: 猫咪投稿平台由员工维护，评委审核和内部项目协作都依赖同一台主机。
