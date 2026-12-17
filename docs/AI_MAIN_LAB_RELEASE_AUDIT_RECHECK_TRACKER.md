@@ -10,12 +10,12 @@
 
 | 二次复核状态 | 数量 | 说明 |
 |---|---:|---|
-| 二次复核完成 | 60 | 21 个 Lab 总项 + 39 份 Challenge 文件 |
+| 二次复核完成 | 65 | 22 个 Lab 总项 + 43 份 Challenge 文件 |
 | 复核中 / 待验收 | 2 | Editorial：1 个 Lab 总项 + 1 份 Challenge 文件 |
-| 待二次复核 | 118 | 尚未开始第二轮检查 |
+| 待二次复核 | 113 | 尚未开始第二轮检查 |
 | **历史首轮已完成母集** | **180** | 37 + 2 + 141 |
 
-另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。本轮累计触碰 77 项：60 项母集二次复核完成，Editorial 2 项正在复核；另有 BountyHunter 两份、Cap 两份、Environment 两份、Era 六份 Challenge 已完成内容复核，Caption 3 份仍在处理中。
+另外，Caption 的 3 份 Challenge（`Firewall Review`、`Operations Access`、`Platform Integrity`）在首轮清单中原本是 `[~]`，不属于上述 180 条首轮已完成母集；它们已进入本轮修订，仍待补静态内容契约。本轮累计触碰 82 项：65 项母集二次复核完成，Editorial 2 项正在复核；另有 BountyHunter 两份、Cap 两份、Environment 两份、Era 六份 Challenge 已完成内容复核，Caption 3 份仍在处理中。
 
 ## 首批已完成二次复核项目索引（初始 37 项）
 
@@ -68,7 +68,7 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 21 | `facts` | 二次复核完成 | 三份 Challenge 的正文、Summary、入口、Quiz/Hint、Category/Tags、难度与 Flag 累计已复核。Web-only 题保留 IP:80 入口；User/Root 非 Web 题删除 HTTP URL 和内部验收说明。Root 题删除泛化的 `other` 权限知识题，保留 Facter 路径与 custom facts 两个目标相关问题；Root Flag 标题改为 root 用户。三份显示名称中文化，静态 Manifest 校验脚本和 workflow 的路径/问题映射已同步。Flag 未变，复用完整玩家 E2E #49277161033，不重跑。
 | 22 | `forgot` | 二次复核完成 | Web Challenge Summary 收敛为业务支持背景，移除 Varnish/Flask 技术栈披露，仅保留 IP:80 入口；Root Challenge 保持无 HTTP URL、无攻击阶段清单。Root Flag 标题改为 root 用户的系统访问标记；其他 Quiz/Hint 顺序与真实 Host Header→缓存欺骗→SSH→TensorFlow 提权链一致。两份显示名称中文化，`manifest_check.py` 路径和入口断言同步。Flag 未变，复用完整 Web/User/Root 玩家验收 #49777265654；静态 Fast Checks #49777265772。
 | 23 | `funnel` | 二次复核完成 | Challenge 正文重写为新员工入职资料与账户安全的业务情境；删除“从靶机 IP 开始”、无需 hosts、数据库仅监听回环及必须使用 SSH 隧道等平台冗余和直接剧透。保留自然的调查目标，不统一套用其他题的正文模板。移除不在受控 Tag 词表中的 `Port Forwarding`、`Database Enumeration`，保留 FTP/SSH/Credential Reuse。逐项核对 7 道可观察 Question 与 Flag：匿名 FTP 目录、PDF 默认密码、邮件候选账户、PostgreSQL 服务、127.0.0.1 监听、Local Port Forwarding、secrets 数据库及唯一数据库 Flag；Flag/Manifest/Seed 未变。对照 HTB 官方 Funnel 页面及 OneBee 公开 Walkthrough；复用当前实现对应的完整玩家 E2E #49420946509，运行时文件与证据提交一致。
-| 24 | `gavel` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 24 | `gavel` | 二次复核完成 | 四份 Challenge 全部中文化并按渐进范围重写：Web SQLi 专项（单 Flag）、Web 规则执行专项（Flag01+Web）、本地账户权限阶段（Flag01+Web+User）、完整 Root 综合题（四枚累计 Flag）。删除 User/Root 非 Web 题中的 HTTP 入口及“Apache 单 VHost/无需 hosts”冗余；Root 正文不再披露四阶段数量。修正 Summary、分类/Tag、Flag 标题和 Hint；Complete 补足从公开 Git、PDO SQLi、bcrypt、Runkit、www-data、DenyUsers/su、gavel-seller 到 Unix Socket/RULE_PATH/PHP sandbox 的可观察 Question。中文化文件名后同步更新 generator 与 E2E workflow 路径。公开 HTB Gavel / IppSec / Logan Dawson 路径已对照；本地 Root 采用明确改编的 `RULE_PATH` 配置选择路径，不冒称原版二进制复刻。Flag 与运行时未变，复用完整玩家 E2E #49724707900。
 | 25 | `goodgames` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 26 | `guardian` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 27 | `hacknet` | 待二次复核 | 尚未开始本轮二次复核。 |
@@ -151,10 +151,10 @@ Caption 的三份 Challenge 虽已改文案，但原先属于首轮部分完成�
 | 104 | `challenges/forgot-root/主机维护权限审查.md` | 二次复核完成 | 中文化显示名称；保留 Root 综合题从初始目标完整覆盖 Web/User/Root 的累计关系；不披露 HTTP URL、攻击阶段数量或利用步骤；Root Flag 标题改为 root 用户。Quiz 的 Host/GET/cache/Web Flag/SSH/User/TensorFlow/CVE/Root 顺序与实际路径一致，Hint 有针对性。复用 #49777265654。
 | 105 | `challenges/forgot-web/工单审阅安全检查.md` | 二次复核完成 | Web Security / HTTP Host Header / Web Cache Deception；Summary 不再直接披露管理员机器人和缓存利用路径；保留真实 IP:80 入口，移除 Varnish/Flask 技术栈提示。Quiz/Hint 的 Host、GET、`/static`、缓存欺骗和内部工单 Flag 顺序正确。复用 #49777265654。
 | 106 | `challenges/from-mikey-to-root/From Mikey to Root.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 107 | `challenges/gavel-complete/Gavel-Complete.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 108 | `challenges/gavel-pdo/Gavel-Sort-Order.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 109 | `challenges/gavel-runkit/Gavel-Rules.md` | 待二次复核 | 尚未开始本轮二次复核。 |
-| 110 | `challenges/gavel-user/Gavel-User.md` | 待二次复核 | 尚未开始本轮二次复核。 |
+| 107 | `challenges/gavel-complete/完整主机安全评估.md` | 二次复核完成 | 改为中文显示名称和业务叙事；删除 HTTP 入口及“四个阶段”泄露；将原本只覆盖本地 daemon 的三道 Question 扩展为完整玩家路径检查，涵盖 Git 暴露、PDO 模拟预处理、bcrypt、Runkit、www-data、SSH 拒绝与 su、gavel-seller、Unix Socket、RULE_PATH、disable_functions；四枚 Flag 按 Web/User/Root 累计。Root 提权为本地改编路径，Question 对应玩家可观察的二进制/配置行为。复用 #49724707900。
+| 108 | `challenges/gavel-pdo/库存查询审计.md` | 二次复核完成 | 中文化显示名称；Summary/正文聚焦库存账户数据隔离，不提前告知公开 Git 源码历史；Web 入口保留 IP 直达；Tag 收敛为 SQLi；四道 Question 对应 Git 元数据、库存页面、sort 参数和 PDO 模拟预处理；单枚库存审计 Flag 与 Manifest 一致。复用 #49724707900。
+| 109 | `challenges/gavel-runkit/竞拍规则执行.md` | 二次复核完成 | 中文化显示名称与正文；Web 入口保留 IP 直达；Tags 改为规范 SQLi/PHP Code Injection；Question 对应 Runkit 动态函数、真实出价处理端点及 www-data 执行身份；Flag01+Web 两枚累计。Hint 改为观察正常出价请求和执行上下文。复用 #49724707900。
+| 110 | `challenges/gavel-user/本地账户权限审查.md` | 二次复核完成 | 中文化显示名称；删除非 Web Challenge 的 HTTP 入口和 Apache/hosts 说明；Summary/正文聚焦 Web 服务账户到本地账户的权限边界；Question 覆盖 Git、PDO、bcrypt、Runkit、DenyUsers 与 su；Flag01+Web+User 三枚累计。Tag 与实际链条匹配。复用 #49724707900。
 | 111 | `challenges/goodgames/GoodGames.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 112 | `challenges/guardian/Guardian University.md` | 待二次复核 | 尚未开始本轮二次复核。 |
 | 113 | `challenges/hacknet-social/HackNet Social.md` | 待二次复核 | 尚未开始本轮二次复核。 |
