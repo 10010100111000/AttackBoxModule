@@ -1,73 +1,72 @@
 ---
-summary: 设计工作室希望核对资料协作、账户使用与主机维护之间的权限边界。
+category: Linux Privilege Escalation
+tags:
+  - IDOR
+  - Authentication Bypass
+  - Password Cracking
+  - Credential Reuse
+  - FTP
+  - SSH
+  - SUID
+  - Cron
+summary: 设计工作室的文件平台连接着文件传输与主机运维服务。请从公开业务开始，评估这些系统之间的身份与权限边界。
 level: medium
 lab: era
 ---
 
-# Era
-
-设计工作室使用网站和文件平台处理日常资料，并维护文件传输与主机运维服务。本练习要求核对这些业务与账户的权限范围。
-
-## 实验访问
-
-从公开可达服务开始调查；网站页面会链接到独立的文件平台。识别文件平台主机名后，再将其映射到同一靶机 IP。
-
-## 提交范围
-
-- 提交文件平台归档材料中的完整 Archive Flag。
-- 提交文件传输服务部署资料中的完整 FTP Flag。
-- 提交文件平台管理员业务区域中的完整 Identity Flag。
-- 提交主机普通系统用户持有的完整 User Flag。
-- 提交root 用户持有的完整 Root Flag。
-
-每个提交框对应独立的业务区域或账户身份，请按实际取得的标记归属提交。
+设计工作室使用 Era Storage 管理团队资料，并依赖独立服务处理部署与主机运维。请从平台提供的初始目标开始，独立评估这些系统之间的身份与权限边界，最终取得目标系统的 root 权限。
 
 ~~~quiz
-title: Archive Access Flag
+title: 归档资料访问标记
 kind: flag
 prompt: |
-  提交文件平台归档材料中的完整 Archive Flag。
+  提交文件平台归档材料中取得的完整 Flag。
 answer: "TTP{4rht22etlbor44mu}"
 match: trim
-hint: 登录后观察文件列表和下载请求中的对象标识；比较账户实际拥有的文件与接口允许下载的文件。
+hint: |
+  留意文件列表中的编号与当前账户拥有的资料范围，验证下载请求是否真正检查了归属关系。
 ~~~
 
 ~~~quiz
-title: Credential Discovery Flag
+title: 部署服务凭据标记
 kind: flag
 prompt: |
-  提交文件传输服务部署资料中的完整 FTP Flag。
+  提交文件传输服务部署资料中取得的完整 Flag。
 answer: "TTP{37ccqul6fhuaste7}"
 match: trim
-hint: 从备份中的账户资料恢复凭据后，检查 FTP 暴露的部署审计文件及其中的账户引用。
+hint: |
+  从可恢复的历史资料中检查账户信息，再验证这些凭据是否能访问其他服务。
 ~~~
 
 ~~~quiz
-title: Identity Recovery Flag
+title: 文件平台账户身份标记
 kind: flag
 prompt: |
-  提交文件平台管理员业务区域中的完整 Identity Flag。
+  提交文件平台管理区域中取得的完整身份标记。
 answer: "TTP{v474xfgkr6kn7sou}"
 match: trim
-hint: 检查安全问题更新功能是否验证被修改账户的归属，再观察恢复登录后可访问的管理区域。
+hint: |
+  比较账户恢复流程与资料维护流程中的身份校验，确认修改安全问题时是否验证了目标账户的归属关系。
 ~~~
 
 ~~~quiz
-title: Local Access Flag
+title: 普通系统用户访问标记
 kind: flag
 prompt: |
-  提交主机普通系统用户持有的完整 User Flag。
+  提交目标主机普通系统用户持有的完整 User Flag。
 answer: "TTP{4t5ieypauufs2rbt}"
 match: trim
-hint: 关注 FTP 暴露的 PHP 配置与 SSH2 扩展，再回到文件预览功能检查它如何处理流协议。
+hint: |
+  结合部署资料中的 PHP 扩展信息与文件预览行为，判断服务器如何处理不同的流协议。
 ~~~
 
 ~~~quiz
-title: Signature Audit Flag
+title: root 用户的系统访问标记
 kind: flag
 prompt: |
-  提交root 用户持有的完整 Root Flag。
+  取得目标主机 root 权限后，提交完整 Root Flag。
 answer: "TTP{q7ffyssqih7xosbr}"
 match: trim
-hint: 检查定时监控程序的组写权限与签名验证逻辑；确认它是否验证了可执行内容，而不只是签名身份。
+hint: |
+  关注周期性维护程序的权限与完整性验证边界，确认校验结果是否能约束实际执行的程序。
 ~~~
