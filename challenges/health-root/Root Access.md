@@ -9,9 +9,7 @@ lab: health
 
 # Root Access
 
-从全新靶机状态开始，依次完成 Web 内部服务访问、SSH 普通用户登录和 Root 阶段。检查普通用户可修改的数据与系统后台维护任务之间的信任边界，最终取得目标容器的 Linux Root 权限。本题不依赖其他 Challenge 的完成记录。
-
-**访问入口：** `http://<靶机 IP>:80/`。直接通过目标 IP 访问，无需配置 hosts 或额外域名；主机 SSH 服务位于 TCP 22。
+这台主机承载着一项 Web 监控业务与后台维护任务。检查普通用户能够影响的数据，以及系统维护任务处理这些数据时的权限边界，最终取得目标系统的 root 权限。
 
 ~~~quiz
 title: Retrieve the internal application's Flag
