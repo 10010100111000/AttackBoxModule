@@ -1,27 +1,66 @@
 ---
-summary: 从公开入口独立完成 Web 与 SSH 凭据发现，再审计 sudo 授权并获取 Root Flag。
-level: medium
+category: Linux Privilege Escalation
+tags:
+  - SSRF
+  - Argument Injection
+  - Password Cracking
+  - SSH
+  - Sudo
+summary: 网络监控主机的账户权限需要重新审计，请确认当前访问边界是否符合预期。
+level: easy
 lab: down
 ---
 
-# Privilege Audit
+# 权限审计
 
 ## 场景
 
-**访问入口：** `http://<靶机IP>:80/`。
-
-请从全新靶机实例开始，不依赖其他 Challenge 的会话、Flag 或已取得的主机权限。从公开 HTTP URL 检测功能开始，完成文件读取、Web 执行和 PSWM 凭据恢复，再通过 SSH 登录普通用户并检查该账户的系统管理权限。
+网络监控服务所在主机需要进行一次完整安全评估。请调查其业务入口、账户凭据与系统授权配置，确认是否存在越过既定权限边界的途径。
 
 ## 任务
 
-以当前普通用户身份调查本地 sudo 规则，取得 root 权限并提交 Root Flag。
+完成必要的安全评估，取得 root 权限并提交对应的权限标记。
 
 ~~~quiz
-title: Root Flag
+title: 文件读取标记
 kind: flag
 prompt: |
-  通过目标上的真实 sudo 授权获得 root 权限，提交 Root Flag。
+  调查站点检测功能，读取目标本地资源并提交取得的完整 Flag。
+answer: "TTP{ucbewcjjwwqxedu3}"
+match: trim
+hint: |
+  留意链接检测功能如何处理输入，以及返回内容是否包含正常页面之外的信息。
+~~~
+
+~~~quiz
+title: Web 执行标记
+kind: flag
+prompt: |
+  调查网络诊断功能，取得 Web 服务账户的执行权限并提交对应的完整 Flag。
+answer: "TTP{fcrpzxqpqgvqpu33}"
+match: trim
+hint: |
+  检查可读取的应用代码，留意页面未直接展示的功能及其参数处理方式。
+~~~
+
+~~~quiz
+title: 普通用户标记
+kind: flag
+prompt: |
+  恢复普通 Linux 用户的登录凭据，通过 SSH 登录并提交该账户个人目录中的完整 Flag。
+answer: "TTP{6fkqvye4g46znicf}"
+match: trim
+hint: |
+  检查普通用户主目录中的隐藏数据目录，识别凭据文件的格式与加密方式。
+~~~
+
+~~~quiz
+title: root 权限标记
+kind: flag
+prompt: |
+  通过目标系统真实的授权配置取得 root 权限，并提交对应的完整 Flag。
 answer: "TTP{kf6rorl2vavezogv}"
 match: trim
-hint: 先用当前账户检查 sudo 权限及其认证要求。
+hint: |
+  登录后确认当前账户的授权范围，以及可执行管理命令的实际权限。
 ~~~
