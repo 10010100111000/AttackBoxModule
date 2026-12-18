@@ -1,14 +1,12 @@
 ---
-summary: 市场团队启用了一套新的资料门户，旧业务系统中保存的配置和文件访问规则可能仍然影响它。
+summary: "市场团队启用了一套新的资料门户，旧业务系统中保存的配置和文件访问规则可能仍然影响它。"
 level: medium
 category: Web Security
 tags:
-  - DNS
-  - Virtual Hosting
-  - SQL Injection
-  - MariaDB FILE
+  - SQLi
   - Path Traversal
-  - Local File Inclusion
+  - LFI
+  - DNS
   - SSH
 lab: trick
 ---
