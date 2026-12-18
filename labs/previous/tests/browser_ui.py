@@ -9,6 +9,7 @@ BASE = os.environ.get("TARGET_URL", "http://127.0.0.1:18080").rstrip("/")
 PASSWORD = "MyNameIsJeremyAndILovePancakes"
 page_errors = []
 server_errors = []
+asset_errors = []
 
 def check(condition, message):
     if not condition:
@@ -21,6 +22,7 @@ with sync_playwright() as p:
     page = context.new_page()
     page.on("pageerror", lambda error: page_errors.append(str(error)))
     page.on("response", lambda response: server_errors.append((response.status, response.url)) if response.status >= 500 and response.url.startswith(BASE) else None)
+    page.on("response", lambda response: asset_errors.append((response.status, response.url)) if response.request.resource_type in {"stylesheet", "script", "image", "font"} and response.status >= 400 and response.url.startswith(BASE) else None)
 
     response = page.goto(BASE + "/", wait_until="networkidle")
     check(response and response.status == 200, "public homepage loads")
@@ -28,6 +30,7 @@ with sync_playwright() as p:
           "homepage title and hero content render")
     check(page.get_by_role("link", name="Read the Docs").is_visible(), "homepage exposes a working Docs entry")
     check(page.get_by_role("link", name="Get Started").is_visible(), "homepage exposes a working sign-in entry")
+    check(page.get_by_role("link", name="Sign in").is_visible(), "homepage navigation exposes the sign-in route")
 
     page.get_by_role("link", name="Read the Docs").click()
     page.wait_for_url("**/signin**")
@@ -75,6 +78,7 @@ with sync_playwright() as p:
 
     check(not page_errors, "no uncaught browser JavaScript errors")
     check(not server_errors, "no same-origin HTTP 5xx responses during normal navigation")
+    check(not asset_errors, "no missing same-origin CSS, JavaScript, image or font assets")
     browser.close()
 
 print("PASS: PreviousJS desktop Chromium navigation, sign-in states, Docs pages and download interaction")
