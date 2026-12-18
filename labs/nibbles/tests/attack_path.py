@@ -6,7 +6,10 @@ import socket
 import urllib.parse
 import urllib.request
 
-BASE = os.environ.get("TARGET_URL", "http://nibbles.trytopwn.test").rstrip("/")
+TARGET_HOST = os.environ.get("TARGET_HOST", "nibbles-target")
+TARGET_IP = socket.gethostbyname(TARGET_HOST)
+BASE = f"http://{TARGET_IP}"
+CMS_BASE = os.environ.get("CMS_BASE_URL", "http://nibbles.trytopwn.test").rstrip("/")
 EXPECTED_USER_FLAG = os.environ["EXPECTED_USER_FLAG"]
 EXPECTED_ROOT_FLAG = os.environ["EXPECTED_ROOT_FLAG"]
 CHALLENGE_MODE = os.environ.get("CHALLENGE_MODE", "integrated")
@@ -62,6 +65,11 @@ status, home = req("/")
 assert status == 200 and "Hello world!" in home
 assert "<!-- /nibbleblog/ -->" in home
 assert "my_image" not in home and "upload" not in home.lower()
+print(f"PASS: initial homepage works by literal target IP {TARGET_IP} and reveals the blog directory comment", flush=True)
+
+# Only after discovering the application directory do we use the canonical
+# CMS hostname required by its absolute links, feed and sitemap.
+BASE = CMS_BASE
 
 status, readme = req("/nibbleblog/README")
 assert status == 200 and "Version: v4.0.3" in readme
