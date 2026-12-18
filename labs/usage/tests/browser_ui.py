@@ -47,7 +47,7 @@ with sync_playwright() as p:
           "article detail opens from the homepage")
     check(page.get_by_role("heading", name="Community discussion").is_visible(),
           "article discussion area renders")
-    check(page.get_by_text("Sign in", exact=True).is_visible(),
+    check(page.locator("#discussion").get_by_role("link", name="Sign in", exact=True).is_visible(),
           "anonymous users receive a sign-in path for comments")
 
     page.goto(BASE + "/", wait_until="networkidle")
