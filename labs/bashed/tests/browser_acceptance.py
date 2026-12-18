@@ -57,7 +57,7 @@ with sync_playwright() as playwright:
 
     page.goto(BASE + "/dev/phpbash.php", wait_until="domcontentloaded")
     ok(page.locator("#inputtext").is_visible(), "original PHPBash command input is visible")
-    page.locator("#username").wait_for(state="visible", timeout=10000)
+    page.wait_for_function("() => document.getElementById('username').innerText.includes('www-data@')", timeout=10000)
     prompt = page.locator("#username").inner_text()
     ok("www-data@" in prompt, "PHPBash initializes its browser prompt with the real www-data identity")
 
