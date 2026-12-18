@@ -2595,22 +2595,22 @@
         "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47167560639",
-      "note": "单容器 HTB Perfection 已合并 main 并发布 GHCR。最新主分支专用 CI #47167560639 全链通过：普通业务页面与计算、换行绕过 HTTP SSTI 精确 User Flag、邮件策略与 SQLite 哈希读取、Hashcat 掩码恢复、真实 SSH、sudo 精确 Root Flag、重启健康检查。Susan 的 hash 使用合法短数字 fixture，差异记录在 source-lock.json。镜像 68,073,528 bytes，运行内存 42.74 MiB，11 PIDs。",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50282685323",
+      "note": "HTB Perfection Web/Linux teaching adaptation. The original weighted-grade ERB injection is reproduced with real Ruby/Sinatra/ERB and an actual Susan Linux account. The original published Susan SHA-256 hash is retained; Hashcat mode 1400 performs an incremental one-to-nine digit mask against the real hash, and the recovered password matches the SHA-512 crypt entry in /etc/shadow for real SSH authentication. A clean Web target stops after the User Flag; a separate clean Linux target repeats the Web foothold, cracks the original hash, SSHes as Susan and reaches UID 0 through the real sudo configuration. Desktop Chromium verifies Home/About/Calculator/Results, normal calculations, invalid weights and invalid category feedback. Final segmented E2E #50282685323 passed. The audit branch changes have not been published to GHCR; the previously published image still represents the older shortened CI password fixture and must not be treated as the corrected build.",
       "variant_profile": {
         "technology": "Ubuntu 22.04, Ruby 3.0.2, Sinatra 2.0.8.1, WEBrick, Nginx 1.18, SQLite 3.37, OpenSSH 8.9p1, sudo",
         "initial_discovery": "公开加权成绩计算器与 /weighted-grade 页面",
-        "key_constraint_or_mechanism": "Ruby 行锚点正则允许换行绕过类别白名单；用户输入随后被拼接进 ERB 模板并通过 result(binding) 求值",
+        "key_constraint_or_mechanism": "The category allowlist uses a line-anchored regular expression that accepts a newline suffix; the application then concatenates the input into a dynamically evaluated ERB template. Susan's published SHA-256 hash follows a known prefix plus a one-to-nine digit decimal suffix; the same recovered password is used for SSH. The Linux account has full sudo rights.",
         "attack_path": "HTTP form -> newline bypass -> Ruby ERB SSTI as susan -> User Flag -> mail password policy + SQLite SHA-256 -> Hashcat mask -> SSH -> sudo -> Root Flag",
-        "incremental_learning_value": "Ruby ERB SSTI 与 newline filter bypass 的独立场景；随后练习密码策略分析、SHA-256 掩码恢复、SSH 凭据复用和 sudo 权限边界",
-        "confidence": "Public vulnerable route logic reconstructed from the complete 0xdf source listing; dedicated full-chain E2E passed in CI run 47165013073. Ordinary public pages are functional reconstructions, not claimed pixel-identical. The CI Susan hash uses a documented short policy-conforming fixture."
+        "incremental_learning_value": "A real ERB template injection in the weighted-grade calculator leads to the Susan application account; the original published SHA-256 password hash is recovered with a full one-to-nine digit Hashcat mask, reused for real SSH authentication, and the account's sudo privilege boundary is verified to reach UID 0.",
+        "confidence": "original_published_susan_hash_full_hashcat_mask_real_ssh_and_sudo_root_e2e_passed"
       },
-      "skill_mapping_stage": "dedicated_full_chain_ci_passed_http_ssti_to_hashcat_ssh_sudo_root",
+      "skill_mapping_stage": "independent_web_and_linux_targets_passed_with_original_nine_digit_hashcat_password",
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/perfection-lab.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47167560639",
-      "e2e_ci_commit": "ecd70237353b3243d02384b077909ff29781062a",
-      "e2e_ci_type": "dedicated_lab_full_chain",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50282685323",
+      "e2e_ci_commit": "2dc3c36ea5508dac98b5499966f7abe7ca88137e",
+      "e2e_ci_type": "dedicated_lab_segmented",
       "challenge_slugs": [
         "perfection-web",
         "perfection-linux"
