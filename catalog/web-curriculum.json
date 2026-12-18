@@ -2178,9 +2178,9 @@
         "idor.tenant-boundary",
         "idor.vertical"
       ],
-      "lab_ci_status": "partial",
+      "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47143215578",
-      "note": "MIT Flask invoice-management upstream pinned to 0cf5d2dd7058d7a206e8aec4bb24919b133756c9; one SQLite-backed Docker target. Three explicit training modifications: missing invoice owner check, unscoped product lookup during invoice creation, and missing admin-role check on seller directory. Dedicated HTTP stages and normal business paths passed. A small desktop-browser smoke check verified the real login, seller, invoice and admin pages, upstream CSS/JS, and core invoice controls; no mobile or product-design acceptance is in scope. Final tested image 148,668,970 bytes; startup memory 56.49 MiB; 3 PIDs.",
+      "note": "Ledger 是纯 Web 业务授权边界 Lab，不存在 SSH/OS Root 阶段。完整 HTTP E2E #47143215578 以三个互相独立的新卖家会话验证三份 Challenge：Invoice Archive 跨卖家读取发票；Stock Transfer 新卖家重新执行正常客户/商品/发票创建并引用外部卖家商品；Office Directory 第三个新卖家独立重走前两项并访问仅登录保护、缺少管理员角色检查的卖家目录，取得全部三枚累计 Flag。正常租户隔离、发票创建/PDF、管理员/卖家授权负向控制、普通注册和桌面 Chromium 核心页面均通过。该 Run 后 labs/ledger/**、Challenge 与 Flag Manifest 无变化，可复用证据；三道题独立起步的验证由不同新卖家会话实现，不需要再制造一个跨会话的所谓完整链。",
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/ledger-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47143215578",
@@ -2196,9 +2196,10 @@
         "key_constraint_or_mechanism": "Missing invoice owner validation; unscoped product lookup in invoice creation; authenticated seller directory without admin role authorization",
         "attack_path": "Seller session -> cross-seller invoice detail -> foreign seller product reference in a new invoice -> authenticated admin seller directory",
         "incremental_learning_value": "A realistic invoice and inventory workflow with three distinct object/tenant and role authorization failures, all exercised through normal business pages and persistent records.",
-        "confidence": "MIT upstream pinned; one-target Docker build, startup/health, normal business and three staged real-HTTP Flag checks passed; a small desktop Chromium smoke test verified core seller/admin pages and invoice controls with no first-party HTTP or JavaScript errors."
+        "confidence": "All three Web-only Challenge paths were independently exercised with three fresh seller accounts in real HTTP E2E #47143215578; third Challenge repeats prior stages and retrieves all cumulative Flags. Normal business and Chromium smoke passed; current Lab/Challenge/Flag sources unchanged."
       },
-      "e2e_ci_type": "dedicated_lab_segmented"
+      "e2e_ci_type": "dedicated_lab_staged",
+      "skill_mapping_stage": "three_independent_fresh_seller_http_stages_and_cumulative_flags_verified"
     },
     {
       "id": "nibbles",
