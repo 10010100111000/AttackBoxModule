@@ -76,7 +76,7 @@ jobs:
               assert "**访问入口：** " + chr(96) + "http://<靶机 IP>:5000/" + chr(96) in text, path
               assert "hosts" not in text.lower(), path
 
-              blocks = [part.split("\n~~~", 1)[0] for part in text.split("~~~quiz\n")[1:]]
+              blocks = [part.split("\n" + chr(96) * 3, 1)[0] for part in text.split(chr(96) * 3 + "quiz\n")[1:]]
               answers = []
               for index, block in enumerate(blocks, 1):
                   lines = block.splitlines()
