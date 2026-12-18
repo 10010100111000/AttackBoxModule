@@ -639,7 +639,7 @@ jobs:
 
   record-release:
     needs: [plan, build]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.plan.outputs.has_labs == 'true' && needs.build.result == 'success'
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.plan.result == 'success' && needs.plan.outputs.has_labs == 'true' && needs.build.result != 'cancelled'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -657,6 +657,7 @@ jobs:
           pattern: lab-release-*
           path: release-records
           merge-multiple: true
+          if-no-files-found: ignore
       - name: Update published image records
         run: |
           set -euo pipefail
@@ -667,7 +668,8 @@ jobs:
           catalog = json.loads(catalog_path.read_text())
           records = [json.loads(p.read_text()) for p in sorted(Path("release-records").glob("*.json"))]
           if not records:
-              raise SystemExit("No release metadata artifacts found")
+              print("No Lab image was successfully published in this run; no Catalog update is needed.")
+              raise SystemExit(0)
           machines = {m["id"]: m for m in catalog["machines"]}
           for record in records:
               machine = machines.get(record["slug"])
