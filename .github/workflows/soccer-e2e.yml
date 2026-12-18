@@ -161,7 +161,7 @@ jobs:
 
           docker network create --internal soccer-e2e
           docker run -d --name soccer-target --network soccer-e2e \
-            --network-alias soccer-target --security-opt no-new-privileges \
+            --security-opt no-new-privileges \
             --memory 1g --cpus 1.5 --pids-limit 220 \
             ttp-soccer:ci >/dev/null
 
@@ -178,13 +178,16 @@ jobs:
             sleep 2
           done
           test "$ready" = 1
+          target_ip="$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' soccer-target)"
+          test -n "$target_ip"
 
           # Disposable stock Python client; the script drops to UID/GID 65534 itself.
           docker run --rm --network soccer-e2e --user 65534:65534 \
             --memory 192m --cpus 0.5 --pids-limit 96 \
             --mount "type=bind,src=$GITHUB_WORKSPACE/labs/soccer/tests/attack.py,dst=/tmp/attack.py,readonly" \
-            -e TARGET_URL=http://soccer-target:8080 \
-            -e TARGET_WS=ws://soccer-target:9091 \
+            -e TARGET_IP="$target_ip" \
+            -e TARGET_URL="http://$target_ip:8080" \
+            -e TARGET_WS="ws://$target_ip:9091" \
             -e EXPECTED_USER_FLAG \
             python:3.12-alpine python3 /tmp/attack.py
 
