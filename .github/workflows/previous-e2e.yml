@@ -75,12 +75,12 @@ jobs:
               "challenges/previous-linux-foothold/SSH.md": {
                   "answers": [flags["web"], flags["file"], flags["user"]],
                   "category": "Linux Fundamentals",
-                  "tags": ["Credential Recovery", "SSH"],
+                  "tags": ["Next.js", "Authentication Bypass", "Path Traversal", "File Read", "Credential Recovery", "SSH"],
               },
               "challenges/previous-linux-root/Terraform.md": {
                   "answers": [flags["web"], flags["file"], flags["user"], flags["root"]],
                   "category": "Linux Privilege Escalation",
-                  "tags": ["Sudo", "Terraform", "Symlink"],
+                  "tags": ["Next.js", "Authentication Bypass", "Path Traversal", "File Read", "Credential Recovery", "SSH", "Sudo", "Terraform", "Symlink"],
               },
           }
           for filename, expected in checks.items():
