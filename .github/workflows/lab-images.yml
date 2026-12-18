@@ -41,8 +41,6 @@ jobs:
           fetch-depth: 0
       - id: plan
         env:
-          SELECTED_DIRECTORY: ${{ inputs.directory }}
-          RELEASE_VERSION: ${{ inputs.version }}
           EVENT_NAME: ${{ github.event_name }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PUSH_BEFORE_SHA: ${{ github.event.before }}
@@ -56,95 +54,66 @@ jobs:
           root = (repo / os.environ['IMAGE_ROOT']).resolve()
           root.relative_to(repo)
           if not root.is_dir():
-              raise SystemExit('IMAGE_ROOT 目录不存在，请修改工作流中的 IMAGE_ROOT')
-
+              raise SystemExit('IMAGE_ROOT directory does not exist')
           event = os.environ['EVENT_NAME']
-          selected = os.environ.get('SELECTED_DIRECTORY', '').strip()
-          selected_path = (repo / selected).resolve() if selected else None
-          if selected_path:
-              selected_path.relative_to(root)
-
-          owner = os.environ['GITHUB_REPOSITORY_OWNER'].lower()
-          publishing = event == 'workflow_dispatch'
-          automatic_publish = event == 'push' and os.environ.get('GITHUB_REF') == 'refs/heads/main'
-          version = os.environ.get('RELEASE_VERSION', '').strip()
-
-          if publishing:
-              if os.environ.get('GITHUB_REF') != 'refs/heads/main':
-                  raise SystemExit('手动镜像发布必须从 main 分支触发；Flag 与 Challenge 应先通过 PR 验收并合入 main')
-              if not selected_path or selected_path.parent != root or not (selected_path / 'Dockerfile').is_file():
-                  raise SystemExit('发布时必须指定包含 Dockerfile 的靶机目录')
-              if len(version) > 32 or not re.fullmatch(r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)', version):
-                  raise SystemExit('版本号使用三段数字，例如 1.0.0，不含 v 前缀')
-              selected_dirs = {selected_path}
+          if event == 'pull_request':
+              base = os.environ.get('PR_BASE_SHA', '')
+              head = os.environ['HEAD_SHA']
+          elif event == 'push':
+              base = os.environ.get('PUSH_BEFORE_SHA', '')
+              head = os.environ['HEAD_SHA']
+              if not base or set(base) == {'0'}:
+                  base = subprocess.check_output(['git', 'rev-parse', f'{head}^'], text=True).strip()
           else:
-              if event == 'pull_request':
-                  base = os.environ.get('PR_BASE_SHA', '')
-                  head = os.environ['HEAD_SHA']
-              elif event == 'push':
-                  base = os.environ.get('PUSH_BEFORE_SHA', '')
-                  head = os.environ['HEAD_SHA']
-                  if not base or set(base) == {'0'}:
-                      base = subprocess.check_output(['git', 'rev-parse', f'{head}^'], text=True).strip()
-              else:
-                  raise SystemExit(f'不支持的事件类型: {event}')
-
-              changed = subprocess.check_output(
-                  ['git', 'diff', '--name-only', '--diff-filter=ACMRT', f'{base}...{head}'],
-                  text=True
-              ).splitlines()
-              selected_dirs = set()
-              root_rel = root.relative_to(repo)
-              for name in changed:
-                  path = Path(name)
-                  try:
-                      rel = path.relative_to(root_rel)
-                  except ValueError:
-                      continue
-                  # Docs, test harnesses and release generators do not change the published image.
-                  if 'tests' in rel.parts or rel.name == 'README.md':
-                      continue
-                  candidate = root / rel
-                  if candidate.is_file():
-                      candidate = candidate.parent
-                  while candidate != root and root in candidate.parents:
-                      if candidate.parent == root and (candidate / 'Dockerfile').is_file():
-                          selected_dirs.add(candidate.resolve())
-                          break
-                      candidate = candidate.parent
-                  if candidate == root and (root / 'Dockerfile').is_file():
-                      selected_dirs.add(root)
-
+              raise SystemExit(f'Unsupported event: {event}')
+          changed = subprocess.check_output(
+              ['git', 'diff', '--name-only', '--diff-filter=ACMRT', f'{base}...{head}'],
+              text=True
+          ).splitlines()
+          selected_dirs = set()
+          root_rel = root.relative_to(repo)
+          for name in changed:
+              path = Path(name)
+              try:
+                  rel = path.relative_to(root_rel)
+              except ValueError:
+                  continue
+              if 'tests' in rel.parts or rel.name == 'README.md':
+                  continue
+              candidate = root / rel
+              if candidate.is_file():
+                  candidate = candidate.parent
+              while candidate != root and root in candidate.parents:
+                  if candidate.parent == root and (candidate / 'Dockerfile').is_file():
+                      selected_dirs.add(candidate.resolve())
+                      break
+                  candidate = candidate.parent
+              if candidate == root and (root / 'Dockerfile').is_file():
+                  selected_dirs.add(root)
+          owner = os.environ['GITHUB_REPOSITORY_OWNER'].lower()
+          publish = event == 'push' and os.environ.get('GITHUB_REF') == 'refs/heads/main'
           items, slugs = [], set()
           for directory in sorted(selected_dirs):
               directory = directory.resolve()
               directory.relative_to(root)
-              dockerfile = directory / 'Dockerfile'
-              if not dockerfile.is_file() or dockerfile.is_symlink():
+              if not (directory / 'Dockerfile').is_file() or (directory / 'Dockerfile').is_symlink():
                   continue
               relative = directory.relative_to(root).as_posix()
               slug = relative.replace('/', '-') if relative != '.' else root.name
               if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', slug) or len(slug) > 64:
-                  raise SystemExit(f'{directory}: 靶机目录使用小写英文、数字和连字符，最多 64 字符')
+                  raise SystemExit(f'Invalid Lab directory slug: {slug}')
               if slug in slugs:
-                  raise SystemExit(f'靶机标识重复: {slug}')
+                  raise SystemExit(f'Duplicate Lab slug: {slug}')
               slugs.add(slug)
-              if publishing:
-                  image = f'ghcr.io/{owner}/attackbox-labs:{slug}-v{version}'
-              elif automatic_publish:
-                  image = f'ghcr.io/{owner}/attackbox-labs:{slug}-latest'
-              else:
-                  image = f'attackbox-lab-check:{slug}'
-              sha_image = f'ghcr.io/{owner}/attackbox-labs:{slug}-sha-{os.environ["HEAD_SHA"][:12]}' if automatic_publish else ''
+              image = f'ghcr.io/{owner}/attackbox-labs:{slug}-latest' if publish else f'attackbox-lab-check:{slug}'
+              sha_image = f'ghcr.io/{owner}/attackbox-labs:{slug}-sha-{head[:12]}' if publish else ''
               items.append({'context': directory.relative_to(repo).as_posix(), 'slug': slug,
-                  'image': image, 'sha_image': sha_image,
-                  'version': version if publishing else ''})
-
+                            'image': image, 'sha_image': sha_image})
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
-              matrix_items = items or [{'context': '', 'slug': 'none', 'image': 'none', 'version': ''}]
-              output.write('matrix=' + json.dumps({'include': matrix_items}) + '\n')
-              output.write('has_labs=' + ('true' if items else 'false') + '\n')
-          print('Selected lab builds:', ', '.join(item['context'] for item in items) or '(none)')
+              matrix_items = items or [{'context': '', 'slug': 'none', 'image': 'none', 'sha_image': ''}]
+              output.write('matrix=' + json.dumps({'include': matrix_items}) + '\\n')
+              output.write('has_labs=' + ('true' if items else 'false') + '\\n')
+          print('Selected Lab builds:', ', '.join(item['context'] for item in items) or '(none)')
           PY
 
   build:
