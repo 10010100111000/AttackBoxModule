@@ -52,7 +52,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
  && mkdir -p /run/mysqld /run/sshd /var/www/html /opt/dog /etc/sudoers.d /var/lib/mailpit \
  && chown mailpit:mailpit /var/lib/mailpit \
  && chown mysql:mysql /run/mysqld \
- && printf 'johncusack ALL=(root) NOPASSWD: /usr/local/bin/bee\n' > /etc/sudoers.d/dog-bee \
+ && printf 'johncusack ALL=(root) /usr/local/bin/bee\n' > /etc/sudoers.d/dog-bee \
  && chmod 0440 /etc/sudoers.d/dog-bee \
  && printf 'PasswordAuthentication yes\nPermitRootLogin no\n' > /etc/ssh/sshd_config.d/99-dog.conf
 COPY --from=mailpit /usr/local/bin/mailpit /usr/local/bin/mailpit
