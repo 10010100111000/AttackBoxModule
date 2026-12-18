@@ -604,3 +604,82 @@ jobs:
           test -n "$digest"
           printf '%s\n\n' '### 镜像已发布' "$IMAGE" "版本：v$VERSION" "Git SHA：$GITHUB_SHA" "提交标签：$SHA_IMAGE" "Manifest 摘要：$digest" >> "$GITHUB_STEP_SUMMARY"
           printf '%s\n' '部署请使用不可变版本标签，不要使用 latest。' >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p release-record
+          export RELEASE_DIGEST="$digest"
+          python3 <<'PY'
+          import json, os
+          record = {
+              "slug": os.environ["SLUG"],
+              "image": os.environ["IMAGE"],
+              "immutable_tag": os.environ["SHA_IMAGE"],
+              "version": os.environ["VERSION"],
+              "commit": os.environ["GITHUB_SHA"],
+              "digest": os.environ["RELEASE_DIGEST"],
+              "run_url": f'{os.environ["GITHUB_SERVER_URL"]}/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/{os.environ["GITHUB_RUN_ID"]}'
+          }
+          with open(f'release-record/{record["slug"]}.json', 'w') as f:
+              json.dump(record, f, indent=2)
+              f.write(chr(10))
+          PY
+      - name: Upload release metadata
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab-release-${{ matrix.slug }}
+          path: release-record/${{ matrix.slug }}.json
+          if-no-files-found: error
+          retention-days: 30
+
+  record-release:
+    needs: [plan, build]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.plan.outputs.has_labs == 'true' && needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: lab-release-catalog-main
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Download release metadata
+        uses: actions/download-artifact@v4
+        with:
+          pattern: lab-release-*
+          path: release-records
+          merge-multiple: true
+      - name: Update published image records
+        run: |
+          set -euo pipefail
+          python3 <<'PY'
+          import json
+          from pathlib import Path
+          catalog_path = Path("catalog/web-curriculum.json")
+          catalog = json.loads(catalog_path.read_text())
+          records = [json.loads(p.read_text()) for p in sorted(Path("release-records").glob("*.json"))]
+          if not records:
+              raise SystemExit("No release metadata artifacts found")
+          machines = {m["id"]: m for m in catalog["machines"]}
+          for record in records:
+              machine = machines.get(record["slug"])
+              if machine is None:
+                  raise SystemExit(f'Published Lab {record["slug"]} is absent from catalog; refusing silent release')
+              machine["published_image"] = record["image"]
+              machine["published_image_immutable_tag"] = record["immutable_tag"]
+              machine["published_commit"] = record["commit"]
+              machine["published_image_digest"] = record["digest"]
+              machine["published_image_version"] = record["version"]
+              machine["image_publish_evidence"] = record["run_url"]
+          catalog_path.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + chr(10))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog/web-curriculum.json
+          if git diff --cached --quiet; then
+            echo "Catalog already contains the published image metadata."
+          else
+            git commit -m "chore(catalog): record published Lab image versions"
+            git push origin HEAD:main
+          fi
