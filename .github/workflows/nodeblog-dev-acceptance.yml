@@ -155,12 +155,13 @@ jobs:
           EXPECTED_FLAG_01: ${{ steps.flags.outputs.flag01 }}
           EXPECTED_FLAG_02: ${{ steps.flags.outputs.flag02 }}
           EXPECTED_FLAG_03: ${{ steps.flags.outputs.flag03 }}
-          TARGET_URL: http://nodeblog-target:5000
         run: |
+          target_ip="$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' nodeblog-target)"
+          test -n "$target_ip"
           docker run --rm \
             --network ttp-nodeblog-dev \
             -v "$GITHUB_WORKSPACE/labs/nodeblog/tests/attack.py:/attack.py:ro" \
-            -e TARGET_URL \
+            -e TARGET_URL="http://$target_ip:5000" \
             -e EXPECTED_FLAG_01 \
             -e EXPECTED_FLAG_02 \
             -e EXPECTED_FLAG_03 \
