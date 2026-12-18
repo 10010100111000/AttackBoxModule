@@ -11,7 +11,7 @@ rm -f .login.php.swp login.php.swp
 VIM_BIN="$(command -v vim.tiny || command -v vim)"
 test -n "$VIM_BIN"
 
-TERM=xterm "$VIM_BIN" -Nu NONE -i NONE -es -c 'sleep 30' login.php >/tmp/base-vim-swap.log 2>&1 &
+TERM=xterm "$VIM_BIN" -Nu NONE -i NONE -es -c 'call setline("$", getline("$") . " ")' -c 'sleep 30' login.php >/tmp/base-vim-swap.log 2>&1 &
 vim_pid=$!
 cleanup() {
   kill -9 "$vim_pid" 2>/dev/null || true
