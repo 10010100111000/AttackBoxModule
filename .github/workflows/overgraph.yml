@@ -6,21 +6,11 @@ on:
     paths:
       - 'labs/overgraph/**'
       - 'challenges/overgraph-*/**'
-      - 'catalog/web-curriculum.json'
-      - 'docs/EXISTING_WEB_LAB_INVENTORY.md'
-      - 'docs/LAB_SKILL_COVERAGE.md'
-      - 'scripts/validate_web_curriculum.py'
-      - 'scripts/generate_lab_skill_coverage.py'
       - '.github/workflows/overgraph.yml'
   pull_request:
     paths:
       - 'labs/overgraph/**'
       - 'challenges/overgraph-*/**'
-      - 'catalog/web-curriculum.json'
-      - 'docs/EXISTING_WEB_LAB_INVENTORY.md'
-      - 'docs/LAB_SKILL_COVERAGE.md'
-      - 'scripts/validate_web_curriculum.py'
-      - 'scripts/generate_lab_skill_coverage.py'
       - '.github/workflows/overgraph.yml'
   workflow_dispatch:
 
