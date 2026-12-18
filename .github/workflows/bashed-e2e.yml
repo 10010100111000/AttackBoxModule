@@ -106,7 +106,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for stage in web full; do
+          for stage in web root full; do
             target="bashed-$stage-target"
             network="bashed-$stage-e2e"
             echo "=== Fresh Bashed target: $stage Challenge ==="
@@ -118,7 +118,6 @@ jobs:
             }
             trap cleanup EXIT
             docker run -d --name "$target" --network "$network" \
-              --network-alias bashed-target --memory 256m --cpus 1 --pids-limit 192 \
               ttp-bashed:ci >/dev/null
             ready=0
             for attempt in $(seq 1 60); do
@@ -133,12 +132,14 @@ jobs:
               sleep 2
             done
             test "$ready" = 1
+            target_ip="$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$target")"
+            python3 -c 'import ipaddress,sys; ipaddress.ip_address(sys.argv[1])' "$target_ip"
             if [ "$stage" = web ]; then
               docker run --rm --network "$network" --memory 1g --cpus 2 --pids-limit 256 \
-                -e TARGET_URL=http://bashed-target ttp-bashed-browser:ci
+                -e TARGET_URL="http://$target_ip" ttp-bashed-browser:ci
             fi
             docker run --rm --name "bashed-$stage-attacker" --network "$network" \
-              -e TARGET_URL=http://bashed-target \
+              -e TARGET_URL="http://$target_ip" \
               -e BASHED_STAGE="$stage" \
               -e EXPECTED_USER_FLAG="$USER_FLAG" \
               -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
@@ -148,7 +149,7 @@ jobs:
             trap - EXIT
           done
           echo "PASS: Web-only Challenge stopped after the www-data User Flag on its own fresh target; no sudo pivot or cron modification"
-          echo "PASS: Root and Integrated Challenges each start from a clean target and complete the original phpbash -> sudo scriptmanager -> root cron path"
+          echo "PASS: Root-only and Integrated Challenges each start from a separate clean target and complete the original phpbash -> sudo scriptmanager -> root cron path"
 
       - name: Commit verified release artifacts
         if: github.event_name == 'workflow_dispatch'
