@@ -82,7 +82,7 @@
 - Era：完整综合玩家链 Run #49407750300 已通过；独立 Challenge 文件仍有累计映射待复核项，不重复执行已通过的集成链。
 - Expressway：Root Challenge 累计 User+Root、User Challenge 单枚 User Flag、入口和 Hint 均由静态 Content Run #49763498118 验证；Service Smoke Run #49764130960 通过真实 sudo 版本、IKE/TFTP 服务和健康检查。旧 Player Run #49763127946 的 User 模式未在 User Flag 后停止，已修正测试与 workflow。最新 Player Run #49764172889 在两个全新目标分别验收：User 模式取得精确 User Flag 后立即停止，Root 模式从新目标重走 IKE→SSH 并验证 User+Root，包含 sudo 1.9.13p3 与 1.9.17 两条 Root 路径。Expressway 标记完成；Lab 仍未收录 catalog，未正式发布。
 
-**当前工作位置（2026-12-19）：74 个 Lab 目录均已有实现与验收证据。catalog 收录 72 台，现已全部为 `full_chain_ci/passed`；另有未收录 catalog 的 CrossFit、Expressway，两者也已完成独立验收。Dog #50241715680 的三个独立目标 Root 阶段包含连续公开 HTTP→CMS→SSH→sudo Bee 链，最新静态合同 #50265013447 通过；Era #50346488813 六个 IP-first 全新目标通过，Root proof 明确验证 UID 0 与 root.txt 可读；Ledger #47143215578 三个独立新卖家账户完成三道累积 Web Challenge，第三个账户完整重走三阶段并取得三枚 Flag。三者的运行时/Challenge/Flag 在相应成功验收后未变化，均复用有效证据，不再重复运行 Docker。下一步回到主清单剩余未审查的独立 Challenge 文件，继续逐题核对正文、Quiz、Hint、Tag、入口与 Flag 累计。**
+**当前工作位置（2026-12-19）：74 个 Lab 目录与 74 个顶层 Dockerfile 均已有实现和验收记录。catalog 收录的 72 台现全部为 `full_chain_ci/passed`；CrossFit、Expressway 两台未收录 catalog，但已在主清单完成验收。Dog #50241715680、Era #50346488813、Ledger #47143215578 已分别确认其独立 Challenge 设计对应的完整玩家路径，catalog 状态已全部同步。主清单可复现口径为 284 条（74 Lab + 210 个 Challenge Markdown 候选）：267 条正式 Lab/Challenge 已完成，17 条 N/A（其中 5 份专题/合并占位 Challenge、12 份 README；README 均未读取且不是正式玩家题面）。因此没有尚未重建的 Lab，也没有待审查的正式 Challenge 文件。剩余工作转为审查分支最终核账与工程收尾；不创建 PR、不合并 main，未经用户确认不删除审查提示词。**
 
 ## Base 二次复核补充（2026-12-18）
 
@@ -405,7 +405,7 @@
 ### facts-web
 - [x] `challenges/facts-web/账户与主机访问审查.md` — Linux Fundamentals；删除非 Web HTTP URL；Summary/正文不提前列出对象存储服务，保留账户与主机访问学习目标；补充 role/S3/internal/trivia 的对应 Hint。CMS Admin/User 累计正确，复用 #49277161033。；合并验收证据：Linux Fundamentals；删除 HTTP URL，避免非 Web 题披露入口；Summary/正文不提前罗列对象存储服务，保留站点账户与主机普通用户访问的学习目标；增加 role/S3/internal/trivia 四个目标相关 Question 的 Hint。CMS Admin/User 累计正确。复用 #49277161033。
 ### file-security
-- [ ] `challenges/file-security/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [N/A] `challenges/file-security/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 — README 不是面向学员的正式 Challenge；按用户要求不读取 README，排除正文/Quiz/Hint/E2E 审查。
 ### forge
 - [x] `challenges/forge/Forge.md` — 完整 Root 学习路径，从目标初始状态重新完成 SSRF → FTP/FTPS → SSH → sudo/PDB，累计提交四枚 Flag。category 为 Linux Privilege Escalation，tags 为 SSRF/FTP/SSH/Sudo；正文明确最终 root 目标且不披露攻击路线。三种独立玩家路径由 Run #49771867305（commit `33ee5c07316e4b66db26d69cc77489e1c958b63c`）全绿验收；后续仅调整 Hint/目标措辞，Flag、入口和运行路径未变，可复用该 E2E。；合并验收证据：四枚正式 Flag 已由 `Forge formal Flag generation and player acceptance` #50065020539 生成并提交：Manifest `0.1.0`、四个镜像 seed、三份 Challenge 累计答案完全一致。正式工作流在三个独立干净目标分别完成 Web、User、Root 玩家链；Root 阶段真实进入 root PDB 并读取正式 Root Flag。早期 #50061473854 虽然三阶段玩家链通过，但 Git Push 因并发分支更新失败；已增加 Fetch/Rebase/Push 重试，最新 #50065020539 全部步骤成功，包括正式提交。
 ### forge-internal-portal
@@ -476,9 +476,9 @@
 ### ledger-stock-transfer
 - [x] `challenges/ledger-stock-transfer/Stock-Transfer.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据；合并验收证据：Web Security / Medium / IDOR / Business Logic。正文围绕普通卖家开票时的商品归属问题；Quiz 正确累计 Invoice + Inventory 两枚 Flag。Hint 指向正常开票时商品选择与商品所属卖家的关系。复用 Run #47152199307 Stage 2：第二个全新卖家账户完成正常注册、客户和商品创建，再将外部商品 ID 放入正常开票请求，取得受限商品记录 Flag。
 ### linux-privilege-escalation
-- [ ] `challenges/linux-privilege-escalation/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [N/A] `challenges/linux-privilege-escalation/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 — README 不是面向学员的正式 Challenge；按用户要求不读取 README，排除正文/Quiz/Hint/E2E 审查。
 ### network-services
-- [ ] `challenges/network-services/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [N/A] `challenges/network-services/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 — README 不是面向学员的正式 Challenge；按用户要求不读取 README，排除正文/Quiz/Hint/E2E 审查。
 ### nibbles
 - [x] `challenges/nibbles/Nibbles.md` — 综合题 Easy，IP:80 初始入口，发现博客目录后映射规范 CMS 域名；Quiz 覆盖目录、版本、管理员用户名/口令、CVE、My Image、PHP 执行用户、User Flag、personal.zip、sudo 脚本和 Root Flag；Hint 不泄露路径/payload。User/Root 两枚 Flag 与 0.1.0 Manifest 一致；静态合同 #50268531635、三个独立目标 E2E #50268641689 通过。
 ### nibbles-my-image-upload
@@ -632,16 +632,16 @@
 ### soulmate-ssh-foothold
 - [x] `challenges/soulmate-ssh-foothold/主机账户访问审查.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据；合并验收证据：非 Web User 专项不提供 HTTP URL/端口或用户名；Quiz 累计 Admin+Web+Credential+User 四枚 Flag，Credential Reuse/SSH Tag 与真实链一致；当前分支完整玩家链 E2E #50047423998 中 User 独立目标通过。
 ### sql-injection
-- [ ] `challenges/sql-injection/01-credential-gate/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
-- [ ] `challenges/sql-injection/02-union-ledger/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
-- [ ] `challenges/sql-injection/03-blind-recovery/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
-- [ ] `challenges/sql-injection/04-asset-gallery/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
-- [ ] `challenges/sql-injection/05-source-trail/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
-- [ ] `challenges/sql-injection/06-socket-ledger/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
-- [ ] `challenges/sql-injection/07-monitor-console/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
-- [ ] `challenges/sql-injection/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [N/A] `challenges/sql-injection/01-credential-gate/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 — README 不是面向学员的正式 Challenge；按用户要求不读取 README，排除正文/Quiz/Hint/E2E 审查。
+- [N/A] `challenges/sql-injection/02-union-ledger/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 — README 不是面向学员的正式 Challenge；按用户要求不读取 README，排除正文/Quiz/Hint/E2E 审查。
+- [N/A] `challenges/sql-injection/03-blind-recovery/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 — README 不是面向学员的正式 Challenge；按用户要求不读取 README，排除正文/Quiz/Hint/E2E 审查。
+- [N/A] `challenges/sql-injection/04-asset-gallery/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 — README 不是面向学员的正式 Challenge；按用户要求不读取 README，排除正文/Quiz/Hint/E2E 审查。
+- [N/A] `challenges/sql-injection/05-source-trail/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 — README 不是面向学员的正式 Challenge；按用户要求不读取 README，排除正文/Quiz/Hint/E2E 审查。
+- [N/A] `challenges/sql-injection/06-socket-ledger/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 — README 不是面向学员的正式 Challenge；按用户要求不读取 README，排除正文/Quiz/Hint/E2E 审查。
+- [N/A] `challenges/sql-injection/07-monitor-console/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 — README 不是面向学员的正式 Challenge；按用户要求不读取 README，排除正文/Quiz/Hint/E2E 审查。
+- [N/A] `challenges/sql-injection/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 — README 不是面向学员的正式 Challenge；按用户要求不读取 README，排除正文/Quiz/Hint/E2E 审查。
 ### ssrf-internal
-- [ ] `challenges/ssrf-internal/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [N/A] `challenges/ssrf-internal/README.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 — README 不是面向学员的正式 Challenge；按用户要求不读取 README，排除正文/Quiz/Hint/E2E 审查。
 ### strutted-user
 - [x] `challenges/strutted-user/SSH Foothold.md` — User 阶段累计 Tomcat Web Flag + james User Flag；不提供 HTTP URL。已修复重复 Tag、调整 Hint 为公开业务入口起步；Run #49758950947 在全新实例验证 Web+User 两枚 Flag。；合并验收证据：Linux Fundamentals；Quiz 累计 Tomcat Web Flag+james User Flag；不提供 HTTP URL/Host。Hint 指向公开上传服务和 Tomcat 凭据配置。复用 Strutted Run #49758950947 User 模式：独立新目标经 Web 上传取得 Web Flag，再 SSH james 取得 User Flag。
 ### strutted-linux
