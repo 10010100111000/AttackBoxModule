@@ -197,11 +197,13 @@ Flag 是玩家通过本题真实漏洞或权限边界取得的**业务目标标�
 ### D. 合并与发布判定
 
 - **PR 合并前**：最终提交上的工程 CI、Flag/Manifest/初始化数据/所有 Quiz 答案一致性检查，以及每个实际开放的独立 Flag 获取目标的真实利用 E2E 都必须通过。任一开放目标缺少证据、取得错误 Flag 或答案不一致，都不得合并。
+- **新 Lab 首次发布**：在 PR 中完成正常业务、Flag/Manifest/Quiz 一致性、工程 CI 和全部必需 E2E；合并后首次构建正式镜像，版本从 `v1.0.0` 开始。只有正式镜像成功推送 GHCR 并记录 Digest 后，Catalog 才能标记为已发布。
+
 - 某阶段暂时无法在标准环境复现时，可以明确延期，但必须从本次活跃 Challenge/Quiz 交付范围中撤下，并在 README/catalog 记录原因；不得保留为活跃目标后用 smoke 或工程检查冒充 PASS。不得删除已发布玩家进度或私自缩小已有发布目标，遇到历史进度约束先停止并协调。
 - `catalog/web-curriculum.json` 中的 `implemented_skills`、`validated_skills`、`lab_ci_status`、`e2e_ci_status` 按真实验证范围填写。只有真正执行了从公开入口开始的完整攻击链，才能标记完整全链 E2E；分阶段 PASS 不得谎称完整全链已验证。
 - G5 定稿 Challenge、修改 Flag/Quiz 或改变漏洞实现后，必须确保最终待合并提交有匹配的工程 CI、逐阶段 E2E 和 Flag/Quiz 一致性证据；必要时重跑，不能引用变更前的绿灯。
 - CI 失败时阅读 Job/日志，修复真实实现或测试前提后再跑；不得通过删除正常业务、降低断言或增加测试后门伪造 PASS。
-- **合并后**：`main` 的镜像工作流只识别发生变化的 Lab，构建镜像并推送 GHCR；不重复执行 Flag/Challenge 校验，不生成或改写 Flag/Challenge。检查镜像发布结果即可，不把“已合并”直接等同于“已发布”。
+- **合并后**：`main` 的镜像工作流只识别镜像输入发生变化的 Lab，重新构建正式镜像、执行启动/Healthcheck、分配不可变正式版本并推送 GHCR；不重复执行 E2E、Flag/Challenge 校验，不生成或改写 Flag/Challenge。记录 Git SHA、Flag Manifest 版本、镜像 Digest 和发布结果。仅文案、Quiz/Hint、测试脚本、Catalog、文档或不进入镜像的 CI 变化不得触发镜像构建。检查镜像发布结果即可，不把“已合并”直接等同于“已发布”。
 - Worker 部署和生产网络不属于本流程范围。
  
 
@@ -217,7 +219,7 @@ Flag 是玩家通过本题真实漏洞或权限边界取得的**业务目标标�
 
 必须防止以下假阳性：只检查 HTTP 200；只检查表存在；只在 E2E 临时创建用户/课程/订单后验证页面；所有请求都用管理员身份；测试使用了旧数据库卷；只验证静态页面没有验证业务数据；测试的镜像与最终发布镜像不是同一构建产物。
 
-镜像可追溯性：记录最终测试镜像的 commit、image tag 和 digest。发布流程应尽可能直接提升/复用已验收的不可变镜像产物；若发布必须重新构建，必须确认构建输入和最终 digest 的对应关系，并对最终产物执行必要验证。不得用“同一个 tag”代替 digest/commit 追溯。
+镜像可追溯性：PR 记录测试代码的 commit 与 E2E 结果；main 记录正式镜像的 Git SHA、正式 tag、Digest 和 Flag Manifest 版本。PR 测试镜像与 main 正式镜像允许有不同 Digest，因为 main 会重新构建；二者必须来自同一已合并源码和一致的构建配置。不得用“同一个 tag”代替 digest/commit 追溯。
 
 ## 5. Web 正常功能就绪后，正式编写 Challenge（制作门 G5）
 
