@@ -82,7 +82,7 @@
 - Era：完整综合玩家链 Run #49407750300 已通过；独立 Challenge 文件仍有累计映射待复核项，不重复执行已通过的集成链。
 - Expressway：Root Challenge 累计 User+Root、User Challenge 单枚 User Flag、入口和 Hint 均由静态 Content Run #49763498118 验证；Service Smoke Run #49764130960 通过真实 sudo 版本、IKE/TFTP 服务和健康检查。旧 Player Run #49763127946 的 User 模式未在 User Flag 后停止，已修正测试与 workflow。最新 Player Run #49764172889 在两个全新目标分别验收：User 模式取得精确 User Flag 后立即停止，Root 模式从新目标重走 IKE→SSH 并验证 User+Root，包含 sudo 1.9.13p3 与 1.9.17 两条 Root 路径。Expressway 标记完成；Lab 仍未收录 catalog，未正式发布。
 
-**当前工作位置：Soccer Lab 与 Challenge 已完成复核（IP-first 玩家 E2E #50332249703、117 项桌面 Chromium Review #50332233051 全绿）。下一项处理 Usage Lab 的 Composer 依赖锁定，消除 `composer.lock` 缺失导致的传递依赖漂移。**
+**当前工作位置（2026-12-19）：Usage Lab 的四道 Challenge、锁文件版本玩家 E2E、桌面 Chromium 与正常业务复验均已通过，Lab 已关闭。下一步进入全局 E2E 证据与 catalog 状态对账：优先处理 catalog 中仍标记 `partial/configured`、但主清单已有较新成功 Run 的 Dog、Era、Ledger、Strutted、Underpass，核对证据提交与当前运行时代码是否一致，再同步结构化状态；不得仅凭旧 catalog 状态重复运行 E2E。**
 
 ## Base 二次复核补充（2026-12-18）
 
@@ -1496,3 +1496,16 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - 前端：源码盘点确认首页、Sign in、Docs Overview、Getting Started、Examples、Layout、Sidebar 页面与内部链接均有对应路由；Sign in 有正常/错误状态；Examples 下载链接对应真实 API。当前玩家 E2E 通过 HTTP 验证部分页面和路由，但**尚无桌面浏览器对导航点击、表单交互、CSS/静态资源和错误反馈的完整验收**，因此前端完整性仍待浏览器验收，不能将 Lab / 五份 Challenge 全部标记为最终 PASS。
 - 当前判定：Flag / Manifest / Challenge 累计映射与 IP-first 玩家 E2E 已通过；Terraform 为改编路径且已准确披露；桌面浏览器交互验收待补。Previous Lab 与相关 Challenge 暂保留部分完成，不提前关闭。后续先补浏览器普通用户路径验收，再按主清单顺序继续。
 
+
+
+## 跨 Lab E2E 证据复核（2026-12-19）
+
+Usage Lab 关闭后，开始核对 catalog 中遗留的 E2E 状态。以下 Run 已检查 GitHub Actions job/step 结果及工作流内容：
+
+- Dog：独立阶段玩家 E2E #50241715680 成功，工作流明确对 Web-only、User、Root 使用三个独立干净目标；正常业务与桌面 Chromium #50241715611 成功。catalog 仍为 `lab_ci_status=partial`，属于状态滞后候选。
+- Era：Smoke / 玩家验收 #49767754163 成功。工作流执行六个全新目标（Archive、Identity、FTP、User、Root、Integrated）；外部攻击容器从公开 IP:80 发现文件门户 Host，完成注册登录、IDOR 下载备份、离线 bcrypt 恢复、真实 FTP、账户恢复、SSH2 命令执行及签名监控替换；User/Root Flag 通过 SSH2 回传并与只读 Manifest 比对。没有用 docker exec 直接读取玩家 Flag。catalog 的 Lab 状态仍为 partial，属于状态滞后候选。
+- Ledger：HTTP 玩家 E2E #47143215578 成功；工作流包含非特权客户端真实 HTTP 阶段与桌面 Chromium 检查。catalog 仍为 partial，需在同步前确认对应运行时代码未在该 Run 后变化。
+- Strutted：#49758950947 成功；工作流同时执行连续 Web→SSH User→tcpdump Root 玩家链，以及 Web/User/Root 三种 Challenge 各自独立干净目标的阶段验收。Flag/Quiz 静态合同、正常 Web 业务、真实漏洞上传、重启恢复及权限边界步骤均通过。catalog 仍为 `e2e_ci_status=configured`，与已有成功 Run 不一致。
+- Underpass：#49274115857 成功；工作流中的外部非特权客户端从 SNMP system walk 开始，登录真实 daloRADIUS operator，发现 svcMosh 的 MD5-Password 并离线恢复，随后经 SSH 读取 User Flag，再经真实 Mosh UDP PTY 以 UID 0 读取 Root Flag；Manifest 精确比对通过。DB CRUD 和容器内权限断言仅作为辅助检查，不替代外部玩家链。catalog 仍为 `e2e_ci_status=configured`，与已有成功 Run 不一致。
+
+**本次结论：** 上述五项已有成功 E2E 证据，不应因为 catalog 的旧状态而盲目重跑。下一步需逐项比较各 Run 对应源码提交与当前分支的 `labs/<slug>/`、Flag Manifest、Challenge 和测试文件差异；只有相关运行时或测试变化才重新验收。当前尚未修改 catalog，避免在未完成 SHA 对账前把历史成功误写成当前 HEAD 证据。
