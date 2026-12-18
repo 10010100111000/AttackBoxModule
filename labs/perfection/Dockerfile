@@ -16,7 +16,7 @@ RUN apt-get update \
 COPY app/ /home/susan/ruby_app/
 COPY mail/susan /var/mail/susan
 COPY config/nginx.conf /etc/nginx/sites-available/default
-COPY config/sshd.conf /etc/ssh/sshd_config.d/99-perfection.conf
+COPY config/sshd.conf /etc/ssh/sshd_config.d/00-perfection.conf
 COPY scripts/entrypoint.sh /usr/local/bin/perfection-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/perfection-healthcheck
 COPY scripts/seed_database.sh /usr/local/bin/perfection-seed-database
@@ -37,6 +37,10 @@ RUN set -eux; \
     ruby -c /home/susan/ruby_app/main.rb; \
     ruby -e 'require "sinatra/base"; require "webrick"; puts "Sinatra/WEBrick dependencies loaded"'; \
     sshd -t; \
+    passwd -S susan | awk '$2 == "P"'; \
+    sshd -T -C user=susan,host=localhost,addr=127.0.0.1 | grep -qx 'passwordauthentication yes'; \
+    sshd -T -C user=susan,host=localhost,addr=127.0.0.1 | grep -qx 'usepam yes'; \
+    sshd -T -C user=susan,host=localhost,addr=127.0.0.1 | grep -qx 'allowusers susan'; \
     rm -f /etc/ssh/ssh_host_*; \
     sqlite3 /home/susan/Migration/pupilpath_credentials.db 'SELECT name FROM users' | grep -qx 'Susan Miller'; \
     nginx -t
