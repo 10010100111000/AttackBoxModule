@@ -235,7 +235,7 @@ iptables -A PREROUTING -s <client-address> -t mangle -j DROP
 
 ### 构造 uWSGI 请求
 
-先从源码中读取 Flask `SECRET_KEY`，并使用 Flask 自身的签名接口生成 qtc 会话 Cookie 与有效的 Flask-WTF CSRF Token。qtc 在初始化数据库时首先创建，因此其本地用户 ID 为 1。Flask-Login 0.4.1 使用 `user_id` 会话字段；使用源码中暴露的 Flask `SECRET_KEY` 对该会话签名后，Worker 会按正常的 Flask-Login 用户加载流程识别 qtc。以下脚本通过真实 Unix Socket 发送 uWSGI 二进制协议请求；它没有直接调用 Flask 函数，也没有直接调用 D-Bus：
+先从源码中读取 Flask `SECRET_KEY`，并使用 Flask 自身的签名接口生成 qtc 会话 Cookie 与有效的 Flask-WTF CSRF Token。qtc 在初始化数据库时首先创建，因此其本地用户 ID 为 1。以下脚本通过真实 Unix Socket 发送 uWSGI 二进制协议请求；它没有直接调用 Flask 函数，也没有直接调用 D-Bus：
 
 ~~~bash
 $ PYTHONPATH=/install/lib/python3.6/site-packages:/opt/oouch/consumer python - <<'PY'
