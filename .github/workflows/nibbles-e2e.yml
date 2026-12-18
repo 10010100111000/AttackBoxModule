@@ -8,7 +8,6 @@ on:
     branches: [main, lab/htb-nibbles-single-machine, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/nibbles/**"
-      - "scripts/generate_nibbles_release.py"
   workflow_dispatch:
 
 permissions:
@@ -28,77 +27,13 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 1
 
-      - name: Verify committed Manifest, image seeds and Challenge Quiz answers
+      - name: Verify committed Manifest, seeds and all Challenge content
         id: flags
         shell: bash
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          import json
-          import os
-          import pathlib
-          import re
-
-          root = pathlib.Path(".")
-          flag_dir = root / "labs/nibbles/flags"
-          user_flag = (flag_dir / "user.txt").read_text(encoding="utf-8").strip()
-          root_flag = (flag_dir / "root.txt").read_text(encoding="utf-8").strip()
-          flag_pattern = re.compile(r"TTP\{[a-z2-7]{16}\}")
-          assert flag_pattern.fullmatch(user_flag), "invalid baked User Flag format"
-          assert flag_pattern.fullmatch(root_flag), "invalid baked Root Flag format"
-          assert user_flag != root_flag, "User and Root Flags must be distinct"
-
-          manifests = []
-          for path in sorted((flag_dir / "releases").glob("*.json")):
-              manifest = json.loads(path.read_text(encoding="utf-8"))
-              assert manifest.get("version") == path.stem, f"Manifest version mismatch: {path}"
-              flags = manifest.get("flags", {})
-              assert set(flags) == {"user", "root"}, f"Manifest Flag set mismatch: {path}"
-              assert flag_pattern.fullmatch(flags["user"]), f"invalid User Flag in {path}"
-              assert flag_pattern.fullmatch(flags["root"]), f"invalid Root Flag in {path}"
-              if flags == {"user": user_flag, "root": root_flag}:
-                  manifests.append(path)
-          assert len(manifests) == 1, f"expected one Manifest matching both image seeds, found {len(manifests)}"
-
-          def blocks(content):
-              return re.findall(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$", content)
-
-          def check_challenge(relative_path, expected_questions, expected_flags, category, tags, web_entry):
-              path = root / relative_path
-              assert path.is_file(), f"missing Challenge: {relative_path}"
-              content = path.read_text(encoding="utf-8")
-              assert re.search(r"(?m)^lab: nibbles[ \t]*$", content), f"wrong Lab binding: {relative_path}"
-              assert re.search(rf"(?m)^category: {re.escape(category)}$", content), f"wrong category: {relative_path}"
-              assert re.search(r"(?m)^summary: .+\S", content), f"missing summary: {relative_path}"
-              assert re.search(r"(?m)^level: easy$", content), f"wrong difficulty: {relative_path}"
-              metadata = content.split("---", 2)[1].splitlines()
-              tag_start = metadata.index("tags:")
-              actual_tags = []
-              for line in metadata[tag_start + 1:]:
-                  if not line.startswith("  - "):
-                      break
-                  actual_tags.append(line[4:])
-              assert actual_tags == tags, (relative_path, actual_tags, tags)
-
-              quiz_blocks = blocks(content)
-              flag_blocks = []
-              question_blocks = []
-              for index, block in enumerate(quiz_blocks, start=1):
-                  kind = re.search(r"(?m)^kind:[ \t]*(question|flag)[ \t]*$", block)
-                  assert kind, f"Quiz {index} has no supported kind in {relative_path}"
-                  assert re.search(r"(?m)^prompt:[ \t]*\|[ \t]*$", block), f"Quiz {index} has no prompt"
-                  answers = re.findall(r'(?m)^answer: "([^"]+)"[ \t]*
-
-          for value in (user_flag, root_flag):
-              print("::add-mask::" + value)
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"user={user_flag}\n")
-              output.write(f"root={root_flag}\n")
-              output.write(f"version={manifests[0].stem}\n")
-          print("Manifest = user.txt/root.txt = all Flag Quiz answers: PASS")
-          print(f"Guided Mode Questions and Hints: {counts}")
-          print("Three independent Challenge files: PASS")
-          PY
+          python3 -m py_compile labs/nibbles/tests/challenge_content_check.py
+          python3 labs/nibbles/tests/challenge_content_check.py
 
       - name: Verify Flag generator is idempotent and preserves Question answers
         env:
