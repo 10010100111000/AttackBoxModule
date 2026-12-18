@@ -2,8 +2,10 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -11,6 +13,7 @@ import (
 )
 
 const examplesDirectory = "/home/jeremy/docker/previous/public/examples"
+const allowedSourceDirectory = "/root/examples"
 
 func main() {
 	plugin.Serve(&plugin.ServeOpts{ProviderFunc: provider})
@@ -43,13 +46,34 @@ func exampleResource() *schema.Resource {
 	}
 }
 
+func resolveSourcePath(source string) (string, error) {
+	root, err := filepath.EvalSymlinks(allowedSourceDirectory)
+	if err != nil {
+		return "", fmt.Errorf("resolve approved source directory: %w", err)
+	}
+	candidate, err := filepath.EvalSymlinks(source)
+	if err != nil {
+		return "", fmt.Errorf("resolve source path: %w", err)
+	}
+	relative, err := filepath.Rel(root, candidate)
+	if err != nil {
+		return "", fmt.Errorf("compare source path: %w", err)
+	}
+	if relative == "." || relative == ".." || strings.HasPrefix(relative, ".."+string(os.PathSeparator)) {
+		return "", fmt.Errorf("source path must resolve inside %s", root)
+	}
+	return candidate, nil
+}
+
 func createExample(ctx context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
-	source := data.Get("source_path").(string)
+	source, err := resolveSourcePath(data.Get("source_path").(string))
+	if err != nil {
+		return diag.FromErr(err)
+	}
 	contents, err := os.ReadFile(source)
 	if err != nil {
 		return diag.FromErr(err)
 	}
-
 	destination := filepath.Join(examplesDirectory, filepath.Base(source))
 	if err := os.MkdirAll(examplesDirectory, 0755); err != nil {
 		return diag.FromErr(err)
