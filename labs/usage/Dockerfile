@@ -8,7 +8,7 @@ RUN microdnf module enable -y php:8.1 \
       php-xml php-curl php-bcmath php-zip php-gd php-intl php-opcache \
       curl tar gzip unzip git ca-certificates \
  && microdnf clean all
-COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
+COPY --from=composer:2.8.12 /usr/bin/composer /usr/local/bin/composer
 WORKDIR /var/www/usage
 RUN curl -fsSL https://codeload.github.com/laravel/laravel/tar.gz/7effeb99ec1568f006ed95e60d3e7dfeed1b8160 \
       | tar -xz --strip-components=1 \
