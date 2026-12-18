@@ -1,11 +1,15 @@
 ---
-summary: 普通用户能够参与系统维护，这些日常职责是否授予了超出预期的权限？
+summary: "普通用户能够参与系统维护，这些日常职责是否授予了超出预期的权限？"
 level: hard
 category: Linux Privilege Escalation
 tags:
-  - Fail2ban
   - Sudo
-  - Service Configuration
+  - Fail2ban
+  - SQLi
+  - Path Traversal
+  - LFI
+  - DNS
+  - SSH
 lab: trick
 ---
 
