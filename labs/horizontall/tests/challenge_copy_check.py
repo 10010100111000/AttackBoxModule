@@ -18,6 +18,14 @@ FLAG_IDS = {
     "user-flag": MANIFEST["flags"]["user"],
     "root-flag": MANIFEST["flags"]["root"],
 }
+EXPECTED_TAGS = {
+    "horizontall-stage-one": ["Authentication Bypass", "Command Injection", "SSH"],
+    "horizontall-stage-two": ["Authentication Bypass", "Command Injection", "SSH", "Insecure Deserialization"],
+}
+EXPECTED_CATEGORIES = {
+    "horizontall-stage-one": "Web Security",
+    "horizontall-stage-two": "Linux Privilege Escalation",
+}
 EXPECTED_QUIZZES = {
     "horizontall-stage-one": [
         ("question", "识别公开评价数据的来源", "提交首页加载评价数据时使用的主机名。", "api-prod.horizontall.test"),
@@ -34,6 +42,7 @@ APPROVED_TAGS = {
     "authentication bypass",
     "command injection",
     "insecure deserialization",
+    "ssh",
 }
 FORBIDDEN = (
     "strapi", "laravel", "ignition", "cve-", "ssh", "port forwarding",
@@ -104,7 +113,13 @@ def main() -> None:
     for challenge_id, path in CHALLENGES.items():
         text = path.read_text(encoding="utf-8")
         frontmatter, _ = split_frontmatter(text, path)
-        searchable_frontmatter, _ = remove_tag_field(frontmatter, path)
+        searchable_frontmatter, tags = remove_tag_field(frontmatter, path)
+        if tags != EXPECTED_TAGS[challenge_id]:
+            raise SystemExit(f"{path}: Tags do not match the cumulative player path: {tags}")
+        if not re.search(rf"(?m)^category: {re.escape(EXPECTED_CATEGORIES[challenge_id])}$", frontmatter):
+            raise SystemExit(f"{path}: primary category does not match the Challenge objective")
+        if not re.search(r"(?m)^level: easy$", frontmatter):
+            raise SystemExit(f"{path}: expected the original Easy difficulty")
 
         # Quiz answers are server-side grading data and are not rendered to players.
         # Exclude them from the public-copy leak scan while validating them below.
@@ -138,16 +153,15 @@ def main() -> None:
             )
             if actual[3] != expected_answer:
                 raise SystemExit(f"{path}: quiz {index} answer does not match its expected value")
-            if expected_item[0] == "flag":
-                block_lines = block.splitlines()
-                hint_index = next((i for i, line in enumerate(block_lines) if line.startswith("hint:")), None)
-                hint_value = ""
-                if hint_index is not None:
-                    hint_value = block_lines[hint_index].partition(":")[2].strip()
-                    if hint_value == "|":
-                        hint_value = next((line.strip() for line in block_lines[hint_index + 1:] if line.startswith("  ") and line.strip()), "")
-                if not hint_value:
-                    raise SystemExit(f"{path}: Flag quiz {index} needs a non-empty Hint")
+            block_lines = block.splitlines()
+            hint_index = next((i for i, line in enumerate(block_lines) if line.startswith("hint:")), None)
+            hint_value = ""
+            if hint_index is not None:
+                hint_value = block_lines[hint_index].partition(":")[2].strip()
+                if hint_value == "|":
+                    hint_value = next((line.strip() for line in block_lines[hint_index + 1:] if line.startswith("  ") and line.strip()), "")
+            if not hint_value:
+                raise SystemExit(f"{path}: quiz {index} needs a non-empty Hint")
             if not any(line.strip() == "match: trim" for line in block.splitlines()):
                 raise SystemExit(f"{path}: quiz {index} must use match: trim")
             if expected_item[0] == "flag":
