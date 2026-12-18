@@ -70,7 +70,7 @@ jobs:
               "challenges/previous-file-read/Download.md": {
                   "answers": [flags["web"], flags["file"]],
                   "category": "Web Security",
-                  "tags": ["Path Traversal", "File Read"],
+                  "tags": ["Next.js", "Authentication Bypass", "Path Traversal", "File Read"],
               },
               "challenges/previous-linux-foothold/SSH.md": {
                   "answers": [flags["web"], flags["file"], flags["user"]],
