@@ -15,6 +15,17 @@ lab: nibbles
 一套博客系统允许管理员维护站点图片。你受托检查这项媒体管理功能：从公开站点开始，识别实际运行的 CMS，调查图片配置流程，并确认应用服务账户是否会执行不可信上传内容。
 
 ~~~quiz
+title: 定位博客应用目录
+kind: question
+prompt: |
+  首页 HTML 源码中的注释指向了哪个应用目录？
+answer: "/nibbleblog/"
+match: trim
+hint: |
+  查看首页原始 HTML，留意浏览器正常显示内容之外的注释。
+~~~
+
+~~~quiz
 title: 确认 CMS 版本
 kind: question
 prompt: |
@@ -36,17 +47,6 @@ hint: |
   查看应用公开的用户资料，确认实际登记的用户名，而不是根据登录页面猜测。
 ~~~
 
-
-~~~quiz
-title: 定位博客应用目录
-kind: question
-prompt: |
-  首页 HTML 源码中的注释指向了哪个应用目录？
-answer: "/nibbleblog/"
-match: trim
-hint: |
-  查看首页原始 HTML，留意浏览器正常显示内容之外的注释。
-~~~
 
 ~~~quiz
 title: 确认后台默认密码
