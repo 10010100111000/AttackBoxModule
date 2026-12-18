@@ -14,10 +14,6 @@ on:
       - "challenges/cat-user/**"
       - "challenges/cat-complete/**"
       - "scripts/generate_cat_release.py"
-      - "catalog/machine-research.json"
-      - "catalog/web-curriculum.json"
-      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
-      - "docs/LAB_SKILL_COVERAGE.md"
       - ".github/workflows/cat-lab.yml"
   pull_request:
     paths:
