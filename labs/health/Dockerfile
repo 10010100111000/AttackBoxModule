@@ -29,8 +29,10 @@ RUN mkdir -p public/css && cp resources/css/app.css public/css/app.css \
  && php -l routes/console.php
 
 RUN curl -fsSL --retry 3 https://github.com/gogs/gogs/releases/download/v0.5.5/linux_amd64.zip -o /tmp/gogs.zip \
+ && test "$(stat -c %s /tmp/gogs.zip)" = "7831817" \
  && unzip -q /tmp/gogs.zip -d /opt \
  && chmod +x /opt/gogs/gogs \
+ && test "$(od -An -t x1 -j 18 -N 2 /opt/gogs/gogs | tr -d " \\n")" = "3e00" \
  && /opt/gogs/gogs --version \
  && rm -f /tmp/gogs.zip
 
