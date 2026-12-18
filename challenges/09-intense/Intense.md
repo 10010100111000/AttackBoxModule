@@ -2,8 +2,7 @@
 category: Web Security
 tags:
   - SQLi
-  - SQLite
-  - Session Forgery
+  - Authentication Bypass
   - Path Traversal
 summary: 社区消息服务公开提供应用源码，并设有登录后的管理区域。检查消息提交流程、身份验证和管理功能之间的安全边界。
 level: hard
@@ -30,5 +29,5 @@ prompt: |
 answer: "TTP{izutvh7ypybtnpgu}"
 match: trim
 hint: |
-  从正常消息提交流程入手，观察异常输入对应用响应的影响。获得更多账户信息后，再检查登录 Cookie 的签名方式与字段解析规则；最后留意管理日志功能对文件路径的处理边界。
+  观察消息提交时 SQLite 对不同输入的响应差异，判断是否能从中确认数据库记录。随后检查登录 Cookie 的签名构造与字段解析顺序，再留意管理日志功能如何处理用户提供的文件路径。
 ```
