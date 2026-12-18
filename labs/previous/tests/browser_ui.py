@@ -29,8 +29,8 @@ with sync_playwright() as p:
     check("PreviousJS" in page.title() and page.get_by_role("heading", name="Build what comes next.").is_visible(),
           "homepage title and hero content render")
     check(page.get_by_role("link", name="Read the Docs").is_visible(), "homepage exposes a working Docs entry")
-    check(page.get_by_role("link", name="Get Started").is_visible(), "homepage exposes a working sign-in entry")
-    check(page.get_by_role("link", name="Sign in").is_visible(), "homepage navigation exposes the sign-in route")
+    check(page.locator("header.topbar").get_by_role("link", name="Get Started", exact=True).is_visible(), "homepage exposes a working sign-in entry")
+    check(page.locator("header.topbar").get_by_role("link", name="Sign in", exact=True).is_visible(), "homepage navigation exposes the sign-in route")
 
     page.get_by_role("link", name="Read the Docs").click()
     page.wait_for_url("**/signin**")
@@ -56,8 +56,9 @@ with sync_playwright() as p:
         ("/docs/components/sidebar", "Sidebar component"),
     ]
     for route, heading in routes:
-        page.goto(BASE + route, wait_until="networkidle")
-        check(page.get_by_role("heading", name=heading).is_visible(), "Docs route renders: " + route)
+        page.locator("aside.sidebar").get_by_role("link", name=heading, exact=True).click()
+        page.wait_for_url("**" + route)
+        check(page.get_by_role("heading", name=heading).is_visible(), "sidebar click opens Docs route: " + route)
         for link in page.locator("aside.sidebar a[href^='/']").all():
             href = link.get_attribute("href")
             check(bool(href and href.startswith("/")), "sidebar navigation has a valid internal destination")
@@ -71,7 +72,7 @@ with sync_playwright() as p:
     check("const app = new App();" in data and "app.start();" in data,
           "Examples download returns the actual starter source")
 
-    page.get_by_role("link", name="previousJS").click()
+    page.locator("aside.sidebar").get_by_role("link", name="previousJS", exact=True).click()
     page.wait_for_url(BASE + "/")
     check(page.get_by_role("heading", name="Build what comes next.").is_visible(),
           "brand navigation returns to the public homepage")
