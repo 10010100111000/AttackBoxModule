@@ -105,20 +105,12 @@
 | OverGraph | [四阶段完整玩家攻击链与浏览器业务回归](https://github.com/10010100111000/AttackBoxModule/actions/runs/48174360253) | 单一 Linux Docker 目标；GraphQL API Explorer / NoSQL OTP → 私有 Inbox → Chromium 浏览器链与 Operations Review → FFmpeg 2.8.4 HLS 文件读取 → SSH User → Nreport Root。四枚版本化 Flag 均由独立非 root 玩家端取得；四道 Challenge 为累计 Flag。员工注册/登录、Profile 持久化、Tasks、Inbox、Admin 公告创建/删除、Reports、Uploads、Media Management 均通过浏览器回归；双实例凭据隔离及重启持久性通过。镜像 434,039,205 bytes，稳态内存 423.2 MiB / 198 PIDs。Admin Console 与 Nreport 重建边界已记录。 |
 | VariaType | [PR #266](https://github.com/10010100111000/AttackBoxModule/pull/266) / [main-sync full-chain + browser CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/48536409886) | E2E 通过 | 单一 Debian 12 目标；Web 专项「字体交付」与 Linux Privilege Escalation「VariaType」复用同一靶机。完整 HTTP→Steve Cron→sudo/setuptools→Root SSH 玩家链、正常字体生成、Portal 浏览器流程和两枚 Flag 一致性均通过。镜像 402,442,572 bytes，稳态 77.05 MiB / 14 PIDs。原始 Flask 私有源码不可得，重建边界见 Lab README。 |
 
-| Horizontall | [E2E evidence]( https://github.com/10010100111000/AttackBoxModule/actions/runs/50194378080 ) | Catalog records the dedicated segmented player E2E: independent Web/User stop-point and Root-chain targets passed; the delivered Lab exposes the documented Web scope. / [Catalog E2E evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/50194378080) |
-| Strutted | [E2E evidence]( https://github.com/10010100111000/AttackBoxModule/actions/runs/49758950947 ) | Catalog records the complete Struts upload RCE → SSH User → sudo tcpdump Root chain and independent Challenge stop-point checks. / [Catalog E2E evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/49758950947) |
-| Underpass | [E2E evidence]( https://github.com/10010100111000/AttackBoxModule/actions/runs/50346274344 ) | Catalog records the latest IP-first full player chain from SNMP discovery through daloRADIUS credential recovery, SSH User and Mosh UDP Root; independent stage checks also passed. / [Catalog E2E evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/50346274344) |
+| Horizontall | [E2E evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/50194378080) | Catalog records the dedicated segmented player E2E: independent Web/User stop-point and Root-chain targets passed; the delivered Lab exposes the documented Web scope. |
+| Strutted | [E2E evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/49758950947) | Catalog records the complete Struts upload RCE → SSH User → sudo tcpdump Root chain and independent Challenge stop-point checks. |
+| Underpass | [E2E evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/50346274344) | Catalog records the latest IP-first full player chain from SNMP discovery through daloRADIUS credential recovery, SSH User and Mosh UDP Root; independent stage checks also passed. |
 ## 其余 main Lab
 
-| Lab | PR / CI | 状态 | 说明 |
-|---|---|---|---|
-
-
-
-
-
-
-(../catalog/web-curriculum.json)。
+当前没有待完成项。完整状态以 [结构化 Lab Catalog](../catalog/web-curriculum.json) 为准。
 
 > 当前快照：2026-12-12，已同步 main `b1855b5558e1f6e4b6a3a011d047423a2b524306`。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
 
@@ -135,7 +127,7 @@
 
 ## 下一步
 
-**当前 catalog 共 72 台 Lab，69 台具备相应 E2E 通过证据（29 台统一、37 台专用完整链、3 台专用分阶段），其余 3 台待完成：Horizontall（Strapi/Ignition 完整链）、Underpass（SNMP 凭据发现链）与 Strutted（连续攻击链）。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 已合并，main 合并后 E2E 复验通过。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
+**当前 catalog 共 72 台 Lab，72 台均有对应范围的 E2E 通过证据（30 台统一 E2E、36 台专用完整攻击链、6 台专用分段利用 E2E），当前没有待完成项。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 已合并，main 合并后 E2E 复验通过。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
 
 ## Race 发布门槛
 
