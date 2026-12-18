@@ -58,7 +58,7 @@ jobs:
               ),
               "challenges/dog-user/User Access.md": (
                   ["web", "user"], "Linux Fundamentals",
-                  ["Information Disclosure", "Credential Reuse", "SSH"], False
+                  ["Information Disclosure", "File Upload", "Credential Reuse", "SSH"], False
               ),
               "challenges/dog-site-maintenance/site-maintenance.md": (
                   ["web", "user", "root"], "Linux Privilege Escalation",
