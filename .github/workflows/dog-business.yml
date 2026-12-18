@@ -1,7 +1,7 @@
 name: Dog native CMS business acceptance
 on:
   push:
-    branches: [lab/dog, lab/dog-stage-integration]
+    branches: [lab/dog, lab/dog-stage-integration, audit/main-labs-challenge-quality-20261214]
     paths:
       - 'labs/dog/**'
       - '.github/workflows/dog-business.yml'
@@ -21,8 +21,10 @@ jobs:
         run: python3 scripts/generate_dog_release.py --version 0.1.0 --check
       - name: Validate all catalog and generated coverage files
         run: python3 scripts/validate_web_curriculum.py
-      - name: Build native CMS
-        run: docker build -t dog-business-ci labs/dog
+      - name: Build native CMS and desktop browser runner
+        run: |
+          docker build -t dog-business-ci labs/dog
+          docker build -t dog-browser-ci -f labs/dog/tests/Dockerfile.browser labs/dog/tests
       - name: Start disposable target
         run: |
           set -eu
@@ -50,6 +52,11 @@ jobs:
             exit 1
           fi
           echo "PASS: manifest, baked seeds and target file permission isolation"
+      - name: Desktop Chromium normal-business review
+        env:
+          DOG_URL: http://127.0.0.1:18080/
+          DOG_ADMIN_PASSWORD: ${{ env.DOG_ADMIN_PASSWORD }}
+        run: docker run --rm --network host -e DOG_URL -e DOG_ADMIN_PASSWORD dog-browser-ci
       - name: Native HTTP business flows
         env:
           DOG_URL: http://127.0.0.1:18080/
