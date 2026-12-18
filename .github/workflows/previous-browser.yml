@@ -54,8 +54,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          docker network create --internal previous-browser
-          docker run -d --name previous-browser-target --network previous-browser \
+          docker run -d --name previous-browser-target \
             -p 127.0.0.1:18080:80 -p 127.0.0.1:18022:22 \
             --memory 512m --cpus 2 --pids-limit 160 \
             -e TTP_E2E=1 ttp-previous:browser >/dev/null
@@ -71,6 +70,7 @@ jobs:
             sleep 2
           done
           test "$ready" = 1
+          curl -fsS http://127.0.0.1:18080/ >/dev/null
       - name: Review normal-user navigation and interactions in Chromium
         env:
           TARGET_URL: http://127.0.0.1:18080
@@ -80,4 +80,3 @@ jobs:
         run: |
           docker logs --tail 100 previous-browser-target 2>/dev/null || true
           docker rm -f previous-browser-target 2>/dev/null || true
-          docker network rm previous-browser 2>/dev/null || true
