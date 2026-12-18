@@ -3,13 +3,35 @@ name: NodeBlog independent Challenge E2E
 on:
   pull_request:
     paths:
-      - "labs/nodeblog/**"
+      - "labs/nodeblog/Dockerfile"
+      - "labs/nodeblog/package.json"
+      - "labs/nodeblog/server.js"
+      - "labs/nodeblog/seed.js"
+      - "labs/nodeblog/healthcheck.js"
+      - "labs/nodeblog/models/**"
+      - "labs/nodeblog/routes/**"
+      - "labs/nodeblog/views/**"
+      - "labs/nodeblog/public/**"
+      - "labs/nodeblog/scripts/entrypoint.sh"
+      - "labs/nodeblog/tests/attack.py"
+      - "labs/nodeblog/flags/**"
       - "scripts/generate_nodeblog_release.py"
       - ".github/workflows/nodeblog-e2e.yml"
   push:
     branches: [audit/main-labs-challenge-quality-20261214]
     paths:
-      - "labs/nodeblog/**"
+      - "labs/nodeblog/Dockerfile"
+      - "labs/nodeblog/package.json"
+      - "labs/nodeblog/server.js"
+      - "labs/nodeblog/seed.js"
+      - "labs/nodeblog/healthcheck.js"
+      - "labs/nodeblog/models/**"
+      - "labs/nodeblog/routes/**"
+      - "labs/nodeblog/views/**"
+      - "labs/nodeblog/public/**"
+      - "labs/nodeblog/scripts/entrypoint.sh"
+      - "labs/nodeblog/tests/attack.py"
+      - "labs/nodeblog/flags/**"
       - "scripts/generate_nodeblog_release.py"
       - ".github/workflows/nodeblog-e2e.yml"
 permissions:
