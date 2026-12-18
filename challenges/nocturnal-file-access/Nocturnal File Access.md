@@ -2,8 +2,6 @@
 category: Web Security
 tags:
   - IDOR
-  - Username Enumeration
-  - Sensitive File Disclosure
 summary: 团队文档按账户归档。检查文档查看功能是否真正验证了文件归属。
 level: easy
 lab: nocturnal
