@@ -53,7 +53,6 @@ jobs:
       - name: Desktop Chromium normal-business review
         env:
           DOG_URL: http://127.0.0.1:18080/
-          DOG_ADMIN_PASSWORD: ${{ env.DOG_ADMIN_PASSWORD }}
         run: docker run --rm --network host -e DOG_URL -e DOG_ADMIN_PASSWORD dog-browser-ci
       - name: Native HTTP business flows
         env:
