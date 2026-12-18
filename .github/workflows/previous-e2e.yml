@@ -60,7 +60,7 @@ jobs:
               "challenges/previous-integrated/Previous.md": {
                   "answers": [flags["web"], flags["file"], flags["user"], flags["root"]],
                   "category": "Linux Privilege Escalation",
-                  "tags": ["Authentication Bypass", "Path Traversal", "SSH", "Terraform", "Sudo"],
+                  "tags": ["Next.js", "Authentication Bypass", "Path Traversal", "File Read", "Credential Recovery", "SSH", "Sudo", "Terraform", "Symlink"],
               },
               "challenges/previous-docs-access/Docs.md": {
                   "answers": [flags["web"]],
@@ -165,8 +165,11 @@ jobs:
           for mode in web file user root integrated; do
             echo "=== Fresh Previous Challenge target: $mode ==="
             start_target
+            target_ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' previous-target)
+            test -n "$target_ip"
             docker run --rm --network previous-e2e \
-              -e TARGET_URL=http://previous.test \
+              -e TARGET_URL="http://$target_ip" \
+              -e TARGET_HOST="$target_ip" \
               -e PREVIOUS_MODE="$mode" \
               -e EXPECTED_WEB_FLAG="$WEB_FLAG" \
               -e EXPECTED_FILE_FLAG="$FILE_FLAG" \
