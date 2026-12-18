@@ -65,6 +65,25 @@ with sync_playwright() as playwright:
        "invalid login produces the original user-facing error")
     ok(page.locator('input[name="username"]').is_visible(), "failed login leaves the visitor on the login form")
 
+    bypass = page.request.post(BASE + "/login/login.php", form={"username[]": "guest", "password[]": "guest"})
+    ok(bypass.status in (200, 302), "the original PHP array-type login behavior creates an authenticated session")
+    page.goto(BASE + "/upload.php", wait_until="domcontentloaded")
+    ok(page.locator("#upload-file").is_visible(), "authenticated upload page exposes the file picker")
+    with page.expect_navigation(wait_until="domcontentloaded"):
+        page.locator("#upload-file").set_input_files({
+            "name": "browser-check.txt",
+            "mimeType": "text/plain",
+            "buffer": b"Base browser acceptance upload",
+        })
+    ok("Your file has been uploaded successfully." in page.locator("body").inner_text(),
+       "file picker submits a real upload and displays success feedback")
+    uploaded_listing = page.request.get(BASE + "/_uploaded/", timeout=15000)
+    ok(uploaded_listing.status == 200 and "browser-check.txt" in uploaded_listing.text(),
+       "uploaded file appears in the browsable upload directory")
+    page.get_by_role("link", name="LOG OUT").click()
+    page.wait_for_url("**/login/login.php", timeout=10000)
+    ok(page.locator("input[name=username]").is_visible(), "logout clears the session and returns to login")
+
     response = page.goto(BASE + "/upload.php", wait_until="domcontentloaded")
     ok(response is not None and response.status in (200, 302, 303),
        "unauthenticated upload request is handled")
