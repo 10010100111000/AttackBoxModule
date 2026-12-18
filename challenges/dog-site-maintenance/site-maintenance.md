@@ -6,7 +6,7 @@ tags:
   - Credential Reuse
   - SSH
   - Sudo
-summary: 从 Dog Blog 的普通 Linux 用户权限出发，调查本机授权配置并获取 Root Flag。
+summary: Dog Blog 的旧服务器还运行着主机维护程序，请审查其授权配置并确认系统权限边界。
 level: easy
 lab: dog
 ---
