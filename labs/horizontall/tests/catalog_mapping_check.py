@@ -21,10 +21,8 @@ def main() -> None:
     machine = matches[0]
     if machine.get("path") != "labs/horizontall":
         raise SystemExit("Horizontall catalog path does not match the Lab directory")
-    if machine.get("lab_ci_status") != "partial":
-        raise SystemExit("Horizontall must remain partial until its player-side chain is accepted")
-    if machine.get("validated_skills") != []:
-        raise SystemExit("Unverified Horizontall skills must not count as validated coverage")
+    if machine.get("lab_ci_status") != "full_chain_ci":
+        raise SystemExit("Horizontall must be full_chain_ci after independent player acceptance")
 
     expected_implemented = {
         "auth_session.password-reset",
@@ -35,6 +33,8 @@ def main() -> None:
     }
     if set(machine.get("implemented_skills", [])) != expected_implemented:
         raise SystemExit("Horizontall implemented skill mapping differs from the reviewed component set")
+    if set(machine.get("validated_skills", [])) != expected_implemented:
+        raise SystemExit("All five implemented Horizontall skills must be backed by the segmented player E2E")
 
     known_skills = {
         skill["id"]
@@ -55,14 +55,16 @@ def main() -> None:
         if not (ROOT / slug).is_file():
             raise SystemExit("Catalog Challenge path does not exist: " + slug)
 
-    if machine.get("e2e_ci_status") != "configured":
-        raise SystemExit("Horizontall must remain configured, not E2E-passed")
-    if machine.get("e2e_ci_evidence"):
-        raise SystemExit("Do not attach full-chain E2E evidence before it exists")
+    if machine.get("e2e_ci_status") != "passed":
+        raise SystemExit("Horizontall segmented player E2E must be marked passed")
+    if not machine.get("e2e_ci_evidence") or not machine.get("e2e_ci_commit"):
+        raise SystemExit("Horizontall E2E evidence URL and commit are required")
+    if machine.get("e2e_ci_type") != "dedicated_lab_segmented":
+        raise SystemExit("Horizontall must record its separate Stage One and Root targets")
 
     print(
-        "PASS: Horizontall catalog entry, implemented skill IDs, Challenge paths and "
-        "partial/unverified status are consistent."
+        "PASS: Horizontall catalog entry, validated skill IDs, Challenge paths and "
+        "segmented player E2E evidence are consistent."
     )
 
 
