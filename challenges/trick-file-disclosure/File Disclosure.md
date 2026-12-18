@@ -1,11 +1,10 @@
 ---
-summary: Payroll 的业务记录与运营审计材料需要分别保护，请核对平台的数据访问边界。
+summary: "Payroll 的业务记录与运营审计材料需要分别保护，请核对平台的数据访问边界。"
 level: medium
 category: Web Security
 tags:
-  - SQL Injection
-  - MariaDB FILE
-  - File Disclosure
+  - SQLi
+  - DNS
 lab: trick
 ---
 
@@ -28,7 +27,7 @@ hint: |
   从公开站点开始调查，确认登录请求如何影响后台数据查询。
 ~~~
 
-```quiz
+~~~quiz
 title: File Disclosure
 kind: flag
 prompt: |
@@ -36,4 +35,4 @@ prompt: |
 answer: "TTP{rkauwb2tx4wdmj6p}"
 match: trim
 hint: Payroll 数据库账户具有独立的文件访问能力。观察登录接口能否反映数据库条件判断，并比较 MariaDB 服务账户对业务资料和系统文件的读取边界。
-```
+~~~
