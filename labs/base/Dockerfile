@@ -40,12 +40,15 @@ COPY apache-base.conf /etc/apache2/conf-available/base-lab.conf
 RUN a2enconf base-lab && a2enmod autoindex
 
 COPY public/ /var/www/html/
+COPY generate-swap.sh /usr/local/bin/base-generate-swap
 RUN set -eux; \
     mkdir -p /var/www/html/_uploaded; \
     chown -R www-data:www-data /var/www/html/_uploaded; \
     chmod 0755 /var/www/html/_uploaded; \
     php -l /var/www/html/contact.php; \
-    chmod 0644 /var/www/html/login/login.php.swp
+    chmod 0755 /usr/local/bin/base-generate-swap; \
+    /usr/local/bin/base-generate-swap; \
+    file /var/www/html/login/login.php.swp
 
 COPY entrypoint.sh /usr/local/bin/base-entrypoint
 RUN chmod 0755 /usr/local/bin/base-entrypoint
