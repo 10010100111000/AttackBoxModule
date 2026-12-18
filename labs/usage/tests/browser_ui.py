@@ -123,7 +123,7 @@ with sync_playwright() as p:
     discovered = None
     for prefix in ("portal", "admin", "manage", "dev", "staging", "internal"):
         candidate = prefix + ".usage.trytopwn.test"
-        probe = page.request.get(ip_base + "/auth/login", headers={"Host": candidate})
+        probe = page.request.get(ip_base + "/auth/login", headers={"Host": candidate}, max_redirects=0)
         if probe.status == 200 and 'name="username"' in probe.text():
             discovered = candidate
             break
