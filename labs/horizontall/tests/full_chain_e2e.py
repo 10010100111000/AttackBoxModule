@@ -15,6 +15,9 @@ import requests
 TARGET = os.environ.get("TARGET_HOST", "fullchain-target")
 EXPECTED_USER = os.environ["EXPECTED_USER_FLAG"]
 EXPECTED_ROOT = os.environ["EXPECTED_ROOT_FLAG"]
+STAGE = os.environ.get("HORIZONTALL_STAGE", "root").lower()
+if STAGE not in {"stage-one", "root"}:
+    raise SystemExit("HORIZONTALL_STAGE must be stage-one or root")
 HTTP = f"http://{TARGET}"
 
 
@@ -125,6 +128,12 @@ def main() -> None:
         require(identity == ["1001", "strapi", EXPECTED_USER],
                 "plugin-install command injection did not establish SSH strapi and return the exact User Flag")
         print("PASS: authenticated plugin-install command injection -> SSH strapi -> exact User Flag")
+        root_access = ssh_command(key, "test -r /root/root.txt")
+        require(root_access.returncode != 0, "the strapi account unexpectedly has read access to the Root Flag")
+        print("PASS: SSH strapi cannot read the Root Flag")
+        if STAGE == "stage-one":
+            print("HORIZONTALL_STAGE_ONE_PLAYER=PASS")
+            return
 
         tunnel = subprocess.Popen(
             [
@@ -209,7 +218,7 @@ def main() -> None:
             except subprocess.TimeoutExpired:
                 tunnel.kill()
 
-    print("HORIZONTALL_CONTINUOUS_PLAYER_FULL_CHAIN=PASS")
+    print("HORIZONTALL_ROOT_PLAYER=PASS")
 
 
 if __name__ == "__main__":
