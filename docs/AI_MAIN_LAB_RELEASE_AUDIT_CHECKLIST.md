@@ -82,7 +82,7 @@
 - Era：完整综合玩家链 Run #49407750300 已通过；独立 Challenge 文件仍有累计映射待复核项，不重复执行已通过的集成链。
 - Expressway：Root Challenge 累计 User+Root、User Challenge 单枚 User Flag、入口和 Hint 均由静态 Content Run #49763498118 验证；Service Smoke Run #49764130960 通过真实 sudo 版本、IKE/TFTP 服务和健康检查。旧 Player Run #49763127946 的 User 模式未在 User Flag 后停止，已修正测试与 workflow。最新 Player Run #49764172889 在两个全新目标分别验收：User 模式取得精确 User Flag 后立即停止，Root 模式从新目标重走 IKE→SSH 并验证 User+Root，包含 sudo 1.9.13p3 与 1.9.17 两条 Root 路径。Expressway 标记完成；Lab 仍未收录 catalog，未正式发布。
 
-**当前工作位置（2026-12-19）：Usage Lab 的四道 Challenge、锁文件版本玩家 E2E、桌面 Chromium 与正常业务复验均已通过，Lab 已关闭。下一步进入全局 E2E 证据与 catalog 状态对账：优先处理 catalog 中仍标记 `partial/configured`、但主清单已有较新成功 Run 的 Dog、Era、Ledger、Strutted、Underpass，核对证据提交与当前运行时代码是否一致，再同步结构化状态；不得仅凭旧 catalog 状态重复运行 E2E。**
+**当前工作位置（2026-12-19）：Usage、Codify、BountyHunter、Previous、Base、Bashed 的 Challenge 与相关玩家验收已关闭。下一项处理 Health 的两个明确复现缺口：Composer 依赖锁定，以及 Gogs v0.5.5 上游 release archive 的来源校验。只固定可验证的实际制品摘要，不伪造上游未提供的 checksum；纯依赖/构建改动按影响范围执行构建与完整玩家链复验。**
 
 ## Base 二次复核补充（2026-12-18）
 
