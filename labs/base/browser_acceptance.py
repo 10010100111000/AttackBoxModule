@@ -68,7 +68,7 @@ with sync_playwright() as playwright:
     bypass = page.request.post(BASE + "/login/login.php", form={"username[]": "guest", "password[]": "guest"})
     ok(bypass.status in (200, 302), "the original PHP array-type login behavior creates an authenticated session")
     page.goto(BASE + "/upload.php", wait_until="domcontentloaded")
-    ok(page.locator("#upload-file").is_visible(), "authenticated upload page exposes the file picker")
+    ok(page.get_by_text("SELECT YOUR UPLOAD", exact=True).is_visible(), "authenticated upload page exposes the file picker control")
     with page.expect_navigation(wait_until="domcontentloaded"):
         page.locator("#upload-file").set_input_files({
             "name": "browser-check.txt",
