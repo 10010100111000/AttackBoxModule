@@ -56,7 +56,7 @@ jobs:
           block = blocks[0]
           assert re.search(r"(?m)^kind: flag$", block)
           assert re.search(r'(?m)^answer: "' + re.escape(flag) + r'"$', block)
-          hint = re.search(r"(?m)^hint:\s*\n((?:[ \t]+.*\n?)+)", block)
+          hint = re.search(r"(?m)^hint:\s*\|?\s*\n((?:[ \t]+.*\n?)+)", block)
           assert hint and hint.group(1).strip(), "Flag Quiz needs a non-empty Hint"
           assert "SNMP" not in challenge and "Root" not in challenge
           print("PASS: Intense Web-only Challenge, hard difficulty, canonical Tags, IP:8080 entry and exact Flag/Hint contract")
