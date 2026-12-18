@@ -4,10 +4,14 @@ on:
   pull_request:
     paths:
       - "labs/titanic/**"
+      - "scripts/generate_titanic_release.py"
+      - ".github/workflows/titanic-e2e.yml"
   push:
     branches: [main, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/titanic/**"
+      - "scripts/generate_titanic_release.py"
+      - ".github/workflows/titanic-e2e.yml"
   workflow_dispatch:
 
 concurrency:
@@ -30,7 +34,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/generate_titanic_release.py --version 0.2.0
-          git diff --exit-code -- labs/titanic/flags labs/titanic/private challenges/titanic-booking challenges/titanic-web challenges/titanic-linux
+          git diff --exit-code -- labs/titanic/flags labs/titanic/private challenges/titanic-booking challenges/titanic-engineering challenges/titanic-web challenges/titanic-linux
 
       - name: Validate immutable Flags and Challenge bindings
         run: python3 scripts/test_titanic_release.py
