@@ -280,7 +280,7 @@ jobs:
           cache-from: type=gha,scope=lab-${{ matrix.slug }}
           # PR and audit-branch validation jobs only read the shared cache.
           # Only main/explicit releases export cache layers.
-          cache-to: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' ? format('type=gha,mode=max,scope=lab-{0}', matrix.slug) : '' }}
+          cache-to: ${{ ((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch') && format('type=gha,mode=max,scope=lab-{0}', matrix.slug) || '' }}
       - name: Check startup and health
         if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/audit/main-labs-challenge-quality-20261214')
         env:
