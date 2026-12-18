@@ -1555,3 +1555,10 @@ Usage Lab 关闭后，开始核对 catalog 中遗留的 E2E 状态。以下 Run 
 - Gogs：官方 GitHub Releases v0.5.5 API 报告 `linux_amd64.zip` 大小 7,831,817 bytes，但 `digest` 字段为 null。Dockerfile 现校验下载包大小精确匹配、解压后 ELF `e_machine` 为 x86-64（`3e00`），并运行 `gogs --version` 核对 0.5.5.1010 Beta。SOURCE-LOCK.md 明确记录这些是可验证的完整性护栏，不伪造 SHA-256；因官方未提供摘要且当前无法独立测量，不将其描述为 checksum pin。
 - 最新完整验收 Run #50344897499 基于含锁文件与 Gogs 大小/架构检查的 Dockerfile 运行中。Manifest/Challenge 前置检查、生产依赖锁校验与目标 Docker 镜像构建均已通过；当前正在构建桌面 Chromium runner，后续仍需正常业务、桌面 Chromium、三个独立新目标的 Web/User/Root 玩家链全绿，才能关闭 Health。
 - 判定：Composer 可复现性缺口已修复；Gogs 制品来源摘要仍属已披露的上游证据限制，不伪称完全 checksum-pinned。Health 暂保留部分完成，等待最新完整 E2E。
+
+## Health 依赖复现性复核（2026-12-19）
+
+- 已生成并提交 `labs/health/composer.lock`：78 个生产依赖包、0 个 dev 包；锁定 `laravel/framework v13.48.0`、`laravel/tinker v3.2.0`、`dragonmantank/cron-expression v3.6.1`，content-hash `3a8c01d428d43327ba0c3a25d688871e`。生成工作流 #50344345524 成功；因 composer.json 的 `UNLICENSED` 元数据警告，不使用 `composer validate --strict`，保留 Composer 的非严格校验，不擅自更改项目许可证声明。
+- `labs/health/Dockerfile` 已由 `composer update` 改为 `composer validate --no-check-publish` + `composer install --no-dev`，并复制 composer.lock；后续构建使用固定依赖图。Health 内容合同 #50344622482 全绿，已验证 lock 文件存在且与 composer.json 匹配。
+- 完整 Health 应用与玩家验收 Run #50344493863 正在执行：镜像构建、Chromium 浏览器构建、正常业务、桌面浏览器和目标健康检查均已通过；三个独立 Web/User/Root 玩家目标仍在执行中，完成前不关闭 Lab。
+- Gogs v0.5.5 官方 GitHub release API 元数据显示 `linux_amd64.zip` asset ID `265588`、大小 `7,831,817` bytes，但 `digest` 字段为 null；上游没有发布可验证 SHA-256。本轮不伪造 checksum，继续以官方 release URL、镜像内 `gogs --version` 断言及可核验 asset 元数据作为版本证据，并明确保留“上游未提供制品摘要”的来源限制。
