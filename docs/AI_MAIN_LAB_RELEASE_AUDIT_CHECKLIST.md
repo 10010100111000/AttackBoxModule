@@ -82,7 +82,7 @@
 - Era：完整综合玩家链 Run #49407750300 已通过；独立 Challenge 文件仍有累计映射待复核项，不重复执行已通过的集成链。
 - Expressway：Root Challenge 累计 User+Root、User Challenge 单枚 User Flag、入口和 Hint 均由静态 Content Run #49763498118 验证；Service Smoke Run #49764130960 通过真实 sudo 版本、IKE/TFTP 服务和健康检查。旧 Player Run #49763127946 的 User 模式未在 User Flag 后停止，已修正测试与 workflow。最新 Player Run #49764172889 在两个全新目标分别验收：User 模式取得精确 User Flag 后立即停止，Root 模式从新目标重走 IKE→SSH 并验证 User+Root，包含 sudo 1.9.13p3 与 1.9.17 两条 Root 路径。Expressway 标记完成；Lab 仍未收录 catalog，未正式发布。
 
-**当前工作位置：Nocturnal 二次复核**。Intense 静态内容契约 #50198045384、最新独立玩家 E2E #50197922503 均全绿；已修正规范 Tags、Hint 和 LWT 密钥长度边界，确认 IP:8080 入口、SQLite 条件错误 oracle、SHA-256 长度扩展、重复字段覆盖与日志路径遍历完整取得唯一 Web Flag。下一项按清单顺序复核 Nocturnal。
+**当前工作位置：Nocturnal 二次复核**。Intense 静态内容契约 #50198045384、最终独立玩家 E2E #50198601939 均全绿；已修正规范 Tags、Hint 和 LWT 密钥长度边界，确认 IP:8080 入口、原机公开提交行为、SQLite 条件错误 oracle、SHA-256 长度扩展、重复字段覆盖与日志路径遍历完整取得唯一 Web Flag。E2E 后续 28 个提交没有改动 Intense 运行时、Challenge 或测试文件，当前证据仍对应分支 HEAD。下一项按清单顺序复核 Nocturnal。
 
 ### 本轮 E2E 边界
 
