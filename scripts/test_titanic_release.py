@@ -14,6 +14,13 @@ CHALLENGES = {
     "titanic-web": ("challenges/titanic-web/DeveloperAccount.md", ("archive", "gitea", "user")),
     "titanic-linux": ("challenges/titanic-linux/LastDeparture.md", ("archive", "gitea", "user", "root")),
 }
+FRONTMATTER = {
+    "titanic-booking": ("Web Security", "easy", ["Path Traversal"], True),
+    "titanic-engineering": ("Web Security", "easy", ["Path Traversal", "Gitea", "SQLite", "Authentication"], True),
+    "titanic-web": ("Linux Fundamentals", "easy", ["Path Traversal", "Gitea", "SQLite", "Password Cracking", "Credential Reuse", "SSH"], False),
+    "titanic-linux": ("Linux Privilege Escalation", "easy", ["Password Cracking", "Credential Reuse", "SSH", "Cron", "ImageMagick", "CVE-2024-41817", "Shared Library Hijacking"], False),
+}
+WEB_ENTRY = "**访问入口：** " + chr(96) + "http://<靶机 IP>:80/" + chr(96)
 LOCATIONS = {
     "archive": "/var/backups/titanic/booking-archive.json: bookings[].reconciliation_reference",
     "gitea": "private Gitea repository developer/ops-runbook:runbooks/incident-response.md",
@@ -56,8 +63,35 @@ def validate_challenge(slug, relative, names, flags):
     if not challenge.is_file():
         fail("missing Challenge " + slug)
     content = challenge.read_text(encoding="utf-8")
-    if "lab: titanic" not in content:
+    front = re.match(r"(?s)^---\\s*\\n(.*?)\\n---\\s*\\n(.*)$", content)
+    if not front:
+        fail(slug + " front matter is missing or malformed")
+    metadata, body = front.groups()
+    if not re.search(r"(?m)^lab: titanic$", metadata):
         fail(slug + " is not bound to Titanic")
+    expected_category, expected_level, expected_tags, web_entry = FRONTMATTER[slug]
+    category = re.search(r"(?m)^category:\\s*(.+)$", metadata)
+    level = re.search(r"(?m)^level:\\s*(.+)$", metadata)
+    tags_block = re.search(r"(?ms)^tags:\\s*\\n((?:[ \\t]+-\\s+.+\\n?)+)", metadata)
+    if not category or category.group(1).strip() != expected_category:
+        fail(slug + " category differs from the reviewed learning objective")
+    if not level or level.group(1).strip() != expected_level:
+        fail(slug + " difficulty differs from the reviewed level")
+    if not tags_block:
+        fail(slug + " tags are missing")
+    tags = re.findall(r"(?m)^[ \\t]+-\\s+(.+)$", tags_block.group(1))
+    if tags != expected_tags:
+        fail(slug + " tags differ from the reviewed taxonomy")
+    player_body = body.split("~~~quiz", 1)[0]
+    if web_entry:
+        if player_body.count(WEB_ENTRY) != 1:
+            fail(slug + " must expose the direct IP:80 Web entry exactly once")
+    else:
+        if "**访问入口：**" in player_body or "http://" in player_body or "https://" in player_body:
+            fail(slug + " is non-Web and must not disclose an HTTP URL or Host mapping")
+    for internal_phrase in ("从全新实例开始", "不依赖上一题会话", "不依赖上一题 Flag", "不依赖上一题的会话"):
+        if internal_phrase in player_body:
+            fail(slug + " contains internal E2E instructions instead of player-facing task text")
 
     blocks = extract_quiz_blocks(content)
     if len(blocks) != len(names):
