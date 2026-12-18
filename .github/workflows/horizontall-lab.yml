@@ -22,6 +22,7 @@ on:
       - "labs/horizontall/tests/admin_reset_negative_smoke.py"
       - "labs/horizontall/tests/vulnerable_source_fingerprint.sh"
       - "labs/horizontall/tests/bookshelf_object_filter_smoke.js"
+      - "labs/horizontall/tests/fixtures/**"
       - ".github/workflows/horizontall-lab.yml"
   pull_request:
     paths:
@@ -43,6 +44,7 @@ on:
       - "labs/horizontall/tests/admin_reset_negative_smoke.py"
       - "labs/horizontall/tests/vulnerable_source_fingerprint.sh"
       - "labs/horizontall/tests/bookshelf_object_filter_smoke.js"
+      - "labs/horizontall/tests/fixtures/**"
       - ".github/workflows/horizontall-lab.yml"
   workflow_dispatch:
 permissions:
@@ -72,7 +74,7 @@ jobs:
           git diff --exit-code
       - name: Verify Challenge copy and multi-Flag mapping
         run: python3 labs/horizontall/tests/challenge_copy_check.py
-      - name: Verify Horizontall curriculum mapping and unverified skill status
+      - name: Verify Horizontall curriculum mapping and skill status
         run: python3 labs/horizontall/tests/catalog_mapping_check.py
       - name: Build target image
         run: docker build --pull -t horizontall-lab:ci labs/horizontall
