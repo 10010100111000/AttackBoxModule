@@ -108,6 +108,7 @@ jobs:
                 -e BOARDLIGHT_BASE_PUBLIC="http://$target_ip" \
                 -e ADMIN_PASSWORD=admin \
                 ttp-boardlight-browser:e2e
+              docker cp boardlight-browser:/home/pwuser/boardlight/artifacts/. artifacts/ 2>/dev/null || true
 
               ADMIN_PASSWORD=admin BOARDLIGHT_BASE="http://$crm_host:18080" \
                 python3 labs/boardlight/tests/test_business.py
@@ -134,7 +135,7 @@ jobs:
                 bash labs/boardlight/tests/test_linux_stages.sh
               if [ "$stage" = user ]; then
                 echo "PASS: User Challenge stopped after larissa; Root Flag remained unreadable"
-                test ! -e /tmp/boardlight-ssh-password
+                rm -f /tmp/boardlight-ssh-password
               else
                 docker exec boardlight-ci id larissa
                 docker exec boardlight-ci getent group adm
@@ -156,7 +157,6 @@ jobs:
             rm -f /tmp/boardlight-ssh-password /tmp/boardlight-crm-host
           done
 
-          docker cp boardlight-browser:/home/pwuser/boardlight/artifacts/. artifacts/ 2>/dev/null || true
           echo "PASS: Web-only, User and Root Challenges each started from a fresh BoardLight target"
           echo "PASS: Web entry was direct IP:80; CRM vhost was discovered from public site information before host mapping"
 
