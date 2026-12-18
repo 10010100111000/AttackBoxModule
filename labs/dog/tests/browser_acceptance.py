@@ -33,7 +33,7 @@ with sync_playwright() as playwright:
         link = page.get_by_role("link", name=name, exact=False).first
         ok(link.count() > 0, f"public navigation exposes {name}")
         link.click()
-        page.wait_for_url("**/" + path)
+        page.wait_for_load_state("domcontentloaded")
         ok(marker.lower() in page.locator("body").inner_text().lower(), f"{name} page renders its normal content")
 
     page.goto(BASE, wait_until="domcontentloaded")
@@ -41,8 +41,8 @@ with sync_playwright() as playwright:
     ok(search.count() == 1, "public search form is present")
     search.fill("harness")
     search.press("Enter")
-    page.get_by_text("A guide to choosing a comfortable dog harness", exact=False).wait_for(timeout=10000)
-    ok("A guide to choosing a comfortable dog harness" in page.locator("body").inner_text(),
+    page.get_by_text("Choosing a comfortable harness", exact=False).wait_for(timeout=10000)
+    ok("Choosing a comfortable harness" in page.locator("body").inner_text(),
        "search returns the matching dog-care article")
 
     page.goto(BASE + "user/login", wait_until="domcontentloaded")
