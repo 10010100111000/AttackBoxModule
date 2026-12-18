@@ -115,7 +115,7 @@ with sync_playwright() as p:
 
     # The admin vhost must not be preconfigured. Discover it with Host probes,
     # then and only then add its name to the browser runner's hosts file.
-    ip_base = "http://" + TARGET_IP + ":18080"
+    ip_base = "http://" + TARGET_IP
     unknown = page.request.get(ip_base + "/auth/login",
                                headers={"Host": "unknown.usage.trytopwn.test"},
                                max_redirects=0)
@@ -132,7 +132,7 @@ with sync_playwright() as p:
 
     admin_page = context.new_page()
     admin_page.on("pageerror", lambda error: errors.append(str(error)))
-    admin_response = admin_page.goto("http://" + discovered + ":18080/auth/login", wait_until="networkidle")
+    admin_response = admin_page.goto("http://" + discovered + "/auth/login", wait_until="networkidle")
     check(admin_response and admin_response.status == 200, "admin sign-in page renders after discovery")
     check(admin_page.locator('input[name="username"]').is_visible()
           and admin_page.locator('input[name="password"]').is_visible(),
@@ -141,9 +141,9 @@ with sync_playwright() as p:
     admin_page.locator('input[name="password"]').fill("password")
     admin_page.get_by_role("button").first.click()
     admin_page.wait_for_load_state("networkidle")
-    check(admin_page.url.startswith("http://" + discovered + ":18080/"),
+    check(admin_page.url.startswith("http://" + discovered + "/"),
           "admin authentication stays on the discovered virtual host")
-    admin_page.goto("http://" + discovered + ":18080/auth/setting", wait_until="networkidle")
+    admin_page.goto("http://" + discovered + "/auth/setting", wait_until="networkidle")
     check(admin_page.locator('input[name="avatar"]').count() == 1,
           "admin profile settings expose the avatar field")
 
