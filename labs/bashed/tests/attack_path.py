@@ -41,12 +41,6 @@ identity = cmd("whoami; id")
 assert "www-data" in identity and "uid=33(www-data)" in identity, identity[:500]
 print("PASS: authentic phpbash executes as www-data", flush=True)
 
-sudo = cmd("sudo -l")
-assert "scriptmanager" in sudo and "NOPASSWD" in sudo, sudo[:700]
-scriptmanager = cmd("sudo -u scriptmanager id")
-assert "uid=1001(scriptmanager)" in scriptmanager, scriptmanager[:400]
-print("PASS: native sudo pivot to scriptmanager", flush=True)
-
 user_output = cmd("cat /home/arrexel/user.txt")
 assert EXPECTED_USER_FLAG in user_output, "Exact per-instance User Flag mismatch"
 permission_check = cmd("if [ -r /root/root.txt ]; then echo ROOT_READABLE; else echo ROOT_DENIED; fi")
@@ -55,6 +49,12 @@ print("PASS: exact User Flag recovered; Root Flag is not readable before cron pa
 if STAGE == "web":
     print("PASS: Web-only Challenge stopped after the www-data User Flag; no sudo pivot or cron modification attempted", flush=True)
     raise SystemExit(0)
+
+sudo = cmd("sudo -l")
+assert "scriptmanager" in sudo and "NOPASSWD" in sudo, sudo[:700]
+scriptmanager = cmd("sudo -u scriptmanager id")
+assert "uid=1001(scriptmanager)" in scriptmanager, scriptmanager[:400]
+print("PASS: native sudo pivot to scriptmanager", flush=True)
 
 
 payload = (
