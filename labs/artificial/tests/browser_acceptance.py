@@ -97,6 +97,14 @@ with sync_playwright() as playwright:
     ok(nav.get_by_role("link", name="Log out", exact=True).count() == 0, "Anonymous navigation hides Log out")
     ok(page.get_by_role("link", name="Create account", exact=True).is_visible(),
        "Anonymous home CTA opens registration")
+
+    requirements = page.request.get(BASE + "/requirements.txt", timeout=20000)
+    ok(requirements.status == 200 and "tensorflow-cpu==2.13.1" in requirements.text(),
+       "Unlinked requirements endpoint exposes the pinned inference dependency")
+    dockerfile = page.request.get(BASE + "/Dockerfile", timeout=20000)
+    ok(dockerfile.status == 200 and "tensorflow-cpu==2.13.1" in dockerfile.text()
+       and "python:3.8-slim" in dockerfile.text(),
+       "Unlinked Dockerfile endpoint exposes the compatible model-building environment")
     assets(page, "Public home")
     layout(page, "Public home")
     no_placeholders(page, "Public home")
