@@ -248,9 +248,9 @@ jobs:
               assert (root / f"labs/usage/flags/{name}.txt").read_text().strip() == value
           checks = {
               "challenges/11-usage/blind-recovery.md": [flags["database"]],
-              "challenges/usage/Usage.md": [flags["user"], flags["root"]],
-              "challenges/usage-admin-avatar-upload/admin-avatar-upload.md": [flags["user"]],
-              "challenges/usage-7za-listfile/7za-listfile.md": [flags["root"]],
+              "challenges/usage/Usage.md": [flags["database"], flags["user"], flags["root"]],
+              "challenges/usage-admin-avatar-upload/admin-avatar-upload.md": [flags["database"], flags["user"]],
+              "challenges/usage-7za-listfile/7za-listfile.md": [flags["database"], flags["user"], flags["root"]],
           }
           for filename, expected in checks.items():
               text = (root / filename).read_text()
