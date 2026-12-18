@@ -73,8 +73,8 @@ jobs:
                   assert "**访问入口：** " + chr(96) + "http://<靶机 IP>:80/" + chr(96) in body, path
                   assert "hosts" not in body.lower(), path
               else:
-                  assert not re.search(r"https?://|:\d{2,5}|\\bhosts\\b", body, re.I), path
-              quizzes = re.findall(r"(?ms)^~~~quiz[ \\t]*\\r?\\n(.*?)^~~~[ \\t]*$", body)
+                  assert not re.search(r"https?://|:\d{2,5}|\bhosts\b", body, re.I), path
+              quizzes = re.findall(r"(?ms)^~~~quiz[ \t]*\r?\n(.*?)^~~~[ \t]*$", body)
               assert len(quizzes) == len(flag_names), (path, len(quizzes), flag_names)
               answers = []
               for index, quiz in enumerate(quizzes, 1):
