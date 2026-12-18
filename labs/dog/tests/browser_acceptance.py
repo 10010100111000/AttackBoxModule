@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from urllib.parse import urljoin, urlparse
 
 BASE = os.environ.get("DOG_URL", "http://dog-target/").rstrip("/") + "/"
 PASSWORD = os.environ["DOG_ADMIN_PASSWORD"]
@@ -72,8 +73,10 @@ with sync_playwright() as playwright:
     article = page.locator("a[href]").filter(has_text="A guide to daily dog walks").first
     article.wait_for(state="visible", timeout=10000)
     article_url = article.get_attribute("href")
-    ok(article_url is not None and article_url.startswith("/"), "editorial content links to a local Backdrop page")
-    page.goto(BASE + article_url.lstrip("/"), wait_until="domcontentloaded")
+    article_target = urljoin(BASE, article_url or "")
+    ok(article_url is not None and urlparse(article_target).netloc == urlparse(BASE).netloc,
+       "editorial content links to a local Backdrop page")
+    page.goto(article_target, wait_until="domcontentloaded")
     edit_link = page.get_by_role("link", name="Edit", exact=False).first
     edit_link.wait_for(state="visible", timeout=10000)
     edit_link.click()
