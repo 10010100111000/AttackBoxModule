@@ -3,6 +3,7 @@
 import os
 import tempfile
 from pathlib import Path
+from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("TARGET_URL", "http://127.0.0.1:18080").rstrip("/")
@@ -34,6 +35,10 @@ with sync_playwright() as p:
 
     page.get_by_role("link", name="Read the Docs").click()
     page.wait_for_url("**/signin**")
+    check(
+        urlparse(page.url).hostname == urlparse(BASE).hostname,
+        "IP-first Docs redirect keeps the sign-in page on the target IP"
+    )
     page.get_by_role("heading", name="Sign in to PreviousJS").wait_for(timeout=10000)
     page.get_by_label("Username").wait_for(timeout=10000)
     page.get_by_label("Password").wait_for(timeout=10000)
@@ -49,6 +54,10 @@ with sync_playwright() as p:
     page.locator("#password").fill(PASSWORD)
     page.get_by_role("button", name="Continue").click()
     page.wait_for_url("**/docs")
+    check(
+        urlparse(page.url).hostname == urlparse(BASE).hostname,
+        "successful sign-in returns to the same target IP"
+    )
     page.get_by_role("heading", name="Build with confidence.").wait_for(timeout=10000)
     check(page.get_by_role("heading", name="Build with confidence.").is_visible(),
           "valid sign-in creates a session and opens Docs Overview")
