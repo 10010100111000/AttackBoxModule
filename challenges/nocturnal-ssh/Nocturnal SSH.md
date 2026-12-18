@@ -3,12 +3,14 @@ category: Linux Fundamentals
 tags:
   - Password Cracking
   - SSH
+  - IDOR
+  - Command Injection
 summary: 应用服务账户与主机登录账户使用不同的身份体系。检查应用数据中是否保存了可用于系统登录的凭据。
 level: easy
 lab: nocturnal
 ---
 
-Nocturnal 的 Web 应用与 Linux 主机使用不同的账户体系。请从目标主机开始侦察，调查应用服务账户可访问的配置文件和数据库记录，恢复普通系统用户的登录凭据，并验证 SSH 访问权限。
+Nocturnal 的 Web 应用与 Linux 主机使用不同的账户体系。请从目标主机的公开业务入口开始，完成文档访问和备份功能的前置利用，再调查应用服务账户可访问的配置文件与数据库，恢复普通系统用户的登录凭据，并验证 SSH 访问权限。
 
 ```quiz
 title: 获取文档访问阶段的 Flag
