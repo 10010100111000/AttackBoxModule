@@ -2260,22 +2260,26 @@
         "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46938711430",
-      "note": "One standalone HTB Nocturnal reproduction with four progressive Challenges and four distinct versioned Flags. Independent non-root network E2E verified IDOR, Amanda ODT disclosure, newline/Tab backup injection, SQLite MD5 and Tobias SSH, plus a real local ISPConfig 3.2.10p1 CVE-2023-46818 language-editor PHP injection yielding UID 0 and the exact Root Flag. No composite machine or platform deployment. Target image 160080135 bytes, runtime 109.1 MiB and 46 PIDs.",
+      "evidence": [
+        "https://github.com/10010100111000/AttackBoxModule/actions/runs/46938711430",
+        "https://github.com/10010100111000/AttackBoxModule/actions/runs/50201105426",
+        "https://github.com/10010100111000/AttackBoxModule/actions/runs/50201105385"
+      ],
+      "note": "One standalone HTB Nocturnal reconstruction with four progressive Challenges and four distinct versioned Flags. Each Challenge is tested from its own clean target instance. The player and desktop browser resolve the Docker test alias and use the literal target IP:80 without a Host override. The player validates normal registration/upload, unauthenticated username enumeration and Amanda ODT IDOR, newline/Tab backup command injection as www-data, SQLite MD5 credential recovery, SSH as Tobias, SSH forwarding to loopback ISPConfig 3.2.10p1 and genuine CVE-2023-46818 language-editor PHP injection to UID 0. All four exact Flags are retrieved and matched against the release Manifest. Challenge Quiz answers are cumulative: IDOR; IDOR+Web RCE; IDOR+Web RCE+User; all four including Root. Static content contract #50201105385 validates categories, canonical Tags, Web IP:80 vs non-Web no-URL entry rules and cumulative Flag order. Original ISPConfig patch version and private PHP application source are not established; the reconstruction differences and lab-created credentials are documented in source-lock.json. Target image 160091468 bytes, runtime approximately 107-109 MiB and 46 PIDs. No GHCR publication, PR or merge.",
       "variant_profile": {
         "technology": "Ubuntu 20.04, Nginx 1.18, PHP 7.4, SQLite, OpenSSH, MariaDB, ISPConfig 3.2.10p1 PHP CLI loopback panel",
         "initial_discovery": "File-sharing portal, account creation and view.php username/file URL; response differences enumerate user accounts",
         "key_constraint_or_mechanism": "The document viewer omits owner authorization; admin backup concatenates blacklist-filtered password into shell and misses newline/Tab; weak MD5 storage yields SSH pivot; real ISPConfig language editor is reachable only via local SSH forwarding",
         "attack_path": "Public view.php IDOR -> Amanda privacy.odt Flag/admin credential -> backup shell injection as www-data Flag -> SQLite MD5 Tobias credential -> SSH User Flag -> SSH tunnel to 127.0.0.1:8080 -> ISPConfig CVE-2023-46818 -> Root Flag",
         "incremental_learning_value": "Four independently graded stages from Web broken object authorization and username enumeration through command injection, Linux credential reuse and SSH, then authenticated ISPConfig language-editor code execution and Root escalation on a single target",
-        "confidence": "four_distinct_flags_real_network_only_full_chain_e2e_passed"
+        "confidence": "four_independent_clean_target_player_e2e_passed; literal_IP_80_and_desktop_browser_verified; cumulative_Flag_quiz_contract_passed"
       },
       "skill_mapping_stage": "four_stage_idor_shell_injection_ssh_ispconfig_full_e2e_passed",
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/nocturnal-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46938711430",
-      "e2e_ci_commit": "92c9932bc45c6196d7b3582a0f8c5ff798e593d2",
-      "e2e_ci_type": "dedicated_lab_full_chain",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50201105426",
+      "e2e_ci_commit": "a722a96697d20d36dce14258d1a81bee9ca60f8a",
+      "e2e_ci_type": "dedicated_lab_four_independent_challenge_targets",
       "challenge_slugs": [
         "nocturnal-file-access",
         "nocturnal-backup",
