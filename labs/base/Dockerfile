@@ -47,8 +47,7 @@ RUN set -eux; \
     chmod 0755 /var/www/html/_uploaded; \
     php -l /var/www/html/contact.php; \
     chmod 0755 /usr/local/bin/base-generate-swap; \
-    /usr/local/bin/base-generate-swap; \
-    file /var/www/html/login/login.php.swp
+    /usr/local/bin/base-generate-swap
 
 COPY entrypoint.sh /usr/local/bin/base-entrypoint
 RUN chmod 0755 /usr/local/bin/base-entrypoint
