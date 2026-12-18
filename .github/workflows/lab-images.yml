@@ -713,7 +713,6 @@ jobs:
           pattern: lab-release-*
           path: release-records
           merge-multiple: true
-          if-no-files-found: ignore
       - name: Update published image records
         run: |
           set -euo pipefail
