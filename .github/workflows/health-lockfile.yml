@@ -1,0 +1,54 @@
+name: Health Composer lock generation
+
+on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "labs/health/composer.json"
+      - ".github/workflows/health-lockfile.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: health-composer-lock-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  lock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: bcmath,curl,intl,mbstring,pdo_mysql,xml,zip
+          coverage: none
+          tools: composer:v2.8
+
+      - name: Resolve and validate the locked production dependency graph
+        working-directory: labs/health
+        run: |
+          composer validate --no-check-publish
+          composer update --no-dev --no-scripts --no-interaction --prefer-dist --no-progress --optimize-autoloader
+          test -s composer.lock
+          composer validate --strict --no-check-publish
+
+      - name: Commit the generated lock file to the audit branch
+        env:
+          BRANCH_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add labs/health/composer.lock
+          if git diff --cached --quiet; then
+            echo "Composer lock already matches composer.json."
+          else
+            git commit -m "chore(health): lock production Composer dependencies"
+            git push origin "HEAD:$BRANCH_NAME"
+          fi
