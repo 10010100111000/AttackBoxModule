@@ -47,7 +47,7 @@ def request(path, data=None, headers=None, timeout=12):
         except http.client.IncompleteRead as partial:
             return error.code, partial.partial
 
-def multipart_upload():
+def multipart_upload(filename="pixel.png"):
     boundary = "----TTPInjectBoundary"
     png = base64.b64decode(
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/"
@@ -55,7 +55,7 @@ def multipart_upload():
     )
     body = (
         f"--{boundary}\r\n"
-        'Content-Disposition: form-data; name="file"; filename="pixel.png"\r\n'
+        f'Content-Disposition: form-data; name="file"; filename="{filename}"\r\n'
         "Content-Type: image/png\r\n\r\n"
     ).encode() + png + f"\r\n--{boundary}--\r\n".encode()
     status, page = request(
@@ -68,7 +68,7 @@ def multipart_upload():
     if not match:
         match = re.search(rb'src="/show_image\?img=([^"]+)"', page)
     assert match, "successful upload did not return a show_image URL"
-    preview = re.search(rb'src="(/gallery/image/[0-9a-f]{32}-pixel\.png)"', page)
+    preview = re.search(rb'src="(/gallery/image/[0-9a-f]{32}-[^"]+)"', page)
     assert preview, "upload confirmation did not render the safe image preview"
     return urllib.parse.unquote(match.group(1).decode()), preview.group(1).decode()
 
@@ -116,6 +116,15 @@ def main():
         status, missing = request("/gallery?q=does-not-match")
         assert status == 200 and b"No matching images." in missing and b"/gallery/image/" not in missing
         print("PASS: real uploaded image gallery, safe PNG preview and working search")
+        # Multipart filenames are untrusted. They must not escape the upload
+        # directory even though the separate show_image route intentionally
+        # retains its UrlResource path traversal behavior.
+        malicious_name = "../../../../../../../tmp/ttp-inject-upload-traversal.png"
+        stored_malicious, _ = multipart_upload(malicious_name)
+        assert "/" not in stored_malicious and "\\" not in stored_malicious and ".." not in stored_malicious
+        status, outside_file = request("/show_image?img=" + urllib.parse.quote("../../../../../../tmp/ttp-inject-upload-traversal.png", safe=""))
+        assert not (status == 200 and outside_file.startswith(b"\x89PNG")), "multipart filename wrote an image outside the upload directory"
+        print("PASS: multipart filename traversal is blocked without changing the intentional show_image LFI")
         print("PASS: Zodd Cloud pages, upload confirmation preview and correct image MIME")
         for route in ("/", "/upload", "/gallery", "/blogs", "/register", "/release_notes"):
             page_status, page_body = request(route)
