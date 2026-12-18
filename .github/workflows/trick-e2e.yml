@@ -4,10 +4,14 @@ on:
   pull_request:
     paths:
       - "labs/trick/**"
+      - "scripts/generate_trick_release.py"
+      - ".github/workflows/trick-e2e.yml"
   push:
     branches: [audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/trick/**"
+      - "scripts/generate_trick_release.py"
+      - ".github/workflows/trick-e2e.yml"
 permissions:
   contents: read
 
