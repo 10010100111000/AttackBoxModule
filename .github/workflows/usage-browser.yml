@@ -1,0 +1,70 @@
+name: Usage desktop Chromium UI review
+
+on:
+  push:
+    branches:
+      - audit/main-labs-challenge-quality-20261214
+    paths:
+      - "labs/usage/Dockerfile"
+      - "labs/usage/composer.json"
+      - "labs/usage/app/**"
+      - "labs/usage/config/**"
+      - "labs/usage/database/**"
+      - "labs/usage/resources/**"
+      - "labs/usage/routes/**"
+      - "labs/usage/scripts/**"
+      - "labs/usage/flags/**"
+      - "labs/usage/tests/browser_ui.py"
+      - ".github/workflows/usage-browser.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  chromium-ui:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Chromium
+        run: |
+          python -m venv /tmp/usage-browser
+          /tmp/usage-browser/bin/pip install playwright==1.56.0
+          /tmp/usage-browser/bin/python -m playwright install --with-deps chromium
+      - name: Build real Usage target
+        run: docker build --pull --progress=plain -t ttp-usage:browser -f labs/usage/Dockerfile labs/usage
+      - name: Start target with loopback-only HTTP publishing
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run -d --name usage-browser-target \
+            -p 127.0.0.1:80:80 \
+            --memory 768m --cpus 1 --pids-limit 256 \
+            ttp-usage:browser >/dev/null
+          ready=0
+          for attempt in $(seq 1 180); do
+            state=$(docker inspect -f '{{.State.Status}}' usage-browser-target)
+            health=$(docker inspect -f '{{.State.Health.Status}}' usage-browser-target)
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+              docker logs usage-browser-target
+              exit 1
+            fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+          echo "127.0.0.1 usage.trytopwn.test" | sudo tee -a /etc/hosts >/dev/null
+      - name: Review public, member and discovered admin flows in Chromium
+        env:
+          TARGET_IP: 127.0.0.1
+          TARGET_URL: http://usage.trytopwn.test
+        run: /tmp/usage-browser/bin/python labs/usage/tests/browser_ui.py
+      - name: Cleanup
+        if: always()
+        run: |
+          docker logs --tail 120 usage-browser-target 2>/dev/null || true
+          docker rm -f usage-browser-target 2>/dev/null || true
