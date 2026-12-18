@@ -4,10 +4,13 @@ on:
   pull_request:
     paths:
       - "labs/union/**"
+      - "scripts/generate_union_release.py"
+      - ".github/workflows/union-e2e.yml"
   push:
     branches: [audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/union/**"
+      - "scripts/generate_union_release.py"
       - ".github/workflows/union-e2e.yml"
   workflow_dispatch:
     inputs:
@@ -135,7 +138,7 @@ jobs:
           done
           test "$ready" = 1
           docker run --name union-browser --network union-e2e --ip 172.30.0.10 \
-            -e TARGET_URL=http://union-target -e EXPECTED_QUALIFIER="$EXPECTED_QUALIFIER" \
+            -e TARGET_URL=http://172.30.0.2 -e EXPECTED_QUALIFIER="$EXPECTED_QUALIFIER" \
             ttp-union-browser:e2e
           docker stats --no-stream union-target --format "Union browser target memory={{.MemUsage}} pids={{.PIDs}}"
 
@@ -174,7 +177,7 @@ jobs:
             done
             test "$ready" = 1
             docker run --rm --name union-attacker --network union-player-e2e --ip 172.30.0.20 \
-              -e TARGET_HOST=union-target -e UNION_STAGE="$stage" \
+              -e TARGET_HOST=172.30.0.2 -e UNION_STAGE="$stage" \
               -e EXPECTED_QUALIFIER="$EXPECTED_QUALIFIER" \
               -e EXPECTED_USER_FLAG="$EXPECTED_USER_FLAG" \
               -e EXPECTED_ROOT_FLAG="$EXPECTED_ROOT_FLAG" \
@@ -205,6 +208,9 @@ jobs:
           git add \
             "labs/union/flags/releases/$RELEASE_VERSION.json" \
             labs/union/flags/qualifier.txt labs/union/flags/user.txt labs/union/flags/root.txt \
+            challenges/12-union-qualifier/uhc-qualifier.md \
+            challenges/union-ssh-credential-reuse/ssh-credential-reuse.md \
+            challenges/union/http-header-firewall.md
           if ! git diff --cached --quiet; then
             git commit -m "chore(union): release version $RELEASE_VERSION three Challenge Flags"
             git push origin "HEAD:$BRANCH_NAME"
