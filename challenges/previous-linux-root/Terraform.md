@@ -17,7 +17,7 @@ lab: previous
 
 # Terraform Administration
 
-PreviousJS 主机将基础设施管理任务委托给 Terraform。初始业务域名为 previous.test，请将其映射到靶机 IP。请检查应用与主机之间的信任边界，确认开发者账户获得的管理授权是否真正限制了 Terraform 的文件访问能力。
+PreviousJS 主机将基础设施管理任务委托给 Terraform。请检查应用与主机之间的信任边界，确认开发者账户获得的管理授权是否真正限制了 Terraform 的文件访问能力。
 
 ~~~quiz
 title: 获取文档门户的 Flag
