@@ -10,10 +10,10 @@
 ## Overall coverage
 
 - **72** Labs in the current catalog: **70 Web Labs** and **2 non-Web/service Labs**.
-- **66 / 70** Web Labs declare `validated_skills`; **4** Web Labs have no granular validated-skill mapping recorded.
+- **67 / 70** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
-- **91 / 222** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
-- **206** passing Lab-to-skill mappings across those 91 skills.
+- **93 / 222** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
+- **211** passing Lab-to-skill mappings across those 93 skills.
 - **26 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared scope, which may be a complete chain or independently verified stages. It does not prove every possible skill variant or Worker deployment.
@@ -23,18 +23,18 @@
 | Topic | Verified skills | Labs containing verified skills |
 |---|---:|---|
 | SQL injection (`sqli`) | 12 / 15 | `cat`、`cronos`、`gavel`、`goodgames`、`health`、`intense`、`pebbles`、`shared`、`soccer`、`trick`、`union`、`usage`、`validation`、`yummy`、`zipping` |
-| Authentication vulnerabilities (`auth_session`) | 5 / 10 | `base`、`devvortex`、`environment`、`facts`、`intense`、`nocturnal`、`previous`、`previse`、`race`、`soulmate` |
+| Authentication vulnerabilities (`auth_session`) | 5 / 10 | `base`、`devvortex`、`environment`、`facts`、`horizontall`、`intense`、`nocturnal`、`previous`、`previse`、`race`、`soulmate` |
 | Path traversal (`file_read`) | 7 / 9 | `alert`、`caption`、`code`、`forge`、`guardian`、`imagery`、`inject`、`intense`、`overgraph`、`pollution`、`previous`、`titanic`、`trick`、`variatype`、`yummy`、`zipping` |
-| OS command injection (`command_injection`) | 5 / 7 | `caption`、`cronos`、`down`、`environment`、`htb-headless`、`imagery`、`inject`、`nocturnal`、`oouch`、`openadmin`、`photobomb`、`precious`、`previse`、`sau`、`shocker`、`union`、`variatype` |
+| OS command injection (`command_injection`) | 5 / 7 | `caption`、`cronos`、`down`、`environment`、`horizontall`、`htb-headless`、`imagery`、`inject`、`nocturnal`、`oouch`、`openadmin`、`photobomb`、`precious`、`previse`、`sau`、`shocker`、`union`、`variatype` |
 | Business logic vulnerabilities (`business_logic`) | 1 / 6 | `delivery` |
-| Information disclosure (`information_disclosure`) | 4 / 7 | `artificial`、`boardlight`、`caption`、`cat`、`code`、`codeparttwo`、`codify`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`facts`、`forgot`、`guardian`、`hacknet`、`health`、`nocturnal`、`oouch`、`outbound`、`perfection`、`previse`、`principal`、`race`、`shared`、`soulmate`、`titanic`、`variatype` |
+| Information disclosure (`information_disclosure`) | 5 / 7 | `artificial`、`boardlight`、`caption`、`cat`、`code`、`codeparttwo`、`codify`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`facts`、`forgot`、`guardian`、`hacknet`、`health`、`horizontall`、`nocturnal`、`oouch`、`outbound`、`perfection`、`previse`、`principal`、`race`、`shared`、`soulmate`、`titanic`、`variatype` |
 | Access control (`idor`) | 4 / 7 | `cap`、`era`、`facts`、`guardian`、`ledger`、`nocturnal` |
 | File upload vulnerabilities (`file_upload`) | 6 / 8 | `base`、`environment`、`nibbles`、`soccer`、`soulmate`、`usage`、`variatype`、`zipping` |
 | Race conditions (`race_conditions`) | 0 / 6 | — |
 | Server-side request forgery (SSRF) (`ssrf`) | 5 / 9 | `caption`、`down`、`editorial`、`forge`、`health`、`overgraph`、`sau` |
 | XML external entity injection (XXE) (`xxe`) | 3 / 7 | `bountyhunter`、`nodeblog`、`pollution` |
 | NoSQL injection (`nosql`) | 1 / 6 | `nodeblog`、`overgraph` |
-| API testing (`api_testing`) | 1 / 7 | `facts` |
+| API testing (`api_testing`) | 2 / 7 | `facts`、`horizontall` |
 | Web cache deception (`cache_deception`) | 2 / 5 | `forgot` |
 | Cross-site scripting (XSS) (`xss`) | 7 / 12 | `alert`、`caption`、`cat`、`cursed-stale-policy`、`django-debug-xss`、`guardian`、`htb-headless`、`imagery`、`overgraph`、`wondercms-xss` |
 | Cross-site request forgery (CSRF) (`csrf`) | 2 / 8 | `guardian`、`oouch`、`overgraph` |
@@ -42,7 +42,7 @@
 | Clickjacking (`clickjacking`) | 0 / 4 | — |
 | DOM-based vulnerabilities (`dom_vulnerabilities`) | 2 / 8 | `overgraph` |
 | WebSockets (`websockets`) | 1 / 5 | `soccer` |
-| Insecure deserialization (`deserialization`) | 3 / 7 | `artificial`、`hacknet`、`nodeblog`、`outbound` |
+| Insecure deserialization (`deserialization`) | 3 / 7 | `artificial`、`hacknet`、`horizontall`、`nodeblog`、`outbound` |
 | Web LLM attacks (`web_llm`) | 0 / 6 | — |
 | GraphQL API vulnerabilities (`graphql`) | 2 / 6 | `overgraph` |
 | Server-side template injection (`ssti`) | 4 / 6 | `bike`、`goodgames`、`hacknet`、`perfection`、`race` |
@@ -62,7 +62,7 @@
 |---|---|---|---|---|---|
 | **alert** | xss, file_read, auth_session | Stored XSS and loopback-only administrator browser capability with real filesystem traversal; distinct from reflected WonderCMS | `xss.stored`<br>`xss.cross-user-action`<br>`file_read.path-traversal` | — | E2E 通过 |
 | **artificial** | deserialization, information_disclosure, jwt, service_pivot | 真实 HDF5 反序列化与备份管理平台的 JWT、快照恢复和命令执行边界 | `deserialization.unsafe-parse`<br>`information_disclosure.backup-files`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
-| **base** | auth_session, file_upload | PHP type juggling, file upload execution, credential reuse and sudo GTFOBins privilege escalation | `auth_session.login-bypass`<br>`file_upload.unrestricted-upload` | — | E2E 通过 |
+| **base** | auth_session, file_upload | A separate Web-only target stops at the www-data Web Flag. The integrated Challenge repeats the full path and accumulates Web, john User and sudo-find Root Flags. Unix permissions are real: www-data can enumerate /home/john but cannot read user.txt; john cannot read root.txt. | `auth_session.login-bypass`<br>`file_upload.unrestricted-upload` | — | E2E 通过 |
 | **bashed** | exposed_interface | 主要训练 Web 暴露入口，而非普通命令注入表单 | `exposed_interface.webshell-discovery` | — | E2E 通过 |
 | **bike** | ssti | 理解服务端模板与用户输入的边界，识别不安全的模板渲染及其安全影响。 | `ssti.object-access` | — | E2E 通过 |
 | **boardlight** | cms_vulnerability, http_host, auth_session, information_disclosure, service_pivot | Website CMS code injection plus honest normal web business workflows, credential reuse, SSH and local permissions in one target | `http_host.host-recon`<br>`exposed_interface.default-credentials`<br>`cms_vulnerability.dolibarr-website-code-injection`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
@@ -94,7 +94,7 @@
 | **guardian** | idor, information_disclosure, xss, csrf, file_read, service_pivot | A complete Web-to-Linux progression across business-object authorization, source and credential disclosure, offline password recovery, real browser session theft, same-site CSRF, PHP include abuse, SSH authentication and two distinct Linux privilege boundaries. All seven exact Flags are retrieved by one independent non-root player. | `idor.direct-object-access`<br>`information_disclosure.chain-credential`<br>`xss.stored`<br>`csrf.xss-combination`<br>`file_read.wrapper-abuse`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
 | **hacknet** | ssti, deserialization, cache_poisoning, information_disclosure, service_pivot | 同一社交网络应用串联模板注入、缓存反序列化、密钥口令恢复与历史数据库快照取证 | `ssti.code-execution`<br>`deserialization.unsafe-parse`<br>`information_disclosure.backup-files` | — | E2E 通过 |
 | **health** | ssrf, sqli, information_disclosure, service_pivot | 将 SSRF 与真实内部 Git 服务 SQLi、凭据恢复及 Root 计划任务数据边界组合 | `ssrf.redirect-bypass`<br>`sqli.union`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
-| **horizontall** | auth_session, cms_vulnerability, command_injection, deserialization, information_disclosure, service_pivot | A classic multi-service chain combining API/virtual-host discovery, password-reset logic, framework-specific command injection, SSH tunneling and PHP dependency-gadget deserialization. Engineering behavior is verified, but player-side exploit stages are not yet accepted. | — | `auth_session.password-reset`<br>`command_injection.basic-rce`<br>`deserialization.dependency-gadget`<br>`information_disclosure.verbose-errors`<br>`api_testing.api-recon` | E2E 已配置 |
+| **horizontall** | auth_session, cms_vulnerability, command_injection, deserialization, information_disclosure, service_pivot, api_testing | The two cumulative Challenges are independently assignable: Stage One stops after the Web-to-strapi User foothold; the Root Challenge starts from a fresh target and repeats the full chain through the loopback Laravel debug service and Ignition PHAR deserialization. Both boundaries are asserted by independent player-side E2E. | `auth_session.password-reset`<br>`command_injection.basic-rce`<br>`deserialization.dependency-gadget`<br>`information_disclosure.verbose-errors`<br>`api_testing.api-recon` | — | E2E 通过 |
 | **htb-headless** | xss, command_injection | Adds blind XSS with a real cross-user browser reviewer, browser-session trust boundary, command injection, and a distinct sudo relative-path privilege escalation. User and Root goals are separate Challenges over one target image. | `xss.blind`<br>`xss.cross-user-action`<br>`command_injection.basic-rce`<br>`command_injection.argument-injection` | — | E2E 通过 |
 | **imagery** | xss, file_read, command_injection, service_pivot | 将浏览器受害者、路径遍历、图像处理命令注入和本地计划任务串联在单目标中 | `xss.stored`<br>`file_read.path-traversal`<br>`command_injection.basic-rce` | — | E2E 通过 |
 | **inject** | file_read, command_injection | File disclosure as dependency reconnaissance followed by a genuine Java/Spring SpEL remote-code-execution vulnerability. One Web objective; no unrelated SSH or Linux privilege escalation. | `file_read.path-traversal`<br>`file_read.lfi`<br>`command_injection.basic-rce` | — | E2E 通过 |
