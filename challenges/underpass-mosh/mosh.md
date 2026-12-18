@@ -1,8 +1,12 @@
 ---
 category: Linux Privilege Escalation
 tags:
+  - SNMP
+  - Password Cracking
+  - Credential Reuse
   - SSH
   - Sudo
+  - Mosh
 summary: 调查普通用户的本地权限配置，确认 Mosh 服务端的授权边界并取得 root 权限。
 level: easy
 lab: underpass
@@ -20,7 +24,7 @@ prompt: |
 answer: "TTP{hgbqh6etktab5ixl}"
 match: trim
 hint: |
-  从目标主机的网络服务开始调查，确认普通账户的访问方式并取得该阶段 Flag。
+  从 UDP 服务枚举开始，留意系统描述与联系人信息是否暴露管理入口。进入管理界面后，检查普通用户记录中的认证属性，判断其摘要是否适合离线验证。
 ~~~
 
 ~~~quiz
