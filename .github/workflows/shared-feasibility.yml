@@ -12,7 +12,6 @@ on:
     paths:
       - "labs/shared/**"
       - "scripts/generate_shared_release.py"
-      - ".github/workflows/shared-feasibility.yml"
       - ".github/workflows/shared-release.yml"
   workflow_dispatch:
 
