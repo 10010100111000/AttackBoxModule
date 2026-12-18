@@ -2137,23 +2137,23 @@
         "https://www.willsroot.io/2020/11/intense-hackthebox-writeup.html",
         "https://github.com/zweilosec/htb-writeups/blob/master/linux-machines/hard/intense-write-up.md",
         "https://www.youtube.com/watch?v=nBg6zUalb7c",
-        "https://github.com/10010100111000/AttackBoxModule/actions/runs/50197922503",
+        "https://github.com/10010100111000/AttackBoxModule/actions/runs/50198271595",
         "https://github.com/10010100111000/AttackBoxModule/actions/runs/50198045384"
       ],
-      "note": "Web-only HTB Intense reconstruction, explicitly excluding original SNMP, SSH foothold and native binary Root stages. Independent player E2E #50197922503 starts at the public IP:8080 application, downloads the real source archive, signs in as guest, submits a normal SQLite-backed community message, extracts the 64-character admin secret using a real SQLite conditional SQLITE_TOOBIG error oracle, forges the LWT administrator cookie using SHA-256 secret-prefix length extension and duplicate-key overwrite, then reads the exact random Web Flag through the authenticated admin log path traversal. The target runs as unprivileged web; Flag is stored at /home/analyst/user.txt and returned only through the intended admin file-read route. The implementation preserves the original 8-14 byte LWT key-length range. Static Challenge contract #50198045384 verifies Web Security/Hard, canonical SQLi/Authentication Bypass/Path Traversal Tags, IP:8080 entry, one Flag Quiz, Hint and exact 0.1.0 Manifest/seed/answer mapping. No target mount, docker exec, Docker socket or direct Flag read is used by the player.",
+      "note": "Web-only HTB Intense reconstruction, explicitly excluding original SNMP, SSH foothold and native binary Root stages. Independent player E2E #50198271595 starts at the public IP:8080 application, downloads the real source archive, signs in as guest, submits a normal SQLite-backed community message, extracts the 64-character admin secret using a real SQLite conditional SQLITE_TOOBIG error oracle, forges the LWT administrator cookie using SHA-256 secret-prefix length extension and duplicate-key overwrite, then reads the exact random Web Flag through the authenticated admin log path traversal. The player resolves the Docker test alias to the literal target IP and begins at IP:8080 with no Host override. The target runs as unprivileged web; Flag is stored at /home/analyst/user.txt and returned only through the intended admin file-read route. The implementation preserves the original 8-14 byte LWT key-length range. Static Challenge contract #50198045384 verifies Web Security/Hard, canonical SQLi/Authentication Bypass/Path Traversal Tags, IP:8080 entry, one Flag Quiz, Hint and exact 0.1.0 Manifest/seed/answer mapping. No target mount, docker exec, Docker socket or direct Flag read is used by the player.",
       "variant_profile": {
         "technology": "Python 3.12, Flask 3.1.1, Gunicorn 23.0.0, SQLite",
         "initial_discovery": "Community message board, guest login, public src.zip source archive and 140-character message submission",
         "key_constraint_or_mechanism": "SQLite INSERT interpolation with direct native error feedback; conditional CASE oracle using a genuine SQLite error; SHA-256 secret-prefix MAC length extension; duplicate session-key overwrite; admin log path traversal",
         "attack_path": "Recon/source review -> guest login -> message SQLi -> extract admin secret -> forge admin LWT cookie -> admin log viewer -> path traversal -> Web Flag",
         "incremental_learning_value": "Combines SQL error-based extraction and conditional-error blind inference with a separate cryptographic session-forgery step and final authenticated file read in one coherent Web application",
-        "confidence": "original_web_path_cross_checked; independent_player_e2e_passed_with_sqlite_error_oracle_sha256_length_extension_and_admin_path_traversal"
+        "confidence": "original_web_path_cross_checked; literal_IP_8080_independent_player_e2e_passed_with_sqlite_error_oracle_sha256_length_extension_and_admin_path_traversal"
       },
       "skill_mapping_stage": "real_sqlite_conditional_error_sha256_length_extension_admin_log_traversal_e2e_verified",
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/intense-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50197922503",
-      "e2e_ci_commit": "e0abeca45002c5b9a560b0434acccddcce518b79",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50198271595",
+      "e2e_ci_commit": "141ff103ff7a3aa628d1f2be903bc740cb875359",
       "e2e_ci_type": "dedicated_lab_web_only_full_chain"
     },
     {
