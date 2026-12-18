@@ -44,7 +44,7 @@ FROM debian:12-slim
 ARG DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
  apache2 libapache2-mod-php php-cli php-mysql php-mbstring php-xml php-gd php-curl \
- mariadb-server mariadb-client openssh-server sudo curl ca-certificates openssl \
+ mariadb-server mariadb-client openssh-server sudo cron curl ca-certificates openssl \
  && rm -rf /var/lib/apt/lists/* /var/www/html/* \
  && a2enmod rewrite \
  && useradd -m -d /home/johncusack -s /bin/bash johncusack \
@@ -67,8 +67,10 @@ COPY flags/root.txt /root/root.txt
 COPY scripts/entrypoint.sh /usr/local/bin/dog-entrypoint
 COPY scripts/seed.php /opt/dog/seed.php
 COPY config/site.conf /etc/apache2/sites-available/000-default.conf
+COPY config/module-cleanup.cron /etc/cron.d/dog-module-cleanup
 RUN php_version="$(php -r 'echo PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION;')" \
  && printf '%s\n' 'sendmail_path = "/usr/local/bin/mailpit sendmail -S 127.0.0.1:1025"' > "/etc/php/${php_version}/apache2/conf.d/99-mailpit.ini" \
+ && chmod 0644 /etc/cron.d/dog-module-cleanup \
  && chmod 0755 /usr/local/bin/dog-entrypoint \
  && chown root:www-data /opt/dog/web.txt && chmod 0640 /opt/dog/web.txt \
  && chown johncusack:johncusack /home/johncusack/user.txt \
