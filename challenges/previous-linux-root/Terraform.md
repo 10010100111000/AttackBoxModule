@@ -10,7 +10,7 @@ tags:
   - Sudo
   - Terraform
   - Symlink
-summary: 主机允许开发者账户以管理员身份执行 Terraform。检查 CLI 配置、Provider 加载和文件路径校验之间的信任关系。
+summary: 主机允许开发者账户以 root 身份执行 Terraform。检查 CLI 配置、Provider 加载和文件路径校验之间的信任关系。
 level: medium
 lab: previous
 ---
@@ -56,7 +56,7 @@ hint: |
 title: 获取 root 用户的 Flag
 kind: flag
 prompt: |
-  检查 Terraform 管理流程中的权限边界，取得 root 权限并提交 Root Flag。
+  利用以 root 身份运行的 Terraform Provider 文件处理流程，读取并提交 Root Flag。
 answer: "TTP{rqrnzllygn5hbnzn}"
 match: trim
 hint: |
