@@ -5,11 +5,9 @@ on:
     branches: [lab/htb-overgraph, audit/main-labs-challenge-quality-20261214]
     paths:
       - 'labs/overgraph/**'
-      - '.github/workflows/overgraph.yml'
   pull_request:
     paths:
       - 'labs/overgraph/**'
-      - '.github/workflows/overgraph.yml'
   workflow_dispatch:
 
 concurrency:
