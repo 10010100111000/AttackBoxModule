@@ -52,14 +52,14 @@ hint: |
 
 
 ~~~quiz
-title: 确认后台默认密码
+title: 确认管理员口令
 kind: question
 prompt: |
-  登录 Nibbleblog 管理后台时，未修改的默认密码是什么？
+  成功登录 Nibbleblog 管理后台时使用的密码是什么？
 answer: "nibbles"
 match: trim
 hint: |
-  确认管理员用户名后，检查部署是否仍保留 CMS 安装时的默认凭据。
+  确认管理员用户名后，检查是否使用了容易猜测的口令；不要假定 CMS 存在统一默认密码。
 ~~~
 
 ~~~quiz
