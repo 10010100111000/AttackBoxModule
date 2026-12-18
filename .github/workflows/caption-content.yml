@@ -1,0 +1,130 @@
+name: Caption Challenge content contract
+
+on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214, lab/htb-caption]
+    paths:
+      - "challenges/caption-cache-poisoning/**"
+      - "challenges/caption-file-traversal/**"
+      - "challenges/caption-thrift-command-injection/**"
+      - "labs/caption/flags/**"
+      - "labs/caption/scripts/generate_caption_release.py"
+      - "catalog/web-curriculum.json"
+      - ".github/workflows/caption-content.yml"
+  pull_request:
+    paths:
+      - "challenges/caption-cache-poisoning/**"
+      - "challenges/caption-file-traversal/**"
+      - "challenges/caption-thrift-command-injection/**"
+      - "labs/caption/flags/**"
+      - "labs/caption/scripts/generate_caption_release.py"
+      - "catalog/web-curriculum.json"
+      - ".github/workflows/caption-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  content-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify immutable release, cumulative Flags, Quiz, Hint, metadata and entry policy
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile labs/caption/scripts/generate_caption_release.py
+          python3 labs/caption/scripts/generate_caption_release.py --version 0.1.0 --check
+          python3 - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          root = Path(".")
+          manifest = json.loads((root / "labs/caption/flags/releases/0.1.0.json").read_text())
+          flags = manifest["flags"]
+          assert manifest["version"] == "0.1.0"
+          assert set(flags) == {"web", "proxy", "user", "root"}
+          assert len(set(flags.values())) == 4
+          for key, value in flags.items():
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value), (key, value)
+              assert (root / f"labs/caption/flags/{key}.txt").read_text().strip() == value
+
+          specs = {
+              "challenges/caption-cache-poisoning/Firewall Review.md": {
+                  "category": "Web Security",
+                  "tags": ["Web Cache Poisoning", "XSS"],
+                  "answers": [("question", "X-Forwarded-Host"), ("question", "/firewalls"), ("flag", flags["web"])],
+                  "entry": "web",
+              },
+              "challenges/caption-file-traversal/Operations Access.md": {
+                  "category": "Linux Fundamentals",
+                  "tags": ["Web Cache Poisoning", "XSS", "HTTP Request Smuggling", "SSRF", "Path Traversal", "SSH"],
+                  "answers": [("flag", flags["web"]), ("question", "h2c"), ("question", "url"), ("flag", flags["proxy"]), ("flag", flags["user"])],
+                  "entry": "non-web",
+              },
+              "challenges/caption-thrift-command-injection/Platform Integrity.md": {
+                  "category": "Linux Privilege Escalation",
+                  "tags": ["Web Cache Poisoning", "XSS", "HTTP Request Smuggling", "SSRF", "Path Traversal", "SSH", "Command Injection"],
+                  "answers": [("flag", flags["web"]), ("question", "h2c"), ("flag", flags["proxy"]), ("flag", flags["user"]), ("flag", flags["root"])],
+                  "entry": "non-web",
+              },
+          }
+          assert not (root / "challenges/caption-h2c-tunnel/H2C Tunnel.md").exists()
+
+          for filename, spec in specs.items():
+              content = (root / filename).read_text()
+              parts = content.split("---", 2)
+              assert len(parts) == 3, filename
+              metadata = parts[1]
+              body = parts[2].strip()
+              assert body, filename
+              assert re.search(r"(?m)^lab: caption$", metadata), filename
+              assert re.search(rf"(?m)^category: {re.escape(spec['category'])}$", metadata), filename
+              assert re.search(r"(?m)^level: hard$", metadata), filename
+
+              tag_lines = metadata.splitlines()
+              tag_start = tag_lines.index("tags:")
+              actual_tags = []
+              for line in tag_lines[tag_start + 1:]:
+                  if not line.startswith("  - "):
+                      break
+                  actual_tags.append(line[4:])
+              assert actual_tags == spec["tags"], (filename, actual_tags, spec["tags"])
+
+              blocks = re.findall(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$", content)
+              actual_answers = []
+              for index, block in enumerate(blocks, start=1):
+                  lines = block.splitlines()
+                  kind_line = next((line for line in lines if line.startswith("kind:")), None)
+                  answer_line = next((line for line in lines if line.startswith("answer:")), None)
+                  assert kind_line and answer_line, f"{filename}: Quiz {index}"
+                  kind = kind_line.split(":", 1)[1].strip()
+                  answer = answer_line.split(":", 1)[1].strip().strip('"')
+                  assert kind in ("question", "flag"), f"{filename}: Quiz {index} kind"
+                  assert "match: trim" in lines, f"{filename}: Quiz {index} match"
+                  hint_index = next((i for i, line in enumerate(lines) if line.startswith("hint:")), None)
+                  assert hint_index is not None, f"{filename}: Quiz {index} Hint missing"
+                  hint = lines[hint_index].partition(":")[2].strip()
+                  if hint == "|":
+                      hint = next((line.strip() for line in lines[hint_index + 1:] if line.startswith("  ") and line.strip()), "")
+                  assert hint, f"{filename}: Quiz {index} Hint is empty"
+                  actual_answers.append((kind, answer))
+              assert actual_answers == spec["answers"], (filename, actual_answers, spec["answers"])
+
+              if spec["entry"] == "web":
+                  assert "http://caption.ttp/" in content
+                  assert "http://<靶机IP>:8080/" in content
+                  assert "将平台提供的目标 IP 映射到" in content
+              else:
+                  assert "http://" not in content and "caption.ttp" not in content
+                  assert "hosts" not in content.lower()
+                  assert not any(term in content for term in ("上一题", "完成前一题", "已取得普通用户权限")), filename
+
+              if filename.endswith("Platform Integrity.md"):
+                  assert not any(term in content for term in ("Thrift", "ReadLogFile", "user-agent", "系统管理员", "管理员保管")), filename
+                  assert "从全新靶机实例开始" not in content
+
+          print("PASS: Caption Manifest/seed/Quiz/Hint, cumulative Flags, categories, tags, difficulty and Web/non-Web entry policy")
+          PY
+          ruby -e 'require "yaml"; YAML.parse_file(".github/workflows/caption-lab.yml"); YAML.parse_file(".github/workflows/caption-frontend-review.yml")'
