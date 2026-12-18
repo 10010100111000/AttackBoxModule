@@ -1,6 +1,7 @@
 ---
 category: Linux Privilege Escalation
 tags:
+  - Information Disclosure
   - File Upload
   - Sudo
 summary: 主机维护任务被限制为执行指定脚本。检查这项限制是否真正保护了 root 权限。
@@ -41,6 +42,40 @@ answer: "admin"
 match: trim
 hint: |
   检查应用公开的用户资料文件，区分账户标识与站点配置中的名称。
+~~~
+
+
+~~~quiz
+title: 确认后台默认密码
+kind: question
+prompt: |
+  登录 Nibbleblog 管理后台时，未修改的默认密码是什么？
+answer: "nibbles"
+match: trim
+hint: |
+  确认管理员用户名后，检查部署是否仍保留 CMS 安装时的默认凭据。
+~~~
+
+~~~quiz
+title: 确认上传漏洞编号
+kind: question
+prompt: |
+  Nibbleblog 4.0.3 My Image 插件认证后任意文件上传漏洞对应的 CVE 编号是什么？
+answer: "CVE-2015-6967"
+match: trim
+hint: |
+  根据产品名称、版本和插件上传行为，查找公开漏洞数据库中的对应记录。
+~~~
+
+~~~quiz
+title: 识别图片管理插件
+kind: question
+prompt: |
+  管理后台中负责博客图片配置的插件名称是什么？
+answer: "My Image"
+match: trim
+hint: |
+  登录后台后检查 Plugins 列表，确认实际安装的图片管理插件。
 ~~~
 
 ~~~quiz
