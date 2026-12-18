@@ -19,7 +19,7 @@ RUN apt-get update \
 
 RUN groupadd --gid 1000 tobias \
  && useradd --uid 1000 --gid 1000 --create-home --home-dir /home/tobias --shell /bin/bash tobias \
- && echo 'tobias:QuietHarbor-2026!' | chpasswd \
+ && echo 'tobias:slowmotionapocalypse' | chpasswd \
  && mkdir -p /var/www/nocturnal/public /var/www/nocturnal/uploads \
       /var/www/nocturnal/backups /var/www/nocturnal/flags \
       /var/www/nocturnal_database /run/sshd
