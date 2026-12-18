@@ -10,6 +10,16 @@ on:
       - "scripts/generate_nodeblog_release.py"
       - ".github/workflows/nodeblog-e2e.yml"
       - ".github/workflows/nodeblog-dev-acceptance.yml"
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "labs/nodeblog/**"
+      - "challenges/nodeblog-nosql/**"
+      - "challenges/nodeblog-xxe/**"
+      - "challenges/nodeblog-complete/**"
+      - "scripts/generate_nodeblog_release.py"
+      - ".github/workflows/nodeblog-e2e.yml"
+      - ".github/workflows/nodeblog-dev-acceptance.yml"
 permissions:
   contents: read
 
@@ -89,7 +99,7 @@ jobs:
               },
               "challenges/nodeblog-xxe/Paper Trail.md": {
                   "category": "Web Security", "level": "medium",
-                  "tags": ["XXE"],
+                  "tags": ["NoSQLi", "XXE"],
                   "titles": ["Flag 01 — Staff Notes Review", "Flag 02 — Import Result"],
               },
               "challenges/nodeblog-complete/Ghost Session.md": {
@@ -115,7 +125,7 @@ jobs:
               assert titles == expected_meta["titles"], (path, titles)
               assert not re.search(r"(?m)^hint\s*:", frontmatter), f"{path} legacy frontmatter hint remains"
               assert len(re.findall(r"(?m)^hint:\s*\|", body)) == len(expected_meta["titles"]), f"{path} Quiz Hint count mismatch"
-              assert "http://<TARGET_IP>:5000/" in body, f"{path} target port missing"
+              assert "http://<靶机 IP>:5000/" in body, f"{path} target port missing"
               for detail in ("/opt/blog/", "/home/nodeblog/", "node-serialize", "/user.txt", "/articles/xml"):
                   assert detail not in body, f"{path} leaks implementation detail: {detail}"
           for value in flags.values():
@@ -193,10 +203,12 @@ jobs:
           for mode in nosql xxe complete; do
             echo "=== Fresh NodeBlog Challenge instance: $mode ==="
             start_target
+            target_ip="$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' nodeblog-target)"
+            test -n "$target_ip"
             docker run --rm --network nodeblog-e2e --user 65534:65534 \
               --memory 128m --cpus 0.5 --pids-limit 96 \
               --mount "type=bind,src=$GITHUB_WORKSPACE/labs/nodeblog/tests/attack.py,dst=/tmp/attack.py,readonly" \
-              -e TARGET_URL=http://nodeblog-target:5000 \
+              -e TARGET_URL="http://$target_ip:5000" \
               -e CHALLENGE_MODE="$mode" \
               -e EXPECTED_FLAG_01 -e EXPECTED_FLAG_02 -e EXPECTED_FLAG_03 \
               python:3.12-alpine python3 /tmp/attack.py
