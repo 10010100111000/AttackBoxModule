@@ -3,7 +3,7 @@ category: Web Security
 tags:
   - Command Injection
 summary: 照片打印服务允许用户选择图片格式与尺寸。检查这些选项是否被安全地传递给图像处理程序。
-level: medium
+level: easy
 lab: photobomb
 ---
 
