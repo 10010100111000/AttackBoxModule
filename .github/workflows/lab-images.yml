@@ -264,7 +264,9 @@ jobs:
               output.write(chr(10).join([
                   f'version={version}', f'image={image}',
                   f'sha_image={sha_image}', f'reuse_sha={reuse_sha}',
-                  f'legacy_source={legacy_source}', f'legacy_target={legacy_target}', ''
+                  f'legacy_source={legacy_source}', f'legacy_target={legacy_target}',
+                  f'legacy_baseline_image={f"ghcr.io/{repository}:{legacy_target}" if legacy_target else ""}',
+                  f'legacy_baseline_digest={legacy_digest}', ''
               ]))
           PY
       - name: Preserve legacy published image as v1.0.0
@@ -704,6 +706,8 @@ jobs:
           VERSION: ${{ steps.release-version.outputs.version }}
           SLUG: ${{ matrix.slug }}
           REUSE_SHA: ${{ steps.release-version.outputs.reuse_sha }}
+          LEGACY_BASELINE_IMAGE: ${{ steps.release-version.outputs.legacy_baseline_image }}
+          LEGACY_BASELINE_DIGEST: ${{ steps.release-version.outputs.legacy_baseline_digest }}
         run: |
           set -euo pipefail
           if [ "$REUSE_SHA" != "true" ]; then
@@ -726,6 +730,8 @@ jobs:
               "version": os.environ["VERSION"],
               "commit": os.environ["GITHUB_SHA"],
               "digest": os.environ["RELEASE_DIGEST"],
+              "legacy_baseline_image": os.environ.get("LEGACY_BASELINE_IMAGE", ""),
+              "legacy_baseline_digest": os.environ.get("LEGACY_BASELINE_DIGEST", ""),
               "run_url": f'{os.environ["GITHUB_SERVER_URL"]}/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/{os.environ["GITHUB_RUN_ID"]}'
           }
           with open(f'release-record/{record["slug"]}.json', 'w') as f:
@@ -801,8 +807,24 @@ jobs:
                   "version": machine.get("published_image_version") or "legacy-unversioned",
                   "evidence": machine.get("image_publish_evidence")
               }
-              if previous["image"] and (previous["image"] != record["image"] or previous["digest"] != record["digest"]):
-                  history = machine.setdefault("published_image_history", [])
+              history = machine.setdefault("published_image_history", [])
+              if record.get("legacy_baseline_image"):
+                  baseline = {
+                      "image": record["legacy_baseline_image"],
+                      "immutable_tag": record["legacy_baseline_image"],
+                      "commit": previous["commit"],
+                      "digest": record["legacy_baseline_digest"],
+                      "version": "1.0.0",
+                      "evidence": previous["evidence"],
+                      "legacy_image_ref": previous["image"]
+                  }
+                  identity = (baseline["image"], baseline["digest"], baseline["commit"])
+                  if not any((item.get("image"), item.get("digest"), item.get("commit")) == identity for item in history):
+                      history.append(baseline)
+              elif previous["image"] and (previous["image"] != record["image"] or previous["digest"] != record["digest"]):
+                  if not previous["immutable_tag"] and previous["digest"] and previous["image"]:
+                      previous["image"] = previous["image"].split(":", 1)[0] + "@" + previous["digest"]
+                      previous["immutable_tag"] = previous["image"]
                   identity = (previous["image"], previous["digest"], previous["commit"])
                   if not any((item.get("image"), item.get("digest"), item.get("commit")) == identity for item in history):
                       history.append(previous)
