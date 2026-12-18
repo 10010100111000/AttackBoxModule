@@ -1,0 +1,31 @@
+name: Previous Challenge content contract
+
+on:
+  push:
+    branches:
+      - lab/htb-previous
+      - audit/main-labs-challenge-quality-20261214
+    paths:
+      - "challenges/previous-*/**"
+      - "labs/previous/tests/content_contract.py"
+      - "labs/previous/flags/releases/**"
+      - ".github/workflows/previous-content.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "challenges/previous-*/**"
+      - "labs/previous/tests/content_contract.py"
+      - "labs/previous/flags/releases/**"
+      - ".github/workflows/previous-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  content-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Previous Challenge content without Docker E2E
+        run: python3 labs/previous/tests/content_contract.py
