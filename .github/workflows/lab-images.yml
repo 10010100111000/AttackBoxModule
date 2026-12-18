@@ -751,6 +751,7 @@ jobs:
           fetch-depth: 0
       - name: Download release metadata
         uses: actions/download-artifact@v4
+        continue-on-error: true
         with:
           pattern: lab-release-*
           path: release-records
