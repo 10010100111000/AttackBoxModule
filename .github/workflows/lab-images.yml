@@ -732,7 +732,10 @@ jobs:
               if machine is None:
                   raise SystemExit(f'Published Lab {record["slug"]} is absent from catalog; refusing silent release')
               existing_commit = machine.get("published_commit")
-              if existing_commit:
+              if existing_commit == record["commit"] and machine.get("published_image_digest") == record["digest"] and machine.get("published_image_version") == record["version"]:
+                  print(f'Release metadata for {record["slug"]} is already current.')
+                  continue
+              if existing_commit and existing_commit != record["commit"]:
                   check = __import__("subprocess").run(
                       ["git", "merge-base", "--is-ancestor", record["commit"], existing_commit],
                       check=False
