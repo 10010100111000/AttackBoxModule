@@ -1,6 +1,8 @@
 ---
 category: Web Security
 tags:
+  - Next.js
+  - Authentication Bypass
   - Path Traversal
   - File Read
 summary: 文档站点提供项目示例下载。检查下载接口是否只能读取预期目录中的文件。
@@ -12,7 +14,7 @@ lab: previous
 
 PreviousJS 文档站点提供项目示例下载。维护团队认为下载接口只会返回示例目录中的文件。请检查文档访问边界，再验证下载接口是否严格限制了文件路径。
 
-**访问入口：** http://<靶机 IP>:80/
+**访问入口：** http://previous.test/（请将 previous.test 映射到靶机 IP）。
 
 ~~~quiz
 title: 获取文档门户的 Flag
