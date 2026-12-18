@@ -6,16 +6,38 @@ on:
       - lab/htb-caption
       - audit/main-labs-challenge-quality-20261214
     paths:
-      - "labs/caption/**"
-      - "challenges/caption-*/**"
-      - ".github/workflows/caption-lab.yml"
+      - "labs/caption/.dockerignore"
+      - "labs/caption/Dockerfile"
+      - "labs/caption/app/**"
+      - "labs/caption/bot/**"
+      - "labs/caption/config/**"
+      - "labs/caption/services/**"
+      - "labs/caption/requirements.txt"
+      - "labs/caption/source-lock.json"
+      - "labs/caption/flags/**"
+      - "labs/caption/scripts/entrypoint.sh"
+      - "labs/caption/scripts/healthcheck.sh"
+      - "labs/caption/scripts/smoke-test.sh"
+      - "labs/caption/scripts/seed_gitbucket.py"
+      - "labs/caption/tests/**"
   pull_request:
     paths:
-      - "labs/caption/**"
-      - "challenges/caption-*/**"
+      - "labs/caption/.dockerignore"
+      - "labs/caption/Dockerfile"
+      - "labs/caption/app/**"
+      - "labs/caption/bot/**"
+      - "labs/caption/config/**"
+      - "labs/caption/services/**"
+      - "labs/caption/requirements.txt"
+      - "labs/caption/source-lock.json"
+      - "labs/caption/flags/**"
+      - "labs/caption/scripts/entrypoint.sh"
+      - "labs/caption/scripts/healthcheck.sh"
+      - "labs/caption/scripts/smoke-test.sh"
+      - "labs/caption/scripts/seed_gitbucket.py"
+      - "labs/caption/tests/**"
       - ".github/workflows/caption-lab.yml"
   workflow_dispatch:
-
 permissions:
   contents: read
 
