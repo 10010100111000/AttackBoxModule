@@ -32,7 +32,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: nocturnal-release-${{ inputs.version || '0.1.0' }}
+  group: nocturnal-release-\${{ inputs.version || '0.1.0' }}
   cancel-in-progress: false
 
 jobs:
@@ -42,13 +42,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          ref: \${{ github.event.pull_request.head.ref || github.ref_name }}
           fetch-depth: 0
 
       - name: Generate or reuse the four versioned Flags
         env:
-          EVENT_NAME: ${{ github.event_name }}
-          RELEASE_VERSION: ${{ inputs.version || '0.1.0' }}
+          EVENT_NAME: \${{ github.event_name }}
+          RELEASE_VERSION: \${{ inputs.version || '0.1.0' }}
         run: |
           set -euo pipefail
           if [ "$EVENT_NAME" = "pull_request" ] || [ "$GITHUB_REF_NAME" != "main" ]; then RELEASE_VERSION="0.0.0-ci"; fi
@@ -60,10 +60,10 @@ jobs:
           test "$before" = "$after"
           echo "Nocturnal same-version Flag generation is deterministic: PASS"
 
-      - name: Verify Manifest, image seeds and Challenge answers
+      - name: Verify Manifest, image seeds and cumulative Challenge answers
         env:
-          EVENT_NAME: ${{ github.event_name }}
-          RELEASE_VERSION: ${{ inputs.version || '0.1.0' }}
+          EVENT_NAME: \${{ github.event_name }}
+          RELEASE_VERSION: \${{ inputs.version || '0.1.0' }}
         run: |
           set -euo pipefail
           if [ "$EVENT_NAME" = "pull_request" ] || [ "$GITHUB_REF_NAME" != "main" ]; then RELEASE_VERSION="0.0.0-ci"; fi
@@ -92,41 +92,18 @@ jobs:
               challenge = pathlib.Path(challenge_path).read_text()
               assert "lab: nocturnal" in challenge
               expected_answers = [flags[item] for item in cumulative[name]]
-              assert re.findall(r'(?m)^answer: "([^"]+)"
-              print("::add-mask::" + flags[name])
-          print("PASS: Manifest = all four image seeds = all four Challenge answers")
+              answers = re.findall(r'(?m)^answer: "([^"]+)"$', challenge)
+              assert answers == expected_answers, (name, answers, expected_answers)
+              for answer in expected_answers:
+                  print("::add-mask::" + answer)
+          print("PASS: Manifest = four image seeds = cumulative Challenge Flag answers")
           PY
 
       - name: Commit validated release artifacts
         if: github.event_name != 'pull_request' && github.ref_name == 'main'
         env:
-          RELEASE_VERSION: ${{ inputs.version || '0.1.0' }}
-          BRANCH_NAME: ${{ github.event.pull_request.head.ref || github.ref_name }}
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "labs/nocturnal/flags/releases/$RELEASE_VERSION.json" \
-            labs/nocturnal/flags/web-idor.txt labs/nocturnal/flags/web-rce.txt \
-            labs/nocturnal/flags/user.txt labs/nocturnal/flags/root.txt \
-            "challenges/nocturnal-file-access/Nocturnal File Access.md" \
-            "challenges/nocturnal-backup/Nocturnal Backup.md" \
-            "challenges/nocturnal-ssh/Nocturnal SSH.md" \
-            "challenges/nocturnal-ispconfig/Nocturnal ISPConfig.md"
-          if ! git diff --cached --quiet; then
-            git commit -m "chore(nocturnal): generate four Flags for $RELEASE_VERSION"
-            git push origin "HEAD:$BRANCH_NAME"
-          fi
-, challenge) == expected_answers
-              print("::add-mask::" + flags[name])
-          print("PASS: Manifest = all four image seeds = all four Challenge answers")
-          PY
-
-      - name: Commit validated release artifacts
-        if: github.event_name != 'pull_request' && github.ref_name == 'main'
-        env:
-          RELEASE_VERSION: ${{ inputs.version || '0.1.0' }}
-          BRANCH_NAME: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          RELEASE_VERSION: \${{ inputs.version || '0.1.0' }}
+          BRANCH_NAME: \${{ github.event.pull_request.head.ref || github.ref_name }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
