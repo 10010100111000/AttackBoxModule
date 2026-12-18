@@ -99,7 +99,7 @@ jobs:
               "challenges/caption-thrift-command-injection/Platform Integrity.md": {
                   "category": "Linux Privilege Escalation",
                   "tags": ["Web Cache Poisoning", "XSS", "HTTP Request Smuggling", "SSRF", "Path Traversal", "SSH", "Command Injection"],
-                  "answers": [("flag", flags["web"]), ("question", "h2c"), ("flag", flags["proxy"]), ("flag", flags["user"]), ("flag", flags["root"])],
+                  "answers": [("question", "X-Forwarded-Host"), ("question", "/firewalls"), ("flag", flags["web"]), ("question", "h2c"), ("question", "url"), ("flag", flags["proxy"]), ("flag", flags["user"]), ("flag", flags["root"])],
                   "entry": "non-web",
               },
           }
