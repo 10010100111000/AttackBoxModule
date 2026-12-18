@@ -2,6 +2,7 @@
 category: Web Security
 tags:
   - Information Disclosure
+  - Credential Reuse
   - File Upload
 summary: 通过真实网站的部署信息和身份验证流程获取 Web 服务权限。
 level: easy
