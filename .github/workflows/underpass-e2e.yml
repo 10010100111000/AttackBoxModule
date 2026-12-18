@@ -48,6 +48,8 @@ jobs:
             sleep 2
           done
           test "$ready" = 1
+          target_ip="$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' underpass-target)"
+          python3 -c 'import ipaddress,sys; ipaddress.ip_address(sys.argv[1])' "$target_ip"
           docker exec underpass-target mariadb -Nse "SELECT COUNT(*) FROM raddb.radcheck WHERE attribute='MD5-Password'" | grep -qx 9
           docker exec underpass-target mariadb -Nse "SELECT COUNT(*) FROM raddb.userinfo" | grep -qx 9
           docker exec underpass-target mariadb -Nse "SELECT COUNT(*) FROM raddb.userinfo WHERE username='svcMosh'" | grep -qx 1
@@ -61,7 +63,7 @@ jobs:
           docker exec underpass-target mariadb -Nse "SELECT COUNT(*) FROM raddb.userinfo" | grep -qx 9
 
           docker run --rm --network underpass-ci \
-            -e TARGET_URL=http://underpass-target \
+            -e TARGET_URL=http://$target_ip \
             -v "$PWD/labs/underpass/tests:/tests:ro" \
             python:3-alpine python /tests/check_operator.py
           # One continuous, unprivileged player starts only with the target IP.
@@ -69,7 +71,7 @@ jobs:
           # record -> offline dictionary -> SSH User -> real Mosh UDP Root.
           docker run --rm --network underpass-ci --memory 256m --pids-limit 96 \
             --entrypoint python3 \
-            -e TARGET_URL=http://underpass-target -e TARGET_HOST=underpass-target \
+            -e TARGET_URL=http://$target_ip -e TARGET_HOST="$target_ip" \
             -v "$PWD/labs/underpass/flags/releases/0.1.0.json:/opt/staged-tests/manifest.json:ro" \
             ttp-underpass-e2e-client:ci /opt/staged-tests/full_chain_e2e.py
           # Independent client starts from a known foothold for each Flag;
@@ -78,7 +80,7 @@ jobs:
           # retrieved bytes against the exact answers baked into this image.
           for stage in user root; do
             timeout 70 docker run --rm --network underpass-ci --memory 256m --pids-limit 96 \
-              -e TARGET_HOST=underpass-target \
+              -e TARGET_HOST="$target_ip" \
               -v "$PWD/labs/underpass/flags/releases/0.1.0.json:/opt/staged-tests/manifest.json:ro" \
               ttp-underpass-e2e-client:ci --stage "$stage"
           done
