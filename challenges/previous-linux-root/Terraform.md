@@ -1,6 +1,12 @@
 ---
 category: Linux Privilege Escalation
 tags:
+  - Next.js
+  - Authentication Bypass
+  - Path Traversal
+  - File Read
+  - Credential Recovery
+  - SSH
   - Sudo
   - Terraform
   - Symlink
@@ -11,7 +17,7 @@ lab: previous
 
 # Terraform Administration
 
-PreviousJS 主机将基础设施管理任务委托给 Terraform。请检查应用与主机之间的信任边界，确认开发者账户获得的管理授权是否真正限制了 Terraform 的文件访问能力。
+PreviousJS 主机将基础设施管理任务委托给 Terraform。初始业务域名为 previous.test，请将其映射到靶机 IP。请检查应用与主机之间的信任边界，确认开发者账户获得的管理授权是否真正限制了 Terraform 的文件访问能力。
 
 ~~~quiz
 title: 获取文档门户的 Flag
@@ -54,5 +60,5 @@ prompt: |
 answer: "TTP{rqrnzllygn5hbnzn}"
 match: trim
 hint: |
-  检查 Jeremy 获准执行的 Terraform 命令，以及 sudo 对环境变量的处理。Terraform 会读取 TF_VAR_ 前缀变量；再结合配置中对 source_path 的字符串校验，思考符号链接的目标是否会被真正限制在指定目录内。
+  检查 Terraform 管理任务的授权范围与配置加载方式。关注用户可控的配置值在被 Provider 使用时，是否仍然受到相同的路径约束。
 ~~~
