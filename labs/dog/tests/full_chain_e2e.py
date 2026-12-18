@@ -193,7 +193,7 @@ def main() -> None:
 
     # Confirm the original password-protected sudo rule, then provide the
     # reused account password to sudo's real stdin prompt.
-    sudo_policy = ssh("sudo -l", password, stdin_text=password + "\n")
+    sudo_policy = ssh("sudo -S -p '' -l", password, stdin_text=password + "\n")
     if "/usr/local/bin/bee" not in sudo_policy or "NOPASSWD" in sudo_policy:
         raise AssertionError("Bee sudo policy does not match the password-protected original behavior")
     print("PASS: johncusack must authenticate to sudo the upstream Bee CLI")
