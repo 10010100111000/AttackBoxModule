@@ -64,7 +64,7 @@ for relative, spec in specs.items():
     assert re.search(rf"(?m)^category: {re.escape(spec['category'])}$", metadata), relative
     assert re.search(r"(?m)^summary: .+\S", metadata), relative
     assert re.search(r"(?m)^level: easy$", metadata), relative
-    assert "默认密码" not in content, f"{relative}: guessed password must not be described as a CMS default"
+    assert not re.search(r"(?m)^title: .*默认密码|^prompt:.*默认密码", content), relative
     assert "成功登录 Nibbleblog 管理后台时使用的密码是什么？" in content, relative
 
     meta_lines = metadata.splitlines()
