@@ -1,0 +1,41 @@
+name: Titanic Challenge content contract
+
+on:
+  pull_request:
+    paths:
+      - "challenges/titanic-booking/**"
+      - "challenges/titanic-engineering/**"
+      - "challenges/titanic-web/**"
+      - "challenges/titanic-linux/**"
+      - "scripts/generate_titanic_release.py"
+      - "scripts/test_titanic_release.py"
+      - ".github/workflows/titanic-content.yml"
+  push:
+    branches: [main, audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "challenges/titanic-booking/**"
+      - "challenges/titanic-engineering/**"
+      - "challenges/titanic-web/**"
+      - "challenges/titanic-linux/**"
+      - "scripts/generate_titanic_release.py"
+      - "scripts/test_titanic_release.py"
+      - ".github/workflows/titanic-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  content-contract:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify immutable release generation is idempotent
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_titanic_release.py --version 0.2.0
+          git diff --exit-code -- labs/titanic/flags labs/titanic/private challenges/titanic-booking challenges/titanic-engineering challenges/titanic-web challenges/titanic-linux
+      - name: Validate all Challenge Flag and Hint contracts
+        run: python3 scripts/test_titanic_release.py
