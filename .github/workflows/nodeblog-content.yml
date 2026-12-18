@@ -51,7 +51,7 @@ jobs:
           seed_paths = [
               "labs/nodeblog/flags/flag01.txt",
               "labs/nodeblog/flags/flag02.txt",
-              "labs/nodeblog/flags/flag03.txt",
+              "labs/nodeblog/flags/user.txt",
           ]
           for path, value in zip(seed_paths, flags):
               assert Path(path).read_text().strip() == value, path
