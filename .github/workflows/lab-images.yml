@@ -224,7 +224,8 @@ jobs:
                       candidate_digest = manifest_digest(candidate_tag)
                       if candidate_digest:
                           if expected_digest and expected_digest != candidate_digest:
-                              raise SystemExit(f'Legacy image digest mismatch for {slug}; refusing migration')
+                              print(f'Ignoring stale legacy tag {candidate_tag}: Catalog digest does not match')
+                              continue
                           legacy_ref, legacy_tag, legacy_digest = candidate, candidate_tag, candidate_digest
                           break
                   if not legacy_digest:
