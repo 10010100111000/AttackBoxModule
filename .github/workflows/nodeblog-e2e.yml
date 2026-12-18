@@ -14,6 +14,8 @@ on:
       - "labs/nodeblog/public/**"
       - "labs/nodeblog/scripts/entrypoint.sh"
       - "labs/nodeblog/tests/attack.py"
+      - "labs/nodeblog/tests/browser_acceptance.py"
+      - "labs/nodeblog/tests/Dockerfile.browser"
       - "labs/nodeblog/flags/**"
       - ".github/workflows/nodeblog-e2e.yml"
   push:
@@ -30,6 +32,8 @@ on:
       - "labs/nodeblog/public/**"
       - "labs/nodeblog/scripts/entrypoint.sh"
       - "labs/nodeblog/tests/attack.py"
+      - "labs/nodeblog/tests/browser_acceptance.py"
+      - "labs/nodeblog/tests/Dockerfile.browser"
       - "labs/nodeblog/flags/**"
       - ".github/workflows/nodeblog-e2e.yml"
 permissions:
@@ -167,9 +171,10 @@ jobs:
           print("Manifest = three image seeds = all three Challenge answer sets: PASS")
           PY
 
-      - name: Build the NodeBlog target image only
+      - name: Build the NodeBlog target and temporary desktop browser runner
         run: |
           docker build --pull --progress=plain -t ttp-nodeblog:ci -f labs/nodeblog/Dockerfile labs/nodeblog
+          docker build --pull --progress=plain -t ttp-nodeblog-browser:ci -f labs/nodeblog/tests/Dockerfile.browser labs/nodeblog/tests
           docker image inspect ttp-nodeblog:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
 
       - name: Run each Challenge against a separate clean target
@@ -210,6 +215,15 @@ jobs:
             test "$ready" = 1
           }
 
+          # Review the ordinary public and author UI in Chromium on its own
+          # clean target before the three exploit-stage targets are started.
+          echo "=== Fresh NodeBlog desktop browser target ==="
+          start_target
+          docker run --rm --network nodeblog-e2e --memory 768m --cpus 1 --pids-limit 128 \
+            -e TARGET_URL=http://nodeblog-target:5000 ttp-nodeblog-browser:ci
+          docker stats --no-stream nodeblog-target --format "NodeBlog browser memory={{.MemUsage}} pids={{.PIDs}}"
+          docker rm -f nodeblog-target >/dev/null
+
           # Each focused Challenge receives a fresh MongoDB database and clean
           # application state. The integrated Challenge repeats all three stages.
           for mode in nosql xxe complete; do
@@ -231,6 +245,6 @@ jobs:
 
       - name: Summarize
         run: |
-          echo "One NodeBlog target image completed each of the three Challenge paths against a separate clean target instance." >> "$GITHUB_STEP_SUMMARY"
-          echo "Only the target image was built as a project image. The HTTP test client used the upstream Python image temporarily and was not published or delivered." >> "$GITHUB_STEP_SUMMARY"
+          echo "One NodeBlog target image completed the desktop Chromium business review and each of the three Challenge paths against separate clean target instances." >> "$GITHUB_STEP_SUMMARY"
+          echo "Only the target image is a project image. The Playwright browser runner and HTTP attacker are temporary CI tools and are not published or delivered." >> "$GITHUB_STEP_SUMMARY"
           echo "No Docker socket, target filesystem mount, privileged mode, additional capabilities, Worker deployment or platform grading was used." >> "$GITHUB_STEP_SUMMARY"
