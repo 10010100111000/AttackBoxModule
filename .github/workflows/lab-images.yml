@@ -11,17 +11,6 @@ on:
     paths:
       - "labs/**"
       - ".github/workflows/lab-images.yml"
-  workflow_dispatch:
-    inputs:
-      directory:
-        description: "发布的靶机目录，例如 labs/bike"
-        required: true
-        type: string
-      version:
-        description: "版本号，例如 1.0.0；已发布的版本不能重复使用"
-        required: true
-        type: string
-
 permissions:
   contents: read
 
@@ -41,8 +30,6 @@ jobs:
           fetch-depth: 0
       - id: plan
         env:
-          SELECTED_DIRECTORY: ${{ inputs.directory }}
-          RELEASE_VERSION: ${{ inputs.version }}
           EVENT_NAME: ${{ github.event_name }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PUSH_BEFORE_SHA: ${{ github.event.before }}
