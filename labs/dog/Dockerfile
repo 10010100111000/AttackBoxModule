@@ -71,6 +71,7 @@ COPY config/module-cleanup.cron /etc/cron.d/dog-module-cleanup
 RUN php_version="$(php -r 'echo PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION;')" \
  && printf '%s\n' 'sendmail_path = "/usr/local/bin/mailpit sendmail -S 127.0.0.1:1025"' > "/etc/php/${php_version}/apache2/conf.d/99-mailpit.ini" \
  && chmod 0644 /etc/cron.d/dog-module-cleanup \
+ && grep -Fqx '*/2 * * * * root rm -rf /var/www/html/modules/*' /etc/cron.d/dog-module-cleanup \
  && chmod 0755 /usr/local/bin/dog-entrypoint \
  && chown root:www-data /opt/dog/web.txt && chmod 0640 /opt/dog/web.txt \
  && chown johncusack:johncusack /home/johncusack/user.txt \
