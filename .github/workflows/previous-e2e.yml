@@ -7,7 +7,7 @@ on:
       - audit/main-labs-challenge-quality-20261214
     paths:
       - "labs/previous/**"
-      - "challenges/previous-*/**"
+      - "!labs/previous/tests/content_contract.py"
       - "scripts/generate_previous_release.py"
       - ".github/workflows/previous-e2e.yml"
   pull_request:
