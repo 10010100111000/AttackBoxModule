@@ -76,7 +76,7 @@ except OSError:
 else:
     raise AssertionError("public hostname was pre-mapped before the player discovered the IP redirect")
 with open("/etc/hosts", "a", encoding="utf-8") as hosts:
-    hosts.write("\\n" + TARGET_IP + "\\tusage.trytopwn.test\\n")
+    hosts.write("\n" + TARGET_IP + "\tusage.trytopwn.test\n")
 assert socket.gethostbyname("usage.trytopwn.test") == TARGET_IP
 print("PASS: literal target IP:80 redirect, followed by the required public hosts mapping", flush=True)
 
