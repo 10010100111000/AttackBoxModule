@@ -38,7 +38,7 @@ with sync_playwright() as playwright:
         if name == "FAQ":
             ok(page.locator('a[href="/mail/"]').count() == 0, "FAQ does not expose the private password-reset inbox")
 
-    page.goto(BASE, wait_until="domcontentloaded")
+    page.goto(BASE + "search", wait_until="domcontentloaded")
     search = page.locator('input[name="keys"]')
     ok(search.count() == 1, "public search form is present")
     search.fill("harness")
