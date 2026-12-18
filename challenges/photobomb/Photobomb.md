@@ -5,7 +5,7 @@ tags:
   - Sudo
   - PATH Hijacking
 summary: 照片打印服务同时承担图片处理与日常维护，请检查这两项职责之间的权限边界。
-level: medium
+level: easy
 lab: photobomb
 ---
 
