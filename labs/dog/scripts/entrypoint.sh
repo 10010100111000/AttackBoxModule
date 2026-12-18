@@ -38,8 +38,8 @@ SQL
     printf 'johncusack:%s\n' "$dbpass" | chpasswd
     touch /var/lib/mysql/.dog-initialized
 fi
-# Real local SMTP sink: Backdrop's native password-reset mail is captured by
-# Mailpit and exposed only through Apache's same-origin /mail/ reverse proxy.
+# Real local SMTP sink for Backdrop password resets. The UI remains on
+# container loopback in normal runs; CI may bind it privately for business tests.
 runuser -u mailpit -- env \
     MP_DATABASE=/var/lib/mailpit/mailpit.db \
     MP_SMTP_BIND_ADDR=127.0.0.1:1025 \
