@@ -11,7 +11,7 @@ level: easy
 lab: perfection
 ---
 
-# 从 Susan 到 Root
+# 账户迁移审查
 
 Perfection Learning Services 为学生提供成绩计算服务，相关业务运行在一台 Linux 主机上。请从公开服务开始，评估应用与主机账户之间的安全边界，完成对目标系统的安全审查。
 
