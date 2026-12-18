@@ -4,22 +4,14 @@ on:
   pull_request:
     paths:
       - "labs/nodeblog/**"
-      - "challenges/nodeblog-nosql/**"
-      - "challenges/nodeblog-xxe/**"
-      - "challenges/nodeblog-complete/**"
       - "scripts/generate_nodeblog_release.py"
       - ".github/workflows/nodeblog-e2e.yml"
-      - ".github/workflows/nodeblog-dev-acceptance.yml"
   push:
     branches: [audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/nodeblog/**"
-      - "challenges/nodeblog-nosql/**"
-      - "challenges/nodeblog-xxe/**"
-      - "challenges/nodeblog-complete/**"
       - "scripts/generate_nodeblog_release.py"
       - ".github/workflows/nodeblog-e2e.yml"
-      - ".github/workflows/nodeblog-dev-acceptance.yml"
 permissions:
   contents: read
 
