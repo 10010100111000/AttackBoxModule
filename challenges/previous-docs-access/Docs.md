@@ -12,7 +12,7 @@ lab: previous
 
 PreviousJS 将开发者文档放在登录保护之后。公开首页可以正常访问，但指南和示例仅供项目成员查看。请从公开站点开始，检查文档门户的访问控制，并提交文档页面展示的 Web Flag。
 
-**访问入口：** http://<靶机 IP>:80/
+**访问入口：** http://previous.test/（请将 previous.test 映射到靶机 IP）。
 
 ~~~quiz
 title: 获取文档门户的 Flag
@@ -22,5 +22,5 @@ prompt: |
 answer: "TTP{gm2sdquxjthdr77i}"
 match: trim
 hint: |
-  对比匿名访问和正常登录后的 Docs 响应。检查 Next.js Middleware 使用的子请求标识，以及当前 Next.js 版本是否存在相关的授权绕过问题。
+  比较匿名访问与登录后访问 Docs 时的响应差异，检查请求经过中间件时，身份验证状态是如何被判定的。
 ~~~
