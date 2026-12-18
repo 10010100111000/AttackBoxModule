@@ -7,6 +7,7 @@ RUN pip install --no-cache-dir requests
 WORKDIR /tests
 COPY acceptance.py /tests/acceptance.py
 COPY full_chain.py /tests/full_chain.py
+COPY player_entry.py /tests/player_entry.py
 COPY php_filter_chain_generator.py /tests/php_filter_chain_generator.py
 COPY passwords.txt /tests/passwords.txt
-ENTRYPOINT ["python", "/tests/full_chain.py"]
+ENTRYPOINT ["python", "/tests/player_entry.py"]
