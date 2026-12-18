@@ -19,7 +19,7 @@ def new_flag():
 def challenge_markdown(category, tags, summary, level, intro, task, stages):
     lines = ["---", f"category: {category}", "tags:"]
     lines.extend(f"  - {tag}" for tag in tags)
-    lines.extend([f"summary: {summary}", f"level: {level}", "lab: nodeblog", "---", "", intro, "", task, ""])
+    lines.extend([f"summary: {json.dumps(summary, ensure_ascii=False)}", f"level: {level}", "lab: nodeblog", "---", "", intro, "", task, ""])
     for title, prompt, answer, hint in stages:
         lines.extend([FENCE + "quiz", f"title: {title}", "kind: flag", "prompt: |",
                       f"  {prompt}", f'answer: "{answer}"', "match: trim", "hint: |",
@@ -61,12 +61,12 @@ def main():
                 "Web Security", ["NoSQLi"],
                 "一篇对外开放的社区博客，将部分编辑内容留给作者查看。", "easy",
                 "NodeBlog 是一个开放浏览的社区博客。访客可以阅读公开文章，作者登录后则能进入编辑区域。",
-                "请从公开首页开始，检查作者访问流程，并取得受限内容中保存的 Flag。" + chr(10) * 2 + "**访问入口：** http://<TARGET_IP>:5000/",
+                "请从公开首页开始，检查作者访问流程，并取得受限内容中保存的 Flag。" + chr(10) * 2 + "**访问入口：** http://<靶机 IP>:5000/",
                 [("Flag 01 — Staff Notes", "提交受限编辑内容中保存的完整 Flag。", flags["flag01"], "先观察登录请求的 Content-Type 和请求体结构。比较普通表单字段与 JSON 中同名字段的类型差异，确认服务端是否把客户端提供的对象直接交给数据库查询。")],
             ),
         ROOT / "challenges/nodeblog-xxe/Paper Trail.md":
             challenge_markdown(
-                "Web Security", ["XXE"],
+                "Web Security", ["NoSQLi", "XXE"],
                 "编辑团队通过文章导入流程整理外部草稿。导入内容会经过哪些处理？", "medium",
                 "NodeBlog 的编辑团队会通过文章导入流程整理外部草稿。",
                 "请先完成作者访问阶段，再评估导入功能对文章内容的处理方式，并确认是否有超出预期的信息被带入编辑页面。" + chr(10) * 2 + "**访问入口：** http://<TARGET_IP>:5000/" + chr(10) * 2 + "本挑战会重新考核作者访问阶段，并在此基础上继续检查文章导入流程。",
@@ -78,7 +78,7 @@ def main():
                 "Web Security", ["NoSQLi", "XXE", "Insecure Deserialization"],
                 "从作者访问、文章导入到应用会话，完成一次博客平台的完整 Web 安全评估。", "hard",
                 "请对 NodeBlog 进行一次完整的 Web 安全评估。从公开博客开始，检查作者访问、文章导入和应用会话处理，并完成各阶段目标。",
-                "**访问入口：** http://<TARGET_IP>:5000/" + chr(10) * 2 + "本挑战包含三个连续的 Web 阶段。所有目标均通过 TCP 5000 的 Web 服务完成；本 Lab 不包含 SSH 或 Linux root 阶段。",
+                "**访问入口：** http://<TARGET_IP>:5000/" + chr(10) * 2 + "本挑战围绕博客平台的三个连续 Web 阶段展开。",
                 [("Flag 01 — Authentication Review", "完成作者访问阶段，提交受限内容中保存的完整 Flag。", flags["flag01"], "先从公开登录页开始，检查 JSON 登录请求中密码字段的数据类型，以及后端构造数据库查询的方式。"),
                  ("Flag 02 — Import Result Review", "完成文章导入流程的评估，提交第二枚完整 Flag。", flags["flag02"], "检查文章 XML 导入功能使用的解析器配置。留意 DTD、外部实体和实体替换选项。"),
                  ("Flag 03 — Application Access", "完成应用会话处理阶段，提交 Web 应用运行账户持有的完整 Flag。", flags["flag03"], "结合前一阶段取得的应用源码，追踪 auth Cookie 的解析、反序列化和签名校验顺序。重点检查危险操作是否发生在验证之前。")],
