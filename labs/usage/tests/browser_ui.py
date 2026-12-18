@@ -96,7 +96,7 @@ with sync_playwright() as p:
     page.goto(BASE + "/dashboard", wait_until="networkidle")
     check(page.get_by_role("heading", name="Welcome, Browser Reviewer.").is_visible(),
           "dashboard reflects the newly published comment")
-    page.get_by_role("button", name="Sign out").click()
+    page.get_by_role("button", name="Sign out").first.click()
     page.wait_for_url("**/login")
     page.goto(BASE + "/dashboard", wait_until="networkidle")
     check(page.url.endswith("/login"), "logout revokes access to the member dashboard")
