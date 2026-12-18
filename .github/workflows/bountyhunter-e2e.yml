@@ -125,7 +125,8 @@ jobs:
                   assert "访问入口：" in content and "http://<靶机IP>/" in content
               else:
                   assert "http://" not in content
-                  assert "从初始状态开始" in content
+                  assert "从初始状态开始" not in content
+          assert "从全新实例开始" not in content
           assert not (root / "challenges/bountyhunter-skytrain-eval/skytrain-eval.md").exists()
 
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
