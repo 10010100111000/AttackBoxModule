@@ -1,9 +1,15 @@
 name: Bashed versioned Flag release and phpbash E2E
 
 on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "labs/bashed/**"
+      - ".github/workflows/bashed-e2e.yml"
   pull_request:
     paths:
       - "labs/bashed/**"
+      - ".github/workflows/bashed-e2e.yml"
   workflow_dispatch:
     inputs:
       version:
@@ -91,54 +97,55 @@ jobs:
           docker build --pull --progress=plain -t ttp-bashed-attacker:ci -f labs/bashed/tests/Dockerfile.attacker labs/bashed/tests
           docker image inspect ttp-bashed:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
 
-      - name: Run phpbash to real root-cron path on one clean instance
+      - name: Verify Web-only and Root paths on separate fresh targets
         env:
-          USER_FLAG: ${{ steps.flags.outputs.user }}
-          ROOT_FLAG: ${{ steps.flags.outputs.root }}
+          USER_FLAG: \${{ steps.flags.outputs.user }}
+          ROOT_FLAG: \${{ steps.flags.outputs.root }}
         shell: bash
         run: |
           set -euo pipefail
-          cleanup() {
-            docker logs bashed-target 2>/dev/null || true
-            docker rm -f bashed-target 2>/dev/null || true
-            docker network rm bashed-e2e 2>/dev/null || true
-          }
-          trap cleanup EXIT
-          docker network create --internal bashed-e2e
-
-          docker run -d \
-            --name bashed-target \
-            --network bashed-e2e \
-            --network-alias bashed-target \
-            --memory 256m --cpus 1 --pids-limit 192 \
-            ttp-bashed:ci >/dev/null
-
-          ready=0
-          for attempt in $(seq 1 60); do
-            state=$(docker inspect -f '{{.State.Status}}' bashed-target)
-            health=$(docker inspect -f '{{.State.Health.Status}}' bashed-target)
-            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
-              docker logs bashed-target
-              echo "Bashed failed before becoming healthy"
-              exit 1
-            fi
-            if [ "$health" = healthy ]; then ready=1; break; fi
-            sleep 2
+          for stage in web full; do
+            target="bashed-$stage-target"
+            network="bashed-$stage-e2e"
+            echo "=== Fresh Bashed target: $stage Challenge ==="
+            docker network create --internal "$network"
+            cleanup() {
+              docker logs "$target" 2>/dev/null || true
+              docker rm -f "$target" "bashed-$stage-attacker" 2>/dev/null || true
+              docker network rm "$network" 2>/dev/null || true
+            }
+            trap cleanup EXIT
+            docker run -d --name "$target" --network "$network" \
+              --network-alias bashed-target --memory 256m --cpus 1 --pids-limit 192 \
+              ttp-bashed:ci >/dev/null
+            ready=0
+            for attempt in $(seq 1 60); do
+              state=$(docker inspect -f '{{.State.Status}}' "$target")
+              health=$(docker inspect -f '{{.State.Health.Status}}' "$target")
+              if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+                docker logs "$target"
+                echo "Bashed failed before becoming healthy"
+                exit 1
+              fi
+              if [ "$health" = healthy ]; then ready=1; break; fi
+              sleep 2
+            done
+            test "$ready" = 1
+            docker run --rm --name "bashed-$stage-attacker" --network "$network" \
+              -e TARGET_URL=http://bashed-target \
+              -e BASHED_STAGE="$stage" \
+              -e EXPECTED_USER_FLAG="$USER_FLAG" \
+              -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
+              ttp-bashed-attacker:ci
+            docker stats --no-stream "$target" --format "Bashed $stage memory={{.MemUsage}} pids={{.PIDs}}"
+            cleanup
+            trap - EXIT
           done
-          test "$ready" = 1
-
-          docker run --rm \
-            --network bashed-e2e \
-            -e TARGET_URL=http://bashed-target \
-            -e EXPECTED_USER_FLAG="$USER_FLAG" \
-            -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
-            ttp-bashed-attacker:ci
-
-          docker stats --no-stream bashed-target --format "Bashed memory={{.MemUsage}} pids={{.PIDs}}"
-          echo "PASS: one baked Bashed image completed phpbash -> User Flag -> real root cron -> Root Flag"
+          echo "PASS: Web-only Challenge stopped after the www-data User Flag on its own fresh target; no sudo pivot or cron modification"
+          echo "PASS: Root and Integrated Challenges each start from a clean target and complete the original phpbash -> sudo scriptmanager -> root cron path"
 
       - name: Commit verified release artifacts
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'workflow_dispatch'
         env:
           RELEASE_VERSION: ${{ steps.release.outputs.version }}
           BRANCH_NAME: ${{ github.ref_name }}
