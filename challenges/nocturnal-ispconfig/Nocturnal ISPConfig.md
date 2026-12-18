@@ -1,15 +1,18 @@
 ---
 category: Linux Privilege Escalation
 tags:
+  - PHP Code Injection
   - Credential Reuse
   - SSH
-  - PHP Code Injection
-summary: 主机内部运行着未直接对外开放的管理面板。检查内部服务的可达性、账户复用和管理功能的代码执行边界。
+  - Password Cracking
+  - IDOR
+  - Command Injection
+summary: 主机内部运行着未直接对外开放的管理面板。完成 Web 与 SSH 前置路径后，检查内部服务的可达性、凭据复用和管理功能的代码执行边界。
 level: medium
 lab: nocturnal
 ---
 
-从目标主机开始侦察，检查已取得的普通系统用户权限和主机内部服务。调查管理服务的可达性、账户认证及其代码执行边界，最终取得 root 权限并提交 Root Flag。
+从目标主机的公开业务入口开始，完成文档访问、备份功能和普通系统用户访问等前置路径；随后调查主机内部管理服务的可达性、账户认证及其代码执行边界，最终取得 root 权限并提交 Root Flag。
 
 ```quiz
 title: 获取文档访问阶段的 Flag
