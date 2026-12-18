@@ -11,9 +11,6 @@ on:
       - "labs/health/composer.json"
       - "labs/health/composer.lock"
       - "labs/health/Dockerfile"
-      - "labs/health/composer.json"
-      - "labs/health/composer.lock"
-      - "labs/health/Dockerfile"
       - "scripts/generate_health_release.py"
       - ".github/workflows/health-content.yml"
   pull_request:
@@ -22,6 +19,9 @@ on:
       - "challenges/health-user/**"
       - "challenges/health-root/**"
       - "labs/health/flags/**"
+      - "labs/health/composer.json"
+      - "labs/health/composer.lock"
+      - "labs/health/Dockerfile"
       - "scripts/generate_health_release.py"
       - ".github/workflows/health-content.yml"
 
