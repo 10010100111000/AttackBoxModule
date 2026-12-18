@@ -24,15 +24,15 @@ prompt: |
 answer: "TTP{xorlezclchqfamyw}"
 match: trim
 hint: |
-  从公开站点开始调查，确认登录请求如何影响后台数据查询。
+  先从公开站点和 DNS 服务发现 Payroll 业务入口，再观察登录请求如何影响后台数据查询。
 ~~~
 
 ~~~quiz
 title: File Disclosure
 kind: flag
 prompt: |
-  提交 Payroll 受限审计材料中的完整 File Disclosure Flag。
+  提交从 Payroll 审计材料中读取的完整 Flag。
 answer: "TTP{rkauwb2tx4wdmj6p}"
 match: trim
-hint: Payroll 数据库账户具有独立的文件访问能力。观察登录接口能否反映数据库条件判断，并比较 MariaDB 服务账户对业务资料和系统文件的读取边界。
+hint: 继续观察登录接口的条件响应，比较数据库服务账户能够读取的业务资料与系统文件。
 ~~~
