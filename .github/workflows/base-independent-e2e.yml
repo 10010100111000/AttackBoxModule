@@ -25,20 +25,22 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Reuse immutable Flag release and build player/target images
+      - name: Reuse immutable Web/User/Root release and build player/target images
         id: release
         shell: bash
         run: |
           set -euo pipefail
-          python3 scripts/generate_base_release.py --version 0.1.0
+          python3 scripts/generate_base_release.py --version 0.2.0
           python3 - <<'PY'
           import json, os, pathlib, re
-          manifest = json.loads(pathlib.Path("labs/base/flags/releases/0.1.0.json").read_text())
-          user, root = manifest["user_flag"], manifest["root_flag"]
+          manifest = json.loads(pathlib.Path("labs/base/flags/releases/0.2.0.json").read_text())
+          web, user, root = manifest["web_flag"], manifest["user_flag"], manifest["root_flag"]
           pattern = r"TTP\{[a-z2-7]{16}\}"
-          assert re.fullmatch(pattern, user) and re.fullmatch(pattern, root) and user != root
-          assert pathlib.Path("labs/base/user_flag.txt").read_text().strip() == user
-          assert pathlib.Path("labs/base/root_flag.txt").read_text().strip() == root
+          assert all(re.fullmatch(pattern, value) for value in (web, user, root))
+          assert len({web, user, root}) == 3
+          for name, value in (("web", web), ("user", user), ("root", root)):
+              assert pathlib.Path(f"labs/base/{name}_flag.txt").read_text().strip() == value
+              print("::add-mask::" + value)
           def flag_answers(challenge_path):
               content = pathlib.Path(challenge_path).read_text()
               result = []
@@ -51,17 +53,15 @@ jobs:
                       assert answer_line and answer_line.count(chr(34)) >= 2, challenge_path
                       result.append(answer_line.split(chr(34))[1])
               return result
-          assert flag_answers("challenges/base/Base.md") == [user, root]
-          assert flag_answers("challenges/base-web/Base Web.md") == [user]
-          for value in (user, root):
-              print("::add-mask::" + value)
+          assert flag_answers("challenges/base/Base.md") == [web, user, root]
+          assert flag_answers("challenges/base-web/Base Web.md") == [web]
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write("user=" + user + chr(10))
-              output.write("root=" + root + chr(10))
-          print("PASS: immutable User/Root release, target seeds and cumulative Challenge answers")
+              output.write(f"web={web}\nuser={user}\nroot={root}\n")
+          print("PASS: immutable Web/User/Root release, target seeds and cumulative Challenge answers")
           PY
           python3 -m py_compile labs/base/exploit.py scripts/generate_base_release.py
           bash -n labs/base/entrypoint.sh
+          bash -n labs/base/generate-swap.sh
           docker build --pull --progress=plain -t ttp-base:independent -f labs/base/Dockerfile labs/base
           docker build --pull --progress=plain -t ttp-base-player:independent -f scripts/attackers/base/Dockerfile scripts/attackers/base
           docker image inspect ttp-base:independent --format 'TARGET_IMAGE_BYTES={{.Size}}'
@@ -69,8 +69,9 @@ jobs:
 
       - name: Verify Web-only Challenge on a fresh target
         env:
-          EXPECTED_USER_FLAG: \${{ steps.release.outputs.user }}
-          EXPECTED_ROOT_FLAG: \${{ steps.release.outputs.root }}
+          EXPECTED_WEB_FLAG: ${{ steps.release.outputs.web }}
+          EXPECTED_USER_FLAG: ${{ steps.release.outputs.user }}
+          EXPECTED_ROOT_FLAG: ${{ steps.release.outputs.root }}
         shell: bash
         run: |
           set -euo pipefail
@@ -95,16 +96,19 @@ jobs:
           test "$ready" = 1
           docker run --rm --name base-web-player --network base-web-e2e \
             -v "$GITHUB_WORKSPACE/labs/base/exploit.py:/exploit.py:ro" \
-            -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
+            -e EXPECTED_WEB_FLAG -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
             ttp-base-player:independent python /exploit.py \
               --url http://base-web-target --ssh-host base-web-target --stage web \
-              --expected-user-flag "$EXPECTED_USER_FLAG" --expected-root-flag "$EXPECTED_ROOT_FLAG"
+              --expected-web-flag "$EXPECTED_WEB_FLAG" \
+              --expected-user-flag "$EXPECTED_USER_FLAG" \
+              --expected-root-flag "$EXPECTED_ROOT_FLAG"
           docker stats --no-stream base-web-target --format 'WEB_TARGET_MEMORY={{.MemUsage}} PIDS={{.PIDs}}'
 
       - name: Verify integrated Web-to-Root Challenge on another fresh target
         env:
-          EXPECTED_USER_FLAG: \${{ steps.release.outputs.user }}
-          EXPECTED_ROOT_FLAG: \${{ steps.release.outputs.root }}
+          EXPECTED_WEB_FLAG: ${{ steps.release.outputs.web }}
+          EXPECTED_USER_FLAG: ${{ steps.release.outputs.user }}
+          EXPECTED_ROOT_FLAG: ${{ steps.release.outputs.root }}
         shell: bash
         run: |
           set -euo pipefail
@@ -129,10 +133,12 @@ jobs:
           test "$ready" = 1
           docker run --rm --name base-full-player --network base-full-e2e \
             -v "$GITHUB_WORKSPACE/labs/base/exploit.py:/exploit.py:ro" \
-            -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
+            -e EXPECTED_WEB_FLAG -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
             ttp-base-player:independent python /exploit.py \
               --url http://base-full-target --ssh-host base-full-target --stage full \
-              --expected-user-flag "$EXPECTED_USER_FLAG" --expected-root-flag "$EXPECTED_ROOT_FLAG"
+              --expected-web-flag "$EXPECTED_WEB_FLAG" \
+              --expected-user-flag "$EXPECTED_USER_FLAG" \
+              --expected-root-flag "$EXPECTED_ROOT_FLAG"
           docker stats --no-stream base-full-target --format 'FULL_TARGET_MEMORY={{.MemUsage}} PIDS={{.PIDs}}'
-          echo "PASS: Web-only stopped after www-data Flag on its own target"
-          echo "PASS: Integrated Challenge repeated the full path on a second target and retrieved Root Flag"
+          echo "PASS: Web-only stopped after distinct www-data Web Flag on its own target"
+          echo "PASS: Integrated Challenge repeated the full path on a second target and retrieved User and Root Flags"

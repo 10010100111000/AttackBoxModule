@@ -73,14 +73,14 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 获取 User Flag
+title: 获取 Web Flag
 kind: flag
 prompt: |
-  提交 john 用户主目录中保存的完整 User Flag。
-answer: "TTP{hnssssicuympcbde}"
+  提交 Web 服务账户能够读取的完整 Web Flag。
+answer: "TTP{zjbkiklumz5m5ffs}"
 match: trim
 hint: |
-  获得 Web 服务端执行能力后，检查当前身份能够读取的用户资料；继续核对应用配置中发现的凭据与主机账户之间的关系。
+  确认命令执行后的实际身份，并检查该账户能够访问的应用运行资料。
 ~~~
 
 ~~~quiz
@@ -92,6 +92,17 @@ answer: "john"
 hint: |
   将应用配置中发现的凭据与主机上的本地账户进行核对。
 match: trim
+~~~
+
+~~~quiz
+title: 获取 User Flag
+kind: flag
+prompt: |
+  通过 SSH 登录 john 后，提交其用户主目录中的完整 User Flag。
+answer: "TTP{vt54hrftxqqnvy6s}"
+match: trim
+hint: |
+  验证发现的凭据能否用于远程登录，并检查该账户能够读取的个人资料。
 ~~~
 
 ~~~quiz
@@ -111,7 +122,6 @@ kind: question
 prompt: |
   GNU find 使用哪个选项执行外部命令？
 answer: "-exec"
-match: trim
 hint: |
   查看 find 的手册页，留意它支持哪些执行动作。
 ~~~
@@ -121,7 +131,7 @@ title: 获取 Root Flag
 kind: flag
 prompt: |
   取得 root 权限后，提交 /root/root.txt 中保存的完整 Root Flag。
-answer: "TTP{zo3rnievhwviea3c}"
+answer: "TTP{zl2y4qmfuludzv2s}"
 match: trim
 hint: |
   重新检查 john 获得的 sudo 权限，研究被授权程序如何处理搜索结果和外部命令。

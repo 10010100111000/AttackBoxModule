@@ -7,6 +7,9 @@ on:
       - "challenges/base/**"
       - "challenges/base-web/**"
       - "labs/base/flags/**"
+      - "labs/base/web_flag.txt"
+      - "labs/base/user_flag.txt"
+      - "labs/base/root_flag.txt"
       - "scripts/generate_base_release.py"
       - ".github/workflows/base-content.yml"
   pull_request:
@@ -14,6 +17,9 @@ on:
       - "challenges/base/**"
       - "challenges/base-web/**"
       - "labs/base/flags/**"
+      - "labs/base/web_flag.txt"
+      - "labs/base/user_flag.txt"
+      - "labs/base/root_flag.txt"
       - "scripts/generate_base_release.py"
       - ".github/workflows/base-content.yml"
 
@@ -25,20 +31,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Verify immutable Flag release, Quiz answers, metadata and entry rules
+      - name: Verify immutable Web/User/Root release, Quiz answers, metadata and entry rules
         shell: bash
         run: |
           set -euo pipefail
           python3 -m py_compile scripts/generate_base_release.py
-          python3 scripts/generate_base_release.py --version 0.1.0
-          git diff --exit-code -- labs/base/flags labs/base/user_flag.txt labs/base/root_flag.txt challenges/base challenges/base-web
+          python3 scripts/generate_base_release.py --version 0.2.0
+          git diff --exit-code -- labs/base/flags labs/base/web_flag.txt labs/base/user_flag.txt labs/base/root_flag.txt challenges/base challenges/base-web
           python3 - <<'PY'
           import json, pathlib, re
-          manifest = json.loads(pathlib.Path("labs/base/flags/releases/0.1.0.json").read_text())
-          user, root = manifest["user_flag"], manifest["root_flag"]
-          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", user)
-          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", root)
-          assert user != root
+          manifest = json.loads(pathlib.Path("labs/base/flags/releases/0.2.0.json").read_text())
+          web, user, root = manifest["web_flag"], manifest["user_flag"], manifest["root_flag"]
+          values = (web, user, root)
+          assert all(re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value) for value in values)
+          assert len(set(values)) == 3
+          assert pathlib.Path("labs/base/web_flag.txt").read_text().strip() == web
           assert pathlib.Path("labs/base/user_flag.txt").read_text().strip() == user
           assert pathlib.Path("labs/base/root_flag.txt").read_text().strip() == root
 
@@ -46,12 +53,12 @@ jobs:
               "challenges/base/Base.md": (
                   "Linux Privilege Escalation",
                   ["Authentication Bypass", "File Upload", "Credential Reuse", "SSH", "Sudo"],
-                  "easy", [user, root], False
+                  "easy", [web, user, root], False
               ),
               "challenges/base-web/Base Web.md": (
                   "Web Security",
                   ["Authentication Bypass", "File Upload"],
-                  "easy", [user], True
+                  "easy", [web], True
               ),
           }
           for path, (category, tags, difficulty, expected_flags, is_web) in checks.items():
@@ -79,5 +86,5 @@ jobs:
                   assert expected_entry in content
               else:
                   assert not re.search(r"https?://|:\d{2,5}|靶机IP", content), path
-          print("PASS: Base release, Web/User/Root Flag mapping, category, tags, difficulty, every Hint and entry disclosure")
+          print("PASS: Base 0.2.0 Web/User/Root Flag mapping, categories, tags, difficulty, every Hint and entry disclosure")
           PY

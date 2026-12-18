@@ -16,9 +16,9 @@ BASE 企业门户的文件管理功能现已开放。员工可登录门户上传
 
 嗯……这句话通常值得再确认一下。
 
-**访问入口：** `http://<靶机IP>:80/`。
+**访问入口：** \`http://<靶机IP>:80/\`
 
-请检查门户的登录与文件管理功能，最终取得 Web 服务进程能够访问的目标资料。
+请检查门户的登录与文件管理功能，最终取得 Web 服务进程能够读取的 Web Flag。
 
 ~~~quiz
 title: 编辑器遗留文件
@@ -79,9 +79,9 @@ match: trim
 title: Web 服务账户 Flag
 kind: flag
 prompt: |
-  提交 Web 服务账户能够读取的完整 Flag。
-answer: "TTP{hnssssicuympcbde}"
+  提交 Web 服务账户能够读取的完整 Web Flag。
+answer: "TTP{zjbkiklumz5m5ffs}"
 match: trim
 hint: |
-  获得 Web 服务端执行能力后，检查当前身份能够读取的用户资料。
+  获得 Web 服务端执行能力后，检查当前身份能够读取的应用运行资料。
 ~~~

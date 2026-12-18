@@ -1,11 +1,8 @@
 # PHP 7.2 is intentional: the original challenge relies on its legacy
 # strcmp(array, string) warning/NULL behavior for the authentication bypass.
 FROM php:7.2-apache
-
 ENV DEBIAN_FRONTEND=noninteractive
 
-# PHP 7.2's official image is based on an archived Debian release. Point APT
-# at Debian's archive so the legacy SSH and sudo packages remain installable.
 RUN set -eux; \
     sed -i \
       -e 's|deb.debian.org/debian|archive.debian.org/debian|g' \
@@ -23,6 +20,7 @@ RUN set -eux; \
     printf '%s\n' 'john ALL=(root) /usr/bin/find' > /etc/sudoers.d/john-find; \
     chmod 0440 /etc/sudoers.d/john-find; \
     mkdir -p /home/john /var/run/sshd /var/www/html/_uploaded /var/lib/base; \
+    chmod 0755 /home/john; \
     chown www-data:www-data /var/lib/base; \
     chmod 0700 /var/lib/base; \
     sed -ri 's/^#?PasswordAuthentication .*/PasswordAuthentication yes/' /etc/ssh/sshd_config; \
@@ -30,15 +28,17 @@ RUN set -eux; \
     printf '\nAllowUsers john\n' >> /etc/ssh/sshd_config; \
     visudo -cf /etc/sudoers
 
-# Copy flags from external files
+# Keep the three privilege milestones separate:
+# www-data reads only the Web Flag; john owns user.txt; root owns root.txt.
+COPY web_flag.txt /var/lib/base/web.txt
 COPY user_flag.txt /home/john/user.txt
 COPY root_flag.txt /root/root.txt
-RUN chown john:john /home/john/user.txt && chmod 0644 /home/john/user.txt && \
+RUN chown www-data:www-data /var/lib/base/web.txt && chmod 0400 /var/lib/base/web.txt && \
+    chown john:john /home/john/user.txt && chmod 0600 /home/john/user.txt && \
     chown root:root /root/root.txt && chmod 0600 /root/root.txt
 
 COPY apache-base.conf /etc/apache2/conf-available/base-lab.conf
 RUN a2enconf base-lab && a2enmod autoindex
-
 COPY public/ /var/www/html/
 COPY generate-swap.sh /usr/local/bin/base-generate-swap
 RUN set -eux; \
@@ -51,10 +51,7 @@ RUN set -eux; \
 
 COPY entrypoint.sh /usr/local/bin/base-entrypoint
 RUN chmod 0755 /usr/local/bin/base-entrypoint
-
 EXPOSE 80 22
-
 HEALTHCHECK --interval=5s --timeout=3s --retries=3 --start-period=5s \
   CMD php -r "exit(@file_get_contents('http://127.0.0.1/') !== false ? 0 : 1);"
-
 ENTRYPOINT ["/usr/local/bin/base-entrypoint"]
