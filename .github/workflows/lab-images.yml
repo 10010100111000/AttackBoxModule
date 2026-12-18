@@ -148,8 +148,10 @@ jobs:
           from urllib.error import HTTPError
           from urllib.parse import urlencode, urljoin
           from urllib.request import Request, urlopen
+
           repository = f'{os.environ["OWNER"].lower()}/attackbox-labs'
           slug = os.environ['SLUG']
+          sha_tag = f'{slug}-sha-{os.environ["GITHUB_SHA"][:12]}'
           credentials = base64.b64encode((os.environ['REGISTRY_USER'] + ':' + os.environ['REGISTRY_TOKEN']).encode()).decode()
           query = urlencode({'service': 'ghcr.io', 'scope': f'repository:{repository}:pull'})
           request = Request('https://ghcr.io/token?' + query, headers={'Authorization': 'Basic ' + credentials})
@@ -158,6 +160,29 @@ jobs:
           token = auth.get('token') or auth.get('access_token')
           if not token:
               raise SystemExit('GHCR did not provide a read token; refusing to allocate a version')
+
+          def manifest_digest(tag):
+              request = Request(
+                  f'https://ghcr.io/v2/{repository}/manifests/{tag}',
+                  method='HEAD',
+                  headers={
+                      'Authorization': 'Bearer ' + token,
+                      'Accept': ', '.join([
+                          'application/vnd.oci.image.index.v1+json',
+                          'application/vnd.oci.image.manifest.v1+json',
+                          'application/vnd.docker.distribution.manifest.list.v2+json',
+                          'application/vnd.docker.distribution.manifest.v2+json'
+                      ])
+                  }
+              )
+              try:
+                  with urlopen(request, timeout=30) as response:
+                      return response.headers.get('Docker-Content-Digest')
+              except HTTPError as error:
+                  if error.code == 404:
+                      return None
+                  raise
+
           tags = []
           url = f'https://ghcr.io/v2/{repository}/tags/list?n=1000'
           try:
@@ -167,26 +192,44 @@ jobs:
                       payload = json.load(response)
                       tags.extend(payload.get('tags') or [])
                       link = response.headers.get('Link', '')
-                  match = re.search(r'<([^>]+)>;\s*rel="next"', link)
+                  match = re.search(r'<([^>]+)>;\\s*rel="next"', link)
                   url = urljoin(url, match.group(1)) if match else None
           except HTTPError as error:
               if error.code == 404 and not tags:
-                  # A Lab's first release has no GHCR package yet.
                   tags = []
               else:
                   raise SystemExit(f'GHCR tag lookup failed (HTTP {error.code}); refusing to guess a version')
+
           pattern = re.compile(rf'^{re.escape(slug)}-v(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$')
-          versions = [tuple(map(int, match.groups())) for tag in tags if (match := pattern.fullmatch(tag))]
-          if versions:
-              major, minor, patch = max(versions)
-              version = f'{major}.{minor}.{patch + 1}'
+          versions = [(tuple(map(int, match.groups())), tag) for tag in tags if (match := pattern.fullmatch(tag))]
+          sha_digest = manifest_digest(sha_tag)
+          matching = []
+          if sha_digest:
+              for version_tuple, tag in versions:
+                  if manifest_digest(tag) == sha_digest:
+                      matching.append((version_tuple, tag))
+
+          if matching:
+              version_tuple, matched_tag = max(matching)
+              version = '.'.join(map(str, version_tuple))
+              reuse_sha = 'true'
+              print(f'Reusing {slug} v{version} for existing commit image {sha_tag}')
           else:
-              version = '1.0.0'
+              if versions:
+                  major, minor, patch = max(item[0] for item in versions)
+                  version = f'{major}.{minor}.{patch + 1}'
+              else:
+                  version = '1.0.0'
+              reuse_sha = 'true' if sha_digest else 'false'
+              print(f'Allocated {slug} v{version}; reuse existing commit image: {reuse_sha}')
+
           image = f'ghcr.io/{repository}:{slug}-v{version}'
-          sha_image = f'ghcr.io/{repository}:{slug}-sha-{os.environ["GITHUB_SHA"][:12]}'
+          sha_image = f'ghcr.io/{repository}:{sha_tag}'
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
-              output.write(chr(10).join([f'version={version}', f'image={image}', f'sha_image={sha_image}', '']))
-          print(f'Allocated {slug} v{version}')
+              output.write(chr(10).join([
+                  f'version={version}', f'image={image}',
+                  f'sha_image={sha_image}', f'reuse_sha={reuse_sha}', ''
+              ]))
           PY
       - name: Prepare pinned CrushFTP 10.8.0 build 4 BuildKit context
         if: matrix.slug == 'soulmate'
