@@ -10,7 +10,7 @@ RUN apt-get update \
  && groupadd --gid 1001 susan \
  && useradd --uid 1001 --gid 1001 --create-home --shell /bin/bash susan \
  && usermod -aG sudo,mail susan \
- && usermod -p '$6$ttpperfection$8e72MSoJApCi1awJL/u/RwLv1e7bBeeR28feW0TwzHzIy9Q/eLJy/MVE/UW2gkuSJp4v2Vw5GuWVq/HPCuNOY.' susan \
+ && usermod -p '$6$ttpperfection$DNj9KTGeDQ.nTez1rTAz08LR0bESkok8M3gjGi8B0BSWF0JwNFdWAQN/vdyttVvWzZhSWDpy9l1OPGNx4IycF.' susan \
  && mkdir -p /run/sshd /var/log/perfection /var/mail
 
 COPY app/ /home/susan/ruby_app/
