@@ -29,7 +29,7 @@ jobs:
           password="$(cat labs/dog/config/release-auth.txt)"
           echo "::add-mask::$password"
           echo "DOG_ADMIN_PASSWORD=$password" >> "$GITHUB_ENV"
-          docker run -d --name dog-business-ci --memory 1g --pids-limit 256 -e DOG_ADMIN_PASSWORD="$password" -p 127.0.0.1:18080:80 dog-business-ci
+          docker run -d --name dog-business-ci --memory 1g --pids-limit 256 -e DOG_ADMIN_PASSWORD="$password" -e DOG_MAIL_UI_BIND_ADDR=0.0.0.0:8025 -p 127.0.0.1:18080:80 -p 127.0.0.1:18081:8025 dog-business-ci
           for i in $(seq 1 90); do
             if [ "$(docker inspect --format '{{.State.Health.Status}}' dog-business-ci)" = healthy ]; then exit 0; fi
             sleep 2
@@ -58,6 +58,7 @@ jobs:
       - name: Native HTTP business flows
         env:
           DOG_URL: http://127.0.0.1:18080/
+          DOG_MAIL_URL: http://127.0.0.1:18081/
           DOG_NEW_POST_URL_FILE: /tmp/dog-created-url
         run: |
           python -m pip install requests==2.32.5 beautifulsoup4==4.13.4
