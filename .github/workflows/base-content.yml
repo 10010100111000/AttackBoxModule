@@ -45,7 +45,7 @@ jobs:
           checks = {
               "challenges/base/Base.md": (
                   "Linux Privilege Escalation",
-                  ["Authentication Bypass", "File Upload", "Credential Reuse", "Sudo"],
+                  ["Authentication Bypass", "File Upload", "Credential Reuse", "SSH", "Sudo"],
                   "easy", [user, root], False
               ),
               "challenges/base-web/Base Web.md": (
