@@ -41,6 +41,10 @@ def ssh_command(client, command, input_text=None, pty=False):
 
 
 def main():
+    require(
+        TARGET_HOST == (urlparse(BASE).hostname or ""),
+        "HTTP and SSH player paths both use the target IP/host discovered by the runner"
+    )
     home = requests.get(BASE + "/", timeout=10)
     require(
         home.status_code == 200 and "PreviousJS" in home.text
