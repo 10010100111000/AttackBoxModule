@@ -211,16 +211,6 @@ jobs:
             echo "Root acceptance requires UID 0 and the exact versioned Root Flag returned by the vulnerable ISPConfig language editor PHP execution path."
             echo "The target and disposable UID 65534 attacker share an internal-only network. No target filesystem mount, Docker socket, docker exec, Worker or platform deployment is involved."
           } >> "$GITHUB_STEP_SUMMARY"
-, challenge)
-              expected_answers = [flags[item] for item in cumulative[name]]
-              assert "lab: nocturnal" in challenge and answers == expected_answers, (name, answers, expected_answers)
-              assert pathlib.Path(seeds[name]).read_text().strip() == flags[name]
-              print("::add-mask::" + flags[name])
-          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              for name, value in flags.items():
-                  output.write(name.upper() + "=" + value + chr(10))
-          print("PASS: Nocturnal Manifest = image seeds = all four Challenge answers")
-          PY
           python3 -m py_compile scripts/generate_nocturnal_release.py labs/nocturnal/scripts/seed.py labs/nocturnal/tests/acceptance.py labs/nocturnal/tests/browser_acceptance.py
 
       - name: Build the real target and disposable attacker
