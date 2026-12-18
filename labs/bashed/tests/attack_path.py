@@ -10,6 +10,9 @@ import urllib.request
 BASE = os.environ.get("TARGET_URL", "http://bashed-target").rstrip("/")
 EXPECTED_USER_FLAG = os.environ["EXPECTED_USER_FLAG"]
 EXPECTED_ROOT_FLAG = os.environ["EXPECTED_ROOT_FLAG"]
+STAGE = os.environ.get("BASHED_STAGE", "full").lower()
+if STAGE not in {"web", "full"}:
+    raise SystemExit("BASHED_STAGE must be web or full")
 
 
 def cmd(command):
@@ -49,6 +52,10 @@ assert EXPECTED_USER_FLAG in user_output, "Exact per-instance User Flag mismatch
 permission_check = cmd("if [ -r /root/root.txt ]; then echo ROOT_READABLE; else echo ROOT_DENIED; fi")
 assert "ROOT_DENIED" in permission_check and "ROOT_READABLE" not in permission_check
 print("PASS: exact User Flag recovered; Root Flag is not readable before cron path", flush=True)
+if STAGE == "web":
+    print("PASS: Web-only Challenge stopped after the www-data User Flag; no sudo pivot or cron modification attempted", flush=True)
+    raise SystemExit(0)
+
 
 payload = (
     "import os\n"
