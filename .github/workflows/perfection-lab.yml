@@ -4,17 +4,11 @@ on:
   pull_request:
     paths:
       - 'labs/perfection/**'
-      - 'challenges/perfection-web/**'
-      - 'challenges/perfection-linux/**'
-      - 'scripts/generate_perfection_release.py'
       - '.github/workflows/perfection-lab.yml'
   push:
     branches: [main, lab/htb-perfection, audit/main-frontend-review, audit/main-labs-challenge-quality-20261214]
     paths:
       - 'labs/perfection/**'
-      - 'challenges/perfection-web/**'
-      - 'challenges/perfection-linux/**'
-      - 'scripts/generate_perfection_release.py'
       - '.github/workflows/perfection-lab.yml'
   workflow_dispatch:
 
