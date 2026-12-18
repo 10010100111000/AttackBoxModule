@@ -2,7 +2,7 @@
 category: Web Security
 tags:
   - NoSQLi
-summary: 一篇对外开放的社区博客，将部分编辑内容留给作者查看。
+summary: "一篇对外开放的社区博客，将部分编辑内容留给作者查看。"
 level: easy
 lab: nodeblog
 ---
