@@ -16,6 +16,28 @@ lab: caption
 Caption Networks 的业务平台由多个相互协作的组件组成。请从平台提供的目标开始，独立完成安全评估并取得目标系统的 root 权限。
 
 ~~~quiz
+title: 确认影响页面内容的请求头
+kind: question
+prompt: |
+  防火墙页面将哪个 HTTP 请求头的值写入资源链接的 utm_source 参数？
+answer: "X-Forwarded-Host"
+match: trim
+hint: |
+  登录门户并查看防火墙清单的 HTML，比较请求头与页面生成的资源链接。
+~~~
+
+~~~quiz
+title: 定位共享缓存页面
+kind: question
+prompt: |
+  哪个 HTTP 路径的响应会由 Varnish 作为共享对象缓存？
+answer: "/firewalls"
+match: trim
+hint: |
+  检查 Varnish 响应头，并比较多次请求中的 Age、X-Cache 和 Cache-Control。
+~~~
+
+~~~quiz
 title: 获取主管审计记录中的 Web Flag
 kind: flag
 prompt: |
@@ -36,6 +58,18 @@ match: trim
 hint: |
   检查边缘代理对 Upgrade 请求的处理，以及后续请求是否仍受原有路径 ACL 约束。
 ~~~
+
+~~~quiz
+title: 确认内部下载功能的目标参数
+kind: question
+prompt: |
+  日志下载路由使用哪个查询参数指定后端资源 URL？
+answer: "url"
+match: trim
+hint: |
+  从受保护的日志页面查看下载链接，并留意应用将哪个参数传递给后端 HTTP 客户端。
+~~~
+
 
 ~~~quiz
 title: 获取内部 SSH 日志中的 Proxy Flag
