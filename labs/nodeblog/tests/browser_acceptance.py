@@ -30,12 +30,12 @@ with sync_playwright() as p:
         page.get_by_label("Description").fill("Normal article workflow")
         page.get_by_label("Markdown").fill("Created in Chromium")
         page.get_by_role("button", name="Save Article", exact=True).click()
-        page.wait_for_url(lambda url: "/articles/" in url)
+        page.wait_for_url(lambda url: "/articles/" in url and not url.endswith(("/new", "/xml", "/edit")))
         assert page.get_by_role("heading", name="Browser Draft").is_visible()
         page.get_by_role("link", name="Edit", exact=True).click()
         page.get_by_label("Title").fill("Browser Draft Updated")
         page.get_by_role("button", name="Save Changes", exact=True).click()
-        page.wait_for_url(lambda url: "/articles/" in url and not url.endswith("/edit"))
+        page.wait_for_url(lambda url: "/articles/" in url and not url.endswith(("/new", "/xml", "/edit")))
         assert page.get_by_role("heading", name="Browser Draft Updated").is_visible()
         page.goto(base + "/", wait_until="networkidle")
         with page.expect_response(lambda r: r.url.endswith("/articles/xml") and r.request.method == "POST"):
@@ -45,7 +45,7 @@ with sync_playwright() as p:
             })
         assert page.get_by_label("Title").input_value() == "XML Draft"
         page.get_by_role("button", name="Save Article", exact=True).click()
-        page.wait_for_url(lambda url: "/articles/" in url)
+        page.wait_for_url(lambda url: "/articles/" in url and not url.endswith(("/new", "/xml", "/edit")))
         assert page.get_by_role("heading", name="XML Draft").is_visible()
         page.once("dialog", lambda dialog: dialog.accept())
         page.get_by_role("button", name="Delete", exact=True).click()
