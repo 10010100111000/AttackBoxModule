@@ -14,7 +14,7 @@ lab: previous
 
 # Developer Account
 
-PreviousJS 服务由 Linux 主机上的开发者账户维护。初始业务域名为 previous.test，请将其映射到靶机 IP。调查公开应用暴露的信息，确认应用配置是否泄露了可用于主机身份验证的凭据，并验证恢复的凭据是否能够用于登录开发者账户。
+PreviousJS 服务由 Linux 主机上的开发者账户维护。调查公开应用暴露的信息，确认应用配置是否泄露了可用于主机身份验证的凭据，并验证恢复的凭据是否能够用于登录开发者账户。
 
 ~~~quiz
 title: 获取文档门户的 Flag
