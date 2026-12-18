@@ -4,6 +4,7 @@ tags:
   - Authentication Bypass
   - File Upload
   - Credential Reuse
+  - SSH
   - Sudo
 summary: BASE 企业门户最近上线了文件管理功能。看起来只是一个普通网站，背后却还有一台值得多看几眼的主机。
 level: easy
