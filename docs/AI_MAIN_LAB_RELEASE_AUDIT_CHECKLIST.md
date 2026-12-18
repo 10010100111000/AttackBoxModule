@@ -1553,5 +1553,5 @@ Usage Lab 关闭后，开始核对 catalog 中遗留的 E2E 状态。以下 Run 
 
 - Composer：`composer.json` 的 `UNLICENSED` 不是有效 SPDX 标识，已改为 `proprietary`；新增并提交生产依赖 `composer.lock`（231,518 bytes），锁定 Laravel 13.48.0 等完整依赖图。Dockerfile 复制 `composer.json` 与 `composer.lock`，先执行 `composer validate --no-check-publish`，再以 `composer install --no-dev` 安装，移除构建时 `composer update` 的浮动解析。锁文件生成 Run #50344570141 全绿；Health 内容合同 #50344570126、#50344622482 均全绿，覆盖锁文件校验与三份 Challenge 的 Manifest/Flag 累计/入口规则。
 - Gogs：官方 GitHub Releases v0.5.5 API 报告 `linux_amd64.zip` 大小 7,831,817 bytes，但 `digest` 字段为 null。Dockerfile 现校验下载包大小精确匹配、解压后 ELF `e_machine` 为 x86-64（`3e00`），并运行 `gogs --version` 核对 0.5.5.1010 Beta。SOURCE-LOCK.md 明确记录这些是可验证的完整性护栏，不伪造 SHA-256；因官方未提供摘要且当前无法独立测量，不将其描述为 checksum pin。
-- 最新完整验收 Run #50344897499 基于含锁文件与 Gogs 大小/架构检查的 Dockerfile 运行中。构建前置检查已通过，目标镜像构建正在执行；后续仍需正常业务、桌面 Chromium、三个独立新目标的 Web/User/Root 玩家链全绿，才能关闭 Health。
+- 最新完整验收 Run #50344897499 基于含锁文件与 Gogs 大小/架构检查的 Dockerfile 运行中。Manifest/Challenge 前置检查、生产依赖锁校验与目标 Docker 镜像构建均已通过；当前正在构建桌面 Chromium runner，后续仍需正常业务、桌面 Chromium、三个独立新目标的 Web/User/Root 玩家链全绿，才能关闭 Health。
 - 判定：Composer 可复现性缺口已修复；Gogs 制品来源摘要仍属已披露的上游证据限制，不伪称完全 checksum-pinned。Health 暂保留部分完成，等待最新完整 E2E。
