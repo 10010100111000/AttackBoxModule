@@ -145,6 +145,7 @@ jobs:
           set -euo pipefail
           python3 <<'PY'
           import base64, json, os, re
+          from pathlib import Path
           from urllib.error import HTTPError
           from urllib.parse import urlencode, urljoin
           from urllib.request import Request, urlopen
@@ -152,6 +153,10 @@ jobs:
           repository = f'{os.environ["OWNER"].lower()}/attackbox-labs'
           slug = os.environ['SLUG']
           sha_tag = f'{slug}-sha-{os.environ["GITHUB_SHA"][:12]}'
+          catalog = json.loads(Path('catalog/web-curriculum.json').read_text())
+          machine = next((m for m in catalog['machines'] if m['id'] == slug), None)
+          if machine is None:
+              raise SystemExit(f'Lab {slug} is missing from catalog; refusing release')
           credentials = base64.b64encode((os.environ['REGISTRY_USER'] + ':' + os.environ['REGISTRY_TOKEN']).encode()).decode()
           query = urlencode({'service': 'ghcr.io', 'scope': f'repository:{repository}:pull'})
           request = Request('https://ghcr.io/token?' + query, headers={'Authorization': 'Basic ' + credentials})
@@ -203,6 +208,30 @@ jobs:
           pattern = re.compile(rf'^{re.escape(slug)}-v(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$')
           versions = [(tuple(map(int, match.groups())), tag) for tag in tags if (match := pattern.fullmatch(tag))]
           sha_digest = manifest_digest(sha_tag)
+          legacy_source = ''
+          legacy_target = ''
+          legacy_digest = ''
+          if not versions:
+              legacy_ref = machine.get('published_image_immutable_tag') or machine.get('published_image')
+              if legacy_ref:
+                  prefix = f'ghcr.io/{repository}:'
+                  if not legacy_ref.startswith(prefix):
+                      raise SystemExit(f'Unexpected legacy image reference for {slug}: {legacy_ref}')
+                  legacy_tag = legacy_ref[len(prefix):]
+                  legacy_digest = manifest_digest(legacy_tag)
+                  if not legacy_digest:
+                      raise SystemExit(f'Catalog legacy image tag is missing from GHCR for {slug}: {legacy_tag}')
+                  expected_digest = machine.get('published_image_digest') or machine.get('image_digest')
+                  if expected_digest and expected_digest != legacy_digest:
+                      raise SystemExit(f'Legacy image digest mismatch for {slug}; refusing migration')
+                  legacy_target = f'{slug}-v1.0.0'
+                  target_digest = manifest_digest(legacy_target)
+                  if target_digest and target_digest != legacy_digest:
+                      raise SystemExit(f'Legacy migration target already exists with a different digest: {legacy_target}')
+                  if not target_digest:
+                      legacy_source = legacy_ref
+                  versions = [((1, 0, 0), legacy_target)]
+                  print(f'Bootstrapping legacy {slug} image as v1.0.0 from {legacy_tag}')
           matching = []
           if sha_digest:
               for version_tuple, tag in versions:
@@ -228,9 +257,20 @@ jobs:
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               output.write(chr(10).join([
                   f'version={version}', f'image={image}',
-                  f'sha_image={sha_image}', f'reuse_sha={reuse_sha}', ''
+                  f'sha_image={sha_image}', f'reuse_sha={reuse_sha}',
+                  f'legacy_source={legacy_source}', f'legacy_target={legacy_target}', ''
               ]))
           PY
+      - name: Preserve legacy published image as v1.0.0
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.release-version.outputs.legacy_source != ''
+        env:
+          SOURCE_IMAGE: ${{ steps.release-version.outputs.legacy_source }}
+          TARGET_IMAGE: ghcr.io/${{ github.repository_owner }}/attackbox-labs:${{ matrix.slug }}-v1.0.0
+        run: |
+          set -euo pipefail
+          docker pull "$SOURCE_IMAGE"
+          docker tag "$SOURCE_IMAGE" "$TARGET_IMAGE"
+          docker push "$TARGET_IMAGE"
       - name: Prepare pinned CrushFTP 10.8.0 build 4 BuildKit context
         if: matrix.slug == 'soulmate'
         run: |
