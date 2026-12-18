@@ -97,7 +97,7 @@ jobs:
               "challenges/photobomb-path-hijack/path-hijack.md": {
                   "answers": [flags["user"], flags["root"]],
                   "category": "Linux Privilege Escalation",
-                  "tags": ["Sudo", "PATH Hijacking"],
+                  "tags": ["Command Injection", "Sudo", "PATH Hijacking"],
               },
           }
           for filename, expected in checks.items():
