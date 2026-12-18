@@ -100,12 +100,12 @@ jobs:
           }
           for name, path in paths.items():
               challenge = pathlib.Path(path).read_text()
-              answers = re.findall(r'(?m)^answer: "([^"]+)"
-              print("::add-mask::" + flags[name])
-          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              for name, value in flags.items():
-                  output.write(name.upper() + "=" + value + chr(10))
-          print("PASS: Nocturnal Manifest = image seeds = all four Challenge answers")
+              answers = re.findall(r'(?m)^answer: "([^"]+)"$', challenge)
+              expected_answers = [flags[item] for item in cumulative[name]]
+              assert "lab: nocturnal" in challenge and answers == expected_answers, (name, answers, expected_answers)
+              assert pathlib.Path(seeds[name]).read_text().strip() == flags[name]
+              for answer in expected_answers:
+                  print("::add-mask::" + answer)
           PY
           python3 -m py_compile scripts/generate_nocturnal_release.py labs/nocturnal/scripts/seed.py labs/nocturnal/tests/acceptance.py labs/nocturnal/tests/browser_acceptance.py
 
