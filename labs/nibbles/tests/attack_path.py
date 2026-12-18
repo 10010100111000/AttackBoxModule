@@ -10,6 +10,8 @@ TARGET_HOST = os.environ.get("TARGET_HOST", "nibbles-target")
 TARGET_IP = socket.gethostbyname(TARGET_HOST)
 BASE = f"http://{TARGET_IP}"
 CMS_BASE = os.environ.get("CMS_BASE_URL", "http://nibbles.trytopwn.test").rstrip("/")
+assert urllib.parse.urlsplit(BASE).hostname == TARGET_IP, "initial Web request must use the literal target IP"
+assert urllib.parse.urlsplit(CMS_BASE).hostname == "nibbles.trytopwn.test", "CMS canonical hostname mapping is missing"
 EXPECTED_USER_FLAG = os.environ["EXPECTED_USER_FLAG"]
 EXPECTED_ROOT_FLAG = os.environ["EXPECTED_ROOT_FLAG"]
 CHALLENGE_MODE = os.environ.get("CHALLENGE_MODE", "integrated")
