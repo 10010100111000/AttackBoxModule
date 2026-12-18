@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Real HTTP-only normal business acceptance: not an exploit or Flag test."""
 import http.cookiejar
+import os
 import http.client
 import re
 import socket
@@ -14,7 +15,7 @@ TARGET_IP = os.environ.get("TARGET_IP")
 if not TARGET_IP:
     raise RuntimeError("TARGET_IP must be supplied by the isolated E2E runner")
 with open("/etc/hosts", "a", encoding="utf-8") as hosts:
-    hosts.write("\\n" + TARGET_IP + "\\tusage.trytopwn.test\\n")
+    hosts.write("\n" + TARGET_IP + "\tusage.trytopwn.test\n")
 assert socket.gethostbyname("usage.trytopwn.test") == TARGET_IP
 
 
