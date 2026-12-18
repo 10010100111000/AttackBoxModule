@@ -99,7 +99,7 @@ def discover_admin_vhost():
     else:
         raise AssertionError("hidden admin vhost was pre-resolved before discovery")
     with open("/etc/hosts", "a", encoding="utf-8") as hosts:
-        hosts.write("\\n" + TARGET_IP + "\\t" + discovered + "\\n")
+        hosts.write("\n" + TARGET_IP + "\t" + discovered + "\n")
     assert socket.gethostbyname(discovered) == TARGET_IP
     print("PASS: Host enumeration discovers the admin vhost before adding its hosts mapping", flush=True)
     return "http://" + discovered
