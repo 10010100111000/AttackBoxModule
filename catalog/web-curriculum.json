@@ -2683,21 +2683,21 @@
         "service_pivot.fastcgi-pool"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47629330176",
-      "note": "HTB Pollution 0.1.0 reconstruction. Independent player-path E2E passed on the production branch (run 47629330176) from normal Collect registration and MyBB employee forum through Burp role-token recovery, blind XXE OOB disclosure of Collect config and Developers APR1 hash, offline Basic Auth hash recovery, Redis PHP Session manipulation/Web Flag, PHP Filter Chain as www-data, real FastCGI execution as victor/User Flag, and Node.js server-side Prototype Pollution through child_process to container Root Flag. The test recovers DB and Redis credentials from XXE and cracks the APR1 hash rather than receiving them as CI environment secrets. Original Collect/Developers source and original Node package-lock are not recovered; MyBB 1.8.32, Node 16.20.2 and Lodash 4.17.4 are documented reconstruction pins.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50287018659",
+      "note": "HTB Pollution Hard 0.1.0 reconstruction. Audit branch player E2E #50287018659 passed on commit 82e511624ef9100560fa20f3f51d180f3e15abec. The player starts at the literal target IP:80, derives the base domain from the public Collect Contact mailto, enumerates the Forum and Developers virtual hosts, then performs the full chain. Three fresh targets independently stop after Web, User and Root Flags. Real path: MyBB Burp attachment and role-token recovery -> Collect blind XXE OOB disclosure of configuration and APR1 Basic Auth hash -> offline password recovery -> Redis-backed PHP session manipulation/Web Flag -> PHP filter-chain execution as www-data -> loopback FastCGI as victor/User Flag -> internal Node API role promotion -> Lodash 4.17.4 server-side prototype pollution in child_process -> UID 0/Root Flag. Desktop Chromium review #50287138798 passed 62 checks across Collect, MyBB and Developers. The Contact support email is an intentional teaching extension exposing only the base domain; hidden vhost names remain discoverable. Original Collect/Developers sources and the original Node package-lock were not recovered; MyBB 1.8.32, Node 16.20.2 and Lodash 4.17.4 are documented reconstruction pins.",
       "variant_profile": {
         "technology": "Debian 11 Bullseye, Apache 2.4.54, PHP-FPM 8.1.13, MyBB 1.8.32, MariaDB, authenticated Redis, Node.js 16.20.2, Express, Lodash 4.17.4",
-        "initial_discovery": "Collect public account workflow and employee forum containing an authenticated Burp history attachment",
+        "initial_discovery": "Literal IP:80 Collect default vhost -> Contact mailto reveals the base domain -> Host enumeration discovers Forum and Developers vhosts -> authenticated MyBB employee forum attachment",
         "key_constraint_or_mechanism": "Blind XML external entities with external DTD; Redis-backed PHP Session reuse; PHP stream-filter inclusion; www-data to victor FastCGI pool boundary; Lodash server-side prototype pollution consumed by child_process",
-        "attack_path": "Collect account -> MyBB Burp attachment/role token -> blind XXE config and APR1 hash disclosure -> Redis Session/Web Flag -> PHP Filter Chain/www-data -> FastCGI/victor/User Flag -> internal Node API JWT -> Prototype Pollution/Root Flag",
-        "incremental_learning_value": "Combines blind OOB XXE, offline recovery of an Apache APR1 credential, Redis Session tampering, PHP Filter Chain, a real FastCGI Pool identity boundary and a Node.js server-side child_process Gadget in one connected business scenario.",
-        "confidence": "dedicated_full_player_path_e2e_passed_reconstruction_boundaries_documented"
+        "attack_path": "Literal IP:80 -> Collect Contact domain clue -> enumerate Forum/Developers Host vhosts -> MyBB Burp attachment/role token -> blind XXE config and APR1 hash disclosure -> offline password cracking -> Redis PHP Session/Web Flag -> PHP filter-chain LFI/RCE as www-data -> FastCGI/victor/User Flag -> internal Node API JWT -> Lodash server-side prototype pollution/Root Flag",
+        "incremental_learning_value": "Three cumulative Challenges exercise blind OOB XXE, business-role token handling, APR1 password cracking, Redis-backed session tampering, PHP Filter Chain, FastCGI pool identity boundaries and Node.js server-side prototype pollution. Each stage is independently started from a clean target and begins at the public IP entry with real virtual-host discovery.",
+        "confidence": "three_fresh_target_ip_first_vhost_discovery_player_e2e_passed"
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/pollution-player-path.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47629330176",
-      "e2e_ci_commit": "8657b970794b12c364eecc1cd235cce754e7f50a",
-      "e2e_ci_type": "dedicated_lab_full_chain",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50287018659",
+      "e2e_ci_commit": "82e511624ef9100560fa20f3f51d180f3e15abec",
+      "e2e_ci_type": "dedicated_lab_segmented",
       "challenge_slugs": [
         "challenges/pollution-web/员工权限复核.md",
         "challenges/pollution-user/开发平台值班.md",
@@ -2705,7 +2705,7 @@
       ],
       "challenge_categories": {
         "challenges/pollution-web/员工权限复核.md": "Web Security",
-        "challenges/pollution-user/开发平台值班.md": "Linux Privilege Escalation",
+        "challenges/pollution-user/开发平台值班.md": "Linux Fundamentals",
         "challenges/pollution/集成平台事故复盘.md": "Linux Privilege Escalation"
       }
     },
