@@ -1277,26 +1277,27 @@
         "cms_vulnerability.plugin-rce",
         "service_pivot.ssh-credential"
       ],
-      "lab_ci_status": "partial",
+      "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46993663461",
-      "note": "Native Backdrop 1.27.1 real pet-blog with full CRUD/search/session and Git/CMS/SSH/Bee stages. CI 46993663461: independent UID 65534 network client recovered CMS credential via public Git objects, installed native CMS module for Web Flag, read SSH User Flag, escalated with native Bee sudo to Root Flag. Three immutable 0.1.0 answers matched. Stage-based E2E; no uninterrupted full-chain human replay. Business CI 46993215824 passed. Merged via PR #164 as 0b14be9f8ea8a316358492658fab7146843f2def; main GHCR publish CI #46995623198 succeeded. Original main release CI #46995623198 published immutable dog-sha-0b14be9f8ea8 with digest sha256:2b27526645671b390edbea536a230cd7dc07b700ac6ad85a0f6acbab339f366f. The dog-latest tag is mutable and may change with subsequent main builds; inspect the latest publication run for its current digest. PR #236 branch business CI #47574027184 now verifies Backdrop's native password-reset flow end to end: local Mailpit captures the real reset email, the one-time URL is followed, the password is changed and a fresh session authenticates. The separate staged security CI #47574027091 also passes. PR #236 is merged. The main-branch build published the Mailpit-enabled image as dog-latest and dog-sha-f0cb0bc81c15, digest sha256:34ca6634895beed34c2e9866f8d1848269237627eb90e8d2bf81b3595fecd569 (publish CI #47575374564).",
+      "note": "Dog 的独立 Web/User/Root 三阶段 Run #50241715680 全绿。workflow 为 web/user/root 三个全新目标分别调用同一外部非特权 player-chain；root 模式从公开 IP:80 开始，恢复公开 Git 历史中的 CMS 凭据、通过 Backdrop 原生模块安装器取得 Web Flag、复用凭据 SSH johncusack 取得 User Flag，再通过真实密码保护 sudo Bee 读取 Root Flag。User-only 模式在 User Flag 后停止并确认 Root 不可读；Web-only 不建立 SSH。Run 后仅 User Challenge 增加了 File Upload 标签，labs/dog/** 与玩家测试未变化，故复用 E2E；最新 dog-content 合同负责校验该标签和累计 Flag 映射。",
       "variant_profile": {
         "incremental_learning_value": "Real Backdrop CMS pet blog with native content, search and account management; historical HTTP Git configuration disclosure, native CMS administrator module installation, Linux SSH user and sudo Bee privilege boundary validated.",
         "technology": "Debian 12, Apache 2.4, PHP 8.2, Backdrop CMS 1.27.1, MariaDB 10.11, OpenSSH, Bee 1.x-1.1.0",
-        "attack_path": "Historical Git settings -> real CMS administrator -> native module installer -> SSH account -> sudo Bee Root"
+        "attack_path": "Historical Git settings -> real CMS administrator -> native module installer -> SSH account -> sudo Bee Root",
+        "confidence": "Independent Web, User and Root targets passed; Root target performs one continuous public-HTTP to CMS module upload to SSH to sudo Bee Root player chain in Run #50241715680."
       },
       "skill_mapping_stage": "validated_stage_based_network_e2e",
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/dog-stages.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46993663461",
-      "e2e_ci_commit": "159ff389321a9c1ca596d05e618c7d7b49ae2c53",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50241715680",
+      "e2e_ci_commit": "2a3f5ac2301470a8746f84682e7308c5625b578a",
       "challenge_slugs": [
         "challenges/dog/Dog.md",
         "challenges/dog-blog-access/blog-access.md",
         "challenges/dog-site-maintenance/site-maintenance.md"
       ],
       "ci_smoke_workflow": ".github/workflows/dog-business.yml",
-      "e2e_ci_type": "dedicated_lab_segmented",
+      "e2e_ci_type": "dedicated_lab_full_chain",
       "published_image": "ghcr.io/10010100111000/attackbox-labs:dog-latest",
       "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:dog-sha-f0cb0bc81c15",
       "published_commit": "f0cb0bc81c15670f2423f2fc5224748efdddd1b0",
