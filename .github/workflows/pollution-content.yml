@@ -1,0 +1,111 @@
+name: Pollution Challenge content contract
+
+on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "challenges/pollution/**"
+      - "challenges/pollution-user/**"
+      - "challenges/pollution-web/**"
+      - "labs/pollution/flags/**"
+      - "labs/pollution/scripts/generate_release.py"
+      - "labs/pollution/tests/player_entry.py"
+      - ".github/workflows/pollution-content.yml"
+  pull_request:
+    paths:
+      - "challenges/pollution/**"
+      - "challenges/pollution-user/**"
+      - "challenges/pollution-web/**"
+      - "labs/pollution/flags/**"
+      - "labs/pollution/scripts/generate_release.py"
+      - "labs/pollution/tests/player_entry.py"
+      - ".github/workflows/pollution-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  content-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify progressive Challenge metadata, Hints and versioned Flags
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile labs/pollution/scripts/generate_release.py labs/pollution/tests/player_entry.py
+          python3 labs/pollution/scripts/generate_release.py --version 0.1.0 --check
+          python3 - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          manifest = json.loads(Path("labs/pollution/flags/releases/0.1.0.json").read_text())
+          flags = manifest["flags"]
+          assert set(flags) == {"web", "user", "root"} and len(set(flags.values())) == 3
+          for name, value in flags.items():
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value), (name, value)
+              assert Path(f"labs/pollution/flags/{name}.txt").read_text().strip() == value
+
+          checks = {
+              "challenges/pollution-web/员工权限复核.md": {
+                  "answers": [flags["web"]],
+                  "category": "Web Security",
+                  "tags": ["XXE", "Business Logic", "Password Cracking"],
+                  "web": True,
+              },
+              "challenges/pollution-user/开发平台值班.md": {
+                  "answers": [flags["web"], flags["user"]],
+                  "category": "Linux Fundamentals",
+                  "tags": ["XXE", "Business Logic", "Password Cracking", "LFI"],
+                  "web": False,
+              },
+              "challenges/pollution/集成平台事故复盘.md": {
+                  "answers": [flags["web"], flags["user"], flags["root"]],
+                  "category": "Linux Privilege Escalation",
+                  "tags": ["XXE", "Business Logic", "Password Cracking", "LFI", "Prototype Pollution"],
+                  "web": False,
+              },
+          }
+
+          hidden_hosts = (
+              "collect.trytopwn.test",
+              "forum.collect.trytopwn.test",
+              "developers.collect.trytopwn.test",
+          )
+          for filename, expected in checks.items():
+              content = Path(filename).read_text(encoding="utf-8")
+              front = re.match(r"(?s)^---\s*\n(.*?)\n---\s*\n", content)
+              assert front, f"{filename}: frontmatter missing"
+              meta = front.group(1)
+              assert re.search(r"(?m)^category:\s*" + re.escape(expected["category"]) + r"\s*$", meta), filename
+              assert re.search(r"(?m)^level:\s*hard\s*$", meta), filename
+              assert re.search(r"(?m)^lab:\s*pollution\s*$", meta), filename
+              tags = re.findall(r"(?m)^  - (.+)$", meta)
+              assert tags == expected["tags"], (filename, tags, expected["tags"])
+              answers = re.findall(r'(?m)^answer: "([^"]+)"$', content)
+              assert answers == expected["answers"], (filename, answers, expected["answers"])
+              blocks = re.findall(r"(?ms)^~~~quiz\s*\n(.*?)^~~~\s*$", content)
+              assert len(blocks) == len(expected["answers"]), (filename, len(blocks))
+              for index, block in enumerate(blocks, 1):
+                  assert re.search(r"(?m)^kind:\s*flag\s*$", block), (filename, index)
+                  assert re.search(r"(?m)^match:\s*trim\s*$", block), (filename, index)
+                  hint = re.search(r"(?ms)^hint:\s*\|\s*\n((?:[ \t]+.*(?:\n|$))+)", block)
+                  assert hint and hint.group(1).strip(), (filename, index, "empty Hint")
+              for host in hidden_hosts:
+                  assert host not in content, (filename, host)
+              brief = content.split("~~~quiz", 1)[0]
+              if expected["web"]:
+                  assert "http://<靶机 IP>:80/" in brief, filename
+              else:
+                  assert not re.search(r"https?://|靶机 IP|<靶机 IP>|hosts|6379", brief, re.I), filename
+              assert not re.search(r"从全新靶机|不依赖其他 Challenge|前一道 Challenge", brief), filename
+
+          player = Path("labs/pollution/tests/player_entry.py").read_text()
+          assert 'socket.gethostbyname("pollution-target")' in player
+          assert 'requests.get(base + "/", timeout=15)' in player
+          assert 'headers={"Host": host}' in player
+          assert "full_chain.FORUM = f\"http://{forum_host}\"" in player
+          assert "full_chain.DEVELOPERS = f\"http://{developers_host}\"" in player
+          print("PASS: Pollution 0.1.0 Flag mapping, cumulative Tags, Hard difficulty, Hints, IP entry and vhost discovery contract")
+          PY
