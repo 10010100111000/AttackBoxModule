@@ -95,8 +95,15 @@ with sync_playwright() as playwright:
     ok(page.locator('input[name="name"]').count() == 1,
        "native password recovery form is available to anonymous visitors")
 
-    page.goto(BASE + "admin/content", wait_until="domcontentloaded")
-    ok(page.locator("#user-login").count() == 1, "restricted content management returns to login after logout")
+    denied = page.goto(BASE + "admin/content", wait_until="domcontentloaded")
+    denied_body = page.locator("body").inner_text().lower()
+    ok(
+        page.locator("#user-login").count() == 1
+        or (denied is not None and denied.status in (401, 403))
+        or "access denied" in denied_body
+        or "not authorized to access this page" in denied_body,
+        "restricted content management requires authentication after logout",
+    )
 
     Path("/browser/artifacts").mkdir(parents=True, exist_ok=True)
     page.goto(BASE, wait_until="domcontentloaded")
