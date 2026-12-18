@@ -19,6 +19,7 @@ on:
       - "challenges/usage-admin-avatar-upload/**"
       - "challenges/usage-7za-listfile/**"
       - "scripts/generate_usage_release.py"
+      - "scripts/test_usage_challenge_content.py"
       - ".github/workflows/usage-business.yml"
       - ".github/workflows/usage-challenge-content.yml"
   workflow_dispatch:
