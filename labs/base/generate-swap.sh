@@ -41,9 +41,10 @@ chmod 0644 "$LOGIN_DIR/login.php.swp"
 
 # Validate the generated artifact through Vim's normal filename-based recovery.
 # The served artifact is named login.php.swp for HTTP discovery; Vim expects
-# the hidden .login.php.swp next to the original login.php buffer.
-cp "$LOGIN_DIR/login.php.swp" "$LOGIN_DIR/.login.php.swp"
-ps -ef
+# only one hidden .login.php.swp candidate next to the original login.php buffer.
+cp "$LOGIN_DIR/login.php.swp" /tmp/base-login.php.swp
+rm -f "$LOGIN_DIR/login.php.swp" "$LOGIN_DIR/.login.php.swp"
+cp /tmp/base-login.php.swp "$LOGIN_DIR/.login.php.swp"
 TERM=xterm "$VIM_BIN" -Nu NONE -i NONE -es -V1/tmp/base-vim-recover-verbose.log \
   -r "$LOGIN_DIR/login.php" -c 'w! /tmp/base-login-recovered.php' -c 'qa!' \
   >/tmp/base-vim-recover.log 2>&1 || {
@@ -61,4 +62,5 @@ fi
 grep -q 'strcmp' /tmp/base-login-recovered.php
 grep -q '\$_POST' /tmp/base-login-recovered.php
 grep -q 'UNSAVED_SWAP_RECOVERY_MARKER' /tmp/base-login-recovered.php
-rm -f "$LOGIN_DIR/.login.php.swp" /tmp/base-login-recovered.php
+mv /tmp/base-login.php.swp "$LOGIN_DIR/login.php.swp"
+rm -f "$LOGIN_DIR/.login.php.swp" /tmp/base-login-recovered.php /tmp/base-vim-recover-verbose.log
