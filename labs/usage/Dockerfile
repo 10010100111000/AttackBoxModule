@@ -13,8 +13,9 @@ WORKDIR /var/www/usage
 RUN curl -fsSL https://codeload.github.com/laravel/laravel/tar.gz/7effeb99ec1568f006ed95e60d3e7dfeed1b8160 \
       | tar -xz --strip-components=1 \
  && test -f artisan
-COPY composer.json /var/www/usage/composer.json
-RUN composer update --no-dev --no-interaction --prefer-dist --no-progress --optimize-autoloader
+COPY composer.json composer.lock /var/www/usage/
+RUN composer validate --no-check-publish \
+ && composer install --no-dev --no-interaction --prefer-dist --no-progress --optimize-autoloader
 RUN php artisan vendor:publish --provider="Encore\\Admin\\AdminServiceProvider" --tag=laravel-admin-config --force \
  && php artisan vendor:publish --provider="Encore\\Admin\\AdminServiceProvider" --tag=laravel-admin-migrations --force \
  && php artisan vendor:publish --provider="Encore\\Admin\\AdminServiceProvider" --tag=laravel-admin-assets --force
