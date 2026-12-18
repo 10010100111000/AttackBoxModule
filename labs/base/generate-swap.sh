@@ -35,6 +35,6 @@ chmod 0644 "$LOGIN_DIR/login.php.swp"
 
 # Validate the generated artifact using Vim recovery, not a string marker.
 TERM=xterm "$VIM_BIN" -Nu NONE -i NONE -es -r "$LOGIN_DIR/login.php.swp" \
-  -c 'w! /tmp/base-login-recovered.php' -c 'qa!' >/tmp/base-vim-recover.log 2>&1
+  -c 'w! /tmp/base-login-recovered.php' -c 'qa!' >/tmp/base-vim-recover.log 2>&1 || true
 grep -q 'strcmp' /tmp/base-login-recovered.php
 grep -q '\$_POST' /tmp/base-login-recovered.php
