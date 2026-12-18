@@ -1,0 +1,21 @@
+/* 栖云帮助中心站点样式：基于 Bootswatch Flatly (Bootstrap 5.3.3, MIT)
+   本地 vendored 于 bootstrap.min.css，此文件只做少量站点级覆盖。 */
+:root { --qiyun-brand: #2c3e50; }
+body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; }
+.navbar-brand { line-height: 1.15; }
+.hero-band { background: linear-gradient(120deg, #1a252f, #2c3e50 55%, #18bc9c); }
+.hero-band .form-control { border: 0; }
+.recent .chip { cursor: pointer; font-weight: 400; padding: .45em .9em; }
+.recent .chip:hover { background: #e9ecef !important; }
+.article-body { line-height: 1.85; font-size: 1.05rem; }
+.article-body p { margin-bottom: 1rem; }
+.msg-body { line-height: 1.7; white-space: pre-wrap; }
+.avatar {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: var(--qiyun-brand); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8rem; font-weight: 700;
+}
+.admin-side { top: 1rem; }
+iframe.embed { min-height: 190px; }
+footer a:hover { color: #fff !important; }

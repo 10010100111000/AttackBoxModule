@@ -9,11 +9,11 @@
 
 ## Overall coverage
 
-- **72** Labs in the current catalog: **70 Web Labs** and **2 non-Web/service Labs**.
-- **66 / 70** Web Labs declare `validated_skills`; **4** Web Labs have no granular validated-skill mapping recorded.
+- **73** Labs in the current catalog: **71 Web Labs** and **2 non-Web/service Labs**.
+- **67 / 71** Web Labs declare `validated_skills`; **4** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
-- **91 / 222** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
-- **206** passing Lab-to-skill mappings across those 91 skills.
+- **92 / 222** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
+- **208** passing Lab-to-skill mappings across those 92 skills.
 - **26 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared scope, which may be a complete chain or independently verified stages. It does not prove every possible skill variant or Worker deployment.
@@ -36,7 +36,7 @@
 | NoSQL injection (`nosql`) | 1 / 6 | `nodeblog`、`overgraph` |
 | API testing (`api_testing`) | 1 / 7 | `facts` |
 | Web cache deception (`cache_deception`) | 2 / 5 | `forgot` |
-| Cross-site scripting (XSS) (`xss`) | 7 / 12 | `alert`、`caption`、`cat`、`cursed-stale-policy`、`django-debug-xss`、`guardian`、`htb-headless`、`imagery`、`overgraph`、`wondercms-xss` |
+| Cross-site scripting (XSS) (`xss`) | 8 / 12 | `alert`、`caption`、`cat`、`cursed-stale-policy`、`django-debug-xss`、`dom-xss`、`guardian`、`htb-headless`、`imagery`、`overgraph`、`wondercms-xss` |
 | Cross-site request forgery (CSRF) (`csrf`) | 2 / 8 | `guardian`、`oouch`、`overgraph` |
 | Cross-origin resource sharing (CORS) (`cors`) | 0 / 5 | — |
 | Clickjacking (`clickjacking`) | 0 / 4 | — |
@@ -81,6 +81,7 @@
 | **devvortex** | cms_vulnerability, http_host, information_disclosure, auth_session | HTTP Host vs DNS, robots.txt semantics, CMS version fingerprinting, API route access-control logic, JSON:API content negotiation, configuration disclosure, credential reuse, Joomla template editing and PHP-FPM execution identity | `http_host.host-recon`<br>`auth_session.login-bypass`<br>`information_disclosure.config-leak`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
 | **django-debug-xss** | xss | Contrasts WonderCMS attribute-context admin-session XSS by exercising a framework technical-500 error-page XSS inside an authenticated editorial browser | `xss.reflected` | — | E2E 通过 |
 | **dog** | cms_vulnerability, information_disclosure, service_pivot | Real Backdrop CMS pet blog with native content, search and account management; historical HTTP Git configuration disclosure, native CMS administrator module installation, Linux SSH user and sudo Bee privilege boundary validated. | `information_disclosure.config-leak`<br>`cms_vulnerability.plugin-rce`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
+| **dom-xss** | xss, auth_session | DOM source/sink tracing across hash, storage and web messages in one real business app, plus victim-context reasoning (top-level same-site vs cross-origin iframe) distinct from stored/reflected XSS labs | `xss.dom`<br>`xss.cross-user-action` | — | E2E 通过 |
 | **down** | ssrf, information_disclosure, command_injection, service_pivot | Single original Down Web-to-root chain with four distinct graded objectives: curl local-file read (Flag01), www-data native netcat argument injection (Flag02), upstream PSWM credential recovery and real SSH aleks (User), then native sudo root (Root). One Lab image is reused by five Challenges; Web flags share UID and are not artificially locked; SSH and Root Flags enforce real Unix access boundaries. | `ssrf.basic`<br>`ssrf.blacklist-bypass`<br>`command_injection.argument-injection`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
 | **editorial** | ssrf | 与 URL 校验绕过或 Blind SSRF 不同 | `ssrf.basic`<br>`ssrf.internal-enumeration` | — | E2E 通过 |
 | **environment** | auth_session, file_upload, information_disclosure, command_injection | A progressive three-Flag path combines Web authentication, real package upload validation, credential recovery, SSH foothold and Linux environment-variable privilege escalation. | `auth_session.login-bypass`<br>`file_upload.polyglot`<br>`file_upload.extension-bypass`<br>`information_disclosure.chain-credential`<br>`command_injection.environment-manipulation` | — | E2E 通过 |

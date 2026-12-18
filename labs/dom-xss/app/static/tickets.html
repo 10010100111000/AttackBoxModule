@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的工单 · 栖云帮助中心</title>
+<link rel="stylesheet" href="/assets/bootstrap.min.css">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body class="d-flex flex-column min-vh-100 bg-body-tertiary">
+<header>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="/">栖云帮助中心
+        <span class="d-block fs-6 fw-normal opacity-75">Qiyun Help Center</span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+              data-bs-target="#main-nav" aria-controls="main-nav" aria-expanded="false"
+              aria-label="展开导航"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="main-nav">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link" href="/">首页</a></li>
+          <li class="nav-item"><a class="nav-link" href="/articles">帮助文章</a></li>
+          <li class="nav-item"><a class="nav-link" href="/search">搜索</a></li>
+          <li class="nav-item"><a class="nav-link active" href="/tickets">我的工单</a></li>
+          <li class="nav-item"><a class="nav-link" href="/review">内容审阅</a></li>
+          <li class="nav-item"><a class="nav-link" href="/share-card">分享卡片</a></li>
+        </ul>
+        <div id="userbox" class="d-flex align-items-center gap-2"></div>
+      </div>
+    </div>
+  </nav>
+</header>
+<main class="flex-grow-1">
+
+  <div class="container py-4">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="/">首页</a></li>
+      <li class="breadcrumb-item active" aria-current="page">我的工单</li></ol></nav>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <h1 class="h3 mb-0">我的工单</h1>
+      <span class="text-body-secondary small">支持团队工作时间 9:00–18:00 回复</span>
+    </div>
+    <div class="list-group shadow-sm mt-3 mb-4" id="tickets"></div>
+    <div class="row"><div class="col-lg-8">
+      <h2 class="h5">提交新工单</h2>
+      <form class="card shadow-sm" id="ticket-form"><div class="card-body">
+        <div class="alert alert-danger" id="error" style="display:none"></div>
+        <div class="alert alert-success" id="notice" style="display:none"></div>
+        <div class="mb-3"><label class="form-label" for="subject">标题</label>
+          <input class="form-control" id="subject" required maxlength="120"></div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6"><label class="form-label" for="category">分类</label>
+            <select class="form-select" id="category">
+              <option value="account">账号与登录</option>
+              <option value="billing">账单与发票</option>
+              <option value="product">产品使用</option>
+              <option value="troubleshooting">故障排查</option></select></div>
+          <div class="col-md-6"><label class="form-label" for="priority">优先级</label>
+            <select class="form-select" id="priority">
+              <option value="low">低</option>
+              <option value="normal" selected>普通</option>
+              <option value="high">高</option></select></div>
+        </div>
+        <div class="mb-3"><label class="form-label" for="body">问题描述</label>
+          <textarea class="form-control" id="body" rows="5" required maxlength="4000"></textarea></div>
+        <button class="btn btn-primary" type="submit">提交工单</button>
+      </div></form>
+    </div></div>
+  </div>
+
+</main>
+<footer class="bg-dark text-light mt-5">
+  <div class="container py-4">
+    <div class="row g-3">
+      <div class="col-md-5">
+        <div class="fw-bold mb-1">栖云帮助中心</div>
+        <p class="small text-white-50 mb-0">工作时间 9:00–18:00（工作日）。紧急故障请通过工单联系值班工程师，支持团队会按优先级处理。</p>
+      </div>
+      <div class="col-6 col-md-2">
+        <div class="fw-bold mb-2">帮助</div>
+        <ul class="list-unstyled small mb-0">
+          <li><a class="text-white-50" href="/articles">帮助文章</a></li>
+          <li><a class="text-white-50" href="/search">搜索</a></li>
+          <li><a class="text-white-50" href="/share-card">分享卡片</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-2">
+        <div class="fw-bold mb-2">支持</div>
+        <ul class="list-unstyled small mb-0">
+          <li><a class="text-white-50" href="/tickets">我的工单</a></li>
+          <li><a class="text-white-50" href="/review">内容审阅</a></li>
+          <li><a class="text-white-50" href="/account">账号中心</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="fw-bold mb-2">关于</div>
+        <ul class="list-unstyled small mb-0">
+          <li><a class="text-white-50" href="/about">关于栖云</a></li>
+          <li><a class="text-white-50" href="/status">服务状态</a></li>
+        </ul>
+      </div>
+    </div>
+    <hr class="border-secondary">
+    <p class="small text-white-50 mb-0">栖云帮助中心 · 知识库 / 工单支持 / 内容审阅</p>
+  </div>
+</footer>
+<script src="/assets/bootstrap.bundle.min.js"></script>
+<script src="/assets/app.js"></script>
+<script>
+
+async function loadTickets() {
+  const data = await api('/api/tickets');
+  const list = document.getElementById('tickets'); list.textContent = '';
+  if (!data.tickets.length)
+    list.append(el('div', '还没有工单。遇到问题时可以在下方提交，支持团队会尽快回复。',
+                   'list-group-item text-body-secondary'));
+  for (const t of data.tickets) {
+    const item = el('a', null, 'list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-3 py-3');
+    item.href = '/ticket?id=' + t.id;
+    const left = el('div');
+    left.append(el('div', t.subject, 'fw-semibold'),
+                el('div', '#' + t.id + ' · ' + (t.assignee_name || '待分配') +
+                          ' · 更新于 ' + fmtTime(t.updated_at), 'small text-body-secondary'));
+    item.append(left, statusBadge(t.status));
+    list.append(item);
+  }
+}
+(async () => {
+  await initChrome();
+  if (!requireLogin()) return;
+  await loadTickets();
+  document.getElementById('ticket-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      await api('/api/tickets', {method: 'POST', body: JSON.stringify({
+        subject: document.getElementById('subject').value.trim(),
+        category: document.getElementById('category').value,
+        priority: document.getElementById('priority').value,
+        body: document.getElementById('body').value.trim()})});
+      showNotice('notice', '工单已提交，支持团队会尽快回复。');
+      e.target.reset();
+      await loadTickets();
+    } catch (err) { showError('error', err.message); }
+  });
+})();
+
+</script>
+</body>
+</html>

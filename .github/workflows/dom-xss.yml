@@ -1,0 +1,167 @@
+name: DomXss versioned Flag and DOM XSS browser E2E
+
+on:
+  pull_request:
+    paths:
+      - "labs/dom-xss/**"
+      - "challenges/dom-xss/**"
+      - "scripts/generate_dom_xss_release.py"
+      - "catalog/web-curriculum.json"
+      - ".github/workflows/dom-xss.yml"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "DomXss release version. Re-running the same version reuses its Flag."
+        required: true
+        default: "0.1.0"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dom-xss-flag-release-${{ inputs.version || (github.event_name == 'pull_request' && '0.0.0-ci' || '0.1.0') }}
+  cancel-in-progress: false
+
+jobs:
+  dom-xss-real-flag-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          fetch-depth: 0
+
+      - name: Generate or reuse the versioned Flag
+        id: release
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = pull_request ]; then
+            RELEASE_VERSION=0.0.0-ci
+          else
+            RELEASE_VERSION="${INPUT_VERSION:-0.1.0}"
+          fi
+          python3 scripts/generate_dom_xss_release.py --version "$RELEASE_VERSION"
+          manifest="labs/dom-xss/flags/releases/$RELEASE_VERSION.json"
+          before=$(sha256sum "$manifest" | cut -d' ' -f1)
+          python3 scripts/generate_dom_xss_release.py --version "$RELEASE_VERSION"
+          after=$(sha256sum "$manifest" | cut -d' ' -f1)
+          test "$before" = "$after"
+          python3 -m py_compile scripts/generate_dom_xss_release.py \
+            labs/dom-xss/app/server.py labs/dom-xss/bot/review.py \
+            labs/dom-xss/tests/browser_proof.py labs/dom-xss/tests/dom_paths.py \
+            labs/dom-xss/tests/business_check.py
+          echo "version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
+          echo "DomXss versioned Flag generation and same-version idempotency: PASS"
+
+      - name: Verify Manifest, baked Flag file and Challenge answer
+        id: flags
+        env:
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          root = pathlib.Path(".")
+          version = os.environ["RELEASE_VERSION"]
+          manifest = json.loads((root / f"labs/dom-xss/flags/releases/{version}.json").read_text())
+          flag = manifest["flag"]
+          assert manifest["version"] == version
+          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
+          assert (root / "labs/dom-xss/flags/user.txt").read_text().strip() == flag
+          challenge = (root / "challenges/dom-xss/帮助中心审阅链接.md").read_text()
+          quiz_blocks = re.findall(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$", challenge)
+          flag_blocks = [b for b in quiz_blocks
+                         if re.search(r"(?m)^kind:[ \t]*flag[ \t]*$", b)]
+          assert len(flag_blocks) == 1, f"expected one Flag Quiz, found {len(flag_blocks)}"
+          answers = [a for b in flag_blocks
+                     for a in re.findall(r'(?m)^answer: "([^"]+)"$', b)]
+          assert answers == [flag], "Flag Quiz answer does not match Manifest"
+          print("::add-mask::" + flag)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"flag={flag}\n")
+          print("Manifest = baked Flag = Challenge answer: PASS")
+          PY
+
+      - name: Build DomXss target and attacker images
+        run: |
+          docker build --pull --progress=plain -t ttp-dom-xss:ci -f labs/dom-xss/Dockerfile labs/dom-xss
+          docker build --pull --progress=plain -t ttp-dom-xss-attacker:ci -f labs/dom-xss/tests/Dockerfile.attacker labs/dom-xss/tests
+          docker image inspect ttp-dom-xss:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
+
+      - name: Run one isolated target and prove the real player path
+        env:
+          EXPECTED_FLAG: ${{ steps.flags.outputs.flag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cleanup() {
+            docker logs dom-xss-target 2>/dev/null || true
+            docker rm -f dom-xss-target dom-xss-player 2>/dev/null || true
+            docker network rm dom-xss-acceptance 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          docker network create --internal dom-xss-acceptance
+
+          start_target() {
+            docker run -d \
+              --name dom-xss-target \
+              --network dom-xss-acceptance \
+              --network-alias dom-xss-target \
+              --memory 1100m --cpus 2 --pids-limit 256 \
+              --cap-drop ALL --cap-add SETUID --cap-add SETGID --cap-add CHOWN \
+              --security-opt no-new-privileges \
+              ttp-dom-xss:ci >/dev/null
+          }
+          wait_healthy() {
+            ready=0
+            for attempt in $(seq 1 90); do
+              state=$(docker inspect -f '{{.State.Status}}' dom-xss-target)
+              health=$(docker inspect -f '{{.State.Health.Status}}' dom-xss-target)
+              if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+                docker logs dom-xss-target
+                echo "DomXss target failed before becoming healthy"
+                exit 1
+              fi
+              if [ "$health" = "healthy" ]; then ready=1; break; fi
+              sleep 2
+            done
+            test "$ready" = 1
+          }
+          run_attacker() {
+            docker run --rm --name dom-xss-player \
+              --network dom-xss-acceptance \
+              --network-alias attacker \
+              -e TARGET_URL=http://dom-xss-target:8080 \
+              -e EXPECTED_FLAG="$EXPECTED_FLAG" \
+              -e CALLBACK_HOST=attacker \
+              ttp-dom-xss-attacker:ci python3 "/attack/$1"
+          }
+
+          start_target
+          wait_healthy
+          echo "== Engineering / normal-business checks =="
+          run_attacker business_check.py
+          echo "== DOM source->sink paths in a real browser =="
+          run_attacker dom_paths.py
+          echo "== Player path: review request -> admin Chromium -> exact Flag =="
+          run_attacker browser_proof.py
+
+          echo "== Admin automation proof: in-container bot did the review =="
+          docker logs dom-xss-target 2>&1 | grep -F "[dom-xss-admin] review browser ready (admin login verified)"
+          docker logs dom-xss-target 2>&1 | grep -F "[dom-xss-admin] review completed"
+          echo "== Restart: seed idempotency and Flag stability =="
+          docker restart dom-xss-target >/dev/null
+          wait_healthy
+          run_attacker business_check.py
+
+          docker stats --no-stream dom-xss-target --format "DomXss memory={{.MemUsage}} pids={{.PIDs}}"
+          echo "PASS: business, DOM paths, admin-browser Flag extraction and restart checks"
+
+      - name: Summarize
+        run: |
+          echo "One versioned Flag is seeded into the administrator-only internal note and was retrieved only through the real administrator Chromium DOM XSS review path." >> "$GITHUB_STEP_SUMMARY"
+          echo "Hash, hashchange, localStorage and cross-origin postMessage DOM paths were executed in a real browser; Worker deployment is not claimed." >> "$GITHUB_STEP_SUMMARY"

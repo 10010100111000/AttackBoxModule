@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>内容审阅 · 栖云帮助中心</title>
+<link rel="stylesheet" href="/assets/bootstrap.min.css">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body class="d-flex flex-column min-vh-100 bg-body-tertiary">
+<header>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="/">栖云帮助中心
+        <span class="d-block fs-6 fw-normal opacity-75">Qiyun Help Center</span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+              data-bs-target="#main-nav" aria-controls="main-nav" aria-expanded="false"
+              aria-label="展开导航"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="main-nav">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link" href="/">首页</a></li>
+          <li class="nav-item"><a class="nav-link" href="/articles">帮助文章</a></li>
+          <li class="nav-item"><a class="nav-link" href="/search">搜索</a></li>
+          <li class="nav-item"><a class="nav-link" href="/tickets">我的工单</a></li>
+          <li class="nav-item"><a class="nav-link active" href="/review">内容审阅</a></li>
+          <li class="nav-item"><a class="nav-link" href="/share-card">分享卡片</a></li>
+        </ul>
+        <div id="userbox" class="d-flex align-items-center gap-2"></div>
+      </div>
+    </div>
+  </nav>
+</header>
+<main class="flex-grow-1">
+
+  <div class="container py-4">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="/">首页</a></li>
+      <li class="breadcrumb-item active" aria-current="page">内容审阅</li></ol></nav>
+    <h1 class="h3">内容审阅</h1>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <p class="text-body-secondary">发现帮助文章内容有误、搜索结果不合理，或想请站点团队核对某个帮助中心页面时，
+        可以把本站链接提交给管理员审阅。管理员会使用自己的浏览器打开链接核对内容，
+        审阅完成后状态会更新为「已审阅」。</p>
+        <form class="card shadow-sm" id="review-form"><div class="card-body">
+          <div class="alert alert-danger" id="error" style="display:none"></div>
+          <div class="alert alert-success" id="notice" style="display:none"></div>
+          <div class="mb-3"><label class="form-label" for="url">要审阅的本站链接</label>
+            <input class="form-control" id="url" required maxlength="2000"
+                   placeholder="例如 /article?slug=invoice-guide 或 /search#q=发票">
+            <div class="form-text">仅支持本站相对链接。</div></div>
+          <div class="mb-3"><label class="form-label" for="reason">审阅说明</label>
+            <textarea class="form-control" id="reason" rows="3" required maxlength="1000"
+                      placeholder="说明希望管理员核对什么内容"></textarea></div>
+          <button class="btn btn-primary" type="submit">提交审阅请求</button>
+        </div></form>
+      </div>
+      <div class="col-lg-5">
+        <div class="card shadow-sm"><div class="card-body">
+          <h2 class="h6">审阅流程</h2>
+          <ol class="small text-body-secondary mb-0">
+            <li>提交本站链接与审阅说明；</li>
+            <li>管理员在自己的浏览器中打开链接核对；</li>
+            <li>核对完成后，请求状态更新为「已审阅」。</li>
+          </ol>
+        </div></div>
+      </div>
+    </div>
+    <h2 class="h5 mt-4">我的审阅请求</h2>
+    <div class="list-group shadow-sm" id="reviews"></div>
+  </div>
+
+</main>
+<footer class="bg-dark text-light mt-5">
+  <div class="container py-4">
+    <div class="row g-3">
+      <div class="col-md-5">
+        <div class="fw-bold mb-1">栖云帮助中心</div>
+        <p class="small text-white-50 mb-0">工作时间 9:00–18:00（工作日）。紧急故障请通过工单联系值班工程师，支持团队会按优先级处理。</p>
+      </div>
+      <div class="col-6 col-md-2">
+        <div class="fw-bold mb-2">帮助</div>
+        <ul class="list-unstyled small mb-0">
+          <li><a class="text-white-50" href="/articles">帮助文章</a></li>
+          <li><a class="text-white-50" href="/search">搜索</a></li>
+          <li><a class="text-white-50" href="/share-card">分享卡片</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-2">
+        <div class="fw-bold mb-2">支持</div>
+        <ul class="list-unstyled small mb-0">
+          <li><a class="text-white-50" href="/tickets">我的工单</a></li>
+          <li><a class="text-white-50" href="/review">内容审阅</a></li>
+          <li><a class="text-white-50" href="/account">账号中心</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="fw-bold mb-2">关于</div>
+        <ul class="list-unstyled small mb-0">
+          <li><a class="text-white-50" href="/about">关于栖云</a></li>
+          <li><a class="text-white-50" href="/status">服务状态</a></li>
+        </ul>
+      </div>
+    </div>
+    <hr class="border-secondary">
+    <p class="small text-white-50 mb-0">栖云帮助中心 · 知识库 / 工单支持 / 内容审阅</p>
+  </div>
+</footer>
+<script src="/assets/bootstrap.bundle.min.js"></script>
+<script src="/assets/app.js"></script>
+<script>
+
+async function loadReviews() {
+  const data = await api('/api/review-requests');
+  const list = document.getElementById('reviews'); list.textContent = '';
+  if (!data.review_requests.length)
+    list.append(el('div', '还没有提交过审阅请求。', 'list-group-item text-body-secondary'));
+  for (const r of data.review_requests) {
+    const item = el('div', null, 'list-group-item d-flex justify-content-between align-items-start gap-3 py-3');
+    const left = el('div', null, 'text-break');
+    left.append(el('div', r.url, 'fw-semibold'), el('div', r.reason, 'small text-body-secondary'),
+                el('div', '提交于 ' + fmtTime(r.created_at) +
+                          (r.reviewed_at ? ' · 审阅于 ' + fmtTime(r.reviewed_at) : ''),
+                   'small text-body-secondary'));
+    item.append(left, statusBadge(r.status));
+    list.append(item);
+  }
+}
+(async () => {
+  await initChrome();
+  if (!requireLogin()) return;
+  await loadReviews();
+  document.getElementById('review-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      await api('/api/review-requests', {method: 'POST', body: JSON.stringify({
+        url: document.getElementById('url').value.trim(),
+        reason: document.getElementById('reason').value.trim()})});
+      showNotice('notice', '审阅请求已提交，管理员会尽快打开链接核对。');
+      e.target.reset();
+      await loadReviews();
+    } catch (err) { showError('error', err.message); }
+  });
+})();
+
+</script>
+</body>
+</html>

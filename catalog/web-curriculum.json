@@ -1291,6 +1291,41 @@
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47575374564"
     },
     {
+      "id": "dom-xss",
+      "path": "labs/dom-xss",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "xss",
+      "secondary_categories": [
+        "auth_session"
+      ],
+      "validated_skills": [
+        "xss.dom",
+        "xss.cross-user-action"
+      ],
+      "implemented_skills": [
+        "xss.dom",
+        "xss.cross-user-action"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "note": "DomXss 0.1.0 autonomous training lab (not a third-party CVE or HTB/OffSec replica): Qiyun helpdesk with knowledge base, tickets, content review and share cards on SQLite seed data. Three real DOM source->innerHTML sink paths (location.hash search heading incl. hashchange, localStorage recent searches, cross-origin postMessage embed card without origin check). Versioned Flag is seeded into the administrator-only internal note; the player path submits a same-site search link for administrator review and the in-container Chromium admin bot executes the DOM XSS in the admin session, reads /api/admin/internal-notes and calls back the exact Flag. Cross-origin postMessage execution is proven separately; SameSite=Lax means it cannot directly carry the admin session. Dedicated E2E CI #50068183134 passed on the review branch: business checks, DOM paths, player-path exact-Flag capture, admin-bot log proof and restart idempotency. One unprivileged container user; not yet merged or published.",
+      "variant_profile": {
+        "technology": "Python 3.12 standard library (http.server + SQLite), headless Chromium + pyppeteer 2.0.0 admin review bot, Alpine 3.23",
+        "initial_discovery": "Public helpdesk: article search via URL hash, recent searches in localStorage, embeddable share card via postMessage, login-gated content review",
+        "key_constraint_or_mechanism": "Three DOM sources reach innerHTML sinks; hash fragment never reaches the server; admin review bot opens same-site links in a real Chromium admin session; SameSite=Lax blocks cross-origin iframe session use",
+        "attack_path": "Recon frontend data flow -> craft search hash payload -> submit for administrator review -> DOM XSS in admin browser -> read admin-only internal notes API -> callback exact Flag",
+        "incremental_learning_value": "DOM source/sink tracing across hash, storage and web messages in one real business app, plus victim-context reasoning (top-level same-site vs cross-origin iframe) distinct from stored/reflected XSS labs",
+        "confidence": "implemented_local_business_verified_ci_pending"
+      },
+      "skill_mapping_stage": "ci_baked_versioned_dom_xss_three_sources_admin_review_e2e_passed",
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/dom-xss.yml",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50068183134",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50068183134",
+      "e2e_ci_commit": "fb8f8be198364fddba992b9c88c6db2ddd0ca1ac",
+      "e2e_ci_type": "dedicated_lab_full_chain"
+    },
+    {
       "id": "down",
       "path": "labs/down",
       "track": "web",
@@ -3876,13 +3911,18 @@
       "required_skill_coverage": [
         "xss.dom"
       ],
-      "status": "planned",
-      "candidate_status": "research_required",
+      "status": "done",
+      "candidate_status": "lab_ci_verified",
       "scope": "repeatable_skill_variant_requirement",
       "one_to_many_allowed": true,
       "scenario_variant_focus": "hash、postMessage、存储数据等 DOM sources/sinks",
-      "candidate_options": [],
-      "objective": "hash、postMessage、存储数据等 DOM sources/sinks"
+      "candidate_options": [
+        "dom-xss"
+      ],
+      "objective": "hash、postMessage、存储数据等 DOM sources/sinks",
+      "selected_candidate": "dom-xss",
+      "note": "Implemented as labs/dom-xss (Qiyun helpdesk): location.hash, localStorage and postMessage DOM sources -> innerHTML sinks, in-container admin Chromium review path to internal-note Flag. Dedicated E2E CI #50068183134 passed (business + DOM paths + player-path exact Flag + restart).",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50068183134"
     },
     {
       "id": "xss-blind-victim",
