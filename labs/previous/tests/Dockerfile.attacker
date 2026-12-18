@@ -1,16 +1,7 @@
-FROM golang:1.23.6-bookworm AS provider-build
-WORKDIR /src
-COPY provider/go.mod ./go.mod
-COPY tests/malicious_provider/main.go ./main.go
-RUN go mod tidy \
- && go mod verify \
- && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o /out/terraform-provider-examples .
-
 FROM python:3.12-slim
 WORKDIR /tester
 RUN pip install --no-cache-dir requests==2.32.3 paramiko==3.5.1 \
  && useradd --uid 10001 --create-home tester
-COPY tests/e2e.py /tester/e2e.py
-COPY --from=provider-build /out/terraform-provider-examples /usr/local/bin/terraform-provider-examples
+COPY e2e.py /tester/e2e.py
 USER 10001:10001
 ENTRYPOINT ["python", "/tester/e2e.py"]
