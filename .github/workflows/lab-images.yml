@@ -659,6 +659,8 @@ jobs:
               ;;
             trick) args+=(--cap-add NET_ADMIN -e TRICK_TARGET_IPV4="192.0.2.10") ;;
             union) args+=(--cap-add NET_ADMIN) ;;
+            usage) ;;
+            intense) args+=(-e INTENSE_WEB_FLAG="TTP{ci_intense_smoke_only}") ;;
             race) args=(--network bridge --add-host offsite-backup.race.vl:10.255.255.1 -p 127.0.0.1:18081:80 -p 127.0.0.1:18022:22) ;;
             shocker)
               network=shocker-release-smoke
