@@ -35,6 +35,8 @@ with sync_playwright() as playwright:
         link.click()
         page.wait_for_load_state("domcontentloaded")
         ok(marker.lower() in page.locator("body").inner_text().lower(), f"{name} page renders its normal content")
+        if name == "FAQ":
+            ok(page.locator('a[href="/mail/"]').count() == 0, "FAQ does not expose the private password-reset inbox")
 
     page.goto(BASE, wait_until="domcontentloaded")
     search = page.locator('input[name="keys"]')
