@@ -14,7 +14,7 @@
     "https://www.ispconfig.org/blog/ispconfig-3-2-11p1-released/",
     "https://karmainsecurity.com/KIS-2023-13"
   ],
-  "status": "validated: independent single-machine network-only four-stage E2E PASS",
+  "status": "validated: four independent clean-target Challenge E2E PASS; cumulative Quiz and literal IP:80 contract PASS",
   "components": [
     {
       "name": "OS",
@@ -107,25 +107,31 @@
     "Set admin_allow_langedit=yes because CVE-2023-46818 requires the language editor to be enabled.",
     "The four Flags are TryToPwn teaching milestones; the original-style User and Root filesystem locations remain intact.",
     "No Docker socket, docker exec Flag retrieval, host mounts, container escape, or test-only backdoors.",
-    "One target image, separate non-root attacker, one-instance independent E2E. Worker deployment and platform grading are out of scope."
+    "One target image, separate non-root attacker, one-instance independent E2E. Worker deployment and platform grading are out of scope.",
+    "The public Nginx listener is a default_server on 0.0.0.0:80. All four player modes and desktop Chromium resolve the test alias to the target IP and make their initial requests to the literal IP:80 without a Host override; no hosts mapping is required.",
+    "The four player Challenges use cumulative Flag Quiz answers: File Access = web_idor; Backup = web_idor + web_rce; SSH = web_idor + web_rce + user; ISPConfig = web_idor + web_rce + user + root. The release generator and static content contract enforce this order."
   ],
   "validation": {
     "status": "passed",
-    "verified_at": "2026-12-02",
-    "workflow_run_id": 46937264385,
-    "workflow_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46937264385",
-    "scope": "one target and one disposable UID 65534 attacker, isolated internal Docker network, four exact versioned Flags",
+    "verified_at": "2026-12-18",
+    "workflow_run_id": 50201105426,
+    "workflow_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50201105426",
+    "content_contract_run_id": 50201105385,
+    "content_contract_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50201105385",
+    "commit": "a722a96697d20d36dce14258d1a81bee9ca60f8a",
+    "scope": "one target image, one disposable UID 65534 attacker, one desktop Chromium browser, isolated internal Docker network; four separate clean target instances, four distinct versioned Flags, cumulative Challenge answers",
     "checks": [
-      "normal registration and file upload",
+      "normal registration, login, document upload/list/open/search/replace/delete in desktop Chromium",
+      "literal target IP:80 entry in both HTTP player and desktop browser; no Host override or hosts mapping",
       "unauthenticated username enumeration and IDOR of Amanda ODT",
-      "newline/Tab backup command injection with www-data execution",
-      "SQLite MD5 credential recovery and real Tobias SSH",
-      "internal ISPConfig reached only through SSH port forwarding",
-      "genuine ISPConfig 3.2.10p1 CVE-2023-46818 language editor code injection with UID 0 and exact root Flag"
+      "newline/Tab backup command injection with www-data execution and exact Web RCE Flag",
+      "SQLite MD5 credential recovery and real Tobias SSH with exact User Flag",
+      "internal ISPConfig reached only through SSH local port forwarding",
+      "genuine ISPConfig 3.2.10p1 CVE-2023-46818 language editor PHP code injection, UID 0 and exact Root Flag",
+      "four exact Flags match Manifest and cumulative Quiz answer order"
     ],
-    "target_image_bytes": 160080135,
-    "attacker_image_bytes": 46031534,
-    "target_memory_mib": 109.1,
+    "target_image_bytes": 160091468,
+    "target_memory_mib": 109.3,
     "target_pids": 46
   }
 }
