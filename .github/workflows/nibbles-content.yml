@@ -10,6 +10,7 @@ on:
       - "labs/nibbles/flags/**"
       - "labs/nibbles/tests/challenge_content_check.py"
       - "scripts/generate_nibbles_release.py"
+      - ".github/workflows/nibbles-e2e.yml"
       - ".github/workflows/nibbles-content.yml"
   pull_request:
     paths:
@@ -19,6 +20,7 @@ on:
       - "labs/nibbles/flags/**"
       - "labs/nibbles/tests/challenge_content_check.py"
       - "scripts/generate_nibbles_release.py"
+      - ".github/workflows/nibbles-e2e.yml"
       - ".github/workflows/nibbles-content.yml"
 
 permissions:
