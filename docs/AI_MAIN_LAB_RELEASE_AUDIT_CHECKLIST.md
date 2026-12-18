@@ -82,7 +82,7 @@
 - Era：完整综合玩家链 Run #49407750300 已通过；独立 Challenge 文件仍有累计映射待复核项，不重复执行已通过的集成链。
 - Expressway：Root Challenge 累计 User+Root、User Challenge 单枚 User Flag、入口和 Hint 均由静态 Content Run #49763498118 验证；Service Smoke Run #49764130960 通过真实 sudo 版本、IKE/TFTP 服务和健康检查。旧 Player Run #49763127946 的 User 模式未在 User Flag 后停止，已修正测试与 workflow。最新 Player Run #49764172889 在两个全新目标分别验收：User 模式取得精确 User Flag 后立即停止，Root 模式从新目标重走 IKE→SSH 并验证 User+Root，包含 sudo 1.9.13p3 与 1.9.17 两条 Root 路径。Expressway 标记完成；Lab 仍未收录 catalog，未正式发布。
 
-**当前工作位置：Dog 二次复核**。BoardLight 静态内容合同 #50232155661、三台全新目标的 Web/User/Root 独立玩家 E2E #50232100473 全绿。初始 IP:80 直接访问、Contact 域名线索、CRM Host 枚举、Dolibarr 17.0.0 正常业务、CVE-2023-30253 Web Flag、larissa SSH User、Enlightenment SUID Root 均通过；桌面 Chromium 44 项断言通过，浏览器 artifact 已上传。下一项按主清单顺序复核 Dog。
+**当前工作位置：Artificial Web Challenge 二次复核**。Dog 静态内容合同 #50265013447、三个全新目标的 Web/User/Root 玩家 E2E #50241715680、原生 CMS/桌面 Chromium 20 项正常业务验收 #50241715611 全绿。四份 Dog Challenge 的累计 Flag、Category/Tags、入口与 Hint 已复核；User 题补齐累计 File Upload Tag。下一项按主清单顺序继续处理尚未关闭的独立 Challenge 文件。
 
 ## Base 二次复核补充（2026-12-18）
 
@@ -173,7 +173,7 @@
 - [x] `delivery` — 第二轮对照 0xdf、Khaotic Developments、Ilias1988 等公开 Writeup 复核 TicketTrick → Mattermost 邮件验证 → maildeliverer SSH → Mattermost MySQL bcrypt → 密码复用 su root。修正 User/Root Challenge 误给 HTTP/SSH 入口、hosts 映射说明和开发验收文案；User Quiz 现累计 Web+User，Root Quiz 累计 Web+User+Root；三道 Flag Quiz 均补 Hint；难度从 Medium 改为 Easy，与 HTB 原机 Easy 一致。Web 题保留真实 IP:80 默认站点入口；User/Root 不提供 HTTP URL、端口或内部域名。静态内容契约 #49981336869 全绿，验证 Manifest/seed/累计 Flag、分类/Tag、Hint、入口和剧透规则。运行时 Docker/应用/测试未变，复用审查分支完整玩家/桌面/重启 E2E #49726105566，不重复运行 Docker。；合并验收证据：修正 User/Root 正文中泄露 HTTP/SSH 入口和开发验收说明的问题；User 累计 Web+User，Root 累计 Web+User+Root；补齐三题每道 Flag Quiz 的 Hint；难度与原 HTB Easy 对齐。静态契约 #49981336869 通过；运行时未改，复用完整玩家链 #47637705815。
 - [x] `devvortex` — Web-only Joomla 4.2.6 / CVE-2023-23752 配置泄露、凭据复用、Cassiopeia 模板 PHP 执行与 www-data Web Flag 全链通过；五个公开页面、跨页导航、Contact/Newsletter 表单、静态资源和输入校验通过。内容契约、Manifest/随机 CI Flag、Host 发现及独立非特权 HTTP attacker 均通过 Run #50086161640。
 - [x] `django-debug-xss` — 第二轮复核确认正式 Web Challenge 位于 `challenges/harbor-registry/港湾资料审查.md`，而非同名目录；原题面正文、Quiz 标题和题干为英文，Hint 对重复注册异常与编辑审核流程描述过细。现已全部中文化，保留直接 IP:8000 入口，Hint 收敛为异常响应与访问边界方向；文件重命名后同步 generator、E2E/release workflow。生成器新增只读 `--check`，静态内容契约 #49982238810 全绿。真实路径：正常注册 → 重复 username → PostgreSQL unique constraint / IntegrityError → Django 1.11.4 原生 DEBUG technical 500 traceback reflected XSS → 正常 Editorial 提交队列 → 目标内非 root Chromium 以真实 editor session 访问 → XSS 读取受保护 Flag 并回调。Docker/应用/测试/Flag 未改，复用审查分支 Full Acceptance #49788965788：Django 1.11.4 玩家链和 1.11.5 patched negative control 均通过；不重复运行 Docker。；合并验收证据：正式 Challenge 位于 `challenges/harbor-registry/港湾资料审查.md`；已将英文正文/Quiz 改为中文，收敛重复注册异常与编辑审核 Hint；生成器增加只读 `--check`，E2E/release 工作流路径同步。静态内容契约 #49982238810 通过；运行时未改，复用真实玩家链与 patched negative control #49788965788。
-- [~] `dog` — Web/User/Root 独立题面与 IP:80 入口已完成；当前分支 Run #49242010941 连续非 root 玩家链从公开 Git → Backdrop 原生模块安装/Web Flag → SSH User → sudo Bee Root 全部通过。
+- [x] `dog` — Web/User/Root 三份独立 Challenge 与三 Flag 综合题已完成二次复核。原题 Backdrop 1.27.1 / Bee 1.x-1.1.0 核心路径与本地真实 CMS、Git 泄露、模块安装、SSH 凭据复用和 sudo Bee eval 对应；三阶段在三个全新目标上分别通过 Run #50241715680。正常业务、桌面 Chromium 20 项、原生内容增删改、搜索、登录/登出、密码重置邮件及重启持久性由 Run #50241715611 通过。静态 Manifest/累计答案/元数据/入口合同 #50265013447 通过。User Challenge 补齐累计 File Upload Tag；运行时未因纯标签修订重跑。
 - [x] `down` — 二次复核发现五份 Challenge 缺少 category/tags、Flag 未按渐进阶段累计，且非 Web 题泄露 HTTP 入口与开发验收说明；现已修正题面、规范标签、累计 Flag 生成器和五个全新目标的阶段 E2E，待当前 CI 完成。
 - [x] `editorial` — 正式 0.2.0 Manifest、镜像 Flag 和三份 Challenge 的 Web→User→Root 累计答案一致；已修复 entrypoint 中损坏且重复的 Flag 校验与服务启动段，Web/User/Root 文件权限分别为 `root:dev 0640`、`dev:dev 0640`、`root:root 0600`。完整玩家 E2E #50061821114 全绿：两个独立新目标分别完成正常投稿/封面业务、真实 SSRF 取得 Web Flag、SSH 凭据复用取得 User、GitPython 3.1.29 `ext::`/受限 sudo 取得 Root；两实例均精确匹配三枚正式 Flag。；合并验收证据：正式 0.2.0 Manifest/镜像 Flag/Challenge 累计答案一致；修复 entrypoint 与 Flag 文件权限；两个独立新目标的真实玩家 E2E #50061821114 全绿。
 - [x] `environment` — Challenge 内容二次复核完成。公开 HTB Environment 路径为 Laravel 环境切换/认证绕过→资料上传→PHP 执行→GPG 凭据恢复→SSH hish→sudo 保留 BASH_ENV→Root。Root 综合题删除 HTTP URL、Nginx/hosts 说明、内部三阶段说明及“系统管理员”称谓；Quiz 标题、Hint 与格式已修正。Web 专项保留 IP:80 直接入口，统一 Authentication Bypass Tag，收敛 Hint，避免直接剧透参数和上传绕过。三枚 Flag 与 Manifest 一致，复用完整玩家 E2E #46687775032，不重跑。；合并验收证据：Root 综合题已删除 HTTP 入口、Nginx 默认 vhost/hosts 说明和“三阶段”内部描述；修正“系统管理员”称谓；Category/Tags 改为 Authentication Bypass、File Upload、SSH、Sudo；三个 Flag 标题与 Hint 改为更准确且不过度剧透的玩家引导。Web 专项保留直接 IP:80 入口，统一 Authentication Bypass Tag，Hint 收敛环境参数与上传校验的提示。Flag 未变，复用完整玩家 E2E #46687775032。
@@ -233,7 +233,7 @@
 
 以下顺序来自 main 当前 catalog 与实际 labs 树，不代表自动判定失败；先读取已有 Run、报告和提交证据，再只补齐缺失验证：
 
-1. [x] `dog` — 连续玩家 E2E 已通过 Run #49242010941。
+1. [x] `dog` — 三个全新目标分别验证 Web-only、Web+User、Web+User+Root，最新阶段玩家 E2E #50241715680 通过；正常 Backdrop 业务与桌面 Chromium 20 项、密码重置邮件、文章创建/编辑/重启持久性由 #50241715611 通过。
 2. [x] `era` — 完整新实例外部玩家链已由 Run #49407750300（workflow run #111，HEAD `ff6f291c`）验证：公开 IP:80 → 账户注册/登录 → 备份 IDOR → bcrypt 恢复 → 真实 FTP → 管理员安全问题恢复 → 原生 SSH2 Wrapper 以 eric 执行 → User Flag → 签名监控替换 → root cron → Root Flag；五枚 Flag 均由独立 attacker 回调取得并与 Manifest 精确比对。Run 日志逐项输出 `PASS archive/ftp/identity/user/root`。该项的“完整玩家链”缺口已关闭；后续继续处理尚未完成的独立 Challenge 文件项，不重复运行整条集成链。
 3. [x] `horizontall` — 当前分支连续 Strapi → SSH → Laravel Ignition PHAR → Root 玩家 E2E 已通过 Run #49276017685。
 4. [x] `ledger` — 三道累积式 Challenge 的 Flag/Hint/入口已对照真实发票读取、跨卖家商品写入和卖家目录角色缺失；三个独立新卖家账户的完整 HTTP E2E #49258532542 通过。
@@ -360,12 +360,12 @@
 ### devvortex
 - [x] `challenges/devvortex/Devvortex.md` — 正文仅提供 IP:80 初始入口，不泄露隐藏 Host 或枚举方法；八道 Question 的答案与玩家可见路径对应，Flag 与随机 CI Manifest 一致。Tag 修正为 Information Disclosure + Credential Reuse，难度 easy；移除 Writeup CI 门槛。内容契约和完整 Web-only 玩家链 Run #50086161640 全绿。
 ### dog
-- [~] `challenges/dog/Dog.md` — 保留为三 Flag 综合题，从目标地址独立起步，答案仍与 Manifest 一致。
+- [x] `challenges/dog/Dog.md` — 三 Flag 综合题从目标地址开始，不列举攻击步骤；Web/User/Root 三枚答案与 0.1.0 Manifest 一致，category Linux Privilege Escalation、Easy、累计 Tags 和 Hint 通过 #50265013447。
 ### dog-blog-access
-- [~] `challenges/dog-blog-access/blog-access.md` — Web-only；入口明确为 HTTP IP:80，Hint 指向真实公开 Git 部署资料。
-- [~] `challenges/dog-user/User Access.md` — 新增 User-only；从 HTTP IP:80 独立起步，经公开 Git 历史恢复凭据后 SSH 取得 User Flag。
+- [x] `challenges/dog-blog-access/blog-access.md` — Web Security/Easy；仅此 Web 题提供 IP:80 入口，Hint 引导检查部署资料，不泄露 Git 文件路径或模块安装方法；单枚 Web Flag 与 Manifest 一致。
+- [x] `challenges/dog-user/User Access.md` — Linux Fundamentals/Easy；从主机侦察起步，不披露 HTTP URL；累计 Web+User 两枚 Flag。补齐累计路径中的 File Upload Tag，静态合同 #50265013447 通过。
 ### dog-site-maintenance
-- [~] `challenges/dog-site-maintenance/site-maintenance.md` — Root-only；已移除“已取得普通用户”前置依赖，从 HTTP IP:80 独立起步。
+- [x] `challenges/dog-site-maintenance/site-maintenance.md` — Linux Privilege Escalation/Easy；不披露 HTTP URL，Root 题从目标初始状态重新完成 Web→SSH→sudo Bee 链，累计 Web+User+Root 三枚 Flag；Hint 不直接给出 Bee/eval 命令。
 ### down
 - [x] `challenges/down/Down.md` — 综合题已删除正文 Flag 数量与内部验收说明，补齐 Linux Privilege Escalation 分类和五个累计 Tag，保留四枚累计 Flag；待 E2E。
 ### down-source-review
@@ -706,17 +706,16 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 ```
 
 
-## Dog 审查记录（2026-12-14）
+## Dog 二次复核记录（2026-12-18）
 
-- Lab / Challenge：`dog`；综合题 `Dog.md` + 独立 Web / User / Root 三题。
-- 审查基线：`edd5a635170ee57c98651cf8a2e069b27396d355`；修复均在本审查分支。
-- 原始靶机 / 组件 / 版本：HTB Dog；Backdrop CMS 1.27.1；Bee 1.x-1.1.0。
-- 公开 Writeup：0xdf，https://0xdf.gitlab.io/2025/07/12/htb-dog.html（2025-07-12）。
-- 公开利用路径：HTTP 80 → 公开 `.git` → 还原历史 settings / Git 元数据 → 识别 tiffany 并恢复站点凭据 → 原生 Backdrop 管理登录与 Project Installer 模块上传 → Web RCE（www-data）→ 同一凭据复用至 johncusack SSH → sudo Bee eval → Root。
-- 实现证据：`labs/dog/Dockerfile` 固定 Backdrop 1.27.1 与 Bee 1.x-1.1.0；Apache 默认 vhost 监听 80、OpenSSH 22；`recon_stage.py` 通过 HTTP Git objects 恢复身份/凭据；`web_stage.py` 和新增 `full_chain_e2e.py` 通过原生 Backdrop Installer 上传模块，不直接写目标文件。
-- Challenge：Web/User/Root 分别只提交各自 Flag；新增 `challenges/dog-user/User Access.md`；Root 题移除“已取得普通 Linux 用户权限”前置条件；Web/User/Root 均从 IP:80 初始入口独立起步；综合 `Dog.md` 保留三 Flag 目标。生成器已映射四份 Challenge 与 immutable manifest。
-- E2E：新增 `labs/dog/tests/full_chain_e2e.py`，按公开 Git → Backdrop 登录/模块安装 → Web Flag → SSH johncusack/User Flag → sudo Bee/Root Flag 顺序执行，作为非 root 外部客户端；workflow 已安排在同一新容器的其他阶段测试前运行。原历史 Run #46993663461 仍仅证明分阶段路径；新增连续链尚未在本分支 CI 实际执行。
-- 判定：题面 / Quiz / 入口 / 独立起步 FIXED；连续玩家链首次 CI 发现调用函数名拼写错误，已修复；等待下一次 CI 复验后再决定是否解除阻断。
+- 原始资料：HTB Dog，Easy；0xdf（2025-07-12）https://0xdf.gitlab.io/2025/07/12/htb-dog.html；01xJB https://01xjb.github.io/writeups/hackthebox/linux/easy/dog/；另以 cbev 公开路径交叉核对。0xdf 记录了 Backdrop 1.27.1、公开 `.git`、settings.php 凭据、tiffany CMS 登录、原生模块安装、清理任务、johncusack 凭据复用、sudo Bee eval Root 链。
+- 当前真实路径：HTTP/80 → 可下载的真实 Git object/commit/tree/blob → 历史 settings 与 update.settings.json 恢复 CMS 身份/凭据 → Backdrop 原生管理登录及 Manual Project Installer 上传模块 → www-data Web Flag → 同凭据 SSH johncusack/User Flag → 密码保护的 sudo `/usr/local/bin/bee` → 原生 Bee `eval` 执行 PHP → Root Flag。玩家测试由非 root 外部客户端通过 HTTP/SSH 完成，不直接写入目标容器，也不使用 docker exec 取得玩家 Flag。
+- 组件与改编边界：Backdrop CMS 固定 1.27.1、Bee 固定 1.x-1.1.0，保留原题漏洞/管理机制；Apache *:80 默认站点与 OpenSSH 22 可直接从 IP 访问，无需 hosts。当前运行基底为 Debian 12 / PHP 8.2 / MariaDB，原机公开指纹为 Ubuntu 20.04 / Apache 2.4.41 / PHP 7.4 / MySQL；历史 Git 中的 DB 账号由原机 root 调整为专用 dog_blog，密码泄露、CMS 登录和 johncusack 凭据复用路径保持真实。这些是明确的兼容性/最小权限改编，不声称 OS/PHP/数据库账户字节级一致。
+- Git 复刻：Dockerfile 在 Backdrop 1.27.1 源码上创建真实 Git commit，并把 settings.php 与 update.settings.json 放入 Git tree，之后恢复在线 settings.php 的正常安装状态；仅对 `.git` 放宽 Apache 隐藏目录规则。HTTP attacker 真实解析 Git HEAD、commit、tree、blob 与 zlib 对象，从公开历史恢复 tiffany 与站点凭据，而不是从容器文件系统直接取值。
+- 前端与探索空间：保留原生 Backdrop Dog Blog 的文章阅读、About、登录、密码重置、搜索、内容管理与模块安装流程；额外加入 FAQ、Community、多个普通犬类文章作为可探索业务内容，并通过 CMS 原生菜单/搜索/编辑/创建工作流持久化，不制造死链接或假按钮。Mailpit 仅作为本地 SMTP 收件箱验证密码重置流程；普通靶机启动时只绑定容器 loopback，不通过 Apache 暴露 `/mail` 或 Mailpit API。浏览器与 HTTP 验收验证首页/导航、文章详情、搜索命中与空结果、无效/有效登录、后台内容列表、编辑、创建文章、登出、密码重置邮件与重启后文章持久化。
+- Challenge：综合题 + Web/User/Root 三份独立题均为 Easy；仅 Web 题提供 IP:80，User/Root 从目标侦察开始，不披露 HTTP URL；Root 题不要求预先完成其他 Challenge。Flag 累计为 Web-only 单枚、User Web+User、Root Web+User+Root，综合题三枚。复核发现 User Challenge 漏掉了累计 Web 阶段的 File Upload Tag，已补齐并同步静态合同。
+- 验收：静态内容合同 #50265013447 全绿，确认四份 Challenge 的 category/tags/difficulty/Hint/入口、0.1.0 Manifest、镜像 seeds 与累计答案一致。独立玩家 E2E #50241715680 全绿：三个全新目标分别验证 Web-only（不建立 SSH）、Web+User（确认 Root Flag 不可读）、Web+User+Root；正常业务/桌面 Chromium #50241715611 全绿，20 项浏览器检查通过，原生 CMS HTTP 业务、密码重置邮件、文章创建/编辑与重启持久性通过。镜像 174,933,682 bytes，阶段运行约 185–186 MiB、35–38 PIDs；业务运行约 131 MiB、35 PIDs。
+- 判定：Dog Lab 与四份 Challenge 全部 PASS。纯 Tag 修订未改变运行时、Flag 或利用链，复用 #50241715680/#50241715611，不重跑 Docker E2E。
 
 
 ## Horizontall 审查记录（2026-12-14）
