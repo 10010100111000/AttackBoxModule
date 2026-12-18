@@ -63,23 +63,23 @@ def validate_challenge(slug, relative, names, flags):
     if not challenge.is_file():
         fail("missing Challenge " + slug)
     content = challenge.read_text(encoding="utf-8")
-    front = re.match(r"(?s)^---\\s*\\n(.*?)\\n---\\s*\\n(.*)$", content)
+    front = re.match(r"(?s)^---\s*\n(.*?)\n---\s*\n(.*)$", content)
     if not front:
         fail(slug + " front matter is missing or malformed")
     metadata, body = front.groups()
     if not re.search(r"(?m)^lab: titanic$", metadata):
         fail(slug + " is not bound to Titanic")
     expected_category, expected_level, expected_tags, web_entry = FRONTMATTER[slug]
-    category = re.search(r"(?m)^category:\\s*(.+)$", metadata)
-    level = re.search(r"(?m)^level:\\s*(.+)$", metadata)
-    tags_block = re.search(r"(?ms)^tags:\\s*\\n((?:[ \\t]+-\\s+.+\\n?)+)", metadata)
+    category = re.search(r"(?m)^category:\s*(.+)$", metadata)
+    level = re.search(r"(?m)^level:\s*(.+)$", metadata)
+    tags_block = re.search(r"(?ms)^tags:\s*\n((?:[ \t]+-\s+.+\n?)+)", metadata)
     if not category or category.group(1).strip() != expected_category:
         fail(slug + " category differs from the reviewed learning objective")
     if not level or level.group(1).strip() != expected_level:
         fail(slug + " difficulty differs from the reviewed level")
     if not tags_block:
         fail(slug + " tags are missing")
-    tags = re.findall(r"(?m)^[ \\t]+-\\s+(.+)$", tags_block.group(1))
+    tags = re.findall(r"(?m)^[ \t]+-\s+(.+)$", tags_block.group(1))
     if tags != expected_tags:
         fail(slug + " tags differ from the reviewed taxonomy")
     player_body = body.split("~~~quiz", 1)[0]
