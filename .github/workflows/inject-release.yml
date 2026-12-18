@@ -71,7 +71,7 @@ jobs:
           assert questions == ["img", "3.2.2", "spring.cloud.function.routing-expression"]
           assert flags == [flag]
           assert re.search(r"(?m)^category: Web Security$", challenge)
-          assert re.search(r"(?m)^level: medium$", challenge)
+          assert re.search(r"(?m)^level: easy$", challenge)
           assert re.search(r"(?m)^lab: inject$", challenge)
           assert re.search(r"(?m)^  - Path Traversal$", challenge)
           assert re.search(r"(?m)^  - Expression Language Injection$", challenge)
