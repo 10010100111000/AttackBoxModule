@@ -8,7 +8,7 @@ printf '%s\n' "$FLAG" > /home/analyst/user.txt
 chown root:root /home/analyst/user.txt
 chmod 0644 /home/analyst/user.txt
 unset FLAG INTENSE_WEB_FLAG
-export INTENSE_LWT_SECRET_HEX="$(python -c 'import secrets; print(secrets.token_hex(secrets.randbelow(8) + 8))')"
+export INTENSE_LWT_SECRET_HEX="$(python -c 'import secrets; print(secrets.token_hex(secrets.randbelow(7) + 8))')"
 python /app/init_db.py
 chown -R web:web /var/lib/intense /app/logs
 chmod 0750 /var/lib/intense /app/logs
