@@ -7,21 +7,10 @@ on:
       - "labs/**"
       - ".github/workflows/lab-images.yml"
   push:
-    branches: [main, audit/main-labs-challenge-quality-20261214]
+    branches: [main]
     paths:
       - "labs/**"
       - ".github/workflows/lab-images.yml"
-  workflow_dispatch:
-    inputs:
-      directory:
-        description: "发布的靶机目录，例如 labs/bike"
-        required: true
-        type: string
-      version:
-        description: "版本号，例如 1.0.0；已发布的版本不能重复使用"
-        required: true
-        type: string
-
 permissions:
   contents: read
 
@@ -41,8 +30,6 @@ jobs:
           fetch-depth: 0
       - id: plan
         env:
-          SELECTED_DIRECTORY: ${{ inputs.directory }}
-          RELEASE_VERSION: ${{ inputs.version }}
           EVENT_NAME: ${{ github.event_name }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PUSH_BEFORE_SHA: ${{ github.event.before }}
@@ -59,62 +46,45 @@ jobs:
               raise SystemExit('IMAGE_ROOT 目录不存在，请修改工作流中的 IMAGE_ROOT')
 
           event = os.environ['EVENT_NAME']
-          selected = os.environ.get('SELECTED_DIRECTORY', '').strip()
-          selected_path = (repo / selected).resolve() if selected else None
-          if selected_path:
-              selected_path.relative_to(root)
-
           owner = os.environ['GITHUB_REPOSITORY_OWNER'].lower()
-          publishing = event == 'workflow_dispatch'
-          automatic_publish = event == 'push'
-          version = os.environ.get('RELEASE_VERSION', '').strip()
-
-          if publishing:
-              if os.environ.get('GITHUB_REF') != 'refs/heads/main':
-                  raise SystemExit('手动镜像发布必须从 main 分支触发；Flag 与 Challenge 应先通过 PR 验收并合入 main')
-              if not selected_path or selected_path.parent != root or not (selected_path / 'Dockerfile').is_file():
-                  raise SystemExit('发布时必须指定包含 Dockerfile 的靶机目录')
-              if len(version) > 32 or not re.fullmatch(r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)', version):
-                  raise SystemExit('版本号使用三段数字，例如 1.0.0，不含 v 前缀')
-              selected_dirs = {selected_path}
+          if event == 'pull_request':
+              base = os.environ.get('PR_BASE_SHA', '')
+              head = os.environ['HEAD_SHA']
+          elif event == 'push' and os.environ.get('GITHUB_REF') == 'refs/heads/main':
+              base = os.environ.get('PUSH_BEFORE_SHA', '')
+              head = os.environ['HEAD_SHA']
+              if not base or set(base) == {'0'}:
+                  base = subprocess.check_output(['git', 'rev-parse', f'{head}^'], text=True).strip()
           else:
-              if event == 'pull_request':
-                  base = os.environ.get('PR_BASE_SHA', '')
-                  head = os.environ['HEAD_SHA']
-              elif event == 'push':
-                  base = os.environ.get('PUSH_BEFORE_SHA', '')
-                  head = os.environ['HEAD_SHA']
-                  if not base or set(base) == {'0'}:
-                      base = subprocess.check_output(['git', 'rev-parse', f'{head}^'], text=True).strip()
-              else:
-                  raise SystemExit(f'不支持的事件类型: {event}')
+              raise SystemExit(f'Unsupported event: {event}')
 
-              changed = subprocess.check_output(
-                  ['git', 'diff', '--name-only', '--diff-filter=ACMRT', f'{base}...{head}'],
-                  text=True
-              ).splitlines()
-              selected_dirs = set()
-              root_rel = root.relative_to(repo)
-              for name in changed:
-                  path = Path(name)
-                  try:
-                      rel = path.relative_to(root_rel)
-                  except ValueError:
-                      continue
-                  # Docs, test harnesses and release generators do not change the published image.
-                  if 'tests' in rel.parts or rel.name in {'README.md', 'generate_release.py', 'generate_caption_release.py'}:
-                      continue
-                  candidate = root / rel
-                  if candidate.is_file():
-                      candidate = candidate.parent
-                  while candidate != root and root in candidate.parents:
-                      if candidate.parent == root and (candidate / 'Dockerfile').is_file():
-                          selected_dirs.add(candidate.resolve())
-                          break
-                      candidate = candidate.parent
-                  if candidate == root and (root / 'Dockerfile').is_file():
-                      selected_dirs.add(root)
+          changed = subprocess.check_output(
+              ['git', 'diff', '--name-only', '--diff-filter=ACMRT', f'{base}...{head}'],
+              text=True
+          ).splitlines()
+          selected_dirs = set()
+          root_rel = root.relative_to(repo)
+          for name in changed:
+              path = Path(name)
+              try:
+                  rel = path.relative_to(root_rel)
+              except ValueError:
+                  continue
+              # Test harnesses and docs do not change the runtime image.
+              if 'tests' in rel.parts or rel.name in {'README.md', 'generate_release.py', 'generate_caption_release.py'}:
+                  continue
+              candidate = root / rel
+              if candidate.is_file():
+                  candidate = candidate.parent
+              while candidate != root and root in candidate.parents:
+                  if candidate.parent == root and (candidate / 'Dockerfile').is_file():
+                      selected_dirs.add(candidate.resolve())
+                      break
+                  candidate = candidate.parent
+              if candidate == root and (root / 'Dockerfile').is_file():
+                  selected_dirs.add(root)
 
+          automatic_publish = event == 'push' and os.environ.get('GITHUB_REF') == 'refs/heads/main'
           items, slugs = [], set()
           for directory in sorted(selected_dirs):
               directory = directory.resolve()
@@ -125,23 +95,15 @@ jobs:
               relative = directory.relative_to(root).as_posix()
               slug = relative.replace('/', '-') if relative != '.' else root.name
               if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', slug) or len(slug) > 64:
-                  raise SystemExit(f'{directory}: 靶机目录使用小写英文、数字和连字符，最多 64 字符')
+                  raise SystemExit(f'{directory}: invalid Lab slug')
               if slug in slugs:
-                  raise SystemExit(f'靶机标识重复: {slug}')
+                  raise SystemExit(f'duplicate Lab slug: {slug}')
               slugs.add(slug)
-              if publishing:
-                  image = f'ghcr.io/{owner}/attackbox-labs:{slug}-v{version}'
-              elif automatic_publish:
-                  image = f'ghcr.io/{owner}/attackbox-labs:{slug}-latest'
-              else:
-                  image = f'attackbox-lab-check:{slug}'
-              sha_image = f'ghcr.io/{owner}/attackbox-labs:{slug}-sha-{os.environ["HEAD_SHA"][:12]}' if automatic_publish else ''
-              items.append({'context': directory.relative_to(repo).as_posix(), 'slug': slug,
-                  'image': image, 'sha_image': sha_image,
-                  'version': version if publishing else ''})
+              image = f'attackbox-lab-check:{slug}'
+              items.append({'context': directory.relative_to(repo).as_posix(), 'slug': slug, 'image': image})
 
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
-              matrix_items = items or [{'context': '', 'slug': 'none', 'image': 'none', 'version': ''}]
+              matrix_items = items or [{'context': '', 'slug': 'none', 'image': 'none'}]
               output.write('matrix=' + json.dumps({'include': matrix_items}) + '\n')
               output.write('has_labs=' + ('true' if items else 'false') + '\n')
           print('Selected lab builds:', ', '.join(item['context'] for item in items) or '(none)')
@@ -160,54 +122,57 @@ jobs:
       max-parallel: 2
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     concurrency:
-      group: lab-image-${{ matrix.slug }}-${{ matrix.version || github.ref }}
+      group: lab-image-${{ matrix.slug }}-${{ github.ref }}
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
-        if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Check release version
-        if: github.event_name == 'workflow_dispatch'
+      - name: Allocate next immutable image version
+        id: release-version
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
-          IMAGE: ${{ matrix.image }}
+          SLUG: ${{ matrix.slug }}
           REGISTRY_USER: ${{ github.actor }}
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
         run: |
+          set -euo pipefail
           python3 <<'PY'
-          import base64, json, os
-          from urllib.error import HTTPError
+          import base64, json, os, re
           from urllib.parse import urlencode
           from urllib.request import Request, urlopen
-          repository, tag = os.environ['IMAGE'].removeprefix('ghcr.io/').rsplit(':', 1)
+          repository = f'{os.environ["OWNER"].lower()}/attackbox-labs'
+          slug = os.environ['SLUG']
           credentials = base64.b64encode((os.environ['REGISTRY_USER'] + ':' + os.environ['REGISTRY_TOKEN']).encode()).decode()
-          query = urlencode({'service': 'ghcr.io', 'scope': f'repository:{repository}:pull,push'})
+          query = urlencode({'service': 'ghcr.io', 'scope': f'repository:{repository}:pull'})
           request = Request('https://ghcr.io/token?' + query, headers={'Authorization': 'Basic ' + credentials})
-          try:
-              with urlopen(request, timeout=30) as response:
-                  result = json.load(response)
-              token = result.get('token') or result.get('access_token')
-              if not isinstance(token, str) or not token:
-                  raise SystemExit('GHCR 未返回有效凭据，停止发布')
-              request = Request(f'https://ghcr.io/v2/{repository}/manifests/{tag}', method='HEAD', headers={
-                  'Authorization': 'Bearer ' + token,
-                  'Accept': 'application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json'})
-              try:
-                  with urlopen(request, timeout=30):
-                      pass
-              except HTTPError as error:
-                  if error.code == 404:
-                      raise SystemExit(0)
-                  raise
-              raise SystemExit(f'版本 {tag} 已发布，请使用新版本号')
-          except HTTPError as error:
-              raise SystemExit(f'GHCR 版本检查失败（HTTP {error.code}），停止发布')
-          except (OSError, ValueError):
-              raise SystemExit('GHCR 版本检查失败，请检查网络或凭据，停止发布')
+          with urlopen(request, timeout=30) as response:
+              auth = json.load(response)
+          token = auth.get('token') or auth.get('access_token')
+          if not token:
+              raise SystemExit('GHCR did not provide a read token; refusing to allocate a version')
+          request = Request(f'https://ghcr.io/v2/{repository}/tags/list?n=10000',
+                            headers={'Authorization': 'Bearer ' + token})
+          with urlopen(request, timeout=30) as response:
+              tags = json.load(response).get('tags') or []
+          pattern = re.compile(rf'^{re.escape(slug)}-v(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$')
+          versions = [tuple(map(int, match.groups())) for tag in tags if (match := pattern.fullmatch(tag))]
+          if versions:
+              major, minor, patch = max(versions)
+              version = f'{major}.{minor}.{patch + 1}'
+          else:
+              version = '1.0.0'
+          image = f'ghcr.io/{repository}:{slug}-v{version}'
+          sha_image = f'ghcr.io/{repository}:{slug}-sha-{os.environ["GITHUB_SHA"][:12]}'
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write(f'version={version}\\nimage={image}\\nsha_image={sha_image}\\n')
+          print(f'Allocated {slug} v{version}')
           PY
       - name: Prepare pinned CrushFTP 10.8.0 build 4 BuildKit context
         if: matrix.slug == 'soulmate'
@@ -272,19 +237,19 @@ jobs:
           load: true
           push: false
           platforms: linux/amd64
-          tags: ${{ matrix.image }}
+          tags: ${{ steps.release-version.outputs.image || matrix.image }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
-            org.opencontainers.image.version=${{ matrix.version }}
+            org.opencontainers.image.version=${{ steps.release-version.outputs.version || 'pr-validation' }}
           cache-from: type=gha,scope=lab-${{ matrix.slug }}
           # PR tokens can read the shared GHA cache but may not write it.
           # Only main/explicit releases export cache layers.
-          cache-to: ${{ github.event_name != 'pull_request' && format('type=gha,mode=max,scope=lab-{0}', matrix.slug) || '' }}
+          cache-to: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') && format('type=gha,mode=max,scope=lab-{0}', matrix.slug) || '' }}
       - name: Check startup and health
-        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/audit/main-labs-challenge-quality-20261214')
+        if: success()
         env:
-          IMAGE: ${{ matrix.image }}
+          IMAGE: ${{ steps.release-version.outputs.image || matrix.image }}
           LAB_SLUG: ${{ matrix.slug }}
         run: |
           set -euo pipefail
@@ -548,19 +513,16 @@ jobs:
             docker stats --no-stream --format="Environment runtime memory: {{.MemUsage}}" "$test_container"
           fi
       - name: Publish built image
-        if: (github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.slug != 'race' && matrix.slug != 'previse' && matrix.slug != 'horizontall') || github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
-          IMAGE: ${{ matrix.image }}
-          SHA_IMAGE: ${{ matrix.sha_image }}
+          IMAGE: ${{ steps.release-version.outputs.image }}
+          SHA_IMAGE: ${{ steps.release-version.outputs.sha_image }}
+          VERSION: ${{ steps.release-version.outputs.version }}
         run: |
           set -euo pipefail
           docker push "$IMAGE"
-          if [ -n "$SHA_IMAGE" ]; then
-            docker tag "$IMAGE" "$SHA_IMAGE"
-            docker push "$SHA_IMAGE"
-          fi
-          printf '%s\n\n' '### 镜像已发布' "$IMAGE" >> "$GITHUB_STEP_SUMMARY"
-          if [ -n "$SHA_IMAGE" ]; then
-            printf '%s\n' "不可变提交标签：$SHA_IMAGE" >> "$GITHUB_STEP_SUMMARY"
-          fi
-          printf '%s\n' '复制镜像地址到 AttackBox 后台登记。' >> "$GITHUB_STEP_SUMMARY"
+          docker tag "$IMAGE" "$SHA_IMAGE"
+          docker push "$SHA_IMAGE"
+          digest="$(docker buildx imagetools inspect "$IMAGE" --format '{{json .Manifest}}' | sha256sum | awk '{print $1}')"
+          printf '%s\\n\\n' '### 镜像已发布' "$IMAGE" "版本：v$VERSION" "Git SHA：$GITHUB_SHA" "提交标签：$SHA_IMAGE" "Manifest 摘要：$digest" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\\n' '部署请使用不可变版本标签，不要使用 latest。' >> "$GITHUB_STEP_SUMMARY"
