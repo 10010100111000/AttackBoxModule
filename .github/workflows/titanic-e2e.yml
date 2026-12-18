@@ -171,6 +171,8 @@ jobs:
               sleep 2
             done
             test "$ready" = 1
+            target_ip="$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' titanic-target)"
+            test -n "$target_ip"
 
             docker run --rm --name "titanic-attacker-$stage" --network titanic-acceptance \
               --memory 384m --cpus 1 --pids-limit 128 --user 65534:65534 --cap-drop ALL \
@@ -206,6 +208,8 @@ jobs:
             sleep 2
           done
           test "$ready" = 1
+          target_ip="$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' titanic-target)"
+          test -n "$target_ip"
           archive="$(python3 -c 'import json; print(json.load(open("labs/titanic/flags/releases/0.2.0.json"))["flags"]["archive"])')"
           gitea="$(python3 -c 'import json; print(json.load(open("labs/titanic/flags/releases/0.2.0.json"))["flags"]["gitea"])')"
           user="$(python3 -c 'import json; print(json.load(open("labs/titanic/flags/releases/0.2.0.json"))["flags"]["user"])')"
