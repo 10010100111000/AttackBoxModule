@@ -123,13 +123,13 @@ def logout():
 
 @app.get("/submit")
 def submit():
-    user = login_required()
-    return render_template("submit.html", user=user)
+    # Match the original public submission route; authentication is not
+    # required to view the form or submit a community message.
+    return render_template("submit.html", user=current_user())
 
 
 @app.post("/submitmessage")
 def submit_message():
-    login_required()
     message = request.form.get("message", "")
     if len(message) > 140:
         return "message too long", 400, {"Content-Type": "text/plain; charset=utf-8"}
