@@ -1481,3 +1481,18 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - 入口规则：只有 Web Challenge 在正文给出 Web URL/HTTP 端口/必要初始 Host 映射。非 Web Challenge 不给 HTTP 入口，目标服务和主机名由学员自行侦察。后续枚举发现的子域名不得提前披露。
 - 正文规则：不写“从全新实例开始”“不依赖上一题会话/Flag”等开发验收说明；也不在正文列出 Flag 数量或 Web→User→Root 步骤。通过自然背景和总体目标呈现题目，具体考核由 Quiz 承担。
 - 变更后静态检查：逐份核对 Quiz Flag 顺序/数量/答案与 Manifest 和 release generator 的映射一致。纯 Challenge/Quiz/Flag 映射修改不运行 Docker E2E；只有 Docker/容器实现发生变化或用户明确要求时才运行完整 E2E。
+
+
+## Previous 二次复核补充（2026-12-18）
+
+- 审查 HEAD 基线：`6b121869b5be567ad3f2140bba6fe4c079942d14`。仅审查 `challenges/previous-*/`、`labs/previous/` 的运行代码/测试及相关 workflow；未读取任何 Lab README，也未编写 Writeup。
+- 原始依据：HTB 官方 Previous（Medium，Linux，2025-08-23，作者 brun0ne）：https://www.hackthebox.com/machines/previous；IppSec 视频（2026-01-10）：https://www.youtube.com/watch?v=WPUTGuitC_8；ryuki（2026-01-10）：https://blog.ryuki.dev/ctf/htb/machines/previous；Iven：https://iven.in/posts/Previous/。原题核心链为 Next.js 15.2.2 的 CVE-2025-29927 Middleware 绕过 → 示例下载路径穿越/LFI → 读取编译后的 NextAuth handler 恢复 jeremy 凭据 → SSH → sudo Terraform Provider development override 获得 root 执行能力。
+- 本地实现映射：`labs/previous/package.json` 固定 Next.js 15.2.2 / NextAuth 4.24.11；`middleware.js` 使用 NextAuth `withAuth` 保护 `/docs/:path*` 和 `/api/download`；`pages/api/download.js` 使用未做 canonical containment 校验的 `path.join(process.cwd(), "public/examples", requested)` + `fs.readFile`；`pages/api/auth/[...nextauth].js` 将 Credentials 登录凭据写入编译 handler；Dockerfile 将同一凭据配置给 jeremy SSH；Nginx 监听 80 并反代本地 Next.js 3000，SSH 监听 22。
+- 利用路径差异：Web 阶段真实使用 `x-middleware-subrequest` 绕过 Middleware，进入 Docs 并取得 Web Flag；File 阶段通过下载 API 路径穿越读取 `/etc/passwd`、Flag 2 和编译后的 NextAuth handler；User 阶段使用恢复凭据 SSH 登录 jeremy。Root 阶段**不是原题的恶意 Provider binary / .terraformrc dev_overrides RCE 原样复刻**：本地使用自定义、固定且 root-owned 的 Terraform Provider；sudo 运行 Terraform 时，攻击者控制的 `TF_VAR_source_path` 通过字符串校验后指向一个由 jeremy 创建的符号链接，Provider 以 root 身份读取目标文件并将内容写入公开 examples 路径。此为明确的**改编路径**，可证明 root 权限文件读取，但不提供交互式 root shell；Root Challenge 与综合题正文已改为准确描述 Provider 的 root 文件读取行为，不再声称获得 root shell。
+- 入口：Nginx 的 `listen 80 default_server`，`server_name previous.test _;`；对任意 Host（包括目标 IP）走默认站点并反代 `127.0.0.1:3000`。Web Docs / Download 题改为 `http://<靶机 IP>:80/`；SSH / Root / Integrated 不披露 HTTP URL 或 hosts 要求。E2E runner 获取新目标容器 IP，HTTP 与 SSH 均使用同一 IP，测试不再依赖 `previous.test`。
+- Flag：正式 `0.1.0` Manifest 有四枚不同 Flag（Web、File、User、Root）；四个镜像 seed 分别为 `web.txt`、`flag2.txt`、`user.txt`、`root.txt`。五份 Challenge 的累计答案分别为 Web；Web+File；Web+File+User；Web+File+User+Root；综合题 Web+File+User+Root。生成器、Manifest、seed 和 Quiz 答案静态合同已通过。
+- E2E：`labs/previous/tests/e2e.py` 以独立非特权攻击端发起 HTTP 请求，验证首页/Docs/下载正常行为、匿名访问限制、真实 NextAuth 登录、CVE Middleware 绕过、下载路径穿越、读取编译 handler、SSH 登录、普通用户不能直接读 Root Flag、Terraform Provider 经 symlink 读取 Root Flag 并通过 HTTP 取回。工作流按 `web/file/user/root/integrated` 五种模式启动五个全新目标，按各阶段停止并断言精确 Flag；测试未通过 docker exec 读取 Flag 代替玩家路径。IP-first E2E Run #50298643449 全绿（内容静态合同及镜像构建、五阶段独立玩家路径均通过）；其后纯题面措辞变更另由静态合同 Run #50298946035 全绿。其他因题面/测试文件变化触发的重复运行不作为额外独立证据。
+- CI 优化：新增 `labs/previous/tests/content_contract.py` 与 `.github/workflows/previous-content.yml`，Challenge 文案/Tag/Hint/Flag 累计/入口变更只跑静态合同；`previous-e2e.yml` 的路径范围改为 Docker/应用/Flag/玩家 E2E 输入，避免纯 Challenge 文案修改触发完整 Docker E2E。镜像构建工作流在本轮仅执行 plan，build job skipped；未发布或推送 GHCR 镜像。
+- 前端：源码盘点确认首页、Sign in、Docs Overview、Getting Started、Examples、Layout、Sidebar 页面与内部链接均有对应路由；Sign in 有正常/错误状态；Examples 下载链接对应真实 API。当前玩家 E2E 通过 HTTP 验证部分页面和路由，但**尚无桌面浏览器对导航点击、表单交互、CSS/静态资源和错误反馈的完整验收**，因此前端完整性仍待浏览器验收，不能将 Lab / 五份 Challenge 全部标记为最终 PASS。
+- 当前判定：Flag / Manifest / Challenge 累计映射与 IP-first 玩家 E2E 已通过；Terraform 为改编路径且已准确披露；桌面浏览器交互验收待补。Previous Lab 与相关 Challenge 暂保留部分完成，不提前关闭。后续先补浏览器普通用户路径验收，再按主清单顺序继续。
+
