@@ -10,6 +10,7 @@ import urllib.parse
 import urllib.request
 
 BASE = "http://usage.trytopwn.test"
+TARGET_IP = socket.gethostbyname(urllib.parse.urlsplit(BASE).hostname)
 
 
 def client():
@@ -39,14 +40,14 @@ def csrf(html):
 def main():
     # Requests made by IP/unconfigured Host must return to the project's lab
     # hostname while preserving the request path and query string.
-    connection = http.client.HTTPConnection(urllib.parse.urlsplit(BASE).hostname, timeout=20)
-    connection.request("GET", "/?q=backups", headers={"Host": "unconfigured.example.test"})
+    connection = http.client.HTTPConnection(TARGET_IP, timeout=20)
+    connection.request("GET", "/?q=backups")
     response = connection.getresponse()
     assert response.status == 301
     assert response.getheader("Location") == BASE + "/?q=backups"
     response.read()
     connection.close()
-    print("PASS: default-vhost redirect preserves the request on the configured lab domain", flush=True)
+    print("PASS: literal target IP:80 redirects to the mapped public vhost and preserves the request path", flush=True)
 
     guest = client()
     status, home, _ = request(guest, "/")
