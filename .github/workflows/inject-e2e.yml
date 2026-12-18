@@ -4,19 +4,12 @@ on:
   pull_request:
     paths:
       - "labs/inject/**"
-      - "challenges/inject-spring-function/**"
       - "scripts/generate_inject_release.py"
-      - ".github/workflows/inject-e2e.yml"
-      - ".github/workflows/inject-release.yml"
   push:
     branches: [main, lab/htb-inject-single-machine, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/inject/**"
-      - "challenges/inject-spring-function/**"
       - "scripts/generate_inject_release.py"
-      - ".github/workflows/inject-e2e.yml"
-      - ".github/workflows/inject-release.yml"
-
 permissions:
   contents: read
 
