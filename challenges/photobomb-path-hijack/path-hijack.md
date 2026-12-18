@@ -1,6 +1,7 @@
 ---
 category: Linux Privilege Escalation
 tags:
+  - Command Injection
   - Sudo
   - PATH Hijacking
 summary: 照片服务账户拥有一项免密维护操作。检查脚本调用外部程序时是否信任了可被低权限用户影响的环境。
