@@ -43,12 +43,12 @@ fi
 runuser -u mailpit -- env \
     MP_DATABASE=/var/lib/mailpit/mailpit.db \
     MP_SMTP_BIND_ADDR=127.0.0.1:1025 \
-    MP_UI_BIND_ADDR=127.0.0.1:8025 \
-    MP_WEBROOT=/mail/ \
+    MP_UI_BIND_ADDR="${DOG_MAIL_UI_BIND_ADDR:-127.0.0.1:8025}" \
+    MP_WEBROOT=/ \
     /usr/local/bin/mailpit &
 mailpit_pid=$!
 for i in $(seq 1 30); do
-    if curl -fsS http://127.0.0.1:8025/mail/ >/dev/null 2>&1; then break; fi
+    if curl -fsS http://127.0.0.1:8025/ >/dev/null 2>&1; then break; fi
     kill -0 "$mailpit_pid" || exit 1
     sleep 1
 done
