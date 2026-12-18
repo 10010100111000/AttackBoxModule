@@ -294,18 +294,22 @@ jobs:
           python3 - <<'PY'
           import json, pathlib
           manifest = json.loads(pathlib.Path("labs/base/flags/releases/0.0.0-ci.json").read_text())
+          web = manifest["web_flag"]
           user = manifest["user_flag"]
           root = manifest["root_flag"]
-          assert user.startswith("TTP{") and user.endswith("}") and len(user) == 21
-          assert root.startswith("TTP{") and root.endswith("}") and len(root) == 21
-          assert user != root
-          assert pathlib.Path("labs/base/user_flag.txt").read_text().strip() == user
-          assert pathlib.Path("labs/base/root_flag.txt").read_text().strip() == root
+          for value in (web, user, root):
+              assert value.startswith("TTP{") and value.endswith("}") and len(value) == 21
+          assert len({web, user, root}) == 3
+          for name, value in (("web", web), ("user", user), ("root", root)):
+              assert pathlib.Path(f"labs/base/{name}_flag.txt").read_text().strip() == value
           challenge = pathlib.Path("challenges/base/Base.md").read_text()
-          assert challenge.count(f'answer: "{user}"') == 1
-          assert challenge.count(f'answer: "{root}"') == 1
-          assert challenge.count("kind: flag") == 2 and "lab: base" in challenge
-          print("Base User/Root Flag pair, stable manifest and Challenge answers: PASS")
+          for value in (web, user, root):
+              assert challenge.count(f'answer: "{value}"') == 1
+          assert challenge.count("kind: flag") == 3 and "lab: base" in challenge
+          web_challenge = pathlib.Path("challenges/base-web/Base Web.md").read_text()
+          assert web_challenge.count(f'answer: "{web}"') == 1
+          assert web_challenge.count("kind: flag") == 1 and "lab: base" in web_challenge
+          print("Base Web/User/Root Flag trio, stable manifest, target seeds and Challenge answers: PASS")
           PY
 
       - name: Check Intense versioned Flag generator and Challenge answer consistency
