@@ -13,7 +13,7 @@ from urllib.parse import parse_qs, urlparse
 import requests
 
 TARGET = os.environ.get("TARGET_URL", "http://titanic-target")
-SSH_HOST = os.environ.get("TARGET_HOST", "titanic-target")
+SSH_HOST = os.environ.get("TARGET_HOST", urlparse(TARGET).hostname or "titanic-target")
 EXPECTED_ARCHIVE = os.environ["EXPECTED_ARCHIVE_FLAG"]
 EXPECTED_GITEA = os.environ["EXPECTED_GITEA_FLAG"]
 EXPECTED_USER = os.environ["EXPECTED_USER_FLAG"]
@@ -52,7 +52,7 @@ def read_gitea_content(http, dev_headers, path, auth=None):
 
 def main():
     http = requests.Session()
-    public = {"Host": "titanic-target"}
+    public = {"Host": urlparse(TARGET).netloc}
     dev = {"Host": "dev.titanic.trytopwn.test"}
 
     home = http.get(TARGET + "/", headers=public, timeout=10)
