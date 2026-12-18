@@ -3,6 +3,7 @@ category: Web Security
 tags:
   - Authentication Bypass
   - Command Injection
+  - SSH
 summary: 一次面向 Horizontall 对外服务的黑盒评估，重点确认管理功能是否正确隔离。
 level: easy
 lab: horizontall
@@ -21,6 +22,8 @@ prompt: |
   提交首页加载评价数据时使用的主机名。
 answer: "api-prod.horizontall.test"
 match: trim
+hint: |
+  检查首页加载的 JavaScript 文件，留意其中请求评价数据所使用的主机名。
 ~~~
 
 ~~~quiz
@@ -30,6 +33,8 @@ prompt: |
   提交管理初始化信息报告的版本号。
 answer: "3.0.0-beta.17.4"
 match: trim
+hint: |
+  查看管理端公开的初始化信息，留意返回数据中的版本字段。
 ~~~
 
 完成本阶段评估后，提交取得的用户级 Flag。
@@ -42,5 +47,5 @@ prompt: |
 answer: "TTP{o7hj2vairvcsl52q}"
 match: trim
 hint: |
-  核对公开管理功能暴露的应用配置信息与主机账户之间的关系。
+  检查管理账户恢复流程的身份校验，再观察已认证管理操作如何处理用户提交的参数。
 ~~~
