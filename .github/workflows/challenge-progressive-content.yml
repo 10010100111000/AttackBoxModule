@@ -97,8 +97,13 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
 
-          user_flag = Path("labs/base/user_flag.txt").read_text().strip()
-          root_flag = Path("labs/base/root_flag.txt").read_text().strip()
+          import json
+
+          manifest = json.loads(Path("labs/base/flags/releases/0.2.0.json").read_text())
+          web_flag = manifest["web_flag"]
+          user_flag = manifest["user_flag"]
+          root_flag = manifest["root_flag"]
+          assert len({web_flag, user_flag, root_flag}) == 3
 
           def flag_answers(path):
               content = Path(path).read_text()
@@ -113,10 +118,11 @@ jobs:
 
           integrated = flag_answers("challenges/base/Base.md")
           web = flag_answers("challenges/base-web/Base Web.md")
+          assert integrated.get("获取 Web Flag") == web_flag
           assert integrated.get("获取 User Flag") == user_flag
           assert integrated.get("获取 Root Flag") == root_flag
-          assert web.get("Web 服务账户 Flag") == user_flag
-          print("PASS: Base Web and User reuse one baked User Flag; Root uses the distinct Root Flag")
+          assert web.get("Web 服务账户 Flag") == web_flag
+          print("PASS: Base Web-only uses Web Flag; integrated Challenge accumulates distinct Web, User and Root Flags")
           PY
 
       - name: Verify versioned Challenge Flag mappings
