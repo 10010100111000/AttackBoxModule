@@ -26,6 +26,12 @@ SEEDS = {
     "user": LAB / "flags/user.txt",
     "root": LAB / "flags/root.txt",
 }
+CUMULATIVE_FLAGS = {
+    "web_idor": ("web_idor",),
+    "web_rce": ("web_idor", "web_rce"),
+    "user": ("web_idor", "web_rce", "user"),
+    "root": ("web_idor", "web_rce", "user", "root"),
+}
 
 def new_flag() -> str:
     token = base64.b32encode(secrets.token_bytes(10)).decode("ascii").rstrip("=").lower()
@@ -68,17 +74,33 @@ def main() -> None:
 
     for name, path in CHALLENGES.items():
         challenge = path.read_text(encoding="utf-8")
-        answers = re.findall(r'(?m)^answer: "([^"]+)"$', challenge)
-        if len(answers) != 1 or "lab: nocturnal" not in challenge:
-            raise SystemExit(f"{name} Challenge must map to Lab nocturnal and contain exactly one Flag answer")
+        expected = [flags[item] for item in CUMULATIVE_FLAGS[name]]
+        answers = re.findall(r'(?m)^answer: "([^"]+)"
+
+    print(f"Nocturnal release {version}: {action}; four distinct Flag seeds and Challenge answers synchronized")
+
+if __name__ == "__main__":
+    main()
+, challenge)
+        if answers != expected or "lab: nocturnal" not in challenge:
+            raise SystemExit(
+                f"{name} Challenge must map to Lab nocturnal and contain cumulative Flags "
+                f"{CUMULATIVE_FLAGS[name]} in order"
+            )
+        answer_iter = iter(expected)
         updated, count = re.subn(
-            r'(?m)^answer: "[^"]+"$',
-            f'answer: "{flags[name]}"',
+            r'(?m)^answer: "[^"]+"
+
+    print(f"Nocturnal release {version}: {action}; four distinct Flag seeds and Challenge answers synchronized")
+
+if __name__ == "__main__":
+    main()
+,
+            lambda _match: f'answer: "{next(answer_iter)}"',
             challenge,
-            count=1,
         )
-        if count != 1:
-            raise SystemExit(f"could not synchronize {name} Challenge answer")
+        if count != len(expected):
+            raise SystemExit(f"could not synchronize cumulative {name} Challenge answers")
         path.write_text(updated, encoding="utf-8")
 
     print(f"Nocturnal release {version}: {action}; four distinct Flag seeds and Challenge answers synchronized")
