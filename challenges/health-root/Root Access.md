@@ -4,6 +4,7 @@ tags:
   - SSRF
   - SQLi
   - Password Cracking
+  - Credential Reuse
   - SSH
   - Cron
 summary: 一台主机上的 Web 任务会在后台持续运行。检查普通用户与系统维护任务之间的权限边界。
