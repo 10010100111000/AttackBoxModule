@@ -602,5 +602,5 @@ jobs:
           docker push "$SHA_IMAGE"
           digest="$(docker buildx imagetools inspect "$IMAGE" | awk '/^Digest:/ {print $2; exit}')"
           test -n "$digest"
-          printf '%s\\n\\n' '### 镜像已发布' "$IMAGE" "版本：v$VERSION" "Git SHA：$GITHUB_SHA" "提交标签：$SHA_IMAGE" "Manifest 摘要：$digest" >> "$GITHUB_STEP_SUMMARY"
-          printf '%s\\n' '部署请使用不可变版本标签，不要使用 latest。' >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n\n' '### 镜像已发布' "$IMAGE" "版本：v$VERSION" "Git SHA：$GITHUB_SHA" "提交标签：$SHA_IMAGE" "Manifest 摘要：$digest" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' '部署请使用不可变版本标签，不要使用 latest。' >> "$GITHUB_STEP_SUMMARY"
