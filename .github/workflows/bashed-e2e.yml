@@ -99,8 +99,8 @@ jobs:
 
       - name: Verify Web-only and Root paths on separate fresh targets
         env:
-          USER_FLAG: \${{ steps.flags.outputs.user }}
-          ROOT_FLAG: \${{ steps.flags.outputs.root }}
+          USER_FLAG: ${{ steps.flags.outputs.user }}
+          ROOT_FLAG: ${{ steps.flags.outputs.root }}
         shell: bash
         run: |
           set -euo pipefail
