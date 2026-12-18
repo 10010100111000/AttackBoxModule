@@ -1,0 +1,63 @@
+name: Intense Challenge content contract
+
+on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "challenges/09-intense/Intense.md"
+      - "labs/intense/flags/**"
+      - "scripts/generate_intense_release.py"
+      - ".github/workflows/intense-content.yml"
+  pull_request:
+    paths:
+      - "challenges/09-intense/Intense.md"
+      - "labs/intense/flags/**"
+      - "scripts/generate_intense_release.py"
+      - ".github/workflows/intense-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  content-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify versioned Flag, category, canonical Tags, entry and Hint
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_intense_release.py
+          python3 scripts/generate_intense_release.py --version 0.1.0
+          git diff --exit-code -- labs/intense/flags challenges/09-intense/Intense.md
+          python3 - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          manifest = json.loads(Path("labs/intense/flags/releases/0.1.0.json").read_text())
+          flag = manifest["flag"]
+          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
+          assert Path("labs/intense/flags/user.txt").read_text().strip() == flag
+
+          path = Path("challenges/09-intense/Intense.md")
+          challenge = path.read_text()
+          frontmatter = challenge.split("---", 2)[1]
+          assert re.search(r"(?m)^category: Web Security$", frontmatter)
+          assert re.search(r"(?m)^level: hard$", frontmatter)
+          assert re.search(r"(?m)^lab: intense$", frontmatter)
+          tags = re.findall(r"(?m)^  - (.+)$", frontmatter)
+          assert tags == ["SQLi", "Authentication Bypass", "Path Traversal"], tags
+          assert "**访问入口：** " + chr(96) + "http://<靶机 IP>:8080/" + chr(96) in challenge
+          assert "hosts" not in challenge.lower()
+
+          blocks = [part.split("\n" + chr(96) * 3, 1)[0] for part in challenge.split(chr(96) * 3 + "quiz\n")[1:]]
+          assert len(blocks) == 1, len(blocks)
+          block = blocks[0]
+          assert re.search(r"(?m)^kind: flag$", block)
+          assert re.search(r'(?m)^answer: "' + re.escape(flag) + r'"$', block)
+          hint = re.search(r"(?m)^hint:\s*\n((?:[ \t]+.*\n?)+)", block)
+          assert hint and hint.group(1).strip(), "Flag Quiz needs a non-empty Hint"
+          assert "SNMP" not in challenge and "Root" not in challenge
+          print("PASS: Intense Web-only Challenge, hard difficulty, canonical Tags, IP:8080 entry and exact Flag/Hint contract")
+          PY
