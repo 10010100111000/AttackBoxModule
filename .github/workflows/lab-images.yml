@@ -167,7 +167,7 @@ jobs:
                       payload = json.load(response)
                       tags.extend(payload.get('tags') or [])
                       link = response.headers.get('Link', '')
-                  match = re.search(r'<([^>]+)>;\\s*rel="next"', link)
+                  match = re.search(r'<([^>]+)>;\s*rel="next"', link)
                   url = urljoin(url, match.group(1)) if match else None
           except HTTPError as error:
               if error.code == 404 and not tags:
