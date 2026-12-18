@@ -10,7 +10,9 @@ import urllib.parse
 import urllib.request
 
 BASE = "http://usage.trytopwn.test"
-TARGET_IP = socket.gethostbyname(urllib.parse.urlsplit(BASE).hostname)
+TARGET_IP = os.environ.get("TARGET_IP")
+if not TARGET_IP:
+    raise RuntimeError("TARGET_IP must be supplied by the isolated E2E runner")
 
 
 def client():
