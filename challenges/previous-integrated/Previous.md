@@ -56,7 +56,7 @@ hint: |
 title: 获取 root 用户的 Flag
 kind: flag
 prompt: |
-  检查 Terraform 的 sudo 授权和 Provider 文件处理行为，取得 root 权限并提交 Root Flag。
+  利用以 root 身份运行的 Terraform Provider 文件处理流程，读取并提交 Root Flag。
 answer: "TTP{rqrnzllygn5hbnzn}"
 match: trim
 hint: |
