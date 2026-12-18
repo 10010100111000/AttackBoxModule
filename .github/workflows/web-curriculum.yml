@@ -88,6 +88,17 @@ on:
       - "challenges/harbor-registry/**"
       - "labs/nodeblog/**"
       - ".github/workflows/web-curriculum.yml"
+      - ".github/workflows/cat-lab.yml"
+      - ".github/workflows/shared-feasibility.yml"
+      - ".github/workflows/overgraph.yml"
+      - ".github/workflows/principal-e2e.yml"
+      - ".github/workflows/soulmate-core-e2e.yml"
+      - ".github/workflows/titanic-frontend-review.yml"
+      - ".github/workflows/yummy-frontend-review.yml"
+      - ".github/workflows/facts-frontend-review.yml"
+      - ".github/workflows/oouch-frontend-review.yml"
+      - ".github/workflows/principal-frontend-review.yml"
+      - ".github/workflows/shared-frontend-review.yml"
       - "catalog/machine-research.json"
       - "docs/WEB_MACHINE_CANDIDATE_CATALOG.md"
       - "docs/HTB_PG_LINUX_MASTER_INDEX.md"
@@ -128,6 +139,17 @@ on:
       - ".github/workflows/devvortex-release.yml"
   pull_request:
     paths:
+      - ".github/workflows/cat-lab.yml"
+      - ".github/workflows/shared-feasibility.yml"
+      - ".github/workflows/overgraph.yml"
+      - ".github/workflows/principal-e2e.yml"
+      - ".github/workflows/soulmate-core-e2e.yml"
+      - ".github/workflows/titanic-frontend-review.yml"
+      - ".github/workflows/yummy-frontend-review.yml"
+      - ".github/workflows/facts-frontend-review.yml"
+      - ".github/workflows/oouch-frontend-review.yml"
+      - ".github/workflows/principal-frontend-review.yml"
+      - ".github/workflows/shared-frontend-review.yml"
       - "catalog/web-competencies.json"
       - "catalog/web-curriculum.json"
       - "labs/titanic/**"
@@ -180,7 +202,7 @@ jobs:
       - name: Lint the changed Lab publishing workflows
         uses: raven-actions/actionlint@v2
         with:
-          files: .github/workflows/lab-images.yml,.github/workflows/race-release.yml,.github/workflows/environment-release.yml,.github/workflows/environment-e2e.yml,.github/workflows/shared-feasibility.yml,.github/workflows/shared-release.yml
+          files: .github/workflows/lab-images.yml,.github/workflows/race-release.yml,.github/workflows/environment-release.yml,.github/workflows/environment-e2e.yml,.github/workflows/shared-feasibility.yml,.github/workflows/shared-release.yml,.github/workflows/cat-lab.yml,.github/workflows/shared-feasibility.yml,.github/workflows/overgraph.yml,.github/workflows/principal-e2e.yml,.github/workflows/soulmate-core-e2e.yml,.github/workflows/titanic-frontend-review.yml,.github/workflows/yummy-frontend-review.yml,.github/workflows/facts-frontend-review.yml,.github/workflows/oouch-frontend-review.yml,.github/workflows/principal-frontend-review.yml,.github/workflows/shared-frontend-review.yml
       - name: Validate Academy taxonomy, existing labs and planned scenarios
         run: python3 scripts/validate_web_curriculum.py
       - name: Check Bike versioned Flag generator and answer consistency
