@@ -11,7 +11,8 @@ import urllib.parse
 import urllib.request
 
 HOST = os.environ.get("TARGET_HOST", "union-target")
-BASE = f"http://{HOST}"
+TARGET_IP = socket.gethostbyname(HOST)
+BASE = f"http://{TARGET_IP}"
 EXPECTED_QUALIFIER = os.environ["EXPECTED_QUALIFIER"]
 EXPECTED_USER = os.environ["EXPECTED_USER_FLAG"]
 EXPECTED_ROOT = os.environ["EXPECTED_ROOT_FLAG"]
@@ -36,7 +37,7 @@ def request(path: str, fields: dict[str, str] | None = None, headers: dict[str, 
 
 def ssh_open() -> bool:
     try:
-        with socket.create_connection((HOST, 22), timeout=2) as sock:
+        with socket.create_connection((TARGET_IP, 22), timeout=2) as sock:
             sock.settimeout(2)
             return sock.recv(64).startswith(b"SSH-2.0-")
     except OSError:
@@ -92,7 +93,7 @@ def main() -> None:
             "-o", "PreferredAuthentications=password",
             "-o", "PubkeyAuthentication=no",
             "-o", "ConnectTimeout=5",
-            f"uhc@{HOST}", "id -un; cat /home/uhc/user.txt",
+            f"uhc@{TARGET_IP}", "id -un; cat /home/uhc/user.txt",
         ],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
