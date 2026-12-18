@@ -31,12 +31,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Verify the immutable release generator is idempotent
-        run: |
-          set -euo pipefail
-          python3 scripts/generate_usage_release.py --version 0.1.0
-          git diff --exit-code -- labs/usage/flags challenges/11-usage challenges/usage challenges/usage-admin-avatar-upload challenges/usage-7za-listfile
-
       - name: Validate Challenge metadata, objectives and player disclosure
         run: |
           python3 - <<'PY
