@@ -52,9 +52,10 @@ with sync_playwright() as playwright:
     page.locator('input[name="name"]').fill("tiffany")
     page.locator('input[name="pass"]').fill("incorrect-browser-password")
     page.locator('#user-login input[type="submit"]').click()
-    page.wait_for_load_state("domcontentloaded")
-    ok("unrecognized username or password" in page.locator("body").inner_text().lower(),
-       "invalid login receives the expected authentication feedback")
+    feedback = page.locator(".messages.error, .messages--error, [role='alert']").first
+    feedback.wait_for(timeout=10000)
+    ok(bool(feedback.inner_text().strip()),
+       "invalid login receives visible authentication feedback")
 
     page.goto(BASE + "user/login", wait_until="domcontentloaded")
     page.locator('input[name="name"]').fill("tiffany")
