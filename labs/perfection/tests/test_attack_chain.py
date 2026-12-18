@@ -123,8 +123,8 @@ def main() -> None:
     assert match, "SSTI did not disclose Susan's SHA-256 hash"
     target_hash = match.group(0)
 
-    # Real Hashcat SHA-256 mask attack. The deterministic CI hash uses a
-    # short valid integer in the original policy range to keep CPU CI fast.
+    # Real Hashcat SHA-256 mask attack against the original published
+    # Susan hash. Incremental mode covers the full one-to-nine digit policy.
     hash_file = Path("/tmp/perfection-susan.hash")
     output_file = Path("/tmp/perfection-cracked.txt")
     hash_file.write_text(target_hash + "\n", encoding="ascii")
@@ -139,7 +139,7 @@ def main() -> None:
                 "susan_nasus_?d?d?d?d?d?d?d?d?d",
             ],
             check=True,
-            timeout=120,
+            timeout=1200,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
