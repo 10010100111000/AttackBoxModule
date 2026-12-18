@@ -2,7 +2,7 @@
   "name": "trytopwn/health-reconstruction",
   "type": "project",
   "description": "Evidence-based reconstruction of the HTB Health HTTP Monitoring Tool",
-  "license": "UNLICENSED",
+  "license": "proprietary",
   "require": {
     "php": "^8.3",
     "ext-bcmath": "*",
