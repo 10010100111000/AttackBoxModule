@@ -11,7 +11,7 @@ NodeBlog 是一个开放浏览的社区博客。访客可以阅读公开文章�
 
 请从公开首页开始，检查作者访问流程，并取得受限内容中保存的 Flag。
 
-**访问入口：** http://<TARGET_IP>:5000/
+**访问入口：** http://<靶机 IP>:5000/
 
 ```quiz
 title: Flag 01 — Staff Notes
