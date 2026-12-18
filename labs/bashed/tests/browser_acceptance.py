@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import ipaddress
 import os
+from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
-BASE = os.environ.get("TARGET_URL", "http://bashed-target").rstrip("/")
+BASE = os.environ.get("TARGET_URL", "http://127.0.0.1").rstrip("/")
+ipaddress.ip_address(urlsplit(BASE).hostname or "")
 checks = 0
 
 def ok(condition: bool, label: str) -> None:
