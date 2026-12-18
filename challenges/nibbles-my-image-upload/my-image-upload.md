@@ -1,6 +1,7 @@
 ---
 category: Web Security
 tags:
+  - Information Disclosure
   - File Upload
 summary: 博客后台提供图片管理功能。检查媒体配置流程如何处理上传文件，以及应用服务账户实际拥有的权限。
 level: easy
@@ -33,6 +34,29 @@ answer: "admin"
 match: trim
 hint: |
   查看应用公开的用户资料，确认实际登记的用户名，而不是根据登录页面猜测。
+~~~
+
+
+~~~quiz
+title: 定位博客应用目录
+kind: question
+prompt: |
+  首页 HTML 源码中的注释指向了哪个应用目录？
+answer: "/nibbleblog/"
+match: trim
+hint: |
+  查看首页原始 HTML，留意浏览器正常显示内容之外的注释。
+~~~
+
+~~~quiz
+title: 确认后台默认密码
+kind: question
+prompt: |
+  登录 Nibbleblog 管理后台时，未修改的默认密码是什么？
+answer: "nibbles"
+match: trim
+hint: |
+  确认管理员用户名后，检查部署是否仍保留 CMS 安装时的默认凭据。
 ~~~
 
 ~~~quiz
