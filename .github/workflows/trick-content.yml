@@ -69,7 +69,7 @@ jobs:
               assert re.search(rf"(?m)^category: {re.escape(category)}$", frontmatter), path
               assert re.search(rf"(?m)^level: {re.escape(level)}$", frontmatter), path
               assert re.search(r"(?m)^lab: trick$", frontmatter), path
-              assert re.search(r"(?m)^summary: \\".+\\"$", frontmatter), path
+              assert re.search(r'(?m)^summary: ".+"$', frontmatter), path
               tags = [line[4:] for line in frontmatter.splitlines() if line.startswith("  - ")]
               assert tags == expected_tags, (path, tags, expected_tags)
               assert 1 <= len(tags) <= 8 and len(set(tags)) == len(tags), path
