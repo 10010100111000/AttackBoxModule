@@ -1,0 +1,61 @@
+name: Usage Composer dependency lock
+
+on:
+  push:
+    branches:
+      - audit/main-labs-challenge-quality-20261214
+    paths:
+      - "labs/usage/composer.json"
+      - ".github/workflows/usage-lockfile.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  lock-dependencies:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Resolve Composer dependencies against PHP 8.1.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -s labs/usage/composer.lock ]; then
+            docker run --rm -v "$PWD/labs/usage:/app" -w /app composer:2.8.12 \
+              composer validate --no-check-publish
+            echo "PASS: existing Usage composer.lock validates"
+            exit 0
+          fi
+          docker run --rm -v "$PWD/labs/usage:/app" -w /app composer:2.8.12 sh -ec '
+            composer update --no-dev --no-interaction --prefer-dist --no-progress --optimize-autoloader \
+              --ignore-platform-req=ext-bcmath \
+              --ignore-platform-req=ext-curl \
+              --ignore-platform-req=ext-fileinfo \
+              --ignore-platform-req=ext-json \
+              --ignore-platform-req=ext-mbstring \
+              --ignore-platform-req=ext-openssl \
+              --ignore-platform-req=ext-pdo \
+              --ignore-platform-req=ext-tokenizer \
+              --ignore-platform-req=ext-xml
+            composer validate --no-check-publish
+          '
+          test -s labs/usage/composer.lock
+      - name: Commit the immutable dependency lock to the audit branch
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add labs/usage/composer.lock
+          if git diff --cached --quiet; then
+            echo "No composer.lock change required"
+            exit 0
+          fi
+          git commit -m "build(usage): lock Composer dependency tree"
+          git push origin "HEAD:$GITHUB_REF_NAME"
