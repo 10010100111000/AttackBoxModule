@@ -31,7 +31,7 @@ jobs:
             exit 0
           fi
           docker run --rm -v "$PWD/labs/usage:/app" -w /app composer:2.8.12 sh -ec '
-            composer update --no-dev --no-interaction --prefer-dist --no-progress --optimize-autoloader \
+            composer update --no-dev --no-interaction --prefer-dist --no-progress --optimize-autoloader --no-scripts \
               --ignore-platform-req=ext-bcmath \
               --ignore-platform-req=ext-curl \
               --ignore-platform-req=ext-fileinfo \
