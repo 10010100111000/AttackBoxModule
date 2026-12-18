@@ -3,9 +3,8 @@ summary: "企业介绍站点背后还有日常运营业务，请确认其业务�
 level: medium
 category: Web Security
 tags:
-  - SQL Injection
-  - Authentication Bypass
-  - MariaDB
+  - SQLi
+  - DNS
 lab: trick
 ---
 
@@ -13,7 +12,7 @@ lab: trick
 
 **访问入口：** `http://<靶机 IP>:80/`。公开站点可直接通过目标 IP 访问。
 
-```quiz
+~~~quiz
 title: 获取 Payroll 数据库 Flag
 kind: flag
 prompt: |
@@ -21,4 +20,4 @@ prompt: |
 answer: "TTP{xorlezclchqfamyw}"
 match: trim
 hint: DNS 区域传送可能揭示独立的 Payroll 虚拟主机。检查登录请求中用户名如何参与后端查询，并比较不同输入条件下的响应。
-```
+~~~
