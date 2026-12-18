@@ -456,9 +456,9 @@
 ### health-web
 - [x] `challenges/health-web/HTTP Monitoring.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据 — 已复核 Apache 单一 vhost 与历史完整玩家 E2E 直接使用 127.0.0.1，无需 hosts；题面已改为 IP:80。；合并验收证据：Web Challenge 保留真实 IP:80 入口，无 hosts 依赖；单枚 Web Flag 与 0.1.0 Manifest 一致。Hint 对应 webhook Test 的 monitoredUrl 出站请求、webhookUrl 回调及重定向校验差异。对照 7Rocky、IppSec。当前独立玩家 E2E #50067689879 在三个全新目标分别从公开 HTTP 入口开始，真实执行重定向 SSRF 与 Gogs SQLi，并精确取得 Web Flag；后续 User/Root 路径也完整通过。
 ### horizontall-stage-one
-- [~] `challenges/horizontall-stage-one/Horizontall.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/horizontall-stage-one/Horizontall.md` — Web Security / Easy；IP:80 初始入口，从公开前端发现 API Host；Quiz/Hint 覆盖 reset-token、plugin-install、SSH foothold 和 User Flag，题面不泄露 Host/CVE/payload。静态合同 #50194244510 与 Stage One 独立目标 E2E #50194378080 通过。
 ### horizontall-stage-two
-- [~] `challenges/horizontall-stage-two/Follow-up Assessment.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/horizontall-stage-two/Follow-up Assessment.md` — Linux Privilege Escalation / Easy；不披露 HTTP/Host，累计 Web/User/Root 目标；补齐前序 Quiz 与 SSH Tags，Hint 指向调试异常与错误处理组件，不点名 CVE/PHAR。静态合同 #50194244510 与独立 Root 全链 E2E #50194378080 通过。
 ### htb-headless-report-review
 - [x] `challenges/htb-headless-report-review/Report Review.md` — Web Security / Medium，Tags XSS、Command Injection；直接入口 `http://<靶机 IP>:5000/`，无需 hosts。三道知识 Quiz 对应 User-Agent、`/dashboard`、dvir；单枚 User Flag 与完整 Root Challenge 共用同一 Manifest 答案。题面目标明确止于 dvir User Flag，不要求本地提权。Full Acceptance #49792921977 全绿，真实 Web→User 玩家路径与 Flag 精确匹配；同轮静态检查通过。；合并验收证据：Web Security / Medium，XSS 与 Command Injection；保留真实 `http://<靶机 IP>:5000/` 入口，未添加 hosts 依赖。Quiz 的 User-Agent、`/dashboard`、dvir 及单枚 User Flag 与真实路径一致。当前 E2E #50062378213 使用独立全新目标完成管理员浏览器 XSS→dashboard 命令执行，并在 dvir User Flag 后停止。
 ### imagery-linux
