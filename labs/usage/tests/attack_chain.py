@@ -18,7 +18,7 @@ if not TARGET_IP:
 # Only the published Web hostname is mapped initially. The admin vhost is
 # deliberately absent until discover_admin_vhost() identifies it by Host probing.
 with open("/etc/hosts", "a", encoding="utf-8") as hosts:
-    hosts.write("\\n" + TARGET_IP + "\\tusage.trytopwn.test\\n")
+    hosts.write("\n" + TARGET_IP + "\tusage.trytopwn.test\n")
 assert socket.gethostbyname("usage.trytopwn.test") == TARGET_IP
 MAIN = "http://usage.trytopwn.test"
 EXPECTED_ADMIN_HOST = "admin.usage.trytopwn.test"
