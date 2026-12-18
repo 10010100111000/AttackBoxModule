@@ -1494,7 +1494,7 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - E2E：`labs/previous/tests/e2e.py` 以独立非特权攻击端发起 HTTP 请求，验证首页/Docs/下载正常行为、匿名访问限制、真实 NextAuth 登录、CVE Middleware 绕过、下载路径穿越、读取编译 handler、SSH 登录、普通用户不能直接读 Root Flag、Terraform Provider 经 symlink 读取 Root Flag 并通过 HTTP 取回。工作流按 `web/file/user/root/integrated` 五种模式启动五个全新目标，按各阶段停止并断言精确 Flag；测试未通过 docker exec 读取 Flag 代替玩家路径。IP-first E2E Run #50298643449 全绿（内容静态合同及镜像构建、五阶段独立玩家路径均通过）；其后纯题面措辞变更另由静态合同 Run #50298946035 全绿。其他因题面/测试文件变化触发的重复运行不作为额外独立证据。
 - CI 优化：新增 `labs/previous/tests/content_contract.py` 与 `.github/workflows/previous-content.yml`，Challenge 文案/Tag/Hint/Flag 累计/入口变更只跑静态合同；`previous-e2e.yml` 的路径范围改为 Docker/应用/Flag/玩家 E2E 输入，避免纯 Challenge 文案修改触发完整 Docker E2E。镜像构建工作流在本轮仅执行 plan，build job skipped；未发布或推送 GHCR 镜像。
 - 前端：源码盘点确认首页、Sign in、Docs Overview、Getting Started、Examples、Layout、Sidebar 页面与内部链接均有对应路由；Sign in 有正常/错误状态；Examples 下载链接对应真实 API。当前玩家 E2E 通过 HTTP 验证部分页面和路由，但**尚无桌面浏览器对导航点击、表单交互、CSS/静态资源和错误反馈的完整验收**，因此前端完整性仍待浏览器验收，不能将 Lab / 五份 Challenge 全部标记为最终 PASS。
-- 当前判定：Flag / Manifest / Challenge 累计映射与 IP-first 玩家 E2E 已通过；Terraform 为改编路径且已准确披露；桌面浏览器交互验收待补。Previous Lab 与相关 Challenge 暂保留部分完成，不提前关闭。后续先补浏览器普通用户路径验收，再按主清单顺序继续。
+- 当前判定：Previous Lab 与五份正式 Challenge PASS。Flag / Manifest / Quiz 累计映射与 IP-first 五模式独立玩家 E2E #50331215948 全绿；桌面 Chromium #50331216059 全绿，覆盖公开首页、Docs 登录/错误状态、IP-first 重定向、四个 Docs 页面侧栏导航、Examples 下载、CSS/JS/图片/字体资源及无 JS 异常/HTTP 5xx。此前“桌面浏览器交互验收待补”的状态已过期，现关闭，不再重复验收。
 
 
 
