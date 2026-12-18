@@ -13,7 +13,7 @@ RUN set -eux; \
       /etc/apt/sources.list; \
     printf '%s\n' 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99archive; \
     apt-get update; \
-    apt-get install -y --no-install-recommends openssh-server sudo vim-tiny; \
+    apt-get install -y --no-install-recommends openssh-server sudo vim; \
     rm -rf /var/lib/apt/lists/*
 
 # John reuses the password disclosed in the web application's config.php.
