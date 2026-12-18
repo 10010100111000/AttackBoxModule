@@ -657,13 +657,13 @@
 ### titanic-web
 - [~] `challenges/titanic-web/DeveloperAccount.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
 ### trick-file-disclosure
-- [~] `challenges/trick-file-disclosure/File Disclosure.md` — 明确目标止于 Payroll，不要求访问 Marketing；Flag 位于 Nginx audit 文件，MariaDB FILE 路径与真实实现一致；四阶段独立 E2E 通过。
+- [x] `challenges/trick-file-disclosure/File Disclosure.md` — Web Security / Medium；仅 SQLi、DNS 标签；IP:80 初始入口。Quiz 累计 Database+File 两枚 Flag；Hint 指向登录条件响应与数据库服务账户的文件读取边界。MariaDB `LOAD_FILE` 实际读取 Nginx audit 文件，权限边界与 Manifest 一致。四个全新目标玩家 E2E #50214438938 通过；静态内容合同 #50214842195 通过。
 ### trick-marketing-access
-- [~] `challenges/trick-marketing-access/Marketing Access.md` — 修正不必要的 `trick.test` hosts 映射；从 IP:80 和 DNS PTR/AXFR 发现 Payroll，再经 SQLi/FILE 读取 Nginx 配置发现 Marketing；LFI 与 michael SSH Key 路径经 E2E 验证。
+- [x] `challenges/trick-marketing-access/Marketing Access.md` — Web Security / Medium；SQLi、Path Traversal、LFI、DNS、SSH 标签；IP:80 初始入口，不预先给出 Marketing Host。Quiz 累计 Database+File+User 三枚 Flag；Hint 对应 SQLi/FILE 读取 Nginx 配置、发现 Marketing vhost、真实 PHP-FPM `michael` 身份与 LFI。四个全新目标玩家 E2E #50214438938 通过，验证 User Flag 可读、Root Flag 不可读；静态内容合同 #50214842195 通过。
 ### trick-payroll-records
-- [~] `challenges/trick-payroll-records/Payroll Records.md` — IP:80 初始入口正确；AXFR 只公开 Payroll；登录 SQLi 与数据库 Flag 位置对应真实 MariaDB 表；独立 E2E 通过。
+- [x] `challenges/trick-payroll-records/Payroll Records.md` — Web Security / Medium；SQLi、DNS 标签；IP:80 直接入口。单枚 Database Flag；Hint 对应 DNS PTR/AXFR 与登录查询布尔响应。真实 MariaDB SQLi oracle 从 `challenge_flags` 表提取 Flag；四个全新目标玩家 E2E #50214438938 通过；静态内容合同 #50214842195 通过。
 ### trick-service-recovery
-- [~] `challenges/trick-service-recovery/Service Recovery.md` — 从初始入口独立覆盖 Payroll/Marketing 到 michael，再通过 sudo Fail2ban 重启、可写 action.d 和 sshd ban 触发 Root；真实 Root Flag E2E 通过。
+- [x] `challenges/trick-service-recovery/Service Recovery.md` — Linux Privilege Escalation / Hard；不提供 HTTP URL、SSH 端口或 Host。Quiz 累计 Database+File+User+Root 四枚 Flag；Hint 指向 sudo Fail2ban 重启授权与 action.d 目录权限，不直接给出 action payload。真实玩家链经 SSH `michael`、可写 Fail2ban action 目录、sudo 重启与真实 sshd jail ban，由 root action 取得 Root Flag；四个全新目标玩家 E2E #50214438938 通过；静态内容合同 #50214842195 通过。
 ### underpass
 - [x] `challenges/underpass/Underpass.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据；合并验收证据：综合题分类为 Linux Privilege Escalation，补齐 SNMP/Password Cracking/Credential Reuse/SSH/Sudo 标签；正文已将“管理员权限”改为 root，并移除“同一台主机/不需启动第二靶机”平台说明。User+Root 两枚 Flag 与 Manifest 一致；没有泄露 HTTP/SSH 入口。公开路径与 HTB 官方 UnderPass Synopsis（2024-12-21）、Iven（2025-04-20）及 k41r0s3（2026-03-26）一致：UDP/161 SNMP public→daloRADIUS 默认操作员凭据→svcMosh MD5 恢复→SSH→sudo mosh-server→Root。复用完整连续玩家链 Run #49274115857。
 ### underpass-mosh
