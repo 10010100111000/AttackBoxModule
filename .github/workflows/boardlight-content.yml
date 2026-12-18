@@ -1,0 +1,89 @@
+name: BoardLight Challenge content contract
+
+on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "challenges/boardlight/**"
+      - "challenges/boardlight-user/**"
+      - "challenges/boardlight-web/**"
+      - "labs/boardlight/flags/**"
+      - "scripts/generate_boardlight_release.py"
+      - ".github/workflows/boardlight-content.yml"
+  pull_request:
+    paths:
+      - "challenges/boardlight/**"
+      - "challenges/boardlight-user/**"
+      - "challenges/boardlight-web/**"
+      - "labs/boardlight/flags/**"
+      - "scripts/generate_boardlight_release.py"
+      - ".github/workflows/boardlight-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  content-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify immutable release, cumulative Flags, metadata, Hints and entry disclosure
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_boardlight_release.py
+          python3 scripts/generate_boardlight_release.py --version 1.0.0
+          git diff --exit-code -- labs/boardlight/flags challenges/boardlight challenges/boardlight-user challenges/boardlight-web
+          python3 - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          manifest = json.loads(Path("labs/boardlight/flags/releases/1.0.0.json").read_text())
+          flags = manifest["flags"]
+          assert manifest["lab"] == "boardlight" and manifest["version"] == "1.0.0"
+          assert set(flags) == {"web", "user", "root"} and len(set(flags.values())) == 3
+          for name, value in flags.items():
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value), (name, value)
+              assert Path(f"labs/boardlight/flags/{name}.txt").read_text().strip() == value
+
+          checks = {
+              "challenges/boardlight-web/BoardLight Web.md": (
+                  "Web Security", ["PHP Code Injection"], ["web"], True
+              ),
+              "challenges/boardlight-user/BoardLight User.md": (
+                  "Linux Fundamentals", ["PHP Code Injection", "Credential Reuse", "SSH"],
+                  ["web", "user"], False
+              ),
+              "challenges/boardlight/BoardLight.md": (
+                  "Linux Privilege Escalation",
+                  ["PHP Code Injection", "Credential Reuse", "SSH", "SUID"],
+                  ["web", "user", "root"], False
+              ),
+          }
+          for path, (category, tags, names, is_web) in checks.items():
+              content = Path(path).read_text()
+              frontmatter = content.split("---", 2)[1]
+              assert re.search(rf"(?m)^category: {re.escape(category)}$", frontmatter), path
+              assert re.search(r"(?m)^level: easy$", frontmatter), path
+              assert re.search(r"(?m)^lab: boardlight$", frontmatter), path
+              actual_tags = re.findall(r"(?m)^  - (.+)$", frontmatter)
+              assert actual_tags == tags, (path, actual_tags, tags)
+              blocks = content.split("~~~quiz\n")[1:]
+              flag_answers = []
+              for index, part in enumerate(blocks, 1):
+                  block = part.split("\n~~~", 1)[0]
+                  kind = re.search(r"(?m)^kind: (question|flag)$", block)
+                  answer = re.search(r'(?m)^answer: "([^"]+)"$', block)
+                  hint = re.search(r"(?ms)^hint:\s*\|\s*\n((?:[ \t].*\n?)+)", block)
+                  assert kind and answer and hint and hint.group(1).strip(), (path, index)
+                  if kind.group(1) == "flag":
+                      flag_answers.append(answer.group(1))
+              assert flag_answers == [flags[name] for name in names], (path, flag_answers)
+              if is_web:
+                  assert "**访问入口：** " + chr(96) + "http://<靶机IP>:80/" + chr(96) in content
+                  assert not re.search(r"(?i)hosts", content)
+              else:
+                  assert not re.search(r"https?://|靶机IP|:\d{2,5}", content), path
+          print("PASS: BoardLight 1.0.0 Manifest/seeds, Web/User/Root cumulative answers, Category/Tags/Easy difficulty, Hints and entry rules")
+          PY
