@@ -88,8 +88,13 @@ for label, expected in (
     assert expected in response.text, f"Native page does not load: {label}"
     if label == "FAQ":
         assert "password reset" in response.text.lower(), "FAQ does not describe the native password-reset workflow"
+        assert 'href="/mail/"' not in response.text, "FAQ must not publish the private Mailpit inbox"
 
 assert "small community" in get("about").text
+# The CI Mailpit listener is not routed through the player-facing Apache site.
+public_inbox = session.get(urljoin(BASE, "mail/"), timeout=20)
+public_api = session.get(urljoin(BASE, "mail/api/v1/search"), timeout=20)
+assert "Mailpit" not in public_inbox.text and "Mailpit" not in public_api.text, "Password-reset inbox is publicly exposed"
 search_page = get("search")
 search_form = next((f for f in soup(search_page).select("form[id]") if f.select_one('input[name="keys"]')), None)
 assert search_form, "Missing native search form"
