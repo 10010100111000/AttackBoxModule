@@ -2,17 +2,19 @@
 """Independent HTTP attacker for original Arrexel/phpbash and the real root cron path."""
 import base64
 import html
+import ipaddress
 import os
 import time
 import urllib.parse
 import urllib.request
 
-BASE = os.environ.get("TARGET_URL", "http://bashed-target").rstrip("/")
+BASE = os.environ.get("TARGET_URL", "http://127.0.0.1").rstrip("/")
+ipaddress.ip_address(urllib.parse.urlsplit(BASE).hostname or "")
 EXPECTED_USER_FLAG = os.environ["EXPECTED_USER_FLAG"]
 EXPECTED_ROOT_FLAG = os.environ["EXPECTED_ROOT_FLAG"]
 STAGE = os.environ.get("BASHED_STAGE", "full").lower()
-if STAGE not in {"web", "full"}:
-    raise SystemExit("BASHED_STAGE must be web or full")
+if STAGE not in {"web", "root", "full"}:
+    raise SystemExit("BASHED_STAGE must be web, root or full")
 
 
 def cmd(command):
