@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Independent player for the Web-only XXE credential-discovery Challenge."""
 import base64
+import ipaddress
 import os
 import re
 import urllib.parse
 import urllib.request
 
-BASE = os.environ.get("TARGET_URL", "http://bountyhunter-target").rstrip("/")
+BASE = os.environ.get("TARGET_URL", "http://127.0.0.1").rstrip("/")
+ipaddress.ip_address(urllib.parse.urlsplit(BASE).hostname or "")
 EXPECTED_CREDENTIAL = os.environ["EXPECTED_WEB_CREDENTIAL"]
 
 
