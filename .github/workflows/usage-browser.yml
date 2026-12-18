@@ -7,6 +7,7 @@ on:
     paths:
       - "labs/usage/Dockerfile"
       - "labs/usage/composer.json"
+      - "labs/usage/composer.lock"
       - "labs/usage/app/**"
       - "labs/usage/config/**"
       - "labs/usage/database/**"
