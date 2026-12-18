@@ -4,12 +4,10 @@ on:
   pull_request:
     paths:
       - "labs/oouch/**"
-      - ".github/workflows/oouch-frontend-review.yml"
   push:
     branches: [main]
     paths:
       - "labs/oouch/**"
-      - ".github/workflows/oouch-frontend-review.yml"
   workflow_dispatch:
 
 permissions:
