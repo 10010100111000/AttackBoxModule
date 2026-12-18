@@ -12,6 +12,8 @@ on:
       - "scripts/generate_nocturnal_release.py"
       - "docs/CHALLENGE_TAXONOMY.md"
       - ".github/workflows/nocturnal-content.yml"
+      - ".github/workflows/nocturnal-e2e.yml"
+      - ".github/workflows/nocturnal-release.yml"
   pull_request:
     paths:
       - "challenges/nocturnal-file-access/**"
@@ -22,6 +24,8 @@ on:
       - "scripts/generate_nocturnal_release.py"
       - "docs/CHALLENGE_TAXONOMY.md"
       - ".github/workflows/nocturnal-content.yml"
+      - ".github/workflows/nocturnal-e2e.yml"
+      - ".github/workflows/nocturnal-release.yml"
 
 permissions:
   contents: read
