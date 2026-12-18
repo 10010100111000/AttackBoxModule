@@ -4,7 +4,7 @@
 # recover it with the same editor family used by the original machine.
 set -eu
 
-LOGIN_DIR="\${LOGIN_DIR:-/var/www/html/login}"
+LOGIN_DIR="${LOGIN_DIR:-/var/www/html/login}"
 cd "$LOGIN_DIR"
 rm -f .login.php.swp login.php.swp
 
