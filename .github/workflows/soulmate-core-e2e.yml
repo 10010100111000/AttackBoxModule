@@ -8,24 +8,10 @@ on:
     paths:
       - "labs/soulmate/**"
       - "scripts/generate_soulmate_release.py"
-      - "challenges/soulmate-crushftp-admin-access/**"
-      - "challenges/soulmate-php-webshell-upload/**"
-      - "challenges/soulmate-erlang-credentials/**"
-      - "challenges/soulmate-ssh-foothold/**"
-      - "challenges/soulmate-erlang-ssh/**"
-      - "challenges/soulmate-full-chain/**"
-      - ".github/workflows/soulmate-core-e2e.yml"
   pull_request:
     paths:
       - "labs/soulmate/**"
       - "scripts/generate_soulmate_release.py"
-      - "challenges/soulmate-crushftp-admin-access/**"
-      - "challenges/soulmate-php-webshell-upload/**"
-      - "challenges/soulmate-erlang-credentials/**"
-      - "challenges/soulmate-ssh-foothold/**"
-      - "challenges/soulmate-erlang-ssh/**"
-      - "challenges/soulmate-full-chain/**"
-      - ".github/workflows/soulmate-core-e2e.yml"
 
 permissions:
   contents: read
