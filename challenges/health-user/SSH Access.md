@@ -4,6 +4,7 @@ tags:
   - SSRF
   - SQLi
   - Password Cracking
+  - Credential Reuse
   - SSH
 summary: 从 Web 服务中发现的线索，是否能帮助你取得这台 Linux 主机的普通用户访问权限？
 level: medium
