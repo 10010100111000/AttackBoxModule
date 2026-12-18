@@ -36,7 +36,7 @@
 
 - 主清单固定口径：287 项。原独立追踪表中的 180 项已全部并入对应条目并标记完成；不再另设第二轮计数。
 - Cat 本轮关闭 1 条 Lab 部分完成项及 3 条 Challenge 未审查项（Web-only、User、完整 Root）。
-- Codify 的 E2E 技术验收已通过，但题面复核发现规范性问题，撤销此前关闭：恢复为 1 条 Lab 阻断项、2 条 Challenge 待审查项。
+- Codify：已完成题面二次修订与独立验收。Web Challenge 仅提供 IP:80 入口；Root Challenge 不披露 HTTP 入口或攻击阶段，并在 Quiz 中累计 User+Root 两枚 Flag。静态内容合同 #49970162139、两个独立目标的 Web→User 与累计 Web→User→Root 玩家 E2E #49970041702 均通过；不再保留此前“1 条 Lab 阻断、2 条 Challenge 待审查”的过期状态。
 - Cursed Stale Policy 本轮关闭 1 条 Challenge 未审查项；Lab 原已完成，本轮复核其入口、实现、公开利用路径和真实 Chromium 证据，并将难度修正为 Easy。
 - Code、Codify 等其他项目的进度以本清单各条目的当前勾选状态为准；不得继续引用合并前的 171 / 287 快照作为当前统计。
 - Cat 三阶段独立 E2E：Run #49941075076。Codify 连续玩家链 + 重启 Smoke：Run #49947887816（技术路径通过，但题面尚未通过审查，不计入完成项）。
@@ -1509,3 +1509,15 @@ Usage Lab 关闭后，开始核对 catalog 中遗留的 E2E 状态。以下 Run 
 - Underpass：#49274115857 成功；工作流中的外部非特权客户端从 SNMP system walk 开始，登录真实 daloRADIUS operator，发现 svcMosh 的 MD5-Password 并离线恢复，随后经 SSH 读取 User Flag，再经真实 Mosh UDP PTY 以 UID 0 读取 Root Flag；Manifest 精确比对通过。DB CRUD 和容器内权限断言仅作为辅助检查，不替代外部玩家链。catalog 仍为 `e2e_ci_status=configured`，与已有成功 Run 不一致。
 
 **本次结论：** 上述五项已有成功 E2E 证据，不应因为 catalog 的旧状态而盲目重跑。下一步需逐项比较各 Run 对应源码提交与当前分支的 `labs/<slug>/`、Flag Manifest、Challenge 和测试文件差异；只有相关运行时或测试变化才重新验收。当前尚未修改 catalog，避免在未完成 SHA 对账前把历史成功误写成当前 HEAD 证据。
+
+
+## Codify 二次复核关闭（2026-12-19）
+
+- 当前分支正式 Challenge：`challenges/codify-web/在线代码实验.md`、`challenges/codify-root/备份任务.md`；未读取 README。
+- 原始依据：0xdf HTB Codify（2024-04-06）https://0xdf.gitlab.io/2024/04/06/htb-codify.html；vm2 官方 GHSA https://github.com/patriksimek/vm2/security/advisories/GHSA-ch3r-j5x3-6q2m。原始路径为 vm2 3.9.16 sandbox escape → svc → Contact SQLite 中 bcrypt → Hashcat → SSH Joshua → sudo Bash pattern comparison → MySQL -p 参数泄露 → root 凭据复用。
+- 正文与入口：Web Challenge 提供 `http://<靶机IP>/`，Apache 80 默认站点与 Express 3000 反代可直接通过 IP 访问；Root Challenge 不披露 HTTP URL/端口、Joshua 用户名或利用阶段。两份正文均未写“全新实例/不依赖其他题”等内部验收要求。
+- Quiz / Flag：Web 题包含 vm2 版本 Question 与 User Flag；Root 题包含可观察的 vm2 版本、bcrypt、sudo 脚本路径、Bash Pattern Matching、MySQL -p 参数，并按真实渐进链累计 User+Root 两枚 Flag。当前 1.0.0 Manifest、镜像 seed、生成器与两份 Challenge 的答案一致；Root/User Flag 均为不同值。
+- 实现证据：`labs/codify/app/index.js` 使用真实 vm2 3.9.16；`contact/schema.sql` 中保存 Joshua bcrypt 记录；Dockerfile 将 SQLite 数据、OpenSSH、MariaDB 与权限边界实际装入目标；`config/sudoers-joshua` 仅授权 `/opt/scripts/mysql-backup.sh`；该脚本从 root-only `/root/.creds` 读取密码，使用 Bash `[[ $DB_PASS == $USER_PASS ]]`，并以 `mysql -p"$DB_PASS"` / `mysqldump -p"$DB_PASS"` 启动数据库客户端。
+- E2E：Run #49970041702 成功。工作流先构建目标，再用第一个全新容器执行 Web→User 阶段；移除该容器后，第二个全新容器执行完整 Web→User→Root 玩家路径；随后重启 Root 目标并检查页面、SSH 与 Flag 持久性。Root 路径通过真实 vm2 PoC、外部 Hashcat、SSH、sudo 备份、非特权 pspy 观察 MySQL 客户端参数、su root 及精确 Root Flag 比对完成。没有将直接读取目标 Flag 文件作为玩家路径证据。
+- 静态合同：Run #49970162139 成功，验证 Web IP 入口、Root 不披露 HTTP/攻击阶段、用户名不提前泄露、Hint 与 Quiz 块数量、Root 累计 User+Root Flag，以及 generator/Manifest/seed 同步。
+- 判定：Web Challenge PASS；Root Challenge PASS；Lab 完整玩家链 PASS。复用上述最新有效 E2E 与静态合同，不重复运行 Docker。
