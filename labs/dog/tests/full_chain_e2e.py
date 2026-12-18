@@ -128,9 +128,6 @@ def exploit_backdrop_module_upload(username: str, password: str) -> None:
     assert probe is not None, "Uploaded module did not execute through the real Backdrop module path"
     assert probe.text.strip() == EXPECTED_WEB, "Web Flag did not match the immutable release"
     print("PASS: public HTTP Git disclosure -> native Backdrop login -> native module installer -> Web Flag")
-    if STAGE == "web":
-        print("PASS: Web-only Challenge stopped after the Web Flag; no SSH session was opened")
-        return
 
 
 def ssh(command: str, password: str) -> str:
@@ -172,6 +169,9 @@ def main() -> None:
 
     # Follow the intended Web stage before attempting SSH.
     exploit_backdrop_module_upload(username, password)
+    if STAGE == "web":
+        print("PASS: Web-only Challenge stopped after the Web Flag; no SSH session was opened")
+        return
 
     # The same recovered credential is reused by the real Linux maintenance
     # account. Retrieve the User Flag over the target's OpenSSH listener.
