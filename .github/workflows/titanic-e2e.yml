@@ -177,7 +177,7 @@ jobs:
             docker run --rm --name "titanic-attacker-$stage" --network titanic-acceptance \
               --memory 384m --cpus 1 --pids-limit 128 --user 65534:65534 --cap-drop ALL \
               --security-opt no-new-privileges:true -v "$state_dir:/state" \
-              -e TARGET_URL=http://titanic-target -e TARGET_HOST=titanic-target \
+              -e TARGET_URL="http://$target_ip" -e TARGET_HOST="$target_ip" \
               -e TITANIC_STAGE="$stage" \
               -e EXPECTED_ARCHIVE_FLAG="$archive" -e EXPECTED_GITEA_FLAG="$gitea" \
               -e EXPECTED_USER_FLAG="$user" \
@@ -188,7 +188,7 @@ jobs:
               docker run --rm --name titanic-root-attacker --network titanic-acceptance \
                 --memory 384m --cpus 1 --pids-limit 128 --user 65534:65534 --cap-drop ALL \
                 --security-opt no-new-privileges:true -v "$state_dir:/state" \
-                -e TARGET_HOST=titanic-target -e DEVELOPER_PASSWORD_FILE=/state/developer-password \
+                -e TARGET_HOST="$target_ip" -e DEVELOPER_PASSWORD_FILE=/state/developer-password \
                 -e EXPECTED_ROOT_FLAG="$root" \
                 ttp-titanic-player:ci python3 /tests/root_stage.py
             else
@@ -217,7 +217,7 @@ jobs:
           echo "::add-mask::$gitea"
           echo "::add-mask::$user"
           docker run --rm --network titanic-acceptance --memory 256m --cpus 1 --pids-limit 128 --user 65534:65534 --cap-drop ALL --security-opt no-new-privileges:true \
-            -e TARGET_URL=http://titanic-target -e TARGET_HOST=titanic-target \
+            -e TARGET_URL="http://$target_ip" -e TARGET_HOST="$target_ip" \
             -e EXPECTED_ARCHIVE_FLAG="$archive" -e EXPECTED_GITEA_FLAG="$gitea" -e EXPECTED_USER_FLAG="$user" \
             ttp-titanic-player:ci python3 /tests/post_restart.py
 
