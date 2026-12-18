@@ -11,6 +11,7 @@ cd /home/nibbler
 unzip -q personal.zip
 test -w personal/stuff/monitor.sh
 test -x personal/stuff/monitor.sh
+test "$(stat -c %a personal/stuff/monitor.sh)" = 777
 sudo -n -l | grep -Fq '/home/nibbler/personal/stuff/monitor.sh'
 printf '\n/usr/bin/id > /tmp/nibbles-native-root-proof\n' >> personal/stuff/monitor.sh
 sudo -n /home/nibbler/personal/stuff/monitor.sh >/tmp/nibbles-monitor.log
