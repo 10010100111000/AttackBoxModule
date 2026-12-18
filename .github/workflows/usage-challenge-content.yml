@@ -7,6 +7,8 @@ on:
       - "challenges/11-usage/**"
       - "challenges/usage-admin-avatar-upload/**"
       - "challenges/usage-7za-listfile/**"
+      - "scripts/generate_usage_release.py"
+      - "scripts/generate_usage_release.py"
       - ".github/workflows/usage-business.yml"
       - ".github/workflows/usage-challenge-content.yml"
   push:
@@ -29,9 +31,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Verify the immutable release generator is idempotent
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_usage_release.py --version 0.1.0
+          git diff --exit-code -- labs/usage/flags challenges/11-usage challenges/usage challenges/usage-admin-avatar-upload challenges/usage-7za-listfile
+
       - name: Validate Challenge metadata, objectives and player disclosure
         run: |
-          python3 - <<'PY'
+          python3 - <<'PY
           import json
           import pathlib
           import re
@@ -114,7 +122,7 @@ jobs:
                   assert "TCP 80" in body, f"{relative}: missing Web port"
                   assert "admin.usage.trytopwn.test" not in body, f"{relative}: hidden vhost pre-disclosed"
               else:
-                  assert not re.search(r"https?://|<TARGET_IP>|usage\\.trytopwn\\.test|TCP\\s+(?:80|22)", body, re.I), (
+                  assert not re.search(r"https?://|<TARGET_IP>|usage\.trytopwn\.test|TCP\\s+(?:80|22)", body, re.I), (
                       f"{relative}: non-Web Challenge discloses HTTP/SSH entry information"
                   )
               for detail in internal_details:
