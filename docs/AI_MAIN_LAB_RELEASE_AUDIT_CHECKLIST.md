@@ -486,13 +486,13 @@
 ### nibbles-sudo-monitor
 - [x] `challenges/nibbles-sudo-monitor/sudo-monitor.md` — Linux Privilege Escalation / Easy，累计 Information Disclosure、File Upload、Sudo；不提供 HTTP URL/Host，Root 题从全新目标重走 CMS→nibbler→User Flag→personal.zip→world-writable monitor.sh→sudo Root。Quiz 继承目录、版本、admin、猜中口令、CVE、My Image、nibbler 等前序知识点，再核对归档、sudo 脚本和 Root Flag；静态合同 #50268531635 与独立 root 目标 E2E #50268641689 通过。
 ### nocturnal-backup
-- [~] `challenges/nocturnal-backup/Nocturnal Backup.md` — 已改为从 HTTP IP:80 独立重走 IDOR→Amanda 管理登录→源码审阅→备份 newline/tab 命令注入，只提交 www-data Web Flag；已补分类、标签、入口和 Hint。独立 E2E 模式已实现，当前分支验收未运行。
+- [x] `challenges/nocturnal-backup/Nocturnal Backup.md` — Web Security/Medium，IP:80 入口；累计 IDOR + www-data Command Injection 两枚 Flag。正文、Quiz、Hint 与真实 PHP backup 命令拼接一致；独立新目标 #50205764408 在精确取得 www-data Flag 后停止。 — 已改为从 HTTP IP:80 独立重走 IDOR→Amanda 管理登录→源码审阅→备份 newline/tab 命令注入，只提交 www-data Web Flag；已补分类、标签、入口和 Hint。独立 E2E 模式已实现，当前分支验收未运行。
 ### nocturnal-file-access
-- [~] `challenges/nocturnal-file-access/Nocturnal File Access.md` — 已改为从 HTTP IP:80 注册/上传后独立检查 view.php 用户名 oracle 与 Amanda ODT IDOR，只提交 Web IDOR Flag；已补分类、标签、入口和 Hint。独立 E2E 模式已实现，当前分支验收未运行。
+- [x] `challenges/nocturnal-file-access/Nocturnal File Access.md` — Web Security/Easy，IP:80 入口；注册/上传正常文档后，通过 username oracle 与 view.php IDOR 取得唯一 Web Flag。Quiz/Hint 对应真实文件归属检查；独立新目标 #50205764408 在 IDOR Flag 后停止。 — 已改为从 HTTP IP:80 注册/上传后独立检查 view.php 用户名 oracle 与 Amanda ODT IDOR，只提交 Web IDOR Flag；已补分类、标签、入口和 Hint。独立 E2E 模式已实现，当前分支验收未运行。
 ### nocturnal-ispconfig
-- [~] `challenges/nocturnal-ispconfig/Nocturnal ISPConfig.md` — 已改为从 HTTP IP:80 独立重走 IDOR→备份命令注入→SQLite/SSH，再通过隧道访问 loopback ISPConfig 并利用 CVE-2023-46818，只提交 Root Flag；已补分类、标签、入口和 Hint。独立 E2E 模式已实现，当前分支验收未运行。
+- [x] `challenges/nocturnal-ispconfig/Nocturnal ISPConfig.md` — Linux Privilege Escalation/Medium，不披露 HTTP URL/端口；累计 IDOR、Backup RCE、SSH User、Root 四枚 Flag。真实 SSH 隧道访问 loopback ISPConfig 3.2.10p1，CVE-2023-46818 language editor PHP injection 取得 UID 0；独立 Root 目标 #50205764408 全链通过。Root Hint 已在 commit `087002f5e4a449012a3fb18ac626db4230099d61` 收敛，不再点名 language editor。 — 已改为从 HTTP IP:80 独立重走 IDOR→备份命令注入→SQLite/SSH，再通过隧道访问 loopback ISPConfig 并利用 CVE-2023-46818，只提交 Root Flag；已补分类、标签、入口和 Hint。独立 E2E 模式已实现，当前分支验收未运行。
 ### nocturnal-ssh
-- [~] `challenges/nocturnal-ssh/Nocturnal SSH.md` — 已改为从 HTTP IP:80 独立重走 Web 前置链，读取 .env/SQLite、恢复 MD5 凭据并 SSH 登录 Tobias，只提交 User Flag；已补分类、标签、入口和 Hint。独立 E2E 模式已实现，当前分支验收未运行。
+- [x] `challenges/nocturnal-ssh/Nocturnal SSH.md` — Linux Fundamentals/Easy，不披露 HTTP URL/端口；累计 IDOR + Backup RCE + Tobias SSH User 三枚 Flag。Hint 对应 .env/SQLite、MD5 恢复和 SSH 验证；独立 User 目标 #50205764408 从公开入口重走前置链并在 User Flag 后停止。另加 Root 文件/私钥不可读负向断言，等待针对性复验 #50278646299。 — 已改为从 HTTP IP:80 独立重走 Web 前置链，读取 .env/SQLite、恢复 MD5 凭据并 SSH 登录 Tobias，只提交 User Flag；已补分类、标签、入口和 Hint。独立 E2E 模式已实现，当前分支验收未运行。
 ### nodeblog-complete
 - [~] `challenges/nodeblog-complete/Ghost Session.md` — 三阶段 Web-only 综合题，HTTP IP:5000 独立入口；三枚 Flag 对应 NoSQLi/XXE/反序列化，已补逐阶段 Hint；完整链独立干净实例 E2E 待运行。
 ### nodeblog-nosql
@@ -1187,6 +1187,17 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - 静态合同与生成器：统一 generator 输出的 Summary 引号、中文 IP 占位符、XXE 累计 NoSQLi Tag 和综合题 Web-only 文案；Flag03 seed 映射改为真实 flags/user.txt；Quiz parser 改为识别实际 Markdown 反引号围栏；入口检查与 Challenge 实际纯文本 URL 格式一致。静态内容合同 #50213127181 全绿。
 - E2E：独立攻击工作流可由当前审查分支 push 触发；Challenge 纯文案变更不再触发 Docker E2E，只触发静态合同。#50212961080 全绿：三个独立干净目标分别通过 NoSQLi、NoSQLi+XXE、NoSQLi+XXE+反序列化完整路径；精确 Flag、正常文章创建/编辑/删除、登录/登出和直接 IP 入口均通过。镜像 165,623,738 bytes；各阶段约 129.3–136.8 MiB，65 PIDs。
 - 残余打包事项：Node 基础镜像仍用可变 node:20-bookworm-slim tag；MongoDB 8.0.40 Debian 包校验了 Version 但未固定 SHA256。它们记录为可复现性改进项，不影响本轮已通过的功能与玩家链验收。
+
+## Nocturnal 二次复核补充（2026-12-18）
+
+- 原始来源：0xJB（2025，HTB Nocturnal，https://01xjb.github.io/writeups/hackthebox/linux/easy/nocturnal/）；IppSec（2025-08-16，https://www.youtube.com/watch?v=tjA3sXsnPqw）；HTB 官方机器页（2025-05-03，Easy，https://www.hackthebox.com/machines/nocturnal）；交叉参考 tig3rpuppet（2025-08-16，https://tig3rpuppet.com/2025/08/16/hack-the-box-nocturnal-writeup）。
+- 原始玩家路径：注册/上传文档 → `view.php?username=&file=` 的 username oracle 与 IDOR 读取 Amanda 的 ODT → 获得 Amanda Web 登录密码 → 管理面板查看 PHP 源码 → backup password newline/tab command injection（www-data）→ 读取 .env/SQLite → MD5 字典恢复 Tobias 密码 → SSH Tobias → loopback ISPConfig 3.2.10p1 → Tobias 密码复用为 ISPConfig admin → CVE-2023-46818 语言编辑 PHP code injection → UID 0。
+- 当前实现逐步对应：PHP 7.4/Nginx/SQLite/OpenSSH；真实注册、登录、文档上传/列表/打开/替换/删除；匿名 view.php IDOR 与用户名 oracle；Amanda ODT 中应用密码；真实 admin.php 源码查看；cleanEntry 黑名单遗漏 newline/tab；shell command 拼接；www-data Flag；.env/SQLite 读取；MD5 字典恢复 Tobias；SSH；真实 ISPConfig 3.2.10p1 与 loopback-only 8080；SSH local forwarding；语言编辑器注入取得 UID 0。四枚 Flag 与 0.1.0 Manifest/seed/Quiz 累计答案一致。
+- 入口与权限：Nginx `listen 80 default_server`，无 Host ACL，Web 题 IP:80 直连；非 Web User/Root Challenge 不披露 HTTP URL/端口。ISPConfig 只监听 127.0.0.1:8080，E2E 确认攻击端不能直接连接 8080，只能经 Tobias SSH 隧道访问。Tobias/root Flag 权限分别位于 /home/tobias/user.txt 与 /root/root.txt。
+- 前端正常业务：主页、About、访客导航、注册、登录/错误反馈、成员文件库空状态、上传、列表元数据、打开、客户端搜索、同名替换、删除与 CSRF、管理员导航/权限拒绝、源码查看均由桌面 Chromium 实际操作；另以 HTTP 验证未知用户名 oracle、正常用户/缺失文件差异、ODT 读取、上传大小限制。Nocturnal 本身是轻量文档分享站；当前增加的 About、文件列表管理/搜索/替换/删除属于明确的教学业务扩展，不伪装成原题攻击面。
+- 服务改编边界：镜像真实安装 ISPConfig 3.2.10p1，并保留其真实 CVE 漏洞代码；安装时生成 Apache vhost，但运行时由 root-owned PHP built-in server 绑定 127.0.0.1:8080 提供面板，而不是启动安装时生成的 Apache 服务。这是服务承载层的兼容适配，不是模拟 ISPConfig；玩家 E2E 已证明版本、loopback 边界、认证与 PHP 注入到 UID 0 的利用路径成立。当前不声称 ISPConfig 的 Web server 配置与原机字节级一致。
+- 既有验收：静态内容合同 #50205030420 全绿；四个全新目标的玩家 E2E #50205764408 全绿，日志分别确认 web_idor、web_rce、user、root 四个独立停止点；桌面 Chromium 正常业务通过。此次 Root Hint 纯文案收敛后的静态合同 #50278821661 全绿。
+- 额外权限边界：为使 User 阶段明确证明权限转换而非只验证 User Flag，新增 Tobias 无法读取 /root/root.txt 与 /root/.ssh/id_rsa 的负向断言。针对性完整工作流 #50278646299 正在执行；完成前复用 #50205764408 作为四个独立阶段的既有通过证据，额外负向断言保持待验收。
 
 ## Horizontall 二次复核补充（2026-12-18）
 
