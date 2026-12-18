@@ -3,6 +3,7 @@ import sys
 
 import paramiko
 import requests
+from urllib.parse import urlparse
 
 BASE = os.environ.get("TARGET_URL", "http://previous.test").rstrip("/")
 EXPECTED = {
@@ -11,6 +12,7 @@ EXPECTED = {
     "user": os.environ["EXPECTED_USER_FLAG"],
     "root": os.environ["EXPECTED_ROOT_FLAG"],
 }
+TARGET_HOST = os.environ.get("TARGET_HOST", urlparse(BASE).hostname or "previous.test")
 PASSWORD = "MyNameIsJeremyAndILovePancakes"
 PREVIOUS_MODE = os.environ.get("PREVIOUS_MODE", "root")
 if PREVIOUS_MODE not in {"web", "file", "user", "root", "integrated"}:
@@ -147,7 +149,7 @@ def main():
     client = paramiko.SSHClient()
     client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
     client.connect(
-        hostname="previous.test",
+        hostname=TARGET_HOST,
         port=22,
         username="jeremy",
         password=PASSWORD,
