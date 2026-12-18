@@ -76,7 +76,7 @@ jobs:
               },
               "challenges/usage-7za-listfile/7za-listfile.md": {
                   "category": "Linux Privilege Escalation",
-                  "level": "medium",
+                  "level": "hard",
                   "tags": ["SQLi", "Password Cracking", "File Upload", "Credential Reuse", "SSH", "Sudo"],
                   "answers": [flags["database"], flags["user"], flags["root"]],
                   "titles": ["Database Flag", "User Flag", "Root Flag"],
