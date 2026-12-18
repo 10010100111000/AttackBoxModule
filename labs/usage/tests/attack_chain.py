@@ -255,7 +255,12 @@ dash_output = run(ssh_base + ["dash@usage.trytopwn.test", "id; cat /home/dash/us
 assert EXPECTED_USER in dash_output and "uid=1000(dash)" in dash_output
 monit_match = re.search(r"allow admin:([a-f0-9]{16})", dash_output)
 assert monit_match, "Monit credential not found in dash's real .monitrc"
-print("PASS: SSH with recovered dash key and read User Flag / Monit config", flush=True)
+dash_root_denial = run(ssh_base + [
+    "dash@usage.trytopwn.test",
+    "test ! -r /root/root.txt && echo ROOT_FLAG_DENIED",
+])
+assert "ROOT_FLAG_DENIED" in dash_root_denial, "dash must not read the Root Flag before privilege escalation"
+print("PASS: dash can read its User Flag but cannot read the protected Root Flag", flush=True)
 
 monit_password = monit_match.group(1)
 xander_output = run([
@@ -264,10 +269,14 @@ xander_output = run([
     "-o", "UserKnownHostsFile=/dev/null",
     "-o", "LogLevel=ERROR",
     "-o", "ConnectTimeout=10",
-    "xander@usage.trytopwn.test", "id; sudo -n -l",
+    "xander@usage.trytopwn.test",
+    "id; sudo -n -l; test ! -r /home/dash/user.txt && echo USER_FLAG_DENIED; test ! -r /root/root.txt && echo ROOT_FLAG_DENIED",
 ])
 assert "uid=1001(xander)" in xander_output and "/usr/bin/7za" in xander_output
-print("PASS: Monit credential reuse authenticates the real xander system account", flush=True)
+assert "USER_FLAG_DENIED" in xander_output and "ROOT_FLAG_DENIED" in xander_output, (
+    "xander must not directly read dash's User Flag or the Root Flag", xander_output
+)
+print("PASS: Monit credential reuse authenticates xander; Unix permissions deny direct User/Root Flag reads", flush=True)
 
 # Exercise p7zip's real @listfile parsing under the real sudo rule. The
 # symlinked listfile is /root/root.txt; its contents are disclosed in 7za's
