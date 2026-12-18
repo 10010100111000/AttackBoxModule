@@ -1053,8 +1053,8 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 - 入口：Web 专项直接提供 `http://<靶机IP>/`；完整 Root 综合题不披露 HTTP URL，从平台提供的初始目标开始侦察。Apache 默认 vhost 可直接通过 IP 访问，无需 hosts。
 - 结构：Web 专项在 XXE 读取 PHP 配置凭据处结束；Root 综合题从全新实例重走 XXE、凭据发现、SSH development、sudo Skytrain 和 Python eval。Skytrain 作为综合题最后阶段，不单独成题。
 - E2E：`labs/bountyhunter/tests/attack_path.py` 是独立非 root player，从 HTTP 首页开始走门户、正常 XML、XXE 读取配置、SSH User Flag、sudo Skytrain eval、UID 0 和 Root Flag；`bountyhunter-e2e.yml` 在一个干净 target 上执行全链，非容器内直接读取 Flag。
-- **发布阻断：** `labs/bountyhunter/flags/releases/` 尚无正式版本 Manifest；`flags/user.txt`、`flags/root.txt` 与 Root 综合题答案仍为 `*_default` 占位值。E2E 仅生成 CI 临时 Flag；正式发布仍依赖手动运行 `.github/workflows/bountyhunter-release.yml`。
-- 判定：当前两道题的结构已修订；正式 Flag release 仍 BLOCK。
+- 历史发布阻断已关闭：正式 `0.1.0` Manifest 已存在，User/Root 两枚 Flag 与镜像 seeds、Root 综合题答案一致；Dockerfile 和 entrypoint 均校验 Manifest 与烘焙 Flag。当前 E2E 先验证已提交的正式版本，再另行生成 CI-only Flag 对，用于独立目标玩家路径，不替代正式 release。
+- 判定：正式 Flag release 不再 BLOCK；仍需按本轮 IP-first 修订后的最新玩家 E2E 结果决定是否最终关闭。
 
 
 ## Cap 审查记录（2026-12-14）
@@ -1521,3 +1521,12 @@ Usage Lab 关闭后，开始核对 catalog 中遗留的 E2E 状态。以下 Run 
 - E2E：Run #49970041702 成功。工作流先构建目标，再用第一个全新容器执行 Web→User 阶段；移除该容器后，第二个全新容器执行完整 Web→User→Root 玩家路径；随后重启 Root 目标并检查页面、SSH 与 Flag 持久性。Root 路径通过真实 vm2 PoC、外部 Hashcat、SSH、sudo 备份、非特权 pspy 观察 MySQL 客户端参数、su root 及精确 Root Flag 比对完成。没有将直接读取目标 Flag 文件作为玩家路径证据。
 - 静态合同：Run #49970162139 成功，验证 Web IP 入口、Root 不披露 HTTP/攻击阶段、用户名不提前泄露、Hint 与 Quiz 块数量、Root 累计 User+Root Flag，以及 generator/Manifest/seed 同步。
 - 判定：Web Challenge PASS；Root Challenge PASS；Lab 完整玩家链 PASS。复用上述最新有效 E2E 与静态合同，不重复运行 Docker。
+
+## BountyHunter 二次复核补充（2026-12-19）
+
+- 原始依据：0xdf（2021-12-11）https://0xdf.gitlab.io/2021/12/11/htb-bountyhunter.html；Ilias1988（2026-11-24）https://ilias1988.me/writeups/hackthebox/machines/bountyhunter/；haxez https://haxez.org/hack-the-box-bountyhunter/。原始路径为 Base64 XML 报告 → PHP SimpleXML/libxml XXE → php://filter 读取 db.php → development 凭据复用 SSH → sudo Skytrain ticketValidator.py → Python eval → root。
+- 正式 Flag 核对：当前 0.1.0 Manifest 存在；User/Root Flag 与 flags/user.txt、flags/root.txt、Dockerfile 构建断言及 Root Challenge 两枚累计答案一致。此前“无 Manifest / default 占位值”的发布阻断已过期。
+- 正文修正：Root 综合题已删除“从初始状态开始”这类内部验收措辞；Web XXE 专项仅考核配置凭据发现，不虚构 Web Flag；Root 综合题 Quiz 累计 User+Root。
+- 入口/E2E 缺陷：原 workflow 使用 Docker network alias `bountyhunter-target` 作为 Web 和 SSH 入口，未严格验证题面声明的字面 IP-first 入口。现已修改 attacker、Web-stage 和 workflow：由 docker inspect 获取每个独立目标实际 IPv4；Web/Root/Chromium 均通过该字面 IP 发起请求，SSH 也连接同一 IP；脚本拒绝非 IP hostname。重启检查同样使用目标 IP。
+- 首次复验 #50341292190 未进入 Docker E2E：静态预检仍要求 Root 正文包含“从初始状态开始”，与项目提示词的玩家文案规则冲突。已修正检查器，改为禁止该内部措辞。该失败是旧静态断言不兼容，不是靶机利用链失败。
+- 最新 IP-first 复验：Run #50341379470 已排队，包含正式 Manifest 校验、CI-only Flag 合同、镜像构建、桌面 Chromium、独立 Web-only XXE 凭据发现、独立 Root 完整玩家链及重启后的 HTTP/SSH 检查。待该 Run 全部完成后再关闭 Lab/Challenge。
