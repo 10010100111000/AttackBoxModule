@@ -1,0 +1,79 @@
+name: Artificial Challenge content contract
+
+on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "challenges/artificial-web/**"
+      - "challenges/artificial/**"
+      - "labs/artificial/flags/**"
+      - "labs/artificial/config/supervisord.conf"
+      - "labs/artificial/config/root-scripts-config.json"
+      - "scripts/generate_artificial_release.py"
+      - "labs/artificial/tests/validate_release.py"
+      - ".github/workflows/artificial-content.yml"
+  pull_request:
+    paths:
+      - "challenges/artificial-web/**"
+      - "challenges/artificial/**"
+      - "labs/artificial/flags/**"
+      - "labs/artificial/config/supervisord.conf"
+      - "labs/artificial/config/root-scripts-config.json"
+      - "scripts/generate_artificial_release.py"
+      - "labs/artificial/tests/validate_release.py"
+      - ".github/workflows/artificial-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  content-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify immutable release, Challenge metadata, Quiz and Hint contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_artificial_release.py labs/artificial/tests/validate_release.py
+          python3 scripts/generate_artificial_release.py --version 1.0.0
+          git diff --exit-code -- labs/artificial/flags labs/artificial/config/supervisord.conf labs/artificial/config/root-scripts-config.json challenges/artificial-web challenges/artificial
+          python3 labs/artificial/tests/validate_release.py
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          checks = {
+              "challenges/artificial-web/Artificial Web.md": (
+                  "Web Security", ["Insecure Deserialization"], "easy", 2
+              ),
+              "challenges/artificial/Artificial.md": (
+                  "Linux Privilege Escalation",
+                  ["Insecure Deserialization", "Password Cracking", "SSH", "Command Injection"],
+                  "easy", 6
+              ),
+          }
+          for path, (category, tags, difficulty, expected_flags) in checks.items():
+              content = Path(path).read_text(encoding="utf-8")
+              frontmatter = content.split("---", 2)[1]
+              assert re.search(rf"(?m)^category: {re.escape(category)}$", frontmatter), path
+              assert re.search(rf"(?m)^level: {re.escape(difficulty)}$", frontmatter), path
+              assert re.search(r"(?m)^lab: artificial$", frontmatter), path
+              actual_tags = re.findall(r"(?m)^  - (.+)$", frontmatter)
+              assert actual_tags == tags, (path, actual_tags, tags)
+              blocks = content.split("~~~quiz\n")[1:]
+              assert len(blocks) == expected_flags, (path, len(blocks), expected_flags)
+              answers = re.findall(r'(?m)^answer: "([^"]+)"$', content)
+              assert len(answers) == expected_flags, path
+              for index, part in enumerate(blocks, 1):
+                  block = part.split("\n~~~", 1)[0]
+                  assert re.search(r"(?m)^kind: flag$", block), (path, index)
+                  assert re.search(r"(?m)^match: trim$", block), (path, index)
+                  hint = re.search(r"(?ms)^hint:\s*(?:\|\s*\n((?:[ \t].*\n?)+)|(\S.*))", block)
+                  assert hint and any(group and group.strip() for group in hint.groups()), (path, index, "missing Hint")
+              if path.endswith("Artificial Web.md"):
+                  assert "artificial.trytopwn.test" in content
+                  assert "<TARGET_IP> artificial.trytopwn.test" in content
+                  assert "Root Flag" not in content and "SSH" not in content
+          print("PASS: Artificial Web/Integrated category, tags, Easy difficulty, cumulative Flag answers and every Quiz Hint")
+          PY
