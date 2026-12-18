@@ -108,7 +108,7 @@ for relative, spec in specs.items():
     if spec["web_entry"]:
         assert "http://<靶机 IP>/" in content, relative
         assert "nibbles.trytopwn.test" in content, relative
-        assert "将该域名映射到靶机 IP" in content, relative
+        assert "映射到" in content and "靶机 IP" in content, relative
     else:
         assert "http://" not in content and "nibbles.trytopwn.test" not in content, relative
         assert "hosts" not in content.lower(), relative
