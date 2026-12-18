@@ -12,6 +12,10 @@ on:
       - '.github/workflows/perfection-lab.yml'
   workflow_dispatch:
 
+concurrency:
+  group: perfection-lab-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
