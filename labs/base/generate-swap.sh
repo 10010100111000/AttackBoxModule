@@ -8,7 +8,7 @@ LOGIN_DIR="${LOGIN_DIR:-/var/www/html/login}"
 cd "$LOGIN_DIR"
 rm -f .login.php.swp login.php.swp
 
-VIM_BIN="$(command -v vim.tiny || command -v vim)"
+VIM_BIN="$(command -v vim)"
 test -n "$VIM_BIN"
 
 TERM=xterm "$VIM_BIN" -Nu NONE -i NONE -es -c 'call setline("$", getline("$") . " ")' -c 'sleep 30' login.php >/tmp/base-vim-swap.log 2>&1 &
