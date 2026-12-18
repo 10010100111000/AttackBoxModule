@@ -60,15 +60,15 @@ jobs:
               ),
               "challenges/nocturnal-backup/Nocturnal Backup.md": (
                   ["web_idor", "web_rce"], "Web Security", "medium",
-                  ["Command Injection"], "web"
+                  ["Command Injection", "IDOR"], "web"
               ),
               "challenges/nocturnal-ssh/Nocturnal SSH.md": (
                   ["web_idor", "web_rce", "user"], "Linux Fundamentals", "easy",
-                  ["Password Cracking", "SSH"], "host"
+                  ["Password Cracking", "SSH", "IDOR", "Command Injection"], "host"
               ),
               "challenges/nocturnal-ispconfig/Nocturnal ISPConfig.md": (
                   ["web_idor", "web_rce", "user", "root"], "Linux Privilege Escalation",
-                  "medium", ["Credential Reuse", "SSH", "PHP Code Injection"], "host"
+                  "medium", ["PHP Code Injection", "Credential Reuse", "SSH", "Password Cracking", "IDOR", "Command Injection"], "host"
               ),
           }
 
