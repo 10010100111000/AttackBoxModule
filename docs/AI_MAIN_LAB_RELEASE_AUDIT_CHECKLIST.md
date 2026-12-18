@@ -1529,4 +1529,5 @@ Usage Lab 关闭后，开始核对 catalog 中遗留的 E2E 状态。以下 Run 
 - 正文修正：Root 综合题已删除“从初始状态开始”这类内部验收措辞；Web XXE 专项仅考核配置凭据发现，不虚构 Web Flag；Root 综合题 Quiz 累计 User+Root。
 - 入口/E2E 缺陷：原 workflow 使用 Docker network alias `bountyhunter-target` 作为 Web 和 SSH 入口，未严格验证题面声明的字面 IP-first 入口。现已修改 attacker、Web-stage 和 workflow：由 docker inspect 获取每个独立目标实际 IPv4；Web/Root/Chromium 均通过该字面 IP 发起请求，SSH 也连接同一 IP；脚本拒绝非 IP hostname。重启检查同样使用目标 IP。
 - 首次复验 #50341292190 未进入 Docker E2E：静态预检仍要求 Root 正文包含“从初始状态开始”，与项目提示词的玩家文案规则冲突。已修正检查器，改为禁止该内部措辞。该失败是旧静态断言不兼容，不是靶机利用链失败。
-- 最新 IP-first 复验：Run #50341379470 已排队，包含正式 Manifest 校验、CI-only Flag 合同、镜像构建、桌面 Chromium、独立 Web-only XXE 凭据发现、独立 Root 完整玩家链及重启后的 HTTP/SSH 检查。待该 Run 全部完成后再关闭 Lab/Challenge。
+- 最新 IP-first 复验：Run #50341379470 全绿。正式 0.1.0 Manifest 与 seeds/Quiz 先行校验；CI-only Manifest 合同、镜像构建、桌面 Chromium、独立 Web-only XXE 凭据发现、独立 Root 目标上的 XXE→development SSH/User Flag→sudo Skytrain eval/UID 0/Root Flag、目标重启后的 IP-first HTTP/SSH 检查及资源记录全部通过。两个阶段使用两个全新目标，攻击端从 docker inspect 返回的字面 IPv4 开始，SSH 也使用同一 IPv4；没有使用 Docker DNS alias。首次 #50341292190 仅因旧静态断言要求题面包含“从初始状态开始”而在 Docker 前失败；已修正为禁止该内部验收措辞，不将旧失败误判为运行时故障。
+- 最终判定：XML External Entity Web Challenge PASS；BountyHunter Root 综合 Challenge PASS；Lab PASS。正式 Flag release、入口、Quiz/Hint、真实组件利用路径、独立玩家 E2E 与桌面浏览器验收均已闭环。
