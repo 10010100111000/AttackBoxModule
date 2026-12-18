@@ -148,7 +148,8 @@ assert run_php("test -r /root/root.txt; echo $?").strip() == "1"
 # user-owned monitor script that the real sudoers entry permits.
 output = run_php(
     "cd /home/nibbler && unzip -oq personal.zip && "
-    "test -w personal/stuff/monitor.sh && sudo -n -l"
+    "test -w personal/stuff/monitor.sh && "
+    "test \"$(stat -c %a personal/stuff/monitor.sh)\" = 777 && sudo -n -l"
 )
 assert "monitor.sh" in output and "NOPASSWD" in output, output
 
