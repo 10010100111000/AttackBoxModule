@@ -111,6 +111,7 @@
     "hash_type": "SHA-256 / Hashcat mode 1400",
     "policy": "susan_nasus_ followed by a decimal integer from 1 through 1,000,000,000",
     "acceptance": "Hashcat incremental mask attack covers one through nine digits against the original hash; no precomputed plaintext or test-only shortcut is used.",
-    "timeout_seconds": 1200
+    "timeout_seconds": 1200,
+    "ssh_credential": "Susan's /etc/shadow SHA-512 entry is generated from the same original policy-conforming password recovered from the published SQLite SHA-256 hash; Hashcat output must authenticate over real SSH."
   }
 }
