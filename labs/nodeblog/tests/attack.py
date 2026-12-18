@@ -10,6 +10,11 @@ import urllib.parse
 import urllib.request
 
 BASE = os.environ.get("TARGET_URL", "http://nodeblog-target:5000").rstrip("/")
+parsed_base = urllib.parse.urlsplit(BASE)
+if parsed_base.port != 5000 or not parsed_base.hostname:
+    raise SystemExit("NodeBlog player must start at the target's literal IP:5000 entry")
+socket.inet_aton(parsed_base.hostname)
+print(f"PASS: initial NodeBlog requests use literal IP:5000 ({parsed_base.hostname})")
 CHALLENGE_MODE = os.environ.get("CHALLENGE_MODE", "complete")
 if CHALLENGE_MODE not in {"nosql", "xxe", "complete"}:
     raise SystemExit("CHALLENGE_MODE must be nosql, xxe or complete")
