@@ -15,7 +15,7 @@ export default function SignIn() {
       redirect: false,
       username,
       password,
-      callbackUrl: "/docs"
+      callbackUrl: `${window.location.origin}/docs`
     });
     if (result && result.ok) {
       window.location.assign(result.url || "/docs");
