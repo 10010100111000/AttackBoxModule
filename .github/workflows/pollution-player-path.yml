@@ -14,6 +14,7 @@ on:
       - "labs/pollution/sql/**"
       - "labs/pollution/flags/**"
       - "labs/pollution/tests/**"
+      - ".github/workflows/pollution-player-path.yml"
   workflow_dispatch:
 
 permissions:
