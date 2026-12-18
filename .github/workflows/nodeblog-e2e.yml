@@ -15,7 +15,6 @@ on:
       - "labs/nodeblog/scripts/entrypoint.sh"
       - "labs/nodeblog/tests/attack.py"
       - "labs/nodeblog/flags/**"
-      - "scripts/generate_nodeblog_release.py"
       - ".github/workflows/nodeblog-e2e.yml"
   push:
     branches: [audit/main-labs-challenge-quality-20261214]
@@ -32,7 +31,6 @@ on:
       - "labs/nodeblog/scripts/entrypoint.sh"
       - "labs/nodeblog/tests/attack.py"
       - "labs/nodeblog/flags/**"
-      - "scripts/generate_nodeblog_release.py"
       - ".github/workflows/nodeblog-e2e.yml"
 permissions:
   contents: read
