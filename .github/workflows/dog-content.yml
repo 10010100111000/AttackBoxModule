@@ -82,7 +82,7 @@ jobs:
                   assert re.search(r"(?m)^kind: flag$", quiz), (name, index)
                   assert re.search(r"(?m)^hint:\s*\S", quiz), (name, index)
               if is_web:
-                  assert "**访问入口：** \`http://<靶机IP>:80/\`" in text
+                  assert "**访问入口：** " + chr(96) + "http://<靶机IP>:80/" + chr(96) in text
                   assert not re.search(r"(?i)hosts|dog\.test|dog\.htb", text)
               else:
                   assert not re.search(r"https?://|:\d{2,5}|\bhosts\b|dog\.test|dog\.htb", text, re.I), name
