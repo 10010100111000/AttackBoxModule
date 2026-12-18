@@ -787,6 +787,19 @@ jobs:
                       continue
                   if check.returncode != 1:
                       raise SystemExit(f'Cannot compare release commits for {record["slug"]}')
+              previous = {
+                  "image": machine.get("published_image"),
+                  "immutable_tag": machine.get("published_image_immutable_tag"),
+                  "commit": machine.get("published_commit"),
+                  "digest": machine.get("published_image_digest") or machine.get("image_digest"),
+                  "version": machine.get("published_image_version") or "legacy-unversioned",
+                  "evidence": machine.get("image_publish_evidence")
+              }
+              if previous["image"] and (previous["image"] != record["image"] or previous["digest"] != record["digest"]):
+                  history = machine.setdefault("published_image_history", [])
+                  identity = (previous["image"], previous["digest"], previous["commit"])
+                  if not any((item.get("image"), item.get("digest"), item.get("commit")) == identity for item in history):
+                      history.append(previous)
               machine["published_image"] = record["image"]
               machine["published_image_immutable_tag"] = record["immutable_tag"]
               machine["published_commit"] = record["commit"]
