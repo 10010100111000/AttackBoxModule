@@ -44,7 +44,6 @@ jobs:
           docker build -f labs/era/Dockerfile -t ttp-era:ci labs/era
           docker build -f labs/era/tests/attacker.Dockerfile -t ttp-era-attacker:ci labs/era
       - name: Start fresh Era target
-        run: docker run -d --name era-ci --network era-e2e --network-alias target --memory 1g --cpus 2 ttp-era:ci
       - name: Verify services, application and image assets
         run: bash labs/era/tests/smoke.sh era-ci
       - name: Run Era end-to-end normal-service journey
@@ -70,7 +69,6 @@ jobs:
           for challenge in archive identity ftp user root integrated; do
             echo "=== Fresh Era target for $challenge Challenge ==="
             docker rm -f era-player-target >/dev/null 2>&1 || true
-            docker run -d --name era-player-target --network era-e2e --network-alias target --memory 1g --cpus 2 ttp-era:ci >/dev/null
             ready=0
             for i in $(seq 1 60); do
               status="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}starting{{end}}' era-player-target)"
@@ -79,7 +77,9 @@ jobs:
               sleep 3
             done
             test "$ready" = 1
-            docker run --rm --network era-e2e --name attacker -e ERA_STAGE="$challenge" ttp-era-attacker:ci
+            target_ip="$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' era-player-target)"
+            python3 -c 'import ipaddress,sys; ipaddress.ip_address(sys.argv[1])' "$target_ip"
+            docker run --rm --network era-e2e --name attacker -e ERA_STAGE="$challenge" -e ERA_TARGET_IP="$target_ip" ttp-era-attacker:ci
             docker rm -f era-player-target >/dev/null
           done
           echo "PASS: all five focused Era Challenges and the integrated Era Challenge completed from fresh targets"
