@@ -168,7 +168,6 @@ jobs:
         run: |
           set -euo pipefail
           docker run -d --name bountyhunter-web --network bountyhunter-e2e \
-            --network-alias bountyhunter-target \
             --memory 192m --cpus 1 --pids-limit 128 \
             ttp-bountyhunter:e2e >/dev/null
           ready=0
@@ -183,11 +182,14 @@ jobs:
             sleep 2
           done
           test "$ready" = 1
+          target_ip="$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' bountyhunter-web)"
+          python3 -c 'import ipaddress,sys; ipaddress.ip_address(sys.argv[1])' "$target_ip"
+          echo "BOUNTYHUNTER_TARGET_IP=$target_ip" >> "$GITHUB_ENV"
 
       - name: Verify desktop browser workflow on the Web target
         run: |
           docker run --rm --network bountyhunter-e2e \
-            -e TARGET_URL=http://bountyhunter-target \
+            -e TARGET_URL="http://${BOUNTYHUNTER_TARGET_IP}" \
             ttp-bountyhunter-browser:e2e
 
       - name: Verify Web-only XXE credential discovery from a non-root player
@@ -195,7 +197,7 @@ jobs:
           EXPECTED_WEB_CREDENTIAL: ${{ steps.contract.outputs.credential }}
         run: |
           docker run --rm --network bountyhunter-e2e \
-            -e TARGET_URL=http://bountyhunter-target \
+            -e TARGET_URL="http://${BOUNTYHUNTER_TARGET_IP}" \
             -e EXPECTED_WEB_CREDENTIAL \
             --entrypoint python3 \
             ttp-bountyhunter-attacker:e2e /tests/web_stage.py
@@ -218,7 +220,6 @@ jobs:
         run: |
           set -euo pipefail
           docker run -d --name bountyhunter-root --network bountyhunter-e2e \
-            --network-alias bountyhunter-target \
             --memory 192m --cpus 1 --pids-limit 128 \
             ttp-bountyhunter:e2e >/dev/null
           ready=0
@@ -233,6 +234,9 @@ jobs:
             sleep 2
           done
           test "$ready" = 1
+          target_ip="$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' bountyhunter-root)"
+          python3 -c 'import ipaddress,sys; ipaddress.ip_address(sys.argv[1])' "$target_ip"
+          echo "BOUNTYHUNTER_TARGET_IP=$target_ip" >> "$GITHUB_ENV"
 
       - name: Verify the independent Web-to-User-to-Root player path
         env:
@@ -240,7 +244,7 @@ jobs:
           EXPECTED_ROOT_FLAG: ${{ steps.contract.outputs.root }}
         run: |
           docker run --rm --network bountyhunter-e2e \
-            -e TARGET_URL=http://bountyhunter-target \
+            -e TARGET_URL="http://${BOUNTYHUNTER_TARGET_IP}" \
             -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
             ttp-bountyhunter-attacker:e2e
 
@@ -257,11 +261,14 @@ jobs:
           done
           test "$ready" = 1
           docker run --rm --network bountyhunter-e2e \
+            -e BOUNTYHUNTER_TARGET_IP="$BOUNTYHUNTER_TARGET_IP" \
             --entrypoint python3 ttp-bountyhunter-attacker:e2e -c '
-          import socket, urllib.request
-          with urllib.request.urlopen("http://bountyhunter-target/", timeout=8) as response:
+          import os, socket, urllib.request, ipaddress
+          target_ip = os.environ["BOUNTYHUNTER_TARGET_IP"]
+          ipaddress.ip_address(target_ip)
+          with urllib.request.urlopen("http://" + target_ip + "/", timeout=8) as response:
               assert response.status == 200 and b"Bounty Hunters" in response.read()
-          with socket.create_connection(("bountyhunter-target", 22), timeout=6) as conn:
+          with socket.create_connection((target_ip, 22), timeout=6) as conn:
               assert conn.recv(64).startswith(b"SSH-2.0-")
           print("PASS: public HTTP and SSH remain available after target restart")
           '
