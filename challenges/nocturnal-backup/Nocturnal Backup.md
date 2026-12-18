@@ -2,6 +2,7 @@
 category: Web Security
 tags:
   - Command Injection
+  - IDOR
 summary: 管理员备份功能会处理用户提供的归档密码。检查输入过滤与实际命令执行之间的边界。
 level: medium
 lab: nocturnal
