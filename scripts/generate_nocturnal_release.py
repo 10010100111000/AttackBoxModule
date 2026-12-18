@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate versioned Nocturnal Flags and synchronize all four Challenge answers."""
+"""Generate versioned Nocturnal Flags and synchronize cumulative Challenge answers."""
 from __future__ import annotations
 
 import argparse
@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 LAB = ROOT / "labs/nocturnal"
 MANIFEST_DIR = LAB / "flags/releases"
-VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
+VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 CHALLENGES = {
     "web_idor": ROOT / "challenges/nocturnal-file-access/Nocturnal File Access.md",
@@ -33,9 +33,11 @@ CUMULATIVE_FLAGS = {
     "root": ("web_idor", "web_rce", "user", "root"),
 }
 
+
 def new_flag() -> str:
     token = base64.b32encode(secrets.token_bytes(10)).decode("ascii").rstrip("=").lower()
     return f"TTP{{{token}}}"
+
 
 def main() -> None:
     parser = argparse.ArgumentParser()
@@ -75,13 +77,7 @@ def main() -> None:
     for name, path in CHALLENGES.items():
         challenge = path.read_text(encoding="utf-8")
         expected = [flags[item] for item in CUMULATIVE_FLAGS[name]]
-        answers = re.findall(r'(?m)^answer: "([^"]+)"
-
-    print(f"Nocturnal release {version}: {action}; four distinct Flag seeds and Challenge answers synchronized")
-
-if __name__ == "__main__":
-    main()
-, challenge)
+        answers = re.findall(r'(?m)^answer: "([^"]+)"$', challenge)
         if answers != expected or "lab: nocturnal" not in challenge:
             raise SystemExit(
                 f"{name} Challenge must map to Lab nocturnal and contain cumulative Flags "
@@ -89,13 +85,7 @@ if __name__ == "__main__":
             )
         answer_iter = iter(expected)
         updated, count = re.subn(
-            r'(?m)^answer: "[^"]+"
-
-    print(f"Nocturnal release {version}: {action}; four distinct Flag seeds and Challenge answers synchronized")
-
-if __name__ == "__main__":
-    main()
-,
+            r'(?m)^answer: "[^"]+"$',
             lambda _match: f'answer: "{next(answer_iter)}"',
             challenge,
         )
@@ -103,7 +93,8 @@ if __name__ == "__main__":
             raise SystemExit(f"could not synchronize cumulative {name} Challenge answers")
         path.write_text(updated, encoding="utf-8")
 
-    print(f"Nocturnal release {version}: {action}; four distinct Flag seeds and Challenge answers synchronized")
+    print(f"Nocturnal release {version}: {action}; four distinct Flag seeds and cumulative Challenge answers synchronized")
+
 
 if __name__ == "__main__":
     main()
