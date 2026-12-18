@@ -78,6 +78,12 @@ jobs:
               "user": ("labs/nocturnal/flags/user.txt", "challenges/nocturnal-ssh/Nocturnal SSH.md"),
               "root": ("labs/nocturnal/flags/root.txt", "challenges/nocturnal-ispconfig/Nocturnal ISPConfig.md"),
           }
+          cumulative = {
+              "web_idor": ["web_idor"],
+              "web_rce": ["web_idor", "web_rce"],
+              "user": ["web_idor", "web_rce", "user"],
+              "root": ["web_idor", "web_rce", "user", "root"],
+          }
           assert manifest["version"] == version and set(flags) == set(paths)
           assert len(set(flags.values())) == 4
           for name, (seed_path, challenge_path) in paths.items():
@@ -85,7 +91,33 @@ jobs:
               assert pathlib.Path(seed_path).read_text().strip() == flags[name]
               challenge = pathlib.Path(challenge_path).read_text()
               assert "lab: nocturnal" in challenge
-              assert re.findall(r'(?m)^answer: "([^"]+)"$', challenge) == [flags[name]]
+              expected_answers = [flags[item] for item in cumulative[name]]
+              assert re.findall(r'(?m)^answer: "([^"]+)"
+              print("::add-mask::" + flags[name])
+          print("PASS: Manifest = all four image seeds = all four Challenge answers")
+          PY
+
+      - name: Commit validated release artifacts
+        if: github.event_name != 'pull_request' && github.ref_name == 'main'
+        env:
+          RELEASE_VERSION: ${{ inputs.version || '0.1.0' }}
+          BRANCH_NAME: ${{ github.event.pull_request.head.ref || github.ref_name }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "labs/nocturnal/flags/releases/$RELEASE_VERSION.json" \
+            labs/nocturnal/flags/web-idor.txt labs/nocturnal/flags/web-rce.txt \
+            labs/nocturnal/flags/user.txt labs/nocturnal/flags/root.txt \
+            "challenges/nocturnal-file-access/Nocturnal File Access.md" \
+            "challenges/nocturnal-backup/Nocturnal Backup.md" \
+            "challenges/nocturnal-ssh/Nocturnal SSH.md" \
+            "challenges/nocturnal-ispconfig/Nocturnal ISPConfig.md"
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(nocturnal): generate four Flags for $RELEASE_VERSION"
+            git push origin "HEAD:$BRANCH_NAME"
+          fi
+, challenge) == expected_answers
               print("::add-mask::" + flags[name])
           print("PASS: Manifest = all four image seeds = all four Challenge answers")
           PY
