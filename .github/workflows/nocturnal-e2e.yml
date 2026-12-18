@@ -106,6 +106,9 @@ jobs:
               assert pathlib.Path(seeds[name]).read_text().strip() == flags[name]
               for answer in expected_answers:
                   print("::add-mask::" + answer)
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              for name, value in flags.items():
+                  output.write(f"{name.upper()}={value}\\n")
           PY
           python3 -m py_compile scripts/generate_nocturnal_release.py labs/nocturnal/scripts/seed.py labs/nocturnal/tests/acceptance.py labs/nocturnal/tests/browser_acceptance.py
 
