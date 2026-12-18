@@ -1,5 +1,5 @@
 name: Build and publish lab images
-# Pull requests validate startup/health; main publishes changed lab images.
+# PR and audit-branch pushes validate affected Labs; only main publishes changed images.
 
 on:
   pull_request:
@@ -66,7 +66,7 @@ jobs:
 
           owner = os.environ['GITHUB_REPOSITORY_OWNER'].lower()
           publishing = event == 'workflow_dispatch'
-          automatic_publish = event == 'push'
+          automatic_publish = event == 'push' and os.environ.get('GITHUB_REF') == 'refs/heads/main'
           version = os.environ.get('RELEASE_VERSION', '').strip()
 
           if publishing:
@@ -102,7 +102,7 @@ jobs:
                   except ValueError:
                       continue
                   # Docs, test harnesses and release generators do not change the published image.
-                  if 'tests' in rel.parts or rel.name in {'README.md', 'generate_release.py', 'generate_caption_release.py'}:
+                  if 'tests' in rel.parts or rel.name == 'README.md':
                       continue
                   candidate = root / rel
                   if candidate.is_file():
@@ -166,7 +166,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
-        if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
+        if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' }}
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -278,9 +278,9 @@ jobs:
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.version=${{ matrix.version }}
           cache-from: type=gha,scope=lab-${{ matrix.slug }}
-          # PR tokens can read the shared GHA cache but may not write it.
+          # PR and audit-branch validation jobs only read the shared cache.
           # Only main/explicit releases export cache layers.
-          cache-to: ${{ github.event_name != 'pull_request' && format('type=gha,mode=max,scope=lab-{0}', matrix.slug) || '' }}
+          cache-to: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' ? format('type=gha,mode=max,scope=lab-{0}', matrix.slug) : '' }}
       - name: Check startup and health
         if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/audit/main-labs-challenge-quality-20261214')
         env:
@@ -548,7 +548,7 @@ jobs:
             docker stats --no-stream --format="Environment runtime memory: {{.MemUsage}}" "$test_container"
           fi
       - name: Publish built image
-        if: (github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.slug != 'race' && matrix.slug != 'previse' && matrix.slug != 'horizontall') || github.event_name == 'workflow_dispatch'
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
         env:
           IMAGE: ${{ matrix.image }}
           SHA_IMAGE: ${{ matrix.sha_image }}
