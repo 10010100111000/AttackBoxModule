@@ -3,7 +3,9 @@ category: Linux Privilege Escalation
 tags:
   - Command Injection
   - Sudo
-  - Firewall
+  - Credential Reuse
+  - SSH
+  - SQLi
 summary: "赛事平台在资格确认后提供网络管理功能，请检查这些业务职责之间的权限边界。"
 level: hard
 lab: union
