@@ -34,7 +34,10 @@ with sync_playwright() as p:
 
     page.get_by_role("link", name="Read the Docs").click()
     page.wait_for_url("**/signin**")
-    check(page.locator("#username").is_visible() and page.locator("#password").is_visible(),
+    page.get_by_role("heading", name="Sign in to PreviousJS").wait_for(timeout=10000)
+    page.get_by_label("Username").wait_for(timeout=10000)
+    page.get_by_label("Password").wait_for(timeout=10000)
+    check(page.get_by_label("Username").is_visible() and page.get_by_label("Password").is_visible(),
           "protected Docs navigation redirects to the real sign-in form")
 
     page.locator("#username").fill("invalid-user")
@@ -46,6 +49,7 @@ with sync_playwright() as p:
     page.locator("#password").fill(PASSWORD)
     page.get_by_role("button", name="Continue").click()
     page.wait_for_url("**/docs")
+    page.get_by_role("heading", name="Build with confidence.").wait_for(timeout=10000)
     check(page.get_by_role("heading", name="Build with confidence.").is_visible(),
           "valid sign-in creates a session and opens Docs Overview")
 
@@ -58,6 +62,7 @@ with sync_playwright() as p:
     for route, heading in routes:
         page.locator("aside.sidebar").get_by_role("link", name=heading, exact=True).click()
         page.wait_for_url("**" + route)
+        page.get_by_role("heading", name=heading).wait_for(timeout=10000)
         check(page.get_by_role("heading", name=heading).is_visible(), "sidebar click opens Docs route: " + route)
         for link in page.locator("aside.sidebar a[href^='/']").all():
             href = link.get_attribute("href")
@@ -74,6 +79,7 @@ with sync_playwright() as p:
 
     page.locator("aside.sidebar").get_by_role("link", name="previousJS", exact=True).click()
     page.wait_for_url(BASE + "/")
+    page.get_by_role("heading", name="Build what comes next.").wait_for(timeout=10000)
     check(page.get_by_role("heading", name="Build what comes next.").is_visible(),
           "brand navigation returns to the public homepage")
 
