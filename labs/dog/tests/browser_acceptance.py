@@ -87,12 +87,14 @@ with sync_playwright() as playwright:
     editor.wait_for(state="visible", timeout=10000)
     ok(True, "native Backdrop edit form exposes the title field and visible rich-text editor")
 
+    # Password recovery is an anonymous workflow; leave the authenticated
+    # editorial session before checking its public form.
+    page.goto(BASE + "user/logout", wait_until="domcontentloaded")
     page.goto(BASE + "user/password", wait_until="domcontentloaded")
     page.locator("#user-pass").wait_for(state="visible", timeout=10000)
     ok(page.locator('input[name="name"]').count() == 1,
-       "native password recovery form is available without bypassing its workflow")
+       "native password recovery form is available to anonymous visitors")
 
-    page.goto(BASE + "user/logout", wait_until="domcontentloaded")
     page.goto(BASE + "admin/content", wait_until="domcontentloaded")
     ok(page.locator("#user-login").count() == 1, "restricted content management returns to login after logout")
 
