@@ -82,7 +82,7 @@
 - Era：完整综合玩家链 Run #49407750300 已通过；独立 Challenge 文件仍有累计映射待复核项，不重复执行已通过的集成链。
 - Expressway：Root Challenge 累计 User+Root、User Challenge 单枚 User Flag、入口和 Hint 均由静态 Content Run #49763498118 验证；Service Smoke Run #49764130960 通过真实 sudo 版本、IKE/TFTP 服务和健康检查。旧 Player Run #49763127946 的 User 模式未在 User Flag 后停止，已修正测试与 workflow。最新 Player Run #49764172889 在两个全新目标分别验收：User 模式取得精确 User Flag 后立即停止，Root 模式从新目标重走 IKE→SSH 并验证 User+Root，包含 sudo 1.9.13p3 与 1.9.17 两条 Root 路径。Expressway 标记完成；Lab 仍未收录 catalog，未正式发布。
 
-**当前工作位置（2026-12-19）：Health 与 Underpass 均已完成最新验收。Health #50344897499 全绿（锁定依赖构建、正常业务、Chromium、三个独立 Web/User/Root 玩家目标）；Underpass #50346274344 全绿（字面 IP 入口、真实 daloRADIUS 业务、SNMP→SSH→Mosh Root 连续玩家链及独立阶段）。下一步逐项对账 catalog 中 Dog、Era、Ledger、Strutted 的旧 `partial/configured` 状态与成功 E2E/当前文件差异；只在运行时、Flag 或实际玩家路径变化时重跑，不因 catalog 过期状态盲目重建。**
+**当前工作位置（2026-12-19）：Health #50344897499 与 Underpass #50346274344 已全绿并关闭；Strutted #49758950947 的完整 Web→SSH→Root 链与三个独立 Challenge 目标也已确认通过，catalog 状态已更新。当前仓库有 74 个 Labs 目录和 74 个顶层 Dockerfile；catalog 只收录 72 台，漏收的 CrossFit、Expressway 已在主清单中完成验收。72 条 catalog 记录现为 69 `full_chain_ci/passed`、3 `partial/passed`（Dog、Era、Ledger：有阶段 E2E，但没有连续完整玩家链证据），没有 `configured` 或失败项。下一步核对 Dog、Era、Ledger 是否需要补连续链，或其分阶段 Challenge 设计是否足以作为最终验收；不得把它们误报成未重建，也不得为了状态字段盲目重跑 Docker。**
 
 ## Base 二次复核补充（2026-12-18）
 
