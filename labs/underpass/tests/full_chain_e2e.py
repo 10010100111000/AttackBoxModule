@@ -3,18 +3,21 @@
 from __future__ import annotations
 
 import hashlib
+import ipaddress
 import os
 import re
 import subprocess
 from html.parser import HTMLParser
 from http.cookiejar import CookieJar
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 from urllib.request import build_opener, HTTPCookieProcessor
 
 import check_stages
 
-HOST = os.environ.get("TARGET_HOST", "underpass-target")
-BASE = os.environ.get("TARGET_URL", "http://underpass-target").rstrip("/")
+HOST = os.environ.get("TARGET_HOST", "127.0.0.1")
+BASE = os.environ.get("TARGET_URL", "http://127.0.0.1").rstrip("/")
+ipaddress.ip_address(HOST)
+ipaddress.ip_address(urlsplit(BASE).hostname or "")
 OPERATOR_BASE = BASE + "/daloradius/app/operators/"
 WORDLIST = "/opt/staged-tests/wordlist.txt"
 EXPECTED_HASH = "412DD4759978ACFCC81DEAB01B382403"
