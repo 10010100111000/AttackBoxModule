@@ -4,16 +4,16 @@ tags:
   - NoSQLi
   - XXE
   - Insecure Deserialization
-summary: "从作者访问、文章导入到应用会话，完成一次博客平台的完整 Web 安全评估。"
+summary: "NodeBlog 为作者提供文章编辑与草稿导入功能，请检查内容管理流程和应用身份验证之间的安全边界。"
 level: hard
 lab: nodeblog
 ---
 
-请对 NodeBlog 进行一次完整的 Web 安全评估。从公开博客开始，检查作者访问、文章导入和应用会话处理，并完成各阶段目标。
+NodeBlog 是一个社区博客平台，访客可以浏览公开文章，作者可以维护内容，编辑团队也会导入外部草稿。请从公开页面开始，评估平台内容管理与身份验证的安全边界。
 
 **访问入口：** http://<靶机 IP>:5000/
 
-本挑战围绕博客平台的三个连续 Web 阶段展开。
+完成对博客平台的整体安全评估，并提交本题要求的各项 Flag。
 
 ```quiz
 title: Flag 01 — Authentication Review
