@@ -9,7 +9,7 @@ fi
 mariadbd --user=mysql --skip-networking --socket=/run/mysqld/mysqld.sock &
 db_pid=$!
 cleanup() {
-    kill "${web_pid:-}" "${ssh_pid:-}" "${mailpit_pid:-}" "$db_pid" 2>/dev/null || true
+    kill "${web_pid:-}" "${ssh_pid:-}" "${mailpit_pid:-}" "${cron_pid:-}" "$db_pid" 2>/dev/null || true
     wait 2>/dev/null || true
 }
 trap cleanup EXIT INT TERM
@@ -53,6 +53,8 @@ for i in $(seq 1 30); do
     sleep 1
 done
 curl -fsS http://127.0.0.1:8025/ >/dev/null
+cron -f &
+cron_pid=$!
 ssh-keygen -A >/dev/null 2>&1
 /usr/sbin/sshd -D -e &
 ssh_pid=$!
