@@ -39,7 +39,7 @@ jobs:
           assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
           assert Path("labs/precious/flags/user.txt").read_text().strip() == flag
 
-          path = Path("challenges/precious/PDF 转换审查.md")
+          path = Path("challenges/precious/Precious.md")
           content = path.read_text(encoding="utf-8")
           front = re.match(r"(?s)^---\s*\n(.*?)\n---\s*\n", content)
           assert front, "Challenge frontmatter missing"
