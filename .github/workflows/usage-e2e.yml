@@ -100,7 +100,6 @@ jobs:
             echo "=== Fresh Usage target: $stage Challenge ==="
             docker rm -f "$target" >/dev/null 2>&1 || true
             docker run -d --name "$target" --network "$network" \
-              --network-alias admin.usage.trytopwn.test \
               --memory 768m --cpus 1 --pids-limit 256 \
               ttp-usage:ci >/dev/null
 
@@ -119,10 +118,12 @@ jobs:
 
             if [ "$stage" = blind ]; then
               docker run --rm --network "$network" --memory 256m --cpus 1 --pids-limit 80 \
+                -e TARGET_IP="$target_ip" \
                 --entrypoint python3 ttp-usage-attacker:ci /tests/normal_business.py
             fi
 
             docker run --rm --network "$network" --memory 512m --cpus 1 --pids-limit 128 \
+              -e TARGET_IP="$target_ip" \
               -e USAGE_STAGE="$stage" \
               -e EXPECTED_DB_FLAG="$EXPECTED_DB_FLAG" \
               -e EXPECTED_USER_FLAG="$EXPECTED_USER_FLAG" \
