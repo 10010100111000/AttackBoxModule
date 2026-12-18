@@ -256,7 +256,7 @@
 ### 11-usage
 - [x] `challenges/11-usage/blind-recovery.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据；合并验收证据：Web Security 单题，保留真实 IP:80 与 `usage.trytopwn.test` 必要映射；答案对应 Database Flag，Hint 指向布尔/时间差异与数据库查询行为，不直接给 payload。四个独立 Usage Challenge 的完整 E2E #49718840094 全绿，运行时和 Flag 未变，复用证据。
 ### 12-union-qualifier
-- [x] `challenges/12-union-qualifier/uhc-qualifier.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据；合并验收证据：已连同同一 Lab 的 User `union-ssh-credential-reuse` 与 Root `union/http-header-firewall` 一并检查：Web 单题一枚 UHC Token；User 累计 UHC+User；Root 累计 UHC+User+Root。三个答案与 0.1.0 Manifest/真实种子一致；Hint 已改为可执行的查询分析方向，Root 术语改为 root 用户。发现 `union-e2e.yml` 的 Challenge `paths` 映射原为空，已补齐三份文件的累计答案校验。完整独立阶段 E2E #50058116840 全绿：Manifest/镜像种子/三份 Challenge 答案、正常浏览器流程、三个独立新目标的 Web/User/Root Flag 均通过。
+- [x] `challenges/12-union-qualifier/uhc-qualifier.md` — Web Security / Medium；SQLi 标签；唯一提供 IP:80 初始入口。正文描述 UHC 选手资格业务，Quiz 只提交一枚 UHC Token；Hint 指向正常响应比较、列数确认与查询结果组合，不泄露完整 payload。真实 MariaDB 单列 UNION SQLi 从 `november.flag` 取回 Manifest 中的 UHC Token；与 User/Root 两道题共享同一真实利用链。三阶段独立新目标 E2E #50215457689 全绿；静态内容合同 #50215614610 全绿。公开依据：0xdf HTB Union（2021-11-22）及 Ilias1988（2026-12-04）。
 ### alert
 - [x] `challenges/alert/Blind-Review.md` — Challenge 内容二次复核通过。两段业务背景与总体任务简洁明确，已明确最终取得受保护 Web Flag；Summary、Category、Tags、Medium、IP:8080 入口准确；Quiz 标题已中文化，Question 答案可从分享 URL/HTTP 响应观察，Flag 与 Manifest 一致；Hint 提供方向但不剧透 Payload/完整利用路径。运行时目录经 Docker COPY 语义核实一致。；合并验收证据：正文为两段简洁业务背景与总体目标；已明确最终取得受保护的 Web Flag；Summary 区分分享与团队审阅业务；Web 入口 IP:8080 正确；Category/Tags/Medium 正确；三个 Quiz 标题中文化，`link_share` 与 403 均为可观察事实，Flag 与 Manifest 一致；Hint 只引导比较访客与审阅者的访问范围，不给 Payload/完整路径。复核 Docker `COPY` 后确认 `__DIR__` 实际为 `/srv/alert`，不存在消息目录不一致。
 ### artificial
@@ -671,9 +671,9 @@
 ### underpass-snmp
 - [x] `challenges/underpass-snmp/snmp.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据；合并验收证据：补齐 Linux Fundamentals 分类与 SNMP/Password Cracking/Credential Reuse/SSH 标签；移除“复用综合题 User Flag/不额外创建靶机实例”平台说明。仅含真实 User Flag，不虚构 Web Flag；不提供 HTTP/SSH 端口入口。Hint 对应 SNMP 系统信息、daloRADIUS 账户记录与密码恢复。复用 Run #49274115857 的连续玩家链，Manifest 与 `/home/svcMosh/user.txt` 对应。额外的 `underpass-mosh/mosh.md`（不属于本 180 项母集）也已检查，User+Root 累计答案正确，补齐 Linux Privilege Escalation/Sudo/SSH 元数据，并将摘要中的“管理员权限”改为 root。
 ### union
-- [~] `challenges/union/http-header-firewall.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/union/http-header-firewall.md` — Linux Privilege Escalation / Hard；Command Injection、Sudo、Credential Reuse、SSH、SQLi 标签；正文不披露 HTTP URL、SSH 端口或 Host。Quiz 累计 UHC+User+Root 三枚 Flag；Hint 指向认证状态、HTTP 请求头与 Web 服务账户的 sudo 权限。已修正正文中“本地维护账户负责网络管理”的不准确说法，明确网络访问授权由 Web 服务处理。真实路径为已认证 `firewall.php` 将 `X-Forwarded-For` 拼接进 `system()`，`www-data` 具有 NOPASSWD sudo 权限；E2E 证明 UID 0 并读取精确 Root Flag。三阶段独立新目标 E2E #50215457689、静态内容合同 #50215614610 全绿。
 ### union-ssh-credential-reuse
-- [~] `challenges/union-ssh-credential-reuse/ssh-credential-reuse.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/union-ssh-credential-reuse/ssh-credential-reuse.md` — Linux Fundamentals / Medium；Credential Reuse、SSH、SQLi 标签；正文不提供 HTTP URL、SSH 端口或 Host。Quiz 累计 UHC+User 两枚 Flag；Hint 指向资格认证开启 SSH、应用配置凭据与主机账户复用。真实玩家路径通过 MariaDB `LOAD_FILE` 读取应用配置，再以真实凭据 SSH 登录 `uhc` 取得 User Flag；Root Flag 仍不可由该账户读取。三阶段独立新目标 E2E #50215457689、静态内容合同 #50215614610 全绿。
 ### usage
 - [x] `challenges/usage/Usage.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据；合并验收证据：已补齐 Database+User+Root 三枚累计 Flag；移除非 Web 综合题中的 HTTP URL、端口、Host 映射与平台验收文案。正文任务改为账户恢复、管理功能与主机维护的自然业务叙事；标签补齐 SQLi/Password Cracking/File Upload/Credential Reuse/SSH/Sudo。答案与 0.1.0 Manifest 一致；复用 #50013249941 Integrated 新目标完整链，Database/User/Root 三枚 Flag 精确通过。
 ### usage-7za-listfile
