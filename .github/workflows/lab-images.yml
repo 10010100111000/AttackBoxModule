@@ -171,7 +171,7 @@ jobs:
           image = f'ghcr.io/{repository}:{slug}-v{version}'
           sha_image = f'ghcr.io/{repository}:{slug}-sha-{os.environ["GITHUB_SHA"][:12]}'
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
-              output.write(f'version={version}\\nimage={image}\\nsha_image={sha_image}\\n')
+              output.write(chr(10).join([f'version={version}', f'image={image}', f'sha_image={sha_image}', '']))
           print(f'Allocated {slug} v{version}')
           PY
       - name: Prepare pinned CrushFTP 10.8.0 build 4 BuildKit context
@@ -523,6 +523,7 @@ jobs:
           docker push "$IMAGE"
           docker tag "$IMAGE" "$SHA_IMAGE"
           docker push "$SHA_IMAGE"
-          digest="$(docker buildx imagetools inspect "$IMAGE" --format '{{json .Manifest}}' | sha256sum | awk '{print $1}')"
+          digest="$(docker buildx imagetools inspect "$IMAGE" | awk '/^Digest:/ {print $2; exit}')"
+test -n "$digest"
           printf '%s\\n\\n' '### 镜像已发布' "$IMAGE" "版本：v$VERSION" "Git SHA：$GITHUB_SHA" "提交标签：$SHA_IMAGE" "Manifest 摘要：$digest" >> "$GITHUB_STEP_SUMMARY"
           printf '%s\\n' '部署请使用不可变版本标签，不要使用 latest。' >> "$GITHUB_STEP_SUMMARY"
