@@ -3,6 +3,7 @@
 import http.cookiejar
 import http.client
 import re
+import socket
 import uuid
 import urllib.error
 import urllib.parse
