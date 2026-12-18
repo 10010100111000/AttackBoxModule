@@ -208,7 +208,7 @@ Flag 是玩家通过本题真实漏洞或权限边界取得的**业务目标标�
 - `catalog/web-curriculum.json` 中的 `implemented_skills`、`validated_skills`、`lab_ci_status`、`e2e_ci_status` 按真实验证范围填写。只有真正执行了从公开入口开始的完整攻击链，才能标记完整全链 E2E；分阶段 PASS 不得谎称完整全链已验证。
 - G5 定稿 Challenge、修改 Flag/Quiz 或改变漏洞实现后，必须确保最终待合并提交有匹配的工程 CI、逐阶段 E2E 和 Flag/Quiz 一致性证据；必要时重跑，不能引用变更前的绿灯。
 - CI 失败时阅读 Job/日志，修复真实实现或测试前提后再跑；不得通过删除正常业务、降低断言或增加测试后门伪造 PASS。
-- **合并后**：`main` 的统一镜像工作流依照下节版本与发布门禁处理受构建输入变更影响的 Lab，以及已验收但尚未发布的待发布版本。优先提升已验收产物；确需重建时验证最终产物。不得重新生成或改写 Flag/Challenge，不无条件重跑已经有效的 Flag/Challenge 校验或全链 E2E。分别确认镜像实际发布与后续平台启用，不把“已合并”等同于“已发布”。
+- **合并后**：`main` 的统一镜像工作流只对镜像构建输入发生变化的 Lab 自动重新构建正式镜像，执行启动/Healthcheck 并发布 GHCR。main 不重复运行玩家 E2E 或 Flag/Quiz/Challenge 一致性检查。PR 测试镜像与 main 正式镜像允许有不同 Digest，但必须来自同一已合并源码及一致构建配置。新 Lab 首次发布为 `v1.0.0`，已有 Lab 自动递增正式版本。分别确认镜像实际发布与后续平台启用，不把“已合并”等同于“已发布”。
 - Worker 部署和生产网络不属于本流程范围。
  
 
@@ -229,8 +229,8 @@ Flag 是玩家通过本题真实漏洞或权限边界取得的**业务目标标�
 - **版本独立**：每台 Lab 使用稳定 slug 和独立的三段式镜像版本号，例如 `bike-v1.0.2`；镜像版本与 Flag Manifest 版本分别管理，允许多个镜像版本引用同一个已验收 Flag 版本。业务、依赖、Dockerfile、启动脚本、资源或其他构建输入发生变化时发布新镜像版本；仅修改文案、测试、报告或不进入镜像的生成脚本时不重建、不升镜像版本。Flag 值与教学目标未改变时不得重新生成 Flag。
 - **唯一版本来源**：现有 `catalog/web-curriculum.json` 维护各 Lab 的发布状态及发行记录，关联正式镜像版本、引用的 Flag Manifest 版本、构建来源 commit、完整 GHCR 镜像地址、真实 digest、验收证据及发布结果。版本分配由统一发布流程自动完成、按 Lab 串行并防止重复使用；显式重试同一候选版本时仅允许复用已有的同一 digest，冲突时停止而非覆盖。不得由各 Lab 脚本硬编码另一套默认发布版本或独立维护重复清单。构建参数中所需的 Flag 版本从本次发布引用的 Manifest 取得，不得把镜像版本当 Flag 版本。
 - **正式标签不可变**：正式镜像统一使用 `ghcr.io/<owner>/attackbox-labs:<slug>-v<major>.<minor>.<patch>`；已发布正式标签不得指向其他 digest。候选构建可使用 commit 标签以便追溯；`latest` 只可作为可选的非正式别名，不得作为平台正式登记、验收依据或回滚依据。保持旧正式版本可追溯，回滚时使用已经验证且与题面/Flag 配套的旧版本，不覆盖历史标签。
-- **验收与发布同一产物**：PR 最终候选镜像先完成工程 CI 和玩家 E2E，记录构建输入、commit、tag、digest。main 优先按 digest 提升/复用已验收的不可变产物，不另行构建一份未经验证的镜像。确需重建时，核对全部构建输入和版本，并对最终产物至少执行启动、健康检查及受影响范围的必要验证；如无法证明旧 E2E 对最终产物有效，则仅重跑受影响的验收。不得以同名标签、历史绿灯或仅有 Git merge 证明发布成功。
-- **所有 Lab 适用相同发布规则**：不得在通用工作流中用 slug 黑名单、永久跳过条件或个别 Lab 的临时手动发布限制代替发布门禁。只有真实且未解除的验收失败、缺失证据、镜像构建/启动失败、明确授权或再分发限制等原因，才允许暂缓发布；在现有 Catalog 中记录具体原因、证据和解除条件。条件满足后统一流程自动重新判定发布资格，不得让旧排除继续生效。手动发布或重试同样满足门禁，不能作为绕过方式；一次 Lab 发布失败不得阻断无关且合格的 Lab。
+- **PR 与 main 的验收职责分离**：PR 最终提交上的测试镜像完成工程 CI、启动/Healthcheck 和玩家 E2E。main 合并后可以重新 Docker Build 正式镜像，不要求复用 PR 镜像 Digest；只要源码和构建配置与已验收 PR 一致，main 只需验证构建成功、启动和 Healthcheck，不重复玩家 E2E。记录 main Git SHA、正式版本标签和真实镜像 Digest。不得以同名标签、历史绿灯或仅有 Git merge 证明发布成功。
+- **所有 Lab 适用相同发布规则**：不得在通用工作流中用 slug 黑名单、永久跳过条件或个别 Lab 的临时手动发布限制代替发布门禁。只有真实且未解除的验收失败、缺失证据、镜像构建/启动失败、明确授权或再分发限制等原因，才允许暂缓发布；在现有 Catalog 中记录具体原因、证据和解除条件。条件满足后统一流程自动重新判定发布资格，不得让旧排除继续生效。人工仅可重跑失败的发布工作流，不提供人工选择 Lab 或填写版本号的常规发布入口，且不能绕过门禁；一次 Lab 发布失败不得阻断无关且合格的 Lab。
 - **发布状态与上线状态分开**：记录已验收、待发布/阻断、发布成功/失败、平台启用等真实状态；只有实际查询到正式标签和对应 digest 才能记为已发布。平台上线使用明确的正式镜像地址及 digest，保持 Lab slug 不变；涉及 Flag 或考核目标变化时，镜像和对应 Challenge 答案必须协调启用。Worker 实际拉取、生产启动及回滚由 AttackBox 平台负责，本仓库不擅自修改平台或生产环境。
 
 ## 5. Web 正常功能就绪后，正式编写 Challenge（制作门 G5）
@@ -300,7 +300,7 @@ QA 发现问题时，回到对应制作阶段修复并重跑受影响检查。�
 | `challenges/<challenge-slug>/<自定义显示名称>.md` | 唯一玩家可见的 Challenge 正文，包含必要入口、Question/Hint、Flag Quiz、完整 YAML 元数据和 Tag |
 | `challenges/<challenge-slug>/writeup.md` | 可选材料；仅在用户明确要求时编写 |
 | `catalog/web-curriculum.json` | 当前 Lab/Challenge 关系、技能覆盖、CI 实证与未完成范围的唯一结构化索引 |
-| `.github/workflows/` | 当前 Lab 的 PR 工程检查、所有开放 Flag 的逐阶段真实利用 E2E、Flag/Quiz 一致性；`main` 按统一门禁提升或构建必要验证过的镜像并发布 |
+| `.github/workflows/` | PR 执行受影响 Lab 的工程检查、所有开放 Flag 的逐阶段真实利用 E2E、Flag/Quiz 一致性；合并 main 后自动构建正式镜像、启动/Healthcheck 并发布，不重复 E2E |
 | `docs/LAB_SKILL_COVERAGE.md`、`docs/EXISTING_WEB_LAB_INVENTORY.md` | 用 `python3 scripts/generate_lab_skill_coverage.py` 自动生成；不要手动改统计区 |
 
 - 在针对这台 Lab 的独立分支/PR 提交；Review diff 不应夹带无关机器、旧 Challenge 批量审稿或 Worker 部署。确认没有新增重复的过程报告；不要求 Challenge 提供 Writeup。此项文件边界检查不替代 Flag/Manifest/Challenge 一致性检查或逐阶段真实利用 E2E。
