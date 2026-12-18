@@ -625,23 +625,24 @@
         "service_pivot.ssh-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47128596397",
-      "note": "Original Dolibarr 17.0.0 BoardLight one-container Lab. Merged into main as 50bbc84 and published to ghcr.io/10010100111000/attackbox-labs:boardlight-latest (digest sha256:ca33ae216f98406967625010fc242ef5d3c607b221fdbe2e5f75626754d444cc; publish CI #47132990252). Continuous full-chain CI #47132270054 PASSED: native Website create/edit and lower-case PHP denial; case-variant CVE-2023-30253 executes and returns exact Web Flag over HTTP; same Web RCE reads real CRM DB credential; credential authenticates real SSH larissa session returning exact User Flag; same SSH identity uses genuine Enlightenment 0.23.1-4 SUID helper to obtain effective UID 0 proof and exact Root Flag. Public business pages/form, CRM records, release sync, curriculum validation, health and restart pass. Original larissa adm group restored. CI image 285,143,425 bytes, runtime 110.6 MiB, 41 PIDs. One target container and one continuous external-client flow. No Worker changes.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50232100473",
+      "note": "Dolibarr 17.0.0 BoardLight Lab, with three independent fresh target instances verified by run #50232100473. The Web target starts from literal IP:80 without a Host override, reads the public contact domain, enumerates crm.<domain>, maps the discovered CRM host only afterward, and passes the normal public website, CRM business and desktop Chromium checks. The Web-only player path uses the native Dolibarr Website editor and CVE-2023-30253 PHP code injection to retrieve the exact www-data Web Flag, verifies that www-data cannot read larissa or root Flags, and stops before credential extraction. A separate User target repeats Web discovery/exploitation, extracts the real Dolibarr database credential, authenticates over SSH as larissa, retrieves the exact User Flag and confirms Root Flag denial. A third clean Root target repeats the entire path, uses the genuine Enlightenment 0.23.1 SUID helper / CVE-2022-37706 to obtain root and retrieves the exact Root Flag; services also pass restart/health checks. Public Home/About/Services/Contact and the CRM customer/product/order/invoice/Website workflows are verified. The original runtime image is unchanged; this audit branch adds stage-specific acceptance and direct-IP CRM discovery checks, and no new GHCR publication was made.",
       "variant_profile": {
         "technology": "Ubuntu 20.04, Apache/PHP 7.4, Dolibarr 17.0.0, MariaDB, OpenSSH, Enlightenment SUID",
-        "initial_discovery": "Public cybersecurity consulting website with normal Home/About/Services/Contact PHP pages; VHost enumeration reveals a CRM",
+        "initial_discovery": "Literal target IP:80 -> public BoardLight company website -> contact page discloses boardlight.trytopwn.test -> HTTP Host enumeration discovers crm.boardlight.trytopwn.test",
         "key_constraint_or_mechanism": "Original Dolibarr Website module case-sensitive PHP tag filter, local application credential reuse, genuine vulnerable SUID helper",
-        "attack_path": "Public site -> hidden CRM VHost -> CMS authentication and native Website PHP injection -> service account -> config credentials -> SSH larissa -> local Enlightenment SUID",
+        "attack_path": "IP:80 public website -> contact-domain discovery -> CRM vhost enumeration -> Dolibarr 17.0.0 Website PHP Code Injection / CVE-2023-30253 -> www-data Web Flag and config.php database credential -> SSH larissa/User Flag -> Enlightenment SUID / CVE-2022-37706 -> Root Flag",
         "incremental_learning_value": "Website CMS code injection plus honest normal web business workflows, credential reuse, SSH and local permissions in one target",
-        "confidence": "original_v17_continuous_web_to_ssh_to_root_full_chain_ci_passed"
+        "confidence": "three_fresh_target_player_e2e_web_user_root_passed"
       },
-      "skill_mapping_stage": "continuous_native_cms_rce_credential_reuse_ssh_suid_root_full_chain_ci_passed",
+      "skill_mapping_stage": "segmented_web_user_root_player_e2e_passed",
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/boardlight-lab.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47132270054",
-      "e2e_ci_commit": "c877097a014ec01fe0c032b3fe51618a42a3fab2",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50232100473",
+      "e2e_ci_commit": "b7486672b47a1c4ff74930d74282ceb0ee937375",
       "challenge_slugs": [
         "boardlight-web",
+        "boardlight-user",
         "boardlight"
       ],
       "staged_flag_e2e": {
@@ -649,10 +650,10 @@
         "web": "passed",
         "user": "passed",
         "root": "passed",
-        "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47129777560",
-        "scope": "One external client, one target container, continuous native CMS Web RCE -> credential recovery -> real SSH login -> Enlightenment SUID Root; exact Web/User/Root Flags verified"
+        "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50232100473",
+        "scope": "Three independent fresh targets: Web-only stops after www-data Web Flag before credential extraction; User starts clean, repeats Web and SSH credential reuse, stops after larissa User Flag with Root unreadable; Root starts clean and repeats Web/User before Enlightenment SUID Root. Initial access is literal IP:80; CRM vhost is discovered from public contact information and Host enumeration before mapping."
       },
-      "e2e_ci_type": "dedicated_lab_full_chain"
+      "e2e_ci_type": "dedicated_lab_segmented"
     },
     {
       "id": "bountyhunter",
