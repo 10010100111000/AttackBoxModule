@@ -5,10 +5,13 @@
     "platform": "Hack The Box",
     "name": "Previous",
     "os": "Linux",
-    "difficulty": "Easy",
+    "difficulty": "Medium",
     "references": [
-      "https://0xdf.gitlab.io/2026/01/10/htb-previous.html",
       "https://www.hackthebox.com/machines/previous",
+      "https://0xdf.gitlab.io/2026/01/10/htb-previous.html",
+      "https://www.youtube.com/watch?v=WPUTGuitC_8",
+      "https://iven.in/posts/Previous/",
+      "https://benheater.com/hackthebox-previous/",
       "https://github.com/vercel/next.js/security/advisories/GHSA-f82v-jwr5-mffw"
     ],
     "original_application_source": "The original PreviousJS application source was not released as a complete public repository. The public site, documentation, download endpoint and security behavior are reconstructed from public evidence."
@@ -30,8 +33,8 @@
       "TCP/80 Nginx reverse proxy to Next.js on loopback TCP/3000",
       "TCP/22 OpenSSH as jeremy"
     ],
-    "hostname": "previous.test",
-    "hosts_mapping_required": true
+    "hostname": "previous.test (optional canonical name; default Nginx vhost accepts target IP)",
+    "hosts_mapping_required": false
   },
   "attack_path": [
     {
@@ -39,28 +42,28 @@
       "identity": "unauthenticated web visitor",
       "mechanism": "The vulnerable Next.js 15.2.2 middleware trusts the x-middleware-subrequest header and allows access to protected documentation.",
       "flag": "/opt/previous/flags/web.txt",
-      "status": "historical four-stage acceptance; current independent stage E2E pending"
+      "status": "verified: independent five-mode player E2E #50300022204"
     },
     {
       "stage": "download_path_traversal",
       "identity": "unauthenticated visitor with middleware bypass header",
       "mechanism": "The example download API joins the user-controlled example parameter to the examples directory without canonical path confinement. It can read the adjacent flag2.txt and the compiled NextAuth handler.",
       "flag": ".next/server/pages/api/auth/flag2.txt",
-      "status": "historical four-stage acceptance; current independent stage E2E pending"
+      "status": "verified: independent five-mode player E2E #50300022204"
     },
     {
       "stage": "ssh_credential_reuse",
       "identity": "jeremy",
       "mechanism": "The compiled NextAuth handler exposes the configured Credentials provider fallback password. The same credential authenticates to the real OpenSSH account.",
       "flag": "/home/jeremy/user.txt",
-      "status": "historical four-stage acceptance; current independent stage E2E pending"
+      "status": "verified: independent five-mode player E2E #50300022204"
     },
     {
       "stage": "terraform_provider_symlink",
       "identity": "root inside target container",
-      "mechanism": "sudo preserves HOME and allows Terraform apply. Jeremy controls ~/.terraformrc dev_overrides and can create a symlink whose string path passes Terraform validation while resolving to /root/root.txt. The real Terraform Provider reads the target and copies it to the public examples directory.",
+      "mechanism": "sudoers allows Terraform apply with the caller's environment preserved. The real examples Provider runs as UID 0, reads the source_path and copies its contents to the public examples directory. Terraform validates the source_path string for '/root/examples/' and rejects '..' but does not resolve symlinks; Jeremy creates a symlink under a path containing that substring which points to /root/root.txt, then supplies it through TF_VAR_source_path. The provider reads the root-only file and publishes it.",
       "flag": "/root/root.txt",
-      "status": "historical four-stage acceptance; current independent stage E2E pending"
+      "status": "verified: independent five-mode player E2E #50300022204; Root Flag retrieved through the public examples route"
     }
   ],
   "flag_contract": {
@@ -99,12 +102,18 @@
         "web"
       ],
       "challenges/previous-file-read/Download.md": [
+        "web",
         "file"
       ],
       "challenges/previous-linux-foothold/SSH.md": [
+        "web",
+        "file",
         "user"
       ],
       "challenges/previous-linux-root/Terraform.md": [
+        "web",
+        "file",
+        "user",
         "root"
       ]
     }
@@ -116,7 +125,7 @@
     "Root means target-container UID 0, not Docker host or Worker host root.",
     "The target is not privileged and receives no Docker socket, host mounts or host networking.",
     "The TTP_E2E=1 target startup option adds a non-interactive Terraform approval environment setting for CI only; it does not inject or modify Flags.",
-    "The original HTB root path uses a malicious Terraform Provider to obtain a SUID root shell. This reconstruction instead uses a custom real Terraform Plugin SDK provider that reads a root-only file through a symlink and copies it into the public examples directory. This proves root-context Provider execution and the same source_path validation weakness, but it is not byte-for-byte or action-for-action identical to the original SUID-shell path."
+    "The original HTB machine documents multiple Terraform escalation routes, including a malicious provider development override and a TF_VAR_source_path symlink path. This reconstruction follows the TF_VAR read path: the real Terraform Plugin SDK provider executes as root, reads a root-only file through a symlink that passes the string validation, and copies the result into the public examples directory. It does not reproduce the separate malicious-provider SUID-shell route and does not claim that the player obtains an interactive root shell."
   ],
   "reproducibility_gaps": [
     "Node base images are referenced by tags rather than immutable digests.",
@@ -134,8 +143,8 @@
       "integrated"
     ],
     "stage_policy": "Each focused Challenge starts from a separate clean target. Web stops after the Docs Flag; File repeats the Web path and stops after flag2; User repeats Web/File and stops after SSH User Flag; Root repeats all prerequisites and stops after Root; integrated retrieves all four Flags.",
-    "latest_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49477987398",
-    "status": "pending",
-    "current_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49477987398"
+    "latest_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50300022204",
+    "status": "passed: five independent clean targets; desktop Chromium review pending",
+    "current_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50300022204"
   }
 }
