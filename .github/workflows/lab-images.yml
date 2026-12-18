@@ -212,18 +212,23 @@ jobs:
           legacy_target = ''
           legacy_digest = ''
           if not versions:
-              legacy_ref = machine.get('published_image_immutable_tag') or machine.get('published_image')
-              if legacy_ref:
+              legacy_refs = [machine.get('published_image_immutable_tag'), machine.get('published_image')]
+              legacy_refs = list(dict.fromkeys(ref for ref in legacy_refs if ref))
+              if legacy_refs:
                   prefix = f'ghcr.io/{repository}:'
-                  if not legacy_ref.startswith(prefix):
-                      raise SystemExit(f'Unexpected legacy image reference for {slug}: {legacy_ref}')
-                  legacy_tag = legacy_ref[len(prefix):]
-                  legacy_digest = manifest_digest(legacy_tag)
-                  if not legacy_digest:
-                      raise SystemExit(f'Catalog legacy image tag is missing from GHCR for {slug}: {legacy_tag}')
                   expected_digest = machine.get('published_image_digest') or machine.get('image_digest')
-                  if expected_digest and expected_digest != legacy_digest:
-                      raise SystemExit(f'Legacy image digest mismatch for {slug}; refusing migration')
+                  for candidate in legacy_refs:
+                      if not candidate.startswith(prefix):
+                          raise SystemExit(f'Unexpected legacy image reference for {slug}: {candidate}')
+                      candidate_tag = candidate[len(prefix):]
+                      candidate_digest = manifest_digest(candidate_tag)
+                      if candidate_digest:
+                          if expected_digest and expected_digest != candidate_digest:
+                              raise SystemExit(f'Legacy image digest mismatch for {slug}; refusing migration')
+                          legacy_ref, legacy_tag, legacy_digest = candidate, candidate_tag, candidate_digest
+                          break
+                  if not legacy_digest:
+                      raise SystemExit(f'No Catalog legacy image reference exists in GHCR for {slug}; refusing migration')
                   legacy_target = f'{slug}-v1.0.0'
                   target_digest = manifest_digest(legacy_target)
                   if target_digest and target_digest != legacy_digest:
