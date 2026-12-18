@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import socket
 import tempfile
 import time
 
@@ -18,7 +19,8 @@ EXPECTED_ROOT = os.environ["EXPECTED_ROOT_FLAG"]
 STAGE = os.environ.get("HORIZONTALL_STAGE", "root").lower()
 if STAGE not in {"stage-one", "root"}:
     raise SystemExit("HORIZONTALL_STAGE must be stage-one or root")
-HTTP = f"http://{TARGET}"
+TARGET_IP = socket.gethostbyname(TARGET)
+HTTP = f"http://{TARGET_IP}"
 
 
 def require(condition: bool, message: str) -> None:
@@ -58,7 +60,7 @@ def main() -> None:
     bundle.raise_for_status()
     require("api-prod.horizontall.test/reviews" in bundle.text,
             "public JavaScript did not disclose the API virtual host")
-    print("PASS: initial HTTP entry and API hostname discovered from the public frontend")
+    print(f"PASS: direct IP:80 entry {TARGET_IP} and API hostname discovered from the public frontend")
 
     api_headers = {
         "Host": "api-prod.horizontall.test",
