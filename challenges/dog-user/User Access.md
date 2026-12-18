@@ -2,6 +2,7 @@
 category: Linux Fundamentals
 tags:
   - Information Disclosure
+  - File Upload
   - Credential Reuse
   - SSH
 summary: 从 Dog Blog 的公开部署信息恢复普通 Linux 账户访问，验证网站服务与主机账户之间的凭据边界。
