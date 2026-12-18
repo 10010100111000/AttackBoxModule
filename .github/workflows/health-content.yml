@@ -8,6 +8,12 @@ on:
       - "challenges/health-user/**"
       - "challenges/health-root/**"
       - "labs/health/flags/**"
+      - "labs/health/composer.json"
+      - "labs/health/composer.lock"
+      - "labs/health/Dockerfile"
+      - "labs/health/composer.json"
+      - "labs/health/composer.lock"
+      - "labs/health/Dockerfile"
       - "scripts/generate_health_release.py"
       - ".github/workflows/health-content.yml"
   pull_request:
@@ -27,6 +33,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          coverage: none
+          tools: composer:v2.8
+      - name: Verify locked production dependency graph
+        working-directory: labs/health
+        run: |
+          test -s composer.lock
+          composer validate --no-check-publish
       - name: Verify immutable release, cumulative answers, metadata and entry rules
         shell: bash
         run: |
