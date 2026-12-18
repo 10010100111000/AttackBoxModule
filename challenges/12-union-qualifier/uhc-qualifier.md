@@ -1,9 +1,8 @@
 ---
 category: Web Security
 tags:
-  - SQL Injection
-  - MariaDB
-summary: 资格赛正在核对选手资料，请确认报名业务的访问范围。
+  - SQLi
+summary: "资格赛正在核对选手资料，请确认报名业务的访问范围。"
 level: medium
 lab: union
 ---
