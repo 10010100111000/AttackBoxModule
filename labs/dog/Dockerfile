@@ -46,7 +46,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
  apache2 libapache2-mod-php php-cli php-mysql php-mbstring php-xml php-gd php-curl \
  mariadb-server mariadb-client openssh-server sudo curl ca-certificates openssl \
  && rm -rf /var/lib/apt/lists/* /var/www/html/* \
- && a2enmod rewrite proxy proxy_http \
+ && a2enmod rewrite \
  && useradd -m -d /home/johncusack -s /bin/bash johncusack \
  && useradd --system --no-create-home --shell /usr/sbin/nologin mailpit \
  && mkdir -p /run/mysqld /run/sshd /var/www/html /opt/dog /etc/sudoers.d /var/lib/mailpit \
@@ -80,5 +80,5 @@ RUN php_version="$(php -r 'echo PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION;')" 
  && apache2ctl configtest \
  && visudo -cf /etc/sudoers.d/dog-bee
 EXPOSE 22 80
-HEALTHCHECK --interval=10s --timeout=5s --start-period=100s --retries=6 CMD curl -fsS http://127.0.0.1/ | grep -q 'Dog Blog' && curl -fsS http://127.0.0.1/mail/ >/dev/null
+HEALTHCHECK --interval=10s --timeout=5s --start-period=100s --retries=6 CMD curl -fsS http://127.0.0.1/ | grep -q 'Dog Blog' && curl -fsS http://127.0.0.1:8025/ >/dev/null
 ENTRYPOINT ["/usr/local/bin/dog-entrypoint"]
