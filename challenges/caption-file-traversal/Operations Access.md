@@ -15,6 +15,28 @@ lab: caption
 Caption Networks 的运营团队需要通过内部系统访问业务记录。请从平台提供的目标开始，检查对外业务的访问边界，取得运维账户的访问权限。
 
 ~~~quiz
+title: 确认影响页面内容的请求头
+kind: question
+prompt: |
+  防火墙页面将哪个 HTTP 请求头的值写入资源链接的 utm_source 参数？
+answer: "X-Forwarded-Host"
+match: trim
+hint: |
+  登录门户并查看防火墙清单的 HTML，比较请求头与页面生成的资源链接。
+~~~
+
+~~~quiz
+title: 定位共享缓存页面
+kind: question
+prompt: |
+  哪个 HTTP 路径的响应会由 Varnish 作为共享对象缓存？
+answer: "/firewalls"
+match: trim
+hint: |
+  检查 Varnish 响应头，并比较多次请求中的 Age、X-Cache 和 Cache-Control。
+~~~
+
+~~~quiz
 title: 获取主管审计记录中的 Web Flag
 kind: flag
 prompt: |
