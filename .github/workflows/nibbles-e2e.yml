@@ -3,11 +3,25 @@ name: Nibbles read-only full-chain E2E
 on:
   pull_request:
     paths:
-      - "labs/nibbles/**"
+      - "labs/nibbles/.dockerignore"
+      - "labs/nibbles/Dockerfile"
+      - "labs/nibbles/scripts/entrypoint.sh"
+      - "labs/nibbles/scripts/healthcheck.sh"
+      - "labs/nibbles/tests/attack_path.py"
+      - "labs/nibbles/tests/native_sudo.sh"
+      - "labs/nibbles/tests/Dockerfile.attacker"
+      - "labs/nibbles/flags/**"
   push:
     branches: [main, lab/htb-nibbles-single-machine, audit/main-labs-challenge-quality-20261214]
     paths:
-      - "labs/nibbles/**"
+      - "labs/nibbles/.dockerignore"
+      - "labs/nibbles/Dockerfile"
+      - "labs/nibbles/scripts/entrypoint.sh"
+      - "labs/nibbles/scripts/healthcheck.sh"
+      - "labs/nibbles/tests/attack_path.py"
+      - "labs/nibbles/tests/native_sudo.sh"
+      - "labs/nibbles/tests/Dockerfile.attacker"
+      - "labs/nibbles/flags/**"
   workflow_dispatch:
 
 permissions:
