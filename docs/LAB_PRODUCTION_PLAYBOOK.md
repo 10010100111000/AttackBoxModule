@@ -203,6 +203,7 @@ Flag 是玩家通过本题真实漏洞或权限边界取得的**业务目标标�
 - `catalog/web-curriculum.json` 中的 `implemented_skills`、`validated_skills`、`lab_ci_status`、`e2e_ci_status` 按真实验证范围填写。只有真正执行了从公开入口开始的完整攻击链，才能标记完整全链 E2E；分阶段 PASS 不得谎称完整全链已验证。
 - G5 定稿 Challenge、修改 Flag/Quiz 或改变漏洞实现后，必须确保最终待合并提交有匹配的工程 CI、逐阶段 E2E 和 Flag/Quiz 一致性证据；必要时重跑，不能引用变更前的绿灯。
 - CI 失败时阅读 Job/日志，修复真实实现或测试前提后再跑；不得通过删除正常业务、降低断言或增加测试后门伪造 PASS。
+- **禁止常规手动发布**：不提供要求人工选择 Lab 目录或填写镜像版本号的发布入口。Lab 通过 PR 验收并合并 main 后，由 main 工作流自动识别受影响 Lab、分配版本并发布；人工仅可重跑失败的工作流，不得绕过 PR 验收或覆盖已发布版本。
 - **合并后**：`main` 的镜像工作流只识别镜像输入发生变化的 Lab，重新构建正式镜像、执行启动/Healthcheck、分配不可变正式版本并推送 GHCR；不重复执行 E2E、Flag/Challenge 校验，不生成或改写 Flag/Challenge。记录 Git SHA、Flag Manifest 版本、镜像 Digest 和发布结果。仅文案、Quiz/Hint、测试脚本、Catalog、文档或不进入镜像的 CI 变化不得触发镜像构建。检查镜像发布结果即可，不把“已合并”直接等同于“已发布”。
 - Worker 部署和生产网络不属于本流程范围。
  
