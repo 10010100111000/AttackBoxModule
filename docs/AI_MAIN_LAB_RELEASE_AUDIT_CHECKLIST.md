@@ -667,7 +667,7 @@
 ### underpass
 - [x] `challenges/underpass/Underpass.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据；合并验收证据：综合题分类为 Linux Privilege Escalation，补齐 SNMP/Password Cracking/Credential Reuse/SSH/Sudo 标签；正文已将“管理员权限”改为 root，并移除“同一台主机/不需启动第二靶机”平台说明。User+Root 两枚 Flag 与 Manifest 一致；没有泄露 HTTP/SSH 入口。公开路径与 HTB 官方 UnderPass Synopsis（2024-12-21）、Iven（2025-04-20）及 k41r0s3（2026-03-26）一致：UDP/161 SNMP public→daloRADIUS 默认操作员凭据→svcMosh MD5 恢复→SSH→sudo mosh-server→Root。复用完整连续玩家链 Run #49274115857。
 ### underpass-mosh
-- [~] `challenges/underpass-mosh/mosh.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据
+- [x] `challenges/underpass-mosh/mosh.md` — Linux Privilege Escalation / Easy；不提供 HTTP URL、SSH 端口或 Host。Quiz 累计同一真实利用链的 User+Root 两枚 Flag；Hint 已补强：User 阶段指向 UDP 系统元数据、管理入口与 RADIUS 认证属性，Root 阶段指向 SSH 后的 sudo Mosh 服务端及 UDP 会话边界。Tags 覆盖 SNMP、Password Cracking、Credential Reuse、SSH、Sudo、Mosh。与主 Underpass 共用同一真实 User/Root Flag，不虚构额外 Flag。复用完整玩家链 #49274115857：独立非特权客户端从 SNMP 开始，经原生 daloRADIUS 管理登录、MD5-Password 离线恢复、SSH svcMosh，再经 sudo Mosh UDP PTY 以 UID 0 读取 Root Flag；两枚 Flag 精确匹配 Manifest。仅修改题面 Hint/Tag，运行时不变，不重跑 E2E。
 ### underpass-snmp
 - [x] `challenges/underpass-snmp/snmp.md` — 正文 / Quiz / Hint / 入口披露 / 正文-Quiz-Hint合理性 / 公开 Writeup 对照 / E2E证据；合并验收证据：补齐 Linux Fundamentals 分类与 SNMP/Password Cracking/Credential Reuse/SSH 标签；移除“复用综合题 User Flag/不额外创建靶机实例”平台说明。仅含真实 User Flag，不虚构 Web Flag；不提供 HTTP/SSH 端口入口。Hint 对应 SNMP 系统信息、daloRADIUS 账户记录与密码恢复。复用 Run #49274115857 的连续玩家链，Manifest 与 `/home/svcMosh/user.txt` 对应。额外的 `underpass-mosh/mosh.md`（不属于本 180 项母集）也已检查，User+Root 累计答案正确，补齐 Linux Privilege Escalation/Sudo/SSH 元数据，并将摘要中的“管理员权限”改为 root。
 ### union
