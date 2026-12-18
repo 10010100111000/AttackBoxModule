@@ -4,7 +4,6 @@ on:
   pull_request:
     paths:
       - "labs/nibbles/**"
-      - "scripts/generate_nibbles_release.py"
   push:
     branches: [main, lab/htb-nibbles-single-machine, audit/main-labs-challenge-quality-20261214]
     paths:
@@ -64,41 +63,167 @@ jobs:
           def blocks(content):
               return re.findall(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$", content)
 
-          def check_challenge(relative_path, expected_flags):
+          def check_challenge(relative_path, expected_questions, expected_flags, category, tags, web_entry):
               path = root / relative_path
               assert path.is_file(), f"missing Challenge: {relative_path}"
               content = path.read_text(encoding="utf-8")
               assert re.search(r"(?m)^lab: nibbles[ \t]*$", content), f"wrong Lab binding: {relative_path}"
-              for required in ("category:", "summary:", "level: easy", "tags:"):
-                  assert required in content, f"missing {required} in {relative_path}"
-              assert re.search(r"(?m)^tags:\s*\n\s+-\s+\S+", content), f"empty Tag list in {relative_path}"
+              assert re.search(rf"(?m)^category: {re.escape(category)}$", content), f"wrong category: {relative_path}"
+              assert re.search(r"(?m)^summary: .+\S", content), f"missing summary: {relative_path}"
+              assert re.search(r"(?m)^level: easy$", content), f"wrong difficulty: {relative_path}"
+              metadata = content.split("---", 2)[1].splitlines()
+              tag_start = metadata.index("tags:")
+              actual_tags = []
+              for line in metadata[tag_start + 1:]:
+                  if not line.startswith("  - "):
+                      break
+                  actual_tags.append(line[4:])
+              assert actual_tags == tags, (relative_path, actual_tags, tags)
+
               quiz_blocks = blocks(content)
               flag_blocks = []
-              question_count = 0
+              question_blocks = []
               for index, block in enumerate(quiz_blocks, start=1):
                   kind = re.search(r"(?m)^kind:[ \t]*(question|flag)[ \t]*$", block)
                   assert kind, f"Quiz {index} has no supported kind in {relative_path}"
                   assert re.search(r"(?m)^prompt:[ \t]*\|[ \t]*$", block), f"Quiz {index} has no prompt"
-                  answers = re.findall(r'(?m)^answer: "([^"]+)"[ \t]*$', block)
+                  answers = re.findall(r'(?m)^answer: "([^"]+)"[ \t]*
+
+          for value in (user_flag, root_flag):
+              print("::add-mask::" + value)
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"user={user_flag}\n")
+              output.write(f"root={root_flag}\n")
+              output.write(f"version={manifests[0].stem}\n")
+          print("Manifest = user.txt/root.txt = all Flag Quiz answers: PASS")
+          print(f"Guided Mode Questions and Hints: {counts}")
+          print("Three independent Challenge files: PASS")
+          PY
+
+      - name: Verify Flag generator is idempotent and preserves Question answers
+        env:
+          RELEASE_VERSION: ${{ steps.flags.outputs.version }}
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_nibbles_release.py --version "$RELEASE_VERSION"
+          git diff --exit-code -- \
+            labs/nibbles/flags \
+            challenges/nibbles/Nibbles.md \
+            challenges/nibbles-my-image-upload/my-image-upload.md \
+            challenges/nibbles-sudo-monitor/sudo-monitor.md
+
+      - name: Static syntax checks
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_nibbles_release.py labs/nibbles/tests/attack_path.py
+          bash -n labs/nibbles/scripts/entrypoint.sh
+          bash -n labs/nibbles/scripts/healthcheck.sh
+          bash -n labs/nibbles/tests/native_sudo.sh
+
+      - name: Build authentic Nibbleblog target and separate non-root attacker
+        run: |
+          set -euo pipefail
+          docker build --pull --progress=plain -t ttp-nibbles:ci -f labs/nibbles/Dockerfile labs/nibbles
+          docker build --pull --progress=plain -t ttp-nibbles-attacker:ci -f labs/nibbles/tests/Dockerfile.attacker labs/nibbles/tests
+          docker image inspect ttp-nibbles:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
+          docker image inspect ttp-nibbles-attacker:ci --format 'ATTACKER_IMAGE_BYTES={{.Size}}'
+
+      - name: Run each Challenge from a separate clean target instance
+        env:
+          USER_FLAG: ${{ steps.flags.outputs.user }}
+          ROOT_FLAG: ${{ steps.flags.outputs.root }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cleanup() {
+            docker logs nibbles-target 2>/dev/null || true
+            docker rm -f nibbles-target 2>/dev/null || true
+            docker network rm nibbles-e2e 2>/dev/null || true
+            docker image rm ttp-nibbles:ci ttp-nibbles-attacker:ci 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          docker network create --internal nibbles-e2e
+
+          for mode in integrated web root; do
+            echo "=== Fresh target acceptance: $mode ==="
+            docker rm -f nibbles-target 2>/dev/null || true
+            docker run -d \
+              --name nibbles-target \
+              --network nibbles-e2e \
+              --network-alias nibbles-target --network-alias nibbles.trytopwn.test \
+              --memory 160m --cpus 1 --pids-limit 128 \
+              ttp-nibbles:ci >/dev/null
+
+            ready=0
+            for attempt in $(seq 1 60); do
+              state=$(docker inspect -f '{{.State.Status}}' nibbles-target)
+              health=$(docker inspect -f '{{.State.Health.Status}}' nibbles-target)
+              if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+                docker logs nibbles-target
+                echo "Nibbles target failed before becoming healthy"
+                exit 1
+              fi
+              if [ "$health" = "healthy" ]; then ready=1; break; fi
+              sleep 2
+            done
+            test "$ready" = 1
+
+            docker run --rm \
+              --network nibbles-e2e \
+              -e TARGET_HOST=nibbles-target \
+              -e CMS_BASE_URL=http://nibbles.trytopwn.test \
+              -e CHALLENGE_MODE="$mode" \
+              -e EXPECTED_USER_FLAG="$USER_FLAG" \
+              -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
+              ttp-nibbles-attacker:ci
+
+            docker stats --no-stream nibbles-target --format "Nibbles $mode memory={{.MemUsage}} pids={{.PIDs}}"
+            docker rm -f nibbles-target >/dev/null
+          done
+          echo "PASS: integrated, My Image Upload and Sudo Monitor each completed from a separate clean Nibbles instance"
+
+      - name: Summarize
+        run: |
+          echo "The workflow validated the already committed User/Root Manifest, image seeds and all three Challenge Flag mappings." >> "$GITHUB_STEP_SUMMARY"
+          echo "A separate non-root attacker completed the appropriate authentic path for each of three Challenges, each against its own clean target instance." >> "$GITHUB_STEP_SUMMARY"
+          echo "This workflow is read-only: it does not generate, rotate, commit or push Flag artifacts." >> "$GITHUB_STEP_SUMMARY"
+, block)
                   assert len(answers) == 1, f"Quiz {index} must have exactly one quoted answer"
                   assert re.search(r"(?m)^match:[ \t]*trim[ \t]*$", block), f"Quiz {index} must use trim"
                   if kind.group(1) == "flag":
                       flag_blocks.append(answers[0])
                   else:
-                      question_count += 1
-                      assert re.search(r"(?m)^hint:[ \t]*\|[ \t]*$", block), f"Question {index} has no Hint"
+                      hint_lines = block.splitlines()
+                      hint_index = next((i for i, line in enumerate(hint_lines) if line.startswith("hint:")), None)
+                      assert hint_index is not None, f"Question {index} has no Hint"
+                      hint = hint_lines[hint_index].partition(":")[2].strip()
+                      if hint == "|":
+                          hint = next((line.strip() for line in hint_lines[hint_index + 1:] if line.startswith("  ") and line.strip()), "")
+                      assert hint, f"Question {index} has an empty Hint"
+                      question_blocks.append(answers[0])
+              assert question_blocks == expected_questions, (
+                  f"Question order mismatch in {relative_path}: {question_blocks!r} != {expected_questions!r}"
+              )
               assert flag_blocks == expected_flags, (
                   f"Flag Quiz mismatch in {relative_path}: {flag_blocks!r} != {expected_flags!r}"
               )
-              assert question_count > 0, f"no Guided Mode Questions in {relative_path}"
-              return question_count
+              if web_entry:
+                  assert "http://<靶机 IP>/" in content
+                  assert "nibbles.trytopwn.test" in content
+              else:
+                  assert "http://" not in content and "nibbles.trytopwn.test" not in content
+              return len(question_blocks)
 
+          question_set = ["/nibbleblog/", "4.0.3", "admin", "nibbles", "CVE-2015-6967", "My Image", "nibbler"]
           checks = {
-              "challenges/nibbles/Nibbles.md": [user_flag, root_flag],
-              "challenges/nibbles-my-image-upload/my-image-upload.md": [user_flag],
-              "challenges/nibbles-sudo-monitor/sudo-monitor.md": [user_flag, root_flag],
+              "challenges/nibbles/Nibbles.md": (question_set + ["personal.zip", "/home/nibbler/personal/stuff/monitor.sh"], [user_flag, root_flag], "Linux Privilege Escalation", ["Information Disclosure", "File Upload", "Sudo"], True),
+              "challenges/nibbles-my-image-upload/my-image-upload.md": (question_set, [user_flag], "Web Security", ["Information Disclosure", "File Upload"], True),
+              "challenges/nibbles-sudo-monitor/sudo-monitor.md": (question_set + ["personal.zip", "/home/nibbler/personal/stuff/monitor.sh"], [user_flag, root_flag], "Linux Privilege Escalation", ["Information Disclosure", "File Upload", "Sudo"], False),
           }
-          counts = {name: check_challenge(name, expected) for name, expected in checks.items()}
+          counts = {
+              name: check_challenge(name, *expected)
+              for name, expected in checks.items()
+          }
 
           for value in (user_flag, root_flag):
               print("::add-mask::" + value)
