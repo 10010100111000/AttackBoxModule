@@ -1531,3 +1531,12 @@ Usage Lab 关闭后，开始核对 catalog 中遗留的 E2E 状态。以下 Run 
 - 首次复验 #50341292190 未进入 Docker E2E：静态预检仍要求 Root 正文包含“从初始状态开始”，与项目提示词的玩家文案规则冲突。已修正检查器，改为禁止该内部措辞。该失败是旧静态断言不兼容，不是靶机利用链失败。
 - 最新 IP-first 复验：Run #50341379470 全绿。正式 0.1.0 Manifest 与 seeds/Quiz 先行校验；CI-only Manifest 合同、镜像构建、桌面 Chromium、独立 Web-only XXE 凭据发现、独立 Root 目标上的 XXE→development SSH/User Flag→sudo Skytrain eval/UID 0/Root Flag、目标重启后的 IP-first HTTP/SSH 检查及资源记录全部通过。两个阶段使用两个全新目标，攻击端从 docker inspect 返回的字面 IPv4 开始，SSH 也使用同一 IPv4；没有使用 Docker DNS alias。首次 #50341292190 仅因旧静态断言要求题面包含“从初始状态开始”而在 Docker 前失败；已修正为禁止该内部验收措辞，不将旧失败误判为运行时故障。
 - 最终判定：XML External Entity Web Challenge PASS；BountyHunter Root 综合 Challenge PASS；Lab PASS。正式 Flag release、入口、Quiz/Hint、真实组件利用路径、独立玩家 E2E 与桌面浏览器验收均已闭环。
+
+## Base 二次复核补充（2026-12-19）
+
+- 正文：综合题已将“这次验收得从头开始”改为自然业务背景“先弄清楚这套门户和主机之间的关系”，避免内部验收式措辞。Web-only 题保留真实 IP:80 入口；综合题不披露 HTTP URL/端口。
+- Flag / Quiz：0.2.0 Manifest 中 Web、User、Root 是三枚不同 Flag。Web-only Challenge 仅提交 Web Flag；Integrated Challenge 累计 Web+User+Root。正式内容合同 #50342011296 全绿，确认两份 Challenge 的 front matter、Category/Tags、难度、Hint、入口和 Flag 顺序与 Manifest 一致。
+- IP-first E2E 修复：此前 #50228645236 已分别在两个全新目标完成 Web-only 与 Integrated 玩家链，但 workflow 使用 Docker network alias。现 workflow 删除 alias，分别从 docker inspect 获取两个目标的真实 IPv4，并把字面 IP 同时传给 HTTP 与 SSH 客户端；player script 也拒绝非 IP hostname。
+- 最新玩家验收：Run #50342091904 全绿。Web-only 新目标从 HTTP IP:80 开始，恢复 Vim swap、PHP 7.2 strcmp 数组绕过、上传 PHP，以 www-data 读取独立 Web Flag，并确认 User/Root 文件不可读且不发起 SSH；Integrated 使用第二个全新目标重走相同路径，再 SSH john 取得 User Flag、sudo find 以 UID 0 取得 Root Flag。两枚主机 Flag 权限边界通过。
+- 旁路 CI 发现：Progressive Challenge Flag/Hint consistency Run #50342011303 的 Base 检查失败，原因是旧断言仍要求 Web-only Flag 等于 User Flag；当前 0.2.0 Manifest 明确使用不同的 Web/User Flag，且 Base 专用内容合同 #50342011296 与独立玩家 E2E #50342091904 均通过。该旧断言属于全局一致性工作流的过期规则，不是 Challenge 或玩家路径故障；需定位并修正该工作流后，才能把全局 CI 记录完全清洁。
+- 当前判定：Base Web-only 与 Integrated 两份 Challenge 的正文、Quiz、Hint、入口、Flag 累计及 IP-first 独立玩家路径均 PASS；Lab 保留待修正全局 Progressive consistency 检查器的状态，不重复运行已通过的 Docker E2E。
