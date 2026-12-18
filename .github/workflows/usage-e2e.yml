@@ -100,7 +100,6 @@ jobs:
             echo "=== Fresh Usage target: $stage Challenge ==="
             docker rm -f "$target" >/dev/null 2>&1 || true
             docker run -d --name "$target" --network "$network" \
-              --network-alias usage.trytopwn.test \
               --network-alias admin.usage.trytopwn.test \
               --memory 768m --cpus 1 --pids-limit 256 \
               ttp-usage:ci >/dev/null
