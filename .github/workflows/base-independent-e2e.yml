@@ -82,6 +82,7 @@ jobs:
           done
           test "$ready" = 1
           docker run --rm --name base-web-player --network base-web-e2e \
+            -v "$GITHUB_WORKSPACE/labs/base/exploit.py:/exploit.py:ro" \
             -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
             ttp-base-player:independent python /exploit.py \
               --url http://base-web-target --ssh-host base-web-target --stage web \
@@ -115,6 +116,7 @@ jobs:
           done
           test "$ready" = 1
           docker run --rm --name base-full-player --network base-full-e2e \
+            -v "$GITHUB_WORKSPACE/labs/base/exploit.py:/exploit.py:ro" \
             -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
             ttp-base-player:independent python /exploit.py \
               --url http://base-full-target --ssh-host base-full-target --stage full \
