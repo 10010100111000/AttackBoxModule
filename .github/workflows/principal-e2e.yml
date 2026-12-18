@@ -3,65 +3,17 @@ name: Principal Full-chain and Desktop Review Acceptance
 on:
   push:
     branches:
+      - main
       - lab/htb-principal-full-chain
       - lab/htb-principal
-      - audit/main-labs-challenge-quality-20261214
-      - audit/main-frontend-review
     paths:
       - "labs/principal/**"
-      - "labs/yummy/**"
-      - "labs/titanic/**"
-      - ".github/workflows/yummy-frontend-review.yml"
-      - ".github/workflows/principal-frontend-review.yml"
-      - ".github/workflows/titanic-frontend-review.yml"
-      - "labs/principal/tests/browser_frontend_review.py"
-      - "labs/yummy/tests/browser_acceptance.py"
-      - "labs/titanic/tests/browser_acceptance.py"
-      - "labs/facts/**"
-      - ".github/workflows/facts-frontend-review.yml"
-      - "labs/facts/tests/browser_frontend_review.py"
-      - "challenges/principal-jwt-auth/**"
-      - "challenges/principal-ssh-foothold/**"
-      - "challenges/principal-ssh-ca-root/**"
-      - "catalog/machine-research.json"
-      - "catalog/web-curriculum.json"
-      - "catalog/web-competencies.json"
-      - "scripts/generate_lab_skill_coverage.py"
-      - "docs/LAB_SKILL_COVERAGE.md"
-      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
-      - "docs/research/PRINCIPAL_LAB_PLAN.md"
-      - "docs/research/PRINCIPAL_FULL_CHAIN_PLAN.md"
-      - ".github/workflows/principal-e2e.yml"
   pull_request:
+    branches:
+      - main
     paths:
       - "labs/principal/**"
-      - "labs/yummy/**"
-      - "labs/titanic/**"
-      - ".github/workflows/yummy-frontend-review.yml"
-      - ".github/workflows/principal-frontend-review.yml"
-      - ".github/workflows/titanic-frontend-review.yml"
-      - "labs/principal/tests/browser_frontend_review.py"
-      - "labs/yummy/tests/browser_acceptance.py"
-      - "labs/titanic/tests/browser_acceptance.py"
-      - "labs/facts/**"
-      - ".github/workflows/facts-frontend-review.yml"
-      - "labs/facts/tests/browser_frontend_review.py"
-      - "challenges/principal-jwt-auth/**"
-      - "challenges/principal-ssh-foothold/**"
-      - "challenges/principal-ssh-ca-root/**"
-      - "catalog/machine-research.json"
-      - "catalog/web-curriculum.json"
-      - "catalog/web-competencies.json"
-      - "scripts/generate_lab_skill_coverage.py"
-      - "docs/LAB_SKILL_COVERAGE.md"
-      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
-      - "docs/research/PRINCIPAL_LAB_PLAN.md"
-      - "docs/research/PRINCIPAL_FULL_CHAIN_PLAN.md"
-      - ".github/workflows/principal-e2e.yml"
-
-concurrency:
-  group: principal-full-chain-${{ github.ref }}
-  cancel-in-progress: true
+  workflow_dispatch:
 
 permissions:
   contents: read
