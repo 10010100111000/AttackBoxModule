@@ -13,6 +13,9 @@ from urllib.parse import urlencode, urljoin
 from urllib.request import HTTPCookieProcessor, Request, build_opener
 
 BASE = os.environ.get("BOARDLIGHT_BASE", "http://crm.boardlight.trytopwn.test:18080").rstrip("/") + "/"
+STAGE = os.environ.get("BOARDLIGHT_STAGE", "full").lower()
+if STAGE not in {"web", "full"}:
+    raise SystemExit("BOARDLIGHT_STAGE must be web or full")
 opener = build_opener(HTTPCookieProcessor(CookieJar()))
 
 
@@ -146,6 +149,9 @@ rendered = get(f"public/website/index.php?website={ref}&pageid={page_id}")
 expected = open("labs/boardlight/flags/web.txt", encoding="utf-8").read().strip()
 assert expected in rendered, "Native PHP page did not execute under Web file permissions"
 print("PASS: Genuine vulnerable PHP editor produced exact Web Flag over HTTP")
+if STAGE == "web":
+    print("PASS: Web-only Challenge stopped after the www-data Web Flag; no application credentials were extracted")
+    raise SystemExit(0)
 
 # Continue the same real Web foothold: disclose the application's own
 # database credential through the vulnerable CMS page, not docker exec.
