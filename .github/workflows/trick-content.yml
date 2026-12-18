@@ -78,8 +78,8 @@ jobs:
               if web_entry:
                   assert "**访问入口：** " + chr(96) + "http://<靶机 IP>:80/" + chr(96) in body, path
               else:
-                  assert not re.search(r"https?://|:\\d{2,5}|trick\\.test|\\bhosts\\b", body, re.I), path
-              quizzes = [part.split("\\n~~~", 1)[0] for part in body.split("~~~quiz\\n")[1:]]
+                  assert not re.search(r"https?://|:\d{2,5}|trick\.test|\bhosts\b", body, re.I), path
+              quizzes = [part.split("\n~~~", 1)[0] for part in body.split("~~~quiz\n")[1:]]
               assert len(quizzes) == len(flag_names), (path, len(quizzes), flag_names)
               answers = []
               for index, quiz in enumerate(quizzes, 1):
