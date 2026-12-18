@@ -1,6 +1,10 @@
 ---
 category: Linux Privilege Escalation
 tags:
+  - SSRF
+  - SQLi
+  - Password Cracking
+  - SSH
   - Cron
 summary: 一台主机上的 Web 任务会在后台持续运行。检查普通用户与系统维护任务之间的权限边界。
 level: medium
@@ -41,5 +45,5 @@ prompt: |
 answer: "TTP{lzcdqyhcck2pynnu}"
 match: trim
 hint: |
-  检查 Root 每分钟执行的 Laravel scheduler，比较 Web 表单校验与后台任务读取数据库记录时的信任边界。
+  留意系统以高权限周期执行的维护任务，检查它读取的持久化数据是否只能由受信任的流程修改。
 ~~~
