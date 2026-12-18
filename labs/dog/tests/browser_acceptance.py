@@ -81,8 +81,11 @@ with sync_playwright() as playwright:
     edit_link.wait_for(state="visible", timeout=10000)
     edit_link.click()
     page.locator('input[name="title"]').wait_for(state="visible", timeout=10000)
-    page.locator('textarea[name="body[und][0][value]"]').wait_for(state="visible", timeout=10000)
-    ok(True, "native Backdrop edit form exposes the title and body fields")
+    body_field = page.locator('textarea[name="body[und][0][value]"]')
+    body_field.wait_for(state="attached", timeout=10000)
+    editor = page.locator("iframe.cke_wysiwyg_frame, .cke, [contenteditable='true']").first
+    editor.wait_for(state="visible", timeout=10000)
+    ok(True, "native Backdrop edit form exposes the title field and visible rich-text editor")
 
     page.goto(BASE + "user/password", wait_until="domcontentloaded")
     page.locator("#user-pass").wait_for(state="visible", timeout=10000)
