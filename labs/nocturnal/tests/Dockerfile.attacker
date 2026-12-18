@@ -10,7 +10,9 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/* \
  && mkdir -p "$HOME" \
  && chown 65534:65534 "$HOME" \
- && chmod 0700 "$HOME"
+ && chmod 0700 "$HOME" \
+ && usermod -d "$HOME" nobody \
+ && test "$(getent passwd 65534 | cut -d: -f6)" = "$HOME"
 
 WORKDIR /tmp/nocturnal
 COPY --chown=65534:65534 acceptance.py /tmp/nocturnal/acceptance.py
