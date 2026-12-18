@@ -73,7 +73,7 @@ jobs:
               tags = re.findall(r"(?m)^  - (.+)$", frontmatter)
               assert tags == expected_tags, (path, tags, expected_tags)
               assert re.search(r'(?m)^summary: ".+"$', frontmatter), path
-              assert "**访问入口：** " + chr(96) + "http://<靶机 IP>:5000/" + chr(96) in text, path
+              assert "**访问入口：** http://<靶机 IP>:5000/" in text, path
               assert "hosts" not in text.lower(), path
 
               blocks = [part.split("\n" + chr(96) * 3, 1)[0] for part in text.split(chr(96) * 3 + "quiz\n")[1:]]
