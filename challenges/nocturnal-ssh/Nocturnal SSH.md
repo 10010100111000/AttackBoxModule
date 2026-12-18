@@ -1,20 +1,36 @@
 ---
-category: Linux Basics
+category: Linux Fundamentals
 tags:
-  - SQLite
-  - MD5
-  - Credential Recovery
+  - Password Cracking
   - SSH
 summary: 应用服务账户与主机登录账户使用不同的身份体系。检查应用数据中是否保存了可用于系统登录的凭据。
 level: easy
 lab: nocturnal
 ---
 
-Nocturnal 的 Web 应用与 Linux 主机使用不同的账户。请从公开站点开始，独立完成文档越权访问和备份功能调查，再检查应用配置及数据库中的账户资料，验证普通系统用户的访问边界。
+Nocturnal 的 Web 应用与 Linux 主机使用不同的账户体系。请从目标主机开始侦察，调查应用服务账户可访问的配置文件和数据库记录，恢复普通系统用户的登录凭据，并验证 SSH 访问权限。
 
-**访问入口：** http://靶机IP:80/
+```quiz
+title: 获取文档访问阶段的 Flag
+kind: flag
+prompt: |
+  提交从团队文档越权访问阶段取得的完整 Web Flag。
+answer: "TTP{w5mphsxgy24woo6k}"
+match: trim
+hint: |
+  观察正常文档查看请求如何指定文件所有者和文件名，并比较不同用户名对应的响应。
+```
 
-本题不依赖其他 Challenge 的会话或已取得的权限；请从全新靶机重新完成所需的 Web 前置路径，最终通过 SSH 验证普通系统用户身份。
+```quiz
+title: 获取应用服务执行阶段的 Flag
+kind: flag
+prompt: |
+  提交通过备份功能输入处理缺陷取得的应用服务账户 Flag。
+answer: "TTP{n52sjboqoin3oc4k}"
+match: trim
+hint: |
+  检查管理员备份流程的输入过滤与系统命令调用之间的边界。
+```
 
 ```quiz
 title: 获取主机普通用户的 Flag
