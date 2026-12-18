@@ -1,24 +1,15 @@
 name: Facts single-container full-chain E2E
 
 on:
+  # Full player E2E is reserved for runtime and Flag changes.
+  # Challenge-only copy, Quiz, Hint and metadata edits reuse existing E2E evidence.
   pull_request:
     paths:
       - "labs/facts/**"
-      - "challenges/facts-cms/**"
-      - "challenges/facts-web/**"
-      - "challenges/facts-linux/**"
-      - "docs/CHALLENGE_AUTHORING.md"
-      - "docs/LAB_WRITEUP_STANDARD.md"
-      - ".github/workflows/facts-e2e.yml"
   push:
-    branches: [main]
+    branches: [main, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/facts/**"
-      - "challenges/facts-web/**"
-      - "challenges/facts-linux/**"
-      - "docs/CHALLENGE_AUTHORING.md"
-      - "docs/LAB_WRITEUP_STANDARD.md"
-      - ".github/workflows/facts-e2e.yml"
   workflow_dispatch:
 
 permissions:
@@ -55,14 +46,14 @@ jobs:
                   assert kind and answer, path
                   result.append((kind.group(1), answer.group(1)))
               return result
-          cms = quizzes(root / "challenges/facts-cms/ReadingRoom.md")
-          web = quizzes(root / "challenges/facts-web/AccountReview.md")
-          linux = quizzes(root / "challenges/facts-linux/QuietLedger.md")
+          cms = quizzes(root / "challenges/facts-cms/内容站点管理审查.md")
+          web = quizzes(root / "challenges/facts-web/账户与主机访问审查.md")
+          linux = quizzes(root / "challenges/facts-linux/系统维护权限审查.md")
           assert [a for k, a in cms if k == "flag"] == [flags["cms_admin"]]
           assert [a for k, a in web if k == "flag"] == [flags["cms_admin"], flags["user"]]
           assert [a for k, a in web if k == "question"] == ["role", "S3", "internal", "trivia"]
           assert [a for k, a in linux if k == "flag"] == [flags["cms_admin"], flags["user"], flags["root"]]
-          assert [a for k, a in linux if k == "question"] == ["other", "/usr/bin/facter", "custom facts"]
+          assert [a for k, a in linux if k == "question"] == ["/usr/bin/facter", "custom facts"]
           for value in flags.values():
               print(f"::add-mask::{value}")
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as output:

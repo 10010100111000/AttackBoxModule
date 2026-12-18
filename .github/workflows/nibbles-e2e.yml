@@ -3,11 +3,26 @@ name: Nibbles read-only full-chain E2E
 on:
   pull_request:
     paths:
-      - "labs/nibbles/**"
-      - "challenges/nibbles/**"
-      - "challenges/nibbles-my-image-upload/**"
-      - "challenges/nibbles-sudo-monitor/**"
-      - "scripts/generate_nibbles_release.py"
+      - "labs/nibbles/.dockerignore"
+      - "labs/nibbles/Dockerfile"
+      - "labs/nibbles/scripts/entrypoint.sh"
+      - "labs/nibbles/scripts/healthcheck.sh"
+      - "labs/nibbles/tests/attack_path.py"
+      - "labs/nibbles/tests/native_sudo.sh"
+      - "labs/nibbles/tests/Dockerfile.attacker"
+      - "labs/nibbles/flags/**"
+      - ".github/workflows/nibbles-e2e.yml"
+  push:
+    branches: [main, lab/htb-nibbles-single-machine, audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "labs/nibbles/.dockerignore"
+      - "labs/nibbles/Dockerfile"
+      - "labs/nibbles/scripts/entrypoint.sh"
+      - "labs/nibbles/scripts/healthcheck.sh"
+      - "labs/nibbles/tests/attack_path.py"
+      - "labs/nibbles/tests/native_sudo.sh"
+      - "labs/nibbles/tests/Dockerfile.attacker"
+      - "labs/nibbles/flags/**"
       - ".github/workflows/nibbles-e2e.yml"
   workflow_dispatch:
 
@@ -28,89 +43,13 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 1
 
-      - name: Verify committed Manifest, image seeds and Challenge Quiz answers
+      - name: Verify committed Manifest, seeds and all Challenge content
         id: flags
         shell: bash
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          import json
-          import os
-          import pathlib
-          import re
-
-          root = pathlib.Path(".")
-          flag_dir = root / "labs/nibbles/flags"
-          user_flag = (flag_dir / "user.txt").read_text(encoding="utf-8").strip()
-          root_flag = (flag_dir / "root.txt").read_text(encoding="utf-8").strip()
-          flag_pattern = re.compile(r"TTP\{[a-z2-7]{16}\}")
-          assert flag_pattern.fullmatch(user_flag), "invalid baked User Flag format"
-          assert flag_pattern.fullmatch(root_flag), "invalid baked Root Flag format"
-          assert user_flag != root_flag, "User and Root Flags must be distinct"
-
-          manifests = []
-          for path in sorted((flag_dir / "releases").glob("*.json")):
-              manifest = json.loads(path.read_text(encoding="utf-8"))
-              assert manifest.get("version") == path.stem, f"Manifest version mismatch: {path}"
-              flags = manifest.get("flags", {})
-              assert set(flags) == {"user", "root"}, f"Manifest Flag set mismatch: {path}"
-              assert flag_pattern.fullmatch(flags["user"]), f"invalid User Flag in {path}"
-              assert flag_pattern.fullmatch(flags["root"]), f"invalid Root Flag in {path}"
-              if flags == {"user": user_flag, "root": root_flag}:
-                  manifests.append(path)
-          assert len(manifests) == 1, f"expected one Manifest matching both image seeds, found {len(manifests)}"
-
-          def blocks(content):
-              return re.findall(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$", content)
-
-          def check_challenge(relative_path, expected_flags):
-              path = root / relative_path
-              assert path.is_file(), f"missing Challenge: {relative_path}"
-              content = path.read_text(encoding="utf-8")
-              assert re.search(r"(?m)^lab: nibbles[ \t]*$", content), f"wrong Lab binding: {relative_path}"
-              for required in ("category:", "summary:", "level: easy", "tags:"):
-                  assert required in content, f"missing {required} in {relative_path}"
-              assert re.search(r"(?m)^tags:\s*\n\s+-\s+\S+", content), f"empty Tag list in {relative_path}"
-              quiz_blocks = blocks(content)
-              flag_blocks = []
-              question_count = 0
-              for index, block in enumerate(quiz_blocks, start=1):
-                  kind = re.search(r"(?m)^kind:[ \t]*(question|flag)[ \t]*$", block)
-                  assert kind, f"Quiz {index} has no supported kind in {relative_path}"
-                  assert re.search(r"(?m)^prompt:[ \t]*\|[ \t]*$", block), f"Quiz {index} has no prompt"
-                  answers = re.findall(r'(?m)^answer: "([^"]+)"[ \t]*$', block)
-                  assert len(answers) == 1, f"Quiz {index} must have exactly one quoted answer"
-                  assert re.search(r"(?m)^match:[ \t]*trim[ \t]*$", block), f"Quiz {index} must use trim"
-                  if kind.group(1) == "flag":
-                      flag_blocks.append(answers[0])
-                  else:
-                      question_count += 1
-                      assert re.search(r"(?m)^hint:[ \t]*\|[ \t]*$", block), f"Question {index} has no Hint"
-              assert flag_blocks == expected_flags, (
-                  f"Flag Quiz mismatch in {relative_path}: {flag_blocks!r} != {expected_flags!r}"
-              )
-              assert question_count > 0, f"no Guided Mode Questions in {relative_path}"
-              writeup = path.parent / "writeup.md"
-              assert writeup.is_file(), f"missing Challenge Writeup: {writeup}"
-              return question_count
-
-          checks = {
-              "challenges/nibbles/Nibbles.md": [user_flag, root_flag],
-              "challenges/nibbles-my-image-upload/my-image-upload.md": [user_flag],
-              "challenges/nibbles-sudo-monitor/sudo-monitor.md": [root_flag],
-          }
-          counts = {name: check_challenge(name, expected) for name, expected in checks.items()}
-
-          for value in (user_flag, root_flag):
-              print("::add-mask::" + value)
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"user={user_flag}\n")
-              output.write(f"root={root_flag}\n")
-              output.write(f"version={manifests[0].stem}\n")
-          print("Manifest = user.txt/root.txt = all Flag Quiz answers: PASS")
-          print(f"Guided Mode Questions and Hints: {counts}")
-          print("Three independent Challenge Writeups: PASS")
-          PY
+          python3 -m py_compile labs/nibbles/tests/challenge_content_check.py
+          python3 labs/nibbles/tests/challenge_content_check.py
 
       - name: Verify Flag generator is idempotent and preserves Question answers
         env:
@@ -140,7 +79,7 @@ jobs:
           docker image inspect ttp-nibbles:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
           docker image inspect ttp-nibbles-attacker:ci --format 'ATTACKER_IMAGE_BYTES={{.Size}}'
 
-      - name: Run full upload-to-Root attack chain on one clean instance
+      - name: Run each Challenge from a separate clean target instance
         env:
           USER_FLAG: ${{ steps.flags.outputs.user }}
           ROOT_FLAG: ${{ steps.flags.outputs.root }}
@@ -156,39 +95,46 @@ jobs:
           trap cleanup EXIT
           docker network create --internal nibbles-e2e
 
-          docker run -d \
-            --name nibbles-target \
-            --network nibbles-e2e \
-            --network-alias nibbles-target --network-alias nibbles.trytopwn.test \
-            --memory 160m --cpus 1 --pids-limit 128 \
-            ttp-nibbles:ci >/dev/null
+          for mode in integrated web root; do
+            echo "=== Fresh target acceptance: $mode ==="
+            docker rm -f nibbles-target 2>/dev/null || true
+            docker run -d \
+              --name nibbles-target \
+              --network nibbles-e2e \
+              --network-alias nibbles-target --network-alias nibbles.trytopwn.test \
+              --memory 160m --cpus 1 --pids-limit 128 \
+              ttp-nibbles:ci >/dev/null
 
-          ready=0
-          for attempt in $(seq 1 60); do
-            state=$(docker inspect -f '{{.State.Status}}' nibbles-target)
-            health=$(docker inspect -f '{{.State.Health.Status}}' nibbles-target)
-            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
-              docker logs nibbles-target
-              echo "Nibbles target failed before becoming healthy"
-              exit 1
-            fi
-            if [ "$health" = "healthy" ]; then ready=1; break; fi
-            sleep 2
+            ready=0
+            for attempt in $(seq 1 60); do
+              state=$(docker inspect -f '{{.State.Status}}' nibbles-target)
+              health=$(docker inspect -f '{{.State.Health.Status}}' nibbles-target)
+              if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+                docker logs nibbles-target
+                echo "Nibbles target failed before becoming healthy"
+                exit 1
+              fi
+              if [ "$health" = "healthy" ]; then ready=1; break; fi
+              sleep 2
+            done
+            test "$ready" = 1
+
+            docker run --rm \
+              --network nibbles-e2e \
+              -e TARGET_HOST=nibbles-target \
+              -e CMS_BASE_URL=http://nibbles.trytopwn.test \
+              -e CHALLENGE_MODE="$mode" \
+              -e EXPECTED_USER_FLAG="$USER_FLAG" \
+              -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
+              ttp-nibbles-attacker:ci
+
+            docker stats --no-stream nibbles-target --format "Nibbles $mode memory={{.MemUsage}} pids={{.PIDs}}"
+            docker rm -f nibbles-target >/dev/null
           done
-          test "$ready" = 1
-
-          docker run --rm \
-            --network nibbles-e2e \
-            -e TARGET_URL=http://nibbles.trytopwn.test \
-            -e EXPECTED_USER_FLAG="$USER_FLAG" \
-            -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
-            ttp-nibbles-attacker:ci
-
-          docker stats --no-stream nibbles-target --format "Nibbles memory={{.MemUsage}} pids={{.PIDs}}"
-          echo "PASS: one clean Nibbles instance completed authentic upload -> User Flag -> sudo monitor -> Root Flag"
+          echo "PASS: integrated, My Image Upload and Sudo Monitor each completed from a separate clean Nibbles instance"
 
       - name: Summarize
         run: |
           echo "The workflow validated the already committed User/Root Manifest, image seeds and all three Challenge Flag mappings." >> "$GITHUB_STEP_SUMMARY"
-          echo "A separate non-root attacker completed the authentic Nibbleblog upload and sudo monitor chain against one clean target." >> "$GITHUB_STEP_SUMMARY"
+          echo "A separate non-root attacker completed the appropriate authentic path for each of three Challenges, each against its own clean target instance." >> "$GITHUB_STEP_SUMMARY"
           echo "This workflow is read-only: it does not generate, rotate, commit or push Flag artifacts." >> "$GITHUB_STEP_SUMMARY"

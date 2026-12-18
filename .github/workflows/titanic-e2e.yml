@@ -4,20 +4,12 @@ on:
   pull_request:
     paths:
       - "labs/titanic/**"
-      - "challenges/titanic-booking/**"
-      - "challenges/titanic-web/**"
-      - "challenges/titanic-linux/**"
-      - "scripts/test_titanic_release.py"
       - "scripts/generate_titanic_release.py"
       - ".github/workflows/titanic-e2e.yml"
   push:
-    branches: [main]
+    branches: [main, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/titanic/**"
-      - "challenges/titanic-booking/**"
-      - "challenges/titanic-web/**"
-      - "challenges/titanic-linux/**"
-      - "scripts/test_titanic_release.py"
       - "scripts/generate_titanic_release.py"
       - ".github/workflows/titanic-e2e.yml"
   workflow_dispatch:
@@ -42,7 +34,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/generate_titanic_release.py --version 0.2.0
-          git diff --exit-code -- labs/titanic/flags labs/titanic/private challenges/titanic-booking challenges/titanic-web challenges/titanic-linux
+          git diff --exit-code -- labs/titanic/flags labs/titanic/private challenges/titanic-booking challenges/titanic-engineering challenges/titanic-web challenges/titanic-linux
 
       - name: Validate immutable Flags and Challenge bindings
         run: python3 scripts/test_titanic_release.py
@@ -143,36 +135,66 @@ jobs:
           echo "PASS: scheduled root cron reruns the real ImageMagick AppImage task"
           echo "PASS: one isolated target container, fixed Flag permissions, root image task, real AppImage identify and metadata output"
 
-      - name: Run independent Archive -> private Gitea -> SSH player path
+      - name: Verify each progressive Challenge on a fresh target instance
         run: |
           set -euo pipefail
           archive="$(python3 -c 'import json; print(json.load(open("labs/titanic/flags/releases/0.2.0.json"))["flags"]["archive"])')"
           gitea="$(python3 -c 'import json; print(json.load(open("labs/titanic/flags/releases/0.2.0.json"))["flags"]["gitea"])')"
           user="$(python3 -c 'import json; print(json.load(open("labs/titanic/flags/releases/0.2.0.json"))["flags"]["user"])')"
+          root="$(python3 -c 'import json; print(json.load(open("labs/titanic/flags/releases/0.2.0.json"))["flags"]["root"])')"
           echo "::add-mask::$archive"
           echo "::add-mask::$gitea"
           echo "::add-mask::$user"
+          echo "::add-mask::$root"
           state_dir="$RUNNER_TEMP/titanic-state"
           mkdir -p "$state_dir"
           chmod 0777 "$state_dir"
-          docker run --rm --name titanic-attacker --network titanic-acceptance --memory 384m --cpus 1 --pids-limit 128 --user 65534:65534 --cap-drop ALL --security-opt no-new-privileges:true \
-            -v "$state_dir:/state" \
-            -e TARGET_URL=http://titanic-target -e TARGET_HOST=titanic-target \
-            -e EXPECTED_ARCHIVE_FLAG="$archive" -e EXPECTED_GITEA_FLAG="$gitea" -e EXPECTED_USER_FLAG="$user" \
-            ttp-titanic-player:ci python3 /tests/attack_chain.py
 
-      - name: Run independent Root-stage player path (root cron -> AppImage -> Root Flag)
-        run: |
-          set -euo pipefail
-          state_dir="$RUNNER_TEMP/titanic-state"
-          test -s "$state_dir/developer-password"
-          root="$(python3 -c 'import json; print(json.load(open("labs/titanic/flags/releases/0.2.0.json"))["flags"]["root"])')"
-          echo "::add-mask::$root"
-          docker run --rm --name titanic-root-attacker --network titanic-acceptance --memory 384m --cpus 1 --pids-limit 128 --user 65534:65534 --cap-drop ALL --security-opt no-new-privileges:true \
-            -v "$state_dir:/state" \
-            -e TARGET_HOST=titanic-target -e DEVELOPER_PASSWORD_FILE=/state/developer-password \
-            -e EXPECTED_ROOT_FLAG="$root" \
-            ttp-titanic-player:ci python3 /tests/root_stage.py
+          for stage in booking engineering web linux; do
+            echo "=== Fresh Titanic target: $stage Challenge ==="
+            docker rm -f titanic-target >/dev/null 2>&1 || true
+            docker run -d --name titanic-target --network titanic-acceptance --network-alias titanic-target \
+              --memory 1536m --cpus 2 --pids-limit 256 --cap-drop ALL \
+              --cap-add SETUID --cap-add SETGID --cap-add CHOWN --cap-add DAC_OVERRIDE \
+              --cap-add FOWNER --cap-add SYS_CHROOT --cap-add KILL --cap-add NET_BIND_SERVICE \
+              --cap-add AUDIT_WRITE ttp-titanic:ci >/dev/null
+
+            ready=0
+            for attempt in $(seq 1 180); do
+              state="$(docker inspect -f '{{.State.Status}}' titanic-target)"
+              health="$(docker inspect -f '{{.State.Health.Status}}' titanic-target)"
+              if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+                docker logs titanic-target
+                exit 1
+              fi
+              if [ "$health" = healthy ]; then ready=1; break; fi
+              sleep 2
+            done
+            test "$ready" = 1
+            target_ip="$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' titanic-target)"
+            test -n "$target_ip"
+
+            docker run --rm --name "titanic-attacker-$stage" --network titanic-acceptance \
+              --memory 384m --cpus 1 --pids-limit 128 --user 65534:65534 --cap-drop ALL \
+              --security-opt no-new-privileges:true -v "$state_dir:/state" \
+              -e TARGET_URL="http://$target_ip" -e TARGET_HOST="$target_ip" \
+              -e TITANIC_STAGE="$stage" \
+              -e EXPECTED_ARCHIVE_FLAG="$archive" -e EXPECTED_GITEA_FLAG="$gitea" \
+              -e EXPECTED_USER_FLAG="$user" \
+              ttp-titanic-player:ci python3 /tests/attack_chain.py
+
+            if [ "$stage" = linux ]; then
+              test -s "$state_dir/developer-password"
+              docker run --rm --name titanic-root-attacker --network titanic-acceptance \
+                --memory 384m --cpus 1 --pids-limit 128 --user 65534:65534 --cap-drop ALL \
+                --security-opt no-new-privileges:true -v "$state_dir:/state" \
+                -e TARGET_HOST="$target_ip" -e DEVELOPER_PASSWORD_FILE=/state/developer-password \
+                -e EXPECTED_ROOT_FLAG="$root" \
+                ttp-titanic-player:ci python3 /tests/root_stage.py
+            else
+              docker rm -f titanic-target >/dev/null
+            fi
+          done
 
       - name: Verify restart health and persisted services
         run: |
@@ -186,6 +208,8 @@ jobs:
             sleep 2
           done
           test "$ready" = 1
+          target_ip="$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' titanic-target)"
+          test -n "$target_ip"
           archive="$(python3 -c 'import json; print(json.load(open("labs/titanic/flags/releases/0.2.0.json"))["flags"]["archive"])')"
           gitea="$(python3 -c 'import json; print(json.load(open("labs/titanic/flags/releases/0.2.0.json"))["flags"]["gitea"])')"
           user="$(python3 -c 'import json; print(json.load(open("labs/titanic/flags/releases/0.2.0.json"))["flags"]["user"])')"
@@ -193,7 +217,7 @@ jobs:
           echo "::add-mask::$gitea"
           echo "::add-mask::$user"
           docker run --rm --network titanic-acceptance --memory 256m --cpus 1 --pids-limit 128 --user 65534:65534 --cap-drop ALL --security-opt no-new-privileges:true \
-            -e TARGET_URL=http://titanic-target -e TARGET_HOST=titanic-target \
+            -e TARGET_URL="http://$target_ip" -e TARGET_HOST="$target_ip" \
             -e EXPECTED_ARCHIVE_FLAG="$archive" -e EXPECTED_GITEA_FLAG="$gitea" -e EXPECTED_USER_FLAG="$user" \
             ttp-titanic-player:ci python3 /tests/post_restart.py
 

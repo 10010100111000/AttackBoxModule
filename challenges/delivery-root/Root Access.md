@@ -1,48 +1,46 @@
 ---
 category: Linux Privilege Escalation
 tags:
+  - Business Logic
   - Password Cracking
   - Credential Reuse
-summary: 一条看似普通的协作账户配置，可能连接着应用数据库与主机身份。
-level: medium
+  - SSH
+summary: 客户支持与团队协作平台保存的身份数据可能跨越应用与主机的权限边界。
+level: easy
 lab: delivery
 ---
 
-你已取得 Delivery 主机上的普通用户访问权限。继续检查本地应用配置、身份数据与系统账户之间的关系，完成最后的权限边界验证。
-
-**访问入口：** `http://delivery.trytopwn.test/`
-
-在 AttackBox 的 hosts 文件中添加目标映射：
-
-```text
-TARGET_IP delivery.trytopwn.test helpdesk.delivery.trytopwn.test
-```
-
-SSH 服务位于 TCP 22。
+Delivery 为客户支持与团队协作提供服务。请从目标初始状态开始，独立完成必要的侦察与利用，最终取得目标主机 root 权限。
 
 ~~~quiz
-title: 获取系统管理员的 Flag
+title: 内部团队的访问标记
 kind: flag
 prompt: |
-  提交 Delivery Web 业务阶段对应的完整 Flag。
+  请提交通过邮件身份验证流程取得的完整 Flag。
 answer: "TTP{m5h7g3k2v6q7d4ra}"
+hint: |
+  观察客户支持请求与内部协作账户之间的邮件身份信任关系。
 match: trim
 ~~~
 
 ~~~quiz
-title: 获取普通用户的 Flag
+title: 普通用户的访问标记
 kind: flag
 prompt: |
-  提交普通 Linux 用户对应的完整 Flag。
+  请提交目标主机普通用户权限下取得的完整 Flag。
 answer: "TTP{p3c7n5b2x4k6m7qd}"
+hint: |
+  检查内部协作流程中公开的运维资料，确认其中的身份信息是否适用于主机账户登录。
 match: trim
 ~~~
 
 ~~~quiz
-title: 获取 Root Flag
+title: root 用户的访问标记
 kind: flag
 prompt: |
-  提交目标 Linux 管理员主目录中的完整 Flag。
+  请提交目标主机最高权限下取得的完整 Flag。
 answer: "TTP{r4t6w2j7c5n3q7ps}"
+hint: |
+  检查应用保存的身份验证数据及其与主机账户之间的关系，确认是否存在跨边界的凭据复用。
 match: trim
 ~~~

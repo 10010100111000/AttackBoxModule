@@ -3,79 +3,85 @@ category: Web Security
 tags:
   - Authentication Bypass
   - File Upload
-summary: 企业门户的文件管理功能仅向登录用户开放。评估公开 Web 应用的访问控制与文件处理边界。
+summary: BASE 门户准备开放文件管理服务。登录页面和文件上传功能都已上线，网站团队却还没来得及做一次像样的检查。
 level: easy
 lab: base
 ---
 
-BASE 企业门户提供公开业务页面和一个需要身份验证的文件管理功能。你受邀对网站进行一次外部 Web 安全评估，目前没有有效的应用账户。
+**上线通知**
 
-从公开网站及其 Web 功能入手，检查登录处理和文件上传流程，取得 Web 服务执行上下文，并完成本题目标。
+BASE 企业门户的文件管理功能现已开放。员工可登录门户上传和管理业务文件。
 
-**访问入口：** `http://<靶机IP>/`
+项目负责人补充了一句：“登录和上传都测试过了，应该没问题。”
+
+嗯……这句话通常值得再确认一下。
+
+**访问入口：** `http://<靶机IP>:80/`
+
+请检查门户的登录与文件管理功能，最终取得 Web 服务进程能够读取的 Web Flag。
 
 ~~~quiz
-title: 识别登录比较函数
+title: 编辑器遗留文件
+kind: question
+prompt: |
+  登录目录中暴露的 Vim 交换文件使用什么扩展名？
+answer: ".swp"
+hint: |
+  查看登录目录中的文件列表，留意是否存在与正常 PHP 页面相关的编辑器临时文件。
+match: trim
+~~~
+
+~~~quiz
+title: 登录凭据比较函数
 kind: question
 prompt: |
   登录处理程序使用哪个 PHP 函数比较用户名和密码？
 answer: "strcmp"
 hint: |
-  检查登录目录中公开的编辑器备份文件，关注凭据比较逻辑。
+  读取发现的编辑器临时文件，检查登录处理程序如何比较用户提交的用户名和密码。
 match: trim
 ~~~
 
 ~~~quiz
-title: 识别编辑器备份文件
+title: 参数类型不匹配时的返回值
 kind: question
 prompt: |
-  暴露的 Vim 交换文件使用什么扩展名？
-answer: ".swp"
-hint: |
-  查看 /login/ 目录中的文件名。
-match: trim
-~~~
-
-~~~quiz
-title: 判断参数类型错误的返回值
-kind: question
-prompt: |
-  在 PHP 7.2 中，strcmp() 收到数组参数而不是字符串时返回什么值？
+  在靶机使用的 PHP 7.2 中，strcmp() 收到数组参数而不是字符串时返回什么值？
 answer: "NULL"
 hint: |
-  注意该版本对参数类型不匹配的处理，以及调用方使用的比较运算符。
+  结合 PHP 版本，确认参数类型不符合函数要求时的处理结果。
 match: trim
 ~~~
 
 ~~~quiz
-title: 识别上传目录
+title: 文件上传保存位置
 kind: question
 prompt: |
-  上传处理程序将文件保存到哪个 Web 路径？
+  文件上传处理程序将上传内容保存到哪个 Web 路径？
 answer: "/_uploaded/"
 hint: |
-  检查 upload.php 中构造目标文件路径的代码。
+  留意上传处理程序如何构造文件保存位置。
 match: trim
 ~~~
 
 ~~~quiz
-title: 验证 Web 执行身份
+title: Web 服务运行账户
 kind: question
 prompt: |
-  通过上传的 PHP 文件执行命令时，Web 服务使用哪个系统账户？
+  通过上传的 PHP 文件执行命令时，命令实际以哪个系统账户运行？
 answer: "www-data"
 hint: |
-  使用上传文件执行身份查询命令，并检查 Apache worker 的运行用户。
+  通过实际执行结果确认命令的有效身份，不要仅根据页面显示的用户名判断。
 match: trim
 ~~~
 
 ~~~quiz
-title: 获取 Web 阶段 Flag
+title: Web 服务账户 Flag
 kind: flag
 prompt: |
-  通过 Web 应用的安全缺陷取得 Web 服务执行上下文，并读取本题对应的 User Flag。
-answer: "TTP{hnssssicuympcbde}"
+  提交 Web 服务账户能够读取的完整 Web Flag。
+answer: "TTP{zjbkiklumz5m5ffs}"
 match: trim
 hint: |
-  取得 Web 执行上下文后，继续检查当前主机上可访问的用户文件。
+  获得 Web 服务端执行能力后，检查当前身份能够读取的应用运行资料。
 ~~~

@@ -2,31 +2,39 @@
 category: Web Security
 tags:
   - Insecure Deserialization
-summary: 一封看似普通的内部邮件，可能保留着系统迁移前后的业务记录。
+summary: 邮件系统的会话数据与邮箱账户之间存在关联。检查会话中保存的凭据如何被应用恢复。
 level: easy
 lab: outbound
 ---
 
-Outbound 的邮件服务保存着员工往来记录。请在完成前置应用评估后，继续检查邮件系统的正常业务与账户访问边界，并提交本阶段的验证结果。
+# Outbound Mailbox
+
+Outbound 的员工 Webmail 保存着邮件与账户会话。检查账户设置流程和会话数据之间的关系，确认是否能够恢复另一名员工的邮箱访问能力，并取得相关审计记录。
 
 **访问入口：** `http://mail.outbound.test/`
 
-请将靶机 IP 映射到 `mail.outbound.test`。
+将靶机 IP 映射到 `mail.outbound.test` 后访问。
+
+**初始凭据：** `tyler` / `LhKL1o9Nm3X2`。
 
 ~~~quiz
 title: 获取邮件服务的内部审计 Flag
 kind: flag
 prompt: |
-  提交邮件服务阶段对应的完整 Flag。
+  完成 Webmail 执行阶段，提交邮件服务对应的完整 Flag。
 answer: "TTP{4uckdd2bwoek2h67}"
 match: trim
+hint: |
+  从 Tyler 的正常 Webmail 登录开始，检查 Roundcube 设置图片上传流程中的请求参数与序列化数据处理。
 ~~~
 
 ~~~quiz
 title: 获取 Jacob 邮箱迁移记录中的 Flag
 kind: flag
 prompt: |
-  提交员工邮箱记录阶段对应的完整 Flag。
+  恢复 Jacob 的邮箱访问能力，提交迁移审计邮件正文中的完整 Flag。
 answer: "TTP{ukazt5koihnwrw3v}"
 match: trim
+hint: |
+  利用 Web 执行能力后，检查 Roundcube 的数据库配置和 Session 表。注意 Session 中保存的密码字段并非直接可用的明文，应用自身提供的解密工具可以帮助分析它。
 ~~~

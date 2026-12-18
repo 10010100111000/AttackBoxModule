@@ -1,23 +1,33 @@
 ---
 category: Linux Privilege Escalation
 tags:
+  - Password Cracking
+  - Credential Reuse
+  - SSH
   - Sudo
-summary: 一份遗留的授权策略看似限制了普通账户的权限，实际边界却需要重新审计。
+summary: 远程接入主机的身份验证与本地权限策略都需要接受一次完整安全评估。
 level: easy
 lab: expressway
 ---
 
-你已经取得目标主机上的普通 Linux 用户会话。请检查本地管理程序和授权规则，确认当前账户能够执行的操作，突破不应被授予的权限边界，并读取系统管理员的 Flag。
-
-**访问入口：** `<TARGET_IP>`
-
-目标名称为 `expressway.trytopwn.test`。如果攻击机无法解析该名称，请在本地 hosts 文件中将它映射到目标 IP。
+Expressway 主机为远程接入和本地运维提供服务。请从初始目标开始进行完整安全评估，最终取得目标系统的 root 权限。
 
 ~~~quiz
-title: 获取系统管理员的 Flag
+title: 普通系统用户的访问标记
 kind: flag
 prompt: |
-  提交以系统管理员身份读取的完整 Root Flag。
+  提交通过远程访问取得的普通系统用户所持有的完整 User Flag。
+answer: "TTP{h26ibitfcz26y2np}"
+hint: 从远程接入服务的身份验证交换中收集信息，确认是否能够恢复普通账户的登录凭据。
+match: trim
+~~~
+
+~~~quiz
+title: root 用户的系统访问标记
+kind: flag
+prompt: |
+  取得目标系统 root 权限后，提交完整 Root Flag。
 answer: "TTP{bduc3ysepy6mnxdw}"
+hint: 检查 sudo 对目标主机身份的判断，以及不同执行选项对权限策略的影响。
 match: trim
 ~~~

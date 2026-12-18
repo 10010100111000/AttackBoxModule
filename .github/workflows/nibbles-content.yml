@@ -1,0 +1,47 @@
+name: Nibbles Challenge content contract
+
+on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214, lab/htb-nibbles-single-machine]
+    paths:
+      - "challenges/nibbles/**"
+      - "challenges/nibbles-my-image-upload/**"
+      - "challenges/nibbles-sudo-monitor/**"
+      - "labs/nibbles/flags/**"
+      - "labs/nibbles/tests/challenge_content_check.py"
+      - "scripts/generate_nibbles_release.py"
+      - ".github/workflows/nibbles-e2e.yml"
+      - ".github/workflows/nibbles-content.yml"
+  pull_request:
+    paths:
+      - "challenges/nibbles/**"
+      - "challenges/nibbles-my-image-upload/**"
+      - "challenges/nibbles-sudo-monitor/**"
+      - "labs/nibbles/flags/**"
+      - "labs/nibbles/tests/challenge_content_check.py"
+      - "scripts/generate_nibbles_release.py"
+      - ".github/workflows/nibbles-e2e.yml"
+      - ".github/workflows/nibbles-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  content-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify immutable release and Challenge content without Docker
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_nibbles_release.py labs/nibbles/tests/challenge_content_check.py
+          python3 scripts/generate_nibbles_release.py --version 0.1.0
+          git diff --exit-code -- \
+            labs/nibbles/flags \
+            challenges/nibbles/Nibbles.md \
+            challenges/nibbles-my-image-upload/my-image-upload.md \
+            challenges/nibbles-sudo-monitor/sudo-monitor.md
+          python3 labs/nibbles/tests/challenge_content_check.py
+          ruby -e 'require "yaml"; YAML.parse_file(".github/workflows/nibbles-e2e.yml")'
+          echo "PASS: Nibbles static content contract; no Docker image or player E2E was run"

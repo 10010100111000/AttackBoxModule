@@ -4,27 +4,26 @@ on:
   push:
     branches:
       - lab/htb-yummy
+      - audit/main-labs-challenge-quality-20261214
     paths:
       - "labs/yummy/**"
-      - ".github/workflows/yummy-validation.yml"
   pull_request:
     branches:
       - main
     paths:
       - "labs/yummy/**"
-      - ".github/workflows/yummy-validation.yml"
 
 permissions:
   contents: read
 
 concurrency:
   group: yummy-validation-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build-and-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -33,7 +32,7 @@ jobs:
         run: docker build --pull -f labs/yummy/Dockerfile -t trytopwn/yummy:ci labs/yummy
 
       - name: Start target container
-        run: docker run -d --name yummy-ci -p 18080:80 -p 18022:22 trytopwn/yummy:ci
+        run: docker run -d --name yummy-ci -p 127.0.0.1:18080:80 -p 127.0.0.1:18022:22 trytopwn/yummy:ci
 
       - name: Wait for container health
         shell: bash
@@ -67,10 +66,46 @@ jobs:
           python3 -m venv /tmp/yummy-web-path
           /tmp/yummy-web-path/bin/pip install --disable-pip-version-check -r labs/yummy/tests/requirements-web-path.txt
 
+      - name: Remove the normal-business smoke target
+        run: docker rm -f yummy-ci
+
+      - name: Start a fresh target for the Web Challenge
+        run: docker run -d --name yummy-ci -p 127.0.0.1:18080:80 -p 127.0.0.1:18022:22 trytopwn/yummy:ci
+
+      - name: Wait for the fresh Web target to become healthy
+        shell: bash
+        run: |
+          for attempt in $(seq 1 90); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' yummy-ci 2>/dev/null || true)"
+            if [ "$status" = "healthy" ]; then exit 0; fi
+            if [ "$status" = "unhealthy" ]; then docker logs yummy-ci; exit 1; fi
+            sleep 2
+          done
+          docker logs yummy-ci
+          exit 1
+
       - name: Verify the independent Web Challenge
         env:
           BASE_URL: http://127.0.0.1:18080
         run: /tmp/yummy-web-path/bin/python labs/yummy/tests/web_challenge.py
+
+      - name: Remove the Web Challenge target
+        run: docker rm -f yummy-ci
+
+      - name: Start a fresh target for the comprehensive Linux Challenge
+        run: docker run -d --name yummy-ci -p 127.0.0.1:18080:80 -p 127.0.0.1:18022:22 trytopwn/yummy:ci
+
+      - name: Wait for the fresh Linux target to become healthy
+        shell: bash
+        run: |
+          for attempt in $(seq 1 90); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' yummy-ci 2>/dev/null || true)"
+            if [ "$status" = "healthy" ]; then exit 0; fi
+            if [ "$status" = "unhealthy" ]; then docker logs yummy-ci; exit 1; fi
+            sleep 2
+          done
+          docker logs yummy-ci
+          exit 1
 
       - name: Verify MySQL FILE capability
         shell: bash

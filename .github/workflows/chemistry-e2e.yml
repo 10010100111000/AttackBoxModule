@@ -1,4 +1,4 @@
-name: Chemistry two-Flag full-chain E2E
+name: Chemistry three-stage Challenge acceptance
 
 on:
   pull_request:
@@ -12,7 +12,7 @@ on:
       - "docs/CHEMISTRY_LAB_PLAN.md"
       - ".github/workflows/chemistry-e2e.yml"
   push:
-    branches: [main, lab/htb-chemistry-single-machine]
+    branches: [main, lab/htb-chemistry-single-machine, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/chemistry/**"
       - "challenges/chemistry-web/**"
@@ -48,7 +48,7 @@ jobs:
           manifest = json.loads((root / "labs/chemistry/flags/releases/1.0.0.json").read_text())
           flags = manifest["flags"]
           assert manifest["lab"] == "chemistry" and manifest["version"] == "1.0.0"
-          assert set(flags) == {"user", "root"} and len(set(flags.values())) == 2
+          assert set(flags) == {"web", "user", "root"} and len(set(flags.values())) == 3
           for name, value in flags.items():
               assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value)
               assert (root / f"labs/chemistry/flags/{name}.txt").read_text().strip() == value
@@ -56,15 +56,21 @@ jobs:
               with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
                   output.write(f"{name}={value}" + chr(10))
           expected_answers = {
-              "challenges/chemistry-web/CIF Analyzer.md": [flags["user"]],
-              "challenges/chemistry-linux/Monitoring Dashboard.md": [flags["user"], flags["root"]],
+              "challenges/chemistry-web/CIF Analyzer.md": [flags["web"]],
+              "challenges/chemistry-linux/系统权限审查.md": [flags["user"], flags["root"]],
           }
           for path, expected in expected_answers.items():
               text = (root / path).read_text()
               assert re.findall(r'(?m)^answer: "([^"]+)"$', text) == expected
-          print("PASS: release manifest, baked flag files and Challenge answers agree")
+          web = (root / "challenges/chemistry-web/CIF Analyzer.md").read_text()
+          linux = (root / "challenges/chemistry-linux/系统权限审查.md").read_text()
+          assert "Eval Injection" in web and "Command Injection" not in web
+          assert "`http://<靶机IP>:5000/`" in web
+          assert "Eval Injection" in linux and "Path Traversal" in linux and "SSH" in linux
+          for leaked in ("Monitoring Dashboard", "CIF Analyzer", "rosa", "8080", "5000", "http://", "Command Injection", "两个递进阶段", "同一台靶机"):
+              assert leaked not in linux, ("Linux Challenge disclosure", leaked)
+          print("PASS: immutable Flags, Challenge answers, tags, Web entry and non-Web disclosure rules agree")
           PY
-
       - name: Static validation
         run: |
           set -euo pipefail
@@ -110,6 +116,7 @@ jobs:
           fi
           docker exec chemistry-target curl -fsS http://127.0.0.1:8080/ | grep -q "System Status"
           docker exec chemistry-target sh -c 'test "$(stat -c "%a" /run/chemistry-secrets)" = "700" && test "$(stat -c "%a" /run/chemistry-secrets/user.txt)" = "600" && test "$(stat -c "%a" /run/chemistry-secrets/root.txt)" = "600" && test "$(stat -c "%U:%G %a" /home/rosa/user.txt)" = "root:rosa 640" && test "$(stat -c "%U:%G %a" /root/root.txt)" = "root:root 600"'
+          docker exec --user 1001 chemistry-target sh -c 'test -r /home/app/web.txt && ! test -r /run/chemistry-secrets/user.txt && ! test -r /run/chemistry-secrets/root.txt && ! test -r /home/rosa/user.txt && ! test -r /root/root.txt'
           if docker exec --user 1001 chemistry-target sh -c 'test -r /run/chemistry-secrets/user.txt || test -r /run/chemistry-secrets/root.txt || test -r /home/rosa/user.txt || test -r /root/root.txt'; then
             echo "The app service account can read a protected Flag"
             exit 1
@@ -120,7 +127,7 @@ jobs:
         run: |
           docker run --rm --name chemistry-business --network chemistry-acceptance --memory 256m --cpus 1 --pids-limit 128 -e TARGET_URL=http://chemistry-target:5000 ttp-chemistry-player:ci python /attacker/business.py
 
-      - name: Verify isolated rosa-to-root stage from the published foothold
+      - name: Verify loopback monitor UI and traversal from a known disposable foothold
         env:
           ROSA_PASSWORD: unicorniosrosados
           EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
@@ -128,12 +135,66 @@ jobs:
         run: |
           docker run --rm --name chemistry-root-stage --network chemistry-acceptance --memory 256m --cpus 1 --pids-limit 128 -e TARGET_HOST=chemistry-target -e ROSA_PASSWORD -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG ttp-chemistry-player:ci python /attacker/root_stage.py
 
+      - name: Start a fresh target for the Web Challenge
+        run: |
+          set -euo pipefail
+          docker run -d --name chemistry-web-target --network chemistry-acceptance --network-alias chemistry-web-target --memory 1400m --cpus 2 --pids-limit 256 --cap-drop ALL --cap-add NET_ADMIN --cap-add SETUID --cap-add SETGID --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER --cap-add SYS_CHROOT --cap-add KILL --cap-add NET_BIND_SERVICE --cap-add AUDIT_WRITE ttp-chemistry:ci
+          ready=0
+          for attempt in $(seq 1 120); do
+            health="$(docker inspect -f '{{.State.Health.Status}}' chemistry-web-target)"
+            [ "$health" = unhealthy ] && { docker logs chemistry-web-target; exit 1; }
+            [ "$health" = healthy ] && { ready=1; break; }
+            sleep 2
+          done
+          test "$ready" = 1
+
+      - name: Verify Web Challenge stops after the Web Flag
+        env:
+          EXPECTED_WEB_FLAG: ${{ steps.flags.outputs.web }}
+          EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
+        run: |
+          docker run --rm --name chemistry-web-player --network chemistry-acceptance --network-alias chemistry-attacker --memory 256m --cpus 1 --pids-limit 128 -e TARGET_URL=http://chemistry-web-target:5000 -e TARGET_HOST=chemistry-web-target -e CHALLENGE_STAGE=web -e EXPECTED_WEB_FLAG -e EXPECTED_USER_FLAG ttp-chemistry-player:ci
+
+      - name: Start a fresh target for the User Challenge
+        run: |
+          set -euo pipefail
+          docker run -d --name chemistry-user-target --network chemistry-acceptance --network-alias chemistry-user-target --memory 1400m --cpus 2 --pids-limit 256 --cap-drop ALL --cap-add NET_ADMIN --cap-add SETUID --cap-add SETGID --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER --cap-add SYS_CHROOT --cap-add KILL --cap-add NET_BIND_SERVICE --cap-add AUDIT_WRITE ttp-chemistry:ci
+          ready=0
+          for attempt in $(seq 1 120); do
+            health="$(docker inspect -f '{{.State.Health.Status}}' chemistry-user-target)"
+            [ "$health" = unhealthy ] && { docker logs chemistry-user-target; exit 1; }
+            [ "$health" = healthy ] && { ready=1; break; }
+            sleep 2
+          done
+          test "$ready" = 1
+
+      - name: Verify User Challenge stops after the User Flag
+        env:
+          EXPECTED_WEB_FLAG: ${{ steps.flags.outputs.web }}
+          EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
+        run: |
+          docker run --rm --name chemistry-user-player --network chemistry-acceptance --network-alias chemistry-attacker --memory 256m --cpus 1 --pids-limit 128 -e TARGET_URL=http://chemistry-user-target:5000 -e TARGET_HOST=chemistry-user-target -e CHALLENGE_STAGE=user -e EXPECTED_WEB_FLAG -e EXPECTED_USER_FLAG ttp-chemistry-player:ci
+
+      - name: Start a fresh target for the Root Challenge
+        run: |
+          set -euo pipefail
+          docker run -d --name chemistry-root-target --network chemistry-acceptance --network-alias chemistry-root-target --memory 1400m --cpus 2 --pids-limit 256 --cap-drop ALL --cap-add NET_ADMIN --cap-add SETUID --cap-add SETGID --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER --cap-add SYS_CHROOT --cap-add KILL --cap-add NET_BIND_SERVICE --cap-add AUDIT_WRITE ttp-chemistry:ci
+          ready=0
+          for attempt in $(seq 1 120); do
+            health="$(docker inspect -f '{{.State.Health.Status}}' chemistry-root-target)"
+            [ "$health" = unhealthy ] && { docker logs chemistry-root-target; exit 1; }
+            [ "$health" = healthy ] && { ready=1; break; }
+            sleep 2
+          done
+          test "$ready" = 1
+
       - name: Execute the real CIF to Root player chain
         env:
+          EXPECTED_WEB_FLAG: ${{ steps.flags.outputs.web }}
           EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
           EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
         run: |
-          docker run --rm --name chemistry-attacker --network chemistry-acceptance --network-alias chemistry-attacker --memory 256m --cpus 1 --pids-limit 128 -e TARGET_URL=http://chemistry-target:5000 -e TARGET_HOST=chemistry-target -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG ttp-chemistry-player:ci
+          docker run --rm --name chemistry-root-player --network chemistry-acceptance --network-alias chemistry-attacker --memory 256m --cpus 1 --pids-limit 128 -e TARGET_URL=http://chemistry-root-target:5000 -e TARGET_HOST=chemistry-root-target -e CHALLENGE_STAGE=root -e EXPECTED_WEB_FLAG -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG ttp-chemistry-player:ci
 
       - name: Verify restart health and target footprint
         run: |
@@ -175,5 +236,5 @@ jobs:
       - name: Clean up
         if: always()
         run: |
-          docker rm -f chemistry-target chemistry-attacker || true
+          docker rm -f chemistry-target chemistry-attacker chemistry-web-target chemistry-user-target chemistry-root-target || true
           docker network rm chemistry-acceptance || true

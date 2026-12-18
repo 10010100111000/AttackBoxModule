@@ -12,7 +12,7 @@ lab: health
 
 Health Monitoring Tool 为运维人员提供 URL 检查和 Webhook 通知功能。请从公开业务入口开始，调查服务实际能够访问的数据，并取得内部应用保存的第一枚 Flag。
 
-网站使用 HTTP，端口为 `80`。
+**访问入口：** `http://<靶机 IP>:80/`。
 
 ~~~quiz
 title: Retrieve the internal application's Flag
@@ -21,4 +21,6 @@ prompt: |
   提交从内部应用数据中取得的完整 Flag。
 answer: "TTP{j6jijotrg24frqx2}"
 match: trim
+hint: |
+  从 Webhook 的 Test 功能入手，区分 monitoredUrl 的服务器出站请求与 webhookUrl 的回调；观察重定向后的最终目标是否仍受到最初的 URL 校验。
 ~~~

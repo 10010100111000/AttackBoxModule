@@ -1,0 +1,99 @@
+name: Health Challenge content contract
+
+on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "challenges/health-web/**"
+      - "challenges/health-user/**"
+      - "challenges/health-root/**"
+      - "labs/health/flags/**"
+      - "labs/health/composer.json"
+      - "labs/health/composer.lock"
+      - "labs/health/Dockerfile"
+      - "scripts/generate_health_release.py"
+      - ".github/workflows/health-content.yml"
+  pull_request:
+    paths:
+      - "challenges/health-web/**"
+      - "challenges/health-user/**"
+      - "challenges/health-root/**"
+      - "labs/health/flags/**"
+      - "labs/health/composer.json"
+      - "labs/health/composer.lock"
+      - "labs/health/Dockerfile"
+      - "scripts/generate_health_release.py"
+      - ".github/workflows/health-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  content-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          coverage: none
+          tools: composer:v2.8
+      - name: Verify locked production dependency graph
+        working-directory: labs/health
+        run: |
+          test -s composer.lock
+          composer validate --no-check-publish
+      - name: Verify immutable release, cumulative answers, metadata and entry rules
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_health_release.py
+          python3 scripts/generate_health_release.py --version 0.1.0 --check
+          python3 - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          manifest = json.loads(Path("labs/health/flags/releases/0.1.0.json").read_text())
+          flags = manifest["flags"]
+          assert set(flags) == {"web", "user", "root"}
+          assert len(set(flags.values())) == 3
+          for name, value in flags.items():
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value), (name, value)
+              assert Path(f"labs/health/flags/{name}.txt").read_text() == value + "\n"
+
+          checks = {
+              "challenges/health-web/HTTP Monitoring.md": (
+                  ["web"], "Web Security", ["SSRF", "SQLi"], True
+              ),
+              "challenges/health-user/SSH Access.md": (
+                  ["web", "user"], "Linux Fundamentals",
+                  ["SSRF", "SQLi", "Password Cracking", "Credential Reuse", "SSH"], False
+              ),
+              "challenges/health-root/Root Access.md": (
+                  ["web", "user", "root"], "Linux Privilege Escalation",
+                  ["SSRF", "SQLi", "Password Cracking", "Credential Reuse", "SSH", "Cron"], False
+              ),
+          }
+          for path, (names, category, tags, is_web) in checks.items():
+              text = Path(path).read_text()
+              assert re.search(r"(?m)^lab: health$", text), path
+              assert re.search(rf"(?m)^category: {re.escape(category)}$", text), path
+              assert re.search(r"(?m)^level: medium$", text), path
+              actual_tags = [line[4:] for line in text.splitlines() if line.startswith("  - ")]
+              assert actual_tags == tags, (path, actual_tags, tags)
+              answers = re.findall(r'(?m)^answer: "([^"]+)"$', text)
+              assert answers == [flags[name] for name in names], (path, answers)
+              blocks = text.split("~~~quiz\n")[1:]
+              assert len(blocks) == len(names), (path, len(blocks))
+              for block in blocks:
+                  quiz = block.split("~~~", 1)[0]
+                  assert re.search(r"(?m)^kind: flag$", quiz), path
+                  assert re.search(r"(?m)^hint:\s*\S", quiz), path
+              if is_web:
+                  assert "**访问入口：** " + chr(96) + "http://<靶机 IP>:80/" + chr(96) in text
+                  assert not re.search(r"(?i)hosts|health\.test", text)
+              else:
+                  assert not re.search(r"https?://|health\.test|\bhosts\b|:\d{2,5}", text, re.I), path
+          print("PASS: Health release seeds, cumulative Flag answers, categories, tags, hints and Web/non-Web entry rules")
+          PY

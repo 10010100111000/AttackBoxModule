@@ -1,23 +1,26 @@
 ---
 category: Web Security
 tags:
+  - Next.js
   - Authentication Bypass
-summary: The documentation portal is reserved for signed-in developers. Verify whether the boundary is as reliable as the team believes.
+summary: 开发者文档只对已登录成员开放。检查访问控制是否真正由服务端可靠执行。
 level: medium
 lab: previous
 ---
 
-PreviousJS keeps its developer documentation behind an account sign-in. The public site is available, but the guides and examples are intended for registered project members.
+# Docs Access
 
-Review the documentation portal and submit the verification value displayed there.
+PreviousJS 将开发者文档放在登录保护之后。公开首页可以正常访问，但指南和示例仅供项目成员查看。请从公开站点开始，检查文档门户的访问控制，并提交文档页面展示的 Web Flag。
 
-**Access:** HTTP on the target. Add the hostname `previous.test` to your hosts file, pointing it to the target IP.
+**访问入口：** http://<靶机 IP>:80/。
 
 ~~~quiz
 title: 获取文档门户的 Flag
 kind: flag
 prompt: |
-  提交受保护文档门户展示的完整 Flag。
+  绕过文档门户的访问限制，提交页面显示的完整 Web Flag。
 answer: "TTP{gm2sdquxjthdr77i}"
 match: trim
+hint: |
+  比较匿名访问与登录后访问 Docs 时的响应差异，检查请求经过中间件时，身份验证状态是如何被判定的。
 ~~~

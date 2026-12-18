@@ -55,16 +55,34 @@ jobs:
           assert all(re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value) for value in flags.values())
           assert (root / "labs/bountyhunter/flags/user.txt").read_text().strip() == flags["user"]
           assert (root / "labs/bountyhunter/flags/root.txt").read_text().strip() == flags["root"]
+          db_config = (root / "labs/bountyhunter/site/db.php").read_text()
+          credential_match = re.search(r'^\$dbpassword\s*=\s*"([^"]+)"\s*;', db_config, re.M)
+          assert credential_match
+          credential = credential_match.group(1)
           checks = {
-              "challenges/bountyhunter/BountyHunter.md": [flags["user"], flags["root"]],
-              "challenges/bountyhunter-xml-external-entity/xml-external-entity.md": [flags["user"]],
-              "challenges/bountyhunter-skytrain-eval/skytrain-eval.md": [flags["root"]],
+              "challenges/bountyhunter/BountyHunter.md": {
+                  "flags": [flags["user"], flags["root"]],
+                  "questions": [credential, "/opt/skytrain_inc/ticketValidator.py", "eval"],
+              },
+              "challenges/bountyhunter-xml-external-entity/xml-external-entity.md": {
+                  "flags": [],
+                  "questions": [credential],
+              },
           }
-          for filename, expected in checks.items():
+          for filename, spec in checks.items():
               content = (root / filename).read_text()
               assert "lab: bountyhunter" in content
-              assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == expected
-          print("PASS: release manifest = baked image seeds = all three Challenge answers")
+              blocks = re.findall(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$", content)
+              question_answers, flag_answers = [], []
+              for block in blocks:
+                  kind = re.search(r"(?m)^kind: (question|flag)$", block)
+                  answer = re.search(r'(?m)^answer: "([^"]+)"$', block)
+                  assert kind and answer, filename
+                  (question_answers if kind.group(1) == "question" else flag_answers).append(answer.group(1))
+              assert flag_answers == spec["flags"], filename
+              assert question_answers == spec["questions"], filename
+          assert not (root / "challenges/bountyhunter-skytrain-eval/skytrain-eval.md").exists()
+          print("PASS: release manifest = baked image seeds = Web credential Question + cumulative Root Challenge")
           PY
 
       - name: Commit generated release artifacts
@@ -78,8 +96,8 @@ jobs:
           git add "labs/bountyhunter/flags/releases/$RELEASE_VERSION.json" \
             labs/bountyhunter/flags/user.txt labs/bountyhunter/flags/root.txt \
             "challenges/bountyhunter/BountyHunter.md" \
-            "challenges/bountyhunter-xml-external-entity/xml-external-entity.md" \
-            "challenges/bountyhunter-skytrain-eval/skytrain-eval.md"
+            "challenges/bountyhunter-xml-external-entity/xml-external-entity.md"
+          git add -A -- "challenges/bountyhunter-skytrain-eval/skytrain-eval.md"
           if ! git diff --cached --quiet; then
             git commit -m "chore(bountyhunter): generate baked Flags for $RELEASE_VERSION"
             git push origin "HEAD:$BRANCH_NAME"
@@ -89,5 +107,5 @@ jobs:
 
       - name: Summarize
         run: |
-          echo "Two versioned Flag seeds are synchronized with three Challenges." >> "$GITHUB_STEP_SUMMARY"
+          echo "Two versioned Flag seeds are synchronized with the cumulative Root Challenge; the Web Challenge checks the disclosed credential." >> "$GITHUB_STEP_SUMMARY"
           echo "The target receives no runtime Flag environment variables. Only the target image is a deliverable." >> "$GITHUB_STEP_SUMMARY"

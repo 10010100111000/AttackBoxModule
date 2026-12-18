@@ -4,15 +4,14 @@ on:
   push:
     branches:
       - lab/htb-outbound
+      - audit/main-labs-challenge-quality-20261214
     paths:
       - "labs/outbound/**"
       - "challenges/outbound-*/**"
-      - ".github/workflows/outbound-lab.yml"
   pull_request:
     paths:
       - "labs/outbound/**"
       - "challenges/outbound-*/**"
-      - ".github/workflows/outbound-lab.yml"
   workflow_dispatch:
 
 permissions:
@@ -20,7 +19,7 @@ permissions:
 
 concurrency:
   group: outbound-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   outbound:
@@ -48,46 +47,6 @@ jobs:
       - name: Build the single target image
         run: docker build --pull -t ttp-outbound:ci -f labs/outbound/Dockerfile labs/outbound
 
-      - name: Start the target with only player-facing ports
-        run: |
-          echo "127.0.0.1 mail.outbound.test" | sudo tee -a /etc/hosts
-          date +%s > /tmp/outbound-start-epoch
-          docker run -d --name outbound-ci \
-            --memory=768m --cpus=2 --pids-limit=256 \
-            --add-host=host.docker.internal:host-gateway \
-            -p 127.0.0.1:18080:80 -p 127.0.0.1:12222:22 \
-            ttp-outbound:ci
-
-      - name: Wait for healthy Roundcube, mail and SSH services
-        run: |
-          for attempt in $(seq 1 150); do
-            status="$(docker inspect --format='{{.State.Health.Status}}' outbound-ci)"
-            if [ "$status" = "healthy" ]; then
-              echo "startup_seconds=$(( $(date +%s) - $(cat /tmp/outbound-start-epoch) ))"
-              exit 0
-            fi
-            if [ "$status" = "unhealthy" ]; then
-              docker logs outbound-ci
-              docker inspect --format='health_log={{json .State.Health.Log}}' outbound-ci || true
-              docker exec outbound-ci sh -c 'ls -l /run/php; tail -n 80 /var/log/nginx/error.log /var/log/php8.3-fpm.log 2>/dev/null || true' || true
-              exit 1
-            fi
-            sleep 2
-          done
-          docker logs outbound-ci
-          docker inspect --format='health_log={{json .State.Health.Log}}' outbound-ci || true
-          docker exec outbound-ci sh -c 'ls -l /run/php; tail -n 80 /var/log/nginx/error.log /var/log/php8.3-fpm.log 2>/dev/null || true' || true
-          exit 1
-
-      - name: Verify ordinary Roundcube login
-        run: |
-          /tmp/ttp-outbound-venv/bin/python labs/outbound/tests/business.py \
-            --base-url http://mail.outbound.test:18080
-
-      - name: Verify Flag initialization and placement (engineering check)
-        run: |
-          python3 labs/outbound/tests/engineering_checks.py --container outbound-ci --manifest labs/outbound/flags/releases/0.1.0.json
-
       - name: Install pinned Roundcube CVE exploit prerequisites
         run: |
           sudo apt-get update
@@ -96,12 +55,70 @@ jobs:
             https://raw.githubusercontent.com/hakaioffsec/CVE-2025-49113-exploit/ab06610d71c422baf52610387a61f5d48ab36ccb/CVE-2025-49113.php
           php -l /tmp/CVE-2025-49113.php
 
-      - name: Verify complete player-side CVE to Root attack chain
+      - name: Run normal business checks and each Challenge against clean targets
+        shell: bash
         run: |
-          /tmp/ttp-outbound-venv/bin/python labs/outbound/tests/attack_chain.py \
-            --base-url http://mail.outbound.test:18080 \
-            --poc /tmp/CVE-2025-49113.php \
-            --callback-port 18081 --ssh-port 12222
+          set -euo pipefail
+          echo "127.0.0.1 mail.outbound.test" | sudo tee -a /etc/hosts
+
+          start_target() {
+            docker rm -f outbound-ci 2>/dev/null || true
+            date +%s > /tmp/outbound-start-epoch
+            docker run -d --name outbound-ci \
+              --memory=768m --cpus=2 --pids-limit=256 \
+              --add-host=host.docker.internal:host-gateway \
+              -p 127.0.0.1:18080:80 -p 127.0.0.1:12222:22 \
+              ttp-outbound:ci
+
+            ready=0
+            for attempt in $(seq 1 150); do
+              status="$(docker inspect --format='{{.State.Health.Status}}' outbound-ci)"
+              if [ "$status" = "healthy" ]; then
+                echo "startup_seconds=$(( $(date +%s) - $(cat /tmp/outbound-start-epoch) ))"
+                ready=1
+                break
+              fi
+              if [ "$status" = "unhealthy" ]; then
+                docker logs outbound-ci
+                docker inspect --format='health_log={{json .State.Health.Log}}' outbound-ci || true
+                exit 1
+              fi
+              sleep 2
+            done
+            if [ "$ready" != 1 ]; then
+              docker logs outbound-ci
+              docker inspect --format='health_log={{json .State.Health.Log}}' outbound-ci || true
+              exit 1
+            fi
+          }
+
+          # Normal Roundcube workflows and engineering-only placement checks
+          # run on their own disposable instance, never on a player Challenge.
+          echo "=== Fresh Outbound normal-business instance ==="
+          start_target
+          /tmp/ttp-outbound-venv/bin/python labs/outbound/tests/business.py \
+            --base-url http://mail.outbound.test:18080
+          python3 labs/outbound/tests/engineering_checks.py \
+            --container outbound-ci --manifest labs/outbound/flags/releases/0.1.0.json
+          docker stats --no-stream --format='normal-business memory={{.MemUsage}} pids={{.PIDs}}' outbound-ci
+          docker rm -f outbound-ci >/dev/null
+
+          # Each progressive Challenge repeats every prerequisite from the
+          # public Webmail entry against a new Roundcube/MariaDB/SSH instance.
+          for stage in web mail user root; do
+            echo "=== Fresh Outbound Challenge instance: $stage ==="
+            start_target
+            /tmp/ttp-outbound-venv/bin/python labs/outbound/tests/attack_chain.py \
+              --base-url http://mail.outbound.test:18080 \
+              --poc /tmp/CVE-2025-49113.php \
+              --callback-port 18081 --ssh-port 12222 \
+              --through "$stage"
+            docker stats --no-stream --format="Outbound $stage memory={{.MemUsage}} pids={{.PIDs}}" outbound-ci
+            if [ "$stage" != "root" ]; then
+              docker rm -f outbound-ci >/dev/null
+            fi
+          done
+          echo "PASS: Webmail, Mailbox, SSH and Root Challenges each completed from separate clean targets"
 
       - name: Record image, package versions and runtime footprint
         if: always()

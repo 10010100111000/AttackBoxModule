@@ -2,30 +2,24 @@ name: Delivery single-target build and player E2E
 
 on:
   push:
-    branches: [lab/htb-delivery, audit/main-frontend-review] # consolidated frontend-review branch - browser account flow
+    branches: [lab/htb-delivery, audit/main-frontend-review, audit/main-labs-challenge-quality-20261214]
     paths:
-      - "labs/delivery/**"
-      - "scripts/generate_delivery_release.py"
-      - "docs/LAB_WRITEUP_STANDARD.md"
-      - "challenges/delivery-identity/**"
-      - "challenges/delivery-user/**"
-      - "challenges/delivery-root/**"
-      - "catalog/web-curriculum.json"
-      - "docs/WEB_ROADMAP.md"
-      - "docs/CHALLENGE_TAXONOMY.md"
-      - ".github/workflows/delivery-e2e.yml"
+      - "labs/delivery/.dockerignore"
+      - "labs/delivery/Dockerfile"
+      - "labs/delivery/config/**"
+      - "labs/delivery/flags/**"
+      - "labs/delivery/public/**"
+      - "labs/delivery/scripts/**"
+      - "labs/delivery/tests/**"
   pull_request:
     paths:
-      - "labs/delivery/**"
-      - "scripts/generate_delivery_release.py"
-      - "docs/LAB_WRITEUP_STANDARD.md"
-      - "challenges/delivery-identity/**"
-      - "challenges/delivery-user/**"
-      - "challenges/delivery-root/**"
-      - "catalog/web-curriculum.json"
-      - "docs/WEB_ROADMAP.md"
-      - "docs/CHALLENGE_TAXONOMY.md"
-      - ".github/workflows/delivery-e2e.yml"
+      - "labs/delivery/.dockerignore"
+      - "labs/delivery/Dockerfile"
+      - "labs/delivery/config/**"
+      - "labs/delivery/flags/**"
+      - "labs/delivery/public/**"
+      - "labs/delivery/scripts/**"
+      - "labs/delivery/tests/**"
 
 permissions:
   contents: read
@@ -93,7 +87,8 @@ jobs:
 
       - name: Verify public and application entry points
         run: |
-          curl -fsS -H 'Host: delivery.trytopwn.test' http://127.0.0.1:18080/ | grep -q 'DELIVERY'
+          # Initial public page is the Nginx default vhost and must work by IP alone.
+          curl -fsS http://127.0.0.1:18080/ | grep -q 'DELIVERY'
           curl -fsS -H 'Host: helpdesk.delivery.trytopwn.test' http://127.0.0.1:18080/ | grep -qi 'osticket'
           curl -fsS http://127.0.0.1:18065/api/v4/system/ping | grep -q 'OK'
           ssh-keyscan -p 12222 127.0.0.1 >/dev/null 2>&1
@@ -109,7 +104,7 @@ jobs:
 
       - name: Run the real player-side attack chain
         env:
-          DELIVERY_LANDING_URL: http://delivery.trytopwn.test:18080
+          DELIVERY_LANDING_URL: http://127.0.0.1:18080
           DELIVERY_HELPDESK_URL: http://helpdesk.delivery.trytopwn.test:18080
           DELIVERY_MATTERMOST_URL: http://delivery.trytopwn.test:18065
           DELIVERY_SSH_PORT: "12222"

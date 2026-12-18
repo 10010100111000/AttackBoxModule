@@ -1,13 +1,29 @@
 ---
 category: Web Security
 tags:
+  - Information Disclosure
   - File Upload
 summary: 博客后台提供图片管理功能。检查媒体配置流程如何处理上传文件，以及应用服务账户实际拥有的权限。
 level: easy
 lab: nibbles
 ---
 
+**访问入口：** `http://<靶机 IP>/`
+
+站点首页可直接通过靶机 IP 访问。发现博客目录后，CMS 使用的规范域名为 `nibbles.trytopwn.test`；请将该域名映射到靶机 IP，以保证后台跳转和绝对链接正常工作。
+
 一套博客系统允许管理员维护站点图片。你受托检查这项媒体管理功能：从公开站点开始，识别实际运行的 CMS，调查图片配置流程，并确认应用服务账户是否会执行不可信上传内容。
+
+~~~quiz
+title: 定位博客应用目录
+kind: question
+prompt: |
+  首页 HTML 源码中的注释指向了哪个应用目录？
+answer: "/nibbleblog/"
+match: trim
+hint: |
+  查看首页原始 HTML，留意浏览器正常显示内容之外的注释。
+~~~
 
 ~~~quiz
 title: 确认 CMS 版本
@@ -29,6 +45,18 @@ answer: "admin"
 match: trim
 hint: |
   查看应用公开的用户资料，确认实际登记的用户名，而不是根据登录页面猜测。
+~~~
+
+
+~~~quiz
+title: 确认管理员口令
+kind: question
+prompt: |
+  成功登录 Nibbleblog 管理后台时使用的密码是什么？
+answer: "nibbles"
+match: trim
+hint: |
+  确认管理员用户名后，检查是否使用了容易猜测的口令；不要假定 CMS 存在统一默认密码。
 ~~~
 
 ~~~quiz

@@ -1,13 +1,14 @@
 name: Underpass target checks
 on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - 'labs/underpass/**'
+      - '.github/workflows/underpass-e2e.yml'
+      - '.github/workflows/underpass-e2e.yml'
   pull_request:
     paths:
       - 'labs/underpass/**'
-      - 'challenges/underpass/**'
-      - 'challenges/underpass-snmp/**'
-      - 'challenges/underpass-mosh/**'
-      - 'scripts/generate_underpass_release.py'
-      - '.github/workflows/underpass-e2e.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,7 +23,7 @@ jobs:
           set -euo pipefail
           python3 scripts/generate_underpass_release.py --version 0.1.0
           git diff --exit-code -- labs/underpass/flags challenges/underpass challenges/underpass-snmp challenges/underpass-mosh
-          python3 -m py_compile scripts/generate_underpass_release.py labs/underpass/tests/check_operator.py labs/underpass/tests/check_stages.py
+          python3 -m py_compile scripts/generate_underpass_release.py labs/underpass/tests/check_operator.py labs/underpass/tests/check_stages.py labs/underpass/tests/full_chain_e2e.py
       - name: Build actual historical target
         run: |
           docker build --pull -t ttp-underpass:ci labs/underpass
@@ -49,6 +50,8 @@ jobs:
             sleep 2
           done
           test "$ready" = 1
+          target_ip="$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' underpass-target)"
+          python3 -c 'import ipaddress,sys; ipaddress.ip_address(sys.argv[1])' "$target_ip"
           docker exec underpass-target mariadb -Nse "SELECT COUNT(*) FROM raddb.radcheck WHERE attribute='MD5-Password'" | grep -qx 9
           docker exec underpass-target mariadb -Nse "SELECT COUNT(*) FROM raddb.userinfo" | grep -qx 9
           docker exec underpass-target mariadb -Nse "SELECT COUNT(*) FROM raddb.userinfo WHERE username='svcMosh'" | grep -qx 1
@@ -62,16 +65,24 @@ jobs:
           docker exec underpass-target mariadb -Nse "SELECT COUNT(*) FROM raddb.userinfo" | grep -qx 9
 
           docker run --rm --network underpass-ci \
-            -e TARGET_URL=http://underpass-target \
+            -e TARGET_URL=http://$target_ip \
             -v "$PWD/labs/underpass/tests:/tests:ro" \
             python:3-alpine python /tests/check_operator.py
+          # One continuous, unprivileged player starts only with the target IP.
+          # SNMP metadata -> native daloRADIUS operator session -> visible MD5
+          # record -> offline dictionary -> SSH User -> real Mosh UDP Root.
+          docker run --rm --network underpass-ci --memory 256m --pids-limit 96 \
+            --entrypoint python3 \
+            -e TARGET_URL=http://$target_ip -e TARGET_HOST="$target_ip" \
+            -v "$PWD/labs/underpass/flags/releases/0.1.0.json:/opt/staged-tests/manifest.json:ro" \
+            ttp-underpass-e2e-client:ci /opt/staged-tests/full_chain_e2e.py
           # Independent client starts from a known foothold for each Flag;
           # neither stage reads target files via docker exec or repeats initial recon.
           # The manifest is mounted into the throwaway client ONLY to verify
           # retrieved bytes against the exact answers baked into this image.
           for stage in user root; do
             timeout 70 docker run --rm --network underpass-ci --memory 256m --pids-limit 96 \
-              -e TARGET_HOST=underpass-target \
+              -e TARGET_HOST="$target_ip" \
               -v "$PWD/labs/underpass/flags/releases/0.1.0.json:/opt/staged-tests/manifest.json:ro" \
               ttp-underpass-e2e-client:ci --stage "$stage"
           done

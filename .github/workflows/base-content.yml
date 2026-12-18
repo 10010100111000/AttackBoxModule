@@ -1,0 +1,97 @@
+name: Base Challenge content contract
+
+on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "challenges/base/**"
+      - "challenges/base-web/**"
+      - "labs/base/flags/**"
+      - "labs/base/web_flag.txt"
+      - "labs/base/user_flag.txt"
+      - "labs/base/root_flag.txt"
+      - "scripts/generate_base_release.py"
+      - ".github/workflows/base-content.yml"
+      - ".github/workflows/base-independent-e2e.yml"
+      - ".github/workflows/base-e2e.yml"
+      - ".github/workflows/base-release.yml"
+  pull_request:
+    paths:
+      - "challenges/base/**"
+      - "challenges/base-web/**"
+      - "labs/base/flags/**"
+      - "labs/base/web_flag.txt"
+      - "labs/base/user_flag.txt"
+      - "labs/base/root_flag.txt"
+      - "scripts/generate_base_release.py"
+      - ".github/workflows/base-content.yml"
+      - ".github/workflows/base-independent-e2e.yml"
+      - ".github/workflows/base-e2e.yml"
+      - ".github/workflows/base-release.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  content-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify immutable Web/User/Root release, Quiz answers, metadata and entry rules
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_base_release.py
+          python3 scripts/generate_base_release.py --version 0.2.0
+          git diff --exit-code -- labs/base/flags labs/base/web_flag.txt labs/base/user_flag.txt labs/base/root_flag.txt challenges/base challenges/base-web
+          python3 - <<'PY'
+          import json, pathlib, re
+          manifest = json.loads(pathlib.Path("labs/base/flags/releases/0.2.0.json").read_text())
+          web, user, root = manifest["web_flag"], manifest["user_flag"], manifest["root_flag"]
+          values = (web, user, root)
+          assert all(re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value) for value in values)
+          assert len(set(values)) == 3
+          assert pathlib.Path("labs/base/web_flag.txt").read_text().strip() == web
+          assert pathlib.Path("labs/base/user_flag.txt").read_text().strip() == user
+          assert pathlib.Path("labs/base/root_flag.txt").read_text().strip() == root
+
+          checks = {
+              "challenges/base/Base.md": (
+                  "Linux Privilege Escalation",
+                  ["Authentication Bypass", "File Upload", "Credential Reuse", "SSH", "Sudo"],
+                  "easy", [web, user, root], False
+              ),
+              "challenges/base-web/Base Web.md": (
+                  "Web Security",
+                  ["Authentication Bypass", "File Upload"],
+                  "easy", [web], True
+              ),
+          }
+          for path, (category, tags, difficulty, expected_flags, is_web) in checks.items():
+              content = pathlib.Path(path).read_text()
+              frontmatter = content.split("---", 2)[1]
+              assert re.search(rf"(?m)^category: {re.escape(category)}$", frontmatter), path
+              assert re.search(rf"(?m)^level: {re.escape(difficulty)}$", frontmatter), path
+              assert re.search(r"(?m)^lab: base$", frontmatter), path
+              assert re.findall(r"(?m)^  - (.+)$", frontmatter) == tags, path
+              answers = re.findall(r'(?m)^answer: "([^"]+)"$', content)
+              flags = []
+              blocks = content.split("~~~quiz\n")[1:]
+              for index, part in enumerate(blocks, 1):
+                  block = part.split("\n~~~", 1)[0]
+                  kind = re.search(r"(?m)^kind: (question|flag)$", block)
+                  assert kind, (path, index, "missing Quiz kind")
+                  hint = re.search(r"(?ms)^hint:\s*(?:\|\s*\n((?:[ \t].*\n?)+)|(\S.*))", block)
+                  assert hint and any(value and value.strip() for value in hint.groups()), (path, index, "missing Hint")
+                  if kind.group(1) == "flag":
+                      flags.append(re.search(r'(?m)^answer: "([^"]+)"$', block).group(1))
+              assert flags == expected_flags, (path, flags)
+              assert len(answers) == len(blocks), path
+              if is_web:
+                  expected_entry = "**访问入口：** " + chr(96) + "http://<靶机IP>:80/" + chr(96)
+                  assert expected_entry in content
+              else:
+                  assert not re.search(r"https?://|:\d{2,5}|靶机IP", content), path
+          print("PASS: Base 0.2.0 Web/User/Root Flag mapping, categories, tags, difficulty, every Hint and entry disclosure")
+          PY
+          ruby -e 'require "yaml"; %w[.github/workflows/base-independent-e2e.yml .github/workflows/base-e2e.yml .github/workflows/base-release.yml].each { |path| YAML.parse_file(path) }'

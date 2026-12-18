@@ -1,19 +1,22 @@
 ---
-summary: "画廊支持远程图片导入，这项公开业务是否能够接触内部运营资源？"
+category: Web Security
+summary: "Forge Gallery 提供远程图片导入功能，服务端请求的访问范围需要评估。"
 level: medium
 lab: forge
+tags:
+  - SSRF
 ---
 
-Forge Gallery 提供图片上传和远程导入功能。请通过正常业务了解其处理方式，审查内部管理门户的访问边界。
+Forge Gallery 支持上传本地图片和从 URL 导入图片。请从公开画廊开始，评估远程导入功能的访问边界，并提交通过本题取得的业务标记。
 
-网站使用 HTTP，端口为 `80`。
+**访问入口：** `http://<靶机IP>:80/`
 
 ~~~quiz
-title: 获取内部管理门户的 Flag
+title: 内部公告中的业务标记
 kind: flag
 prompt: |
-  提交内部管理门户中保存的完整 Flag。
-answer: "TTP{aaaaaaaaaaaaaaaa}"
+  提交内部管理门户公告中显示的完整 Flag。
+answer: "TTP{ocja6hewmu3gsp6q}"
 match: trim
-hint: 比较客户端直接访问与业务服务访问资源时的条件。
+hint: 检查远程导入请求的最终访问对象，留意响应是否来自预期的公开站点。
 ~~~

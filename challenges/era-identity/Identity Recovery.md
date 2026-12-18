@@ -1,29 +1,35 @@
 ---
-summary: 设计工作室希望核对资料协作、账户使用与主机维护之间的权限边界。
+category: Web Security
+tags:
+  - IDOR
+  - Authentication Bypass
+summary: 文件平台提供安全问题登录与账户资料维护功能。请检查这些流程能否确保账户变更由真正的所有者发起。
 level: medium
 lab: era
 ---
 
-# Identity Recovery
+Era Storage 提供安全问题登录与账户资料维护功能。请从公开网站进入文件平台，检查账户恢复和资料更新是否始终遵循正确的身份边界，并完成身份恢复目标。
 
-设计工作室使用网站和文件平台处理日常资料，并维护文件传输与主机运维服务。本练习要求核对这些业务与账户的权限范围。
-
-## 实验访问
-
-将平台分配的目标 IP 映射到本地实验域名 `era.test` 和 `file.era.test`。公开网站入口为 `http://era.test/`。
-
-## 提交范围
-
-- 提交文件平台管理员业务区域中的完整 Identity Flag。
-
-每个提交框对应独立的业务区域或账户身份，请按实际取得的标记归属提交。
+**访问入口：** `http://<靶机IP>:80/`。从首页提供的链接进入文件平台。
 
 ~~~quiz
-title: Identity Recovery Flag
+title: 归档资料访问标记
 kind: flag
 prompt: |
-  提交文件平台管理员业务区域中的完整 Identity Flag。
+  提交文件平台归档材料中取得的完整 Flag。
+answer: "TTP{4rht22etlbor44mu}"
+match: trim
+hint: |
+  比较文件列表中可见的记录与下载接口返回的文件，留意请求中的对象编号是否受到当前账户范围限制。
+~~~
+
+~~~quiz
+title: 文件平台账户身份标记
+kind: flag
+prompt: |
+  提交文件平台管理区域中取得的完整身份标记。
 answer: "TTP{v474xfgkr6kn7sou}"
 match: trim
-hint: 观察账户维护操作与身份之间的关联。
+hint: |
+  比较账户恢复流程与资料维护流程中的身份校验，确认修改安全问题时是否验证了目标账户的归属关系。
 ~~~

@@ -2,21 +2,24 @@
 category: Web Security
 tags:
   - NoSQLi
-  - Authentication Bypass
-summary: A new employee needs to complete onboarding and access the private reference associated with their account.
+summary: 新员工需要完成账户注册，并访问只对本人开放的入职消息。
 level: hard
 lab: overgraph
 ---
 
-A new employee's account is ready for onboarding, but the normal process has not completed. Review the company portal and complete the account setup. Retrieve the private reference associated with the newly created workspace account.
+# 账户注册
 
-**Access:** HTTP on TCP/80. Add graph.trytopwn.test, internal.graph.trytopwn.test and internal-api.graph.trytopwn.test to your hosts file, all pointing to the target IP.
+OverGraph 为员工提供统一的图数据管理门户。请检查员工门户的账户注册流程，并访问新账户收到的私有业务消息。
+
+**初始访问入口：** `http://<靶机IP>:80/register`。直接通过靶机 IP 访问即可，无需配置 hosts 或发现虚拟主机。
 
 ~~~quiz
-title: Onboarding Reference
+title: 新员工私有入职消息
 kind: flag
 prompt: |
-  完成当前账户的注册，并从该账户收到的业务消息中取得完整 Flag。
+  完成新员工账户注册，并从该账户的私有 Inbox 中提交完整 Flag。
 answer: "TTP{a7m2k5q3p6x4v2zc}"
 match: trim
+hint: |
+  先正常申请邮箱验证码，提交普通错误值并观察响应。再使用浏览器开发者工具或代理检查验证请求中的 JSON，留意服务端如何处理 code 字段的数据类型。
 ~~~

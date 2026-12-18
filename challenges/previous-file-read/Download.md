@@ -1,23 +1,39 @@
 ---
 category: Web Security
 tags:
+  - Next.js
+  - Authentication Bypass
   - Path Traversal
-summary: The example service offers downloads for developers. Review how it handles the requested file.
+  - File Read
+summary: 文档站点提供项目示例下载。检查下载接口是否只能读取预期目录中的文件。
 level: medium
 lab: previous
 ---
 
-The PreviousJS documentation includes downloadable project examples. The service team expects the download feature to return only the requested example.
+# Download Review
 
-Review the download behavior and submit the file-reading verification value.
+PreviousJS 文档站点提供项目示例下载。维护团队认为下载接口只会返回示例目录中的文件。请检查文档访问边界，再验证下载接口是否严格限制了文件路径。
 
-**Access:** HTTP on the target. Add the hostname previous.test to your hosts file, pointing it to the target IP.
+**访问入口：** http://<靶机 IP>:80/。
+
+~~~quiz
+title: 获取文档门户的 Flag
+kind: flag
+prompt: |
+  绕过文档门户的访问限制，提交页面展示的完整 Web Flag。
+answer: "TTP{gm2sdquxjthdr77i}"
+match: trim
+hint: |
+  对比匿名访问和正常登录后的 Docs 响应。检查 Next.js Middleware 使用的子请求标识，以及当前 Next.js 版本是否存在相关的授权绕过问题。
+~~~
 
 ~~~quiz
 title: 获取下载服务的 Flag
 kind: flag
 prompt: |
-  提交通过下载功能读取到的完整 Flag。
+  检查示例下载接口的文件路径处理，读取并提交完整 File Flag。
 answer: "TTP{6vmfoel4dhdxijrn}"
 match: trim
+hint: |
+  查看正常下载的示例文件，再检查下载接口如何把 example 参数转换为本地文件路径。比较普通文件名与包含目录跳转的相对路径所产生的响应。
 ~~~

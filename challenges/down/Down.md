@@ -1,6 +1,13 @@
 ---
-summary: 从网站检测功能入手，依次调查本地文件读取、远程执行、SSH 用户权限和 root 权限。
-level: medium
+category: Linux Privilege Escalation
+tags:
+  - SSRF
+  - Argument Injection
+  - Password Cracking
+  - SSH
+  - Sudo
+summary: 一套网络监控服务对外提供站点检测与网络诊断功能。请评估其业务入口和主机安全边界。
+level: easy
 lab: down
 ---
 
@@ -8,48 +15,52 @@ lab: down
 
 ## 场景
 
-一家网络监控服务提供网站可用性和网络诊断功能。你只有目标主机地址，需要分析其真实服务行为、主机信息和账户权限。
+一家网络监控服务为客户提供站点状态检查和网络诊断。请从目标主机开始调查其对外业务，并评估相关主机的安全边界。
 
 ## 任务
 
-同一台靶机包含四个可单独提交的 Flag。它们对应不同的学习目标，但不采用人为解锁；按自身发现顺序完成即可。
+完成对目标服务和主机的安全评估，最终取得目标系统的最高权限。
 
 ~~~quiz
-title: 文件读取 (File Read Flag)
+title: 文件读取标记
 kind: flag
 prompt: |
-  分析公开的 URL 检测功能，读取目标本地文件并提交对应 Flag。
+  利用站点检测功能读取目标本地资源，并提交取得的完整 Flag。
 answer: "TTP{ucbewcjjwwqxedu3}"
 match: trim
-hint: 留意链接预览功能如何处理不同的正常业务输入。
+hint: |
+  留意链接检测功能如何处理输入，以及返回内容是否包含正常页面之外的信息。
 ~~~
 
 ~~~quiz
-title: Web Shell (Web Execution Flag)
+title: Web 执行标记
 kind: flag
 prompt: |
-  进一步调查诊断功能，在 www-data 执行身份下获取 Web 执行阶段 Flag。
+  进一步调查网络诊断功能，取得 Web 服务账户的执行权限并提交对应的完整 Flag。
 answer: "TTP{fcrpzxqpqgvqpu33}"
 match: trim
-hint: 比较页面上提供的不同功能及其实际处理结果。
+hint: |
+  检查可读取的应用代码，留意页面未直接展示的功能及其参数处理方式。
 ~~~
 
 ~~~quiz
-title: SSH 用户 (User Flag)
+title: 普通用户标记
 kind: flag
 prompt: |
-  调查主机上的本地账户与凭据，完成普通用户 SSH 登录并提交 User Flag。
+  通过 SSH 登录目标普通用户账户，并提交该账户个人目录中的完整 Flag。
 answer: "TTP{6fkqvye4g46znicf}"
 match: trim
-hint: 不要将系统上的每个配置或凭据文件都当作明文。
+hint: |
+  检查主机上的隐藏用户数据目录，判断其中的凭据文件是否经过加密以及如何恢复。
 ~~~
 
 ~~~quiz
-title: Root 提权 (Root Flag)
+title: root 权限标记
 kind: flag
 prompt: |
-  继续审计已获得用户的系统授权，取得 root 权限并提交 Root Flag。
+  取得目标系统 root 权限，并提交对应的完整 Flag。
 answer: "TTP{kf6rorl2vavezogv}"
 match: trim
-hint: 登录后检查当前用户被允许执行的管理命令。
+hint: |
+  登录后确认当前账户的授权范围，以及可执行管理命令的实际权限。
 ~~~

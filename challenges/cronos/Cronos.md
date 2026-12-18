@@ -1,57 +1,57 @@
 ---
-summary: 从网络服务侦察出发，完成真实 DNS、Web 安全和 Linux 定时任务的综合渗透测试。
+category: Linux Privilege Escalation
+tags:
+  - DNS
+  - SQLi
+  - Command Injection
+  - Cron
+summary: Cronos 是一台提供网络业务的 Linux 主机，本次评估需要确认其应用与系统权限边界。
 level: medium
 lab: cronos
 ---
 
-# Cronos
-
-## 场景
-
-一台 Linux 服务器运行着对外网络服务与业务站点。请从目标 IP 和开放端口开始，调查其对外资产、应用程序与系统权限。
-
-使用 DNS 获得的域名需要解析到实验目标 IP；如果你的环境没有自动 DNS 解析，请自行配置临时 DNS 或在 hosts 文件中添加发现的主机名。请勿直接使用其他平台的 `.htb` 域名。
-
-## 考察目标
-
-综合 Lab 有四个可独立提交的 Flag。不要求按提交顺序解锁；同一靶机也用于四道专项 Challenge。
+Cronos 是一台用于提供网络业务的 Linux 主机。请从目标初始状态开始，自行发现可访问的攻击面并完成安全评估，最终取得目标系统 root 权限。
 
 ~~~quiz
-title: DNS Discovery
+title: 网络资产记录的访问标记
 kind: flag
 prompt: |
-  使用目标提供的真实 DNS 服务完成信息收集，提交 DNS Discovery Flag。
+  请提交目标 DNS 区域中保存的完整 Flag。
 answer: "TTP{cctbjjzdoohnkagq}"
 match: trim
-hint: 检查正向或反向区域中的信息公开范围。
+hint: |
+  识别目标权威区域，确认是否能读取未公开的记录。
 ~~~
 
 ~~~quiz
-title: Web Authentication
+title: 业务账户的访问标记
 kind: flag
 prompt: |
-  调查发现的 Web 应用的身份验证边界，获取业务系统内的 Web Authentication Flag。
+  请提交通过业务身份验证后取得的完整 Flag。
 answer: "TTP{nkgjrsn2mk2rq72z}"
 match: trim
-hint: 观察登录流程的真实数据库行为。
+hint: |
+  观察登录流程在不同输入下的真实响应。
 ~~~
 
 ~~~quiz
-title: Web Execution
+title: 服务运行账户的访问标记
 kind: flag
 prompt: |
-  在目标服务账户权限下完成进一步验证，获取 User Flag。
+  请提交网络诊断服务运行账户能够读取的完整 Flag。
 answer: "TTP{qadsvj5r3akpj4yq}"
 match: trim
-hint: 分析已登录页面的正常网络诊断请求。
+hint: |
+  比较正常诊断请求与实际处理结果，确认服务端执行上下文。
 ~~~
 
 ~~~quiz
-title: Root
+title: root 用户的访问标记
 kind: flag
 prompt: |
-  检查本机任务与文件权限，获得容器内 root 权限并提交 Root Flag。
+  请提交目标系统最高权限下取得的完整 Flag。
 answer: "TTP{qqjt5bi3jefgdrnm}"
 match: trim
-hint: 从低权限账户开始查看定时执行的程序及文件所有者。
+hint: |
+  从系统任务的执行身份和被执行文件的写入权限之间寻找边界。
 ~~~

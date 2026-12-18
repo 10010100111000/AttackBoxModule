@@ -4,25 +4,13 @@ on:
   pull_request:
     paths:
       - "labs/imagery/**"
-      - "challenges/imagery-web/**"
-      - "challenges/imagery-linux/**"
       - "scripts/generate_imagery_release.py"
-      - "catalog/web-curriculum.json"
-      - "catalog/machine-research.json"
-      - "docs/LAB_SKILL_COVERAGE.md"
-      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
       - ".github/workflows/imagery-e2e.yml"
   push:
-    branches: [main, lab/htb-imagery-single-machine, audit/main-frontend-review]
+    branches: [main, lab/htb-imagery-single-machine, audit/main-frontend-review, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/imagery/**"
-      - "challenges/imagery-web/**"
-      - "challenges/imagery-linux/**"
       - "scripts/generate_imagery_release.py"
-      - "catalog/web-curriculum.json"
-      - "catalog/machine-research.json"
-      - "docs/LAB_SKILL_COVERAGE.md"
-      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
       - ".github/workflows/imagery-e2e.yml"
   workflow_dispatch:
 
@@ -63,7 +51,7 @@ jobs:
           web = (root / "challenges/imagery-web/Image Gallery.md").read_text()
           linux = (root / "challenges/imagery-linux/Charcol Backup Suite.md").read_text()
           assert re.findall(r'(?m)^answer: "([^"]+)"$', web) == [flags["web"]]
-          assert re.findall(r'(?m)^answer: "([^"]+)"$', linux) == [flags["user"], flags["root"]]
+          assert re.findall(r'(?m)^answer: "([^"]+)"$', linux) == [flags["web"], flags["user"], flags["root"]]
           print("PASS: Manifest, baked seed and all Challenge answers match")
           PY
 
@@ -104,7 +92,6 @@ jobs:
           done
           test "$ready" = 1
 
-
       - name: Run desktop Chromium frontend acceptance
         run: |
           set -euo pipefail
@@ -143,13 +130,38 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-      - name: Execute the real three-stage player attack chain
+      - name: Verify Web-only Challenge and integrated chain on separate fresh targets
         env:
           EXPECTED_WEB_FLAG: ${{ steps.flags.outputs.web }}
           EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
           EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
+        shell: bash
         run: |
-          docker run --rm --name imagery-attacker --network imagery-acceptance --network-alias imagery-attacker --memory 256m --cpus 1 --pids-limit 128 -e TARGET_URL=http://imagery-target:8000 -e EXPECTED_WEB_FLAG -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG ttp-imagery-player:ci
+          set -euo pipefail
+          start_target() {
+            docker run -d --name imagery-target --network imagery-acceptance --network-alias imagery-target --memory 1400m --cpus 2 --pids-limit 256 --cap-drop ALL --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER --cap-add SETUID --cap-add SETGID --cap-add NET_BIND_SERVICE --cap-add SYS_CHROOT --cap-add KILL ttp-imagery:ci >/dev/null
+            ready=0
+            for attempt in $(seq 1 90); do
+              state="$(docker inspect -f '{{.State.Status}}' imagery-target)"
+              health="$(docker inspect -f '{{.State.Health.Status}}' imagery-target)"
+              if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs imagery-target; exit 1; fi
+              if [ "$health" = healthy ]; then ready=1; break; fi
+              sleep 2
+            done
+            test "$ready" = 1
+          }
+
+          # The frontend review target above is discarded. The Web Challenge
+          # must independently stop after retrieving its own Web Flag.
+          docker rm -f imagery-target
+          start_target
+          docker run --rm --name imagery-attacker --network imagery-acceptance --network-alias imagery-attacker --memory 256m --cpus 1 --pids-limit 128 -e TARGET_URL=http://imagery-target:8000 -e IMAGERY_STAGE=web -e EXPECTED_WEB_FLAG -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG ttp-imagery-player:ci
+          docker rm -f imagery-target
+
+          # The integrated Linux Challenge starts from another new target and
+          # proves the cumulative Web -> User -> Root Flag path.
+          start_target
+          docker run --rm --name imagery-attacker --network imagery-acceptance --network-alias imagery-attacker --memory 256m --cpus 1 --pids-limit 128 -e TARGET_URL=http://imagery-target:8000 -e IMAGERY_STAGE=integrated -e EXPECTED_WEB_FLAG -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG ttp-imagery-player:ci
 
       - name: Verify restart health and record runtime footprint
         run: |
@@ -170,7 +182,7 @@ jobs:
         run: docker logs --tail 160 imagery-target || true
 
       - name: Commit generated release and coverage artifacts
-        if: success() && (github.event_name == 'push' || github.event_name == 'pull_request')
+        if: success() && (github.event_name == 'push' || github.event_name == 'pull_request') && github.head_ref != 'audit/main-labs-challenge-quality-20261214' && github.ref_name != 'audit/main-labs-challenge-quality-20261214'
         env:
           TARGET_BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |

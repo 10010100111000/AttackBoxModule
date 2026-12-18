@@ -1,0 +1,129 @@
+name: Cronos Challenge content contract
+
+on:
+  pull_request:
+    paths:
+      - "challenges/cronos/**"
+      - "challenges/cronos-dns-discovery/**"
+      - "challenges/cronos-admin-access/**"
+      - "challenges/cronos-net-tool/**"
+      - "challenges/cronos-cron-audit/**"
+      - "scripts/generate_cronos_release.py"
+      - "labs/cronos/flags/**"
+      - "docs/CHALLENGE_TAXONOMY.md"
+      - ".github/workflows/cronos-e2e.yml"
+      - ".github/workflows/cronos-release.yml"
+      - ".github/workflows/cronos-content.yml"
+  push:
+    branches:
+      - main
+      - audit/main-labs-challenge-quality-20261214
+    paths:
+      - "challenges/cronos/**"
+      - "challenges/cronos-dns-discovery/**"
+      - "challenges/cronos-admin-access/**"
+      - "challenges/cronos-net-tool/**"
+      - "challenges/cronos-cron-audit/**"
+      - "scripts/generate_cronos_release.py"
+      - "labs/cronos/flags/**"
+      - "docs/CHALLENGE_TAXONOMY.md"
+      - ".github/workflows/cronos-e2e.yml"
+      - ".github/workflows/cronos-release.yml"
+      - ".github/workflows/cronos-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  content-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify immutable release, cumulative Flags and Challenge authoring rules
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_cronos_release.py
+          ruby -e 'require "yaml"; ARGV.each { |file| YAML.parse_file(file) }' .github/workflows/cronos-e2e.yml .github/workflows/cronos-release.yml
+          python3 scripts/generate_cronos_release.py --version 0.1.0 --check
+          python3 - <<'PY'
+          from pathlib import Path
+
+          pages = {
+              "integrated": (
+                  Path("challenges/cronos/综合安全评估.md"),
+                  "Linux Privilege Escalation",
+                  ["DNS", "SQLi", "Command Injection", "Cron"],
+                  ["dns", "sql", "user", "root"],
+                  False,
+              ),
+              "dns": (
+                  Path("challenges/cronos-dns-discovery/区域记录审查.md"),
+                  "Linux Fundamentals",
+                  ["DNS"],
+                  ["dns"],
+                  False,
+              ),
+              "admin": (
+                  Path("challenges/cronos-admin-access/业务身份审查.md"),
+                  "Web Security",
+                  ["DNS", "SQLi"],
+                  ["dns", "sql"],
+                  True,
+              ),
+              "net": (
+                  Path("challenges/cronos-net-tool/网络诊断审查.md"),
+                  "Web Security",
+                  ["DNS", "Command Injection"],
+                  ["dns", "sql", "user"],
+                  True,
+              ),
+              "root": (
+                  Path("challenges/cronos-cron-audit/定时任务审查.md"),
+                  "Linux Privilege Escalation",
+                  ["DNS", "SQLi", "Command Injection", "Cron"],
+                  ["dns", "sql", "user", "root"],
+                  False,
+              ),
+          }
+          hidden = (
+              "admin.cronos.test",
+              "admin.notices.message",
+              "noulis",
+              "user.txt",
+              "root.txt",
+              "TCP/UDP 53",
+              "从全新靶机实例开始",
+          )
+
+          for name, (path, category, expected_tags, expected_flags, is_web) in pages.items():
+              content = path.read_text(encoding="utf-8")
+              assert "lab: cronos" in content, path
+              assert f"category: {category}" in content, path
+              tags = [line.strip()[2:] for line in content.splitlines() if line.startswith("  - ")]
+              assert tags == expected_tags, (path, tags, expected_tags)
+              assert "~~~quiz" in content and chr(96) * 3 + "quiz" not in content, path
+              blocks = content.split("~~~quiz")[1:]
+              actual_flags = []
+              for block in blocks:
+                  quiz = block.split("~~~", 1)[0]
+                  kind = next((line.split(":", 1)[1].strip() for line in quiz.splitlines() if line.startswith("kind: ")), None)
+                  answer = next((line.split(":", 1)[1].strip().strip('"') for line in quiz.splitlines() if line.startswith("answer: ")), None)
+                  assert kind in ("flag", "question") and answer, (path, quiz)
+                  assert "hint: |" in quiz, (path, "Quiz Hint missing")
+                  if kind == "flag":
+                      actual_flags.append(answer)
+              assert len(actual_flags) == len(expected_flags), (path, actual_flags)
+              if is_web:
+                  assert "**访问入口：** `http://<靶机 IP>:80/`" in content, path
+              else:
+                  for forbidden in ("http://", "靶机 IP", ":80", ":53", "TCP/UDP 53"):
+                      assert forbidden not in content, (path, forbidden)
+              for value in hidden:
+                  assert value not in content, (path, "disclosure", value)
+              if name == "integrated":
+                  for forbidden in ("DNS 服务", "Apache", "MariaDB", "PHP", "开放服务", "端口扫描"):
+                      assert forbidden not in content, (path, forbidden)
+              print(f"PASS: {name} metadata, controlled Tags, Quiz/Hints and Flag count")
+
+          print("PASS: Cronos five Challenge documents satisfy the content contract")
+          PY

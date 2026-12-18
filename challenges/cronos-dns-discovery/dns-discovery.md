@@ -1,25 +1,21 @@
 ---
-summary: 利用真实 DNS 配置错误进行区域信息枚举，发现隐藏业务资产。
+category: Linux Fundamentals
+tags:
+  - DNS
+summary: 目标网络区域可能包含未公开的资产记录，请确认其对外暴露范围。
 level: easy
 lab: cronos
 ---
 
-# DNS Discovery
-
-## 场景
-
-你只有一台目标机器的 IP 和开放的网络服务。某些 DNS 信息可能暴露了不应公开的主机与业务记录。
-
-## 任务
-
-通过目标的真实 DNS 服务取得 DNS Discovery Flag。发现的域名如果不能自动解析，应配置临时 DNS 或 hosts 文件映射到目标 IP。
+请从目标初始状态开始，调查目标网络资产信息并确认是否存在对外暴露的数据，最终提交对应 Flag。
 
 ~~~quiz
-title: DNS Discovery Flag
+title: 网络资产记录的访问标记
 kind: flag
 prompt: |
-  调查 DNS 服务并提交其意外公开的 DNS Discovery Flag。
+  请提交目标 DNS 区域中保存的完整 Flag。
 answer: "TTP{cctbjjzdoohnkagq}"
 match: trim
-hint: 首先识别目标的 DNS 区域名称，再研究区域数据暴露方式。
+hint: |
+  识别目标权威区域，确认是否能读取未公开的记录。
 ~~~

@@ -1,10 +1,32 @@
 name: Editorial two-instance SSRF and GitPython E2E
 
 on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "labs/editorial/.dockerignore"
+      - "labs/editorial/Dockerfile"
+      - "labs/editorial/app/**"
+      - "labs/editorial/config/**"
+      - "labs/editorial/flags/**"
+      - "labs/editorial/requirements.txt"
+      - "labs/editorial/scripts/**"
+      - "labs/editorial/site/**"
+      - "labs/editorial/tests/**"
+      - "scripts/generate_editorial_release.py"
+      - ".github/workflows/editorial-e2e.yml"
   pull_request:
     paths:
-      - "labs/editorial/**"
-      - "challenges/editorial/**"
+      - "labs/editorial/.dockerignore"
+      - "labs/editorial/Dockerfile"
+      - "labs/editorial/app/**"
+      - "labs/editorial/config/**"
+      - "labs/editorial/flags/**"
+      - "labs/editorial/requirements.txt"
+      - "labs/editorial/scripts/**"
+      - "labs/editorial/site/**"
+      - "labs/editorial/tests/**"
+      - "scripts/generate_editorial_release.py"
       - ".github/workflows/editorial-e2e.yml"
   workflow_dispatch:
 
@@ -18,20 +40,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check default Flag answers and compile independent player
+      - name: Check immutable release and compile independent player
         run: |
+          python3 scripts/generate_editorial_release.py --version 0.2.0 --check
           python3 -m py_compile labs/editorial/tests/smoke.py
-          python3 - <<'PY'
-          import re
-          from pathlib import Path
-          challenge = Path("challenges/editorial/editorial.md").read_text()
-          answers = re.findall(r'(?m)^answer: "([^"]+)"$', challenge)
-          user = Path("labs/editorial/flags/user.txt").read_text().strip()
-          root = Path("labs/editorial/flags/root.txt").read_text().strip()
-          if answers != [user, root]:
-              raise SystemExit("Default User/Root Flag seeds do not match the Challenge answers")
-          print("PASS: both default target Flags match the two Challenge answers")
-          PY
 
       - name: Build target image
         run: docker build --pull --progress=plain -t ttp-editorial:ci -f labs/editorial/Dockerfile labs/editorial
@@ -39,32 +51,27 @@ jobs:
       - name: Build independent attacker image
         run: docker build --pull --progress=plain -t ttp-editorial-attacker:ci -f labs/editorial/tests/Dockerfile.attacker labs/editorial/tests
 
-      - name: Generate two distinct per-instance User and Root Flags
+      - name: Load fixed release Flags for both clean instances
         id: flags
         shell: bash
         run: |
           python3 - <<'PY'
-          import base64, secrets, os
-          def make_flag():
-              token = base64.b32encode(secrets.token_bytes(10)).decode().rstrip("=").lower()
-              return "TTP{" + token + "}"
-          values = [make_flag() for _ in range(4)]
-          while len(set(values)) != 4:
-              values = [make_flag() for _ in range(4)]
-          names = ("user_first", "root_first", "user_second", "root_second")
+          import json, os
+          manifest = json.load(open("labs/editorial/flags/releases/0.2.0.json", encoding="utf-8"))
+          flags = manifest["flags"]
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              for name, value in zip(names, values):
+              for name in ("web", "user", "root"):
+                  value = flags[name]
                   print("::add-mask::" + value)
-                  output.write(name + "=" + value + "\n")
-          print("Generated four distinct 80-bit instance Flags; values are masked.")
+                  output.write(name.upper() + "_FLAG=" + value + "\n")
+          print("Loaded immutable Editorial 0.2.0 Flags; values are masked.")
           PY
 
       - name: Run full attack chain on two clean isolated instances
         env:
-          USER_FIRST: ${{ steps.flags.outputs.user_first }}
-          ROOT_FIRST: ${{ steps.flags.outputs.root_first }}
-          USER_SECOND: ${{ steps.flags.outputs.user_second }}
-          ROOT_SECOND: ${{ steps.flags.outputs.root_second }}
+          WEB_FLAG: ${{ steps.flags.outputs.WEB_FLAG }}
+          USER_FLAG: ${{ steps.flags.outputs.USER_FLAG }}
+          ROOT_FLAG: ${{ steps.flags.outputs.ROOT_FLAG }}
         shell: bash
         run: |
           set -euo pipefail
@@ -79,8 +86,9 @@ jobs:
 
           run_instance() {
             local suffix="$1"
-            local user_flag="$2"
-            local root_flag="$3"
+            local web_flag="$2"
+            local user_flag="$3"
+            local root_flag="$4"
             local name="editorial-target-$suffix"
             echo "Starting clean Editorial instance $suffix"
             docker run -d \
@@ -88,9 +96,6 @@ jobs:
               --network editorial-e2e \
               --network-alias editorial-target \
               --memory 512m --cpus 1 --pids-limit 192 --shm-size 64m \
-              -e EDITORIAL_REQUIRE_PRIVATE_FLAGS=1 \
-              -e EDITORIAL_STATIC_USER_FLAG="$user_flag" \
-              -e EDITORIAL_STATIC_ROOT_FLAG="$root_flag" \
               ttp-editorial:ci >/dev/null
 
             local ready=0
@@ -114,6 +119,7 @@ jobs:
             docker run --rm \
               --network editorial-e2e \
               -e TARGET_HOST=editorial-target \
+              -e EXPECTED_WEB_FLAG="$web_flag" \
               -e EXPECTED_USER_FLAG="$user_flag" \
               -e EXPECTED_ROOT_FLAG="$root_flag" \
               ttp-editorial-attacker:ci
@@ -123,11 +129,9 @@ jobs:
             echo "Editorial instance $suffix: PASS"
           }
 
-          run_instance first "$USER_FIRST" "$ROOT_FIRST"
-          run_instance second "$USER_SECOND" "$ROOT_SECOND"
-          test "$USER_FIRST" != "$USER_SECOND"
-          test "$ROOT_FIRST" != "$ROOT_SECOND"
-          echo "PASS: both clean instances returned their own exact User and Root Flags"
+          run_instance first "$WEB_FLAG" "$USER_FLAG" "$ROOT_FLAG"
+          run_instance second "$WEB_FLAG" "$USER_FLAG" "$ROOT_FLAG"
+          echo "PASS: both clean instances returned the exact immutable release Web, User and Root Flags"
 
       - name: Record target image size
         if: always()

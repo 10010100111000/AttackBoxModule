@@ -1,15 +1,41 @@
-name: NodeBlog single-instance full-chain E2E
+name: NodeBlog independent Challenge E2E
 
 on:
   pull_request:
     paths:
-      - "labs/nodeblog/**"
-      - "challenges/nodeblog-nosql/**"
-      - "challenges/nodeblog-xxe/**"
-      - "challenges/nodeblog-complete/**"
-      - "scripts/generate_nodeblog_release.py"
+      - "labs/nodeblog/Dockerfile"
+      - "labs/nodeblog/package.json"
+      - "labs/nodeblog/server.js"
+      - "labs/nodeblog/seed.js"
+      - "labs/nodeblog/healthcheck.js"
+      - "labs/nodeblog/models/**"
+      - "labs/nodeblog/routes/**"
+      - "labs/nodeblog/views/**"
+      - "labs/nodeblog/public/**"
+      - "labs/nodeblog/scripts/entrypoint.sh"
+      - "labs/nodeblog/tests/attack.py"
+      - "labs/nodeblog/tests/browser_acceptance.py"
+      - "labs/nodeblog/tests/Dockerfile.browser"
+      - "labs/nodeblog/flags/**"
       - ".github/workflows/nodeblog-e2e.yml"
-      - ".github/workflows/nodeblog-dev-acceptance.yml"
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "labs/nodeblog/Dockerfile"
+      - "labs/nodeblog/package.json"
+      - "labs/nodeblog/server.js"
+      - "labs/nodeblog/seed.js"
+      - "labs/nodeblog/healthcheck.js"
+      - "labs/nodeblog/models/**"
+      - "labs/nodeblog/routes/**"
+      - "labs/nodeblog/views/**"
+      - "labs/nodeblog/public/**"
+      - "labs/nodeblog/scripts/entrypoint.sh"
+      - "labs/nodeblog/tests/attack.py"
+      - "labs/nodeblog/tests/browser_acceptance.py"
+      - "labs/nodeblog/tests/Dockerfile.browser"
+      - "labs/nodeblog/flags/**"
+      - ".github/workflows/nodeblog-e2e.yml"
 permissions:
   contents: read
 
@@ -18,7 +44,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  nodeblog-single-instance-e2e:
+  nodeblog-independent-challenge-e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -89,7 +115,7 @@ jobs:
               },
               "challenges/nodeblog-xxe/Paper Trail.md": {
                   "category": "Web Security", "level": "medium",
-                  "tags": ["XXE"],
+                  "tags": ["NoSQLi", "XXE"],
                   "titles": ["Flag 01 — Staff Notes Review", "Flag 02 — Import Result"],
               },
               "challenges/nodeblog-complete/Ghost Session.md": {
@@ -113,8 +139,9 @@ jobs:
               assert tags == expected_meta["tags"], (path, tags)
               titles = re.findall(r"(?m)^title:\s*(.+)$", challenge)
               assert titles == expected_meta["titles"], (path, titles)
-              assert not re.search(r"(?m)^hint\s*:", challenge), f"{path} legacy hint remains"
-              assert "http://<TARGET_IP>:5000/" in body, f"{path} target port missing"
+              assert not re.search(r"(?m)^hint\s*:", frontmatter), f"{path} legacy frontmatter hint remains"
+              assert len(re.findall(r"(?m)^hint:\s*\|", body)) == len(expected_meta["titles"]), f"{path} Quiz Hint count mismatch"
+              assert "http://<靶机 IP>:5000/" in body, f"{path} target port missing"
               for detail in ("/opt/blog/", "/home/nodeblog/", "node-serialize", "/user.txt", "/articles/xml"):
                   assert detail not in body, f"{path} leaks implementation detail: {detail}"
           for value in flags.values():
@@ -144,12 +171,13 @@ jobs:
           print("Manifest = three image seeds = all three Challenge answer sets: PASS")
           PY
 
-      - name: Build the NodeBlog target image only
+      - name: Build the NodeBlog target and temporary desktop browser runner
         run: |
           docker build --pull --progress=plain -t ttp-nodeblog:ci -f labs/nodeblog/Dockerfile labs/nodeblog
+          docker build --pull --progress=plain -t ttp-nodeblog-browser:ci -f labs/nodeblog/tests/Dockerfile.browser labs/nodeblog/tests
           docker image inspect ttp-nodeblog:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
 
-      - name: Run one target and one disposable HTTP test client
+      - name: Run each Challenge against a separate clean target
         env:
           EXPECTED_FLAG_01: ${{ steps.flags.outputs.flag01 }}
           EXPECTED_FLAG_02: ${{ steps.flags.outputs.flag02 }}
@@ -165,39 +193,58 @@ jobs:
           trap cleanup EXIT
 
           docker network create --internal nodeblog-e2e
-          docker run -d --name nodeblog-target --network nodeblog-e2e \
-            --network-alias nodeblog-target --memory 1024m --cpus 1.5 --pids-limit 192 \
-            --cap-drop ALL --security-opt no-new-privileges \
-            ttp-nodeblog:ci >/dev/null
+          start_target() {
+            docker rm -f nodeblog-target 2>/dev/null || true
+            docker run -d --name nodeblog-target --network nodeblog-e2e \
+              --network-alias nodeblog-target --memory 1024m --cpus 1.5 --pids-limit 192 \
+              --cap-drop ALL --security-opt no-new-privileges \
+              ttp-nodeblog:ci >/dev/null
 
-          ready=0
-          for attempt in $(seq 1 120); do
-            state=$(docker inspect -f '{{.State.Status}}' nodeblog-target)
-            health=$(docker inspect -f '{{.State.Health.Status}}' nodeblog-target)
-            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
-              docker logs nodeblog-target
-              echo "NodeBlog target failed before becoming healthy"
-              exit 1
-            fi
-            if [ "$health" = "healthy" ]; then ready=1; break; fi
-            sleep 1
+            ready=0
+            for attempt in $(seq 1 120); do
+              state=$(docker inspect -f '{{.State.Status}}' nodeblog-target)
+              health=$(docker inspect -f '{{.State.Health.Status}}' nodeblog-target)
+              if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+                docker logs nodeblog-target
+                echo "NodeBlog target failed before becoming healthy"
+                exit 1
+              fi
+              if [ "$health" = "healthy" ]; then ready=1; break; fi
+              sleep 1
+            done
+            test "$ready" = 1
+          }
+
+          # Review the ordinary public and author UI in Chromium on its own
+          # clean target before the three exploit-stage targets are started.
+          echo "=== Fresh NodeBlog desktop browser target ==="
+          start_target
+          docker run --rm --network nodeblog-e2e --memory 768m --cpus 1 --pids-limit 128 \
+            -e TARGET_URL=http://nodeblog-target:5000 ttp-nodeblog-browser:ci
+          docker stats --no-stream nodeblog-target --format "NodeBlog browser memory={{.MemUsage}} pids={{.PIDs}}"
+          docker rm -f nodeblog-target >/dev/null
+
+          # Each focused Challenge receives a fresh MongoDB database and clean
+          # application state. The integrated Challenge repeats all three stages.
+          for mode in nosql xxe complete; do
+            echo "=== Fresh NodeBlog Challenge instance: $mode ==="
+            start_target
+            target_ip="$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' nodeblog-target)"
+            test -n "$target_ip"
+            docker run --rm --network nodeblog-e2e --user 65534:65534 \
+              --memory 128m --cpus 0.5 --pids-limit 96 \
+              --mount "type=bind,src=$GITHUB_WORKSPACE/labs/nodeblog/tests/attack.py,dst=/tmp/attack.py,readonly" \
+              -e TARGET_URL="http://$target_ip:5000" \
+              -e CHALLENGE_MODE="$mode" \
+              -e EXPECTED_FLAG_01 -e EXPECTED_FLAG_02 -e EXPECTED_FLAG_03 \
+              python:3.12-alpine python3 /tmp/attack.py
+            docker stats --no-stream nodeblog-target --format "NodeBlog $mode memory={{.MemUsage}} pids={{.PIDs}}"
+            docker rm -f nodeblog-target >/dev/null
           done
-          test "$ready" = 1
-
-          # Use the official Python base image directly. This disposable client is not built,
-          # tagged as a project image, pushed to GHCR, or included in Lab deliverables.
-          docker run --rm --network nodeblog-e2e --user 65534:65534 \
-            --memory 128m --cpus 0.5 --pids-limit 96 \
-            --mount "type=bind,src=$GITHUB_WORKSPACE/labs/nodeblog/tests/attack.py,dst=/tmp/attack.py,readonly" \
-            -e TARGET_URL=http://nodeblog-target:5000 \
-            -e EXPECTED_FLAG_01 -e EXPECTED_FLAG_02 -e EXPECTED_FLAG_03 \
-            python:3.12-alpine python3 /tmp/attack.py
-
-          docker stats --no-stream nodeblog-target --format "NodeBlog target memory={{.MemUsage}} pids={{.PIDs}}"
-          echo "PASS: one NodeBlog target completed native MongoDB NoSQLi -> libxml2 XXE -> node-serialize 0.0.4 command execution -> all three exact Web Flags"
+          echo "PASS: Backstage Pass, Paper Trail and Ghost Session each completed from separate clean targets"
 
       - name: Summarize
         run: |
-          echo "One NodeBlog target image completed all three Challenge paths in one target instance." >> "$GITHUB_STEP_SUMMARY"
-          echo "Only the target image was built as a project image. The HTTP test client used the upstream Python image temporarily and was not published or delivered." >> "$GITHUB_STEP_SUMMARY"
+          echo "One NodeBlog target image completed the desktop Chromium business review and each of the three Challenge paths against separate clean target instances." >> "$GITHUB_STEP_SUMMARY"
+          echo "Only the target image is a project image. The Playwright browser runner and HTTP attacker are temporary CI tools and are not published or delivered." >> "$GITHUB_STEP_SUMMARY"
           echo "No Docker socket, target filesystem mount, privileged mode, additional capabilities, Worker deployment or platform grading was used." >> "$GITHUB_STEP_SUMMARY"

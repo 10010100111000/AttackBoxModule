@@ -1,0 +1,98 @@
+name: Bashed Challenge content contract
+
+on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "challenges/bashed/**"
+      - "challenges/bashed-phpbash-webshell/**"
+      - "challenges/bashed-root-cron/**"
+      - "labs/bashed/flags/**"
+      - "scripts/generate_bashed_release.py"
+      - "docs/CHALLENGE_TAXONOMY.md"
+      - ".github/workflows/bashed-content.yml"
+  pull_request:
+    paths:
+      - "challenges/bashed/**"
+      - "challenges/bashed-phpbash-webshell/**"
+      - "challenges/bashed-root-cron/**"
+      - "labs/bashed/flags/**"
+      - "scripts/generate_bashed_release.py"
+      - "docs/CHALLENGE_TAXONOMY.md"
+      - ".github/workflows/bashed-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  content-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify immutable Flags, cumulative Quiz answers, metadata, Hints and entry disclosure
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_bashed_release.py
+          python3 scripts/generate_bashed_release.py --version 0.1.0
+          git diff --exit-code -- labs/bashed/flags challenges/bashed challenges/bashed-phpbash-webshell challenges/bashed-root-cron
+          python3 - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          manifest = json.loads(Path("labs/bashed/flags/releases/0.1.0.json").read_text())
+          flags = manifest["flags"]
+          assert manifest["version"] == "0.1.0"
+          assert set(flags) == {"user", "root"}
+          assert len(set(flags.values())) == 2
+          for name, value in flags.items():
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value), (name, value)
+              assert Path(f"labs/bashed/flags/{name}.txt").read_text().strip() == value
+
+          checks = {
+              "challenges/bashed/Bashed.md": (
+                  "Linux Privilege Escalation",
+                  ["Web Shell", "Sudo", "Cron"],
+                  [flags["user"], flags["root"]],
+                  False,
+              ),
+              "challenges/bashed-phpbash-webshell/phpbash-webshell.md": (
+                  "Web Security",
+                  ["Web Shell"],
+                  [flags["user"]],
+                  True,
+              ),
+              "challenges/bashed-root-cron/root-cron.md": (
+                  "Linux Privilege Escalation",
+                  ["Web Shell", "Sudo", "Cron"],
+                  [flags["user"], flags["root"]],
+                  False,
+              ),
+          }
+          for path, (category, tags, expected_flags, is_web) in checks.items():
+              content = Path(path).read_text()
+              frontmatter = content.split("---", 2)[1]
+              assert re.search(rf"(?m)^category: {re.escape(category)}$", frontmatter), path
+              assert re.search(r"(?m)^level: easy$", frontmatter), path
+              assert re.search(r"(?m)^lab: bashed$", frontmatter), path
+              actual_tags = re.findall(r"(?m)^  - (.+)$", frontmatter)
+              assert actual_tags == tags, (path, actual_tags)
+              blocks = content.split("~~~quiz\n")[1:]
+              flags_found = []
+              for index, part in enumerate(blocks, 1):
+                  block = part.split("\n~~~", 1)[0]
+                  kind = re.search(r"(?m)^kind: (question|flag)$", block)
+                  answer = re.search(r'(?m)^answer: "([^"]+)"$', block)
+                  hint = re.search(r"(?ms)^hint:\s*\|\s*\n((?:[ \t].*\n?)+)", block)
+                  assert kind and answer and hint and hint.group(1).strip(), (path, index)
+                  if kind.group(1) == "flag":
+                      flags_found.append(answer.group(1))
+              assert flags_found == expected_flags, (path, flags_found)
+              if is_web:
+                  assert "**访问入口：** " + chr(96) + "http://<靶机IP>:80/" + chr(96) in content
+                  assert not re.search(r"(?i)hosts", content)
+              else:
+                  assert not re.search(r"https?://|靶机IP|:\d{2,5}", content), path
+          print("PASS: Bashed 0.1.0 Manifest/seeds, all Quiz Hints, cumulative Flags, Category/Tags, Easy difficulty and Web/non-Web entry rules")
+          PY

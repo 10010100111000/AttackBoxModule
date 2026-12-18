@@ -1,42 +1,39 @@
 ---
 category: Linux Privilege Escalation
 tags:
-  - Python
-  - Info Disclosure
+  - Sandbox Escape
+  - Password Cracking
+  - Credential Reuse
   - SSH
   - Sudo
   - Path Traversal
-summary: "这家在线编程平台的老板坚信：只要界面够黑，程序就够安全。你有两次机会让他重新考虑这句话。"
+summary: "Code 平台允许用户编写、保存并运行 Python 程序。本次评估关注公开业务与主机维护边界。"
 level: easy
 lab: code
 ---
 
-# Code
+Code 平台提供在线 Python 编辑器，用户可以运行程序并保存作品。运营团队希望确认公开业务与主机维护流程的安全边界。
 
-## 一封未署名的邀请
-
-Code 最近推出了在线 Python 编辑器。网站允许访客运行程序，注册用户还能保管自己的代码作品。运营团队把这台主机叫作“永不翻车号”，甚至在公告板上写着：**绝对安全，谢绝质疑。**
-
-现在，一封未署名的审计邀请落到了你手里。你拥有本实验目标的授权访问权，能接触的就是它公开提供的网站与网络服务。
-
-## 交付物
-
-管理员声称自己留了两份不会被外人拿到的证明。你不必替他保守这个秘密——只需要把两份 Flag 交回来。
+请从目标初始状态开始，自行完成必要的侦察与利用，最终取得主机 root 用户的 Flag。
 
 ~~~quiz
-title: 获取在线编辑器服务账户的 Flag
+title: 编辑器执行环境的访问标记
 kind: flag
 prompt: |
-  提交 Code 在线编辑器运行账户持有的完整 Flag。
+  请提交在线编辑器执行环境能够读取的完整 Flag。
 answer: "TTP{gsscvayhx3r4fhmk}"
+hint: |
+  从编辑器返回的程序输出入手，观察执行环境能够访问的资源边界。
 match: trim
 ~~~
 
 ~~~quiz
-title: 获取 Code 系统管理员的 Flag
+title: root 用户的访问标记
 kind: flag
 prompt: |
-  提交 Code 主机管理员持有的完整 Flag。
+  请提交目标主机 root 用户拥有的完整 Flag。
 answer: "TTP{c7ow6nftgyqsxhmw}"
+hint: |
+  检查主机维护流程对备份目标路径的处理方式，以及它实际能够访问的目录范围。
 match: trim
 ~~~

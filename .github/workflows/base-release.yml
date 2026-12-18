@@ -1,12 +1,12 @@
-name: Base versioned User and Root Flag release
+name: Base versioned Web, User and Root Flag release
 
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Release version; the same version reuses its User/Root Flag pair."
+        description: "Release version; the same version reuses its Web/User/Root Flag triplet."
         required: true
-        default: "0.1.0"
+        default: "0.2.0"
         type: string
 
 permissions:
@@ -26,7 +26,7 @@ jobs:
           ref: ${{ github.ref_name }}
           fetch-depth: 0
 
-      - name: Generate or reuse versioned User and Root Flags
+      - name: Generate or reuse versioned Web, User and Root Flags
         env:
           RELEASE_VERSION: ${{ inputs.version }}
         run: |
@@ -37,7 +37,7 @@ jobs:
           python3 scripts/generate_base_release.py --version "$RELEASE_VERSION"
           after=$(sha256sum "$manifest" | cut -d' ' -f1)
           test "$before" = "$after"
-          echo "Base same-version Flag pair is deterministic: PASS"
+          echo "Base same-version Web/User/Root Flag triplet is deterministic: PASS"
 
       - name: Verify Manifest, target files and Challenge answers
         id: flags
@@ -48,6 +48,7 @@ jobs:
           import json, os, pathlib, re
           version = os.environ["RELEASE_VERSION"]
           manifest = json.loads(pathlib.Path(f"labs/base/flags/releases/{version}.json").read_text())
+          web = pathlib.Path("labs/base/web_flag.txt").read_text().strip()
           user = pathlib.Path("labs/base/user_flag.txt").read_text().strip()
           root = pathlib.Path("labs/base/root_flag.txt").read_text().strip()
           challenge = pathlib.Path("challenges/base/Base.md").read_text()
@@ -67,15 +68,14 @@ jobs:
           web_answers = flag_answers(web_challenge)
           pattern = r"TTP\{[a-z2-7]{16}\}"
           assert manifest["version"] == version
-          assert manifest["user_flag"] == user and manifest["root_flag"] == root
-          assert re.fullmatch(pattern, user) and re.fullmatch(pattern, root) and user != root
-          assert answers == [user, root], "Base Flag Quiz answers must match User and Root Manifest values"
-          assert web_answers == [user], "Base Web must reuse the exact Base User Flag"
+          assert manifest["web_flag"] == web and manifest["user_flag"] == user and manifest["root_flag"] == root
+          assert all(re.fullmatch(pattern, value) for value in (web, user, root)) and len({web, user, root}) == 3
+          assert answers == [web, user, root]
+          assert web_answers == [web]
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write(f"user={user}\nroot={root}\n")
-          print(f"::add-mask::{user}")
-          print(f"::add-mask::{root}")
-          print("Base User/Root Flag and shared Base Web User Flag consistency: PASS")
+              output.write(f"web={web}\nuser={user}\nroot={root}\n")
+          for value in (web, user, root): print(f"::add-mask::{value}")
+          print("Base Web/User/Root release and Challenge answers: PASS")
           PY
 
       - name: Commit verified release artifacts
@@ -86,12 +86,12 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "labs/base/flags/releases/$RELEASE_VERSION.json" labs/base/user_flag.txt labs/base/root_flag.txt challenges/base/Base.md "challenges/base-web/Base Web.md"
+          git add "labs/base/flags/releases/$RELEASE_VERSION.json" labs/base/web_flag.txt labs/base/user_flag.txt labs/base/root_flag.txt challenges/base/Base.md "challenges/base-web/Base Web.md"
           if ! git diff --cached --quiet; then
-            git commit -m "chore(base): generate User and Root Flags for $RELEASE_VERSION"
+            git commit -m "chore(base): generate Web User Root Flags for $RELEASE_VERSION"
             git push origin "HEAD:$BRANCH_NAME"
           fi
 
       - name: Summarize
         run: |
-          echo "Versioned User/Root Flag seeds and Challenge answers were checked for consistency before release commit." >> "$GITHUB_STEP_SUMMARY"
+          echo "Versioned Web/User/Root Flag seeds and Challenge answers were checked for consistency before release commit." >> "$GITHUB_STEP_SUMMARY"

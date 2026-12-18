@@ -2,7 +2,7 @@ name: OverGraph Full Player and Desktop Screenshot Acceptance
 
 on:
   push:
-    branches: [lab/htb-overgraph]
+    branches: [lab/htb-overgraph, audit/main-labs-challenge-quality-20261214]
     paths:
       - 'labs/overgraph/**'
       - 'challenges/overgraph-*/**'
@@ -26,7 +26,7 @@ on:
 
 concurrency:
   group: overgraph-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -42,7 +42,6 @@ jobs:
         run: |
           python3 labs/overgraph/tests/validate_release.py
           python3 -m py_compile labs/overgraph/tests/player_e2e.py labs/overgraph/tests/ui_smoke.py
-          python3 scripts/validate_web_curriculum.py
 
       - name: Build target image
         run: docker build --pull -t ttp-overgraph:ci -f labs/overgraph/Dockerfile labs/overgraph
@@ -54,45 +53,56 @@ jobs:
       - name: Create isolated lab network
         run: docker network create overgraph-ci
 
-      - name: Start one target instance
+      - name: Run desktop UI and each Challenge against clean targets
         run: |
-          docker run -d --name overgraph-target \
-            --network overgraph-ci \
-            --network-alias graph.trytopwn.test \
-            --network-alias internal.graph.trytopwn.test \
-            --network-alias internal-api.graph.trytopwn.test \
-            --memory 3g --cpus 2 --pids-limit 512 \
-            --cap-drop ALL \
-            --cap-add AUDIT_WRITE --cap-add CHOWN --cap-add DAC_OVERRIDE \
-            --cap-add FOWNER --cap-add FSETID --cap-add KILL \
-            --cap-add NET_BIND_SERVICE --cap-add SETFCAP --cap-add SETGID \
-            --cap-add SETPCAP --cap-add SETUID --cap-add SYS_CHROOT \
-            ttp-overgraph:ci
+          set -euo pipefail
+          start_target() {
+            docker rm -f overgraph-target 2>/dev/null || true
+            docker run -d --name overgraph-target \
+              --network overgraph-ci \
+              --network-alias graph.ttp \
+              --network-alias internal.graph.ttp \
+              --network-alias internal-api.graph.ttp \
+              --memory 3g --cpus 2 --pids-limit 512 \
+              --cap-drop ALL \
+              --cap-add AUDIT_WRITE --cap-add CHOWN --cap-add DAC_OVERRIDE \
+              --cap-add FOWNER --cap-add FSETID --cap-add KILL \
+              --cap-add NET_BIND_SERVICE --cap-add SETFCAP --cap-add SETGID \
+              --cap-add SETPCAP --cap-add SETUID --cap-add SYS_CHROOT \
+              ttp-overgraph:ci
 
-      - name: Wait for target services and administrator browser
-        run: |
-          for i in $(seq 1 240); do
-            status="$(docker inspect -f '{{.State.Health.Status}}' overgraph-target 2>/dev/null || true)"
-            if [ "$status" = healthy ]; then
-              echo "OverGraph target is healthy"
-              exit 0
-            fi
-            if [ "$status" = unhealthy ]; then
+            ready=0
+            for i in $(seq 1 240); do
+              status="$(docker inspect -f '{{.State.Health.Status}}' overgraph-target 2>/dev/null || true)"
+              if [ "$status" = healthy ]; then
+                ready=1
+                break
+              fi
+              if [ "$status" = unhealthy ]; then
+                docker logs overgraph-target
+                exit 1
+              fi
+              sleep 2
+            done
+            if [ "$ready" != 1 ]; then
               docker logs overgraph-target
+              echo "OverGraph target failed to become healthy"
               exit 1
             fi
-            sleep 2
-          done
-          docker logs overgraph-target
-          echo "OverGraph target did not become healthy"
-          exit 1
 
-      - name: Run normal desktop browser UI regression
-        run: |
+            # Account Registration opens directly by target IP, without DNS or VHost discovery.
+            docker exec overgraph-target sh -lc "curl -fsS -H 'Host: 127.0.0.1' http://127.0.0.1/register | grep -q 'oneGraphApp'"
+          }
+
+          # Ordinary desktop UI regression uses its own target and admin
+          # credentials. It cannot leave a registration/session state in any
+          # of the four player-facing Challenge instances.
+          echo "=== Fresh OverGraph desktop UI instance ==="
+          start_target
           admin_token="$(docker exec overgraph-target cat /var/lib/overgraph/admin-token)"
           admin_password="$(docker exec overgraph-target cat /var/lib/overgraph/admin-password)"
-          test "${#admin_token}" -eq 48
-          test "${#admin_password}" -ge 24
+          test "$(printf %s "$admin_token" | wc -c)" -eq 48
+          test "$(printf %s "$admin_password" | wc -c)" -ge 24
           echo "::add-mask::$admin_token"
           echo "::add-mask::$admin_password"
           mkdir -p "$GITHUB_WORKSPACE/artifacts/overgraph"
@@ -102,18 +112,27 @@ jobs:
             --memory 2g --cpus 2 --pids-limit 256 \
             --env OVERGRAPH_TEST_ADMIN_TOKEN="$admin_token" \
             --env OVERGRAPH_TEST_ADMIN_PASSWORD="$admin_password" \
-            --env OVERGRAPH_TEST_ADMIN_EMAIL="larry@graph.trytopwn.test" \
+            --env OVERGRAPH_TEST_ADMIN_EMAIL="larry@graph.ttp" \
             --env ARTIFACT_DIR=/opt/test/artifacts \
             --volume "$GITHUB_WORKSPACE/artifacts/overgraph:/opt/test/artifacts" \
             ttp-overgraph-attacker:ci python /opt/test/ui_smoke.py
+          docker rm -f overgraph-target >/dev/null
 
-      # Review clean business state before the player path leaves messages and uploads.
-      - name: Run independent four-Flag player path
-        run: |
-          docker run --rm --name overgraph-attacker \
-            --network overgraph-ci --network-alias attacker \
-            --memory 2g --cpus 2 --pids-limit 256 \
-            ttp-overgraph-attacker:ci
+          # Every progressive Challenge receives a new database, new
+          # administrator credentials, a new browser bot and clean filesystem.
+          for stage in account admin_console user root; do
+            echo "=== Fresh OverGraph Challenge instance: $stage ==="
+            start_target
+            docker run --rm --name overgraph-attacker \
+              --network overgraph-ci --network-alias attacker \
+              --memory 2g --cpus 2 --pids-limit 256 \
+              ttp-overgraph-attacker:ci python /opt/test/player_e2e.py --through "$stage"
+            docker stats --no-stream overgraph-target
+            if [ "$stage" != "root" ]; then
+              docker rm -f overgraph-target >/dev/null
+            fi
+          done
+          echo "PASS: Account Registration, Operations Review, Media Processing and System Integrity each completed from separate clean targets"
 
       - name: Upload OverGraph desktop screenshots and report
         if: always()

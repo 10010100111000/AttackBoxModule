@@ -1,37 +1,28 @@
-name: Zipping single-instance three-Challenge E2E
+name: Zipping three-Challenge fresh-target E2E
 
 on:
   pull_request:
     paths:
       - "labs/zipping/**"
-      - "challenges/zipping-archive-exposure/**"
-      - "challenges/zipping-broken-query/**"
-      - "challenges/zipping-file-to-execution/**"
       - "scripts/generate_zipping_release.py"
-      - ".github/workflows/zipping-e2e.yml"
-      - ".github/workflows/zipping-release.yml"
   push:
     branches:
       - main
+      - audit/main-labs-challenge-quality-20261214
     paths:
       - "labs/zipping/**"
-      - "challenges/zipping-archive-exposure/**"
-      - "challenges/zipping-broken-query/**"
-      - "challenges/zipping-file-to-execution/**"
       - "scripts/generate_zipping_release.py"
-      - ".github/workflows/zipping-e2e.yml"
-      - ".github/workflows/zipping-release.yml"
 permissions:
   contents: read
 
 concurrency:
-  group: zipping-single-instance-e2e
+  group: zipping-fresh-target-e2e
   cancel-in-progress: false
 
 jobs:
-  zipping-single-instance-e2e:
+  zipping-fresh-target-e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -138,7 +129,8 @@ jobs:
               tags = re.findall(r"(?m)^\s+-\s+(.+)$", tags_block.group(1))
               assert tags == expected["tags"], (path, tags)
               assert re.findall(r"(?m)^title:\s*(.+)$", challenge) == [expected["title"]], path
-              assert not re.search(r"(?m)^hint\s*:", challenge), f"{path} legacy hint remains"
+              hints = re.findall(r"(?ms)^hint:\s*\|\s*\n\s+([^\n]+)", challenge)
+              assert len(hints) == 1, f"{path} must have one non-empty Flag Quiz Hint"
               assert "http://<TARGET_IP>:8080/" in body, f"{path} target port missing"
               for detail in ("/var/www/html/", "/home/rektsu/", "internal_notes", "CAREERS_AUDIT_TOKEN", "INTO OUTFILE", "secure_file_priv", "www-data", "symlink"):
                   assert detail.lower() not in body.lower(), f"{path} leaks implementation detail: {detail}"
@@ -153,7 +145,7 @@ jobs:
           docker build --pull --progress=plain -t ttp-zipping:ci -f labs/zipping/Dockerfile labs/zipping
           docker image inspect ttp-zipping:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
 
-      - name: Run one target and one disposable HTTP test client
+      - name: Verify each Challenge on its own fresh target instance
         env:
           EXPECTED_FLAG_01: ${{ steps.flags.outputs.flag01 }}
           EXPECTED_FLAG_02: ${{ steps.flags.outputs.flag02 }}
@@ -167,41 +159,45 @@ jobs:
             docker network rm zipping-e2e 2>/dev/null || true
           }
           trap cleanup EXIT
-
           docker network create --internal zipping-e2e
-          docker run -d --name zipping-target --network zipping-e2e \
-            --network-alias zipping-target --security-opt no-new-privileges \
-            --memory 1g --cpus 1.5 --pids-limit 240 \
-            ttp-zipping:ci >/dev/null
 
-          ready=0
-          for attempt in $(seq 1 90); do
-            state=$(docker inspect -f '{{.State.Status}}' zipping-target)
-            health=$(docker inspect -f '{{.State.Health.Status}}' zipping-target)
-            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
-              docker logs zipping-target
-              echo "Zipping target failed before becoming healthy"
-              exit 1
-            fi
-            if [ "$health" = "healthy" ]; then ready=1; break; fi
-            sleep 2
+          for stage in archive broken execution; do
+            echo "=== Fresh Zipping target: $stage Challenge ==="
+            docker rm -f zipping-target >/dev/null 2>&1 || true
+            docker run -d --name zipping-target --network zipping-e2e \
+              --network-alias zipping-target --security-opt no-new-privileges \
+              --memory 1g --cpus 1.5 --pids-limit 240 \
+              ttp-zipping:ci >/dev/null
+
+            ready=0
+            for attempt in $(seq 1 90); do
+              state=$(docker inspect -f '{{.State.Status}}' zipping-target)
+              health=$(docker inspect -f '{{.State.Health.Status}}' zipping-target)
+              if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+                docker logs zipping-target
+                exit 1
+              fi
+              if [ "$health" = "healthy" ]; then ready=1; break; fi
+              sleep 2
+            done
+            test "$ready" = 1
+
+            docker run --rm --network zipping-e2e --user 65534:65534 \
+              --memory 128m --cpus 0.5 --pids-limit 96 \
+              --mount "type=bind,src=$GITHUB_WORKSPACE/labs/zipping/tests/attack.py,dst=/tmp/attack.py,readonly" \
+              -e TARGET_URL=http://zipping-target:8080 \
+              -e ZIPPING_STAGE="$stage" \
+              -e EXPECTED_FLAG_01 -e EXPECTED_FLAG_02 -e EXPECTED_FLAG_03 \
+              python:3.12-alpine python3 /tmp/attack.py
+
+            docker stats --no-stream zipping-target --format "Zipping $stage target memory={{.MemUsage}} pids={{.PIDs}}"
+            docker rm -f zipping-target >/dev/null
           done
-          test "$ready" = 1
-
-          # Disposable stock Python client; never built, tagged as a project image, or published.
-          docker run --rm --network zipping-e2e --user 65534:65534 \
-            --memory 128m --cpus 0.5 --pids-limit 96 \
-            --mount "type=bind,src=$GITHUB_WORKSPACE/labs/zipping/tests/attack.py,dst=/tmp/attack.py,readonly" \
-            -e TARGET_URL=http://zipping-target:8080 \
-            -e EXPECTED_FLAG_01 -e EXPECTED_FLAG_02 -e EXPECTED_FLAG_03 \
-            python:3.12-alpine python3 /tmp/attack.py
-
-          docker stats --no-stream zipping-target --format "Zipping target memory={{.MemUsage}} pids={{.PIDs}}"
-          echo "PASS: one Zipping target completed Archive Exposure -> Broken Query -> File to Execution and retrieved all three exact Flags"
+          echo "PASS: Archive Exposure, Broken Query and File to Execution each completed from a separate fresh target instance."
 
       - name: Summarize
         run: |
-          echo "One Zipping target image completed all three independent Challenge paths and retrieved their exact versioned Flags." >> "$GITHUB_STEP_SUMMARY"
+          echo "One Zipping target image completed all three Challenge paths on three separately created fresh target instances and retrieved their exact versioned Flags." >> "$GITHUB_STEP_SUMMARY"
           echo "Only the Zipping target image was built as a project image. The HTTP test client used the upstream Python image temporarily and was not published or delivered." >> "$GITHUB_STEP_SUMMARY"
           echo "Extractor divergence from original HTB is disclosed: Info-ZIP unzip is used instead of p7zip 7z." >> "$GITHUB_STEP_SUMMARY"
           echo "No runtime Flag injection, target filesystem mount, Docker socket, privileged mode, Worker deployment or platform grading was used." >> "$GITHUB_STEP_SUMMARY"

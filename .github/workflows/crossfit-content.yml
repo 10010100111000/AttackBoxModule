@@ -1,0 +1,77 @@
+name: CrossFit Challenge content validation
+
+on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "challenges/crossfit-*/**"
+      - "scripts/generate_crossfit_release.py"
+      - "labs/crossfit/flags/**"
+      - "labs/crossfit/README.md"
+      - ".github/workflows/crossfit-content.yml"
+  pull_request:
+    paths:
+      - "challenges/crossfit-*/**"
+      - "scripts/generate_crossfit_release.py"
+      - "labs/crossfit/flags/**"
+      - "labs/crossfit/README.md"
+      - ".github/workflows/crossfit-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-content:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify immutable release and cumulative Flag mappings
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_crossfit_release.py
+          python3 scripts/generate_crossfit_release.py --version 1.0.0 --check
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          checks = {
+              "challenges/crossfit-web/IronPulse Web.md": (1, True, "Web Security", ["XSS", "CORS", "CSRF"]),
+              "challenges/crossfit-user/Shift Supervisor.md": (2, False, "Linux Fundamentals", ["Password Cracking", "SSH"]),
+              "challenges/crossfit-root/Archive Duty.md": (3, False, "Linux Privilege Escalation", ["Command Injection", "Cron", "FTP", "SSH"]),
+          }
+          for name, (expected_flags, exposes_http_entry, category, expected_tags) in checks.items():
+              text = Path(name).read_text(encoding="utf-8")
+              if not re.search(r"(?m)^lab: crossfit$", text):
+                  raise SystemExit(f"{name}: missing lab binding")
+              if not re.search(r"(?m)^category: " + re.escape(category) + r"$", text):
+                  raise SystemExit(f"{name}: category mismatch")
+              tags = re.findall(r"(?m)^  - (.+)$", text.split("---", 2)[1])
+              if tags != expected_tags:
+                  raise SystemExit(f"{name}: Tag mismatch: {tags}")
+              blocks = [part.split("~~~", 1)[0] for part in text.split("~~~quiz")[1:]]
+              if len(blocks) != expected_flags:
+                  raise SystemExit(f"{name}: expected {expected_flags} Flag Quiz blocks, found {len(blocks)}")
+              for index, block in enumerate(blocks, 1):
+                  if not re.search(r"(?m)^kind: flag$", block):
+                      raise SystemExit(f"{name}: Quiz {index} is not a Flag Quiz")
+                  if len(re.findall(r"(?m)^hint:", block)) != 1:
+                      raise SystemExit(f"{name}: Quiz {index} must contain exactly one Hint")
+              has_entry = "访问入口：" in text and "http://<靶机IP>:80/" in text
+              if has_entry != exposes_http_entry:
+                  raise SystemExit(f"{name}: HTTP entry disclosure does not match the Web-only rule")
+              if not exposes_http_entry:
+                  for forbidden in ("http://", "https://", "公开 HTTP 入口", "访问入口：", "从全新靶机实例开始", "不依赖其他 Challenge"):
+                      if forbidden in text:
+                          raise SystemExit(f"{name}: non-Web Challenge leaks an entry or developer instruction: {forbidden}")
+              for forbidden in ("系统管理员", "www-data", "reviewbot", "ftp.trytopwn.test", "development-test.trytopwn.test", "php-shellcommand", "CVE-2019-10774", "root.txt", "user.txt"):
+                  if forbidden in text:
+                      raise SystemExit(f"{name}: player-facing disclosure: {forbidden}")
+              for block in blocks:
+                  if len(re.findall(r"(?m)^hint:", block)) != 1:
+                      raise SystemExit(f"{name}: every Flag Quiz must contain exactly one Hint")
+          root_text = Path("challenges/crossfit-root/Archive Duty.md").read_text(encoding="utf-8")
+          assert "root 用户的访问标记" in root_text
+          assert "系统管理员" not in root_text
+          print("PASS: cumulative Flag order, Hint count, Web-only entry, non-Web independence and player-facing disclosure")
+          PY

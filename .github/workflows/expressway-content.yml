@@ -1,0 +1,63 @@
+name: Expressway Challenge content validation
+
+on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "challenges/expressway-user/**"
+      - "challenges/expressway-root/**"
+      - "labs/expressway/flags/**"
+      - "labs/expressway/scripts/generate_release.py"
+      - "labs/expressway/README.md"
+      - ".github/workflows/expressway-content.yml"
+  pull_request:
+    paths:
+      - "challenges/expressway-user/**"
+      - "challenges/expressway-root/**"
+      - "labs/expressway/flags/**"
+      - "labs/expressway/scripts/generate_release.py"
+      - "labs/expressway/README.md"
+      - ".github/workflows/expressway-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-content:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify immutable release and cumulative Challenge answers
+        run: |
+          set -euo pipefail
+          python3 -m py_compile labs/expressway/scripts/generate_release.py
+          python3 labs/expressway/scripts/generate_release.py --version 0.1.0 --check
+          python3 - <<'PY'
+          import json, re
+          from pathlib import Path
+
+          flags = json.loads(Path("labs/expressway/flags/releases/0.1.0.json").read_text())["flags"]
+          checks = {
+              "challenges/expressway-user/Expressway VPN Access.md": ["user"],
+              "challenges/expressway-root/Expressway Root Access.md": ["user", "root"],
+          }
+          for filename, stages in checks.items():
+              text = Path(filename).read_text(encoding="utf-8")
+              if not re.search(r"(?m)^lab: expressway$", text):
+                  raise SystemExit(filename + ": wrong Lab binding")
+              answers = re.findall(r'(?m)^answer: "([^"]+)"$', text)
+              if answers != [flags[stage] for stage in stages]:
+                  raise SystemExit(filename + ": cumulative Flag answers differ from manifest")
+              quizzes = [part.split("~~~", 1)[0] for part in text.split("~~~quiz")[1:]]
+              if len(quizzes) != len(stages):
+                  raise SystemExit(filename + ": unexpected Flag Quiz count")
+              for index, quiz in enumerate(quizzes, 1):
+                  if not re.search(r"(?m)^kind: flag$", quiz):
+                      raise SystemExit(filename + f": Quiz {index} is not a Flag Quiz")
+                  if len(re.findall(r"(?m)^hint:", quiz)) != 1:
+                      raise SystemExit(filename + f": Quiz {index} must contain exactly one Hint")
+              if "访问入口：" in text or "http://" in text or "https://" in text:
+                  raise SystemExit(filename + ": non-Web Challenge must not disclose an HTTP URL")
+          print("PASS: User=User; Root=User+Root; each Flag Quiz has exactly one Hint; no HTTP URL disclosure")
+          PY

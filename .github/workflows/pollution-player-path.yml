@@ -1,12 +1,11 @@
-name: Pollution manual player-path validation
-# Full-chain validation is isolated from ordinary smoke CI. It runs only when
-# the player harness, the vulnerable API route, or this workflow changes.
+name: Pollution independent Challenge player-path validation
 
 on:
   push:
-    branches: [lab/htb-pollution]
+    branches: [lab/htb-pollution, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/pollution/Dockerfile"
+      - "labs/pollution/source-lock.json"
       - "labs/pollution/config/**"
       - "labs/pollution/collect/**"
       - "labs/pollution/developers/**"
@@ -22,21 +21,89 @@ permissions:
   contents: read
 
 concurrency:
-  group: pollution-player-path-manual
+  group: pollution-player-path-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   player-path:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
       - name: Verify fixed release manifest
         run: python3 labs/pollution/scripts/generate_release.py --version 0.1.0 --check
 
-      - name: Build target image
-        run: docker build --pull -t ttp-pollution:manual -f labs/pollution/Dockerfile labs/pollution
+      - name: Validate Challenge entries, taxonomy, hints and Flag mapping
+        run: |
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import re
+
+          root = pathlib.Path(".")
+          flags = json.loads((root / "labs/pollution/flags/releases/0.1.0.json").read_text())["flags"]
+          checks = {
+              "challenges/pollution-web/员工权限复核.md": {
+                  "answers": [flags["web"]],
+                  "category": "Web Security",
+                  "tags": ["XXE", "Business Logic", "Password Cracking"],
+              },
+              "challenges/pollution-user/开发平台值班.md": {
+                  "answers": [flags["web"], flags["user"]],
+                  "category": "Linux Fundamentals",
+                  "tags": ["XXE", "Business Logic", "Password Cracking", "LFI"],
+              },
+              "challenges/pollution/集成平台事故复盘.md": {
+                  "answers": [flags["web"], flags["user"], flags["root"]],
+                  "category": "Linux Privilege Escalation",
+                  "tags": ["XXE", "Business Logic", "Password Cracking", "LFI", "Prototype Pollution"],
+              },
+          }
+          for filename, expected in checks.items():
+              content = (root / filename).read_text(encoding="utf-8")
+              front = re.match(r"(?s)^---\s*\n(.*?)\n---\s*\n", content)
+              assert front, f"{filename}: frontmatter missing"
+              meta = front.group(1)
+              assert re.search(r"(?m)^category:\s*" + re.escape(expected["category"]) + r"\s*$", meta), filename
+              assert re.search(r"(?m)^lab:\s*pollution\s*$", meta), filename
+              tags = re.findall(r"(?m)^  - (.+)$", meta)
+              assert tags == expected["tags"], (filename, tags)
+              brief = content.split("~~~quiz", 1)[0]
+              if filename == "challenges/pollution-web/员工权限复核.md":
+                  assert "**访问入口：** `http://<靶机 IP>:80/`" in brief, filename
+              else:
+                  assert not re.search(r"https?://|靶机 IP|<靶机 IP>|Redis/TCP\s*6379", brief, re.I), filename
+              for hostname in ("collect.trytopwn.test", "forum.collect.trytopwn.test", "developers.collect.trytopwn.test"):
+                  assert hostname not in content, (filename, hostname)
+              assert not re.search(r"从全新靶机|不依赖|前一道 Challenge|完成记录", brief), filename
+              player_entry = pathlib.Path("labs/pollution/tests/player_entry.py").read_text()
+              assert "socket.gethostbyname(\"pollution-target\")" in player_entry
+              assert "requests.get(base + \"/\", timeout=15)" in player_entry
+              assert 'headers={"Host": host}' in player_entry
+              assert "full_chain.BASE = base" in player_entry
+              assert 'full_chain.FORUM = f"http://{forum_host}"' in player_entry
+              assert 'full_chain.DEVELOPERS = f"http://{developers_host}"' in player_entry
+              blocks = re.findall(r"(?ms)^~~~quiz\s*\n(.*?)^~~~\s*$", content)
+              answers = [
+                  value
+                  for block in blocks
+                  for value in re.findall(r'(?m)^answer: "([^"]+)"$', block)
+              ]
+              assert answers == expected["answers"], (filename, answers)
+              assert len(blocks) == len(expected["answers"]), (filename, len(blocks))
+              for index, block in enumerate(blocks, 1):
+                  assert re.search(r"(?m)^kind:\s*flag\s*$", block), (filename, index)
+                  assert re.search(r"(?m)^hint:\s*\|", block), (filename, index)
+          print("PASS: Challenge categories, tags, entries, host mappings, progressive hints and ordered Flag answers")
+          PY
+
+      - name: Build authentic target and independent player
+        run: |
+          set -euo pipefail
+          docker build --pull --progress=plain -t ttp-pollution:manual -f labs/pollution/Dockerfile labs/pollution
+          docker build --pull --progress=plain -t ttp-pollution-player -f labs/pollution/tests/Dockerfile.attacker labs/pollution/tests
+          docker image inspect ttp-pollution:manual --format 'TARGET_IMAGE_BYTES={{.Size}}'
 
       - name: Check PHP, Node and Python syntax
         run: |
@@ -47,72 +114,69 @@ jobs:
             node --check /root/pollution_api/index.js
             node --check /root/pollution_api/db.js
           '
-          python3 -m py_compile labs/pollution/tests/full_chain.py labs/pollution/tests/php_filter_chain_generator.py
+          python3 -m py_compile labs/pollution/tests/full_chain.py labs/pollution/tests/player_entry.py labs/pollution/tests/php_filter_chain_generator.py
           bash -n labs/pollution/tests/run-player-path.sh
 
-      - name: Create isolated lab network
-        run: docker network create --internal pollution-manual-net
-
-      - name: Start one target container
+      - name: Run Web, User and Root Challenges on separate clean targets
+        shell: bash
         run: |
           set -euo pipefail
-          docker run -d --name pollution-target --network pollution-manual-net \
-            --network-alias pollution-target \
-            --network-alias collect.trytopwn.test \
-            --network-alias forum.collect.trytopwn.test \
-            --network-alias developers.collect.trytopwn.test \
-            --memory 1536m --cpus 1.5 --pids-limit 256 \
-            --security-opt no-new-privileges \
-            ttp-pollution:manual
+          network=pollution-player-path
+          cleanup() {
+            docker logs --tail 160 pollution-target 2>/dev/null || true
+            docker rm -f pollution-target >/dev/null 2>&1 || true
+            docker network rm "$network" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          docker network create --internal "$network" >/dev/null
 
-      - name: Wait for target health
-        run: |
-          set -euo pipefail
-          for attempt in $(seq 1 180); do
-            state=$(docker inspect --format '{{.State.Health.Status}}' pollution-target 2>/dev/null || true)
-            if [ "$state" = healthy ]; then
-              echo "Pollution target health: PASS"
-              exit 0
-            fi
-            if [ "$state" = unhealthy ]; then
-              docker logs pollution-target
-              exit 1
-            fi
-            sleep 2
-          done
-          docker logs pollution-target
-          echo "Pollution target did not become healthy" >&2
-          exit 1
-
-      - name: Build independent player-path client
-        run: docker build -t ttp-pollution-player -f labs/pollution/tests/Dockerfile.attacker labs/pollution/tests
-
-      - name: Run complete player path from Collect to root
-        run: |
-          set -euo pipefail
           WEB_FLAG=$(python3 -c 'import json; print(json.load(open("labs/pollution/flags/releases/0.1.0.json"))["flags"]["web"])')
           USER_FLAG=$(python3 -c 'import json; print(json.load(open("labs/pollution/flags/releases/0.1.0.json"))["flags"]["user"])')
           ROOT_FLAG=$(python3 -c 'import json; print(json.load(open("labs/pollution/flags/releases/0.1.0.json"))["flags"]["root"])')
-          docker run --rm --network pollution-manual-net --network-alias pollution-attacker \
-            -e EXPECTED_WEB_FLAG="$WEB_FLAG" \
-            -e EXPECTED_USER_FLAG="$USER_FLAG" \
-            -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
-            ttp-pollution-player
 
-      - name: Verify fixed flag placement and protected file permissions
-        run: |
-          set -euo pipefail
-          docker exec pollution-target sh -ec 'test "$(stat -c %a /root/root.txt)" = 600 && test "$(stat -c %a /home/victor/user.txt)" = 640'
+          start_target() {
+            docker rm -f pollution-target >/dev/null 2>&1 || true
+            docker run -d --name pollution-target --network "$network" \
+              --network-alias pollution-target \
+              --network-alias collect.trytopwn.test \
+              --network-alias forum.collect.trytopwn.test \
+              --network-alias developers.collect.trytopwn.test \
+              --memory 1536m --cpus 1.5 --pids-limit 256 \
+              --security-opt no-new-privileges \
+              ttp-pollution:manual >/dev/null
 
-      - name: Capture diagnostics
-        if: always()
-        run: |
-          docker logs pollution-target 2>&1 | tail -n 160 || true
-          docker stats --no-stream pollution-target || true
-          docker image inspect ttp-pollution:manual --format 'Pollution image bytes: {{.Size}}' || true
+            ready=0
+            for attempt in $(seq 1 180); do
+              state=$(docker inspect --format '{{.State.Health.Status}}' pollution-target 2>/dev/null || true)
+              if [ "$state" = healthy ]; then ready=1; break; fi
+              if [ "$state" = unhealthy ]; then
+                docker logs pollution-target
+                echo "Pollution target failed health checks" >&2
+                exit 1
+              fi
+              sleep 2
+            done
+            if [ "$ready" != 1 ]; then
+              docker logs pollution-target
+              echo "Pollution target did not become healthy" >&2
+              exit 1
+            fi
+          }
 
-      - name: Clean up
-        if: always()
-        run: |
-          docker rm -f pollution-target >/dev/null 2>&1 || true
-          docker network rm pollution-manual-net >/dev/null 2>&1 || true
+          for mode in web user root; do
+            echo "=== Fresh Pollution Challenge target: $mode ==="
+            start_target
+            docker run --rm --network "$network" --network-alias pollution-attacker \
+              -e EXPECTED_WEB_FLAG="$WEB_FLAG" \
+              -e EXPECTED_USER_FLAG="$USER_FLAG" \
+              -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
+              -e POLLUTION_MODE="$mode" \
+              ttp-pollution-player
+
+            docker stats --no-stream pollution-target \
+              --format "Pollution $mode memory={{.MemUsage}} pids={{.PIDs}}"
+            docker exec pollution-target sh -ec \
+              'test "$(stat -c %a /root/root.txt)" = 600 && test "$(stat -c %a /home/victor/user.txt)" = 640'
+            docker rm -f pollution-target >/dev/null
+          done
+          echo "PASS: all three Challenges started from separate clean targets and stopped at their own Flag boundary"

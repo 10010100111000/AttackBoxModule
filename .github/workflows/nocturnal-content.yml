@@ -1,0 +1,102 @@
+name: Nocturnal Challenge content contract
+
+on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "challenges/nocturnal-file-access/**"
+      - "challenges/nocturnal-backup/**"
+      - "challenges/nocturnal-ssh/**"
+      - "challenges/nocturnal-ispconfig/**"
+      - "labs/nocturnal/flags/**"
+      - "scripts/generate_nocturnal_release.py"
+      - "docs/CHALLENGE_TAXONOMY.md"
+      - ".github/workflows/nocturnal-content.yml"
+      - ".github/workflows/nocturnal-e2e.yml"
+      - ".github/workflows/nocturnal-release.yml"
+  pull_request:
+    paths:
+      - "challenges/nocturnal-file-access/**"
+      - "challenges/nocturnal-backup/**"
+      - "challenges/nocturnal-ssh/**"
+      - "challenges/nocturnal-ispconfig/**"
+      - "labs/nocturnal/flags/**"
+      - "scripts/generate_nocturnal_release.py"
+      - "docs/CHALLENGE_TAXONOMY.md"
+      - ".github/workflows/nocturnal-content.yml"
+      - ".github/workflows/nocturnal-e2e.yml"
+      - ".github/workflows/nocturnal-release.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  content-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify cumulative Flag answers, categories, Tags and entry rules
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_nocturnal_release.py
+          python3 scripts/generate_nocturnal_release.py --version 0.1.0
+          git diff --exit-code -- labs/nocturnal/flags challenges/nocturnal-file-access challenges/nocturnal-backup challenges/nocturnal-ssh challenges/nocturnal-ispconfig
+          python3 - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          manifest = json.loads(Path("labs/nocturnal/flags/releases/0.1.0.json").read_text())
+          flags = manifest["flags"]
+          assert set(flags) == {"web_idor", "web_rce", "user", "root"}
+          assert len(set(flags.values())) == 4
+          for value in flags.values():
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value)
+
+          checks = {
+              "challenges/nocturnal-file-access/Nocturnal File Access.md": (
+                  ["web_idor"], "Web Security", "easy", ["IDOR"], "web"
+              ),
+              "challenges/nocturnal-backup/Nocturnal Backup.md": (
+                  ["web_idor", "web_rce"], "Web Security", "medium",
+                  ["Command Injection", "IDOR"], "web"
+              ),
+              "challenges/nocturnal-ssh/Nocturnal SSH.md": (
+                  ["web_idor", "web_rce", "user"], "Linux Fundamentals", "easy",
+                  ["Password Cracking", "SSH", "IDOR", "Command Injection"], "host"
+              ),
+              "challenges/nocturnal-ispconfig/Nocturnal ISPConfig.md": (
+                  ["web_idor", "web_rce", "user", "root"], "Linux Privilege Escalation",
+                  "medium", ["PHP Code Injection", "Credential Reuse", "SSH", "Password Cracking", "IDOR", "Command Injection"], "host"
+              ),
+          }
+
+          for name, (flag_names, category, level, expected_tags, entry_type) in checks.items():
+              text = Path(name).read_text()
+              frontmatter = text.split("---", 2)[1]
+              assert re.search(rf"(?m)^category: {re.escape(category)}$", frontmatter), name
+              assert re.search(rf"(?m)^level: {re.escape(level)}$", frontmatter), name
+              assert re.search(r"(?m)^lab: nocturnal$", frontmatter), name
+              tags = re.findall(r"(?m)^  - (.+)$", frontmatter)
+              assert tags == expected_tags, (name, tags, expected_tags)
+              answers = re.findall(r'(?m)^answer: "([^"]+)"$', text)
+              expected = [flags[key] for key in flag_names]
+              assert answers == expected, (name, answers, expected)
+              blocks = [part.split("\n" + chr(96) * 3, 1)[0]
+                        for part in text.split(chr(96) * 3 + "quiz\n")[1:]]
+              assert len(blocks) == len(flag_names), (name, len(blocks), len(flag_names))
+              for block in blocks:
+                  assert re.search(r"(?m)^kind: flag$", block), name
+                  assert re.search(r"(?m)^hint:\s*\|?\s*\n((?:[ \t]+.*\n?)+)", block), name
+
+              if entry_type == "web":
+                  assert "**访问入口：** " + chr(96) + "http://<靶机 IP>:80/" + chr(96) in text, name
+                  assert "hosts" not in text.lower(), name
+              else:
+                  assert not re.search(r"https?://|靶机IP|靶机 IP|hosts", text, re.I), name
+                  for forbidden in ("全新靶机", "不依赖其他 Challenge", "不要求先完成其他 Challenge", "从公开站点"):
+                      assert forbidden not in text, (name, forbidden)
+          print("PASS: Nocturnal four-stage cumulative Flags, metadata, canonical Tags, Web IP:80 and non-Web host-entry rules")
+          PY
+          ruby -e 'require "yaml"; YAML.parse_file(".github/workflows/nocturnal-e2e.yml"); YAML.parse_file(".github/workflows/nocturnal-release.yml")'

@@ -1,0 +1,101 @@
+name: Trick Challenge content validation
+
+on:
+  push:
+    branches:
+      - audit/main-labs-challenge-quality-20261214
+    paths:
+      - "challenges/trick-payroll-records/**"
+      - "challenges/trick-file-disclosure/**"
+      - "challenges/trick-marketing-access/**"
+      - "challenges/trick-service-recovery/**"
+      - "scripts/generate_trick_release.py"
+      - ".github/workflows/trick-content.yml"
+  pull_request:
+    paths:
+      - "challenges/trick-payroll-records/**"
+      - "challenges/trick-file-disclosure/**"
+      - "challenges/trick-marketing-access/**"
+      - "challenges/trick-service-recovery/**"
+      - "scripts/generate_trick_release.py"
+      - ".github/workflows/trick-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-content:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify immutable release and four Challenge Flag answers
+        run: |
+          PYTHONPYCACHEPREFIX=/tmp/pycache python3 -m py_compile scripts/generate_trick_release.py
+          python3 scripts/generate_trick_release.py --version 0.1.0
+          git diff --exit-code -- labs/trick/flags labs/trick/user_flag.txt labs/trick/root_flag.txt challenges/trick-payroll-records challenges/trick-file-disclosure challenges/trick-marketing-access challenges/trick-service-recovery
+          python3 - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          manifest = json.loads(Path("labs/trick/flags/releases/0.1.0.json").read_text())
+          flags = manifest["flags"]
+          contracts = {
+              "challenges/trick-payroll-records/Payroll Records.md": (
+                  ["database"], "Web Security", "medium", ["SQLi", "DNS"], True
+              ),
+              "challenges/trick-file-disclosure/File Disclosure.md": (
+                  ["database", "file"], "Web Security", "medium", ["SQLi", "DNS"], True
+              ),
+              "challenges/trick-marketing-access/Marketing Access.md": (
+                  ["database", "file", "user"], "Web Security", "medium",
+                  ["SQLi", "Path Traversal", "LFI", "DNS", "SSH"], True
+              ),
+              "challenges/trick-service-recovery/Service Recovery.md": (
+                  ["database", "file", "user", "root"], "Linux Privilege Escalation", "hard",
+                  ["Sudo", "Fail2ban", "SQLi", "Path Traversal", "LFI", "DNS", "SSH"], False
+              ),
+          }
+          forbidden_tags = {
+              "SQL Injection", "MariaDB", "MariaDB FILE", "File Disclosure",
+              "Virtual Hosting", "Local File Inclusion", "Service Configuration",
+              "Authentication Bypass"
+          }
+          for path, (flag_names, category, level, expected_tags, web_entry) in contracts.items():
+              text = Path(path).read_text()
+              parts = text.split("---", 2)
+              assert len(parts) == 3, path
+              frontmatter = parts[1]
+              assert re.search(rf"(?m)^category: {re.escape(category)}$", frontmatter), path
+              assert re.search(rf"(?m)^level: {re.escape(level)}$", frontmatter), path
+              assert re.search(r"(?m)^lab: trick$", frontmatter), path
+              assert re.search(r'(?m)^summary: ".+"$', frontmatter), path
+              tags = [line[4:] for line in frontmatter.splitlines() if line.startswith("  - ")]
+              assert tags == expected_tags, (path, tags, expected_tags)
+              assert 1 <= len(tags) <= 8 and len(set(tags)) == len(tags), path
+              assert not (set(tags) & forbidden_tags), (path, set(tags) & forbidden_tags)
+              body = parts[2]
+              if web_entry:
+                  assert "**访问入口：** " + chr(96) + "http://<靶机 IP>:80/" + chr(96) in body, path
+              else:
+                  assert not re.search(r"https?://|:\d{2,5}|trick\.test|\bhosts\b", body, re.I), path
+              quizzes = re.findall(r"(?ms)^~~~quiz[ \t]*\r?\n(.*?)^~~~[ \t]*$", body)
+              assert len(quizzes) == len(flag_names), (path, len(quizzes), flag_names)
+              answers = []
+              for index, quiz in enumerate(quizzes, 1):
+                  lines = quiz.splitlines()
+                  kind = next((line.split(":", 1)[1].strip() for line in lines if line.startswith("kind:")), "")
+                  answer = next((line.split(":", 1)[1].strip().strip('"') for line in lines if line.startswith("answer:")), "")
+                  hint_index = next((i for i, line in enumerate(lines) if line.startswith("hint:")), None)
+                  assert kind == "flag" and answer, (path, index)
+                  assert hint_index is not None, (path, index)
+                  hint = lines[hint_index].split(":", 1)[1].strip()
+                  if hint == "|":
+                      hint = next((line.strip() for line in lines[hint_index + 1:] if line.startswith("  ") and line.strip()), "")
+                  assert hint, (path, index)
+                  assert any(line.strip() == "match: trim" for line in lines), (path, index)
+                  answers.append(answer)
+              assert answers == [flags[name] for name in flag_names], (path, answers, flag_names)
+          print("PASS: four Challenge categories, levels, canonical cumulative Tags, entry rules, Quiz Hints and Flag order")
+          PY
+          test -z "$(git status --short)"

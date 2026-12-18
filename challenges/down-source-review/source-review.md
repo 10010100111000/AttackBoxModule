@@ -1,25 +1,31 @@
 ---
-summary: 分析网站检测服务的 URL 处理行为，通过本地文件读取取得独立 Flag。
+category: Web Security
+tags:
+  - SSRF
+summary: 网络监控网站允许访客检查站点状态，服务端返回的内容可能超出正常业务所需。
 level: easy
 lab: down
 ---
 
-# Source Review
+# 文件访问审查
 
 ## 场景
 
-网络监控网站允许用户提交 URL，服务器通过真实网络工具检查站点状态。
+**访问入口：** `http://<靶机IP>:80/`
+
+网络监控网站允许用户提交 URL 检查站点状态。请从公开业务开始，评估服务端处理用户输入和返回检测结果的方式。
 
 ## 任务
 
-判断工具能否访问服务器本地资源，通过文件读取找到对应的 File Read Flag。
+检查站点检测功能的安全边界，并提交通过本题取得的文件访问标记。
 
 ~~~quiz
-title: File Read Flag
+title: 文件读取标记
 kind: flag
 prompt: |
-  利用公开的 URL 检测功能读取目标上的 File Read Flag。
+  利用网站提供的 URL 检测功能读取目标本地资源，并提交取得的完整 Flag。
 answer: "TTP{ucbewcjjwwqxedu3}"
 match: trim
-hint: 比较正常链接预览与其他输入情况下的业务反馈。
+hint: |
+  比较正常链接检测与其他输入形式下的响应内容，留意返回结果是否包含目标主机上的数据。
 ~~~

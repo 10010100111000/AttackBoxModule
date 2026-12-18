@@ -11,6 +11,7 @@ on:
   push:
     branches:
       - main
+      - audit/main-labs-challenge-quality-20261214
     paths:
       - "labs/soccer/**"
       - "challenges/soccer/**"
@@ -18,7 +19,7 @@ on:
       - ".github/workflows/soccer-e2e.yml"
       - ".github/workflows/soccer-release.yml"
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: soccer-single-target-e2e
@@ -34,7 +35,26 @@ jobs:
           fetch-depth: 0
           repository: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name || github.repository }}
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
-
+      - name: Generate, verify and commit the Node dependency lockfile
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BRANCH_NAME: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          app_dir="$GITHUB_WORKSPACE/labs/soccer/app"
+          if [ ! -s "$app_dir/package-lock.json" ]; then
+            docker run --rm -v "$app_dir:/app" -w /app node:20-bookworm-slim sh -ec 'npm install --package-lock-only --ignore-scripts --no-audit --no-fund && npm ci --ignore-scripts --no-audit --no-fund && rm -rf node_modules'
+            test -s "$app_dir/package-lock.json"
+            if [ "$EVENT_NAME" = push ] && [ "$BRANCH_NAME" = audit/main-labs-challenge-quality-20261214 ]; then
+              content="$(base64 -w0 "$app_dir/package-lock.json")"
+              gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/labs/soccer/app/package-lock.json" -f message="chore(soccer): lock npm dependency tree" -f content="$content" -f branch="$BRANCH_NAME" --jq '.commit.sha'
+            fi
+          else
+            docker run --rm -v "$app_dir:/app" -w /app node:20-bookworm-slim sh -ec 'npm ci --ignore-scripts --no-audit --no-fund && rm -rf node_modules'
+          fi
+          test -s "$app_dir/package-lock.json"
+          echo "PASS: committed or verified package-lock.json; npm ci succeeded with Node 20"
       - name: Generate temporary PR Flag or select committed release
         id: release
         env:
@@ -104,9 +124,13 @@ jobs:
           tags = re.findall(r"(?m)^\s+-\s+(.+)$", tags_block.group(1))
           assert tags == ["SQLi", "File Upload"], tags
           assert re.findall(r"(?m)^title:\s*(.+)$", challenge) == ["获取票务账户的 Flag"]
-          assert not re.search(r"(?m)^hint\s*:", challenge), "Soccer Challenge must not contain a hint"
-          assert "网站使用 HTTP，端口为 `8080`。" in body
-          player_copy = body.split("```quiz", 1)[0]
+          hint = re.search(r"(?ms)^hint:\s*\|\n(.*?)(?=^answer:)", challenge)
+          assert hint, "Soccer Flag Quiz must include a useful Hint"
+          for detail in ("Tiny File Manager", "WebSocket", "SQLi", "9091", "soc-player", "accounts.goal", "TTP{"):
+              assert detail.lower() not in hint.group(1).lower(), f"Hint leaks exploit detail: {detail}"
+          assert "**访问入口：** `http://<靶机 IP>:8080/`" in body
+          assert "无需 hosts 映射" in body
+          player_copy = body.split("~~~quiz", 1)[0]
           for detail in ("soccer.trytopwn.test", "soc-player.soccer.trytopwn.test", "9091", "/tiny/", "accounts.goal", "TTP{"):
               assert detail.lower() not in player_copy.lower(), f"Challenge leaks hidden detail: {detail}"
           assert not (root / "labs/soccer/flags/user.txt").exists()
@@ -137,7 +161,7 @@ jobs:
 
           docker network create --internal soccer-e2e
           docker run -d --name soccer-target --network soccer-e2e \
-            --network-alias soccer-target --security-opt no-new-privileges \
+            --security-opt no-new-privileges \
             --memory 1g --cpus 1.5 --pids-limit 220 \
             ttp-soccer:ci >/dev/null
 
@@ -154,13 +178,16 @@ jobs:
             sleep 2
           done
           test "$ready" = 1
+          target_ip="$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' soccer-target)"
+          test -n "$target_ip"
 
           # Disposable stock Python client; the script drops to UID/GID 65534 itself.
           docker run --rm --network soccer-e2e --user 65534:65534 \
             --memory 192m --cpus 0.5 --pids-limit 96 \
             --mount "type=bind,src=$GITHUB_WORKSPACE/labs/soccer/tests/attack.py,dst=/tmp/attack.py,readonly" \
-            -e TARGET_URL=http://soccer-target:8080 \
-            -e TARGET_WS=ws://soccer-target:9091 \
+            -e TARGET_IP="$target_ip" \
+            -e TARGET_URL="http://$target_ip:8080" \
+            -e TARGET_WS="ws://$target_ip:9091" \
             -e EXPECTED_USER_FLAG \
             python:3.12-alpine python3 /tmp/attack.py
 

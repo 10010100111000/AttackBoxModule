@@ -2,7 +2,7 @@ name: Expressway manual player-path validation
 
 on:
   push:
-    branches: [lab/htb-expressway, lab/htb-expressway-final]
+    branches: [lab/htb-expressway, lab/htb-expressway-final, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/expressway/**"
       - ".github/workflows/expressway-player-path.yml"
@@ -35,42 +35,50 @@ jobs:
           docker build --pull -t ttp-expressway:manual -f labs/expressway/Dockerfile labs/expressway
           docker build --pull -t ttp-expressway-attacker -f labs/expressway/tests/Dockerfile.attacker labs/expressway/tests
 
-      - name: Create isolated network and start target
-        run: |
-          set -euo pipefail
-          docker network create --internal expressway-manual-net
-          docker run -d --name expressway-target --hostname expressway.trytopwn.test \
-            --network expressway-manual-net --network-alias expressway-target --cap-add=NET_ADMIN \
-            --memory 768m --cpus 1.5 --pids-limit 256 \
-            ttp-expressway:manual
-
-      - name: Wait for service health
-        run: |
-          set -euo pipefail
-          for attempt in $(seq 1 90); do
-            state=$(docker inspect --format '{{.State.Health.Status}}' expressway-target 2>/dev/null || true)
-            if [ "$state" = healthy ]; then exit 0; fi
-            if [ "$state" = unhealthy ]; then docker logs expressway-target; exit 1; fi
-            sleep 2
-          done
-          docker logs expressway-target
-          exit 1
-
-      - name: Reload IKE PSK secrets
-        run: docker exec expressway-target ipsec rereadsecrets
-
-      - name: Run independent IKE-to-Root player path
+      - name: Verify User and Root Challenges from separate fresh targets
         env:
           EXPECTED_IKE_PSK: freakingrockstarontheroad
         run: |
           set -euo pipefail
+          docker network create --internal expressway-manual-net
+
           USER_FLAG=$(python3 -c 'import json; print(json.load(open("labs/expressway/flags/releases/0.1.0.json"))["flags"]["user"])')
           ROOT_FLAG=$(python3 -c 'import json; print(json.load(open("labs/expressway/flags/releases/0.1.0.json"))["flags"]["root"])')
-          docker run --rm --network expressway-manual-net \
-            -e EXPECTED_IKE_PSK="$EXPECTED_IKE_PSK" \
-            -e EXPECTED_USER_FLAG="$USER_FLAG" \
-            -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
-            ttp-expressway-attacker
+
+          for challenge in user root; do
+            echo "=== Fresh Expressway target for $challenge Challenge ==="
+            docker rm -f expressway-target >/dev/null 2>&1 || true
+            docker run -d --name expressway-target --hostname expressway.trytopwn.test \
+              --network expressway-manual-net --network-alias expressway-target --cap-add=NET_ADMIN \
+              --memory 768m --cpus 1.5 --pids-limit 256 \
+              ttp-expressway:manual
+
+            ready=0
+            for attempt in $(seq 1 90); do
+              state=$(docker inspect --format '{{.State.Status}}' expressway-target 2>/dev/null || true)
+              health=$(docker inspect --format '{{.State.Health.Status}}' expressway-target 2>/dev/null || true)
+              if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+                docker logs expressway-target
+                echo "Expressway $challenge target failed before becoming healthy"
+                exit 1
+              fi
+              if [ "$health" = "healthy" ]; then ready=1; break; fi
+              sleep 2
+            done
+            test "$ready" = 1
+            docker exec expressway-target ipsec rereadsecrets
+
+            docker run --rm --network expressway-manual-net \
+              -e EXPRESSWAY_CHALLENGE_STAGE="$challenge" \
+              -e EXPECTED_IKE_PSK="$EXPECTED_IKE_PSK" \
+              -e EXPECTED_USER_FLAG="$USER_FLAG" \
+              -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
+              ttp-expressway-attacker
+
+            docker stats --no-stream expressway-target
+            docker rm -f expressway-target >/dev/null
+          done
+          echo "PASS: User and Root Challenges each completed from a separate fresh IKE/SSH target"
 
       - name: Capture diagnostics
         if: always()

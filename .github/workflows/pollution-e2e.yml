@@ -2,7 +2,7 @@ name: Pollution smoke acceptance
 
 on:
   push:
-    branches: [lab/htb-pollution]
+    branches: [lab/htb-pollution, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/pollution/**"
       - ".github/workflows/pollution-e2e.yml"
@@ -36,7 +36,7 @@ jobs:
             node --check /root/pollution_api/index.js
             node --check /root/pollution_api/db.js
           '
-          python3 -m py_compile labs/pollution/tests/full_chain.py labs/pollution/tests/php_filter_chain_generator.py
+          python3 -m py_compile labs/pollution/tests/full_chain.py labs/pollution/tests/player_entry.py labs/pollution/tests/php_filter_chain_generator.py
           bash -n labs/pollution/tests/run-player-path.sh
 
       - name: Create isolated lab network

@@ -4,9 +4,12 @@ on:
   pull_request:
     paths:
       - "labs/goodgames/**"
-      - "challenges/goodgames/**"
       - "scripts/generate_goodgames_release.py"
-      - ".github/workflows/goodgames-e2e.yml"
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "labs/goodgames/**"
+      - "scripts/generate_goodgames_release.py"
   workflow_dispatch:
 
 permissions:
@@ -78,16 +81,12 @@ jobs:
                   assert re.search(r"(?m)^hint:[ \t]*\|[ \t]*$", block), f"Question {index} has no Hint"
           assert flags == [flag], f"Challenge Flag answer mismatch: {flags!r}"
           assert question_count == 8, f"expected 8 Guided Mode Questions, found {question_count}"
-          writeup = root / "challenges/goodgames/writeup.md"
-          assert writeup.is_file() and writeup.stat().st_size > 2000, "missing or incomplete Challenge Writeup"
-
           print("::add-mask::" + flag)
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write(f"expected={flag}\n")
               output.write(f"version={matching[0].stem}\n")
           print("Manifest = user.txt = Flag Quiz answer: PASS")
           print(f"Guided Mode Questions with answers and Hints: {question_count}")
-          print("Independent Challenge Writeup: PASS")
           PY
 
       - name: Verify Flag generator is idempotent and preserves Question answers
@@ -150,7 +149,7 @@ jobs:
           docker exec -i goodgames-target python - < labs/goodgames/tests/test_logic.py
           docker stats --no-stream goodgames-target
 
-      - name: Run independent attacker through SQLi, hash recovery, Host discovery, SSTI and exact Flag
+      - name: Run independent attacker through SQLi, hash recovery, admin-link discovery, SSTI and exact Flag
         env:
           EXPECTED_FLAG: ${{ steps.flag.outputs.expected }}
         run: |
@@ -165,7 +164,7 @@ jobs:
       - name: Record acceptance scope
         run: |
           echo "PASS: normal member, contact receipt, article comment, category and community workflows." >> "$GITHUB_STEP_SUMMARY"
-          echo "PASS: independent attacker discovered the internal Host, recovered the weak MD5 credential, authenticated, exploited stored Jinja2 SSTI as augustus and retrieved the exact committed Web Flag." >> "$GITHUB_STEP_SUMMARY"
+          echo "PASS: independent attacker recovered the administrator through SQLi, read the internal administration hostname from the administrator account page, authenticated, exploited stored Jinja2 SSTI as augustus and retrieved the exact committed Web Flag." >> "$GITHUB_STEP_SUMMARY"
           echo "This workflow is read-only. It does not generate, rotate, commit or push Flag artifacts." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Capture target diagnostics

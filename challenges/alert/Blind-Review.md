@@ -3,25 +3,19 @@ category: Web Security
 tags:
   - XSS
   - Path Traversal
-summary: 调查 Markdown 分享与管理员审阅流程，利用 Web 信任边界取得隐藏目标。
+summary: 访客可以上传并分享 Markdown 文档，站点团队也会代为审阅。检查这项分享服务是否妥善保护了访客与站点之间的访问边界。
 level: medium
 lab: alert
 ---
 
-# 场景
+一家在线文档服务为访客提供 Markdown 预览和分享功能。遇到需要协助查看的内容时，访客可以将分享链接提交给站点团队，由团队成员打开链接进行审阅。
 
-一个在线 Markdown 服务允许访客上传文档、生成分享链接，并通过联系表单请求站点团队审阅内容。站点团队会使用自己的浏览器处理收到的分享链接。
+请从访客能够使用的功能开始，评估文档分享与团队审阅流程的安全边界，确认访客提交的内容是否会影响站点内部资源的访问，并取得受保护的 Web Flag。
 
-你需要从普通访客能够接触到的功能入手，弄清楚文档在上传、分享和审阅过程中如何被处理，以及不同访问位置之间存在什么差异。
-
-# 任务
-
-完成对 Alert Web 应用的安全测试，取得隐藏的 Web 目标并提交 Flag。
-
-本题考察 Web 应用中的内容处理、跨用户信任边界和服务器本地资源访问。不要求 Linux Root 提权，也不需要 AttackBox 之外的额外工具环境。
+**访问入口：** `http://<靶机IP>:8080/`
 
 ~~~quiz
-title: Share Link
+title: 分享链接参数
 kind: question
 prompt: |
   生成 Markdown 分享链接时，应用使用哪个 HTTP 查询参数标识已上传的文档？
@@ -32,22 +26,23 @@ hint: |
 ~~~
 
 ~~~quiz
-title: Local Reader Boundary
+title: 消息读取访问边界
 kind: question
 prompt: |
-  从攻击沙箱直接请求消息读取页面时，服务器返回的 HTTP 状态码是多少？
+  从外部直接请求消息读取页面时，服务器返回的 HTTP 状态码是多少？
 answer: "403"
 match: trim
 hint: |
-  先不经过站点审阅流程，直接访问消息读取页面并记录响应状态。
+  不经过站点团队的审阅流程，直接访问消息读取页面并记录响应状态。
 ~~~
 
 ~~~quiz
-title: Blind Review
+title: 取得受保护的 Web Flag
 kind: flag
 prompt: |
-  从公开的 Markdown 服务开始调查，沿着文档分享和站点审阅流程寻找可利用的信任边界，最终取得 Web 目标并提交 Flag。
+  利用文档分享与站点团队审阅流程，取得受保护的 Web Flag 并提交完整值。
 answer: "TTP{dz24le62mjkjr7jc}"
 match: trim
-hint: 关注上传内容如何被渲染、分享链接由谁打开，以及服务器本地资源与普通访客可访问资源之间的区别。
+hint: |
+  观察分享链接在站点团队审阅流程中的打开方式，并比较访客与审阅者能够访问的页面范围。
 ~~~
