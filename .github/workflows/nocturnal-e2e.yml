@@ -4,16 +4,30 @@ on:
   push:
     branches: [lab/htb-nocturnal-single-machine, audit/main-frontend-review, audit/main-labs-challenge-quality-20261214]
     paths:
-      - "labs/nocturnal/**"
+      - "labs/nocturnal/Dockerfile"
+      - "labs/nocturnal/app/**"
+      - "labs/nocturnal/config/**"
+      - "labs/nocturnal/flags/**"
+      - "labs/nocturnal/scripts/**"
+      - "labs/nocturnal/tests/acceptance.py"
+      - "labs/nocturnal/tests/browser_acceptance.py"
+      - "labs/nocturnal/tests/Dockerfile.attacker"
+      - "labs/nocturnal/tests/Dockerfile.browser"
+      - "labs/nocturnal/tests/password-candidates.txt"
       - "scripts/generate_nocturnal_release.py"
-      - ".github/workflows/nocturnal-e2e.yml"
-      - ".github/workflows/nocturnal-release.yml"
   pull_request:
     paths:
-      - "labs/nocturnal/**"
+      - "labs/nocturnal/Dockerfile"
+      - "labs/nocturnal/app/**"
+      - "labs/nocturnal/config/**"
+      - "labs/nocturnal/flags/**"
+      - "labs/nocturnal/scripts/**"
+      - "labs/nocturnal/tests/acceptance.py"
+      - "labs/nocturnal/tests/browser_acceptance.py"
+      - "labs/nocturnal/tests/Dockerfile.attacker"
+      - "labs/nocturnal/tests/Dockerfile.browser"
+      - "labs/nocturnal/tests/password-candidates.txt"
       - "scripts/generate_nocturnal_release.py"
-      - ".github/workflows/nocturnal-e2e.yml"
-      - ".github/workflows/nocturnal-release.yml"
   workflow_dispatch:
 
 permissions:
