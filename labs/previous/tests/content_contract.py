@@ -46,21 +46,21 @@ specs = {
 for relative, (category, tags, stages, web_entry) in specs.items():
     path = ROOT / relative
     body = path.read_text(encoding="utf-8")
-    front = re.match(r"(?s)^---\\s*\\n(.*?)\\n---\\s*\\n", body)
+    front = re.match(r"(?s)^---\s*\n(.*?)\n---\s*\n", body)
     assert front, relative
     meta = front.group(1)
     assert re.search(r"(?m)^lab: previous$", meta), relative
-    assert re.search(r"(?m)^category:\\s*" + re.escape(category) + r"\\s*$", meta), relative
+    assert re.search(r"(?m)^category:\s*" + re.escape(category) + r"\s*$", meta), relative
     actual_tags = re.findall(r"(?m)^  - (.+)$", meta)
     assert actual_tags == tags, (relative, actual_tags)
     answers = re.findall(r'(?m)^answer: "([^"]+)"$', body)
     expected_answers = [flags[stage] for stage in stages]
     assert answers == expected_answers, (relative, answers)
-    blocks = re.findall(r"(?ms)^~~~quiz\\s*\\n(.*?)^~~~\\s*$", body)
+    blocks = re.findall(r"(?ms)^~~~quiz\s*\n(.*?)^~~~\s*$", body)
     assert len(blocks) == len(stages), relative
     for number, block in enumerate(blocks, 1):
-        assert re.search(r"(?m)^kind:\\s*flag\\s*$", block), (relative, number)
-        assert re.search(r"(?m)^hint:\\s*\\|", block), (relative, number)
+        assert re.search(r"(?m)^kind:\s*flag\s*$", block), (relative, number)
+        assert re.search(r"(?m)^hint:\s*\|", block), (relative, number)
     if web_entry:
         assert "**访问入口：** http://<靶机 IP>:80/" in body, relative
     else:
