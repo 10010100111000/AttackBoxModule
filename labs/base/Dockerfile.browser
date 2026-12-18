@@ -1,4 +1,5 @@
 FROM mcr.microsoft.com/playwright/python:v1.52.0-jammy
+RUN pip install --no-cache-dir playwright==1.52.0
 WORKDIR /browser
 COPY browser_acceptance.py /browser/browser_acceptance.py
 USER pwuser
