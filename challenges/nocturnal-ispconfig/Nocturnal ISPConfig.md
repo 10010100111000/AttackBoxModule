@@ -9,8 +9,6 @@ level: medium
 lab: nocturnal
 ---
 
-# Nocturnal ISPConfig
-
 从目标主机开始侦察，检查已取得的普通系统用户权限和主机内部服务。调查管理服务的可达性、账户认证及其代码执行边界，最终取得 root 权限并提交 Root Flag。
 
 ```quiz
