@@ -2,24 +2,24 @@
 category: Web Security
 tags:
   - SSTI
-summary: 一款看似普通的加权成绩工具，正在处理来自不同课程的输入数据。
+summary: 成绩计算工具会把课程类别和权重组合成结果页面，请检查用户输入在服务端的处理方式。
 level: easy
 lab: perfection
 ---
 
-# Weighted Grades
+# 成绩计算审查
 
-Perfection Learning Services 提供一个加权成绩计算工具，供学生整理不同课程项目的成绩与占比。请从公开网站开始，检查计算结果是否始终可信。
+Perfection Learning Services 提供成绩加权计算工具，供学生整理不同课程项目的成绩与占比。请检查成绩计算流程是否始终将用户输入作为普通数据处理，并完成本题的 Web 安全目标。
 
-**起点：** 靶机 HTTP 服务。网站不需要额外的虚拟主机或本地 hosts 设置。
-
-取得计算服务执行账户可访问的 User Flag。
+**访问入口：** `http://<靶机IP>/`
 
 ~~~quiz
 title: 取得计算服务账户的 Flag
 kind: flag
 prompt: |
-  找到计算服务执行账户可读取的完整 Flag，并提交答案。
+  利用成绩计算功能中的模板处理缺陷，读取应用运行账户可访问的完整 Flag。
 answer: "TTP{p4n6d2f7k3m5qvta}"
 match: trim
+hint: |
+  先正常提交一组成绩，观察类别名称和权重如何进入计算结果。检查服务端是否把用户提供的类别内容当作普通数据，还是再次交给模板引擎解析。
 ~~~

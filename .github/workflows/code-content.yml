@@ -1,0 +1,33 @@
+name: Code Challenge content contract
+on:
+  pull_request:
+    paths:
+      - "challenges/code/**"
+      - "challenges/code-editor/**"
+      - "challenges/code-night-shift/**"
+      - "scripts/verify_code_challenges.py"
+      - "scripts/generate_code_release.py"
+      - "labs/code/flags/**"
+      - ".github/workflows/code-content.yml"
+  push:
+    branches: [main, audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "challenges/code/**"
+      - "challenges/code-editor/**"
+      - "challenges/code-night-shift/**"
+      - "scripts/verify_code_challenges.py"
+      - "scripts/generate_code_release.py"
+      - "labs/code/flags/**"
+      - ".github/workflows/code-content.yml"
+permissions:
+  contents: read
+jobs:
+  content-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify parser, Flag accumulation, tags and disclosure
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/verify_code_challenges.py scripts/generate_code_release.py
+          python3 scripts/verify_code_challenges.py

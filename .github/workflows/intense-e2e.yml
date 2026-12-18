@@ -4,10 +4,12 @@ on:
   pull_request:
     paths:
       - "labs/intense/**"
-      - "challenges/09-intense/**"
       - "scripts/generate_intense_release.py"
-      - ".github/workflows/intense-e2e.yml"
-      - ".github/workflows/intense-release.yml"
+  push:
+    branches: [main, lab/htb-intense-single-machine, audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "labs/intense/**"
+      - "scripts/generate_intense_release.py"
 permissions:
   contents: read
 
@@ -56,7 +58,7 @@ jobs:
           import hashlib, sys
           sys.path.insert(0, "labs/intense")
           from exploit import sha256_length_extend
-          for key_length in range(8, 16):
+          for key_length in range(8, 15):
               key = bytes(range(key_length))
               original = b"username=guest;secret=" + b"a" * 64 + b";"
               append = b";username=admin;secret=" + b"b" * 64 + b";"

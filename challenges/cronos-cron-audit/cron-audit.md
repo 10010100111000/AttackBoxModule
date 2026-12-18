@@ -1,25 +1,57 @@
 ---
-summary: 检查系统定时任务和执行文件的权限关系，获得 Linux Root Flag。
+category: Linux Privilege Escalation
+tags:
+  - DNS
+  - SQLi
+  - Command Injection
+  - Cron
+summary: Cronos 承载网络业务，系统维护流程也需要纳入本次安全评估。
 level: medium
 lab: cronos
 ---
 
-# Cron Audit
-
-## 场景
-
-你已经取得 Linux Web 服务账户的执行权限。系统定时运行某些应用维护任务，但任务与程序文件的所有权配置并不一致。
-
-## 任务
-
-通过真实 Linux 定时任务的权限关系，获得目标容器内部 root 权限并提交 Root Flag。
+Cronos 是一台运行网络业务的 Linux 主机。请从目标初始状态开始，自行完成必要的侦察与利用，最终取得目标系统 root 权限。
 
 ~~~quiz
-title: Cron Root Flag
+title: 网络资产记录的访问标记
 kind: flag
 prompt: |
-  调查本机定时任务与可写文件，获得 Root Flag。
+  请提交目标 DNS 区域中保存的完整 Flag。
+answer: "TTP{cctbjjzdoohnkagq}"
+match: trim
+hint: |
+  识别目标权威区域，确认是否能读取未公开的记录。
+~~~
+
+~~~quiz
+title: 业务账户的访问标记
+kind: flag
+prompt: |
+  请提交通过业务身份验证后取得的完整 Flag。
+answer: "TTP{nkgjrsn2mk2rq72z}"
+match: trim
+hint: |
+  观察登录流程在不同输入下的真实响应。
+~~~
+
+~~~quiz
+title: 服务运行账户的访问标记
+kind: flag
+prompt: |
+  请提交网络诊断服务运行账户能够读取的完整 Flag。
+answer: "TTP{qadsvj5r3akpj4yq}"
+match: trim
+hint: |
+  比较正常诊断请求与实际处理结果，确认服务端执行上下文。
+~~~
+
+~~~quiz
+title: root 用户的访问标记
+kind: flag
+prompt: |
+  请提交目标系统最高权限下取得的完整 Flag。
 answer: "TTP{qqjt5bi3jefgdrnm}"
 match: trim
-hint: 对照定时任务的执行身份和被执行程序的文件权限。
+hint: |
+  从系统任务的执行身份和被执行文件的写入权限之间寻找边界。
 ~~~

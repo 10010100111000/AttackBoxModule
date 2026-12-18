@@ -1,6 +1,10 @@
 ---
 category: Linux Fundamentals
 tags:
+  - SSRF
+  - SQLi
+  - Password Cracking
+  - Credential Reuse
   - SSH
 summary: 从 Web 服务中发现的线索，是否能帮助你取得这台 Linux 主机的普通用户访问权限？
 level: medium
@@ -9,17 +13,7 @@ lab: health
 
 # SSH Access
 
-你已经掌握 Health Monitoring Tool 的公开入口。继续调查主机上运行的服务与账户之间的关系，取得普通 Linux 用户的访问权限。
-
-**访问入口：** `http://health.test/`，SSH 服务位于 TCP 22。
-
-在 AttackBox 的 hosts 文件中添加目标映射：
-
-```text
-TARGET_IP health.test
-```
-
-将 `TARGET_IP` 替换为当前靶机实例的 IP。
+这台主机同时运行着服务监控应用与内部代码托管服务。调查它们之间的访问边界和凭据管理方式，取得普通 Linux 用户的访问权限。
 
 ~~~quiz
 title: Retrieve the internal application's Flag
@@ -28,6 +22,8 @@ prompt: |
   提交从内部应用数据中取得的完整 Flag。
 answer: "TTP{j6jijotrg24frqx2}"
 match: trim
+hint: |
+  先完成 Webhook 重定向与内部 Gogs 用户搜索，再检查 API 返回的用户资料字段。
 ~~~
 
 ~~~quiz
@@ -37,4 +33,6 @@ prompt: |
   提交普通 Linux 用户对应的完整 Flag。
 answer: "TTP{pp6pe5nie54g4cpa}"
 match: trim
+hint: |
+  从 Gogs 返回的密码摘要和盐值恢复账户口令后，验证该凭据是否被 Linux SSH 账户复用；登录后确认身份并读取该用户的 Flag。
 ~~~

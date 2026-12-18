@@ -3,7 +3,7 @@ category: Web Security
 tags:
   - CSP
 summary: 一套面向开发团队的安全策略分析服务，其浏览器内容审阅流程需要接受外部安全评估。
-level: hard
+level: easy
 lab: cursed-stale-policy
 ---
 
@@ -52,5 +52,7 @@ kind: flag
 prompt: |
   利用 CSP Analyser 的公开功能，获取管理员审阅流程中的完整 Flag。
 answer: "TTP{kayfdix6nweaay5l}"
+hint: |
+  对比不同页面和审阅流程中的策略行为，确认脚本授权值在整个流程中的有效范围。
 match: trim
 ~~~

@@ -7,8 +7,13 @@ on:
     branches:
       - lab/htb-hacknet
       - audit/main-frontend-review
+      - audit/main-labs-challenge-quality-20261214
     paths:
       - .github/workflows/hacknet-player-path.yml
+      - challenges/hacknet-web/**
+      - challenges/hacknet-social/**
+      - challenges/from-mikey-to-root/**
+      - scripts/generate_hacknet_release.py
       - labs/hacknet/HackNet/settings.py
       - labs/hacknet/SocialNetwork/views.py
       - labs/hacknet/tests/player_path.py
@@ -21,57 +26,111 @@ permissions:
 jobs:
   player-path:
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
+
+      - name: Verify progressive Challenge entry and Flag contracts
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_hacknet_release.py --version 0.2.0 --check
+          python3 -m py_compile scripts/generate_hacknet_release.py labs/hacknet/tests/player_path.py labs/hacknet/tests/run_player_path.py
+          grep -Fq '"--format=gpg"' labs/hacknet/tests/run_player_path.py
+          grep -Fq 'John the Ripper Jumbo' labs/hacknet/tests/run_player_path.py
+          grep -Fq 'john wordlists' .github/workflows/hacknet-player-path.yml
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          web_path = Path("challenges/hacknet-web/Community Portal.md")
+          user_path = Path("challenges/hacknet-social/HackNet Social.md")
+          root_path = Path("challenges/from-mikey-to-root/From Mikey to Root.md")
+          manifest = json.loads(Path("labs/hacknet/flags/releases/0.2.0.json").read_text())
+          flags = manifest["flags"]
+
+          def answers(path):
+              source = path.read_text()
+              blocks = [part.split(chr(10) + "~~~", 1)[0] for part in source.split("~~~quiz" + chr(10))[1:]]
+              values = []
+              for block in blocks:
+                  lines = block.splitlines()
+                  kind = next((line.split(":", 1)[1].strip() for line in lines if line.startswith("kind:")), None)
+                  answer = next((line.split(":", 1)[1].strip().strip('"') for line in lines if line.startswith("answer:")), None)
+                  hint = next((line.split(":", 1)[1].strip() for line in lines if line.startswith("hint:")), None)
+                  assert kind == "flag" and answer and hint, f"Malformed Quiz block: {path}"
+                  values.append(answer)
+              return values
+
+          web = web_path.read_text()
+          user = user_path.read_text()
+          root = root_path.read_text()
+          assert "category: Web Security" in web
+          assert "http://hacknet.trytopwn.test/" in web and "/etc/hosts" in web
+          assert "category: Linux Fundamentals" in user
+          assert "category: Linux Privilege Escalation" in root
+          for source, path in ((user, user_path), (root, root_path)):
+              assert "http://" not in source and "/etc/hosts" not in source
+              assert "hacknet.trytopwn.test" not in source and "Access:" not in source
+          assert "system administrator" not in root.lower()
+          assert answers(web_path) == [flags["web"]]
+          assert answers(user_path) == [flags["web"], flags["user"]]
+          assert answers(root_path) == [flags["web"], flags["user"], flags["sandy"], flags["backup"], flags["root"]]
+          print("PASS: only the Web Challenge discloses the required HTTP/hosts entry; User and full Root Challenges use cumulative Flag sets")
+          PY
 
       - name: Build the real HackNet target image
         run: docker build --pull --progress=plain -t ttp-hacknet:player-path labs/hacknet
 
-      - name: Create an isolated private Docker network and start the target
-        run: |
-          set -euo pipefail
-          docker network create hacknet-player-path
-          docker run -d --name hacknet-player-target \
-            --network hacknet-player-path \
-            --network-alias hacknet-target \
-            --memory 1024m --cpus 2 --pids-limit 256 \
-            ttp-hacknet:player-path
-          ready=0
-          for i in $(seq 1 120); do
-            state="$(docker inspect -f '{{.State.Status}}' hacknet-player-target)"
-            health="$(docker inspect -f '{{.State.Health.Status}}' hacknet-player-target)"
-            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
-              docker logs hacknet-player-target
-              exit 1
-            fi
-            if [ "$health" = healthy ]; then ready=1; break; fi
-            sleep 2
-          done
-          test "$ready" = 1
+      - name: Create the isolated private Docker network
+        run: docker network create hacknet-player-path
 
-      - name: Run a separate Kali AttackBox against the target over the private bridge
+      - name: Run Web, User and Root Challenges against separate fresh targets
         run: |
           set -euo pipefail
-          docker run --rm --name hacknet-player-attacker \
-            --network hacknet-player-path \
-            --memory 3g --cpus 2 --pids-limit 1024 \
-            -v "$GITHUB_WORKSPACE/labs/hacknet/tests/player_path.py:/opt/player_path.py:ro" \
-            -v "$GITHUB_WORKSPACE/labs/hacknet/tests/run_player_path.py:/opt/run_player_path.py:ro" \
-            kalilinux/kali-rolling bash -lc '
-              set -euo pipefail
-              export DEBIAN_FRONTEND=noninteractive
-              apt-get update
-              apt-get install -y --no-install-recommends \
-                python3 python3-requests python3-paramiko \
-                gnupg john hashcat wordlists pocl-opencl-icd ca-certificates
-              export PATH="$PATH:/usr/sbin:/usr/share/john"
-              command -v gpg
-              command -v gpg2john
-              command -v hashcat
-              test -s /usr/share/wordlists/rockyou.txt.gz
-              python3 /opt/run_player_path.py
-            '
+          for stage in web user root; do
+            echo "=== Fresh HackNet target for $stage Challenge ==="
+            docker rm -f hacknet-player-target >/dev/null 2>&1 || true
+            docker run -d --name hacknet-player-target \
+              --network hacknet-player-path \
+              --network-alias hacknet-target \
+              --memory 1024m --cpus 2 --pids-limit 256 \
+              ttp-hacknet:player-path
+            ready=0
+            for i in $(seq 1 120); do
+              state="$(docker inspect -f '{{.State.Status}}' hacknet-player-target)"
+              health="$(docker inspect -f '{{.State.Health.Status}}' hacknet-player-target)"
+              if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+                docker logs hacknet-player-target
+                exit 1
+              fi
+              if [ "$health" = healthy ]; then ready=1; break; fi
+              sleep 2
+            done
+            test "$ready" = 1
+
+            docker run --rm --name "hacknet-player-attacker-$stage" \
+              --network hacknet-player-path \
+              --memory 3g --cpus 2 --pids-limit 1024 \
+              -e HACKNET_STOP_AFTER="$stage" \
+              -v "$GITHUB_WORKSPACE/labs/hacknet/tests/player_path.py:/opt/player_path.py:ro" \
+              -v "$GITHUB_WORKSPACE/labs/hacknet/tests/run_player_path.py:/opt/run_player_path.py:ro" \
+              kalilinux/kali-rolling bash -lc '
+                set -euo pipefail
+                export DEBIAN_FRONTEND=noninteractive
+                apt-get update
+                apt-get install -y --no-install-recommends \
+                  python3 python3-requests python3-paramiko \
+                  gnupg john wordlists ca-certificates
+                export PATH="$PATH:/usr/sbin:/usr/share/john"
+                command -v gpg
+                command -v gpg2john
+                command -v john
+                test -s /usr/share/wordlists/rockyou.txt.gz
+                python3 /opt/run_player_path.py
+              '
+            docker rm -f hacknet-player-target >/dev/null
+          done
+
 
       - name: Inspect target logs if player-path acceptance fails
         if: failure()
@@ -83,5 +142,5 @@ jobs:
       - name: Destroy the temporary target and private network
         if: always()
         run: |
-          docker rm -f hacknet-player-attacker hacknet-player-target >/dev/null 2>&1 || true
+          docker rm -f hacknet-player-attacker-web hacknet-player-attacker-user hacknet-player-attacker-root hacknet-player-target >/dev/null 2>&1 || true
           docker network rm hacknet-player-path >/dev/null 2>&1 || true

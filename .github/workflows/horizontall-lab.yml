@@ -2,22 +2,51 @@ name: Horizontall Lab runtime acceptance
 
 on:
   push:
-    branches: [lab/htb-horizontall]
+    branches: [lab/htb-horizontall, audit/main-labs-challenge-quality-20261214]
     paths:
-      - "labs/horizontall/**"
-      - "challenges/horizontall-*/**"
-      - "catalog/web-curriculum.json"
-      - "catalog/web-competencies.json"
+      - "labs/horizontall/Dockerfile"
+      - "labs/horizontall/config/**"
+      - "labs/horizontall/public/**"
+      - "labs/horizontall/scripts/**"
+      - "labs/horizontall/strapi/**"
+      - "labs/horizontall/laravel/**"
+      - "labs/horizontall/flags/**"
+      - "labs/horizontall/tests/attacker.Dockerfile"
+      - "labs/horizontall/tests/full_chain_e2e.py"
+      - "labs/horizontall/tests/patch_exploit.py"
+      - "labs/horizontall/tests/post_foothold_smoke.py"
+      - "labs/horizontall/tests/ignition_solution_smoke.py"
+      - "labs/horizontall/tests/smoke.py"
+      - "labs/horizontall/tests/browser_smoke.js"
+      - "labs/horizontall/tests/admin_login_smoke.py"
+      - "labs/horizontall/tests/admin_reset_negative_smoke.py"
+      - "labs/horizontall/tests/vulnerable_source_fingerprint.sh"
+      - "labs/horizontall/tests/bookshelf_object_filter_smoke.js"
+      - "labs/horizontall/tests/fixtures/**"
       - ".github/workflows/horizontall-lab.yml"
   pull_request:
     paths:
-      - "labs/horizontall/**"
-      - "challenges/horizontall-*/**"
-      - "catalog/web-curriculum.json"
-      - "catalog/web-competencies.json"
+      - "labs/horizontall/Dockerfile"
+      - "labs/horizontall/config/**"
+      - "labs/horizontall/public/**"
+      - "labs/horizontall/scripts/**"
+      - "labs/horizontall/strapi/**"
+      - "labs/horizontall/laravel/**"
+      - "labs/horizontall/flags/**"
+      - "labs/horizontall/tests/attacker.Dockerfile"
+      - "labs/horizontall/tests/full_chain_e2e.py"
+      - "labs/horizontall/tests/patch_exploit.py"
+      - "labs/horizontall/tests/post_foothold_smoke.py"
+      - "labs/horizontall/tests/ignition_solution_smoke.py"
+      - "labs/horizontall/tests/smoke.py"
+      - "labs/horizontall/tests/browser_smoke.js"
+      - "labs/horizontall/tests/admin_login_smoke.py"
+      - "labs/horizontall/tests/admin_reset_negative_smoke.py"
+      - "labs/horizontall/tests/vulnerable_source_fingerprint.sh"
+      - "labs/horizontall/tests/bookshelf_object_filter_smoke.js"
+      - "labs/horizontall/tests/fixtures/**"
       - ".github/workflows/horizontall-lab.yml"
   workflow_dispatch:
-
 permissions:
   contents: read
 
@@ -45,10 +74,8 @@ jobs:
           git diff --exit-code
       - name: Verify Challenge copy and multi-Flag mapping
         run: python3 labs/horizontall/tests/challenge_copy_check.py
-      - name: Verify Horizontall curriculum mapping and unverified skill status
+      - name: Verify Horizontall curriculum mapping and skill status
         run: python3 labs/horizontall/tests/catalog_mapping_check.py
-      - name: Validate writeup structure without generating Challenge files
-        run: python3 labs/horizontall/tests/writeup_structure_check.py
       - name: Build target image
         run: docker build --pull -t horizontall-lab:ci labs/horizontall
       - name: Build isolated player image
@@ -57,7 +84,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          trap 'if [ -n "${SSH_PID:-}" ]; then kill "$SSH_PID" 2>/dev/null || true; fi; docker logs horizontall-ci || true; docker rm -f horizontall-ci >/dev/null 2>&1 || true; docker network rm horizontall-e2e >/dev/null 2>&1 || true' EXIT
+          trap 'if [ -n "${SSH_PID:-}" ]; then kill "$SSH_PID" 2>/dev/null || true; fi; echo "===== target logs ====="; docker logs horizontall-ci || true; echo "===== fullchain target Laravel log tail (hex) ====="; docker exec horizontall-fullchain sh -lc "tail -c 4096 /home/developer/myproject/storage/logs/laravel.log 2>/dev/null | od -An -tx1c" 2>/dev/null || true; echo "===== fullchain target Laravel log metadata ====="; docker exec horizontall-fullchain sh -lc "stat /home/developer/myproject/storage/logs/laravel.log 2>/dev/null || true; python3 -c \"import re; p=\\\"/home/developer/myproject/storage/logs/laravel.log\\\"; d=open(p,\\\"rb\\\").read(); bad=[m.start() for m in re.finditer(rb\\\"=(?![0-9A-Fa-f]{2}|\\\\r?\\\\n)\\\",d)]; print(\\\"BYTES=\\\",len(d),\\\"INVALID_QP_EQUALS=\\\",len(bad),\\\"CONTEXT=\\\",[d[max(0,i-60):i+80] for i in bad[:80]])\" " 2>/dev/null || true; docker rm -f horizontall-ci horizontall-stage-one horizontall-fullchain >/dev/null 2>&1 || true; docker network rm horizontall-e2e >/dev/null 2>&1 || true' EXIT
           docker network create horizontall-e2e
           docker run -d --name horizontall-ci --network horizontall-e2e --network-alias target -p 127.0.0.1:18080:80 -p 127.0.0.1:80:80 -p 127.0.0.1:18022:22 horizontall-lab:ci
           printf '127.0.0.1 horizontall.test api-prod.horizontall.test\n' | sudo tee -a /etc/hosts >/dev/null
@@ -152,3 +179,38 @@ jobs:
           test "$(docker inspect --format '{{.State.Health.Status}}' horizontall-ci)" = healthy
           docker exec horizontall-ci test -s /home/developer/user.txt
           docker exec horizontall-ci test -s /root/root.txt
+
+          # Stage One: start from a separate clean target and stop after the User Flag.
+          docker run -d --name horizontall-stage-one --network horizontall-e2e --network-alias stage-one-target --memory 1g --pids-limit 256 horizontall-lab:ci
+          for attempt in $(seq 1 180); do
+            state="$(docker inspect --format '{{.State.Status}}' horizontall-stage-one)"
+            health="$(docker inspect --format '{{.State.Health.Status}}' horizontall-stage-one)"
+            if [ "$health" = healthy ]; then break; fi
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs horizontall-stage-one; exit 1; fi
+            sleep 2
+          done
+          test "$(docker inspect --format '{{.State.Health.Status}}' horizontall-stage-one)" = healthy
+          docker run --rm --network horizontall-e2e \
+            -e TARGET_HOST=stage-one-target \
+            -e HORIZONTALL_STAGE=stage-one \
+            -e EXPECTED_USER_FLAG="$(cat labs/horizontall/flags/user.txt)" \
+            -e EXPECTED_ROOT_FLAG="$(cat labs/horizontall/flags/root.txt)" \
+            horizontall-player:ci /opt/full_chain_e2e.py
+          docker rm -f horizontall-stage-one >/dev/null
+
+          # Root Challenge: another clean target must repeat the entire player path.
+          docker run -d --name horizontall-fullchain --network horizontall-e2e --network-alias fullchain-target --memory 1g --pids-limit 256 horizontall-lab:ci
+          for attempt in $(seq 1 180); do
+            state="$(docker inspect --format '{{.State.Status}}' horizontall-fullchain)"
+            health="$(docker inspect --format '{{.State.Health.Status}}' horizontall-fullchain)"
+            if [ "$health" = healthy ]; then break; fi
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs horizontall-fullchain; exit 1; fi
+            sleep 2
+          done
+          test "$(docker inspect --format '{{.State.Health.Status}}' horizontall-fullchain)" = healthy
+          docker run --rm --network horizontall-e2e \
+            -e TARGET_HOST=fullchain-target \
+            -e HORIZONTALL_STAGE=root \
+            -e EXPECTED_USER_FLAG="$(cat labs/horizontall/flags/user.txt)" \
+            -e EXPECTED_ROOT_FLAG="$(cat labs/horizontall/flags/root.txt)" \
+            horizontall-player:ci /opt/full_chain_e2e.py

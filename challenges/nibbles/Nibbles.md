@@ -1,6 +1,7 @@
 ---
 category: Linux Privilege Escalation
 tags:
+  - Information Disclosure
   - File Upload
   - Sudo
 summary: 从一条简单的博客欢迎信息开始，发现旧版 CMS，并审查主机维护任务的权限边界。
@@ -9,6 +10,10 @@ lab: nibbles
 ---
 
 一台小型博客服务器只展示着一条简单的欢迎信息。站点看起来没有多少内容，但它仍在运行一套完整的博客管理系统。维护人员还在主机上保留了一项用于日常检查的维护任务。
+
+**访问入口：** `http://<靶机 IP>/`
+
+站点首页可直接通过靶机 IP 访问。发现博客目录后，Nibbleblog 的规范 URL 使用 `nibbles.trytopwn.test`；请将该域名映射到同一靶机 IP，以保证 CMS 生成的绝对链接、Feed 和 Sitemap 正常工作。
 
 请从公开服务开始调查，确认博客系统的实际用途与运行身份，并判断主机上的维护权限是否存在边界问题。最终目标是取得这台主机的最高权限。
 
@@ -43,6 +48,29 @@ answer: "admin"
 match: trim
 hint: |
   检查应用公开的用户资料文件，确认其中记录的账户标识；不要把站点名称当作用户名。
+~~~
+
+
+~~~quiz
+title: 确认管理员口令
+kind: question
+prompt: |
+  成功登录 Nibbleblog 管理后台时使用的密码是什么？
+answer: "nibbles"
+match: trim
+hint: |
+  确认管理员用户名后，检查是否使用了容易猜测的口令；不要假定 CMS 存在统一默认密码。
+~~~
+
+~~~quiz
+title: 确认上传漏洞编号
+kind: question
+prompt: |
+  Nibbleblog 4.0.3 My Image 插件认证后任意文件上传漏洞对应的 CVE 编号是什么？
+answer: "CVE-2015-6967"
+match: trim
+hint: |
+  根据产品名称、版本和插件上传行为，查找公开漏洞数据库中的对应记录。
 ~~~
 
 ~~~quiz

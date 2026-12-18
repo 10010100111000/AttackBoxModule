@@ -1,0 +1,82 @@
+name: Previous desktop browser interaction review
+
+on:
+  push:
+    branches:
+      - lab/htb-previous
+      - audit/main-labs-challenge-quality-20261214
+    paths:
+      - "labs/previous/Dockerfile"
+      - "labs/previous/package.json"
+      - "labs/previous/next.config.js"
+      - "labs/previous/middleware.js"
+      - "labs/previous/config/**"
+      - "labs/previous/nginx/**"
+      - "labs/previous/pages/**"
+      - "labs/previous/public/**"
+      - "labs/previous/tests/browser_ui.py"
+      - ".github/workflows/previous-browser.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "labs/previous/Dockerfile"
+      - "labs/previous/package.json"
+      - "labs/previous/next.config.js"
+      - "labs/previous/middleware.js"
+      - "labs/previous/config/**"
+      - "labs/previous/nginx/**"
+      - "labs/previous/pages/**"
+      - "labs/previous/public/**"
+      - "labs/previous/tests/browser_ui.py"
+      - ".github/workflows/previous-browser.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  desktop-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Chromium test runtime
+        run: |
+          python -m venv /tmp/previous-browser
+          /tmp/previous-browser/bin/pip install playwright==1.56.0
+          /tmp/previous-browser/bin/python -m playwright install --with-deps chromium
+      - name: Build Previous target
+        run: docker build --pull --progress=plain -t ttp-previous:browser -f labs/previous/Dockerfile labs/previous
+      - name: Run target with loopback-only published ports
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run -d --name previous-browser-target \
+            -p 127.0.0.1:18080:80 -p 127.0.0.1:18022:22 \
+            --memory 512m --cpus 2 --pids-limit 160 \
+            -e TTP_E2E=1 ttp-previous:browser >/dev/null
+          ready=0
+          for attempt in $(seq 1 60); do
+            state=$(docker inspect -f '{{.State.Status}}' previous-browser-target)
+            health=$(docker inspect -f '{{.State.Health.Status}}' previous-browser-target)
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+              docker logs previous-browser-target
+              exit 1
+            fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+          curl -fsS http://127.0.0.1:18080/ >/dev/null
+      - name: Review normal-user navigation and interactions in Chromium
+        env:
+          TARGET_URL: http://127.0.0.1:18080
+        run: /tmp/previous-browser/bin/python labs/previous/tests/browser_ui.py
+      - name: Cleanup
+        if: always()
+        run: |
+          docker logs --tail 100 previous-browser-target 2>/dev/null || true
+          docker rm -f previous-browser-target 2>/dev/null || true

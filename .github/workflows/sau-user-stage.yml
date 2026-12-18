@@ -4,11 +4,30 @@ on:
   push:
     branches:
       - lab/htb-sau
+      - audit/main-labs-challenge-quality-20261214
     paths:
       - .github/workflows/sau-user-stage.yml
       - labs/sau/**
       - challenges/sau-user-foothold/**
       - scripts/generate_sau_release.py
+      - scripts/validate_web_curriculum.py
+      - scripts/generate_lab_skill_coverage.py
+      - catalog/web-competencies.json
+      - catalog/web-curriculum.json
+      - docs/LAB_SKILL_COVERAGE.md
+      - docs/EXISTING_WEB_LAB_INVENTORY.md
+  pull_request:
+    paths:
+      - .github/workflows/sau-user-stage.yml
+      - labs/sau/**
+      - challenges/sau-user-foothold/**
+      - scripts/generate_sau_release.py
+      - scripts/validate_web_curriculum.py
+      - scripts/generate_lab_skill_coverage.py
+      - catalog/web-competencies.json
+      - catalog/web-curriculum.json
+      - docs/LAB_SKILL_COVERAGE.md
+      - docs/EXISTING_WEB_LAB_INVENTORY.md
   workflow_dispatch:
 
 permissions:

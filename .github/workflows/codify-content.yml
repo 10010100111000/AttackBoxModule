@@ -1,0 +1,47 @@
+name: Codify Challenge content contract
+on:
+  pull_request:
+    paths:
+      - "challenges/codify-web/**"
+      - "challenges/codify-root/**"
+      - "scripts/generate_codify_release.py"
+      - "labs/codify/flags/**"
+      - "labs/codify/credentials/releases/**"
+      - ".github/workflows/codify-content.yml"
+  push:
+    branches:
+      - main
+      - audit/main-labs-challenge-quality-20261214
+    paths:
+      - "challenges/codify-web/**"
+      - "challenges/codify-root/**"
+      - "scripts/generate_codify_release.py"
+      - "labs/codify/flags/**"
+      - "labs/codify/credentials/releases/**"
+      - ".github/workflows/codify-content.yml"
+permissions:
+  contents: read
+jobs:
+  content-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify immutable Flags and Quiz contract
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_codify_release.py
+          python3 scripts/generate_codify_release.py --version 1.0.0 --check
+          python3 - <<'PY'
+          from pathlib import Path
+          web = Path("challenges/codify-web/在线代码实验.md").read_text(encoding="utf-8")
+          root = Path("challenges/codify-root/备份任务.md").read_text(encoding="utf-8")
+          assert "http://<靶机IP>/" in web
+          assert "Joshua" not in web and "Joshua" not in root
+          assert "http://" not in root and "靶机IP" not in root and ":80" not in root
+          assert "从全新靶机实例开始" not in root
+          assert "kind: flag" in web and "kind: flag" in root
+          assert root.index("TTP{m5q7n4c2r6t3v5ka}") < root.index("TTP{r3k6m2v5q7c4n2ta}")
+          for page in (web, root):
+              assert page.count("hint: |") == page.count("~~~quiz")
+          print("PASS: Codify Web entry, non-Web disclosure, username privacy, Quiz Hints and cumulative User/Root Flags")
+          PY

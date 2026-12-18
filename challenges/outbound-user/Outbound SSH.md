@@ -2,41 +2,46 @@
 category: Linux Fundamentals
 tags:
   - SSH
-summary: 邮件系统中的身份信息与主机账户并非总是使用同一套凭据。
+summary: 邮箱账户与 Linux 主机账户使用不同的凭据。检查员工邮件是否包含独立的系统登录信息。
 level: easy
 lab: outbound
 ---
 
-Outbound 的邮件服务与 Linux 主机由不同的认证流程管理。完成前置应用和邮箱调查后，继续验证主机账户的访问边界。
+# Outbound SSH
 
-**访问入口：** `http://mail.outbound.test/`
-**SSH：** `mail.outbound.test:22`
+Outbound 的邮件服务与 Linux 主机使用不同的认证流程。调查员工邮箱中保存的账户信息，确认其中是否包含独立的主机登录凭据，并取得普通 Linux 用户的访问权限。
 
-请将靶机 IP 映射到 `mail.outbound.test`。
+**初始 Webmail 凭据：** `tyler` / `LhKL1o9Nm3X2`。
 
 ~~~quiz
 title: 获取邮件服务的内部审计 Flag
 kind: flag
 prompt: |
-  提交邮件服务阶段对应的完整 Flag。
+  完成 Webmail 执行阶段，提交邮件服务对应的完整 Flag。
 answer: "TTP{4uckdd2bwoek2h67}"
 match: trim
+hint: |
+  从 Tyler 的 Webmail 账户开始，检查 Roundcube 设置图片上传流程及其服务端处理方式。
 ~~~
 
 ~~~quiz
 title: 获取 Jacob 邮箱迁移记录中的 Flag
 kind: flag
 prompt: |
-  提交员工邮箱记录阶段对应的完整 Flag。
+  独立恢复 Jacob 的邮箱访问能力，提交迁移审计邮件正文中的完整 Flag。
 answer: "TTP{ukazt5koihnwrw3v}"
 match: trim
+hint: |
+  结合 Roundcube 的数据库 Session 数据和应用解密工具，恢复 Jacob 的邮箱登录凭据，再检查他的收件箱。
 ~~~
 
 ~~~quiz
 title: 获取 Jacob Linux 用户的 Flag
 kind: flag
 prompt: |
-  提交普通 Linux 用户阶段对应的完整 Flag。
+  从 Jacob 的邮箱中恢复独立的 SSH 登录凭据，通过 SSH 登录后提交 User Flag。
 answer: "TTP{ie36nxbueaxhz7he}"
 match: trim
+hint: |
+  不要假设 Webmail 密码就是 SSH 密码。检查 Jacob 收件箱中关于账户凭据轮换的邮件，确认其中提供的主机登录凭据。
 ~~~

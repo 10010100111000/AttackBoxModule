@@ -1,21 +1,45 @@
 ---
 category: Linux Fundamentals
 tags:
-  - SQLite
+  - Password Cracking
+  - Credential Reuse
   - SSH
-summary: "报告服务和主机账户分属不同职责，请确认应用侧访问是否影响普通用户的安全。"
+summary: Conversor 的报告业务涉及应用账户与主机账户，请评估不同身份之间的凭据边界。
 level: medium
 lab: conversor
 ---
 
-本题接续 Conversor 的应用服务阶段。请从已经取得的应用访问继续核对主机资料与账户的保护范围，完成普通系统用户阶段的验证。
+Conversor 用于整理网络扫描报告。请从目标初始状态开始，自行完成必要的侦察与利用，最终取得主机上的普通用户访问权限。
 
-```quiz
-title: 获取主机普通用户的 Flag
+~~~quiz
+title: 应用运行账户的访问标记
 kind: flag
 prompt: |
-  提交主机普通用户阶段对应的完整 Flag。
+  请提交报告转换服务运行账户能够读取的完整 Flag。
+answer: "TTP{8ed9639b8ffe90ce}"
+match: trim
+hint: |
+  从报告转换流程的文件处理边界入手，确认应用运行账户能够访问的资源。
+~~~
+
+~~~quiz
+title: 账户密码摘要算法
+kind: question
+prompt: |
+  应用账户记录中的密码摘要使用哪种算法？
+answer: "MD5"
+match: trim
+hint: |
+  检查账户记录中的摘要格式，并与常见密码摘要算法进行比对。
+~~~
+
+~~~quiz
+title: 主机普通用户的访问标记
+kind: flag
+prompt: |
+  请提交目标主机普通用户个人目录中保存的完整 Flag。
 answer: "TTP{92280af41d90110f}"
 match: trim
-hint: 区分应用账户资料与主机账户的访问条件。
-```
+hint: |
+  将应用侧发现的凭据与主机身份验证边界进行核对，确认是否存在跨服务使用的情况。
+~~~

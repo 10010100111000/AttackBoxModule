@@ -3,29 +3,21 @@ category: Web Security
 tags:
   - Business Logic
 summary: 客服工单与团队协作平台共享着一套邮件身份体系。
-level: medium
+level: easy
 lab: delivery
 ---
 
-Delivery 的客户支持团队通过 HelpDesk 接收访客请求，员工则使用独立的 Team Workspace 进行协作。请从公开服务开始，检查两个系统如何处理客户身份与邮件验证，并取得内部团队保存的第一枚 Flag。
+Delivery 通过客户支持系统接收访客请求，内部团队则使用协作平台处理日常事务。请从公开业务入口开始，检查客户身份与邮件验证流程之间的信任关系，最终取得该业务阶段的访问标记。
 
-**访问入口：** `http://delivery.trytopwn.test/`
-
-在 AttackBox 的 hosts 文件中添加目标映射：
-
-```text
-TARGET_IP delivery.trytopwn.test helpdesk.delivery.trytopwn.test
-```
-
-将 `TARGET_IP` 替换为当前靶机实例的 IP。Team Workspace 使用 TCP 8065。
-
-> 本题的 Web Flag 是 TryToPwn 教学扩展，不属于原始 HTB Delivery 的 User / Root Flag 集合；它用于单独标记邮件身份信任边界的 Web 学习目标。
+**访问入口：** `http://<靶机 IP>:80/`。公开主页可直接通过 IP 访问，无需预先配置 hosts。请从主页提供的服务链接发现后续业务入口；如果访问时需要名称解析，再将实际发现的主机名映射到同一靶机 IP。
 
 ~~~quiz
-title: 获取内部团队的 Flag
+title: 内部团队的访问标记
 kind: flag
 prompt: |
-  提交 Delivery 内部团队消息中保存的完整 Flag。
+  请提交通过邮件身份验证流程取得的完整 Flag。
 answer: "TTP{m5h7g3k2v6q7d4ra}"
+hint: |
+  观察访客提交请求后，系统如何处理与请求关联的邮件身份，并确认内部协作账户如何验证该身份。
 match: trim
 ~~~

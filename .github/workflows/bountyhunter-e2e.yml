@@ -1,7 +1,11 @@
-name: BountyHunter baked-Flag single-instance XXE and Skytrain E2E
+name: BountyHunter independent Web and Root Challenge E2E
 
 on:
-  pull_request:
+  push:
+    branches:
+      - main
+      - lab/htb-bountyhunter
+      - audit/main-labs-challenge-quality-20261214
     paths:
       - "labs/bountyhunter/**"
       - "challenges/bountyhunter/**"
@@ -10,143 +14,275 @@ on:
       - "scripts/generate_bountyhunter_release.py"
       - ".github/workflows/bountyhunter-e2e.yml"
       - ".github/workflows/bountyhunter-release.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "labs/bountyhunter/**"
+      - "challenges/bountyhunter/**"
+      - "challenges/bountyhunter-xml-external-entity/**"
+      - "challenges/bountyhunter-skytrain-eval/**"
+      - "scripts/generate_bountyhunter_release.py"
+      - ".github/workflows/bountyhunter-e2e.yml"
+      - ".github/workflows/bountyhunter-release.yml"
+
 permissions:
   contents: read
 
 concurrency:
-  group: bountyhunter-baked-flag-e2e
-  cancel-in-progress: false
+  group: bountyhunter-player-path-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  bountyhunter-full-chain:
+  independent-challenges:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Generate a CI-only versioned Flag pair and synchronize Challenge answers
+      - name: Validate committed 0.1.0 release manifest and baked Flag answers
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, pathlib, re
+          root = pathlib.Path(".")
+          lab = root / "labs/bountyhunter"
+          manifest = json.loads((lab / "flags/releases/0.1.0.json").read_text())
+          flags = manifest["flags"]
+          assert manifest["version"] == "0.1.0"
+          assert set(flags) == {"user", "root"} and flags["user"] != flags["root"]
+          assert all(re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value) for value in flags.values())
+          assert (lab / "flags/user.txt").read_text().strip() == flags["user"]
+          assert (lab / "flags/root.txt").read_text().strip() == flags["root"]
+          content = (root / "challenges/bountyhunter/BountyHunter.md").read_text()
+          blocks = re.findall(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$", content)
+          answers = []
+          for block in blocks:
+              if re.search(r"(?m)^kind: flag$", block):
+                  match = re.search(r'(?m)^answer: "([^"]+)"$', block)
+                  assert match
+                  answers.append(match.group(1))
+          assert answers == [flags["user"], flags["root"]]
+          assert "bountyhunter_user_default" not in content
+          assert "bountyhunter_root_default" not in content
+          print("PASS: committed 0.1.0 Manifest = baked User/Root seeds = formal Root Challenge answers")
+          PY
+
+      - name: Generate a CI-only versioned Flag pair
         env:
           RELEASE_VERSION: 0.0.0-ci.${{ github.run_id }}
         run: python3 scripts/generate_bountyhunter_release.py --version "$RELEASE_VERSION"
 
-      - name: Validate Manifest, baked seeds and all Challenge mappings
-        id: flags
+      - name: Validate CI Manifest, baked seeds and both formal Challenge contracts
+        id: contract
+        env:
+          RELEASE_VERSION: 0.0.0-ci.${{ github.run_id }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
           import json, os, pathlib, re
           root = pathlib.Path(".")
           lab = root / "labs/bountyhunter"
-          manifest_path = next((lab / "flags/releases").glob("0.0.0-ci.*.json"))
+          version = os.environ["RELEASE_VERSION"]
+          manifest_path = lab / "flags/releases" / (version + ".json")
           manifest = json.loads(manifest_path.read_text())
           flags = manifest["flags"]
           assert set(flags) == {"user", "root"} and flags["user"] != flags["root"]
           assert all(re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value) for value in flags.values())
           assert (lab / "flags/user.txt").read_text().strip() == flags["user"]
           assert (lab / "flags/root.txt").read_text().strip() == flags["root"]
-          expected = {
-              "challenges/bountyhunter/BountyHunter.md": [flags["user"], flags["root"]],
-              "challenges/bountyhunter-xml-external-entity/xml-external-entity.md": [flags["user"]],
-              "challenges/bountyhunter-skytrain-eval/skytrain-eval.md": [flags["root"]],
+
+          db_config = (lab / "site/db.php").read_text()
+          credential_match = re.search(r'^\$dbpassword\s*=\s*"([^"]+)"\s*;', db_config, re.M)
+          assert credential_match, "db.php must expose the credential used by the Web Question"
+          credential = credential_match.group(1)
+
+          specs = {
+              "challenges/bountyhunter-xml-external-entity/xml-external-entity.md": {
+                  "questions": [credential], "flags": [], "entry": "http",
+              },
+              "challenges/bountyhunter/BountyHunter.md": {
+                  "questions": [credential, "/opt/skytrain_inc/ticketValidator.py", "eval"],
+                  "flags": [flags["user"], flags["root"]], "entry": "blackbox",
+              },
           }
-          for filename, answers_expected in expected.items():
+          for filename, spec in specs.items():
               content = (root / filename).read_text()
               assert "lab: bountyhunter" in content
-              assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == answers_expected, filename
+              blocks = re.findall(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$", content)
+              questions, answers = [], []
+              for block in blocks:
+                  kind = re.search(r"(?m)^kind: (question|flag)$", block)
+                  answer = re.search(r'(?m)^answer: "([^"]+)"$', block)
+                  assert kind and answer, filename
+                  (questions if kind.group(1) == "question" else answers).append(answer.group(1))
+                  assert "hint: |" in block and "match: trim" in block, filename
+              assert questions == spec["questions"], (filename, questions)
+              assert answers == spec["flags"], (filename, answers)
+              if spec["entry"] == "http":
+                  assert "访问入口：" in content and "http://<靶机IP>/" in content
+              else:
+                  assert "http://" not in content
+                  assert "从初始状态开始" not in content
+          assert "从全新实例开始" not in content
+          assert not (root / "challenges/bountyhunter-skytrain-eval/skytrain-eval.md").exists()
+
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              for name in ("user", "root"):
-                  output.write(f"{name}={flags[name]}\n")
-                  print(f"::add-mask::{flags[name]}")
-          print("PASS: Manifest = two image seeds = three Challenge mappings")
+              output.write(f"credential={credential}\n")
+              output.write(f"user={flags['user']}\n")
+              output.write(f"root={flags['root']}\n")
+              output.write(f"version={version}\n")
+          print("::add-mask::" + credential)
+          print("::add-mask::" + flags["user"])
+          print("::add-mask::" + flags["root"])
+          print("PASS: CI Manifest, seeds, Web credential Question and cumulative Root Challenge")
           PY
 
-      - name: Syntax-check generator and independent player
-        run: python3 -m py_compile scripts/generate_bountyhunter_release.py labs/bountyhunter/tests/attack_path.py labs/bountyhunter/tests/browser_acceptance.py
-
-      - name: Build temporary desktop Chromium browser
-        run: |
-          docker build --pull --progress=plain -t ttp-bountyhunter-browser:e2e \
-            -f labs/bountyhunter/tests/Dockerfile.browser labs/bountyhunter/tests
-
-      - name: Build one BountyHunter target image with baked Flags
-        run: |
-          docker build --pull --progress=plain -t ttp-bountyhunter:e2e -f labs/bountyhunter/Dockerfile labs/bountyhunter
-          docker image inspect ttp-bountyhunter:e2e --format 'TARGET_IMAGE_SIZE_BYTES={{.Size}}'
-
-      - name: Start one isolated target without Flag environment variables
+      - name: Syntax-check release generator and player scripts
         run: |
           set -euo pipefail
-          docker network create --internal bountyhunter-e2e
-          docker run -d --name bountyhunter-target --network bountyhunter-e2e \
-            --network-alias bountyhunter-target \
+          python3 -m py_compile \
+            scripts/generate_bountyhunter_release.py \
+            labs/bountyhunter/tests/web_stage.py \
+            labs/bountyhunter/tests/attack_path.py \
+            labs/bountyhunter/tests/browser_acceptance.py
+
+      - name: Build target, independent attacker and desktop browser images
+        env:
+          BOUNTYHUNTER_RELEASE_VERSION: ${{ steps.contract.outputs.version }}
+        run: |
+          set -euo pipefail
+          docker build --pull --progress=plain --build-arg BOUNTYHUNTER_RELEASE_VERSION="$BOUNTYHUNTER_RELEASE_VERSION" -t ttp-bountyhunter:e2e \
+            -f labs/bountyhunter/Dockerfile labs/bountyhunter
+          docker build --pull --progress=plain -t ttp-bountyhunter-attacker:e2e \
+            -f labs/bountyhunter/tests/Dockerfile.attacker labs/bountyhunter/tests
+          docker build --pull --progress=plain -t ttp-bountyhunter-browser:e2e \
+            -f labs/bountyhunter/tests/Dockerfile.browser labs/bountyhunter/tests
+          docker image inspect ttp-bountyhunter:e2e --format 'TARGET_IMAGE_SIZE_BYTES={{.Size}}'
+
+      - name: Create isolated test network
+        run: docker network create --internal bountyhunter-e2e
+
+      - name: Start a fresh target for the Web-only Challenge
+        run: |
+          set -euo pipefail
+          docker run -d --name bountyhunter-web --network bountyhunter-e2e \
             --memory 192m --cpus 1 --pids-limit 128 \
             ttp-bountyhunter:e2e >/dev/null
           ready=0
           for attempt in $(seq 1 60); do
-            state=$(docker inspect -f '{{.State.Status}}' bountyhunter-target)
-            health=$(docker inspect -f '{{.State.Health.Status}}' bountyhunter-target)
+            state="$(docker inspect -f '{{.State.Status}}' bountyhunter-web)"
+            health="$(docker inspect -f '{{.State.Health.Status}}' bountyhunter-web)"
             if [ "$state" != running ] || [ "$health" = unhealthy ]; then
-              docker logs bountyhunter-target
+              docker logs bountyhunter-web
               exit 1
             fi
             if [ "$health" = healthy ]; then ready=1; break; fi
             sleep 2
           done
           test "$ready" = 1
+          target_ip="$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' bountyhunter-web)"
+          python3 -c 'import ipaddress,sys; ipaddress.ip_address(sys.argv[1])' "$target_ip"
+          echo "BOUNTYHUNTER_TARGET_IP=$target_ip" >> "$GITHUB_ENV"
 
-      - name: Run real desktop Chromium page and form acceptance
+      - name: Verify desktop browser workflow on the Web target
         run: |
-          set -euo pipefail
-          docker run --name bountyhunter-browser --network bountyhunter-e2e \
-            -e TARGET_URL=http://bountyhunter-target \
+          docker run --rm --network bountyhunter-e2e \
+            -e TARGET_URL="http://${BOUNTYHUNTER_TARGET_IP}" \
             ttp-bountyhunter-browser:e2e
 
-      - name: Collect desktop browser evidence
-        if: always()
+      - name: Verify Web-only XXE credential discovery from a non-root player
+        env:
+          EXPECTED_WEB_CREDENTIAL: ${{ steps.contract.outputs.credential }}
         run: |
-          mkdir -p artifacts
-          docker cp bountyhunter-browser:/home/pwuser/bountyhunter/artifacts/. artifacts/ 2>/dev/null || true
+          docker run --rm --network bountyhunter-e2e \
+            -e TARGET_URL="http://${BOUNTYHUNTER_TARGET_IP}" \
+            -e EXPECTED_WEB_CREDENTIAL \
+            --entrypoint python3 \
+            ttp-bountyhunter-attacker:e2e /tests/web_stage.py
 
-      - name: Upload desktop browser evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: bountyhunter-desktop-browser-evidence
-          path: artifacts/
-          if-no-files-found: ignore
-          retention-days: 7
-
-      - name: Verify baked Flag permissions
+      - name: Verify Web target baked release manifest, Flag values and permissions
+        env:
+          BOUNTYHUNTER_RELEASE_VERSION: ${{ steps.contract.outputs.version }}
+          EXPECTED_USER_FLAG: ${{ steps.contract.outputs.user }}
+          EXPECTED_ROOT_FLAG: ${{ steps.contract.outputs.root }}
         run: |
-          docker exec bountyhunter-target sh -ec '
+          set -euo pipefail
+          docker exec bountyhunter-web sh -ec '
             test "$(stat -c "%U:%a" /home/development/user.txt)" = "development:640"
             test "$(stat -c "%U:%a" /root/root.txt)" = "root:600"
           '
+          docker exec -e EXPECTED_VERSION="$BOUNTYHUNTER_RELEASE_VERSION" -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG bountyhunter-web python3 -c 'import json,pathlib,os; m=json.loads(pathlib.Path("/etc/bountyhunter/release.json").read_text()); assert m["version"] == os.environ["EXPECTED_VERSION"]; assert m["flags"]["user"] == os.environ["EXPECTED_USER_FLAG"]; assert m["flags"]["root"] == os.environ["EXPECTED_ROOT_FLAG"]; assert pathlib.Path("/home/development/user.txt").read_text().strip() == m["flags"]["user"]; assert pathlib.Path("/root/root.txt").read_text().strip() == m["flags"]["root"]'
+          docker rm -f bountyhunter-web
 
-      - name: Build temporary independent non-root player
-        run: docker build --pull --progress=plain -t ttp-bountyhunter-attacker:e2e -f labs/bountyhunter/tests/Dockerfile.attacker labs/bountyhunter/tests
-
-      - name: Run real XXE, SSH and sudo eval path and compare both exact Flags
-        env:
-          EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
-          EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
+      - name: Start a separate fresh target for the cumulative Root Challenge
         run: |
           set -euo pipefail
+          docker run -d --name bountyhunter-root --network bountyhunter-e2e \
+            --memory 192m --cpus 1 --pids-limit 128 \
+            ttp-bountyhunter:e2e >/dev/null
+          ready=0
+          for attempt in $(seq 1 60); do
+            state="$(docker inspect -f '{{.State.Status}}' bountyhunter-root)"
+            health="$(docker inspect -f '{{.State.Health.Status}}' bountyhunter-root)"
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+              docker logs bountyhunter-root
+              exit 1
+            fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+          target_ip="$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' bountyhunter-root)"
+          python3 -c 'import ipaddress,sys; ipaddress.ip_address(sys.argv[1])' "$target_ip"
+          echo "BOUNTYHUNTER_TARGET_IP=$target_ip" >> "$GITHUB_ENV"
+
+      - name: Verify the independent Web-to-User-to-Root player path
+        env:
+          EXPECTED_USER_FLAG: ${{ steps.contract.outputs.user }}
+          EXPECTED_ROOT_FLAG: ${{ steps.contract.outputs.root }}
+        run: |
           docker run --rm --network bountyhunter-e2e \
-            -e TARGET_URL=http://bountyhunter-target \
+            -e TARGET_URL="http://${BOUNTYHUNTER_TARGET_IP}" \
             -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
             ttp-bountyhunter-attacker:e2e
 
-      - name: Record resource use
-        run: docker stats --no-stream bountyhunter-target --format "BountyHunter memory={{.MemUsage}} pids={{.PIDs}}"
+      - name: Restart the Root target and verify public services persist
+        run: |
+          set -euo pipefail
+          docker restart bountyhunter-root
+          ready=0
+          for attempt in $(seq 1 60); do
+            health="$(docker inspect -f '{{.State.Health.Status}}' bountyhunter-root)"
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            if [ "$health" = unhealthy ]; then docker logs bountyhunter-root; exit 1; fi
+            sleep 2
+          done
+          test "$ready" = 1
+          docker run --rm --network bountyhunter-e2e \
+            -e BOUNTYHUNTER_TARGET_IP="$BOUNTYHUNTER_TARGET_IP" \
+            --entrypoint python3 ttp-bountyhunter-attacker:e2e -c '
+          import os, socket, urllib.request, ipaddress
+          target_ip = os.environ["BOUNTYHUNTER_TARGET_IP"]
+          ipaddress.ip_address(target_ip)
+          with urllib.request.urlopen("http://" + target_ip + "/", timeout=8) as response:
+              assert response.status == 200 and b"Bounty Hunters" in response.read()
+          with socket.create_connection((target_ip, 22), timeout=6) as conn:
+              assert conn.recv(64).startswith(b"SSH-2.0-")
+          print("PASS: public HTTP and SSH remain available after target restart")
+          '
+
+      - name: Record target resource use
+        if: always()
+        run: docker stats --no-stream bountyhunter-root --format "BountyHunter memory={{.MemUsage}} pids={{.PIDs}}" || true
 
       - name: Clean up isolated test resources
         if: always()
         run: |
-          docker logs bountyhunter-browser 2>/dev/null || true
-          docker logs bountyhunter-target 2>/dev/null || true
-          docker rm -f bountyhunter-browser bountyhunter-target 2>/dev/null || true
+          docker logs bountyhunter-web 2>/dev/null || true
+          docker logs bountyhunter-root 2>/dev/null || true
+          docker rm -f bountyhunter-web bountyhunter-root 2>/dev/null || true
           docker network rm bountyhunter-e2e 2>/dev/null || true
           docker image rm ttp-bountyhunter-browser:e2e ttp-bountyhunter:e2e ttp-bountyhunter-attacker:e2e 2>/dev/null || true

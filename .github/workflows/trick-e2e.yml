@@ -4,10 +4,12 @@ on:
   pull_request:
     paths:
       - "labs/trick/**"
-      - "challenges/trick-payroll-records/**"
-      - "challenges/trick-file-disclosure/**"
-      - "challenges/trick-marketing-access/**"
-      - "challenges/trick-service-recovery/**"
+      - "scripts/generate_trick_release.py"
+      - ".github/workflows/trick-e2e.yml"
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "labs/trick/**"
       - "scripts/generate_trick_release.py"
       - ".github/workflows/trick-e2e.yml"
 permissions:
@@ -59,15 +61,16 @@ jobs:
           for name, path in seeds.items():
               assert path.read_text().strip() == flags[name], f"{name} image seed mismatch"
           challenges = {
-              "database": root / "challenges/trick-payroll-records/Payroll Records.md",
-              "file": root / "challenges/trick-file-disclosure/File Disclosure.md",
-              "user": root / "challenges/trick-marketing-access/Marketing Access.md",
-              "root": root / "challenges/trick-service-recovery/Service Recovery.md",
+              "database": (root / "challenges/trick-payroll-records/Payroll Records.md", [flags["database"]]),
+              "file": (root / "challenges/trick-file-disclosure/File Disclosure.md", [flags["database"], flags["file"]]),
+              "user": (root / "challenges/trick-marketing-access/Marketing Access.md", [flags["database"], flags["file"], flags["user"]]),
+              "root": (root / "challenges/trick-service-recovery/Service Recovery.md", [flags["database"], flags["file"], flags["user"], flags["root"]]),
           }
-          for name, path in challenges.items():
+          for name, (path, expected) in challenges.items():
               content = path.read_text()
               assert "lab: trick" in content
-              assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == [flags[name]]
+              actual = [line[len('answer: "'):-1] for line in content.splitlines() if line.startswith('answer: "') and line.endswith('"')]
+              assert actual == expected, (name, actual, expected)
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               for name in names:
                   output.write(f"{name}={flags[name]}\n")
@@ -83,53 +86,56 @@ jobs:
           docker build --pull --progress=plain -t ttp-trick:e2e -f labs/trick/Dockerfile labs/trick
           docker image inspect ttp-trick:e2e --format 'TARGET_IMAGE_SIZE_BYTES={{.Size}}'
 
-      - name: Start one isolated target instance
-        run: |
-          set -euo pipefail
-          docker network create --internal trick-e2e
-          docker run -d --name trick-target --network trick-e2e --network-alias trick-target \
-            --cap-add NET_ADMIN --memory 512m --cpus 2 --pids-limit 256 \
-            ttp-trick:e2e >/dev/null
-          ready=0
-          for attempt in $(seq 1 90); do
-            state=$(docker inspect -f '{{.State.Status}}' trick-target)
-            health=$(docker inspect -f '{{.State.Health.Status}}' trick-target)
-            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
-              docker logs trick-target
-              exit 1
-            fi
-            if [ "$health" = healthy ]; then ready=1; break; fi
-            sleep 2
-          done
-          test "$ready" = 1
-          docker stats --no-stream trick-target
-
-      - name: Verify the baked file Flag is readable by the MariaDB OS account
-        run: |
-          set -euo pipefail
-          docker exec trick-target sh -ec '
-            id mysql
-            stat -c "%U:%G %a %s %n" /etc/nginx /etc/nginx/audit /etc/nginx/audit/payroll-audit.txt
-            su mysql -s /bin/sh -c "test -r /etc/nginx/audit/payroll-audit.txt && cat /etc/nginx/audit/payroll-audit.txt >/dev/null"
-            mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -N -e "SELECT @@secure_file_priv, LENGTH(LOAD_FILE(0x2f6574632f6e67696e782f687474702e642f747269636b2e636f6e66)), LENGTH(LOAD_FILE(0x2f6574632f6e67696e782f61756469742f706179726f6c6c2d61756469742e747874))"
-          '
+      - name: Create isolated acceptance network
+        run: docker network create --internal trick-e2e
 
       - name: Build temporary independent acceptance client
         run: docker build --pull --progress=plain -t ttp-trick-attacker:e2e -f labs/trick/tests/Dockerfile.attacker labs/trick/tests
 
-      - name: Verify all four Flags through the learner-visible attack path
+      - name: Verify all four Challenges from four fresh target instances
         env:
           EXPECTED_DATABASE_FLAG: ${{ steps.flags.outputs.database }}
           EXPECTED_FILE_FLAG: ${{ steps.flags.outputs.file }}
           EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
           EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
+        shell: bash
         run: |
           set -euo pipefail
-          docker run --rm --network trick-e2e \
-            -e TARGET=trick-target \
-            -e EXPECTED_DATABASE_FLAG -e EXPECTED_FILE_FLAG \
-            -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
-            ttp-trick-attacker:e2e
+          for stage in database file marketing service; do
+            echo "=== Fresh Trick target: $stage Challenge ==="
+            docker rm -f trick-target >/dev/null 2>&1 || true
+            docker run -d --name trick-target --network trick-e2e --network-alias trick-target \
+              --cap-add NET_ADMIN --memory 512m --cpus 2 --pids-limit 256 \
+              ttp-trick:e2e >/dev/null
+            ready=0
+            for attempt in $(seq 1 90); do
+              state=$(docker inspect -f '{{.State.Status}}' trick-target)
+              health=$(docker inspect -f '{{.State.Health.Status}}' trick-target)
+              if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+                docker logs trick-target
+                exit 1
+              fi
+              if [ "$health" = healthy ]; then ready=1; break; fi
+              sleep 2
+            done
+            test "$ready" = 1
+            if [ "$stage" = database ]; then
+              docker image inspect ttp-trick:e2e --format 'TARGET_IMAGE_SIZE_BYTES={{.Size}}'
+            fi
+            docker exec trick-target sh -ec '
+              id mysql
+              stat -c "%U:%G %a %s %n" /etc/nginx /etc/nginx/audit /etc/nginx/audit/payroll-audit.txt
+              su mysql -s /bin/sh -c "test -r /etc/nginx/audit/payroll-audit.txt && cat /etc/nginx/audit/payroll-audit.txt >/dev/null"
+              mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -N -e "SELECT @@secure_file_priv, LENGTH(LOAD_FILE(0x2f6574632f6e67696e782f687474702e642f747269636b2e636f6e66)), LENGTH(LOAD_FILE(0x2f6574632f6e67696e782f61756469742f706179726f6c6c2d61756469742e747874))"
+            '
+            docker run --rm --network trick-e2e \
+              -e TARGET=trick-target -e TRICK_STAGE="$stage" \
+              -e EXPECTED_DATABASE_FLAG -e EXPECTED_FILE_FLAG \
+              -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
+              ttp-trick-attacker:e2e
+            docker stats --no-stream trick-target
+            docker rm -f trick-target >/dev/null
+          done
 
       - name: Clean up isolated test resources
         if: always()
@@ -142,6 +148,6 @@ jobs:
       - name: Record acceptance scope
         if: always()
         run: |
-          echo "One Trick target instance was tested through DNS PTR/AXFR, SQLi database Flag extraction, MariaDB LOAD_FILE file Flag extraction, nested PHP traversal, SSH User Flag and the real Fail2ban Root Flag action." >> "$GITHUB_STEP_SUMMARY"
+          echo "Four clean Trick target instances independently verified the Payroll Records, File Disclosure, Marketing Access and Service Recovery Challenges from the public entry. The complete path covers DNS PTR/AXFR, SQLi, MariaDB LOAD_FILE, nested PHP traversal, SSH User Flag and the real Fail2ban Root Flag action." >> "$GITHUB_STEP_SUMMARY"
           echo "All four expected values were compared exactly with the four versioned Challenge answers. The temporary acceptance image is not published." >> "$GITHUB_STEP_SUMMARY"
           echo "Worker deployment and platform grading are outside this repository-side acceptance." >> "$GITHUB_STEP_SUMMARY"

@@ -2,7 +2,7 @@ name: Race versioned Flag preparation
 
 on:
   push:
-    branches: [main]
+    branches: [main, audit/main-labs-challenge-quality-20261214]
     paths:
       - .github/workflows/race-release.yml
       - labs/race/Dockerfile
@@ -61,8 +61,8 @@ jobs:
           version = os.environ["RELEASE_VERSION"]
           manifest = json.loads(pathlib.Path(f"labs/race/flags/releases/{version}.json").read_text())
           flags = manifest["flags"]
-          race = pathlib.Path("challenges/race/Race.md").read_text()
-          web = pathlib.Path("challenges/race-web/Race Web.md").read_text()
+          race = pathlib.Path("challenges/race/系统维护审计.md").read_text()
+          web = pathlib.Path("challenges/race-web/内容管理审查.md").read_text()
           race_answers = re.findall(r'(?m)^answer:\s*"([^"]+)"$', race)
           web_answers = re.findall(r'(?m)^answer:\s*"([^"]+)"$', web)
           pattern = r"TTP\{[a-z2-7]{16}\}"
@@ -70,7 +70,7 @@ jobs:
           assert set(flags) == {"web", "user", "root"}
           assert all(re.fullmatch(pattern, flags[name]) for name in ("web", "user", "root"))
           assert len(set(flags.values())) == 3
-          assert race_answers == [flags["user"], flags["root"]]
+          assert race_answers == [flags["web"], flags["user"], flags["root"]]
           assert web_answers == [flags["web"]]
           for name in ("web", "user", "root"):
               assert pathlib.Path(f"labs/race/flags/{name}.txt").read_text().strip() == flags[name]
@@ -93,7 +93,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "labs/race/flags/releases/$RELEASE_VERSION.json" labs/race/flags/web.txt labs/race/flags/user.txt labs/race/flags/root.txt challenges/race/Race.md "challenges/race-web/Race Web.md"
+          git add "labs/race/flags/releases/$RELEASE_VERSION.json" labs/race/flags/web.txt labs/race/flags/user.txt labs/race/flags/root.txt "challenges/race/系统维护审计.md" "challenges/race-web/内容管理审查.md"
           if ! git diff --cached --quiet; then
             git commit -m "chore(race): generate Web, User and Root Flags for $RELEASE_VERSION"
             git push origin "HEAD:$BRANCH_NAME"

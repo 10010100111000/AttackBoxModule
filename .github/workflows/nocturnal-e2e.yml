@@ -2,26 +2,32 @@ name: Nocturnal single-target four-stage E2E
 
 on:
   push:
-    branches: [lab/htb-nocturnal-single-machine, audit/main-frontend-review]
+    branches: [lab/htb-nocturnal-single-machine, audit/main-frontend-review, audit/main-labs-challenge-quality-20261214]
     paths:
-      - "labs/nocturnal/**"
-      - "challenges/nocturnal-file-access/**"
-      - "challenges/nocturnal-backup/**"
-      - "challenges/nocturnal-ssh/**"
-      - "challenges/nocturnal-ispconfig/**"
+      - "labs/nocturnal/Dockerfile"
+      - "labs/nocturnal/app/**"
+      - "labs/nocturnal/config/**"
+      - "labs/nocturnal/flags/**"
+      - "labs/nocturnal/scripts/**"
+      - "labs/nocturnal/tests/acceptance.py"
+      - "labs/nocturnal/tests/browser_acceptance.py"
+      - "labs/nocturnal/tests/Dockerfile.attacker"
+      - "labs/nocturnal/tests/Dockerfile.browser"
+      - "labs/nocturnal/tests/password-candidates.txt"
       - "scripts/generate_nocturnal_release.py"
-      - ".github/workflows/nocturnal-e2e.yml"
-      - ".github/workflows/nocturnal-release.yml"
   pull_request:
     paths:
-      - "labs/nocturnal/**"
-      - "challenges/nocturnal-file-access/**"
-      - "challenges/nocturnal-backup/**"
-      - "challenges/nocturnal-ssh/**"
-      - "challenges/nocturnal-ispconfig/**"
+      - "labs/nocturnal/Dockerfile"
+      - "labs/nocturnal/app/**"
+      - "labs/nocturnal/config/**"
+      - "labs/nocturnal/flags/**"
+      - "labs/nocturnal/scripts/**"
+      - "labs/nocturnal/tests/acceptance.py"
+      - "labs/nocturnal/tests/browser_acceptance.py"
+      - "labs/nocturnal/tests/Dockerfile.attacker"
+      - "labs/nocturnal/tests/Dockerfile.browser"
+      - "labs/nocturnal/tests/password-candidates.txt"
       - "scripts/generate_nocturnal_release.py"
-      - ".github/workflows/nocturnal-e2e.yml"
-      - ".github/workflows/nocturnal-release.yml"
   workflow_dispatch:
 
 permissions:
@@ -29,7 +35,7 @@ permissions:
 
 concurrency:
   group: nocturnal-single-target-e2e
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   nocturnal-e2e:
@@ -89,6 +95,12 @@ jobs:
               "user": "challenges/nocturnal-ssh/Nocturnal SSH.md",
               "root": "challenges/nocturnal-ispconfig/Nocturnal ISPConfig.md",
           }
+          cumulative = {
+              "web_idor": ["web_idor"],
+              "web_rce": ["web_idor", "web_rce"],
+              "user": ["web_idor", "web_rce", "user"],
+              "root": ["web_idor", "web_rce", "user", "root"],
+          }
           pattern = r"TTP\{[a-z2-7]{16}\}"
           assert manifest["version"] == version
           assert set(flags) == set(paths)
@@ -103,13 +115,14 @@ jobs:
           for name, path in paths.items():
               challenge = pathlib.Path(path).read_text()
               answers = re.findall(r'(?m)^answer: "([^"]+)"$', challenge)
-              assert "lab: nocturnal" in challenge and answers == [flags[name]]
+              expected_answers = [flags[item] for item in cumulative[name]]
+              assert "lab: nocturnal" in challenge and answers == expected_answers, (name, answers, expected_answers)
               assert pathlib.Path(seeds[name]).read_text().strip() == flags[name]
-              print("::add-mask::" + flags[name])
-          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              for answer in expected_answers:
+                  print("::add-mask::" + answer)
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               for name, value in flags.items():
-                  output.write(name.upper() + "=" + value + chr(10))
-          print("PASS: Nocturnal Manifest = image seeds = all four Challenge answers")
+                  output.write(f"{name.upper()}={value}\n")
           PY
           python3 -m py_compile scripts/generate_nocturnal_release.py labs/nocturnal/scripts/seed.py labs/nocturnal/tests/acceptance.py labs/nocturnal/tests/browser_acceptance.py
 
@@ -123,7 +136,7 @@ jobs:
           docker image inspect ttp-nocturnal-attacker:e2e --format 'ATTACKER_IMAGE_BYTES={{.Size}}'
           docker image inspect ttp-nocturnal-browser:e2e --format 'BROWSER_IMAGE_BYTES={{.Size}}'
 
-      - name: Run the full learner path against one isolated target
+      - name: Run each Challenge from its own clean target instance
         env:
           EXPECTED_WEB_IDOR: ${{ steps.flags.outputs.WEB_IDOR }}
           EXPECTED_WEB_RCE: ${{ steps.flags.outputs.WEB_RCE }}
@@ -146,50 +159,57 @@ jobs:
             docker image rm ttp-nocturnal:e2e ttp-nocturnal-attacker:e2e ttp-nocturnal-browser:e2e 2>/dev/null || true
           }
           trap cleanup EXIT
-
           docker network create --internal "$network"
-          docker run -d --name "$target" --network "$network" \
-            --network-alias nocturnal.htb --network-alias nocturnal-target \
-            --memory 4g --cpus 2 --pids-limit 512 ttp-nocturnal:e2e >/dev/null
 
-          ready=0
-          for _ in $(seq 1 240); do
-            state=$(docker inspect -f '{{.State.Status}}' "$target")
-            health=$(docker inspect -f '{{.State.Health.Status}}' "$target")
-            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
-              docker logs "$target"
+          start_target() {
+            docker rm -f "$target" 2>/dev/null || true
+            docker run -d --name "$target" --network "$network" \
+              --network-alias nocturnal.htb --network-alias nocturnal-target \
+              --memory 4g --cpus 2 --pids-limit 512 ttp-nocturnal:e2e >/dev/null
+            ready=0
+            for attempt in $(seq 1 240); do
+              state=$(docker inspect -f '{{.State.Status}}' "$target")
+              health=$(docker inspect -f '{{.State.Health.Status}}' "$target")
+              if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+                docker logs "$target"
+                docker inspect -f '{{json .State.Health}}' "$target" || true
+                echo "Nocturnal target failed before becoming healthy"
+                exit 1
+              fi
+              if [ "$health" = "healthy" ]; then ready=1; break; fi
+              sleep 2
+            done
+            if [ "$ready" != 1 ]; then
+              echo "Nocturnal target failed its startup health deadline"
               docker inspect -f '{{json .State.Health}}' "$target" || true
-              echo "Nocturnal target failed before becoming healthy"
               exit 1
             fi
-            if [ "$health" = "healthy" ]; then ready=1; break; fi
-            sleep 2
-          done
-          if [ "$ready" != 1 ]; then
-            echo "Nocturnal target failed its startup health deadline"
-            docker inspect -f '{{json .State.Health}}' "$target" || true
-            exit 1
-          fi
+          }
 
-
+          # Frontend acceptance gets its own clean instance.
+          start_target
           docker run --name "$browser" --network "$network" \
             --memory 768m --cpus 1 --pids-limit 128 --shm-size 256m \
             -e TARGET_URL=http://nocturnal.htb \
             -e NOCTURNAL_ADMIN_PASSWORD="$NOCTURNAL_ADMIN_PASSWORD" \
             ttp-nocturnal-browser:e2e
-
           mkdir -p artifacts/nocturnal/browser
           docker cp "$browser:/home/pwuser/nocturnal/artifacts/." artifacts/nocturnal/browser/
+          docker rm -f "$browser" "$target" >/dev/null
 
-          docker run --rm --name nocturnal-attacker --network "$network" \
-            --network-alias nocturnal-attacker \
-            --memory 1g --cpus 1 --pids-limit 128 \
-            -e TARGET=nocturnal.htb \
-            -e EXPECTED_WEB_IDOR -e EXPECTED_WEB_RCE -e EXPECTED_USER -e EXPECTED_ROOT \
-            ttp-nocturnal-attacker:e2e
-
-          docker stats --no-stream "$target" --format "Nocturnal target memory={{.MemUsage}} pids={{.PIDs}}"
-          echo "PASS: one Ubuntu target, non-root network attacker, four exact Flags"
+          for mode in web_idor web_rce user root; do
+            echo "=== Fresh Nocturnal Challenge instance: $mode ==="
+            start_target
+            docker run --rm --network "$network" --network-alias nocturnal-attacker \
+              --memory 1g --cpus 1 --pids-limit 128 \
+              -e TARGET=nocturnal.htb \
+              -e CHALLENGE_MODE="$mode" \
+              -e EXPECTED_WEB_IDOR -e EXPECTED_WEB_RCE -e EXPECTED_USER -e EXPECTED_ROOT \
+              ttp-nocturnal-attacker:e2e
+            docker stats --no-stream "$target" --format "Nocturnal $mode memory={{.MemUsage}} pids={{.PIDs}}"
+            docker rm -f "$target" >/dev/null
+          done
+          echo "PASS: all four Nocturnal Challenges completed from separate clean target instances"
 
       - name: Upload desktop browser evidence
         if: always()

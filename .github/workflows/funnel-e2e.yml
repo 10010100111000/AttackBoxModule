@@ -3,12 +3,10 @@ name: Funnel single-instance FTP SSH PostgreSQL E2E
 on:
   workflow_dispatch:
   push:
-    branches: [review/funnel]
+    branches: [review/funnel, audit/main-labs-challenge-quality-20261214]
     paths:
       - 'labs/funnel/**'
-      - 'challenges/funnel/**'
       - 'scripts/generate_funnel_release.py'
-      - '.github/workflows/funnel-e2e.yml'
 
 permissions:
   contents: read
@@ -98,4 +96,4 @@ jobs:
       - name: Record network acceptance scope
         if: success()
         run: |
-          echo "Document parsing, the expected fixture identity, loopback listener, authenticated database access and committed Flag were checked. Independent identity selection and tunnel exclusivity are not asserted. See reports/funnel/review.md." >> "$GITHUB_STEP_SUMMARY"
+          echo "The independent non-root attacker retrieves the FTP documents, derives the default password, password-sprays every username in the welcome email, and verifies that only christine authenticates. It confirms the real PostgreSQL loopback listener, denies direct attacker-to-database access and denies local psql execution to christine, then uses SSH local port forwarding to enumerate the secrets database and compare the exact Flag with the release Manifest. Tunnel exclusivity is not claimed." >> "$GITHUB_STEP_SUMMARY"

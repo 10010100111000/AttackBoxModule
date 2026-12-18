@@ -1,6 +1,9 @@
 ---
 category: Linux Privilege Escalation
 tags:
+  - SSTI
+  - Password Cracking
+  - Credential Reuse
   - SSH
   - Sudo
 summary: 一份本地账户迁移记录，可能隐藏着继续深入主机所需的线索。
@@ -8,26 +11,28 @@ level: easy
 lab: perfection
 ---
 
-# From Susan to Root
+# 账户迁移审查
 
-你已经取得 Perfection 主机上的普通用户立足点。请继续检查本地账户资料、凭据管理方式与系统权限配置，完成主机安全评估。
-
-提交 User 与 Root 两个阶段的 Flag。两个阶段共用同一台靶机，不需要重新启动另一套环境。
+Perfection Learning Services 为学生提供成绩计算服务，相关业务运行在一台 Linux 主机上。请从公开服务开始，评估应用与主机账户之间的安全边界，完成对目标系统的安全审查。
 
 ~~~quiz
-title: 取得普通 Linux 用户的 Flag
+title: 普通 Linux 用户的 Flag
 kind: flag
 prompt: |
-  取得普通用户的主机访问权限后，提交该用户的完整 Flag。
+  取得目标主机普通账户的访问权限，并提交对应的 User Flag。
 answer: "TTP{p4n6d2f7k3m5qvta}"
 match: trim
+hint: |
+  先用正常成绩数据观察结果页面，再比较特殊输入对响应的影响。取得应用执行能力后，继续调查主机上与用户账户有关的文件和记录。
 ~~~
 
 ~~~quiz
-title: 取得系统管理员的 Flag
+title: Root Flag
 kind: flag
 prompt: |
-  完成主机权限提升并取得系统管理员权限，提交 Root Flag。
+  取得普通账户后，检查本地权限配置，确认是否能够越过既定权限边界并取得 Root Flag。
 answer: "TTP{c5r7h2m4w6k3nqpa}"
 match: trim
+hint: |
+  检查普通用户能够访问的本地资料和账户记录，留意其中是否存在与身份验证有关的线索。确认取得用户访问权限后，再评估该账户实际拥有的系统管理权限。
 ~~~

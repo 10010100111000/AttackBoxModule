@@ -47,16 +47,26 @@ jobs:
           root = pathlib.Path(".")
           flags = json.loads((root / f"labs/conversor/flags/releases/{version}.json").read_text())["flags"]
           paths = [
-              (root / "challenges/conversor/Conversor Web.md", "web"),
-              (root / "challenges/conversor-access/Conversor Access.md", "user"),
-              (root / "challenges/conversor-root-access/Root Access.md", "root"),
+              (root / "challenges/conversor/报告转换审查.md", ("web",)),
+              (root / "challenges/conversor-access/账户凭据审查.md", ("web", "user")),
+              (root / "challenges/conversor-root-access/维护权限审查.md", ("web", "user", "root")),
           ]
           for key, flag in flags.items():
               assert re.fullmatch(r"TTP\{[a-f0-9]{16}\}", flag)
               assert (root / f"labs/conversor/flags/{key}.txt").read_text().strip() == flag
-          for path, key in paths:
-              assert path.read_text().count(f'answer: "{flags[key]}"') == 1
-          print("Release Manifest, three target seeds and three active Challenge answers match.")
+          for path, sequence in paths:
+              content = path.read_text()
+              blocks = re.findall(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$", content)
+              actual = []
+              for block in blocks:
+                  kind = re.search(r"(?m)^kind: (question|flag)$", block)
+                  answer = next((line for line in block.splitlines() if line.startswith("answer: ")), None)
+                  assert kind and answer and "hint: |" in block
+                  if kind.group(1) == "flag":
+                      actual.append(answer.split(":", 1)[1].strip().strip('"'))
+              expected = [flags[name] for name in sequence]
+              assert actual == expected, (path, actual, expected)
+          print("Release Manifest, target seeds and cumulative Web/User/Root Challenge answers match.")
           PY
 
       - name: Commit release manifest, target seeds and Challenge answers

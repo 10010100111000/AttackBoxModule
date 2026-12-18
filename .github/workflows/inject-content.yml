@@ -1,0 +1,74 @@
+name: Inject Challenge content contract
+
+on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "challenges/inject-spring-function/**"
+      - "labs/inject/flags/**"
+      - "scripts/generate_inject_release.py"
+      - "docs/CHALLENGE_TAXONOMY.md"
+      - ".github/workflows/inject-e2e.yml"
+      - ".github/workflows/inject-release.yml"
+      - ".github/workflows/inject-content.yml"
+  pull_request:
+    paths:
+      - "challenges/inject-spring-function/**"
+      - "labs/inject/flags/**"
+      - "scripts/generate_inject_release.py"
+      - "docs/CHALLENGE_TAXONOMY.md"
+      - ".github/workflows/inject-e2e.yml"
+      - ".github/workflows/inject-release.yml"
+      - ".github/workflows/inject-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  content-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify formal Flag mapping, Web-only scope and Challenge metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_inject_release.py
+          python3 scripts/generate_inject_release.py --version 0.1.0
+          git diff --exit-code -- labs/inject/flags challenges/inject-spring-function
+          python3 - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          manifest = json.loads(Path("labs/inject/flags/releases/0.1.0.json").read_text())
+          flag = manifest["flag"]
+          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
+          assert Path("labs/inject/flags/user.txt").read_text().strip() == flag
+
+          path = Path("challenges/inject-spring-function/云端文件共享评估.md")
+          challenge = path.read_text()
+          blocks = [part.split("\n~~~", 1)[0] for part in challenge.split("~~~quiz\n")[1:]]
+          questions, flags = [], []
+          for index, block in enumerate(blocks, 1):
+              lines = block.splitlines()
+              kind = next((line.split(":", 1)[1].strip() for line in lines if line.startswith("kind:")), None)
+              answer = next((line.split(":", 1)[1].strip().strip('"') for line in lines if line.startswith("answer:")), None)
+              hint = next((line.split(":", 1)[1].strip() for line in lines if line.startswith("hint:")), None)
+              assert kind in {"question", "flag"} and answer and hint, f"Quiz {index} missing kind/answer/Hint"
+              assert any(line.strip() == "match: trim" for line in lines), f"Quiz {index} match rule"
+              (questions if kind == "question" else flags).append(answer)
+          assert questions == ["img", "3.2.2", "spring.cloud.function.routing-expression"]
+          assert flags == [flag]
+          assert re.search(r"(?m)^category: Web Security$", challenge)
+          assert re.search(r"(?m)^level: easy$", challenge)
+          assert re.search(r"(?m)^lab: inject$", challenge)
+          assert re.findall(r"(?m)^  - (.+)$", challenge.split("---", 2)[1]) == [
+              "Path Traversal", "Expression Language Injection"
+          ]
+          assert "**访问入口：** " + chr(96) + "http://<靶机 IP>:8080/" + chr(96) in challenge
+          assert "hosts" not in challenge.lower()
+          assert "SSH" not in challenge and "Root" not in challenge
+          print("PASS: Inject 0.1.0 Manifest/seed/Quiz, Easy difficulty, tags, IP:8080 entry and Web-only scope")
+          PY
+          ruby -e 'require "yaml"; YAML.parse_file(".github/workflows/inject-e2e.yml"); YAML.parse_file(".github/workflows/inject-release.yml")'

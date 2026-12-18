@@ -2,9 +2,21 @@ name: Caption desktop frontend review
 
 on:
   push:
-    branches: [audit/main-frontend-review]
+    branches: [audit/main-frontend-review, audit/main-labs-challenge-quality-20261214]
     paths:
-      - "labs/caption/**"
+      - "labs/caption/Dockerfile"
+      - "labs/caption/app/**"
+      - "labs/caption/bot/**"
+      - "labs/caption/config/**"
+      - "labs/caption/services/**"
+      - "labs/caption/requirements.txt"
+      - "labs/caption/source-lock.json"
+      - "labs/caption/scripts/entrypoint.sh"
+      - "labs/caption/scripts/healthcheck.sh"
+      - "labs/caption/scripts/smoke-test.sh"
+      - "labs/caption/scripts/seed_gitbucket.py"
+      - "labs/caption/tests/browser_acceptance.py"
+      - "labs/caption/tests/Dockerfile.browser"
       - ".github/workflows/caption-frontend-review.yml"
   workflow_dispatch:
 

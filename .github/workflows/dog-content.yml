@@ -1,0 +1,92 @@
+name: Dog Challenge content contract
+
+on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "challenges/dog/**"
+      - "challenges/dog-blog-access/**"
+      - "challenges/dog-user/**"
+      - "challenges/dog-site-maintenance/**"
+      - "labs/dog/flags/**"
+      - "scripts/generate_dog_release.py"
+      - ".github/workflows/dog-content.yml"
+  pull_request:
+    paths:
+      - "challenges/dog/**"
+      - "challenges/dog-blog-access/**"
+      - "challenges/dog-user/**"
+      - "challenges/dog-site-maintenance/**"
+      - "labs/dog/flags/**"
+      - "scripts/generate_dog_release.py"
+      - ".github/workflows/dog-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  content-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify immutable Flags, cumulative Quiz answers, taxonomy and entry rules
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_dog_release.py
+          python3 scripts/generate_dog_release.py --version 0.1.0 --check
+          python3 - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          flags = json.loads(Path("labs/dog/flags/releases/0.1.0.json").read_text())["flags"]
+          assert set(flags) == {"web", "user", "root"}
+          assert len(set(flags.values())) == 3
+          for name, flag in flags.items():
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
+              assert Path(f"labs/dog/flags/{name}.txt").read_text() == flag + "\n"
+
+          checks = {
+              "challenges/dog/Dog.md": (
+                  ["web", "user", "root"], "Linux Privilege Escalation",
+                  ["Information Disclosure", "File Upload", "Credential Reuse", "SSH", "Sudo"], False
+              ),
+              "challenges/dog-blog-access/blog-access.md": (
+                  ["web"], "Web Security",
+                  ["Information Disclosure", "Credential Reuse", "File Upload"], True
+              ),
+              "challenges/dog-user/User Access.md": (
+                  ["web", "user"], "Linux Fundamentals",
+                  ["Information Disclosure", "File Upload", "Credential Reuse", "SSH"], False
+              ),
+              "challenges/dog-site-maintenance/site-maintenance.md": (
+                  ["web", "user", "root"], "Linux Privilege Escalation",
+                  ["Information Disclosure", "File Upload", "Credential Reuse", "SSH", "Sudo"], False
+              ),
+          }
+          for name, (stage_names, category, tags, is_web) in checks.items():
+              text = Path(name).read_text()
+              assert re.search(r"(?m)^lab: dog$", text), name
+              assert re.search(rf"(?m)^category: {re.escape(category)}$", text), name
+              assert re.search(r"(?m)^level: easy$", text), name
+              frontmatter = text.split("---", 2)[1]
+              actual_tags = re.findall(r"(?m)^  - (.+)$", frontmatter)
+              assert actual_tags == tags, (name, actual_tags, tags)
+              answers = re.findall(r'(?m)^answer: "([^"]+)"$', text)
+              assert answers == [flags[key] for key in stage_names], (name, answers)
+              blocks = text.split("~~~quiz\n")[1:]
+              assert len(blocks) == len(stage_names), (name, len(blocks))
+              for index, block in enumerate(blocks, 1):
+                  quiz = block.split("~~~", 1)[0]
+                  assert re.search(r"(?m)^kind: flag$", quiz), (name, index)
+                  assert re.search(r"(?m)^hint:\s*\S", quiz), (name, index)
+              if is_web:
+                  assert "**访问入口：** " + chr(96) + "http://<靶机IP>:80/" + chr(96) in text
+                  assert not re.search(r"(?i)hosts|dog\.test|dog\.htb", text)
+              else:
+                  assert not re.search(r"https?://|:\d{2,5}|\bhosts\b|dog\.test|dog\.htb", text, re.I), name
+              assert not re.search(r"从上一题|先完成上一题|不依赖上一题|从普通 Linux 用户权限出发", text), name
+
+          print("PASS: Dog immutable Manifest/seed, four Challenge mappings, cumulative Flags, category/tags, Hints and Web/non-Web entry disclosure")
+          PY

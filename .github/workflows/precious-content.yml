@@ -1,0 +1,63 @@
+name: Precious Challenge content contract
+
+on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "challenges/precious/**"
+      - "labs/precious/flags/**"
+      - "scripts/generate_precious_release.py"
+      - ".github/workflows/precious-content.yml"
+  pull_request:
+    paths:
+      - "challenges/precious/**"
+      - "labs/precious/flags/**"
+      - "scripts/generate_precious_release.py"
+      - ".github/workflows/precious-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  content-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify versioned Web Flag, metadata, entry and Hint
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_precious_release.py
+          python3 - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          manifest = json.loads(Path("labs/precious/flags/releases/0.1.0.json").read_text())
+          flag = manifest["flag"]
+          assert manifest["version"] == "0.1.0"
+          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
+          assert Path("labs/precious/flags/user.txt").read_text().strip() == flag
+
+          path = Path("challenges/precious/Precious.md")
+          content = path.read_text(encoding="utf-8")
+          front = re.match(r"(?s)^---\s*\n(.*?)\n---\s*\n", content)
+          assert front, "Challenge frontmatter missing"
+          meta = front.group(1)
+          assert re.search(r"(?m)^category:\s*Web Security\s*$", meta)
+          assert re.search(r"(?m)^level:\s*easy\s*$", meta)
+          assert re.search(r"(?m)^lab:\s*precious\s*$", meta)
+          assert re.findall(r"(?m)^  - (.+)$", meta) == ["Command Injection"]
+          assert "**访问入口：** http://<靶机IP>:8080/" in content
+          assert not re.search(r"https?://[^<\s]+|hosts file|hosts 文件|precious\.test", content, re.I)
+          blocks = re.findall(r"(?ms)^~~~quiz\s*\n(.*?)^~~~\s*$", content)
+          assert len(blocks) == 1
+          assert re.findall(r'(?m)^answer: "([^"]+)"$', blocks[0]) == [flag]
+          assert re.search(r"(?m)^kind:\s*flag\s*$", blocks[0])
+          assert re.search(r"(?m)^match:\s*trim\s*$", blocks[0])
+          hint = re.search(r"(?ms)^hint:\s*\|\s*\n((?:[ \t]+.*(?:\n|$))+)", blocks[0])
+          assert hint and hint.group(1).strip(), "Flag Hint must be non-empty"
+          assert "CVE-2022-25765" not in content
+          assert "SSH" not in content and "Root Flag" not in content
+          print("PASS: Precious 0.1.0 Manifest/seed, Easy difficulty, Web Security category, Command Injection Tag, IP:8080 entry and single Web Flag Quiz")
+          PY

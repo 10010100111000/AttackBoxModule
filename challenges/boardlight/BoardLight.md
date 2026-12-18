@@ -1,49 +1,51 @@
 ---
 category: Linux Privilege Escalation
 tags:
-  - Virtual Host
-  - CMS
-  - Code Injection
+  - PHP Code Injection
   - Credential Reuse
   - SSH
   - SUID
-  - Linux Privesc
-summary: 公司的宣传页只是门面。更深入的调查将逐步带你从企业业务系统走进 Linux 主机内部。
+summary: 客户只给了你一台服务器的地址，并表示他们的网站和主机都运行正常。至于这份保证有多可靠，还得亲自看看。
 level: easy
 lab: boardlight
 ---
 
-# BoardLight
+客户发来一封很短的邮件：
 
-BoardLight 的官网提供安全服务介绍和咨询功能。你接受委托，从其公开服务开始检查应用安全与主机权限边界，最终评估普通用户与系统管理权限之间的隔离程度。
+“我们是一家网络安全公司，自己的基础设施当然也很安全。最近准备做一次例行检查，麻烦你帮忙确认一下。”
 
-**起点：** `http://boardlight.trytopwn.test/`。将此域名映射到当前靶机 IP；实验环境不提供公共 DNS。需要访问后来发现的其他业务域名时，也请在本地 `hosts` 中添加解析。不要使用第三方靶场的原始域名。
+邮件末尾只有一个目标地址，没有账户，也没有其他说明。对方似乎觉得这已经足够了。
 
-提交每个阶段的 Flag。三个阶段共用**同一台机器**，不需要重新启动不同镜像。
 
 ~~~quiz
-title: 取得 CRM 服务账户的 Flag
+title: CRM 服务账户 Flag
 kind: flag
 prompt: |
-  在 Web 服务端获得应用服务账户权限，提交该权限范围的完整 Flag。
+  取得 Web 应用服务账户可读取的完整 Flag。
 answer: "TTP{zpiaxxbtwbg62g4g}"
 match: trim
+hint: |
+  从目标主机的公开服务开始调查。发现 CRM 应用后，检查其后台内容管理功能如何处理页面内容。
 ~~~
 
 ~~~quiz
-title: 取得普通 Linux 用户的 Flag
+title: larissa 用户 Flag
 kind: flag
 prompt: |
-  从现有立足点深入调查，取得主机普通用户的身份并提交完整 Flag。
+  取得 larissa 用户主目录中的完整 User Flag。
 answer: "TTP{nlth7teztkal4ney}"
 match: trim
+hint: |
+  检查 Web 应用实际使用的配置与主机账户之间是否存在凭据复用，再验证发现的凭据能否用于主机访问。
 ~~~
 
 ~~~quiz
-title: 取得系统管理员的 Flag
+title: Root Flag
 kind: flag
 prompt: |
-  在普通用户基础上审计主机权限边界，取得系统管理员权限并提交完整 Flag。
+  取得目标主机 root 权限，并提交完整 Root Flag。
 answer: "TTP{g5lz4un5hot7pp2y}"
 match: trim
+hint: |
+  检查主机上具有特殊权限的程序，确认其启动过程是否受到普通用户可影响内容的影响。
 ~~~

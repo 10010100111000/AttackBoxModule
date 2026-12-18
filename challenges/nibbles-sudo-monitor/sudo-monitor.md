@@ -1,6 +1,7 @@
 ---
 category: Linux Privilege Escalation
 tags:
+  - Information Disclosure
   - File Upload
   - Sudo
 summary: 主机维护任务被限制为执行指定脚本。检查这项限制是否真正保护了 root 权限。
@@ -8,9 +9,7 @@ level: easy
 lab: nibbles
 ---
 
-一台博客服务器保留着用于检查主机状态的维护脚本。系统管理员认为，这项任务已经被限制在指定的执行入口中。
-
-请从公开服务开始，独立调查这台主机的应用和本地权限配置。确认维护脚本的实际存储方式、文件权限与执行身份，最终验证系统的最高权限边界。
+这台博客主机保留着一项用于检查运行状态的维护任务。系统维护人员认为，sudo 规则已将它限制在指定脚本中。请检查应用账户与该脚本的权限关系，确认这项限制是否真正保护了 root 权限。
 
 ~~~quiz
 title: 定位博客应用目录
@@ -45,6 +44,40 @@ hint: |
   检查应用公开的用户资料文件，区分账户标识与站点配置中的名称。
 ~~~
 
+
+~~~quiz
+title: 确认管理员口令
+kind: question
+prompt: |
+  成功登录 Nibbleblog 管理后台时使用的密码是什么？
+answer: "nibbles"
+match: trim
+hint: |
+  确认管理员用户名后，检查是否使用了容易猜测的口令；不要假定 CMS 存在统一默认密码。
+~~~
+
+~~~quiz
+title: 确认上传漏洞编号
+kind: question
+prompt: |
+  Nibbleblog 4.0.3 My Image 插件认证后任意文件上传漏洞对应的 CVE 编号是什么？
+answer: "CVE-2015-6967"
+match: trim
+hint: |
+  根据产品名称、版本和插件上传行为，查找公开漏洞数据库中的对应记录。
+~~~
+
+~~~quiz
+title: 识别图片管理插件
+kind: question
+prompt: |
+  管理后台中负责博客图片配置的插件名称是什么？
+answer: "My Image"
+match: trim
+hint: |
+  登录后台后检查 Plugins 列表，确认实际安装的图片管理插件。
+~~~
+
 ~~~quiz
 title: 确认 PHP 执行用户
 kind: question
@@ -54,6 +87,17 @@ answer: "nibbler"
 match: trim
 hint: |
   通过应用的实际执行结果确认操作系统用户，不要将 Web 管理员账户与 Linux 用户混为一谈。
+~~~
+
+~~~quiz
+title: 提交应用服务账户 Flag
+kind: flag
+prompt: |
+  提交通过博客媒体管理功能取得的应用服务账户完整 Flag。
+answer: "TTP{pfvw6nihaxd4vizn}"
+match: trim
+hint: |
+  先沿着博客应用的正常管理流程取得命令执行能力，再确认该执行上下文能够读取的账户资料。
 ~~~
 
 ~~~quiz

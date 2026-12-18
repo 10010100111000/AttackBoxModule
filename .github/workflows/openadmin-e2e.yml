@@ -2,24 +2,14 @@ name: OpenAdmin baked-Flag single-instance ONA xajax and nano E2E
 
 on:
   push:
-    branches: [main]
+    branches: [main, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/openadmin/**"
-      - "challenges/openadmin/**"
-      - "challenges/openadmin-ona-xajax-rce/**"
-      - "challenges/openadmin-nano-sudo/**"
       - "scripts/generate_openadmin_release.py"
-      - ".github/workflows/openadmin-e2e.yml"
-      - ".github/workflows/openadmin-release.yml"
   pull_request:
     paths:
       - "labs/openadmin/**"
-      - "challenges/openadmin/**"
-      - "challenges/openadmin-ona-xajax-rce/**"
-      - "challenges/openadmin-nano-sudo/**"
       - "scripts/generate_openadmin_release.py"
-      - ".github/workflows/openadmin-e2e.yml"
-      - ".github/workflows/openadmin-release.yml"
   workflow_dispatch:
 
 permissions:
@@ -79,10 +69,11 @@ jobs:
           docker build --pull --progress=plain -t ttp-openadmin-attacker:ci -f labs/openadmin/tests/Dockerfile.attacker labs/openadmin/tests
           docker image inspect ttp-openadmin:ci --format 'TARGET_IMAGE_SIZE_BYTES={{.Size}}'
 
-      - name: Start one target with only image-baked Flags
+      - name: Run normal ONA checks and each Challenge against clean targets
         env:
           USER_FLAG: ${{ steps.flags.outputs.user }}
           ROOT_FLAG: ${{ steps.flags.outputs.root }}
+        shell: bash
         run: |
           set -euo pipefail
           network=openadmin-e2e
@@ -95,57 +86,66 @@ jobs:
           trap cleanup EXIT
           docker network create --internal "$network"
 
-          docker run -d --name "$target" --network "$network" --network-alias openadmin-target \
-            --memory 768m --pids-limit 512 --cpus 2 \
-            ttp-openadmin:ci >/dev/null
+          start_target() {
+            docker rm -f "$target" 2>/dev/null || true
+            docker run -d --name "$target" --network "$network" --network-alias openadmin-target \
+              --memory 768m --pids-limit 512 --cpus 2 \
+              ttp-openadmin:ci >/dev/null
 
-          if docker inspect -f '{{json .Config.Env}}' "$target" | grep -q 'OPENADMIN_STATIC_'; then
-            echo "ERROR: target received runtime Flag environment variables" >&2
-            exit 1
-          fi
-
-          ready=0
-          for attempt in $(seq 1 90); do
-            state=$(docker inspect -f '{{.State.Status}}' "$target")
-            health=$(docker inspect -f '{{.State.Health.Status}}' "$target")
-            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
-              docker logs "$target"
-              echo "OpenAdmin failed before becoming healthy"
+            if docker inspect -f '{{json .Config.Env}}' "$target" | grep -q 'OPENADMIN_STATIC_'; then
+              echo "ERROR: target received runtime Flag environment variables" >&2
               exit 1
             fi
-            if [ "$health" = "healthy" ]; then
-              ready=1
-              break
-            fi
-            sleep 2
-          done
-          test "$ready" = 1
 
-          if ! docker run --rm --network "$network" \
-            -v "$PWD/labs/openadmin/tests:/tests:ro" \
-            -e TARGET_URL=http://openadmin-target \
-            -e TARGET_HOST=openadmin-target \
-            ttp-openadmin-attacker:ci python3 /tests/normal_ona.py; then
-            echo "OpenAdmin MySQL session diagnostics:"
-            docker exec "$target" mysql -N -e "SELECT COUNT(*), SUM(expiry > UNIX_TIMESTAMP()), MAX(LENGTH(sesskey)), MAX(LENGTH(sessvalue)), SUM(sessvalue LIKE '%admin%') FROM ona_default.sessions;" || true
-            docker exec "$target" mysql -N -e "SELECT SHA2(sesskey,256), expiry > UNIX_TIMESTAMP(), LENGTH(sessvalue), LOCATE('admin',sessvalue) FROM ona_default.sessions ORDER BY expiry DESC LIMIT 10;" || true
-            echo "OpenAdmin PHP CLI session-handler probe:"
-            docker exec "$target" php -r '$base="/opt/ona/www"; $include="/opt/ona/www/include"; $_SERVER["SCRIPT_NAME"]="/ona/index.php"; $_SERVER["SERVER_NAME"]="openadmin-target.local"; $_SERVER["SERVER_PORT"]="80"; $_SERVER["HTTP_USER_AGENT"]="OpenAdmin session probe"; $_SERVER["REQUEST_URI"]="/ona/index.php"; $_SERVER["REQUEST_METHOD"]="GET"; $_SERVER["QUERY_STRING"]=""; require "/opt/ona/www/config/config.inc.php"; echo "handler=",ini_get("session.save_handler")," status=",session_status()," id_length=",strlen(session_id()),"\n"; $_SESSION["__ttp_session_probe"]="probe-value"; var_export(session_write_close()); echo "\n";' || true
-            docker exec "$target" mysql -N -e "SELECT COUNT(*), SUM(sessvalue LIKE '%probe-value%') FROM ona_default.sessions;" || true
-            exit 1
-          fi
+            ready=0
+            for attempt in $(seq 1 90); do
+              state=$(docker inspect -f '{{.State.Status}}' "$target")
+              health=$(docker inspect -f '{{.State.Health.Status}}' "$target")
+              if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+                docker logs "$target"
+                echo "OpenAdmin failed before becoming healthy"
+                exit 1
+              fi
+              if [ "$health" = "healthy" ]; then
+                ready=1
+                break
+              fi
+              sleep 2
+            done
+            test "$ready" = 1
+          }
 
+          # Ordinary application behavior is tested on a disposable instance,
+          # separate from all player-path runs.
+          echo "=== Fresh OpenAdmin normal application instance ==="
+          start_target
           docker run --rm --network "$network" \
             -v "$PWD/labs/openadmin/tests:/tests:ro" \
             -e TARGET_URL=http://openadmin-target \
             -e TARGET_HOST=openadmin-target \
-            -e EXPECTED_USER_FLAG="$USER_FLAG" \
-            -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
-            ttp-openadmin-attacker:ci python3 /tests/attack_path.py
+            ttp-openadmin-attacker:ci python3 /tests/normal_ona.py
+          docker stats --no-stream "$target" --format "OpenAdmin normal-app memory={{.MemUsage}} pids={{.PIDs}}"
+          docker rm -f "$target" >/dev/null
 
-          docker stats --no-stream "$target" --format "OpenAdmin memory={{.MemUsage}} pids={{.PIDs}}"
-          echo "PASS: one baked-Flag target completed ONA xajax -> www-data -> Jimmy -> SSH tunnel -> Joanna -> sudo nano UID 0"
-
+          # The integrated, User-focused and Root-focused Challenges each
+          # receive an entirely new ONA/MySQL/SSH target. Each run repeats
+          # every prerequisite from the public HTTP entry and retrieves only
+          # the exact versioned Flags through the real player path.
+          for challenge in integrated user root; do
+            echo "=== Fresh OpenAdmin Challenge instance: $challenge ==="
+            start_target
+            docker run --rm --network "$network" \
+              -v "$PWD/labs/openadmin/tests:/tests:ro" \
+              -e TARGET_URL=http://openadmin-target \
+              -e TARGET_HOST=openadmin-target \
+              -e CHALLENGE_MODE="$challenge" \
+              -e EXPECTED_USER_FLAG="$USER_FLAG" \
+              -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
+              ttp-openadmin-attacker:ci python3 /tests/attack_path.py
+            docker stats --no-stream "$target" --format "OpenAdmin $challenge memory={{.MemUsage}} pids={{.PIDs}}"
+            docker rm -f "$target" >/dev/null
+          done
+          echo "PASS: normal ONA workflow plus integrated, Network Diagnostics and Restricted Editor paths each used separate clean targets"
       - name: Record target image size
         if: always()
         run: docker image inspect ttp-openadmin:ci --format='IMAGE_SIZE_BYTES={{.Size}}' || true

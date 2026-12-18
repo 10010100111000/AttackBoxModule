@@ -2,6 +2,7 @@
 category: Web Security
 tags:
   - IDOR
+  - Broken Access Control
 summary: Ledger 运营团队维护卖家资料目录，普通卖家是否能访问不属于自己的内部记录？
 level: medium
 lab: ledger
@@ -9,7 +10,7 @@ lab: ledger
 
 Ledger 为供应商提供发票和商品管理服务，运营团队另有卖家资料目录。请从新注册的普通卖家账户开始，独立检查历史发票、开票商品和运营资料三个业务区域的访问边界，并提交相应的三项 Flag。
 
-**访问方式：** 使用平台分配的靶机 IP，通过 HTTP 访问 TCP/8000。
+**访问入口：** `http://<靶机 IP>:8000/`
 
 ~~~quiz
 title: 财务发票记录

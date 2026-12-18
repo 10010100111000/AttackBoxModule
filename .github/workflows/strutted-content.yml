@@ -1,0 +1,34 @@
+name: Strutted Challenge content validation
+
+on:
+  push:
+    branches:
+      - audit/main-labs-challenge-quality-20261214
+    paths:
+      - "challenges/strutted-web/**"
+      - "challenges/strutted-user/**"
+      - "challenges/strutted-linux/**"
+      - "labs/strutted/flags/**"
+      - "scripts/generate_strutted_release.py"
+      - ".github/workflows/strutted-content.yml"
+  pull_request:
+    paths:
+      - "challenges/strutted-web/**"
+      - "challenges/strutted-user/**"
+      - "challenges/strutted-linux/**"
+      - "labs/strutted/flags/**"
+      - "scripts/generate_strutted_release.py"
+      - ".github/workflows/strutted-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-content:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify immutable release and Challenge Flag answers
+        run: |
+          python3 scripts/generate_strutted_release.py --version 1.0.0 --check
+          git diff --exit-code -- labs/strutted/flags challenges/strutted-web challenges/strutted-user challenges/strutted-linux

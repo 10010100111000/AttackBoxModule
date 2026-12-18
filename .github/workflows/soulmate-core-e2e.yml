@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - lab/htb-soulmate
+      - audit/main-labs-challenge-quality-20261214
     paths:
       - "labs/soulmate/**"
       - "scripts/generate_soulmate_release.py"
@@ -12,7 +13,7 @@ on:
       - "challenges/soulmate-erlang-credentials/**"
       - "challenges/soulmate-ssh-foothold/**"
       - "challenges/soulmate-erlang-ssh/**"
-      - "challenges/soulmate/**"
+      - "challenges/soulmate-full-chain/**"
       - ".github/workflows/soulmate-core-e2e.yml"
   pull_request:
     paths:
@@ -23,7 +24,7 @@ on:
       - "challenges/soulmate-erlang-credentials/**"
       - "challenges/soulmate-ssh-foothold/**"
       - "challenges/soulmate-erlang-ssh/**"
-      - "challenges/soulmate/**"
+      - "challenges/soulmate-full-chain/**"
       - ".github/workflows/soulmate-core-e2e.yml"
 
 permissions:
@@ -85,17 +86,32 @@ jobs:
           assert not (root / "labs/soulmate/flags/web.txt").exists()
           assert not (root / "labs/soulmate/flags/credential.txt").exists()
           expected = {
-              "challenges/soulmate-crushftp-admin-access/CrushFTP Admin Access.md": [flags["admin"]],
-              "challenges/soulmate-php-webshell-upload/PHP Webshell Upload.md": [flags["web"]],
-              "challenges/soulmate-erlang-credentials/Erlang Credentials.md": [flags["credential"]],
-              "challenges/soulmate-ssh-foothold/SSH Foothold.md": [flags["user"]],
-              "challenges/soulmate-erlang-ssh/Erlang SSH.md": [flags["root"]],
-              "challenges/soulmate/Soulmate.md": [flags[n] for n in ("admin", "web", "credential", "user", "root")],
+              "challenges/soulmate-crushftp-admin-access/文件门户权限审查.md": [flags["admin"]],
+              "challenges/soulmate-php-webshell-upload/文件写入边界审查.md": [flags["admin"], flags["web"]],
+              "challenges/soulmate-erlang-credentials/服务身份资料审查.md": [flags["admin"], flags["web"], flags["credential"]],
+              "challenges/soulmate-ssh-foothold/主机账户访问审查.md": [flags["admin"], flags["web"], flags["credential"], flags["user"]],
+              "challenges/soulmate-erlang-ssh/系统服务权限审查.md": [flags[n] for n in ("admin", "web", "credential", "user", "root")],
+              "challenges/soulmate-full-chain/社区平台安全审计.md": [flags[n] for n in ("admin", "web", "credential", "user", "root")],
           }
           for filename, answers in expected.items():
               content = (root / filename).read_text()
-              assert "lab: soulmate" in content
-              assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == answers, filename
+              assert re.search(r"(?m)^lab: soulmate$", content), filename
+              assert re.search(r"(?m)^category:", content), filename
+              assert re.search(r"(?m)^tags:", content), filename
+              assert re.search(r"(?m)^summary:", content), filename
+              assert re.search(r"(?m)^level:", content), filename
+              if filename == "challenges/soulmate-full-chain/社区平台安全审计.md":
+                  assert "**初始访问入口：**" in content and "http://<靶机 IP>:80/" in content, f"{filename}: integrated Challenge must start at the public IP entry"
+                  assert "soulmate.trytopwn.test" not in content and "ftp.soulmate.trytopwn.test" not in content, f"{filename}: integrated Challenge must not disclose later VHosts"
+              elif filename == "challenges/soulmate-crushftp-admin-access/文件门户权限审查.md":
+                  assert "http://ftp.soulmate.trytopwn.test/" in content and "映射到靶机 IP" in content, f"{filename}: direct file-portal Web entry/mapping missing"
+              elif filename == "challenges/soulmate-php-webshell-upload/文件写入边界审查.md":
+                  assert "http://ftp.soulmate.trytopwn.test/" in content and "http://soulmate.trytopwn.test/" in content and "映射到靶机 IP" in content, f"{filename}: required file and community Web entries missing"
+              else:
+                  assert "http://" not in content and "https://" not in content and "soulmate.trytopwn.test" not in content, f"{filename}: non-Web Challenge must not expose an HTTP entry or hidden VHost"
+              assert content.count('answer: "') == len(answers), filename
+              for answer in answers:
+                  assert f'answer: "{answer}"' in content, filename
           start_script = (root / "labs/soulmate/erlang/start.escript").read_text()
           assert f"%% TTP_CREDENTIAL_FLAG: {flags['credential']}" in start_script
           assert "app_settings.web_flag" in (root / "scripts/generate_soulmate_release.py").read_text()
@@ -174,10 +190,53 @@ jobs:
           docker exec soulmate bash -lc "find /var/www/soulmate.htb -type f -name '*.php' -print0 | xargs -0 -n1 php -l"
           docker cp labs/soulmate/tests/webshell-probe.php soulmate:/tmp/webshell-probe.php
           docker exec soulmate php -l /tmp/webshell-probe.php
-      - name: Verify CVE-2025-31161, CrushFTP VFS download and PHP upload as a player
-        run: .venv/bin/python labs/soulmate/tests/crushftp-player.py
-      - name: Run dating-site flows, OpenSSH foothold, CVE-2025-32433 and Erlang REPL root checks
-        run: .venv/bin/python labs/soulmate/tests/acceptance.py
+      - name: Verify all five independent Challenge paths from fresh targets
+        shell: bash
+        run: |
+          set -euo pipefail
+          persistence_ci_username="$CI_TEST_USERNAME"
+          persistence_ci_password="$CI_TEST_PASSWORD"
+          start_clean_target() {
+            docker rm -f soulmate >/dev/null 2>&1 || true
+            docker run -d --name soulmate \
+              --memory 1g --cpus 2 --pids-limit 192 \
+              -p 127.0.0.1:18080:80 \
+              -p 127.0.0.1:18022:22 \
+              ttp-soulmate:full >/dev/null
+            ready=0
+            for attempt in $(seq 1 480); do
+              state="$(docker inspect -f '{{.State.Status}}' soulmate)"
+              health="$(docker inspect -f '{{.State.Health.Status}}' soulmate)"
+              if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+                docker inspect -f '{{json .State.Health.Log}}' soulmate || true
+                docker logs soulmate
+                return 1
+              fi
+              if [ "$health" = healthy ]; then ready=1; break; fi
+              sleep 1
+            done
+            test "$ready" = 1
+          }
+          for stage in admin web credential user root; do
+            if [ "$stage" != admin ]; then start_clean_target; fi
+            echo "=== Clean target, public-entry replay: Soulmate $stage Challenge ==="
+            export SOULMATE_STAGE="$stage"
+            export CRUSHFTP_CI_USERNAME="soulmate_${stage}_$(openssl rand -hex 4)"
+            export CRUSHFTP_CI_PASSWORD="FTP-$(openssl rand -hex 20)"
+            .venv/bin/python labs/soulmate/tests/crushftp-player.py
+            if [ "$stage" = user ]; then
+              export CI_TEST_USERNAME="soulmate_user_ci"
+              export CI_TEST_PASSWORD="CI-$(openssl rand -hex 20)"
+              .venv/bin/python labs/soulmate/tests/acceptance.py
+            elif [ "$stage" = root ]; then
+              # Reuse the persistent account from GITHUB_ENV; the post-restart
+              # business-data check verifies this exact account and password.
+              export CI_TEST_USERNAME="$persistence_ci_username"
+              export CI_TEST_PASSWORD="$persistence_ci_password"
+              .venv/bin/python labs/soulmate/tests/acceptance.py
+            fi
+          done
+          echo "PASS: all five focused Challenges independently replayed from five clean target containers and the public entry; Root path includes CVE-2025-32433 and authenticated Erlang REPL verification"
       - name: Restart target and verify business-data persistence
         run: |
           set -euo pipefail

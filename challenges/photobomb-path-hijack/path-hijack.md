@@ -1,25 +1,36 @@
 ---
-summary: 已取得 wizard 用户权限。审计系统维护脚本调用外部命令时的环境与路径信任。
+category: Linux Privilege Escalation
+tags:
+  - Command Injection
+  - Sudo
+  - PATH Hijacking
+summary: 照片服务账户拥有一项免密维护操作。检查脚本调用外部程序时是否信任了可被低权限用户影响的环境。
 level: easy
 lab: photobomb
 ---
 
-# 场景
+# 维护脚本权限审查
 
-你已经获得照片打印服务运行账户的执行权限。系统管理员为该账户配置了一项免密维护操作，用于整理原始图片文件。
-
-请检查维护脚本如何定位并调用系统程序，以及当前用户是否能够影响该过程。
-
-# 任务
-
-利用维护操作中的权限边界问题取得 root 权限，并提交 Root Flag。
+Photobomb 的维护脚本负责整理原始图片文件。请从平台提供的目标开始，调查应用运行账户的权限，并检查该账户可使用的维护操作，最终取得 root 权限。
 
 ~~~quiz
-title: Maintenance Path
+title: 照片打印服务用户的 Flag
 kind: flag
 prompt: |
-  审计当前账户可执行的免密维护脚本，取得 root 权限并提交 Root Flag。
+  取得照片打印应用运行用户的执行权限后，提交该账户对应的完整 User Flag。
+answer: "TTP{izpcsw254hd7jyco}"
+match: trim
+hint: |
+  检查公开服务的认证信息和打印功能，观察 filetype 参数如何进入服务端命令。取得应用运行账户权限后，再调查该账户获准执行的维护操作。
+~~~
+
+~~~quiz
+title: Root Flag
+kind: flag
+prompt: |
+  利用免密维护脚本中的环境信任问题取得 root 权限，提交完整 Root Flag。
 answer: "TTP{eyulrmsymzel4f2j}"
 match: trim
-hint: 比较日常维护操作的授权范围与实际执行环境。
+hint: |
+  取得应用运行账户权限后，检查 sudo -l，阅读授权脚本及其 Bash 配置，重点关注 PATH、SETENV 和未使用绝对路径的外部命令。
 ~~~

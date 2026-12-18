@@ -1,0 +1,105 @@
+name: NodeBlog Challenge content contract
+
+on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "challenges/nodeblog-nosql/**"
+      - "challenges/nodeblog-xxe/**"
+      - "challenges/nodeblog-complete/**"
+      - "labs/nodeblog/flags/**"
+      - "scripts/generate_nodeblog_release.py"
+      - "docs/CHALLENGE_TAXONOMY.md"
+      - ".github/workflows/nodeblog-content.yml"
+  pull_request:
+    paths:
+      - "challenges/nodeblog-nosql/**"
+      - "challenges/nodeblog-xxe/**"
+      - "challenges/nodeblog-complete/**"
+      - "labs/nodeblog/flags/**"
+      - "scripts/generate_nodeblog_release.py"
+      - "docs/CHALLENGE_TAXONOMY.md"
+      - ".github/workflows/nodeblog-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  content-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify stable release artifacts and cumulative Challenge contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_nodeblog_release.py
+          python3 scripts/generate_nodeblog_release.py --version 0.1.0
+          git diff --exit-code -- labs/nodeblog/flags challenges/nodeblog-nosql challenges/nodeblog-xxe challenges/nodeblog-complete
+          python3 - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          manifest = json.loads(Path("labs/nodeblog/flags/releases/0.1.0.json").read_text())
+          assert manifest["version"] == "0.1.0"
+          flags = list(manifest["flags"].values())
+          assert len(flags) == 3 and len(set(flags)) == 3
+          for value in flags:
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value), value
+
+          seed_paths = [
+              "labs/nodeblog/flags/flag01.txt",
+              "labs/nodeblog/flags/flag02.txt",
+              "labs/nodeblog/flags/user.txt",
+          ]
+          for path, value in zip(seed_paths, flags):
+              assert Path(path).read_text().strip() == value, path
+
+          contracts = [
+              ("challenges/nodeblog-nosql/Backstage Pass.md", "easy",
+               ["NoSQLi"], flags[:1]),
+              ("challenges/nodeblog-xxe/Paper Trail.md", "medium",
+               ["NoSQLi", "XXE"], flags[:2]),
+              ("challenges/nodeblog-complete/Ghost Session.md", "hard",
+               ["NoSQLi", "XXE", "Insecure Deserialization"], flags[:3]),
+          ]
+          for path, level, expected_tags, expected_flags in contracts:
+              text = Path(path).read_text()
+              frontmatter = text.split("---", 2)[1]
+              assert re.search(r"(?m)^category: Web Security$", frontmatter), path
+              assert re.search(rf"(?m)^level: {level}$", frontmatter), path
+              assert re.search(r"(?m)^lab: nodeblog$", frontmatter), path
+              tags = re.findall(r"(?m)^  - (.+)$", frontmatter)
+              assert tags == expected_tags, (path, tags, expected_tags)
+              assert re.search(r'(?m)^summary: ".+"$', frontmatter), path
+              assert "**访问入口：** http://<靶机 IP>:5000/" in text, path
+              assert "hosts" not in text.lower(), path
+
+              blocks = [part.split("\n" + chr(96) * 3, 1)[0] for part in text.split(chr(96) * 3 + "quiz\n")[1:]]
+              answers = []
+              for index, block in enumerate(blocks, 1):
+                  lines = block.splitlines()
+                  kind = next((line.split(":", 1)[1].strip() for line in lines if line.startswith("kind:")), None)
+                  answer = next((line.split(":", 1)[1].strip().strip('"') for line in lines if line.startswith("answer:")), None)
+                  hint_index = next((i for i, line in enumerate(lines) if line.startswith("hint:")), None)
+                  assert kind == "flag" and answer, f"{path}: Quiz {index} kind/answer"
+                  assert hint_index is not None, f"{path}: Quiz {index} missing Hint"
+                  hint = lines[hint_index].split(":", 1)[1].strip()
+                  if hint == "|":
+                      hint = "\n".join(line.strip() for line in lines[hint_index + 1:] if line.startswith("  "))
+                  assert hint.strip(), f"{path}: Quiz {index} empty Hint"
+                  assert any(line.strip() == "match: trim" for line in lines), f"{path}: Quiz {index} match rule"
+                  answers.append(answer)
+              assert answers == expected_flags, (path, answers, expected_flags)
+
+              for leak in ("node-serialize", "libxmljs2", "CVE-2017-5941",
+                           "/opt/blog/", "/home/nodeblog/", "flag01.txt",
+                           "flag02.txt", "flag03.txt"):
+                  assert leak.lower() not in text.lower(), (path, leak)
+
+          complete = Path("challenges/nodeblog-complete/Ghost Session.md").read_text()
+          assert "SSH" not in complete and "Linux root" not in complete
+          print("PASS: NodeBlog 0.1.0 Manifest/seeds, cumulative Flags, Quiz Hints, categories, Tags, IP:5000 entry and Web-only scope")
+          PY
+          ruby -e 'require "yaml"; YAML.parse_file(".github/workflows/nodeblog-e2e.yml"); puts "PASS: NodeBlog E2E workflow YAML syntax"'

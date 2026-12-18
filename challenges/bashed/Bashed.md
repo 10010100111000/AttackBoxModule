@@ -1,36 +1,42 @@
 ---
-summary: 从普通网站开始调查开发团队留下的工具与系统维护流程。
+category: Linux Privilege Escalation
+tags:
+  - Web Shell
+  - Sudo
+  - Cron
+summary: 一台开发服务器准备交接。旧工具还在，维护任务也还在，至于它们是否应该继续留在这里，就没人说得清了。
 level: easy
 lab: bashed
 ---
 
-# 场景
+“这台机器还有人在维护吗？”
 
-一台服务器提供简单的网站，页面提到开发团队仍在维护内部工具。网站本身没有明显的管理入口，但主机可能暴露了未被公开链接的开发资源。
+“没有吧，开发团队去年就搬走了。”
 
-你受委托检查这台主机。请从公开网站与正常页面开始，调查 Web 服务能够访问的功能，以及这些功能背后的系统权限。
+“那网站为什么还开着？”
 
-# 任务
+“这个嘛……可能忘了关。”
 
-1. 找到开发环境中暴露的交互工具，取得 Web 服务账户的执行权限并提交 User Flag。
-2. 调查该账户可用的系统权限与后台维护任务，取得 root 权限并提交 Root Flag。
+交接会议就这样结束了。你接过目标信息，决定亲自看看这台被大家遗忘的旧机器。
 
 ~~~quiz
-title: 获取用户权限 (User Flag)
+title: 获取 User Flag
 kind: flag
 prompt: |
-  从公开网站开始侦察，发现开发团队留下的工具并取得 Web 服务账户的执行权限，提交 User Flag。
+  提交 arrexel 用户主目录中保存的完整 User Flag。
 answer: "TTP{wwbukzq7xisxgmmf}"
 match: trim
-hint: 检查未被首页直接链接的开发资源，以及它们提供的交互能力。
+hint: |
+  阅读开发团队留下的公开项目资料，找到仍在服务器上提供的浏览器命令工具，并确认它实际使用的系统身份。
 ~~~
 
 ~~~quiz
-title: 系统特权提升 (Root Flag)
+title: 获取 Root Flag
 kind: flag
 prompt: |
-  从 Web 服务账户继续调查系统账户、脚本目录和后台任务，取得 root 权限并提交 Root Flag。
+  取得目标容器内 root 权限后，提交 /root/root.txt 中保存的完整 Root Flag。
 answer: "TTP{paki4ivaoqs5rej6}"
 match: trim
-hint: 留意由高权限账户定期执行的脚本，以及低权限账户能否修改这些脚本。
+hint: |
+  检查当前账户能够使用的高权限操作，并观察计划任务所执行的文件与高权限输出之间的关系，留意相关文件的所有者和更新时间。
 ~~~

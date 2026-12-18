@@ -1,0 +1,74 @@
+name: Pebbles Challenge content contract
+
+on:
+  push:
+    branches: [main, audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "challenges/camera-database/Camera Database.md"
+      - "labs/pebbles/flags/releases/**"
+      - "labs/pebbles/flags/root.txt"
+      - ".github/workflows/pebbles-challenge-contract.yml"
+  pull_request:
+    paths:
+      - "challenges/camera-database/Camera Database.md"
+      - "labs/pebbles/flags/releases/**"
+      - "labs/pebbles/flags/root.txt"
+      - ".github/workflows/pebbles-challenge-contract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  challenge-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Challenge metadata, entry, Quiz and Flag mapping
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import re
+
+          root = pathlib.Path(".")
+          challenge_path = root / "challenges/camera-database/Camera Database.md"
+          challenge = challenge_path.read_text(encoding="utf-8")
+          flag = (root / "labs/pebbles/flags/root.txt").read_text(encoding="utf-8").strip()
+          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag), "invalid Root Flag format"
+
+          manifests = sorted((root / "labs/pebbles/flags/releases").glob("*.json"))
+          matches = []
+          for path in manifests:
+              manifest = json.loads(path.read_text(encoding="utf-8"))
+              assert manifest.get("version") == path.stem, f"Manifest version mismatch: {path}"
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", manifest.get("flag", "")), f"invalid Flag in {path}"
+              if manifest["flag"] == flag:
+                  matches.append(path)
+          assert len(matches) == 1, f"expected one Manifest matching root.txt, found {len(matches)}"
+
+          for required in (
+              "category: Linux Privilege Escalation",
+              "level: hard",
+              "lab: pebbles",
+              "http://<靶机IP>:3305/",
+          ):
+              assert required in challenge, f"Challenge contract missing: {required}"
+          assert re.search(r"(?m)^tags:\n  - SQLi$", challenge), "SQLi Tag is missing"
+
+          blocks = re.findall(r"(?ms)^~~~quiz\s*\n(.*?)^~~~\s*$", challenge)
+          flags = [b for b in blocks if re.search(r"(?m)^kind:\s*flag\s*$", b)]
+          questions = [b for b in blocks if re.search(r"(?m)^kind:\s*question\s*$", b)]
+          assert len(flags) == 1, "expected exactly one Flag Quiz"
+          assert len(questions) >= 5, "expected at least five guided Question checkpoints"
+          answers = re.findall(r'(?m)^answer: "([^"]+)"$', flags[0])
+          assert answers == [flag], "Flag Quiz answer does not match root.txt and Manifest"
+          for index, block in enumerate(questions, start=1):
+              assert re.search(r"(?m)^prompt:\s*\|$", block), f"Question {index} prompt missing"
+              assert re.search(r'(?m)^answer: ".+"$', block), f"Question {index} answer missing"
+              assert re.search(r"(?m)^hint:\s*\|$", block), f"Question {index} Hint missing"
+
+          assert "无需配置 hosts" in challenge, "Web entry must state no hosts mapping is required"
+          print(f"PASS: metadata, IP:3305 entry, {len(questions)} Questions, one Flag and Manifest mapping")
+          PY

@@ -1,0 +1,174 @@
+name: Progressive Challenge Flag and Hint consistency
+
+on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "challenges/base/**"
+      - "challenges/base-web/**"
+      - "challenges/bashed/**"
+      - "challenges/bashed-phpbash-webshell/**"
+      - "challenges/bashed-root-cron/**"
+      - "challenges/boardlight/**"
+      - "challenges/boardlight-user/**"
+      - "challenges/boardlight-web/**"
+      - "challenges/dog/**"
+      - "challenges/dog-blog-access/**"
+      - "challenges/dog-user/**"
+      - "challenges/dog-site-maintenance/**"
+      - "challenges/guardian/**"
+      - "labs/guardian/flags/releases/0.1.0.json"
+      - "challenges/horizontall-stage-one/**"
+      - "challenges/horizontall-stage-two/**"
+      - "challenges/shared/**"
+      - "challenges/shared-cookie/**"
+      - "challenges/shared-ipython/**"
+      - "challenges/shared-redis/**"
+      - "challenges/shocker/**"
+      - "challenges/shocker-cgi-shellshock/**"
+      - "challenges/shocker-sudo-perl/**"
+      - "challenges/strutted-web/**"
+      - "challenges/strutted-user/**"
+      - "challenges/strutted-linux/**"
+      - "challenges/trick-payroll-records/**"
+      - "challenges/trick-file-disclosure/**"
+      - "challenges/trick-marketing-access/**"
+      - "challenges/trick-service-recovery/**"
+      - "challenges/underpass/**"
+      - "challenges/underpass-mosh/**"
+      - "challenges/underpass-snmp/**"
+      - "challenges/union/**"
+      - "challenges/union-ssh-credential-reuse/**"
+      - "scripts/generate_base_release.py"
+      - "scripts/generate_boardlight_release.py"
+      - "scripts/generate_bashed_release.py"
+      - "scripts/generate_shared_release.py"
+      - "scripts/generate_shocker_release.py"
+      - "scripts/test_generate_shocker_release.py"
+      - "scripts/generate_strutted_release.py"
+      - "scripts/generate_trick_release.py"
+      - "scripts/generate_underpass_release.py"
+      - "scripts/generate_union_release.py"
+      - "scripts/generate_dog_release.py"
+      - "labs/horizontall/scripts/generate_release.py"
+      - "labs/horizontall/tests/challenge_copy_check.py"
+      - ".github/workflows/challenge-progressive-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-progressive-content:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify Guardian full Root Challenge contract
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          challenge = Path("challenges/guardian/Guardian University.md").read_text()
+          manifest = json.loads(Path("labs/guardian/flags/releases/0.1.0.json").read_text())
+          frontmatter = challenge.split("---", 2)[1]
+          assert "category: Linux Privilege Escalation" in frontmatter
+          for tag in ("IDOR", "XSS", "CSRF", "LFI", "Password Cracking", "SSH", "Sudo"):
+              assert "  - " + tag in frontmatter
+          assert "http://" not in challenge and ":80/" not in challenge
+          assert "guardian.trytopwn.test" not in challenge
+          blocks = [item.split(chr(10) + "~~~", 1)[0] for item in challenge.split("~~~quiz" + chr(10))[1:]]
+          answers = []
+          for block in blocks:
+              lines = block.splitlines()
+              kind = next((line.split(":", 1)[1].strip() for line in lines if line.startswith("kind:")), None)
+              answer = next((line.split(":", 1)[1].strip().strip('"') for line in lines if line.startswith("answer:")), None)
+              hint = next((line.split(":", 1)[1].strip() for line in lines if line.startswith("hint:")), None)
+              assert kind == "flag" and answer and hint, "Guardian Quiz must contain a Flag answer and Hint"
+              answers.append(answer)
+          assert answers == list(manifest["flags"].values())
+          assert len(answers) == 7
+          print("PASS: Guardian is one complete Root Challenge with seven ordered Manifest Flags and no disclosed HTTP entry")
+          PY
+
+      - name: Verify Base shared Web/User Flag and Root Flag
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          import json
+
+          manifest = json.loads(Path("labs/base/flags/releases/0.2.0.json").read_text())
+          web_flag = manifest["web_flag"]
+          user_flag = manifest["user_flag"]
+          root_flag = manifest["root_flag"]
+          assert len({web_flag, user_flag, root_flag}) == 3
+
+          def flag_answers(path):
+              content = Path(path).read_text()
+              answers = {}
+              for block in content.split("~~~quiz")[1:]:
+                  quiz = block.split("~~~", 1)[0]
+                  title = next((line.removeprefix("title:").strip() for line in quiz.splitlines() if line.startswith("title:")), None)
+                  answer = next((line[len('answer: "'): -1] for line in quiz.splitlines() if line.startswith('answer: "') and line.endswith('"')), None)
+                  if title and answer and "kind: flag" in quiz:
+                      answers[title] = answer
+              return answers
+
+          integrated = flag_answers("challenges/base/Base.md")
+          web = flag_answers("challenges/base-web/Base Web.md")
+          assert integrated.get("获取 Web Flag") == web_flag
+          assert integrated.get("获取 User Flag") == user_flag
+          assert integrated.get("获取 Root Flag") == root_flag
+          assert web.get("Web 服务账户 Flag") == web_flag
+          print("PASS: Base Web-only uses Web Flag; integrated Challenge accumulates distinct Web, User and Root Flags")
+          PY
+
+      - name: Verify versioned Challenge Flag mappings
+        env:
+          PYTHONPYCACHEPREFIX: /tmp/pycache
+        run: |
+          set -euo pipefail
+          python3 -m py_compile \
+            scripts/generate_base_release.py \
+            scripts/generate_boardlight_release.py \
+            scripts/generate_bashed_release.py \
+            scripts/generate_shared_release.py \
+            scripts/generate_shocker_release.py \
+            scripts/test_generate_shocker_release.py \
+            scripts/generate_strutted_release.py \
+            scripts/generate_trick_release.py \
+            scripts/generate_underpass_release.py \
+            scripts/generate_union_release.py \
+            scripts/generate_dog_release.py \
+            labs/horizontall/scripts/generate_release.py \
+            labs/horizontall/tests/challenge_copy_check.py
+
+          python3 scripts/generate_boardlight_release.py --version 1.0.0
+          python3 scripts/generate_bashed_release.py --version 0.1.0
+          python3 scripts/generate_shared_release.py --version 0.1.0
+          python3 scripts/generate_shocker_release.py --version 0.1.0 --check
+          python3 -m unittest discover -s scripts -p test_generate_shocker_release.py
+          python3 scripts/generate_strutted_release.py --version 1.0.0 --check
+          python3 scripts/generate_trick_release.py --version 0.1.0
+          python3 scripts/generate_underpass_release.py --version 0.1.0
+          python3 scripts/generate_union_release.py --version 0.1.0
+          python3 scripts/generate_dog_release.py --version 0.1.0 --check
+          python3 labs/horizontall/scripts/generate_release.py --version 0.1.0
+          python3 labs/horizontall/tests/challenge_copy_check.py
+
+      - name: Ensure generators did not alter the committed release contract
+        run: |
+          set -euo pipefail
+          git diff --exit-code -- \
+            labs/boardlight/flags challenges/boardlight challenges/boardlight-user challenges/boardlight-web \
+            labs/bashed/flags challenges/bashed challenges/bashed-phpbash-webshell challenges/bashed-root-cron \
+            labs/shared/flags challenges/shared challenges/shared-cookie challenges/shared-ipython challenges/shared-redis \
+            labs/shocker/flags challenges/shocker challenges/shocker-cgi-shellshock challenges/shocker-sudo-perl \
+            labs/strutted/flags challenges/strutted-web challenges/strutted-user challenges/strutted-linux \
+            labs/trick/flags labs/trick/user_flag.txt labs/trick/root_flag.txt challenges/trick-payroll-records challenges/trick-file-disclosure challenges/trick-marketing-access challenges/trick-service-recovery \
+            labs/underpass/flags challenges/underpass challenges/underpass-mosh challenges/underpass-snmp \
+            labs/union/flags challenges/12-union-qualifier challenges/union-ssh-credential-reuse challenges/union \
+            labs/dog/flags challenges/dog challenges/dog-blog-access challenges/dog-user challenges/dog-site-maintenance \
+            labs/horizontall/flags challenges/horizontall-stage-one challenges/horizontall-stage-two

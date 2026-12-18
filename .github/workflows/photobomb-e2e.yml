@@ -1,12 +1,15 @@
-name: Photobomb versioned Flags and single-instance command injection E2E
+name: Photobomb versioned Flags and independent Challenge E2E
 
 on:
+  push:
+    branches: [main, audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "labs/photobomb/**"
+      - "scripts/generate_photobomb_release.py"
+      - ".github/workflows/photobomb-e2e.yml"
   pull_request:
     paths:
       - "labs/photobomb/**"
-      - "challenges/photobomb/**"
-      - "challenges/photobomb-image-conversion/**"
-      - "challenges/photobomb-path-hijack/**"
       - "scripts/generate_photobomb_release.py"
       - ".github/workflows/photobomb-e2e.yml"
   workflow_dispatch:
@@ -25,9 +28,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  photobomb-single-instance-e2e:
+  photobomb-independent-e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,7 +47,8 @@ jobs:
           if [ "$EVENT_NAME" = pull_request ]; then
             RELEASE_VERSION=0.0.0-ci
           else
-            RELEASE_VERSION="${INPUT_VERSION:-0.1.0}"
+            RELEASE_VERSION="$INPUT_VERSION"
+            if [ -z "$RELEASE_VERSION" ]; then RELEASE_VERSION=0.1.0; fi
           fi
           python3 scripts/generate_photobomb_release.py --version "$RELEASE_VERSION"
           manifest="labs/photobomb/flags/releases/$RELEASE_VERSION.json"
@@ -56,13 +60,17 @@ jobs:
           echo "version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
           echo "Photobomb versioned Flag generation and same-version idempotency: PASS"
 
-      - name: Verify Manifest, baked seeds and all Challenge answers
+      - name: Verify Manifest, baked seeds and Challenge taxonomy
         id: flags
         env:
           RELEASE_VERSION: ${{ steps.release.outputs.version }}
         run: |
           python3 - <<'PY'
-          import json, os, pathlib, re
+          import json
+          import os
+          import pathlib
+          import re
+
           root = pathlib.Path(".")
           version = os.environ["RELEASE_VERSION"]
           manifest = json.loads((root / f"labs/photobomb/flags/releases/{version}.json").read_text())
@@ -74,83 +82,121 @@ jobs:
               assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value)
               assert (root / f"labs/photobomb/flags/{name}.txt").read_text().strip() == value
               print("::add-mask::" + value)
+
           checks = {
-              "challenges/photobomb/Photobomb.md": [flags["user"], flags["root"]],
-              "challenges/photobomb-image-conversion/image-conversion.md": [flags["user"]],
-              "challenges/photobomb-path-hijack/path-hijack.md": [flags["root"]],
+              "challenges/photobomb/Photobomb.md": {
+                  "answers": [flags["user"], flags["root"]],
+                  "category": "Linux Privilege Escalation",
+                  "tags": ["Command Injection", "Sudo", "PATH Hijacking"],
+              },
+              "challenges/photobomb-image-conversion/image-conversion.md": {
+                  "answers": [flags["user"]],
+                  "category": "Web Security",
+                  "tags": ["Command Injection"],
+              },
+              "challenges/photobomb-path-hijack/path-hijack.md": {
+                  "answers": [flags["user"], flags["root"]],
+                  "category": "Linux Privilege Escalation",
+                  "tags": ["Command Injection", "Sudo", "PATH Hijacking"],
+              },
           }
           for filename, expected in checks.items():
-              content = (root / filename).read_text()
+              content = (root / filename).read_text(encoding="utf-8")
               answers = re.findall(r'(?m)^answer: "([^"]+)"$', content)
-              assert answers == expected, (filename, answers)
-              assert re.search(r"(?m)^lab: photobomb$", content)
+              assert answers == expected["answers"], (filename, answers)
+              assert re.search(r"(?m)^lab: photobomb$", content), filename
+              front = re.match(r"(?s)^---\s*\n(.*?)\n---\s*\n", content)
+              assert front, f"{filename}: frontmatter missing"
+              meta = front.group(1)
+              assert re.search(r"(?m)^category:\s*" + re.escape(expected["category"]) + r"\s*$", meta), filename
+              tags = re.findall(r"(?m)^  - (.+)$", meta)
+              assert tags == expected["tags"], (filename, tags)
+              if filename != "challenges/photobomb-path-hijack/path-hijack.md":
+                  assert "http://<靶机IP>:80/" in content, filename
+              else:
+                  assert not re.search(r"https?://|靶机IP|hosts", content, re.I), filename
+              blocks = re.findall(r"(?ms)^~~~quiz\s*\n(.*?)^~~~\s*$", content)
+              assert len(blocks) == len(expected["answers"]), (filename, len(blocks))
+              for index, block in enumerate(blocks, 1):
+                  assert re.search(r"(?m)^kind:\s*flag\s*$", block), (filename, index)
+                  assert re.search(r"(?m)^hint:\s*\|", block), (filename, index)
+
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               output.write(f"user={flags['user']}\n")
               output.write(f"root={flags['root']}\n")
-          print("Manifest = image-baked seeds = all three Challenge mappings: PASS")
+          print("PASS: Manifest, baked seeds, all Challenge answers, categories, tags, entries and Hints")
           PY
 
-      - name: Build the real Photobomb target and independent attacker
+      - name: Build the real Photobomb target, attacker and desktop browser
         run: |
+          set -euo pipefail
           docker build --pull --progress=plain -t ttp-photobomb:ci -f labs/photobomb/Dockerfile labs/photobomb
           docker build --pull --progress=plain -t ttp-photobomb-attacker:ci -f labs/photobomb/tests/Dockerfile.attacker labs/photobomb/tests
+          docker build --pull --progress=plain -t ttp-photobomb-browser:e2e -f labs/photobomb/tests/Dockerfile.browser labs/photobomb/tests
           docker image inspect ttp-photobomb:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
-          docker image inspect ttp-photobomb-attacker:ci --format 'ATTACKER_IMAGE_BYTES={{.Size}}'
 
-      - name: Build temporary desktop Chromium browser
-        run: |
-          docker build --pull --progress=plain -t ttp-photobomb-browser:e2e \
-            -f labs/photobomb/tests/Dockerfile.browser labs/photobomb/tests
-
-      - name: Run the complete network-only attack path on one clean instance
+      - name: Run browser UI and each Challenge on separate clean targets
         env:
           EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
           EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
         shell: bash
         run: |
           set -euo pipefail
+          network=photobomb-e2e
           cleanup() {
             mkdir -p artifacts
             docker cp photobomb-browser:/home/pwuser/photobomb/artifacts/. artifacts/ 2>/dev/null || true
             docker logs --tail 80 photobomb-browser 2>/dev/null || true
             docker logs --tail 120 photobomb-target 2>/dev/null || true
             docker rm -f photobomb-browser photobomb-attacker photobomb-target 2>/dev/null || true
-            docker network rm photobomb-e2e 2>/dev/null || true
-            docker image rm ttp-photobomb-browser:e2e ttp-photobomb-attacker:ci ttp-photobomb:ci 2>/dev/null || true
+            docker network rm "$network" 2>/dev/null || true
           }
           trap cleanup EXIT
-          docker network create --internal photobomb-e2e
+          docker network create --internal "$network" >/dev/null
 
-          docker run -d --name photobomb-target --network photobomb-e2e \
-            --network-alias photobomb-target --memory 192m --cpus 1 --pids-limit 128 \
-            ttp-photobomb:ci >/dev/null
+          start_target() {
+            docker rm -f photobomb-target >/dev/null 2>&1 || true
+            docker run -d --name photobomb-target --network "$network" \
+              --network-alias photobomb-target --memory 192m --cpus 1 --pids-limit 128 \
+              ttp-photobomb:ci >/dev/null
+            ready=0
+            for attempt in $(seq 1 60); do
+              state=$(docker inspect -f '{{.State.Status}}' photobomb-target)
+              health=$(docker inspect -f '{{.State.Health.Status}}' photobomb-target)
+              if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+                docker logs photobomb-target
+                echo "Photobomb failed before becoming healthy" >&2
+                exit 1
+              fi
+              if [ "$health" = "healthy" ]; then ready=1; break; fi
+              sleep 2
+            done
+            test "$ready" = 1
+          }
 
-          ready=0
-          for attempt in $(seq 1 60); do
-            state=$(docker inspect -f '{{.State.Status}}' photobomb-target)
-            health=$(docker inspect -f '{{.State.Health.Status}}' photobomb-target)
-            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
-              docker logs photobomb-target
-              echo "Photobomb failed before becoming healthy"
-              exit 1
-            fi
-            if [ "$health" = "healthy" ]; then ready=1; break; fi
-            sleep 2
+          # The browser receives a pristine target; its print cache cannot
+          # affect the attacker's conversion or later Challenge instances.
+          start_target
+          docker run --name photobomb-browser --network "$network" \
+            -e TARGET_URL=http://photobomb-target ttp-photobomb-browser:e2e
+          mkdir -p artifacts
+          docker cp photobomb-browser:/home/pwuser/photobomb/artifacts/. artifacts/
+          docker rm -f photobomb-browser photobomb-target >/dev/null
+
+          for mode in integrated web root; do
+            echo "=== Fresh Photobomb Challenge target: $mode ==="
+            start_target
+            docker run --rm --name photobomb-attacker --network "$network" \
+              -e TARGET_URL=http://photobomb-target \
+              -e CHALLENGE_MODE="$mode" \
+              -e EXPECTED_USER_FLAG="$EXPECTED_USER_FLAG" \
+              -e EXPECTED_ROOT_FLAG="$EXPECTED_ROOT_FLAG" \
+              ttp-photobomb-attacker:ci
+            docker stats --no-stream photobomb-target \
+              --format "Photobomb $mode memory={{.MemUsage}} pids={{.PIDs}}"
+            docker rm -f photobomb-target >/dev/null
           done
-          test "$ready" = 1
-
-          docker run --name photobomb-browser --network photobomb-e2e \
-            -e TARGET_URL=http://photobomb-target \
-            ttp-photobomb-browser:e2e
-
-          docker run --rm --name photobomb-attacker --network photobomb-e2e \
-            -e TARGET_URL=http://photobomb-target \
-            -e EXPECTED_USER_FLAG="$EXPECTED_USER_FLAG" \
-            -e EXPECTED_ROOT_FLAG="$EXPECTED_ROOT_FLAG" \
-            ttp-photobomb-attacker:ci
-
-          docker stats --no-stream photobomb-target --format "Photobomb memory={{.MemUsage}} pids={{.PIDs}}"
-          echo "PASS: one baked Flag set completed recon -> real ImageMagick command injection -> wizard User Flag -> sudo PATH hijack -> UID 0 Root Flag"
+          echo "PASS: browser UI, integrated Challenge, Image Conversion and Maintenance Path each used separate clean targets"
 
       - name: Upload desktop browser evidence
         if: always()
@@ -185,5 +231,5 @@ jobs:
 
       - name: Summarize
         run: |
-          echo "Two versioned Flags were baked into one target image and retrieved through the real ImageMagick command injection and sudo PATH hijack chain." >> "$GITHUB_STEP_SUMMARY"
-          echo "No runtime Worker Flag injection is used. One target instance and one independent attacker are used."
+          echo "Two versioned Flags were baked into one target image. The integrated Challenge, Web-only Image Conversion and Root-only Maintenance Path each ran against separate clean targets." >> "$GITHUB_STEP_SUMMARY"
+          echo "No runtime Worker Flag injection is used. Browser UI and each Challenge use independent clean target instances." >> "$GITHUB_STEP_SUMMARY"

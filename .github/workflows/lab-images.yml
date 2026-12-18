@@ -7,7 +7,7 @@ on:
       - "labs/**"
       - ".github/workflows/lab-images.yml"
   push:
-    branches: [main]
+    branches: [main, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/**"
       - ".github/workflows/lab-images.yml"
@@ -100,6 +100,9 @@ jobs:
                   try:
                       rel = path.relative_to(root_rel)
                   except ValueError:
+                      continue
+                  # Docs, test harnesses and release generators do not change the published image.
+                  if 'tests' in rel.parts or rel.name in {'README.md', 'generate_release.py', 'generate_caption_release.py'}:
                       continue
                   candidate = root / rel
                   if candidate.is_file():
@@ -242,6 +245,19 @@ jobs:
           with open(__import__("os").environ["GITHUB_OUTPUT"], "a") as output:
               output.write("build_arg=FORGOT_WEB_FLAG=" + value + "\n")
           PY
+      - name: Prepare BountyHunter release build argument
+        id: bountyhunter-release
+        if: matrix.slug == 'bountyhunter'
+        run: |
+          python3 <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path("labs/bountyhunter/flags/releases/0.1.0.json").read_text())
+          if manifest.get("version") != "0.1.0" or set(manifest.get("flags", {})) != {"user", "root"}:
+              raise SystemExit("Invalid BountyHunter 0.1.0 release manifest")
+          with open(__import__("os").environ["GITHUB_OUTPUT"], "a") as output:
+              output.write("build_arg=BOUNTYHUNTER_RELEASE_VERSION=0.1.0\n")
+          PY
       - name: Build
         uses: docker/build-push-action@v6
         with:
@@ -252,6 +268,7 @@ jobs:
             ${{ matrix.slug == 'soulmate' && format('CRUSHFTP_SHA256={0}', env.CRUSHFTP_SHA256) || '' }}
             ${{ matrix.slug == 'soulmate' && 'FLAG_RELEASE=0.1.0' || '' }}
             ${{ matrix.slug == 'forgot' && steps.forgot-flag.outputs.build_arg || '' }}
+            ${{ matrix.slug == 'bountyhunter' && steps.bountyhunter-release.outputs.build_arg || '' }}
           load: true
           push: false
           platforms: linux/amd64
@@ -265,7 +282,7 @@ jobs:
           # Only main/explicit releases export cache layers.
           cache-to: ${{ github.event_name != 'pull_request' && format('type=gha,mode=max,scope=lab-{0}', matrix.slug) || '' }}
       - name: Check startup and health
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/audit/main-labs-challenge-quality-20261214')
         env:
           IMAGE: ${{ matrix.image }}
           LAB_SLUG: ${{ matrix.slug }}
@@ -326,7 +343,13 @@ jobs:
             intense)
               args+=(-e INTENSE_WEB_FLAG="TTP{ci_intense_smoke_only}")
               ;;
-            race) args=(--network bridge --add-host offsite-backup.race.vl:10.255.255.1 -p 127.0.0.1:18081:80) ;;
+            race) args=(--network bridge --add-host offsite-backup.race.vl:10.255.255.1 -p 127.0.0.1:18081:80 -p 127.0.0.1:18022:22) ;;
+            shocker)
+              smoke_network=shocker-smoke-net
+              docker network create --internal "$smoke_network"
+              args=(--network "$smoke_network" --network-alias shocker-target
+                --memory 96m --cpus 1 --pids-limit 96)
+              ;;
           esac
           if [ "$LAB_SLUG" = "race" ]; then
             docker image inspect --format="Race runtime image size: {{.Size}} bytes" "$IMAGE"
@@ -365,10 +388,10 @@ jobs:
             docker exec "$test_container" sh /tmp/race-ci-tests/check-backups.sh
             reset_token="$(docker exec "$test_container" cat /tmp/race-ci-patrick-reset-token)"
             python3 -m venv /tmp/race-playwright
-            /tmp/race-playwright/bin/pip install --disable-pip-version-check playwright==1.65.3
+            /tmp/race-playwright/bin/pip install --disable-pip-version-check playwright==1.65.3 paramiko==3.5.1
             /tmp/race-playwright/bin/python -m playwright install chromium
             ui_secret="RaceAdminUi-$(openssl rand -hex 8)!Test9"
-            RACE_BASE_URL=http://127.0.0.1:18081/racers RACE_RESET_TOKEN="$reset_token" RACE_UI_TEST_SECRET="$ui_secret" /tmp/race-playwright/bin/python labs/race/tests/admin-ui.py
+            RACE_BASE_URL=http://127.0.0.1:18081/racers RACE_RESET_TOKEN="$reset_token" RACE_UI_TEST_SECRET="$ui_secret" RACE_MAX_PASSWORD_FILE=/tmp/race-max-password /tmp/race-playwright/bin/python labs/race/tests/admin-ui-player.py
             echo "CHECK Grav Admin-created page survives a container restart"
             docker restart "$test_container" >/dev/null
             ready_after_restart=0
@@ -395,8 +418,14 @@ jobs:
             esac
             docker exec "$test_container" grep -Fq 'Edited and saved through the real Grav Admin page editor.' "$page_file"
             docker exec "$test_container" sh -ec 'curl -fsS http://127.0.0.1/racers/race-ci-admin-ui | grep -Fq "Edited and saved through the real Grav Admin page editor."'
+            expected_web_flag="$(cat labs/race/flags/web.txt)"
+            twig_page_file="$(docker exec "$test_container" sh -ec 'find /var/www/html/racers/user/pages -type f -name default.md -exec grep -lF "system.twig.safe_functions" {} + | head -n1')"
+            test -n "$twig_page_file"
+            docker exec "$test_container" grep -Eq 'twig:[[:space:]]*true' "$twig_page_file"
+            docker exec -e EXPECTED_WEB_FLAG="$expected_web_flag" "$test_container" sh -ec 'body="$(curl -fsS http://127.0.0.1/racers/race-ci-twig-ui)"; printf "%s" "$body" | grep -q "uid=33(www-data)"; printf "%s" "$body" | grep -Fq "$EXPECTED_WEB_FLAG"'
+            echo "PASS: Admin UI-created Twig-enabled page persisted and rendered after container restart at $twig_page_file"
             echo "PASS: Admin UI-created and edited page persisted across container restart at $page_file"
-            RACE_BASE_URL=http://127.0.0.1:18081/racers RACE_UI_TEST_SECRET="$ui_secret" /tmp/race-playwright/bin/python labs/race/tests/admin-ui.py --delete
+            RACE_BASE_URL=http://127.0.0.1:18081/racers RACE_UI_TEST_SECRET="$ui_secret" /tmp/race-playwright/bin/python labs/race/tests/admin-ui-player.py --delete
             remaining_page="$(docker exec "$test_container" sh -ec 'find /var/www/html/racers/user/pages -type f -name default.md -exec grep -lF "Edited and saved through the real Grav Admin page editor." {} + | head -n1')"
             test -z "$remaining_page"
             echo "PASS: Admin-created page deleted through the real Grav Admin UI"
@@ -405,8 +434,44 @@ jobs:
             expected_root_flag="$(cat labs/race/flags/root.txt)"
             docker exec -e EXPECTED_WEB_FLAG="$expected_web_flag" -e EXPECTED_USER_FLAG="$expected_user_flag" -e EXPECTED_ROOT_FLAG="$expected_root_flag" "$test_container" sh -ec 'test "$(cat /var/lib/race/web.txt)" = "$EXPECTED_WEB_FLAG"; test "$(cat /home/max/user.txt)" = "$EXPECTED_USER_FLAG"; test "$(cat /root/root.txt)" = "$EXPECTED_ROOT_FLAG"'
             docker exec -e EXPECTED_WEB_FLAG="$expected_web_flag" "$test_container" bash /tmp/race-ci-tests/rce.sh
-            docker exec "$test_container" bash /tmp/race-ci-tests/toctou.sh
-            echo "PASS: Race login, backup/reset token leak, Twig RCE, SSH, FIFO/TOCTOU root and runtime checks"
+            EXPECTED_USER_FLAG="$expected_user_flag" EXPECTED_ROOT_FLAG="$expected_root_flag" RACE_MAX_PASSWORD_FILE=/tmp/race-max-password /tmp/race-playwright/bin/python labs/race/tests/player-toctou-ssh-v2.py
+            echo "PASS: Race public Web entry, Admin-created Twig RCE, SSH max User Flag, player-driven FIFO/MD5 TOCTOU and exact Root Flag"
+          fi
+          if [ "$LAB_SLUG" = "shocker" ]; then
+            python3 scripts/generate_shocker_release.py --version 0.1.0 --check
+            docker build --pull --progress=plain -t ttp-shocker-attacker:e2e -f labs/shocker/tests/Dockerfile.attacker labs/shocker/tests
+            user_flag="$(tr -d '\r\n' < labs/shocker/flags/user.txt)"
+            root_flag="$(tr -d '\r\n' < labs/shocker/flags/root.txt)"
+            wait_shocker_target() {
+              ready=0
+              for _ in $(seq 1 60); do
+                state="$(docker inspect -f '{{.State.Status}}' "$test_container")"
+                health="$(docker inspect -f '{{.State.Health.Status}}' "$test_container")"
+                if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs "$test_container"; return 1; fi
+                if [ "$health" = healthy ]; then ready=1; break; fi
+                sleep 2
+              done
+              test "$ready" = 1
+            }
+            run_shocker_scenario() {
+              scenario="$1"
+              if [ "$scenario" != "uptime-monitor" ]; then
+                docker rm -f "$test_container" >/dev/null
+                test_container="$(docker run -d "${args[@]}" "$IMAGE")"
+                wait_shocker_target
+              fi
+              echo "RUN independent Shocker Challenge: $scenario"
+              docker run --rm --network "$smoke_network" \
+                -e TARGET_URL=http://shocker-target \
+                -e SCENARIO="$scenario" \
+                -e EXPECTED_USER_FLAG="$user_flag" \
+                -e EXPECTED_ROOT_FLAG="$root_flag" \
+                ttp-shocker-attacker:e2e
+            }
+            run_shocker_scenario uptime-monitor
+            run_shocker_scenario maintenance-audit
+            run_shocker_scenario shocker
+            echo "PASS: Shocker three independent public-entry scenarios on fresh targets"
           fi
           if [ "$LAB_SLUG" = "intense" ]; then
             docker exec "$test_container" sh -ec '
@@ -483,7 +548,7 @@ jobs:
             docker stats --no-stream --format="Environment runtime memory: {{.MemUsage}}" "$test_container"
           fi
       - name: Publish built image
-        if: (github.event_name == 'push' && matrix.slug != 'race' && matrix.slug != 'previse' && matrix.slug != 'horizontall') || github.event_name == 'workflow_dispatch'
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.slug != 'race' && matrix.slug != 'previse' && matrix.slug != 'horizontall') || github.event_name == 'workflow_dispatch'
         env:
           IMAGE: ${{ matrix.image }}
           SHA_IMAGE: ${{ matrix.sha_image }}

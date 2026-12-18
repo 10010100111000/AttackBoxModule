@@ -1,6 +1,14 @@
 name: Devvortex real Joomla disclosure and template execution E2E
 
 on:
+  push:
+    branches:
+      - audit/main-labs-challenge-quality-20261214
+    paths:
+      - "labs/devvortex/**"
+      - "challenges/devvortex/**"
+      - "scripts/generate_devvortex_release.py"
+      - ".github/workflows/devvortex-e2e.yml"
   pull_request:
     paths:
       - "labs/devvortex/**"
@@ -44,7 +52,7 @@ jobs:
           set -euo pipefail
           python3 scripts/generate_devvortex_release.py --version "$RELEASE_VERSION"
 
-      - name: Verify target Flag, guided Questions and Challenge-specific Writeup
+      - name: Verify target Flag, guided Questions and Challenge content
         id: flag
         shell: bash
         run: |
@@ -58,8 +66,6 @@ jobs:
           challenge_path = pathlib.Path("challenges/devvortex/Devvortex.md")
           challenge = challenge_path.read_text()
           visible = re.sub(r"(?m)^answer:[^\r\n]*", "", challenge)
-          writeup = pathlib.Path("challenges/devvortex/writeup.md")
-          writeup_text = writeup.read_text() if writeup.is_file() else ""
           blocks = re.findall(r"(?ms)^~~~quiz\s*\n(.*?)^~~~\s*$", challenge)
           questions = [block for block in blocks if re.search(r"(?m)^kind: question$", block)]
           flags = [block for block in blocks if re.search(r"(?m)^kind: flag$", block)]
@@ -75,15 +81,16 @@ jobs:
           assert vhost_answers == ["dev.devvortex.test"], "hidden vhost Question answer differs from the target"
           assert access_answers == ["public"], "API access-control Question answer differs from Joomla behavior"
           assert bound == ["challenges/devvortex/Devvortex.md"], f"unexpected Challenges bound to Devvortex: {bound}"
-          assert writeup.is_file() and writeup.stat().st_size > 5000, "Challenge-specific Chinese Writeup is missing or incomplete"
           assert "dev.devvortex.test" not in visible and "devvortex.test" not in visible, "entry hostname leaked into the player-visible Challenge"
-          assert not re.search(r"https?://|hosts file|hosts 文件|<TARGET_IP>", visible, re.I), "URL or local hostname setup leaked into the player-visible Challenge"
-          assert "array_merge($vars, $query)" in writeup_text and "CVE-2023-23752" in writeup_text, "Writeup is missing the verified Joomla router explanation"
+          assert "http://<靶机IP>:80/" in visible, "direct IP:80 entry is required for this Web Challenge"
           assert not re.search(r"TTP\{[a-z2-7]{16}\}", visible), "actual Flag leaked into player-visible Challenge text"
+          assert "category: Web Security" in challenge and "level: easy" in challenge, "Challenge category or difficulty is incorrect"
+          assert "  - Information Disclosure" in challenge and "  - Credential Reuse" in challenge, "Challenge vulnerability tags are incorrect"
+          assert not re.search(r"hosts|dev\.devvortex\.test|devvortex\.test", visible, re.I), "hidden host or hosts setup leaked into the player-visible Challenge"
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               output.write(f"expected={flag}\n")
           print(f"::add-mask::{flag}")
-          print("Devvortex random Flag, eight Questions, one Flag, one bound Challenge and Chinese Writeup: PASS")
+          print("Devvortex random Flag, eight Questions, one Flag and one bound Challenge: PASS")
           PY
 
       - name: Syntax-check independent players and generator

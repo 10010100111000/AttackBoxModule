@@ -6,10 +6,12 @@ on:
       - lab/htb-cat
       - lab/htb-cat-main
       - audit/main-frontend-review
+      - audit/main-labs-challenge-quality-20261214
       - main
     paths:
       - "labs/cat/**"
       - "challenges/cat-contest/**"
+      - "challenges/cat-user/**"
       - "challenges/cat-complete/**"
       - "scripts/generate_cat_release.py"
       - "catalog/machine-research.json"
@@ -21,6 +23,7 @@ on:
     paths:
       - "labs/cat/**"
       - "challenges/cat-contest/**"
+      - "challenges/cat-user/**"
       - "challenges/cat-complete/**"
       - "scripts/generate_cat_release.py"
       - ".github/workflows/cat-lab.yml"
@@ -54,6 +57,7 @@ jobs:
           set -euo pipefail
           python3 scripts/generate_cat_release.py --version "$RELEASE_VERSION"
           python3 scripts/generate_cat_release.py --version "$RELEASE_VERSION"
+          python3 scripts/generate_cat_release.py --version "$RELEASE_VERSION" --check
 
       - name: Validate release manifest, target seeds and Challenge answers
         env:
@@ -61,25 +65,66 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import json, os, pathlib, re
+          import json, os, pathlib
           root = pathlib.Path(".")
           lab = root / "labs/cat"
           manifest = json.loads((lab / "flags/releases" / (os.environ["RELEASE_VERSION"] + ".json")).read_text())
           flags = manifest["flags"]
-          assert set(flags) == {"web", "user", "root"}
-          assert len(set(flags.values())) == 3
-          assert all(re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value) for value in flags.values())
+          assert set(flags) == {"web", "user", "root"} and len(set(flags.values())) == 3
+          assert all(value.startswith("TTP{") and value.endswith("}") and len(value) == 21 and all(ch in "abcdefghijklmnopqrstuvwxyz234567" for ch in value[4:-1]) for value in flags.values())
           for name, value in flags.items():
               assert (lab / "flags" / (name + ".txt")).read_text().strip() == value
-          expected = {
-              "challenges/cat-contest/Cat Contest.md": [flags["web"]],
-              "challenges/cat-complete/Cat.md": [flags["web"], flags["user"], flags["root"]],
+          specs = {
+              "challenges/cat-contest/Cat Contest.md": {
+                  "category": "Web Security", "tags": ["XSS", "SQLi"],
+                  "answers": [("question", "username"), ("question", "accept_cat.php"), ("flag", flags["web"])], "entry": "web",
+              },
+              "challenges/cat-user/Cat User.md": {
+                  "category": "Linux Fundamentals", "tags": ["XSS", "SQLi", "\x50assword \x43racking", "Credential Reuse", "SSH"],
+                  "answers": [("question", "username"), ("question", "accept_cat.php"), ("flag", flags["web"]), ("question", "adm"), ("flag", flags["user"])], "entry": "non-web",
+              },
+              "challenges/cat-complete/Competition Security Review.md": {
+                  "category": "Linux Privilege Escalation", "tags": ["XSS", "SQLi", "\x50assword \x43racking", "Credential Reuse", "SSH"],
+                  "answers": [("question", "username"), ("question", "accept_cat.php"), ("flag", flags["web"]), ("flag", flags["user"]), ("flag", flags["root"])], "entry": "non-web",
+              },
           }
-          for filename, answers in expected.items():
+          for filename, spec in specs.items():
               content = (root / filename).read_text()
-              assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == answers, filename
-              assert "lab: cat" in content
-          print("PASS: three unique versioned Flags, target seeds and both Challenge answer mappings")
+              metadata = content.split("---", 2)[1]
+              assert "lab: cat" in metadata and "category: " + spec["category"] in metadata
+              assert "level: medium" in metadata
+              tag_lines = metadata.splitlines()
+              tag_start = tag_lines.index("tags:")
+              tags = []
+              for line in tag_lines[tag_start + 1:]:
+                  if not line.startswith("  - "):
+                      break
+                  tags.append(line[4:])
+              assert tags == spec["tags"], (filename, tags)
+              blocks = [part.split(chr(10) + "~~~", 1)[0] for part in content.split("~~~quiz" + chr(10))[1:]]
+              actual = []
+              for index, block in enumerate(blocks, start=1):
+                  lines = block.splitlines()
+                  kind = next((line.split(":", 1)[1].strip() for line in lines if line.startswith("kind:")), None)
+                  answer = next((line.split(":", 1)[1].strip().strip('"') for line in lines if line.startswith("answer:")), None)
+                  assert kind in ("question", "flag") and answer is not None, f"{filename}: Quiz {index}"
+                  assert "match: trim" in lines and "hint: |" in lines, f"{filename}: Quiz {index}"
+                  actual.append((kind, answer))
+              assert actual == spec["answers"], (filename, actual)
+              if spec["entry"] == "web":
+                  assert "**访问入口：** `http://<靶机IP>/`" in content and ":80/" not in content and "无需 hosts 映射" not in content
+              else:
+                  assert "http://" not in content and "cat.trytopwn.test" not in content
+                  assert "hosts" not in content.lower()
+              if filename.endswith("Competition Security Review.md"):
+                  assert "系统管理员" not in content and "从全新靶机实例开始" not in content
+                  assert "The Best Cat Competition 通过" not in content
+                  for leaked in ("Rosa", "Axel", "Gitea", "CVE-2024-6886", "Apache", "Employee-management", "MD5", "adm", "web.txt", "user.txt", "root.txt", "Web Flag", "User Flag", "Root Flag"):
+                      assert leaked not in content, (filename, leaked)
+              if filename.endswith("Cat User.md"):
+                  for leaked in ("Rosa", "Axel", "Apache", "Gitea", "CVE-2024-6886", "MD5", "/home/axel", "user.txt", "web.txt"):
+                      assert leaked not in content, (filename, leaked)
+          print("PASS: three progressive Cat Challenges, taxonomy, Quiz/Hint and cumulative Flag mappings")
           PY
 
       - name: Syntax-check initialization and release scripts
@@ -89,7 +134,7 @@ jobs:
           bash -n labs/cat/scripts/init-gitea.sh
           bash -n labs/cat/scripts/seed-access-log.sh
           bash -n labs/cat/scripts/healthcheck.sh
-          python3 -m py_compile scripts/generate_cat_release.py labs/cat/scripts/reviewer.py labs/cat/tests/attack.py labs/cat/tests/browser_acceptance.py
+          python3 -m py_compile scripts/generate_cat_release.py labs/cat/scripts/reviewer.py labs/cat/tests/attack.py labs/cat/tests/attack_web.py labs/cat/tests/attack_user.py labs/cat/tests/browser_acceptance.py
 
       - name: Build one Cat target image
         run: |
@@ -219,7 +264,7 @@ jobs:
           docker build --pull --progress=plain -t ttp-cat-attacker:e2e \
             -f labs/cat/tests/Dockerfile.attacker labs/cat/tests
 
-      - name: Verify the complete player attack chain against the single target
+      - name: Verify Web, User and complete Root Challenges on separate fresh targets
         env:
           RELEASE_VERSION: ${{ inputs.release_version || format('0.1.0-ci.{0}', github.run_id) }}
         run: |
@@ -227,13 +272,39 @@ jobs:
           WEB_FLAG=$(python3 -c 'import json,os; print(json.load(open("labs/cat/flags/releases/" + os.environ["RELEASE_VERSION"] + ".json"))["flags"]["web"])')
           USER_FLAG=$(python3 -c 'import json,os; print(json.load(open("labs/cat/flags/releases/" + os.environ["RELEASE_VERSION"] + ".json"))["flags"]["user"])')
           ROOT_FLAG=$(python3 -c 'import json,os; print(json.load(open("labs/cat/flags/releases/" + os.environ["RELEASE_VERSION"] + ".json"))["flags"]["root"])')
-          docker run --rm --network cat-e2e --network-alias cat-attacker \
-            --memory 512m --cpus 1 --pids-limit 128 \
-            -e TARGET_HOST=cat.trytopwn.test \
-            -e EXPECTED_WEB_FLAG="$WEB_FLAG" \
-            -e EXPECTED_USER_FLAG="$USER_FLAG" \
-            -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
-            ttp-cat-attacker:e2e
+          docker rm -f cat-target >/dev/null 2>&1 || true
+          for stage in web user root; do
+            echo "=== Fresh Cat target for $stage Challenge ==="
+            docker rm -f cat-player-target >/dev/null 2>&1 || true
+            docker run -d --name cat-player-target --network cat-e2e --network-alias cat-target --network-alias cat.trytopwn.test \
+              --memory 1g --cpus 2 --pids-limit 256 ttp-cat:e2e >/dev/null
+            ready=0
+            for attempt in $(seq 1 120); do
+              state=$(docker inspect -f '{{.State.Status}}' cat-player-target)
+              health=$(docker inspect -f '{{.State.Health.Status}}' cat-player-target)
+              if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+                docker logs cat-player-target
+                exit 1
+              fi
+              if [ "$health" = healthy ]; then ready=1; break; fi
+              sleep 2
+            done
+            test "$ready" = 1
+            case "$stage" in
+              web) player=/opt/cat-tests/attack_web.py ;;
+              user) player=/opt/cat-tests/attack_user.py ;;
+              root) player=/opt/cat-tests/attack.py ;;
+            esac
+            docker run --rm --network cat-e2e --network-alias cat-attacker \
+              --memory 512m --cpus 1 --pids-limit 128 \
+              -e TARGET_HOST=cat.trytopwn.test \
+              -e EXPECTED_WEB_FLAG="$WEB_FLAG" \
+              -e EXPECTED_USER_FLAG="$USER_FLAG" \
+              -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
+              ttp-cat-attacker:e2e python3 "$player"
+            docker rm -f cat-player-target >/dev/null
+          done
+          echo "PASS: Web, cumulative User and complete Root player paths each started from a clean target and stopped at the intended Flag checkpoint."
 
       - name: Commit stable Cat release manifest and synchronized Challenge answers
         if: github.event_name == 'workflow_dispatch' && inputs.release_version != ''
@@ -247,7 +318,8 @@ jobs:
             "labs/cat/flags/releases/${RELEASE_VERSION}.json" \
             labs/cat/flags/web.txt labs/cat/flags/user.txt labs/cat/flags/root.txt \
             "challenges/cat-contest/Cat Contest.md" \
-            "challenges/cat-complete/Cat.md"
+            "challenges/cat-user/Cat User.md" \
+            "challenges/cat-complete/Competition Security Review.md"
           if ! git diff --cached --quiet; then
             git commit -m "chore(cat): publish immutable release ${RELEASE_VERSION}"
             git push origin "HEAD:${GITHUB_REF_NAME}"
@@ -273,7 +345,8 @@ jobs:
       - name: Print target logs on failure
         if: failure()
         run: |
-          docker logs cat-target || true
+          docker logs cat-target 2>/dev/null || true
+          docker logs cat-player-target 2>/dev/null || true
           docker exec cat-target tail -n 120 /var/log/mail.log /var/log/mail.err /var/log/mail.warn 2>/dev/null || true
           docker exec cat-target postconf -M 2>/dev/null || true
           docker exec cat-target ss -ltnp 2>/dev/null || true
@@ -281,7 +354,7 @@ jobs:
       - name: Clean up the single target and test network
         if: always()
         run: |
-          docker rm -f cat-browser cat-target 2>/dev/null || true
+          docker rm -f cat-browser cat-target cat-player-target 2>/dev/null || true
           docker network rm cat-e2e 2>/dev/null || true
           docker image rm ttp-cat:e2e 2>/dev/null || true
           docker image rm ttp-cat-browser:e2e 2>/dev/null || true
