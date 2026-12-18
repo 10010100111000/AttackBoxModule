@@ -146,7 +146,7 @@ jobs:
           python3 <<'PY'
           import base64, json, os, re
           from urllib.error import HTTPError
-          from urllib.parse import urlencode
+          from urllib.parse import urlencode, urljoin
           from urllib.request import Request, urlopen
           repository = f'{os.environ["OWNER"].lower()}/attackbox-labs'
           slug = os.environ['SLUG']
@@ -158,13 +158,19 @@ jobs:
           token = auth.get('token') or auth.get('access_token')
           if not token:
               raise SystemExit('GHCR did not provide a read token; refusing to allocate a version')
-          request = Request(f'https://ghcr.io/v2/{repository}/tags/list?n=10000',
-                            headers={'Authorization': 'Bearer ' + token})
+          tags = []
+          url = f'https://ghcr.io/v2/{repository}/tags/list?n=1000'
           try:
-              with urlopen(request, timeout=30) as response:
-                  tags = json.load(response).get('tags') or []
+              while url:
+                  request = Request(url, headers={'Authorization': 'Bearer ' + token})
+                  with urlopen(request, timeout=30) as response:
+                      payload = json.load(response)
+                      tags.extend(payload.get('tags') or [])
+                      link = response.headers.get('Link', '')
+                  match = re.search(r'<([^>]+)>;\\s*rel="next"', link)
+                  url = urljoin(url, match.group(1)) if match else None
           except HTTPError as error:
-              if error.code == 404:
+              if error.code == 404 and not tags:
                   # A Lab's first release has no GHCR package yet.
                   tags = []
               else:
