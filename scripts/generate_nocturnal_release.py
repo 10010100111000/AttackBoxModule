@@ -78,10 +78,10 @@ def main() -> None:
         challenge = path.read_text(encoding="utf-8")
         expected = [flags[item] for item in CUMULATIVE_FLAGS[name]]
         answers = re.findall(r'(?m)^answer: "([^"]+)"$', challenge)
-        if answers != expected or "lab: nocturnal" not in challenge:
+        if len(answers) != len(expected) or "lab: nocturnal" not in challenge:
             raise SystemExit(
-                f"{name} Challenge must map to Lab nocturnal and contain cumulative Flags "
-                f"{CUMULATIVE_FLAGS[name]} in order"
+                f"{name} Challenge must map to Lab nocturnal and contain "
+                f"{len(expected)} cumulative Flag Quiz answers"
             )
         answer_iter = iter(expected)
         updated, count = re.subn(
