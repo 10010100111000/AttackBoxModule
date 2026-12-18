@@ -1,10 +1,9 @@
 ---
 category: Linux Fundamentals
 tags:
-  - SQL Injection
-  - File Disclosure
   - Credential Reuse
   - SSH
+  - SQLi
 summary: "赛事应用与主机账户承担不同职责，请确认应用侧访问是否影响普通用户的安全。"
 level: medium
 lab: union
