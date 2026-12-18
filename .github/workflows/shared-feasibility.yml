@@ -10,13 +10,6 @@ on:
       - "challenges/shared-ipython/**"
       - "challenges/shared-redis/**"
       - "scripts/generate_shared_release.py"
-      - "catalog/web-curriculum.json"
-      - "catalog/web-competencies.json"
-      - "scripts/validate_web_curriculum.py"
-      - "scripts/generate_lab_skill_coverage.py"
-      - "docs/LAB_SKILL_COVERAGE.md"
-      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
-      - ".github/workflows/shared-feasibility.yml"
       - ".github/workflows/shared-release.yml"
   pull_request:
     branches: [main]
@@ -27,12 +20,6 @@ on:
       - "challenges/shared-ipython/**"
       - "challenges/shared-redis/**"
       - "scripts/generate_shared_release.py"
-      - "catalog/web-curriculum.json"
-      - "catalog/web-competencies.json"
-      - "scripts/validate_web_curriculum.py"
-      - "scripts/generate_lab_skill_coverage.py"
-      - "docs/LAB_SKILL_COVERAGE.md"
-      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
       - ".github/workflows/shared-feasibility.yml"
       - ".github/workflows/shared-release.yml"
   workflow_dispatch:
