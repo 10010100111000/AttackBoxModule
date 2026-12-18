@@ -11,7 +11,7 @@ rm -f .login.php.swp login.php.swp
 VIM_BIN="$(command -v vim)"
 test -n "$VIM_BIN"
 
-TERM=xterm "$VIM_BIN" -Nu NONE -i NONE -es -c 'call setline("$", getline("$") . " ")' -c 'sleep 30' login.php >/tmp/base-vim-swap.log 2>&1 &
+TERM=xterm "$VIM_BIN" -Nu NONE -i NONE -es -c 'call append(line("$") - 1, "/* UNSAVED_SWAP_RECOVERY_MARKER */")' -c 'sleep 30' login.php >/tmp/base-vim-swap.log 2>&1 &
 vim_pid=$!
 cleanup() {
   kill -9 "$vim_pid" 2>/dev/null || true
@@ -38,3 +38,4 @@ TERM=xterm "$VIM_BIN" -Nu NONE -i NONE -es -r "$LOGIN_DIR/login.php.swp" \
   -c 'w! /tmp/base-login-recovered.php' -c 'qa!' >/tmp/base-vim-recover.log 2>&1 || true
 grep -q 'strcmp' /tmp/base-login-recovered.php
 grep -q '\$_POST' /tmp/base-login-recovered.php
+grep -q 'UNSAVED_SWAP_RECOVERY_MARKER' /tmp/base-login-recovered.php
