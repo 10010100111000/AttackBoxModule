@@ -50,7 +50,7 @@ jobs:
           /tmp/previous-browser/bin/python -m playwright install --with-deps chromium
       - name: Build Previous target
         run: docker build --pull --progress=plain -t ttp-previous:browser -f labs/previous/Dockerfile labs/previous
-      - name: Run target on an internal network
+      - name: Run target with loopback-only published ports
         shell: bash
         run: |
           set -euo pipefail
