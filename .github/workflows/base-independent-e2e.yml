@@ -1,0 +1,124 @@
+name: Base independent Web and integrated player E2E
+
+on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "labs/base/**"
+      - "scripts/attackers/base/**"
+      - "scripts/generate_base_release.py"
+      - ".github/workflows/base-independent-e2e.yml"
+  pull_request:
+    paths:
+      - "labs/base/**"
+      - "scripts/attackers/base/**"
+      - "scripts/generate_base_release.py"
+      - ".github/workflows/base-independent-e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  independent-player:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reuse immutable Flag release and build player/target images
+        id: release
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_base_release.py --version 0.1.0
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          manifest = json.loads(pathlib.Path("labs/base/flags/releases/0.1.0.json").read_text())
+          user, root = manifest["user_flag"], manifest["root_flag"]
+          pattern = r"TTP\{[a-z2-7]{16}\}"
+          assert re.fullmatch(pattern, user) and re.fullmatch(pattern, root) and user != root
+          assert pathlib.Path("labs/base/user_flag.txt").read_text().strip() == user
+          assert pathlib.Path("labs/base/root_flag.txt").read_text().strip() == root
+          assert re.findall(r'(?m)^answer: "([^"]+)"$', pathlib.Path("challenges/base/Base.md").read_text()) == [user, root]
+          assert re.findall(r'(?m)^answer: "([^"]+)"$', pathlib.Path("challenges/base-web/Base Web.md").read_text()) == [user]
+          for value in (user, root):
+              print("::add-mask::" + value)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write("user=" + user + chr(10))
+              output.write("root=" + root + chr(10))
+          print("PASS: immutable User/Root release, target seeds and cumulative Challenge answers")
+          PY
+          python3 -m py_compile labs/base/exploit.py scripts/generate_base_release.py
+          bash -n labs/base/entrypoint.sh
+          docker build --pull --progress=plain -t ttp-base:independent -f labs/base/Dockerfile labs/base
+          docker build --pull --progress=plain -t ttp-base-player:independent -f scripts/attackers/base/Dockerfile scripts/attackers/base
+          docker image inspect ttp-base:independent --format 'TARGET_IMAGE_BYTES={{.Size}}'
+          docker image inspect ttp-base-player:independent --format 'PLAYER_IMAGE_BYTES={{.Size}}'
+
+      - name: Verify Web-only Challenge on a fresh target
+        env:
+          EXPECTED_USER_FLAG: \${{ steps.release.outputs.user }}
+          EXPECTED_ROOT_FLAG: \${{ steps.release.outputs.root }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker network create --internal base-web-e2e
+          cleanup() {
+            docker logs --tail 100 base-web-target 2>/dev/null || true
+            docker rm -f base-web-target base-web-player 2>/dev/null || true
+            docker network rm base-web-e2e 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          docker run -d --name base-web-target --network base-web-e2e \
+            --network-alias base-web-target --memory 500m --cpus 2 --pids-limit 160 \
+            ttp-base:independent >/dev/null
+          ready=0
+          for _ in $(seq 1 45); do
+            state="$(docker inspect -f '{{.State.Status}}' base-web-target)"
+            health="$(docker inspect -f '{{.State.Health.Status}}' base-web-target)"
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs base-web-target; exit 1; fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+          docker run --rm --name base-web-player --network base-web-e2e \
+            -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
+            ttp-base-player:independent python /exploit.py \
+              --url http://base-web-target --ssh-host base-web-target --stage web \
+              --expected-user-flag "$EXPECTED_USER_FLAG" --expected-root-flag "$EXPECTED_ROOT_FLAG"
+          docker stats --no-stream base-web-target --format 'WEB_TARGET_MEMORY={{.MemUsage}} PIDS={{.PIDs}}'
+
+      - name: Verify integrated Web-to-Root Challenge on another fresh target
+        env:
+          EXPECTED_USER_FLAG: \${{ steps.release.outputs.user }}
+          EXPECTED_ROOT_FLAG: \${{ steps.release.outputs.root }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker network create --internal base-full-e2e
+          cleanup() {
+            docker logs --tail 120 base-full-target 2>/dev/null || true
+            docker rm -f base-full-target base-full-player 2>/dev/null || true
+            docker network rm base-full-e2e 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          docker run -d --name base-full-target --network base-full-e2e \
+            --network-alias base-full-target --memory 500m --cpus 2 --pids-limit 160 \
+            ttp-base:independent >/dev/null
+          ready=0
+          for _ in $(seq 1 45); do
+            state="$(docker inspect -f '{{.State.Status}}' base-full-target)"
+            health="$(docker inspect -f '{{.State.Health.Status}}' base-full-target)"
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs base-full-target; exit 1; fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+          docker run --rm --name base-full-player --network base-full-e2e \
+            -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
+            ttp-base-player:independent python /exploit.py \
+              --url http://base-full-target --ssh-host base-full-target --stage full \
+              --expected-user-flag "$EXPECTED_USER_FLAG" --expected-root-flag "$EXPECTED_ROOT_FLAG"
+          docker stats --no-stream base-full-target --format 'FULL_TARGET_MEMORY={{.MemUsage}} PIDS={{.PIDs}}'
+          echo "PASS: Web-only stopped after www-data Flag on its own target"
+          echo "PASS: Integrated Challenge repeated the full path on a second target and retrieved Root Flag"
