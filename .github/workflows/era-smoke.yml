@@ -44,6 +44,7 @@ jobs:
           docker build -f labs/era/Dockerfile -t ttp-era:ci labs/era
           docker build -f labs/era/tests/attacker.Dockerfile -t ttp-era-attacker:ci labs/era
       - name: Start fresh Era target
+        run: docker run -d --name era-ci --network era-e2e --memory 1g --cpus 2 ttp-era:ci
       - name: Verify services, application and image assets
         run: bash labs/era/tests/smoke.sh era-ci
       - name: Run Era end-to-end normal-service journey
@@ -69,6 +70,7 @@ jobs:
           for challenge in archive identity ftp user root integrated; do
             echo "=== Fresh Era target for $challenge Challenge ==="
             docker rm -f era-player-target >/dev/null 2>&1 || true
+            docker run -d --name era-player-target --network era-e2e --memory 1g --cpus 2 ttp-era:ci >/dev/null
             ready=0
             for i in $(seq 1 60); do
               status="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}starting{{end}}' era-player-target)"
