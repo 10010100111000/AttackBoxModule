@@ -87,11 +87,11 @@ with sync_playwright() as playwright:
     page.locator('input[name="subject"]').fill("Storage inquiry")
     page.locator('textarea[name="message"]').fill("Please send details about file hosting.")
     page.get_by_role("button", name="Send Message").click()
-    page.wait_for_url("**/contact.php", timeout=15000)
-    ok(page.get_by_role("heading", name="Message received").is_visible(),
-       "contact form submits and shows the saved-message confirmation")
-    ok("Message received and saved." in page.locator("body").inner_text(),
-       "contact response accurately describes local message storage")
+    page.locator(".sent-message").wait_for(state="visible", timeout=15000)
+    ok("Message received" in page.locator(".sent-message").inner_text(),
+       "contact form submits asynchronously and shows the saved-message confirmation")
+    ok(page.url.endswith("/") and page.locator("textarea[name=message]").input_value() == "",
+       "contact form remains on the landing page and resets after a successful save")
 
     invalid = page.request.post(
         BASE + "/contact.php",
