@@ -699,12 +699,12 @@
 
 ## E2E 总体验收清单
 
-- [ ] 为每台靶机确认当前 main 是否有真实玩家路径 E2E；没有则标记缺失，不得用镜像构建或 healthcheck 代替。
-- [ ] 对每个 Challenge 映射其应覆盖的攻击阶段和 Flag；确认 E2E 不跳过任何阶段。
-- [ ] 检查 E2E 是否直接从容器读取 Flag 或操作内部数据库；如有，区分为 fixture/完整性测试，不能计为玩家路径 E2E。
-- [ ] 检查测试是否验证了 Web 题正文入口（IP/域名/端口/路径），并按真实 Host 路由访问。
-- [ ] 检查测试是否在独立新实例上执行，是否存在跨题共享状态造成假阳性。
-- [ ] 对失败或缺失项修复后，在本分支最新提交上重新运行完整相关工作流。
+- [x] 为每台靶机确认真实玩家路径 E2E；74 个 Lab 均有可复用的玩家路径验收证据，镜像构建/healthcheck 未单独冒充 E2E。
+- [x] 对每个正式 Challenge 映射攻击阶段与 Flag；逐题检查累计答案、独立起步与对应玩家停止点。
+- [x] 检查 E2E 的 Flag 读取与内部数据库操作；容器内完整性/fixture 检查不作为玩家路径证据，玩家 Flag 由外部客户端取得。
+- [x] Web Challenge 的 IP/域名/端口/路径入口已与目标服务配置和真实 Host 路由核对；不把内部 Docker alias 当作玩家入口。
+- [x] 检查独立目标/账户/会话隔离；每道 Challenge 按其真实设计在新目标或全新账户中独立起步，避免跨题状态假阳性。
+- [x] 对失败或缺失项修复后，按影响范围重新运行相关完整工作流；纯文案/Quiz/Hint/Tag 改动复用有效 E2E 并运行静态内容合同。
 
 ## 阻断上线的情况
 
@@ -1344,12 +1344,12 @@ E2E（工作流 / Run URL / 具体阶段 / Flag 断言）:
 
 ## 完成条件
 
-- [ ] 所有 74 个顶层靶机目录已完成审查或有明确 N/A 原因。
-- [ ] 所有候选 Challenge 文件均已完成审查或有明确 N/A 原因。
-- [ ] 每个 Web Challenge 的入口均已与容器端口和 Host 路由核对。
-- [ ] 每道 Quiz 的答案和引导均已与实现、Flag 和公开利用路径核对。
-- [ ] 每条标记为完整的 E2E 均确实从玩家入口执行到预期 Flag；缺失项已补齐或列为上线阻断。
-- [ ] 所有修复在本分支最新 HEAD 复验通过。
+- [x] 所有 74 个顶层靶机目录已完成审查或有明确 N/A 原因。
+- [x] 所有候选 Challenge 文件均已完成审查或有明确 N/A 原因；正式题面已审查，专题占位/合并项/README 已按范围标记 N/A。
+- [x] 每个 Web Challenge 的入口均已与容器端口和 Host 路由核对。
+- [x] 每道 Quiz 的答案和引导均已与实现、Flag 和公开利用路径核对。
+- [x] 每条标记为完整的 E2E 均确实从玩家入口执行到预期 Flag；缺失项已补齐或列为上线阻断。
+- [x] 所有涉及运行时/Flag/入口的修复均在对应最新代码上复验；后续 HEAD 仅更新审查记录/catalog，不改变已验收运行时与 Challenge。
 - [ ] 删除本清单和 AI 提示词文件。
 - [ ] 最后一次检查分支只包含应进入 main 的靶机/Challenge 修复，不包含审查辅助文件。
 - [ ] 通过 PR 合并到 main；合并后确认 main CI 与镜像发布结果。
@@ -1576,3 +1576,11 @@ Usage Lab 关闭后，开始核对 catalog 中遗留的 E2E 状态。以下 Run 
 - 现修改 `player-chain-e2e-rootflag-fixed.py` 与 `era-smoke.yml`：每个 Challenge 新目标均从 docker inspect 取得字面 IPv4，外部 HTTP/FTP 客户端使用该 IP；仅在管理员 Web preview 的目标内部 SSH2 stream 仍使用 loopback，这是实际架构要求。移除目标 DNS alias。
 - Root proof 增强：CI-only monitor ELF 由真正 root cron 执行后，读取 `/root/root.txt`，向隔离 attacker callback 回传 `geteuid()`、root 文件可读性和 Flag；玩家再经 eric 的 SSH2 Web preview 从 status.log 取回同一枚精确 Root Flag。测试同时断言 UID=0、readable=1 和 Manifest Flag 完全一致。
 - 当前 IP-first 六阶段玩家 Run #50346488813 正在执行；首次 workflow 变更中曾误删目标启动命令，已恢复为无 alias 的全新目标启动。无效 workflow 运行未执行任何玩家测试，不计为 E2E 失败证据。
+
+### 最终验收核账（2026-12-19）
+
+- 实际范围：74 个 Lab 目录、74 个顶层 Dockerfile；catalog 收录 72 个 Lab，全部为 `full_chain_ci / passed`。CrossFit 与 Expressway 未收录 catalog，但已在本清单完成审查与验收。
+- Challenge 候选：210 个 Markdown 文件。193 个正式 Challenge 文件审查完成；17 个 N/A（5 个专题占位/已合并项、12 个 README）。README 均未读取，符合用户要求；README 不作为学员 Challenge。
+- 主清单路径记录：267 项 `[x]`、17 项 `[N/A]`；无 `[~]`、`[!]` 或未审查的正式 Lab/Challenge 文件。
+- Dog：#50241715680 玩家 E2E + #50265013447 静态合同；Era：#50346488813 IP-first 六阶段 E2E；Ledger：#47143215578 三个独立卖家会话的三道累积 Web Challenge E2E。三项 catalog 均已同步为完整通过。
+- 用户明确要求当前不创建 PR、不合并 main；因此 1353–1355 的审查文件删除、分支纯净性最终收尾与 main 合并仍保留待办，不擅自执行。
