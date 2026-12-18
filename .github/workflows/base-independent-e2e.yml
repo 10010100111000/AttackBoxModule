@@ -39,8 +39,20 @@ jobs:
           assert re.fullmatch(pattern, user) and re.fullmatch(pattern, root) and user != root
           assert pathlib.Path("labs/base/user_flag.txt").read_text().strip() == user
           assert pathlib.Path("labs/base/root_flag.txt").read_text().strip() == root
-          assert re.findall(r'(?m)^answer: "([^"]+)"$', pathlib.Path("challenges/base/Base.md").read_text()) == [user, root]
-          assert re.findall(r'(?m)^answer: "([^"]+)"$', pathlib.Path("challenges/base-web/Base Web.md").read_text()) == [user]
+          def flag_answers(challenge_path):
+              content = pathlib.Path(challenge_path).read_text()
+              result = []
+              for part in content.split("~~~quiz")[1:]:
+                  block, separator, _ = part.partition("~~~")
+                  assert separator, challenge_path
+                  kind = next((line.split(":", 1)[1].strip() for line in block.splitlines() if line.startswith("kind:")), "")
+                  if kind == "flag":
+                      answer_line = next((line for line in block.splitlines() if line.startswith("answer: ")), None)
+                      assert answer_line and answer_line.count(chr(34)) >= 2, challenge_path
+                      result.append(answer_line.split(chr(34))[1])
+              return result
+          assert flag_answers("challenges/base/Base.md") == [user, root]
+          assert flag_answers("challenges/base-web/Base Web.md") == [user]
           for value in (user, root):
               print("::add-mask::" + value)
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
