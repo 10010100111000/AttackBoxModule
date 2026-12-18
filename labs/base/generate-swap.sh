@@ -43,10 +43,18 @@ chmod 0644 "$LOGIN_DIR/login.php.swp"
 # The served artifact is named login.php.swp for HTTP discovery; Vim expects
 # the hidden .login.php.swp next to the original login.php buffer.
 cp "$LOGIN_DIR/login.php.swp" "$LOGIN_DIR/.login.php.swp"
-TERM=xterm "$VIM_BIN" -Nu NONE -i NONE -es -r "$LOGIN_DIR/login.php" \
-  -c 'w! /tmp/base-login-recovered.php' -c 'qa!' >/tmp/base-vim-recover.log 2>&1
+ps -ef
+TERM=xterm "$VIM_BIN" -Nu NONE -i NONE -es -V1/tmp/base-vim-recover-verbose.log \
+  -r "$LOGIN_DIR/login.php" -c 'w! /tmp/base-login-recovered.php' -c 'qa!' \
+  >/tmp/base-vim-recover.log 2>&1 || {
+    cat /tmp/base-vim-recover.log
+    cat /tmp/base-vim-recover-verbose.log 2>/dev/null || true
+    ls -la "$LOGIN_DIR"
+    exit 1
+  }
 if [ ! -s /tmp/base-login-recovered.php ]; then
   cat /tmp/base-vim-recover.log
+  cat /tmp/base-vim-recover-verbose.log 2>/dev/null || true
   ls -la "$LOGIN_DIR"
   exit 1
 fi
