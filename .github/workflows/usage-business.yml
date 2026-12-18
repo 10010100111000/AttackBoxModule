@@ -5,6 +5,7 @@ on:
     paths:
       - "labs/usage/Dockerfile"
       - "labs/usage/composer.json"
+      - "labs/usage/composer.lock"
       - "labs/usage/.env.example"
       - "labs/usage/app/**"
       - "labs/usage/config/**"
@@ -16,6 +17,23 @@ on:
       - "labs/usage/tests/normal_business.py"
       - "labs/usage/tests/attack_chain.py"
       - "labs/usage/tests/receiver.py"
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "labs/usage/Dockerfile"
+      - "labs/usage/composer.json"
+      - "labs/usage/composer.lock"
+      - "labs/usage/.env.example"
+      - "labs/usage/app/**"
+      - "labs/usage/config/**"
+      - "labs/usage/database/**"
+      - "labs/usage/resources/**"
+      - "labs/usage/routes/**"
+      - "labs/usage/scripts/**"
+      - "labs/usage/flags/**"
+      - "labs/usage/tests/normal_business.py"
+      - "labs/usage/tests/attack_chain.py"
+
   workflow_dispatch:
 
 permissions:
