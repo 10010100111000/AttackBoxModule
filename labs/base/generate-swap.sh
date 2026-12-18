@@ -11,7 +11,9 @@ rm -f .login.php.swp login.php.swp
 VIM_BIN="$(command -v vim)"
 test -n "$VIM_BIN"
 
-TERM=xterm "$VIM_BIN" -Nu NONE -i NONE -es -c 'call append(line("$") - 1, "/* UNSAVED_SWAP_RECOVERY_MARKER */")' -c 'sleep 30' login.php >/tmp/base-vim-swap.log 2>&1 &
+TERM=xterm "$VIM_BIN" -Nu NONE -i NONE -es \
+  -c 'call append(line("$") - 1, "/* UNSAVED_SWAP_RECOVERY_MARKER */")' \
+  -c 'preserve' -c 'sleep 30' login.php >/tmp/base-vim-swap.log 2>&1 &
 vim_pid=$!
 cleanup() {
   kill -9 "$vim_pid" 2>/dev/null || true
@@ -21,12 +23,16 @@ trap cleanup EXIT HUP INT TERM
 
 swap_file="$LOGIN_DIR/.login.php.swp"
 for attempt in $(seq 1 100); do
-  if [ -s "$swap_file" ]; then
+  if [ -s "$swap_file" ] && grep -a -q 'UNSAVED_SWAP_RECOVERY_MARKER' "$swap_file"; then
     break
   fi
   sleep 0.1
 done
-test -s "$swap_file"
+if ! grep -a -q 'UNSAVED_SWAP_RECOVERY_MARKER' "$swap_file"; then
+  cat /tmp/base-vim-swap.log
+  ls -la "$LOGIN_DIR"
+  exit 1
+fi
 
 cleanup
 trap - EXIT HUP INT TERM
@@ -39,6 +45,11 @@ chmod 0644 "$LOGIN_DIR/login.php.swp"
 cp "$LOGIN_DIR/login.php.swp" "$LOGIN_DIR/.login.php.swp"
 TERM=xterm "$VIM_BIN" -Nu NONE -i NONE -es -r "$LOGIN_DIR/login.php" \
   -c 'w! /tmp/base-login-recovered.php' -c 'qa!' >/tmp/base-vim-recover.log 2>&1
+if [ ! -s /tmp/base-login-recovered.php ]; then
+  cat /tmp/base-vim-recover.log
+  ls -la "$LOGIN_DIR"
+  exit 1
+fi
 grep -q 'strcmp' /tmp/base-login-recovered.php
 grep -q '\$_POST' /tmp/base-login-recovered.php
 grep -q 'UNSAVED_SWAP_RECOVERY_MARKER' /tmp/base-login-recovered.php
