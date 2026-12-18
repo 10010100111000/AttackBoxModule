@@ -12,6 +12,9 @@ on:
       - "labs/base/root_flag.txt"
       - "scripts/generate_base_release.py"
       - ".github/workflows/base-content.yml"
+      - ".github/workflows/base-independent-e2e.yml"
+      - ".github/workflows/base-e2e.yml"
+      - ".github/workflows/base-release.yml"
   pull_request:
     paths:
       - "challenges/base/**"
@@ -22,6 +25,9 @@ on:
       - "labs/base/root_flag.txt"
       - "scripts/generate_base_release.py"
       - ".github/workflows/base-content.yml"
+      - ".github/workflows/base-independent-e2e.yml"
+      - ".github/workflows/base-e2e.yml"
+      - ".github/workflows/base-release.yml"
 
 permissions:
   contents: read
@@ -88,3 +94,4 @@ jobs:
                   assert not re.search(r"https?://|:\d{2,5}|靶机IP", content), path
           print("PASS: Base 0.2.0 Web/User/Root Flag mapping, categories, tags, difficulty, every Hint and entry disclosure")
           PY
+          ruby -e 'require "yaml"; %w[.github/workflows/base-independent-e2e.yml .github/workflows/base-e2e.yml .github/workflows/base-release.yml].each { |path| YAML.parse_file(path) }'

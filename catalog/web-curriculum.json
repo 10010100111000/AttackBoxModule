@@ -521,21 +521,22 @@
         "file_upload.unrestricted-upload"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46022242878",
-      "note": "原有真实 PHP 7.2 / Apache / OpenSSH / sudo find 实现；独立 HTTP+SSH 攻击端完整通过：Vim swap 线索→strcmp 数组绕过→PHP 上传→www-data→配置凭据复用→SSH john→User Flag→sudo find→UID 0→Root Flag。随机双 Flag 与 manifest/Challenge 答案一致。",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50228645236",
+      "note": "HTB Base Very Easy 的 PHP 7.2 / Apache / OpenSSH / sudo find 路径已完成三阶段复核。原始权限边界保留：www-data 可枚举 /home/john，但 user.txt 为 john:john 0600，www-data 读取被拒绝；root.txt 仅 root 可读。平台新增独立 Web Flag（/var/lib/base/web.txt，www-data: www-data 0400）作为教学里程碑，不冒充原机原有 Flag；正式 0.2.0 Manifest 包含 Web/User/Root 三枚不同 Flag。真实链：Vim swap 恢复 login.php → PHP 7.2 strcmp 数组类型绕过 → 上传 PHP → www-data Web Flag → config.php 凭据复用 → SSH john User Flag → sudo find Root Flag。Web-only 与综合题分别使用两个全新目标。桌面 Chromium 正常业务 80 项通过，含模板占位链接明确禁用、登录失败/成功、上传/浏览/登出、目录列表、Contact AJAX 与输入校验。玩家 E2E #50228645236 全绿；镜像 163,897,976 bytes，稳态约 11.3 MiB/500 MiB、7 PIDs。",
       "variant_profile": {
         "technology": "PHP 7.2 Apache, OpenSSH, sudo, GNU find",
         "initial_discovery": "Apache /login directory listing and exposed Vim swap file",
         "key_constraint_or_mechanism": "strcmp(array, string) returns NULL on PHP 7.2; loose comparison with zero accepts it; uploaded PHP code executes",
-        "attack_path": "swap source disclosure -> array-parameter login bypass -> unrestricted PHP upload -> www-data command execution -> config credential reuse -> SSH john -> User Flag -> sudo find -> root Flag",
-        "incremental_learning_value": "PHP type juggling, file upload execution, credential reuse and sudo GTFOBins privilege escalation",
-        "confidence": "source_and_original_writeup_reviewed_e2e_pending"
+        "attack_path": "swap source disclosure -> PHP 7.2 strcmp array bypass -> unrestricted PHP upload -> www-data Web Flag -> config credential reuse -> SSH john -> User Flag -> sudo find -> Root Flag",
+        "incremental_learning_value": "A separate Web-only target stops at the www-data Web Flag. The integrated Challenge repeats the full path and accumulates Web, john User and sudo-find Root Flags. Unix permissions are real: www-data can enumerate /home/john but cannot read user.txt; john cannot read root.txt.",
+        "confidence": "three_flag_stage_isolated_player_e2e_passed_with_real_unix_permission_boundaries"
       },
-      "skill_mapping_stage": "real_php72_strcmp_array_bypass_unrestricted_upload_ssh_credential_reuse_sudo_find_e2e_verified",
+      "skill_mapping_stage": "php72_strcmp_upload_web_flag_ssh_user_sudo_find_root_e2e_passed",
       "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/base-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46022242878",
-      "e2e_ci_commit": "13b0302dcabf5a439966f5f049cd8da5825b9616"
+      "e2e_ci_workflow": ".github/workflows/base-independent-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50228645236",
+      "e2e_ci_commit": "e2b6b503c4fe900bd4291bb7ffd93c19b79c0d7c",
+      "e2e_ci_type": "dedicated_lab_segmented"
     },
     {
       "id": "bashed",
