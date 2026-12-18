@@ -13,7 +13,7 @@ lab: nodeblog
 
 **访问入口：** http://<靶机 IP>:5000/
 
-本挑战包含三个连续的 Web 阶段。所有目标均通过 TCP 5000 的 Web 服务完成；本 Lab 不包含 SSH 或 Linux root 阶段。
+本挑战围绕博客平台的三个连续 Web 阶段展开。
 
 ```quiz
 title: Flag 01 — Authentication Review
