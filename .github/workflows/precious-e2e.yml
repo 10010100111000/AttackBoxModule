@@ -11,6 +11,7 @@ on:
       - "labs/precious/tests/**"
       - "labs/precious/flags/**"
       - "labs/precious/source-lock.json"
+      - ".github/workflows/precious-e2e.yml"
   pull_request:
     paths:
       - "labs/precious/Dockerfile"
@@ -20,6 +21,7 @@ on:
       - "labs/precious/tests/**"
       - "labs/precious/flags/**"
       - "labs/precious/source-lock.json"
+      - ".github/workflows/precious-e2e.yml"
 permissions:
   contents: read
 
@@ -100,11 +102,14 @@ jobs:
           EXPECTED_FLAG: ${{ steps.flag.outputs.expected }}
         run: |
           set -euo pipefail
+          target_ip="$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' precious-target)"
+          test -n "$target_ip"
+          echo "Player target entry: http://$target_ip:8080/"
           docker run --rm --network precious-e2e --network-alias precious-player \
             -v "$GITHUB_WORKSPACE/labs/precious/exploit.py:/exploit.py:ro" \
             -e EXPECTED_FLAG \
             python:3.12-alpine python /exploit.py \
-              --url http://precious-target:8080 \
+              --url "http://$target_ip:8080" \
               --callback-host precious-player \
               --listen-port 9000 \
               --expected-flag "$EXPECTED_FLAG"
