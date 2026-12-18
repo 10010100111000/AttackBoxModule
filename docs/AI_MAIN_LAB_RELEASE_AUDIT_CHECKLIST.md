@@ -12,7 +12,7 @@
 - 当前 main 有 74 个 labs 目录和 74 个顶层 Dockerfile；以 Git tree 为完整范围。
 - `catalog/web-curriculum.json` 标记快照日期为 2026-12-12，其记录的 72 台机器不等于当前 main 的完整目录。当前目录中未被 catalog 收录的 Lab：`crossfit`, `expressway`。
 - Catalog 历史状态计数：{"full_chain_ci":66,"partial":6}。这些仅是复用历史证据的索引，不能自动视为当前 HEAD 已通过；只有对应源码、Challenge、Flag 和 E2E 文件相对证据提交未变，才可复用原结论。
-- 当前 main 的 Challenge 候选文件按 Git tree 统计；只排除 `writeup.md`，保留可能承载实际任务的 README.md，本清单逐文件列出。不要把 catalog 的旧数量或历史审查摘要当成当前完整清单。
+- 当前审查只处理正式 Challenge 文件；所有 `README.md` / `README` 按用户明确约束排除，不打开、不读取、不作为玩家 Challenge 代替正文。README 候选项保留在清单中并标记 N/A，分母口径不因此擅自变化。不要把 catalog 的旧数量或历史审查摘要当成当前完整清单。
 - 历史审查证据优先从 `catalog/web-curriculum.json`、`docs/EXISTING_WEB_LAB_INVENTORY.md`、`.github/workflows/` 和 GitHub Actions 原始 Run 取证；若来源报告、代码或 Challenge 文件缺失/变化，标记待复核，不重复从零重做无变化且证据充分的项目。
 
 ### 已完成项目并入主清单（2026-12-17）
@@ -246,7 +246,7 @@
 
 ## Challenge 文件清单
 
-当前发现 210 份非 Writeup 的 Markdown 候选玩家内容。README.md 也保留在清单内，因为部分模块以 README 承载实际玩家任务；只排除明确命名为 `writeup.md` 的文件。逐份核验正文与 Quiz；先确认 front matter 的 `lab:` 映射，再关联相应 Docker 实现。
+当前发现 210 份非 Writeup 的 Markdown 候选内容。根据用户明确约束，所有 README.md / README 均不打开、不读取、不作为正式玩家 Challenge；仅审查正式 Challenge 文件。README 候选项统一记为 N/A，不以其内容推断 Challenge 正文。正式 Challenge 逐份核验正文与 Quiz；先确认 front matter 的 `lab:` 映射，再关联相应 Docker 实现。
 
 ### 09-intense
 - [x] `challenges/09-intense/Intense.md` — Web Security / Hard；真实入口 `http://<靶机 IP>:8080/`，Gunicorn 监听 0.0.0.0:8080，无 Host/hosts 依赖。正文自然描述社区消息服务、公开源码和管理日志，不披露原机 SNMP/SSH/Root 阶段。Tags 按规范为 `SQLi`、`Authentication Bypass`、`Path Traversal`，移除组件名 `SQLite` 和非规范 `Session Forgery`。单枚 Web Flag 对应管理员会话伪造后日志路径遍历读取；Quiz 答案与 0.1.0 Manifest/seed 一致，Hint 引导观察 SQLite 响应差异、Cookie 签名/字段解析和日志文件路径，不直接给 payload。静态内容契约 #50198045384 全绿；最终玩家 E2E #50198601939 从字面 IP:8080 直连，并验证匿名提交、Guest 登录、SQLi、长度扩展、路径遍历与精确 Flag。
