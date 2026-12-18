@@ -1,0 +1,46 @@
+name: Horizontall Challenge content contract
+
+on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "challenges/horizontall-stage-one/**"
+      - "challenges/horizontall-stage-two/**"
+      - "labs/horizontall/flags/**"
+      - "labs/horizontall/scripts/generate_release.py"
+      - "labs/horizontall/tests/challenge_copy_check.py"
+      - "labs/horizontall/tests/catalog_mapping_check.py"
+      - "catalog/web-curriculum.json"
+      - "catalog/web-competencies.json"
+      - ".github/workflows/horizontall-content.yml"
+  pull_request:
+    paths:
+      - "challenges/horizontall-stage-one/**"
+      - "challenges/horizontall-stage-two/**"
+      - "labs/horizontall/flags/**"
+      - "labs/horizontall/scripts/generate_release.py"
+      - "labs/horizontall/tests/challenge_copy_check.py"
+      - "labs/horizontall/tests/catalog_mapping_check.py"
+      - "catalog/web-curriculum.json"
+      - "catalog/web-competencies.json"
+      - ".github/workflows/horizontall-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  content-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify versioned Flags and cumulative Challenge answers
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile labs/horizontall/scripts/generate_release.py labs/horizontall/tests/challenge_copy_check.py labs/horizontall/tests/catalog_mapping_check.py
+          python3 labs/horizontall/scripts/generate_release.py --version 0.1.0
+          git diff --exit-code -- labs/horizontall/flags challenges/horizontall-stage-one challenges/horizontall-stage-two
+          python3 labs/horizontall/tests/challenge_copy_check.py
+          python3 labs/horizontall/tests/catalog_mapping_check.py
+          ruby -e 'require "yaml"; YAML.parse_file(".github/workflows/horizontall-lab.yml")'
+          echo "PASS: Horizontall static content, Quiz, Hint, taxonomy, Flag mapping and curriculum contract"
