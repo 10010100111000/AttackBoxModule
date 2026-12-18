@@ -91,7 +91,7 @@ jobs:
                   assert re.search(r"(?m)^hint:\s*\|?\s*\n((?:[ \t]+.*\n?)+)", block), name
 
               if entry_type == "web":
-                  assert "**访问入口：** http://靶机IP:80/" in text, name
+                  assert "**访问入口：** " + chr(96) + "http://<靶机 IP>:80/" + chr(96) in text, name
                   assert "hosts" not in text.lower(), name
               else:
                   assert not re.search(r"https?://|靶机IP|靶机 IP|hosts", text, re.I), name
