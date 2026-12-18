@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>注册 · Northgate Books</title><link rel="stylesheet" href="/assets/bootstrap.min.css">
+<link rel="stylesheet" href="/assets/style.css"></head><body><header><nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+<div class="container"><a class="navbar-brand fw-bold" href="/">Northgate Books</a>
+<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button>
+<div class="collapse navbar-collapse" id="nav"><ul class="navbar-nav me-auto">
+<li class="nav-item"><a class="nav-link" href="/">首页</a></li>
+<li class="nav-item"><a class="nav-link" href="/books">全部图书</a></li>
+<li class="nav-item"><a class="nav-link" href="/search">搜索</a></li>
+<li class="nav-item"><a class="nav-link" href="/shelf">我的书架</a></li>
+<li class="nav-item"><a class="nav-link" href="/about">关于我们</a></li></ul>
+<div id="userbox" class="text-white small"></div></div></div></nav></header>
+<main class="container py-4">
+<div class="card mx-auto" style="max-width:420px"><div class="card-body p-4">
+<h1 class="h4 mb-3">注册Northgate Books</h1><div id="err" class="alert alert-danger d-none"></div>
+<form id="f"><div class="mb-3"><label class="form-label">用户名</label><input id="u" class="form-control" required></div>
+<div class="mb-3"><label class="form-label">密码</label><input id="p" type="password" class="form-control" required></div>
+<button class="btn btn-primary w-100">注册</button></form><p class="small mt-3">已有账号？<a href="/login">登录</a></p></div></div></main><footer class="border-top mt-5 py-4 bg-light"><div class="container d-flex flex-wrap gap-4 justify-content-between">
+<div><strong>Northgate Books</strong><div class="text-muted small">营业时间 9:00–21:00 · 梧桐街 12 号</div></div>
+<div class="small"><a href="/books">全部图书</a> · <a href="/search">搜索</a> · <a href="/about">关于我们</a></div>
+<div class="text-muted small">会员订书请到店咨询</div></div></footer>
+<script src="/assets/bootstrap.bundle.min.js"></script><script src="/assets/app.js"></script>
+<script>
+initChrome();
+document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();
+ try{await api('/api/register',{method:'POST',body:JSON.stringify({username:document.getElementById('u').value,password:document.getElementById('p').value})});
+  location.href="/login";
+ }catch(err){const b=document.getElementById('err');b.textContent=err.message;b.classList.remove('d-none');}});</script></body></html>

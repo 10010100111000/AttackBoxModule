@@ -1,0 +1,1 @@
+{"dependencies":{"pg":"8.13.1"},"description":"Northgate Books - autonomous SQLi UNION training lab (Node.js + PostgreSQL)","engines":{"node":">=20"},"main":"server.js","name":"northgate-books","private":true,"scripts":{"start":"node server.js"},"version":"0.1.0"}

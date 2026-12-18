@@ -1291,6 +1291,41 @@
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47575374564"
     },
     {
+      "id": "dom-xss",
+      "path": "labs/dom-xss",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "xss",
+      "secondary_categories": [
+        "auth_session"
+      ],
+      "validated_skills": [
+        "xss.dom",
+        "xss.cross-user-action"
+      ],
+      "implemented_skills": [
+        "xss.dom",
+        "xss.cross-user-action"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "note": "DomXss 0.1.0 autonomous training lab (not a third-party CVE or HTB/OffSec replica): Qiyun helpdesk with knowledge base, tickets, content review and share cards on SQLite seed data. Three real DOM source->innerHTML sink paths (location.hash search heading incl. hashchange, localStorage recent searches, cross-origin postMessage embed card without origin check). Versioned Flag is seeded into the administrator-only internal note; the player path submits a same-site search link for administrator review and the in-container Chromium admin bot executes the DOM XSS in the admin session, reads /api/admin/internal-notes and calls back the exact Flag. Cross-origin postMessage execution is proven separately; SameSite=Lax means it cannot directly carry the admin session. Dedicated E2E CI #50068183134 passed on the review branch: business checks, DOM paths, player-path exact-Flag capture, admin-bot log proof and restart idempotency. One unprivileged container user; not yet merged or published.",
+      "variant_profile": {
+        "technology": "Python 3.12 standard library (http.server + SQLite), headless Chromium + pyppeteer 2.0.0 admin review bot, Alpine 3.23",
+        "initial_discovery": "Public helpdesk: article search via URL hash, recent searches in localStorage, embeddable share card via postMessage, login-gated content review",
+        "key_constraint_or_mechanism": "Three DOM sources reach innerHTML sinks; hash fragment never reaches the server; admin review bot opens same-site links in a real Chromium admin session; SameSite=Lax blocks cross-origin iframe session use",
+        "attack_path": "Recon frontend data flow -> craft search hash payload -> submit for administrator review -> DOM XSS in admin browser -> read admin-only internal notes API -> callback exact Flag",
+        "incremental_learning_value": "DOM source/sink tracing across hash, storage and web messages in one real business app, plus victim-context reasoning (top-level same-site vs cross-origin iframe) distinct from stored/reflected XSS labs",
+        "confidence": "implemented_local_business_verified_ci_pending"
+      },
+      "skill_mapping_stage": "ci_baked_versioned_dom_xss_three_sources_admin_review_e2e_passed",
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/dom-xss.yml",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50068183134",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50068183134",
+      "e2e_ci_commit": "fb8f8be198364fddba992b9c88c6db2ddd0ca1ac",
+      "e2e_ci_type": "dedicated_lab_full_chain"
+    },
+    {
       "id": "down",
       "path": "labs/down",
       "track": "web",
@@ -3660,6 +3695,34 @@
           "independent_challenge_writeups_scope_and_answer_consistency"
         ]
       }
+    },
+    {
+      "id": "sqli-union-postgres",
+      "path": "labs/sqli-union-postgres",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "sqli",
+      "secondary_categories": [
+        "auth_session"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "sqli.union",
+        "sqli.union-type"
+      ],
+      "lab_ci_status": "partial",
+      "note": "SqliUnionPostgres 0.1.0 autonomous training lab (not a third-party CVE or HTB/OffSec replica): Northgate Books on Node.js + PostgreSQL, the alt-stack counterpart to the existing PHP + MariaDB/MySQL UNION labs. Book search interpolates the keyword into a 6-column mixed-type query returned as JSON; PostgreSQL strict UNION typing forces NULL placeholders and text-column placement. Web Flag is the procurement token in internal_records read via UNION; User Flag is the settlement code in admin_notes reached by logging in with the staff migration credential read via the same injection; the staff memo also holds a build-time ops SSH private key for the bookstore account (unprivileged sshd on 2222, key-only), and a sudo misconfiguration lets bookstore run its own writable backup script as root to read /root/root.txt (Root Flag). Three versioned Flags in lab-root flags/ (web.txt, user.txt, root.txt) COPYed into the image, never hardcoded. Two Challenges share the lab: a focused Web UNION challenge and a comprehensive system challenge to root, each independently solvable from a clean target. One unprivileged container user, ordinary docker run; local full-stack business + player-path verification passed; dedicated E2E CI pending workflow submission; not yet merged or published.",
+      "variant_profile": {
+        "technology": "Node.js 22 (node:22-alpine3.21) + PostgreSQL 16 + OpenSSH server + sudo in one container, pg 8.13.1 locked, Bootstrap/Bootswatch Flatly frontend vendored locally",
+        "initial_discovery": "Public bookstore catalog with category browsing, book detail, keyword search JSON API, member registration/login and shelf",
+        "key_constraint_or_mechanism": "PostgreSQL UNION type strictness: integer/numeric columns reject text without implicit conversion, so exfiltration must use NULL placeholders, text columns and CAST where needed; information_schema enumeration",
+        "attack_path": "Search keyword injection -> NULL column-count probing (6) -> type probing -> information_schema enumeration -> UNION read internal_records Web Flag -> UNION read staff_migration_accounts credential -> staff login -> admin_notes User Flag + ops SSH private key -> SSH as bookstore -> sudo writable backup script -> root -> /root/root.txt Root Flag",
+        "incremental_learning_value": "Same UNION skill on a second database syntax/response structure: PostgreSQL typing and JSON API rendering instead of PHP/MySQL implicit conversion and HTML tables, plus credential-reuse, SSH key login and sudo writable-script privesc stages; split into a focused Web challenge and a comprehensive system challenge on one lab",
+        "confidence": "local_full_stack_business_and_player_path_passed_dedicated_ci_pending"
+      },
+      "skill_mapping_stage": "implemented_sqli_union_postgres_type_strictness_ci_pending",
+      "e2e_ci_status": "pending",
+      "e2e_ci_workflow": ".github/workflows/sqli-union-postgres.yml"
     }
   ],
   "backlog": [
@@ -3876,13 +3939,18 @@
       "required_skill_coverage": [
         "xss.dom"
       ],
-      "status": "planned",
-      "candidate_status": "research_required",
+      "status": "done",
+      "candidate_status": "lab_ci_verified",
       "scope": "repeatable_skill_variant_requirement",
       "one_to_many_allowed": true,
       "scenario_variant_focus": "hash、postMessage、存储数据等 DOM sources/sinks",
-      "candidate_options": [],
-      "objective": "hash、postMessage、存储数据等 DOM sources/sinks"
+      "candidate_options": [
+        "dom-xss"
+      ],
+      "objective": "hash、postMessage、存储数据等 DOM sources/sinks",
+      "selected_candidate": "dom-xss",
+      "note": "Implemented as labs/dom-xss (Qiyun helpdesk): location.hash, localStorage and postMessage DOM sources -> innerHTML sinks, in-container admin Chromium review path to internal-note Flag. Dedicated E2E CI #50068183134 passed (business + DOM paths + player-path exact Flag + restart).",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50068183134"
     },
     {
       "id": "xss-blind-victim",
@@ -3922,8 +3990,12 @@
       "scope": "repeatable_skill_variant_requirement",
       "one_to_many_allowed": true,
       "scenario_variant_focus": "同样 UNION 在第二种数据库语法/响应结构下再练习",
-      "candidate_options": [],
-      "objective": "同样 UNION 在第二种数据库语法/响应结构下再练习"
+      "candidate_options": [
+        "sqli-union-postgres"
+      ],
+      "objective": "同样 UNION 在第二种数据库语法/响应结构下再练习",
+      "selected_candidate": "sqli-union-postgres",
+      "note": "Implemented locally as labs/sqli-union-postgres (Northgate Books, Node.js + PostgreSQL): UNION column/type probing, information_schema enumeration, Web Flag in internal_records, staff migration credential reuse to admin_notes User Flag, ops SSH key login and sudo writable-script privesc to Root Flag. Two Challenges (focused Web + comprehensive system) share the lab. Backlog status flips to done only after dedicated E2E CI passes."
     },
     {
       "id": "sqli-cookie-boolean",

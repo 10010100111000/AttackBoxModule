@@ -1,0 +1,7 @@
+FROM python:3.12-alpine3.23
+RUN apk add --no-cache openssh-client
+WORKDIR /attack
+COPY business_check.py player_path.py /attack/
+ENV HOME=/tmp
+USER 65534:65534
+CMD ["python3", "/attack/player_path.py"]
