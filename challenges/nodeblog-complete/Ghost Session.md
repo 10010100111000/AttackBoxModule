@@ -11,7 +11,7 @@ lab: nodeblog
 
 请对 NodeBlog 进行一次完整的 Web 安全评估。从公开博客开始，检查作者访问、文章导入和应用会话处理，并完成各阶段目标。
 
-**访问入口：** http://<TARGET_IP>:5000/
+**访问入口：** http://<靶机 IP>:5000/
 
 本挑战包含三个连续的 Web 阶段。所有目标均通过 TCP 5000 的 Web 服务完成；本 Lab 不包含 SSH 或 Linux root 阶段。
 
