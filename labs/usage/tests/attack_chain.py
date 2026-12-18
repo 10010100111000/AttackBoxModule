@@ -67,7 +67,16 @@ def run(cmd, timeout=25, allowed_codes=(0,)):
 # documented public hostname; no admin hostname is preconfigured in DNS.
 ip_entry = session.get("http://" + TARGET_IP + "/", allow_redirects=False, timeout=15)
 assert ip_entry.status_code == 301 and ip_entry.headers.get("Location") == MAIN + "/"
-print("PASS: literal target IP:80 redirects to the documented public site", flush=True)
+try:
+    socket.gethostbyname("usage.trytopwn.test")
+except OSError:
+    pass
+else:
+    raise AssertionError("public hostname was pre-mapped before the player discovered the IP redirect")
+with open("/etc/hosts", "a", encoding="utf-8") as hosts:
+    hosts.write("\\n" + TARGET_IP + "\\tusage.trytopwn.test\\n")
+assert socket.gethostbyname("usage.trytopwn.test") == TARGET_IP
+print("PASS: literal target IP:80 redirect, followed by the required public hosts mapping", flush=True)
 
 # Discover the separate admin vhost by probing Host values against the same
 # target IP. Only after a real login page is found is the hostname mapped.
