@@ -1,0 +1,98 @@
+name: Photobomb Challenge content contract
+
+on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "challenges/photobomb/**"
+      - "challenges/photobomb-image-conversion/**"
+      - "challenges/photobomb-path-hijack/**"
+      - "labs/photobomb/flags/**"
+      - "scripts/generate_photobomb_release.py"
+      - ".github/workflows/photobomb-content.yml"
+  pull_request:
+    paths:
+      - "challenges/photobomb/**"
+      - "challenges/photobomb-image-conversion/**"
+      - "challenges/photobomb-path-hijack/**"
+      - "labs/photobomb/flags/**"
+      - "scripts/generate_photobomb_release.py"
+      - ".github/workflows/photobomb-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  content-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify versioned Flags, cumulative Quiz answers and Challenge metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_photobomb_release.py
+          python3 - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          manifest = json.loads(Path("labs/photobomb/flags/releases/0.1.0.json").read_text())
+          flags = manifest["flags"]
+          assert manifest["version"] == "0.1.0"
+          assert set(flags) == {"user", "root"} and len(set(flags.values())) == 2
+          for name, value in flags.items():
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value), (name, value)
+              assert Path(f"labs/photobomb/flags/{name}.txt").read_text().strip() == value
+              print("::add-mask::" + value)
+
+          checks = {
+              "challenges/photobomb/Photobomb.md": {
+                  "answers": [flags["user"], flags["root"]],
+                  "category": "Linux Privilege Escalation",
+                  "tags": ["Command Injection", "Sudo", "PATH Hijacking"],
+                  "level": "easy",
+                  "web": True,
+              },
+              "challenges/photobomb-image-conversion/image-conversion.md": {
+                  "answers": [flags["user"]],
+                  "category": "Web Security",
+                  "tags": ["Command Injection"],
+                  "level": "easy",
+                  "web": True,
+              },
+              "challenges/photobomb-path-hijack/path-hijack.md": {
+                  "answers": [flags["user"], flags["root"]],
+                  "category": "Linux Privilege Escalation",
+                  "tags": ["Command Injection", "Sudo", "PATH Hijacking"],
+                  "level": "easy",
+                  "web": False,
+              },
+          }
+
+          for filename, expected in checks.items():
+              content = Path(filename).read_text(encoding="utf-8")
+              front = re.match(r"(?s)^---\s*\n(.*?)\n---\s*\n", content)
+              assert front, f"{filename}: frontmatter missing"
+              meta = front.group(1)
+              assert re.search(r"(?m)^category:\s*" + re.escape(expected["category"]) + r"\s*$", meta), filename
+              assert re.search(r"(?m)^level:\s*" + re.escape(expected["level"]) + r"\s*$", meta), filename
+              assert re.search(r"(?m)^lab:\s*photobomb\s*$", meta), filename
+              tags = re.findall(r"(?m)^  - (.+)$", meta)
+              assert tags == expected["tags"], (filename, tags, expected["tags"])
+              answers = re.findall(r'(?m)^answer: "([^"]+)"$', content)
+              assert answers == expected["answers"], (filename, answers, expected["answers"])
+              blocks = re.findall(r"(?ms)^~~~quiz\s*\n(.*?)^~~~\s*$", content)
+              assert len(blocks) == len(expected["answers"]), (filename, len(blocks))
+              for index, block in enumerate(blocks, 1):
+                  assert re.search(r"(?m)^kind:\s*flag\s*$", block), (filename, index)
+                  assert re.search(r"(?m)^match:\s*trim\s*$", block), (filename, index)
+                  hint = re.search(r"(?ms)^hint:\s*\|\s*\n((?:[ \t]+.*(?:\n|$))+)", block)
+                  assert hint and hint.group(1).strip(), (filename, index, "empty Hint")
+              assert not re.search(r"全新实例|不依赖上一题|不依赖其他 Challenge", content), filename
+              if expected["web"]:
+                  assert "http://<靶机IP>:80/" in content, filename
+              else:
+                  assert not re.search(r"https?://|靶机IP|hosts|photobomb\.htb", content, re.I), filename
+          print("PASS: Photobomb 0.1.0 Manifest/seeds, Easy difficulty, categories, cumulative Tags, Quiz Hints and Web/non-Web entry rules")
+          PY
