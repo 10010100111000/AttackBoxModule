@@ -11,12 +11,10 @@ on:
     paths:
       - "labs/cat/**"
       - "scripts/generate_cat_release.py"
-      - ".github/workflows/cat-lab.yml"
   pull_request:
     paths:
       - "labs/cat/**"
       - "scripts/generate_cat_release.py"
-      - ".github/workflows/cat-lab.yml"
   workflow_dispatch:
     inputs:
       release_version:
