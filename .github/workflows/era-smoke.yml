@@ -7,6 +7,8 @@ on:
     branches: [audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/era/**"
+      - ".github/workflows/era-smoke.yml"
+      - ".github/workflows/era-smoke.yml"
   pull_request:
     paths:
       - "labs/era/**"
