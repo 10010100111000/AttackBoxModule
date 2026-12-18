@@ -52,11 +52,11 @@ jobs:
               ),
               "challenges/health-user/SSH Access.md": (
                   ["web", "user"], "Linux Fundamentals",
-                  ["SSRF", "SQLi", "Password Cracking", "SSH"], False
+                  ["SSRF", "SQLi", "Password Cracking", "Credential Reuse", "SSH"], False
               ),
               "challenges/health-root/Root Access.md": (
                   ["web", "user", "root"], "Linux Privilege Escalation",
-                  ["SSRF", "SQLi", "Password Cracking", "SSH", "Cron"], False
+                  ["SSRF", "SQLi", "Password Cracking", "Credential Reuse", "SSH", "Cron"], False
               ),
           }
           for path, (names, category, tags, is_web) in checks.items():
