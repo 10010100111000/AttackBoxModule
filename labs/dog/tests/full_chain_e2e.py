@@ -19,6 +19,9 @@ EXPECTED_WEB = os.environ["DOG_FLAG_WEB"]
 EXPECTED_USER = os.environ["DOG_FLAG_USER"]
 EXPECTED_ROOT = os.environ["DOG_FLAG_ROOT"]
 SSH_PORT = os.environ.get("DOG_SSH_PORT", "12222")
+STAGE = os.environ.get("DOG_STAGE", "root").lower()
+if STAGE not in {"web", "user", "root"}:
+    raise SystemExit("DOG_STAGE must be web, user or root")
 
 
 def get(session: requests.Session, path: str) -> requests.Response:
@@ -125,6 +128,9 @@ def exploit_backdrop_module_upload(username: str, password: str) -> None:
     assert probe is not None, "Uploaded module did not execute through the real Backdrop module path"
     assert probe.text.strip() == EXPECTED_WEB, "Web Flag did not match the immutable release"
     print("PASS: public HTTP Git disclosure -> native Backdrop login -> native module installer -> Web Flag")
+    if STAGE == "web":
+        print("PASS: Web-only Challenge stopped after the Web Flag; no SSH session was opened")
+        return
 
 
 def ssh(command: str, password: str) -> str:
@@ -173,6 +179,10 @@ def main() -> None:
     if user_result != ["johncusack", EXPECTED_USER]:
         raise AssertionError("SSH foothold did not return the expected johncusack identity and User Flag")
     print("PASS: recovered credential reuse -> SSH johncusack -> User Flag")
+    if STAGE == "user":
+        ssh("test ! -r /root/root.txt", password)
+        print("PASS: User Challenge stopped after the User Flag; Root Flag remains unreadable")
+        return
 
     # Escalate through the actual sudo Bee maintenance allowlist and upstream
     # Bee CLI. The Root Flag is returned over SSH, not read with docker exec.
