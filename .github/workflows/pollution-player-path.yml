@@ -46,17 +46,17 @@ jobs:
               "challenges/pollution-web/员工权限复核.md": {
                   "answers": [flags["web"]],
                   "category": "Web Security",
-                  "tags": ["XXE", "Business Logic"],
+                  "tags": ["XXE", "Business Logic", "Password Cracking"],
               },
               "challenges/pollution-user/开发平台值班.md": {
                   "answers": [flags["web"], flags["user"]],
                   "category": "Linux Fundamentals",
-                  "tags": ["XXE", "LFI"],
+                  "tags": ["XXE", "Business Logic", "Password Cracking", "LFI"],
               },
               "challenges/pollution/集成平台事故复盘.md": {
                   "answers": [flags["web"], flags["user"], flags["root"]],
                   "category": "Linux Privilege Escalation",
-                  "tags": ["XXE", "LFI", "Prototype Pollution"],
+                  "tags": ["XXE", "Business Logic", "Password Cracking", "LFI", "Prototype Pollution"],
               },
           }
           for filename, expected in checks.items():
@@ -76,7 +76,13 @@ jobs:
               for hostname in ("collect.trytopwn.test", "forum.collect.trytopwn.test", "developers.collect.trytopwn.test"):
                   assert hostname not in content, (filename, hostname)
               assert not re.search(r"从全新靶机|不依赖|前一道 Challenge|完成记录", brief), filename
-              assert "BASE = \"http://pollution-target\"" in pathlib.Path("labs/pollution/tests/full_chain.py").read_text()
+              player_entry = pathlib.Path("labs/pollution/tests/player_entry.py").read_text()
+              assert "socket.gethostbyname(\"pollution-target\")" in player_entry
+              assert "requests.get(base + \"/\", timeout=15)" in player_entry
+              assert 'headers={"Host": host}' in player_entry
+              assert "full_chain.BASE = base" in player_entry
+              assert 'full_chain.FORUM = f"http://{forum_host}"' in player_entry
+              assert 'full_chain.DEVELOPERS = f"http://{developers_host}"' in player_entry
               blocks = re.findall(r"(?ms)^~~~quiz\s*\n(.*?)^~~~\s*$", content)
               answers = [
                   value
@@ -107,7 +113,7 @@ jobs:
             node --check /root/pollution_api/index.js
             node --check /root/pollution_api/db.js
           '
-          python3 -m py_compile labs/pollution/tests/full_chain.py labs/pollution/tests/php_filter_chain_generator.py
+          python3 -m py_compile labs/pollution/tests/full_chain.py labs/pollution/tests/player_entry.py labs/pollution/tests/php_filter_chain_generator.py
           bash -n labs/pollution/tests/run-player-path.sh
 
       - name: Run Web, User and Root Challenges on separate clean targets
