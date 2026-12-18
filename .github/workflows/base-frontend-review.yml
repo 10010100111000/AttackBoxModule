@@ -1,0 +1,72 @@
+name: Base desktop frontend review
+
+on:
+  push:
+    branches: [audit/main-labs-challenge-quality-20261214]
+    paths:
+      - "labs/base/public/**"
+      - "labs/base/contact.php"
+      - "labs/base/Dockerfile"
+      - "labs/base/apache-base.conf"
+      - "labs/base/entrypoint.sh"
+      - "labs/base/browser_acceptance.py"
+      - "labs/base/Dockerfile.browser"
+      - ".github/workflows/base-frontend-review.yml"
+  pull_request:
+    paths:
+      - "labs/base/public/**"
+      - "labs/base/contact.php"
+      - "labs/base/Dockerfile"
+      - "labs/base/apache-base.conf"
+      - "labs/base/entrypoint.sh"
+      - "labs/base/browser_acceptance.py"
+      - "labs/base/Dockerfile.browser"
+      - ".github/workflows/base-frontend-review.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate browser script and build the real Base target
+        run: |
+          set -euo pipefail
+          python3 -m py_compile labs/base/browser_acceptance.py
+          bash -n labs/base/entrypoint.sh
+          bash -n labs/base/generate-swap.sh
+          docker build --pull --progress=plain -t ttp-base:browser -f labs/base/Dockerfile labs/base
+          docker build --pull --progress=plain -t ttp-base-browser -f labs/base/Dockerfile.browser labs/base
+      - name: Start target on an isolated network
+        run: |
+          set -euo pipefail
+          docker network create --internal base-browser
+          docker run -d --name base-browser-target --network base-browser \
+            --network-alias base-target --memory 500m --cpus 2 --pids-limit 160 ttp-base:browser
+          ready=0
+          for _ in $(seq 1 45); do
+            state="$(docker inspect -f '{{.State.Status}}' base-browser-target)"
+            health="$(docker inspect -f '{{.State.Health.Status}}' base-browser-target)"
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+              docker logs base-browser-target
+              exit 1
+            fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+      - name: Review public pages, login, directory listings, upload gate and contact form
+        run: |
+          set -euo pipefail
+          docker run --rm --network base-browser --memory 1g --cpus 2 --pids-limit 256 \
+            -e BASE_URL=http://base-target ttp-base-browser
+      - name: Cleanup
+        if: always()
+        run: |
+          docker logs base-browser-target || true
+          docker rm -f base-browser-target 2>/dev/null || true
+          docker network rm base-browser 2>/dev/null || true
