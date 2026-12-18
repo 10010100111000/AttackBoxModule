@@ -274,9 +274,16 @@ jobs:
         env:
           SOURCE_IMAGE: ${{ steps.release-version.outputs.legacy_source }}
           TARGET_IMAGE: ghcr.io/${{ github.repository_owner }}/attackbox-labs:${{ matrix.slug }}-v1.0.0
+          EXPECTED_DIGEST: ${{ steps.release-version.outputs.legacy_baseline_digest }}
         run: |
           set -euo pipefail
           docker pull "$SOURCE_IMAGE"
+          actual_digest="$(docker buildx imagetools inspect "$SOURCE_IMAGE" | awk '/^Digest:/ {print $2; exit}')"
+          test -n "$actual_digest"
+          if [ "$actual_digest" != "$EXPECTED_DIGEST" ]; then
+            echo "Legacy image changed between lookup and migration; refusing to create v1.0.0." >&2
+            exit 1
+          fi
           docker tag "$SOURCE_IMAGE" "$TARGET_IMAGE"
           docker push "$TARGET_IMAGE"
       - name: Prepare pinned CrushFTP 10.8.0 build 4 BuildKit context
