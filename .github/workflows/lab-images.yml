@@ -595,6 +595,7 @@ jobs:
           IMAGE: ${{ steps.release-version.outputs.image }}
           SHA_IMAGE: ${{ steps.release-version.outputs.sha_image }}
           VERSION: ${{ steps.release-version.outputs.version }}
+          SLUG: ${{ matrix.slug }}
         run: |
           set -euo pipefail
           docker push "$IMAGE"
@@ -666,6 +667,17 @@ jobs:
               machine = machines.get(record["slug"])
               if machine is None:
                   raise SystemExit(f'Published Lab {record["slug"]} is absent from catalog; refusing silent release')
+              existing_commit = machine.get("published_commit")
+              if existing_commit:
+                  check = __import__("subprocess").run(
+                      ["git", "merge-base", "--is-ancestor", record["commit"], existing_commit],
+                      check=False
+                  )
+                  if check.returncode == 0:
+                      print(f'Skipping stale release metadata for {record["slug"]}: {record["commit"]}')
+                      continue
+                  if check.returncode != 1:
+                      raise SystemExit(f'Cannot compare release commits for {record["slug"]}')
               machine["published_image"] = record["image"]
               machine["published_image_immutable_tag"] = record["immutable_tag"]
               machine["published_commit"] = record["commit"]
