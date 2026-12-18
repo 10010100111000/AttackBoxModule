@@ -95,6 +95,8 @@ jobs:
         run: |
           docker build --pull --progress=plain -t ttp-bashed:ci -f labs/bashed/Dockerfile labs/bashed
           docker build --pull --progress=plain -t ttp-bashed-attacker:ci -f labs/bashed/tests/Dockerfile.attacker labs/bashed/tests
+          python3 -m py_compile labs/bashed/tests/browser_acceptance.py
+          docker build --pull --progress=plain -t ttp-bashed-browser:ci -f labs/bashed/tests/Dockerfile.browser labs/bashed/tests
           docker image inspect ttp-bashed:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
 
       - name: Verify Web-only and Root paths on separate fresh targets
@@ -131,6 +133,10 @@ jobs:
               sleep 2
             done
             test "$ready" = 1
+            if [ "$stage" = web ]; then
+              docker run --rm --network "$network" --memory 1g --cpus 2 --pids-limit 256 \
+                -e TARGET_URL=http://bashed-target ttp-bashed-browser:ci
+            fi
             docker run --rm --name "bashed-$stage-attacker" --network "$network" \
               -e TARGET_URL=http://bashed-target \
               -e BASHED_STAGE="$stage" \
