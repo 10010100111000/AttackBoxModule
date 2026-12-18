@@ -5,20 +5,12 @@ on:
     branches: [lab/htb-shared, main]
     paths:
       - "labs/shared/**"
-      - "challenges/shared/**"
-      - "challenges/shared-cookie/**"
-      - "challenges/shared-ipython/**"
-      - "challenges/shared-redis/**"
       - "scripts/generate_shared_release.py"
       - ".github/workflows/shared-release.yml"
   pull_request:
     branches: [main]
     paths:
       - "labs/shared/**"
-      - "challenges/shared/**"
-      - "challenges/shared-cookie/**"
-      - "challenges/shared-ipython/**"
-      - "challenges/shared-redis/**"
       - "scripts/generate_shared_release.py"
       - ".github/workflows/shared-feasibility.yml"
       - ".github/workflows/shared-release.yml"
