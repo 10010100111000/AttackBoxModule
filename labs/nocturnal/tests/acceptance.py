@@ -379,7 +379,13 @@ def main():
         user_output = ssh_run(tobias_password, "cat /home/tobias/user.txt").strip()
         if user_output != EXPECTED["user"]:
             raise RuntimeError("SSH returned the wrong versioned User Flag")
-        print("PASS: newline/tab command injection, www-data Flag, .env/SQLite recovery and SSH User Flag", flush=True)
+        root_boundary = ssh_run(
+            tobias_password,
+            "test ! -r /root/root.txt && test ! -r /root/.ssh/id_rsa",
+        )
+        if root_boundary.strip():
+            raise RuntimeError("the Tobias account unexpectedly read a Root-only file")
+        print("PASS: newline/tab command injection, www-data Flag, .env/SQLite recovery, SSH User Flag and Root-file denial", flush=True)
         if CHALLENGE_MODE == "user":
             print("PASS: Nocturnal SSH focused Challenge completed from a clean instance", flush=True)
             return
