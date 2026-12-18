@@ -1,7 +1,7 @@
 {
   "lab": "nodeblog",
   "reference": "https://www.hackthebox.com/machines/nodeblog",
-  "difficulty": "Medium",
+  "difficulty": "Easy",
   "primary_writeup": "https://0xdf.gitlab.io/2022/01/10/htb-nodeblog.html",
   "secondary_writeups": [
     "https://7rocky.github.io/en/htb/nodeblog/",
@@ -10,7 +10,7 @@
   "advisories": [
     "https://github.com/advisories/GHSA-q4v7-4rhw-9hqm"
   ],
-  "status": "reconstructed Web-only path; independent Challenge E2E pending",
+  "status": "reconstructed Web-only path; three independent Challenge E2E paths passed",
   "components": [
     {
       "name": "Node.js",
@@ -57,21 +57,21 @@
       "identity": "unauthenticated",
       "mechanism": "Send JSON with a nested MongoDB operator in the password field; the login route passes the object into a real Mongoose query without enforcing string type.",
       "flag": "Private MongoDB Staff Notes article",
-      "status": "implemented; independent clean-instance E2E pending"
+      "status": "passed: NoSQL Challenge completed on a separate clean target in E2E #50212437997"
     },
     {
       "stage": "xml_external_entity",
       "identity": "authenticated author",
       "mechanism": "Upload a post XML document; libxmljs2/libxml2 is configured with noent:true and expands an external entity referencing a local file.",
       "flag": "/opt/blog/challenge-data/xxe-flag.txt",
-      "status": "implemented; independent clean-instance E2E pending"
+      "status": "passed: NoSQL + XXE Challenge completed on a separate clean target in E2E #50212437997"
     },
     {
       "stage": "insecure_deserialization",
       "identity": "nodeblog service account",
       "mechanism": "The client-controlled auth cookie is passed to upstream node-serialize 0.0.4 before the application verifies its signature; an IIFE payload invokes child_process.",
       "flag": "/home/nodeblog/user.txt",
-      "status": "implemented; independent clean-instance E2E pending"
+      "status": "passed: full NoSQL + XXE + deserialization Challenge completed on a separate clean target in E2E #50212437997"
     }
   ],
   "fidelity_notes": [
