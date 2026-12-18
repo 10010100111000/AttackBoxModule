@@ -59,11 +59,6 @@
       "mechanism": "Read the local password policy and SQLite SHA-256 hash, recover the policy-conforming password with a Hashcat mask attack, authenticate over SSH and use the actual sudo group permission."
     }
   ],
-  "deterministic_ci_fixture": {
-    "reason": "The original published Susan hash corresponds to a nine-digit suffix that would require hundreds of millions of SHA-256 candidates in a CPU-only CI runner.",
-    "difference": "The CI image uses a different SHA-256 value for Susan, generated from the valid policy-conforming password susan_nasus_7. Hashcat still performs the real SHA-256 mask attack with incremental digit lengths; no password or command is returned by a test endpoint.",
-    "other_user_hashes": "The other four published credential hashes are retained."
-  },
   "acceptance": {
     "status": "passed",
     "workflow": ".github/workflows/perfection-lab.yml",
@@ -110,5 +105,12 @@
       "No uncaught browser JavaScript errors"
     ],
     "artifact": "perfection-desktop-browser-evidence"
+  },
+  "credential_cracking": {
+    "source": "The published original Susan SHA-256 hash is retained; the target no longer uses a shortened CI-only password.",
+    "hash_type": "SHA-256 / Hashcat mode 1400",
+    "policy": "susan_nasus_ followed by a decimal integer from 1 through 1,000,000,000",
+    "acceptance": "Hashcat incremental mask attack covers one through nine digits against the original hash; no precomputed plaintext or test-only shortcut is used.",
+    "timeout_seconds": 1200
   }
 }
