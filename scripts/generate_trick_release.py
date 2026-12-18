@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate versioned Trick Flags and synchronize baked seeds with four Challenges."""
+"""Generate versioned Trick Flags and synchronize cumulative Challenge answers."""
 from __future__ import annotations
 
 import argparse
@@ -15,10 +15,10 @@ MANIFEST_DIR = LAB / "flags/releases"
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 CHALLENGES = {
-    "database": ROOT / "challenges/trick-payroll-records/Payroll Records.md",
-    "file": ROOT / "challenges/trick-file-disclosure/File Disclosure.md",
-    "user": ROOT / "challenges/trick-marketing-access/Marketing Access.md",
-    "root": ROOT / "challenges/trick-service-recovery/Service Recovery.md",
+    "database": (ROOT / "challenges/trick-payroll-records/Payroll Records.md", ("database",)),
+    "file": (ROOT / "challenges/trick-file-disclosure/File Disclosure.md", ("database", "file")),
+    "user": (ROOT / "challenges/trick-marketing-access/Marketing Access.md", ("database", "file", "user")),
+    "root": (ROOT / "challenges/trick-service-recovery/Service Recovery.md", ("database", "file", "user", "root")),
 }
 
 
@@ -64,22 +64,17 @@ def main() -> None:
     (LAB / "user_flag.txt").write_text(flags["user"] + "\n", encoding="utf-8")
     (LAB / "root_flag.txt").write_text(flags["root"] + "\n", encoding="utf-8")
 
-    for name, path in CHALLENGES.items():
+    for stage, (path, flag_names) in CHALLENGES.items():
         challenge = path.read_text(encoding="utf-8")
-        answers = re.findall(r'(?m)^answer: "([^"]+)"$', challenge)
-        if len(answers) != 1 or "lab: trick" not in challenge:
-            raise SystemExit(f"{name} Challenge must map to Lab trick and contain exactly one Flag answer")
-        updated, count = re.subn(
-            r'(?m)^answer: "[^"]+"$',
-            f'answer: "{flags[name]}"',
-            challenge,
-            count=1,
-        )
-        if count != 1:
-            raise SystemExit(f"could not synchronize {name} Challenge answer")
-        path.write_text(updated, encoding="utf-8")
+        matches = list(re.finditer(r'(?m)^answer: "([^"]+)"$', challenge))
+        expected = [flags[name] for name in flag_names]
+        if len(matches) != len(expected) or "lab: trick" not in challenge:
+            raise SystemExit(f"{stage} Challenge Flag count does not match its progressive stage")
+        for match, value in reversed(list(zip(matches, expected))):
+            challenge = challenge[:match.start(1)] + value + challenge[match.end(1):]
+        path.write_text(challenge, encoding="utf-8")
 
-    print(f"Trick release {version}: {action}; four distinct Flag seeds and Challenge answers synchronized")
+    print(f"Trick release {version}: {action}; four distinct Flag seeds and progressive Challenge answers synchronized")
 
 
 if __name__ == "__main__":

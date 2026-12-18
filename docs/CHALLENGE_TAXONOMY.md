@@ -63,8 +63,27 @@
 | `LFI` | Local File Inclusion | Local File Inclusion（与 Path Traversal 根因/考点不同才另用） |
 | `RFI` | Remote File Inclusion | Remote File Inclusion |
 | `Command Injection` | OS Command Injection | OS Command Injection、Shell Command Injection |
+| `Argument Injection` | Injection of attacker-controlled arguments or options into a program invocation (CWE-88), without requiring shell command separators. | OS Command Argument Injection、Parameter Injection |
+| `PHP Code Injection` | PHP application code injection that causes attacker-controlled PHP to be interpreted/executed; use for vulnerabilities such as Dolibarr CVE-2023-30253. | PHP injection、PHP code injection |
+| `Expression Language Injection` | Injection of attacker-controlled expressions into an expression-language interpreter (for example, Spring Expression Language / SpEL); use for CWE-917. | Expression Language Injection、SpEL Injection、Spring Expression Language Injection |
+| `Eval Injection` | Attacker-controlled input is evaluated as code or an expression by an `eval`-like interpreter; use for CWE-95. | Eval Injection、Unsafe eval、Dynamically evaluated code injection |
+
+`Expression Language Injection` is used when untrusted input is evaluated as an expression by an EL/SpEL interpreter (CWE-917), such as Spring Cloud Function CVE-2022-22963; it names the vulnerability mechanism, not the resulting RCE. See [GitLab Advisory CVE-2022-22963](https://advisories.gitlab.com/pkg/maven/org.springframework.cloud/spring-cloud-function-context/CVE-2022-22963/).
+
+`XSLT Injection` is used when an attacker can control a server-side XSLT stylesheet or transformation. Depending on the processor and enabled extensions, this can enable file reads/writes or code execution. It is distinct from XXE and XPath Injection. The name is used by [OWASP ZAP's XSLT Injection alert](https://www.zaproxy.org/docs/alerts/90017/) and described in [OWASP WSTG — Server-side Document Rendering Injection](https://wstg.owasp.org/latest/11-Injection/14-Server-side_Document_Rendering_Injection/).
+
+`Eval Injection` is used when attacker-controlled data reaches a language-level `eval`-style evaluator (CWE-95), such as the unsafe Python expression evaluation in [pymatgen CVE-2024-23346](https://nvd.nist.gov/vuln/detail/CVE-2024-23346) and its [upstream security advisory](https://github.com/materialsproject/pymatgen/security/advisories/GHSA-vgv8-5cpj-qj2f). It is distinct from OS `Command Injection`: the injected input is evaluated by the language runtime, even when the resulting code later invokes operating-system functionality.
+
+`PHP Code Injection` is retained as a distinct, narrowly scoped Web tag because the Dolibarr CVE-2023-30253 advisory describes authenticated code injection through PHP-tag case manipulation (see [GitHub Advisory GHSA-9wqr-5jp4-mjmh](https://github.com/advisories/GHSA-9wqr-5jp4-mjmh) and [0xdf BoardLight analysis](https://0xdf.gitlab.io/2024/09/28/htb-boardlight.html)). Do not use it for generic RCE or OS Command Injection; it describes PHP source being injected into an application page and interpreted by PHP.
 | `Sandbox Escape` | Escape from an application/runtime sandbox into the host language or operating-system execution context; use only when the sandbox boundary itself is the tested weakness. Example: [NVD CVE-2024-28397](https://nvd.nist.gov/vuln/detail/CVE-2024-28397) | JavaScript sandbox escape、Python bridge sandbox escape |
 | `File Upload` | File Upload Vulnerabilities | File Upload Vulnerabilities、Unrestricted File Upload |
+| `XSLT Injection` | Injection into a server-side XSLT stylesheet or transformation engine; may enable file access, file writes or code execution depending on processor features. | XSLT Injection |
+| `Web Shell` | A web-accessible command shell exposed through a browser interface; use when the exposed shell itself is the assessed entry point. | PHP web shell、browser-based shell |
+
+`Argument Injection` 与 `Command Injection` 不同：前者利用输入被拼接为程序参数/选项（例如为 `nc` 增加额外选项），不要求 shell 元字符被解释；后者利用 shell 命令语法执行额外命令。Down 的 TCP 诊断路径属于前者，依据 [CWE-88](https://cwe.mitre.org/data/definitions/88.html)，不得标为 `Command Injection`。
+
+`Web Shell` 的命名依据：上游 [Arrexel/phpbash](https://github.com/Arrexel/phpbash) 将其定义为可通过浏览器访问的 semi-interactive web shell；Kali 的 [工具收录请求](https://bugs.kali.org/view.php?id=5077) 也使用 `phpbash webshell` 名称。该 Tag 仅用于靶题确实考核暴露的 Web Shell 入口，不用于仅仅在服务端使用 PHP 或其他 Web 技术的题目。
+
 | `Insecure Deserialization` | Insecure Deserialization | Deserialization、PHP Deserialization |
 | `HTTP Request Smuggling` | HTTP Request Smuggling | Request Smuggling、CL.TE、TE.CL |
 | `Web Cache Poisoning` | Web Cache Poisoning | Cache Poisoning |

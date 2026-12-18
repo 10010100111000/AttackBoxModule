@@ -20,7 +20,7 @@ function checkHttp() {
       host: '127.0.0.1',
       port: 80,
       path: '/healthz',
-      headers: { Host: 'internal-api.graph.trytopwn.test' },
+      headers: { Host: 'internal-api.graph.ttp' },
       timeout: 4000
     }, (response) => {
       let body = '';

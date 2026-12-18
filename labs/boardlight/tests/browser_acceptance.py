@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Desktop Chromium acceptance for BoardLight's public site and authentic Dolibarr CRM."""
 import os
+import re
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-PUBLIC = os.environ.get("BOARDLIGHT_BASE_PUBLIC", "http://boardlight.trytopwn.test").rstrip("/")
-CRM = os.environ.get("BOARDLIGHT_BASE_CRM", "http://crm.boardlight.trytopwn.test").rstrip("/")
+PUBLIC = os.environ.get("BOARDLIGHT_BASE_PUBLIC", "http://127.0.0.1:18080").rstrip("/")
+CRM = None
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin")
 ARTIFACTS = Path("artifacts")
 ARTIFACTS.mkdir(exist_ok=True)
@@ -74,6 +75,13 @@ with sync_playwright() as playwright:
         page.get_by_role("link", name="Contact", exact=True).click()
         require(page.url.endswith("/contact.php"), "Contact navigation failed")
         require(page.title() == "Contact | BoardLight", "Contact page title is missing")
+        contact_details = page.locator(".contact-note").inner_text()
+        domain_match = re.search(r"info@([a-z0-9.-]+)", contact_details, re.I)
+        require(domain_match is not None, "Public contact page did not disclose the company domain")
+        crm_host = "crm." + domain_match.group(1).lower()
+        require(page.locator('a[href*="crm."]').count() == 0,
+                "Public navigation should not directly disclose the CRM vhost")
+        CRM = "http://" + crm_host
         form = page.locator('form[action="/contact.php"]')
         require(form.count() == 1, "Contact form is missing")
         for field in ("name", "email", "message"):

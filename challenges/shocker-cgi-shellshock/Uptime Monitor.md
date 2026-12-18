@@ -1,6 +1,7 @@
 ---
 category: Web Security
 tags:
+  - Shellshock
   - Command Injection
 summary: 检查公开网站及其后台维护功能的执行边界。
 level: easy
@@ -9,18 +10,9 @@ lab: shocker
 
 目标是一台提供简单网站的 Linux 服务器。除了公开页面，站点还保留着供维护人员检查系统状态的功能。
 
-你受委托从外部调查这个服务，确认后台功能是否会受到不可信请求的影响，并取得普通用户权限范围内的目标 Flag。从初始靶机开始，不提供预置账户。
+从公开网站开始检查后台状态脚本，确认它如何处理 HTTP 请求中的数据，以及请求处理时使用的系统身份。
 
-~~~quiz
-title: 识别公开服务
-kind: question
-prompt: |
-  目标对外提供 HTTP 服务的 TCP 端口是多少？
-answer: "80"
-match: trim
-hint: |
-  从目标开放的 TCP 服务入手，结合协议响应确认 Web 服务。
-~~~
+**访问入口：** `http://<靶机 IP>/`（HTTP/80，直接访问 IP，无需 hosts 映射）。
 
 ~~~quiz
 title: 发现维护脚本
@@ -45,12 +37,12 @@ hint: |
 ~~~
 
 ~~~quiz
-title: CGI User Access
+title: shelly 用户 Flag
 kind: flag
 prompt: |
-  提交从目标普通用户权限边界取得的完整 User Flag。
+  通过 CGI 请求取得命令执行能力后，提交 shelly 服务账户能够读取的完整 Flag。
 answer: "TTP{g3fqu7mopyf6k3fl}"
 match: trim
 hint: |
-  先确认实际执行身份，再检查该用户可访问的文件。
+  确认 CGI 脚本后，检查 Apache 传入 CGI 环境的 HTTP 请求头，以及 Bash 如何处理这些请求头中的值；取得执行能力后再检查当前身份可读取的文件。
 ~~~

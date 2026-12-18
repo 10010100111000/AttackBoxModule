@@ -16,9 +16,9 @@ NAMES = ("user", "root")
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 CHALLENGES = {
-    ROOT / "challenges/openadmin/OpenAdmin.md": ("user", "root"),
-    ROOT / "challenges/openadmin-ona-xajax-rce/ona-xajax-rce.md": ("user",),
-    ROOT / "challenges/openadmin-nano-sudo/nano-sudo.md": ("root",),
+    ROOT / "challenges/openadmin/OpenAdmin.md": (("user", "root"), "nonweb"),
+    ROOT / "challenges/openadmin-ona-xajax-rce/ona-xajax-rce.md": (("user",), "web"),
+    ROOT / "challenges/openadmin-nano-sudo/nano-sudo.md": (("user", "root"), "nonweb"),
 }
 
 
@@ -56,10 +56,37 @@ def load_or_create(version: str, check: bool) -> dict[str, str]:
     return flags
 
 
-def sync_challenge(path: Path, names: tuple[str, ...], flags: dict[str, str], check: bool) -> None:
+def sync_challenge(path: Path, names: tuple[str, ...], entry_kind: str, flags: dict[str, str], check: bool) -> None:
     content = path.read_text(encoding="utf-8")
     if not re.search(r"(?m)^lab: openadmin$", content):
         raise SystemExit(f"Missing lab: openadmin binding: {path}")
+    front = re.match(r"\A---\s*\n(.*?)\n---\s*\n(.*)\Z", content, re.S)
+    if front is None:
+        raise SystemExit(f"Invalid Challenge frontmatter: {path}")
+    frontmatter, body = front.groups()
+    for field in ("category:", "tags:", "summary:", "level:"):
+        if field not in frontmatter:
+            raise SystemExit(f"Missing {field[:-1]} metadata: {path}")
+    brief = body.split("~~~quiz", 1)[0]
+    if entry_kind == "web":
+        if "http://<靶机 IP>/ona/" not in brief:
+            raise SystemExit(f"Missing direct IP:80/ona entry: {path}")
+    elif re.search(r"https?://|<靶机 ?IP>|靶机IP|TCP/\\d+|HTTP\\s*(?:入口|端口)", brief, re.IGNORECASE):
+        raise SystemExit(f"Non-Web Challenge must not disclose an HTTP/service entry: {path}")
+    if re.search(r"接续上一题|前一阶段|先完成其他 Challenge|依赖于其他 Challenge|依赖上一道 Challenge", brief):
+        raise SystemExit(f"Challenge must start independently: {path}")
+    quiz_blocks = re.findall(r"(?ms)^~~~quiz\s*\n(.*?)^~~~\s*$", body)
+    if not quiz_blocks:
+        raise SystemExit(f"Challenge has no Quiz blocks: {path}")
+    for index, quiz in enumerate(quiz_blocks, 1):
+        if not re.search(r"(?m)^kind:\s*(?:flag|question)\s*$", quiz):
+            raise SystemExit(f"Quiz {index} has no supported kind: {path}")
+        if not re.search(r"(?m)^prompt:\s*\|\s*$", quiz):
+            raise SystemExit(f"Quiz {index} has no prompt: {path}")
+        if not re.search(r"(?m)^match:\s*trim\s*$", quiz):
+            raise SystemExit(f"Quiz {index} must use trim: {path}")
+        if not re.search(r"(?m)^hint:\s*\|\s*$", quiz):
+            raise SystemExit(f"Quiz {index} is missing a progressive Hint: {path}")
     answer_re = re.compile(r'(?m)^answer: "([^"]+)"$')
     matches = list(answer_re.finditer(content))
     if len(matches) != len(names):
@@ -91,8 +118,8 @@ def main() -> None:
                 raise SystemExit(f"Flag seed mismatch: {seed}")
         else:
             seed.write_text(expected, encoding="utf-8")
-    for path, names in CHALLENGES.items():
-        sync_challenge(path, names, flags, args.check)
+    for path, (names, entry_kind) in CHALLENGES.items():
+        sync_challenge(path, names, entry_kind, flags, args.check)
     action = "validated" if args.check else "generated or reused"
     print(f"OpenAdmin {version}: {action}; two immutable image seeds and three Challenge documents synchronized")
 

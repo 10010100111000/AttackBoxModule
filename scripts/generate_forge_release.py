@@ -12,14 +12,12 @@ ROOT = Path(__file__).resolve().parents[1]
 LAB = ROOT / "labs/forge"
 MANIFESTS = LAB / "flags/releases"
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
-FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
+FLAG_RE = re.compile(r"^TTP\{(?!([a-z2-7])\1{15})[a-z2-7]{16}\}$")
 FLAG_NAMES = ("ssrf", "ftp", "user", "root")
 CHALLENGES = {
-    "integrated": (ROOT / "challenges/forge/Forge.md", ["ssrf", "ftp", "user", "root"]),
+    "root": (ROOT / "challenges/forge/Forge.md", ["ssrf", "ftp", "user", "root"]),
     "ssrf": (ROOT / "challenges/forge-internal-portal/Internal Portal.md", ["ssrf"]),
-    "ftp": (ROOT / "challenges/forge-ftp-file-read/FTP File Read.md", ["ftp"]),
-    "ssh": (ROOT / "challenges/forge-ssh-foothold/SSH Foothold.md", ["user"]),
-    "privesc": (ROOT / "challenges/forge-remote-manage/Remote Manage.md", ["root"]),
+    "user": (ROOT / "challenges/forge-ssh-foothold/SSH Foothold.md", ["ssrf", "ftp", "user"]),
 }
 
 def new_flag() -> str:
@@ -69,7 +67,7 @@ def main() -> None:
         (LAB / "flags" / f"{name}.txt").write_text(flags[name] + "\n", encoding="utf-8")
     for _name, (path, names) in CHALLENGES.items():
         sync_answers(path, [flags[name] for name in names])
-    print(f"Forge release {version}: {action}; four distinct baked Flags synchronized with five Challenges")
+    print(f"Forge release {version}: {action}; four distinct baked Flags synchronized with three Challenges")
 
 if __name__ == "__main__":
     main()

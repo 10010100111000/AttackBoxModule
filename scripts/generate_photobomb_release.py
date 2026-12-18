@@ -17,7 +17,7 @@ FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 CHALLENGES = {
     "integrated": (ROOT / "challenges/photobomb/Photobomb.md", 2),
     "command_injection": (ROOT / "challenges/photobomb-image-conversion/image-conversion.md", 1),
-    "privilege_escalation": (ROOT / "challenges/photobomb-path-hijack/path-hijack.md", 1),
+    "privilege_escalation": (ROOT / "challenges/photobomb-path-hijack/path-hijack.md", 2),
 }
 
 
@@ -87,7 +87,7 @@ def main() -> None:
 
     sync_answers(CHALLENGES["integrated"][0], 2, [flags["user"], flags["root"]])
     sync_answers(CHALLENGES["command_injection"][0], 1, [flags["user"]])
-    sync_answers(CHALLENGES["privilege_escalation"][0], 1, [flags["root"]])
+    sync_answers(CHALLENGES["privilege_escalation"][0], 2, [flags["user"], flags["root"]])
 
     print(f"Photobomb release {version}: {action}; two image seeds and three Challenge files synchronized")
     print("Flag values are intentionally not printed.")

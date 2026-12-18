@@ -1,6 +1,6 @@
 # Previous — HTB single-target reconstruction
 
-**Status:** [PR #189](https://github.com/10010100111000/AttackBoxModule/pull/189) merged on 2026-12-03. The four-stage dedicated E2E passed ([run #47154889678](https://github.com/10010100111000/AttackBoxModule/actions/runs/47154889678)); the main-branch image build and GHCR publication also passed ([run #47160031646](https://github.com/10010100111000/AttackBoxModule/actions/runs/47160031646)). This is an independent reconstruction from public evidence, not an official HTB image.
+**Status:** [PR #189](https://github.com/10010100111000/AttackBoxModule/pull/189) merged on 2026-12-03. The historical four-stage integrated E2E passed ([run #47154889678](https://github.com/10010100111000/AttackBoxModule/actions/runs/47154889678)); the main-branch image build and GHCR publication also passed ([run #47160031646](https://github.com/10010100111000/AttackBoxModule/actions/runs/47160031646)). Those runs prove the integrated path, not that each focused Challenge stops at its own Flag. This is an independent reconstruction from public evidence, not an official HTB image.
 
 ## Sources and fidelity
 
@@ -11,6 +11,8 @@
 The original target exposes SSH and an Nginx-hosted PreviousJS website. Its public product page routes users to sign-in; the protected docs contain `/docs`, `/docs/content/getting-started`, `/docs/content/examples`, `/docs/components/layout` and `/docs/components/sidebar`. The Examples page downloads `/api/download?example=hello-world.ts`. Public writeups identify Next.js 15.2.2, NextAuth 4.24.11, a genuine download path traversal, a hard-coded `jeremy` password fallback in the compiled NextAuth handler, SSH password reuse, and a sudo Terraform rule that preserves HOME and loads a user-controlled Terraform CLI configuration.
 
 The original complete application source is not publicly available. The normal PreviousJS site, documentation and download handler are independently reconstructed. The security boundaries are real components: vulnerable Next.js 15.2.2 middleware, NextAuth Credentials, a real path-joining file read, OpenSSH, Terraform 1.8.5, and a real Terraform Provider binary built with the HashiCorp Plugin SDK. The runtime uses Ubuntu 22.04 packages for Nginx and OpenSSH to stay close to the original host family.
+
+**Root-path fidelity note:** the original HTB writeup uses a malicious Terraform Provider to obtain a SUID root shell. This reconstruction uses a custom, real Plugin SDK Provider that reads a root-only file through a symlink and copies it into the public examples directory. It preserves the vulnerable `source_path` validation and root-context Provider execution, but it is a documented teaching reconstruction, not the original SUID-shell payload. See `source-lock.json`.
 
 ## Four distinct Flags
 
@@ -56,6 +58,8 @@ Add `127.0.0.1 previous.test` to the local hosts file when testing the published
 - Manifest, image seeds and all Challenge answers match the immutable release version.
 
 The dedicated E2E starts the same target image with `TTP_E2E=1`; the entrypoint adds Terraform's `-auto-approve` CLI argument to the SSH session environment so the CI player can exercise the exact sudo command non-interactively. Normal player launches do not set this variable and retain Terraform's ordinary approval prompt.
+
+The current audit workflow runs five separate clean target instances: `web` stops after the Docs Flag, `file` repeats the Docs bypass and stops after `flag2.txt`, `user` repeats both Web stages and stops after the SSH User Flag, `root` repeats all prerequisites and stops after the Terraform Root Flag, and `integrated` retrieves all four Flags. It also validates each Challenge's category, tags, direct entry, host mapping, progressive Hint and ordered Flag answers. Current independent-stage acceptance #107 (Run 49477987398) is pending; the historical integrated run is not used as a substitute. Component versions, reconstruction boundaries and pinning gaps are recorded in `labs/previous/source-lock.json`.
 
 The merged target image is approximately 154 MB. The dedicated four-stage E2E and main-branch GHCR publication both passed. No Worker deployment is claimed.
 

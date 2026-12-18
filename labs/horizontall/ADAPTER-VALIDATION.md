@@ -21,10 +21,15 @@ https://github.com/bookshelf/bookshelf/blob/0.15.2/lib/sync.js
 - The bootstrap creates the administrator without assigning a recovery token.
 - CI invokes the installed `Sync.first()` method with both plain-object and ordinary string criteria. It verifies the former is omitted and the latter is retained as a WHERE condition.
 - CI #88 verifies that an ordinary invalid string recovery code is rejected, the bootstrap administrator can still log in with the original password, and the reset-token database field remains empty.
-- These checks establish the ORM root cause and the negative HTTP behavior. They do **not** prove the positive HTTP reset path or an administrator session obtained through the vulnerability. That player-side E2E remains unverified and must not be marked accepted.
+- These checks establish the ORM root cause and the negative HTTP behavior. The positive HTTP reset path is now independently verified by player E2E #50194378080: a fresh non-root player obtains the administrator JWT through the vulnerable reset controller, uses the authenticated plugin-install command path to obtain the `strapi` SSH foothold, and retrieves the exact User Flag. A second fresh target repeats that path and continues through Laravel Ignition 2.5.1 / CVE-2021-3129 to UID 0 and the exact Root Flag.
 
 The upstream Strapi fix stringifies the code before querying:
 
 https://github.com/strapi/strapi/pull/4443
 
 Advisory: https://github.com/advisories/GHSA-6xc2-mj39-q599
+
+
+## Positive player-side validation
+
+CI #50194378080 passed on commit `8f0259f1ff0fb725c17e06144b769dd568b85edc`. The player reaches the Strapi reset controller over HTTP from the public IP entry, uses the real object-filter behavior to obtain an administrator session, executes the genuine plugin-install command path, and authenticates over SSH as `strapi`. The User-stage target stops after the exact User Flag and confirms Root Flag denial. A separate clean Root target repeats the full path and verifies the Ignition PHAR-to-Root chain. The ORM test remains a focused root-cause check; it is no longer the only evidence for the vulnerability.

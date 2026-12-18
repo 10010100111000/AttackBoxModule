@@ -1,0 +1,104 @@
+{
+  "lab": "nodeblog",
+  "reference": "https://www.hackthebox.com/machines/nodeblog",
+  "difficulty": "Easy",
+  "primary_writeup": "https://0xdf.gitlab.io/2022/01/10/htb-nodeblog.html",
+  "secondary_writeups": [
+    "https://7rocky.github.io/en/htb/nodeblog/",
+    "https://haxez.org/nodeblog/"
+  ],
+  "advisories": [
+    "https://github.com/advisories/GHSA-q4v7-4rhw-9hqm"
+  ],
+  "status": "reconstructed Web-only path; three independent Challenge E2E paths and static content contract passed",
+  "components": [
+    {
+      "name": "Node.js",
+      "version": "20.x Debian Bookworm image tag",
+      "status": "base_image_tag_not_digest_pinned",
+      "evidence": "Dockerfile uses node:20-bookworm-slim."
+    },
+    {
+      "name": "Express",
+      "version": "4.21.2",
+      "status": "exact_dependency_pin",
+      "evidence": "package.json."
+    },
+    {
+      "name": "Mongoose",
+      "version": "8.9.5",
+      "status": "exact_dependency_pin",
+      "evidence": "package.json; native MongoDB query execution."
+    },
+    {
+      "name": "MongoDB Server",
+      "version": "8.0.40",
+      "status": "exact_package_version_pinned_checksum_not_pinned",
+      "evidence": "Dockerfile downloads mongodb-org-server=8.0.40 from the official MongoDB Debian Bookworm 8.0 repository and verifies the Debian package Version field before extracting mongod. The package checksum is not yet recorded."
+    },
+    {
+      "name": "libxmljs2",
+      "version": "0.37.0",
+      "status": "exact_dependency_pin",
+      "vulnerability": "XXE through libxml2 entity expansion",
+      "evidence": "package.json and routes/articles.js parseXmlString with noent:true."
+    },
+    {
+      "name": "node-serialize",
+      "version": "0.0.4",
+      "status": "exact_vulnerable_dependency_pin",
+      "vulnerability": "CVE-2017-5941 / GHSA-q4v7-4rhw-9hqm",
+      "evidence": "package.json and server.js call unserialize on the client-controlled auth cookie before signature verification."
+    }
+  ],
+  "attack_path": [
+    {
+      "stage": "nosql_authentication_bypass",
+      "identity": "unauthenticated",
+      "mechanism": "Send JSON with a nested MongoDB operator in the password field; the login route passes the object into a real Mongoose query without enforcing string type.",
+      "flag": "Private MongoDB Staff Notes article",
+      "status": "passed on a separate clean target in E2E #50212961080 (nosql_authentication_bypass)"
+    },
+    {
+      "stage": "xml_external_entity",
+      "identity": "authenticated author",
+      "mechanism": "Upload a post XML document; libxmljs2/libxml2 is configured with noent:true and expands an external entity referencing a local file.",
+      "flag": "/opt/blog/challenge-data/xxe-flag.txt",
+      "status": "passed on a separate clean target in E2E #50212961080 (xml_external_entity)"
+    },
+    {
+      "stage": "insecure_deserialization",
+      "identity": "nodeblog service account",
+      "mechanism": "The client-controlled auth cookie is passed to upstream node-serialize 0.0.4 before the application verifies its signature; an IIFE payload invokes child_process.",
+      "flag": "/home/nodeblog/user.txt",
+      "status": "passed on a separate clean target in E2E #50212961080 (insecure_deserialization)"
+    }
+  ],
+  "fidelity_notes": [
+    "The original private NodeBlog application source was not released; Express routes, EJS templates and ordinary blog workflows are reconstructed from public writeups.",
+    "The vulnerable node-serialize 0.0.4 package is the upstream dependency, not a local imitation.",
+    "MongoDB is a real server in the same container network namespace and is bound to 127.0.0.1:27017. The current package installation floats within the 8.0 repository line and is not yet release-reproducible.",
+    "libxmljs2 uses the real libxml2 parser and external entity expansion; no XXE regex or mock file-read route exists.",
+    "The original machine's Web attack path is in scope. SSH and Linux Root are deliberately excluded; the third Flag is the Web service account goal.",
+    "Each focused Challenge must start from a clean target and repeat required prior Web stages. The integrated Challenge repeats all three stages.",
+    "No Docker socket, target filesystem mount, docker exec Flag retrieval, privileged mode, or container escape."
+  ],
+  "acceptance": {
+    "static_content_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50213127181",
+    "player_e2e_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50212961080",
+    "player_e2e_commit": "1b3b69ede3a36552b60dee241fa34104ce68bd27",
+    "target_image_bytes": 165623738,
+    "target_instances": 3,
+    "steady_state_memory_mib": {
+      "nosql": 136.8,
+      "xxe": 129.3,
+      "complete": 130.2
+    },
+    "pids": 65,
+    "results": [
+      "Backstage Pass: fresh target; MongoDB $ne authentication bypass; exact Flag 01",
+      "Paper Trail: fresh target; repeats NoSQL bypass; real libxml2 external entity read; exact cumulative Flags 01 and 02",
+      "Ghost Session: fresh target; repeats NoSQL and XXE stages; real node-serialize 0.0.4 IIFE before signature verification; exact cumulative Flags 01, 02 and 03"
+    ]
+  }
+}

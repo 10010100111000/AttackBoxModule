@@ -1,19 +1,51 @@
 ---
-summary: "宣传网站承载公开业务内容，站点服务与主机账户之间是否保持了应有的隔离？"
+summary: "市场团队启用了一套新的资料门户，旧业务系统中保存的配置和文件访问规则可能仍然影响它。"
 level: medium
+category: Web Security
+tags:
+  - SQLi
+  - Path Traversal
+  - LFI
+  - DNS
+  - SSH
 lab: trick
 ---
 
-本题接续 Trick 的运营资料调查。请使用已经发现的宣传站点开展审查，确认其业务功能是否会影响主机普通用户的访问边界。
+市场团队最近上线了一套内部资料门户。负责维护的同事希望确认文件访问功能没有越过业务边界，但交接资料并不完整。
 
-访问前，将实际发现的本地业务主机名映射到当前目标 IP。提交主机普通用户阶段的 Flag。
+你拿到目标地址后，发现公开站点看起来只是企业的普通业务页面。至于其他服务是否也在同一台主机上，就得自己弄清楚了。
 
-```quiz
+**访问入口：** `http://<靶机 IP>:80/`。
+
+~~~quiz
+title: Payroll 数据库 Flag
+kind: flag
+prompt: |
+  提交 Payroll 业务数据库中取得的完整 Flag。
+answer: "TTP{xorlezclchqfamyw}"
+match: trim
+hint: |
+  从公开站点和 DNS 服务开始，调查业务应用的登录与数据查询行为。
+~~~
+
+~~~quiz
+title: File Disclosure Flag
+kind: flag
+prompt: |
+  提交受限运营审计材料中保存的完整 Flag。
+answer: "TTP{rkauwb2tx4wdmj6p}"
+match: trim
+hint: |
+  检查数据库服务账户的文件读取能力，留意它能够访问哪些 Web 服务配置和业务文件。
+~~~
+
+~~~quiz
 title: 获取主机普通用户的 Flag
 kind: flag
 prompt: |
-  提交主机普通用户阶段对应的完整 Flag。
+  提交从主机普通用户主目录中取得的完整 User Flag。
 answer: "TTP{x4onlgicwazpqipo}"
 match: trim
-hint: 观察正常页面内容的加载方式，以及站点服务的访问范围。
-```
+hint: |
+  通过数据库读取到的 Web 服务配置，发现其他站点后再检查其文件加载参数与服务端执行身份。
+~~~

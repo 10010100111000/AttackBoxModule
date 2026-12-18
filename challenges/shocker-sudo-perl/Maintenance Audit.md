@@ -1,27 +1,15 @@
 ---
 category: Linux Privilege Escalation
 tags:
+  - Shellshock
   - Sudo
   - Command Injection
-summary: 从公开服务开始，核查普通用户与系统管理权限之间的边界。
+summary: 一份维护工单要求重新核对 Linux 主机的本地权限配置。
 level: easy
 lab: shocker
 ---
 
-某台 Linux 服务器为维护工作配置了本地管理授权。管理员希望了解普通账户的权限是否真的受到限制。
-
-请从靶机初始状态开始调查公开服务，建立普通用户的立足点，并核查本机管理权限。最终提交 Root Flag。
-
-~~~quiz
-title: 识别公开服务
-kind: question
-prompt: |
-  目标对外提供 HTTP 服务的 TCP 端口是多少？
-answer: "80"
-match: trim
-hint: |
-  从目标开放的 TCP 服务入手，结合协议响应确认 Web 服务。
-~~~
+某台 Linux 服务器即将进行维护交接。负责人希望确认现有账户权限是否符合预期，但没有提供完整的检查记录。
 
 ~~~quiz
 title: 发现维护脚本
@@ -43,6 +31,17 @@ answer: "shelly"
 match: trim
 hint: |
   区分 Web 页面中的名称与系统实际报告的进程执行身份。
+~~~
+
+~~~quiz
+title: shelly 用户 Flag
+kind: flag
+prompt: |
+  提交 shelly 用户主目录中保存的完整 User Flag。
+answer: "TTP{g3fqu7mopyf6k3fl}"
+match: trim
+hint: |
+  从目标主机的公开服务开始调查，确认 CGI 脚本的实际执行身份，并取得该身份可读取的用户阶段 Flag。
 ~~~
 
 ~~~quiz
@@ -68,12 +67,12 @@ hint: |
 ~~~
 
 ~~~quiz
-title: Maintenance Access
+title: 获取 Root Flag
 kind: flag
 prompt: |
-  提交目标主机的完整 Root Flag。
+  取得 root 权限后，提交 /root/root.txt 中保存的完整 Root Flag。
 answer: "TTP{52pixevt4yc2rhwz}"
 match: trim
 hint: |
-  核对当前账户的系统管理授权范围，以及获准执行的程序具有什么能力。
+  取得 shelly 的 CGI 执行上下文后，核对 sudo 授权的运行身份，研究 Perl 解释器在 root 权限下能够执行的操作。
 ~~~

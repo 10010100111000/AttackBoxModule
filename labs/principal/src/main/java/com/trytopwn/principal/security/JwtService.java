@@ -49,11 +49,6 @@ public class JwtService {
             );
             this.authenticator = new JwtAuthenticator();
             this.authenticator.addEncryptionConfiguration(encryptionConfiguration);
-            // The original HTB PoC uses A256GCM although normal portal tokens
-            // are issued with A128GCM. The target accepts both methods.
-            this.authenticator.addEncryptionConfiguration(new RSAEncryptionConfiguration(
-                keyPair, JWEAlgorithm.RSA_OAEP_256, EncryptionMethod.A256GCM
-            ));
             this.authenticator.addSignatureConfiguration(signatureConfiguration);
         } catch (Exception e) {
             throw new IllegalStateException("Unable to initialize the platform token keys", e);
@@ -97,8 +92,15 @@ public class JwtService {
             }
             return new AuthenticatedUser(username, role);
         } catch (ResponseStatusException e) {
+            if (Boolean.parseBoolean(System.getenv().getOrDefault("PRINCIPAL_AUTH_DEBUG", "false"))) {
+                System.err.println("Principal JWT rejection: " + e.getReason());
+            }
             throw e;
         } catch (Exception e) {
+            if (Boolean.parseBoolean(System.getenv().getOrDefault("PRINCIPAL_AUTH_DEBUG", "false"))) {
+                System.err.println("Principal JWT validation exception: " + e.getClass().getName() + ": " + e.getMessage());
+                e.printStackTrace(System.err);
+            }
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid bearer token", e);
         }
     }

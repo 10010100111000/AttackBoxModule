@@ -2,6 +2,8 @@
 
 > **Scope: User stage only.** This Lab intentionally ends at the `puma` user and `/home/puma/user.txt`. It does not implement or claim the original systemd/Pager Root stage.
 
+**AttackBox Challenge:** [回调转发审查](../../challenges/sau-user-foothold/回调转发审查.md)（Web Security）
+
 ## Player path
 
 1. Enumerate the exposed Request Baskets service on TCP/55555.
@@ -78,7 +80,7 @@ The latest User-stage acceptance workflow passed on 2026-12-05:
 
 The independent callback receiver confirmed the injected command ran as `puma` and read the exact immutable User Flag. The test compares the Flag hash and execution identity; it does not print the Flag value.
 
-**Status:** the scoped User stage is E2E accepted. This is deliberately a partial reconstruction of HTB Sau, not a full reproduction of the original machine, because the Root stage is out of scope.
+**Status:** the scoped User stage is E2E accepted. This is deliberately a partial reconstruction of HTB Sau, not a full reproduction of the original machine, because the Root stage is out of scope. The cited December 5 acceptance and frontend review are historical evidence from their own runs; they do not replace the current audit-branch revalidation. The audit branch now has a dedicated push trigger for the User-stage acceptance workflow, and the current result must be checked before this lab is marked complete in the release audit.
 
 
 ## Published image

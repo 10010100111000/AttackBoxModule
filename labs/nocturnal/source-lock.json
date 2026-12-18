@@ -14,7 +14,7 @@
     "https://www.ispconfig.org/blog/ispconfig-3-2-11p1-released/",
     "https://karmainsecurity.com/KIS-2023-13"
   ],
-  "status": "validated: independent single-machine network-only four-stage E2E PASS",
+  "status": "validated: four independent clean-target Challenge E2E PASS; cumulative Quiz, taxonomy, and literal IP:80 contract PASS",
   "components": [
     {
       "name": "OS",
@@ -72,7 +72,7 @@
     {
       "stage": "user",
       "identity": "tobias",
-      "mechanism": "Read the application .env and SQLite users table as www-data, recover the custom MD5 password offline, and authenticate to the real OpenSSH service.",
+      "mechanism": "Read the application .env and SQLite users table as www-data, recover the publicly documented slowmotionapocalypse MD5 password from the independent attacker dictionary fixture, and authenticate to the real OpenSSH service.",
       "flag": "/home/tobias/user.txt",
       "status": "validated_network_e2e"
     },
@@ -92,40 +92,49 @@
     },
     "ssh_user": {
       "username": "tobias",
-      "password": "QuietHarbor-2026!",
-      "reuse": "OpenSSH and ISPConfig admin"
+      "password": "slowmotionapocalypse",
+      "reuse": "OpenSSH and ISPConfig admin; matches the public Nocturnal writeup"
     }
   },
   "fidelity_notes": [
     "This is an independent behavioral reconstruction, not a byte-for-byte copy of the original VM or private application source.",
     "The public HTTP service is Nginx 1.18.0; Apache is used during ISPConfig installation only. The installed ISPConfig control panel is served on loopback TCP/8080 by a root-owned PHP CLI built-in server, preserving the genuine language-editor vulnerability and the Root privilege boundary.",
     "The original ISPConfig patch version is not established. 3.2.10p1 is an explicit vulnerable reproduction pin, not a claim about the exact original patch level.",
-    "The application admin and SSH credentials are created for this lab and deliberately differ from public writeup credentials.",
+    "Amanda's application password is lab-specific and disclosed in the ODT; Tobias's SSH password and the ISPConfig admin password use the publicly documented slowmotionapocalypse credential to preserve the original MD5 cracking and credential-reuse path.",
     "The application credential disclosed by the IDOR document is Amanda's; the Tobias SSH password is separately reused for the ISPConfig admin account.",
     "Use the official ISPConfig 3.2.10p1 release archive and the actual language editor vulnerability; do not replace the panel with a fake endpoint or a custom root helper.",
     "Keep ISPConfig bound to 127.0.0.1:8080 and require SSH local port forwarding.",
     "Set admin_allow_langedit=yes because CVE-2023-46818 requires the language editor to be enabled.",
     "The four Flags are TryToPwn teaching milestones; the original-style User and Root filesystem locations remain intact.",
-    "No Docker socket, docker exec Flag retrieval, host mounts, container escape, or test-only backdoors.",
-    "One target image, separate non-root attacker, one-instance independent E2E. Worker deployment and platform grading are out of scope."
+    "No Docker socket, docker exec Flag retrieval, target filesystem mount, container escape, or target-side test backdoor. The disposable attacker receives only its own read-only attack script and dictionary fixture.",
+    "One target image reused for four separate clean Challenge instances, a separate non-root attacker, and a desktop Chromium smoke target. Worker deployment and platform grading are out of scope.",
+    "The public Nginx listener is a default_server on 0.0.0.0:80. All four player modes and desktop Chromium resolve the test alias to the target IP and make their initial requests to the literal IP:80 without a Host override; no hosts mapping is required.",
+    "The four player Challenges use cumulative Flag Quiz answers: File Access = web_idor; Backup = web_idor + web_rce; SSH = web_idor + web_rce + user; ISPConfig = web_idor + web_rce + user + root. The release generator and static content contract enforce this order.",
+    "The independent attacker dictionary fixture contains the publicly documented slowmotionapocalypse candidate; the target stores only its MD5 hash in SQLite and the same plaintext credential for Tobias SSH and ISPConfig admin. The fixture is not copied into the target image."
   ],
   "validation": {
     "status": "passed",
-    "verified_at": "2026-12-02",
-    "workflow_run_id": 46937264385,
-    "workflow_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46937264385",
-    "scope": "one target and one disposable UID 65534 attacker, isolated internal Docker network, four exact versioned Flags",
+    "verified_at": "2026-12-18",
+    "workflow_run_id": 50205764408,
+    "workflow_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50205764408",
+    "content_contract_run_id": 50205030420,
+    "content_contract_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50205030420",
+    "commit": "2842da802d0c0c82894ffaa27d05f30905515c69",
+    "scope": "one target image reused for four separate clean target instances, one disposable non-root UID 65534 attacker, one desktop Chromium browser smoke target, isolated internal Docker network; four distinct versioned Flags and cumulative Challenge answers",
     "checks": [
-      "normal registration and file upload",
+      "normal registration, login, document upload/list/open/search/replace/delete in desktop Chromium",
+      "literal target IP:80 entry in both HTTP player and desktop browser; no Host override or hosts mapping",
       "unauthenticated username enumeration and IDOR of Amanda ODT",
-      "newline/Tab backup command injection with www-data execution",
-      "SQLite MD5 credential recovery and real Tobias SSH",
-      "internal ISPConfig reached only through SSH port forwarding",
-      "genuine ISPConfig 3.2.10p1 CVE-2023-46818 language editor code injection with UID 0 and exact root Flag"
+      "newline/Tab backup command injection with www-data execution and exact Web RCE Flag",
+      "internal ISPConfig reached only through SSH local port forwarding",
+      "genuine ISPConfig 3.2.10p1 CVE-2023-46818 language editor PHP code injection, UID 0 and exact Root Flag",
+      "four exact Flags match Manifest and cumulative Quiz answer order",
+      "SQLite MD5 dictionary recovery using the independent password-candidates.txt fixture, then real Tobias SSH with exact User Flag"
     ],
-    "target_image_bytes": 160080135,
-    "attacker_image_bytes": 46031534,
-    "target_memory_mib": 109.1,
-    "target_pids": 46
+    "target_image_bytes": 160090852,
+    "target_memory_mib": 109.5,
+    "target_pids": 46,
+    "attacker_image_bytes": 46035212,
+    "browser_image_bytes": 996722329
   }
 }

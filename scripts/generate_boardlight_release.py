@@ -12,7 +12,8 @@ LAB = ROOT / "labs/boardlight"
 FLAGS = LAB / "flags"
 RELEASES = FLAGS / "releases"
 WEB_CHALLENGE = ROOT / "challenges/boardlight-web/BoardLight Web.md"
-FULL_CHALLENGE = ROOT / "challenges/boardlight/BoardLight.md"
+USER_CHALLENGE = ROOT / "challenges/boardlight-user/BoardLight User.md"
+ROOT_CHALLENGE = ROOT / "challenges/boardlight/BoardLight.md"
 NAMES = ("web", "user", "root")
 FLAG_RE = re.compile(r"TTP\{[a-z2-7]{16}\}")
 VERSION_RE = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
@@ -92,7 +93,8 @@ def main() -> None:
     for name in NAMES:
         (FLAGS / f"{name}.txt").write_text(values[name] + "\n", encoding="utf-8")
     sync(WEB_CHALLENGE, 1, [values["web"]])
-    sync(FULL_CHALLENGE, 3, [values[name] for name in NAMES])
+    sync(USER_CHALLENGE, 2, [values["web"], values["user"]])
+    sync(ROOT_CHALLENGE, 3, [values["web"], values["user"], values["root"]])
     print(f"BoardLight {args.version}: {action}; image seeds and Quiz answers synchronized")
 
 

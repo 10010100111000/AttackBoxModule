@@ -57,7 +57,7 @@ Both sudo root paths must retrieve the same Root Flag. Do not create an addition
 
 ## Build and local smoke check
 
-All hostnames used by this reconstruction belong to TryToPwn's reserved `trytopwn.test` namespace: the target is `expressway.trytopwn.test`, and the discovered sudo policy alias is `offramp.expressway.trytopwn.test`. Before connecting from the attacker machine, add `<TARGET_IP> expressway.trytopwn.test` to its hosts file. The `offramp` name is a host-policy clue used by `sudo -h`; it is not a second network service and must not be mapped to another target.
+All hostnames used by this reconstruction belong to TryToPwn's reserved `trytopwn.test` namespace: the target is `expressway.trytopwn.test`, and the discovered sudo policy alias is `offramp.expressway.trytopwn.test`. Players can connect to IKE, TFTP and SSH directly by target IP; no attacker-side hosts mapping is required for the intended path. The target's `expressway.trytopwn.test` name is part of its local identity. The `offramp` name is a host-policy clue discovered from the Squid log and passed to `sudo -h`; it is not a second network service and must not be mapped to another target.
 
 ```sh
 python3 labs/expressway/scripts/generate_release.py --version 0.1.0 --check
@@ -70,14 +70,14 @@ The player and target must share a private training network. The target requires
 
 ## Challenges and writeups
 
-The Lab uses one image and two focused Challenges:
+The Lab uses one image and two independent focused Challenges. Both begin from the initial IKE network entry; the Root Challenge does not require another Challenge's completion state:
 
 | Challenge | Category | Tags | Flag scope |
 |---|---|---|---|
 | `expressway-user` — Expressway VPN Access | Linux Fundamentals | Password Cracking, Credential Reuse, SSH | User Flag |
-| `expressway-root` — Expressway Root Access | Linux Privilege Escalation | Sudo | User prerequisite + Root Flag |
+| `expressway-root` — Expressway Root Access | Linux Privilege Escalation | Sudo | User + Root Flags; independently repeats the IKE/SSH foothold from the target IP |
 
-The complete technical explanation is maintained once in `labs/expressway/writeup.md`. `writeup-challenges.json` maps the User Challenge to `user-flag` and the Root Challenge to both `user-flag` and `root-flag`; each Challenge's `writeup.md` is generated from that master. The two Challenges share this Lab and do not create separate target images.
+The two Challenges share this Lab and one target image. The User Challenge starts from the initial network entry and submits the User Flag. The Root Challenge starts from the same fresh network entry, independently repeats the IKE/SSH foothold, and cumulatively submits both the User Flag and Root Flag.
 
 ## Verification evidence
 

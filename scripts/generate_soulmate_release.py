@@ -19,12 +19,12 @@ FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
 CREDENTIAL_MARKER_RE = re.compile(r"(?m)^%% TTP_CREDENTIAL_FLAG: (TTP\{[a-z2-7]{16}\})$")
 CHALLENGES = (
-    (ROOT / "challenges/soulmate-crushftp-admin-access/CrushFTP Admin Access.md", ("admin",)),
-    (ROOT / "challenges/soulmate-php-webshell-upload/PHP Webshell Upload.md", ("web",)),
-    (ROOT / "challenges/soulmate-erlang-credentials/Erlang Credentials.md", ("credential",)),
-    (ROOT / "challenges/soulmate-ssh-foothold/SSH Foothold.md", ("user",)),
-    (ROOT / "challenges/soulmate-erlang-ssh/Erlang SSH.md", ("root",)),
-    (ROOT / "challenges/soulmate/Soulmate.md", NAMES),
+    (ROOT / "challenges/soulmate-crushftp-admin-access/文件门户权限审查.md", ("admin",)),
+    (ROOT / "challenges/soulmate-php-webshell-upload/文件写入边界审查.md", ("admin", "web")),
+    (ROOT / "challenges/soulmate-erlang-credentials/服务身份资料审查.md", ("admin", "web", "credential")),
+    (ROOT / "challenges/soulmate-ssh-foothold/主机账户访问审查.md", ("admin", "web", "credential", "user")),
+    (ROOT / "challenges/soulmate-erlang-ssh/系统服务权限审查.md", NAMES),
+    (ROOT / "challenges/soulmate-full-chain/社区平台安全审计.md", NAMES),
 )
 
 

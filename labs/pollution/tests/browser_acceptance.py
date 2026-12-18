@@ -1,11 +1,14 @@
 from pathlib import Path
 import secrets
 import re
+import socket
 from urllib.parse import urlparse, urljoin
 from playwright.sync_api import sync_playwright
 
 OUT=Path("artifacts"); OUT.mkdir(exist_ok=True)
-COLLECT="http://collect.trytopwn.test"; FORUM="http://forum.collect.trytopwn.test"; DEV="http://developers.collect.trytopwn.test"
+TARGET_IP=socket.gethostbyname("pollution-target")
+COLLECT=f"http://{TARGET_IP}"
+FORUM=None; DEV=None
 checks=[]; errors=[]
 def ok(value, label):
     assert value, label
@@ -37,6 +40,11 @@ with sync_playwright() as p:
     page.get_by_role("link",name="About",exact=True).click(); ok("How we work" in page.locator("body").inner_text(),"Collect About")
     page.get_by_role("link",name="Services",exact=True).click(); ok("API Management" in page.locator("body").inner_text(),"Collect Services")
     page.get_by_role("link",name="Contact",exact=True).click()
+    email_link=page.locator('a[href^="mailto:"]').first.get_attribute("href") or ""
+    ok(email_link.startswith("mailto:support@"),"Collect Contact exposes a support email domain")
+    domain=email_link.split("@",1)[1].lower()
+    FORUM=f"http://forum.{domain}"; DEV=f"http://developers.{domain}"
+    ok(domain.startswith("collect."),"Collect Contact reveals the base domain for later vhost discovery")
     form=page.locator("form").filter(has=page.locator('input[name="action"][value="contact"]'))
     form.locator('input[name="name"]').fill("Desktop Review"); form.locator('input[name="email"]').fill("review@example.test")
     form.locator('textarea[name="message"]').fill("Pollution desktop browser review"); form.locator("button").click()

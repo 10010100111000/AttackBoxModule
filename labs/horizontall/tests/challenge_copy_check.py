@@ -18,6 +18,14 @@ FLAG_IDS = {
     "user-flag": MANIFEST["flags"]["user"],
     "root-flag": MANIFEST["flags"]["root"],
 }
+EXPECTED_TAGS = {
+    "horizontall-stage-one": ["Authentication Bypass", "Command Injection", "SSH"],
+    "horizontall-stage-two": ["Authentication Bypass", "Command Injection", "SSH", "Insecure Deserialization"],
+}
+EXPECTED_CATEGORIES = {
+    "horizontall-stage-one": "Web Security",
+    "horizontall-stage-two": "Linux Privilege Escalation",
+}
 EXPECTED_QUIZZES = {
     "horizontall-stage-one": [
         ("question", "识别公开评价数据的来源", "提交首页加载评价数据时使用的主机名。", "api-prod.horizontall.test"),
@@ -26,14 +34,15 @@ EXPECTED_QUIZZES = {
     ],
     "horizontall-stage-two": [
         ("question", "确认内部 Web 应用的监听端口", "提交通过现有服务访问内部 Web 应用时对应的 TCP 端口号。", "8000"),
-        ("flag", "获取 Horizontall 用户账户的 Flag", "提交上一阶段取得的完整用户级 Flag。", "user-flag"),
-        ("flag", "获取 Horizontall 系统级访问的 Flag", "提交本阶段取得的完整系统级 Flag。", "root-flag"),
+        ("flag", "Horizontall 用户 Flag", "提交普通 Linux 用户主目录中保存的完整 User Flag。", "user-flag"),
+        ("flag", "获取 Root Flag", "提交目标主机 root 主目录中的完整 Root Flag。", "root-flag"),
     ],
 }
 APPROVED_TAGS = {
     "authentication bypass",
     "command injection",
     "insecure deserialization",
+    "ssh",
 }
 FORBIDDEN = (
     "strapi", "laravel", "ignition", "cve-", "ssh", "port forwarding",
@@ -97,8 +106,6 @@ def parse_quiz(block: str, path: Path, index: int) -> tuple[str, str, str, str]:
     prompt_match = re.search(r"(?ms)^prompt:\s*\|\s*\n(.*?)(?=^answer:)", block)
     if prompt_match is None:
         raise SystemExit(f"{path}: quiz {index} has a malformed prompt")
-    if re.search(r"(?m)^hint\s*:", block):
-        raise SystemExit(f"{path}: do not add hints to these Challenge checks")
     return scalar("kind"), scalar("title"), prompt_match.group(1).strip(), scalar("answer")
 
 
@@ -106,7 +113,13 @@ def main() -> None:
     for challenge_id, path in CHALLENGES.items():
         text = path.read_text(encoding="utf-8")
         frontmatter, _ = split_frontmatter(text, path)
-        searchable_frontmatter, _ = remove_tag_field(frontmatter, path)
+        searchable_frontmatter, tags = remove_tag_field(frontmatter, path)
+        if tags != EXPECTED_TAGS[challenge_id]:
+            raise SystemExit(f"{path}: Tags do not match the cumulative player path: {tags}")
+        if not re.search(rf"(?m)^category: {re.escape(EXPECTED_CATEGORIES[challenge_id])}$", frontmatter):
+            raise SystemExit(f"{path}: primary category does not match the Challenge objective")
+        if not re.search(r"(?m)^level: easy$", frontmatter):
+            raise SystemExit(f"{path}: expected the original Easy difficulty")
 
         # Quiz answers are server-side grading data and are not rendered to players.
         # Exclude them from the public-copy leak scan while validating them below.
@@ -140,7 +153,16 @@ def main() -> None:
             )
             if actual[3] != expected_answer:
                 raise SystemExit(f"{path}: quiz {index} answer does not match its expected value")
-            if not re.search(r"(?m)^match:\s*trim\s*$", block):
+            block_lines = block.splitlines()
+            hint_index = next((i for i, line in enumerate(block_lines) if line.startswith("hint:")), None)
+            hint_value = ""
+            if hint_index is not None:
+                hint_value = block_lines[hint_index].partition(":")[2].strip()
+                if hint_value == "|":
+                    hint_value = next((line.strip() for line in block_lines[hint_index + 1:] if line.startswith("  ") and line.strip()), "")
+            if not hint_value:
+                raise SystemExit(f"{path}: quiz {index} needs a non-empty Hint")
+            if not any(line.strip() == "match: trim" for line in block.splitlines()):
                 raise SystemExit(f"{path}: quiz {index} must use match: trim")
             if expected_item[0] == "flag":
                 answers.append(actual[3])

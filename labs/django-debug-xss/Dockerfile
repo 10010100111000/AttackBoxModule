@@ -15,9 +15,12 @@ COPY app.py /app/app.py
 COPY xss /app/xss
 COPY start.sh /usr/local/bin/start-lab
 COPY seed.py /usr/local/bin/seed-lab.py
-COPY flags /app/flags
+COPY flags/user.txt /app/flags/user.txt
 COPY bot.py /opt/review/bot.py
 RUN chmod 0755 /usr/local/bin/start-lab \
+ && chown root:root /app/flags /app/flags/user.txt \
+ && chmod 0700 /app/flags && chmod 0600 /app/flags/user.txt \
+ && test ! -e /app/flags/releases \
  && python -m py_compile /app/app.py
 ENV PYTHONUNBUFFERED=1
 EXPOSE 8000

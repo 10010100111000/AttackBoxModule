@@ -9,20 +9,22 @@ VariaType is a single-container Linux reconstruction of the retired HTB VariaTyp
 - The public application accepts DesignSpace documents and TTF/OTF master fonts.
 - The client portal provides sign-in, a dashboard, delivery listing, file review and download.
 
-Add both names to the player's hosts file, pointing to the Lab target:
+Initially add only the public hostname to the player's hosts file:
 
 ~~~text
-<TARGET_IP> variatype.test portal.variatype.test
+<TARGET_IP> variatype.test
 ~~~
+
+The client portal is a separate virtual host and should be discovered during reconnaissance. Add its hostname only after it has been identified.
 
 ## Challenges
 
 The same target backs two Challenges with different learning objectives:
 
 - **字体交付 — Web Security**: a no-Flag knowledge question verifies the Linux identity used by PHP-FPM. It covers the public Web foothold and stops before the Linux account pivot.
-- **VariaType — Linux Privilege Escalation**: the cumulative challenge includes the Web foothold, the Steve operator Flag and the Root administrator Flag.
+- **VariaType — Linux Privilege Escalation**: the cumulative challenge includes the Web foothold, the Steve User Flag and the Root Flag.
 
-The Web question is not backed by an artificial intermediate Flag. Both real account Flags remain versioned in release 0.1.0. Existing Flag Quiz titles and order are preserved for learner-history compatibility.
+The Web question is not backed by an artificial intermediate Flag. Both real account Flags remain versioned in release 0.1.0. The cumulative challenge preserves the User-then-Root Flag order.
 
 ## Runtime layout
 
@@ -62,9 +64,9 @@ CI test scripts are build/review artifacts and are deliberately excluded from th
 
 ## Flags
 
-Two independent targets are provided:
-- Steve user account: /home/steve/user.txt
-- Root account: /root/root.txt
+Two real account Flags are provided:
+- Steve User Flag: /home/steve/user.txt
+- Root Flag: /root/root.txt
 
 The immutable release is recorded in flags/releases/0.1.0.json. The target image bakes in the same values as the Challenge answers. Container startup does not generate or rotate flags.
 
@@ -74,4 +76,4 @@ The dedicated workflow builds the target, checks component versions and runtime 
 
 The player-side test does not use docker exec, container filesystem mounts, direct database access or a test-only Flag endpoint to retrieve either Flag. Docker is used only by CI to build, start, inspect health, copy a test-only version checker into /tmp and clean up the target.
 
-The original private Flask application source was not publicly available; the ordinary Flask/PHP business glue is an independently authored reconstruction. The vulnerable FontTools, FontForge and setuptools components are genuine upstream implementations at the pinned affected versions. This revision is not release-ready until the updated workflow passes on the current branch head.
+The original private Flask application source was not publicly available; the ordinary Flask/PHP business glue is an independently authored reconstruction. The vulnerable FontTools, FontForge and setuptools components are genuine upstream implementations at the pinned affected versions. The audit-branch acceptance passed in [Run #49720161367](https://github.com/10010100111000/AttackBoxModule/actions/runs/49720161367): the complete player-side User-to-Root path, scheduled processing, browser workflows and independent Challenge content/Flag consistency all passed.

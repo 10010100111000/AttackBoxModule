@@ -19,9 +19,9 @@ SEEDS = {"web": "web.txt", "file": "flag2.txt", "user": "user.txt", "root": "roo
 CHALLENGES = {
     ROOT / "challenges/previous-integrated/Previous.md": STAGES,
     ROOT / "challenges/previous-docs-access/Docs.md": ("web",),
-    ROOT / "challenges/previous-file-read/Download.md": ("file",),
-    ROOT / "challenges/previous-linux-foothold/SSH.md": ("user",),
-    ROOT / "challenges/previous-linux-root/Terraform.md": ("root",),
+    ROOT / "challenges/previous-file-read/Download.md": ("web", "file"),
+    ROOT / "challenges/previous-linux-foothold/SSH.md": ("web", "file", "user"),
+    ROOT / "challenges/previous-linux-root/Terraform.md": ("web", "file", "user", "root"),
 }
 
 def new_flag() -> str:

@@ -46,7 +46,7 @@ Four independently seeded `0.1.0` Flags, in a single Lab container, reused acros
 The extra DNS and SQL Flags are TryToPwn learning objectives; not part of the original two-Flag HTB scoring. No invented mock endpoints or technical unlock gates. Generator: `python3 scripts/generate_cronos_release.py --version 0.1.0`. It creates or reuses an immutable manifest and synchronizes exact image seeds + five quiz documents. Flags are **not generated when the container starts**.
 
 ## Player DNS/hosts
-The target's DNS server resolves `cronos.test` and its subdomains and supports AXFR. Players may configure their local DNS to use the target for this zone, or use `hosts` for the **names they discover**. The Challenge does not give away `admin.cronos.test`. Do not use original `.htb` domains. Container IP is discovered dynamically at each startup and written to the real BIND zone before it starts.
+Every Challenge starts from the target IP and independently performs the DNS/HTTP discovery needed for its objective. The target DNS server resolves `cronos.test` and its subdomains and supports AXFR. Players may configure local DNS to use the target for this zone, or add only **discovered** names to hosts. The Challenge does not give away `admin.cronos.test`. Do not use original `.htb` domains. Container IP is discovered dynamically at each startup and written to the real BIND zone before it starts.
 
 ## Commands
 

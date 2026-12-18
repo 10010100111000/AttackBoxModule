@@ -43,6 +43,9 @@ def sync_answers(path: Path, expected: list[str]) -> None:
     if not path.is_file():
         raise SystemExit(f"Missing Challenge file: {path}")
     content = path.read_text(encoding="utf-8")
+    if path.name in {"IPython Scheduled Startup.md", "Redis Lua Sandbox Escape.md"}:
+        if "访问入口：" in content or "初始访问入口：" in content:
+            raise SystemExit(f"{path}: non-Web Challenge must leave service discovery to the learner")
     matches = list(re.finditer(r'(?m)^answer: "([^"]+)"$', content))
     if len(matches) != len(expected) or not re.search(r"(?m)^lab: shared$", content):
         raise SystemExit(f"{path}: expected {len(expected)} answer(s) and lab: shared")

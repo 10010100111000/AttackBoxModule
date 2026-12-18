@@ -1,10 +1,10 @@
 # CrossFit — IronPulse Performance Club
 
-**Status: implementation, independent player E2E and documentation checks complete; ready for PR review.** This is a TryToPwn reconstruction built around publicly documented behavior. It is not an official VM or image.
+**Status:** independent implementation and player E2E are complete on the audit branch; this review does not create a PR or merge into main. This is a TryToPwn reconstruction built around publicly documented behavior. It is not an official VM or image.
 
 ## Player-facing entry
 
-Open the public IronPulse site directly at `http://<TARGET_IP>/` (HTTP TCP/80). The public site is the first Apache VirtualHost, so players do not need a hosts entry for the initial visit.
+Open the public IronPulse site directly at `http://<TARGET_IP>:80/`. The public site is the first Apache VirtualHost, so players do not need a hosts entry for the initial visit.
 
 The target-local Chromium reviewer still uses `gym.trytopwn.test` as its origin and resolves the internal names to loopback inside the container. Those mappings are required for the CORS/CSRF and local-only VirtualHost stages; they are not player-side setup.
 
@@ -36,13 +36,13 @@ No player-side hosts mapping is required for the public entry. The target entryp
 
 ## Challenge progression
 
-- **Web — IronPulse Web:** public membership and comment workflows, target-local browser review, credentialed CORS, explicit FTPS and a locally restricted development site. The Web Flag is a TryToPwn teaching extension, stored as a runtime file and not returned by a dedicated Flag endpoint.
-- **User — Shift Supervisor:** continue from the Web service execution context, inspect provisioning data, recover the ordinary account password offline and retrieve the User Flag over OpenSSH.
-- **Root — Archive Duty:** inspect the scheduled newsletter workflow, the real upstream mikehaertl/php-shellcommand 1.6.0 dependency and the privileged message archiver. The archive utility is independently reconstructed and performs real database, filesystem, PRNG and ZIP operations.
+- **Web — IronPulse Web:** public membership and comment workflows, target-local browser review, credentialed CORS, explicit FTPS and a locally restricted development site. Submit the Web Flag.
+- **User — Shift Supervisor:** start from a fresh target at the public HTTP entry, independently complete the Web foothold, inspect provisioning data, recover the ordinary account password offline and retrieve the User Flag over OpenSSH. Submit the cumulative Web + User Flags.
+- **Root — Archive Duty:** start from a fresh target at the public HTTP entry, independently complete the Web foothold and SSH credential recovery, then inspect the scheduled newsletter workflow, the real upstream mikehaertl/php-shellcommand 1.6.0 dependency and the privileged message archiver. The archive utility is independently reconstructed and performs real database, filesystem, PRNG and ZIP operations. Submit the cumulative Web + User + Root Flags.
 
 ## Acceptance evidence
 
-GitHub Actions [CrossFit independent player E2E #36](https://github.com/10010100111000/AttackBoxModule/actions/runs/48164735877) passed on commit 5e17602. The independent non-root player completed the full path against one isolated target instance. The earlier clean-runtime run [#34](https://github.com/10010100111000/AttackBoxModule/actions/runs/48163950912) also passed after temporary root-cron diagnostics were removed:
+GitHub Actions [CrossFit independent player E2E #36](https://github.com/10010100111000/AttackBoxModule/actions/runs/48164735877) passed on commit 5e17602. The current acceptance workflow runs the independent non-root player against a fresh isolated target for each Challenge and verifies the cumulative Web → User → Root Flags. The earlier clean-runtime run [#34](https://github.com/10010100111000/AttackBoxModule/actions/runs/48163950912) also passed after temporary root-cron diagnostics were removed:
 
 1. Public business routes and normal form submissions.
 2. Target-local Chromium review and credentialed CORS account creation.
@@ -59,4 +59,4 @@ The Lab is one Linux Docker target. Apache/PHP, MariaDB, vsftpd, OpenSSH, cron, 
 
 ## Release boundary
 
-Content, terminology, difficulty, spoiler review, generated writeups and the independent player path have been checked on the current branch. The remaining action is one consolidated PR and its PR-triggered CI review. No Worker deployment, GHCR publication or production rollout is claimed.
+Content, terminology, difficulty, spoiler review, generated writeups and the independent player path have been checked on the current branch. This review keeps the work on the dedicated audit branch. No Worker deployment, GHCR publication or production rollout is claimed.

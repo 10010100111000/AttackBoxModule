@@ -233,7 +233,7 @@ def main():
     threading.Thread(target=server.serve_forever, daemon=True).start()
 
     print("[1/8] Verify the public business and normal routes", flush=True)
-    status, home = send("/", headers={"Host": "gym.trytopwn.test"})
+    status, home = send("/")  # default first VirtualHost: same behavior as public IP:80 entry
     assert status == 200 and b"IRONPULSE" in home
     for path, marker in (
         ("/about.php", b"Training is a practice"),

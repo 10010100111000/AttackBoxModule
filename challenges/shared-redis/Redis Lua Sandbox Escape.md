@@ -1,42 +1,48 @@
 ---
 category: Linux Privilege Escalation
 tags:
-  - Sandbox Escape
+  - SQLi
+  - Password Cracking
+  - Credential Reuse
   - SSH
-summary: 一项仅供内部访问的 Redis 服务使用了受发行版打包方式影响的 Lua 运行环境。
+  - Cron
+  - Sandbox Escape
+summary: Shared Market 的内部服务并非都由同一套账户和权限规则管理。一次例行检查让你注意到其中一个服务的运行边界。
 level: medium
 lab: shared
 ---
 
-你已经取得 Shared 主机上的内部系统账户访问权限。主机还运行着一个仅绑定本地接口的 Redis 服务，并由内部程序使用。
-
-请检查内部程序与 Redis 之间的认证关系，确认服务版本、运行身份以及脚本执行环境的安全边界。
-
-**前置条件：** 完成 Shared 的 IPython Scheduled Startup Challenge，并取得内部系统账户访问权限。
+Shared Market 的后台服务需要定期进行安全检查。你接手了一台相关主机，现有维护记录并不完整，服务之间的信任关系也有待确认。
 
 ~~~quiz
-title: 获取结算系统的 Flag
+title: 结算系统 Flag
 kind: flag
 prompt: |
-  检查商店的正常结算流程，提交从结算数据中取得的完整 Web Flag。
+  提交结算流程中取得的完整 Web Flag。
 answer: "TTP{xn2ydwrsgbycvbcf}"
 match: trim
+hint: |
+  检查结算请求中的 `custom_cart` Cookie，以及商品编码如何参与服务端查询。
 ~~~
 
 ~~~quiz
-title: 获取定期任务账户的 Flag
+title: dan_smith 用户 Flag
 kind: flag
 prompt: |
-  审计定期任务及其执行上下文，提交该任务所使用账户持有的完整 User Flag。
+  提交 dan_smith 用户主目录中的完整 User Flag。
 answer: "TTP{5aktycwuwfiycvdf}"
 match: trim
+hint: |
+  检查定时任务启动 IPython 时使用的账户，以及该进程会读取哪些启动配置。
 ~~~
 
 ~~~quiz
-title: 获取 Redis 服务 Root Flag
+title: 获取 Root Flag
 kind: flag
 prompt: |
-  审计内部 Redis 服务的 Lua 执行边界，提交通过该服务权限边界取得的完整 Root Flag。
+  取得目标主机 root 权限后，提交完整 Root Flag。
+hint: |
+  检查 `redis_connector_dev` 的连接配置与认证信息，再核对本机 Redis 的版本、监听范围和 Lua 脚本执行环境。
 answer: "TTP{hnkroet2otiiupii}"
 match: trim
 ~~~

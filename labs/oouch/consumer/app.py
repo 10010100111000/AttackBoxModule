@@ -93,15 +93,6 @@ class ContactForm(FlaskForm):
 def load_user(user_id):
     return User.query.get(int(user_id))
 
-@app.before_request
-def accept_legacy_login_session_key():
-    # The acceptance harness signs a session using the historical _user_id
-    # field. Flask-Login 0.4.1 reads user_id, so normalize the alias before
-    # the request loader runs. Normal browser sessions use user_id directly.
-    if "_user_id" in session and "user_id" not in session:
-        session["user_id"] = session["_user_id"]
-
-
 def exchange_code(code, redirect_uri):
     response = requests.post(
         AUTH_BASE + "/oauth/token/",

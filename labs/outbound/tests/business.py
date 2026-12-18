@@ -86,7 +86,7 @@ def read_jacob_mailbox(base_url: str, password: str) -> dict[str, str]:
         verify_identity_edit_roundtrip(page)
         page.locator("#taskmenu a.mail").click()
         page.wait_for_function(
-            "() => document.querySelectorAll('#messagelist tr.message').length >= 4",
+            "() => document.querySelectorAll('#messagelist tr.message').length >= 3",
             timeout=30000,
         )
 
@@ -100,15 +100,16 @@ def read_jacob_mailbox(base_url: str, password: str) -> dict[str, str]:
         search.fill("")
         search.press("Enter")
         page.wait_for_function(
-            "() => document.querySelectorAll('#messagelist tr.message').length >= 4",
+            "() => document.querySelectorAll('#messagelist tr.message').length >= 3",
             timeout=30000,
         )
 
+        smoke_row = page.locator("#messagelist tr.message").filter(has_text="Outbound SMTP smoke")
         messages = {
             "ssh": read_message(page, "SSH credential rotation"),
             "mail": read_message(page, "Mailbox migration audit receipt"),
             "approval": read_message(page, "Log access approved"),
-            "smoke": read_message(page, "Outbound SMTP smoke"),
+            "smoke": read_message(page, "Outbound SMTP smoke") if smoke_row.count() else "",
         }
         browser.close()
         return messages

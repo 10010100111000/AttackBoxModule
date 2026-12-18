@@ -3,6 +3,7 @@ import sys
 
 import paramiko
 import requests
+from urllib.parse import urlparse
 
 BASE = os.environ.get("TARGET_URL", "http://previous.test").rstrip("/")
 EXPECTED = {
@@ -11,7 +12,11 @@ EXPECTED = {
     "user": os.environ["EXPECTED_USER_FLAG"],
     "root": os.environ["EXPECTED_ROOT_FLAG"],
 }
+TARGET_HOST = os.environ.get("TARGET_HOST", urlparse(BASE).hostname or "previous.test")
 PASSWORD = "MyNameIsJeremyAndILovePancakes"
+PREVIOUS_MODE = os.environ.get("PREVIOUS_MODE", "root")
+if PREVIOUS_MODE not in {"web", "file", "user", "root", "integrated"}:
+    raise SystemExit("PREVIOUS_MODE must be web, file, user, root or integrated")
 BYPASS = {
     "x-middleware-subrequest":
         "middleware:middleware:middleware:middleware:middleware"
@@ -36,6 +41,10 @@ def ssh_command(client, command, input_text=None, pty=False):
 
 
 def main():
+    require(
+        TARGET_HOST == (urlparse(BASE).hostname or ""),
+        "HTTP and SSH player paths both use the target IP/host discovered by the runner"
+    )
     home = requests.get(BASE + "/", timeout=10)
     require(
         home.status_code == 200 and "PreviousJS" in home.text
@@ -97,6 +106,9 @@ def main():
         and "verification token" not in bypassed_docs.text,
         "CVE-2025-29927 bypass reaches the protected Examples page and its release fingerprint"
     )
+    if PREVIOUS_MODE == "web":
+        print("ACCEPTANCE PASS: Previous Docs Challenge stopped after the exact Web Flag")
+        return
 
     normal_example = requests.get(
         BASE + "/api/download", params={"example": "hello-world.ts"},
@@ -125,6 +137,9 @@ def main():
     )
     require(file_flag.status_code == 200 and file_flag.text.strip() == EXPECTED["file"],
             "download traversal reads the adjacent flag2.txt and returns Flag 2")
+    if PREVIOUS_MODE == "file":
+        print("ACCEPTANCE PASS: Previous Download Challenge stopped after the exact File Flag")
+        return
 
     handler = requests.get(
         BASE + "/api/download",
@@ -138,7 +153,7 @@ def main():
     client = paramiko.SSHClient()
     client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
     client.connect(
-        hostname="previous.test",
+        hostname=TARGET_HOST,
         port=22,
         username="jeremy",
         password=PASSWORD,
@@ -151,6 +166,10 @@ def main():
     status, user_output, _ = ssh_command(client, "cat /home/jeremy/user.txt")
     require(status == 0 and user_output.strip() == EXPECTED["user"],
             "recovered application credential authenticates over OpenSSH and retrieves User Flag")
+    if PREVIOUS_MODE == "user":
+        client.close()
+        print("ACCEPTANCE PASS: Previous SSH Challenge stopped after the exact User Flag")
+        return
 
     denied_root, denied_output, denied_error = ssh_command(client, "cat /root/root.txt")
     require(denied_root != 0 and "Permission denied" in (denied_output + denied_error),
@@ -178,6 +197,7 @@ def main():
             "real Terraform Provider copies the protected Root Flag into the public examples path")
     client.close()
     print("PASS: Previous four-stage real player path and all four immutable Flags verified")
+    print("ACCEPTANCE PASS: Previous " + PREVIOUS_MODE + " Challenge completed from a clean target")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # Outbound — HTB single-target reconstruction
 
-**Status:** The complete player-side attack chain is verified and is now a required CI gate. Outbound Lab Acceptance #47417084981 passed the real Roundcube CVE-2025-49113 RCE, Jacob Session password decryption, Jacob mailbox access and Mail Flag, SSH credential recovery and Jacob User Flag, and below CVE-2025-27591 Root Flag. The Lab mother writeup and all four cumulative Challenge writeups are present and synchronized from one source.
+**Status:** The independent player paths passed in audit CI #156 (Run 49467655420). Normal Roundcube login/session, identity settings, mailbox search and SMTP→Dovecot delivery passed on a separate disposable instance. Webmail, Mailbox, SSH and Root each started from a separate clean target and stopped after retrieving their corresponding exact cumulative Flag set. The test verifies real Roundcube CVE-2025-49113 RCE, Jacob Session password decryption, mailbox contents, SSH credential recovery and below CVE-2025-27591 Root execution. Historical single-instance run #47417084981 remains supporting evidence; the new four-instance run is the independent Challenge acceptance. The Lab master writeup and four Challenge writeups are synchronized from one source.
 
 **Latest verified runtime:** image 440,599,247 bytes; startup 7 seconds; memory 127.4 MiB after acceptance; 42 PIDs. Only TCP/22 and TCP/80 are exposed to players.
 
@@ -40,7 +40,7 @@ The Jacob mailbox and separate SSH credentials follow the original public walkth
 | SSH User | /home/jacob/user.txt | Original HTB User boundary |
 | Root | /root/root.txt | Original HTB Root boundary |
 
-The Web and Mail checkpoints are explicitly documented as TryToPwn extensions; they are not represented as original HTB Flags. Four progressive Challenge documents reuse the preceding quiz answers. The corresponding Writeups are generated from labs/outbound/writeup.md using labs/outbound/writeup-challenges.json.
+The Web and Mail checkpoints are explicitly documented as TryToPwn extensions; they are not represented as original HTB Flags. Four cumulative Challenge documents reuse the same immutable Flags. Each Challenge starts from a clean public Webmail entry and repeats all required earlier stages itself; no previous Challenge completion, session or filesystem state is assumed. The corresponding Writeups are generated from labs/outbound/writeup.md using labs/outbound/writeup-challenges.json.
 
 ## Build and local run
 

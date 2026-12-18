@@ -1,9 +1,9 @@
 const fs = require('fs');
 const { chromium } = require('playwright-core');
 
-const SPA = 'http://internal.graph.trytopwn.test';
-const API = 'http://internal-api.graph.trytopwn.test';
-const ADMIN_EMAIL = process.env.OVERGRAPH_ADMIN_EMAIL || 'larry@graph.trytopwn.test';
+const SPA = 'http://internal.graph.ttp';
+const API = 'http://internal-api.graph.ttp';
+const ADMIN_EMAIL = process.env.OVERGRAPH_ADMIN_EMAIL || 'larry@graph.ttp';
 const ADMIN_PASSWORD = fs.readFileSync(
   process.env.OVERGRAPH_ADMIN_PASSWORD_FILE || '/var/lib/overgraph/admin-password',
   'utf8'
@@ -123,7 +123,7 @@ async function main() {
             await markRead(page, message.id);
             continue;
           }
-          if (target.hostname !== 'graph.trytopwn.test' || target.protocol !== 'http:' ||
+          if (target.hostname !== 'graph.ttp' || target.protocol !== 'http:' ||
               target.port !== '' || target.username || target.password) {
             processed.add(message.id);
             await markRead(page, message.id);

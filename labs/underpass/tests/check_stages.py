@@ -5,6 +5,7 @@ Each stage starts at the privilege it needs; the tests do not repeat earlier
 reconnaissance or use docker exec, local target files, or runtime Flag injection.
 """
 import argparse
+import ipaddress
 import fcntl
 import json
 import os
@@ -18,7 +19,8 @@ import subprocess
 import termios
 import time
 
-HOST = os.environ.get("TARGET_HOST", "underpass-target")
+HOST = os.environ.get("TARGET_HOST", "127.0.0.1")
+ipaddress.ip_address(HOST)
 SSH_USER = "svcMosh"
 SSH_PASSWORD = os.environ.get("UNDERPASS_SSH_PASSWORD", "underwaterfriends")
 MANIFEST = os.environ.get("FLAG_MANIFEST", "/opt/staged-tests/manifest.json")

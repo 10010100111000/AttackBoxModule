@@ -73,7 +73,7 @@ RUN set -eux; \
     mkdir -p /tmp/monitor-archive/personal/stuff; \
     printf '%s\n' '#!/bin/sh' 'echo "System monitoring"' 'uptime' 'df -h /' \
       > /tmp/monitor-archive/personal/stuff/monitor.sh; \
-    chmod 0755 /tmp/monitor-archive/personal/stuff/monitor.sh; \
+    chmod 0777 /tmp/monitor-archive/personal/stuff/monitor.sh; \
     ( cd /tmp/monitor-archive && zip -q -r /home/nibbler/personal.zip personal ); \
     chown nibbler:nibbler /home/nibbler/personal.zip; \
     rm -rf /tmp/monitor-archive; \

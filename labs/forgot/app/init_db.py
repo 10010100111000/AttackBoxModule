@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS escalate (
 
 users = [
     ("admin", "dCvbgFh345_368352c@!", "admin"),
-    ("robert-dev-10090", "not-known-to-player", "user"),
+    ("robert-dev-10090", os.urandom(32).hex(), "user"),
 ]
 for username, password, role in users:
     cur.execute(

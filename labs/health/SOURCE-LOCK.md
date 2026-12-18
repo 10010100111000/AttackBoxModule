@@ -27,7 +27,7 @@ The original Laravel application source is not available as a public upstream re
 - Upstream tag: `v0.5.5`
 - Tag commit: `54930c001df8316d8dfda450b5c39379df2cc1b1`
 - Official release archive: https://github.com/gogs/gogs/releases/download/v0.5.5/linux_amd64.zip
-- Archive size reported by GitHub Releases API: 7,831,817 bytes. SHA-256 has not yet been independently measured; do not invent one.
+- Archive size reported by GitHub Releases API: 7,831,817 bytes. Docker build now enforces that exact byte size and verifies the extracted executable's ELF machine field is x86-64 (`3e00`), then checks the runtime version string. GitHub Releases API does not publish an asset digest for this file; SHA-256 has not been independently measured, so no checksum is claimed or fabricated. The release asset remains pinned by its immutable upstream tag and URL, with size/architecture/version assertions as integrity guards.
 - Runtime version reported by the binary: `0.5.5.1010 Beta`
 - License: the v0.5.5 `LICENSE` file contains a BSD-style 3-clause license text; its exact text is copied to `LICENSE-GOGS.txt` in the target source tree.
 

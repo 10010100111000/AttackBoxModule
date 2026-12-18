@@ -18,6 +18,10 @@ PROBE = Path(__file__).with_name("webshell-probe.php")
 FUNCTION_PATH = "/WebInterface/function/"
 FTP_HOST = "ftp.soulmate.trytopwn.test"
 SITE_HOST = "soulmate.trytopwn.test"
+STAGE = os.environ.get("SOULMATE_STAGE", "root")
+VALID_STAGES = {"admin", "web", "credential", "user", "root"}
+if STAGE not in VALID_STAGES:
+    raise SystemExit(f"Unknown Soulmate stage: {STAGE}")
 
 
 def check(condition: bool, message: str) -> None:
@@ -113,6 +117,9 @@ def main() -> None:
         admin_flag.status_code == 200 and admin_flag.text.strip() == EXPECTED_ADMIN,
         "the exploit-created account reads the Admin Flag through CrushFTP's file-transfer API",
     )
+    if STAGE == "admin":
+        print("SOULMATE ADMIN CHALLENGE ACCEPTED", flush=True)
+        return
 
     check(PROBE.is_file(), "the fixed PHP checkpoint probe exists in the runner workspace")
     upload = player.put(
@@ -136,8 +143,14 @@ def main() -> None:
           "the uploaded PHP file executes in the real www-data PHP-FPM context")
     check(os.environ["EXPECTED_WEB_FLAG"] in body,
           "the PHP execution context can read the Web checkpoint from SQLite")
+    if STAGE == "web":
+        print("SOULMATE WEB CHALLENGE ACCEPTED", flush=True)
+        return
     check(os.environ["EXPECTED_CREDENTIAL_FLAG"] in body,
           "the PHP execution context can read the Erlang credential checkpoint")
+    if STAGE == "credential":
+        print("SOULMATE CREDENTIAL CHALLENGE ACCEPTED", flush=True)
+        return
     check("START_SCRIPT_B64=" in body,
           "the PHP execution context can inspect the actual Erlang SSH startup configuration")
     print(f"PASS: CrushFTP-to-PHP player path verified with transient account {USERNAME}.", flush=True)

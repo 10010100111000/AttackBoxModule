@@ -39,13 +39,13 @@ The primary path does not claim SQL injection, RCE, PwnKit or a CVE. The Web wea
 
 ## Flag release and Challenge mapping
 
-Use `scripts/generate_delivery_release.py --version 0.1.0` to create/reuse the immutable release, synchronize the three image seeds and update every cumulative Challenge answer. CI runs the same script with `--check`; it never rotates an existing version.
+Use `scripts/generate_delivery_release.py --version 0.1.0` to create/reuse the immutable release, synchronize the three image seeds and update each independent Challenge answer. CI runs the same script with `--check`; it never rotates an existing version.
 
 | Challenge | Category | Stages |
 |---|---|---|
 | Email Identity | Web Security | Web |
-| SSH Foothold | Linux Fundamentals | Web + User |
-| Root Access | Linux Privilege Escalation | Web + User + Root |
+| SSH Foothold | Linux Fundamentals | User only; independently starts at the public customer portal |
+| Root Access | Linux Privilege Escalation | Root only; independently repeats the full portal-to-SSH path |
 
 **Flag fidelity:** the original HTB machine has the original User and Root objectives. The Web Flag and standalone Email Identity Challenge are TryToPwn teaching extensions, added to grade the ticket-alias/email-verification business-logic boundary separately; the Web Flag is placed in an Internal channel post and is not claimed to be an original HTB Flag.
 

@@ -8,13 +8,14 @@ RUN microdnf module enable -y php:8.1 \
       php-xml php-curl php-bcmath php-zip php-gd php-intl php-opcache \
       curl tar gzip unzip git ca-certificates \
  && microdnf clean all
-COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
+COPY --from=composer:2.8.12 /usr/bin/composer /usr/local/bin/composer
 WORKDIR /var/www/usage
 RUN curl -fsSL https://codeload.github.com/laravel/laravel/tar.gz/7effeb99ec1568f006ed95e60d3e7dfeed1b8160 \
       | tar -xz --strip-components=1 \
  && test -f artisan
-COPY composer.json /var/www/usage/composer.json
-RUN composer update --no-dev --no-interaction --prefer-dist --no-progress --optimize-autoloader
+COPY composer.json composer.lock /var/www/usage/
+RUN composer validate --no-check-publish \
+ && composer install --no-dev --no-interaction --prefer-dist --no-progress --optimize-autoloader
 RUN php artisan vendor:publish --provider="Encore\\Admin\\AdminServiceProvider" --tag=laravel-admin-config --force \
  && php artisan vendor:publish --provider="Encore\\Admin\\AdminServiceProvider" --tag=laravel-admin-migrations --force \
  && php artisan vendor:publish --provider="Encore\\Admin\\AdminServiceProvider" --tag=laravel-admin-assets --force

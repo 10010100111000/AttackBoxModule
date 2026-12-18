@@ -12,7 +12,7 @@ from urllib.request import Request, build_opener, HTTPCookieProcessor, HTTPRedir
 
 BASE = os.environ.get("HEALTH_BASE_URL", "http://127.0.0.1:18000")
 RECEIVER_LOG = os.environ.get("HEALTH_RECEIVER_LOG", "/tmp/health-receiver.jsonl")
-HEADERS = {"Host": "health.test"}
+HEADERS = {}
 
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):

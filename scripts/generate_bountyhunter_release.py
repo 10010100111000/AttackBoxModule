@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate versioned BountyHunter Flags and synchronize image seeds with all Challenges."""
+"""Generate versioned BountyHunter Flags and synchronize image seeds with the formal Challenges."""
 from __future__ import annotations
 
 import argparse
@@ -17,7 +17,6 @@ FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 CHALLENGES = {
     "integrated": ROOT / "challenges/bountyhunter/BountyHunter.md",
     "xxe": ROOT / "challenges/bountyhunter-xml-external-entity/xml-external-entity.md",
-    "privesc": ROOT / "challenges/bountyhunter-skytrain-eval/skytrain-eval.md",
 }
 
 
@@ -26,13 +25,29 @@ def new_flag() -> str:
     return f"TTP{{{token}}}"
 
 
-def sync_answers(path: Path, expected: list[str]) -> None:
+def sync_flag_answers(path: Path, expected: list[str]) -> None:
     content = path.read_text(encoding="utf-8")
-    matches = list(re.finditer(r'(?m)^answer: "([^"]+)"$', content))
-    if len(matches) != len(expected) or "lab: bountyhunter" not in content:
-        raise SystemExit(f"{path}: expected {len(expected)} answer(s) and lab: bountyhunter")
-    for match, flag in reversed(list(zip(matches, expected))):
-        content = content[:match.start(1)] + flag + content[match.end(1):]
+    blocks = list(re.finditer(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$", content))
+    if not blocks or "lab: bountyhunter" not in content:
+        raise SystemExit(f"{path}: missing Quiz blocks or lab: bountyhunter")
+
+    matches: list[tuple[int, int]] = []
+    for index, block in enumerate(blocks, start=1):
+        body = block.group(1)
+        kind = re.search(r"(?m)^kind: (question|flag)$", body)
+        if kind is None:
+            raise SystemExit(f"{path}: Quiz {index} has no valid kind")
+        if kind.group(1) == "flag":
+            answer = re.search(r'(?m)^answer: "([^"]+)"$', body)
+            if answer is None:
+                raise SystemExit(f"{path}: Flag Quiz {index} has no answer")
+            matches.append((block.start(1) + answer.start(1), block.start(1) + answer.end(1)))
+
+    if len(matches) != len(expected):
+        raise SystemExit(f"{path}: expected {len(expected)} Flag answer(s), found {len(matches)}")
+
+    for (start, end), flag in reversed(list(zip(matches, expected))):
+        content = content[:start] + flag + content[end:]
     path.write_text(content, encoding="utf-8")
 
 
@@ -71,10 +86,9 @@ def main() -> None:
 
     (LAB / "flags/user.txt").write_text(flags["user"] + "\n", encoding="utf-8")
     (LAB / "flags/root.txt").write_text(flags["root"] + "\n", encoding="utf-8")
-    sync_answers(CHALLENGES["integrated"], [flags["user"], flags["root"]])
-    sync_answers(CHALLENGES["xxe"], [flags["user"]])
-    sync_answers(CHALLENGES["privesc"], [flags["root"]])
-    print(f"BountyHunter release {version}: {action}; two distinct baked Flags synchronized with three Challenges")
+    sync_flag_answers(CHALLENGES["integrated"], [flags["user"], flags["root"]])
+    sync_flag_answers(CHALLENGES["xxe"], [])
+    print(f"BountyHunter release {version}: {action}; two distinct baked Flags synchronized with the Web and Root Challenges")
 
 
 if __name__ == "__main__":

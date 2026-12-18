@@ -4,6 +4,31 @@ set -euo pipefail
 base=http://127.0.0.1
 cookies=/tmp/race-web-flow.cookies
 
+echo "CHECK recover backup credential from the real phpSysInfo process tree"
+runner_pid=""
+cleanup_process_probe() {
+    pkill -f "^/usr/bin/curl .*offsite-backup.race.vl" 2>/dev/null || true
+    if [ -n "$runner_pid" ]; then kill "$runner_pid" 2>/dev/null || true; fi
+}
+trap cleanup_process_probe EXIT
+/usr/local/bin/secure-cron-runner.sh >/tmp/race-web-flow-probe.log 2>&1 &
+runner_pid=$!
+backup_credential=""
+for attempt in $(seq 1 20); do
+    curl -fsS -u admin:admin "$base/phpsysinfo/xml.php?plugin=PS" -o /tmp/race-web-flow-processes.xml
+    backup_credential=$(grep -oE -- '-u [^[:space:]<]+' /tmp/race-web-flow-processes.xml | head -n1 | sed 's/^-u //')
+    if [ -n "$backup_credential" ]; then break; fi
+    sleep 1
+done
+test -n "$backup_credential"
+backup_user="${backup_credential%%:*}"
+backup_password="${backup_credential#*:}"
+test "$backup_user" = "backup"
+test -n "$backup_password"
+cleanup_process_probe
+trap - EXIT
+echo "PASS backup SFTP credential recovered from phpSysInfo process arguments"
+
 get_nonce() {
     local file="$1"
     local tag name value
@@ -14,17 +39,34 @@ get_nonce() {
     printf '%s\n%s\n' "$name" "$value"
 }
 
+download_latest_backup() {
+    local output="$1"
+    local url
+    curl -fsS -b "$cookies" "$base/racers/admin/tools/backups" -o /tmp/race-backups-manager.html
+    url=$(grep -oE 'href="[^"]*task:backup/download:[^"]*"' /tmp/race-backups-manager.html | head -n1 | sed 's/^href="//;s/"$//' | sed 's/&amp;/\&/g')
+    test -n "$url"
+    case "$url" in
+        http://*|https://*) ;;
+        /*) url="$base$url" ;;
+        *) echo "Unexpected Grav backup download URL: $url" >&2; return 1 ;;
+    esac
+    curl -fsS -b "$cookies" -D "$output.headers" -o "$output" "$url"
+    test -s "$output"
+    echo "PASS: authenticated Grav Admin backup download: $output"
+}
+
 echo "CHECK backup account login form"
 curl -fsS -c "$cookies" "$base/racers/admin/login" -o /tmp/race-login.html
 mapfile -t nonce < <(get_nonce /tmp/race-login.html)
-curl -sS -b "$cookies" -c "$cookies" -D /tmp/race-login.headers -o /tmp/race-login-post     --data-urlencode 'data[username]=backup'     --data-urlencode 'data[password]=Wedobackupswithsecur3password5.Noonecanhackus!'     --data-urlencode 'task=login'     --data-urlencode "${nonce[0]}=${nonce[1]}"     "$base/racers/admin/login"
+curl -sS -b "$cookies" -c "$cookies" -D /tmp/race-login.headers -o /tmp/race-login-post     --data-urlencode 'data[username]=backup'     --data-urlencode "data[password]=$backup_password"     --data-urlencode 'task=login'     --data-urlencode "${nonce[0]}=${nonce[1]}"     "$base/racers/admin/login"
 
 echo "CHECK backup account reaches Tools page"
 curl -fsS -b "$cookies" "$base/racers/admin/tools" -o /tmp/race-tools.html
 backup_url=$(grep -oE 'data-ajax="[^"]*backup.json[^"]*"' /tmp/race-tools.html | head -n1 | sed 's/^data-ajax="//;s/"$//' | sed 's/&amp;/\&/g')
 test -n "$backup_url"
 curl -fsS -b "$cookies" "$base$backup_url" -o /tmp/race-backup-first.response
-echo "PASS backup account login and first native backup request"
+download_latest_backup /tmp/race-backup-first.zip
+echo "PASS backup account login and first player-visible archive download"
 
 echo "CHECK Patrick real Forgot Password request in a separate unauthenticated session"
 forgot_cookies=/tmp/race-forgot.cookies
@@ -44,4 +86,5 @@ curl -fsS -b "$cookies" "$base/racers/admin/tools" -o /tmp/race-tools-after-rese
 backup_url=$(grep -oE 'data-ajax="[^"]*backup.json[^"]*"' /tmp/race-tools-after-reset.html | head -n1 | sed 's/^data-ajax="//;s/"$//' | sed 's/&amp;/\&/g')
 test -n "$backup_url"
 curl -fsS -b "$cookies" "$base$backup_url" -o /tmp/race-backup-second.response
-echo "PASS: two native Grav backups around the real password-reset request"
+download_latest_backup /tmp/race-backup-second.zip
+echo "PASS: two native Grav backups around the real password-reset request; both archives were downloaded through the player-facing Admin link"

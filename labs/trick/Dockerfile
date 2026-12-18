@@ -57,7 +57,7 @@ RUN set -eu; \
     chown root:root /etc/nginx/audit/payroll-audit.txt; \
     chmod 0644 /etc/nginx/audit/payroll-audit.txt; \
     chown michael:michael /home/michael/user.txt; \
-    chmod 0644 /home/michael/user.txt; \
+    chmod 0600 /home/michael/user.txt; \
     chown root:root /root/root.txt; \
     chmod 0600 /root/root.txt; \
     chmod 0755 /usr/local/bin/trick-entrypoint /usr/local/bin/trick-healthcheck; \

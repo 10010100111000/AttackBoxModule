@@ -1,6 +1,7 @@
 # syntax=docker/dockerfile:1.7
 # Official MongoDB server binary is extracted in a disposable Debian stage.
 FROM debian:bookworm-slim AS mongo-package
+ARG MONGODB_SERVER_VERSION=8.0.40
 RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends ca-certificates curl gnupg; \
@@ -8,7 +9,8 @@ RUN set -eux; \
     echo 'deb [arch=amd64 signed-by=/usr/share/keyrings/mongodb-server-8.0.gpg] https://repo.mongodb.org/apt/debian bookworm/mongodb-org/8.0 main' > /etc/apt/sources.list.d/mongodb-org-8.0.list; \
     apt-get update; \
     cd /tmp; \
-    apt-get download mongodb-org-server; \
+    apt-get download "mongodb-org-server=${MONGODB_SERVER_VERSION}"; \
+    test "$(dpkg-deb -f mongodb-org-server_*.deb Version)" = "$MONGODB_SERVER_VERSION"; \
     dpkg-deb -x mongodb-org-server_*.deb /mongodb; \
     test -x /mongodb/usr/bin/mongod
 

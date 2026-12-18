@@ -77,11 +77,11 @@ The AttackBox parser recognizes one challenge Markdown document at `challenges/<
 
 Code has three parser-compatible Challenge directories, all bound by `lab: code` to this one Docker image:
 
-- `challenges/code/Code.md` and `challenges/code/writeup.md` — the cumulative User/Root objective.
+- `challenges/code/最后一份备份.md` and `challenges/code/writeup.md` — the cumulative User/Root objective.
 - `challenges/code-editor/一行不差.md` and `challenges/code-editor/writeup.md` — the focused User objective.
-- `challenges/code-night-shift/夜班守则.md` and `challenges/code-night-shift/writeup.md` — the focused Root objective.
+- `challenges/code-night-shift/夜班守则.md` and `challenges/code-night-shift/writeup.md` — the cumulative User/Root objective.
 
-Player stories deliberately omit all hints and attack-route clues. Their `quiz.title` and prompt identify the Flag's owner or business area, not the hidden absolute file path or the means of reaching it. The standardized authoring rules live in `docs/CHALLENGE_AUTHORING_STANDARD.md`. `scripts/verify_code_challenges.py` checks layout, title targets, Flag answers, and sibling writeups against the current parser contract.
+Player stories use concise hints that point to observable execution and backup-path boundaries without exposing the exploit sequence. The Root-focused Challenge cumulatively submits both the editor execution Flag and the root-owned Flag; it starts from the initial target and independently covers the full path. The standardized authoring rules live in `docs/CHALLENGE_AUTHORING_STANDARD.md`. `scripts/verify_code_challenges.py` checks layout, title targets, Flag answers, and sibling writeups against the current parser contract.
 
 ## Independent full-chain acceptance
 
@@ -93,6 +93,6 @@ Player stories deliberately omit all hints and attack-route clues. Their `quiz.t
 4. Writes a JSON Backy job through the user's authenticated SFTP session, invokes only the genuine permitted `sudo /usr/bin/backy.sh` wrapper, and downloads the real archive via SFTP.
 5. Extracts `root/root.txt` **from that archive** on the client and confirms it matches the immutable Root Flag. The client never uses `docker exec` or mounts the target filesystem to obtain either Flag.
 
-The test also verifies all three parser-compatible Challenge documents and versioned Flag seeds. The separate Web business CI [#47000074258](https://github.com/10010100111000/AttackBoxModule/actions/runs/47000074258) confirms normal editor CRUD, saved state across restart, native SSH/Go Backy services and harmless privilege-boundary fixture behavior. Earlier image size 67,355,907 bytes, RAM ~66 MiB, five PIDs. These data are not deployment/Worker acceptance.
+The test also verifies all three parser-compatible Challenge documents and versioned Flag seeds. The current Challenge content contract is checked separately by `scripts/verify_code_challenges.py`; text-only Challenge revisions do not require rebuilding the target image or rerunning this full player E2E. The separate Web business CI [#47000074258](https://github.com/10010100111000/AttackBoxModule/actions/runs/47000074258) confirms normal editor CRUD, saved state across restart, native SSH/Go Backy services and harmless privilege-boundary fixture behavior. Earlier image size 67,355,907 bytes, RAM ~66 MiB, five PIDs. These data are not deployment/Worker acceptance.
 
 This original HTB application has a deliberately sparse product surface; ordinary Code features are real rather than filled with invented unrelated modules.

@@ -30,7 +30,7 @@ def forged_admin_cookie():
     with app.test_request_context("/contact", method="POST"):
         csrf_token = generate_csrf()
         # qtc is seeded first in the consumer database and therefore has ID 1.
-        session["_user_id"] = "1"
+        session["user_id"] = "1"
         session["_fresh"] = True
         serializer = SecureCookieSessionInterface().get_signing_serializer(app)
         return csrf_token, serializer.dumps(dict(session))

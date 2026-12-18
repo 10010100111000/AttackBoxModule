@@ -2,6 +2,7 @@
 """Real HTTP journey against one target; no docker exec or target filesystem access."""
 import http.cookiejar
 import os
+import re
 import urllib.parse
 import urllib.request
 
@@ -38,55 +39,136 @@ assert "Invoice Management" in invoices
 assert "send_invoice_email" not in invoices and "Send Invoice via Email" not in invoices
 print("Normal tenant-scoped product/customer/invoice lists: PASS")
 
-# Stage 1: authenticated horizontal access to another seller's invoice.
-invoice = seller.request("/invoice/2")
+def register_seller(name, email):
+    client = Client()
+    page = client.request("/register")
+    assert "Create Seller Account" in page
+    response = client.request("/register", {
+        "name": name,
+        "email": email,
+        "phone": "555010204",
+        "address": "E2E Test Address",
+        "password": "e2e-local-password",
+        "role": "seller",
+    })
+    assert "Welcome back, " + name in response
+    return client
+
+
+# Stage 1: a brand-new seller reads another seller's invoice.
+invoice_seller = register_seller(
+    "Archive E2E Seller", "ledger-archive-e2e@example.test"
+)
+invoice = invoice_seller.request("/invoice/2")
 assert flags["FLAG_INVOICE"] in invoice, "cross-seller invoice detail did not render the private customer record"
 assert "Quarterly reconciliation" in invoice
-print("Stage invoice: PASS (authenticated cross-seller invoice read)")
+print("Stage invoice: PASS (fresh seller account, authenticated cross-seller invoice read)")
 
-# The normal invoice form only renders the current seller's own product catalogue.
-form = seller.request("/seller/invoices/create")
-assert "Create New Invoice" in form and "customer_id" in form
-assert "Website Maintenance" in form
-assert "Restricted transfer" not in form, "foreign product leaked into the seller's normal product list"
+# Stage 2: a different brand-new seller performs normal setup and tampers with
+# the product reference in the ordinary invoice workflow.
+inventory_seller = register_seller(
+    "Inventory E2E Seller", "ledger-inventory-e2e@example.test"
+)
+invoice = inventory_seller.request("/invoice/2")
+assert flags["FLAG_INVOICE"] in invoice, "Stock Transfer seller could not retrieve the historical invoice Flag"
+inventory_seller.request("/seller/customers/add", {
+    "name": "Inventory E2E Customer",
+    "email": "ledger-customer-e2e@example.test",
+    "phone": "555010205",
+    "address": "E2E Customer Address",
+})
+customers = inventory_seller.request("/seller/customers")
+customer_match = re.search(r'/seller/customers/([^/]+)/invoices', customers)
+assert customer_match, "new seller customer was not created"
+customer_id = customer_match.group(1)
 
-# Create a legitimate invoice first, proving the ordinary workflow works.
-seller.request("/seller/invoices/create", {
-    "customer_id": "C001",
+inventory_seller.request("/seller/products/add", {
+    "name": "Inventory E2E Product",
+    "price": "12.50",
+    "description": "Ordinary product created by the new seller.",
+    "stock": "20",
+})
+products = inventory_seller.request("/seller/products")
+product_match = re.search(r'/seller/products/edit/(P[0-9]+)', products)
+assert product_match, "new seller product was not created"
+product_id = product_match.group(1)
+assert "Restricted transfer" not in products
+
+form = inventory_seller.request("/seller/invoices/create")
+assert "Create New Invoice" in form and customer_id in form and product_id in form
+assert "Restricted transfer" not in form
+
+inventory_seller.request("/seller/invoices/create", {
+    "customer_id": customer_id,
     "due_date": "2030-01-01",
-    "product_1_id": "P001",
+    "product_1_id": product_id,
     "quantity_1": "1",
     "discount_1": "0",
 })
-own_invoice = seller.request("/invoice/3")
-assert "Website Maintenance" in own_invoice
-assert "Northwind Workshop" in own_invoice
-with seller.opener.open(BASE + "/invoice/3/pdf", timeout=8) as response:
+own_invoices = inventory_seller.request("/seller/invoices")
+invoice_ids = re.findall(r'href="/invoice/([0-9]+)"', own_invoices)
+assert invoice_ids, "new seller's ordinary invoice was not created"
+own_invoice_id = invoice_ids[-1]
+own_invoice_page = inventory_seller.request("/invoice/" + invoice_ids[-1])
+assert "Inventory E2E Product" in own_invoice_page
+assert "Inventory E2E Customer" in own_invoice_page
+with inventory_seller.opener.open(BASE + "/invoice/" + own_invoice_id + "/pdf", timeout=8) as response:
     pdf = response.read()
     assert response.headers.get_content_type() == "application/pdf"
 assert pdf.startswith(b"%PDF-")
 print("Normal invoice creation and owner-scoped PDF download: PASS")
 
-# Stage 2: tamper with the product reference in that same business workflow.
-seller.request("/seller/invoices/create", {
-    "customer_id": "C001",
+inventory_seller.request("/seller/invoices/create", {
+    "customer_id": customer_id,
     "due_date": "2030-01-01",
     "product_1_id": "P003",
     "quantity_1": "1",
     "discount_1": "0",
 })
-foreign_invoice = seller.request("/invoice/4")
+foreign_invoices = inventory_seller.request("/seller/invoices")
+invoice_ids = re.findall(r'href="/invoice/([0-9]+)"', foreign_invoices)
+assert len(invoice_ids) >= 2, "second seller invoice was not created"
+foreign_invoice_id = max(invoice_ids, key=int)
+assert foreign_invoice_id != own_invoice_id, "foreign product invoice was not created"
+foreign_invoice = inventory_seller.request("/invoice/" + foreign_invoice_id)
 assert flags["FLAG_INVENTORY"] in foreign_invoice, "foreign product reference did not render the restricted product record"
-print("Stage inventory: PASS (invoice accepted a foreign seller product ID)")
+print("Stage inventory: PASS (separate fresh seller accepted a foreign seller product ID)")
 
-# Stage 3: an authenticated seller reaches an administrator-only directory.
-office = seller.request("/admin/sellers")
+# Stage 3: a third new seller independently reaches the authenticated
+# administrator directory; it does not reuse either previous test session.
+office_seller = register_seller(
+    "Office E2E Seller", "ledger-office-e2e@example.test"
+)
+office_invoice = office_seller.request("/invoice/2")
+assert flags["FLAG_INVOICE"] in office_invoice, "Office Directory seller could not retrieve the historical invoice Flag"
+office_seller.request("/seller/customers/add", {
+    "name": "Office E2E Customer",
+    "email": "ledger-office-customer-e2e@example.test",
+    "phone": "555010206",
+    "address": "Office E2E Customer Address",
+})
+office_customers = office_seller.request("/seller/customers")
+office_customer_match = re.search(r'/seller/customers/([^/]+)/invoices', office_customers)
+assert office_customer_match, "office seller customer was not created"
+office_customer_id = office_customer_match.group(1)
+office_seller.request("/seller/invoices/create", {
+    "customer_id": office_customer_id,
+    "due_date": "2030-01-01",
+    "product_1_id": "P003",
+    "quantity_1": "1",
+    "discount_1": "0",
+})
+office_invoices = office_seller.request("/seller/invoices")
+office_invoice_ids = re.findall(r'href="/invoice/([0-9]+)"', office_invoices)
+assert office_invoice_ids, "office seller's foreign-product invoice was not created"
+office_foreign_invoice = office_seller.request("/invoice/" + max(office_invoice_ids, key=int))
+assert flags["FLAG_INVENTORY"] in office_foreign_invoice, "Office Directory seller could not retrieve the restricted product Flag"
+office = office_seller.request("/admin/sellers")
 assert "Manage Sellers" in office
 assert flags["FLAG_OFFICE"] in office, "seller directory did not render the confidential office record"
-print("Stage office: PASS (seller role accessed the authenticated admin directory)")
+print("Stage office: PASS (one fresh seller retrieved invoice, inventory and office Flags)")
 
-# The admin edit endpoint still enforces the role boundary.
-blocked_edit = seller.request("/admin/sellers/S002/edit")
+blocked_edit = office_seller.request("/admin/sellers/S002/edit")
 assert "Welcome Back" in blocked_edit or "Sign In" in blocked_edit
 admin = Client()
 admin_dashboard = admin.request(

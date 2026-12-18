@@ -5,6 +5,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /test
 COPY attack.py /test/attack.py
+COPY run_stage.py /test/run_stage.py
 RUN chmod 0555 /test/attack.py
 USER 65534:65534
-ENTRYPOINT ["python3", "-u", "/test/attack.py"]
+ENTRYPOINT ["python3", "-u", "/test/run_stage.py"]

@@ -12,7 +12,7 @@ DIR=ROOT/"labs/underpass/flags"
 MAPPING={
  ROOT/"challenges/underpass/Underpass.md":("user","root"),
  ROOT/"challenges/underpass-snmp/snmp.md":("user",),
- ROOT/"challenges/underpass-mosh/mosh.md":("root",),
+ ROOT/"challenges/underpass-mosh/mosh.md":("user","root"),
 }
 
 def new_flag():

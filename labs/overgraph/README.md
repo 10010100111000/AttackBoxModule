@@ -2,7 +2,7 @@
 
 **Lab profile:** Linux / Hard  
 **Scope:** one Linux Docker target with a continuous Web-to-system progression  
-**Status:** full four-Flag player path, authorization controls, cumulative Challenge metadata, normal browser UI regression and restart-persistence checks passed after syncing main in CI run 48174360253. One consolidated PR is ready; merge and GHCR publication remain pending.
+**Status:** audit branch acceptance #338 (Run 49468063373) passed. The workflow validated release Flags and Challenge metadata, ran the desktop UI regression, then completed all four progressive Challenges on four separate clean target instances. Instance credential isolation and restart persistence also passed. No PR or main merge is part of this audit.
 
 ## Overview
 OverGraph is a fictional enterprise Graph Management environment with a public site, authenticated SPA, GraphQL workflows, administrator console, media processing, SSH account and localhost-only reporting service. It uses real services and browser behavior, not payload-matching mocks.
@@ -18,9 +18,9 @@ OverGraph is a fictional enterprise Graph Management environment with a public s
 The Admin Console is a TryToPwn teaching extension using the existing SPA and session model. The fixed Operations Review record is created through its real frontend form. The administrator credential is runtime-generated and is not a Flag.
 
 ## Player DNS / hosts
-- `graph.trytopwn.test` — public company site and redirect.
-- `internal.graph.trytopwn.test` — Graph Management SPA.
-- `internal-api.graph.trytopwn.test` — GraphQL and application API.
+- `graph.ttp` — public company site and redirect.
+- `internal.graph.ttp` — Graph Management SPA.
+- `internal-api.graph.ttp` — GraphQL and application API.
 
 Add all three names to the player's hosts file, pointing to the target IP. The `.test` suffix requires no public DNS record.
 
@@ -37,26 +37,26 @@ Exact versions, source commits, licenses and reconstruction boundaries are in `s
 
 ## Progressive Challenges
 
-One target backs four cumulative Challenges:
+One target image backs four progressive Challenges. Each Challenge starts from the public company site on a clean target and repeats all required earlier stages itself. The Flags are cumulative, but no prior Challenge completion, browser session, or filesystem state is required:
 
 1. **Account Registration** — complete onboarding and retrieve the private Inbox Flag.
-2. **Operations Review** — continue from the employee account and retrieve the private Operations Review record; includes the first Flag.
-3. **Media Processing** — continue through the media workflow and retrieve the next account Flag; includes the first two Flags.
-4. **System Integrity** — continue from the established account and retrieve the final system-level Flag; includes all four Flags.
+2. **Operations Review** — repeat onboarding, then retrieve the private Operations Review record; includes the first Flag.
+3. **Media Processing** — repeat onboarding and Operations Review, then retrieve the SSH account Flag; includes the first two Flags.
+4. **System Integrity** — repeat the complete public-to-SSH path, then retrieve the final system-level Flag; includes all four Flags.
 
-Challenge answers are synchronized with the versioned release Manifest by the Lab validation step. [Latest full acceptance run](https://github.com/10010100111000/AttackBoxModule/actions/runs/48174360253). Target image: 434,039,205 bytes; steady-state runtime: 423.2 MiB / 198 PIDs.
+Challenge answers are synchronized with the versioned release Manifest by the Lab validation step. Historical single-instance acceptance: [Run 48174360253](https://github.com/10010100111000/AttackBoxModule/actions/runs/48174360253). Target image: 434,039,205 bytes; steady-state runtime: 423.2 MiB / 198 PIDs. The audit acceptance separately proved each Challenge from a fresh target.
 
 ## Acceptance
-The independent attacker in `tests/Dockerfile.attacker` and `tests/player_e2e.py` verifies release Flags using only player-facing HTTP and SSH. A separate `tests/ui_smoke.py` browser pass checks normal employee and management workflows; it receives a runtime token only for UI authorization checks and is not counted as player-path Flag retrieval. Health checks do not substitute for player E2E. No merge or GHCR publication until build, full player E2E, business checks, Flag consistency and regression all pass.
+The independent attacker in `tests/Dockerfile.attacker` and `tests/player_e2e.py` verifies release Flags using only player-facing HTTP and SSH. The audit workflow runs a separate normal desktop UI target, then starts four new targets for Account Registration, Operations Review, Media Processing and System Integrity. The player-path attacker receives no runtime administrator token; it must recover the required authorization through the player path. Only the separate desktop UI smoke receives a runtime token for ordinary management-route checks. Health checks do not substitute for player E2E. No PR or main merge until build, each independent player path, business checks, Flag consistency and regression all pass.
 
 
 ## Normal business and UI acceptance
 
 | Surface | Entry | Expected behavior |
 |---|---|---|
-| Public company site | `graph.trytopwn.test/` | Landing page, section navigation and employee-portal link |
-| GraphQL API Explorer | `internal-api.graph.trytopwn.test/graphql` | Runs a live introspection query against the real GraphQL schema |
-| Employee SPA | `internal.graph.trytopwn.test/` | Registration request, login, profile read/update and persistence, Tasks query, Inbox rendering |
+| Public company site | `graph.ttp/` | Landing page, section navigation and employee-portal link |
+| GraphQL API Explorer | `internal-api.graph.ttp/graphql` | Runs a live introspection query against the real GraphQL schema |
+| Employee SPA | `internal.graph.ttp/` | Registration request, login, profile read/update and persistence, Tasks query, Inbox rendering |
 | Management SPA | `/admin`, `/admin/notices`, `/admin/notices/new`, `/admin/reports` | Server-authorized overview, notice create/delete and report retrieval |
 | Upload interfaces | `/uploads`, `/admin/media` | Upload forms render; the independent player path exercises the actual media-processing endpoint |
 | SSH | TCP/22 | The independent player uses the recovered account credential; the final internal component remains loopback-only |

@@ -69,6 +69,32 @@ assert web_questions == base_questions, web_questions
 assert user_questions == user_questions_expected, user_questions
 assert root_questions == root_questions_expected, root_questions
 
+# Only the Web Challenge discloses the initial HTTP entry. User and Root
+# describe their learning goals without giving away HTTP endpoints.
+web_body = web_path.read_text(encoding="utf-8")
+assert "http://<靶机IP>/" in web_body
+assert "previse.trytopwn.test" not in web_body
+for challenge_path in (web_path, user_path, root_path):
+    body = challenge_path.read_text(encoding="utf-8")
+    if challenge_path != web_path:
+        assert "http://" not in body and "访问入口" not in body, challenge_path
+    assert "previse.trytopwn.test" not in body, challenge_path
+    flag_blocks = re.findall(r"~~~quiz\n(.*?)\n~~~", body, flags=re.S)
+    for block in flag_blocks:
+        if re.search(r"(?m)^kind:\s*flag\s*$", block):
+            assert re.search(r"(?m)^hint:\s*\|", block), (challenge_path, block)
+user_body = user_path.read_text(encoding="utf-8")
+root_body = root_path.read_text(encoding="utf-8")
+assert "全新靶机" not in user_body + root_body
+assert "不依赖" not in user_body + root_body
+assert "系统管理员访问" not in root_body
+assert "root 用户访问" in root_body
+assert "你已经取得 Previse 的普通主机账户" not in root_body
+
+player = (lab / "tests/player_e2e.py").read_text(encoding="utf-8")
+assert 'MODE == "web"' in player and 'MODE == "user"' in player
+assert 'PREVISE_MODE' in player
+
 training_password = "ilovecody112235!"
 dockerignore = (lab / ".dockerignore").read_text(encoding="utf-8")
 assert "tests" in dockerignore.splitlines(), "test fixtures must stay out of the target build context"

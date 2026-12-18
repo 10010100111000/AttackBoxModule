@@ -25,7 +25,6 @@ SSH_PORT = int(os.environ.get("DELIVERY_SSH_PORT", "2222"))
 TICKET_EMAIL = "delivery-e2e@example.net"
 MM_USER = "deliverye2e"
 MM_PASSWORD = "E2E-Player-Password-2026!"
-SSH_USER_PASSWORD = "Youve_G0t_Mail!"
 MANIFEST = Path(os.environ.get("DELIVERY_RELEASE_MANIFEST", "labs/delivery/flags/releases/0.1.0.json"))
 STATE = Path(os.environ.get("DELIVERY_E2E_STATE", "/tmp/delivery-e2e-state.json"))
 
@@ -301,6 +300,11 @@ def mattermost_channel_flag(user_id, expected_flag):
     hint = re.search(r"shared base phrase,\s*([^,\s]+),\s*followed by two digits", hint_message)
     require(hint is not None, "root password-pattern hint is not usable")
     base_phrase = hint.group(1)
+    ssh_message = next((message for message in messages if message.startswith("maildeliverer:")), None)
+    require(ssh_message is not None, "Internal channel SSH account credential is missing")
+    ssh_match = re.fullmatch(r"maildeliverer:([^\s]+)(?:\s|$)[\s\S]*", ssh_message)
+    require(ssh_match is not None, "Internal channel SSH credential format is invalid")
+    ssh_password = ssh_match.group(1)
 
     logout = requests.post(MATTERMOST + "/api/v4/users/logout", headers=headers, timeout=20)
     require(logout.status_code == 200, "Mattermost logout failed")
@@ -309,7 +313,7 @@ def mattermost_channel_flag(user_id, expected_flag):
         "password": MM_PASSWORD,
     }, timeout=20)
     require(relogin.ok and relogin.headers.get("Token"), "Mattermost re-login failed after logout")
-    return base_phrase
+    return base_phrase, ssh_password
 
 
 def ssh_command(client, command):
@@ -336,11 +340,11 @@ def crack_root_password(root_hash, base_phrase):
     raise AssertionError("offline bcrypt dictionary recovery did not recover the Mattermost root password")
 
 
-def ssh_stages(expected_user_flag, expected_root_flag, base_phrase):
+def ssh_stages(expected_user_flag, expected_root_flag, base_phrase, ssh_password):
     client = paramiko.SSHClient()
     client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
     client.connect("127.0.0.1", port=SSH_PORT, username="maildeliverer",
-                   password=SSH_USER_PASSWORD, timeout=20, banner_timeout=20)
+                   password=ssh_password, timeout=20, banner_timeout=20)
     try:
         user_flag = ssh_command(client, "cat /home/maildeliverer/user.txt")
         require(user_flag == expected_user_flag, "SSH User Flag mismatch")
@@ -395,9 +399,9 @@ def main():
     user_id = register_mattermost(alias)
     thread = ticket_thread(session, ticket_number)
     verify_mattermost_email(thread)
-    base_phrase = mattermost_channel_flag(user_id, flags["web"])
+    base_phrase, ssh_password = mattermost_channel_flag(user_id, flags["web"])
     print("PASS: Web stage — Flag retrieved from the real Mattermost Internal channel")
-    root_password = ssh_stages(flags["user"], flags["root"], base_phrase)
+    root_password = ssh_stages(flags["user"], flags["root"], base_phrase, ssh_password)
     STATE.write_text(json.dumps({
         "ticket_number": ticket_number,
         "ticket_email": TICKET_EMAIL,

@@ -30,6 +30,10 @@ CI generates one versioned 80-bit TTP Flag and synchronizes the image seed, immu
 
 The Web process runs as the unprivileged frank account. SSH lateral movement to phil, password reuse and the original Ansible/root cron chain are deliberately excluded. This lab does not claim root access.
 
+## Player entry
+
+The single target exposes the public Web application on TCP/8080. Start from `http://<target-IP>:8080/`; the target is a single-site Spring Boot application and requires no hosts-file mapping. No SSH or other service is part of this Web-only challenge.
+
 ## Build and local run
 
     docker build --pull -t ttp-inject:local -f labs/inject/Dockerfile labs/inject

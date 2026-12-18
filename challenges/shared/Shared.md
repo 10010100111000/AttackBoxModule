@@ -12,37 +12,37 @@ level: medium
 lab: shared
 ---
 
-Shared 是一家提供日常用品的在线商店。访客可以浏览商品、维护购物车并提交测试订单。网站还依赖独立的结算服务和若干内部系统。
-
-请从公开业务入口开始检查。你需要分别验证 Web 数据边界、主机账户之间的执行边界，以及内部服务的运行权限。
-
-**访问入口：** https://shared.trytopwn.test/
-
-请将靶机 IP 映射到 `shared.trytopwn.test`。靶机提供 HTTPS、HTTP 与 SSH 服务。
+Shared Market 是一家提供日常用品的在线商店。访客可以浏览商品、维护购物车并提交订单；结算服务与主机上的内部系统之间存在值得调查的信任边界。
 
 ~~~quiz
 title: 获取结算系统的 Flag
 kind: flag
 prompt: |
   检查商店的正常结算流程，提交从结算数据中取得的完整 Web Flag。
+hint: |
+  检查结算请求中的 `custom_cart` Cookie，观察商品编码如何参与服务端查询，以及查询结果如何进入订单页面。
 answer: "TTP{xn2ydwrsgbycvbcf}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 获取第二个系统账户的 Flag
+title: dan_smith 用户 Flag
 kind: flag
 prompt: |
-  从初始系统账户继续检查定期任务与执行上下文，提交更高权限账户持有的完整 User Flag。
+  提交 dan_smith 用户主目录中保存的完整 User Flag。
+hint: |
+  检查定时任务启动 IPython 时使用的账户，以及 IPython 会读取哪些启动配置。
 answer: "TTP{5aktycwuwfiycvdf}"
 match: trim
 ~~~
 
 ~~~quiz
-title: 获取系统 Root Flag
+title: 获取 Root Flag
 kind: flag
 prompt: |
-  从已取得的系统账户继续审计内部服务的认证与运行权限，提交完整 Root Flag。
+  检查内部数据服务与系统管理权限之间的边界，取得目标系统的 root 权限并提交完整 Root Flag。
+hint: |
+  检查 `redis_connector_dev` 的连接配置与认证信息，再核对本机 Redis 的版本、监听范围和 Lua 脚本执行环境。
 answer: "TTP{hnkroet2otiiupii}"
 match: trim
 ~~~

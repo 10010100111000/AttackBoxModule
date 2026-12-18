@@ -92,3 +92,19 @@ The CI builds the complete CrushFTP-containing image on an ephemeral runner and 
 - [Erlang/OTP security advisory — CVE-2025-32433](https://github.com/erlang/otp/security/advisories/GHSA-37cp-fgq5-7wc2)
 - [CVE-2025-32433 technical write-up](https://www.0x00jeff.com/posts/erlang-otp-ssh-preauth-rce/)
 - [CVE-2025-32433 proof of concept](https://github.com/0xPThree/cve-2025-32433)
+## Independent Challenge entry and current audit
+
+The Lab contains one integrated five-Flag Challenge plus five focused Challenges. Every Challenge is independently playable from a clean target. Later-stage Challenges repeat the prerequisite path and accumulate the Flags reached so far; they never require a previous Challenge's completion state.
+
+| Challenge | Scope | Flag checkpoints |
+|---|---|---|
+| [社区平台安全审计](../../challenges/soulmate-full-chain/社区平台安全审计.md) | 完整 Web → User → Root 路径 | Admin、Web、Credential、User、Root |
+| [文件门户权限审查](../../challenges/soulmate-crushftp-admin-access/文件门户权限审查.md) | 文件门户管理区访问 | Admin |
+| [文件写入边界审查](../../challenges/soulmate-php-webshell-upload/文件写入边界审查.md) | 文件门户写入影响社区应用 | Admin、Web |
+| [服务身份资料审查](../../challenges/soulmate-erlang-credentials/服务身份资料审查.md) | 服务运行配置中的身份资料 | Admin、Web、Credential |
+| [主机账户访问审查](../../challenges/soulmate-ssh-foothold/主机账户访问审查.md) | 主机普通账户访问 | Admin、Web、Credential、User |
+| [系统服务权限审查](../../challenges/soulmate-erlang-ssh/系统服务权限审查.md) | 主机最高权限 | Admin、Web、Credential、User、Root |
+
+The integrated Challenge starts from the default public IP entry. The two Web-focused Challenges provide the actual virtual-host URLs they need; the non-Web Challenges do not disclose HTTP entry points.
+
+**Audit-branch independent-path acceptance passed:** Soulmate core E2E Run #173 (`49673021137`) replayed all five focused paths against five sequentially started clean target containers. Each replay began at the public CrushFTP/Web entry, used a new transient CrushFTP account, and stopped at its own Admin, Web, Credential, User or Root Flag boundary. The User and Root scenarios independently replayed the PHP foothold and OpenSSH login; the Root scenario verified CVE-2025-32433 pre-authentication root execution and the authenticated Erlang Shell route. The final target restart also preserved the member account, edited profile and uploaded profile-image bytes. Runtime measurement: 194.7 MiB RSS and 94 PIDs under a 1 GiB limit. The independent normal-browser review also passed in Run #11 (`49674533198`): 51 desktop checks, no uncaught browser JavaScript errors, and screenshot/report artifacts uploaded.

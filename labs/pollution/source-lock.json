@@ -93,7 +93,22 @@
     "fastcgi_to_victor_and_user_flag": "pass",
     "node_prototype_pollution_root": "pass",
     "challenge_writeup_sync": "pass",
-    "ghcr_release": "pending main merge; PR validation does not publish"
+    "ghcr_release": "pending main merge; PR validation does not publish",
+    "challenge_stage_acceptance": "pending_corrected_root_harness",
+    "challenge_stage_modes": {
+      "web": "POLLUTION_MODE=web: fresh target; complete forum/role/XXE/Redis path; verify Web Flag and stop",
+      "user": "POLLUTION_MODE=user: fresh target; repeat Web path, complete PHP filter and FastCGI pivot; verify User Flag and stop",
+      "root": "POLLUTION_MODE=root: fresh target; repeat Web and User paths, then complete Node.js prototype pollution and verify Root Flag"
+    },
+    "challenge_stage_workflow": ".github/workflows/pollution-player-path.yml",
+    "challenge_stage_policy": "The historical full-chain run proves only the integrated chain. It is not evidence that focused Web and User Challenges stop at their own Flag boundaries.",
+    "challenge_stage_results": {
+      "web": "passed: independent clean target, exact Web Flag retrieved, then stopped",
+      "user": "passed: independent clean target, exact User Flag retrieved through the Victor FastCGI pool, then stopped",
+      "root": "first independent run failed due harness ordering: API user registration occurred after Redis replaced the Collect administrator session"
+    },
+    "required_harness_correction": "Resolved in current branch: Root mode registers the internal API user while the Collect administrator session is still intact, before Redis session rewriting. Web and User modes skip this Root-only setup.",
+    "latest_stage_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49476822120"
   },
   "ci_policy": {
     "push_pull_request": "smoke_only",

@@ -1,0 +1,21 @@
+{
+  "lab": "editorial",
+  "version": "0.2.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "web": "TTP{ul3sl3gxp2b2n2at}",
+    "user": "TTP{3hma7rlnmqke53ty}",
+    "root": "TTP{2jf5z6e2qbthqwcm}"
+  },
+  "locations": {
+    "web": "/opt/editorial/web.txt",
+    "user": "/home/dev/user.txt",
+    "root": "/root/root.txt"
+  },
+  "permissions": {
+    "web": "root:dev 0640",
+    "user": "dev:dev 0640",
+    "root": "root:root 0600"
+  },
+  "notes": "Immutable release values baked into the target image; the API exposes only the Web-stage marker through its internal cover-review message. Runtime never generates or injects Flags."
+}

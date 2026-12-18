@@ -8,6 +8,7 @@ from bs4 import BeautifulSoup
 
 BASE = os.environ["DOG_URL"].rstrip("/") + "/"
 PASSWORD = os.environ["DOG_ADMIN_PASSWORD"]
+MAIL_BASE = os.environ["DOG_MAIL_URL"].rstrip("/") + "/"
 session = requests.Session()
 
 def get(path):
@@ -86,9 +87,14 @@ for label, expected in (
     response = get(link["href"])
     assert expected in response.text, f"Native page does not load: {label}"
     if label == "FAQ":
-        assert 'href="/mail/"' in response.text, "FAQ does not point users to the local password-reset inbox"
+        assert "password reset" in response.text.lower(), "FAQ does not describe the native password-reset workflow"
+        assert 'href="/mail/"' not in response.text, "FAQ must not publish the private Mailpit inbox"
 
 assert "small community" in get("about").text
+# The CI Mailpit listener is not routed through the player-facing Apache site.
+public_inbox = session.get(urljoin(BASE, "mail/"), timeout=20)
+public_api = session.get(urljoin(BASE, "mail/api/v1/search"), timeout=20)
+assert "Mailpit" not in public_inbox.text and "Mailpit" not in public_api.text, "Password-reset inbox is publicly exposed"
 search_page = get("search")
 search_form = next((f for f in soup(search_page).select("form[id]") if f.select_one('input[name="keys"]')), None)
 assert search_form, "Missing native search form"
@@ -159,7 +165,7 @@ print("Native navigation, search, authentication, create/edit persistence and lo
 # Exercise Backdrop's actual password-reset mail through PHP mail() -> Mailpit SMTP.
 # The inbox is local to this isolated target; no external email is sent.
 mail_client = requests.Session()
-inbox = mail_client.get(urljoin(BASE, "mail/"), timeout=20)
+inbox = mail_client.get(MAIL_BASE, timeout=20)
 inbox.raise_for_status()
 assert "Mailpit" in inbox.text, "Local Mailpit inbox is not available"
 reset_page = mail_client.get(urljoin(BASE, "user/password"), timeout=20)
@@ -172,7 +178,7 @@ assert reset_request.status_code == 200, "Native password-reset request did not 
 messages = []
 for attempt in range(20):
     response = mail_client.get(
-        urljoin(BASE, "mail/api/v1/search"),
+        urljoin(MAIL_BASE, "api/v1/search"),
         params={"query": "to:tiffany@dog.test"},
         timeout=20,
     )
@@ -183,7 +189,7 @@ for attempt in range(20):
     time.sleep(1)
 assert messages, "Backdrop password-reset email was not captured by the real SMTP service"
 message_id = messages[0]["ID"]
-message_response = mail_client.get(urljoin(BASE, f"mail/api/v1/message/{message_id}"), timeout=20)
+message_response = mail_client.get(urljoin(MAIL_BASE, f"api/v1/message/{message_id}"), timeout=20)
 message_response.raise_for_status()
 message = message_response.json()
 reset_link = None

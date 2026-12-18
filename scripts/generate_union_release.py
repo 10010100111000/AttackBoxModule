@@ -12,9 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 FLAG_DIR = ROOT / "labs/union/flags"
 MANIFEST_DIR = FLAG_DIR / "releases"
 CHALLENGES = {
-    "qualifier": ROOT / "challenges/12-union-qualifier/uhc-qualifier.md",
-    "user": ROOT / "challenges/union-ssh-credential-reuse/ssh-credential-reuse.md",
-    "root": ROOT / "challenges/union/http-header-firewall.md",
+    "qualifier": (ROOT / "challenges/12-union-qualifier/uhc-qualifier.md", ("qualifier",)),
+    "user": (ROOT / "challenges/union-ssh-credential-reuse/ssh-credential-reuse.md", ("qualifier", "user")),
+    "root": (ROOT / "challenges/union/http-header-firewall.md", ("qualifier", "user", "root")),
 }
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
 QUALIFIER_RE = re.compile(r"^UHC\{[a-f0-9]{32}\}$")
@@ -37,15 +37,17 @@ def validate_flags(flags: dict[str, str]) -> None:
         raise SystemExit("Union release Flags must be distinct")
 
 
-def sync_answer(path: Path, answer: str) -> None:
+def sync_answers(path: Path, answers: list[str]) -> None:
     content = path.read_text(encoding="utf-8")
     if not re.search(r"(?m)^lab: union$", content):
         raise SystemExit(f"{path.relative_to(ROOT)} is not mapped to the Union Lab")
     answer_re = re.compile(r'(?m)^answer: "([^"]+)"$')
-    updated, count = answer_re.subn(f'answer: "{answer}"', content)
-    if count != 1:
-        raise SystemExit(f"{path.relative_to(ROOT)}: expected exactly one answer, found {count}")
-    path.write_text(updated, encoding="utf-8")
+    matches = list(answer_re.finditer(content))
+    if len(matches) != len(answers):
+        raise SystemExit(f"{path.relative_to(ROOT)}: expected {len(answers)} Flag answers, found {len(matches)}")
+    for match, answer in reversed(list(zip(matches, answers))):
+        content = content[:match.start(1)] + answer + content[match.end(1):]
+    path.write_text(content, encoding="utf-8")
 
 
 def main() -> None:
@@ -87,8 +89,8 @@ def main() -> None:
     FLAG_DIR.mkdir(parents=True, exist_ok=True)
     for name, value in flags.items():
         (FLAG_DIR / f"{name}.txt").write_text(value + "\n", encoding="utf-8")
-    for name, challenge_path in CHALLENGES.items():
-        sync_answer(challenge_path, flags[name])
+    for stage, (challenge_path, flag_names) in CHALLENGES.items():
+        sync_answers(challenge_path, [flags[name] for name in flag_names])
 
     print(f"Union release {version}: {action}; three image seeds and three Challenge answers synchronized")
     print("Flag values are intentionally not printed.")

@@ -1,16 +1,19 @@
 # Guardian — TryToPwn Lab
 
-**Status:** all seven Flags and the complete Guardian engineering acceptance passed on the current target commit in [CI #48360842517](https://github.com/10010100111000/AttackBoxModule/actions/runs/48360842517). Web Curriculum and generated Challenge writeup consistency also passed. Guardian target-side acceptance is complete.
+**Status:** all seven Flags and the complete Guardian engineering acceptance passed on the current target commit in [CI #48360842517](https://github.com/10010100111000/AttackBoxModule/actions/runs/48360842517). Web Curriculum and generated Challenge writeup consistency also passed. Guardian target-side acceptance and main-branch image publication are complete.
 
 - Source provenance: maintainer-only references in `source-lock.json` (Linux / Hard reconstruction)
 - Plan: [Guardian Implementation Plan](../../docs/GUARDIAN_IMPLEMENTATION_PLAN.md)
 - Source lock: [source-lock.json](source-lock.json)
 - Merged into `main` through [PR #261](https://github.com/10010100111000/AttackBoxModule/pull/261) as `f0f0a05527bb8912e0d44674e7f2f4d999e0a984`.
 - Latest full-chain CI: [#229](https://github.com/10010100111000/AttackBoxModule/actions/runs/48360842517) — passed.
+- Main-branch image publication: [run #2050](https://github.com/10010100111000/AttackBoxModule/actions/runs/48366101860) — passed. Published `guardian-latest` and `guardian-sha-f0f0a05527bb`; digest `sha256:527e7c91a6efa7bffa0e983959e054136ad9393a3aa169f9226b0bd6a6569010`.
 
 ## Runtime design
 
-`GUARDIAN_DOMAIN` defaults to the reserved `trytopwn.test` domain. A registered domain, public DNS zone, or public A record is not required. The target derives its virtual hosts from this value and writes loopback entries inside its own container. CI uses Docker network aliases for the same names. An external AttackBox/browser can use the platform's private DNS or map the three hostnames to the target's private lab IP in its hosts file. Keep HTTP/SSH reachable only over the lab network or VPN.
+`GUARDIAN_DOMAIN` defaults to the reserved `trytopwn.test` domain. A registered domain, public DNS zone, or public A record is not required. The target derives its virtual hosts from this value and writes loopback entries inside its own container. CI uses Docker network aliases for the same names. An external AttackBox/browser initially needs only `guardian.trytopwn.test`. Follow the Student Portal link on the landing page to discover `portal.guardian.trytopwn.test`; discover the Gitea virtual host from the later service clue and host-header enumeration. Add each discovered hostname to private DNS or the hosts file only when needed. Do not preconfigure all three names before starting. Keep HTTP/SSH reachable only over the lab network or VPN.
+
+**Audit-branch teaching update:** the player-facing Challenge now supplies only the public landing hostname; the portal link and Gitea host are discovered during the exercise. The independent player E2E has been updated to perform those discovery steps instead of using hardcoded internal hostnames. This is an audit-branch-only change and has not yet passed a new full-chain CI run or been published; the current main GHCR image still reflects the earlier three-host setup.
 
 One Ubuntu 22.04 Docker image and one target container:
 
@@ -65,7 +68,7 @@ Each value is stored in `flags/releases/0.1.0.json` and mirrored to its declared
 - [CI #48360842517](https://github.com/10010100111000/AttackBoxModule/actions/runs/48360842517) passed the uninterrupted seven-Flag independent player path and the complete engineering workflow.
 - The same run passed normal business, real Chromium review and notice approval, lecturer course data isolation, target restart persistence, exact package revision checks, privilege-boundary smoke and vulnerable/patched PhpSpreadsheet controls.
 - Runtime image: 970,726,267 bytes uncompressed (about 918.3 MiB); steady-state target memory 576.6 MiB and 127 PIDs under the 2 GiB CI limit.
-- Guardian target acceptance is complete. PR #261 is merged into `main` as `f0f0a05527bb8912e0d44674e7f2f4d999e0a984`; the main-branch image build/publication workflow has been triggered and is awaiting completion.
+- Guardian target acceptance is complete. PR #261 is merged into `main` as `f0f0a05527bb8912e0d44674e7f2f4d999e0a984`; the main-branch image build/publication workflow #48366101860 succeeded and published the immutable image digest recorded above. The later audit-branch host-discovery improvements are not part of that published image.
 
 
 ## Main integration

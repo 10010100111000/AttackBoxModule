@@ -11,6 +11,9 @@ import requests
 
 BASE = os.environ.get("TARGET_URL", "http://openadmin-target").rstrip("/")
 HOST = os.environ.get("TARGET_HOST", "openadmin-target")
+CHALLENGE_MODE = os.environ.get("CHALLENGE_MODE", "integrated")
+if CHALLENGE_MODE not in {"integrated", "user", "root"}:
+    raise SystemExit("CHALLENGE_MODE must be integrated, user or root")
 EXPECTED_USER_FLAG = os.environ["EXPECTED_USER_FLAG"]
 EXPECTED_ROOT_FLAG = os.environ["EXPECTED_ROOT_FLAG"]
 
@@ -110,6 +113,9 @@ try:
         assert joanna.returncode == 0 and "joanna" in joanna.stdout, joanna.stderr
         assert EXPECTED_USER_FLAG in joanna.stdout, "Exact per-instance User Flag mismatch"
         print("PASS: SSH tunnel -> internal SHA-512 login -> Joanna RSA key -> exact User Flag", flush=True)
+        if CHALLENGE_MODE == "user":
+            print("ACCEPTANCE PASS: Network Diagnostics completed from a clean target", flush=True)
+            raise SystemExit(0)
 
         exp_script = "/tests/nano-root.exp"
         nano = run(["expect", exp_script, key_path, HOST], timeout=25)

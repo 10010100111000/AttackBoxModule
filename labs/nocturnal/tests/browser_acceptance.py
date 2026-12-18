@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """Desktop Chromium acceptance for Nocturnal's real PHP document workspace."""
 import os
+import socket
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 from playwright.sync_api import sync_playwright
 
-BASE = os.environ.get("TARGET_URL", "http://nocturnal.htb").rstrip("/")
+TARGET_URL = os.environ.get("TARGET_URL", "http://nocturnal.htb").rstrip("/")
+parsed_target = urlsplit(TARGET_URL)
+TARGET_IP = socket.gethostbyname(parsed_target.hostname)
+BASE = f"{parsed_target.scheme}://{TARGET_IP}" if parsed_target.port in (None, 80) else f"{parsed_target.scheme}://{TARGET_IP}:{parsed_target.port}"
 ADMIN_PASSWORD = os.environ["NOCTURNAL_ADMIN_PASSWORD"]
 ARTIFACTS = Path("artifacts")
 ARTIFACTS.mkdir(exist_ok=True)
@@ -21,6 +25,7 @@ def screenshot(page, name):
 
 
 with sync_playwright() as playwright:
+    print(f"INFO: desktop browser public entry uses literal target IP {TARGET_IP}:{parsed_target.port or 80}", flush=True)
     browser = playwright.chromium.launch(headless=True)
     context = browser.new_context(viewport={"width": 1440, "height": 1000})
     page = context.new_page()

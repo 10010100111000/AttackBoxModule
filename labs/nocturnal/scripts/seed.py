@@ -15,7 +15,7 @@ UPLOADS = ROOT / "uploads"
 BACKUPS = ROOT / "backups"
 FLAGS = Path("/opt/nocturnal/flags")
 AMANDA_PASSWORD = "Nocturnal-Admin-2026!"
-TOBIAS_PASSWORD = "QuietHarbor-2026!"
+TOBIAS_PASSWORD = "slowmotionapocalypse"
 
 def md5(value: str) -> str:
     return hashlib.md5(value.encode("utf-8")).hexdigest()

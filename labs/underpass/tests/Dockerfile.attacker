@@ -2,9 +2,11 @@
 FROM ubuntu:22.04
 ENV DEBIAN_FRONTEND=noninteractive TERM=xterm LANG=C.UTF-8
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    python3 openssh-client sshpass mosh ca-certificates \
+    python3 openssh-client sshpass mosh snmp ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 RUN mkdir -p /opt/staged-tests && chmod 755 /opt/staged-tests
 COPY check_stages.py /opt/staged-tests/check_stages.py
+COPY full_chain_e2e.py /opt/staged-tests/full_chain_e2e.py
+COPY wordlist.txt /opt/staged-tests/wordlist.txt
 USER 65534:65534
 ENTRYPOINT ["python3", "/opt/staged-tests/check_stages.py"]

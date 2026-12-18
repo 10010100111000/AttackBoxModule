@@ -9,8 +9,9 @@ COPY --from=composer:2.8 /usr/bin/composer /usr/local/bin/composer
 WORKDIR /var/www/health
 RUN curl -fsSL https://codeload.github.com/laravel/laravel/tar.gz/f32d7019cbd0ab0c378b3154c551d0c60c553ebc \
     | tar -xz --strip-components=1
-COPY composer.json /var/www/health/composer.json
-RUN composer update --no-dev --no-interaction --prefer-dist --no-progress --optimize-autoloader
+COPY composer.json composer.lock /var/www/health/
+RUN composer validate --no-check-publish \
+ && composer install --no-dev --no-interaction --prefer-dist --no-progress --optimize-autoloader
 
 COPY app/ /var/www/health/app/
 COPY routes/web.php /var/www/health/routes/web.php
@@ -28,8 +29,10 @@ RUN mkdir -p public/css && cp resources/css/app.css public/css/app.css \
  && php -l routes/console.php
 
 RUN curl -fsSL --retry 3 https://github.com/gogs/gogs/releases/download/v0.5.5/linux_amd64.zip -o /tmp/gogs.zip \
+ && test "$(stat -c %s /tmp/gogs.zip)" = "7831817" \
  && unzip -q /tmp/gogs.zip -d /opt \
  && chmod +x /opt/gogs/gogs \
+ && test "$(od -An -t x1 -j 18 -N 2 /opt/gogs/gogs | tr -d " \\n")" = "3e00" \
  && /opt/gogs/gogs --version \
  && rm -f /tmp/gogs.zip
 

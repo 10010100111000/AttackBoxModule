@@ -52,6 +52,7 @@ https://github.com/10010100111000/AttackBoxModule/actions/runs/48519024513
 ## 最终验收证据
 
 - 最终专用 CI #122：https://github.com/10010100111000/AttackBoxModule/actions/runs/48519024513
+- 当前审查分支独立阶段验收 #261：https://github.com/10010100111000/AttackBoxModule/actions/runs/49485260390（Web/User/Root 三个独立干净实例、桌面 Chromium、重启持久性全部通过）。
 - 独立非特权玩家完整取得五枚独立 Flag：HTTP response、backup、www-data、User、Root。
 - 七道事实 Quiz 与三个累计 Challenge 的 Flag/答案/Writeup 映射通过一致性检查。
 - 正常业务通过：登录、账户创建及校验、Files 上传/下载/删除、备份保护、状态统计、comma/space/tab 日志导出、登出。

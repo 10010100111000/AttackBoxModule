@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generate versioned Headless Flags and synchronize image seeds and Challenge answers."""
 from __future__ import annotations
+
 import argparse
 import base64
 import json
@@ -16,19 +17,35 @@ FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 CHALLENGES = {
     "integrated": (ROOT / "challenges/headless/Headless.md", ["user", "root"]),
     "web": (ROOT / "challenges/htb-headless-report-review/Report Review.md", ["user"]),
-    "privesc": (ROOT / "challenges/htb-headless-syscheck/Syscheck.md", ["root"]),
 }
 
 def new_flag() -> str:
-    return "TTP{" + base64.b32encode(secrets.token_bytes(10)).decode("ascii").rstrip("=").lower() + "}"
+    token = base64.b32encode(secrets.token_bytes(10)).decode("ascii").rstrip("=").lower()
+    return f"TTP{{{token}}}"
 
 def update_answers(path: Path, expected: list[str]) -> None:
     content = path.read_text(encoding="utf-8")
-    matches = list(re.finditer(r'(?m)^answer: "([^"]+)"$', content))
-    if len(matches) != len(expected) or "lab: htb-headless" not in content:
-        raise SystemExit(f"{path}: expected {len(expected)} answers and lab: htb-headless")
-    for match, flag in reversed(list(zip(matches, expected))):
-        content = content[:match.start(1)] + flag + content[match.end(1):]
+    if not re.search(r"(?m)^lab: htb-headless$", content):
+        raise SystemExit(f"{path}: missing lab: htb-headless")
+
+    # Only update Flag Quiz answers. Question answers and Hints are authored
+    # learning content and must remain unchanged across release generation.
+    blocks = list(re.finditer(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$", content))
+    flag_spans: list[tuple[int, int]] = []
+    for index, block in enumerate(blocks, start=1):
+        body = block.group(1)
+        kind = re.search(r"(?m)^kind: (question|flag)$", body)
+        answers = list(re.finditer(r'(?m)^answer: "([^"]+)"$', body))
+        if kind is None or len(answers) != 1:
+            raise SystemExit(f"{path}: Quiz block {index} must have one kind and exactly one answer")
+        if kind.group(1) == "flag":
+            answer = answers[0]
+            flag_spans.append((block.start(1) + answer.start(1), block.start(1) + answer.end(1)))
+
+    if len(flag_spans) != len(expected):
+        raise SystemExit(f"{path}: expected {len(expected)} kind: flag answers, found {len(flag_spans)}")
+    for (start, end), flag in reversed(list(zip(flag_spans, expected))):
+        content = content[:start] + flag + content[end:]
     path.write_text(content, encoding="utf-8")
 
 def main() -> None:
@@ -61,7 +78,7 @@ def main() -> None:
     (LAB / "flags/root.txt").write_text(flags["root"] + "\n", encoding="utf-8")
     for _name, (path, names) in CHALLENGES.items():
         update_answers(path, [flags[name] for name in names])
-    print(f"Headless release {version}: {action}; two distinct baked Flags synchronized with three Challenges")
+    print(f"Headless release {version}: {action}; two distinct baked Flags synchronized with two progressive Challenges")
 
 if __name__ == "__main__":
     main()

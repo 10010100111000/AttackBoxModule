@@ -8,10 +8,10 @@ LAB=ROOT/"labs/gavel"
 FLAGS=LAB/"flags"
 MANIFESTS=FLAGS/"releases"
 CHALLENGES=[
- ROOT/"challenges/gavel-pdo/Gavel-Sort-Order.md",
- ROOT/"challenges/gavel-runkit/Gavel-Rules.md",
- ROOT/"challenges/gavel-user/Gavel-User.md",
- ROOT/"challenges/gavel-complete/Gavel-Complete.md",
+ ROOT/"challenges/gavel-pdo/库存查询审计.md",
+ ROOT/"challenges/gavel-runkit/竞拍规则执行.md",
+ ROOT/"challenges/gavel-user/本地账户权限审查.md",
+ ROOT/"challenges/gavel-complete/完整主机安全评估.md",
 ]
 VERSION_RE=re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
 FLAG_RE=re.compile(r"^TTP\{[a-z2-7]{16}\}$")
@@ -39,9 +39,25 @@ def main():
  for path,expected in zip(CHALLENGES,answers):
   text=path.read_text()
   if not re.search(r"(?m)^lab: gavel$",text): raise SystemExit(f"Challenge not mapped to gavel: {path}")
-  matches=list(ANSWER_RE.finditer(text))
-  if len(matches)!=len(expected): raise SystemExit(f"{path}: expected {len(expected)} answers, found {len(matches)}")
-  for match,value in reversed(list(zip(matches,expected))): text=text[:match.start()]+f'answer: "{value}"'+text[match.end():]
+  matches=[]
+  offset=0; inside=False; fence=None; body_start=0; body_lines=[]
+  for line in text.splitlines(keepends=True):
+   stripped=line.strip()
+   if not inside and stripped in (chr(96)*3+"quiz","~~~quiz"):
+    inside=True; fence=stripped[:3]; body_start=offset+len(line); body_lines=[]
+   elif inside and stripped==fence:
+    body="".join(body_lines)
+    if re.search(r"(?m)^kind: flag$",body):
+     answer=ANSWER_RE.search(body)
+     if not answer: raise SystemExit(f"{path}: Flag Quiz has no answer")
+     matches.append((body_start+answer.start(),body_start+answer.end()))
+    inside=False; fence=None
+   elif inside:
+    body_lines.append(line)
+   offset+=len(line)
+  if inside: raise SystemExit(f"{path}: unclosed Quiz block")
+  if len(matches)!=len(expected): raise SystemExit(f"{path}: expected {len(expected)} Flag answers, found {len(matches)}")
+  for (start,end),value in reversed(list(zip(matches,expected))): text=text[:start]+f'answer: "{value}"'+text[end:]
   path.write_text(text)
  print(f"Gavel {version}: {action}; four Flag seeds and cumulative Challenge answers synchronized")
 if __name__=="__main__": main()

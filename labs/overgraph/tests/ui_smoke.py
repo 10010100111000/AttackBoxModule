@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 """Normal desktop-browser UI review for OneGraph public, workspace and admin navigation."""
 import os
+import socket
 import uuid
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
-API = os.environ.get("OVERGRAPH_API_URL", "http://internal-api.graph.trytopwn.test").rstrip("/")
-SPA = os.environ.get("OVERGRAPH_SPA_URL", "http://internal.graph.trytopwn.test").rstrip("/")
-PUBLIC = os.environ.get("OVERGRAPH_PUBLIC_URL", "http://graph.trytopwn.test").rstrip("/")
+API = os.environ.get("OVERGRAPH_API_URL", "http://internal-api.graph.ttp").rstrip("/")
+SPA = os.environ.get("OVERGRAPH_SPA_URL", "http://internal.graph.ttp").rstrip("/")
+PUBLIC = os.environ.get("OVERGRAPH_PUBLIC_URL", "http://graph.ttp").rstrip("/")
 ADMIN_TOKEN = os.environ["OVERGRAPH_TEST_ADMIN_TOKEN"]
-ADMIN_EMAIL = os.environ.get("OVERGRAPH_TEST_ADMIN_EMAIL", "larry@graph.trytopwn.test")
+ADMIN_EMAIL = os.environ.get("OVERGRAPH_TEST_ADMIN_EMAIL", "larry@graph.ttp")
 ADMIN_PASSWORD = os.environ["OVERGRAPH_TEST_ADMIN_PASSWORD"]
+ACCOUNT_IP = "http://" + socket.gethostbyname("graph.ttp")
 OUT = Path(os.environ.get("ARTIFACT_DIR", "artifacts"))
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -59,13 +61,13 @@ def main():
         page.on(
             "requestfailed",
             lambda request: errors.append("requestfailed: " + request.url)
-            if "graph.trytopwn.test" in request.url
+            if "graph.ttp" in request.url
             else None,
         )
         page.on(
             "response",
             lambda response: errors.append("HTTP " + str(response.status) + " " + response.url)
-            if response.status >= 500 and "graph.trytopwn.test" in response.url
+            if response.status >= 500 and "graph.ttp" in response.url
             else None,
         )
 
@@ -75,7 +77,7 @@ def main():
         public_hrefs = set(page.locator("header nav a").evaluate_all(
             "(items) => items.map(item => item.getAttribute('href'))"
         ))
-        assert {"#services", "#company", "mailto:hello@graph.trytopwn.test"}.issubset(public_hrefs), (
+        assert {"#services", "#company", "mailto:hello@graph.ttp"}.issubset(public_hrefs), (
             "Public portal navigation must expose Services, Company and Contact"
         )
         portal_link = page.locator("a.primary")
@@ -95,10 +97,11 @@ def main():
 
         # Exercise the registration UI's normal request and invalid-code states.
         # Account creation and the verified-email state are not bypassed in this UI review.
-        page.goto(SPA + "/register", wait_until="networkidle")
-        email = "desktop-review-" + uuid.uuid4().hex[:10] + "@graph.trytopwn.test"
+        page.goto(ACCOUNT_IP + "/register", wait_until="networkidle")
+        email = "desktop-review-" + uuid.uuid4().hex[:10] + "@graph.ttp"
         page.locator("#reg-email").fill(email)
-        page.get_by_role("button", name="Send verification code").click()
+        with page.expect_response(lambda response: response.url == ACCOUNT_IP + "/api/code" and response.request.method == "POST"):
+            page.get_by_role("button", name="Send verification code").click()
         expect(page.get_by_text("Code sent", exact=True)).to_be_visible()
         capture(page, "registration-code-requested")
         page.locator("#otp-code").fill("wrong-code")

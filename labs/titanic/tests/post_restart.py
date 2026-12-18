@@ -36,7 +36,7 @@ def content(http, headers, repository_path, auth=None):
 
 def main():
     http = requests.Session()
-    public = {"Host": "titanic.trytopwn.test"}
+    public = {"Host": HOST}
     dev = {"Host": "dev.titanic.trytopwn.test"}
 
     assert http.get(TARGET + "/", headers=public, timeout=10).status_code == 200

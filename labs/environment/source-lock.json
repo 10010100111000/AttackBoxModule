@@ -174,14 +174,15 @@
   "constraints": [
     "One Linux target image reused by both Challenges.",
     "No Worker deployment or platform scheduling work.",
-    "CI remains lightweight: build, startup, health, service ports, package/version checks, Flag seed/answer consistency, key files and sudoers syntax.",
-    "Manually reproduce vulnerable login and upload behavior during development; do not add an offensive full-chain CI worker."
+    "CI runs one isolated target and one independent non-root attacker through the complete HTTP -> GPG -> SSH -> sudo BASH_ENV path, comparing all three exact Flags with the immutable Manifest.",
+    "The attacker path is network-only: do not use docker exec, target filesystem mounts or test-runner reads of target Flag files.",
+    "No Worker deployment or platform scheduling work is included in this repository acceptance workflow."
   ],
   "runtime": {
-    "image_size_bytes": 212846459,
+    "image_size_bytes": 212852988,
     "image_size_mib": 202.99,
-    "smoke_container_memory": "60.16 MiB",
-    "ci_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46662149794"
+    "e2e_target_memory": "65.46 MiB / 768 MiB; pids=66",
+    "ci_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46687775032"
   },
   "composerLock": {
     "path": "labs/environment/app/composer.lock",

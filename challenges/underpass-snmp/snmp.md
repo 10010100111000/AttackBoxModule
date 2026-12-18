@@ -1,4 +1,10 @@
 ---
+category: Linux Fundamentals
+tags:
+  - SNMP
+  - Password Cracking
+  - Credential Reuse
+  - SSH
 summary: 从网络服务信息收集中寻找业务系统和 Linux 账户之间的关联。
 level: easy
 lab: underpass
@@ -6,7 +12,7 @@ lab: underpass
 
 # Underpass — 服务枚举
 
-这是一道基于 Underpass 同一靶机的专项练习。目标不止提供常见的 TCP 服务；请从网络服务和业务信息调查开始，独立确定可用的普通用户访问途径。本题复用综合题的 User Flag，不会额外创建靶机实例。
+目标主机除了常见的 TCP 服务，还提供了可供枚举的网络管理信息。检查这些信息与业务系统、账户记录之间的关联，取得普通 Linux 用户的访问权限。
 
 ~~~quiz
 title: User Flag

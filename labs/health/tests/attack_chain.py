@@ -21,8 +21,11 @@ BASE = os.environ.get("HEALTH_BASE_URL", "http://127.0.0.1:18000")
 RECEIVER_LOG = Path(os.environ.get("HEALTH_RECEIVER_LOG", "/tmp/health-receiver.jsonl"))
 MANIFEST = json.loads((ROOT / "labs/health/flags/releases/0.1.0.json").read_text())
 EXPECTED = MANIFEST["flags"]
-HEADERS = {"Host": "health.test"}
+HEADERS = {}
 SSH_PORT = os.environ.get("HEALTH_SSH_PORT", "12222")
+STAGE = os.environ.get("HEALTH_STAGE", "root").lower()
+if STAGE not in {"web", "user", "root"}:
+    raise SystemExit("HEALTH_STAGE must be web, user or root")
 
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
@@ -131,6 +134,10 @@ def main() -> None:
         raise AssertionError("Gogs SQLi response did not contain the expected hash fields")
     web_flag, password_hash, salt = parts
     assert web_flag == EXPECTED["web"], "Web Flag from the Gogs profile did not match this image release"
+    if STAGE == "web":
+        print("PASS: Web Challenge stopped after the Gogs profile Flag")
+        return
+
 
     # Verify the real Gogs PBKDF2-HMAC-SHA256 password derivation against a small
     # deterministic wordlist. This is a player-side dictionary crack, not a target shortcut.
@@ -142,7 +149,10 @@ def main() -> None:
 
     user_flag = ssh(password, "cat /home/susanne/user.txt")
     assert user_flag == EXPECTED["user"], "SSH user Flag did not match this image release"
-    ssh(password, "test ! -r /opt/health/flags/web.txt && test ! -r /opt/health/flags/user.txt && test ! -r /opt/health/flags/root.txt")
+    ssh(password, "test ! -r /root/root.txt && test ! -r /root/.ssh/id_rsa && test ! -r /opt/health/flags/web.txt && test ! -r /opt/health/flags/user.txt && test ! -r /opt/health/flags/root.txt")
+    if STAGE == "user":
+        print("PASS: User Challenge stopped after Web + SSH User Flags; root Flag and root SSH key remain unreadable")
+        return
 
     # Create a legitimate monitoring task, then alter only that persisted row
     # over the SSH user's database credentials, as in the original attack path.
@@ -197,6 +207,7 @@ def main() -> None:
         os.unlink(key_path)
 
     print("PASS: redirect SSRF -> Gogs SQLi -> PBKDF2 dictionary crack -> SSH User -> DB task update -> root scheduler file read -> SSH Root")
+    print("PASS: Root Challenge completed the cumulative Web + User + Root path")
     print("PASS: all three player-retrieved Flags match the immutable image release")
 
 if __name__ == "__main__":

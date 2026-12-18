@@ -41,7 +41,16 @@ public class UserController {
             model.addAttribute("error", "Choose an image before uploading.");
             return "upload";
         }
-        String originalName = StringUtils.cleanPath(file.getOriginalFilename() == null ? "image.png" : file.getOriginalFilename());
+        String submittedName = StringUtils.cleanPath(
+            file.getOriginalFilename() == null ? "image.png" : file.getOriginalFilename()
+        ).replace((char) 92, '/');
+        // Keep the intentionally vulnerable show_image UrlResource endpoint,
+        // but never let a multipart filename write outside the upload directory.
+        String originalName = StringUtils.getFilename(submittedName);
+        if (originalName == null || originalName.isEmpty() || ".".equals(originalName) || "..".equals(originalName)) {
+            model.addAttribute("error", "Choose a valid image filename.");
+            return "upload";
+        }
         String extension = "";
         int dot = originalName.lastIndexOf('.');
         if (dot >= 0) extension = originalName.substring(dot).toLowerCase();
@@ -51,7 +60,12 @@ public class UserController {
             return "upload";
         }
         String storedName = UUID.randomUUID().toString().replace("-", "") + "-" + originalName;
-        Path destination = Paths.get(UPLOADED_FOLDER + storedName);
+        Path uploadRoot = Paths.get(UPLOADED_FOLDER).toAbsolutePath().normalize();
+        Path destination = uploadRoot.resolve(storedName).normalize();
+        if (!uploadRoot.equals(destination.getParent())) {
+            model.addAttribute("error", "Invalid upload path.");
+            return "upload";
+        }
         Files.copy(file.getInputStream(), destination, StandardCopyOption.REPLACE_EXISTING);
         model.addAttribute("imageUrl", "/show_image?img=" + storedName);
         model.addAttribute("imagePreviewUrl", "/gallery/image/" + UriUtils.encodePathSegment(storedName, StandardCharsets.UTF_8));

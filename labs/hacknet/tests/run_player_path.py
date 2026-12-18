@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import builtins
 import gzip
+import os
 import runpy
 import shutil
 import subprocess
@@ -114,7 +115,7 @@ try:
             "--base-url", "http://hacknet-target",
             "--ssh-host", "hacknet-target",
             "--ssh-port", "22",
-            "--http-host", "hacknet.trytopwn.test",
+            "--stop-after", os.environ.get("HACKNET_STOP_AFTER", "root"),
             "--wordlist", "/usr/share/wordlists/rockyou.txt.gz",
             "--workdir", "/tmp/hacknet-player-path",
         ]

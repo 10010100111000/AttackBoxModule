@@ -19,7 +19,7 @@ These three Challenges share this one Lab image and runtime:
 - [XML External Entity](../../challenges/bountyhunter-xml-external-entity/xml-external-entity.md): focused PHP XXE and development foothold.
 - [Skytrain Ticket Validation](../../challenges/bountyhunter-skytrain-eval/skytrain-eval.md): focused sudo/Python eval privilege escalation.
 
-The focused Challenges reuse the corresponding User or Root Flag from the integrated Challenge. They do not create separate Docker images or duplicate the PHP portal, SSH service or Skytrain validator.
+All three Challenges start from the same public HTTP entry. The Skytrain-focused Root Challenge independently repeats the report-portal foothold and SSH credential recovery; it does not require the XML-focused Challenge to have been completed. They do not create separate Docker images or duplicate the PHP portal, SSH service or Skytrain validator.
 
 ## Fidelity and limitations
 
@@ -37,6 +37,10 @@ BountyHunter has two distinct Flags shared by three Challenges:
 - Root Flag: `/root/root.txt`; used by the integrated BountyHunter and focused Skytrain Ticket Validation Challenges.
 
 CI generates a versioned pair, stores the immutable values in `flags/releases/<version>.json`, writes the two image seeds, and synchronizes the three Challenge answers. The Dockerfile bakes both seeds into the target image. The entrypoint only verifies their presence, ownership and permissions; it does not accept or inject runtime Flag environment variables. Re-running the generator with the same version reuses its manifest; a new release version generates a new pair.
+
+## Player entry
+
+The Apache configuration has a single HTTP virtual host on TCP/80. Players can start directly at `http://<靶机IP>:80/`; no hosts entry or pre-known hostname is required.
 
 ## Build
 

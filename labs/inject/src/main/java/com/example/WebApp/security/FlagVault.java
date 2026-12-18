@@ -13,7 +13,7 @@ public class FlagVault {
     private static volatile String webGoal;
 
     public FlagVault() throws IOException {
-        Path seed = Paths.get("/opt/inject/flags/web.txt");
+        Path seed = Paths.get(System.getProperty("inject.flag.path", "/run/inject/web.txt"));
         webGoal = new String(Files.readAllBytes(seed), StandardCharsets.UTF_8).trim();
         // Keep the baked release seed out of the filesystem after the application has loaded.
         Files.delete(seed);

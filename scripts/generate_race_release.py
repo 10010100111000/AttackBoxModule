@@ -40,17 +40,17 @@ def main():
         (flags_dir / f"{name}.txt").write_text(flags[name] + "\n")
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
 
-    challenge_path = ROOT / "challenges/race/Race.md"
+    challenge_path = ROOT / "challenges/race/系统维护审计.md"
     challenge = challenge_path.read_text()
     answers = list(re.finditer(r'(?m)^answer:\s*"([^"]+)"$', challenge))
-    if len(answers) != 2:
-        raise SystemExit("Race Challenge must contain exactly User and Root Flag answers")
-    replacements = [flags["user"], flags["root"]]
+    if len(answers) != 3:
+        raise SystemExit("Race Challenge must contain exactly Web, User and Root Flag answers")
+    replacements = [flags["web"], flags["user"], flags["root"]]
     for match, value in reversed(list(zip(answers, replacements))):
         challenge = challenge[:match.start(1)] + value + challenge[match.end(1):]
     challenge_path.write_text(challenge)
 
-    web_challenge_path = ROOT / "challenges/race-web/Race Web.md"
+    web_challenge_path = ROOT / "challenges/race-web/内容管理审查.md"
     web_challenge = web_challenge_path.read_text()
     web_answers = list(re.finditer(r'(?m)^answer:\s*"([^"]+)"$', web_challenge))
     if len(web_answers) != 1:
@@ -61,7 +61,7 @@ def main():
 
     actual_answers = re.findall(r'(?m)^answer:\s*"([^"]+)"$', challenge)
     actual_web_answers = re.findall(r'(?m)^answer:\s*"([^"]+)"$', web_challenge)
-    if actual_answers != [flags["user"], flags["root"]] or actual_web_answers != [flags["web"]]:
+    if actual_answers != [flags["web"], flags["user"], flags["root"]] or actual_web_answers != [flags["web"]]:
         raise SystemExit("Race Challenge answers do not match the release manifest")
     print(f"Race {args.version}: Web/User/Root seeds and both Challenge files synchronized")
 

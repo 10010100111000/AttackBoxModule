@@ -1,6 +1,6 @@
 # Zipping — Web-only reconstruction
 
-**Status: three-Challenge Web-only reconstruction; single-instance business and three-Flag E2E passed** ([run](https://github.com/10010100111000/AttackBoxModule/actions/runs/47201886289)). This is not an official Hack The Box image or a copy of the unavailable original private source.
+**Status: three-Challenge Web-only reconstruction.** Historical single-instance business and three-Flag E2E passed ([run](https://github.com/10010100111000/AttackBoxModule/actions/runs/47201886289)); audit-branch acceptance is being upgraded to verify each Challenge on its own fresh target. This is not an official Hack The Box image or a copy of the unavailable original private source.
 
 ## Exploit route and source fidelity
 
@@ -63,7 +63,7 @@ The image contains real Apache mod_php, MariaDB and Info-ZIP unzip in one Debian
 
 ## Test gate
 
-The dedicated single-instance E2E uses one target container and a disposable HTTP-only Python client on an internal Docker network. It retrieves Flag 01 from the actual PHP config through a genuine ZIP Unix symlink, Flag 02 from the real internal_notes MariaDB table through the newline-bypass UNION query, then proves native MariaDB FILE write and actual PHP LFI execution as www-data to retrieve Flag 03. The test client uses the upstream Python image temporarily; it is never built as a project image or published. Only the Zipping target image is a deliverable. Worker deployment and platform grading are outside this repository-side acceptance.
+The audit-branch E2E builds one target image and a disposable HTTP-only Python client, then creates three fresh target containers in sequence. Archive Exposure independently retrieves Flag 01 from the actual PHP config through a genuine ZIP Unix symlink; Broken Query independently retrieves Flag 02 from the real internal_notes MariaDB table through the newline-bypass UNION query; File to Execution independently performs the newline-bypass SQL injection, native MariaDB FILE write and actual PHP LFI execution as www-data to retrieve Flag 03. The test client uses the upstream Python image temporarily; it is never built as a project image or published. Only the Zipping target image is a deliverable. Worker deployment and platform grading are outside this repository-side acceptance.
 
 References:
 - https://www.hackthebox.com/machines/zipping

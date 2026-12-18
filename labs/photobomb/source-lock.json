@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "lab": "photobomb",
+  "machine": {
+    "platform": "Hack The Box",
+    "name": "Photobomb",
+    "os": "Linux",
+    "difficulty": "Easy",
+    "references": [
+      "https://www.hackthebox.com/machines/photobomb",
+      "https://0xdf.gitlab.io/2023/02/11/htb-photobomb.html",
+      "https://docs.secopsbear.com/ctf/HTB-Retired/htb-photobomb/",
+      "https://github.com/TomerSitton/CTFs/tree/main/HackTheBox/Photobomb",
+      "https://blog.federicofantini.net/blog/2022/11/30/Photobomb.html"
+    ],
+    "original_application_source": "The original Sinatra application source was not found as a public upstream repository. The vulnerable routes, client-side credential clue, cleanup script and Bash configuration are reconstructed from public writeups and observed behavior."
+  },
+  "runtime": {
+    "base_image": "ruby:2.7.8-alpine3.16",
+    "ruby": "2.7.8",
+    "sinatra": "2.0.8.1",
+    "webrick": "1.6.1",
+    "image_magick": "Alpine repository package; exact package revision not pinned",
+    "nginx": "Alpine repository package; exact package revision not pinned",
+    "openssh": "Alpine repository package; exact package revision not pinned",
+    "sudo": "Alpine repository package; exact package revision not pinned",
+    "public_services": [
+      "TCP/80 Nginx reverse proxy to Sinatra on 127.0.0.1:4567",
+      "TCP/22 OpenSSH as wizard"
+    ],
+    "hosts_mapping_required": false
+  },
+  "attack_path": [
+    {
+      "stage": "credential_discovery",
+      "identity": "unauthenticated",
+      "mechanism": "Inspect the public page and photobomb.js to discover the real Nginx HTTP Basic Auth credentials for /printer.",
+      "status": "verified by network-only E2E"
+    },
+    {
+      "stage": "imagemagick_command_injection",
+      "identity": "wizard",
+      "mechanism": "The Sinatra /printer handler checks filetype with a prefix regex and concatenates it into a shell command passed to system(), allowing command separators after the accepted prefix.",
+      "flag": "/home/wizard/user.txt",
+      "status": "verified by network-only E2E"
+    },
+    {
+      "stage": "sudo_path_hijack",
+      "identity": "root inside target container",
+      "mechanism": "wizard can run /opt/cleanup.sh with sudo SETENV and no password. The script sources /opt/.bashrc, changes into the application directory and invokes find without an absolute path; a writable earlier PATH entry is executed as UID 0.",
+      "flag": "/root/root.txt",
+      "status": "verified by network-only E2E"
+    }
+  ],
+  "reconstruction_boundaries": [
+    "The Sinatra application is a behavior-based reconstruction; it is not claimed to be the original HTB source tree.",
+    "The original 12 image filenames are preserved, but image binaries are deterministic seeded Picsum substitutions, not the original photographs.",
+    "The target has a single Linux Docker network namespace; Sinatra listens on loopback behind Nginx.",
+    "Root means target-container UID 0, not Worker or Docker host root.",
+    "The target is not privileged and receives no Docker socket, host mounts, host networking or additional capabilities.",
+    "The CI attacker and desktop browser are temporary test infrastructure and are not included in the target image."
+  ],
+  "flag_contract": {
+    "release_generator": "scripts/generate_photobomb_release.py",
+    "manifest_pattern": "labs/photobomb/flags/releases/<version>.json",
+    "flags": {
+      "user": {
+        "path": "/home/wizard/user.txt",
+        "owner": "wizard:wizard",
+        "mode": "0644"
+      },
+      "root": {
+        "path": "/root/root.txt",
+        "owner": "root:root",
+        "mode": "0600"
+      }
+    },
+    "challenge_mapping": {
+      "challenges/photobomb/Photobomb.md": ["user", "root"],
+      "challenges/photobomb-image-conversion/image-conversion.md": ["user"],
+      "challenges/photobomb-path-hijack/path-hijack.md": ["root"]
+    }
+  },
+  "reproducibility_gaps": [
+    "Ruby base image is referenced by tag rather than immutable digest.",
+    "Alpine package versions for ImageMagick, Nginx, OpenSSH and sudo are not pinned to exact package revisions.",
+    "Picsum image substitutions are fetched at build time by deterministic seed URL, but response checksums are not recorded; they are not the original photographs.",
+    "The original application source is unavailable; route semantics and vulnerable behavior are reconstructed from public evidence."
+  ]
+}

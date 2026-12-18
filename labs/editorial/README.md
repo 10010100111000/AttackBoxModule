@@ -37,7 +37,7 @@ The original reconstruction showed a success banner on POST /upload without stor
 - Native OpenSSH with `dev` and `prod` accounts.
 - Two real Git commits at `/home/dev/apps`; the older commit contains the removed production credential.
 - GitPython 3.1.29, native Git and a narrowly scoped sudo rule for the production clone helper. GitPython 3.1.29 is affected by CVE-2022-24439.
-- Per-instance User and Root Flags injected at startup.
+- Immutable versioned User and Root Flags baked into the target image at build time; the entrypoint only validates format, ownership and permissions.
 
 This is a source-based reconstruction from public machine behavior and writeups. It does not claim to recover HTB's private original application source.
 
@@ -47,7 +47,7 @@ This is a source-based reconstruction from public machine behavior and writeups.
 docker build -f labs/editorial/Dockerfile -t ttp-editorial:dev labs/editorial
 ~~~
 
-For local isolated use, create an internal Docker network and provide both instance Flags:
+For local isolated use, create an internal Docker network and run the image with its committed immutable release Flags:
 
 ~~~sh
 docker network create --internal editorial-lab
@@ -61,9 +61,14 @@ docker run -d --name editorial-target --network editorial-lab \
 
 Do not publish the target ports to the public Internet. No privileged mode, host networking, Docker socket or host filesystem mount is required.
 
+
+## Immutable Flag release
+
+The committed source of truth is `labs/editorial/flags/releases/0.1.0.json`. The two values are baked into `/home/dev/user.txt` and `/root/root.txt` at image build time. Runtime never accepts Flag environment variables, generates new values or rotates the release. From repository root, run `python3 scripts/generate_editorial_release.py --version 0.1.0 --check` to verify the manifest, seeds and Challenge answers. A future release version must be generated and reviewed in a PR; the same version always reuses its committed values.
+
 ## Automated acceptance
 
-`.github/workflows/editorial-e2e.yml` builds the target and a separate attacker image. The independent attacker runs on an internal-only Docker network and verifies the full path from the public cover-preview workflow through the private metadata API, real SSH accounts and historical Git credential to the vulnerable GitPython deployment helper. It checks the exact User and Root Flag values supplied to each instance and repeats the test on two clean instances with different values. [Latest two-instance E2E passed](https://github.com/10010100111000/AttackBoxModule/actions/runs/47544461352). The target image measured 87,780,275 bytes (~83.7 MiB); runtime memory after the attack chain measured 81.64–81.83 MiB with 12 PIDs.
+`.github/workflows/editorial-e2e.yml` builds the target and a separate attacker image. The independent attacker runs on an internal-only Docker network and verifies the full path from the public cover-preview workflow through the private metadata API, real SSH accounts and historical Git credential to the vulnerable GitPython deployment helper. It checks the exact immutable 0.1.0 User and Root Flag values and repeats the test on two clean instances; both must return the same committed release values. [Latest two-instance E2E passed](https://github.com/10010100111000/AttackBoxModule/actions/runs/47544461352). The target image measured 87,780,275 bytes (~83.7 MiB); runtime memory after the attack chain measured 81.64–81.83 MiB with 12 PIDs.
 
 
 

@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "lab": "precious",
+  "machine": {
+    "platform": "Hack The Box",
+    "name": "Precious",
+    "os": "Linux",
+    "difficulty": "Easy",
+    "release_date": "2022-12-03",
+    "references": [
+      "https://0xdf.gitlab.io/2023/05/20/htb-precious.html",
+      "https://blog.qz.sg/precious-write-up-hack-the-box/",
+      "https://nmmorette.github.io/posts/2023/03/hack-the-box-precious-write-up/",
+      "https://www.hackthebox.com/machines/precious"
+    ],
+    "original_application_source": "The original Ruby application source was not published as a standalone upstream repository. The route behavior is reconstructed from public writeups and the vulnerable PDFKit call."
+  },
+  "runtime": {
+    "base_image": "ruby:3.1-slim-bookworm",
+    "base_digest_pinned": false,
+    "ruby": "3.1",
+    "sinatra": "2.2.4",
+    "webrick": "1.9.1",
+    "pdfkit": "0.8.6",
+    "wkhtmltopdf": "Debian Bookworm package; exact package revision not pinned",
+    "public_entry": "http://<TARGET_IP>:8080/",
+    "public_services": [
+      "TCP/8080 HTTP"
+    ],
+    "hosts_mapping_required": false
+  },
+  "vulnerability": {
+    "identifier": "CVE-2022-25765",
+    "component": "Ruby PDFKit",
+    "affected_version": "0.8.6",
+    "fixed_version": "0.8.7.2",
+    "sink": "PDFKit.new(user_supplied_url).to_pdf",
+    "mechanism": "PDFKit 0.8.6 constructs a shell command for wkhtmltopdf and does not shell-escape the URL source. Shell metacharacters in the user-controlled URL are interpreted by the shell.",
+    "evidence": "The application passes the submitted URL directly to the genuine PDFKit 0.8.6 library. The independent player obtains command output through the converter's ordinary HTTP URL fetch."
+  },
+  "attack_path": [
+    {
+      "stage": "normal_pdf_conversion",
+      "identity": "unauthenticated visitor",
+      "mechanism": "Submit an ordinary reachable URL and receive a PDF. Inspect its Creator metadata to identify PDFKit 0.8.6.",
+      "status": "verified by current audit-branch E2E"
+    },
+    {
+      "stage": "pdfkit_command_injection",
+      "identity": "ruby",
+      "mechanism": "Craft a URL whose shell command substitution executes in the PDFKit-generated wkhtmltopdf command. The converter then requests the resulting callback URL, returning command output to the attacker.",
+      "flag": "/home/ruby/user.txt",
+      "status": "verified by current audit-branch E2E"
+    }
+  ],
+  "flag_contract": {
+    "release_generator": "scripts/generate_precious_release.py",
+    "manifest_pattern": "labs/precious/flags/releases/<version>.json",
+    "flag_path": "/home/ruby/user.txt",
+    "owner": "ruby:ruby",
+    "mode": "0400",
+    "startup_policy": "Flag is baked into the image. Entrypoint validates its existence, owner and mode; it does not accept runtime Flag overrides or regenerate the value."
+  },
+  "reconstruction_boundaries": [
+    "The URL-to-PDF business flow and vulnerable PDFKit call are reconstructed from public observations, not copied from the unpublished original application source.",
+    "PDFKit 0.8.6 and wkhtmltopdf are real installed components; the vulnerable command construction is not mocked.",
+    "The lab intentionally covers only the Web foothold and one Web Flag. The original machine's later SSH credential reuse and Ruby YAML deserialization Root chain are outside this Lab's scope.",
+    "The target runs as an unprivileged ruby service account. Root is not part of the learner objective."
+  ],
+  "reproducibility_gaps": [
+    "The Ruby base image is referenced by tag rather than immutable digest.",
+    "The wkhtmltopdf Debian package revision is not pinned to an exact version.",
+    "The original private Ruby application source is unavailable; the reconstruction is behavior-based."
+  ],
+  "acceptance": {
+    "status": "passed",
+    "workflow": ".github/workflows/precious-e2e.yml",
+    "runs": [
+      "https://github.com/10010100111000/AttackBoxModule/actions/runs/49476310139",
+      "https://github.com/10010100111000/AttackBoxModule/actions/runs/49476403548"
+    ],
+    "checks": [
+      "fresh random versioned Flag and Challenge answer consistency",
+      "real Ruby/PDFKit 0.8.6 target image build",
+      "normal target startup and healthcheck",
+      "independent attacker on an internal-only Docker network",
+      "command execution identity verified as ruby",
+      "exact image-baked Web Flag returned through the PDF converter callback"
+    ]
+  }
+}

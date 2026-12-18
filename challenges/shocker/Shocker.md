@@ -1,6 +1,7 @@
 ---
 category: Linux Privilege Escalation
 tags:
+  - Shellshock
   - Sudo
   - Command Injection
 summary: 从公开服务开始调查 Web 执行环境及 Linux 管理权限的安全边界。
@@ -8,20 +9,7 @@ level: medium
 lab: shocker
 ---
 
-一台 Linux 服务器提供简单的公开网站，并保留后台状态检查功能。你受委托对这台主机开展外部安全评估。
-
-请从初始靶机的公开服务开始，确定后台功能的执行身份，再检查系统管理权限是否符合最小权限原则。依次提交 User Flag 和 Root Flag。
-
-~~~quiz
-title: 识别公开服务
-kind: question
-prompt: |
-  目标对外提供 HTTP 服务的 TCP 端口是多少？
-answer: "80"
-match: trim
-hint: |
-  从目标开放的 TCP 服务入手，结合协议响应确认 Web 服务。
-~~~
+一台 Linux 服务器为内部团队提供日常服务。近期，运维人员发现主机上的维护配置需要重新核对，于是委托你进行一次安全检查。
 
 ~~~quiz
 title: 发现维护脚本
@@ -46,14 +34,14 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 获取用户权限 (User Flag)
+title: 获取 User Flag
 kind: flag
 prompt: |
-  提交从目标普通用户权限边界取得的完整 User Flag。
+  提交 shelly 用户主目录中保存的完整 User Flag。
 answer: "TTP{g3fqu7mopyf6k3fl}"
 match: trim
 hint: |
-  先确认实际执行身份，再检查该用户可访问的文件。
+  确认 CGI 执行身份后，检查该账户能够读取的用户资料。
 ~~~
 
 ~~~quiz
@@ -79,12 +67,12 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 系统特权提升 (Root Flag)
+title: 获取 Root Flag
 kind: flag
 prompt: |
-  提交目标主机的完整 Root Flag。
+  取得 root 权限后，提交 /root/root.txt 中保存的完整 Root Flag。
 answer: "TTP{52pixevt4yc2rhwz}"
 match: trim
 hint: |
-  核对当前账户的系统管理授权范围，以及获准执行的程序具有什么能力。
+  核对当前账户的系统管理授权范围，研究被授权的 Perl 解释器能否在 root 身份下启动其他程序。
 ~~~

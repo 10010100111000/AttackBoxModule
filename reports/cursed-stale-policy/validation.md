@@ -156,3 +156,26 @@ E2E 日志确认记录中包含 `method: POST`、`content-type: application/json
 **原题预期的 document.cookie → POST JSON → Request History Raw Data 利用链，已在隔离环境中的真实 Chromium 浏览器端到端验证通过。**
 
 靶机镜像构建、启动健康、正常业务和 Flag 一致性也全部通过。本次验收没有将历史 GET/Cookie Header 路径作为新实现的成功证据。
+
+## 2026-12-17 主线发布审查补充
+
+### 公开资料与难度校正
+
+- 对照 HTB Challenge #811 的公开路径，以及 ngaihte、X3ric、Bug Culture 等独立解题记录：公开页面读取 CSP nonce → 发现刷新/跨页面后 nonce 不变 → 将 nonce 放入管理员审阅脚本 → Trigger Bot → 读取非 HttpOnly 管理员 Cookie → POST 到 `/callback` → Request History / WebSocket 日志取回 Flag。
+- 原题公开描述与多份解题记录均将该题视为 Easy 难度。当前 Challenge 元数据原先写为 `hard`，与实际利用链复杂度不符；已修正为 `easy`。这只是题面元数据修正，不改变运行实现。
+- 本题真正的安全缺陷是缓存了完整的 CSP Header，而不是 Redis、WebSocket 或 Puppeteer 本身。nonce 由 `crypto.randomBytes(16)` 生成，但第一次写入 `cachedCSPHeader` 后没有 TTL；后续首页、Guidelines 和审阅页面继续使用同一个 nonce。
+- `httpOnly:false` 是本题通过 `document.cookie` 读取 Flag 的必要条件；它不是 nonce 重用漏洞的成因。Callback 对请求 Header 和 Body 的日志记录、公开 Request History/WebSocket 查询是额外的数据暴露面，不应与 CSP nonce 重用混为一个根因。
+- 原题公开 payload 使用 `fetch`；当前 Bot 在 `domcontentloaded` 后立即关闭审阅页，因此当前独立玩家测试使用同步 XMLHttpRequest，确保 JSON POST 在页面关闭前完成。这是对现有 Bot 生命周期的测试适配，Cookie 读取和同源 POST 的教学路径保持一致。
+
+### 当前审查分支与主线证据
+
+- 当前审查分支中的 Challenge 文件、Lab 核心实现、独立攻击测试、业务 smoke、验证报告及专属 Workflow 与 main 对应文件 SHA 一致；本次仅将 Challenge 难度从 `hard` 修正为 `easy`。
+- 专属真实浏览器 E2E：[#48640053361](https://github.com/10010100111000/AttackBoxModule/actions/runs/48640053361)，结论 success，验收提交 `430fa6e0cf0834ee693cc00ed4bd65932477d816`。
+- 通用镜像构建/健康检查：[#48640053355](https://github.com/10010100111000/AttackBoxModule/actions/runs/48640053355)，结论 success，同一验收提交。
+- 专属 E2E 日志确认：版本化 Flag 生成与幂等性、Manifest/烘焙 Cookie Flag/Flag Quiz 一致；目标与隔离攻击端镜像构建；真实 Chromium Worker 启动；首页/Guidelines 和 Vite 静态资源正常；跨页面 nonce 相同；公开 WebSocket 提交审阅任务；管理员浏览器执行 nonce-bearing 脚本；脚本通过 `document.cookie` 读取 Flag 并以 `POST application/json` 发送到 `/callback`；攻击端从 `data.cookies` 精确取回该实例 Flag。
+- 最终日志明确输出：`PASS: stale CSP nonce -> stored XSS -> cookie access -> POST callback JSON -> Request History`。该测试没有把 Flag Manifest 注入目标或利用命令；Manifest 仅供攻击端断言。
+- 由于运行实现、攻击脚本、业务 smoke 和 Workflow 与已通过的验收提交保持一致，本轮无需重复执行同一条昂贵的真实 Chromium E2E。难度字段修正不影响运行时行为。
+
+### 审查结论
+
+**Challenge 正文、入口、3 道 Question/Hint、Flag 映射、公开利用链与真实浏览器 E2E 均已核实；难度已从 Hard 修正为 Easy。Cursed Stale Policy 可标记为已完成。**

@@ -1,6 +1,6 @@
 # HTB Headless — Blind XSS, command injection and sudo path hijack
 
-**Status: single-target player-path E2E and generic image build passed.** This is an independent reconstruction of the retired HTB machine's observable application and vulnerable components, not the original VM image.
+**Status: current audit-branch full player-path E2E passed.** [Headless full-chain Run #457](https://github.com/10010100111000/AttackBoxModule/actions/runs/49675268563) verified the independent-start Challenge/Quiz mappings, versioned Flag idempotency, real browser XSS, dashboard command injection, exact User Flag, sudo `syscheck` relative-path hijack and exact Root Flag in one uninterrupted player session. Runtime measurement: 277.6 MiB RSS and 120 PIDs under a 768 MiB limit. The older baseline was [Full E2E #46989085359](https://github.com/10010100111000/AttackBoxModule/actions/runs/46989085359). This is an independent reconstruction of the retired HTB machine's observable application and vulnerable components, not the original VM image.
 
 ## Player path
 
@@ -30,10 +30,12 @@ The original reconstruction only handled suspicious form submissions. An ordinar
 Three Challenges share this one Lab image and one target instance:
 
 - Headless: integrated User and Root path.
-- Report Review: blind XSS, administrator browser context and Web User Flag.
-- Syscheck: focused sudo relative-path privilege escalation and Root Flag.
+- Report Review: blind XSS, administrator browser context and User Flag.
+- Syscheck: complete independent entry path through the same Web/User stages, then focused sudo relative-path privilege escalation and Root Flag.
 
-The two focused Challenges reuse the corresponding Flag from the integrated Challenge. They do not create separate target images.
+Every Challenge starts from a fresh initial target state. Syscheck does not require Report Review completion or any prior Challenge submission; it repeats the public support-report and dashboard path before reaching the sudo stage. The focused Challenges reuse the corresponding immutable Flags from the integrated Challenge and do not create separate target images. The Headless E2E now validates each Challenge's category, guided Question answers, Hints, Flag order, independent-start wording and release-generator idempotency; it must preserve all knowledge Questions when rotating a CI-only Flag pair.
+
+The public portal is directly reachable at `http://<target-ip>:5000/`; no hosts mapping or port reconnaissance is required.
 
 ## Flags and release lifecycle
 

@@ -6,9 +6,17 @@ import socket
 import urllib.parse
 import urllib.request
 
-BASE = os.environ.get("TARGET_URL", "http://nibbles.trytopwn.test").rstrip("/")
+TARGET_HOST = os.environ.get("TARGET_HOST", "nibbles-target")
+TARGET_IP = socket.gethostbyname(TARGET_HOST)
+BASE = f"http://{TARGET_IP}"
+CMS_BASE = os.environ.get("CMS_BASE_URL", "http://nibbles.trytopwn.test").rstrip("/")
+assert urllib.parse.urlsplit(BASE).hostname == TARGET_IP, "initial Web request must use the literal target IP"
+assert urllib.parse.urlsplit(CMS_BASE).hostname == "nibbles.trytopwn.test", "CMS canonical hostname mapping is missing"
 EXPECTED_USER_FLAG = os.environ["EXPECTED_USER_FLAG"]
 EXPECTED_ROOT_FLAG = os.environ["EXPECTED_ROOT_FLAG"]
+CHALLENGE_MODE = os.environ.get("CHALLENGE_MODE", "integrated")
+if CHALLENGE_MODE not in {"integrated", "web", "root"}:
+    raise SystemExit("CHALLENGE_MODE must be integrated, web or root")
 
 client = urllib.request.build_opener(
     urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())
@@ -59,6 +67,11 @@ status, home = req("/")
 assert status == 200 and "Hello world!" in home
 assert "<!-- /nibbleblog/ -->" in home
 assert "my_image" not in home and "upload" not in home.lower()
+print(f"PASS: initial homepage works by literal target IP {TARGET_IP} and reveals the blog directory comment", flush=True)
+
+# Only after discovering the application directory do we use the canonical
+# CMS hostname required by its absolute links, feed and sitemap.
+BASE = CMS_BASE
 
 status, readme = req("/nibbleblog/README")
 assert status == 200 and "Version: v4.0.3" in readme
@@ -126,6 +139,10 @@ user_flag = run_php("cat /home/nibbler/user.txt").strip()
 assert user_flag == EXPECTED_USER_FLAG, "Exact per-instance User Flag mismatch"
 print("PASS: real CVE-2015-6967 plugin upload executes PHP as nibbler and retrieves User Flag", flush=True)
 
+if CHALLENGE_MODE == "web":
+    print("PASS: My Image Upload focused Challenge completed from a clean instance", flush=True)
+    raise SystemExit(0)
+
 # Verify that the web account cannot read Root before the sudo transition.
 assert run_php("test -r /root/root.txt; echo $?").strip() == "1"
 
@@ -133,7 +150,8 @@ assert run_php("test -r /root/root.txt; echo $?").strip() == "1"
 # user-owned monitor script that the real sudoers entry permits.
 output = run_php(
     "cd /home/nibbler && unzip -oq personal.zip && "
-    "test -w personal/stuff/monitor.sh && sudo -n -l"
+    "test -w personal/stuff/monitor.sh && "
+    "test \"$(stat -c %a personal/stuff/monitor.sh)\" = 777 && sudo -n -l"
 )
 assert "monitor.sh" in output and "NOPASSWD" in output, output
 
@@ -156,3 +174,4 @@ assert "uid=0(root)" in root_output, root_output
 root_flag = root_output.split("ROOT_ANSWER", 1)[1].strip().splitlines()[-1]
 assert root_flag == EXPECTED_ROOT_FLAG, "Exact per-instance Root Flag mismatch"
 print("PASS: writable sudo monitor script executes as UID 0 and retrieves exact Root Flag", flush=True)
+print(f"PASS: {CHALLENGE_MODE} Challenge completed from a clean instance", flush=True)

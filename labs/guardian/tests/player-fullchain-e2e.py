@@ -18,10 +18,14 @@ player_privilege = load_player_module("guardian_player_privilege", "/tests/playe
 
 
 def main() -> None:
+    player_xss.PORTAL = player_xss.discover_portal()
+    player_privilege.PORTAL = player_xss.PORTAL
     server = player_xss.start_beacon()
     try:
         student = player_xss.login_student()
         gitea_password = player_xss.recover_gitea_password(student)
+        player_xss.GITEA = player_xss.discover_gitea_host(student)
+        player_privilege.GITEA = player_xss.GITEA
         jamil_password = player_privilege.recover_jamil_password(gitea_password)
         lecturer = player_xss.recover_lecturer_session(student)
         admin = player_xss.create_admin_through_browser_review(lecturer, gitea_password)

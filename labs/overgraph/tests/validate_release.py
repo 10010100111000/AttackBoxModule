@@ -21,6 +21,7 @@ for name, value in FLAGS.items():
     assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value), name
     assert (LAB / "flags" / f"{name}.txt").read_text(encoding="utf-8").strip() == value, name
 
+# Challenge metadata, public entry and per-Flag Hints are release-gated.
 expected_challenges = {
     "overgraph-account": ["account"],
     "overgraph-operations-review": ["account", "admin"],
@@ -30,15 +31,40 @@ expected_challenges = {
 
 allowed_tags = {
     "NoSQLi", "Authentication Bypass", "IDOR", "Open Redirect", "XSS", "CSRF",
-    "SSRF", "Memory Corruption"
+    "SSRF", "Memory Corruption", "OTP Bypass", "GraphQL",
+    "AngularJS CSTI", "HLS", "Local File Read", "SSH", "SUID"
 }
 for challenge, stage_ids in expected_challenges.items():
     files = [p for p in (ROOT / "challenges" / challenge).glob("*.md") if p.name != "writeup.md"]
     assert len(files) == 1, challenge
     path = files[0]
     content = path.read_text(encoding="utf-8")
-    assert re.search(r"(?m)^lab: overgraph$", content), challenge
-    answers = re.findall(r'(?m)^answer: "([^"]+)"$', content)
+    front = re.match(r"\A---\s*\n(.*?)\n---\s*\n(.*)\Z", content, re.S)
+    assert front, f"{challenge}: frontmatter missing"
+    frontmatter, body = front.groups()
+    assert re.search(r"(?m)^lab: overgraph$", frontmatter), challenge
+    for field in ("category:", "tags:", "summary:", "level:"):
+        assert field in frontmatter, f"{challenge}: missing {field} metadata"
+    brief = body.split("~~~quiz", 1)[0]
+    web_stage = challenge in {"overgraph-account", "overgraph-operations-review"}
+    if challenge == "overgraph-account":
+        assert "http://<靶机IP>:80/register" in brief, f"{challenge}: direct-IP registration entry missing"
+        assert "无需配置 hosts 或发现虚拟主机" in brief, f"{challenge}: account Challenge must not require VHost discovery"
+    elif web_stage:
+        assert "http://graph.ttp/" in brief, f"{challenge}: direct public entry missing"
+        assert "映射到靶机 IP" in brief, f"{challenge}: initial public Host mapping instructions missing"
+    else:
+        assert not re.search(r"https?://|graph\.ttp|靶机 IP|映射到靶机 IP", brief, re.I), f"{challenge}: non-Web Challenge discloses an HTTP entry or Host"
+    assert "internal.graph.ttp" not in brief and "internal-api.graph.ttp" not in brief, f"{challenge}: later virtual hosts must be discovered, not pre-disclosed"
+    assert not re.search(r"继续从上一|前一阶段|previous stage|same target and the access established|Continue from the previous", brief, re.I), f"{challenge}: depends on previous Challenge state"
+    quiz_blocks = re.findall(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$", body)
+    assert len(quiz_blocks) == len(stage_ids), f"{challenge}: quiz block count mismatch"
+    for index, quiz in enumerate(quiz_blocks, 1):
+        assert re.search(r"(?m)^kind:\s*flag\s*$", quiz), f"{challenge}: quiz {index} is not a Flag"
+        assert re.search(r"(?m)^prompt:\s*\|\s*$", quiz), f"{challenge}: quiz {index} prompt missing"
+        assert re.search(r"(?m)^match:\s*trim\s*$", quiz), f"{challenge}: quiz {index} match mode missing"
+        assert re.search(r"(?m)^hint:\s*\|\s*$", quiz), f"{challenge}: quiz {index} Hint missing"
+    answers = [line.split('"', 2)[1] for line in content.splitlines() if line.startswith('answer: "')]
     expected = [FLAGS[STAGES[s]] for s in stage_ids]
     assert answers == expected, challenge
 

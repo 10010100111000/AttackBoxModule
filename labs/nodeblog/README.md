@@ -1,6 +1,6 @@
 # NodeBlog — Web-only authentic attack-chain reconstruction
 
-**Status:** the three-Challenge / three-Flag Web-only implementation is in place. The dedicated single-instance E2E is the current acceptance gate. This is an independent reconstruction, not an official Hack The Box image. Do not deploy to the public Internet.
+**Status:** the three-Challenge / three-Flag Web-only implementation is in place. The dedicated independent-Challenge E2E is the acceptance gate; its current branch changes have not yet passed CI. This is an independent reconstruction, not an official Hack The Box image. Do not deploy to the public Internet.
 
 ## Scope and source fidelity
 
@@ -15,7 +15,7 @@ This reproduces the observable **Web** sequence documented for the retired HTB N
 
 **No** SSH, sudo, Linux root, privileged containers, or container escape. This is deliberate: the training objective is Web exploitation.
 
-**Differences from the retired machine:** The original private application sources were not released; HTML/EJS and app glue are reconstructed from public writeups, not an asserted byte-identical copy. Original writeups show a `libxmljs` binding and MongoDB of its era; this build uses real `libxmljs2 0.37.0` libxml2 bindings and the officially packaged MongoDB 8 server. The intentional `node-serialize 0.0.4` vulnerable implementation is the actual upstream package. No fake MongoDB, XXE regex, mock file-read route, or hand-written deserializer is used.
+**Differences from the retired machine:** The original private application sources were not released; HTML/EJS and app glue are reconstructed from public writeups, not an asserted byte-identical copy. Original writeups show a `libxmljs` binding and MongoDB of its era; this build uses real `libxmljs2 0.37.0` libxml2 bindings and the officially packaged MongoDB 8.0.40 server. The intentional `node-serialize 0.0.4` vulnerable implementation is the actual upstream package. No fake MongoDB, XXE regex, mock file-read route, or hand-written deserializer is used.
 
 Original references:
 - https://www.hackthebox.com/machines/nodeblog
@@ -40,17 +40,7 @@ The three player-facing Challenges share one Lab and one target image:
 - Paper Trail repeats the author-access stage and adds the article-import stage.
 - Ghost Session covers all three Web stages, including application-session handling.
 
-The complete technical explanation lives in `labs/nodeblog/writeup.md`. `labs/nodeblog/writeup-challenges.json` maps each Challenge slug to the stages it should receive. The three `challenges/*/writeup.md` files are generated from that master source; do not edit those derived files independently.
-
-Regenerate or verify them with:
-
-```bash
-python3 scripts/sync_challenge_writeups.py --lab nodeblog
-python3 scripts/sync_challenge_writeups.py --lab nodeblog --check
-```
-
-The NodeBlog E2E runs the `--check` command so the delivered Challenge writeups cannot drift from the verified Lab master.
-
+The complete technical explanation lives in `labs/nodeblog/writeup.md`. The three Challenge-facing writeups are static copies of the relevant stages under `challenges/*/writeup.md`. The repository's `scripts/sync_challenge_writeups.py` is now a compatibility validator/no-op and does not regenerate those files; do not rely on it to synchronize edits. The current Lab master remains the authoritative technical explanation.
 ## Build and local start
 
 ```bash
@@ -62,9 +52,9 @@ docker run -d --name nodeblog-local \
 docker inspect -f '{{.State.Health.Status}}' nodeblog-local
 ```
 
-The container bundles genuine `mongod`, bound to `127.0.0.1:27017` **inside the same network namespace**. Only TCP 5000 is exposed. The process and database run as UID 10001; no Docker capabilities are requested. The runtime image is Debian Bookworm-based, not Ubuntu. Build/download stages and C++ toolchain remain outside the final image.
+The container bundles genuine MongoDB `mongod` 8.0.40 from the official Debian Bookworm repository, bound to `127.0.0.1:27017` **inside the same network namespace**. Only TCP 5000 is exposed. The process and database run as UID 10001; no Docker capabilities are requested. The runtime image is Debian Bookworm-based, not Ubuntu. Build/download stages and C++ toolchain remain outside the final image.
 
-MongoDB 8 has x86-64 CPU requirements and a nontrivial memory footprint. Actual image bytes and RSS must be measured by CI. Do not assume suitability for a VPS smaller than the tested limit. A service-start healthcheck verifies the HTTP service **and** native MongoDB ping.
+MongoDB 8.0.40 has x86-64 CPU requirements and a nontrivial memory footprint. Actual image bytes and RSS must be measured by CI. Do not assume suitability for a VPS smaller than the tested limit. A service-start healthcheck verifies the HTTP service **and** native MongoDB ping.
 
 ## Flag and reset
 
@@ -74,7 +64,7 @@ The three Flag values are generated once per semantic version and stored in `fla
 
 ## Independent full-chain testing
 
-`.github/workflows/nodeblog-e2e.yml` runs on relevant PRs and main pushes. It generates a temporary PR Flag set or reuses the committed release, builds one target image on an ephemeral GitHub-hosted runner, and uses a disposable HTTP-only test client on an internal Docker network. The test client uses the upstream Python base image directly; no custom attacker image is built or published. `.github/workflows/nodeblog-dev-acceptance.yml` remains a manual-only workflow for intentionally creating and committing a new versioned Flag release. The attacker must prove *actual native MongoDB* NoSQLi, XML entity substitution, OS command execution through the vulnerable npm package, and unique per-instance Flag retrieval across two rebuilt instances.
+`.github/workflows/nodeblog-e2e.yml` runs on relevant pull requests. This audit branch cannot execute that PR-gated workflow without opening a PR; its current code and acceptance changes remain pending CI verification. It generates a temporary PR Flag set or reuses the committed release, builds one target image on an ephemeral GitHub-hosted runner, and uses a disposable HTTP-only test client on an internal Docker network. The test client uses the upstream Python base image directly; no custom attacker image is built or published. `.github/workflows/nodeblog-dev-acceptance.yml` remains a manual-only workflow for intentionally creating and committing a new versioned Flag release. The attacker must prove *actual native MongoDB* NoSQLi, XML entity substitution, and OS command execution through the vulnerable npm package. Each of the three Challenges is executed against a separate clean target instance: Backstage Pass stops after Flag 01, Paper Trail repeats the author-access stage and stops after Flag 02, and Ghost Session repeats all three stages and retrieves Flag 03. All expected answers must match the same versioned image manifest.
 
 ```bash
 # Launch a disposable HTTP-only test client on the same isolated network:
@@ -87,7 +77,7 @@ docker run --rm --network nodeblog-ci --user 65534:65534 \
   python:3.12-alpine python3 /tmp/attack.py
 ```
 
-The dedicated E2E validates all three Challenge Flags over HTTP: NoSQL authentication bypass and protected article access; native libxml2 XXE and the local challenge-data Flag; node-serialize 0.0.4 command execution and the final Web Flag. No Docker socket or target-side exec is available to the test client. It also checks that rerunning the same version does not change the manifest or answers.
+The dedicated E2E validates each Challenge over HTTP from a clean target: NoSQL authentication bypass and protected article access; native libxml2 XXE and the local challenge-data Flag; node-serialize 0.0.4 command execution and the final Web Flag. No Docker socket or target-side exec is available to the test client. It also checks that rerunning the same version does not change the manifest or answers.
 
 **Measured resources:** target image **165,215,162 bytes** (~157.6 MiB), memory **136.2 MiB** and **135.4 MiB** respectively during the two CI runs, ~65 PIDs. Both instances used `--cap-drop ALL` and `--security-opt no-new-privileges`; no privileged mode, extra Linux capabilities, or volume mounts.
 

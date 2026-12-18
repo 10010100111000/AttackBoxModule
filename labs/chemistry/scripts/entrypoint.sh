@@ -3,6 +3,7 @@ set -euo pipefail
 
 install -d -m 0700 -o root -g root /root/.ssh
 install -d -m 0700 -o rosa -g rosa /home/rosa/.ssh
+install -o root -g app -m 0440 /run/chemistry-secrets/web.txt /home/app/web.txt
 install -o root -g rosa -m 0640 /run/chemistry-secrets/user.txt /home/rosa/user.txt
 install -o root -g root -m 0600 /run/chemistry-secrets/root.txt /root/root.txt
 

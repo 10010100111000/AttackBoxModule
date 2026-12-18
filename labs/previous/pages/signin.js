@@ -15,10 +15,10 @@ export default function SignIn() {
       redirect: false,
       username,
       password,
-      callbackUrl: "/docs"
+      callbackUrl: `${window.location.origin}/docs`
     });
     if (result && result.ok) {
-      window.location.assign(result.url || "/docs");
+      window.location.assign(`${window.location.origin}/docs`);
       return;
     }
     setError("The account details could not be verified. Please try again.");

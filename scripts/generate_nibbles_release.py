@@ -20,7 +20,7 @@ ANSWER_RE = re.compile(r'(?m)^answer: "([^"]+)"[ \t]*$')
 CHALLENGES = {
     "integrated": (ROOT / "challenges/nibbles/Nibbles.md", ["user", "root"]),
     "upload": (ROOT / "challenges/nibbles-my-image-upload/my-image-upload.md", ["user"]),
-    "sudo": (ROOT / "challenges/nibbles-sudo-monitor/sudo-monitor.md", ["root"]),
+    "sudo": (ROOT / "challenges/nibbles-sudo-monitor/sudo-monitor.md", ["user", "root"]),
 }
 
 

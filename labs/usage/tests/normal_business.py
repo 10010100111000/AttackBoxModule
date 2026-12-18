@@ -1,14 +1,22 @@
 #!/usr/bin/env python3
 """Real HTTP-only normal business acceptance: not an exploit or Flag test."""
 import http.cookiejar
+import os
 import http.client
 import re
+import socket
 import uuid
 import urllib.error
 import urllib.parse
 import urllib.request
 
 BASE = "http://usage.trytopwn.test"
+TARGET_IP = os.environ.get("TARGET_IP")
+if not TARGET_IP:
+    raise RuntimeError("TARGET_IP must be supplied by the isolated E2E runner")
+with open("/etc/hosts", "a", encoding="utf-8") as hosts:
+    hosts.write("\n" + TARGET_IP + "\tusage.trytopwn.test\n")
+assert socket.gethostbyname("usage.trytopwn.test") == TARGET_IP
 
 
 def client():
@@ -38,14 +46,14 @@ def csrf(html):
 def main():
     # Requests made by IP/unconfigured Host must return to the project's lab
     # hostname while preserving the request path and query string.
-    connection = http.client.HTTPConnection(urllib.parse.urlsplit(BASE).hostname, timeout=20)
-    connection.request("GET", "/?q=backups", headers={"Host": "unconfigured.example.test"})
+    connection = http.client.HTTPConnection(TARGET_IP, timeout=20)
+    connection.request("GET", "/?q=backups")
     response = connection.getresponse()
     assert response.status == 301
     assert response.getheader("Location") == BASE + "/?q=backups"
     response.read()
     connection.close()
-    print("PASS: default-vhost redirect preserves the request on the configured lab domain", flush=True)
+    print("PASS: literal target IP:80 redirects to the mapped public vhost and preserves the request path", flush=True)
 
     guest = client()
     status, home, _ = request(guest, "/")

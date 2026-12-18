@@ -19,7 +19,7 @@
 
 The target preserves the observed attack boundaries:
 
-- Real `org.pac4j:pac4j-jwt:6.0.3` `JwtAuthenticator` accepts a JWE whose decrypted payload is a raw JSON claims object, using the public RSA JWK and RSA-OAEP-256/A256GCM. This is the payload shape exercised by the independently verified CVE reproducer; it is not a compact PlainJWT.
+- Real `org.pac4j:pac4j-jwt:6.0.3` `JwtAuthenticator` is exercised through its public JWKS and actual HTTP authentication path. A compact nested PlainJWT (`alg: none`) with the published JWE headers was rejected by the current target: `EncryptedJWT.getJWTClaimsSet()` requires the decrypted payload to be a JSON object. The acceptance harness now tests the unsigned JSON Claims Set payload against 6.0.3 and the patched 6.3.3 control. Current audit Run #49515972197 passed the real vulnerable target, all three independent player modes, restart persistence, and the patched negative control.
 - The administrator settings API exposes the deployment credential and SSH CA path; the same credential is the password for the real `svc-deploy` Linux account.
 - `svc-deploy` is a member of `deployers`, which can read the real SSH CA private key and sshd policy.
 - OpenSSH trusts certificates signed by that CA. Root permits certificate authentication while password login is prohibited; no explicit `AuthorizedPrincipalsFile` allowlist is configured.
@@ -39,17 +39,17 @@ The public portal and its normal employee/manager paths are tested independently
 | My profile | `GET /api/profile`, `PUT /api/profile` | User reads and updates only their own profile; change persists | Chromium saves, reloads and re-reads the profile; persistence test repeats after restart | PASS |
 | Employee directory | `GET /api/users?q=operations` | Manager searches only their own department; ordinary analyst is denied | Chromium verifies analyst receives 403 and manager sees only Operations rows | PASS |
 | Security settings | `GET /api/settings` | Ordinary analyst receives 403; administrator can view security/infrastructure settings and audit record | Chromium verifies analyst denial; independent player E2E verifies administrator-only access and Web Flag retrieval | PASS |
-| Public signing/encryption key | `GET /api/auth/jwks` | Returns only the public RSA JWK used by the portal | Independent player client checks public key parameters and uses it for the raw-claims JWE test | PASS |
+| Public signing/encryption key | `GET /api/auth/jwks` | Returns only the public RSA JWK used by the portal | Independent player client checks public key parameters and uses it to construct the unsigned JSON-claims JWE test | PASS |
 | Health | `GET /health` and Docker HEALTHCHECK | Returns `ok`; HTTP and SSH listeners are ready | CI startup loop and Docker health status | PASS |
 | SSH service | TCP/22 | Real OpenSSH accepts the seeded `svc-deploy` credential | Independent Paramiko player connects, reads User Flag and confirms Root Flag is denied | PASS |
 
-Evidence: [Principal full-chain CI #47931263363](https://github.com/10010100111000/AttackBoxModule/actions/runs/47931263363). The dedicated player test also validates the administrator-to-SSH-to-root path; the table above records the ordinary business paths and their expected authorization boundaries.
+Historical evidence: [Principal full-chain CI #47931263363](https://github.com/10010100111000/AttackBoxModule/actions/runs/47931263363). Current audit evidence: [independent-stage acceptance #49515972197](https://github.com/10010100111000/AttackBoxModule/actions/runs/49515972197). The dedicated player test previously validated the administrator-to-SSH-to-root path; the current audit corrected the token-payload test against the exact pac4j parser behavior; the table above records the ordinary business paths and their expected authorization boundaries.
 
 ## Three Flags and three Challenges
 
 | Stage | Learning objective | Target location |
 |---|---|---|
-| Web | CVE-2026-29000: JWE-wrapped raw JSON claims / missing inner signature validation | Admin-only audit record returned by `GET /api/settings` |
+| Web | CVE-2026-29000: JWE claims-set authentication bypass / missing inner signature validation | Admin-only audit record returned by `GET /api/settings` |
 | User | Application credential disclosure and cross-service password reuse | `/home/svc-deploy/user.txt` |
 | Root | `deployers` group reads SSH CA private key; forge a root user certificate | `/root/root.txt` |
 
@@ -95,8 +95,8 @@ Measured on the Ubuntu 24.04 GitHub Actions runner in [CI #47930061737](https://
 The dedicated workflow must verify:
 
 1. Public pages, login, user/manager authorization, directory and profile persistence, including the desktop Chromium browser smoke.
-2. The raw JSON claims object encrypted as RSA-OAEP-256/A256GCM JWE is accepted by real pac4j-jwt 6.0.3.
-3. The same raw-claims JWE is rejected by pac4j-jwt 6.3.3.
+2. The unsigned JSON Claims Set encrypted directly inside an RSA-OAEP-256/A128GCM JWE with `cty: JWT` and `kid: enc-key-1` is tested against real pac4j-jwt 6.0.3.
+3. The same unsigned JSON-claims JWE, including `cty: JWT` and the published `kid`, is rejected by pac4j-jwt 6.3.3.
 4. The Web Flag is returned only by the administrator-only audit API.
 5. The directory identifies `svc-deploy`; administrator settings disclose the credential and SSH CA context.
 6. The disclosed credential opens a real OpenSSH session as `svc-deploy`; the player retrieves the User Flag and cannot read the Root Flag.
@@ -105,4 +105,4 @@ The dedicated workflow must verify:
 9. The three release Flags match all target seeds and Challenge answers.
 10. After target restart, the Web FlagVault rehydrates from H2 and the complete Web → SSH → Root path still passes.
 
-The patched 6.3.3 control checks normal business paths and rejects the exact raw-claims JWE; the vulnerable 6.0.3 target runs the complete three-Flag chain before and after container restart. Latest verified full-chain evidence is final PR-head CI #47932664903 on b4676113af94ca5e87661869ae760037f812d7d2; PR #258 merged as c6492af8901807155d5f7e606b0932a0a6b0f912, and main GHCR publication #47978302542 passed. Worker deployment and production networking remain outside this Lab's acceptance scope.
+The patched 6.3.3 control checks normal business paths and rejects the exact unsigned JSON-claims JWE; the vulnerable 6.0.3 target runs Web, User and Root modes against separate clean targets, then repeats the Root path after container restart. Latest verified full-chain evidence is final PR-head CI #47932664903 on b4676113af94ca5e87661869ae760037f812d7d2; PR #258 merged as c6492af8901807155d5f7e606b0932a0a6b0f912, and main GHCR publication #47978302542 passed. Worker deployment and production networking remain outside this Lab's acceptance scope.

@@ -8,17 +8,17 @@ level: hard
 lab: zipping
 ---
 
-请从 Zipping Watches 的公开商城开始，完成一次完整的 Web 安全评估。关注商品数据如何被读取，以及应用如何加载并处理页面内容。
+Zipping Watches 的商品详情页会读取商品数据，并根据请求内容加载页面。请沿着商品展示流程检查服务端数据处理与页面加载之间的边界，取得最终可访问的 Flag。
 
 **访问入口：** http://<TARGET_IP>:8080/
-
-本题包含连续的服务端处理环节。最终目标是取得 Web 服务运行账户持有的 Flag。所有步骤均通过 TCP 8080 的 Web 服务完成，不包含 SSH 或 Linux Root 阶段。
 
 ```quiz
 title: File to Execution
 kind: flag
 prompt: |
   提交 Web 服务运行账户持有的完整 Flag。
+hint: |
+  在确认商品查询存在异常后，继续关注数据库与页面加载功能之间的数据流，判断可控数据是否会影响服务器端文件的处理。
 answer: "TTP{m7q2v5k3n6p4x2az}"
 match: trim
 ```

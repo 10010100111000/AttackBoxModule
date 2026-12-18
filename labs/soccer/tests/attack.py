@@ -14,8 +14,13 @@ import urllib.parse
 import urllib.request
 import uuid
 
-BASE = os.environ.get('TARGET_URL', 'http://soccer-target:8080').rstrip('/')
-SOCKET = os.environ.get('TARGET_WS', 'ws://soccer-target:9091')
+TARGET_IP = os.environ.get('TARGET_IP')
+if not TARGET_IP:
+    raise RuntimeError('TARGET_IP must be supplied by the isolated E2E runner')
+BASE = os.environ.get('TARGET_URL', 'http://' + TARGET_IP + ':8080').rstrip('/')
+SOCKET = os.environ.get('TARGET_WS', 'ws://' + TARGET_IP + ':9091')
+PUBLIC_HOST = TARGET_IP + ':8080'
+assert urllib.parse.urlsplit(BASE).hostname == TARGET_IP
 FLAG = os.environ['EXPECTED_USER_FLAG']
 if os.geteuid() == 0:
     os.setgroups([])
@@ -33,12 +38,12 @@ class TargetRedirect(urllib.request.HTTPRedirectHandler):
 
 client = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar), TargetRedirect())
 
-def get(path, host='soccer-target:8080'):
+def get(path, host=PUBLIC_HOST):
     req = urllib.request.Request(BASE + path, headers={'Host': host})
     with client.open(req, timeout=20) as response:
         return response.status, response.read().decode('utf-8', 'replace')
 
-def post_form(path, data, host='soccer-target:8080'):
+def post_form(path, data, host=PUBLIC_HOST):
     req = urllib.request.Request(BASE + path, data=urllib.parse.urlencode(data).encode(), headers={
         'Content-Type': 'application/x-www-form-urlencoded', 'Host': host
     })
@@ -53,7 +58,7 @@ def upload_php(filename, contents):
     ]
     body = b''.join(fields) + ('--' + boundary + '--\r\n').encode()
     req = urllib.request.Request(BASE + '/tiny/index.php?p=', data=body, headers={
-        'Content-Type': 'multipart/form-data; boundary=' + boundary, 'Host': 'soccer-target:8080'
+        'Content-Type': 'multipart/form-data; boundary=' + boundary, 'Host': PUBLIC_HOST
     })
     with client.open(req, timeout=30) as response:
         return response.status, response.read().decode('utf-8', 'replace')
@@ -182,7 +187,7 @@ def extract_number(ws, expression, maximum=120):
             hi = mid
     return lo
 
-print('[1/10] Public soccer page and natural /tiny/ discovery')
+print('[1/10] Public soccer page via the literal target IP and natural /tiny/ discovery')
 _, home = get('/')
 assert 'CITY LEAGUE' in home and 'Tiny File Manager' not in home
 _, fm = get('/tiny/')

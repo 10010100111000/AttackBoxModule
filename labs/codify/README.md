@@ -1,6 +1,6 @@
 # HTB Codify — 单容器 Linux 靶机
 
-**状态：完整 Web → User → Root 攻击链、普通业务、六个页面、内部链接和容器重启持久化均已通过 GitHub Actions。** 当前工作分支为 `lab/htb-codify`，已通过 PR [#232](https://github.com/10010100111000/AttackBoxModule/pull/232) 合并 main（c9e37cf8eae1b83e8b97974ffa0b427bcb236884），GHCR 镜像已发布。
+**状态：Web → User 与 sudo → Root 两阶段已有分项 CI；本审查分支新增连续 Web → User → Root 玩家链验收，待 CI 复验。** 当前工作分支为 `lab/htb-codify`，已通过 PR [#232](https://github.com/10010100111000/AttackBoxModule/pull/232) 合并 main（c9e37cf8eae1b83e8b97974ffa0b427bcb236884），GHCR 镜像已发布。
 
 ## 来源与真实性
 
@@ -106,7 +106,7 @@ MariaDB 10.11.19 是原题 MySQL 服务版本未知时采用的真实兼容实�
 - Flag Manifest 与 Challenge `quiz.answer` 一致性检查：PASS
 
 CI 入口：
-- [Codify 完整玩家攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/workflows/codify-e2e.yml)
+- [Codify 连续玩家攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/workflows/codify-e2e.yml)
 - [Codify 普通业务与重启 Smoke](https://github.com/10010100111000/AttackBoxModule/actions/workflows/codify-smoke.yml)
 - [Codify sudo → Root 独立验收](https://github.com/10010100111000/AttackBoxModule/actions/workflows/codify-root-stage.yml)
 

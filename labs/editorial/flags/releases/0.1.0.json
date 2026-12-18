@@ -1,0 +1,18 @@
+{
+  "lab": "editorial",
+  "version": "0.1.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "user": "TTP{3hma7rlnmqke53ty}",
+    "root": "TTP{2jf5z6e2qbthqwcm}"
+  },
+  "locations": {
+    "user": "/home/dev/user.txt",
+    "root": "/root/root.txt"
+  },
+  "permissions": {
+    "user": "dev:dev 0640",
+    "root": "root:root 0600"
+  },
+  "notes": "Immutable release values baked into the target image; the entrypoint validates and applies ownership and permissions but never generates or injects Flags."
+}

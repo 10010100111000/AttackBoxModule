@@ -16,7 +16,7 @@
 - The public HTB writeups expose the original route semantics, HTML, JavaScript credential clue, cleanup script and Bash configuration. The original app source is not released as an official repository; the Sinatra implementation here is an independently authored reconstruction of the observed behavior.
 - Writeups: https://0xdf.gitlab.io/2023/02/11/htb-photobomb.html ; https://docs.secopsbear.com/ctf/HTB-Retired/htb-photobomb/ ; https://github.com/TomerSitton/CTFs/tree/main/HackTheBox/Photobomb
 - Official retired machine page: https://www.hackthebox.com/machines/photobomb
-- The original HTML exposes **12 selectable photos**. Earlier versions shipped only four generated gradients, which were not credible photo choices and materially simplified normal printer use. This version restores all 12 original form filenames and loads twelve actual photographic substitutions during the Docker build from deterministic [Lorem Picsum](https://picsum.photos/) URLs (Unsplash-licensed imagery). Files are baked into `source_images/` and `public/ui_images/`, so the running target makes no external requests. These are explicitly **not the original photographs**, and author-derived original filenames are preserved for route and form fidelity only. `identify` verifies each downloaded file is a genuine JPEG; CI must build the image to verify availability. See the original [12-image form evidence](https://blog.federicofantini.net/blog/2022/11/30/Photobomb.html).
+- The original HTML exposes **12 selectable photos**. Earlier versions shipped only four generated gradients, which were not credible photo choices and materially simplified normal printer use. This version restores all 12 original form filenames and loads twelve photographic substitutions during the Docker build from deterministic [Lorem Picsum](https://picsum.photos/) URLs. Files are baked into `source_images/` and `public/ui_images/`, so the running target makes no external requests. These are explicitly **not the original photographs**. Their upstream content and license metadata are not pinned, so the source lock records this as a provenance gap rather than claiming they are the original Unsplash assets. Author-derived filenames are preserved for route and form fidelity only. `identify` verifies each downloaded file is a genuine JPEG; CI must build the image to verify availability. See the original [12-image form evidence](https://blog.federicofantini.net/blog/2022/11/30/Photobomb.html).
 - Runtime is Alpine/Ruby 2.7 + Nginx + ImageMagick + OpenSSH. Service fingerprints differ from the original Ubuntu/Nginx host; the web routes, command injection and sudo path-hijack semantics are preserved.
 
 - The original `photobomb.js` hardcoded `photobomb.htb` in a tech-support link. The clue and conditional behavior are unchanged, but the link now uses the browser's current host and protocol, so the normal navigation works under trytopwn's configured address without asking players to resolve the upstream HTB domain.
@@ -29,13 +29,17 @@ The health check verifies the catalog, estimate validation, gallery, help, safe 
 
 ## Challenge reuse
 
-Three learner-facing Challenges share this one Lab image and the same Sinatra / ImageMagick / sudo environment:
+Three learner-facing Challenges share this one Lab image and the same Sinatra / ImageMagick / sudo environment. Each Challenge starts from the public HTTP/80 entry and repeats any prerequisite steps it needs:
 
 - [Photobomb](../../challenges/photobomb/Photobomb.md): integrated User and Root path.
 - [Image Conversion](../../challenges/photobomb-image-conversion/image-conversion.md): focused command-injection objective.
 - [Maintenance Path](../../challenges/photobomb-path-hijack/path-hijack.md): focused sudo PATH-hijack objective.
 
-The focused Challenges reuse the corresponding User or Root Flag from the integrated Challenge; they do not create separate target images.
+The focused Challenges reuse the corresponding User or Root Flag from the integrated Challenge; they do not create separate target images. `Image Conversion` stops after the User Flag. `Maintenance Path` repeats the Web foothold from a clean target, then continues through the sudo PATH boundary to Root.
+
+## Component and asset provenance
+
+Direct runtime versions, vulnerable behavior, public references, image substitutions and known pinning gaps are recorded in `labs/photobomb/source-lock.json`.
 
 ## Versioned Flags
 

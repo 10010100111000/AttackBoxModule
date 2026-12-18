@@ -9,7 +9,7 @@ fi
 mariadbd --user=mysql --skip-networking --socket=/run/mysqld/mysqld.sock &
 db_pid=$!
 cleanup() {
-    kill "${web_pid:-}" "${ssh_pid:-}" "${mailpit_pid:-}" "$db_pid" 2>/dev/null || true
+    kill "${web_pid:-}" "${ssh_pid:-}" "${mailpit_pid:-}" "${cron_pid:-}" "$db_pid" 2>/dev/null || true
     wait 2>/dev/null || true
 }
 trap cleanup EXIT INT TERM
@@ -38,21 +38,25 @@ SQL
     printf 'johncusack:%s\n' "$dbpass" | chpasswd
     touch /var/lib/mysql/.dog-initialized
 fi
-# Real local SMTP sink: Backdrop's native password-reset mail is captured by
-# Mailpit and exposed only through Apache's same-origin /mail/ reverse proxy.
+# Real local SMTP sink for Backdrop password resets. The UI remains on
+# container loopback in normal runs; CI may bind it privately for business tests.
 runuser -u mailpit -- env \
     MP_DATABASE=/var/lib/mailpit/mailpit.db \
     MP_SMTP_BIND_ADDR=127.0.0.1:1025 \
-    MP_UI_BIND_ADDR=127.0.0.1:8025 \
-    MP_WEBROOT=/mail/ \
+    MP_UI_BIND_ADDR="${DOG_MAIL_UI_BIND_ADDR:-127.0.0.1:8025}" \
+    MP_WEBROOT=/ \
     /usr/local/bin/mailpit &
 mailpit_pid=$!
 for i in $(seq 1 30); do
-    if curl -fsS http://127.0.0.1:8025/mail/ >/dev/null 2>&1; then break; fi
+    if curl -fsS http://127.0.0.1:8025/ >/dev/null 2>&1; then break; fi
     kill -0 "$mailpit_pid" || exit 1
     sleep 1
 done
-curl -fsS http://127.0.0.1:8025/mail/ >/dev/null
+curl -fsS http://127.0.0.1:8025/ >/dev/null
+cron -f &
+cron_pid=$!
+sleep 0.1
+kill -0 "$cron_pid"
 ssh-keygen -A >/dev/null 2>&1
 /usr/sbin/sshd -D -e &
 ssh_pid=$!

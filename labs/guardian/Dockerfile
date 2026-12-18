@@ -101,9 +101,10 @@ RUN set -eux; \
       sleep 5; \
     done; \
     apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
-      apache2 libapache2-mod-php8.1 \
-      php8.1-cli php8.1-mysql php8.1-xml php8.1-zip php8.1-gd php8.1-mbstring \
-      openssh-server sudo cron git curl ca-certificates tini procps \
+      apache2=2.4.52-1ubuntu4.29 libapache2-mod-php8.1=8.1.2-1ubuntu2.29 \
+      php8.1-cli=8.1.2-1ubuntu2.29 php8.1-mysql=8.1.2-1ubuntu2.29 php8.1-xml=8.1.2-1ubuntu2.29 \
+      php8.1-zip=8.1.2-1ubuntu2.29 php8.1-gd=8.1.2-1ubuntu2.29 php8.1-mbstring=8.1.2-1ubuntu2.29 \
+      openssh-server=1:8.9p1-3ubuntu0.18 sudo cron git curl ca-certificates tini procps \
       python3 python3-psutil \
       libaio1 libnuma1 libtinfo5 libncurses5 libatomic1 \
       libnss3 libatk1.0-0 libatk-bridge2.0-0 libatspi2.0-0 libx11-xcb1 libxcomposite1 libxdamage1 \

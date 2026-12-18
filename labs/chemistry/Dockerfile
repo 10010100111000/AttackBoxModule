@@ -28,6 +28,7 @@ COPY monitor_data/ /opt/monitoring_site/data/
 COPY samples/example.cif /home/app/static/example.cif
 COPY scripts/entrypoint.sh /usr/local/sbin/chemistry-entrypoint
 COPY sshd_config /etc/ssh/sshd_config
+COPY flags/web.txt /run/chemistry-secrets/web.txt
 COPY flags/user.txt /run/chemistry-secrets/user.txt
 COPY flags/root.txt /run/chemistry-secrets/root.txt
 RUN chmod 0755 /usr/local/sbin/chemistry-entrypoint \
@@ -36,6 +37,8 @@ RUN chmod 0755 /usr/local/sbin/chemistry-entrypoint \
  && chown -R root:root /opt/monitoring_site \
  && chmod 0700 /opt/monitoring_site /opt/monitoring_site/static /opt/monitoring_site/templates /opt/monitoring_site/data \
  && chmod 0700 /run/chemistry-secrets \
+ && chmod 0640 /run/chemistry-secrets/web.txt \
+ && chown root:app /run/chemistry-secrets/web.txt \
  && chmod 0600 /run/chemistry-secrets/user.txt /run/chemistry-secrets/root.txt
 EXPOSE 22 5000
 HEALTHCHECK --interval=20s --timeout=5s --start-period=40s --retries=3 CMD ["sh","-c","curl -fsS http://127.0.0.1:5000/ >/dev/null && curl -fsS http://127.0.0.1:8080/ >/dev/null && pgrep -x sshd >/dev/null"]

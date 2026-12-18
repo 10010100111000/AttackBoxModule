@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate or verify immutable CrossFit Flags and all progressive Challenge answers."""
+"""Generate or verify immutable CrossFit Flags and all independent Challenge answers."""
 from __future__ import annotations
 
 import argparse
@@ -97,7 +97,7 @@ def main() -> None:
             expected = [flags[key] for key in keys]
             if answer_values(path) != expected:
                 raise SystemExit(f"{path.relative_to(ROOT)} does not match the release manifest")
-        print("CrossFit release manifest, target seed files and progressive Challenge answers match.")
+        print("CrossFit release manifest, target seed files and independent Challenge answers match.")
         return
 
     FLAG_DIR.mkdir(parents=True, exist_ok=True)

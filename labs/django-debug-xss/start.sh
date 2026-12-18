@@ -14,6 +14,14 @@ chown -R reviewbot:reviewbot /run/django/bot-state
 chmod 0700 /run/django/bot-state/profiles
 unset DJANGO_EDITOR_PASSWORD DJANGO_XSS_FLAG
 python /usr/local/bin/seed-lab.py
+test "$(stat -c '%a' /app/flags)" = 700
+test "$(stat -c '%a' /app/flags/user.txt)" = 600
+test ! -e /app/flags/releases
+su-exec lab test -r /run/django/editorial.flag
+if su-exec reviewbot test -r /run/django/editorial.flag; then
+  echo "reviewbot must not read the Flag file directly" >&2
+  exit 1
+fi
 python /app/app.py migrate --noinput
 # Do not use public/host network. Worker maps this service only into the lab network.
 su-exec reviewbot python /opt/review/bot.py &

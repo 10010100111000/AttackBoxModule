@@ -18,9 +18,9 @@ STAGES = ("flag01", "flag02", "user", "root")
 CHALLENGES = {
     ROOT / "challenges/down/Down.md": STAGES,
     ROOT / "challenges/down-source-review/source-review.md": ("flag01",),
-    ROOT / "challenges/down-tcp-shell/tcp-shell.md": ("flag02",),
-    ROOT / "challenges/down-ssh-credential/ssh-credential.md": ("user",),
-    ROOT / "challenges/down-vault-recovery/vault-recovery.md": ("root",),
+    ROOT / "challenges/down-tcp-shell/tcp-shell.md": ("flag01", "flag02"),
+    ROOT / "challenges/down-ssh-credential/ssh-credential.md": ("flag01", "flag02", "user"),
+    ROOT / "challenges/down-vault-recovery/vault-recovery.md": STAGES,
 }
 
 

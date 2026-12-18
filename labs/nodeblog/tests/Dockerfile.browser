@@ -1,0 +1,10 @@
+FROM mcr.microsoft.com/playwright/python:v1.52.0-noble
+
+RUN pip install --no-cache-dir playwright==1.52.0 \
+ && mkdir -p /home/pwuser/nodeblog
+
+WORKDIR /home/pwuser/nodeblog
+COPY browser_acceptance.py /home/pwuser/nodeblog/browser_acceptance.py
+USER pwuser
+
+CMD ["python", "/home/pwuser/nodeblog/browser_acceptance.py"]

@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "lab": "previous",
+  "machine": {
+    "platform": "Hack The Box",
+    "name": "Previous",
+    "os": "Linux",
+    "difficulty": "Medium",
+    "references": [
+      "https://www.hackthebox.com/machines/previous",
+      "https://0xdf.gitlab.io/2026/01/10/htb-previous.html",
+      "https://www.youtube.com/watch?v=WPUTGuitC_8",
+      "https://iven.in/posts/Previous/",
+      "https://benheater.com/hackthebox-previous/",
+      "https://github.com/vercel/next.js/security/advisories/GHSA-f82v-jwr5-mffw"
+    ],
+    "original_application_source": "The original PreviousJS application source was not released as a complete public repository. The public site, documentation, download endpoint and security behavior are reconstructed from public evidence."
+  },
+  "runtime": {
+    "target_base": "ubuntu:22.04",
+    "node_build": "node:20.18.1-bookworm-slim",
+    "node_runtime_binary": "node:20.18.1-bullseye-slim",
+    "next": "15.2.2",
+    "next_auth": "4.24.11",
+    "react": "18.2.0",
+    "react_dom": "18.2.0",
+    "nginx": "Ubuntu Jammy archive package; exact revision not pinned",
+    "openssh": "Ubuntu Jammy archive package; exact revision not pinned",
+    "terraform": "1.8.5; upstream SHA256SUMS verified during build",
+    "terraform_provider_sdk": "github.com/hashicorp/terraform-plugin-sdk/v2 v2.36.1",
+    "go_builder": "golang:1.23.6-bookworm",
+    "public_services": [
+      "TCP/80 Nginx reverse proxy to Next.js on loopback TCP/3000",
+      "TCP/22 OpenSSH as jeremy"
+    ],
+    "hostname": "previous.test (optional canonical name; default Nginx vhost accepts target IP)",
+    "hosts_mapping_required": false
+  },
+  "attack_path": [
+    {
+      "stage": "nextjs_middleware_bypass",
+      "identity": "unauthenticated web visitor",
+      "mechanism": "The vulnerable Next.js 15.2.2 middleware trusts the x-middleware-subrequest header and allows access to protected documentation.",
+      "flag": "/opt/previous/flags/web.txt",
+      "status": "verified: independent five-mode player E2E #50300022204"
+    },
+    {
+      "stage": "download_path_traversal",
+      "identity": "unauthenticated visitor with middleware bypass header",
+      "mechanism": "The example download API joins the user-controlled example parameter to the examples directory without canonical path confinement. It can read the adjacent flag2.txt and the compiled NextAuth handler.",
+      "flag": ".next/server/pages/api/auth/flag2.txt",
+      "status": "verified: independent five-mode player E2E #50300022204"
+    },
+    {
+      "stage": "ssh_credential_reuse",
+      "identity": "jeremy",
+      "mechanism": "The compiled NextAuth handler exposes the configured Credentials provider fallback password. The same credential authenticates to the real OpenSSH account.",
+      "flag": "/home/jeremy/user.txt",
+      "status": "verified: independent five-mode player E2E #50300022204"
+    },
+    {
+      "stage": "terraform_provider_symlink",
+      "identity": "root inside target container",
+      "mechanism": "sudoers allows Terraform apply with the caller's environment preserved. The real examples Provider runs as UID 0, reads the source_path and copies its contents to the public examples directory. Terraform validates the source_path string for '/root/examples/' and rejects '..' but does not resolve symlinks; Jeremy creates a symlink under a path containing that substring which points to /root/root.txt, then supplies it through TF_VAR_source_path. The provider reads the root-only file and publishes it.",
+      "flag": "/root/root.txt",
+      "status": "verified: independent five-mode player E2E #50300022204; Root Flag retrieved through the public examples route"
+    }
+  ],
+  "flag_contract": {
+    "release_generator": "scripts/generate_previous_release.py",
+    "manifest_pattern": "labs/previous/flags/releases/<version>.json",
+    "flags": {
+      "web": {
+        "path": "/opt/previous/flags/web.txt",
+        "owner": "root:www-data",
+        "mode": "0440"
+      },
+      "file": {
+        "path": "/home/jeremy/docker/previous/.next/server/pages/api/auth/flag2.txt",
+        "owner": "root:root",
+        "mode": "0644"
+      },
+      "user": {
+        "path": "/home/jeremy/user.txt",
+        "owner": "root:jeremy",
+        "mode": "0440"
+      },
+      "root": {
+        "path": "/root/root.txt",
+        "owner": "root:root",
+        "mode": "0600"
+      }
+    },
+    "challenge_mapping": {
+      "challenges/previous-integrated/Previous.md": [
+        "web",
+        "file",
+        "user",
+        "root"
+      ],
+      "challenges/previous-docs-access/Docs.md": [
+        "web"
+      ],
+      "challenges/previous-file-read/Download.md": [
+        "web",
+        "file"
+      ],
+      "challenges/previous-linux-foothold/SSH.md": [
+        "web",
+        "file",
+        "user"
+      ],
+      "challenges/previous-linux-root/Terraform.md": [
+        "web",
+        "file",
+        "user",
+        "root"
+      ]
+    }
+  },
+  "reconstruction_boundaries": [
+    "The public PreviousJS site, documentation and download endpoint are behavior-based reconstructions; they are not claimed to be the original private source.",
+    "Next.js 15.2.2 and NextAuth 4.24.11 are real packages; the Middleware bypass and path traversal operate through real HTTP routes.",
+    "Terraform 1.8.5 is a real upstream binary, and the custom examples provider is a real Terraform Plugin SDK executable built from Go source.",
+    "Root means target-container UID 0, not Docker host or Worker host root.",
+    "The target is not privileged and receives no Docker socket, host mounts or host networking.",
+    "The TTP_E2E=1 target startup option adds a non-interactive Terraform approval environment setting for CI only; it does not inject or modify Flags.",
+    "The original HTB machine documents multiple Terraform escalation routes, including a malicious provider development override and a TF_VAR_source_path symlink path. This reconstruction follows the TF_VAR read path: the real Terraform Plugin SDK provider executes as root, reads a root-only file through a symlink that passes the string validation, and copies the result into the public examples directory. It does not reproduce the separate malicious-provider SUID-shell route and does not claim that the player obtains an interactive root shell."
+  ],
+  "reproducibility_gaps": [
+    "Node base images are referenced by tags rather than immutable digests.",
+    "npm install uses exact direct dependency versions but there is no committed npm lockfile; transitive package resolution may change.",
+    "The Go provider module pins terraform-plugin-sdk/v2 but transitive module checksums are generated during Docker build rather than committed as a source lock.",
+    "Ubuntu Nginx/OpenSSH package revisions are not pinned to exact versions."
+  ],
+  "acceptance": {
+    "workflow": ".github/workflows/previous-e2e.yml",
+    "stage_modes": [
+      "web",
+      "file",
+      "user",
+      "root",
+      "integrated"
+    ],
+    "stage_policy": "Each focused Challenge starts from a separate clean target. Web stops after the Docs Flag; File repeats the Web path and stops after flag2; User repeats Web/File and stops after SSH User Flag; Root repeats all prerequisites and stops after Root; integrated retrieves all four Flags.",
+    "latest_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50300022204",
+    "status": "passed: five independent clean targets; desktop Chromium review pending",
+    "current_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50300022204"
+  }
+}

@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+stage="${BOARDLIGHT_LINUX_STAGE:-root}"
+if [[ "$stage" != user && "$stage" != root ]]; then echo "BOARDLIGHT_LINUX_STAGE must be user or root" >&2; exit 2; fi
 
 # This test consumes the credential extracted by the preceding native Web RCE.
 # From this point onward all player-visible operations use the real SSH service.
@@ -25,6 +27,12 @@ actual_user="$(sshpass -p "$password" ssh "${ssh_args[@]}" \
   larissa@127.0.0.1 'cat /home/larissa/user.txt')"
 test "$actual_user" = "$expected_user"
 echo "PASS: Web-disclosed application credential authenticated over SSH and returned exact User Flag"
+# The User Challenge stops at larissa and must not inherit root privileges.
+sshpass -p "$password" ssh "${ssh_args[@]}" larissa@127.0.0.1 'test ! -r /root/root.txt'
+if [[ "$stage" == user ]]; then
+  echo "PASS: User Challenge stopped after Web + larissa Flags; Root Flag remains unreadable"
+  exit 0
+fi
 
 expected_root="$(cat labs/boardlight/flags/root.txt)"
 # Verify the SSH identity cannot read the protected Root Flag before escalation.

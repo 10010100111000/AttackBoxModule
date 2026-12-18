@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "lab": "pebbles",
+  "machine": {
+    "platform": "Hack The Box",
+    "name": "Pebbles",
+    "os": "Linux",
+    "difficulty": "Hard",
+    "release_date": "2018",
+    "references": [
+      "https://www.hackthebox.com/machines/pebbles",
+      "https://0xdf.gitlab.io/2018/10/27/htb-pebbles.html",
+      "https://www.exploit-db.com/exploits/41239"
+    ],
+    "original_application_source": "ZoneMinder is installed from the authentic Ubuntu Xenial package. The target-specific root escalation path is reproduced with the actual MySQL 5.7 daemon and a real MySQL UDF."
+  },
+  "runtime": {
+    "base_image": "ubuntu:16.04",
+    "status": "Ubuntu Xenial is end-of-life; package installation uses signed historical Ubuntu archives. The base image digest and most apt package revisions are not pinned.",
+    "player_entry": "http://<TARGET_IP>:3305/",
+    "public_tcp_services": [21, 22, 80, 3305],
+    "internal_only_services": [
+      "Tomcat HTTP 127.0.0.1:18080",
+      "Tomcat AJP 127.0.0.1:8009",
+      "MySQL 127.0.0.1:3306"
+    ],
+    "hosts_mapping_required": false
+  },
+  "components": [
+    {
+      "name": "ZoneMinder",
+      "version": "1.29.0+dfsg-1ubuntu2",
+      "status": "exact Ubuntu package version pinned and asserted in Docker build",
+      "vulnerability": "Unauthenticated or low-privilege SQL injection in the ZoneMinder web application path, leading to PHP execution as www-data",
+      "evidence": "The Dockerfile installs and asserts the exact Xenial package version. Player acceptance sends requests through the real ZoneMinder web application."
+    },
+    {
+      "name": "MySQL Server",
+      "version": "5.7.x",
+      "status": "major/minor series asserted; exact Xenial package revision not pinned",
+      "vulnerability": "The MySQL daemon runs with root OS identity in this historical target, allowing a privileged UDF to cross from SQL execution to target-container root.",
+      "evidence": "The E2E creates and invokes the actual UDF through MySQL; it does not simulate a root callback."
+    },
+    {
+      "name": "PHP",
+      "version": "7.0",
+      "status": "Ubuntu Xenial package series; exact revision not pinned"
+    },
+    {
+      "name": "Apache HTTP Server",
+      "version": "Ubuntu Xenial archive package",
+      "status": "exact package revision not pinned"
+    },
+    {
+      "name": "Apache Tomcat",
+      "version": "9.0.30",
+      "status": "upstream source archive SHA-512 pinned and verified",
+      "sha512": "40bf428a534816317e5e8732b679e6d73f6ed977aab4ac5e2b9eaf1eb087eaa68a18b0fd3da8c39ca4b96f5b6fd919dec84517abba0d5e797285ade934a92990"
+    },
+    {
+      "name": "OpenSSH",
+      "version": "Ubuntu Xenial archive package",
+      "status": "exact package revision not pinned"
+    },
+    {
+      "name": "vsftpd",
+      "version": "Ubuntu Xenial archive package",
+      "status": "exact package revision not pinned"
+    }
+  ],
+  "attack_path": [
+    {
+      "stage": "zoneminder_sql_injection",
+      "identity": "www-data",
+      "mechanism": "Exploit the real ZoneMinder 1.29.0 web application SQL injection to obtain PHP command execution as the Apache service account.",
+      "flag": "Root Flag is not directly exposed at this stage.",
+      "status": "verified by network-only player E2E"
+    },
+    {
+      "stage": "mysql_udf_root",
+      "identity": "root inside target container",
+      "mechanism": "Use the genuine MySQL 5.7 service, which runs under root in this historical target, to load a real UDF and execute a command that establishes the root proof and retrieves the Root Flag.",
+      "status": "verified by network-only player E2E"
+    }
+  ],
+  "reconstruction_boundaries": [
+    "ZoneMinder and MySQL are real upstream software components, not mocked routes or fake database APIs.",
+    "The target is a single Linux Docker image; all root claims are limited to target-container UID 0, not the Docker host or Worker host.",
+    "The internal Tomcat and MySQL listeners are bound to loopback and are not published to the player network.",
+    "The target does not run privileged, receive Docker socket access, host filesystem mounts, host networking or NET_ADMIN."
+  ],
+  "reproducibility_gaps": [
+    "Ubuntu 16.04 base image is referenced by tag and not digest-pinned.",
+    "Most Xenial apt package versions, including MySQL 5.7 patch level, PHP 7.0, Apache, OpenSSH and vsftpd, are not pinned to exact revisions.",
+    "Tomcat 9.0.30 is checksum-pinned, and ZoneMinder is pinned to the exact Ubuntu package version."
+  ]
+}

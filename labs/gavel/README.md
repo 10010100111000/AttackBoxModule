@@ -15,7 +15,7 @@ The original reconstruction had genuine MySQL auction rules and a working JSON b
 3. User: Flag 03 is `/home/auctioneer/user.txt`; the recovered credential works with `su`, while SSH denies `auctioneer`.
 4. Root: Flag 04 is `/root/root.txt`; the native daemon accepts a readable `RULE_PATH` PHP ini override.
 
-Flags 01 and 02 are TryToPwn teaching additions; the original machine's conventional objectives are User and Root. Build-time seed copies live in root-only `/root/.gavel-seed`; only the intended stage-specific paths are readable to the relevant service accounts, and the release manifest is not copied into the target image. See `docs/GAVEL_LAB_PLAN.md`.
+Flags 01 and 02 are TryToPwn teaching additions; the original machine's conventional objectives are User and Root. Build-time seed copies live in root-only `/root/.gavel-seed`; only the intended stage-specific paths are readable to the relevant service accounts, and the release manifest is not copied into the target image. See [`SOURCE-LOCK.md`](SOURCE-LOCK.md) for pinned components, original-source references and reconstruction boundaries.
 
 ## Services
 - HTTP: port 80, virtual host `gavel.htb`.
@@ -31,9 +31,13 @@ docker run --rm -p 8080:80 -p 2222:22 ttp-gavel
 curl -H 'Host: gavel.htb' http://127.0.0.1:8080/
 ```
 
+## Challenge progression
+
+Four cumulative Challenges share this single target and immutable 0.1.0 release: PDO Sort Order (SQLi), Auction Rules (Runkit), Auctioneer (local user pivot), and Complete (Unix-socket daemon / RULE_PATH). Each Challenge starts from the initial target state and repeats the preceding Flag stages. Each includes guided Questions with answers and Hints; the release generator synchronizes only Flag Quiz answers and preserves the knowledge Questions.
+
 ## Full-chain verification
 
-- **Passed:** [Gavel single-instance four-Flag E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46954403407), commit `c9ed54a0f77da212956569d256e3f7b2deffb1f9`.
+- **Latest audit acceptance passed:** [Gavel single-instance four-Flag E2E #727](https://github.com/10010100111000/AttackBoxModule/actions/runs/49448879117), commit `8027195af0c61642fff771a499d5127f23ed1612`.
 - The CI starts exactly one actual Gavel target and a disposable independent non-root attacker on an internal Docker network; only the target image is a release artifact.
-- The independent attacker obtains Flag 01 via the PDO SQL injection over HTTP, then verifies the exact Web, User and Root Flags via callbacks after Runkit execution, a PTY-backed authenticated `su` transition and the native `gavel-util`/`gaveld` `RULE_PATH` path. No direct Flag-file reads from CI on the target are counted as exploitation.
-- The four generated Flag values match the image seeds and cumulative Challenge answers. The native client and daemon remain documented protocol/behavior reconstructions rather than copies of the original HTB ELF files.
+- The independent attacker obtains Flag 01 via the PDO SQL injection over HTTP, then verifies the exact Web, User and Root Flags via callbacks after Runkit execution, a PTY-backed authenticated `su` transition and the native `gavel-util`/`gaveld` `RULE_PATH` path. It now also proves over the network that sshd rejects the correct auctioneer password while local `su` accepts it. No direct Flag-file reads from CI on the target are counted as exploitation.
+- The four generated Flag values match the image seeds and cumulative Challenge answers. The workflow also verifies normal bid behavior, expired-auction rejection, inventory rendering and the immutable release generator. The native client and daemon remain documented protocol/behavior reconstructions rather than copies of the original HTB ELF files.

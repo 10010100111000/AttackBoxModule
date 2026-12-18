@@ -7,23 +7,36 @@ COPY src ./src
 COPY download ./download
 COPY flags/web.txt ./flags/web.txt
 COPY README.md .
-RUN mvn -B -DskipTests package \
- && mkdir -p /out /bundle \
+RUN set -eu; \
+    attempt=1; \
+    until mvn -B -Dmaven.wagon.http.retryHandler.count=5 -DskipTests package; do \
+      if [ "$attempt" -ge 4 ]; then exit 1; fi; \
+      attempt=$((attempt + 1)); sleep 12; \
+    done; \
+    mkdir -p /out /bundle \
  && cp target/strutted-1.0.0.war /out/ROOT.war \
  && cp flags/web.txt /out/web.flag \
  && cp -a pom.xml src download README.md /bundle/ \
  && (cd /bundle && zip -qr /out/strutted.zip .)
 
 FROM ubuntu:22.04
+ARG UBUNTU_SNAPSHOT=20261214T180000Z
 ENV DEBIAN_FRONTEND=noninteractive JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 CATALINA_HOME=/usr/share/tomcat9 CATALINA_BASE=/var/lib/tomcat9
+# Freeze Jammy repositories immediately before the 2026-12-14 nginx .25 security publication.
+# This keeps the intended .24 package family and its matching nginx-core dependency reproducible.
+# Bootstrap the HTTPS trust store from the base Jammy archive before using snapshot.ubuntu.com.
 RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates \
+ && rm -rf /var/lib/apt/lists/* \
+ && sed -i "s|^deb |deb [snapshot=${UBUNTU_SNAPSHOT}] |" /etc/apt/sources.list \
+ && apt-get update \
  && apt-get install -y --no-install-recommends \
       openjdk-17-jre-headless=17.0.21.1+2-1~22.04.1 \
       tomcat9=9.0.58-1ubuntu0.2 \
-      nginx=1.18.0-6ubuntu14.24 \
+      nginx=1.18.0-6ubuntu14.25 \
       openssh-server=1:8.9p1-3ubuntu0.18 \
       tcpdump=4.99.1-3ubuntu0.2 \
-      sudo curl ca-certificates sqlite3 zip tini procps util-linux \
+      sudo curl sqlite3 zip tini procps util-linux \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
 RUN rm -rf /var/lib/tomcat9/webapps/* /var/lib/tomcat9/work/* \
  && install -d -o tomcat -g tomcat -m 0750 /var/lib/tomcat9/webapps /var/lib/tomcat9/temp /var/lib/strutted/data /var/lib/strutted/download \

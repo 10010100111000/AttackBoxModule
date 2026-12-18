@@ -23,6 +23,8 @@ BACKUP_FLAG = MANIFEST["flags"]["backup"]
 WWW_DATA_FLAG = MANIFEST["flags"]["www_data"]
 USER_FLAG = MANIFEST["flags"]["user"]
 ROOT_FLAG = MANIFEST["flags"]["root"]
+MODE = os.environ.get("PREVISE_MODE", "root").lower()
+assert MODE in {"web", "user", "root"}, MODE
 
 
 def wait_for_http():
@@ -249,6 +251,10 @@ def main():
     assert service_flag_response.status_code == 200
     assert service_flag_response.content.decode("utf-8").strip() == WWW_DATA_FLAG
 
+    if MODE == "web":
+        print("Previse Web Challenge passed: all three Web Flags retrieved from a clean target.")
+        return
+
     # Use the disclosed MySQL credential through the same command-injection boundary.
     query = (
         "comma; mysql -uroot -p" + DB_PASSWORD
@@ -318,6 +324,11 @@ def main():
     assert user_result[0] == USER_FLAG, stderr.read().decode()
     assert user_result[1] == "m4lwhere:m4lwhere:400", user_result
     assert user_result[2] == "root-denied", user_result
+
+    if MODE == "user":
+        ssh.close()
+        print("Previse User Challenge passed: Web and User Flags retrieved; Root Flag remained unreadable.")
+        return
 
     # The sudo-authorized backup script resolves gzip through the preserved PATH.
     command = (

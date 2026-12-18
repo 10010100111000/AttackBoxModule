@@ -11,8 +11,8 @@ NAMES = ("web", "user", "root")
 FLAG_RE = re.compile(r"^TTP\{[0-9a-f]{16}\}$")
 CHALLENGES = {
     "oouch-web": ("challenges/oouch-web/Oouch Web.md", ("web",)),
-    "oouch-user": ("challenges/oouch-user/Oouch User.md", ("user",)),
-    "oouch-root": ("challenges/oouch-root/Oouch Root.md", ("root",)),
+    "oouch-user": ("challenges/oouch-user/Oouch User.md", ("web", "user")),
+    "oouch-root": ("challenges/oouch-root/Oouch Root.md", ("web", "user", "root")),
 }
 
 
@@ -30,15 +30,16 @@ def validate_standalone_brief(slug, text):
         fail(slug + " is missing summary")
     brief = body.split("~~~quiz", 1)[0]
     hidden_details = re.compile(
-        r"https?://|\.oouch\.test|\b(?:5000|8000|2222)\b|"
-        r"\b(?:OAuth|SSH|uWSGI|D-Bus|Flask|Django)\b|"
+        r"(?:consumer|auth)\.oouch\.test|/oauth/connect/token|/api/get_ssh/|"
+        r"/tmp/uwsgi\.socket|htb\.oouch\.Block|127\.0\.0\.1:2222|"
         r"/etc/hosts|hosts(?:\s|文件)|前一阶段|上一题|先完成",
         re.IGNORECASE,
     )
     if hidden_details.search(summary_match.group(1) + "\n" + brief):
-        fail(slug + " exposes reconnaissance results or a prior-Challenge dependency")
-    if "独立" not in brief:
-        fail(slug + " must state that the player investigates this target independently")
+        fail(slug + " exposes a discovered internal endpoint or a prior-Challenge dependency")
+    if re.search(r"https?://|<靶机IP>|靶机IP|HTTP\\s*(?:入口|端口)", brief, re.IGNORECASE):
+        fail(slug + " must not disclose an HTTP entry in a non-Web Challenge")
+
 
 
 def main():
@@ -68,8 +69,6 @@ def main():
         text = path.read_text(encoding="utf-8")
         if not re.search(r"(?m)^lab: oouch$", text):
             fail(slug + " is not bound to lab: oouch")
-        if re.search(r"(?m)^hint:", text):
-            fail(slug + " must not define a hint")
         if slug in ("oouch-user", "oouch-root"):
             validate_standalone_brief(slug, text)
         flag_answers = []
@@ -83,14 +82,13 @@ def main():
                 body = "\n".join(body_lines)
                 kinds = [item.strip() for item in body_lines if item.strip().startswith("kind:")]
                 answers = re.findall(r'(?m)^answer: "([^"]+)"', body)
+                if len(answers) != 1:
+                    fail(slug + " quiz must contain exactly one answer")
+                if not re.search(r"(?m)^hint:\s*\|\s*$", body):
+                    fail(slug + " quiz is missing a progressive Hint")
                 if kinds == ["kind: flag"]:
-                    if len(answers) != 1:
-                        fail(slug + " Flag quiz must contain exactly one answer")
                     flag_answers.append(answers[0])
-                elif kinds == ["kind: question"]:
-                    if len(answers) != 1:
-                        fail(slug + " question quiz must contain exactly one answer")
-                else:
+                elif kinds != ["kind: question"]:
                     fail(slug + " contains a quiz with an unsupported or missing kind")
                 in_quiz = False
                 body_lines = []

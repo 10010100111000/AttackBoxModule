@@ -44,15 +44,15 @@ FROM debian:12-slim
 ARG DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
  apache2 libapache2-mod-php php-cli php-mysql php-mbstring php-xml php-gd php-curl \
- mariadb-server mariadb-client openssh-server sudo curl ca-certificates openssl \
+ mariadb-server mariadb-client openssh-server sudo cron curl ca-certificates openssl \
  && rm -rf /var/lib/apt/lists/* /var/www/html/* \
- && a2enmod rewrite proxy proxy_http \
+ && a2enmod rewrite \
  && useradd -m -d /home/johncusack -s /bin/bash johncusack \
  && useradd --system --no-create-home --shell /usr/sbin/nologin mailpit \
  && mkdir -p /run/mysqld /run/sshd /var/www/html /opt/dog /etc/sudoers.d /var/lib/mailpit \
  && chown mailpit:mailpit /var/lib/mailpit \
  && chown mysql:mysql /run/mysqld \
- && printf 'johncusack ALL=(root) NOPASSWD: /usr/local/bin/bee\n' > /etc/sudoers.d/dog-bee \
+ && printf 'johncusack ALL=(root) /usr/local/bin/bee\n' > /etc/sudoers.d/dog-bee \
  && chmod 0440 /etc/sudoers.d/dog-bee \
  && printf 'PasswordAuthentication yes\nPermitRootLogin no\n' > /etc/ssh/sshd_config.d/99-dog.conf
 COPY --from=mailpit /usr/local/bin/mailpit /usr/local/bin/mailpit
@@ -67,8 +67,11 @@ COPY flags/root.txt /root/root.txt
 COPY scripts/entrypoint.sh /usr/local/bin/dog-entrypoint
 COPY scripts/seed.php /opt/dog/seed.php
 COPY config/site.conf /etc/apache2/sites-available/000-default.conf
+COPY config/module-cleanup.cron /etc/cron.d/dog-module-cleanup
 RUN php_version="$(php -r 'echo PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION;')" \
  && printf '%s\n' 'sendmail_path = "/usr/local/bin/mailpit sendmail -S 127.0.0.1:1025"' > "/etc/php/${php_version}/apache2/conf.d/99-mailpit.ini" \
+ && chmod 0644 /etc/cron.d/dog-module-cleanup \
+ && grep -Fqx '*/2 * * * * root rm -rf /var/www/html/modules/*' /etc/cron.d/dog-module-cleanup \
  && chmod 0755 /usr/local/bin/dog-entrypoint \
  && chown root:www-data /opt/dog/web.txt && chmod 0640 /opt/dog/web.txt \
  && chown johncusack:johncusack /home/johncusack/user.txt \
@@ -80,5 +83,5 @@ RUN php_version="$(php -r 'echo PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION;')" 
  && apache2ctl configtest \
  && visudo -cf /etc/sudoers.d/dog-bee
 EXPOSE 22 80
-HEALTHCHECK --interval=10s --timeout=5s --start-period=100s --retries=6 CMD curl -fsS http://127.0.0.1/ | grep -q 'Dog Blog' && curl -fsS http://127.0.0.1/mail/ >/dev/null
+HEALTHCHECK --interval=10s --timeout=5s --start-period=100s --retries=6 CMD curl -fsS http://127.0.0.1/ | grep -q 'Dog Blog' && curl -fsS http://127.0.0.1:8025/ >/dev/null
 ENTRYPOINT ["/usr/local/bin/dog-entrypoint"]

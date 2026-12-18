@@ -1,6 +1,6 @@
 # Dog — HTB-inspired Backdrop CMS Lab
 
-> **Released Lab.** Native business functionality and three real Web/User/Root stage objectives passed CI; PR #164 merged to main at `0b14be9f8ea8`, with verified GHCR publication [#46995623198](https://github.com/10010100111000/AttackBoxModule/actions/runs/46995623198). The three objectives were verified as segmented E2E, not one uninterrupted exploit session.
+> **Released Lab.** Native business functionality and three real Web/User/Root stage objectives passed CI; PR #164 merged to main at `0b14be9f8ea8`, with verified GHCR publication [#46995623198](https://github.com/10010100111000/AttackBoxModule/actions/runs/46995623198). The original main-branch objectives were verified as segmented E2E, not one uninterrupted exploit session. This audit branch adds a continuous player-side path and separates Web, User and Root into independent single-Flag Challenges; the new path still requires CI verification.
 
 ## Real upstream application
 
@@ -60,4 +60,4 @@ The production image is purposely insecure for authorized training. Keep it on a
 
 ## Released version
 
-Version 0.1.0: three immutable Web/User/Root Flags, three Challenges and one target image. [Main release CI #46995623198](https://github.com/10010100111000/AttackBoxModule/actions/runs/46995623198) published the target to GHCR; the full native-business and segmented real-service Flag E2E tests are [#46995219723](https://github.com/10010100111000/AttackBoxModule/actions/runs/46995219723) and [#46995219944](https://github.com/10010100111000/AttackBoxModule/actions/runs/46995219944). No Worker deployment is included.
+Version 0.1.0: three immutable Web/User/Root Flags, one integrated Challenge plus independent Web/User/Root Challenges, and one target image. [Main release CI #46995623198](https://github.com/10010100111000/AttackBoxModule/actions/runs/46995623198) published the target to GHCR; the full native-business and segmented real-service Flag E2E tests are [#46995219723](https://github.com/10010100111000/AttackBoxModule/actions/runs/46995219723) and [#46995219944](https://github.com/10010100111000/AttackBoxModule/actions/runs/46995219944). No Worker deployment is included.

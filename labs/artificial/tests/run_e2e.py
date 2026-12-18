@@ -26,6 +26,9 @@ import tensorflow as tf
 
 
 TARGET = os.environ.get("TARGET", "artificial.trytopwn.test")
+STAGE = os.environ.get("ARTIFICIAL_STAGE", "full").lower()
+if STAGE not in {"web", "full"}:
+    raise SystemExit("ARTIFICIAL_STAGE must be web or full")
 EXPECTED = {
     "web": os.environ["EXPECTED_WEB_FLAG"],
     "database": os.environ["EXPECTED_DATABASE_FLAG"],
@@ -395,6 +398,11 @@ def main():
             if not any(model[2] == reviewer[3] and model[0] == "internal-review.h5" for model in models):
                 raise RuntimeError("model-review account does not own its valid Model table record")
             print("PASS F2: SQLite model-review account and linked Model record retrieved")
+
+            if STAGE == "web":
+                check_auth_lifecycle(opener)
+                print("PASS: independent Web Challenge stopped after both Web Flags; no SSH or host-level stage was attempted")
+                return
 
             gael_row = next((row for row in rows if row[0] == "gael"), None)
             if gael_row is None:

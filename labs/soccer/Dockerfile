@@ -10,7 +10,8 @@ RUN apk add --no-cache git ca-certificates \
 FROM node:20-bookworm-slim AS node-deps
 WORKDIR /opt/soccer
 COPY app/package.json ./package.json
-RUN npm install --omit=dev --no-audit --no-fund && npm cache clean --force
+COPY app/package-lock.json ./package-lock.json
+RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 
 FROM debian:bookworm-slim AS runtime
 ENV DEBIAN_FRONTEND=noninteractive NODE_ENV=production

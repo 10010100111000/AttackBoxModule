@@ -17,19 +17,19 @@ The reference machine's public marketing page used a Bootstrap 3-era static desi
 
 ## Domains
 
-Map the target IP to `era.test` and `file.era.test` in the learner's hosts file. The first is the studio website; the second is the PHP file portal. Never use the original HTB domain.
+Start at `http://<靶机IP>:80/`; the landing page links to the file portal. The portal uses the `file.era.test` Host virtual host, so after discovering that hostname, map only `file.era.test` to the target IP. The landing page is the default HTTP virtual host and is reachable directly by IP. Never use the original HTB domain.
 
-## Five stage-specific Flag objectives
+## Five progressive Flag objectives
 
-| Stage | Location | Exercise |
+| Stage | Flag location | Focused Challenge cumulative submission |
 | --- | --- | --- |
-| archive | `site-backup-30-08-24.zip` → `ops/archive-audit.txt` | Authenticated file IDOR / source backup |
-| identity | Administrator `/manage.php` → `Administration audit` → `Review token` | Update recovery answers for a different account |
-| ftp | FTP TCP 21 → `/deployment/transfer-audit.txt` → `Reference` | Password hashes and credential reuse |
-| user | Linux user `eric`: `/home/eric/user.txt` | PHP SSH2 stream wrapper and local account |
-| root | Linux root: `/root/root.txt` | ELF signer trust and group-writable cron monitor |
+| archive | `site-backup-30-08-24.zip` → `ops/archive-audit.txt` | Archive |
+| identity | Administrator `/manage.php` → `Administration audit` → `Review token` | Archive + Identity |
+| ftp | FTP TCP 21 → `/deployment/transfer-audit.txt` → `Reference` | Archive + FTP |
+| user | Linux user `eric`: `/home/eric/user.txt` | Archive + FTP + Identity + User |
+| root | Linux root: `/root/root.txt` | Archive + FTP + Identity + User + Root |
 
-Each Flag is independent and there are **six Challenge documents**: five focused objectives plus `challenges/era/Era.md` with all five quiz answers. **Do not enforce a fixed chain or require sequential completion.** Each quiz explicitly names the exact file, field or page containing *its* answer. A Flag discovered in another part of the machine is not a substitute for the requested one.
+There are **six Challenge documents**: five focused objectives plus the integrated `challenges/era/Era.md`. Every Challenge starts from a fresh target and independently repeats the required path from reachable services; none depends on another Challenge's session or completion record. Later stages cumulatively submit the Flags from the prerequisite stages. The Identity and FTP objectives are separate branches after Archive: Identity Recovery requires Archive + Identity, while Credential Discovery requires Archive + FTP. The Local Access stage requires both branches before User access; Signature Audit and the integrated Era Challenge submit all five Flags.
 
 The exact five answers are generated **once per release version** and checked into the source together with the Challenge quizzes. The container entrypoint **never generates or injects** Flags; `scripts/generate_era_release.py` synchronizes the version manifest, baked seed files and quizzes. The release dispatcher can generate a new version on a feature branch.
 
@@ -44,9 +44,13 @@ bash labs/era/tests/smoke.sh era-dev
 
 For FTP passive connections made from outside the container, route ports 30000–30010 on the lab network. Runtime/Worker network configuration is outside the scope of the image.
 
-`tests/e2e.sh` checks normal user journeys in the disposable target: registration, login, upload, download, recovery login/logout, native FTP/SSH2, and the original monitor. `tests/flag-targets.sh` separately obtains and compares all five exact target values: archive document via authenticated download, admin review token via recovered session, FTP audit field via FTP, user file via SSH2 as `eric`, and root file as root after confirming `eric` cannot read it. The Root reachability check alone is not an exploitation proof. The separate `tests/root-exploit-proof.sh` uses the ordinary `eric` account, preserves the original embedded signature while changing the group-writable monitor executable, and waits for the real root cron job to run a CI-only proof ELF that reads `/root/root.txt`; the retrieved Flag is compared with the release seed. `tests/web-preview-proof.sh` uses a recovered administrator session to exercise the actual HTTP file-preview endpoint and open a native `ssh2.exec://` command stream. Since the Web preview is blind, that proof and the separate SSH2 User Flag read are independently asserted rather than claiming that HTTP returns the Flag. A complete uninterrupted chain is not required.
+`tests/e2e.sh` checks normal user journeys in the disposable target: registration, login, upload, download, recovery login/logout, native FTP/SSH2, and the original monitor. `tests/flag-targets.sh` separately checks all five exact target values and is an isolated target-location test, not a player-chain proof.
 
-`.github/workflows/era-smoke.yml` runs Docker health, normal-service E2E, Flag-target checks, the HTTP preview exploit test, and the actual root cron signer-trust test on PR changes. The existing shared `lab-images.yml` builds changed Lab directories and publishes images on `main` pushes. Test clients are copied into the disposable CI container and not packaged into the published image.
+`tests/player-chain-e2e-rootflag-fixed.py` runs in a separate attacker container on an isolated Docker network. It starts with only the public target IP, discovers the file portal Host from the landing-page link, registers and logs in, enumerates download IDs to obtain the backup ZIP, extracts the real SQLite database, and cracks the bcrypt hashes with John using a deterministic CI candidate list. It then authenticates to the native FTP service, retrieves the deployment audit and SSH2 extension, abuses the recovery-answer ownership flaw to establish an administrator session, and invokes the native SSH2 command stream through the actual HTTP preview. The blind preview reports the User Flag through an isolated callback. The same player session extracts the original monitor's `.text_sig`, attaches it to a CI proof ELF, and replaces the group-writable monitor. The real root cron executes that ELF; the helper reports its effective UID and whether the root-only Flag file is readable, without reading or exporting the Root Flag contents. No `docker exec`, target filesystem mount, pre-seeded session, or direct target Flag read is used by this external chain.
+
+The external player script verifies the Archive, FTP, Identity, User and Root paths in their real prerequisite order. The workflow now runs it with stage-specific stop points against six fresh target containers: Archive, Identity, FTP, User, Root and integrated Era. Each focused run asserts its cumulative Flag set before stopping; the Root and integrated runs both complete the full chain. The Root-stage proof is returned through the same eric SSH2 command channel after the real root cron executes the CI-only proof ELF. No docker exec, target mounts or direct test-runner access to the target filesystem is used for player Flag retrieval.
+
+`.github/workflows/era-smoke.yml` runs release/quiz consistency checks, Docker build and health, normal-service E2E, independent Flag-target checks, the HTTP preview smoke, and the external player-chain test on pushes to the audit branch and on relevant pull requests. The existing shared `lab-images.yml` builds changed Lab directories and publishes images on `main` pushes. Test clients are copied only into the isolated attacker image and are not packaged into the published target image.
 
 ## Registration and guest navigation
 
@@ -56,6 +60,6 @@ The file portal exposes account creation from its anonymous navigation, landing 
 
 Source reference: https://0xdf.gitlab.io/2025/11/29/htb-era.html
 
-The storage portal supports ordinary owner-scoped file search, file-size and upload-time metadata, upload and download flows. Search is intentionally separate from the lab's unscoped file download behavior. 
+The storage portal supports ordinary owner-scoped file search, file-size and upload-time metadata, upload and download flows. Search is intentionally separate from the lab's unscoped file download behavior.
 
 The storage portal uses real PHP entry files (index/login/register/security_login/reset/upload/manage/download/logout) and a shared application router; every request executes native PHP with SQLite and Session state. The IDOR, insecure security-question ownership and PHP stream parsing are intentionally scoped to the target image. There are no attack-container artifacts, host mounts, privileged runtime flags or production Worker validations.

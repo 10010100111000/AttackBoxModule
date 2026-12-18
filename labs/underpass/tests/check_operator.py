@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Smoke-check the genuine daloRADIUS 2.2 beta operator workflow without modifying upstream."""
 from __future__ import annotations
+import ipaddress
 import os
 import secrets
 import socket
@@ -10,7 +11,9 @@ from html.parser import HTMLParser
 from urllib.parse import urlencode
 from urllib.request import build_opener, HTTPCookieProcessor
 
-BASE = os.environ.get("TARGET_URL", "http://127.0.0.1") + "/daloradius/app/operators/"
+TARGET_URL = os.environ.get("TARGET_URL", "http://127.0.0.1")
+ipaddress.ip_address(urlsplit(TARGET_URL).hostname or "")
+BASE = TARGET_URL + "/daloradius/app/operators/"
 
 class Token(HTMLParser):
     def __init__(self):
