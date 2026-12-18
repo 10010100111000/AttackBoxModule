@@ -4,7 +4,7 @@ tags:
   - NoSQLi
   - XXE
   - Insecure Deserialization
-summary: 从作者访问、文章导入到应用会话，完成一次博客平台的完整 Web 安全评估。
+summary: "从作者访问、文章导入到应用会话，完成一次博客平台的完整 Web 安全评估。"
 level: hard
 lab: nodeblog
 ---
