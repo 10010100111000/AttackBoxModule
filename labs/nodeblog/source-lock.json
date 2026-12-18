@@ -10,7 +10,7 @@
   "advisories": [
     "https://github.com/advisories/GHSA-q4v7-4rhw-9hqm"
   ],
-  "status": "reconstructed Web-only path; three independent Challenge E2E paths passed",
+  "status": "reconstructed Web-only path; three independent Challenge E2E paths and static content contract passed",
   "components": [
     {
       "name": "Node.js",
@@ -57,21 +57,21 @@
       "identity": "unauthenticated",
       "mechanism": "Send JSON with a nested MongoDB operator in the password field; the login route passes the object into a real Mongoose query without enforcing string type.",
       "flag": "Private MongoDB Staff Notes article",
-      "status": "passed: NoSQL Challenge completed on a separate clean target in E2E #50212437997"
+      "status": "passed on a separate clean target in E2E #50212961080 (nosql_authentication_bypass)"
     },
     {
       "stage": "xml_external_entity",
       "identity": "authenticated author",
       "mechanism": "Upload a post XML document; libxmljs2/libxml2 is configured with noent:true and expands an external entity referencing a local file.",
       "flag": "/opt/blog/challenge-data/xxe-flag.txt",
-      "status": "passed: NoSQL + XXE Challenge completed on a separate clean target in E2E #50212437997"
+      "status": "passed on a separate clean target in E2E #50212961080 (xml_external_entity)"
     },
     {
       "stage": "insecure_deserialization",
       "identity": "nodeblog service account",
       "mechanism": "The client-controlled auth cookie is passed to upstream node-serialize 0.0.4 before the application verifies its signature; an IIFE payload invokes child_process.",
       "flag": "/home/nodeblog/user.txt",
-      "status": "passed: full NoSQL + XXE + deserialization Challenge completed on a separate clean target in E2E #50212437997"
+      "status": "passed on a separate clean target in E2E #50212961080 (insecure_deserialization)"
     }
   ],
   "fidelity_notes": [
@@ -82,5 +82,23 @@
     "The original machine's Web attack path is in scope. SSH and Linux Root are deliberately excluded; the third Flag is the Web service account goal.",
     "Each focused Challenge must start from a clean target and repeat required prior Web stages. The integrated Challenge repeats all three stages.",
     "No Docker socket, target filesystem mount, docker exec Flag retrieval, privileged mode, or container escape."
-  ]
+  ],
+  "acceptance": {
+    "static_content_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50213127181",
+    "player_e2e_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50212961080",
+    "player_e2e_commit": "1b3b69ede3a36552b60dee241fa34104ce68bd27",
+    "target_image_bytes": 165623738,
+    "target_instances": 3,
+    "steady_state_memory_mib": {
+      "nosql": 136.8,
+      "xxe": 129.3,
+      "complete": 130.2
+    },
+    "pids": 65,
+    "results": [
+      "Backstage Pass: fresh target; MongoDB $ne authentication bypass; exact Flag 01",
+      "Paper Trail: fresh target; repeats NoSQL bypass; real libxml2 external entity read; exact cumulative Flags 01 and 02",
+      "Ghost Session: fresh target; repeats NoSQL and XXE stages; real node-serialize 0.0.4 IIFE before signature verification; exact cumulative Flags 01, 02 and 03"
+    ]
+  }
 }
