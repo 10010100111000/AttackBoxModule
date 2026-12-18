@@ -11,17 +11,6 @@ on:
     paths:
       - "labs/**"
       - ".github/workflows/lab-images.yml"
-  workflow_dispatch:
-    inputs:
-      directory:
-        description: "发布的靶机目录，例如 labs/bike"
-        required: true
-        type: string
-      version:
-        description: "版本号，例如 1.0.0；已发布的版本不能重复使用"
-        required: true
-        type: string
-
 permissions:
   contents: read
 
@@ -129,7 +118,7 @@ jobs:
       max-parallel: 2
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     concurrency:
-      group: lab-image-${{ matrix.slug }}-${{ matrix.version || github.ref }}
+      group: lab-image-${{ matrix.slug }}-${{ github.ref }}
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
@@ -140,45 +129,34 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Check release version
-        if: github.event_name == 'workflow_dispatch'
+      - name: Allocate next immutable image version
+        id: release-version
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
-          IMAGE: ${{ matrix.image }}
+          SLUG: ${{ matrix.slug }}
           REGISTRY_USER: ${{ github.actor }}
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
         run: |
+          set -euo pipefail
           python3 <<'PY'
-          import base64, json, os
-          from urllib.error import HTTPError
+          import base64, json, os, re
           from urllib.parse import urlencode
           from urllib.request import Request, urlopen
-          repository, tag = os.environ['IMAGE'].removeprefix('ghcr.io/').rsplit(':', 1)
+          repo = f'{os.environ["OWNER"].lower()}/attackbox-labs'
+          slug = os.environ['SLUG']
           credentials = base64.b64encode((os.environ['REGISTRY_USER'] + ':' + os.environ['REGISTRY_TOKEN']).encode()).decode()
-          query = urlencode({'service': 'ghcr.io', 'scope': f'repository:{repository}:pull,push'})
+          query = urlencode({'service': 'ghcr.io', 'scope': f'repository:{repo}:pull'})
           request = Request('https://ghcr.io/token?' + query, headers={'Authorization': 'Basic ' + credentials})
-          try:
-              with urlopen(request, timeout=30) as response:
-                  result = json.load(response)
-              token = result.get('token') or result.get('access_token')
-              if not isinstance(token, str) or not token:
-                  raise SystemExit('GHCR 未返回有效凭据，停止发布')
-              request = Request(f'https://ghcr.io/v2/{repository}/manifests/{tag}', method='HEAD', headers={
-                  'Authorization': 'Bearer ' + token,
-                  'Accept': 'application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json'})
-              try:
-                  with urlopen(request, timeout=30):
-                      pass
-              except HTTPError as error:
-                  if error.code == 404:
-                      raise SystemExit(0)
-                  raise
-              raise SystemExit(f'版本 {tag} 已发布，请使用新版本号')
-          except HTTPError as error:
-              raise SystemExit(f'GHCR 版本检查失败（HTTP {error.code}），停止发布')
-          except (OSError, ValueError):
-              raise SystemExit('GHCR 版本检查失败，请检查网络或凭据，停止发布')
-          PY
-      - name: Prepare pinned CrushFTP 10.8.0 build 4 BuildKit context
+          with urlopen(request, timeout=30) as response:
+              payload = json.load(response)
+          token = payload.get('token') or payload.get('access_token')
+          if not token:
+              raise SystemExit('GHCR read token unavailable')
+          tags_request = Request(f'https://ghcr.io/v2/{repo}/tags/list?n=10000', headers={'Authorization': 'Bearer ' + token})
+          with urlopen(tags_request, timeout=30) as response:
+              tags = json.load(response).get('tags') or []
+          pattern = re.compile(rf'^{re.escape(slug)}-v(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*) 10.8.0 build 4 BuildKit context
         if: matrix.slug == 'soulmate'
         run: |
           set -euo pipefail
@@ -241,17 +219,17 @@ jobs:
           load: true
           push: false
           platforms: linux/amd64
-          tags: ${{ matrix.image }}
+          tags: ${{ steps.release-version.outputs.image || matrix.image }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
-            org.opencontainers.image.version=${{ matrix.version }}
+            org.opencontainers.image.version=${{ steps.release-version.outputs.version || 'pr-validation' }}
           cache-from: type=gha,scope=lab-${{ matrix.slug }}
           # PR and audit-branch validation jobs only read the shared cache.
           # Only main/explicit releases export cache layers.
-          cache-to: ${{ ((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch') && format('type=gha,mode=max,scope=lab-{0}', matrix.slug) || '' }}
+          cache-to: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') && format('type=gha,mode=max,scope=lab-{0}', matrix.slug) || '' }}
       - name: Check startup and health
-        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/audit/main-labs-challenge-quality-20261214')
+        if: success()
         env:
           IMAGE: ${{ matrix.image }}
           LAB_SLUG: ${{ matrix.slug }}
@@ -517,7 +495,370 @@ jobs:
             docker stats --no-stream --format="Environment runtime memory: {{.MemUsage}}" "$test_container"
           fi
       - name: Publish built image
-        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          IMAGE: ${{ steps.release-version.outputs.image }}
+          SHA_IMAGE: ${{ steps.release-version.outputs.sha_image }}
+          VERSION: ${{ steps.release-version.outputs.version }}
+        run: |
+          set -euo pipefail
+          docker push "$IMAGE"
+          docker tag "$IMAGE" "$SHA_IMAGE"
+          docker push "$SHA_IMAGE"
+          printf '%s\\n\\n' '### 镜像已发布' "$IMAGE" "版本：v$VERSION" "Git SHA：$GITHUB_SHA" "提交标签：$SHA_IMAGE" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\\n' 'Deploy using the immutable version tag, not latest.' >> "$GITHUB_STEP_SUMMARY")
+          versions = [tuple(map(int, m.groups())) for tag in tags if (m := pattern.fullmatch(tag))]
+          if versions:
+              major, minor, patch = max(versions)
+              version = f'{major}.{minor}.{patch + 1}'
+          else:
+              version = '1.0.0'
+          image = f'ghcr.io/{repo}:{slug}-v{version}'
+          sha_image = f'ghcr.io/{repo}:{slug}-sha-{os.environ["GITHUB_SHA"][:12]}'
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write(f'version={version}\\nimage={image}\\nsha_image={sha_image}\\n')
+          print(f'Allocated {slug} v{version}')
+          PY
+      - name: Prepare pinned CrushFTP 10.8.0 build 4 BuildKit context
+        if: matrix.slug == 'soulmate'
+        run: |
+          set -euo pipefail
+          IMAGE="netlah/crushftp:10.8.0_4"
+          EXPECTED_DIGEST="sha256:d6eca9c6a3a9d09debde37590ce91b3b1f8bb7587368639cc847487515e67d03"
+          docker pull "$IMAGE"
+          docker image inspect "$IMAGE" --format '{{ index .Config.Labels "version" }}' | grep -Fx "10.8.0_4"
+          docker image inspect "$IMAGE" --format '{{json .RepoDigests}}' | grep -F "$EXPECTED_DIGEST"
+          source_container="$(docker create "$IMAGE")"
+          cleanup_source() { docker rm -f "$source_container" >/dev/null 2>&1 || true; }
+          trap cleanup_source EXIT
+          mkdir -p /tmp/crushftp-build-context
+          docker cp "$source_container:/tmp/crushftp.zip" /tmp/crushftp-build-context/CrushFTP10_10.8.0_4.zip
+          docker cp "$source_container:/tmp/__version.txt" /tmp/crushftp-version.txt
+          grep -Fx "CrushFTP Version = 10.8.0_4" /tmp/crushftp-version.txt
+          test -s /tmp/crushftp-build-context/CrushFTP10_10.8.0_4.zip
+          CRUSHFTP_SHA256="$(sha256sum /tmp/crushftp-build-context/CrushFTP10_10.8.0_4.zip | awk '{print $1}')"
+          echo "CRUSHFTP_SHA256=$CRUSHFTP_SHA256" >> "$GITHUB_ENV"
+          echo "Pinned CrushFTP archive SHA-256: $CRUSHFTP_SHA256"
+          cleanup_source
+          trap - EXIT
+      - name: Prepare Forgot Web Flag build argument
+        id: forgot-flag
+        if: matrix.slug == 'forgot'
+        run: |
+          python3 <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path("labs/forgot/flags/releases/0.1.0.json").read_text())
+          value = manifest["flags"]["web"]
+          if not value.startswith("TTP{") or not value.endswith("}"):
+              raise SystemExit("Invalid Forgot Web Flag in release manifest")
+          with open(__import__("os").environ["GITHUB_OUTPUT"], "a") as output:
+              output.write("build_arg=FORGOT_WEB_FLAG=" + value + "\n")
+          PY
+      - name: Prepare BountyHunter release build argument
+        id: bountyhunter-release
+        if: matrix.slug == 'bountyhunter'
+        run: |
+          python3 <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path("labs/bountyhunter/flags/releases/0.1.0.json").read_text())
+          if manifest.get("version") != "0.1.0" or set(manifest.get("flags", {})) != {"user", "root"}:
+              raise SystemExit("Invalid BountyHunter 0.1.0 release manifest")
+          with open(__import__("os").environ["GITHUB_OUTPUT"], "a") as output:
+              output.write("build_arg=BOUNTYHUNTER_RELEASE_VERSION=0.1.0\n")
+          PY
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          build-contexts: |
+            ${{ matrix.slug == 'soulmate' && 'crushftp=/tmp/crushftp-build-context' || '' }}
+          build-args: |
+            ${{ matrix.slug == 'soulmate' && format('CRUSHFTP_SHA256={0}', env.CRUSHFTP_SHA256) || '' }}
+            ${{ matrix.slug == 'soulmate' && 'FLAG_RELEASE=0.1.0' || '' }}
+            ${{ matrix.slug == 'forgot' && steps.forgot-flag.outputs.build_arg || '' }}
+            ${{ matrix.slug == 'bountyhunter' && steps.bountyhunter-release.outputs.build_arg || '' }}
+          load: true
+          push: false
+          platforms: linux/amd64
+          tags: ${{ steps.release-version.outputs.image || matrix.image }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.release-version.outputs.version || 'pr-validation' }}
+          cache-from: type=gha,scope=lab-${{ matrix.slug }}
+          # PR and audit-branch validation jobs only read the shared cache.
+          # Only main/explicit releases export cache layers.
+          cache-to: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') && format('type=gha,mode=max,scope=lab-{0}', matrix.slug) || '' }}
+      - name: Check startup and health
+        if: success()
+        env:
+          IMAGE: ${{ matrix.image }}
+          LAB_SLUG: ${{ matrix.slug }}
+        run: |
+          set -euo pipefail
+          # Keep all smoke-test containers disconnected from external networks.
+          # Only the explicitly selected lab receives its required capability.
+          args=(--network none)
+          smoke_network=""
+          test_container=""
+          cleanup() {
+            if [ -n "$test_container" ]; then
+              docker logs "$test_container" || true
+              docker rm -f "$test_container" >/dev/null 2>&1 || true
+            fi
+            if [ -n "$smoke_network" ]; then
+              docker network rm "$smoke_network" >/dev/null 2>&1 || true
+            fi
+          }
+          trap cleanup EXIT
+          case "$LAB_SLUG" in
+            caption)
+              # Caption's real administrator browser resolves its in-container
+              # target hostname to loopback. Give Chromium an isolated network
+              # namespace with no external egress instead of --network none.
+              smoke_network=caption-smoke-net
+              docker network create --internal "$smoke_network"
+              args=(--network "$smoke_network" --add-host caption.ttp:127.0.0.1)
+              ;;
+            guardian)
+              # Guardian supervises MySQL, Gitea, Apache, SSH and a real
+              # Chromium reviewer. It needs an isolated interface and shared
+              # memory, but must not have public network egress.
+              smoke_network=guardian-smoke-net
+              docker network create --internal "$smoke_network"
+              args=(--network "$smoke_network"
+                --network-alias guardian.trytopwn.test
+                --network-alias portal.guardian.trytopwn.test
+                --network-alias gitea.guardian.trytopwn.test
+                --memory 2g --cpus 2 --pids-limit 384
+                --shm-size 256m
+                -e GUARDIAN_DOMAIN=trytopwn.test)
+              ;;
+            expressway)
+              # strongSwan needs NET_ADMIN on a real interface. Keep that
+              # interface on an internal-only network with no public egress.
+              smoke_network=expressway-smoke-net
+              docker network create --internal "$smoke_network"
+              args=(--network "$smoke_network" --cap-add NET_ADMIN)
+              ;;
+            trick)
+              args+=(--cap-add NET_ADMIN -e TRICK_TARGET_IPV4="192.0.2.10")
+              ;;
+            union)
+              args+=(--cap-add NET_ADMIN)
+              ;;
+            usage) ;;
+            intense)
+              args+=(-e INTENSE_WEB_FLAG="TTP{ci_intense_smoke_only}")
+              ;;
+            race) args=(--network bridge --add-host offsite-backup.race.vl:10.255.255.1 -p 127.0.0.1:18081:80 -p 127.0.0.1:18022:22) ;;
+            shocker)
+              smoke_network=shocker-smoke-net
+              docker network create --internal "$smoke_network"
+              args=(--network "$smoke_network" --network-alias shocker-target
+                --memory 96m --cpus 1 --pids-limit 96)
+              ;;
+          esac
+          if [ "$LAB_SLUG" = "race" ]; then
+            docker image inspect --format="Race runtime image size: {{.Size}} bytes" "$IMAGE"
+          fi
+          if [ "$LAB_SLUG" = "environment" ]; then
+            docker image inspect --format="Environment runtime image size: {{.Size}} bytes" "$IMAGE"
+          fi
+          test_container=$(docker run -d "${args[@]}" "$IMAGE")
+          if [ "$LAB_SLUG" = "race" ]; then
+            docker exec "$test_container" mkdir -p /tmp/race-ci-tests
+            docker cp labs/race/tests/. "$test_container:/tmp/race-ci-tests/"
+          fi
+          export TEST_CONTAINER="$test_container"
+          python3 <<'PY'
+          import json, os, subprocess, time
+          started = time.monotonic()
+          # Guardian's HEALTHCHECK has a 150-second start period.
+          while time.monotonic() - started < 180:
+              state = json.loads(subprocess.check_output(['docker', 'inspect', os.environ['TEST_CONTAINER']]))[0]['State']
+              if state['Status'] in ('exited', 'dead', 'removing'):
+                  subprocess.run(['docker', 'inspect', '--format', '{{json .State}}', os.environ['TEST_CONTAINER']], check=False)
+                  subprocess.run(['docker', 'logs', os.environ['TEST_CONTAINER']], check=False)
+                  raise SystemExit('靶机进程提前退出')
+              health = state.get('Health', {}).get('Status')
+              if health == 'unhealthy':
+                  raise SystemExit('Docker HEALTHCHECK 失败')
+              if state['Status'] == 'running' and (health == 'healthy' or (not health and time.monotonic() - started >= 5)):
+                  break
+              time.sleep(1)
+          else:
+              raise SystemExit('靶机启动检查超时')
+          PY
+          if [ "$LAB_SLUG" = "race" ]; then
+            docker exec "$test_container" sh /tmp/race-ci-tests/smoke.sh
+            docker exec "$test_container" bash /tmp/race-ci-tests/web-flow.sh
+            docker exec "$test_container" sh /tmp/race-ci-tests/check-backups.sh
+            reset_token="$(docker exec "$test_container" cat /tmp/race-ci-patrick-reset-token)"
+            python3 -m venv /tmp/race-playwright
+            /tmp/race-playwright/bin/pip install --disable-pip-version-check playwright==1.65.3 paramiko==3.5.1
+            /tmp/race-playwright/bin/python -m playwright install chromium
+            ui_secret="RaceAdminUi-$(openssl rand -hex 8)!Test9"
+            RACE_BASE_URL=http://127.0.0.1:18081/racers RACE_RESET_TOKEN="$reset_token" RACE_UI_TEST_SECRET="$ui_secret" RACE_MAX_PASSWORD_FILE=/tmp/race-max-password /tmp/race-playwright/bin/python labs/race/tests/admin-ui-player.py
+            echo "CHECK Grav Admin-created page survives a container restart"
+            docker restart "$test_container" >/dev/null
+            ready_after_restart=0
+            for _ in $(seq 1 90); do
+              state=$(docker inspect -f '{{.State.Status}}' "$test_container")
+              health=$(docker inspect -f '{{.State.Health.Status}}' "$test_container")
+              if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+                docker logs "$test_container"
+                exit 1
+              fi
+              if [ "$health" = healthy ]; then ready_after_restart=1; break; fi
+              sleep 1
+            done
+            test "$ready_after_restart" = 1
+            docker exec "$test_container" sh -ec 'curl -fsS "http://127.0.0.1:8025/api/v1/search?query=to%3Apatrick%40race.vl" | grep -q "\"ID\""'
+            echo "PASS: captured reset email persisted across container restart"
+            page_file="$(docker exec "$test_container" sh -ec 'find /var/www/html/racers/user/pages -type f -name default.md -exec grep -lF "Edited and saved through the real Grav Admin page editor." {} + | head -n1')"
+            test -n "$page_file"
+            docker exec "$test_container" test -s "$page_file"
+            page_folder="$(basename "$(dirname "$page_file")")"
+            case "$page_folder" in
+              race-ci-admin-ui|[0-9]*.race-ci-admin-ui) ;;
+              *) echo "Unexpected Grav page folder after restart: $page_folder"; exit 1 ;;
+            esac
+            docker exec "$test_container" grep -Fq 'Edited and saved through the real Grav Admin page editor.' "$page_file"
+            docker exec "$test_container" sh -ec 'curl -fsS http://127.0.0.1/racers/race-ci-admin-ui | grep -Fq "Edited and saved through the real Grav Admin page editor."'
+            expected_web_flag="$(cat labs/race/flags/web.txt)"
+            twig_page_file="$(docker exec "$test_container" sh -ec 'find /var/www/html/racers/user/pages -type f -name default.md -exec grep -lF "system.twig.safe_functions" {} + | head -n1')"
+            test -n "$twig_page_file"
+            docker exec "$test_container" grep -Eq 'twig:[[:space:]]*true' "$twig_page_file"
+            docker exec -e EXPECTED_WEB_FLAG="$expected_web_flag" "$test_container" sh -ec 'body="$(curl -fsS http://127.0.0.1/racers/race-ci-twig-ui)"; printf "%s" "$body" | grep -q "uid=33(www-data)"; printf "%s" "$body" | grep -Fq "$EXPECTED_WEB_FLAG"'
+            echo "PASS: Admin UI-created Twig-enabled page persisted and rendered after container restart at $twig_page_file"
+            echo "PASS: Admin UI-created and edited page persisted across container restart at $page_file"
+            RACE_BASE_URL=http://127.0.0.1:18081/racers RACE_UI_TEST_SECRET="$ui_secret" /tmp/race-playwright/bin/python labs/race/tests/admin-ui-player.py --delete
+            remaining_page="$(docker exec "$test_container" sh -ec 'find /var/www/html/racers/user/pages -type f -name default.md -exec grep -lF "Edited and saved through the real Grav Admin page editor." {} + | head -n1')"
+            test -z "$remaining_page"
+            echo "PASS: Admin-created page deleted through the real Grav Admin UI"
+            expected_web_flag="$(cat labs/race/flags/web.txt)"
+            expected_user_flag="$(cat labs/race/flags/user.txt)"
+            expected_root_flag="$(cat labs/race/flags/root.txt)"
+            docker exec -e EXPECTED_WEB_FLAG="$expected_web_flag" -e EXPECTED_USER_FLAG="$expected_user_flag" -e EXPECTED_ROOT_FLAG="$expected_root_flag" "$test_container" sh -ec 'test "$(cat /var/lib/race/web.txt)" = "$EXPECTED_WEB_FLAG"; test "$(cat /home/max/user.txt)" = "$EXPECTED_USER_FLAG"; test "$(cat /root/root.txt)" = "$EXPECTED_ROOT_FLAG"'
+            docker exec -e EXPECTED_WEB_FLAG="$expected_web_flag" "$test_container" bash /tmp/race-ci-tests/rce.sh
+            EXPECTED_USER_FLAG="$expected_user_flag" EXPECTED_ROOT_FLAG="$expected_root_flag" RACE_MAX_PASSWORD_FILE=/tmp/race-max-password /tmp/race-playwright/bin/python labs/race/tests/player-toctou-ssh-v2.py
+            echo "PASS: Race public Web entry, Admin-created Twig RCE, SSH max User Flag, player-driven FIFO/MD5 TOCTOU and exact Root Flag"
+          fi
+          if [ "$LAB_SLUG" = "shocker" ]; then
+            python3 scripts/generate_shocker_release.py --version 0.1.0 --check
+            docker build --pull --progress=plain -t ttp-shocker-attacker:e2e -f labs/shocker/tests/Dockerfile.attacker labs/shocker/tests
+            user_flag="$(tr -d '\r\n' < labs/shocker/flags/user.txt)"
+            root_flag="$(tr -d '\r\n' < labs/shocker/flags/root.txt)"
+            wait_shocker_target() {
+              ready=0
+              for _ in $(seq 1 60); do
+                state="$(docker inspect -f '{{.State.Status}}' "$test_container")"
+                health="$(docker inspect -f '{{.State.Health.Status}}' "$test_container")"
+                if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs "$test_container"; return 1; fi
+                if [ "$health" = healthy ]; then ready=1; break; fi
+                sleep 2
+              done
+              test "$ready" = 1
+            }
+            run_shocker_scenario() {
+              scenario="$1"
+              if [ "$scenario" != "uptime-monitor" ]; then
+                docker rm -f "$test_container" >/dev/null
+                test_container="$(docker run -d "${args[@]}" "$IMAGE")"
+                wait_shocker_target
+              fi
+              echo "RUN independent Shocker Challenge: $scenario"
+              docker run --rm --network "$smoke_network" \
+                -e TARGET_URL=http://shocker-target \
+                -e SCENARIO="$scenario" \
+                -e EXPECTED_USER_FLAG="$user_flag" \
+                -e EXPECTED_ROOT_FLAG="$root_flag" \
+                ttp-shocker-attacker:e2e
+            }
+            run_shocker_scenario uptime-monitor
+            run_shocker_scenario maintenance-audit
+            run_shocker_scenario shocker
+            echo "PASS: Shocker three independent public-entry scenarios on fresh targets"
+          fi
+          if [ "$LAB_SLUG" = "intense" ]; then
+            docker exec "$test_container" sh -ec '
+              set -eux
+              base="http://127.0.0.1:8080"
+              echo "CHECK homepage"
+              curl -fsS "$base/" -o /tmp/intense-home.html
+              grep -q "A small community space" /tmp/intense-home.html
+              echo "CHECK login form"
+              curl -fsS "$base/login" -o /tmp/intense-login.html
+              grep -Fq username /tmp/intense-login.html
+              echo "CHECK source archive"
+              curl -fsS "$base/src.zip" -o /tmp/intense-source.zip
+              test -s /tmp/intense-source.zip
+              echo "CHECK guest login"
+              curl -fsS -c /tmp/intense-cookies -b /tmp/intense-cookies -d "username=guest&password=guest" "$base/postlogin" -o /tmp/intense-login-result.txt
+              grep -Fq "OK" /tmp/intense-login-result.txt
+              echo "CHECK normal message submission"
+              curl -fsS -b /tmp/intense-cookies -d "message=ordinary+community+message" "$base/submitmessage" -o /tmp/intense-submit-result.txt
+              grep -Fq "OK" /tmp/intense-submit-result.txt
+              echo "CHECK guest admin denied"
+              code=$(curl -s -o /dev/null -w "%{http_code}" -b /tmp/intense-cookies "$base/admin")
+              test "$code" = "403"
+            '
+            echo "PASS: Intense homepage, login form, source archive, guest login, normal message submission and guest admin access control"
+          fi
+          if [ "$LAB_SLUG" = "environment" ]; then
+            expected_web_flag="$(cat labs/environment/flags/web.txt)"
+            expected_user_flag="$(cat labs/environment/flags/user.txt)"
+            expected_root_flag="$(cat labs/environment/flags/root.txt)"
+            docker exec -e EXPECTED_WEB_FLAG="$expected_web_flag" -e EXPECTED_USER_FLAG="$expected_user_flag" -e EXPECTED_ROOT_FLAG="$expected_root_flag" "$test_container" sh -ec '
+              set -eu
+              echo "CHECK Laravel and UniSharp installed versions"
+              php -r '\''require "/var/www/app/vendor/autoload.php"; foreach (["laravel/framework", "unisharp/laravel-filemanager"] as $p) { echo $p, "=", Composer\InstalledVersions::getPrettyVersion($p), PHP_EOL; }'\'' 
+              test "$(php -r '\''require "/var/www/app/vendor/autoload.php"; echo Composer\InstalledVersions::getPrettyVersion("laravel/framework");'\'')" = "v11.30.0"
+              test "$(php -r '\''require "/var/www/app/vendor/autoload.php"; echo Composer\InstalledVersions::getPrettyVersion("unisharp/laravel-filemanager");'\'')" = "v2.8.1"
+              echo "CHECK public routes and seeded application state"
+              for route in / /login; do
+                status=$(curl -sS -o /tmp/environment-response.html -w "%{http_code}" "http://127.0.0.1$route")
+                if [ "$status" != "200" ]; then
+                  echo "Unexpected HTTP $status from $route"
+                  tail -n 100 /var/www/app/storage/logs/laravel.log 2>/dev/null || true
+                  tail -n 100 /var/log/apache2/environment-error.log 2>/dev/null || true
+                  exit 1
+                fi
+              done
+              grep -q "Save the Environment" /tmp/environment-response.html
+              curl -fsS http://127.0.0.1/ | grep -q "Save the Environment"
+              curl -fsS http://127.0.0.1/login | grep -q "remember"
+              code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1/management/dashboard)
+              test "$code" = "302"
+              grep -q '^APP_KEY=base64:' /var/www/app/.env
+              test -L /var/www/app/public/storage
+              php -r "\$pdo = new PDO(\"sqlite:/var/www/app/database/database.sqlite\"); \$row = \$pdo->query(\"SELECT name, email, password FROM users WHERE id = 1\")->fetch(PDO::FETCH_ASSOC); if (!\$row || \$row[\"name\"] !== \"Hish\" || \$row[\"email\"] !== \"hish@environment.test\" || !str_starts_with(\$row[\"password\"], chr(36).\"2y\".chr(36))) { exit(1); }"
+              echo "CHECK baked Flag seeds and intended permissions"
+              test "$(cat /var/lib/environment/web.txt)" = "$EXPECTED_WEB_FLAG"
+              test "$(cat /home/hish/user.txt)" = "$EXPECTED_USER_FLAG"
+              test "$(cat /root/root.txt)" = "$EXPECTED_ROOT_FLAG"
+              test "$(stat -c "%U:%G:%a" /var/lib/environment/web.txt)" = "root:www-data:640"
+              test "$(stat -c "%U:%G:%a" /home/hish/user.txt)" = "hish:hish:600"
+              test "$(stat -c "%U:%G:%a" /root/root.txt)" = "root:root:600"
+              echo "CHECK GPG and sudo privilege-escalation assets"
+              test -s /home/hish/backup/keyvault.gpg
+              test -d /home/hish/.gnupg/private-keys-v1.d
+              su -s /bin/sh hish -c "gpg --homedir /home/hish/.gnupg --batch --list-secret-keys --with-colons | grep -q ^sec:"
+              su -s /bin/sh www-data -c "test -r /home/hish/backup/keyvault.gpg && test -r /home/hish/.gnupg"
+              test -x /usr/bin/systeminfo
+              test "$(head -n 1 /usr/bin/systeminfo)" = "#!/bin/bash"
+              grep -Fq BASH_ENV /etc/sudoers.d/hish-systeminfo
+              visudo -cf /etc/sudoers
+              sudo -l -U hish | grep -Fq "/usr/bin/systeminfo"
+              echo "PASS: Environment startup, real package versions, public routes, three Flag seeds, GPG assets and sudo configuration"
+            '
+            docker stats --no-stream --format="Environment runtime memory: {{.MemUsage}}" "$test_container"
+          fi
+      - name: Publish built image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           IMAGE: ${{ matrix.image }}
           SHA_IMAGE: ${{ matrix.sha_image }}
