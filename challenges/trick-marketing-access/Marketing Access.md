@@ -43,7 +43,7 @@ hint: |
 title: 获取主机普通用户的 Flag
 kind: flag
 prompt: |
-  取得主机普通用户访问后，提交其主目录中保存的完整 Flag。
+  提交从主机普通用户主目录中取得的完整 User Flag。
 answer: "TTP{x4onlgicwazpqipo}"
 match: trim
 hint: |
