@@ -83,7 +83,6 @@ jobs:
           }
           trap cleanup EXIT
           docker run -d --name base-web-target --network base-web-e2e \
-            --network-alias base-web-target --memory 500m --cpus 2 --pids-limit 160 \
             ttp-base:independent >/dev/null
           ready=0
           for _ in $(seq 1 45); do
@@ -94,11 +93,13 @@ jobs:
             sleep 2
           done
           test "$ready" = 1
+          target_ip="$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' base-web-target)"
+          python3 -c 'import ipaddress,sys; ipaddress.ip_address(sys.argv[1])' "$target_ip"
           docker run --rm --name base-web-player --network base-web-e2e \
             -v "$GITHUB_WORKSPACE/labs/base/exploit.py:/exploit.py:ro" \
             -e EXPECTED_WEB_FLAG -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
             ttp-base-player:independent python /exploit.py \
-              --url http://base-web-target --ssh-host base-web-target --stage web \
+              --url "http://$target_ip" --ssh-host "$target_ip" --stage web \
               --expected-web-flag "$EXPECTED_WEB_FLAG" \
               --expected-user-flag "$EXPECTED_USER_FLAG" \
               --expected-root-flag "$EXPECTED_ROOT_FLAG"
@@ -120,7 +121,6 @@ jobs:
           }
           trap cleanup EXIT
           docker run -d --name base-full-target --network base-full-e2e \
-            --network-alias base-full-target --memory 500m --cpus 2 --pids-limit 160 \
             ttp-base:independent >/dev/null
           ready=0
           for _ in $(seq 1 45); do
@@ -131,11 +131,13 @@ jobs:
             sleep 2
           done
           test "$ready" = 1
+          target_ip="$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' base-full-target)"
+          python3 -c 'import ipaddress,sys; ipaddress.ip_address(sys.argv[1])' "$target_ip"
           docker run --rm --name base-full-player --network base-full-e2e \
             -v "$GITHUB_WORKSPACE/labs/base/exploit.py:/exploit.py:ro" \
             -e EXPECTED_WEB_FLAG -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
             ttp-base-player:independent python /exploit.py \
-              --url http://base-full-target --ssh-host base-full-target --stage full \
+              --url "http://$target_ip" --ssh-host "$target_ip" --stage full \
               --expected-web-flag "$EXPECTED_WEB_FLAG" \
               --expected-user-flag "$EXPECTED_USER_FLAG" \
               --expected-root-flag "$EXPECTED_ROOT_FLAG"
