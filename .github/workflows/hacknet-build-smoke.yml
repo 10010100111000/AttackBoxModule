@@ -6,7 +6,6 @@ on:
     paths:
       - "labs/hacknet/**"
       - "scripts/generate_hacknet_release.py"
-      - "challenges/hacknet-web/**"
   push:
     branches:
       - main
