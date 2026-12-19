@@ -8,6 +8,7 @@ on:
       - "labs/gavel/**"
   push:
     branches:
+      - main
       - lab/gavel-single-machine
       - audit/main-labs-challenge-quality-20261214
     paths:
