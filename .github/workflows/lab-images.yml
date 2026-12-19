@@ -8,7 +8,6 @@ on:
       - "catalog/lab-images.json"
       - "scripts/migrate_legacy_lab_images.py"
       - "scripts/validate_lab_image_catalog.py"
-      - ".github/workflows/lab-images.yml"
       - "scripts/generate_shocker_release.py"
   push:
     branches: [main]
@@ -17,7 +16,6 @@ on:
       - "catalog/lab-images.json"
       - "scripts/migrate_legacy_lab_images.py"
       - "scripts/validate_lab_image_catalog.py"
-      - ".github/workflows/lab-images.yml"
       - "scripts/generate_shocker_release.py"
 permissions:
   contents: read
