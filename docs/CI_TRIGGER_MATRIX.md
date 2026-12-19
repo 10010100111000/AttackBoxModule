@@ -82,3 +82,13 @@ Workflows named `*-frontend-review.yml` are review workflows, not a substitute f
 - Trigger-only changes are not permission to re-audit Labs or rerun player E2E.
 - A failed content contract is recorded as a content-check failure; it must not be relabeled as a runtime E2E failure.
 - Any future workflow added for a Lab must be assigned to one of the responsibilities above and must declare its actual input paths explicitly.
+## 8. Latest repository-wide audit
+
+- Audit baseline: `main` at `9d842e64f501ee0e75fc18dacd6b05c1e75d4584`.
+- Inventory checked: all **181** workflow files under `.github/workflows/`.
+- Trigger/workflow definitions changed since that baseline: **82** workflow files; this is a CI-only change set, with no Lab runtime, Docker, Flag or Challenge implementation files changed.
+- Final audit commit: `47d48d4183fe2435daaa28c542a0dddcccc34cbd`.
+- No player E2E workflow was started by the final audit commit. Content-contract checks may still run when their own declared content inputs change.
+- Additional corrections included missing root-level Flag-generator dependencies, missing PR coverage for Funnel and progressive Challenge content validation, removing workflow-file-only triggers from player acceptance, and making Forge release explicitly manual.
+
+This is a trigger-configuration audit, not a claim that every workflow's underlying test suite is green. Historical content-contract failures remain separate from the trigger-scope result.
