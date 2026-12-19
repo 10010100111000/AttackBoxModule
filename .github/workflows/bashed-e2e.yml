@@ -2,10 +2,9 @@ name: Bashed versioned Flag release and phpbash E2E
 
 on:
   push:
-    branches: [audit/main-labs-challenge-quality-20261214]
+    branches: [main, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/bashed/**"
-      - ".github/workflows/bashed-e2e.yml"
   pull_request:
     paths:
       - "labs/bashed/**"
