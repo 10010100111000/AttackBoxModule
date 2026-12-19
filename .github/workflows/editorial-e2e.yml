@@ -2,7 +2,7 @@ name: Editorial two-instance SSRF and GitPython E2E
 
 on:
   push:
-    branches: [audit/main-labs-challenge-quality-20261214]
+    branches: [main, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/editorial/.dockerignore"
       - "labs/editorial/Dockerfile"
@@ -14,7 +14,6 @@ on:
       - "labs/editorial/site/**"
       - "labs/editorial/tests/**"
       - "scripts/generate_editorial_release.py"
-      - ".github/workflows/editorial-e2e.yml"
   pull_request:
     paths:
       - "labs/editorial/.dockerignore"
