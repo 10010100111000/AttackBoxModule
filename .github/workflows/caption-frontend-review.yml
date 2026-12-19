@@ -18,6 +18,7 @@ on:
       - "labs/caption/tests/browser_acceptance.py"
       - "labs/caption/tests/Dockerfile.browser"
       - ".github/workflows/caption-frontend-review.yml"
+      - "labs/caption/scripts/generate_caption_release.py"
   workflow_dispatch:
 
 permissions:

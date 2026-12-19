@@ -195,6 +195,16 @@ on:
       - "scripts/migrate_legacy_lab_images.py"
       - ".github/workflows/lab-images.yml"
       - "labs/**/Dockerfile"
+      - "scripts/generate_environment_release.py"
+      - "scripts/generate_bike_release.py"
+      - "scripts/generate_base_release.py"
+      - "scripts/generate_usage_release.py"
+      - "scripts/generate_goodgames_release.py"
+      - "scripts/generate_intense_release.py"
+      - "scripts/generate_devvortex_release.py"
+      - "scripts/generate_nodeblog_release.py"
+      - "scripts/generate_django_debug_release.py"
+      - "scripts/generate_cap_release.py"
   workflow_dispatch:
 
 permissions:

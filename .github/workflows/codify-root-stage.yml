@@ -7,12 +7,14 @@ on:
       - lab/htb-codify
     paths:
       - "labs/codify/**"
+      - "scripts/generate_codify_release.py"
   pull_request:
     branches:
       - main
     paths:
       - "labs/codify/**"
 
+      - "scripts/generate_codify_release.py"
 permissions:
   contents: read
 

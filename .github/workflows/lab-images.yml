@@ -9,6 +9,7 @@ on:
       - "scripts/migrate_legacy_lab_images.py"
       - "scripts/validate_lab_image_catalog.py"
       - ".github/workflows/lab-images.yml"
+      - "scripts/generate_shocker_release.py"
   push:
     branches: [main]
     paths:
@@ -17,6 +18,7 @@ on:
       - "scripts/migrate_legacy_lab_images.py"
       - "scripts/validate_lab_image_catalog.py"
       - ".github/workflows/lab-images.yml"
+      - "scripts/generate_shocker_release.py"
 permissions:
   contents: read
 

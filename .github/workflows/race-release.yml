@@ -11,6 +11,7 @@ on:
       - labs/race/site-data/**
       - labs/race/flags/**
       - labs/race/source-lock.json
+      - "scripts/generate_race_release.py"
   workflow_dispatch:
     inputs:
       version:

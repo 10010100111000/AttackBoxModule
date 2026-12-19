@@ -22,6 +22,7 @@ on:
       - "labs/caption/scripts/smoke-test.sh"
       - "labs/caption/scripts/seed_gitbucket.py"
       - "labs/caption/tests/**"
+      - "labs/caption/scripts/generate_caption_release.py"
   pull_request:
     paths:
       - "scripts/generate_caption_release.py"
@@ -39,6 +40,7 @@ on:
       - "labs/caption/scripts/smoke-test.sh"
       - "labs/caption/scripts/seed_gitbucket.py"
       - "labs/caption/tests/**"
+      - "labs/caption/scripts/generate_caption_release.py"
   workflow_dispatch:
 permissions:
   contents: read
