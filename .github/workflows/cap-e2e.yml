@@ -4,9 +4,6 @@ on:
   pull_request:
     paths:
       - "labs/cap/**"
-      - "challenges/cap-packet-drop/**"
-      - "challenges/cap-setuid/**"
-      - ".github/workflows/cap-e2e.yml"
   workflow_dispatch:
 
 permissions:
