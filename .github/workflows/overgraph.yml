@@ -2,7 +2,7 @@ name: OverGraph Full Player and Desktop Screenshot Acceptance
 
 on:
   push:
-    branches: [lab/htb-overgraph, audit/main-labs-challenge-quality-20261214]
+    branches: [main, lab/htb-overgraph, audit/main-labs-challenge-quality-20261214]
     paths:
       - 'labs/overgraph/**'
   pull_request:
