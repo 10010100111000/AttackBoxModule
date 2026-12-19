@@ -207,12 +207,15 @@ jobs:
             if [ "$stage" != admin ]; then start_clean_target; fi
             echo "=== Clean target, public-entry replay: Soulmate $stage Challenge ==="
             export SOULMATE_STAGE="$stage"
-            export CRUSHFTP_CI_USERNAME="soulmate_${stage}_$(openssl rand -hex 4)"
-            export CRUSHFTP_CI_PASSWORD="FTP-$(openssl rand -hex 20)"
+            CRUSHFTP_CI_USERNAME="soulmate_${stage}_$(openssl rand -hex 4)"
+            export CRUSHFTP_CI_USERNAME
+            CRUSHFTP_CI_PASSWORD="FTP-$(openssl rand -hex 20)"
+            export CRUSHFTP_CI_PASSWORD
             .venv/bin/python labs/soulmate/tests/crushftp-player.py
             if [ "$stage" = user ]; then
               export CI_TEST_USERNAME="soulmate_user_ci"
-              export CI_TEST_PASSWORD="CI-$(openssl rand -hex 20)"
+              CI_TEST_PASSWORD="CI-$(openssl rand -hex 20)"
+              export CI_TEST_PASSWORD
               .venv/bin/python labs/soulmate/tests/acceptance.py
             elif [ "$stage" = root ]; then
               # Reuse the persistent account from GITHUB_ENV; the post-restart
