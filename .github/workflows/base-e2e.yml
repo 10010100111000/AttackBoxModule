@@ -1,6 +1,12 @@
 name: Base full Web-to-Root player E2E
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "labs/base/**"
+      - "scripts/attackers/base/**"
+      - "scripts/generate_base_release.py"
   pull_request:
     paths:
       - "labs/base/**"
