@@ -6,7 +6,6 @@ on:
       - "labs/base/**"
       - "scripts/attackers/base/**"
       - "scripts/generate_base_release.py"
-      - ".github/workflows/base-e2e.yml"
 
 permissions:
   contents: read
