@@ -2,16 +2,13 @@ name: VariaType build and runtime smoke
 
 on:
   push:
-    branches: [lab/htb-variatype, audit/main-labs-challenge-quality-20261214]
+    branches: [main, lab/htb-variatype, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/variatype/**"
   pull_request:
     branches: [main]
     paths:
-      - ".github/workflows/variatype-lab.yml"
       - "labs/variatype/**"
-      - "challenges/variatype/**"
-      - "challenges/variatype-web/**"
 
 permissions:
   contents: read
