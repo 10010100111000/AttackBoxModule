@@ -834,7 +834,13 @@
       "slug": "horizontall",
       "path": "labs/horizontall",
       "dockerfile": "labs/horizontall/Dockerfile",
-      "status": "unpublished"
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:horizontall-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:horizontall-sha-a01c0443f39c",
+      "published_commit": "a01c0443f39cbf0ba11266c84b5d61bf920db4a6",
+      "published_image_digest": "sha256:20272e97b66703d2315240bc69e9ddb2e31218a31226997f48bdbe075ed3179b",
+      "published_image_version": "1.0.0",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50457790696"
     },
     {
       "slug": "htb-headless",
