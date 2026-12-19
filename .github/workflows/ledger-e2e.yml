@@ -5,7 +5,7 @@ on:
       - 'labs/ledger/**'
       - 'scripts/generate_ledger_release.py'
   push:
-    branches: [lab/ledger-invoice-boundaries, audit/main-labs-challenge-quality-20261214]
+    branches: [main, lab/ledger-invoice-boundaries, audit/main-labs-challenge-quality-20261214]
     paths:
       - 'labs/ledger/**'
       - 'scripts/generate_ledger_release.py'
