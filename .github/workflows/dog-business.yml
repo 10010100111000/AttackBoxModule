@@ -1,14 +1,14 @@
-name: Dog native CMS business acceptance
 on:
-  pus
-      - "scripts/generate_dog_release.py"h:
+  push:
     branches: [main, lab/dog, lab/dog-stage-integration, audit/main-labs-challenge-quality-20261214]
     paths:
-      - 'labs/dog/**'
-  pul
-      - "scripts/generate_dog_release.py"l_request:
+      - "labs/dog/**"
+      - "scripts/generate_dog_release.py"
+  pull_request:
     paths:
-      - 'labs/dog/**'
+      - "labs/dog/**"
+      - "scripts/generate_dog_release.py"
+
 permissions:
   contents: read
 jobs:

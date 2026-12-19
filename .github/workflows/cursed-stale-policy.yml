@@ -1,16 +1,12 @@
-name: Cursed Stale Policy versioned Flag and real-browser E2E
-
 on:
   pull_request:
     paths:
       - "labs/cursed-stale-policy/**"
       - "scripts/generate_cursed_stale_policy_release.py"
-      - "scripts/generate_cursed_stale_policy_release.py"
   push:
     branches: [main]
     paths:
       - "labs/cursed-stale-policy/**"
-      - "scripts/generate_cursed_stale_policy_release.py"
       - "scripts/generate_cursed_stale_policy_release.py"
   workflow_dispatch:
     inputs:
