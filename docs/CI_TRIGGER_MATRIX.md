@@ -86,9 +86,13 @@ Workflows named `*-frontend-review.yml` are review workflows, not a substitute f
 
 - Audit baseline: `main` at `9d842e64f501ee0e75fc18dacd6b05c1e75d4584`.
 - Inventory checked: all **181** workflow files under `.github/workflows/`.
-- Trigger/workflow definitions changed since that baseline: **82** workflow files; this is a CI-only change set, with no Lab runtime, Docker, Flag or Challenge implementation files changed.
-- Final audit commit: `47d48d4183fe2435daaa28c542a0dddcccc34cbd`.
-- No player E2E workflow was started by the final audit commit. Content-contract checks may still run when their own declared content inputs change.
-- Additional corrections included missing root-level Flag-generator dependencies, missing PR coverage for Funnel and progressive Challenge content validation, removing workflow-file-only triggers from player acceptance, and making Forge release explicitly manual.
+- Trigger/workflow definitions changed since that baseline: **98** workflow files. The cumulative change set contains only CI workflow definitions plus this matrix document; no Lab runtime, Docker, Flag or Challenge implementation files were changed.
+- Latest CI-only commit: `85d108dbeeb9b07305463b741c82fc12bce3aa05`.
+- The latest commit itself started **zero** Actions workflows.
+- The trigger audit now checks both root-level `scripts/generate_<lab>_release.py` files and Lab-local generators such as `labs/<slug>/scripts/generate_release.py`.
+- Missing generator dependencies were added to Caption, Codify Root Stage, Race release, Lab Images, and the shared Web Curriculum validation paths.
+- Fourteen expensive Frontend Review workflows had their own workflow YAML removed from their path filters, preventing a workflow edit from starting that same browser review.
+- Lab Images no longer watches its own workflow YAML. Its earlier run on the preceding commit completed successfully; the image build and publish jobs were skipped because no Lab image inputs changed.
+- The Web Curriculum consistency run on the preceding commit completed successfully. It is a static consistency check, not a player E2E.
 
-This is a trigger-configuration audit, not a claim that every workflow's underlying test suite is green. Historical content-contract failures remain separate from the trigger-scope result.
+This is a trigger-configuration audit, not a claim that every workflow's underlying test suite is green. Historical content-contract failures remain separate from the trigger-scope result. No player E2E was rerun as part of this continuation.
