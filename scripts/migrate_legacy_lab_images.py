@@ -7,10 +7,14 @@ identical before changing the Catalog.
 """
 from __future__ import annotations
 
+import base64
 import json
 import os
+import re
 import subprocess
 from pathlib import Path
+from urllib.parse import urlencode, urljoin
+from urllib.request import Request, urlopen
 
 CATALOG = Path("catalog/web-curriculum.json")
 OWNER = os.environ.get("GITHUB_REPOSITORY_OWNER", "").lower()
@@ -20,6 +24,60 @@ RUN_URL = (
     f'{os.environ.get("GITHUB_REPOSITORY", "10010100111000/AttackBoxModule")}/'
     f'actions/runs/{os.environ.get("GITHUB_RUN_ID", "unknown")}'
 )
+
+
+def registry_token() -> str:
+    user = os.environ["REGISTRY_USER"]
+    password = os.environ["REGISTRY_TOKEN"]
+    credentials = base64.b64encode(f"{user}:{password}".encode()).decode()
+    query = urlencode({"service": "ghcr.io", "scope": f"repository:{OWNER}/attackbox-labs:pull"})
+    request = Request(
+        "https://ghcr.io/token?" + query,
+        headers={"Authorization": "Basic " + credentials},
+    )
+    with urlopen(request, timeout=30) as response:
+        payload = json.load(response)
+    token = payload.get("token") or payload.get("access_token")
+    if not token:
+        raise SystemExit("GHCR did not issue a read token; refusing legacy migration")
+    return token
+
+
+def list_registry_tags(token: str) -> list[str]:
+    tags: list[str] = []
+    url = f"https://ghcr.io/v2/{OWNER}/attackbox-labs/tags/list?n=1000"
+    while url:
+        request = Request(url, headers={"Authorization": "Bearer " + token})
+        with urlopen(request, timeout=30) as response:
+            payload = json.load(response)
+            tags.extend(payload.get("tags") or [])
+            link = response.headers.get("Link", "")
+        match = re.search(r'<([^>]+)>;\s*rel="next"', link)
+        url = urljoin(url, match.group(1)) if match else None
+    return tags
+
+
+def registry_digest(token: str, tag: str) -> str | None:
+    request = Request(
+        f"https://ghcr.io/v2/{OWNER}/attackbox-labs/manifests/{tag}",
+        method="HEAD",
+        headers={
+            "Authorization": "Bearer " + token,
+            "Accept": ", ".join([
+                "application/vnd.oci.image.index.v1+json",
+                "application/vnd.oci.image.manifest.v1+json",
+                "application/vnd.docker.distribution.manifest.list.v2+json",
+                "application/vnd.docker.distribution.manifest.v2+json",
+            ]),
+        },
+    )
+    try:
+        with urlopen(request, timeout=30) as response:
+            return response.headers.get("Docker-Content-Digest")
+    except Exception as error:
+        if getattr(error, "code", None) == 404:
+            return None
+        raise
 
 
 def inspect_digest(image: str) -> str | None:
@@ -41,12 +99,13 @@ def inspect_digest(image: str) -> str | None:
 def main() -> None:
     if not OWNER:
         raise SystemExit("GITHUB_REPOSITORY_OWNER is required")
+    token = registry_token()
+    all_tags = list_registry_tags(token)
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
     migrated = []
     for machine in catalog["machines"]:
         slug = machine["id"]
-        current_version = machine.get("published_image_version")
-        if current_version:
+        if machine.get("published_image_version"):
             continue
         current_image = machine.get("published_image")
         if not current_image:
@@ -72,6 +131,22 @@ def main() -> None:
                 continue
             source, source_digest = candidate, candidate_digest
             break
+
+        # Some old Catalog entries retained a digest but no immutable SHA tag.
+        # Search all package tags for that exact digest instead of guessing latest.
+        if not source and expected_digest:
+            candidates = [
+                tag for tag in all_tags
+                if tag.startswith(slug + "-") and tag not in {ref[len(prefix):] for ref in refs}
+            ]
+            candidates.sort(key=lambda tag: (not "-sha-" in tag, tag))
+            for tag in candidates:
+                if registry_digest(token, tag) == expected_digest:
+                    source = prefix + tag
+                    source_digest = expected_digest
+                    print(f"{slug}: recovered matching legacy source tag by Catalog digest: {tag}")
+                    break
+
         if not source or not source_digest:
             raise SystemExit(f"{slug}: no legacy tag matches the Catalog digest; refusing migration")
 
@@ -121,7 +196,7 @@ def main() -> None:
             encoding="utf-8",
         )
     print(f"Legacy image migration complete: {len(migrated)} migrated, no image builds or E2E.")
-    
+
 
 if __name__ == "__main__":
     main()
