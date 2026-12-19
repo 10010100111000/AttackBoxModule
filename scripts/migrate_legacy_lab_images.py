@@ -89,14 +89,18 @@ def registry_digest(token: str, tag: str) -> str | None:
 
 
 def inspect_digest(image: str) -> str | None:
-    result = subprocess.run(
-        ["docker", "buildx", "imagetools", "inspect", image],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-        timeout=90,
-    )
+    try:
+        result = subprocess.run(
+            ["docker", "buildx", "imagetools", "inspect", image],
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            check=False,
+            timeout=90,
+        )
+    except subprocess.TimeoutExpired:
+        print(f"Timed out inspecting registry manifest: {image}", flush=True)
+        return None
     if result.returncode:
         return None
     for line in result.stdout.splitlines():
@@ -201,8 +205,8 @@ def main() -> None:
                     check=True,
                     timeout=90,
                 )
-            except subprocess.CalledProcessError:
-                block(machine, f"registry manifest copy failed for {target}; source was left unchanged")
+            except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+                block(machine, f"registry manifest copy failed or timed out for {target}; source was left unchanged")
                 blocked.append(slug)
                 continue
             target_digest = inspect_digest(target)
