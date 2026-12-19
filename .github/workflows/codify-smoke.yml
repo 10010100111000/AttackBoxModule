@@ -7,21 +7,15 @@ on:
       - lab/htb-codify
     paths:
       - "labs/codify/**"
-      - "challenges/codify-web/**"
-      - "challenges/codify-root/**"
       - "scripts/generate_codify_release.py"
       - ".github/workflows/codify-e2e.yml"
-      - ".github/workflows/codify-smoke.yml"
   pull_request:
     branches:
       - main
     paths:
       - "labs/codify/**"
-      - "challenges/codify-web/**"
-      - "challenges/codify-root/**"
       - "scripts/generate_codify_release.py"
       - ".github/workflows/codify-e2e.yml"
-      - ".github/workflows/codify-smoke.yml"
 
 permissions:
   contents: read
