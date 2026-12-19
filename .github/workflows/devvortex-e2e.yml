@@ -3,12 +3,11 @@ name: Devvortex real Joomla disclosure and template execution E2E
 on:
   push:
     branches:
+      - main
       - audit/main-labs-challenge-quality-20261214
     paths:
       - "labs/devvortex/**"
-      - "challenges/devvortex/**"
       - "scripts/generate_devvortex_release.py"
-      - ".github/workflows/devvortex-e2e.yml"
   pull_request:
     paths:
       - "labs/devvortex/**"
