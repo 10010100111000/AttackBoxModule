@@ -4,9 +4,9 @@ on:
   pull_request:
     paths:
       - "labs/shocker/**"
-      - ".github/workflows/shocker-e2e.yml"
   push:
     branches:
+      - main
       - audit/main-labs-challenge-quality-20261214
     paths:
       - "labs/shocker/**"
