@@ -2,16 +2,11 @@ name: Down progressive Challenge E2E
 on:
   push:
     branches:
+      - main
       - audit/main-labs-challenge-quality-20261214
     paths:
       - 'labs/down/**'
-      - 'challenges/down/**'
-      - 'challenges/down-source-review/**'
-      - 'challenges/down-tcp-shell/**'
-      - 'challenges/down-ssh-credential/**'
-      - 'challenges/down-vault-recovery/**'
       - 'scripts/generate_down_release.py'
-      - '.github/workflows/down-e2e.yml'
   pull_request:
     paths:
       - 'labs/down/**'
