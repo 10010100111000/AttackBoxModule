@@ -2,7 +2,7 @@ name: Delivery single-target build and player E2E
 
 on:
   push:
-    branches: [lab/htb-delivery, audit/main-frontend-review, audit/main-labs-challenge-quality-20261214]
+    branches: [main, lab/htb-delivery, audit/main-frontend-review, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/delivery/.dockerignore"
       - "labs/delivery/Dockerfile"
