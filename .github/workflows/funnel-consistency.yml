@@ -5,20 +5,13 @@ on:
     branches: [review/funnel]
     paths:
       - 'labs/funnel/**'
-      - 'challenges/funnel/**'
-      - 'reports/funnel/**'
       - 'scripts/generate_funnel_release.py'
       - 'scripts/test_generate_funnel_release.py'
-      - '.github/workflows/funnel-consistency.yml'
   pull_request:
     paths:
       - "labs/funnel/**"
-      - "challenges/funnel/**"
-      - "reports/funnel/**"
       - "scripts/generate_funnel_release.py"
       - "scripts/test_generate_funnel_release.py"
-      - ".github/workflows/funnel-*.yml"
-      - "catalog/web-curriculum.json"
   workflow_dispatch:
 
 permissions:
