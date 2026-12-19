@@ -10,7 +10,6 @@ on:
     paths:
       - "labs/forge/**"
       - "scripts/generate_forge_release.py"
-      - ".github/workflows/forge-e2e.yml"
       - ".github/workflows/forge-release.yml"
 permissions:
   contents: read
