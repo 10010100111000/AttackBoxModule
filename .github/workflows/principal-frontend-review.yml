@@ -33,7 +33,7 @@ jobs:
         run: |
           docker run -d --name principal-frontend --memory 768m --cpus 2 --pids-limit 160 --security-opt no-new-privileges --cap-drop ALL --cap-add SETUID --cap-add SETGID --cap-add SYS_CHROOT --cap-add NET_BIND_SERVICE -p 127.0.0.1:18080:8080 -p 127.0.0.1:18022:22 principal-frontend
           ready=0
-          for attempt in $(seq 1 90); do
+          for _ in $(seq 1 90); do
             state=$(docker inspect -f '{{.State.Status}}' principal-frontend)
             health=$(docker inspect -f '{{.State.Health.Status}}' principal-frontend)
             if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs principal-frontend; exit 1; fi
