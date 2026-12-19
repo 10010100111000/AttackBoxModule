@@ -7,13 +7,6 @@ on:
       - "labs/forgot/**"
       - "challenges/forgot-web/**"
       - "challenges/forgot-root/**"
-      - "catalog/machine-research.json"
-      - "catalog/web-curriculum.json"
-      - "docs/research/HTB_FORGOT_RESEARCH.md"
-      - "docs/WEB_MACHINE_CANDIDATE_CATALOG.md"
-      - "docs/LAB_SKILL_COVERAGE.md"
-      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
-      - ".github/workflows/forgot-checks.yml"
       - ".github/workflows/forgot-build.yml"
   pull_request:
     branches: [main]
@@ -21,13 +14,6 @@ on:
       - "labs/forgot/**"
       - "challenges/forgot-web/**"
       - "challenges/forgot-root/**"
-      - "catalog/machine-research.json"
-      - "catalog/web-curriculum.json"
-      - "docs/research/HTB_FORGOT_RESEARCH.md"
-      - "docs/WEB_MACHINE_CANDIDATE_CATALOG.md"
-      - "docs/LAB_SKILL_COVERAGE.md"
-      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
-      - ".github/workflows/forgot-checks.yml"
       - ".github/workflows/forgot-build.yml"
 
 concurrency:
