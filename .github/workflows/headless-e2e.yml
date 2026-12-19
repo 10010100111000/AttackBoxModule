@@ -4,13 +4,10 @@ on:
   pull_request:
     paths:
       - "labs/htb-headless/**"
-      - "challenges/headless/**"
-      - "challenges/htb-headless-report-review/**"
       - "scripts/generate_headless_release.py"
-      - ".github/workflows/headless-e2e.yml"
-      - ".github/workflows/headless-release.yml"
   push:
     branches:
+      - main
       - audit/main-labs-challenge-quality-20261214
     paths:
       - "labs/htb-headless/**"
