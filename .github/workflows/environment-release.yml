@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
     paths:
-      - .github/workflows/environment-release.yml
       - scripts/generate_environment_release.py
       - labs/environment/Dockerfile
       - labs/environment/app/**
@@ -12,16 +11,12 @@ on:
       - labs/environment/scripts/**
       - labs/environment/flags/**
       - labs/environment/source-lock.json
-      - challenges/environment/**
-      - challenges/environment-web/**
   pull_request:
     paths:
       - ".github/workflows/environment-release.yml"
       - "scripts/generate_environment_release.py"
       - "labs/environment/app/**"
       - "labs/environment/flags/**"
-      - "challenges/environment/**"
-      - "challenges/environment-web/**"
   workflow_dispatch:
     inputs:
       version:

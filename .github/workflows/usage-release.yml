@@ -10,7 +10,6 @@ on:
       - "labs/usage/scripts/**"
       - "labs/usage/tests/**"
       - "scripts/generate_usage_release.py"
-      - ".github/workflows/usage-release.yml"
   workflow_dispatch:
     inputs:
       version:

@@ -29,7 +29,6 @@ on:
       - "labs/previous/pages/**"
       - "labs/previous/public/**"
       - "labs/previous/tests/browser_ui.py"
-      - ".github/workflows/previous-browser.yml"
 
 permissions:
   contents: read

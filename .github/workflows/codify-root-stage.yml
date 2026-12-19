@@ -12,7 +12,6 @@ on:
       - main
     paths:
       - "labs/codify/**"
-      - ".github/workflows/codify-root-stage.yml"
 
 permissions:
   contents: read

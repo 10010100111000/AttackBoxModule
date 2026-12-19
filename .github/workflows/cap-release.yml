@@ -7,9 +7,6 @@ on:
     paths:
       - "scripts/generate_cap_release.py"
       - "labs/cap/flags/**"
-      - "challenges/cap-packet-drop/**"
-      - "challenges/cap-setuid/**"
-      - ".github/workflows/cap-release.yml"
   workflow_dispatch:
     inputs:
       version:

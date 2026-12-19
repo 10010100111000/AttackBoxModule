@@ -9,7 +9,6 @@ on:
     branches: [main]
     paths:
       - "labs/expressway/**"
-      - ".github/workflows/expressway-player-path.yml"
   workflow_dispatch:
 
 permissions:
