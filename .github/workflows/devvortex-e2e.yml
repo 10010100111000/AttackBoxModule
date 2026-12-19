@@ -11,9 +11,7 @@ on:
   pull_request:
     paths:
       - "labs/devvortex/**"
-      - "challenges/devvortex/**"
       - "scripts/generate_devvortex_release.py"
-      - ".github/workflows/devvortex-e2e.yml"
 
 permissions:
   contents: read
