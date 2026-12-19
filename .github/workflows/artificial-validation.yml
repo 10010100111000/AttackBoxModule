@@ -7,10 +7,6 @@ on:
       - "challenges/artificial-web/**"
       - "scripts/generate_artificial_release.py"
       - "scripts/test_generate_artificial_release.py"
-      - "catalog/web-curriculum.json"
-      - "docs/LAB_SKILL_COVERAGE.md"
-      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
-      - ".github/workflows/artificial-validation.yml"
   workflow_dispatch:
 permissions:
   contents: write
