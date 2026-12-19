@@ -10,7 +10,6 @@ on:
     paths:
       - 'labs/health/**'
       - 'scripts/generate_health_release.py'
-      - '.github/workflows/health-e2e.yml'
   workflow_dispatch:
 
 permissions:
