@@ -4,16 +4,12 @@ on:
   pull_request:
     paths:
       - "labs/alert/**"
-      - "challenges/alert/**"
       - "scripts/generate_alert_release.py"
-      - ".github/workflows/alert.yml"
   push:
     branches: [main]
     paths:
       - "labs/alert/**"
-      - "challenges/alert/**"
       - "scripts/generate_alert_release.py"
-      - ".github/workflows/alert.yml"
   workflow_dispatch:
     inputs:
       version:
