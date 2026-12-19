@@ -5,14 +5,11 @@ on:
   # changes as well as verifier changes; build-smoke remains the fast gate.
   push:
     branches:
+      - main
       - lab/htb-hacknet
       - audit/main-frontend-review
       - audit/main-labs-challenge-quality-20261214
     paths:
-      - .github/workflows/hacknet-player-path.yml
-      - challenges/hacknet-web/**
-      - challenges/hacknet-social/**
-      - challenges/from-mikey-to-root/**
       - scripts/generate_hacknet_release.py
       - labs/hacknet/HackNet/settings.py
       - labs/hacknet/SocialNetwork/views.py
