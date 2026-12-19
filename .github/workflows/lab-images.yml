@@ -211,7 +211,7 @@ jobs:
           legacy_source = ''
           legacy_target = ''
           legacy_digest = ''
-          if not versions:
+          if not machine.get('published_image_version'):
               legacy_refs = [machine.get('published_image_immutable_tag'), machine.get('published_image')]
               legacy_refs = list(dict.fromkeys(ref for ref in legacy_refs if ref))
               if legacy_refs:
@@ -236,7 +236,8 @@ jobs:
                       raise SystemExit(f'Legacy migration target already exists with a different digest: {legacy_target}')
                   if not target_digest:
                       legacy_source = legacy_ref
-                  versions = [((1, 0, 0), legacy_target)]
+                  if not any(version_tuple == (1, 0, 0) for version_tuple, _ in versions):
+                      versions.append(((1, 0, 0), legacy_target))
                   print(f'Bootstrapping legacy {slug} image as v1.0.0 from {legacy_tag}')
           matching = []
           if sha_digest:
