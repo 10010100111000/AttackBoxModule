@@ -1,6 +1,10 @@
 name: Precious build and ordinary PDF smoke CI
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "labs/precious/**"
   pull_request:
     paths:
       - "labs/precious/**"
