@@ -10,11 +10,8 @@ on:
   pull_request:
     paths:
       - "labs/artificial/**"
-      - "challenges/artificial/**"
-      - "challenges/artificial-web/**"
       - "scripts/generate_artificial_release.py"
       - "scripts/test_generate_artificial_release.py"
-      - ".github/workflows/artificial-e2e.yml"
   workflow_dispatch:
 
 permissions:
