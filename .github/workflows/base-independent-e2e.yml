@@ -12,7 +12,6 @@ on:
       - "labs/base/**"
       - "scripts/attackers/base/**"
       - "scripts/generate_base_release.py"
-      - ".github/workflows/base-independent-e2e.yml"
   workflow_dispatch:
 
 permissions:
