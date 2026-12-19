@@ -44,7 +44,6 @@ on:
       - "labs/horizontall/tests/vulnerable_source_fingerprint.sh"
       - "labs/horizontall/tests/bookshelf_object_filter_smoke.js"
       - "labs/horizontall/tests/fixtures/**"
-      - ".github/workflows/horizontall-lab.yml"
   workflow_dispatch:
 permissions:
   contents: read
