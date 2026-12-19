@@ -37,7 +37,7 @@ jobs:
           docker run -d --name titanic-frontend --memory 1536m --cpus 2 --pids-limit 256 -p 127.0.0.1:80:80 ttp-titanic:frontend
           echo "127.0.0.1 dev.titanic.trytopwn.test" | sudo tee -a /etc/hosts
           ready=0
-          for attempt in $(seq 1 150); do
+          for _ in $(seq 1 150); do
             state=$(docker inspect -f '{{.State.Status}}' titanic-frontend)
             health=$(docker inspect -f '{{.State.Health.Status}}' titanic-frontend)
             if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs titanic-frontend; exit 1; fi
