@@ -2,7 +2,7 @@ name: Artificial Challenge content contract
 
 on:
   push:
-    branches: [audit/main-labs-challenge-quality-20261214]
+    branches: [main, audit/main-labs-challenge-quality-20261214]
     paths:
       - "challenges/artificial-web/**"
       - "challenges/artificial/**"

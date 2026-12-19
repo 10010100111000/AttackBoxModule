@@ -3,6 +3,7 @@ name: Strutted Challenge content validation
 on:
   push:
     branches:
+      - main
       - audit/main-labs-challenge-quality-20261214
     paths:
       - "challenges/strutted-web/**"

@@ -1,5 +1,13 @@
 name: Artificial six-stage authoring and Flag validation
 on:
+  push:
+    branches: [main]
+    paths:
+      - "labs/artificial/**"
+      - "challenges/artificial/**"
+      - "challenges/artificial-web/**"
+      - "scripts/generate_artificial_release.py"
+      - "scripts/test_generate_artificial_release.py"
   pull_request:
     paths:
       - "labs/artificial/**"

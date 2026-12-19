@@ -2,7 +2,7 @@ name: Caption Challenge content contract
 
 on:
   push:
-    branches: [audit/main-labs-challenge-quality-20261214, lab/htb-caption]
+    branches: [main, audit/main-labs-challenge-quality-20261214, lab/htb-caption]
     paths:
       - "challenges/caption-cache-poisoning/**"
       - "challenges/caption-file-traversal/**"

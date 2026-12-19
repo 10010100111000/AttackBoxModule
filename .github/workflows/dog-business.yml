@@ -1,10 +1,9 @@
 name: Dog native CMS business acceptance
 on:
   push:
-    branches: [lab/dog, lab/dog-stage-integration, audit/main-labs-challenge-quality-20261214]
+    branches: [main, lab/dog, lab/dog-stage-integration, audit/main-labs-challenge-quality-20261214]
     paths:
       - 'labs/dog/**'
-      - '.github/workflows/dog-business.yml'
   pull_request:
     paths:
       - 'labs/dog/**'

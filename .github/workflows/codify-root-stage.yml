@@ -7,7 +7,6 @@ on:
       - lab/htb-codify
     paths:
       - "labs/codify/**"
-      - ".github/workflows/codify-root-stage.yml"
   pull_request:
     branches:
       - main

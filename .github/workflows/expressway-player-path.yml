@@ -2,10 +2,9 @@ name: Expressway manual player-path validation
 
 on:
   push:
-    branches: [lab/htb-expressway, lab/htb-expressway-final, audit/main-labs-challenge-quality-20261214]
+    branches: [main, lab/htb-expressway, lab/htb-expressway-final, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/expressway/**"
-      - ".github/workflows/expressway-player-path.yml"
   pull_request:
     branches: [main]
     paths:

@@ -16,10 +16,9 @@ on:
       - "labs/usage/flags/**"
       - "labs/usage/tests/normal_business.py"
       - "labs/usage/tests/attack_chain.py"
-      - ".github/workflows/usage-business.yml"
       - "labs/usage/tests/receiver.py"
   push:
-    branches: [audit/main-labs-challenge-quality-20261214]
+    branches: [main, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/usage/Dockerfile"
       - "labs/usage/composer.json"

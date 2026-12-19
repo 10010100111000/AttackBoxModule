@@ -3,6 +3,7 @@ name: Usage desktop Chromium UI review
 on:
   push:
     branches:
+      - main
       - audit/main-labs-challenge-quality-20261214
     paths:
       - "labs/usage/Dockerfile"
@@ -16,7 +17,6 @@ on:
       - "labs/usage/scripts/**"
       - "labs/usage/flags/**"
       - "labs/usage/tests/browser_ui.py"
-      - ".github/workflows/usage-browser.yml"
   workflow_dispatch:
 
 permissions:

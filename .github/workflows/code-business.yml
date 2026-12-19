@@ -1,15 +1,10 @@
 name: Code native editor and Flag acceptance
 on:
   push:
-    branches: [lab/htb-code]
+    branches: [main, lab/htb-code]
     paths:
       - 'labs/code/**'
       - 'scripts/generate_code_release.py'
-      - 'challenges/code/**'
-      - 'challenges/code-editor/**'
-      - 'challenges/code-night-shift/**'
-      - '.github/workflows/code-business.yml'
-      - 'scripts/verify_code_challenges.py'
   pull_request:
     paths:
       - 'labs/code/**'

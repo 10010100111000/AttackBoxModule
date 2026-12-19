@@ -2,7 +2,7 @@ name: Pollution independent Challenge player-path validation
 
 on:
   push:
-    branches: [lab/htb-pollution, audit/main-labs-challenge-quality-20261214]
+    branches: [main, lab/htb-pollution, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/pollution/Dockerfile"
       - "labs/pollution/source-lock.json"
@@ -14,7 +14,6 @@ on:
       - "labs/pollution/sql/**"
       - "labs/pollution/flags/**"
       - "labs/pollution/tests/**"
-      - ".github/workflows/pollution-player-path.yml"
   workflow_dispatch:
 
 permissions:

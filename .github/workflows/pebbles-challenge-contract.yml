@@ -7,7 +7,6 @@ on:
       - "challenges/camera-database/Camera Database.md"
       - "labs/pebbles/flags/releases/**"
       - "labs/pebbles/flags/root.txt"
-      - ".github/workflows/pebbles-challenge-contract.yml"
   pull_request:
     paths:
       - "challenges/camera-database/Camera Database.md"
