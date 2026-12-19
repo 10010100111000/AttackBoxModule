@@ -5,13 +5,17 @@ on:
   pull_request:
     paths:
       - "labs/**"
+      - "catalog/lab-images.json"
       - "scripts/migrate_legacy_lab_images.py"
+      - "scripts/validate_lab_image_catalog.py"
       - ".github/workflows/lab-images.yml"
   push:
     branches: [main]
     paths:
       - "labs/**"
+      - "catalog/lab-images.json"
       - "scripts/migrate_legacy_lab_images.py"
+      - "scripts/validate_lab_image_catalog.py"
       - ".github/workflows/lab-images.yml"
 permissions:
   contents: read
@@ -22,6 +26,7 @@ env:
 
 jobs:
   plan:
+    needs: migrate-legacy
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
@@ -64,8 +69,23 @@ jobs:
               ['git', 'diff', '--name-only', '--diff-filter=ACMRT', f'{base}...{head}'],
               text=True
           ).splitlines()
+          if event == 'push':
+              subprocess.run(['git', 'fetch', 'origin', 'main'], check=True)
+              catalog_ref = 'origin/main'
+          else:
+              catalog_ref = head
+          catalog_text = subprocess.check_output(
+              ['git', 'show', f'{catalog_ref}:catalog/lab-images.json'], text=True
+          )
+          catalog = json.loads(catalog_text)
+          image_entries = {entry['slug']: entry for entry in catalog['images']}
+          subprocess.run(['python3', 'scripts/validate_lab_image_catalog.py'], check=True)
           selected_dirs = set()
           root_rel = root.relative_to(repo)
+          if 'catalog/lab-images.json' in changed:
+              for entry in catalog['images']:
+                  if entry.get('status') == 'unpublished':
+                      selected_dirs.add((repo / entry['path']).resolve())
           for name in changed:
               path = Path(name)
               try:
@@ -101,6 +121,8 @@ jobs:
               if slug in slugs:
                   raise SystemExit(f'duplicate Lab slug: {slug}')
               slugs.add(slug)
+              if slug not in image_entries:
+                  raise SystemExit(f'{slug}: Dockerfile exists but no catalog/lab-images.json entry exists')
               image = f'attackbox-lab-check:{slug}'
               items.append({'context': directory.relative_to(repo).as_posix(), 'slug': slug, 'image': image})
 
@@ -147,19 +169,19 @@ jobs:
         run: python3 scripts/migrate_legacy_lab_images.py
       - name: Validate migrated Catalog
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: python3 scripts/validate_web_curriculum.py
+        run: python3 scripts/validate_lab_image_catalog.py
       - name: Commit migrated image metadata
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add catalog/web-curriculum.json
+          git add catalog/lab-images.json
           if git diff --cached --quiet; then
             echo "No legacy image metadata needed migration."
             exit 0
           fi
-          git commit -m "chore(catalog): pin legacy Lab images to v1.0.0"
+          git commit -m "chore(catalog): pin legacy Lab images to immutable versions"
           pushed=false
           for attempt in 1 2 3 4 5; do
             if git push origin HEAD:main; then
@@ -222,8 +244,8 @@ jobs:
           repository = f'{os.environ["OWNER"].lower()}/attackbox-labs'
           slug = os.environ['SLUG']
           sha_tag = f'{slug}-sha-{os.environ["GITHUB_SHA"][:12]}'
-          catalog = json.loads(Path('catalog/web-curriculum.json').read_text())
-          machine = next((m for m in catalog['machines'] if m['id'] == slug), None)
+          catalog = json.loads(Path('catalog/lab-images.json').read_text())
+          machine = next((m for m in catalog['images'] if m['slug'] == slug), None)
           if machine is None:
               raise SystemExit(f'Lab {slug} is missing from catalog; refusing release')
           credentials = base64.b64encode((os.environ['REGISTRY_USER'] + ':' + os.environ['REGISTRY_TOKEN']).encode()).decode()
@@ -855,13 +877,13 @@ jobs:
           python3 <<'PY'
           import json
           from pathlib import Path
-          catalog_path = Path("catalog/web-curriculum.json")
+          catalog_path = Path("catalog/lab-images.json")
           catalog = json.loads(catalog_path.read_text())
           records = [json.loads(p.read_text()) for p in sorted(Path("release-records").glob("*.json"))]
           if not records:
               print("No Lab image was successfully published in this run; no Catalog update is needed.")
               raise SystemExit(0)
-          machines = {m["id"]: m for m in catalog["machines"]}
+          machines = {m["slug"]: m for m in catalog["images"]}
           for record in records:
               machine = machines.get(record["slug"])
               if machine is None:
@@ -911,18 +933,20 @@ jobs:
                       history.append(previous)
               machine["published_image"] = record["image"]
               machine["published_image_immutable_tag"] = record["immutable_tag"]
+              machine["status"] = "versioned"
+              machine.pop("image_migration_error", None)
               machine["published_commit"] = record["commit"]
               machine["published_image_digest"] = record["digest"]
               machine["published_image_version"] = record["version"]
               machine["image_publish_evidence"] = record["run_url"]
           catalog_path.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + chr(10))
           PY
-          python3 scripts/validate_web_curriculum.py
+          python3 scripts/validate_lab_image_catalog.py
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add catalog/web-curriculum.json
+          git add catalog/lab-images.json
           if git diff --cached --quiet; then
-            echo "Catalog already contains the published image metadata."
+            echo "Image catalog already contains the published image metadata."
           else
             git commit -m "chore(catalog): record published Lab image versions"
             pushed=false
