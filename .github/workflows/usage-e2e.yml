@@ -10,7 +10,6 @@ on:
     paths:
       - "labs/usage/**"
       - "scripts/generate_usage_release.py"
-      - ".github/workflows/usage-e2e.yml"
   workflow_dispatch:
 
 permissions:
