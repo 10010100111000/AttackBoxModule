@@ -58,3 +58,5 @@ Lab 只有在最终 PR 提交上完成真实业务、数据库初始数据、权
 - 只有 Dockerfile、镜像内源码、依赖、初始化逻辑或其他实际进入镜像的构建输入变化才构建镜像。仅 Challenge 文案、Quiz/Hint、测试脚本、Catalog、文档或不进入镜像的 CI 配置变化不构建镜像。
 - 不得按 Lab slug 设置永久排除名单。所有 Lab 使用同一发布门禁；真实阻断只影响对应 Lab，并记录具体原因和解除条件。
 - 正式版本标签不可变，部署不得依赖 `latest`。保留旧版本以供回滚。不得因 CI 架构调整而重新审查已完成 Lab 或无差别重跑历史 E2E。
+- **唯一镜像清单**：所有直接位于 `labs/<slug>/Dockerfile` 的靶机统一登记在 `catalog/lab-images.json`，一台 Lab 一条记录；该文件必须与实际 Dockerfile 清单一一对应。镜像版本、Digest、Git SHA、发布证据、历史版本和迁移状态只在此处维护。
+- `catalog/web-curriculum.json` 只维护 Web 课程、技能和 E2E 证据，不得再作为通用镜像发布数据库；非 Web Lab 同样必须进入 `catalog/lab-images.json`。
