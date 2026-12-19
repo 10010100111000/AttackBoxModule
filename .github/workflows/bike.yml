@@ -1,6 +1,11 @@
 name: Bike real SSTI end-to-end acceptance
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "labs/bike/**"
+      - "scripts/generate_bike_release.py"
   pull_request:
     paths:
       - "labs/bike/**"
