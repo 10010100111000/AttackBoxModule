@@ -4,6 +4,7 @@ on:
   push:
     branches: [main, lab/crossfit, audit/main-frontend-review, audit/main-labs-challenge-quality-20261214]
     paths:
+      - "scripts/generate_crossfit_release.py"
       - "labs/crossfit/**"
       - "!labs/crossfit/README.md"
       - "!labs/crossfit/SOURCE-LOCK.md"

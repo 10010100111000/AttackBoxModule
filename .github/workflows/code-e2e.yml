@@ -1,6 +1,7 @@
 name: Code independent Web to Root Flag E2E
 on:
-  pull_request:
+  pul
+      - "scripts/generate_code_release.py"l_request:
     paths:
       - "labs/code/Dockerfile"
       - "labs/code/app/**"
@@ -8,7 +9,8 @@ on:
       - "labs/code/tests/**"
       - "labs/code/flags/**"
 
-  push:
+  pus
+      - "scripts/generate_code_release.py"h:
     branches: [main, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/code/Dockerfile"

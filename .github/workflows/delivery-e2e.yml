@@ -4,6 +4,7 @@ on:
   push:
     branches: [main, lab/htb-delivery, audit/main-frontend-review, audit/main-labs-challenge-quality-20261214]
     paths:
+      - "scripts/generate_delivery_release.py"
       - "labs/delivery/.dockerignore"
       - "labs/delivery/Dockerfile"
       - "labs/delivery/config/**"
@@ -13,6 +14,7 @@ on:
       - "labs/delivery/tests/**"
   pull_request:
     paths:
+      - "scripts/generate_delivery_release.py"
       - "labs/delivery/.dockerignore"
       - "labs/delivery/Dockerfile"
       - "labs/delivery/config/**"

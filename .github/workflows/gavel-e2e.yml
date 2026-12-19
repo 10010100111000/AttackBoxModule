@@ -3,6 +3,7 @@ name: Gavel single-instance four-Flag E2E
 on:
   pull_request:
     paths:
+      - "scripts/generate_gavel_release.py"
       # Full player E2E is reserved for target/runtime changes.
       # Challenge copy, Quiz, Hint, display-name and release-script path edits reuse existing E2E evidence.
       - "labs/gavel/**"
@@ -12,6 +13,7 @@ on:
       - lab/gavel-single-machine
       - audit/main-labs-challenge-quality-20261214
     paths:
+      - "scripts/generate_gavel_release.py"
       # Full player E2E is reserved for target/runtime changes.
       # Challenge copy, Quiz, Hint, display-name and release-script path edits reuse existing E2E evidence.
       - "labs/gavel/**"

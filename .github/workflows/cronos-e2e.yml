@@ -6,6 +6,7 @@ on:
       - main
       - audit/main-labs-challenge-quality-20261214
     paths:
+      - "scripts/generate_cronos_release.py"
       - "labs/cronos/Dockerfile"
       - "labs/cronos/app/**"
       - "labs/cronos/config/**"
@@ -14,6 +15,7 @@ on:
       - "labs/cronos/flags/**"
   pull_request:
     paths:
+      - "scripts/generate_cronos_release.py"
       - "labs/cronos/Dockerfile"
       - "labs/cronos/app/**"
       - "labs/cronos/config/**"

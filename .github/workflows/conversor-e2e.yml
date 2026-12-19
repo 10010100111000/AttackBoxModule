@@ -3,6 +3,7 @@ name: Conversor Web/User application and Flag smoke
 on:
   pull_request:
     paths:
+      - "scripts/generate_conversor_release.py"
       - "labs/conversor/Dockerfile"
       - "labs/conversor/app.py"
       - "labs/conversor/app.wsgi"
@@ -15,6 +16,7 @@ on:
   push:
     branches: [main, lab/htb-conversor, audit/main-labs-challenge-quality-20261214]
     paths:
+      - "scripts/generate_conversor_release.py"
       - "labs/conversor/Dockerfile"
       - "labs/conversor/app.py"
       - "labs/conversor/app.wsgi"

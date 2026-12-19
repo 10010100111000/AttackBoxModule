@@ -4,9 +4,11 @@ on:
   push:
     branches: [main, research/boardlight-business-preview, audit/main-frontend-review, audit/main-labs-challenge-quality-20261214]
     paths:
+      - "scripts/generate_boardlight_release.py"
       - "labs/boardlight/**"
   pull_request:
     paths:
+      - "scripts/generate_boardlight_release.py"
       - "labs/boardlight/**"
   workflow_dispatch:
 

@@ -3,6 +3,7 @@ name: Nibbles read-only full-chain E2E
 on:
   pull_request:
     paths:
+      - "scripts/generate_nibbles_release.py"
       - "labs/nibbles/.dockerignore"
       - "labs/nibbles/Dockerfile"
       - "labs/nibbles/scripts/entrypoint.sh"
@@ -14,6 +15,7 @@ on:
   push:
     branches: [main, lab/htb-nibbles-single-machine, audit/main-labs-challenge-quality-20261214]
     paths:
+      - "scripts/generate_nibbles_release.py"
       - "labs/nibbles/.dockerignore"
       - "labs/nibbles/Dockerfile"
       - "labs/nibbles/scripts/entrypoint.sh"

@@ -3,10 +3,12 @@ name: Perfection Lab acceptance
 on:
   pull_request:
     paths:
+      - "scripts/generate_perfection_release.py"
       - 'labs/perfection/**'
   push:
     branches: [main, lab/htb-perfection, audit/main-frontend-review, audit/main-labs-challenge-quality-20261214]
     paths:
+      - "scripts/generate_perfection_release.py"
       - 'labs/perfection/**'
   workflow_dispatch:
 

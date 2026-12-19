@@ -4,9 +4,11 @@ on:
   push:
     branches: [main, audit/main-labs-challenge-quality-20261214]
     paths:
+      - "scripts/generate_bashed_release.py"
       - "labs/bashed/**"
   pull_request:
     paths:
+      - "scripts/generate_bashed_release.py"
       - "labs/bashed/**"
   workflow_dispatch:
     inputs:

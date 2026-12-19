@@ -3,10 +3,12 @@ name: Chemistry three-stage Challenge acceptance
 on:
   pull_request:
     paths:
+      - "scripts/generate_chemistry_release.py"
       - "labs/chemistry/**"
   push:
     branches: [main, lab/htb-chemistry-single-machine, audit/main-labs-challenge-quality-20261214]
     paths:
+      - "scripts/generate_chemistry_release.py"
       - "labs/chemistry/**"
   workflow_dispatch:
 

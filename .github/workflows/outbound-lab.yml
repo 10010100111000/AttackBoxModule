@@ -7,9 +7,11 @@ on:
       - lab/htb-outbound
       - audit/main-labs-challenge-quality-20261214
     paths:
+      - "scripts/generate_outbound_release.py"
       - "labs/outbound/**"
   pull_request:
     paths:
+      - "scripts/generate_outbound_release.py"
       - "labs/outbound/**"
   workflow_dispatch:
 

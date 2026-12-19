@@ -4,6 +4,7 @@ on:
   push:
     branches: [main, audit/main-labs-challenge-quality-20261214]
     paths:
+      - "scripts/generate_django_debug_release.py"
       - "labs/django-debug-xss/.dockerignore"
       - "labs/django-debug-xss/Dockerfile"
       - "labs/django-debug-xss/app.py"
@@ -15,6 +16,7 @@ on:
       - "labs/django-debug-xss/tests/**"
   pull_request:
     paths:
+      - "scripts/generate_django_debug_release.py"
       - "labs/django-debug-xss/.dockerignore"
       - "labs/django-debug-xss/Dockerfile"
       - "labs/django-debug-xss/app.py"

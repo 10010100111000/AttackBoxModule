@@ -7,6 +7,7 @@ on:
       - lab/htb-caption
       - audit/main-labs-challenge-quality-20261214
     paths:
+      - "scripts/generate_caption_release.py"
       - "labs/caption/.dockerignore"
       - "labs/caption/Dockerfile"
       - "labs/caption/app/**"
@@ -23,6 +24,7 @@ on:
       - "labs/caption/tests/**"
   pull_request:
     paths:
+      - "scripts/generate_caption_release.py"
       - "labs/caption/.dockerignore"
       - "labs/caption/Dockerfile"
       - "labs/caption/app/**"

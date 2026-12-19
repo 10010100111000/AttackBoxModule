@@ -7,6 +7,7 @@ on:
       - lab/htb-codify
       - audit/main-labs-challenge-quality-20261214
     paths:
+      - "scripts/generate_codify_release.py"
       - "labs/codify/Dockerfile"
       - "labs/codify/app/**"
       - "labs/codify/config/**"
@@ -19,6 +20,7 @@ on:
     branches:
       - main
     paths:
+      - "scripts/generate_codify_release.py"
       - "labs/codify/Dockerfile"
       - "labs/codify/app/**"
       - "labs/codify/config/**"

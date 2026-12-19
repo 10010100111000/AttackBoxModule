@@ -4,6 +4,7 @@ on:
   push:
     branches: [main, fix/conversor-root-cve, audit/main-labs-challenge-quality-20261214]
     paths:
+      - "scripts/generate_conversor_release.py"
       - 'labs/conversor/Dockerfile'
       - 'labs/conversor/app.py'
       - 'labs/conversor/app.wsgi'
@@ -13,6 +14,7 @@ on:
       - 'labs/conversor/flags/**'
   pull_request:
     paths:
+      - "scripts/generate_conversor_release.py"
       - 'labs/conversor/Dockerfile'
       - 'labs/conversor/app.py'
       - 'labs/conversor/app.wsgi'
