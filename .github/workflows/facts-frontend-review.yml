@@ -37,7 +37,7 @@ jobs:
         run: |
           docker run -d --name facts-frontend --memory 1600m --cpus 2 --pids-limit 256 -p 127.0.0.1:80:80 ttp-facts:frontend
           ready=0
-          for attempt in $(seq 1 240); do
+          for _ in $(seq 1 240); do
             state=$(docker inspect -f '{{.State.Status}}' facts-frontend)
             health=$(docker inspect -f '{{.State.Health.Status}}' facts-frontend)
             if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs facts-frontend; exit 1; fi
