@@ -10,7 +10,6 @@ on:
     paths:
       - "labs/artificial/**"
       - "scripts/generate_artificial_release.py"
-      - ".github/workflows/artificial-web-stage-e2e.yml"
   workflow_dispatch:
 
 permissions:
