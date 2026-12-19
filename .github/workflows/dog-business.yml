@@ -7,7 +7,6 @@ on:
   pull_request:
     paths:
       - 'labs/dog/**'
-      - '.github/workflows/dog-business.yml'
 permissions:
   contents: read
 jobs:

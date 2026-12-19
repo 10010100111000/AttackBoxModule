@@ -11,7 +11,6 @@ on:
       - "labs/nibbles/tests/native_sudo.sh"
       - "labs/nibbles/tests/Dockerfile.attacker"
       - "labs/nibbles/flags/**"
-      - ".github/workflows/nibbles-e2e.yml"
   push:
     branches: [main, lab/htb-nibbles-single-machine, audit/main-labs-challenge-quality-20261214]
     paths:
@@ -23,7 +22,6 @@ on:
       - "labs/nibbles/tests/native_sudo.sh"
       - "labs/nibbles/tests/Dockerfile.attacker"
       - "labs/nibbles/flags/**"
-      - ".github/workflows/nibbles-e2e.yml"
   workflow_dispatch:
 
 permissions:
