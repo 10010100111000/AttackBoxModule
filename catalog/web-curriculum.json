@@ -972,10 +972,30 @@
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47426870173",
       "e2e_ci_commit": "16c37fad0a1e7e6a1fdee4bb81a7c8a114ef78ef",
       "e2e_ci_type": "dedicated_lab_full_chain",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:cat-latest",
-      "image_migration_status": "blocked",
-      "image_migration_error": "ghcr.io/10010100111000/attackbox-labs:cat-v1.0.0 already exists with a different digest; left unchanged",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50457123652"
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:cat-v1.0.1",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50457440724",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:cat-v1.0.0",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:cat-v1.0.0",
+          "commit": null,
+          "digest": "sha256:6729e299fcc49629cda5b034445248f1b2daa24780f9eee12449e980efdb7dfb",
+          "version": "1.0.0",
+          "evidence": null
+        },
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:cat-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:00352368287be72b9a1877ba7f3c31a236bc4fe7f8f64f00afc692315c0281f9",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:cat-v1.0.1",
+      "published_image_digest": "sha256:00352368287be72b9a1877ba7f3c31a236bc4fe7f8f64f00afc692315c0281f9",
+      "published_image_version": "1.0.1"
     },
     {
       "id": "chemistry",
@@ -1777,10 +1797,30 @@
         "environment": "Linux Privilege Escalation"
       },
       "e2e_ci_type": "dedicated_lab_full_chain",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:environment-latest",
-      "image_migration_status": "blocked",
-      "image_migration_error": "ghcr.io/10010100111000/attackbox-labs:environment-v1.0.0 already exists with a different digest; left unchanged",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50457123652"
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:environment-v1.0.1",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50457440724",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:environment-v1.0.0",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:environment-v1.0.0",
+          "commit": null,
+          "digest": "sha256:9aeb37702c623ed137b546114273577bd4243251105090e92366211f5306ac29",
+          "version": "1.0.0",
+          "evidence": null
+        },
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:environment-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:1041697cb23b1fdc55589d54423f853a7c590f8de8c9e25ed108d63d84245039",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:environment-v1.0.1",
+      "published_image_digest": "sha256:1041697cb23b1fdc55589d54423f853a7c590f8de8c9e25ed108d63d84245039",
+      "published_image_version": "1.0.1"
     },
     {
       "id": "era",
