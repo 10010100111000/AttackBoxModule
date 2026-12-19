@@ -12,7 +12,6 @@ on:
     paths:
       - "labs/htb-headless/**"
       - "scripts/generate_headless_release.py"
-      - ".github/workflows/headless-release.yml"
 permissions:
   contents: read
 

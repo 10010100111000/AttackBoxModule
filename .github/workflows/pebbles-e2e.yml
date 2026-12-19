@@ -6,7 +6,6 @@ on:
     paths:
       - "labs/pebbles/**"
       - "scripts/generate_pebbles_release.py"
-      - ".github/workflows/pebbles-release.yml"
   pull_request:
     paths:
       - "labs/pebbles/**"

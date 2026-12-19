@@ -12,7 +12,6 @@ on:
     paths:
       - "labs/soccer/**"
       - "scripts/generate_soccer_release.py"
-      - ".github/workflows/soccer-release.yml"
 permissions:
   contents: write
 

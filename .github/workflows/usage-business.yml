@@ -33,6 +33,7 @@ on:
       - "labs/usage/flags/**"
       - "labs/usage/tests/normal_business.py"
       - "labs/usage/tests/attack_chain.py"
+      - "labs/usage/tests/receiver.py"
 
   workflow_dispatch:
 

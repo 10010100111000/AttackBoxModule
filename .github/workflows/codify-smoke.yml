@@ -8,14 +8,12 @@ on:
     paths:
       - "labs/codify/**"
       - "scripts/generate_codify_release.py"
-      - ".github/workflows/codify-e2e.yml"
   pull_request:
     branches:
       - main
     paths:
       - "labs/codify/**"
       - "scripts/generate_codify_release.py"
-      - ".github/workflows/codify-e2e.yml"
 
 permissions:
   contents: read
