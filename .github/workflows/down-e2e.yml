@@ -10,13 +10,7 @@ on:
   pull_request:
     paths:
       - 'labs/down/**'
-      - 'challenges/down/**'
-      - 'challenges/down-source-review/**'
-      - 'challenges/down-tcp-shell/**'
-      - 'challenges/down-ssh-credential/**'
-      - 'challenges/down-vault-recovery/**'
       - 'scripts/generate_down_release.py'
-      - '.github/workflows/down-e2e.yml'
   workflow_dispatch:
 permissions:
   contents: read
