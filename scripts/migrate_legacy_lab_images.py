@@ -53,8 +53,8 @@ def list_registry_tags(token: str) -> list[str]:
         if url in seen:
             raise SystemExit("GHCR returned a repeated pagination URL; refusing incomplete migration")
         seen.add(url)
-        if len(seen) > 50:
-            raise SystemExit("GHCR tag listing exceeded 50 pages; refusing incomplete migration")
+        if len(seen) > 10:
+            raise SystemExit("GHCR tag listing exceeded 10 pages; refusing incomplete migration")
         request = Request(url, headers={"Authorization": "Bearer " + token})
         with urlopen(request, timeout=30) as response:
             payload = json.load(response)
@@ -95,6 +95,7 @@ def inspect_digest(image: str) -> str | None:
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         check=False,
+        timeout=90,
     )
     if result.returncode:
         return None
@@ -198,6 +199,7 @@ def main() -> None:
                         "--prefer-index=false", "--tag", target, source,
                     ],
                     check=True,
+                    timeout=90,
                 )
             except subprocess.CalledProcessError:
                 block(machine, f"registry manifest copy failed for {target}; source was left unchanged")
@@ -233,7 +235,7 @@ def main() -> None:
         machine.pop("image_migration_error", None)
         machine["image_migration_evidence"] = RUN_URL
         migrated.append(slug)
-        print(f"{slug}: pinned legacy image to v1.0.0 ({source_digest})")
+        print(f"{slug}: pinned legacy image to v1.0.0 ({source_digest})", flush=True)
 
     if migrated or blocked:
         CATALOG.write_text(
