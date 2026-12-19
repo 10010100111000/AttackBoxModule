@@ -145,7 +145,7 @@ jobs:
             -p 127.0.0.1:8080:80 -p 127.0.0.1:2222:22 \
             ttp-cat:e2e
           ready=0
-          for attempt in $(seq 1 120); do
+          for _ in $(seq 1 120); do
             state=$(docker inspect -f '{{.State.Status}}' cat-target)
             health=$(docker inspect -f '{{.State.Health.Status}}' cat-target)
             if [ "$state" != running ] || [ "$health" = unhealthy ]; then
@@ -267,7 +267,7 @@ jobs:
             docker run -d --name cat-player-target --network cat-e2e --network-alias cat-target --network-alias cat.trytopwn.test \
               --memory 1g --cpus 2 --pids-limit 256 ttp-cat:e2e >/dev/null
             ready=0
-            for attempt in $(seq 1 120); do
+            for _ in $(seq 1 120); do
               state=$(docker inspect -f '{{.State.Status}}' cat-player-target)
               health=$(docker inspect -f '{{.State.Health.Status}}' cat-player-target)
               if [ "$state" != running ] || [ "$health" = unhealthy ]; then
