@@ -16,8 +16,6 @@ on:
       - "labs/codeparttwo/**"
       - "scripts/generate_codeparttwo_release.py"
       - "scripts/verify_codeparttwo_challenges.py"
-      - "challenges/codeparttwo-*/**"
-      - ".github/workflows/codeparttwo-acceptance.yml"
   workflow_dispatch:
 
 permissions:
