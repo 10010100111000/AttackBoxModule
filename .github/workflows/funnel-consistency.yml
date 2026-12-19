@@ -2,7 +2,7 @@ name: Funnel release consistency and service boundary
 
 on:
   push:
-    branches: [review/funnel]
+    branches: [main, review/funnel]
     paths:
       - 'labs/funnel/**'
       - 'scripts/generate_funnel_release.py'
