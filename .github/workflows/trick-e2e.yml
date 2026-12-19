@@ -10,7 +10,6 @@ on:
     paths:
       - "labs/trick/**"
       - "scripts/generate_trick_release.py"
-      - ".github/workflows/trick-e2e.yml"
 permissions:
   contents: read
 
