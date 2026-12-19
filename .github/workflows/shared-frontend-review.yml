@@ -31,7 +31,7 @@ jobs:
         run: |
           set -euo pipefail
           ready=0
-          for attempt in $(seq 1 180); do
+          for _ in $(seq 1 180); do
             state=$(docker inspect --format '{{.State.Status}}' shared-target)
             health=$(docker inspect --format '{{.State.Health.Status}}' shared-target)
             if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs shared-target; exit 1; fi
