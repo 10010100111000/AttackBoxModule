@@ -37,7 +37,6 @@ on:
       - "labs/caption/scripts/smoke-test.sh"
       - "labs/caption/scripts/seed_gitbucket.py"
       - "labs/caption/tests/**"
-      - ".github/workflows/caption-lab.yml"
   workflow_dispatch:
 permissions:
   contents: read
