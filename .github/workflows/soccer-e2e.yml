@@ -4,10 +4,7 @@ on:
   pull_request:
     paths:
       - "labs/soccer/**"
-      - "challenges/soccer/**"
       - "scripts/generate_soccer_release.py"
-      - ".github/workflows/soccer-e2e.yml"
-      - ".github/workflows/soccer-release.yml"
   push:
     branches:
       - main
