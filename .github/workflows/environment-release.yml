@@ -13,7 +13,6 @@ on:
       - labs/environment/source-lock.json
   pull_request:
     paths:
-      - ".github/workflows/environment-release.yml"
       - "scripts/generate_environment_release.py"
       - "labs/environment/app/**"
       - "labs/environment/flags/**"
