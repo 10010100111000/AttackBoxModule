@@ -189,7 +189,32 @@ def main() -> None:
             blocked.append(slug)
             continue
 
-        target = f"{REPOSITORY}:{slug}-v1.0.0"
+        version_pattern = re.compile(
+            rf"^{re.escape(slug)}-v(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$"
+        )
+        version_entries = []
+        matching_versions = []
+        for tag in all_tags:
+            match = version_pattern.fullmatch(tag)
+            if not match:
+                continue
+            version_tuple = tuple(map(int, match.groups()))
+            version_entries.append((version_tuple, tag))
+            if registry_digest(token, tag) == source_digest:
+                matching_versions.append((version_tuple, tag))
+
+        if matching_versions:
+            version_tuple, target_tag = max(matching_versions)
+            print(f"{slug}: reusing existing SemVer tag {target_tag} for the current image")
+        else:
+            if version_entries:
+                major, minor, patch = max(item[0] for item in version_entries)
+                version_tuple = (major, minor, patch + 1)
+            else:
+                version_tuple = (1, 0, 0)
+            target_tag = f"{slug}-v{version_tuple[0]}.{version_tuple[1]}.{version_tuple[2]}"
+
+        target = f"{REPOSITORY}:{target_tag}"
         target_digest = inspect_digest(target)
         if target_digest and target_digest != source_digest:
             block(machine, f"{target} already exists with a different digest; left unchanged")
@@ -216,6 +241,25 @@ def main() -> None:
                 continue
 
         history = machine.setdefault("published_image_history", [])
+        for existing_tuple, existing_tag in version_entries:
+            existing_digest = registry_digest(token, existing_tag)
+            if not existing_digest:
+                continue
+            existing_version = ".".join(map(str, existing_tuple))
+            existing_record = {
+                "image": f"{REPOSITORY}:{existing_tag}",
+                "immutable_tag": f"{REPOSITORY}:{existing_tag}",
+                "commit": None,
+                "digest": existing_digest,
+                "version": existing_version,
+                "evidence": machine.get("image_publish_evidence"),
+            }
+            existing_identity = (existing_record["image"], existing_record["digest"], existing_record["commit"])
+            if not any(
+                (item.get("image"), item.get("digest"), item.get("commit")) == existing_identity
+                for item in history
+            ):
+                history.append(existing_record)
         previous = {
             "image": current_image,
             "immutable_tag": machine.get("published_image_immutable_tag"),
@@ -234,12 +278,12 @@ def main() -> None:
         machine["published_image"] = target
         machine["published_image_immutable_tag"] = target
         machine["published_image_digest"] = source_digest
-        machine["published_image_version"] = "1.0.0"
+        machine["published_image_version"] = ".".join(map(str, version_tuple))
         machine["image_migration_status"] = "complete"
         machine.pop("image_migration_error", None)
         machine["image_migration_evidence"] = RUN_URL
         migrated.append(slug)
-        print(f"{slug}: pinned legacy image to v1.0.0 ({source_digest})", flush=True)
+        print(f"{slug}: pinned legacy image to {target_tag} ({source_digest})", flush=True)
 
     if migrated or blocked:
         CATALOG.write_text(
