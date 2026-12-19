@@ -10,7 +10,6 @@ on:
     paths:
       - "labs/dog/**"
       - "scripts/generate_dog_release.py"
-      - ".github/workflows/dog-stages.yml"
   workflow_dispatch:
 
 permissions:
