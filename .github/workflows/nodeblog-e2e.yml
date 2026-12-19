@@ -34,7 +34,6 @@ on:
       - "labs/nodeblog/tests/browser_acceptance.py"
       - "labs/nodeblog/tests/Dockerfile.browser"
       - "labs/nodeblog/flags/**"
-      - ".github/workflows/nodeblog-e2e.yml"
 permissions:
   contents: read
 
