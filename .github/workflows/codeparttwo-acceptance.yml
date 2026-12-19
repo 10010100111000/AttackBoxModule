@@ -3,6 +3,7 @@ name: CodePartTwo acceptance
 on:
   push:
     branches:
+      - main
       - lab/htb-codeparttwo
       - audit/main-frontend-review # consolidated frontend-review branch
       - audit/main-labs-challenge-quality-20261214
@@ -10,8 +11,6 @@ on:
       - "labs/codeparttwo/**"
       - "scripts/generate_codeparttwo_release.py"
       - "scripts/verify_codeparttwo_challenges.py"
-      - "challenges/codeparttwo-*/**"
-      - ".github/workflows/codeparttwo-acceptance.yml"
   pull_request:
     paths:
       - "labs/codeparttwo/**"
