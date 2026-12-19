@@ -1,0 +1,1609 @@
+{
+  "schema_version": 1,
+  "repository": "ghcr.io/10010100111000/attackbox-labs",
+  "generated_from": "labs/*/Dockerfile",
+  "images": [
+    {
+      "slug": "alert",
+      "path": "labs/alert",
+      "dockerfile": "labs/alert/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:alert-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:alert-v1.0.0",
+      "published_image_digest": "sha256:32dbf2f7fc0a2294ecf812ac90bb26ce976a6522d818cee57d54b97f63e70016",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:alert-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:32dbf2f7fc0a2294ecf812ac90bb26ce976a6522d818cee57d54b97f63e70016",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "artificial",
+      "path": "labs/artificial",
+      "dockerfile": "labs/artificial/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:artificial-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:artificial-v1.0.0",
+      "published_image_digest": "sha256:4ec88c9877ef83470a2a723f1333f41ba3f2e984f6b82f88ed77a3aadaa24569",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:artificial-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:4ec88c9877ef83470a2a723f1333f41ba3f2e984f6b82f88ed77a3aadaa24569",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "base",
+      "path": "labs/base",
+      "dockerfile": "labs/base/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:base-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:base-v1.0.0",
+      "published_image_digest": "sha256:e70756b993f65e902d676bc0bfecfb08dbcd5059c11734f982107c009ae8850b",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:base-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:e70756b993f65e902d676bc0bfecfb08dbcd5059c11734f982107c009ae8850b",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "bashed",
+      "path": "labs/bashed",
+      "dockerfile": "labs/bashed/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:bashed-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:bashed-v1.0.0",
+      "published_image_digest": "sha256:21a0058351aecdc531af11a219390dff729d6100e67ad46517c89e7ec1fced74",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:bashed-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:21a0058351aecdc531af11a219390dff729d6100e67ad46517c89e7ec1fced74",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "bike",
+      "path": "labs/bike",
+      "dockerfile": "labs/bike/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:bike-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:bike-v1.0.0",
+      "published_image_digest": "sha256:921c38ce2adf874a4e4a1c45ca7876ceb79c03d7bead391c744829027da50eec",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:bike-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:921c38ce2adf874a4e4a1c45ca7876ceb79c03d7bead391c744829027da50eec",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "boardlight",
+      "path": "labs/boardlight",
+      "dockerfile": "labs/boardlight/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:boardlight-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:boardlight-v1.0.0",
+      "published_image_digest": "sha256:3aeb721a8e35a6062e82f8b5c89a013500bf6620b7d448be63b4b563c2a3999e",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:boardlight-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:3aeb721a8e35a6062e82f8b5c89a013500bf6620b7d448be63b4b563c2a3999e",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "bountyhunter",
+      "path": "labs/bountyhunter",
+      "dockerfile": "labs/bountyhunter/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:bountyhunter-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:bountyhunter-v1.0.0",
+      "published_image_digest": "sha256:72c6d9e536c833bf72adaba859ef6adb96f19d77c68bb75f45e1cd447c5ea181",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:bountyhunter-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:72c6d9e536c833bf72adaba859ef6adb96f19d77c68bb75f45e1cd447c5ea181",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "cap",
+      "path": "labs/cap",
+      "dockerfile": "labs/cap/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:cap-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:cap-v1.0.0",
+      "published_image_digest": "sha256:ed1dc738674bfe6d9f701dbd6dd518190d01104bdd57e38b6ce1b267e951db38",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:cap-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:ed1dc738674bfe6d9f701dbd6dd518190d01104bdd57e38b6ce1b267e951db38",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "caption",
+      "path": "labs/caption",
+      "dockerfile": "labs/caption/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:caption-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:caption-v1.0.0",
+      "published_image_digest": "sha256:6d98c0812c61fda7d44c8aac59aafc7add32615d1a7549e994433676357fe802",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:caption-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:6d98c0812c61fda7d44c8aac59aafc7add32615d1a7549e994433676357fe802",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "cat",
+      "path": "labs/cat",
+      "dockerfile": "labs/cat/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:cat-v1.0.1",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:cat-v1.0.1",
+      "published_image_digest": "sha256:00352368287be72b9a1877ba7f3c31a236bc4fe7f8f64f00afc692315c0281f9",
+      "published_image_version": "1.0.1",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:cat-v1.0.0",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:cat-v1.0.0",
+          "commit": null,
+          "digest": "sha256:6729e299fcc49629cda5b034445248f1b2daa24780f9eee12449e980efdb7dfb",
+          "version": "1.0.0",
+          "evidence": null
+        },
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:cat-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:00352368287be72b9a1877ba7f3c31a236bc4fe7f8f64f00afc692315c0281f9",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50457440724"
+    },
+    {
+      "slug": "chemistry",
+      "path": "labs/chemistry",
+      "dockerfile": "labs/chemistry/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:chemistry-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:chemistry-v1.0.0",
+      "published_image_digest": "sha256:961aa304973773018f9814ec3eb1982ead1493483e354176a26201cc963473d1",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:chemistry-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:961aa304973773018f9814ec3eb1982ead1493483e354176a26201cc963473d1",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "code",
+      "path": "labs/code",
+      "dockerfile": "labs/code/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:code-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:code-v1.0.0",
+      "published_commit": "f76d222c735941845546303d72967f6ca3aa1a5e",
+      "published_image_digest": "sha256:dd05161392cbf80b2e36729293930cbf6e73140e39879d2976e0dd134dca58cf",
+      "published_image_version": "1.0.0",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47005600357",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:code-latest",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:code-sha-f76d222c7359",
+          "commit": "f76d222c735941845546303d72967f6ca3aa1a5e",
+          "digest": "sha256:dd05161392cbf80b2e36729293930cbf6e73140e39879d2976e0dd134dca58cf",
+          "version": "legacy-unversioned",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47005600357"
+        }
+      ],
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561"
+    },
+    {
+      "slug": "codeparttwo",
+      "path": "labs/codeparttwo",
+      "dockerfile": "labs/codeparttwo/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:codeparttwo-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:codeparttwo-v1.0.0",
+      "published_commit": "f766177e02599f5f78f9bed963cde9c089273a44",
+      "published_image_digest": "sha256:06dd46351aa332704cd46d7cd77d1d2c06e86a69162f20b12c2ee261278a42d6",
+      "published_image_version": "1.0.0",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47491546446",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:codeparttwo-latest",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:codeparttwo-sha-f766177e0259",
+          "commit": "f766177e02599f5f78f9bed963cde9c089273a44",
+          "digest": "sha256:06dd46351aa332704cd46d7cd77d1d2c06e86a69162f20b12c2ee261278a42d6",
+          "version": "legacy-unversioned",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47491546446"
+        }
+      ],
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561"
+    },
+    {
+      "slug": "codify",
+      "path": "labs/codify",
+      "dockerfile": "labs/codify/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:codify-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:codify-v1.0.0",
+      "published_image_digest": "sha256:416d86a8c395601298fc88819a46a6e415d0f7aa86fc11d0e41f5ed623cb39f1",
+      "published_image_version": "1.0.0",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47565342181",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:codify-latest",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:codify-sha-7fc5bc6dc9a1",
+          "commit": null,
+          "digest": "sha256:416d86a8c395601298fc88819a46a6e415d0f7aa86fc11d0e41f5ed623cb39f1",
+          "version": "legacy-unversioned",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47565342181"
+        }
+      ],
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561"
+    },
+    {
+      "slug": "conversor",
+      "path": "labs/conversor",
+      "dockerfile": "labs/conversor/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:conversor-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:conversor-v1.0.0",
+      "published_image_digest": "sha256:5aac287fefd9973b9234f49e9dcfc6010dd0129f4da9e4e32496b0849d3a357a",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:conversor-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:5aac287fefd9973b9234f49e9dcfc6010dd0129f4da9e4e32496b0849d3a357a",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "cronos",
+      "path": "labs/cronos",
+      "dockerfile": "labs/cronos/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:cronos-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:cronos-v1.0.0",
+      "published_image_digest": "sha256:2a1c27624b93e7c4230bbead977a254165f6ff3613b05aa9da53eacf3feb6975",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:cronos-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:2a1c27624b93e7c4230bbead977a254165f6ff3613b05aa9da53eacf3feb6975",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "crossfit",
+      "path": "labs/crossfit",
+      "dockerfile": "labs/crossfit/Dockerfile",
+      "status": "unpublished"
+    },
+    {
+      "slug": "cursed-stale-policy",
+      "path": "labs/cursed-stale-policy",
+      "dockerfile": "labs/cursed-stale-policy/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:cursed-stale-policy-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:cursed-stale-policy-v1.0.0",
+      "published_image_digest": "sha256:466fa9c498b2b5115f2a37d4e3aa65ad2696564fa1f9886fae3242815e7dc6ce",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:cursed-stale-policy-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:466fa9c498b2b5115f2a37d4e3aa65ad2696564fa1f9886fae3242815e7dc6ce",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "delivery",
+      "path": "labs/delivery",
+      "dockerfile": "labs/delivery/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:delivery-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:delivery-v1.0.0",
+      "published_image_digest": "sha256:94cd696402f2af9c25f7bf8a3ebcda9395176ce4b00cea8489cc45c68e2d170a",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:delivery-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:94cd696402f2af9c25f7bf8a3ebcda9395176ce4b00cea8489cc45c68e2d170a",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "devvortex",
+      "path": "labs/devvortex",
+      "dockerfile": "labs/devvortex/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:devvortex-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:devvortex-v1.0.0",
+      "published_image_digest": "sha256:418bb2e99dc300b1870f43849f74d68d6461e308e0d89db4486ab71122c5798e",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:devvortex-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:418bb2e99dc300b1870f43849f74d68d6461e308e0d89db4486ab71122c5798e",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "django-debug-xss",
+      "path": "labs/django-debug-xss",
+      "dockerfile": "labs/django-debug-xss/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:django-debug-xss-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:django-debug-xss-v1.0.0",
+      "published_image_digest": "sha256:f8de91fd70c12749d009a6a0d9ee2bff4afddb5f4005d69b07b5cfe7d10432a6",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:django-debug-xss-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:f8de91fd70c12749d009a6a0d9ee2bff4afddb5f4005d69b07b5cfe7d10432a6",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "dog",
+      "path": "labs/dog",
+      "dockerfile": "labs/dog/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:dog-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:dog-v1.0.0",
+      "published_commit": "f0cb0bc81c15670f2423f2fc5224748efdddd1b0",
+      "published_image_digest": "sha256:34ca6634895beed34c2e9866f8d1848269237627eb90e8d2bf81b3595fecd569",
+      "published_image_version": "1.0.0",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47575374564",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:dog-latest",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:dog-sha-f0cb0bc81c15",
+          "commit": "f0cb0bc81c15670f2423f2fc5224748efdddd1b0",
+          "digest": "sha256:34ca6634895beed34c2e9866f8d1848269237627eb90e8d2bf81b3595fecd569",
+          "version": "legacy-unversioned",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47575374564"
+        }
+      ],
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561"
+    },
+    {
+      "slug": "down",
+      "path": "labs/down",
+      "dockerfile": "labs/down/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:down-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:down-v1.0.0",
+      "published_image_digest": "sha256:45134bee14fffca755043106d14d6270dd66868c0a98113668101759bb2c8919",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:down-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:45134bee14fffca755043106d14d6270dd66868c0a98113668101759bb2c8919",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "editorial",
+      "path": "labs/editorial",
+      "dockerfile": "labs/editorial/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:editorial-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:editorial-v1.0.0",
+      "published_image_digest": "sha256:bccb1c4f7da243f8ab79688e0299534db8d9bd6e1d16cc84546077d174d0fbd4",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:editorial-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:bccb1c4f7da243f8ab79688e0299534db8d9bd6e1d16cc84546077d174d0fbd4",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "environment",
+      "path": "labs/environment",
+      "dockerfile": "labs/environment/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:environment-v1.0.1",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:environment-v1.0.1",
+      "published_image_digest": "sha256:1041697cb23b1fdc55589d54423f853a7c590f8de8c9e25ed108d63d84245039",
+      "published_image_version": "1.0.1",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:environment-v1.0.0",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:environment-v1.0.0",
+          "commit": null,
+          "digest": "sha256:9aeb37702c623ed137b546114273577bd4243251105090e92366211f5306ac29",
+          "version": "1.0.0",
+          "evidence": null
+        },
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:environment-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:1041697cb23b1fdc55589d54423f853a7c590f8de8c9e25ed108d63d84245039",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50457440724"
+    },
+    {
+      "slug": "era",
+      "path": "labs/era",
+      "dockerfile": "labs/era/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:era-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:era-v1.0.0",
+      "published_image_digest": "sha256:8a6fc1790ba1391241072a66bdc44fe7cfdd53962e21db750ccecbcf8504720d",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:era-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:8a6fc1790ba1391241072a66bdc44fe7cfdd53962e21db750ccecbcf8504720d",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "expressway",
+      "path": "labs/expressway",
+      "dockerfile": "labs/expressway/Dockerfile",
+      "status": "unpublished"
+    },
+    {
+      "slug": "facts",
+      "path": "labs/facts",
+      "dockerfile": "labs/facts/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:facts-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:facts-v1.0.0",
+      "published_image_digest": "sha256:0da27c53ea8e4ba711adaa86230abc805b1ddf668553517d6076c1193b2c3c49",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:facts-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:0da27c53ea8e4ba711adaa86230abc805b1ddf668553517d6076c1193b2c3c49",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "forge",
+      "path": "labs/forge",
+      "dockerfile": "labs/forge/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:forge-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:forge-v1.0.0",
+      "published_image_digest": "sha256:43a7bb52df31949cec82536dd6719b96a29f3b8839b77a2f537c6ba7558341ae",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:forge-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:43a7bb52df31949cec82536dd6719b96a29f3b8839b77a2f537c6ba7558341ae",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "forgot",
+      "path": "labs/forgot",
+      "dockerfile": "labs/forgot/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:forgot-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:forgot-v1.0.0",
+      "published_image_digest": "sha256:aebf7815fe2ae20b079573e19968384576a20107760d4547b216344663410254",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:forgot-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:aebf7815fe2ae20b079573e19968384576a20107760d4547b216344663410254",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "funnel",
+      "path": "labs/funnel",
+      "dockerfile": "labs/funnel/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:funnel-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:funnel-v1.0.0",
+      "published_image_digest": "sha256:e17d93acab125f9dec595ca855e763d77541f9749c504ad664c566761be0c805",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:funnel-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:e17d93acab125f9dec595ca855e763d77541f9749c504ad664c566761be0c805",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "gavel",
+      "path": "labs/gavel",
+      "dockerfile": "labs/gavel/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:gavel-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:gavel-v1.0.0",
+      "published_image_digest": "sha256:cabb4a65025e8e614df66d8203f869a1460cc00063eb33ea742c166aebe1009d",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:gavel-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:cabb4a65025e8e614df66d8203f869a1460cc00063eb33ea742c166aebe1009d",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "goodgames",
+      "path": "labs/goodgames",
+      "dockerfile": "labs/goodgames/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:goodgames-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:goodgames-v1.0.0",
+      "published_image_digest": "sha256:5ad09a420c3d7f5fdc493024934875aa28add82e991653f7e57c1f9f54f086f2",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:goodgames-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:5ad09a420c3d7f5fdc493024934875aa28add82e991653f7e57c1f9f54f086f2",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "guardian",
+      "path": "labs/guardian",
+      "dockerfile": "labs/guardian/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:guardian-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:guardian-v1.0.0",
+      "published_image_digest": "sha256:6419d390353e9ac808ee1f76d342de897c3f0d79d6b59dbc7693d17dccdac857",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:guardian-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:6419d390353e9ac808ee1f76d342de897c3f0d79d6b59dbc7693d17dccdac857",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "hacknet",
+      "path": "labs/hacknet",
+      "dockerfile": "labs/hacknet/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:hacknet-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:hacknet-v1.0.0",
+      "published_image_digest": "sha256:115ce8c0bd89798b74eab29121c88086d8618cedcc78aae06cb7a0c699fa18fe",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:hacknet-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:115ce8c0bd89798b74eab29121c88086d8618cedcc78aae06cb7a0c699fa18fe",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "health",
+      "path": "labs/health",
+      "dockerfile": "labs/health/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:health-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:health-v1.0.0",
+      "published_image_digest": "sha256:1ca402b9322f90d791a092a8b2fc565fdcfa8b9bb2831feebe3e24a2c5e518de",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:health-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:1ca402b9322f90d791a092a8b2fc565fdcfa8b9bb2831feebe3e24a2c5e518de",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "horizontall",
+      "path": "labs/horizontall",
+      "dockerfile": "labs/horizontall/Dockerfile",
+      "status": "unpublished"
+    },
+    {
+      "slug": "htb-headless",
+      "path": "labs/htb-headless",
+      "dockerfile": "labs/htb-headless/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:htb-headless-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:htb-headless-v1.0.0",
+      "published_image_digest": "sha256:0fc601ec5e1633f36997dcf2175e3425db04a7a0ef0f74682f7496fa0c33e735",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:htb-headless-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:0fc601ec5e1633f36997dcf2175e3425db04a7a0ef0f74682f7496fa0c33e735",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "imagery",
+      "path": "labs/imagery",
+      "dockerfile": "labs/imagery/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:imagery-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:imagery-v1.0.0",
+      "published_image_digest": "sha256:0029dd64e996b5e80bd71e86cced022a236cf9d83d856fefddaffb4ed26e5212",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:imagery-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:0029dd64e996b5e80bd71e86cced022a236cf9d83d856fefddaffb4ed26e5212",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "inject",
+      "path": "labs/inject",
+      "dockerfile": "labs/inject/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:inject-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:inject-v1.0.0",
+      "published_image_digest": "sha256:ba474e1c939bce7f98e8feae8e22135a1afe35b0fe270e950148f4c1bacf3b87",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:inject-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:ba474e1c939bce7f98e8feae8e22135a1afe35b0fe270e950148f4c1bacf3b87",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "intense",
+      "path": "labs/intense",
+      "dockerfile": "labs/intense/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:intense-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:intense-v1.0.0",
+      "published_image_digest": "sha256:7e768a5950fa0bb77731b7501ff0ec0c7f740ef24c85e856985c74f7a6d32f65",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:intense-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:7e768a5950fa0bb77731b7501ff0ec0c7f740ef24c85e856985c74f7a6d32f65",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "ledger",
+      "path": "labs/ledger",
+      "dockerfile": "labs/ledger/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:ledger-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:ledger-v1.0.0",
+      "published_image_digest": "sha256:f46bb2bb8d405a6132796f7316eba34b0a51367ade62640542a2373454bb1b70",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:ledger-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:f46bb2bb8d405a6132796f7316eba34b0a51367ade62640542a2373454bb1b70",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "nibbles",
+      "path": "labs/nibbles",
+      "dockerfile": "labs/nibbles/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:nibbles-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:nibbles-v1.0.0",
+      "published_image_digest": "sha256:72c4b16bc7e59a8b774c0fe1b38f68da0c5a366cd690a2055467c99485ff54cd",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:nibbles-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:72c4b16bc7e59a8b774c0fe1b38f68da0c5a366cd690a2055467c99485ff54cd",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "nocturnal",
+      "path": "labs/nocturnal",
+      "dockerfile": "labs/nocturnal/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:nocturnal-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:nocturnal-v1.0.0",
+      "published_image_digest": "sha256:10466bfef618269343590294ad640031f4e90e9f7d89a2de1e7381b7c199d721",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:nocturnal-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:10466bfef618269343590294ad640031f4e90e9f7d89a2de1e7381b7c199d721",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "nodeblog",
+      "path": "labs/nodeblog",
+      "dockerfile": "labs/nodeblog/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:nodeblog-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:nodeblog-v1.0.0",
+      "published_image_digest": "sha256:7c5f3754f5434125884a33c882904c04d1a50c9130f3df4585cd1a3d869b1f37",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:nodeblog-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:7c5f3754f5434125884a33c882904c04d1a50c9130f3df4585cd1a3d869b1f37",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "oouch",
+      "path": "labs/oouch",
+      "dockerfile": "labs/oouch/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:oouch-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:oouch-v1.0.0",
+      "published_image_digest": "sha256:2cfa73eb90136ce1f0cabfaef98d5e1e6f3a3a3aa5fb58ddb16415df6f6d5b93",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:oouch-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:2cfa73eb90136ce1f0cabfaef98d5e1e6f3a3a3aa5fb58ddb16415df6f6d5b93",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "openadmin",
+      "path": "labs/openadmin",
+      "dockerfile": "labs/openadmin/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:openadmin-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:openadmin-v1.0.0",
+      "published_commit": "84967dd5275a16c2cf3d71e8e1acd82a5fd73dd1",
+      "published_image_digest": "sha256:ff6912eb4e24c65b9560748ad8d4f254120bc1a9169cfa0487bbf00aa838f2a2",
+      "published_image_version": "1.0.0",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47614719310",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:openadmin-latest",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:openadmin-sha-84967dd5275a",
+          "commit": "84967dd5275a16c2cf3d71e8e1acd82a5fd73dd1",
+          "digest": "sha256:ff6912eb4e24c65b9560748ad8d4f254120bc1a9169cfa0487bbf00aa838f2a2",
+          "version": "legacy-unversioned",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47614719310"
+        }
+      ],
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561"
+    },
+    {
+      "slug": "outbound",
+      "path": "labs/outbound",
+      "dockerfile": "labs/outbound/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:outbound-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:outbound-v1.0.0",
+      "published_image_digest": "sha256:6db791c804892af1155ee0387c0e6bab4a90d1044a2e06c8b416620a1f029bda",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:outbound-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:6db791c804892af1155ee0387c0e6bab4a90d1044a2e06c8b416620a1f029bda",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561"
+    },
+    {
+      "slug": "overgraph",
+      "path": "labs/overgraph",
+      "dockerfile": "labs/overgraph/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:overgraph-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:overgraph-v1.0.0",
+      "published_image_digest": "sha256:b774b8de89ead5d3d501d28d72819be0ac97f3cb1570a5cda162f60173b00df4",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:overgraph-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:b774b8de89ead5d3d501d28d72819be0ac97f3cb1570a5cda162f60173b00df4",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "pebbles",
+      "path": "labs/pebbles",
+      "dockerfile": "labs/pebbles/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:pebbles-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:pebbles-v1.0.0",
+      "published_image_digest": "sha256:9c6d06ccfc6091c2cc6759601ea538476f7cfd6a39001a9045eaca4245dfdc48",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:pebbles-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:9c6d06ccfc6091c2cc6759601ea538476f7cfd6a39001a9045eaca4245dfdc48",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "perfection",
+      "path": "labs/perfection",
+      "dockerfile": "labs/perfection/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:perfection-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:perfection-v1.0.0",
+      "published_image_digest": "sha256:5e9040c330fbb918932521ce1d13963af5db08f4ce65074c0f5bacb0ba598ba2",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:perfection-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:5e9040c330fbb918932521ce1d13963af5db08f4ce65074c0f5bacb0ba598ba2",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "photobomb",
+      "path": "labs/photobomb",
+      "dockerfile": "labs/photobomb/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:photobomb-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:photobomb-v1.0.0",
+      "published_image_digest": "sha256:a318b6febfcd89f2e721170177fbe3cde4dddabb861b26fdc24d06bffd28817a",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:photobomb-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:a318b6febfcd89f2e721170177fbe3cde4dddabb861b26fdc24d06bffd28817a",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "pollution",
+      "path": "labs/pollution",
+      "dockerfile": "labs/pollution/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:pollution-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:pollution-v1.0.0",
+      "published_image_digest": "sha256:9521325b60375fee17a4d1d8f0fd1fce9a014529b20cece54cf13eb183261a09",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:pollution-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:9521325b60375fee17a4d1d8f0fd1fce9a014529b20cece54cf13eb183261a09",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "precious",
+      "path": "labs/precious",
+      "dockerfile": "labs/precious/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:precious-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:precious-v1.0.0",
+      "published_image_digest": "sha256:ebb0f3a6f449703c335714ded7e2792d0c5d678b41d2a2da5cc2c599f7418278",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:precious-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:ebb0f3a6f449703c335714ded7e2792d0c5d678b41d2a2da5cc2c599f7418278",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "previous",
+      "path": "labs/previous",
+      "dockerfile": "labs/previous/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:previous-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:previous-v1.0.0",
+      "published_image_digest": "sha256:d9a416b35e64c565827ec4d7d684938cab59c3ded50ecad37f236a065381ed0d",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:previous-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:d9a416b35e64c565827ec4d7d684938cab59c3ded50ecad37f236a065381ed0d",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "previse",
+      "path": "labs/previse",
+      "dockerfile": "labs/previse/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:previse-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:previse-v1.0.0",
+      "published_image_digest": "sha256:30764ac989605e3bf7c143f68b112d3710d4e09595591b15149388ab015a4a54",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:previse-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:30764ac989605e3bf7c143f68b112d3710d4e09595591b15149388ab015a4a54",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "principal",
+      "path": "labs/principal",
+      "dockerfile": "labs/principal/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:principal-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:principal-v1.0.0",
+      "published_image_digest": "sha256:931e5d20a8e9116883470980ccabfc83a9ed33c943569a5d956dc32d33b6538b",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:principal-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:931e5d20a8e9116883470980ccabfc83a9ed33c943569a5d956dc32d33b6538b",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "race",
+      "path": "labs/race",
+      "dockerfile": "labs/race/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:race-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:race-v1.0.0",
+      "published_commit": "f0cb0bc81c15670f2423f2fc5224748efdddd1b0",
+      "published_image_digest": "sha256:ec3ebf11dbfc70162f8cd09171e8f7ece1c90faf2b0051b4d3e907375397e2b3",
+      "published_image_version": "1.0.0",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47575374564",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:race-latest",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:race-sha-f0cb0bc81c15",
+          "commit": "f0cb0bc81c15670f2423f2fc5224748efdddd1b0",
+          "digest": "sha256:ec3ebf11dbfc70162f8cd09171e8f7ece1c90faf2b0051b4d3e907375397e2b3",
+          "version": "legacy-unversioned",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47575374564"
+        }
+      ],
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561"
+    },
+    {
+      "slug": "sau",
+      "path": "labs/sau",
+      "dockerfile": "labs/sau/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:sau-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:sau-v1.0.0",
+      "published_commit": "14469635624854287f1005beb88cbc4205f86120",
+      "published_image_digest": "sha256:d0311336e5e9c911d9b6d1da02a53211d80b502d5da78d5584f995003369d9c7",
+      "published_image_version": "1.0.0",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47488248014",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:sau-latest",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:sau-sha-144696356248",
+          "commit": "14469635624854287f1005beb88cbc4205f86120",
+          "digest": "sha256:d0311336e5e9c911d9b6d1da02a53211d80b502d5da78d5584f995003369d9c7",
+          "version": "legacy-unversioned",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47488248014"
+        }
+      ],
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561"
+    },
+    {
+      "slug": "shared",
+      "path": "labs/shared",
+      "dockerfile": "labs/shared/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:shared-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:shared-v1.0.0",
+      "published_image_digest": "sha256:5f7cc8b2076ca51d2b60fc4c74f96c18afbe3b271834307c723bcbcca9aa2e16",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:shared-latest",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:shared-sha-e5017890dee8",
+          "commit": null,
+          "digest": "sha256:5f7cc8b2076ca51d2b60fc4c74f96c18afbe3b271834307c723bcbcca9aa2e16",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561"
+    },
+    {
+      "slug": "shocker",
+      "path": "labs/shocker",
+      "dockerfile": "labs/shocker/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:shocker-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:shocker-v1.0.0",
+      "published_image_digest": "sha256:1d385ed55e84805352d717af02f5c1e0b19688818991037259d505502b34788b",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:shocker-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:1d385ed55e84805352d717af02f5c1e0b19688818991037259d505502b34788b",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "soccer",
+      "path": "labs/soccer",
+      "dockerfile": "labs/soccer/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:soccer-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:soccer-v1.0.0",
+      "published_image_digest": "sha256:4992cecfcfb3add254a9c16309e5eebb8e67baa3b3d7d676282715b5782c9b19",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:soccer-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:4992cecfcfb3add254a9c16309e5eebb8e67baa3b3d7d676282715b5782c9b19",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "soulmate",
+      "path": "labs/soulmate",
+      "dockerfile": "labs/soulmate/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:soulmate-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:soulmate-v1.0.0",
+      "published_commit": "be515a39d8f3ec13a874d97551a63852044ff3d6",
+      "published_image_digest": "sha256:f90026587b82a6ac922b126d620b97448d2b48ad05229e5c8f79ad5e894a5136",
+      "published_image_version": "1.0.0",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47485113569",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:soulmate-latest",
+          "immutable_tag": null,
+          "commit": "be515a39d8f3ec13a874d97551a63852044ff3d6",
+          "digest": "sha256:f90026587b82a6ac922b126d620b97448d2b48ad05229e5c8f79ad5e894a5136",
+          "version": "legacy-unversioned",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47485113569"
+        }
+      ],
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561"
+    },
+    {
+      "slug": "strutted",
+      "path": "labs/strutted",
+      "dockerfile": "labs/strutted/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:strutted-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:strutted-v1.0.0",
+      "published_image_digest": "sha256:564b84dd68ae54233e5f49afdd5f370eba1337d32109d7d89a57a17e49e9db05",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:strutted-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:564b84dd68ae54233e5f49afdd5f370eba1337d32109d7d89a57a17e49e9db05",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "titanic",
+      "path": "labs/titanic",
+      "dockerfile": "labs/titanic/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:titanic-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:titanic-v1.0.0",
+      "published_image_digest": "sha256:423c217a76be2ae9ec6ad5437d6b17db37a10b61ac4147ea8c8f6ff37f93edb7",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:titanic-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:423c217a76be2ae9ec6ad5437d6b17db37a10b61ac4147ea8c8f6ff37f93edb7",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "trick",
+      "path": "labs/trick",
+      "dockerfile": "labs/trick/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:trick-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:trick-v1.0.0",
+      "published_image_digest": "sha256:3eaeb511fe78a7e7ab6e00b1001f179bad96595baa0a80234f1639fa433af1d8",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:trick-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:3eaeb511fe78a7e7ab6e00b1001f179bad96595baa0a80234f1639fa433af1d8",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "underpass",
+      "path": "labs/underpass",
+      "dockerfile": "labs/underpass/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:underpass-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:underpass-v1.0.0",
+      "published_commit": "f0cb0bc81c15670f2423f2fc5224748efdddd1b0",
+      "published_image_digest": "sha256:f21ff6c0c924909309521771193c3d647b561765930b9de120dfa00936eb0a97",
+      "published_image_version": "1.0.0",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47575374564",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:underpass-latest",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:underpass-sha-f0cb0bc81c15",
+          "commit": "f0cb0bc81c15670f2423f2fc5224748efdddd1b0",
+          "digest": "sha256:f21ff6c0c924909309521771193c3d647b561765930b9de120dfa00936eb0a97",
+          "version": "legacy-unversioned",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47575374564"
+        }
+      ],
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561"
+    },
+    {
+      "slug": "union",
+      "path": "labs/union",
+      "dockerfile": "labs/union/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:union-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:union-v1.0.0",
+      "published_image_digest": "sha256:f1159b6d5c24493a599d1a3abad78d25945457988acea57ba39efea5d84cd2d5",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:union-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:f1159b6d5c24493a599d1a3abad78d25945457988acea57ba39efea5d84cd2d5",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "usage",
+      "path": "labs/usage",
+      "dockerfile": "labs/usage/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:usage-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:usage-v1.0.0",
+      "published_image_digest": "sha256:e756bb4499215afcf271d75ddd0bae98aaf2d25f1838ab64a680353dd907fb32",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:usage-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:e756bb4499215afcf271d75ddd0bae98aaf2d25f1838ab64a680353dd907fb32",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "validation",
+      "path": "labs/validation",
+      "dockerfile": "labs/validation/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:validation-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:validation-v1.0.0",
+      "published_image_digest": "sha256:170a1fa3066b9801fba9a476ecb40c51aafa430dda34eedfce02a57444e23df7",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:validation-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:170a1fa3066b9801fba9a476ecb40c51aafa430dda34eedfce02a57444e23df7",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "variatype",
+      "path": "labs/variatype",
+      "dockerfile": "labs/variatype/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:variatype-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:variatype-v1.0.0",
+      "published_image_digest": "sha256:75d4dd0f45236abfc343e555a7dbd2da516b97b7ba7aed2acd176ff79ffdfb58",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:variatype-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:75d4dd0f45236abfc343e555a7dbd2da516b97b7ba7aed2acd176ff79ffdfb58",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "wondercms-xss",
+      "path": "labs/wondercms-xss",
+      "dockerfile": "labs/wondercms-xss/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:wondercms-xss-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:wondercms-xss-v1.0.0",
+      "published_image_digest": "sha256:abace7289e87dccd831c56cad4d4902d5974cc27902092a2fd23ea34ade32b21",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:wondercms-xss-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:abace7289e87dccd831c56cad4d4902d5974cc27902092a2fd23ea34ade32b21",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "yummy",
+      "path": "labs/yummy",
+      "dockerfile": "labs/yummy/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:yummy-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:yummy-v1.0.0",
+      "published_image_digest": "sha256:2f0cf39508bffff59494f365a4094fbd45a87e859a6c43875a81001951e54d06",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:yummy-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:2f0cf39508bffff59494f365a4094fbd45a87e859a6c43875a81001951e54d06",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    },
+    {
+      "slug": "zipping",
+      "path": "labs/zipping",
+      "dockerfile": "labs/zipping/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:zipping-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:zipping-v1.0.0",
+      "published_image_digest": "sha256:06bd91807b362f1742a3aea99ff4487e9248d75a7ba40052d16c3d9aa589e4f6",
+      "published_image_version": "1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:zipping-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:06bd91807b362f1742a3aea99ff4487e9248d75a7ba40052d16c3d9aa589e4f6",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+    }
+  ]
+}
