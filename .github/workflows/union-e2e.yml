@@ -5,9 +5,8 @@ on:
     paths:
       - "labs/union/**"
       - "scripts/generate_union_release.py"
-      - ".github/workflows/union-e2e.yml"
   push:
-    branches: [audit/main-labs-challenge-quality-20261214]
+    branches: [main, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/union/**"
       - "scripts/generate_union_release.py"
