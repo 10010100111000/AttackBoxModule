@@ -3,7 +3,7 @@ name: Funnel single-instance FTP SSH PostgreSQL E2E
 on:
   workflow_dispatch:
   push:
-    branches: [review/funnel, audit/main-labs-challenge-quality-20261214]
+    branches: [main, review/funnel, audit/main-labs-challenge-quality-20261214]
     paths:
       - 'labs/funnel/**'
       - 'scripts/generate_funnel_release.py'
