@@ -4,11 +4,7 @@ on:
   pull_request:
     paths:
       - "labs/environment/**"
-      - "challenges/environment/**"
-      - "challenges/environment-web/**"
       - "scripts/generate_environment_release.py"
-      - ".github/workflows/environment-e2e.yml"
-      - ".github/workflows/environment-release.yml"
   workflow_dispatch:
 
 permissions:
