@@ -18,7 +18,7 @@ from urllib.error import HTTPError
 from urllib.parse import urlencode, urljoin
 from urllib.request import Request, urlopen
 
-CATALOG = Path("catalog/web-curriculum.json")
+CATALOG = Path("catalog/lab-images.json")
 OWNER = os.environ.get("GITHUB_REPOSITORY_OWNER", "").lower()
 REPOSITORY = f"ghcr.io/{OWNER}/attackbox-labs"
 RUN_URL = (
@@ -111,6 +111,7 @@ def inspect_digest(image: str) -> str | None:
 
 def block(machine: dict, reason: str) -> None:
     machine["image_migration_status"] = "blocked"
+    machine["status"] = "blocked"
     machine["image_migration_error"] = reason
     machine["image_migration_evidence"] = RUN_URL
     print(f'{machine["id"]}: BLOCKED: {reason}')
@@ -126,8 +127,8 @@ def main() -> None:
     blocked: list[str] = []
     untracked: list[str] = []
 
-    for machine in catalog["machines"]:
-        slug = machine["id"]
+    for machine in catalog["images"]:
+        slug = machine["slug"]
         if machine.get("published_image_version"):
             continue
 
@@ -143,6 +144,10 @@ def main() -> None:
                 sha_tags = [tag for tag in all_tags if tag.startswith(slug + "-sha-")]
                 if sha_tags:
                     untracked.append(slug)
+                    machine["status"] = "sha-only-unresolved"
+                    machine["image_migration_status"] = "blocked"
+                    machine["image_migration_error"] = "SHA-only GHCR tags exist but no authoritative current image pointer is recorded"
+                    machine["image_migration_evidence"] = RUN_URL
                     print(f"{slug}: SHA-only tags exist but there is no authoritative current image pointer; not guessing")
                 continue
 
@@ -279,6 +284,7 @@ def main() -> None:
         machine["published_image_immutable_tag"] = target
         machine["published_image_digest"] = source_digest
         machine["published_image_version"] = ".".join(map(str, version_tuple))
+        machine["status"] = "versioned"
         machine["image_migration_status"] = "complete"
         machine.pop("image_migration_error", None)
         machine["image_migration_evidence"] = RUN_URL
