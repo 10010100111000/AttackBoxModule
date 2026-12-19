@@ -911,11 +911,24 @@
         "challenges/code-editor/一行不差.md",
         "challenges/code-night-shift/夜班守则.md"
       ],
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:code-latest",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:code-sha-f76d222c7359",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:code-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:code-v1.0.0",
       "published_commit": "f76d222c735941845546303d72967f6ca3aa1a5e",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47005600357",
-      "e2e_ci_type": "dedicated_lab_full_chain"
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:code-latest",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:code-sha-f76d222c7359",
+          "commit": "f76d222c735941845546303d72967f6ca3aa1a5e",
+          "digest": "sha256:dd05161392cbf80b2e36729293930cbf6e73140e39879d2976e0dd134dca58cf",
+          "version": "legacy-unversioned",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47005600357"
+        }
+      ],
+      "published_image_digest": "sha256:dd05161392cbf80b2e36729293930cbf6e73140e39879d2976e0dd134dca58cf",
+      "published_image_version": "1.0.0",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561"
     },
     {
       "id": "codeparttwo",
@@ -962,8 +975,8 @@
         "challenges/codeparttwo-root/Backup Custodian.md"
       ],
       "e2e_ci_type": "dedicated_lab_full_chain",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:codeparttwo-latest",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:codeparttwo-sha-f766177e0259",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:codeparttwo-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:codeparttwo-v1.0.0",
       "published_commit": "f766177e02599f5f78f9bed963cde9c089273a44",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47491546446",
       "published_image_digest": "sha256:06dd46351aa332704cd46d7cd77d1d2c06e86a69162f20b12c2ee261278a42d6",
@@ -971,7 +984,19 @@
         "challenges/codeparttwo-web/Online Runtime.md": "Web Security",
         "challenges/codeparttwo-user/Local Account.md": "Linux Fundamentals",
         "challenges/codeparttwo-root/Backup Custodian.md": "Linux Privilege Escalation"
-      }
+      },
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:codeparttwo-latest",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:codeparttwo-sha-f766177e0259",
+          "commit": "f766177e02599f5f78f9bed963cde9c089273a44",
+          "digest": "sha256:06dd46351aa332704cd46d7cd77d1d2c06e86a69162f20b12c2ee261278a42d6",
+          "version": "legacy-unversioned",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47491546446"
+        }
+      ],
+      "published_image_version": "1.0.0",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561"
     },
     {
       "id": "codify",
@@ -1014,11 +1039,24 @@
         "challenges/codify-web/在线代码实验.md",
         "challenges/codify-root/备份任务.md"
       ],
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:codify-latest",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:codify-sha-7fc5bc6dc9a1",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:codify-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:codify-v1.0.0",
       "image_digest": "sha256:416d86a8c395601298fc88819a46a6e415d0f7aa86fc11d0e41f5ed623cb39f1",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47565342181",
-      "image_size_bytes": 358927710
+      "image_size_bytes": 358927710,
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:codify-latest",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:codify-sha-7fc5bc6dc9a1",
+          "commit": null,
+          "digest": "sha256:416d86a8c395601298fc88819a46a6e415d0f7aa86fc11d0e41f5ed623cb39f1",
+          "version": "legacy-unversioned",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47565342181"
+        }
+      ],
+      "published_image_digest": "sha256:416d86a8c395601298fc88819a46a6e415d0f7aa86fc11d0e41f5ed623cb39f1",
+      "published_image_version": "1.0.0",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561"
     },
     {
       "id": "conversor",
@@ -1298,10 +1336,23 @@
       ],
       "ci_smoke_workflow": ".github/workflows/dog-business.yml",
       "e2e_ci_type": "dedicated_lab_full_chain",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:dog-latest",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:dog-sha-f0cb0bc81c15",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:dog-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:dog-v1.0.0",
       "published_commit": "f0cb0bc81c15670f2423f2fc5224748efdddd1b0",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47575374564"
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47575374564",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:dog-latest",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:dog-sha-f0cb0bc81c15",
+          "commit": "f0cb0bc81c15670f2423f2fc5224748efdddd1b0",
+          "digest": "sha256:34ca6634895beed34c2e9866f8d1848269237627eb90e8d2bf81b3595fecd569",
+          "version": "legacy-unversioned",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47575374564"
+        }
+      ],
+      "published_image_digest": "sha256:34ca6634895beed34c2e9866f8d1848269237627eb90e8d2bf81b3595fecd569",
+      "published_image_version": "1.0.0",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561"
     },
     {
       "id": "down",
@@ -2424,10 +2475,23 @@
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47614719300",
       "e2e_ci_commit": "84967dd5275a16c2cf3d71e8e1acd82a5fd73dd1",
       "e2e_ci_type": "dedicated_lab_full_chain",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:openadmin-latest",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:openadmin-sha-84967dd5275a",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:openadmin-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:openadmin-v1.0.0",
       "published_commit": "84967dd5275a16c2cf3d71e8e1acd82a5fd73dd1",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47614719310"
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47614719310",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:openadmin-latest",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:openadmin-sha-84967dd5275a",
+          "commit": "84967dd5275a16c2cf3d71e8e1acd82a5fd73dd1",
+          "digest": "sha256:ff6912eb4e24c65b9560748ad8d4f254120bc1a9169cfa0487bbf00aa838f2a2",
+          "version": "legacy-unversioned",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47614719310"
+        }
+      ],
+      "published_image_digest": "sha256:ff6912eb4e24c65b9560748ad8d4f254120bc1a9169cfa0487bbf00aa838f2a2",
+      "published_image_version": "1.0.0",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561"
     },
     {
       "id": "outbound",
@@ -2463,10 +2527,24 @@
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47420711917",
       "e2e_ci_commit": "97cab7e941f31c1038952f308be32c66f247dd15",
       "e2e_ci_type": "dedicated_lab_full_chain",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:outbound-latest",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:outbound-v1.0.0",
       "immutable_image_tag": "ghcr.io/10010100111000/attackbox-labs:outbound-sha-16c37fad0a1e",
       "image_digest": "sha256:6db791c804892af1155ee0387c0e6bab4a90d1044a2e06c8b416620a1f029bda",
-      "publication_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47426870242"
+      "publication_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47426870242",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:outbound-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:6db791c804892af1155ee0387c0e6bab4a90d1044a2e06c8b416620a1f029bda",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:outbound-v1.0.0",
+      "published_image_digest": "sha256:6db791c804892af1155ee0387c0e6bab4a90d1044a2e06c8b416620a1f029bda",
+      "published_image_version": "1.0.0",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561"
     },
     {
       "id": "overgraph",
@@ -2945,10 +3023,23 @@
       },
       "web_challenge_status": "passed_versioned_release_1.1.0",
       "web_challenge_flag_version": "1.1.0",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:race-latest",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:race-sha-f0cb0bc81c15",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:race-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:race-v1.0.0",
       "published_commit": "f0cb0bc81c15670f2423f2fc5224748efdddd1b0",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47575374564"
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47575374564",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:race-latest",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:race-sha-f0cb0bc81c15",
+          "commit": "f0cb0bc81c15670f2423f2fc5224748efdddd1b0",
+          "digest": "sha256:ec3ebf11dbfc70162f8cd09171e8f7ece1c90faf2b0051b4d3e907375397e2b3",
+          "version": "legacy-unversioned",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47575374564"
+        }
+      ],
+      "published_image_digest": "sha256:ec3ebf11dbfc70162f8cd09171e8f7ece1c90faf2b0051b4d3e907375397e2b3",
+      "published_image_version": "1.0.0",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561"
     },
     {
       "id": "sau",
@@ -2987,11 +3078,23 @@
       "challenge_slugs": [
         "challenges/sau-user-foothold/Sau User Foothold.md"
       ],
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:sau-latest",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:sau-sha-144696356248",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:sau-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:sau-v1.0.0",
       "published_commit": "14469635624854287f1005beb88cbc4205f86120",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47488248014",
-      "published_image_digest": "sha256:d0311336e5e9c911d9b6d1da02a53211d80b502d5da78d5584f995003369d9c7"
+      "published_image_digest": "sha256:d0311336e5e9c911d9b6d1da02a53211d80b502d5da78d5584f995003369d9c7",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:sau-latest",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:sau-sha-144696356248",
+          "commit": "14469635624854287f1005beb88cbc4205f86120",
+          "digest": "sha256:d0311336e5e9c911d9b6d1da02a53211d80b502d5da78d5584f995003369d9c7",
+          "version": "legacy-unversioned",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47488248014"
+        }
+      ],
+      "published_image_version": "1.0.0",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561"
     },
     {
       "id": "shared",
@@ -3053,9 +3156,22 @@
       "image_size_bytes": 150635038,
       "release_workflow": ".github/workflows/shared-release.yml",
       "release_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47616438743",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:shared-latest",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:shared-sha-e5017890dee8",
-      "image_digest": "sha256:5f7cc8b2076ca51d2b60fc4c74f96c18afbe3b271834307c723bcbcca9aa2e16"
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:shared-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:shared-v1.0.0",
+      "image_digest": "sha256:5f7cc8b2076ca51d2b60fc4c74f96c18afbe3b271834307c723bcbcca9aa2e16",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:shared-latest",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:shared-sha-e5017890dee8",
+          "commit": null,
+          "digest": "sha256:5f7cc8b2076ca51d2b60fc4c74f96c18afbe3b271834307c723bcbcca9aa2e16",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_digest": "sha256:5f7cc8b2076ca51d2b60fc4c74f96c18afbe3b271834307c723bcbcca9aa2e16",
+      "published_image_version": "1.0.0",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561"
     },
     {
       "id": "shocker",
@@ -3177,11 +3293,25 @@
         "challenges/soulmate-erlang-ssh/Erlang SSH.md",
         "challenges/soulmate/Soulmate.md"
       ],
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:soulmate-latest",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:soulmate-v1.0.0",
       "immutable_image_tag": "ghcr.io/10010100111000/attackbox-labs:soulmate-sha-be515a39d8f3",
       "published_commit": "be515a39d8f3ec13a874d97551a63852044ff3d6",
       "image_digest": "sha256:f90026587b82a6ac922b126d620b97448d2b48ad05229e5c8f79ad5e894a5136",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47485113569"
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47485113569",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:soulmate-latest",
+          "immutable_tag": null,
+          "commit": "be515a39d8f3ec13a874d97551a63852044ff3d6",
+          "digest": "sha256:f90026587b82a6ac922b126d620b97448d2b48ad05229e5c8f79ad5e894a5136",
+          "version": "legacy-unversioned",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47485113569"
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:soulmate-v1.0.0",
+      "published_image_digest": "sha256:f90026587b82a6ac922b126d620b97448d2b48ad05229e5c8f79ad5e894a5136",
+      "published_image_version": "1.0.0",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561"
     },
     {
       "id": "strutted",
@@ -3371,11 +3501,24 @@
         "published_main_commit": "9a9a3bfb9a724eda6efcf67bcbb0859a1d2d971c",
         "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46988857028"
       },
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:underpass-latest",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:underpass-sha-f0cb0bc81c15",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:underpass-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:underpass-v1.0.0",
       "published_commit": "f0cb0bc81c15670f2423f2fc5224748efdddd1b0",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47575374564",
-      "e2e_ci_type": "dedicated_lab_full_chain"
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:underpass-latest",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:underpass-sha-f0cb0bc81c15",
+          "commit": "f0cb0bc81c15670f2423f2fc5224748efdddd1b0",
+          "digest": "sha256:f21ff6c0c924909309521771193c3d647b561765930b9de120dfa00936eb0a97",
+          "version": "legacy-unversioned",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47575374564"
+        }
+      ],
+      "published_image_digest": "sha256:f21ff6c0c924909309521771193c3d647b561765930b9de120dfa00936eb0a97",
+      "published_image_version": "1.0.0",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561"
     },
     {
       "id": "union",
