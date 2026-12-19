@@ -1,6 +1,11 @@
 name: Environment single-instance Web GPG SSH BASH_ENV E2E
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "labs/environment/**"
+      - "scripts/generate_environment_release.py"
   pull_request:
     paths:
       - "labs/environment/**"
