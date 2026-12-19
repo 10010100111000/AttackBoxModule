@@ -3,6 +3,7 @@ name: Yummy Build, Smoke and Desktop Template Validation
 on:
   push:
     branches:
+      - main
       - lab/htb-yummy
       - audit/main-labs-challenge-quality-20261214
     paths:
