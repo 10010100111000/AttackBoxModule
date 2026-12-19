@@ -369,7 +369,31 @@
       "slug": "crossfit",
       "path": "labs/crossfit",
       "dockerfile": "labs/crossfit/Dockerfile",
-      "status": "unpublished"
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:crossfit-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:crossfit-v1.0.0",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:crossfit-v1.0.0",
+          "commit": null,
+          "digest": "sha256:917bd4cced88ef46172dc778f88d0d36feca465dd598977f542afc2cc6a9683d",
+          "version": "1.0.0",
+          "evidence": null
+        },
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:crossfit-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:917bd4cced88ef46172dc778f88d0d36feca465dd598977f542afc2cc6a9683d",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:crossfit-v1.0.0",
+      "published_image_digest": "sha256:917bd4cced88ef46172dc778f88d0d36feca465dd598977f542afc2cc6a9683d",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50457764040"
     },
     {
       "slug": "cursed-stale-policy",
@@ -582,7 +606,31 @@
       "slug": "expressway",
       "path": "labs/expressway",
       "dockerfile": "labs/expressway/Dockerfile",
-      "status": "unpublished"
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:expressway-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:expressway-v1.0.0",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:expressway-v1.0.0",
+          "commit": null,
+          "digest": "sha256:af084dd9a0ed2c750c567057df7f4cb1edb8cf5c1b4ac68d6e6b50a77b2bcc3e",
+          "version": "1.0.0",
+          "evidence": null
+        },
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:expressway-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:af084dd9a0ed2c750c567057df7f4cb1edb8cf5c1b4ac68d6e6b50a77b2bcc3e",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:expressway-v1.0.0",
+      "published_image_digest": "sha256:af084dd9a0ed2c750c567057df7f4cb1edb8cf5c1b4ac68d6e6b50a77b2bcc3e",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50457764040"
     },
     {
       "slug": "facts",
