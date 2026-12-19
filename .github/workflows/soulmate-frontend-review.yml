@@ -6,7 +6,6 @@ on:
     paths:
       - "labs/soulmate/**"
       - "scripts/generate_soulmate_release.py"
-      - ".github/workflows/soulmate-frontend-review.yml"
   workflow_dispatch:
 
 permissions:

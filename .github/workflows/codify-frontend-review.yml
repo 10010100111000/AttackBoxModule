@@ -4,12 +4,10 @@ on:
   pull_request:
     paths:
       - "labs/codify/**"
-      - ".github/workflows/codify-frontend-review.yml"
   push:
     branches: [audit/main-frontend-review]
     paths:
       - "labs/codify/**"
-      - ".github/workflows/codify-frontend-review.yml"
   workflow_dispatch:
 
 permissions:

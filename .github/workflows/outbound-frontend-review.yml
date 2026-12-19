@@ -5,7 +5,6 @@ on:
     branches: [audit/main-frontend-review]
     paths:
       - "labs/outbound/**"
-      - ".github/workflows/outbound-frontend-review.yml"
   workflow_dispatch:
 
 permissions:

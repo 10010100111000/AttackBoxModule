@@ -12,7 +12,6 @@ on:
       - "labs/base/generate-swap.sh"
       - "labs/base/browser_acceptance.py"
       - "labs/base/Dockerfile.browser"
-      - ".github/workflows/base-frontend-review.yml"
   pull_request:
     paths:
       - "labs/base/public/**"
@@ -23,7 +22,6 @@ on:
       - "labs/base/generate-swap.sh"
       - "labs/base/browser_acceptance.py"
       - "labs/base/Dockerfile.browser"
-      - ".github/workflows/base-frontend-review.yml"
   workflow_dispatch:
 
 permissions:
