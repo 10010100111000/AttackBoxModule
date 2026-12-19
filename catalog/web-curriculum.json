@@ -463,7 +463,23 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/alert.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48990090648",
-      "e2e_ci_commit": "1d2c5b25a83284173505e806fcc12af680eca5a2"
+      "e2e_ci_commit": "1d2c5b25a83284173505e806fcc12af680eca5a2",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:alert-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:alert-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:32dbf2f7fc0a2294ecf812ac90bb26ce976a6522d818cee57d54b97f63e70016",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:alert-v1.0.0",
+      "published_image_digest": "sha256:32dbf2f7fc0a2294ecf812ac90bb26ce976a6522d818cee57d54b97f63e70016",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "artificial",
@@ -501,7 +517,23 @@
       "e2e_ci_workflow": ".github/workflows/artificial-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47383536316",
       "e2e_ci_commit": "12ea28f21d3c8ae0a5468c0e2e8009d4baa584f4",
-      "e2e_ci_type": "dedicated_lab_segmented"
+      "e2e_ci_type": "dedicated_lab_segmented",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:artificial-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:artificial-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:4ec88c9877ef83470a2a723f1333f41ba3f2e984f6b82f88ed77a3aadaa24569",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:artificial-v1.0.0",
+      "published_image_digest": "sha256:4ec88c9877ef83470a2a723f1333f41ba3f2e984f6b82f88ed77a3aadaa24569",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "base",
@@ -536,7 +568,23 @@
       "e2e_ci_workflow": ".github/workflows/base-independent-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50228645236",
       "e2e_ci_commit": "e2b6b503c4fe900bd4291bb7ffd93c19b79c0d7c",
-      "e2e_ci_type": "dedicated_lab_segmented"
+      "e2e_ci_type": "dedicated_lab_segmented",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:base-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:base-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:e70756b993f65e902d676bc0bfecfb08dbcd5059c11734f982107c009ae8850b",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:base-v1.0.0",
+      "published_image_digest": "sha256:e70756b993f65e902d676bc0bfecfb08dbcd5059c11734f982107c009ae8850b",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "bashed",
@@ -566,7 +614,23 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/bashed-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46172107125",
-      "e2e_ci_commit": "dce9b7866fefe9c94c7f473713520dcd88a3688e"
+      "e2e_ci_commit": "dce9b7866fefe9c94c7f473713520dcd88a3688e",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:bashed-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:bashed-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:21a0058351aecdc531af11a219390dff729d6100e67ad46517c89e7ec1fced74",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:bashed-v1.0.0",
+      "published_image_digest": "sha256:21a0058351aecdc531af11a219390dff729d6100e67ad46517c89e7ec1fced74",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "bike",
@@ -596,7 +660,23 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/bike.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48716516173",
-      "e2e_ci_commit": "d70b8b97232ae00fd20e0af88b33fc3d95246bea"
+      "e2e_ci_commit": "d70b8b97232ae00fd20e0af88b33fc3d95246bea",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:bike-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:bike-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:921c38ce2adf874a4e4a1c45ca7876ceb79c03d7bead391c744829027da50eec",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:bike-v1.0.0",
+      "published_image_digest": "sha256:921c38ce2adf874a4e4a1c45ca7876ceb79c03d7bead391c744829027da50eec",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "boardlight",
@@ -653,7 +733,23 @@
         "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50232100473",
         "scope": "Three independent fresh targets: Web-only stops after www-data Web Flag before credential extraction; User starts clean, repeats Web and SSH credential reuse, stops after larissa User Flag with Root unreadable; Root starts clean and repeats Web/User before Enlightenment SUID Root. Initial access is literal IP:80; CRM vhost is discovered from public contact information and Host enumeration before mapping."
       },
-      "e2e_ci_type": "dedicated_lab_segmented"
+      "e2e_ci_type": "dedicated_lab_segmented",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:boardlight-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:boardlight-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:3aeb721a8e35a6062e82f8b5c89a013500bf6620b7d448be63b4b563c2a3999e",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:boardlight-v1.0.0",
+      "published_image_digest": "sha256:3aeb721a8e35a6062e82f8b5c89a013500bf6620b7d448be63b4b563c2a3999e",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "bountyhunter",
@@ -683,7 +779,23 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/bountyhunter-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46288465048",
-      "e2e_ci_commit": "d07d94fc9cc67896a766909ad303e4d031feb35a"
+      "e2e_ci_commit": "d07d94fc9cc67896a766909ad303e4d031feb35a",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:bountyhunter-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:bountyhunter-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:72c6d9e536c833bf72adaba859ef6adb96f19d77c68bb75f45e1cd447c5ea181",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:bountyhunter-v1.0.0",
+      "published_image_digest": "sha256:72c6d9e536c833bf72adaba859ef6adb96f19d77c68bb75f45e1cd447c5ea181",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "cap",
@@ -715,7 +827,23 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/cap-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46066988029",
-      "e2e_ci_commit": "cc3d5f8bf2ebbf7507243ee615a96a4413446e26"
+      "e2e_ci_commit": "cc3d5f8bf2ebbf7507243ee615a96a4413446e26",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:cap-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:cap-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:ed1dc738674bfe6d9f701dbd6dd518190d01104bdd57e38b6ce1b267e951db38",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:cap-v1.0.0",
+      "published_image_digest": "sha256:ed1dc738674bfe6d9f701dbd6dd518190d01104bdd57e38b6ce1b267e951db38",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "caption",
@@ -787,7 +915,23 @@
       "release_manifest": "labs/caption/flags/releases/0.1.0.json",
       "image_size_bytes": 2245553287,
       "runtime_memory_mib": 376.3,
-      "runtime_pids": 335
+      "runtime_pids": 335,
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:caption-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:caption-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:6d98c0812c61fda7d44c8aac59aafc7add32615d1a7549e994433676357fe802",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:caption-v1.0.0",
+      "published_image_digest": "sha256:6d98c0812c61fda7d44c8aac59aafc7add32615d1a7549e994433676357fe802",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "cat",
@@ -827,7 +971,11 @@
       "e2e_ci_workflow": ".github/workflows/cat-lab.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47426870173",
       "e2e_ci_commit": "16c37fad0a1e7e6a1fdee4bb81a7c8a114ef78ef",
-      "e2e_ci_type": "dedicated_lab_full_chain"
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:cat-latest",
+      "image_migration_status": "blocked",
+      "image_migration_error": "ghcr.io/10010100111000/attackbox-labs:cat-v1.0.0 already exists with a different digest; left unchanged",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "chemistry",
@@ -862,7 +1010,23 @@
       "challenge_slugs": [
         "chemistry-web",
         "chemistry-linux"
-      ]
+      ],
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:chemistry-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:chemistry-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:961aa304973773018f9814ec3eb1982ead1493483e354176a26201cc963473d1",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:chemistry-v1.0.0",
+      "published_image_digest": "sha256:961aa304973773018f9814ec3eb1982ead1493483e354176a26201cc963473d1",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "code",
@@ -1090,7 +1254,23 @@
       "e2e_ci_commit": "4ffbc882095033688e50234649a229d4ac11b4c6",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "ci_smoke_workflow": ".github/workflows/conversor-e2e.yml",
-      "e2e_ci_workflow": ".github/workflows/conversor-root-e2e.yml"
+      "e2e_ci_workflow": ".github/workflows/conversor-root-e2e.yml",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:conversor-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:conversor-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:5aac287fefd9973b9234f49e9dcfc6010dd0129f4da9e4e32496b0849d3a357a",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:conversor-v1.0.0",
+      "published_image_digest": "sha256:5aac287fefd9973b9234f49e9dcfc6010dd0129f4da9e4e32496b0849d3a357a",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "cronos",
@@ -1135,7 +1315,23 @@
         "admin-access",
         "net-tool",
         "cron-audit"
-      ]
+      ],
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:cronos-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:cronos-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:2a1c27624b93e7c4230bbead977a254165f6ff3613b05aa9da53eacf3feb6975",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:cronos-v1.0.0",
+      "published_image_digest": "sha256:2a1c27624b93e7c4230bbead977a254165f6ff3613b05aa9da53eacf3feb6975",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "cursed-stale-policy",
@@ -1173,7 +1369,23 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/cursed-stale-policy.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46173478010",
-      "e2e_ci_commit": "0a66bcafadc02922a75aeed1c61428ebbab57e2c"
+      "e2e_ci_commit": "0a66bcafadc02922a75aeed1c61428ebbab57e2c",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:cursed-stale-policy-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:cursed-stale-policy-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:466fa9c498b2b5115f2a37d4e3aa65ad2696564fa1f9886fae3242815e7dc6ce",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:cursed-stale-policy-v1.0.0",
+      "published_image_digest": "sha256:466fa9c498b2b5115f2a37d4e3aa65ad2696564fa1f9886fae3242815e7dc6ce",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "delivery",
@@ -1209,7 +1421,23 @@
       "e2e_ci_workflow": ".github/workflows/delivery-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47203155375",
       "e2e_ci_commit": "09507aa99b8ba35e32cf1aa059d8cebab45ca376",
-      "e2e_ci_type": "dedicated_lab_full_chain"
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:delivery-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:delivery-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:94cd696402f2af9c25f7bf8a3ebcda9395176ce4b00cea8489cc45c68e2d170a",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:delivery-v1.0.0",
+      "published_image_digest": "sha256:94cd696402f2af9c25f7bf8a3ebcda9395176ce4b00cea8489cc45c68e2d170a",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "devvortex",
@@ -1263,7 +1491,23 @@
         "challenges/devvortex/Devvortex.md"
       ],
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48989964868",
-      "e2e_ci_commit": "eca316a62b54c1dedf3b1a46bbb4199cd98071ba"
+      "e2e_ci_commit": "eca316a62b54c1dedf3b1a46bbb4199cd98071ba",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:devvortex-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:devvortex-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:418bb2e99dc300b1870f43849f74d68d6461e308e0d89db4486ab71122c5798e",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:devvortex-v1.0.0",
+      "published_image_digest": "sha256:418bb2e99dc300b1870f43849f74d68d6461e308e0d89db4486ab71122c5798e",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "django-debug-xss",
@@ -1293,7 +1537,23 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/django-debug-xss-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46239409374",
-      "e2e_ci_commit": "cd5790d7c0b7b6b5b5a21efa6942ddb12ee64aaf"
+      "e2e_ci_commit": "cd5790d7c0b7b6b5b5a21efa6942ddb12ee64aaf",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:django-debug-xss-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:django-debug-xss-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:f8de91fd70c12749d009a6a0d9ee2bff4afddb5f4005d69b07b5cfe7d10432a6",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:django-debug-xss-v1.0.0",
+      "published_image_digest": "sha256:f8de91fd70c12749d009a6a0d9ee2bff4afddb5f4005d69b07b5cfe7d10432a6",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "dog",
@@ -1401,7 +1661,23 @@
         "ssh-credential",
         "vault-recovery"
       ],
-      "e2e_ci_workflow": ".github/workflows/down-e2e.yml"
+      "e2e_ci_workflow": ".github/workflows/down-e2e.yml",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:down-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:down-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:45134bee14fffca755043106d14d6270dd66868c0a98113668101759bb2c8919",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:down-v1.0.0",
+      "published_image_digest": "sha256:45134bee14fffca755043106d14d6270dd66868c0a98113668101759bb2c8919",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "editorial",
@@ -1433,7 +1709,23 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/editorial-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46053249839",
-      "e2e_ci_commit": "c6b20198c8e0310f489e3c0c9741320bdaab147c"
+      "e2e_ci_commit": "c6b20198c8e0310f489e3c0c9741320bdaab147c",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:editorial-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:editorial-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:bccb1c4f7da243f8ab79688e0299534db8d9bd6e1d16cc84546077d174d0fbd4",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:editorial-v1.0.0",
+      "published_image_digest": "sha256:bccb1c4f7da243f8ab79688e0299534db8d9bd6e1d16cc84546077d174d0fbd4",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "environment",
@@ -1484,7 +1776,11 @@
         "environment-web": "Web Security",
         "environment": "Linux Privilege Escalation"
       },
-      "e2e_ci_type": "dedicated_lab_full_chain"
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:environment-latest",
+      "image_migration_status": "blocked",
+      "image_migration_error": "ghcr.io/10010100111000/attackbox-labs:environment-v1.0.0 already exists with a different digest; left unchanged",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "era",
@@ -1533,7 +1829,23 @@
       "e2e_ci_type": "dedicated_lab_full_chain",
       "e2e_ci_workflow": ".github/workflows/era-smoke.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50346488813",
-      "e2e_ci_commit": "da11acf5e9bb17faa41df9aa30ba3d57092d8661"
+      "e2e_ci_commit": "da11acf5e9bb17faa41df9aa30ba3d57092d8661",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:era-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:era-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:8a6fc1790ba1391241072a66bdc44fe7cfdd53962e21db750ccecbcf8504720d",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:era-v1.0.0",
+      "published_image_digest": "sha256:8a6fc1790ba1391241072a66bdc44fe7cfdd53962e21db750ccecbcf8504720d",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "facts",
@@ -1591,7 +1903,23 @@
       "release_manifest": "labs/facts/flags/releases/1.1.0.json",
       "skill_mapping_stage": "cms_admin_s3_credential_user_root_three_flag_chain_independent_player_e2e_passed",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47979338121",
-      "e2e_ci_commit": "f2933a4f5f99728b2b74afd373c3bab030b77f93"
+      "e2e_ci_commit": "f2933a4f5f99728b2b74afd373c3bab030b77f93",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:facts-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:facts-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:0da27c53ea8e4ba711adaa86230abc805b1ddf668553517d6076c1193b2c3c49",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:facts-v1.0.0",
+      "published_image_digest": "sha256:0da27c53ea8e4ba711adaa86230abc805b1ddf668553517d6076c1193b2c3c49",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "forge",
@@ -1628,7 +1956,23 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/forge-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46298078823",
-      "e2e_ci_commit": "51726012df64533207c429ca1060821e3f3e978a"
+      "e2e_ci_commit": "51726012df64533207c429ca1060821e3f3e978a",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:forge-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:forge-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:43a7bb52df31949cec82536dd6719b96a29f3b8839b77a2f537c6ba7558341ae",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:forge-v1.0.0",
+      "published_image_digest": "sha256:43a7bb52df31949cec82536dd6719b96a29f3b8839b77a2f537c6ba7558341ae",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "forgot",
@@ -1718,7 +2062,23 @@
         "image_bytes": 614382431,
         "steady_state_memory": "430.4 MiB",
         "pids": 262
-      }
+      },
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:forgot-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:forgot-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:aebf7815fe2ae20b079573e19968384576a20107760d4547b216344663410254",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:forgot-v1.0.0",
+      "published_image_digest": "sha256:aebf7815fe2ae20b079573e19968384576a20107760d4547b216344663410254",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "funnel",
@@ -1748,7 +2108,23 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/funnel-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48907548426",
-      "e2e_ci_commit": "a9e3c8fd31da9ce89e02137b3d3613cbd8bc8353"
+      "e2e_ci_commit": "a9e3c8fd31da9ce89e02137b3d3613cbd8bc8353",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:funnel-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:funnel-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:e17d93acab125f9dec595ca855e763d77541f9749c504ad664c566761be0c805",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:funnel-v1.0.0",
+      "published_image_digest": "sha256:e17d93acab125f9dec595ca855e763d77541f9749c504ad664c566761be0c805",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "gavel",
@@ -1786,7 +2162,23 @@
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49448879117",
       "e2e_ci_commit": "8027195af0c61642fff771a499d5127f23ed1612",
       "e2e_ci_type": "dedicated_lab_full_chain",
-      "e2e_ci_workflow": ".github/workflows/gavel-e2e.yml"
+      "e2e_ci_workflow": ".github/workflows/gavel-e2e.yml",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:gavel-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:gavel-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:cabb4a65025e8e614df66d8203f869a1460cc00063eb33ea742c166aebe1009d",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:gavel-v1.0.0",
+      "published_image_digest": "sha256:cabb4a65025e8e614df66d8203f869a1460cc00063eb33ea742c166aebe1009d",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "goodgames",
@@ -1821,7 +2213,23 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/goodgames-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49447397604",
-      "e2e_ci_commit": "0ed3b7e858a59cf047de0ac85d222ae4d1f443a2"
+      "e2e_ci_commit": "0ed3b7e858a59cf047de0ac85d222ae4d1f443a2",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:goodgames-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:goodgames-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:5ad09a420c3d7f5fdc493024934875aa28add82e991653f7e57c1f9f54f086f2",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:goodgames-v1.0.0",
+      "published_image_digest": "sha256:5ad09a420c3d7f5fdc493024934875aa28add82e991653f7e57c1f9f54f086f2",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "guardian",
@@ -1922,7 +2330,23 @@
         "image_bytes": 970726267,
         "steady_state_memory": "576.6 MiB",
         "pids": 127
-      }
+      },
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:guardian-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:guardian-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:6419d390353e9ac808ee1f76d342de897c3f0d79d6b59dbc7693d17dccdac857",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:guardian-v1.0.0",
+      "published_image_digest": "sha256:6419d390353e9ac808ee1f76d342de897c3f0d79d6b59dbc7693d17dccdac857",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "hacknet",
@@ -1961,7 +2385,23 @@
       "e2e_ci_workflow": ".github/workflows/hacknet-player-path.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49444196065",
       "e2e_ci_commit": "2403813701086821837a8df8c188fe3100a43d80",
-      "e2e_ci_type": "dedicated_lab_full_chain"
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:hacknet-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:hacknet-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:115ce8c0bd89798b74eab29121c88086d8618cedcc78aae06cb7a0c699fa18fe",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:hacknet-v1.0.0",
+      "published_image_digest": "sha256:115ce8c0bd89798b74eab29121c88086d8618cedcc78aae06cb7a0c699fa18fe",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "health",
@@ -1999,7 +2439,23 @@
       "e2e_ci_workflow": ".github/workflows/health-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47169934468",
       "e2e_ci_commit": "e0fcdfb931afd17f46d1c536bed16ea268c067ec",
-      "e2e_ci_type": "dedicated_lab_full_chain"
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:health-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:health-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:1ca402b9322f90d791a092a8b2fc565fdcfa8b9bb2831feebe3e24a2c5e518de",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:health-v1.0.0",
+      "published_image_digest": "sha256:1ca402b9322f90d791a092a8b2fc565fdcfa8b9bb2831feebe3e24a2c5e518de",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "horizontall",
@@ -2087,7 +2543,23 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/headless-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46292674223",
-      "e2e_ci_commit": "b1004d5fd83de69c7e63e269112ea7ced57a95fb"
+      "e2e_ci_commit": "b1004d5fd83de69c7e63e269112ea7ced57a95fb",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:htb-headless-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:htb-headless-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:0fc601ec5e1633f36997dcf2175e3425db04a7a0ef0f74682f7496fa0c33e735",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:htb-headless-v1.0.0",
+      "published_image_digest": "sha256:0fc601ec5e1633f36997dcf2175e3425db04a7a0ef0f74682f7496fa0c33e735",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "imagery",
@@ -2125,7 +2597,23 @@
       "e2e_ci_workflow": ".github/workflows/imagery-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47198016202",
       "e2e_ci_commit": "4ffbc882095033688e50234649a229d4ac11b4c6",
-      "e2e_ci_type": "dedicated_lab_full_chain"
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:imagery-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:imagery-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:0029dd64e996b5e80bd71e86cced022a236cf9d83d856fefddaffb4ed26e5212",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:imagery-v1.0.0",
+      "published_image_digest": "sha256:0029dd64e996b5e80bd71e86cced022a236cf9d83d856fefddaffb4ed26e5212",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "inject",
@@ -2161,7 +2649,23 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/inject-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46286769401",
-      "e2e_ci_commit": "812714e23eac0f21dd17b9f3d2b75a4879c0180e"
+      "e2e_ci_commit": "812714e23eac0f21dd17b9f3d2b75a4879c0180e",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:inject-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:inject-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:ba474e1c939bce7f98e8feae8e22135a1afe35b0fe270e950148f4c1bacf3b87",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:inject-v1.0.0",
+      "published_image_digest": "sha256:ba474e1c939bce7f98e8feae8e22135a1afe35b0fe270e950148f4c1bacf3b87",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "intense",
@@ -2208,7 +2712,23 @@
       "e2e_ci_workflow": ".github/workflows/intense-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50198601939",
       "e2e_ci_commit": "116ff68577e3b5ba156a680d6e33b89c26c20616",
-      "e2e_ci_type": "dedicated_lab_web_only_full_chain"
+      "e2e_ci_type": "dedicated_lab_web_only_full_chain",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:intense-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:intense-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:7e768a5950fa0bb77731b7501ff0ec0c7f740ef24c85e856985c74f7a6d32f65",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:intense-v1.0.0",
+      "published_image_digest": "sha256:7e768a5950fa0bb77731b7501ff0ec0c7f740ef24c85e856985c74f7a6d32f65",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "ledger",
@@ -2250,7 +2770,23 @@
         "confidence": "All three Web-only Challenge paths were independently exercised with three fresh seller accounts in real HTTP E2E #47143215578; third Challenge repeats prior stages and retrieves all cumulative Flags. Normal business and Chromium smoke passed; current Lab/Challenge/Flag sources unchanged."
       },
       "e2e_ci_type": "dedicated_lab_staged",
-      "skill_mapping_stage": "three_independent_fresh_seller_http_stages_and_cumulative_flags_verified"
+      "skill_mapping_stage": "three_independent_fresh_seller_http_stages_and_cumulative_flags_verified",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:ledger-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:ledger-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:f46bb2bb8d405a6132796f7316eba34b0a51367ade62640542a2373454bb1b70",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:ledger-v1.0.0",
+      "published_image_digest": "sha256:f46bb2bb8d405a6132796f7316eba34b0a51367ade62640542a2373454bb1b70",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "nibbles",
@@ -2284,7 +2820,23 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/nibbles-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48882541998",
-      "e2e_ci_commit": "c81a6d4990f09dc7f9199c30dcc6cc0fe572e0aa"
+      "e2e_ci_commit": "c81a6d4990f09dc7f9199c30dcc6cc0fe572e0aa",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:nibbles-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:nibbles-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:72c4b16bc7e59a8b774c0fe1b38f68da0c5a366cd690a2055467c99485ff54cd",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:nibbles-v1.0.0",
+      "published_image_digest": "sha256:72c4b16bc7e59a8b774c0fe1b38f68da0c5a366cd690a2055467c99485ff54cd",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "nocturnal",
@@ -2340,7 +2892,23 @@
         "nocturnal-backup",
         "nocturnal-ssh",
         "nocturnal-ispconfig"
-      ]
+      ],
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:nocturnal-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:nocturnal-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:10466bfef618269343590294ad640031f4e90e9f7d89a2de1e7381b7c199d721",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:nocturnal-v1.0.0",
+      "published_image_digest": "sha256:10466bfef618269343590294ad640031f4e90e9f7d89a2de1e7381b7c199d721",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "nodeblog",
@@ -2379,7 +2947,23 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/nodeblog-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46243830114",
-      "e2e_ci_commit": "e2c885bad421fbeea2b61b8d23ae2cfe4bcbb9c5"
+      "e2e_ci_commit": "e2c885bad421fbeea2b61b8d23ae2cfe4bcbb9c5",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:nodeblog-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:nodeblog-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:7c5f3754f5434125884a33c882904c04d1a50c9130f3df4585cd1a3d869b1f37",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:nodeblog-v1.0.0",
+      "published_image_digest": "sha256:7c5f3754f5434125884a33c882904c04d1a50c9130f3df4585cd1a3d869b1f37",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "oouch",
@@ -2439,7 +3023,23 @@
         "confidence": "Full three-stage player path, normal application workflows and Flag access boundaries verified by dedicated GitHub Actions",
         "incremental_learning_value": "将两个真实 OAuth CSRF 信任缺陷、OAuth 资源接口中的 SSH 私钥泄露、双身份 SSH 跳转、uWSGI Unix Socket 权限边界和 root-owned D-Bus Shell 注入串成一条可验证的权限链；与普通单点 OAuth 登录绕过题不同，重点是账户关联、授权确认、凭据暴露和本机 IPC 的连续信任边界。"
       },
-      "note": "Three cumulative Challenges cover Web, User and Root Flags. Full player path and normal Consumer/Authorization workflows, including static CSS delivery, passed in Run #85. The root stage ends at target-container UID 0; no Worker-host interfaces are exposed."
+      "note": "Three cumulative Challenges cover Web, User and Root Flags. Full player path and normal Consumer/Authorization workflows, including static CSS delivery, passed in Run #85. The root stage ends at target-container UID 0; no Worker-host interfaces are exposed.",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:oouch-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:oouch-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:2cfa73eb90136ce1f0cabfaef98d5e1e6f3a3a3aa5fb58ddb16415df6f6d5b93",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:oouch-v1.0.0",
+      "published_image_digest": "sha256:2cfa73eb90136ce1f0cabfaef98d5e1e6f3a3a3aa5fb58ddb16415df6f6d5b93",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "openadmin",
@@ -2617,7 +3217,23 @@
       "release_manifest": "labs/overgraph/flags/releases/0.1.0.json",
       "image_size_bytes": 434039205,
       "runtime_memory_mib": 423.2,
-      "runtime_pids": 198
+      "runtime_pids": 198,
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:overgraph-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:overgraph-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:b774b8de89ead5d3d501d28d72819be0ac97f3cb1570a5cda162f60173b00df4",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:overgraph-v1.0.0",
+      "published_image_digest": "sha256:b774b8de89ead5d3d501d28d72819be0ac97f3cb1570a5cda162f60173b00df4",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "pebbles",
@@ -2651,7 +3267,23 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/pebbles-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46186287508",
-      "e2e_ci_commit": "7f434102df963026847b19a05a4a215ef0b303a4"
+      "e2e_ci_commit": "7f434102df963026847b19a05a4a215ef0b303a4",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:pebbles-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:pebbles-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:9c6d06ccfc6091c2cc6759601ea538476f7cfd6a39001a9045eaca4245dfdc48",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:pebbles-v1.0.0",
+      "published_image_digest": "sha256:9c6d06ccfc6091c2cc6759601ea538476f7cfd6a39001a9045eaca4245dfdc48",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "perfection",
@@ -2694,7 +3326,23 @@
       "challenge_slugs": [
         "perfection-web",
         "perfection-linux"
-      ]
+      ],
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:perfection-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:perfection-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:5e9040c330fbb918932521ce1d13963af5db08f4ce65074c0f5bacb0ba598ba2",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:perfection-v1.0.0",
+      "published_image_digest": "sha256:5e9040c330fbb918932521ce1d13963af5db08f4ce65074c0f5bacb0ba598ba2",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "photobomb",
@@ -2728,7 +3376,23 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/photobomb-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46189363495",
-      "e2e_ci_commit": "9d90ebca9ff658433b4f2b1f9c8682808ae20c7a"
+      "e2e_ci_commit": "9d90ebca9ff658433b4f2b1f9c8682808ae20c7a",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:photobomb-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:photobomb-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:a318b6febfcd89f2e721170177fbe3cde4dddabb861b26fdc24d06bffd28817a",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:photobomb-v1.0.0",
+      "published_image_digest": "sha256:a318b6febfcd89f2e721170177fbe3cde4dddabb861b26fdc24d06bffd28817a",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "pollution",
@@ -2787,7 +3451,23 @@
         "challenges/pollution-web/员工权限复核.md": "Web Security",
         "challenges/pollution-user/开发平台值班.md": "Linux Fundamentals",
         "challenges/pollution/集成平台事故复盘.md": "Linux Privilege Escalation"
-      }
+      },
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:pollution-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:pollution-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:9521325b60375fee17a4d1d8f0fd1fce9a014529b20cece54cf13eb183261a09",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:pollution-v1.0.0",
+      "published_image_digest": "sha256:9521325b60375fee17a4d1d8f0fd1fce9a014529b20cece54cf13eb183261a09",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "precious",
@@ -2817,7 +3497,23 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/precious-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45902207628",
-      "e2e_ci_commit": "e4d1777b2c42f344b0fe8ff31193f907055b25d2"
+      "e2e_ci_commit": "e4d1777b2c42f344b0fe8ff31193f907055b25d2",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:precious-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:precious-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:ebb0f3a6f449703c335714ded7e2792d0c5d678b41d2a2da5cc2c599f7418278",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:precious-v1.0.0",
+      "published_image_digest": "sha256:ebb0f3a6f449703c335714ded7e2792d0c5d678b41d2a2da5cc2c599f7418278",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "previous",
@@ -2861,7 +3557,23 @@
         "previous-linux-foothold",
         "previous-linux-root",
         "previous-integrated"
-      ]
+      ],
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:previous-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:previous-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:d9a416b35e64c565827ec4d7d684938cab59c3ded50ecad37f236a065381ed0d",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:previous-v1.0.0",
+      "published_image_digest": "sha256:d9a416b35e64c565827ec4d7d684938cab59c3ded50ecad37f236a065381ed0d",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "previse",
@@ -2908,7 +3620,23 @@
       },
       "e2e_ci_type": "dedicated_lab_full_chain",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48519024513",
-      "e2e_ci_commit": "76c46cc35efe98490a0dcbfaa49512de0d7eb25c"
+      "e2e_ci_commit": "76c46cc35efe98490a0dcbfaa49512de0d7eb25c",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:previse-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:previse-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:30764ac989605e3bf7c143f68b112d3710d4e09595591b15149388ab015a4a54",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:previse-v1.0.0",
+      "published_image_digest": "sha256:30764ac989605e3bf7c143f68b112d3710d4e09595591b15149388ab015a4a54",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "principal",
@@ -2969,7 +3697,23 @@
         "principal-jwt-auth": "Web Security",
         "principal-ssh-foothold": "Linux Fundamentals",
         "principal-ssh-ca-root": "Linux Privilege Escalation"
-      }
+      },
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:principal-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:principal-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:931e5d20a8e9116883470980ccabfc83a9ed33c943569a5d956dc32d33b6538b",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:principal-v1.0.0",
+      "published_image_digest": "sha256:931e5d20a8e9116883470980ccabfc83a9ed33c943569a5d956dc32d33b6538b",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "race",
@@ -3203,7 +3947,23 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/shocker-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48996166806",
-      "e2e_ci_commit": "a0c0a130161b29a408710cffe332421374fb85ce"
+      "e2e_ci_commit": "a0c0a130161b29a408710cffe332421374fb85ce",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:shocker-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:shocker-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:1d385ed55e84805352d717af02f5c1e0b19688818991037259d505502b34788b",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:shocker-v1.0.0",
+      "published_image_digest": "sha256:1d385ed55e84805352d717af02f5c1e0b19688818991037259d505502b34788b",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "soccer",
@@ -3240,7 +4000,23 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/soccer-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46252880451",
-      "e2e_ci_commit": "6660f57005f47bac99060027db1b0e47af4dbcd5"
+      "e2e_ci_commit": "6660f57005f47bac99060027db1b0e47af4dbcd5",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:soccer-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:soccer-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:4992cecfcfb3add254a9c16309e5eebb8e67baa3b3d7d676282715b5782c9b19",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:soccer-v1.0.0",
+      "published_image_digest": "sha256:4992cecfcfb3add254a9c16309e5eebb8e67baa3b3d7d676282715b5782c9b19",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "soulmate",
@@ -3343,7 +4119,23 @@
       "e2e_ci_workflow": ".github/workflows/strutted-lab.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49758950947",
       "e2e_ci_commit": "a3070df61911d0b510f3eae016a24729a7991c7a",
-      "e2e_ci_type": "dedicated_lab_full_chain"
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:strutted-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:strutted-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:564b84dd68ae54233e5f49afdd5f370eba1337d32109d7d89a57a17e49e9db05",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:strutted-v1.0.0",
+      "published_image_digest": "sha256:564b84dd68ae54233e5f49afdd5f370eba1337d32109d7d89a57a17e49e9db05",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "titanic",
@@ -3411,7 +4203,23 @@
         "challenges/titanic-engineering/PrivateLedger.md": "Web Security",
         "challenges/titanic-web/DeveloperAccount.md": "Linux Fundamentals",
         "challenges/titanic-linux/LastDeparture.md": "Linux Privilege Escalation"
-      }
+      },
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:titanic-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:titanic-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:423c217a76be2ae9ec6ad5437d6b17db37a10b61ac4147ea8c8f6ff37f93edb7",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:titanic-v1.0.0",
+      "published_image_digest": "sha256:423c217a76be2ae9ec6ad5437d6b17db37a10b61ac4147ea8c8f6ff37f93edb7",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "trick",
@@ -3452,7 +4260,23 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/trick-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46258786402",
-      "e2e_ci_commit": "714048f8b63c66cf13f4dbd9ec54e8f44d674392"
+      "e2e_ci_commit": "714048f8b63c66cf13f4dbd9ec54e8f44d674392",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:trick-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:trick-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:3eaeb511fe78a7e7ab6e00b1001f179bad96595baa0a80234f1639fa433af1d8",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:trick-v1.0.0",
+      "published_image_digest": "sha256:3eaeb511fe78a7e7ab6e00b1001f179bad96595baa0a80234f1639fa433af1d8",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "underpass",
@@ -3560,7 +4384,23 @@
         "challenges/12-union-qualifier/uhc-qualifier.md",
         "challenges/union-ssh-credential-reuse/ssh-credential-reuse.md",
         "challenges/union/http-header-firewall.md"
-      ]
+      ],
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:union-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:union-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:f1159b6d5c24493a599d1a3abad78d25945457988acea57ba39efea5d84cd2d5",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:union-v1.0.0",
+      "published_image_digest": "sha256:f1159b6d5c24493a599d1a3abad78d25945457988acea57ba39efea5d84cd2d5",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "usage",
@@ -3599,7 +4439,23 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/usage-release.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46166974469",
-      "e2e_ci_commit": "7eb10a455539a59cb19500240c4d4d475d49180f"
+      "e2e_ci_commit": "7eb10a455539a59cb19500240c4d4d475d49180f",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:usage-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:usage-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:e756bb4499215afcf271d75ddd0bae98aaf2d25f1838ab64a680353dd907fb32",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:usage-v1.0.0",
+      "published_image_digest": "sha256:e756bb4499215afcf271d75ddd0bae98aaf2d25f1838ab64a680353dd907fb32",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "validation",
@@ -3635,7 +4491,23 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/validation-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46192146157",
-      "e2e_ci_commit": "70e893451d70e093ac227ae86a0d0bdc9c5fd5b9"
+      "e2e_ci_commit": "70e893451d70e093ac227ae86a0d0bdc9c5fd5b9",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:validation-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:validation-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:170a1fa3066b9801fba9a476ecb40c51aafa430dda34eedfce02a57444e23df7",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:validation-v1.0.0",
+      "published_image_digest": "sha256:170a1fa3066b9801fba9a476ecb40c51aafa430dda34eedfce02a57444e23df7",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "wondercms-xss",
@@ -3667,7 +4539,23 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/wondercms-xss-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46241549046",
-      "e2e_ci_commit": "b5e730673bbd0ee29e724c65e76f3d0fb6beb8d8"
+      "e2e_ci_commit": "b5e730673bbd0ee29e724c65e76f3d0fb6beb8d8",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:wondercms-xss-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:wondercms-xss-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:abace7289e87dccd831c56cad4d4902d5974cc27902092a2fd23ea34ade32b21",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:wondercms-xss-v1.0.0",
+      "published_image_digest": "sha256:abace7289e87dccd831c56cad4d4902d5974cc27902092a2fd23ea34ade32b21",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "yummy",
@@ -3716,7 +4604,23 @@
       "challenge_categories": {
         "challenges/yummy-web/ReservationDesk.md": "Web Security",
         "challenges/yummy/ClosingTime.md": "Linux Privilege Escalation"
-      }
+      },
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:yummy-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:yummy-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:2f0cf39508bffff59494f365a4094fbd45a87e859a6c43875a81001951e54d06",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:yummy-v1.0.0",
+      "published_image_digest": "sha256:2f0cf39508bffff59494f365a4094fbd45a87e859a6c43875a81001951e54d06",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "zipping",
@@ -3760,7 +4664,23 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/zipping-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
-      "e2e_ci_commit": "608bad731ce0a687885f170f1a9382687f185783"
+      "e2e_ci_commit": "608bad731ce0a687885f170f1a9382687f185783",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:zipping-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:zipping-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:06bd91807b362f1742a3aea99ff4487e9248d75a7ba40052d16c3d9aa589e4f6",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:zipping-v1.0.0",
+      "published_image_digest": "sha256:06bd91807b362f1742a3aea99ff4487e9248d75a7ba40052d16c3d9aa589e4f6",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     },
     {
       "id": "variatype",
@@ -3836,7 +4756,23 @@
           "challenge_answer_and_release_manifest_consistency",
           "independent_challenge_writeups_scope_and_answer_consistency"
         ]
-      }
+      },
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:variatype-v1.0.0",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:variatype-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:75d4dd0f45236abfc343e555a7dbd2da516b97b7ba7aed2acd176ff79ffdfb58",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:variatype-v1.0.0",
+      "published_image_digest": "sha256:75d4dd0f45236abfc343e555a7dbd2da516b97b7ba7aed2acd176ff79ffdfb58",
+      "published_image_version": "1.0.0",
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
     }
   ],
   "backlog": [
