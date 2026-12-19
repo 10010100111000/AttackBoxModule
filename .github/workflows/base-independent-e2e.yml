@@ -2,12 +2,11 @@ name: Base independent Web and integrated player E2E
 
 on:
   push:
-    branches: [audit/main-labs-challenge-quality-20261214]
+    branches: [main, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/base/**"
       - "scripts/attackers/base/**"
       - "scripts/generate_base_release.py"
-      - ".github/workflows/base-independent-e2e.yml"
   pull_request:
     paths:
       - "labs/base/**"
