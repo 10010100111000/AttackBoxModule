@@ -3,6 +3,7 @@ name: Cronos source-backed DNS to root player E2E
 on:
   push:
     branches:
+      - main
       - audit/main-labs-challenge-quality-20261214
     paths:
       - "labs/cronos/Dockerfile"
@@ -11,7 +12,6 @@ on:
       - "labs/cronos/scripts/**"
       - "labs/cronos/tests/**"
       - "labs/cronos/flags/**"
-      - ".github/workflows/cronos-e2e.yml"
   pull_request:
     paths:
       - "labs/cronos/Dockerfile"
