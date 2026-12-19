@@ -4,12 +4,10 @@ on:
   pull_request:
     paths:
       - 'labs/perfection/**'
-      - '.github/workflows/perfection-lab.yml'
   push:
     branches: [main, lab/htb-perfection, audit/main-frontend-review, audit/main-labs-challenge-quality-20261214]
     paths:
       - 'labs/perfection/**'
-      - '.github/workflows/perfection-lab.yml'
   workflow_dispatch:
 
 concurrency:
