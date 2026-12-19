@@ -2,7 +2,7 @@ name: Nocturnal single-target four-stage E2E
 
 on:
   push:
-    branches: [lab/htb-nocturnal-single-machine, audit/main-frontend-review, audit/main-labs-challenge-quality-20261214]
+    branches: [main, lab/htb-nocturnal-single-machine, audit/main-frontend-review, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/nocturnal/Dockerfile"
       - "labs/nocturnal/app/**"
