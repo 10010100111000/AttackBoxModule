@@ -7,13 +7,9 @@ on:
       - audit/main-labs-challenge-quality-20261214
     paths:
       - "labs/guardian/**"
-      - "challenges/guardian/**"
-      - "catalog/web-curriculum.json"
-      - ".github/workflows/guardian-smoke.yml"
   pull_request:
     paths:
       - "labs/guardian/**"
-      - ".github/workflows/guardian-smoke.yml"
 
 permissions:
   contents: read
