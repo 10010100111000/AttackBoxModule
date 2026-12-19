@@ -34,7 +34,7 @@ jobs:
           docker run -d --name yummy-frontend --memory 1536m --cpus 2 --pids-limit 256 -p 127.0.0.1:80:80 ttp-yummy:frontend
           echo "127.0.0.1 yummy.trytopwn.test" | sudo tee -a /etc/hosts
           ready=0
-          for attempt in $(seq 1 120); do
+          for _ in $(seq 1 120); do
             state=$(docker inspect -f '{{.State.Status}}' yummy-frontend)
             health=$(docker inspect -f '{{.State.Health.Status}}' yummy-frontend)
             if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs yummy-frontend; exit 1; fi
