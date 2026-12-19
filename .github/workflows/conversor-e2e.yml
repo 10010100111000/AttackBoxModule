@@ -13,7 +13,7 @@ on:
       - "labs/conversor/tests/**"
       - "labs/conversor/flags/**"
   push:
-    branches: [lab/htb-conversor, audit/main-labs-challenge-quality-20261214]
+    branches: [main, lab/htb-conversor, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/conversor/Dockerfile"
       - "labs/conversor/app.py"
