@@ -56,7 +56,7 @@ jobs:
             --cap-add SETUID --cap-add SETGID --cap-add SYS_CHROOT --cap-add NET_BIND_SERVICE \
             -p 127.0.0.1:8080:8080 -p 127.0.0.1:2222:22 principal-vulnerable
           ready=0
-          for attempt in $(seq 1 60); do
+          for _ in $(seq 1 60); do
             if curl -fsS http://127.0.0.1:8080/health | grep -Fxq ok && nc -z 127.0.0.1 2222; then
               echo "TARGET_STARTUP_SECONDS=$((SECONDS - started_at))"
               ready=1
@@ -114,7 +114,7 @@ jobs:
               --cap-add SETUID --cap-add SETGID --cap-add SYS_CHROOT --cap-add NET_BIND_SERVICE \
               -p 127.0.0.1:8080:8080 -p 127.0.0.1:2222:22 principal-vulnerable
             ready=0
-            for attempt in $(seq 1 60); do
+            for _ in $(seq 1 60); do
               if curl -fsS http://127.0.0.1:8080/health | grep -Fxq ok && nc -z 127.0.0.1 2222; then
                 ready=1
                 break
@@ -153,7 +153,7 @@ jobs:
         run: |
           before_ca="$(docker exec principal-vulnerable cat /opt/principal/ssh/ca.pub)"
           docker restart principal-vulnerable
-          for attempt in $(seq 1 60); do
+          for _ in $(seq 1 60); do
             if curl -fsS http://127.0.0.1:8080/health | grep -Fxq ok && nc -z 127.0.0.1 2222; then
               break
             fi
@@ -192,7 +192,7 @@ jobs:
             --security-opt no-new-privileges --cap-drop ALL \
             --cap-add SETUID --cap-add SETGID --cap-add SYS_CHROOT --cap-add NET_BIND_SERVICE \
             -p 127.0.0.1:8080:8080 -p 127.0.0.1:2222:22 principal-patched
-          for attempt in $(seq 1 60); do
+          for _ in $(seq 1 60); do
             if curl -fsS http://127.0.0.1:8080/health | grep -Fxq ok && nc -z 127.0.0.1 2222; then
               exit 0
             fi
@@ -235,7 +235,7 @@ jobs:
           docker run -d --name yummy-frontend --memory 1536m --cpus 2 --pids-limit 256 -p 127.0.0.1:80:80 ttp-yummy:frontend
           echo "127.0.0.1 yummy.trytopwn.test" | sudo tee -a /etc/hosts
           ready=0
-          for attempt in $(seq 1 120); do
+          for _ in $(seq 1 120); do
             state=$(docker inspect -f '{{.State.Status}}' yummy-frontend)
             health=$(docker inspect -f '{{.State.Health.Status}}' yummy-frontend)
             if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs yummy-frontend; exit 1; fi
@@ -286,7 +286,7 @@ jobs:
           docker run -d --name titanic-frontend --memory 1536m --cpus 2 --pids-limit 256 -p 127.0.0.1:80:80 ttp-titanic:frontend
           echo "127.0.0.1 titanic.trytopwn.test dev.titanic.trytopwn.test" | sudo tee -a /etc/hosts
           ready=0
-          for attempt in $(seq 1 150); do
+          for _ in $(seq 1 150); do
             state=$(docker inspect -f '{{.State.Status}}' titanic-frontend)
             health=$(docker inspect -f '{{.State.Health.Status}}' titanic-frontend)
             if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs titanic-frontend; exit 1; fi
@@ -338,7 +338,7 @@ jobs:
           docker run -d --name facts-frontend --memory 1600m --cpus 2 --pids-limit 256 -p 127.0.0.1:80:80 ttp-facts:frontend
           echo "127.0.0.1 facts.trytopwn.test" | sudo tee -a /etc/hosts
           ready=0
-          for attempt in $(seq 1 240); do
+          for _ in $(seq 1 240); do
             state=$(docker inspect -f '{{.State.Status}}' facts-frontend)
             health=$(docker inspect -f '{{.State.Health.Status}}' facts-frontend)
             if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs facts-frontend; exit 1; fi
