@@ -3,6 +3,7 @@ name: Caption Lab Acceptance
 on:
   push:
     branches:
+      - main
       - lab/htb-caption
       - audit/main-labs-challenge-quality-20261214
     paths:
