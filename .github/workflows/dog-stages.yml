@@ -2,11 +2,10 @@ name: Dog independent Web User Root player E2E
 
 on:
   push:
-    branches: [lab/dog-security-stages, audit/main-labs-challenge-quality-20261214]
+    branches: [main, lab/dog-security-stages, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/dog/**"
       - "scripts/generate_dog_release.py"
-      - ".github/workflows/dog-stages.yml"
   pull_request:
     paths:
       - "labs/dog/**"
