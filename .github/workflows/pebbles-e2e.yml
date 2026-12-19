@@ -6,13 +6,11 @@ on:
     paths:
       - "labs/pebbles/**"
       - "scripts/generate_pebbles_release.py"
-      - ".github/workflows/pebbles-e2e.yml"
       - ".github/workflows/pebbles-release.yml"
   pull_request:
     paths:
       - "labs/pebbles/**"
       - "scripts/generate_pebbles_release.py"
-      - ".github/workflows/pebbles-e2e.yml"
   workflow_dispatch:
 
 permissions:
