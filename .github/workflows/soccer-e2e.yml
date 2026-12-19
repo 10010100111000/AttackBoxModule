@@ -11,9 +11,7 @@ on:
       - audit/main-labs-challenge-quality-20261214
     paths:
       - "labs/soccer/**"
-      - "challenges/soccer/**"
       - "scripts/generate_soccer_release.py"
-      - ".github/workflows/soccer-e2e.yml"
       - ".github/workflows/soccer-release.yml"
 permissions:
   contents: write
