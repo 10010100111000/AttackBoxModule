@@ -35,6 +35,7 @@ on:
       - "scripts/generate_funnel_release.py"
       - ".github/workflows/funnel-e2e.yml"
       - ".github/workflows/funnel-release.yml"
+      - "scripts/migrate_legacy_lab_images.py"
       - ".github/workflows/lab-images.yml"
       - "scripts/generate_bike_release.py"
       - "labs/bike/**"
@@ -114,6 +115,7 @@ on:
       - "scripts/generate_funnel_release.py"
       - ".github/workflows/funnel-e2e.yml"
       - ".github/workflows/funnel-release.yml"
+      - "scripts/migrate_legacy_lab_images.py"
       - ".github/workflows/lab-images.yml"
       - "labs/**/Dockerfile"
       - "labs/usage/**"
@@ -184,6 +186,7 @@ on:
       - "scripts/generate_funnel_release.py"
       - ".github/workflows/funnel-e2e.yml"
       - ".github/workflows/funnel-release.yml"
+      - "scripts/migrate_legacy_lab_images.py"
       - ".github/workflows/lab-images.yml"
       - "labs/**/Dockerfile"
   workflow_dispatch:
@@ -204,6 +207,8 @@ jobs:
         uses: raven-actions/actionlint@v2
         with:
           files: .github/workflows/lab-images.yml,.github/workflows/race-release.yml,.github/workflows/environment-release.yml,.github/workflows/environment-e2e.yml,.github/workflows/shared-feasibility.yml,.github/workflows/shared-release.yml,.github/workflows/cat-lab.yml,.github/workflows/overgraph.yml,.github/workflows/principal-e2e.yml,.github/workflows/soulmate-core-e2e.yml,.github/workflows/titanic-frontend-review.yml,.github/workflows/yummy-frontend-review.yml,.github/workflows/facts-frontend-review.yml,.github/workflows/oouch-frontend-review.yml,.github/workflows/principal-frontend-review.yml,.github/workflows/shared-frontend-review.yml,.github/workflows/cat-lab.yml,.github/workflows/shared-feasibility.yml,.github/workflows/overgraph.yml,.github/workflows/principal-e2e.yml,.github/workflows/soulmate-core-e2e.yml,.github/workflows/titanic-frontend-review.yml,.github/workflows/yummy-frontend-review.yml,.github/workflows/facts-frontend-review.yml,.github/workflows/oouch-frontend-review.yml,.github/workflows/principal-frontend-review.yml,.github/workflows/shared-frontend-review.yml
+      - name: Compile legacy image migration utility
+        run: python3 -m py_compile scripts/migrate_legacy_lab_images.py
       - name: Validate Academy taxonomy, existing labs and planned scenarios
         run: python3 scripts/validate_web_curriculum.py
       - name: Check Bike versioned Flag generator and answer consistency
