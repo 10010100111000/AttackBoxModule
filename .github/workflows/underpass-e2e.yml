@@ -1,11 +1,9 @@
 name: Underpass target checks
 on:
   push:
-    branches: [audit/main-labs-challenge-quality-20261214]
+    branches: [main, audit/main-labs-challenge-quality-20261214]
     paths:
       - 'labs/underpass/**'
-      - '.github/workflows/underpass-e2e.yml'
-      - '.github/workflows/underpass-e2e.yml'
   pull_request:
     paths:
       - 'labs/underpass/**'
