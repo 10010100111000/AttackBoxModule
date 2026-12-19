@@ -9,8 +9,6 @@ on:
       - "challenges/caption-thrift-command-injection/**"
       - "labs/caption/flags/**"
       - "labs/caption/scripts/generate_caption_release.py"
-      - "catalog/web-curriculum.json"
-      - ".github/workflows/caption-content.yml"
   pull_request:
     paths:
       - "challenges/caption-cache-poisoning/**"
@@ -18,8 +16,6 @@ on:
       - "challenges/caption-thrift-command-injection/**"
       - "labs/caption/flags/**"
       - "labs/caption/scripts/generate_caption_release.py"
-      - "catalog/web-curriculum.json"
-      - ".github/workflows/caption-content.yml"
 
 permissions:
   contents: read
