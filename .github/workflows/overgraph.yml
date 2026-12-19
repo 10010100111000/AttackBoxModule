@@ -58,7 +58,7 @@ jobs:
               ttp-overgraph:ci
 
             ready=0
-            for i in $(seq 1 240); do
+            for _ in $(seq 1 240); do
               status="$(docker inspect -f '{{.State.Health.Status}}' overgraph-target 2>/dev/null || true)"
               if [ "$status" = healthy ]; then
                 ready=1
@@ -141,7 +141,7 @@ jobs:
             --cap-add SETPCAP --cap-add SETUID --cap-add SYS_CHROOT \
             ttp-overgraph:ci
 
-          for i in $(seq 1 240); do
+          for _ in $(seq 1 240); do
             status="$(docker inspect -f '{{.State.Health.Status}}' overgraph-target-2 2>/dev/null || true)"
             if [ "$status" = healthy ]; then
               break
@@ -183,7 +183,7 @@ jobs:
           test "$password_permissions" = "root:overgraph-bot 440"
 
           docker restart overgraph-target
-          for i in $(seq 1 240); do
+          for _ in $(seq 1 240); do
             status="$(docker inspect -f '{{.State.Health.Status}}' overgraph-target 2>/dev/null || true)"
             if [ "$status" = healthy ]; then
               break
