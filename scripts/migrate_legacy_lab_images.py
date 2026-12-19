@@ -108,9 +108,16 @@ def main() -> None:
         if machine.get("published_image_version"):
             continue
         current_image = machine.get("published_image")
-        if not current_image:
-            continue
         prefix = REPOSITORY + ":"
+        if not current_image:
+            discovered_latest = f"{slug}-latest"
+            if discovered_latest in all_tags:
+                current_image = prefix + discovered_latest
+                machine["published_image"] = current_image
+                print(f"{slug}: discovered an existing GHCR latest tag missing from Catalog")
+            else:
+                print(f"{slug}: no Catalog image reference or latest tag; leaving untracked")
+                continue
         refs = []
         for value in (machine.get("published_image_immutable_tag"), current_image):
             if value and value not in refs:
