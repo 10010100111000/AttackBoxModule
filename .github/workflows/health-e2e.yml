@@ -2,11 +2,10 @@ name: Health application and target acceptance
 
 on:
   push:
-    branches: [lab/htb-health, audit/main-frontend-review, audit/main-labs-challenge-quality-20261214]
+    branches: [main, lab/htb-health, audit/main-frontend-review, audit/main-labs-challenge-quality-20261214]
     paths:
       - 'labs/health/**'
       - 'scripts/generate_health_release.py'
-      - '.github/workflows/health-e2e.yml'
   pull_request:
     paths:
       - 'labs/health/**'
