@@ -5,11 +5,9 @@ on:
     branches: [main, research/boardlight-business-preview, audit/main-frontend-review, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/boardlight/**"
-      - ".github/workflows/boardlight-lab.yml"
   pull_request:
     paths:
       - "labs/boardlight/**"
-      - ".github/workflows/boardlight-lab.yml"
   workflow_dispatch:
 
 permissions:
