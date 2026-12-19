@@ -14,11 +14,7 @@ on:
       - main
     paths:
       - "labs/bountyhunter/**"
-      - "challenges/bountyhunter/**"
-      - "challenges/bountyhunter-xml-external-entity/**"
-      - "challenges/bountyhunter-skytrain-eval/**"
       - "scripts/generate_bountyhunter_release.py"
-      - ".github/workflows/bountyhunter-e2e.yml"
       - ".github/workflows/bountyhunter-release.yml"
 
 permissions:
