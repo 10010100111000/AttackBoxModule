@@ -3,7 +3,8 @@
 
 This migration does not build images, change Flags, or run E2E. It copies the
 existing registry manifest to a version tag and verifies that the digest is
-identical before changing the Catalog.
+identical before changing the Catalog. Conflicts are recorded per Lab so one
+stale image does not prevent unrelated images from being migrated.
 """
 from __future__ import annotations
 
@@ -13,6 +14,7 @@ import os
 import re
 import subprocess
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.parse import urlencode, urljoin
 from urllib.request import Request, urlopen
 
@@ -46,7 +48,13 @@ def registry_token() -> str:
 def list_registry_tags(token: str) -> list[str]:
     tags: list[str] = []
     url = f"https://ghcr.io/v2/{OWNER}/attackbox-labs/tags/list?n=1000"
+    seen: set[str] = set()
     while url:
+        if url in seen:
+            raise SystemExit("GHCR returned a repeated pagination URL; refusing incomplete migration")
+        seen.add(url)
+        if len(seen) > 50:
+            raise SystemExit("GHCR tag listing exceeded 50 pages; refusing incomplete migration")
         request = Request(url, headers={"Authorization": "Bearer " + token})
         with urlopen(request, timeout=30) as response:
             payload = json.load(response)
@@ -74,8 +82,8 @@ def registry_digest(token: str, tag: str) -> str | None:
     try:
         with urlopen(request, timeout=30) as response:
             return response.headers.get("Docker-Content-Digest")
-    except Exception as error:
-        if getattr(error, "code", None) == 404:
+    except HTTPError as error:
+        if error.code == 404:
             return None
         raise
 
@@ -96,17 +104,28 @@ def inspect_digest(image: str) -> str | None:
     return None
 
 
+def block(machine: dict, reason: str) -> None:
+    machine["image_migration_status"] = "blocked"
+    machine["image_migration_error"] = reason
+    machine["image_migration_evidence"] = RUN_URL
+    print(f'{machine["id"]}: BLOCKED: {reason}')
+
+
 def main() -> None:
     if not OWNER:
         raise SystemExit("GITHUB_REPOSITORY_OWNER is required")
     token = registry_token()
     all_tags = list_registry_tags(token)
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
-    migrated = []
+    migrated: list[str] = []
+    blocked: list[str] = []
+    untracked: list[str] = []
+
     for machine in catalog["machines"]:
         slug = machine["id"]
         if machine.get("published_image_version"):
             continue
+
         current_image = machine.get("published_image")
         prefix = REPOSITORY + ":"
         if not current_image:
@@ -116,14 +135,22 @@ def main() -> None:
                 machine["published_image"] = current_image
                 print(f"{slug}: discovered an existing GHCR latest tag missing from Catalog")
             else:
-                print(f"{slug}: no Catalog image reference or latest tag; leaving untracked")
+                sha_tags = [tag for tag in all_tags if tag.startswith(slug + "-sha-")]
+                if sha_tags:
+                    untracked.append(slug)
+                    print(f"{slug}: SHA-only tags exist but there is no authoritative current image pointer; not guessing")
                 continue
+
         refs = []
         for value in (machine.get("published_image_immutable_tag"), current_image):
             if value and value not in refs:
                 if not value.startswith(prefix):
-                    raise SystemExit(f"{slug}: unexpected legacy image reference: {value}")
+                    block(machine, f"unexpected legacy image reference: {value}")
+                    blocked.append(slug)
+                    break
                 refs.append(value)
+        if slug in blocked:
+            continue
 
         expected_digest = machine.get("published_image_digest") or machine.get("image_digest")
         source = None
@@ -139,8 +166,6 @@ def main() -> None:
             source, source_digest = candidate, candidate_digest
             break
 
-        # Some old Catalog entries retained a digest but no immutable SHA tag.
-        # Search all package tags for that exact digest instead of guessing latest.
         if not source and expected_digest:
             candidates = [
                 tag for tag in all_tags
@@ -155,23 +180,34 @@ def main() -> None:
                     break
 
         if not source or not source_digest:
-            raise SystemExit(f"{slug}: no legacy tag matches the Catalog digest; refusing migration")
+            block(machine, "no legacy tag matches the Catalog digest; no tag was changed")
+            blocked.append(slug)
+            continue
 
         target = f"{REPOSITORY}:{slug}-v1.0.0"
         target_digest = inspect_digest(target)
         if target_digest and target_digest != source_digest:
-            raise SystemExit(f"{slug}: {target} already exists with a different digest")
+            block(machine, f"{target} already exists with a different digest; left unchanged")
+            blocked.append(slug)
+            continue
         if not target_digest:
-            subprocess.run(
-                [
-                    "docker", "buildx", "imagetools", "create",
-                    "--prefer-index=false", "--tag", target, source,
-                ],
-                check=True,
-            )
+            try:
+                subprocess.run(
+                    [
+                        "docker", "buildx", "imagetools", "create",
+                        "--prefer-index=false", "--tag", target, source,
+                    ],
+                    check=True,
+                )
+            except subprocess.CalledProcessError:
+                block(machine, f"registry manifest copy failed for {target}; source was left unchanged")
+                blocked.append(slug)
+                continue
             target_digest = inspect_digest(target)
             if target_digest != source_digest:
-                raise SystemExit(f"{slug}: manifest digest changed while creating {target}")
+                block(machine, f"manifest digest changed while creating {target}; target was not recorded")
+                blocked.append(slug)
+                continue
 
         history = machine.setdefault("published_image_history", [])
         previous = {
@@ -193,16 +229,22 @@ def main() -> None:
         machine["published_image_immutable_tag"] = target
         machine["published_image_digest"] = source_digest
         machine["published_image_version"] = "1.0.0"
+        machine["image_migration_status"] = "complete"
+        machine.pop("image_migration_error", None)
         machine["image_migration_evidence"] = RUN_URL
-        migrated.append((slug, target, source_digest))
+        migrated.append(slug)
         print(f"{slug}: pinned legacy image to v1.0.0 ({source_digest})")
 
-    if migrated:
+    if migrated or blocked:
         CATALOG.write_text(
             json.dumps(catalog, ensure_ascii=False, indent=2) + chr(10),
             encoding="utf-8",
         )
-    print(f"Legacy image migration complete: {len(migrated)} migrated, no image builds or E2E.")
+    print(
+        f"Legacy image migration: {len(migrated)} migrated, "
+        f"{len(blocked)} blocked, {len(untracked)} SHA-only/untracked. "
+        "No image builds or E2E."
+    )
 
 
 if __name__ == "__main__":
