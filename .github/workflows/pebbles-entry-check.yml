@@ -1,10 +1,13 @@
 name: Verify Pebbles entry-page reconstruction
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "labs/pebbles/site80/**"
   pull_request:
     paths:
       - "labs/pebbles/site80/**"
-      - ".github/workflows/pebbles-entry-check.yml"
   workflow_dispatch:
 
 permissions:
