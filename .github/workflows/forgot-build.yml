@@ -4,7 +4,7 @@ on:
   # Full target acceptance runs only when the target runtime or versioned Flags change.
   # Challenge-only content edits reuse the existing player-path evidence.
   push:
-    branches: [lab/htb-forgot, audit/main-labs-challenge-quality-20261214]
+    branches: [main, lab/htb-forgot, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/forgot/**"
   pull_request:
