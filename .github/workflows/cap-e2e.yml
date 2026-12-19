@@ -1,6 +1,10 @@
 name: Cap single-instance IDOR PCAP and Python capability E2E
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "labs/cap/**"
   pull_request:
     paths:
       - "labs/cap/**"
