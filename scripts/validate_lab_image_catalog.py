@@ -61,8 +61,15 @@ def main() -> None:
             if not version or not VERSION_RE.fullmatch(version):
                 raise SystemExit(f"{slug}: versioned image has no valid SemVer version")
             expected_tag = f"ghcr.io/10010100111000/attackbox-labs:{slug}-v{version}"
-            if image != expected_tag or immutable != expected_tag:
-                raise SystemExit(f"{slug}: published image must use its immutable SemVer tag")
+            sha_prefix = f"ghcr.io/10010100111000/attackbox-labs:{slug}-sha-"
+            valid_immutable = immutable == expected_tag or (
+                isinstance(immutable, str)
+                and immutable.startswith(sha_prefix)
+                and re.fullmatch(r"[0-9a-f]{12}", immutable[len(sha_prefix):])
+                and entry.get("published_commit", "").startswith(immutable[len(sha_prefix):])
+            )
+            if image != expected_tag or not valid_immutable:
+                raise SystemExit(f"{slug}: published image must use its SemVer tag and a matching immutable SemVer/SHA tag")
             if not digest or not DIGEST_RE.fullmatch(digest):
                 raise SystemExit(f"{slug}: versioned image has no valid manifest digest")
         elif version:
