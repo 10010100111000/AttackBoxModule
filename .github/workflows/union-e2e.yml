@@ -10,7 +10,6 @@ on:
     paths:
       - "labs/union/**"
       - "scripts/generate_union_release.py"
-      - ".github/workflows/union-e2e.yml"
   workflow_dispatch:
     inputs:
       version:
