@@ -15,7 +15,7 @@ FLAGS = LAB / "flags"
 MANIFESTS = FLAGS / "releases"
 CHALLENGES = {
     "web": ROOT / "challenges/chemistry-web/CIF Analyzer.md",
-    "user_root": ROOT / "challenges/chemistry-linux/系统权限审查.md",
+    "user_root": ROOT / "challenges/chemistry-linux/Monitoring Dashboard.md",
 }
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
