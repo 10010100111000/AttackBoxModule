@@ -7,23 +7,11 @@ on:
       - audit/main-labs-challenge-quality-20261214
     paths:
       - "labs/previse/**"
-      - "challenges/previse-web/**"
-      - "challenges/previse-root/**"
-      - "challenges/previse-user/**"
-      - "catalog/web-curriculum.json"
-      - "catalog/machine-research.json"
-      - ".github/workflows/previse-e2e.yml"
   pull_request:
     branches:
       - main
     paths:
       - "labs/previse/**"
-      - "challenges/previse-web/**"
-      - "challenges/previse-user/**"
-      - "challenges/previse-root/**"
-      - "catalog/web-curriculum.json"
-      - "catalog/machine-research.json"
-      - ".github/workflows/previse-e2e.yml"
   workflow_dispatch:
 
 permissions:
