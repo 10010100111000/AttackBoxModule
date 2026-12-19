@@ -2,7 +2,7 @@ name: Horizontall Lab runtime acceptance
 
 on:
   push:
-    branches: [lab/htb-horizontall, audit/main-labs-challenge-quality-20261214]
+    branches: [main, lab/htb-horizontall, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/horizontall/Dockerfile"
       - "labs/horizontall/config/**"
@@ -23,7 +23,6 @@ on:
       - "labs/horizontall/tests/vulnerable_source_fingerprint.sh"
       - "labs/horizontall/tests/bookshelf_object_filter_smoke.js"
       - "labs/horizontall/tests/fixtures/**"
-      - ".github/workflows/horizontall-lab.yml"
   pull_request:
     paths:
       - "labs/horizontall/Dockerfile"
