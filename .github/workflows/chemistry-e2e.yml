@@ -4,12 +4,10 @@ on:
   pull_request:
     paths:
       - "labs/chemistry/**"
-      - "scripts/generate_chemistry_release.py"
   push:
     branches: [main, lab/htb-chemistry-single-machine, audit/main-labs-challenge-quality-20261214]
     paths:
       - "labs/chemistry/**"
-      - "scripts/generate_chemistry_release.py"
   workflow_dispatch:
 
 permissions:
@@ -45,13 +43,13 @@ jobs:
                   output.write(f"{name}={value}" + chr(10))
           expected_answers = {
               "challenges/chemistry-web/CIF Analyzer.md": [flags["web"]],
-              "challenges/chemistry-linux/系统权限审查.md": [flags["user"], flags["root"]],
+              "challenges/chemistry-linux/Monitoring Dashboard.md": [flags["user"], flags["root"]],
           }
           for path, expected in expected_answers.items():
               text = (root / path).read_text()
               assert re.findall(r'(?m)^answer: "([^"]+)"$', text) == expected
           web = (root / "challenges/chemistry-web/CIF Analyzer.md").read_text()
-          linux = (root / "challenges/chemistry-linux/系统权限审查.md").read_text()
+          linux = (root / "challenges/chemistry-linux/Monitoring Dashboard.md").read_text()
           assert "Eval Injection" in web and "Command Injection" not in web
           assert "`http://<靶机IP>:5000/`" in web
           assert "Eval Injection" in linux and "Path Traversal" in linux and "SSH" in linux
