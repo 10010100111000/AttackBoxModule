@@ -10,9 +10,9 @@ import secrets
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 FLAGS = ROOT / "labs/code/flags"
 PATHS = {
-    ROOT / "challenges/code/最后一份备份.md": ("user", "root"),
+    ROOT / "challenges/code/Code.md": ("user", "root"),
     ROOT / "challenges/code-editor/一行不差.md": ("user",),
-    ROOT / "challenges/code-night-shift/夜班守则.md": ("root",),
+    ROOT / "challenges/code-night-shift/夜班守则.md": ("user", "root"),
 }
 
 def fresh():
@@ -21,16 +21,21 @@ def fresh():
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--version", required=True)
-    v = parser.parse_args().version
+    parser.add_argument("--check", action="store_true", help="verify existing files without writing or generating Flags")
+    args = parser.parse_args()
+    v = args.version
     if not re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", v):
         raise SystemExit("Version must be x.y.z")
     path = FLAGS / "releases" / (v + ".json")
-    path.parent.mkdir(parents=True, exist_ok=True)
+    if not args.check:
+        path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
         data = json.loads(path.read_text())
         flags = data.get("flags", {})
         if data.get("version") != v:
             raise SystemExit("Manifest version mismatch")
+    elif args.check:
+        raise SystemExit("Missing immutable Code release: " + str(path.relative_to(ROOT)))
     else:
         flags = {"user": fresh(), "root": fresh()}
         while flags["user"] == flags["root"]:
@@ -39,7 +44,12 @@ def main():
     if set(flags) != {"user", "root"} or len(set(flags.values())) != 2 or any(not isinstance(s, str) or not re.fullmatch(r"TTP\{[a-z2-7]{16}\}", s) for s in flags.values()):
         raise SystemExit("Invalid versioned flags")
     for name, value in flags.items():
-        (FLAGS / (name + ".txt")).write_text(value + "\n")
+        seed = FLAGS / (name + ".txt")
+        if args.check:
+            if not seed.is_file() or seed.read_text() != value + "\n":
+                raise SystemExit("Code image seed mismatch: " + name)
+        else:
+            seed.write_text(value + "\n")
     for file, names in PATHS.items():
         content = file.read_text()
         if not re.search(r"(?m)^lab: code$", content):
@@ -48,9 +58,13 @@ def main():
         if len(matches) != len(names):
             raise SystemExit("Wrong quiz count: " + str(file))
         iterator = iter(names)
-        content = re.sub(r'(?m)^answer: "[^"]+"$', lambda _: 'answer: "' + flags[next(iterator)] + '"', content)
-        file.write_text(content)
-    print("Code", v, "two image seeds synchronized with three Challenges")
+        updated = re.sub(r'(?m)^answer: "[^"]+"$', lambda _: 'answer: "' + flags[next(iterator)] + '"', content)
+        if args.check:
+            if updated != content:
+                raise SystemExit("Code Challenge answers do not match the release: " + str(file.relative_to(ROOT)))
+        else:
+            file.write_text(updated)
+    print("Code", v, "verified" if args.check else "synchronized", "two image seeds and three Challenges")
 
 if __name__ == "__main__":
     main()

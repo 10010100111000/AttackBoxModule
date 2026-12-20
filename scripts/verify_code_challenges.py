@@ -7,7 +7,7 @@ import re
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PAGES = {
-    "challenges/code/最后一份备份.md": ("Linux Privilege Escalation", ("user", "root")),
+    "challenges/code/Code.md": ("Linux Privilege Escalation", ("user", "root")),
     "challenges/code-editor/一行不差.md": ("Web Security", ("user",)),
     "challenges/code-night-shift/夜班守则.md": ("Linux Privilege Escalation", ("user", "root")),
 }

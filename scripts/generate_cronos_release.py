@@ -16,11 +16,11 @@ NAMES = ("dns", "sql", "user", "root")
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
 CHALLENGES = (
-    (ROOT / "challenges/cronos-dns-discovery/区域记录审查.md", ("dns",)),
-    (ROOT / "challenges/cronos-admin-access/业务身份审查.md", ("dns", "sql")),
-    (ROOT / "challenges/cronos-net-tool/网络诊断审查.md", ("dns", "sql", "user")),
-    (ROOT / "challenges/cronos-cron-audit/定时任务审查.md", ("dns", "sql", "user", "root")),
-    (ROOT / "challenges/cronos/综合安全评估.md", NAMES),
+    (ROOT / "challenges/cronos-dns-discovery/dns-discovery.md", ("dns",)),
+    (ROOT / "challenges/cronos-admin-access/admin-access.md", ("dns", "sql")),
+    (ROOT / "challenges/cronos-net-tool/net-tool.md", ("dns", "sql", "user")),
+    (ROOT / "challenges/cronos-cron-audit/cron-audit.md", ("dns", "sql", "user", "root")),
+    (ROOT / "challenges/cronos/Cronos.md", NAMES),
 )
 
 
@@ -70,7 +70,8 @@ def main() -> None:
     if not VERSION_RE.fullmatch(args.version):
         raise SystemExit("Version must be numeric x.y.z")
 
-    RELEASES.mkdir(parents=True, exist_ok=True)
+    if not args.check:
+        RELEASES.mkdir(parents=True, exist_ok=True)
     manifest_path = RELEASES / (args.version + ".json")
     if manifest_path.exists():
         obj = json.loads(manifest_path.read_text(encoding="utf-8"))

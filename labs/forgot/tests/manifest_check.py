@@ -40,7 +40,7 @@ def challenge(path):
 
 
 web_path = REPO / "challenges/forgot-web/工单审阅安全检查.md"
-root_path = REPO / "challenges/forgot-root/主机维护权限审查.md"
+root_path = REPO / "challenges/forgot-root/System Review.md"
 web_meta, web_source, web_quizzes = challenge(web_path)
 root_meta, root_source, root_quizzes = challenge(root_path)
 

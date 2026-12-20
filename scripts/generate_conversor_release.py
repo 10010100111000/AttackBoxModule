@@ -13,9 +13,9 @@ LAB = ROOT / "labs/conversor"
 FLAGS = LAB / "flags"
 MANIFESTS = FLAGS / "releases"
 CHALLENGES = (
-    (ROOT / "challenges/conversor/报告转换审查.md", ("web",)),
-    (ROOT / "challenges/conversor-access/账户凭据审查.md", ("web", "user")),
-    (ROOT / "challenges/conversor-root-access/维护权限审查.md", ("web", "user", "root")),
+    (ROOT / "challenges/conversor/Conversor Web.md", ("web",)),
+    (ROOT / "challenges/conversor-access/Conversor Access.md", ("web", "user")),
+    (ROOT / "challenges/conversor-root-access/Root Access.md", ("web", "user", "root")),
 )
 NAMES = ("web", "user", "root")
 FLAG_RE = re.compile(r"^TTP\{[a-f0-9]{16}\}$")
@@ -73,7 +73,8 @@ def main() -> None:
     if not VERSION_RE.fullmatch(args.version):
         raise SystemExit("version must be semantic x.y.z")
 
-    MANIFESTS.mkdir(parents=True, exist_ok=True)
+    if not args.check:
+        MANIFESTS.mkdir(parents=True, exist_ok=True)
     manifest_path = MANIFESTS / f"{args.version}.json"
     if manifest_path.exists():
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
