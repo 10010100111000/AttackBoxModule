@@ -9,8 +9,6 @@ level: easy
 lab: previse
 ---
 
-# Previse User
-
 Previse 的维护团队正在评估文件托管系统的安全性。请从给定目标独立开展调查，确认安全问题是否影响普通主机账户。
 
 ~~~quiz
