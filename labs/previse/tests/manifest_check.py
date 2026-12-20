@@ -57,14 +57,14 @@ assert user_flags == user_expected_flags, user_flags
 assert root_flags == root_expected_flags, root_flags
 
 base_questions = [
-    ("HTTP response status", "302"),
-    ("Redirect destination header", "Location"),
-    ("Backup configuration file", "config.php"),
-    ("Web service identity", "www-data"),
-    ("PHP command execution function", "exec()"),
+    ("HTTP 临时重定向状态码", "302"),
+    ("重定向目标响应头", "Location"),
+    ("数据库连接配置文件", "config.php"),
+    ("Web 命令执行身份", "www-data"),
+    ("PHP 外部命令执行函数", "exec()"),
 ]
-user_questions_expected = base_questions + [("Password hash format", "MD5Crypt")]
-root_questions_expected = user_questions_expected + [("Command search environment variable", "PATH")]
+user_questions_expected = base_questions + [("账户密码哈希格式", "MD5Crypt")]
+root_questions_expected = user_questions_expected + [("命令搜索环境变量", "PATH")]
 assert web_questions == base_questions, web_questions
 assert user_questions == user_questions_expected, user_questions
 assert root_questions == root_questions_expected, root_questions
