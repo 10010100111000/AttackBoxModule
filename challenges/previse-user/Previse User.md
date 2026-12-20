@@ -4,16 +4,14 @@ tags:
   - SSH
   - Password Cracking
   - Credential Reuse
-summary: "从 Previse 公开文件门户开始，检查站点账户与主机身份之间是否存在不安全的信任关系。"
+summary: "内部文件门户的安全问题是否会影响主机账户？维护团队希望确认影响范围。"
 level: easy
 lab: previse
 ---
 
 # Previse User
 
-Previse 的文件门户和日志服务涉及账户、文件归档与主机身份。请检查应用保存的账户信息，以及这些身份在主机服务中的使用方式。
-
-请从目标开始调查应用暴露的信息与主机账户之间的关系，验证恢复的凭据是否能够用于 SSH 身份验证。
+Previse 的维护团队正在评估文件托管系统的安全性。请从给定目标独立开展调查，确认安全问题是否影响普通主机账户。
 
 ~~~quiz
 title: HTTP response status
