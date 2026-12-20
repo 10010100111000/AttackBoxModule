@@ -88,7 +88,7 @@ root_body = root_path.read_text(encoding="utf-8")
 assert "全新靶机" not in user_body + root_body
 assert "不依赖" not in user_body + root_body
 assert "系统管理员访问" not in root_body
-assert "root 用户访问" in root_body
+assert "Root 权限记录" in root_body
 assert "你已经取得 Previse 的普通主机账户" not in root_body
 
 player = (lab / "tests/player_e2e.py").read_text(encoding="utf-8")
