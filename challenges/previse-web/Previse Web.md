@@ -9,8 +9,6 @@ level: easy
 lab: previse
 ---
 
-# Previse Web
-
 Previse 为内部用户提供文件托管服务。维护团队委托你评估门户的安全性，确认受保护的业务资料是否可能遭到未授权访问。
 
 访问入口：`http://<靶机IP>/`（无需 hosts 映射）。
