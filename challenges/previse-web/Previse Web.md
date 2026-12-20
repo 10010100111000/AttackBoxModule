@@ -4,18 +4,16 @@ tags:
   - Authentication Bypass
   - Information Disclosure
   - Command Injection
-summary: "Previse 是一个内部文件托管门户。请从公开入口开始，检查账户管理、文件归档和日志处理业务。"
+summary: "Previse 的内部文件托管门户即将接受安全审查，维护团队希望确认内部资料的访问边界。"
 level: easy
 lab: previse
 ---
 
 # Previse Web
 
-Previse 为内部用户提供文件托管与访问记录服务。维护团队希望确认账户管理、文件归档和日志处理流程是否正确限制了用户权限。
+Previse 为内部用户提供文件托管服务。维护团队委托你评估门户的安全性，确认受保护的业务资料是否可能遭到未授权访问。
 
-请从公开服务入口开始，完成一次 Web 安全审查。除了正常浏览页面，也要注意服务器对请求的实际响应，以及业务数据在不同处理环节中的流转。
-
-**访问入口：** `http://<靶机IP>/`（HTTP/80）。不需要额外的 hosts 映射。
+访问入口：`http://<靶机IP>/`（无需 hosts 映射）。
 
 ~~~quiz
 title: HTTP response status
