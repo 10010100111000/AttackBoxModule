@@ -8,8 +8,6 @@ level: easy
 lab: previse
 ---
 
-# Previse Root
-
 Previse 的内部文件托管系统已纳入本次安全评估。请从给定目标独立开展调查，验证系统最高权限的安全边界。
 
 ~~~quiz
