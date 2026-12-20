@@ -23,7 +23,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "artificial",
@@ -45,7 +47,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "base",
@@ -67,7 +71,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "bashed",
@@ -89,7 +95,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "bike",
@@ -111,7 +119,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "boardlight",
@@ -133,7 +143,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "bountyhunter",
@@ -155,7 +167,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "cap",
@@ -177,7 +191,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "caption",
@@ -199,7 +215,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "cat",
@@ -229,7 +247,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50457440724"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50457440724",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50457440724",
+      "published_commit": "f998c71f31841a4dc8461effdafb04ff27b356c1"
     },
     {
       "slug": "chemistry",
@@ -251,7 +271,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "code",
@@ -319,7 +341,8 @@
           "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47565342181"
         }
       ],
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561",
+      "published_commit": "7fc5bc6dc9a16e1932d385b9cbbadce943cd4442"
     },
     {
       "slug": "conversor",
@@ -341,7 +364,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "cronos",
@@ -363,7 +388,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "crossfit",
@@ -375,10 +402,10 @@
         {
           "image": "ghcr.io/10010100111000/attackbox-labs:crossfit-v1.0.0",
           "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:crossfit-v1.0.0",
-          "commit": null,
+          "commit": "e4528d751cb58f7518a7d5f0dcd0ab17059b2215",
           "digest": "sha256:917bd4cced88ef46172dc778f88d0d36feca465dd598977f542afc2cc6a9683d",
           "version": "1.0.0",
-          "evidence": null
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50457764040"
         },
         {
           "image": "ghcr.io/10010100111000/attackbox-labs:crossfit-latest",
@@ -393,7 +420,9 @@
       "published_image_digest": "sha256:917bd4cced88ef46172dc778f88d0d36feca465dd598977f542afc2cc6a9683d",
       "published_image_version": "1.0.0",
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50457764040"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50457764040",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50457764040",
+      "published_commit": "e4528d751cb58f7518a7d5f0dcd0ab17059b2215"
     },
     {
       "slug": "cursed-stale-policy",
@@ -415,7 +444,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "delivery",
@@ -437,7 +468,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "devvortex",
@@ -459,7 +492,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "django-debug-xss",
@@ -481,7 +516,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "dog",
@@ -526,7 +563,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "editorial",
@@ -548,7 +587,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "environment",
@@ -578,7 +619,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50457440724"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50457440724",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50457440724",
+      "published_commit": "f998c71f31841a4dc8461effdafb04ff27b356c1"
     },
     {
       "slug": "era",
@@ -600,7 +643,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "expressway",
@@ -612,10 +657,10 @@
         {
           "image": "ghcr.io/10010100111000/attackbox-labs:expressway-v1.0.0",
           "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:expressway-v1.0.0",
-          "commit": null,
+          "commit": "e4528d751cb58f7518a7d5f0dcd0ab17059b2215",
           "digest": "sha256:af084dd9a0ed2c750c567057df7f4cb1edb8cf5c1b4ac68d6e6b50a77b2bcc3e",
           "version": "1.0.0",
-          "evidence": null
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50457764040"
         },
         {
           "image": "ghcr.io/10010100111000/attackbox-labs:expressway-latest",
@@ -630,7 +675,9 @@
       "published_image_digest": "sha256:af084dd9a0ed2c750c567057df7f4cb1edb8cf5c1b4ac68d6e6b50a77b2bcc3e",
       "published_image_version": "1.0.0",
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50457764040"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50457764040",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50457764040",
+      "published_commit": "e4528d751cb58f7518a7d5f0dcd0ab17059b2215"
     },
     {
       "slug": "facts",
@@ -652,7 +699,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "forge",
@@ -674,7 +723,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "forgot",
@@ -696,7 +747,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "funnel",
@@ -718,7 +771,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "gavel",
@@ -740,7 +795,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "goodgames",
@@ -762,7 +819,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "guardian",
@@ -784,7 +843,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "hacknet",
@@ -806,7 +867,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "health",
@@ -828,7 +891,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "horizontall",
@@ -862,7 +927,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "imagery",
@@ -884,7 +951,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "inject",
@@ -906,7 +975,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "intense",
@@ -928,7 +999,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "ledger",
@@ -950,7 +1023,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "nibbles",
@@ -972,7 +1047,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "nocturnal",
@@ -994,7 +1071,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "nodeblog",
@@ -1016,7 +1095,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "oouch",
@@ -1038,7 +1119,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "openadmin",
@@ -1082,7 +1165,9 @@
           "evidence": null
         }
       ],
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561",
+      "published_commit": "ade9ecc54cc42d8c68be0e02a6656f5bb60b888f"
     },
     {
       "slug": "overgraph",
@@ -1104,7 +1189,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "pebbles",
@@ -1126,7 +1213,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "perfection",
@@ -1148,7 +1237,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "photobomb",
@@ -1170,7 +1261,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "pollution",
@@ -1192,7 +1285,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "precious",
@@ -1214,7 +1309,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "previous",
@@ -1236,7 +1333,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "previse",
@@ -1258,7 +1357,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "principal",
@@ -1280,7 +1381,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "race",
@@ -1347,7 +1450,9 @@
           "evidence": null
         }
       ],
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561",
+      "published_commit": "ade9ecc54cc42d8c68be0e02a6656f5bb60b888f"
     },
     {
       "slug": "shocker",
@@ -1369,7 +1474,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "soccer",
@@ -1391,7 +1498,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "soulmate",
@@ -1436,7 +1545,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "titanic",
@@ -1458,7 +1569,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "trick",
@@ -1480,7 +1593,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "underpass",
@@ -1525,7 +1640,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "usage",
@@ -1547,7 +1664,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "validation",
@@ -1569,7 +1688,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "variatype",
@@ -1591,7 +1712,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "wondercms-xss",
@@ -1613,7 +1736,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "yummy",
@@ -1635,7 +1760,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
       "slug": "zipping",
@@ -1657,7 +1784,9 @@
         }
       ],
       "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     }
   ]
 }
