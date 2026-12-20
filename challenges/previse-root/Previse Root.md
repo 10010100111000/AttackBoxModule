@@ -3,16 +3,14 @@ category: Linux Privilege Escalation
 tags:
   - Sudo
   - PATH Hijacking
-summary: "Previse 的文件门户与主机维护功能存在跨权限边界的信任关系。请从公开入口完成独立审查。"
+summary: "Previse 运维团队希望确认内部系统的安全风险是否会影响整台主机。"
 level: easy
 lab: previse
 ---
 
 # Previse Root
 
-Previse 的运维团队允许普通支持账户执行一项系统维护操作。请从目标开始调查应用与主机账户之间的信任关系，取得普通主机账户后，再检查维护脚本和权限配置是否会意外扩大账户权限。
-
-按实际调查顺序提交此前取得的 Web、User Flag，以及最终的 Root Flag。
+Previse 的内部文件托管系统已纳入本次安全评估。请从给定目标独立开展调查，验证系统最高权限的安全边界。
 
 ~~~quiz
 title: HTTP response status
