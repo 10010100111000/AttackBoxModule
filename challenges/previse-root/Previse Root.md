@@ -11,7 +11,7 @@ lab: previse
 Previse 的内部文件托管系统已纳入本次安全评估。请从给定目标独立开展调查，验证系统最高权限的安全边界。
 
 ~~~quiz
-title: HTTP response status
+title: HTTP 临时重定向状态码
 kind: question
 prompt: |
   HTTP 响应使用哪个状态码表示临时重定向？
@@ -20,7 +20,7 @@ match: trim
 ~~~
 
 ~~~quiz
-title: Account review reference
+title: 账户管理响应记录
 kind: flag
 prompt: |
   提交账户管理页面原始响应中保存的完整 Flag。
@@ -31,7 +31,7 @@ hint: |
 ~~~
 
 ~~~quiz
-title: Redirect destination header
+title: 重定向目标响应头
 kind: question
 prompt: |
   HTTP 响应中用于指定重定向目标的头部字段是什么？
@@ -40,7 +40,7 @@ match: ignore-case
 ~~~
 
 ~~~quiz
-title: Backup archive review
+title: 站点备份归档记录
 kind: flag
 prompt: |
   提交站点备份归档中保存的完整 Flag。
@@ -51,7 +51,7 @@ hint: |
 ~~~
 
 ~~~quiz
-title: Backup configuration file
+title: 数据库连接配置文件
 kind: question
 prompt: |
   备份中用于配置数据库连接的 PHP 文件叫什么？
@@ -60,16 +60,16 @@ match: ignore-case
 ~~~
 
 ~~~quiz
-title: Web service identity
+title: Web 命令执行身份
 kind: question
 prompt: |
-  在 Ubuntu Apache 默认配置中，Web 工作进程通常以哪个低权限服务账户运行？
+  该站点触发外部命令时，命令实际以哪个 Web 服务账户身份运行？
 answer: "www-data"
 match: ignore-case
 ~~~
 
 ~~~quiz
-title: PHP command execution function
+title: PHP 外部命令执行函数
 kind: question
 prompt: |
   该站点在 PHP 中使用哪个函数启动外部命令？
@@ -78,7 +78,7 @@ match: ignore-case
 ~~~
 
 ~~~quiz
-title: Web processing service reference
+title: Web 处理服务内部记录
 kind: flag
 prompt: |
   提交 Web 处理服务身份可读取的内部记录中保存的完整 Flag。
@@ -89,7 +89,7 @@ hint: |
 ~~~
 
 ~~~quiz
-title: Password hash format
+title: 账户密码哈希格式
 kind: question
 prompt: |
   本题账户密码使用哪一种 Unix crypt 哈希方案？
@@ -98,7 +98,7 @@ match: ignore-case
 ~~~
 
 ~~~quiz
-title: SSH account access
+title: 普通主机账户记录
 kind: flag
 prompt: |
   提交 Previse 主机普通支持账户持有的完整 Flag。
@@ -109,7 +109,7 @@ hint: |
 ~~~
 
 ~~~quiz
-title: Command search environment variable
+title: 命令搜索环境变量
 kind: question
 prompt: |
   Linux Shell 通过哪个环境变量按顺序查找外部命令？
@@ -118,7 +118,7 @@ match: ignore-case
 ~~~
 
 ~~~quiz
-title: root 用户访问
+title: Root 权限记录
 kind: flag
 prompt: |
   提交 Previse 系统最高权限账户持有的完整 Flag。
