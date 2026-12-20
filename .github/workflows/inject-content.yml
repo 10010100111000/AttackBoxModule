@@ -34,7 +34,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m py_compile scripts/generate_inject_release.py
-          python3 scripts/generate_inject_release.py --version 0.1.0
+          python3 scripts/generate_inject_release.py --version 0.1.0 --check
           git diff --exit-code -- labs/inject/flags challenges/inject-spring-function
           python3 - <<'PY'
           import json
@@ -46,7 +46,7 @@ jobs:
           assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
           assert Path("labs/inject/flags/user.txt").read_text().strip() == flag
 
-          path = Path("challenges/inject-spring-function/云端文件共享评估.md")
+          path = Path("challenges/inject-spring-function/Cloud Storage RCE.md")
           challenge = path.read_text()
           blocks = [part.split("\n~~~", 1)[0] for part in challenge.split("~~~quiz\n")[1:]]
           questions, flags = [], []

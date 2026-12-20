@@ -50,35 +50,35 @@ jobs:
 
           pages = {
               "integrated": (
-                  Path("challenges/cronos/综合安全评估.md"),
+                  Path("challenges/cronos/Cronos.md"),
                   "Linux Privilege Escalation",
                   ["DNS", "SQLi", "Command Injection", "Cron"],
                   ["dns", "sql", "user", "root"],
                   False,
               ),
               "dns": (
-                  Path("challenges/cronos-dns-discovery/区域记录审查.md"),
+                  Path("challenges/cronos-dns-discovery/dns-discovery.md"),
                   "Linux Fundamentals",
                   ["DNS"],
                   ["dns"],
                   False,
               ),
               "admin": (
-                  Path("challenges/cronos-admin-access/业务身份审查.md"),
+                  Path("challenges/cronos-admin-access/admin-access.md"),
                   "Web Security",
                   ["DNS", "SQLi"],
                   ["dns", "sql"],
                   True,
               ),
               "net": (
-                  Path("challenges/cronos-net-tool/网络诊断审查.md"),
+                  Path("challenges/cronos-net-tool/net-tool.md"),
                   "Web Security",
                   ["DNS", "Command Injection"],
                   ["dns", "sql", "user"],
                   True,
               ),
               "root": (
-                  Path("challenges/cronos-cron-audit/定时任务审查.md"),
+                  Path("challenges/cronos-cron-audit/cron-audit.md"),
                   "Linux Privilege Escalation",
                   ["DNS", "SQLi", "Command Injection", "Cron"],
                   ["dns", "sql", "user", "root"],

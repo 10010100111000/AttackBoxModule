@@ -44,7 +44,7 @@ jobs:
           flags = manifest["flags"]
           assert list(flags) == ["web", "user", "root"]
 
-          path = Path("challenges/editorial/出版流程安全评估.md")
+          path = Path("challenges/editorial/editorial.md")
           content = path.read_text(encoding="utf-8")
           parts = content.split("---", 2)
           assert len(parts) == 3

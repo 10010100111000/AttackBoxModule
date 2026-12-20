@@ -8,6 +8,7 @@ on:
       - "challenges/forgot-web/**"
       - "challenges/forgot-root/**"
       - ".github/workflows/forgot-build.yml"
+      - ".github/workflows/forgot-checks.yml"
   pull_request:
     branches: [main]
     paths:
@@ -15,6 +16,7 @@ on:
       - "challenges/forgot-web/**"
       - "challenges/forgot-root/**"
       - ".github/workflows/forgot-build.yml"
+      - ".github/workflows/forgot-checks.yml"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

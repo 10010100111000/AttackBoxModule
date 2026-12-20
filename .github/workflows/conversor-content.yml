@@ -41,9 +41,9 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           pages = {
-              "web": (Path("challenges/conversor/报告转换审查.md"), ["XSLT Injection", "Path Traversal"]),
-              "user": (Path("challenges/conversor-access/账户凭据审查.md"), ["Password Cracking", "Credential Reuse", "SSH"]),
-              "root": (Path("challenges/conversor-root-access/维护权限审查.md"), ["XSLT Injection", "Cron", "Password Cracking", "Credential Reuse", "SSH", "Sudo"]),
+              "web": (Path("challenges/conversor/Conversor Web.md"), ["XSLT Injection", "Path Traversal"]),
+              "user": (Path("challenges/conversor-access/Conversor Access.md"), ["Password Cracking", "Credential Reuse", "SSH"]),
+              "root": (Path("challenges/conversor-root-access/Root Access.md"), ["XSLT Injection", "Cron", "Password Cracking", "Credential Reuse", "SSH", "Sudo"]),
           }
           hidden = ("www-data", "labuser", "fismathack", "admin", "File Write", "needrestart", "CVE-2024-48990", "SQLite")
           for stage, (path, expected_tags) in pages.items():

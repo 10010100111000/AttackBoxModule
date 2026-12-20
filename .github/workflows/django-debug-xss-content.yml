@@ -45,7 +45,7 @@ jobs:
           assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
           assert Path("labs/django-debug-xss/flags/user.txt").read_text(encoding="utf-8").strip() == flag
 
-          path = Path("challenges/harbor-registry/港湾资料审查.md")
+          path = Path("challenges/harbor-registry/Harbor-Lights.md")
           content = path.read_text(encoding="utf-8")
           parts = content.split("---", 2)
           assert len(parts) == 3, path
