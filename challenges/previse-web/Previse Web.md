@@ -17,7 +17,7 @@ Previse 为内部用户提供文件托管服务。维护团队委托你评估门
 title: HTTP 临时重定向状态码
 kind: question
 prompt: |
-  HTTP 响应使用哪个状态码表示临时重定向？
+  访问账户管理页面时，服务器返回的 HTTP 状态码是什么？
 answer: "302"
 match: trim
 ~~~
