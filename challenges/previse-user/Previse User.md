@@ -15,7 +15,7 @@ Previse 的维护团队正在评估文件托管系统的安全性。请从给定
 title: HTTP 临时重定向状态码
 kind: question
 prompt: |
-  HTTP 响应使用哪个状态码表示临时重定向？
+  访问账户管理页面时，服务器返回的 HTTP 状态码是什么？
 answer: "302"
 match: trim
 ~~~
@@ -106,5 +106,5 @@ prompt: |
 answer: "TTP{previse_user_8x2q5m7k9v3n}"
 match: trim
 hint: |
-  从备份中的数据库配置入手，检查账户表保存的密码摘要；识别哈希格式，离线恢复后验证该凭据是否也用于 SSH。
+  站点备份可能包含应用部署所需的账户资料。检查其中与身份验证有关的数据，并思考这些凭据是否只用于 Web 应用。
 ~~~
