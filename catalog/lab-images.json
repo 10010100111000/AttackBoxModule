@@ -1553,16 +1553,16 @@
       "slug": "timing",
       "path": "labs/timing",
       "dockerfile": "labs/timing/Dockerfile",
-      "status": "unpublished",
-      "published_image": null,
-      "published_image_immutable_tag": null,
-      "published_image_digest": null,
-      "published_image_version": null,
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:timing-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:timing-sha-088fd82e601d",
+      "published_image_digest": "sha256:b635b9f7fe71ab495f0fdaaf0d8e05c2e983863c122e5fcd71e6a62fcb3bd138",
+      "published_image_version": "1.0.0",
       "published_image_history": [],
       "image_migration_status": "pending",
       "image_migration_evidence": null,
-      "image_publish_evidence": null,
-      "published_commit": null
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50795281795",
+      "published_commit": "088fd82e601d3e9286c82c708eb58d0c06f0f924"
     },
     {
       "slug": "titanic",
