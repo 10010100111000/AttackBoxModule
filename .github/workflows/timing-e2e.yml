@@ -1,0 +1,69 @@
+name: Timing image and player E2E
+
+on:
+  push:
+    branches:
+      - main
+      - lab/timing
+    paths:
+      - "labs/timing/**"
+      - "challenges/timing-*/**"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "labs/timing/**"
+      - "challenges/timing-*/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  timing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install E2E dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y sshpass
+
+      - name: Validate versioned Flags and Challenges
+        run: python3 labs/timing/tests/manifest_check.py
+
+      - name: Build single-container target
+        run: docker build --pull -t trytopwn/timing:e2e -f labs/timing/Dockerfile labs/timing
+
+      - name: Start target
+        run: docker run -d --name timing-e2e -p 127.0.0.1:18080:80 -p 127.0.0.1:12222:22 trytopwn/timing:e2e
+
+      - name: Wait for target health and check private MySQL binding
+        run: |
+          for attempt in $(seq 1 60); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' timing-e2e)"
+            if [ "$status" = "healthy" ]; then
+              break
+            fi
+            if [ "$status" = "unhealthy" ]; then
+              docker logs timing-e2e
+              exit 1
+            fi
+            sleep 3
+          done
+          test "$(docker inspect --format='{{.State.Health.Status}}' timing-e2e)" = "healthy"
+          test -z "$(docker port timing-e2e 3306/tcp)"
+
+      - name: Run smoke, full player E2E, and restart check
+        run: |
+          bash labs/timing/tests/smoke_test.sh http://127.0.0.1:18080
+          python3 labs/timing/tests/player_e2e.py
+          python3 labs/timing/tests/restart_check.py
+          bash labs/timing/tests/smoke_test.sh http://127.0.0.1:18080
+
+      - name: Cleanup
+        if: always()
+        run: docker rm -f timing-e2e || true
