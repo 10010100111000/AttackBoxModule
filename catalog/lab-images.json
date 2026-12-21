@@ -1028,6 +1028,18 @@
       "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
+      "slug": "mailroom",
+      "path": "labs/mailroom",
+      "dockerfile": "labs/mailroom/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:mailroom-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:mailroom-v1.0.0",
+      "published_image_digest": null,
+      "published_image_version": "1.0.0",
+      "published_image_history": [],
+      "image_migration_status": "pending"
+    },
+    {
       "slug": "nibbles",
       "path": "labs/nibbles",
       "dockerfile": "labs/nibbles/Dockerfile",
