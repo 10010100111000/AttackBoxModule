@@ -9,19 +9,19 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **72 台 Lab**
+- **73 台 Lab**
 - **30 台统一 E2E 通过**
 - **36 台专用完整攻击链 CI 通过**
 - **6 台专用分段利用 E2E 通过**
-- **0 台待完成**
+- **1 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：72 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：73 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、222 个细分技能**，以 Lab 为单位统计。
-- **67 / 70 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
+- **68 / 71 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **93 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
 - **211 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 26 / 31 个主题。
@@ -110,7 +110,9 @@
 | Underpass | [E2E evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/50346274344) | Catalog records the latest IP-first full player chain from SNMP discovery through daloRADIUS credential recovery, SSH User and Mosh UDP Root; independent stage checks also passed. |
 ## 其余 main Lab
 
-当前没有待完成项。完整状态以 [结构化 Lab Catalog](../catalog/web-curriculum.json) 为准。
+| Lab | Path | E2E 状态 | Workflow |
+|---|---|---|---|
+| timing | `labs/timing` | configured | `.github/workflows/timing-e2e.yml` |
 
 > 当前快照：2026-12-12，已同步 main `b1855b5558e1f6e4b6a3a011d047423a2b524306`。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
 

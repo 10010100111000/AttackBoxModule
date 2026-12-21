@@ -1,0 +1,64 @@
+---
+category: Web Security
+tags:
+  - LFI
+  - Mass Assignment
+  - File Upload
+  - Information Disclosure
+summary: "Timing 内部 Web 门户即将上线，维护团队希望在发布前完成访问边界评估。"
+level: medium
+lab: timing
+---
+
+Timing 为内部成员提供轻量 Web 门户。维护团队希望评估该应用的安全性，确认源码与受保护后台功能是否存在未授权访问风险。
+
+访问入口：`http://<靶机IP>/`。
+
+~~~quiz
+title: 图片加载接口参数名
+kind: question
+prompt: |
+  `image.php` 用于接收目标文件路径的 GET 参数名是什么？
+answer: "img"
+match: ignore-case
+~~~
+
+~~~quiz
+title: 数据库配置源码记录
+kind: flag
+prompt: |
+  提交 `db_conn.php` 源码注释中保存的完整 Flag。
+answer: "TTP{timing_lfi_source_6n2k8p4m}"
+match: trim
+hint: |
+  检查 `image.php` 对参数路径的过滤方式，尝试通过 PHP 过滤器封装读取应用源码。
+~~~
+
+~~~quiz
+title: 时序识别出的普通账号
+kind: question
+prompt: |
+  利用登录接口的响应时间差异，可枚举出哪个有效普通用户名？
+answer: "aaron"
+match: ignore-case
+~~~
+
+~~~quiz
+title: 资料更新越权字段
+kind: question
+prompt: |
+  提交资料更新请求时，可额外附带并修改账户权限等级的字段名是什么？
+answer: "role"
+match: ignore-case
+~~~
+
+~~~quiz
+title: Web 服务私有记录
+kind: flag
+prompt: |
+  提交 Web 服务身份私有目录中保存的完整 Flag。
+answer: "TTP{timing_www_data_3m8x5v2q}"
+match: trim
+hint: |
+  先利用登录响应时间差异识别有效普通账户并登录，再检查资料更新请求的可写字段以进入后台上传页面。结合上传文件名的生成规则与本地文件包含路径，读取 Web 服务身份私有目录中的记录。
+~~~

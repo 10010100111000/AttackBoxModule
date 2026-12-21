@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "lab": "timing",
+  "version": "0.1.0",
+  "flags": {
+    "lfi_source": "TTP{timing_lfi_source_6n2k8p4m}",
+    "www_data": "TTP{timing_www_data_3m8x5v2q}",
+    "user": "TTP{timing_user_7k4p9w2n5c8r}",
+    "root": "TTP{timing_root_2h9v4d6s1m8x}"
+  }
+}
