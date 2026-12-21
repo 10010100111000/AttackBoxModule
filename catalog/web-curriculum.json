@@ -3217,7 +3217,7 @@
         "service_pivot.ssh-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "e2e_ci_status": "configured",
+      "e2e_ci_status": "passed",
       "note": "Local full-chain E2E passed for all four Flags (lfi_source, www_data, user, root), timing oracle username enumeration, mass assignment role=1, predictable upload + LFI RCE, git backup credential recovery, SSH login as aaron, sudo netutils/axel privilege escalation, and container restart idempotency.",
       "variant_profile": {
         "technology": "Ubuntu 18.04; Apache 2.4.29; PHP 7.2.24; MySQL 5.7.42; OpenSSH 7.6p1; Java 8 netutils + Axel",
@@ -3227,7 +3227,9 @@
         "incremental_learning_value": "Medium Web-to-Host progression with four independent Flags, three factual Quizzes, and three cumulative Challenges."
       },
       "e2e_ci_workflow": ".github/workflows/timing-e2e.yml",
-      "e2e_ci_type": "dedicated_lab_full_chain"
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50794243733",
+      "e2e_ci_commit": "6b8fded0c3df6f932955bce1a56d97cb33dfda44"
     },
     {
       "id": "titanic",
