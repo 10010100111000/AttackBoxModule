@@ -1,6 +1,7 @@
 FROM mongo:6.0
 
 ENV DEBIAN_FRONTEND=noninteractive
+ENV NODE_PATH=/opt/mailroom/app/node_modules
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
