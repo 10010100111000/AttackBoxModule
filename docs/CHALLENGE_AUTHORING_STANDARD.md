@@ -4,9 +4,8 @@
 
 ## 路径与文件职责
 
-- `labs/<lab-slug>/README.md`：靶机运行与维护所需的简明事实，例如组件版本、端口、启动方式、环境变量、Flag 初始化方式和运行限制。
 - `labs/<lab-slug>/writeup.md`：可选参考材料；不是 Lab 或 Challenge 的默认交付项。
-- `reports/<lab-slug>/`：可选技术资料目录；仅保存有长期复用价值且无法合理放入 Lab README/catalog 的独特研究，不作为每台 Lab 的必需交付，不存放例行审查报告。
+- `reports/<lab-slug>/`：可选技术资料目录；仅保存有长期复用价值且无法合理放入 catalog 的独特研究，不作为每台 Lab 的必需交付，不存放例行审查报告。
 - `challenges/<challenge-slug>/<自定义挑战名称>.md`：玩家可见的 Challenge 正文，直接位于 `challenges/` 下。
 - `challenges/<challenge-slug>/writeup.md`：可选题解文件；不要求创建，不作为发布、PR 或 CI 的前置条件。
 - Challenge 目录不得放置研究报告、实现报告、源码审计或测试/验收报告。
@@ -41,12 +40,12 @@ match: trim
 ~~~
 ~~~~
 
-- `kind: question`：HTB Labs Guided Mode 风格的靶机特定检查问题。必须有可验证的标准答案，可考察操作结果、分析判断或漏洞/技术理解。
+- `kind: question`：HTB Labs Guided Mode 风格的靶机特定检查问题。必须有可验证的标准答案，可考察操作结果、观察分析或相关技术概念。
 - `kind: flag`：真实靶机目标，要求提交实际 Flag；Flag 由版本化 Manifest 与靶机初始化数据同步。
 - `title`：简洁说明当前问题或 Flag 目标，不使用数字序号和泛化标题。
 - `prompt`：Question 写具体任务问题；Flag 写清楚需要提交的目标 Flag。
 - `answer`：Question 为真实验证的标准答案；Flag 为当前版本精确 Flag。
-- `hint`：可选的靶机特定方向提示，不得直接给出标准答案、完整命令链、Payload、凭据或完整利用顺序。
+- `hint`：可选的靶机特定方向提示，不得直接给出标准答案、完整命令、关键输入、凭据或完整步骤。
 - `match`：通常使用 `trim`；仅使用解析器支持的匹配模式。
 
 Quiz 必须处于 Challenge 正文顶层并正确闭合，不得嵌套在代码块或 HTML 容器中。不要把研究/实现报告放进 Quiz 字段。
