@@ -16,5 +16,6 @@ node /opt/mailroom/scripts/seed.js
 node /opt/mailroom/app/public/server.js &
 node /opt/mailroom/app/staff/server.js &
 node /opt/mailroom/app/git/server.js &
+node /opt/mailroom/scripts/reviewer.js &
 
 exec nginx -g "daemon off;"

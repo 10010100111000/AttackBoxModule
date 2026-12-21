@@ -5,6 +5,7 @@
   "dependencies": {
     "express": "^4.19.2",
     "express-session": "^1.18.0",
+    "jsdom": "^24.1.0",
     "mongodb": "^6.6.2"
   }
 }

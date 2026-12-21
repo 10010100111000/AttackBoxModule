@@ -8,11 +8,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     iputils-ping \
     nginx \
+    strace \
+    sudo \
     && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
     && apt-get install -y --no-install-recommends nodejs \
     && rm -rf /var/lib/apt/lists/*
 
 RUN useradd -m -s /bin/bash matthew \
+    && useradd -m -s /bin/bash tristan \
+    && echo "tristan:TristanMail2023!Secure" | chpasswd \
+    && echo "tristan ALL=(root) NOPASSWD: /bin/cat /root/root.txt" > /etc/sudoers.d/tristan \
+    && chmod 440 /etc/sudoers.d/tristan \
     && echo "flag{mailroom_user_matthew_8f3a1c2d}" > /home/matthew/user.txt \
     && chown matthew:matthew /home/matthew/user.txt \
     && chmod 644 /home/matthew/user.txt \
