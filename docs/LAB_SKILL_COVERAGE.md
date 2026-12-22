@@ -9,8 +9,8 @@
 
 ## Overall coverage
 
-- **74** Labs in the current catalog: **72 Web Labs** and **2 non-Web/service Labs**.
-- **69 / 72** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
+- **75** Labs in the current catalog: **73 Web Labs** and **2 non-Web/service Labs**.
+- **70 / 73** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **95 / 222** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
 - **225** passing Lab-to-skill mappings across those 95 skills.
@@ -134,6 +134,7 @@
 | **wondercms-xss** | xss, auth_session | 真实反射型 XSS + 管理员受害者浏览器 + 私网数据外带；不同于单人浏览器 alert 练习 | `xss.reflected-attribute` | — | E2E 通过 |
 | **yummy** | jwt, file_read, sqli, information_disclosure, auth_session | Combines authenticated file disclosure, asymmetric JWT key weakness, stacked SQLi and database file operations with a real Linux service-identity chain. Cron scheduling is not Web Race Conditions coverage. | `file_read.path-traversal`<br>`sqli.file-operations`<br>`sqli.stacked-query`<br>`jwt.claim-validation` | — | E2E 通过 |
 | **zipping** | file_read, sqli, file_upload, command_injection | Three independently assignable stages on one target image: archive/file disclosure, SQL injection/database enumeration, then a combined database file-write and PHP LFI-to-RCE chain. Original Linux privilege escalation intentionally removed. | `file_upload.parser-mismatch`<br>`file_read.path-traversal`<br>`sqli.union`<br>`sqli.filter-bypass`<br>`sqli.file-operations`<br>`file_read.file-to-rce` | — | E2E 通过 |
+| **friendzone** | file_read, information_disclosure, service_pivot | OSCP-like multi-service enumeration (DNS AXFR, SMB shares, TLS VHost) combined with PHP LFI-to-RCE and Python library hijacking. | `file_read.lfi`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential` | — | 待验收 |
 
 ## Supplemental tags outside the 31 Academy topics
 

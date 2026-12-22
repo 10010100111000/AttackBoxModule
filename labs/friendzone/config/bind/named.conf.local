@@ -1,0 +1,11 @@
+zone "friendzone.red" {
+    type master;
+    file "/etc/bind/zones/db.friendzone.red";
+    allow-transfer { any; };
+};
+
+zone "friendzoneportal.red" {
+    type master;
+    file "/etc/bind/zones/db.friendzoneportal.red";
+    allow-transfer { any; };
+};

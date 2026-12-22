@@ -3770,6 +3770,45 @@
       "e2e_ci_workflow": ".github/workflows/zipping-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
       "e2e_ci_commit": "608bad731ce0a687885f170f1a9382687f185783"
+    },
+    {
+      "id": "friendzone",
+      "path": "labs/friendzone",
+      "track": "web",
+      "provisional_difficulty": "easy",
+      "primary_category": "file_read",
+      "secondary_categories": [
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "file_read.lfi",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "implemented_skills": [
+        "file_read.lfi",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "Local Docker full-chain E2E passed on branch lab/htb-friendzone; PR CI pending",
+      "note": "HTB FriendZone single-container reconstruction: Ubuntu 24.04 / Apache2 (HTTP 80 + HTTPS 443 with CN=friendzone.red and 9 VHosts) / BIND9 TCP+UDP 53 open AXFR / Samba (Files, general, writable Development) / vsftpd / OpenSSH / PHP 8.3 authenticated LFI to RCE / /var/www/mysql_data.conf credential pivot to friend / root cron -X frozen_modules=off /opt/server_admin/reporter.py with friend-writable /usr/lib/python3.12/os.py. Two versioned Flags (user, root) and two independent Challenges.",
+      "variant_profile": {
+        "technology": "Ubuntu 24.04, BIND9, Samba, vsftpd, Apache2/PHP8.3, OpenSSH, Python 3.12, cron",
+        "initial_discovery": "TLS cert CN=friendzone.red, BIND9 AXFR zone transfer, and anonymous Samba share enumeration",
+        "key_constraint_or_mechanism": "SMB guest read/write shares + authenticated PHP LFI (pagename + .php) + friend-writable Python os.py executed by root cron",
+        "attack_path": "SMB general/creds.txt + DNS AXFR -> administrator1.friendzone.red login -> upload PHP webshell to SMB Development -> LFI RCE -> mysql_data.conf SSH friend -> hijack os.py -> root cron",
+        "incremental_learning_value": "OSCP-like multi-service enumeration (DNS AXFR, SMB shares, TLS VHost) combined with PHP LFI-to-RCE and Python library hijacking.",
+        "confidence": "local_docker_full_chain_e2e_passed"
+      },
+      "skill_mapping_stage": "two_flag_two_challenge_full_e2e_passed",
+      "e2e_ci_status": "pending",
+      "e2e_ci_workflow": ".github/workflows/friendzone-e2e.yml",
+      "challenge_slugs": [
+        "friendzone-web",
+        "friendzone-root"
+      ]
     }
   ],
   "backlog": [
