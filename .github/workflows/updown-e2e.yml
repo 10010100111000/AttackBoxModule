@@ -3,6 +3,7 @@ name: UpDown independent player-path E2E
 on:
   push:
     branches:
+      - main
       - lab/htb-updown-final
     paths:
       - "labs/updown/Dockerfile"
@@ -93,4 +94,18 @@ jobs:
             ttp-updown-browser:e2e python /tests/browser_acceptance.py
           docker run --rm --network updown-e2e --network-alias attacker \
             -e UPDOWN_TARGET=http://updown-target ttp-updown-attacker:e2e
+          docker restart updown-target
+          restarted=0
+          for attempt in $(seq 1 45); do
+            health="$(docker inspect -f '{{.State.Health.Status}}' updown-target)"
+            if [ "$health" = healthy ]; then restarted=1; break; fi
+            if [ "$health" = unhealthy ]; then docker logs updown-target; exit 1; fi
+            sleep 2
+          done
+          test "$restarted" = 1
+          docker exec updown-target /bin/sh -c 'test -x /home/developer/dev/siteisup && test "$(stat -c %a /home/developer/dev/siteisup)" = 4750 && test "$(stat -c %a /home/developer/user.txt)" = 640 && test "$(stat -c %a /root/root.txt)" = 600 && test "$(stat -c %a /var/lib/siteisup/web.flag)" = 440'
+          docker run --rm --init --shm-size=1g --network updown-e2e \
+            -v "$PWD/labs/updown/tests:/tests:ro" \
+            -e UPDOWN_BROWSER_BASE=http://updown-target \
+            ttp-updown-browser:e2e python /tests/browser_acceptance.py
           docker stats --no-stream updown-target --format 'TARGET_MEMORY={{.MemUsage}} PIDS={{.PIDs}}'
