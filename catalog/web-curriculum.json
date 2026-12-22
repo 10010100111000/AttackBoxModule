@@ -3774,12 +3774,12 @@
     {
       "id": "friendzone",
       "path": "labs/friendzone",
-      "track": "web",
+      "track": "network-services",
       "provisional_difficulty": "easy",
-      "primary_category": "file_read",
+      "primary_category": "service_pivot",
       "secondary_categories": [
-        "information_disclosure",
-        "service_pivot"
+        "file_read",
+        "information_disclosure"
       ],
       "validated_skills": [
         "file_read.lfi",
@@ -3793,25 +3793,22 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50990839465",
-      "note": "HTB FriendZone single-container reconstruction: Alpine 3.20 / Apache 2.4 (HTTP 80 + HTTPS 443, CN=friendzone.red, 9 VHosts) / BIND 9.18 TCP+UDP 53 open AXFR / Samba 4.19 (Files maps to /etc/Files and denies guest access; general is anonymous read-only; Development is anonymous writable) / vsftpd / OpenSSH / PHP 8.3 authenticated LFI to RCE as www-data / www-data cannot read the 0600 friend-owned user.txt /var/www/mysql_data.conf credential pivot to friend / root crond -X frozen_modules=off /opt/server_admin/reporter.py with friend-writable /usr/lib/python3.12/os.py. Two versioned Flags (user, root) and two independent Challenges. PR-head external full-chain E2E verifies FTP local authentication, SMB 139/445, DNS AXFR, VHosts, www-data and friend permission boundaries, both Flags, and restart idempotency.",
+      "note": "HTB FriendZone single-container reconstruction: Alpine 3.20 / Apache 2.4 (HTTP 80 + HTTPS 443, CN=friendzone.red, 9 VHosts) / BIND 9.18 TCP+UDP 53 open AXFR / Samba 4.19 (Files maps to /etc/Files and denies guest access; general is anonymous read-only; Development is anonymous writable) / vsftpd / OpenSSH / PHP 8.3 authenticated LFI to RCE as www-data / www-data cannot read the 0600 friend-owned user.txt /var/www/mysql_data.conf credential pivot to friend / root crond -X frozen_modules=off /opt/server_admin/reporter.py with friend-writable /usr/lib/python3.12/os.py. One integrated Linux Privilege Escalation Challenge covers DNS/SMB discovery, PHP LFI as an intermediate foothold, SSH credential pivot, User Flag, and Cron/Python Root escalation. The standalone Web Challenge has been removed because Web is not the Lab's primary learning objective. PR-head full-chain E2E previously verified the real service path; rerun the updated Challenge contract before marking the current revision passed.",
       "variant_profile": {
         "technology": "Alpine 3.20, BIND 9.18, Samba 4.19, vsftpd, Apache 2.4/PHP 8.3, OpenSSH, Python 3.12, BusyBox crond",
         "initial_discovery": "TLS cert CN=friendzone.red, BIND9 AXFR zone transfer, and anonymous Samba share enumeration",
         "key_constraint_or_mechanism": "SMB guest read/write shares + authenticated PHP LFI (pagename + .php) + www-data cannot read friend-owned User Flag + friend-writable Python os.py executed by root cron",
         "attack_path": "SMB general/creds.txt + DNS AXFR -> administrator1.friendzone.red login -> upload PHP webshell to SMB Development -> LFI RCE as www-data -> mysql_data.conf credential pivot -> SSH friend/User Flag -> hijack os.py -> root cron/Root Flag",
-        "incremental_learning_value": "OSCP-like multi-service enumeration (DNS AXFR, SMB shares, TLS VHost) combined with PHP LFI-to-RCE and Python library hijacking.",
-        "confidence": "pr_head_full_chain_e2e_passed"
+        "incremental_learning_value": "Network-service enumeration and credential discovery form the main route; PHP LFI is retained as an intermediate foothold, while the primary learning objective is the SSH-to-Linux-Root privilege boundary.",
+        "confidence": "runtime_full_chain_previously_passed_challenge_contract_revalidation_pending"
       },
-      "skill_mapping_stage": "two_flag_two_challenge_full_e2e_passed",
-      "e2e_ci_status": "passed",
+      "skill_mapping_stage": "one_integrated_challenge_full_chain_revalidation",
+      "e2e_ci_status": "configured",
       "e2e_ci_workflow": ".github/workflows/friendzone-e2e.yml",
       "challenge_slugs": [
-        "friendzone-web",
-        "friendzone-root"
+        "friendzone"
       ],
-      "e2e_ci_type": "dedicated_lab_full_chain",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50990839465",
-      "e2e_ci_commit": "edcb413583727b2020d8ac3ddff68f0a700cdb1b"
+      "e2e_ci_type": "dedicated_lab_full_chain"
     }
   ],
   "backlog": [
