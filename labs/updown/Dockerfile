@@ -6,7 +6,7 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       apache2 libapache2-mod-php php-cli php-curl php-zip \
       python2.7 python-setuptools \
-      openssh-server sudo curl gcc ca-certificates tar netcat-openbsd \
+      openssh-server sudo curl gcc libc6-dev ca-certificates tar netcat-openbsd \
  && useradd --create-home --uid 1002 --shell /bin/bash developer \
  && curl -fsSL https://bootstrap.pypa.io/pip/2.7/get-pip.py -o /tmp/get-pip.py \
  && python2.7 /tmp/get-pip.py pip==20.3.4 \
