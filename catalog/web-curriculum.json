@@ -2127,7 +2127,7 @@
         "technology": "Ubuntu 22.04, Ruby 3.3.5/Rails 7.1.4, React 17/Create React App, LimeSurvey 6.6.4, PostgreSQL 14, Consul 1.19.2",
         "initial_discovery": "Resume Builder 前端、浏览器资源与源映射",
         "key_constraint_or_mechanism": "认证后的 Rails 文件读取、SQLite bcrypt 凭据恢复、LimeSurvey PluginManager ZIP 安装与 PHP 文件执行、服务凭据复用、Consul Gossip Key/ACL 默认策略与 root-owned Script Checks",
-        "attack_path": "Resume Builder export -> Rails SQLite disclosure -> bcrypt audit -> LimeSurvey plugin upload/PHP execution -> SSH ron -> read Consul gossip key/config -> X-Consul-Token Agent API script check -> Root",
+        "attack_path": "Resume Builder export -> Rails SQLite disclosure -> bcrypt audit -> LimeSurvey plugin upload/PHP execution -> SSH ron -> inspect Consul ACL/script-check configuration -> unauthenticated Agent API script-check registration -> Root",
         "incremental_learning_value": "将 Web API 文件读取、凭据审计、真实 CMS 扩展管理与本机服务权限边界串成一条单容器教学链",
         "confidence": "Implementation and full-chain CI are in progress. No full player-path E2E pass is claimed yet."
       },
