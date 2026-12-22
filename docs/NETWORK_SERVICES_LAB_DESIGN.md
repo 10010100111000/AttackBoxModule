@@ -573,7 +573,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 
 | 服务 | 对外协议 | 独立 Flag 承载方式 | 独立 E2E 结果 |
 |---|---|---|---|
-| FTP | FTP/TCP | 匿名公共归档 + NTLM 破解后认证读取私有归档 | 多阶段 E2E 待完成 |
+| FTP | FTP/TCP | 匿名公共归档 + NTLM 破解后认证读取私有归档 | 多阶段 E2E 通过 |
 | SSH | SSH/TCP | 维护账户 Home 文件内容 | 通过 |
 | DNS | DNS/TCP+UDP | AXFR 区域中的 TXT 记录 | 通过 |
 | SMB | SMB/TCP | Guest 共享文件名 | 通过 |
@@ -768,7 +768,7 @@ Nmap 不必在 21 道题中重复考完全相同的命令细节；可复用基�
 
 ### FTP 多阶段练习（第一项落地）
 
-FTP 不再停留在匿名目录里找到一个文件名。当前已提交服务端数据、第二枚 Flag、Challenge Question 和独立 E2E 测试；最新 E2E 仍未通过，以下是实现路径而非验收结论：
+FTP 不再停留在匿名目录里找到一个文件名。该扩展已通过完整 E2E：匿名归档、NTLM 下载、Hashcat 模式 1000 破解、认证访问私有归档及只读权限均已验证。
 
 1. 使用 Nmap 识别 FTP 服务及版本。
 2. 验证匿名登录，枚举公共目录并取得第一枚 Flag。
@@ -781,5 +781,5 @@ FTP 新增 Question 应分别检查服务版本、匿名登录方式、Hash 类�
 
 ### 实施顺序
 
-先完成 FTP 作为多 Quiz / 多 Flag 的样板，再按上表扩展 DNS、SMB、LDAP、SNMP、数据库、邮件和缓存服务。每一批都先完成真实配置与玩家路径，再更新 Manifest、Challenge 和 E2E；不只增加题面问题而不增加相应的服务行为。
+FTP 多 Quiz / 多 Flag 样板已完成。下一步扩展 SMB 的共享枚举、访客与认证访问差异、凭据审计和权限边界，再按上表扩展 DNS、LDAP、SNMP、数据库、邮件和缓存服务。每一批都先完成真实配置与玩家路径，再更新 Manifest、Challenge 和 E2E；不只增加题面问题而不增加相应的服务行为。
 
