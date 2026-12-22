@@ -32,7 +32,7 @@ json.dump(data,open(p,"w"))
 PY
   setup_code="$(curl -sS -o "$TMP/setup.body" -w '%{http_code}' \
     -X POST "$BASE/ghost/api/v3/admin/authentication/setup/" \
-    -H 'Accept-Version: v3.0' \
+    -H 'Accept-Version: v3.0' -H 'Host: linkvortex.ttp' \
     -H 'Origin: http://linkvortex.ttp' \
     -H 'Content-Type: application/json' \
     --data-binary @"$TMP/setup.json")"
@@ -55,8 +55,8 @@ json.dump(data,open(p,"w"))
 PY
 login_code="$(curl -sS -o "$TMP/login.body" -w '%{http_code}' \
   -X POST "$BASE/ghost/api/v3/admin/session/" \
-  -H 'Accept-Version: v3.0' \
-  -H 'Origin: http://localhost:2368' \
+  -H 'Accept-Version: v3.0' -H 'Host: linkvortex.ttp' \
+  -H 'Origin: http://linkvortex.ttp' \
   -H 'Content-Type: application/json' \
   -c "$COOKIE" \
   --data-binary @"$TMP/login.json")"
@@ -67,7 +67,7 @@ if [ "$login_code" != "201" ]; then
 fi
 
 post_count="$(curl -fsS "$BASE/ghost/api/v3/admin/posts/?limit=1" \
-  -H 'Accept-Version: v3.0' -H 'Origin: http://localhost:2368' -b "$COOKIE" \
+  -H 'Accept-Version: v3.0' -H 'Host: linkvortex.ttp' -H 'Origin: http://linkvortex.ttp' -b "$COOKIE" \
   | python3 -c 'import json,sys; print(json.load(sys.stdin)["meta"]["pagination"]["total"])')"
 if [ "$post_count" = "0" ]; then
   cat > "$TMP/posts.json" <<'JSON'
@@ -81,20 +81,20 @@ if [ "$post_count" = "0" ]; then
 }
 JSON
   curl -fsS -X POST "$BASE/ghost/api/v3/admin/posts/?source=html" \
-    -H 'Accept-Version: v3.0' -H 'Origin: http://localhost:2368' \
+    -H 'Accept-Version: v3.0' -H 'Host: linkvortex.ttp' -H 'Origin: http://linkvortex.ttp' \
     -H 'Content-Type: application/json' -b "$COOKIE" \
     --data-binary @"$TMP/posts.json" >/dev/null
 fi
 
 page_count="$(curl -fsS "$BASE/ghost/api/v3/admin/pages/?limit=1" \
-  -H 'Accept-Version: v3.0' -H 'Origin: http://localhost:2368' -b "$COOKIE" \
+  -H 'Accept-Version: v3.0' -H 'Host: linkvortex.ttp' -H 'Origin: http://linkvortex.ttp' -b "$COOKIE" \
   | python3 -c 'import json,sys; print(json.load(sys.stdin)["meta"]["pagination"]["total"])')"
 if [ "$page_count" = "0" ]; then
   cat > "$TMP/pages.json" <<'JSON'
 {"pages":[{"title":"About BitByBit Hardware","html":"<p>BitByBit Hardware covers practical computing, home-lab equipment and the small details that make reliable systems work.</p><p>Our notes focus on useful hardware choices and clear explanations rather than chasing specifications for their own sake.</p>","status":"published","published_at":"2024-06-15T09:00:00.000Z"}]}
 JSON
   curl -fsS -X POST "$BASE/ghost/api/v3/admin/pages/?source=html" \
-    -H 'Accept-Version: v3.0' -H 'Origin: http://localhost:2368' \
+    -H 'Accept-Version: v3.0' -H 'Host: linkvortex.ttp' -H 'Origin: http://linkvortex.ttp' \
     -H 'Content-Type: application/json' -b "$COOKIE" \
     --data-binary @"$TMP/pages.json" >/dev/null
 fi
