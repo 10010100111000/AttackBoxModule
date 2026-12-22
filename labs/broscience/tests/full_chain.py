@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import pathlib
+import re
 import secrets
 import subprocess
 import tempfile
@@ -171,6 +172,44 @@ def register_and_activate(session: requests.Session) -> tuple[str, str]:
     check(login.status_code == 200 and "Latest exercises" in login.text,
           "The newly activated account can log in")
     check(bool(session.cookies.get("PHPSESSID")), "The application issues a PHP session")
+
+    profile_match = re.search(r"/user\\.php\\?id=(\\d+)", login.text)
+    check(profile_match is not None, "The authenticated navigation links to the member profile")
+    profile = session.get(HTTPS + "/user.php?id=" + profile_match.group(1), verify=False, timeout=15)
+    check(profile.status_code == 200 and username in profile.text and email_addr in profile.text,
+          "The member profile displays the registered account")
+
+    comment_text = "CI community note " + secrets.token_hex(4)
+    comment_post = session.post(
+        HTTPS + "/comment.php",
+        data={"exercise_id": "1", "comment": comment_text},
+        verify=False,
+        allow_redirects=False,
+        timeout=15,
+    )
+    check(comment_post.status_code == 302, "An authenticated member can submit an exercise comment")
+    exercise = session.get(HTTPS + "/exercise.php?id=1", verify=False, timeout=15)
+    check(comment_text in exercise.text, "The submitted comment is persisted and displayed")
+
+    updated_email = username + ".updated@example.test"
+    update = session.post(HTTPS + "/update_user.php", data={"email": updated_email}, verify=False, timeout=15)
+    check(update.status_code == 200 and "Profile updated." in update.text,
+          "A member can update the account email through the normal settings page")
+    profile = session.get(HTTPS + "/user.php?id=" + profile_match.group(1), verify=False, timeout=15)
+    check(updated_email in profile.text, "The updated email persists in the member profile")
+
+    logged_out = session.get(HTTPS + "/logout.php", verify=False, timeout=15)
+    check(logged_out.status_code == 200 and "BroScience" in logged_out.text,
+          "The logout route returns the user to the public site")
+    relogin = session.post(
+        HTTPS + "/login.php",
+        data={"username": username, "password": password},
+        verify=False,
+        allow_redirects=True,
+        timeout=15,
+    )
+    check(relogin.status_code == 200 and "Latest exercises" in relogin.text,
+          "The updated account can log in again after logout")
     return username, password
 
 
