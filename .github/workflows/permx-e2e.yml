@@ -60,7 +60,7 @@ jobs:
 
       - name: Wait for target health and check loopback-only MariaDB
         run: |
-          for attempt in $(seq 1 80); do
+          for _ in $(seq 1 80); do
             status="$(docker inspect --format='{{.State.Health.Status}}' permx-e2e)"
             if [ "$status" = "healthy" ]; then
               break
@@ -125,7 +125,7 @@ jobs:
             'apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y python3 python3-requests python3-paramiko ca-certificates util-linux'
 
           wait_target() {
-            for attempt in $(seq 1 80); do
+            for _ in $(seq 1 80); do
               status="$(docker inspect --format='{{.State.Health.Status}}' permx-e2e)"
               if [ "$status" = "healthy" ]; then return 0; fi
               if [ "$status" = "unhealthy" ]; then docker logs permx-e2e; return 1; fi
@@ -159,7 +159,7 @@ jobs:
         run: |
           docker rm -f permx-e2e >/dev/null 2>&1 || true
           docker run -d --name permx-e2e -p 18080:80 -p 12222:22 trytopwn/permx:e2e
-          for attempt in $(seq 1 80); do
+          for _ in $(seq 1 80); do
             status="$(docker inspect --format='{{.State.Health.Status}}' permx-e2e)"
             if [ "$status" = "healthy" ]; then
               break
@@ -185,7 +185,7 @@ jobs:
       - name: Restart target and verify persistence
         run: |
           docker restart permx-e2e >/dev/null
-          for attempt in $(seq 1 80); do
+          for _ in $(seq 1 80); do
             status="$(docker inspect --format='{{.State.Health.Status}}' permx-e2e)"
             if [ "$status" = "healthy" ]; then
               break
