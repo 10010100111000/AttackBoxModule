@@ -70,4 +70,4 @@ Java/Spring/Tomcat 保留为最后方向；非 Java 单机候选先逐台完成�
 
 ## 当前选定的新靶机
 
-**HTB BroScience** 已由用户于 2026-12-22 同意制作，独立分支为 `lab/htb-broscience`。目标是忠实复刻 PHP 文件读取、账户激活与反序列化、PostgreSQL 凭据恢复、SSH 和证书 CN 命令注入链；单容器实现与完整 Web → User → Root E2E 尚在进行。未通过验收前不创建 PR、不发布镜像。
+**HTB BroScience** 已由用户于 2026-12-22 同意制作，独立分支为 `lab/htb-broscience`。已完成忠实复刻 PHP 文件读取、账户激活与反序列化、PostgreSQL 凭据恢复、SSH 和证书 CN 命令注入链；一个全新目标的完整 Web → User → Root E2E、桌面 Chromium 业务检查与重启持久性均通过。PR #377 待合并，GHCR 尚未发布。
