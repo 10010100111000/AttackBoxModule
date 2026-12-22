@@ -1,0 +1,91 @@
+name: Stocker player-path E2E
+
+on:
+  push:
+    branches:
+      - lab/htb-stocker
+    paths:
+      - "labs/stocker/**"
+      - "challenges/stocker-user/**"
+      - "challenges/stocker-root/**"
+      - ".github/workflows/stocker-e2e.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "labs/stocker/**"
+      - "challenges/stocker-user/**"
+      - "challenges/stocker-root/**"
+      - ".github/workflows/stocker-e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stocker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install independent player tools
+        run: |
+          python3 -m venv .venv
+          . .venv/bin/activate
+          pip install --disable-pip-version-check requests paramiko pymupdf
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+      - name: Validate release Flags and cumulative Challenges
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re
+          root = pathlib.Path("labs/stocker")
+          manifest = json.loads((root / "flags/manifest.json").read_text())
+          release = json.loads((root / "flags/releases/1.0.0.json").read_text())
+          assert manifest == release
+          flags = {item["id"]: item["value"] for item in manifest["flags"]}
+          assert flags == {
+              "user": "TTP{stocker_user_6c2e9a41}",
+              "root": "TTP{stocker_root_91d4b7e3}",
+          }
+          user = pathlib.Path("challenges/stocker-user/Stocker 商店订单与服务器端文档.md").read_text()
+          root_challenge = pathlib.Path("challenges/stocker-root/Stocker Linux 权限边界.md").read_text()
+          assert flags["user"] in user and flags["user"] in root_challenge
+          assert flags["root"] in root_challenge
+          assert "stocker.ttp" in user and "stocker.ttp" in root_challenge
+          print("Flag Manifest and standalone Challenge mapping: PASS")
+          PY
+      - name: Validate Lab image and Web curriculum catalogs
+        run: |
+          python3 scripts/validate_lab_image_catalog.py
+          python3 scripts/validate_web_curriculum.py
+          python3 scripts/generate_lab_skill_coverage.py --check
+      - name: Build target image
+        run: docker build --pull -t trytopwn/stocker:e2e -f labs/stocker/Dockerfile labs/stocker
+      - name: Start isolated target
+        run: docker run -d --name stocker-e2e -p 12222:22 -p 18080:80 trytopwn/stocker:e2e
+      - name: Wait for target health
+        run: |
+          for attempt in $(seq 1 60); do
+            state="$(docker inspect --format='{{.State.Health.Status}}' stocker-e2e)"
+            [ "$state" = "healthy" ] && exit 0
+            [ "$state" = "unhealthy" ] && { docker logs stocker-e2e; exit 1; }
+            sleep 3
+          done
+          docker logs stocker-e2e
+          exit 1
+      - name: Verify Host-based discovery
+        run: python3 labs/stocker/tests/host_discovery_test.py
+      - name: Verify Challenge Quiz evidence through the application
+        run: python3 labs/stocker/tests/quiz_evidence_test.py
+      - name: Run one complete external player path
+        run: python3 labs/stocker/tests/player_path_test.py
+      - name: Create an order before restart
+        run: python3 labs/stocker/tests/persistence_test.py before
+      - name: Restart and verify database persistence through the application
+        run: |
+          docker restart stocker-e2e
+          python3 labs/stocker/tests/persistence_test.py after
+          docker stats --no-stream stocker-e2e
+      - name: Cleanup
+        if: always()
+        run: docker rm -f stocker-e2e >/dev/null 2>&1 || true
