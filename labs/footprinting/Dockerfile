@@ -1,0 +1,22 @@
+FROM debian:bookworm-slim
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends apache2 bind9 openssh-server vsftpd samba rsync tftpd-hpa snmpd redis-server memcached supervisor procps bash ca-certificates \
+ && a2enmod dav dav_fs \
+ && rm -rf /var/lib/apt/lists/* /var/www/html/* \
+ && useradd --create-home --shell /bin/bash test \
+ && echo 'test:123456' | chpasswd \
+ && mkdir -p /run/sshd /run/samba /run/vsftpd/empty /run/redis /var/cache/bind /etc/bind/zones /srv/ftp/public /srv/samba/public /srv/rsync/releases /srv/tftp /srv/webdav /etc/footprinting /var/lib/redis \
+ && chown -R redis:redis /var/lib/redis /run/redis \
+ && chown -R bind:bind /var/cache/bind /etc/bind/zones \
+ && ssh-keygen -A \
+ && rm -f /usr/bin/ssh /usr/bin/scp /usr/bin/sftp /usr/bin/ssh-keygen /usr/bin/redis-cli /usr/bin/redis-benchmark /usr/bin/smbclient /usr/bin/dig /usr/bin/nslookup /usr/bin/host /usr/bin/snmpwalk /usr/bin/snmpget /usr/bin/tftp
+COPY scripts/entrypoint.sh /usr/local/bin/footprinting-entrypoint
+COPY scripts/healthcheck.sh /usr/local/bin/footprinting-healthcheck
+COPY scripts/snmp-flag.sh /usr/local/bin/footprinting-snmp-flag
+COPY scripts/start-redis.sh /usr/local/bin/footprinting-start-redis
+COPY scripts/start-memcached.sh /usr/local/bin/footprinting-start-memcached
+RUN chmod 0700 /usr/local/bin/footprinting-entrypoint /usr/local/bin/footprinting-healthcheck /usr/local/bin/footprinting-start-redis /usr/local/bin/footprinting-start-memcached \
+ && chmod 0755 /usr/local/bin/footprinting-snmp-flag
+EXPOSE 21 22 53/tcp 53/udp 69/udp 80 139 445 873 161/udp 6379 11211
+HEALTHCHECK --interval=20s --timeout=8s --start-period=35s --retries=3 CMD ["/usr/local/bin/footprinting-healthcheck"]
+ENTRYPOINT ["/usr/local/bin/footprinting-entrypoint"]

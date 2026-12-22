@@ -1,0 +1,15 @@
+{
+  "version": "0.1.0",
+  "flags": {
+    "ftp": "TTP{footprinting_ftp_4a91c2}",
+    "ssh": "TTP{footprinting_ssh_5e21a8}",
+    "dns": "TTP{footprinting_dns_6f31c9}",
+    "smb": "TTP{footprinting_smb_7b20d1}",
+    "rsync": "TTP{footprinting_rsync_2c83e5}",
+    "tftp": "TTP{footprinting_tftp_93f6a1}",
+    "snmp": "TTP{footprinting_snmp_3a80d2}",
+    "redis": "TTP{footprinting_redis_1c72f0}",
+    "memcached": "TTP{footprinting_memcached_5b84e3}",
+    "webdav": "TTP{footprinting_webdav_8d10b4}"
+  }
+}

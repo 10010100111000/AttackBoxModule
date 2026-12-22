@@ -1962,6 +1962,12 @@
       "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
       "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
+    },
+    {
+      "slug": "footprinting",
+      "path": "labs/footprinting",
+      "dockerfile": "labs/footprinting/Dockerfile",
+      "status": "unpublished"
     }
   ]
 }
