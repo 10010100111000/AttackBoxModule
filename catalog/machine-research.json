@@ -69,10 +69,10 @@
         "Medium": 125
       },
       "by_status": {
-        "candidate_recorded": 81,
+        "candidate_recorded": 80,
         "existing_lab": 48,
         "not_reviewed": 206,
-        "e2e_passed_pending_merge": 4,
+        "e2e_passed_pending_merge": 5,
         "implementation_in_progress": 2
       }
     },
@@ -10579,23 +10579,45 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "14 Mar 2017",
-        "status": "candidate_recorded",
+        "status": "e2e_passed_pending_merge",
         "existing_lab_id": null,
-        "priority": null,
+        "priority": "P1",
         "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "PR #376 已完成两条独立玩家路径的外部完整 E2E：Samba 3.0.20 username-map RCE -> Root；DistCC 2.18.3 -> daemon -> Nmap 4.53 SUID interactive -> Root。E2E #33 通过，PR 保持 open，尚未合并 main、未发布 GHCR。重建差异：Debian Bookworm / OpenSSH 9.2p1；使用干净 vsftpd 2.3.4 上游源码，6200/tcp 为 closed 而非原机 firewall-filtered；使用 zsh sh-compatibility 保留 Nmap SUID effective-UID 行为。",
         "tags": [
           "ftp",
           "vsftpd",
           "samba",
+          "smb",
+          "distcc",
+          "nmap",
+          "suid",
+          "command-injection",
           "searchsploit",
           "exploit",
           "metasploit",
           "oscp-like-v1"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2020/04/07/htb-lame.html"
+        "writeup_url": "https://0xdf.gitlab.io/2020/04/07/htb-lame.html",
+        "branch": "lab/htb-lame",
+        "source_review": {
+          "primary_writeup": "https://0xdf.gitlab.io/2020/04/07/htb-lame.html",
+          "official_machine": "https://www.hackthebox.com/machines/lame",
+          "evidence_note": "Original service/attack-path reconstruction cross-checked against the 0xdf Lame writeup and independent public Lame writeups. Original target: Ubuntu 8.04, vsftpd 2.3.4, OpenSSH 4.7p1, Samba 3.0.20, DistCC 2.18.3 and SUID Nmap 4.53."
+        },
+        "implementation_evidence": {
+          "workflow": ".github/workflows/lame-e2e.yml",
+          "status": "full_chain_e2e_passed_pending_merge",
+          "ci_scope": "Fresh-target external player E2E verifies FTP anonymous empty directory, SSH reachability, SMB 139/445 and anonymous tmp share behavior, Samba CVE-2007-2447 direct Root path, DistCC remote execution as daemon, User Flag retrieval, Nmap 4.53 SUID root mode, Nmap interactive Root path, and exact User/Root Manifest Flag values.",
+          "samba_full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51038524086",
+          "distcc_full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51038524086",
+          "ci_commit": "b660943a6880b03ce7738cd800021372b1445f9e",
+          "ghcr_published": false,
+          "worker_deployed": false
+        },
+        "merge_status": "e2e_passed_pending_merge"
       },
       {
         "id": "registry",
@@ -13789,22 +13811,20 @@
   },
   "selected_next_new_lab": null,
   "active_lab": {
-    "id": "previse",
-    "branch": "lab/htb-previse",
-    "status": "completed",
+    "id": "lame",
+    "branch": "lab/htb-lame",
+    "status": "e2e_passed_pending_merge",
     "challenges": [
-      "previse-web",
-      "previse-user",
-      "previse-root"
+      "lame"
     ],
-    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48520720822",
-    "note": "Previse 已通过 PR #269 合并到 main（commit 134f02c3a031530ce91c721de17454174f924ce6）。专用完整玩家 E2E #126、PR-wide 23/23 检查和主分支课程一致性通过。五枚 Flag、七道 Quiz、三个累计 Challenge、正常业务、桌面 Chromium、重启与镜像安全验收全部完成。GHCR 未发布，需显式 workflow dispatch；Worker 部署不在本次范围。",
+    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51038524086",
+    "note": "PR #376 已完成两条独立 Root 路径的外部完整 E2E；等待用户决定是否合并。GHCR 尚未发布。重建差异已在 PR 与 catalog 中披露。",
     "pull_request": {
-      "number": 269,
-      "url": "https://github.com/10010100111000/AttackBoxModule/pull/269",
+      "number": 376,
+      "url": "https://github.com/10010100111000/AttackBoxModule/pull/376",
       "draft": false,
-      "merged": true,
-      "merge_commit": "134f02c3a031530ce91c721de17454174f924ce6"
+      "merged": false,
+      "merge_commit": null
     }
   }
 }
