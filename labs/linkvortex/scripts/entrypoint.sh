@@ -43,9 +43,7 @@ else
   install -o node -g node -m 0640 /opt/linkvortex/config/ghost-runtime.production.json /var/lib/ghost/config.production.json
 fi
 
-if [ ! -s /etc/ssh/ssh_host_ed25519_key ]; then
-  ssh-keygen -A
-fi
+ssh-keygen -A
 if [ ! -s /root/.ssh/id_rsa ]; then
   ssh-keygen -q -t rsa -b 3072 -N '' -f /root/.ssh/id_rsa
 fi
