@@ -148,7 +148,7 @@ remote_script = (
 )
 privilege_output = web_command("python3 -c " + shlex.quote(remote_script))
 require(
-    re.search(r"uid=\\d+\\(theseus\\)", privilege_output) is not None and EXPECTED_USER in privilege_output,
+    re.search(r"uid=\d+\(theseus\)", privilege_output) is not None and EXPECTED_USER in privilege_output,
     "su did not reach theseus or the User Flag was unreadable: " + privilege_output[-2000:],
 )
 require(
