@@ -1,10 +1,40 @@
 {
   "url": "http://localhost:2368",
-  "server": {"port": 2368, "host": "::"},
-  "database": {"client": "mysql", "connection": {"host": "127.0.0.1", "user": "ghost", "password": "ghost-db-linkvortex", "database": "ghost"}},
-  "mail": {"transport": "Direct"},
-  "logging": {"transports": ["stdout"]},
+  "server": {
+    "port": 2368,
+    "host": "::"
+  },
+  "database": {
+    "client": "mysql",
+    "connection": {
+      "host": "127.0.0.1",
+      "user": "ghost",
+      "password": "ghost-db-linkvortex",
+      "database": "ghost"
+    }
+  },
+  "mail": {
+    "transport": "SMTP",
+    "options": {
+      "host": "127.0.0.1",
+      "port": 2525,
+      "secure": false
+    }
+  },
+  "logging": {
+    "transports": [
+      "stdout"
+    ]
+  },
   "process": "systemd",
-  "paths": {"contentPath": "/var/lib/ghost/content"},
-  "spam": {"user_login": {"minWait": 1, "maxWait": 604800000, "freeRetries": 5000}}
+  "paths": {
+    "contentPath": "/var/lib/ghost/content"
+  },
+  "spam": {
+    "user_login": {
+      "minWait": 1,
+      "maxWait": 604800000,
+      "freeRetries": 5000
+    }
+  }
 }
