@@ -59,6 +59,7 @@ jobs:
           bash -n labs/broscience/scripts/entrypoint.sh
           bash -n labs/broscience/scripts/renew_cert.sh
           bash -n labs/broscience/scripts/cron.sh
+          bash -n labs/broscience/scripts/webappreset.sh
           python3 -m py_compile labs/broscience/tests/full_chain.py
           python3 scripts/validate_lab_image_catalog.py
 
