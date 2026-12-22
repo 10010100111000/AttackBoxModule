@@ -73,7 +73,8 @@ smb_output="$(smbclient -N "//${HOST}/public" -c 'ls')"
 grep -Fq "$SMB_FLAG" <<<"$smb_output"
 echo "PASS SMB: guest share enumeration"
 
-smb_write_output="$(smbclient -N "//${HOST}/public" -c 'put /dev/null write-check.txt' 2>&1 || true)"
+: > "$tmp/smb-write-check.txt"
+smb_write_output="$(smbclient -N "//${HOST}/public" -c "put $tmp/smb-write-check.txt write-check.txt" 2>&1 || true)"
 if ! grep -Fq 'NT_STATUS_ACCESS_DENIED' <<<"$smb_write_output"; then
   printf 'SMB public share did not return the expected read-only denial. Response:\\n%s\\n' "$smb_write_output" >&2
   exit 1
