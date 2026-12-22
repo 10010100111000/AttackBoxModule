@@ -11,9 +11,9 @@ addresses {
 }
 
 enable_script_checks = true
-log_level = "INFO"
+enable_syslog = true
+log_level = "DEBUG"
 
-acl {
-  enabled = true
-  default_policy = "allow"
-}
+acl_datacenter = "heal-server"
+acl_default_policy = "allow"
+encrypt = "l5/ztsxHF+OWZmTkjlLo92IrBBCRTTNDpdUpg2mJnmQ="
