@@ -15,7 +15,7 @@ COPY config/nginx.conf /etc/nginx/sites-available/default
 COPY config/sshd_config /etc/ssh/sshd_config
 COPY scripts/ /usr/local/scripts/
 COPY flags/ /opt/stocker/flags/
-RUN chmod 700 /opt/stocker/flags && chmod 600 /opt/stocker/flags/* && chown -R www-data:www-data /var/www/dev /var/www/stocker && chmod 640 /var/www/dev/index.js && chmod 750 /usr/local/scripts && chmod 640 /usr/local/scripts/*.js && cp /opt/stocker/flags/user.txt /home/angoose/user.txt && chown angoose:angoose /home/angoose/user.txt && chmod 600 /home/angoose/user.txt && cp /opt/stocker/flags/root.txt /root/root.txt && chmod 600 /root/root.txt && visudo -cf /etc/sudoers.d/angoose && rm -f /etc/ssh/ssh_host_* && nginx -t && chmod -R a+rX /opt/puppeteer
+RUN chmod 700 /opt/stocker/flags /opt/stocker/flags/releases && chmod 600 /opt/stocker/flags/manifest.json /opt/stocker/flags/user.txt /opt/stocker/flags/root.txt /opt/stocker/flags/releases/1.0.0.json && chown -R www-data:www-data /var/www/dev /var/www/stocker && chmod 640 /var/www/dev/index.js && chmod 750 /usr/local/scripts && chmod 640 /usr/local/scripts/*.js && cp /opt/stocker/flags/user.txt /home/angoose/user.txt && chown angoose:angoose /home/angoose/user.txt && chmod 600 /home/angoose/user.txt && cp /opt/stocker/flags/root.txt /root/root.txt && chmod 600 /root/root.txt && visudo -cf /etc/sudoers.d/angoose && rm -f /etc/ssh/ssh_host_* && nginx -t && chmod -R a+rX /opt/puppeteer
 COPY scripts/entrypoint.sh /usr/local/sbin/stocker-entrypoint
 COPY scripts/healthcheck.sh /usr/local/sbin/stocker-healthcheck
 RUN chmod 750 /usr/local/sbin/stocker-entrypoint /usr/local/sbin/stocker-healthcheck
