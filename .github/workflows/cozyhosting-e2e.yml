@@ -96,6 +96,11 @@ jobs:
           test "$(wc -c < /tmp/cozy-bootstrap.css)" -gt 10000
           test "$(wc -c < /tmp/cozy-icons.css)" -gt 10000
 
+      - name: Set up Node.js for browser acceptance
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
       - name: Install Playwright Chromium for browser acceptance
         run: |
           set -euo pipefail
