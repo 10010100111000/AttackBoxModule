@@ -18,6 +18,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: linkvortex-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   linkvortex:
     runs-on: ubuntu-latest
