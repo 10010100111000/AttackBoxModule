@@ -21,6 +21,7 @@ The public evidence consistently identifies the original sequence: site-availabi
 | Ubuntu 20.04 family | \`ubuntu:20.04\` target image | Image build and package inventory |
 | Apache 2.4.41 family with PHP | Apache + mod_php 7.4 | HTTP smoke and PHP runtime inspection |
 | OpenSSH 8.2p1 family | OpenSSH server | Port 22 health and independent player path |
+| Python 2 Requests dependency | Requests 2.27.1 and Python-2-compatible pinned dependencies installed from PyPI because the focal archive no longer exposes the historical `python-requests` binary package | SUID launcher import and external PYTHONPATH E2E |
 | Public site-availability checker | Real PHP page using cURL, with locally vendored Bootstrap 4.6.2 presentation assets | Normal URL-check business test and desktop Chromium review |
 | Development-only access header | \`Special-Dev: only4dev\` on \`/dev/\` | Header-negative and header-positive HTTP checks |
 | PHP upload and page inclusion | Real multipart upload, extension deny-list, PHP include parameter | Source review and external PHAR/LFI E2E |
