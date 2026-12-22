@@ -21,6 +21,7 @@ POSTGRES_FLAG='TTP{footprinting_postgres_7a2f1c}'
 TELNET_FLAG='TTP{footprinting_telnet_4f82b9}'
 RSH_FLAG='TTP{footprinting_rsh_6c91e4}'
 FINGER_FLAG='TTP{footprinting_finger_3d91a7}'
+RADIUS_FLAG='TTP{footprinting_radius_6b20d4}'
 
 ftp_listing="$(curl --fail --silent --show-error "ftp://${HOST}/public/")"
 grep -Fq "$FTP_FLAG" <<<"$ftp_listing"
@@ -132,5 +133,10 @@ grep -Fq "operator" <<<"$finger_list"
 finger_output="$(finger "operator@$HOST")"
 grep -Fq "$FINGER_FLAG" <<<"$finger_output"
 echo "PASS Finger: user enumeration and profile disclosure"
+
+radius_output="$(printf 'User-Name = \"guest\"\nUser-Password = \"password\"\nNAS-IP-Address = 127.0.0.1\n' | radclient -x -t 3 -r 1 "$HOST:1812" auth testing123 2>&1)"
+grep -Fq 'Access-Accept' <<<"$radius_output"
+grep -Fq "$RADIUS_FLAG" <<<"$radius_output"
+echo "PASS RADIUS: Access-Request authentication and Reply-Message"
 
 echo "FOOTPRINTING_ALL_SERVICE_FLAGS=PASS"
