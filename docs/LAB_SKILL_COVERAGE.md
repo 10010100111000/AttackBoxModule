@@ -9,11 +9,11 @@
 
 ## Overall coverage
 
-- **79** Labs in the current catalog: **76 Web Labs** and **3 non-Web/service Labs**.
-- **73 / 76** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
+- **80** Labs in the current catalog: **77 Web Labs** and **3 non-Web/service Labs**.
+- **74 / 77** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
-- **97 / 222** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
-- **243** passing Lab-to-skill mappings across those 97 skills.
+- **98 / 222** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
+- **248** passing Lab-to-skill mappings across those 98 skills.
 - **27 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared scope, which may be a complete chain or independently verified stages. It does not prove every possible skill variant or Worker deployment.
@@ -24,10 +24,10 @@
 |---|---:|---|
 | SQL injection (`sqli`) | 12 / 15 | `cat`、`cronos`、`gavel`、`goodgames`、`health`、`intense`、`metatwo`、`pebbles`、`shared`、`soccer`、`trick`、`union`、`usage`、`validation`、`yummy`、`zipping` |
 | Authentication vulnerabilities (`auth_session`) | 5 / 10 | `base`、`devvortex`、`environment`、`facts`、`horizontall`、`intense`、`nocturnal`、`previous`、`previse`、`race`、`soulmate`、`timing` |
-| Path traversal (`file_read`) | 7 / 9 | `alert`、`caption`、`code`、`forge`、`friendzone`、`guardian`、`imagery`、`inject`、`intense`、`overgraph`、`pollution`、`previous`、`timing`、`titanic`、`trick`、`variatype`、`yummy`、`zipping` |
-| OS command injection (`command_injection`) | 5 / 7 | `caption`、`cronos`、`crossfit`、`down`、`environment`、`horizontall`、`htb-headless`、`imagery`、`inject`、`mailroom`、`nocturnal`、`oouch`、`openadmin`、`photobomb`、`postman`、`precious`、`previse`、`sau`、`shocker`、`union`、`variatype` |
+| Path traversal (`file_read`) | 8 / 9 | `alert`、`broscience`、`caption`、`code`、`forge`、`friendzone`、`guardian`、`imagery`、`inject`、`intense`、`overgraph`、`pollution`、`previous`、`timing`、`titanic`、`trick`、`variatype`、`yummy`、`zipping` |
+| OS command injection (`command_injection`) | 5 / 7 | `broscience`、`caption`、`cronos`、`crossfit`、`down`、`environment`、`horizontall`、`htb-headless`、`imagery`、`inject`、`mailroom`、`nocturnal`、`oouch`、`openadmin`、`photobomb`、`postman`、`precious`、`previse`、`sau`、`shocker`、`union`、`variatype` |
 | Business logic vulnerabilities (`business_logic`) | 2 / 6 | `delivery`、`timing` |
-| Information disclosure (`information_disclosure`) | 5 / 7 | `artificial`、`boardlight`、`caption`、`cat`、`code`、`codeparttwo`、`codify`、`crossfit`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`facts`、`forgot`、`friendzone`、`guardian`、`hacknet`、`health`、`horizontall`、`linkvortex`、`mailroom`、`metatwo`、`nocturnal`、`oouch`、`outbound`、`perfection`、`postman`、`previse`、`principal`、`race`、`shared`、`soulmate`、`timing`、`titanic`、`variatype` |
+| Information disclosure (`information_disclosure`) | 5 / 7 | `artificial`、`boardlight`、`broscience`、`caption`、`cat`、`code`、`codeparttwo`、`codify`、`crossfit`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`facts`、`forgot`、`friendzone`、`guardian`、`hacknet`、`health`、`horizontall`、`linkvortex`、`mailroom`、`metatwo`、`nocturnal`、`oouch`、`outbound`、`perfection`、`postman`、`previse`、`principal`、`race`、`shared`、`soulmate`、`timing`、`titanic`、`variatype` |
 | Access control (`idor`) | 4 / 7 | `cap`、`era`、`facts`、`guardian`、`ledger`、`nocturnal` |
 | File upload vulnerabilities (`file_upload`) | 6 / 8 | `base`、`environment`、`nibbles`、`soccer`、`soulmate`、`usage`、`variatype`、`zipping` |
 | Race conditions (`race_conditions`) | 0 / 6 | — |
@@ -42,7 +42,7 @@
 | Clickjacking (`clickjacking`) | 0 / 4 | — |
 | DOM-based vulnerabilities (`dom_vulnerabilities`) | 2 / 8 | `overgraph` |
 | WebSockets (`websockets`) | 1 / 5 | `soccer` |
-| Insecure deserialization (`deserialization`) | 3 / 7 | `artificial`、`hacknet`、`horizontall`、`nodeblog`、`outbound` |
+| Insecure deserialization (`deserialization`) | 3 / 7 | `artificial`、`broscience`、`hacknet`、`horizontall`、`nodeblog`、`outbound` |
 | Web LLM attacks (`web_llm`) | 0 / 6 | — |
 | GraphQL API vulnerabilities (`graphql`) | 2 / 6 | `overgraph` |
 | Server-side template injection (`ssti`) | 4 / 6 | `bike`、`goodgames`、`hacknet`、`perfection`、`race` |
@@ -66,6 +66,7 @@
 | **bashed** | exposed_interface | 主要训练 Web 暴露入口，而非普通命令注入表单 | `exposed_interface.webshell-discovery` | — | E2E 通过 |
 | **bike** | ssti | 理解服务端模板与用户输入的边界，识别不安全的模板渲染及其安全影响。 | `ssti.object-access` | — | E2E 通过 |
 | **boardlight** | cms_vulnerability, http_host, auth_session, information_disclosure, service_pivot | Website CMS code injection plus honest normal web business workflows, credential reuse, SSH and local permissions in one target | `http_host.host-recon`<br>`exposed_interface.default-credentials`<br>`cms_vulnerability.dolibarr-website-code-injection`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
+| **broscience** | file_read, deserialization, information_disclosure, command_injection, auth_session | 三道独立起步的渐进 Challenge，覆盖真实 PHP 文件读取与反序列化、账户/凭据分析、SSH 初始访问和 Linux Cron/证书处理权限边界 | `file_read.double-decode`<br>`deserialization.magic-methods`<br>`information_disclosure.config-leak`<br>`information_disclosure.chain-credential`<br>`command_injection.basic-rce` | — | E2E 通过 |
 | **bountyhunter** | xxe | 与反序列化不同，不以 eval 当反序列化覆盖 | `xxe.file-read` | — | E2E 通过 |
 | **cap** | idor, auth_session | IDOR 对象授权场景 | `idor.direct-object-access` | — | E2E 通过 |
 | **caption** | http_protocol, xss, ssrf, file_read, command_injection, service_pivot, information_disclosure | A single connected hard machine teaches cross-user cache poisoning and browser-side XSS, HTTP/2 cleartext request tunneling, SSRF to an internal file service, encoded path traversal, SSH pivoting, and a real Thrift command-injection privilege boundary. | `cache_poisoning.unkeyed-headers`<br>`cache_poisoning.cross-user-poison`<br>`xss.blind`<br>`request_smuggling.request-tunneling`<br>`ssrf.internal-service-chain`<br>`file_read.path-traversal`<br>`command_injection.escape-context`<br>`service_pivot.ssh-tunneling`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
