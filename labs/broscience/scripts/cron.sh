@@ -1,2 +1,2 @@
 #!/bin/bash
-/opt/renew_cert.sh
+/opt/renew_cert.sh /home/bill/Certs/broscience.crt
