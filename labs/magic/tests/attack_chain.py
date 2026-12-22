@@ -113,7 +113,7 @@ inner_command = "su -s /bin/bash -c " + shlex.quote(inner) + " theseus"
 pty_command = (
     "{ sleep 1; printf '%s\\n' "
     + shlex.quote(user_password)
-    + "; } | script -q -E never -e -c "
+    + "; } | script -q -e -c "
     + shlex.quote(inner_command)
     + " /dev/null"
 )
