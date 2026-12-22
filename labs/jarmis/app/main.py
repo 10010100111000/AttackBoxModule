@@ -7,7 +7,7 @@ from app.lib.jarm import get_jarm
 from app.lib.getheader import get_header
 from app.schemas import FetchJarm1, FetchJarm2, Jarm1, Jarm2, JarmSearchResults
 
-DATA_FILE = Path(__file__).resolve().parents[2] / "data" / "jarms.json"
+DATA_FILE = Path(__file__).resolve().parents[1] / "data" / "jarms.json"
 with DATA_FILE.open("r", encoding="utf-8") as handle:
     JARMS = json.load(handle)
 
