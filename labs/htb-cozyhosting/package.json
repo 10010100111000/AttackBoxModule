@@ -1,0 +1,9 @@
+{
+  "name": "cozyhosting-ui",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Locally bundled MIT Tabler UI assets for the CozyHosting reconstruction",
+  "dependencies": {
+    "@tabler/core": "1.8.4"
+  }
+}
