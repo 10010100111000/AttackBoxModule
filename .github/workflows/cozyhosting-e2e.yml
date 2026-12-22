@@ -68,11 +68,12 @@ jobs:
             -p 127.0.0.1:18080:80 -p 127.0.0.1:12222:22 \
             ttp-cozyhosting-target:e2e
           ready=0
-          for attempt in $(seq 1 60); do
-            if curl --max-time 5 -fsS http://127.0.0.1:18080/actuator/health | grep -q '"status":"UP"'; then
+          for attempt in $(seq 1 40); do
+            if curl --max-time 3 -fsS http://127.0.0.1:18080/actuator/health | grep -q '"status":"UP"'; then
               ready=1
               break
             fi
+            if [ $((attempt % 10)) -eq 0 ]; then docker logs --tail 60 cozy-smoke || true; fi
             sleep 2
           done
           if [ "$ready" != 1 ]; then
@@ -103,11 +104,12 @@ jobs:
             --memory 1024m --cpus 1.5 --pids-limit 256 \
             ttp-cozyhosting-target:e2e
           ready=0
-          for attempt in $(seq 1 60); do
-            if docker exec cozy-target curl --max-time 5 -fsS http://127.0.0.1/actuator/health | grep -q '"status":"UP"'; then
+          for attempt in $(seq 1 40); do
+            if docker exec cozy-target curl --max-time 3 -fsS http://127.0.0.1/actuator/health | grep -q '"status":"UP"'; then
               ready=1
               break
             fi
+            if [ $((attempt % 10)) -eq 0 ]; then docker logs --tail 60 cozy-target || true; fi
             sleep 2
           done
           if [ "$ready" != 1 ]; then
