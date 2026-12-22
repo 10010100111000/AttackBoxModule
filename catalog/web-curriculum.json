@@ -4335,7 +4335,8 @@
       "slug": "networked",
       "machine_name": "Networked",
       "source_url": "https://www.hackthebox.com/machines/networked",
-      "writeup_url": "https://0xdf.gitlab.io/2019/11/16/htb-networked.html"
+      "writeup_url": "https://0xdf.gitlab.io/2019/11/16/htb-networked.html",
+      "e2e_ci_type": "dedicated_lab_full_chain"
     }
   ],
   "backlog": [
