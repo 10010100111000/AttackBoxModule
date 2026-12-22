@@ -173,7 +173,7 @@ def register_and_activate(session: requests.Session) -> tuple[str, str]:
           "The newly activated account can log in")
     check(bool(session.cookies.get("PHPSESSID")), "The application issues a PHP session")
 
-    profile_match = re.search(r"/user\\.php\\?id=(\\d+)", login.text)
+    profile_match = re.search(r"/user\.php\?id=(\d+)", login.text)
     check(profile_match is not None, "The authenticated navigation links to the member profile")
     profile = session.get(HTTPS + "/user.php?id=" + profile_match.group(1), verify=False, timeout=15)
     check(profile.status_code == 200 and username in profile.text and email_addr in profile.text,
