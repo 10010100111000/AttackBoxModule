@@ -215,7 +215,7 @@ echo "PASS WebDAV: PROPFIND resource enumeration"
 smtp_output="$(printf 'EHLO audit.ttp\r\nVRFY guest\r\nVRFY missing-user\r\nQUIT\r\n' | nc -w 3 "$HOST" 25)"
 grep -Fq "$SMTP_FLAG" <<<"$smtp_output"
 grep -Fq '250-PIPELINING' <<<"$smtp_output"
-if ! grep -Eq '^250 .*guest' <<<"$smtp_output"; then
+if ! grep -Eq '^252 .*guest' <<<"$smtp_output"; then
   printf 'SMTP VRFY did not identify the configured guest mailbox. Response:\n%s\n' "$smtp_output" >&2
   exit 1
 fi
