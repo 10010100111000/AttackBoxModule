@@ -16,6 +16,7 @@ SMTP_FLAG='TTP{footprinting_smtp_4d81a7}'
 IMAP_FLAG='TTP{footprinting_imap_7c20b5}'
 POP3_FLAG='TTP{footprinting_pop3_9a31e6}'
 LDAP_FLAG='TTP{footprinting_ldap_2f64c8}'
+MYSQL_FLAG='TTP{footprinting_mysql_1e72d4}'
 
 ftp_listing="$(curl --fail --silent --show-error "ftp://${HOST}/public/")"
 grep -Fq "$FTP_FLAG" <<<"$ftp_listing"
@@ -91,5 +92,9 @@ if ! grep -Fq "$LDAP_FLAG" <<<"$ldap_output"; then
   exit 1
 fi
 echo "PASS LDAP: anonymous directory attribute query"
+
+mysql_output="$(mariadb --connect-timeout=3 -h "$HOST" -u mysql -ppassword --batch --skip-column-names -e 'SELECT marker FROM footprinting.audit_marker')"
+grep -Fxq "$MYSQL_FLAG" <<<"$mysql_output"
+echo "PASS MariaDB: authenticated database query"
 
 echo "FOOTPRINTING_ALL_SERVICE_FLAGS=PASS"
