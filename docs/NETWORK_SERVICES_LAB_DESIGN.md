@@ -576,7 +576,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 | FTP | FTP/TCP | 匿名公共归档 + NTLM 破解后认证读取私有归档 | 多阶段 E2E 通过 |
 | SSH | SSH/TCP | 维护账户 Home 文件内容 | 通过 |
 | DNS | DNS/TCP+UDP | AXFR 区域中的 TXT 记录 | 通过 |
-| SMB | SMB/TCP | Guest 公共共享中的文件名 | 通过；工作组与共享枚举新增验证 |
+| SMB | SMB/TCP | Guest 公共共享中的文件名 | 基础枚举通过；服务器描述与 Guest 写入拒绝新增验收中 |
 | rsync | rsync/TCP | 匿名模块中的文件名 | 通过 |
 | TFTP | TFTP/UDP | 配置文件内容 | 通过 |
 | SNMP | SNMP/UDP | 标准 sysLocation OID | 通过 |
@@ -747,7 +747,7 @@ Nmap 不必在 21 道题中重复考完全相同的命令细节；可复用基�
 | FTP | 2 | 服务版本、匿名登录、目录与文件下载、NTLM 格式识别、Hashcat 模式 1000 / John Jumbo NT 格式、离线破解、认证登录与只读边界 |
 | SSH | 1 | Banner/版本、主机密钥指纹、认证方式、公钥与密码认证差异、认证失败响应、登录后文件权限 |
 | DNS | 2 | A/NS/SOA/TXT 查询、权威应答、递归行为、TCP/UDP 差异、AXFR 允许或拒绝、区域记录分析 |
-| SMB | 2 | 工作组与服务器信息、共享枚举、Guest 与匿名区别、文件下载、认证共享、读写权限边界 |
+| SMB | 2 | 服务器描述、共享枚举、Guest 与匿名区别、文件下载、认证共享、读写权限边界 |
 | rsync | 2 | 模块枚举、模块描述、文件列表与下载、daemon 模式与 SSH 模式区别、只读/写入权限 |
 | TFTP | 1 | UDP 识别、RRQ、传输模式、文件名发现、WRQ 写入边界；明确没有标准目录列表 |
 | SNMP | 2 | Community、版本、OID 树、walk/get、sysDescr/sysName/sysLocation、接口表和管理信息 |
