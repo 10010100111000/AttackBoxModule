@@ -35,10 +35,10 @@ hint: |
 ~~~
 
 ~~~quiz
-title: Web 服务验证标记
+title: 站点批量检测服务的执行权限标记
 kind: flag
 prompt: |
-  通过开发站点的文件处理与页面加载链取得 Web 服务权限后，提交对应的 Web Flag。
+  从站点批量检测功能取得服务端执行权限后，提交该运行身份可读取的验证标记。
 answer: "TTP{updown_web_9d4b7c2a}"
 match: trim
 hint: |
@@ -46,10 +46,10 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 普通用户权限标记
+title: developer 用户目录中的权限标记
 kind: flag
 prompt: |
-  取得 developer 账户后，提交该账户对应的 User Flag。
+  取得 developer 账户后，提交其用户目录中的验证标记。
 answer: "TTP{updown_user_4f8a2c6e}"
 match: trim
 hint: |
@@ -57,10 +57,10 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 系统最高权限标记
+title: root 账户目录中的主机验证标记
 kind: flag
 prompt: |
-  完成系统权限提升后，提交 Root Flag。
+  完成本地权限提升后，提交 root 账户目录中的验证标记。
 answer: "TTP{updown_root_7b3e1d95}"
 match: trim
 hint: |
