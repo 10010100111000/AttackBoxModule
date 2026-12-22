@@ -1,55 +1,79 @@
 ---
-category: Linux Fundamentals
+category: Linux Privilege Escalation
 tags:
   - SMB
   - FTP
-summary: "这台老机器只开了几个基础网络服务，别被表面的入口绕进去，找到真正能直接拿权限的那个。"
+  - Command Injection
+  - SUID
+summary: "这台老主机保留着几项年代久远的网络服务。辨别真正可用的入口，再沿着主机上的权限边界找到最终目标。"
 level: easy
 lab: lame
 ---
 
-目标主机没有开 Web 页面，只有几个常见的基础网络服务。扫一遍开放端口和版本信息，顺着能匿名访问或存在已知漏洞的服务往下挖，最后把普通用户和最高权限两个 Flag 都找出来。
+这台主机看起来没什么复杂的业务，但并不是每个暴露出来的服务都值得继续追。先从网络侧收集信息，确认哪些入口确实能够利用；取得立足点后，再检查本地权限配置，完成对主机的控制。
 
 ~~~quiz
-title: 开放的匿名共享名
+title: 匿名可写的 SMB 共享
 kind: question
 prompt: |
-  在目标 SMB 服务暴露的共享列表中，允许匿名读写的共享名称是什么？
+  SMB 共享列表中，允许匿名用户写入文件的共享名称是什么？
 answer: "tmp"
 match: trim
 hint: |
-  老版本 SMB 协议可能需要指定 `NT1` 客户端兼容选项才能完成协商和共享枚举。
+  对比共享列表与实际访问权限，不要只根据共享名称判断是否可写。
 ~~~
 
 ~~~quiz
-title: 存在远程命令执行的服务版本
+title: Samba 服务版本
 kind: question
 prompt: |
-  目标 `139/445` 端口上实际运行且存在 `username map script` 命令执行漏洞的 Samba 版本号是什么？
+  目标 SMB 服务实际运行的 Samba 版本号是什么？
 answer: "3.0.20"
 match: trim
 hint: |
-  看一眼 SMB 服务的版本响应或扫描结果，别把注意力全放在 FTP 的版本号上。
+  结合 SMB 服务的版本响应与协议协商结果确认版本。
 ~~~
 
 ~~~quiz
-title: 普通用户主机记录
+title: 远程编译服务
+kind: question
+prompt: |
+  高位端口上运行的远程编译服务名称是什么？
+answer: "distccd"
+match: trim
+hint: |
+  不要只检查常见端口；留意服务识别结果中与编译任务有关的服务。
+~~~
+
+~~~quiz
+title: 具有特殊权限的扫描工具版本
+kind: question
+prompt: |
+  本地枚举中发现的 SUID 网络扫描工具，其版本号是什么？
+answer: "4.53"
+match: trim
+hint: |
+  检查 SUID 文件时，也要确认程序本身提供了哪些交互功能。
+~~~
+
+~~~quiz
+title: 普通用户记录
 kind: flag
 prompt: |
-  提交普通主机用户家目录下 `user.txt` 中的完整 Flag。
+  提交普通用户家目录中保存的完整 Flag。
 answer: "TTP{lame_user_4d8a1e7c}"
 match: trim
 hint: |
-  拿到高权限执行后，去 `/home` 目录下找对应普通用户的记录文件。
+  取得普通用户权限后，检查该用户能够访问的家目录内容。
 ~~~
 
 ~~~quiz
 title: Root 权限记录
 kind: flag
 prompt: |
-  提交 Root 权限目录下 `root.txt` 中的完整 Flag。
+  提交主机 Root 权限目录中保存的完整 Flag。
 answer: "TTP{lame_root_9f2c6b03}"
 match: trim
 hint: |
-  利用 SMB 认证映射脚本的命令注入（CVE-2007-2447）直接获取 `root` 权限。
+  从已有立足点重新检查本地权限边界，确认哪些程序能够以更高权限运行。
 ~~~
