@@ -4521,7 +4521,7 @@
       "challenge_slugs": [
         "shoppy"
       ],
-      "note": "Shoppy Web-only reconstruction. Restores the original Beta wait page and countdown, admin login, six-product listing, and user search/export workflow using public page captures and database-export evidence. Admin/Josh ObjectIds and MD5 hashes match the public records. The TTP-only Web Flag is explicitly added to the josh notes field and is returned through the vulnerable export flow. Fresh-image CI #51103762089 passed Docker build, healthcheck, original business-data assertions, NoSQLi login bypass, full user export and exact Flag retrieval, Chromium page/download checks, and restart persistence. Mattermost, SSH, jaeger/deploy, password-manager, Docker group, and host privilege escalation are intentionally out of scope.",
+      "note": "Shoppy Web-only reconstruction. Restores the original Beta wait page and countdown, admin login, six-product listing, and user search/export workflow using public page captures and database-export evidence. Admin/Josh ObjectIds and MD5 hashes match the public records. The TTP-only Web Flag is explicitly added to the josh notes field and is returned through the vulnerable export flow. Fresh-image CI #51115398089 passed Docker build, healthcheck, original business-data assertions, NoSQLi login bypass, full user export and exact Flag retrieval, Chromium page/download checks, and restart persistence. Mattermost, SSH, jaeger/deploy, password-manager, Docker group, and host privilege escalation are intentionally out of scope.",
       "variant_profile": {
         "technology": "debian:bookworm-slim, Nginx, Node.js 20.18.1, Express 4.21.2, MongoDB 8.0",
         "initial_discovery": "TCP/80 public Shoppy Beta wait page; /login is discovered through content enumeration.",
@@ -4531,8 +4531,8 @@
         "confidence": "latest_pr_head_http_chromium_restart_e2e_passed"
       },
       "skill_mapping_stage": "full_web_chain_http_chromium_restart_e2e_passed",
-      "e2e_ci_commit": "13c45450494d5c4d5ce620221075399b57cdd351",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51103762089"
+      "e2e_ci_commit": "e16d9e97383cc400297bd795c93d424ff86211ad",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51115398089"
     }
   ],
   "backlog": [
