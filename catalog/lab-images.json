@@ -1632,8 +1632,8 @@
       "image_migration_status": "pending",
       "image_migration_error": null,
       "release_gate": "e2e_passed_pending_merge",
-      "release_gate_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039316469",
-      "release_gate_commit": "ee1cd938ef9917e658a8ac7413d0bc65bb391b25",
+      "release_gate_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51046434474",
+      "release_gate_commit": "ab8f73b4e8493fd80c4845250795db6c970d1df3",
       "note": "Dedicated full-chain external player E2E and post-restart order persistence passed on lab/htb-stocker. Not yet merged to main; no GHCR image has been published. Main-branch lab-images workflow will build, health-check and publish the first immutable v1.0.0 release after merge."
     },
     {
