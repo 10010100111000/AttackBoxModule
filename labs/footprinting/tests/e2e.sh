@@ -72,15 +72,24 @@ grep -Fq "$SMTP_FLAG" <<<"$smtp_output"
 echo "PASS SMTP: service banner inspection"
 
 imap_output="$(curl --silent --show-error --user 'guest:12345' "imap://$HOST/INBOX/;MAILINDEX=1")"
-grep -Fq "$IMAP_FLAG" <<<"$imap_output"
+if ! grep -Fq "$IMAP_FLAG" <<<"$imap_output"; then
+  printf 'IMAP retrieval did not expose expected message. Response:\n%s\n' "$imap_output" >&2
+  exit 1
+fi
 echo "PASS IMAP: authenticated mailbox retrieval"
 
 pop3_output="$(curl --silent --show-error --user 'admin:password' "pop3://$HOST/1")"
-grep -Fq "$POP3_FLAG" <<<"$pop3_output"
+if ! grep -Fq "$POP3_FLAG" <<<"$pop3_output"; then
+  printf 'POP3 retrieval did not expose expected message. Response:\n%s\n' "$pop3_output" >&2
+  exit 1
+fi
 echo "PASS POP3: authenticated message retrieval"
 
 ldap_output="$(ldapsearch -x -H "ldap://$HOST" -b 'dc=northstar,dc=ttp' '(uid=guest)' description)"
-grep -Fq "$LDAP_FLAG" <<<"$ldap_output"
+if ! grep -Fq "$LDAP_FLAG" <<<"$ldap_output"; then
+  printf 'LDAP query did not expose expected attribute. Response:\n%s\n' "$ldap_output" >&2
+  exit 1
+fi
 echo "PASS LDAP: anonymous directory attribute query"
 
 echo "FOOTPRINTING_ALL_SERVICE_FLAGS=PASS"
