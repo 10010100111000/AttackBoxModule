@@ -109,7 +109,11 @@ jobs:
           docker exec -e EXPECTED_USER="$expected_user" -e EXPECTED_ROOT="$expected_root" linkvortex-e2e sh -ec '
             test "$(cat /home/bob/user.txt)" = "$EXPECTED_USER"
             test "$(cat /root/root.txt)" = "$EXPECTED_ROOT"
-            test "$(stat -c "%U:%G:%a" /home/bob/user.txt)" = "bob:bob:400"
+            test "$(stat -c "%U:%G:%a" /home/bob)" = "bob:bob:750"
+            test "$(stat -c "%U:%G:%a" /home/bob/.cache)" = "bob:bob:700"
+            test "$(stat -c "%U:%G:%a" /home/bob/user.txt)" = "root:bob:640"
+            test -L /home/bob/.bash_history
+            test "$(readlink /home/bob/.bash_history)" = "/dev/null"
             test "$(stat -c "%U:%G:%a" /root/root.txt)" = "root:root:400"
             test -s /root/.ssh/id_rsa
             test -f /var/lib/linkvortex/seed-complete
