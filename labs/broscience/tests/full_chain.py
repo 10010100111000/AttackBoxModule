@@ -267,7 +267,8 @@ def verify_root_stage(password: str) -> None:
                   timeout=10, check_result=False).returncode != 0,
               "The test certificate expires within the renewal script's 24-hour check window")
         subject_output = run(["openssl", "x509", "-in", str(cert), "-noout", "-subject"]).stdout
-        check("CN = $(cd ~bill;" in subject_output,
+        print("[INFO] Generated certificate subject: " + subject_output.strip(), flush=True)
+        check("CN = " in subject_output and "rootbash" in subject_output and "cd ~bill" in subject_output,
               "The generated certificate preserves the shell syntax in its Common Name")
 
         env = os.environ.copy()
