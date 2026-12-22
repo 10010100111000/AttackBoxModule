@@ -2077,7 +2077,7 @@
       "image_migration_evidence": null,
       "image_publish_evidence": null,
       "published_commit": null,
-      "note": "HTB Magic reconstruction; browser business acceptance is being added. No image has been built or published.",
+      "note": "HTB Magic reconstruction. PR-head CI #51099125052 passed manifest validation, Docker build, fresh-container startup/healthcheck, desktop Chromium business acceptance and one uninterrupted external-player Web -> User -> Root path with all three Flags matching Manifest 0.1.0. Image publication awaits merge to main.",
       "image_migration_error": null
     }
   ]
