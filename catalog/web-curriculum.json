@@ -656,6 +656,54 @@
       "e2e_ci_type": "dedicated_lab_segmented"
     },
     {
+      "id": "broscience",
+      "path": "labs/broscience",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "file_read",
+      "secondary_categories": [
+        "deserialization",
+        "information_disclosure",
+        "command_injection",
+        "auth_session"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "file_read.double-decode",
+        "deserialization.magic-methods",
+        "information_disclosure.config-leak",
+        "information_disclosure.chain-credential",
+        "command_injection.basic-rce"
+      ],
+      "lab_ci_status": "unverified",
+      "evidence": null,
+      "note": "HTB BroScience 单容器复刻正在进行。已建立原题 PHP 页面/业务、双重解码文件读取、时间种子激活码、已认证 AvatarInterface 反序列化、PostgreSQL salted-MD5/SSH 与 Root 证书 CN 命令注入路径；三个 Challenge 与三枚版本化 Flag 已建立。完整玩家 E2E 尚未通过，不能视为可发布。",
+      "variant_profile": {
+        "technology": "Debian Bullseye, Apache, PHP 7.4, PostgreSQL 13, OpenSSH, cron, OpenSSL",
+        "initial_discovery": "直接访问目标 IP 的 HTTP/HTTPS 默认站点；无额外 VHost",
+        "key_constraint_or_mechanism": "双重 URL 解码绕过路径过滤；登录后 user-prefs 反序列化；srand(time()) 激活码；MD5(NaCl + password)；Root 证书 Subject CN 被二次 Bash 解析",
+        "attack_path": "Image path double-decode -> PHP source disclosure -> time-seeded activation -> authenticated AvatarInterface::__wakeup -> www-data Web Flag -> PostgreSQL hash -> offline recovery -> SSH bill/User Flag -> Root cron certificate CN command injection -> Root Flag",
+        "incremental_learning_value": "三道独立起步的渐进 Challenge，覆盖真实 PHP 文件读取与反序列化、账户/凭据分析、SSH 初始访问和 Linux Cron/证书处理权限边界",
+        "confidence": "公开 Writeup 交叉核对；实现和完整玩家 E2E 仍在进行"
+      },
+      "e2e_ci_status": "unverified",
+      "e2e_ci_workflow": ".github/workflows/broscience-e2e.yml",
+      "e2e_ci_evidence": null,
+      "challenge_slugs": [
+        "broscience-web",
+        "broscience-user",
+        "broscience-root"
+      ],
+      "staged_flag_e2e": {
+        "status": "pending",
+        "web": "pending",
+        "user": "pending",
+        "root": "pending",
+        "scope": "计划使用一个全新目标实例执行完整 Web -> User -> Root 链，并在真实路径上逐一断言三枚 Flag；共享前缀不重复启动。"
+      },
+      "e2e_ci_type": "dedicated_lab_full_chain"
+    },
+    {
       "id": "bountyhunter",
       "path": "labs/bountyhunter",
       "track": "web",
