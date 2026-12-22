@@ -244,14 +244,10 @@ def main() -> None:
     )
     require("HealProof" in confirm.text, "LimeSurvey did not parse the uploaded plugin metadata")
 
-    install_page = survey_session.get(
-        SURVEY + "/index.php/admin/pluginmanager?sa=installUploadedPlugin",
-        timeout=30,
-    )
     install = survey_session.post(
         SURVEY + "/index.php/admin/pluginmanager?sa=installUploadedPlugin",
         data={
-            "YII_CSRF_TOKEN": csrf_token(install_page.text),
+            "YII_CSRF_TOKEN": csrf_token(confirm.text),
             "isUpdate": "false",
         },
         allow_redirects=True,
