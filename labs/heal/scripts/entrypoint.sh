@@ -66,7 +66,7 @@ fi
 
 if [[ ! -s /var/lib/ttp/heal/survey-id ]]; then
     log "importing and activating the seeded LimeSurvey survey"
-    survey_output="$(runuser -u www-data -- php /var/www/limesurvey/application/commands/console.php healseedsurvey /opt/heal/sample-survey.lss 2>&1)" || {
+    survey_output="$(runuser -u www-data -- env YII_CONSOLE_COMMANDS=/var/www/limesurvey/application/commands php /var/www/limesurvey/application/commands/console.php healseedsurvey /opt/heal/sample-survey.lss 2>&1)" || {
         printf '%s\n' "$survey_output" >&2
         log "LimeSurvey survey import command failed"
         exit 1
