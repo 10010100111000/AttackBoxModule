@@ -5,11 +5,8 @@ import base64
 import json
 import os
 import subprocess
-from pathlib import Path
-
 import requests
 
-ROOT = Path(__file__).resolve().parents[3]
 CONTAINER = os.environ.get("HEAL_CONTAINER", "heal-e2e")
 
 
