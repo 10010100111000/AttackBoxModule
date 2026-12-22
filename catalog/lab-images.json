@@ -1045,13 +1045,15 @@
       "slug": "mailroom",
       "path": "labs/mailroom",
       "dockerfile": "labs/mailroom/Dockerfile",
-      "status": "unpublished",
-      "published_image": null,
-      "published_image_immutable_tag": null,
-      "published_image_digest": null,
-      "published_image_version": null,
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:mailroom-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:mailroom-sha-9647768affff",
+      "published_image_digest": "sha256:66f6152645cb89ffed6c06575b68de7639bcfe4cf1cea87e188de43b0fc8bd74",
+      "published_image_version": "1.0.0",
       "published_image_history": [],
-      "image_migration_status": "pending"
+      "image_migration_status": "pending",
+      "published_commit": "9647768affff8b173cb14b5d973a1222c0824981",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51033759996"
     },
     {
       "slug": "metatwo",
