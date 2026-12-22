@@ -1567,15 +1567,24 @@
       "path": "labs/timing",
       "dockerfile": "labs/timing/Dockerfile",
       "status": "versioned",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:timing-v1.0.0",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:timing-sha-088fd82e601d",
-      "published_image_digest": "sha256:b635b9f7fe71ab495f0fdaaf0d8e05c2e983863c122e5fcd71e6a62fcb3bd138",
-      "published_image_version": "1.0.0",
-      "published_image_history": [],
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:timing-v1.0.1",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:timing-sha-bd9f685f3cab",
+      "published_image_digest": "sha256:5fe767b06e80226e44acf968794c0e5f1363e84bd221712817364970d8ea3605",
+      "published_image_version": "1.0.1",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:timing-v1.0.0",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:timing-sha-088fd82e601d",
+          "commit": "088fd82e601d3e9286c82c708eb58d0c06f0f924",
+          "digest": "sha256:b635b9f7fe71ab495f0fdaaf0d8e05c2e983863c122e5fcd71e6a62fcb3bd138",
+          "version": "1.0.0",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50795281795"
+        }
+      ],
       "image_migration_status": "pending",
       "image_migration_evidence": null,
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50795281795",
-      "published_commit": "088fd82e601d3e9286c82c708eb58d0c06f0f924"
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50971474685",
+      "published_commit": "bd9f685f3cab97a4ed61eaddfa43681d4246bbf3"
     },
     {
       "slug": "titanic",
