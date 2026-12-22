@@ -31,7 +31,7 @@ COPY config/efingerd-nouser /etc/efingerd/nouser
 COPY config/radius-clients.conf /etc/freeradius/3.0/clients.conf
 COPY config/radius-authorize /etc/freeradius/3.0/mods-config/files/authorize
 COPY config/radius-site /etc/freeradius/3.0/sites-enabled/footprinting
-RUN rm -f /etc/freeradius/3.0/sites-enabled/default /etc/freeradius/3.0/sites-enabled/inner-tunnel \
+RUN rm -f /etc/freeradius/3.0/sites-enabled/default /etc/freeradius/3.0/sites-enabled/inner-tunnel /etc/freeradius/3.0/mods-enabled/eap \
  && freeradius -XC
 COPY config/slapd.conf /etc/ldap/slapd.conf
 COPY config/mariadb.cnf /etc/mysql/mariadb.conf.d/50-server.cnf
