@@ -1,50 +1,40 @@
 ---
-title: Service Maintenance
-difficulty: Medium
-category: Linux
-lab: heal
+category: Linux Privilege Escalation
 tags:
-  - Linux Basics
-  - Linux Privilege Escalation
   - Consul
-summary: 检查本机管理服务的运行身份与健康检查策略，判断普通账户能否影响高权限服务执行的任务。
+summary: 检查同一主机上的内部服务与权限配置，完成从 Web 入口到 Root 的安全评估。
+level: medium
+lab: heal
 ---
 
-# Service Maintenance
+Heal 将在线应用、调查管理和内部基础设施服务部署在同一主机上。维护团队希望确认普通本地账户能否影响以高权限运行的内部服务。
 
-从平台的业务入口开始调查，取得普通 Linux 账户后，再检查本机服务发现与健康检查组件的管理接口和运行权限。判断普通账户能否影响跨越本地权限边界的服务任务。
-
-取得目标系统的 root 权限，并提交对应的 Flag。
-
-~~~hint
-id: heal-root-hint-1
-title: Look beyond exposed ports
-content: 检查本机监听的服务接口。部分管理端口只绑定在 loopback，并不会出现在远程端口扫描结果中。
-~~~
-
-~~~hint
-id: heal-root-hint-2
-title: Review service checks
-content: 关注健康检查任务的执行身份，以及普通账户能否通过本机 Agent API 注册或修改任务。
-~~~
+从 `http://heal.ttp` 开始完成整条评估链，最终取得系统 Root 权限，并提交各阶段对应的 Flag。
 
 ~~~quiz
-id: heal-root-web-flag
-type: flag
-question: 提交从平台应用服务中取得的 Web Flag。
+title: 调查平台扩展执行结果
+kind: flag
+prompt: |
+  提交完成 Web 业务目标后取得的完整 Flag。
+match: trim
 answer: "TTP{m7q2v5k3n6x4p2ra}"
 ~~~
 
 ~~~quiz
-id: heal-root-user-flag
-type: flag
-question: 提交从普通 Linux 账户中读取的 User Flag。
+title: 普通用户的个人目录
+kind: flag
+prompt: |
+  提交通过 SSH 访问目标普通账户后，从其个人目录中取得的完整 Flag。
+match: trim
 answer: "TTP{c4n7p2w5r6x3m7qa}"
 ~~~
 
 ~~~quiz
-id: heal-root-flag
-type: flag
-question: 提交从目标系统 root 权限下读取的 Root Flag。
+title: 受保护的系统文件
+kind: flag
+prompt: |
+  提交通过本机内部服务以 Root 身份读取到的完整 Flag。
+hint: 取得普通 SSH 会话后，枚举回环地址上的监听服务，并检查其管理 API、健康检查策略及命令执行身份。
 answer: "TTP{z6h3k5m2v7q4p6bc}"
+match: trim
 ~~~

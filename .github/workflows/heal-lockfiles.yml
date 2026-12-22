@@ -39,7 +39,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           sha256sum labs/heal/api/Gemfile labs/heal/api/Gemfile.lock labs/heal/frontend/package.json labs/heal/frontend/package-lock.json | sha256sum | awk '{print $1}' > labs/heal/LOCKFILES.sha256
-          git add labs/heal/api/Gemfile.lock labs/heal/frontend/package-lock.json labs/heal/LOCKFILES.sha256
+          sha256sum labs/heal/api/Gemfile.lock labs/heal/frontend/package-lock.json | sha256sum | awk '{print $1}' > labs/heal/LOCKFILES.sha256
+          git add labs/heal/api/Gemfile.lock labs/heal/frontend/package-lock.json labs/heal/LOCKFILES.sha256 labs/heal/LOCKFILES.sha256
           if ! git diff --cached --quiet; then
             git commit -m "build(heal): lock Ruby and frontend dependencies"
             git fetch origin "$GITHUB_REF_NAME"

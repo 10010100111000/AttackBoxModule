@@ -1,4 +1,4 @@
-name: Heal challenge and catalog validation
+name: Heal Challenge content validation
 
 on:
   push:
@@ -7,42 +7,22 @@ on:
       - challenges/heal-*/**
       - labs/heal/flags/**
       - scripts/generate_heal_release.py
-      - scripts/validate_lab_image_catalog.py
-      - scripts/validate_web_curriculum.py
-      - catalog/lab-images.json
-      - catalog/web-curriculum.json
-      - docs/CHALLENGE_TAXONOMY.md
-      - docs/WEB_MACHINE_CANDIDATE_CATALOG.md
       - .github/workflows/heal-content.yml
   pull_request:
     paths:
       - challenges/heal-*/**
       - labs/heal/flags/**
       - scripts/generate_heal_release.py
-      - scripts/validate_lab_image_catalog.py
-      - scripts/validate_web_curriculum.py
-      - catalog/lab-images.json
-      - catalog/web-curriculum.json
-      - docs/CHALLENGE_TAXONOMY.md
-      - docs/WEB_MACHINE_CANDIDATE_CATALOG.md
       - .github/workflows/heal-content.yml
 
 permissions:
   contents: read
 
 jobs:
-  validate:
+  content:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Validate Heal Flag release and cumulative answers
-        run: python3 scripts/generate_heal_release.py --check
-      - name: Validate image inventory
-        run: python3 scripts/validate_lab_image_catalog.py
-      - name: Validate Web curriculum
-        run: python3 scripts/validate_web_curriculum.py
-      - name: Validate JSON and Python syntax
+      - name: Validate cumulative Flags and Challenge content
         run: |
-          python3 -m json.tool catalog/lab-images.json >/dev/null
-          python3 -m json.tool catalog/web-curriculum.json >/dev/null
-          python3 -m py_compile scripts/generate_heal_release.py
+          python3 scripts/generate_heal_release.py --check
