@@ -239,11 +239,18 @@ if ! grep -Fq "$IMAP_FLAG" <<<"$imap_output"; then
 fi
 echo "PASS IMAP: authenticated INBOX message retrieval"
 
-imap_session="$(printf 'a1 CAPABILITY\r\na2 LOGIN guest 12345\r\na3 LIST "" "*"\r\na4 SELECT Archive\r\na5 FETCH 1 BODY[]\r\na6 LOGOUT\r\n' | nc -w 3 "$HOST" 143)"
-grep -Fq 'IMAP4rev1' <<<"$imap_session"
-grep -Fq '"Archive"' <<<"$imap_session"
-grep -Fq '1 EXISTS' <<<"$imap_session"
-grep -Fq "$IMAP_PRIVATE_FLAG" <<<"$imap_session"
+imap_capability="$(curl --silent --show-error --user 'guest:12345' --request 'CAPABILITY' "imap://$HOST/")"
+grep -Fq 'IMAP4rev1' <<<"$imap_capability"
+imap_list="$(curl --silent --show-error --user 'guest:12345' --request 'LIST "" "*"' "imap://$HOST/")"
+if ! grep -Fq 'Archive' <<<"$imap_list"; then
+  printf 'IMAP LIST did not expose the Archive folder. Response:\n%s\n' "$imap_list" >&2
+  exit 1
+fi
+imap_archive="$(curl --silent --show-error --user 'guest:12345' "imap://$HOST/Archive/;MAILINDEX=1")"
+if ! grep -Fq "$IMAP_PRIVATE_FLAG" <<<"$imap_archive"; then
+  printf 'IMAP Archive retrieval did not expose the expected message. Response:\n%s\n' "$imap_archive" >&2
+  exit 1
+fi
 echo "PASS IMAP: folder enumeration, Archive selection and second message retrieval"
 
 pop3_output="$(curl --silent --show-error --user 'admin:password' "pop3://$HOST/1")"
