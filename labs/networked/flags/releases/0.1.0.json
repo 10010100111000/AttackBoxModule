@@ -1,0 +1,9 @@
+{
+  "version": "0.1.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "web": "TTP{q7m2v5c4n6x3p2rs}",
+    "user": "TTP{d6p3k7w2m5x4n7cq}",
+    "root": "TTP{z3n6r2x5c7m4p6vw}"
+  }
+}
