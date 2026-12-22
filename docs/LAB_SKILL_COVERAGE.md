@@ -9,8 +9,8 @@
 
 ## Overall coverage
 
-- **77** Labs in the current catalog: **74 Web Labs** and **3 non-Web/service Labs**.
-- **71 / 74** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
+- **78** Labs in the current catalog: **75 Web Labs** and **3 non-Web/service Labs**.
+- **71 / 75** Web Labs declare `validated_skills`; **4** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **96 / 222** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
 - **234** passing Lab-to-skill mappings across those 96 skills.
@@ -125,6 +125,7 @@
 | **shocker** | command_injection, exposed_interface | 与 CGI 之外的命令参数注入不同 | `command_injection.shellshock` | — | E2E 通过 |
 | **soccer** | websockets, sqli, file_upload | Combines a genuine third-party PHP file manager foothold with virtual-host discovery and a non-HTTP WebSocket boolean-blind SQLi oracle. One Web Flag in a real MariaDB account record; no artificial intermediate Flags. | `websockets.blind-sqli`<br>`sqli.boolean-blind`<br>`file_upload.unrestricted-upload` | — | E2E 通过 |
 | **soulmate** | auth_session, file_upload, information_disclosure, service_pivot | 真实文件传输管理服务与 Web 应用共享宿主文件系统的边界：认证绕过、VFS 映射、PHP 上传、服务配置凭据复用、SSH 隧道与 Erlang SSH 预认证 RCE。 | `auth_session.login-bypass`<br>`file_upload.put-method`<br>`information_disclosure.config-leak`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
+| **stocker** | nosql, xss, information_disclosure | Adds a genuine MongoDB operator-authentication scenario and server-side Chromium document-rendering/file-disclosure chain. | — | `nosql.operator-auth-bypass`<br>`xss.stored`<br>`information_disclosure.config-leak`<br>`information_disclosure.chain-credential` | E2E 已配置 |
 | **strutted** | file_upload, service_pivot, command_injection | 真实 Struts 文件上传漏洞与 sudo tcpdump 权限边界；目前按分阶段验证记录，不把独立阶段冒称完整链 | — | `file_upload.path-override`<br>`service_pivot.ssh-credential` | E2E 通过 |
 | **timing** | file_read, auth_session, business_logic, file_upload, information_disclosure, service_pivot | Medium Web-to-Host progression with four independent Flags, three factual Quizzes, and three cumulative Challenges. | `file_read.lfi`<br>`file_read.wrapper-abuse`<br>`file_read.file-to-rce`<br>`auth_session.username-enumeration`<br>`business_logic.state-transition`<br>`information_disclosure.backup-files`<br>`information_disclosure.config-leak`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential` | `file_upload.extension-bypass` | E2E 通过 |
 | **titanic** | file_read, information_disclosure, service_pivot | Four progressive objectives: absolute-path traversal into a sensitive business archive; live SQLite credential extraction and Gitea PBKDF2 recovery; authenticated private repository access and cross-service credential reuse; SSH user access; AppImage dynamic-library search-path privilege escalation. | `file_read.absolute-path`<br>`information_disclosure.chain-credential`<br>`information_disclosure.authenticated-private-resource` | — | E2E 通过 |
