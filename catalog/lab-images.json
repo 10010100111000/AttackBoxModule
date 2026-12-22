@@ -2106,6 +2106,16 @@
       "published_commit": "614910d7337085e29781e3bc44ecd7383b99294d",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51080664229",
       "release_gate": "merged_main_ghcr_published"
+    },
+    {
+      "slug": "htb-time",
+      "path": "labs/htb-time",
+      "dockerfile": "labs/htb-time/Dockerfile",
+      "status": "unpublished",
+      "image_migration_status": "pending",
+      "published_image_history": [],
+      "e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51080462049",
+      "e2e_verified_commit": "12e92c9f50d5dc70fb55c8cc9792d5f638ec55c1"
     }
   ]
 }

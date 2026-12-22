@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-22",
-  "main_snapshot_commit": "47880ad1623452ce8538095816ff6a7bd1b5dfa9",
+  "main_snapshot_commit": "1ab9910d41d1a2a9c014a48fa513539bb7a8b491",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -4377,6 +4377,56 @@
       },
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51080664325",
       "e2e_ci_commit": "614910d7337085e29781e3bc44ecd7383b99294d"
+    },
+    {
+      "id": "htb-time",
+      "path": "labs/htb-time",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "deserialization",
+      "secondary_categories": [
+        "information_disclosure"
+      ],
+      "validated_skills": [
+        "deserialization.unsafe-parse",
+        "deserialization.dependency-gadget",
+        "deserialization.restricted-gadget-chain",
+        "deserialization.language-variants",
+        "information_disclosure.verbose-errors"
+      ],
+      "implemented_skills": [
+        "deserialization.unsafe-parse",
+        "deserialization.dependency-gadget",
+        "deserialization.restricted-gadget-chain",
+        "deserialization.language-variants",
+        "information_disclosure.verbose-errors"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51080462049",
+      "note": "HTB Time 按用户决定仅交付 Web Security：真实 PHP → JRuby → Jackson 默认多态类型处理，readValue 后再 writeValueAsString，触发 Logback DriverManagerConnectionSource getter 与 H2 INIT=RUNSCRIPT；独立外部玩家取得 pericles UID 1000 并读取唯一 Web Flag。Root/systemd 阶段明确不制作，不增加 SSH/User/Root Challenge，不修改 Worker。",
+      "variant_profile": {
+        "technology": "Ubuntu 20.04, Apache 2.4.41, PHP, JRuby 9.2.13.0, OpenJDK 8, Jackson 2.9.8, Logback Core 1.3.0-alpha5, H2 1.4.199",
+        "initial_discovery": "直接访问 IP:80 的 Online JSON Beautifier & Validator；无需 VHost 或 hosts 映射。",
+        "key_constraint_or_mechanism": "Jackson enableDefaultTyping 处理不可信 JSON；第二次 writeValueAsString 触发 Logback DriverManagerConnectionSource 的连接 Getter；H2 INIT=RUNSCRIPT 获取 SQL 并执行 Java Alias。",
+        "attack_path": "JSON Validate 异常识别 Jackson -> 多态类型反序列化 -> 二次序列化触发 Logback Getter -> H2 SQL/Java Alias -> pericles Web Flag",
+        "incremental_learning_value": "一条独立 Web 利用链覆盖 Jackson 多态反序列化、反序列化后对象再序列化的 Getter 副作用、真实依赖 Gadget 和 PHP/JRuby/Java 跨语言边界；不包含 SSH、Linux User 或 Root 提权。",
+        "confidence": "Independent external attacker E2E passed in run 51078664763; exact User Flag, remote SQL fetch, pericles identity and non-writable webroot were asserted."
+      },
+      "skill_mapping_stage": "jackson_polymorphic_read_then_write_logback_h2_getter_side_effect_pericles_web_flag_e2e_passed",
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/time-web.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51080462049",
+      "e2e_ci_commit": "12e92c9f50d5dc70fb55c8cc9792d5f638ec55c1",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "challenges/time-web/在线 JSON 验证服务.md"
+      ],
+      "challenge_categories": {
+        "challenges/time-web/在线 JSON 验证服务.md": "Web Security"
+      },
+      "source_lock": "labs/htb-time/SOURCE-LOCK.md",
+      "source_url": "https://www.hackthebox.com/machines/time",
+      "writeup_url": "https://0xdf.gitlab.io/2021/04/03/htb-time.html"
     }
   ],
   "backlog": [
