@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Client login | Cozy Hosting</title>
+<link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css"><link rel="stylesheet" href="/webjars/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css"><link rel="stylesheet" href="/css/cozy.css"></head>
+<body class="login-page">
+<header class="login-header"><a class="brand" href="/"><span class="brand-mark"><i class="bi bi-cloud"></i></span><span>cozy<span class="brand-light">hosting</span></span></a><a href="/" class="back-home"><i class="bi bi-arrow-left"></i> Back to website</a></header>
+<main class="login-layout">
+  <section class="login-story"><div class="eyebrow">YOUR SPACE, JUST A CLICK AWAY</div><h1>Welcome back<br>to your <em>corner.</em></h1><p>Everything you need to keep your services running smoothly, all in one place.</p>
+    <div class="login-art"><div class="login-cloud"><i class="bi bi-cloud-fill"></i></div><div class="login-ring"></div><div class="login-device"><i class="bi bi-hdd-stack"></i><span></span><span></span><span></span></div></div>
+  </section>
+  <section class="login-form-wrap"><div class="login-form-card"><div class="form-eyebrow">CLIENT AREA</div><h2>Sign in</h2><p class="form-lead">Enter your account details to continue.</p>
+    <div th:if="${param.error}" class="alert alert-danger py-2" role="alert">Invalid username or password.</div>
+    <form method="post" action="/login"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <div class="mb-3"><label class="form-label" for="username">Username</label><input class="form-control form-control-lg" id="username" name="username" autocomplete="username" placeholder="Your username" required></div>
+      <div class="mb-4"><label class="form-label" for="password">Password</label><input class="form-control form-control-lg" id="password" type="password" name="password" autocomplete="current-password" placeholder="Your password" required></div>
+      <button class="btn btn-cozy w-100" type="submit">Sign in <i class="bi bi-arrow-right"></i></button>
+    </form>
+    <div class="login-help"><i class="bi bi-info-circle"></i><span>Need help accessing your account? Contact our support team.</span></div>
+  </div><div class="login-caption">A little less hassle. A little more peace of mind.</div></section>
+</main></body></html>
