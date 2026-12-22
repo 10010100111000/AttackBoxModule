@@ -89,6 +89,7 @@ FROM debian:bookworm-slim
 
 ENV DEBIAN_FRONTEND=noninteractive
 
+# Use a shell that preserves the inherited effective UID for the original SUID Nmap interactive path.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates libcap2 libcrypt1 libpcap0.8 libpopt0 libpam0g libssl3 libstdc++6 openssh-server procps zsh zlib1g \
  && rm -rf /var/lib/apt/lists/* \
@@ -97,7 +98,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
  && useradd --system --home-dir /srv/ftp --no-create-home --shell /usr/sbin/nologin ftp \
  && chown root:root /srv/ftp \
  && chmod 0755 /srv/ftp \
- # The original SUID Nmap path relies on a shell that preserves the inherited effective UID. \
  && ln -sf /bin/zsh /bin/sh
 
 COPY --from=samba-build /usr/local/samba /usr/local/samba
