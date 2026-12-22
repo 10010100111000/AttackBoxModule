@@ -4272,7 +4272,7 @@ MINERAL\alice S-1-5-21-1195776225-522706947-2538775957-1110
 
 ### 服务登录类型
 
-在本章结束前，我们再详细讨论一下服务登录类型。服务控制管理器使用此登录类型为系统服务进程创建令牌。它允许任何已获得 `SeServiceLogonRight` 账户权限的用户账户进行身份验证。
+服务控制管理器（Service Control Manager，SCM）为使用账户运行的服务建立服务登录，并以相应的令牌启动进程。普通本地或域账户要以服务身份登录，必须具有 `SeServiceLogonRight`（作为服务登录）；如果该账户也适用 `SeDenyServiceLogonRight`，拒绝优先。这两项决定账户能否以服务身份登录，不决定服务进程启动后能访问哪些资源。参见 Microsoft 的[作为服务登录](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/log-on-as-a-service)。
 
 然而，LSA 还支持若干预定义的服务或服务相关安全主体。其中，LocalSystem、LocalService 和 NetworkService 是 Windows 内置服务账户；IUSR 则是 IIS 匿名身份验证使用的内置安全主体。它们具有固定的众所周知 SID，不应将它们都视为普通 SAM 用户账户。表 12-6 列出本节要讨论的四个主体。通过指定域名为 `NT AUTHORITY`、选择服务登录类型及相应用户名，可以在具备所需权限的条件下请求创建相应令牌。
 
@@ -4289,19 +4289,19 @@ MINERAL\alice S-1-5-21-1195776225-522706947-2538775957-1110
 
 #### 虚拟服务账户与服务 SID
 
-Windows 还支持虚拟服务账户（Virtual Service Account），常见名称形式为 `NT SERVICE\\<ServiceName>`。它不是管理员手动创建并维护密码的普通本地用户，也不同于 `LocalService`、`NetworkService` 这类所有服务都可选择的预定义共享身份。虚拟服务账户由服务控制管理器（SCM）和安全子系统按服务名称识别，具有与该服务关联的 SID；服务无需在配置中保存一个由管理员定期轮换的普通账户密码。
+Windows 还支持虚拟服务账户（Virtual Service Account），名称通常为 `NT SERVICE\<ServiceName>`。它是系统自动管理的本地登录身份，与 `LocalService`、`NetworkService` 这类可由多个服务共用的预定义账户不同。管理员无须为虚拟账户分配或维护密码。
 
 虚拟服务账户的主要安全价值是为服务提供独立的身份边界。管理员可以在文件、注册表、命名对象等资源的 ACL 中授予 `NT SERVICE\\<ServiceName>` 对应服务 SID 所需的最小权限，而不必把多个服务都加入同一个宽泛的本地用户组。要注意，服务 SID 能否形成有效隔离，取决于服务进程令牌实际包含哪些服务 SID，以及服务是否配置了适当的 SID 类型和受限模式；多个服务若共享进程或令牌，不能仅凭服务名称不同就假设它们已彼此隔离。服务 SID 的存在也不意味着服务进程自动获得额外权限，实际访问仍取决于令牌中的 SID 及其属性、受限 SID 检查和资源 DACL。
 
-需要区分“虚拟服务账户”和“服务 SID”。虚拟服务账户是服务可使用的登录身份；服务 SID 则是标识特定服务的安全主体 SID，可以被加入服务进程令牌并用于资源 ACL。对于使用普通本地或域账户运行的服务，SCM 也可以根据服务配置把该服务的 SID 加入进程令牌。服务 SID 的加入方式和限制模式由服务 SID 类型配置控制；配置为受限服务 SID 时，系统会进一步限制服务令牌可用于写入的对象范围。因此，不能把所有服务 SID 都等同于虚拟账户，也不能假设每个服务进程默认都以相同方式携带受限服务 SID。
+虚拟服务账户回答的是「以哪个身份登录」；服务 SID 回答的是「怎样在令牌和资源 ACL 中标识某个服务」。即使服务以普通本地账户或域账户登录，SCM 也可以按配置把该服务的 SID 加入进程令牌。设为 `SERVICE_SID_TYPE_RESTRICTED` 时，该 SID 还会进入令牌的受限 SID 列表，参与对写入类访问的附加检查。仅凭账户名称，不能判断令牌是否受限。
 
-当虚拟服务账户访问网络资源时，它通常使用计算机账户的凭据，而不是一个独立的域用户密码。因此，域内远程服务器看到的身份通常是 `DOMAIN\\COMPUTER$`；本地资源访问则仍可按虚拟服务账户或服务 SID 授权。若服务必须以自身独立的域身份访问远程资源，通常应评估组托管服务账户（gMSA）等专门的域服务身份，而不是误以为虚拟服务账户天然拥有一个独立域凭据。
+虚拟服务账户在本机仍以服务自身的身份访问资源；在加入域的计算机上，它访问网络资源时使用计算机账户的凭据，远端看到的通常是 `DOMAIN\COMPUTER$`。因此，给某个虚拟账户授予本地文件权限，并不会让它在远端也以这个虚拟账户出现。若服务需要独立的域身份访问远程资源，可评估组托管服务账户（gMSA）。
 
 组托管服务账户（gMSA）与虚拟服务账户也不能混为一谈。gMSA 是 Active Directory 中的域账户对象，由域控制器及受授权主机管理其密码更新，适合需要以独立域身份访问网络资源的服务；虚拟服务账户则是本机服务身份，通常借用计算机账户进行网络身份验证。选择哪一种身份，取决于服务需要访问的本地资源、远程资源和隔离边界。
 
 最后，服务身份只是授权决策的一部分。服务仍受 `SeServiceLogonRight`、`SeDenyServiceLogonRight`、服务对象 DACL、服务配置权限、进程令牌中的组和特权，以及服务自身对客户端的模拟行为影响。即使某个服务账户默认包含 `SeImpersonatePrivilege`，也不意味着攻击者仅凭该特权就能直接获得 SYSTEM；还必须存在可被利用的客户端模拟路径、可访问的服务接口及满足系统模拟检查的条件。
 
-参考：[Windows 服务账户与虚拟账户](https://learn.microsoft.com/en-us/windows/security/identity-protection/access-control/service-accounts)、[服务 SID](https://learn.microsoft.com/en-us/windows/win32/services/service-security-and-access-rights)。
+参考：[Windows 服务账户与虚拟账户](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-service-accounts)、[服务 SID 类型](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_sid_info)。
 
 对于这些内置服务身份，调用者无需提供普通用户密码，但这不意味着任何进程只要知道账户名称或 SID 就能取得相应令牌。服务控制管理器通过受保护的服务配置和系统登录路径启动服务；直接通过 LSA 请求这些特殊身份则涉及受信任的 LSA 调用路径及相应权限检查。`SeTcbPrivilege`（Act as part of the operating system）是高度敏感的系统特权，可用于建立受信任的 LSA 登录进程及执行特定受信任登录操作；它不是普通的“服务登录权限”，也不是进程创建 API 的通用要求。`LsaLogonUser` 并非所有调用都要求该特权：Microsoft 文档列出的特定情况包括使用子身份验证包、以特定方式使用 `KERB_S4U_LOGON`，以及传入非空 `LocalGroups` 参数。是否能请求某个内置服务身份，还必须结合调用所使用的 LSA 句柄、认证包及系统对该身份的专门处理判断，不能把 `SeTcbPrivilege` 简化为“防止服务账户在服务之外使用”的唯一安全边界。
 
