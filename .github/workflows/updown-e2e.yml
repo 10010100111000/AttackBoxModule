@@ -1,9 +1,10 @@
 name: UpDown independent player-path E2E
 
 on:
-  push:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches:
-      - lab/htb-updown-final
+      - main
     paths:
       - "labs/updown/**"
       - "challenges/updown-web/**"
