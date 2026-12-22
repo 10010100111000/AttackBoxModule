@@ -1,0 +1,27 @@
+<?php
+
+return array(
+    'components' => array(
+        'db' => array(
+            'connectionString' => 'pgsql:host=127.0.0.1;port=5432;dbname=survey;',
+            'emulatePrepare' => true,
+            'username' => 'db_user',
+            'password' => 'AdmiDi0_pA$$w0rd',
+            'charset' => 'utf8',
+            'tablePrefix' => 'lime_',
+        ),
+    ),
+    'config' => array(
+        'debug' => 0,
+        'debugsql' => 0,
+        'urlFormat' => 0,
+        'publicurl' => 'http://take-survey.heal.ttp',
+        'adminEmail' => 'ralph@heal.ttp',
+        'sitename' => 'Heal Feedback Survey',
+        'defaultlang' => 'en',
+        'RPCInterface' => 'json',
+        'rpc_publish_api' => true,
+        'disablePluginUpload' => false,
+        'usePluginWhitelist' => false,
+    ),
+);
