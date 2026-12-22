@@ -576,7 +576,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 | FTP | FTP/TCP | 匿名公共归档 + NTLM 破解后认证读取私有归档 | 多阶段 E2E 通过 |
 | SSH | SSH/TCP | 维护账户 Home 文件内容 | 通过 |
 | DNS | DNS/TCP+UDP | AXFR 区域中的 TXT 记录 | 通过 |
-| SMB | SMB/TCP | Guest 共享文件名 | 通过 |
+| SMB | SMB/TCP | Guest 公共共享中的文件名 | 通过；工作组与共享枚举新增验证 |
 | rsync | rsync/TCP | 匿名模块中的文件名 | 通过 |
 | TFTP | TFTP/UDP | 配置文件内容 | 通过 |
 | SNMP | SNMP/UDP | 标准 sysLocation OID | 通过 |
@@ -693,7 +693,7 @@ Nmap 不必在 21 道题中重复考完全相同的命令细节；可复用基�
 | FTP | Nmap 版本识别、匿名目录枚举、下载 NTLM 备份、Hashcat 离线破解、认证读取私有归档 | 多阶段实现中，E2E 待完成 | PWD/CWD、LIST/RETR、匿名与认证访问差异、Hash 类型与工具模式、只读权限边界 |
 | SSH | 常见口令登录、读取账户文件 | 基础路径有了 | 版本与主机密钥识别、密码/公钥认证方式、认证失败信息；选择性使用 Hydra 做有限口令审计，不要求每题都爆破 |
 | DNS | AXFR 区域传送、TXT Flag | 只覆盖区域传送 | A/NS/SOA/TXT 查询、权威应答、递归行为、TCP/UDP 查询差异；理解 AXFR 成功或拒绝的意义 |
-| SMB | Guest 共享枚举、文件名 Flag | 偏窄 | 工作组/服务器信息、匿名与 Guest 的区别、共享权限、文件下载、写入权限验证；使用 smbclient/smbmap 等交叉确认 |
+| SMB | 工作组与共享枚举、Guest 公共共享、文件列表与 Flag | 基础枚举已扩展；只读写入边界仍待 E2E 断言 | 匿名/Guest 与认证身份区别、共享级授权、受限共享、文件下载、写入拒绝；使用 smbclient/smbmap 交叉确认 |
 | rsync | 匿名模块列表、文件名 Flag | 不完整 | 模块信息、目录列表、文件下载、只读/写入边界；理解 rsync daemon 模块与普通 rsync over SSH 的区别 |
 | TFTP | 读取配置文件 | 有基本路径 | UDP 服务识别、RRQ 文件读取、传输模式、WRQ 写入是否被拒绝。TFTP 没有标准目录列表命令，不能要求学员用它枚举目录 |
 | SNMP | public community、sysLocation OID | 过窄 | snmpwalk 与 snmpget、sysDescr/sysName/sysContact、接口表、OID 树、community 与 SNMP 版本的关系 |
