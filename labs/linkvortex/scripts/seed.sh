@@ -9,7 +9,7 @@ mkdir -p "$TMP"
 trap 'rm -f "$COOKIE" "$TMP"/*.json "$TMP"/*.body' EXIT
 
 for attempt in $(seq 1 90); do
-  code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 3 "$BASE/ghost/api/v3/admin/site/" || true)"
+  code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 3 "$BASE/ghost/api/v3/admin/authentication/setup/" || true)"
   if [ "$code" = "200" ]; then break; fi
   sleep 2
 done
