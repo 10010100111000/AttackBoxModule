@@ -126,6 +126,7 @@
 
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
 |---|---|---|---|---|
+| Networked | Web | `labs/networked` | pending | HTB Networked；源码归档、图片上传解析差异、guly Cron 文件名命令注入、sudo network-scripts/ifup。完整 Web/User/Root E2E 待验收。 |
 
 
 
