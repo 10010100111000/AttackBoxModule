@@ -99,7 +99,7 @@ JSON
     --data-binary @"$TMP/pages.json" >/dev/null
 fi
 
-install -o node -g node -m 0640 /var/lib/linkvortex/ghost-runtime.production.json /var/lib/ghost/config.production.json
+install -o node -g node -m 0640 /opt/linkvortex/config/ghost-runtime.production.json /var/lib/ghost/config.production.json
 touch /var/lib/linkvortex/seed-complete
 chown root:root /var/lib/linkvortex/seed-complete
 chmod 0600 /var/lib/linkvortex/seed-complete
