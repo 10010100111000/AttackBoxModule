@@ -10,6 +10,8 @@ class HealSeedSurveyCommand extends CConsoleCommand
 {
     public function run($args)
     {
+        Yii::import('application.helpers.common_helper', true);
+
         if (empty($args[0]) || !is_file($args[0])) {
             throw new RuntimeException('Usage: healseedsurvey <survey.lss>');
         }
