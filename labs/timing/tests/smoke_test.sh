@@ -5,7 +5,7 @@ BASE_URL="${1:-http://127.0.0.1:8080}"
 tmp_file="$(mktemp)"
 trap 'rm -f "$tmp_file"' EXIT
 
-curl -fsS "${BASE_URL}/index.php" | grep 'Simple WebApp' >/dev/null
+curl -fsSL "${BASE_URL}/index.php" | grep 'Simple WebApp' >/dev/null
 curl -fsS "${BASE_URL}/login.php" | grep 'Sign In' >/dev/null
 curl -fsS "${BASE_URL}/footer.php" | grep 'Simple WebApp' >/dev/null
 curl -fsS "${BASE_URL}/css/bootstrap.min.css" | grep 'Bootstrap v3.3.7' >/dev/null
