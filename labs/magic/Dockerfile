@@ -1,4 +1,5 @@
 FROM ubuntu:18.04 AS php-build
+# Compile the pinned upstream PHP release; the retired Bionic PPA is no longer indexed.
 ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC
 ARG PHP_VERSION=7.3.33
 ARG PHP_SOURCE_SHA256=166eaccde933381da9516a2b70ad0f447d7cec4b603d07b9a916032b215b90cc
