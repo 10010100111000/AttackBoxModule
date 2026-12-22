@@ -1,11 +1,5 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-if (!isset($_SESSION['userid'])) {
-    header('Location: ./login.php');
-    die();
-}
+include_once "auth_check.php";
 include "db_conn.php";
 
 $error = "";
@@ -27,7 +21,7 @@ if ($error !== "") {
 
 $id = $_SESSION['userid'];
 $statement = $pdo->prepare("SELECT * FROM users WHERE id = :id");
-$result = $statement->execute(array('id' => $id));
+$statement->execute(array('id' => $id));
 $user = $statement->fetch();
 
 if ($user !== false) {
@@ -46,18 +40,17 @@ if ($user !== false) {
         $_SESSION['role'] = $role;
     }
 
-    $update = $pdo->prepare("UPDATE users SET firstName = :firstName, lastName = :lastName, email = :email, company = :company, role = :role WHERE id = :id");
-    $update->execute(array(
-        'firstName' => $firstName,
-        'lastName' => $lastName,
-        'email' => $email,
-        'company' => $company,
-        'role' => $role,
-        'id' => $id
-    ));
+    // The original application updates profile fields but does not persist role.
+    $sql = "UPDATE users SET firstName='$firstName', lastName='$lastName', email='$email', company='$company' WHERE id='$id'";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute();
 
     $statement = $pdo->prepare("SELECT * FROM users WHERE id = :id");
     $statement->execute(array('id' => $id));
-    $updated = $statement->fetch();
-    echo json_encode($updated);
+    $user = $statement->fetch();
+
+    // Return the session role to the page without changing the stored database role.
+    $user['role'] = $role;
+    $user['s'] = $role;
+    echo json_encode($user);
 }
