@@ -19,6 +19,7 @@ LDAP_FLAG='TTP{footprinting_ldap_2f64c8}'
 MYSQL_FLAG='TTP{footprinting_mysql_1e72d4}'
 POSTGRES_FLAG='TTP{footprinting_postgres_7a2f1c}'
 TELNET_FLAG='TTP{footprinting_telnet_4f82b9}'
+RSH_FLAG='TTP{footprinting_rsh_6c91e4}'
 
 ftp_listing="$(curl --fail --silent --show-error "ftp://${HOST}/public/")"
 grep -Fq "$FTP_FLAG" <<<"$ftp_listing"
@@ -120,5 +121,9 @@ EOF
 )"
 grep -Fq "$TELNET_FLAG" <<<"$telnet_output"
 echo "PASS Telnet: plaintext login and remote file access"
+
+rsh_output="$(rsh-redone-rsh -l backup "$HOST" 'cat rsh-note.txt')"
+grep -Fxq "RSH trust marker: $RSH_FLAG" <<<"$rsh_output"
+echo "PASS RSH: .rhosts trust and remote command execution"
 
 echo "FOOTPRINTING_ALL_SERVICE_FLAGS=PASS"
