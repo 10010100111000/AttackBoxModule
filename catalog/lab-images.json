@@ -1939,13 +1939,15 @@
       "slug": "postman",
       "path": "labs/postman",
       "dockerfile": "labs/postman/Dockerfile",
-      "status": "unpublished",
-      "published_image": null,
-      "published_image_immutable_tag": null,
-      "published_image_digest": null,
-      "published_image_version": null,
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:postman-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:postman-sha-a0ab09e2a303",
+      "published_image_digest": "sha256:3a9d4ec386c4bc3eec6f5e802830df3d2bcdeba7fee128f535fab859d3e72073",
+      "published_image_version": "1.0.0",
       "published_image_history": [],
-      "image_migration_status": "pending"
+      "image_migration_status": "pending",
+      "published_commit": "a0ab09e2a303614a22a4b02dc8c0a0cdfd118e14",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51000319518"
     }
   ]
 }
