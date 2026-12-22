@@ -48,7 +48,7 @@ shutdown_services() {
   kill -TERM "$SSHD_PID" 2>/dev/null || true
   kill -TERM "$APP_PID" 2>/dev/null || true
   wait "$APP_PID" 2>/dev/null || true
-  mongo --quiet admin --eval "db.auth('dev','IHeardPassphrasesArePrettySecure') && db.shutdownServer()" >/dev/null 2>&1 || true
+  mongod --shutdown --dbpath /var/lib/mongodb >/dev/null 2>&1 || true
   wait "$SSHD_PID" 2>/dev/null || true
 }
 
