@@ -72,8 +72,8 @@
         "candidate_recorded": 81,
         "existing_lab": 48,
         "not_reviewed": 205,
-        "e2e_passed_pending_merge": 4,
-        "implementation_in_progress": 3
+        "e2e_passed_pending_merge": 5,
+        "implementation_in_progress": 2
       }
     },
     "offsec_pg_linux": {
@@ -105,13 +105,13 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "stocker",
-    "note": "当前制作 Stocker，分支 lab/htb-stocker。来源锁定、单容器实现和完整玩家路径 CI 已建立；等待 Docker build 与完整外部 E2E 结果。上一台已完成靶机仍保持原有状态。",
+    "note": "当前 Stocker 的独立完整玩家 E2E 与业务持久性验收已通过。接下来完成课程统计与 PR；合并 main 后由镜像工作流首次发布 v1.0.0。",
     "items": [
       {
         "platform": "htb",
         "id": "stocker",
         "name": "Stocker",
-        "status": "implementation_in_progress",
+        "status": "e2e_passed_pending_merge",
         "priority": "P1",
         "queue_order": 1,
         "scope": "faithful_single_machine_reconstruction",
@@ -132,7 +132,7 @@
           "information_disclosure.config-leak",
           "information_disclosure.chain-credential"
         ],
-        "note": "SOURCE-LOCK, single-container Docker runtime, real Express/MongoDB store, real Puppeteer PDF renderer, User/Root Manifest, two standalone Challenges and one-pass independent player-path workflow have been added. Docker build and complete external E2E are pending; no image is published and no completion is claimed."
+        "note": "SOURCE-LOCK, single-container Docker runtime, real Express/MongoDB store, real Puppeteer/Chromium PDF renderer, User/Root Manifest and two standalone Challenges are implemented. Dedicated full-chain external player E2E and post-restart order persistence passed in CI #51039316469. No GHCR image published; awaiting PR and main release workflow."
       },
       {
         "platform": "htb",
@@ -677,13 +677,13 @@
     "active_lab": {
       "id": "stocker",
       "branch": "lab/htb-stocker",
-      "status": "implementation_in_progress",
-      "evidence": null,
+      "status": "e2e_passed_pending_merge",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039316469",
       "challenges": [
         "stocker-user",
         "stocker-root"
       ],
-      "note": "单台 Ubuntu 20.04 Docker 目标；Nginx/Express/MongoDB/Puppeteer/Chromium/SSH。完整攻击链 E2E 尚待运行和验收。",
+      "note": "完整外部玩家路径及重启后的订单持久性均已通过；等待 PR 审核合并和 main 自动镜像发布。",
       "pull_request": null
     }
   },
@@ -4878,13 +4878,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "14 Jan 2023",
-        "status": "implementation_in_progress",
+        "status": "e2e_passed_pending_merge",
         "existing_lab_id": null,
         "priority": "P1",
         "queue_order": 1,
         "product_fit": "high",
         "implementation_risk": "high",
-        "selection_note": "HTB Easy Web-to-Root target. Distinct MongoDB NoSQL operator login bypass, server-side Chromium PDF HTML/JavaScript execution and local source disclosure; one Ubuntu 20.04 container can preserve Nginx, Express, MongoDB, Puppeteer and SSH. Original custom app source unavailable; reconstruction boundary documented.",
+        "selection_note": "HTB Easy Web-to-Root target. Distinct MongoDB NoSQL operator login bypass, server-side Chromium PDF HTML/JavaScript execution and local source disclosure. Single Ubuntu 20.04 container preserves Nginx, Express, MongoDB, Puppeteer and SSH. Original custom app source unavailable; reconstruction boundary documented. Full external player-path E2E and post-restart business persistence passed; awaiting PR and main-branch image publication.",
         "tags": [
           "ubuntu",
           "ffuf",
@@ -4903,7 +4903,26 @@
           "pdf",
           "file-read"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2023/06/24/htb-stocker.html"
+        "writeup_url": "https://0xdf.gitlab.io/2023/06/24/htb-stocker.html",
+        "branch": "lab/htb-stocker",
+        "merge_status": "e2e_passed_pending_merge",
+        "implementation_evidence": {
+          "workflow": "https://github.com/10010100111000/AttackBoxModule/actions/workflows/stocker-e2e.yml",
+          "full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039316469",
+          "ci_commit": "ee1cd938ef9917e658a8ac7413d0bc65bb391b25",
+          "status": "full_chain_e2e_passed_pending_pr",
+          "ci_scope": "Fresh isolated target; external player verifies public site and Host discovery, real MongoDB NoSQL operator login bypass, normal catalog/order/PDF workflow, Chromium JavaScript execution and local source disclosure, SSH angoose User Flag, sudo Node.js wildcard Root Flag, and a persisted order retrieved through a fresh application session after container restart.",
+          "flags": [
+            "user",
+            "root"
+          ],
+          "challenges": [
+            "stocker-user",
+            "stocker-root"
+          ],
+          "ghcr_published": false,
+          "worker_deployed": false
+        }
       },
       {
         "id": "soccer",
@@ -13818,13 +13837,13 @@
   "active_lab": {
     "id": "stocker",
     "branch": "lab/htb-stocker",
-    "status": "implementation_in_progress",
+    "status": "e2e_passed_pending_merge",
     "challenges": [
       "stocker-user",
       "stocker-root"
     ],
-    "evidence": null,
-    "note": "来源锁定、实现与挑战草稿已建立；等待构建和完整玩家侧 E2E。",
+    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039316469",
+    "note": "来源锁定、单容器实现、两个独立起步 Challenge、完整外部玩家路径和重启持久性已通过；等待 PR 与 main 镜像发布。",
     "pull_request": null
   }
 }
