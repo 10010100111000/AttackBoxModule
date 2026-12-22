@@ -54,34 +54,34 @@
       "stage": "authentication_bypass",
       "identity": "unauthenticated",
       "mechanism": "login.php concatenates submitted username and password into a MySQL query, allowing a boolean SQL injection authentication bypass.",
-      "status": "implemented; full-chain external-player test added, pending CI"
+      "status": "passed in fresh-target external-player E2E #51099125052"
     },
     {
       "stage": "image_upload_to_php_execution",
       "identity": "www-data",
       "mechanism": "The upload handler accepts jpg/jpeg/png extensions and EXIF image signatures. A PHP payload can be embedded after valid image bytes and uploaded with a .php.jpg name; the root .htaccess FilesMatch expression has no end anchor and maps that filename to mod_php.",
       "flag": "/var/www/Magic-private/web.flag",
-      "status": "implemented; full-chain external-player test added, pending CI"
+      "status": "passed in fresh-target external-player E2E #51099125052"
     },
     {
       "stage": "database_credential_discovery",
       "identity": "www-data",
       "mechanism": "The readable db.php5 application configuration exposes the local MySQL account. mysqldump can read the login table and recover the password stored for the admin record.",
-      "status": "implemented; full-chain external-player test added, pending CI"
+      "status": "passed in fresh-target external-player E2E #51099125052"
     },
     {
       "stage": "user_account",
       "identity": "theseus",
       "mechanism": "The password stored in the application login record is reused for the local theseus account; the original route uses su from the www-data shell. SSH remains an exposed service but is not required by the original main chain.",
       "flag": "/home/theseus/user.txt",
-      "status": "implemented; full-chain external-player test added, pending CI"
+      "status": "passed in fresh-target external-player E2E #51099125052"
     },
     {
       "stage": "suid_path_hijack",
       "identity": "root inside target container",
       "mechanism": "/bin/sysinfo is root:users mode 4750 and uses popen to invoke lshw, fdisk, cat and free without absolute paths. A writable earlier PATH entry is executed with UID 0.",
       "flag": "/root/root.txt",
-      "status": "implemented; full-chain external-player test added, pending CI"
+      "status": "passed in fresh-target external-player E2E #51099125052"
     }
   ],
   "reconstruction_boundaries": [
@@ -128,7 +128,13 @@
     "flag_validator": "scripts/validate_magic_release.py",
     "browser_workflow": ".github/workflows/magic-browser-smoke.yml",
     "browser_scope": "Desktop gallery, local images/font, invalid and valid login, normal image upload and gallery persistence",
-    "full_attack_chain": "labs/magic/tests/attack_chain.py; external HTTP SQLi -> valid JPEG/PHP polyglot upload -> marked www-data command execution -> DB credential recovery -> su -> SUID PATH hijack -> all three Manifest Flags"
+    "full_attack_chain": "Passed on one fresh target from an external attacker: SQLi login bypass -> JPEG/PHP polyglot upload -> www-data Web Flag -> MySQL admin-record password recovery -> su theseus/User Flag -> SUID sysinfo PATH hijack -> Root Flag.",
+    "browser_business_status": "passed",
+    "fresh_target_health_status": "passed",
+    "full_attack_chain_status": "passed",
+    "full_attack_chain_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51099125052",
+    "full_attack_chain_commit": "68715d7e987fc4ec5c97e65e9caf027f7257dd8a",
+    "full_attack_chain_flags": "Web, User and Root Flags matched the immutable 0.1.0 release manifest."
   },
   "reproducibility_gaps": [
     "Ubuntu 18.04 base image is tag-pinned rather than digest-pinned.",
