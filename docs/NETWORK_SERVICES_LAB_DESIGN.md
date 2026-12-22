@@ -191,7 +191,7 @@ Flag 值格式、文件名能否直接作为 `kind: flag` 答案，以及 Quiz/M
 
 - 对照 HTB Footprinting、Attacking Common Services、Metasploitable 2、OffSec PG 和 VulnHub 的公开服务练习。
 - 补充每种服务的官方文档、真实 Linux 组件、典型枚举工具和可观察行为。
-- 核对 AttackBox 工具现状。
+- 将工具名称与使用场景写入各项教学目标；工具由学员在 AttackBox 一侧使用，不把 AttackBox 工具是否已安装作为靶机设计的前置调查或阻断条件。
 - 调查仓库现有服务实现和可复用配置。
 - 对候选服务评估资源、容器可行性、独立 Flag 设计和 E2E 路径。
 - 输出最终纳入/不纳入清单，不开始大规模 Docker 实现。
@@ -234,7 +234,7 @@ Flag 值格式、文件名能否直接作为 `kind: flag` 答案，以及 Quiz/M
 2. NFS/RPC 的 Worker/Docker 权限可行性。
 3. 邮件服务是否同时纳入 SMTP、IMAP、POP3，以及如何为每个独立目标设置 Flag。
 4. R-services、distccd、RMI、IRC、AJP、VNC 等遗留/扩展服务是否具有足够教学价值。
-5. AttackBox 当前已安装工具与缺口。
+5. 各项服务的工具考察点是否真实、必要且有明确的玩家可观察输出（不以 AttackBox 工具库存作为靶机开发阻断项）。
 6. `kind: flag` 对非传统 Flag 值（例如文件名、特定记录值）的实际校验能力。
 7. 服务目标拆成多少道 Challenge 最自然；每道题如何从全新实例独立完成。
 
@@ -524,3 +524,15 @@ Windows RDP、WinRM、AD/Kerberos、IPMI、Oracle TNS、MSSQL。它们不属于�
 优先考虑低常驻开销的 daemon、单进程配置和轻量数据库初始化。MongoDB、PostgreSQL、MariaDB、Java RMI、VNC 桌面等资源成本较高的组件应通过实测决定是否进入同一镜像；不能只看镜像压缩体积。
 
 如果所有 A 组服务不能在合理资源内稳定共存，应按教学价值和实际成本调整最终范围；不得删掉某服务的 Flag 或把服务改成静态模拟来伪造“全覆盖”。
+
+
+## 25. 用户对工具考察的最终澄清
+
+工具考察是 Challenge 的教学要求，不是靶机的运行依赖，也不是本 Lab 的前置调研任务。
+
+- 目标镜像只安装并配置服务端组件、服务运行所需依赖、业务数据和 Flag。
+- 不安装任何专供学员攻击/枚举的客户端工具，不放用户名/密码字典。
+- 设计 Challenge 时说明建议使用的 AttackBox 工具、使用目的、关键参数类别和应观察的结果；不需要先盘点用户 AttackBox 是否安装了这些工具。
+- 工具考察必须服务于真实协议操作：例如 Nmap 做发现和版本识别，dig 做 DNS 查询/AXFR，smbclient 做共享交互，ldapsearch 做目录查询，snmpwalk 做 OID 枚举，Hydra 做有限在线认证审计，John/Hashcat 做可获取 Hash 的离线分析。
+- 工具输出必须能支持学员做出下一步判断，不能只要求机械运行命令或记忆参数。
+- 如果某项工具在平台 AttackBox 上以后确实不可用，那属于 AttackBox 工具环境的独立问题，不改变靶机服务端的实现范围，也不允许把攻击工具塞进靶机来解决。
