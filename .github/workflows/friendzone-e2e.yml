@@ -3,7 +3,6 @@ name: FriendZone image and player E2E
 on:
   push:
     branches:
-      - main
       - lab/htb-friendzone
     paths:
       - "labs/friendzone/**"
