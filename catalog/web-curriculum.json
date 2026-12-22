@@ -4255,11 +4255,7 @@
         "auth_session",
         "information_disclosure"
       ],
-      "validated_skills": [
-        "nosql.syntax-injection",
-        "auth_session.login-bypass",
-        "information_disclosure.authenticated-private-resource"
-      ],
+      "validated_skills": [],
       "implemented_skills": [
         "nosql.syntax-injection",
         "auth_session.login-bypass",
@@ -4272,7 +4268,7 @@
       "challenge_slugs": [
         "shoppy"
       ],
-      "note": "Shoppy Web-focused reconstruction: Debian 12 (bookworm-slim, substituting EOL Debian 11 bullseye-security), Nginx, Node.js 20.18.1, Express, and MongoDB 8.0. Covers Shoppy Beta landing page, waitlist subscription, /login and /admin/search-users MongoDB $where NoSQL injection, and JSON export of staff accounts. Per user scope decision, original Mattermost subdomain, jaeger SSH user stage, and deploy/docker root escalation stages are omitted. Local Docker build, healthcheck, restart idempotency, browser UI review, and external E2E passed; PR GitHub Actions CI pending.",
+      "note": "Shoppy Web-only reconstruction. Restored the original Beta wait-page structure, admin product listing, user search/export workflow, and public-documented admin/josh IDs and MD5 hashes. Deliberately excludes Mattermost, SSH, jaeger/deploy accounts, password-manager, Docker group, and host privilege escalation by scope. TTP-only Web Flag is stored in the josh notes field and exported through the vulnerable user-search flow. Added HTTP acceptance plus real Chromium browser acceptance and restart/health checks. CI has not yet run on this commit; no skills are marked validated until the workflow passes.",
       "variant_profile": {
         "technology": "debian:bookworm-slim, Nginx, Node.js 20.18.1, Express 4.21.2, MongoDB 8.0",
         "initial_discovery": "TCP/80 Shoppy Beta storefront (shoppy.test) with hidden /login admin portal",
@@ -4281,7 +4277,7 @@
         "incremental_learning_value": "Demonstrates string-concatenated MongoDB $where JavaScript expression injection (distinct from JSON operator injection in Stocker) and post-auth data export leakage.",
         "confidence": "local_e2e_verified_pr_ci_pending"
       },
-      "skill_mapping_stage": "local_e2e_verified"
+      "skill_mapping_stage": "original_web_scope_restored_pending_ci"
     }
   ],
   "backlog": [
