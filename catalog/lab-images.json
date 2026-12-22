@@ -1137,6 +1137,21 @@
       "published_commit": "49f775dfc77e98ac7b7085a095583af03e0ad6ec"
     },
     {
+      "slug": "networked",
+      "path": "labs/networked",
+      "dockerfile": "labs/networked/Dockerfile",
+      "status": "unpublished",
+      "published_image": null,
+      "published_image_immutable_tag": null,
+      "published_image_digest": null,
+      "published_image_version": null,
+      "published_image_history": [],
+      "image_migration_status": null,
+      "image_migration_evidence": null,
+      "image_publish_evidence": null,
+      "published_commit": null
+    },
+    {
       "slug": "nibbles",
       "path": "labs/nibbles",
       "dockerfile": "labs/nibbles/Dockerfile",
@@ -1301,6 +1316,20 @@
       "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
       "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
+    },
+    {
+      "slug": "pc",
+      "path": "labs/pc",
+      "dockerfile": "labs/pc/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:pc-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:pc-sha-4efefca322db",
+      "published_image_digest": "sha256:29db010ee7f640f8b6393f1364a5e1ef24030325e0076c5b0a8e5deb51e6bc7d",
+      "published_image_version": "1.0.0",
+      "published_image_history": [],
+      "image_migration_status": "pending",
+      "published_commit": "4efefca322db49212e3c80ce3eb95ca5d4be7018",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51059071684"
     },
     {
       "slug": "pebbles",
@@ -2048,20 +2077,6 @@
       "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
       "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
-    },
-    {
-      "slug": "pc",
-      "path": "labs/pc",
-      "dockerfile": "labs/pc/Dockerfile",
-      "status": "versioned",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:pc-v1.0.0",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:pc-sha-4efefca322db",
-      "published_image_digest": "sha256:29db010ee7f640f8b6393f1364a5e1ef24030325e0076c5b0a8e5deb51e6bc7d",
-      "published_image_version": "1.0.0",
-      "published_image_history": [],
-      "image_migration_status": "pending",
-      "published_commit": "4efefca322db49212e3c80ce3eb95ca5d4be7018",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51059071684"
     }
   ]
 }
