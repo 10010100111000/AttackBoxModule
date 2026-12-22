@@ -68,10 +68,25 @@ if [ "$login_code" != "200" ] && [ "$login_code" != "201" ]; then
   exit 1
 fi
 
-post_count="$(curl -fsS "$BASE/ghost/api/v3/admin/posts/?limit=1" \
-  -H 'Accept-Version: v3.0' -H 'Host: linkvortex.ttp' -H 'Origin: http://linkvortex.ttp' -b "$COOKIE" \
-  | python3 -c 'import json,sys; print(json.load(sys.stdin)["meta"]["pagination"]["total"])')"
-if [ "$post_count" = "0" ]; then
+seed_post_status="$(curl -sS -o /dev/null -w '%{http_code}' "$BASE/ghost/api/v3/admin/posts/slug/building-a-quiet-home-server/" \
+  -H 'Accept-Version: v3.0' -H 'Host: linkvortex.ttp' -H 'Origin: http://linkvortex.ttp' -b "$COOKIE")"
+if [ "$seed_post_status" != "200" ]; then
+  curl -fsS "$BASE/ghost/api/v3/admin/posts/?limit=all&fields=id,slug" \
+    -H 'Accept-Version: v3.0' -H 'Host: linkvortex.ttp' -H 'Origin: http://linkvortex.ttp' -b "$COOKIE" \
+    > "$TMP/existing-posts.json"
+  python3 - "$TMP/existing-posts.json" "$TMP/default-post-ids.txt" <<'PY'
+import json,sys
+posts=json.load(open(sys.argv[1])).get("posts", [])
+with open(sys.argv[2], "w") as output:
+    for post in posts:
+        if post.get("slug") in {"coming-soon", "about"}:
+            output.write(post["id"] + "\n")
+PY
+  while IFS= read -r post_id; do
+    [ -n "$post_id" ] || continue
+    curl -fsS -X DELETE "$BASE/ghost/api/v3/admin/posts/$post_id/" \
+      -H 'Accept-Version: v3.0' -H 'Host: linkvortex.ttp' -H 'Origin: http://linkvortex.ttp' -b "$COOKIE" >/dev/null
+  done < "$TMP/default-post-ids.txt"
   cat > "$TMP/posts.json" <<'JSON'
 {
   "posts": [
@@ -88,10 +103,9 @@ JSON
     --data-binary @"$TMP/posts.json" >/dev/null
 fi
 
-page_count="$(curl -fsS "$BASE/ghost/api/v3/admin/pages/?limit=1" \
-  -H 'Accept-Version: v3.0' -H 'Host: linkvortex.ttp' -H 'Origin: http://linkvortex.ttp' -b "$COOKIE" \
-  | python3 -c 'import json,sys; print(json.load(sys.stdin)["meta"]["pagination"]["total"])')"
-if [ "$page_count" = "0" ]; then
+page_status="$(curl -sS -o /dev/null -w '%{http_code}' "$BASE/ghost/api/v3/admin/pages/slug/about-bitbybit-hardware/" \
+  -H 'Accept-Version: v3.0' -H 'Host: linkvortex.ttp' -H 'Origin: http://linkvortex.ttp' -b "$COOKIE")"
+if [ "$page_status" != "200" ]; then
   cat > "$TMP/pages.json" <<'JSON'
 {"pages":[{"title":"About BitByBit Hardware","html":"<p>BitByBit Hardware covers practical computing, home-lab equipment and the small details that make reliable systems work.</p><p>Our notes focus on useful hardware choices and clear explanations rather than chasing specifications for their own sake.</p>","status":"published","published_at":"2024-06-15T09:00:00.000Z"}]}
 JSON
