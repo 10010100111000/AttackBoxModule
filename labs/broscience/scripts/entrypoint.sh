@@ -26,6 +26,7 @@ service ssh start
 
 cat > /etc/cron.d/broscience <<'CRON'
 */2 * * * * root /root/cron.sh >/dev/null 2>&1
+*/5 * * * * root /root/webappreset.sh >/dev/null 2>&1
 CRON
 chmod 0644 /etc/cron.d/broscience
 service cron start
