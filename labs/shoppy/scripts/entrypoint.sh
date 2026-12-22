@@ -26,11 +26,12 @@ if [ "$mongo_ready" -ne 1 ]; then
   exit 1
 fi
 
+# Seed as root so the runtime jaeger account cannot read the private Flag file.
 NODE_PATH=/home/jaeger/ShoppyApp/app/node_modules \
   MONGO_URL=mongodb://127.0.0.1:27017/shoppy \
   MONGO_DB=shoppy \
   FLAG_FILE=/opt/shoppy/flags/web.txt \
-  runuser -u jaeger -- node /home/jaeger/ShoppyApp/scripts/seed.js
+  node /home/jaeger/ShoppyApp/scripts/seed.js
 
 nginx
 
@@ -61,5 +62,4 @@ for _ in $(seq 1 30); do
   sleep 1
 done
 curl -fsS http://127.0.0.1/healthz >/dev/null
-
 wait "$APP_PID"

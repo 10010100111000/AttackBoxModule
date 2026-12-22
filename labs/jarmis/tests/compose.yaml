@@ -1,0 +1,33 @@
+services:
+  target:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    ports:
+      - "18022:22"
+      - "18080:80"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - target_net
+    restart: "no"
+
+  attacker:
+    build:
+      context: ..
+      dockerfile: tests/Dockerfile.attacker
+    depends_on:
+      target:
+        condition: service_healthy
+    ports:
+      - "18443:443"
+      - "18081:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - attacker_net
+    restart: "no"
+
+networks:
+  target_net: {}
+  attacker_net: {}

@@ -1,0 +1,9 @@
+{
+  "lab": "updown",
+  "version": "1.0.0",
+  "flags": [
+    {"id": "web", "value": "TTP{updown_web_9d4b7c2a}", "location": "/var/lib/siteisup/web.flag"},
+    {"id": "user", "value": "TTP{updown_user_4f8a2c6e}", "location": "/home/developer/user.txt"},
+    {"id": "root", "value": "TTP{updown_root_7b3e1d95}", "location": "/root/root.txt"}
+  ]
+}

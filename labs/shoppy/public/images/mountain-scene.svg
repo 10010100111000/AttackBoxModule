@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f9fafb"/>
+      <stop offset=".54" stop-color="#e7ebef"/>
+      <stop offset="1" stop-color="#cbd3db"/>
+    </linearGradient>
+    <linearGradient id="far" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dce1e5"/>
+      <stop offset="1" stop-color="#aeb8c1"/>
+    </linearGradient>
+    <linearGradient id="mid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#aab4bd"/>
+      <stop offset="1" stop-color="#7f8b97"/>
+    </linearGradient>
+    <linearGradient id="near" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8996a1"/>
+      <stop offset="1" stop-color="#596672"/>
+    </linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="22"/></filter>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <g opacity=".46" filter="url(#soft)" fill="#fff">
+    <ellipse cx="420" cy="360" rx="330" ry="80"/>
+    <ellipse cx="1330" cy="300" rx="420" ry="90"/>
+    <ellipse cx="930" cy="500" rx="520" ry="85"/>
+  </g>
+  <path d="M0 740 170 620 270 672 430 505 555 650 710 445 840 630 1015 470 1140 620 1310 430 1475 655 1620 490 1775 650 1920 550V1080H0Z" fill="url(#far)" opacity=".78"/>
+  <path d="m430 505 65 70 54-15-34 92-110-15-55 53 80-185Zm280-60 92 112 45-14-58 93-120-23-38 34 79-202Zm305 25 88 90 56-22-48 99-117-18-47 36 68-185Zm295-40 87 106 56-16-57 99-117-23-38 38 69-204Z" fill="#f7f8fa" opacity=".85"/>
+  <path d="M0 815 180 700 330 768 520 610 685 790 845 635 1005 760 1185 590 1350 785 1515 650 1680 780 1840 650 1920 710V1080H0Z" fill="url(#mid)" opacity=".8"/>
+  <path d="m520 610 85 98 63-24-66 122-140-28-66 50 124-218Zm325 25 84 82 57-20-57 104-122-18-55 45 93-193Zm340-45 96 115 65-27-65 130-137-32-55 40 96-226Zm330 60 90 82 62-20-57 105-131-20-48 37 84-184Z" fill="#f0f2f4" opacity=".8"/>
+  <path d="M0 900 170 815 320 858 500 765 650 900 820 790 1000 895 1170 760 1340 900 1510 805 1685 905 1850 790 1920 825V1080H0Z" fill="url(#near)"/>
+  <path d="M0 985 250 900 410 965 600 875 785 1005 965 900 1130 1000 1320 870 1505 1000 1690 895 1845 985 1920 950V1080H0Z" fill="#53616d" opacity=".5"/>
+  <rect y="900" width="1920" height="180" fill="#fff" opacity=".12"/>
+</svg>

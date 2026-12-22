@@ -1,0 +1,6 @@
+SiteIsUp beta deployment
+
+- The public status checker is stable.
+- The developer preview supports batch URL checks.
+- A replacement upload workflow is being evaluated.
+- Planned: remove the legacy batch upload option after the new release is approved.

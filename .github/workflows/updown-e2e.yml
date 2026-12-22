@@ -1,0 +1,117 @@
+name: UpDown independent player-path E2E
+
+on:
+  push:
+    branches:
+      - main
+      - lab/htb-updown-final
+    paths:
+      - "labs/updown/Dockerfile"
+      - "labs/updown/site/**"
+      - "labs/updown/host/**"
+      - "labs/updown/scripts/**"
+      - "labs/updown/flags/**"
+      - "labs/updown/tests/**"
+      - ".github/workflows/updown-e2e.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "labs/updown/**"
+      - ".github/workflows/updown-e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  updown:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate immutable Flag manifest and standalone Challenge mappings
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re
+          root = pathlib.Path("labs/updown")
+          manifest = json.loads((root / "flags/manifest.json").read_text())
+          release = json.loads((root / "flags/releases/1.0.0.json").read_text())
+          assert manifest == release
+          flags = {item["id"]: item["value"] for item in manifest["flags"]}
+          assert flags == {
+              "web": "TTP{updown_web_9d4b7c2a}",
+              "user": "TTP{updown_user_4f8a2c6e}",
+              "root": "TTP{updown_root_7b3e1d95}",
+          }
+          for name, value in flags.items():
+              assert re.fullmatch(r"TTP\{[a-z0-9_]+\}", value)
+              assert (root / "flags" / (name + ".txt")).read_text().strip() == value
+              print("::add-mask::" + value)
+          web = pathlib.Path("challenges/updown-web/UpDown PHP 部署与文件处理.md").read_text()
+          full = pathlib.Path("challenges/updown/UpDown 从 Web 到系统权限.md").read_text()
+          assert flags["web"] in web and flags["web"] in full
+          assert flags["user"] not in web and flags["root"] not in web
+          assert flags["user"] in full and flags["root"] in full
+          assert "category: Web Security" in web
+          assert "category: Linux Privilege Escalation" in full
+          assert "lab: updown" in web and "lab: updown" in full
+          print("Manifest, standalone start points, and cumulative Flag mappings: PASS")
+          PY
+      - name: Validate Lab image and Web curriculum catalogs
+        run: |
+          python3 scripts/validate_lab_image_catalog.py
+          python3 scripts/validate_web_curriculum.py
+          python3 scripts/generate_lab_skill_coverage.py --check
+      - name: Build target and independent attacker images
+        run: |
+          docker build --pull --progress=plain -t ttp-updown:e2e -f labs/updown/Dockerfile labs/updown
+          docker build --pull --progress=plain -t ttp-updown-attacker:e2e -f labs/updown/tests/Dockerfile.attacker labs/updown/tests
+          docker build --pull --progress=plain -t ttp-updown-browser:e2e -f labs/updown/tests/Dockerfile.browser labs/updown/tests
+          docker image inspect ttp-updown:e2e --format 'TARGET_IMAGE_BYTES={{.Size}}'
+          docker run --rm --entrypoint /bin/sh ttp-updown:e2e -c 'apache2 -v | head -2; php -v | head -1; python2.7 --version; ssh -V 2>&1; /usr/local/bin/easy_install --version 2>&1 | head -2'
+      - name: Run isolated full player path from a fresh target
+        run: |
+          set -euo pipefail
+          cleanup() {
+            docker logs --tail 100 updown-target 2>/dev/null || true
+            docker rm -f updown-target 2>/dev/null || true
+            docker network rm updown-e2e 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          docker network create --internal updown-e2e
+          docker run -d --name updown-target --network updown-e2e --network-alias updown-target \
+            --memory 384m --pids-limit 128 ttp-updown:e2e
+          ready=0
+          for attempt in $(seq 1 60); do
+            state="$(docker inspect -f '{{.State.Status}}' updown-target)"
+            health="$(docker inspect -f '{{.State.Health.Status}}' updown-target)"
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+              docker logs updown-target
+              exit 1
+            fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+          docker run --rm --init --shm-size=1g --network updown-e2e \
+            -v "$PWD/labs/updown/tests:/tests:ro" \
+            -e UPDOWN_BROWSER_BASE=http://updown-target \
+            ttp-updown-browser:e2e python /tests/browser_acceptance.py
+          docker run --rm --network updown-e2e --network-alias attacker \
+            -e UPDOWN_TARGET=http://updown-target ttp-updown-attacker:e2e
+          docker restart updown-target
+          restarted=0
+          for attempt in $(seq 1 45); do
+            health="$(docker inspect -f '{{.State.Health.Status}}' updown-target)"
+            if [ "$health" = healthy ]; then restarted=1; break; fi
+            if [ "$health" = unhealthy ]; then docker logs updown-target; exit 1; fi
+            sleep 2
+          done
+          test "$restarted" = 1
+          docker exec updown-target /bin/sh -c 'test -x /home/developer/dev/siteisup && test "$(stat -c %a /home/developer/dev/siteisup)" = 4750 && test "$(stat -c %a /home/developer/user.txt)" = 640 && test "$(stat -c %a /root/root.txt)" = 600 && test "$(stat -c %a /var/lib/siteisup/web.flag)" = 440'
+          docker run --rm --init --shm-size=1g --network updown-e2e \
+            -v "$PWD/labs/updown/tests:/tests:ro" \
+            -e UPDOWN_BROWSER_BASE=http://updown-target \
+            ttp-updown-browser:e2e python /tests/browser_acceptance.py
+          docker stats --no-stream updown-target --format 'TARGET_MEMORY={{.MemUsage}} PIDS={{.PIDs}}'

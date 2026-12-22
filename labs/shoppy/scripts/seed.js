@@ -1,4 +1,3 @@
-const crypto = require('crypto');
 const fs = require('fs');
 const { MongoClient, ObjectId } = require('mongodb');
 
@@ -6,21 +5,14 @@ const MONGO_URL = process.env.MONGO_URL || 'mongodb://127.0.0.1:27017/shoppy';
 const DB_NAME = process.env.MONGO_DB || 'shoppy';
 const FLAG_FILE = process.env.FLAG_FILE || '/opt/shoppy/flags/web.txt';
 
-function readWebFlag() {
-  return fs.readFileSync(FLAG_FILE, 'utf8').trim();
-}
-
-function md5(value) {
-  return crypto.createHash('md5').update(String(value)).digest('hex');
-}
-
 async function main() {
-  const webFlag = readWebFlag();
+  const webFlag = fs.readFileSync(FLAG_FILE, 'utf8').trim();
   const client = new MongoClient(MONGO_URL);
   await client.connect();
   const db = client.db(DB_NAME);
 
-  // These IDs and password hashes match the public Shoppy database evidence.
+  // IDs and MD5 hashes match public Shoppy database exports.
+  // notes is a TTP-only checkpoint field, not an original Shoppy field.
   const users = [
     {
       _id: new ObjectId('62db0e93d6d6a999a66ee67a'),
@@ -31,16 +23,23 @@ async function main() {
       _id: new ObjectId('62db0e93d6d6a999a66ee67b'),
       username: 'josh',
       password: '6ebcea65320589ca4f2f1ce039975995',
-      // TTP-only teaching marker; it is not claimed to be an original Shoppy field.
       notes: `Internal account review marker: ${webFlag}`,
     },
   ];
 
-  // The collections contain only fixed lab seed data. Replacing them on each
-  // startup removes stale records from earlier image builds and is deterministic.
-  await db.collection('users').deleteMany({});
-  await db.collection('products').deleteMany({});
-  await db.collection('users').insertMany(users);
+  for (const user of users) {
+    const { _id, username, password, notes } = user;
+    const setFields = { password };
+    if (notes) setFields.notes = notes;
+    const unsetFields = { role: '', email: '' };
+    if (!notes) unsetFields.notes = '';
+
+    await db.collection('users').updateOne(
+      { username },
+      { $set: setFields, $setOnInsert: { _id }, $unset: unsetFields },
+      { upsert: true }
+    );
+  }
 
   // These six product rows and prices match the original Shoppy admin screenshot.
   const products = [
@@ -51,11 +50,20 @@ async function main() {
     { name: 'Ventilator', price: 2 },
     { name: 'Controller', price: 15 },
   ];
-  await db.collection('products').insertMany(products);
+
+  for (const product of products) {
+    await db.collection('products').updateOne(
+      { name: product.name },
+      {
+        $set: { price: product.price },
+        $unset: { category: '', status: '', sku: '', featured: '', order: '' },
+      },
+      { upsert: true }
+    );
+  }
 
   await db.collection('users').createIndex({ username: 1 }, { unique: true });
   await db.collection('products').createIndex({ name: 1 }, { unique: true });
-
   console.log('Shoppy database seed completed successfully.');
   await client.close();
 }

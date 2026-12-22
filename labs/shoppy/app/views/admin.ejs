@@ -8,35 +8,42 @@
 </head>
 <body class="admin-page">
   <aside class="sidebar">
-    <a class="sidebar-brand" href="/admin">SHOPPY</a>
-    <span class="sidebar-caption">ADMIN</span>
-    <a class="sidebar-link active" href="/admin">Products</a>
-    <a class="sidebar-link" href="/admin/search-users">Users</a>
-    <form action="/logout" method="POST" class="sidebar-logout">
-      <button type="submit">Log Out</button>
-    </form>
+    <a class="sidebar-brand" href="/admin" aria-label="Shoppy home">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="14" fill="#fff"/>
+        <circle cx="11" cy="13" r="1.7" fill="#536fdd"/>
+        <circle cx="21" cy="13" r="1.7" fill="#536fdd"/>
+        <path d="M9 18c1.8 4 4.2 6 7 6s5.2-2 7-6" fill="none" stroke="#536fdd" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <span>SHOPPY</span>
+    </a>
   </aside>
 
   <main class="admin-main">
-    <header class="admin-topbar">
-      <span class="signed-in">Signed in as <strong><%= user.username %></strong></span>
-      <a class="search-users-link" href="/admin/search-users">Search for users</a>
-    </header>
-
     <section class="admin-content">
-      <h1>Products of Shoppy App</h1>
-      <div class="product-table" role="table" aria-label="Products of Shoppy App">
-        <div class="product-row product-header" role="row">
-          <span role="columnheader">Name</span>
-          <span role="columnheader">Price</span>
-        </div>
-        <% products.forEach(function (item) { %>
-          <div class="product-row" role="row">
-            <span role="cell"><%= item.name %></span>
-            <span role="cell"><%= Number(item.price).toLocaleString('en-US') %>$</span>
-          </div>
-        <% }) %>
+      <div class="admin-heading">
+        <h1>Products of Shoppy App</h1>
+        <a class="search-users-link" href="/admin/search-users">
+          <span aria-hidden="true">⌕</span> Search for users
+        </a>
       </div>
+
+      <table class="product-table">
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Price</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% products.forEach(function (item) { %>
+            <tr>
+              <td><%= item.name %></td>
+              <td><%= Number(item.price).toLocaleString('en-US') %>$</td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
     </section>
   </main>
 </body>
