@@ -45,6 +45,14 @@ jobs:
           NODE_PATH: ${{ runner.temp }}/shoppy-browser/node_modules
         run: node labs/shoppy/tests/verify_shoppy_browser.js
 
+      - name: Upload browser screenshots for visual review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shoppy-browser-review
+          path: artifacts/
+          if-no-files-found: ignore
+
       - name: Verify container restart and persisted business data
         run: |
           docker restart shoppy-e2e
