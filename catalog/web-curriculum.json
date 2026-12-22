@@ -4269,11 +4269,11 @@
         "updown"
       ],
       "e2e_ci_workflow": ".github/workflows/updown-e2e.yml",
-      "note": "HTB UpDown 单容器重建正在制作。原题的公开 .git 获取方式调整为公开部署源码备份包，玩家仍需分析 PHP 访问控制、页面包含、上传校验与运行时配置；Python 2 使用固定兼容版本的 Requests 2.27.1；保留真实 PHAR/LFI → proc_open Web 执行 → SUID Python/PYTHONPATH → sudo easy_install Root 路径。取消原题子域名依赖，目标 IP 可直接访问。完整外部玩家 E2E 尚未通过，暂不登记 Flag 技能为已验证。",
+      "note": "HTB UpDown 单容器重建正在制作。原题的公开 .git 获取方式调整为公开部署源码备份包，玩家仍需分析 PHP 访问控制、页面包含、上传校验与运行时配置；Python 2 使用固定兼容版本的 Requests 2.27.1；保留真实 PHAR/LFI → proc_open Web 执行 → SUID Python（setresuid 身份归一）/PYTHONPATH → sudo easy_install Root 路径。取消原题子域名依赖，目标 IP 可直接访问。完整外部玩家 E2E 尚未通过，暂不登记 Flag 技能为已验证。",
       "variant_profile": {
         "technology": "Ubuntu 20.04, Apache 2.4.41, PHP 7.4, OpenSSH 8.2p1, Python 2.7, Requests 2.27.1, setuptools/easy_install",
         "initial_discovery": "IP 直连站点可用性检测页；robots.txt 与公开 release 目录暴露部署源码备份",
-        "key_constraint_or_mechanism": "源码分析发现 Special-Dev 请求头、PHP include 参数、扩展名黑名单遗漏 PHAR；phpinfo 验证 proc_open 仍可用；SUID Python 模块导入路径可控；sudo easy_install 不丢弃 Root 权限",
+        "key_constraint_or_mechanism": "源码分析发现 Special-Dev 请求头、PHP include 参数、扩展名黑名单遗漏 PHAR；phpinfo 检查 disable_functions 确认 proc_open 未被禁用；SUID Python launcher 使用 setresgid/setresuid 将真实/有效/保存身份归一为 developer，再通过 system 启动 Python 2，使 PYTHONPATH 模块劫持生效；sudo easy_install 不丢弃 Root 权限。",
         "attack_path": "公开源码备份 → PHP 访问控制/上传/LFI 分析 → PHAR include + proc_open → www-data → SUID Python/PYTHONPATH → developer → sudo easy_install → Root",
         "incremental_learning_value": "保留源码审计、文件上传与 PHAR 包装器组合的 Web 学习目标；Web 专项仅验证 Web 服务权限，另一道综合 Challenge 从全新实例独立完成 Web → User → Root。",
         "confidence": "source_evidence_cross_checked; implementation_and_player_e2e_pending"
