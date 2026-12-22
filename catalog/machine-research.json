@@ -10627,7 +10627,7 @@
         "queue_order": null,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "PR #376 已完成两条独立玩家路径的外部完整 E2E：Samba 3.0.20 username-map RCE -> Root；DistCC 2.18.3 -> daemon -> Nmap 4.53 SUID interactive -> Root。E2E #35 通过，PR 保持 open，尚未合并 main、未发布 GHCR。重建差异：Debian Bookworm / OpenSSH 9.2p1；使用干净 vsftpd 2.3.4 上游源码，6200/tcp 为 closed 而非原机 firewall-filtered；使用 zsh sh-compatibility 保留 Nmap SUID effective-UID 行为。",
+        "selection_note": "PR #376 已合并 main（merge commit 688807f82e73b302dbc86031eb08091dcaa608a3），两条独立外部玩家 Root 路径均通过 E2E；GHCR v1.0.0 已发布，immutable tag lame-sha-688807f82e73，digest sha256:41ce67365f219fe94e00dea0d762e3655ff829b3d84b20d40302bf24bc020b68。重建差异及运行资源数据见 note / implementation_evidence。",
         "tags": [
           "ftp",
           "vsftpd",
