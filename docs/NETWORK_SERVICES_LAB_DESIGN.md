@@ -242,7 +242,7 @@ Flag 值格式、文件名能否直接作为 `kind: flag` 答案，以及 Quiz/M
 
 ## 13. 服务级 Flag 设计草案
 
-以下不是最终实现承诺，而是每个候选服务必须通过的设计门槛。正式纳入的每个对外服务都必须有一枚独立 Flag，并且 Flag 必须通过该服务自身的协议交互取得。Flag 值仍采用平台现有的 `TTP{...}` 规范；“文件名 Flag”指将完整 Flag 放在目标文件名中，玩家通过对应服务枚举并取得该文件名，而不是把任意文件名当作平台 Flag 格式。
+以下不是最终实现承诺，而是每个候选服务必须通过的设计门槛。正式纳入的每个对外服务都必须有一枚独立 Flag，并且 Flag 必须通过该服务自身的协议交互取得。Flag 值遵循 TryToPwn 项目惯例使用 `TTP{...}`；平台解析器本身将 `answer` 作为普通字符串处理，并不强制 Flag 正则。若考察文件名，完整 `TTP{...}` 应位于文件名中，玩家通过对应服务枚举并取得该文件名。
 
 | 服务 / 协议 | 玩家应完成的服务操作 | 独立 Flag 的候选承载方式 | 不允许的替代方式 |
 |---|---|---|---|
@@ -362,3 +362,70 @@ HTB 的 Footprinting 侧重协议枚举与手工交互；Attacking Common Servic
 - [ ] 对所有拟开放端口做清单，保证没有“只开端口、不设 Flag”的服务。
 - [ ] 给出资源预算与启动/健康检查方案。
 - [ ] 不在完成上述研究前开始一次性堆叠全部服务。
+
+
+## 19. 已核实的平台运行与判题约束
+
+本节基于当前 `10010100111000/attackbox` 的公开仓库实现核对，不把未查看的运行时配置当作事实。
+
+### 目标容器运行方式
+
+当前 Worker 的 `worker/node/targets/engine.go` 在创建靶机容器时使用单容器 `ContainerCreate`，HostConfig 明确设置目标网络、Memory、NanoCPUs、PidsLimit；未设置 `Privileged`、`CapAdd`、`Binds` 或设备映射。因此：
+- 默认一个 Lab 对应一个 Docker 容器，不能假设 Docker Compose 多容器编排可用。
+- 不应设计依赖额外 Linux Capabilities、特权容器、宿主机目录或设备映射的服务。
+- NFS 内核服务端在常见容器实现中需要 `CAP_SYS_ADMIN` 与宿主机 NFS 内核模块；在当前目标容器配置下应从第一版正式清单中移除，而不是仅标记“稍后优化”。除非平台运行策略以后明确改变，否则不实现 NFS Server。
+- UDP 服务可以作为候选，但必须通过真实外部 E2E 验证 UDP 连通性和协议响应，不能只做容器内 localhost 检查。
+
+参考实现：[Worker target Docker engine](https://github.com/10010100111000/attackbox/blob/main/worker/node/targets/engine.go)。
+
+### 资源配额
+
+当前 TargetConfig 默认每个目标为 512 MB 内存、1 CPU、256 PIDs；管理配置允许 64–8192 MB、0.25–8 CPU、32–4096 PIDs。设计应以默认 512 MB 为优先预算，不要默认要求学员/管理员为这台教学靶机配置数 GB 内存。多服务原型必须实测常驻内存、启动峰值、启动时间和并发实例影响。
+
+参考实现：[Target resource configuration](https://github.com/10010100111000/attackbox/blob/main/web/shared/target-config.ts)。
+
+### Flag / Quiz 判题
+
+当前平台解析器：
+- `quiz.answer` 必须是非空字符串，最大 2000 字符；没有只允许某种 Flag 正则的检查。
+- `kind` 支持 `question` 和 `flag`，主要影响阶段类型/展示；不改变答案的字符串匹配逻辑。
+- `match` 支持 `exact`、`trim`、`ignore-case`；默认 `trim`。
+- 服务器按规范化后的用户输入与预设答案进行字符串相等比较。
+- 一个 Challenge 最多 30 个 Quiz 阶段。
+
+因此，文件名、DNS TXT、SNMP OID、SMTP 响应、邮件正文、LDAP 属性、数据库字段、Redis Value 等都可以作为答案承载位置：只要玩家能通过目标服务取得完整、稳定的值，并把它作为该服务的独立 Flag 答案提交即可。项目仍建议使用 `TTP{...}` 作为统一 Flag 值，避免不同题目格式混乱。不要把单纯文件名（不含 Flag）或随机变化的输出误当成可稳定提交的 Flag。
+
+参考实现：[Challenge parser](https://github.com/10010100111000/attackbox/blob/main/web/server/content/parser-core.ts)、[Quiz answer verification](https://github.com/10010100111000/attackbox/blob/main/web/server/utils/quiz.ts)、[Content authoring guide](https://github.com/10010100111000/attackbox/blob/main/docs/content-authoring.md)。
+
+### Challenge 拆分与分类
+
+- 同一个 Lab 镜像可以绑定多道 Challenge；每道 Challenge 有自己的起点、Quiz 和 Flag。
+- 推荐按独立服务目标拆分 Challenge，而不是把 15–20 个服务全部塞进同一个 30 阶段 Challenge。
+- 每道服务 Challenge 从全新容器状态独立开始；不要求其他服务 Challenge 已完成，也不读取其他题留下的账户/数据修改。
+- 这些题的主要目标是 Linux 网络服务枚举和访问，主分类采用现有 `Linux Fundamentals`；Tag 使用实际服务/协议名称（例如 FTP、SMB、DNS、SMTP、SNMP、LDAP、MySQL、PostgreSQL、Redis），不另造“Network Services”主分类。
+- 只有当某项练习的主要目标确实变为 Linux 本地权限提升时，才使用 `Linux Privilege Escalation`。
+
+参考：[AttackBox challenge taxonomy](https://github.com/10010100111000/attackbox/blob/main/docs/challenge-taxonomy.md)。
+
+## 20. 根据平台约束修订后的当前服务范围
+
+### 第一版优先实现候选
+
+FTP、SSH、Telnet、DNS、SMTP、IMAP、POP3、SMB/Samba、rsync、TFTP、SNMP、LDAP、MariaDB/MySQL、PostgreSQL、Redis、WebDAV。
+
+这 16 个候选仍须逐个证明独立 Flag 路径和资源成本；“优先实现”不等于已经完成组件版本锁定或实现验证。
+
+### 有条件保留
+
+- **distccd**：优先于 RMI/VNC 做原型评估，Metasploitable 2 有直接参考；需确认服务端权限、真实协议交互与隔离。
+- **R-services**：从 rlogin / rsh / rexec 中最多先选一个最有教学价值的协议原型；不同时打开一组没有独立目标的端口。
+- **IRC**：如果可以用轻量真实 IRC daemon，并设计可独立通过 IRC 客户端读取的 Flag，保留为扩展项。
+- **RMI**：只有在 JVM 内存开销满足默认目标预算、且 Registry/Object 有真实交互目标时才纳入。
+- **VNC**：只有桌面访问本身具有教学意义，且 Xvfb/窗口管理器/VNC 的资源实测可接受时才纳入。
+- **AJP**：需要真实 Tomcat Connector，且要有独立 AJP 协议 Flag；不能依赖普通 HTTP 访问替代。
+- **NFS**：当前目标容器权限不支持所需的 NFS Server 运行方式，第一版排除。不能用假服务或改变 Worker 隔离策略来凑覆盖。
+
+### 继续排除
+
+Windows RDP、WinRM、AD/Kerberos、IPMI、Oracle TNS、MSSQL。它们不属于当前 Linux 单容器的优先实现范围；其中 Oracle/MSSQL 即使存在 Linux 部署方式，也需要独立评估资源与维护成本。
+
