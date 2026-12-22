@@ -34,7 +34,7 @@
     "note": "The cron checker is reused. The public changename.sh source fragment is completed with its original ifcfg-guly here-document preamble and validated through CentOS network-scripts."
   },
   "runtime": {
-    "base_image": "centos:7.9.2009",
+    "base_image": "centos:7.9.2009@sha256:be65f488b7764ad3638f236b7b515b3678369a5124c47b8d32916d6487418ea4",
     "distribution_release": "CentOS 7.9.2009",
     "package_source": "CentOS Vault 7.9.2009",
     "components": {
@@ -49,7 +49,8 @@
       22,
       80
     ],
-    "host_mapping_required": false
+    "host_mapping_required": false,
+    "base_image_digest": "sha256:be65f488b7764ad3638f236b7b515b3678369a5124c47b8d32916d6487418ea4"
   },
   "attack_path": [
     {
