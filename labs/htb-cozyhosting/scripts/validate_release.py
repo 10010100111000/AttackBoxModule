@@ -61,6 +61,16 @@ def main() -> None:
         if required not in properties:
             raise SystemExit(f"application.properties is missing required original behavior: {required}")
 
+    app_source = (ROOT / "src/main/java/htb/cloudhosting/CozyHostingApp.java").read_text(encoding="utf-8")
+    for required in (
+        '@Endpoint(id = "sessions")',
+        "SessionsEndpointAutoConfiguration",
+        "SELECT SESSION_ID, PRINCIPAL_NAME FROM SPRING_SESSION",
+        '"UNAUTHORIZED"',
+    ):
+        if required not in app_source:
+            raise SystemExit(f"original-compatible Sessions endpoint is missing required behavior: {required}")
+
     dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
     if "EXPOSE 5432" in dockerfile or "EXPOSE 8080" in dockerfile:
         raise SystemExit("PostgreSQL and the Spring Boot backend must remain loopback-only")
