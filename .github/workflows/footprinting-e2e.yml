@@ -21,7 +21,7 @@ jobs:
         run: |
           set -euo pipefail
           docker network create footprinting-e2e
-          docker run -d --name footprinting-target --network footprinting-e2e --network-alias footprinting footprinting-target:ci
+          docker run -d --name footprinting-target --memory=512m --cpus=1 --pids-limit=256 --network footprinting-e2e --network-alias footprinting footprinting-target:ci
       - name: Wait for all target services
         run: |
           set -euo pipefail
@@ -40,6 +40,8 @@ jobs:
           docker logs footprinting-target
           echo "Target did not become healthy." >&2
           exit 1
+      - name: Report target resource usage
+        run: docker stats --no-stream --format 'Target memory={{.MemUsage}} CPU={{.CPUPerc}} PIDs={{.PIDs}}' footprinting-target
       - name: Build isolated attacker tool image
         run: docker build -f labs/footprinting/tests/attacker.Dockerfile -t footprinting-attacker:ci labs/footprinting
       - name: Verify every service flag through its protocol
