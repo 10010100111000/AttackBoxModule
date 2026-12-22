@@ -22,7 +22,8 @@ printf '%s\n' "$SNMP_FLAG" > /etc/footprinting/snmp.flag
 printf '%s\n' "$REDIS_FLAG" > /etc/footprinting/redis.flag
 printf '%s\n' "$MEMCACHED_FLAG" > /etc/footprinting/memcached.flag
 chown -R ftp:ftp /srv/ftp
-chown -R root:root /srv/samba /srv/rsync /srv/tftp /srv/webdav
+chown -R root:root /srv/samba /srv/rsync /srv/webdav
+chown -R tftp:nogroup /srv/tftp
 chown test:test /home/test/connection-notes.txt
 chmod 0640 /home/test/connection-notes.txt
 chmod 0755 /srv/ftp /srv/ftp/public /srv/samba /srv/samba/public /srv/rsync /srv/rsync/releases /srv/tftp /srv/webdav
@@ -127,8 +128,6 @@ log file = /var/log/rsyncd.log
 EOF
 cat > /etc/snmp/snmpd.conf <<'EOF'
 agentAddress udp:161
-agentuser Debian-snmp
-agentgroup Debian-snmp
 rocommunity public default
 sysLocation Northstar Operations
 sysContact noc@northstar.ttp
@@ -198,7 +197,7 @@ command=/usr/bin/rsync --daemon --no-detach --config=/etc/rsyncd.conf
 autorestart=true
 priority=50
 [program:tftpd]
-command=/usr/sbin/in.tftpd --foreground --listen --address 0.0.0.0:69 --secure /srv/tftp
+command=/usr/sbin/in.tftpd --foreground --listen --address 0.0.0.0:69 --user tftp --secure /srv/tftp
 autorestart=true
 priority=60
 [program:snmpd]
