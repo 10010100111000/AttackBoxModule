@@ -2,7 +2,7 @@
 category: Linux Privilege Escalation
 level: easy
 lab: stocker
-summary: "商店开发环境与主机维护账户之间存在共享凭据。检查进入主机后的本地权限配置，确认维护脚本的执行边界。"
+summary: "商店开发环境与主机维护账户之间的权限关系需要重新核对。检查进入主机后的本地权限配置，确认维护程序的执行边界。"
 tags:
   - Sudo
   - Credential Reuse
