@@ -171,6 +171,8 @@ nodaemon=true
 logfile=/dev/null
 pidfile=/run/supervisord.pid
 user=root
+[rpcinterface:supervisor]
+supervisor.rpcinterface_factory = supervisor.rpcinterface:make_main_rpcinterface
 [supervisorctl]
 serverurl=unix:///run/supervisor.sock
 [program:sshd]
