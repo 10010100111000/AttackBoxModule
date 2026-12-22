@@ -47,8 +47,17 @@ def main():
         survey_url = page.locator("a.survey-link").get_attribute("href")
         if survey_url != "http://take-survey.heal.ttp/index.php/552933?lang=en":
             raise AssertionError("Survey navigation did not preserve the original survey ID")
+        token_before_logout = page.evaluate("localStorage.getItem('token')")
         page.get_by_role("button", name="Sign out").click()
         page.get_by_role("heading", name="Sign in").wait_for(timeout=30000)
+        if page.evaluate("localStorage.getItem('token')") is not None:
+            raise AssertionError("Sign out did not clear the local session token")
+        invalidated = page.request.get(
+            "http://api.heal.ttp/profile",
+            headers={"Authorization": "Bearer " + token_before_logout},
+        )
+        if invalidated.status != 401:
+            raise AssertionError("The logout endpoint did not invalidate the previous bearer token")
 
         page.goto(survey_url, wait_until="domcontentloaded", timeout=60000)
         body = page.locator("body").inner_text(timeout=30000)

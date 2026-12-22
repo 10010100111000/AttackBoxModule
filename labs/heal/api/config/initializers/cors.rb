@@ -3,7 +3,7 @@ Rails.application.config.middleware.insert_before 0, Rack::Cors do
     origins "http://heal.ttp"
     resource "*",
       headers: :any,
-      methods: [:get, :post, :options],
+      methods: [:get, :post, :delete, :options],
       expose: ["Content-Disposition"]
   end
 end
