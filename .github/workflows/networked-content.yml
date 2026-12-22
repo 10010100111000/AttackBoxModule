@@ -34,6 +34,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate versioned flags and Challenge binding
         run: python3 scripts/validate_networked_release.py
+      - name: Refresh generated Lab coverage and inventory
+        run: python3 scripts/generate_lab_skill_coverage.py
       - name: Validate shared Lab image and curriculum catalogs
         run: |
           python3 scripts/validate_lab_image_catalog.py
