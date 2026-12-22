@@ -23,7 +23,7 @@ enabled=1
 gpgcheck=1
 gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-CentOS-7
 EOF
-RUN yum -y install \
+RUN set -eux; yum -y install \
       httpd php php-cli openssh-server sudo cronie \
       initscripts python curl tar procps-ng iproute \
  && yum clean all \
