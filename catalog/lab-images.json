@@ -858,6 +858,21 @@
       "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
+      "slug": "greenhorn",
+      "path": "labs/greenhorn",
+      "dockerfile": "labs/greenhorn/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:greenhorn-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:greenhorn-sha-d3201f802ad6",
+      "published_image_digest": "sha256:5af7dc42e199440d8ce17da4f7a1966292063e8e04db927156c3149eed5ca73e",
+      "published_image_version": "1.0.0",
+      "published_image_history": [],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51054017710",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51054017710",
+      "published_commit": "d3201f802ad6efa524aa5ee80b32172a2822cf63"
+    },
+    {
       "slug": "guardian",
       "path": "labs/guardian",
       "dockerfile": "labs/guardian/Dockerfile",
@@ -1294,6 +1309,20 @@
       "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
+      "slug": "pc",
+      "path": "labs/pc",
+      "dockerfile": "labs/pc/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:pc-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:pc-sha-4efefca322db",
+      "published_image_digest": "sha256:29db010ee7f640f8b6393f1364a5e1ef24030325e0076c5b0a8e5deb51e6bc7d",
+      "published_image_version": "1.0.0",
+      "published_image_history": [],
+      "image_migration_status": "pending",
+      "published_commit": "4efefca322db49212e3c80ce3eb95ca5d4be7018",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51059071684"
+    },
+    {
       "slug": "pebbles",
       "path": "labs/pebbles",
       "dockerfile": "labs/pebbles/Dockerfile",
@@ -1638,6 +1667,24 @@
         }
       ],
       "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561"
+    },
+    {
+      "slug": "stocker",
+      "path": "labs/stocker",
+      "dockerfile": "labs/stocker/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:stocker-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:stocker-sha-3ef40f08e3e9",
+      "published_image_digest": "sha256:cc6bb5022c4a3286db7e9893aaac096c67ac6465d1fc0f9405fc097a57a43ec9",
+      "published_image_version": "1.0.0",
+      "published_image_history": [],
+      "image_migration_status": "pending",
+      "release_gate": "merged_main_ghcr_published",
+      "release_gate_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51055655194",
+      "release_gate_commit": "611af13237039fa67c962c69bb63f1b64c5ea439",
+      "note": "PR #383 merged into main as 3ef40f08e3e9ffb194e23df6419d27bdc690a0b9. Final PR-head external player-path E2E, Docker build/startup/Healthcheck, curriculum validation and Challenge content contract passed. GHCR v1.0.0 published successfully; immutable tag stocker-sha-3ef40f08e3e9; digest sha256:cc6bb5022c4a3286db7e9893aaac096c67ac6465d1fc0f9405fc097a57a43ec9. Worker deployment remains separate.",
+      "published_commit": "3ef40f08e3e9ffb194e23df6419d27bdc690a0b9",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51056686091"
     },
     {
       "slug": "strutted",

@@ -496,8 +496,8 @@ jobs:
           trap cleanup EXIT
           case "$LAB_SLUG" in
             footprinting)
-              # The multi-service lab includes a standalone UDP TFTP listener.
-              # Keep it isolated while allowing the daemon to bind its UDP socket.
+              # Multi-service lab uses UDP/TFTP and IRC listeners. Keep it isolated
+              # on an internal network while allowing all daemons to bind sockets.
               smoke_network=footprinting-smoke-net
               docker network create --internal "$smoke_network"
               args=(--network "$smoke_network" --network-alias footprinting)

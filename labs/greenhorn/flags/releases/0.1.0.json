@@ -1,0 +1,12 @@
+{
+  "lab": "greenhorn",
+  "version": "0.1.0",
+  "format": "TTP{greenhorn_web_<8-hex>}",
+  "flags": {
+    "web": "TTP{greenhorn_web_4d8c2a7f}"
+  },
+  "locations": {
+    "web": "/opt/greenhorn/flags/web.txt"
+  },
+  "notes": "Web-only release. The flag is readable only after authenticating to Pluck and executing uploaded PHP as www-data. No SSH, Linux User, PDF, Depix, or Root objective is included."
+}

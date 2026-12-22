@@ -75,7 +75,7 @@
 | Easy | **FriendZone** | 09 Feb 2019 | 候选库已有记录 | smbmap, smbclient, gobuster, zone-transfer, dns | [0xdf](https://0xdf.gitlab.io/2019/07/13/htb-friendzone.html) |
 | Easy | **Frolic** | 13 Oct 2018 | 待逐台审查 | smbmap, smbclient, node-red, gobuster, php | [0xdf](https://0xdf.gitlab.io/2019/03/23/htb-frolic.html) |
 | Easy | **GoodGames** | 21 Feb 2022 | 已有Lab | uni-ctf, vhosts, sqli, sqli-bypass, sqli-union | [0xdf](https://0xdf.gitlab.io/2022/02/23/htb-goodgames.html) |
-| Easy | **GreenHorn** | 20 Jul 2024 | 待逐台审查 | ubuntu, pluck-cms, gitea, pluck-module, webshell | [0xdf](https://0xdf.gitlab.io/2024/12/07/htb-greenhorn.html) |
+| Easy | **GreenHorn** | 20 Jul 2024 | Web-only 已发布 v1.0.0 | ubuntu, pluck-cms, gitea, pluck-module, webshell | [0xdf](https://0xdf.gitlab.io/2024/12/07/htb-greenhorn.html) |
 | Easy | **Haystack** | 29 Jun 2019 | 待逐台审查 | gobuster, steganography, elasticsearch, ssh, kibana | [0xdf](https://0xdf.gitlab.io/2019/11/02/htb-haystack.html) |
 | Easy | **Headless** | 23 Mar 2024 | 候选库已有记录 | debian, flask, python, burp, burp-repeater | [0xdf](https://0xdf.gitlab.io/2024/07/20/htb-headless.html) |
 | Easy | **Help** | 19 Jan 2019 | 待逐台审查 | graphql, curl, crackstation, gobuster, helpdeskz | [0xdf](https://0xdf.gitlab.io/2019/06/08/htb-help.html) |

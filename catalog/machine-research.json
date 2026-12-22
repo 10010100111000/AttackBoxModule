@@ -71,11 +71,11 @@
       "by_status": {
         "candidate_recorded": 77,
         "existing_lab": 51,
-        "not_reviewed": 204,
+        "not_reviewed": 202,
         "completed": 3,
-        "merged_main_ghcr_published": 2,
-        "implementation_in_progress": 1,
-        "e2e_passed_pending_merge": 3
+        "merged_main_ghcr_published": 3,
+        "e2e_passed_pending_merge": 4,
+        "implementation_in_progress": 1
       }
     },
     "offsec_pg_linux": {
@@ -733,6 +733,32 @@
         "merge_status": "merged_main_ghcr_published",
         "pr_number": 377,
         "merge_commit": "89fecd703e766fb61122522f73798053864016f7"
+      },
+      {
+        "platform": "htb",
+        "id": "greenhorn",
+        "name": "GreenHorn",
+        "status": "merged_main_ghcr_published",
+        "priority": "P1",
+        "queue_order": null,
+        "scope": "web_only",
+        "source_url": "https://www.hackthebox.com/machines/greenhorn",
+        "writeup_url": "https://0xdf.gitlab.io/2024/12/07/htb-greenhorn.html",
+        "branch": "lab/htb-greenhorn",
+        "source_lock": "labs/greenhorn/SOURCE-LOCK.md",
+        "challenges": [
+          "greenhorn-web"
+        ],
+        "intended_stages": [
+          "Public Gitea 1.21.11 repository exposes the original Pluck 4.7.18 source and SHA-512 password hash",
+          "Recover the original Pluck administrator credential from the pinned runner-only common-password list",
+          "Authenticate to the real Pluck 4.7.18 administrator interface",
+          "Upload a ZIP module through the real CVE-2023-50564 module installer and execute PHP as www-data",
+          "Retrieve the single Web Flag from the www-data permission boundary"
+        ],
+        "e2e_workflow": ".github/workflows/greenhorn-e2e.yml",
+        "e2e_policy": "one complete external player path from Web reconnaissance to www-data Web Flag; no SSH, User, PDF, Depix, or Root stage",
+        "note": "PR #382 merged as d3201f802ad6efa524aa5ee80b32172a2822cf63; main-branch full Web-only E2E passed (https://github.com/10010100111000/AttackBoxModule/actions/runs/51054017618); GHCR v1.0.0 published (https://github.com/10010100111000/AttackBoxModule/actions/runs/51054017710). Image: ghcr.io/10010100111000/attackbox-labs:greenhorn-v1.0.0; immutable tag: ghcr.io/10010100111000/attackbox-labs:greenhorn-sha-d3201f802ad6; digest: sha256:5af7dc42e199440d8ce17da4f7a1966292063e8e04db927156c3149eed5ca73e. No SSH/User/PDF/Depix/Root stages."
       }
     ],
     "selected_next_new_lab": null,
@@ -2940,26 +2966,46 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "20 Jul 2024",
-        "status": "not_reviewed",
+        "status": "merged_main_ghcr_published",
         "existing_lab_id": null,
-        "priority": null,
+        "priority": "P1",
         "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "GreenHorn Web-only reconstruction merged to main and published to GHCR. Main-branch complete external player path and restart checks passed. Original SSH/User/PDF/Depix/Root stages intentionally excluded.",
         "tags": [
           "ubuntu",
           "pluck-cms",
           "gitea",
-          "pluck-module",
-          "webshell",
-          "password-reuse",
-          "depixalate",
-          "pdf",
-          "pdfid",
-          "pdf-parser"
+          "sha512",
+          "file-upload",
+          "webshell"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2024/12/07/htb-greenhorn.html"
+        "writeup_url": "https://0xdf.gitlab.io/2024/12/07/htb-greenhorn.html",
+        "branch": "lab/htb-greenhorn",
+        "verification": {
+          "dedicated_full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049643953",
+          "commit": "8c8db62715079dc1326a2f3115f527513ecde436",
+          "scope": "Web-only",
+          "flags": [
+            "web"
+          ],
+          "normal_services": "passed",
+          "restart_persistence": "passed",
+          "non_root_player": "passed",
+          "note": "Merged PR #382 and published GHCR v1.0.0. Main-branch full Web-only player E2E, exact Flag/Manifest comparison, normal services and restart persistence passed. No SSH, Linux User, PDF, Depix or Root stage.",
+          "main_full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51054017618",
+          "main_commit": "d3201f802ad6efa524aa5ee80b32172a2822cf63",
+          "main_curriculum": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51054017693",
+          "image_publish": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51054017710",
+          "ghcr_image": "ghcr.io/10010100111000/attackbox-labs:greenhorn-v1.0.0",
+          "ghcr_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:greenhorn-sha-d3201f802ad6",
+          "digest": "sha256:5af7dc42e199440d8ce17da4f7a1966292063e8e04db927156c3149eed5ca73e",
+          "image_version": "1.0.0"
+        },
+        "merge_status": "merged",
+        "pr_number": 382,
+        "merge_commit": "d3201f802ad6efa524aa5ee80b32172a2822cf63"
       },
       {
         "id": "lantern",
@@ -4955,13 +5001,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "14 Jan 2023",
-        "status": "not_reviewed",
-        "existing_lab_id": null,
-        "priority": null,
+        "status": "merged_main_ghcr_published",
+        "existing_lab_id": "stocker",
+        "priority": "P1",
         "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "product_fit": "high",
+        "implementation_risk": "high",
+        "selection_note": "HTB Easy Web-to-Root target. Single-container evidence-based reconstruction; final full-chain E2E and post-restart order persistence passed. PR #383 merged into main and GHCR v1.0.0 published. Original custom app source was not confirmed publicly; reconstruction boundaries are recorded in SOURCE-LOCK.",
         "tags": [
           "ubuntu",
           "ffuf",
@@ -4980,7 +5026,40 @@
           "pdf",
           "file-read"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2023/06/24/htb-stocker.html"
+        "writeup_url": "https://0xdf.gitlab.io/2023/06/24/htb-stocker.html",
+        "branch": "lab/htb-stocker-release",
+        "source_lock": "labs/stocker/SOURCE-LOCK.md",
+        "merge_status": "merged_main_ghcr_published",
+        "challenges": [
+          "stocker-user",
+          "stocker-root"
+        ],
+        "implementation_evidence": {
+          "workflow": "https://github.com/10010100111000/AttackBoxModule/actions/workflows/stocker-e2e.yml",
+          "full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51055655194",
+          "ci_commit": "611af13237039fa67c962c69bb63f1b64c5ea439",
+          "status": "merged_main_ghcr_published",
+          "ci_scope": "Fresh isolated target; external player verifies public site and Host discovery, real MongoDB NoSQL operator login bypass, normal catalog/order/PDF workflow, Chromium JavaScript execution and local source disclosure, SSH angoose User Flag, sudo Node.js wildcard Root Flag, and a persisted order retrieved through a fresh application session after container restart. Final PR-head E2E on commit 611af13237039fa67c962c69bb63f1b64c5ea439 passed in run 51055655194.",
+          "flags": [
+            "user",
+            "root"
+          ],
+          "challenges": [
+            "stocker-user",
+            "stocker-root"
+          ],
+          "ghcr_published": true,
+          "worker_deployed": false,
+          "merge_commit": "3ef40f08e3e9ffb194e23df6419d27bdc690a0b9",
+          "published_image": "ghcr.io/10010100111000/attackbox-labs:stocker-v1.0.0",
+          "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:stocker-sha-3ef40f08e3e9",
+          "published_image_digest": "sha256:cc6bb5022c4a3286db7e9893aaac096c67ac6465d1fc0f9405fc097a57a43ec9",
+          "published_image_version": "1.0.0",
+          "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51056686091"
+        },
+        "merge_commit": "3ef40f08e3e9ffb194e23df6419d27bdc690a0b9",
+        "pr_number": 383,
+        "note": "PR #383 merged into main as 3ef40f08e3e9ffb194e23df6419d27bdc690a0b9. Final external player-path Web → User → Root E2E, post-restart order persistence, Docker build/startup/Healthcheck and Challenge/curriculum checks passed. GHCR v1.0.0 published with immutable tag stocker-sha-3ef40f08e3e9 and digest sha256:cc6bb5022c4a3286db7e9893aaac096c67ac6465d1fc0f9405fc097a57a43ec9. Original custom app source was not confirmed publicly; see SOURCE-LOCK."
       },
       {
         "id": "soccer",
@@ -13956,25 +14035,24 @@
   },
   "selected_next_new_lab": null,
   "active_lab": {
-    "id": "broscience",
-    "branch": "lab/htb-broscience",
+    "id": "stocker",
+    "branch": "lab/htb-stocker-release",
     "status": "completed",
     "challenges": [
-      "challenges/broscience-web/健身社区的图片服务.md",
-      "challenges/broscience-user/社区账户与主机访问.md",
-      "challenges/broscience-root/证书维护任务审查.md"
+      "challenges/stocker-user/Stocker 商店订单与服务器端文档.md",
+      "challenges/stocker-root/Stocker Linux 权限边界.md"
     ],
-    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049878274",
-    "note": "PR #377 已合并 main；主分支完整 Web → User → Root E2E、正常业务、桌面 Chromium、重启持久性通过；GHCR 1.0.0 已发布。",
+    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51055655194",
+    "note": "PR #383 merged into main; final external player-path Web → User → Root E2E, post-restart order persistence and Docker build/Healthcheck passed. GHCR v1.0.0 published successfully.",
     "pull_request": {
-      "number": 377,
-      "url": "https://github.com/10010100111000/AttackBoxModule/pull/377",
+      "number": 383,
+      "url": "https://github.com/10010100111000/AttackBoxModule/pull/383",
       "merged": true,
-      "merge_commit": "89fecd703e766fb61122522f73798053864016f7"
+      "merge_commit": "3ef40f08e3e9ffb194e23df6419d27bdc690a0b9"
     },
-    "published_image": "ghcr.io/10010100111000/attackbox-labs:broscience-v1.0.0",
-    "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:broscience-sha-89fecd703e76",
-    "image_digest": "sha256:db42795cdb97f4e0106ba419a10867582a326805608d5ea6a17891afda0accf2",
-    "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049877825"
+    "published_image": "ghcr.io/10010100111000/attackbox-labs:stocker-v1.0.0",
+    "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:stocker-sha-3ef40f08e3e9",
+    "image_digest": "sha256:cc6bb5022c4a3286db7e9893aaac096c67ac6465d1fc0f9405fc097a57a43ec9",
+    "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51056686091"
   }
 }

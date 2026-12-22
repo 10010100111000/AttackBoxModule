@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-22",
-  "main_snapshot_commit": "dfd525c68d3022667339d25d6e22da3a5d937f4a",
+  "main_snapshot_commit": "e2d14ac28a3f223804d36cf5a3def12b1024792d",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -684,6 +684,68 @@
       "e2e_ci_workflow": ".github/workflows/bountyhunter-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46288465048",
       "e2e_ci_commit": "d07d94fc9cc67896a766909ad303e4d031feb35a"
+    },
+    {
+      "id": "broscience",
+      "path": "labs/broscience",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "file_read",
+      "secondary_categories": [
+        "deserialization",
+        "information_disclosure",
+        "command_injection",
+        "auth_session"
+      ],
+      "validated_skills": [
+        "file_read.double-decode",
+        "deserialization.magic-methods",
+        "information_disclosure.config-leak",
+        "information_disclosure.chain-credential",
+        "command_injection.basic-rce"
+      ],
+      "implemented_skills": [
+        "file_read.double-decode",
+        "deserialization.magic-methods",
+        "information_disclosure.config-leak",
+        "information_disclosure.chain-credential",
+        "command_injection.basic-rce"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049878274",
+      "note": "HTB BroScience 单容器复刻，已在主分支通过一台全新目标上的完整 Web → User → Root 玩家攻击链。真实双重 URL 解码读取 PHP 源码、时间种子激活码、已认证 AvatarInterface::__wakeup 文件写入、PostgreSQL MD5(NaCl + password) 离线恢复、bill SSH、证书 Subject CN 二次 Bash 解析均取得对应 Flag。桌面 Chromium 正常页面/导航、注册激活、评论、资料修改、登出重登、容器重启持久性均通过。Web Flag 是 TryToPwn 新增业务记录；原题 User/Root 权限边界保留。PR #377 已合并，GHCR 1.0.0 已发布。",
+      "variant_profile": {
+        "technology": "Debian Bullseye, Apache, PHP 7.4, PostgreSQL 13, OpenSSH, cron, OpenSSL",
+        "initial_discovery": "直接访问目标 IP 的 HTTP/HTTPS 默认站点；无额外 VHost",
+        "key_constraint_or_mechanism": "双重 URL 解码绕过路径过滤；登录后 user-prefs 反序列化；srand(time()) 激活码；MD5(NaCl + password)；Root 证书 Subject CN 被二次 Bash 解析",
+        "attack_path": "Image path double-decode -> PHP source disclosure -> time-seeded activation -> authenticated AvatarInterface::__wakeup -> www-data Web Flag -> PostgreSQL hash -> offline recovery -> SSH bill/User Flag -> Root cron certificate CN command injection -> Root Flag",
+        "incremental_learning_value": "三道独立起步的渐进 Challenge，覆盖真实 PHP 文件读取与反序列化、账户/凭据分析、SSH 初始访问和 Linux Cron/证书处理权限边界",
+        "confidence": "Main-branch run #51049878274 passed one fresh-target Web -> User -> Root player path, normal business flows, desktop Chromium smoke, and restart persistence."
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/broscience-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049878274",
+      "challenge_slugs": [
+        "challenges/broscience-web/健身社区的图片服务.md",
+        "challenges/broscience-user/社区账户与主机访问.md",
+        "challenges/broscience-root/证书维护任务审查.md"
+      ],
+      "staged_flag_e2e": {
+        "status": "passed",
+        "web": "passed",
+        "user": "passed",
+        "root": "passed",
+        "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049878274",
+        "scope": "One fresh target, one uninterrupted player path: public Web entry -> Web Flag -> PostgreSQL hash recovery and SSH bill/User Flag -> certificate CN command injection/Root Flag. The same run verifies normal community business, desktop Chromium navigation, service health and restart persistence. The integrated Root Challenge accumulates Web, User and Root Flags; Web and User Challenges remain independently startable from the public entry."
+      },
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "skill_mapping_stage": "single_target_cumulative_web_user_root_player_e2e_and_restart_persistence_passed",
+      "e2e_ci_commit": "89fecd703e766fb61122522f73798053864016f7",
+      "challenge_categories": {
+        "challenges/broscience-web/健身社区的图片服务.md": "Web Security",
+        "challenges/broscience-user/社区账户与主机访问.md": "Linux Fundamentals",
+        "challenges/broscience-root/证书维护任务审查.md": "Linux Privilege Escalation"
+      }
     },
     {
       "id": "cap",
@@ -1860,6 +1922,48 @@
       "e2e_ci_workflow": ".github/workflows/goodgames-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49447397604",
       "e2e_ci_commit": "0ed3b7e858a59cf047de0ac85d222ae4d1f443a2"
+    },
+    {
+      "id": "greenhorn",
+      "path": "labs/greenhorn",
+      "track": "web",
+      "provisional_difficulty": "easy",
+      "primary_category": "file_upload",
+      "secondary_categories": [
+        "information_disclosure",
+        "cms_vulnerability"
+      ],
+      "validated_skills": [
+        "file_upload.unrestricted-upload",
+        "information_disclosure.config-leak",
+        "information_disclosure.chain-credential"
+      ],
+      "implemented_skills": [
+        "file_upload.unrestricted-upload",
+        "information_disclosure.config-leak",
+        "information_disclosure.chain-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51054017618",
+      "note": "Merged into main and published as GHCR greenhorn-v1.0.0. Main-branch full external non-root Web player E2E passed: Gitea source disclosure, SHA-512 dictionary recovery, Pluck authentication, real ZIP module upload, www-data PHP execution, exact Web Flag comparison, module cleanup, normal services and restart persistence. Scope is Web-only; no SSH, Linux User, PDF, Depix or Root stages.",
+      "variant_profile": {
+        "technology": "Ubuntu 20.04, Nginx 1.18, PHP-FPM 7.4, Pluck CMS 4.7.18, Gitea 1.21.11",
+        "initial_discovery": "Two HTTP applications: Pluck CMS and a real Gitea instance with a public GreenHorn source repository.",
+        "key_constraint_or_mechanism": "A public Pluck SHA-512 password hash leads to authenticated module installation; the upstream Pluck ZIP extractor stores PHP under the web root and PHP-FPM executes it as www-data.",
+        "attack_path": "Pluck/Gitea reconnaissance -> public source hash -> offline SHA-512 recovery -> Pluck administrator login -> module ZIP upload -> www-data PHP execution -> Web Flag",
+        "incremental_learning_value": "A focused Web-only progression covering source/config disclosure, password-hash recovery, authenticated arbitrary file upload, and server-side PHP execution.",
+        "confidence": "One complete external non-root Web player path, exact Web Flag comparison, normal services and restart persistence all passed in dedicated CI.",
+        "note": "PHP 7.4 is retained because the upstream Pluck 4.7.18 module ZIP extractor uses legacy each()/create_function() APIs removed in PHP 8."
+      },
+      "skill_mapping_stage": "gitea_public_source_hash_pluck_sha512_module_zip_php_www_data_web_flag_full_chain_e2e_passed",
+      "e2e_ci_status": "passed",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "e2e_ci_workflow": ".github/workflows/greenhorn-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51054017618",
+      "e2e_ci_commit": "d3201f802ad6efa524aa5ee80b32172a2822cf63",
+      "challenge_slugs": [
+        "greenhorn-web"
+      ]
     },
     {
       "id": "guardian",
@@ -3526,6 +3630,48 @@
       "e2e_ci_type": "dedicated_lab_full_chain"
     },
     {
+      "id": "stocker",
+      "path": "labs/stocker",
+      "track": "web",
+      "provisional_difficulty": "easy",
+      "primary_category": "nosql",
+      "secondary_categories": [
+        "xss",
+        "information_disclosure"
+      ],
+      "validated_skills": [
+        "nosql.operator-auth-bypass",
+        "xss.stored",
+        "information_disclosure.config-leak",
+        "information_disclosure.chain-credential"
+      ],
+      "implemented_skills": [
+        "nosql.operator-auth-bypass",
+        "xss.stored",
+        "information_disclosure.config-leak",
+        "information_disclosure.chain-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "e2e_ci_status": "passed",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "stocker-user",
+        "stocker-root"
+      ],
+      "e2e_ci_workflow": ".github/workflows/stocker-e2e.yml",
+      "note": "Stocker evidence-based single-container reconstruction. Final PR-head E2E on 611af13237039fa67c962c69bb63f1b64c5ea439 passed: fresh Ubuntu 20.04 target, public and Host-based development-site discovery, NoSQL operator authentication bypass, real MongoDB-backed catalog/orders, Puppeteer/Chromium script execution and local source disclosure, SSH User Flag, sudo Node.js wildcard Root Flag, and post-restart order retrieval. All release Flags and cumulative Challenge mappings passed. PR #383 merged; GHCR v1.0.0 published. Original custom app source is not confirmed publicly; MongoDB 4.4.29 is a documented reconstruction pin.",
+      "variant_profile": {
+        "technology": "Ubuntu 20.04, Nginx 1.18, Node.js 18.12.1, Express 4.18.2, MongoDB 4.4.29 (reconstruction pin), Mongoose 6.7.5, Puppeteer 19.3.0 / Chromium 108",
+        "initial_discovery": "TCP/22 and TCP/80; IP-based HTTP redirects to stocker.ttp; Host enumeration reveals dev.stocker.ttp",
+        "key_constraint_or_mechanism": "JSON NoSQL operator authentication bypass; order title rendered as unescaped HTML in a real Puppeteer PDF; Chromium local-file access; source-disclosed DB credential reuse for SSH; sudo Node.js wildcard behavior",
+        "attack_path": "Public site -> development Host discovery -> NoSQL authentication bypass -> store/order PDF -> PDF renderer script execution and source disclosure -> SSH angoose / User Flag -> sudo Node.js wildcard -> Root Flag",
+        "incremental_learning_value": "Adds a genuine MongoDB operator-authentication scenario and server-side Chromium document-rendering/file-disclosure chain to the Web curriculum.",
+        "confidence": "source_locked_evidence_based_reconstruction_full_chain_e2e_passed"
+      },
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51055655194",
+      "e2e_ci_commit": "611af13237039fa67c962c69bb63f1b64c5ea439"
+    },
+    {
       "id": "timing",
       "path": "labs/timing",
       "track": "web",
@@ -4053,66 +4199,51 @@
       "e2e_ci_commit": "608bad731ce0a687885f170f1a9382687f185783"
     },
     {
-      "id": "broscience",
-      "path": "labs/broscience",
+      "id": "pc",
+      "path": "labs/pc",
       "track": "web",
-      "provisional_difficulty": "intermediate",
-      "primary_category": "file_read",
+      "provisional_difficulty": "easy",
+      "primary_category": "api_testing",
       "secondary_categories": [
-        "deserialization",
-        "information_disclosure",
-        "command_injection",
-        "auth_session"
+        "sqli",
+        "service_pivot",
+        "information_disclosure"
       ],
       "validated_skills": [
-        "file_read.double-decode",
-        "deserialization.magic-methods",
-        "information_disclosure.config-leak",
+        "api_testing.api-recon",
+        "sqli.union",
+        "sqli.db-enumeration",
         "information_disclosure.chain-credential",
-        "command_injection.basic-rce"
+        "service_pivot.ssh-credential"
       ],
       "implemented_skills": [
-        "file_read.double-decode",
-        "deserialization.magic-methods",
-        "information_disclosure.config-leak",
+        "api_testing.api-recon",
+        "sqli.union",
+        "sqli.db-enumeration",
         "information_disclosure.chain-credential",
-        "command_injection.basic-rce"
+        "service_pivot.ssh-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049878274",
-      "note": "HTB BroScience 单容器复刻，已在主分支通过一台全新目标上的完整 Web → User → Root 玩家攻击链。真实双重 URL 解码读取 PHP 源码、时间种子激活码、已认证 AvatarInterface::__wakeup 文件写入、PostgreSQL MD5(NaCl + password) 离线恢复、bill SSH、证书 Subject CN 二次 Bash 解析均取得对应 Flag。桌面 Chromium 正常页面/导航、注册激活、评论、资料修改、登出重登、容器重启持久性均通过。Web Flag 是 TryToPwn 新增业务记录；原题 User/Root 权限边界保留。PR #377 已合并，GHCR 1.0.0 已发布。",
+      "evidence": "Dedicated external player E2E passed on 2026-12-22: Docker build, first-start health, loopback-only pyLoad/ClickNLoad, graceful restart and idempotent SQLite Seed, gRPC reflection/business flow, JWT metadata auth, SQLite UNION table/credential enumeration, SSH User Flag, direct Root Flag permission boundary, real SSH local forwarding, upstream pyLoad 0.5.0b3.dev30 CVE-2023-0297 and exact Root Flag. Image size: 96,945,322 bytes.",
+      "note": "HTB PC single-container reconstruction: Python 3.10, OpenSSH (port 22, user sau), Python gRPC SimpleApp (port 50051, reflection enabled, JWT trailing metadata auth, SQLite with intentional integer SQL injection in getInfo), and upstream pyload-ng==0.5.0b3.dev30 bound strictly to loopback (127.0.0.1:8000, ClickNLoad 127.0.0.1:9666 with extern=False). Two versioned Flags and two standalone cumulative Challenges. Full external player E2E and container restart pass.",
       "variant_profile": {
-        "technology": "Debian Bullseye, Apache, PHP 7.4, PostgreSQL 13, OpenSSH, cron, OpenSSL",
-        "initial_discovery": "直接访问目标 IP 的 HTTP/HTTPS 默认站点；无额外 VHost",
-        "key_constraint_or_mechanism": "双重 URL 解码绕过路径过滤；登录后 user-prefs 反序列化；srand(time()) 激活码；MD5(NaCl + password)；Root 证书 Subject CN 被二次 Bash 解析",
-        "attack_path": "Image path double-decode -> PHP source disclosure -> time-seeded activation -> authenticated AvatarInterface::__wakeup -> www-data Web Flag -> PostgreSQL hash -> offline recovery -> SSH bill/User Flag -> Root cron certificate CN command injection -> Root Flag",
-        "incremental_learning_value": "三道独立起步的渐进 Challenge，覆盖真实 PHP 文件读取与反序列化、账户/凭据分析、SSH 初始访问和 Linux Cron/证书处理权限边界",
-        "confidence": "Main-branch run #51049878274 passed one fresh-target Web -> User -> Root player path, normal business flows, desktop Chromium smoke, and restart persistence."
+        "technology": "python:3.10-slim-bookworm, OpenSSH, Python gRPC (SimpleApp + reflection), SQLite, PyJWT, pyload-ng 0.5.0b3.dev30 (upstream)",
+        "initial_discovery": "Ports 22/50051; plaintext HTTP/2 gRPC reflection exposing SimpleApp",
+        "key_constraint_or_mechanism": "JWT trailing metadata authentication + unparameterized integer SQLite query in SimpleApp.getInfo + loopback-only pyLoad 0.5.0b3.dev30 (extern=False on ClickNLoad)",
+        "attack_path": "gRPC reflection -> Register/Login (JWT trailer) -> SQLite UNION injection in getInfo -> SSH sau (user.txt) -> loopback pyLoad 0.5.0b3.dev30 CVE-2023-0297 (root.txt)",
+        "incremental_learning_value": "First gRPC-first entry lab in the curriculum paired with SQLite UNION injection and loopback-only pyLoad code evaluation escalation.",
+        "confidence": "full_chain_e2e_verified"
       },
+      "skill_mapping_stage": "single_instance_full_chain_e2e_verified",
       "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/broscience-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049878274",
-      "challenge_slugs": [
-        "challenges/broscience-web/健身社区的图片服务.md",
-        "challenges/broscience-user/社区账户与主机访问.md",
-        "challenges/broscience-root/证书维护任务审查.md"
-      ],
-      "staged_flag_e2e": {
-        "status": "passed",
-        "web": "passed",
-        "user": "passed",
-        "root": "passed",
-        "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049878274",
-        "scope": "One fresh target, one uninterrupted player path: public Web entry -> Web Flag -> PostgreSQL hash recovery and SSH bill/User Flag -> certificate CN command injection/Root Flag. The same run verifies normal community business, desktop Chromium navigation, service health and restart persistence. The integrated Root Challenge accumulates Web, User and Root Flags; Web and User Challenges remain independently startable from the public entry."
-      },
       "e2e_ci_type": "dedicated_lab_full_chain",
-      "skill_mapping_stage": "single_target_cumulative_web_user_root_player_e2e_and_restart_persistence_passed",
-      "e2e_ci_commit": "89fecd703e766fb61122522f73798053864016f7",
-      "challenge_categories": {
-        "challenges/broscience-web/健身社区的图片服务.md": "Web Security",
-        "challenges/broscience-user/社区账户与主机访问.md": "Linux Fundamentals",
-        "challenges/broscience-root/证书维护任务审查.md": "Linux Privilege Escalation"
-      }
+      "challenge_slugs": [
+        "pc-user",
+        "pc-root"
+      ],
+      "e2e_ci_workflow": ".github/workflows/pc-e2e.yml",
+      "e2e_ci_commit": "d2f02e4482c39de03c3d3f45fd54ffda4ff719a3",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51057913891"
     }
   ],
   "backlog": [
