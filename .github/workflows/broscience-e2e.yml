@@ -102,6 +102,16 @@ jobs:
           done
           if [ "$ready" != 1 ]; then docker logs broscience-target; exit 1; fi
 
+      - name: Build the desktop Chromium smoke runner
+        run: docker build --pull --progress=plain -t ttp-broscience-browser:ci -f labs/broscience/tests/Dockerfile.browser .
+
+      - name: Verify normal pages and navigation in desktop Chromium
+        run: |
+          set -euo pipefail
+          docker run --rm --ipc=host --network broscience-e2e \
+            -e BROSCIENCE_TARGET=broscience-target \
+            ttp-broscience-browser:ci
+
       - name: Run one fresh-target Web to User to Root player path
         run: |
           set -euo pipefail
