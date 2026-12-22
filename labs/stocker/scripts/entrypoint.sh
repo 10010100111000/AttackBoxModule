@@ -33,9 +33,24 @@ ssh-keygen -A
 runuser -u www-data -- env HOME=/var/www PUPPETEER_CACHE_DIR=/opt/puppeteer node /var/www/dev/seed.js
 service nginx start
 runuser -u www-data -- env HOME=/var/www PUPPETEER_CACHE_DIR=/opt/puppeteer node /var/www/dev/index.js >> /var/log/stocker-app.log 2>&1 &
+APP_PID=$!
 for attempt in $(seq 1 40); do
   if curl -fsS -H 'Host: dev.stocker.ttp' http://127.0.0.1/health >/dev/null; then break; fi
   sleep 1
 done
 curl -fsS -H 'Host: dev.stocker.ttp' http://127.0.0.1/health >/dev/null
-exec /usr/sbin/sshd -D -e
+/usr/sbin/sshd -D -e &
+SSHD_PID=$!
+
+shutdown_services() {
+  trap - TERM INT
+  service nginx stop >/dev/null 2>&1 || true
+  kill -TERM "$SSHD_PID" 2>/dev/null || true
+  kill -TERM "$APP_PID" 2>/dev/null || true
+  wait "$APP_PID" 2>/dev/null || true
+  mongo --quiet admin --eval "db.auth('dev','IHeardPassphrasesArePrettySecure') && db.shutdownServer()" >/dev/null 2>&1 || true
+  wait "$SSHD_PID" 2>/dev/null || true
+}
+
+trap shutdown_services TERM INT
+wait "$SSHD_PID" || true
