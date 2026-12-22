@@ -51,11 +51,14 @@ def distcc_exec(command: str) -> str:
             if not chunk:
                 break
             response.extend(chunk)
-    match = re.search(rb"SOUT([0-9]{8})", response)
-    assert match, f"DistCC response missing stdout: {bytes(response)!r}"
-    start = match.end()
-    length = int(match.group(1))
-    return bytes(response[start:start + length]).decode("utf-8", errors="replace")
+    matches = list(re.finditer(rb"SOUT([0-9]{8})", response))
+    assert matches, f"DistCC response missing stdout: {bytes(response)!r}"
+    chunks = []
+    for match in matches:
+        start = match.end()
+        length = int(match.group(1))
+        chunks.append(bytes(response[start:start + length]))
+    return b"".join(chunks).decode("utf-8", errors="replace")
 
 
 def check_distcc(flags: dict[str, str]) -> None:
