@@ -2529,8 +2529,8 @@
         "command_injection.environment-manipulation"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51100108375",
-      "note": "HTB Magic reconstruction. PR-head CI #51100108375 passed one fresh-target external-player Web -> User -> Root path. SQLi login bypass, valid JPEG/PHP polyglot upload, www-data Web Flag, database admin-record password recovery, su to theseus/User Flag, and SUID sysinfo PATH hijack/Root Flag all passed. Desktop Chromium business acceptance, local assets/font, upload persistence, container health and all three Manifest 0.1.0 Flag comparisons also passed. Image publication awaits merge to main.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51107047936",
+      "note": "HTB Magic reconstruction. PR #391 merged to main. Main GHCR ghcr.io/10010100111000/attackbox-labs:magic-v1.0.0 published with immutable tag ghcr.io/10010100111000/attackbox-labs:magic-sha-df4121b0fe2f, digest sha256:de83998d7360bed3899b7f60d77ea1b171c7146e04c54235d5147048e924b1ac; publication CI #51108494521. Fresh-target external-player Web -> User -> Root E2E and desktop Chromium business acceptance passed in CI #51107047936.",
       "variant_profile": {
         "technology": "Ubuntu 18.04, Apache 2.4, PHP 7.3.33 mod_php, MySQL 5.7.42, OpenSSH, C++ SUID sysinfo",
         "initial_discovery": "Public image gallery and member login page",
@@ -2542,8 +2542,8 @@
       "skill_mapping_stage": "single_target_external_player_web_user_root_full_chain_e2e_passed",
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/magic-browser-smoke.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51100108375",
-      "e2e_ci_commit": "53084f748735bad6fd91592bcb04b472f7883bee",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51107047936",
+      "e2e_ci_commit": "e6ab2a6ff9d2071443e726150f3efa7ffe49d3dc",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "challenge_slugs": [
         "magic-web",
@@ -2558,11 +2558,18 @@
         "web": "passed",
         "user": "passed",
         "root": "passed",
-        "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51100108375",
+        "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51107047936",
         "scope": "One fresh target and one uninterrupted external attacker path: SQLi login bypass -> valid JPEG/PHP upload -> Web Flag -> database admin-record password reuse -> su theseus/User Flag -> SUID sysinfo PATH hijack/Root Flag. All three retrieved values matched the immutable 0.1.0 release manifest.",
         "browser_business": "passed",
         "container_health": "passed"
-      }
+      },
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:magic-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:magic-sha-df4121b0fe2f",
+      "published_image_digest": "sha256:de83998d7360bed3899b7f60d77ea1b171c7146e04c54235d5147048e924b1ac",
+      "published_image_version": "1.0.0",
+      "published_commit": "df4121b0fe2f212d5442e7528e7b4860c7c66039",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51108494521",
+      "release_gate": "merged_main_ghcr_published"
     },
     {
       "id": "mailroom",
