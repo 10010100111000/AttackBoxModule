@@ -2258,8 +2258,8 @@
       "validated_skills": [],
       "implemented_skills": [],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039019416",
-      "note": "HTB Lame reconstruction includes real upstream Samba 3.0.20, DistCC 2.18.3, Nmap 4.53 and clean upstream vsftpd 2.3.4 builds. External full-chain E2E #35 passed from a fresh target: Samba username-map RCE -> Root; and DistCC -> daemon -> SUID Nmap interactive -> Root. Both paths retrieved and matched User/Root Manifest Flags. Known variances: Debian Bookworm rather than Ubuntu 8.04; OpenSSH 9.2p1 rather than 4.7p1; clean vsftpd 2.3.4 source reproduces the externally visible FTP behavior but not the compromised archive's local 6200 listener (closed rather than firewall-filtered); zsh is used as /bin/sh to preserve the historical SUID shell behavior under the modern base.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51046932575",
+      "note": "HTB Lame reconstruction includes real upstream Samba 3.0.20, DistCC 2.18.3, Nmap 4.53 and clean upstream vsftpd 2.3.4 builds. External full-chain E2E on the merged main commit passed: Samba username-map RCE -> Root; and DistCC -> daemon -> SUID Nmap interactive -> Root. Both paths retrieved and matched User/Root Manifest Flags. GHCR v1.0.0 is published as ghcr.io/10010100111000/attackbox-labs:lame-v1.0.0 (immutable lame-sha-688807f82e73; digest sha256:41ce67365f219fe94e00dea0d762e3655ff829b3d84b20d40302bf24bc020b68). Known variances: Debian Bookworm rather than Ubuntu 8.04; OpenSSH 9.2p1 rather than 4.7p1; clean vsftpd 2.3.4 source omits the compromised archive's local 6200 listener (closed rather than firewall-filtered); zsh is used as /bin/sh to preserve historical SUID shell behavior under the modern base.",
       "variant_profile": {
         "technology": "Debian bookworm-slim; Samba 3.0.20; DistCC 2.18.3; Nmap 4.53; vsftpd 2.3.4; OpenSSH 9.2p1",
         "initial_discovery": "Port and version reconnaissance across FTP 21, SSH 22, SMB 139/445 and DistCC 3632; anonymous FTP is an empty rabbit hole",
@@ -2271,8 +2271,8 @@
       "skill_mapping_stage": "full_chain_e2e_passed",
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/lame-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039019416",
-      "e2e_ci_commit": "770cdf3f80e53107a888aab7729390658417ba12",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51046932575",
+      "e2e_ci_commit": "688807f82e73b302dbc86031eb08091dcaa608a3",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "challenge_slugs": [
         "lame"
