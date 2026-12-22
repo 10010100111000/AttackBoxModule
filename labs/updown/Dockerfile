@@ -12,6 +12,7 @@ RUN apt-get update \
  && python2.7 /tmp/get-pip.py pip==20.3.4 \
  && python2.7 -m pip install --no-cache-dir requests==2.27.1 urllib3==1.26.18 chardet==4.0.0 idna==2.10 certifi==2021.10.8 \
  && rm -f /tmp/get-pip.py \
+ && ln -sf /usr/bin/python2.7 /usr/bin/python \
  && mkdir -p /run/sshd /var/lib/siteisup /opt/updown/flags /opt/updown/host \
       /home/developer/dev /home/developer/.ssh /var/www/html/releases \
  && a2enmod php7.4 setenvif access_compat \
