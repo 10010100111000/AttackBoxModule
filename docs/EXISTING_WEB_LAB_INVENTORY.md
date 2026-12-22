@@ -9,22 +9,22 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **75 台 Lab**
+- **76 台 Lab**
 - **30 台统一 E2E 通过**
-- **39 台专用完整攻击链 CI 通过**
+- **40 台专用完整攻击链 CI 通过**
 - **6 台专用分段利用 E2E 通过**
 - **0 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：75 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：76 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、222 个细分技能**，以 Lab 为单位统计。
-- **69 / 72 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
+- **70 / 73 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **3 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **95 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **227 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
+- **229 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -112,6 +112,7 @@
 | Underpass | [E2E evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/50346274344) | Catalog records the latest IP-first full player chain from SNMP discovery through daloRADIUS credential recovery, SSH User and Mosh UDP Root; independent stage checks also passed. |
 | Timing | [E2E evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/50794243733) | Single Ubuntu 18.04 container; LFI `php://filter` source read, login timing oracle, Mass Assignment `role=1`, predictable `.jpg` upload + LFI execution as `www-data`, `/opt/source-files-backup.zip` git history credential reuse (`aaron` SSH), and `sudo /usr/bin/netutils` (`axel`) root SSH key write; all 4 Flags, Challenges, and restart idempotency passed. |
 
+| Postman | [完整外部玩家路径 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/50998119389) | Redis 未授权持久化写入 SSH 公钥 → redis SSH → Matt 凭据复用 → Webmin 1.910 CVE-2019-12840 → Root；两枚 Flag、健康检查与重启幂等性均通过。 |
 ## 其余 main Lab
 
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
