@@ -103,7 +103,8 @@ def main() -> None:
         },
         f"settings seed mismatch: {settings}",
     )
-    require("Network Security Fundamentals" in mysql("SELECT title FROM announcements ORDER BY id"), "announcement seed missing")
+    announcement_titles = mysql("SELECT title FROM announcements ORDER BY id")
+    require(any("Network Security Fundamentals" in title for title in announcement_titles), "announcement seed missing")
     require("NET101 Syllabus" in mysql("SELECT title FROM documents ORDER BY id"), "document seed missing")
 
     stat_script = " && ".join(

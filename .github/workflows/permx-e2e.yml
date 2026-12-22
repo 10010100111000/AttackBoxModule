@@ -180,7 +180,7 @@ jobs:
             -v "$GITHUB_WORKSPACE:/workspace" \
             -w /workspace \
             mcr.microsoft.com/playwright/python:v1.56.0-noble \
-            bash -lc 'pip install --disable-pip-version-check playwright==1.56.0 && python labs/permx/tests/browser_smoke.py'
+            bash -lc 'python3 labs/permx/tests/browser_smoke.py'
 
       - name: Restart target and verify persistence
         run: |
