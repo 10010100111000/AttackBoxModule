@@ -10,6 +10,7 @@ TFTP_FLAG='TTP{footprinting_tftp_93f6a1}'
 REDIS_FLAG='TTP{footprinting_redis_1c72f0}'
 MEMCACHED_FLAG='TTP{footprinting_memcached_5b84e3}'
 WEBDAV_FLAG='TTP{footprinting_webdav_8d10b4}'
+RSH_FLAG='TTP{footprinting_rsh_6c91e4}'
 printf 'Northstar FTP release note.\n' > "/srv/ftp/public/quarterly-report_${FTP_FLAG}.txt"
 printf 'Northstar SMB operations note.\n' > "/srv/samba/public/operations-note_${SMB_FLAG}.txt"
 printf 'Northstar rsync release archive.\n' > "/srv/rsync/releases/release-index_${RSYNC_FLAG}.txt"
@@ -25,6 +26,15 @@ printf 'pi:1234567\n' | chpasswd
 printf 'Northstar legacy remote access note.\nTelnet service flag: TTP{footprinting_telnet_4f82b9}\n' > /home/pi/telnet-note.txt
 chown pi:pi /home/pi/telnet-note.txt
 chmod 0640 /home/pi/telnet-note.txt
+
+useradd --create-home --shell /bin/bash backup
+printf 'backup:Northstar-Backup-Only-2026\n' | chpasswd
+printf '+ +\n' > /home/backup/.rhosts
+chown backup:backup /home/backup/.rhosts
+chmod 0600 /home/backup/.rhosts
+printf 'Northstar backup access note.\nRSH trust marker: %s\n' "$RSH_FLAG" > /home/backup/rsh-note.txt
+chown backup:backup /home/backup/rsh-note.txt
+chmod 0640 /home/backup/rsh-note.txt
 
 useradd --create-home --shell /bin/bash guest
 useradd --create-home --shell /bin/bash admin
