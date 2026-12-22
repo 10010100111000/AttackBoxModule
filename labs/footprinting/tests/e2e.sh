@@ -28,7 +28,7 @@ RADIUS_FLAG='TTP{footprinting_radius_6b20d4}'
 IRC_FLAG='TTP{footprinting_irc_8a41d2}'
 
 ftp_scan="$(nmap -Pn -n -sV --version-light -p 21 "$HOST")"
-grep -Eq '21/tcp[[:space:]]+open[[:space:]]+ftp[[:space:]]+vsftpd 3\\.0\\.3' <<<"$ftp_scan"
+grep -Fq 'vsftpd 3.0.3' <<<"$ftp_scan"
 echo "PASS FTP: Nmap service and version identification"
 
 ftp_listing="$(curl --fail --silent --show-error "ftp://${HOST}/public/")"
