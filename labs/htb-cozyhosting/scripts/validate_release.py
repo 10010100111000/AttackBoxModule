@@ -56,6 +56,7 @@ def main() -> None:
         "server.address=127.0.0.1",
         "server.servlet.session.timeout=5m",
         "management.endpoints.web.exposure.include=health,beans,env,sessions,mappings",
+        "spring.datasource.url=jdbc:postgresql://localhost:5432/cozyhosting",
         "spring.datasource.password=Vg&nvzAQ7XxR",
     ):
         if required not in properties:
