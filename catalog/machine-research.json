@@ -107,7 +107,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "networked",
-    "note": "Networked is selected and currently being implemented on feat/networked-lab. Keep one active Lab at a time; complete browser, normal-business and full external-player E2E before merge.",
+    "note": "Networked is selected and currently being implemented on feat/networked-lab. Complete browser, normal-business and full external-player E2E before merge.",
     "items": [
       {
         "id": "networked",
