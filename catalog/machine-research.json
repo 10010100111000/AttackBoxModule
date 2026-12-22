@@ -104,9 +104,29 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": null,
-    "note": "Previse 已完成并合并到 main（PR #269）。完整玩家 E2E、23 项 PR 全仓回归、主分支课程一致性和镜像构建检查均通过。GHCR 尚未发布；发布需显式 workflow dispatch。当前没有正在制作的 Lab，下一台靶机待选择。",
+    "recommended_next": "linkvortex",
+    "note": "LinkVortex is the active single-machine reconstruction on lab/htb-linkvortex-rebuild-20261222. Ghost runtime, normal business seed, exposed source metadata and player/browser acceptance are being implemented; Docker build and E2E evidence remain pending.",
     "items": [
+      {
+        "platform": "htb",
+        "id": "linkvortex",
+        "name": "LinkVortex",
+        "status": "implementation_in_progress",
+        "priority": "P1",
+        "branch": "lab/htb-linkvortex-rebuild-20261222",
+        "scope": "faithful_single_machine_reconstruction",
+        "source_url": "https://www.hackthebox.com/machines/linkvortex",
+        "writeup_url": "https://0xdf.gitlab.io/2025/04/12/htb-linkvortex.html",
+        "source_lock": "labs/linkvortex/SOURCE-LOCK.md",
+        "implementation_plan": "docs/research/LINKVORTEX_PRODUCTION_PLAN.md",
+        "intended_stages": [
+          "Ghost 5.58.0 public blog and development VHost source-metadata discovery",
+          "Ghost authenticated content-import vulnerability and production configuration disclosure",
+          "Local SSH user access through the disclosed service credential",
+          "Sudo-authorized symlink cleanup permission boundary and root-stage access"
+        ],
+        "note": "Selected from the frozen HTB candidate set. The new branch was created from current main after verifying the older lab/htb-linkvortex branch was stale. Runtime and browser acceptance are in progress; do not treat this as released or E2E-complete."
+      },
       {
         "platform": "htb",
         "id": "previse",
@@ -2343,13 +2363,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "07 Dec 2024",
-        "status": "not_reviewed",
+        "status": "implementation_in_progress",
         "existing_lab_id": null,
-        "priority": null,
+        "priority": "P1",
         "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "Selected for single-machine reconstruction from the frozen candidate set; old stale branch was not reused.",
         "tags": [
           "subdomain",
           "ffuf",
@@ -2372,7 +2392,9 @@
           "apache-servertokens",
           "oscp-like-v3"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2025/04/12/htb-linkvortex.html"
+        "writeup_url": "https://0xdf.gitlab.io/2025/04/12/htb-linkvortex.html",
+        "branch": "lab/htb-linkvortex-rebuild-20261222",
+        "note": "Clean implementation branch created from current main. Runtime build, normal business and full player-path E2E are not yet verified."
       },
       {
         "id": "blockblock",
@@ -13787,24 +13809,13 @@
     "next_phase": "single_machine_reconstruction_then_evidence_based_consolidation",
     "user_approved_exception": "The frozen candidate set is not expanded proactively. A single additional source machine may be added only after explicit user approval; HTB CodePartTwo was explicitly approved on 2026-12-05."
   },
-  "selected_next_new_lab": null,
+  "selected_next_new_lab": "linkvortex",
   "active_lab": {
-    "id": "previse",
-    "branch": "lab/htb-previse",
-    "status": "completed",
-    "challenges": [
-      "previse-web",
-      "previse-user",
-      "previse-root"
-    ],
-    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48520720822",
-    "note": "Previse 已通过 PR #269 合并到 main（commit 134f02c3a031530ce91c721de17454174f924ce6）。专用完整玩家 E2E #126、PR-wide 23/23 检查和主分支课程一致性通过。五枚 Flag、七道 Quiz、三个累计 Challenge、正常业务、桌面 Chromium、重启与镜像安全验收全部完成。GHCR 未发布，需显式 workflow dispatch；Worker 部署不在本次范围。",
-    "pull_request": {
-      "number": 269,
-      "url": "https://github.com/10010100111000/AttackBoxModule/pull/269",
-      "draft": false,
-      "merged": true,
-      "merge_commit": "134f02c3a031530ce91c721de17454174f924ce6"
-    }
+    "id": "linkvortex",
+    "branch": "lab/htb-linkvortex-rebuild-20261222",
+    "status": "implementation_in_progress",
+    "challenges": [],
+    "evidence": null,
+    "note": "Clean branch from current main. Ghost 5.58.0 runtime, business seed, exposed Git metadata and real service topology are under implementation. Full player-path acceptance and Challenge authoring remain open."
   }
 }
