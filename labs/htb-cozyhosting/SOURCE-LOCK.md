@@ -9,7 +9,8 @@
 - Original difficulty / OS: Easy / Linux
 - Primary reference: https://0xdf.gitlab.io/2024/03/02/htb-cozyhosting.html
 - Independent cross-check: https://blog.hackersonsteroids.org/posts/htb-cozyhosting/
-- Additional cross-check: https://robin.sache.dev/cybersecurity/hack-the-box/2023/12/30/cozyhosting.html
+- Additional cross-check: https://samarthdad.com/posts/hackthebox-cozyhosting/
+- Independent technical notes: https://github.com/het-desai/hackthebox/blob/main/cozyhosting/write-up.md
 
 ## Confirmed original environment
 
@@ -134,5 +135,6 @@ The landing page, login, dashboard and host-registration views are reconstructed
 
 - 0xdf, HTB CozyHosting: https://0xdf.gitlab.io/2024/03/02/htb-cozyhosting.html
 - Guilherme Alves, CozyHosting: https://blog.hackersonsteroids.org/posts/htb-cozyhosting/
-- Robin Sache, CozyHosting: https://robin.sache.dev/cybersecurity/hack-the-box/2023/12/30/cozyhosting.html
+- Samarth Dad, CozyHosting: https://samarthdad.com/posts/hackthebox-cozyhosting/
+- Het Desai, CozyHosting: https://github.com/het-desai/hackthebox/blob/main/cozyhosting/write-up.md
 - Spring Boot 3.0.2 Actuator and Spring Session behavior are exercised through the actual pinned dependencies in the Lab.
