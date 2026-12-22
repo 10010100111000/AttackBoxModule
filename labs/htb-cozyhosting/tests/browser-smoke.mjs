@@ -73,6 +73,7 @@ try {
   });
 
   await mobile.getByRole("button", { name: "Toggle navigation" }).click();
+  await mobile.locator("#mainNav").waitFor({ state: "visible", timeout: 5000 });
   assert.equal(
     await mobile.locator("#mainNav").evaluate((element) => element.classList.contains("show")),
     true,
