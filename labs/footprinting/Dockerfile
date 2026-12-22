@@ -8,7 +8,7 @@ RUN apt-get update \
     'postfix postfix/main_mailer_type select Internet Site' \
     'slapd slapd/no_configuration boolean true' \
     'slapd slapd/domain string northstar.ttp' | debconf-set-selections \
- && apt-get install -y --no-install-recommends apache2 bind9 bind9-utils openssh-server vsftpd samba rsync tftpd-hpa snmpd redis-server memcached supervisor procps bash ca-certificates postfix dovecot-imapd dovecot-pop3d slapd mariadb-server postgresql inetutils-telnetd openbsd-inetd rsh-redone-server \
+ && apt-get install -y --no-install-recommends apache2 bind9 bind9-utils openssh-server vsftpd samba rsync tftpd-hpa snmpd redis-server memcached supervisor procps bash ca-certificates postfix dovecot-imapd dovecot-pop3d slapd mariadb-server postgresql inetutils-telnetd openbsd-inetd rsh-redone-server efingerd \
  && test -x /usr/sbin/in.rshd \
  && a2enmod dav dav_fs \
  && rm -rf /var/lib/apt/lists/* /var/www/html/* \
@@ -23,6 +23,9 @@ RUN apt-get update \
 COPY config/postfix-main.cf /etc/postfix/main.cf
 COPY config/dovecot.conf /etc/dovecot/dovecot.conf
 COPY config/inetd.conf /etc/inetd.conf
+COPY config/efingerd-list /etc/efingerd/list
+COPY config/efingerd-luser /etc/efingerd/luser
+COPY config/efingerd-nouser /etc/efingerd/nouser
 COPY config/slapd.conf /etc/ldap/slapd.conf
 COPY config/mariadb.cnf /etc/mysql/mariadb.conf.d/50-server.cnf
 COPY config/mariadb-init.sql /opt/footprinting/mariadb-init.sql
@@ -38,8 +41,9 @@ COPY scripts/entrypoint.sh /usr/local/bin/footprinting-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/footprinting-healthcheck
 COPY scripts/start-redis.sh /usr/local/bin/footprinting-start-redis
 COPY scripts/start-memcached.sh /usr/local/bin/footprinting-start-memcached
-RUN chmod 0755 /usr/local/bin/footprinting-start-postgres \
+RUN chmod 0755 /etc/efingerd/list /etc/efingerd/luser /etc/efingerd/nouser \
+ && chmod 0755 /usr/local/bin/footprinting-start-postgres \
  && chmod 0700 /usr/local/bin/footprinting-seed-postgres /usr/local/bin/footprinting-start-mariadb /usr/local/bin/footprinting-entrypoint /usr/local/bin/footprinting-healthcheck /usr/local/bin/footprinting-start-redis /usr/local/bin/footprinting-start-memcached
-EXPOSE 21 22 23 25 53/tcp 53/udp 69/udp 80 110 139 143 3306 389 445 514 5432 873 161/udp 6379 11211
+EXPOSE 21 22 23 25 79 53/tcp 53/udp 69/udp 80 110 139 143 3306 389 445 514 5432 873 161/udp 6379 11211
 HEALTHCHECK --interval=20s --timeout=8s --start-period=35s --retries=3 CMD ["/usr/local/bin/footprinting-healthcheck"]
 ENTRYPOINT ["/usr/local/bin/footprinting-entrypoint"]
