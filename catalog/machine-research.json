@@ -73,8 +73,9 @@
         "existing_lab": 50,
         "not_reviewed": 204,
         "completed": 3,
-        "e2e_passed_pending_merge": 5,
-        "implementation_in_progress": 1
+        "merged_main_ghcr_published": 1,
+        "implementation_in_progress": 1,
+        "e2e_passed_pending_merge": 4
       }
     },
     "offsec_pg_linux": {
@@ -106,7 +107,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "broscience",
-    "note": "当前选定 HTB BroScience：完整 Web → User → Root、桌面 Chromium 与重启验收均通过，PR #377 待合并；GHCR 尚未发布。当前其他已选项目保持原有队列状态。",
+    "note": "当前选定 HTB BroScience：最终 main 同步版本的完整 Web → User → Root、桌面 Chromium 与重启验收均通过，PR #377 待合并；GHCR 尚未发布。",
     "items": [
       {
         "platform": "htb",
@@ -650,7 +651,7 @@
         "platform": "htb",
         "id": "linkvortex",
         "name": "LinkVortex",
-        "status": "e2e_passed_pending_merge",
+        "status": "merged_main_ghcr_published",
         "priority": "P1",
         "branch": "lab/htb-linkvortex-rebuild-20261222",
         "scope": "faithful_single_machine_reconstruction",
@@ -664,7 +665,24 @@
           "Local SSH user access through the disclosed service credential",
           "Sudo-authorized symlink cleanup permission boundary and root-stage access"
         ],
-        "note": "CI 51033843269 passed the full external Ghost CVE-2023-40028 -> Bob SSH -> Root SSH player chain, exact User/Root Flags, Chromium, restart persistence and original filesystem permissions. Image 336,201,761 bytes; runtime sample 581 MiB / 115 PIDs. Standalone Web-to-User and cumulative Root Challenges plus their contract validator pass. Awaiting user review before creating a draft PR; no PR, merge or image publication."
+        "note": "PR #379 merged into main as f7930768cdf9024a236d25cad83edc63c6354b4c. Main-branch full external Ghost CVE-2023-40028 -> SMTP credential -> Bob SSH/User Flag -> original double-symlink sudo cleanup -> root SSH/Root Flag E2E passed in CI #51039698599. Curriculum consistency #51039698762 passed. GHCR release v1.0.1 published from main metadata commit e02a3ad8cb9a6bc9855842aa99fd4bb6ed8327f9: ghcr.io/10010100111000/attackbox-labs:linkvortex-v1.0.1; immutable tag ghcr.io/10010100111000/attackbox-labs:linkvortex-sha-e02a3ad8cb9a; digest sha256:d46b396b04d015089e76c27a40e3cc4dfcca064836a08db8d4b911f58d7996b0. Previous immutable v1.0.0 remains recorded in image history. Image 336,201,761 bytes; runtime sample 581 MiB / 115 PIDs. Worker deployment remains a separate platform operation.",
+        "merge_status": "merged",
+        "pr_number": 379,
+        "merge_commit": "f7930768cdf9024a236d25cad83edc63c6354b4c",
+        "verification": {
+          "full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039698599",
+          "curriculum": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039698762",
+          "image_publish": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51040899070",
+          "main_commit": "e02a3ad8cb9a6bc9855842aa99fd4bb6ed8327f9",
+          "ghcr_image": "ghcr.io/10010100111000/attackbox-labs:linkvortex-v1.0.1",
+          "ghcr_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:linkvortex-sha-e02a3ad8cb9a",
+          "digest": "sha256:d46b396b04d015089e76c27a40e3cc4dfcca064836a08db8d4b911f58d7996b0",
+          "image_bytes": 336201761,
+          "runtime_memory": "581 MiB",
+          "pids": 115,
+          "main_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039698599",
+          "image_version": "1.0.1"
+        }
       },
       {
         "platform": "htb",
@@ -690,7 +708,7 @@
           "information_disclosure.chain-credential",
           "command_injection.basic-rce"
         ],
-        "note": "HTB BroScience 原题复刻、正常业务、三道独立起步 Challenge、三枚版本化 Flag 和完整玩家链均已完成；Actions #51040322616 在一台全新目标上通过 Web → User → Root、桌面 Chromium 与重启持久性。PR #377 待合并；GHCR 尚未发布。",
+        "note": "HTB BroScience 原题复刻、正常业务、三道独立起步 Challenge、三枚版本化 Flag 和完整玩家链均已完成；Actions #51041029587 在一台全新目标上通过 Web → User → Root、桌面 Chromium 与重启持久性。PR #377 待合并；GHCR 尚未发布。",
         "challenges": [
           "broscience-web",
           "broscience-user",
@@ -702,8 +720,8 @@
           "restart_persistence": "passed",
           "desktop_chromium": "passed",
           "ghcr_publication": "not_started",
-          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51040322616",
-          "commit": "4e2d3da54ee315f7f38e0a576d63cfff314f23f9"
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51041029587",
+          "commit": "d21b57f8e84fef4fb09538d6c2fcc2aa7e519898"
         }
       }
     ],
@@ -2404,7 +2422,7 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "07 Dec 2024",
-        "status": "e2e_passed_pending_merge",
+        "status": "merged_main_ghcr_published",
         "existing_lab_id": null,
         "priority": "P1",
         "queue_order": null,
@@ -2435,7 +2453,10 @@
         ],
         "writeup_url": "https://0xdf.gitlab.io/2025/04/12/htb-linkvortex.html",
         "branch": "lab/htb-linkvortex-rebuild-20261222",
-        "note": "Full external Ghost CVE-2023-40028 -> SMTP credential -> Bob SSH/User Flag -> double-symlink sudo cleanup -> root SSH/Root Flag passed CI 51033843269. Normal Ghost business, desktop Chromium, restart persistence and original filesystem permissions pass. Image 336,201,761 bytes; runtime sample 581 MiB / 115 PIDs. Two standalone Challenge files and their contract validation pass. Awaiting user review before draft PR; no PR/merge/image publication."
+        "note": "PR #379 merged into main as f7930768cdf9024a236d25cad83edc63c6354b4c. Main-branch full external Ghost CVE-2023-40028 -> SMTP credential -> Bob SSH/User Flag -> original double-symlink sudo cleanup -> root SSH/Root Flag E2E passed in CI #51039698599. Curriculum consistency #51039698762 passed. GHCR release v1.0.1 published from main metadata commit e02a3ad8cb9a6bc9855842aa99fd4bb6ed8327f9: ghcr.io/10010100111000/attackbox-labs:linkvortex-v1.0.1; immutable tag ghcr.io/10010100111000/attackbox-labs:linkvortex-sha-e02a3ad8cb9a; digest sha256:d46b396b04d015089e76c27a40e3cc4dfcca064836a08db8d4b911f58d7996b0. Previous immutable v1.0.0 remains recorded in image history. Image 336,201,761 bytes; runtime sample 581 MiB / 115 PIDs. Worker deployment remains a separate platform operation.",
+        "merge_status": "merged",
+        "pr_number": 379,
+        "merge_commit": "f7930768cdf9024a236d25cad83edc63c6354b4c"
       },
       {
         "id": "blockblock",
@@ -13866,7 +13887,7 @@
       "challenges/broscience-user/社区账户与主机访问.md",
       "challenges/broscience-root/证书维护任务审查.md"
     ],
-    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51040322616",
+    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51041029587",
     "note": "最终 PR head 完整 Web → User → Root 玩家 E2E、正常业务、桌面 Chromium、重启持久性均通过；PR #377 待合并，镜像未发布。"
   }
 }
