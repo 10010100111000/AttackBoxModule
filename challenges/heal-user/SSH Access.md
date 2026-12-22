@@ -14,10 +14,10 @@ Heal 的简历平台与反馈调查服务共同处理账户资料和服务配置
 从 `http://heal.ttp` 开始完成必要的 Web 侧检查，继续评估关联服务的账户资料与配置，最终取得普通 Linux 账户的 SSH 访问权限。
 
 ~~~quiz
-title: 调查平台扩展执行结果
+title: LimeSurvey 扩展执行结果
 kind: flag
 prompt: |
-  提交完成 Web 业务目标后取得的完整 Flag。
+  提交通过 LimeSurvey 扩展执行阶段取得的完整 Flag。
 match: trim
 answer: "TTP{m7q2v5k3n6x4p2ra}"
 ~~~

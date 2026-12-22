@@ -12,10 +12,10 @@ Heal 将在线应用、调查管理和内部基础设施服务部署在同一主
 从 `http://heal.ttp` 开始完成整条评估链，最终取得系统 Root 权限，并提交各阶段对应的 Flag。
 
 ~~~quiz
-title: 调查平台扩展执行结果
+title: LimeSurvey 扩展执行结果
 kind: flag
 prompt: |
-  提交完成 Web 业务目标后取得的完整 Flag。
+  提交通过 LimeSurvey 扩展执行阶段取得的完整 Flag。
 match: trim
 answer: "TTP{m7q2v5k3n6x4p2ra}"
 ~~~
@@ -30,7 +30,7 @@ answer: "TTP{c4n7p2w5r6x3m7qa}"
 ~~~
 
 ~~~quiz
-title: 受保护的系统文件
+title: Consul 服务检查结果
 kind: flag
 prompt: |
   提交通过本机内部服务以 Root 身份读取到的完整 Flag。
