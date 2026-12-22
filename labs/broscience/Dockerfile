@@ -34,6 +34,7 @@ COPY config/sshd_config /etc/ssh/sshd_config
 COPY scripts/entrypoint.sh /usr/local/bin/broscience-entrypoint
 COPY scripts/renew_cert.sh /opt/renew_cert.sh
 COPY scripts/cron.sh /root/cron.sh
+COPY scripts/webappreset.sh /root/webappreset.sh
 COPY sql/seed.sql /opt/broscience/seed.sql
 COPY flags/web.txt /opt/broscience/flags/web.txt
 COPY flags/user.txt /home/bill/user.txt
@@ -44,8 +45,8 @@ RUN set -eux; \
     rm -f /var/www/html/images/bench.png.b64; \
     a2dissite 000-default default-ssl; \
     a2ensite broscience; \
-    chown root:root /opt/renew_cert.sh /root/cron.sh /root/root.txt; \
-    chmod 0755 /usr/local/bin/broscience-entrypoint /opt/renew_cert.sh /root/cron.sh; \
+    chown root:root /opt/renew_cert.sh /root/cron.sh /root/webappreset.sh /root/root.txt; \
+    chmod 0755 /usr/local/bin/broscience-entrypoint /opt/renew_cert.sh /root/cron.sh /root/webappreset.sh; \
     chmod 0600 /root/root.txt /home/bill/user.txt; \
     chown bill:bill /home/bill/user.txt; \
     chmod 0640 /opt/broscience/flags/web.txt; \
