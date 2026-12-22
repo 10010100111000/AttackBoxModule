@@ -2257,26 +2257,26 @@
       "secondary_categories": [],
       "validated_skills": [],
       "implemented_skills": [],
-      "lab_ci_status": "partial",
+      "lab_ci_status": "full_chain_ci",
       "evidence": null,
-      "note": "HTB Lame reconstruction now includes real upstream Samba 3.0.20, DistCC 2.18.3, Nmap 4.53 and clean upstream vsftpd 2.3.4 builds. Samba username-map RCE and the DistCC -> daemon -> SUID Nmap interactive path are both under external player E2E verification. Known variances: Debian Bookworm rather than Ubuntu 8.04; OpenSSH 9.2p1 rather than 4.7p1; clean vsftpd 2.3.4 source reproduces the externally visible FTP behavior but not the compromised archive's local 6200 listener (closed rather than firewall-filtered); zsh is used as /bin/sh to preserve the historical SUID shell behavior under the modern base.",
+      "note": "HTB Lame reconstruction includes real upstream Samba 3.0.20, DistCC 2.18.3, Nmap 4.53 and clean upstream vsftpd 2.3.4 builds. External full-chain E2E #33 passed from a fresh target: Samba username-map RCE -> Root; and DistCC -> daemon -> SUID Nmap interactive -> Root. Both paths retrieved and matched User/Root Manifest Flags. Known variances: Debian Bookworm rather than Ubuntu 8.04; OpenSSH 9.2p1 rather than 4.7p1; clean vsftpd 2.3.4 source reproduces the externally visible FTP behavior but not the compromised archive's local 6200 listener (closed rather than firewall-filtered); zsh is used as /bin/sh to preserve the historical SUID shell behavior under the modern base.",
       "variant_profile": {
         "technology": "Debian bookworm-slim; Samba 3.0.20; DistCC 2.18.3; Nmap 4.53; vsftpd 2.3.4; OpenSSH 9.2p1",
         "initial_discovery": "Port and version reconnaissance across FTP 21, SSH 22, SMB 139/445 and DistCC 3632; anonymous FTP is an empty rabbit hole",
         "key_constraint_or_mechanism": "Samba 3.0.20 username map script command execution (CVE-2007-2447), DistCC remote command execution as daemon, and SUID Nmap 4.53 interactive shell escape",
         "attack_path": "Independent routes from a fresh target: SMB username-map script -> root; or DistCC -> daemon -> SUID Nmap interactive mode -> root",
         "incremental_learning_value": "Distinguishes a misleading legacy FTP entry from reachable attack surface, then compares two independent network-service footholds and a local SUID privilege boundary.",
-        "confidence": "upstream_components_locked_and_building_external_full_chain_e2e_pending"
+        "confidence": "external_full_chain_e2e_passed_with_documented_reconstruction_variances"
       },
-      "skill_mapping_stage": "source_verified_full_chain_e2e_pending",
-      "e2e_ci_status": "pending",
+      "skill_mapping_stage": "full_chain_e2e_passed",
+      "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/lame-e2e.yml",
       "challenge_slugs": [
         "lame"
       ],
       "e2e_ci_type": "dedicated_lab_full_chain",
-      "e2e_ci_evidence": null,
-      "e2e_ci_commit": null
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51038524086",
+      "e2e_ci_commit": "b660943a6880b03ce7738cd800021372b1445f9e"
     },
     {
       "id": "ledger",
