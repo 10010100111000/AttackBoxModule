@@ -690,7 +690,7 @@
           "information_disclosure.chain-credential",
           "command_injection.basic-rce"
         ],
-        "note": "HTB BroScience 原题复刻、正常业务、三道独立起步 Challenge、三枚版本化 Flag 和完整玩家链均已完成；Actions #51039028158 在一台全新目标上通过 Web → User → Root、桌面 Chromium 与重启持久性。PR #377 待合并；GHCR 尚未发布。",
+        "note": "HTB BroScience 原题复刻、正常业务、三道独立起步 Challenge、三枚版本化 Flag 和完整玩家链均已完成；Actions #51040322616 在一台全新目标上通过 Web → User → Root、桌面 Chromium 与重启持久性。PR #377 待合并；GHCR 尚未发布。",
         "challenges": [
           "broscience-web",
           "broscience-user",
@@ -702,8 +702,8 @@
           "restart_persistence": "passed",
           "desktop_chromium": "passed",
           "ghcr_publication": "not_started",
-          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039028158",
-          "commit": "b97dc8d0e26d5838129f4fa645bac48a8f882367"
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51040322616",
+          "commit": "4e2d3da54ee315f7f38e0a576d63cfff314f23f9"
         }
       }
     ],
@@ -13866,7 +13866,7 @@
       "challenges/broscience-user/社区账户与主机访问.md",
       "challenges/broscience-root/证书维护任务审查.md"
     ],
-    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039028158",
+    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51040322616",
     "note": "最终 PR head 完整 Web → User → Root 玩家 E2E、正常业务、桌面 Chromium、重启持久性均通过；PR #377 待合并，镜像未发布。"
   }
 }
