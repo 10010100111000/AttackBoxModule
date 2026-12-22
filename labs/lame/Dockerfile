@@ -68,12 +68,29 @@ RUN set -eux; \
     make -j"$(nproc)"; \
     make install
 
+FROM debian:bookworm-slim AS vsftpd-build
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential ca-certificates curl libcap-dev libcrypt-dev libpam0g-dev \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN set -eux; \
+    curl -fsSL "https://security.appspot.com/downloads/vsftpd-2.3.4.tar.gz" -o /tmp/vsftpd-2.3.4.tar.gz; \
+    echo "b466edf96437afa2b2bea6981d4ab8b0204b83ca0a2ac94bef6b62b42cc71a5a  /tmp/vsftpd-2.3.4.tar.gz" | sha256sum -c -; \
+    mkdir -p /src/vsftpd; \
+    tar -xzf /tmp/vsftpd-2.3.4.tar.gz --strip-components=1 -C /src/vsftpd; \
+    rm -f /tmp/vsftpd-2.3.4.tar.gz; \
+    cd /src/vsftpd; \
+    make -j"$(nproc)" vsftpd
+
 FROM debian:bookworm-slim
 
 ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    ca-certificates libpopt0 openssh-server procps vsftpd zlib1g \
+    ca-certificates libcap2 libcrypt1 libpopt0 libpam0g libssl3 openssh-server procps zlib1g \
  && rm -rf /var/lib/apt/lists/* \
  && useradd -m -u 1000 -d /home/makis -s /bin/bash makis \
  && mkdir -p /run/sshd /var/run/vsftpd/empty /srv/ftp /var/lib/samba/printers /var/log
@@ -81,6 +98,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY --from=samba-build /usr/local/samba /usr/local/samba
 COPY --from=distcc-build /usr/local/distcc /usr/local/distcc
 COPY --from=nmap-build /usr/local/nmap /usr/local/nmap
+COPY --from=vsftpd-build /src/vsftpd/vsftpd /usr/sbin/vsftpd
 COPY config/smb.conf /usr/local/samba/lib/smb.conf
 COPY config/vsftpd.conf /etc/vsftpd.conf
 COPY scripts/mapusers.sh /usr/local/samba/bin/mapusers.sh
