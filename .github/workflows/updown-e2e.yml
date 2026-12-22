@@ -6,8 +6,6 @@ on:
       - lab/htb-updown-final
     paths:
       - "labs/updown/**"
-      - "challenges/updown-web/**"
-      - "challenges/updown/**"
       - ".github/workflows/updown-e2e.yml"
   workflow_dispatch:
 
