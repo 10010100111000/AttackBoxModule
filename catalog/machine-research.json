@@ -10651,12 +10651,12 @@
         },
         "implementation_evidence": {
           "workflow": ".github/workflows/lame-e2e.yml",
-          "status": "merged_main_full_chain_e2e_passed",
+          "status": "merged_main_ghcr_published",
           "ci_scope": "Fresh-target external player E2E verifies FTP anonymous empty directory, SSH reachability, SMB 139/445 and anonymous tmp share behavior, Samba CVE-2007-2447 direct Root path, DistCC remote execution as daemon, User Flag retrieval, Nmap 4.53 SUID root mode, Nmap interactive Root path, and exact User/Root Manifest Flag values.",
           "samba_full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039019416",
           "distcc_full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039019416",
           "ci_commit": "fc2227956ec58dbb852024514b2e2ca62f669920",
-          "ghcr_published": false,
+          "ghcr_published": true,
           "worker_deployed": false,
           "merge_commit": "688807f82e73b302dbc86031eb08091dcaa608a3",
           "pr_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51045527091",
@@ -10665,12 +10665,18 @@
           "image_build": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51045526614",
           "image_bytes": 46536792,
           "runtime_memory_mib": 5.898,
-          "runtime_pids": 12
+          "runtime_pids": 12,
+          "published_image": "ghcr.io/10010100111000/attackbox-labs:lame-v1.0.0",
+          "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:lame-sha-688807f82e73",
+          "published_image_digest": "sha256:41ce67365f219fe94e00dea0d762e3655ff829b3d84b20d40302bf24bc020b68",
+          "published_image_version": "1.0.0",
+          "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51046932617",
+          "published_commit": "688807f82e73b302dbc86031eb08091dcaa608a3"
         },
-        "merge_status": "merged_main_full_chain_e2e_passed",
+        "merge_status": "merged_main_ghcr_published",
         "pr_number": 376,
         "merge_commit": "688807f82e73b302dbc86031eb08091dcaa608a3",
-        "note": "PR #376 已合并到 main，merge commit 688807f82e73b302dbc86031eb08091dcaa608a3。两条独立外部玩家 Root 路径均通过完整 E2E：Samba 3.0.20 username-map RCE -> Root；DistCC 2.18.3 -> daemon -> Nmap 4.53 SUID interactive -> Root。PR-head E2E #35 与同步 main 后 E2E 均通过；User/Root Manifest Flag 精确匹配，镜像构建、Healthcheck、重启幂等和课程/Challenge 合同校验通过。镜像 46,536,792 bytes，稳态内存 5.898 MiB，12 PIDs。重建差异：Debian Bookworm / OpenSSH 9.2p1；使用干净 vsftpd 2.3.4 上游源码，6200/tcp 关闭而非原机 firewall-filtered；使用 zsh sh-compatibility 保留 Nmap SUID effective-UID 行为。GHCR 未发布，按用户要求暂不执行发布。"
+        "note": "PR #376 已合并到 main，merge commit 688807f82e73b302dbc86031eb08091dcaa608a3。两条独立外部玩家 Root 路径均通过完整 E2E：Samba 3.0.20 username-map RCE -> Root；DistCC 2.18.3 -> daemon -> Nmap 4.53 SUID interactive -> Root。PR-head E2E 与 main 合并后 E2E 均通过；User/Root Manifest Flag 精确匹配，镜像构建、Healthcheck、重启幂等和课程/Challenge 合同校验通过。GHCR v1.0.0 已发布，immutable tag lame-sha-688807f82e73，digest sha256:41ce67365f219fe94e00dea0d762e3655ff829b3d84b20d40302bf24bc020b68。镜像 46,536,792 bytes，稳态内存 5.898 MiB，12 PIDs。重建差异：Debian Bookworm / OpenSSH 9.2p1；使用干净 vsftpd 2.3.4 上游源码，6200/tcp 关闭而非原机 firewall-filtered；使用 zsh sh-compatibility 保留 Nmap SUID effective-UID 行为。"
       },
       {
         "id": "registry",
