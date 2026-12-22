@@ -49,7 +49,9 @@ def check_normal_paths():
     assert status == 200 and "Edit Profile" in bypass_body, "Original request-URI session check behavior changed"
 
     status, _, body = http_get_raw("/login.php")
-    assert status == 200 and "Sign In" in body
+    assert status == 200 and "Forgot Password?" in body
+    for marker in ('id="formContent"', 'class="wrapper fadeInDown"', 'name="user"', 'name="password"', './css/login.css'):
+        assert marker in body, f"Original login layout marker missing: {marker}"
     status, _, _ = http_get_raw("/footer.php")
     assert status == 200
     status, _, _ = http_get_raw("/css/style.css")
