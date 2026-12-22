@@ -1,6 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-mkdir -p /run/sshd /run/samba /run/vsftpd/empty /run/redis /var/cache/bind /etc/bind/zones /srv/ftp/public /srv/samba/public /srv/rsync/releases /srv/tftp /srv/webdav /etc/footprinting /var/lib/redis /var/lib/dav /var/lib/ldap /run/slapd /run/mysqld /var/lib/postgresql/15/main
+mkdir -p /run/sshd /run/samba /run/vsftpd/empty /run/redis /var/cache/bind /etc/bind/zones /srv/ftp/public /srv/samba/public /srv/rsync/releases /srv/tftp /srv/webdav /etc/footprinting /var/lib/redis /var/lib/dav /var/lib/ldap /run/slapd /run/mysqld /var/lib/postgresql/15/main /run/freeradius
 FTP_FLAG='TTP{footprinting_ftp_4a91c2}'
 SSH_FLAG='TTP{footprinting_ssh_5e21a8}'
 DNS_FLAG='TTP{footprinting_dns_6f31c9}'
@@ -287,6 +287,11 @@ priority=150
 command=/usr/sbin/inetd -d
 autorestart=true
 priority=160
+[program:freeradius]
+command=/usr/sbin/freeradius -f
+user=freerad
+autorestart=true
+priority=170
 EOF
 chown openldap:openldap /run/slapd /var/lib/ldap
 slapadd -f /etc/ldap/slapd.conf -l /opt/footprinting/ldap-seed.ldif
