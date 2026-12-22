@@ -4,9 +4,9 @@ set -Eeuo pipefail
 mkdir -p /run/sshd /root/.pyload/settings
 python3 /opt/app/init_db.py
 
-# pyLoad's default PID file lives under /tmp/pyLoad, which persists across
-# docker restart. Pin it to /run and remove the stale marker before each start.
-rm -f /run/pc-pyload.pid
+# pyLoad's default PID file is /tmp/pyLoad/pyload.pid. Docker restart keeps
+# the writable layer, so remove this stale marker before starting pyLoad again.
+rm -f /tmp/pyLoad/pyload.pid
 
 if [ ! -f /etc/ssh/ssh_host_rsa_key ]; then
     ssh-keygen -A >/dev/null 2>&1
@@ -16,7 +16,7 @@ fi
 # its lifecycle and Docker stop/restart is deterministic.
 /usr/sbin/sshd -D &
 SSHD_PID=$!
-pyload --userdir /root/.pyload --pidfile /run/pc-pyload.pid &
+pyload --userdir /root/.pyload &
 PYLOAD_PID=$!
 python3 /opt/app/app.py &
 APP_PID=$!
