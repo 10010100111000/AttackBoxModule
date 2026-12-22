@@ -3,18 +3,19 @@ name: FriendZone image and player E2E
 on:
   push:
     branches:
+      - main
       - lab/htb-friendzone
     paths:
       - "labs/friendzone/**"
-      - "challenges/friendzone-web/**"
-      - "challenges/friendzone-root/**"
+      - "challenges/friendzone/**"
+      - ".github/workflows/friendzone-e2e.yml"
   pull_request:
     branches:
       - main
     paths:
       - "labs/friendzone/**"
-      - "challenges/friendzone-web/**"
-      - "challenges/friendzone-root/**"
+      - "challenges/friendzone/**"
+      - ".github/workflows/friendzone-e2e.yml"
   workflow_dispatch:
 
 permissions:
