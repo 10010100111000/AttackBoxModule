@@ -33,7 +33,7 @@ jobs:
         run: bundle lock --add-platform x86_64-linux
       - name: Generate frontend lockfile
         working-directory: labs/heal/frontend
-        run: npm install --package-lock-only --no-audit --no-fund
+        run: npm install --package-lock-only --no-audit --no-fund --legacy-peer-deps
       - name: Commit lockfiles
         run: |
           git config user.name "github-actions[bot]"
