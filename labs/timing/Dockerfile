@@ -50,11 +50,11 @@ FROM timing-base AS final
 RUN rm -f /var/www/html/index.html
 COPY app/ /var/www/html/
 
-RUN set -eux; \\
-    grep -q 'Bootstrap v3.4.1' /var/www/html/css/bootstrap.min.css; \\
-    grep -q 'jQuery v3.5.1' /var/www/html/js/jquery.min.js; \\
-    grep -q 'Bootstrap v3.4.1' /var/www/html/js/bootstrap.min.js; \\
-    test -s /var/www/html/images/background.jpg; \\
+RUN set -eux; \
+    grep -q 'Bootstrap v3.4.1' /var/www/html/css/bootstrap.min.css; \
+    grep -q 'jQuery v3.5.1' /var/www/html/js/jquery.min.js; \
+    grep -q 'Bootstrap v3.4.1' /var/www/html/js/bootstrap.min.js; \
+    test -s /var/www/html/images/background.jpg; \
     test -s /var/www/html/footer.php
 COPY scripts/ /opt/timing/scripts/
 COPY config/supervisord.conf /etc/supervisor/supervisord.conf
