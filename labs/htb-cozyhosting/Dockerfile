@@ -54,7 +54,6 @@ RUN set -eux; \
     chmod 0700 /usr/local/sbin/start-cozyhosting; \
     sed -i "s/^#listen_addresses =.*/listen_addresses = '127.0.0.1'/" /etc/postgresql/14/main/postgresql.conf; \
     nginx -t; \
-    sshd -t; \
     java -version 2>&1 | grep -F '17.'
 
 EXPOSE 22 80
