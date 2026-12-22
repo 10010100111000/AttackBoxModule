@@ -44,10 +44,10 @@ hint: |
 ~~~
 
 ~~~quiz
-title: Web 服务验证标记
+title: 站点批量检测服务的执行权限标记
 kind: flag
 prompt: |
-  在取得 Web 服务进程权限后，提交对应的 Web 验证标记。
+  从站点批量检测功能取得服务端执行权限后，提交该运行身份可读取的验证标记。
 answer: "TTP{updown_web_9d4b7c2a}"
 match: trim
 hint: |
