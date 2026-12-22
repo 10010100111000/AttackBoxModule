@@ -4,7 +4,13 @@ on:
   push:
     branches: [main, lab/htb-heal]
     paths:
-      - labs/heal/**
+      - labs/heal/Dockerfile
+      - labs/heal/config/**
+      - labs/heal/scripts/**
+      - labs/heal/api/**
+      - labs/heal/frontend/**
+      - labs/heal/flags/**
+      - labs/heal/tests/**
       - .github/workflows/heal-e2e.yml
       - .github/workflows/heal-lockfiles.yml
   pull_request:
