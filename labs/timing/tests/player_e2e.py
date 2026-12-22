@@ -151,6 +151,8 @@ def check_mass_assignment_and_www_data(opener):
     with opener.open(f"{BASE_URL}/avatar_uploader.php", timeout=10) as resp:
         page = resp.read().decode("utf-8", errors="replace")
         assert "Upload avatar" in page and 'action="upload.php"' in page, page
+        assert "doUpload()" in page and "alert-uploaded-success" in page and "alert-uploaded-error" in page, page
+        assert "js/avatar_uploader.js" in page, page
 
     boundary = "----TimingE2EBoundary7MA4YWxkTrZu0gW"
 
