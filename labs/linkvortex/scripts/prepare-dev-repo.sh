@@ -18,6 +18,10 @@ new = "const password = 'OctopiFociPilfer45';"
 if text.count(old) < 1:
     raise SystemExit("Ghost v5.58.0 authentication fixture changed; refusing an unverified source patch")
 path.write_text(text.replace(old, new, 1))
+password = new.split("'", 2)[1]
+secret = Path("/opt/linkvortex/admin-password")
+secret.write_text(password + "\\n")
+secret.chmod(0o600)
 PY
 
 cp /opt/linkvortex/config/ghost-source.production.json "$SOURCE/config.production.json"
