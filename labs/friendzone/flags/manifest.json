@@ -1,0 +1,16 @@
+{
+  "lab": "friendzone",
+  "version": "v1.0.0",
+  "flags": [
+    {
+      "id": "user",
+      "value": "TTP{friendzone_user_e4a1c9b2}",
+      "location": "/home/friend/user.txt"
+    },
+    {
+      "id": "root",
+      "value": "TTP{friendzone_root_7f3d8a05}",
+      "location": "/root/root.txt"
+    }
+  ]
+}
