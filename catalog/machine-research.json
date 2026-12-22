@@ -153,7 +153,7 @@
           "information_disclosure.chain-credential",
           "service_pivot.ssh-credential"
         ],
-        "note": "完整玩家侧 Web -> User -> Root 攻击链、正常业务流程、Actuator 会话枚举、数据库与 Session 重启持久性已通过三次完整 CI（#51119654742、#51122515133、#51125431269）；最近一次还通过 Playwright 桌面/移动端首页、导航、登录表单和本地 WebJar 资源检查，并上传了截图 artifact。最近验证提交：799803accef11660060fa954f006d0fd28ee5b9b。仍在独立分支，未合并 main，未发布 GHCR。"
+        "note": "完整玩家侧 Web -> User -> Root 攻击链、正常业务流程、Actuator 会话枚举、数据库与 Session 重启持久性已通过四次完整 E2E（#51119654742、#51122515133、#51125431269、#51127558048）。最新一轮还通过 Playwright 桌面/移动端首页、导航、登录、会话接管后的管理工作区、Add Host 表单渲染及重启持久性检查；截图 artifact 已上传。最新验证提交：9040d51680c945fe490ff7833212c36084637e32。仍在独立分支，未合并 main，未发布 GHCR。"
       },
       {
         "id": "networked",
@@ -14254,6 +14254,6 @@
       "challenges/cozyhosting-user/维护服务账户.md",
       "challenges/cozyhosting-root/远程维护权限.md"
     ],
-    "note": "三道累计 Challenge；Web Flag 是额外 TTP 维护记录检查点。三次完整独立玩家 E2E 已通过；最新 CI #51125431269 另通过 Playwright 桌面/移动端 UI、导航、登录和本地资源检查，截图已上传 artifact。最近验证提交 799803accef11660060fa954f006d0fd28ee5b9b；尚未合并 main 或发布镜像。"
+    "note": "三道累计 Challenge；Web Flag 是额外 TTP 维护记录检查点。四次完整独立玩家 E2E 已通过；最新 CI #51127558048 另通过 Playwright 桌面/移动端、登录、会话接管后的管理工作区、Add Host 表单及重启持久性检查，截图已上传 artifact。最近验证提交 9040d51680c945fe490ff7833212c36084637e32；尚未合并 main 或发布镜像。"
   }
 }
