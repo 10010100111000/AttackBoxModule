@@ -1,5 +1,5 @@
 {
-  "url": "http://linkvortex.ttp",
+  "url": "http://localhost:2368",
   "server": {
     "port": 2368,
     "host": "::"
