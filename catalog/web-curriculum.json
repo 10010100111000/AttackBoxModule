@@ -4366,7 +4366,7 @@
         "updown"
       ],
       "e2e_ci_workflow": ".github/workflows/updown-e2e.yml",
-      "note": "HTB UpDown 单容器重建已合并 main（PR #388，commit 614910d7337085e29781e3bc44ecd7383b99294d）并发布 GHCR v1.0.0。主分支独立外部玩家 Web → User → Root E2E #51080664325 通过；PR-head 完整 E2E #51080174123 通过。原题公开 .git 获取方式调整为公开部署源码备份，保留 PHP 源码审计前置；目标 IP 直连，无 VHost/hosts 依赖。PHAR/LFI + proc_open、SUID Python setresgid/setresuid 身份归一/PYTHONPATH、sudo easy_install Root、桌面 Chromium、正常业务与三枚 Manifest Flag 均验证通过。镜像 178,270,106 bytes；稳态 14.54 MiB / 8 PIDs。",
+      "note": "HTB UpDown 单容器重建已合并 main（PR #388，commit 614910d7337085e29781e3bc44ecd7383b99294d）并发布 GHCR v1.0.0。主分支独立外部玩家 Web → User → Root E2E https://github.com/10010100111000/AttackBoxModule/actions/runs/51080664325 通过；PR-head 完整 E2E 也通过。原题公开 .git 获取方式调整为公开部署源码备份，保留 PHP 源码审计前置；目标 IP 直连，无 VHost/hosts 依赖。PHAR/LFI + proc_open、SUID Python setresgid/setresuid 身份归一/PYTHONPATH、sudo easy_install Root、桌面 Chromium、正常业务、容器重启和三枚 Manifest Flag 均验证通过。镜像 178,268,986 bytes；稳态 14.55 MiB / 8 PIDs。",
       "variant_profile": {
         "technology": "Ubuntu 20.04, Apache 2.4.41, PHP 7.4, OpenSSH 8.2p1, Python 2.7, Requests 2.27.1, setuptools/easy_install",
         "initial_discovery": "IP 直连站点可用性检测页；robots.txt 与公开 release 目录暴露部署源码备份",
