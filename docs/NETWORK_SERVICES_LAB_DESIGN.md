@@ -429,3 +429,29 @@ FTP、SSH、Telnet、DNS、SMTP、IMAP、POP3、SMB/Samba、rsync、TFTP、SNMP�
 
 Windows RDP、WinRM、AD/Kerberos、IPMI、Oracle TNS、MSSQL。它们不属于当前 Linux 单容器的优先实现范围；其中 Oracle/MSSQL 即使存在 Linux 部署方式，也需要独立评估资源与维护成本。
 
+
+
+## 21. 补充服务候选：数据库与 AAA
+
+为了覆盖 HTB Starting Point / Attacking Common Services 中常见的数据库和基础设施练习，再补充以下候选，不把范围限制在传统 Footprinting 目录：
+
+| 服务 | Linux 实现候选 | 主要练习方向 | 独立 Flag 目标 | 初步判断 |
+|---|---|---|---|---|
+| MongoDB | MongoDB Community Server | 未授权/认证连接、Database/Collection 枚举、文档查询 | 独立 Collection 中的专用文档字段 | 教学价值高；内存成本需测，列入 B 组 |
+| Memcached | memcached | 协议识别、统计信息、Key/Value 读取、访问控制 | 专用 Key 的 Value | 轻量，列入 A 组原型评估 |
+| RADIUS | FreeRADIUS | Access-Request/Accept/Reject、用户认证、属性解析、共享密钥配置 | 独立认证响应中的 Reply-Message 或 Vendor-Specific Attribute | 列入 B 组；需要 AttackBox 侧 radclient 等客户端 |
+
+对应 AttackBox 工具候选：
+- MongoDB：`mongosh`。
+- Memcached：`nc` / `telnet` 等原生文本协议客户端；必要时使用专用客户端。
+- RADIUS：`radclient`。
+
+这些服务同样遵守：服务端只运行真实服务，不放客户端工具或字典；每个服务单独有 Flag，不依赖其他服务的账户或结果。
+
+### 修订后的候选范围
+
+- **A 组原型池**：FTP、SSH、Telnet、DNS、SMTP、IMAP、POP3、SMB/Samba、rsync、TFTP、SNMP、LDAP、MariaDB/MySQL、PostgreSQL、Redis、Memcached、WebDAV。
+- **B 组验证池**：MongoDB、RADIUS、distccd、一个 R-services 协议、IRC、RMI、VNC、AJP。
+- **当前排除**：NFS Server（运行权限不满足）、Windows RDP、WinRM、AD/Kerberos、IPMI、Oracle TNS、MSSQL。
+
+上述 A 组仍是原型优先级，不表示 17 个服务可以在默认 512 MB 下无条件同时运行。若资源测试不达标，应先优化服务配置或将高开销组件移入 B 组；不能牺牲每个服务独立 Flag 和真实协议行为来降低成本。
