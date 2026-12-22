@@ -113,7 +113,7 @@
 | Timing | [E2E evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/50794243733) | Single Ubuntu 18.04 container; LFI `php://filter` source read, login timing oracle, Mass Assignment `role=1`, predictable `.jpg` upload + LFI execution as `www-data`, `/opt/source-files-backup.zip` git history credential reuse (`aaron` SSH), and `sudo /usr/bin/netutils` (`axel`) root SSH key write; all 4 Flags, Challenges, and restart idempotency passed. |
 
 | Postman | [完整外部玩家路径 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/50998119389) | Redis 未授权持久化写入 SSH 公钥 → redis SSH → Matt 凭据复用 → Webmin 1.910 CVE-2019-12840 → Root；两枚 Flag、健康检查与重启幂等性均通过。 |
-| MetaTwo | [完整攻击链、Chromium、重启与归档哈希验收](https://github.com/10010100111000/AttackBoxModule/actions/runs/51003560920) | BookingPress 1.0.10 未认证 SQLi -> WordPress WAV/iXML XXE -> FTP -> SSH jnelson -> Passpie PGP -> Root。单目标镜像 315,775,452 bytes；首次启动 17 秒，稳态 143.4 MiB / 39 PIDs，重启后 128.8 MiB / 32 PIDs。原机 ProFTPD Debian 修订版与 Passpie 安装版本无法从公开证据确认，重建版本已披露。 |
+| MetaTwo | [主分支完整攻击链 E2E #577](https://github.com/10010100111000/AttackBoxModule/actions/runs/51005090413) / [GHCR 发布 #3376](https://github.com/10010100111000/AttackBoxModule/actions/runs/51005767265) | **PR #368 已合并并发布 1.0.0。** BookingPress 1.0.10 未认证 SQLi -> WordPress WAV/iXML XXE -> FTP -> SSH jnelson -> Passpie PGP -> Root。正常预约、Chromium 确认页、重启持久性通过。镜像 `ghcr.io/10010100111000/attackbox-labs:metatwo-v1.0.0`；digest `sha256:36b4a313659683fa7808352258bf3251f46141d07959a9ffe240b2bf8c073a3b`。实测镜像 315,775,452 bytes；首次启动 17 秒，稳态 143.4 MiB / 39 PIDs，重启后 128.8 MiB / 32 PIDs。原机 ProFTPD Debian 修订版与 Passpie 安装版本无法从公开证据确认，重建差异已披露。 |
 
 ## 其余 main Lab
 
@@ -134,7 +134,7 @@
 
 ## 下一步
 
-**当前 catalog 共 72 台 Lab，72 台均有对应范围的 E2E 通过证据（30 台统一 E2E、36 台专用完整攻击链、6 台专用分段利用 E2E），当前没有待完成项。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 已合并，main 合并后 E2E 复验通过。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
+**当前 main catalog 共 77 台 Lab，均有对应范围的 E2E 通过证据（30 台统一 E2E、41 台专用完整攻击链、6 台专用分段利用 E2E），当前没有待完成项。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 已合并，main 合并后 E2E 复验通过。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
 
 ## Race 发布门槛
 
