@@ -33,7 +33,7 @@ PY
   setup_code="$(curl -sS -o "$TMP/setup.body" -w '%{http_code}' \
     -X POST "$BASE/ghost/api/v3/admin/authentication/setup/" \
     -H 'Accept-Version: v3.0' \
-    -H 'Origin: http://localhost:2368' \
+    -H 'Origin: http://linkvortex.ttp' \
     -H 'Content-Type: application/json' \
     --data-binary @"$TMP/setup.json")"
   if [ "$setup_code" != "201" ]; then
@@ -44,7 +44,7 @@ PY
 fi
 
 cat > "$TMP/login.json" <<'JSON'
-{"username":"admin@linkvortex.ttp","password":"__OWNER_PASSWORD__"}
+{"grant_type":"password","username":"admin@linkvortex.ttp","password":"__OWNER_PASSWORD__"}
 JSON
 python3 - "$TMP/login.json" "$ADMIN_PASSWORD" <<'PY'
 import json,sys
