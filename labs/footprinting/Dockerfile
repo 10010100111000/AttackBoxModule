@@ -19,7 +19,7 @@ RUN apt-get update \
  && chown -R bind:bind /var/cache/bind /etc/bind/zones \
  && ssh-keygen -A \
  && rm -f /usr/bin/ssh /usr/bin/scp /usr/bin/sftp /usr/bin/ssh-keygen /usr/bin/ssh-agent /usr/bin/ssh-add /usr/bin/openssl /usr/bin/ldapsearch /usr/bin/ldapwhoami /usr/bin/redis-cli /usr/bin/redis-benchmark /usr/bin/smbclient /usr/bin/dig /usr/bin/nslookup /usr/bin/host /usr/bin/snmpwalk /usr/bin/snmpget /usr/bin/tftp /usr/bin/mariadb /usr/bin/mysql /usr/bin/mysqladmin /usr/bin/mariadb-admin /usr/bin/mariadb-dump /usr/bin/mysqldump /usr/bin/mysqlcheck /usr/bin/mariadb-check /usr/bin/psql /usr/bin/createdb /usr/bin/createuser /usr/bin/pg_dump /usr/bin/pg_dumpall /usr/bin/pg_restore /usr/bin/pg_isready /usr/bin/clusterdb /usr/bin/dropdb /usr/bin/dropuser /usr/bin/vacuumdb /usr/bin/reindexdb /usr/bin/telnet /usr/bin/rsh /usr/bin/rlogin /usr/bin/rcp /usr/bin/rexec /usr/bin/rsh-redone-rsh /usr/bin/rsh-redone-rlogin \
- && for tool in nmap hydra john hashcat smbclient ldapsearch ldapwhoami snmpwalk snmpget redis-cli dig nslookup host tftp ssh ftp curl nc openssl mariadb mysql mysqladmin mariadb-admin mysqldump psql createdb createuser pg_dump pg_dumpall pg_restore pg_isready telnet rsh rlogin rcp rexec; do ! command -v "$tool" >/dev/null 2>&1; done
+ && for tool in nmap hydra john hashcat smbclient ldapsearch ldapwhoami snmpwalk snmpget redis-cli dig nslookup host tftp ssh ftp curl nc openssl mariadb mysql mysqladmin mariadb-admin mysqldump psql createdb createuser pg_dump pg_dumpall pg_restore pg_isready telnet rsh rlogin rcp rexec rsh-redone-rsh rsh-redone-rlogin; do ! command -v "$tool" >/dev/null 2>&1; done
 COPY config/postfix-main.cf /etc/postfix/main.cf
 COPY config/dovecot.conf /etc/dovecot/dovecot.conf
 COPY config/inetd.conf /etc/inetd.conf
