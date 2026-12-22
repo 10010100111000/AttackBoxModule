@@ -4438,26 +4438,31 @@
         "command_injection",
         "information_disclosure"
       ],
-      "validated_skills": [],
+      "validated_skills": [
+        "auth_session.session-hijacking",
+        "command_injection.basic-rce",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
       "implemented_skills": [
         "auth_session.session-hijacking",
         "command_injection.basic-rce",
         "information_disclosure.chain-credential",
         "service_pivot.ssh-credential"
       ],
-      "lab_ci_status": "partial",
+      "lab_ci_status": "full_chain_ci",
       "evidence": "https://0xdf.gitlab.io/2024/03/02/htb-cozyhosting.html",
-      "note": "CozyHosting 正在重建。真实 Spring Boot 3.0.2 / Spring Session JDBC / Actuator 会话端点、Bash 用户名命令注入、PostgreSQL bcrypt 凭据链、SSH josh 与 sudo SSH ProxyCommand 均已纳入实现；Web Flag 是额外 TTP 维护记录检查点。独立外部玩家完整链尚待 E2E，不将实现中的技能计为已验证。",
+      "note": "完整独立玩家侧 Web -> User -> Root 利用链、正常业务流程、原版兼容 Sessions Actuator、数据库与会话重启持久性均通过 CI #51119654742（验证代码提交 29f141f2892e04e38f05e8302ff402efa8e76072）。Web Flag 是额外 TTP 维护记录检查点；原版仅有 User/Root。尚未合并 main 或发布镜像。",
       "variant_profile": {
         "technology": "Ubuntu 22.04, nginx, Java 17, Spring Boot 3.0.2, Spring Session JDBC, Actuator, PostgreSQL 14, OpenSSH",
         "initial_discovery": "公开 Cozy Hosting 网站及可访问的 Spring Boot Actuator 端点",
         "key_constraint_or_mechanism": "公开 Sessions actuator 暴露 kanderson 的活动会话；/executessh 对 username 只拒绝空白字符却将其拼入 Bash 命令；JAR 中的 PostgreSQL 凭据与 bcrypt 哈希联动到 josh；sudo SSH ProxyCommand 形成 Root 边界",
         "attack_path": "Actuator session hijack -> authenticated admin workspace / Web checkpoint -> username Bash command injection as app -> JAR configuration / PostgreSQL hash -> offline bcrypt recovery -> SSH josh / User Flag -> sudo SSH ProxyCommand / Root Flag",
         "incremental_learning_value": "把真实 Spring Session 会话劫持、过滤上下文中的 Bash 命令注入、JAR 配置与数据库凭据分析、bcrypt 离线恢复、SSH 凭据复用和 sudo ProxyCommand 本地执行边界串成一条累计路径；不是单纯的 Spring Actuator 信息枚举或泛化命令注入。",
-        "confidence": "source_locked_implementation_in_progress_external_full_chain_e2e_pending"
+        "confidence": "single_target_cumulative_web_user_root_player_e2e_and_restart_persistence_passed"
       },
-      "skill_mapping_stage": "implemented_not_yet_e2e_validated",
-      "e2e_ci_status": "configured",
+      "skill_mapping_stage": "single_target_cumulative_web_user_root_player_e2e_and_restart_persistence_passed",
+      "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/cozyhosting-e2e.yml",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "challenge_slugs": [
