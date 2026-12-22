@@ -46,6 +46,9 @@ jobs:
         run: docker build -f labs/footprinting/tests/attacker.Dockerfile -t footprinting-attacker:ci labs/footprinting
       - name: Verify every service flag through its protocol
         run: docker run --rm --network footprinting-e2e -e TARGET_HOST=footprinting footprinting-attacker:ci
+      - name: Dump target logs on failure
+        if: failure()
+        run: docker logs footprinting-target || true
       - name: Cleanup
         if: always()
         run: |
