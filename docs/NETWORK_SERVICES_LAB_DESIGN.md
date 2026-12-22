@@ -569,7 +569,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 
 ## 27. 当前已实现服务基线（2026-12-22）
 
-第一轮服务端实现已扩展为 20 个独立服务目标。每项均有单独 Challenge、独立 Flag Manifest 项和外部协议 E2E 检查；没有把服务利用路径串成强制依赖。
+第一轮服务端实现已扩展为 21 个独立服务目标。每项均有单独 Challenge、独立 Flag Manifest 项和外部协议 E2E 检查；没有把服务利用路径串成强制依赖。
 
 | 服务 | 对外协议 | 独立 Flag 承载方式 | 独立 E2E 结果 |
 |---|---|---|---|
@@ -593,8 +593,9 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 | RSH | RSH/TCP | support 账户 Home 文件内容 | 通过 |
 | Finger | Finger/TCP | operator 用户资料响应 | 通过 |
 | RADIUS | RADIUS/UDP | Access-Accept 中的 Reply-Message | 通过 |
+| IRC | IRC/TCP | MOTD 公告内容 | 通过 |
 
-已验证的最新完整协议 E2E：20 项全部通过，运行对应提交为 `bafdad9cc637437d01f1adc0d77ce0b1275655c2`。默认资源限制（512 MB / 1 CPU / 256 PIDs）下实测：292.9 MiB 内存、0.13% CPU、131 PIDs；目标容器正常启动，20 项协议 Flag 全部可从独立攻击端取得。
+已验证的最新完整协议 E2E：21 项全部通过，运行对应提交为 `5638a97255e77de2edfe851a3d05a70ffaffeae4`。前一轮默认资源限制（512 MB / 1 CPU / 256 PIDs）测得约 293 MiB 内存、0.16% CPU、130 PIDs；IRC 配置随后修正并通过完整协议 E2E。
 
 ### 当前独立 Challenge
 
@@ -618,6 +619,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 - `footprinting-rsh`
 - `footprinting-finger`
 - `footprinting-radius`
+- `footprinting-irc`
 
 每道 Challenge 都使用 `lab: footprinting` 关联同一镜像，但各自从新实例独立开始，答案只对应本服务目标。当前没有 User/Root 强制阶段，也没有终极综合链。
 
@@ -630,18 +632,15 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 - 独立账户 `support` 的 `~/.rhosts` 使用宽松信任规则，目标是验证来源主机/远端用户名信任配置带来的无口令远程命令执行。
 - Flag 位于该账户 Home 中的独立维护记录；不依赖 Telnet、SSH 或邮件服务账户。
 - 新增 Challenge：`footprinting-rsh`；E2E 攻击端使用独立的 `rsh-redone-client`。
-- 目标镜像不保留 RSH/Rlogin 客户端，客户端只放在独立攻击端。
 
-**状态：已完成独立协议 E2E，并计入上面的 20 项已验证基线。** 测试确认客户端通过 TCP 514 建立 RSH 会话，在目标端以 `support` 身份执行命令并读取独立 Flag；保留了 RSH 对保留源端口及 `.rhosts` 文件所有权/权限的实际检查。
+**状态：已完成独立协议 E2E，并计入上面的 21 项已验证基线。** 测试确认客户端通过 TCP 514 建立 RSH 会话，在目标端以 `support` 身份执行命令并读取独立 Flag；保留了 RSH 对保留源端口及 `.rhosts` 文件所有权/权限的实际检查。
 
 
 ## 29. Finger 用户信息服务（已完成协议验收）
 
-- 使用 Debian Bookworm 的真实 `efingerd` 服务端，由现有 inetd 监听 TCP 79；不安装 Finger 客户端到目标镜像。
 - `/etc/efingerd/list` 提供公开用户目录，列出 `operator`、`guest`、`support`；查询 `operator` 时由 `luser` 返回该账户的公开资料和独立 Flag。
 - AttackBox / E2E 攻击端使用标准 `finger` 客户端完成列表枚举与单用户查询。
 - 新增 Challenge：`footprinting-finger`；Flag 位于 Finger 用户资料响应中，不依赖 RSH、SSH 或邮件账户。
-- 目标镜像明确检查 `finger` 客户端不存在，服务端仅保留 `efingerd` 和它的输出配置脚本。
 
 **状态：已通过独立协议 E2E。** 测试先查询远端用户目录，再查询 `operator` 的详细资料并取得完整 Flag。
 
@@ -670,3 +669,63 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 - 目标镜像已加入 Supervisor 管理和 Healthcheck 计数；Dockerfile 已执行 ngIRCd 配置检查。
 
 **状态：已通过独立协议 E2E。** 已确认 ngIRCd 在默认 512 MB / 1 CPU / 256 PIDs 限制下正常启动，客户端可完成注册并读取 MOTD 中的独立 Flag。
+
+## 32. 现有服务的基础考点覆盖审查（2026-12-22）
+
+当前 21 道 Challenge 均有独立 Flag，但题面基本只有一个 Flag Quiz，没有把工具操作、输出解释和权限判断拆成可验证的 Question。因此，**服务可用性与 Flag 路径已经验证，不等于学员的基础工具能力已经考察全面**。
+
+### 通用基础能力
+
+所有服务题都应允许学员从平台提供的目标入口自行侦察，不直接给出待发现的服务端口。通用基础能力包括：
+
+- Nmap TCP 发现与服务/版本识别；对 DNS、TFTP、SNMP、RADIUS 等 UDP 服务，理解 UDP 扫描结果的局限并选择协议客户端复核。
+- 区分端口开放、服务识别、协议交互成功和目标资源可访问这几个不同结论。
+- 能够根据服务选择专用客户端；必要时使用 Netcat、curl 等工具进行手工协议交互。
+- 理解匿名访问、认证成功、授权可读、授权可写不是同一件事；在适用的服务上验证访问被拒绝的边界。
+- 能够解释关键输出，而不是只复制 Flag。Question 应覆盖版本、协议响应、对象名称、权限或认证结果等可观察事实。
+
+Nmap 不必在 21 道题中重复考完全相同的命令细节；可复用基础扫描能力，但每题仍应检查该服务自己的识别结果和协议特征。
+
+### 各服务当前覆盖与建议补充
+
+| 服务 | 当前实际考点 | 基础覆盖评价 | 建议补充的考点 |
+|---|---|---|---|
+| FTP | 匿名登录、目录枚举、文件名 Flag | 偏窄 | Banner/版本、PWD/CWD、LIST 与下载、主动/被动模式、写入权限是否被拒绝 |
+| SSH | 常见口令登录、读取账户文件 | 基础路径有了 | 版本与主机密钥识别、密码/公钥认证方式、认证失败信息；选择性使用 Hydra 做有限口令审计，不要求每题都爆破 |
+| DNS | AXFR 区域传送、TXT Flag | 只覆盖区域传送 | A/NS/SOA/TXT 查询、权威应答、递归行为、TCP/UDP 查询差异；理解 AXFR 成功或拒绝的意义 |
+| SMB | Guest 共享枚举、文件名 Flag | 偏窄 | 工作组/服务器信息、匿名与 Guest 的区别、共享权限、文件下载、写入权限验证；使用 smbclient/smbmap 等交叉确认 |
+| rsync | 匿名模块列表、文件名 Flag | 不完整 | 模块信息、目录列表、文件下载、只读/写入边界；理解 rsync daemon 模块与普通 rsync over SSH 的区别 |
+| TFTP | 读取配置文件 | 有基本路径 | UDP 服务识别、RRQ 文件读取、传输模式、WRQ 写入是否被拒绝。TFTP 没有标准目录列表命令，不能要求学员用它枚举目录 |
+| SNMP | public community、sysLocation OID | 过窄 | snmpwalk 与 snmpget、sysDescr/sysName/sysContact、接口表、OID 树、community 与 SNMP 版本的关系 |
+| Redis | 未认证 GET 指定 Key | 过窄 | PING、INFO、DBSIZE、SCAN、TYPE、GET；判断认证和保护模式，避免用破坏性命令作为考点 |
+| Memcached | 文本协议 GET 指定 Key | 过窄 | version、stats、基础文本协议结构、Key/Value 读取。Memcached 没有通用的可靠全键枚举接口，不应把“列出全部 Key”设为必考 |
+| WebDAV | PROPFIND 资源枚举 | 基础路径有了 | OPTIONS/Allow、DAV 响应头、Depth 0/1、GET 下载、PUT 写入权限验证；区分普通 HTTP 与 WebDAV 方法 |
+| SMTP | 读取服务 Banner | 明显不足 | EHLO/HELO、HELP、VRFY/EXPN（以真实服务响应为准）、RCPT TO 行为、未授权 Relay 拒绝。Flag 不应只靠 Banner，需改成 SMTP 命令交互可取得的目标 |
+| IMAP | 常见凭据登录、读取邮件 | 基础路径有了 | CAPABILITY、LIST、SELECT、SEARCH、FETCH、邮件 UID；理解文件夹与消息检索过程 |
+| POP3 | 常见凭据登录、RETR 邮件 | 基础路径有了 | CAPA、STAT、LIST、UIDL、RETR、TOP；与 IMAP 的邮箱/消息操作方式对照 |
+| LDAP | 匿名 Search 读取 description | 有基础但缺层次 | Root DSE、namingContexts、Base/One/Subtree scope、过滤器、属性选择、objectClass、匿名可读边界 |
+| MariaDB | 认证后查询独立记录 | 不完整 | 版本、SHOW DATABASES/TABLES、DESCRIBE、账户权限、information_schema；区分能连接数据库与能读取具体表 |
+| PostgreSQL | 认证后查询独立记录 | 不完整 | \\l、\\dn、\\dt、\\du、information_schema、pg_catalog、角色与对象权限；理解数据库/Schema/Table 层级 |
+| Telnet | 明文登录、读取账户文件 | 基础路径有了 | Banner、明文认证特征、交互式命令、认证失败响应；可通过抓包观察明文边界，并与 SSH 作对比 |
+| RSH | 基于 .rhosts 信任执行远程命令 | 有特色但缺解释 | 远端/本地用户名映射、来源主机信任、保留源端口、.rhosts 权限与信任范围；区分 RSH 与 SSH，不把 rlogin/rexec 当作已实现功能 |
+| Finger | 用户列表与单用户资料查询 | 基础路径有了 | 短格式/详细查询、用户存在与不存在的响应差异、公开资料泄露边界；理解 Finger 查询格式 |
+| RADIUS | PAP Access-Request、Access-Accept、Reply-Message | 有认证主线但缺负向路径 | 正确/错误用户凭据对应的 Accept/Reject、客户端共享密钥与用户密码的区别、属性解析、UDP 请求/响应；不要把共享密钥当成用户密码 |
+| IRC | NICK/USER 注册、读取 MOTD | 仅为入门 | PING/PONG、LIST、JOIN、WHO/WHOIS、TOPIC；建议加入一个真实公开频道和 Topic，再决定是否将频道枚举纳入 Flag 路径 |
+
+### 优先补充顺序
+
+1. **先补齐基础枚举与权限判断**：FTP、SMB、DNS、LDAP、SNMP、rsync、TFTP、Redis、Memcached、WebDAV。
+2. **补齐协议命令与认证流程**：SMTP、IMAP、POP3、SSH、Telnet、RADIUS、RSH、Finger、IRC。
+3. **补齐数据库对象与权限模型**：MariaDB、PostgreSQL。
+4. **增加跨服务的通用侦察能力**：Nmap TCP/UDP、版本识别、Netcat 手工交互、输出判断；避免把同一份扫描题复制 21 次。
+
+### 需要优先修正的设计问题
+
+- SMTP 当前只把 Banner 作为 Flag 来源，教学深度不足，也不符合本设计文档要求的“通过 SMTP 命令或实际投递行为取得目标”；应优先改造。
+- TFTP 不支持目录列表；题面和 Quiz 不能暗示它具有 FTP/SMB 那样的目录枚举能力。
+- Memcached 不应要求通用全键枚举；重点放在协议识别、Stats 与已知/发现的 Key 读取。
+- RADIUS 必须明确区分共享密钥与用户凭据，增加 Access-Reject 的负向验证。
+- 当前各题只有 Flag Quiz，尚未显式验证工具输出理解。建议每题增加少量高价值 Question，而不是堆砌题数；每个 Question 必须能从玩家实际协议交互中观察到答案。
+- John/Hashcat 在当前 21 项服务中没有自然的 Hash 获取目标，不应为了“工具覆盖率”强行加入。Hydra 也应只用于适合的认证服务，不把所有服务都改成爆破题。
+
+以上是基于当前 Challenge 题面、服务配置、Flag Manifest 和已通过的协议 E2E 做出的覆盖审查；建议补充项尚未代表已经实现或验收。
