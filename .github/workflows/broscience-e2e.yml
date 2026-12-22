@@ -52,6 +52,8 @@ jobs:
               text = next(pathlib.Path(f"challenges/broscience-{name}").glob("*.md")).read_text()
               assert f'answer: "{value}"' in text, name
               assert "~~~quiz" in text, name
+          root_challenge = next(pathlib.Path("challenges/broscience-root").glob("*.md")).read_text()
+          assert all(f'answer: "{flags[name]}"' in root_challenge for name in ("web", "user", "root"))
           for name in ("web", "user", "root"):
               assert pathlib.Path(f"labs/broscience/flags/{name}.txt").read_text().strip() == flags[name]
           print("BroScience release manifest and three Challenge answers are synchronized.")
