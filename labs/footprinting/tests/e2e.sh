@@ -71,7 +71,7 @@ smtp_output="$(printf 'QUIT\\r\\n' | nc -w 3 "$HOST" 25)"
 grep -Fq "$SMTP_FLAG" <<<"$smtp_output"
 echo "PASS SMTP: service banner inspection"
 
-imap_output="$(curl --silent --show-error --user 'guest:12345' "imap://$HOST/INBOX")"
+imap_output="$(curl --silent --show-error --user 'guest:12345' "imap://$HOST/INBOX/;MAILINDEX=1")"
 grep -Fq "$IMAP_FLAG" <<<"$imap_output"
 echo "PASS IMAP: authenticated mailbox retrieval"
 
