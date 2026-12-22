@@ -1,6 +1,9 @@
 <?php
 
 return array(
+    'rootdir' => '/var/www/limesurvey',
+    'uploaddir' => '/var/www/limesurvey/upload',
+    'tempdir' => '/var/www/limesurvey/tmp',
     'components' => array(
         'db' => array(
             'connectionString' => 'pgsql:host=127.0.0.1;port=5432;dbname=survey;',

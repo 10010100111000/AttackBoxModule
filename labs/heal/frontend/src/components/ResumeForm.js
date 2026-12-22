@@ -53,31 +53,39 @@ export default function ResumeForm({ token }) {
   }
 
   return (
-    <div className="resume-grid">
+    <div className="resume-layout">
       <div className="panel resume-panel">
-        <div className="section-heading"><span className="step">01</span><div><h2>Personal information</h2><p>How should employers reach you?</p></div></div>
-        <div className="field-grid">
-          <label>Full name<input value={fullName} onChange={event => setFullName(event.target.value)} placeholder="Jane Doe" /></label>
-          <label>Email<input type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="jane@example.com" /></label>
-          <label>Phone<input value={phone} onChange={event => setPhone(event.target.value)} placeholder="+1 555 0100" /></label>
-        </div>
+        <section className="form-section">
+          <h2>Personal information</h2>
+          <div className="field-grid">
+            <label>Full name<input value={fullName} onChange={event => setFullName(event.target.value)} placeholder="Jane Doe" /></label>
+            <label>Email<input type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="jane@example.com" /></label>
+            <label>Phone<input value={phone} onChange={event => setPhone(event.target.value)} placeholder="+1 555 0100" /></label>
+          </div>
+        </section>
 
-        <div className="section-heading"><span className="step">02</span><div><h2>Education</h2><p>Add your academic background.</p></div></div>
-        <div className="field-grid">
-          <label>School name<input value={school} onChange={event => setSchool(event.target.value)} /></label>
-          <label>Degree<input value={degree} onChange={event => setDegree(event.target.value)} /></label>
-        </div>
-        <label>Description<textarea value={educationDescription} onChange={event => setEducationDescription(event.target.value)} rows="3" /></label>
+        <section className="form-section">
+          <h2>Education</h2>
+          <div className="field-grid">
+            <label>School name<input value={school} onChange={event => setSchool(event.target.value)} /></label>
+            <label>Degree<input value={degree} onChange={event => setDegree(event.target.value)} /></label>
+          </div>
+          <label>Description<textarea value={educationDescription} onChange={event => setEducationDescription(event.target.value)} rows="3" /></label>
+        </section>
 
-        <div className="section-heading"><span className="step">03</span><div><h2>Experience</h2><p>Show what you've worked on.</p></div></div>
-        <div className="field-grid">
-          <label>Company<input value={company} onChange={event => setCompany(event.target.value)} /></label>
-          <label>Job title<input value={jobTitle} onChange={event => setJobTitle(event.target.value)} /></label>
-        </div>
-        <label>Description<textarea value={experienceDescription} onChange={event => setExperienceDescription(event.target.value)} rows="4" /></label>
+        <section className="form-section">
+          <h2>Experience</h2>
+          <div className="field-grid">
+            <label>Company<input value={company} onChange={event => setCompany(event.target.value)} /></label>
+            <label>Job title<input value={jobTitle} onChange={event => setJobTitle(event.target.value)} /></label>
+          </div>
+          <label>Description<textarea value={experienceDescription} onChange={event => setExperienceDescription(event.target.value)} rows="4" /></label>
+        </section>
 
-        <div className="section-heading"><span className="step">04</span><div><h2>Projects</h2><p>Highlight work that makes you stand out.</p></div></div>
-        <label>Projects<textarea value={projects} onChange={event => setProjects(event.target.value)} rows="4" /></label>
+        <section className="form-section">
+          <h2>Projects</h2>
+          <label>Projects<textarea value={projects} onChange={event => setProjects(event.target.value)} rows="4" /></label>
+        </section>
 
         <div className="actions">
           <button onClick={() => exportResume("pdf")}>Export PDF</button>
@@ -85,11 +93,17 @@ export default function ResumeForm({ token }) {
         </div>
         <p className="status" role="status">{message}</p>
       </div>
+
       <aside className="panel side-panel">
-        <div className="preview-icon">CV</div>
-        <h3>Your resume, ready to go</h3>
-        <p>Complete the sections and export a copy for your next application.</p>
-        <div className="side-note"><strong>Tip</strong><span>Use concise descriptions and focus on measurable outcomes.</span></div>
+        <h3>Resume information</h3>
+        <p>Use this form to prepare a resume for printing or sharing.</p>
+        <hr />
+        <h4>Suggestions</h4>
+        <ul>
+          <li>Keep each section brief.</li>
+          <li>List your most recent experience first.</li>
+          <li>Check contact details before exporting.</li>
+        </ul>
       </aside>
     </div>
   );

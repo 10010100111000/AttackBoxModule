@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-DB_PASSWORD='AdmiDi0_pA$w0rd'
 
 DB_PASSWORD='AdmiDi0_pA$$w0rd'
 

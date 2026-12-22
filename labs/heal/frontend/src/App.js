@@ -42,54 +42,64 @@ export default function App() {
   }
 
   return (
-    <main className="page">
+    <div className="site">
       <header className="topbar">
-        <a className="brand" href="/">Fast Resume Builder</a>
-        <nav><TakeSurvey /></nav>
+        <div className="container nav-inner">
+          <a className="brand" href="/">Fast Resume Builder</a>
+          <nav className="main-nav">
+            <a href="/">Home</a>
+            <TakeSurvey />
+          </nav>
+        </div>
       </header>
 
-      {!token ? (
-        <section className="panel auth-panel">
-          <div className="eyebrow">YOUR NEXT CHAPTER STARTS HERE</div>
-          <h1>{mode === "signup" ? "Create your account" : "Welcome back"}</h1>
-          <p className="intro">Build a clear, professional resume and export it whenever you're ready.</p>
-          <form onSubmit={authenticate}>
-            {mode === "signup" && (
-              <label>Username
-                <input value={username} onChange={event => setUsername(event.target.value)} required autoComplete="username" />
+      <main className="container main-content">
+        {!token ? (
+          <section className="panel auth-panel">
+            <h1>{mode === "signup" ? "Create your account" : "Sign in"}</h1>
+            <p className="intro">Create a resume and save a copy for your next application.</p>
+            <form onSubmit={authenticate}>
+              {mode === "signup" && (
+                <label>Username
+                  <input value={username} onChange={event => setUsername(event.target.value)} required autoComplete="username" />
+                </label>
+              )}
+              <label>Email address
+                <input type="email" value={email} onChange={event => setEmail(event.target.value)} required autoComplete="email" />
               </label>
-            )}
-            <label>Email address
-              <input type="email" value={email} onChange={event => setEmail(event.target.value)} required autoComplete="email" />
-            </label>
-            <label>Password
-              <input type="password" value={password} onChange={event => setPassword(event.target.value)} required autoComplete={mode === "signup" ? "new-password" : "current-password"} />
-            </label>
-            <button type="submit" disabled={busy}>{busy ? "Please wait..." : mode === "signup" ? "Create account" : "Sign in"}</button>
-          </form>
-          {error && <p className="error" role="alert">{error}</p>}
-          <button className="link-button" onClick={() => { setMode(mode === "signup" ? "signin" : "signup"); setError(""); }}>
-            {mode === "signup" ? "Already have an account? Sign in" : "New here? Create an account"}
-          </button>
-        </section>
-      ) : (
-        <section className="workspace">
-          <div className="workspace-heading">
-            <div>
-              <div className="eyebrow">YOUR WORKSPACE</div>
-              <h1>Build your resume</h1>
-              <p>Keep your experience organized and make a strong first impression.</p>
+              <label>Password
+                <input type="password" value={password} onChange={event => setPassword(event.target.value)} required autoComplete={mode === "signup" ? "new-password" : "current-password"} />
+              </label>
+              <button type="submit" disabled={busy}>{busy ? "Please wait..." : mode === "signup" ? "Create account" : "Sign in"}</button>
+            </form>
+            {error && <p className="error" role="alert">{error}</p>}
+            <p className="account-switch">
+              {mode === "signup" ? "Already registered?" : "Don't have an account?"}
+              <button className="link-button" onClick={() => { setMode(mode === "signup" ? "signin" : "signup"); setError(""); }}>
+                {mode === "signup" ? "Sign in" : "New here? Create an account"}
+              </button>
+            </p>
+          </section>
+        ) : (
+          <section className="workspace">
+            <div className="workspace-heading">
+              <div>
+                <h1>Build your resume</h1>
+                <p>Enter your details below, then export your resume.</p>
+              </div>
+              <button className="secondary" onClick={signOut}>Sign out</button>
             </div>
-            <button className="secondary" onClick={signOut}>Sign out</button>
-          </div>
-          <ResumeForm token={token} />
-        </section>
-      )}
+            <ResumeForm token={token} />
+          </section>
+        )}
+      </main>
 
-      <footer>
-        <span>Fast Resume Builder</span>
-        <span>Make your next move count.</span>
+      <footer className="site-footer">
+        <div className="container">
+          <span>Fast Resume Builder</span>
+          <span>Resume creation and export service</span>
+        </div>
       </footer>
-    </main>
+    </div>
   );
 }
