@@ -10,7 +10,7 @@ RUN set -eux; \
     printf '%s\n' 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99snapshot; \
     apt-get update; \
     apt-get install -y --no-install-recommends \
-      postgresql-13 postgresql-client-13 openssh-server cron openssl ssl-cert ca-certificates \
+      postgresql-13 postgresql-client-13 libpq-dev openssh-server cron openssl ssl-cert ca-certificates \
       curl procps iproute2 netcat-openbsd; \
     docker-php-ext-install pgsql pdo_pgsql; \
     a2enmod ssl rewrite headers; \
