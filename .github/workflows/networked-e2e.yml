@@ -8,7 +8,7 @@ on:
       - "scripts/validate_networked_release.py"
       - ".github/workflows/networked-e2e.yml"
   push:
-    branches: [main]
+    branches: [main, feat/networked-lab]
     paths:
       - "labs/networked/**"
       - "challenges/networked/**"
