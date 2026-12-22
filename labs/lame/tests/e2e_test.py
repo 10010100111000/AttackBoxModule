@@ -62,10 +62,12 @@ def distcc_exec(command: str) -> str:
 
 
 def check_distcc(flags: dict[str, str]) -> None:
-    output = distcc_exec("id; cat /home/makis/user.txt")
+    output = distcc_exec("id; cat /home/makis/user.txt; stat -c '%u:%g:%a' /usr/local/nmap/bin/nmap; /usr/local/nmap/bin/nmap --version")
     assert "uid=1(daemon)" in output, f"DistCC did not execute as daemon: {output!r}"
     assert flags["user"] in output, f"DistCC User Flag missing: {output!r}"
-    print("[PASS] DistCC 2.18.3 remote command execution as daemon; User Flag retrieved")
+    assert "0:0:4755" in output, f"Original Nmap SUID root mode is missing: {output!r}"
+    assert "Nmap version 4.53" in output, f"Expected original Nmap 4.53 binary: {output!r}"
+    print("[PASS] DistCC remote command execution as daemon; User Flag and Nmap 4.53 SUID binary verified")
 
 
 def check_manifest_and_challenge() -> dict[str, str]:
