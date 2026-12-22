@@ -5,12 +5,12 @@ ARG DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       apache2 libapache2-mod-php php-cli php-curl php-zip \
-      python2.7 python-setuptools \
+      python2.7 \
       openssh-server sudo curl gcc libc6-dev ca-certificates tar netcat-openbsd \
  && useradd --create-home --uid 1002 --shell /bin/bash developer \
  && curl -fsSL https://bootstrap.pypa.io/pip/2.7/get-pip.py -o /tmp/get-pip.py \
  && python2.7 /tmp/get-pip.py pip==20.3.4 \
- && python2.7 -m pip install --no-cache-dir requests==2.27.1 urllib3==1.26.18 chardet==4.0.0 idna==2.10 certifi==2021.10.8 \
+ && python2.7 -m pip install --no-cache-dir requests==2.27.1 urllib3==1.26.18 chardet==4.0.0 idna==2.10 certifi==2021.10.8 setuptools==44.1.1 \
  && rm -f /tmp/get-pip.py \
  && ln -sf /usr/bin/python2.7 /usr/bin/python \
  && mkdir -p /run/sshd /var/lib/siteisup /opt/updown/flags /opt/updown/host \
@@ -25,10 +25,9 @@ RUN apt-get update \
  && ssh-keygen -A \
  && ssh-keygen -q -m PEM -t rsa -b 2048 -N '' -f /home/developer/.ssh/id_rsa \
  && cat /home/developer/.ssh/id_rsa.pub > /home/developer/.ssh/authorized_keys \
- && EASY_INSTALL="" \
- && for candidate in /usr/bin/easy_install /usr/bin/easy_install-2.7 /usr/bin/easy_install2.7; do if [ -x "$candidate" ]; then EASY_INSTALL="$candidate"; break; fi; done \
- && test -n "$EASY_INSTALL" \
- && ln -sf "$EASY_INSTALL" /usr/local/bin/easy_install \
+ && printf '%s\n' '#!/usr/bin/python2.7' 'from pkg_resources import load_entry_point' "if __name__ == '__main__':" "    load_entry_point('setuptools', 'console_scripts', 'easy_install')()" > /usr/local/bin/easy_install \
+ && chmod 0755 /usr/local/bin/easy_install \
+ && /usr/local/bin/easy_install --version \
  && printf '%s\n' 'developer ALL=(ALL) NOPASSWD: /usr/local/bin/easy_install' > /etc/sudoers.d/developer \
  && chmod 0440 /etc/sudoers.d/developer \
  && visudo -cf /etc/sudoers
