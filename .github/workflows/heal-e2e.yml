@@ -1,4 +1,4 @@
-name: Heal runtime and business acceptance
+name: Heal runtime, business, and full player-path acceptance
 
 on:
   push:
