@@ -16,6 +16,7 @@ PGPASSWORD='Vg&nvzAQ7XxR' psql -h 127.0.0.1 -U postgres -d cozyhosting \
 
 install -d -m 0755 /run/sshd
 ssh-keygen -A
+sshd -t
 /usr/sbin/sshd
 nginx
 
