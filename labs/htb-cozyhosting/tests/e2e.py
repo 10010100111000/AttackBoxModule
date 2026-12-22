@@ -5,6 +5,7 @@ import io
 import json
 import os
 import re
+from pathlib import Path
 import subprocess
 import threading
 import urllib.error
@@ -172,7 +173,7 @@ def main():
 
     # Recover the original password offline from the bcrypt hash, then verify password reuse over SSH.
     import bcrypt
-    candidates = [b"cozyhosting", b"password", b"manchesterunited"]
+    candidates = [line.strip().encode() for line in Path(__file__).with_name("wordlist.txt").read_text().splitlines() if line.strip()]
     recovered = next((candidate.decode() for candidate in candidates
                       if bcrypt.checkpw(candidate, admin_hash.encode())), None)
     assert recovered == "manchesterunited", "admin bcrypt hash did not recover the expected reused password"
