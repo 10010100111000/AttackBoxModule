@@ -126,7 +126,7 @@
 | MetaTwo | [主分支完整攻击链 E2E #577](https://github.com/10010100111000/AttackBoxModule/actions/runs/51005090413) / [GHCR 发布 #3376](https://github.com/10010100111000/AttackBoxModule/actions/runs/51005767265) | **PR #368 已合并并发布 1.0.0。** BookingPress 1.0.10 未认证 SQLi -> WordPress WAV/iXML XXE -> FTP -> SSH jnelson -> Passpie PGP -> Root。正常预约、Chromium 确认页、重启持久性通过。镜像 `ghcr.io/10010100111000/attackbox-labs:metatwo-v1.0.0`；digest `sha256:36b4a313659683fa7808352258bf3251f46141d07959a9ffe240b2bf8c073a3b`。实测镜像 315,775,452 bytes；首次启动 17 秒，稳态 143.4 MiB / 39 PIDs，重启后 128.8 MiB / 32 PIDs。原机 ProFTPD Debian 修订版与 Passpie 安装版本无法从公开证据确认，重建差异已披露。 |
 
 | Time | [Web-only full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51080462049) | PHP → JRuby → Jackson readValue/writeValueAsString → Logback/H2 Getter side effect → pericles Web Flag；仅 Web Security，不制作 SSH/User/Root/systemd 阶段。 |
-| Shoppy | [Web-only full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51101539630) | 原版 Beta 首页与倒计时、登录、六项产品目录、员工检索/导出；NoSQLi 登录绕过 → 全量用户导出 → TTP Web Flag。HTTP、Chromium、Manifest/Quiz/Seed 一致性及容器重启持久性全部通过。明确仅包含 Web 专项，不含 Mattermost、SSH 或主机提权。 |
+| Shoppy | [Web-only full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51102705432) | 原版 Beta 首页与倒计时、登录、六项产品目录、员工检索/导出；NoSQLi 登录绕过 → 全量用户导出 → TTP Web Flag。HTTP、Chromium、Manifest/Quiz/Seed 一致性及容器重启持久性全部通过。明确仅包含 Web 专项，不含 Mattermost、SSH 或主机提权。 |
 
 ## 其余 main Lab
 
