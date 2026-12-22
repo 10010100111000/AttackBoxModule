@@ -4452,7 +4452,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://0xdf.gitlab.io/2024/03/02/htb-cozyhosting.html",
-      "note": "完整独立玩家侧 Web -> User -> Root 利用链、正常业务流程、原版兼容 Sessions Actuator、数据库与会话重启持久性均通过 CI #51119654742（验证代码提交 29f141f2892e04e38f05e8302ff402efa8e76072）。Web Flag 是额外 TTP 维护记录检查点；原版仅有 User/Root。尚未合并 main 或发布镜像。",
+      "note": "完整独立玩家侧 Web -> User -> Root 利用链、正常业务流程、原版兼容 Sessions Actuator、数据库与会话重启持久性均通过 CI #51119654742（验证代码提交 29f141f2892e04e38f05e8302ff402efa8e76072）。Web Flag 是额外 TTP 维护记录检查点；原版仅有 User/Root。库存已同步记录完整 E2E 通过；尚未合并 main 或发布镜像。",
       "variant_profile": {
         "technology": "Ubuntu 22.04, nginx, Java 17, Spring Boot 3.0.2, Spring Session JDBC, Actuator, PostgreSQL 14, OpenSSH",
         "initial_discovery": "公开 Cozy Hosting 网站及可访问的 Spring Boot Actuator 端点",
