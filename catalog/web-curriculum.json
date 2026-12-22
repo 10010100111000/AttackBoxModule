@@ -1395,7 +1395,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://foobarto.me/htb/machines/environment/",
-      "note": "Environment is implemented in PR #105 as one Debian 12 target image shared by Environment Web (Web Flag) and Environment (Web/User/Root Flags). Dedicated single-target E2E passed on commit a4046368897d81e883b53fac9f754282f71f4c29: Laravel 11.30.0 CVE-2024-52301 preprod login bypass -> real UniSharp Laravel Filemanager v2.8.1 CVE-2024-21546 upload/PHP execution as www-data -> Web Flag -> GPG keyvault recovery -> SSH hish/User Flag -> sudo-preserved BASH_ENV through systeminfo/Root Flag. The exact original HTB UniSharp patch remains unconfirmed; v2.8.1 is the verified TryToPwn reproduction pin. The User Flag is deliberately changed from the original reported root:hish 0644 to hish:hish 0600 so SSH is a distinct Flag stage. Image 212,852,620 bytes; runtime 65.5 MiB; 66 PIDs. Merged into main; main image publication pending.",
+      "note": "Environment is implemented in PR #105 as one Debian 12 target image shared by Environment Web (Web Flag) and Environment (Web/User/Root Flags). The current main snapshot passed dedicated single-target full-chain E2E #50964599961 on commit e01bb3c198ea76b9df90e5ecda356288928e036f: Laravel 11.30.0 CVE-2024-52301 preprod login bypass -> real UniSharp Laravel Filemanager v2.8.1 CVE-2024-21546 upload/PHP execution as www-data -> Web Flag -> GPG keyvault recovery -> SSH hish/User Flag -> sudo-preserved BASH_ENV through systeminfo/Root Flag. The exact original HTB UniSharp patch remains unconfirmed; v2.8.1 is the verified TryToPwn reproduction pin. The User Flag is deliberately changed from the original reported root:hish 0644 to hish:hish 0600 so SSH is a distinct Flag stage. Published GHCR image: ghcr.io/10010100111000/attackbox-labs:environment-v1.0.1, digest sha256:1041697cb23b1fdc55589d54423f853a7c590f8de8c9e25ed108d63d84245039; publication evidence #50457440724.",
       "variant_profile": {
         "technology": "Debian 12, Nginx 1.22.1, Apache/PHP-FPM, PHP 8.2.28, Laravel 11.30.0, UniSharp Laravel Filemanager candidate 2.8.1, OpenSSH, GPG, sudo",
         "initial_discovery": "Save the Environment public landing page -> mailing route method error -> Laravel debug disclosure -> Marketing Management Portal login",
@@ -1407,8 +1407,8 @@
       "skill_mapping_stage": "laravel_preprod_auth_bypass_unisharp_upload_php_rce_gpg_ssh_bash_env_root_single_target_full_chain_e2e_passed",
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/environment-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46688468671",
-      "e2e_ci_commit": "12caa05ef00a30ef19866bf35f51bf202b22b698",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50964599961",
+      "e2e_ci_commit": "e01bb3c198ea76b9df90e5ecda356288928e036f",
       "challenge_slugs": [
         "environment-web",
         "environment"
