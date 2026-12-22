@@ -9,7 +9,7 @@
 
 ## Overall coverage
 
-- **79** Labs in the current catalog: **76 Web Labs** and **3 non-Web/service Labs**.
+- **80** Labs in the current catalog: **76 Web Labs** and **4 non-Web/service Labs**.
 - **73 / 76** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **97 / 222** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
@@ -101,7 +101,9 @@
 | **imagery** | xss, file_read, command_injection, service_pivot | 将浏览器受害者、路径遍历、图像处理命令注入和本地计划任务串联在单目标中 | `xss.stored`<br>`file_read.path-traversal`<br>`command_injection.basic-rce` | — | E2E 通过 |
 | **inject** | file_read, command_injection | File disclosure as dependency reconnaissance followed by a genuine Java/Spring SpEL remote-code-execution vulnerability. One Web objective; no unrelated SSH or Linux privilege escalation. | `file_read.path-traversal`<br>`file_read.lfi`<br>`command_injection.basic-rce` | — | E2E 通过 |
 | **intense** | sqli, auth_session, file_read | Combines SQL error-based extraction and conditional-error blind inference with a separate cryptographic session-forgery step and final authenticated file read in one coherent Web application | `sqli.error-based`<br>`sqli.conditional-error`<br>`auth_session.login-bypass`<br>`file_read.path-traversal` | — | E2E 通过 |
+| **lame** | service_pivot | Distinguishes a misleading legacy FTP entry from reachable attack surface, then compares two independent network-service footholds and a local SUID privilege boundary. | — | — | E2E 通过 |
 | **ledger** | idor, business_logic | A realistic invoice and inventory workflow with three distinct object/tenant and role authorization failures, all exercised through normal business pages and persistent records. | `idor.horizontal`<br>`idor.tenant-boundary`<br>`idor.vertical` | — | E2E 通过 |
+| **linkvortex** | cms_vulnerability, file_read, information_disclosure, service_pivot | CMS-level arbitrary file read and exposed source metadata lead into a real service credential pivot; the later privilege boundary is a sudo-scoped file-handling flaw rather than a conventional SUID binary | `information_disclosure.config-leak`<br>`information_disclosure.chain-credential` | `cms_vulnerability.ghost-cve-2023-40028`<br>`service_pivot.smtp-credential-to-ssh`<br>`service_pivot.double-symlink-to-root` | E2E 通过 |
 | **mailroom** | xss, nosql, cors, command_injection, auth_session, information_disclosure | One coherent Web-to-Linux chain combining real browser review, CORS trust, NoSQL authentication bypass, regex side-channel, mailbox-backed 2FA, command injection, Git credential reuse and Linux process tracing. The Web Challenge and Root Challenge can each start from a fresh initial target; one cumulative full-chain E2E verifies the shared prefix and every Flag. | `xss.stored`<br>`xss.cross-user-action`<br>`cors.credentialed-cors`<br>`nosql.operator-auth-bypass`<br>`nosql.regex-filter`<br>`command_injection.basic-rce`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
 | **metatwo** | xxe, sqli, information_disclosure, service_pivot | 真实 WordPress Media Library WAV/iXML XXE，前置 BookingPress SQLi 获取受限媒体权限，串联 PHP 配置披露、FTP/SSH 凭据复用与 PGP 加密凭据恢复；不是泛化的 SQLi 或文件读取演示。 | `sqli.where-hidden`<br>`xxe.file-read`<br>`xxe.parameter-entity`<br>`xxe.upload-xml`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
 | **nibbles** | file_upload, cms_vulnerability | 与 Base 的无限制上传处于不同授权边界 | `file_upload.unrestricted-upload`<br>`cms_vulnerability.plugin-rce` | — | E2E 通过 |
@@ -138,7 +140,6 @@
 | **wondercms-xss** | xss, auth_session | 真实反射型 XSS + 管理员受害者浏览器 + 私网数据外带；不同于单人浏览器 alert 练习 | `xss.reflected-attribute` | — | E2E 通过 |
 | **yummy** | jwt, file_read, sqli, information_disclosure, auth_session | Combines authenticated file disclosure, asymmetric JWT key weakness, stacked SQLi and database file operations with a real Linux service-identity chain. Cron scheduling is not Web Race Conditions coverage. | `file_read.path-traversal`<br>`sqli.file-operations`<br>`sqli.stacked-query`<br>`jwt.claim-validation` | — | E2E 通过 |
 | **zipping** | file_read, sqli, file_upload, command_injection | Three independently assignable stages on one target image: archive/file disclosure, SQL injection/database enumeration, then a combined database file-write and PHP LFI-to-RCE chain. Original Linux privilege escalation intentionally removed. | `file_upload.parser-mismatch`<br>`file_read.path-traversal`<br>`sqli.union`<br>`sqli.filter-bypass`<br>`sqli.file-operations`<br>`file_read.file-to-rce` | — | E2E 通过 |
-| **linkvortex** | cms_vulnerability, file_read, information_disclosure, service_pivot | CMS-level arbitrary file read and exposed source metadata lead into a real service credential pivot; the later privilege boundary is a sudo-scoped file-handling flaw rather than a conventional SUID binary | `information_disclosure.config-leak`<br>`information_disclosure.chain-credential` | `cms_vulnerability.ghost-cve-2023-40028`<br>`service_pivot.smtp-credential-to-ssh`<br>`service_pivot.double-symlink-to-root` | E2E 通过 |
 
 ## Supplemental tags outside the 31 Academy topics
 
