@@ -17,6 +17,7 @@ IMAP_FLAG='TTP{footprinting_imap_7c20b5}'
 POP3_FLAG='TTP{footprinting_pop3_9a31e6}'
 LDAP_FLAG='TTP{footprinting_ldap_2f64c8}'
 MYSQL_FLAG='TTP{footprinting_mysql_1e72d4}'
+POSTGRES_FLAG='TTP{footprinting_postgres_7a2f1c}'
 
 ftp_listing="$(curl --fail --silent --show-error "ftp://${HOST}/public/")"
 grep -Fq "$FTP_FLAG" <<<"$ftp_listing"
@@ -96,5 +97,9 @@ echo "PASS LDAP: anonymous directory attribute query"
 mysql_output="$(mariadb --connect-timeout=3 -h "$HOST" -u mysql -ppassword --batch --skip-column-names -e 'SELECT marker FROM footprinting.audit_marker')"
 grep -Fxq "$MYSQL_FLAG" <<<"$mysql_output"
 echo "PASS MariaDB: authenticated database query"
+
+postgres_output="$(PGPASSWORD=123456789 psql -h "$HOST" -U admin -d footprinting -Atqc 'SELECT marker FROM audit_marker')"
+grep -Fxq "$POSTGRES_FLAG" <<<"$postgres_output"
+echo "PASS PostgreSQL: authenticated database query"
 
 echo "FOOTPRINTING_ALL_SERVICE_FLAGS=PASS"
