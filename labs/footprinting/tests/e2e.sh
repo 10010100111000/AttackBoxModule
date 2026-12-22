@@ -140,8 +140,11 @@ grep -Fq 'Access-Accept' <<<"$radius_output"
 grep -Fq "$RADIUS_FLAG" <<<"$radius_output"
 echo "PASS RADIUS: Access-Request authentication and Reply-Message"
 
-irc_output="$(printf 'NICK ttpguest\r\nUSER ttpguest 0 * :TTP Guest\r\nMOTD\r\nQUIT\r\n' | nc -w 4 "$HOST" 6667)"
-grep -Fq "$IRC_FLAG" <<<"$irc_output"
+irc_output="$(printf 'NICK ttpguest\r\nUSER ttpguest 0 * :TTP Guest\r\nMOTD\r\nQUIT\r\n' | nc -w 4 "$HOST" 6667 || true)"
+if ! grep -Fq "$IRC_FLAG" <<<"$irc_output"; then
+  printf 'IRC MOTD response did not expose expected marker. Response:\n%s\n' "$irc_output" >&2
+  exit 1
+fi
 echo "PASS IRC: client registration and MOTD retrieval"
 
 echo "FOOTPRINTING_ALL_SERVICE_FLAGS=PASS"
