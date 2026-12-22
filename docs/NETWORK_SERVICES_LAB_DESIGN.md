@@ -450,7 +450,7 @@ Windows RDP、WinRM、AD/Kerberos、IPMI、Oracle TNS、MSSQL。它们不属于�
 
 ### 修订后的候选范围
 
-- **A 组原型池**：FTP、SSH、Telnet、DNS、SMTP、IMAP、POP3、SMB/Samba、rsync、TFTP、SNMP、LDAP、MariaDB/MySQL、PostgreSQL、Redis、Memcached、WebDAV、RSH。
+- **A 组原型池**：FTP、SSH、Telnet、DNS、SMTP、IMAP、POP3、SMB/Samba、rsync、TFTP、SNMP、LDAP、MariaDB/MySQL、PostgreSQL、Redis、Memcached、WebDAV、RSH、Finger。
 - **B 组验证池**：MongoDB、RADIUS、distccd、一个 R-services 协议、IRC、RMI、VNC、AJP。
 - **当前排除**：NFS Server（运行权限不满足）、Windows RDP、WinRM、AD/Kerberos、IPMI、Oracle TNS、MSSQL。
 
@@ -555,7 +555,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 
 ## 27. 当前已实现服务基线（2026-12-22）
 
-第一轮服务端实现已扩展为 18 个独立服务目标。每项均有单独 Challenge、独立 Flag Manifest 项和外部协议 E2E 检查；没有把服务利用路径串成强制依赖。
+第一轮服务端实现已扩展为 19 个独立服务目标。每项均有单独 Challenge、独立 Flag Manifest 项和外部协议 E2E 检查；没有把服务利用路径串成强制依赖。
 
 | 服务 | 对外协议 | 独立 Flag 承载方式 | 独立 E2E 结果 |
 |---|---|---|---|
@@ -577,8 +577,9 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 | PostgreSQL | PostgreSQL protocol/TCP | 独立表记录 | 通过 |
 | Telnet | Telnet/TCP | 维护账户 Home 文件内容 | 通过 |
 | RSH | RSH/TCP | support 账户 Home 文件内容 | 通过 |
+| Finger | Finger/TCP | operator 用户资料响应 | 通过 |
 
-已验证的最新完整协议 E2E：18 项全部通过，运行对应提交为 `14e3c849ebef2a8e1bf1ccd87a5271630d1ee836`。默认资源限制（512 MB / 1 CPU / 256 PIDs）下实测：215.5 MiB 内存、0.10% CPU、124 PIDs；目标容器正常启动，18 项协议 Flag 全部可从独立攻击端取得。
+已验证的最新完整协议 E2E：19 项全部通过，运行对应提交为 `8b0fdb60ae3cffe6332edc899b63773fdf234128`。默认资源限制（512 MB / 1 CPU / 256 PIDs）下实测：215.4 MiB 内存、0.22% CPU、123 PIDs；目标容器正常启动，19 项协议 Flag 全部可从独立攻击端取得。
 
 ### 目标镜像工具隔离
 
@@ -604,6 +605,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 - `footprinting-postgres`
 - `footprinting-telnet`
 - `footprinting-rsh`
+- `footprinting-finger`
 
 每道 Challenge 都使用 `lab: footprinting` 关联同一镜像，但各自从新实例独立开始，答案只对应本服务目标。当前没有 User/Root 强制阶段，也没有终极综合链。
 
@@ -619,3 +621,16 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 - 目标镜像不保留 RSH/Rlogin 客户端，客户端只放在独立攻击端。
 
 **状态：已完成独立协议 E2E，并计入上面的 18 项已验证基线。** 测试确认客户端通过 TCP 514 建立 RSH 会话，在目标端以 `support` 身份执行命令并读取独立 Flag；保留了 RSH 对保留源端口及 `.rhosts` 文件所有权/权限的实际检查。
+
+
+## 29. Finger 用户信息服务（已完成协议验收）
+
+- 使用 Debian Bookworm 的真实 `efingerd` 服务端，由现有 inetd 监听 TCP 79；不安装 Finger 客户端到目标镜像。
+- `/etc/efingerd/list` 提供公开用户目录，列出 `operator`、`guest`、`support`；查询 `operator` 时由 `luser` 返回该账户的公开资料和独立 Flag。
+- AttackBox / E2E 攻击端使用标准 `finger` 客户端完成列表枚举与单用户查询。
+- 新增 Challenge：`footprinting-finger`；Flag 位于 Finger 用户资料响应中，不依赖 RSH、SSH 或邮件账户。
+- 目标镜像明确检查 `finger` 客户端不存在，服务端仅保留 `efingerd` 和它的输出配置脚本。
+
+**状态：已通过独立协议 E2E。** 测试先查询远端用户目录，再查询 `operator` 的详细资料并取得完整 Flag。
+
+来源：[Debian Bookworm efingerd package](https://packages.debian.org/bookworm/efingerd)、[efingerd manual](https://manpages.debian.org/bullseye/efingerd/efingerd.8.en.html)。
