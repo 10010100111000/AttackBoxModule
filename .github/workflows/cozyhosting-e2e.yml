@@ -11,8 +11,6 @@ on:
       - "catalog/lab-images.json"
       - "catalog/web-curriculum.json"
       - "catalog/web-competencies.json"
-      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
-      - "docs/LAB_SKILL_COVERAGE.md"
       - "scripts/validate_lab_image_catalog.py"
       - "scripts/validate_web_curriculum.py"
       - "scripts/generate_lab_skill_coverage.py"
