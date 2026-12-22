@@ -4,32 +4,28 @@ on:
   push:
     branches: [feat/lab-cozyhosting]
     paths:
-      - "labs/htb-cozyhosting/**"
-      - "challenges/cozyhosting-web/**"
-      - "challenges/cozyhosting-user/**"
-      - "challenges/cozyhosting-root/**"
+      - "labs/htb-cozyhosting/Dockerfile"
+      - "labs/htb-cozyhosting/pom.xml"
+      - "labs/htb-cozyhosting/src/main/**"
+      - "labs/htb-cozyhosting/config/**"
+      - "labs/htb-cozyhosting/scripts/**"
+      - "labs/htb-cozyhosting/flags/**"
+      - "labs/htb-cozyhosting/tests/**"
       - "catalog/lab-images.json"
-      - "catalog/web-curriculum.json"
-      - "catalog/web-competencies.json"
       - "scripts/validate_lab_image_catalog.py"
-      - "scripts/validate_web_curriculum.py"
-      - "scripts/generate_lab_skill_coverage.py"
       - ".github/workflows/cozyhosting-e2e.yml"
   pull_request:
     branches: [main]
     paths:
-      - "labs/htb-cozyhosting/**"
-      - "challenges/cozyhosting-web/**"
-      - "challenges/cozyhosting-user/**"
-      - "challenges/cozyhosting-root/**"
+      - "labs/htb-cozyhosting/Dockerfile"
+      - "labs/htb-cozyhosting/pom.xml"
+      - "labs/htb-cozyhosting/src/main/**"
+      - "labs/htb-cozyhosting/config/**"
+      - "labs/htb-cozyhosting/scripts/**"
+      - "labs/htb-cozyhosting/flags/**"
+      - "labs/htb-cozyhosting/tests/**"
       - "catalog/lab-images.json"
-      - "catalog/web-curriculum.json"
-      - "catalog/web-competencies.json"
-      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
-      - "docs/LAB_SKILL_COVERAGE.md"
       - "scripts/validate_lab_image_catalog.py"
-      - "scripts/validate_web_curriculum.py"
-      - "scripts/generate_lab_skill_coverage.py"
       - ".github/workflows/cozyhosting-e2e.yml"
   workflow_dispatch:
 
@@ -93,6 +89,8 @@ jobs:
           set -euo pipefail
           curl --max-time 10 -fsS http://127.0.0.1:18080/ | grep -F "Hosting that feels"
           curl --max-time 10 -fsS http://127.0.0.1:18080/login | grep -F 'name="username"'
+          curl --max-time 10 -fsS http://127.0.0.1:18080/webjars/bootstrap/5.3.3/dist/js/bootstrap.bundle.min.js -o /tmp/cozy-bootstrap.js
+          test "$(wc -c < /tmp/cozy-bootstrap.js)" -gt 10000
           curl --max-time 10 -fsS http://127.0.0.1:18080/webjars/bootstrap/5.3.3/dist/css/bootstrap.min.css -o /tmp/cozy-bootstrap.css
           curl --max-time 10 -fsS http://127.0.0.1:18080/webjars/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css -o /tmp/cozy-icons.css
           test "$(wc -c < /tmp/cozy-bootstrap.css)" -gt 10000
@@ -121,6 +119,7 @@ jobs:
           grep -q "/executessh" /tmp/cozy-mappings.json
           fetch_actuator sessions http://127.0.0.1:18080/actuator/sessions /tmp/cozy-sessions.json
           grep -q "kanderson" /tmp/cozy-sessions.json
+          grep -q "UNAUTHORIZED" /tmp/cozy-sessions.json
           SESSION_ID="$(python3 -c 'import json; d=json.load(open("/tmp/cozy-sessions.json")); print(next(k for k,v in d.items() if v == "kanderson"))')"
           curl --max-time 10 -fsS --cookie "JSESSIONID=$SESSION_ID" http://127.0.0.1:18080/admin | grep -F "patch-node-01"
 
