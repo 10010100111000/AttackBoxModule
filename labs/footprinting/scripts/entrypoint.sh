@@ -129,10 +129,9 @@ EOF
 cat > /etc/snmp/snmpd.conf <<'EOF'
 agentAddress udp:161
 rocommunity public
-sysLocation Northstar Operations
+sysLocation TTP{footprinting_snmp_3a80d2}
 sysContact noc@northstar.ttp
 sysName ns-file-node
-extend footprintingFlag /usr/local/bin/footprinting-snmp-flag
 EOF
 cat > /etc/redis/redis.conf <<'EOF'
 bind 0.0.0.0
