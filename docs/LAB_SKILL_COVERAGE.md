@@ -10,10 +10,10 @@
 ## Overall coverage
 
 - **76** Labs in the current catalog: **73 Web Labs** and **3 non-Web/service Labs**.
-- **69 / 73** Web Labs declare `validated_skills`; **4** Web Labs have no granular validated-skill mapping recorded.
+- **70 / 73** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **95 / 222** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
-- **227** passing Lab-to-skill mappings across those 95 skills.
+- **229** passing Lab-to-skill mappings across those 95 skills.
 - **27 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared scope, which may be a complete chain or independently verified stages. It does not prove every possible skill variant or Worker deployment.
@@ -27,7 +27,7 @@
 | Path traversal (`file_read`) | 7 / 9 | `alert`、`caption`、`code`、`forge`、`friendzone`、`guardian`、`imagery`、`inject`、`intense`、`overgraph`、`pollution`、`previous`、`timing`、`titanic`、`trick`、`variatype`、`yummy`、`zipping` |
 | OS command injection (`command_injection`) | 5 / 7 | `caption`、`cronos`、`crossfit`、`down`、`environment`、`horizontall`、`htb-headless`、`imagery`、`inject`、`nocturnal`、`oouch`、`openadmin`、`photobomb`、`precious`、`previse`、`sau`、`shocker`、`union`、`variatype` |
 | Business logic vulnerabilities (`business_logic`) | 2 / 6 | `delivery`、`timing` |
-| Information disclosure (`information_disclosure`) | 5 / 7 | `artificial`、`boardlight`、`caption`、`cat`、`code`、`codeparttwo`、`codify`、`crossfit`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`facts`、`forgot`、`friendzone`、`guardian`、`hacknet`、`health`、`horizontall`、`nocturnal`、`oouch`、`outbound`、`perfection`、`previse`、`principal`、`race`、`shared`、`soulmate`、`timing`、`titanic`、`variatype` |
+| Information disclosure (`information_disclosure`) | 5 / 7 | `artificial`、`boardlight`、`caption`、`cat`、`code`、`codeparttwo`、`codify`、`crossfit`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`facts`、`forgot`、`friendzone`、`guardian`、`hacknet`、`health`、`horizontall`、`linkvortex`、`nocturnal`、`oouch`、`outbound`、`perfection`、`previse`、`principal`、`race`、`shared`、`soulmate`、`timing`、`titanic`、`variatype` |
 | Access control (`idor`) | 4 / 7 | `cap`、`era`、`facts`、`guardian`、`ledger`、`nocturnal` |
 | File upload vulnerabilities (`file_upload`) | 6 / 8 | `base`、`environment`、`nibbles`、`soccer`、`soulmate`、`usage`、`variatype`、`zipping` |
 | Race conditions (`race_conditions`) | 0 / 6 | — |
@@ -102,7 +102,7 @@
 | **inject** | file_read, command_injection | File disclosure as dependency reconnaissance followed by a genuine Java/Spring SpEL remote-code-execution vulnerability. One Web objective; no unrelated SSH or Linux privilege escalation. | `file_read.path-traversal`<br>`file_read.lfi`<br>`command_injection.basic-rce` | — | E2E 通过 |
 | **intense** | sqli, auth_session, file_read | Combines SQL error-based extraction and conditional-error blind inference with a separate cryptographic session-forgery step and final authenticated file read in one coherent Web application | `sqli.error-based`<br>`sqli.conditional-error`<br>`auth_session.login-bypass`<br>`file_read.path-traversal` | — | E2E 通过 |
 | **ledger** | idor, business_logic | A realistic invoice and inventory workflow with three distinct object/tenant and role authorization failures, all exercised through normal business pages and persistent records. | `idor.horizontal`<br>`idor.tenant-boundary`<br>`idor.vertical` | — | E2E 通过 |
-| **linkvortex** | cms_vulnerability, file_read, information_disclosure, service_pivot | CMS-level arbitrary file read and exposed source metadata lead into a real service credential pivot; the later privilege boundary is a sudo-scoped file-handling flaw rather than a conventional SUID binary | — | — | 待验收 |
+| **linkvortex** | cms_vulnerability, file_read, information_disclosure, service_pivot | CMS-level arbitrary file read and exposed source metadata lead into a real service credential pivot; the later privilege boundary is a sudo-scoped file-handling flaw rather than a conventional SUID binary | `information_disclosure.config-leak`<br>`information_disclosure.chain-credential` | `cms_vulnerability.ghost-cve-2023-40028`<br>`service_pivot.smtp-credential-to-ssh`<br>`service_pivot.double-symlink-to-root` | E2E 通过 |
 | **nibbles** | file_upload, cms_vulnerability | 与 Base 的无限制上传处于不同授权边界 | `file_upload.unrestricted-upload`<br>`cms_vulnerability.plugin-rce` | — | E2E 通过 |
 | **nocturnal** | idor, auth_session, command_injection, information_disclosure, service_pivot | Four independently graded stages from Web broken object authorization and username enumeration through command injection, Linux credential reuse and SSH, then authenticated ISPConfig language-editor code execution and Root escalation on a single target | `idor.direct-object-access`<br>`idor.horizontal`<br>`auth_session.username-enumeration`<br>`command_injection.basic-rce`<br>`command_injection.escape-context`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
 | **nodeblog** | nosql, xxe, deserialization | First real MongoDB NoSQLi scenario and native Node XML/deserialization full Web chain; no unrelated Linux escalation | `nosql.operator-auth-bypass`<br>`xxe.file-read`<br>`deserialization.unsafe-parse`<br>`deserialization.dependency-gadget` | — | E2E 通过 |
