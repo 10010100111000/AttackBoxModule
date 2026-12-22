@@ -18,6 +18,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check generated curriculum reports
+        run: python3 scripts/generate_lab_skill_coverage.py --check
+
       - name: Build Shoppy Docker image
         run: docker build -t shoppy-lab -f labs/shoppy/Dockerfile labs/shoppy
 
