@@ -259,8 +259,8 @@ if ! grep -Fq "$POP3_FLAG" <<<"$pop3_output"; then
   exit 1
 fi
 pop3_session="$(printf 'USER admin\r\nPASS password\r\nSTAT\r\nLIST\r\nUIDL\r\nRETR 1\r\nRETR 2\r\nQUIT\r\n' | nc -w 3 "$HOST" 110)"
-if ! grep -Eq '^\\+OK 2 [0-9]+' <<<"$pop3_session"; then
 if ! grep -Fq '+OK 2 ' <<<"$pop3_session"; then
+  printf 'POP3 STAT did not report two mailbox messages. Response:\n%s\n' "$pop3_session" >&2
   exit 1
 fi
 grep -Fq "$POP3_FLAG" <<<"$pop3_session"
