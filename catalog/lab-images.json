@@ -2062,6 +2062,31 @@
       "image_migration_status": "pending",
       "published_commit": "4efefca322db49212e3c80ce3eb95ca5d4be7018",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51059071684"
+    },
+    {
+      "slug": "magic",
+      "path": "labs/magic",
+      "dockerfile": "labs/magic/Dockerfile",
+      "status": "unpublished",
+      "published_image": null,
+      "published_image_immutable_tag": null,
+      "published_image_digest": null,
+      "published_image_version": null,
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:photobomb-latest",
+          "immutable_tag": null,
+          "commit": null,
+          "digest": "sha256:a318b6febfcd89f2e721170177fbe3cde4dddabb861b26fdc24d06bffd28817a",
+          "version": "legacy-unversioned",
+          "evidence": null
+        }
+      ],
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_commit": null,
+      "note": "Magic HTB reconstruction in progress; no image has been built or published."
     }
   ]
 }
