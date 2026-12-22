@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "lab": "htb-cozyhosting",
+  "version": "0.1.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "web": "TTP{cozyweb4r7m2q5xk}",
+    "user": "TTP{cozyuser6p2v4n7q}",
+    "root": "TTP{cozyroot5m3x7k2p}"
+  },
+  "locations": {
+    "web": "hosts.maintenance_note (authenticated admin inventory)",
+    "user": "/home/josh/user.txt",
+    "root": "/root/root.txt"
+  },
+  "notes": "The Web Flag is a TTP-only maintenance-record checkpoint. The User and Root stages follow the original CozyHosting path."
+}
