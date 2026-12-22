@@ -39,7 +39,7 @@ curl --fail --silent --show-error --user 'anonymous:anonymous' "ftp://${HOST}/pu
 test -s "$tmp/legacy-admin.ntlm"
 echo "PASS FTP: anonymous credential backup download"
 hashcat --version >/dev/null
-hashcat -m 1000 -a 0 "$tmp/legacy-admin.ntlm" /usr/local/share/footprinting-ftp-wordlist.txt --potfile-path "$tmp/hashcat.pot" --outfile "$tmp/hashcat-cracked.txt" --quiet >"$tmp/hashcat.log" 2>&1 || true
+hashcat -m 1000 -a 0 "$tmp/legacy-admin.ntlm" /usr/local/share/footprinting-ftp-wordlist.txt --potfile-path="$tmp/hashcat.pot" --outfile="$tmp/hashcat-cracked.txt" --quiet >"$tmp/hashcat.log" 2>&1 || true
 if ! grep -Fq 'password' "$tmp/hashcat-cracked.txt" 2>/dev/null; then
   printf 'Hashcat did not recover the expected NTLM password. Hashcat output:\\n%s\\n' "$(cat "$tmp/hashcat.log")" >&2
   exit 1
