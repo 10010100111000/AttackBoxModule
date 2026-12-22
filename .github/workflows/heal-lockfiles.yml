@@ -6,6 +6,7 @@ on:
     paths:
       - labs/heal/api/Gemfile
       - labs/heal/frontend/package.json
+      - .github/workflows/heal-lockfiles.yml
 
 permissions:
   contents: write
