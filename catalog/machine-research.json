@@ -106,8 +106,8 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": null,
-    "note": "HTB UpDown 已合并 main、完成主分支完整 E2E 并发布 GHCR 1.0.0；尚未选定下一台新 Lab。",
+    "recommended_next": "cozyhosting",
+    "note": "HTB CozyHosting 已经用户确认并进入独立分支 feat/lab-cozyhosting；当前正在实现与完整外部玩家 E2E 验收。",
     "items": [
       {
         "id": "updown",
@@ -123,6 +123,37 @@
           "updown"
         ],
         "note": "PR #388 已合并并发布 ghcr.io/10010100111000/attackbox-labs:updown-v1.0.0；主分支 E2E https://github.com/10010100111000/AttackBoxModule/actions/runs/51080664325 通过。"
+      },
+      {
+        "platform": "htb",
+        "id": "cozyhosting",
+        "name": "CozyHosting",
+        "status": "implementation_in_progress",
+        "priority": "selected",
+        "queue_order": 24,
+        "scope": "single_target_web_session_hijack_command_injection_ssh_root",
+        "source_url": "https://www.hackthebox.com/machines/cozyhosting",
+        "writeup_url": "https://0xdf.gitlab.io/2024/03/02/htb-cozyhosting.html",
+        "branch": "feat/lab-cozyhosting",
+        "source_lock": "labs/htb-cozyhosting/SOURCE-LOCK.md",
+        "challenges": [
+          "challenges/cozyhosting-web/云端主机管理控制台.md",
+          "challenges/cozyhosting-user/维护服务账户.md",
+          "challenges/cozyhosting-root/远程维护权限.md"
+        ],
+        "intended_stages": [
+          "Public Spring Boot Actuator Sessions exposes the real kanderson session; takeover opens the protected host inventory and its TTP-only Web checkpoint",
+          "Real /executessh Bash command injection runs as app; retrieve and inspect cloudhosting-0.0.1.jar and recover the PostgreSQL credential",
+          "Query the real PostgreSQL users table, recover the admin bcrypt password offline, reuse it for josh SSH and retrieve User Flag",
+          "Use the actual sudo /usr/bin/ssh * rule and local ProxyCommand execution to retrieve Root Flag"
+        ],
+        "skill_mapping": [
+          "auth_session.session-hijacking",
+          "command_injection.basic-rce",
+          "information_disclosure.chain-credential",
+          "service_pivot.ssh-credential"
+        ],
+        "note": "独立分支已建立并开始实现。原版 Spring Boot 3.0.2 / Java 17 / PostgreSQL 14 / Spring Session Actuator、username Bash 注入、bcrypt→SSH josh、sudo SSH ProxyCommand 已锁定。当前等待构建与完整外部玩家 E2E；未标记通过、未合并、未发布。"
       },
       {
         "id": "networked",
@@ -3919,13 +3950,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "02 Sep 2023",
-        "status": "candidate_recorded",
+        "status": "implementation_in_progress",
         "existing_lab_id": null,
-        "priority": null,
-        "queue_order": null,
+        "priority": "selected",
+        "queue_order": 24,
         "product_fit": null,
         "implementation_risk": null,
-        "selection_note": null,
+        "selection_note": "已按用户确认进入单机制作；Web/User/Root 三道累计 Challenge，IP 直接可达，不要求 *.htb hosts 映射。",
         "tags": [
           "ubuntu",
           "java",
@@ -3946,7 +3977,21 @@
           "ssh-proxycommand",
           "oscp-like-v3"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2024/03/02/htb-cozyhosting.html"
+        "writeup_url": "https://0xdf.gitlab.io/2024/03/02/htb-cozyhosting.html",
+        "branch": "feat/lab-cozyhosting",
+        "source_lock": "labs/htb-cozyhosting/SOURCE-LOCK.md",
+        "intended_stages": [
+          "Public Spring Boot Actuator Sessions exposes the real kanderson session; takeover opens the protected host inventory and its TTP-only Web checkpoint",
+          "Real /executessh Bash command injection runs as app; retrieve and inspect cloudhosting-0.0.1.jar and recover the PostgreSQL credential",
+          "Query the real PostgreSQL users table, recover the admin bcrypt password offline, reuse it for josh SSH and retrieve User Flag",
+          "Use the actual sudo /usr/bin/ssh * rule and local ProxyCommand execution to retrieve Root Flag"
+        ],
+        "skill_mapping": [
+          "auth_session.session-hijacking",
+          "command_injection.basic-rce",
+          "information_disclosure.chain-credential",
+          "service_pivot.ssh-credential"
+        ]
       },
       {
         "id": "drive",
@@ -14197,26 +14242,17 @@
     "next_phase": "single_machine_reconstruction_then_evidence_based_consolidation",
     "user_approved_exception": "The frozen candidate set is not expanded proactively. A single additional source machine may be added only after explicit user approval; HTB CodePartTwo was explicitly approved on 2026-12-05."
   },
-  "selected_next_new_lab": null,
+  "selected_next_new_lab": "cozyhosting",
   "active_lab": {
-    "id": "updown",
-    "branch": "lab/htb-updown-final",
-    "status": "completed",
+    "id": "cozyhosting",
+    "branch": "feat/lab-cozyhosting",
+    "status": "implementation_in_progress",
+    "source_lock": "labs/htb-cozyhosting/SOURCE-LOCK.md",
     "challenges": [
-      "challenges/updown-web/UpDown PHP 部署与文件处理.md",
-      "challenges/updown/UpDown 从 Web 到系统权限.md"
+      "challenges/cozyhosting-web/云端主机管理控制台.md",
+      "challenges/cozyhosting-user/维护服务账户.md",
+      "challenges/cozyhosting-root/远程维护权限.md"
     ],
-    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51080664325",
-    "pull_request": {
-      "number": 388,
-      "url": "https://github.com/10010100111000/AttackBoxModule/pull/388",
-      "merged": true,
-      "merge_commit": "614910d7337085e29781e3bc44ecd7383b99294d"
-    },
-    "published_image": "ghcr.io/10010100111000/attackbox-labs:updown-v1.0.0",
-    "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:updown-sha-614910d73370",
-    "image_digest": "sha256:7575538ae43ede594750572f207dd5d30f5d1bf66b5656ecae96c54f831732fa",
-    "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51080664229",
-    "note": "PR #388 已合并 main 并发布 GHCR v1.0.0；主分支完整外部玩家 Web → User → Root E2E、正常业务、桌面 Chromium、Healthcheck 与资源采样通过。"
+    "note": "三道累计 Challenge；Web Flag 为额外 TTP 维护记录检查点。完整 E2E、PR 合并和 GHCR 发布尚未完成。"
   }
 }
