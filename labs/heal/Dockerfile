@@ -67,7 +67,7 @@ COPY frontend/package.json /home/ralph/resume-builder-frontend/package.json
 COPY frontend/package-lock.json /home/ralph/resume-builder-frontend/package-lock.json
 RUN chown -R ralph:ralph /home/ralph/resume-builder /home/ralph/resume-builder-frontend \
     && runuser -u ralph -- bash -lc 'cd /home/ralph/resume-builder-frontend && npm ci --no-audit --no-fund --legacy-peer-deps' \
-    && runuser -u ralph -- ruby /home/ralph/resume-builder/scripts/create_credentials.rb
+    && runuser -u ralph -- bash -lc 'cd /home/ralph/resume-builder && bundle exec ruby scripts/create_credentials.rb'
 
 COPY config/limesurvey.php /var/www/limesurvey/application/config/config.php
 COPY config/apache-heal.conf /etc/apache2/sites-available/heal.conf
