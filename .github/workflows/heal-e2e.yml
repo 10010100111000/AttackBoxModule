@@ -44,8 +44,12 @@ jobs:
               git fetch origin "$GITHUB_REF_NAME"
               git checkout --detach FETCH_HEAD
             fi
-            if [ -s labs/heal/api/Gemfile.lock ] && [ -s labs/heal/frontend/package-lock.json ]; then
-              exit 0
+            if [ -s labs/heal/api/Gemfile.lock ] && [ -s labs/heal/frontend/package-lock.json ] && [ -s labs/heal/LOCKFILES.sha256 ]; then
+              expected="$(cat labs/heal/LOCKFILES.sha256)"
+              actual="$(sha256sum labs/heal/api/Gemfile labs/heal/api/Gemfile.lock labs/heal/frontend/package.json labs/heal/frontend/package-lock.json | sha256sum | awk '{print $1}')"
+              if [ "$expected" = "$actual" ]; then
+                exit 0
+              fi
             fi
             sleep 10
           done
