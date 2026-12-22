@@ -131,23 +131,23 @@ Windows 会持续更新。本书中的示例均在成书时可用的较新 Windo
 
 ### 选择 PowerShell 版本
 
-要有效使用本书，最重要的工具是 PowerShell，自 Windows 7 起，它已默认安装在 Windows 操作系统中。然而，该工具有许多不同版本。当前受支持的 Windows 版本默认安装的版本是 5.1，尽管 Microsoft 不再完全支持它，但它仍适合我们的用途。较新版本的 PowerShell 是跨平台且开源的，但必须在 Windows 上单独安装。
+本书的示例在 Windows 上运行。较新的 Windows 客户端和 Windows Server 版本内置 Windows PowerShell 5.1；跨平台、开源的 PowerShell 7 可以[与 5.1 并行安装](https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-windows)，不会替换系统原有的 5.1。两者的命令行程序分别是 `powershell.exe` 和 `pwsh.exe`。
 
-本书中提供的所有代码都将在 PowerShell 5.1 和最新的开源版本中运行，因此选择哪个版本并不重要。如果你想使用开源 PowerShell，请访问该项目的 GitHub 页面 *https://github.com/PowerShell/PowerShell*，查找适用于你 Windows 版本的安装说明。
+阅读示例时，可先用与书中实验环境相近的 Windows PowerShell 5.1。若选择 PowerShell 7，请先核对所用模块及版本的[兼容性](https://learn.microsoft.com/powershell/scripting/install/migrating-from-windows-powershell-51-to-powershell-7)，不要假定所有旧版模块或脚本都能直接运行。该项目的源代码和发布说明见 *https://github.com/PowerShell/PowerShell*。
 
 ### 配置 PowerShell
 
-在 PowerShell 中，我们需要做的第一件事是设置 *脚本执行策略*，该策略决定了 PowerShell 可以执行哪些类型的脚本。对于运行 PowerShell 5.1 的 Windows 客户端，默认策略是 Restricted，这会阻止所有脚本运行，除非它们使用受信任的证书签名。由于本书中的脚本未签名，我们将执行策略更改为 RemoteSigned。此执行策略允许我们运行本地创建的未签名 PowerShell 脚本，但不允许执行通过网页浏览器下载或附加在电子邮件中的未签名脚本。运行以下命令来设置执行策略：
+[脚本执行策略](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies)约束 PowerShell 如何加载脚本和配置文件。`Restricted` 允许交互式命令，但不运行脚本，包括已签名的脚本；`RemoteSigned` 可以运行在本机编写的未签名脚本，而被标记为来自 Internet 的脚本通常要求由可信发布者签名。执行策略不是沙箱，也不保证脚本安全。以下是本书实验虚拟机为当前使用者采用的设置，仅在确认来源可信并允许修改实验环境时使用。
 
 ```
 PS> Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force
 ```
 
-该命令仅更改当前用户的执行策略，而非整个系统。如果你想为所有用户更改它，则需要以管理员身份启动 PowerShell，然后重新运行该命令，并移除 Scope 参数。
+本例只写入 `CurrentUser`（当前用户）作用域，不会修改整台计算机的设置。组策略等优先级更高的设置仍可能决定实际生效的执行策略；在受管理的工作机器上，不应为了运行示例改变组织策略。
 
-如果你使用的是开源版 PowerShell 或 Windows Server 上的 5.1 版本，那么默认脚本执行策略是 RemoteSigned，你无需更改任何内容。
+不要只根据 PowerShell 版本或 Windows 的客户端／服务器类型推断实际策略。若实验虚拟机已经允许加载所需的可信脚本，就无需修改设置。
 
-现在我们可以运行未签名脚本了，接下来可以安装本书将使用的 PowerShell 模块。PowerShell *模块* 是脚本和 .NET 二进制文件的包，用于导出 PowerShell 命令。每个 PowerShell 安装都预装了几个模块，用于从配置应用程序到设置 Windows Update 等任务。你可以通过复制文件手动安装模块，但最简单的方法是使用 PowerShell Gallery（*[https://www.powershellgallery.com](https://www.powershellgallery.com/)*），这是一个在线模块仓库。
+确认实验环境就绪后，再安装本书所需的 PowerShell 模块。模块可以把脚本和 .NET 二进制文件等内容打包，并向会话导出命令。系统自带的模块可以用于配置应用程序等管理工作，其他模块也可通过在线仓库 [PowerShell Gallery](https://www.powershellgallery.com/) 安装。安装前确认要用的包名、来源与版本。
 
 要从 PowerShell Gallery 安装模块，我们使用 PowerShell 的 Install-Module 命令。对于本书，我们需要安装 NtObjectManager 模块，可以使用以下命令完成：
 
@@ -167,7 +167,7 @@ PS> Update-Module NtObjectManager
 PS> Import-Module NtObjectManager
 ```
 
-如果在导入模块后看到任何错误，请仔细检查你是否正确设置了执行策略；这是模块无法正常加载的最常见原因。作为最终测试，让我们运行一个随模块提供的命令来检查它是否正常工作。执行 代码清单 1-1 中的命令，并验证输出是否与 PowerShell 控制台中显示的内容匹配。我们将在后续章节中探讨此命令的用途。
+如果导入模块失败，先看具体错误，并分别检查所用 PowerShell 版本、模块是否安装到当前主机可见的路径，以及是否是执行策略阻止加载。下面运行代码清单 1-1 的命令，确认模块已经成功导出命令。后续章节会介绍该命令的用途。
 
 ```
 PS> New-NtSecurityDescriptor
@@ -2587,13 +2587,13 @@ Windows 可以通过物理控制台上的键盘、鼠标和显示设备提供交
 
 快速用户切换功能允许不同用户轮流使用物理控制台，而不必注销此前已登录的用户。切换后，先前用户的进程仍可在后台运行，但当前控制台不再显示其桌面。
 
-Windows 为各会话维护独立的会话相关内核资源，以实现会话之间的隔离。在现代 Windows 中，会话 0 主要用于系统服务等非交互式进程，与普通用户的交互式会话分离。会话 0 中的进程可以使用某些 GUI 功能，但通常不能直接向用户当前的交互式桌面显示界面。
+Windows 为各会话维护独立的会话相关资源。在现代 Windows 中，会话 0 主要用于系统服务等非交互式进程，与普通用户的交互式桌面分离。此处的会话 ID 是 [Terminal Services 会话标识符](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ne-winnt-token_information_class)（`TokenSessionId`），用于表示令牌关联的 Windows 会话；它不是第 4、12 章所说的 Authentication ID，后者标识登录会话。桌面归入哪个会话，和令牌代表哪次登录，是两件事。
 
 ##### Shatter 攻击
 
 在Windows Vista之前，服务和物理控制台都运行在会话0中。由于任何进程都能向同一会话中的其他进程发送窗口消息，这引入了一种被称为“Shatter 攻击”的安全缺陷。Shatter 攻击发生在普通用户能够向同一会话中权限更高的应用程序发送窗口消息以提升权限时。例如，`WM_TIMER`消息可以接受一个任意的函数指针，权限更高的应用程序在收到该消息时会调用这个指针。普通用户可以发送带有精心选择的函数指针的消息，从而在特权应用程序的上下文中执行任意代码。
 
-Windows Vista通过两个相关的安全功能缓解了 Shatter 攻击，这些功能在最新版本的Windows中仍然存在。第一个是会话0隔离，它将物理控制台移出会话0，使得普通用户应用程序无法向服务发送消息。第二个是用户界面特权隔离（UIPI），它阻止低特权进程与高特权窗口交互。因此，即使服务在用户的桌面上创建了窗口，系统也会拒绝用户向特权服务发送的任何消息。
+Windows Vista 引入了两项用来缓解跨进程窗口消息风险的机制。会话 0 隔离把普通交互式桌面与运行服务的会话分开；用户界面特权隔离（UIPI）限制从较低完整性进程向较高完整性窗口发送的部分消息。前者隔离会话中的界面资源，后者根据完整性级别过滤消息；都不应理解为禁止任意两个进程之间的一切通信。
 
 与控制台会话相关的另一个重要功能是命名对象的分离。在上一章中，我们讨论了`*BaseNamedObjects*`目录，它是命名对象的全局位置，为多个用户提供共享资源的手段。然而，如果多个用户可以同时登录系统，很容易出现名称冲突。Windows通过在每个控制台会话的`*\Sessions\<N>\BaseNamedObjects*`目录下创建BNO目录来解决这个问题，其中`*<N>*`是控制台会话ID。`*\Sessions*`目录还包含一个用于窗口站的目录，位于`*\Sessions\<N>\Windows*`下，这确保了窗口资源也被分离。你可以使用`*NtObjectSession*`驱动器列出当前控制台会话的BNO目录，如代码清单 3-9所示。
 
