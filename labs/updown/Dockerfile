@@ -15,7 +15,7 @@ RUN apt-get update \
  && mkdir -p /run/sshd /var/lib/siteisup /opt/updown/flags /opt/updown/host \
       /home/developer/dev /home/developer/.ssh /var/www/html/releases \
  && a2enmod php7.4 setenvif access_compat \
- && sed -i '/<Directory \\/var\\/www\\/>/,/<\\/Directory>/ s/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf \
+ && sed -i '/<Directory \/var\/www\/>/,/<\/Directory>/ s/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf \
  && printf '%s\\n' \
       'disable_functions = pcntl_alarm,pcntl_fork,pcntl_exec,system,exec,shell_exec,popen,passthru,link,symlink,syslog,dl,mail,stream_socket_sendto,stream_socket_client,fsockopen' \
       > /etc/php/7.4/apache2/conf.d/99-updown.ini \
