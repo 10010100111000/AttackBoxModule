@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "snapshot": "2026-12-08",
+  "snapshot": "2026-12-22",
   "source_index": "https://portswigger.net/web-security/all-topics",
   "source_learning_materials": "https://portswigger.net/web-security/all-materials",
   "attribution": "基于 PortSwigger Web Security Academy 的 31 个公开专题，自行撰写分层目标，不复制官方题目解答或声称官方认证",
@@ -189,7 +189,7 @@
       "name": "Authentication vulnerabilities",
       "academy_group": "server",
       "source_url": "https://portswigger.net/web-security/authentication",
-      "acceptance_rule": "以两个独立账户证明身份与会话边界，不以页面提示代替实际授权变化",
+      "acceptance_rule": "身份与会话边界必须由真实请求证明；会话劫持须验证泄露的活动会话标识可冒用受保护主体，不以页面提示代替实际授权变化。",
       "scenario_examples": {
         "beginner": "基础登录与口令处理",
         "intermediate": "重置/MFA/记住登录的跨步骤逻辑",
