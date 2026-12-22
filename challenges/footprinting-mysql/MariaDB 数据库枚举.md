@@ -99,17 +99,17 @@ match: trim
 ~~~quiz
 title: 公共审计记录
 kind: flag
-prompt: 提交你从 footprinting.audit_marker 表中查询到的完整标记值。
+prompt: 查询 footprinting.audit_marker 表的 marker 字段，提交其中保存的完整标记值。
 answer: "TTP{footprinting_mysql_1e72d4}"
-hint: 使用原始账户查询 footprinting 数据库中的 audit_marker 表。
+hint: 使用原始账户读取 footprinting.audit_marker.marker。
 match: trim
 ~~~
 
 ~~~quiz
 title: 财务归档标记
 kind: flag
-prompt: 使用恢复出的 finance_ro 账户读取独立财务数据库，提交其中的完整标记值。
+prompt: 使用恢复出的 finance_ro 账户查询 finance.audit_archive 表的 marker 字段，提交其中保存的完整标记值。
 answer: "TTP{footprinting_mysql_private_4d91a6}"
-hint: 先恢复应用配置中的密码，再使用 finance_ro 登录 finance 数据库。
+hint: 先恢复应用配置中的密码，再使用 finance_ro 登录并读取 finance.audit_archive.marker。
 match: trim
 ~~~

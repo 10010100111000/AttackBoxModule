@@ -1,2 +1,4 @@
 CREATE ROLE admin WITH LOGIN PASSWORD '123456789';
+CREATE ROLE finance_ro WITH LOGIN PASSWORD 'password';
 CREATE DATABASE footprinting OWNER admin;
+GRANT CONNECT ON DATABASE footprinting TO finance_ro;
