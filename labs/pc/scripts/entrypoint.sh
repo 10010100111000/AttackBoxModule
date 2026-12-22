@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-mkdir -p /run/sshd /root/.pyload/settings /var/log/pc
+mkdir -p /run/sshd /root/.pyload/settings
 python3 /opt/app/init_db.py
 
 if [ ! -f /etc/ssh/ssh_host_rsa_key ]; then
@@ -12,7 +12,7 @@ fi
 # its lifecycle and Docker stop/restart cannot leave pyLoad runtime state behind.
 /usr/sbin/sshd -D &
 SSHD_PID=$!
-pyload --userdir /root/.pyload >/var/log/pc/pyload.log 2>&1 &
+pyload --userdir /root/.pyload &
 PYLOAD_PID=$!
 python3 /opt/app/app.py &
 APP_PID=$!
