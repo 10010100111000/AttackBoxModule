@@ -128,7 +128,7 @@ log file = /var/log/rsyncd.log
 EOF
 cat > /etc/snmp/snmpd.conf <<'EOF'
 agentAddress udp:161
-rocommunity public default
+rocommunity public
 sysLocation Northstar Operations
 sysContact noc@northstar.ttp
 sysName ns-file-node
