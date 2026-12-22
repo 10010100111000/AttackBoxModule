@@ -29,7 +29,7 @@ RUN yum -y install \
  && yum clean all \
  && rm -rf /var/cache/yum \
  && test -x /sbin/ifup \
- && rpm -qf /sbin/ifup | grep -q '^initscripts-' \
+ && rpm -qf /usr/sbin/ifup | grep -q '^initscripts-' \
  && test -f /etc/sysconfig/network-scripts/ifup-eth \
  && php -m | grep -qi '^fileinfo$' \
  && httpd -v 2>&1 | grep -q 'Apache/2.4.6' \
