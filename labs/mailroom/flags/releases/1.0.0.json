@@ -1,0 +1,18 @@
+{
+  "version": "1.0.0",
+  "lab": "mailroom",
+  "flags": {
+    "user": {
+      "value": "TTP{mailroom_user_matthew_8f3a1c2d}",
+      "location": "/home/matthew/user.txt",
+      "owner": "matthew:matthew",
+      "mode": "0640"
+    },
+    "root": {
+      "value": "TTP{mailroom_root_tristan_4e9b7a10}",
+      "location": "/root/root.txt",
+      "owner": "root:root",
+      "mode": "0600"
+    }
+  }
+}
