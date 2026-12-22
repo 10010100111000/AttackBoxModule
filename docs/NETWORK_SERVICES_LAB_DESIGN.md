@@ -1,6 +1,6 @@
 # Network Services / Footprinting Lab 设计基线
 
-> 状态：第一版服务实现与协议验收阶段；21 项独立服务目标及对应 Challenge 已实现，独立协议 E2E 已全部通过；尚未合并 main、未发布镜像。
+> 状态：21 项基础服务协议 E2E 已通过（CI #51101176669）；FTP 多阶段扩展已通过完整 E2E；SMB 正在扩展为 NTLM 离线审计与受限共享访问，最新扩展尚待 E2E 验收。尚未合并 main、未发布镜像。
 > 暂定 Lab slug：`footprinting`
 > 目标分支：`feat/enterprise-footprinting`
 
@@ -576,7 +576,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 | FTP | FTP/TCP | 匿名公共归档 + NTLM 破解后认证读取私有归档 | 多阶段 E2E 通过 |
 | SSH | SSH/TCP | 维护账户 Home 文件内容 | 通过 |
 | DNS | DNS/TCP+UDP | AXFR 区域中的 TXT 记录 | 通过 |
-| SMB | SMB/TCP | Guest 公共共享中的文件名 | 基础枚举通过；服务器描述与 Guest 写入拒绝新增验收中 |
+| SMB | SMB/TCP | Guest 公共共享 + NTLM 离线破解后认证读取受限财务共享 | 多阶段实现中，E2E 待验收 |
 | rsync | rsync/TCP | 匿名模块中的文件名 | 通过 |
 | TFTP | TFTP/UDP | 配置文件内容 | 通过 |
 | SNMP | SNMP/UDP | 标准 sysLocation OID | 通过 |
@@ -693,7 +693,7 @@ Nmap 不必在 21 道题中重复考完全相同的命令细节；可复用基�
 | FTP | Nmap 版本识别、匿名目录枚举、下载 NTLM 备份、Hashcat 离线破解、认证读取私有归档 | 多阶段实现中，E2E 待完成 | PWD/CWD、LIST/RETR、匿名与认证访问差异、Hash 类型与工具模式、只读权限边界 |
 | SSH | 常见口令登录、读取账户文件 | 基础路径有了 | 版本与主机密钥识别、密码/公钥认证方式、认证失败信息；选择性使用 Hydra 做有限口令审计，不要求每题都爆破 |
 | DNS | AXFR 区域传送、TXT Flag | 只覆盖区域传送 | A/NS/SOA/TXT 查询、权威应答、递归行为、TCP/UDP 查询差异；理解 AXFR 成功或拒绝的意义 |
-| SMB | 工作组与共享枚举、Guest 公共共享、文件列表与 Flag | 基础枚举已扩展；只读写入边界仍待 E2E 断言 | 匿名/Guest 与认证身份区别、共享级授权、受限共享、文件下载、写入拒绝；使用 smbclient/smbmap 交叉确认 |
+| SMB | 服务器描述、共享枚举、Guest 公共共享、NTLM 备份下载、Hashcat 破解、认证访问受限共享 | 多阶段实现中，E2E 待验收 | Guest 与认证身份区别、共享级授权、NTLM 模式、文件下载、只读写入边界；使用 smbclient/smbmap 交叉确认 |
 | rsync | 匿名模块列表、文件名 Flag | 不完整 | 模块信息、目录列表、文件下载、只读/写入边界；理解 rsync daemon 模块与普通 rsync over SSH 的区别 |
 | TFTP | 读取配置文件 | 有基本路径 | UDP 服务识别、RRQ 文件读取、传输模式、WRQ 写入是否被拒绝。TFTP 没有标准目录列表命令，不能要求学员用它枚举目录 |
 | SNMP | public community、sysLocation OID | 过窄 | snmpwalk 与 snmpget、sysDescr/sysName/sysContact、接口表、OID 树、community 与 SNMP 版本的关系 |
@@ -779,7 +779,21 @@ FTP 不再停留在匿名目录里找到一个文件名。该扩展已通过完�
 
 FTP 新增 Question 应分别检查服务版本、匿名登录方式、Hash 类型、Hashcat 模式、恢复出的账户凭据；两个 Flag 分别对应公共归档与认证后的私有归档。E2E 必须从全新实例出发，完成服务识别、匿名下载、离线破解、认证登录和两枚 Flag 的外部读取。
 
+### SMB 多阶段练习（第二项落地，待 E2E）
+
+SMB 当前实现为公共与受限两个独立共享：
+
+1. 使用 smbclient -L 枚举服务器描述和共享名称。
+2. 以 Guest 身份读取 public，共享中同时提供公共 Flag 和旧账户 NTLM 备份。
+3. 使用 Hashcat 的 NTLM 模式 1000 离线恢复 filesvc 账户口令。
+4. 对比 Guest 与认证账户对 finance 共享的访问结果。
+5. 使用恢复出的凭据读取财务归档第二枚 Flag，并验证 finance 共享拒绝写入。
+
+public 与 finance 都是只读共享；finance 仅授权 filesvc。两个 Flag 分别对应公共业务资料和认证后财务资料。E2E 必须从全新容器出发完成共享枚举、匿名下载、离线破解、认证读取和写入拒绝验证。
+
+SMB Challenge 包含 6 个 Question 和 2 枚独立 Flag，覆盖服务器识别、哈希类型、Hashcat 模式、恢复口令、账户识别、访客访问边界和真实归档读取。当前为实现提交后的首次完整验收，尚未标记通过。
+
 ### 实施顺序
 
-FTP 多 Quiz / 多 Flag 样板已完成。下一步扩展 SMB 的共享枚举、访客与认证访问差异、凭据审计和权限边界，再按上表扩展 DNS、LDAP、SNMP、数据库、邮件和缓存服务。每一批都先完成真实配置与玩家路径，再更新 Manifest、Challenge 和 E2E；不只增加题面问题而不增加相应的服务行为。
+FTP 多 Quiz / 多 Flag 样板已通过 E2E；SMB 多阶段路径正在验收。完成后再按上表扩展 DNS、LDAP、SNMP、数据库、邮件和缓存服务。每一批都先完成真实配置与玩家路径，再更新 Manifest、Challenge 和 E2E；不只增加题面问题而不增加相应的服务行为。
 
