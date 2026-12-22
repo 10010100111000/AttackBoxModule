@@ -1,4 +1,8 @@
 const puppeteer = require("puppeteer");
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+const { pathToFileURL } = require("url");
 
 function formatHTML(order) {
   const rows = order.items.map(item =>
@@ -20,15 +24,18 @@ function formatHTML(order) {
 async function generatePDF(order) {
   const browser = await puppeteer.launch({
     headless: true,
-    args: ["--no-sandbox", "--disable-setuid-sandbox", "--allow-file-access-from-files", "--disable-web-security", "--disable-dev-shm-usage"]
+    args: ["--no-sandbox", "--disable-setuid-sandbox", "--allow-file-access-from-files", "--disable-dev-shm-usage"]
   });
+  const htmlPath = path.join(os.tmpdir(), "stocker-order-" + process.pid + "-" + Date.now() + ".html");
   try {
+    fs.writeFileSync(htmlPath, formatHTML(order), { mode: 0o600 });
     const page = await browser.newPage();
     await page.setViewport({ width: 1280, height: 1600 });
-    await page.setContent(formatHTML(order), { waitUntil: "networkidle0" });
-    await page.waitForTimeout(1500);
+    await page.goto(pathToFileURL(htmlPath).href, { waitUntil: "networkidle0" });
+    await page.waitForTimeout(1000);
     return await page.pdf({ format: "A4", printBackground: true, preferCSSPageSize: true });
   } finally {
+    try { fs.unlinkSync(htmlPath); } catch (_) {}
     await browser.close();
   }
 }
