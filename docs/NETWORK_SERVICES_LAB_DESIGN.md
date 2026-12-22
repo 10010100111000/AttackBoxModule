@@ -587,7 +587,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 | IMAP | IMAP/TCP | guest 邮箱中的独立邮件正文 | 通过 |
 | POP3 | POP3/TCP | admin 邮箱中的独立邮件正文 | 通过 |
 | LDAP | LDAP/TCP | Root DSE、Search Scope、匿名 SSHA 暴露、认证读取受保护 description | 多阶段 E2E 通过（CI #51110071949） |
-| MariaDB | MySQL protocol/TCP | 独立表记录 | 通过 |
+| MariaDB | MySQL protocol/TCP | 应用配置表、MySQL native hash、独立财务库双 Flag | 多阶段实现中，E2E 待验收 |
 | PostgreSQL | PostgreSQL protocol/TCP | 独立表记录 | 通过 |
 | Telnet | Telnet/TCP | 维护账户 Home 文件内容 | 通过 |
 | RSH | RSH/TCP | support 账户 Home 文件内容 | 通过 |
@@ -704,7 +704,7 @@ Nmap 不必在 21 道题中重复考完全相同的命令细节；可复用基�
 | IMAP | 常见凭据登录、读取邮件 | 基础路径有了 | CAPABILITY、LIST、SELECT、SEARCH、FETCH、邮件 UID；理解文件夹与消息检索过程 |
 | POP3 | 常见凭据登录、RETR 邮件 | 基础路径有了 | CAPA、STAT、LIST、UIDL、RETR、TOP；与 IMAP 的邮箱/消息操作方式对照 |
 | LDAP | Root DSE、Base/One/Subtree Search、过滤器、objectClass、匿名读取 SSHA、Hashcat mode 111、认证读取受保护属性 | 多阶段实现已通过 E2E | Root DSE、namingContexts、Search Scope、属性选择、SSHA 格式、匿名/认证 ACL 差异 |
-| MariaDB | 认证后查询独立记录 | 不完整 | 版本、SHOW DATABASES/TABLES、DESCRIBE、账户权限、information_schema；区分能连接数据库与能读取具体表 |
+| MariaDB | VERSION、SHOW DATABASES/TABLES、DESCRIBE、information_schema、MySQL native hash mode 300、双账户权限边界 | 多阶段实现中，E2E 待验收 | Schema/Table/Column 枚举、配置凭据分析、离线破解、独立数据库授权和只读验证 |
 | PostgreSQL | 认证后查询独立记录 | 不完整 | `\\l`、`\\dn`、`\\dt`、`\\du`、`information_schema`、`pg_catalog`、角色与对象权限；理解数据库/Schema/Table 层级 |
 | Telnet | 明文登录、读取账户文件 | 基础路径有了 | Banner、明文认证特征、交互式命令、认证失败响应；可通过抓包观察明文边界，并与 SSH 作对比 |
 | RSH | 基于 .rhosts 信任执行远程命令 | 有特色但缺解释 | 远端/本地用户名映射、来源主机信任、保留源端口、.rhosts 权限与信任范围；区分 RSH 与 SSH，不把 rlogin/rexec 当作已实现功能 |
@@ -824,7 +824,21 @@ SNMP 从单一 sysLocation 查询扩展为系统信息与扩展代理审计：
 
 第二枚 Flag 存放于扩展命令读取的独立运维审计文件中；它不是通过额外 HTTP 接口或测试捷径返回。SNMP Challenge 包含 6 个 Question 和 2 枚独立 Flag，覆盖版本、Community、sysDescr、sysContact、OID、SET 权限与扩展 OID。CI #51113199908 已从全新容器验证所有查询、两个 Flag 和 SET 拒绝。
 
+### MariaDB 多阶段练习（第六项落地，待 E2E）
+
+MariaDB 从单一表记录查询扩展为应用配置审计与跨数据库权限验证：
+
+1. 使用 SELECT VERSION()、SHOW DATABASES、SHOW TABLES 和 DESCRIBE 识别版本与对象结构。
+2. 通过 information_schema.columns 确认 app_config 的字段。
+3. 从 app_config 读取 finance_ro 的 MySQL 4.1+ 原生密码 Hash，使用 Hashcat mode 300 离线恢复口令。
+4. 验证原始 mysql 账户无法读取 finance 数据库。
+5. 使用恢复出的 finance_ro 账户读取第二枚 Flag，并验证该账户只有 SELECT 权限。
+
+footprinting 数据库中的 app_config 仅保存服务账户名和密码 Hash；finance 数据库由独立 finance_ro 账户只读访问。两个 Flag 分别位于公共审计表和独立财务归档表。
+
+MariaDB Challenge 包含 8 个 Question 和 2 枚独立 Flag，覆盖版本识别、Schema/Table/Column 枚举、Hash 格式与模式、离线破解、账户识别和数据库授权边界。当前扩展待完整协议 E2E 验收。
+
 ### 实施顺序
 
-FTP、SMB、LDAP、DNS 与 SNMP 多 Quiz / 多 Flag 样板均已通过 E2E。下一步扩展数据库、邮件和缓存服务。每一批都先完成真实配置与玩家路径，再更新 Manifest、Challenge 和 E2E；不只增加题面问题而不增加相应的服务行为。
+FTP、SMB、LDAP、DNS 与 SNMP 多 Quiz / 多 Flag 样板均已通过 E2E；MariaDB 多阶段路径正在验收。完成后再扩展 PostgreSQL、邮件和缓存服务。每一批都先完成真实配置与玩家路径，再更新 Manifest、Challenge 和 E2E；不只增加题面问题而不增加相应的服务行为。
 
