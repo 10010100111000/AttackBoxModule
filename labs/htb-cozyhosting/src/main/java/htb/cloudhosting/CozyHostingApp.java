@@ -7,7 +7,6 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
 import org.springframework.boot.ApplicationArguments;
@@ -15,11 +14,10 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.Authentication;
@@ -32,6 +30,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.session.FindByIndexNameSessionRepository;
 import org.springframework.session.Session;
@@ -45,6 +44,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.http.HttpStatus;
 
 @SpringBootApplication
 @EnableScheduling
@@ -60,7 +60,7 @@ public class CozyHostingApp {
     }
 
     @Bean
-    UserDetailsService userDetailsService(JdbcTemplate jdbc) {
+    UserDetailsService userDetailsService(org.springframework.jdbc.core.JdbcTemplate jdbc) {
         return username -> {
             try {
                 return jdbc.queryForObject(
@@ -78,15 +78,29 @@ public class CozyHostingApp {
     }
 
     @Bean
+    AuthenticationProvider authenticationProvider(
+        UserDetailsService users,
+        PasswordEncoder passwordEncoder
+    ) {
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
+        provider.setUserDetailsService(users);
+        provider.setPasswordEncoder(passwordEncoder);
+        return provider;
+    }
+
+    @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/index", "/login", "/css/**", "/vendor/**",
-                    "/actuator/**", "/error", "/favicon.ico").permitAll()
+                .requestMatchers("/", "/index", "/login", "/logout", "/css/**",
+                    "/webjars/**", "/actuator/**", "/error", "/favicon.ico").permitAll()
                 .requestMatchers("/admin", "/addhost", "/executessh").authenticated()
                 .anyRequest().permitAll())
+            .exceptionHandling(ex -> ex.authenticationEntryPoint(
+                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
             .formLogin(form -> form
                 .loginPage("/login")
                 .defaultSuccessUrl("/admin", true)
+                .failureUrl("/login?error")
                 .permitAll())
             .logout(logout -> logout
                 .logoutUrl("/logout")
@@ -102,7 +116,6 @@ public class CozyHostingApp {
         serializer.setCookieName("JSESSIONID");
         serializer.setCookiePath("/");
         serializer.setUseHttpOnlyCookie(true);
-        serializer.setSameSite("Lax");
         return serializer;
     }
 }
@@ -112,9 +125,9 @@ class CozySiteController {
     private static final Pattern HOST_PATTERN =
         Pattern.compile("[A-Za-z0-9][A-Za-z0-9.-]{0,252}");
 
-    private final JdbcTemplate jdbc;
+    private final org.springframework.jdbc.core.JdbcTemplate jdbc;
 
-    CozySiteController(JdbcTemplate jdbc) {
+    CozySiteController(org.springframework.jdbc.core.JdbcTemplate jdbc) {
         this.jdbc = jdbc;
     }
 
@@ -131,7 +144,7 @@ class CozySiteController {
     @GetMapping("/admin")
     String admin(Authentication authentication, Model model) {
         List<Map<String, Object>> hosts = jdbc.queryForList(
-            "SELECT hostname, username, status, maintenance_note FROM hosts ORDER BY id"
+            "SELECT hostname, username, status, maintenance_note, created_at FROM hosts ORDER BY id"
         );
         model.addAttribute("displayName",
             "kanderson".equals(authentication.getName()) ? "K. Anderson" : authentication.getName());
@@ -149,22 +162,21 @@ class CozySiteController {
     String addHost(
         @RequestParam String hostname,
         @RequestParam String username,
-        @RequestParam(defaultValue = "") String note,
         RedirectAttributes redirect
     ) {
         if (!HOST_PATTERN.matcher(hostname).matches()) {
-            redirect.addFlashAttribute("errorMessage", "Invalid hostname!");
+            redirect.addAttribute("error", "Invalid hostname!");
             return "redirect:/addhost";
         }
-        if (username.isBlank() || username.chars().anyMatch(Character::isWhitespace)) {
-            redirect.addFlashAttribute("errorMessage", "Invalid username!");
+        if (username.chars().anyMatch(Character::isWhitespace)) {
+            redirect.addAttribute("error", "Username can't contain whitespaces!");
             return "redirect:/addhost";
         }
         jdbc.update(
-            "INSERT INTO hosts (hostname, username, status, maintenance_note) VALUES (?, ?, 'Pending', ?)",
-            hostname, username, note
+            "INSERT INTO hosts (hostname, username, status, maintenance_note) VALUES (?, ?, 'Pending', '')",
+            hostname, username
         );
-        redirect.addFlashAttribute("successMessage", "Host added to the maintenance inventory.");
+        redirect.addAttribute("success", "Host added to the maintenance inventory.");
         return "redirect:/admin";
     }
 
@@ -175,34 +187,36 @@ class CozySiteController {
         RedirectAttributes redirect
     ) throws IOException, InterruptedException {
         if (!HOST_PATTERN.matcher(host).matches()) {
-            redirect.addFlashAttribute("errorMessage", "Invalid hostname!");
+            redirect.addAttribute("error", "Invalid hostname!");
             return "redirect:/admin";
         }
         if (username.chars().anyMatch(Character::isWhitespace)) {
-            redirect.addFlashAttribute("errorMessage", "Username can't contain whitespaces!");
+            redirect.addAttribute("error", "Username can't contain whitespaces!");
             return "redirect:/admin";
         }
 
-        // Faithful vulnerable boundary: host is filtered, username only rejects whitespace,
-        // then both values are concatenated into a Bash command.
+        // Intentional source-faithful vulnerability: the username is only checked
+        // for whitespace, then concatenated into a Bash command without shell escaping.
         String command = "/usr/bin/ssh -i /app/id_rsa " + username + "@" + host;
         Process process = new ProcessBuilder("/bin/bash", "-c", command)
             .redirectErrorStream(true)
             .start();
 
-        boolean completed = process.waitFor(7, TimeUnit.SECONDS);
-        if (!completed) {
-            process.destroyForcibly();
-            process.waitFor(2, TimeUnit.SECONDS);
-        }
+        // A real interactive connection keeps the request open, as in the original app.
         String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-        boolean connected = completed && process.exitValue() == 0;
-        redirect.addFlashAttribute("operationMessage",
-            connected ? "The maintenance connection completed." : "SSH connection failed.");
-        if (!output.isBlank()) {
-            redirect.addFlashAttribute("operationDetail", output.lines().findFirst().orElse(""));
-        }
+        process.waitFor();
+        redirect.addAttribute("error", output.isBlank() ? "SSH connection failed." : output.trim());
         return "redirect:/admin";
+    }
+
+    @GetMapping("/logout")
+    String logout(jakarta.servlet.http.HttpServletRequest request) {
+        jakarta.servlet.http.HttpSession session = request.getSession(false);
+        if (session != null) {
+            session.invalidate();
+        }
+        SecurityContextHolder.clearContext();
+        return "redirect:/";
     }
 }
 
