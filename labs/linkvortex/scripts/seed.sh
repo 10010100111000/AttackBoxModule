@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+BASE=http://127.0.0.1:2368
+COOKIE=/tmp/linkvortex-seed-cookie.txt
+TMP=/tmp/linkvortex-seed
+mkdir -p "$TMP"
+trap 'rm -f "$COOKIE" "$TMP"/*.json "$TMP"/*.body' EXIT
+
+for attempt in $(seq 1 90); do
+  code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 3 "$BASE/ghost/api/v3/admin/site/" || true)"
+  if [ "$code" = "200" ]; then break; fi
+  sleep 2
+done
+if [ "${code:-}" != "200" ]; then
+  echo "Ghost Admin API did not become ready for initial seed." >&2
+  exit 1
+fi
+
+users="$(mysql --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse "SELECT COUNT(*) FROM ghost.users" 2>/dev/null || echo 0)"
+if [ "$users" = "0" ]; then
+  cat > "$TMP/setup.json" <<'JSON'
+{"setup":[{"name":"admin","email":"admin@linkvortex.ttp","password":"OctopiFociPilfer45","blogTitle":"BitByBit Hardware"}]}
+JSON
+  setup_code="$(curl -sS -o "$TMP/setup.body" -w '%{http_code}' \
+    -X POST "$BASE/ghost/api/v3/admin/authentication/setup/" \
+    -H 'Accept-Version: v3.0' \
+    -H 'Origin: http://localhost:2368' \
+    -H 'Content-Type: application/json' \
+    --data-binary @"$TMP/setup.json")"
+  if [ "$setup_code" != "201" ]; then
+    echo "Ghost owner setup returned HTTP $setup_code:" >&2
+    cat "$TMP/setup.body" >&2
+    exit 1
+  fi
+fi
+
+cat > "$TMP/login.json" <<'JSON'
+{"username":"admin@linkvortex.ttp","password":"OctopiFociPilfer45"}
+JSON
+login_code="$(curl -sS -o "$TMP/login.body" -w '%{http_code}' \
+  -X POST "$BASE/ghost/api/v3/admin/session/" \
+  -H 'Accept-Version: v3.0' \
+  -H 'Origin: http://localhost:2368' \
+  -H 'Content-Type: application/json' \
+  -c "$COOKIE" \
+  --data-binary @"$TMP/login.json")"
+if [ "$login_code" != "201" ]; then
+  echo "Ghost Admin session creation returned HTTP $login_code:" >&2
+  cat "$TMP/login.body" >&2
+  exit 1
+fi
+
+post_count="$(curl -fsS "$BASE/ghost/api/v3/admin/posts/?limit=1" \
+  -H 'Accept-Version: v3.0' -H 'Origin: http://localhost:2368' -b "$COOKIE" \
+  | python3 -c 'import json,sys; print(json.load(sys.stdin)["meta"]["pagination"]["total"])')"
+if [ "$post_count" = "0" ]; then
+  cat > "$TMP/posts.json" <<'JSON'
+{
+  "posts": [
+    {"title":"Building a Quiet Home Server","html":"<p>A practical look at choosing a compact platform for a small home server, balancing power draw, storage expansion and cooling.</p><p>For always-on hardware, reliability and airflow matter more than headline specifications.</p>","status":"published","published_at":"2024-10-12T09:00:00.000Z"},
+    {"title":"Understanding Memory for Everyday Workloads","html":"<p>Memory capacity, channel layout and workload shape all affect the experience of a workstation or small server.</p><p>Start with the applications you actually run, then choose a configuration that leaves room for growth.</p>","status":"published","published_at":"2024-09-18T09:00:00.000Z"},
+    {"title":"A Practical Guide to Network Storage","html":"<p>Network storage is a combination of disks, filesystems, network throughput and backup discipline.</p><p>A storage appliance is only as useful as the recovery plan behind it.</p>","status":"published","published_at":"2024-08-22T09:00:00.000Z"},
+    {"title":"Keeping Desktop Hardware Cool","html":"<p>Good cooling begins with a sensible case layout and a clear path for intake and exhaust air.</p><p>Fan curves, dust filters and cable management all contribute to stable operation.</p>","status":"published","published_at":"2024-07-30T09:00:00.000Z"}
+  ]
+}
+JSON
+  curl -fsS -X POST "$BASE/ghost/api/v3/admin/posts/?source=html" \
+    -H 'Accept-Version: v3.0' -H 'Origin: http://localhost:2368' \
+    -H 'Content-Type: application/json' -b "$COOKIE" \
+    --data-binary @"$TMP/posts.json" >/dev/null
+fi
+
+page_count="$(curl -fsS "$BASE/ghost/api/v3/admin/pages/?limit=1" \
+  -H 'Accept-Version: v3.0' -H 'Origin: http://localhost:2368' -b "$COOKIE" \
+  | python3 -c 'import json,sys; print(json.load(sys.stdin)["meta"]["pagination"]["total"])')"
+if [ "$page_count" = "0" ]; then
+  cat > "$TMP/pages.json" <<'JSON'
+{"pages":[{"title":"About BitByBit Hardware","html":"<p>BitByBit Hardware covers practical computing, home-lab equipment and the small details that make reliable systems work.</p><p>Our notes focus on useful hardware choices and clear explanations rather than chasing specifications for their own sake.</p>","status":"published","published_at":"2024-06-15T09:00:00.000Z"}]}
+JSON
+  curl -fsS -X POST "$BASE/ghost/api/v3/admin/pages/?source=html" \
+    -H 'Accept-Version: v3.0' -H 'Origin: http://localhost:2368' \
+    -H 'Content-Type: application/json' -b "$COOKIE" \
+    --data-binary @"$TMP/pages.json" >/dev/null
+fi
+
+install -o node -g node -m 0640 /opt/linkvortex/config/ghost-runtime.production.json /var/lib/ghost/config.production.json
+touch /var/lib/linkvortex/seed-complete
+chown root:root /var/lib/linkvortex/seed-complete
+chmod 0600 /var/lib/linkvortex/seed-complete
+echo "PASS: Ghost owner, public posts, About page and production configuration seeded through the Admin API."
