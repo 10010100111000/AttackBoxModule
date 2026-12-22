@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "machine": {
+    "platform": "Hack The Box",
+    "name": "Networked",
+    "official_url": "https://www.hackthebox.com/machines/networked",
+    "difficulty": "Easy",
+    "operating_system": "Linux",
+    "references": [
+      "https://0xdf.gitlab.io/2019/06/29/htb-networked.html",
+      "https://www.hackthebox.com/machines/networked"
+    ]
+  },
+  "application": {
+    "upstream_repository": "https://github.com/artikrh/HackTheBox/tree/930bd6bfb167f98d609933661dff234b21772b3b/Networked/files/www",
+    "upstream_commit": "930bd6bfb167f98d609933661dff234b21772b3b",
+    "license": "MIT",
+    "reused_files": ["index.php", "lib.php", "photos.php", "upload.php"],
+    "note": "Original minimal PHP application reused from a public source mirror."
+  },
+  "system_scripts": {
+    "upstream_repository": "https://github.com/thomaslaurenson/trophyroom/tree/a8130256326d3a7fd2d4bea2833135c73973ca9e/hackthebox/networked/files",
+    "upstream_commit": "a8130256326d3a7fd2d4bea2833135c73973ca9e",
+    "license": "MIT",
+    "reused_files": ["check_attack.php", "changename.sh"],
+    "note": "The cron checker is reused. The public changename.sh source fragment is completed with its original ifcfg-guly here-document preamble and validated through CentOS network-scripts."
+  },
+  "runtime": {
+    "base_image": "centos:7.9.2009",
+    "distribution_release": "CentOS 7.9.2009",
+    "package_source": "CentOS Vault 7.9.2009",
+    "components": {
+      "httpd": "2.4.6",
+      "php": "5.4.16",
+      "openssh": "7.4p1",
+      "cron": "cronie",
+      "network_scripts": "CentOS 7 initscripts/network-scripts",
+      "php_handler": "Package-provided AddHandler php5-script .php"
+    },
+    "ports": [22, 80],
+    "host_mapping_required": false
+  },
+  "attack_path": [
+    {
+      "stage": "Web source disclosure and upload",
+      "identity": "apache",
+      "mechanism": "Public backup.tar exposes the original PHP files; the upload handler accepts image content with a .php.gif suffix and the package AddHandler php5-script .php executes it.",
+      "flag": "labs/networked/flags/web.txt",
+      "flag_is_reconstruction_only": true
+    },
+    {
+      "stage": "Scheduled filename command injection",
+      "identity": "guly",
+      "mechanism": "The guly cron job scans uploads and interpolates an untrusted filename into an exec() shell command.",
+      "flag": "labs/networked/flags/user.txt",
+      "flag_is_reconstruction_only": false
+    },
+    {
+      "stage": "Network scripts configuration injection",
+      "identity": "root",
+      "mechanism": "The sudo-authorized changename.sh writes accepted input into an ifcfg file; /sbin/ifup sources it as root.",
+      "flag": "labs/networked/flags/root.txt",
+      "flag_is_reconstruction_only": false
+    }
+  ],
+  "reconstruction_boundaries": [
+    "The original PHP pages and cron checker are reused from public source mirrors; the target is reconstructed on CentOS 7.9.2009 packages rather than a full original VM disk.",
+    "The Web Flag is an additional TryToPwn checkpoint for the apache foothold, not an original HTB flag.",
+    "The original host kernel is not reproduced inside Docker; vulnerable userland behavior is the compatibility target."
+  ]
+}
