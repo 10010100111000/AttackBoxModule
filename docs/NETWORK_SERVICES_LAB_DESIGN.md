@@ -555,7 +555,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 
 ## 27. 当前已实现服务基线（2026-12-22）
 
-第一轮服务端实现已扩展为 16 个独立服务目标。每项均有单独 Challenge、独立 Flag Manifest 项和外部协议 E2E 检查；没有把服务利用路径串成强制依赖。
+第一轮服务端实现已扩展为 17 个独立服务目标。每项均有单独 Challenge、独立 Flag Manifest 项和外部协议 E2E 检查；没有把服务利用路径串成强制依赖。
 
 | 服务 | 对外协议 | 独立 Flag 承载方式 | 独立 E2E 结果 |
 |---|---|---|---|
@@ -575,8 +575,9 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 | LDAP | LDAP/TCP | 匿名可读条目的 description 属性 | 通过 |
 | MariaDB | MySQL protocol/TCP | 独立表记录 | 通过 |
 | PostgreSQL | PostgreSQL protocol/TCP | 独立表记录 | 通过 |
+| Telnet | Telnet/TCP | 维护账户 Home 文件内容 | 通过 |
 
-已验证的最新完整协议 E2E：16 项全部通过，运行对应提交为 `37315c32f6f9136e1eac2e1cfbdec8830fa7deb0`。后续加入默认资源限制（512 MB / 1 CPU / 256 PIDs）的 E2E 验收，只有该项也通过后才能确认默认资源预算。
+已验证的最新完整协议 E2E：17 项全部通过，运行对应提交为 `278e251528cca9815f0a96ed79ead232133cbd37`。默认资源限制（512 MB / 1 CPU / 256 PIDs）下实测：215.1 MiB 内存、0.17% CPU、124 PIDs；目标容器正常启动，17 项协议 Flag 全部可从独立攻击端取得。
 
 ### 目标镜像工具隔离
 
@@ -600,5 +601,6 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 - `footprinting-ldap`
 - `footprinting-mysql`
 - `footprinting-postgres`
+- `footprinting-telnet`
 
 每道 Challenge 都使用 `lab: footprinting` 关联同一镜像，但各自从新实例独立开始，答案只对应本服务目标。当前没有 User/Root 强制阶段，也没有终极综合链。
