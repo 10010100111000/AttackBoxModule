@@ -1,40 +1,20 @@
-# Original HTB Lame: Ubuntu 8.04 / vsftpd 2.3.4 (backdoor port firewalled) / OpenSSH 4.7p1 /
-# Samba 3.0.20-Debian (CVE-2007-2447 username map script).
-# Multi-stage build compiles the REAL upstream Samba 3.0.20 release from download.samba.org
-# (pinned SHA-256) and ships only the runtime binaries into a slim Debian 12 image.
 FROM debian:bookworm-slim AS samba-build
 
 ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    ca-certificates \
-    curl \
-    libpopt-dev \
-    zlib1g-dev \
+    build-essential ca-certificates curl libpopt-dev zlib1g-dev \
  && rm -rf /var/lib/apt/lists/*
 
 RUN set -eux; \
-    (curl -fsSL "https://download.samba.org/pub/samba/stable/samba-3.0.20.tar.gz" -o /tmp/samba-3.0.20.tar.gz \
-     || curl -fsSLk "https://download.samba.org/pub/samba/stable/samba-3.0.20.tar.gz" -o /tmp/samba-3.0.20.tar.gz); \
+    curl -fsSL "https://download.samba.org/pub/samba/stable/samba-3.0.20.tar.gz" -o /tmp/samba-3.0.20.tar.gz; \
     echo "e5ecf89ed1be4c2a2f198e9c8b3d60223f2f1172b9d53d5388c08b5377e18e3a  /tmp/samba-3.0.20.tar.gz" | sha256sum -c -; \
     mkdir -p /src/samba; \
     tar -xzf /tmp/samba-3.0.20.tar.gz --strip-components=1 -C /src/samba; \
     rm -f /tmp/samba-3.0.20.tar.gz; \
     cd /src/samba/source; \
     CFLAGS="-O2 -std=gnu89 -fcommon -Wno-error -Wno-implicit-function-declaration -Wno-incompatible-pointer-types" \
-    ./configure \
-      --prefix=/usr/local/samba \
-      --without-ads \
-      --without-ldap \
-      --without-krb5 \
-      --without-winbind \
-      --without-pam \
-      --without-cups \
-      --disable-cups \
-      --with-included-popt \
-      --without-acl-support \
-      --without-quotas; \
+    ./configure --prefix=/usr/local/samba --without-ads --without-ldap --without-krb5 --without-winbind --without-pam --without-cups --disable-cups --with-included-popt --without-acl-support --without-quotas; \
     make proto; \
     make -j"$(nproc)" bin/smbd bin/nmbd bin/smbpasswd; \
     mkdir -p /usr/local/samba/sbin /usr/local/samba/bin /usr/local/samba/lib /usr/local/samba/var/locks; \
@@ -42,39 +22,56 @@ RUN set -eux; \
     cp bin/smbpasswd /usr/local/samba/bin/; \
     strip /usr/local/samba/sbin/smbd /usr/local/samba/sbin/nmbd /usr/local/samba/bin/smbpasswd
 
+FROM debian:bookworm-slim AS distcc-build
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential ca-certificates curl libpopt-dev zlib1g-dev \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN set -eux; \
+    curl -fsSL "https://download.samba.org/pub/distcc/distcc-2.18.3.tar.bz2" -o /tmp/distcc-2.18.3.tar.bz2; \
+    echo "6500f1bc2a30b1f044ebed79c6ce15457d1712263e65f0db7d6046af262ba434  /tmp/distcc-2.18.3.tar.bz2" | sha256sum -c -; \
+    mkdir -p /src/distcc; \
+    tar -xjf /tmp/distcc-2.18.3.tar.bz2 --strip-components=1 -C /src/distcc; \
+    rm -f /tmp/distcc-2.18.3.tar.bz2; \
+    cd /src/distcc; \
+    CFLAGS="-O2 -std=gnu89 -fcommon -Wno-error" ./configure --prefix=/usr/local/distcc; \
+    make -j"$(nproc)"; \
+    make install
+
 FROM debian:bookworm-slim
 
 ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    ca-certificates \
-    openssh-server \
-    procps \
-    vsftpd \
-    zlib1g \
+    ca-certificates libpopt0 openssh-server procps vsftpd zlib1g \
  && rm -rf /var/lib/apt/lists/* \
  && useradd -m -u 1000 -d /home/makis -s /bin/bash makis \
- && mkdir -p /run/sshd /var/run/vsftpd/empty /srv/ftp /var/lib/samba/printers
+ && mkdir -p /run/sshd /var/run/vsftpd/empty /srv/ftp /var/lib/samba/printers /var/log
 
 COPY --from=samba-build /usr/local/samba /usr/local/samba
+COPY --from=distcc-build /usr/local/distcc /usr/local/distcc
 COPY config/smb.conf /usr/local/samba/lib/smb.conf
 COPY config/vsftpd.conf /etc/vsftpd.conf
+COPY scripts/mapusers.sh /usr/local/samba/bin/mapusers.sh
 COPY scripts/entrypoint.sh /usr/local/bin/lame-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/lame-healthcheck
 
 RUN set -eux; \
     chmod 0644 /usr/local/samba/lib/smb.conf /etc/vsftpd.conf; \
-    chmod 0755 /usr/local/bin/lame-entrypoint /usr/local/bin/lame-healthcheck /srv/ftp; \
-    printf '%s\n' 'TTP{lame_user_4d8a1e7c}' > /home/makis/user.txt; \
+    chmod 0755 /usr/local/samba/bin/mapusers.sh /usr/local/bin/lame-entrypoint /usr/local/bin/lame-healthcheck /srv/ftp; \
+    printf '%s\\n' 'TTP{lame_user_4d8a1e7c}' > /home/makis/user.txt; \
     chown makis:makis /home/makis/user.txt; \
     chmod 0644 /home/makis/user.txt; \
-    printf '%s\n' 'TTP{lame_root_9f2c6b03}' > /root/root.txt; \
+    printf '%s\\n' 'TTP{lame_root_9f2c6b03}' > /root/root.txt; \
     chown root:root /root/root.txt; \
     chmod 0600 /root/root.txt; \
     echo "lame" > /etc/hostname; \
     sshd -t
 
-EXPOSE 21 22 139 445
+EXPOSE 21 22 139 445 3632
 
 HEALTHCHECK --interval=15s --timeout=8s --start-period=15s --retries=3 CMD ["/usr/local/bin/lame-healthcheck"]
 
