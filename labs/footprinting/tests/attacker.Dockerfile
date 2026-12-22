@@ -1,5 +1,5 @@
 FROM debian:bookworm-slim
-RUN apt-get update && apt-get install -y --no-install-recommends bash ca-certificates curl dnsutils smbclient rsync tftp-hpa snmp redis-tools netcat-openbsd openssh-client sshpass ldap-utils \
+RUN apt-get update && apt-get install -y --no-install-recommends bash ca-certificates curl dnsutils smbclient rsync tftp-hpa snmp redis-tools netcat-openbsd openssh-client sshpass ldap-utils mariadb-client \
  && rm -rf /var/lib/apt/lists/*
 COPY tests/e2e.sh /usr/local/bin/footprinting-e2e
 RUN chmod 0755 /usr/local/bin/footprinting-e2e
