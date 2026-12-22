@@ -1,6 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-mkdir -p /run/sshd /run/samba /run/vsftpd/empty /run/redis /var/cache/bind /etc/bind/zones /srv/ftp/public /srv/samba/public /srv/rsync/releases /srv/tftp /srv/webdav /etc/footprinting /var/lib/redis /var/lib/dav
+mkdir -p /run/sshd /run/samba /run/vsftpd/empty /run/redis /var/cache/bind /etc/bind/zones /srv/ftp/public /srv/samba/public /srv/rsync/releases /srv/tftp /srv/webdav /etc/footprinting /var/lib/redis /var/lib/dav /var/lib/ldap /run/slapd
 FTP_FLAG='TTP{footprinting_ftp_4a91c2}'
 SSH_FLAG='TTP{footprinting_ssh_5e21a8}'
 DNS_FLAG='TTP{footprinting_dns_6f31c9}'
@@ -19,6 +19,34 @@ printf 'Northstar maintenance account notes.\nSSH service flag: %s\n' "$SSH_FLAG
 printf '%s\n' "$DNS_FLAG" > /etc/footprinting/dns.flag
 printf '%s\n' "$REDIS_FLAG" > /etc/footprinting/redis.flag
 printf '%s\n' "$MEMCACHED_FLAG" > /etc/footprinting/memcached.flag
+
+useradd --create-home --shell /bin/bash guest
+useradd --create-home --shell /bin/bash admin
+printf 'guest:12345\nadmin:password\n' | chpasswd
+for user in guest admin; do
+  install -d -o "$user" -g "$user" -m 0700 "/home/$user/Maildir" \
+    "/home/$user/Maildir/cur" "/home/$user/Maildir/new" "/home/$user/Maildir/tmp"
+done
+cat > /home/guest/Maildir/new/1700000000.1.northstar <<EOF
+From: noc@northstar.ttp
+To: guest@northstar.ttp
+Subject: Archived mailbox notice
+Date: Tue, 21 Oct 2025 09:00:00 +0000
+Message-ID: <guest-archive@northstar.ttp>
+
+The guest mailbox archive marker is TTP{footprinting_imap_7c20b5}.
+EOF
+cat > /home/admin/Maildir/new/1700000000.2.northstar <<EOF
+From: noc@northstar.ttp
+To: admin@northstar.ttp
+Subject: Legacy POP mailbox notice
+Date: Tue, 21 Oct 2025 09:05:00 +0000
+Message-ID: <admin-archive@northstar.ttp>
+
+The POP3 mailbox marker is TTP{footprinting_pop3_9a31e6}.
+EOF
+chown -R guest:guest /home/guest/Maildir
+chown -R admin:admin /home/admin/Maildir
 chown -R root:root /srv/ftp
 chown -R root:root /srv/samba /srv/rsync /srv/webdav
 chown -R www-data:www-data /var/lib/dav
@@ -214,5 +242,24 @@ priority=90
 command=/usr/sbin/apache2ctl -D FOREGROUND
 autorestart=true
 priority=100
+[program:postfix]
+command=/usr/sbin/postfix start-fg
+autorestart=true
+priority=110
+[program:dovecot]
+command=/usr/sbin/dovecot -F
+autorestart=true
+priority=120
+[program:slapd]
+command=/usr/sbin/slapd -f /etc/ldap/slapd.conf -h ldap://0.0.0.0:389 -d 0
+user=openldap
+autorestart=true
+priority=130
 EOF
+chown openldap:openldap /run/slapd /var/lib/ldap
+slapadd -f /etc/ldap/slapd.conf -l /opt/footprinting/ldap-seed.ldif
+chown -R openldap:openldap /var/lib/ldap
+postfix check
+doveconf -n >/dev/null
+
 exec /usr/bin/supervisord -n -c /etc/supervisor/conf.d/footprinting.conf
