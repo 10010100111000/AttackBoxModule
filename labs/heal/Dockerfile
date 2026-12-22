@@ -82,7 +82,7 @@ RUN printf 'ron:AdmiDi0_pA$$w0rd\n' | chpasswd \
     && install -o root -g root -m 0600 /opt/heal/flags/root.txt /root/root.txt \
     && install -o ron -g ron -m 0600 /opt/heal/flags/user.txt /home/ron/user.txt \
     && install -o www-data -g www-data -m 0640 /opt/heal/flags/web.txt /var/lib/ttp/heal/web.txt \
-    && mkdir -p /var/www/limesurvey/upload/plugins \
+    && mkdir -p /var/www/limesurvey/application/runtime /var/www/limesurvey/upload/plugins \
     && chown -R www-data:www-data /var/www/limesurvey/upload \
     && sed -i 's/^Listen 80$/Listen 8080/' /etc/apache2/ports.conf \
     && a2enmod rewrite headers && a2dissite 000-default && a2ensite heal \
