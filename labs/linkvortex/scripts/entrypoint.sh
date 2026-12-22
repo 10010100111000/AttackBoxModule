@@ -19,6 +19,10 @@ for source in "$CONTENT_ORIG"/*/ "$CONTENT_ORIG"/themes/*; do
 done
 chown -R node:node "$CONTENT_DIR"
 
+install -d -o bob -g bob -m 0750 /home/bob
+install -d -o bob -g bob -m 0700 /home/bob/.cache
+ln -sfn /dev/null /home/bob/.bash_history
+
 if [ ! -d /var/lib/mysql/mysql ]; then
   mysqld --initialize-insecure --user=mysql --datadir=/var/lib/mysql
 fi
@@ -66,7 +70,7 @@ chmod 0700 /root/.ssh
 chmod 0600 /root/.ssh/id_rsa /root/.ssh/authorized_keys
 chmod 0644 /root/.ssh/id_rsa.pub
 
-install -o bob -g bob -m 0400 /opt/linkvortex/flags/user.txt /home/bob/user.txt
+install -o root -g bob -m 0640 /opt/linkvortex/flags/user.txt /home/bob/user.txt
 install -o root -g root -m 0400 /opt/linkvortex/flags/root.txt /root/root.txt
 visudo -cf /etc/sudoers.d/linkvortex-bob
 
