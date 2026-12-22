@@ -1,0 +1,125 @@
+name: GreenHorn Web E2E
+
+on:
+  push:
+    branches:
+      - main
+      - lab/htb-greenhorn
+    paths:
+      - "labs/greenhorn/**"
+      - ".github/workflows/greenhorn-e2e.yml"
+  pull_request:
+    paths:
+      - "labs/greenhorn/**"
+      - ".github/workflows/greenhorn-e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  greenhorn-web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify Python HTTP client
+        run: python3 -c "import requests; print(requests.__version__)"
+
+      - name: Regenerate generated Web coverage and inventory
+        run: |
+          python3 scripts/generate_lab_skill_coverage.py
+          if ! git diff --quiet -- docs/LAB_SKILL_COVERAGE.md docs/EXISTING_WEB_LAB_INVENTORY.md; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add docs/LAB_SKILL_COVERAGE.md docs/EXISTING_WEB_LAB_INVENTORY.md
+            git commit -m "docs(greenhorn): refresh generated Web curriculum inventory"
+            if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF" = "refs/heads/lab/htb-greenhorn" ]; then
+              git push
+            fi
+          fi
+
+      - name: Validate image and curriculum catalogs
+        run: |
+          python3 scripts/validate_lab_image_catalog.py
+          python3 scripts/validate_web_curriculum.py
+
+      - name: Validate versioned Web Flag and Challenge binding
+        run: python3 labs/greenhorn/tests/manifest_check.py
+
+      - name: Download pinned runner-only SecLists password list
+        env:
+          SECLISTS_COMMIT: 913b327317496d062bcc7cace524aaad8a693be2
+        run: |
+          curl -fsSL --retry 5 --retry-delay 2 \
+            "https://raw.githubusercontent.com/danielmiessler/SecLists/${SECLISTS_COMMIT}/Passwords/Common-Credentials/10k-most-common.txt" \
+            -o /tmp/greenhorn-10k.txt
+          grep -Fxq 'iloveyou1' /tmp/greenhorn-10k.txt
+          test "$(wc -l < /tmp/greenhorn-10k.txt)" -ge 9000
+
+      - name: Build the single-target image
+        env:
+          DOCKER_BUILDKIT: "1"
+        run: docker build --pull -f labs/greenhorn/Dockerfile -t trytopwn/greenhorn:e2e labs/greenhorn
+
+      - name: Start a fresh target
+        run: |
+          echo "127.0.0.1 greenhorn.ttp" | sudo tee -a /etc/hosts
+          docker run -d --name greenhorn-web-e2e \
+            -p 80:80 -p 3000:3000 \
+            trytopwn/greenhorn:e2e
+          for attempt in $(seq 1 90); do
+            status="$(docker inspect --format '{{.State.Health.Status}}' greenhorn-web-e2e 2>/dev/null || true)"
+            if [ "$status" = "healthy" ]; then exit 0; fi
+            if [ "$status" = "unhealthy" ]; then
+              docker logs greenhorn-web-e2e
+              exit 1
+            fi
+            sleep 2
+          done
+          docker logs greenhorn-web-e2e
+          exit 1
+
+      - name: Run one external player path from Web entry to Web Flag
+        env:
+          GREENHORN_HOST: greenhorn.ttp
+          GREENHORN_HTTP_PORT: "80"
+          GREENHORN_GITEA_PORT: "3000"
+          GREENHORN_WORDLIST: /tmp/greenhorn-10k.txt
+        run: |
+          mkdir -p /tmp/greenhorn-player-home
+          env HOME=/tmp/greenhorn-player-home \
+            GREENHORN_HOST="${GREENHORN_HOST}" \
+            GREENHORN_HTTP_PORT="${GREENHORN_HTTP_PORT}" \
+            GREENHORN_GITEA_PORT="${GREENHORN_GITEA_PORT}" \
+            GREENHORN_WORDLIST="${GREENHORN_WORDLIST}" \
+            python3 labs/greenhorn/tests/e2e_test.py
+
+      - name: Verify restart persistence and normal Web services
+        env:
+          GREENHORN_HOST: greenhorn.ttp
+          GREENHORN_HTTP_PORT: "80"
+          GREENHORN_GITEA_PORT: "3000"
+        run: |
+          docker restart greenhorn-web-e2e
+          for attempt in $(seq 1 60); do
+            status="$(docker inspect --format '{{.State.Health.Status}}' greenhorn-web-e2e 2>/dev/null || true)"
+            if [ "$status" = "healthy" ]; then break; fi
+            sleep 2
+          done
+          test "$(docker inspect --format '{{.State.Health.Status}}' greenhorn-web-e2e)" = "healthy"
+          env HOME=/tmp/greenhorn-player-home \
+            GREENHORN_HOST="${GREENHORN_HOST}" \
+            GREENHORN_HTTP_PORT="${GREENHORN_HTTP_PORT}" \
+            GREENHORN_GITEA_PORT="${GREENHORN_GITEA_PORT}" \
+            python3 labs/greenhorn/tests/restart_check.py
+
+      - name: Print target logs on failure
+        if: failure()
+        run: docker logs greenhorn-web-e2e || true
+
+      - name: Cleanup
+        if: always()
+        run: docker rm -f greenhorn-web-e2e || true
