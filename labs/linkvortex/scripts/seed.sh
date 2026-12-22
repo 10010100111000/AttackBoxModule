@@ -4,6 +4,7 @@ set -euo pipefail
 BASE=http://127.0.0.1:2368
 COOKIE=/tmp/linkvortex-seed-cookie.txt
 TMP=/tmp/linkvortex-seed
+ADMIN_PASSWORD="$(cat /opt/linkvortex/admin-password)"
 mkdir -p "$TMP"
 trap 'rm -f "$COOKIE" "$TMP"/*.json "$TMP"/*.body' EXIT
 
@@ -20,8 +21,15 @@ fi
 users="$(mysql --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse "SELECT COUNT(*) FROM ghost.users" 2>/dev/null || echo 0)"
 if [ "$users" = "0" ]; then
   cat > "$TMP/setup.json" <<'JSON'
-{"setup":[{"name":"admin","email":"admin@linkvortex.ttp","password":"OctopiFociPilfer45","blogTitle":"BitByBit Hardware"}]}
+{"setup":[{"name":"admin","email":"admin@linkvortex.ttp","password":"__OWNER_PASSWORD__","blogTitle":"BitByBit Hardware"}]}
 JSON
+  python3 - "$TMP/setup.json" "$ADMIN_PASSWORD" <<'PY'
+import json,sys
+p=sys.argv[1]
+data=json.load(open(p))
+data["setup"][0]["password"]=sys.argv[2]
+json.dump(data,open(p,"w"))
+PY
   setup_code="$(curl -sS -o "$TMP/setup.body" -w '%{http_code}' \
     -X POST "$BASE/ghost/api/v3/admin/authentication/setup/" \
     -H 'Accept-Version: v3.0' \
@@ -36,8 +44,15 @@ JSON
 fi
 
 cat > "$TMP/login.json" <<'JSON'
-{"username":"admin@linkvortex.ttp","password":"OctopiFociPilfer45"}
+{"username":"admin@linkvortex.ttp","password":"__OWNER_PASSWORD__"}
 JSON
+python3 - "$TMP/login.json" "$ADMIN_PASSWORD" <<'PY'
+import json,sys
+p=sys.argv[1]
+data=json.load(open(p))
+data["password"]=sys.argv[2]
+json.dump(data,open(p,"w"))
+PY
 login_code="$(curl -sS -o "$TMP/login.body" -w '%{http_code}' \
   -X POST "$BASE/ghost/api/v3/admin/session/" \
   -H 'Accept-Version: v3.0' \
@@ -84,7 +99,7 @@ JSON
     --data-binary @"$TMP/pages.json" >/dev/null
 fi
 
-install -o node -g node -m 0640 /opt/linkvortex/config/ghost-runtime.production.json /var/lib/ghost/config.production.json
+install -o node -g node -m 0640 /var/lib/linkvortex/ghost-runtime.production.json /var/lib/ghost/config.production.json
 touch /var/lib/linkvortex/seed-complete
 chown root:root /var/lib/linkvortex/seed-complete
 chmod 0600 /var/lib/linkvortex/seed-complete
