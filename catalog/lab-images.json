@@ -1052,7 +1052,7 @@
       "published_image_version": null,
       "published_image_history": [],
       "image_migration_status": "not-applicable",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "image_migration_evidence": null,
       "image_publish_evidence": null,
       "published_commit": null
     },
