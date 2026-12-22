@@ -65,25 +65,31 @@ def ssh(command: str, password: str) -> str:
     return result.stdout.strip()
 
 
-def consul_check(check_id: str, args: list[str], password: str) -> str:
-    check = {
-        "ID": check_id,
-        "Name": "Heal acceptance " + check_id,
-        "Args": args,
-        "Interval": "1s",
-        "Timeout": "5s",
+def register_service_check(service_id: str, args: list[str], password: str) -> str:
+    service = {
+        "Name": service_id,
+        "Address": "127.0.0.1",
+        "Port": 4444,
+        "Check": {
+            "Args": args,
+            "Interval": "2s",
+        },
     }
-    payload = base64.b64encode(json.dumps(check).encode("utf-8")).decode("ascii")
+    payload = base64.b64encode(json.dumps(service).encode("utf-8")).decode("ascii")
     remote = (
         "printf %s " + payload
         + " | base64 -d | curl -fsS -X PUT "
         + "-H 'Content-Type: application/json' --data-binary @- "
-        + "http://127.0.0.1:8500/v1/agent/check/register >/dev/null; "
-        + "sleep 2; curl -fsS http://127.0.0.1:8500/v1/agent/checks"
+        + "http://127.0.0.1:8500/v1/agent/service/register >/dev/null; "
+        + "sleep 3; curl -fsS http://127.0.0.1:8500/v1/agent/checks"
     )
-    response = json.loads(ssh(remote, password))
-    record = response.get(check_id) or response.get(check_id.lower()) or {}
-    return str(record.get("Output", record.get("output", ""))).strip()
+    checks = json.loads(ssh(remote, password))
+    matching = [
+        item for item in checks.values()
+        if item.get("ServiceName") == service_id
+    ]
+    require(bool(matching), "Consul did not register the service check")
+    return str(matching[0].get("Output", "")).strip()
 
 
 def main() -> None:
@@ -273,13 +279,18 @@ def main() -> None:
     require("enable_script_checks = true" in consul_config, "Consul script checks were not enabled")
     require('default_policy = "allow"' in consul_config, "Consul anonymous ACL policy was not permissive")
 
-    # Register real Consul Agent checks. Their Output is produced by the
-    # root-owned Consul process, not by a synthetic SUID shortcut.
-    uid_output = consul_check("heal-e2e-uid", ["/usr/bin/id", "-u"], db_password)
-    require(uid_output == "0", "Consul script check did not execute with root privileges")
+    # Register real services with embedded script checks through the same
+    # Consul Agent endpoint used by the original machine. The command output
+    # is produced by the root-owned agent process.
+    uid_output = register_service_check(
+        "heal-e2e-uid-service", ["/usr/bin/id", "-u"], db_password
+    )
+    require(uid_output == "0", "Consul service check did not execute with root privileges")
 
-    root_output = consul_check("heal-e2e-root-flag", ["/bin/cat", "/root/root.txt"], db_password)
-    require(root_output == FLAGS["root"], "Consul script check did not return the Root flag")
+    root_output = register_service_check(
+        "heal-e2e-root-service", ["/bin/cat", "/root/root.txt"], db_password
+    )
+    require(root_output == FLAGS["root"], "Consul service check did not return the Root flag")
 
     print("PASS: fresh-target Heal path from business reconnaissance through Web, SSH User, and Consul Root.")
     print("PASS: Web/User/Root Flags exactly match the immutable release manifest.")
