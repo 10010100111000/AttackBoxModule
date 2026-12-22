@@ -1,7 +1,6 @@
 ---
 category: Web Security
 tags:
-  - Web
   - Path Traversal
   - Password Cracking
   - Credential Reuse
