@@ -1,25 +1,43 @@
 ---
-category: Privilege Escalation
+category: Linux Privilege Escalation
 tags:
-  - Linux
+  - Sudo
   - Strace
   - KeePass
-summary: "在取得 Mailroom 员工权限后，进一步评估系统内部的进程与权限隔离边界。"
+summary: "Mailroom 运维团队希望从外部入口出发，全面验证内部账户、特权配置与主机最高权限边界。"
 level: hard
 lab: mailroom
 ---
 
-在已取得系统普通用户访问权限的前提下，从基础环境检查开始，排查内部账户、进程权限与敏感凭据存储边界。
-
-访问入口：`http://<靶机IP>/`。
+Mailroom 服务器已纳入本次安全评估。请从给定目标独立开展调查，验证应用入口、本地账户隔离与特权配置的安全边界。
 
 ~~~quiz
-title: 获取 Root Flag
+title: 员工门户用户查询接口
+kind: question
+prompt: |
+  在内部代码仓库 `mailroom/staff-portal` 中，用于根据邮箱与密码查询员工记录的 POST API 路径是什么？
+answer: "/api/lookup"
+match: ignore-case
+~~~
+
+~~~quiz
+title: 普通用户主机记录
 kind: flag
 prompt: |
-  提交 `/root/root.txt` 中的完整 Flag。
+  提交普通主机用户家目录下 `user.txt` 中保存的完整 Flag。
+answer: "TTP{mailroom_user_matthew_8f3a1c2d}"
+match: trim
+hint: |
+  留意页面底部提到的内部子域名与公开联系表单的处理流程，结合内部代码仓库中的查询与诊断逻辑绕过输入限制。
+~~~
+
+~~~quiz
+title: Root 权限记录
+kind: flag
+prompt: |
+  提交 Root 权限目录下 `root.txt` 中保存的完整 Flag。
 answer: "TTP{mailroom_root_tristan_4e9b7a10}"
 match: trim
 hint: |
-  检查系统中运行的特权进程与 `ptrace_scope` 配置，排查内部管理员的凭据存储方式。
+  取得本地执行权限后排查系统账户、进程与特权命令授权配置，验证高权限账户的访问边界。
 ~~~

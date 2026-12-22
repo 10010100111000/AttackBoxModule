@@ -2,17 +2,15 @@
 category: Web Security
 tags:
   - XSS
-  - NoSQL Injection
+  - NoSQLi
   - Command Injection
   - Information Disclosure
-summary: "Mailroom 正在内测企业邮件中继与员工诊断门户，安全团队希望评估其外部联系表单与内部员工门户的访问边界。"
+summary: "Mailroom 正在内测企业邮件中继服务，安全团队希望在上线前评估其 Web 入口与内部关联应用的访问边界。"
 level: hard
 lab: mailroom
 ---
 
-Mailroom 为企业客户提供 SMTP 中继与邮件归档服务，并在内网部署了员工诊断门户（`staff.mailroom.htb`）与内部代码仓库（`git.mailroom.htb`）。
-
-访问入口：`http://<靶机IP>/`。
+Mailroom 为企业客户提供 SMTP 中继与邮件归档服务。在正式上线前，请对目标 Web 应用开展安全评估，排查公开入口、关联站点与认证边界中的潜在风险。
 
 ~~~quiz
 title: 员工门户用户查询接口
@@ -24,12 +22,12 @@ match: ignore-case
 ~~~
 
 ~~~quiz
-title: 获取 Matthew 用户 Flag
+title: 普通用户主机记录
 kind: flag
 prompt: |
-  利用员工门户的诊断功能获取 `/home/matthew/user.txt` 中的完整 Flag。
+  提交普通主机用户家目录下 `user.txt` 中保存的完整 Flag。
 answer: "TTP{mailroom_user_matthew_8f3a1c2d}"
 match: trim
 hint: |
-  结合公开联系表单与员工门户的查询逻辑获取员工凭据，登录后在 `/inspect` 中绕过字符过滤读取目标文件。
+  留意页面底部提到的内部子域名与公开联系表单的处理流程，结合内部代码仓库中的查询与诊断逻辑绕过输入限制。
 ~~~
