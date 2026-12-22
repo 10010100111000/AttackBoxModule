@@ -106,9 +106,20 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": null,
-    "note": "HTB BroScience 已完成、合并 main 并发布 GHCR 1.0.0。尚未选定下一台新靶机。",
+    "recommended_next": "networked",
+    "note": "Networked is selected and currently being implemented on feat/networked-lab. Keep one active Lab at a time; complete browser, normal-business and full external-player E2E before merge.",
     "items": [
+      {
+        "id": "networked",
+        "name": "Networked",
+        "platform": "HTB",
+        "status": "in_progress",
+        "priority": "selected",
+        "branch": "feat/networked-lab",
+        "source_lock": "labs/networked/source-lock.json",
+        "challenge": "challenges/networked/Networked.md",
+        "note": "Original source reuse; complete Web/User/Root chain and visual/browser acceptance pending."
+      },
       {
         "platform": "htb",
         "id": "previse",
@@ -14033,26 +14044,26 @@
     "next_phase": "single_machine_reconstruction_then_evidence_based_consolidation",
     "user_approved_exception": "The frozen candidate set is not expanded proactively. A single additional source machine may be added only after explicit user approval; HTB CodePartTwo was explicitly approved on 2026-12-05."
   },
-  "selected_next_new_lab": null,
+  "selected_next_new_lab": {
+    "platform": "Hack The Box",
+    "machine": "Networked",
+    "lab_id": "networked",
+    "branch": "feat/networked-lab",
+    "status": "in_progress",
+    "source_lock": "labs/networked/source-lock.json",
+    "challenge": "challenges/networked/Networked.md",
+    "scope": "One integrated Challenge covering the original Web -> User -> Root chain; no separate privilege-escalation-only Challenge.",
+    "note": "Original PHP pages and cron checker are reused; package-default PHP handler and CentOS network-scripts are being validated in Docker."
+  },
   "active_lab": {
-    "id": "stocker",
-    "branch": "lab/htb-stocker-release",
-    "status": "completed",
-    "challenges": [
-      "challenges/stocker-user/Stocker 商店订单与服务器端文档.md",
-      "challenges/stocker-root/Stocker Linux 权限边界.md"
-    ],
-    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51055655194",
-    "note": "PR #383 merged into main; final external player-path Web → User → Root E2E, post-restart order persistence and Docker build/Healthcheck passed. GHCR v1.0.0 published successfully.",
-    "pull_request": {
-      "number": 383,
-      "url": "https://github.com/10010100111000/AttackBoxModule/pull/383",
-      "merged": true,
-      "merge_commit": "3ef40f08e3e9ffb194e23df6419d27bdc690a0b9"
-    },
-    "published_image": "ghcr.io/10010100111000/attackbox-labs:stocker-v1.0.0",
-    "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:stocker-sha-3ef40f08e3e9",
-    "image_digest": "sha256:cc6bb5022c4a3286db7e9893aaac096c67ac6465d1fc0f9405fc097a57a43ec9",
-    "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51056686091"
+    "platform": "Hack The Box",
+    "machine": "Networked",
+    "lab_id": "networked",
+    "branch": "feat/networked-lab",
+    "status": "in_progress",
+    "source_lock": "labs/networked/source-lock.json",
+    "challenge": "challenges/networked/Networked.md",
+    "scope": "One integrated Challenge covering the original Web -> User -> Root chain; no separate privilege-escalation-only Challenge.",
+    "note": "Original PHP pages and cron checker are reused; package-default PHP handler and CentOS network-scripts are being validated in Docker."
   }
 }
