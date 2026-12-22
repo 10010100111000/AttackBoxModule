@@ -107,8 +107,33 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": null,
-    "note": "HTB BroScience 已完成、合并 main 并发布 GHCR 1.0.0。尚未选定下一台新靶机。",
+    "note": "Networked 已合并 main 并发布 GHCR v1.0.0，主分支完整 E2E 通过。当前队列中剩余条目均为已完成或待合并状态；下一台新 Lab 等待明确选择。",
     "items": [
+      {
+        "id": "networked",
+        "slug": "networked",
+        "name": "Networked",
+        "platform": "HTB",
+        "status": "merged_main_ghcr_published",
+        "priority": "selected",
+        "branch": "feat/networked-lab",
+        "source_lock": "labs/networked/source-lock.json",
+        "challenge": "challenges/networked/Networked.md",
+        "note": "PR #390 已合并 main，主分支完整 Web/User/Root E2E 通过，GHCR v1.0.0 已发布。镜像 ghcr.io/10010100111000/attackbox-labs:networked-v1.0.0；不可变标签 ghcr.io/10010100111000/attackbox-labs:networked-sha-b1791bbcf58a；digest sha256:2b5513481fd13047c58c4a1f888cb5ff8ebd1cf3d1404609461cd3ac6173e302。",
+        "merge_status": "merged_main_ghcr_published",
+        "pr_number": 390,
+        "merge_commit": "b1791bbcf58aa8dce2c6323b7ef136ebb66f822f",
+        "published_image": "ghcr.io/10010100111000/attackbox-labs:networked-v1.0.0",
+        "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:networked-sha-b1791bbcf58a",
+        "image_digest": "sha256:2b5513481fd13047c58c4a1f888cb5ff8ebd1cf3d1404609461cd3ac6173e302",
+        "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970282",
+        "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970551",
+        "verification": {
+          "main_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970551",
+          "image_publish": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970282",
+          "merge_commit": "b1791bbcf58aa8dce2c6323b7ef136ebb66f822f"
+        }
+      },
       {
         "platform": "htb",
         "id": "previse",
@@ -14035,24 +14060,43 @@
   },
   "selected_next_new_lab": null,
   "active_lab": {
-    "id": "stocker",
-    "branch": "lab/htb-stocker-release",
-    "status": "completed",
-    "challenges": [
-      "challenges/stocker-user/Stocker 商店订单与服务器端文档.md",
-      "challenges/stocker-root/Stocker Linux 权限边界.md"
-    ],
-    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51055655194",
-    "note": "PR #383 merged into main; final external player-path Web → User → Root E2E, post-restart order persistence and Docker build/Healthcheck passed. GHCR v1.0.0 published successfully.",
-    "pull_request": {
-      "number": 383,
-      "url": "https://github.com/10010100111000/AttackBoxModule/pull/383",
-      "merged": true,
-      "merge_commit": "3ef40f08e3e9ffb194e23df6419d27bdc690a0b9"
+    "platform": "HTB",
+    "id": "networked",
+    "slug": "networked",
+    "name": "Networked",
+    "machine": "Networked",
+    "lab_id": "networked",
+    "branch": "feat/networked-lab",
+    "status": "merged_main_ghcr_published",
+    "source_url": "https://www.hackthebox.com/machines/networked",
+    "writeup_url": "https://0xdf.gitlab.io/2019/11/16/htb-networked.html",
+    "source_lock": "labs/networked/source-lock.json",
+    "challenge": "challenges/networked/Networked.md",
+    "scope": "One integrated Challenge covering the original Web -> User -> Root chain; no separate privilege-escalation-only Challenge.",
+    "note": "PR #390 已合并 main；主分支完整 Web -> User -> Root E2E、浏览器正常上传/图库验收、内容合约和课程一致性均通过；GHCR v1.0.0 已发布。",
+    "verification": {
+      "content_contract": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970616",
+      "browser_and_full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970551",
+      "head_commit": "b1791bbcf58aa8dce2c6323b7ef136ebb66f822f",
+      "merge_commit": "b1791bbcf58aa8dce2c6323b7ef136ebb66f822f",
+      "image_publish": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970282"
     },
-    "published_image": "ghcr.io/10010100111000/attackbox-labs:stocker-v1.0.0",
-    "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:stocker-sha-3ef40f08e3e9",
-    "image_digest": "sha256:cc6bb5022c4a3286db7e9893aaac096c67ac6465d1fc0f9405fc097a57a43ec9",
-    "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51056686091"
+    "challenges": [
+      "challenges/networked/Networked.md"
+    ],
+    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970551",
+    "merge_status": "merged_main_ghcr_published",
+    "pr_number": 390,
+    "merge_commit": "b1791bbcf58aa8dce2c6323b7ef136ebb66f822f",
+    "published_image": "ghcr.io/10010100111000/attackbox-labs:networked-v1.0.0",
+    "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:networked-sha-b1791bbcf58a",
+    "image_digest": "sha256:2b5513481fd13047c58c4a1f888cb5ff8ebd1cf3d1404609461cd3ac6173e302",
+    "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970282",
+    "pull_request": {
+      "number": 390,
+      "url": "https://github.com/10010100111000/AttackBoxModule/pull/390",
+      "merged": true,
+      "merge_commit": "b1791bbcf58aa8dce2c6323b7ef136ebb66f822f"
+    }
   }
 }

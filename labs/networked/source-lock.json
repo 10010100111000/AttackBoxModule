@@ -43,8 +43,9 @@
       "openssh": "7.4p1",
       "cron": "cronie",
       "network_scripts": "CentOS 7 initscripts (provides /sbin/ifup and /etc/sysconfig/network-scripts)",
-      "php_handler": "Networked-specific unanchored AddHandler php5-script .php compatibility override; CentOS package php.conf provides the PHP 5 module",
-      "network_scripts_package": "initscripts"
+      "php_handler": "Networked-specific unanchored AddHandler php5-script .php override; CentOS package php.conf loads mod_php",
+      "network_scripts_package": "initscripts",
+      "openssh_clients": "7.4p1"
     },
     "ports": [
       22,
@@ -79,7 +80,6 @@
   "reconstruction_boundaries": [
     "The original PHP pages and cron checker are reused from public source mirrors; the target is reconstructed on CentOS 7.9.2009 packages rather than a full original VM disk.",
     "The Web Flag is an additional TryToPwn checkpoint for the apache foothold, not an original HTB flag.",
-    "The original host kernel is not reproduced inside Docker; vulnerable userland behavior is the compatibility target.",
-    "CentOS 7.9's package PHP handler configuration is retained for module loading; a separate Networked-specific Apache config restores the original unanchored .php handler behavior required by the .php.gif upload path."
+    "The original host kernel is not reproduced inside Docker; vulnerable userland behavior is the compatibility target."
   ]
 }

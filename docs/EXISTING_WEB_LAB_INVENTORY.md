@@ -9,28 +9,29 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **85 台 Lab**
+- **86 台 Lab**
 - **30 台统一 E2E 通过**
-- **49 台专用完整攻击链 CI 通过**
+- **50 台专用完整攻击链 CI 通过**
 - **6 台专用分段利用 E2E 通过**
 - **0 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：85 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：86 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、222 个细分技能**，以 Lab 为单位统计。
-- **78 / 81 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
+- **79 / 82 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **4 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **98 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **263 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
+- **268 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
 <!-- END GENERATED WEB COVERAGE SUMMARY -->
 
 ## 已通过 E2E（统一或 Lab 专用）
+| Networked | [main 完整 Web → User → Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970551) / [GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970282) | **已合并 PR #390 并发布。** 真实 PHP `.php.gif` Handler 差异、guly Cron 文件名命令注入、sudo `PROXY_METHOD` / 原生 `ifup` Root；三枚 Manifest Flag 一致，桌面 Chromium 正常上传/图库和完整独立玩家链均通过。GHCR `networked-v1.0.0`；不可变标签 `networked-sha-b1791bbcf58a`；digest `sha256:2b5513481fd13047c58c4a1f888cb5ff8ebd1cf3d1404609461cd3ac6173e302`。 |
 | PC | [完整外部玩家路径 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51057913891) | gRPC Reflection → SQLite UNION → SSH User → SSH 本地转发 → pyLoad CVE-2023-0297 Root；两枚 Flag、容器重启、Seed 幂等及回环服务边界全部通过。镜像 96,945,322 bytes。 |
 | GreenHorn | [Web-only full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51054017618) | Pluck CMS 4.7.18 + Gitea 1.21.11；公开源码/SHA-512 摘要、管理员认证、真实 ZIP 模块上传、www-data PHP 执行、Web Flag、正常业务与重启持久性全部通过。仅 Web 阶段，不含 SSH/User/PDF/Depix/Root。 |
 | Stocker | [主分支完整 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51055655194) / [GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/51056686091) | **已合并 PR #383 并发布。** NoSQL operator bypass → Puppeteer/Chromium PDF HTML/JavaScript 与本地源码读取 → SSH User → sudo Node.js wildcard Root；两枚 Flag、订单重启持久性、Docker Healthcheck 均通过。GHCR `stocker-v1.0.0`；不可变标签 `stocker-sha-3ef40f08e3e9`；digest `sha256:cc6bb5022c4a3286db7e9893aaac096c67ac6465d1fc0f9405fc097a57a43ec9`。原应用源码未确认公开，属于证据驱动重建。 |
@@ -142,7 +143,7 @@
 
 ## 下一步
 
-**当前 catalog 共 82 台 Lab，82 台已有对应范围的 E2E 通过证据。GreenHorn Web-only 已合并 main、通过主分支完整 Web 攻击链 E2E，并发布 GHCR v1.0.0。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。
+**当前 catalog 共 86 台 Lab，86 台已有对应范围的 E2E 通过证据。GreenHorn Web-only 已合并 main、通过主分支完整 Web 攻击链 E2E，并发布 GHCR v1.0.0。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。
 
 ## Race 发布门槛
 

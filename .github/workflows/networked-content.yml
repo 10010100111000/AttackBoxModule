@@ -1,0 +1,48 @@
+name: Networked content and release contract
+
+on:
+  pull_request:
+    paths:
+      - "labs/networked/**"
+      - "challenges/networked/**"
+      - "scripts/validate_networked_release.py"
+      - "catalog/web-curriculum.json"
+      - "catalog/lab-images.json"
+      - "catalog/machine-research.json"
+      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
+      - ".github/workflows/networked-content.yml"
+  push:
+    branches: [main, feat/networked-lab]
+    paths:
+      - "labs/networked/**"
+      - "challenges/networked/**"
+      - "scripts/validate_networked_release.py"
+      - "catalog/web-curriculum.json"
+      - "catalog/lab-images.json"
+      - "catalog/machine-research.json"
+      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
+      - ".github/workflows/networked-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate versioned flags and Challenge binding
+        run: python3 scripts/validate_networked_release.py
+      - name: Refresh generated Lab coverage and inventory
+        run: python3 scripts/generate_lab_skill_coverage.py
+      - name: Validate shared Lab image and curriculum catalogs
+        run: |
+          python3 scripts/validate_lab_image_catalog.py
+          python3 scripts/validate_web_curriculum.py
+      - name: Compile external-player and browser checks
+        run: |
+          python3 -m py_compile \
+            labs/networked/tests/attack_path.py \
+            labs/networked/tests/browser_acceptance.py \
+            scripts/validate_networked_release.py
