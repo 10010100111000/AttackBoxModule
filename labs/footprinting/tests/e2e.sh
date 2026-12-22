@@ -18,6 +18,7 @@ POP3_FLAG='TTP{footprinting_pop3_9a31e6}'
 LDAP_FLAG='TTP{footprinting_ldap_2f64c8}'
 MYSQL_FLAG='TTP{footprinting_mysql_1e72d4}'
 POSTGRES_FLAG='TTP{footprinting_postgres_7a2f1c}'
+TELNET_FLAG='TTP{footprinting_telnet_4f82b9}'
 
 ftp_listing="$(curl --fail --silent --show-error "ftp://${HOST}/public/")"
 grep -Fq "$FTP_FLAG" <<<"$ftp_listing"
@@ -101,5 +102,23 @@ echo "PASS MariaDB: authenticated database query"
 postgres_output="$(PGPASSWORD=123456789 psql -h "$HOST" -U admin -d footprinting -Atqc 'SELECT marker FROM audit_marker')"
 grep -Fxq "$POSTGRES_FLAG" <<<"$postgres_output"
 echo "PASS PostgreSQL: authenticated database query"
+
+telnet_output="$(expect <<EOF
+set timeout 8
+log_user 1
+spawn telnet $HOST 23
+expect "login:"
+send "pi\\r"
+expect "Password:"
+send "1234567\\r"
+expect -re {\\$ }
+send "cat telnet-note.txt\\r"
+expect -re {TTP\\{footprinting_telnet_4f82b9\\}}
+send "exit\\r"
+expect eof
+EOF
+)"
+grep -Fq "$TELNET_FLAG" <<<"$telnet_output"
+echo "PASS Telnet: plaintext login and remote file access"
 
 echo "FOOTPRINTING_ALL_SERVICE_FLAGS=PASS"
