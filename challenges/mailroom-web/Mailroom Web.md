@@ -12,6 +12,8 @@ lab: mailroom
 
 Mailroom 为企业客户提供 SMTP 中继与邮件归档服务。在正式上线前，请对目标 Web 应用开展安全评估，排查公开入口、关联站点与认证边界中的潜在风险。
 
+访问入口：`http://<靶机IP>/`。
+
 ~~~quiz
 title: 员工门户用户查询接口
 kind: question
