@@ -1,0 +1,155 @@
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: #fff;
+}
+
+body {
+  margin: 0;
+  color: #333;
+  background: #fff;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.page {
+  width:  min(940px, calc(100% - 32px));
+  margin: 42px auto 0;
+}
+
+.page-heading {
+  margin-bottom: 25px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid #ddd;
+}
+
+h1 {
+  margin: 0;
+  color: #333;
+  font-size: 25px;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.page-heading p {
+  margin: 7px 0 0;
+  color: #777;
+  font-size: 14px;
+}
+
+.field {
+  margin-bottom: 17px;
+}
+
+label {
+  display: block;
+  margin-bottom: 6px;
+  color: #444;
+  font-weight: 600;
+}
+
+select,
+textarea {
+  display: block;
+  width: 100%;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  background: #fff;
+  color: #333;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+}
+
+select {
+  height: 35px;
+  padding: 6px 9px;
+}
+
+textarea {
+  min-height: 190px;
+  padding: 9px 10px;
+  resize: vertical;
+  outline: none;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+textarea:focus,
+select:focus {
+  border-color: #66afe9;
+  outline: 0;
+}
+
+.output-field textarea {
+  min-height: 155px;
+  background: #fafafa;
+}
+
+.form-actions {
+  margin: 2px 0 19px;
+}
+
+button {
+  min-width: 92px;
+  height: 35px;
+  padding: 6px 13px;
+  border: 1px solid #2e6da4;
+  border-radius: 3px;
+  color: #fff;
+  background: #337ab7;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: #204d74;
+  background: #286090;
+}
+
+button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.result-state {
+  min-height: 18px;
+  margin: 5px 0 0;
+  color: #777;
+  font-size: 12px;
+}
+
+.result-state[data-kind="success"] {
+  color: #3c763d;
+}
+
+.result-state[data-kind="error"] {
+  color: #a94442;
+}
+
+footer {
+  margin-top: 28px;
+  padding: 12px 0;
+  border-top: 1px solid #ddd;
+  color: #888;
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .page {
+    margin-top: 25px;
+  }
+
+  h1 {
+    font-size: 21px;
+  }
+
+  textarea {
+    min-height: 165px;
+  }
+}

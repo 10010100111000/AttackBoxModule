@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-22",
-  "main_snapshot_commit": "e2d14ac28a3f223804d36cf5a3def12b1024792d",
+  "main_snapshot_commit": "1ab9910d41d1a2a9c014a48fa513539bb7a8b491",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -2353,6 +2353,49 @@
       "e2e_ci_type": "dedicated_lab_web_only_full_chain"
     },
     {
+      "id": "jarmis",
+      "path": "labs/jarmis",
+      "track": "web",
+      "provisional_difficulty": "advanced",
+      "primary_category": "ssrf",
+      "secondary_categories": [
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "implemented_skills": [
+        "ssrf.basic",
+        "ssrf.internal-enumeration",
+        "ssrf.redirect-bypass",
+        "ssrf.internal-service-chain"
+      ],
+      "validated_skills": [
+        "ssrf.basic",
+        "ssrf.internal-enumeration",
+        "ssrf.redirect-bypass",
+        "ssrf.internal-service-chain"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/jarmis-e2e.yml",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "skill_mapping_stage": "full_chain_e2e_passed",
+      "challenge_slugs": [
+        "jarmis"
+      ],
+      "evidence": "https://github.com/IppSec/Jarmis/tree/c6b5c6c3d3f6e0b2b3006532f817ac666b9df2db; https://0xdf.gitlab.io/2021/09/27/htb-jarmis.html; https://github.com/microsoft/omi/releases/tag/v1.6.8-0; https://github.com/microsoft/SCXcore/releases/tag/1.6.6-0",
+      "note": "已恢复 IppSec/Jarmis 上游 222 条记录（ID 0–222，原数据缺少 ID 168），10 条恶意指纹完整保留。专用独立攻击端完整 E2E 已通过：https://github.com/10010100111000/AttackBoxModule/actions/runs/51066349952。验证 JARM 十次 TLS 探测、恶意指纹命中后的第十一次元数据 GET、HTTPS 重定向至 Gopher、内部 OMI/SCX CVE-2021-38647 Root 执行，以及 User/Root Manifest 精确匹配。原版没有独立 User 立足点。",
+      "variant_profile": {
+        "technology": "Ubuntu 20.04, Nginx 1.18.0, FastAPI 0.68.0, Uvicorn 0.11.3, Salesforce JARM, Microsoft OMI 1.6.8-0, SCXCore 1.6.6-0, OpenSSH",
+        "initial_discovery": "Jarmis Search Engine 提供按 ID 查询、签名片段检索、实时端点 JARM 采集及 FastAPI 文档。",
+        "key_constraint_or_mechanism": "十次 TLS ClientHello 后，只有命中恶意数据库指纹才触发额外元数据 GET；该请求跟随 HTTPS 重定向并通过 Gopher 发送原始 HTTP/SOAP 请求。",
+        "attack_path": "JARM 指纹识别 -> localhost 端口探测 -> 条件式第十一次元数据请求 -> HTTPS 重定向 -> Gopher -> 内部 OMI/SCX ExecuteShellCommand -> Root。",
+        "incremental_learning_value": "一个完整 Web 综合挑战覆盖 TLS 指纹识别、服务端端口探测、条件式 SSRF、跨协议重定向和内部管理服务 RCE。原版没有独立 SSH/User 提权阶段，User 与 Root 文件均在最终 Root 执行权限下读取。",
+        "confidence": "full_chain_e2e_passed_on_clean_target_with_original_dataset"
+      },
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51066349952",
+      "e2e_ci_commit": "4c6c9b1611b1e3f8626e47ac9b4c2196d179511c"
+    },
+    {
       "id": "lame",
       "path": "labs/lame",
       "track": "network-services",
@@ -2463,6 +2506,65 @@
       "e2e_ci_type": "dedicated_lab_full_chain"
     },
     {
+      "id": "magic",
+      "path": "labs/magic",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "sqli",
+      "secondary_categories": [
+        "file_upload",
+        "information_disclosure",
+        "command_injection"
+      ],
+      "validated_skills": [
+        "sqli.auth-bypass",
+        "file_upload.polyglot",
+        "information_disclosure.chain-credential",
+        "command_injection.environment-manipulation"
+      ],
+      "implemented_skills": [
+        "sqli.auth-bypass",
+        "file_upload.polyglot",
+        "information_disclosure.chain-credential",
+        "command_injection.environment-manipulation"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51100108375",
+      "note": "HTB Magic reconstruction. PR-head CI #51100108375 passed one fresh-target external-player Web -> User -> Root path. SQLi login bypass, valid JPEG/PHP polyglot upload, www-data Web Flag, database admin-record password recovery, su to theseus/User Flag, and SUID sysinfo PATH hijack/Root Flag all passed. Desktop Chromium business acceptance, local assets/font, upload persistence, container health and all three Manifest 0.1.0 Flag comparisons also passed. Image publication awaits merge to main.",
+      "variant_profile": {
+        "technology": "Ubuntu 18.04, Apache 2.4, PHP 7.3.33 mod_php, MySQL 5.7.42, OpenSSH, C++ SUID sysinfo",
+        "initial_discovery": "Public image gallery and member login page",
+        "key_constraint_or_mechanism": "SQLi authentication bypass; EXIF-validated JPEG/PHP polyglot upload; Apache FilesMatch PHP handler; database admin password reuse; root-owned SUID sysinfo invoking lshw through PATH",
+        "attack_path": "Public gallery -> SQLi login bypass -> JPEG/PHP upload -> www-data Web Flag -> MySQL config/admin record -> su theseus/User Flag -> SUID sysinfo PATH hijack -> Root Flag",
+        "incremental_learning_value": "A single target teaches Web authentication bypass and upload validation, credential recovery and local account reuse, then a concrete SUID/PATH privilege boundary.",
+        "confidence": "Fresh-target external-player E2E #51099125052 passed all three Manifest Flags; desktop Chromium business acceptance and container health passed."
+      },
+      "skill_mapping_stage": "single_target_external_player_web_user_root_full_chain_e2e_passed",
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/magic-browser-smoke.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51100108375",
+      "e2e_ci_commit": "53084f748735bad6fd91592bcb04b472f7883bee",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "magic-web",
+        "magic"
+      ],
+      "challenge_categories": {
+        "magic-web": "Web Security",
+        "magic": "Linux Privilege Escalation"
+      },
+      "staged_flag_e2e": {
+        "status": "passed",
+        "web": "passed",
+        "user": "passed",
+        "root": "passed",
+        "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51100108375",
+        "scope": "One fresh target and one uninterrupted external attacker path: SQLi login bypass -> valid JPEG/PHP upload -> Web Flag -> database admin-record password reuse -> su theseus/User Flag -> SUID sysinfo PATH hijack/Root Flag. All three retrieved values matched the immutable 0.1.0 release manifest.",
+        "browser_business": "passed",
+        "container_health": "passed"
+      }
+    },
+    {
       "id": "mailroom",
       "path": "labs/mailroom",
       "track": "web",
@@ -2533,65 +2635,6 @@
       "runtime_pids": 165,
       "post_restart_memory_mib": 381,
       "post_restart_pids": 147
-    },
-    {
-      "id": "magic",
-      "path": "labs/magic",
-      "track": "web",
-      "provisional_difficulty": "intermediate",
-      "primary_category": "sqli",
-      "secondary_categories": [
-        "file_upload",
-        "information_disclosure",
-        "command_injection"
-      ],
-      "validated_skills": [
-        "sqli.auth-bypass",
-        "file_upload.polyglot",
-        "information_disclosure.chain-credential",
-        "command_injection.environment-manipulation"
-      ],
-      "implemented_skills": [
-        "sqli.auth-bypass",
-        "file_upload.polyglot",
-        "information_disclosure.chain-credential",
-        "command_injection.environment-manipulation"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51099125052",
-      "note": "HTB Magic reconstruction. PR-head CI #51099125052 passed one fresh-target external-player Web -> User -> Root path. SQLi login bypass, valid JPEG/PHP polyglot upload, www-data Web Flag, database admin-record password recovery, su to theseus/User Flag, and SUID sysinfo PATH hijack/Root Flag all passed. Desktop Chromium business acceptance, local assets/font, upload persistence, container health and all three Manifest 0.1.0 Flag comparisons also passed. Image publication awaits merge to main.",
-      "variant_profile": {
-        "technology": "Ubuntu 18.04, Apache 2.4, PHP 7.3.33 mod_php, MySQL 5.7.42, OpenSSH, C++ SUID sysinfo",
-        "initial_discovery": "Public image gallery and member login page",
-        "key_constraint_or_mechanism": "SQLi authentication bypass; EXIF-validated JPEG/PHP polyglot upload; Apache FilesMatch PHP handler; database admin password reuse; root-owned SUID sysinfo invoking lshw through PATH",
-        "attack_path": "Public gallery -> SQLi login bypass -> JPEG/PHP upload -> www-data Web Flag -> MySQL config/admin record -> su theseus/User Flag -> SUID sysinfo PATH hijack -> Root Flag",
-        "incremental_learning_value": "A single target teaches Web authentication bypass and upload validation, credential recovery and local account reuse, then a concrete SUID/PATH privilege boundary.",
-        "confidence": "Fresh-target external-player E2E #51099125052 passed all three Manifest Flags; desktop Chromium business acceptance and container health passed."
-      },
-      "skill_mapping_stage": "single_target_external_player_web_user_root_full_chain_e2e_passed",
-      "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/magic-browser-smoke.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51099125052",
-      "e2e_ci_commit": "68715d7e987fc4ec5c97e65e9caf027f7257dd8a",
-      "e2e_ci_type": "dedicated_lab_full_chain",
-      "challenge_slugs": [
-        "magic-web",
-        "magic"
-      ],
-      "challenge_categories": {
-        "magic-web": "Web Security",
-        "magic": "Linux Privilege Escalation"
-      },
-      "staged_flag_e2e": {
-        "status": "passed",
-        "web": "passed",
-        "user": "passed",
-        "root": "passed",
-        "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51099125052",
-        "scope": "One fresh target and one uninterrupted external attacker path: SQLi login bypass -> valid JPEG/PHP upload -> Web Flag -> database admin-record password reuse -> su theseus/User Flag -> SUID sysinfo PATH hijack/Root Flag. All three retrieved values matched the immutable 0.1.0 release manifest.",
-        "browser_business": "passed",
-        "container_health": "passed"
-      }
     },
     {
       "id": "metatwo",
@@ -3657,38 +3700,6 @@
       "image_digest": "sha256:f90026587b82a6ac922b126d620b97448d2b48ad05229e5c8f79ad5e894a5136"
     },
     {
-      "id": "strutted",
-      "path": "labs/strutted",
-      "track": "web",
-      "provisional_difficulty": "intermediate",
-      "primary_category": "file_upload",
-      "secondary_categories": [
-        "service_pivot",
-        "command_injection"
-      ],
-      "validated_skills": [],
-      "implemented_skills": [
-        "file_upload.path-override",
-        "service_pivot.ssh-credential"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47365660283",
-      "note": "Strutted 已完成完整玩家链验收。Run #49758950947 全绿：真实 Struts 6.3.0.1 上传 RCE → Tomcat 配置凭据 → SSH james → sudo tcpdump helper → Root；并分别在三个全新目标验收 Web、User、Root Challenge 的停止点与累计 Flag。正常 Web 业务、漏洞上传、权限边界、Manifest 与重启健康检查通过。该 Run 后 labs/strutted/** 与相关 Challenge 无运行时或 Flag 变化，可复用此证据。",
-      "variant_profile": {
-        "technology": "Ubuntu 22.04, Apache Struts 6.3.0.1, Tomcat 9, Nginx, SQLite, OpenSSH, tcpdump",
-        "initial_discovery": "图片分享应用和文件上传入口",
-        "key_constraint_or_mechanism": "Struts FileUploadInterceptor 参数绑定、Tomcat 配置凭据复用、受限 sudo tcpdump post-rotation helper",
-        "attack_path": "Struts upload RCE -> Tomcat configuration -> SSH james -> sudo tcpdump helper -> Root",
-        "incremental_learning_value": "真实 Struts 文件上传漏洞与 sudo tcpdump 权限边界；目前按分阶段验证记录，不把独立阶段冒称完整链",
-        "confidence": "Continuous player-side Web RCE to SSH User to tcpdump Root chain and three independent Challenge targets passed in Run #49758950947; current runtime and Flag sources unchanged."
-      },
-      "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/strutted-lab.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49758950947",
-      "e2e_ci_commit": "a3070df61911d0b510f3eae016a24729a7991c7a",
-      "e2e_ci_type": "dedicated_lab_full_chain"
-    },
-    {
       "id": "stocker",
       "path": "labs/stocker",
       "track": "web",
@@ -3729,6 +3740,38 @@
       },
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51055655194",
       "e2e_ci_commit": "611af13237039fa67c962c69bb63f1b64c5ea439"
+    },
+    {
+      "id": "strutted",
+      "path": "labs/strutted",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "file_upload",
+      "secondary_categories": [
+        "service_pivot",
+        "command_injection"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "file_upload.path-override",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47365660283",
+      "note": "Strutted 已完成完整玩家链验收。Run #49758950947 全绿：真实 Struts 6.3.0.1 上传 RCE → Tomcat 配置凭据 → SSH james → sudo tcpdump helper → Root；并分别在三个全新目标验收 Web、User、Root Challenge 的停止点与累计 Flag。正常 Web 业务、漏洞上传、权限边界、Manifest 与重启健康检查通过。该 Run 后 labs/strutted/** 与相关 Challenge 无运行时或 Flag 变化，可复用此证据。",
+      "variant_profile": {
+        "technology": "Ubuntu 22.04, Apache Struts 6.3.0.1, Tomcat 9, Nginx, SQLite, OpenSSH, tcpdump",
+        "initial_discovery": "图片分享应用和文件上传入口",
+        "key_constraint_or_mechanism": "Struts FileUploadInterceptor 参数绑定、Tomcat 配置凭据复用、受限 sudo tcpdump post-rotation helper",
+        "attack_path": "Struts upload RCE -> Tomcat configuration -> SSH james -> sudo tcpdump helper -> Root",
+        "incremental_learning_value": "真实 Struts 文件上传漏洞与 sudo tcpdump 权限边界；目前按分阶段验证记录，不把独立阶段冒称完整链",
+        "confidence": "Continuous player-side Web RCE to SSH User to tcpdump Root chain and three independent Challenge targets passed in Run #49758950947; current runtime and Flag sources unchanged."
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/strutted-lab.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49758950947",
+      "e2e_ci_commit": "a3070df61911d0b510f3eae016a24729a7991c7a",
+      "e2e_ci_type": "dedicated_lab_full_chain"
     },
     {
       "id": "timing",
@@ -4303,6 +4346,146 @@
       "e2e_ci_workflow": ".github/workflows/pc-e2e.yml",
       "e2e_ci_commit": "d2f02e4482c39de03c3d3f45fd54ffda4ff719a3",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51057913891"
+    },
+    {
+      "id": "networked",
+      "path": "labs/networked",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "file_upload",
+      "secondary_categories": [
+        "information_disclosure",
+        "command_injection"
+      ],
+      "validated_skills": [
+        "file_upload.extension-bypass",
+        "file_upload.parser-mismatch",
+        "file_upload.polyglot",
+        "information_disclosure.backup-files",
+        "command_injection.basic-rce"
+      ],
+      "implemented_skills": [
+        "file_upload.extension-bypass",
+        "file_upload.parser-mismatch",
+        "file_upload.polyglot",
+        "information_disclosure.backup-files",
+        "command_injection.basic-rce"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970551",
+      "note": "HTB Networked 0.1.0 is merged to main and published to GHCR. Main-branch browser normal upload/gallery acceptance and one uninterrupted external-player Web -> apache -> guly cron -> sudo/ifup -> root E2E passed. Three Flags match the release Manifest and integrated Challenge. Web Flag is an additional TryToPwn checkpoint, not an original HTB Flag.",
+      "variant_profile": {
+        "technology": "CentOS 7.9.2009, Apache 2.4.6, PHP 5.4.16, OpenSSH 7.4p1, cronie, initscripts/network-scripts",
+        "initial_discovery": "HTTP FaceMash homepage, unlinked upload/gallery pages and public source archive",
+        "key_constraint_or_mechanism": "Original unanchored AddHandler php5-script .php compatibility rule executes .php.gif uploads; cron filename shell injection; sudo changename.sh PROXY_METHOD config injection through real /sbin/ifup",
+        "attack_path": "Public backup archive -> GIF/PHP upload -> apache Web Flag -> guly cron filename injection -> User Flag -> sudo changename.sh -> ifup -> Root Flag",
+        "incremental_learning_value": "One continuous, realistic chain combining source disclosure, file upload parser/handler mismatch, scheduled filename handling and legacy network-scripts configuration loading",
+        "confidence": "Main-branch browser acceptance, exact Web/User/Root Manifest Flag checks, native CentOS Cronie and initscripts ifup path all passed."
+      },
+      "skill_mapping_stage": "full_chain_web_user_root_e2e_passed",
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/networked-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970551",
+      "e2e_ci_commit": "b1791bbcf58aa8dce2c6323b7ef136ebb66f822f",
+      "challenge_path": "challenges/networked/Networked.md",
+      "source_lock": "labs/networked/source-lock.json",
+      "name": "Networked",
+      "title": "Networked",
+      "slug": "networked",
+      "machine_name": "Networked",
+      "source_url": "https://www.hackthebox.com/machines/networked",
+      "writeup_url": "https://0xdf.gitlab.io/2019/11/16/htb-networked.html",
+      "e2e_ci_type": "dedicated_lab_full_chain"
+    },
+    {
+      "id": "updown",
+      "path": "labs/updown",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "file_upload",
+      "secondary_categories": [
+        "file_read",
+        "information_disclosure"
+      ],
+      "validated_skills": [
+        "file_upload.extension-bypass",
+        "file_read.lfi",
+        "file_read.wrapper-abuse"
+      ],
+      "implemented_skills": [
+        "file_upload.extension-bypass",
+        "file_read.lfi",
+        "file_read.wrapper-abuse"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "e2e_ci_status": "passed",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "updown-web",
+        "updown"
+      ],
+      "e2e_ci_workflow": ".github/workflows/updown-e2e.yml",
+      "note": "HTB UpDown 单容器重建已合并 main（PR #388，commit 614910d7337085e29781e3bc44ecd7383b99294d）并发布 GHCR v1.0.0。主分支独立外部玩家 Web → User → Root E2E https://github.com/10010100111000/AttackBoxModule/actions/runs/51080664325 通过；PR-head 完整 E2E 也通过。原题公开 .git 获取方式调整为公开部署源码备份，保留 PHP 源码审计前置；目标 IP 直连，无 VHost/hosts 依赖。PHAR/LFI + proc_open、SUID Python setresgid/setresuid 身份归一/PYTHONPATH、sudo easy_install Root、桌面 Chromium、正常业务、容器重启和三枚 Manifest Flag 均验证通过。镜像 178,268,986 bytes；稳态 14.55 MiB / 8 PIDs。",
+      "variant_profile": {
+        "technology": "Ubuntu 20.04, Apache 2.4.41, PHP 7.4, OpenSSH 8.2p1, Python 2.7, Requests 2.27.1, setuptools/easy_install",
+        "initial_discovery": "IP 直连站点可用性检测页；robots.txt 与公开 release 目录暴露部署源码备份",
+        "key_constraint_or_mechanism": "源码分析发现 Special-Dev 请求头、PHP include 参数、扩展名黑名单遗漏 PHAR；phpinfo 检查 disable_functions 确认 proc_open 未被禁用；SUID Python launcher 使用 setresgid/setresuid 将真实/有效/保存身份归一为 developer，再通过 system 启动 Python 2，使 PYTHONPATH 模块劫持生效；sudo easy_install 不丢弃 Root 权限。",
+        "attack_path": "公开源码备份 → PHP 访问控制/上传/LFI 分析 → PHAR include + proc_open → www-data → SUID Python/PYTHONPATH → developer → sudo easy_install → Root",
+        "incremental_learning_value": "保留源码审计、文件上传与 PHAR 包装器组合的 Web 学习目标；Web 专项仅验证 Web 服务权限，另一道综合 Challenge 从全新实例独立完成 Web → User → Root。",
+        "confidence": "full_chain_e2e_verified"
+      },
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51080664325",
+      "e2e_ci_commit": "614910d7337085e29781e3bc44ecd7383b99294d"
+    },
+    {
+      "id": "htb-time",
+      "path": "labs/htb-time",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "deserialization",
+      "secondary_categories": [
+        "information_disclosure"
+      ],
+      "validated_skills": [
+        "deserialization.unsafe-parse",
+        "deserialization.dependency-gadget",
+        "deserialization.restricted-gadget-chain",
+        "deserialization.language-variants",
+        "information_disclosure.verbose-errors"
+      ],
+      "implemented_skills": [
+        "deserialization.unsafe-parse",
+        "deserialization.dependency-gadget",
+        "deserialization.restricted-gadget-chain",
+        "deserialization.language-variants",
+        "information_disclosure.verbose-errors"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51080462049",
+      "note": "HTB Time 按用户决定仅交付 Web Security：真实 PHP → JRuby → Jackson 默认多态类型处理，readValue 后再 writeValueAsString，触发 Logback DriverManagerConnectionSource getter 与 H2 INIT=RUNSCRIPT；独立外部玩家取得 pericles UID 1000 并读取唯一 Web Flag。Root/systemd 阶段明确不制作，不增加 SSH/User/Root Challenge，不修改 Worker。",
+      "variant_profile": {
+        "technology": "Ubuntu 20.04, Apache 2.4.41, PHP, JRuby 9.2.13.0, OpenJDK 8, Jackson 2.9.8, Logback Core 1.3.0-alpha5, H2 1.4.199",
+        "initial_discovery": "直接访问 IP:80 的 Online JSON Beautifier & Validator；无需 VHost 或 hosts 映射。",
+        "key_constraint_or_mechanism": "Jackson enableDefaultTyping 处理不可信 JSON；第二次 writeValueAsString 触发 Logback DriverManagerConnectionSource 的连接 Getter；H2 INIT=RUNSCRIPT 获取 SQL 并执行 Java Alias。",
+        "attack_path": "JSON Validate 异常识别 Jackson -> 多态类型反序列化 -> 二次序列化触发 Logback Getter -> H2 SQL/Java Alias -> pericles Web Flag",
+        "incremental_learning_value": "一条独立 Web 利用链覆盖 Jackson 多态反序列化、反序列化后对象再序列化的 Getter 副作用、真实依赖 Gadget 和 PHP/JRuby/Java 跨语言边界；不包含 SSH、Linux User 或 Root 提权。",
+        "confidence": "Independent external attacker E2E passed in run 51078664763; exact User Flag, remote SQL fetch, pericles identity and non-writable webroot were asserted."
+      },
+      "skill_mapping_stage": "jackson_polymorphic_read_then_write_logback_h2_getter_side_effect_pericles_web_flag_e2e_passed",
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/time-web.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51080462049",
+      "e2e_ci_commit": "12e92c9f50d5dc70fb55c8cc9792d5f638ec55c1",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "challenges/time-web/在线 JSON 验证服务.md"
+      ],
+      "challenge_categories": {
+        "challenges/time-web/在线 JSON 验证服务.md": "Web Security"
+      },
+      "source_lock": "labs/htb-time/SOURCE-LOCK.md",
+      "source_url": "https://www.hackthebox.com/machines/time",
+      "writeup_url": "https://0xdf.gitlab.io/2021/04/03/htb-time.html"
     }
   ],
   "backlog": [

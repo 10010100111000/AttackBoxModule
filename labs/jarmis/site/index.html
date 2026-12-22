@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarmis Search Engine</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script>
+</head>
+<body>
+<header class="topbar"><div class="brand"><span class="mark">J</span><span>Jarmis <small>Search Engine</small></span></div><nav><a href="/docs">API Docs</a><a href="/redoc">ReDoc</a></nav></header>
+<main class="shell">
+<section class="intro"><p class="eyebrow">TLS FINGERPRINT INTELLIGENCE</p><h1>Jarmis Search Engine</h1><p>Search known JARM signatures or fetch the fingerprint and metadata for a remote TLS endpoint.</p></section>
+<section class="search-panel">
+<label for="mode">Search Type</label>
+<select id="mode"><option value="id">Search by ID</option><option value="signature">Search Signature</option><option value="fetch">Fetch JARM</option></select>
+<form id="search-form">
+<div id="id-field" class="field"><label for="record-id">JARM ID</label><input id="record-id" type="number" min="0" placeholder="Enter a record ID" value="5"></div>
+<div id="signature-field" class="field hidden"><label for="signature">Signature keyword</label><input id="signature" type="text" spellcheck="false" placeholder="Enter a JARM signature or fragment"></div>
+<div id="fetch-field" class="field hidden"><label for="endpoint">Endpoint</label><input id="endpoint" type="text" spellcheck="false" placeholder="https://example.com:443"></div>
+<div class="actions"><div id="limit-field" class="limit"><label for="max-results">Max results</label><input id="max-results" type="number" min="1" max="100" value="10"></div><button type="submit">Search</button></div>
+</form>
+</section>
+<section class="output-panel"><div class="output-heading"><div><p class="eyebrow">QUERY OUTPUT</p><h2>Results</h2></div><span id="status">Ready</span></div><pre id="output" aria-live="polite">Choose a search type and submit a query.</pre></section>
+<footer><span>Jarmis · TLS fingerprint intelligence</span><span>API service online</span></footer>
+</main>
+</body>
+</html>

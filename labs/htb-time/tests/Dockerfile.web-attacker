@@ -1,0 +1,5 @@
+FROM python:3.12-slim
+WORKDIR /app
+COPY web_e2e.py exploit.sql /app/
+USER 65534:65534
+CMD ["python3", "/app/web_e2e.py"]

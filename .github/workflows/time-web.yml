@@ -1,0 +1,169 @@
+name: HTB Time Web Challenge
+
+on:
+  push:
+    branches: [lab/htb-time]
+    paths:
+      - "labs/htb-time/**"
+      - "challenges/time-web/**"
+      - "catalog/lab-images.json"
+      - "catalog/web-curriculum.json"
+      - "catalog/web-competencies.json"
+      - "docs/LAB_SKILL_COVERAGE.md"
+      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
+      - "scripts/generate_lab_skill_coverage.py"
+      - "scripts/validate_web_curriculum.py"
+      - ".github/workflows/time-web.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "labs/htb-time/**"
+      - "challenges/time-web/**"
+      - "catalog/lab-images.json"
+      - "catalog/web-curriculum.json"
+      - "catalog/web-competencies.json"
+      - "docs/LAB_SKILL_COVERAGE.md"
+      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
+      - "scripts/generate_lab_skill_coverage.py"
+      - "scripts/validate_web_curriculum.py"
+      - ".github/workflows/time-web.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: time-web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  target-image-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate image catalog and immutable User Flag
+        run: |
+          set -euo pipefail
+          python3 scripts/validate_lab_image_catalog.py
+          python3 scripts/validate_web_curriculum.py
+          python3 labs/htb-time/scripts/generate_time_release.py --version 0.1.0
+
+      - name: Build the Time Web target
+        run: docker build --pull --progress=plain -t ttp-time-target:ci -f labs/htb-time/Dockerfile labs/htb-time
+
+      - name: Verify normal services and both JSON modes
+        run: |
+          set -euo pipefail
+          docker run -d --name time-app-smoke ttp-time-target:ci
+          ready=0
+          for attempt in $(seq 1 30); do
+            if docker exec time-app-smoke curl -fsS http://127.0.0.1/health.php | grep -qx ok; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          test "$ready" = 1
+          docker exec time-app-smoke pgrep -x sshd
+          docker exec time-app-smoke javac -version
+          docker exec time-app-smoke bash -ec '
+            curl -fsS http://127.0.0.1/ | grep -F "ONLINE JSON BEAUTIFIER &amp; VALIDATOR"
+            curl -fsS http://127.0.0.1/ | grep -F "Validate (beta!)"
+            curl -fsS http://127.0.0.1/ | grep -F "PROCESS"
+            curl -fsS -X POST --data-urlencode "data={\"name\":\"example\"}" -d mode=1 http://127.0.0.1/ | grep -F "JSON formatted successfully."
+            curl -fsS -X POST --data-urlencode "data={\"name\":\"example\"}" -d mode=2 http://127.0.0.1/ | grep -F "MismatchedInputException"
+            curl -fsS -X POST --data-urlencode "data=[\"java.util.ArrayList\",[]]" -d mode=2 http://127.0.0.1/ | grep -F "Validation successful!"
+          '
+          docker stats --no-stream time-app-smoke --format 'Time Web target memory={{.MemUsage}} pids={{.PIDs}}'
+
+      - name: Cleanup target smoke
+        if: always()
+        run: docker rm -f time-app-smoke >/dev/null 2>&1 || true
+
+  web-exploit-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate the User Flag Manifest
+        run: python3 labs/htb-time/scripts/generate_time_release.py --version 0.1.0
+
+      - name: Build target and independent attacker
+        run: |
+          set -euo pipefail
+          docker build --pull --progress=plain -t ttp-time-target:e2e -f labs/htb-time/Dockerfile labs/htb-time
+          docker build --pull --progress=plain -t ttp-time-web-attacker:e2e -f labs/htb-time/tests/Dockerfile.web-attacker labs/htb-time/tests
+
+      - name: Start a clean target and isolated attacker network
+        run: |
+          set -euo pipefail
+          docker network create --internal time-web-e2e
+          docker run -d --name time-target --no-healthcheck \
+            --network time-web-e2e --network-alias time-target \
+            --memory 1024m --cpus 1.5 --pids-limit 256 \
+            ttp-time-target:e2e
+          ready=0
+          for attempt in $(seq 1 45); do
+            if docker exec time-target curl -fsS http://127.0.0.1/health.php | grep -qx ok; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" != 1 ]; then
+            docker logs time-target
+            exit 1
+          fi
+
+      - name: Execute the real Jackson to Logback to H2 path as an external player
+        run: |
+          set -euo pipefail
+          USER_FLAG="$(python3 -c 'import json; print(json.load(open("labs/htb-time/flags/releases/0.1.0.json"))["flags"]["user"])')"
+          docker run --rm --network time-web-e2e --network-alias time-attacker \
+            -e TIME_TARGET=time-target -e TIME_USER_FLAG="$USER_FLAG" \
+            ttp-time-web-attacker:e2e
+
+      - name: Diagnostics on failure
+        if: failure()
+        run: |
+          docker logs --tail 200 time-target 2>/dev/null || true
+          docker stats --no-stream time-target --format 'Time Web target memory={{.MemUsage}} pids={{.PIDs}}' || true
+
+      - name: Cleanup Web E2E
+        if: always()
+        run: |
+          docker rm -f time-target >/dev/null 2>&1 || true
+          docker network rm time-web-e2e >/dev/null 2>&1 || true
+
+  java-backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java 8 and Maven cache
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "8"
+          cache: maven
+
+      - name: Verify the pinned JRuby and Jackson runtime
+        working-directory: labs/htb-time/java
+        run: |
+          set -euo pipefail
+          mvn -B -ntp dependency:copy-dependencies -DincludeScope=runtime -DoutputDirectory=target/dependency
+          test -s target/dependency/jruby-complete-9.2.13.0.jar
+          printf '%s\n' '{"name":"example"}' > /tmp/time-object.json
+          java -cp 'target/dependency/*' org.jruby.Main ../jruby/parse.rb /tmp/time-object.json > /tmp/time-jruby-error.txt 2>&1 || true
+          grep -F "MismatchedInputException" /tmp/time-jruby-error.txt
+          printf '%s\n' '["java.util.ArrayList",[]]' > /tmp/time-array.json
+          java -cp 'target/dependency/*' org.jruby.Main ../jruby/parse.rb /tmp/time-array.json | grep -F "stringified:"
+          jar tf target/dependency/logback-core-1.3.0-alpha5.jar | grep -F "ch/qos/logback/core/db/DriverManagerConnectionSource.class"
+          jar tf target/dependency/h2-1.4.199.jar | grep -F "org/h2/Driver.class"
+          jar tf target/dependency/jackson-databind-2.9.8.jar | grep -F "com/fasterxml/jackson/databind/ObjectMapper.class"
+          jar tf target/dependency/jackson-core-2.9.8.jar | grep -F "com/fasterxml/jackson/core/JsonFactory.class"
+          jar tf target/dependency/jackson-annotations-2.9.8.jar | grep -F "com/fasterxml/jackson/annotation/JsonTypeInfo.class"

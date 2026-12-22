@@ -1047,6 +1047,19 @@
       "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
+      "slug": "jarmis",
+      "path": "labs/jarmis",
+      "dockerfile": "labs/jarmis/Dockerfile",
+      "status": "versioned",
+      "published_image_history": [],
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:jarmis-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:jarmis-sha-170e5eea7836",
+      "published_commit": "170e5eea78361dfd850bffb5e5c88c782681908c",
+      "published_image_digest": "sha256:96389c81ce41274d80c41f9c7d2474c3ab7e795088772d22f0afa8fb15720022",
+      "published_image_version": "1.0.0",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51072487637"
+    },
+    {
       "slug": "lame",
       "path": "labs/lame",
       "dockerfile": "labs/lame/Dockerfile",
@@ -1107,6 +1120,23 @@
       "image_migration_evidence": null,
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51040899070",
       "published_commit": "e02a3ad8cb9a6bc9855842aa99fd4bb6ed8327f9"
+    },
+    {
+      "slug": "magic",
+      "path": "labs/magic",
+      "dockerfile": "labs/magic/Dockerfile",
+      "status": "unpublished",
+      "published_image": null,
+      "published_image_immutable_tag": null,
+      "published_image_digest": null,
+      "published_image_version": null,
+      "published_image_history": [],
+      "image_migration_status": "not_applicable",
+      "image_migration_evidence": null,
+      "image_publish_evidence": null,
+      "published_commit": null,
+      "note": "HTB Magic reconstruction. PR-head CI #51100108375 passed manifest validation, Docker build, fresh-container startup/healthcheck, desktop Chromium business acceptance and one uninterrupted external-player Web -> User -> Root path with all three Flags matching Manifest 0.1.0. Image publication awaits merge to main.",
+      "image_migration_error": null
     },
     {
       "slug": "mailroom",
@@ -2064,21 +2094,51 @@
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51059071684"
     },
     {
-      "slug": "magic",
-      "path": "labs/magic",
-      "dockerfile": "labs/magic/Dockerfile",
-      "status": "unpublished",
-      "published_image": null,
-      "published_image_immutable_tag": null,
-      "published_image_digest": null,
-      "published_image_version": null,
+      "slug": "networked",
+      "path": "labs/networked",
+      "dockerfile": "labs/networked/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:networked-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:networked-sha-b1791bbcf58a",
+      "published_image_digest": "sha256:2b5513481fd13047c58c4a1f888cb5ff8ebd1cf3d1404609461cd3ac6173e302",
+      "published_image_version": "1.0.0",
       "published_image_history": [],
-      "image_migration_status": "not_applicable",
+      "image_migration_status": null,
       "image_migration_evidence": null,
-      "image_publish_evidence": null,
-      "published_commit": null,
-      "note": "HTB Magic reconstruction. PR-head CI #51099125052 passed manifest validation, Docker build, fresh-container startup/healthcheck, desktop Chromium business acceptance and one uninterrupted external-player Web -> User -> Root path with all three Flags matching Manifest 0.1.0. Image publication awaits merge to main.",
-      "image_migration_error": null
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970282",
+      "published_commit": "b1791bbcf58aa8dce2c6323b7ef136ebb66f822f"
+    },
+    {
+      "slug": "updown",
+      "path": "labs/updown",
+      "dockerfile": "labs/updown/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:updown-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:updown-sha-614910d73370",
+      "published_image_digest": "sha256:7575538ae43ede594750572f207dd5d30f5d1bf66b5656ecae96c54f831732fa",
+      "published_image_version": "1.0.0",
+      "published_image_history": [],
+      "image_migration_status": "complete",
+      "note": "PR #388 已合并 main。主分支完整玩家 E2E https://github.com/10010100111000/AttackBoxModule/actions/runs/51080664325 通过，三枚 Flag、桌面 Chromium、容器重启、Healthcheck 与权限检查通过。GHCR ghcr.io/10010100111000/attackbox-labs:updown-v1.0.0；不可变标签 ghcr.io/10010100111000/attackbox-labs:updown-sha-614910d73370；digest sha256:7575538ae43ede594750572f207dd5d30f5d1bf66b5656ecae96c54f831732fa。镜像 178,268,986 bytes，稳态内存 14.55 MiB / 8 PIDs。",
+      "published_commit": "614910d7337085e29781e3bc44ecd7383b99294d",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51080664229",
+      "release_gate": "merged_main_ghcr_published"
+    },
+    {
+      "slug": "htb-time",
+      "path": "labs/htb-time",
+      "dockerfile": "labs/htb-time/Dockerfile",
+      "status": "versioned",
+      "image_migration_status": "pending",
+      "published_image_history": [],
+      "e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51080462049",
+      "e2e_verified_commit": "12e92c9f50d5dc70fb55c8cc9792d5f638ec55c1",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:htb-time-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:htb-time-sha-f0ec096dfb4b",
+      "published_commit": "f0ec096dfb4b9012a6bcac5a78719c83d8adfc50",
+      "published_image_digest": "sha256:3c71a3c0d43b65a6181f735a91484dfe8d43816fc7babc2ea2a77f0b19e70ffe",
+      "published_image_version": "1.0.0",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51082665222"
     }
   ]
 }

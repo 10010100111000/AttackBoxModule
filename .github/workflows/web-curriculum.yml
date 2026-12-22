@@ -167,9 +167,6 @@ on:
       - ".github/workflows/linkvortex-e2e.yml"
   pull_request:
     paths:
-      - "labs/magic/**"
-      - "challenges/magic/**"
-      - "challenges/magic-web/**"
       - ".github/workflows/cat-lab.yml"
       - ".github/workflows/shared-feasibility.yml"
       - ".github/workflows/overgraph.yml"
@@ -219,6 +216,9 @@ on:
       - ".github/workflows/funnel-release.yml"
       - "scripts/migrate_legacy_lab_images.py"
       - ".github/workflows/lab-images.yml"
+      - "labs/magic/**"
+      - "challenges/magic/**"
+      - "challenges/magic-web/**"
       - "labs/**/Dockerfile"
       - "scripts/generate_environment_release.py"
       - "scripts/generate_bike_release.py"

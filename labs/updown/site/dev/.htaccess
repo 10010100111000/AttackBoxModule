@@ -1,0 +1,2 @@
+SetEnvIfNoCase Special-Dev "^only4dev$" Required-Header
+Require env Required-Header
