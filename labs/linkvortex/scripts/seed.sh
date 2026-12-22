@@ -18,7 +18,7 @@ if [ "${code:-}" != "200" ]; then
   exit 1
 fi
 
-users="$(mysql --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse "SELECT COUNT(*) FROM ghost.users" 2>/dev/null || echo 0)"
+users="$(mysql --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse "SELECT COUNT(*) FROM ghost.users WHERE email='admin@linkvortex.ttp'" 2>/dev/null || echo 0)"
 if [ "$users" = "0" ]; then
   cat > "$TMP/setup.json" <<'JSON'
 {"setup":[{"name":"admin","email":"admin@linkvortex.ttp","password":"__OWNER_PASSWORD__","blogTitle":"BitByBit Hardware"}]}
