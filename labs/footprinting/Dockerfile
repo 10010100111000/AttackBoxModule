@@ -26,13 +26,17 @@ COPY config/mariadb.cnf /etc/mysql/mariadb.conf.d/50-server.cnf
 COPY config/mariadb-init.sql /opt/footprinting/mariadb-init.sql
 COPY config/postgres.conf /etc/postgresql/15/main/conf.d/footprinting.conf
 COPY config/pg_hba.conf /etc/postgresql/15/main/pg_hba.conf
+COPY config/postgres-seed-role.sql /opt/footprinting/postgres-seed-role.sql
+COPY config/postgres-seed-data.sql /opt/footprinting/postgres-seed-data.sql
+COPY scripts/start-postgres.sh /usr/local/bin/footprinting-start-postgres
+COPY scripts/seed-postgres.sh /usr/local/bin/footprinting-seed-postgres
 COPY scripts/start-mariadb.sh /usr/local/bin/footprinting-start-mariadb
 COPY config/ldap-seed.ldif /opt/footprinting/ldap-seed.ldif
 COPY scripts/entrypoint.sh /usr/local/bin/footprinting-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/footprinting-healthcheck
 COPY scripts/start-redis.sh /usr/local/bin/footprinting-start-redis
 COPY scripts/start-memcached.sh /usr/local/bin/footprinting-start-memcached
-RUN chmod 0700 /usr/local/bin/footprinting-start-mariadb /usr/local/bin/footprinting-entrypoint /usr/local/bin/footprinting-healthcheck /usr/local/bin/footprinting-start-redis /usr/local/bin/footprinting-start-memcached
+RUN chmod 0700 /usr/local/bin/footprinting-start-postgres /usr/local/bin/footprinting-seed-postgres /usr/local/bin/footprinting-start-mariadb /usr/local/bin/footprinting-entrypoint /usr/local/bin/footprinting-healthcheck /usr/local/bin/footprinting-start-redis /usr/local/bin/footprinting-start-memcached
 EXPOSE 21 22 25 53/tcp 53/udp 69/udp 80 110 139 143 3306 389 445 5432 873 161/udp 6379 11211
 HEALTHCHECK --interval=20s --timeout=8s --start-period=35s --retries=3 CMD ["/usr/local/bin/footprinting-healthcheck"]
 ENTRYPOINT ["/usr/local/bin/footprinting-entrypoint"]
