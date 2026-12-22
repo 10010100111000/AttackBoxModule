@@ -36,7 +36,10 @@ RUN useradd -m -s /bin/bash jaeger \
 
 WORKDIR /home/jaeger/ShoppyApp/app
 COPY app/package.json /home/jaeger/ShoppyApp/app/package.json
-RUN npm install --omit=dev --no-audit --no-fund && npm cache clean --force
+RUN npm install --omit=dev --no-audit --no-fund \
+  && node --version \
+  && npm --version \
+  && npm cache clean --force
 
 COPY app/ /home/jaeger/ShoppyApp/app/
 COPY public/ /home/jaeger/ShoppyApp/public/
