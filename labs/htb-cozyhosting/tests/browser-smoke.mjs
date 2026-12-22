@@ -52,6 +52,51 @@ try {
     fullPage: true,
   });
 
+  const sessionResponse = await desktop.request.get(baseURL + "/actuator/sessions");
+  assert.equal(sessionResponse.status(), 200, "Sessions Actuator must return HTTP 200");
+  const sessions = await sessionResponse.json();
+  const sessionId = Object.keys(sessions).find((id) => sessions[id] === "kanderson");
+  assert.ok(sessionId, "seeded K. Anderson session must be discoverable");
+
+  const adminContext = await browser.newContext({
+    viewport: { width: 1440, height: 1000 },
+    deviceScaleFactor: 1,
+  });
+  await adminContext.addCookies([{
+    name: "JSESSIONID",
+    value: sessionId,
+    url: baseURL,
+    httpOnly: true,
+  }]);
+  const admin = await adminContext.newPage();
+  admin.on("pageerror", (error) => failures.push("admin page error: " + error.message));
+  admin.on("response", checkAsset);
+  const adminResponse = await admin.goto(baseURL + "/admin", { waitUntil: "networkidle" });
+  assert.equal(adminResponse.status(), 200, "stolen session must open the workspace");
+  assert.match(await admin.locator("main h1").innerText(), /K\. Anderson/);
+  assert.equal(await admin.getByText("patch-node-01").count(), 1);
+  assert.equal(await admin.getByText("Automatic patching").count(), 1);
+  assert.equal(await admin.locator('a[href="/addhost"]').first().isVisible(), true);
+  await admin.screenshot({
+    path: path.join(artifacts, "workspace-desktop.png"),
+    fullPage: true,
+  });
+
+  await admin.locator('a[href="/addhost"]').first().click();
+  await admin.waitForURL("**/addhost");
+  assert.equal(await admin.locator("#hostname").isVisible(), true);
+  assert.equal(await admin.locator("#username").isVisible(), true);
+  await admin.locator("#hostname").fill("browser-check-01");
+  await admin.locator("#username").fill("deploy");
+  await admin.locator('button[type="submit"]').click();
+  await admin.waitForURL("**/admin**");
+  assert.equal(await admin.getByText("browser-check-01").count(), 1);
+  await admin.screenshot({
+    path: path.join(artifacts, "workspace-host-added.png"),
+    fullPage: true,
+  });
+  await adminContext.close();
+
   const mobile = await browser.newPage({
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 1,
