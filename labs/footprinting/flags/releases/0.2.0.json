@@ -1,0 +1,27 @@
+{
+  "version": "0.2.0",
+  "flags": {
+    "ftp": "TTP{footprinting_ftp_4a91c2}",
+    "ssh": "TTP{footprinting_ssh_5e21a8}",
+    "dns": "TTP{footprinting_dns_6f31c9}",
+    "smb": "TTP{footprinting_smb_7b20d1}",
+    "rsync": "TTP{footprinting_rsync_2c83e5}",
+    "tftp": "TTP{footprinting_tftp_93f6a1}",
+    "snmp": "TTP{footprinting_snmp_3a80d2}",
+    "redis": "TTP{footprinting_redis_1c72f0}",
+    "memcached": "TTP{footprinting_memcached_5b84e3}",
+    "webdav": "TTP{footprinting_webdav_8d10b4}",
+    "smtp": "TTP{footprinting_smtp_4d81a7}",
+    "imap": "TTP{footprinting_imap_7c20b5}",
+    "pop3": "TTP{footprinting_pop3_9a31e6}",
+    "ldap": "TTP{footprinting_ldap_2f64c8}",
+    "mysql": "TTP{footprinting_mysql_1e72d4}",
+    "postgres": "TTP{footprinting_postgres_7a2f1c}",
+    "telnet": "TTP{footprinting_telnet_4f82b9}",
+    "rsh": "TTP{footprinting_rsh_6c91e4}",
+    "finger": "TTP{footprinting_finger_3d91a7}",
+    "radius": "TTP{footprinting_radius_6b20d4}",
+    "irc": "TTP{footprinting_irc_8a41d2}",
+    "ftp_private": "TTP{footprinting_ftp_private_9f2c1a}"
+  }
+}
