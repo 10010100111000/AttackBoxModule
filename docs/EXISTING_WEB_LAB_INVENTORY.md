@@ -9,28 +9,29 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **89 台 Lab**
+- **90 台 Lab**
 - **30 台统一 E2E 通过**
-- **53 台专用完整攻击链 CI 通过**
+- **54 台专用完整攻击链 CI 通过**
 - **6 台专用分段利用 E2E 通过**
 - **0 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：89 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：90 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、222 个细分技能**，以 Lab 为单位统计。
-- **82 / 85 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
+- **83 / 86 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **4 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **101 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **279 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
+- **283 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
 <!-- END GENERATED WEB COVERAGE SUMMARY -->
 
 ## 已通过 E2E（统一或 Lab 专用）
+| Shoppy | [Web-only full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51103762089) | 原版 Beta 首页与倒计时、登录、六项产品目录、员工检索/导出；NoSQLi 登录绕过 → 全量用户导出 → TTP Web Flag。HTTP、Chromium、Manifest/Quiz/Seed 一致性及容器重启持久性全部通过。明确仅包含 Web 专项，不含 Mattermost、SSH 或主机提权。 |
 | Networked | [main 完整 Web → User → Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970551) / [GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970282) | **已合并 PR #390 并发布。** 真实 PHP `.php.gif` Handler 差异、guly Cron 文件名命令注入、sudo `PROXY_METHOD` / 原生 `ifup` Root；三枚 Manifest Flag 一致，桌面 Chromium 正常上传/图库和完整独立玩家链均通过。GHCR `networked-v1.0.0`；不可变标签 `networked-sha-b1791bbcf58a`；digest `sha256:2b5513481fd13047c58c4a1f888cb5ff8ebd1cf3d1404609461cd3ac6173e302`。 |
 | UpDown | [主分支完整外部玩家 Web → User → Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51080664325) / [GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/51080664229) | **已合并 PR #388 并发布 v1.0.0。** PHP 源码审计 → PHAR/LFI + proc_open → SUID Python/PYTHONPATH → sudo easy_install；桌面 Chromium、正常业务、三枚 Manifest Flag、Healthcheck 均通过。GHCR `updown-v1.0.0`；不可变标签 `updown-sha-614910d73370`；digest `sha256:7575538ae43ede594750572f207dd5d30f5d1bf66b5656ecae96c54f831732fa`。 |
 | PC | [完整外部玩家路径 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51057913891) | gRPC Reflection → SQLite UNION → SSH User → SSH 本地转发 → pyLoad CVE-2023-0297 Root；两枚 Flag、容器重启、Seed 幂等及回环服务边界全部通过。镜像 96,945,322 bytes。 |
@@ -78,6 +79,7 @@
 | Intense | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46028110921) / [Catalog E2E evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/50198601939) |
 | Lab | E2E 证据 |
 | Ledger | [单目标 HTTP + 桌面浏览器 smoke](https://github.com/10010100111000/AttackBoxModule/actions/runs/47143215578) | 单容器 MIT Flask 发票系统，三枚业务记录 Flag。正常卖家/管理员流程与三个真实 HTTP 阶段通过；桌面浏览器只做关键页面和发票控件 smoke，不做移动端或产品级 UI 验收。镜像 148,668,970 bytes，运行内存 56.49 MiB，3 PIDs。 |
+| Magic | [main 完整外部玩家 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51110806296) | HTB Magic 重建；独立外部攻击端从 SQLi 登录绕过、JPEG/PHP polyglot 上传、www-data Web Flag、数据库 admin 记录密码复用、`su` Theseus/User Flag，到 SUID `sysinfo` PATH 劫持/Root Flag 一次性通过。桌面 Chromium 正常业务、图片/字体本地资源、上传持久化、全新容器健康检查及三枚 0.1.0 Manifest Flag 精确匹配均通过。PR #391 已合并；GHCR 最新 `ghcr.io/10010100111000/attackbox-labs:magic-v1.0.1` 已发布，不可变标签 `ghcr.io/10010100111000/attackbox-labs:magic-sha-1bc8586f140c`，digest `sha256:203d65648265ec73d511bf13eb2e26686d50fbb1ae6c051384ff0b6163364826`；v1.0.0 保留为历史版本。 |
 | Nibbles | [历史 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46172765294) / [复审 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/48882541998) |
 | Nocturnal | [4-stage full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46938711430) | 单台 Ubuntu 20.04 独立复刻，四道 Challenge、四枚版本化 Flag：用户名枚举/IDOR 与 Amanda ODT、管理员备份 newline/Tab 命令注入、SQLite MD5/Tobias SSH、SSH 隧道与真实 ISPConfig 3.2.10p1 CVE-2023-46818 提权到 UID 0。独立 UID 65534 网络攻击者完整 E2E 通过；镜像 160080135 bytes、内存 109.1 MiB、46 PIDs。 / [Catalog E2E evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/50201105426) |
 | Oouch | [三阶段完整玩家路径 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47752519387) | Consumer OAuth 账户绑定 CSRF → Authorization GET 授权 CSRF / SSH 私钥 API 泄露 → qtc SSH → qtc-app 双跳 → uWSGI 会话伪造 → 私有 D-Bus 命令注入 / 目标容器 UID 0。三枚版本化 Flag、三个累计 Challenge；正常 Consumer/Authorization 注册、登录、资料、静态资源、Contact、权限与退出流程均通过。镜像 589,116,145 bytes，压缩 149,955,442 bytes，启动 6.8 秒，稳态 270.5 MiB / 54 PIDs。原应用源码未找到可核实上游；应用与 UI 为按公开证据重建。目标 Root 不涉及 Worker 宿主机。尚未合并 PR。 |
@@ -126,8 +128,6 @@
 | MetaTwo | [主分支完整攻击链 E2E #577](https://github.com/10010100111000/AttackBoxModule/actions/runs/51005090413) / [GHCR 发布 #3376](https://github.com/10010100111000/AttackBoxModule/actions/runs/51005767265) | **PR #368 已合并并发布 1.0.0。** BookingPress 1.0.10 未认证 SQLi -> WordPress WAV/iXML XXE -> FTP -> SSH jnelson -> Passpie PGP -> Root。正常预约、Chromium 确认页、重启持久性通过。镜像 `ghcr.io/10010100111000/attackbox-labs:metatwo-v1.0.0`；digest `sha256:36b4a313659683fa7808352258bf3251f46141d07959a9ffe240b2bf8c073a3b`。实测镜像 315,775,452 bytes；首次启动 17 秒，稳态 143.4 MiB / 39 PIDs，重启后 128.8 MiB / 32 PIDs。原机 ProFTPD Debian 修订版与 Passpie 安装版本无法从公开证据确认，重建差异已披露。 |
 
 | Time | [Web-only full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51080462049) | PHP → JRuby → Jackson readValue/writeValueAsString → Logback/H2 Getter side effect → pericles Web Flag；仅 Web Security，不制作 SSH/User/Root/systemd 阶段。 |
-| Shoppy | [Web-only full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51102705432) | 原版 Beta 首页与倒计时、登录、六项产品目录、员工检索/导出；NoSQLi 登录绕过 → 全量用户导出 → TTP Web Flag。HTTP、Chromium、Manifest/Quiz/Seed 一致性及容器重启持久性全部通过。明确仅包含 Web 专项，不含 Mattermost、SSH 或主机提权。 |
-
 ## 其余 main Lab
 
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
@@ -147,7 +147,7 @@
 
 ## 下一步
 
-**当前 catalog 共 89 台 Lab，89 台已有对应范围的 E2E 通过证据。Shoppy Web-only 已完成独立验收。GreenHorn Web-only 已合并 main、通过主分支完整 Web 攻击链 E2E，并发布 GHCR v1.0.0。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。
+**当前 catalog 共 90 台 Lab，90 台已有对应范围的 E2E 通过证据。GreenHorn Web-only 已合并 main、通过主分支完整 Web 攻击链 E2E，并发布 GHCR v1.0.0。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。
 
 ## Race 发布门槛
 

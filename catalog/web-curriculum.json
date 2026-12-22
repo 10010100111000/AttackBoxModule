@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_on": "2026-12-22",
+  "updated_on": "2026-12-23",
   "main_snapshot_commit": "1ab9910d41d1a2a9c014a48fa513539bb7a8b491",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
@@ -2506,6 +2506,72 @@
       "e2e_ci_type": "dedicated_lab_full_chain"
     },
     {
+      "id": "magic",
+      "path": "labs/magic",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "sqli",
+      "secondary_categories": [
+        "file_upload",
+        "information_disclosure",
+        "command_injection"
+      ],
+      "validated_skills": [
+        "sqli.auth-bypass",
+        "file_upload.polyglot",
+        "information_disclosure.chain-credential",
+        "command_injection.environment-manipulation"
+      ],
+      "implemented_skills": [
+        "sqli.auth-bypass",
+        "file_upload.polyglot",
+        "information_disclosure.chain-credential",
+        "command_injection.environment-manipulation"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51110806296",
+      "note": "HTB Magic reconstruction. PR #391 merged to main. Main-branch fresh-target external-player Web -> User -> Root E2E and desktop Chromium business acceptance passed in CI #51110806296. Latest GHCR ghcr.io/10010100111000/attackbox-labs:magic-v1.0.1 published with immutable tag ghcr.io/10010100111000/attackbox-labs:magic-sha-1bc8586f140c, digest sha256:203d65648265ec73d511bf13eb2e26686d50fbb1ae6c051384ff0b6163364826; publication CI #51109966414.",
+      "variant_profile": {
+        "technology": "Ubuntu 18.04, Apache 2.4, PHP 7.3.33 mod_php, MySQL 5.7.42, OpenSSH, C++ SUID sysinfo",
+        "initial_discovery": "Public image gallery and member login page",
+        "key_constraint_or_mechanism": "SQLi authentication bypass; EXIF-validated JPEG/PHP polyglot upload; Apache FilesMatch PHP handler; database admin password reuse; root-owned SUID sysinfo invoking lshw through PATH",
+        "attack_path": "Public gallery -> SQLi login bypass -> JPEG/PHP upload -> www-data Web Flag -> MySQL config/admin record -> su theseus/User Flag -> SUID sysinfo PATH hijack -> Root Flag",
+        "incremental_learning_value": "A single target teaches Web authentication bypass and upload validation, credential recovery and local account reuse, then a concrete SUID/PATH privilege boundary.",
+        "confidence": "Fresh-target external-player E2E #51099125052 passed all three Manifest Flags; desktop Chromium business acceptance and container health passed."
+      },
+      "skill_mapping_stage": "single_target_external_player_web_user_root_full_chain_e2e_passed",
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/magic-browser-smoke.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51110806296",
+      "e2e_ci_commit": "cd415348b04a3d56b5695d0b050d40bb25805e70",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "magic-web",
+        "magic"
+      ],
+      "challenge_categories": {
+        "magic-web": "Web Security",
+        "magic": "Linux Privilege Escalation"
+      },
+      "staged_flag_e2e": {
+        "status": "passed",
+        "web": "passed",
+        "user": "passed",
+        "root": "passed",
+        "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51110806296",
+        "scope": "One fresh target and one uninterrupted external attacker path: SQLi login bypass -> valid JPEG/PHP upload -> Web Flag -> database admin-record password reuse -> su theseus/User Flag -> SUID sysinfo PATH hijack/Root Flag. All three retrieved values matched the immutable 0.1.0 release manifest.",
+        "browser_business": "passed",
+        "container_health": "passed"
+      },
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:magic-v1.0.1",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:magic-sha-1bc8586f140c",
+      "published_image_digest": "sha256:203d65648265ec73d511bf13eb2e26686d50fbb1ae6c051384ff0b6163364826",
+      "published_image_version": "1.0.1",
+      "published_commit": "1bc8586f140c4bcc140dc81c1125baf0d9a8701d",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51109966414",
+      "release_gate": "merged_main_ghcr_published"
+    },
+    {
       "id": "mailroom",
       "path": "labs/mailroom",
       "track": "web",
@@ -4455,18 +4521,18 @@
       "challenge_slugs": [
         "shoppy"
       ],
-      "note": "Shoppy Web-only reconstruction. Restores the original Beta wait page and countdown, admin login, six-product listing, and user search/export workflow using public page captures and database-export evidence. Admin/Josh ObjectIds and MD5 hashes match the public records. The TTP-only Web Flag is explicitly added to the josh notes field and is returned through the vulnerable export flow. Fresh-image CI #51102705432 passed Docker build, healthcheck, original business-data assertions, NoSQLi login bypass, full user export and exact Flag retrieval, Chromium page/download checks, and restart persistence. Mattermost, SSH, jaeger/deploy, password-manager, Docker group, and host privilege escalation are intentionally out of scope.",
+      "note": "Shoppy Web-only reconstruction. Restores the original Beta wait page and countdown, admin login, six-product listing, and user search/export workflow using public page captures and database-export evidence. Admin/Josh ObjectIds and MD5 hashes match the public records. The TTP-only Web Flag is explicitly added to the josh notes field and is returned through the vulnerable export flow. Fresh-image CI #51103762089 passed Docker build, healthcheck, original business-data assertions, NoSQLi login bypass, full user export and exact Flag retrieval, Chromium page/download checks, and restart persistence. Mattermost, SSH, jaeger/deploy, password-manager, Docker group, and host privilege escalation are intentionally out of scope.",
       "variant_profile": {
         "technology": "debian:bookworm-slim, Nginx, Node.js 20.18.1, Express 4.21.2, MongoDB 8.0",
         "initial_discovery": "TCP/80 public Shoppy Beta wait page; /login is discovered through content enumeration.",
         "key_constraint_or_mechanism": "Unparameterized MongoDB $where JavaScript expression in /login and /admin/search-users",
         "attack_path": "Storefront enumeration -> /login ($where NoSQL injection bypass) -> /admin/search-users ($where dump) -> /exports/export-search.json",
         "incremental_learning_value": "Demonstrates string-concatenated MongoDB $where JavaScript expression injection (distinct from JSON operator injection in Stocker) and post-auth data export leakage.",
-        "confidence": "fresh_image_http_chromium_restart_e2e_passed"
+        "confidence": "latest_pr_head_http_chromium_restart_e2e_passed"
       },
       "skill_mapping_stage": "full_web_chain_http_chromium_restart_e2e_passed",
-      "e2e_ci_commit": "c0de8810ef8cdcbcccc396f944d3ed8dba5055f6",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51102705432"
+      "e2e_ci_commit": "13c45450494d5c4d5ce620221075399b57cdd351",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51103762089"
     }
   ],
   "backlog": [

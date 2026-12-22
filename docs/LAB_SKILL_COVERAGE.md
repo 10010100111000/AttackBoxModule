@@ -2,18 +2,18 @@
 
 <!-- GENERATED FILE: edit the source JSON, then run scripts/generate_lab_skill_coverage.py -->
 
-**Snapshot:** 2026-12-22  
+**Snapshot:** 2026-12-23  
 **Source of truth:** `catalog/web-curriculum.json` and `catalog/web-competencies.json`
 
 本文以 **Lab 为统计单位**：打开一台 Lab，即可查看它明确考察的细分技能、仅实现但未专项映射的技能，以及对应的 E2E 状态。不要把“技术在攻击链中出现”自动等同于独立考察点。
 
 ## Overall coverage
 
-- **89** Labs in the current catalog: **85 Web Labs** and **4 non-Web/service Labs**.
-- **82 / 85** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
+- **90** Labs in the current catalog: **86 Web Labs** and **4 non-Web/service Labs**.
+- **83 / 86** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **101 / 222** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
-- **279** passing Lab-to-skill mappings across those 101 skills.
+- **283** passing Lab-to-skill mappings across those 101 skills.
 - **27 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared scope, which may be a complete chain or independently verified stages. It does not prove every possible skill variant or Worker deployment.
@@ -22,14 +22,14 @@
 
 | Topic | Verified skills | Labs containing verified skills |
 |---|---:|---|
-| SQL injection (`sqli`) | 12 / 15 | `cat`、`cronos`、`gavel`、`goodgames`、`health`、`intense`、`metatwo`、`pc`、`pebbles`、`shared`、`soccer`、`trick`、`union`、`usage`、`validation`、`yummy`、`zipping` |
+| SQL injection (`sqli`) | 12 / 15 | `cat`、`cronos`、`gavel`、`goodgames`、`health`、`intense`、`magic`、`metatwo`、`pc`、`pebbles`、`shared`、`soccer`、`trick`、`union`、`usage`、`validation`、`yummy`、`zipping` |
 | Authentication vulnerabilities (`auth_session`) | 5 / 10 | `base`、`devvortex`、`environment`、`facts`、`horizontall`、`intense`、`nocturnal`、`previous`、`previse`、`race`、`shoppy`、`soulmate`、`timing` |
 | Path traversal (`file_read`) | 8 / 9 | `alert`、`broscience`、`caption`、`code`、`forge`、`friendzone`、`guardian`、`imagery`、`inject`、`intense`、`overgraph`、`pollution`、`previous`、`timing`、`titanic`、`trick`、`updown`、`variatype`、`yummy`、`zipping` |
-| OS command injection (`command_injection`) | 5 / 7 | `broscience`、`caption`、`cronos`、`crossfit`、`down`、`environment`、`horizontall`、`htb-headless`、`imagery`、`inject`、`mailroom`、`networked`、`nocturnal`、`oouch`、`openadmin`、`photobomb`、`postman`、`precious`、`previse`、`sau`、`shocker`、`union`、`variatype` |
+| OS command injection (`command_injection`) | 5 / 7 | `broscience`、`caption`、`cronos`、`crossfit`、`down`、`environment`、`horizontall`、`htb-headless`、`imagery`、`inject`、`magic`、`mailroom`、`networked`、`nocturnal`、`oouch`、`openadmin`、`photobomb`、`postman`、`precious`、`previse`、`sau`、`shocker`、`union`、`variatype` |
 | Business logic vulnerabilities (`business_logic`) | 2 / 6 | `delivery`、`timing` |
-| Information disclosure (`information_disclosure`) | 5 / 7 | `artificial`、`boardlight`、`broscience`、`caption`、`cat`、`code`、`codeparttwo`、`codify`、`crossfit`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`facts`、`forgot`、`friendzone`、`greenhorn`、`guardian`、`hacknet`、`health`、`horizontall`、`htb-time`、`linkvortex`、`mailroom`、`metatwo`、`networked`、`nocturnal`、`oouch`、`outbound`、`pc`、`perfection`、`postman`、`previse`、`principal`、`race`、`shared`、`shoppy`、`soulmate`、`stocker`、`timing`、`titanic`、`variatype` |
+| Information disclosure (`information_disclosure`) | 5 / 7 | `artificial`、`boardlight`、`broscience`、`caption`、`cat`、`code`、`codeparttwo`、`codify`、`crossfit`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`facts`、`forgot`、`friendzone`、`greenhorn`、`guardian`、`hacknet`、`health`、`horizontall`、`htb-time`、`linkvortex`、`magic`、`mailroom`、`metatwo`、`networked`、`nocturnal`、`oouch`、`outbound`、`pc`、`perfection`、`postman`、`previse`、`principal`、`race`、`shared`、`shoppy`、`soulmate`、`stocker`、`timing`、`titanic`、`variatype` |
 | Access control (`idor`) | 4 / 7 | `cap`、`era`、`facts`、`guardian`、`ledger`、`nocturnal` |
-| File upload vulnerabilities (`file_upload`) | 6 / 8 | `base`、`environment`、`greenhorn`、`networked`、`nibbles`、`soccer`、`soulmate`、`updown`、`usage`、`variatype`、`zipping` |
+| File upload vulnerabilities (`file_upload`) | 6 / 8 | `base`、`environment`、`greenhorn`、`magic`、`networked`、`nibbles`、`soccer`、`soulmate`、`updown`、`usage`、`variatype`、`zipping` |
 | Race conditions (`race_conditions`) | 0 / 6 | — |
 | Server-side request forgery (SSRF) (`ssrf`) | 5 / 9 | `caption`、`down`、`editorial`、`forge`、`health`、`jarmis`、`overgraph`、`sau` |
 | XML external entity injection (XXE) (`xxe`) | 4 / 7 | `bountyhunter`、`metatwo`、`nodeblog`、`pollution` |
@@ -107,6 +107,7 @@
 | **lame** | service_pivot | Distinguishes a misleading legacy FTP entry from reachable attack surface, then compares two independent network-service footholds and a local SUID privilege boundary. | — | — | E2E 通过 |
 | **ledger** | idor, business_logic | A realistic invoice and inventory workflow with three distinct object/tenant and role authorization failures, all exercised through normal business pages and persistent records. | `idor.horizontal`<br>`idor.tenant-boundary`<br>`idor.vertical` | — | E2E 通过 |
 | **linkvortex** | cms_vulnerability, file_read, information_disclosure, service_pivot | CMS-level arbitrary file read and exposed source metadata lead into a real service credential pivot; the later privilege boundary is a sudo-scoped file-handling flaw rather than a conventional SUID binary | `information_disclosure.config-leak`<br>`information_disclosure.chain-credential` | `cms_vulnerability.ghost-cve-2023-40028`<br>`service_pivot.smtp-credential-to-ssh`<br>`service_pivot.double-symlink-to-root` | E2E 通过 |
+| **magic** | sqli, file_upload, information_disclosure, command_injection | A single target teaches Web authentication bypass and upload validation, credential recovery and local account reuse, then a concrete SUID/PATH privilege boundary. | `sqli.auth-bypass`<br>`file_upload.polyglot`<br>`information_disclosure.chain-credential`<br>`command_injection.environment-manipulation` | — | E2E 通过 |
 | **mailroom** | xss, nosql, cors, command_injection, auth_session, information_disclosure | One coherent Web-to-Linux chain combining real browser review, CORS trust, NoSQL authentication bypass, regex side-channel, mailbox-backed 2FA, command injection, Git credential reuse and Linux process tracing. The Web Challenge and Root Challenge can each start from a fresh initial target; one cumulative full-chain E2E verifies the shared prefix and every Flag. | `xss.stored`<br>`xss.cross-user-action`<br>`cors.credentialed-cors`<br>`nosql.operator-auth-bypass`<br>`nosql.regex-filter`<br>`command_injection.basic-rce`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
 | **metatwo** | xxe, sqli, information_disclosure, service_pivot | 真实 WordPress Media Library WAV/iXML XXE，前置 BookingPress SQLi 获取受限媒体权限，串联 PHP 配置披露、FTP/SSH 凭据复用与 PGP 加密凭据恢复；不是泛化的 SQLi 或文件读取演示。 | `sqli.where-hidden`<br>`xxe.file-read`<br>`xxe.parameter-entity`<br>`xxe.upload-xml`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
 | **nibbles** | file_upload, cms_vulnerability | 与 Base 的无限制上传处于不同授权边界 | `file_upload.unrestricted-upload`<br>`cms_vulnerability.plugin-rce` | — | E2E 通过 |
