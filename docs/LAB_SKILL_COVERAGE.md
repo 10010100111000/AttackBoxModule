@@ -155,7 +155,7 @@ The following tags are cross-cutting catalog labels, not part of the 222 Academy
 
 1. A Lab can cover multiple skills; a skill can be covered by multiple Labs.
 2. One Lab may back multiple Challenges. This table describes Lab-level coverage; Challenge-level learning objectives remain in their Challenge files.
-3. Only a Lab's `validated_skills` plus a passing E2E count as verified coverage.
+3. Only a Lab's `validated_skills` plus a passing E2E count as verified mapping.
 4. `implemented_skills` without an explicit validated mapping remain audit leads.
 5. Never infer adjacent skills (for example UNION column-count/type probing, CSRF, CORS, JWT, API authorization, or business-logic race) without an explicit Lab mapping and evidence.
 6. Update `catalog/web-curriculum.json` when a Lab's actual learning objectives change. This report is generated; do not edit it manually.
