@@ -22,6 +22,7 @@ TELNET_FLAG='TTP{footprinting_telnet_4f82b9}'
 RSH_FLAG='TTP{footprinting_rsh_6c91e4}'
 FINGER_FLAG='TTP{footprinting_finger_3d91a7}'
 RADIUS_FLAG='TTP{footprinting_radius_6b20d4}'
+IRC_FLAG='TTP{footprinting_irc_8a41d2}'
 
 ftp_listing="$(curl --fail --silent --show-error "ftp://${HOST}/public/")"
 grep -Fq "$FTP_FLAG" <<<"$ftp_listing"
@@ -138,5 +139,9 @@ radius_output="$(printf 'User-Name = "guest"\nUser-Password = "password"\nNAS-IP
 grep -Fq 'Access-Accept' <<<"$radius_output"
 grep -Fq "$RADIUS_FLAG" <<<"$radius_output"
 echo "PASS RADIUS: Access-Request authentication and Reply-Message"
+
+irc_output="$(printf 'NICK ttpguest\\r\\nUSER ttpguest 0 * :TTP Guest\\r\\nMOTD\\r\\nQUIT\\r\\n' | nc -w 4 "$HOST" 6667)"
+grep -Fq "$IRC_FLAG" <<<"$irc_output"
+echo "PASS IRC: client registration and MOTD retrieval"
 
 echo "FOOTPRINTING_ALL_SERVICE_FLAGS=PASS"
