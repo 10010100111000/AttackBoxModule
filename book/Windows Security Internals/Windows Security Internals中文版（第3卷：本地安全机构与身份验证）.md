@@ -4529,7 +4529,7 @@ NTLM 和 Kerberos 可以在不把用户明文密码交给远程服务的情况�
 
 NTLM 源自 *LAN Manager（LM）* 身份验证协议。LM 最初作为 LAN Manager 操作系统的一部分，为服务器消息块（Server Message Block，SMB）文件共享协议提供身份验证支持。Microsoft 在 Windows 3.11（即 Windows for Workgroups）中重新实现了该协议，并在推出 Windows NT 时进一步扩展，将其称为 NTLM。
 
-在较新的 Windows 版本中，可以遇到三种 NTLM 变体：
+阅读旧系统的文档或历史示例时，下面三个名称容易混淆：
 
 **NTLMv1**：最初的 NTLM 版本，随 Windows NT 3.1 引入。
 
@@ -4537,7 +4537,7 @@ NTLM 源自 *LAN Manager（LM）* 身份验证协议。LM 最初作为 LAN Manag
 
 **NTLM2 Session（NTLMv1 Extended Session Security）**：在 NTLMv1 基础上使用扩展会话安全机制，不应与使用 NTLMv2 响应算法的 NTLMv2 身份验证混淆。
 
-本章重点介绍 NTLMv2。不同 Windows 版本和安全策略会决定允许的身份验证模式；现代环境应优先使用 Kerberos，并限制不再需要的 NTLM 使用。需要特别区分 NTLM 版本选择与能力协商：NTLM 消息中的 NegotiateFlags 用于协商协议能力，但不会通过这些标志自动协商出双方共同选择的 NTLMv1 或 NTLMv2 版本。
+本章以 NTLMv2 为例。能使用哪些认证模式取决于系统版本和安全策略：[Windows 11 24H2 与 Windows Server 2025 已移除 NTLMv1](https://learn.microsoft.com/windows/whats-new/deprecated-features-resources)，这不等于移除了整个 NTLM。现代环境应优先使用 Kerberos，并限制不再需要的 NTLM 使用。还要区分版本选择和能力协商：[NegotiateFlags](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/10691036-e7f7-46d6-8aad-cab283993bd8) 协商的是协议能力，不是在 NTLMv1 和 NTLMv2 之间商定一个版本。
 
 图 13-1 概述了 Windows 客户端应用程序与 Windows 服务器之间的 NTLM 身份验证过程。
 
@@ -4545,13 +4545,13 @@ NTLM 源自 *LAN Manager（LM）* 身份验证协议。LM 最初作为 LAN Manag
 
 图 13-1：NTLM 身份验证协议概览
 
-以面向连接的 NTLM 为例，客户端和服务器通过应用协议交换由安全包处理的二进制身份验证令牌。三个主要消息类型如下。它们是协议消息，不等同于 Windows 内核中的访问令牌对象。
+以面向连接的 NTLM 为例，客户端与服务器通过应用协议交换三类认证消息。这里的“令牌”指安全包生成、供双方传递的协议数据，不是 Windows 用来判断本地访问权限的访问令牌。
 
 - **NEGOTIATE（Type 1）**：客户端发送支持或请求的协议能力标志❶。
 - **CHALLENGE（Type 2）**：服务器返回相关能力标志和服务器质询值，并可包含目标信息等数据❷。
 - **AUTHENTICATE（Type 3）**：客户端基于账户凭据及质询等协议输入形成响应，并提交相关身份信息及适用的其他字段。服务器或权威认证机构根据协议规则验证该响应❸；密码本身并不作为该消息的明文凭据传输。
 
-NTLM 的网络消息由应用程序或其协议实现负责传输，安全包负责生成和处理相应的认证数据。对域账户的验证还可能涉及域控制器。Microsoft 的 [MS-NLMP 协议规范](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/907f519d-6217-45b1-b421-dca10fc8af0d) 定义了上述消息及相关处理规则。本章后续将结合示例讨论具体字段和行为。
+客户端和目标服务器是图中直接交换消息的双方，但目标服务器不一定是最终验证者：本地账户由目标计算机依据本机 SAM 验证；对域账户，域成员服务器通常通过 Netlogon 请求域控制器验证。后文的“传递认证”会展开这一区别。消息格式见 [MS-NLMP](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/907f519d-6217-45b1-b421-dca10fc8af0d)。
 
 #### 补充原理：NTLM 与 Kerberos 的认证信任模型
 
@@ -4562,7 +4562,7 @@ NTLM 和 Kerberos 都可以避免向目标服务直接提交用户明文密码�
 | 基本模型 | 质询—响应 | 由可信 KDC 分发票据与会话密钥 |
 | 用户如何证明身份 | 根据账户凭据及本次质询构造响应 | 初始认证取得凭据，后续通过认证器证明持有会话密钥 |
 | 域控制器的作用 | 成员服务器通常经 Netlogon 请求域控制器验证响应 | KDC 签发 TGT 与服务票据 |
-| 目标服务的验证 | 处理认证交换并使用权威验证结果建立上下文 | 使用对应服务密钥与会话密钥验证票据和认证器，按适用规则处理授权数据 |
+| 目标服务如何建立上下文 | 成员服务器接收域控制器的验证结果，由服务器一侧建立安全上下文 | 目标服务使用自身密钥处理服务票据，再检查客户端的认证器，并按适用规则处理授权数据 |
 | 访问其他服务 | 第一跳认证不会自然产生可供第二跳使用的用户凭据 | 可使用已有 TGT 获取其他服务票据；服务代表用户访问后端仍受委派策略限制 |
 | 目标服务身份与消息保护 | 取决于协议能力、目标信息、通道绑定及应用配置 | 支持面向服务主体的票据及按需相互认证，数据保护仍需应用协议协商 |
 
@@ -4920,7 +4920,7 @@ Get-Mic 函数接受五个参数：NTOWFv2 密钥、NT 响应以及客户端与�
 
 NTLM 采用质询—响应模型。客户端需要具备能够生成相应响应的账户凭据信息，而验证方需要掌握该账户的验证信息或能够请求权威认证机构执行验证。对于独立计算机的本地账户，目标计算机通常依据本机 SAM 中的账户信息完成验证。
 
-域成员服务器通常不保存全部域用户的密码验证信息，因此可以利用域控制器的 Netlogon 服务完成传递认证（Pass-through Authentication）。图 13-2 展示了客户端、目标服务器与域控制器参与的域账户 NTLM 认证过程。
+以同一域内的成员服务器为例：域用户的账户信息由域控制器掌握，成员服务器并不因为加入了域就能直接查询到用户的密码验证信息。因此，它通过 [Netlogon 安全通道](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nrpc/70697480-f285-4836-9ca7-7bb52f18c6af) 把验证请求交给域控制器，这就是传递认证（Pass-through Authentication）。图 13-2 中，客户端访问的仍是目标服务器；去联系域控制器的是目标服务器，而不是客户端。
 
 ![img](./image/03.PART%20III%20THE%20LOCAL%20SECURITY%20AUTHORITY%20AND%20AUTHENTICATION/Figure13-2.webp)
 
@@ -4928,7 +4928,7 @@ NTLM 采用质询—响应模型。客户端需要具备能够生成相应响应
 
 NTLM 身份验证过程正常开始：客户端向服务器发送 NEGOTIATE 令牌 ❶，服务器生成质询并通过 CHALLENGE 令牌将其返回给客户端 ❷。然后，客户端使用用户的 NT 哈希生成 AUTHENTICATE 令牌，并将其发送给服务器 ❸。
 
-目标成员服务器不能仅凭本地 SAM 验证远程域账户的 NTLM 响应。它可以通过与域控制器的 Netlogon 安全通道提交网络登录所需的验证信息，例如账户标识、服务器质询和客户端响应。域控制器依据目录中的账户信息进行验证，并向成员服务器返回结果及适用的会话安全信息。相关接口在 [MS-NRPC 规范](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nrpc/) 中定义。
+域控制器依据目录中的账户信息验证请求，并把验证结果及适用的会话安全信息返回给成员服务器。成功验证用户身份之后，仍由成员服务器按本机的登录策略和目标资源的权限决定能做什么。服务端与域控制器之间的接口见 [MS-NRPC 规范](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nrpc/)。
 
 域控制器处理传递认证请求，而目标服务器仍负责其自身协议上下文中的完整性检查等操作。双方应分别依据相应的认证结果及会话密钥执行后续处理，不能认为域控制器一定持有客户端和服务器交换的全部原始协议消息。
 
