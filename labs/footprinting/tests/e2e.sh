@@ -8,6 +8,7 @@ FTP_FLAG='TTP{footprinting_ftp_4a91c2}'
 FTP_PRIVATE_FLAG='TTP{footprinting_ftp_private_9f2c1a}'
 SSH_FLAG='TTP{footprinting_ssh_5e21a8}'
 DNS_FLAG='TTP{footprinting_dns_6f31c9}'
+DNS_PRIVATE_FLAG='TTP{footprinting_dns_private_2a84c1}'
 SMB_FLAG='TTP{footprinting_smb_7b20d1}'
 SMB_PRIVATE_FLAG='TTP{footprinting_smb_private_3c7a91}'
 SMB_PASS="$(printf 'pass%s' 'word')"
@@ -62,9 +63,42 @@ ssh_output="$(sshpass -p '123456' ssh -o StrictHostKeyChecking=no -o UserKnownHo
 grep -Fq "$SSH_FLAG" <<<"$ssh_output"
 echo "PASS SSH: common-credential authentication and file access"
 
-dns_output="$(dig +time=3 +tries=1 +tcp @"$HOST" AXFR northstar.ttp)"
-grep -Fq "$DNS_FLAG" <<<"$dns_output"
-echo "PASS DNS: AXFR and TXT record retrieval"
+dns_a_udp="$(dig +time=3 +tries=1 +short @"$HOST" files.northstar.ttp A)"
+if [ -z "$dns_a_udp" ]; then
+  echo "DNS UDP A-record query returned no address." >&2
+  exit 1
+fi
+dns_a_tcp="$(dig +time=3 +tries=1 +tcp +short @"$HOST" files.northstar.ttp A)"
+if [ -z "$dns_a_tcp" ]; then
+  echo "DNS TCP A-record query returned no address." >&2
+  exit 1
+fi
+echo "PASS DNS: UDP/TCP A-record lookup"
+
+dns_ns="$(dig +time=3 +tries=1 @"$HOST" northstar.ttp NS)"
+grep -Fq 'ns1.northstar.ttp.' <<<"$dns_ns"
+echo "PASS DNS: authoritative NS record"
+
+dns_soa="$(dig +time=3 +tries=1 @"$HOST" northstar.ttp SOA)"
+grep -Fq 'hostmaster.northstar.ttp.' <<<"$dns_soa"
+echo "PASS DNS: SOA primary and responsible mailbox"
+
+dns_mx="$(dig +time=3 +tries=1 +short @"$HOST" northstar.ttp MX)"
+grep -Fq '10 mail.northstar.ttp.' <<<"$dns_mx"
+echo "PASS DNS: MX preference and mail host"
+
+dns_cname="$(dig +time=3 +tries=1 +short @"$HOST" portal.northstar.ttp CNAME)"
+grep -Fq 'webdav.northstar.ttp.' <<<"$dns_cname"
+echo "PASS DNS: CNAME target resolution"
+
+dns_refused="$(dig +time=3 +tries=1 @"$HOST" example.com A)"
+grep -Fq 'status: REFUSED' <<<"$dns_refused"
+echo "PASS DNS: recursive query refusal"
+
+dns_axfr="$(dig +time=3 +tries=1 +tcp @"$HOST" AXFR northstar.ttp)"
+grep -Fq "$DNS_FLAG" <<<"$dns_axfr"
+grep -Fq "$DNS_PRIVATE_FLAG" <<<"$dns_axfr"
+echo "PASS DNS: TCP AXFR and both TXT records"
 
 smb_shares="$(smbclient -N -L "//$HOST" 2>&1 || true)"
 if ! grep -Fq 'Northstar File Services' <<<"$smb_shares" \

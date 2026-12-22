@@ -5,6 +5,7 @@ FTP_FLAG='TTP{footprinting_ftp_4a91c2}'
 FTP_PRIVATE_FLAG='TTP{footprinting_ftp_private_9f2c1a}'
 SSH_FLAG='TTP{footprinting_ssh_5e21a8}'
 DNS_FLAG='TTP{footprinting_dns_6f31c9}'
+DNS_PRIVATE_FLAG='TTP{footprinting_dns_private_2a84c1}'
 SMB_FLAG='TTP{footprinting_smb_7b20d1}'
 SMB_PRIVATE_FLAG='TTP{footprinting_smb_private_3c7a91}'
 RSYNC_FLAG='TTP{footprinting_rsync_2c83e5}'
@@ -157,6 +158,10 @@ ftp IN A $target_ip
 files IN A $target_ip
 archive IN A $target_ip
 webdav IN A $target_ip
+mail IN A $target_ip
+portal IN CNAME webdav.northstar.ttp.
+@ IN MX 10 mail.northstar.ttp.
+_migration IN TXT "$DNS_PRIVATE_FLAG"
 _transfer IN TXT "$DNS_FLAG"
 EOF
 chown bind:bind /etc/bind/zones/db.northstar.ttp
