@@ -705,7 +705,7 @@ Nmap 不必在 21 道题中重复考完全相同的命令细节；可复用基�
 | POP3 | 常见凭据登录、RETR 邮件 | 基础路径有了 | CAPA、STAT、LIST、UIDL、RETR、TOP；与 IMAP 的邮箱/消息操作方式对照 |
 | LDAP | 匿名 Search 读取 description | 有基础但缺层次 | Root DSE、namingContexts、Base/One/Subtree scope、过滤器、属性选择、objectClass、匿名可读边界 |
 | MariaDB | 认证后查询独立记录 | 不完整 | 版本、SHOW DATABASES/TABLES、DESCRIBE、账户权限、information_schema；区分能连接数据库与能读取具体表 |
-| PostgreSQL | 认证后查询独立记录 | 不完整 | \\l、\\dn、\\dt、\\du、information_schema、pg_catalog、角色与对象权限；理解数据库/Schema/Table 层级 |
+| PostgreSQL | 认证后查询独立记录 | 不完整 | `\\l`、`\\dn`、`\\dt`、`\\du`、`information_schema`、`pg_catalog`、角色与对象权限；理解数据库/Schema/Table 层级 |
 | Telnet | 明文登录、读取账户文件 | 基础路径有了 | Banner、明文认证特征、交互式命令、认证失败响应；可通过抓包观察明文边界，并与 SSH 作对比 |
 | RSH | 基于 .rhosts 信任执行远程命令 | 有特色但缺解释 | 远端/本地用户名映射、来源主机信任、保留源端口、.rhosts 权限与信任范围；区分 RSH 与 SSH，不把 rlogin/rexec 当作已实现功能 |
 | Finger | 用户列表与单用户资料查询 | 基础路径有了 | 短格式/详细查询、用户存在与不存在的响应差异、公开资料泄露边界；理解 Finger 查询格式 |
