@@ -10,7 +10,7 @@ curl -fsS -H 'Host: take-survey.heal.ttp' http://127.0.0.1/ >/dev/null
 
 database=/home/ralph/resume-builder/storage/development.sqlite3
 test -s "$database"
-rails_admin="$(sqlite3 "$database" "SELECT COUNT(*) FROM users WHERE username='ralph' AND role='admin' AND is_admin=1;")"
+rails_admin="$(sqlite3 "$database" "SELECT COUNT(*) FROM users WHERE username='ralph' AND fullname='Administrator' AND is_admin=1;")"
 test "$rails_admin" = "1"
 
 survey_id="$(cat /var/lib/ttp/heal/survey-id)"
