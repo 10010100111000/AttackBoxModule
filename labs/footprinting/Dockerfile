@@ -8,7 +8,7 @@ RUN apt-get update \
     'postfix postfix/main_mailer_type select Internet Site' \
     'slapd slapd/no_configuration boolean true' \
     'slapd slapd/domain string northstar.ttp' | debconf-set-selections \
- && apt-get install -y --no-install-recommends apache2 bind9 bind9-utils openssh-server vsftpd samba rsync tftpd-hpa snmpd redis-server memcached supervisor procps bash ca-certificates postfix dovecot-imapd dovecot-pop3d slapd \
+ && apt-get install -y --no-install-recommends apache2 bind9 bind9-utils openssh-server vsftpd samba rsync tftpd-hpa snmpd redis-server memcached supervisor procps bash ca-certificates postfix dovecot-imapd dovecot-pop3d slapd mariadb-server \
  && a2enmod dav dav_fs \
  && rm -rf /var/lib/apt/lists/* /var/www/html/* \
  && useradd --create-home --shell /bin/bash test \
@@ -17,17 +17,20 @@ RUN apt-get update \
  && chown -R redis:redis /var/lib/redis /run/redis \
  && chown -R bind:bind /var/cache/bind /etc/bind/zones \
  && ssh-keygen -A \
- && rm -f /usr/bin/ssh /usr/bin/scp /usr/bin/sftp /usr/bin/ssh-keygen /usr/bin/ssh-agent /usr/bin/ssh-add /usr/bin/openssl /usr/bin/ldapsearch /usr/bin/ldapwhoami /usr/bin/redis-cli /usr/bin/redis-benchmark /usr/bin/smbclient /usr/bin/dig /usr/bin/nslookup /usr/bin/host /usr/bin/snmpwalk /usr/bin/snmpget /usr/bin/tftp \
- && for tool in nmap hydra john hashcat smbclient ldapsearch ldapwhoami snmpwalk snmpget redis-cli dig nslookup host tftp ssh ftp curl nc openssl; do ! command -v "$tool" >/dev/null 2>&1; done
+ && rm -f /usr/bin/ssh /usr/bin/scp /usr/bin/sftp /usr/bin/ssh-keygen /usr/bin/ssh-agent /usr/bin/ssh-add /usr/bin/openssl /usr/bin/ldapsearch /usr/bin/ldapwhoami /usr/bin/redis-cli /usr/bin/redis-benchmark /usr/bin/smbclient /usr/bin/dig /usr/bin/nslookup /usr/bin/host /usr/bin/snmpwalk /usr/bin/snmpget /usr/bin/tftp /usr/bin/mariadb /usr/bin/mysql /usr/bin/mysqladmin /usr/bin/mariadb-admin /usr/bin/mariadb-dump /usr/bin/mysqldump /usr/bin/mysqlcheck /usr/bin/mariadb-check \
+ && for tool in nmap hydra john hashcat smbclient ldapsearch ldapwhoami snmpwalk snmpget redis-cli dig nslookup host tftp ssh ftp curl nc openssl mariadb mysql mysqladmin mariadb-admin mysqldump; do ! command -v "$tool" >/dev/null 2>&1; done
 COPY config/postfix-main.cf /etc/postfix/main.cf
 COPY config/dovecot.conf /etc/dovecot/dovecot.conf
 COPY config/slapd.conf /etc/ldap/slapd.conf
+COPY config/mariadb.cnf /etc/mysql/mariadb.conf.d/50-server.cnf
+COPY config/mariadb-init.sql /opt/footprinting/mariadb-init.sql
+COPY scripts/start-mariadb.sh /usr/local/bin/footprinting-start-mariadb
 COPY config/ldap-seed.ldif /opt/footprinting/ldap-seed.ldif
 COPY scripts/entrypoint.sh /usr/local/bin/footprinting-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/footprinting-healthcheck
 COPY scripts/start-redis.sh /usr/local/bin/footprinting-start-redis
 COPY scripts/start-memcached.sh /usr/local/bin/footprinting-start-memcached
-RUN chmod 0700 /usr/local/bin/footprinting-entrypoint /usr/local/bin/footprinting-healthcheck /usr/local/bin/footprinting-start-redis /usr/local/bin/footprinting-start-memcached
-EXPOSE 21 22 25 53/tcp 53/udp 69/udp 80 110 139 143 389 445 873 161/udp 6379 11211
+RUN chmod 0700 /usr/local/bin/footprinting-start-mariadb /usr/local/bin/footprinting-entrypoint /usr/local/bin/footprinting-healthcheck /usr/local/bin/footprinting-start-redis /usr/local/bin/footprinting-start-memcached
+EXPOSE 21 22 25 53/tcp 53/udp 69/udp 80 110 139 143 3306 389 445 873 161/udp 6379 11211
 HEALTHCHECK --interval=20s --timeout=8s --start-period=35s --retries=3 CMD ["/usr/local/bin/footprinting-healthcheck"]
 ENTRYPOINT ["/usr/local/bin/footprinting-entrypoint"]
