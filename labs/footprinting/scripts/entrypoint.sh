@@ -292,6 +292,7 @@ command=/usr/sbin/freeradius -f
 autorestart=true
 priority=170
 EOF
+chown nobody:nogroup /run/ircd
 chown openldap:openldap /run/slapd /var/lib/ldap
 slapadd -f /etc/ldap/slapd.conf -l /opt/footprinting/ldap-seed.ldif
 chown -R openldap:openldap /var/lib/ldap
