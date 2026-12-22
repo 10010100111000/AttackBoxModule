@@ -43,6 +43,8 @@ RUN set -eux; \
     a2enmod rewrite; \
     mkdir -p /run/sshd /run/mysqld /var/log/supervisor /opt/timing /var/www/html
 
+RUN command -v wget >/dev/null && command -v axel >/dev/null
+
 FROM timing-base AS final
 
 RUN rm -f /var/www/html/index.html
