@@ -16,11 +16,13 @@ async function downloadExport(page) {
 
 async function login(page, username, password) {
   await page.goto(baseUrl + '/login');
+  await page.screenshot({ path: 'artifacts/shoppy-login.png', fullPage: true });
   await page.getByLabel('Username').fill(username);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Log In' }).click();
   await page.waitForURL('**/admin');
   await page.getByRole('heading', { name: 'Products of Shoppy App' }).waitFor();
+  await page.screenshot({ path: 'artifacts/shoppy-admin.png', fullPage: true });
 }
 
 async function search(page, username) {
@@ -28,11 +30,13 @@ async function search(page, username) {
   await page.getByLabel('Username').fill(username);
   await page.getByLabel('Username').press('Enter');
   await page.getByRole('link', { name: /Download export/ }).waitFor();
+  await page.screenshot({ path: 'artifacts/shoppy-search.png', fullPage: true });
 }
 
 (async () => {
   const browser = await chromium.launch({ headless: true });
   try {
+    fs.mkdirSync('artifacts', { recursive: true });
     const publicContext = await browser.newContext();
     const publicPage = await publicContext.newPage();
     await publicPage.goto(baseUrl + '/');
@@ -41,6 +45,7 @@ async function search(page, username) {
     assert.equal(await publicPage.locator('#countdown .time-part').count(), 4);
     assert.equal(await publicPage.getByText('Shoppy beta coming soon ! Stay tuned for beta access !').count(), 1);
     assert.equal(await publicPage.locator('form').count(), 0);
+    await publicPage.screenshot({ path: 'artifacts/shoppy-home.png', fullPage: true });
     await publicContext.close();
 
     const normalContext = await browser.newContext({ acceptDownloads: true });
