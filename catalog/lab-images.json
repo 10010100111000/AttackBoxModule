@@ -1021,15 +1021,15 @@
       "slug": "lame",
       "path": "labs/lame",
       "dockerfile": "labs/lame/Dockerfile",
-      "status": "unpublished",
-      "published_image": null,
-      "published_image_immutable_tag": null,
-      "published_image_digest": null,
-      "published_image_version": null,
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:lame-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:lame-sha-688807f82e73",
+      "published_image_digest": "sha256:41ce67365f219fe94e00dea0d762e3655ff829b3d84b20d40302bf24bc020b68",
+      "published_image_version": "1.0.0",
       "published_image_history": [],
-      "image_migration_status": "pending",
-      "published_commit": null,
-      "image_publish_evidence": null
+      "image_migration_status": "complete",
+      "published_commit": "688807f82e73b302dbc86031eb08091dcaa608a3",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51046932617"
     },
     {
       "slug": "ledger",
