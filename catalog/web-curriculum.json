@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_on": "2026-12-17",
+  "updated_on": "2026-12-22",
   "main_snapshot_commit": "c2b729e3f1a345b1442d7174063ed1f79e43fff9",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
@@ -1085,6 +1085,59 @@
         "admin-access",
         "net-tool",
         "cron-audit"
+      ]
+    },
+    {
+      "id": "crossfit",
+      "path": "labs/crossfit",
+      "track": "web",
+      "provisional_difficulty": "advanced",
+      "primary_category": "xss",
+      "secondary_categories": [
+        "csrf",
+        "cors",
+        "information_disclosure",
+        "command_injection",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "xss.stored",
+        "xss.cross-user-action",
+        "csrf.xss-combination",
+        "cors.credentialed-cors",
+        "information_disclosure.chain-credential",
+        "command_injection.argument-injection",
+        "service_pivot.ssh-credential"
+      ],
+      "implemented_skills": [
+        "xss.stored",
+        "xss.cross-user-action",
+        "csrf.xss-combination",
+        "cors.credentialed-cors",
+        "information_disclosure.chain-credential",
+        "command_injection.argument-injection",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://0xdf.gitlab.io/2021/03/20/htb-crossfit.html",
+      "note": "CrossFit 已在 main 完成单镜像重建并发布 GHCR。当前 main 的完整玩家侧 E2E #50964627862 全绿：三个 Challenge 分别从全新靶机执行累计链；Stored XSS 经管理员浏览器触发 credentialed CORS/CSRF，控制 FTP 账户门户并经 FTPS 上传 PHP；恢复后续凭据取得 SSH User；真实 php-shellcommand 参数注入结合 root cron 写入授权密钥取得 Root。独立 Desktop Chromium Review 同一 CI 全绿，检查公开业务页面、正常表单、导航及内部 FTP/开发 vhost 的外部访问拒绝。GHCR 镜像 crossfit-v1.0.0 已发布，digest sha256:917bd4cced88ef46172dc778f88d0d36feca465dd598977f542afc2cc6a9683d。",
+      "variant_profile": {
+        "technology": "Debian Linux, Apache/PHP, MariaDB, vsftpd/FTPS, OpenSSH, Ansible, php-shellcommand, Chromium",
+        "initial_discovery": "公开 IronPulse 健身网站、vhost/目录枚举及公开业务入口",
+        "key_constraint_or_mechanism": "管理员浏览器 Stored XSS、credentialed CORS 与 CSRF、FTPS 账户管理和 PHP 上传、SSH 凭据复用、php-shellcommand 参数注入及 root cron",
+        "attack_path": "Web reconnaissance -> admin Stored XSS -> credentialed CORS/CSRF -> FTPS PHP upload -> Web Flag -> credential recovery -> SSH User -> php-shellcommand argument injection -> root cron authorized-key write -> Root Flag",
+        "incremental_learning_value": "高阶 Web-to-Host 攻击链，组合 Stored XSS、CORS/CSRF 边界、FTP 服务枢轴、凭据复用和 Linux 定时任务提权；三个 Challenge 分别从干净靶机验证累计链。",
+        "confidence": "Current-main independent player full-chain E2E and desktop Chromium review both passed; immutable GHCR image published."
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/crossfit-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50964627862",
+      "e2e_ci_commit": "5c6eeadc7eca040662494945106a20012fb24005",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "challenges/crossfit-web/IronPulse Web.md",
+        "challenges/crossfit-user/Shift Supervisor.md",
+        "challenges/crossfit-root/Archive Duty.md"
       ]
     },
     {
