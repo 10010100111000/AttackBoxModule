@@ -2316,15 +2316,15 @@
         "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51001777355",
-      "note": "HTB MetaTwo 单容器重建。BookingPress 未认证 AJAX SQLi、WordPress 受限 manager 媒体库权限、WAV/iXML XXE、wp-config FTP 配置、FTP mailer 凭据、SSH jnelson、Passpie/PGP root 凭据恢复均通过独立玩家侧 E2E。桌面 Chromium 预约业务、同源确认页、预约记录重启持久性、Flag Manifest 一致性通过。BookingPress 1.0.10 与 Twenty Twenty-One 1.1 官方版本化 ZIP 已 SHA-256 锁定并在 CI #573 干净构建复验。原机 ProFTPD Debian 修订版及 Passpie 安装版本无法从退役原机公开证据确认，重建差异已记录；未发布 GHCR。",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51005090413",
+      "note": "HTB MetaTwo 单容器重建，已通过 PR #368 合并 main 并由 main 自动发布 GHCR 1.0.0。BookingPress 未认证 AJAX SQLi、WordPress 受限 manager 媒体库权限、WAV/iXML XXE、wp-config FTP 配置、FTP mailer 凭据、SSH jnelson、Passpie/PGP root 凭据恢复均通过独立玩家侧 E2E（CI #577）。桌面 Chromium 预约业务、同源确认页、预约记录重启持久性与 Flag Manifest 一致性通过。BookingPress 1.0.10、Twenty Twenty-One 1.1 和 Passpie 1.6.1 官方归档 SHA-256 均已锁定并通过干净构建。GHCR: ghcr.io/10010100111000/attackbox-labs:metatwo-v1.0.0；不可变标签 metatwo-sha-49f775dfc77e；digest sha256:36b4a313659683fa7808352258bf3251f46141d07959a9ffe240b2bf8c073a3b。原机 ProFTPD Debian 修订版及 Passpie 安装版本无法从退役原机公开证据确认，重建差异已记录。",
       "variant_profile": {
         "technology": "Debian 11 Bullseye, PHP 8.0.24, WordPress 5.6.2, BookingPress 1.0.10, MariaDB 10.5, nginx 1.18, ProFTPD 1.3.7a, OpenSSH 8.4p1, Passpie 1.6.1",
         "initial_discovery": "目标 IP 的 MetaPress 活动与 BookingPress 预约业务；不要求 hosts 映射即可访问",
         "key_constraint_or_mechanism": "CVE-2022-0739 BookingPress 未认证 AJAX total_service SQLi；manager 是受限 WordPress 角色；CVE-2021-29447 通过 Media Library WAV/iXML 元数据触发真实 XXE；随后跨 FTP/SSH 复用凭据，并通过 Passpie PGP 恢复 root 凭据",
         "attack_path": "Recon -> BookingPress SQLi -> manager PHPass recovery -> WordPress media upload -> WAV/iXML XXE -> wp-config FTP credentials -> FTP mailer source -> SSH jnelson -> Passpie PGP recovery -> su root",
         "incremental_learning_value": "真实 WordPress Media Library WAV/iXML XXE，前置 BookingPress SQLi 获取受限媒体权限，串联 PHP 配置披露、FTP/SSH 凭据复用与 PGP 加密凭据恢复；不是泛化的 SQLi 或文件读取演示。",
-        "confidence": "CI #573 clean build, independent full player chain, desktop Chromium booking flow and restart persistence all passed."
+        "confidence": "Main-branch full player-chain E2E CI #577 passed; main publication CI #3376 built, health-checked and published immutable GHCR image 1.0.0. Chromium booking flow, same-origin confirmation, restart persistence and pinned source archives were independently verified."
       },
       "skill_mapping_stage": "bookingpress_sqli_wordpress_media_wav_ixml_xxe_ftp_ssh_passpie_full_chain_e2e_passed",
       "e2e_ci_status": "passed",
