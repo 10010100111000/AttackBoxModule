@@ -5,7 +5,8 @@ tags:
   - Path Traversal
   - Information Disclosure
   - Credential Auditing
-summary: A resume export feature connects several internal services. Review how the application handles files and account data.
+  - File Upload
+summary: A resume export feature connects several internal services. Review its file handling, credential boundaries, and extension management.
 level: medium
 lab: heal
 ---
@@ -26,6 +27,18 @@ content: Inspect the requests made by the frontend and the assets it downloads. 
 id: heal-web-hint-2
 title: Export a normal resume
 content: Generate a document first, then review how the API handles the filename when returning that document.
+~~~
+
+~~~hint
+id: heal-web-hint-3
+title: Follow the recovered account
+content: The platform also operates a survey administration service. Check whether the recovered account material is accepted there.
+~~~
+
+~~~hint
+id: heal-web-hint-4
+title: Inspect installed extensions
+content: Review the survey service's plugin installation flow and where the uploaded extension files are stored.
 ~~~
 
 ~~~quiz
