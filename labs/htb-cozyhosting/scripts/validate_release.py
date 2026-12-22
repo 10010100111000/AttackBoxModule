@@ -38,12 +38,12 @@ def main() -> None:
     if flags["web"] not in seed:
         raise SystemExit("Web Flag is missing from the protected host maintenance record")
 
-    expected_challenges = {
-        "challenges/cozyhosting-web/维护控制台访问.md": ["web"],
-        "challenges/cozyhosting-user/维护服务账户.md": ["web", "user"],
-        "challenges/cozyhosting-root/维护权限边界.md": ["web", "user", "root"],
-    }
     repo = ROOT.parents[1]
+    expected_challenges = {
+        "challenges/cozyhosting-web/云端主机管理控制台.md": ["web"],
+        "challenges/cozyhosting-user/维护服务账户.md": ["web", "user"],
+        "challenges/cozyhosting-root/远程维护权限.md": ["web", "user", "root"],
+    }
     for relative, stages in expected_challenges.items():
         challenge = repo / relative
         content = challenge.read_text(encoding="utf-8")
@@ -66,6 +66,8 @@ def main() -> None:
         raise SystemExit("PostgreSQL and the Spring Boot backend must remain loopback-only")
     if "manchesterunited" in dockerfile:
         raise SystemExit("plaintext SSH training password must not appear in target image build instructions")
+    if "manchesterunited" in seed:
+        raise SystemExit("plaintext training password must not appear in the database seed")
 
     print("PASS: CozyHosting 0.1.0 flags, locations, challenge accumulation and source constraints match.")
 
