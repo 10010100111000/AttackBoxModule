@@ -65,7 +65,7 @@ jobs:
 
       - name: Wait for first-boot seed and health
         run: |
-          for attempt in $(seq 1 120); do
+          for _attempt in $(seq 1 120); do
             status="$(docker inspect --format='{{.State.Health.Status}}' linkvortex-e2e)"
             if [ "$status" = healthy ]; then break; fi
             if [ "$status" = unhealthy ]; then docker logs linkvortex-e2e; exit 1; fi
@@ -116,7 +116,7 @@ jobs:
       - name: Restart and verify persisted application and Flags
         run: |
           docker restart linkvortex-e2e
-          for attempt in $(seq 1 90); do
+          for _attempt in $(seq 1 90); do
             status="$(docker inspect --format='{{.State.Health.Status}}' linkvortex-e2e)"
             if [ "$status" = healthy ]; then break; fi
             sleep 3
