@@ -31,6 +31,16 @@ The public evidence consistently identifies the original sequence: site-availabi
 
 Exact historical Ubuntu package revisions are not all independently established by public evidence. The build records the actual package versions it installs; this Lab does not claim byte-for-byte recovery of the retired machine's root filesystem.
 
+## Open-source application and frontend assessment
+
+The candidate search included:
+
+- [phpservermon/phpservermon](https://github.com/phpservermon/phpservermon): a complete PHP monitoring dashboard with a database, users, notification channels, history and scheduled checks. It is substantially larger than the original single-request checker and would introduce unrelated authentication, persistence and background-job behavior.
+- [truongan/php.server.status](https://github.com/truongan/php.server.status): a small PHP status page, but its primary purpose is reporting the local host's services, resource usage and network statistics rather than accepting an arbitrary remote website URL.
+- [Monitorr](https://github.com/Monitorr/Monitorr): a full self-hosted status dashboard with service records, configuration and authentication; not the same application or business flow.
+
+None is a suitable whole-application replacement without changing the reference target's scale or the PHP upload/include path. The implementation therefore reuses the actual public behavior and vulnerable server-side mechanisms as reconstructed from evidence, and uses only Bootstrap 4.6.2 as a vendored MIT-licensed presentation component. The CSS is served locally from the image; no external runtime assets are required.
+
 ## Deliberate teaching adaptations
 
 1. **Source acquisition:** the original machine exposed a recoverable \`.git\` directory. This reconstruction replaces Git object/commit-history recovery with a publicly discoverable deployment-source backup archive. The archive contains the actual reconstructed PHP entry point, access-control file, upload handler, admin page and change log. Players must still inspect the source to identify the custom request header, page-selection parameter, extension filtering and include behavior. It is not a static answer page.
