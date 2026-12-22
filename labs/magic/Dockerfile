@@ -4,7 +4,7 @@ ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC
 ARG PHP_VERSION=7.3.33
 ARG PHP_SOURCE_SHA256=166eaccde933381da9516a2b70ad0f447d7cec4b603d07b9a916032b215b90cc
 RUN set -eux; \
-    printf '%s\\n' '#!/bin/sh' 'exit 101' > /usr/sbin/policy-rc.d; chmod +x /usr/sbin/policy-rc.d; \
+    printf '%s\n' '#!/bin/sh' 'exit 101' > /usr/sbin/policy-rc.d; chmod +x /usr/sbin/policy-rc.d; \
     apt-get update -o Acquire::Check-Valid-Until=false; \
     apt-get install -y --no-install-recommends apache2 apache2-dev build-essential ca-certificates curl libssl-dev libxml2-dev xz-utils zlib1g-dev; \
     rm -f /usr/sbin/policy-rc.d; \
@@ -46,7 +46,7 @@ RUN set -eux; \
     apt-get update -o Acquire::Check-Valid-Until=false; \
     echo 'mysql-server-5.7 mysql-server/root_password password local-db-only' | debconf-set-selections; \
     echo 'mysql-server-5.7 mysql-server/root_password_again password local-db-only' | debconf-set-selections; \
-    printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d; chmod +x /usr/sbin/policy-rc.d; \
+    printf '%s\n' '#!/bin/sh' 'exit 101' > /usr/sbin/policy-rc.d; chmod +x /usr/sbin/policy-rc.d; \
     apt-get install -y --no-install-recommends \
       apache2 mysql-server-5.7=$MYSQL_PACKAGE_VERSION \
       openssh-server supervisor lshw util-linux procps iproute2 curl g++ \
