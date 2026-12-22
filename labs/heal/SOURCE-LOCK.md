@@ -34,13 +34,13 @@ This file records the original machine's observable components and the behavior 
 3. Audit the hash with a small, controlled password list. The recovered password is reused for the LimeSurvey administrator account.
 4. Use LimeSurvey's actual plugin manager to upload and install a ZIP extension. The package contains a PHP file below the installed plugin directory; requesting that file directly makes Apache/PHP execute it as the web application user. Plugin activation is not required for this direct PHP file execution.
 5. Read the LimeSurvey application configuration and identify the database password. That password is reused by the local SSH account `ron`.
-6. Enumerate local services and inspect the Consul 1.19.2 configuration. The root-owned agent exposes its HTTP API on loopback, enables script checks, and uses the permissive legacy ACL settings. Its gossip encryption key is stored in the readable configuration and is passed by the original proof-of-concept in the `X-Consul-Token` header. Registering a check causes its configured program to run as the agent's OS user.
+6. Enumerate local services and inspect the Consul 1.19.2 configuration. The root-owned agent exposes its HTTP API on loopback, enables script checks, and uses the permissive legacy ACL settings (`acl_default_policy = "allow"`). Registering an agent script check without an ACL token causes its configured program to run as the agent's OS user. The `encrypt` value is a gossip-encryption key for agent-to-agent communication; it is not an API ACL token and is not required for this request.
 
 ## Accuracy constraints
 
 - The Rails download weakness is an application-level path traversal/file disclosure, not a named Rails CVE.
 - LimeSurvey's relevant path is authenticated plugin upload and installation through the real PluginManager. The uploaded PHP file is directly requested below the installed plugin directory; plugin activation is not required for this file-execution behavior. Do not mislabel it as an unauthenticated vulnerability or claim CVE-2021-44967 affects 6.6.4.
-- CVE-2021-41805 is not the Consul script-check path used by this machine.
+- CVE-2021-41805 concerns a Consul Enterprise namespace ACL privilege escalation and is not the Consul Community Edition 1.19.2 script-check path used by this machine. The Root path is the exposed local Agent API plus `enable_script_checks` and the permissive default ACL policy.
 - Do not substitute a custom PHP upload endpoint for LimeSurvey's real plugin manager.
 - Preserve the real Consul 1.19.2 Agent API, legacy ACL datacenter/default-policy behavior, exposed gossip key, and script-check execution. Do not replace it with a mock API, a scheduled shell script, or a synthetic SUID shortcut.
 - The User account is `ron`; the Rails/LimeSurvey administrator is `ralph`.
