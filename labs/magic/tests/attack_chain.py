@@ -109,18 +109,11 @@ chmod 0755 /tmp/magic-path/lshw
 echo '[SUID sysinfo]'
 PATH=/tmp/magic-path:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin /bin/sysinfo
 """
-account_state = web_command(
-    "getent passwd theseus; passwd -S theseus; "
-    + "stat -c '%A %U:%G' /bin/su; "
-    + "grep -v '^[[:space:]]*#' /etc/pam.d/su"
-)
-print("DEBUG account state: " + account_state)
-
 inner_command = "su -s /bin/bash -c " + shlex.quote(inner) + " theseus"
 pty_command = (
-    "printf '%s\\n' "
+    "{ sleep 1; printf '%s\\n' "
     + shlex.quote(user_password)
-    + " | script -q -e -c "
+    + "; } | script -q -E never -e -c "
     + shlex.quote(inner_command)
     + " /dev/null"
 )
