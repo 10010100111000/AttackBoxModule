@@ -127,6 +127,8 @@ log file = /var/log/rsyncd.log
 EOF
 cat > /etc/snmp/snmpd.conf <<'EOF'
 agentAddress udp:161
+agentuser Debian-snmp
+agentgroup Debian-snmp
 rocommunity public default
 sysLocation Northstar Operations
 sysContact noc@northstar.ttp
@@ -200,7 +202,7 @@ command=/usr/sbin/in.tftpd --foreground --listen --address 0.0.0.0:69 --secure /
 autorestart=true
 priority=60
 [program:snmpd]
-command=/usr/sbin/snmpd -f -Lo -u Debian-snmp -g Debian-snmp -c /etc/snmp/snmpd.conf
+command=/usr/sbin/snmpd -f -Lo -c /etc/snmp/snmpd.conf
 autorestart=true
 priority=70
 [program:redis]
