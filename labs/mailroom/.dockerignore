@@ -1,3 +1,5 @@
-node_modules
 tests
+SOURCE-LOCK.md
+.git
 *.md
+flags/releases

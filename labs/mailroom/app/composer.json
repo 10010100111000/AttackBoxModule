@@ -1,6 +1,6 @@
 {
   "name": "trytopwn/mailroom",
-  "description": "Mailroom staff and public web applications",
+  "description": "Mailroom staff and public applications",
   "type": "project",
   "require": {"mongodb/mongodb": "1.20.0"}
 }
