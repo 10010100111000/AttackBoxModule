@@ -83,6 +83,9 @@ def check_manifest_and_challenge() -> dict[str, str]:
     md = CHALLENGE_PATH.read_text(encoding="utf-8")
     assert f'answer: "{flags["user"]}"' in md
     assert f'answer: "{flags["root"]}"' in md
+    for answer in ('answer: "tmp"', 'answer: "3.0.20"', 'answer: "distccd"', 'answer: "4.53"'):
+        assert answer in md, f"Challenge Quiz answer missing: {answer}"
+    assert md.count("kind: flag") == 2
     assert "/home/makis/user.txt" not in md
     print("[PASS] Manifest and Challenge quiz answers are synchronized")
     return flags
