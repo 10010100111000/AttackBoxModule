@@ -1,19 +1,28 @@
 <?php
-interface AvatarInterface {}
-class Avatar implements AvatarInterface {
-  public $source;
-  public $destination;
-  public function __construct($source = '', $destination = '') {
-    $this->source = $source; $this->destination = $destination;
-  }
-  public function save() {
-    $data = file_get_contents($this->source);
-    if ($data !== false) { file_put_contents($this->destination, $data); }
-  }
+class UserPrefs {
+    public $theme = 'light';
 }
-class UserPreferences {
-  public $avatar;
-  public function __wakeup() {
-    if ($this->avatar instanceof AvatarInterface) { $this->avatar->save(); }
-  }
+
+class Avatar {
+    public $imgPath;
+
+    public function __construct($imgPath) {
+        $this->imgPath = $imgPath;
+    }
+
+    public function save($tmp) {
+        $f = fopen($this->imgPath, "w");
+        fwrite($f, file_get_contents($tmp));
+        fclose($f);
+    }
+}
+
+class AvatarInterface {
+    public $tmp;
+    public $imgPath;
+
+    public function __wakeup() {
+        $a = new Avatar($this->imgPath);
+        $a->save($this->tmp);
+    }
 }
