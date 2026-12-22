@@ -6,7 +6,6 @@ summary: 站点监控服务保留了旧版开发入口，主机上也存在供�
 tags:
   - File Upload
   - LFI
-  - PHP Code Injection
   - SUID
   - Sudo
 ---
@@ -25,14 +24,25 @@ hint: |
 ~~~
 
 ~~~quiz
-title: 本地检测程序使用的 Python 主版本
+title: PHP 运行时保留的进程创建函数
 kind: question
 prompt: |
-  检查本地站点检测程序调用的解释器，确认其 Python 主版本。
-answer: "2"
+  检查 PHP 运行时配置，在常见命令执行函数被禁用后，仍可用于启动子进程的函数是什么？
+answer: "proc_open"
 match: trim
 hint: |
-  观察程序的语法特征与实际启动的解释器，不要仅凭文件扩展名判断。
+  比较 phpinfo 中的 disable_functions 配置与实际可用函数。
+~~~
+
+~~~quiz
+title: Web 服务验证标记
+kind: flag
+prompt: |
+  通过开发站点的文件处理与页面加载链取得 Web 服务权限后，提交对应的 Web Flag。
+answer: "TTP{updown_web_9d4b7c2a}"
+match: trim
+hint: |
+  检查上传文件的处理方式、PHP 页面加载机制，以及 PHP 运行时实际允许使用的功能。
 ~~~
 
 ~~~quiz
