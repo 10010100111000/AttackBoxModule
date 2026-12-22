@@ -9,7 +9,7 @@ RUN apt-get update \
       openssh-server sudo curl gcc ca-certificates tar netcat-openbsd \
  && useradd --create-home --uid 1002 --shell /bin/bash developer \
  && mkdir -p /run/sshd /var/lib/siteisup /opt/updown/flags /opt/updown/host \
-      /home/developer/dev /home/developer/.ssh \
+      /home/developer/dev /home/developer/.ssh /var/www/html/releases \
  && a2enmod php7.4 setenvif access_compat \
  && sed -i '/<Directory \\/var\\/www\\/>/,/<\\/Directory>/ s/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf \
  && printf '%s\\n' \
@@ -38,17 +38,16 @@ COPY flags/root.txt /root/root.txt
 
 RUN set -eux; \
     gcc -O2 -Wall -Wextra -o /home/developer/dev/siteisup /opt/updown/host/siteisup.c; \
-    mkdir -p /var/www/html/dev/uploads /var/www/html/dev/releases; \
-    tar -czf /var/www/html/dev/releases/siteisup-source-2022-09-03.tar.gz -C /var/www/html/dev .htaccess index.php checker.php admin.php changelog.txt stylesheet.css; \
+    tar -czf /var/www/html/releases/siteisup-source-2022-09-03.tar.gz \
+      -C /var/www/html/dev .htaccess index.php checker.php admin.php changelog.txt stylesheet.css; \
     chown -R www-data:www-data /var/www/html; \
-    chmod 0755 /var/www/html /var/www/html/dev /var/www/html/dev/releases; \
+    chmod 0755 /var/www/html /var/www/html/dev /var/www/html/releases; \
     chown www-data:www-data /var/www/html/dev/uploads; \
     chmod 0770 /var/www/html/dev/uploads; \
     chown root:www-data /var/lib/siteisup/web.flag; \
     chmod 0750 /var/lib/siteisup; \
     chmod 0440 /var/lib/siteisup/web.flag; \
-    chmod 0644 /home/developer/dev/siteisup_test.py; \
-    chown developer:developer /home/developer/dev /home/developer/dev/siteisup /home/developer/dev/siteisup_test.py; \
+    chown developer:www-data /home/developer/dev /home/developer/dev/siteisup /home/developer/dev/siteisup_test.py; \
     chmod 0750 /home/developer/dev /home/developer/dev/siteisup_test.py; \
     chmod 4750 /home/developer/dev/siteisup; \
     chown -R developer:developer /home/developer/.ssh; \
@@ -59,9 +58,11 @@ RUN set -eux; \
     chmod 0640 /home/developer/user.txt; \
     chmod 0600 /root/root.txt; \
     chmod 0755 /usr/local/bin/updown-entrypoint /usr/local/bin/updown-healthcheck; \
+    chmod 0644 /var/www/html/index.php /var/www/html/style.css /var/www/html/robots.txt; \
     test "$(stat -c %a /home/developer/dev/siteisup)" = 4750; \
     test "$(stat -c %a /home/developer/user.txt)" = 640; \
     test "$(stat -c %a /root/root.txt)" = 600; \
+    test "$(stat -c %a /var/lib/siteisup/web.flag)" = 440; \
     test -x /usr/local/bin/easy_install; \
     visudo -cf /etc/sudoers
 
