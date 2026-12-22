@@ -15,6 +15,7 @@ SMB_PASS="$(printf 'pass%s' 'word')"
 RSYNC_FLAG='TTP{footprinting_rsync_2c83e5}'
 TFTP_FLAG='TTP{footprinting_tftp_93f6a1}'
 SNMP_FLAG='TTP{footprinting_snmp_3a80d2}'
+SNMP_PRIVATE_FLAG='TTP{footprinting_snmp_private_6c12e8}'
 REDIS_FLAG='TTP{footprinting_redis_1c72f0}'
 MEMCACHED_FLAG='TTP{footprinting_memcached_5b84e3}'
 WEBDAV_FLAG='TTP{footprinting_webdav_8d10b4}'
@@ -163,9 +164,31 @@ echo "PASS rsync: module listing"
 grep -Fq "$TFTP_FLAG" "$tmp/network.cfg"
 echo "PASS TFTP: configuration retrieval"
 
+snmp_descr="$(snmpget -v2c -c public -On -t 3 -r 1 "$HOST" .1.3.6.1.2.1.1.1.0)"
+grep -Fq 'Northstar network appliance' <<<"$snmp_descr"
+echo "PASS SNMP: sysDescr identification"
+
+snmp_name="$(snmpget -v2c -c public -On -t 3 -r 1 "$HOST" .1.3.6.1.2.1.1.5.0)"
+grep -Fq 'ns-file-node' <<<"$snmp_name"
+echo "PASS SNMP: sysName retrieval"
+
+snmp_contact="$(snmpget -v2c -c public -On -t 3 -r 1 "$HOST" .1.3.6.1.2.1.1.4.0)"
+grep -Fq 'noc@northstar.ttp' <<<"$snmp_contact"
+echo "PASS SNMP: sysContact retrieval"
+
 snmp_output="$(snmpwalk -v2c -c public -On -t 3 -r 1 "$HOST" .1.3.6.1.2.1.1.6.0)"
 grep -Fq "$SNMP_FLAG" <<<"$snmp_output"
-echo "PASS SNMP: standard sysLocation OID enumeration"
+echo "PASS SNMP: standard sysLocation OID and public flag"
+
+snmp_extend="$(snmpwalk -v2c -c public -On -t 3 -r 1 "$HOST" .1.3.6.1.4.1.8072.1.3.2.3.1.2)"
+grep -Fq "$SNMP_PRIVATE_FLAG" <<<"$snmp_extend"
+echo "PASS SNMP: NET-SNMP extend output and second flag"
+
+if snmpset -v2c -c public -t 3 -r 1 "$HOST" .1.3.6.1.2.1.1.6.0 s 'Changed Location' >"$tmp/snmp-set.log" 2>&1; then
+  echo "SNMP public community unexpectedly permits SET." >&2
+  exit 1
+fi
+echo "PASS SNMP: read-only community rejects SET"
 
 redis_output="$(redis-cli -h "$HOST" --raw GET audit:flag)"
 grep -Fxq "$REDIS_FLAG" <<<"$redis_output"

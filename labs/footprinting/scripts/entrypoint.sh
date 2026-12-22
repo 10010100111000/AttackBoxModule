@@ -15,6 +15,10 @@ MEMCACHED_FLAG='TTP{footprinting_memcached_5b84e3}'
 WEBDAV_FLAG='TTP{footprinting_webdav_8d10b4}'
 RSH_FLAG='TTP{footprinting_rsh_6c91e4}'
 FINGER_FLAG='TTP{footprinting_finger_3d91a7}'
+SNMP_FLAG='TTP{footprinting_snmp_3a80d2}'
+SNMP_PRIVATE_FLAG='TTP{footprinting_snmp_private_6c12e8}'
+printf '%s\n' "$SNMP_PRIVATE_FLAG" > /etc/footprinting/snmp-audit.txt
+chmod 0644 /etc/footprinting/snmp-audit.txt
 printf 'Northstar FTP release note.\n' > "/srv/ftp/public/quarterly-report_${FTP_FLAG}.txt"
 printf '%s\n' '8846f7eaee8fb117ad06bdd830b7586c' > /srv/ftp/public/legacy-admin.ntlm
 chmod 0644 /srv/ftp/public/legacy-admin.ntlm
@@ -214,6 +218,8 @@ agentAddress udp:161
 rocommunity public
 sysLocation TTP{footprinting_snmp_3a80d2}
 sysContact noc@northstar.ttp
+sysDescr Northstar network appliance
+extend northstarAudit /bin/cat /etc/footprinting/snmp-audit.txt
 sysName ns-file-node
 EOF
 cat > /etc/redis/redis.conf <<'EOF'
