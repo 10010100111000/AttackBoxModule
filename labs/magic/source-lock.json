@@ -136,12 +136,14 @@
     "full_attack_chain_commit": "e6ab2a6ff9d2071443e726150f3efa7ffe49d3dc",
     "full_attack_chain_flags": "Web, User and Root Flags matched the immutable 0.1.0 release manifest.",
     "image_publication_status": "published",
-    "image_publication_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51108494521",
-    "published_image": "ghcr.io/10010100111000/attackbox-labs:magic-v1.0.0",
-    "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:magic-sha-df4121b0fe2f",
-    "published_image_digest": "sha256:de83998d7360bed3899b7f60d77ea1b171c7146e04c54235d5147048e924b1ac",
-    "published_image_version": "1.0.0",
-    "published_commit": "df4121b0fe2f212d5442e7528e7b4860c7c66039"
+    "image_publication_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51109966414",
+    "published_image": "ghcr.io/10010100111000/attackbox-labs:magic-v1.0.1",
+    "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:magic-sha-1bc8586f140c",
+    "published_image_digest": "sha256:203d65648265ec73d511bf13eb2e26686d50fbb1ae6c051384ff0b6163364826",
+    "published_image_version": "1.0.1",
+    "published_commit": "1bc8586f140c4bcc140dc81c1125baf0d9a8701d",
+    "previous_published_image": "ghcr.io/10010100111000/attackbox-labs:magic-v1.0.0",
+    "previous_published_image_digest": "sha256:de83998d7360bed3899b7f60d77ea1b171c7146e04c54235d5147048e924b1ac"
   },
   "reproducibility_gaps": [
     "Ubuntu 18.04 base image is tag-pinned rather than digest-pinned.",
