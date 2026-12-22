@@ -33,15 +33,32 @@ FLUSH PRIVILEGES;
 SQL
 mysqladmin --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot shutdown
 
-BOB_PASSWORD="$(python3 -c 'import json; print(json.load(open("/opt/linkvortex/config/ghost-runtime.production.json"))["mail"]["options"]["auth"]["pass"])')"
+if [ ! -s /var/lib/linkvortex/bob-password ]; then
+  python3 -c 'import secrets; print(secrets.token_urlsafe(18))' > /var/lib/linkvortex/bob-password
+  chown root:root /var/lib/linkvortex/bob-password
+  chmod 0600 /var/lib/linkvortex/bob-password
+fi
+BOB_PASSWORD="$(cat /var/lib/linkvortex/bob-password)"
 printf 'bob:%s\n' "$BOB_PASSWORD" | chpasswd
 unset BOB_PASSWORD
 
+python3 - <<'PY'
+import json
+from pathlib import Path
+template = json.loads(Path("/opt/linkvortex/config/ghost-runtime.production.json").read_text())
+password = Path("/var/lib/linkvortex/bob-password").read_text().strip()
+template["mail"]["options"]["auth"]["pass"] = password
+runtime = Path("/var/lib/linkvortex/ghost-runtime.production.json")
+runtime.write_text(json.dumps(template, indent=2) + "\n")
+runtime.chmod(0o640)
+PY
+chown root:node /var/lib/linkvortex/ghost-runtime.production.json
+
 if [ ! -f /var/lib/linkvortex/seed-complete ]; then
   install -o node -g node -m 0640 /opt/linkvortex/config/ghost-seed.production.json /var/lib/ghost/config.production.json
+else
+  install -o node -g node -m 0640 /var/lib/linkvortex/ghost-runtime.production.json /var/lib/ghost/config.production.json
 fi
-chown node:node /var/lib/ghost/config.production.json
-chmod 0640 /var/lib/ghost/config.production.json
 
 if [ ! -s /etc/ssh/ssh_host_ed25519_key ]; then
   ssh-keygen -A
