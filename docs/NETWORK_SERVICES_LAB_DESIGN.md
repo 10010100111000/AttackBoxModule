@@ -12,16 +12,14 @@
 
 ### 用户已确认的约束
 
-1. 靶机内不安装 Nmap、Hydra、John、Hashcat、smbclient、dig 等攻击/枚举工具。工具由 AttackBox 提供。
-2. 靶机内不放用户名或密码字典，不在运行时下载字典。
-3. 创建服务账户时，用户名从 SecLists 常用用户名列表中挑选真实常见名称，不随机生成，也不需要把整份字典复制进镜像。
-4. 如需弱密码考察，可从 RockYou 前部挑选少量、可重复的常见密码作为特定账户密码；不把完整 RockYou 或其子集作为靶机内的爆破字典。具体凭据只在服务配置/初始化中使用，不额外安装攻击工具。
-5. 每个纳入教学范围的服务都必须有自己的可验证 Flag/目标，证明学员确实完成了该服务对应的操作。Flag 不限定为 User / Root。
-6. Flag 的承载形式按服务和考点决定，可以是服务可访问的文件内容、文件名、DNS 记录、SNMP 信息、邮件内容、LDAP 属性、数据库记录、共享文件或其他真实业务对象。不得为 Flag 创建通用隐藏接口或测试捷径。
-7. 每个服务目标都应从全新实例独立开始，不依赖其他服务的利用结果、凭据、数据库修改或 Challenge 完成状态。
-8. 服务之间允许存在自然、可选的业务背景关联，但不设置强制依赖，不要求玩家先完成 DNS 才能做 SMB，也不要求先拿到邮件凭据才能做 FTP。
-9. 不强制获得 Shell，不强制 User / Root 两枚 Flag。若某个服务的合理教学终点只是读取特定数据、识别配置或访问受限资源，到达该目标即可。
-10. 当前只做 Linux amd64 Docker。Windows 专有服务、AD 和需要真实 Windows 主机的练习不纳入本 Lab。
+1. 服务端使用真实协议组件和可验证的业务数据；每个纳入范围的服务都要有独立学习目标与 Flag。
+2. 创建服务账户时，用户名从 SecLists 常用用户名列表中挑选真实常见名称，不随机生成，也不需要把整份字典复制进镜像。
+3. 如需弱密码考察，可从 RockYou 前部挑选少量、可重复的常见密码，按具体服务和账户设置，保证测试可复现。
+4. Flag 的承载形式按服务和考点决定，可以是服务可访问的文件内容、文件名、DNS 记录、SNMP 信息、邮件内容、LDAP 属性、数据库记录、共享文件或其他真实业务对象。不得为 Flag 创建通用隐藏接口或测试捷径。
+5. 每个服务目标都应从全新实例独立开始，不依赖其他服务的利用结果、凭据、数据库修改或 Challenge 完成状态。
+6. 服务之间允许存在自然、可选的业务背景关联，但不设置强制依赖，不要求玩家先完成 DNS 才能做 SMB，也不要求先拿到邮件凭据才能做 FTP。
+7. 不强制获得 Shell，不强制 User / Root 两枚 Flag。若某个服务的合理教学终点只是读取特定数据、识别配置或访问受限资源，到达该目标即可。
+8. 当前只做 Linux amd64 Docker。Windows 专有服务、AD 和需要真实 Windows 主机的练习不纳入本 Lab。
 
 ## 2. 教学结构与 Challenge 拆分
 
@@ -52,7 +50,7 @@ Flag 值格式、文件名能否直接作为 `kind: flag` 答案，以及 Quiz/M
 | 来源 | 借鉴内容 | 使用边界 |
 |---|---|---|
 | [HTB Academy - Footprinting](https://academy.hackthebox.com/course/preview/footprinting) | FTP、SMB、NFS、DNS、SMTP、IMAP/POP3、SNMP、数据库、Oracle TNS、IPMI、远程管理协议等覆盖范围；手工枚举与分节练习 | 作为服务覆盖清单，不照搬其 Windows/硬件专属环境 |
-| [HTB Academy - Attacking Common Services](https://academy.hackthebox.com/course/preview/attacking-common-services) | SMB、FTP、邮件、数据库的客户端交互和工具选择；认证、权限、网络条件等判断 | 工具在 AttackBox，不安装进靶机 |
+| [HTB Academy - Attacking Common Services](https://academy.hackthebox.com/course/preview/attacking-common-services) | SMB、FTP、邮件、数据库的客户端交互和工具选择；认证、权限、网络条件等判断 | 借鉴实际操作、结果分析和后续判断，不照搬课程步骤 |
 | [Rapid7 - Metasploitable 2 Setup Guide](https://www.rapid7.com/globalassets/external/docs/download/Metasploit_Metasploitable_Set_Up_Guide.pdf) | 单台 Linux 主机整合 Telnet、SMTP、DNS、HTTP、NetBIOS/SMB、MySQL、PostgreSQL、distcc 等服务 | 借鉴覆盖面，不照搬陈旧版本或不安全漏洞堆叠 |
 | [OffSec - Getting Started with PG Play and Practice](https://help.offsec.com/hc/en-us/articles/360048318472-Getting-Started-with-PG-Play-and-Practice) | 独立机器启动、玩家自行枚举、按目标提交 Flag 的练习形式 | 作为练习体验参考，不将 PG 的 Windows 机器纳入本 Lab |
 | [OffSec - Rules of the Game](https://help.offsec.com/hc/en-us/articles/360048114312-Rules-of-the-Game) | 独立实例、Flag 提交、资源使用和练习节奏 | 不照搬其运行平台实现 |
@@ -129,7 +127,7 @@ Flag 值格式、文件名能否直接作为 `kind: flag` 答案，以及 Quiz/M
 
 - 以 SecLists 的 `Usernames/top-usernames-shortlist.txt` 作为命名参考源。
 - 仅挑选少量实际需要的常见用户名，确定性地写入初始化配置。
-- 不随机生成无意义用户名，不把完整 SecLists 或用户名字典放进靶机。
+- 不随机生成无意义用户名；用户名只用于设计与初始化实际需要的服务账户。
 - 用户名与服务角色/业务用途匹配；不要为了覆盖名单而创建大量无用账户。
 
 参考源：[SecLists - Usernames/top-usernames-shortlist.txt](https://github.com/danielmiessler/SecLists/blob/master/Usernames/top-usernames-shortlist.txt)。
@@ -143,21 +141,33 @@ Flag 值格式、文件名能否直接作为 `kind: flag` 答案，以及 Quiz/M
 
 参考源：[SecLists](https://github.com/danielmiessler/SecLists)；RockYou 具体来源、版本和截取方式在实现前锁定并记录。
 
-## 7. 工具与 AttackBox 边界
+## 7. 学员工具能力与操作目标
 
-攻击工具只在 AttackBox 一侧提供。正式实现前核对 AttackBox 已有工具，形成“服务 → 推荐工具 → 必要参数/输出 → 学员应观察的证据”矩阵；缺少工具时单独提出 AttackBox 工具需求，不把工具塞进靶机镜像。
+本 Lab 要考察的是学员能否根据服务特征选择合适工具、正确组织查询或认证请求、读懂输出并决定下一步操作。工具名称不是学习目标本身，也不要求每道题机械使用所有候选工具。
 
-候选工具类别包括：
-- 通用发现：Nmap、Netcat、curl、OpenSSL 客户端。
+工具考察按以下层次设计：
+
+1. **发现与识别**：使用 Nmap 等工具识别 TCP/UDP 端口、服务类型和版本；理解 UDP 的扫描不确定性、端口状态与服务版本信息。
+2. **协议枚举**：使用对应客户端查询服务信息、目录、记录、共享、用户、OID、Schema 或缓存键；理解查询范围与返回字段。
+3. **认证与访问边界**：识别匿名访问、弱口令、共享密钥、明文认证、主机信任和角色权限之间的区别；只在确有教学目标的服务上做有限凭据审计。
+4. **手工交互与故障判断**：必要时使用 Netcat、curl、OpenSSL 客户端或协议专用客户端发送请求，理解状态码、响应码、协议阶段和错误信息。
+5. **结果解释与下一步**：从输出中确定可访问对象、权限范围、配置问题或后续查询方向，而不是只提交工具打印出来的字符串。
+
+候选工具与典型用途：
+
+- 通用发现：Nmap、Netcat、curl。
 - DNS：dig、dnsrecon、fierce。
-- FTP/文件：ftp、lftp、smbclient、smbmap、showmount、rpcinfo、rsync、tftp。
-- SMTP/邮件：swaks、smtp-user-enum、IMAP/POP3 客户端。
+- FTP/文件：ftp、lftp、smbclient、smbmap、rsync、tftp。
+- SMB：smbclient、smbmap、enum4linux-ng。
+- SMTP/邮件：swaks、smtp-user-enum、curl 的 IMAP/POP3 支持、Netcat；需要加密连接时使用 OpenSSL 客户端。
 - SNMP：snmpwalk、snmpget、onesixtyone。
 - LDAP：ldapsearch。
-- 数据库：mysql/mariadb client、psql、redis-cli。
-- 凭据审计：Hydra；离线 Hash 场景才使用 John/Hashcat。
+- 数据库与缓存：mysql/mariadb client、psql、redis-cli；Memcached 可使用 Netcat 文本协议交互。
+- WebDAV：curl、cadaver。
+- 认证审计：Hydra 仅用于确实存在在线口令认证且适合有限尝试的服务；RADIUS 使用 radclient/radtest 检查 Access-Request 与响应属性。
+- Hash 分析：只有当某项服务真实提供可获取的密码 Hash 时，才考虑 John/Hashcat；当前服务清单不应为了展示工具而强行制造 Hash 目标。
 
-工具是学员完成目标的手段，不是靶机内的依赖。每道 Challenge 要考察工具选择、参数理解或结果判断中的实际能力，不要求机械执行所有工具。
+每道 Challenge 应在设计映射中写明：推荐工具、使用目的、关键参数或协议操作、需要观察的输出、玩家据此作出的判断。工具可以有替代客户端，但不能把工具名列表当成考点。
 
 ## 8. Docker 与资源约束
 
@@ -191,7 +201,7 @@ Flag 值格式、文件名能否直接作为 `kind: flag` 答案，以及 Quiz/M
 
 - 对照 HTB Footprinting、Attacking Common Services、Metasploitable 2、OffSec PG 和 VulnHub 的公开服务练习。
 - 补充每种服务的官方文档、真实 Linux 组件、典型枚举工具和可观察行为。
-- 将工具名称与使用场景写入各项教学目标；工具由学员在 AttackBox 一侧使用，不把 AttackBox 工具是否已安装作为靶机设计的前置调查或阻断条件。
+- 为每项服务确定学员需要完成的发现、枚举、认证/访问、协议交互和结果判断；记录适用工具、关键参数、预期输出与下一步决策。
 - 调查仓库现有服务实现和可复用配置。
 - 对候选服务评估资源、容器可行性、独立 Flag 设计和 E2E 路径。
 - 输出最终纳入/不纳入清单，不开始大规模 Docker 实现。
@@ -206,7 +216,6 @@ Flag 值格式、文件名能否直接作为 `kind: flag` 答案，以及 Quiz/M
 
 - 固定基础镜像和上游组件版本。
 - 完成配置、业务数据、权限边界、Flag Manifest、启动脚本和服务健康检查。
-- 不安装攻击工具和字典。
 - 为每个服务编写从全新实例出发的外部 E2E。
 
 ### Phase 3 - Challenge 与发布验收
@@ -220,7 +229,6 @@ Flag 值格式、文件名能否直接作为 `kind: flag` 答案，以及 Quiz/M
 ## 11. 当前明确不做
 
 - 不做 Windows/AD 实验。
-- 不安装攻击工具或字典到靶机。
 - 不要求所有服务共享一套账户或密码。
 - 不把所有服务串成固定攻击链。
 - 不要求每道服务题都拿到 SSH、User 或 Root。
@@ -234,7 +242,7 @@ Flag 值格式、文件名能否直接作为 `kind: flag` 答案，以及 Quiz/M
 2. NFS/RPC 的 Worker/Docker 权限可行性。
 3. 邮件服务是否同时纳入 SMTP、IMAP、POP3，以及如何为每个独立目标设置 Flag。
 4. R-services、distccd、RMI、IRC、AJP、VNC 等遗留/扩展服务是否具有足够教学价值。
-5. 各项服务的工具考察点是否真实、必要且有明确的玩家可观察输出（不以 AttackBox 工具库存作为靶机开发阻断项）。
+5. 各项服务的工具考察点是否覆盖基础操作、输出解释、权限判断和下一步决策，并有明确的玩家可观察证据。
 6. `kind: flag` 对非传统 Flag 值（例如文件名、特定记录值）的实际校验能力。
 7. 服务目标拆成多少道 Challenge 最自然；每道题如何从全新实例独立完成。
 
@@ -325,25 +333,33 @@ Windows RDP、WinRM、Active Directory/Kerberos、IPMI、Oracle TNS、MSSQL。�
 - 如果只是普通协议枚举目标，不必强行设置弱口令；不需要凭据的服务就保持无凭据路径。
 - 不把真实常用用户名/弱口令配置成任何公网系统可用的凭据；只用于隔离靶机，并确保重置后固定可复现。
 
-## 16. 工具考察与靶机的职责边界
+## 16. 工具使用能力的考察标准
 
-HTB 的 Footprinting 侧重协议枚举与手工交互；Attacking Common Services 进一步覆盖敏感信息发现、用户枚举、凭据验证、服务配置错误和利用。两者共同说明：学习目标不只是记住工具名称，而是理解服务用途、选对客户端、解释返回结果，并据此选择下一步操作。
+HTB Footprinting 侧重协议枚举与手工交互；Attacking Common Services 进一步覆盖敏感信息发现、用户枚举、凭据验证、服务配置错误和利用。学习目标不只是记住工具名称，而是理解服务用途、选对客户端、解释返回结果，并据此选择下一步操作。
 
-工具清单应在 AttackBox 侧核实，靶机只提供服务端：
-- Nmap：主机发现、端口/版本/脚本扫描。
-- dig / dnsrecon / fierce：DNS 记录、区域传送和主机名枚举。
-- ftp / lftp：FTP 协议交互。
-- smbclient / smbmap / enum4linux-ng：SMB 共享和身份信息枚举。
-- showmount / rpcinfo / mount：NFS 与 RPC（仅在 NFS 可行性通过后）。
-- swaks / smtp-user-enum / openssl s_client / curl：SMTP、IMAP、POP3 交互。
-- snmpwalk / snmpget / onesixtyone：SNMP 枚举。
-- ldapsearch：LDAP 查询。
-- mysql / psql / redis-cli：数据库协议客户端。
-- rsync / tftp：文件同步与传输。
-- hydra：仅对明确设置的少量在线认证目标做受控验证。
-- John / Hashcat：仅在独立服务确实提供可获取的密码 Hash 时使用。
+每项服务至少检查以下适用环节，不适用的环节应说明原因，不为凑数强行添加：
 
-本次仓库调查尚未证明 AttackBox 当前已安装以上全部工具。下一步需要检查 AttackBox 的实际工具构建/安装来源；缺少的工具另行提出工具环境需求，不能因此把工具装入靶机。
+- **识别**：能否从端口、协议特征、Banner 或版本探测识别服务；能否区分相似服务和 TCP/UDP。
+- **枚举**：能否使用专用工具获取服务对象、目录、记录、共享、用户、属性、数据库对象或缓存信息。
+- **认证**：能否判断匿名、无认证、弱口令、共享密钥、明文认证或信任关系；凭据审计是否有边界且可重复。
+- **权限**：能否区分可见、可读、可写、可执行以及不同账户/角色的权限。
+- **协议交互**：能否完成必要的登录、查询、选择、读取、传输或命令交互，并理解成功/失败响应。
+- **结果分析**：能否从工具输出中提取有用字段，判断下一步应查询什么、尝试什么或停止什么。
+
+工具考察深度分层：
+
+| 层级 | 学员应表现出的能力 | 适合的检查方式 |
+|---|---|---|
+| 基础识别 | 选择合理的 TCP/UDP 扫描方式，识别服务与版本 | Nmap 输出判断、Question |
+| 基础枚举 | 使用服务专用客户端列出对象并理解返回内容 | 实际协议操作、Question |
+| 认证访问 | 区分认证材料，完成有限登录并确认身份 | 登录结果、认证响应、Question |
+| 权限判断 | 验证匿名/访客/认证账户的读写边界 | 成功与拒绝响应对比 |
+| 深入交互 | 使用协议命令完成查询、筛选、下载或远程操作 | 真实业务对象与 Flag |
+| 综合判断 | 结合多个枚举结果确定有效路径，避免无效尝试 | 情境化 Question 或独立综合练习 |
+
+Question 应检查可观察、唯一的事实或技术概念，例如服务版本、认证方式、命名上下文、共享权限、数据库角色或协议响应码；Flag 用于证明完成了真实服务目标。不要只用 Flag 代替所有工具能力检查，也不要为了覆盖工具名称堆砌没有实际意义的 Quiz。
+
+同一服务可采用不同客户端完成相同协议操作；考核重点是学员是否理解参数、请求范围和返回结果，而不是背诵唯一命令。
 
 ## 17. 参考证据补充
 
@@ -526,17 +542,15 @@ Windows RDP、WinRM、AD/Kerberos、IPMI、Oracle TNS、MSSQL。它们不属于�
 如果所有 A 组服务不能在合理资源内稳定共存，应按教学价值和实际成本调整最终范围；不得删掉某服务的 Flag 或把服务改成静态模拟来伪造“全覆盖”。
 
 
-## 25. 用户对工具考察的最终澄清
+## 25. Challenge 工具考察落地要求
 
-工具考察是 Challenge 的教学要求，不是靶机的运行依赖，也不是本 Lab 的前置调研任务。
-
-- 目标镜像只安装并配置服务端组件、服务运行所需依赖、业务数据和 Flag。
-- 不安装任何专供学员攻击/枚举的客户端工具，不放用户名/密码字典。
-- 设计 Challenge 时说明建议使用的 AttackBox 工具、使用目的、关键参数类别和应观察的结果；不需要先盘点用户 AttackBox 是否安装了这些工具。
-- 工具考察必须服务于真实协议操作：例如 Nmap 做发现和版本识别，dig 做 DNS 查询/AXFR，smbclient 做共享交互，ldapsearch 做目录查询，snmpwalk 做 OID 枚举，Hydra 做有限在线认证审计，John/Hashcat 做可获取 Hash 的离线分析。
-- 工具输出必须能支持学员做出下一步判断，不能只要求机械运行命令或记忆参数。
-- 如果某项工具在平台 AttackBox 上以后确实不可用，那属于 AttackBox 工具环境的独立问题，不改变靶机服务端的实现范围，也不允许把攻击工具塞进靶机来解决。
-
+- Challenge 的正文描述真实任务，不必在正文中列出完整命令或把工具步骤写成教程。
+- 通过 Question 检查关键工具操作的观察结果、协议知识、权限边界和判断依据；通过 Flag 检查真实目标是否完成。
+- 每项服务至少有一个核心协议操作，不能只要求扫描端口或读取 Banner；基础服务应覆盖其常见枚举与访问方式。
+- 对有认证环节的服务，区分用户名/密码、共享密钥、主机信任、协议认证机制和服务端授权，不把它们混为一谈。
+- 对只读或匿名服务，也要检查玩家是否理解查询范围、对象枚举、文件/记录读取以及写入权限是否被拒绝。
+- 不适合某项服务的工具或技术不必强行加入。例如，没有 Hash 暴露路径的服务不要求 John/Hashcat；没有真实 TLS 配置的服务不要求 TLS 枚举。
+- 同一工具可以在多道题中复用，但每次必须对应不同的服务行为或判断目标，不能只重复相同的“扫描端口—提交 Flag”流程。
 
 ## 26. NFS 用户态服务端重新评估
 
@@ -581,10 +595,6 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 | RADIUS | RADIUS/UDP | Access-Accept 中的 Reply-Message | 通过 |
 
 已验证的最新完整协议 E2E：20 项全部通过，运行对应提交为 `bafdad9cc637437d01f1adc0d77ce0b1275655c2`。默认资源限制（512 MB / 1 CPU / 256 PIDs）下实测：292.9 MiB 内存、0.13% CPU、131 PIDs；目标容器正常启动，20 项协议 Flag 全部可从独立攻击端取得。
-
-### 目标镜像工具隔离
-
-目标镜像构建时显式移除并断言缺失 Nmap、Hydra、John、Hashcat、smbclient、ldapsearch、snmpwalk、redis-cli、dig、tftp、ssh、ftp、curl、nc、openssl、MariaDB/PostgreSQL 客户端等工具。数据库初始化所需的服务端管理脚本只用于首次初始化；玩家侧客户端只存在于独立 E2E 攻击端镜像/AttackBox，不进入目标镜像。
 
 ### 当前独立 Challenge
 
@@ -643,7 +653,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 - 使用 Debian Bookworm 的真实 FreeRADIUS 3.2 服务端，独立监听 UDP 1812（Authentication）；没有开放 UDP 1813 Accounting，因此不存在未配置 Flag 的第二个 RADIUS 入口。
 - 认证数据使用 FreeRADIUS 本地 files 模块：独立 RADIUS 用户 `guest` 使用常见弱口令，客户端共享密钥采用公开默认值 `testing123`。
 - 正确认证后，服务器返回真实的 `Access-Accept`，并在 `Reply-Message` 属性中携带独立 Flag。
-- AttackBox / E2E 攻击端使用 `radclient` 构造 Access-Request、提交用户凭据并解析响应属性；目标镜像不安装 `freeradius-utils`、`radclient` 或其他 RADIUS 客户端。
+- AttackBox / E2E 攻击端使用 `radclient` 构造 Access-Request、提交用户凭据并解析响应属性。
 - 新增 Challenge：`footprinting-radius`；不依赖 Linux 系统账户、LDAP、邮件服务或其他服务的认证结果。
 
 **状态：已通过独立协议 E2E。** 测试确认 RADIUS 客户端使用共享密钥发送认证请求，服务端返回 Access-Accept，并从 Reply-Message 读取完整 Flag。
@@ -655,7 +665,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 
 - 使用 Debian Bookworm 的真实 ngIRCd 服务端，监听 TCP 6667。
 - MOTD 文件包含独立 Flag；客户端需要完成 `NICK` / `USER` 注册，再查询 `MOTD`。
-- AttackBox / E2E 攻击端使用 IRC 客户端或原始 TCP 客户端；目标镜像不安装 irssi、WeeChat 等 IRC 客户端。
+- AttackBox / E2E 攻击端使用 IRC 客户端或原始 TCP 客户端。
 - 新增 Challenge：`footprinting-irc`；Flag 独立于其他服务。
 - 目标镜像已加入 Supervisor 管理和 Healthcheck 计数；Dockerfile 已执行 ngIRCd 配置检查。
 
