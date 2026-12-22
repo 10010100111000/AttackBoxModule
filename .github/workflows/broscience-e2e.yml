@@ -47,7 +47,8 @@ jobs:
           assert set(flags) == {"web", "user", "root"}
           assert len(set(flags.values())) == 3
           for name, value in flags.items():
-              assert re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", value), (name, value)
+              assert value.startswith("TTP{") and value.endswith("}") and len(value[4:-1]) == 16
+              assert all(ch in "abcdefghijklmnopqrstuvwxyz234567" for ch in value[4:-1]), (name, value)
               text = next(pathlib.Path(f"challenges/broscience-{name}").glob("*.md")).read_text()
               assert f'answer: "{value}"' in text, name
               assert "~~~quiz" in text, name
