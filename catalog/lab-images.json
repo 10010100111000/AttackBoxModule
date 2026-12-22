@@ -2095,16 +2095,17 @@
       "slug": "updown",
       "path": "labs/updown",
       "dockerfile": "labs/updown/Dockerfile",
-      "status": "unpublished",
-      "published_image": null,
-      "published_image_immutable_tag": null,
-      "published_image_digest": null,
-      "published_image_version": null,
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:updown-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:updown-sha-614910d73370",
+      "published_image_digest": "sha256:7575538ae43ede594750572f207dd5d30f5d1bf66b5656ecae96c54f831732fa",
+      "published_image_version": "1.0.0",
       "published_image_history": [],
       "image_migration_status": "pending",
-      "image_migration_error": null,
       "release_gate": "e2e_passed_pending_merge",
-      "note": "独立外部玩家完整 Web → User → Root E2E 已通过（CI #51079219069）：桌面 Chromium、正常业务、开发入口权限边界、三枚 Flag 玩家路径、镜像 Healthcheck 均通过。镜像 178,270,106 bytes；稳态内存 14.54 MiB / 8 PIDs。当前待合并 main 与 GHCR 正式发布。"
+      "note": "独立外部玩家完整 Web → User → Root E2E 已通过（CI #51079219069）：桌面 Chromium、正常业务、开发入口权限边界、三枚 Flag 玩家路径、镜像 Healthcheck 均通过。镜像 178,270,106 bytes；稳态内存 14.54 MiB / 8 PIDs。当前待合并 main 与 GHCR 正式发布。",
+      "published_commit": "614910d7337085e29781e3bc44ecd7383b99294d",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51080664229"
     }
   ]
 }
