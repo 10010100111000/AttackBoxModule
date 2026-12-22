@@ -63,15 +63,22 @@ grep -Fq "$DNS_FLAG" <<<"$dns_output"
 echo "PASS DNS: AXFR and TXT record retrieval"
 
 smb_shares="$(smbclient -N -L "//${HOST}" 2>&1 || true)"
-if ! grep -Fq 'NORTHSTAR' <<<"$smb_shares" || ! grep -Fq 'public' <<<"$smb_shares"; then
-  printf 'SMB workgroup/share enumeration did not return expected values. Response:\\n%s\\n' "$smb_shares" >&2
+if ! grep -Fq 'Northstar File Services' <<<"$smb_shares" || ! grep -Fq 'public' <<<"$smb_shares"; then
+  printf 'SMB server/share enumeration did not return expected values. Response:\\n%s\\n' "$smb_shares" >&2
   exit 1
 fi
-echo "PASS SMB: workgroup and share enumeration"
+echo "PASS SMB: server description and share enumeration"
 
 smb_output="$(smbclient -N "//${HOST}/public" -c 'ls')"
 grep -Fq "$SMB_FLAG" <<<"$smb_output"
 echo "PASS SMB: guest share enumeration"
+
+smb_write_output="$(smbclient -N "//${HOST}/public" -c 'put /dev/null write-check.txt' 2>&1 || true)"
+if ! grep -Fq 'NT_STATUS_ACCESS_DENIED' <<<"$smb_write_output"; then
+  printf 'SMB public share did not return the expected read-only denial. Response:\\n%s\\n' "$smb_write_output" >&2
+  exit 1
+fi
+echo "PASS SMB: guest read-only permission boundary"
 
 rsync_output="$(rsync --list-only "rsync://${HOST}/releases/")"
 grep -Fq "$RSYNC_FLAG" <<<"$rsync_output"
