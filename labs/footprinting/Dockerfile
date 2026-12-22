@@ -17,7 +17,7 @@ RUN apt-get update \
  && chown -R redis:redis /var/lib/redis /run/redis \
  && chown -R bind:bind /var/cache/bind /etc/bind/zones \
  && ssh-keygen -A \
- && rm -f /usr/bin/ssh /usr/bin/scp /usr/bin/sftp /usr/bin/ssh-keygen /usr/bin/ssh-agent /usr/bin/ssh-add /usr/bin/openssl /usr/bin/ldapsearch /usr/bin/ldapwhoami /usr/bin/redis-cli /usr/bin/redis-benchmark /usr/bin/smbclient /usr/bin/dig /usr/bin/nslookup /usr/bin/host /usr/bin/snmpwalk /usr/bin/snmpget /usr/bin/tftp
+ && rm -f /usr/bin/ssh /usr/bin/scp /usr/bin/sftp /usr/bin/ssh-keygen /usr/bin/ssh-agent /usr/bin/ssh-add /usr/bin/openssl /usr/bin/ldapsearch /usr/bin/ldapwhoami /usr/bin/redis-cli /usr/bin/redis-benchmark /usr/bin/smbclient /usr/bin/dig /usr/bin/nslookup /usr/bin/host /usr/bin/snmpwalk /usr/bin/snmpget /usr/bin/tftp \
  && for tool in nmap hydra john hashcat smbclient ldapsearch ldapwhoami snmpwalk snmpget redis-cli dig nslookup host tftp ssh ftp curl nc openssl; do ! command -v "$tool" >/dev/null 2>&1; done
 COPY config/postfix-main.cf /etc/postfix/main.cf
 COPY config/dovecot.conf /etc/dovecot/dovecot.conf
