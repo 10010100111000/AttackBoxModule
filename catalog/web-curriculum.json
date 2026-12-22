@@ -4005,13 +4005,13 @@
         "service_pivot.double-symlink-to-root"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51033843269",
-      "note": "CI 51033843269 passes the pinned Ghost 5.58.0 / @tryghost/zip 1.1.34 image, fresh Ghost/MySQL initialization, both HTTP vhosts and exposed Git metadata, real authenticated CVE-2023-40028 ZIP-symlink file read of the live production configuration, SMTP credential recovery, Bob SSH login and exact User Flag, original Bob home/.cache/.bash_history and User Flag ownership/modes, sudo allow-list, Ubuntu protected_symlinks=1, intended double-symlink disclosure of the root SSH private key, Root SSH login and exact Root Flag, desktop Chromium public/Admin smoke, restart persistence and Manifest checks. Two independent Challenge files cover Web-to-User and the cumulative path to Root; the standalone Challenge contract validator and Web curriculum consistency workflow pass. Image 336,201,761 bytes; runtime sample 581 MiB / 115 PIDs. No image has been published; no PR or main merge has been created.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039698599",
+      "note": "Main-branch CI 51039698599 passes the pinned Ghost 5.58.0 / @tryghost/zip 1.1.34 image, fresh Ghost/MySQL initialization, both HTTP vhosts and exposed Git metadata, authenticated CVE-2023-40028 ZIP-symlink read of the live production configuration, SMTP credential recovery, Bob SSH/User Flag, original Bob filesystem permissions, sudo allow-list and Ubuntu protected_symlinks=1, double-symlink disclosure of the root SSH private key, Root SSH/Root Flag, Chromium public/Admin smoke and restart persistence. Challenge/Manifest consistency and curriculum CI 51039698762 pass. PR #379 merged as f7930768cdf9024a236d25cad83edc63c6354b4c. GHCR v1.0.0 and immutable SHA tag published with digest sha256:75b6ba6aee049391eb54237aa2351f1e8a70eba5175e5dfd3781499d9b7e5223.",
       "skill_mapping_stage": "full_chain_e2e_and_standalone_challenge_contracts_validated",
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/linkvortex-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51033843269",
-      "e2e_ci_commit": "7e279c16c1552b29f9ccc75aed7148adb2465bed",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039698599",
+      "e2e_ci_commit": "f7930768cdf9024a236d25cad83edc63c6354b4c",
       "variant_profile": {
         "technology": "Ghost CMS 5.58.0 on Ubuntu 22.04, MySQL, Apache and OpenSSH",
         "initial_discovery": "Public BitByBit Hardware blog and separate development VHost exposing Git metadata",
