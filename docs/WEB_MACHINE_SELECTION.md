@@ -66,3 +66,7 @@ HTB Perfection 已通过 PR #194 合并 main（commit `c57939049814708940f62811d
 ## Java
 
 Java/Spring/Tomcat 保留为最后方向；非 Java 单机候选先逐台完成。
+
+## 当前选定的新靶机
+
+**HTB BroScience** 已由用户于 2026-12-22 选定，独立分支为 `lab/htb-broscience`。已完成单容器复刻，保留 PHP 文件读取、账户激活与反序列化、PostgreSQL 凭据恢复、SSH 和证书 CN 命令注入链。最终主线同步版本通过一台全新目标上的完整 Web → User → Root E2E、桌面 Chromium 正常业务检查和重启持久性：[Actions #51041029587](https://github.com/10010100111000/AttackBoxModule/actions/runs/51041029587)。三个独立起步 Challenge 累计 Web、User、Root 三枚 Flag。PR #377 待合并，GHCR 尚未发布。
