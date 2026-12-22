@@ -25,7 +25,7 @@ COPY --from=ghost-runtime --chown=1000:1000 /var/lib/ghost /var/lib/ghost
 
 COPY config/apache-linkvortex.conf /etc/apache2/sites-available/000-default.conf
 COPY config/sshd_config /etc/ssh/sshd_config
-COPY config/supervisord.conf /etc/supervisor/conf.d/linkvortex.conf
+COPY config/supervisord.conf /etc/supervisor/supervisord.conf
 COPY config/ghost-seed.production.json /opt/linkvortex/config/ghost-seed.production.json
 COPY config/ghost-runtime.production.json /opt/linkvortex/config/ghost-runtime.production.json
 COPY config/ghost-source.production.json /opt/linkvortex/config/ghost-source.production.json
