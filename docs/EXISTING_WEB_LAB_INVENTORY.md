@@ -9,22 +9,22 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **78 台 Lab**
+- **79 台 Lab**
 - **30 台统一 E2E 通过**
-- **41 台专用完整攻击链 CI 通过**
+- **43 台专用完整攻击链 CI 通过**
 - **6 台专用分段利用 E2E 通过**
-- **1 台待完成**
+- **0 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：77 台 `full_chain_ci`、0 台 `partial`、1 台 `unverified`
+- 旧字段 `lab_ci_status`：79 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、222 个细分技能**，以 Lab 为单位统计。
-- **71 / 75 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
+- **73 / 76 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **3 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
-- **96 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **234 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
+- **98 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
+- **246 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -113,13 +113,14 @@
 | Timing | [E2E evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/50794243733) | Single Ubuntu 18.04 container; LFI `php://filter` source read, login timing oracle, Mass Assignment `role=1`, predictable `.jpg` upload + LFI execution as `www-data`, `/opt/source-files-backup.zip` git history credential reuse (`aaron` SSH), and `sudo /usr/bin/netutils` (`axel`) root SSH key write; all 4 Flags, Challenges, and restart idempotency passed. |
 
 | Postman | [完整外部玩家路径 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/50998119389) | Redis 未授权持久化写入 SSH 公钥 → redis SSH → Matt 凭据复用 → Webmin 1.910 CVE-2019-12840 → Root；两枚 Flag、健康检查与重启幂等性均通过。 |
+| Mailroom | [主分支 Web → User → Root 完整 E2E #101](https://github.com/10010100111000/AttackBoxModule/actions/runs/51033760038) / [GHCR 发布 #3385](https://github.com/10010100111000/AttackBoxModule/actions/runs/51033759996) | 一台 Debian 12 目标与独立非 root 玩家端；Stored XSS/真实 Chromium 审核 → credentialed CORS/NoSQL → Tristan SSH/邮箱 2FA → 员工审核命令注入 → Gitea 凭据复用 → Matthew/User → live kpcli strace（含退格字符还原）→ KeePass 五条 Root 记录 → Root。三枚 Flag、普通业务、外部 Staff Panel 边界及 MongoDB/Gitea/KeePass 重启持久性全部通过。镜像 646,392,606 bytes，完整链 385.9 MiB / 165 PIDs，重启后 381.0 MiB / 147 PIDs。GHCR `mailroom-v1.0.0`；digest `sha256:66f6152645cb89ffed6c06575b68de7639bcfe4cf1cea87e188de43b0fc8bd74`。 |
 | MetaTwo | [主分支完整攻击链 E2E #577](https://github.com/10010100111000/AttackBoxModule/actions/runs/51005090413) / [GHCR 发布 #3376](https://github.com/10010100111000/AttackBoxModule/actions/runs/51005767265) | **PR #368 已合并并发布 1.0.0。** BookingPress 1.0.10 未认证 SQLi -> WordPress WAV/iXML XXE -> FTP -> SSH jnelson -> Passpie PGP -> Root。正常预约、Chromium 确认页、重启持久性通过。镜像 `ghcr.io/10010100111000/attackbox-labs:metatwo-v1.0.0`；digest `sha256:36b4a313659683fa7808352258bf3251f46141d07959a9ffe240b2bf8c073a3b`。实测镜像 315,775,452 bytes；首次启动 17 秒，稳态 143.4 MiB / 39 PIDs，重启后 128.8 MiB / 32 PIDs。原机 ProFTPD Debian 修订版与 Passpie 安装版本无法从公开证据确认，重建差异已披露。 |
 
 ## 其余 main Lab
 
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
 |---|---|---|---|---|
-| BroScience | Web | `labs/broscience` | pending | HTB BroScience 原题复刻进行中；单容器构建与完整 Web → User → Root 玩家 E2E 尚待通过。 |
+| BroScience | Web | `labs/broscience` | E2E 通过（PR #377） | HTB BroScience 单容器；一个全新目标完成 Web → User → Root 完整玩家链，桌面 Chromium 正常业务与重启持久性通过。[Actions #51036022982](https://github.com/10010100111000/AttackBoxModule/actions/runs/51036022982)。PR #377 待合并，GHCR 未发布。 |
 
 
 
@@ -135,7 +136,7 @@
 
 ## 下一步
 
-**当前 main catalog 共 78 台 Lab，77 台已有对应范围的 E2E 通过证据（30 台统一 E2E、41 台专用完整攻击链、6 台专用分段利用 E2E），另有 1 台 BroScience 正在制作、尚待完整 E2E。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 已合并，main 合并后 E2E 复验通过。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
+**当前 catalog 共 79 台 Lab，均有对应范围的 E2E 通过证据（30 台统一 E2E、43 台专用完整攻击链、6 台专用分段利用 E2E），当前没有待完成项。BroScience 的完整链、正常业务、桌面 Chromium 和重启验收见 [Actions #51036022982](https://github.com/10010100111000/AttackBoxModule/actions/runs/51036022982)；PR #377 待合并。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 已合并，main 合并后 E2E 复验通过。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
 
 ## Race 发布门槛
 
