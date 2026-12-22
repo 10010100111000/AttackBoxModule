@@ -604,3 +604,16 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 - `footprinting-telnet`
 
 每道 Challenge 都使用 `lab: footprinting` 关联同一镜像，但各自从新实例独立开始，答案只对应本服务目标。当前没有 User/Root 强制阶段，也没有终极综合链。
+
+
+## 28. RSH 原型（待协议验收）
+
+在 B 组 R-services 候选中，先选择 **RSH**，不同时开放 rlogin / rexec：
+
+- 使用 Debian Bookworm 的真实 `rsh-redone-server`，由现有 inetd 监听 TCP 514。
+- 独立账户 `backup` 的 `~/.rhosts` 使用宽松信任规则，目标是验证来源主机/远端用户名信任配置带来的无口令远程命令执行。
+- Flag 位于该账户 Home 中的独立维护记录；不依赖 Telnet、SSH 或邮件服务账户。
+- 新增 Challenge：`footprinting-rsh`；E2E 攻击端使用独立的 `rsh-redone-client`。
+- 目标镜像不保留 RSH/Rlogin 客户端，客户端只放在独立攻击端。
+
+**状态：已加入原型代码和 Flag Manifest，但尚未取得本轮完整协议 E2E 结果，因此不计入上面的 17 项已验证基线，也不视为可发布。** 重点验收项是保留端口来源限制、`.rhosts` 权限要求、实际远端身份和命令执行结果。
