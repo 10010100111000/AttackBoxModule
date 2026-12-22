@@ -12,6 +12,7 @@ curl -fsS "${BASE_URL}/css/bootstrap.min.css" | grep 'Bootstrap v3.3.7' >/dev/nu
 curl -fsS "${BASE_URL}/css/style.css" | grep 'navbar' >/dev/null
 curl -fsS "${BASE_URL}/css/style.css" | grep 'Glyphicons Halflings' >/dev/null
 curl -fsS "${BASE_URL}/js/profile.js" | grep 'updateProfile' >/dev/null
+curl -fsS "${BASE_URL}/js/avatar_uploader.js" | grep 'doUpload' >/dev/null
 curl -fsS -o "$tmp_file" "${BASE_URL}/image.php?img=images/user-icon.png"
 head -c 8 "$tmp_file" | grep -q 'PNG'
 echo "smoke_test passed"
