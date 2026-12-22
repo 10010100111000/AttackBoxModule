@@ -1,6 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-mkdir -p /run/sshd /run/samba /run/vsftpd/empty /run/redis /var/cache/bind /etc/bind/zones /srv/ftp/public /srv/samba/public /srv/rsync/releases /srv/tftp /srv/webdav /etc/footprinting /var/lib/redis
+mkdir -p /run/sshd /run/samba /run/vsftpd/empty /run/redis /var/cache/bind /etc/bind/zones /srv/ftp/public /srv/samba/public /srv/rsync/releases /srv/tftp /srv/webdav /etc/footprinting /var/lib/redis /var/lib/dav
 FTP_FLAG='TTP{footprinting_ftp_4a91c2}'
 SSH_FLAG='TTP{footprinting_ssh_5e21a8}'
 DNS_FLAG='TTP{footprinting_dns_6f31c9}'
@@ -21,6 +21,7 @@ printf '%s\n' "$REDIS_FLAG" > /etc/footprinting/redis.flag
 printf '%s\n' "$MEMCACHED_FLAG" > /etc/footprinting/memcached.flag
 chown -R root:root /srv/ftp
 chown -R root:root /srv/samba /srv/rsync /srv/webdav
+chown -R www-data:www-data /var/lib/dav
 chown -R tftp:nogroup /srv/tftp
 chown test:test /home/test/connection-notes.txt
 chmod 0640 /home/test/connection-notes.txt
@@ -148,6 +149,7 @@ cat > /etc/apache2/sites-available/000-default.conf <<'EOF'
 <VirtualHost *:80>
     ServerName webdav.northstar.ttp
     DocumentRoot /srv/webdav
+    DavLockDB /var/lib/dav/lockdb
     <Directory /srv/webdav>
         Options Indexes
         AllowOverride None
