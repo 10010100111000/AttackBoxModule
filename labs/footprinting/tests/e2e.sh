@@ -55,7 +55,8 @@ grep -Fq "$MEMCACHED_FLAG" <<<"$memcached_output"
 echo "PASS Memcached: text protocol retrieval"
 
 dav_listing="$(curl --silent --show-error -w '\nHTTP_STATUS:%{http_code}' -X PROPFIND -H 'Depth: 1' -H 'Content-Type: application/xml' --data '<?xml version="1.0"?><propfind xmlns="DAV:"><prop><displayname/></prop></propfind>' "http://${HOST}/")"
-if ! grep -Fq "$WEBDAV_FLAG" <<<"$dav_listing"; then
+dav_listing_decoded="$(printf '%s' "$dav_listing" | sed -e 's/%7[Bb]/{/g' -e 's/%7[Dd]/}/g')"
+if ! grep -Fq "$WEBDAV_FLAG" <<<"$dav_listing_decoded"; then
   printf 'WebDAV PROPFIND did not expose expected resource. Response:\n%s\n' "$dav_listing" >&2
   exit 1
 fi
