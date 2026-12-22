@@ -9,7 +9,7 @@ RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends \
       apache2 mysql-server openssh-server sudo supervisor git curl ca-certificates \
-      python3 python3-pip libvips42 libstdc++6 libgcc-s1 libatomic1 netcat-openbsd; \
+      python3 python3-pip iproute2 libvips42 libstdc++6 libgcc-s1 libatomic1 netcat-openbsd; \
     rm -f /usr/sbin/policy-rc.d; \
     rm -rf /var/lib/apt/lists/*; \
     a2enmod proxy proxy_http headers rewrite; \
