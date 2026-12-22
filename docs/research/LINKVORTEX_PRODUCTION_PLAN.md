@@ -1,6 +1,6 @@
 # LinkVortex production plan
 
-Status: merged into main via PR #379 and published to GHCR. Main E2E #51039698599 and curriculum #51039698762 pass. CI run 51033843269 passes the pinned Ghost 5.58.0 / @tryghost/zip 1.1.34 build, first-boot Ghost/MySQL initialization, both HTTP vhosts and exposed Git metadata, authenticated CVE-2023-40028 ZIP-symlink arbitrary file read of the live production config, SMTP credential recovery, Bob SSH/User Flag, original Bob filesystem permissions, sudo allow-list and Ubuntu protected_symlinks=1, intended double-symlink disclosure of the root SSH private key, Root SSH/Root Flag, desktop Chromium public/Admin smoke, restart persistence and exact Manifest checks. The Web-to-User and cumulative Root Challenge files are authored. PR #379 merged as f7930768cdf9024a236d25cad83edc63c6354b4c. GHCR tags: `linkvortex-v1.0.0` and immutable `linkvortex-sha-f7930768cdf9`; digest `sha256:75b6ba6aee049391eb54237aa2351f1e8a70eba5175e5dfd3781499d9b7e5223`.
+Status: merged into main via PR #379 and published to GHCR v1.0.1: `ghcr.io/10010100111000/attackbox-labs:linkvortex-v1.0.1`; immutable tag `ghcr.io/10010100111000/attackbox-labs:linkvortex-sha-e02a3ad8cb9a`; digest `sha256:d46b396b04d015089e76c27a40e3cc4dfcca064836a08db8d4b911f58d7996b0`.
 
 ## Verified reference scope
 
