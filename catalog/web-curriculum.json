@@ -686,7 +686,7 @@
         "incremental_learning_value": "三道独立起步的渐进 Challenge，覆盖真实 PHP 文件读取与反序列化、账户/凭据分析、SSH 初始访问和 Linux Cron/证书处理权限边界",
         "confidence": "公开 Writeup 交叉核对；实现和完整玩家 E2E 仍在进行"
       },
-      "e2e_ci_status": "unverified",
+      "e2e_ci_status": "pending",
       "e2e_ci_workflow": ".github/workflows/broscience-e2e.yml",
       "e2e_ci_evidence": null,
       "challenge_slugs": [
