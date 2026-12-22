@@ -46,7 +46,7 @@ FROM debian:bookworm-slim AS nmap-build
 ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    bzip2 build-essential ca-certificates curl gnupg libpcap-dev \
+    bzip2 build-essential ca-certificates curl file gnupg libpcap-dev \
  && rm -rf /var/lib/apt/lists/*
 
 COPY scripts/nmap-project-signing-key.asc /tmp/nmap-project-signing-key.asc
@@ -63,7 +63,7 @@ RUN set -eux; \
     rm -f /tmp/nmap-4.53.tar.bz2 /tmp/nmap-4.53.tar.bz2.gpg.txt; \
     cd /src/nmap; \
     CFLAGS="-O2 -std=gnu89 -fcommon -Wno-error" \
-    CXXFLAGS="-O2 -std=gnu++98 -fpermissive -Wno-error" \
+    CXXFLAGS="-O2 -std=gnu++98 -fpermissive -Wno-error -include stddef.h" \
     ./configure --prefix=/usr/local/nmap --without-zenmap --without-openssl; \
     make -j"$(nproc)"; \
     make install
