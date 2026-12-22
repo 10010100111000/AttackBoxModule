@@ -1659,10 +1659,10 @@
       "published_image_version": "1.0.0",
       "published_image_history": [],
       "image_migration_status": "pending",
-      "release_gate": "e2e_passed_pending_merge",
+      "release_gate": "merged_main_ghcr_published",
       "release_gate_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51052200493",
       "release_gate_commit": "b7274b60864fb0b0209dc212fe97078b0592ff74",
-      "note": "Dedicated full-chain external player E2E and post-restart order persistence passed on the final implementation commit. PR #383 is synchronized with current main; no GHCR image has been published. The main-branch lab-images workflow will build, health-check and publish the first immutable v1.0.0 release after merge.",
+      "note": "PR #383 merged into main as 3ef40f08e3e9ffb194e23df6419d27bdc690a0b9. Final PR-head external player-path E2E, Docker build/startup/Healthcheck, curriculum validation and Challenge content contract passed. GHCR v1.0.0 published successfully; immutable tag stocker-sha-3ef40f08e3e9; digest sha256:cc6bb5022c4a3286db7e9893aaac096c67ac6465d1fc0f9405fc097a57a43ec9. Worker deployment remains separate.",
       "published_commit": "3ef40f08e3e9ffb194e23df6419d27bdc690a0b9",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51056686091"
     },
