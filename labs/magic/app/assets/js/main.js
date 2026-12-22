@@ -1,0 +1,1 @@
+/* The Magic gallery uses native links and forms; no remote scripts are required. */

@@ -1,0 +1,11 @@
+Port 22
+Protocol 2
+PermitRootLogin no
+PasswordAuthentication yes
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+UsePAM yes
+UseDNS no
+AllowUsers theseus
+PidFile /run/sshd.pid
+Subsystem sftp /usr/lib/openssh/sftp-server
