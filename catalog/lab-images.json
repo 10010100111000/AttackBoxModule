@@ -1047,6 +1047,12 @@
       "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
+      "slug": "jarmis",
+      "path": "labs/jarmis",
+      "dockerfile": "labs/jarmis/Dockerfile",
+      "status": "unpublished"
+    },
+    {
       "slug": "lame",
       "path": "labs/lame",
       "dockerfile": "labs/lame/Dockerfile",
