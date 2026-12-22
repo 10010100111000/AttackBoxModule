@@ -4477,7 +4477,9 @@
       },
       "source_lock": "labs/htb-cozyhosting/SOURCE-LOCK.md",
       "source_url": "https://www.hackthebox.com/machines/cozyhosting",
-      "writeup_url": "https://0xdf.gitlab.io/2024/03/02/htb-cozyhosting.html"
+      "writeup_url": "https://0xdf.gitlab.io/2024/03/02/htb-cozyhosting.html",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51119654742",
+      "e2e_ci_commit": "29f141f2892e04e38f05e8302ff402efa8e76072"
     }
   ],
   "backlog": [
