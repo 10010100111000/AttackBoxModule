@@ -34,6 +34,7 @@ RUN apt-get update \
  && visudo -cf /etc/sudoers
 
 COPY site/ /var/www/html/
+# Reject broken PHP entrypoints during the image build, before runtime smoke tests.
 RUN php -l /var/www/html/index.php \
  && php -l /var/www/html/dev/index.php \
  && php -l /var/www/html/dev/checker.php \
