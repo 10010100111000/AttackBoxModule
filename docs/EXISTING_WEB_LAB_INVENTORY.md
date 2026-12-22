@@ -78,6 +78,7 @@
 | Intense | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46028110921) / [Catalog E2E evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/50198601939) |
 | Lab | E2E 证据 |
 | Ledger | [单目标 HTTP + 桌面浏览器 smoke](https://github.com/10010100111000/AttackBoxModule/actions/runs/47143215578) | 单容器 MIT Flask 发票系统，三枚业务记录 Flag。正常卖家/管理员流程与三个真实 HTTP 阶段通过；桌面浏览器只做关键页面和发票控件 smoke，不做移动端或产品级 UI 验收。镜像 148,668,970 bytes，运行内存 56.49 MiB，3 PIDs。 |
+| Magic | [PR-head 完整外部玩家 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51100108375) | HTB Magic 重建；独立外部攻击端从 SQLi 登录绕过、JPEG/PHP polyglot 上传、www-data Web Flag、数据库 admin 记录密码复用、`su` Theseus/User Flag，到 SUID `sysinfo` PATH 劫持/Root Flag 一次性通过。桌面 Chromium 正常业务、图片/字体本地资源、上传持久化、全新容器健康检查及三枚 0.1.0 Manifest Flag 精确匹配均通过。PR #391 尚未合并，GHCR 镜像尚未发布。 |
 | Nibbles | [历史 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46172765294) / [复审 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/48882541998) |
 | Nocturnal | [4-stage full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46938711430) | 单台 Ubuntu 20.04 独立复刻，四道 Challenge、四枚版本化 Flag：用户名枚举/IDOR 与 Amanda ODT、管理员备份 newline/Tab 命令注入、SQLite MD5/Tobias SSH、SSH 隧道与真实 ISPConfig 3.2.10p1 CVE-2023-46818 提权到 UID 0。独立 UID 65534 网络攻击者完整 E2E 通过；镜像 160080135 bytes、内存 109.1 MiB、46 PIDs。 / [Catalog E2E evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/50201105426) |
 | Oouch | [三阶段完整玩家路径 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47752519387) | Consumer OAuth 账户绑定 CSRF → Authorization GET 授权 CSRF / SSH 私钥 API 泄露 → qtc SSH → qtc-app 双跳 → uWSGI 会话伪造 → 私有 D-Bus 命令注入 / 目标容器 UID 0。三枚版本化 Flag、三个累计 Challenge；正常 Consumer/Authorization 注册、登录、资料、静态资源、Contact、权限与退出流程均通过。镜像 589,116,145 bytes，压缩 149,955,442 bytes，启动 6.8 秒，稳态 270.5 MiB / 54 PIDs。原应用源码未找到可核实上游；应用与 UI 为按公开证据重建。目标 Root 不涉及 Worker 宿主机。尚未合并 PR。 |
@@ -145,7 +146,7 @@
 
 ## 下一步
 
-**当前 catalog 共 86 台 Lab，86 台已有对应范围的 E2E 通过证据。GreenHorn Web-only 已合并 main、通过主分支完整 Web 攻击链 E2E，并发布 GHCR v1.0.0。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。
+**当前 catalog 共 89 台 Lab，89 台已有对应范围的 E2E 通过证据。GreenHorn Web-only 已合并 main、通过主分支完整 Web 攻击链 E2E，并发布 GHCR v1.0.0。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。
 
 ## Race 发布门槛
 
