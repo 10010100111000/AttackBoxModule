@@ -2,26 +2,26 @@
 
 > 本文仅作为阅读入口；机器状态、CI 工作流、运行证据、提交 SHA 和 backlog 的唯一事实来源是 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json)。
 
-> 当前快照：本清单与 catalog 同步至 2026-12-12；Titanic 0.2.0 四阶段独立玩家 E2E 已通过并合并。Facts 1.1.0 三 Flag / 七问答的 post-main-sync Web→Root E2E 已通过（run 47979338121），PR #255 已合并。Principal 完整 Web→SSH User→SSH CA Root 链已通过最终验收并合并发布 1.0.0；Guardian 0.1.0 七枚 Flag 完整攻击链与工程验收已通过，PR #261 已合并 main（`f0f0a055`）。Forgot 0.1.0 两 Flag 独立玩家完整链与 TensorFlow 修复对照已通过 Full CI #92，PR #263 已创建；当前 PR 触发的 19 项工作流全部通过，等待明确合并授权；尚未发布 GHCR。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
+> 当前快照：本清单与 catalog 同步至 2026-12-22；PermX 0.1.0 单容器双站点目标、三枚版本化 Flag 与三道渐进 Challenge 已加入 Catalog（`configured`），专用工作流 `.github/workflows/permx-e2e.yml` 等待 PR 阶段镜像构建与独立玩家 E2E 结果；既有 72 台 Lab 的 E2E 证据保持不变。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
 
 ## 当前总览
 
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **72 台 Lab**
+- **73 台 Lab**
 - **30 台统一 E2E 通过**
 - **36 台专用完整攻击链 CI 通过**
 - **6 台专用分段利用 E2E 通过**
-- **0 台待完成**
+- **1 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：72 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：73 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、222 个细分技能**，以 Lab 为单位统计。
-- **67 / 70 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
+- **68 / 71 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **93 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
 - **211 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 26 / 31 个主题。
@@ -110,9 +110,13 @@
 | Underpass | [E2E evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/50346274344) | Catalog records the latest IP-first full player chain from SNMP discovery through daloRADIUS credential recovery, SSH User and Mosh UDP Root; independent stage checks also passed. |
 ## 其余 main Lab
 
-当前没有待完成项。完整状态以 [结构化 Lab Catalog](../catalog/web-curriculum.json) 为准。
+| Lab | 状态 | 工作流 | 说明 |
+|---|---|---|---|
+| PermX | configured | `.github/workflows/permx-e2e.yml` | PR 阶段：Ubuntu 22.04 单容器双站点目标、三枚版本化 Flag 与三道渐进 Challenge；镜像构建、Seed/权限/回环边界、正常业务、独立玩家 Web/User/Root E2E、Chromium 与重启工作流已配置，等待首次 CI 结果。尚未发布 GHCR。 |
 
-> 当前快照：2026-12-12，已同步 main `b1855b5558e1f6e4b6a3a011d047423a2b524306`。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
+完整状态以 [结构化 Lab Catalog](../catalog/web-curriculum.json) 为准。
+
+> 当前快照：2026-12-22，已同步 main `c5cbcb4aba9619a32b99bafe069e7e58e858c834`。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
 
 
 
@@ -127,7 +131,7 @@
 
 ## 下一步
 
-**当前 catalog 共 72 台 Lab，72 台均有对应范围的 E2E 通过证据（30 台统一 E2E、36 台专用完整攻击链、6 台专用分段利用 E2E），当前没有待完成项。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 已合并，main 合并后 E2E 复验通过。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
+**当前 catalog 共 73 台 Lab，其中 72 台已有对应范围的 E2E 通过证据（30 台统一 E2E、36 台专用完整攻击链、6 台专用分段利用 E2E），1 台待完成：PermX 0.1.0 处于 PR 阶段 `configured`，等待专用完整攻击链 CI 结果。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 已合并，main 合并后 E2E 复验通过。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
 
 ## Race 发布门槛
 

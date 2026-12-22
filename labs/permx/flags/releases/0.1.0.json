@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "lab": "permx",
+  "version": "0.1.0",
+  "format": "TTP{short-l33t-phrase}",
+  "flags": {
+    "www_data": "TTP{ch4m1l0_b1gupl04d_wwwd4t4}",
+    "user": "TTP{ch4m1l0_c0nf1g_g1v35_ssh}",
+    "root": "TTP{4cl_5ymb0l1c_l1nk_r00t}"
+  },
+  "locations": {
+    "www_data": "/var/www/.private/service.flag",
+    "user": "/home/mtz/user.txt",
+    "root": "/root/root.txt"
+  },
+  "permissions": {
+    "www_data": "www-data:www-data 0400",
+    "user": "root:mtz 0440",
+    "root": "root:root 0600"
+  },
+  "stages": [
+    "chamilo_bigupload_unauthenticated_upload_to_www_data",
+    "chamilo_configuration_credential_reuse_to_mtz_ssh",
+    "sudo_acl_helper_symlink_to_root"
+  ]
+}

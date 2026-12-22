@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_on": "2026-12-17",
+  "updated_on": "2026-12-22",
   "purpose": "TryToPwn 完整单机靶机候选与制作队列索引。机器元数据和状态用 JSON 管理；不在本文件保存攻击步骤或 Writeup 摘要。",
   "policy": {
     "source_priority": [
@@ -69,11 +69,12 @@
         "Medium": 125
       },
       "by_status": {
-        "candidate_recorded": 83,
-        "existing_lab": 47,
-        "not_reviewed": 206,
-        "e2e_passed_pending_merge": 4,
-        "implementation_in_progress": 1
+        "candidate_recorded": 81,
+        "existing_lab": 48,
+        "not_reviewed": 205,
+        "e2e_passed_pending_merge": 3,
+        "implementation_in_progress": 1,
+        "completed": 3
       }
     },
     "offsec_pg_linux": {
@@ -104,9 +105,38 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": null,
-    "note": "Previse 已完成并合并到 main（PR #269）。完整玩家 E2E、23 项 PR 全仓回归、主分支课程一致性和镜像构建检查均通过。GHCR 尚未发布；发布需显式 workflow dispatch。当前没有正在制作的 Lab，下一台靶机待选择。",
+    "recommended_next": "permx",
+    "note": "当前唯一制作目标为 HTB PermX（lab/htb-permx）。单容器 Ubuntu 22.04 双站点目标、三枚版本化 Flag、三道渐进 Challenge 与专用 E2E 工作流已建立；PR 阶段镜像构建与运行验收尚待 GitHub Actions 结果，不提前合并或发布 GHCR。",
     "items": [
+      {
+        "platform": "htb",
+        "id": "permx",
+        "name": "PermX",
+        "status": "implementation_in_progress",
+        "priority": "P1",
+        "queue_order": 1,
+        "scope": "faithful_single_machine_reconstruction",
+        "source_url": "https://www.hackthebox.com/machines/permx",
+        "writeup_url": "https://0xdf.gitlab.io/2024/11/02/htb-permx.html",
+        "source_lock": "labs/permx/SOURCE-LOCK.md",
+        "branch": "lab/htb-permx",
+        "intended_stages": [
+          "Unauthenticated BigUpload post-unsupported upload in the Chamilo 1.11.24 portal executes as www-data and reads the Web Flag",
+          "Disclosed configuration.php database password is reused as the mtz SSH password and yields the User Flag",
+          "sudo-authorized /opt/acl.sh follows a /home/mtz symbolic link and grants write ACL on /etc/sudoers for Root Flag"
+        ],
+        "skill_mapping": [
+          "file_upload.unrestricted-upload",
+          "http_host.host-recon",
+          "information_disclosure.config-leak",
+          "information_disclosure.chain-credential",
+          "service_pivot.ssh-credential"
+        ],
+        "note": "已实现单容器 Ubuntu 22.04 目标、公开官网与 Chamilo 1.11.24 学习门户、三枚版本化 Flag、三道渐进 Challenge 和专用 E2E 工作流。PR 阶段镜像构建、正常业务、独立玩家 Web/User/Root E2E、Chromium 与重启验收尚待 GitHub Actions 结果；不提前合并或发布 GHCR。",
+        "merge_status": "implementation_in_progress",
+        "pr_number": null,
+        "merge_commit": null
+      },
       {
         "platform": "htb",
         "id": "previse",
@@ -2934,13 +2964,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "06 Jul 2024",
-        "status": "not_reviewed",
-        "existing_lab_id": null,
-        "priority": null,
-        "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "status": "implementation_in_progress",
+        "existing_lab_id": "permx",
+        "priority": "P1",
+        "queue_order": 1,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "选择用于补齐 Web 文件上传缺失认证与 Linux 主机授权边界教学链；当前在 lab/htb-permx 制作单容器双站点目标、三枚版本化 Flag 与三道渐进 Challenge。",
         "tags": [
           "ubuntu",
           "ffuf",
@@ -13787,24 +13817,18 @@
     "next_phase": "single_machine_reconstruction_then_evidence_based_consolidation",
     "user_approved_exception": "The frozen candidate set is not expanded proactively. A single additional source machine may be added only after explicit user approval; HTB CodePartTwo was explicitly approved on 2026-12-05."
   },
-  "selected_next_new_lab": null,
+  "selected_next_new_lab": "permx",
   "active_lab": {
-    "id": "previse",
-    "branch": "lab/htb-previse",
-    "status": "completed",
+    "id": "permx",
+    "branch": "lab/htb-permx",
+    "status": "implementation_in_progress",
+    "evidence": null,
     "challenges": [
-      "previse-web",
-      "previse-user",
-      "previse-root"
+      "permx-web",
+      "permx-user",
+      "permx-root"
     ],
-    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48520720822",
-    "note": "Previse 已通过 PR #269 合并到 main（commit 134f02c3a031530ce91c721de17454174f924ce6）。专用完整玩家 E2E #126、PR-wide 23/23 检查和主分支课程一致性通过。五枚 Flag、七道 Quiz、三个累计 Challenge、正常业务、桌面 Chromium、重启与镜像安全验收全部完成。GHCR 未发布，需显式 workflow dispatch；Worker 部署不在本次范围。",
-    "pull_request": {
-      "number": 269,
-      "url": "https://github.com/10010100111000/AttackBoxModule/pull/269",
-      "draft": false,
-      "merged": true,
-      "merge_commit": "134f02c3a031530ce91c721de17454174f924ce6"
-    }
+    "note": "单容器双站点目标、三枚版本化 Flag、三道渐进 Challenge 与专用 E2E 工作流已建立；PR 阶段构建与独立玩家验收等待 GitHub Actions 运行结果。",
+    "pull_request": null
   }
 }

@@ -2,13 +2,18 @@ name: Web curriculum consistency
 
 on:
   push:
-    branches: [main, lab/htb-codify, lab/htb-shared, lab/htb-titanic, lab/htb-facts, lab/guardian-release-prep, lab/htb-forgot]
+    branches: [main, lab/htb-codify, lab/htb-shared, lab/htb-titanic, lab/htb-facts, lab/guardian-release-prep, lab/htb-forgot, lab/htb-permx]
     paths:
       - "catalog/web-competencies.json"
       - "catalog/web-curriculum.json"
       - "scripts/generate_chemistry_release.py"
       - "catalog/lab-images.json"
       - "scripts/validate_lab_image_catalog.py"
+      - "labs/permx/**"
+      - "challenges/permx-web/**"
+      - "challenges/permx-user/**"
+      - "challenges/permx-root/**"
+      - ".github/workflows/permx-e2e.yml"
       - "labs/titanic/**"
       - "challenges/titanic-web/**"
       - "challenges/titanic-linux/**"
@@ -145,6 +150,11 @@ on:
       - ".github/workflows/devvortex-release.yml"
   pull_request:
     paths:
+      - ".github/workflows/permx-e2e.yml"
+      - "labs/permx/**"
+      - "challenges/permx-web/**"
+      - "challenges/permx-user/**"
+      - "challenges/permx-root/**"
       - ".github/workflows/cat-lab.yml"
       - ".github/workflows/shared-feasibility.yml"
       - ".github/workflows/overgraph.yml"
@@ -222,7 +232,7 @@ jobs:
       - name: Lint the changed Lab publishing workflows
         uses: raven-actions/actionlint@v2
         with:
-          files: .github/workflows/lab-images.yml,.github/workflows/race-release.yml,.github/workflows/environment-release.yml,.github/workflows/environment-e2e.yml,.github/workflows/shared-feasibility.yml,.github/workflows/shared-release.yml,.github/workflows/cat-lab.yml,.github/workflows/overgraph.yml,.github/workflows/principal-e2e.yml,.github/workflows/soulmate-core-e2e.yml,.github/workflows/titanic-frontend-review.yml,.github/workflows/yummy-frontend-review.yml,.github/workflows/facts-frontend-review.yml,.github/workflows/oouch-frontend-review.yml,.github/workflows/principal-frontend-review.yml,.github/workflows/shared-frontend-review.yml,.github/workflows/cat-lab.yml,.github/workflows/shared-feasibility.yml,.github/workflows/overgraph.yml,.github/workflows/principal-e2e.yml,.github/workflows/soulmate-core-e2e.yml,.github/workflows/titanic-frontend-review.yml,.github/workflows/yummy-frontend-review.yml,.github/workflows/facts-frontend-review.yml,.github/workflows/oouch-frontend-review.yml,.github/workflows/principal-frontend-review.yml,.github/workflows/shared-frontend-review.yml
+          files: .github/workflows/lab-images.yml,.github/workflows/race-release.yml,.github/workflows/environment-release.yml,.github/workflows/environment-e2e.yml,.github/workflows/shared-feasibility.yml,.github/workflows/shared-release.yml,.github/workflows/cat-lab.yml,.github/workflows/overgraph.yml,.github/workflows/principal-e2e.yml,.github/workflows/soulmate-core-e2e.yml,.github/workflows/titanic-frontend-review.yml,.github/workflows/yummy-frontend-review.yml,.github/workflows/facts-frontend-review.yml,.github/workflows/oouch-frontend-review.yml,.github/workflows/principal-frontend-review.yml,.github/workflows/shared-frontend-review.yml,.github/workflows/permx-e2e.yml,.github/workflows/challenge-progressive-content.yml
       - name: Compile legacy image migration utility
         run: python3 -m py_compile scripts/migrate_legacy_lab_images.py
       - name: Validate Academy taxonomy, existing labs and planned scenarios

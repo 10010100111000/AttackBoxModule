@@ -1,0 +1,223 @@
+name: PermX image and player E2E
+
+on:
+  push:
+    branches:
+      - main
+      - lab/htb-permx
+    paths:
+      - "labs/permx/**"
+      - "challenges/permx-web/**"
+      - "challenges/permx-user/**"
+      - "challenges/permx-root/**"
+      - ".github/workflows/permx-e2e.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "labs/permx/**"
+      - "challenges/permx-web/**"
+      - "challenges/permx-user/**"
+      - "challenges/permx-root/**"
+      - ".github/workflows/permx-e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  permx:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Python E2E dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-venv
+          python3 -m venv .venv
+          . .venv/bin/activate
+          pip install --disable-pip-version-check requests paramiko
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+
+      - name: Validate versioned Flags and progressive Challenges
+        run: python3 labs/permx/tests/manifest_check.py
+
+      - name: Build the single-container target
+        run: docker build --pull -t trytopwn/permx:e2e -f labs/permx/Dockerfile labs/permx
+
+      - name: Ensure image history does not disclose the reused training credential
+        run: |
+          if docker history --no-trunc --format='{{.CreatedBy}}' trytopwn/permx:e2e | grep -F '03F6lY3uXAP2bkW8'; then
+            echo 'Training credential leaked into an image build layer' >&2
+            exit 1
+          fi
+
+      - name: Start target
+        run: docker run -d --name permx-e2e -p 18080:80 -p 12222:22 trytopwn/permx:e2e
+
+      - name: Wait for target health and check loopback-only MariaDB
+        run: |
+          for attempt in $(seq 1 80); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' permx-e2e)"
+            if [ "$status" = "healthy" ]; then
+              break
+            fi
+            if [ "$status" = "unhealthy" ]; then
+              docker logs permx-e2e
+              exit 1
+            fi
+            sleep 3
+          done
+          test "$(docker inspect --format='{{.State.Health.Status}}' permx-e2e)" = "healthy"
+          test -z "$(docker port permx-e2e 3306/tcp || true)"
+          docker exec permx-e2e sh -lc "ss -lnt | grep -E '127\.0\.0\.1:3306'"
+
+      - name: Ensure runtime filesystem contains the credential only in the intended config
+        run: |
+          if ! docker exec permx-e2e grep -qF '03F6lY3uXAP2bkW8' /var/www/chamilo/app/config/configuration.php; then
+            echo 'Expected Chamilo configuration credential is missing' >&2
+            exit 1
+          fi
+          hits="$(docker exec permx-e2e sh -lc "grep -R -F '03F6lY3uXAP2bkW8' /etc /opt /var/www /home /root 2>/dev/null | grep -v '^/var/www/chamilo/app/config/configuration.php:' || true")"
+          if [ -n "$hits" ]; then
+            echo "$hits" >&2
+            echo 'Training credential leaked outside configuration.php' >&2
+            exit 1
+          fi
+
+      - name: Target-runtime syntax and service checks
+        run: |
+          docker exec permx-e2e sh -lc 'find /var/www/chamilo -name "*.php" -print0 | xargs -0 -n1 php -l'
+          docker exec permx-e2e php -l /opt/permx/scripts/init_db.php
+          docker exec permx-e2e apache2ctl configtest
+          docker exec permx-e2e sshd -t
+          for script in labs/permx/scripts/entrypoint.sh labs/permx/system/acl.sh labs/permx/system/reset.sh labs/permx/scripts/healthcheck.sh; do
+            bash -n "$script"
+          done
+
+      - name: Record installed target component versions
+        run: |
+          docker exec permx-e2e dpkg-query -W -f='${binary:Package}=${Version}\n' apache2 libapache2-mod-php8.1 php8.1-cli php8.1-mysql mariadb-server mariadb-client openssh-server supervisor cron acl
+          docker exec permx-e2e php -v | head -n 1
+          docker exec permx-e2e mysql --version
+          docker exec permx-e2e sh -lc '/usr/sbin/sshd -V 2>&1 || true'
+          docker exec permx-e2e apache2 -v | head -n 2
+
+      - name: Container seed, ownership, Flag and loopback boundary checks
+        run: python3 labs/permx/tests/seed_check.py --container permx-e2e
+
+      - name: External normal business checks
+        run: python3 labs/permx/tests/business_check.py
+
+      - name: Independent Web, User and Root Challenges on separate clean targets
+        shell: bash
+        run: |
+          set -euo pipefail
+          cleanup_attacker() { docker rm -f permx-attacker >/dev/null 2>&1 || true; }
+          trap cleanup_attacker EXIT
+          docker run -d --name permx-attacker --network host \
+            -v "$GITHUB_WORKSPACE:/workspace" -w /workspace \
+            kalilinux/kali-last-release sleep infinity
+          docker exec permx-attacker bash -lc \
+            'apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y python3 python3-requests python3-paramiko ca-certificates util-linux'
+
+          wait_target() {
+            for attempt in $(seq 1 80); do
+              status="$(docker inspect --format='{{.State.Health.Status}}' permx-e2e)"
+              if [ "$status" = "healthy" ]; then return 0; fi
+              if [ "$status" = "unhealthy" ]; then docker logs permx-e2e; return 1; fi
+              sleep 3
+            done
+            docker logs permx-e2e
+            return 1
+          }
+          start_fresh_target() {
+            docker rm -f permx-e2e >/dev/null 2>&1 || true
+            docker run -d --name permx-e2e -p 18080:80 -p 12222:22 trytopwn/permx:e2e
+            wait_target
+          }
+          run_mode() {
+            local mode="$1"
+            echo "=== PermX independent Challenge mode: $mode ==="
+            docker exec permx-attacker bash -lc \
+              "runuser -u nobody -- env PERMX_MODE=$mode PYTHONDONTWRITEBYTECODE=1 python3 labs/permx/tests/player_e2e.py"
+          }
+
+          # Every mode gets its own clean target container.
+          start_fresh_target
+          run_mode web
+          start_fresh_target
+          run_mode user
+          start_fresh_target
+          run_mode root
+          echo "PASS: Web, User and Root Challenges each completed from a separate clean target."
+
+      - name: Recreate a clean target for browser and restart checks
+        run: |
+          docker rm -f permx-e2e >/dev/null 2>&1 || true
+          docker run -d --name permx-e2e -p 18080:80 -p 12222:22 trytopwn/permx:e2e
+          for attempt in $(seq 1 80); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' permx-e2e)"
+            if [ "$status" = "healthy" ]; then
+              break
+            fi
+            if [ "$status" = "unhealthy" ]; then
+              docker logs permx-e2e
+              exit 1
+            fi
+            sleep 3
+          done
+          test "$(docker inspect --format='{{.State.Health.Status}}' permx-e2e)" = "healthy"
+
+      - name: Desktop Chromium business-flow smoke
+        run: |
+          mkdir -p artifacts
+          chmod 0777 artifacts
+          docker run --rm --network host --ipc=host \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            -w /workspace \
+            mcr.microsoft.com/playwright/python:v1.56.0-noble \
+            bash -lc 'pip install --disable-pip-version-check playwright==1.56.0 && python labs/permx/tests/browser_smoke.py'
+
+      - name: Restart target and verify persistence
+        run: |
+          docker restart permx-e2e >/dev/null
+          for attempt in $(seq 1 80); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' permx-e2e)"
+            if [ "$status" = "healthy" ]; then
+              break
+            fi
+            if [ "$status" = "unhealthy" ]; then
+              docker logs permx-e2e
+              exit 1
+            fi
+            sleep 3
+          done
+          test "$(docker inspect --format='{{.State.Health.Status}}' permx-e2e)" = "healthy"
+          python3 labs/permx/tests/restart_check.py
+
+      - name: Upload browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: permx-browser-artifacts
+          path: artifacts
+          if-no-files-found: ignore
+
+      - name: Measure target image and runtime
+        run: |
+          docker image inspect trytopwn/permx:e2e --format='image_bytes={{.Size}}'
+          docker stats --no-stream permx-e2e
+
+      - name: Target logs
+        if: always()
+        run: docker logs permx-e2e || true
+
+      - name: Remove target and attacker
+        if: always()
+        run: |
+          docker rm -f permx-e2e || true
+          docker rm -f permx-attacker || true

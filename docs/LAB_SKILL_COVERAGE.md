@@ -2,15 +2,15 @@
 
 <!-- GENERATED FILE: edit the source JSON, then run scripts/generate_lab_skill_coverage.py -->
 
-**Snapshot:** 2026-12-17  
+**Snapshot:** 2026-12-22  
 **Source of truth:** `catalog/web-curriculum.json` and `catalog/web-competencies.json`
 
 本文以 **Lab 为统计单位**：打开一台 Lab，即可查看它明确考察的细分技能、仅实现但未专项映射的技能，以及对应的 E2E 状态。不要把“技术在攻击链中出现”自动等同于独立考察点。
 
 ## Overall coverage
 
-- **72** Labs in the current catalog: **70 Web Labs** and **2 non-Web/service Labs**.
-- **67 / 70** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
+- **73** Labs in the current catalog: **71 Web Labs** and **2 non-Web/service Labs**.
+- **68 / 71** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **93 / 222** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
 - **211** passing Lab-to-skill mappings across those 93 skills.
@@ -109,6 +109,7 @@
 | **overgraph** | graphql, nosql, xss, csrf, dom_vulnerabilities, ssrf, file_read, service_pivot | A connected hard Web-to-Linux scenario covering GraphQL introspection and resolver authorization, NoSQL operator semantics, browser-origin boundaries, AngularJS CSTI, media-parser SSRF/local file disclosure, SSH pivoting and a native memory-corruption boundary. | `graphql.introspection`<br>`graphql.idor`<br>`nosql.operator-auth-bypass`<br>`xss.client-template`<br>`dom_vulnerabilities.client-template`<br>`csrf.xss-combination`<br>`dom_vulnerabilities.open-redirect`<br>`ssrf.basic`<br>`file_read.wrapper-abuse` | — | E2E 通过 |
 | **pebbles** | sqli, cms_vulnerability | 历史版本栈与普通 UNION 不同 | `sqli.file-operations`<br>`cms_vulnerability.versioned-cve` | — | E2E 通过 |
 | **perfection** | ssti, information_disclosure, service_pivot | A real ERB template injection in the weighted-grade calculator leads to the Susan application account; the original published SHA-256 password hash is recovered with a full one-to-nine digit Hashcat mask, reused for real SSH authentication, and the account's sudo privilege boundary is verified to reach UID 0. | `ssti.expression`<br>`ssti.code-execution`<br>`information_disclosure.chain-credential` | `ssti.engine-detection` | E2E 通过 |
+| **permx** | file_upload, http_host, information_disclosure, service_pivot | 在单台双站点 Ubuntu 主机上连接 HTTP 主机发现、真实文件上传缺失认证、配置凭据泄露与跨服务复用，以及 sudo 授权脚本对符号链接和 ACL 的误用；Web、Linux User、Root 作为三道累计 Challenge 共享同一攻击链。 | `file_upload.unrestricted-upload`<br>`http_host.host-recon`<br>`information_disclosure.config-leak`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential` | — | E2E 已配置 |
 | **photobomb** | command_injection, auth_session | 文件处理输入面的命令注入 | `command_injection.basic-rce`<br>`command_injection.environment-manipulation` | — | E2E 通过 |
 | **pollution** | xxe, file_read, prototype_pollution, auth_session, service_pivot | Three cumulative Challenges exercise blind OOB XXE, business-role token handling, APR1 password cracking, Redis-backed session tampering, PHP Filter Chain, FastCGI pool identity boundaries and Node.js server-side prototype pollution. Each stage is independently started from a clean target and begins at the public IP entry with real virtual-host discovery. | `xxe.file-read`<br>`xxe.parameter-entity`<br>`xxe.blind-oob`<br>`file_read.lfi`<br>`file_read.wrapper-abuse`<br>`prototype_pollution.json-source`<br>`prototype_pollution.server-side`<br>`service_pivot.fastcgi-pool` | — | E2E 通过 |
 | **precious** | command_injection | 识别生成文件元数据并将组件版本线索映射到真实依赖漏洞 | `command_injection.basic-rce` | — | E2E 通过 |

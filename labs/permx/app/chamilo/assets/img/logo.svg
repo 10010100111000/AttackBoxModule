@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">PermX logo</title>
+  <rect width="64" height="64" rx="16" fill="#12314f"/>
+  <path d="M19 46V18h14.5c8.4 0 13.5 4.6 13.5 11.8 0 7.4-5.1 12.2-13.5 12.2h-6.3V46H19zm8.2-11.2h5.6c4.1 0 6.3-1.8 6.3-5 0-3-2.2-4.7-6.3-4.7h-5.6v9.7z" fill="#fff"/>
+  <circle cx="47" cy="45" r="6" fill="#28b8a5"/>
+</svg>

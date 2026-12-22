@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "updated_on": "2026-12-17",
-  "main_snapshot_commit": "c2b729e3f1a345b1442d7174063ed1f79e43fff9",
+  "updated_on": "2026-12-22",
+  "main_snapshot_commit": "c5cbcb4aba9619a32b99bafe069e7e58e858c834",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -2596,6 +2596,58 @@
         "perfection-web",
         "perfection-linux"
       ]
+    },
+    {
+      "id": "permx",
+      "path": "labs/permx",
+      "track": "web",
+      "provisional_difficulty": "easy",
+      "primary_category": "file_upload",
+      "secondary_categories": [
+        "http_host",
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "file_upload.unrestricted-upload",
+        "http_host.host-recon",
+        "information_disclosure.config-leak",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "implemented_skills": [
+        "file_upload.unrestricted-upload",
+        "http_host.host-recon",
+        "information_disclosure.config-leak",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "e2e_ci_status": "configured",
+      "e2e_ci_workflow": ".github/workflows/permx-e2e.yml",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "permx-web",
+        "permx-user",
+        "permx-root"
+      ],
+      "challenge_categories": {
+        "permx-web": "Web Security",
+        "permx-user": "Linux Fundamentals",
+        "permx-root": "Linux Privilege Escalation"
+      },
+      "release_version": "0.1.0",
+      "release_manifest": "labs/permx/flags/releases/0.1.0.json",
+      "skill_mapping_stage": "web_bigupload_upload_config_reuse_acl_symlink_three_flag_chain_ci_configured",
+      "note": "PermX 0.1.0 是单容器 Ubuntu 22.04 双站点目标：公开静态培训官网与 Chamilo 1.11.24 在线学习门户。保留真实上游 BigUpload 组件的未授权 post-unsupported 上传路径、configuration.php 数据库口令复用为 mtz SSH 密码，以及 /opt/acl.sh 经符号链接调用 setfacl 修改 /etc/sudoers 的提权链。专用工作流 .github/workflows/permx-e2e.yml 已配置镜像构建、Seed/权限/回环边界、正常业务、独立玩家 Web/User/Root E2E、Chromium 与重启验收；尚未取得首轮 CI 通过证据，GHCR 未发布。",
+      "variant_profile": {
+        "technology": "Ubuntu 22.04, Apache 2.4 with mod_php 8.1, PHP 8.1, MariaDB 10.6, OpenSSH 8.9p1, Chamilo 1.11.24 portal with pinned upstream BigUpload component",
+        "initial_discovery": "直接访问目标 IP 的 HTTP 入口收到 302 与 Location，由响应头得到培训官网域名；再以 Host 枚举 www 与 lms 等主机名，识别相同静态官网与 Chamilo 在线学习门户。",
+        "key_constraint_or_mechanism": "Chamilo 1.11.24 的 BigUpload.php 在 action=post-unsupported 时无需认证即可保存上传文件到可执行目录，PHP 以 www-data 运行；应用 configuration.php 的数据库口令复用为 mtz 的 SSH 密码；sudo 允许 mtz 执行 /opt/acl.sh，该脚本限制目标位于 /home/mtz 且不含 ..，但 [ -f ] 校验与 setfacl 均跟随符号链接，可经 /home/mtz 下的链接修改 /etc/sudoers ACL。",
+        "attack_path": "HTTP 302/Location 与 Host 枚举 -> lms 门户及公开 README -> BigUpload post-unsupported 未授权上传 PHP webshell -> www-data 读取 Web Flag 与 configuration.php 凭据 -> mtz SSH User Flag -> /opt/acl.sh 符号链接 setfacl 追加 sudoers -> Root Flag",
+        "incremental_learning_value": "在单台双站点 Ubuntu 主机上连接 HTTP 主机发现、真实文件上传缺失认证、配置凭据泄露与跨服务复用，以及 sudo 授权脚本对符号链接和 ACL 的误用；Web、Linux User、Root 作为三道累计 Challenge 共享同一攻击链。",
+        "confidence": "专用工作流 .github/workflows/permx-e2e.yml 已建立；等待 PR 阶段首次镜像构建、业务、三个独立 Flag 玩家 E2E、Chromium 与重启运行结果，当前尚无实测通过证据。"
+      }
     },
     {
       "id": "photobomb",

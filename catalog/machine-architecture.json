@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_on": "2026-12-07",
+  "updated_on": "2026-12-22",
   "purpose": "基于 machine-research.json 的公开索引标签，建立候选靶机技术栈指纹与潜在复用分组。此文件是研究索引，不是逐台源码审计或 Docker 兼容性结论。",
   "methodology": {
     "source": "catalog/machine-research.json inventories[].tags",
@@ -31,8 +31,8 @@
       "devops_and_management"
     ],
     "candidate_recorded": 168,
-    "existing_lab": 26,
-    "not_reviewed": 243,
+    "existing_lab": 27,
+    "not_reviewed": 242,
     "tagged_python_flask_records": 33,
     "tagged_python_flask_candidate_recorded": 9,
     "tagged_python_flask_existing_lab": 3,
@@ -1762,16 +1762,28 @@
       "name": "PermX",
       "platform": "htb",
       "difficulty": "Easy",
-      "inventory_status": "not_reviewed",
+      "inventory_status": "existing_lab",
       "signals": {
         "operating_systems": [
           "ubuntu"
         ],
         "runtimes": [
           "php"
+        ],
+        "frameworks_and_apps": [
+          "chamilo"
+        ],
+        "databases_and_stores": [
+          "mysql"
+        ],
+        "web_servers_and_proxies": [
+          "apache"
+        ],
+        "network_services": [
+          "ssh"
         ]
       },
-      "classification_status": "tag_inferred_unverified",
+      "classification_status": "source_reviewed",
       "record_key": "htb:permx"
     },
     {
