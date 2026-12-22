@@ -11,15 +11,19 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 }
 ?>
 <!DOCTYPE html>
-<html lang="en">
-<head><meta charset="utf-8"><title>FriendZone Portal Admin</title></head>
-<body style="font-family: Arial, sans-serif; margin: 50px;">
-  <h2>Portal Admin Login</h2>
-  <?php if ($message !== "") { echo "<p><b>" . htmlspecialchars($message) . "</b></p>"; } ?>
-  <form method="POST" action="/login.php">
-    <label>Username: <input type="text" name="username" required></label><br><br>
-    <label>Password: <input type="password" name="password" required></label><br><br>
-    <button type="submit">Login</button>
-  </form>
+<html>
+<head>
+  <title>FriendZone Portal Admin</title>
+</head>
+<body>
+  <center>
+    <h2>Login</h2>
+    <?php if ($message !== "") { echo "<p>" . htmlspecialchars($message) . "</p>"; } ?>
+    <form method="POST" action="/login.php">
+      Username: <input type="text" name="username" required><br><br>
+      Password: <input type="password" name="password" required><br><br>
+      <input type="submit" value="Login">
+    </form>
+  </center>
 </body>
 </html>

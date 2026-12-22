@@ -13,19 +13,23 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 }
 ?>
 <!DOCTYPE html>
-<html lang="en">
-<head><meta charset="utf-8"><title>FriendZone Admin Login</title></head>
-<body style="font-family: Arial, sans-serif; margin: 50px;">
-  <h2>FriendZone Admin Panel</h2>
-  <?php if ($logged_in): ?>
-    <p>Login successful! Visit <a href="/dashboard.php">/dashboard.php</a></p>
-  <?php else: ?>
-    <?php if ($error !== "") { echo "<p style='color:red;'>" . htmlspecialchars($error) . "</p>"; } ?>
-    <form method="POST" action="/login.php">
-      <label>Username: <input type="text" name="username" required></label><br><br>
-      <label>Password: <input type="password" name="password" required></label><br><br>
-      <button type="submit">Login</button>
-    </form>
-  <?php endif; ?>
+<html>
+<head>
+  <title>FriendZone Admin</title>
+</head>
+<body>
+  <center>
+    <h2>FriendZone Admin Login</h2>
+    <?php if ($logged_in): ?>
+      <p>Login successful! Visit <a href="/dashboard.php">/dashboard.php</a></p>
+    <?php else: ?>
+      <?php if ($error !== "") { echo "<p>" . htmlspecialchars($error) . "</p>"; } ?>
+      <form method="POST" action="/login.php">
+        Username: <input type="text" name="username" required><br><br>
+        Password: <input type="password" name="password" required><br><br>
+        <input type="submit" value="Login">
+      </form>
+    <?php endif; ?>
+  </center>
 </body>
 </html>

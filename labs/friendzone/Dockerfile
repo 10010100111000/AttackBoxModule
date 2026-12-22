@@ -26,7 +26,7 @@ RUN apk add --no-cache \
              /var/www/friendzone/admin \
              /var/www/friendzone/js/js \
              /var/www/admin/images \
-             /var/www/uploads \
+             /var/www/uploads/files \
              /var/www/friendzoneportal \
              /var/www/friendzoneportaladmin \
              /var/www/empty404 \

@@ -5,12 +5,12 @@ tags:
   - SMB
   - DNS
   - LFI
-summary: "从外部入口出发，完整排查 FriendZone 主机的网络服务、应用配置与定时任务权限边界，验证本地最高权限隔离。"
+summary: "从外部入口出发，完整排查 FriendZone 主机的网络服务、应用配置与用户权限隔离，验证最高权限边界。"
 level: easy
 lab: friendzone
 ---
 
-FriendZone 主机承担了多域名 Web 服务与内部文件共享任务。请从给定目标独立开展评估，梳理外部服务暴露面、系统用户凭据隔离以及高权限定时任务的执行依赖，验证主机权限边界。
+FriendZone 主机已纳入本次安全评估。请从给定目标独立开展调查，梳理外部服务暴露面、应用凭据管理以及本地高权限执行依赖，验证主机权限边界。
 
 ~~~quiz
 title: 凭据文件所在的共享目录
@@ -27,7 +27,7 @@ hint: |
 title: 普通用户主机记录
 kind: flag
 prompt: |
-  提交 `/home/friend/user.txt` 中保存的完整 Flag。
+  提交普通主机用户家目录下 `user.txt` 中保存的完整 Flag。
 answer: "TTP{friendzone_user_e4a1c9b2}"
 match: trim
 hint: |
@@ -49,9 +49,9 @@ hint: |
 title: Root 权限记录
 kind: flag
 prompt: |
-  提交 `/root/root.txt` 中保存的完整 Flag。
+  提交 Root 权限目录下 `root.txt` 中保存的完整 Flag。
 answer: "TTP{friendzone_root_7f3d8a05}"
 match: trim
 hint: |
-  检查高权限 Python 脚本导入的标准库模块权限，验证是否存在可被当前用户修改的依赖文件。
+  检查高权限脚本导入的标准库模块权限，验证是否存在可被当前用户修改的依赖文件。
 ~~~

@@ -4,12 +4,12 @@ tags:
   - DNS
   - SMB
   - LFI
-summary: "FriendZone 正在测试内部图片管理面板与多域门户，请通过服务枚举与 Web 应用分析验证外部入口的访问控制边界。"
+summary: "FriendZone 正在上线测试版门户与后台服务，请排查目标暴露的网络服务与 Web 应用，验证访问控制边界。"
 level: easy
 lab: friendzone
 ---
 
-FriendZone 正在部署其企业门户与测试版后台面板。请对目标环境暴露的 Web 应用与关联网络服务进行枚举分析，验证认证边界并取得普通用户权限下的验证标记。
+FriendZone 正在部署其门户网站与测试版后台。请对目标环境暴露的 Web 应用与关联网络服务开展安全评估，定位隐藏入口与认证边界风险，取得普通用户权限下的验证标记。
 
 访问入口：`http://<靶机IP>/`。
 
@@ -39,7 +39,7 @@ hint: |
 title: 普通用户主机记录
 kind: flag
 prompt: |
-  提交 `/home/friend/user.txt` 中保存的完整 Flag。
+  提交普通主机用户家目录下 `user.txt` 中保存的完整 Flag。
 answer: "TTP{friendzone_user_e4a1c9b2}"
 match: trim
 hint: |
