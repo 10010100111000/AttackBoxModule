@@ -14,6 +14,7 @@
     "smtp": "TTP{footprinting_smtp_4d81a7}",
     "imap": "TTP{footprinting_imap_7c20b5}",
     "pop3": "TTP{footprinting_pop3_9a31e6}",
-    "ldap": "TTP{footprinting_ldap_2f64c8}"
+    "ldap": "TTP{footprinting_ldap_2f64c8}",
+    "mysql": "TTP{footprinting_mysql_1e72d4}"
   }
 }
