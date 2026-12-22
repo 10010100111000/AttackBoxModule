@@ -127,6 +127,9 @@ jobs:
               slugs.add(slug)
               if slug not in image_entries:
                   raise SystemExit(f'{slug}: Dockerfile exists but no catalog/lab-images.json entry exists')
+              if image_entries[slug].get('status') == 'blocked':
+                  print(f'{slug}: release is explicitly blocked in Catalog; skipping image publication')
+                  continue
               image = f'attackbox-lab-check:{slug}'
               items.append({'context': directory.relative_to(repo).as_posix(), 'slug': slug, 'image': image})
 
