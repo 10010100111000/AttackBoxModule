@@ -667,7 +667,13 @@
         "command_injection",
         "auth_session"
       ],
-      "validated_skills": [],
+      "validated_skills": [
+        "file_read.double-decode",
+        "deserialization.magic-methods",
+        "information_disclosure.config-leak",
+        "information_disclosure.chain-credential",
+        "command_injection.basic-rce"
+      ],
       "implemented_skills": [
         "file_read.double-decode",
         "deserialization.magic-methods",
@@ -675,33 +681,41 @@
         "information_disclosure.chain-credential",
         "command_injection.basic-rce"
       ],
-      "lab_ci_status": "unverified",
-      "evidence": null,
-      "note": "HTB BroScience 单容器复刻正在进行。已建立原题 PHP 页面/业务、双重解码文件读取、时间种子激活码、已认证 AvatarInterface 反序列化、PostgreSQL salted-MD5/SSH 与 Root 证书 CN 命令注入路径；三个 Challenge 与三枚版本化 Flag 已建立。完整玩家 E2E 尚未通过，不能视为可发布。",
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51036022982",
+      "note": "HTB BroScience 单容器复刻，已通过一台全新目标上的完整 Web → User → Root 玩家攻击链。真实双重 URL 解码读取 PHP 源码、时间种子激活码、已认证 AvatarInterface::__wakeup 文件写入、PostgreSQL MD5(NaCl + password) 离线恢复、bill SSH、证书 Subject CN 二次 Bash 解析均取得对应 Flag。桌面 Chromium 正常页面/导航、注册激活、评论、资料修改、登出重登、容器重启持久性均通过。Web Flag 是 TryToPwn 新增业务记录；原题 User/Root 权限边界保留。PR #377 待合并，GHCR 尚未发布。",
       "variant_profile": {
         "technology": "Debian Bullseye, Apache, PHP 7.4, PostgreSQL 13, OpenSSH, cron, OpenSSL",
         "initial_discovery": "直接访问目标 IP 的 HTTP/HTTPS 默认站点；无额外 VHost",
         "key_constraint_or_mechanism": "双重 URL 解码绕过路径过滤；登录后 user-prefs 反序列化；srand(time()) 激活码；MD5(NaCl + password)；Root 证书 Subject CN 被二次 Bash 解析",
         "attack_path": "Image path double-decode -> PHP source disclosure -> time-seeded activation -> authenticated AvatarInterface::__wakeup -> www-data Web Flag -> PostgreSQL hash -> offline recovery -> SSH bill/User Flag -> Root cron certificate CN command injection -> Root Flag",
         "incremental_learning_value": "三道独立起步的渐进 Challenge，覆盖真实 PHP 文件读取与反序列化、账户/凭据分析、SSH 初始访问和 Linux Cron/证书处理权限边界",
-        "confidence": "公开 Writeup 交叉核对；实现和完整玩家 E2E 仍在进行"
+        "confidence": "One fresh target passed the complete Web -> User -> Root player path, normal business flows, desktop Chromium smoke, and restart persistence in Actions run #51036022982."
       },
-      "e2e_ci_status": "pending",
+      "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/broscience-e2e.yml",
-      "e2e_ci_evidence": null,
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51036022982",
       "challenge_slugs": [
-        "broscience-web",
-        "broscience-user",
-        "broscience-root"
+        "challenges/broscience-web/健身社区的图片服务.md",
+        "challenges/broscience-user/社区账户与主机访问.md",
+        "challenges/broscience-root/证书维护任务审查.md"
       ],
       "staged_flag_e2e": {
-        "status": "pending",
-        "web": "pending",
-        "user": "pending",
-        "root": "pending",
-        "scope": "计划使用一个全新目标实例执行完整 Web -> User -> Root 链，并在真实路径上逐一断言三枚 Flag；共享前缀不重复启动。"
+        "status": "passed",
+        "web": "passed",
+        "user": "passed",
+        "root": "passed",
+        "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51036022982",
+        "scope": "One fresh target, one uninterrupted player path: public Web entry -> Web Flag -> PostgreSQL hash recovery and SSH bill/User Flag -> certificate CN command injection/Root Flag. The same run verifies normal community business, desktop Chromium navigation, service health and restart persistence. The integrated Root Challenge accumulates Web, User and Root Flags; Web and User Challenges remain independently startable from the public entry."
       },
-      "e2e_ci_type": "dedicated_lab_full_chain"
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "skill_mapping_stage": "single_target_cumulative_web_user_root_player_e2e_and_restart_persistence_passed",
+      "e2e_ci_commit": "f1f8e65fdd1eee1114bc62cbd3d4ba401e12c5c0",
+      "challenge_categories": {
+        "challenges/broscience-web/健身社区的图片服务.md": "Web Security",
+        "challenges/broscience-user/社区账户与主机访问.md": "Linux Fundamentals",
+        "challenges/broscience-root/证书维护任务审查.md": "Linux Privilege Escalation"
+      }
     },
     {
       "id": "bountyhunter",
@@ -2339,6 +2353,78 @@
       "skill_mapping_stage": "three_independent_fresh_seller_http_stages_and_cumulative_flags_verified"
     },
     {
+      "id": "mailroom",
+      "path": "labs/mailroom",
+      "track": "web",
+      "provisional_difficulty": "hard",
+      "primary_category": "xss",
+      "secondary_categories": [
+        "nosql",
+        "cors",
+        "command_injection",
+        "auth_session",
+        "information_disclosure"
+      ],
+      "validated_skills": [
+        "xss.stored",
+        "xss.cross-user-action",
+        "cors.credentialed-cors",
+        "nosql.operator-auth-bypass",
+        "nosql.regex-filter",
+        "command_injection.basic-rce",
+        "information_disclosure.chain-credential"
+      ],
+      "implemented_skills": [
+        "xss.stored",
+        "xss.cross-user-action",
+        "cors.credentialed-cors",
+        "nosql.operator-auth-bypass",
+        "nosql.regex-filter",
+        "command_injection.basic-rce",
+        "information_disclosure.chain-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51033760038",
+      "note": "Mailroom one-target cumulative Web -> User -> Root main-branch E2E #101 passed from one fresh target with an independent non-root network player. It verified the real Chromium stored-XSS review, credentialed CORS/XSRF path, MongoDB operator/regex authentication bypass, Tristan SSH and mailbox 2FA, inquiry command injection, Gitea remote credential disclosure, Matthew credential reuse, live kpcli strace including the original backspace input, all five KeePass Root-group entries, and the actual Root Flag. The same run restarted that target and verified MongoDB inquiries/files, runtime secrets, KeePass database, public pages, Gitea repository and external Staff Panel denial. Image size 646,393,542 bytes; peak full-chain memory 387.7 MiB and 169 PIDs; after restart 382.5 MiB and 147 PIDs. Hostnames are mapped to the platform's .ttp namespace.",
+      "variant_profile": {
+        "technology": "Debian 12, Apache/PHP, MongoDB 7.0, Gitea 1.22.0, Chromium reviewer, OpenSSH, kpcli 3.8.1, KDBX3 and strace",
+        "initial_discovery": "Public mailroom business website and customer inquiry form; a real Chromium reviewer processes submitted inquiries",
+        "key_constraint_or_mechanism": "Stored XSS in reviewed inquiry -> credentialed cross-origin staff-panel access -> MongoDB operator/regex authentication bypass -> local mailbox 2FA -> inquiry command injection -> Gitea remote credential disclosure -> credential reuse -> strace of a live kpcli password read with backspace interpretation -> KeePass Root entry",
+        "attack_path": "Public mailroom site -> stored inquiry XSS in Chromium -> credentialed CORS/XSRF -> NoSQL operator/regex auth bypass -> Tristan SSH -> mailbox 2FA -> staff review session -> inquiry command injection -> Gitea staffroom remote credential -> Matthew SSH/User Flag -> live kpcli strace -> KeePass KDBX3 -> root acc credential -> su/Root Flag",
+        "incremental_learning_value": "One coherent Web-to-Linux chain combining real browser review, CORS trust, NoSQL authentication bypass, regex side-channel, mailbox-backed 2FA, command injection, Git credential reuse and Linux process tracing. The Web Challenge and Root Challenge can each start from a fresh initial target; one cumulative full-chain E2E verifies the shared prefix and every Flag.",
+        "confidence": "Main-branch independent non-root player E2E #101 passed all Web, User and Root Flags in one uninterrupted fresh-target run; same-run restart persistence and external service-boundary checks passed. GHCR v1.0.0 was published by main image workflow #3385."
+      },
+      "skill_mapping_stage": "single_target_cumulative_web_user_root_player_e2e_and_restart_persistence_passed",
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/mailroom-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51033760038",
+      "e2e_ci_commit": "9647768affff8b173cb14b5d973a1222c0824981",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "challenges/mailroom-web/Mailroom Web.md",
+        "challenges/mailroom-root/Mailroom Root.md"
+      ],
+      "challenge_categories": {
+        "challenges/mailroom-web/Mailroom Web.md": "Web Security",
+        "challenges/mailroom-root/Mailroom Root.md": "Linux Privilege Escalation"
+      },
+      "staged_flag_e2e": {
+        "status": "passed",
+        "web": "passed",
+        "user": "passed",
+        "root": "passed",
+        "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51033760038",
+        "scope": "Main-branch independent non-root player E2E #101 passed on one fresh target. The uninterrupted Root Challenge path starts at the public Web entry and obtains Web, User and Root Flags in order; the Web Challenge is the same independently playable initial prefix. The same run restarts the target and checks service/data persistence."
+      },
+      "release_version": "1.0.0",
+      "release_manifest": "labs/mailroom/flags/releases/1.0.0.json",
+      "image_size_bytes": 646392606,
+      "runtime_memory_mib": 385.9,
+      "runtime_pids": 165,
+      "post_restart_memory_mib": 381,
+      "post_restart_pids": 147
+    },
+    {
       "id": "metatwo",
       "path": "labs/metatwo",
       "track": "web",
@@ -2377,8 +2463,8 @@
       "skill_mapping_stage": "bookingpress_sqli_wordpress_media_wav_ixml_xxe_ftp_ssh_passpie_full_chain_e2e_passed",
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/metatwo.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51003560920",
-      "e2e_ci_commit": "70ff365b7d630ea40633897841533e61bd7e8844",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51005090413",
+      "e2e_ci_commit": "d37ce092cf50f7b42278f54eab756763311e101e",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "challenge_slugs": [
         "challenges/metatwo/MetaTwo.md"
