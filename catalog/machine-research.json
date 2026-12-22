@@ -73,9 +73,9 @@
         "existing_lab": 51,
         "not_reviewed": 204,
         "completed": 3,
-        "merged_main_ghcr_published": 1,
+        "merged_main_ghcr_published": 2,
         "implementation_in_progress": 1,
-        "e2e_passed_pending_merge": 4
+        "e2e_passed_pending_merge": 3
       }
     },
     "offsec_pg_linux": {
@@ -106,8 +106,8 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": "broscience",
-    "note": "当前继续完成 HTB BroScience：最终主线同步版本的完整 Web → User → Root、桌面 Chromium 与重启验收均通过；PR #377 待合并，GHCR 尚未发布。",
+    "recommended_next": null,
+    "note": "HTB BroScience 已完成、合并 main 并发布 GHCR 1.0.0。尚未选定下一台新靶机。",
     "items": [
       {
         "platform": "htb",
@@ -688,7 +688,7 @@
         "platform": "htb",
         "id": "broscience",
         "name": "BroScience",
-        "status": "e2e_passed_pending_merge",
+        "status": "completed",
         "priority": "P1",
         "queue_order": 22,
         "scope": "faithful_single_machine_reconstruction",
@@ -708,7 +708,7 @@
           "information_disclosure.chain-credential",
           "command_injection.basic-rce"
         ],
-        "note": "HTB BroScience 原题复刻、正常业务、三道独立起步 Challenge、三枚版本化 Flag 和完整玩家链均已完成；Actions #51041029587 在一台全新目标上通过 Web → User → Root、桌面 Chromium 与重启持久性。PR #377 待合并；GHCR 尚未发布。",
+        "note": "HTB BroScience 已合并 main 并发布 GHCR 1.0.0。主分支完整玩家 E2E #51049878274、正常业务、桌面 Chromium 和重启持久性均通过；Web/User/Root 三枚 Flag 与 Manifest 一致。",
         "challenges": [
           "broscience-web",
           "broscience-user",
@@ -719,24 +719,44 @@
           "normal_business": "passed",
           "restart_persistence": "passed",
           "desktop_chromium": "passed",
-          "ghcr_publication": "not_started",
-          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51041029587",
-          "commit": "d21b57f8e84fef4fb09538d6c2fcc2aa7e519898"
-        }
+          "ghcr_publication": "published",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049878274",
+          "commit": "89fecd703e766fb61122522f73798053864016f7",
+          "pr_number": 377,
+          "merge_commit": "89fecd703e766fb61122522f73798053864016f7",
+          "image_version": "1.0.0",
+          "image": "ghcr.io/10010100111000/attackbox-labs:broscience-v1.0.0",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:broscience-sha-89fecd703e76",
+          "digest": "sha256:db42795cdb97f4e0106ba419a10867582a326805608d5ea6a17891afda0accf2",
+          "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049877825"
+        },
+        "merge_status": "merged_main_ghcr_published",
+        "pr_number": 377,
+        "merge_commit": "89fecd703e766fb61122522f73798053864016f7"
       }
     ],
-    "selected_next_new_lab": "broscience",
+    "selected_next_new_lab": null,
     "active_lab": {
-      "id": "previse",
-      "branch": "lab/htb-previse",
-      "status": "implementation_in_progress",
-      "evidence": null,
+      "id": "broscience",
+      "branch": "lab/htb-broscience",
+      "status": "completed",
       "challenges": [
-        "previse-web",
-        "previse-root"
+        "challenges/broscience-web/健身社区的图片服务.md",
+        "challenges/broscience-user/社区账户与主机访问.md",
+        "challenges/broscience-root/证书维护任务审查.md"
       ],
-      "note": "Source First 已完成初步证据核对；单容器目标和两个渐进 Challenge 已建立。构建与独立玩家 E2E 尚待执行。",
-      "pull_request": null
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049878274",
+      "note": "PR #377 已合并 main；主分支完整 Web → User → Root E2E、正常业务、桌面 Chromium、重启持久性通过；GHCR 1.0.0 已发布。",
+      "pull_request": {
+        "number": 377,
+        "url": "https://github.com/10010100111000/AttackBoxModule/pull/377",
+        "merged": true,
+        "merge_commit": "89fecd703e766fb61122522f73798053864016f7"
+      },
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:broscience-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:broscience-sha-89fecd703e76",
+      "image_digest": "sha256:db42795cdb97f4e0106ba419a10867582a326805608d5ea6a17891afda0accf2",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049877825"
     }
   },
   "inventories": {
@@ -12618,13 +12638,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "07 Jan 2023",
-        "status": "e2e_passed_pending_merge",
+        "status": "merged_main_ghcr_published",
         "existing_lab_id": null,
         "priority": "P1",
         "queue_order": 22,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "用户于 2026-12-22 选定；HTB BroScience 已在 lab/htb-broscience 完成单容器复刻，并通过一个全新目标上的完整 Web → User → Root E2E、桌面 Chromium 业务检查和重启持久性。PR #377 待合并。",
+        "selection_note": "用户于 2026-12-22 选定；单容器复刻完成，主分支完整 Web → User → Root E2E、桌面 Chromium 和重启持久性通过；PR #377 已合并，GHCR 1.0.0 已发布。",
         "tags": [
           "php",
           "feroxbuster",
@@ -12647,7 +12667,25 @@
           "challenges/broscience-web/健身社区的图片服务.md",
           "challenges/broscience-user/社区账户与主机访问.md",
           "challenges/broscience-root/证书维护任务审查.md"
-        ]
+        ],
+        "merge_status": "merged_main_ghcr_published",
+        "pr_number": 377,
+        "merge_commit": "89fecd703e766fb61122522f73798053864016f7",
+        "implementation_evidence": {
+          "workflow": ".github/workflows/broscience-e2e.yml",
+          "status": "merged_main_full_chain_e2e_passed_ghcr_published",
+          "ci_scope": "One fresh target, one uninterrupted external player path: public Web entry -> Web Flag -> PostgreSQL hash recovery and SSH bill/User Flag -> certificate Subject CN command injection/Root Flag. The same run verifies normal community business, desktop Chromium navigation, service health and restart persistence.",
+          "full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049878274",
+          "ci_commit": "89fecd703e766fb61122522f73798053864016f7",
+          "ghcr_published": true,
+          "worker_deployed": false,
+          "ghcr_image": "ghcr.io/10010100111000/attackbox-labs:broscience-v1.0.0",
+          "ghcr_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:broscience-sha-89fecd703e76",
+          "ghcr_digest": "sha256:db42795cdb97f4e0106ba419a10867582a326805608d5ea6a17891afda0accf2",
+          "image_version": "1.0.0",
+          "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049877825"
+        },
+        "note": "PR #377 已合并到 main（commit 89fecd703e766fb61122522f73798053864016f7）。主分支独立玩家完整 Web → User → Root E2E #51049878274 通过；三枚 Flag 与 Release Manifest 精确一致，正常业务、桌面 Chromium、重启持久性通过。GHCR 已发布 broscience-v1.0.0 与不可变标签 broscience-sha-89fecd703e76，digest sha256:db42795cdb97f4e0106ba419a10867582a326805608d5ea6a17891afda0accf2。"
       }
     ],
     "offsec_pg_linux": [
@@ -13916,17 +13954,27 @@
     "next_phase": "single_machine_reconstruction_then_evidence_based_consolidation",
     "user_approved_exception": "The frozen candidate set is not expanded proactively. A single additional source machine may be added only after explicit user approval; HTB CodePartTwo was explicitly approved on 2026-12-05."
   },
-  "selected_next_new_lab": "broscience",
+  "selected_next_new_lab": null,
   "active_lab": {
     "id": "broscience",
     "branch": "lab/htb-broscience",
-    "status": "e2e_passed_pending_merge",
+    "status": "completed",
     "challenges": [
       "challenges/broscience-web/健身社区的图片服务.md",
       "challenges/broscience-user/社区账户与主机访问.md",
       "challenges/broscience-root/证书维护任务审查.md"
     ],
-    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51041029587",
-    "note": "最终 PR head 完整 Web → User → Root 玩家 E2E、正常业务、桌面 Chromium、重启持久性均通过；PR #377 待合并，镜像未发布。"
+    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049878274",
+    "note": "PR #377 已合并 main；主分支完整 Web → User → Root E2E、正常业务、桌面 Chromium、重启持久性通过；GHCR 1.0.0 已发布。",
+    "pull_request": {
+      "number": 377,
+      "url": "https://github.com/10010100111000/AttackBoxModule/pull/377",
+      "merged": true,
+      "merge_commit": "89fecd703e766fb61122522f73798053864016f7"
+    },
+    "published_image": "ghcr.io/10010100111000/attackbox-labs:broscience-v1.0.0",
+    "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:broscience-sha-89fecd703e76",
+    "image_digest": "sha256:db42795cdb97f4e0106ba419a10867582a326805608d5ea6a17891afda0accf2",
+    "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049877825"
   }
 }
