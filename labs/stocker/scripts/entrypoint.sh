@@ -2,14 +2,30 @@
 set -euo pipefail
 mkdir -p /var/run/sshd /var/lib/mongodb /var/log/mongodb
 chown -R mongodb:mongodb /var/lib/mongodb /var/log/mongodb
-mongod --auth --bind_ip 127.0.0.1 --port 27017 --dbpath /var/lib/mongodb --logpath /var/log/mongodb/mongod.log --fork --wiredTigerCacheSizeGB 0.25
+
+# Bootstrap the application account while MongoDB is bound to loopback only.
+mongod --bind_ip 127.0.0.1 --port 27017 --dbpath /var/lib/mongodb --logpath /var/log/mongodb/mongod.log --fork --wiredTigerCacheSizeGB 0.25
 for attempt in $(seq 1 30); do
   if mongo --quiet admin --eval "db.adminCommand('ping').ok" 2>/dev/null | grep -q '^1$'; then break; fi
   sleep 1
 done
-if ! mongo --quiet admin --eval "db.auth('dev','IHeardPassphrasesArePrettySecure')" 2>/dev/null | grep -q '^1$'; then
+EXISTS="$(mongo --quiet admin --eval "db.getUser('dev') ? 1 : 0" 2>/dev/null | tail -n 1)"
+if [ "$EXISTS" != "1" ]; then
   mongo --quiet admin --eval "db.createUser({user:'dev',pwd:'IHeardPassphrasesArePrettySecure',roles:[{role:'readWrite',db:'dev'}]})"
 fi
+mongo --quiet admin --eval "db.shutdownServer()" >/dev/null 2>&1 || true
+for attempt in $(seq 1 30); do
+  if ! pgrep -x mongod >/dev/null; then break; fi
+  sleep 1
+done
+
+mongod --auth --bind_ip 127.0.0.1 --port 27017 --dbpath /var/lib/mongodb --logpath /var/log/mongodb/mongod.log --fork --wiredTigerCacheSizeGB 0.25
+for attempt in $(seq 1 30); do
+  if mongo --quiet admin --eval "db.auth('dev','IHeardPassphrasesArePrettySecure') && db.adminCommand('ping').ok" 2>/dev/null | grep -q '^1$'; then break; fi
+  sleep 1
+done
+mongo --quiet admin --eval "db.auth('dev','IHeardPassphrasesArePrettySecure') && db.adminCommand('ping').ok" 2>/dev/null | grep -q '^1$'
+
 APP_PASSWORD="$(sed -n 's/.*mongodb:\/\/dev:\([^@]*\)@.*/\1/p' /var/www/dev/index.js | head -n 1)"
 test -n "$APP_PASSWORD"
 printf 'angoose:%s\n' "$APP_PASSWORD" | chpasswd
