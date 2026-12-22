@@ -2535,6 +2535,65 @@
       "post_restart_pids": 147
     },
     {
+      "id": "magic",
+      "path": "labs/magic",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "sqli",
+      "secondary_categories": [
+        "file_upload",
+        "information_disclosure",
+        "command_injection"
+      ],
+      "validated_skills": [
+        "sqli.auth-bypass",
+        "file_upload.polyglot",
+        "information_disclosure.chain-credential",
+        "command_injection.environment-manipulation"
+      ],
+      "implemented_skills": [
+        "sqli.auth-bypass",
+        "file_upload.polyglot",
+        "information_disclosure.chain-credential",
+        "command_injection.environment-manipulation"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51099125052",
+      "note": "HTB Magic reconstruction. PR-head CI #51099125052 passed one fresh-target external-player Web -> User -> Root path. SQLi login bypass, valid JPEG/PHP polyglot upload, www-data Web Flag, database admin-record password recovery, su to theseus/User Flag, and SUID sysinfo PATH hijack/Root Flag all passed. Desktop Chromium business acceptance, local assets/font, upload persistence, container health and all three Manifest 0.1.0 Flag comparisons also passed. Image publication awaits merge to main.",
+      "variant_profile": {
+        "technology": "Ubuntu 18.04, Apache 2.4, PHP 7.3.33 mod_php, MySQL 5.7.42, OpenSSH, C++ SUID sysinfo",
+        "initial_discovery": "Public image gallery and member login page",
+        "key_constraint_or_mechanism": "SQLi authentication bypass; EXIF-validated JPEG/PHP polyglot upload; Apache FilesMatch PHP handler; database admin password reuse; root-owned SUID sysinfo invoking lshw through PATH",
+        "attack_path": "Public gallery -> SQLi login bypass -> JPEG/PHP upload -> www-data Web Flag -> MySQL config/admin record -> su theseus/User Flag -> SUID sysinfo PATH hijack -> Root Flag",
+        "incremental_learning_value": "A single target teaches Web authentication bypass and upload validation, credential recovery and local account reuse, then a concrete SUID/PATH privilege boundary.",
+        "confidence": "Fresh-target external-player E2E #51099125052 passed all three Manifest Flags; desktop Chromium business acceptance and container health passed."
+      },
+      "skill_mapping_stage": "single_target_external_player_web_user_root_full_chain_e2e_passed",
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/magic-browser-smoke.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51099125052",
+      "e2e_ci_commit": "68715d7e987fc4ec5c97e65e9caf027f7257dd8a",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "challenges/magic-web/Magic Web.md",
+        "challenges/magic/Magic.md"
+      ],
+      "challenge_categories": {
+        "challenges/magic-web/Magic Web.md": "Web Security",
+        "challenges/magic/Magic.md": "Linux Privilege Escalation"
+      },
+      "staged_flag_e2e": {
+        "status": "passed",
+        "web": "passed",
+        "user": "passed",
+        "root": "passed",
+        "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51099125052",
+        "scope": "One fresh target and one uninterrupted external attacker path: SQLi login bypass -> valid JPEG/PHP upload -> Web Flag -> database admin-record password reuse -> su theseus/User Flag -> SUID sysinfo PATH hijack/Root Flag. All three retrieved values matched the immutable 0.1.0 release manifest.",
+        "browser_business": "passed",
+        "container_health": "passed"
+      }
+    },
+    {
       "id": "metatwo",
       "path": "labs/metatwo",
       "track": "web",
