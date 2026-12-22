@@ -451,10 +451,10 @@ Windows RDP、WinRM、AD/Kerberos、IPMI、Oracle TNS、MSSQL。它们不属于�
 ### 修订后的候选范围
 
 - **A 组原型池**：FTP、SSH、Telnet、DNS、SMTP、IMAP、POP3、SMB/Samba、rsync、TFTP、SNMP、LDAP、MariaDB/MySQL、PostgreSQL、Redis、Memcached、WebDAV、RSH、Finger。
-- **B 组验证池**：MongoDB、RADIUS、distccd、一个 R-services 协议、IRC、RMI、VNC、AJP。
+- **B 组验证池**：MongoDB、RADIUS、distccd、rlogin / rexec、IRC、RMI、VNC、AJP。
 - **当前排除**：NFS Server（运行权限不满足）、Windows RDP、WinRM、AD/Kerberos、IPMI、Oracle TNS、MSSQL。
 
-上述 A 组仍是原型优先级，不表示 17 个服务可以在默认 512 MB 下无条件同时运行。若资源测试不达标，应先优化服务配置或将高开销组件移入 B 组；不能牺牲每个服务独立 Flag 和真实协议行为来降低成本。
+上述 A 组仍是原型优先级，不表示 19 个服务可以在默认 512 MB 下无条件同时运行。若资源测试不达标，应先优化服务配置或将高开销组件移入 B 组；不能牺牲每个服务独立 Flag 和真实协议行为来降低成本。
 
 
 ## 22. 字典来源锁定（研究基线）
@@ -620,7 +620,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 - 新增 Challenge：`footprinting-rsh`；E2E 攻击端使用独立的 `rsh-redone-client`。
 - 目标镜像不保留 RSH/Rlogin 客户端，客户端只放在独立攻击端。
 
-**状态：已完成独立协议 E2E，并计入上面的 18 项已验证基线。** 测试确认客户端通过 TCP 514 建立 RSH 会话，在目标端以 `support` 身份执行命令并读取独立 Flag；保留了 RSH 对保留源端口及 `.rhosts` 文件所有权/权限的实际检查。
+**状态：已完成独立协议 E2E，并计入上面的 19 项已验证基线。** 测试确认客户端通过 TCP 514 建立 RSH 会话，在目标端以 `support` 身份执行命令并读取独立 Flag；保留了 RSH 对保留源端口及 `.rhosts` 文件所有权/权限的实际检查。
 
 
 ## 29. Finger 用户信息服务（已完成协议验收）
