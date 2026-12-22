@@ -2086,6 +2086,17 @@
       "published_image_digest": null,
       "published_image_version": null,
       "published_image_history": []
+    },
+    {
+      "slug": "networked",
+      "path": "labs/networked",
+      "dockerfile": "labs/networked/Dockerfile",
+      "status": "unpublished",
+      "published_image": null,
+      "published_image_immutable_tag": null,
+      "published_image_digest": null,
+      "published_image_version": null,
+      "published_image_history": []
     }
   ]
 }
