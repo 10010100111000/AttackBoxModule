@@ -130,7 +130,7 @@ require(
     "su failed (exit " + str(child.exitstatus) + "): " + privilege_output[-2000:],
 )
 require(
-    re.search(r"uid=\\d+\\(theseus\\)", privilege_output) is not None
+    re.search(r"uid=\d+\(theseus\)", privilege_output) is not None
     and EXPECTED_USER in privilege_output,
     "su did not reach theseus or the User Flag was unreadable: " + privilege_output[-2000:],
 )
