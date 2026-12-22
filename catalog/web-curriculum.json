@@ -2249,6 +2249,36 @@
       "e2e_ci_type": "dedicated_lab_web_only_full_chain"
     },
     {
+      "id": "lame",
+      "path": "labs/lame",
+      "track": "network-services",
+      "provisional_difficulty": "easy",
+      "primary_category": "service_pivot",
+      "secondary_categories": [],
+      "validated_skills": [],
+      "implemented_skills": [],
+      "lab_ci_status": "partial",
+      "evidence": null,
+      "note": "HTB Lame single-container reconstruction: Debian bookworm-slim runtime with real upstream Samba 3.0.20 compiled from source (pinned SHA-256), vsftpd (anonymous empty rabbit hole, vsFTPd 2.3.4 banner), and OpenSSH. Local image built (154 MB, 5.7 MiB RAM, 5 PIDs), healthcheck, restart idempotency, FTP, SSH 22, and SMB 139/445 share/permission checks pass. Full E2E verification of username map script (CVE-2007-2447) is pending; original 3632/tcp distccd route is omitted in this initial version.",
+      "variant_profile": {
+        "technology": "Debian bookworm-slim, Samba 3.0.20 (source build), vsftpd, OpenSSH",
+        "initial_discovery": "Port/version scan revealing anonymous FTP (vsFTPd 2.3.4 rabbit hole) and Samba 3.0.20 (NT1) shares",
+        "key_constraint_or_mechanism": "Anonymous writable /tmp share, access-denied /opt share, and Samba 3.0.20 username map script (CVE-2007-2447)",
+        "attack_path": "Enumerate FTP/SMB -> identify Samba 3.0.20 -> username map script -> read user.txt and root.txt",
+        "incremental_learning_value": "Teaches distinguishing rabbit-hole banners from real reachable attack surface and working with legacy SMBv1/NT1 services.",
+        "confidence": "local_build_and_service_checks_passed_rce_e2e_pending"
+      },
+      "skill_mapping_stage": "local_build_complete_e2e_pending",
+      "e2e_ci_status": "pending",
+      "e2e_ci_workflow": ".github/workflows/lame-e2e.yml",
+      "challenge_slugs": [
+        "lame"
+      ],
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "e2e_ci_evidence": null,
+      "e2e_ci_commit": null
+    },
+    {
       "id": "ledger",
       "path": "labs/ledger",
       "track": "web",
