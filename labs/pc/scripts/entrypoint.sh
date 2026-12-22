@@ -26,9 +26,8 @@ shutdown() {
     local status="${1:-0}"
     trap - TERM INT
 
-    kill -TERM "$APP_PID" "$SSHD_PID" 2>/dev/null || true
-    # pyLoad is a Python process; SIGINT follows its normal interactive shutdown path.
-    kill -INT "$PYLOAD_PID" 2>/dev/null || true
+    # Use SIGTERM for pyLoad: SIGINT can trigger its own in-process restart path.
+    kill -TERM "$APP_PID" "$SSHD_PID" "$PYLOAD_PID" 2>/dev/null || true
     sleep 5
 
     kill -KILL "$APP_PID" "$SSHD_PID" "$PYLOAD_PID" 2>/dev/null || true
