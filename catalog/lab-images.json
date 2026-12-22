@@ -861,8 +861,8 @@
       "published_image_digest": "sha256:5af7dc42e199440d8ce17da4f7a1966292063e8e04db927156c3149eed5ca73e",
       "published_image_version": "1.0.0",
       "published_image_history": [],
-      "image_migration_status": "pending",
-      "image_migration_evidence": null,
+      "image_migration_status": "complete",
+      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51054017710",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51054017710",
       "published_commit": "d3201f802ad6efa524aa5ee80b32172a2822cf63"
     },
