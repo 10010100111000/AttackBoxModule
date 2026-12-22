@@ -101,14 +101,26 @@ jobs:
       - name: Verify the exposed Actuator endpoints
         run: |
           set -euo pipefail
-          curl --max-time 15 -fsS http://127.0.0.1:18080/actuator/beans -o /tmp/cozy-beans.json
-          grep -F "application" /tmp/cozy-beans.json
-          curl --max-time 15 -fsS http://127.0.0.1:18080/actuator/env -o /tmp/cozy-env.json
-          grep -F "spring.datasource.url" /tmp/cozy-env.json
-          curl --max-time 15 -fsS http://127.0.0.1:18080/actuator/mappings -o /tmp/cozy-mappings.json
-          grep -F "/executessh" /tmp/cozy-mappings.json
-          curl --max-time 15 -fsS http://127.0.0.1:18080/actuator/sessions -o /tmp/cozy-sessions.json
-          grep -F "kanderson" /tmp/cozy-sessions.json
+          fetch_actuator() {
+            name="$1"
+            url="$2"
+            output="$3"
+            status="$(curl --max-time 15 -sS -o "$output" -w '%{http_code}' "$url")"
+            echo "$name returned HTTP $status ($(wc -c < "$output") bytes)"
+            if [ "$status" != "200" ]; then
+              head -c 2500 "$output" || true
+              echo
+              exit 1
+            fi
+          }
+          fetch_actuator beans http://127.0.0.1:18080/actuator/beans /tmp/cozy-beans.json
+          grep -q "application" /tmp/cozy-beans.json
+          fetch_actuator env http://127.0.0.1:18080/actuator/env /tmp/cozy-env.json
+          grep -q "spring.datasource.url" /tmp/cozy-env.json
+          fetch_actuator mappings http://127.0.0.1:18080/actuator/mappings /tmp/cozy-mappings.json
+          grep -q "/executessh" /tmp/cozy-mappings.json
+          fetch_actuator sessions http://127.0.0.1:18080/actuator/sessions /tmp/cozy-sessions.json
+          grep -q "kanderson" /tmp/cozy-sessions.json
           SESSION_ID="$(python3 -c 'import json; d=json.load(open("/tmp/cozy-sessions.json")); print(next(k for k,v in d.items() if v == "kanderson"))')"
           curl --max-time 10 -fsS --cookie "JSESSIONID=$SESSION_ID" http://127.0.0.1:18080/admin | grep -F "patch-node-01"
 
@@ -144,6 +156,7 @@ jobs:
         run: |
           docker logs --tail 250 cozy-smoke 2>/dev/null || true
           docker inspect cozy-smoke --format 'state={{.State.Status}} exit={{.State.ExitCode}}' 2>/dev/null || true
+          docker exec cozy-smoke bash -lc 'tail -n 80 /var/log/nginx/access.log 2>/dev/null; tail -n 80 /var/log/nginx/error.log 2>/dev/null' || true
 
       - name: Clean smoke instance
         if: always()
