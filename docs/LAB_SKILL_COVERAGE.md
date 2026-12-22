@@ -10,10 +10,10 @@
 ## Overall coverage
 
 - **78** Labs in the current catalog: **75 Web Labs** and **3 non-Web/service Labs**.
-- **71 / 75** Web Labs declare `validated_skills`; **4** Web Labs have no granular validated-skill mapping recorded.
+- **72 / 75** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **96 / 222** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
-- **234** passing Lab-to-skill mappings across those 96 skills.
+- **238** passing Lab-to-skill mappings across those 96 skills.
 - **27 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared scope, which may be a complete chain or independently verified stages. It does not prove every possible skill variant or Worker deployment.
@@ -27,16 +27,16 @@
 | Path traversal (`file_read`) | 7 / 9 | `alert`、`caption`、`code`、`forge`、`friendzone`、`guardian`、`imagery`、`inject`、`intense`、`overgraph`、`pollution`、`previous`、`timing`、`titanic`、`trick`、`variatype`、`yummy`、`zipping` |
 | OS command injection (`command_injection`) | 5 / 7 | `caption`、`cronos`、`crossfit`、`down`、`environment`、`horizontall`、`htb-headless`、`imagery`、`inject`、`nocturnal`、`oouch`、`openadmin`、`photobomb`、`postman`、`precious`、`previse`、`sau`、`shocker`、`union`、`variatype` |
 | Business logic vulnerabilities (`business_logic`) | 2 / 6 | `delivery`、`timing` |
-| Information disclosure (`information_disclosure`) | 5 / 7 | `artificial`、`boardlight`、`caption`、`cat`、`code`、`codeparttwo`、`codify`、`crossfit`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`facts`、`forgot`、`friendzone`、`guardian`、`hacknet`、`health`、`horizontall`、`metatwo`、`nocturnal`、`oouch`、`outbound`、`perfection`、`postman`、`previse`、`principal`、`race`、`shared`、`soulmate`、`timing`、`titanic`、`variatype` |
+| Information disclosure (`information_disclosure`) | 5 / 7 | `artificial`、`boardlight`、`caption`、`cat`、`code`、`codeparttwo`、`codify`、`crossfit`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`facts`、`forgot`、`friendzone`、`guardian`、`hacknet`、`health`、`horizontall`、`metatwo`、`nocturnal`、`oouch`、`outbound`、`perfection`、`postman`、`previse`、`principal`、`race`、`shared`、`soulmate`、`stocker`、`timing`、`titanic`、`variatype` |
 | Access control (`idor`) | 4 / 7 | `cap`、`era`、`facts`、`guardian`、`ledger`、`nocturnal` |
 | File upload vulnerabilities (`file_upload`) | 6 / 8 | `base`、`environment`、`nibbles`、`soccer`、`soulmate`、`usage`、`variatype`、`zipping` |
 | Race conditions (`race_conditions`) | 0 / 6 | — |
 | Server-side request forgery (SSRF) (`ssrf`) | 5 / 9 | `caption`、`down`、`editorial`、`forge`、`health`、`overgraph`、`sau` |
 | XML external entity injection (XXE) (`xxe`) | 4 / 7 | `bountyhunter`、`metatwo`、`nodeblog`、`pollution` |
-| NoSQL injection (`nosql`) | 1 / 6 | `nodeblog`、`overgraph` |
+| NoSQL injection (`nosql`) | 1 / 6 | `nodeblog`、`overgraph`、`stocker` |
 | API testing (`api_testing`) | 2 / 7 | `facts`、`horizontall` |
 | Web cache deception (`cache_deception`) | 2 / 5 | `forgot` |
-| Cross-site scripting (XSS) (`xss`) | 7 / 12 | `alert`、`caption`、`cat`、`crossfit`、`cursed-stale-policy`、`django-debug-xss`、`guardian`、`htb-headless`、`imagery`、`overgraph`、`wondercms-xss` |
+| Cross-site scripting (XSS) (`xss`) | 7 / 12 | `alert`、`caption`、`cat`、`crossfit`、`cursed-stale-policy`、`django-debug-xss`、`guardian`、`htb-headless`、`imagery`、`overgraph`、`stocker`、`wondercms-xss` |
 | Cross-site request forgery (CSRF) (`csrf`) | 2 / 8 | `crossfit`、`guardian`、`oouch`、`overgraph` |
 | Cross-origin resource sharing (CORS) (`cors`) | 1 / 5 | `crossfit` |
 | Clickjacking (`clickjacking`) | 0 / 4 | — |
@@ -125,7 +125,6 @@
 | **shocker** | command_injection, exposed_interface | 与 CGI 之外的命令参数注入不同 | `command_injection.shellshock` | — | E2E 通过 |
 | **soccer** | websockets, sqli, file_upload | Combines a genuine third-party PHP file manager foothold with virtual-host discovery and a non-HTTP WebSocket boolean-blind SQLi oracle. One Web Flag in a real MariaDB account record; no artificial intermediate Flags. | `websockets.blind-sqli`<br>`sqli.boolean-blind`<br>`file_upload.unrestricted-upload` | — | E2E 通过 |
 | **soulmate** | auth_session, file_upload, information_disclosure, service_pivot | 真实文件传输管理服务与 Web 应用共享宿主文件系统的边界：认证绕过、VFS 映射、PHP 上传、服务配置凭据复用、SSH 隧道与 Erlang SSH 预认证 RCE。 | `auth_session.login-bypass`<br>`file_upload.put-method`<br>`information_disclosure.config-leak`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
-| **stocker** | nosql, xss, information_disclosure | Adds a genuine MongoDB operator-authentication scenario and server-side Chromium document-rendering/file-disclosure chain. | — | `nosql.operator-auth-bypass`<br>`xss.stored`<br>`information_disclosure.config-leak`<br>`information_disclosure.chain-credential` | E2E 已配置 |
 | **strutted** | file_upload, service_pivot, command_injection | 真实 Struts 文件上传漏洞与 sudo tcpdump 权限边界；目前按分阶段验证记录，不把独立阶段冒称完整链 | — | `file_upload.path-override`<br>`service_pivot.ssh-credential` | E2E 通过 |
 | **timing** | file_read, auth_session, business_logic, file_upload, information_disclosure, service_pivot | Medium Web-to-Host progression with four independent Flags, three factual Quizzes, and three cumulative Challenges. | `file_read.lfi`<br>`file_read.wrapper-abuse`<br>`file_read.file-to-rce`<br>`auth_session.username-enumeration`<br>`business_logic.state-transition`<br>`information_disclosure.backup-files`<br>`information_disclosure.config-leak`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential` | `file_upload.extension-bypass` | E2E 通过 |
 | **titanic** | file_read, information_disclosure, service_pivot | Four progressive objectives: absolute-path traversal into a sensitive business archive; live SQLite credential extraction and Gitea PBKDF2 recovery; authenticated private repository access and cross-service credential reuse; SSH user access; AppImage dynamic-library search-path privilege escalation. | `file_read.absolute-path`<br>`information_disclosure.chain-credential`<br>`information_disclosure.authenticated-private-resource` | — | E2E 通过 |
@@ -138,6 +137,7 @@
 | **wondercms-xss** | xss, auth_session | 真实反射型 XSS + 管理员受害者浏览器 + 私网数据外带；不同于单人浏览器 alert 练习 | `xss.reflected-attribute` | — | E2E 通过 |
 | **yummy** | jwt, file_read, sqli, information_disclosure, auth_session | Combines authenticated file disclosure, asymmetric JWT key weakness, stacked SQLi and database file operations with a real Linux service-identity chain. Cron scheduling is not Web Race Conditions coverage. | `file_read.path-traversal`<br>`sqli.file-operations`<br>`sqli.stacked-query`<br>`jwt.claim-validation` | — | E2E 通过 |
 | **zipping** | file_read, sqli, file_upload, command_injection | Three independently assignable stages on one target image: archive/file disclosure, SQL injection/database enumeration, then a combined database file-write and PHP LFI-to-RCE chain. Original Linux privilege escalation intentionally removed. | `file_upload.parser-mismatch`<br>`file_read.path-traversal`<br>`sqli.union`<br>`sqli.filter-bypass`<br>`sqli.file-operations`<br>`file_read.file-to-rce` | — | E2E 通过 |
+| **stocker** | nosql, xss, information_disclosure | Adds a genuine MongoDB operator-authentication scenario and server-side Chromium document-rendering/file-disclosure chain to the Web curriculum. | `nosql.operator-auth-bypass`<br>`xss.stored`<br>`information_disclosure.config-leak`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
 
 ## Supplemental tags outside the 31 Academy topics
 
