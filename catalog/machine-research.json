@@ -125,7 +125,7 @@
           "Local SSH user access through the disclosed service credential",
           "Sudo-authorized symlink cleanup permission boundary and root-stage access"
         ],
-        "note": "Selected from the frozen HTB candidate set. The new branch was created from current main after verifying the older lab/htb-linkvortex branch was stale. Runtime and browser acceptance are in progress; do not treat this as released or E2E-complete."
+        "note": "Runtime and browser acceptance CI 51003243968 passed. The full independent CVE-2023-40028 -> Bob SSH -> sudo symlink cleanup -> root SSH player chain remains pending; do not mark complete or publish."
       },
       {
         "platform": "htb",
@@ -2394,7 +2394,7 @@
         ],
         "writeup_url": "https://0xdf.gitlab.io/2025/04/12/htb-linkvortex.html",
         "branch": "lab/htb-linkvortex-rebuild-20261222",
-        "note": "Clean implementation branch created from current main. Runtime build, normal business and full player-path E2E are not yet verified."
+        "note": "Runtime build, first-boot Ghost setup, business pages, exposed Git metadata, Chromium Admin login and restart/Flag persistence passed CI 51003243968. Full player chain remains unverified."
       },
       {
         "id": "blockblock",
@@ -13815,7 +13815,7 @@
     "branch": "lab/htb-linkvortex-rebuild-20261222",
     "status": "implementation_in_progress",
     "challenges": [],
-    "evidence": null,
-    "note": "Clean branch from current main. Ghost 5.58.0 runtime, business seed, exposed Git metadata and real service topology are under implementation. Full player-path acceptance and Challenge authoring remain open."
+    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51003243968",
+    "note": "CI 51003243968 passed image build, first-boot Ghost/MySQL setup, component version checks, main/dev vhosts, source metadata, desktop Chromium business/Admin login and restart persistence with exact Flag/permission checks. The real CVE -> Bob SSH -> Root player chain and Challenge authoring remain open."
   }
 }
