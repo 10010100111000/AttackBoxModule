@@ -40,7 +40,7 @@ def distcc_exec(command: str) -> str:
         b"ARGV00000006main.c",
         b"ARGV00000002-o",
         b"ARGV00000006main.o",
-        b"DOTI00000001A\\n",
+        b"DOTI00000001A\n",
     ])
     response = bytearray()
     with socket.create_connection((TARGET_HOST, DISTCC_PORT), timeout=10) as sock:
