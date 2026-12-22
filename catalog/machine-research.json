@@ -5821,8 +5821,8 @@
           "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:updown-sha-614910d73370",
           "digest": "sha256:7575538ae43ede594750572f207dd5d30f5d1bf66b5656ecae96c54f831732fa",
           "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51080664229",
-          "image_bytes": 178270106,
-          "steady_state_memory": "14.54 MiB",
+          "image_bytes": 178268986,
+          "steady_state_memory": "14.55 MiB",
           "pids": 8
         },
         "note": "HTB UpDown 已合并 main（PR #388，614910d7337085e29781e3bc44ecd7383b99294d），主分支完整玩家 E2E https://github.com/10010100111000/AttackBoxModule/actions/runs/51080664325 通过并发布 GHCR 1.0.0：ghcr.io/10010100111000/attackbox-labs:updown-v1.0.0；不可变标签 ghcr.io/10010100111000/attackbox-labs:updown-sha-614910d73370；digest sha256:7575538ae43ede594750572f207dd5d30f5d1bf66b5656ecae96c54f831732fa。镜像 178,268,986 bytes，稳态 14.55 MiB / 8 PIDs。",
