@@ -19,5 +19,5 @@ prompt: |
 answer: "TTP{r7xk2m5v3q6dpc4a}"
 match: trim
 hint: |
-  取得低权限 Shell 后，检查 sudo 授权的脚本。关注脚本检查的链接目标与后续读取的文件是否始终一致。
+  取得低权限 Shell 后，检查 sudo 授权的脚本如何处理用户可控的文件，并观察它在不同处理阶段的行为。
 ~~~
