@@ -19,7 +19,7 @@ printf 'Northstar maintenance account notes.\nSSH service flag: %s\n' "$SSH_FLAG
 printf '%s\n' "$DNS_FLAG" > /etc/footprinting/dns.flag
 printf '%s\n' "$REDIS_FLAG" > /etc/footprinting/redis.flag
 printf '%s\n' "$MEMCACHED_FLAG" > /etc/footprinting/memcached.flag
-chown -R ftp:ftp /srv/ftp
+chown -R root:root /srv/ftp
 chown -R root:root /srv/samba /srv/rsync /srv/webdav
 chown -R tftp:nogroup /srv/tftp
 chown test:test /home/test/connection-notes.txt
