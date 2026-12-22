@@ -97,10 +97,15 @@ PY
   ]
 }
 JSON
-  curl -fsS -X POST "$BASE/ghost/api/v3/admin/posts/?source=html" \
+  posts_code="$(curl -sS -o "$TMP/posts.body" -w '%{http_code}' -X POST "$BASE/ghost/api/v3/admin/posts/?source=html" \
     -H 'Accept-Version: v3.0' -H 'Host: linkvortex.ttp' -H 'Origin: http://linkvortex.ttp' \
     -H 'Content-Type: application/json' -b "$COOKIE" \
-    --data-binary @"$TMP/posts.json" >/dev/null
+    --data-binary @"$TMP/posts.json")"
+  if [ "$posts_code" != "201" ]; then
+    echo "Ghost post seed returned HTTP $posts_code:" >&2
+    cat "$TMP/posts.body" >&2
+    exit 1
+  fi
 fi
 
 page_status="$(curl -sS -o /dev/null -w '%{http_code}' "$BASE/ghost/api/v3/admin/pages/slug/about-bitbybit-hardware/" \
