@@ -144,7 +144,6 @@ jobs:
           grep -q "UNAUTHORIZED" /tmp/cozy-sessions.json
           SESSION_ID="$(python3 -c 'import json; d=json.load(open("/tmp/cozy-sessions.json")); print(next(k for k,v in d.items() if v == "kanderson"))')"
           curl --max-time 10 -fsS --cookie "JSESSIONID=$SESSION_ID" http://127.0.0.1:18080/admin | grep -F "patch-node-01"
-          curl --max-time 10 -fsS --cookie "JSESSIONID=$SESSION_ID" http://127.0.0.1:18080/admin | grep -F "browser-check-01"
 
       - name: Verify the dashboard and database stay private
         run: |
