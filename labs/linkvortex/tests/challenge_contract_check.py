@@ -39,12 +39,12 @@ def parse_front_matter(text: str, path: str) -> tuple[dict[str, str], list[str],
     body = text[end + 5:]
     scalars: dict[str, str] = {}
     for key in ("category", "level", "lab", "summary"):
-        match = re.search(rf"(?m)^{re.escape(key)}:\\s*(.*?)\\s*$", front)
+        match = re.search(rf"(?m)^{re.escape(key)}:\s*(.*?)\s*$", front)
         require(match is not None, f"{path}: missing {key}")
         scalars[key] = match.group(1).strip()
-    tag_block = re.search(r"(?ms)^tags:\\s*\\n((?:[ \\t]+- .*\\n?)+)", front)
+    tag_block = re.search(r"(?ms)^tags:\s*\n((?:[ \t]+- .*\n?)+)", front)
     require(tag_block is not None, f"{path}: missing tags")
-    tags = re.findall(r"(?m)^\\s+-\\s+(.+?)\\s*$", tag_block.group(1))
+    tags = re.findall(r"(?m)^\s+-\s+(.+?)\s*$", tag_block.group(1))
     return scalars, tags, body
 
 
@@ -65,14 +65,14 @@ def main() -> None:
         for tag in tags:
             require(f"`{tag}`" in TAXONOMY, f"{relative}: tag is absent from CHALLENGE_TAXONOMY.md: {tag}")
 
-        quizzes = re.findall(r"(?ms)^~~~quiz\\s*\\n(.*?)^~~~\\s*$", body)
+        quizzes = re.findall(r"(?ms)^~~~quiz\s*\n(.*?)^~~~\s*$", body)
         require(len(quizzes) == 1, f"{relative}: expected exactly one standalone Quiz block")
         quiz = quizzes[0]
-        title = re.search(r"(?m)^title:\\s*(.+?)\\s*$", quiz)
-        kind = re.search(r"(?m)^kind:\\s*(.+?)\\s*$", quiz)
-        answer = re.search(r'(?m)^answer:\\s*"([^"]+)"\\s*$', quiz)
-        match = re.search(r"(?m)^match:\\s*(.+?)\\s*$", quiz)
-        prompt = re.search(r"(?ms)^prompt:\\s*\\|\\s*\\n(.+?)(?=^\\w+:|\\Z)", quiz)
+        title = re.search(r"(?m)^title:\s*(.+?)\s*$", quiz)
+        kind = re.search(r"(?m)^kind:\s*(.+?)\s*$", quiz)
+        answer = re.search(r'(?m)^answer:\s*"([^"]+)"\s*$', quiz)
+        match = re.search(r"(?m)^match:\s*(.+?)\s*$", quiz)
+        prompt = re.search(r"(?ms)^prompt:\s*\|\s*\n(.+?)(?=^\w+:|\Z)", quiz)
         require(title is not None and title.group(1).strip(), f"{relative}: Quiz title missing")
         require(kind is not None and kind.group(1).strip() == "flag", f"{relative}: Quiz must be a Flag")
         require(answer is not None and answer.group(1) == expected["flag"], f"{relative}: Quiz answer differs from Manifest")
