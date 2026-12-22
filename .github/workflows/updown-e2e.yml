@@ -53,10 +53,6 @@ jobs:
           python3 scripts/validate_lab_image_catalog.py
           python3 scripts/validate_web_curriculum.py
           python3 scripts/generate_lab_skill_coverage.py --check
-      - name: Install Chromium for desktop browser acceptance
-        run: |
-          python3 -m pip install --disable-pip-version-check playwright
-          python3 -m playwright install --with-deps chromium
       - name: Build target and independent attacker images
         run: |
           docker build --pull --progress=plain -t ttp-updown:e2e -f labs/updown/Dockerfile labs/updown
@@ -74,7 +70,7 @@ jobs:
           trap cleanup EXIT
           docker network create --internal updown-e2e
           docker run -d --name updown-target --network updown-e2e --network-alias updown-target \
-            -p 18080:80 --memory 384m --pids-limit 128 ttp-updown:e2e
+            --memory 384m --pids-limit 128 ttp-updown:e2e
           ready=0
           for attempt in $(seq 1 60); do
             state="$(docker inspect -f '{{.State.Status}}' updown-target)"
@@ -87,7 +83,11 @@ jobs:
             sleep 2
           done
           test "$ready" = 1
-          UPDOWN_BROWSER_BASE=http://127.0.0.1:18080 python3 labs/updown/tests/browser_acceptance.py
+          docker run --rm --network updown-e2e \
+            -v "$PWD/labs/updown/tests:/tests:ro" \
+            -e UPDOWN_BROWSER_BASE=http://updown-target \
+            mcr.microsoft.com/playwright/python:v1.55.0-noble \
+            python /tests/browser_acceptance.py
           docker run --rm --network updown-e2e --network-alias attacker \
             -e UPDOWN_TARGET=http://updown-target ttp-updown-attacker:e2e
           docker stats --no-stream updown-target --format 'TARGET_MEMORY={{.MemUsage}} PIDS={{.PIDs}}'
