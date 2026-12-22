@@ -391,10 +391,6 @@ if PGPASSWORD=123456789 psql -h "$HOST" -U admin -d footprinting -Atqc 'SELECT m
 fi
 echo "PASS PostgreSQL: original admin denied on finance schema"
 
-postgres_privileges="$(PGPASSWORD=123456789 psql -h "$HOST" -U admin -d footprinting -Atqc "SELECT has_table_privilege('finance_ro', 'finance.audit_archive', 'SELECT') || ':' || has_table_privilege('finance_ro', 'finance.audit_archive', 'INSERT')")"
-grep -Fxq 't:f' <<<"$postgres_privileges"
-echo "PASS PostgreSQL: finance_ro SELECT-only object privilege"
-
 postgres_private="$(PGPASSWORD=password psql -h "$HOST" -U finance_ro -d footprinting -Atqc 'SELECT marker FROM finance.audit_archive')"
 grep -Fxq "$POSTGRES_PRIVATE_FLAG" <<<"$postgres_private"
 if PGPASSWORD=password psql -h "$HOST" -U finance_ro -d footprinting -Atqc "INSERT INTO finance.audit_archive (id, marker) VALUES (2, 'write-check')" >"$tmp/postgres-write-denied.log" 2>&1; then
