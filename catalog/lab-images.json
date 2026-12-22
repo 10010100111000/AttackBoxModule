@@ -1135,7 +1135,7 @@
       "image_migration_evidence": null,
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51108494521",
       "published_commit": "df4121b0fe2f212d5442e7528e7b4860c7c66039",
-      "note": "HTB Magic reconstruction. PR-head CI #51100108375 passed manifest validation, Docker build, fresh-container startup/healthcheck, desktop Chromium business acceptance and one uninterrupted external-player Web -> User -> Root path with all three Flags matching Manifest 0.1.0. Image publication awaits merge to main."
+      "note": "HTB Magic reconstruction. PR #391 merged to main as df4121b0fe2f212d5442e7528e7b4860c7c66039. GHCR v1.0.0 published in CI #51108494521: ghcr.io/10010100111000/attackbox-labs:magic-v1.0.0; immutable tag ghcr.io/10010100111000/attackbox-labs:magic-sha-df4121b0fe2f; digest sha256:de83998d7360bed3899b7f60d77ea1b171c7146e04c54235d5147048e924b1ac. Fresh-target external-player Web -> User -> Root E2E and desktop Chromium business acceptance passed in CI #51107047936."
     },
     {
       "slug": "mailroom",
