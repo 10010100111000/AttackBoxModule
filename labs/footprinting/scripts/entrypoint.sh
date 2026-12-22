@@ -11,6 +11,7 @@ REDIS_FLAG='TTP{footprinting_redis_1c72f0}'
 MEMCACHED_FLAG='TTP{footprinting_memcached_5b84e3}'
 WEBDAV_FLAG='TTP{footprinting_webdav_8d10b4}'
 RSH_FLAG='TTP{footprinting_rsh_6c91e4}'
+FINGER_FLAG='TTP{footprinting_finger_3d91a7}'
 printf 'Northstar FTP release note.\n' > "/srv/ftp/public/quarterly-report_${FTP_FLAG}.txt"
 printf 'Northstar SMB operations note.\n' > "/srv/samba/public/operations-note_${SMB_FLAG}.txt"
 printf 'Northstar rsync release archive.\n' > "/srv/rsync/releases/release-index_${RSYNC_FLAG}.txt"
