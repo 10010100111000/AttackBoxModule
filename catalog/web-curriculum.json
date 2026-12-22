@@ -1138,7 +1138,13 @@
         "challenges/crossfit-web/IronPulse Web.md",
         "challenges/crossfit-user/Shift Supervisor.md",
         "challenges/crossfit-root/Archive Duty.md"
-      ]
+      ],
+      "desktop_review_status": "passed",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:crossfit-v1.0.0",
+      "published_image_digest": "sha256:917bd4cced88ef46172dc778f88d0d36feca465dd598977f542afc2cc6a9683d",
+      "published_commit": "e4528d751cb58f7518a7d5f0dcd0ab17059b2215",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50457764040",
+      "image_migration_status": "complete"
     },
     {
       "id": "cursed-stale-policy",
@@ -1470,7 +1476,12 @@
         "environment-web": "Web Security",
         "environment": "Linux Privilege Escalation"
       },
-      "e2e_ci_type": "dedicated_lab_full_chain"
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:environment-v1.0.1",
+      "published_image_digest": "sha256:1041697cb23b1fdc55589d54423f853a7c590f8de8c9e25ed108d63d84245039",
+      "published_commit": "f998c71f31841a4dc8461effdafb04ff27b356c1",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50457440724",
+      "image_migration_status": "complete"
     },
     {
       "id": "era",
