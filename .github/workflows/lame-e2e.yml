@@ -60,6 +60,11 @@ jobs:
           done
           test "$(docker inspect --format='{{.State.Health.Status}}' lame-e2e)" = "healthy"
 
+      - name: Measure image size and idle resources
+        run: |
+          docker image inspect --format='image_bytes={{.Size}}' trytopwn/lame:e2e
+          docker stats --no-stream --format='memory={{.MemUsage}} pids={{.PIDs}}' lame-e2e
+
       - name: Verify container restart idempotency
         run: |
           docker restart lame-e2e
