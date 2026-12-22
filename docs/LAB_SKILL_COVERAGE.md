@@ -9,11 +9,11 @@
 
 ## Overall coverage
 
-- **80** Labs in the current catalog: **76 Web Labs** and **4 non-Web/service Labs**.
-- **73 / 76** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
+- **81** Labs in the current catalog: **77 Web Labs** and **4 non-Web/service Labs**.
+- **74 / 77** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
-- **97 / 222** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
-- **243** passing Lab-to-skill mappings across those 97 skills.
+- **98 / 222** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
+- **248** passing Lab-to-skill mappings across those 98 skills.
 - **27 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared scope, which may be a complete chain or independently verified stages. It does not prove every possible skill variant or Worker deployment.
@@ -24,10 +24,10 @@
 |---|---:|---|
 | SQL injection (`sqli`) | 12 / 15 | `cat`、`cronos`、`gavel`、`goodgames`、`health`、`intense`、`metatwo`、`pebbles`、`shared`、`soccer`、`trick`、`union`、`usage`、`validation`、`yummy`、`zipping` |
 | Authentication vulnerabilities (`auth_session`) | 5 / 10 | `base`、`devvortex`、`environment`、`facts`、`horizontall`、`intense`、`nocturnal`、`previous`、`previse`、`race`、`soulmate`、`timing` |
-| Path traversal (`file_read`) | 7 / 9 | `alert`、`caption`、`code`、`forge`、`friendzone`、`guardian`、`imagery`、`inject`、`intense`、`overgraph`、`pollution`、`previous`、`timing`、`titanic`、`trick`、`variatype`、`yummy`、`zipping` |
-| OS command injection (`command_injection`) | 5 / 7 | `caption`、`cronos`、`crossfit`、`down`、`environment`、`horizontall`、`htb-headless`、`imagery`、`inject`、`mailroom`、`nocturnal`、`oouch`、`openadmin`、`photobomb`、`postman`、`precious`、`previse`、`sau`、`shocker`、`union`、`variatype` |
+| Path traversal (`file_read`) | 8 / 9 | `alert`、`broscience`、`caption`、`code`、`forge`、`friendzone`、`guardian`、`imagery`、`inject`、`intense`、`overgraph`、`pollution`、`previous`、`timing`、`titanic`、`trick`、`variatype`、`yummy`、`zipping` |
+| OS command injection (`command_injection`) | 5 / 7 | `broscience`、`caption`、`cronos`、`crossfit`、`down`、`environment`、`horizontall`、`htb-headless`、`imagery`、`inject`、`mailroom`、`nocturnal`、`oouch`、`openadmin`、`photobomb`、`postman`、`precious`、`previse`、`sau`、`shocker`、`union`、`variatype` |
 | Business logic vulnerabilities (`business_logic`) | 2 / 6 | `delivery`、`timing` |
-| Information disclosure (`information_disclosure`) | 5 / 7 | `artificial`、`boardlight`、`caption`、`cat`、`code`、`codeparttwo`、`codify`、`crossfit`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`facts`、`forgot`、`friendzone`、`guardian`、`hacknet`、`health`、`horizontall`、`linkvortex`、`mailroom`、`metatwo`、`nocturnal`、`oouch`、`outbound`、`perfection`、`postman`、`previse`、`principal`、`race`、`shared`、`soulmate`、`timing`、`titanic`、`variatype` |
+| Information disclosure (`information_disclosure`) | 5 / 7 | `artificial`、`boardlight`、`broscience`、`caption`、`cat`、`code`、`codeparttwo`、`codify`、`crossfit`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`facts`、`forgot`、`friendzone`、`guardian`、`hacknet`、`health`、`horizontall`、`linkvortex`、`mailroom`、`metatwo`、`nocturnal`、`oouch`、`outbound`、`perfection`、`postman`、`previse`、`principal`、`race`、`shared`、`soulmate`、`timing`、`titanic`、`variatype` |
 | Access control (`idor`) | 4 / 7 | `cap`、`era`、`facts`、`guardian`、`ledger`、`nocturnal` |
 | File upload vulnerabilities (`file_upload`) | 6 / 8 | `base`、`environment`、`nibbles`、`soccer`、`soulmate`、`usage`、`variatype`、`zipping` |
 | Race conditions (`race_conditions`) | 0 / 6 | — |
@@ -42,7 +42,7 @@
 | Clickjacking (`clickjacking`) | 0 / 4 | — |
 | DOM-based vulnerabilities (`dom_vulnerabilities`) | 2 / 8 | `overgraph` |
 | WebSockets (`websockets`) | 1 / 5 | `soccer` |
-| Insecure deserialization (`deserialization`) | 3 / 7 | `artificial`、`hacknet`、`horizontall`、`nodeblog`、`outbound` |
+| Insecure deserialization (`deserialization`) | 3 / 7 | `artificial`、`broscience`、`hacknet`、`horizontall`、`nodeblog`、`outbound` |
 | Web LLM attacks (`web_llm`) | 0 / 6 | — |
 | GraphQL API vulnerabilities (`graphql`) | 2 / 6 | `overgraph` |
 | Server-side template injection (`ssti`) | 4 / 6 | `bike`、`goodgames`、`hacknet`、`perfection`、`race` |
@@ -140,6 +140,7 @@
 | **wondercms-xss** | xss, auth_session | 真实反射型 XSS + 管理员受害者浏览器 + 私网数据外带；不同于单人浏览器 alert 练习 | `xss.reflected-attribute` | — | E2E 通过 |
 | **yummy** | jwt, file_read, sqli, information_disclosure, auth_session | Combines authenticated file disclosure, asymmetric JWT key weakness, stacked SQLi and database file operations with a real Linux service-identity chain. Cron scheduling is not Web Race Conditions coverage. | `file_read.path-traversal`<br>`sqli.file-operations`<br>`sqli.stacked-query`<br>`jwt.claim-validation` | — | E2E 通过 |
 | **zipping** | file_read, sqli, file_upload, command_injection | Three independently assignable stages on one target image: archive/file disclosure, SQL injection/database enumeration, then a combined database file-write and PHP LFI-to-RCE chain. Original Linux privilege escalation intentionally removed. | `file_upload.parser-mismatch`<br>`file_read.path-traversal`<br>`sqli.union`<br>`sqli.filter-bypass`<br>`sqli.file-operations`<br>`file_read.file-to-rce` | — | E2E 通过 |
+| **broscience** | file_read, deserialization, information_disclosure, command_injection, auth_session | 三道独立起步的渐进 Challenge，覆盖真实 PHP 文件读取与反序列化、账户/凭据分析、SSH 初始访问和 Linux Cron/证书处理权限边界 | `file_read.double-decode`<br>`deserialization.magic-methods`<br>`information_disclosure.config-leak`<br>`information_disclosure.chain-credential`<br>`command_injection.basic-rce` | — | E2E 通过 |
 
 ## Supplemental tags outside the 31 Academy topics
 

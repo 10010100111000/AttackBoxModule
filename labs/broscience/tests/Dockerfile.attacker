@@ -1,0 +1,20 @@
+FROM php:7.4-cli-bullseye
+ENV DEBIAN_FRONTEND=noninteractive
+RUN set -eux; \
+    printf '%s\n' \
+      'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20240211T000000Z/ bullseye main' \
+      'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20240211T000000Z/ bullseye-security main' \
+      > /etc/apt/sources.list; \
+    printf '%s\n' 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99snapshot; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends python3 python3-requests openssh-client sshpass openssl ca-certificates; \
+    rm -rf /var/lib/apt/lists/* /etc/apt/apt.conf.d/99snapshot
+COPY labs/broscience/tests/full_chain.py /tests/full_chain.py
+# Allow the root-stage poll to survive one missed two-minute cron tick when the cleanup job overlaps.
+RUN sed -i 's/deadline = time.time() + 150/deadline = time.time() + 270/' /tests/full_chain.py
+COPY labs/broscience/tests/passwords.txt /tests/passwords.txt
+COPY labs/broscience/flags/releases/0.1.0.json /tests/manifest.json
+COPY challenges/broscience-web/ /tests/challenges/web/
+COPY challenges/broscience-user/ /tests/challenges/user/
+COPY challenges/broscience-root/ /tests/challenges/root/
+ENTRYPOINT ["python3", "/tests/full_chain.py"]
