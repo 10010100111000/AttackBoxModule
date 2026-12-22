@@ -6,6 +6,7 @@ on:
     paths:
       - "scripts/generate_crossfit_release.py"
       - "labs/crossfit/**"
+      - ".github/workflows/crossfit-e2e.yml"
       - "!labs/crossfit/README.md"
       - "!labs/crossfit/SOURCE-LOCK.md"
   pull_request:
