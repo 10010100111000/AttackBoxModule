@@ -2575,12 +2575,12 @@
       "e2e_ci_commit": "68715d7e987fc4ec5c97e65e9caf027f7257dd8a",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "challenge_slugs": [
-        "challenges/magic-web/Magic Web.md",
-        "challenges/magic/Magic.md"
+        "magic-web",
+        "magic"
       ],
       "challenge_categories": {
-        "challenges/magic-web/Magic Web.md": "Web Security",
-        "challenges/magic/Magic.md": "Linux Privilege Escalation"
+        "magic-web": "Web Security",
+        "magic": "Linux Privilege Escalation"
       },
       "staged_flag_e2e": {
         "status": "passed",
