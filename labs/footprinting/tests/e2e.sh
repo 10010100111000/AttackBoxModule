@@ -122,7 +122,7 @@ EOF
 grep -Fq "$TELNET_FLAG" <<<"$telnet_output"
 echo "PASS Telnet: plaintext login and remote file access"
 
-rsh_output="$(rsh-redone-rsh -l backup "$HOST" 'cat rsh-note.txt')"
+rsh_output="$(rsh-redone-rsh -l support "$HOST" 'cat rsh-note.txt')"
 grep -Fxq "RSH trust marker: $RSH_FLAG" <<<"$rsh_output"
 echo "PASS RSH: .rhosts trust and remote command execution"
 
