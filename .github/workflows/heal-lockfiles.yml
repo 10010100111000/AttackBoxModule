@@ -1,0 +1,44 @@
+name: Heal dependency lockfiles
+
+on:
+  push:
+    branches: [main, lab/htb-heal]
+    paths:
+      - labs/heal/api/Gemfile
+      - labs/heal/frontend/package.json
+
+permissions:
+  contents: write
+
+concurrency:
+  group: heal-lockfiles-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3.5"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "16.20.2"
+      - name: Generate Ruby lockfile
+        working-directory: labs/heal/api
+        run: bundle lock --add-platform x86_64-linux
+      - name: Generate frontend lockfile
+        working-directory: labs/heal/frontend
+        run: npm install --package-lock-only --no-audit --no-fund
+      - name: Commit lockfiles
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add labs/heal/api/Gemfile.lock labs/heal/frontend/package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "build(heal): lock Ruby and frontend dependencies"
+            git push origin "HEAD:\${GITHUB_REF_NAME}"
+          fi

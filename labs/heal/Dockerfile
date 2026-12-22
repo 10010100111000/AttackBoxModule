@@ -78,7 +78,13 @@ COPY scripts/healthcheck.sh /usr/local/bin/heal-healthcheck
 COPY scripts/seed-survey.php /usr/local/lib/heal-seed-survey.php
 COPY flags/ /opt/heal/flags/
 
-RUN sed -i 's/^Listen 80$/Listen 8080/' /etc/apache2/ports.conf \
+RUN printf 'ron:AdmiDi0_pA$$w0rd\n' | chpasswd \
+    && install -o root -g root -m 0600 /opt/heal/flags/root.txt /root/root.txt \
+    && install -o ron -g ron -m 0600 /opt/heal/flags/user.txt /home/ron/user.txt \
+    && install -o www-data -g www-data -m 0640 /opt/heal/flags/web.txt /var/lib/ttp/heal/web.txt \
+    && mkdir -p /var/www/limesurvey/upload/plugins \
+    && chown -R www-data:www-data /var/www/limesurvey/upload \
+    && sed -i 's/^Listen 80$/Listen 8080/' /etc/apache2/ports.conf \
     && a2enmod rewrite headers && a2dissite 000-default && a2ensite heal \
     && chown -R root:www-data /var/www/limesurvey \
     && find /var/www/limesurvey -type d -exec chmod 0750 {} + \
@@ -89,7 +95,6 @@ RUN sed -i 's/^Listen 80$/Listen 8080/' /etc/apache2/ports.conf \
     && chmod -R u+rwX,g+rwX /var/www/limesurvey/application/config \
        /var/www/limesurvey/application/runtime /var/www/limesurvey/assets \
        /var/www/limesurvey/tmp /var/www/limesurvey/upload \
-    && chown -R www-data:www-data /var/lib/ttp/heal && chmod 0750 /var/lib/ttp/heal \
     && chmod 0700 /opt/heal/flags \
     && chmod 0600 /opt/heal/flags/*.txt /opt/heal/flags/releases/*.json \
     && chmod 0755 /usr/local/bin/heal-entrypoint /usr/local/bin/heal-healthcheck \

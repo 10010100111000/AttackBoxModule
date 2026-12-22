@@ -1,0 +1,117 @@
+name: Heal runtime and business acceptance
+
+on:
+  push:
+    branches: [main, lab/htb-heal]
+    paths:
+      - labs/heal/**
+      - challenges/heal-*/**
+      - scripts/generate_heal_release.py
+      - catalog/lab-images.json
+      - .github/workflows/heal-e2e.yml
+      - .github/workflows/heal-lockfiles.yml
+  pull_request:
+    paths:
+      - labs/heal/**
+      - challenges/heal-*/**
+      - scripts/generate_heal_release.py
+      - catalog/lab-images.json
+      - .github/workflows/heal-e2e.yml
+      - .github/workflows/heal-lockfiles.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: heal-runtime-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Wait for dependency lockfiles
+        env:
+          EVENT_NAME: \${{ github.event_name }}
+          BRANCH_NAME: \${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 60); do
+            if [ "$EVENT_NAME" = "push" ]; then
+              git fetch origin "$BRANCH_NAME"
+              git checkout --detach FETCH_HEAD
+            fi
+            if [ -s labs/heal/api/Gemfile.lock ] && [ -s labs/heal/frontend/package-lock.json ]; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Heal dependency lockfiles were not generated."
+          exit 1
+
+      - name: Validate release and image inventory
+        run: |
+          python3 scripts/generate_heal_release.py --check
+          python3 scripts/validate_lab_image_catalog.py
+          python3 -m py_compile labs/heal/tests/browser_acceptance.py labs/heal/tests/service_acceptance.py
+
+      - name: Build the real single-container target
+        run: docker build --pull -f labs/heal/Dockerfile -t heal-lab:e2e labs/heal
+
+      - name: Start one fresh target
+        run: |
+          sudo sh -c 'echo "127.0.0.1 heal.ttp api.heal.ttp take-survey.heal.ttp" >> /etc/hosts'
+          docker run -d --name heal-e2e \
+            --memory=1536m --cpus=2 --pids-limit=512 \
+            -p 127.0.0.1:80:80 -p 127.0.0.1:12222:22 \
+            heal-lab:e2e
+
+      - name: Wait for target health
+        run: |
+          for attempt in $(seq 1 60); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' heal-e2e 2>/dev/null || true)"
+            if [ "$status" = "healthy" ]; then exit 0; fi
+            if [ "$status" = "unhealthy" ]; then
+              docker logs heal-e2e
+              exit 1
+            fi
+            sleep 10
+          done
+          docker logs heal-e2e
+          exit 1
+
+      - name: Validate target versions, services, and Flag placement
+        env:
+          HEAL_CONTAINER: heal-e2e
+        run: |
+          python3 -m venv /tmp/heal-venv
+          /tmp/heal-venv/bin/pip install requests==2.32.3
+          /tmp/heal-venv/bin/python labs/heal/tests/service_acceptance.py
+
+      - name: Build desktop Chromium acceptance image
+        run: docker build -f labs/heal/tests/Dockerfile.browser -t heal-browser:e2e labs/heal/tests
+
+      - name: Verify ordinary resume-builder and survey workflow
+        run: |
+          docker run --rm --network host \
+            --add-host=heal.ttp:127.0.0.1 \
+            --add-host=api.heal.ttp:127.0.0.1 \
+            --add-host=take-survey.heal.ttp:127.0.0.1 \
+            -e HEAL_BASE_URL=http://heal.ttp \
+            heal-browser:e2e
+
+      - name: Collect target logs on failure
+        if: failure()
+        run: docker logs heal-e2e || true
+
+      - name: Cleanup
+        if: always()
+        run: |
+          docker rm -f heal-e2e || true
+          docker image rm heal-browser:e2e heal-lab:e2e || true

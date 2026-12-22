@@ -31,7 +31,7 @@ This file records the original machine's observable components and the behavior 
 1. Register a normal resume-builder account and use the real resume export/download workflow.
 2. Discover the authenticated file disclosure in the Rails download handler. The disclosed Rails SQLite database contains the Ralph account's bcrypt hash.
 3. Audit the hash with a small, controlled password list. The recovered password is reused for the LimeSurvey administrator account.
-4. Use LimeSurvey's actual plugin manager to upload a ZIP extension, install it, and activate it. The extension is loaded by the real LimeSurvey plugin manager and executes in the web application process.
+4. Use LimeSurvey's actual plugin manager to upload a ZIP extension, install it, and activate it. The package contains a PHP file below the installed plugin directory; requesting that file directly makes Apache/PHP execute it as the web application user.
 5. Read the LimeSurvey application configuration and identify the database password. That password is reused by the local SSH account `ron`.
 6. Enumerate local services. The root-owned Consul 1.19.2 agent exposes its HTTP API on loopback and permits script checks. Registering a check causes its configured program to run as the agent's OS user.
 
