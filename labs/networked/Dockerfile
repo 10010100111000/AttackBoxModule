@@ -38,6 +38,7 @@ RUN yum -y install \
 
 RUN useradd -m -u 1000 -s /bin/bash guly \
  && passwd -l guly \
+ && chmod 0755 /home/guly \
  && mkdir -p /etc/networked
 
 # Keep the CentOS package's original php.conf: AddHandler php5-script .php
