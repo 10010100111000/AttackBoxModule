@@ -1,23 +1,78 @@
 ---
 category: Linux Fundamentals
-level: easy
+level: medium
 lab: footprinting
-summary: 检查一处公开邮件传输入口，识别 SMTP 服务信息及其对外返回的协议响应。
+summary: 检查 SMTP 网关的 ESMTP 能力、收件人验证行为和中继访问控制，确认未认证客户端能够枚举哪些邮件信息。
 tags:
   - SMTP
   - Service Enumeration
+  - Email Security
 ---
 # 邮件传输入口
 
-Northstar 保留了一台用于接收业务邮件的 SMTP 网关。运维记录只说明该服务仍对外开放，并未说明当前 Banner 是否泄露了不必要的部署信息。
+Northstar 保留了一台用于接收业务邮件的 SMTP 网关。迁移复核需要确认网关是否泄露有效邮箱信息，以及未认证客户端能否借助该服务向外部域投递邮件。
 
-请识别 SMTP 服务并检查连接建立后的协议响应，确认服务向未认证客户端公开了哪些信息。
+请检查 SMTP 欢迎响应与 ESMTP 能力，验证收件人查询行为，并确认服务器是否允许未认证的外部中继。
 
 ~~~quiz
-title: SMTP 服务标记
+title: SMTP 欢迎响应
+kind: question
+prompt: 建立 TCP 连接后，SMTP 服务器首先返回的三位状态码是什么？
+answer: "220"
+hint: 观察客户端发送任何命令之前服务器主动发送的响应。
+match: trim
+~~~
+
+~~~quiz
+title: SMTP 扩展协议
+kind: question
+prompt: 欢迎响应中声明的邮件传输协议类型是什么？
+answer: "ESMTP"
+hint: 检查服务器 Banner 中 SMTP 前面的扩展协议标识。
+match: trim
+~~~
+
+~~~quiz
+title: EHLO 能力
+kind: question
+prompt: EHLO 能力列表中，允许客户端流水线发送命令的扩展能力名称是什么？
+answer: "PIPELINING"
+hint: 查看 EHLO 返回的 250- 多行能力列表。
+match: trim
+~~~
+
+~~~quiz
+title: 有效邮箱验证响应
+kind: question
+prompt: 对已配置的 guest 邮箱执行 VRFY 时，服务器返回的成功状态码是什么？
+answer: "250"
+hint: 使用 VRFY guest，并区分成功验证与无法验证的 252 响应。
+match: trim
+~~~
+
+~~~quiz
+title: 未知邮箱验证响应
+kind: question
+prompt: 对不存在的 missing-user 邮箱执行 VRFY 时，服务器返回的状态码是什么？
+answer: "550"
+hint: 对比有效与无效收件人的 VRFY 响应。
+match: trim
+~~~
+
+~~~quiz
+title: 外部中继边界
+kind: question
+prompt: 未认证客户端尝试向外部域发送邮件时，服务器返回的拒绝原因短语是什么？
+answer: "Relay access denied"
+hint: 使用本地域发件人和外部域收件人测试 RCPT TO。
+match: trim
+~~~
+
+~~~quiz
+title: SMTP 网关标记
 kind: flag
-prompt: 提交你从 SMTP 服务响应中取得的完整标记值。
+prompt: 提交你从 SMTP 欢迎 Banner 中取得的完整标记值。
 answer: "TTP{footprinting_smtp_4d81a7}"
-hint: 建立 TCP 连接后，先观察服务器主动发送的欢迎响应，再检查 SMTP 会话结束行为。
+hint: 连接 25/TCP 后先读取服务器主动发送的 220 响应。
 match: trim
 ~~~

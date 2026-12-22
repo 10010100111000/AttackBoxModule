@@ -15,6 +15,8 @@ MEMCACHED_FLAG='TTP{footprinting_memcached_5b84e3}'
 WEBDAV_FLAG='TTP{footprinting_webdav_8d10b4}'
 RSH_FLAG='TTP{footprinting_rsh_6c91e4}'
 FINGER_FLAG='TTP{footprinting_finger_3d91a7}'
+IMAP_PRIVATE_FLAG='TTP{footprinting_imap_private_4c82d1}'
+POP3_PRIVATE_FLAG='TTP{footprinting_pop3_private_8b31e5}'
 SNMP_FLAG='TTP{footprinting_snmp_3a80d2}'
 SNMP_PRIVATE_FLAG='TTP{footprinting_snmp_private_6c12e8}'
 printf '%s\n' "$SNMP_PRIVATE_FLAG" > /etc/footprinting/snmp-audit.txt
@@ -74,6 +76,16 @@ Message-ID: <guest-archive@northstar.ttp>
 
 The guest mailbox archive marker is TTP{footprinting_imap_7c20b5}.
 EOF
+install -d -o guest -g guest -m 0700 /home/guest/Maildir/.Archive /home/guest/Maildir/.Archive/cur /home/guest/Maildir/.Archive/new /home/guest/Maildir/.Archive/tmp
+cat > /home/guest/Maildir/.Archive/new/1700000001.3.northstar <<EOF
+From: security@northstar.ttp
+To: guest@northstar.ttp
+Subject: Mailbox access review
+Date: Tue, 21 Oct 2025 09:10:00 +0000
+Message-ID: <guest-audit@northstar.ttp>
+
+The archived mailbox review marker is $IMAP_PRIVATE_FLAG.
+EOF
 cat > /home/admin/Maildir/new/1700000000.2.northstar <<EOF
 From: noc@northstar.ttp
 To: admin@northstar.ttp
@@ -82,6 +94,15 @@ Date: Tue, 21 Oct 2025 09:05:00 +0000
 Message-ID: <admin-archive@northstar.ttp>
 
 The POP3 mailbox marker is TTP{footprinting_pop3_9a31e6}.
+EOF
+cat > /home/admin/Maildir/new/1700000001.3.northstar <<EOF
+From: security@northstar.ttp
+To: admin@northstar.ttp
+Subject: Secondary mailbox audit
+Date: Tue, 21 Oct 2025 09:15:00 +0000
+Message-ID: <admin-audit@northstar.ttp>
+
+The secondary POP3 archive marker is $POP3_PRIVATE_FLAG.
 EOF
 chown -R guest:guest /home/guest/Maildir
 chown -R admin:admin /home/admin/Maildir

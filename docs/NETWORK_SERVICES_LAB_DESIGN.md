@@ -1,6 +1,6 @@
 # Network Services / Footprinting Lab 设计基线
 
-> 状态：21 项基础服务协议 E2E 已通过（CI #51101176669）；FTP、SMB、LDAP、DNS、SNMP、MariaDB 六项多阶段扩展均已通过完整 E2E（MariaDB CI #51121296178）。PostgreSQL 正在扩展为 MD5 凭据审计与 Schema/Role 权限验证，最新扩展待 E2E。当前未合并 main、未发布镜像。
+> 状态：21 项基础服务协议 E2E 已通过（CI #51101176669）；FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL 七项多阶段扩展均已通过完整 E2E（PostgreSQL CI #51123777069）。SMTP/IMAP/POP3 正在扩展协议枚举、邮箱访问与中继边界，最新扩展待 E2E。当前未合并 main、未发布镜像。
 > 暂定 Lab slug：`footprinting`
 > 目标分支：`feat/enterprise-footprinting`
 
@@ -588,7 +588,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 | POP3 | POP3/TCP | admin 邮箱中的独立邮件正文 | 通过 |
 | LDAP | LDAP/TCP | Root DSE、Search Scope、匿名 SSHA 暴露、认证读取受保护 description | 多阶段 E2E 通过（CI #51110071949） |
 | MariaDB | MySQL protocol/TCP | 应用配置表、MySQL native hash、独立财务库双 Flag | 多阶段 E2E 通过（CI #51121296178） |
-| PostgreSQL | PostgreSQL protocol/TCP | MD5 凭据审计、finance Schema 双角色授权与双 Flag | 多阶段实现中，E2E 待验收 |
+| PostgreSQL | PostgreSQL protocol/TCP | MD5 凭据审计、finance Schema 双角色授权与双 Flag | 多阶段 E2E 通过（CI #51123777069） |
 | Telnet | Telnet/TCP | 维护账户 Home 文件内容 | 通过 |
 | RSH | RSH/TCP | support 账户 Home 文件内容 | 通过 |
 | Finger | Finger/TCP | operator 用户资料响应 | 通过 |
@@ -705,7 +705,7 @@ Nmap 不必在 21 道题中重复考完全相同的命令细节；可复用基�
 | POP3 | 常见凭据登录、RETR 邮件 | 基础路径有了 | CAPA、STAT、LIST、UIDL、RETR、TOP；与 IMAP 的邮箱/消息操作方式对照 |
 | LDAP | Root DSE、Base/One/Subtree Search、过滤器、objectClass、匿名读取 SSHA、Hashcat mode 111、认证读取受保护属性 | 多阶段实现已通过 E2E | Root DSE、namingContexts、Search Scope、属性选择、SSHA 格式、匿名/认证 ACL 差异 |
 | MariaDB | VERSION、SHOW DATABASES/TABLES、DESCRIBE、information_schema、MySQL native hash mode 300、双账户权限边界 | 多阶段 E2E 已通过 | Schema/Table/Column 枚举、配置凭据分析、离线破解、独立数据库授权和只读验证 |
-| PostgreSQL | Database/Schema/Table/Role 枚举、pg_roles/pg_authid 边界、MD5 mode 12、finance Schema 只读角色 | 多阶段实现中，E2E 待验收 | `\\l`、`\\dn`、`\\dt`、`\\du`、`information_schema`、`pg_catalog`、角色与对象权限；理解数据库/Schema/Table 层级 |
+| PostgreSQL | Database/Schema/Table/Role 枚举、pg_roles/pg_authid 边界、MD5 mode 12、finance Schema 只读角色 | 多阶段 E2E 已通过 | `\\l`、`\\dn`、`\\dt`、`\\du`、`information_schema`、`pg_catalog`、角色与对象权限；理解数据库/Schema/Table 层级 |
 | Telnet | 明文登录、读取账户文件 | 基础路径有了 | Banner、明文认证特征、交互式命令、认证失败响应；可通过抓包观察明文边界，并与 SSH 作对比 |
 | RSH | 基于 .rhosts 信任执行远程命令 | 有特色但缺解释 | 远端/本地用户名映射、来源主机信任、保留源端口、.rhosts 权限与信任范围；区分 RSH 与 SSH，不把 rlogin/rexec 当作已实现功能 |
 | Finger | 用户列表与单用户资料查询 | 基础路径有了 | 短格式/详细查询、用户存在与不存在的响应差异、公开资料泄露边界；理解 Finger 查询格式 |
@@ -838,7 +838,7 @@ footprinting 数据库中的 app_config 仅保存服务账户名和密码 Hash�
 
 MariaDB Challenge 包含 9 个 Question 和 2 枚独立 Flag，覆盖版本识别、Schema/Table/Column 枚举、Hash 格式与模式、离线破解、账户识别和数据库授权边界。CI #51121296178 已从全新容器验证 Hashcat 恢复、双账户访问差异和只读权限。Flag 位置分别为 footprinting.audit_marker.marker 与 finance.audit_archive.marker。
 
-### PostgreSQL 多阶段练习（第七项落地，待 E2E）
+### PostgreSQL 多阶段练习（第七项落地，已通过 E2E）
 
 PostgreSQL 从单一记录查询扩展为数据库目录枚举、MD5 凭据审计和 Schema 级授权验证：
 
@@ -846,13 +846,13 @@ PostgreSQL 从单一记录查询扩展为数据库目录枚举、MD5 凭据审�
 2. 对比 pg_roles 与受保护的 pg_authid，验证普通 admin 账户不能直接读取角色密码摘要。
 3. 从 public.app_config 读取 finance_ro 的 PostgreSQL MD5 摘要，结合用户名 finance_ro 使用 Hashcat mode 12 离线恢复口令。
 4. 验证原始 admin 账户不能读取 finance.audit_archive；使用恢复出的 finance_ro 账户读取第二枚 Flag。
-5. 通过 has_table_privilege 和真实 INSERT 尝试确认 finance_ro 只有 SELECT 权限。
+5. 通过真实 SELECT 与 INSERT 尝试确认 finance_ro 只有 SELECT 权限。
 
 finance Schema 由 postgres 拥有，撤销 PUBLIC 的默认访问；finance_ro 仅获授该 Schema 的 USAGE 和归档表的 SELECT。public.audit_marker.marker 保存公开审计 Flag，finance.audit_archive.marker 保存认证后 Flag。密码摘要由 PostgreSQL MD5 规则按 password + username 生成，并以应用配置形式暴露；pg_authid 本身仍保持受保护状态。
 
-PostgreSQL Challenge 包含 10 个 Question 和 2 枚独立 Flag，覆盖版本、Database、Schema、Table、Role、pg_roles/pg_authid、MD5、Hashcat mode 12 与对象权限。当前扩展待完整协议 E2E 验收。
+PostgreSQL Challenge 包含 10 个 Question 和 2 枚独立 Flag，覆盖版本、Database、Schema、Table、Role、pg_roles/pg_authid、MD5、Hashcat mode 12 与对象权限。CI #51123777069 已从全新容器验证目录枚举、认证边界、离线破解和只读角色访问。Flag 位置分别为 public.audit_marker.marker 与 finance.audit_archive.marker。
 
 ### 实施顺序
 
-FTP、SMB、LDAP、DNS、SNMP 与 MariaDB 多 Quiz / 多 Flag 样板均已通过 E2E；PostgreSQL 多阶段路径正在验收。完成后再扩展邮件和缓存服务。每一批都先完成真实配置与玩家路径，再更新 Manifest、Challenge 和 E2E；不只增加题面问题而不增加相应的服务行为。
+FTP、SMB、LDAP、DNS、SNMP、MariaDB 与 PostgreSQL 多 Quiz / 多 Flag 样板均已通过 E2E；SMTP/IMAP/POP3 邮件服务扩展正在验收。完成后再扩展 Redis 和 Memcached。每一批都先完成真实配置与玩家路径，再更新 Manifest、Challenge 和 E2E；不只增加题面问题而不增加相应的服务行为。
 

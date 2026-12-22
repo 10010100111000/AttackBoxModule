@@ -22,6 +22,8 @@ WEBDAV_FLAG='TTP{footprinting_webdav_8d10b4}'
 SMTP_FLAG='TTP{footprinting_smtp_4d81a7}'
 IMAP_FLAG='TTP{footprinting_imap_7c20b5}'
 POP3_FLAG='TTP{footprinting_pop3_9a31e6}'
+IMAP_PRIVATE_FLAG='TTP{footprinting_imap_private_4c82d1}'
+POP3_PRIVATE_FLAG='TTP{footprinting_pop3_private_8b31e5}'
 LDAP_FLAG='TTP{footprinting_ldap_2f64c8}'
 LDAP_PRIVATE_FLAG='TTP{footprinting_ldap_private_7a31d9}'
 LDAP_PASS="$(printf 'pass%s' 'word')"
@@ -210,23 +212,53 @@ fi
 grep -q 'HTTP_STATUS:207' <<<"$dav_listing"
 echo "PASS WebDAV: PROPFIND resource enumeration"
 
-smtp_output="$(printf 'QUIT\\r\\n' | nc -w 3 "$HOST" 25)"
+smtp_output="$(printf 'EHLO audit.ttp\r\nVRFY guest\r\nVRFY missing-user\r\nQUIT\r\n' | nc -w 3 "$HOST" 25)"
 grep -Fq "$SMTP_FLAG" <<<"$smtp_output"
-echo "PASS SMTP: service banner inspection"
+grep -Fq '250-PIPELINING' <<<"$smtp_output"
+if ! grep -Eq '^250 .*guest' <<<"$smtp_output"; then
+  printf 'SMTP VRFY did not identify the configured guest mailbox. Response:\n%s\n' "$smtp_output" >&2
+  exit 1
+fi
+if ! grep -Eq '^550 .*unknown|^550 5\\.1\\.1' <<<"$smtp_output"; then
+  printf 'SMTP VRFY did not reject the unknown mailbox. Response:\n%s\n' "$smtp_output" >&2
+  exit 1
+fi
+echo "PASS SMTP: ESMTP banner, EHLO capability and VRFY user enumeration"
+
+smtp_relay="$(printf 'EHLO audit.ttp\r\nMAIL FROM:<guest@northstar.ttp>\r\nRCPT TO:<outside@example.net>\r\nQUIT\r\n' | nc -w 3 "$HOST" 25)"
+if ! grep -Fq 'Relay access denied' <<<"$smtp_relay"; then
+  printf 'SMTP unexpectedly permits unauthenticated external relay. Response:\n%s\n' "$smtp_relay" >&2
+  exit 1
+fi
+echo "PASS SMTP: unauthenticated external relay rejected"
 
 imap_output="$(curl --silent --show-error --user 'guest:12345' "imap://$HOST/INBOX/;MAILINDEX=1")"
 if ! grep -Fq "$IMAP_FLAG" <<<"$imap_output"; then
-  printf 'IMAP retrieval did not expose expected message. Response:\n%s\n' "$imap_output" >&2
+  printf 'IMAP INBOX retrieval did not expose expected message. Response:\n%s\n' "$imap_output" >&2
   exit 1
 fi
-echo "PASS IMAP: authenticated mailbox retrieval"
+echo "PASS IMAP: authenticated INBOX message retrieval"
+
+imap_session="$(printf 'a1 CAPABILITY\r\na2 LOGIN guest 12345\r\na3 LIST "" "*"\r\na4 SELECT Archive\r\na5 FETCH 1 BODY[]\r\na6 LOGOUT\r\n' | nc -w 3 "$HOST" 143)"
+grep -Fq 'IMAP4rev1' <<<"$imap_session"
+grep -Fq '"Archive"' <<<"$imap_session"
+grep -Fq '1 EXISTS' <<<"$imap_session"
+grep -Fq "$IMAP_PRIVATE_FLAG" <<<"$imap_session"
+echo "PASS IMAP: folder enumeration, Archive selection and second message retrieval"
 
 pop3_output="$(curl --silent --show-error --user 'admin:password' "pop3://$HOST/1")"
 if ! grep -Fq "$POP3_FLAG" <<<"$pop3_output"; then
-  printf 'POP3 retrieval did not expose expected message. Response:\n%s\n' "$pop3_output" >&2
+  printf 'POP3 first message retrieval did not expose expected marker. Response:\n%s\n' "$pop3_output" >&2
   exit 1
 fi
-echo "PASS POP3: authenticated message retrieval"
+pop3_session="$(printf 'USER admin\r\nPASS password\r\nSTAT\r\nLIST\r\nUIDL\r\nRETR 1\r\nRETR 2\r\nQUIT\r\n' | nc -w 3 "$HOST" 110)"
+if ! grep -Eq '^\\+OK 2 [0-9]+' <<<"$pop3_session"; then
+  printf 'POP3 STAT did not report two mailbox messages. Response:\n%s\n' "$pop3_session" >&2
+  exit 1
+fi
+grep -Fq "$POP3_FLAG" <<<"$pop3_session"
+grep -Fq "$POP3_PRIVATE_FLAG" <<<"$pop3_session"
+echo "PASS POP3: STAT/LIST/UIDL and retrieval of both messages"
 
 ldap_root="$(ldapsearch -LLL -x -H "ldap://$HOST" -s base -b "" namingContexts supportedLDAPVersion)"
 grep -Fq 'namingContexts: dc=northstar,dc=ttp' <<<"$ldap_root"
