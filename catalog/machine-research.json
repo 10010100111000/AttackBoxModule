@@ -10832,13 +10832,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "14 Jan 2023",
-        "status": "not_reviewed",
+        "status": "e2e_passed_pending_merge",
         "existing_lab_id": null,
-        "priority": null,
-        "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "priority": "P1",
+        "queue_order": 1,
+        "product_fit": "high",
+        "implementation_risk": "high",
+        "selection_note": "HTB Easy Web-to-Root target. Distinct MongoDB NoSQL operator login bypass, server-side Chromium PDF HTML/JavaScript execution and local source disclosure. Single Ubuntu 20.04 container preserves Nginx, Express, MongoDB, Puppeteer and SSH. Original custom app source unavailable; reconstruction boundary documented. Full external player-path E2E and post-restart business persistence passed; awaiting PR and main-branch image publication.",
         "tags": [
           "ubuntu",
           "ffuf",
@@ -10857,7 +10857,26 @@
           "pdf",
           "file-read"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2023/06/24/htb-stocker.html"
+        "writeup_url": "https://0xdf.gitlab.io/2023/06/24/htb-stocker.html",
+        "branch": "lab/htb-stocker",
+        "merge_status": "e2e_passed_pending_merge",
+        "implementation_evidence": {
+          "workflow": "https://github.com/10010100111000/AttackBoxModule/actions/workflows/stocker-e2e.yml",
+          "full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039316469",
+          "ci_commit": "ee1cd938ef9917e658a8ac7413d0bc65bb391b25",
+          "status": "full_chain_e2e_passed_pending_pr",
+          "ci_scope": "Fresh isolated target; external player verifies public site and Host discovery, real MongoDB NoSQL operator login bypass, normal catalog/order/PDF workflow, Chromium JavaScript execution and local source disclosure, SSH angoose User Flag, sudo Node.js wildcard Root Flag, and a persisted order retrieved through a fresh application session after container restart.",
+          "flags": [
+            "user",
+            "root"
+          ],
+          "challenges": [
+            "stocker-user",
+            "stocker-root"
+          ],
+          "ghcr_published": false,
+          "worker_deployed": false
+        }
       },
       {
         "id": "store",
