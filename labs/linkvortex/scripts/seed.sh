@@ -9,7 +9,7 @@ mkdir -p "$TMP"
 trap 'rm -f "$COOKIE" "$TMP"/*.json "$TMP"/*.body' EXIT
 
 for attempt in $(seq 1 90); do
-  code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 3 "$BASE/ghost/api/v3/admin/authentication/setup/" || true)"
+  code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 3 "$BASE/ghost/api/v3/admin/authentication/setup/" -H 'Host: linkvortex.ttp' || true)"
   if [ "$code" = "200" ]; then break; fi
   sleep 2
 done
@@ -60,7 +60,7 @@ login_code="$(curl -sS -o "$TMP/login.body" -w '%{http_code}' \
   -H 'Content-Type: application/json' \
   -c "$COOKIE" \
   --data-binary @"$TMP/login.json")"
-if [ "$login_code" != "201" ]; then
+if [ "$login_code" != "200" ] && [ "$login_code" != "201" ]; then
   echo "Ghost Admin session creation returned HTTP $login_code:" >&2
   cat "$TMP/login.body" >&2
   exit 1
