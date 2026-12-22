@@ -83,7 +83,7 @@ RUN set -eux; \
     tar -xzf /tmp/vsftpd-2.3.4.tar.gz --strip-components=1 -C /src/vsftpd; \
     rm -f /tmp/vsftpd-2.3.4.tar.gz; \
     cd /src/vsftpd; \
-    make -j"$(nproc)" vsftpd
+    make -j"$(nproc)" vsftpd LIBS="-lpam -lcap -lcrypt"
 
 FROM debian:bookworm-slim
 
