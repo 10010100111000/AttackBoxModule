@@ -52,8 +52,10 @@ def check_normal_paths():
     assert status == 200 and "Forgot Password?" in body
     for marker in ('id="formContent"', 'class="wrapper fadeInDown"', 'name="user"', 'name="password"', './css/login.css'):
         assert marker in body, f"Original login layout marker missing: {marker}"
-    status, _, _ = http_get_raw("/footer.php")
-    assert status == 200
+    status, _, footer = http_get_raw("/footer.php")
+    assert status == 200 and "Contacts" in footer and "Pricing" in footer, footer
+    with urllib.request.urlopen(f"{BASE_URL}/image.php?img=images/background.jpg", timeout=10) as resp:
+        assert list(resp.read(3)) == [255, 216, 255], "Original background image is missing or invalid"
     status, _, _ = http_get_raw("/css/bootstrap.min.css")
     assert status == 200
     status, _, _ = http_get_raw("/css/login.css")
@@ -161,6 +163,8 @@ def check_mass_assignment_and_www_data(opener):
         assert "Upload avatar" in page and 'action="upload.php"' in page, page
         assert "doUpload()" in page and "alert-uploaded-success" in page and "alert-uploaded-error" in page, page
         assert "js/avatar_uploader.js" in page, page
+        js_status, _, avatar_js = http_get_raw("/js/avatar_uploader.js")
+        assert js_status == 200 and "images/background.jpg" in avatar_js, avatar_js
 
     boundary = "----TimingE2EBoundary7MA4YWxkTrZu0gW"
 
