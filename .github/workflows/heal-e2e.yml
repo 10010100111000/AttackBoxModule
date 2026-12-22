@@ -5,17 +5,11 @@ on:
     branches: [main, lab/htb-heal]
     paths:
       - labs/heal/**
-      - challenges/heal-*/**
-      - scripts/generate_heal_release.py
-      - catalog/lab-images.json
       - .github/workflows/heal-e2e.yml
       - .github/workflows/heal-lockfiles.yml
   pull_request:
     paths:
       - labs/heal/**
-      - challenges/heal-*/**
-      - scripts/generate_heal_release.py
-      - catalog/lab-images.json
       - .github/workflows/heal-e2e.yml
       - .github/workflows/heal-lockfiles.yml
   workflow_dispatch:

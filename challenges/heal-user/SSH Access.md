@@ -1,12 +1,14 @@
 ---
-category: Linux Fundamentals
+title: SSH Access
+difficulty: Medium
+category: Linux
+lab: heal
 tags:
+  - Linux Basics
   - Password Cracking
   - Credential Reuse
   - SSH
 summary: 简历与问卷服务保存着不同形式的账户凭据。检查这些凭据是否跨越了应用与主机账户边界。
-level: medium
-lab: heal
 ---
 
 # SSH Access
@@ -15,24 +17,28 @@ lab: heal
 
 取得普通 Linux 账户访问，并提交该账户对应的 Flag。
 
-~~~quiz
-title: 平台应用数据
-kind: flag
-prompt: |
-  提交从平台应用服务中取得的完整 Flag。
-answer: "TTP{m7q2v5k3n6x4p2ra}"
-hint: |
-  检查应用数据库中的账户记录，识别密码摘要格式，并用受控字典验证弱口令是否可以恢复。
-match: trim
+~~~hint
+id: heal-user-hint-1
+title: Review the application data
+content: 检查应用数据库中的账户记录，识别密码摘要格式，并用受控字典验证弱口令是否可以恢复。
+~~~
+
+~~~hint
+id: heal-user-hint-2
+title: Compare service credentials
+content: 对照问卷服务的数据库连接配置，判断其中的凭据是否也被主机账户使用。
 ~~~
 
 ~~~quiz
-title: 主机账户访问
-kind: flag
-prompt: |
-  提交从普通 Linux 账户中读取的完整 Flag。
+id: heal-user-web-flag
+type: flag
+question: 提交从平台应用服务中取得的 Web Flag。
+answer: "TTP{m7q2v5k3n6x4p2ra}"
+~~~
+
+~~~quiz
+id: heal-user-flag
+type: flag
+question: 提交从普通 Linux 账户中读取的 User Flag。
 answer: "TTP{c4n7p2w5r6x3m7qa}"
-hint: |
-  对照问卷服务的数据库连接配置，判断其中的凭据是否也被主机账户使用。
-match: trim
 ~~~
