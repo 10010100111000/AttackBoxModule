@@ -15,9 +15,9 @@ RUN javac NetUtils.java && jar cfe /tmp/netutils.jar NetUtils NetUtils.class
 # FTP uses wget; HTTP uses Axel. Fake binaries keep this check network-free.
 RUN set -eux; \
     mkdir -p /tmp/netutils-test-bin; \
-    printf '#!/bin/sh\\nprintf "wget %%s\\\\n" "$*" >> "$NETUTILS_CALL_LOG"\\n' > /tmp/netutils-test-bin/wget; \
-    printf '#!/bin/sh\\nprintf "axel %%s\\\\n" "$*" >> "$NETUTILS_CALL_LOG"\\n' > /tmp/netutils-test-bin/axel; \
-    chmod +x /tmp/netutils-test-bin/wget /tmp/netutils-test-bin/axel; \
+    printf '%b' '#!/bin/sh\nprintf "wget %s\\n" "$*" >> "$NETUTILS_CALL_LOG"\n' > /tmp/netutils-test-bin/wget; \
+    printf '%b' '#!/bin/sh\nprintf "axel %s\\n" "$*" >> "$NETUTILS_CALL_LOG"\n' > /tmp/netutils-test-bin/axel; \
+    printf '%b' '#!/bin/sh\nprintf "wget %s\\n" "$*" >> "$NETUTILS_CALL_LOG"\n' > /tmp/netutils-test-bin/wget; \
     : > /tmp/netutils-call.log; \
     printf '0\\n10.10.14.12/id_rsa.pub\\n1\\nhttp://10.10.14.12/\\n2\\n' | \
       env PATH="/tmp/netutils-test-bin:$PATH" NETUTILS_CALL_LOG=/tmp/netutils-call.log java -jar /tmp/netutils.jar; \
@@ -37,7 +37,7 @@ RUN set -eux; \
     apt-get install -y --no-install-recommends \
       apache2 libapache2-mod-php7.2 php7.2-cli php7.2-mysql \
       mysql-server-5.7 openssh-server sudo supervisor \
-      axel openjdk-8-jre-headless git zip unzip curl ca-certificates iproute2; \
+      axel wget openjdk-8-jre-headless git zip unzip curl ca-certificates iproute2; \
     rm -f /usr/sbin/policy-rc.d; \
     rm -rf /var/lib/apt/lists/*; \
     a2enmod rewrite; \
