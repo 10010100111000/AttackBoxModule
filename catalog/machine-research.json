@@ -71,9 +71,9 @@
       "by_status": {
         "candidate_recorded": 81,
         "existing_lab": 48,
-        "not_reviewed": 206,
+        "not_reviewed": 205,
         "e2e_passed_pending_merge": 4,
-        "implementation_in_progress": 2
+        "implementation_in_progress": 3
       }
     },
     "offsec_pg_linux": {
@@ -104,9 +104,36 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": null,
-    "note": "Previse 已完成并合并到 main（PR #269）。完整玩家 E2E、23 项 PR 全仓回归、主分支课程一致性和镜像构建检查均通过。GHCR 尚未发布；发布需显式 workflow dispatch。当前没有正在制作的 Lab，下一台靶机待选择。",
+    "recommended_next": "stocker",
+    "note": "当前制作 Stocker，分支 lab/htb-stocker。来源锁定、单容器实现和完整玩家路径 CI 已建立；等待 Docker build 与完整外部 E2E 结果。上一台已完成靶机仍保持原有状态。",
     "items": [
+      {
+        "platform": "htb",
+        "id": "stocker",
+        "name": "Stocker",
+        "status": "implementation_in_progress",
+        "priority": "P1",
+        "queue_order": 1,
+        "scope": "faithful_single_machine_reconstruction",
+        "source_url": "https://www.hackthebox.com/machines/stocker",
+        "writeup_url": "https://0xdf.gitlab.io/2023/06/24/htb-stocker.html",
+        "branch": "lab/htb-stocker",
+        "intended_stages": [
+          "Public static furniture site and Host-based development store discovery",
+          "Real MongoDB NoSQL operator injection bypasses development authentication",
+          "Real order persistence and Puppeteer/Chromium purchase-order PDF rendering; injected HTML/JavaScript executes in the PDF browser",
+          "Chromium local-file access discloses the real Express application source and MongoDB credential",
+          "Credential reuse establishes SSH as angoose and retrieves the original User Flag",
+          "The original sudo Node.js wildcard rule accepts traversal to a player-controlled JavaScript file and reaches the Root Flag"
+        ],
+        "skill_mapping": [
+          "nosql.operator-auth-bypass",
+          "xss.stored",
+          "information_disclosure.config-leak",
+          "information_disclosure.chain-credential"
+        ],
+        "note": "SOURCE-LOCK, single-container Docker runtime, real Express/MongoDB store, real Puppeteer PDF renderer, User/Root Manifest, two standalone Challenges and one-pass independent player-path workflow have been added. Docker build and complete external E2E are pending; no image is published and no completion is claimed."
+      },
       {
         "platform": "htb",
         "id": "previse",
@@ -646,17 +673,17 @@
         }
       }
     ],
-    "selected_next_new_lab": "previse",
+    "selected_next_new_lab": "stocker",
     "active_lab": {
-      "id": "previse",
-      "branch": "lab/htb-previse",
+      "id": "stocker",
+      "branch": "lab/htb-stocker",
       "status": "implementation_in_progress",
       "evidence": null,
       "challenges": [
-        "previse-web",
-        "previse-root"
+        "stocker-user",
+        "stocker-root"
       ],
-      "note": "Source First 已完成初步证据核对；单容器目标和两个渐进 Challenge 已建立。构建与独立玩家 E2E 尚待执行。",
+      "note": "单台 Ubuntu 20.04 Docker 目标；Nginx/Express/MongoDB/Puppeteer/Chromium/SSH。完整攻击链 E2E 尚待运行和验收。",
       "pull_request": null
     }
   },
@@ -4851,13 +4878,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "14 Jan 2023",
-        "status": "not_reviewed",
+        "status": "implementation_in_progress",
         "existing_lab_id": null,
-        "priority": null,
-        "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "priority": "P1",
+        "queue_order": 1,
+        "product_fit": "high",
+        "implementation_risk": "high",
+        "selection_note": "HTB Easy Web-to-Root target. Distinct MongoDB NoSQL operator login bypass, server-side Chromium PDF HTML/JavaScript execution and local source disclosure; one Ubuntu 20.04 container can preserve Nginx, Express, MongoDB, Puppeteer and SSH. Original custom app source unavailable; reconstruction boundary documented.",
         "tags": [
           "ubuntu",
           "ffuf",
@@ -13787,24 +13814,17 @@
     "next_phase": "single_machine_reconstruction_then_evidence_based_consolidation",
     "user_approved_exception": "The frozen candidate set is not expanded proactively. A single additional source machine may be added only after explicit user approval; HTB CodePartTwo was explicitly approved on 2026-12-05."
   },
-  "selected_next_new_lab": null,
+  "selected_next_new_lab": "stocker",
   "active_lab": {
-    "id": "previse",
-    "branch": "lab/htb-previse",
-    "status": "completed",
+    "id": "stocker",
+    "branch": "lab/htb-stocker",
+    "status": "implementation_in_progress",
     "challenges": [
-      "previse-web",
-      "previse-user",
-      "previse-root"
+      "stocker-user",
+      "stocker-root"
     ],
-    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48520720822",
-    "note": "Previse 已通过 PR #269 合并到 main（commit 134f02c3a031530ce91c721de17454174f924ce6）。专用完整玩家 E2E #126、PR-wide 23/23 检查和主分支课程一致性通过。五枚 Flag、七道 Quiz、三个累计 Challenge、正常业务、桌面 Chromium、重启与镜像安全验收全部完成。GHCR 未发布，需显式 workflow dispatch；Worker 部署不在本次范围。",
-    "pull_request": {
-      "number": 269,
-      "url": "https://github.com/10010100111000/AttackBoxModule/pull/269",
-      "draft": false,
-      "merged": true,
-      "merge_commit": "134f02c3a031530ce91c721de17454174f924ce6"
-    }
+    "evidence": null,
+    "note": "来源锁定、实现与挑战草稿已建立；等待构建和完整玩家侧 E2E。",
+    "pull_request": null
   }
 }
