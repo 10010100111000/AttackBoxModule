@@ -125,7 +125,7 @@
           "Local SSH user access through the disclosed service credential",
           "Sudo-authorized symlink cleanup permission boundary and root-stage access"
         ],
-        "note": "CI 51026354707 passed runtime, public/admin browser, Bob SSH/User Flag and benign sudo cleanup-boundary checks. The complete authenticated CVE-2023-40028 -> Bob SSH -> Root player chain remains unverified; do not mark complete or publish."
+        "note": "CI 51028679897 passed runtime, public/admin browser, Bob SSH/User Flag, original filesystem permissions and harmless double-symlink cleanup-boundary checks. The complete authenticated CVE-2023-40028 -> Bob SSH -> Root player chain remains unverified; do not mark complete or publish."
       },
       {
         "platform": "htb",
@@ -2394,7 +2394,7 @@
         ],
         "writeup_url": "https://0xdf.gitlab.io/2025/04/12/htb-linkvortex.html",
         "branch": "lab/htb-linkvortex-rebuild-20261222",
-        "note": "CI 51026354707 passed runtime, normal Ghost business, exposed Git metadata, Bob SSH/User Flag and benign sudo cleanup-boundary acceptance. Full CVE file-read and Root chain remain unverified."
+        "note": "CI 51028679897 passed runtime, normal Ghost business, exposed Git metadata, Bob SSH/User Flag, original home/Flag permissions and benign double-symlink cleanup-boundary acceptance. Full CVE file-read and Root chain remain unverified."
       },
       {
         "id": "blockblock",
@@ -13815,7 +13815,7 @@
     "branch": "lab/htb-linkvortex-rebuild-20261222",
     "status": "implementation_in_progress",
     "challenges": [],
-    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51026354707",
-    "note": "CI 51026354707 passed pinned image build, Ghost/MySQL first boot, component versions, both vhosts and Git metadata, Bob SSH with the recovered SMTP credential, exact User Flag, sudo allow-list, benign cleanup-script symlink behavior, Chromium business/Admin login, restart persistence and exact Flag modes. The authenticated CVE-2023-40028 file-read and actual Root transition remain pending."
+    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51028679897",
+    "note": "CI 51028679897 passed pinned image build, Ghost/MySQL first boot, component versions, both vhosts and Git metadata, Bob SSH with the recovered SMTP credential, exact User Flag, original Bob home/.cache/.bash_history and User Flag ownership/modes, sudo allow-list, benign double-symlink cleanup behavior, Chromium business/Admin login, restart persistence and exact Flag modes. The authenticated CVE-2023-40028 file-read and actual Root transition remain pending."
   }
 }
