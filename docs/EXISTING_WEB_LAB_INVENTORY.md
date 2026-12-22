@@ -9,19 +9,19 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **78 台 Lab**
+- **79 台 Lab**
 - **30 台统一 E2E 通过**
 - **42 台专用完整攻击链 CI 通过**
 - **6 台专用分段利用 E2E 通过**
-- **0 台待完成**
+- **1 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：78 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：78 台 `full_chain_ci`、1 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、222 个细分技能**，以 Lab 为单位统计。
-- **72 / 75 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
+- **72 / 76 台 Web Lab** 已声明细分技能；4 台 Web Lab 仍需映射审计。
 - 另有 **3 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **97 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
 - **241 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
@@ -120,6 +120,7 @@
 
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
 |---|---|---|---|---|
+| PC | web | `labs/pc` | pending | HTB PC 单容器重建：OpenSSH + gRPC SimpleApp + loopback pyLoad 0.5.0b3.dev30；本地构建、健康检查、端口边界、SQLite Seed 与正常业务已通过，独立 E2E 工作流 `.github/workflows/pc-e2e.yml` 待 PR CI 通过。 |
 
 
 

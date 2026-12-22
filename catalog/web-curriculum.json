@@ -3983,6 +3983,47 @@
       "e2e_ci_workflow": ".github/workflows/zipping-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
       "e2e_ci_commit": "608bad731ce0a687885f170f1a9382687f185783"
+    },
+    {
+      "id": "pc",
+      "path": "labs/pc",
+      "track": "web",
+      "provisional_difficulty": "easy",
+      "primary_category": "api_testing",
+      "secondary_categories": [
+        "sqli",
+        "service_pivot",
+        "information_disclosure"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "api_testing.api-recon",
+        "sqli.union",
+        "sqli.db-enumeration",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "partial",
+      "evidence": "Local Docker build (python:3.10-slim-bookworm), healthcheck (healthy), loopback-only pyLoad (127.0.0.1:8000 and 127.0.0.1:9666), SQLite seed (2/2), normal gRPC business flow and flag permissions verified; PR #380 image build check passed. Dedicated external player E2E workflow added at .github/workflows/pc-e2e.yml.",
+      "note": "HTB PC single-container reconstruction: python:3.10-slim-bookworm, OpenSSH (port 22, user sau), Python gRPC SimpleApp service (port 50051, reflection enabled, JWT trailing metadata auth, SQLite storage with intentional integer SQL injection in getInfo), and upstream pyload-ng==0.5.0b3.dev30 bound strictly to loopback (127.0.0.1:8000, ClickNLoad 127.0.0.1:9666 with extern=False). Image 808MB, 70.16 MiB RAM, 29 PIDs. Two versioned Flags (user, root) and two standalone Challenges (pc-user, pc-root).",
+      "variant_profile": {
+        "technology": "python:3.10-slim-bookworm, OpenSSH, Python gRPC (SimpleApp + reflection), SQLite, PyJWT, pyload-ng 0.5.0b3.dev30 (upstream)",
+        "initial_discovery": "Ports 22/50051; plaintext HTTP/2 gRPC reflection exposing SimpleApp",
+        "key_constraint_or_mechanism": "JWT trailing metadata authentication + unparameterized integer SQLite query in SimpleApp.getInfo + loopback-only pyLoad 0.5.0b3.dev30 (extern=False on ClickNLoad)",
+        "attack_path": "gRPC reflection -> Register/Login (JWT trailer) -> SQLite UNION injection in getInfo -> SSH sau (user.txt) -> loopback pyLoad 0.5.0b3.dev30 CVE-2023-0297 (root.txt)",
+        "incremental_learning_value": "First gRPC-first entry lab in the curriculum paired with SQLite UNION injection and loopback-only pyLoad code evaluation escalation.",
+        "confidence": "local_build_and_normal_flow_verified_e2e_pending"
+      },
+      "skill_mapping_stage": "two_flag_two_challenge_e2e_workflow_added",
+      "e2e_ci_status": "pending",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "pc-user",
+        "pc-root"
+      ],
+      "e2e_ci_workflow": ".github/workflows/pc-e2e.yml",
+      "e2e_ci_commit": null,
+      "e2e_ci_evidence": null
     }
   ],
   "backlog": [

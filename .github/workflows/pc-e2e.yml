@@ -1,0 +1,104 @@
+name: PC image and player E2E
+
+on:
+  push:
+    branches:
+      - main
+      - lab/htb-pc
+    paths:
+      - "labs/pc/**"
+      - "challenges/pc-user/**"
+      - "challenges/pc-root/**"
+      - ".github/workflows/pc-e2e.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "labs/pc/**"
+      - "challenges/pc-user/**"
+      - "challenges/pc-root/**"
+      - ".github/workflows/pc-e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install E2E client dependencies
+        run: |
+          python3 -m venv .venv
+          . .venv/bin/activate
+          pip install --disable-pip-version-check \
+            "grpcio==1.59.3" \
+            "grpcio-reflection==1.59.3" \
+            "protobuf==4.25.1" \
+            "paramiko"
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+
+      - name: Build single-container target
+        run: docker build --pull -t trytopwn/pc:e2e -f labs/pc/Dockerfile labs/pc
+
+      - name: Start target
+        run: |
+          docker run -d --name pc-e2e \
+            -p 12222:22 -p 50051:50051 \
+            trytopwn/pc:e2e
+
+      - name: Wait for target health
+        run: |
+          for attempt in $(seq 1 40); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' pc-e2e)"
+            if [ "$status" = "healthy" ]; then
+              break
+            fi
+            if [ "$status" = "unhealthy" ]; then
+              docker logs pc-e2e
+              docker exec pc-e2e cat /var/log/pc/pyload.log || true
+              exit 1
+            fi
+            sleep 3
+          done
+          test "$(docker inspect --format='{{.State.Health.Status}}' pc-e2e)" = "healthy"
+
+      - name: Verify loopback-only pyLoad and seed state
+        run: |
+          docker exec pc-e2e ss -tlnp | grep -E '127\.0\.0\.1:8000'
+          docker exec pc-e2e ss -tlnp | grep -E '127\.0\.0\.1:9666'
+          test "$(docker exec pc-e2e sqlite3 /opt/app/sqlite.db 'SELECT COUNT(*) FROM accounts;')" = "2"
+          test "$(docker exec pc-e2e sqlite3 /opt/app/sqlite.db 'SELECT COUNT(*) FROM messages;')" = "2"
+
+      - name: Verify container restart idempotency
+        run: |
+          docker restart pc-e2e
+          for attempt in $(seq 1 40); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' pc-e2e)"
+            if [ "$status" = "healthy" ]; then
+              break
+            fi
+            if [ "$status" = "unhealthy" ]; then
+              docker logs pc-e2e
+              exit 1
+            fi
+            sleep 3
+          done
+          test "$(docker inspect --format='{{.State.Health.Status}}' pc-e2e)" = "healthy"
+          test "$(docker exec pc-e2e sqlite3 /opt/app/sqlite.db 'SELECT COUNT(*) FROM accounts;')" = "2"
+          test "$(docker exec pc-e2e sqlite3 /opt/app/sqlite.db 'SELECT COUNT(*) FROM messages;')" = "2"
+
+      - name: Run external player E2E
+        env:
+          PC_TARGET_HOST: 127.0.0.1
+          PC_GRPC_PORT: "50051"
+          PC_SSH_PORT: "12222"
+        run: python3 labs/pc/tests/e2e_test.py
+
+      - name: Cleanup
+        if: always()
+        run: docker rm -f pc-e2e >/dev/null 2>&1 || true
