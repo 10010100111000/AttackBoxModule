@@ -125,7 +125,7 @@
           "Local SSH user access through the disclosed service credential",
           "Sudo-authorized symlink cleanup permission boundary and root-stage access"
         ],
-        "note": "CI 51029705910 passed runtime, public/admin browser, Bob SSH/User Flag, original filesystem permissions and harmless double-symlink cleanup-boundary checks. The complete authenticated CVE-2023-40028 -> Bob SSH -> Root player chain remains unverified; do not mark complete or publish."
+        "note": "CI 51031399307 passed the full external Ghost CVE-2023-40028 -> Bob SSH -> Root SSH player chain, exact User/Root Flags, Chromium, restart persistence and original filesystem permissions. Standalone Web-to-User and cumulative Root Challenges are authored. Final curriculum validation/user review remains; no PR, merge or image publication."
       },
       {
         "platform": "htb",
@@ -2394,7 +2394,7 @@
         ],
         "writeup_url": "https://0xdf.gitlab.io/2025/04/12/htb-linkvortex.html",
         "branch": "lab/htb-linkvortex-rebuild-20261222",
-        "note": "CI 51029705910 passed runtime, normal Ghost business, exposed Git metadata, Bob SSH/User Flag, original home/Flag permissions and benign double-symlink cleanup-boundary acceptance. Full CVE file-read and Root chain remain unverified."
+        "note": "Full external Ghost CVE-2023-40028 -> SMTP credential -> Bob SSH/User Flag -> double-symlink sudo cleanup -> root SSH/Root Flag passed CI 51031399307. Normal Ghost business, desktop Chromium, restart persistence and original filesystem permissions pass. Two standalone Challenge files authored; no PR/merge/image publication."
       },
       {
         "id": "blockblock",
@@ -13814,8 +13814,11 @@
     "id": "linkvortex",
     "branch": "lab/htb-linkvortex-rebuild-20261222",
     "status": "implementation_in_progress",
-    "challenges": [],
-    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51029705910",
-    "note": "CI 51029705910 passed pinned image build, Ghost/MySQL first boot, component versions, both vhosts and Git metadata, Bob SSH with the recovered SMTP credential, exact User Flag, original Bob home/.cache/.bash_history and User Flag ownership/modes, sudo allow-list, harmless double-symlink cleanup behavior, Chromium business/Admin login, restart persistence and exact Flag modes. The authenticated CVE-2023-40028 file-read and actual Root transition remain pending."
+    "challenges": [
+      "linkvortex-web",
+      "linkvortex-root"
+    ],
+    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51031399307",
+    "note": "CI 51031399307 passed the complete external Ghost CVE-2023-40028 -> disclosed SMTP credential -> Bob SSH/User Flag -> original double-symlink cleanup-script flaw -> root SSH private key -> Root Flag chain. Chromium public/Admin smoke, restart persistence, exact Manifest values and original filesystem permissions also pass. Two standalone Challenge files are authored; final curriculum validation and user review remain. No PR, main merge or GHCR publication."
   }
 }
