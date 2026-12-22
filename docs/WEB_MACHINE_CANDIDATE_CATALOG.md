@@ -26,6 +26,7 @@
 | docker_assessed | 已评估单机 Linux Docker 可行性、依赖和资源 |
 | ready_for_design | 证据足够，可以编写正式 Lab 设计 |
 | deferred | 有价值，但资源、复杂度或范围不适合当前阶段 |
+| implementation_in_progress | 已进入独立 Lab 分支，工程与完整攻击链验收尚未全部通过 |
 | rejected | 原题真实性、许可或可复现性不符合要求 |
 
 难度以平台或公开资料标注为参考，不代表 TryToPwn 最终难度。Docker 复现难度另行评估。
@@ -37,6 +38,7 @@
 | 机器 | 公开难度 / OS | 攻击路径与核心价值 | 主要研究理由 | 状态 |
 |---|---|---|---|---|
 | [Health](https://www.hackthebox.com/machines/health) | Medium / Linux | Webhook SSRF → 内部 Gogs → Gogs SQLi → 哈希/凭据 → SSH → 本机数据库文件读取 | SSRF 进入内部真实应用；适合研究同机内网服务 | writeup_verified |
+| [Heal](https://www.hackthebox.com/machines/heal) | Medium / Linux | Resume Builder Rails 路径遍历 → SQLite bcrypt → LimeSurvey 插件 ZIP/PHP 执行 → SSH 凭据复用 → Consul Script Check Root | 真实业务前端、Rails API、LimeSurvey 与 Consul 组成单容器 Web-to-Root 链；组件版本已锁定，完整 E2E 正在验收 | implementation_in_progress |
 | [Facts](https://www.hackthebox.com/machines/facts) | Easy / Linux | Camaleon CMS 2.9.0 / CVE-2025-2304 → MinIO S3 凭据与 internal bucket → 加密 SSH 私钥 → trivia → Facter Root；CVE-2026-1776 另记为替代文件读取路径 | 真实 CMS、对象存储、SSH 身份材料与主机 Ruby 权限边界形成完整单机链；Docker 重建已完成，独立玩家 Web-to-Root 全链 E2E 与题解同步检查均通过 | e2e_passed_pending_merge |
 | [Previous](https://www.hackthebox.com/machines/previous) | Medium / Linux | Next.js 中间件授权绕过 → 下载路径遍历 → NextAuth 凭据 → SSH → Terraform Root | 现代 Web 框架；四阶段单机重建，PR #189 已合并 main，专用完整链 E2E 通过 | existing_lab |
 | [Interpreter](https://www.hackthebox.com/machines/interpreter) | Medium / Linux | Mirth Connect 4.4.0 / CVE-2023-43208 → 配置/数据库凭据 → SSH → 本机 Flask/Python eval 提权 | Java 医疗集成应用、数据库和仅本机监听的 Flask 服务形成单机链 | writeup_verified |
