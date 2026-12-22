@@ -71,10 +71,10 @@
       "by_status": {
         "candidate_recorded": 77,
         "existing_lab": 51,
-        "not_reviewed": 202,
+        "not_reviewed": 201,
         "completed": 3,
         "merged_main_ghcr_published": 3,
-        "e2e_passed_pending_merge": 4,
+        "e2e_passed_pending_merge": 5,
         "implementation_in_progress": 1
       }
     },
@@ -106,20 +106,48 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": "networked",
-    "note": "Networked content contract, browser acceptance and full external-player Web/User/Root E2E passed. PR merge and GHCR publication remain pending.",
+    "recommended_next": "updown",
+    "note": "UpDown 完整外部玩家 E2E 已通过，当前等待同步最新 main、合并 PR #388 和正式 GHCR 发布；期间不启动其他新 Lab。",
     "items": [
+      {
+        "id": "updown",
+        "slug": "updown",
+        "name": "UpDown",
+        "platform": "HTB",
+        "status": "e2e_passed_pending_merge",
+        "priority": "selected",
+        "branch": "lab/htb-updown-final",
+        "source_lock": "labs/updown/SOURCE-LOCK.md",
+        "challenges": [
+          "updown-web",
+          "updown"
+        ],
+        "note": "完整外部玩家 Web → User → Root E2E 与桌面 Chromium 通过；等待合并和 GHCR 发布。"
+      },
       {
         "id": "networked",
         "slug": "networked",
         "name": "Networked",
         "platform": "HTB",
-        "status": "ci_passed_pending_merge",
+        "status": "merged_main_ghcr_published",
         "priority": "selected",
         "branch": "feat/networked-lab",
         "source_lock": "labs/networked/source-lock.json",
         "challenge": "challenges/networked/Networked.md",
-        "note": "Original source reuse; complete Web/User/Root chain and browser acceptance pending."
+        "note": "PR #390 已合并 main，主分支完整 Web/User/Root E2E 通过，GHCR v1.0.0 已发布。镜像 ghcr.io/10010100111000/attackbox-labs:networked-v1.0.0；不可变标签 ghcr.io/10010100111000/attackbox-labs:networked-sha-b1791bbcf58a；digest sha256:2b5513481fd13047c58c4a1f888cb5ff8ebd1cf3d1404609461cd3ac6173e302。",
+        "merge_status": "merged_main_ghcr_published",
+        "pr_number": 390,
+        "merge_commit": "b1791bbcf58aa8dce2c6323b7ef136ebb66f822f",
+        "published_image": "ghcr.io/10010100111000/attackbox-labs:networked-v1.0.0",
+        "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:networked-sha-b1791bbcf58a",
+        "image_digest": "sha256:2b5513481fd13047c58c4a1f888cb5ff8ebd1cf3d1404609461cd3ac6173e302",
+        "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970282",
+        "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970551",
+        "verification": {
+          "main_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970551",
+          "image_publish": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970282",
+          "merge_commit": "b1791bbcf58aa8dce2c6323b7ef136ebb66f822f"
+        }
       },
       {
         "platform": "htb",
@@ -5731,13 +5759,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "03 Sep 2022",
-        "status": "not_reviewed",
+        "status": "e2e_passed_pending_merge",
         "existing_lab_id": null,
-        "priority": null,
+        "priority": "P1",
         "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "用户已选择 HTB UpDown。采用公开部署源码备份替代原 .git 泄露入口，但保留 PHP 源码分析前置、PHAR/LFI/proc_open Web 链、SUID Python/PYTHONPATH 与 sudo easy_install Root 路径。Web 专项与 Web→User→Root 综合 Challenge 分开；目标 IP 直连，不依赖 VHost。独立玩家 E2E 已通过，等待合并与镜像发布。",
         "tags": [
           "ssrf",
           "feroxbuster",
@@ -5759,7 +5787,24 @@
           "dfunc-bypasser",
           "oscp-like-v3"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2023/01/21/htb-updown.html"
+        "writeup_url": "https://0xdf.gitlab.io/2023/01/21/htb-updown.html",
+        "branch": "lab/htb-updown-final",
+        "scope": "single_container_web_to_root_reconstruction",
+        "challenges": [
+          "updown-web",
+          "updown"
+        ],
+        "intended_stages": [
+          "IP 直连站点可用性检查与部署源码备份发现",
+          "分析 PHP 访问控制、上传过滤、页面包含与 proc_open 运行时边界",
+          "真实 PHAR/LFI 利用取得 www-data 并读取 Web Flag",
+          "SUID Python/PYTHONPATH 模块劫持取得 developer 与 User Flag",
+          "sudo easy_install 执行本地安装脚本取得 Root Flag"
+        ],
+        "implementation_status": "e2e_passed_pending_merge",
+        "e2e_ci_status": "passed",
+        "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51075234457",
+        "e2e_ci_commit": "d279bd6defc76c9c152d186cdc957ed5784f4319"
       },
       {
         "id": "shoppy",
@@ -14047,44 +14092,44 @@
   },
   "selected_next_new_lab": {
     "platform": "Hack The Box",
-    "id": "networked",
-    "slug": "networked",
-    "name": "Networked",
-    "machine": "Networked",
-    "lab_id": "networked",
-    "branch": "feat/networked-lab",
-    "status": "ci_passed_pending_merge",
-    "source_url": "https://www.hackthebox.com/machines/networked",
-    "writeup_url": "https://0xdf.gitlab.io/2019/11/16/htb-networked.html",
-    "source_lock": "labs/networked/source-lock.json",
-    "challenge": "challenges/networked/Networked.md",
-    "scope": "One integrated Challenge covering the original Web -> User -> Root chain; no separate privilege-escalation-only Challenge.",
-    "note": "Browser normal upload/gallery acceptance and the complete independent player Web -> apache -> guly cron -> sudo/ifup -> root E2E passed. PR merge and GHCR publication remain pending.",
+    "id": "updown",
+    "slug": "updown",
+    "name": "UpDown",
+    "machine": "UpDown",
+    "lab_id": "updown",
+    "branch": "lab/htb-updown-final",
+    "status": "e2e_passed_pending_merge",
+    "source_url": "https://www.hackthebox.com/machines/updown",
+    "writeup_url": "https://0xdf.gitlab.io/2023/01/21/htb-updown.html",
+    "source_lock": "labs/updown/SOURCE-LOCK.md",
+    "challenges": [
+      "updown-web",
+      "updown"
+    ],
+    "scope": "Web-only Challenge and independent cumulative Web → User → Root Challenge, both starting from a fresh target.",
+    "note": "独立外部玩家 E2E #51075234457 已通过：PHP 源码分析、PHAR/LFI、proc_open、SUID Python/PYTHONPATH、sudo easy_install；三枚 Flag 均由外部玩家真实取得。镜像 178,269,576 bytes，稳态 18.82 MiB / 10 PIDs。等待 PR 合并及 GHCR 发布。",
     "verification": {
-      "content_contract": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51074428188",
-      "browser_and_full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51074428064",
-      "head_commit": "4ac7d3f3ac5a4b6b2675acd917cba6d61a3c652f"
+      "full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51075234457",
+      "head_commit": "d279bd6defc76c9c152d186cdc957ed5784f4319",
+      "pr_number": 388
     }
   },
   "active_lab": {
-    "platform": "Hack The Box",
-    "id": "networked",
-    "slug": "networked",
-    "name": "Networked",
-    "machine": "Networked",
-    "lab_id": "networked",
-    "branch": "feat/networked-lab",
-    "status": "ci_passed_pending_merge",
-    "source_url": "https://www.hackthebox.com/machines/networked",
-    "writeup_url": "https://0xdf.gitlab.io/2019/11/16/htb-networked.html",
-    "source_lock": "labs/networked/source-lock.json",
-    "challenge": "challenges/networked/Networked.md",
-    "scope": "One integrated Challenge covering the original Web -> User -> Root chain; no separate privilege-escalation-only Challenge.",
-    "note": "Browser normal upload/gallery acceptance and the complete independent player Web -> apache -> guly cron -> sudo/ifup -> root E2E passed. PR merge and GHCR publication remain pending.",
-    "verification": {
-      "content_contract": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51074428188",
-      "browser_and_full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51074428064",
-      "head_commit": "4ac7d3f3ac5a4b6b2675acd917cba6d61a3c652f"
-    }
+    "id": "updown",
+    "branch": "lab/htb-updown-final",
+    "status": "e2e_passed_pending_merge",
+    "challenges": [
+      "challenges/updown-web/UpDown PHP 部署与文件处理.md",
+      "challenges/updown/UpDown 从 Web 到系统权限.md"
+    ],
+    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51075234457",
+    "note": "UpDown 独立完整攻击链 E2E 已通过：桌面 Chromium、正常站点检查、开发入口请求头边界、Admin 页面、PHAR/LFI + proc_open、SUID Python/PYTHONPATH、sudo easy_install。三枚 Flag 均由外部玩家真实 shell 取得并与 Manifest 一致。镜像 178,269,576 bytes，稳态 18.82 MiB / 10 PIDs。PR #388 等待合并，GHCR 尚未发布。",
+    "pull_request": {
+      "number": 388,
+      "url": "https://github.com/10010100111000/AttackBoxModule/pull/388",
+      "merged": false
+    },
+    "published_image": null,
+    "image_publish_evidence": null
   }
 }
