@@ -17,6 +17,7 @@
     "ldap": "TTP{footprinting_ldap_2f64c8}",
     "mysql": "TTP{footprinting_mysql_1e72d4}",
     "postgres": "TTP{footprinting_postgres_7a2f1c}",
-    "telnet": "TTP{footprinting_telnet_4f82b9}"
+    "telnet": "TTP{footprinting_telnet_4f82b9}",
+    "rsh": "TTP{footprinting_rsh_6c91e4}"
   }
 }
