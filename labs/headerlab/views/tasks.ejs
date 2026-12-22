@@ -1,0 +1,4 @@
+<%- include('partials/header', {title,user}) %>
+<div class="page-title"><div><p class="eyebrow">MY WORK</p><h1>任务</h1><p class="muted">更新任务状态，跟踪团队交付进度。</p></div></div>
+<section class="card"><% tasks.forEach(t => { %><div class="list-row"><div><strong><%= t.title %></strong><p class="muted"><%= t.project_name %> · <%= t.description %></p></div><form method="post" action="/tasks/<%= t.id %>/status" class="inline"><select name="status"><option value="open" <%= t.status==='open'?'selected':'' %>>待处理</option><option value="in_progress" <%= t.status==='in_progress'?'selected':'' %>>进行中</option><option value="done" <%= t.status==='done'?'selected':'' %>>已完成</option></select><button class="button small-button">更新</button></form></div><% }) %></section>
+<%- include('partials/footer') %>

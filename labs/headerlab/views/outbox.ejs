@@ -1,0 +1,6 @@
+<%- include('partials/header', {title,user}) %>
+<div class="page-title"><div><p class="eyebrow">ACCOUNT SUPPORT</p><h1>恢复邮件队列</h1><p class="muted">账号恢复请求生成的邮件预览记录。</p></div></div>
+<section class="card table-wrap"><table><thead><tr><th>时间</th><th>账号</th><th>目标邮箱</th><th>恢复链接</th><th>状态</th></tr></thead><tbody>
+<% resets.forEach(item => { %><tr><td><%= item.created_at %></td><td><%= item.username %></td><td><%= item.email %></td><td><a href="<%= item.reset_url %>"><%= item.reset_url %></a></td><td><%= item.used_at ? '已使用' : '待处理' %></td></tr><% }) %>
+</tbody></table></section>
+<%- include('partials/footer') %>
