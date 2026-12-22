@@ -103,18 +103,18 @@ postgres_output="$(PGPASSWORD=123456789 psql -h "$HOST" -U admin -d footprinting
 grep -Fxq "$POSTGRES_FLAG" <<<"$postgres_output"
 echo "PASS PostgreSQL: authenticated database query"
 
-telnet_output="$(expect <<EOF
+telnet_output="$(HOST="$HOST" expect <<'EOF'
 set timeout 8
 log_user 1
-spawn telnet $HOST 23
+spawn telnet $env(HOST) 23
 expect "login:"
-send "pi\\r"
+send "pi\r"
 expect "Password:"
-send "1234567\\r"
-expect -re {\\$ }
-send "cat telnet-note.txt\\r"
-expect -re {TTP\\{footprinting_telnet_4f82b9\\}}
-send "exit\\r"
+send "1234567\r"
+expect -re {\$ }
+send "cat telnet-note.txt\r"
+expect -re {TTP\{footprinting_telnet_4f82b9\}}
+send "exit\r"
 expect eof
 EOF
 )"
