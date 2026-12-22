@@ -1,6 +1,6 @@
 <?php
-include_once "header.php";
 include_once "admin_auth_check.php";
+include_once "header.php";
 ?>
 <div class="container">
   <div class="card">
