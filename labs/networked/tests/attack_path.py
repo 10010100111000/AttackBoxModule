@@ -112,8 +112,8 @@ require("apache" in web_output, "Uploaded PHP code did not execute as the Apache
 require(WEB_FLAG in web_output, "Web Flag was not obtained through the Apache foothold")
 print("PASS: source disclosure, image upload, PHP handler mismatch and apache Web Flag")
 
-# The command substitution contains no slash, so it remains a valid filename.
-# The guly cron job later interpolates the literal filename into a shell command.
+# The upload foothold creates a filename whose unquoted shell metacharacters
+# are interpreted by the guly cron cleanup command.
 listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
 listener.bind(("0.0.0.0", 4444))
