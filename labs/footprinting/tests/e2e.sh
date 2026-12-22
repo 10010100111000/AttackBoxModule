@@ -62,9 +62,11 @@ dns_output="$(dig +time=3 +tries=1 +tcp @"$HOST" AXFR northstar.ttp)"
 grep -Fq "$DNS_FLAG" <<<"$dns_output"
 echo "PASS DNS: AXFR and TXT record retrieval"
 
-smb_shares="$(smbclient -N -L "//${HOST}" 2>&1)"
-grep -Fq 'NORTHSTAR' <<<"$smb_shares"
-grep -Fq 'public' <<<"$smb_shares"
+smb_shares="$(smbclient -N -L "//${HOST}" 2>&1 || true)"
+if ! grep -Fq 'NORTHSTAR' <<<"$smb_shares" || ! grep -Fq 'public' <<<"$smb_shares"; then
+  printf 'SMB workgroup/share enumeration did not return expected values. Response:\\n%s\\n' "$smb_shares" >&2
+  exit 1
+fi
 echo "PASS SMB: workgroup and share enumeration"
 
 smb_output="$(smbclient -N "//${HOST}/public" -c 'ls')"
