@@ -6,7 +6,6 @@ summary: 一项站点可用性服务正在迁移旧版批量检测功能。检�
 tags:
   - File Upload
   - LFI
-  - PHP Code Injection
 ---
 
 站点监控团队准备下线旧版批量检测功能，但迁移期间仍有部分开发资源对外提供。请从当前 Web 服务入手，检查部署遗留内容、开发功能及其文件处理边界，并取得 Web 服务权限下的验证标记。
@@ -23,14 +22,25 @@ hint: |
 ~~~
 
 ~~~quiz
-title: PHP 文件包含参数
+title: PHP 页面选择参数
 kind: question
 prompt: |
-  开发预览页面使用哪个查询参数选择需要加载的 PHP 页面？
+  开发预览入口使用哪个查询参数选择需要加载的 PHP 页面？
 answer: "page"
 match: trim
 hint: |
   检查开发入口如何根据请求参数选择页面文件。
+~~~
+
+~~~quiz
+title: PHP 运行时保留的进程创建函数
+kind: question
+prompt: |
+  检查 PHP 运行时配置，在常见命令执行函数被禁用后，仍可用于启动子进程的函数是什么？
+answer: "proc_open"
+match: trim
+hint: |
+  比较 phpinfo 中的 disable_functions 配置与实际可用函数，不要只看页面源码。
 ~~~
 
 ~~~quiz
