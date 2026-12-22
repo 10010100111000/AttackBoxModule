@@ -25,7 +25,10 @@ RUN apt-get update \
  && ssh-keygen -A \
  && ssh-keygen -q -m PEM -t rsa -b 2048 -N '' -f /home/developer/.ssh/id_rsa \
  && cat /home/developer/.ssh/id_rsa.pub > /home/developer/.ssh/authorized_keys \
- && ln -sf /usr/bin/easy_install /usr/local/bin/easy_install \
+ && EASY_INSTALL="" \
+ && for candidate in /usr/bin/easy_install /usr/bin/easy_install-2.7 /usr/bin/easy_install2.7; do if [ -x "$candidate" ]; then EASY_INSTALL="$candidate"; break; fi; done \
+ && test -n "$EASY_INSTALL" \
+ && ln -sf "$EASY_INSTALL" /usr/local/bin/easy_install \
  && printf '%s\n' 'developer ALL=(ALL) NOPASSWD: /usr/local/bin/easy_install' > /etc/sudoers.d/developer \
  && chmod 0440 /etc/sudoers.d/developer \
  && visudo -cf /etc/sudoers
