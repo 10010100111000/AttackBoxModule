@@ -26,7 +26,7 @@ for port in (5985, 5986):
         sys.exit(1)
 PY
 cd /opt/app
-runuser -u htb -- env HOME=/home/htb PYTHONPATH=/opt/app python3 -m uvicorn app.main:app --host 127.0.0.1 --port 8001 &
+runuser -u htb -- env HOME=/home/htb PYTHONPATH=/opt/app python3 -m uvicorn app.main:app --host 127.0.0.1 --port 8001 --loop asyncio &
 /usr/sbin/sshd -D -e &
 nginx -g 'daemon off;' &
 wait -n
