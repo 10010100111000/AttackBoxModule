@@ -19,10 +19,10 @@ RUN useradd -m -s /bin/bash matthew \
     && echo "tristan:TristanMail2023!Secure" | chpasswd \
     && echo "tristan ALL=(root) NOPASSWD: /bin/cat /root/root.txt" > /etc/sudoers.d/tristan \
     && chmod 440 /etc/sudoers.d/tristan \
-    && echo "flag{mailroom_user_matthew_8f3a1c2d}" > /home/matthew/user.txt \
+    && echo "TTP{mailroom_user_matthew_8f3a1c2d}" > /home/matthew/user.txt \
     && chown matthew:matthew /home/matthew/user.txt \
     && chmod 644 /home/matthew/user.txt \
-    && echo "flag{mailroom_root_tristan_4e9b7a10}" > /root/root.txt \
+    && echo "TTP{mailroom_root_tristan_4e9b7a10}" > /root/root.txt \
     && chmod 600 /root/root.txt
 
 WORKDIR /opt/mailroom

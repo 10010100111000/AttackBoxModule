@@ -18,7 +18,7 @@ title: 获取 Root Flag
 kind: flag
 prompt: |
   提交 `/root/root.txt` 中的完整 Flag。
-answer: "flag{mailroom_root_tristan_4e9b7a10}"
+answer: "TTP{mailroom_root_tristan_4e9b7a10}"
 match: trim
 hint: |
   检查系统中运行的特权进程与 `ptrace_scope` 配置，排查内部管理员的凭据存储方式。

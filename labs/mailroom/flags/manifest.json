@@ -4,12 +4,12 @@
   "flags": [
     {
       "id": "user",
-      "value": "flag{mailroom_user_matthew_8f3a1c2d}",
+      "value": "TTP{mailroom_user_matthew_8f3a1c2d}",
       "location": "/home/matthew/user.txt"
     },
     {
       "id": "root",
-      "value": "flag{mailroom_root_tristan_4e9b7a10}",
+      "value": "TTP{mailroom_root_tristan_4e9b7a10}",
       "location": "/root/root.txt"
     }
   ]

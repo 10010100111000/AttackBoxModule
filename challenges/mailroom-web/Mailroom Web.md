@@ -28,7 +28,7 @@ title: 获取 Matthew 用户 Flag
 kind: flag
 prompt: |
   利用员工门户的诊断功能获取 `/home/matthew/user.txt` 中的完整 Flag。
-answer: "flag{mailroom_user_matthew_8f3a1c2d}"
+answer: "TTP{mailroom_user_matthew_8f3a1c2d}"
 match: trim
 hint: |
   结合公开联系表单与员工门户的查询逻辑获取员工凭据，登录后在 `/inspect` 中绕过字符过滤读取目标文件。
