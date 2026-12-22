@@ -2,9 +2,16 @@
   "schema_version": 1,
   "lab": "broscience",
   "version": "0.1.0",
+  "format": "TTP{16-lowercase-base32}",
   "flags": {
-    "web": "TTP{m7q2v5n8c4r6x9kp}",
-    "user": "TTP{b4n8q2v6m9r3x7kp}",
-    "root": "TTP{r9k3m6v2q8n4x7cp}"
-  }
+    "web": "TTP{m7q2v5n6c4r6x7kp}",
+    "user": "TTP{b4n7q2v6m3r5x7kp}",
+    "root": "TTP{r7k3m6v2q5n4x7cp}"
+  },
+  "locations": {
+    "web": "PostgreSQL comments: private deployment record",
+    "user": "/home/bill/user.txt",
+    "root": "/root/root.txt"
+  },
+  "notes": "The Web Flag is a TryToPwn-added private business record, not an original HTB Flag. The original User and Root permission boundaries are preserved."
 }
