@@ -7,7 +7,7 @@ RUN ./configure --with-openssl --without-nmap --without-zenmap --without-nping -
 
 FROM ubuntu:20.04
 ENV DEBIAN_FRONTEND=noninteractive PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl openssl python3 && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl libpcap0.8 openssl python3 && rm -rf /var/lib/apt/lists/*
 COPY --from=ncat-build /tmp/nmap-7.92/ncat/ncat /usr/local/bin/ncat
 COPY app/lib/jarm.py /opt/jarmis/app/lib/jarm.py
 COPY tests/attacker.py /tests/attacker.py
