@@ -107,7 +107,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "updown",
-    "note": "UpDown 完整外部玩家 E2E 已通过，当前等待同步最新 main、合并 PR #388 和正式 GHCR 发布；期间不启动其他新 Lab。",
+    "note": "UpDown PR-head 完整外部玩家 E2E、容器重启与镜像构建均通过，当前等待合并 PR #388 和正式 GHCR 发布；期间不启动其他新 Lab。",
     "items": [
       {
         "id": "updown",
@@ -14123,10 +14123,10 @@
       "updown"
     ],
     "scope": "Web-only Challenge and independent cumulative Web → User → Root Challenge, both starting from a fresh target.",
-    "note": "独立外部玩家 E2E #51075234457 已通过：PHP 源码分析、PHAR/LFI、proc_open、SUID Python/PYTHONPATH、sudo easy_install；三枚 Flag 均由外部玩家真实取得。镜像 178,269,576 bytes，稳态 18.82 MiB / 10 PIDs。等待 PR 合并及 GHCR 发布。",
+    "note": "独立外部玩家 E2E #51079219069 已通过，包含容器重启后 Healthcheck、Flags 权限与 Chromium 业务复验；镜像 178,270,106 bytes，稳态 14.54 MiB / 8 PIDs。等待 PR 合并及 GHCR 发布。",
     "verification": {
-      "full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51075234457",
-      "head_commit": "d279bd6defc76c9c152d186cdc957ed5784f4319",
+      "full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51079219069",
+      "head_commit": "76a95e98c649483823e8d866357ff8bcc1112fba",
       "pr_number": 388
     }
   },
@@ -14139,7 +14139,7 @@
       "challenges/updown/UpDown 从 Web 到系统权限.md"
     ],
     "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51079219069",
-    "note": "独立外部玩家完整 Web → User → Root E2E、桌面 Chromium、正常业务、镜像 Healthcheck 与资源采样均通过（178,270,106 bytes；14.54 MiB / 8 PIDs）；等待 PR 合并和 GHCR 发布。",
+    "note": "UpDown 独立完整攻击链 E2E #51079219069 已通过：桌面 Chromium、正常站点检查、开发入口请求头边界、Admin 页面、PHAR/LFI + proc_open、SUID Python/PYTHONPATH、sudo easy_install。三枚 Flag 均由外部玩家真实 shell 取得并与 Manifest 一致；容器重启后 Healthcheck、权限和 Chromium 业务复验通过。镜像 178,270,106 bytes，稳态 14.54 MiB / 8 PIDs。PR #388 等待合并，GHCR 尚未发布。",
     "pull_request": {
       "number": 388,
       "url": "https://github.com/10010100111000/AttackBoxModule/pull/388",
