@@ -9,20 +9,20 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **79 台 Lab**
+- **80 台 Lab**
 - **30 台统一 E2E 通过**
-- **43 台专用完整攻击链 CI 通过**
+- **44 台专用完整攻击链 CI 通过**
 - **6 台专用分段利用 E2E 通过**
 - **0 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：79 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：80 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、222 个细分技能**，以 Lab 为单位统计。
 - **73 / 76 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
-- 另有 **3 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
+- 另有 **4 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **97 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
 - **243 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
@@ -31,7 +31,8 @@
 <!-- END GENERATED WEB COVERAGE SUMMARY -->
 
 ## 已通过 E2E（统一或 Lab 专用）
-| LinkVortex | [main 完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51039698599) / [GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/51040899070) | **已合并 PR #379 并发布。** Ghost 5.58.0 / @tryghost/zip 1.1.34；真实 CVE-2023-40028 ZIP 符号链接文件读取配置，SMTP 凭据登录 Bob，双重符号链接读取 Root SSH 私钥并取得 Root Flag。两枚 Flag、Chromium、正常业务、重启持久性均通过。镜像 336,201,761 bytes，运行 581 MiB / 115 PIDs。GHCR `linkvortex-v1.0.1`；不可变标签 `linkvortex-sha-e02a3ad8cb9a`；digest `sha256:d46b396b04d015089e76c27a40e3cc4dfcca064836a08db8d4b911f58d7996b0`。 |
+| LinkVortex | [main 完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51039698599) / [GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/51040899070) |
+| Lame | [两条独立 Root 路径完整玩家 E2E #35](https://github.com/10010100111000/AttackBoxModule/actions/runs/51039019416) | Debian Bookworm 单容器；真实 Samba 3.0.20、DistCC 2.18.3、Nmap 4.53、干净上游 vsftpd 2.3.4。外部非特权玩家分别验证 Samba CVE-2007-2447 → Root，以及 DistCC → daemon → Nmap SUID 交互模式 → Root；User/Root Manifest Flag 均精确匹配，Healthcheck 与重启通过。重建差异：未复刻 Ubuntu 8.04 / OpenSSH 4.7p1；FTP 使用干净源码，6200/tcp 关闭；`/bin/sh` 使用 zsh 兼容模式保留 SUID 行为。GHCR 尚未发布。 | **已合并 PR #379 并发布。** Ghost 5.58.0 / @tryghost/zip 1.1.34；真实 CVE-2023-40028 ZIP 符号链接文件读取配置，SMTP 凭据登录 Bob，双重符号链接读取 Root SSH 私钥并取得 Root Flag。两枚 Flag、Chromium、正常业务、重启持久性均通过。镜像 336,201,761 bytes，运行 581 MiB / 115 PIDs。GHCR `linkvortex-v1.0.1`；不可变标签 `linkvortex-sha-e02a3ad8cb9a`；digest `sha256:d46b396b04d015089e76c27a40e3cc4dfcca064836a08db8d4b911f58d7996b0`。 |
 | Alert | [single-instance browser E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/48990090648) |
 | Artificial | [六阶段独立玩家 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47383536316) | 单一 Ubuntu 20.04 目标 + 独立 UID 65534 攻击端，六阶段连续验证：真实 TensorFlow HDF5 Lambda -> SQLite 用户/模型记录 -> MD5/SSH User -> Backrest JWT -> Snapshot Restore/签名下载 -> Restic password-command UID 0 / Root。两份累积 Challenge 共用一台靶机；原题 User/Root 路径保留。镜像 403,301,796 bytes，运行内存 229.1 MiB，33 PIDs；攻击端镜像 325,672,859 bytes。原 Flask 源码部分不可得，路由/UI 按公开观察重建；Worker 部署不在本仓库验收范围。 |
 | Base | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46022242878) / [Catalog E2E evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/50228645236) |

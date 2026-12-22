@@ -1,0 +1,16 @@
+{
+  "lab": "lame",
+  "version": "v1.0.0",
+  "flags": [
+    {
+      "id": "user",
+      "value": "TTP{lame_user_4d8a1e7c}",
+      "location": "/home/makis/user.txt"
+    },
+    {
+      "id": "root",
+      "value": "TTP{lame_root_9f2c6b03}",
+      "location": "/root/root.txt"
+    }
+  ]
+}
