@@ -494,6 +494,14 @@ jobs:
           }
           trap cleanup EXIT
           case "$LAB_SLUG" in
+            footprinting)
+              # The multi-service lab includes a standalone UDP TFTP listener.
+              # Give it an internal-only interface; --network none prevents
+              # binding the service socket on some runner/container setups.
+              smoke_network=footprinting-smoke-net
+              docker network create --internal "$smoke_network"
+              args=(--network "$smoke_network" --network-alias footprinting)
+              ;;
             caption)
               # Caption's real administrator browser resolves its in-container
               # target hostname to loopback. Give Chromium an isolated network
