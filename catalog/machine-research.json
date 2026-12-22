@@ -71,10 +71,10 @@
       "by_status": {
         "candidate_recorded": 78,
         "existing_lab": 50,
-        "not_reviewed": 205,
+        "not_reviewed": 204,
         "completed": 3,
-        "implementation_in_progress": 1,
-        "e2e_passed_pending_merge": 4
+        "e2e_passed_pending_merge": 5,
+        "implementation_in_progress": 1
       }
     },
     "offsec_pg_linux": {
@@ -106,7 +106,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "broscience",
-    "note": "当前单机制作项 HTB BroScience 已通过最终 PR head 完整玩家 E2E、桌面 Chromium 和重启验收；PR #377 待合并，GHCR 尚未发布。合并并完成 main 镜像发布验收后再选择下一台。",
+    "note": "当前选定 HTB BroScience：完整 Web → User → Root、桌面 Chromium 与重启验收均通过，PR #377 待合并；GHCR 尚未发布。当前其他已选项目保持原有队列状态。",
     "items": [
       {
         "platform": "htb",
@@ -645,6 +645,26 @@
             "challenges/facts-linux/writeup.md"
           ]
         }
+      },
+      {
+        "platform": "htb",
+        "id": "linkvortex",
+        "name": "LinkVortex",
+        "status": "e2e_passed_pending_merge",
+        "priority": "P1",
+        "branch": "lab/htb-linkvortex-rebuild-20261222",
+        "scope": "faithful_single_machine_reconstruction",
+        "source_url": "https://www.hackthebox.com/machines/linkvortex",
+        "writeup_url": "https://0xdf.gitlab.io/2025/04/12/htb-linkvortex.html",
+        "source_lock": "labs/linkvortex/SOURCE-LOCK.md",
+        "implementation_plan": "docs/research/LINKVORTEX_PRODUCTION_PLAN.md",
+        "intended_stages": [
+          "Ghost 5.58.0 public blog and development VHost source-metadata discovery",
+          "Ghost authenticated content-import vulnerability and production configuration disclosure",
+          "Local SSH user access through the disclosed service credential",
+          "Sudo-authorized symlink cleanup permission boundary and root-stage access"
+        ],
+        "note": "CI 51033843269 passed the full external Ghost CVE-2023-40028 -> Bob SSH -> Root SSH player chain, exact User/Root Flags, Chromium, restart persistence and original filesystem permissions. Image 336,201,761 bytes; runtime sample 581 MiB / 115 PIDs. Standalone Web-to-User and cumulative Root Challenges plus their contract validator pass. Awaiting user review before creating a draft PR; no PR, merge or image publication."
       },
       {
         "platform": "htb",
@@ -2384,13 +2404,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "07 Dec 2024",
-        "status": "not_reviewed",
+        "status": "e2e_passed_pending_merge",
         "existing_lab_id": null,
-        "priority": null,
+        "priority": "P1",
         "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "Selected for single-machine reconstruction from the frozen candidate set; old stale branch was not reused.",
         "tags": [
           "subdomain",
           "ffuf",
@@ -2413,7 +2433,9 @@
           "apache-servertokens",
           "oscp-like-v3"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2025/04/12/htb-linkvortex.html"
+        "writeup_url": "https://0xdf.gitlab.io/2025/04/12/htb-linkvortex.html",
+        "branch": "lab/htb-linkvortex-rebuild-20261222",
+        "note": "Full external Ghost CVE-2023-40028 -> SMTP credential -> Bob SSH/User Flag -> double-symlink sudo cleanup -> root SSH/Root Flag passed CI 51033843269. Normal Ghost business, desktop Chromium, restart persistence and original filesystem permissions pass. Image 336,201,761 bytes; runtime sample 581 MiB / 115 PIDs. Two standalone Challenge files and their contract validation pass. Awaiting user review before draft PR; no PR/merge/image publication."
       },
       {
         "id": "blockblock",
@@ -5198,44 +5220,6 @@
           "parse-url"
         ],
         "writeup_url": "https://0xdf.gitlab.io/2023/04/15/htb-encoding.html"
-      },
-      {
-        "id": "broscience",
-        "name": "BroScience",
-        "platform": "htb",
-        "os": "Linux",
-        "difficulty": "Medium",
-        "release_date": "07 Jan 2023",
-        "status": "e2e_passed_pending_merge",
-        "existing_lab_id": null,
-        "priority": "P1",
-        "queue_order": 22,
-        "product_fit": "high",
-        "implementation_risk": "medium",
-        "selection_note": "用户于 2026-12-22 选定；HTB BroScience 已在 lab/htb-broscience 完成单容器复刻，并通过一个全新目标上的完整 Web → User → Root E2E、桌面 Chromium 业务检查和重启持久性。PR #377 待合并。",
-        "tags": [
-          "php",
-          "feroxbuster",
-          "file-read",
-          "directory-traversal",
-          "filter",
-          "wfuzz",
-          "dotdotpwn",
-          "psql",
-          "postgresql",
-          "php-deserialization",
-          "deserialization",
-          "hashcat",
-          "command-injection",
-          "openssl"
-        ],
-        "writeup_url": "https://0xdf.gitlab.io/2023/04/08/htb-broscience.html",
-        "branch": "lab/htb-broscience",
-        "challenge_slugs": [
-          "challenges/broscience-web/健身社区的图片服务.md",
-          "challenges/broscience-user/社区账户与主机访问.md",
-          "challenges/broscience-root/证书维护任务审查.md"
-        ]
       },
       {
         "id": "vessel",
@@ -12566,6 +12550,44 @@
         },
         "note": "PR #255 open and mergeable. Facts 1.1.0 three-Flag / seven-question extension passed independent player Web-to-Root E2E after syncing latest main (run 47979338121). GHCR has not been published.",
         "merge_status": "e2e_passed_pending_merge"
+      },
+      {
+        "id": "broscience",
+        "name": "BroScience",
+        "platform": "htb",
+        "os": "Linux",
+        "difficulty": "Medium",
+        "release_date": "07 Jan 2023",
+        "status": "e2e_passed_pending_merge",
+        "existing_lab_id": null,
+        "priority": "P1",
+        "queue_order": 22,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "用户于 2026-12-22 选定；HTB BroScience 已在 lab/htb-broscience 完成单容器复刻，并通过一个全新目标上的完整 Web → User → Root E2E、桌面 Chromium 业务检查和重启持久性。PR #377 待合并。",
+        "tags": [
+          "php",
+          "feroxbuster",
+          "file-read",
+          "directory-traversal",
+          "filter",
+          "wfuzz",
+          "dotdotpwn",
+          "psql",
+          "postgresql",
+          "php-deserialization",
+          "deserialization",
+          "hashcat",
+          "command-injection",
+          "openssl"
+        ],
+        "writeup_url": "https://0xdf.gitlab.io/2023/04/08/htb-broscience.html",
+        "branch": "lab/htb-broscience",
+        "challenge_slugs": [
+          "challenges/broscience-web/健身社区的图片服务.md",
+          "challenges/broscience-user/社区账户与主机访问.md",
+          "challenges/broscience-root/证书维护任务审查.md"
+        ]
       }
     ],
     "offsec_pg_linux": [
