@@ -69,11 +69,11 @@
         "Medium": 125
       },
       "by_status": {
-        "candidate_recorded": 82,
+        "candidate_recorded": 81,
         "existing_lab": 48,
         "not_reviewed": 206,
         "e2e_passed_pending_merge": 4,
-        "implementation_in_progress": 1
+        "implementation_in_progress": 2
       }
     },
     "offsec_pg_linux": {
@@ -4591,13 +4591,13 @@
         "os": "Linux",
         "difficulty": "Hard",
         "release_date": "15 Apr 2023",
-        "status": "candidate_recorded",
+        "status": "implementation_in_progress",
         "existing_lab_id": null,
         "priority": null,
         "queue_order": null,
         "product_fit": null,
         "implementation_risk": null,
-        "selection_note": null,
+        "selection_note": "Rebuilding against multiple independent public walkthroughs and IppSec. The previous implementation omitted the original KeePass/kpcli/strace Root path and is not approved for publication.",
         "tags": [
           "ubuntu",
           "debian",
