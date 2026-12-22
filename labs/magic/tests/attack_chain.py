@@ -121,7 +121,7 @@ privilege_output = web_command(pty_command)
 require(
     re.search(r"uid=\d+\(theseus\)", privilege_output) is not None
     and EXPECTED_USER in privilege_output,
-    "su did not reach theseus or the User Flag was unreadable",
+    "su did not reach theseus or the User Flag was unreadable; output=" + privilege_output[-2000:],
 )
 require(
     "uid=0(root)" in privilege_output and EXPECTED_ROOT in privilege_output,
