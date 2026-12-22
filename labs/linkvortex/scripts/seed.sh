@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
+umask 077
 
 BASE=http://127.0.0.1:2368
 COOKIE=/tmp/linkvortex-seed-cookie.txt
 TMP=/tmp/linkvortex-seed
-ADMIN_PASSWORD="$(cat /opt/linkvortex/admin-password)"
 mkdir -p "$TMP"
 trap 'rm -f "$COOKIE" "$TMP"/*.json "$TMP"/*.body' EXIT
 
@@ -23,11 +23,12 @@ if [ "$users" = "0" ]; then
   cat > "$TMP/setup.json" <<'JSON'
 {"setup":[{"name":"admin","email":"admin@linkvortex.ttp","password":"__OWNER_PASSWORD__","blogTitle":"BitByBit Hardware"}]}
 JSON
-  python3 - "$TMP/setup.json" "$ADMIN_PASSWORD" <<'PY'
+  python3 - "$TMP/setup.json" <<'PY'
 import json,sys
+from pathlib import Path
 p=sys.argv[1]
 data=json.load(open(p))
-data["setup"][0]["password"]=sys.argv[2]
+data["setup"][0]["password"]=Path("/opt/linkvortex/admin-password").read_text().strip()
 json.dump(data,open(p,"w"))
 PY
   setup_code="$(curl -sS -o "$TMP/setup.body" -w '%{http_code}' \
@@ -46,11 +47,12 @@ fi
 cat > "$TMP/login.json" <<'JSON'
 {"grant_type":"password","username":"admin@linkvortex.ttp","password":"__OWNER_PASSWORD__"}
 JSON
-python3 - "$TMP/login.json" "$ADMIN_PASSWORD" <<'PY'
+python3 - "$TMP/login.json" <<'PY'
 import json,sys
+from pathlib import Path
 p=sys.argv[1]
 data=json.load(open(p))
-data["password"]=sys.argv[2]
+data["password"]=Path("/opt/linkvortex/admin-password").read_text().strip()
 json.dump(data,open(p,"w"))
 PY
 login_code="$(curl -sS -o "$TMP/login.body" -w '%{http_code}' \
