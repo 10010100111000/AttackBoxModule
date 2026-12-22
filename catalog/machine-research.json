@@ -107,14 +107,14 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "networked",
-    "note": "Networked is selected and currently being implemented on feat/networked-lab. Complete browser, normal-business and full external-player E2E before merge.",
+    "note": "Networked content contract, browser acceptance and full external-player Web/User/Root E2E passed. PR merge and GHCR publication remain pending.",
     "items": [
       {
         "id": "networked",
         "slug": "networked",
         "name": "Networked",
         "platform": "HTB",
-        "status": "in_progress",
+        "status": "ci_passed_pending_merge",
         "priority": "selected",
         "branch": "feat/networked-lab",
         "source_lock": "labs/networked/source-lock.json",
@@ -14053,13 +14053,18 @@
     "machine": "Networked",
     "lab_id": "networked",
     "branch": "feat/networked-lab",
-    "status": "in_progress",
+    "status": "ci_passed_pending_merge",
     "source_url": "https://www.hackthebox.com/machines/networked",
     "writeup_url": "https://0xdf.gitlab.io/2019/11/16/htb-networked.html",
     "source_lock": "labs/networked/source-lock.json",
     "challenge": "challenges/networked/Networked.md",
     "scope": "One integrated Challenge covering the original Web -> User -> Root chain; no separate privilege-escalation-only Challenge.",
-    "note": "Original PHP pages and cron checker are reused; package-default PHP handler and CentOS network-scripts behavior are under Docker/E2E validation."
+    "note": "Browser normal upload/gallery acceptance and the complete independent player Web -> apache -> guly cron -> sudo/ifup -> root E2E passed. PR merge and GHCR publication remain pending.",
+    "verification": {
+      "content_contract": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51074428188",
+      "browser_and_full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51074428064",
+      "head_commit": "4ac7d3f3ac5a4b6b2675acd917cba6d61a3c652f"
+    }
   },
   "active_lab": {
     "platform": "Hack The Box",
@@ -14069,12 +14074,17 @@
     "machine": "Networked",
     "lab_id": "networked",
     "branch": "feat/networked-lab",
-    "status": "in_progress",
+    "status": "ci_passed_pending_merge",
     "source_url": "https://www.hackthebox.com/machines/networked",
     "writeup_url": "https://0xdf.gitlab.io/2019/11/16/htb-networked.html",
     "source_lock": "labs/networked/source-lock.json",
     "challenge": "challenges/networked/Networked.md",
     "scope": "One integrated Challenge covering the original Web -> User -> Root chain; no separate privilege-escalation-only Challenge.",
-    "note": "Original PHP pages and cron checker are reused; package-default PHP handler and CentOS network-scripts behavior are under Docker/E2E validation."
+    "note": "Browser normal upload/gallery acceptance and the complete independent player Web -> apache -> guly cron -> sudo/ifup -> root E2E passed. PR merge and GHCR publication remain pending.",
+    "verification": {
+      "content_contract": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51074428188",
+      "browser_and_full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51074428064",
+      "head_commit": "4ac7d3f3ac5a4b6b2675acd917cba6d61a3c652f"
+    }
   }
 }
