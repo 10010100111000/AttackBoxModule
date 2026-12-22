@@ -3992,7 +3992,7 @@
           "information_disclosure.chain-credential",
           "service_pivot.ssh-credential"
         ],
-        "note": "完整玩家侧 Web -> User -> Root 攻击链、正常业务流程、Actuator 会话枚举、数据库与 Session 重启持久性均通过 CI #51119654742。验证代码提交：29f141f2892e04e38f05e8302ff402efa8e76072。当前仍在 feat/lab-cozyhosting；未合并 main，未发布 GHCR。"
+        "note": "完整玩家侧 Web -> User -> Root 攻击链、正常业务流程、原版兼容 Sessions Actuator、数据库与 Session 重启持久性已通过三次完整 E2E（#51119654742、#51122515133、#51125431269）。最新一轮另通过 Playwright 桌面/移动端首页、移动导航、登录表单与本地 WebJar 资源检查，并上传截图 artifact。最新验证提交 799803accef11660060fa954f006d0fd28ee5b9b；仍未合并 main、未发布 GHCR。"
       },
       {
         "id": "drive",
