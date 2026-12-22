@@ -1,3 +1,3 @@
 #!/bin/bash
 set -euo pipefail
-exec /usr/sbin/ngircd --foreground --configfile /etc/ngircd/ngircd.conf
+exec /usr/sbin/ngircd --nodaemon --config /etc/ngircd/ngircd.conf
