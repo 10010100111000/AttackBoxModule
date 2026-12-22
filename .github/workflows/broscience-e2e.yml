@@ -60,6 +60,8 @@ jobs:
           bash -n labs/broscience/scripts/renew_cert.sh
           bash -n labs/broscience/scripts/cron.sh
           python3 -m py_compile labs/broscience/tests/full_chain.py
+          python3 scripts/validate_lab_image_catalog.py
+          python3 scripts/validate_web_curriculum.py
 
       - name: Build the single target image
         run: docker build --pull --progress=plain -t ttp-broscience:ci -f labs/broscience/Dockerfile labs/broscience
