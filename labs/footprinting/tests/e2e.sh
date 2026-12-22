@@ -219,7 +219,7 @@ if ! grep -Eq '^250 .*guest' <<<"$smtp_output"; then
   printf 'SMTP VRFY did not identify the configured guest mailbox. Response:\n%s\n' "$smtp_output" >&2
   exit 1
 fi
-if ! grep -Eq '^550 .*unknown|^550 5\\.1\\.1' <<<"$smtp_output"; then
+if ! grep -Eq '^550 .*unknown' <<<"$smtp_output"; then
   printf 'SMTP VRFY did not reject the unknown mailbox. Response:\n%s\n' "$smtp_output" >&2
   exit 1
 fi
@@ -253,7 +253,7 @@ if ! grep -Fq "$POP3_FLAG" <<<"$pop3_output"; then
 fi
 pop3_session="$(printf 'USER admin\r\nPASS password\r\nSTAT\r\nLIST\r\nUIDL\r\nRETR 1\r\nRETR 2\r\nQUIT\r\n' | nc -w 3 "$HOST" 110)"
 if ! grep -Eq '^\\+OK 2 [0-9]+' <<<"$pop3_session"; then
-  printf 'POP3 STAT did not report two mailbox messages. Response:\n%s\n' "$pop3_session" >&2
+if ! grep -Fq '+OK 2 ' <<<"$pop3_session"; then
   exit 1
 fi
 grep -Fq "$POP3_FLAG" <<<"$pop3_session"
