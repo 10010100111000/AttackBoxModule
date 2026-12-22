@@ -259,6 +259,11 @@ priority=130
 command=/usr/local/bin/footprinting-start-mariadb
 autorestart=true
 priority=140
+[program:postgresql]
+command=/usr/local/bin/footprinting-start-postgres
+user=postgres
+autorestart=true
+priority=150
 EOF
 chown openldap:openldap /run/slapd /var/lib/ldap
 slapadd -f /etc/ldap/slapd.conf -l /opt/footprinting/ldap-seed.ldif
