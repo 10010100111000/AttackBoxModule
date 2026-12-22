@@ -13,8 +13,8 @@ RUN set -eux; \
   echo "9fdb82585f8d1b2074071e1da57e024e  /tmp/scx.deb" | md5sum -c -; \
   dpkg -i /tmp/scx.deb; \
   rm -f /usr/sbin/policy-rc.d /tmp/omi.deb /tmp/scx.deb; \
-  dpkg-query -W omi | grep -Fq '1.6.8-0'; \
-  dpkg-query -W scx | grep -Fq '1.6.6-0'; \
+  dpkg-query -W omi | grep -Fq '1.6.8.0'; \
+  dpkg-query -W scx | grep -Fq '1.6.6.0'; \
   conf=/etc/opt/omi/conf/omiserver.conf; \
   if grep -qE '^[[:space:]]*httpport=' "$conf"; then sed -i -E 's/^[[:space:]]*httpport=.*/httpport=5985/' "$conf"; else echo 'httpport=5985' >> "$conf"; fi; \
   if grep -qE '^[[:space:]]*httpsport=' "$conf"; then sed -i -E 's/^[[:space:]]*httpsport=.*/httpsport=5986/' "$conf"; else echo 'httpsport=5986' >> "$conf"; fi; \
