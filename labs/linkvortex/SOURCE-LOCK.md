@@ -27,6 +27,9 @@
 - The live Ghost production configuration uses the SMTP identity `bob@linkvortex.ttp` with password `fibber-talented-worth`; the same password is reused by local account `bob` for SSH.
 - The original Ghost production configuration uses `http://localhost:2368`, Google SMTP service, the machine's own hostname on port 587, and the SMTP credential. The reconstruction changes the hostname suffix to `.ttp`.
 - The original sudo-authorized cleanup script and its environment/argument boundary are retained as the Root-stage implementation reference.
+- Original Bob home directory mode is 0750; `.cache` is 0700 and `.bash_history` is a symlink to `/dev/null`.
+- The original User Flag file is owned by `root:bob` with mode 0640.
+- Ubuntu's `fs.protected_symlinks=1` is part of the intended double-symlink path; the nested link resides in Bob-owned, non-sticky `/home/bob/.cache`.
 - The original database server version was not established by the reviewed evidence.
 
 ## Reconstruction decisions
@@ -41,4 +44,4 @@
 
 ## Acceptance status
 
-The implementation branch is lab/htb-linkvortex-rebuild-20261222. Docker build, first-boot database initialization, Ghost normal business, the real content-import vulnerability, the SSH transition, the cleanup-script boundary, browser behavior and restart persistence must all be independently verified before the Lab is considered complete. A passing image healthcheck alone is not full player-path evidence.
+The implementation branch is lab/htb-linkvortex-rebuild-20261222. CI 51028679897 verifies Docker build, first-boot database initialization, Ghost normal business, both vhosts, exposed Git metadata, Bob SSH credential reuse, the original Bob filesystem permissions, a harmless double-symlink cleanup test, browser behavior and restart persistence. The real content-import file-read and root-key disclosure/SSH transition still require independent full player-path acceptance before the Lab is considered complete. A passing image healthcheck alone is not full player-path evidence.
