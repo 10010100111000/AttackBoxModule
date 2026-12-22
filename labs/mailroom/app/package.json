@@ -1,11 +1,9 @@
 {
-  "name": "mailroom-apps",
+  "name": "mailroom-runtime",
   "version": "1.0.0",
   "private": true,
   "dependencies": {
-    "express": "^4.19.2",
-    "express-session": "^1.18.0",
-    "jsdom": "^24.1.0",
-    "mongodb": "^6.6.2"
+    "mongodb": "6.6.2",
+    "playwright-core": "1.56.0"
   }
 }
