@@ -69,11 +69,12 @@
         "Medium": 125
       },
       "by_status": {
-        "candidate_recorded": 81,
-        "existing_lab": 48,
-        "not_reviewed": 206,
-        "e2e_passed_pending_merge": 4,
-        "implementation_in_progress": 2
+        "candidate_recorded": 78,
+        "existing_lab": 50,
+        "not_reviewed": 205,
+        "completed": 3,
+        "implementation_in_progress": 2,
+        "e2e_passed_pending_merge": 3
       }
     },
     "offsec_pg_linux": {
@@ -104,8 +105,8 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": null,
-    "note": "Previse 已完成并合并到 main（PR #269）。完整玩家 E2E、23 项 PR 全仓回归、主分支课程一致性和镜像构建检查均通过。GHCR 尚未发布；发布需显式 workflow dispatch。当前没有正在制作的 Lab，下一台靶机待选择。",
+    "recommended_next": "broscience",
+    "note": "当前单机制作项：HTB BroScience（lab/htb-broscience）。完成原题复刻、正常业务和一次完整 Web→User→Root 玩家 E2E 后再选择下一台。",
     "items": [
       {
         "platform": "htb",
@@ -643,6 +644,43 @@
             "challenges/facts-web/writeup.md",
             "challenges/facts-linux/writeup.md"
           ]
+        }
+      },
+      {
+        "platform": "htb",
+        "id": "broscience",
+        "name": "BroScience",
+        "status": "implementation_in_progress",
+        "priority": "P1",
+        "queue_order": 22,
+        "scope": "faithful_single_machine_reconstruction",
+        "source_url": "https://www.hackthebox.com/machines/broscience",
+        "writeup_url": "https://0xdf.gitlab.io/2023/04/08/htb-broscience.html",
+        "branch": "lab/htb-broscience",
+        "intended_stages": [
+          "Double URL decoding in the real image reader discloses PHP source",
+          "Time-seeded activation token and authenticated PHP user-prefs deserialization provide a www-data foothold",
+          "PostgreSQL MD5(NaCl + password) hash recovery and credential reuse provide SSH bill User access",
+          "Root cron renew_cert.sh reparses certificate Subject CN through bash -c, yielding Root"
+        ],
+        "skill_mapping": [
+          "file_read.double-decode",
+          "deserialization.magic-methods",
+          "information_disclosure.config-leak",
+          "information_disclosure.chain-credential",
+          "command_injection.basic-rce"
+        ],
+        "note": "用户已同意选题。原题来源锁、单容器 Docker 初稿、真实 PHP 业务页面/数据库结构、三枚 Flag 和三个独立起步 Challenge 已建立；实现正在修正和补齐。当前没有构建或完整 E2E 通过证据，不发布、不创建 PR。",
+        "challenges": [
+          "broscience-web",
+          "broscience-user",
+          "broscience-root"
+        ],
+        "verification": {
+          "full_chain_e2e": "pending",
+          "normal_business": "pending",
+          "restart_persistence": "pending",
+          "ghcr_publication": "not_started"
         }
       }
     ],
@@ -5165,13 +5203,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "07 Jan 2023",
-        "status": "candidate_recorded",
+        "status": "implementation_in_progress",
         "existing_lab_id": null,
-        "priority": null,
-        "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "priority": "P1",
+        "queue_order": 22,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "用户于 2026-12-22 选定；已建立 lab/htb-broscience，按单容器原题复刻推进。",
         "tags": [
           "php",
           "feroxbuster",
@@ -5188,7 +5226,13 @@
           "command-injection",
           "openssl"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2023/04/08/htb-broscience.html"
+        "writeup_url": "https://0xdf.gitlab.io/2023/04/08/htb-broscience.html",
+        "branch": "lab/htb-broscience",
+        "challenge_slugs": [
+          "broscience-web",
+          "broscience-user",
+          "broscience-root"
+        ]
       },
       {
         "id": "vessel",
@@ -13787,24 +13831,17 @@
     "next_phase": "single_machine_reconstruction_then_evidence_based_consolidation",
     "user_approved_exception": "The frozen candidate set is not expanded proactively. A single additional source machine may be added only after explicit user approval; HTB CodePartTwo was explicitly approved on 2026-12-05."
   },
-  "selected_next_new_lab": null,
+  "selected_next_new_lab": "broscience",
   "active_lab": {
-    "id": "previse",
-    "branch": "lab/htb-previse",
-    "status": "completed",
+    "id": "broscience",
+    "branch": "lab/htb-broscience",
+    "status": "implementation_in_progress",
     "challenges": [
-      "previse-web",
-      "previse-user",
-      "previse-root"
+      "broscience-web",
+      "broscience-user",
+      "broscience-root"
     ],
-    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48520720822",
-    "note": "Previse 已通过 PR #269 合并到 main（commit 134f02c3a031530ce91c721de17454174f924ce6）。专用完整玩家 E2E #126、PR-wide 23/23 检查和主分支课程一致性通过。五枚 Flag、七道 Quiz、三个累计 Challenge、正常业务、桌面 Chromium、重启与镜像安全验收全部完成。GHCR 未发布，需显式 workflow dispatch；Worker 部署不在本次范围。",
-    "pull_request": {
-      "number": 269,
-      "url": "https://github.com/10010100111000/AttackBoxModule/pull/269",
-      "draft": false,
-      "merged": true,
-      "merge_commit": "134f02c3a031530ce91c721de17454174f924ce6"
-    }
+    "evidence": null,
+    "note": "2026-12-22 用户同意制作 HTB BroScience。原题证据、Docker 基础、PHP 业务、数据库、三枚 Flag 与三个 Challenge 已提交到独立分支；完整构建与 E2E 尚待执行。"
   }
 }
