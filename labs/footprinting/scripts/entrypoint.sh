@@ -22,6 +22,8 @@ printf '%s\n' "$DNS_FLAG" > /etc/footprinting/dns.flag
 printf '%s\n' "$REDIS_FLAG" > /etc/footprinting/redis.flag
 printf '%s\n' "$MEMCACHED_FLAG" > /etc/footprinting/memcached.flag
 
+useradd --no-create-home --shell /usr/sbin/nologin --comment 'Northstar Monitoring Operator' operator
+
 useradd --create-home --shell /bin/bash pi
 printf 'pi:1234567\n' | chpasswd
 printf 'Northstar legacy remote access note.\nTelnet service flag: TTP{footprinting_telnet_4f82b9}\n' > /home/pi/telnet-note.txt
