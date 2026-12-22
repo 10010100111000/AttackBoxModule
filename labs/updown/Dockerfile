@@ -58,7 +58,9 @@ RUN set -eux; \
     chmod 0640 /home/developer/user.txt; \
     chmod 0600 /root/root.txt; \
     chmod 0755 /usr/local/bin/updown-entrypoint /usr/local/bin/updown-healthcheck; \
-    chmod 0644 /var/www/html/index.php /var/www/html/style.css /var/www/html/robots.txt; \
+    chmod 0644 /var/www/html/index.php /var/www/html/style.css /var/www/html/robots.txt /var/www/html/vendor/bootstrap.min.css /var/www/html/vendor/BOOTSTRAP-LICENSE.txt; \
+    test -s /var/www/html/vendor/bootstrap.min.css; \
+    test -s /var/www/html/vendor/BOOTSTRAP-LICENSE.txt; \
     test "$(stat -c %a /home/developer/dev/siteisup)" = 4750; \
     test "$(stat -c %a /home/developer/user.txt)" = 640; \
     test "$(stat -c %a /root/root.txt)" = 600; \
