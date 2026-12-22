@@ -2,7 +2,7 @@ name: Web curriculum consistency
 
 on:
   push:
-    branches: [main, lab/htb-codify, lab/htb-shared, lab/htb-titanic, lab/htb-facts, lab/guardian-release-prep, lab/htb-forgot, feat/metatwo-lab, lab/linkvortex-release-20261222, lab/htb-lame, lab/htb-greenhorn]
+    branches: [main, lab/htb-codify, lab/htb-shared, lab/htb-titanic, lab/htb-facts, lab/guardian-release-prep, lab/htb-forgot, feat/metatwo-lab, lab/linkvortex-release-20261222, lab/htb-lame, lab/htb-greenhorn, lab/htb-magic]
     paths:
       - "catalog/web-competencies.json"
       - "catalog/web-curriculum.json"
@@ -132,6 +132,9 @@ on:
       - ".github/workflows/funnel-release.yml"
       - "scripts/migrate_legacy_lab_images.py"
       - ".github/workflows/lab-images.yml"
+      - "labs/magic/**"
+      - "challenges/magic/**"
+      - "challenges/magic-web/**"
       - "labs/lame/**"
       - "challenges/lame/**"
       - "labs/**/Dockerfile"
@@ -164,6 +167,9 @@ on:
       - ".github/workflows/linkvortex-e2e.yml"
   pull_request:
     paths:
+      - "labs/magic/**"
+      - "challenges/magic/**"
+      - "challenges/magic-web/**"
       - ".github/workflows/cat-lab.yml"
       - ".github/workflows/shared-feasibility.yml"
       - ".github/workflows/overgraph.yml"
