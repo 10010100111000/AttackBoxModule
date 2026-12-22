@@ -9,6 +9,7 @@ on:
       - "scripts/migrate_legacy_lab_images.py"
       - "scripts/validate_lab_image_catalog.py"
       - "scripts/generate_shocker_release.py"
+      - ".github/workflows/lab-images.yml"
   push:
     branches: [main]
     paths:
