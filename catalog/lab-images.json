@@ -2111,11 +2111,17 @@
       "slug": "htb-time",
       "path": "labs/htb-time",
       "dockerfile": "labs/htb-time/Dockerfile",
-      "status": "unpublished",
+      "status": "versioned",
       "image_migration_status": "pending",
       "published_image_history": [],
       "e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51080462049",
-      "e2e_verified_commit": "12e92c9f50d5dc70fb55c8cc9792d5f638ec55c1"
+      "e2e_verified_commit": "12e92c9f50d5dc70fb55c8cc9792d5f638ec55c1",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:htb-time-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:htb-time-sha-f0ec096dfb4b",
+      "published_commit": "f0ec096dfb4b9012a6bcac5a78719c83d8adfc50",
+      "published_image_digest": "sha256:3c71a3c0d43b65a6181f735a91484dfe8d43816fc7babc2ea2a77f0b19e70ffe",
+      "published_image_version": "1.0.0",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51082665222"
     }
   ]
 }
