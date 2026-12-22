@@ -3793,9 +3793,9 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "Local Docker full-chain E2E passed on branch lab/htb-friendzone; PR CI pending",
-      "note": "HTB FriendZone single-container reconstruction: Ubuntu 24.04 / Apache2 (HTTP 80 + HTTPS 443 with CN=friendzone.red and 9 VHosts) / BIND9 TCP+UDP 53 open AXFR / Samba (Files, general, writable Development) / vsftpd / OpenSSH / PHP 8.3 authenticated LFI to RCE / /var/www/mysql_data.conf credential pivot to friend / root cron -X frozen_modules=off /opt/server_admin/reporter.py with friend-writable /usr/lib/python3.12/os.py. Two versioned Flags (user, root) and two independent Challenges.",
+      "note": "HTB FriendZone single-container reconstruction: Alpine 3.20 / Apache 2.4 (HTTP 80 + HTTPS 443 with CN=friendzone.red and 9 VHosts) / BIND 9.18 TCP+UDP 53 open AXFR / Samba 4.19 (Files, general, writable Development) / vsftpd / OpenSSH / PHP 8.3 authenticated LFI to RCE / /var/www/mysql_data.conf credential pivot to friend / root crond -X frozen_modules=off /opt/server_admin/reporter.py with friend-writable /usr/lib/python3.12/os.py. Image 171,992,217 bytes, 43.37 MiB RAM, 19 PIDs. Two versioned Flags (user, root) and two independent Challenges.",
       "variant_profile": {
-        "technology": "Ubuntu 24.04, BIND9, Samba, vsftpd, Apache2/PHP8.3, OpenSSH, Python 3.12, cron",
+        "technology": "Alpine 3.20, BIND 9.18, Samba 4.19, vsftpd, Apache 2.4/PHP 8.3, OpenSSH, Python 3.12, BusyBox crond",
         "initial_discovery": "TLS cert CN=friendzone.red, BIND9 AXFR zone transfer, and anonymous Samba share enumeration",
         "key_constraint_or_mechanism": "SMB guest read/write shares + authenticated PHP LFI (pagename + .php) + friend-writable Python os.py executed by root cron",
         "attack_path": "SMB general/creds.txt + DNS AXFR -> administrator1.friendzone.red login -> upload PHP webshell to SMB Development -> LFI RCE -> mysql_data.conf SSH friend -> hijack os.py -> root cron",

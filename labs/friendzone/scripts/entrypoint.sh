@@ -1,28 +1,28 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/bin/sh
+set -eu
 
-# Ensure idempotent directory permissions on startup/restart
 chmod 0777 /etc/Development
 chmod 0755 /etc/general /etc/hole
 
 # Start BIND9 DNS (TCP/UDP 53)
-named -u bind
+named -u named -c /etc/bind/named.conf
 
 # Start Samba (TCP 139/445)
+mkdir -p /run/samba
 smbd -D
 nmbd -D
 
 # Start vsftpd (TCP 21)
 mkdir -p /var/run/vsftpd/empty
-vsftpd /etc/vsftpd.conf &
+vsftpd /etc/vsftpd/vsftpd.conf &
 
 # Start OpenSSH (TCP 22)
 mkdir -p /run/sshd
 /usr/sbin/sshd
 
-# Start Cron (runs /opt/server_admin/reporter.py as root every minute)
-cron
+# Start BusyBox crond (runs /opt/server_admin/reporter.py as root every minute)
+crond -b -l 8
 
 # Start Apache2 in foreground (HTTP 80 & HTTPS 443)
-rm -f /var/run/apache2/apache2.pid
-exec apache2ctl -D FOREGROUND
+rm -f /run/apache2/httpd.pid
+exec httpd -D FOREGROUND
