@@ -48,10 +48,9 @@ RUN set -eux; \
       libxml2 libssl1.1 zlib1g; \
     rm -f /usr/sbin/policy-rc.d; \
     mkdir -p /run/sshd /run/mysqld /var/log/mysql /var/log/supervisor /etc/php/7.3/apache2/conf.d; \
-    printf '%s\\n' 'LoadModule php7_module /usr/lib/apache2/modules/libphp7.so' > /etc/apache2/mods-available/php7.load; \
-    cat > /etc/apache2/mods-available/php7.conf <<'EOF'\n<FilesMatch "\\.php$">\n    SetHandler application/x-httpd-php\n</FilesMatch>\nDirectoryIndex index.php index.html\nEOF\n; \
+    printf '%s\n' 'LoadModule php7_module /usr/lib/apache2/modules/libphp7.so' > /etc/apache2/mods-available/php7.load; \
+    printf '%s\n' '<FilesMatch "\\.php$">' '    SetHandler application/x-httpd-php' '</FilesMatch>' 'DirectoryIndex index.php index.html' > /etc/apache2/mods-available/php7.conf; \
     a2dismod mpm_event; a2enmod mpm_prefork php7 rewrite access_compat; a2dissite 000-default; \
-    mkdir -p /var/log/supervisor; \
     rm -rf /var/lib/apt/lists/*; \
     test "$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION.".".PHP_RELEASE_VERSION;')" = "7.3.33"; \
     php -m | grep -qi '^exif$'; \
@@ -75,7 +74,6 @@ RUN set -eux; \
     chown www-data:www-data /var/www/Magic/.htaccess; chmod 0755 /var/www/Magic/.htaccess; \
     chown root:users /bin/sysinfo; chmod 4750 /bin/sysinfo; \
     install -o root -g root -m 0600 /opt/magic/sysinfo.cpp /root/info.c; \
-    rm -rf /opt/magic-flags; chmod 0700 /opt/magic; \
     cp /opt/magic-config/apache.conf /etc/apache2/sites-available/magic.conf; \
     cp /opt/magic-config/mysql.cnf /etc/mysql/mysql.conf.d/zz-magic.cnf; \
     cp /opt/magic-config/sshd_config /etc/ssh/sshd_config; \
