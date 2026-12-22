@@ -58,7 +58,7 @@ def main() -> None:
         "ln -sfn /home/bob/.cache/target-link /home/bob/.cache/smoke.png && "
         "CHECK_CONTENT=true sudo -n /usr/bin/bash /opt/ghost/clean_symlink.sh /home/bob/.cache/smoke.png",
     )
-    check(status == 0 and "linkvortex-cleanup-smoke" in smoke, "the original cleanup script moves and reads a harmless Bob-owned symbolic link")
+    check(status == 0 and "linkvortex-cleanup-smoke" in smoke, "the original cleanup script follows a harmless Bob-owned double-symlink chain")
 
     run(client, "rm -f /home/bob/.cache/safe-target.txt /home/bob/.cache/target-link")
     client.close()
