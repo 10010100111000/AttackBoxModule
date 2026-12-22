@@ -116,7 +116,7 @@
 
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
 |---|---|---|---|---|
-| LinkVortex | Web | `labs/linkvortex` | pending | Ghost 5.58.0 运行时、公开业务、Chromium、重启持久性及 Bob SSH/User Flag/清理脚本基础边界已通过 CI；真实 CVE 文件读取和 Root 阶段仍待完整攻击链验收。 |
+| LinkVortex | Web | `labs/linkvortex` | pending | Ghost 5.58.0 运行时、公开业务、Chromium、重启持久性、Bob SSH/User Flag、原机 home/Flag 权限及无害双重符号链接清理测试已通过 CI；真实 CVE 文件读取和 Root 阶段仍待完整攻击链验收。 |
 
 > 当前快照：2026-12-22，LinkVortex 分支独立验收中；已通过项目仍以 main 的已合并证据为准。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
 
