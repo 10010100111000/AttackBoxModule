@@ -663,21 +663,23 @@
           "Local SSH user access through the disclosed service credential",
           "Sudo-authorized symlink cleanup permission boundary and root-stage access"
         ],
-        "note": "PR #379 merged into main as f7930768cdf9024a236d25cad83edc63c6354b4c. Main-branch full external Ghost CVE-2023-40028 -> SMTP credential -> Bob SSH/User Flag -> original double-symlink sudo cleanup -> root SSH/Root Flag E2E passed in CI #51039698599. Curriculum consistency #51039698762 passed. GHCR published: ghcr.io/10010100111000/attackbox-labs:linkvortex-v1.0.0 and immutable tag linkvortex-sha-f7930768cdf9; digest sha256:75b6ba6aee049391eb54237aa2351f1e8a70eba5175e5dfd3781499d9b7e5223. Image 336,201,761 bytes; runtime sample 581 MiB / 115 PIDs. Worker deployment remains a separate platform operation.",
+        "note": "PR #379 merged into main as f7930768cdf9024a236d25cad83edc63c6354b4c. Main-branch full external Ghost CVE-2023-40028 -> SMTP credential -> Bob SSH/User Flag -> original double-symlink sudo cleanup -> root SSH/Root Flag E2E passed in CI #51039698599. Curriculum consistency #51039698762 passed. GHCR release v1.0.1 published from main metadata commit e02a3ad8cb9a6bc9855842aa99fd4bb6ed8327f9: ghcr.io/10010100111000/attackbox-labs:linkvortex-v1.0.1; immutable tag ghcr.io/10010100111000/attackbox-labs:linkvortex-sha-e02a3ad8cb9a; digest sha256:d46b396b04d015089e76c27a40e3cc4dfcca064836a08db8d4b911f58d7996b0. Previous immutable v1.0.0 remains recorded in image history. Image 336,201,761 bytes; runtime sample 581 MiB / 115 PIDs. Worker deployment remains a separate platform operation.",
         "merge_status": "merged",
         "pr_number": 379,
         "merge_commit": "f7930768cdf9024a236d25cad83edc63c6354b4c",
         "verification": {
           "full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039698599",
           "curriculum": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039698762",
-          "image_publish": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039698598",
-          "main_commit": "f7930768cdf9024a236d25cad83edc63c6354b4c",
-          "ghcr_image": "ghcr.io/10010100111000/attackbox-labs:linkvortex-v1.0.0",
-          "ghcr_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:linkvortex-sha-f7930768cdf9",
-          "digest": "sha256:75b6ba6aee049391eb54237aa2351f1e8a70eba5175e5dfd3781499d9b7e5223",
+          "image_publish": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51040899070",
+          "main_commit": "e02a3ad8cb9a6bc9855842aa99fd4bb6ed8327f9",
+          "ghcr_image": "ghcr.io/10010100111000/attackbox-labs:linkvortex-v1.0.1",
+          "ghcr_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:linkvortex-sha-e02a3ad8cb9a",
+          "digest": "sha256:d46b396b04d015089e76c27a40e3cc4dfcca064836a08db8d4b911f58d7996b0",
           "image_bytes": 336201761,
           "runtime_memory": "581 MiB",
-          "pids": 115
+          "pids": 115,
+          "main_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039698599",
+          "image_version": "1.0.1"
         }
       }
     ],
@@ -2409,7 +2411,7 @@
         ],
         "writeup_url": "https://0xdf.gitlab.io/2025/04/12/htb-linkvortex.html",
         "branch": "lab/htb-linkvortex-rebuild-20261222",
-        "note": "PR #379 merged into main as f7930768cdf9024a236d25cad83edc63c6354b4c. Main-branch full external Ghost CVE-2023-40028 -> SMTP credential -> Bob SSH/User Flag -> original double-symlink sudo cleanup -> root SSH/Root Flag E2E passed in CI #51039698599. Curriculum consistency #51039698762 passed. GHCR published: ghcr.io/10010100111000/attackbox-labs:linkvortex-v1.0.0 and immutable tag linkvortex-sha-f7930768cdf9; digest sha256:75b6ba6aee049391eb54237aa2351f1e8a70eba5175e5dfd3781499d9b7e5223. Image 336,201,761 bytes; runtime sample 581 MiB / 115 PIDs. Worker deployment remains a separate platform operation.",
+        "note": "PR #379 merged into main as f7930768cdf9024a236d25cad83edc63c6354b4c. Main-branch full external Ghost CVE-2023-40028 -> SMTP credential -> Bob SSH/User Flag -> original double-symlink sudo cleanup -> root SSH/Root Flag E2E passed in CI #51039698599. Curriculum consistency #51039698762 passed. GHCR release v1.0.1 published from main metadata commit e02a3ad8cb9a6bc9855842aa99fd4bb6ed8327f9: ghcr.io/10010100111000/attackbox-labs:linkvortex-v1.0.1; immutable tag ghcr.io/10010100111000/attackbox-labs:linkvortex-sha-e02a3ad8cb9a; digest sha256:d46b396b04d015089e76c27a40e3cc4dfcca064836a08db8d4b911f58d7996b0. Previous immutable v1.0.0 remains recorded in image history. Image 336,201,761 bytes; runtime sample 581 MiB / 115 PIDs. Worker deployment remains a separate platform operation.",
         "merge_status": "merged",
         "pr_number": 379,
         "merge_commit": "f7930768cdf9024a236d25cad83edc63c6354b4c"
