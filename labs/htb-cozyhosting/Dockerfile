@@ -11,6 +11,8 @@ ENV DEBIAN_FRONTEND=noninteractive
 ENV LANG=C.UTF-8
 ENV LC_ALL=C.UTF-8
 
+WORKDIR /app
+
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       bash ca-certificates curl nginx \
@@ -52,7 +54,7 @@ RUN set -eux; \
     chmod 0600 /opt/cozy/seed.sql; \
     chown root:root /usr/local/sbin/start-cozyhosting; \
     chmod 0700 /usr/local/sbin/start-cozyhosting; \
-    sed -i "s/^#listen_addresses =.*/listen_addresses = '127.0.0.1'/" /etc/postgresql/14/main/postgresql.conf; \
+    sed -i "s/^#listen_addresses =.*/listen_addresses = 'localhost'/" /etc/postgresql/14/main/postgresql.conf; \
     nginx -t; \
     java -version 2>&1 | grep -F '17.'
 
