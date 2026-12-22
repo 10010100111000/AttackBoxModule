@@ -35,7 +35,7 @@ jobs:
           sudo apt-get install -y python3-venv
           python3 -m venv .venv
           . .venv/bin/activate
-          pip install --disable-pip-version-check playwright==1.56.0
+          pip install --disable-pip-version-check playwright==1.56.0 paramiko==3.5.1
           echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
 
       - name: Validate release Flags
@@ -78,6 +78,10 @@ jobs:
           curl -fsS -H 'Host: dev.linkvortex.ttp' http://127.0.0.1:18080/.git/HEAD | grep -E '^[0-9a-f]{40}$'
           curl -fsS -H 'Host: dev.linkvortex.ttp' http://127.0.0.1:18080/.git/packed-refs | grep -F 'refs/tags/v5.58.0'
           curl -fsS -H 'Host: dev.linkvortex.ttp' http://127.0.0.1:18080/.git/objects/pack/ | grep -F '.pack'
+
+      - name: Verify Bob SSH and the cleanup permission boundary
+        run: |
+          LINKVORTEX_EXPECTED_USER="$(cat labs/linkvortex/flags/user.txt)" python3 labs/linkvortex/tests/ssh_access_e2e.py
 
       - name: Desktop Chromium public and Admin UI smoke
         run: |
