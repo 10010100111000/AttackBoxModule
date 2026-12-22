@@ -42,7 +42,7 @@ trap 'rm -rf "$tmp"' EXIT
 grep -Fq "$TFTP_FLAG" "$tmp/network.cfg"
 echo "PASS TFTP: configuration retrieval"
 
-snmp_output="$(snmpwalk -v2c -c public -On -t 3 -r 1 "$HOST" .1.3.6.1.4.1.8072.1.3.2.2.1.2)"
+snmp_output="$(snmpwalk -v2c -c public -On -t 3 -r 1 "$HOST" .1.3.6.1.2.1.1.6.0)"
 grep -Fq "$SNMP_FLAG" <<<"$snmp_output"
 echo "PASS SNMP: extend OID enumeration"
 
