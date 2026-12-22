@@ -73,8 +73,8 @@
         "existing_lab": 51,
         "not_reviewed": 200,
         "completed": 3,
-        "merged_main_ghcr_published": 5,
-        "e2e_passed_pending_merge": 4,
+        "merged_main_ghcr_published": 6,
+        "e2e_passed_pending_merge": 3,
         "implementation_in_progress": 1
       }
     },
@@ -804,7 +804,7 @@
         "platform": "htb",
         "id": "time",
         "name": "Time",
-        "status": "e2e_passed_pending_merge",
+        "status": "merged_main_ghcr_published",
         "priority": "P1",
         "queue_order": 23,
         "scope": "web_only_reconstruction",
@@ -827,7 +827,7 @@
           "deserialization.restricted-gadget-chain",
           "deserialization.language-variants"
         ],
-        "note": "Web-only Time: exact PHP/JRuby/Jackson readValue + writeValueAsString path, Logback/H2 side effect and pericles User Flag verified by an independent external attacker. Target build, Java backend and full Web E2E all passed. Root/systemd intentionally excluded; no Worker change. Awaiting merge.",
+        "note": "Web-only Time 已合并 main 并发布 GHCR v1.0.0。PHP/JRuby/Jackson 二次序列化 → Logback/H2 → pericles User Flag 的外部 E2E 通过。原机 Root/systemd 阶段明确不制作；无 Worker 改动。",
         "verification": {
           "image_build": "passed",
           "java_backend": "passed",
@@ -835,7 +835,25 @@
           "workflow_run_id": 51080462049,
           "verified_commit": "12e92c9f50d5dc70fb55c8cc9792d5f638ec55c1",
           "verified_at": "2026-12-22",
-          "published": false
+          "published": true,
+          "publish_workflow_run_id": 51082665222,
+          "publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51082665222",
+          "image": "ghcr.io/10010100111000/attackbox-labs:htb-time-v1.0.0",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:htb-time-sha-f0ec096dfb4b",
+          "image_version": "1.0.0",
+          "digest": "sha256:3c71a3c0d43b65a6181f735a91484dfe8d43816fc7babc2ea2a77f0b19e70ffe"
+        },
+        "published_image": "ghcr.io/10010100111000/attackbox-labs:htb-time-v1.0.0",
+        "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:htb-time-sha-f0ec096dfb4b",
+        "published_image_version": "1.0.0",
+        "published_image_digest": "sha256:3c71a3c0d43b65a6181f735a91484dfe8d43816fc7babc2ea2a77f0b19e70ffe",
+        "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51082665222",
+        "merged_commit": "f0ec096dfb4b9012a6bcac5a78719c83d8adfc50",
+        "pull_request": {
+          "number": 393,
+          "url": "https://github.com/10010100111000/AttackBoxModule/pull/393",
+          "merged": true,
+          "merged_at": "2026-12-22T14:29:33Z"
         }
       }
     ],
@@ -9109,7 +9127,7 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "24 Oct 2020",
-        "status": "e2e_passed_pending_merge",
+        "status": "merged_main_ghcr_published",
         "existing_lab_id": null,
         "priority": "P1",
         "queue_order": 23,
@@ -9131,7 +9149,25 @@
           "workflow_run_id": 51080462049,
           "verified_commit": "12e92c9f50d5dc70fb55c8cc9792d5f638ec55c1",
           "verified_at": "2026-12-22",
-          "published": false
+          "published": true,
+          "publish_workflow_run_id": 51082665222,
+          "publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51082665222",
+          "image": "ghcr.io/10010100111000/attackbox-labs:htb-time-v1.0.0",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:htb-time-sha-f0ec096dfb4b",
+          "image_version": "1.0.0",
+          "digest": "sha256:3c71a3c0d43b65a6181f735a91484dfe8d43816fc7babc2ea2a77f0b19e70ffe"
+        },
+        "published_image": "ghcr.io/10010100111000/attackbox-labs:htb-time-v1.0.0",
+        "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:htb-time-sha-f0ec096dfb4b",
+        "published_image_version": "1.0.0",
+        "published_image_digest": "sha256:3c71a3c0d43b65a6181f735a91484dfe8d43816fc7babc2ea2a77f0b19e70ffe",
+        "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51082665222",
+        "merged_commit": "f0ec096dfb4b9012a6bcac5a78719c83d8adfc50",
+        "pull_request": {
+          "number": 393,
+          "url": "https://github.com/10010100111000/AttackBoxModule/pull/393",
+          "merged": true,
+          "merged_at": "2026-12-22T14:29:33Z"
         }
       },
       {
