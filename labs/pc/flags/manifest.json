@@ -1,0 +1,16 @@
+{
+  "lab": "pc",
+  "version": "v1.0.0",
+  "flags": [
+    {
+      "id": "user",
+      "value": "TTP{pc_user_4e8c1a7f}",
+      "location": "/home/sau/user.txt"
+    },
+    {
+      "id": "root",
+      "value": "TTP{pc_root_b3d9f26e}",
+      "location": "/root/root.txt"
+    }
+  ]
+}

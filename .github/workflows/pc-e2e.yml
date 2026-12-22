@@ -1,0 +1,163 @@
+name: PC image and player E2E
+
+on:
+  push:
+    branches:
+      - main
+      - lab/htb-pc-mainline
+    paths:
+      - "labs/pc/**"
+      - "challenges/pc-user/**"
+      - "challenges/pc-root/**"
+      - "catalog/lab-images.json"
+      - "catalog/web-curriculum.json"
+      - ".github/workflows/pc-e2e.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "labs/pc/**"
+      - "challenges/pc-user/**"
+      - "challenges/pc-root/**"
+      - "catalog/lab-images.json"
+      - "catalog/web-curriculum.json"
+      - ".github/workflows/pc-e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate catalogs and generated coverage
+        run: |
+          python3 scripts/generate_lab_skill_coverage.py
+          python3 scripts/validate_lab_image_catalog.py
+          python3 scripts/validate_web_curriculum.py
+
+      - name: Install external player dependencies
+        run: |
+          python3 -m venv .venv
+          . .venv/bin/activate
+          pip install --disable-pip-version-check \
+            "grpcio==1.59.3" \
+            "grpcio-reflection==1.59.3" \
+            "protobuf==4.25.1" \
+            "paramiko"
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+
+      - name: Compile external player acceptance
+        run: python3 -m py_compile labs/pc/tests/e2e_test.py
+
+      - name: Build single-container target
+        run: docker build --pull -t trytopwn/pc:e2e -f labs/pc/Dockerfile labs/pc
+
+      - name: Record target image size
+        run: docker image inspect trytopwn/pc:e2e --format='PC_IMAGE_BYTES={{.Size}}'
+
+      - name: Start target
+        run: |
+          docker run -d --name pc-e2e \
+            --memory 768m --cpus 2 --pids-limit 256 \
+            -p 127.0.0.1:12222:22 -p 127.0.0.1:50051:50051 \
+            trytopwn/pc:e2e
+
+      - name: Wait for initial target health
+        run: |
+          set -euo pipefail
+          ready=false
+          for attempt in $(seq 1 60); do
+            state="$(docker inspect --format='{{.State.Status}}' pc-e2e)"
+            status="$(docker inspect --format='{{.State.Health.Status}}' pc-e2e)"
+            if [ "$state" != "running" ] || [ "$status" = "unhealthy" ]; then
+              docker inspect pc-e2e
+              docker logs pc-e2e || true
+              docker exec pc-e2e cat /var/log/pc/pyload.log || true
+              exit 1
+            fi
+            if [ "$status" = "healthy" ]; then
+              ready=true
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" != "true" ]; then
+            docker inspect pc-e2e
+            docker logs pc-e2e || true
+            docker exec pc-e2e cat /var/log/pc/pyload.log || true
+            exit 1
+          fi
+
+      - name: Verify loopback-only pyLoad and initial Seed
+        run: |
+          set -euo pipefail
+          docker exec pc-e2e ss -tlnp | grep -E '127\.0\.0\.1:8000'
+          docker exec pc-e2e ss -tlnp | grep -E '127\.0\.0\.1:9666'
+          test -z "$(docker port pc-e2e 8000/tcp || true)"
+          test -z "$(docker port pc-e2e 9666/tcp || true)"
+          test "$(docker exec pc-e2e sqlite3 /opt/app/sqlite.db 'SELECT COUNT(*) FROM accounts;')" = "2"
+          test "$(docker exec pc-e2e sqlite3 /opt/app/sqlite.db 'SELECT COUNT(*) FROM messages;')" = "2"
+
+      - name: Verify graceful container restart and idempotent Seed
+        run: |
+          set -euo pipefail
+          docker restart --timeout 20 pc-e2e
+          ready=false
+          for attempt in $(seq 1 60); do
+            state="$(docker inspect --format='{{.State.Status}}' pc-e2e)"
+            status="$(docker inspect --format='{{.State.Health.Status}}' pc-e2e)"
+            if [ "$state" != "running" ] || [ "$status" = "unhealthy" ]; then
+              docker inspect pc-e2e
+              docker logs pc-e2e || true
+              docker exec pc-e2e cat /var/log/pc/pyload.log || true
+              docker exec pc-e2e ps -ef || true
+              docker exec pc-e2e ss -tlnp || true
+              exit 1
+            fi
+            if [ "$status" = "healthy" ]; then
+              ready=true
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" != "true" ]; then
+            docker inspect pc-e2e
+            docker logs pc-e2e || true
+            docker exec pc-e2e cat /var/log/pc/pyload.log || true
+            docker exec pc-e2e ps -ef || true
+            docker exec pc-e2e ss -tlnp || true
+            exit 1
+          fi
+          test "$(docker exec pc-e2e sqlite3 /opt/app/sqlite.db 'SELECT COUNT(*) FROM accounts;')" = "2"
+          test "$(docker exec pc-e2e sqlite3 /opt/app/sqlite.db 'SELECT COUNT(*) FROM messages;')" = "2"
+
+      - name: Run one complete external player path from a clean target
+        env:
+          PC_TARGET_HOST: 127.0.0.1
+          PC_GRPC_PORT: "50051"
+          PC_SSH_PORT: "12222"
+        run: python3 labs/pc/tests/e2e_test.py
+
+      - name: Show target diagnostics on failure
+        if: failure()
+        run: |
+          docker inspect pc-e2e || true
+          docker logs pc-e2e || true
+          docker exec pc-e2e cat /var/log/pc/pyload.log || true
+          docker exec pc-e2e ps -ef || true
+          docker exec pc-e2e ss -tlnp || true
+
+      - name: Cleanup
+        if: always()
+        run: docker rm -f pc-e2e >/dev/null 2>&1 || true
