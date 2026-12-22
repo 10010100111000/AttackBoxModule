@@ -276,25 +276,19 @@ def main() -> None:
     require("enable_script_checks = true" in consul_config, "Consul script checks were not enabled")
     require('acl_datacenter = "heal-server"' in consul_config, "Consul ACL datacenter setting was not present")
     require('acl_default_policy = "allow"' in consul_config, "Consul anonymous ACL policy was not permissive")
-    key_match = re.search(r'(?m)^encrypt\\s*=\\s*"([^"]+)"\\s*
-    require(root_output == FLAGS["root"], "Consul service check did not return the Root flag")
-
-    print("PASS: fresh-target Heal path from business reconnaissance through Web, SSH User, and Consul Root.")
-    print("PASS: Web/User/Root Flags exactly match the immutable release manifest.")
-
-
-if __name__ == "__main__":
-    main()
-, consul_config)
-    require(key_match is not None, "Consul gossip encryption key was not found in its configuration")
-    consul_key = key_match.group(1)
+    encrypt_line = next(
+        (line.strip() for line in consul_config.splitlines() if line.strip().startswith("encrypt =")),
+        "",
+    )
+    require(bool(encrypt_line), "Consul gossip encryption key was not found in its configuration")
+    consul_key = encrypt_line.split("=", 1)[1].strip().strip('"')
     require(len(base64.b64decode(consul_key, validate=True)) == 32,
             "Consul gossip encryption key was not a valid 32-byte base64 key")
 
     # Register real services with embedded script checks through the same
     # Consul Agent endpoint used by the original machine. The original PoC
-    # passes the discovered gossip key in X-Consul-Token; default-allow ACL
-    # behavior permits the request and the root-owned agent runs the check.
+    # passes the discovered gossip key in X-Consul-Token; the default-allow
+    # ACL policy permits the request and the root-owned agent runs the check.
     uid_output = register_service_check(
         "heal-e2e-uid-service", ["/usr/bin/id", "-u"], db_password, consul_key
     )
