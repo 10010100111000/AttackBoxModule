@@ -11,9 +11,9 @@
 
 - **75 台 Lab**
 - **30 台统一 E2E 通过**
-- **38 台专用完整攻击链 CI 通过**
+- **39 台专用完整攻击链 CI 通过**
 - **6 台专用分段利用 E2E 通过**
-- **1 台待完成**
+- **0 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
 - 旧字段 `lab_ci_status`：75 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
@@ -24,7 +24,7 @@
 - **69 / 72 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **3 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **95 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **225 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
+- **227 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -103,6 +103,7 @@
 | Yummy | [四阶段独立玩家完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47884892789) | 单一 Linux Docker 目标；预约日历路径遍历、RSA 弱因子恢复与 RS256 管理员 JWT、管理员 SQL 注入与 MySQL FILE、mysql cron、www-data 备份、Mercurial 凭据恢复、QA SSH、dev hook 和 sudo rsync SetUID；四枚版本化 Flag 均由独立玩家端取得。 |
 
 | Facts | [PR #255](https://github.com/10010100111000/AttackBoxModule/pull/255) / [1.1.0 三 Flag / 七问答独立玩家 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47979338121) | 单一 Debian Bookworm Linux Docker 目标；Camaleon CMS 2.9.0 Mass Assignment → 受保护文件系统设置中的真实 MinIO S3 Secret Key（CMS Admin Flag）→ internal Bucket 加密 SSH 私钥 → trivia SSH / User Flag → sudo Facter 4.10.0 custom Ruby fact / Root Flag。两道 Challenge 合计 3 枚独立 Flag、7 道问答；1.1.0 独立玩家完整攻击链 E2E 通过。未发布 GHCR。 |
+| FriendZone | [完整综合链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/50993927832) | 单一 Alpine 3.20 目标；DNS AXFR、SMB 139/445、FTP friend 认证、HTTPS 多 VHost、PHP LFI 作为 www-data 中间立足点、mysql_data.conf 凭据枢轴、SSH friend/User Flag、Python os.py/root cron/Root Flag。现为单一 Linux Privilege Escalation 综合 Challenge；不再单独包装 Web 专项。原版 Ubuntu/PHP/Python 版本及 Cron 周期差异已披露。 |
 | OverGraph | [四阶段完整玩家攻击链与浏览器业务回归](https://github.com/10010100111000/AttackBoxModule/actions/runs/48174360253) | 单一 Linux Docker 目标；GraphQL API Explorer / NoSQL OTP → 私有 Inbox → Chromium 浏览器链与 Operations Review → FFmpeg 2.8.4 HLS 文件读取 → SSH User → Nreport Root。四枚版本化 Flag 均由独立非 root 玩家端取得；四道 Challenge 为累计 Flag。员工注册/登录、Profile 持久化、Tasks、Inbox、Admin 公告创建/删除、Reports、Uploads、Media Management 均通过浏览器回归；双实例凭据隔离及重启持久性通过。镜像 434,039,205 bytes，稳态内存 423.2 MiB / 198 PIDs。Admin Console 与 Nreport 重建边界已记录。 |
 | VariaType | [PR #266](https://github.com/10010100111000/AttackBoxModule/pull/266) / [main-sync full-chain + browser CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/48536409886) | E2E 通过 | 单一 Debian 12 目标；Web 专项「字体交付」与 Linux Privilege Escalation「VariaType」复用同一靶机。完整 HTTP→Steve Cron→sudo/setuptools→Root SSH 玩家链、正常字体生成、Portal 浏览器流程和两枚 Flag 一致性均通过。镜像 402,442,572 bytes，稳态 77.05 MiB / 14 PIDs。原始 Flask 私有源码不可得，重建边界见 Lab README。 |
 
@@ -114,7 +115,6 @@
 ## 其余 main Lab
 
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
-| FriendZone | network-services | `labs/friendzone` | configured | 单一综合 Challenge：DNS/SMB 服务发现、PHP LFI 中间立足点、SSH 凭据枢轴、Cron/Python Root 权限边界；等待 main 新版 Challenge 合约 E2E。 |
 |---|---|---|---|---|
 
 > 当前快照：2026-12-12，已同步 main `b1855b5558e1f6e4b6a3a011d047423a2b524306`。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
