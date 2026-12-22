@@ -238,3 +238,127 @@ Flag 值格式、文件名能否直接作为 `kind: flag` 答案，以及 Quiz/M
 6. `kind: flag` 对非传统 Flag 值（例如文件名、特定记录值）的实际校验能力。
 7. 服务目标拆成多少道 Challenge 最自然；每道题如何从全新实例独立完成。
 
+
+
+## 13. 服务级 Flag 设计草案
+
+以下不是最终实现承诺，而是每个候选服务必须通过的设计门槛。正式纳入的每个对外服务都必须有一枚独立 Flag，并且 Flag 必须通过该服务自身的协议交互取得。Flag 值仍采用平台现有的 `TTP{...}` 规范；“文件名 Flag”指将完整 Flag 放在目标文件名中，玩家通过对应服务枚举并取得该文件名，而不是把任意文件名当作平台 Flag 格式。
+
+| 服务 / 协议 | 玩家应完成的服务操作 | 独立 Flag 的候选承载方式 | 不允许的替代方式 |
+|---|---|---|---|
+| FTP | 登录/匿名访问、目录枚举、下载或写入权限判断 | FTP 目录中的专用文件内容或含 Flag 的文件名 | 仅凭 220 Banner 就判完成 |
+| SSH | 识别认证方式，使用该服务自身的账户/密钥完成认证，再访问授权资源 | 专用账户 Home 中的文件；也可考察受限 SFTP 目录 | 依赖先从 FTP/SMB/邮件拿到凭据 |
+| Telnet | 协议交互、识别明文认证和访问边界 | Telnet 独立账户会话可读取的文件或业务内容 | 只检查端口开放 |
+| DNS | 查询记录、枚举区域；若目标是 AXFR，则实际完成区域传送 | 专用 TXT 记录或区域文件中通过 DNS 响应取得的 Flag | 只问“能否 AXFR”而没有 Flag |
+| SMTP | SMTP 命令交互、收件人/别名枚举或邮件投递行为 | 通过 VRFY/EXPN 等真实 SMTP 行为返回的专用标记，或 SMTP 自身可验证的投递结果 | 让玩家改用 IMAP/POP3 才能取得 SMTP Flag |
+| IMAP | 登录、邮箱/文件夹枚举、选择邮箱并 FETCH 邮件 | 独立邮箱中的专用邮件正文或附件 | 复用 POP3 Flag 作为唯一目标 |
+| POP3 | 登录、STAT/LIST/RETR 等邮件协议交互 | 独立邮箱中的另一封专用邮件正文或附件 | 只用 IMAP 读取同一封邮件来冒充 POP3 完成 |
+| SMB | 枚举共享、判断匿名/认证与读写权限、访问文件 | 专用共享中的文件内容或文件名 | 用 HTTP 镜像共享内容替代 SMB |
+| NFS | 枚举 Export、挂载、验证 UID/GID 与权限 | Export 中可通过 NFS 取得的独立文件或文件名 | 仅在容器内部检查挂载目录 |
+| rsync | 枚举模块、列出文件、按权限读取/写入 | rsync 模块中的专用文件内容或文件名 | 直接从镜像文件系统读取 |
+| TFTP | 通过 TFTP 读取目标配置/文件，理解无认证传输边界 | TFTP 可读取的独立配置文件内容或文件名 | 通过 FTP/HTTP 提供相同文件作为替代 |
+| SNMP | 使用 SNMP 查询系统/接口/自定义 OID 信息 | 标准 MIB 对象的专用值或明确注册的教学 OID 值 | 只返回通用 sysDescr、没有目标 Flag |
+| LDAP | Root DSE/目录结构枚举，按匿名或指定权限执行 Search | 独立目录条目的专用属性值 | 通过 Web 页面复制 LDAP 数据 |
+| MySQL / MariaDB | 连接数据库、枚举 Schema/Table/Column、按权限查询 | 专用数据库记录/字段 | 从容器内部 socket 或文件直接取值 |
+| PostgreSQL | 连接数据库、枚举 Database/Schema/Role、按权限查询 | 专用记录/字段 | 通过 MySQL 或文件系统读取 |
+| Redis | 连接、识别认证/保护模式、枚举 Key 与数据类型 | 专用 Key/Value | 只检查 PING/PONG |
+| WebDAV | PROPFIND、目录枚举、GET/PUT 等真实 WebDAV 操作 | WebDAV 资源中的独立文件内容或文件名 | 普通 HTTP 静态页面直接展示 Flag |
+| distccd | 识别远程编译服务及其不安全配置，完成受控的服务端操作 | 服务进程权限范围内可取得的专用文件 | 测试脚本直接执行容器内命令 |
+| R-services（选定具体协议） | 对 rlogin/rsh/rexec 中实际纳入的协议进行交互与信任关系验证 | 该协议会话可取得的专用文件 | 只扫描 512/513/514 端口 |
+| RMI Registry | 枚举注册对象、查询实际绑定的远程对象 | 注册表对象名或远程对象返回的专用值 | 只开放 1099 端口但没有可交互对象 |
+| IRC | 连接服务、枚举频道、读取 MOTD/Topic/服务信息 | 专用频道 Topic、MOTD 或服务原生消息中的 Flag | 只用 Banner 判定完成 |
+| VNC | 完成 RFB 认证并查看桌面/会话资源 | 桌面中可通过 VNC 访问的专用文件或会话内容 | 在镜像中放一个无关截图供测试读取 |
+| AJP | 使用 AJP 客户端与真实 Tomcat AJP Connector 交互，验证目标配置/版本行为 | 经 AJP 协议取得的受保护资源或文件内容 | 通过普通 HTTP 端口读取同一 Flag |
+
+### Flag 的通用验收要求
+
+- 每个服务的 Flag 唯一，避免两个服务用同一值导致无法确认具体完成了哪项练习。
+- 每个 Flag 都有清晰的“服务 → 操作 → 证据 → Flag”映射。
+- 每个 Flag 都能从全新实例独立取得；不依赖其他服务的 Flag、账户、会话或状态。
+- Flag 可以放在文件内容、文件名、DNS TXT、SNMP OID、SMTP 响应、邮件正文、LDAP 属性、数据库字段、Redis Value、IRC Topic 等服务原生可访问对象中。
+- 如果某个服务找不到自然、真实且可独立验证的 Flag 位置，就不要纳入最终服务清单；不能为了满足数量而在 Banner、静态响应或测试接口里硬塞 Flag。
+- 若服务的核心教学目标是凭据审计，Flag 应位于认证后可取得的目标资源；若目标是匿名枚举/信息披露，Flag 可位于协议原生枚举结果中。
+- Question 可检查版本、配置、协议响应和枚举结果；但 Question 不能代替用户要求的该服务独立 Flag。
+
+## 14. 服务覆盖优先级与资源风险
+
+目标是尽可能覆盖公开课程中的常见服务，而不是承诺所有候选都塞进同一镜像。最终以真实服务、独立 Flag、资源成本和 Worker 可运行性为准。
+
+### A 组：优先制作原型
+
+FTP、SSH、Telnet、DNS、SMTP、IMAP、POP3、SMB/Samba、rsync、TFTP、SNMP、LDAP、MariaDB/MySQL、PostgreSQL、Redis、WebDAV。
+
+这些服务均有成熟 Linux 实现，且能够设计各自独立的协议交互和 Flag 目标。仍需实际验证镜像体积、常驻内存、启动稳定性与健康检查。
+
+### B 组：先做可行性验证，再决定是否纳入
+
+- **NFS**：真实 NFS Server 依赖宿主机内核 NFS 模块，常见容器方案需要 `CAP_SYS_ADMIN` 或 privileged。当前平台不应为了 NFS 给靶机开放特权或宿主机挂载。先确认生产 Worker 的目标容器权限；不能在既定隔离边界内安全运行就暂缓，不做用户态假 NFS。
+- **distccd**：Metasploitable 2 的代表性服务；需要固定真实版本、限制服务运行身份，并确认外部操作只影响靶机容器。
+- **R-services**：先确定究竟选 rlogin、rsh 还是 rexec；每个真正开放的协议都必须有自己的 Flag，避免为了开 512/513/514 而无目标地同时运行三个服务。
+- **RMI**：需要 JVM 和真实 Registry/Remote Object，资源开销及维护复杂度高于轻量守护进程。
+- **VNC**：需要 X Server/虚拟显示和桌面会话，可能明显增加内存；必须证明桌面交互本身值得这份成本。
+- **IRC**：轻量但需要设计可交互的频道/Topic/MOTD 目标，不能只有一个 Banner。
+- **AJP**：需要真实 Tomcat 及 Connector 配置；若最终只是为了复现 Ghostcat，需要核实版本、默认配置和可观察行为，不应把普通 HTTP 漏洞混入服务专项。
+
+### C 组：当前不纳入
+
+Windows RDP、WinRM、Active Directory/Kerberos、IPMI、Oracle TNS、MSSQL。原因分别是 Windows 专有环境/真实域或硬件依赖、数据库体积/资源成本、分发维护复杂度。若以后条件改变，可以单独研究，不在本 Lab 中用模拟器冒充。
+
+### 不计为独立教学服务的内部支撑进程
+
+例如数据库本地 socket、服务监督进程、NFS 的内部辅助进程等，如果没有单独对外开放并且不作为学员独立交互目标，不另计为服务。任何额外对学员开放的端口/协议，必须有明确的独立学习目标和 Flag；否则关闭该端口，而不是把内部依赖包装成额外服务。
+
+## 15. 用户名与密码来源的精确约定
+
+### 用户名
+
+- 参考 SecLists `Usernames/top-usernames-shortlist.txt`。
+- 目前该文件前部可见的常见项包括：`root`、`admin`、`test`、`guest`、`info`、`adm`、`mysql`、`user`、`administrator`、`oracle`、`ftp`、`pi` 等。
+- 从中挑选符合服务角色的名字，例如数据库账户使用 `mysql`，访客账户使用 `guest`，普通练习账户使用 `test` 或 `user`；不要创建与服务无关的账户。
+- 用户名清单只作为开发时的命名参考，不放入靶机，也不在靶机运行时加载。
+
+### 密码
+
+- RockYou 只作为选取少量教学凭据的来源，不是靶机文件。
+- 选取前部少量常见值时，必须记录所用来源版本/文件校验值和具体选中值，确保测试可复现；不把整份 RockYou 或子集放进靶机。
+- 不把同一个密码铺给全部服务；需要考察弱口令时，按服务单独定义凭据目标。
+- 如果只是普通协议枚举目标，不必强行设置弱口令；不需要凭据的服务就保持无凭据路径。
+- 不把真实常用用户名/弱口令配置成任何公网系统可用的凭据；只用于隔离靶机，并确保重置后固定可复现。
+
+## 16. 工具考察与靶机的职责边界
+
+HTB 的 Footprinting 侧重协议枚举与手工交互；Attacking Common Services 进一步覆盖敏感信息发现、用户枚举、凭据验证、服务配置错误和利用。两者共同说明：学习目标不只是记住工具名称，而是理解服务用途、选对客户端、解释返回结果，并据此选择下一步操作。
+
+工具清单应在 AttackBox 侧核实，靶机只提供服务端：
+- Nmap：主机发现、端口/版本/脚本扫描。
+- dig / dnsrecon / fierce：DNS 记录、区域传送和主机名枚举。
+- ftp / lftp：FTP 协议交互。
+- smbclient / smbmap / enum4linux-ng：SMB 共享和身份信息枚举。
+- showmount / rpcinfo / mount：NFS 与 RPC（仅在 NFS 可行性通过后）。
+- swaks / smtp-user-enum / openssl s_client / curl：SMTP、IMAP、POP3 交互。
+- snmpwalk / snmpget / onesixtyone：SNMP 枚举。
+- ldapsearch：LDAP 查询。
+- mysql / psql / redis-cli：数据库协议客户端。
+- rsync / tftp：文件同步与传输。
+- hydra：仅对明确设置的少量在线认证目标做受控验证。
+- John / Hashcat：仅在独立服务确实提供可获取的密码 Hash 时使用。
+
+本次仓库调查尚未证明 AttackBox 当前已安装以上全部工具。下一步需要检查 AttackBox 的实际工具构建/安装来源；缺少的工具另行提出工具环境需求，不能因此把工具装入靶机。
+
+## 17. 参考证据补充
+
+- HTB Footprinting 官方课程将 Enumeration Principles、Infrastructure Enumeration、FTP、SMB、NFS、DNS、SMTP、IMAP/POP3、SNMP、MySQL/MSSQL、Oracle TNS、IPMI，以及 Linux/Windows 远程管理协议列为独立章节，并提供 Easy/Medium/Hard 三档 Footprinting 实践。该结构支持“服务目标可独立拆分”的设计。来源：[HTB Footprinting](https://academy.hackthebox.com/course/preview/footprinting)。
+- HTB Attacking Common Services 将常见服务的目标概括为敏感信息发现、用户枚举、凭据验证、远程代码执行和权限提升，并列出 SMB、FTP、邮件、数据库等交互工具。来源：[HTB Attacking Common Services](https://academy.hackthebox.com/course/preview/attacking-common-services)。
+- Rapid7 Metasploitable 2 官方设置指南列出 Telnet、SMTP、DNS、HTTP、NetBIOS、SMB、MySQL、distcc、PostgreSQL 等服务，可作为单主机多服务覆盖的历史参考。来源：[Rapid7 Metasploitable 2 Setup Guide](https://www.rapid7.com/globalassets/external/docs/download/Metasploit_Metasploitable_Set_Up_Guide.pdf)。
+- NFS 容器可行性不能凭 Dockerfile 推断。常见 NFS Server 容器实现明确要求宿主机内核 NFS 模块，并要求容器具有 `CAP_SYS_ADMIN` 或 privileged；这与本项目不使用特权容器/宿主机权限兜底的约束冲突，必须先核实 Worker 真实策略。参考：[docker-nfs-server requirements](https://github.com/ehough/docker-nfs-server#requirements)。
+
+## 18. 当前阶段完成判定
+
+当前分支仍处于 Phase 0。完成 Phase 0 前至少需要：
+- [ ] A 组每项服务都有真实组件、工具、协议操作、Flag 位置和独立 E2E 设计。
+- [ ] B 组逐项给出纳入/暂缓结论与证据。
+- [ ] 确认 AttackBox 现有工具清单，不凭经验声称工具已安装。
+- [ ] 确认 Flag 格式和平台 Quiz 对文件名/协议响应/数据库字段等目标的支持边界。
+- [ ] 对所有拟开放端口做清单，保证没有“只开端口、不设 Flag”的服务。
+- [ ] 给出资源预算与启动/健康检查方案。
+- [ ] 不在完成上述研究前开始一次性堆叠全部服务。
