@@ -54,34 +54,34 @@
       "stage": "authentication_bypass",
       "identity": "unauthenticated",
       "mechanism": "login.php concatenates submitted username and password into a MySQL query, allowing a boolean SQL injection authentication bypass.",
-      "status": "passed in fresh-target external-player E2E #51100108375"
+      "status": "passed in fresh-target external-player E2E #51110806296"
     },
     {
       "stage": "image_upload_to_php_execution",
       "identity": "www-data",
       "mechanism": "The upload handler accepts jpg/jpeg/png extensions and EXIF image signatures. A PHP payload can be embedded after valid image bytes and uploaded with a .php.jpg name; the root .htaccess FilesMatch expression has no end anchor and maps that filename to mod_php.",
       "flag": "/var/www/Magic-private/web.flag",
-      "status": "passed in fresh-target external-player E2E #51100108375"
+      "status": "passed in fresh-target external-player E2E #51110806296"
     },
     {
       "stage": "database_credential_discovery",
       "identity": "www-data",
       "mechanism": "The readable db.php5 application configuration exposes the local MySQL account. mysqldump can read the login table and recover the password stored for the admin record.",
-      "status": "passed in fresh-target external-player E2E #51100108375"
+      "status": "passed in fresh-target external-player E2E #51110806296"
     },
     {
       "stage": "user_account",
       "identity": "theseus",
       "mechanism": "The password stored in the application login record is reused for the local theseus account; the original route uses su from the www-data shell. SSH remains an exposed service but is not required by the original main chain.",
       "flag": "/home/theseus/user.txt",
-      "status": "passed in fresh-target external-player E2E #51100108375"
+      "status": "passed in fresh-target external-player E2E #51110806296"
     },
     {
       "stage": "suid_path_hijack",
       "identity": "root inside target container",
       "mechanism": "/bin/sysinfo is root:users mode 4750 and uses popen to invoke lshw, fdisk, cat and free without absolute paths. A writable earlier PATH entry is executed with UID 0.",
       "flag": "/root/root.txt",
-      "status": "passed in fresh-target external-player E2E #51100108375"
+      "status": "passed in fresh-target external-player E2E #51110806296"
     }
   ],
   "reconstruction_boundaries": [
