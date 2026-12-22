@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "lab": "broscience",
+  "version": "0.1.0",
+  "flags": {
+    "web": "TTP{m7q2v5n8c4r6x9kp}",
+    "user": "TTP{b4n8q2v6m9r3x7kp}",
+    "root": "TTP{r9k3m6v2q8n4x7cp}"
+  }
+}
