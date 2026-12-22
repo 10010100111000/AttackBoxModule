@@ -1,6 +1,6 @@
 # Network Services / Footprinting Lab 设计基线
 
-> 状态：21 项基础服务协议 E2E 已通过（CI #51101176669）；FTP、SMB、LDAP、DNS 四项多阶段扩展均已通过完整 E2E（DNS CI #51111630094）；SNMP 正在扩展系统组与 NET-SNMP extend 枚举，最新扩展待 E2E。当前未合并 main、未发布镜像。
+> 状态：21 项基础服务协议 E2E 已通过（CI #51101176669）；FTP、SMB、LDAP、DNS、SNMP 五项多阶段扩展均已通过完整 E2E（SNMP CI #51113199908）。当前未合并 main、未发布镜像。
 > 暂定 Lab slug：`footprinting`
 > 目标分支：`feat/enterprise-footprinting`
 
@@ -579,7 +579,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 | SMB | SMB/TCP | Guest 公共共享 + NTLM 离线破解后认证读取受限财务共享 | 多阶段 E2E 通过（CI #51107652020） |
 | rsync | rsync/TCP | 匿名模块中的文件名 | 通过 |
 | TFTP | TFTP/UDP | 配置文件内容 | 通过 |
-| SNMP | SNMP/UDP | 标准 system 组 + NET-SNMP extend 双 Flag、只读 SET 边界 | 多阶段实现中，E2E 待验收 |
+| SNMP | SNMP/UDP | 标准 system 组 + NET-SNMP extend 双 Flag、只读 SET 边界 | 多阶段 E2E 通过（CI #51113199908） |
 | Redis | RESP/TCP | 独立 Key/Value | 通过 |
 | Memcached | Memcached/TCP | 独立 Key/Value | 通过 |
 | WebDAV | HTTP/WebDAV | PROPFIND 返回的资源文件名 | 通过 |
@@ -813,7 +813,7 @@ DNS 从单一 AXFR Flag 扩展为完整的权威记录审计：
 
 DNS Challenge 包含 6 个 Question 和 2 枚独立 Flag，覆盖 NS、SOA、MX、CNAME、递归策略和 AXFR 传输协议。CI #51111630094 已从全新容器验证全部查询和两个 TXT Flag。
 
-### SNMP 多阶段练习（第五项落地，待 E2E）
+### SNMP 多阶段练习（第五项落地，已通过 E2E）
 
 SNMP 从单一 sysLocation 查询扩展为系统信息与扩展代理审计：
 
@@ -822,9 +822,9 @@ SNMP 从单一 sysLocation 查询扩展为系统信息与扩展代理审计：
 3. 枚举 NET-SNMP-EXTEND-MIB 输出表，读取由真实 extend 命令返回的第二枚 Flag。
 4. 使用 snmpset 尝试修改 sysLocation，验证 public Community 只能读取、不能写入。
 
-第二枚 Flag 存放于扩展命令读取的独立运维审计文件中；它不是通过额外 HTTP 接口或测试捷径返回。SNMP Challenge 包含 6 个 Question 和 2 枚独立 Flag，覆盖版本、Community、sysDescr、sysContact、OID、SET 权限与扩展 OID。当前扩展待完整协议 E2E 验收。
+第二枚 Flag 存放于扩展命令读取的独立运维审计文件中；它不是通过额外 HTTP 接口或测试捷径返回。SNMP Challenge 包含 6 个 Question 和 2 枚独立 Flag，覆盖版本、Community、sysDescr、sysContact、OID、SET 权限与扩展 OID。CI #51113199908 已从全新容器验证所有查询、两个 Flag 和 SET 拒绝。
 
 ### 实施顺序
 
-FTP、SMB、LDAP 与 DNS 多 Quiz / 多 Flag 样板均已通过 E2E；SNMP 多阶段路径正在验收。完成后再扩展数据库、邮件和缓存服务。每一批都先完成真实配置与玩家路径，再更新 Manifest、Challenge 和 E2E；不只增加题面问题而不增加相应的服务行为。
+FTP、SMB、LDAP、DNS 与 SNMP 多 Quiz / 多 Flag 样板均已通过 E2E。下一步扩展数据库、邮件和缓存服务。每一批都先完成真实配置与玩家路径，再更新 Manifest、Challenge 和 E2E；不只增加题面问题而不增加相应的服务行为。
 
