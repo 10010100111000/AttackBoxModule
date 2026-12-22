@@ -181,7 +181,7 @@ def _smb_negotiate_ntlm() -> bytes:
     return _nbss(header + body)
 
 
-def _smb_session_setup_usermap(username: str, password: str = "x") -> bytes:
+def _smb_session_setup_usermap(username: str, password: str = "") -> bytes:
     header = (
         b"\xffSMB"
         + b"\x73"              # SMB_COM_SESSION_SETUP_ANDX
