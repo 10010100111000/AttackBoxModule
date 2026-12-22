@@ -227,12 +227,12 @@ class CozySiteController {
 
 @Component
 class SeededSessionKeeper implements ApplicationRunner {
-    private final FindByIndexNameSessionRepository<Session> sessions;
+    private final FindByIndexNameSessionRepository sessions;
     private final UserDetailsService users;
     private volatile String seededSessionId;
 
     SeededSessionKeeper(
-        FindByIndexNameSessionRepository<Session> sessions,
+        FindByIndexNameSessionRepository sessions,
         UserDetailsService users
     ) {
         this.sessions = sessions;
