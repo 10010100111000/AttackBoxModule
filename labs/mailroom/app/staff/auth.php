@@ -43,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     file_put_contents(
         '/var/mail/tristan',
-        'Click on this link to authenticate: http://staff-review-panel.mailroom.trytopwn.test/auth.php?token=' . $token . PHP_EOL,
+        'Click on this link to authenticate: http://staff-review-panel.mailroom.ttp/auth.php?token=' . $token . PHP_EOL,
         FILE_APPEND | LOCK_EX
     );
 

@@ -1,0 +1,152 @@
+name: Mailroom Full-Chain Player Acceptance
+
+on:
+  push:
+    branches: [main, feat/mailroom-faithful-rebuild-20261222]
+    paths:
+      - "labs/mailroom/**"
+      - "challenges/mailroom-web/**"
+      - "challenges/mailroom-root/**"
+      - "scripts/validate_mailroom_release.py"
+      - ".github/workflows/mailroom-e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mailroom-independent-e2e
+  cancel-in-progress: true
+
+jobs:
+  mailroom-player:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate Flag Manifest and Challenge bindings
+        run: python3 scripts/validate_mailroom_release.py
+
+      - name: Validate PHP, Node, Python, shell and C sources
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y php-cli php-mongodb
+          find labs/mailroom/app -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l
+          node --check labs/mailroom/scripts/chromium-reviewer.js
+          python3 -m py_compile labs/mailroom/scripts/create_keepass.py labs/mailroom/scripts/kpcli_watch.py labs/mailroom/tests/e2e.py
+          bash -n labs/mailroom/scripts/entrypoint.sh
+          gcc -Wall -Wextra -fsyntax-only labs/mailroom/scripts/ptrace_any.c
+
+      - name: Build target and independent attacker images
+        run: |
+          docker build --pull --progress=plain -t ttp-mailroom:ci -f labs/mailroom/Dockerfile labs/mailroom
+          docker build --pull --progress=plain -t ttp-mailroom-attacker:ci -f labs/mailroom/tests/Dockerfile.attacker labs/mailroom/tests
+          docker image inspect ttp-mailroom:ci --format='TARGET_IMAGE_BYTES={{.Size}}'
+
+      - name: Verify complete Web-to-Root path from one fresh target
+        shell: bash
+        env:
+          EXPECTED_WEB_FLAG: TTP{mailroom_web_review_7c2e9a41}
+          EXPECTED_USER_FLAG: TTP{mailroom_user_matthew_8f3a1c2d}
+          EXPECTED_ROOT_FLAG: TTP{mailroom_root_tristan_4e9b7a10}
+        run: |
+          set -euo pipefail
+          network=mailroom-e2e
+          target=mailroom-target
+          cleanup() {
+            docker logs "$target" 2>/dev/null || true
+            docker rm -f "$target" 2>/dev/null || true
+            docker network rm "$network" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          docker network create --internal "$network" >/dev/null
+
+          echo "=== One fresh Mailroom target: complete Web -> User -> Root path ==="
+          docker run -d --name "$target" --network "$network" --network-alias target \
+            --memory 3g --cpus 2 --pids-limit 1024 --shm-size 1g --cap-add SYS_PTRACE \
+            ttp-mailroom:ci >/dev/null
+
+          ready=0
+          for _ in $(seq 1 180); do
+            state=$(docker inspect -f '{{.State.Status}}' "$target")
+            health=$(docker inspect -f '{{.State.Health.Status}}' "$target")
+            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+              docker logs "$target"
+              exit 1
+            fi
+            if [ "$health" = "healthy" ]; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" != 1 ]; then
+            docker logs "$target"
+            exit 1
+          fi
+
+          # This is a filesystem-permission assertion only. All Flag values
+          # are retrieved and compared by the unprivileged external player.
+          test "$(docker exec "$target" stat -c '%U:%G:%a' /var/www/mailroom/web.txt)" = "www-data:www-data:640"
+          echo "[PASS] Web Flag file has the expected www-data-only ownership and mode"
+
+          docker run --rm --network "$network" --network-alias attacker \
+            --memory 512m --cpus 1 --pids-limit 256 --cap-drop ALL \
+            --security-opt no-new-privileges --user 65534:65534 \
+            -e TARGET=target -e CHALLENGE=root \
+            -e EXPECTED_WEB_FLAG -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
+            ttp-mailroom-attacker:ci
+
+          docker stats --no-stream "$target" --format "Mailroom full-chain memory={{.MemUsage}} pids={{.PIDs}}"
+
+          # Keep the target alive until restart and persistence checks finish.
+          echo "=== Restarting the same target after the complete player chain ==="
+          docker restart "$target" >/dev/null
+
+          ready=0
+          for _ in $(seq 1 180); do
+            state=$(docker inspect -f '{{.State.Status}}' "$target")
+            health=$(docker inspect -f '{{.State.Health.Status}}' "$target")
+            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+              docker logs "$target"
+              exit 1
+            fi
+            if [ "$health" = "healthy" ]; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" != 1 ]; then
+            docker logs "$target"
+            exit 1
+          fi
+
+          inquiry_count=$(docker exec "$target" mongosh --quiet --eval 'db.getSiblingDB("mailroom").inquiries.countDocuments({})')
+          test "$inquiry_count" -ge 3
+          inquiry_files=$(docker exec "$target" find /var/www/mailroom/inquiries -maxdepth 1 -type f -name '*.html' | wc -l)
+          test "$inquiry_files" -ge 1
+          docker exec "$target" test -s /var/lib/mailroom/secrets.env
+          test "$(docker exec "$target" stat -c '%U:%G:%a' /home/matthew/personal.kdbx)" = "matthew:matthew:600"
+
+          # Verify from a separate unprivileged client, not target localhost.
+          docker run --rm --network "$network" --entrypoint python3 ttp-mailroom-attacker:ci -c '
+          import requests
+          base = "http://target"
+          public = {"Host": "mailroom.ttp"}
+          for path in ("/", "/about.php", "/services.php", "/status.php", "/contact.php", "/health.php"):
+              response = requests.get(base + path, headers=public, timeout=20)
+              assert response.status_code == 200, (path, response.status_code)
+          git = requests.get(base + "/api/v1/repos/matthew/staffroom", headers={"Host": "git.mailroom.ttp"}, timeout=20)
+          assert git.status_code == 200 and git.json().get("full_name") == "matthew/staffroom", git.text
+          staff = requests.get(base + "/index.php", headers={"Host": "staff-review-panel.mailroom.ttp"}, timeout=20)
+          assert staff.status_code == 403, staff.status_code
+          print("[PASS] Public pages, Gitea repository and external staff-panel access boundary persist after restart")
+          '
+          echo "[PASS] MongoDB inquiries, inquiry files, KeePass database and runtime secrets persist after restart"
+          docker stats --no-stream "$target" --format "Mailroom post-restart memory={{.MemUsage}} pids={{.PIDs}}"
+
+      - name: Record target image size
+        if: always()
+        run: docker image inspect ttp-mailroom:ci --format='IMAGE_SIZE_BYTES={{.Size}}' || true

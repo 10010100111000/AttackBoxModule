@@ -1052,7 +1052,7 @@
       "published_image_version": null,
       "published_image_history": [],
       "image_migration_status": "pending",
-      "image_migration_error": "First GHCR release is gated until the independent Mailroom Web and Root player E2E passes. The image publisher must skip blocked entries."
+      "image_migration_error": "The independent non-root cumulative Web -> User -> Root E2E and same-container restart/persistence checks passed in CI #97 (commit ed99dee609404ad549e2b1050f9ce75d58c65dd7). The image remains blocked from GHCR publication pending an explicit release decision and main-branch integration; the publisher must continue to skip this entry."
     },
     {
       "slug": "metatwo",

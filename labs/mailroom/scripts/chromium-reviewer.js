@@ -1,12 +1,12 @@
 const { MongoClient } = require('mongodb');
 const { chromium } = require('playwright-core');
 
-const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017';
+const client = new MongoClient('mongodb://127.0.0.1:27017');
 const REVIEW_INTERVAL_MS = 4000;
 const REVIEW_WAIT_MS = 30000;
+const STALE_REVIEW_MS = 120000;
 
 async function main() {
-  const client = new MongoClient(MONGO_URI);
   await client.connect();
   const inquiries = client.db('mailroom').collection('inquiries');
   const browser = await chromium.launch({
@@ -16,32 +16,51 @@ async function main() {
   });
 
   async function reviewOnce() {
-    const pending = await inquiries.find({ reviewed: false, reviewing: { $ne: true } })
-      .sort({ createdAt: 1 }).limit(3).toArray();
+    const staleBefore = new Date(Date.now() - STALE_REVIEW_MS);
+    const claimable = {
+      reviewed: false,
+      $or: [
+        { reviewing: { $ne: true } },
+        { reviewStartedAt: { $lt: staleBefore } }
+      ]
+    };
+    const pending = await inquiries.find(claimable).sort({ createdAt: 1 }).limit(3).toArray();
 
     for (const item of pending) {
       const claim = await inquiries.updateOne(
-        { _id: item._id, reviewed: false, reviewing: { $ne: true } },
+        { _id: item._id, ...claimable },
         { $set: { reviewing: true, reviewStartedAt: new Date() } }
       );
       if (claim.modifiedCount !== 1) continue;
 
       const context = await browser.newContext({ viewport: { width: 1365, height: 900 } });
+      let visited = false;
       try {
         const page = await context.newPage();
-        await page.goto('http://mailroom.trytopwn.test/inquiries/' + item._id + '.html', {
+        await page.goto('http://mailroom.ttp/inquiries/' + item._id + '.html', {
           waitUntil: 'load',
           timeout: 20000
         });
         await page.waitForTimeout(REVIEW_WAIT_MS);
+        visited = true;
       } catch (error) {
         process.stderr.write('Chromium reviewer visit failed: ' + error.message + '\n');
       } finally {
         await context.close();
-        await inquiries.updateOne(
-          { _id: item._id },
-          { $set: { reviewed: true, reviewedAt: new Date() }, $unset: { reviewing: '' } }
-        );
+        if (visited) {
+          await inquiries.updateOne(
+            { _id: item._id },
+            { $set: { reviewed: true, reviewedAt: new Date() }, $unset: { reviewing: '' } }
+          );
+        } else {
+          await inquiries.updateOne(
+            { _id: item._id },
+            {
+              $unset: { reviewing: '' },
+              $set: { lastReviewErrorAt: new Date() }
+            }
+          );
+        }
       }
     }
   }
