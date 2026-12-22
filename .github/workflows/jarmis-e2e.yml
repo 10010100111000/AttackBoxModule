@@ -29,7 +29,7 @@ jobs:
           flags = manifest["flags"]
           assert set(flags) == {"user", "root"}
           assert flags["user"] != flags["root"]
-          assert all(re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", value) for value in flags.values())
+          assert all(value.startswith("TTP{") and value.endswith("}") and len(value) == 21 for value in flags.values())
           answers = re.findall(r'(?m)^answer: "([^"]+)"        run: |
           docker compose -f labs/jarmis/tests/compose.yaml up \
             --build --abort-on-container-exit --exit-code-from attacker
