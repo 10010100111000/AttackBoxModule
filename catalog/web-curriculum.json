@@ -1944,8 +1944,8 @@
         "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049643953",
-      "note": "Web-only GreenHorn reconstruction. The complete external player path passed: public Gitea source disclosure, Pluck SHA-512 recovery, administrator authentication, real Pluck 4.7.18 ZIP module upload, PHP execution as www-data, and the sole Web Flag. Normal service and restart checks passed. No SSH, Linux User, PDF, Depix, or Root stage is implemented.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51054017618",
+      "note": "Merged into main and published as GHCR greenhorn-v1.0.0. Main-branch full external non-root Web player E2E passed: Gitea source disclosure, SHA-512 dictionary recovery, Pluck authentication, real ZIP module upload, www-data PHP execution, exact Web Flag comparison, module cleanup, normal services and restart persistence. Scope is Web-only; no SSH, Linux User, PDF, Depix or Root stages.",
       "variant_profile": {
         "technology": "Ubuntu 20.04, Nginx 1.18, PHP-FPM 7.4, Pluck CMS 4.7.18, Gitea 1.21.11",
         "initial_discovery": "Two HTTP applications: Pluck CMS and a real Gitea instance with a public GreenHorn source repository.",
@@ -1959,8 +1959,8 @@
       "e2e_ci_status": "passed",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "e2e_ci_workflow": ".github/workflows/greenhorn-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049643953",
-      "e2e_ci_commit": "8c8db62715079dc1326a2f3115f527513ecde436",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51054017618",
+      "e2e_ci_commit": "d3201f802ad6efa524aa5ee80b32172a2822cf63",
       "challenge_slugs": [
         "greenhorn-web"
       ]
