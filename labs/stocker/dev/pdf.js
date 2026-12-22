@@ -26,6 +26,7 @@ async function generatePDF(order) {
     const page = await browser.newPage();
     await page.setViewport({ width: 1280, height: 1600 });
     await page.setContent(formatHTML(order), { waitUntil: "networkidle0" });
+    await page.waitForTimeout(1500);
     return await page.pdf({ format: "A4", printBackground: true, preferCSSPageSize: true });
   } finally {
     await browser.close();
