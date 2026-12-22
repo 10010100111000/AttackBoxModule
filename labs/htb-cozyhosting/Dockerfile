@@ -1,14 +1,8 @@
-FROM node:20-bookworm-slim AS ui-assets
-WORKDIR /assets
-COPY package.json ./
-RUN npm install --ignore-scripts --no-audit --no-fund
-
 FROM maven:3.9.9-eclipse-temurin-17 AS build
 WORKDIR /build
 COPY pom.xml ./
 RUN mvn -B -ntp dependency:go-offline
 COPY src ./src
-COPY --from=ui-assets /assets/node_modules/@tabler/core/dist ./src/main/resources/static/vendor/tabler
 RUN mvn -B -ntp -DskipTests package
 
 FROM ubuntu:22.04
@@ -29,7 +23,7 @@ RUN groupadd --gid 1000 josh \
  && useradd --uid 1000 --gid 1000 --create-home --home-dir /home/josh --shell /bin/bash josh \
  && groupadd --gid 1001 app \
  && useradd --uid 1001 --gid 1001 --create-home --home-dir /home/app --shell /bin/bash app \
- && usermod --password '$6$cozyhostmanchest$Ib1/FgUsyVy63uuEslXSCRCZfLZ5f9gz/hZ0m8rQETceFr3mbHueYYrVbZgamIt.8IhAB1XTTb.HXqmysXhaj1' josh \
+ && usermod --password '$6$cozyhost$nfMW67RpgjKWxm3HjG1/N11oh8maTKqRE04gRg29QyLhpXqkrs/WwCVytW6OfWZEpnlR0JyaH4WxrvfqBks3Y/' josh \
  && printf '%s\n' 'josh ALL=(root) /usr/bin/ssh *' > /etc/sudoers.d/josh \
  && chmod 0440 /etc/sudoers.d/josh
 
