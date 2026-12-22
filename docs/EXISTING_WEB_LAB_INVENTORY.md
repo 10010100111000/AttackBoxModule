@@ -130,6 +130,7 @@
 
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
 |---|---|---|---|---|
+| CozyHosting | HTB Web | `labs/htb-cozyhosting` | configured | 独立分支 `feat/lab-cozyhosting` 正在制作；Actuator 会话劫持、Bash 命令注入、PostgreSQL 凭据链与 sudo SSH ProxyCommand 已实现，完整外部玩家 E2E 尚待通过。 |
 
 
 
