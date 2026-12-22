@@ -31,6 +31,7 @@
 <!-- END GENERATED WEB COVERAGE SUMMARY -->
 
 ## 已通过 E2E（统一或 Lab 专用）
+| LinkVortex | [完整 Ghost CVE → Bob SSH → Root SSH 玩家攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51033843269) | Ghost 5.58.0 / @tryghost/zip 1.1.34；真实 ZIP 符号链接文件读取生产配置，恢复 SMTP 凭据登录 Bob，使用双重符号链接读取 Root SSH 私钥并登录 Root。User/Root 两枚 Flag 与 Manifest 精确一致；Chromium、正常业务、原机权限和重启持久性通过。镜像 336,201,761 bytes，运行 581 MiB / 115 PIDs。尚未合并 main 或发布 GHCR。 |
 | Alert | [single-instance browser E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/48990090648) |
 | Artificial | [六阶段独立玩家 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47383536316) | 单一 Ubuntu 20.04 目标 + 独立 UID 65534 攻击端，六阶段连续验证：真实 TensorFlow HDF5 Lambda -> SQLite 用户/模型记录 -> MD5/SSH User -> Backrest JWT -> Snapshot Restore/签名下载 -> Restic password-command UID 0 / Root。两份累积 Challenge 共用一台靶机；原题 User/Root 路径保留。镜像 403,301,796 bytes，运行内存 229.1 MiB，33 PIDs；攻击端镜像 325,672,859 bytes。原 Flask 源码部分不可得，路由/UI 按公开观察重建；Worker 部署不在本仓库验收范围。 |
 | Base | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46022242878) / [Catalog E2E evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/50228645236) |

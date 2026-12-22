@@ -1,0 +1,153 @@
+name: LinkVortex image and browser acceptance
+
+on:
+  push:
+    branches:
+      - main
+      - lab/htb-linkvortex-rebuild-20261222
+    paths:
+      - "labs/linkvortex/Dockerfile"
+      - "labs/linkvortex/config/**"
+      - "labs/linkvortex/scripts/**"
+      - "labs/linkvortex/web/**"
+      - "labs/linkvortex/flags/**"
+      - "labs/linkvortex/tests/browser_smoke.py"
+      - "labs/linkvortex/tests/manifest_check.py"
+      - "labs/linkvortex/tests/ssh_access_e2e.py"
+      - "labs/linkvortex/tests/player_chain_e2e.py"
+      - ".github/workflows/linkvortex-e2e.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "labs/linkvortex/Dockerfile"
+      - "labs/linkvortex/config/**"
+      - "labs/linkvortex/scripts/**"
+      - "labs/linkvortex/web/**"
+      - "labs/linkvortex/flags/**"
+      - "labs/linkvortex/tests/browser_smoke.py"
+      - "labs/linkvortex/tests/manifest_check.py"
+      - "labs/linkvortex/tests/ssh_access_e2e.py"
+      - "labs/linkvortex/tests/player_chain_e2e.py"
+      - ".github/workflows/linkvortex-e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linkvortex-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linkvortex:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-venv
+          python3 -m venv .venv
+          . .venv/bin/activate
+          pip install --disable-pip-version-check playwright==1.56.0 paramiko==3.5.1 requests==2.32.5
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+
+      - name: Validate release Flags
+        run: python3 labs/linkvortex/tests/manifest_check.py
+
+      - name: Build the pinned Ghost and Ubuntu target
+        run: docker build --pull -t trytopwn/linkvortex:e2e -f labs/linkvortex/Dockerfile labs/linkvortex
+
+      - name: Start target
+        run: docker run -d --name linkvortex-e2e -p 18080:80 -p 12222:22 trytopwn/linkvortex:e2e
+
+      - name: Wait for first-boot seed and health
+        run: |
+          for attempt in $(seq 1 120); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' linkvortex-e2e)"
+            if [ "$status" = healthy ]; then break; fi
+            if [ "$status" = unhealthy ]; then docker logs linkvortex-e2e; exit 1; fi
+            sleep 3
+          done
+          test "$(docker inspect --format='{{.State.Health.Status}}' linkvortex-e2e)" = healthy
+          test -z "$(docker port linkvortex-e2e 3306/tcp)"
+          docker exec linkvortex-e2e sh -lc "ss -lnt | grep -E '127.0.0.1:3306'"
+
+      - name: Verify actual upstream versions
+        run: |
+          docker exec linkvortex-e2e node -e '
+            const p = require("/var/lib/ghost/current/package.json");
+            const z = require("/var/lib/ghost/current/node_modules/@tryghost/zip/package.json");
+            if (p.version !== "5.58.0" || z.version !== "1.1.34") {
+              throw new Error("Unexpected Ghost or @tryghost/zip version: " + p.version + " / " + z.version);
+            }
+            console.log("Ghost=" + p.version + " @tryghost/zip=" + z.version);
+          '
+          docker exec linkvortex-e2e dpkg-query -W apache2 mysql-server openssh-server supervisor
+
+      - name: Verify public and development vhosts
+        run: |
+          curl -fsS -H 'Host: linkvortex.ttp' http://127.0.0.1:18080/ | grep -F 'BitByBit Hardware'
+          curl -fsS -H 'Host: dev.linkvortex.ttp' http://127.0.0.1:18080/ | grep -F 'Launching Soon'
+          curl -fsS -H 'Host: dev.linkvortex.ttp' http://127.0.0.1:18080/.git/HEAD | grep -E '^[0-9a-f]{40}$'
+          curl -fsS -H 'Host: dev.linkvortex.ttp' http://127.0.0.1:18080/.git/packed-refs | grep -F 'refs/tags/v5.58.0'
+          curl -fsS -H 'Host: dev.linkvortex.ttp' http://127.0.0.1:18080/.git/objects/pack/ | grep -F '.pack'
+
+      - name: Verify Bob SSH and the cleanup permission boundary
+        run: |
+          LINKVORTEX_EXPECTED_USER="$(cat labs/linkvortex/flags/user.txt)" python3 labs/linkvortex/tests/ssh_access_e2e.py
+
+      - name: Full external Ghost CVE to Bob SSH to Root SSH player chain
+        run: python3 labs/linkvortex/tests/player_chain_e2e.py
+
+      - name: Remove the harmless cleanup-boundary test artifact
+        if: always()
+        run: docker exec linkvortex-e2e sh -c 'rm -f /var/quarantined/smoke.png /var/quarantined/linkvortex-*.png /home/bob/.cache/linkvortex-*' || true
+
+      - name: Desktop Chromium public and Admin UI smoke
+        run: |
+          docker run --rm --network host --ipc=host \
+            -v "$GITHUB_WORKSPACE:/workspace" -w /workspace \
+            mcr.microsoft.com/playwright/python:v1.56.0-noble \
+            bash -lc 'pip install --disable-pip-version-check playwright==1.56.0 && python labs/linkvortex/tests/browser_smoke.py'
+
+      - name: Restart and verify persisted application and Flags
+        run: |
+          docker restart linkvortex-e2e
+          for attempt in $(seq 1 90); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' linkvortex-e2e)"
+            if [ "$status" = healthy ]; then break; fi
+            sleep 3
+          done
+          test "$(docker inspect --format='{{.State.Health.Status}}' linkvortex-e2e)" = healthy
+          python3 labs/linkvortex/tests/manifest_check.py
+          expected_user="$(cat labs/linkvortex/flags/user.txt)"
+          expected_root="$(cat labs/linkvortex/flags/root.txt)"
+          docker exec -e EXPECTED_USER="$expected_user" -e EXPECTED_ROOT="$expected_root" linkvortex-e2e sh -ec '
+            test "$(cat /home/bob/user.txt)" = "$EXPECTED_USER"
+            test "$(cat /root/root.txt)" = "$EXPECTED_ROOT"
+            test "$(stat -c "%U:%G:%a" /home/bob)" = "bob:bob:750"
+            test "$(stat -c "%U:%G:%a" /home/bob/.cache)" = "bob:bob:700"
+            test "$(stat -c "%U:%G:%a" /home/bob/user.txt)" = "root:bob:640"
+            test -L /home/bob/.bash_history
+            test "$(readlink /home/bob/.bash_history)" = "/dev/null"
+            test "$(stat -c "%U:%G:%a" /root/root.txt)" = "root:root:400"
+            test -s /root/.ssh/id_rsa
+            test -f /var/lib/linkvortex/seed-complete
+          '
+
+      - name: Measure image and runtime
+        if: always()
+        run: |
+          docker image inspect trytopwn/linkvortex:e2e --format='image_bytes={{.Size}}' || true
+          docker stats --no-stream linkvortex-e2e || true
+
+      - name: Target logs
+        if: always()
+        run: docker logs linkvortex-e2e || true
+
+      - name: Remove target
+        if: always()
+        run: docker rm -f linkvortex-e2e || true
