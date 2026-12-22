@@ -28,6 +28,8 @@ def main():
 
     consul_process = run("docker", "exec", CONTAINER, "ps", "-C", "consul", "-o", "user=")
     require(consul_process.strip() == "root", "Consul agent is not running as root")
+    syslog_process = run("docker", "exec", CONTAINER, "pgrep", "-x", "rsyslogd")
+    require(bool(syslog_process), "The original Consul syslog dependency is not running")
 
     consul_config = run("docker", "exec", CONTAINER, "cat", "/etc/consul.d/heal.hcl")
     require("enable_script_checks = true" in consul_config, "Consul script checks are disabled")
@@ -44,6 +46,7 @@ def main():
 
     agent = json.loads(run("docker", "exec", CONTAINER, "curl", "-fsS", "http://127.0.0.1:8500/v1/agent/self"))
     require("1.19.2" in agent.get("Config", {}).get("Version", ""), "Consul Agent API reports the wrong version")
+    run("docker", "exec", CONTAINER, "curl", "-fsS", "http://127.0.0.1:8500/ui/")
 
     php_version = run("docker", "exec", CONTAINER, "php", "-r", "echo PHP_VERSION;")
     require(php_version.startswith("8.1."), "LimeSurvey PHP runtime is not PHP 8.1")

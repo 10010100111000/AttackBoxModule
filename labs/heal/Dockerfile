@@ -18,7 +18,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     sqlite3 zip build-essential autoconf bison libssl-dev libyaml-dev \
     libreadline-dev zlib1g-dev libffi-dev libgdbm-dev libncurses-dev libgmp-dev \
     libsqlite3-dev libxml2-dev libxslt1-dev libcurl4-openssl-dev libzip-dev \
-    libicu-dev libonig-dev libjpeg-dev libpng-dev libfreetype6-dev libpq-dev python3 \
+    libicu-dev libonig-dev libjpeg-dev libpng-dev libfreetype6-dev libpq-dev python3 rsyslog \
     && rm -rf /var/lib/apt/lists/*
 
 RUN curl -fsSL https://cache.ruby-lang.org/pub/ruby/3.3/ruby-$RUBY_VERSION.tar.gz -o /tmp/ruby.tar.gz \

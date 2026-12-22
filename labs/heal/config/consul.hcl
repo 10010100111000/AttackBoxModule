@@ -1,7 +1,7 @@
 datacenter = "server1"
 node_name = "heal-internal"
 server = true
-bootstrap_expect = 1
+bootstrap = true
 data_dir = "/var/lib/consul"
 bind_addr = "127.0.0.1"
 client_addr = "127.0.0.1"

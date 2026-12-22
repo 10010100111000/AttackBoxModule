@@ -17,14 +17,13 @@ survey_id="$(cat /var/lib/ttp/heal/survey-id)"
 case "$survey_id" in
     ''|*[!0-9]*) exit 1 ;;
 esac
+test "$survey_id" = "552933"
 
 survey_admin="$(runuser -u postgres -- psql -XAt -d survey -c "SELECT COUNT(*) FROM lime_users WHERE users_name='ralph'")"
 survey_active="$(runuser -u postgres -- psql -XAt -d survey -c "SELECT COUNT(*) FROM lime_surveys WHERE sid=${survey_id} AND active='Y'")"
 test "$survey_admin" = "1"
 test "$survey_active" = "1"
 
-frontend_survey_id="$(php -r '$data = json_decode(file_get_contents($argv[1]), true); echo $data["surveyId"] ?? "";' /home/ralph/resume-builder-frontend/public/survey.json)"
-test "$frontend_survey_id" = "$survey_id"
-
+pgrep -x rsyslogd >/dev/null
 pg_isready -h 127.0.0.1 -p 5432 >/dev/null
 curl -fsS http://127.0.0.1:8500/v1/agent/self >/dev/null

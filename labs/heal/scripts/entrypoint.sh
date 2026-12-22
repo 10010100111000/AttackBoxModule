@@ -26,6 +26,10 @@ for attempt in $(seq 1 40); do
 done
 pg_isready -h 127.0.0.1 -p 5432
 
+log "starting rsyslog for the original Consul syslog integration"
+service rsyslog start
+pgrep -x rsyslogd >/dev/null
+
 role_exists="$(runuser -u postgres -- psql -XAtqc "SELECT 1 FROM pg_roles WHERE rolname='$DB_USER'")"
 if [[ "$role_exists" != "1" ]]; then
     log "creating LimeSurvey database role"
@@ -77,7 +81,6 @@ if [[ ! -s /var/lib/ttp/heal/survey-id ]]; then
         ''|*[!0-9]*) log "LimeSurvey CLI import returned an invalid survey ID"; exit 1 ;;
     esac
     printf '%s\n' "$survey_id" > /var/lib/ttp/heal/survey-id
-    printf '{"surveyId":%s}\n' "$survey_id" > /home/ralph/resume-builder-frontend/public/survey.json
 fi
 
 log "preparing Rails database and deterministic account seed"
