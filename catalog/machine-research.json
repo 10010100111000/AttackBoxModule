@@ -10895,8 +10895,8 @@
         "merge_status": "e2e_passed_pending_merge",
         "implementation_evidence": {
           "workflow": "https://github.com/10010100111000/AttackBoxModule/actions/workflows/stocker-e2e.yml",
-          "full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039316469",
-          "ci_commit": "ee1cd938ef9917e658a8ac7413d0bc65bb391b25",
+          "full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51046434474",
+          "ci_commit": "ab8f73b4e8493fd80c4845250795db6c970d1df3",
           "status": "full_chain_e2e_passed_pending_pr",
           "ci_scope": "Fresh isolated target; external player verifies public site and Host discovery, real MongoDB NoSQL operator login bypass, normal catalog/order/PDF workflow, Chromium JavaScript execution and local source disclosure, SSH angoose User Flag, sudo Node.js wildcard Root Flag, and a persisted order retrieved through a fresh application session after container restart.",
           "flags": [
