@@ -9,28 +9,31 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **81 台 Lab**
+- **85 台 Lab**
 - **30 台统一 E2E 通过**
-- **45 台专用完整攻击链 CI 通过**
+- **49 台专用完整攻击链 CI 通过**
 - **6 台专用分段利用 E2E 通过**
 - **0 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：81 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：85 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、222 个细分技能**，以 Lab 为单位统计。
-- **74 / 77 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
+- **78 / 81 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **4 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **98 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **248 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
+- **263 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
 <!-- END GENERATED WEB COVERAGE SUMMARY -->
 
 ## 已通过 E2E（统一或 Lab 专用）
+| PC | [完整外部玩家路径 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51057913891) | gRPC Reflection → SQLite UNION → SSH User → SSH 本地转发 → pyLoad CVE-2023-0297 Root；两枚 Flag、容器重启、Seed 幂等及回环服务边界全部通过。镜像 96,945,322 bytes。 |
+| GreenHorn | [Web-only full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51054017618) | Pluck CMS 4.7.18 + Gitea 1.21.11；公开源码/SHA-512 摘要、管理员认证、真实 ZIP 模块上传、www-data PHP 执行、Web Flag、正常业务与重启持久性全部通过。仅 Web 阶段，不含 SSH/User/PDF/Depix/Root。 |
+| Stocker | [主分支完整 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51055655194) / [GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/51056686091) | **已合并 PR #383 并发布。** NoSQL operator bypass → Puppeteer/Chromium PDF HTML/JavaScript 与本地源码读取 → SSH User → sudo Node.js wildcard Root；两枚 Flag、订单重启持久性、Docker Healthcheck 均通过。GHCR `stocker-v1.0.0`；不可变标签 `stocker-sha-3ef40f08e3e9`；digest `sha256:cc6bb5022c4a3286db7e9893aaac096c67ac6465d1fc0f9405fc097a57a43ec9`。原应用源码未确认公开，属于证据驱动重建。 |
 | LinkVortex | [main 完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51039698599) / [GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/51040899070) | **已合并 PR #379 并发布。** Ghost 5.58.0 / @tryghost/zip 1.1.34；真实 CVE-2023-40028 ZIP 符号链接文件读取配置，SMTP 凭据登录 Bob，双重符号链接读取 Root SSH 私钥并取得 Root Flag。两枚 Flag、Chromium、正常业务、重启持久性均通过。镜像 336,201,761 bytes，运行 581 MiB / 115 PIDs。GHCR `linkvortex-v1.0.1`；不可变标签 `linkvortex-sha-e02a3ad8cb9a`；digest `sha256:d46b396b04d015089e76c27a40e3cc4dfcca064836a08db8d4b911f58d7996b0`。 |
 | Lame | [PR-head 完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51045527091) / [main E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51046932575) / [GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/51046932617) | Debian Bookworm 单容器；真实 Samba 3.0.20、DistCC 2.18.3、Nmap 4.53、干净上游 vsftpd 2.3.4。外部非特权玩家分别验证 Samba CVE-2007-2447 → Root，以及 DistCC → daemon → Nmap SUID 交互模式 → Root；User/Root Manifest Flag 均精确匹配，Healthcheck 与重启通过。重建差异：未复刻 Ubuntu 8.04 / OpenSSH 4.7p1；FTP 使用干净源码，6200/tcp 关闭；`/bin/sh` 使用 zsh 兼容模式保留 SUID 行为。镜像 46,536,792 bytes，稳态内存 5.898 MiB / 12 PIDs。GHCR `lame-v1.0.0`；不可变标签 `lame-sha-688807f82e73`；digest `sha256:41ce67365f219fe94e00dea0d762e3655ff829b3d84b20d40302bf24bc020b68`。 |
 | BroScience | [主分支完整 Web → User → Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51049878274) / [GHCR 1.0.0 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/51049877825) | 单容器三道独立起步 Challenge；Web、User、Root 三枚 Flag 累计验收。桌面 Chromium、正常业务与重启持久性通过。已合并 PR #377。GHCR `broscience-v1.0.0`；不可变标签 `broscience-sha-89fecd703e76`；digest `sha256:db42795cdb97f4e0106ba419a10867582a326805608d5ea6a17891afda0accf2`。 |
@@ -69,6 +72,7 @@
 | Health | [完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47169948767)、[最终 PR-head E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47169934468) | 单容器 Debian 12 / PHP 8.3 / Laravel 13.17+ / MariaDB 10.11；真实 Gogs 0.5.5.1010 Beta。普通 Webhook CRUD、重定向 SSRF、Gogs SQLi、PBKDF2 凭据恢复、SSH User、Root cron 文件读取与 SSH Root 全链通过。三枚版本化 Flag、三个累积 Challenge；镜像 647,125,447 bytes，运行内存 130.2 MiB、33 PIDs；GHCR `health-latest` / `health-sha-b419b2fe010d` 已发布。 |
 | Imagery | [PR #201](https://github.com/10010100111000/AttackBoxModule/pull/201) / [三 Flag 完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47198016202) | E2E 通过 | 单容器 Flask/Chromium/ImageMagick/Charcol；存储型 XSS、管理员路径遍历、凭据恢复、crop 命令注入、mark 与 root cron 完整验证。镜像 341,700,394 bytes；运行 247.1 MiB / 131 PIDs。PR #201 已合并，GHCR 已发布 imagery-latest 与 imagery-sha-79cefe98485b（sha256:e88d31497403329e8839cac5e5f80a27404c2a387ac1ffb18d599dca8eb904e8）。Web Flag 为 TryToPwn 教学扩展；原始应用源码与 Charcol 二进制不可得，差异已披露。 |
 | Inject | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46286769401) | 单靶机、单 Web Challenge 完整 E2E 通过：真实 Java UrlResource 上传目录枚举与路径遍历 -> pom.xml 指纹识别 -> Spring Cloud Function Web 3.2.2 / CVE-2022-22963 -> /functionRouter SpEL RCE -> Web Flag 回调提取。镜像 110520594 bytes，运行内存 118.2 MiB，27 PIDs。只交付靶机镜像，测试客户端不发布；不包含 SSH、phil 或 Root 阶段。 |
+| Jarmis | Web | `labs/jarmis` | passed | [完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51066349952)；原版 222 条 JARM 数据、条件式第十一次元数据请求、HTTPS→Gopher→内部 OMI/SCX Root；User/Root Flag 精确匹配。 |
 | Intense | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46028110921) / [Catalog E2E evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/50198601939) |
 | Lab | E2E 证据 |
 | Ledger | [单目标 HTTP + 桌面浏览器 smoke](https://github.com/10010100111000/AttackBoxModule/actions/runs/47143215578) | 单容器 MIT Flask 发票系统，三枚业务记录 Flag。正常卖家/管理员流程与三个真实 HTTP 阶段通过；桌面浏览器只做关键页面和发票控件 smoke，不做移动端或产品级 UI 验收。镜像 148,668,970 bytes，运行内存 56.49 MiB，3 PIDs。 |
@@ -138,7 +142,7 @@
 
 ## 下一步
 
-**当前 catalog 共 81 台 Lab，均有对应范围的 E2E 通过证据（30 台统一 E2E、45 台专用完整攻击链、6 台专用分段利用 E2E），当前没有待完成项。BroScience 最终主线同步版本的完整攻击链见 [Actions #51049878274](https://github.com/10010100111000/AttackBoxModule/actions/runs/51049878274)。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 已合并，main 合并后 E2E 复验通过。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
+**当前 catalog 共 82 台 Lab，82 台已有对应范围的 E2E 通过证据。GreenHorn Web-only 已合并 main、通过主分支完整 Web 攻击链 E2E，并发布 GHCR v1.0.0。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。
 
 ## Race 发布门槛
 

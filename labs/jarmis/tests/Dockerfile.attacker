@@ -1,0 +1,16 @@
+FROM ubuntu:20.04 AS ncat-build
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential ca-certificates curl libpcap-dev libssl-dev zlib1g-dev && rm -rf /var/lib/apt/lists/*
+RUN curl -fL --retry 4 --retry-delay 2 https://nmap.org/dist/nmap-7.92.tar.bz2 -o /tmp/nmap.tar.bz2 && tar -xjf /tmp/nmap.tar.bz2 -C /tmp
+WORKDIR /tmp/nmap-7.92
+RUN ./configure --with-openssl --without-nmap --without-zenmap --without-nping --without-ndiff && make -C ncat
+
+FROM ubuntu:20.04
+ENV DEBIAN_FRONTEND=noninteractive PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl libpcap0.8 openssl python3 && rm -rf /var/lib/apt/lists/*
+COPY --from=ncat-build /tmp/nmap-7.92/ncat/ncat /usr/local/bin/ncat
+COPY app/lib/jarm.py /opt/jarmis/app/lib/jarm.py
+COPY tests/attacker.py /tests/attacker.py
+COPY flags/releases/1.0.0.json /tests/manifest.json
+RUN chmod 0755 /usr/local/bin/ncat
+ENTRYPOINT ["python3", "/tests/attacker.py"]

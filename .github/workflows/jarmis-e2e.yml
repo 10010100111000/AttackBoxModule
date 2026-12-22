@@ -1,0 +1,63 @@
+name: Jarmis full-chain E2E
+
+on:
+  pull_request:
+    paths:
+      - "labs/jarmis/**"
+      - "challenges/jarmis/**"
+      - ".github/workflows/jarmis-e2e.yml"
+      - "catalog/web-curriculum.json"
+      - "catalog/lab-images.json"
+      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  full-chain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate Jarmis Flag manifest and Challenge answers
+        run: |
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import re
+
+          manifest = json.loads(
+              pathlib.Path("labs/jarmis/flags/releases/1.0.0.json").read_text()
+          )
+          challenge = pathlib.Path("challenges/jarmis/Jarmis.md").read_text()
+          flags = manifest["flags"]
+
+          assert set(flags) == {"user", "root"}
+          assert flags["user"] != flags["root"]
+          assert all(
+              value.startswith("TTP{") and value.endswith("}") and len(value) == 21
+              for value in flags.values()
+          )
+
+          answers = re.findall(r'(?m)^answer: "([^"]+)"$', challenge)
+          assert answers == [flags["user"], flags["root"]], (answers, flags)
+          assert challenge.count("kind: flag") == 2
+          assert "lab: jarmis" in challenge
+          print("Jarmis User/Root Manifest and Challenge answers: PASS")
+          PY
+
+      - name: Build isolated target and attacker
+        run: |
+          docker compose -f labs/jarmis/tests/compose.yaml up \
+            --build --abort-on-container-exit --exit-code-from attacker
+
+      - name: Show service logs on failure
+        if: failure()
+        run: docker compose -f labs/jarmis/tests/compose.yaml logs --no-color
+
+      - name: Cleanup
+        if: always()
+        run: |
+          docker compose -f labs/jarmis/tests/compose.yaml down --volumes --remove-orphans
