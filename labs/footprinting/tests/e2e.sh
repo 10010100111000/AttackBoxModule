@@ -44,7 +44,7 @@ echo "PASS TFTP: configuration retrieval"
 
 snmp_output="$(snmpwalk -v2c -c public -On -t 3 -r 1 "$HOST" .1.3.6.1.2.1.1.6.0)"
 grep -Fq "$SNMP_FLAG" <<<"$snmp_output"
-echo "PASS SNMP: extend OID enumeration"
+echo "PASS SNMP: standard sysLocation OID enumeration"
 
 redis_output="$(redis-cli -h "$HOST" --raw GET audit:flag)"
 grep -Fxq "$REDIS_FLAG" <<<"$redis_output"
@@ -54,8 +54,12 @@ memcached_output="$(printf 'get audit_flag\r\n' | nc -w 3 "$HOST" 11211)"
 grep -Fq "$MEMCACHED_FLAG" <<<"$memcached_output"
 echo "PASS Memcached: text protocol retrieval"
 
-dav_listing="$(curl --fail --silent --show-error -X PROPFIND -H 'Depth: 1' -H 'Content-Type: application/xml' --data '<?xml version="1.0"?><propfind xmlns="DAV:"><prop><displayname/></prop></propfind>' "http://${HOST}/")"
-grep -Fq "$WEBDAV_FLAG" <<<"$dav_listing"
+dav_listing="$(curl --silent --show-error -w '\nHTTP_STATUS:%{http_code}' -X PROPFIND -H 'Depth: 1' -H 'Content-Type: application/xml' --data '<?xml version="1.0"?><propfind xmlns="DAV:"><prop><displayname/></prop></propfind>' "http://${HOST}/")"
+if ! grep -Fq "$WEBDAV_FLAG" <<<"$dav_listing"; then
+  printf 'WebDAV PROPFIND did not expose expected resource. Response:\n%s\n' "$dav_listing" >&2
+  exit 1
+fi
+grep -q 'HTTP_STATUS:207' <<<"$dav_listing"
 echo "PASS WebDAV: PROPFIND resource enumeration"
 
 echo "FOOTPRINTING_ALL_SERVICE_FLAGS=PASS"
