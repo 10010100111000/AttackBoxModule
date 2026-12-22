@@ -11,20 +11,20 @@
 
 - **89 台 Lab**
 - **30 台统一 E2E 通过**
-- **52 台专用完整攻击链 CI 通过**
+- **53 台专用完整攻击链 CI 通过**
 - **6 台专用分段利用 E2E 通过**
-- **1 台待完成**
+- **0 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：88 台 `full_chain_ci`、1 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：89 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、223 个细分技能**，以 Lab 为单位统计。
-- **81 / 85 台 Web Lab** 已声明细分技能；4 台 Web Lab 仍需映射审计。
+- **82 / 85 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **4 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
-- **100 / 223 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **276 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
+- **114 / 223 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
+- **313 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -125,12 +125,12 @@
 | Mailroom | [主分支 Web → User → Root 完整 E2E #101](https://github.com/10010100111000/AttackBoxModule/actions/runs/51033760038) / [GHCR 发布 #3385](https://github.com/10010100111000/AttackBoxModule/actions/runs/51033759996) | 一台 Debian 12 目标与独立非 root 玩家端；Stored XSS/真实 Chromium 审核 → credentialed CORS/NoSQL → Tristan SSH/邮箱 2FA → 员工审核命令注入 → Gitea 凭据复用 → Matthew/User → live kpcli strace（含退格字符还原）→ KeePass 五条 Root 记录 → Root。三枚 Flag、普通业务、外部 Staff Panel 边界及 MongoDB/Gitea/KeePass 重启持久性全部通过。镜像 646,392,606 bytes，完整链 385.9 MiB / 165 PIDs，重启后 381.0 MiB / 147 PIDs。GHCR `mailroom-v1.0.0`；digest `sha256:66f6152645cb89ffed6c06575b68de7639bcfe4cf1cea87e188de43b0fc8bd74`。 |
 | MetaTwo | [主分支完整攻击链 E2E #577](https://github.com/10010100111000/AttackBoxModule/actions/runs/51005090413) / [GHCR 发布 #3376](https://github.com/10010100111000/AttackBoxModule/actions/runs/51005767265) | **PR #368 已合并并发布 1.0.0。** BookingPress 1.0.10 未认证 SQLi -> WordPress WAV/iXML XXE -> FTP -> SSH jnelson -> Passpie PGP -> Root。正常预约、Chromium 确认页、重启持久性通过。镜像 `ghcr.io/10010100111000/attackbox-labs:metatwo-v1.0.0`；digest `sha256:36b4a313659683fa7808352258bf3251f46141d07959a9ffe240b2bf8c073a3b`。实测镜像 315,775,452 bytes；首次启动 17 秒，稳态 143.4 MiB / 39 PIDs，重启后 128.8 MiB / 32 PIDs。原机 ProFTPD Debian 修订版与 Passpie 安装版本无法从公开证据确认，重建差异已披露。 |
 
+| CozyHosting | [独立玩家完整 Web → User → Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51119654742) | Web → User → Root 全链、原版兼容 Sessions Actuator、正常业务、PostgreSQL/Session 重启持久性与三个 Flag 均通过。验证提交 `29f141f2892e04e38f05e8302ff402efa8e76072`；当前仍在独立分支，尚未合并 main 或发布 GHCR。 |
 | Time | [Web-only full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51080462049) | PHP → JRuby → Jackson readValue/writeValueAsString → Logback/H2 Getter side effect → pericles Web Flag；仅 Web Security，不制作 SSH/User/Root/systemd 阶段。 |
 ## 其余 main Lab
 
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
 |---|---|---|---|---|
-| CozyHosting | HTB Web | `labs/htb-cozyhosting` | passed | 完整独立玩家链、正常业务流程与重启持久性通过 CI #51119654742；验证代码提交 `29f141f2892e04e38f05e8302ff402efa8e76072`。未合并 main，未发布镜像。 |
 
 
 
