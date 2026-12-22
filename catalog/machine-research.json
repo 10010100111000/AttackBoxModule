@@ -114,12 +114,25 @@
         "slug": "networked",
         "name": "Networked",
         "platform": "HTB",
-        "status": "ci_passed_pending_merge",
+        "status": "merged_main_ghcr_published",
         "priority": "selected",
         "branch": "feat/networked-lab",
         "source_lock": "labs/networked/source-lock.json",
         "challenge": "challenges/networked/Networked.md",
-        "note": "Original source reuse; complete Web/User/Root chain and browser acceptance pending."
+        "note": "PR #390 已合并 main，主分支完整 Web/User/Root E2E 通过，GHCR v1.0.0 已发布。镜像 ghcr.io/10010100111000/attackbox-labs:networked-v1.0.0；不可变标签 ghcr.io/10010100111000/attackbox-labs:networked-sha-b1791bbcf58a；digest sha256:2b5513481fd13047c58c4a1f888cb5ff8ebd1cf3d1404609461cd3ac6173e302。",
+        "merge_status": "merged_main_ghcr_published",
+        "pr_number": 390,
+        "merge_commit": "b1791bbcf58aa8dce2c6323b7ef136ebb66f822f",
+        "published_image": "ghcr.io/10010100111000/attackbox-labs:networked-v1.0.0",
+        "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:networked-sha-b1791bbcf58a",
+        "image_digest": "sha256:2b5513481fd13047c58c4a1f888cb5ff8ebd1cf3d1404609461cd3ac6173e302",
+        "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970282",
+        "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970551",
+        "verification": {
+          "main_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970551",
+          "image_publish": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970282",
+          "merge_commit": "b1791bbcf58aa8dce2c6323b7ef136ebb66f822f"
+        }
       },
       {
         "platform": "htb",
