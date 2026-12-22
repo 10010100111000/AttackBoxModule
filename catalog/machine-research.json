@@ -71,10 +71,10 @@
       "by_status": {
         "candidate_recorded": 77,
         "existing_lab": 51,
-        "not_reviewed": 202,
+        "not_reviewed": 201,
         "completed": 3,
         "merged_main_ghcr_published": 3,
-        "e2e_passed_pending_merge": 4,
+        "e2e_passed_pending_merge": 5,
         "implementation_in_progress": 1
       }
     },
@@ -106,8 +106,8 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": null,
-    "note": "Networked 已合并 main 并发布 GHCR v1.0.0，主分支完整 E2E 通过。当前队列中剩余条目均为已完成或待合并状态；下一台新 Lab 等待明确选择。",
+    "recommended_next": "updown",
+    "note": "用户已选择 HTB UpDown；完整外部玩家 E2E 已通过，当前等待合并与 GHCR 发布。",
     "items": [
       {
         "id": "networked",
@@ -786,28 +786,24 @@
         "note": "PR #382 merged as d3201f802ad6efa524aa5ee80b32172a2822cf63; main-branch full Web-only E2E passed (https://github.com/10010100111000/AttackBoxModule/actions/runs/51054017618); GHCR v1.0.0 published (https://github.com/10010100111000/AttackBoxModule/actions/runs/51054017710). Image: ghcr.io/10010100111000/attackbox-labs:greenhorn-v1.0.0; immutable tag: ghcr.io/10010100111000/attackbox-labs:greenhorn-sha-d3201f802ad6; digest: sha256:5af7dc42e199440d8ce17da4f7a1966292063e8e04db927156c3149eed5ca73e. No SSH/User/PDF/Depix/Root stages."
       }
     ],
-    "selected_next_new_lab": null,
+    "selected_next_new_lab": {
+      "id": "updown",
+      "name": "UpDown",
+      "branch": "lab/htb-updown-final",
+      "status": "e2e_passed_pending_merge",
+      "selected_on": "2026-12-22",
+      "note": "用户已选择；外部玩家完整 E2E 已通过，等待合并与镜像发布。"
+    },
     "active_lab": {
-      "id": "broscience",
-      "branch": "lab/htb-broscience",
-      "status": "completed",
+      "id": "updown",
+      "branch": "lab/htb-updown-final",
+      "status": "e2e_passed_pending_merge",
       "challenges": [
-        "challenges/broscience-web/健身社区的图片服务.md",
-        "challenges/broscience-user/社区账户与主机访问.md",
-        "challenges/broscience-root/证书维护任务审查.md"
+        "challenges/updown-web/UpDown PHP 部署与文件处理.md",
+        "challenges/updown/UpDown 从 Web 到系统权限.md"
       ],
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049878274",
-      "note": "PR #377 已合并 main；主分支完整 Web → User → Root E2E、正常业务、桌面 Chromium、重启持久性通过；GHCR 1.0.0 已发布。",
-      "pull_request": {
-        "number": 377,
-        "url": "https://github.com/10010100111000/AttackBoxModule/pull/377",
-        "merged": true,
-        "merge_commit": "89fecd703e766fb61122522f73798053864016f7"
-      },
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:broscience-v1.0.0",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:broscience-sha-89fecd703e76",
-      "image_digest": "sha256:db42795cdb97f4e0106ba419a10867582a326805608d5ea6a17891afda0accf2",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049877825"
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51075234457",
+      "note": "独立外部玩家完整 Web → User → Root E2E、桌面 Chromium、正常业务、镜像 Healthcheck 与资源采样均通过；等待 PR 合并和 GHCR 发布。"
     }
   },
   "inventories": {
@@ -5744,13 +5740,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "03 Sep 2022",
-        "status": "not_reviewed",
+        "status": "e2e_passed_pending_merge",
         "existing_lab_id": null,
-        "priority": null,
+        "priority": "P1",
         "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "用户已选择 HTB UpDown。独立分支 lab/htb-updown-final 已完成外部玩家 Web → User → Root E2E；采用公开部署源码备份替代原 .git 泄露入口，保留 PHP 源码审计前置、PHAR/LFI/proc_open Web 链、SUID Python/PYTHONPATH 与 sudo easy_install Root 路径。Web 专项与 Web→User→Root 综合 Challenge 分开；目标 IP 直连，不依赖 VHost。",
         "tags": [
           "ssrf",
           "feroxbuster",
@@ -5772,7 +5768,38 @@
           "dfunc-bypasser",
           "oscp-like-v3"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2023/01/21/htb-updown.html"
+        "writeup_url": "https://0xdf.gitlab.io/2023/01/21/htb-updown.html",
+        "branch": "lab/htb-updown-final",
+        "scope": "single_container_web_to_root_reconstruction",
+        "challenges": [
+          "updown-web",
+          "updown"
+        ],
+        "intended_stages": [
+          "IP 直连站点可用性检查与部署源码备份发现",
+          "分析 PHP 访问控制、上传过滤、页面包含与 proc_open 运行时边界",
+          "真实 PHAR/LFI 利用取得 www-data 并读取 Web Flag",
+          "SUID Python 使用 setresgid/setresuid 归一真实/有效/保存身份后，通过 PYTHONPATH 模块劫持取得 developer 与 User Flag",
+          "sudo easy_install 执行本地安装脚本取得 Root Flag"
+        ],
+        "implementation_status": "e2e_passed_pending_merge",
+        "e2e_ci_status": "passed",
+        "verification": {
+          "full_chain_e2e": "passed",
+          "workflow": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51075234457",
+          "commit": "d279bd6defc76c9c152d186cdc957ed5784f4319",
+          "flags": [
+            "web",
+            "user",
+            "root"
+          ],
+          "desktop_chromium": "passed",
+          "normal_business": "passed",
+          "image_bytes": 178269576,
+          "steady_state_memory": "18.82 MiB",
+          "pids": 10
+        },
+        "note": "HTB UpDown 已完成独立外部玩家完整 Web → User → Root E2E（CI #51075234457）。桌面 Chromium 正常站点、开发入口请求头边界、Admin 普通页面、真实 PHAR/LFI + proc_open、SUID Python/PYTHONPATH developer、sudo easy_install Root 均通过；三枚 Flag 与 release Manifest 一致。镜像 178,269,576 bytes；稳态 18.82 MiB / 10 PIDs。当前等待同步后的 PR 合并与 GHCR 发布。"
       },
       {
         "id": "shoppy",
@@ -14058,45 +14085,23 @@
     "next_phase": "single_machine_reconstruction_then_evidence_based_consolidation",
     "user_approved_exception": "The frozen candidate set is not expanded proactively. A single additional source machine may be added only after explicit user approval; HTB CodePartTwo was explicitly approved on 2026-12-05."
   },
-  "selected_next_new_lab": null,
+  "selected_next_new_lab": {
+    "id": "updown",
+    "name": "UpDown",
+    "branch": "lab/htb-updown-final",
+    "status": "e2e_passed_pending_merge",
+    "selected_on": "2026-12-22",
+    "note": "用户已选择；外部玩家完整 E2E 已通过，等待合并与镜像发布。"
+  },
   "active_lab": {
-    "platform": "HTB",
-    "id": "networked",
-    "slug": "networked",
-    "name": "Networked",
-    "machine": "Networked",
-    "lab_id": "networked",
-    "branch": "feat/networked-lab",
-    "status": "merged_main_ghcr_published",
-    "source_url": "https://www.hackthebox.com/machines/networked",
-    "writeup_url": "https://0xdf.gitlab.io/2019/11/16/htb-networked.html",
-    "source_lock": "labs/networked/source-lock.json",
-    "challenge": "challenges/networked/Networked.md",
-    "scope": "One integrated Challenge covering the original Web -> User -> Root chain; no separate privilege-escalation-only Challenge.",
-    "note": "PR #390 已合并 main；主分支完整 Web -> User -> Root E2E、浏览器正常上传/图库验收、内容合约和课程一致性均通过；GHCR v1.0.0 已发布。",
-    "verification": {
-      "content_contract": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970616",
-      "browser_and_full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970551",
-      "head_commit": "b1791bbcf58aa8dce2c6323b7ef136ebb66f822f",
-      "merge_commit": "b1791bbcf58aa8dce2c6323b7ef136ebb66f822f",
-      "image_publish": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970282"
-    },
+    "id": "updown",
+    "branch": "lab/htb-updown-final",
+    "status": "e2e_passed_pending_merge",
     "challenges": [
-      "challenges/networked/Networked.md"
+      "challenges/updown-web/UpDown PHP 部署与文件处理.md",
+      "challenges/updown/UpDown 从 Web 到系统权限.md"
     ],
-    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970551",
-    "merge_status": "merged_main_ghcr_published",
-    "pr_number": 390,
-    "merge_commit": "b1791bbcf58aa8dce2c6323b7ef136ebb66f822f",
-    "published_image": "ghcr.io/10010100111000/attackbox-labs:networked-v1.0.0",
-    "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:networked-sha-b1791bbcf58a",
-    "image_digest": "sha256:2b5513481fd13047c58c4a1f888cb5ff8ebd1cf3d1404609461cd3ac6173e302",
-    "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970282",
-    "pull_request": {
-      "number": 390,
-      "url": "https://github.com/10010100111000/AttackBoxModule/pull/390",
-      "merged": true,
-      "merge_commit": "b1791bbcf58aa8dce2c6323b7ef136ebb66f822f"
-    }
+    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51075234457",
+    "note": "独立外部玩家完整 Web → User → Root E2E、桌面 Chromium、正常业务、镜像 Healthcheck 与资源采样均通过；等待 PR 合并和 GHCR 发布。"
   }
 }
