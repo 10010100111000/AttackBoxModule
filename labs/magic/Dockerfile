@@ -4,8 +4,11 @@ ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC
 ARG PHP_VERSION=7.3.33
 ARG PHP_SOURCE_SHA256=166eaccde933381da9516a2b70ad0f447d7cec4b603d07b9a916032b215b90cc
 RUN set -eux; \
+    printf '#!/bin/sh\\nexit 101\\n' > /usr/sbin/policy-rc.d; chmod +x /usr/sbin/policy-rc.d; \
     apt-get update -o Acquire::Check-Valid-Until=false; \
-    apt-get install -y --no-install-recommends apache2-dev build-essential ca-certificates curl libssl-dev libxml2-dev xz-utils zlib1g-dev; \
+    apt-get install -y --no-install-recommends apache2 apache2-dev build-essential ca-certificates curl libssl-dev libxml2-dev xz-utils zlib1g-dev; \
+    rm -f /usr/sbin/policy-rc.d; \
+    a2dismod mpm_event; a2enmod mpm_prefork; \
     curl -fsSL "https://www.php.net/distributions/php-${PHP_VERSION}.tar.xz" -o /tmp/php.tar.xz; \
     echo "${PHP_SOURCE_SHA256}  /tmp/php.tar.xz" | sha256sum -c -; \
     mkdir -p /usr/src/php; \
