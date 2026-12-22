@@ -39,7 +39,7 @@
           <% products.forEach(function (item) { %>
             <tr>
               <td><%= item.name %></td>
-              <td><%= Number(item.price).toLocaleString('en-US') %>$</td>
+              <td><%= Number(item.price).toFixed(0) %>$</td>
             </tr>
           <% }) %>
         </tbody>
