@@ -116,8 +116,9 @@
 
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
 |---|---|---|---|---|
+| LinkVortex | Web | `labs/linkvortex` | pending | Ghost 5.58.0 运行时、公开业务、Chromium、重启持久性及 Bob SSH/User Flag/清理脚本基础边界已通过 CI；真实 CVE 文件读取和 Root 阶段仍待完整攻击链验收。 |
 
-> 当前快照：2026-12-12，已同步 main `b1855b5558e1f6e4b6a3a011d047423a2b524306`。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
+> 当前快照：2026-12-22，LinkVortex 分支独立验收中；已通过项目仍以 main 的已合并证据为准。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
 
 
 
@@ -132,7 +133,7 @@
 
 ## 下一步
 
-**当前 catalog 共 72 台 Lab，72 台均有对应范围的 E2E 通过证据（30 台统一 E2E、36 台专用完整攻击链、6 台专用分段利用 E2E），当前没有待完成项。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 已合并，main 合并后 E2E 复验通过。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
+**当前 catalog 共 76 台 Lab，75 台已有对应范围的 E2E 通过证据（30 台统一 E2E、39 台专用完整攻击链、6 台专用分段利用 E2E），另有 1 台待完成（LinkVortex）。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 已合并，main 合并后 E2E 复验通过。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
 
 ## Race 发布门槛
 
