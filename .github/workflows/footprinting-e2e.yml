@@ -1,6 +1,14 @@
 name: Footprinting service E2E
 
 on:
+  push:
+    branches:
+      - "feat/enterprise-footprinting"
+    paths:
+      - "labs/footprinting/**"
+      - "challenges/footprinting-ftp/**"
+      - "docs/NETWORK_SERVICES_LAB_DESIGN.md"
+      - ".github/workflows/footprinting-e2e.yml"
   pull_request:
     paths:
       - "labs/footprinting/**"
