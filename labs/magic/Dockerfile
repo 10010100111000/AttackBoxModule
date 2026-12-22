@@ -22,6 +22,7 @@ RUN set -eux; \
       --with-zlib \
       --enable-exif; \
     make -j"$(nproc)"; \
+    mkdir -p /etc/apache2/mods-available; \
     make install; \
     install -D -m 0644 php.ini-production /opt/php-build/php.ini; \
     php -r 'if (PHP_VERSION !== "7.3.33") { exit(1); }'; \
