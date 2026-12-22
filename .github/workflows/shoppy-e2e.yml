@@ -24,6 +24,9 @@ jobs:
       - name: Check generated curriculum reports
         run: python3 scripts/generate_lab_skill_coverage.py --check
 
+      - name: Verify Shoppy catalog, inventory, and skill evidence
+        run: python3 labs/shoppy/tests/verify_catalog.py
+
       - name: Build Shoppy Docker image
         run: docker build -t shoppy-lab -f labs/shoppy/Dockerfile labs/shoppy
 
