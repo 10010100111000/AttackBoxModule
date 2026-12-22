@@ -1,6 +1,6 @@
 # Network Services / Footprinting Lab 设计基线
 
-> 状态：21 项基础服务协议 E2E 已通过（CI #51101176669）；FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL 七项多阶段扩展均已通过完整 E2E（PostgreSQL CI #51123777069）。SMTP/IMAP/POP3 正在扩展协议枚举、邮箱访问与中继边界，最新扩展待 E2E。当前未合并 main、未发布镜像。
+> 状态：21 项基础服务协议 E2E 已通过（CI #51101176669）；FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL、SMTP、IMAP、POP3 十项多阶段扩展均已通过完整 E2E（邮件协议 CI #51129593066）。当前未合并 main、未发布镜像。
 > 暂定 Lab slug：`footprinting`
 > 目标分支：`feat/enterprise-footprinting`
 
@@ -583,9 +583,9 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 | Redis | RESP/TCP | 独立 Key/Value | 通过 |
 | Memcached | Memcached/TCP | 独立 Key/Value | 通过 |
 | WebDAV | HTTP/WebDAV | PROPFIND 返回的资源文件名 | 通过 |
-| SMTP | SMTP/TCP | SMTP greeting banner | 通过 |
-| IMAP | IMAP/TCP | guest 邮箱中的独立邮件正文 | 通过 |
-| POP3 | POP3/TCP | admin 邮箱中的独立邮件正文 | 通过 |
+| SMTP | SMTP/TCP | RCPT TO 触发的自定义收件人策略响应 | 多阶段 E2E 通过（CI #51129593066） |
+| IMAP | IMAP/TCP | guest INBOX + Archive 文件夹中的两枚独立邮件 Flag | 多阶段 E2E 通过（CI #51129593066） |
+| POP3 | POP3/TCP | admin 邮箱两封独立邮件中的双 Flag | 多阶段 E2E 通过（CI #51129593066） |
 | LDAP | LDAP/TCP | Root DSE、Search Scope、匿名 SSHA 暴露、认证读取受保护 description | 多阶段 E2E 通过（CI #51110071949） |
 | MariaDB | MySQL protocol/TCP | 应用配置表、MySQL native hash、独立财务库双 Flag | 多阶段 E2E 通过（CI #51121296178） |
 | PostgreSQL | PostgreSQL protocol/TCP | MD5 凭据审计、finance Schema 双角色授权与双 Flag | 多阶段 E2E 通过（CI #51123777069） |
@@ -700,9 +700,9 @@ Nmap 不必在 21 道题中重复考完全相同的命令细节；可复用基�
 | Redis | 未认证 GET 指定 Key | 过窄 | PING、INFO、DBSIZE、SCAN、TYPE、GET；判断认证和保护模式，避免用破坏性命令作为考点 |
 | Memcached | 文本协议 GET 指定 Key | 过窄 | version、stats、基础文本协议结构、Key/Value 读取。Memcached 没有通用的可靠全键枚举接口，不应把“列出全部 Key”设为必考 |
 | WebDAV | PROPFIND 资源枚举 | 基础路径有了 | OPTIONS/Allow、DAV 响应头、Depth 0/1、GET 下载、PUT 写入权限验证；区分普通 HTTP 与 WebDAV 方法 |
-| SMTP | 读取服务 Banner | 明显不足 | EHLO/HELO、HELP、VRFY/EXPN（以真实服务响应为准）、RCPT TO 行为、未授权 Relay 拒绝。Flag 不应只靠 Banner，需改成 SMTP 命令交互可取得的目标 |
-| IMAP | 常见凭据登录、读取邮件 | 基础路径有了 | CAPABILITY、LIST、SELECT、SEARCH、FETCH、邮件 UID；理解文件夹与消息检索过程 |
-| POP3 | 常见凭据登录、RETR 邮件 | 基础路径有了 | CAPA、STAT、LIST、UIDL、RETR、TOP；与 IMAP 的邮箱/消息操作方式对照 |
+| SMTP | EHLO、VRFY、RCPT TO、未授权 Relay 拒绝、收件人策略自定义响应 | 多阶段 E2E 已通过 | SMTP Flag 从 audit@northstar.ttp 的 RCPT TO 拒绝响应取得；Banner 不承载 Flag；同时验证 VRFY 与外部 Relay 边界 |
+| IMAP | guest 登录、INBOX/Archive 枚举、邮件头与正文读取 | 多阶段 E2E 已通过 | CAPABILITY、LIST、SELECT、FETCH、文件夹与消息检索；INBOX 和 Archive 各自提供独立 Flag |
+| POP3 | admin 登录、STAT/LIST/UIDL、两封邮件 RETR | 多阶段 E2E 已通过 | 邮件数量、消息大小、唯一标识、消息检索；两封独立邮件分别提供 Flag |
 | LDAP | Root DSE、Base/One/Subtree Search、过滤器、objectClass、匿名读取 SSHA、Hashcat mode 111、认证读取受保护属性 | 多阶段实现已通过 E2E | Root DSE、namingContexts、Search Scope、属性选择、SSHA 格式、匿名/认证 ACL 差异 |
 | MariaDB | VERSION、SHOW DATABASES/TABLES、DESCRIBE、information_schema、MySQL native hash mode 300、双账户权限边界 | 多阶段 E2E 已通过 | Schema/Table/Column 枚举、配置凭据分析、离线破解、独立数据库授权和只读验证 |
 | PostgreSQL | Database/Schema/Table/Role 枚举、pg_roles/pg_authid 边界、MD5 mode 12、finance Schema 只读角色 | 多阶段 E2E 已通过 | `\\l`、`\\dn`、`\\dt`、`\\du`、`information_schema`、`pg_catalog`、角色与对象权限；理解数据库/Schema/Table 层级 |
@@ -754,7 +754,7 @@ Nmap 不必在 21 道题中重复考完全相同的命令细节；可复用基�
 | Redis | 2 | PING/INFO/DBSIZE/SCAN、Key 类型、GET/HGET/LRANGE、认证与保护模式 |
 | Memcached | 1 | version、stats、文本协议结构、Key/Value 读取；不要求不存在的通用全键枚举 |
 | WebDAV | 2 | OPTIONS/Allow、DAV 响应头、PROPFIND Depth、href 编码、GET 下载、PUT 写入边界 |
-| SMTP | 1 | Banner、EHLO 能力、HELP、VRFY/EXPN 实际行为、RCPT TO、未授权 Relay 拒绝与 SMTP 会话状态 |
+| SMTP | 1 | 220/ESMTP、EHLO PIPELINING、VRFY 252/550、audit@northstar.ttp 自定义 RCPT TO 响应、未授权 Relay 拒绝 |
 | IMAP | 2 | CAPABILITY、LIST、SELECT、SEARCH、FETCH、UID、文件夹与消息检索 |
 | POP3 | 2 | CAPA、STAT、LIST、UIDL、RETR、TOP，以及与 IMAP 的操作差异 |
 | LDAP | 2 | Root DSE、namingContexts、Base/One/Subtree、过滤器、属性选择、objectClass、匿名访问边界 |
@@ -852,7 +852,17 @@ finance Schema 由 postgres 拥有，撤销 PUBLIC 的默认访问；finance_ro 
 
 PostgreSQL Challenge 包含 10 个 Question 和 2 枚独立 Flag，覆盖版本、Database、Schema、Table、Role、pg_roles/pg_authid、MD5、Hashcat mode 12 与对象权限。CI #51123777069 已从全新容器验证目录枚举、认证边界、离线破解和只读角色访问。Flag 位置分别为 public.audit_marker.marker 与 finance.audit_archive.marker。
 
+### 邮件协议多阶段练习（第八至第十项落地，均已通过 E2E）
+
+SMTP、IMAP、POP3 保持为三道独立 Challenge，各自只通过本协议取得目标：
+
+- **SMTP**：检查 220/ESMTP 欢迎响应、EHLO PIPELINING、VRFY 对有效/未知邮箱的不同响应，并验证外部中继拒绝。SMTP Flag 不再放在 Banner；访问 `audit@northstar.ttp` 时，Postfix 收件人策略返回包含 Flag 的自定义拒绝响应。
+- **IMAP**：使用 guest 凭据登录，读取 INBOX 第一枚 Flag；通过 CAPABILITY 与 LIST 发现 Archive 文件夹，再读取其中第二封审计邮件和第二枚 Flag。
+- **POP3**：使用 admin 凭据登录，使用 STAT/LIST/UIDL 枚举两封邮件，再分别通过 RETR 读取两枚独立 Flag。
+
+SMTP Challenge 包含 7 个 Question 和 1 枚 Flag；IMAP 与 POP3 各包含 5 个 Question 和 2 枚独立 Flag。CI #51129593066 从全新容器验证 SMTP 收件人策略、未授权 Relay 拒绝、IMAP 文件夹/消息读取和 POP3 双邮件检索。目标容器约 293.7 MiB / 512 MiB、131 PIDs。
+
 ### 实施顺序
 
-FTP、SMB、LDAP、DNS、SNMP、MariaDB 与 PostgreSQL 多 Quiz / 多 Flag 样板均已通过 E2E；SMTP/IMAP/POP3 邮件服务扩展正在验收。完成后再扩展 Redis 和 Memcached。每一批都先完成真实配置与玩家路径，再更新 Manifest、Challenge 和 E2E；不只增加题面问题而不增加相应的服务行为。
+FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL 与 SMTP/IMAP/POP3 邮件协议多阶段样板均已通过 E2E。下一步扩展 Redis 和 Memcached。每一批都先完成真实配置与玩家路径，再更新 Manifest、Challenge 和 E2E；不只增加题面问题而不增加相应的服务行为。
 
