@@ -5003,13 +5003,13 @@ function Get-AceSid {
 
 第 4 章介绍了受限令牌和 LowBox 令牌。这两类令牌通过额外的身份及权限检查限制进程的资源访问能力。下面先讨论受限令牌，再介绍 LowBox 令牌。
 
-理解受限令牌时，首先要把三种操作区分开来：**禁用或删除原有身份/特权**、**将 SID 标记为仅拒绝**，以及**添加限制 SID**。它们改变令牌的方式不同。禁用 SID 后，该 SID 不再用于授予访问；标记为仅拒绝（Deny Only）的 SID 仍可匹配拒绝 ACE，但不能匹配允许 ACE；删除特权则直接移除相应特权能力。限制 SID 列表是另一组独立身份，系统会用它再进行一次授权检查。
+理解受限令牌时，先区分删除特权、改变现有 SID 的属性，以及添加限制 SID。这里尤其容易混淆两个“禁用”：普通组的启用标志被清除、且没有设为仅拒绝时，访问检查忽略该 SID；[CreateRestrictedToken 的 `SidsToDisable`](https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-createrestrictedtoken) 则会把指定 SID 标为仅拒绝，使它仍能匹配拒绝 ACE，但不能匹配允许 ACE。两种状态的区别见 [访问令牌中的 SID 属性](https://learn.microsoft.com/en-us/windows/win32/secauthz/sid-attributes-in-an-access-token)。限制 SID 属于另一份列表，系统会用它执行额外检查。
 
 | 令牌处理方式 | 对令牌的影响 | 访问检查中的作用 |
 | --- | --- | --- |
 | 删除特权 | 移除指定特权 | 不能再依赖该特权满足特殊访问要求 |
-| 禁用 SID | SID 不再作为允许身份 | 不因该 SID 匹配允许 ACE 而获得权限 |
-| DenyOnly SID | 保留 SID，但只用于拒绝匹配 | 可匹配拒绝 ACE，不能匹配允许 ACE |
+| 普通组 SID 未启用，且不是仅拒绝 | 保留 SID，但不设 `SE_GROUP_ENABLED` 或 `SE_GROUP_USE_FOR_DENY_ONLY` | 访问检查忽略此 SID |
+| 仅拒绝 SID（Deny-only SID） | 保留 SID，并设 `SE_GROUP_USE_FOR_DENY_ONLY` | 可匹配拒绝 ACE，不能匹配允许 ACE |
 | Restricting SID | 加入独立限制 SID 列表 | 在普通检查之外再检查一次；两次都必须满足 |
 
 限制 SID 检查不是把两轮结果相加，也不是“只要其中一轮允许即可”。普通身份检查回答“这个用户及其组是否有权访问”，限制 SID 检查回答“这个受限执行上下文是否也被资源明确允许”。只有两道门都通过，访问才会成功。
