@@ -1,10 +1,11 @@
+#define _GNU_SOURCE
 #include <stdio.h>
 #include <unistd.h>
 
 int main(void) {
     uid_t target = geteuid();
-    if (setuid(target) != 0) {
-        perror("setuid");
+    if (setresuid(target, target, target) != 0) {
+        perror("setresuid");
         return 1;
     }
 
