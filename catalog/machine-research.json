@@ -107,7 +107,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "broscience",
-    "note": "当前选定 HTB BroScience：最终 main 同步版本的完整 Web → User → Root、桌面 Chromium 与重启验收均通过，PR #377 待合并；GHCR 尚未发布。",
+    "note": "Previse 已完成并合并到 main（PR #269）。完整玩家 E2E、23 项 PR 全仓回归、主分支课程一致性和镜像构建检查均通过。GHCR 尚未发布；发布需显式 workflow dispatch。当前没有正在制作的 Lab，下一台靶机待选择。",
     "items": [
       {
         "platform": "htb",
