@@ -14,6 +14,8 @@ on:
       - "scripts/validate_lab_image_catalog.py"
       - "scripts/validate_web_curriculum.py"
       - "scripts/generate_lab_skill_coverage.py"
+      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
+      - "docs/LAB_SKILL_COVERAGE.md"
       - ".github/workflows/cozyhosting-e2e.yml"
   pull_request:
     branches: [main]
