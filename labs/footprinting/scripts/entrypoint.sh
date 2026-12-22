@@ -20,6 +20,12 @@ printf '%s\n' "$DNS_FLAG" > /etc/footprinting/dns.flag
 printf '%s\n' "$REDIS_FLAG" > /etc/footprinting/redis.flag
 printf '%s\n' "$MEMCACHED_FLAG" > /etc/footprinting/memcached.flag
 
+useradd --create-home --shell /bin/bash pi
+printf 'pi:1234567\n' | chpasswd
+printf 'Northstar legacy remote access note.\nTelnet service flag: TTP{footprinting_telnet_4f82b9}\n' > /home/pi/telnet-note.txt
+chown pi:pi /home/pi/telnet-note.txt
+chmod 0640 /home/pi/telnet-note.txt
+
 useradd --create-home --shell /bin/bash guest
 useradd --create-home --shell /bin/bash admin
 printf 'guest:12345\nadmin:password\n' | chpasswd
@@ -264,6 +270,10 @@ command=/usr/local/bin/footprinting-start-postgres
 user=postgres
 autorestart=true
 priority=150
+[program:inetd]
+command=/usr/sbin/inetd -d
+autorestart=true
+priority=160
 EOF
 chown openldap:openldap /run/slapd /var/lib/ldap
 slapadd -f /etc/ldap/slapd.conf -l /opt/footprinting/ldap-seed.ldif
