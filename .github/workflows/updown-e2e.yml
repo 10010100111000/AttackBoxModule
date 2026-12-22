@@ -1,16 +1,6 @@
 name: UpDown independent player-path E2E
 
 on:
-  push:
-    branches:
-      - lab/htb-updown
-      - lab/htb-updown-current-main
-      - lab/htb-updown-final
-    paths:
-      - "labs/updown/**"
-      - "challenges/updown-web/**"
-      - "challenges/updown/**"
-      - ".github/workflows/updown-e2e.yml"
   pull_request:
     branches:
       - main
