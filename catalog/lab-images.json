@@ -2062,6 +2062,21 @@
       "image_migration_status": "pending",
       "published_commit": "4efefca322db49212e3c80ce3eb95ca5d4be7018",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51059071684"
+    },
+    {
+      "slug": "updown",
+      "path": "labs/updown",
+      "dockerfile": "labs/updown/Dockerfile",
+      "status": "unpublished",
+      "published_image": null,
+      "published_image_immutable_tag": null,
+      "published_image_digest": null,
+      "published_image_version": null,
+      "published_image_history": [],
+      "image_migration_status": "pending",
+      "image_migration_error": null,
+      "release_gate": "e2e_pending",
+      "note": "独立制作分支 lab/htb-updown-current-main。等待最终外部玩家 E2E、正常业务、镜像 Healthcheck 与资源验收；尚未合并或发布 GHCR。"
     }
   ]
 }
