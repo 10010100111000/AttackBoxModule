@@ -4366,7 +4366,7 @@
         "updown"
       ],
       "e2e_ci_workflow": ".github/workflows/updown-e2e.yml",
-      "note": "HTB UpDown 单容器重建。原题的公开 .git 获取方式调整为公开部署源码备份包，保留 PHP 源码审计前置；目标 IP 可直接访问，无 VHost/hosts 依赖。独立外部玩家 E2E 在 CI #51079219069 通过：桌面 Chromium 正常站点检查、开发入口请求头边界、Admin 普通页面、PHAR/LFI + proc_open Web 执行、SUID Python（setresgid/setresuid 身份归一）/PYTHONPATH developer、sudo easy_install Root；Web/User/Root 三枚 Flag 均由真实反向 shell 逐一读取并与 release Manifest 一致。镜像 178,270,106 bytes；稳态内存 14.54 MiB / 8 PIDs。",
+      "note": "HTB UpDown 单容器重建。原题的公开 .git 获取方式调整为公开部署源码备份包，保留 PHP 源码审计前置；目标 IP 可直接访问，无 VHost/hosts 依赖。独立外部玩家 E2E 在 CI #51080664325 通过：桌面 Chromium 正常站点检查、开发入口请求头边界、Admin 普通页面、PHAR/LFI + proc_open Web 执行、SUID Python（setresgid/setresuid 身份归一）/PYTHONPATH developer、sudo easy_install Root；Web/User/Root 三枚 Flag 均由真实反向 shell 逐一读取并与 release Manifest 一致。镜像 178,268,986 bytes；稳态内存 14.55 MiB / 8 PIDs。",
       "variant_profile": {
         "technology": "Ubuntu 20.04, Apache 2.4.41, PHP 7.4, OpenSSH 8.2p1, Python 2.7, Requests 2.27.1, setuptools/easy_install",
         "initial_discovery": "IP 直连站点可用性检测页；robots.txt 与公开 release 目录暴露部署源码备份",
@@ -4375,8 +4375,8 @@
         "incremental_learning_value": "保留源码审计、文件上传与 PHAR 包装器组合的 Web 学习目标；Web 专项仅验证 Web 服务权限，另一道综合 Challenge 从全新实例独立完成 Web → User → Root。",
         "confidence": "full_chain_e2e_verified"
       },
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51079219069",
-      "e2e_ci_commit": "76a95e98c649483823e8d866357ff8bcc1112fba"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51080664325",
+      "e2e_ci_commit": "614910d7337085e29781e3bc44ecd7383b99294d"
     }
   ],
   "backlog": [
