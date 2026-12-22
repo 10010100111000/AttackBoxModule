@@ -3930,7 +3930,7 @@
         "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "partial",
-      "e2e_ci_status": "unverified",
+      "e2e_ci_status": "configured",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "challenge_slugs": [
         "stocker-user",
