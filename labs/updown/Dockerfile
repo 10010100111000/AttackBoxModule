@@ -44,7 +44,7 @@ RUN set -eux; \
     chmod 0755 /var/www/html /var/www/html/dev /var/www/html/releases; \
     chown www-data:www-data /var/www/html/dev/uploads; \
     chmod 0770 /var/www/html/dev/uploads; \
-    chown root:www-data /var/lib/siteisup/web.flag; \
+    chown root:www-data /var/lib/siteisup /var/lib/siteisup/web.flag; \
     chmod 0750 /var/lib/siteisup; \
     chmod 0440 /var/lib/siteisup/web.flag; \
     chown developer:www-data /home/developer/dev /home/developer/dev/siteisup /home/developer/dev/siteisup_test.py; \
