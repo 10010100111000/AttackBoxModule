@@ -4515,13 +4515,13 @@ CUSTOMDOMAIN\ALL USERS                 Mandatory, EnabledByDefault, Enabled ❽
 
 ## 13. 网络身份验证
 
-上一章介绍了交互式身份验证，即用户登录 Windows 计算机并与桌面进行交互的过程。本章将讨论另一种场景：用户已经在一台 Windows 计算机上完成身份验证，随后希望访问另一台 Windows 计算机上的资源。这类通过网络进行的身份验证称为*网络身份验证*。
+上一章介绍了用户如何通过交互式登录进入 Windows 桌面。现在换一个场景：用户在自己的电脑上打开远程服务器的共享文件夹。客户端已经知道用户是谁，但远程服务器不会直接相信客户端报出的用户名；它需要根据双方交换的认证信息确认来访者的身份。这就是本章所说的*网络身份验证*。
 
-最直接的做法似乎是将用户凭据发送到远程系统，再由远程服务调用 `LsaLogonUser` API，并指定网络登录类型，从而创建一个非交互式登录会话。但这种方式并不安全。为了调用 `LsaLogonUser`，面向网络的服务必须掌握用户的完整凭据；这会带来两个问题：首先，我们必须信任远程服务能够安全地处理这些凭据；其次，如果身份验证发生在不安全的网络上，攻击者就可能截获凭据。
+一种直观的设想是把用户名和密码直接交给远程服务，由服务向本机的本地安全机构（LSA）请求一次网络登录。前一章介绍的 [`LsaLogonUser`](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/nf-ntsecapi-lsalogonuser) 接收的登录数据由所选身份验证包决定，并不总是明文密码。这里的问题在于这种设想本身：服务拿到了可重复使用的密码；传输若没受到保护，网络上的第三方也可能截获它。
 
-为降低这些风险，Windows 实现了多种网络身份验证协议。这些协议不需要将用户的完整凭据交给网络服务，也不需要在网络上传输明文密码。当然，具体协议仍可能存在例外情况，本章会逐一说明。
+NTLM 和 Kerberos 可以在不把用户明文密码交给远程服务的情况下完成身份验证。认证成功也不等于可以读取共享文件：前者确认访问者的身份，后者仍要按服务器上的资源权限进行[访问检查](https://learn.microsoft.com/en-us/windows/win32/secauthz/how-dacls-control-access-to-an-object)。
 
-这些网络身份验证协议由上一章介绍的安全包实现，并通过通用 API 提供给应用程序。这样，应用程序就可以在不大幅修改自身代码的情况下，切换所使用的身份验证协议。
+应用程序通常通过[安全支持提供程序接口（Security Support Provider Interface，SSPI）](https://learn.microsoft.com/en-us/windows-server/security/windows-authentication/security-support-provider-interface-architecture) 使用安全包。客户端和服务器交换安全包生成的认证消息，应用程序不需要自行解析消息或实现协议。若应用选择 [Negotiate](https://learn.microsoft.com/en-us/windows/win32/secauthn/microsoft-negotiate)，Windows 会根据双方能力、目标信息和策略选择合适的安全包。
 
 本章首先介绍 *NT LAN Manager（NTLM）* 身份验证协议。NTLM 是 Windows 仍在使用的历史最悠久的网络身份验证协议之一。我们将分析它如何使用用户凭据完成身份验证，同时避免在网络上传输用户密码。随后，本章将介绍一种常见攻击——*NTLM 中继*，以及 Microsoft 为缓解这类攻击采取的措施。
 
