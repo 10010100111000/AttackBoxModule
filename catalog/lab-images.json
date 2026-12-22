@@ -2006,13 +2006,15 @@
       "slug": "broscience",
       "path": "labs/broscience",
       "dockerfile": "labs/broscience/Dockerfile",
-      "status": "unpublished",
-      "published_image": null,
-      "published_image_immutable_tag": null,
-      "published_image_digest": null,
-      "published_image_version": null,
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:broscience-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:broscience-sha-89fecd703e76",
+      "published_image_digest": "sha256:db42795cdb97f4e0106ba419a10867582a326805608d5ea6a17891afda0accf2",
+      "published_image_version": "1.0.0",
       "published_image_history": [],
-      "image_migration_status": "pending"
+      "image_migration_status": "pending",
+      "published_commit": "89fecd703e766fb61122522f73798053864016f7",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049877825"
     }
   ]
 }
