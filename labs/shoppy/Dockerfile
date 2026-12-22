@@ -16,10 +16,17 @@ RUN curl -fsSL https://pgp.mongodb.com/server-8.0.asc | gpg --dearmor -o /usr/sh
   && echo "deb [ arch=amd64 signed-by=/usr/share/keyrings/mongodb-server-8.0.gpg ] https://repo.mongodb.org/apt/debian bookworm/mongodb-org/8.0 main" > /etc/apt/sources.list.d/mongodb-org-8.0.list \
   && apt-get update \
   && apt-get install -y --no-install-recommends mongodb-org-server \
+  && mongod --version \
   && rm -rf /var/lib/apt/lists/*
 
-RUN curl -fsSL https://nodejs.org/dist/v20.18.1/node-v20.18.1-linux-x64.tar.xz | tar -xJ --strip-components=1 -C /usr/local \
-  && node --version | grep -Fx 'v20.18.1'
+RUN set -eux; \
+  NODE_VERSION=20.18.1; \
+  curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/SHASUMS256.txt" -o /tmp/SHASUMS256.txt; \
+  curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz" -o /tmp/node.tar.xz; \
+  grep " node-v${NODE_VERSION}-linux-x64.tar.xz$" /tmp/SHASUMS256.txt | sha256sum -c -; \
+  tar -xJf /tmp/node.tar.xz --strip-components=1 -C /usr/local; \
+  node --version | grep -Fx "v${NODE_VERSION}"; \
+  rm -f /tmp/SHASUMS256.txt /tmp/node.tar.xz
 
 RUN useradd -m -s /bin/bash jaeger \
   && mkdir -p /var/lib/mongodb /var/log/mongodb /home/jaeger/ShoppyApp/app /home/jaeger/ShoppyApp/public /home/jaeger/ShoppyApp/scripts /opt/shoppy/flags/releases \

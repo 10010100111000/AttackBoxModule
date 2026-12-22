@@ -19,8 +19,8 @@ app.disable('x-powered-by');
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
-app.use(express.urlencoded({ extended: false }));
-app.use(express.json());
+app.use(express.urlencoded({ extended: false, limit: '32kb' }));
+app.use(express.json({ limit: '32kb' }));
 app.use(
   session({
     secret: SESSION_SECRET,
@@ -47,42 +47,14 @@ function requireAuth(req, res, next) {
 app.get('/healthz', async (_req, res) => {
   try {
     await db.command({ ping: 1 });
-    res.json({ status: 'ok', mongodb: 'ok' });
-  } catch (err) {
-    res.status(503).json({ status: 'error', detail: err.message });
+    return res.json({ status: 'ok', mongodb: 'ok' });
+  } catch (_err) {
+    return res.status(503).json({ status: 'error' });
   }
 });
 
-app.get('/', async (req, res, next) => {
-  try {
-    const products = await db.collection('products').find({ featured: true }).sort({ order: 1 }).toArray();
-    const subscriberCount = await db.collection('subscribers').countDocuments();
-    res.render('index', {
-      products,
-      subscriberCount,
-      subscribed: req.query.subscribed === '1',
-      subscribeError: req.query.error || null,
-    });
-  } catch (err) {
-    next(err);
-  }
-});
-
-app.post('/subscribe', async (req, res, next) => {
-  try {
-    const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return res.redirect('/?error=invalid_email');
-    }
-    await db.collection('subscribers').updateOne(
-      { email },
-      { $setOnInsert: { email, createdAt: new Date() } },
-      { upsert: true }
-    );
-    return res.redirect('/?subscribed=1');
-  } catch (err) {
-    return next(err);
-  }
+app.get('/', (_req, res) => {
+  return res.render('index');
 });
 
 app.get('/login', (req, res) => {
@@ -99,6 +71,8 @@ app.post('/login', async (req, res) => {
   }
 
   const passwordHash = md5(password);
+  // Deliberately preserve the original Shoppy training flaw: user input is
+  // concatenated into MongoDB's JavaScript $where expression.
   const whereExpr = `this.username == '${username}' && this.password == '${passwordHash}'`;
 
   try {
@@ -109,10 +83,10 @@ app.post('/login', async (req, res) => {
     if (!user) {
       return res.redirect('/login?error=WrongCredentials');
     }
+
     req.session.user = {
       id: String(user._id),
       username: user.username,
-      role: user.role || 'staff',
     };
     return res.redirect('/admin');
   } catch (_err) {
@@ -129,45 +103,11 @@ app.post('/logout', (req, res) => {
 
 app.get('/admin', requireAuth, async (req, res, next) => {
   try {
-    const [products, subscriberCount, userCount] = await Promise.all([
-      db.collection('products').find({}).sort({ order: 1 }).toArray(),
-      db.collection('subscribers').countDocuments(),
-      db.collection('users').countDocuments(),
-    ]);
-    res.render('admin', {
+    const products = await db.collection('products').find({}).sort({ _id: 1 }).toArray();
+    return res.render('admin', {
       user: req.session.user,
       products,
-      subscriberCount,
-      userCount,
-      notice: req.query.notice || null,
     });
-  } catch (err) {
-    next(err);
-  }
-});
-
-app.post('/admin/products', requireAuth, async (req, res, next) => {
-  try {
-    const name = typeof req.body.name === 'string' ? req.body.name.trim() : '';
-    const category = typeof req.body.category === 'string' ? req.body.category.trim() : '';
-    const price = Number(req.body.price);
-    const sku = typeof req.body.sku === 'string' ? req.body.sku.trim() : '';
-
-    if (!name || !category || !sku || Number.isNaN(price) || price <= 0) {
-      return res.redirect('/admin?notice=invalid_product');
-    }
-
-    const count = await db.collection('products').countDocuments();
-    await db.collection('products').insertOne({
-      sku,
-      name,
-      category,
-      price: Math.round(price * 100) / 100,
-      status: 'Pre-launch',
-      featured: true,
-      order: count + 1,
-    });
-    return res.redirect('/admin?notice=product_added');
   } catch (err) {
     return next(err);
   }
@@ -179,58 +119,56 @@ app.get('/admin/search-users', requireAuth, async (req, res) => {
     return res.render('search-users', {
       user: req.session.user,
       queryUsername: '',
-      results: null,
       exportReady: false,
       error: null,
     });
   }
 
+  // Deliberately preserve the original Shoppy training flaw in the user search.
   const whereExpr = `this.username == '${queryUsername}'`;
   try {
-    const results = await db
-      .collection('users')
-      .find(
-        { $where: whereExpr },
-        {
-          maxTimeMS: 3000,
-          projection: { _id: 1, username: 1, password: 1, role: 1, email: 1, notes: 1 },
-        }
-      )
-      .toArray();
+    const results = await db.collection('users').find(
+      { $where: whereExpr },
+      {
+        maxTimeMS: 3000,
+        projection: { _id: 1, username: 1, password: 1, notes: 1 },
+      }
+    ).toArray();
 
-    if (results.length > 0) {
-      const exportPath = path.join(EXPORTS_DIR, 'export-search.json');
-      fs.writeFileSync(exportPath, JSON.stringify(results, null, 2), 'utf8');
+    if (results.length === 0) {
       return res.render('search-users', {
         user: req.session.user,
         queryUsername,
-        results,
-        exportReady: true,
-        error: null,
+        exportReady: false,
+        error: 'No matching user found.',
       });
     }
 
+    const exportPath = path.join(EXPORTS_DIR, 'export-search.json');
+    fs.writeFileSync(exportPath, JSON.stringify(results, null, 2), { encoding: 'utf8', mode: 0o644 });
     return res.render('search-users', {
       user: req.session.user,
       queryUsername,
-      results: [],
-      exportReady: false,
-      error: 'No matching user found.',
+      exportReady: true,
+      error: null,
     });
   } catch (_err) {
     return res.render('search-users', {
       user: req.session.user,
       queryUsername,
-      results: [],
       exportReady: false,
       error: 'Search query failed.',
     });
   }
 });
 
+app.use((req, res) => {
+  return res.status(404).type('text/plain').send('Not Found');
+});
+
 app.use((err, _req, res, _next) => {
   if (err && err.type === 'entity.parse.failed') {
-    return res.status(400).type('text/plain').send(err.stack || 'Bad Request');
+    return res.status(400).type('text/plain').send('Bad Request');
   }
   return res.status(500).type('text/plain').send('Internal Server Error');
 });

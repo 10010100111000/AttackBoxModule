@@ -1,83 +1,49 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Shoppy - Search Users</title>
-  <link rel="stylesheet" href="/css/bootstrap.min.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shoppy Admin - Search for users</title>
   <link rel="stylesheet" href="/css/shoppy.css">
 </head>
-<body>
-  <nav class="navbar shoppy-navbar py-3">
-    <div class="container d-flex justify-content-between align-items-center">
-      <div class="d-flex align-items-center gap-4">
-        <a class="shoppy-brand fs-4" href="/admin">Shoppy Admin</a>
-        <a class="text-decoration-none fw-semibold small text-dark" href="/admin/search-users">Search for users</a>
-        <a class="text-decoration-none text-muted small" href="/">Public Storefront</a>
-      </div>
-      <div class="d-flex align-items-center gap-3">
-        <span class="small text-muted">Signed in as <strong><%= user.username %></strong></span>
-        <form action="/logout" method="POST" class="m-0">
-          <button type="submit" class="btn btn-outline-secondary btn-sm">Logout</button>
-        </form>
-      </div>
-    </div>
-  </nav>
+<body class="admin-page">
+  <aside class="sidebar">
+    <a class="sidebar-brand" href="/admin">SHOPPY</a>
+    <span class="sidebar-caption">ADMIN</span>
+    <a class="sidebar-link" href="/admin">Products</a>
+    <a class="sidebar-link active" href="/admin/search-users">Search for users</a>
+    <form action="/logout" method="POST" class="sidebar-logout">
+      <button type="submit">Log Out</button>
+    </form>
+  </aside>
 
-  <main class="container py-4">
-    <div class="admin-shell p-4 mb-4">
-      <h1 class="h5 fw-bold mb-1">Search Staff Accounts</h1>
-      <p class="text-muted small mb-3">Look up user records by username and export matching results as JSON.</p>
+  <main class="admin-main">
+    <header class="admin-topbar">
+      <span class="signed-in">Signed in as <strong><%= user.username %></strong></span>
+      <a class="search-users-link" href="/admin">Products</a>
+    </header>
 
-      <form action="/admin/search-users" method="GET" class="row g-2 align-items-center">
-        <div class="col-md-6">
-          <label for="username" class="visually-hidden">Username</label>
-          <input type="text" class="form-control" id="username" name="username" value="<%= queryUsername %>" placeholder="Enter username (e.g. admin)">
-        </div>
-        <div class="col-auto">
-          <button type="submit" class="btn btn-shoppy">Search</button>
+    <section class="admin-content search-content">
+      <h1>Search for users</h1>
+      <p class="muted">Search the Shoppy user directory.</p>
+      <form action="/admin/search-users" method="GET" class="user-search-form">
+        <label for="username">Username</label>
+        <div class="search-controls">
+          <input id="username" name="username" type="text" value="<%= queryUsername %>" placeholder="Enter username" autocomplete="off">
+          <button type="submit">Search</button>
         </div>
       </form>
-    </div>
 
-    <% if (error) { %>
-      <div class="alert alert-warning py-2 small"><%= error %></div>
-    <% } %>
-
-    <% if (exportReady && results) { %>
-      <div class="admin-shell p-4">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <div>
-            <h2 class="h6 fw-bold mb-0">Export Ready</h2>
-            <span class="text-muted small"><%= results.length %> record(s) matched.</span>
-          </div>
-          <a href="/exports/export-search.json" class="btn btn-outline-dark btn-sm" download>Download export-search.json</a>
+      <% if (error) { %>
+        <p class="search-message" role="status"><%= error %></p>
+      <% } %>
+      <% if (exportReady) { %>
+        <div class="export-result">
+          <p>Matching user records are ready.</p>
+          <a class="download-link" href="/exports/export-search.json" download>Download export</a>
         </div>
-
-        <div class="table-responsive">
-          <table class="table table-sm align-middle mb-0">
-            <thead>
-              <tr>
-                <th>Username</th>
-                <th>Role</th>
-                <th>Email</th>
-              </tr>
-            </thead>
-            <tbody>
-              <% results.forEach(function (u) { %>
-                <tr>
-                  <td><%= u.username %></td>
-                  <td><%= u.role || 'staff' %></td>
-                  <td><%= u.email || '-' %></td>
-                </tr>
-              <% }) %>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    <% } %>
+      <% } %>
+    </section>
   </main>
-
-  <script src="/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

@@ -1,108 +1,37 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-US">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shoppy Wait Page</title>
-  <link rel="stylesheet" href="/css/bootstrap.min.css">
   <link rel="stylesheet" href="/css/shoppy.css">
+  <script src="/js/main.js" defer></script>
 </head>
-<body>
-  <nav class="navbar shoppy-navbar py-3">
-    <div class="container d-flex justify-content-between align-items-center">
-      <a class="shoppy-brand fs-4" href="/">Shoppy</a>
-      <span class="text-muted small">Storefront Beta</span>
+<body class="wait-page">
+  <div class="preloader" aria-hidden="true">
+    <div class="loading">
+      <h2>Loading...</h2>
+      <span class="progress"></span>
     </div>
-  </nav>
+  </div>
 
-  <main class="container py-5">
-    <section class="shoppy-hero p-4 p-md-5 mb-5">
-      <div class="row align-items-center g-4">
-        <div class="col-lg-7">
-          <p class="text-uppercase small fw-semibold text-muted mb-2">Launching Soon</p>
-          <h1 class="h2 fw-bold mb-3">Shoppy Beta is almost ready.</h1>
-          <p class="text-muted mb-4">
-            We are putting the finishing touches on our curated hardware and workspace store.
-            Leave your email below to receive early access when the catalog opens.
-          </p>
-
-          <% if (subscribed) { %>
-            <div class="alert alert-success py-2 small mb-3" role="alert">
-              You are on the early-access list. We will notify you at launch.
-            </div>
-          <% } else if (subscribeError) { %>
-            <div class="alert alert-warning py-2 small mb-3" role="alert">
-              Please enter a valid email address.
-            </div>
-          <% } %>
-
-          <form action="/subscribe" method="POST" class="row g-2 align-items-center">
-            <div class="col-sm-8">
-              <label for="email" class="visually-hidden">Email address</label>
-              <input type="email" class="form-control" id="email" name="email" placeholder="you@example.com" required>
-            </div>
-            <div class="col-sm-4">
-              <button type="submit" class="btn btn-shoppy w-100">Notify Me</button>
-            </div>
-          </form>
-          <p class="text-muted small mt-2 mb-0"><%= subscriberCount %> people waiting for launch.</p>
+  <main class="wrapper">
+    <ul class="scene" data-friction-x="0.1" data-friction-y="0.1" data-scalar-x="25" data-scalar-y="15" id="scene">
+      <li class="layer layer-empty" data-depth="0"></li>
+      <li class="layer" data-depth="0.10"><div class="background"></div></li>
+      <li class="layer" data-depth="0.20">
+        <div class="title">
+          <h2>SHOPPY</h2>
+          <span class="line"></span>
         </div>
-
-        <div class="col-lg-5">
-          <div class="d-flex justify-content-lg-end gap-2 text-center">
-            <div class="countdown-box">
-              <div class="countdown-num" id="cd-days">14</div>
-              <div class="countdown-label">Days</div>
-            </div>
-            <div class="countdown-box">
-              <div class="countdown-num" id="cd-hours">00</div>
-              <div class="countdown-label">Hours</div>
-            </div>
-            <div class="countdown-box">
-              <div class="countdown-num" id="cd-mins">00</div>
-              <div class="countdown-label">Mins</div>
-            </div>
-            <div class="countdown-box">
-              <div class="countdown-num" id="cd-secs">00</div>
-              <div class="countdown-label">Secs</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <div class="d-flex justify-content-between align-items-baseline mb-3">
-        <h2 class="h5 fw-bold mb-0">First Release Preview</h2>
-        <span class="text-muted small">Pre-launch catalog</span>
-      </div>
-
-      <div class="row g-3">
-        <% products.forEach(function (item) { %>
-          <div class="col-md-6 col-lg-3">
-            <div class="product-card p-3 h-100 d-flex flex-column justify-content-between">
-              <div>
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                  <span class="sku-badge"><%= item.sku %></span>
-                  <span class="badge text-bg-light border"><%= item.category %></span>
-                </div>
-                <h3 class="h6 fw-semibold mb-1"><%= item.name %></h3>
-                <p class="text-muted small mb-3">Status: <%= item.status %></p>
-              </div>
-              <div class="fw-bold">$<%= Number(item.price).toFixed(2) %></div>
-            </div>
-          </div>
-        <% }) %>
-      </div>
-    </section>
+      </li>
+      <li class="layer" data-depth="0.30">
+        <section class="hero">
+          <h1 id="countdown">Shoppy beta coming soon ! Stay tuned for beta access !</h1>
+          <p class="sub-title">Shoppy beta coming soon ! Stay tuned for beta access !</p>
+        </section>
+      </li>
+    </ul>
   </main>
-
-  <footer class="container py-4 border-top text-muted small d-flex justify-content-between">
-    <span>&copy; 2022-2026 Shoppy Retail</span>
-    <span>Beta Environment</span>
-  </footer>
-
-  <script src="/js/bootstrap.bundle.min.js"></script>
-  <script src="/js/countdown.js"></script>
 </body>
 </html>

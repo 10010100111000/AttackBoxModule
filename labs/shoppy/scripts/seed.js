@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const fs = require('fs');
-const { MongoClient } = require('mongodb');
+const { MongoClient, ObjectId } = require('mongodb');
 
 const MONGO_URL = process.env.MONGO_URL || 'mongodb://127.0.0.1:27017/shoppy';
 const DB_NAME = process.env.MONGO_DB || 'shoppy';
@@ -20,98 +20,55 @@ async function main() {
   await client.connect();
   const db = client.db(DB_NAME);
 
-  // Admin uses a non-dictionary-crackable password hash matching original Shoppy behavior.
-  const adminPasswordHash = md5('Shoppy!Admin#2022$Kx9vQpLmWz74');
-  const joshPasswordHash = md5('remembermethisway');
-
+  // These IDs and password hashes match the public Shoppy database evidence.
   const users = [
     {
+      _id: new ObjectId('62db0e93d6d6a999a66ee67a'),
       username: 'admin',
-      password: adminPasswordHash,
-      role: 'administrator',
-      email: 'admin@shoppy.test',
-      notes: 'Primary store administrator account',
+      password: '23c6877d9e2b564ef8b32c3a23de27b2',
     },
     {
+      _id: new ObjectId('62db0e93d6d6a999a66ee67b'),
       username: 'josh',
-      password: joshPasswordHash,
-      role: 'developer',
-      email: 'josh@shoppy.test',
-      notes: `Beta storefront developer. Internal audit marker: ${webFlag}`,
+      password: '6ebcea65320589ca4f2f1ce039975995',
+      // TTP-only teaching marker; it is not claimed to be an original Shoppy field.
+      notes: `Internal account review marker: ${webFlag}`,
     },
   ];
 
   for (const user of users) {
+    const { _id, username, ...fields } = user;
     await db.collection('users').updateOne(
-      { username: user.username },
-      { $setOnInsert: user },
+      { username },
+      {
+        $set: fields,
+        $setOnInsert: { _id, username },
+        $unset: { role: '', email: '' },
+      },
       { upsert: true }
     );
   }
 
+  // Product names and prices are taken from the original Shoppy admin page.
   const products = [
-    {
-      sku: 'SHP-AUD-101',
-      name: 'Studio Wireless Headphones',
-      category: 'Audio',
-      price: 149.0,
-      status: 'Pre-launch',
-      featured: true,
-      order: 1,
-    },
-    {
-      sku: 'SHP-KEY-204',
-      name: 'Tactile Mechanical Keyboard 75%',
-      category: 'Peripherals',
-      price: 119.0,
-      status: 'Pre-launch',
-      featured: true,
-      order: 2,
-    },
-    {
-      sku: 'SHP-DSK-309',
-      name: 'Minimalist Desk Task Lamp',
-      category: 'Workspace',
-      price: 68.0,
-      status: 'Pre-launch',
-      featured: true,
-      order: 3,
-    },
-    {
-      sku: 'SHP-KIT-412',
-      name: 'Precision Pour-Over Kettle',
-      category: 'Lifestyle',
-      price: 84.0,
-      status: 'Pre-launch',
-      featured: true,
-      order: 4,
-    },
+    { name: 'PC', price: 1145 },
+    { name: 'Smartphone', price: 200 },
+    { name: 'Backpack', price: 30 },
+    { name: 'Jacket', price: 20 },
+    { name: 'Ventilator', price: 2 },
+    { name: 'Controller', price: 15 },
   ];
 
   for (const product of products) {
     await db.collection('products').updateOne(
-      { sku: product.sku },
-      { $setOnInsert: product },
-      { upsert: true }
-    );
-  }
-
-  const subscribers = [
-    { email: 'earlybird@shoppy.test', createdAt: new Date('2022-09-01T10:00:00Z') },
-    { email: 'preview@shoppy.test', createdAt: new Date('2022-09-05T14:30:00Z') },
-  ];
-
-  for (const sub of subscribers) {
-    await db.collection('subscribers').updateOne(
-      { email: sub.email },
-      { $setOnInsert: sub },
+      { name: product.name },
+      { $set: product },
       { upsert: true }
     );
   }
 
   await db.collection('users').createIndex({ username: 1 }, { unique: true });
-  await db.collection('products').createIndex({ sku: 1 }, { unique: true });
-  await db.collection('subscribers').createIndex({ email: 1 }, { unique: true });
+  await db.collection('products').createIndex({ name: 1 }, { unique: true });
 
   console.log('Shoppy database seed completed successfully.');
   await client.close();

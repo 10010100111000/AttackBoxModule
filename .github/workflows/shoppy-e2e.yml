@@ -6,6 +6,7 @@ on:
       - 'labs/shoppy/**'
       - 'challenges/shoppy/**'
       - '.github/workflows/shoppy-e2e.yml'
+      - 'catalog/web-curriculum.json'
   workflow_dispatch:
 
 jobs:
@@ -20,20 +21,31 @@ jobs:
       - name: Start container and wait for healthcheck
         run: |
           docker run -d --name shoppy-e2e -p 127.0.0.1:18080:80 shoppy-lab
-          for i in $(seq 1 30); do
+          for i in $(seq 1 45); do
             STATUS=$(docker inspect --format '{{.State.Health.Status}}' shoppy-e2e 2>/dev/null || echo starting)
             if [ "$STATUS" = "healthy" ]; then break; fi
             sleep 2
           done
           test "$(docker inspect --format '{{.State.Health.Status}}' shoppy-e2e)" = "healthy"
 
-      - name: Run Seed, business, and external E2E verification
+      - name: Run Seed, business, NoSQLi, and Flag verification
         run: SHOPPY_URL=http://127.0.0.1:18080 python3 labs/shoppy/tests/verify_shoppy.py
 
-      - name: Verify container restart idempotency
+      - name: Install Chromium for browser acceptance
+        run: |
+          npm install --prefix "$RUNNER_TEMP/shoppy-browser" --no-save --no-audit --no-fund playwright@1.49.1
+          "$RUNNER_TEMP/shoppy-browser/node_modules/.bin/playwright" install --with-deps chromium
+
+      - name: Run real browser acceptance
+        env:
+          SHOPPY_URL: http://127.0.0.1:18080
+          NODE_PATH: ${{ runner.temp }}/shoppy-browser/node_modules
+        run: node labs/shoppy/tests/verify_shoppy_browser.js
+
+      - name: Verify container restart and health
         run: |
           docker restart shoppy-e2e
-          for i in $(seq 1 30); do
+          for i in $(seq 1 45); do
             STATUS=$(docker inspect --format '{{.State.Health.Status}}' shoppy-e2e 2>/dev/null || echo starting)
             if [ "$STATUS" = "healthy" ]; then break; fi
             sleep 2
