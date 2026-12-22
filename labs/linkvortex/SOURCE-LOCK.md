@@ -23,7 +23,9 @@
 - Main application: Ghost 5.58.0, BitByBit Hardware blog.
 - Development vhost: a separate "Launching Soon" page with an exposed Git metadata directory.
 - The exposed repository is a Ghost v5.58.0 checkout. Its staged changes include Dockerfile.ghost and a modified authentication regression-test password fixture.
-- The live Ghost production configuration discloses the SMTP identity reused by local account bob.
+- The exposed staged authentication test changes the Ghost owner password to `OctopiFociPilfer45`; the reconstructed owner is `admin@linkvortex.ttp`.
+- The live Ghost production configuration uses the SMTP identity `bob@linkvortex.ttp` with password `fibber-talented-worth`; the same password is reused by local account `bob` for SSH.
+- The original Ghost production configuration uses `http://localhost:2368`, Google SMTP service, the machine's own hostname on port 587, and the SMTP credential. The reconstruction changes the hostname suffix to `.ttp`.
 - The original sudo-authorized cleanup script and its environment/argument boundary are retained as the Root-stage implementation reference.
 - The original database server version was not established by the reviewed evidence.
 
@@ -32,7 +34,7 @@
 - One Ubuntu 22.04 Docker target combines the Ghost runtime, MySQL, Apache and OpenSSH while keeping the database bound to loopback.
 - The Ghost runtime is copied from the digest-pinned official Ghost 5.58 image. The source repository exposed on the development vhost is cloned at the exact upstream v5.58.0 commit and contains the two evidenced staged changes.
 - The main vhost is the default HTTP site and remains reachable by target IP. The development vhost uses the TryToPwn domain convention dev.linkvortex.ttp; the main domain is linkvortex.ttp.
-- The live production config is reconstructed from independent public evidence. The implementation adds a local database connection for the single-container model.
+- The live production config is reconstructed from independent public evidence, retaining the original localhost Ghost URL and SMTP credential relationship. The implementation adds a local MySQL connection for the single-container model and routes only the first-boot setup mail to an internal sink.
 - The original VM disk image, original database package version and byte-identical original blog content are unavailable. The seeded blog articles are reconstruction content, not claimed to be exact copies.
 - Root SSH host keys are generated on first boot and persist with the target container. The User and Root Flags are TryToPwn release values, not retired HTB Flag values.
 - No container escape, host access, mock file-read endpoint or artificial player-facing service is included.
