@@ -9,11 +9,11 @@
 
 ## Overall coverage
 
-- **84** Labs in the current catalog: **80 Web Labs** and **4 non-Web/service Labs**.
-- **77 / 80** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
+- **85** Labs in the current catalog: **81 Web Labs** and **4 non-Web/service Labs**.
+- **78 / 81** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **98 / 222** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
-- **259** passing Lab-to-skill mappings across those 98 skills.
+- **263** passing Lab-to-skill mappings across those 98 skills.
 - **27 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared scope, which may be a complete chain or independently verified stages. It does not prove every possible skill variant or Worker deployment.
@@ -31,7 +31,7 @@
 | Access control (`idor`) | 4 / 7 | `cap`、`era`、`facts`、`guardian`、`ledger`、`nocturnal` |
 | File upload vulnerabilities (`file_upload`) | 6 / 8 | `base`、`environment`、`greenhorn`、`nibbles`、`soccer`、`soulmate`、`usage`、`variatype`、`zipping` |
 | Race conditions (`race_conditions`) | 0 / 6 | — |
-| Server-side request forgery (SSRF) (`ssrf`) | 5 / 9 | `caption`、`down`、`editorial`、`forge`、`health`、`overgraph`、`sau` |
+| Server-side request forgery (SSRF) (`ssrf`) | 5 / 9 | `caption`、`down`、`editorial`、`forge`、`health`、`jarmis`、`overgraph`、`sau` |
 | XML external entity injection (XXE) (`xxe`) | 4 / 7 | `bountyhunter`、`metatwo`、`nodeblog`、`pollution` |
 | NoSQL injection (`nosql`) | 2 / 6 | `mailroom`、`nodeblog`、`overgraph`、`stocker` |
 | API testing (`api_testing`) | 2 / 7 | `facts`、`horizontall`、`pc` |
@@ -103,6 +103,7 @@
 | **imagery** | xss, file_read, command_injection, service_pivot | 将浏览器受害者、路径遍历、图像处理命令注入和本地计划任务串联在单目标中 | `xss.stored`<br>`file_read.path-traversal`<br>`command_injection.basic-rce` | — | E2E 通过 |
 | **inject** | file_read, command_injection | File disclosure as dependency reconnaissance followed by a genuine Java/Spring SpEL remote-code-execution vulnerability. One Web objective; no unrelated SSH or Linux privilege escalation. | `file_read.path-traversal`<br>`file_read.lfi`<br>`command_injection.basic-rce` | — | E2E 通过 |
 | **intense** | sqli, auth_session, file_read | Combines SQL error-based extraction and conditional-error blind inference with a separate cryptographic session-forgery step and final authenticated file read in one coherent Web application | `sqli.error-based`<br>`sqli.conditional-error`<br>`auth_session.login-bypass`<br>`file_read.path-traversal` | — | E2E 通过 |
+| **jarmis** | ssrf, information_disclosure, service_pivot | 一个完整 Web 综合挑战覆盖 TLS 指纹识别、服务端端口探测、条件式 SSRF、跨协议重定向和内部管理服务 RCE。原版没有独立 SSH/User 提权阶段，User 与 Root 文件均在最终 Root 执行权限下读取。 | `ssrf.basic`<br>`ssrf.internal-enumeration`<br>`ssrf.redirect-bypass`<br>`ssrf.internal-service-chain` | — | E2E 通过 |
 | **lame** | service_pivot | Distinguishes a misleading legacy FTP entry from reachable attack surface, then compares two independent network-service footholds and a local SUID privilege boundary. | — | — | E2E 通过 |
 | **ledger** | idor, business_logic | A realistic invoice and inventory workflow with three distinct object/tenant and role authorization failures, all exercised through normal business pages and persistent records. | `idor.horizontal`<br>`idor.tenant-boundary`<br>`idor.vertical` | — | E2E 通过 |
 | **linkvortex** | cms_vulnerability, file_read, information_disclosure, service_pivot | CMS-level arbitrary file read and exposed source metadata lead into a real service credential pivot; the later privilege boundary is a sudo-scoped file-handling flaw rather than a conventional SUID binary | `information_disclosure.config-leak`<br>`information_disclosure.chain-credential` | `cms_vulnerability.ghost-cve-2023-40028`<br>`service_pivot.smtp-credential-to-ssh`<br>`service_pivot.double-symlink-to-root` | E2E 通过 |
@@ -130,8 +131,8 @@
 | **shocker** | command_injection, exposed_interface | 与 CGI 之外的命令参数注入不同 | `command_injection.shellshock` | — | E2E 通过 |
 | **soccer** | websockets, sqli, file_upload | Combines a genuine third-party PHP file manager foothold with virtual-host discovery and a non-HTTP WebSocket boolean-blind SQLi oracle. One Web Flag in a real MariaDB account record; no artificial intermediate Flags. | `websockets.blind-sqli`<br>`sqli.boolean-blind`<br>`file_upload.unrestricted-upload` | — | E2E 通过 |
 | **soulmate** | auth_session, file_upload, information_disclosure, service_pivot | 真实文件传输管理服务与 Web 应用共享宿主文件系统的边界：认证绕过、VFS 映射、PHP 上传、服务配置凭据复用、SSH 隧道与 Erlang SSH 预认证 RCE。 | `auth_session.login-bypass`<br>`file_upload.put-method`<br>`information_disclosure.config-leak`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
-| **strutted** | file_upload, service_pivot, command_injection | 真实 Struts 文件上传漏洞与 sudo tcpdump 权限边界；目前按分阶段验证记录，不把独立阶段冒称完整链 | — | `file_upload.path-override`<br>`service_pivot.ssh-credential` | E2E 通过 |
 | **stocker** | nosql, xss, information_disclosure | Adds a genuine MongoDB operator-authentication scenario and server-side Chromium document-rendering/file-disclosure chain to the Web curriculum. | `nosql.operator-auth-bypass`<br>`xss.stored`<br>`information_disclosure.config-leak`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
+| **strutted** | file_upload, service_pivot, command_injection | 真实 Struts 文件上传漏洞与 sudo tcpdump 权限边界；目前按分阶段验证记录，不把独立阶段冒称完整链 | — | `file_upload.path-override`<br>`service_pivot.ssh-credential` | E2E 通过 |
 | **timing** | file_read, auth_session, business_logic, file_upload, information_disclosure, service_pivot | Medium Web-to-Host progression with four independent Flags, three factual Quizzes, and three cumulative Challenges. | `file_read.lfi`<br>`file_read.wrapper-abuse`<br>`file_read.file-to-rce`<br>`auth_session.username-enumeration`<br>`business_logic.state-transition`<br>`information_disclosure.backup-files`<br>`information_disclosure.config-leak`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential` | `file_upload.extension-bypass` | E2E 通过 |
 | **titanic** | file_read, information_disclosure, service_pivot | Four progressive objectives: absolute-path traversal into a sensitive business archive; live SQLite credential extraction and Gitea PBKDF2 recovery; authenticated private repository access and cross-service credential reuse; SSH user access; AppImage dynamic-library search-path privilege escalation. | `file_read.absolute-path`<br>`information_disclosure.chain-credential`<br>`information_disclosure.authenticated-private-resource` | — | E2E 通过 |
 | **trick** | file_read, sqli, service_pivot | Adds a file-read/LFI path with a real Unix service-account boundary, nested traversal filter bypass, DNS reconnaissance and a genuine Fail2ban root action; SQLi is a discovery mechanism rather than the main learning objective | `sqli.auth-bypass`<br>`sqli.boolean-blind`<br>`sqli.file-operations`<br>`file_read.nested-traversal`<br>`file_read.lfi` | — | E2E 通过 |
