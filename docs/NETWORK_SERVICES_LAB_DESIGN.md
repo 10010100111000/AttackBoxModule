@@ -1,6 +1,6 @@
 # Network Services / Footprinting Lab 设计基线
 
-> 状态：21 项基础服务协议 E2E 已通过（CI #51101176669）；FTP、SMB、LDAP 三项多阶段扩展均已通过完整 E2E（LDAP CI #51110071949）；DNS 正在扩展记录枚举、递归策略与双 TXT Flag，最新扩展待 E2E。当前未合并 main、未发布镜像。
+> 状态：21 项基础服务协议 E2E 已通过（CI #51101176669）；FTP、SMB、LDAP、DNS 四项多阶段扩展均已通过完整 E2E（LDAP CI #51110071949，DNS CI #51111630094）。当前未合并 main、未发布镜像。
 > 暂定 Lab slug：`footprinting`
 > 目标分支：`feat/enterprise-footprinting`
 
@@ -692,7 +692,7 @@ Nmap 不必在 21 道题中重复考完全相同的命令细节；可复用基�
 |---|---|---|---|
 | FTP | Nmap 版本识别、匿名目录枚举、下载 NTLM 备份、Hashcat 离线破解、认证读取私有归档 | 多阶段实现中，E2E 待完成 | PWD/CWD、LIST/RETR、匿名与认证访问差异、Hash 类型与工具模式、只读权限边界 |
 | SSH | 常见口令登录、读取账户文件 | 基础路径有了 | 版本与主机密钥识别、密码/公钥认证方式、认证失败信息；选择性使用 Hydra 做有限口令审计，不要求每题都爆破 |
-| DNS | UDP/TCP A 查询、NS/SOA/MX/CNAME、递归 REFUSED、AXFR 双 TXT Flag | 多阶段实现中，E2E 待验收 | 记录类型与字段解释、UDP/TCP 差异、权威/递归边界、AXFR 风险与区域内容分析 |
+| DNS | UDP/TCP A 查询、NS/SOA/MX/CNAME、递归 REFUSED、AXFR 双 TXT Flag | 多阶段 E2E 已通过 | 记录类型与字段解释、UDP/TCP 差异、权威/递归边界、AXFR 风险与区域内容分析 |
 | SMB | 服务器描述、共享枚举、Guest 公共共享、NTLM 备份下载、Hashcat 破解、认证访问受限共享 | 多阶段实现中，E2E 待验收 | Guest 与认证身份区别、共享级授权、NTLM 模式、文件下载、只读写入边界；使用 smbclient/smbmap 交叉确认 |
 | rsync | 匿名模块列表、文件名 Flag | 不完整 | 模块信息、目录列表、文件下载、只读/写入边界；理解 rsync daemon 模块与普通 rsync over SSH 的区别 |
 | TFTP | 读取配置文件 | 有基本路径 | UDP 服务识别、RRQ 文件读取、传输模式、WRQ 写入是否被拒绝。TFTP 没有标准目录列表命令，不能要求学员用它枚举目录 |
@@ -799,7 +799,7 @@ LDAP 通过 ACL 单独控制 userPassword 与 archive description：userPassword
 
 LDAP Challenge 包含 9 个 Question 和 2 枚独立 Flag，覆盖 Root DSE、namingContexts、Base/One/Subtree Search Scope、objectClass、SSHA、Hashcat 模式、恢复口令、Bind DN 和匿名/认证 ACL 差异。CI #51110071949 已从全新容器验证完整路径。
 
-### DNS 多阶段练习（第四项落地，待 E2E）
+### DNS 多阶段练习（第四项落地，已通过 E2E）
 
 DNS 从单一 AXFR Flag 扩展为完整的权威记录审计：
 
@@ -811,9 +811,9 @@ DNS 从单一 AXFR Flag 扩展为完整的权威记录审计：
 
 区域内新增 mail MX、portal CNAME 与 _migration TXT 记录；递归保持关闭，AXFR 仍开放作为本题的核心错误配置。两个 Flag 分别代表原有迁移记录与新增的迁移审计记录。
 
-DNS Challenge 包含 6 个 Question 和 2 枚独立 Flag，覆盖 NS、SOA、MX、CNAME、递归策略和 AXFR 传输协议。当前扩展待完整协议 E2E 验收。
+DNS Challenge 包含 6 个 Question 和 2 枚独立 Flag，覆盖 NS、SOA、MX、CNAME、递归策略和 AXFR 传输协议。CI #51111630094 已从全新容器验证全部查询和两个 TXT Flag。
 
 ### 实施顺序
 
-FTP、SMB 与 LDAP 多 Quiz / 多 Flag 样板均已通过 E2E；DNS 多阶段路径正在验收。完成后再扩展 SNMP、数据库、邮件和缓存服务。每一批都先完成真实配置与玩家路径，再更新 Manifest、Challenge 和 E2E；不只增加题面问题而不增加相应的服务行为。
+FTP、SMB、LDAP 与 DNS 多 Quiz / 多 Flag 样板均已通过 E2E。下一步扩展 SNMP、数据库、邮件和缓存服务。每一批都先完成真实配置与玩家路径，再更新 Manifest、Challenge 和 E2E；不只增加题面问题而不增加相应的服务行为。
 
