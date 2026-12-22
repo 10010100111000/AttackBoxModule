@@ -15,9 +15,7 @@ PGPASSWORD='Vg&nvzAQ7XxR' psql -h 127.0.0.1 -U postgres -d cozyhosting \
   -v ON_ERROR_STOP=1 -f /opt/cozy/seed.sql
 
 install -d -m 0755 /run/sshd
-if [ ! -f /etc/ssh/ssh_host_ed25519_key ]; then
-  ssh-keygen -A
-fi
+ssh-keygen -A
 /usr/sbin/sshd
 nginx
 
