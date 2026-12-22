@@ -12,7 +12,7 @@ on:
       - "docs/EXISTING_WEB_LAB_INVENTORY.md"
       - ".github/workflows/networked-content.yml"
   push:
-    branches: [main]
+    branches: [main, feat/networked-lab]
     paths:
       - "labs/networked/**"
       - "challenges/networked/**"
