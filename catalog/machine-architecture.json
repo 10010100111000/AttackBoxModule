@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_on": "2026-12-07",
+  "updated_on": "2026-12-22",
   "purpose": "基于 machine-research.json 的公开索引标签，建立候选靶机技术栈指纹与潜在复用分组。此文件是研究索引，不是逐台源码审计或 Docker 兼容性结论。",
   "methodology": {
     "source": "catalog/machine-research.json inventories[].tags",
@@ -30,8 +30,8 @@
       "network_services",
       "devops_and_management"
     ],
-    "candidate_recorded": 168,
-    "existing_lab": 26,
+    "candidate_recorded": 167,
+    "existing_lab": 27,
     "not_reviewed": 243,
     "tagged_python_flask_records": 33,
     "tagged_python_flask_candidate_recorded": 9,
@@ -4925,7 +4925,7 @@
       "name": "CrossFit",
       "platform": "htb",
       "difficulty": "Insane",
-      "inventory_status": "candidate_recorded",
+      "inventory_status": "existing_lab",
       "signals": {
         "runtimes": [
           "javascript"
