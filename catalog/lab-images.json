@@ -1122,6 +1122,23 @@
       "published_commit": "e02a3ad8cb9a6bc9855842aa99fd4bb6ed8327f9"
     },
     {
+      "slug": "magic",
+      "path": "labs/magic",
+      "dockerfile": "labs/magic/Dockerfile",
+      "status": "unpublished",
+      "published_image": null,
+      "published_image_immutable_tag": null,
+      "published_image_digest": null,
+      "published_image_version": null,
+      "published_image_history": [],
+      "image_migration_status": "not_applicable",
+      "image_migration_evidence": null,
+      "image_publish_evidence": null,
+      "published_commit": null,
+      "note": "HTB Magic reconstruction. PR-head CI #51100108375 passed manifest validation, Docker build, fresh-container startup/healthcheck, desktop Chromium business acceptance and one uninterrupted external-player Web -> User -> Root path with all three Flags matching Manifest 0.1.0. Image publication awaits merge to main.",
+      "image_migration_error": null
+    },
+    {
       "slug": "mailroom",
       "path": "labs/mailroom",
       "dockerfile": "labs/mailroom/Dockerfile",
