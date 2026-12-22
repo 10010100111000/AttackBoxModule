@@ -90,7 +90,7 @@ FROM debian:bookworm-slim
 ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    ca-certificates libcap2 libcrypt1 libpopt0 libpam0g libssl3 openssh-server procps zlib1g \
+    ca-certificates libcap2 libcrypt1 libpcap0.8 libpopt0 libpam0g libssl3 libstdc++6 openssh-server procps zlib1g \
  && rm -rf /var/lib/apt/lists/* \
  && useradd -m -u 1000 -d /home/makis -s /bin/bash makis \
  && mkdir -p /run/sshd /var/run/vsftpd/empty /srv/ftp /var/lib/samba/printers /var/log
