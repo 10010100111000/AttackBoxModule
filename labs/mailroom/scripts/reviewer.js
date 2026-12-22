@@ -17,9 +17,11 @@ async function reviewOnce() {
         const dom = new JSDOM(`<!DOCTYPE html><body>${item.message}</body>`, {
           url: 'http://127.0.0.1:3000/admin/inquiries',
           runScripts: 'dangerously',
-          resources: 'usable'
+          resources: 'usable',
+          beforeParse(window) {
+            window.fetch = global.fetch;
+          }
         });
-        dom.window.fetch = global.fetch;
         await new Promise((r) => setTimeout(r, 500));
         dom.window.close();
       } catch (err) {
