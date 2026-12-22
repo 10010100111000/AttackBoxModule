@@ -1,0 +1,27 @@
+dn: dc=northstar,dc=ttp
+objectClass: top
+objectClass: dcObject
+objectClass: organization
+o: Northstar
+dc: northstar
+
+dn: ou=people,dc=northstar,dc=ttp
+objectClass: organizationalUnit
+ou: people
+
+dn: uid=guest,ou=people,dc=northstar,dc=ttp
+objectClass: top
+objectClass: inetOrgPerson
+cn: Guest User
+sn: User
+uid: guest
+mail: guest@northstar.ttp
+description: TTP{footprinting_ldap_2f64c8}
+
+dn: uid=admin,ou=people,dc=northstar,dc=ttp
+objectClass: top
+objectClass: inetOrgPerson
+cn: Admin User
+sn: User
+uid: admin
+mail: admin@northstar.ttp
