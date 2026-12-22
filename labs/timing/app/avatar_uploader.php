@@ -1,17 +1,40 @@
 <?php
-include_once "admin_auth_check.php";
 include_once "header.php";
+include_once "admin_auth_check.php";
 ?>
-<div class="container">
-  <div class="card">
-    <h2>Upload avatar</h2>
-    <form action="upload.php" method="post" enctype="multipart/form-data">
-      <div class="form-group">
-        <label for="fileToUpload">Select image:</label>
-        <input type="file" name="fileToUpload" id="fileToUpload" class="form-control" required>
-      </div>
-      <button type="submit" name="submit" class="btn btn-primary">Upload Image</button>
-    </form>
-  </div>
+
+<script src="js/avatar_uploader.js"></script>
+
+<style>
+    .bg {
+        padding: 30px;
+        min-height: 100%;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-size: cover;
+    }
+</style>
+
+<div class="bg" id="main">
+    <div class="alert alert-success" id="alert-uploaded-success" style="display: none"></div>
+    <div class="alert alert-danger" id="alert-uploaded-error" style="display: none"></div>
+
+    <div class="container bootstrap snippets bootdey" style="margin-bottom: 150px">
+        <h1 class="text-primary"><span class="glyphicon glyphicon-user"></span>Upload avatar</h1>
+        <hr>
+
+        <form class="form-inline" action="upload.php" method="post" enctype="multipart/form-data">
+            <div class="form-group mb-2">
+                <input type="file" name="fileToUpload" class="form-control" id="fileToUpload">
+            </div>
+
+            <button type="button" onclick="doUpload()" class="btn btn-primary">
+                Upload Image
+            </button>
+        </form>
+    </div>
 </div>
-<?php include_once "footer.php"; ?>
+
+<?php
+include_once "footer.php";
+?>
