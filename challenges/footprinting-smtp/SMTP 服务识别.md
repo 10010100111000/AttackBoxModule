@@ -45,8 +45,8 @@ match: trim
 title: 有效邮箱验证响应
 kind: question
 prompt: 对已配置的 guest 邮箱执行 VRFY 时，服务器返回的成功状态码是什么？
-answer: "250"
-hint: 使用 VRFY guest，并区分成功验证与无法验证的 252 响应。
+answer: "252"
+hint: Postfix 对已配置邮箱返回 252，表示无法完全确认但会尝试投递；与未知邮箱的 550 响应对比。
 match: trim
 ~~~
 
