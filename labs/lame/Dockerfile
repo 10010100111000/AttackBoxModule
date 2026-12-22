@@ -69,6 +69,7 @@ RUN set -eux; \
     make -j"$(nproc)"; \
     make install
 
+# Intentionally use the clean upstream archive; do not ship the later compromised backdoor tarball.
 FROM debian:bookworm-slim AS vsftpd-build
 
 ENV DEBIAN_FRONTEND=noninteractive
