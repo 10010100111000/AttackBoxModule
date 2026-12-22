@@ -20,7 +20,7 @@ if text.count(old) < 1:
 path.write_text(text.replace(old, new, 1))
 password = new.split("'", 2)[1]
 secret = Path("/opt/linkvortex/admin-password")
-secret.write_text(password + "\\n")
+secret.write_text(password + "\n")
 secret.chmod(0o600)
 PY
 
