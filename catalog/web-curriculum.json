@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-22",
-  "main_snapshot_commit": "c2b729e3f1a345b1442d7174063ed1f79e43fff9",
+  "main_snapshot_commit": "dfd525c68d3022667339d25d6e22da3a5d937f4a",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -2249,6 +2249,36 @@
       "e2e_ci_type": "dedicated_lab_web_only_full_chain"
     },
     {
+      "id": "lame",
+      "path": "labs/lame",
+      "track": "network-services",
+      "provisional_difficulty": "easy",
+      "primary_category": "service_pivot",
+      "secondary_categories": [],
+      "validated_skills": [],
+      "implemented_skills": [],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039019416",
+      "note": "HTB Lame reconstruction includes real upstream Samba 3.0.20, DistCC 2.18.3, Nmap 4.53 and clean upstream vsftpd 2.3.4 builds. External full-chain E2E #35 passed from a fresh target: Samba username-map RCE -> Root; and DistCC -> daemon -> SUID Nmap interactive -> Root. Both paths retrieved and matched User/Root Manifest Flags. Known variances: Debian Bookworm rather than Ubuntu 8.04; OpenSSH 9.2p1 rather than 4.7p1; clean vsftpd 2.3.4 source reproduces the externally visible FTP behavior but not the compromised archive's local 6200 listener (closed rather than firewall-filtered); zsh is used as /bin/sh to preserve the historical SUID shell behavior under the modern base.",
+      "variant_profile": {
+        "technology": "Debian bookworm-slim; Samba 3.0.20; DistCC 2.18.3; Nmap 4.53; vsftpd 2.3.4; OpenSSH 9.2p1",
+        "initial_discovery": "Port and version reconnaissance across FTP 21, SSH 22, SMB 139/445 and DistCC 3632; anonymous FTP is an empty rabbit hole",
+        "key_constraint_or_mechanism": "Samba 3.0.20 username map script command execution (CVE-2007-2447), DistCC remote command execution as daemon, and SUID Nmap 4.53 interactive shell escape",
+        "attack_path": "Independent routes from a fresh target: SMB username-map script -> root; or DistCC -> daemon -> SUID Nmap interactive mode -> root",
+        "incremental_learning_value": "Distinguishes a misleading legacy FTP entry from reachable attack surface, then compares two independent network-service footholds and a local SUID privilege boundary.",
+        "confidence": "external_full_chain_e2e_passed_with_documented_reconstruction_variances"
+      },
+      "skill_mapping_stage": "full_chain_e2e_passed",
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/lame-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039019416",
+      "e2e_ci_commit": "770cdf3f80e53107a888aab7729390658417ba12",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "lame"
+      ]
+    },
+    {
       "id": "ledger",
       "path": "labs/ledger",
       "track": "web",
@@ -2289,6 +2319,44 @@
       },
       "e2e_ci_type": "dedicated_lab_staged",
       "skill_mapping_stage": "three_independent_fresh_seller_http_stages_and_cumulative_flags_verified"
+    },
+    {
+      "id": "linkvortex",
+      "path": "labs/linkvortex",
+      "track": "web",
+      "provisional_difficulty": "easy",
+      "primary_category": "cms_vulnerability",
+      "secondary_categories": [
+        "file_read",
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "information_disclosure.config-leak",
+        "information_disclosure.chain-credential"
+      ],
+      "implemented_skills": [
+        "cms_vulnerability.ghost-cve-2023-40028",
+        "service_pivot.smtp-credential-to-ssh",
+        "service_pivot.double-symlink-to-root"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039698599",
+      "note": "Main-branch CI #51039698599 passes the complete external Ghost CVE-2023-40028 -> SMTP credential -> Bob SSH/User Flag -> original double-symlink sudo cleanup -> root SSH/Root Flag chain, plus Ghost normal business, Chromium, restart persistence and exact Manifest checks. PR #379 merged as f7930768cdf9024a236d25cad83edc63c6354b4c; curriculum CI #51039698762 passed. GHCR v1.0.1 and immutable SHA tag published; digest sha256:d46b396b04d015089e76c27a40e3cc4dfcca064836a08db8d4b911f58d7996b0.",
+      "skill_mapping_stage": "full_chain_e2e_and_standalone_challenge_contracts_validated",
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/linkvortex-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039698599",
+      "e2e_ci_commit": "f7930768cdf9024a236d25cad83edc63c6354b4c",
+      "variant_profile": {
+        "technology": "Ghost CMS 5.58.0 on Ubuntu 22.04, MySQL, Apache and OpenSSH",
+        "initial_discovery": "Public BitByBit Hardware blog and separate development VHost exposing Git metadata",
+        "key_constraint_or_mechanism": "Authenticated Ghost ZIP import symlink handling, production mail credential disclosure, credential reuse and a sudo-authorized symlink cleanup script",
+        "attack_path": "Development source discovery -> Ghost authenticated file read -> SMTP credential -> Bob SSH -> cleanup-script symlink boundary -> Root",
+        "incremental_learning_value": "CMS-level arbitrary file read and exposed source metadata lead into a real service credential pivot; the later privilege boundary is a sudo-scoped file-handling flaw rather than a conventional SUID binary",
+        "confidence": "full_external_player_chain_verified"
+      },
+      "e2e_ci_type": "dedicated_lab_full_chain"
     },
     {
       "id": "mailroom",
@@ -3983,44 +4051,6 @@
       "e2e_ci_workflow": ".github/workflows/zipping-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
       "e2e_ci_commit": "608bad731ce0a687885f170f1a9382687f185783"
-    },
-    {
-      "id": "linkvortex",
-      "path": "labs/linkvortex",
-      "track": "web",
-      "provisional_difficulty": "easy",
-      "primary_category": "cms_vulnerability",
-      "secondary_categories": [
-        "file_read",
-        "information_disclosure",
-        "service_pivot"
-      ],
-      "validated_skills": [
-        "information_disclosure.config-leak",
-        "information_disclosure.chain-credential"
-      ],
-      "implemented_skills": [
-        "cms_vulnerability.ghost-cve-2023-40028",
-        "service_pivot.smtp-credential-to-ssh",
-        "service_pivot.double-symlink-to-root"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039698599",
-      "note": "Main-branch CI #51039698599 passes the complete external Ghost CVE-2023-40028 -> SMTP credential -> Bob SSH/User Flag -> original double-symlink sudo cleanup -> root SSH/Root Flag chain, plus Ghost normal business, Chromium, restart persistence and exact Manifest checks. PR #379 merged as f7930768cdf9024a236d25cad83edc63c6354b4c; curriculum CI #51039698762 passed. GHCR v1.0.1 and immutable SHA tag published; digest sha256:d46b396b04d015089e76c27a40e3cc4dfcca064836a08db8d4b911f58d7996b0.",
-      "skill_mapping_stage": "full_chain_e2e_and_standalone_challenge_contracts_validated",
-      "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/linkvortex-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039698599",
-      "e2e_ci_commit": "f7930768cdf9024a236d25cad83edc63c6354b4c",
-      "variant_profile": {
-        "technology": "Ghost CMS 5.58.0 on Ubuntu 22.04, MySQL, Apache and OpenSSH",
-        "initial_discovery": "Public BitByBit Hardware blog and separate development VHost exposing Git metadata",
-        "key_constraint_or_mechanism": "Authenticated Ghost ZIP import symlink handling, production mail credential disclosure, credential reuse and a sudo-authorized symlink cleanup script",
-        "attack_path": "Development source discovery -> Ghost authenticated file read -> SMTP credential -> Bob SSH -> cleanup-script symlink boundary -> Root",
-        "incremental_learning_value": "CMS-level arbitrary file read and exposed source metadata lead into a real service credential pivot; the later privilege boundary is a sudo-scoped file-handling flaw rather than a conventional SUID binary",
-        "confidence": "full_external_player_chain_verified"
-      },
-      "e2e_ci_type": "dedicated_lab_full_chain"
     }
   ],
   "backlog": [

@@ -1018,6 +1018,20 @@
       "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
+      "slug": "lame",
+      "path": "labs/lame",
+      "dockerfile": "labs/lame/Dockerfile",
+      "status": "unpublished",
+      "published_image": null,
+      "published_image_immutable_tag": null,
+      "published_image_digest": null,
+      "published_image_version": null,
+      "published_image_history": [],
+      "image_migration_status": "pending",
+      "published_commit": null,
+      "image_publish_evidence": null
+    },
+    {
       "slug": "ledger",
       "path": "labs/ledger",
       "dockerfile": "labs/ledger/Dockerfile",
@@ -1040,6 +1054,30 @@
       "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
       "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
+    },
+    {
+      "slug": "linkvortex",
+      "path": "labs/linkvortex",
+      "dockerfile": "labs/linkvortex/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:linkvortex-v1.0.1",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:linkvortex-sha-e02a3ad8cb9a",
+      "published_image_digest": "sha256:d46b396b04d015089e76c27a40e3cc4dfcca064836a08db8d4b911f58d7996b0",
+      "published_image_version": "1.0.1",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:linkvortex-v1.0.0",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:linkvortex-sha-f7930768cdf9",
+          "commit": "f7930768cdf9024a236d25cad83edc63c6354b4c",
+          "digest": "sha256:75b6ba6aee049391eb54237aa2351f1e8a70eba5175e5dfd3781499d9b7e5223",
+          "version": "1.0.0",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039698598"
+        }
+      ],
+      "image_migration_status": "not-applicable",
+      "image_migration_evidence": null,
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51040899070",
+      "published_commit": "e02a3ad8cb9a6bc9855842aa99fd4bb6ed8327f9"
     },
     {
       "slug": "mailroom",
@@ -1963,30 +2001,6 @@
       "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
       "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
-    },
-    {
-      "slug": "linkvortex",
-      "path": "labs/linkvortex",
-      "dockerfile": "labs/linkvortex/Dockerfile",
-      "status": "versioned",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:linkvortex-v1.0.1",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:linkvortex-sha-e02a3ad8cb9a",
-      "published_image_digest": "sha256:d46b396b04d015089e76c27a40e3cc4dfcca064836a08db8d4b911f58d7996b0",
-      "published_image_version": "1.0.1",
-      "published_image_history": [
-        {
-          "image": "ghcr.io/10010100111000/attackbox-labs:linkvortex-v1.0.0",
-          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:linkvortex-sha-f7930768cdf9",
-          "commit": "f7930768cdf9024a236d25cad83edc63c6354b4c",
-          "digest": "sha256:75b6ba6aee049391eb54237aa2351f1e8a70eba5175e5dfd3781499d9b7e5223",
-          "version": "1.0.0",
-          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039698598"
-        }
-      ],
-      "image_migration_status": "not-applicable",
-      "image_migration_evidence": null,
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51040899070",
-      "published_commit": "e02a3ad8cb9a6bc9855842aa99fd4bb6ed8327f9"
     }
   ]
 }
