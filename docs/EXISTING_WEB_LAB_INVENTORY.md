@@ -31,7 +31,7 @@
 <!-- END GENERATED WEB COVERAGE SUMMARY -->
 
 ## 已通过 E2E（统一或 Lab 专用）
-| Alert | [single-instance browser E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/48990090648) |
+| LinkVortex | [完整 Ghost CVE → Bob SSH → Root SSH 玩家攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51031399307) | Ghost 5.58.0 / @tryghost/zip 1.1.34；真实 ZIP 符号链接文件读取生产配置，恢复 SMTP 凭据登录 Bob，使用双重符号链接读取 Root SSH 私钥并登录 Root。User/Root 两枚 Flag 与 Manifest 精确一致；Chromium、正常业务、原机权限和重启持久性通过。镜像 336,080,329 bytes，运行 582.9 MiB / 115 PIDs。尚未合并 main 或发布 GHCR。 |\n| Alert | [single-instance browser E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/48990090648) |
 | Artificial | [六阶段独立玩家 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47383536316) | 单一 Ubuntu 20.04 目标 + 独立 UID 65534 攻击端，六阶段连续验证：真实 TensorFlow HDF5 Lambda -> SQLite 用户/模型记录 -> MD5/SSH User -> Backrest JWT -> Snapshot Restore/签名下载 -> Restic password-command UID 0 / Root。两份累积 Challenge 共用一台靶机；原题 User/Root 路径保留。镜像 403,301,796 bytes，运行内存 229.1 MiB，33 PIDs；攻击端镜像 325,672,859 bytes。原 Flask 源码部分不可得，路由/UI 按公开观察重建；Worker 部署不在本仓库验收范围。 |
 | Base | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46022242878) / [Catalog E2E evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/50228645236) |
 | Bashed | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46172107125) |
@@ -116,7 +116,7 @@
 
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
 |---|---|---|---|---|
-| LinkVortex | Web | `labs/linkvortex` | pending | CI 51029705910 已通过 Ghost 5.58.0 运行时、公开业务、Chromium、重启持久性、Bob SSH/User Flag、原机 home/Flag 权限及无害双重符号链接清理测试；真实 CVE 文件读取和 Root 阶段仍待完整攻击链验收。 |
+
 
 > 当前快照：2026-12-22。LinkVortex 完整 E2E 已在独立分支通过，尚未合并 main；已发布项目仍以 main 的已合并证据为准。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
 
@@ -133,7 +133,7 @@
 
 ## 下一步
 
-**当前 catalog 共 76 台 Lab，75 台已有对应范围的 E2E 通过证据（30 台统一 E2E、39 台专用完整攻击链、6 台专用分段利用 E2E），另有 1 台待完成（LinkVortex）。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 已合并，main 合并后 E2E 复验通过。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
+**当前 catalog 共 76 台 Lab，76 台已有对应范围的 E2E 通过证据（30 台统一 E2E、40 台专用完整攻击链、6 台专用分段利用 E2E），当前没有待完成项。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 已合并，main 合并后 E2E 复验通过。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
 
 ## Race 发布门槛
 
