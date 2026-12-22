@@ -5,7 +5,12 @@ on:
     branches:
       - lab/htb-updown-final
     paths:
-      - "labs/updown/**"
+      - "labs/updown/Dockerfile"
+      - "labs/updown/site/**"
+      - "labs/updown/host/**"
+      - "labs/updown/scripts/**"
+      - "labs/updown/flags/**"
+      - "labs/updown/tests/**"
       - ".github/workflows/updown-e2e.yml"
   workflow_dispatch:
 
