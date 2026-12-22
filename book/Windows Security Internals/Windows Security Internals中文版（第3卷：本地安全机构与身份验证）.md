@@ -4507,11 +4507,11 @@ CUSTOMDOMAIN\ALL USERS                 Mandatory, EnabledByDefault, Enabled ❽
 
 如你所见，交互式身份验证——即用于访问Windows桌面的过程——是一个极其复杂的主题。该身份验证过程需要结合用户界面（用于收集凭据）和Winlogon进程（用于调用LSA的`LsaLogonUser` API）。身份验证成功后，身份验证包会建立登录会话，并向 LSA 提供创建令牌所需的信息；LSA 随后返回用户令牌，Winlogon 可以使用它启动用户的初始进程。登录会话还可能关联供后续网络身份验证使用的凭据，但是否保留、保留何种凭据，取决于登录类型和身份验证包；不能认为每种登录都会缓存可重复使用的明文密码或哈希。
 
-接下来，我们定义了本地身份验证和域身份验证之间的区别。这里我们仅简要介绍了Netlogon如何工作，但将在第14章中更详细地介绍更常见的Kerberos。在掌握了基本身份验证机制的基础上，我们讨论了LSA如何使用用户信息来构建令牌，包括如何分配组和特权，以及UAC如何导致管理员令牌过滤。
+接下来，本章区分了本地身份验证与域身份验证，并简要介绍了 Netlogon；Kerberos 留到第 14 章详细讨论。凭据验证通过后，LSA 还要根据账户信息和本机策略构建访问令牌。令牌里的组和特权决定后续如何授权；在适用的交互式登录场景下，UAC 还会生成彼此关联的完整令牌和筛选令牌。
 
-然后，我们讨论了如何使用PowerShell模块的`Get-NtToken`命令调用`LsaLogonUser` API。我们看到，可以使用API返回的令牌来模拟用户，因为LSA会将令牌的起源ID设置为调用者的身份验证ID。我们还了解了如何通过`CreateProcessWithLogon` API（通过`New-Win32Process`命令暴露）以不同用户身份创建新进程。
+示例用 `Get-NtToken` 调用 `LsaLogonUser` 来观察返回的令牌。能否使用该令牌模拟用户，由系统的模拟规则决定；显式凭据创建的令牌是[文档列明的一种情形](https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-impersonateloggedonuser)，不能只比较 Origin ID 和 Authentication ID 来判断。章中也通过 `New-Win32Process` 说明了 `CreateProcessWithLogonW` 如何使用指定账户启动进程。登录、模拟和启动进程是不同的操作，各自有相应的检查。
 
-最后，我们简要探讨了服务登录类型以及LSA预定义的四个账户。服务控制管理器将这些账户用于其系统服务进程。在下一章中，我们将开始探索网络身份验证如何允许用户对另一个Windows系统进行身份验证。这也将帮助我们理解域身份验证所使用的协议。
+最后，本章讨论了服务登录、内置服务账户和 IIS 匿名身份，也区分了本机的服务身份与远端看到的网络身份。下一章转向网络身份验证：当用户访问另一台 Windows 计算机时，由哪些组件验证身份、目标系统据此如何建立访问所需的安全上下文。
 
 ## 13. 网络身份验证
 
