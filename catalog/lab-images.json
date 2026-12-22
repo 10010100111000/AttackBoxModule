@@ -2090,6 +2090,21 @@
       "image_migration_evidence": null,
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970282",
       "published_commit": "b1791bbcf58aa8dce2c6323b7ef136ebb66f822f"
+    },
+    {
+      "slug": "updown",
+      "path": "labs/updown",
+      "dockerfile": "labs/updown/Dockerfile",
+      "status": "unpublished",
+      "published_image": null,
+      "published_image_immutable_tag": null,
+      "published_image_digest": null,
+      "published_image_version": null,
+      "published_image_history": [],
+      "image_migration_status": "pending",
+      "image_migration_error": null,
+      "release_gate": "e2e_passed_pending_merge",
+      "note": "独立外部玩家完整 Web → User → Root E2E 已通过（CI #51075234457）：桌面 Chromium、正常业务、开发入口权限边界、三枚 Flag 玩家路径、镜像 Healthcheck 均通过。镜像 178,269,576 bytes；稳态 18.82 MiB / 10 PIDs。当前仍待同步最新 main、合并和 GHCR 正式发布。"
     }
   ]
 }

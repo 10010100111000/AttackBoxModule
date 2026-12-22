@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-22",
-  "main_snapshot_commit": "b1791bbcf58aa8dce2c6323b7ef136ebb66f822f",
+  "main_snapshot_commit": "47880ad1623452ce8538095816ff6a7bd1b5dfa9",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -4337,6 +4337,46 @@
       "source_url": "https://www.hackthebox.com/machines/networked",
       "writeup_url": "https://0xdf.gitlab.io/2019/11/16/htb-networked.html",
       "e2e_ci_type": "dedicated_lab_full_chain"
+    },
+    {
+      "id": "updown",
+      "path": "labs/updown",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "file_upload",
+      "secondary_categories": [
+        "file_read",
+        "information_disclosure"
+      ],
+      "validated_skills": [
+        "file_upload.extension-bypass",
+        "file_read.lfi",
+        "file_read.wrapper-abuse"
+      ],
+      "implemented_skills": [
+        "file_upload.extension-bypass",
+        "file_read.lfi",
+        "file_read.wrapper-abuse"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "e2e_ci_status": "passed",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "updown-web",
+        "updown"
+      ],
+      "e2e_ci_workflow": ".github/workflows/updown-e2e.yml",
+      "note": "HTB UpDown 单容器重建。原题的公开 .git 获取方式调整为公开部署源码备份包，保留 PHP 源码审计前置；目标 IP 可直接访问，无 VHost/hosts 依赖。独立外部玩家 E2E 在 CI #51075234457 通过：桌面 Chromium 正常站点检查、开发入口请求头边界、Admin 普通页面、PHAR/LFI + proc_open Web 执行、SUID Python（setresgid/setresuid 身份归一）/PYTHONPATH developer、sudo easy_install Root；Web/User/Root 三枚 Flag 均由真实反向 shell 逐一读取并与 release Manifest 一致。镜像 178,269,576 bytes；稳态内存 18.82 MiB / 10 PIDs。",
+      "variant_profile": {
+        "technology": "Ubuntu 20.04, Apache 2.4.41, PHP 7.4, OpenSSH 8.2p1, Python 2.7, Requests 2.27.1, setuptools/easy_install",
+        "initial_discovery": "IP 直连站点可用性检测页；robots.txt 与公开 release 目录暴露部署源码备份",
+        "key_constraint_or_mechanism": "源码分析发现 Special-Dev 请求头、PHP include 参数、扩展名黑名单遗漏 PHAR；phpinfo 检查 disable_functions 确认 proc_open 未被禁用；SUID Python launcher 使用 setresgid/setresuid 将真实/有效/保存身份归一为 developer，再通过 system 启动 Python 2，使 PYTHONPATH 模块劫持生效；sudo easy_install 不丢弃 Root 权限。",
+        "attack_path": "公开源码备份 → PHP 访问控制/上传/LFI 分析 → PHAR include + proc_open → www-data → SUID Python/PYTHONPATH → developer → sudo easy_install → Root",
+        "incremental_learning_value": "保留源码审计、文件上传与 PHAR 包装器组合的 Web 学习目标；Web 专项仅验证 Web 服务权限，另一道综合 Challenge 从全新实例独立完成 Web → User → Root。",
+        "confidence": "full_chain_e2e_verified"
+      },
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51075234457",
+      "e2e_ci_commit": "d279bd6defc76c9c152d186cdc957ed5784f4319"
     }
   ],
   "backlog": [
