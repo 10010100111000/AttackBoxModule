@@ -5725,7 +5725,7 @@
         "queue_order": null,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "用户已选择 HTB UpDown。独立分支 lab/htb-updown-current-main 正在制作；采用公开部署源码备份替代原 .git 泄露入口，但保留 PHP 源码分析前置、PHAR/LFI/proc_open Web 链、SUID Python/PYTHONPATH 与 sudo easy_install Root 路径。Web 专项与 Web→User→Root 综合 Challenge 分开；目标 IP 直连，不依赖 VHost。",
+        "selection_note": "用户已选择 HTB UpDown。独立分支 lab/htb-updown-final 正在制作；采用公开部署源码备份替代原 .git 泄露入口，但保留 PHP 源码分析前置、PHAR/LFI/proc_open Web 链、SUID Python/PYTHONPATH 与 sudo easy_install Root 路径。Web 专项与 Web→User→Root 综合 Challenge 分开；目标 IP 直连，不依赖 VHost。",
         "tags": [
           "ssrf",
           "feroxbuster",
@@ -5748,7 +5748,7 @@
           "oscp-like-v3"
         ],
         "writeup_url": "https://0xdf.gitlab.io/2023/01/21/htb-updown.html",
-        "branch": "lab/htb-updown-current-main",
+        "branch": "lab/htb-updown-final",
         "scope": "single_container_web_to_root_reconstruction",
         "challenges": [
           "updown-web",
@@ -14051,14 +14051,14 @@
   "selected_next_new_lab": {
     "id": "updown",
     "name": "UpDown",
-    "branch": "lab/htb-updown-current-main",
+    "branch": "lab/htb-updown-final",
     "status": "implementation_in_progress",
     "selected_on": "2026-12-22",
     "note": "用户明确选择；制作期间保持单台 Lab 独立分支，不并行启动其他新 Lab。"
   },
   "active_lab": {
     "id": "updown",
-    "branch": "lab/htb-updown-current-main",
+    "branch": "lab/htb-updown-final",
     "status": "implementation_in_progress",
     "challenges": [
       "challenges/updown-web/UpDown PHP 部署与文件处理.md",
