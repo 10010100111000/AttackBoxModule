@@ -1055,6 +1055,20 @@
       "image_migration_error": "First GHCR release is gated until the independent Mailroom Web and Root player E2E passes. The image publisher must skip blocked entries."
     },
     {
+      "slug": "metatwo",
+      "path": "labs/metatwo",
+      "dockerfile": "labs/metatwo/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:metatwo-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:metatwo-sha-49f775dfc77e",
+      "published_image_digest": "sha256:36b4a313659683fa7808352258bf3251f46141d07959a9ffe240b2bf8c073a3b",
+      "published_image_version": "1.0.0",
+      "published_image_history": [],
+      "image_migration_status": "not-applicable",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51005767265",
+      "published_commit": "49f775dfc77e98ac7b7085a095583af03e0ad6ec"
+    },
+    {
       "slug": "nibbles",
       "path": "labs/nibbles",
       "dockerfile": "labs/nibbles/Dockerfile",
@@ -1315,6 +1329,20 @@
       "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
       "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
+    },
+    {
+      "slug": "postman",
+      "path": "labs/postman",
+      "dockerfile": "labs/postman/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:postman-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:postman-sha-a0ab09e2a303",
+      "published_image_digest": "sha256:3a9d4ec386c4bc3eec6f5e802830df3d2bcdeba7fee128f535fab859d3e72073",
+      "published_image_version": "1.0.0",
+      "published_image_history": [],
+      "image_migration_status": "pending",
+      "published_commit": "a0ab09e2a303614a22a4b02dc8c0a0cdfd118e14",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51000319518"
     },
     {
       "slug": "precious",
@@ -1934,20 +1962,6 @@
       "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
       "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
-    },
-    {
-      "slug": "postman",
-      "path": "labs/postman",
-      "dockerfile": "labs/postman/Dockerfile",
-      "status": "versioned",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:postman-v1.0.0",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:postman-sha-a0ab09e2a303",
-      "published_image_digest": "sha256:3a9d4ec386c4bc3eec6f5e802830df3d2bcdeba7fee128f535fab859d3e72073",
-      "published_image_version": "1.0.0",
-      "published_image_history": [],
-      "image_migration_status": "pending",
-      "published_commit": "a0ab09e2a303614a22a4b02dc8c0a0cdfd118e14",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51000319518"
     }
   ]
 }

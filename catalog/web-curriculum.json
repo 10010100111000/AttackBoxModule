@@ -1718,6 +1718,47 @@
       }
     },
     {
+      "id": "friendzone",
+      "path": "labs/friendzone",
+      "track": "network-services",
+      "provisional_difficulty": "easy",
+      "primary_category": "service_pivot",
+      "secondary_categories": [
+        "file_read",
+        "information_disclosure"
+      ],
+      "validated_skills": [
+        "file_read.lfi",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "implemented_skills": [
+        "file_read.lfi",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50993927832",
+      "note": "HTB FriendZone single-container reconstruction: Alpine 3.20 / Apache 2.4 (HTTP 80 + HTTPS 443, CN=friendzone.red, 9 VHosts) / BIND 9.18 TCP+UDP 53 open AXFR / Samba 4.19 (Files maps to /etc/Files and denies guest access; general is anonymous read-only; Development is anonymous writable) / vsftpd / OpenSSH / PHP 8.3 authenticated LFI to RCE as www-data / www-data cannot read the 0600 friend-owned user.txt /var/www/mysql_data.conf credential pivot to friend / root crond -X frozen_modules=off /opt/server_admin/reporter.py with friend-writable /usr/lib/python3.12/os.py. One integrated Linux Privilege Escalation Challenge covers DNS/SMB discovery, PHP LFI as an intermediate foothold, SSH credential pivot, User Flag, and Cron/Python Root escalation. The standalone Web Challenge has been removed because Web is not the Lab's primary learning objective. Main full-chain E2E verified the integrated Challenge contract, real service path, both Flags, and restart idempotency.",
+      "variant_profile": {
+        "technology": "Alpine 3.20, BIND 9.18, Samba 4.19, vsftpd, Apache 2.4/PHP 8.3, OpenSSH, Python 3.12, BusyBox crond",
+        "initial_discovery": "TLS cert CN=friendzone.red, BIND9 AXFR zone transfer, and anonymous Samba share enumeration",
+        "key_constraint_or_mechanism": "SMB guest read/write shares + authenticated PHP LFI (pagename + .php) + www-data cannot read friend-owned User Flag + friend-writable Python os.py executed by root cron",
+        "attack_path": "SMB general/creds.txt + DNS AXFR -> administrator1.friendzone.red login -> upload PHP webshell to SMB Development -> LFI RCE as www-data -> mysql_data.conf credential pivot -> SSH friend/User Flag -> hijack os.py -> root cron/Root Flag",
+        "incremental_learning_value": "Network-service enumeration and credential discovery form the main route; PHP LFI is retained as an intermediate foothold, while the primary learning objective is the SSH-to-Linux-Root privilege boundary.",
+        "confidence": "main_full_chain_e2e_passed_with_integrated_challenge"
+      },
+      "skill_mapping_stage": "one_integrated_challenge_full_chain_e2e_passed",
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/friendzone-e2e.yml",
+      "challenge_slugs": [
+        "friendzone"
+      ],
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50993927832",
+      "e2e_ci_commit": "b567db158ddfbc4160cd19f65cf9892dcaa5f058"
+    },
+    {
       "id": "funnel",
       "path": "labs/funnel",
       "track": "service",
@@ -2250,6 +2291,64 @@
       "skill_mapping_stage": "three_independent_fresh_seller_http_stages_and_cumulative_flags_verified"
     },
     {
+      "id": "metatwo",
+      "path": "labs/metatwo",
+      "track": "web",
+      "provisional_difficulty": "easy",
+      "primary_category": "xxe",
+      "secondary_categories": [
+        "sqli",
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "sqli.where-hidden",
+        "xxe.file-read",
+        "xxe.parameter-entity",
+        "xxe.upload-xml",
+        "information_disclosure.chain-credential"
+      ],
+      "implemented_skills": [
+        "sqli.where-hidden",
+        "xxe.file-read",
+        "xxe.parameter-entity",
+        "xxe.upload-xml",
+        "information_disclosure.chain-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51005090413",
+      "note": "HTB MetaTwo 单容器重建，已通过 PR #368 合并 main 并由 main 自动发布 GHCR 1.0.0。BookingPress 未认证 AJAX SQLi、WordPress 受限 manager 媒体库权限、WAV/iXML XXE、wp-config FTP 配置、FTP mailer 凭据、SSH jnelson、Passpie/PGP root 凭据恢复均通过独立玩家侧 E2E（CI #577）。桌面 Chromium 预约业务、同源确认页、预约记录重启持久性与 Flag Manifest 一致性通过。BookingPress 1.0.10、Twenty Twenty-One 1.1 和 Passpie 1.6.1 官方归档 SHA-256 均已锁定并通过干净构建。GHCR: ghcr.io/10010100111000/attackbox-labs:metatwo-v1.0.0；不可变标签 metatwo-sha-49f775dfc77e；digest sha256:36b4a313659683fa7808352258bf3251f46141d07959a9ffe240b2bf8c073a3b。原机 ProFTPD Debian 修订版及 Passpie 安装版本无法从退役原机公开证据确认，重建差异已记录。",
+      "variant_profile": {
+        "technology": "Debian 11 Bullseye, PHP 8.0.24, WordPress 5.6.2, BookingPress 1.0.10, MariaDB 10.5, nginx 1.18, ProFTPD 1.3.7a, OpenSSH 8.4p1, Passpie 1.6.1",
+        "initial_discovery": "目标 IP 的 MetaPress 活动与 BookingPress 预约业务；不要求 hosts 映射即可访问",
+        "key_constraint_or_mechanism": "CVE-2022-0739 BookingPress 未认证 AJAX total_service SQLi；manager 是受限 WordPress 角色；CVE-2021-29447 通过 Media Library WAV/iXML 元数据触发真实 XXE；随后跨 FTP/SSH 复用凭据，并通过 Passpie PGP 恢复 root 凭据",
+        "attack_path": "Recon -> BookingPress SQLi -> manager PHPass recovery -> WordPress media upload -> WAV/iXML XXE -> wp-config FTP credentials -> FTP mailer source -> SSH jnelson -> Passpie PGP recovery -> su root",
+        "incremental_learning_value": "真实 WordPress Media Library WAV/iXML XXE，前置 BookingPress SQLi 获取受限媒体权限，串联 PHP 配置披露、FTP/SSH 凭据复用与 PGP 加密凭据恢复；不是泛化的 SQLi 或文件读取演示。",
+        "confidence": "Main-branch full player-chain E2E CI #577 passed; main publication CI #3376 built, health-checked and published immutable GHCR image 1.0.0. Chromium booking flow, same-origin confirmation, restart persistence and pinned source archives were independently verified."
+      },
+      "skill_mapping_stage": "bookingpress_sqli_wordpress_media_wav_ixml_xxe_ftp_ssh_passpie_full_chain_e2e_passed",
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/metatwo.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51003560920",
+      "e2e_ci_commit": "70ff365b7d630ea40633897841533e61bd7e8844",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "challenges/metatwo/MetaTwo.md"
+      ],
+      "challenge_categories": {
+        "challenges/metatwo/MetaTwo.md": "Linux Privilege Escalation"
+      },
+      "release_version": "0.1.0",
+      "release_manifest": "labs/metatwo/flags/releases/0.1.0.json",
+      "image_size_bytes": 315775452,
+      "runtime_memory_mib": 143.4,
+      "runtime_pids": 39,
+      "startup_seconds": 17,
+      "restart_seconds": 17,
+      "post_restart_memory_mib": 128.8,
+      "post_restart_pids": 32
+    },
+    {
       "id": "nibbles",
       "path": "labs/nibbles",
       "track": "web",
@@ -2753,6 +2852,48 @@
         "challenges/pollution-user/开发平台值班.md": "Linux Fundamentals",
         "challenges/pollution/集成平台事故复盘.md": "Linux Privilege Escalation"
       }
+    },
+    {
+      "id": "postman",
+      "path": "labs/postman",
+      "track": "web",
+      "provisional_difficulty": "easy",
+      "primary_category": "command_injection",
+      "secondary_categories": [
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "command_injection.basic-rce",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "implemented_skills": [
+        "command_injection.basic-rce",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "Dedicated external player-path E2E passed on the rebased PR commit; Redis-to-SSH-to-Matt-to-Webmin CVE-2019-12840-to-Root chain, both Flags, healthcheck and restart idempotency verified. https://github.com/10010100111000/AttackBoxModule/actions/runs/50998119389",
+      "note": "HTB Postman single-container reconstruction: debian:bookworm-slim / Apache 2.4 (port 80 under-construction + 5 indexed rabbit-hole dirs) / Redis 7.0 (unauth, enable-protected-configs yes, MODULE disabled matching original Redis 4.0.9) / OpenSSH (DenyUsers Matt, redis bash shell) / real upstream Webmin 1.910 (SHA-256 pinned, passwd_mode=0, referers_none=1, Matt restricted to package-updates, genuine CVE-2019-12840). Image 448,469,979 bytes, 34.16 MiB RAM, 64 PIDs. Two versioned Flags (user, root) and two standalone Challenges.",
+      "variant_profile": {
+        "technology": "debian:bookworm-slim, Apache 2.4, Redis 7.0, OpenSSH, Webmin 1.910 (upstream)",
+        "initial_discovery": "Ports 22/80/6379/10000; unauthenticated Redis and Webmin MiniServ/1.910 HTTPS",
+        "key_constraint_or_mechanism": "Redis MODULE disabled (SSH authorized_keys RDB write) + encrypted /opt/id_rsa.bak + DenyUsers Matt + Webmin 1.910 package-updates/update.cgi command injection (CVE-2019-12840)",
+        "attack_path": "Redis RDB write SSH key -> SSH redis -> /opt/id_rsa.bak (computer2008) -> su Matt (user.txt) -> Webmin 1.910 CVE-2019-12840 (root.txt)",
+        "incremental_learning_value": "Dedicated Redis unauthenticated persistence service lab paired with a genuine upstream Webmin 1.910 CVE-2019-12840 privilege escalation.",
+        "confidence": "local_docker_full_chain_e2e_passed"
+      },
+      "skill_mapping_stage": "two_flag_two_challenge_full_e2e_passed",
+      "e2e_ci_status": "passed",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "postman-user",
+        "postman-root"
+      ],
+      "e2e_ci_workflow": ".github/workflows/postman-e2e.yml",
+      "e2e_ci_commit": "57384e0d1a76e3cad987a9158954335f08d44dd8",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50998119389"
     },
     {
       "id": "precious",
@@ -3770,89 +3911,6 @@
       "e2e_ci_workflow": ".github/workflows/zipping-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
       "e2e_ci_commit": "608bad731ce0a687885f170f1a9382687f185783"
-    },
-    {
-      "id": "friendzone",
-      "path": "labs/friendzone",
-      "track": "network-services",
-      "provisional_difficulty": "easy",
-      "primary_category": "service_pivot",
-      "secondary_categories": [
-        "file_read",
-        "information_disclosure"
-      ],
-      "validated_skills": [
-        "file_read.lfi",
-        "information_disclosure.chain-credential",
-        "service_pivot.ssh-credential"
-      ],
-      "implemented_skills": [
-        "file_read.lfi",
-        "information_disclosure.chain-credential",
-        "service_pivot.ssh-credential"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50993927832",
-      "note": "HTB FriendZone single-container reconstruction: Alpine 3.20 / Apache 2.4 (HTTP 80 + HTTPS 443, CN=friendzone.red, 9 VHosts) / BIND 9.18 TCP+UDP 53 open AXFR / Samba 4.19 (Files maps to /etc/Files and denies guest access; general is anonymous read-only; Development is anonymous writable) / vsftpd / OpenSSH / PHP 8.3 authenticated LFI to RCE as www-data / www-data cannot read the 0600 friend-owned user.txt /var/www/mysql_data.conf credential pivot to friend / root crond -X frozen_modules=off /opt/server_admin/reporter.py with friend-writable /usr/lib/python3.12/os.py. One integrated Linux Privilege Escalation Challenge covers DNS/SMB discovery, PHP LFI as an intermediate foothold, SSH credential pivot, User Flag, and Cron/Python Root escalation. The standalone Web Challenge has been removed because Web is not the Lab's primary learning objective. Main full-chain E2E verified the integrated Challenge contract, real service path, both Flags, and restart idempotency.",
-      "variant_profile": {
-        "technology": "Alpine 3.20, BIND 9.18, Samba 4.19, vsftpd, Apache 2.4/PHP 8.3, OpenSSH, Python 3.12, BusyBox crond",
-        "initial_discovery": "TLS cert CN=friendzone.red, BIND9 AXFR zone transfer, and anonymous Samba share enumeration",
-        "key_constraint_or_mechanism": "SMB guest read/write shares + authenticated PHP LFI (pagename + .php) + www-data cannot read friend-owned User Flag + friend-writable Python os.py executed by root cron",
-        "attack_path": "SMB general/creds.txt + DNS AXFR -> administrator1.friendzone.red login -> upload PHP webshell to SMB Development -> LFI RCE as www-data -> mysql_data.conf credential pivot -> SSH friend/User Flag -> hijack os.py -> root cron/Root Flag",
-        "incremental_learning_value": "Network-service enumeration and credential discovery form the main route; PHP LFI is retained as an intermediate foothold, while the primary learning objective is the SSH-to-Linux-Root privilege boundary.",
-        "confidence": "main_full_chain_e2e_passed_with_integrated_challenge"
-      },
-      "skill_mapping_stage": "one_integrated_challenge_full_chain_e2e_passed",
-      "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/friendzone-e2e.yml",
-      "challenge_slugs": [
-        "friendzone"
-      ],
-      "e2e_ci_type": "dedicated_lab_full_chain",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50993927832",
-      "e2e_ci_commit": "b567db158ddfbc4160cd19f65cf9892dcaa5f058"
-    },
-    {
-      "id": "postman",
-      "path": "labs/postman",
-      "track": "web",
-      "provisional_difficulty": "easy",
-      "primary_category": "command_injection",
-      "secondary_categories": [
-        "information_disclosure",
-        "service_pivot"
-      ],
-      "validated_skills": [
-        "command_injection.basic-rce",
-        "information_disclosure.chain-credential",
-        "service_pivot.ssh-credential"
-      ],
-      "implemented_skills": [
-        "command_injection.basic-rce",
-        "information_disclosure.chain-credential",
-        "service_pivot.ssh-credential"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": "Dedicated external player-path E2E passed on the rebased PR commit; Redis-to-SSH-to-Matt-to-Webmin CVE-2019-12840-to-Root chain, both Flags, healthcheck and restart idempotency verified. https://github.com/10010100111000/AttackBoxModule/actions/runs/50998119389",
-      "note": "HTB Postman single-container reconstruction: debian:bookworm-slim / Apache 2.4 (port 80 under-construction + 5 indexed rabbit-hole dirs) / Redis 7.0 (unauth, enable-protected-configs yes, MODULE disabled matching original Redis 4.0.9) / OpenSSH (DenyUsers Matt, redis bash shell) / real upstream Webmin 1.910 (SHA-256 pinned, passwd_mode=0, referers_none=1, Matt restricted to package-updates, genuine CVE-2019-12840). Image 448,469,979 bytes, 34.16 MiB RAM, 64 PIDs. Two versioned Flags (user, root) and two standalone Challenges.",
-      "variant_profile": {
-        "technology": "debian:bookworm-slim, Apache 2.4, Redis 7.0, OpenSSH, Webmin 1.910 (upstream)",
-        "initial_discovery": "Ports 22/80/6379/10000; unauthenticated Redis and Webmin MiniServ/1.910 HTTPS",
-        "key_constraint_or_mechanism": "Redis MODULE disabled (SSH authorized_keys RDB write) + encrypted /opt/id_rsa.bak + DenyUsers Matt + Webmin 1.910 package-updates/update.cgi command injection (CVE-2019-12840)",
-        "attack_path": "Redis RDB write SSH key -> SSH redis -> /opt/id_rsa.bak (computer2008) -> su Matt (user.txt) -> Webmin 1.910 CVE-2019-12840 (root.txt)",
-        "incremental_learning_value": "Dedicated Redis unauthenticated persistence service lab paired with a genuine upstream Webmin 1.910 CVE-2019-12840 privilege escalation.",
-        "confidence": "local_docker_full_chain_e2e_passed"
-      },
-      "skill_mapping_stage": "two_flag_two_challenge_full_e2e_passed",
-      "e2e_ci_status": "passed",
-      "e2e_ci_type": "dedicated_lab_full_chain",
-      "challenge_slugs": [
-        "postman-user",
-        "postman-root"
-      ],
-      "e2e_ci_workflow": ".github/workflows/postman-e2e.yml",
-      "e2e_ci_commit": "57384e0d1a76e3cad987a9158954335f08d44dd8",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50998119389"
     }
   ],
   "backlog": [
@@ -4712,49 +4770,20 @@
   },
   "candidate_shortlist": [
     {
-      "id": "forgot",
-      "name": "Forgot",
-      "platform": "htb",
-      "priority": "P1",
-      "status": "lab_ci_verified",
-      "skills": [
-        "http_host.password-reset-poisoning",
-        "http_host.cache-interaction",
-        "cache_deception.sensitive-response",
-        "cache_deception.multi-user",
-        "information_disclosure.chain-credential"
-      ],
-      "research_plan": "labs/forgot/SOURCE-LOCK.md",
-      "note": "Full independent non-root player full-chain E2E passed in Full CI #92. Verified Host-header password-reset poisoning, authenticated Varnish Web Cache Deception, credential disclosure and the SSH credential chain. Delimiter confusion, cache normalization and the separate auth_session.password-reset skill are not claimed.",
-      "review_status": "lab_ci_verified",
-      "url": "https://0xdf.gitlab.io/2023/03/04/htb-forgot.html"
-    },
-    {
-      "id": "headless",
+      "id": "browsed",
       "platform": "HTB",
-      "url": "https://www.hackthebox.com/machines/headless",
+      "url": "https://www.hackthebox.com/machines/browsed",
       "skills": [
-        "xss.blind",
+        "ssrf.internal-enumeration",
+        "ssrf.internal-service-chain",
         "command_injection.basic-rce"
       ],
-      "signature": "User-Agent blind XSS -> admin browser/session -> OS command injection",
+      "signature": "Manifest V3 extension service-worker browser-context fetch -> Chrome log leaks internal Gitea vhost -> localhost Flask -> Bash arithmetic command injection -> larry -> CPython 3.12 pycache poisoning",
       "source_status": "official_synopsis_verified",
-      "review_status": "lab_ci_verified",
-      "review_note": "The rebuilt current-main implementation passes the single-target real player-path E2E and generic build/start/health checks. The old PR #30 was not merged because it was 277 commits behind and its separate Chromium invocations lost the admin cookie. The new implementation uses one persistent Chromium/CDP session.",
-      "supplemental_objective": "Completed: one shared target and three Challenges. The real User-Agent report XSS executes in a persistent Chromium admin session, reaches the vulnerable dashboard command construction, and retrieves User Flag. The optional focused Syscheck Challenge exercises the genuine sudo relative-path root stage. Full single-target E2E passes both Flags."
-    },
-    {
-      "id": "inject",
-      "platform": "HTB",
-      "url": "https://www.hackthebox.com/machines/inject",
-      "skills": [
-        "file_read.lfi"
-      ],
-      "signature": "file upload LFI -> real Spring-Cloud-Function CVE -> privileged Ansible",
-      "source_status": "official_synopsis_verified",
-      "review_status": "lab_ci_verified",
-      "supplemental_objective": "Completed: single-target, single-Web-Challenge reconstruction. Real UrlResource directory/file traversal reveals pom.xml; actual Spring Boot 2.6.5 / Java 11 / spring-cloud-function-web 3.2.2 artifact is exploited through the genuine /functionRouter routing-expression path for CVE-2022-22963. E2E verifies real OS command execution and exact versioned Flag retrieval. SSH lateral movement, phil credential pivot and Ansible/root stages excluded.",
-      "review_note": "Full single-target E2E passed. The target image is 110520594 bytes; runtime 118.2 MiB, 27 PIDs. The original HTB app source is not public, so the UI and UrlResource controller are independently reconstructed; the vulnerable Spring Cloud Function artifact is the real upstream 3.2.2 release. A secondary writeup's 3.2.5 claim was rejected because it conflicts with the official affected range and 0xdf's original pom.xml transcription."
+      "review_status": "research_required",
+      "review_note": "Deferred from the current production queue. Retained as a standalone HTB candidate for possible later selection; do not combine it with other machines.",
+      "supplemental_objective": "One target image reused by a focused Web Challenge (User Flag) and integrated Linux Privilege Escalation Challenge (User + Root Flags). Browser-context internal fetch and Bash arithmetic command injection lead to larry; sudo CPython 3.12 pycache poisoning leads to root. No artificial third Flag: SSH is not a separate privilege boundary.",
+      "selection_note": "当前先完成 HTB Conversor 的单机复刻。Browsed 仅作为后续独立候选保留，不属于当前制作队列。"
     },
     {
       "id": "codify",
@@ -4768,19 +4797,6 @@
       "review_status": "lab_ci_verified",
       "supplemental_objective": "A distinct JavaScript runtime sandbox boundary: real vm2 exception-sanitization escape to the host Node process, followed by SQLite bcrypt credential recovery and a Bash glob/process-argument disclosure privilege-escalation path. This is not SSTI, generic command injection, or Docker/container escape.",
       "review_note": "Selected by the user on 2026-12-05. Implemented and merged via PR #232 (c9e37cf8eae1b83e8b97974ffa0b427bcb236884). PR-head player E2E https://github.com/10010100111000/AttackBoxModule/actions/runs/47564442575, ordinary business/restart Smoke https://github.com/10010100111000/AttackBoxModule/actions/runs/47564442523, sudo-to-Root acceptance https://github.com/10010100111000/AttackBoxModule/actions/runs/47564442553, Web curriculum https://github.com/10010100111000/AttackBoxModule/actions/runs/47564809585, Writeup consistency https://github.com/10010100111000/AttackBoxModule/actions/runs/47564809633, and GHCR publish https://github.com/10010100111000/AttackBoxModule/actions/runs/47564809692 all passed. Published ghcr.io/10010100111000/attackbox-labs:codify-latest and ghcr.io/10010100111000/attackbox-labs:codify-sha-c9e37cf8eae1; digest sha256:67ce1fd6696b34b8b32dcbbb3f7a7b7a24e983fdd4f7c37c34cde78e619a9b59."
-    },
-    {
-      "id": "gavel",
-      "platform": "HTB",
-      "url": "https://www.hackthebox.com/machines/gavel",
-      "skills": [
-        "sqli.where-hidden"
-      ],
-      "signature": "PHP PDO emulated-prepare SQLi -> Runkit dynamic PHP rule execution -> native Unix-socket daemon RULE_PATH sandbox override",
-      "source_status": "official_synopsis_verified",
-      "review_status": "in_progress",
-      "supplemental_objective": "真实 PDO SQLi + Runkit 动态函数执行 + 原生 Unix-socket PHP CLI 配置边界；不是 YAML 反序列化。",
-      "review_note": "Independent Gavel Lab target and four versioned Flags; startup/application/Flag smoke passed. Full attack-chain E2E not verified."
     },
     {
       "id": "dsvw",
@@ -4812,20 +4828,35 @@
       "review_note": "Full single-target E2E and generic build/start/health checks passed. Four distinct versioned Flags are baked into one image and synchronized with five Challenge answers. FTP chroot is isolated from /home/user/user.txt, preserving SSH as a separate learning stage. The original application source is not published as a complete repository; UI and route behavior remain an independently authored reconstruction based on public source excerpts and writeups."
     },
     {
-      "id": "browsed",
-      "platform": "HTB",
-      "url": "https://www.hackthebox.com/machines/browsed",
+      "id": "forgot",
+      "name": "Forgot",
+      "platform": "htb",
+      "priority": "P1",
+      "status": "lab_ci_verified",
       "skills": [
-        "ssrf.internal-enumeration",
-        "ssrf.internal-service-chain",
-        "command_injection.basic-rce"
+        "http_host.password-reset-poisoning",
+        "http_host.cache-interaction",
+        "cache_deception.sensitive-response",
+        "cache_deception.multi-user",
+        "information_disclosure.chain-credential"
       ],
-      "signature": "Manifest V3 extension service-worker browser-context fetch -> Chrome log leaks internal Gitea vhost -> localhost Flask -> Bash arithmetic command injection -> larry -> CPython 3.12 pycache poisoning",
+      "research_plan": "labs/forgot/SOURCE-LOCK.md",
+      "note": "Full independent non-root player full-chain E2E passed in Full CI #92. Verified Host-header password-reset poisoning, authenticated Varnish Web Cache Deception, credential disclosure and the SSH credential chain. Delimiter confusion, cache normalization and the separate auth_session.password-reset skill are not claimed.",
+      "review_status": "lab_ci_verified",
+      "url": "https://0xdf.gitlab.io/2023/03/04/htb-forgot.html"
+    },
+    {
+      "id": "gavel",
+      "platform": "HTB",
+      "url": "https://www.hackthebox.com/machines/gavel",
+      "skills": [
+        "sqli.where-hidden"
+      ],
+      "signature": "PHP PDO emulated-prepare SQLi -> Runkit dynamic PHP rule execution -> native Unix-socket daemon RULE_PATH sandbox override",
       "source_status": "official_synopsis_verified",
-      "review_status": "research_required",
-      "review_note": "Deferred from the current production queue. Retained as a standalone HTB candidate for possible later selection; do not combine it with other machines.",
-      "supplemental_objective": "One target image reused by a focused Web Challenge (User Flag) and integrated Linux Privilege Escalation Challenge (User + Root Flags). Browser-context internal fetch and Bash arithmetic command injection lead to larry; sudo CPython 3.12 pycache poisoning leads to root. No artificial third Flag: SSH is not a separate privilege boundary.",
-      "selection_note": "当前先完成 HTB Conversor 的单机复刻。Browsed 仅作为后续独立候选保留，不属于当前制作队列。"
+      "review_status": "in_progress",
+      "supplemental_objective": "真实 PDO SQLi + Runkit 动态函数执行 + 原生 Unix-socket PHP CLI 配置边界；不是 YAML 反序列化。",
+      "review_note": "Independent Gavel Lab target and four versioned Flags; startup/application/Flag smoke passed. Full attack-chain E2E not verified."
     },
     {
       "id": "hacknet",
@@ -4842,6 +4873,240 @@
       "review_status": "in_progress",
       "review_note": "0xdf source excerpt confirms the vulnerable likes() implementation, Django mysql backend, Gunicorn 22.0.0, FileBasedCache location/TTL, cache directory permissions, GPG-encrypted SQL backups and credential reuse. Complete original app source and exact Django/Python/MySQL server versions were not found. Build/normal-business smoke CI #47182103015 passed on one Debian 12 target; 镜像 491,001,059 bytes；首次运行 188.3 MiB/29 PIDs，重启后 171.9 MiB/26 PIDs。Full player-path SSTI→SSH→Pickle→GPG→Root E2E remains unverified.",
       "supplemental_objective": "One Debian 12 target container with two real Flag boundaries: mikey User and Linux root. sandy is an intermediate Gunicorn/cache-execution identity and does not receive an artificial Flag. No container escape or second target container."
+    },
+    {
+      "id": "headless",
+      "platform": "HTB",
+      "url": "https://www.hackthebox.com/machines/headless",
+      "skills": [
+        "xss.blind",
+        "command_injection.basic-rce"
+      ],
+      "signature": "User-Agent blind XSS -> admin browser/session -> OS command injection",
+      "source_status": "official_synopsis_verified",
+      "review_status": "lab_ci_verified",
+      "review_note": "The rebuilt current-main implementation passes the single-target real player-path E2E and generic build/start/health checks. The old PR #30 was not merged because it was 277 commits behind and its separate Chromium invocations lost the admin cookie. The new implementation uses one persistent Chromium/CDP session.",
+      "supplemental_objective": "Completed: one shared target and three Challenges. The real User-Agent report XSS executes in a persistent Chromium admin session, reaches the vulnerable dashboard command construction, and retrieves User Flag. The optional focused Syscheck Challenge exercises the genuine sudo relative-path root stage. Full single-target E2E passes both Flags."
+    },
+    {
+      "id": "inject",
+      "platform": "HTB",
+      "url": "https://www.hackthebox.com/machines/inject",
+      "skills": [
+        "file_read.lfi"
+      ],
+      "signature": "file upload LFI -> real Spring-Cloud-Function CVE -> privileged Ansible",
+      "source_status": "official_synopsis_verified",
+      "review_status": "lab_ci_verified",
+      "supplemental_objective": "Completed: single-target, single-Web-Challenge reconstruction. Real UrlResource directory/file traversal reveals pom.xml; actual Spring Boot 2.6.5 / Java 11 / spring-cloud-function-web 3.2.2 artifact is exploited through the genuine /functionRouter routing-expression path for CVE-2022-22963. E2E verifies real OS command execution and exact versioned Flag retrieval. SSH lateral movement, phil credential pivot and Ansible/root stages excluded.",
+      "review_note": "Full single-target E2E passed. The target image is 110520594 bytes; runtime 118.2 MiB, 27 PIDs. The original HTB app source is not public, so the UI and UrlResource controller are independently reconstructed; the vulnerable Spring Cloud Function artifact is the real upstream 3.2.2 release. A secondary writeup's 3.2.5 claim was rejected because it conflicts with the official affected range and 0xdf's original pom.xml transcription."
+    },
+    {
+      "id": "metatwo",
+      "name": "MetaTwo",
+      "platform": "HTB",
+      "priority": "P1",
+      "url": "https://www.hackthebox.com/machines/metatwo",
+      "skills": [
+        "sqli.where-hidden",
+        "xxe.file-read",
+        "xxe.parameter-entity",
+        "xxe.upload-xml",
+        "information_disclosure.chain-credential"
+      ],
+      "signature": "BookingPress unauthenticated SQL injection -> restricted WordPress media capability -> WordPress Media Library WAV/iXML XXE -> wp-config.php FTP credentials -> FTP mailer source -> SSH credential reuse -> Passpie/PGP root credential recovery",
+      "source_status": "source_verified",
+      "review_status": "lab_ci_verified",
+      "variant_id": "wordpress-bookingpress-ajax-sqli-media-xxe-credential-bridge-v1",
+      "candidate_review": {
+        "source": {
+          "official_machine": "https://www.hackthebox.com/machines/metatwo",
+          "writeups": [
+            "https://daspsec.com/posts/htb-machines/linux/easy/metatwo/",
+            "https://alvaromoreno39.github.io/PersonalWebPage/writeups/metatwo-htb-easy.html",
+            "https://morimori-dev.github.io/en/posts/htb-metatwo/",
+            "https://ilias1988.me/writeups/hackthebox/machines/metatwo/"
+          ],
+          "vulnerability_references": [
+            "https://wpscan.com/vulnerability/388cd42d-b61a-42a4-8604-99b812db2357/",
+            "https://wordpress.org/news/2021/04/wordpress-5-7-1-security-and-maintenance-release/",
+            "https://blog.wpsec.com/wordpress-xxe-in-media-library-cve-2021-29447/"
+          ],
+          "status": "HTB official synopsis and four independent public writeups agree on the chain. BookingPress and WordPress vulnerabilities are independently sourced; official versioned BookingPress/theme archives are SHA-256 pinned and clean-build verified. Original host package revisions unavailable from retired target are documented as reconstruction variances."
+        },
+        "upstream": {
+          "wordpress": {
+            "version": "5.6.2",
+            "confidence": "confirmed by multiple independent MetaTwo writeups; official WordPress archive confirms release date and provides ZIP/SHA1 artifacts",
+            "archive": "https://wordpress.org/download/releases/"
+          },
+          "php": {
+            "version": "8.0.24",
+            "confidence": "confirmed by independent MetaTwo writeups; required by CVE-2021-29447"
+          },
+          "bookingpress": {
+            "version": "1.0.10",
+            "confidence": "confirmed by writeups and vulnerability advisories; <=1.0.10 vulnerable, 1.0.11 patched",
+            "source": "https://patchstack.com/database/wordpress/plugin/bookingpress-appointment-booking/vulnerability/wordpress-bookingpress-plugin-1-0-10-unauthenticated-sql-injection-sqli-vulnerability",
+            "artifact_status": "Official WordPress.org versioned ZIP SHA-256 pinned and verified by clean build CI #573.",
+            "sha256": "81fa8ee3a1b9f1df8bfbcc78799f33eb1ad673be8811d8610e7856daa73716fb"
+          },
+          "passpie": {
+            "installed_version": "not established by available public evidence",
+            "observed_format": "Passpie YAML vault with encrypted PGP MESSAGE entries; `.passpie/.keys` contains public/private PGP key blocks",
+            "observed_behavior": "`passpie export` prompts for master passphrase and exports the credentials; public writeups show the original master passphrase can be recovered from the private-key block, after which the root SSH credential is exported and used with `su`.",
+            "observed_data_schema_version": "1.0 (the `version: 1.0` field in exported YAML is vault schema metadata, not proof of the installed Passpie package version)",
+            "observed_master_passphrase": "blink182 (public writeup evidence only; do not hardcode as a production secret outside the target's actual vault seed)",
+            "observed_source": "https://daspsec.com/posts/htb-machines/linux/easy/metatwo/",
+            "pinning_rule": "Do not assume PyPI latest or infer package version from vault schema. Before implementation, inspect original Debian package metadata if available; otherwise lock a compatible upstream Passpie release only after verifying it reads the original-format vault and preserves the actual PGP key/passphrase workflow.",
+            "status": "behavior-and-vault-format-verified; reconstruction pins PyPI 1.6.1 with wheel SHA-256; original target package version remains unknown and is documented as a reconstruction variance.",
+            "implementation_package_version": "1.6.1",
+            "artifact_sha256": "83d0485303c7f72305c6e3ea0dc93d8a48c2b4c3287f2aca5914a80530171279"
+          },
+          "operating_system": {
+            "version": "Debian 11 (kernel 5.10.0-19-amd64; Debian build #1 SMP 2022-10-21)",
+            "confidence": "SSH banner and independent writeups; package-level rootfs baseline remains to lock"
+          },
+          "web_server": {
+            "version": "nginx 1.18.0",
+            "confidence": "public Nmap fingerprint"
+          },
+          "ssh": {
+            "version": "OpenSSH 8.4p1 Debian 5+deb11u1",
+            "confidence": "public Nmap/SSH fingerprint from MetaTwo writeups and independent report"
+          },
+          "ftp": {
+            "product": "ProFTPD",
+            "observed_banner": "ProFTPD (public scan evidence identifies product; exact banner/version not established in source material inspected)",
+            "target_os_package_candidate": "Reconstruction uses Debian 11 proftpd-core 1.3.7a+dfsg-12+deb11u5; original target package revision remains unconfirmed.",
+            "status": "Product and 1.3.7a version family match public scan evidence; reconstructed Debian package revision is pinned in source-lock; exact original package revision unavailable.",
+            "reconstruction_package_version": "1.3.7a+dfsg-12+deb11u5"
+          },
+          "vulnerabilities": [
+            {
+              "id": "CVE-2022-0739",
+              "affected": "BookingPress <=1.0.10",
+              "fixed": "1.0.11",
+              "verified": "unauthenticated bookingpress_front_get_category_services AJAX SQLi; total_service parameter"
+            },
+            {
+              "id": "CVE-2021-29447",
+              "affected": "WordPress 5.6-5.7 when running PHP 8",
+              "fixed": "WordPress 5.7.1",
+              "verified": "authenticated Media Library WAV/iXML parser XXE"
+            }
+          ],
+          "status": "WordPress/PHP/BookingPress target versions and CVE conditions are now strongly source-verified. Exact BookingPress artifact hash, FTP server version, Passpie target package version and original OS package lock remain unresolved build gates.",
+          "twentytwentyone": {
+            "version": "1.1",
+            "archive": "https://downloads.wordpress.org/theme/twentytwentyone.1.1.zip",
+            "sha256": "aed89428f37a9bf2e0054ca5918bfae5f186f1aaf4cea56fd90792a108fcd68f",
+            "artifact_status": "Official versioned WordPress.org ZIP SHA-256 pinned and verified by clean build CI #573."
+          }
+        },
+        "route": "Initial recon -> WordPress/BookingPress event workflow -> unauthenticated AJAX SQLi and manager hash recovery -> authenticate as restricted manager -> upload crafted WAV/iXML media and trigger genuine WordPress XXE -> retrieve FTP configuration -> FTP mailer source exposes jnelson credential -> SSH -> inspect Passpie store and recover root credential using its real PGP protection.",
+        "knowledge": {
+          "primary_skill_id": "xxe.upload-xml",
+          "secondary_skill_ids": [
+            "sqli.where-hidden",
+            "xxe.file-read",
+            "xxe.parameter-entity",
+            "information_disclosure.chain-credential"
+          ],
+          "difficulty": "easy-to-intermediate",
+          "learning_increment": "A real WordPress media-parser XXE reached through an authenticated low-privilege media capability, following a separate public AJAX SQLi. The scenario combines plugin SQLi, PHP 8 XML parsing, WAV/iXML metadata, configuration disclosure and cross-service credential reuse; it is not merely another generic SQLi or generic file-read scenario."
+        },
+        "variant": {
+          "input_surface": "WordPress AJAX form parameter plus uploaded WAV/iXML metadata",
+          "feedback": "SQLi JSON data and blind/out-of-band XXE callback",
+          "technology": [
+            "WordPress",
+            "BookingPress",
+            "PHP 8",
+            "MySQL",
+            "FTP",
+            "OpenSSH",
+            "Passpie"
+          ],
+          "constraint": [
+            "public WordPress nonce is not authentication",
+            "restricted media-upload role",
+            "XXE output is not directly reflected and needs callback verification",
+            "credential transition across application, FTP and SSH"
+          ],
+          "distinction_from_existing": "Distinct from NodeBlog's libxml2 XML input and Pollution's external parameter entity/OOB chain: this is the WordPress Media Library WAV/iXML parser path, reached through BookingPress SQLi and a restricted CMS role."
+        },
+        "container": {
+          "target": "One isolated Linux Docker target; no host access, no privileged mode, no container escape.",
+          "services": [
+            "nginx",
+            "PHP-FPM/WordPress",
+            "MariaDB",
+            "FTP",
+            "OpenSSH"
+          ],
+          "initial_estimate": "Measured: image 315,775,414 bytes; idle 143.3 MiB / 38 PIDs; restart 17s and 128.8 MiB / 32 PIDs.",
+          "requirements": [
+            "pinned vulnerable upstream components",
+            "seeded WordPress business content and restricted manager account",
+            "stable FTP/mail-script content",
+            "real local jnelson account and Passpie data",
+            "healthcheck and clean reset",
+            "no dependency on external callback services outside the isolated test network"
+          ],
+          "initial_entry": "Adapt the HTTP entry to work directly by target IP:port; do not preserve a forced metapress.htb hosts mapping unless a real application behavior makes it unavoidable. Deeper User/Root scope starts with ordinary service reconnaissance as required by the original path.",
+          "measured": {
+            "image_bytes": 315775414,
+            "idle_memory_mib": 143.3,
+            "idle_pids": 38,
+            "startup_seconds": 23,
+            "restart_seconds": 17,
+            "post_restart_memory_mib": 128.8,
+            "post_restart_pids": 32
+          }
+        },
+        "acceptance": {
+          "required": [
+            "fresh target from empty state",
+            "normal WordPress/event/media business flow",
+            "verify BookingPress SQLi against the actual affected plugin",
+            "verify real manager permissions",
+            "verify real WAV/iXML XXE and callback/file-read evidence",
+            "verify FTP credentials and mailer file",
+            "verify SSH as jnelson",
+            "verify Passpie/PGP root path",
+            "verify all declared Flags through independent player paths",
+            "restart/reset reproducibility",
+            "Flag Manifest/target seed/Challenge Quiz equality",
+            "Verify actual Passpie CLI can list/export the seeded PGP vault; do not mistake vault schema version for package version",
+            "Verify ProFTPD banner and FTP access/chroot/filesystem behavior match the target path",
+            "Verify OpenSSH banner and password authentication for the real jnelson account"
+          ],
+          "e2e": "One independent player-path E2E per declared Challenge scope, plus build/start/health and ordinary business acceptance."
+        },
+        "risk": {
+          "items": [
+            "The exact original WordPress/plugin/PHP artifact set and checksums must be locked before implementation.",
+            "The original XXE uses an external DTD/callback; the test network must provide a controlled isolated callback listener without making the production target depend on public Internet.",
+            "FTP and SSH in one container need explicit user, filesystem, and service isolation; do not fake service responses.",
+            "Passpie's version, encrypted store format, PGP key and passphrase path must match the public source evidence."
+          ],
+          "unresolved": "Exact BookingPress 1.0.10 historical source archive SHA256; original ProFTPD exact package/banner and configuration; original Passpie installed package version; exact Debian 11 package baseline; whether WordPress canonical URL can be IP-first without altering the exploit path."
+        },
+        "score": {
+          "original_evidence_and_real_components": 25,
+          "knowledge_increment": 17,
+          "reconnaissance_reasonableness": 18,
+          "independent_acceptance_reproducibility": 12,
+          "linux_docker_portability": 10,
+          "image_and_resource_cost": 3,
+          "total": 85,
+          "note": "Provisional score retained; source versions, archive checksums, normal business, browser flow, full player chain and restart persistence are verified. Original ProFTPD package revision and original Passpie package version remain documented source gaps."
+        },
+        "decision": "source_verified",
+        "unresolved": "Original target's exact ProFTPD Debian revision and Passpie installed package version are unavailable from public evidence; reconstruction versions and behavioral compatibility are recorded and verified."
+      },
+      "selection_note": "正式重建已在 feat/metatwo-lab 完成独立完整玩家链、正常预约业务、Chromium 与重启持久性验收；官方插件/主题归档已锁定 SHA-256。原机未公开的 ProFTPD Debian 修订版与 Passpie 安装版本按重建差异披露。PR #368 保持 Draft，未合并 main、未发布 GHCR。"
     },
     {
       "id": "shared",

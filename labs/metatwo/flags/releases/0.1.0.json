@@ -1,0 +1,18 @@
+{
+  "lab": "metatwo",
+  "version": "0.1.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "user": "TTP{m2twp7x4k6q3n5vd}",
+    "root": "TTP{r7k4m2v7q5x3n6pd}"
+  },
+  "locations": {
+    "user": "/home/jnelson/user.txt",
+    "root": "/root/root.txt"
+  },
+  "permissions": {
+    "user": "jnelson:jnelson 0444",
+    "root": "root:root 0400"
+  },
+  "notes": "Platform-generated flags. Original MetaTwo user/root locations are preserved; values are not copied from the retired target."
+}
