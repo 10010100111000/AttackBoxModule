@@ -4,12 +4,15 @@ on:
   push:
     branches:
       - feat/lab-shoppy
+    paths:
+      - 'labs/shoppy/**'
+      - 'challenges/shoppy/**'
+      - '.github/workflows/shoppy-e2e.yml'
   pull_request:
     paths:
       - 'labs/shoppy/**'
       - 'challenges/shoppy/**'
       - '.github/workflows/shoppy-e2e.yml'
-      - 'catalog/web-curriculum.json'
   workflow_dispatch:
 
 jobs:
