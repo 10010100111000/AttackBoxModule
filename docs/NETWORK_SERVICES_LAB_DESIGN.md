@@ -450,7 +450,7 @@ Windows RDP、WinRM、AD/Kerberos、IPMI、Oracle TNS、MSSQL。它们不属于�
 
 ### 修订后的候选范围
 
-- **A 组原型池**：FTP、SSH、Telnet、DNS、SMTP、IMAP、POP3、SMB/Samba、rsync、TFTP、SNMP、LDAP、MariaDB/MySQL、PostgreSQL、Redis、Memcached、WebDAV。
+- **A 组原型池**：FTP、SSH、Telnet、DNS、SMTP、IMAP、POP3、SMB/Samba、rsync、TFTP、SNMP、LDAP、MariaDB/MySQL、PostgreSQL、Redis、Memcached、WebDAV、RSH。
 - **B 组验证池**：MongoDB、RADIUS、distccd、一个 R-services 协议、IRC、RMI、VNC、AJP。
 - **当前排除**：NFS Server（运行权限不满足）、Windows RDP、WinRM、AD/Kerberos、IPMI、Oracle TNS、MSSQL。
 
@@ -546,16 +546,16 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 
 - 组件候选：`nfs-ganesha` + `nfs-ganesha-vfs`。
 - VFS FSAL 当前不满足权限约束，不能纳入当前容器。
-- 可选研究 FSAL_MEM：使用 NFS-Ganesha 的真实 NFS 协议栈和内存文件系统；先验证 Debian 包是否提供该 FSAL、NFSv4 客户端交互、Flag 持久性和资源开销。
-- 若 FSAL_MEM 只能提供临时内存对象而无法形成足够真实的文件权限/目录练习，则不纳入；不为了端口数量牺牲教学真实性。
+- Debian Bookworm 确实提供 `nfs-ganesha-mem` 包，但上游维护者明确指出 FSAL_MEM 并非完整 FSAL，数据存储能力和部分文件操作并不完整；不能把它当成可导出普通目录的 NFS 文件系统。
+- 因此当前不把 FSAL_MEM 纳入正式靶机：它无法可靠承担普通文件目录、权限和持久性教学；不为了端口数量牺牲教学真实性。
 - 不使用需要额外 Capabilities、宿主机 NFS 模块或 privileged 的内核 NFS Server。
 
-来源：[Debian Bookworm - NFS-Ganesha package](https://packages.debian.org/bookworm/net/nfs-ganesha)；[Debian source package and VFS backend](https://packages.debian.org/source/bookworm/nfs-ganesha)。
+来源：[Debian Bookworm - NFS-Ganesha](https://packages.debian.org/bookworm/net/nfs-ganesha)、[Debian Bookworm - nfs-ganesha-mem](https://packages.debian.org/bookworm/libs/nfs-ganesha-mem)、[上游关于 FSAL_MEM 并非完整 FSAL 的说明](https://github.com/nfs-ganesha/nfs-ganesha/issues/281)。
 
 
 ## 27. 当前已实现服务基线（2026-12-22）
 
-第一轮服务端实现已扩展为 17 个独立服务目标。每项均有单独 Challenge、独立 Flag Manifest 项和外部协议 E2E 检查；没有把服务利用路径串成强制依赖。
+第一轮服务端实现已扩展为 18 个独立服务目标。每项均有单独 Challenge、独立 Flag Manifest 项和外部协议 E2E 检查；没有把服务利用路径串成强制依赖。
 
 | 服务 | 对外协议 | 独立 Flag 承载方式 | 独立 E2E 结果 |
 |---|---|---|---|
@@ -576,8 +576,9 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 | MariaDB | MySQL protocol/TCP | 独立表记录 | 通过 |
 | PostgreSQL | PostgreSQL protocol/TCP | 独立表记录 | 通过 |
 | Telnet | Telnet/TCP | 维护账户 Home 文件内容 | 通过 |
+| RSH | RSH/TCP | support 账户 Home 文件内容 | 通过 |
 
-已验证的最新完整协议 E2E：17 项全部通过，运行对应提交为 `278e251528cca9815f0a96ed79ead232133cbd37`。默认资源限制（512 MB / 1 CPU / 256 PIDs）下实测：215.1 MiB 内存、0.17% CPU、124 PIDs；目标容器正常启动，17 项协议 Flag 全部可从独立攻击端取得。
+已验证的最新完整协议 E2E：18 项全部通过，运行对应提交为 `14e3c849ebef2a8e1bf1ccd87a5271630d1ee836`。默认资源限制（512 MB / 1 CPU / 256 PIDs）下实测：215.5 MiB 内存、0.10% CPU、124 PIDs；目标容器正常启动，18 项协议 Flag 全部可从独立攻击端取得。
 
 ### 目标镜像工具隔离
 
@@ -602,18 +603,19 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 - `footprinting-mysql`
 - `footprinting-postgres`
 - `footprinting-telnet`
+- `footprinting-rsh`
 
 每道 Challenge 都使用 `lab: footprinting` 关联同一镜像，但各自从新实例独立开始，答案只对应本服务目标。当前没有 User/Root 强制阶段，也没有终极综合链。
 
 
-## 28. RSH 原型（待协议验收）
+## 28. RSH 扩展服务（已完成协议验收）
 
 在 B 组 R-services 候选中，先选择 **RSH**，不同时开放 rlogin / rexec：
 
 - 使用 Debian Bookworm 的真实 `rsh-redone-server`，由现有 inetd 监听 TCP 514。
-- 独立账户 `backup` 的 `~/.rhosts` 使用宽松信任规则，目标是验证来源主机/远端用户名信任配置带来的无口令远程命令执行。
+- 独立账户 `support` 的 `~/.rhosts` 使用宽松信任规则，目标是验证来源主机/远端用户名信任配置带来的无口令远程命令执行。
 - Flag 位于该账户 Home 中的独立维护记录；不依赖 Telnet、SSH 或邮件服务账户。
 - 新增 Challenge：`footprinting-rsh`；E2E 攻击端使用独立的 `rsh-redone-client`。
 - 目标镜像不保留 RSH/Rlogin 客户端，客户端只放在独立攻击端。
 
-**状态：已加入原型代码和 Flag Manifest，但尚未取得本轮完整协议 E2E 结果，因此不计入上面的 17 项已验证基线，也不视为可发布。** 重点验收项是保留端口来源限制、`.rhosts` 权限要求、实际远端身份和命令执行结果。
+**状态：已完成独立协议 E2E，并计入上面的 18 项已验证基线。** 测试确认客户端通过 TCP 514 建立 RSH 会话，在目标端以 `support` 身份执行命令并读取独立 Flag；保留了 RSH 对保留源端口及 `.rhosts` 文件所有权/权限的实际检查。
