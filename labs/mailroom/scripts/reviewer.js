@@ -1,41 +1,61 @@
 const { MongoClient } = require('mongodb');
-const { JSDOM } = require('jsdom');
+const { chromium } = require('playwright-core');
 
 const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017';
-const REVIEW_INTERVAL_MS = 10000;
+const REVIEW_INTERVAL_MS = 4000;
+const REVIEW_WAIT_MS = 30000;
 
-async function reviewOnce() {
+async function main() {
   const client = new MongoClient(MONGO_URI);
-  try {
-    await client.connect();
-    const db = client.db('mailroom');
-    const inquiries = db.collection('inquiries');
-    const pending = await inquiries.find({ reviewed: false }).limit(5).toArray();
+  await client.connect();
+  const inquiries = client.db('mailroom').collection('inquiries');
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium',
+    headless: true,
+    args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu']
+  });
+
+  async function reviewOnce() {
+    const pending = await inquiries.find({ reviewed: false, reviewing: { $ne: true } })
+      .sort({ createdAt: 1 })
+      .limit(3)
+      .toArray();
 
     for (const item of pending) {
+      const claim = await inquiries.updateOne(
+        { _id: item._id, reviewed: false, reviewing: { $ne: true } },
+        { $set: { reviewing: true, reviewStartedAt: new Date() } }
+      );
+      if (claim.modifiedCount !== 1) continue;
+
+      const context = await browser.newContext({ viewport: { width: 1365, height: 900 } });
       try {
-        const dom = new JSDOM(`<!DOCTYPE html><body>${item.message}</body>`, {
-          url: 'http://127.0.0.1:3000/admin/inquiries',
-          runScripts: 'dangerously',
-          resources: 'usable',
-          beforeParse(window) {
-            window.fetch = global.fetch;
-          }
+        const page = await context.newPage();
+        await page.goto('http://mailroom.trytopwn.test/inquiries/' + item._id + '.html', {
+          waitUntil: 'load',
+          timeout: 20000
         });
-        await new Promise((r) => setTimeout(r, 500));
-        dom.window.close();
-      } catch (err) {
-        console.error('Reviewer DOM error:', err.message);
+        await page.waitForTimeout(REVIEW_WAIT_MS);
+      } catch (error) {
+        process.stderr.write('Reviewer visit failed: ' + error.message + '\n');
+      } finally {
+        await context.close();
+        await inquiries.updateOne(
+          { _id: item._id },
+          { $set: { reviewed: true, reviewedAt: new Date() }, $unset: { reviewing: '' } }
+        );
       }
-      await inquiries.updateOne({ _id: item._id }, { $set: { reviewed: true } });
     }
-  } finally {
-    await client.close();
   }
+
+  process.stdout.write('Mailroom Chromium reviewer started\n');
+  await reviewOnce();
+  setInterval(() => reviewOnce().catch(error => {
+    process.stderr.write('Reviewer loop error: ' + error.message + '\n');
+  }), REVIEW_INTERVAL_MS);
 }
 
-setInterval(() => {
-  reviewOnce().catch((err) => console.error('Reviewer loop error:', err.message));
-}, REVIEW_INTERVAL_MS);
-
-console.log('Mailroom admin reviewer bot started.');
+main().catch(error => {
+  process.stderr.write('Reviewer startup failed: ' + error.stack + '\n');
+  process.exit(1);
+});
