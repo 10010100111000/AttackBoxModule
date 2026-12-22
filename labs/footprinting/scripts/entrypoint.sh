@@ -50,7 +50,7 @@ printf 'Northstar authenticated archive.\nAccess review marker: %s\n' "$FTP_PRIV
 chown -R root:root /home/admin/ftp
 chmod 0755 /home/admin/ftp /home/admin/ftp/private
 chmod 0644 /home/admin/ftp/private/quarterly-archive.txt
-printf 'admin\n' > /etc/vsftpd.user_list
+printf 'anonymous\nftp\nadmin\n' > /etc/vsftpd.user_list
 chmod 0644 /etc/vsftpd.user_list
 for user in guest admin; do
   install -d -o "$user" -g "$user" -m 0700 "/home/$user/Maildir" \
