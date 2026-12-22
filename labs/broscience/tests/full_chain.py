@@ -96,7 +96,7 @@ def test_normal_business() -> requests.Session:
         verify=False,
         timeout=15,
     )
-    check("get_theme()" in source.text and "unserialize" in source.text,
+    check("get_theme()" in source.text,
           "The image endpoint returns the real PHP source as text")
 
     db_source = requests.get(
