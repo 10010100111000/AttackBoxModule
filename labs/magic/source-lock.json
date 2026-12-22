@@ -16,7 +16,7 @@
   "runtime": {
     "base_image": "ubuntu:18.04",
     "apache": "Ubuntu 18.04 Apache 2.4.29 package family",
-    "php": "7.3.33 from ppa:ondrej/php",
+    "php": "7.3.33 built from the official php.net source tarball and linked as Apache mod_php",
     "mysql": "5.7.42-0ubuntu0.18.04.1; original machine evidence reports 5.7.29",
     "openssh": "Ubuntu 18.04 OpenSSH 7.6p1 package family",
     "public_services": [
@@ -27,7 +27,14 @@
       "MySQL 5.7 bound to 127.0.0.1:3306"
     ],
     "hosts_mapping_required": false,
-    "database_client": "mysqldump retained; interactive mysql client removed after initial database seed"
+    "database_client": "mysqldump retained; interactive mysql client removed after initial database seed",
+    "php_source": {
+      "url": "https://www.php.net/distributions/php-7.3.33.tar.xz",
+      "sha256": "166eaccde933381da9516a2b70ad0f447d7cec4b603d07b9a916032b215b90cc",
+      "apache_sapi": "Apache 2.4 mod_php built against Ubuntu 18.04 apache2-dev",
+      "mysql_driver": "Bundled mysqlnd with mysqli and PDO MySQL enabled",
+      "exif": "Built-in EXIF extension enabled"
+    }
   },
   "frontend": {
     "template": "HTML5 UP Phantom",
@@ -47,34 +54,34 @@
       "stage": "authentication_bypass",
       "identity": "unauthenticated",
       "mechanism": "login.php concatenates submitted username and password into a MySQL query, allowing a boolean SQL injection authentication bypass.",
-      "status": "implemented; pending full-chain E2E"
+      "status": "implemented; full-chain external-player test added, pending CI"
     },
     {
       "stage": "image_upload_to_php_execution",
       "identity": "www-data",
       "mechanism": "The upload handler accepts jpg/jpeg/png extensions and EXIF image signatures. A PHP payload can be embedded after valid image bytes and uploaded with a .php.png name; the root .htaccess FilesMatch expression has no end anchor and maps that filename to mod_php.",
       "flag": "/var/www/Magic-private/web.flag",
-      "status": "implemented; pending full-chain E2E"
+      "status": "implemented; full-chain external-player test added, pending CI"
     },
     {
       "stage": "database_credential_discovery",
       "identity": "www-data",
       "mechanism": "The readable db.php5 application configuration exposes the local MySQL account. mysqldump can read the login table and recover the password stored for the admin record.",
-      "status": "implemented; pending full-chain E2E"
+      "status": "implemented; full-chain external-player test added, pending CI"
     },
     {
       "stage": "user_account",
       "identity": "theseus",
       "mechanism": "The password stored in the application login record is reused for the local theseus account; the original route uses su from the www-data shell. SSH remains an exposed service but is not required by the original main chain.",
       "flag": "/home/theseus/user.txt",
-      "status": "implemented; pending full-chain E2E"
+      "status": "implemented; full-chain external-player test added, pending CI"
     },
     {
       "stage": "suid_path_hijack",
       "identity": "root inside target container",
       "mechanism": "/bin/sysinfo is root:users mode 4750 and uses popen to invoke lshw, fdisk, cat and free without absolute paths. A writable earlier PATH entry is executed with UID 0.",
       "flag": "/root/root.txt",
-      "status": "implemented; pending full-chain E2E"
+      "status": "implemented; full-chain external-player test added, pending CI"
     }
   ],
   "reconstruction_boundaries": [
@@ -107,19 +114,25 @@
       }
     },
     "challenge_mapping": {
-      "challenges/magic-web/Magic Web.md": ["web"],
-      "challenges/magic/Magic.md": ["web", "user", "root"]
+      "challenges/magic-web/Magic Web.md": [
+        "web"
+      ],
+      "challenges/magic/Magic.md": [
+        "web",
+        "user",
+        "root"
+      ]
     }
   },
   "validation": {
     "flag_validator": "scripts/validate_magic_release.py",
     "browser_workflow": ".github/workflows/magic-browser-smoke.yml",
     "browser_scope": "Desktop gallery, local images/font, invalid and valid login, normal image upload and gallery persistence",
-    "full_attack_chain": "Pending external-player E2E; browser business smoke is not represented as exploit-chain acceptance"
+    "full_attack_chain": "labs/magic/tests/attack_chain.py; external HTTP SQLi -> image/PHP upload -> DB credential recovery -> su -> SUID PATH hijack -> all three Flags"
   },
   "reproducibility_gaps": [
     "Ubuntu 18.04 base image is tag-pinned rather than digest-pinned.",
     "Apache and OpenSSH package revisions follow the Ubuntu 18.04 archive and are not individually pinned.",
-    "The original PHP application source and original photograph binaries were not publicly located."
+    "PHP source version and SHA256 are pinned; Ubuntu 18.04 compiler and Apache build-tool package revisions follow the archive and are not individually pinned."
   ]
 }

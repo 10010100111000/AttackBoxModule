@@ -1,5 +1,7 @@
 FROM mcr.microsoft.com/playwright/python:v1.52.0-noble
-RUN pip install --no-cache-dir playwright==1.52.0
+RUN apt-get update && apt-get install -y --no-install-recommends util-linux && rm -rf /var/lib/apt/lists/*
+RUN pip install --no-cache-dir playwright==1.52.0 requests==2.32.3
 WORKDIR /tests
 COPY browser_acceptance.py /tests/browser_acceptance.py
+COPY attack_chain.py /tests/attack_chain.py
 CMD ["python", "/tests/browser_acceptance.py"]

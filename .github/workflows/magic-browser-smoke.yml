@@ -50,6 +50,17 @@ jobs:
           mkdir -p artifacts/magic-browser
           docker run --name magic-browser --network magic-smoke -e TARGET_URL=http://magic-target \
             -v "$PWD/artifacts/magic-browser:/artifacts" ttp-magic-browser:ci
+      - name: Run real HTTP-to-root attack-chain acceptance
+        run: |
+          web_flag="$(cat labs/magic/flags/web.txt)"
+          user_flag="$(cat labs/magic/flags/user.txt)"
+          root_flag="$(cat labs/magic/flags/root.txt)"
+          docker run --rm --network magic-smoke \
+            -e TARGET_URL=http://magic-target \
+            -e EXPECTED_WEB_FLAG="$web_flag" \
+            -e EXPECTED_USER_FLAG="$user_flag" \
+            -e EXPECTED_ROOT_FLAG="$root_flag" \
+            ttp-magic-browser:ci python /tests/attack_chain.py
       - name: Capture logs on failure
         if: failure()
         run: docker logs magic-target || true
