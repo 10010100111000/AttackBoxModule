@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Add a host | Cozy Hosting</title>
+<link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css"><link rel="stylesheet" href="/webjars/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css"><link rel="stylesheet" href="/css/cozy.css"></head>
+<body class="console-page">
+<aside class="console-sidebar"><a class="brand sidebar-brand" href="/"><span class="brand-mark"><i class="bi bi-cloud"></i></span><span>cozy<span class="brand-light">hosting</span></span></a>
+  <div class="sidebar-caption">WORKSPACE</div><a class="sidebar-link" href="/admin"><i class="bi bi-grid-1x2"></i> Overview</a><a class="sidebar-link active" href="/addhost"><i class="bi bi-plus-circle"></i> Add a host</a>
+  <div class="sidebar-bottom"><a class="sidebar-link" href="/admin"><i class="bi bi-arrow-left"></i> Back to overview</a><a class="sidebar-link" href="/logout"><i class="bi bi-box-arrow-left"></i> Sign out</a></div>
+</aside>
+<main class="console-main"><header class="console-header"><div><span class="breadcrumb-muted">Workspace</span><i class="bi bi-chevron-right"></i><strong>Add a host</strong></div><a href="/admin" class="back-overview"><i class="bi bi-arrow-left"></i> Overview</a></header>
+  <section class="console-content addhost-content"><div class="eyebrow">INFRASTRUCTURE</div><h1>Add a managed host.</h1><p class="page-lead">Register a server so it can be included in your maintenance workspace.</p>
+    <div th:if="${param.error}" class="alert alert-warning" role="alert" th:text="${param.error}">Invalid hostname.</div>
+    <form class="addhost-card" method="post" action="/addhost"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <div class="mb-4"><label class="form-label" for="hostname">Hostname or IP address</label><input class="form-control form-control-lg" id="hostname" name="hostname" placeholder="server.example.com" required><div class="form-text">Use the address that your maintenance server can reach.</div></div>
+      <div class="mb-4"><label class="form-label" for="username">SSH username</label><input class="form-control form-control-lg" id="username" name="username" placeholder="deploy" required></div>
+      <div class="d-flex gap-2"><a class="btn btn-outline-secondary" href="/admin">Cancel</a><button class="btn btn-cozy" type="submit">Save host <i class="bi bi-arrow-right"></i></button></div>
+    </form>
+  </section>
+</main></body></html>
