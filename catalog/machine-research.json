@@ -5765,7 +5765,7 @@
         "queue_order": null,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "用户已选择 HTB UpDown。采用公开部署源码备份替代原 .git 泄露入口，但保留 PHP 源码分析前置、PHAR/LFI/proc_open Web 链、SUID Python/PYTHONPATH 与 sudo easy_install Root 路径。Web 专项与 Web→User→Root 综合 Challenge 分开；目标 IP 直连，不依赖 VHost。独立玩家 E2E 已通过，等待合并与镜像发布。",
+        "selection_note": "用户已选择 HTB UpDown。独立外部玩家 Web → User → Root E2E 已通过；采用公开部署源码备份替代原 .git 泄露入口，保留 PHP 源码审计前置、PHAR/LFI/proc_open Web 链、SUID Python setresgid/setresuid 身份归一与 PYTHONPATH、sudo easy_install Root 路径。Web 专项与 Web→User→Root 综合 Challenge 分开；目标 IP 直连，不依赖 VHost。",
         "tags": [
           "ssrf",
           "feroxbuster",
@@ -5798,13 +5798,29 @@
           "IP 直连站点可用性检查与部署源码备份发现",
           "分析 PHP 访问控制、上传过滤、页面包含与 proc_open 运行时边界",
           "真实 PHAR/LFI 利用取得 www-data 并读取 Web Flag",
-          "SUID Python/PYTHONPATH 模块劫持取得 developer 与 User Flag",
+          "SUID Python 使用 setresgid/setresuid 归一身份后，通过 PYTHONPATH 模块劫持取得 developer 与 User Flag",
           "sudo easy_install 执行本地安装脚本取得 Root Flag"
         ],
         "implementation_status": "e2e_passed_pending_merge",
         "e2e_ci_status": "passed",
-        "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51075234457",
-        "e2e_ci_commit": "d279bd6defc76c9c152d186cdc957ed5784f4319"
+        "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51079219069",
+        "e2e_ci_commit": "76a95e98c649483823e8d866357ff8bcc1112fba",
+        "verification": {
+          "full_chain_e2e": "passed",
+          "workflow": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51079219069",
+          "commit": "76a95e98c649483823e8d866357ff8bcc1112fba",
+          "flags": [
+            "web",
+            "user",
+            "root"
+          ],
+          "desktop_chromium": "passed",
+          "normal_business": "passed",
+          "image_bytes": 178270106,
+          "steady_state_memory": "14.54 MiB",
+          "pids": 8
+        },
+        "note": "HTB UpDown 已完成独立外部玩家完整 Web → User → Root E2E（CI #51079219069）。桌面 Chromium 正常站点、开发入口请求头边界、Admin 普通页面、真实 PHAR/LFI + proc_open、SUID Python（setresgid/setresuid 身份归一）/PYTHONPATH developer、sudo easy_install Root 均通过；三枚 Flag 与 release Manifest 一致。镜像 178,270,106 bytes；稳态 14.54 MiB / 8 PIDs。当前等待 PR 合并与 GHCR 发布。"
       },
       {
         "id": "shoppy",
@@ -14122,8 +14138,8 @@
       "challenges/updown-web/UpDown PHP 部署与文件处理.md",
       "challenges/updown/UpDown 从 Web 到系统权限.md"
     ],
-    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51075234457",
-    "note": "UpDown 独立完整攻击链 E2E 已通过：桌面 Chromium、正常站点检查、开发入口请求头边界、Admin 页面、PHAR/LFI + proc_open、SUID Python/PYTHONPATH、sudo easy_install。三枚 Flag 均由外部玩家真实 shell 取得并与 Manifest 一致。镜像 178,269,576 bytes，稳态 18.82 MiB / 10 PIDs。PR #388 等待合并，GHCR 尚未发布。",
+    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51079219069",
+    "note": "独立外部玩家完整 Web → User → Root E2E、桌面 Chromium、正常业务、镜像 Healthcheck 与资源采样均通过（178,270,106 bytes；14.54 MiB / 8 PIDs）；等待 PR 合并和 GHCR 发布。",
     "pull_request": {
       "number": 388,
       "url": "https://github.com/10010100111000/AttackBoxModule/pull/388",
