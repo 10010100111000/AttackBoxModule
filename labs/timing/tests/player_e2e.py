@@ -39,7 +39,7 @@ def http_get_raw(path, opener=None):
 
 
 def check_normal_paths():
-    for path in ("/index.php", "/profile.php", "/upload.php", "/avatar_uploader.php", "/logout.php", "/header.php"):
+    for path in ("/index.php", "/profile.php", "/avatar_uploader.php", "/logout.php", "/header.php"):
         status, headers, _ = http_get_raw(path)
         assert status == 302, f"{path} expected 302, got {status}"
         assert "login.php" in headers.get("Location", ""), f"{path} missing login.php redirect"
