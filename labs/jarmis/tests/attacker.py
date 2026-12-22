@@ -149,14 +149,15 @@ class ProxyHandler(socketserver.BaseRequestHandler):
 
 def start_ncat(port):
     process = subprocess.Popen(
-        ["ncat", "--ssl", "--listen", "--port", str(port)],
+        ["ncat", "--ssl", "-l", "-p", str(port)],
         stdin=subprocess.DEVNULL,
         stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
     )
     time.sleep(0.5)
     if process.poll() is not None:
-        raise RuntimeError("Ncat listener exited before receiving a connection")
+        detail = process.stderr.read().decode("utf-8", "replace") if process.stderr else ""
+        raise RuntimeError("Ncat listener exited before receiving a connection: " + detail)
     return process
 
 
