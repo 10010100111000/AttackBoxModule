@@ -20,6 +20,7 @@ MYSQL_FLAG='TTP{footprinting_mysql_1e72d4}'
 POSTGRES_FLAG='TTP{footprinting_postgres_7a2f1c}'
 TELNET_FLAG='TTP{footprinting_telnet_4f82b9}'
 RSH_FLAG='TTP{footprinting_rsh_6c91e4}'
+FINGER_FLAG='TTP{footprinting_finger_3d91a7}'
 
 ftp_listing="$(curl --fail --silent --show-error "ftp://${HOST}/public/")"
 grep -Fq "$FTP_FLAG" <<<"$ftp_listing"
@@ -125,5 +126,11 @@ echo "PASS Telnet: plaintext login and remote file access"
 rsh_output="$(rsh-redone-rsh -l support "$HOST" 'cat rsh-note.txt')"
 grep -Fxq "RSH trust marker: $RSH_FLAG" <<<"$rsh_output"
 echo "PASS RSH: .rhosts trust and remote command execution"
+
+finger_list="$(finger "@$HOST")"
+grep -Fq "operator" <<<"$finger_list"
+finger_output="$(finger "operator@$HOST")"
+grep -Fq "$FINGER_FLAG" <<<"$finger_output"
+echo "PASS Finger: user enumeration and profile disclosure"
 
 echo "FOOTPRINTING_ALL_SERVICE_FLAGS=PASS"
