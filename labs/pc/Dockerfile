@@ -1,4 +1,4 @@
-FROM python:3.10-slim-bullseye
+FROM python:3.10-slim-bookworm
 
 ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONUNBUFFERED=1 \
@@ -27,8 +27,8 @@ RUN pip install --no-cache-dir \
         "PyJWT==2.8.0" \
         "protobuf==4.25.1" \
         "pyload-ng==0.5.0b3.dev30" \
-        "Flask<3" \
-        "Werkzeug<3" \
+        "Flask==2.2.5" \
+        "Werkzeug==2.2.3" \
         "Jinja2<3.2" \
         "js2py==0.74" \
     && apt-get purge -y --auto-remove gcc g++ libcurl4-openssl-dev libssl-dev libffi-dev \
@@ -61,8 +61,17 @@ webui - "Web Interface":
 	str ssl_certchain : "CA's intermediate certificate bundle" = 
 	str ssl_certfile : "SSL Certificate" = ssl.crt
 	str ssl_keyfile : "SSL Key" = ssl.key
-	str session_lifetime : "Session lifetime (minutes)" = 44640
+	int session_lifetime : "Session lifetime (minutes)" = 44640
 CFG
+RUN cat <<'PCFG' > /root/.pyload/settings/plugins.cfg
+version: 2
+
+ClickNLoad - "ClickNLoad":
+	queue;collector dest : "Add packages to" = collector
+	bool enabled : "Activated" = True
+	bool extern : "Listen for external connections" = False
+	int port : "Port" = 9666
+PCFG
 
 # Place versioned Flags from manifest
 COPY flags/manifest.json /tmp/flag-manifest.json
