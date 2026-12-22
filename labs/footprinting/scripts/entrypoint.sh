@@ -2,6 +2,7 @@
 set -euo pipefail
 mkdir -p /run/sshd /run/samba /run/vsftpd/empty /run/redis /var/cache/bind /etc/bind/zones /srv/ftp/public /srv/samba/public /srv/rsync/releases /srv/tftp /srv/webdav /etc/footprinting /var/lib/redis /var/lib/dav /var/lib/ldap /run/slapd /run/mysqld /var/lib/postgresql/15/main /run/freeradius /run/ircd
 FTP_FLAG='TTP{footprinting_ftp_4a91c2}'
+FTP_PRIVATE_FLAG='TTP{footprinting_ftp_private_9f2c1a}'
 SSH_FLAG='TTP{footprinting_ssh_5e21a8}'
 DNS_FLAG='TTP{footprinting_dns_6f31c9}'
 SMB_FLAG='TTP{footprinting_smb_7b20d1}'
@@ -13,6 +14,8 @@ WEBDAV_FLAG='TTP{footprinting_webdav_8d10b4}'
 RSH_FLAG='TTP{footprinting_rsh_6c91e4}'
 FINGER_FLAG='TTP{footprinting_finger_3d91a7}'
 printf 'Northstar FTP release note.\n' > "/srv/ftp/public/quarterly-report_${FTP_FLAG}.txt"
+printf '%s\n' '8846f7eaee8fb117ad06bdd830b7586c' > /srv/ftp/public/legacy-admin.ntlm
+chmod 0644 /srv/ftp/public/legacy-admin.ntlm
 printf 'Northstar SMB operations note.\n' > "/srv/samba/public/operations-note_${SMB_FLAG}.txt"
 printf 'Northstar rsync release archive.\n' > "/srv/rsync/releases/release-index_${RSYNC_FLAG}.txt"
 printf '# Northstar legacy network configuration\nmanagement_vlan=24\naudit_marker=%s\n' "$TFTP_FLAG" > /srv/tftp/network.cfg
@@ -42,6 +45,13 @@ chmod 0640 /home/support/rsh-note.txt
 useradd --create-home --shell /bin/bash guest
 useradd --create-home --shell /bin/bash admin
 printf 'guest:12345\nadmin:password\n' | chpasswd
+install -d -o root -g root -m 0755 /home/admin/ftp/private
+printf 'Northstar authenticated archive.\nAccess review marker: %s\n' "$FTP_PRIVATE_FLAG" > /home/admin/ftp/private/quarterly-archive.txt
+chown -R root:root /home/admin/ftp
+chmod 0755 /home/admin/ftp /home/admin/ftp/private
+chmod 0644 /home/admin/ftp/private/quarterly-archive.txt
+printf 'admin\n' > /etc/vsftpd.user_list
+chmod 0644 /etc/vsftpd.user_list
 for user in guest admin; do
   install -d -o "$user" -g "$user" -m 0700 "/home/$user/Maildir" \
     "/home/$user/Maildir/cur" "/home/$user/Maildir/new" "/home/$user/Maildir/tmp"
@@ -97,7 +107,12 @@ listen_ipv6=NO
 anonymous_enable=YES
 no_anon_password=YES
 anon_root=/srv/ftp
-local_enable=NO
+local_enable=YES
+local_root=/home/admin/ftp
+chroot_local_user=YES
+userlist_enable=YES
+userlist_deny=NO
+userlist_file=/etc/vsftpd.user_list
 write_enable=NO
 anon_world_readable_only=YES
 dirmessage_enable=YES
