@@ -1,12 +1,5 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-$currentScript = basename($_SERVER['SCRIPT_NAME'] ?? '');
-if ($currentScript !== 'login.php' && !isset($_SESSION['userid'])) {
-    header('Location: ./login.php');
-    die();
-}
+include_once "auth_check.php";
 ?><!DOCTYPE html>
 <html lang="en">
 <head>
@@ -22,8 +15,8 @@ if ($currentScript !== 'login.php' && !isset($_SESSION['userid'])) {
   <div class="navbar-nav">
     <a class="nav-link" href="./index.php">Home</a>
     <a class="nav-link" href="./profile.php">Edit profile</a>
-    <?php if (isset($_SESSION['role']) && (int)$_SESSION['role'] === 1): ?>
-      <a class="nav-link" href="./upload.php">Admin panel</a>
+    <?php if (isset($_SESSION['role']) && $_SESSION['role'] == 1): ?>
+      <a class="nav-link" href="./avatar_uploader.php">Admin panel</a>
     <?php endif; ?>
     <a class="nav-link" href="./logout.php">Logout</a>
   </div>
