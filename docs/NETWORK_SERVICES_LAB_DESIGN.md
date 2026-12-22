@@ -455,3 +455,15 @@ Windows RDP、WinRM、AD/Kerberos、IPMI、Oracle TNS、MSSQL。它们不属于�
 - **当前排除**：NFS Server（运行权限不满足）、Windows RDP、WinRM、AD/Kerberos、IPMI、Oracle TNS、MSSQL。
 
 上述 A 组仍是原型优先级，不表示 17 个服务可以在默认 512 MB 下无条件同时运行。若资源测试不达标，应先优化服务配置或将高开销组件移入 B 组；不能牺牲每个服务独立 Flag 和真实协议行为来降低成本。
+
+
+## 22. 字典来源锁定（研究基线）
+
+已核对 SecLists 仓库当前参考提交：`3075205c4515516f99ce22eddb2271a2ff4dd609`。
+
+- 用户名源：[Usernames/top-usernames-shortlist.txt](https://github.com/danielmiessler/SecLists/blob/3075205c4515516f99ce22eddb2271a2ff4dd609/Usernames/top-usernames-shortlist.txt)。
+- 该文件在此提交中共 18 个用户名，不是 30–50 个；实现时从这 18 个常见名称中按服务角色选择少量账户，不随机造名，不为凑数量创建账户。
+- 密码源：[Passwords/Leaked-Databases/rockyou-10.txt](https://github.com/danielmiessler/SecLists/blob/3075205c4515516f99ce22eddb2271a2ff4dd609/Passwords/Leaked-Databases/rockyou-10.txt)，该文件以 RockYou 高频前缀为基础。若需要在线凭据审计，AttackBox 侧只使用开头很小的子集（初始建议最多 20 个候选），并限制速率/尝试次数。
+- 不把上述用户名文件、RockYou 原始文件或任何截取字典复制进靶机镜像，也不在容器启动时下载。用户名只用于设计/初始化确定性账户；密码只分配给明确需要凭据考察的服务账户。
+- 不对每个服务统一使用同一密码；各服务目标独立，不能依赖其他服务泄露的凭据。
+- 如果 AttackBox 侧没有可用的 RockYou 字典或常用工具，先核实其工具/字典环境并提出单独的 AttackBox 资源需求；不能把字典塞进目标容器来绕过。
