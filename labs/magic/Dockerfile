@@ -49,7 +49,7 @@ RUN set -eux; \
     rm -f /usr/sbin/policy-rc.d; \
     mkdir -p /run/sshd /run/mysqld /var/log/mysql /var/log/supervisor /var/run/apache2 /etc/php/7.3/apache2/conf.d; \
     printf '%s\n' 'LoadModule php7_module /usr/lib/apache2/modules/libphp7.so' > /etc/apache2/mods-available/php7.load; \
-    printf '%s\n' '<FilesMatch "\\.php$">' '    SetHandler application/x-httpd-php' '</FilesMatch>' 'DirectoryIndex index.php index.html' > /etc/apache2/mods-available/php7.conf; \
+    printf '%s\n' '<FilesMatch "[.]php$">' '    SetHandler application/x-httpd-php' '</FilesMatch>' 'DirectoryIndex index.php index.html' > /etc/apache2/mods-available/php7.conf; \
     a2dismod mpm_event; a2enmod mpm_prefork php7 rewrite access_compat; a2dissite 000-default; \
     rm -rf /var/lib/apt/lists/*; \
     test "$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION.".".PHP_RELEASE_VERSION;')" = "7.3.33"; \
