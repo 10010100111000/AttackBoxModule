@@ -12,6 +12,8 @@ RSYNC_FLAG='TTP{footprinting_rsync_2c83e5}'
 TFTP_FLAG='TTP{footprinting_tftp_93f6a1}'
 REDIS_FLAG='TTP{footprinting_redis_1c72f0}'
 MEMCACHED_FLAG='TTP{footprinting_memcached_5b84e3}'
+REDIS_PRIVATE_FLAG='TTP{footprinting_redis_private_3d91c7}'
+MEMCACHED_PRIVATE_FLAG='TTP{footprinting_memcached_private_2e73b9}'
 WEBDAV_FLAG='TTP{footprinting_webdav_8d10b4}'
 RSH_FLAG='TTP{footprinting_rsh_6c91e4}'
 FINGER_FLAG='TTP{footprinting_finger_3d91a7}'
@@ -34,6 +36,11 @@ printf 'Northstar maintenance account notes.\nSSH service flag: %s\n' "$SSH_FLAG
 printf '%s\n' "$DNS_FLAG" > /etc/footprinting/dns.flag
 printf '%s\n' "$REDIS_FLAG" > /etc/footprinting/redis.flag
 printf '%s\n' "$MEMCACHED_FLAG" > /etc/footprinting/memcached.flag
+printf '%s\n' "$MEMCACHED_PRIVATE_FLAG" > /etc/footprinting/memcached-private.flag
+REDIS_ARCHIVE_PASSWORD='password'
+printf '%s\n' "$REDIS_PRIVATE_FLAG" > /etc/footprinting/redis-private.flag
+printf '%s' "$REDIS_ARCHIVE_PASSWORD" | sha256sum | awk '{print $1}' > /etc/footprinting/redis-archive.sha256
+chmod 0644 /etc/footprinting/redis-private.flag /etc/footprinting/redis-archive.sha256
 
 useradd --no-create-home --gid nogroup --shell /usr/sbin/nologin --comment 'Northstar Monitoring Operator' operator
 
@@ -256,6 +263,10 @@ dir /var/lib/redis
 dbfilename dump.rdb
 appendonly no
 save ""
+user default off
+user bootstrap on >bootstrap-secret ~* +@all
+user audit on >auditpass ~public:* +ping +info +scan +type +get +hget +hgetall +lrange
+user archive on >password ~archive:* +ping +info +scan +type +get +hget +hgetall +lrange
 EOF
 chown -R redis:redis /var/lib/redis /run/redis
 cat > /etc/apache2/sites-available/000-default.conf <<'EOF'

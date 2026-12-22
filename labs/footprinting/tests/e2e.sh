@@ -18,6 +18,8 @@ SNMP_FLAG='TTP{footprinting_snmp_3a80d2}'
 SNMP_PRIVATE_FLAG='TTP{footprinting_snmp_private_6c12e8}'
 REDIS_FLAG='TTP{footprinting_redis_1c72f0}'
 MEMCACHED_FLAG='TTP{footprinting_memcached_5b84e3}'
+REDIS_PRIVATE_FLAG='TTP{footprinting_redis_private_3d91c7}'
+MEMCACHED_PRIVATE_FLAG='TTP{footprinting_memcached_private_2e73b9}'
 WEBDAV_FLAG='TTP{footprinting_webdav_8d10b4}'
 SMTP_FLAG='TTP{footprinting_smtp_4d81a7}'
 IMAP_FLAG='TTP{footprinting_imap_7c20b5}'
@@ -195,13 +197,75 @@ if snmpset -v2c -c public -t 3 -r 1 "$HOST" .1.3.6.1.2.1.1.6.0 s 'Changed Locati
 fi
 echo "PASS SNMP: read-only community rejects SET"
 
-redis_output="$(redis-cli -h "$HOST" --raw GET audit:flag)"
-grep -Fxq "$REDIS_FLAG" <<<"$redis_output"
-echo "PASS Redis: key/value retrieval"
+redis_noauth="$(redis-cli -h "$HOST" PING 2>&1 || true)"
+if ! grep -Fq 'NOAUTH' <<<"$redis_noauth"; then
+  printf 'Redis accepted unauthenticated PING. Response:\n%s\n' "$redis_noauth" >&2
+  exit 1
+fi
+echo "PASS Redis: default user disabled and authentication required"
 
-memcached_output="$(printf 'get audit_flag\r\n' | nc -w 3 "$HOST" 11211)"
+redis_info="$(redis-cli -h "$HOST" --user audit -a auditpass --no-auth-warning INFO server)"
+grep -Fq 'redis_version:' <<<"$redis_info"
+echo "PASS Redis: authenticated INFO server query"
+
+redis_keys="$(redis-cli -h "$HOST" --user audit -a auditpass --no-auth-warning --scan --pattern 'public:*')"
+grep -Fq 'public:audit_flag' <<<"$redis_keys"
+grep -Fq 'public:archive_password_sha256' <<<"$redis_keys"
+echo "PASS Redis: SCAN public namespace enumeration"
+
+redis_type="$(redis-cli -h "$HOST" --user audit -a auditpass --no-auth-warning --raw TYPE public:archive_password_sha256)"
+grep -Fxq 'string' <<<"$redis_type"
+echo "PASS Redis: TYPE key data-type identification"
+
+redis_output="$(redis-cli -h "$HOST" --user audit -a auditpass --no-auth-warning --raw GET public:audit_flag)"
+grep -Fxq "$REDIS_FLAG" <<<"$redis_output"
+echo "PASS Redis: public namespace flag retrieval"
+
+redis_hash="$(redis-cli -h "$HOST" --user audit -a auditpass --no-auth-warning --raw GET public:archive_password_sha256)"
+printf '%s\n' "$redis_hash" > "$tmp/redis-archive.sha256"
+if ! grep -Eq '^[a-f0-9]{64}$' "$tmp/redis-archive.sha256"; then
+  printf 'Unexpected Redis archive password hash format: %s\n' "$redis_hash" >&2
+  exit 1
+fi
+hashcat -m 1400 -a 0 "$tmp/redis-archive.sha256" /usr/local/share/footprinting-ftp-wordlist.txt --potfile-path="$tmp/redis-hashcat.pot" --outfile="$tmp/redis-hashcat-cracked.txt" --quiet >"$tmp/redis-hashcat.log" 2>&1 || true
+if ! grep -Fq 'password' "$tmp/redis-hashcat-cracked.txt" 2>/dev/null; then
+  printf 'Hashcat did not recover the Redis archive password. Output:\n%s\n' "$(cat "$tmp/redis-hashcat.log")" >&2
+  exit 1
+fi
+echo "PASS Redis: SHA-256 mode 1400 offline password recovery"
+
+redis_audit_denied="$(redis-cli -h "$HOST" --user audit -a auditpass --no-auth-warning GET archive:audit_flag 2>&1 || true)"
+if ! grep -Fq 'NOPERM' <<<"$redis_audit_denied"; then
+  printf 'Redis audit user unexpectedly accessed archive namespace. Response:\n%s\n' "$redis_audit_denied" >&2
+  exit 1
+fi
+echo "PASS Redis: audit user denied on archive namespace"
+
+redis_private="$(redis-cli -h "$HOST" --user archive -a password --no-auth-warning --raw GET archive:audit_flag)"
+grep -Fxq "$REDIS_PRIVATE_FLAG" <<<"$redis_private"
+redis_write_denied="$(redis-cli -h "$HOST" --user archive -a password --no-auth-warning SET archive:audit_flag write-check 2>&1 || true)"
+if ! grep -Fq 'NOPERM' <<<"$redis_write_denied"; then
+  printf 'Redis archive user unexpectedly permits SET. Response:\n%s\n' "$redis_write_denied" >&2
+  exit 1
+fi
+echo "PASS Redis: recovered archive user reads private key and remains read-only"
+
+memcached_stats="$(printf 'version\r\nstats\r\nstats items\r\nquit\r\n' | nc -w 3 "$HOST" 11211)"
+if ! grep -Eq '^VERSION 1\.' <<<"$memcached_stats"; then
+  printf 'Memcached version response missing. Response:\n%s\n' "$memcached_stats" >&2
+  exit 1
+fi
+grep -Fq 'STAT curr_items 2' <<<"$memcached_stats"
+grep -Fq 'STAT items:' <<<"$memcached_stats"
+echo "PASS Memcached: version, stats and slab item metadata"
+
+memcached_output="$(printf 'get audit_flag\r\nget migration_note\r\nquit\r\n' | nc -w 3 "$HOST" 11211)"
+grep -Fq 'VALUE audit_flag 0' <<<"$memcached_output"
 grep -Fq "$MEMCACHED_FLAG" <<<"$memcached_output"
-echo "PASS Memcached: text protocol retrieval"
+grep -Fq 'VALUE migration_note 0' <<<"$memcached_output"
+grep -Fq "$MEMCACHED_PRIVATE_FLAG" <<<"$memcached_output"
+grep -Fq 'END' <<<"$memcached_output"
+echo "PASS Memcached: text-protocol retrieval of both independent cache values"
 
 dav_listing="$(curl --silent --show-error -w '\nHTTP_STATUS:%{http_code}' -X PROPFIND -H 'Depth: 1' -H 'Content-Type: application/xml' --data '<?xml version="1.0"?><propfind xmlns="DAV:"><prop><displayname/></prop></propfind>' "http://${HOST}/")"
 dav_listing_decoded="$(printf '%s' "$dav_listing" | sed -e 's/%7[Bb]/{/g' -e 's/%7[Dd]/}/g')"
