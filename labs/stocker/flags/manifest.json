@@ -1,0 +1,8 @@
+{
+  "lab": "stocker",
+  "version": "1.0.0",
+  "flags": [
+    {"id":"user","value":"TTP{stocker_user_6c2e9a41}","location":"/home/angoose/user.txt"},
+    {"id":"root","value":"TTP{stocker_root_91d4b7e3}","location":"/root/root.txt"}
+  ]
+}
