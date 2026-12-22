@@ -9,19 +9,19 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **84 台 Lab**
+- **85 台 Lab**
 - **30 台统一 E2E 通过**
 - **48 台专用完整攻击链 CI 通过**
 - **6 台专用分段利用 E2E 通过**
-- **0 台待完成**
+- **1 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：84 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：84 台 `full_chain_ci`、1 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、222 个细分技能**，以 Lab 为单位统计。
-- **77 / 80 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
+- **77 / 81 台 Web Lab** 已声明细分技能；4 台 Web Lab 仍需映射审计。
 - 另有 **4 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **98 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
 - **259 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
@@ -126,10 +126,7 @@
 
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
 |---|---|---|---|---|
-
-
-
-
+| UpDown | Web | `labs/updown` | configured | 公开部署源码备份 → PHP PHAR/LFI → SUID Python → sudo easy_install；独立玩家 E2E 待首轮验收。 |
 
 ## 状态定义
 
