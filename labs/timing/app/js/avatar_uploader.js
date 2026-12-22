@@ -1,34 +1,38 @@
+$(document).ready(function () {
+    document.getElementById("main").style.backgroundImage = "url('/image.php?img=images/background.jpg')"
+});
+
 function doUpload() {
-    var fileInput = document.getElementById("fileToUpload");
-    var errorAlert = document.getElementById("alert-uploaded-error");
-    var successAlert = document.getElementById("alert-uploaded-success");
 
-    if (!fileInput || fileInput.files.length === 0) {
-        errorAlert.style.display = "block";
-        successAlert.style.display = "none";
-        errorAlert.textContent = "No file selected!";
-        return;
-    }
+    if (document.getElementById("fileToUpload").files.length == 0) {
+        document.getElementById("alert-uploaded-error").style.display = "block"
+        document.getElementById("alert-uploaded-success").style.display = "none"
+        document.getElementById("alert-uploaded-error").textContent = "No file selected!"
+    } else {
 
-    var file = fileInput.files[0];
-    var request = new XMLHttpRequest();
+        let file = document.getElementById("fileToUpload").files[0];  // file from input
+        let xmlHttpRequest = new XMLHttpRequest();
+        xmlHttpRequest.onreadystatechange = function () {
+            if (xmlHttpRequest.readyState == 4 && xmlHttpRequest.status == 200) {
 
-    request.onreadystatechange = function () {
-        if (request.readyState === 4 && request.status === 200) {
-            if (request.responseText.includes("Error:")) {
-                errorAlert.style.display = "block";
-                successAlert.style.display = "none";
-                errorAlert.textContent = request.responseText;
-            } else {
-                errorAlert.style.display = "none";
-                successAlert.textContent = request.responseText;
-                successAlert.style.display = "block";
+
+                if (xmlHttpRequest.responseText.includes("Error:")) {
+                    document.getElementById("alert-uploaded-error").style.display = "block"
+                    document.getElementById("alert-uploaded-success").style.display = "none"
+                    document.getElementById("alert-uploaded-error").textContent = xmlHttpRequest.responseText;
+                } else {
+                    document.getElementById("alert-uploaded-error").style.display = "none"
+                    document.getElementById("alert-uploaded-success").textContent = xmlHttpRequest.responseText;
+                    document.getElementById("alert-uploaded-success").style.display = "block"
+                }
+
             }
-        }
-    };
+        };
+        let formData = new FormData();
 
-    var formData = new FormData();
-    formData.append("fileToUpload", file);
-    request.open("POST", "upload.php", true);
-    request.send(formData);
+        formData.append("fileToUpload", file);
+        xmlHttpRequest.open("POST", 'upload.php');
+        xmlHttpRequest.send(formData);
+    }
 }
+

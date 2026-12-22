@@ -1,6 +1,8 @@
 <?php
-session_start();
-$_SESSION = array();
+
+include "auth_check.php";
+
 session_destroy();
-header('Location: ./login.php');
-exit;
+
+echo "Logout successful";
+header("Location: ./login.php");
