@@ -1047,6 +1047,19 @@
       "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
+      "slug": "jarmis",
+      "path": "labs/jarmis",
+      "dockerfile": "labs/jarmis/Dockerfile",
+      "status": "versioned",
+      "published_image_history": [],
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:jarmis-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:jarmis-sha-170e5eea7836",
+      "published_commit": "170e5eea78361dfd850bffb5e5c88c782681908c",
+      "published_image_digest": "sha256:96389c81ce41274d80c41f9c7d2474c3ab7e795088772d22f0afa8fb15720022",
+      "published_image_version": "1.0.0",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51072487637"
+    },
+    {
       "slug": "lame",
       "path": "labs/lame",
       "dockerfile": "labs/lame/Dockerfile",
