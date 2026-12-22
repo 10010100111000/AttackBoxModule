@@ -1567,10 +1567,10 @@
       "path": "labs/timing",
       "dockerfile": "labs/timing/Dockerfile",
       "status": "versioned",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:timing-v1.0.3",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:timing-sha-b9d13b6128b7",
-      "published_image_digest": "sha256:98f29d682b7d6c1c0fd1b08599dee8f8c5a8eed350881ce0be3da5f2163cb57e",
-      "published_image_version": "1.0.3",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:timing-v1.0.4",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:timing-sha-104861d4399f",
+      "published_image_digest": "sha256:b2dc9b25162150fb0a3ac3c6d7bc0085e27327a3866afa61bfdd0aae4375696d",
+      "published_image_version": "1.0.4",
       "published_image_history": [
         {
           "image": "ghcr.io/10010100111000/attackbox-labs:timing-v1.0.0",
@@ -1595,12 +1595,20 @@
           "digest": "sha256:b100f2b3e6e3c0af3f6559057989b92dd74c50bc8cd508957ab424232f005795",
           "version": "1.0.2",
           "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50971531550"
+        },
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:timing-v1.0.3",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:timing-sha-b9d13b6128b7",
+          "commit": "b9d13b6128b70ddd3636aa97299e8ecb84138254",
+          "digest": "sha256:98f29d682b7d6c1c0fd1b08599dee8f8c5a8eed350881ce0be3da5f2163cb57e",
+          "version": "1.0.3",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50972216804"
         }
       ],
       "image_migration_status": "pending",
       "image_migration_evidence": null,
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50972216804",
-      "published_commit": "b9d13b6128b70ddd3636aa97299e8ecb84138254"
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50976463365",
+      "published_commit": "104861d4399f77ab996554cb8b3dcfb974fdc970"
     },
     {
       "slug": "titanic",
