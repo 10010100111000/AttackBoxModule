@@ -3,6 +3,11 @@
   "version": "v1.0.0",
   "flags": [
     {
+      "id": "web",
+      "value": "TTP{mailroom_web_review_7c2e9a41}",
+      "location": "/var/www/mailroom/web.txt"
+    },
+    {
       "id": "user",
       "value": "TTP{mailroom_user_matthew_8f3a1c2d}",
       "location": "/home/matthew/user.txt"

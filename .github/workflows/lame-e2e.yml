@@ -1,0 +1,91 @@
+name: Lame image and player E2E
+
+on:
+  push:
+    branches:
+      - main
+      - lab/htb-lame
+    paths:
+      - "labs/lame/**"
+      - "challenges/lame/**"
+      - ".github/workflows/lame-e2e.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "labs/lame/**"
+      - "challenges/lame/**"
+      - ".github/workflows/lame-e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lame:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install E2E client tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends smbclient python3-venv
+
+      - name: Install pinned SMB1 E2E client
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install --disable-pip-version-check pysmb==1.2.10
+
+      - name: Build single-container target
+        run: docker build --pull -t trytopwn/lame:e2e -f labs/lame/Dockerfile labs/lame
+
+      - name: Start target
+        run: docker run -d --name lame-e2e trytopwn/lame:e2e
+
+      - name: Wait for target health
+        run: |
+          for attempt in $(seq 1 40); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' lame-e2e)"
+            if [ "$status" = "healthy" ]; then
+              break
+            fi
+            if [ "$status" = "unhealthy" ]; then
+              docker logs lame-e2e
+              exit 1
+            fi
+            sleep 3
+          done
+          test "$(docker inspect --format='{{.State.Health.Status}}' lame-e2e)" = "healthy"
+
+      - name: Measure image size and idle resources
+        run: |
+          docker image inspect --format='image_bytes={{.Size}}' trytopwn/lame:e2e
+          docker stats --no-stream --format='memory={{.MemUsage}} pids={{.PIDs}}' lame-e2e
+
+      - name: Verify container restart idempotency
+        run: |
+          docker restart lame-e2e
+          for attempt in $(seq 1 40); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' lame-e2e)"
+            if [ "$status" = "healthy" ]; then
+              break
+            fi
+            if [ "$status" = "unhealthy" ]; then
+              docker logs lame-e2e
+              exit 1
+            fi
+            sleep 3
+          done
+          test "$(docker inspect --format='{{.State.Health.Status}}' lame-e2e)" = "healthy"
+
+      - name: Run external player E2E
+        run: |
+          CONTAINER_IP="$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' lame-e2e)"
+          LAME_HOST="$CONTAINER_IP" LAME_FTP_PORT=21 LAME_SSH_PORT=22 LAME_SMB139_PORT=139 LAME_SMB_PORT=445 LAME_DISTCC_PORT=3632 .venv/bin/python labs/lame/tests/e2e_test.py
+
+      - name: Cleanup
+        if: always()
+        run: docker rm -f lame-e2e >/dev/null 2>&1 || true

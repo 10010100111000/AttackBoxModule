@@ -69,11 +69,13 @@
         "Medium": 125
       },
       "by_status": {
-        "candidate_recorded": 81,
-        "existing_lab": 48,
-        "not_reviewed": 206,
-        "e2e_passed_pending_merge": 4,
-        "implementation_in_progress": 2
+        "candidate_recorded": 77,
+        "existing_lab": 51,
+        "not_reviewed": 204,
+        "completed": 3,
+        "merged_main_ghcr_published": 2,
+        "implementation_in_progress": 1,
+        "e2e_passed_pending_merge": 3
       }
     },
     "offsec_pg_linux": {
@@ -105,7 +107,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": null,
-    "note": "Previse 已完成并合并到 main（PR #269）。完整玩家 E2E、23 项 PR 全仓回归、主分支课程一致性和镜像构建检查均通过。GHCR 尚未发布；发布需显式 workflow dispatch。当前没有正在制作的 Lab，下一台靶机待选择。",
+    "note": "HTB BroScience 已完成、合并 main 并发布 GHCR 1.0.0。尚未选定下一台新靶机。",
     "items": [
       {
         "platform": "htb",
@@ -644,20 +646,117 @@
             "challenges/facts-linux/writeup.md"
           ]
         }
+      },
+      {
+        "platform": "htb",
+        "id": "linkvortex",
+        "name": "LinkVortex",
+        "status": "merged_main_ghcr_published",
+        "priority": "P1",
+        "branch": "lab/htb-linkvortex-rebuild-20261222",
+        "scope": "faithful_single_machine_reconstruction",
+        "source_url": "https://www.hackthebox.com/machines/linkvortex",
+        "writeup_url": "https://0xdf.gitlab.io/2025/04/12/htb-linkvortex.html",
+        "source_lock": "labs/linkvortex/SOURCE-LOCK.md",
+        "implementation_plan": "docs/research/LINKVORTEX_PRODUCTION_PLAN.md",
+        "intended_stages": [
+          "Ghost 5.58.0 public blog and development VHost source-metadata discovery",
+          "Ghost authenticated content-import vulnerability and production configuration disclosure",
+          "Local SSH user access through the disclosed service credential",
+          "Sudo-authorized symlink cleanup permission boundary and root-stage access"
+        ],
+        "note": "PR #379 merged into main as f7930768cdf9024a236d25cad83edc63c6354b4c. Main-branch full external Ghost CVE-2023-40028 -> SMTP credential -> Bob SSH/User Flag -> original double-symlink sudo cleanup -> root SSH/Root Flag E2E passed in CI #51039698599. Curriculum consistency #51039698762 passed. GHCR release v1.0.1 published from main metadata commit e02a3ad8cb9a6bc9855842aa99fd4bb6ed8327f9: ghcr.io/10010100111000/attackbox-labs:linkvortex-v1.0.1; immutable tag ghcr.io/10010100111000/attackbox-labs:linkvortex-sha-e02a3ad8cb9a; digest sha256:d46b396b04d015089e76c27a40e3cc4dfcca064836a08db8d4b911f58d7996b0. Previous immutable v1.0.0 remains recorded in image history. Image 336,201,761 bytes; runtime sample 581 MiB / 115 PIDs. Worker deployment remains a separate platform operation.",
+        "merge_status": "merged",
+        "pr_number": 379,
+        "merge_commit": "f7930768cdf9024a236d25cad83edc63c6354b4c",
+        "verification": {
+          "full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039698599",
+          "curriculum": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039698762",
+          "image_publish": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51040899070",
+          "main_commit": "e02a3ad8cb9a6bc9855842aa99fd4bb6ed8327f9",
+          "ghcr_image": "ghcr.io/10010100111000/attackbox-labs:linkvortex-v1.0.1",
+          "ghcr_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:linkvortex-sha-e02a3ad8cb9a",
+          "digest": "sha256:d46b396b04d015089e76c27a40e3cc4dfcca064836a08db8d4b911f58d7996b0",
+          "image_bytes": 336201761,
+          "runtime_memory": "581 MiB",
+          "pids": 115,
+          "main_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039698599",
+          "image_version": "1.0.1"
+        }
+      },
+      {
+        "platform": "htb",
+        "id": "broscience",
+        "name": "BroScience",
+        "status": "completed",
+        "priority": "P1",
+        "queue_order": 22,
+        "scope": "faithful_single_machine_reconstruction",
+        "source_url": "https://www.hackthebox.com/machines/broscience",
+        "writeup_url": "https://0xdf.gitlab.io/2023/04/08/htb-broscience.html",
+        "branch": "lab/htb-broscience",
+        "intended_stages": [
+          "Double URL decoding in the real image reader discloses PHP source",
+          "Time-seeded activation token and authenticated PHP user-prefs deserialization provide a www-data foothold",
+          "PostgreSQL MD5(NaCl + password) hash recovery and credential reuse provide SSH bill User access",
+          "Root cron renew_cert.sh reparses certificate Subject CN through bash -c, yielding Root"
+        ],
+        "skill_mapping": [
+          "file_read.double-decode",
+          "deserialization.magic-methods",
+          "information_disclosure.config-leak",
+          "information_disclosure.chain-credential",
+          "command_injection.basic-rce"
+        ],
+        "note": "HTB BroScience 已合并 main 并发布 GHCR 1.0.0。主分支完整玩家 E2E #51049878274、正常业务、桌面 Chromium 和重启持久性均通过；Web/User/Root 三枚 Flag 与 Manifest 一致。",
+        "challenges": [
+          "broscience-web",
+          "broscience-user",
+          "broscience-root"
+        ],
+        "verification": {
+          "full_chain_e2e": "passed",
+          "normal_business": "passed",
+          "restart_persistence": "passed",
+          "desktop_chromium": "passed",
+          "ghcr_publication": "published",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049878274",
+          "commit": "89fecd703e766fb61122522f73798053864016f7",
+          "pr_number": 377,
+          "merge_commit": "89fecd703e766fb61122522f73798053864016f7",
+          "image_version": "1.0.0",
+          "image": "ghcr.io/10010100111000/attackbox-labs:broscience-v1.0.0",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:broscience-sha-89fecd703e76",
+          "digest": "sha256:db42795cdb97f4e0106ba419a10867582a326805608d5ea6a17891afda0accf2",
+          "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049877825"
+        },
+        "merge_status": "merged_main_ghcr_published",
+        "pr_number": 377,
+        "merge_commit": "89fecd703e766fb61122522f73798053864016f7"
       }
     ],
-    "selected_next_new_lab": "previse",
+    "selected_next_new_lab": null,
     "active_lab": {
-      "id": "previse",
-      "branch": "lab/htb-previse",
-      "status": "implementation_in_progress",
-      "evidence": null,
+      "id": "broscience",
+      "branch": "lab/htb-broscience",
+      "status": "completed",
       "challenges": [
-        "previse-web",
-        "previse-root"
+        "challenges/broscience-web/健身社区的图片服务.md",
+        "challenges/broscience-user/社区账户与主机访问.md",
+        "challenges/broscience-root/证书维护任务审查.md"
       ],
-      "note": "Source First 已完成初步证据核对；单容器目标和两个渐进 Challenge 已建立。构建与独立玩家 E2E 尚待执行。",
-      "pull_request": null
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049878274",
+      "note": "PR #377 已合并 main；主分支完整 Web → User → Root E2E、正常业务、桌面 Chromium、重启持久性通过；GHCR 1.0.0 已发布。",
+      "pull_request": {
+        "number": 377,
+        "url": "https://github.com/10010100111000/AttackBoxModule/pull/377",
+        "merged": true,
+        "merge_commit": "89fecd703e766fb61122522f73798053864016f7"
+      },
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:broscience-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:broscience-sha-89fecd703e76",
+      "image_digest": "sha256:db42795cdb97f4e0106ba419a10867582a326805608d5ea6a17891afda0accf2",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049877825"
     }
   },
   "inventories": {
@@ -2343,13 +2442,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "07 Dec 2024",
-        "status": "not_reviewed",
+        "status": "merged_main_ghcr_published",
         "existing_lab_id": null,
-        "priority": null,
+        "priority": "P1",
         "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "Selected for single-machine reconstruction from the frozen candidate set; old stale branch was not reused.",
         "tags": [
           "subdomain",
           "ffuf",
@@ -2372,7 +2471,12 @@
           "apache-servertokens",
           "oscp-like-v3"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2025/04/12/htb-linkvortex.html"
+        "writeup_url": "https://0xdf.gitlab.io/2025/04/12/htb-linkvortex.html",
+        "branch": "lab/htb-linkvortex-rebuild-20261222",
+        "note": "PR #379 merged into main as f7930768cdf9024a236d25cad83edc63c6354b4c. Main-branch full external Ghost CVE-2023-40028 -> SMTP credential -> Bob SSH/User Flag -> original double-symlink sudo cleanup -> root SSH/Root Flag E2E passed in CI #51039698599. Curriculum consistency #51039698762 passed. GHCR release v1.0.1 published from main metadata commit e02a3ad8cb9a6bc9855842aa99fd4bb6ed8327f9: ghcr.io/10010100111000/attackbox-labs:linkvortex-v1.0.1; immutable tag ghcr.io/10010100111000/attackbox-labs:linkvortex-sha-e02a3ad8cb9a; digest sha256:d46b396b04d015089e76c27a40e3cc4dfcca064836a08db8d4b911f58d7996b0. Previous immutable v1.0.0 remains recorded in image history. Image 336,201,761 bytes; runtime sample 581 MiB / 115 PIDs. Worker deployment remains a separate platform operation.",
+        "merge_status": "merged",
+        "pr_number": 379,
+        "merge_commit": "f7930768cdf9024a236d25cad83edc63c6354b4c"
       },
       {
         "id": "blockblock",
@@ -5157,38 +5261,6 @@
           "parse-url"
         ],
         "writeup_url": "https://0xdf.gitlab.io/2023/04/15/htb-encoding.html"
-      },
-      {
-        "id": "broscience",
-        "name": "BroScience",
-        "platform": "htb",
-        "os": "Linux",
-        "difficulty": "Medium",
-        "release_date": "07 Jan 2023",
-        "status": "candidate_recorded",
-        "existing_lab_id": null,
-        "priority": null,
-        "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
-        "tags": [
-          "php",
-          "feroxbuster",
-          "file-read",
-          "directory-traversal",
-          "filter",
-          "wfuzz",
-          "dotdotpwn",
-          "psql",
-          "postgresql",
-          "php-deserialization",
-          "deserialization",
-          "hashcat",
-          "command-injection",
-          "openssl"
-        ],
-        "writeup_url": "https://0xdf.gitlab.io/2023/04/08/htb-broscience.html"
       },
       {
         "id": "vessel",
@@ -10579,23 +10651,62 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "14 Mar 2017",
-        "status": "candidate_recorded",
+        "status": "existing_lab",
         "existing_lab_id": null,
-        "priority": null,
+        "priority": "P1",
         "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "PR #376 已合并 main（merge commit 688807f82e73b302dbc86031eb08091dcaa608a3），两条独立外部玩家 Root 路径均通过 E2E；GHCR v1.0.0 已发布，immutable tag lame-sha-688807f82e73，digest sha256:41ce67365f219fe94e00dea0d762e3655ff829b3d84b20d40302bf24bc020b68。重建差异及运行资源数据见 note / implementation_evidence。",
         "tags": [
           "ftp",
           "vsftpd",
           "samba",
+          "smb",
+          "distcc",
+          "nmap",
+          "suid",
+          "command-injection",
           "searchsploit",
           "exploit",
           "metasploit",
           "oscp-like-v1"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2020/04/07/htb-lame.html"
+        "writeup_url": "https://0xdf.gitlab.io/2020/04/07/htb-lame.html",
+        "branch": "lab/htb-lame",
+        "source_review": {
+          "primary_writeup": "https://0xdf.gitlab.io/2020/04/07/htb-lame.html",
+          "official_machine": "https://www.hackthebox.com/machines/lame",
+          "evidence_note": "Original service/attack-path reconstruction cross-checked against the 0xdf Lame writeup and independent public Lame writeups. Original target: Ubuntu 8.04, vsftpd 2.3.4, OpenSSH 4.7p1, Samba 3.0.20, DistCC 2.18.3 and SUID Nmap 4.53."
+        },
+        "implementation_evidence": {
+          "workflow": ".github/workflows/lame-e2e.yml",
+          "status": "merged_main_ghcr_published",
+          "ci_scope": "Fresh-target external player E2E verifies FTP anonymous empty directory, SSH reachability, SMB 139/445 and anonymous tmp share behavior, Samba CVE-2007-2447 direct Root path, DistCC remote execution as daemon, User Flag retrieval, Nmap 4.53 SUID root mode, Nmap interactive Root path, and exact User/Root Manifest Flag values.",
+          "samba_full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039019416",
+          "distcc_full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039019416",
+          "ci_commit": "fc2227956ec58dbb852024514b2e2ca62f669920",
+          "ghcr_published": true,
+          "worker_deployed": false,
+          "merge_commit": "688807f82e73b302dbc86031eb08091dcaa608a3",
+          "pr_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51045527091",
+          "main_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51046932575",
+          "curriculum": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51045526582",
+          "image_build": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51045526614",
+          "image_bytes": 46536792,
+          "runtime_memory_mib": 5.898,
+          "runtime_pids": 12,
+          "published_image": "ghcr.io/10010100111000/attackbox-labs:lame-v1.0.0",
+          "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:lame-sha-688807f82e73",
+          "published_image_digest": "sha256:41ce67365f219fe94e00dea0d762e3655ff829b3d84b20d40302bf24bc020b68",
+          "published_image_version": "1.0.0",
+          "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51046932617",
+          "published_commit": "688807f82e73b302dbc86031eb08091dcaa608a3"
+        },
+        "merge_status": "merged_main_ghcr_published",
+        "pr_number": 376,
+        "merge_commit": "688807f82e73b302dbc86031eb08091dcaa608a3",
+        "note": "PR #376 已合并到 main，merge commit 688807f82e73b302dbc86031eb08091dcaa608a3。两条独立外部玩家 Root 路径均通过完整 E2E：Samba 3.0.20 username-map RCE -> Root；DistCC 2.18.3 -> daemon -> Nmap 4.53 SUID interactive -> Root。PR-head E2E 与 main 合并后 E2E 均通过；User/Root Manifest Flag 精确匹配，镜像构建、Healthcheck、重启幂等和课程/Challenge 合同校验通过。GHCR v1.0.0 已发布，immutable tag lame-sha-688807f82e73，digest sha256:41ce67365f219fe94e00dea0d762e3655ff829b3d84b20d40302bf24bc020b68。镜像 46,536,792 bytes，稳态内存 5.898 MiB，12 PIDs。重建差异：Debian Bookworm / OpenSSH 9.2p1；使用干净 vsftpd 2.3.4 上游源码，6200/tcp 关闭而非原机 firewall-filtered；使用 zsh sh-compatibility 保留 Nmap SUID effective-UID 行为。"
       },
       {
         "id": "registry",
@@ -12519,6 +12630,62 @@
         },
         "note": "PR #255 open and mergeable. Facts 1.1.0 three-Flag / seven-question extension passed independent player Web-to-Root E2E after syncing latest main (run 47979338121). GHCR has not been published.",
         "merge_status": "e2e_passed_pending_merge"
+      },
+      {
+        "id": "broscience",
+        "name": "BroScience",
+        "platform": "htb",
+        "os": "Linux",
+        "difficulty": "Medium",
+        "release_date": "07 Jan 2023",
+        "status": "merged_main_ghcr_published",
+        "existing_lab_id": null,
+        "priority": "P1",
+        "queue_order": 22,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "用户于 2026-12-22 选定；单容器复刻完成，主分支完整 Web → User → Root E2E、桌面 Chromium 和重启持久性通过；PR #377 已合并，GHCR 1.0.0 已发布。",
+        "tags": [
+          "php",
+          "feroxbuster",
+          "file-read",
+          "directory-traversal",
+          "filter",
+          "wfuzz",
+          "dotdotpwn",
+          "psql",
+          "postgresql",
+          "php-deserialization",
+          "deserialization",
+          "hashcat",
+          "command-injection",
+          "openssl"
+        ],
+        "writeup_url": "https://0xdf.gitlab.io/2023/04/08/htb-broscience.html",
+        "branch": "lab/htb-broscience",
+        "challenge_slugs": [
+          "challenges/broscience-web/健身社区的图片服务.md",
+          "challenges/broscience-user/社区账户与主机访问.md",
+          "challenges/broscience-root/证书维护任务审查.md"
+        ],
+        "merge_status": "merged_main_ghcr_published",
+        "pr_number": 377,
+        "merge_commit": "89fecd703e766fb61122522f73798053864016f7",
+        "implementation_evidence": {
+          "workflow": ".github/workflows/broscience-e2e.yml",
+          "status": "merged_main_full_chain_e2e_passed_ghcr_published",
+          "ci_scope": "One fresh target, one uninterrupted external player path: public Web entry -> Web Flag -> PostgreSQL hash recovery and SSH bill/User Flag -> certificate Subject CN command injection/Root Flag. The same run verifies normal community business, desktop Chromium navigation, service health and restart persistence.",
+          "full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049878274",
+          "ci_commit": "89fecd703e766fb61122522f73798053864016f7",
+          "ghcr_published": true,
+          "worker_deployed": false,
+          "ghcr_image": "ghcr.io/10010100111000/attackbox-labs:broscience-v1.0.0",
+          "ghcr_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:broscience-sha-89fecd703e76",
+          "ghcr_digest": "sha256:db42795cdb97f4e0106ba419a10867582a326805608d5ea6a17891afda0accf2",
+          "image_version": "1.0.0",
+          "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049877825"
+        },
+        "note": "PR #377 已合并到 main（commit 89fecd703e766fb61122522f73798053864016f7）。主分支独立玩家完整 Web → User → Root E2E #51049878274 通过；三枚 Flag 与 Release Manifest 精确一致，正常业务、桌面 Chromium、重启持久性通过。GHCR 已发布 broscience-v1.0.0 与不可变标签 broscience-sha-89fecd703e76，digest sha256:db42795cdb97f4e0106ba419a10867582a326805608d5ea6a17891afda0accf2。"
       }
     ],
     "offsec_pg_linux": [
@@ -13789,22 +13956,25 @@
   },
   "selected_next_new_lab": null,
   "active_lab": {
-    "id": "previse",
-    "branch": "lab/htb-previse",
+    "id": "broscience",
+    "branch": "lab/htb-broscience",
     "status": "completed",
     "challenges": [
-      "previse-web",
-      "previse-user",
-      "previse-root"
+      "challenges/broscience-web/健身社区的图片服务.md",
+      "challenges/broscience-user/社区账户与主机访问.md",
+      "challenges/broscience-root/证书维护任务审查.md"
     ],
-    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48520720822",
-    "note": "Previse 已通过 PR #269 合并到 main（commit 134f02c3a031530ce91c721de17454174f924ce6）。专用完整玩家 E2E #126、PR-wide 23/23 检查和主分支课程一致性通过。五枚 Flag、七道 Quiz、三个累计 Challenge、正常业务、桌面 Chromium、重启与镜像安全验收全部完成。GHCR 未发布，需显式 workflow dispatch；Worker 部署不在本次范围。",
+    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049878274",
+    "note": "PR #377 已合并 main；主分支完整 Web → User → Root E2E、正常业务、桌面 Chromium、重启持久性通过；GHCR 1.0.0 已发布。",
     "pull_request": {
-      "number": 269,
-      "url": "https://github.com/10010100111000/AttackBoxModule/pull/269",
-      "draft": false,
+      "number": 377,
+      "url": "https://github.com/10010100111000/AttackBoxModule/pull/377",
       "merged": true,
-      "merge_commit": "134f02c3a031530ce91c721de17454174f924ce6"
-    }
+      "merge_commit": "89fecd703e766fb61122522f73798053864016f7"
+    },
+    "published_image": "ghcr.io/10010100111000/attackbox-labs:broscience-v1.0.0",
+    "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:broscience-sha-89fecd703e76",
+    "image_digest": "sha256:db42795cdb97f4e0106ba419a10867582a326805608d5ea6a17891afda0accf2",
+    "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049877825"
   }
 }

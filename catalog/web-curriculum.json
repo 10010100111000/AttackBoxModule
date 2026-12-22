@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-22",
-  "main_snapshot_commit": "c2b729e3f1a345b1442d7174063ed1f79e43fff9",
+  "main_snapshot_commit": "dfd525c68d3022667339d25d6e22da3a5d937f4a",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -2249,6 +2249,36 @@
       "e2e_ci_type": "dedicated_lab_web_only_full_chain"
     },
     {
+      "id": "lame",
+      "path": "labs/lame",
+      "track": "network-services",
+      "provisional_difficulty": "easy",
+      "primary_category": "service_pivot",
+      "secondary_categories": [],
+      "validated_skills": [],
+      "implemented_skills": [],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51046932575",
+      "note": "HTB Lame reconstruction includes real upstream Samba 3.0.20, DistCC 2.18.3, Nmap 4.53 and clean upstream vsftpd 2.3.4 builds. External full-chain E2E on the merged main commit passed: Samba username-map RCE -> Root; and DistCC -> daemon -> SUID Nmap interactive -> Root. Both paths retrieved and matched User/Root Manifest Flags. GHCR v1.0.0 is published as ghcr.io/10010100111000/attackbox-labs:lame-v1.0.0 (immutable lame-sha-688807f82e73; digest sha256:41ce67365f219fe94e00dea0d762e3655ff829b3d84b20d40302bf24bc020b68). Known variances: Debian Bookworm rather than Ubuntu 8.04; OpenSSH 9.2p1 rather than 4.7p1; clean vsftpd 2.3.4 source omits the compromised archive's local 6200 listener (closed rather than firewall-filtered); zsh is used as /bin/sh to preserve historical SUID shell behavior under the modern base.",
+      "variant_profile": {
+        "technology": "Debian bookworm-slim; Samba 3.0.20; DistCC 2.18.3; Nmap 4.53; vsftpd 2.3.4; OpenSSH 9.2p1",
+        "initial_discovery": "Port and version reconnaissance across FTP 21, SSH 22, SMB 139/445 and DistCC 3632; anonymous FTP is an empty rabbit hole",
+        "key_constraint_or_mechanism": "Samba 3.0.20 username map script command execution (CVE-2007-2447), DistCC remote command execution as daemon, and SUID Nmap 4.53 interactive shell escape",
+        "attack_path": "Independent routes from a fresh target: SMB username-map script -> root; or DistCC -> daemon -> SUID Nmap interactive mode -> root",
+        "incremental_learning_value": "Distinguishes a misleading legacy FTP entry from reachable attack surface, then compares two independent network-service footholds and a local SUID privilege boundary.",
+        "confidence": "external_full_chain_e2e_passed_with_documented_reconstruction_variances"
+      },
+      "skill_mapping_stage": "full_chain_e2e_passed",
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/lame-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51046932575",
+      "e2e_ci_commit": "688807f82e73b302dbc86031eb08091dcaa608a3",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "lame"
+      ]
+    },
+    {
       "id": "ledger",
       "path": "labs/ledger",
       "track": "web",
@@ -2291,6 +2321,116 @@
       "skill_mapping_stage": "three_independent_fresh_seller_http_stages_and_cumulative_flags_verified"
     },
     {
+      "id": "linkvortex",
+      "path": "labs/linkvortex",
+      "track": "web",
+      "provisional_difficulty": "easy",
+      "primary_category": "cms_vulnerability",
+      "secondary_categories": [
+        "file_read",
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "information_disclosure.config-leak",
+        "information_disclosure.chain-credential"
+      ],
+      "implemented_skills": [
+        "cms_vulnerability.ghost-cve-2023-40028",
+        "service_pivot.smtp-credential-to-ssh",
+        "service_pivot.double-symlink-to-root"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039698599",
+      "note": "Main-branch CI #51039698599 passes the complete external Ghost CVE-2023-40028 -> SMTP credential -> Bob SSH/User Flag -> original double-symlink sudo cleanup -> root SSH/Root Flag chain, plus Ghost normal business, Chromium, restart persistence and exact Manifest checks. PR #379 merged as f7930768cdf9024a236d25cad83edc63c6354b4c; curriculum CI #51039698762 passed. GHCR v1.0.1 and immutable SHA tag published; digest sha256:d46b396b04d015089e76c27a40e3cc4dfcca064836a08db8d4b911f58d7996b0.",
+      "skill_mapping_stage": "full_chain_e2e_and_standalone_challenge_contracts_validated",
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/linkvortex-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039698599",
+      "e2e_ci_commit": "f7930768cdf9024a236d25cad83edc63c6354b4c",
+      "variant_profile": {
+        "technology": "Ghost CMS 5.58.0 on Ubuntu 22.04, MySQL, Apache and OpenSSH",
+        "initial_discovery": "Public BitByBit Hardware blog and separate development VHost exposing Git metadata",
+        "key_constraint_or_mechanism": "Authenticated Ghost ZIP import symlink handling, production mail credential disclosure, credential reuse and a sudo-authorized symlink cleanup script",
+        "attack_path": "Development source discovery -> Ghost authenticated file read -> SMTP credential -> Bob SSH -> cleanup-script symlink boundary -> Root",
+        "incremental_learning_value": "CMS-level arbitrary file read and exposed source metadata lead into a real service credential pivot; the later privilege boundary is a sudo-scoped file-handling flaw rather than a conventional SUID binary",
+        "confidence": "full_external_player_chain_verified"
+      },
+      "e2e_ci_type": "dedicated_lab_full_chain"
+    },
+    {
+      "id": "mailroom",
+      "path": "labs/mailroom",
+      "track": "web",
+      "provisional_difficulty": "hard",
+      "primary_category": "xss",
+      "secondary_categories": [
+        "nosql",
+        "cors",
+        "command_injection",
+        "auth_session",
+        "information_disclosure"
+      ],
+      "validated_skills": [
+        "xss.stored",
+        "xss.cross-user-action",
+        "cors.credentialed-cors",
+        "nosql.operator-auth-bypass",
+        "nosql.regex-filter",
+        "command_injection.basic-rce",
+        "information_disclosure.chain-credential"
+      ],
+      "implemented_skills": [
+        "xss.stored",
+        "xss.cross-user-action",
+        "cors.credentialed-cors",
+        "nosql.operator-auth-bypass",
+        "nosql.regex-filter",
+        "command_injection.basic-rce",
+        "information_disclosure.chain-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51033760038",
+      "note": "Mailroom one-target cumulative Web -> User -> Root main-branch E2E #101 passed from one fresh target with an independent non-root network player. It verified the real Chromium stored-XSS review, credentialed CORS/XSRF path, MongoDB operator/regex authentication bypass, Tristan SSH and mailbox 2FA, inquiry command injection, Gitea remote credential disclosure, Matthew credential reuse, live kpcli strace including the original backspace input, all five KeePass Root-group entries, and the actual Root Flag. The same run restarted that target and verified MongoDB inquiries/files, runtime secrets, KeePass database, public pages, Gitea repository and external Staff Panel denial. Image size 646,393,542 bytes; peak full-chain memory 387.7 MiB and 169 PIDs; after restart 382.5 MiB and 147 PIDs. Hostnames are mapped to the platform's .ttp namespace.",
+      "variant_profile": {
+        "technology": "Debian 12, Apache/PHP, MongoDB 7.0, Gitea 1.22.0, Chromium reviewer, OpenSSH, kpcli 3.8.1, KDBX3 and strace",
+        "initial_discovery": "Public mailroom business website and customer inquiry form; a real Chromium reviewer processes submitted inquiries",
+        "key_constraint_or_mechanism": "Stored XSS in reviewed inquiry -> credentialed cross-origin staff-panel access -> MongoDB operator/regex authentication bypass -> local mailbox 2FA -> inquiry command injection -> Gitea remote credential disclosure -> credential reuse -> strace of a live kpcli password read with backspace interpretation -> KeePass Root entry",
+        "attack_path": "Public mailroom site -> stored inquiry XSS in Chromium -> credentialed CORS/XSRF -> NoSQL operator/regex auth bypass -> Tristan SSH -> mailbox 2FA -> staff review session -> inquiry command injection -> Gitea staffroom remote credential -> Matthew SSH/User Flag -> live kpcli strace -> KeePass KDBX3 -> root acc credential -> su/Root Flag",
+        "incremental_learning_value": "One coherent Web-to-Linux chain combining real browser review, CORS trust, NoSQL authentication bypass, regex side-channel, mailbox-backed 2FA, command injection, Git credential reuse and Linux process tracing. The Web Challenge and Root Challenge can each start from a fresh initial target; one cumulative full-chain E2E verifies the shared prefix and every Flag.",
+        "confidence": "Main-branch independent non-root player E2E #101 passed all Web, User and Root Flags in one uninterrupted fresh-target run; same-run restart persistence and external service-boundary checks passed. GHCR v1.0.0 was published by main image workflow #3385."
+      },
+      "skill_mapping_stage": "single_target_cumulative_web_user_root_player_e2e_and_restart_persistence_passed",
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/mailroom-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51033760038",
+      "e2e_ci_commit": "9647768affff8b173cb14b5d973a1222c0824981",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "challenges/mailroom-web/Mailroom Web.md",
+        "challenges/mailroom-root/Mailroom Root.md"
+      ],
+      "challenge_categories": {
+        "challenges/mailroom-web/Mailroom Web.md": "Web Security",
+        "challenges/mailroom-root/Mailroom Root.md": "Linux Privilege Escalation"
+      },
+      "staged_flag_e2e": {
+        "status": "passed",
+        "web": "passed",
+        "user": "passed",
+        "root": "passed",
+        "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51033760038",
+        "scope": "Main-branch independent non-root player E2E #101 passed on one fresh target. The uninterrupted Root Challenge path starts at the public Web entry and obtains Web, User and Root Flags in order; the Web Challenge is the same independently playable initial prefix. The same run restarts the target and checks service/data persistence."
+      },
+      "release_version": "1.0.0",
+      "release_manifest": "labs/mailroom/flags/releases/1.0.0.json",
+      "image_size_bytes": 646392606,
+      "runtime_memory_mib": 385.9,
+      "runtime_pids": 165,
+      "post_restart_memory_mib": 381,
+      "post_restart_pids": 147
+    },
+    {
       "id": "metatwo",
       "path": "labs/metatwo",
       "track": "web",
@@ -2329,8 +2469,8 @@
       "skill_mapping_stage": "bookingpress_sqli_wordpress_media_wav_ixml_xxe_ftp_ssh_passpie_full_chain_e2e_passed",
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/metatwo.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51003560920",
-      "e2e_ci_commit": "70ff365b7d630ea40633897841533e61bd7e8844",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51005090413",
+      "e2e_ci_commit": "d37ce092cf50f7b42278f54eab756763311e101e",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "challenge_slugs": [
         "challenges/metatwo/MetaTwo.md"
@@ -3911,6 +4051,68 @@
       "e2e_ci_workflow": ".github/workflows/zipping-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
       "e2e_ci_commit": "608bad731ce0a687885f170f1a9382687f185783"
+    },
+    {
+      "id": "broscience",
+      "path": "labs/broscience",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "file_read",
+      "secondary_categories": [
+        "deserialization",
+        "information_disclosure",
+        "command_injection",
+        "auth_session"
+      ],
+      "validated_skills": [
+        "file_read.double-decode",
+        "deserialization.magic-methods",
+        "information_disclosure.config-leak",
+        "information_disclosure.chain-credential",
+        "command_injection.basic-rce"
+      ],
+      "implemented_skills": [
+        "file_read.double-decode",
+        "deserialization.magic-methods",
+        "information_disclosure.config-leak",
+        "information_disclosure.chain-credential",
+        "command_injection.basic-rce"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049878274",
+      "note": "HTB BroScience 单容器复刻，已在主分支通过一台全新目标上的完整 Web → User → Root 玩家攻击链。真实双重 URL 解码读取 PHP 源码、时间种子激活码、已认证 AvatarInterface::__wakeup 文件写入、PostgreSQL MD5(NaCl + password) 离线恢复、bill SSH、证书 Subject CN 二次 Bash 解析均取得对应 Flag。桌面 Chromium 正常页面/导航、注册激活、评论、资料修改、登出重登、容器重启持久性均通过。Web Flag 是 TryToPwn 新增业务记录；原题 User/Root 权限边界保留。PR #377 已合并，GHCR 1.0.0 已发布。",
+      "variant_profile": {
+        "technology": "Debian Bullseye, Apache, PHP 7.4, PostgreSQL 13, OpenSSH, cron, OpenSSL",
+        "initial_discovery": "直接访问目标 IP 的 HTTP/HTTPS 默认站点；无额外 VHost",
+        "key_constraint_or_mechanism": "双重 URL 解码绕过路径过滤；登录后 user-prefs 反序列化；srand(time()) 激活码；MD5(NaCl + password)；Root 证书 Subject CN 被二次 Bash 解析",
+        "attack_path": "Image path double-decode -> PHP source disclosure -> time-seeded activation -> authenticated AvatarInterface::__wakeup -> www-data Web Flag -> PostgreSQL hash -> offline recovery -> SSH bill/User Flag -> Root cron certificate CN command injection -> Root Flag",
+        "incremental_learning_value": "三道独立起步的渐进 Challenge，覆盖真实 PHP 文件读取与反序列化、账户/凭据分析、SSH 初始访问和 Linux Cron/证书处理权限边界",
+        "confidence": "Main-branch run #51049878274 passed one fresh-target Web -> User -> Root player path, normal business flows, desktop Chromium smoke, and restart persistence."
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/broscience-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049878274",
+      "challenge_slugs": [
+        "challenges/broscience-web/健身社区的图片服务.md",
+        "challenges/broscience-user/社区账户与主机访问.md",
+        "challenges/broscience-root/证书维护任务审查.md"
+      ],
+      "staged_flag_e2e": {
+        "status": "passed",
+        "web": "passed",
+        "user": "passed",
+        "root": "passed",
+        "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049878274",
+        "scope": "One fresh target, one uninterrupted player path: public Web entry -> Web Flag -> PostgreSQL hash recovery and SSH bill/User Flag -> certificate CN command injection/Root Flag. The same run verifies normal community business, desktop Chromium navigation, service health and restart persistence. The integrated Root Challenge accumulates Web, User and Root Flags; Web and User Challenges remain independently startable from the public entry."
+      },
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "skill_mapping_stage": "single_target_cumulative_web_user_root_player_e2e_and_restart_persistence_passed",
+      "e2e_ci_commit": "89fecd703e766fb61122522f73798053864016f7",
+      "challenge_categories": {
+        "challenges/broscience-web/健身社区的图片服务.md": "Web Security",
+        "challenges/broscience-user/社区账户与主机访问.md": "Linux Fundamentals",
+        "challenges/broscience-root/证书维护任务审查.md": "Linux Privilege Escalation"
+      }
     }
   ],
   "backlog": [

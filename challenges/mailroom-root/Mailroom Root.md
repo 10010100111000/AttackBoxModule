@@ -9,7 +9,7 @@ lab: mailroom
 
 Mailroom 主机需要进行一次独立的权限边界评估。请从公开网站开始，检查应用服务、本地账户及日常维护进程，确认普通账户能否访问受保护的系统资源。
 
-入口：`http://mailroom.trytopwn.test/`。请先将该主机名解析到当前靶机地址。
+入口：`http://mailroom.ttp/`。请先将该主机名解析到当前靶机地址。
 
 ~~~quiz
 title: 员工认证处理文件
@@ -18,6 +18,17 @@ prompt: |
   在 Mailroom 的员工应用源码中，负责登录和二次验证令牌处理的 PHP 文件名是什么？
 answer: "auth.php"
 match: ignore-case
+~~~
+
+~~~quiz
+title: 客户咨询审核记录
+kind: flag
+prompt: |
+  提交从 Mailroom 客户咨询审核流程中取得的完整 Flag。
+answer: "TTP{mailroom_web_review_7c2e9a41}"
+match: trim
+hint: |
+  留意员工审核页面读取客户咨询时，应用服务账户能够访问的业务数据。
 ~~~
 
 ~~~quiz

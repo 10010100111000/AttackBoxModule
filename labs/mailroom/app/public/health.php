@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../bootstrap.php';
+require_once '/opt/mailroom/app/bootstrap.php';
 try {
     mailroom_db()->command(['ping' => 1]);
     header('Content-Type: application/json');

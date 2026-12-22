@@ -1,0 +1,6 @@
+FROM python:3.12-slim
+RUN pip install --no-cache-dir requests==2.32.5 paramiko==3.5.1
+WORKDIR /opt/mailroom-e2e
+COPY e2e.py /opt/mailroom-e2e/e2e.py
+USER 65534:65534
+ENTRYPOINT ["python3", "/opt/mailroom-e2e/e2e.py"]

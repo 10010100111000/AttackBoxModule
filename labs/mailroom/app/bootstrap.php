@@ -31,7 +31,7 @@ function mailroom_layout(string $title, string $body): void
       .muted{color:#687985;font-size:.92rem}
       footer{text-align:center;color:#6b7780;padding:32px}
     </style></head><body>';
-    echo '<header><div><strong>Mailroom</strong> <span class="muted">Enterprise Mail Services</span></div>';
+    echo '<header><div><strong>Mailroom</strong> <span class="muted">Mail & Parcel Services</span></div>';
     echo '<nav><a href="/">Home</a><a href="/services.php">Services</a><a href="/about.php">About</a><a href="/status.php">Status</a><a href="/contact.php">Contact</a></nav></header>';
-    echo '<main>' . $body . '</main><footer>Mailroom Communications Ltd. · mailroom.trytopwn.test</footer></body></html>';
+    echo '<main>' . $body . '</main><footer>Mailroom Communications Ltd. · mailroom.ttp</footer></body></html>';
 }

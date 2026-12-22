@@ -66,3 +66,7 @@ HTB Perfection 已通过 PR #194 合并 main（commit `c57939049814708940f62811d
 ## Java
 
 Java/Spring/Tomcat 保留为最后方向；非 Java 单机候选先逐台完成。
+
+## 最近完成的靶机
+
+**HTB BroScience** 已完成单容器复刻，三个独立起步 Challenge 覆盖 Web、User、Root 三枚 Flag。主分支完整玩家 E2E [#51049878274](https://github.com/10010100111000/AttackBoxModule/actions/runs/51049878274)、桌面 Chromium 正常业务和重启持久性通过。PR #377 已合并，GHCR 已发布 `broscience-v1.0.0`，digest `sha256:db42795cdb97f4e0106ba419a10867582a326805608d5ea6a17891afda0accf2`。

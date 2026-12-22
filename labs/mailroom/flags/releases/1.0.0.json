@@ -2,6 +2,12 @@
   "version": "1.0.0",
   "lab": "mailroom",
   "flags": {
+    "web": {
+      "value": "TTP{mailroom_web_review_7c2e9a41}",
+      "location": "/var/www/mailroom/web.txt",
+      "owner": "www-data:www-data",
+      "mode": "0640"
+    },
     "user": {
       "value": "TTP{mailroom_user_matthew_8f3a1c2d}",
       "location": "/home/matthew/user.txt",

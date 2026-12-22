@@ -8,16 +8,21 @@ $mailroom = $client->selectDatabase('mailroom');
 $backend = $client->selectDatabase('backend_panel');
 
 $mailroom->inquiries->createIndex(['reviewed' => 1, 'createdAt' => 1]);
-$backend->users->createIndex(['email' => 1]);
+$backend->users->createIndex(['email' => 1], ['unique' => true]);
 $backend->tokens->createIndex(['token' => 1], ['unique' => true]);
 $backend->tokens->createIndex(['createdAt' => 1], ['expireAfterSeconds' => 3600]);
 
+$tristanPassword = getenv('MAILROOM_TRISTAN_PASSWORD');
+if (!is_string($tristanPassword) || $tristanPassword === '') {
+    throw new RuntimeException('MAILROOM_TRISTAN_PASSWORD is required for the initial staff seed');
+}
+
 $backend->users->updateOne(
-    ['email' => 'tristan@mailroom.htb'],
-    ['$setOnInsert' => [
+    ['email' => 'tristan@mailroom.ttp'],
+    ['$set' => [
         'username' => 'tristan',
-        'email' => 'tristan@mailroom.htb',
-        'password' => getenv('MAILROOM_TRISTAN_PASSWORD') ?: '',
+        'email' => 'tristan@mailroom.ttp',
+        'password' => $tristanPassword,
         'role' => 'admin'
     ]],
     ['upsert' => true]
@@ -30,7 +35,7 @@ if ($mailroom->inquiries->countDocuments() === 0) {
             'name' => 'Alice Vance',
             'email' => 'alice@partner.example',
             'title' => 'Relay configuration',
-            'message' => 'Please confirm SPF propagation for our relay domain.',
+            'message' => 'Please confirm the collection window for our office parcels.',
             'reviewed' => true,
             'createdAt' => new MongoDB\BSON\UTCDateTime(strtotime('2023-04-10T09:00:00Z') * 1000)
         ],
@@ -39,7 +44,7 @@ if ($mailroom->inquiries->countDocuments() === 0) {
             'name' => 'Bob Mercer',
             'email' => 'bob@northstar.example',
             'title' => 'DKIM rotation',
-            'message' => 'Could you share the next DKIM rotation window?',
+            'message' => 'Could you confirm the delivery status of the signed documents?',
             'reviewed' => true,
             'createdAt' => new MongoDB\BSON\UTCDateTime(strtotime('2023-04-12T14:30:00Z') * 1000)
         ]

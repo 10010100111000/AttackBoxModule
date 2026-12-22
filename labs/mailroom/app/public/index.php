@@ -1,13 +1,13 @@
 <?php
-require_once __DIR__ . '/../bootstrap.php';
+require_once '/opt/mailroom/app/bootstrap.php';
 mailroom_layout('Mailroom', '
-  <section class="card"><h1>Reliable enterprise mail routing</h1>
-    <p>Mailroom provides managed SMTP relay, spam filtering and internal correspondence archiving for distributed teams.</p>
-    <p class="muted">Our operations team reviews external inquiries before they are routed to the appropriate department.</p>
+  <section class="card"><h1>Mail and parcel services for local businesses</h1>
+    <p>Mailroom Inc. helps teams manage incoming correspondence, scheduled collections and day-to-day parcel dispatch.</p>
+    <p class="muted">Our operations staff review customer enquiries and coordinate requests with the appropriate team.</p>
   </section>
   <section class="grid">
-    <article class="card"><h2>SMTP Relay</h2><p>Dedicated outbound queues with DKIM/SPF signing and delivery telemetry.</p></article>
-    <article class="card"><h2>Header Inspection</h2><p>Automated diagnostics help staff verify MX records and mail routing paths.</p></article>
-    <article class="card"><h2>Correspondence Archive</h2><p>Customer inquiries are retained for compliance and service quality review.</p></article>
+    <article class="card"><h2>Mail Collection</h2><p>Scheduled collection, sorting and secure handling of business correspondence.</p></article>
+    <article class="card"><h2>Parcel Handling</h2><p>Receiving, processing and dispatching parcels for offices and partner businesses.</p></article>
+    <article class="card"><h2>Document Dispatch</h2><p>Reliable handling of important documents, delivery requests and return mail.</p></article>
   </section>
 ');
