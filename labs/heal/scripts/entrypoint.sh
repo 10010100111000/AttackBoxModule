@@ -30,14 +30,12 @@ if ! runuser -u postgres -- psql -d survey -tAc "SELECT to_regclass('public.lime
 fi
 
 if [ ! -s /var/lib/ttp/heal/survey-id ]; then
-    apachectl start
-    for attempt in $(seq 1 40); do
-        code="$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: take-survey.heal.ttp' http://127.0.0.1:8080/ || true)"
-        if [ "$code" = "200" ] || [ "$code" = "302" ]; then break; fi
-        sleep 1
-    done
-    php /usr/local/lib/heal-seed-survey.php
-    apachectl stop
+    survey_id="$(runuser -u www-data -- /bin/sh -c 'cd /var/www/limesurvey && php application/commands/console.php healseedsurvey /opt/heal/sample-survey.lss')"
+    case "$survey_id" in
+        ''|*[!0-9]*) echo "LimeSurvey CLI import returned an invalid survey ID: $survey_id" >&2; exit 1 ;;
+    esac
+    printf '%s\n' "$survey_id" > /var/lib/ttp/heal/survey-id
+    printf '{"surveyId":%s}\n' "$survey_id" > /home/ralph/resume-builder-frontend/public/survey.json
 fi
 
 runuser -u ralph -- bash -lc 'cd /home/ralph/resume-builder && RAILS_ENV=production bundle exec rails db:prepare'

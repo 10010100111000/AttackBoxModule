@@ -79,7 +79,7 @@ COPY config/supervisord.conf /etc/supervisor/conf.d/heal.conf
 COPY config/sshd_config /etc/ssh/sshd_config
 COPY scripts/entrypoint.sh /usr/local/bin/heal-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/heal-healthcheck
-COPY scripts/seed-survey.php /usr/local/lib/heal-seed-survey.php
+COPY scripts/HealSeedSurveyCommand.php /var/www/limesurvey/application/commands/HealSeedSurveyCommand.php
 COPY flags/ /opt/heal/flags/
 
 RUN printf 'ron:AdmiDi0_pA$$w0rd\n' | chpasswd \
