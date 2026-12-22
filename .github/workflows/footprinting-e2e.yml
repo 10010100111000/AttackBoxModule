@@ -7,6 +7,7 @@ on:
     paths:
       - "labs/footprinting/**"
       - "challenges/footprinting-ftp/**"
+      - "challenges/footprinting-smb/**"
       - "docs/NETWORK_SERVICES_LAB_DESIGN.md"
       - ".github/workflows/footprinting-e2e.yml"
   pull_request:
