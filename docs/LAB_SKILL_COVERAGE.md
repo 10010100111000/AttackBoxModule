@@ -9,8 +9,8 @@
 
 ## Overall coverage
 
-- **77** Labs in the current catalog: **74 Web Labs** and **3 non-Web/service Labs**.
-- **71 / 74** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
+- **78** Labs in the current catalog: **75 Web Labs** and **3 non-Web/service Labs**.
+- **71 / 75** Web Labs declare `validated_skills`; **4** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **96 / 222** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
 - **234** passing Lab-to-skill mappings across those 96 skills.
@@ -66,6 +66,7 @@
 | **bashed** | exposed_interface | 主要训练 Web 暴露入口，而非普通命令注入表单 | `exposed_interface.webshell-discovery` | — | E2E 通过 |
 | **bike** | ssti | 理解服务端模板与用户输入的边界，识别不安全的模板渲染及其安全影响。 | `ssti.object-access` | — | E2E 通过 |
 | **boardlight** | cms_vulnerability, http_host, auth_session, information_disclosure, service_pivot | Website CMS code injection plus honest normal web business workflows, credential reuse, SSH and local permissions in one target | `http_host.host-recon`<br>`exposed_interface.default-credentials`<br>`cms_vulnerability.dolibarr-website-code-injection`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
+| **broscience** | file_read, deserialization, information_disclosure, command_injection, auth_session | 三道独立起步的渐进 Challenge，覆盖 PHP 文件读取与反序列化、凭据恢复、SSH 和证书维护任务权限边界。 | — | `file_read.double-decode`<br>`deserialization.magic-methods`<br>`information_disclosure.config-leak`<br>`information_disclosure.chain-credential`<br>`command_injection.basic-rce` | 待验收 |
 | **bountyhunter** | xxe | 与反序列化不同，不以 eval 当反序列化覆盖 | `xxe.file-read` | — | E2E 通过 |
 | **cap** | idor, auth_session | IDOR 对象授权场景 | `idor.direct-object-access` | — | E2E 通过 |
 | **caption** | http_protocol, xss, ssrf, file_read, command_injection, service_pivot, information_disclosure | A single connected hard machine teaches cross-user cache poisoning and browser-side XSS, HTTP/2 cleartext request tunneling, SSRF to an internal file service, encoded path traversal, SSH pivoting, and a real Thrift command-injection privilege boundary. | `cache_poisoning.unkeyed-headers`<br>`cache_poisoning.cross-user-poison`<br>`xss.blind`<br>`request_smuggling.request-tunneling`<br>`ssrf.internal-service-chain`<br>`file_read.path-traversal`<br>`command_injection.escape-context`<br>`service_pivot.ssh-tunneling`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
