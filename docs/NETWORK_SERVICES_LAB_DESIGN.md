@@ -467,3 +467,60 @@ Windows RDP、WinRM、AD/Kerberos、IPMI、Oracle TNS、MSSQL。它们不属于�
 - 不把上述用户名文件、RockYou 原始文件或任何截取字典复制进靶机镜像，也不在容器启动时下载。用户名只用于设计/初始化确定性账户；密码只分配给明确需要凭据考察的服务账户。
 - 不对每个服务统一使用同一密码；各服务目标独立，不能依赖其他服务泄露的凭据。
 - 如果 AttackBox 侧没有可用的 RockYou 字典或常用工具，先核实其工具/字典环境并提出单独的 AttackBox 资源需求；不能把字典塞进目标容器来绕过。
+
+
+## 23. 端口规划草案
+
+端口仅作为后续实现和 E2E 的规划基线，最终按真实组件默认端口和必要性确认。不要为了展示覆盖面额外打开没有独立 Flag 的端口。
+
+| 服务 | 默认候选端口 | 传输 | 独立 Flag |
+|---|---:|---|---|
+| FTP | 21 | TCP | 必须 |
+| SSH / SFTP | 22 | TCP | 必须 |
+| Telnet | 23 | TCP | 必须 |
+| SMTP | 25 | TCP | 必须 |
+| DNS | 53 | TCP + UDP | 必须 |
+| HTTP / WebDAV | 80 | TCP | 必须 |
+| POP3 | 110 | TCP | 必须 |
+| IMAP | 143 | TCP | 必须 |
+| SMB | 139、445 | TCP | 必须 |
+| TFTP | 69 | UDP | 必须 |
+| SNMP | 161 | UDP | 必须 |
+| LDAP | 389 | TCP | 必须 |
+| rsync | 873 | TCP | 必须 |
+| MariaDB / MySQL | 3306 | TCP | 必须 |
+| distccd | 3632 | TCP | 必须（若纳入） |
+| PostgreSQL | 5432 | TCP | 必须 |
+| IRC | 6667 | TCP | 必须（若纳入） |
+| AJP | 8009 | TCP | 必须（若纳入） |
+| Redis | 6379 | TCP | 必须 |
+| RMI Registry | 1099 | TCP | 必须（若纳入） |
+| Memcached | 11211 | TCP | 必须 |
+| MongoDB | 27017 | TCP | 必须（若纳入） |
+| RADIUS Authentication / Accounting | 1812、1813 | UDP | 必须（若纳入） |
+| VNC | 5900 | TCP | 必须（若纳入） |
+| rlogin / rsh / rexec | 513 / 514 / 512 | TCP | 每个实际开放的协议分别必须 |
+
+说明：
+- DNS 的 TCP/UDP 是同一 DNS 服务的两种传输，不重复设置两枚 Flag；E2E 应分别确认必要的 UDP 查询与 TCP AXFR 行为。
+- SMB 的 139/445 是同一 SMB 教学目标的不同承载端口，不重复设置 Flag；必须确认实际提供的 SMB 方言与匿名/认证行为。
+- RADIUS 的 1812/1813 分别是认证和计费协议端口。如果只实现认证练习，就不要开放 1813；如果两者都开放，则两者都必须有独立 Flag。
+- R-services 不应默认三个端口全开；每个协议都要有独立目标，未设计 Flag 的端口必须关闭。
+- 端口清单应与 Dockerfile EXPOSE、真实监听 socket、Healthcheck、E2E 扫描结果保持一致。
+
+## 24. 资源预算与验收策略
+
+当前平台 TargetConfig 默认 512 MB / 1 CPU / 256 PIDs，单个目标可由管理员配置更高配额（最高 8192 MB、8 CPU、4096 PIDs）。多服务目标应先在默认配额下测量；若不够，给该 Lab 单独设置有证据支持的资源值，不假定所有学员环境都能承受 2–4 GB。
+
+资源验收至少记录：
+- 全部服务冷启动时间和达到 healthy 的时间；
+- 全部服务运行后的空闲 RSS / 容器内存；
+- 每个服务单独访问时的峰值内存；
+- 多服务同时接受枚举/连接时的峰值；
+- 容器 PID 数量和 CPU；
+- 重启后服务与 Flag 状态是否保持；
+- 在配置的 TargetConfig 配额下是否发生 OOM、启动超时或服务反复重启。
+
+优先考虑低常驻开销的 daemon、单进程配置和轻量数据库初始化。MongoDB、PostgreSQL、MariaDB、Java RMI、VNC 桌面等资源成本较高的组件应通过实测决定是否进入同一镜像；不能只看镜像压缩体积。
+
+如果所有 A 组服务不能在合理资源内稳定共存，应按教学价值和实际成本调整最终范围；不得删掉某服务的 Flag 或把服务改成静态模拟来伪造“全覆盖”。
