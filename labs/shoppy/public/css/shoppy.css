@@ -1,0 +1,94 @@
+:root {
+  --shoppy-bg: #f6f5f2;
+  --shoppy-surface: #ffffff;
+  --shoppy-ink: #1e242b;
+  --shoppy-muted: #5f6975;
+  --shoppy-border: #e3e0d8;
+  --shoppy-accent: #b84a27;
+  --shoppy-accent-hover: #9a3b1d;
+}
+
+body {
+  background-color: var(--shoppy-bg);
+  color: var(--shoppy-ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.55;
+}
+
+.shoppy-navbar {
+  background-color: var(--shoppy-surface);
+  border-bottom: 1px solid var(--shoppy-border);
+}
+
+.shoppy-brand {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--shoppy-ink);
+  text-decoration: none;
+}
+
+.shoppy-hero {
+  background-color: var(--shoppy-surface);
+  border: 1px solid var(--shoppy-border);
+  border-radius: 6px;
+}
+
+.countdown-box {
+  background-color: var(--shoppy-bg);
+  border: 1px solid var(--shoppy-border);
+  border-radius: 4px;
+  padding: 0.9rem 0.75rem;
+  min-width: 78px;
+}
+
+.countdown-num {
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--shoppy-ink);
+}
+
+.countdown-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--shoppy-muted);
+}
+
+.btn-shoppy {
+  background-color: var(--shoppy-accent);
+  border-color: var(--shoppy-accent);
+  color: #ffffff;
+}
+
+.btn-shoppy:hover,
+.btn-shoppy:focus {
+  background-color: var(--shoppy-accent-hover);
+  border-color: var(--shoppy-accent-hover);
+  color: #ffffff;
+}
+
+.product-card {
+  background-color: var(--shoppy-surface);
+  border: 1px solid var(--shoppy-border);
+  border-radius: 6px;
+}
+
+.sku-badge {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  color: var(--shoppy-muted);
+}
+
+.admin-shell {
+  background-color: var(--shoppy-surface);
+  border: 1px solid var(--shoppy-border);
+  border-radius: 6px;
+}
+
+.login-card {
+  max-width: 420px;
+  background-color: var(--shoppy-surface);
+  border: 1px solid var(--shoppy-border);
+  border-radius: 6px;
+}

@@ -1,0 +1,45 @@
+name: Shoppy Lab E2E
+
+on:
+  pull_request:
+    paths:
+      - 'labs/shoppy/**'
+      - 'challenges/shoppy/**'
+      - '.github/workflows/shoppy-e2e.yml'
+  workflow_dispatch:
+
+jobs:
+  shoppy-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Shoppy Docker image
+        run: docker build -t shoppy-lab -f labs/shoppy/Dockerfile labs/shoppy
+
+      - name: Start container and wait for healthcheck
+        run: |
+          docker run -d --name shoppy-e2e -p 127.0.0.1:18080:80 shoppy-lab
+          for i in $(seq 1 30); do
+            STATUS=$(docker inspect --format '{{.State.Health.Status}}' shoppy-e2e 2>/dev/null || echo starting)
+            if [ "$STATUS" = "healthy" ]; then break; fi
+            sleep 2
+          done
+          test "$(docker inspect --format '{{.State.Health.Status}}' shoppy-e2e)" = "healthy"
+
+      - name: Run Seed, business, and external E2E verification
+        run: SHOPPY_URL=http://127.0.0.1:18080 python3 labs/shoppy/tests/verify_shoppy.py
+
+      - name: Verify container restart idempotency
+        run: |
+          docker restart shoppy-e2e
+          for i in $(seq 1 30); do
+            STATUS=$(docker inspect --format '{{.State.Health.Status}}' shoppy-e2e 2>/dev/null || echo starting)
+            if [ "$STATUS" = "healthy" ]; then break; fi
+            sleep 2
+          done
+          test "$(docker inspect --format '{{.State.Health.Status}}' shoppy-e2e)" = "healthy"
+
+      - name: Cleanup container
+        if: always()
+        run: docker rm -f shoppy-e2e || true

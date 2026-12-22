@@ -1,0 +1,13 @@
+{
+  "name": "shoppy-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shoppy Beta storefront and internal admin portal",
+  "main": "server.js",
+  "dependencies": {
+    "ejs": "3.1.10",
+    "express": "4.21.2",
+    "express-session": "1.18.1",
+    "mongodb": "6.12.0"
+  }
+}

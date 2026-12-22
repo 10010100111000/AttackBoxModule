@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shoppy - Admin Panel</title>
+  <link rel="stylesheet" href="/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/shoppy.css">
+</head>
+<body>
+  <nav class="navbar shoppy-navbar py-3">
+    <div class="container d-flex justify-content-between align-items-center">
+      <div class="d-flex align-items-center gap-4">
+        <a class="shoppy-brand fs-4" href="/admin">Shoppy Admin</a>
+        <a class="text-decoration-none text-muted small" href="/admin/search-users">Search for users</a>
+        <a class="text-decoration-none text-muted small" href="/">Public Storefront</a>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <span class="small text-muted">Signed in as <strong><%= user.username %></strong></span>
+        <form action="/logout" method="POST" class="m-0">
+          <button type="submit" class="btn btn-outline-secondary btn-sm">Logout</button>
+        </form>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    <% if (notice === 'product_added') { %>
+      <div class="alert alert-success py-2 small">Product added to pre-launch catalog.</div>
+    <% } else if (notice === 'invalid_product') { %>
+      <div class="alert alert-warning py-2 small">Please provide valid SKU, name, category, and positive price.</div>
+    <% } %>
+
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <div class="admin-shell p-3">
+          <div class="text-muted small">Pre-launch Products</div>
+          <div class="h4 fw-bold mb-0"><%= products.length %></div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="admin-shell p-3">
+          <div class="text-muted small">Waitlist Subscribers</div>
+          <div class="h4 fw-bold mb-0"><%= subscriberCount %></div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="admin-shell p-3 d-flex justify-content-between align-items-center">
+          <div>
+            <div class="text-muted small">Staff Directory</div>
+            <div class="h4 fw-bold mb-0"><%= userCount %></div>
+          </div>
+          <a href="/admin/search-users" class="btn btn-shoppy btn-sm">Search for users</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="admin-shell p-4">
+          <h2 class="h6 fw-bold mb-3">Pre-launch Catalog</h2>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% products.forEach(function (item) { %>
+                  <tr>
+                    <td class="sku-badge"><%= item.sku %></td>
+                    <td><%= item.name %></td>
+                    <td><%= item.category %></td>
+                    <td>$<%= Number(item.price).toFixed(2) %></td>
+                    <td><span class="badge text-bg-light border"><%= item.status %></span></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="admin-shell p-4">
+          <h2 class="h6 fw-bold mb-3">Add Pre-launch Product</h2>
+          <form action="/admin/products" method="POST">
+            <div class="mb-2">
+              <label for="sku" class="form-label small">SKU</label>
+              <input type="text" class="form-control form-control-sm" id="sku" name="sku" placeholder="SHP-ACC-501" required>
+            </div>
+            <div class="mb-2">
+              <label for="name" class="form-label small">Name</label>
+              <input type="text" class="form-control form-control-sm" id="name" name="name" required>
+            </div>
+            <div class="mb-2">
+              <label for="category" class="form-label small">Category</label>
+              <input type="text" class="form-control form-control-sm" id="category" name="category" required>
+            </div>
+            <div class="mb-3">
+              <label for="price" class="form-label small">Price (USD)</label>
+              <input type="number" step="0.01" min="0.01" class="form-control form-control-sm" id="price" name="price" required>
+            </div>
+            <button type="submit" class="btn btn-shoppy btn-sm w-100">Save Product</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

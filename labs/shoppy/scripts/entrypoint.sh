@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+mkdir -p /var/lib/mongodb /var/log/mongodb /home/jaeger/ShoppyApp/public/exports
+chown -R mongodb:mongodb /var/lib/mongodb /var/log/mongodb
+chown -R jaeger:jaeger /home/jaeger/ShoppyApp/public/exports
+
+mongod --bind_ip 127.0.0.1 --port 27017 --dbpath /var/lib/mongodb --logpath /var/log/mongodb/mongod.log --fork --wiredTigerCacheSizeGB 0.25
+
+for _ in $(seq 1 30); do
+  if runuser -u jaeger -- node -e "const {MongoClient}=require('/home/jaeger/ShoppyApp/app/node_modules/mongodb');const c=new MongoClient('mongodb://127.0.0.1:27017');c.connect().then(()=>c.db('admin').command({ping:1})).then(()=>{c.close();process.exit(0)}).catch(()=>process.exit(1))" 2>/dev/null; then
+    break
+  fi
+  sleep 1
+done
+
+NODE_PATH=/home/jaeger/ShoppyApp/app/node_modules \
+  MONGO_URL=mongodb://127.0.0.1:27017/shoppy \
+  MONGO_DB=shoppy \
+  FLAG_FILE=/opt/shoppy/flags/web.txt \
+  node /home/jaeger/ShoppyApp/scripts/seed.js
+
+nginx
+
+runuser -u jaeger -- env \
+  PORT=3000 \
+  MONGO_URL=mongodb://127.0.0.1:27017/shoppy \
+  MONGO_DB=shoppy \
+  PUBLIC_DIR=/home/jaeger/ShoppyApp/public \
+  node /home/jaeger/ShoppyApp/app/server.js >> /var/log/shoppy-app.log 2>&1 &
+APP_PID=$!
+
+for _ in $(seq 1 30); do
+  if curl -fsS http://127.0.0.1/healthz >/dev/null 2>&1; then
+    break
+  fi
+  sleep 1
+done
+curl -fsS http://127.0.0.1/healthz >/dev/null
+
+shutdown_services() {
+  trap - TERM INT
+  nginx -s quit >/dev/null 2>&1 || true
+  kill -TERM "$APP_PID" 2>/dev/null || true
+  wait "$APP_PID" 2>/dev/null || true
+  mongod --shutdown --dbpath /var/lib/mongodb >/dev/null 2>&1 || true
+}
+
+trap shutdown_services TERM INT
+wait "$APP_PID" || true

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shoppy - Admin Login</title>
+  <link rel="stylesheet" href="/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/shoppy.css">
+</head>
+<body>
+  <nav class="navbar shoppy-navbar py-3">
+    <div class="container">
+      <a class="shoppy-brand fs-4" href="/">Shoppy</a>
+    </div>
+  </nav>
+
+  <main class="container py-5">
+    <div class="login-card mx-auto p-4 p-md-5">
+      <h1 class="h4 fw-bold mb-1">Admin Sign In</h1>
+      <p class="text-muted small mb-4">Sign in to manage Shoppy Beta catalog and staff accounts.</p>
+
+      <% if (error) { %>
+        <div class="alert alert-danger py-2 small" role="alert">
+          Wrong Credentials
+        </div>
+      <% } %>
+
+      <form action="/login" method="POST">
+        <div class="mb-3">
+          <label for="username" class="form-label small fw-semibold">Username</label>
+          <input type="text" class="form-control" id="username" name="username" autocomplete="username" required>
+        </div>
+        <div class="mb-4">
+          <label for="password" class="form-label small fw-semibold">Password</label>
+          <input type="password" class="form-control" id="password" name="password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-shoppy w-100">Login</button>
+      </form>
+    </div>
+  </main>
+
+  <script src="/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

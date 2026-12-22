@@ -4244,6 +4244,44 @@
       "e2e_ci_workflow": ".github/workflows/pc-e2e.yml",
       "e2e_ci_commit": "d2f02e4482c39de03c3d3f45fd54ffda4ff719a3",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51057913891"
+    },
+    {
+      "id": "shoppy",
+      "path": "labs/shoppy",
+      "track": "web",
+      "provisional_difficulty": "easy",
+      "primary_category": "nosql",
+      "secondary_categories": [
+        "auth_session",
+        "information_disclosure"
+      ],
+      "validated_skills": [
+        "nosql.syntax-injection",
+        "auth_session.login-bypass",
+        "information_disclosure.authenticated-private-resource"
+      ],
+      "implemented_skills": [
+        "nosql.syntax-injection",
+        "auth_session.login-bypass",
+        "information_disclosure.authenticated-private-resource"
+      ],
+      "lab_ci_status": "partial",
+      "e2e_ci_status": "configured",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "e2e_ci_workflow": ".github/workflows/shoppy-e2e.yml",
+      "challenge_slugs": [
+        "shoppy"
+      ],
+      "note": "Shoppy Web-focused reconstruction: Debian 12 (bookworm-slim, substituting EOL Debian 11 bullseye-security), Nginx, Node.js 20.18.1, Express, and MongoDB 8.0. Covers Shoppy Beta landing page, waitlist subscription, /login and /admin/search-users MongoDB $where NoSQL injection, and JSON export of staff accounts. Per user scope decision, original Mattermost subdomain, jaeger SSH user stage, and deploy/docker root escalation stages are omitted. Local Docker build, healthcheck, restart idempotency, browser UI review, and external E2E passed; PR GitHub Actions CI pending.",
+      "variant_profile": {
+        "technology": "debian:bookworm-slim, Nginx, Node.js 20.18.1, Express 4.21.2, MongoDB 8.0",
+        "initial_discovery": "TCP/80 Shoppy Beta storefront (shoppy.test) with hidden /login admin portal",
+        "key_constraint_or_mechanism": "Unparameterized MongoDB $where JavaScript expression in /login and /admin/search-users",
+        "attack_path": "Storefront enumeration -> /login ($where NoSQL injection bypass) -> /admin/search-users ($where dump) -> /exports/export-search.json",
+        "incremental_learning_value": "Demonstrates string-concatenated MongoDB $where JavaScript expression injection (distinct from JSON operator injection in Stocker) and post-auth data export leakage.",
+        "confidence": "local_e2e_verified_pr_ci_pending"
+      },
+      "skill_mapping_stage": "local_e2e_verified"
     }
   ],
   "backlog": [

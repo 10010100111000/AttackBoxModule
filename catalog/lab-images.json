@@ -2062,6 +2062,18 @@
       "image_migration_status": "pending",
       "published_commit": "4efefca322db49212e3c80ce3eb95ca5d4be7018",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51059071684"
+    },
+    {
+      "slug": "shoppy",
+      "path": "labs/shoppy",
+      "dockerfile": "labs/shoppy/Dockerfile",
+      "status": "unpublished",
+      "published_image": null,
+      "published_image_immutable_tag": null,
+      "published_image_digest": null,
+      "published_image_version": null,
+      "published_image_history": [],
+      "image_migration_status": "pending"
     }
   ]
 }
