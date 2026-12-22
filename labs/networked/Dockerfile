@@ -74,10 +74,10 @@ RUN set -eux; \
     chown root:root /usr/local/sbin/changename.sh; \
     chmod 0755 /usr/local/sbin/changename.sh; \
     printf '%s\n' '*/3 * * * * php /home/guly/check_attack.php' > /home/guly/crontab.guly; \
-    chown root:root /home/guly/crontab.guly; \
+    chown guly:guly /home/guly/crontab.guly; \
     chmod 0644 /home/guly/crontab.guly; \
     printf '%s\n' '*/3 * * * * php /home/guly/check_attack.php' > /var/spool/cron/guly; \
-    chown root:root /var/spool/cron/guly; \
+    chown guly:guly /var/spool/cron/guly; \
     chmod 0600 /var/spool/cron/guly; \
     printf '%s\n' 'guly ALL=(root) NOPASSWD: /usr/local/sbin/changename.sh' > /etc/sudoers.d/networked-guly; \
     chmod 0440 /etc/sudoers.d/networked-guly; \
