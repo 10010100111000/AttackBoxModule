@@ -1,6 +1,9 @@
 name: Shoppy Lab E2E
 
 on:
+  push:
+    branches:
+      - feat/lab-shoppy
   pull_request:
     paths:
       - 'labs/shoppy/**'
@@ -28,7 +31,7 @@ jobs:
           done
           test "$(docker inspect --format '{{.State.Health.Status}}' shoppy-e2e)" = "healthy"
 
-      - name: Run Seed, business, NoSQLi, and Flag verification
+      - name: Run HTTP, normal-business, NoSQLi, and Flag verification
         run: SHOPPY_URL=http://127.0.0.1:18080 python3 labs/shoppy/tests/verify_shoppy.py
 
       - name: Install Chromium for browser acceptance
@@ -42,7 +45,7 @@ jobs:
           NODE_PATH: ${{ runner.temp }}/shoppy-browser/node_modules
         run: node labs/shoppy/tests/verify_shoppy_browser.js
 
-      - name: Verify container restart and health
+      - name: Verify container restart and persisted business data
         run: |
           docker restart shoppy-e2e
           for i in $(seq 1 45); do
@@ -51,6 +54,7 @@ jobs:
             sleep 2
           done
           test "$(docker inspect --format '{{.State.Health.Status}}' shoppy-e2e)" = "healthy"
+          SHOPPY_URL=http://127.0.0.1:18080 python3 labs/shoppy/tests/verify_shoppy_restart.py
 
       - name: Cleanup container
         if: always()
