@@ -1,6 +1,6 @@
 # LinkVortex production plan
 
-Status: implementation branch active. CI run 51029705910 passes the pinned image build, first-boot Ghost/MySQL initialization, component-version checks, both HTTP vhosts and exposed Git metadata, Bob SSH login with the recovered SMTP credential, exact User Flag, original Bob home/.cache/.bash_history and User Flag ownership/modes, sudo allow-list and a harmless double-symlink cleanup-boundary test, desktop Chromium public/Admin smoke, restart persistence and exact Flag contents/modes. The real CVE-2023-40028 file-read, nested-symlink disclosure of the root SSH key, Root SSH transition and Challenge authoring remain unverified.
+Status: full external player-chain E2E passed; standalone Challenges authored; implementation branch awaits final curriculum validation and user review. CI run 51031399307 passes the pinned Ghost 5.58.0 / @tryghost/zip 1.1.34 build, first-boot Ghost/MySQL initialization, both HTTP vhosts and exposed Git metadata, authenticated CVE-2023-40028 ZIP-symlink arbitrary file read of the live production config, SMTP credential recovery, Bob SSH/User Flag, original Bob filesystem permissions, sudo allow-list and Ubuntu protected_symlinks=1, intended double-symlink disclosure of the root SSH private key, Root SSH/Root Flag, desktop Chromium public/Admin smoke, restart persistence and exact Manifest checks. The Web-to-User and cumulative Root Challenge files are authored. No PR, main merge or GHCR publication has occurred.
 
 ## Verified reference scope
 
