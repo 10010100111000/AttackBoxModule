@@ -2304,13 +2304,21 @@
       "validated_skills": [],
       "implemented_skills": [],
       "lab_ci_status": "partial",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51003243968",
-      "note": "The pinned Ghost 5.58.0 image builds; first-boot MySQL/Ghost setup, real Ghost public blog, four seeded articles, About page, development vhost and exposed source metadata, desktop Chromium Admin login, restart persistence and exact User/Root Flag file ownership/content checks pass in CI run 51003243968. The authenticated CVE-2023-40028 file-read -> Bob SSH -> sudo symlink-cleanup -> root SSH chain has not yet been independently verified; no Challenge is marked complete.",
-      "skill_mapping_stage": "runtime_normal_business_browser_restart_and_flag_permissions_passed_full_player_chain_pending",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51026354707",
+      "note": "CI 51026354707 passes Ghost 5.58.0 image build, first-boot Ghost/MySQL, both vhosts and exposed Git metadata, Bob SSH login with the recovered SMTP credential, exact User Flag, sudo allow-list and a harmless symlink-cleanup boundary test, desktop Chromium public/Admin smoke, restart persistence and exact Flag file modes. The real CVE-2023-40028 file-read and Root-stage player path remain unverified; no Challenge is marked complete.",
+      "skill_mapping_stage": "runtime_and_bob_ssh_boundary_verified_full_player_chain_pending",
       "e2e_ci_status": "pending",
       "e2e_ci_workflow": ".github/workflows/linkvortex-e2e.yml",
       "e2e_ci_evidence": null,
-      "e2e_ci_commit": null
+      "e2e_ci_commit": null,
+      "variant_profile": {
+        "technology": "Ghost CMS 5.58.0 on Ubuntu 22.04, MySQL, Apache and OpenSSH",
+        "initial_discovery": "Public BitByBit Hardware blog and separate development VHost exposing Git metadata",
+        "key_constraint_or_mechanism": "Authenticated Ghost ZIP import symlink handling, production mail credential disclosure, credential reuse and a sudo-authorized symlink cleanup script",
+        "attack_path": "Development source discovery -> Ghost authenticated file read -> SMTP credential -> Bob SSH -> cleanup-script symlink boundary -> Root",
+        "incremental_learning_value": "CMS-level arbitrary file read and exposed source metadata lead into a real service credential pivot; the later privilege boundary is a sudo-scoped file-handling flaw rather than a conventional SUID binary",
+        "confidence": "runtime_and_bob_ssh_boundary_verified_full_cve_and_root_chain_pending"
+      }
     },
     {
       "id": "nibbles",
