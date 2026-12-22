@@ -307,8 +307,8 @@ mysql_output="$(mariadb --connect-timeout=3 -h "$HOST" -u mysql -p"$MYSQL_PASS" 
 grep -Fxq "$MYSQL_FLAG" <<<"$mysql_output"
 echo "PASS MariaDB: public audit record retrieval"
 
-mysql_hash="$(mariadb --connect-timeout=3 -h "$HOST" -u mysql -p"$MYSQL_PASS" --batch --skip-column-names -e 'SELECT config_value FROM footprinting.app_config WHERE config_key=\"finance_password_hash\"')"
-printf '%s\n' "$mysql_hash" > "$tmp/mariadb-native.hash"
+mysql_hash="$(mariadb --connect-timeout=3 -h "$HOST" -u mysql -p"$MYSQL_PASS" --batch --skip-column-names -e "SELECT config_value FROM footprinting.app_config WHERE config_key='finance_password_hash'")"
+printf '%s\n' "${mysql_hash#\*}" > "$tmp/mariadb-native.hash"
 if [ "${mysql_hash:0:1}" != "*" ] || [ "${#mysql_hash}" -ne 41 ]; then
   printf 'Unexpected MySQL native password hash format: %s\n' "$mysql_hash" >&2
   exit 1
@@ -320,7 +320,7 @@ if ! grep -Fq 'password' "$tmp/mariadb-hashcat-cracked.txt" 2>/dev/null; then
 fi
 echo "PASS MariaDB: native password hash mode 300 recovery"
 
-mysql_service_user="$(mariadb --connect-timeout=3 -h "$HOST" -u mysql -p"$MYSQL_PASS" --batch --skip-column-names -e 'SELECT config_value FROM footprinting.app_config WHERE config_key=\"finance_user\"')"
+mysql_service_user="$(mariadb --connect-timeout=3 -h "$HOST" -u mysql -p"$MYSQL_PASS" --batch --skip-column-names -e "SELECT config_value FROM footprinting.app_config WHERE config_key='finance_user'")"
 grep -Fxq 'finance_ro' <<<"$mysql_service_user"
 if mariadb --connect-timeout=3 -h "$HOST" -u mysql -p"$MYSQL_PASS" --batch --skip-column-names -e 'SELECT marker FROM finance.audit_archive' >"$tmp/mariadb-denied.log" 2>&1; then
   echo "Low-privilege MariaDB account unexpectedly reads finance archive." >&2
