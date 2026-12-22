@@ -140,7 +140,7 @@ grep -Fq 'Access-Accept' <<<"$radius_output"
 grep -Fq "$RADIUS_FLAG" <<<"$radius_output"
 echo "PASS RADIUS: Access-Request authentication and Reply-Message"
 
-irc_output="$(printf 'NICK ttpguest\\r\\nUSER ttpguest 0 * :TTP Guest\\r\\nMOTD\\r\\nQUIT\\r\\n' | nc -w 4 "$HOST" 6667)"
+irc_output="$(printf 'NICK ttpguest\r\nUSER ttpguest 0 * :TTP Guest\r\nMOTD\r\nQUIT\r\n' | nc -w 4 "$HOST" 6667)"
 grep -Fq "$IRC_FLAG" <<<"$irc_output"
 echo "PASS IRC: client registration and MOTD retrieval"
 
