@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - lab/htb-updown
+      - lab/htb-updown-current-main
     paths:
       - "labs/updown/**"
       - "challenges/updown-web/**"
