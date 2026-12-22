@@ -93,7 +93,7 @@ jobs:
           set -euo pipefail
           curl --max-time 10 -fsS http://127.0.0.1:18080/ | grep -F "Hosting that feels"
           curl --max-time 10 -fsS http://127.0.0.1:18080/login | grep -F 'name="username"'
-          curl --max-time 10 -fsS http://127.0.0.1:18080/webjars/bootstrap/5.3.3/css/bootstrap.min.css -o /tmp/cozy-bootstrap.css
+          curl --max-time 10 -fsS http://127.0.0.1:18080/webjars/bootstrap/5.3.3/dist/css/bootstrap.min.css -o /tmp/cozy-bootstrap.css
           curl --max-time 10 -fsS http://127.0.0.1:18080/webjars/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css -o /tmp/cozy-icons.css
           test "$(wc -c < /tmp/cozy-bootstrap.css)" -gt 10000
           test "$(wc -c < /tmp/cozy-icons.css)" -gt 10000
