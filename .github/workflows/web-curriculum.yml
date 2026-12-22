@@ -225,6 +225,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Refresh generated Lab coverage reports on push
+        id: refresh_coverage
         if: github.event_name == 'push'
         run: python3 scripts/generate_lab_skill_coverage.py
       - name: Lint the changed Lab publishing workflows
@@ -499,7 +500,7 @@ jobs:
           PY
 
       - name: Commit refreshed coverage reports on push
-        if: success() && github.event_name == 'push' && github.ref != 'refs/heads/lab/htb-shared'
+        if: always() && steps.refresh_coverage.outcome == 'success' && github.event_name == 'push' && github.ref != 'refs/heads/lab/htb-shared'
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
