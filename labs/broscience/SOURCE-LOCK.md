@@ -85,13 +85,14 @@ TryToPwn 保留原题数据库账号、salt、摘要算法、bill 的原题摘�
 - bill 没有 sudo 权限。
 - Root 定时任务调用 /root/cron.sh。
 - cron.sh 以固定参数执行 /opt/renew_cert.sh /home/bill/Certs/broscience.crt。
+- 近期独立复核还观察到 Root 的 /root/webappreset.sh 会周期性清空 Certs 目录；公开证据未给出该脚本的完整内容与精确周期。TryToPwn 以独立清理任务保留这一行为，当前重建周期为每 5 分钟，属于明确记录的实现差异。
 - renew_cert.sh 先用 openssl x509 -in ... -noout -checkend 86400 判断证书是否在 24 小时内到期。
 - 脚本解析证书 Subject 中的 C、ST、L、O、OU、CN 与 emailAddress，并重新生成证书。
 - commonName 由证书 Subject 提取，经过字符串截取后被插入 /bin/bash -c "mv /tmp/temp.crt /home/bill/Certs/$commonName.crt"。第二次 Bash 解析使 CN 中的命令替换被执行。
 - 这不是 OpenSSL 本身的漏洞，而是 Root 脚本将不可信证书字段拼接进 Shell 命令造成的命令注入。
 - Root Flag 位于 /root/root.txt。
 
-TryToPwn 保留证书有效期条件、Subject 解析、临时证书生成、固定输入文件路径、Root cron 身份和 Bash 二次解析行为。E2E 必须通过 bill 的 SSH 会话放置真实证书，再等待 Root cron 执行；不得由测试直接以 root 运行脚本或读取 Root Flag。
+TryToPwn 保留证书有效期条件、Subject 解析、临时证书生成、固定输入文件路径、Root cron 身份和 Bash 二次解析行为，并重建 Certs 目录的周期性清理。E2E 必须通过 bill 的 SSH 会话把证书副本放在清理目录之外，再持续恢复到固定文件名，等待 Root cron 执行；不得由测试直接以 root 运行脚本或读取 Root Flag。
 
 ## TryToPwn 重建边界与差异
 
@@ -101,6 +102,7 @@ TryToPwn 保留证书有效期条件、Subject 解析、临时证书生成、固
 - Web、User、Root 三个 Flag 中，Web 是新增业务检查点；User/Root 对应原题权限边界。
 - UI 以独立实现方式保留核心业务；非关键静态图片与装饰可以简化。若后续对照资料发现核心页面、字段或业务状态缺失，应补齐后再标记完整复刻。
 - 原题完整 VM 镜像、原始 dpkg 清单、PHP 精确 patch 与 PostgreSQL 服务端精确 patch 尚未取得；不得宣称字节级镜像复刻。
+- webappreset.sh 的公开证据只确认其会周期性清空 Certs；当前 5 分钟周期是为了稳定复现该可观察行为的重建选择，不宣称与原机时间表完全一致。
 - 原题公开 Writeup 中的 Flag、注册时间、会话 Cookie 和个人 VPN 地址不作为固定种子。原题公开的 bill 摘要与已公开口令仅用于复现其离线恢复机制；TryToPwn 的 Flag 全部独立生成。
 - 不使用容器逃逸、宿主机权限、Docker Socket 或伪造的数据库/SSH 服务。
 
