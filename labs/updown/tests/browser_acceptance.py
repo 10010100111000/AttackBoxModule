@@ -9,6 +9,8 @@ with sync_playwright() as p:
     page = browser.new_page(viewport={"width": 1440, "height": 1000})
     response = page.goto(BASE + "/", wait_until="domcontentloaded")
     assert response and response.status == 200
+    css_response = page.request.get(BASE + "/vendor/bootstrap.min.css")
+    assert css_response.status == 200 and "Bootstrap v4.6.2" in css_response.text()
     assert page.get_by_role("heading", name="Is my Website up?").is_visible()
     page.get_by_label("Website URL").fill("http://127.0.0.1/")
     page.get_by_role("button", name="Check status").click()
