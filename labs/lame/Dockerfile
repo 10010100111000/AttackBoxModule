@@ -93,7 +93,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates libcap2 libcrypt1 libpcap0.8 libpopt0 libpam0g libssl3 libstdc++6 openssh-server procps zlib1g \
  && rm -rf /var/lib/apt/lists/* \
  && useradd -m -u 1000 -d /home/makis -s /bin/bash makis \
- && mkdir -p /run/sshd /var/run/vsftpd/empty /srv/ftp /var/lib/samba/printers /var/log
+ && mkdir -p /run/sshd /var/run/vsftpd/empty /srv/ftp /var/lib/samba/printers /var/log \
+ && useradd --system --home-dir /srv/ftp --no-create-home --shell /usr/sbin/nologin ftp \
+ && chown root:root /srv/ftp \
+ && chmod 0755 /srv/ftp
 
 COPY --from=samba-build /usr/local/samba /usr/local/samba
 COPY --from=distcc-build /usr/local/distcc /usr/local/distcc
