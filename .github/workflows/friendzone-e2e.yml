@@ -51,7 +51,7 @@ jobs:
       - name: Start target
         run: |
           docker run -d --name friendzone-e2e \
-            -p 12121:21 -p 18080:80 -p 18443:443 -p 15353:53/tcp -p 15353:53/udp -p 12222:22 -p 14445:445 \
+            -p 12121:21 -p 18080:80 -p 18443:443 -p 15353:53/tcp -p 15353:53/udp -p 12222:22 -p 14439:139 -p 14445:445 \
             trytopwn/friendzone:e2e
 
       - name: Wait for target health
@@ -94,6 +94,7 @@ jobs:
           FRIENDZONE_DNS_PORT: "15353"
           FRIENDZONE_SSH_PORT: "12222"
           FRIENDZONE_SMB_PORT: "14445"
+          FRIENDZONE_SMB139_PORT: "14439"
         run: python3 labs/friendzone/tests/e2e_test.py
 
       - name: Cleanup
