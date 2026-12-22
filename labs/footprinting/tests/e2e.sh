@@ -377,7 +377,7 @@ if [[ ! "$postgres_hash" =~ ^md5[0-9a-f]{32}$ ]]; then
   printf 'Unexpected PostgreSQL MD5 password hash format: %s\n' "$postgres_hash" >&2
   exit 1
 fi
-printf '%s:finance_ro\n' "\${postgres_hash#md5}" > "$tmp/postgres-md5.hash"
+printf '%s:finance_ro\n' "${postgres_hash#md5}" > "$tmp/postgres-md5.hash"
 hashcat -m 12 -a 0 "$tmp/postgres-md5.hash" /usr/local/share/footprinting-ftp-wordlist.txt --potfile-path="$tmp/postgres-hashcat.pot" --outfile="$tmp/postgres-hashcat-cracked.txt" --quiet >"$tmp/postgres-hashcat.log" 2>&1 || true
 if ! grep -Fq 'password' "$tmp/postgres-hashcat-cracked.txt" 2>/dev/null; then
   printf 'Hashcat did not recover the PostgreSQL MD5 password. Output:\n%s\n' "$(cat "$tmp/postgres-hashcat.log")" >&2
