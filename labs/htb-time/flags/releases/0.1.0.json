@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "lab": "htb-time",
+  "version": "0.1.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "user": "TTP{ry7tuyuorrrzyppj}"
+  },
+  "locations": {
+    "user": "/home/pericles/user.txt"
+  },
+  "notes": "Web-only TryToPwn release. The User Flag proves server-side execution as pericles; the retired machine's Root stage is out of scope."
+}

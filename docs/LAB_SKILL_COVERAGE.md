@@ -9,11 +9,11 @@
 
 ## Overall coverage
 
-- **87** Labs in the current catalog: **83 Web Labs** and **4 non-Web/service Labs**.
-- **80 / 83** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
+- **88** Labs in the current catalog: **84 Web Labs** and **4 non-Web/service Labs**.
+- **81 / 84** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
-- **98 / 222** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
-- **271** passing Lab-to-skill mappings across those 98 skills.
+- **100 / 222** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
+- **276** passing Lab-to-skill mappings across those 100 skills.
 - **27 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared scope, which may be a complete chain or independently verified stages. It does not prove every possible skill variant or Worker deployment.
@@ -27,7 +27,7 @@
 | Path traversal (`file_read`) | 8 / 9 | `alert`、`broscience`、`caption`、`code`、`forge`、`friendzone`、`guardian`、`imagery`、`inject`、`intense`、`overgraph`、`pollution`、`previous`、`timing`、`titanic`、`trick`、`updown`、`variatype`、`yummy`、`zipping` |
 | OS command injection (`command_injection`) | 5 / 7 | `broscience`、`caption`、`cronos`、`crossfit`、`down`、`environment`、`horizontall`、`htb-headless`、`imagery`、`inject`、`mailroom`、`networked`、`nocturnal`、`oouch`、`openadmin`、`photobomb`、`postman`、`precious`、`previse`、`sau`、`shocker`、`union`、`variatype` |
 | Business logic vulnerabilities (`business_logic`) | 2 / 6 | `delivery`、`timing` |
-| Information disclosure (`information_disclosure`) | 5 / 7 | `artificial`、`boardlight`、`broscience`、`caption`、`cat`、`code`、`codeparttwo`、`codify`、`crossfit`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`facts`、`forgot`、`friendzone`、`greenhorn`、`guardian`、`hacknet`、`health`、`horizontall`、`linkvortex`、`mailroom`、`metatwo`、`networked`、`nocturnal`、`oouch`、`outbound`、`pc`、`perfection`、`postman`、`previse`、`principal`、`race`、`shared`、`soulmate`、`stocker`、`timing`、`titanic`、`variatype` |
+| Information disclosure (`information_disclosure`) | 5 / 7 | `artificial`、`boardlight`、`broscience`、`caption`、`cat`、`code`、`codeparttwo`、`codify`、`crossfit`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`facts`、`forgot`、`friendzone`、`greenhorn`、`guardian`、`hacknet`、`health`、`horizontall`、`htb-time`、`linkvortex`、`mailroom`、`metatwo`、`networked`、`nocturnal`、`oouch`、`outbound`、`pc`、`perfection`、`postman`、`previse`、`principal`、`race`、`shared`、`soulmate`、`stocker`、`timing`、`titanic`、`variatype` |
 | Access control (`idor`) | 4 / 7 | `cap`、`era`、`facts`、`guardian`、`ledger`、`nocturnal` |
 | File upload vulnerabilities (`file_upload`) | 6 / 8 | `base`、`environment`、`greenhorn`、`networked`、`nibbles`、`soccer`、`soulmate`、`updown`、`usage`、`variatype`、`zipping` |
 | Race conditions (`race_conditions`) | 0 / 6 | — |
@@ -42,7 +42,7 @@
 | Clickjacking (`clickjacking`) | 0 / 4 | — |
 | DOM-based vulnerabilities (`dom_vulnerabilities`) | 2 / 8 | `overgraph` |
 | WebSockets (`websockets`) | 1 / 5 | `soccer` |
-| Insecure deserialization (`deserialization`) | 3 / 7 | `artificial`、`broscience`、`hacknet`、`horizontall`、`nodeblog`、`outbound` |
+| Insecure deserialization (`deserialization`) | 5 / 7 | `artificial`、`broscience`、`hacknet`、`horizontall`、`htb-time`、`nodeblog`、`outbound` |
 | Web LLM attacks (`web_llm`) | 0 / 6 | — |
 | GraphQL API vulnerabilities (`graphql`) | 2 / 6 | `overgraph` |
 | Server-side template injection (`ssti`) | 4 / 6 | `bike`、`goodgames`、`hacknet`、`perfection`、`race` |
@@ -147,6 +147,7 @@
 | **pc** | api_testing, sqli, service_pivot, information_disclosure | First gRPC-first entry lab in the curriculum paired with SQLite UNION injection and loopback-only pyLoad code evaluation escalation. | `api_testing.api-recon`<br>`sqli.union`<br>`sqli.db-enumeration`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
 | **networked** | file_upload, information_disclosure, command_injection | One continuous, realistic chain combining source disclosure, file upload parser/handler mismatch, scheduled filename handling and legacy network-scripts configuration loading | `file_upload.extension-bypass`<br>`file_upload.parser-mismatch`<br>`file_upload.polyglot`<br>`information_disclosure.backup-files`<br>`command_injection.basic-rce` | — | E2E 通过 |
 | **updown** | file_upload, file_read, information_disclosure | 保留源码审计、文件上传与 PHAR 包装器组合的 Web 学习目标；Web 专项仅验证 Web 服务权限，另一道综合 Challenge 从全新实例独立完成 Web → User → Root。 | `file_upload.extension-bypass`<br>`file_read.lfi`<br>`file_read.wrapper-abuse` | — | E2E 通过 |
+| **htb-time** | deserialization, information_disclosure | 一条独立 Web 利用链覆盖 Jackson 多态反序列化、反序列化后对象再序列化的 Getter 副作用、真实依赖 Gadget 和 PHP/JRuby/Java 跨语言边界；不包含 SSH、Linux User 或 Root 提权。 | `deserialization.unsafe-parse`<br>`deserialization.dependency-gadget`<br>`deserialization.restricted-gadget-chain`<br>`deserialization.language-variants`<br>`information_disclosure.verbose-errors` | — | E2E 通过 |
 
 ## Supplemental tags outside the 31 Academy topics
 

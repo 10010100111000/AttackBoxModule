@@ -71,10 +71,10 @@
       "by_status": {
         "candidate_recorded": 77,
         "existing_lab": 51,
-        "not_reviewed": 201,
+        "not_reviewed": 200,
         "completed": 3,
         "merged_main_ghcr_published": 5,
-        "e2e_passed_pending_merge": 3,
+        "e2e_passed_pending_merge": 4,
         "implementation_in_progress": 1
       }
     },
@@ -799,6 +799,44 @@
         "e2e_workflow": ".github/workflows/greenhorn-e2e.yml",
         "e2e_policy": "one complete external player path from Web reconnaissance to www-data Web Flag; no SSH, User, PDF, Depix, or Root stage",
         "note": "PR #382 merged as d3201f802ad6efa524aa5ee80b32172a2822cf63; main-branch full Web-only E2E passed (https://github.com/10010100111000/AttackBoxModule/actions/runs/51054017618); GHCR v1.0.0 published (https://github.com/10010100111000/AttackBoxModule/actions/runs/51054017710). Image: ghcr.io/10010100111000/attackbox-labs:greenhorn-v1.0.0; immutable tag: ghcr.io/10010100111000/attackbox-labs:greenhorn-sha-d3201f802ad6; digest: sha256:5af7dc42e199440d8ce17da4f7a1966292063e8e04db927156c3149eed5ca73e. No SSH/User/PDF/Depix/Root stages."
+      },
+      {
+        "platform": "htb",
+        "id": "time",
+        "name": "Time",
+        "status": "e2e_passed_pending_merge",
+        "priority": "P1",
+        "queue_order": 23,
+        "scope": "web_only_reconstruction",
+        "source_url": "https://www.hackthebox.com/machines/time",
+        "writeup_url": "https://0xdf.gitlab.io/2021/04/03/htb-time.html",
+        "branch": "lab/htb-time",
+        "source_lock": "labs/htb-time/SOURCE-LOCK.md",
+        "challenges": [
+          "challenges/time-web/在线 JSON 验证服务.md"
+        ],
+        "intended_stages": [
+          "Online JSON Beautifier and Validate normal behavior",
+          "PHP -> JRuby -> Jackson readValue + writeValueAsString behavior and visible Jackson exception",
+          "Real Logback DriverManagerConnectionSource / H2 INIT=RUNSCRIPT side effect",
+          "External player obtains pericles execution context and the exact single User Flag"
+        ],
+        "skill_mapping": [
+          "deserialization.unsafe-parse",
+          "deserialization.dependency-gadget",
+          "deserialization.restricted-gadget-chain",
+          "deserialization.language-variants"
+        ],
+        "note": "Web-only Time: exact PHP/JRuby/Jackson readValue + writeValueAsString path, Logback/H2 side effect and pericles User Flag verified by an independent external attacker. Target build, Java backend and full Web E2E all passed. Root/systemd intentionally excluded; no Worker change. Awaiting merge.",
+        "verification": {
+          "image_build": "passed",
+          "java_backend": "passed",
+          "web_exploit_e2e": "passed",
+          "workflow_run_id": 51080462049,
+          "verified_commit": "12e92c9f50d5dc70fb55c8cc9792d5f638ec55c1",
+          "verified_at": "2026-12-22",
+          "published": false
+        }
       }
     ],
     "selected_next_new_lab": null,
@@ -9071,25 +9109,30 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "24 Oct 2020",
-        "status": "not_reviewed",
+        "status": "e2e_passed_pending_merge",
         "existing_lab_id": null,
-        "priority": null,
-        "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "priority": "P1",
+        "queue_order": 23,
+        "product_fit": "Strong Web teaching fit: real PHP/JRuby/Jackson polymorphic deserialization with a Logback/H2 gadget path to the pericles execution boundary.",
+        "implementation_risk": "Root/systemd is intentionally out of scope. The Web target uses ordinary Apache/PHP and SSH processes without systemd, privileged Docker mode, cgroup delegation or Worker changes.",
+        "selection_note": "用户明确决定只制作前半段 Web Security Challenge。范围仅限在线 JSON Beautifier/Validate、PHP→JRuby→Jackson readValue+writeValueAsString、Logback/H2 真实副作用，并通过 pericles 用户上下文中的单一 User Flag 证明服务端执行。Root/systemd 阶段不制作，不增加 User/Root 专项，不修改 Worker。",
         "tags": [
           "cve-2019-12384",
           "java",
           "deserialization",
           "json-deserialization",
-          "sql",
-          "linpeas",
-          "systemd",
-          "short-lived-shells",
-          "oscp-like-v2"
+          "insecure-deserialization"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2021/04/03/htb-time.html"
+        "writeup_url": "https://0xdf.gitlab.io/2021/04/03/htb-time.html",
+        "verification": {
+          "image_build": "passed",
+          "java_backend": "passed",
+          "web_exploit_e2e": "passed",
+          "workflow_run_id": 51080462049,
+          "verified_commit": "12e92c9f50d5dc70fb55c8cc9792d5f638ec55c1",
+          "verified_at": "2026-12-22",
+          "published": false
+        }
       },
       {
         "id": "crossfit",
