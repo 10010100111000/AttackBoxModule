@@ -189,7 +189,9 @@ jobs:
           USER_FLAG="$(python3 -c 'import json; print(json.load(open("labs/htb-cozyhosting/flags/releases/0.1.0.json"))["flags"]["user"])')"
           ROOT_FLAG="$(python3 -c 'import json; print(json.load(open("labs/htb-cozyhosting/flags/releases/0.1.0.json"))["flags"]["root"])')"
           docker exec cozy-target bash -lc "PGPASSWORD='Vg&nvzAQ7XxR' psql -h 127.0.0.1 -U postgres -d cozyhosting -Atc \"SELECT password FROM users WHERE name='admin'\"" > /tmp/cozy-admin-hash.txt
-          grep -Eq '^\\$2a\\$10\\$[./A-Za-z0-9]{53}            --user 65534:65534 \
+          grep -Eq '^\\$2a\\$10\\$[./A-Za-z0-9]{53}$' /tmp/cozy-admin-hash.txt
+          docker run --rm --network cozy-e2e --network-alias cozy-attacker \
+            --user 65534:65534 \
             -e COZY_TARGET=cozy-target \
             -e COZY_EXPECTED_WEB_FLAG="$WEB_FLAG" \
             -e COZY_EXPECTED_USER_FLAG="$USER_FLAG" \
