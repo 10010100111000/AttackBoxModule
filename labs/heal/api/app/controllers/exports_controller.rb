@@ -18,7 +18,6 @@ class ExportsController < ApplicationController
       _stdout, stderr, status = Open3.capture3(
         "wkhtmltopdf",
         "--quiet",
-        "--enable-local-file-access",
         "-",
         output_path.to_s,
         stdin_data: html

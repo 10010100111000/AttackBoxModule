@@ -10,6 +10,6 @@ PasswordAuthentication yes
 KbdInteractiveAuthentication no
 UsePAM yes
 X11Forwarding no
-AllowTcpForwarding no
+AllowTcpForwarding yes
 AllowUsers ron
 Subsystem sftp /usr/lib/openssh/sftp-server
